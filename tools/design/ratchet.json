@@ -56,7 +56,7 @@
    "src/app/panels/ArrangePanel.cpp": 3,
    "src/app/panels/ArrangeRender.cpp": 1,
    "src/app/panels/ArrangeSessionGrid.cpp": 3,
-   "src/app/panels/ChatPanel.cpp": 7,
+   "src/app/panels/ChatPanel.cpp": 6,
    "src/app/panels/CurveEditorPanel.cpp": 3,
    "src/app/panels/DrumPanel.cpp": 2,
    "src/app/panels/FieldPatcherPanel.cpp": 5,

@@ -9,6 +9,7 @@
 #include "app/ui/design/UiInteract.h"
 #include "app/ui/design/Keymap.h"
 #include "app/ui/design/components/Tip.h"
+#include "app/ui/design/components/AgentFlow.h"
 #include "app/ui/design/TokenColors.h"
 #include "app/ui/design/UiFmt.h"
 #include "app/ui/design/Tokens.gen.h"
@@ -5292,14 +5293,154 @@ namespace app
          EndChildSafe();
       }
 
+      // ---------------------------------------------------------------- Agent Flow (components/AgentFlow.h)
+      // Who is working in this chat, from the live runs and the thread; the component draws it.
+      bool sFlowOpen = false;
+      bool sFlowWideActive = false;
+      bool FlowWide(float width) { return sFlowOpen && AgentFlow::Wide(width); }
+
+      // One line for a flow card: the first line, inline markdown marks (** and `) dropped.
+      std::string FlowLine(const std::string& in)
+      {
+         std::string out;
+         for (size_t i = 0; i < in.size() && in[i] != '\n'; ++i)
+         {
+            if (in[i] == '`' || (in[i] == '*' && i + 1 < in.size() && in[i + 1] == '*' && ++i))
+               continue;
+            out.push_back(in[i]);
+         }
+         return out;
+      }
+
+      std::vector<AgentFlow::Agent> CollectFlowAgents(AgentFlow::Summary& sum, std::vector<int>& runOf)
+      {
+         std::vector<AgentFlow::Agent> agents;
+         runOf.clear();
+         auto at = [&](const std::string& id) -> AgentFlow::Agent&
+         {
+            for (AgentFlow::Agent& a : agents)
+               if (a.id == id)
+                  return a;
+            AgentFlow::Agent a;
+            a.id = id;
+            a.name = AgentName(id);
+            agents.push_back(std::move(a));
+            runOf.push_back(-1);
+            return agents.back();
+         };
+         sum = AgentFlow::Summary{};
+         sum.nodes = (int)gNodes.size();
+         // The thread: who spoke, what each did, the latest ask.
+         for (const Entry& e : sThread.entries)
+         {
+            if (e.kind == Entry::Kind::User && !e.text.empty())
+               sum.intent = FlowLine(e.text);
+            if (e.kind == Entry::Kind::Change)
+            {
+               const int n = (int)std::max(e.changes.size(), e.lines.size());
+               sum.changes += n;
+               if (!e.agent.empty())
+                  at(e.agent).edits += n;
+            }
+            if (e.agent.empty())
+               continue;
+            AgentFlow::Agent& a = at(e.agent);
+            if (e.kind == Entry::Kind::Steps)
+            {
+               a.steps += (int)e.lines.size();
+               if (!e.lines.empty())
+                  a.line = FlowLine(e.lines.back());
+            }
+            else if (e.kind == Entry::Kind::Agent && !e.text.empty())
+               a.line = FlowLine(e.text);
+            else if (e.kind == Entry::Kind::Error)
+            {
+               a.error = true;
+               if (!e.text.empty())
+                  a.line = FlowLine(e.text);
+            }
+         }
+         // The live runs on top: working, for how long, its latest step.
+         const double now = ImGui::GetTime();
+         for (int i = 0; i < (int)sRuns.size(); ++i)
+         {
+            const Run& r = sRuns[(size_t)i];
+            if (r.run == nullptr && r.customRun == nullptr)
+               continue;
+            AgentFlow::Agent& a = at(r.agent);
+            a.working = true;
+            a.error = false;
+            a.canStop = true;
+            a.elapsed = r.startAt > 0.0 ? std::max(0.0, now - r.startAt) : 0.0;
+            runOf[(size_t)(&a - agents.data())] = i;
+            if (r.steps >= 0 && r.steps < (int)sThread.entries.size() && !sThread.entries[(size_t)r.steps].lines.empty())
+               a.line = FlowLine(sThread.entries[(size_t)r.steps].lines.back());
+            else if (!r.prompt.empty())
+               a.line = FlowLine(r.prompt);
+         }
+         // A new chat: the default agent, ready.
+         if (agents.empty())
+            at(CliSetup::Prefs().agent.empty() ? std::string("claude") : CliSetup::Prefs().agent);
+         return agents;
+      }
+
+      void StopRun(Run& r)
+      {
+         if (r.run != nullptr)
+            r.run->Stop();
+         if (r.customRun != nullptr)
+            r.customRun->Stop();
+      }
+
+      void FlowMention(const std::string& id)
+      {
+         const std::string tag = "@" + id + " ";
+         if (sInput.rfind(tag, 0) != 0)
+            sInput = tag + sInput;
+         sCursorToEnd = true;
+         sRefocus = true;
+      }
+
+      void FlowAct(const AgentFlow::Action& act, const std::vector<AgentFlow::Agent>& agents, const std::vector<int>& runOf)
+      {
+         if (act.stopAll)
+         {
+            sQueueHold = true;
+            for (Run& r : sRuns)
+               StopRun(r);
+         }
+         if (act.stop >= 0 && runOf[(size_t)act.stop] >= 0 && runOf[(size_t)act.stop] < (int)sRuns.size())
+            StopRun(sRuns[(size_t)runOf[(size_t)act.stop]]);
+         if (act.mention >= 0)
+            FlowMention(agents[(size_t)act.mention].id);
+      }
+
+      void FlowAvatar(ImDrawList* dl, ImVec2 c, float r, const std::string& id) { DrawAvatar(dl, c, r, id); }
+
+      void DrawFlowStrip(float width)
+      {
+         AgentFlow::Summary sum;
+         std::vector<int> runOf;
+         const std::vector<AgentFlow::Agent> agents = CollectFlowAgents(sum, runOf);
+         FlowAct(AgentFlow::Strip(width, agents.data(), (int)agents.size(), Light()), agents, runOf);
+      }
+
+      void DrawFlowCanvas(float width, float height)
+      {
+         AgentFlow::Summary sum;
+         std::vector<int> runOf;
+         const std::vector<AgentFlow::Agent> agents = CollectFlowAgents(sum, runOf);
+         FlowAct(AgentFlow::Canvas(ImVec2(width, height), agents.data(), (int)agents.size(), sum, FlowAvatar, Light()), agents, runOf);
+      }
+
       void DrawHeader(float width)
       {
          const ImVec2 at = ImGui::GetCursorScreenPos();
          const float rowH = tok::chat_step_row_h;
          ImDrawList* dl = ImGui::GetWindowDrawList();
          const char* title = sThread.title.empty() ? T("New chat") : sThread.title.c_str();
-         // Past chats on the left before the title; Terminal and New chat on the right, each set the same
-         // inset from its edge so the row stays symmetric.
+         // Past chats on the left before the title; Flow, Fullscreen, Pop out, Terminal and New chat on the right,
+         // each set the same inset from its edge so the row stays symmetric.
          const float glyph = tok::chat_glyph, gap = tok::space_0_5, glyphY = at.y + (rowH - tok::chat_header_gap) * 0.5f;  // GlyphToggle is 22 x 18: centred on the title's line
          ImGui::SetCursorScreenPos(ImVec2(at.x + tok::space_1, glyphY));
          if (GlyphToggle::Draw("##chathistory", IconsInfinite::History, IconsInfinite::History, sRail))
@@ -5311,19 +5452,46 @@ namespace app
          if (ImGui::IsItemHovered())
             Tip::Show("%s", T("Chats"));
          const float titleX = ImGui::GetItemRectMax().x + tok::space_2;
-         const float toolsX = at.x + width - tok::space_1 - tok::chat_tools_x_ratio * glyph - tok::chat_header_tools_x * gap;
-         ImGui::SetCursorScreenPos(ImVec2(toolsX, glyphY));
+         const float flowPillW = tok::chat_flow_pill_w;
+         const float toolsX = at.x + width - tok::space_1 - tok::chat_tools_x_ratio * glyph - tok::chat_header_tools_x * gap - flowPillW;
+
+         // Flow: the live agent strip (docked) or canvas (wide)
+         ImGui::SetCursorScreenPos(ImVec2(toolsX, at.y + (rowH - tok::control_h) * 0.5f));
+         {
+            UiType::Scope caption(UiType::Size::Caption);
+            if (ChipButton::Draw((std::string(T("Flow")) + "##chatflow").c_str(), sFlowOpen, tok::control_h, flowPillW, !sFlowOpen))
+               sFlowOpen = !sFlowOpen;
+         }
+         if (ImGui::IsItemHovered())
+            Tip::Show("%s", sFlowOpen ? T("Hide agent flow") : T("Show agent flow"));
+
+         // Fullscreen: the chat takes the canvas's row; Esc gives it back
+         ImGui::SetCursorScreenPos(ImVec2(toolsX + flowPillW + gap, glyphY));
+         if (GlyphToggle::Draw("##chatfill", IconsInfinite::Fill, IconsInfinite::Fill, gTerminalFill))
+         {
+            gTerminalFill = !gTerminalFill;
+            if (gTerminalFill)
+               gTerminalFloating = false;
+         }
+         if (ImGui::IsItemHovered())
+            Tip::Show("%s", gTerminalFill ? T("Exit fullscreen (Esc)") : T("Fullscreen"));
+
+         FormParts::Inline(0.0f, gap);
          {  // Pop out / dock back: a window with an arrow leaving it (or coming home)
             const ImVec2 o = ImGui::GetCursorScreenPos();
             if (UiInteract::Hit("##chatpopout", ImVec2(glyph, tok::chat_header_hit_y)))
+            {
                gTerminalFloating = !gTerminalFloating;
+               if (gTerminalFloating)
+                  gTerminalFill = false;
+            }
             const float hv = UiAnim::Hover(ImGui::GetItemID(), ImGui::IsItemHovered(), tok::motion_hover_in, tok::motion_hover_out);
             const ImVec4 t = ImGui::GetStyleColorVec4(ImGuiCol_Text);
             const ImU32 col = ImGui::GetColorU32(ImVec4(t.x, t.y, t.z, tok::chat_header_y + 0.5f * hv));
             const ImVec2 c(std::floor(o.x + glyph * tok::chat_header_ratio) + tok::px_align, std::floor(o.y + tok::chat_header_u_res) + tok::px_align);
             glyph::Draw(dl, c, tok::icon_md, col, gTerminalFloating ? IconsInfinite::Dock : IconsInfinite::PopOut);
             if (ImGui::IsItemHovered())
-               Tip::Show("%s", gTerminalFloating ? T("Dock") : T("Pop out"));
+               Tip::Show("%s", gTerminalFloating ? T("Dock") : T("Open in window"));
          }
          FormParts::Inline(0.0f, gap);
          if (GlyphToggle::Draw("##chatterminal", IconsInfinite::Terminal, IconsInfinite::Terminal, gChatSideTerminal))
@@ -5453,6 +5621,8 @@ namespace app
             sReplyTo = re;
          if (const char* view = std::getenv("INFINITE_CHATSHOT_VIEW"))
             sViewing = view;
+         if (const char* band = std::getenv("INFINITE_CHATSHOT_BAND"); band != nullptr && band[0] == '1')
+            sFlowOpen = true;
       }
       // Opening the panel checks the agents again (a sign-in may have happened outside).
       const int frame = ImGui::GetFrameCount();
@@ -5488,15 +5658,44 @@ namespace app
       DrawChatWithCode();
    }
 
-   // The code pane sits right of the chat, as the side terminal does; on a narrow panel it covers the chat.
+   // Two panes side by side, one call per split: the left pane is leftW wide, the right fills the rest.
+   template <class L, class R>
+   void TwoPanes(const char* leftId, const char* rightId, ImVec2 avail, float leftW, float gap, L&& left, R&& right)
+   {
+      const ImGuiWindowFlags flags = ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse;
+      const char* ids[2] = {leftId, rightId};
+      const float w[2] = {leftW, std::max(1.0f, avail.x - leftW - gap)};
+      for (int i = 0; i < 2; ++i)
+      {
+         if (i == 1)
+            FormParts::Inline(0.0f, gap);
+         ImGui::BeginChild(ids[i], ImVec2(w[i], avail.y), false, flags);
+         if (i == 0)
+            left(w[i], avail.y);
+         else
+            right(w[i], avail.y);
+         EndChildSafe();
+      }
+   }
+
+   // The agent flow sits left of the chat when wide (Fullscreen / wide window); the code pane sits right.
    void DrawChatWithCode()
    {
+      const ImVec2 avail = Ui::Avail();
+      sFlowWideActive = FlowWide(avail.x) && !sCodeView.open;
+      if (sFlowWideActive)
+      {
+         const float chatW = std::floor(std::clamp(avail.x * tok::agent_flow_pane_chat_frac, tok::agent_flow_pane_chat_min,
+                                                   tok::agent_flow_pane_chat_max));
+         TwoPanes("##bandflow", "##bandmain", avail, avail.x - chatW, 0.0f,
+                  [](float w, float h) { DrawFlowCanvas(w, h); }, [](float, float) { DrawChatBody(); });
+         return;
+      }
       if (!sCodeView.open)
       {
          DrawChatBody();
          return;
       }
-      const ImVec2 avail = Ui::Avail();
       if (avail.x < tok::chat_with_code_limit)
       {
          DrawCodePane(avail.x, avail.y);
@@ -5504,14 +5703,8 @@ namespace app
       }
       const float gap = tok::space_1;
       const float codeW = std::floor(std::clamp(avail.x * tok::chat_code_frac, tok::chat_code_min_w, tok::chat_code_max_w));
-      const ImGuiWindowFlags flags = ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse;
-      ImGui::BeginChild("##chatleft", ImVec2(avail.x - codeW - gap, avail.y), false, flags);
-      DrawChatBody();
-      EndChildSafe();
-      FormParts::Inline(0.0f, gap);
-      ImGui::BeginChild("##coderight", ImVec2(codeW, avail.y), false, flags);
-      DrawCodePane(codeW, avail.y);
-      EndChildSafe();
+      TwoPanes("##chatleft", "##coderight", avail, avail.x - codeW - gap, gap,
+               [](float, float) { DrawChatBody(); }, [](float w, float h) { DrawCodePane(w, h); });
    }
 
    void DrawChatBody()
@@ -5521,6 +5714,9 @@ namespace app
       ImGui::GetWindowDrawList()->AddRectFilled(mn, ImVec2(mn.x + avail.x, mn.y + avail.y), tok::U32(tok::terminal_bg, Light()), tok::radius_control);
       const float width = avail.x;
       DrawHeader(width);
+      // Docked (narrow): the live agent strip sits under the header. Wide or fullscreen: the canvas sits on the left.
+      if (sFlowOpen && !sFlowWideActive)
+         DrawFlowStrip(width);
       Ui::Spacer(Ui::Space::S2);  // air under the header, as in Claude
       const float composerW = std::min(width - tok::chat_body_ratio * tok::space_3, tok::chat_composer_w_max);
       // The composer's height is known before it draws: the log takes the rest.

@@ -101,7 +101,7 @@ Each step is its own commit and A/B'd against the baseline row (keep only if bet
 | 2.1 | **bench_v3**: 120 tasks written from the node docs (not `dataset_gen` templates): 25 per area at levels L0-L2, plus 20 real edits from the owner's patches. Each task has attribute checks (hue range, gradient direction, onset count, param value, node and wire present). Split dev 40 / test 80. Frozen by commit SHA before any tuning. |
 | 2.2 | Attribute checkers in `oracles.py` for the new checks, each with a pass and a fail unit test. |
 | 2.3 | **Haiku arm** through `claude -p` on the owner's subscription: same prompt, same checks, same timer, 40 tasks of the test split. Needs a yes before it runs. |
-| 2.4 | **Local reference arm**: Qwen2.5-Coder-7B 4-bit, same 80 test tasks, free. |
+| 2.4 | ~~Local reference arm (Qwen2.5-Coder-7B 4-bit)~~ dropped 2026-11-28: too heavy on the 8 GB Mac; the arm is removed from `bench.py`. |
 | 2.5 | Field Coder test-split run once; routing is fixed from the dev split only. Results table in the two-table share format. |
 
 ### Block 3: Band executor (needs owner approval first)
@@ -136,6 +136,21 @@ Each step is its own commit and A/B'd against the baseline row (keep only if bet
 | `E_BUDGET` | compiled, budget ran out before a passing edit | 4 |
 
 Rules: a failed card never returns `output` (only `last_output`, for the orchestrator to read). `--apply` writes only code cards on one node (one `set_param`, one undo step). Propose cards return the calls and the resulting patch text and do not apply: the live `propose` RPC uses a different dialect, and `load_patch_text` reloads the whole patch, a flow break during play. Context is the target node and its direct cable neighbours only (`trim_patch`).
+
+### Block 5: Optional download, every OS (plan, not started)
+
+Field Coder is never bundled with Infinite. It is an optional add-on: off by default, one toggle in Settings, a download the user chooses. Today it runs only on Apple Silicon through MLX; this block makes the same model run on macOS, Windows and Linux.
+
+| Step | Work |
+|---|---|
+| 5.1 | **One model file per platform-neutral format**: fuse the routed adapters into the 1.5B base and export GGUF (Q4_K_M, about 1 GB) with `llama.cpp`'s `convert_hf_to_gguf.py` + `llama-quantize`. One file per adapter route, or one fused hybrid if the routing gain is under 2 pp on the dev split. |
+| 5.2 | **Runtime**: `llama-server` (llama.cpp, MIT) as the resident process in place of the MLX server, same `/v1/field-coder/card` contract. Metal on macOS, Vulkan or CPU on Windows/Linux. MLX stays the fast path on Apple Silicon only if it beats llama.cpp Metal by more than 20 % on p50. |
+| 5.3 | **Download**: Hugging Face repo `n1m21n/field-coder`, GGUF files plus a `manifest.json` (name, size, SHA-256, min Infinite version). Infinite fetches on the toggle, shows size before it starts, checks the SHA-256, stores under the user data folder, and can delete it again. No account, no telemetry. |
+| 5.4 | **Runtime binary**: `llama-server` from the pinned llama.cpp release for the OS, same checksum rule, downloaded with the model (not bundled). |
+| 5.5 | **Fallback**: no model, wrong OS build or a failed check gives `E_UNAVAILABLE`; the chat agent does the edit itself, so nothing breaks without it. |
+| 5.6 | **Gate**: same bench_v3 test split on llama.cpp Metal vs MLX: pass@1 within 2 pp and p50 within the 4 s bar, before 5.3 ships. Windows/Linux checked in CI on CPU only (no hardware here). |
+
+Not in this block: the Flow card for Field Coder (it waits on 3.4), any model bigger than 1.5B (8 GB Mac rule), training.
 
 ### Block 4: v3 training (only if Block 2 misses H2)
 
@@ -196,7 +211,7 @@ Filled after each block; each row links to section 6 and section 7.
 - **Speed bars may still miss.** Decoding 120 tokens at 80 tok/s is 1.5 s, and a check through a resident process is probably 0.3-1 s, so ≤ 4 s median is reachable; p90 ≤ 6 s depends on 3D renders and repairs and is the risky bar.
 - **bench_v3 is written by us.** It is fresher than bench_v1, but still not third-party. The 20 real owner edits are the most honest slice; report them separately.
 - **Haiku on 40 tasks is a small sample.** It separates "close" from "far", not 3 pp from 5 pp.
-- **Band is unbuilt.** Block 3's value as a user feature depends on Band shipping; the chat card tool is useful without it.
+- **Band members are unbuilt.** The Flow UI exists (`components/AgentFlow.h`); Block 3's value as a user feature depends on Band shipping; the chat card tool is useful without it.
 - **Is it wanted?** Against income > reach > art > learning: offline, free editing is a reach and cost story. Its effect on income is unproven until someone uses it in a session.
 
 ## 12. Next steps
@@ -206,3 +221,4 @@ Filled after each block; each row links to section 6 and section 7.
 3. Owner yes for the Haiku run before Block 2 step 2.3.
 4. Owner decision on Band scope before Block 3.
 5. After Block 2: ship / iterate (Block 4) / abandon.
+6. Block 5 (GGUF + llama.cpp, optional download) only after 3.4 is turned on.

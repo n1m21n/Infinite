@@ -406,7 +406,8 @@
     "geom_chips_h": 26.0,
     "glyph": 22.0,
     "h": 26.0,
-    "header_tools_x": 2.0,
+    "header_tools_x": 4.0,
+    "flow_pill_w": 48.0,
     "line_polyline_lg": 3.0,
     "line_polyline_sm": 2.0,
     "menu_row_h": 28.0,
@@ -528,7 +529,7 @@
     "text_shade_lg": 0.85,
     "text_shade_sm": 0.8,
     "tints_shade": 0.12,
-    "tools_x_ratio": 3.0,
+    "tools_x_ratio": 4.0,
     "user_fill_shade": 0.09,
     "user_ratio": 2.0,
     "user_scale": 0.2,
@@ -2697,6 +2698,39 @@
     "thumb_ratio": 2.0
    }
   },
+  "agent_flow": {
+   "card_on_shade": "{opacity.8}",
+   "edge_on_shade": "{opacity.60}",
+   "wire_shade": "{opacity.20}",
+   "wire_idle_shade": "{opacity.12}",
+   "own_size": {
+    "card_h": 88.0,
+    "patch_w": 132.0,
+    "stop_w": 64.0,
+    "strip_h": 34.0,
+    "top_h": 26.0
+   },
+   "ratio": {
+    "cable_bend": 0.48,
+    "chat_frac": 0.3,
+    "pane_chat_frac": 0.36,
+    "stack_top_frac": 0.44
+   },
+   "limit": {
+    "agent_w_max": 310.0,
+    "agent_w_min": 220.0,
+    "area_h_min": 240.0,
+    "avail_min": 400.0,
+    "chat_w_max": 232.0,
+    "chat_w_min": 184.0,
+    "gap_max": 54.0,
+    "gap_min": 28.0,
+    "pane_chat_max": 440.0,
+    "pane_chat_min": 340.0,
+    "patch_min": 580.0,
+    "wide_min": 820.0
+   }
+  },
   "terminal": {
    "body_radius": "{radius.micro}",
    "c_inset": "{gap.section}",
@@ -2704,8 +2738,10 @@
    "own_size": {
     "chatface_x": 22.0,
     "floating_span": 120.0,
-    "floating_x": 480.0,
     "floating_y": 80.0,
+    "floating_right": 40.0,
+    "floating_center_w": 600.0,
+    "floating_side_span": 64.0,
     "line_height": 1.3,
     "min_height": 160.0,
     "min_width": 280.0,
@@ -2720,6 +2756,7 @@
    },
    "limit": {
     "ch_u_res": 0.5,
+    "floating_left_min": 24.0,
     "floating_max": 680.0,
     "min": 24.0,
     "px_min": 8.0,
