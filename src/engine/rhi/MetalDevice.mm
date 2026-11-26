@@ -3328,6 +3328,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
    public:
       bool UpdateMesh(int index, const engine::MeshData& m) override
       {
+         FlushPending();
          if (index < 0 || index >= (int)mMeshes.size() || index >= (int)mBlas.count)
             return false;
          mMeshGen++;
@@ -3525,6 +3526,23 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       std::vector<LightU> mLightAll;
       std::vector<uint32_t> mClusters;
       id<MTLBuffer> mLightBuf = nil, mClusterBuf = nil;
+      // A Render that feeds the upscaler (fr.keepDepth) commits without waiting; Upscale is encoded on the same queue,
+      // so Metal orders it after the render, and one CPU wait at the end of Upscale covers both buffers.
+      id<MTLCommandBuffer> mPendingCb = nil;
+      double* mPendingMs = nullptr;
+      // Waits for the deferred Render, reports its GPU time and errors as Render would have; true when it completed.
+      bool FlushPending()
+      {
+         if (mPendingCb == nil)
+            return true;
+         id<MTLCommandBuffer> cb = mPendingCb;
+         mPendingCb = nil;
+         WaitChecked(cb, "Render");
+         if (mPendingMs)
+            *mPendingMs = (cb.GPUEndTime - cb.GPUStartTime) * 1000.0;
+         mPendingMs = nullptr;
+         return cb.status == MTLCommandBufferStatusCompleted;
+      }
       bool Upscale(SharedImage& lowImg, SharedImage& outImg, float jx, float jy, bool reset) override
       {
          if (@available(macOS 13.0, *))
@@ -3532,14 +3550,20 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             MetalImage& lo = static_cast<MetalImage&>(lowImg);
             MetalImage& out = static_cast<MetalImage&>(outImg);
             if (!mDepth || mDepth.width != (NSUInteger)lo.Width() || mDepth.height != (NSUInteger)lo.Height())
+            {
+               FlushPending();
                return false;
+            }
             const MTLPixelFormat cf = lo.Tex().pixelFormat, of = out.Tex().pixelFormat;
             id<MTLFXTemporalScaler> fx = (id<MTLFXTemporalScaler>)mFx;
             if (!fx || mFxW != lo.Width() || mFxH != lo.Height() || mFxOW != out.Width() || mFxOH != out.Height() || mFxFmt != cf)
             {
                mFx = nil;
                if (![MTLFXTemporalScalerDescriptor supportsDevice:mDev])
+               {
+                  FlushPending();
                   return false;
+               }
                MTLFXTemporalScalerDescriptor* d = [MTLFXTemporalScalerDescriptor new];
                d.colorTextureFormat = cf; d.depthTextureFormat = mDepth.pixelFormat; d.motionTextureFormat = MTLPixelFormatRG16Float;
                d.outputTextureFormat = of;
@@ -3548,7 +3572,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                MTLTextureDescriptor* md = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRG16Float width:lo.Width() height:lo.Height() mipmapped:NO];
                md.usage = MTLTextureUsageShaderRead | MTLTextureUsageRenderTarget; md.storageMode = MTLStorageModePrivate;
                mFxMotion = [mDev newTextureWithDescriptor:md];
-               if (!fx || !mFxMotion) { mFx = nil; return false; }
+               if (!fx || !mFxMotion) { mFx = nil; FlushPending(); return false; }
                mFxW = lo.Width(); mFxH = lo.Height(); mFxOW = out.Width(); mFxOH = out.Height(); mFxFmt = cf;
                reset = true;
                // The camera holds still between upscaled frames (a move resets the history), so motion stays zero.
@@ -3567,13 +3591,16 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             [fx encodeToCommandBuffer:cb];
             [cb commit];
             WaitChecked(cb, __func__);
-            return cb.status == MTLCommandBufferStatusCompleted;
+            const bool rendered = FlushPending(); // already complete: same queue, committed first
+            return rendered && cb.status == MTLCommandBufferStatusCompleted;
          }
+         FlushPending();
          return false;
       }
 
       bool Render(SharedImage& target, const engine::Frame& fr, double* gpuMs) override
       {
+         FlushPending(); // a deferred render nobody upscaled: settle it before this frame reuses its buffers
          MetalImage& img = static_cast<MetalImage&>(target);
          const MTLPixelFormat fmt = img.Half() ? MTLPixelFormatRGBA16Float : MTLPixelFormatBGRA8Unorm;
          FieldLib(fr);
@@ -3946,6 +3973,12 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          DepthOfField(cb, img, fr, fmt);
          Bloom(cb, img, fr, fmt);
          [cb commit];
+         if (fr.keepDepth)
+         {
+            mPendingCb = cb; // waited by the Upscale that follows (FlushPending)
+            mPendingMs = gpuMs;
+            return true;
+         }
          WaitChecked(cb, __func__);
          if (gpuMs)
             *gpuMs = (cb.GPUEndTime - cb.GPUStartTime) * 1000.0;
@@ -4075,6 +4108,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       id<MTLTexture> mBlDn[kBlLevels] = {}, mBlUpT[kBlLevels] = {}, mBlSrc = nil;
       bool PathTrace(SharedImage& target, const engine::Frame& fr, int spp, int bounces, bool reset, double* gpuMs) override
       {
+         FlushPending();
          MetalImage& img = static_cast<MetalImage&>(target);
          const MTLPixelFormat fmt = img.Half() ? MTLPixelFormatRGBA16Float : MTLPixelFormatBGRA8Unorm;
          FieldLib(fr);
