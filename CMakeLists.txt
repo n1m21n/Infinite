@@ -1486,7 +1486,7 @@ target_include_directories(Infinite SYSTEM PRIVATE ${STB_DIR})
 target_link_libraries(Infinite PRIVATE glfw sketch_deps lunasvg_lib vterm_lib)
 target_link_libraries(Infinite PRIVATE infinite_plugin_ipc)
 
-option(INFINITE_ENABLE_RUST_KERNELS "Link Rust compute kernels (Delaunay, MolderDsp::Render, MeshDecimate)" ON)
+option(INFINITE_ENABLE_RUST_KERNELS "Link Rust compute kernels (Delaunay, MolderDsp::Render). Host architecture only: no universal macOS lipo or Windows /MT yet, so keep OFF for release builds" OFF)
 if(INFINITE_ENABLE_RUST_KERNELS)
     find_program(INFINITE_CARGO_EXE cargo HINTS "$ENV{HOME}/.cargo/bin")
     if(INFINITE_CARGO_EXE)

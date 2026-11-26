@@ -1188,30 +1188,13 @@ namespace Field
    // through this: the hand-written chains used to disagree about which operators they
    // understood (`N /= x` and `Cd -= x` silently became plain assignment), which is the
    // same silent-wrong-answer bug class as a missing opcode.
-   static inline ElementLoadBind::CompoundOp ParseCompoundOp(const std::string& op)
-   {
-      if (op == "+=") return ElementLoadBind::Add;
-      if (op == "-=") return ElementLoadBind::Sub;
-      if (op == "*=") return ElementLoadBind::Mul;
-      if (op == "/=") return ElementLoadBind::Div;
-      return ElementLoadBind::Assign;
-   }
-
-   static inline void ApplyCompoundOp(float& slot, ElementLoadBind::CompoundOp op, double val)
-   {
-      switch (op)
-      {
-         case ElementLoadBind::Add: slot += (float)val; break;
-         case ElementLoadBind::Sub: slot -= (float)val; break;
-         case ElementLoadBind::Mul: slot *= (float)val; break;
-         case ElementLoadBind::Div: if (val != 0.0) slot /= (float)val; break;
-         case ElementLoadBind::Assign: slot = (float)val; break;
-      }
-   }
-
    static inline void ApplyCompound(float& slot, const std::string& op, double val)
    {
-      ApplyCompoundOp(slot, ParseCompoundOp(op), val);
+      if (op == "+=") slot += (float)val;
+      else if (op == "-=") slot -= (float)val;
+      else if (op == "*=") slot *= (float)val;
+      else if (op == "/=") { if (val != 0.0) slot /= (float)val; }
+      else slot = (float)val;
    }
 
    bool ElementVM::ExecuteBlock(const ElementCompiledCode& block,
@@ -1492,29 +1475,13 @@ namespace Field
                if (k < 0) k = 0;
                if (ctx.count > 0 && (size_t)k >= ctx.count) k = (long long)ctx.count - 1;
 
-               ElementLoadBind* bind = (ctx.inElementLoop && ctx.binds != nullptr) ? &ctx.binds[pc] : nullptr;
-               const std::vector<std::vector<float>>* snapVec = nullptr;
-               if (bind && bind->kind == ElementLoadBind::NeighbourSnap)
-               {
-                  snapVec = bind->neighbourSnap;
-               }
-               else
-               {
-                  auto snap = mNeighbourSnapshot.find(inst.stringData);
-                  if (snap != mNeighbourSnapshot.end())
-                     snapVec = &snap->second;
-                  if (bind)
-                  {
-                     bind->kind = ElementLoadBind::NeighbourSnap;
-                     bind->neighbourSnap = snapVec;
-                  }
-               }
+               auto snap = mNeighbourSnapshot.find(inst.stringData);
                for (int l = 0; l < inst.lanes; ++l)
                {
                   double val = 0.0;
-                  if (snapVec && l < (int)snapVec->size())
+                  if (snap != mNeighbourSnapshot.end() && l < (int)snap->second.size())
                   {
-                     const std::vector<float>& lane = (*snapVec)[l];
+                     const std::vector<float>& lane = snap->second[l];
                      if ((size_t)k < lane.size()) val = (double)lane[(size_t)k];
                   }
                   dst.v[l] = val;
@@ -1546,50 +1513,6 @@ namespace Field
                                     inst.op == ElemOpcode::OpStoreStateComp);
                const bool isState = (inst.op == ElemOpcode::OpStoreState ||
                                      inst.op == ElemOpcode::OpStoreStateComp);
-               const auto& src = regs[inst.src1];
-               ElementLoadBind* bind = (ctx.inElementLoop && ctx.binds != nullptr) ? &ctx.binds[pc] : nullptr;
-
-               if (bind && bind->kind == ElementLoadBind::StoreElementCell)
-               {
-                  if (!requireElement("store to element state cell")) return false;
-                  const int n = bind->lanes;
-                  for (int k = 0; k < n; ++k)
-                  {
-                     double val;
-                     if (isComp) val = (inst.swizzleCount == 1) ? src.v[0] : src.v[k];
-                     else val = (n == 1 || inst.src1Lanes == 1) ? src.v[0] : src.v[k];
-                     if (bind->mutLane[k] && ei < bind->mutLane[k]->size())
-                        ApplyCompoundOp((*bind->mutLane[k])[ei], bind->storeOp, val);
-                  }
-                  break;
-               }
-               if (bind && bind->kind == ElementLoadBind::StoreFrameCell)
-               {
-                  const int n = bind->lanes;
-                  for (int k = 0; k < n; ++k)
-                  {
-                     double val;
-                     if (isComp) val = (inst.swizzleCount == 1) ? src.v[0] : src.v[k];
-                     else val = (n == 1 || inst.src1Lanes == 1) ? src.v[0] : src.v[k];
-                     if (bind->mutFrame[k])
-                        ApplyCompoundOp(*bind->mutFrame[k], bind->storeOp, val);
-                  }
-                  break;
-               }
-               if (bind && bind->kind == ElementLoadBind::StoreAttrib)
-               {
-                  if (!requireElement("store to element attrib")) return false;
-                  const int n = bind->lanes;
-                  for (int k = 0; k < n; ++k)
-                  {
-                     double val;
-                     if (isComp) val = (inst.swizzleCount == 1) ? src.v[0] : src.v[k];
-                     else val = (src.lanes == 1) ? src.v[0] : src.v[k];
-                     if (bind->mutLane[k])
-                        ApplyCompoundOp((*bind->mutLane[k])[ei], bind->storeOp, val);
-                  }
-                  break;
-               }
 
                std::string name = inst.stringData;
                std::string op = "=";
@@ -1606,7 +1529,8 @@ namespace Field
                      op = inst.stringData.substr(colon + 1);
                   }
                }
-               const auto cop = ParseCompoundOp(op);
+
+               const auto& src = regs[inst.src1];
 
                if (env.state && env.state->HasCell(name))
                {
@@ -1614,12 +1538,6 @@ namespace Field
                   if (cell)
                   {
                      int n = isComp ? inst.swizzleCount : cell->lanes;
-                     if (bind && n <= 4)
-                     {
-                        bind->kind = (cell->domain == Domain::Element) ? ElementLoadBind::StoreElementCell : ElementLoadBind::StoreFrameCell;
-                        bind->storeOp = cop;
-                        bind->lanes = n;
-                     }
                      for (int k = 0; k < n; ++k)
                      {
                         int slot = isComp ? inst.swizzleIndices[k] : k;
@@ -1631,15 +1549,13 @@ namespace Field
                         {
                            if (!requireElement("store to element state cell")) return false;
                            auto* laneVec = env.state->GetElementLane((size_t)(cell->slotOffset + slot));
-                           if (bind && k < 4) bind->mutLane[k] = laneVec;
                            if (laneVec && ei < laneVec->size())
-                              ApplyCompoundOp((*laneVec)[ei], cop, val);
+                              ApplyCompound((*laneVec)[ei], op, val);
                         }
                         else
                         {
                            float* fVal = env.state->GetFrameValue((size_t)(cell->slotOffset + slot));
-                           if (bind && k < 4) bind->mutFrame[k] = fVal;
-                           if (fVal) ApplyCompoundOp(*fVal, cop, val);
+                           if (fVal) ApplyCompound(*fVal, op, val);
                         }
                      }
                   }
@@ -1650,22 +1566,15 @@ namespace Field
                {
                   if (!requireElement("store to element attrib")) return false;
                   int n = isComp ? inst.swizzleCount : inst.lanes;
-                  if (bind && n <= 4)
-                  {
-                     bind->kind = ElementLoadBind::StoreAttrib;
-                     bind->storeOp = cop;
-                     bind->lanes = n;
-                  }
                   for (int k = 0; k < n; ++k)
                   {
                      int slot = isComp ? inst.swizzleIndices[k] : k;
                      auto laneVec = ctx.store->GetAttribLane(name, slot);
-                     if (bind && k < 4) bind->mutLane[k] = laneVec;
                      if (!laneVec) continue;
                      double val;
                      if (isComp) val = (inst.swizzleCount == 1) ? src.v[0] : src.v[k];
                      else val = (src.lanes == 1) ? src.v[0] : src.v[k];
-                     ApplyCompoundOp((*laneVec)[ei], cop, val);
+                     ApplyCompound((*laneVec)[ei], op, val);
                   }
                }
                break;

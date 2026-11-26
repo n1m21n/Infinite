@@ -5,4 +5,4 @@ namespace = "InfiniteRust"
 style = "both"
 
 [export]
-include = ["RustU32Buf", "RustDecimateResult", "RustMolderAnalysisView", "RustMolderGenome"]
+include = ["RustU32Buf", "RustMolderAnalysisView", "RustMolderGenome"]

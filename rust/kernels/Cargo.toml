@@ -10,4 +10,3 @@ crate-type = ["staticlib"]
 [dependencies]
 delaunator = "1.0"
 rayon = "1.10"
-rustc-hash = "2.1"

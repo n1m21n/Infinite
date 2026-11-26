@@ -46,10 +46,12 @@ std::vector<unsigned int> Delaunay::Triangulate(const std::vector<double>& xy)
 #ifdef INFINITE_RUST_KERNELS
    {
       auto buf = InfiniteRust::infinite_delaunay_triangulate(xy.data(), (size_t)n);
-      if (buf.ptr && buf.len > 0)
+      const bool ok = buf.ptr && buf.len > 0;
+      if (ok)
          out.assign(buf.ptr, buf.ptr + buf.len);
       InfiniteRust::infinite_free_u32_buf(buf);
-      return out;
+      if (ok)
+         return out; // degenerate input (empty result) falls through to the C++ path
    }
 #endif
 

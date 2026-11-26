@@ -57,17 +57,6 @@ struct RustMolderGenome {
   bool reverse_residual;
 };
 
-struct RustDecimateResult {
-  uint32_t *out_indices_ptr;
-  uintptr_t out_indices_len;
-  uintptr_t out_indices_cap;
-  float *out_pos_ptr;
-  uintptr_t out_verts_len;
-  uintptr_t out_verts_cap;
-  uint32_t *out_src_vert_ptr;
-  uintptr_t out_src_vert_cap;
-};
-
 extern "C" {
 
 void infinite_free_u32_buf(RustU32Buf buf);
@@ -80,15 +69,6 @@ bool infinite_molder_render(const RustMolderAnalysisView *analysis,
                             float *out_r,
                             bool (*abort_cb)(const void*),
                             const void *abort_ctx);
-
-void infinite_free_decimate_result(RustDecimateResult res);
-
-RustDecimateResult infinite_mesh_decimate(const float *pos_ptr,
-                                          uintptr_t num_verts,
-                                          const uint32_t *idx_ptr,
-                                          uintptr_t num_indices,
-                                          float ratio,
-                                          bool lock_border);
 
 }  // extern "C"
 
