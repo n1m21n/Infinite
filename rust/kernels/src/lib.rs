@@ -393,14 +393,14 @@ pub unsafe extern "C" fn infinite_molder_render(
                     if ph_r > pi {
                         ph_r -= two_pi;
                     }
-                    buf_l[i] = g * p.pan_l * ph_l.cos();
-                    br[i] = g * p.pan_r * ph_r.cos();
+                    buf_l[i] += g * p.pan_l * ph_l.cos();
+                    br[i] += g * p.pan_r * ph_r.cos();
                 } else {
                     ph_l += two_pi_over_sr * freq;
                     if ph_l > pi {
                         ph_l -= two_pi;
                     }
-                    buf_l[i] = g * ph_l.cos();
+                    buf_l[i] += g * ph_l.cos();
                 }
             }
             }
