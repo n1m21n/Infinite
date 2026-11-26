@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+VENV_PY="$REPO_ROOT/build/field-coder/.venv/bin/python"
+if [ -x "$VENV_PY" ]; then
+  exec "$VENV_PY" "$SCRIPT_DIR/fc.py" "$@"
+fi
+exec python3 "$SCRIPT_DIR/fc.py" "$@"

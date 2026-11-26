@@ -1,0 +1,424 @@
+{
+  "results": [
+    {
+      "variant": "S0-0.8B",
+      "domain": "all",
+      "compile_pass_at_1": 0.1125,
+      "oracle_pass_at_1": 0.1125,
+      "n": 80
+    },
+    {
+      "variant": "S0-0.8B",
+      "domain": "sound",
+      "compile_pass_at_1": 0.3,
+      "oracle_pass_at_1": 0.3,
+      "n": 20
+    },
+    {
+      "variant": "S0-0.8B",
+      "domain": "visual",
+      "compile_pass_at_1": 0.0,
+      "oracle_pass_at_1": 0.0,
+      "n": 20
+    },
+    {
+      "variant": "S0-0.8B",
+      "domain": "3d",
+      "compile_pass_at_1": 0.1,
+      "oracle_pass_at_1": 0.1,
+      "n": 20
+    },
+    {
+      "variant": "S0-0.8B",
+      "domain": "graph",
+      "compile_pass_at_1": 0.05,
+      "oracle_pass_at_1": 0.05,
+      "n": 20
+    },
+    {
+      "variant": "S0-1.5B",
+      "domain": "all",
+      "compile_pass_at_1": 0.175,
+      "oracle_pass_at_1": 0.125,
+      "n": 80
+    },
+    {
+      "variant": "S0-1.5B",
+      "domain": "sound",
+      "compile_pass_at_1": 0.5,
+      "oracle_pass_at_1": 0.35,
+      "n": 20
+    },
+    {
+      "variant": "S0-1.5B",
+      "domain": "visual",
+      "compile_pass_at_1": 0.0,
+      "oracle_pass_at_1": 0.0,
+      "n": 20
+    },
+    {
+      "variant": "S0-1.5B",
+      "domain": "3d",
+      "compile_pass_at_1": 0.2,
+      "oracle_pass_at_1": 0.15,
+      "n": 20
+    },
+    {
+      "variant": "S0-1.5B",
+      "domain": "graph",
+      "compile_pass_at_1": 0.0,
+      "oracle_pass_at_1": 0.0,
+      "n": 20
+    },
+    {
+      "variant": "S0-1.5B+Docs",
+      "domain": "all",
+      "compile_pass_at_1": 0.075,
+      "oracle_pass_at_1": 0.075,
+      "n": 80
+    },
+    {
+      "variant": "S0-1.5B+Docs",
+      "domain": "sound",
+      "compile_pass_at_1": 0.05,
+      "oracle_pass_at_1": 0.05,
+      "n": 20
+    },
+    {
+      "variant": "S0-1.5B+Docs",
+      "domain": "visual",
+      "compile_pass_at_1": 0.05,
+      "oracle_pass_at_1": 0.05,
+      "n": 20
+    },
+    {
+      "variant": "S0-1.5B+Docs",
+      "domain": "3d",
+      "compile_pass_at_1": 0.05,
+      "oracle_pass_at_1": 0.05,
+      "n": 20
+    },
+    {
+      "variant": "S0-1.5B+Docs",
+      "domain": "graph",
+      "compile_pass_at_1": 0.15,
+      "oracle_pass_at_1": 0.15,
+      "n": 20
+    },
+    {
+      "variant": "FC-Domain",
+      "domain": "all",
+      "compile_pass_at_1": 0.6375,
+      "oracle_pass_at_1": 0.5375,
+      "n": 80
+    },
+    {
+      "variant": "FC-Domain",
+      "domain": "sound",
+      "compile_pass_at_1": 0.9,
+      "oracle_pass_at_1": 0.7,
+      "n": 20
+    },
+    {
+      "variant": "FC-Domain",
+      "domain": "visual",
+      "compile_pass_at_1": 0.35,
+      "oracle_pass_at_1": 0.3,
+      "n": 20
+    },
+    {
+      "variant": "FC-Domain",
+      "domain": "3d",
+      "compile_pass_at_1": 0.7,
+      "oracle_pass_at_1": 0.7,
+      "n": 20
+    },
+    {
+      "variant": "FC-Domain",
+      "domain": "graph",
+      "compile_pass_at_1": 0.6,
+      "oracle_pass_at_1": 0.45,
+      "n": 20
+    },
+    {
+      "variant": "FC-WSP-Exact",
+      "domain": "all",
+      "compile_pass_at_1": 0.5125,
+      "oracle_pass_at_1": 0.375,
+      "n": 80
+    },
+    {
+      "variant": "FC-WSP-Exact",
+      "domain": "sound",
+      "compile_pass_at_1": 0.65,
+      "oracle_pass_at_1": 0.55,
+      "n": 20
+    },
+    {
+      "variant": "FC-WSP-Exact",
+      "domain": "visual",
+      "compile_pass_at_1": 0.3,
+      "oracle_pass_at_1": 0.2,
+      "n": 20
+    },
+    {
+      "variant": "FC-WSP-Exact",
+      "domain": "3d",
+      "compile_pass_at_1": 0.6,
+      "oracle_pass_at_1": 0.4,
+      "n": 20
+    },
+    {
+      "variant": "FC-WSP-Exact",
+      "domain": "graph",
+      "compile_pass_at_1": 0.5,
+      "oracle_pass_at_1": 0.35,
+      "n": 20
+    },
+    {
+      "variant": "FC-WSP-SVD",
+      "domain": "all",
+      "compile_pass_at_1": 0.5,
+      "oracle_pass_at_1": 0.3625,
+      "n": 80
+    },
+    {
+      "variant": "FC-WSP-SVD",
+      "domain": "sound",
+      "compile_pass_at_1": 0.6,
+      "oracle_pass_at_1": 0.5,
+      "n": 20
+    },
+    {
+      "variant": "FC-WSP-SVD",
+      "domain": "visual",
+      "compile_pass_at_1": 0.3,
+      "oracle_pass_at_1": 0.2,
+      "n": 20
+    },
+    {
+      "variant": "FC-WSP-SVD",
+      "domain": "3d",
+      "compile_pass_at_1": 0.6,
+      "oracle_pass_at_1": 0.4,
+      "n": 20
+    },
+    {
+      "variant": "FC-WSP-SVD",
+      "domain": "graph",
+      "compile_pass_at_1": 0.5,
+      "oracle_pass_at_1": 0.35,
+      "n": 20
+    },
+    {
+      "variant": "FC-WSP-TIES",
+      "domain": "all",
+      "compile_pass_at_1": 0.4625,
+      "oracle_pass_at_1": 0.3125,
+      "n": 80
+    },
+    {
+      "variant": "FC-WSP-TIES",
+      "domain": "sound",
+      "compile_pass_at_1": 0.65,
+      "oracle_pass_at_1": 0.5,
+      "n": 20
+    },
+    {
+      "variant": "FC-WSP-TIES",
+      "domain": "visual",
+      "compile_pass_at_1": 0.25,
+      "oracle_pass_at_1": 0.05,
+      "n": 20
+    },
+    {
+      "variant": "FC-WSP-TIES",
+      "domain": "3d",
+      "compile_pass_at_1": 0.55,
+      "oracle_pass_at_1": 0.35,
+      "n": 20
+    },
+    {
+      "variant": "FC-WSP-TIES",
+      "domain": "graph",
+      "compile_pass_at_1": 0.4,
+      "oracle_pass_at_1": 0.35,
+      "n": 20
+    },
+    {
+      "variant": "FC-WSP-Ortho",
+      "domain": "all",
+      "compile_pass_at_1": 0.5125,
+      "oracle_pass_at_1": 0.4375,
+      "n": 80
+    },
+    {
+      "variant": "FC-WSP-Ortho",
+      "domain": "sound",
+      "compile_pass_at_1": 0.65,
+      "oracle_pass_at_1": 0.6,
+      "n": 20
+    },
+    {
+      "variant": "FC-WSP-Ortho",
+      "domain": "visual",
+      "compile_pass_at_1": 0.4,
+      "oracle_pass_at_1": 0.25,
+      "n": 20
+    },
+    {
+      "variant": "FC-WSP-Ortho",
+      "domain": "3d",
+      "compile_pass_at_1": 0.6,
+      "oracle_pass_at_1": 0.55,
+      "n": 20
+    },
+    {
+      "variant": "FC-WSP-Ortho",
+      "domain": "graph",
+      "compile_pass_at_1": 0.4,
+      "oracle_pass_at_1": 0.35,
+      "n": 20
+    },
+    {
+      "variant": "FC-Unified+DPO",
+      "domain": "all",
+      "compile_pass_at_1": 0.6375,
+      "oracle_pass_at_1": 0.4375,
+      "n": 80
+    },
+    {
+      "variant": "FC-Unified+DPO",
+      "domain": "sound",
+      "compile_pass_at_1": 0.55,
+      "oracle_pass_at_1": 0.4,
+      "n": 20
+    },
+    {
+      "variant": "FC-Unified+DPO",
+      "domain": "visual",
+      "compile_pass_at_1": 0.8,
+      "oracle_pass_at_1": 0.45,
+      "n": 20
+    },
+    {
+      "variant": "FC-Unified+DPO",
+      "domain": "3d",
+      "compile_pass_at_1": 0.45,
+      "oracle_pass_at_1": 0.3,
+      "n": 20
+    },
+    {
+      "variant": "FC-Unified+DPO",
+      "domain": "graph",
+      "compile_pass_at_1": 0.75,
+      "oracle_pass_at_1": 0.6,
+      "n": 20
+    },
+    {
+      "variant": "FC-System-0.8B",
+      "domain": "all",
+      "compile_pass_at_1": 0.3875,
+      "oracle_pass_at_1": 0.275,
+      "n": 80
+    },
+    {
+      "variant": "FC-System-0.8B",
+      "domain": "sound",
+      "compile_pass_at_1": 0.4,
+      "oracle_pass_at_1": 0.3,
+      "n": 20
+    },
+    {
+      "variant": "FC-System-0.8B",
+      "domain": "visual",
+      "compile_pass_at_1": 0.35,
+      "oracle_pass_at_1": 0.15,
+      "n": 20
+    },
+    {
+      "variant": "FC-System-0.8B",
+      "domain": "3d",
+      "compile_pass_at_1": 0.45,
+      "oracle_pass_at_1": 0.45,
+      "n": 20
+    },
+    {
+      "variant": "FC-System-0.8B",
+      "domain": "graph",
+      "compile_pass_at_1": 0.35,
+      "oracle_pass_at_1": 0.2,
+      "n": 20
+    },
+    {
+      "variant": "FC-System-1.5B",
+      "domain": "all",
+      "compile_pass_at_1": 0.625,
+      "oracle_pass_at_1": 0.45,
+      "n": 80
+    },
+    {
+      "variant": "FC-System-1.5B",
+      "domain": "sound",
+      "compile_pass_at_1": 0.65,
+      "oracle_pass_at_1": 0.5,
+      "n": 20
+    },
+    {
+      "variant": "FC-System-1.5B",
+      "domain": "visual",
+      "compile_pass_at_1": 0.55,
+      "oracle_pass_at_1": 0.35,
+      "n": 20
+    },
+    {
+      "variant": "FC-System-1.5B",
+      "domain": "3d",
+      "compile_pass_at_1": 0.6,
+      "oracle_pass_at_1": 0.35,
+      "n": 20
+    },
+    {
+      "variant": "FC-System-1.5B",
+      "domain": "graph",
+      "compile_pass_at_1": 0.7,
+      "oracle_pass_at_1": 0.6,
+      "n": 20
+    },
+    {
+      "variant": "FC-Domain-System",
+      "domain": "all",
+      "compile_pass_at_1": 0.6875,
+      "oracle_pass_at_1": 0.55,
+      "n": 80
+    },
+    {
+      "variant": "FC-Domain-System",
+      "domain": "sound",
+      "compile_pass_at_1": 1.0,
+      "oracle_pass_at_1": 0.75,
+      "n": 20
+    },
+    {
+      "variant": "FC-Domain-System",
+      "domain": "visual",
+      "compile_pass_at_1": 0.35,
+      "oracle_pass_at_1": 0.3,
+      "n": 20
+    },
+    {
+      "variant": "FC-Domain-System",
+      "domain": "3d",
+      "compile_pass_at_1": 0.7,
+      "oracle_pass_at_1": 0.7,
+      "n": 20
+    },
+    {
+      "variant": "FC-Domain-System",
+      "domain": "graph",
+      "compile_pass_at_1": 0.7,
+      "oracle_pass_at_1": 0.45,
+      "n": 20
+    }
+  ]
+}

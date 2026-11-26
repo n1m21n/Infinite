@@ -1,0 +1,294 @@
+{
+  "version": "bench_v2_spec",
+  "total_tasks": 40,
+  "sha256": "1a3a6672d1ebe817d0741aab2d3e0438a310be351f2973b9d951cab718d7817b",
+  "by_domain": {
+    "sound": 10,
+    "visual": 10,
+    "3d": 10,
+    "graph": 10
+  },
+  "rubric": "Engine-as-a-Gym graded perceptual reward >= 0.72 + zero anti-hack flags + blind VLM/audio critic preference",
+  "tasks": [
+    {
+      "id": "bench_v2_sound_01",
+      "domain": "sound",
+      "kind": "field-synth",
+      "level": "L2_creative",
+      "prompt": "Design an expressive West-Coast wavefolding synth with a sub-octave sine, soft-clip symmetry drive, and smooth gate envelope (peak <= -1 dBFS)."
+    },
+    {
+      "id": "bench_v2_sound_02",
+      "domain": "sound",
+      "kind": "field-synth",
+      "level": "L2_creative",
+      "prompt": "Build a Karplus-Strong plucked string resonator in Field Synth with exciter burst on gate edge and damped delay feedback."
+    },
+    {
+      "id": "bench_v2_sound_03",
+      "domain": "sound",
+      "kind": "field-synth",
+      "level": "L2_creative",
+      "prompt": "Create a 3-operator harmonic FM bell synth with decaying modulation index over note age and stereo-safe headroom."
+    },
+    {
+      "id": "bench_v2_sound_04",
+      "domain": "sound",
+      "kind": "field-synth",
+      "level": "L2_creative",
+      "prompt": "Implement an acid squelch bass voice: band-limited saw oscillator into a resonant state-variable lowpass swept by an exponential decay envelope."
+    },
+    {
+      "id": "bench_v2_sound_05",
+      "domain": "sound",
+      "kind": "field-synth",
+      "level": "L2_creative",
+      "prompt": "Write an evolving glass drone voice using slowly detuned fifths plus subtle phase modulation over t, staying cleanly below clipping."
+    },
+    {
+      "id": "bench_v2_sound_06",
+      "domain": "sound",
+      "kind": "field-effect",
+      "level": "L2_creative",
+      "prompt": "Create a tape saturation + allpass dispersion chorus effect with dry/wet mix and modulated delay time."
+    },
+    {
+      "id": "bench_v2_sound_07",
+      "domain": "sound",
+      "kind": "field-effect",
+      "level": "L2_creative",
+      "prompt": "Build a shimmering granular-style octaver delay effect with highpass-damped feedback loop and soft-limiting."
+    },
+    {
+      "id": "bench_v2_sound_08",
+      "domain": "sound",
+      "kind": "field-notes",
+      "level": "L2_creative",
+      "prompt": "Write a Euclidean polystepper Field Notes kernel (5 hits over 16 steps) alternating tonic, fifth, and ninth degrees with accented downbeats."
+    },
+    {
+      "id": "bench_v2_sound_09",
+      "domain": "sound",
+      "kind": "equation",
+      "level": "L2_creative",
+      "prompt": "Write an Equation Synth formula blending a warm fundamental, Chebyshev-style wavefolder overtone scaled by `a`, and subtle `b` timbre asymmetry."
+    },
+    {
+      "id": "bench_v2_sound_10",
+      "domain": "sound",
+      "kind": "inf",
+      "level": "L2_creative",
+      "prompt": "Construct a full `.inf` generative ambient patch chaining `Notes Field Notes` -> `Synths Field Synth` -> `AudioEffects Field Effect` -> `Utility Audio Out` with slow LFO filter modulation."
+    },
+    {
+      "id": "bench_v2_visual_01",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "level": "L2_creative",
+      "prompt": "Create a domain-warped FBM liquid obsidian shader with warm amber caustics moving smoothly over time `t`."
+    },
+    {
+      "id": "bench_v2_visual_02",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "level": "L2_creative",
+      "prompt": "Implement a 2D SDF raymarched neon arch corridor with cosine sunset palette, fog falloff, and exposed glow param."
+    },
+    {
+      "id": "bench_v2_visual_03",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "level": "L2_creative",
+      "prompt": "Write a Voronoi basalt crack shader with molten copper edge glow pulsing with time."
+    },
+    {
+      "id": "bench_v2_visual_04",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "level": "L2_creative",
+      "prompt": "Create an interference moire lattice shader using triple rotated wave gratings and restrained monochrome-vermilion palette."
+    },
+    {
+      "id": "bench_v2_visual_05",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "level": "L2_creative",
+      "prompt": "Write an ink-on-vellum concentric contour-map shader via layered smoothstep isolines around animated Gaussian hills."
+    },
+    {
+      "id": "bench_v2_visual_06",
+      "domain": "visual",
+      "kind": "sketch",
+      "level": "L2_creative",
+      "prompt": "Write a Sketch 2D generative composition drawing brutalist architectural arcs overlaid with drifting stippled grid lines in muted slate and saffron."
+    },
+    {
+      "id": "bench_v2_visual_07",
+      "domain": "visual",
+      "kind": "sketch",
+      "level": "L2_creative",
+      "prompt": "Create a Kinetic Bauhaus Sketch 2D piece with counter-rotating segmented rings, thin hairlines, and balanced negative space."
+    },
+    {
+      "id": "bench_v2_visual_08",
+      "domain": "visual",
+      "kind": "formula",
+      "level": "L2_creative",
+      "prompt": "Write a Formula GLSL SDF mandala with kaleidoscopic fold, radial ring spacing `uA`, and crisp chromatic aberration."
+    },
+    {
+      "id": "bench_v2_visual_09",
+      "domain": "visual",
+      "kind": "shadertoy",
+      "level": "L2_creative",
+      "prompt": "Write a Shadertoy mainImage shader rendering volumetric sunset clouds over a reflective sea plane with animated waves."
+    },
+    {
+      "id": "bench_v2_visual_10",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "level": "L2_creative",
+      "prompt": "Critique-guided refinement task: transform a flat dark shader (`mean_luma=0.02`) into a richly lit twilight atmospheric horizon with rim contrast."
+    },
+    {
+      "id": "bench_v2_3d_01",
+      "domain": "3d",
+      "kind": "field-primitive",
+      "level": "L2_creative",
+      "prompt": "Generate a parametric twisted Mobius ribbon mesh from `uv` with analytic tangent normals and pearlescent copper-teal vertex color."
+    },
+    {
+      "id": "bench_v2_3d_02",
+      "domain": "3d",
+      "kind": "field-primitive",
+      "level": "L2_creative",
+      "prompt": "Create a hyperbolic saddle seashell spiral mesh with longitudinal ridges, smooth outward `N`, and warm ivory-to-ochre `Cd`."
+    },
+    {
+      "id": "bench_v2_3d_03",
+      "domain": "3d",
+      "kind": "field-primitive",
+      "level": "L2_creative",
+      "prompt": "Generate a braided double-helix DNA tube lattice sampled across `uv` with metallic gold/cobalt strand coloring."
+    },
+    {
+      "id": "bench_v2_3d_04",
+      "domain": "3d",
+      "kind": "field-modifier",
+      "level": "L2_creative",
+      "prompt": "Write a Field Modifier that radially twists, breathes asymmetrically in Y over `t`, and applies altitude rim-heat coloring while updating `N`."
+    },
+    {
+      "id": "bench_v2_3d_05",
+      "domain": "3d",
+      "kind": "field-modifier",
+      "level": "L2_creative",
+      "prompt": "Implement a Voronoi-like sinusoidal facet displacement modifier that ripples vertices along `N` with crest highlighting."
+    },
+    {
+      "id": "bench_v2_3d_06",
+      "domain": "3d",
+      "kind": "sketch3d",
+      "level": "L2_creative",
+      "prompt": "Build a sculptural brutalist totem tower in Sketch 3D combining rotated cantilevered monoliths, brass rings, and exposed twist param."
+    },
+    {
+      "id": "bench_v2_3d_07",
+      "domain": "3d",
+      "kind": "sketch3d",
+      "level": "L2_creative",
+      "prompt": "Create an articulated mechanical astrolabe in Sketch 3D with gimbaled torus rings, central glowing sphere, and slow orbital motion."
+    },
+    {
+      "id": "bench_v2_3d_08",
+      "domain": "3d",
+      "kind": "sketch3d",
+      "level": "L2_creative",
+      "prompt": "Design an architectural Japanese joinery pergola canopy using `tube` beams, rhythmic pillars, and warm cedar/slate shading."
+    },
+    {
+      "id": "bench_v2_3d_09",
+      "domain": "3d",
+      "kind": "inf",
+      "level": "L2_creative",
+      "prompt": "Build a `.inf` 3D studio scene combining `3D Torus Knot` -> `3D Field Modifier` (wave twist) -> `3D Render 3D` with orbiting camera and warm/cool two-point lighting into `Utility Output`."
+    },
+    {
+      "id": "bench_v2_3d_10",
+      "domain": "3d",
+      "kind": "sketch3d",
+      "level": "L2_creative",
+      "prompt": "Telemetry recovery 3D task: build a multi-layer planetary ring sculpture positioned cleanly inside default camera FOV with strong specular contrast."
+    },
+    {
+      "id": "bench_v2_graph_01",
+      "domain": "graph",
+      "kind": "inf",
+      "level": "L2_creative",
+      "prompt": "Write an audio-reactive `.inf` patch coupling `Notes Field Notes` -> `Synths Field Synth` -> `AudioEffects Envelope Follower` modulating `Source FieldPixel` pulse radius -> `Utility Output`."
+    },
+    {
+      "id": "bench_v2_graph_02",
+      "domain": "graph",
+      "kind": "inf",
+      "level": "L2_creative",
+      "prompt": "Create a dual-layer visual composite `.inf` patch blending animated `Source Shape` geometry over `Source FieldPixel` plasma via blend/composite into `Utility Output`."
+    },
+    {
+      "id": "bench_v2_graph_03",
+      "domain": "graph",
+      "kind": "inf",
+      "level": "L2_creative",
+      "prompt": "Build a complete 3D-to-2D post-processed `.inf` pipeline: `3D Sketch 3D` -> `3D Render 3D` -> visual glow/tint -> `Utility Output` with camera and light wired."
+    },
+    {
+      "id": "bench_v2_graph_04",
+      "domain": "graph",
+      "kind": "inf",
+      "level": "L2_creative",
+      "prompt": "Construct a polyphonic ambient synth `.inf` chain wiring `Notes Chorder` -> `Synths Field Synth` -> `AudioEffects Field Effect` -> `Utility Audio Out` using `expr` pitch scaling."
+    },
+    {
+      "id": "bench_v2_graph_05",
+      "domain": "graph",
+      "kind": "inf",
+      "level": "L2_creative",
+      "prompt": "Write a kinetic geometric `.inf` patch driven by two out-of-phase LFO modulators (`mod`) animating scale and rotation into `Utility Output`."
+    },
+    {
+      "id": "bench_v2_graph_06",
+      "domain": "graph",
+      "kind": "propose",
+      "level": "L2_creative",
+      "prompt": "Emit a JSON `propose` call sequence that inserts a `Field Effect` warmth saturation node between an existing oscillator and `Audio Out` and exposes wet mix at 0.45."
+    },
+    {
+      "id": "bench_v2_graph_07",
+      "domain": "graph",
+      "kind": "propose",
+      "level": "L2_creative",
+      "prompt": "Emit a JSON `propose` call sequence attaching a modulation cable from an LFO source output `0` to `FieldPixel` radius with depth `0.25`."
+    },
+    {
+      "id": "bench_v2_graph_08",
+      "domain": "graph",
+      "kind": "propose",
+      "level": "L2_creative",
+      "prompt": "Emit a JSON `propose` call sequence adding `3D Camera` (`distance=4.2`) and `3D Light` (`intensity=1.6`) wired to `Render 3D` slots `camera` and `light_1`."
+    },
+    {
+      "id": "bench_v2_graph_09",
+      "domain": "graph",
+      "kind": "inf",
+      "level": "L2_creative",
+      "prompt": "Telemetry repair `.inf` task: build a balanced master-bus `.inf` audio graph with non-clipping headroom (`sample_peak_dbfs < -0.5`) and verified non-silent energy."
+    },
+    {
+      "id": "bench_v2_graph_10",
+      "domain": "graph",
+      "kind": "inf",
+      "level": "L2_creative",
+      "prompt": "Multi-domain hybrid `.inf` showcase patch uniting synchronized audio synthesis (`Utility Audio Out`) and animated visual Field rendering (`Utility Output`) from one shared transport modulation."
+    }
+  ]
+}

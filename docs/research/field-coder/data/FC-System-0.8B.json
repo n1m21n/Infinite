@@ -1,0 +1,1507 @@
+{
+  "arm": "FC-System-0.8B",
+  "model": "mlx-community/Qwen3.5-0.8B-4bit",
+  "n": 80,
+  "compiled_count": 31,
+  "compiled_rate": 0.3875,
+  "compiled_wilson_95": [
+    0.2882,
+    0.4971
+  ],
+  "oracle_ok_count": 22,
+  "oracle_ok_rate": 0.275,
+  "oracle_wilson_95": [
+    0.1892,
+    0.3814
+  ],
+  "by_domain": {
+    "sound": {
+      "n": 20,
+      "compiled_count": 8,
+      "compiled_rate": 0.4,
+      "oracle_ok_count": 6,
+      "oracle_ok_rate": 0.3
+    },
+    "visual": {
+      "n": 20,
+      "compiled_count": 7,
+      "compiled_rate": 0.35,
+      "oracle_ok_count": 3,
+      "oracle_ok_rate": 0.15
+    },
+    "3d": {
+      "n": 20,
+      "compiled_count": 9,
+      "compiled_rate": 0.45,
+      "oracle_ok_count": 9,
+      "oracle_ok_rate": 0.45
+    },
+    "graph": {
+      "n": 20,
+      "compiled_count": 7,
+      "compiled_rate": 0.35,
+      "oracle_ok_count": 4,
+      "oracle_ok_rate": 0.2
+    }
+  },
+  "latency_ms": {
+    "ttft": {
+      "mean": 139.58,
+      "median": 120.38,
+      "p25": 104.58,
+      "p75": 139.84,
+      "iqr": 35.27,
+      "p90": 172.98
+    },
+    "gen": {
+      "mean": 4694.46,
+      "median": 4703.39,
+      "p25": 1986.17,
+      "p75": 6340.15,
+      "iqr": 4353.98,
+      "p90": 8367.31
+    },
+    "verify": {
+      "mean": 2167.52,
+      "median": 1916.22,
+      "p25": 1098.12,
+      "p75": 2802.52,
+      "iqr": 1704.4,
+      "p90": 3496.53
+    },
+    "total": {
+      "mean": 7005.2,
+      "median": 6763.4,
+      "p25": 4656.79,
+      "p75": 8891.3,
+      "iqr": 4234.51,
+      "p90": 11188.46
+    }
+  },
+  "peak_rss_mb": 1002.48,
+  "items": [
+    {
+      "id": "bench_sound_01",
+      "arm": "FC-System-0.8B",
+      "domain": "sound",
+      "kind": "field-synth",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 914.49,
+      "gen_ms": 3666.61,
+      "verify_ms": 1763.41,
+      "total_ms": 6352.29,
+      "repairs": 2,
+      "tokens_out": 198,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Synth node 2: its Field code does not compile: 'freq' is a reserved name (in/out/sr/n) and cannot be declared at line 1, col 1"
+    },
+    {
+      "id": "bench_sound_02",
+      "arm": "FC-System-0.8B",
+      "domain": "sound",
+      "kind": "field-synth",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 131.76,
+      "gen_ms": 4083.37,
+      "verify_ms": 1261.76,
+      "total_ms": 5479.66,
+      "repairs": 2,
+      "tokens_out": 231,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Synth node 2: its Field code does not compile: 'gate' is a reserved name (in/out/sr/n) and cannot be declared at line 2, col 1"
+    },
+    {
+      "id": "bench_sound_03",
+      "arm": "FC-System-0.8B",
+      "domain": "sound",
+      "kind": "equation",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 82.35,
+      "gen_ms": 156.11,
+      "verify_ms": 976.41,
+      "total_ms": 1215.61,
+      "repairs": 0,
+      "tokens_out": 13,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_sound_04",
+      "arm": "FC-System-0.8B",
+      "domain": "sound",
+      "kind": "field-notes",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 110.86,
+      "gen_ms": 3574.93,
+      "verify_ms": 2805.79,
+      "total_ms": 6494.77,
+      "repairs": 2,
+      "tokens_out": 189,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Notes node 1: its Field code does not compile: expected range '[min, max]' in param declaration at line 1, col 21"
+    },
+    {
+      "id": "bench_sound_05",
+      "arm": "FC-System-0.8B",
+      "domain": "sound",
+      "kind": "field-synth",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 123.49,
+      "gen_ms": 4905.7,
+      "verify_ms": 1441.96,
+      "total_ms": 6476.67,
+      "repairs": 2,
+      "tokens_out": 276,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Synth node 2: its Field code does not compile: used before assignment: 't' at line 3, col 12"
+    },
+    {
+      "id": "bench_sound_06",
+      "arm": "FC-System-0.8B",
+      "domain": "sound",
+      "kind": "field-effect",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 115.38,
+      "gen_ms": 3980.37,
+      "verify_ms": 2882.82,
+      "total_ms": 6981.34,
+      "repairs": 2,
+      "tokens_out": 213,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Effect node 3: its Field code does not compile: expected a domain name (graph, frame, element, pixel, sample, bin) after 'output' at line 6, col 8"
+    },
+    {
+      "id": "bench_sound_07",
+      "arm": "FC-System-0.8B",
+      "domain": "sound",
+      "kind": "field-effect",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 141.39,
+      "gen_ms": 6045.55,
+      "verify_ms": 2855.08,
+      "total_ms": 9044.74,
+      "repairs": 2,
+      "tokens_out": 365,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Effect node 3: its Field code does not compile: unknown function 'f' at line 5, col 11"
+    },
+    {
+      "id": "bench_sound_08",
+      "arm": "FC-System-0.8B",
+      "domain": "sound",
+      "kind": "equation",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 127.81,
+      "gen_ms": 384.63,
+      "verify_ms": 983.37,
+      "total_ms": 1496.68,
+      "repairs": 0,
+      "tokens_out": 31,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_sound_09",
+      "arm": "FC-System-0.8B",
+      "domain": "sound",
+      "kind": "field-synth",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 120.52,
+      "gen_ms": 7900.19,
+      "verify_ms": 2385.55,
+      "total_ms": 10410.22,
+      "repairs": 2,
+      "tokens_out": 444,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Synth node 2: its Field code does not compile: used before assignment: 't' at line 7, col 10"
+    },
+    {
+      "id": "bench_sound_10",
+      "arm": "FC-System-0.8B",
+      "domain": "sound",
+      "kind": "field-effect",
+      "compiled": true,
+      "oracle_ok": false,
+      "ttft_ms": 180.2,
+      "gen_ms": 9825.16,
+      "verify_ms": 5726.37,
+      "total_ms": 15736.0,
+      "repairs": 2,
+      "tokens_out": 607,
+      "error_codes": [
+        "E_ORACLE"
+      ],
+      "error_summary": "audible: clipping peak_db=2.25 > 0.5"
+    },
+    {
+      "id": "bench_sound_11",
+      "arm": "FC-System-0.8B",
+      "domain": "sound",
+      "kind": "field-notes",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 123.72,
+      "gen_ms": 3244.36,
+      "verify_ms": 2787.98,
+      "total_ms": 6158.66,
+      "repairs": 2,
+      "tokens_out": 174,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Notes node 1: its Field code does not compile: used before assignment: 'i' at line 3, col 17 - declare it with state/param, or assign it before reading"
+    },
+    {
+      "id": "bench_sound_12",
+      "arm": "FC-System-0.8B",
+      "domain": "sound",
+      "kind": "equation",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 95.65,
+      "gen_ms": 271.76,
+      "verify_ms": 890.04,
+      "total_ms": 1258.31,
+      "repairs": 0,
+      "tokens_out": 23,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_sound_13",
+      "arm": "FC-System-0.8B",
+      "domain": "sound",
+      "kind": "field-synth",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 117.77,
+      "gen_ms": 3574.09,
+      "verify_ms": 1276.95,
+      "total_ms": 4971.33,
+      "repairs": 2,
+      "tokens_out": 187,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Synth node 2: its Field code does not compile: state cell 'freq' cannot shadow reserved attribute of sample domain at line 1, col 13"
+    },
+    {
+      "id": "bench_sound_14",
+      "arm": "FC-System-0.8B",
+      "domain": "sound",
+      "kind": "field-effect",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 101.27,
+      "gen_ms": 6302.0,
+      "verify_ms": 3491.23,
+      "total_ms": 9898.37,
+      "repairs": 2,
+      "tokens_out": 372,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Effect node 3: its Field code does not compile: unexpected character at line 6, col 34"
+    },
+    {
+      "id": "bench_sound_15",
+      "arm": "FC-System-0.8B",
+      "domain": "sound",
+      "kind": "field-notes",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 157.94,
+      "gen_ms": 2942.21,
+      "verify_ms": 2902.08,
+      "total_ms": 6005.3,
+      "repairs": 2,
+      "tokens_out": 153,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Notes node 1: its Field code does not compile: 'deg' takes exactly 1 argument (scale degree) at line 3, col 7"
+    },
+    {
+      "id": "bench_sound_16",
+      "arm": "FC-System-0.8B",
+      "domain": "sound",
+      "kind": "equation",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 95.06,
+      "gen_ms": 268.07,
+      "verify_ms": 893.82,
+      "total_ms": 1257.71,
+      "repairs": 0,
+      "tokens_out": 21,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_sound_17",
+      "arm": "FC-System-0.8B",
+      "domain": "sound",
+      "kind": "field-synth",
+      "compiled": true,
+      "oracle_ok": false,
+      "ttft_ms": 124.25,
+      "gen_ms": 5756.11,
+      "verify_ms": 2801.43,
+      "total_ms": 8684.64,
+      "repairs": 2,
+      "tokens_out": 344,
+      "error_codes": [
+        "E_ORACLE"
+      ],
+      "error_summary": "audible: clipping peak_db=8.96 > 0.5"
+    },
+    {
+      "id": "bench_sound_18",
+      "arm": "FC-System-0.8B",
+      "domain": "sound",
+      "kind": "field-effect",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 99.48,
+      "gen_ms": 908.77,
+      "verify_ms": 1996.2,
+      "total_ms": 3005.33,
+      "repairs": 0,
+      "tokens_out": 71,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_sound_19",
+      "arm": "FC-System-0.8B",
+      "domain": "sound",
+      "kind": "field-notes",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 129.43,
+      "gen_ms": 4649.94,
+      "verify_ms": 2741.3,
+      "total_ms": 7523.65,
+      "repairs": 2,
+      "tokens_out": 267,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Notes node 1: its Field code does not compile: used before assignment: 't' at line 5, col 21 - declare it with state/param, or assign it before reading"
+    },
+    {
+      "id": "bench_sound_20",
+      "arm": "FC-System-0.8B",
+      "domain": "sound",
+      "kind": "equation",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 102.95,
+      "gen_ms": 346.93,
+      "verify_ms": 888.77,
+      "total_ms": 1339.49,
+      "repairs": 0,
+      "tokens_out": 28,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_visual_01",
+      "arm": "FC-System-0.8B",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 92.78,
+      "gen_ms": 533.26,
+      "verify_ms": 1098.48,
+      "total_ms": 1725.35,
+      "repairs": 0,
+      "tokens_out": 41,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_visual_02",
+      "arm": "FC-System-0.8B",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "compiled": true,
+      "oracle_ok": false,
+      "ttft_ms": 100.05,
+      "gen_ms": 3920.83,
+      "verify_ms": 2463.42,
+      "total_ms": 6487.1,
+      "repairs": 2,
+      "tokens_out": 201,
+      "error_codes": [
+        "E_ORACLE",
+        "E_ORACLE"
+      ],
+      "error_summary": "non_black: max mean_luma=0.0000 <= 0.012"
+    },
+    {
+      "id": "bench_visual_03",
+      "arm": "FC-System-0.8B",
+      "domain": "visual",
+      "kind": "sketch",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 104.85,
+      "gen_ms": 3068.16,
+      "verify_ms": 1423.99,
+      "total_ms": 4600.27,
+      "repairs": 2,
+      "tokens_out": 165,
+      "error_codes": [
+        "E_SKETCH_COMPILE"
+      ],
+      "error_summary": "Sketch node 1: its script does not compile: line 3: SyntaxError: Unexpected identifier 'black'"
+    },
+    {
+      "id": "bench_visual_04",
+      "arm": "FC-System-0.8B",
+      "domain": "visual",
+      "kind": "formula",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 113.74,
+      "gen_ms": 1146.69,
+      "verify_ms": 1080.35,
+      "total_ms": 2341.68,
+      "repairs": 0,
+      "tokens_out": 87,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_visual_05",
+      "arm": "FC-System-0.8B",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 120.09,
+      "gen_ms": 5664.5,
+      "verify_ms": 2323.21,
+      "total_ms": 8110.76,
+      "repairs": 2,
+      "tokens_out": 317,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "FieldPixel node 1: its Field code does not compile: line 5, col 7: cannot construct vec3: argument components sum to 4 (expected 3)"
+    },
+    {
+      "id": "bench_visual_06",
+      "arm": "FC-System-0.8B",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 129.24,
+      "gen_ms": 5458.93,
+      "verify_ms": 1457.27,
+      "total_ms": 7048.28,
+      "repairs": 2,
+      "tokens_out": 330,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "FieldPixel node 1: its Field code does not compile: shader error: ERROR: 0:215: Use of undeclared identifier 'fld_v_y'"
+    },
+    {
+      "id": "bench_visual_07",
+      "arm": "FC-System-0.8B",
+      "domain": "visual",
+      "kind": "formula",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 115.07,
+      "gen_ms": 8163.04,
+      "verify_ms": 1322.29,
+      "total_ms": 9603.16,
+      "repairs": 2,
+      "tokens_out": 507,
+      "error_codes": [
+        "E_FORMULA_COMPILE"
+      ],
+      "error_summary": "Formula node 1: its formula does not compile: shader error: ERROR: 0:21: Swizzle component 'z' indexes beyond end of input vector (length 2)"
+    },
+    {
+      "id": "bench_visual_08",
+      "arm": "FC-System-0.8B",
+      "domain": "visual",
+      "kind": "sketch",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 96.61,
+      "gen_ms": 5021.07,
+      "verify_ms": 2527.24,
+      "total_ms": 7652.44,
+      "repairs": 2,
+      "tokens_out": 300,
+      "error_codes": [
+        "E_SKETCH_COMPILE"
+      ],
+      "error_summary": "Sketch node 1: its script does not compile: line 6: ReferenceError: box is not defined"
+    },
+    {
+      "id": "bench_visual_09",
+      "arm": "FC-System-0.8B",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 102.53,
+      "gen_ms": 6975.36,
+      "verify_ms": 1119.99,
+      "total_ms": 8200.73,
+      "repairs": 2,
+      "tokens_out": 435,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "FieldPixel node 1: its Field code does not compile: line 3, col 23: unexpected character"
+    },
+    {
+      "id": "bench_visual_10",
+      "arm": "FC-System-0.8B",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 110.68,
+      "gen_ms": 1343.14,
+      "verify_ms": 1097.02,
+      "total_ms": 2551.78,
+      "repairs": 0,
+      "tokens_out": 87,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_visual_11",
+      "arm": "FC-System-0.8B",
+      "domain": "visual",
+      "kind": "sketch",
+      "compiled": true,
+      "oracle_ok": false,
+      "ttft_ms": 120.9,
+      "gen_ms": 3251.76,
+      "verify_ms": 2622.25,
+      "total_ms": 5997.4,
+      "repairs": 2,
+      "tokens_out": 189,
+      "error_codes": [
+        "E_ORACLE"
+      ],
+      "error_summary": "non_black: max mean_luma=0.0002 <= 0.012"
+    },
+    {
+      "id": "bench_visual_12",
+      "arm": "FC-System-0.8B",
+      "domain": "visual",
+      "kind": "formula",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 103.77,
+      "gen_ms": 5510.76,
+      "verify_ms": 1055.3,
+      "total_ms": 6672.74,
+      "repairs": 2,
+      "tokens_out": 327,
+      "error_codes": [
+        "E_FORMULA_COMPILE"
+      ],
+      "error_summary": "Formula node 1: its formula does not compile: shader error: ERROR: 0:21: Type (float) of redeclaration of 'p' is incompatible with type (vec2) of previous decla"
+    },
+    {
+      "id": "bench_visual_13",
+      "arm": "FC-System-0.8B",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "compiled": true,
+      "oracle_ok": false,
+      "ttft_ms": 97.69,
+      "gen_ms": 5955.36,
+      "verify_ms": 2516.02,
+      "total_ms": 8571.75,
+      "repairs": 2,
+      "tokens_out": 366,
+      "error_codes": [
+        "E_ORACLE"
+      ],
+      "error_summary": "motion_changes: static frames (dluma=0.00000, drgb=0.00000, pdiff=0.00000)"
+    },
+    {
+      "id": "bench_visual_14",
+      "arm": "FC-System-0.8B",
+      "domain": "visual",
+      "kind": "sketch",
+      "compiled": true,
+      "oracle_ok": false,
+      "ttft_ms": 93.8,
+      "gen_ms": 5757.83,
+      "verify_ms": 2725.79,
+      "total_ms": 8581.49,
+      "repairs": 2,
+      "tokens_out": 342,
+      "error_codes": [
+        "E_ORACLE",
+        "E_ORACLE"
+      ],
+      "error_summary": "non_black: max mean_luma=0.0003 <= 0.012"
+    },
+    {
+      "id": "bench_visual_15",
+      "arm": "FC-System-0.8B",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 95.96,
+      "gen_ms": 6310.44,
+      "verify_ms": 1137.2,
+      "total_ms": 7546.33,
+      "repairs": 2,
+      "tokens_out": 387,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "FieldPixel node 1: its Field code does not compile: line 5, col 9: unknown function 'vec2atan'"
+    },
+    {
+      "id": "bench_visual_16",
+      "arm": "FC-System-0.8B",
+      "domain": "visual",
+      "kind": "formula",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 105.78,
+      "gen_ms": 4675.91,
+      "verify_ms": 1048.99,
+      "total_ms": 5833.44,
+      "repairs": 2,
+      "tokens_out": 279,
+      "error_codes": [
+        "E_FORMULA_COMPILE"
+      ],
+      "error_summary": "Formula node 1: its formula does not compile: shader error: ERROR: 0:22: 'vec2' : syntax error: syntax error"
+    },
+    {
+      "id": "bench_visual_17",
+      "arm": "FC-System-0.8B",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 95.82,
+      "gen_ms": 7747.27,
+      "verify_ms": 1177.44,
+      "total_ms": 9023.47,
+      "repairs": 2,
+      "tokens_out": 471,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "FieldPixel node 1: its Field code does not compile: line 4, col 15: fract() expects 1 argument(s)"
+    },
+    {
+      "id": "bench_visual_18",
+      "arm": "FC-System-0.8B",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 94.17,
+      "gen_ms": 5172.28,
+      "verify_ms": 1074.62,
+      "total_ms": 6343.78,
+      "repairs": 2,
+      "tokens_out": 312,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "FieldPixel node 1: its Field code does not compile: line 5, col 12: round() expects 1 argument(s)"
+    },
+    {
+      "id": "bench_visual_19",
+      "arm": "FC-System-0.8B",
+      "domain": "visual",
+      "kind": "sketch",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 112.51,
+      "gen_ms": 9486.8,
+      "verify_ms": 1932.41,
+      "total_ms": 11535.51,
+      "repairs": 2,
+      "tokens_out": 603,
+      "error_codes": [
+        "E_SKETCH_COMPILE"
+      ],
+      "error_summary": "Sketch node 1: its script does not compile: line 7: SyntaxError: unexpected token in expression: ','"
+    },
+    {
+      "id": "bench_visual_20",
+      "arm": "FC-System-0.8B",
+      "domain": "visual",
+      "kind": "formula",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 116.32,
+      "gen_ms": 17990.38,
+      "verify_ms": 2105.6,
+      "total_ms": 20217.06,
+      "repairs": 2,
+      "tokens_out": 1152,
+      "error_codes": [
+        "E_FORMULA_COMPILE"
+      ],
+      "error_summary": "Formula node 1: its formula does not compile: shader error: ERROR: 0:26: '' : syntax error: ERROR___CPP_EOL_IN_STRING"
+    },
+    {
+      "id": "bench_3d_01",
+      "arm": "FC-System-0.8B",
+      "domain": "3d",
+      "kind": "field-primitive",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 149.06,
+      "gen_ms": 1179.59,
+      "verify_ms": 1812.4,
+      "total_ms": 3141.9,
+      "repairs": 0,
+      "tokens_out": 95,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_3d_02",
+      "arm": "FC-System-0.8B",
+      "domain": "3d",
+      "kind": "sketch3d",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 135.57,
+      "gen_ms": 1045.69,
+      "verify_ms": 2225.2,
+      "total_ms": 3407.27,
+      "repairs": 0,
+      "tokens_out": 85,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_3d_03",
+      "arm": "FC-System-0.8B",
+      "domain": "3d",
+      "kind": "sketch3d",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 125.23,
+      "gen_ms": 6998.59,
+      "verify_ms": 1736.92,
+      "total_ms": 8864.63,
+      "repairs": 2,
+      "tokens_out": 441,
+      "error_codes": [
+        "E_SKETCH_COMPILE"
+      ],
+      "error_summary": "Sketch 3D node 1: its script does not compile: line 6: SyntaxError: expecting ';'"
+    },
+    {
+      "id": "bench_3d_04",
+      "arm": "FC-System-0.8B",
+      "domain": "3d",
+      "kind": "field-modifier",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 81.09,
+      "gen_ms": 474.73,
+      "verify_ms": 1353.27,
+      "total_ms": 1909.91,
+      "repairs": 0,
+      "tokens_out": 37,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_3d_05",
+      "arm": "FC-System-0.8B",
+      "domain": "3d",
+      "kind": "field-primitive",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 111.0,
+      "gen_ms": 5812.5,
+      "verify_ms": 3493.57,
+      "total_ms": 9420.1,
+      "repairs": 2,
+      "tokens_out": 341,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Primitive node 1: its Field code does not compile: component 'z' is out of range for vec2 (arity 2) at line 2, col 52"
+    },
+    {
+      "id": "bench_3d_06",
+      "arm": "FC-System-0.8B",
+      "domain": "3d",
+      "kind": "sketch3d",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 120.24,
+      "gen_ms": 5768.04,
+      "verify_ms": 2949.97,
+      "total_ms": 8840.84,
+      "repairs": 2,
+      "tokens_out": 351,
+      "error_codes": [
+        "E_SKETCH_COMPILE"
+      ],
+      "error_summary": "Sketch 3D node 1: its script does not compile: line 9: ReferenceError: gold is not defined"
+    },
+    {
+      "id": "bench_3d_07",
+      "arm": "FC-System-0.8B",
+      "domain": "3d",
+      "kind": "field-modifier",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 99.77,
+      "gen_ms": 414.72,
+      "verify_ms": 1069.37,
+      "total_ms": 1584.7,
+      "repairs": 0,
+      "tokens_out": 32,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_3d_08",
+      "arm": "FC-System-0.8B",
+      "domain": "3d",
+      "kind": "field-modifier",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 107.39,
+      "gen_ms": 565.77,
+      "verify_ms": 6229.97,
+      "total_ms": 6903.92,
+      "repairs": 0,
+      "tokens_out": 47,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_3d_09",
+      "arm": "FC-System-0.8B",
+      "domain": "3d",
+      "kind": "field-primitive",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 111.62,
+      "gen_ms": 5628.86,
+      "verify_ms": 3451.36,
+      "total_ms": 9194.46,
+      "repairs": 2,
+      "tokens_out": 332,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Primitive node 1: its Field code does not compile: component 'z' is out of range for vec2 (arity 2) at line 4, col 28"
+    },
+    {
+      "id": "bench_3d_10",
+      "arm": "FC-System-0.8B",
+      "domain": "3d",
+      "kind": "sketch3d",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 131.99,
+      "gen_ms": 8622.25,
+      "verify_ms": 3011.43,
+      "total_ms": 11768.51,
+      "repairs": 2,
+      "tokens_out": 543,
+      "error_codes": [
+        "E_SKETCH_COMPILE"
+      ],
+      "error_summary": "Sketch 3D node 1: its script does not compile: line 11: ReferenceError: cube is not defined"
+    },
+    {
+      "id": "bench_3d_11",
+      "arm": "FC-System-0.8B",
+      "domain": "3d",
+      "kind": "field-modifier",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 112.87,
+      "gen_ms": 971.53,
+      "verify_ms": 6355.68,
+      "total_ms": 7440.88,
+      "repairs": 0,
+      "tokens_out": 79,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_3d_12",
+      "arm": "FC-System-0.8B",
+      "domain": "3d",
+      "kind": "sketch3d",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 113.52,
+      "gen_ms": 1510.95,
+      "verify_ms": 2628.31,
+      "total_ms": 4253.64,
+      "repairs": 0,
+      "tokens_out": 119,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_3d_13",
+      "arm": "FC-System-0.8B",
+      "domain": "3d",
+      "kind": "field-primitive",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 91.18,
+      "gen_ms": 9497.21,
+      "verify_ms": 3523.13,
+      "total_ms": 13114.39,
+      "repairs": 2,
+      "tokens_out": 591,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Primitive node 1: its Field code does not compile: component 'z' is out of range for vec2 (arity 2) at line 6, col 7"
+    },
+    {
+      "id": "bench_3d_14",
+      "arm": "FC-System-0.8B",
+      "domain": "3d",
+      "kind": "sketch3d",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 133.31,
+      "gen_ms": 1499.35,
+      "verify_ms": 8554.43,
+      "total_ms": 10188.23,
+      "repairs": 0,
+      "tokens_out": 122,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_3d_15",
+      "arm": "FC-System-0.8B",
+      "domain": "3d",
+      "kind": "field-modifier",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 223.29,
+      "gen_ms": 3453.58,
+      "verify_ms": 1900.02,
+      "total_ms": 5579.56,
+      "repairs": 2,
+      "tokens_out": 192,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Modifier node 2: its Field code does not compile: undeclared identifier 'p' at line 2, col 1"
+    },
+    {
+      "id": "bench_3d_16",
+      "arm": "FC-System-0.8B",
+      "domain": "3d",
+      "kind": "sketch3d",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 103.71,
+      "gen_ms": 5764.36,
+      "verify_ms": 3100.47,
+      "total_ms": 8971.32,
+      "repairs": 2,
+      "tokens_out": 342,
+      "error_codes": [
+        "E_SKETCH_COMPILE"
+      ],
+      "error_summary": "Sketch 3D node 1: its script does not compile: line 7: TypeError: expected 6 arguments"
+    },
+    {
+      "id": "bench_3d_17",
+      "arm": "FC-System-0.8B",
+      "domain": "3d",
+      "kind": "field-primitive",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 108.55,
+      "gen_ms": 6547.37,
+      "verify_ms": 3951.87,
+      "total_ms": 10611.82,
+      "repairs": 2,
+      "tokens_out": 385,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Primitive node 1: its Field code does not compile: component 'z' is out of range for vec2 (arity 2) at line 2, col 28"
+    },
+    {
+      "id": "bench_3d_18",
+      "arm": "FC-System-0.8B",
+      "domain": "3d",
+      "kind": "sketch3d",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 150.98,
+      "gen_ms": 2094.13,
+      "verify_ms": 2429.65,
+      "total_ms": 4675.63,
+      "repairs": 0,
+      "tokens_out": 166,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_3d_19",
+      "arm": "FC-System-0.8B",
+      "domain": "3d",
+      "kind": "sketch3d",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 115.52,
+      "gen_ms": 8501.43,
+      "verify_ms": 3300.3,
+      "total_ms": 11922.03,
+      "repairs": 2,
+      "tokens_out": 503,
+      "error_codes": [
+        "E_SKETCH_COMPILE"
+      ],
+      "error_summary": "Sketch 3D node 1: its script does not compile: line 6: ReferenceError: r is not defined"
+    },
+    {
+      "id": "bench_3d_20",
+      "arm": "FC-System-0.8B",
+      "domain": "3d",
+      "kind": "field-modifier",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 130.58,
+      "gen_ms": 6429.28,
+      "verify_ms": 2032.78,
+      "total_ms": 8596.09,
+      "repairs": 2,
+      "tokens_out": 384,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Modifier node 2: its Field code does not compile: undeclared identifier 'z' (hint: declare with 'attrib float z = 0') at line 5, col 20"
+    },
+    {
+      "id": "bench_graph_01",
+      "arm": "FC-System-0.8B",
+      "domain": "graph",
+      "kind": "inf",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 109.95,
+      "gen_ms": 2141.82,
+      "verify_ms": 1349.42,
+      "total_ms": 3628.53,
+      "repairs": 1,
+      "tokens_out": 137,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_graph_02",
+      "arm": "FC-System-0.8B",
+      "domain": "graph",
+      "kind": "inf",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 122.74,
+      "gen_ms": 5691.18,
+      "verify_ms": 1196.64,
+      "total_ms": 7013.45,
+      "repairs": 2,
+      "tokens_out": 336,
+      "error_codes": [
+        "E_BAD_REF"
+      ],
+      "error_summary": "'synth' is not an input of Chorder"
+    },
+    {
+      "id": "bench_graph_03",
+      "arm": "FC-System-0.8B",
+      "domain": "graph",
+      "kind": "inf",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 127.15,
+      "gen_ms": 4833.58,
+      "verify_ms": 1172.01,
+      "total_ms": 6135.8,
+      "repairs": 2,
+      "tokens_out": 261,
+      "error_codes": [
+        "E_LOAD"
+      ],
+      "error_summary": "patch contains no nodes"
+    },
+    {
+      "id": "bench_graph_04",
+      "arm": "FC-System-0.8B",
+      "domain": "graph",
+      "kind": "inf",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 127.74,
+      "gen_ms": 7249.54,
+      "verify_ms": 2234.58,
+      "total_ms": 9665.3,
+      "repairs": 2,
+      "tokens_out": 397,
+      "error_codes": [
+        "E_LOAD"
+      ],
+      "error_summary": "patch was written by a newer version of Infinite"
+    },
+    {
+      "id": "bench_graph_05",
+      "arm": "FC-System-0.8B",
+      "domain": "graph",
+      "kind": "inf",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 131.48,
+      "gen_ms": 4980.7,
+      "verify_ms": 1342.9,
+      "total_ms": 6457.79,
+      "repairs": 2,
+      "tokens_out": 279,
+      "error_codes": [
+        "E_LOAD"
+      ],
+      "error_summary": "patch contains no nodes"
+    },
+    {
+      "id": "bench_graph_06",
+      "arm": "FC-System-0.8B",
+      "domain": "graph",
+      "kind": "inf",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 152.3,
+      "gen_ms": 8718.04,
+      "verify_ms": 3316.92,
+      "total_ms": 12190.28,
+      "repairs": 2,
+      "tokens_out": 459,
+      "error_codes": [
+        "E_KIND_MISMATCH",
+        "E_KIND_MISMATCH",
+        "E_KIND_MISMATCH"
+      ],
+      "error_summary": "Audio Filter slot 0 takes audio, but the line is 'cable'"
+    },
+    {
+      "id": "bench_graph_07",
+      "arm": "FC-System-0.8B",
+      "domain": "graph",
+      "kind": "propose",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 140.46,
+      "gen_ms": 6549.23,
+      "verify_ms": 35.04,
+      "total_ms": 6728.35,
+      "repairs": 2,
+      "tokens_out": 391,
+      "error_codes": [
+        "E_PROPOSE_APPLY"
+      ],
+      "error_summary": "Unknown node reference None"
+    },
+    {
+      "id": "bench_graph_08",
+      "arm": "FC-System-0.8B",
+      "domain": "graph",
+      "kind": "propose",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 211.63,
+      "gen_ms": 8275.41,
+      "verify_ms": 0.15,
+      "total_ms": 8490.93,
+      "repairs": 2,
+      "tokens_out": 507,
+      "error_codes": [
+        "E_PROPOSE_APPLY"
+      ],
+      "error_summary": "Unknown category for node type 'Source Texture'"
+    },
+    {
+      "id": "bench_graph_09",
+      "arm": "FC-System-0.8B",
+      "domain": "graph",
+      "kind": "propose",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 232.69,
+      "gen_ms": 18208.31,
+      "verify_ms": 0.2,
+      "total_ms": 18446.09,
+      "repairs": 2,
+      "tokens_out": 1152,
+      "error_codes": [
+        "E_JSON"
+      ],
+      "error_summary": "Invalid propose JSON: Expecting ',' delimiter: line 1 column 113 (char 112)"
+    },
+    {
+      "id": "bench_graph_10",
+      "arm": "FC-System-0.8B",
+      "domain": "graph",
+      "kind": "propose",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 151.15,
+      "gen_ms": 4730.86,
+      "verify_ms": 0.05,
+      "total_ms": 4885.69,
+      "repairs": 2,
+      "tokens_out": 286,
+      "error_codes": [
+        "E_JSON"
+      ],
+      "error_summary": "propose output must be a JSON array of calls"
+    },
+    {
+      "id": "bench_graph_11",
+      "arm": "FC-System-0.8B",
+      "domain": "graph",
+      "kind": "propose",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 152.19,
+      "gen_ms": 6643.31,
+      "verify_ms": 0.22,
+      "total_ms": 6798.45,
+      "repairs": 2,
+      "tokens_out": 404,
+      "error_codes": [
+        "E_PROPOSE_APPLY"
+      ],
+      "error_summary": "Unknown node reference None"
+    },
+    {
+      "id": "bench_graph_12",
+      "arm": "FC-System-0.8B",
+      "domain": "graph",
+      "kind": "field-modifier",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 133.18,
+      "gen_ms": 527.57,
+      "verify_ms": 6849.36,
+      "total_ms": 7510.91,
+      "repairs": 0,
+      "tokens_out": 42,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_graph_13",
+      "arm": "FC-System-0.8B",
+      "domain": "graph",
+      "kind": "field-pixel",
+      "compiled": true,
+      "oracle_ok": false,
+      "ttft_ms": 338.96,
+      "gen_ms": 3256.67,
+      "verify_ms": 2612.22,
+      "total_ms": 6211.83,
+      "repairs": 2,
+      "tokens_out": 165,
+      "error_codes": [
+        "E_ORACLE"
+      ],
+      "error_summary": "has_detail: luma range=0.0003 <= 0.04"
+    },
+    {
+      "id": "bench_graph_14",
+      "arm": "FC-System-0.8B",
+      "domain": "graph",
+      "kind": "field-synth",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 150.48,
+      "gen_ms": 581.33,
+      "verify_ms": 844.25,
+      "total_ms": 1576.79,
+      "repairs": 0,
+      "tokens_out": 45,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_graph_15",
+      "arm": "FC-System-0.8B",
+      "domain": "graph",
+      "kind": "inf",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 153.78,
+      "gen_ms": 3909.92,
+      "verify_ms": 1033.2,
+      "total_ms": 5099.55,
+      "repairs": 2,
+      "tokens_out": 169,
+      "error_codes": [
+        "E_BAD_REF",
+        "E_BAD_REF"
+      ],
+      "error_summary": "no node has the id 'in'"
+    },
+    {
+      "id": "bench_graph_16",
+      "arm": "FC-System-0.8B",
+      "domain": "graph",
+      "kind": "inf",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 166.02,
+      "gen_ms": 3239.51,
+      "verify_ms": 998.06,
+      "total_ms": 4406.03,
+      "repairs": 2,
+      "tokens_out": 165,
+      "error_codes": [
+        "E_BAD_REF"
+      ],
+      "error_summary": "no node has the id 'sizeX'"
+    },
+    {
+      "id": "bench_graph_17",
+      "arm": "FC-System-0.8B",
+      "domain": "graph",
+      "kind": "field-pixel",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 217.59,
+      "gen_ms": 1662.28,
+      "verify_ms": 771.64,
+      "total_ms": 2652.31,
+      "repairs": 0,
+      "tokens_out": 123,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_graph_18",
+      "arm": "FC-System-0.8B",
+      "domain": "graph",
+      "kind": "sketch",
+      "compiled": true,
+      "oracle_ok": false,
+      "ttft_ms": 260.1,
+      "gen_ms": 8352.41,
+      "verify_ms": 2532.79,
+      "total_ms": 11149.9,
+      "repairs": 2,
+      "tokens_out": 497,
+      "error_codes": [
+        "E_ORACLE",
+        "E_ORACLE"
+      ],
+      "error_summary": "must_contain violated: missing '14'"
+    },
+    {
+      "id": "bench_graph_19",
+      "arm": "FC-System-0.8B",
+      "domain": "graph",
+      "kind": "field-modifier",
+      "compiled": true,
+      "oracle_ok": false,
+      "ttft_ms": 172.18,
+      "gen_ms": 4414.9,
+      "verify_ms": 3715.3,
+      "total_ms": 8304.85,
+      "repairs": 2,
+      "tokens_out": 254,
+      "error_codes": [
+        "E_ORACLE"
+      ],
+      "error_summary": "must_contain violated: missing '3.5'"
+    },
+    {
+      "id": "bench_graph_20",
+      "arm": "FC-System-0.8B",
+      "domain": "graph",
+      "kind": "field-synth",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 139.64,
+      "gen_ms": 2870.06,
+      "verify_ms": 1225.64,
+      "total_ms": 4237.81,
+      "repairs": 2,
+      "tokens_out": 147,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Synth node 2: its Field code does not compile: used before assignment: 'ph' at line 3, col 8"
+    }
+  ],
+  "attribution": {
+    "creator": "Naman Soni (n1m21n)",
+    "credit_line": "Infinite, by Naman Soni (n1m21n), https://infinitedevices.org",
+    "url": "https://infinitedevices.org"
+  },
+  "comparison_vs_baseline": {
+    "baseline": "S0-0.8B",
+    "n_paired": 80,
+    "compiled_diff": 0.275,
+    "compiled_bootstrap_95": [
+      0.1625,
+      0.3875
+    ],
+    "compiled_mcnemar_p": 5.947612226009282e-05,
+    "oracle_diff": 0.1625,
+    "oracle_bootstrap_95": [
+      0.05,
+      0.275
+    ],
+    "oracle_mcnemar_p": 0.007197380065917978
+  }
+}

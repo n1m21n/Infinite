@@ -1,0 +1,1507 @@
+{
+  "arm": "FC-WSP-TIES",
+  "model": "mlx-community/Qwen2.5-Coder-1.5B-Instruct-4bit",
+  "n": 80,
+  "compiled_count": 37,
+  "compiled_rate": 0.4625,
+  "compiled_wilson_95": [
+    0.3575,
+    0.571
+  ],
+  "oracle_ok_count": 25,
+  "oracle_ok_rate": 0.3125,
+  "oracle_wilson_95": [
+    0.2215,
+    0.4207
+  ],
+  "by_domain": {
+    "sound": {
+      "n": 20,
+      "compiled_count": 13,
+      "compiled_rate": 0.65,
+      "oracle_ok_count": 10,
+      "oracle_ok_rate": 0.5
+    },
+    "visual": {
+      "n": 20,
+      "compiled_count": 5,
+      "compiled_rate": 0.25,
+      "oracle_ok_count": 1,
+      "oracle_ok_rate": 0.05
+    },
+    "3d": {
+      "n": 20,
+      "compiled_count": 11,
+      "compiled_rate": 0.55,
+      "oracle_ok_count": 7,
+      "oracle_ok_rate": 0.35
+    },
+    "graph": {
+      "n": 20,
+      "compiled_count": 8,
+      "compiled_rate": 0.4,
+      "oracle_ok_count": 7,
+      "oracle_ok_rate": 0.35
+    }
+  },
+  "latency_ms": {
+    "ttft": {
+      "mean": 507.71,
+      "median": 523.83,
+      "p25": 213.24,
+      "p75": 734.39,
+      "iqr": 521.16,
+      "p90": 928.41
+    },
+    "gen": {
+      "mean": 3482.24,
+      "median": 2608.59,
+      "p25": 1478.91,
+      "p75": 4605.1,
+      "iqr": 3126.19,
+      "p90": 7974.02
+    },
+    "verify": {
+      "mean": 2559.28,
+      "median": 2070.15,
+      "p25": 1082.11,
+      "p75": 3394.43,
+      "iqr": 2312.32,
+      "p90": 4918.5
+    },
+    "total": {
+      "mean": 6551.44,
+      "median": 5611.93,
+      "p25": 3964.87,
+      "p75": 8250.66,
+      "iqr": 4285.79,
+      "p90": 11243.15
+    }
+  },
+  "peak_rss_mb": 667.55,
+  "items": [
+    {
+      "id": "bench_sound_01",
+      "arm": "FC-WSP-TIES",
+      "domain": "sound",
+      "kind": "field-synth",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 989.25,
+      "gen_ms": 1164.2,
+      "verify_ms": 3111.84,
+      "total_ms": 5266.87,
+      "repairs": 0,
+      "tokens_out": 58,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_sound_02",
+      "arm": "FC-WSP-TIES",
+      "domain": "sound",
+      "kind": "field-synth",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 730.9,
+      "gen_ms": 1924.42,
+      "verify_ms": 3036.46,
+      "total_ms": 5693.08,
+      "repairs": 0,
+      "tokens_out": 76,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_sound_03",
+      "arm": "FC-WSP-TIES",
+      "domain": "sound",
+      "kind": "equation",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 617.92,
+      "gen_ms": 131.22,
+      "verify_ms": 2150.65,
+      "total_ms": 2900.49,
+      "repairs": 0,
+      "tokens_out": 7,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_sound_04",
+      "arm": "FC-WSP-TIES",
+      "domain": "sound",
+      "kind": "field-notes",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 583.16,
+      "gen_ms": 1560.4,
+      "verify_ms": 3490.69,
+      "total_ms": 5635.39,
+      "repairs": 0,
+      "tokens_out": 66,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_sound_05",
+      "arm": "FC-WSP-TIES",
+      "domain": "sound",
+      "kind": "field-synth",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 559.26,
+      "gen_ms": 2574.05,
+      "verify_ms": 723.64,
+      "total_ms": 3858.13,
+      "repairs": 0,
+      "tokens_out": 125,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Synth node 2: its Field code does not compile: used before assignment: 'ph' at line 3, col 8"
+    },
+    {
+      "id": "bench_sound_06",
+      "arm": "FC-WSP-TIES",
+      "domain": "sound",
+      "kind": "field-effect",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 173.23,
+      "gen_ms": 1795.79,
+      "verify_ms": 2463.84,
+      "total_ms": 4434.19,
+      "repairs": 0,
+      "tokens_out": 80,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_sound_07",
+      "arm": "FC-WSP-TIES",
+      "domain": "sound",
+      "kind": "field-effect",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 198.24,
+      "gen_ms": 2281.71,
+      "verify_ms": 1145.6,
+      "total_ms": 3626.61,
+      "repairs": 0,
+      "tokens_out": 109,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Effect node 3: its Field code does not compile: used before assignment: 'x' at line 5, col 12"
+    },
+    {
+      "id": "bench_sound_08",
+      "arm": "FC-WSP-TIES",
+      "domain": "sound",
+      "kind": "equation",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 203.14,
+      "gen_ms": 615.29,
+      "verify_ms": 1152.16,
+      "total_ms": 1971.63,
+      "repairs": 0,
+      "tokens_out": 31,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_sound_09",
+      "arm": "FC-WSP-TIES",
+      "domain": "sound",
+      "kind": "field-synth",
+      "compiled": true,
+      "oracle_ok": false,
+      "ttft_ms": 220.72,
+      "gen_ms": 5499.59,
+      "verify_ms": 1338.01,
+      "total_ms": 7060.51,
+      "repairs": 0,
+      "tokens_out": 247,
+      "error_codes": [
+        "E_ORACLE"
+      ],
+      "error_summary": "audible: clipping peak_db=12.04 > 0.5"
+    },
+    {
+      "id": "bench_sound_10",
+      "arm": "FC-WSP-TIES",
+      "domain": "sound",
+      "kind": "field-effect",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 203.63,
+      "gen_ms": 3519.35,
+      "verify_ms": 1055.32,
+      "total_ms": 4779.6,
+      "repairs": 0,
+      "tokens_out": 175,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Effect node 3: its Field code does not compile: used before assignment: 'x' at line 7, col 14"
+    },
+    {
+      "id": "bench_sound_11",
+      "arm": "FC-WSP-TIES",
+      "domain": "sound",
+      "kind": "field-notes",
+      "compiled": true,
+      "oracle_ok": false,
+      "ttft_ms": 201.84,
+      "gen_ms": 1358.79,
+      "verify_ms": 2161.59,
+      "total_ms": 3723.32,
+      "repairs": 0,
+      "tokens_out": 65,
+      "error_codes": [
+        "E_ORACLE"
+      ],
+      "error_summary": "min_onsets: got 1 < 2"
+    },
+    {
+      "id": "bench_sound_12",
+      "arm": "FC-WSP-TIES",
+      "domain": "sound",
+      "kind": "equation",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 153.02,
+      "gen_ms": 367.47,
+      "verify_ms": 1091.04,
+      "total_ms": 1612.25,
+      "repairs": 0,
+      "tokens_out": 20,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_sound_13",
+      "arm": "FC-WSP-TIES",
+      "domain": "sound",
+      "kind": "field-synth",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 169.41,
+      "gen_ms": 2727.9,
+      "verify_ms": 481.39,
+      "total_ms": 3379.67,
+      "repairs": 0,
+      "tokens_out": 135,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Synth node 2: its Field code does not compile: expected ')' at line 4, col 6"
+    },
+    {
+      "id": "bench_sound_14",
+      "arm": "FC-WSP-TIES",
+      "domain": "sound",
+      "kind": "field-effect",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 150.59,
+      "gen_ms": 2408.83,
+      "verify_ms": 1007.85,
+      "total_ms": 3568.25,
+      "repairs": 0,
+      "tokens_out": 122,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Effect node 3: its Field code does not compile: unknown function 'noise' at line 5, col 27"
+    },
+    {
+      "id": "bench_sound_15",
+      "arm": "FC-WSP-TIES",
+      "domain": "sound",
+      "kind": "field-notes",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 282.22,
+      "gen_ms": 1645.12,
+      "verify_ms": 2090.15,
+      "total_ms": 4018.46,
+      "repairs": 0,
+      "tokens_out": 80,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_sound_16",
+      "arm": "FC-WSP-TIES",
+      "domain": "sound",
+      "kind": "equation",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 452.13,
+      "gen_ms": 1030.94,
+      "verify_ms": 1031.76,
+      "total_ms": 2516.19,
+      "repairs": 0,
+      "tokens_out": 48,
+      "error_codes": [
+        "E_FORMULA_COMPILE"
+      ],
+      "error_summary": "Equation Synth node 2: its formula does not compile: expected ')' in function call"
+    },
+    {
+      "id": "bench_sound_17",
+      "arm": "FC-WSP-TIES",
+      "domain": "sound",
+      "kind": "field-synth",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 224.53,
+      "gen_ms": 3007.19,
+      "verify_ms": 1814.45,
+      "total_ms": 5047.04,
+      "repairs": 0,
+      "tokens_out": 144,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Synth node 2: its Field code does not compile: reduce.rms publishes to the frame domain and has no per-sample value at line 7, col 8"
+    },
+    {
+      "id": "bench_sound_18",
+      "arm": "FC-WSP-TIES",
+      "domain": "sound",
+      "kind": "field-effect",
+      "compiled": true,
+      "oracle_ok": false,
+      "ttft_ms": 530.91,
+      "gen_ms": 4296.32,
+      "verify_ms": 3276.02,
+      "total_ms": 8104.57,
+      "repairs": 0,
+      "tokens_out": 207,
+      "error_codes": [
+        "E_ORACLE"
+      ],
+      "error_summary": "audible: clipping peak_db=12.04 > 0.5"
+    },
+    {
+      "id": "bench_sound_19",
+      "arm": "FC-WSP-TIES",
+      "domain": "sound",
+      "kind": "field-notes",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 553.37,
+      "gen_ms": 3299.78,
+      "verify_ms": 2165.18,
+      "total_ms": 6019.43,
+      "repairs": 0,
+      "tokens_out": 164,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_sound_20",
+      "arm": "FC-WSP-TIES",
+      "domain": "sound",
+      "kind": "equation",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 486.29,
+      "gen_ms": 452.17,
+      "verify_ms": 1314.91,
+      "total_ms": 2254.13,
+      "repairs": 0,
+      "tokens_out": 22,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_visual_01",
+      "arm": "FC-WSP-TIES",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 750.52,
+      "gen_ms": 7922.15,
+      "verify_ms": 760.94,
+      "total_ms": 9434.83,
+      "repairs": 0,
+      "tokens_out": 384,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "FieldPixel node 1: its Field code does not compile: line 13, col 37: expected ')'"
+    },
+    {
+      "id": "bench_visual_02",
+      "arm": "FC-WSP-TIES",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 146.19,
+      "gen_ms": 3904.24,
+      "verify_ms": 1536.4,
+      "total_ms": 5588.46,
+      "repairs": 0,
+      "tokens_out": 164,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "FieldPixel node 1: its Field code does not compile: line 6, col 1: unknown function 'fill'"
+    },
+    {
+      "id": "bench_visual_03",
+      "arm": "FC-WSP-TIES",
+      "domain": "visual",
+      "kind": "sketch",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 516.74,
+      "gen_ms": 1853.87,
+      "verify_ms": 3135.55,
+      "total_ms": 5509.7,
+      "repairs": 0,
+      "tokens_out": 56,
+      "error_codes": [
+        "E_SKETCH_COMPILE"
+      ],
+      "error_summary": "Sketch node 1: its script does not compile: line 4: TypeError: not a function"
+    },
+    {
+      "id": "bench_visual_04",
+      "arm": "FC-WSP-TIES",
+      "domain": "visual",
+      "kind": "formula",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 761.15,
+      "gen_ms": 1413.83,
+      "verify_ms": 964.75,
+      "total_ms": 3141.18,
+      "repairs": 0,
+      "tokens_out": 67,
+      "error_codes": [
+        "E_FORMULA_COMPILE"
+      ],
+      "error_summary": "Formula node 1: its formula does not compile: shader error: ERROR: 0:22: Use of undeclared identifier 'col'"
+    },
+    {
+      "id": "bench_visual_05",
+      "arm": "FC-WSP-TIES",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 153.5,
+      "gen_ms": 9962.42,
+      "verify_ms": 4498.95,
+      "total_ms": 14626.46,
+      "repairs": 0,
+      "tokens_out": 162,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "FieldPixel node 1: its Field code does not compile: line 4, col 5: unknown function 'p.length'"
+    },
+    {
+      "id": "bench_visual_06",
+      "arm": "FC-WSP-TIES",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "compiled": true,
+      "oracle_ok": false,
+      "ttft_ms": 666.32,
+      "gen_ms": 5897.27,
+      "verify_ms": 3617.42,
+      "total_ms": 10189.39,
+      "repairs": 0,
+      "tokens_out": 168,
+      "error_codes": [
+        "E_ORACLE"
+      ],
+      "error_summary": "has_detail: luma range=0.0122 <= 0.04"
+    },
+    {
+      "id": "bench_visual_07",
+      "arm": "FC-WSP-TIES",
+      "domain": "visual",
+      "kind": "formula",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 675.75,
+      "gen_ms": 1640.02,
+      "verify_ms": 655.93,
+      "total_ms": 2972.86,
+      "repairs": 0,
+      "tokens_out": 74,
+      "error_codes": [
+        "E_FORMULA_COMPILE"
+      ],
+      "error_summary": "Formula node 1: its formula does not compile: shader error: ERROR: 0:21: Invalid call of undeclared identifier 'atan2'"
+    },
+    {
+      "id": "bench_visual_08",
+      "arm": "FC-WSP-TIES",
+      "domain": "visual",
+      "kind": "sketch",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 145.99,
+      "gen_ms": 3143.42,
+      "verify_ms": 2279.5,
+      "total_ms": 5571.53,
+      "repairs": 0,
+      "tokens_out": 113,
+      "error_codes": [
+        "E_SKETCH_COMPILE"
+      ],
+      "error_summary": "Sketch node 1: its script does not compile: line 1: SyntaxError: expecting ';'"
+    },
+    {
+      "id": "bench_visual_09",
+      "arm": "FC-WSP-TIES",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 785.02,
+      "gen_ms": 8440.82,
+      "verify_ms": 1018.42,
+      "total_ms": 10245.4,
+      "repairs": 0,
+      "tokens_out": 282,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "FieldPixel node 1: its Field code does not compile: line 5, col 12: unexpected character"
+    },
+    {
+      "id": "bench_visual_10",
+      "arm": "FC-WSP-TIES",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 174.25,
+      "gen_ms": 3770.96,
+      "verify_ms": 718.52,
+      "total_ms": 4665.2,
+      "repairs": 0,
+      "tokens_out": 129,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "FieldPixel node 1: its Field code does not compile: line 4, col 7: cannot combine vec3 and vec2 (hint: broadcast goes scalar to vector only; there is no rank-na"
+    },
+    {
+      "id": "bench_visual_11",
+      "arm": "FC-WSP-TIES",
+      "domain": "visual",
+      "kind": "sketch",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 186.94,
+      "gen_ms": 4606.34,
+      "verify_ms": 845.46,
+      "total_ms": 5639.99,
+      "repairs": 0,
+      "tokens_out": 148,
+      "error_codes": [
+        "E_SKETCH_COMPILE"
+      ],
+      "error_summary": "Sketch node 1: its script does not compile: line 4: ReferenceError: count is not defined"
+    },
+    {
+      "id": "bench_visual_12",
+      "arm": "FC-WSP-TIES",
+      "domain": "visual",
+      "kind": "formula",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 170.32,
+      "gen_ms": 4604.69,
+      "verify_ms": 618.29,
+      "total_ms": 5394.48,
+      "repairs": 0,
+      "tokens_out": 151,
+      "error_codes": [
+        "E_FORMULA_COMPILE"
+      ],
+      "error_summary": "Formula node 1: its formula does not compile: shader error: ERROR: 0:22: Type (float) of redeclaration of 'p' is incompatible with type (vec2) of previous decla"
+    },
+    {
+      "id": "bench_visual_13",
+      "arm": "FC-WSP-TIES",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 187.8,
+      "gen_ms": 9693.4,
+      "verify_ms": 751.45,
+      "total_ms": 10633.74,
+      "repairs": 0,
+      "tokens_out": 296,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "FieldPixel node 1: its Field code does not compile: line 12, col 23: expected ')'"
+    },
+    {
+      "id": "bench_visual_14",
+      "arm": "FC-WSP-TIES",
+      "domain": "visual",
+      "kind": "sketch",
+      "compiled": true,
+      "oracle_ok": false,
+      "ttft_ms": 234.11,
+      "gen_ms": 8938.87,
+      "verify_ms": 2050.16,
+      "total_ms": 11225.53,
+      "repairs": 0,
+      "tokens_out": 276,
+      "error_codes": [
+        "E_ORACLE"
+      ],
+      "error_summary": "motion_changes: static frames (dluma=0.00000, drgb=0.00000, pdiff=0.00012)"
+    },
+    {
+      "id": "bench_visual_15",
+      "arm": "FC-WSP-TIES",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "compiled": true,
+      "oracle_ok": false,
+      "ttft_ms": 566.47,
+      "gen_ms": 2886.55,
+      "verify_ms": 1793.15,
+      "total_ms": 5247.51,
+      "repairs": 0,
+      "tokens_out": 119,
+      "error_codes": [
+        "E_ORACLE"
+      ],
+      "error_summary": "has_detail: luma range=0.0011 <= 0.04"
+    },
+    {
+      "id": "bench_visual_16",
+      "arm": "FC-WSP-TIES",
+      "domain": "visual",
+      "kind": "formula",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 575.0,
+      "gen_ms": 5335.58,
+      "verify_ms": 1602.68,
+      "total_ms": 7515.44,
+      "repairs": 0,
+      "tokens_out": 124,
+      "error_codes": [
+        "E_FORMULA_COMPILE"
+      ],
+      "error_summary": "Formula node 1: its formula does not compile: shader error: ERROR: 0:24: Use of undeclared identifier 'col'"
+    },
+    {
+      "id": "bench_visual_17",
+      "arm": "FC-WSP-TIES",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 709.83,
+      "gen_ms": 13941.65,
+      "verify_ms": 3390.83,
+      "total_ms": 18047.98,
+      "repairs": 0,
+      "tokens_out": 384,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "FieldPixel node 1: its Field code does not compile: shader error: ERROR: 0:244: Use of undeclared identifier 'fld_v_TAU'"
+    },
+    {
+      "id": "bench_visual_18",
+      "arm": "FC-WSP-TIES",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 660.85,
+      "gen_ms": 5243.94,
+      "verify_ms": 1156.51,
+      "total_ms": 7064.75,
+      "repairs": 0,
+      "tokens_out": 207,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "FieldPixel node 1: its Field code does not compile: line 6, col 21: noise() arguments must be scalars (got vec2)"
+    },
+    {
+      "id": "bench_visual_19",
+      "arm": "FC-WSP-TIES",
+      "domain": "visual",
+      "kind": "sketch",
+      "compiled": true,
+      "oracle_ok": false,
+      "ttft_ms": 245.96,
+      "gen_ms": 8665.82,
+      "verify_ms": 1809.33,
+      "total_ms": 10723.3,
+      "repairs": 0,
+      "tokens_out": 261,
+      "error_codes": [
+        "E_ORACLE",
+        "E_ORACLE"
+      ],
+      "error_summary": "non_black: max mean_luma=0.0001 <= 0.012"
+    },
+    {
+      "id": "bench_visual_20",
+      "arm": "FC-WSP-TIES",
+      "domain": "visual",
+      "kind": "formula",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 491.8,
+      "gen_ms": 3361.52,
+      "verify_ms": 2848.35,
+      "total_ms": 6703.88,
+      "repairs": 0,
+      "tokens_out": 129,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_3d_01",
+      "arm": "FC-WSP-TIES",
+      "domain": "3d",
+      "kind": "field-primitive",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 927.14,
+      "gen_ms": 637.11,
+      "verify_ms": 3134.42,
+      "total_ms": 4699.63,
+      "repairs": 0,
+      "tokens_out": 29,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_3d_02",
+      "arm": "FC-WSP-TIES",
+      "domain": "3d",
+      "kind": "sketch3d",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 542.11,
+      "gen_ms": 1101.79,
+      "verify_ms": 851.92,
+      "total_ms": 2496.57,
+      "repairs": 0,
+      "tokens_out": 54,
+      "error_codes": [
+        "E_SKETCH_COMPILE"
+      ],
+      "error_summary": "Sketch 3D node 1: its script does not compile: line 3: ReferenceError: size is not defined"
+    },
+    {
+      "id": "bench_3d_03",
+      "arm": "FC-WSP-TIES",
+      "domain": "3d",
+      "kind": "sketch3d",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 191.97,
+      "gen_ms": 1128.92,
+      "verify_ms": 10384.81,
+      "total_ms": 11706.75,
+      "repairs": 0,
+      "tokens_out": 51,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_3d_04",
+      "arm": "FC-WSP-TIES",
+      "domain": "3d",
+      "kind": "field-modifier",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 449.99,
+      "gen_ms": 316.84,
+      "verify_ms": 2106.97,
+      "total_ms": 2874.51,
+      "repairs": 0,
+      "tokens_out": 14,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_3d_05",
+      "arm": "FC-WSP-TIES",
+      "domain": "3d",
+      "kind": "field-primitive",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 234.17,
+      "gen_ms": 1492.79,
+      "verify_ms": 2272.37,
+      "total_ms": 4000.45,
+      "repairs": 0,
+      "tokens_out": 68,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Primitive node 1: its Field code does not compile: unknown function 'texture2D' at line 3, col 6"
+    },
+    {
+      "id": "bench_3d_06",
+      "arm": "FC-WSP-TIES",
+      "domain": "3d",
+      "kind": "sketch3d",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 214.8,
+      "gen_ms": 1576.66,
+      "verify_ms": 1015.53,
+      "total_ms": 2808.06,
+      "repairs": 0,
+      "tokens_out": 73,
+      "error_codes": [
+        "E_SKETCH_COMPILE"
+      ],
+      "error_summary": "Sketch 3D node 1: its script does not compile: line 3: ReferenceError: R is not defined"
+    },
+    {
+      "id": "bench_3d_07",
+      "arm": "FC-WSP-TIES",
+      "domain": "3d",
+      "kind": "field-modifier",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 174.56,
+      "gen_ms": 285.24,
+      "verify_ms": 1748.78,
+      "total_ms": 2209.71,
+      "repairs": 0,
+      "tokens_out": 13,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Modifier node 2: its Field code does not compile: undeclared identifier 'twist' (hint: declare with 'attrib float twist = 0') at line 1, col 15"
+    },
+    {
+      "id": "bench_3d_08",
+      "arm": "FC-WSP-TIES",
+      "domain": "3d",
+      "kind": "field-modifier",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 471.45,
+      "gen_ms": 1014.35,
+      "verify_ms": 8096.5,
+      "total_ms": 9583.37,
+      "repairs": 0,
+      "tokens_out": 49,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_3d_09",
+      "arm": "FC-WSP-TIES",
+      "domain": "3d",
+      "kind": "field-primitive",
+      "compiled": true,
+      "oracle_ok": false,
+      "ttft_ms": 534.42,
+      "gen_ms": 5406.17,
+      "verify_ms": 4899.78,
+      "total_ms": 10841.66,
+      "repairs": 0,
+      "tokens_out": 180,
+      "error_codes": [
+        "E_ORACLE"
+      ],
+      "error_summary": "has_detail: luma range=0.0040 <= 0.04"
+    },
+    {
+      "id": "bench_3d_10",
+      "arm": "FC-WSP-TIES",
+      "domain": "3d",
+      "kind": "sketch3d",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 229.45,
+      "gen_ms": 4617.44,
+      "verify_ms": 5597.2,
+      "total_ms": 10445.91,
+      "repairs": 0,
+      "tokens_out": 182,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_3d_11",
+      "arm": "FC-WSP-TIES",
+      "domain": "3d",
+      "kind": "field-modifier",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 541.53,
+      "gen_ms": 2198.47,
+      "verify_ms": 3213.79,
+      "total_ms": 5956.47,
+      "repairs": 0,
+      "tokens_out": 87,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Modifier node 2: its Field code does not compile: undeclared identifier 'speed' (hint: declare with 'attrib float speed = 0') at line 1, col 18"
+    },
+    {
+      "id": "bench_3d_12",
+      "arm": "FC-WSP-TIES",
+      "domain": "3d",
+      "kind": "sketch3d",
+      "compiled": true,
+      "oracle_ok": false,
+      "ttft_ms": 863.28,
+      "gen_ms": 9859.75,
+      "verify_ms": 3035.96,
+      "total_ms": 13761.71,
+      "repairs": 0,
+      "tokens_out": 274,
+      "error_codes": [
+        "E_ORACLE"
+      ],
+      "error_summary": "has_detail: luma range=0.0040 <= 0.04"
+    },
+    {
+      "id": "bench_3d_13",
+      "arm": "FC-WSP-TIES",
+      "domain": "3d",
+      "kind": "field-primitive",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 573.26,
+      "gen_ms": 1747.36,
+      "verify_ms": 2136.44,
+      "total_ms": 4457.88,
+      "repairs": 0,
+      "tokens_out": 83,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Primitive node 1: its Field code does not compile: cannot assign vec2 to vec3 (hint: broadcast goes scalar to vector only) at line 2, col 3"
+    },
+    {
+      "id": "bench_3d_14",
+      "arm": "FC-WSP-TIES",
+      "domain": "3d",
+      "kind": "sketch3d",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 208.54,
+      "gen_ms": 4228.88,
+      "verify_ms": 7852.28,
+      "total_ms": 12291.9,
+      "repairs": 0,
+      "tokens_out": 157,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_3d_15",
+      "arm": "FC-WSP-TIES",
+      "domain": "3d",
+      "kind": "field-modifier",
+      "compiled": true,
+      "oracle_ok": false,
+      "ttft_ms": 460.69,
+      "gen_ms": 1703.37,
+      "verify_ms": 3797.03,
+      "total_ms": 5961.74,
+      "repairs": 0,
+      "tokens_out": 83,
+      "error_codes": [
+        "E_ORACLE",
+        "E_ORACLE"
+      ],
+      "error_summary": "has_detail: luma range=0.0040 <= 0.04"
+    },
+    {
+      "id": "bench_3d_16",
+      "arm": "FC-WSP-TIES",
+      "domain": "3d",
+      "kind": "sketch3d",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 312.75,
+      "gen_ms": 2643.13,
+      "verify_ms": 1881.01,
+      "total_ms": 4838.06,
+      "repairs": 0,
+      "tokens_out": 123,
+      "error_codes": [
+        "E_SKETCH_COMPILE"
+      ],
+      "error_summary": "Sketch 3D node 1: its script does not compile: line 10: TypeError: expected 6 arguments"
+    },
+    {
+      "id": "bench_3d_17",
+      "arm": "FC-WSP-TIES",
+      "domain": "3d",
+      "kind": "field-primitive",
+      "compiled": true,
+      "oracle_ok": false,
+      "ttft_ms": 204.59,
+      "gen_ms": 1170.23,
+      "verify_ms": 3668.37,
+      "total_ms": 5044.35,
+      "repairs": 0,
+      "tokens_out": 52,
+      "error_codes": [
+        "E_ORACLE"
+      ],
+      "error_summary": "has_detail: luma range=0.0040 <= 0.04"
+    },
+    {
+      "id": "bench_3d_18",
+      "arm": "FC-WSP-TIES",
+      "domain": "3d",
+      "kind": "sketch3d",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 184.87,
+      "gen_ms": 5974.19,
+      "verify_ms": 993.83,
+      "total_ms": 7154.3,
+      "repairs": 0,
+      "tokens_out": 216,
+      "error_codes": [
+        "E_SKETCH_COMPILE"
+      ],
+      "error_summary": "Sketch 3D node 1: its script does not compile: line 5: ReferenceError: background is not defined"
+    },
+    {
+      "id": "bench_3d_19",
+      "arm": "FC-WSP-TIES",
+      "domain": "3d",
+      "kind": "sketch3d",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 267.97,
+      "gen_ms": 13172.62,
+      "verify_ms": 5954.9,
+      "total_ms": 19398.34,
+      "repairs": 0,
+      "tokens_out": 345,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_3d_20",
+      "arm": "FC-WSP-TIES",
+      "domain": "3d",
+      "kind": "field-modifier",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 744.88,
+      "gen_ms": 1839.56,
+      "verify_ms": 1928.59,
+      "total_ms": 4514.06,
+      "repairs": 0,
+      "tokens_out": 85,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Modifier node 2: its Field code does not compile: unknown function 'hsl' at line 4, col 11"
+    },
+    {
+      "id": "bench_graph_01",
+      "arm": "FC-WSP-TIES",
+      "domain": "graph",
+      "kind": "inf",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 953.64,
+      "gen_ms": 1633.94,
+      "verify_ms": 1617.52,
+      "total_ms": 4206.32,
+      "repairs": 0,
+      "tokens_out": 68,
+      "error_codes": [
+        "W_UNKNOWN_PARAM"
+      ],
+      "error_summary": "'warm' is not a parameter of Shape"
+    },
+    {
+      "id": "bench_graph_02",
+      "arm": "FC-WSP-TIES",
+      "domain": "graph",
+      "kind": "inf",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 634.77,
+      "gen_ms": 3648.47,
+      "verify_ms": 1820.23,
+      "total_ms": 6111.72,
+      "repairs": 0,
+      "tokens_out": 92,
+      "error_codes": [
+        "E_KIND_MISMATCH",
+        "E_KIND_MISMATCH",
+        "W_UNKNOWN_PARAM"
+      ],
+      "error_summary": "Field Synth slot 0 takes note, but the line is 'cable'"
+    },
+    {
+      "id": "bench_graph_03",
+      "arm": "FC-WSP-TIES",
+      "domain": "graph",
+      "kind": "inf",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 759.58,
+      "gen_ms": 2165.89,
+      "verify_ms": 1172.7,
+      "total_ms": 4100.89,
+      "repairs": 0,
+      "tokens_out": 101,
+      "error_codes": [
+        "E_BAD_SLOT",
+        "W_UNKNOWN_PARAM",
+        "W_OUTPUT_EMPTY"
+      ],
+      "error_summary": "bloom has no input slot 4"
+    },
+    {
+      "id": "bench_graph_04",
+      "arm": "FC-WSP-TIES",
+      "domain": "graph",
+      "kind": "inf",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 281.02,
+      "gen_ms": 5865.28,
+      "verify_ms": 1996.58,
+      "total_ms": 8145.84,
+      "repairs": 0,
+      "tokens_out": 167,
+      "error_codes": [
+        "E_BAD_REF",
+        "E_BAD_REF",
+        "E_BAD_REF"
+      ],
+      "error_summary": "no node has the id 'view'"
+    },
+    {
+      "id": "bench_graph_05",
+      "arm": "FC-WSP-TIES",
+      "domain": "graph",
+      "kind": "inf",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 1099.22,
+      "gen_ms": 4079.44,
+      "verify_ms": 2092.59,
+      "total_ms": 7275.29,
+      "repairs": 0,
+      "tokens_out": 123,
+      "error_codes": [
+        "W_UNKNOWN_PARAM",
+        "W_TYPE_MISMATCH"
+      ],
+      "error_summary": "'speed' is not a parameter of Shape"
+    },
+    {
+      "id": "bench_graph_06",
+      "arm": "FC-WSP-TIES",
+      "domain": "graph",
+      "kind": "inf",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 830.03,
+      "gen_ms": 3487.01,
+      "verify_ms": 2957.89,
+      "total_ms": 7278.23,
+      "repairs": 0,
+      "tokens_out": 140,
+      "error_codes": [
+        "E_UNKNOWN_TYPE",
+        "E_UNKNOWN_TYPE",
+        "E_KIND_MISMATCH"
+      ],
+      "error_summary": "unknown node type 'Notes Random Note Generator'"
+    },
+    {
+      "id": "bench_graph_07",
+      "arm": "FC-WSP-TIES",
+      "domain": "graph",
+      "kind": "propose",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 830.08,
+      "gen_ms": 1869.76,
+      "verify_ms": 331.72,
+      "total_ms": 3037.79,
+      "repairs": 0,
+      "tokens_out": 83,
+      "error_codes": [
+        "E_PROPOSE_APPLY"
+      ],
+      "error_summary": "Unknown category for node type 'uBloom'"
+    },
+    {
+      "id": "bench_graph_08",
+      "arm": "FC-WSP-TIES",
+      "domain": "graph",
+      "kind": "propose",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 547.53,
+      "gen_ms": 6361.86,
+      "verify_ms": 0.21,
+      "total_ms": 6913.5,
+      "repairs": 0,
+      "tokens_out": 160,
+      "error_codes": [
+        "E_PROPOSE_APPLY"
+      ],
+      "error_summary": "Unknown category for node type 'Source Texture'"
+    },
+    {
+      "id": "bench_graph_09",
+      "arm": "FC-WSP-TIES",
+      "domain": "graph",
+      "kind": "propose",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 924.82,
+      "gen_ms": 2435.7,
+      "verify_ms": 0.33,
+      "total_ms": 3363.33,
+      "repairs": 0,
+      "tokens_out": 81,
+      "error_codes": [
+        "E_PROPOSE_APPLY"
+      ],
+      "error_summary": "Unknown category for node type 'P3DFieldModifier'"
+    },
+    {
+      "id": "bench_graph_10",
+      "arm": "FC-WSP-TIES",
+      "domain": "graph",
+      "kind": "propose",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 555.21,
+      "gen_ms": 3989.35,
+      "verify_ms": 4015.81,
+      "total_ms": 8565.1,
+      "repairs": 0,
+      "tokens_out": 109,
+      "error_codes": [
+        "E_NOT_A_MODULATOR"
+      ],
+      "error_summary": "Output output 0 is not a modulator, so it cannot drive a parameter"
+    },
+    {
+      "id": "bench_graph_11",
+      "arm": "FC-WSP-TIES",
+      "domain": "graph",
+      "kind": "propose",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 939.83,
+      "gen_ms": 5369.37,
+      "verify_ms": 5087.02,
+      "total_ms": 11401.77,
+      "repairs": 0,
+      "tokens_out": 155,
+      "error_codes": [
+        "E_BAD_SLOT",
+        "E_KIND_MISMATCH"
+      ],
+      "error_summary": "Chorder has no input slot 0"
+    },
+    {
+      "id": "bench_graph_12",
+      "arm": "FC-WSP-TIES",
+      "domain": "graph",
+      "kind": "field-modifier",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 1295.19,
+      "gen_ms": 894.53,
+      "verify_ms": 10240.88,
+      "total_ms": 12431.94,
+      "repairs": 0,
+      "tokens_out": 42,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_graph_13",
+      "arm": "FC-WSP-TIES",
+      "domain": "graph",
+      "kind": "field-pixel",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 1029.9,
+      "gen_ms": 3782.17,
+      "verify_ms": 5093.13,
+      "total_ms": 9909.11,
+      "repairs": 0,
+      "tokens_out": 103,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_graph_14",
+      "arm": "FC-WSP-TIES",
+      "domain": "graph",
+      "kind": "field-synth",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 727.03,
+      "gen_ms": 1091.46,
+      "verify_ms": 1731.18,
+      "total_ms": 3550.65,
+      "repairs": 0,
+      "tokens_out": 46,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_graph_15",
+      "arm": "FC-WSP-TIES",
+      "domain": "graph",
+      "kind": "inf",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 341.02,
+      "gen_ms": 1038.19,
+      "verify_ms": 650.96,
+      "total_ms": 2031.32,
+      "repairs": 0,
+      "tokens_out": 49,
+      "error_codes": [
+        "E_BAD_REF"
+      ],
+      "error_summary": "no node has the id 'src'"
+    },
+    {
+      "id": "bench_graph_16",
+      "arm": "FC-WSP-TIES",
+      "domain": "graph",
+      "kind": "inf",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 312.72,
+      "gen_ms": 1177.78,
+      "verify_ms": 3657.82,
+      "total_ms": 5150.87,
+      "repairs": 0,
+      "tokens_out": 47,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_graph_17",
+      "arm": "FC-WSP-TIES",
+      "domain": "graph",
+      "kind": "field-pixel",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 1025.86,
+      "gen_ms": 2754.53,
+      "verify_ms": 3405.23,
+      "total_ms": 7187.09,
+      "repairs": 0,
+      "tokens_out": 120,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_graph_18",
+      "arm": "FC-WSP-TIES",
+      "domain": "graph",
+      "kind": "sketch",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 1187.72,
+      "gen_ms": 4267.51,
+      "verify_ms": 4409.93,
+      "total_ms": 9873.69,
+      "repairs": 0,
+      "tokens_out": 157,
+      "error_codes": [],
+      "error_summary": ""
+    },
+    {
+      "id": "bench_graph_19",
+      "arm": "FC-WSP-TIES",
+      "domain": "graph",
+      "kind": "field-modifier",
+      "compiled": true,
+      "oracle_ok": false,
+      "ttft_ms": 760.22,
+      "gen_ms": 1437.28,
+      "verify_ms": 4294.97,
+      "total_ms": 6494.68,
+      "repairs": 0,
+      "tokens_out": 64,
+      "error_codes": [
+        "E_ORACLE"
+      ],
+      "error_summary": "must_contain violated: missing 'Cd'"
+    },
+    {
+      "id": "bench_graph_20",
+      "arm": "FC-WSP-TIES",
+      "domain": "graph",
+      "kind": "field-synth",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 760.56,
+      "gen_ms": 2227.32,
+      "verify_ms": 3440.24,
+      "total_ms": 6429.5,
+      "repairs": 0,
+      "tokens_out": 103,
+      "error_codes": [],
+      "error_summary": ""
+    }
+  ],
+  "attribution": {
+    "creator": "Naman Soni (n1m21n)",
+    "credit_line": "Infinite, by Naman Soni (n1m21n), https://infinitedevices.org",
+    "url": "https://infinitedevices.org"
+  },
+  "comparison_vs_baseline": {
+    "baseline": "S0-1.5B",
+    "n_paired": 80,
+    "compiled_diff": 0.2875,
+    "compiled_bootstrap_95": [
+      0.1625,
+      0.4125
+    ],
+    "compiled_mcnemar_p": 3.395322710275604e-05,
+    "oracle_diff": 0.1875,
+    "oracle_bootstrap_95": [
+      0.075,
+      0.3
+    ],
+    "oracle_mcnemar_p": 0.004077315330505339
+  }
+}
