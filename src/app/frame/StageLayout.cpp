@@ -403,12 +403,15 @@ void DrawLayout(FrameCtx& fc)
          DrawFieldPatcherDocked("##fieldpatcher_top", ImVec2(0, gFieldPatcherShownHeight));
       if (TerminalDocked() && gTerminalDock == 3)
          DrawTerminalDocked("##terminal_top", ImVec2(0, gTerminalHeight));
-      // Fill: the view gets the canvas's row. The canvas row is then laid out below the window (clipped, no pointer),
-      // so the graph keeps cooking for the view; the bottom rows resume right under the view (StageSidePanels).
-      fc.viewFill = view3DFill || view2DFill;
+      // Fill: the view (or fullscreen Chat/Band) gets the canvas's row. The canvas row is then laid out below the window
+      // (clipped, no pointer), so the graph keeps cooking; the bottom rows resume right under it (StageSidePanels).
+      const bool terminalFill = gTerminalOpen && !gTerminalFloating && gTerminalFill;
+      fc.viewFill = view3DFill || view2DFill || terminalFill;
       if (fc.viewFill)
       {
-         if (view3DFill)
+         if (terminalFill)
+            DrawTerminalDocked("##terminal_fill", ImVec2(0, graphHeight));
+         else if (view3DFill)
             DrawView3DDocked("##view3d_fill", ImVec2(0, graphHeight));
          else
             DrawView2DDocked("##view2d_fill", ImVec2(0, graphHeight));

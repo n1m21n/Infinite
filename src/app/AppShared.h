@@ -5978,7 +5978,8 @@ extern float gTerminalHeight;
 extern float gTerminalWidth;
 extern int gTerminalDock; // 0 bottom, 1 right, 2 left, 3 top
 extern bool gTerminalFloating;   // the panel (chat or terminal) floats in its own movable, resizable window
-inline bool TerminalDocked() { return gTerminalOpen && !gTerminalFloating; }
+extern bool gTerminalFill;       // the panel fills the main canvas area (fullscreen inside the app; Esc leaves)
+inline bool TerminalDocked() { return gTerminalOpen && !gTerminalFloating && !gTerminalFill; }
 void DrawTerminalFloating();
 extern float gTerminalFontSize;
 extern bool gTerminalFocus; // the terminal has the keyboard

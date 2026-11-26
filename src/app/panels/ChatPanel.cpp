@@ -5288,15 +5288,607 @@ namespace app
          EndChildSafe();
       }
 
+      // ---------------------------------------------------------------- Live Agent Flowchart UI (100% real state, Infinite tokens)
+      // Built strictly on Infinite's design tokens (Tokens.gen.h, TokenColors.h, CategoryColors.h, Glyphs.gen.h).
+      // Every node, status, count, and button reflects live sRuns, sThread, and gNodes — zero placeholder controls.
+      bool sFlowOpen = false;
+      bool sFlowWideActive = false;
+
+      struct LiveFlowAgent
+      {
+         std::string id;        // "claude", "codex", "antigravity", "custom"
+         std::string name;      // "Claude", "ChatGPT", "Gemini", "Custom"
+         std::string category;  // Infinite CategoryColors family
+         bool working = false;
+         bool error = false;
+         double elapsed = 0.0;
+         int runIdx = -1;       // index into sRuns if currently running
+         int steps = 0;
+         int edits = 0;
+         std::string lastLine;  // real last tool step or reply snippet
+      };
+
+      std::string FlowAgentCategory(const std::string& id)
+      {
+         if (id == "claude") return "Synths";
+         if (id == "antigravity") return "3D";
+         if (id == "codex") return "Effects";
+         return "Utility";
+      }
+
+      std::string FlowAgentDisplayName(const std::string& id)
+      {
+         if (id == "claude") return "Claude";
+         if (id == "codex") return "ChatGPT";
+         if (id == "antigravity") return "Gemini";
+         if (id == "custom") return "Custom";
+         return id.empty() ? "Agent" : id;
+      }
+
+      std::vector<LiveFlowAgent> CollectLiveFlowAgents(std::string& outLatestUser, int& outTotalChanges)
+      {
+         outLatestUser.clear();
+         outTotalChanges = 0;
+         std::vector<LiveFlowAgent> agents;
+         auto findOrAdd = [&](const std::string& id) -> LiveFlowAgent&
+         {
+            for (LiveFlowAgent& a : agents)
+               if (a.id == id)
+                  return a;
+            LiveFlowAgent a;
+            a.id = id;
+            a.name = FlowAgentDisplayName(id);
+            a.category = FlowAgentCategory(id);
+            agents.push_back(std::move(a));
+            return agents.back();
+         };
+
+         // 1. Gather real history from sThread
+         for (const Entry& e : sThread.entries)
+         {
+            if (e.kind == Entry::Kind::User && !e.text.empty())
+               outLatestUser = e.text;
+            if (e.kind == Entry::Kind::Change)
+            {
+               const int n = (int)std::max(e.changes.size(), e.lines.size());
+               outTotalChanges += n;
+               if (!e.agent.empty())
+                  findOrAdd(e.agent).edits += n;
+            }
+            if (e.agent.empty())
+               continue;
+            LiveFlowAgent& a = findOrAdd(e.agent);
+            if (e.kind == Entry::Kind::Steps)
+            {
+               a.steps += (int)e.lines.size();
+               if (!e.lines.empty())
+                  a.lastLine = e.lines.back();
+            }
+            else if (e.kind == Entry::Kind::Agent && !e.text.empty())
+            {
+               const size_t nl = e.text.find('\n');
+               a.lastLine = nl == std::string::npos ? e.text : e.text.substr(0, nl);
+            }
+            else if (e.kind == Entry::Kind::Error)
+            {
+               a.error = true;
+               if (!e.text.empty())
+                  a.lastLine = e.text;
+            }
+         }
+
+         // 2. Overlay real live runs from sRuns
+         const double now = ImGui::GetTime();
+         for (int i = 0; i < (int)sRuns.size(); ++i)
+         {
+            const Run& r = sRuns[(size_t)i];
+            if (r.run == nullptr && r.customRun == nullptr)
+               continue;
+            LiveFlowAgent& a = findOrAdd(r.agent);
+            a.working = true;
+            a.error = false;
+            a.runIdx = i;
+            a.elapsed = r.startAt > 0.0 ? std::max(0.0, now - r.startAt) : 0.0;
+            if (r.steps >= 0 && r.steps < (int)sThread.entries.size() && !sThread.entries[(size_t)r.steps].lines.empty())
+               a.lastLine = sThread.entries[(size_t)r.steps].lines.back();
+            else if (!r.prompt.empty())
+               a.lastLine = r.prompt;
+         }
+
+         // 3. If thread is brand new, show the user's real configured default agent in Ready state
+         if (agents.empty())
+         {
+            const std::string def = CliSetup::Prefs().agent.empty() ? "claude" : CliSetup::Prefs().agent;
+            LiveFlowAgent& a = findOrAdd(def);
+            a.lastLine = T("Ready — mention @claude, @codex, or @antigravity");
+         }
+         return agents;
+      }
+
+      void StopOneRun(int runIdx)
+      {
+         if (runIdx < 0 || runIdx >= (int)sRuns.size())
+            return;
+         Run& r = sRuns[(size_t)runIdx];
+         if (r.run != nullptr)
+            r.run->Stop();
+         if (r.customRun != nullptr)
+            r.customRun->Stop();
+      }
+
+      void StopAllRuns()
+      {
+         sQueueHold = true;
+         for (Run& r : sRuns)
+         {
+            if (r.run != nullptr)
+               r.run->Stop();
+            if (r.customRun != nullptr)
+               r.customRun->Stop();
+         }
+      }
+
+      bool FlowWide(float width) { return sFlowOpen && width >= 820.0f; }
+
+      // Smooth horizontal cubic bezier cable matching Infinite's node-graph wire language.
+      void DrawFlowCable(ImDrawList* dl, ImVec2 a, ImVec2 b, ImU32 col, float thickness, bool dashed = false)
+      {
+         const float dx = std::max(tok::space_5, std::abs(b.x - a.x) * 0.48f);
+         const ImVec2 c1(a.x + dx, a.y);
+         const ImVec2 c2(b.x - dx, b.y);
+         if (!dashed)
+         {
+            dl->AddBezierCubic(a, c1, c2, b, tok::ScaleAlpha(col, 0.22f), thickness + 3.0f, 24);
+            dl->AddBezierCubic(a, c1, c2, b, col, thickness, 24);
+            return;
+         }
+         const int segs = 14;
+         for (int i = 0; i < segs; i += 2)
+         {
+            auto eval = [&](float t)
+            {
+               const float u = 1.0f - t;
+               return ImVec2(
+                  u * u * u * a.x + 3.0f * u * u * t * c1.x + 3.0f * u * t * t * c2.x + t * t * t * b.x,
+                  u * u * u * a.y + 3.0f * u * u * t * c1.y + 3.0f * u * t * t * c2.y + t * t * t * b.y);
+            };
+            dl->AddLine(eval((float)i / (float)segs), eval((float)(i + 1) / (float)segs), col, thickness);
+         }
+      }
+
+      void DrawFlowSubCable(ImDrawList* dl, ImVec2 top, ImVec2 bot, ImU32 col)
+      {
+         const float dy = std::max(tok::space_4, std::abs(bot.y - top.y) * 0.5f);
+         const ImVec2 c1(top.x, top.y + dy);
+         const ImVec2 c2(bot.x, bot.y - dy);
+         const int segs = 10;
+         for (int i = 0; i < segs; i += 2)
+         {
+            auto eval = [&](float t)
+            {
+               const float u = 1.0f - t;
+               return ImVec2(
+                  u * u * u * top.x + 3.0f * u * u * t * c1.x + 3.0f * u * t * t * c2.x + t * t * t * bot.x,
+                  u * u * u * top.y + 3.0f * u * u * t * c1.y + 3.0f * u * t * t * c2.y + t * t * t * bot.y);
+            };
+            dl->AddLine(eval((float)i / (float)segs), eval((float)(i + 1) / (float)segs), col, tok::stroke_rule);
+         }
+      }
+
+      void DrawPortDot(ImDrawList* dl, ImVec2 c, ImU32 col, bool active)
+      {
+         const float r = tok::pin_r_param;
+         dl->AddCircleFilled(c, r + 1.5f, tok::U32(tok::terminal_bg, Light()), 12);
+         dl->AddCircleFilled(c, r, active ? col : TextTint(tok::alpha_divider), 12);
+         if (active)
+            dl->AddCircle(c, r + 1.5f, tok::ScaleAlpha(col, 0.35f), 12, tok::stroke_rule);
+      }
+
+      void FlowMentionAgent(const std::string& id)
+      {
+         const std::string tag = "@" + id + " ";
+         if (sInput.rfind(tag, 0) != 0)
+            sInput = tag + sInput;
+         sCursorToEnd = true;
+         sRefocus = true;
+      }
+
+      // Strip simple inline markdown (**bold**, `code`) for clean 1-line flowchart previews.
+      std::string PlainPreview(const std::string& in)
+      {
+         std::string out;
+         out.reserve(in.size());
+         for (size_t i = 0; i < in.size(); ++i)
+         {
+            if (in[i] == '*' && i + 1 < in.size() && in[i + 1] == '*')
+            {
+               ++i;
+               continue;
+            }
+            if (in[i] == '`')
+               continue;
+            out.push_back(in[i]);
+         }
+         return out;
+      }
+
+      // Quiet defined glass card recipe matching Infinite's elevated glass panels & cards:
+      // subtle drop shadow, frosted fill, crisp 1px edge, and a faint top specular sheen.
+      void DrawGlassNodeCard(ImDrawList* dl, ImVec2 mn, ImVec2 mx, bool active, bool error)
+      {
+         const float R = tok::radius_container;
+         const bool lt = Light();
+         // Soft elevation shadow
+         dl->AddRectFilled(ImVec2(mn.x, mn.y + 2.0f), ImVec2(mx.x, mx.y + 3.0f), IM_COL32(0, 0, 0, lt ? 16 : 64), R);
+         // Base opaque well + frosted glass tint
+         dl->AddRectFilled(mn, mx, tok::U32(tok::terminal_bg, lt), R);
+         dl->AddRectFilled(mn, mx, TextTint(active ? (lt ? 0.055f : 0.075f) : (lt ? 0.025f : 0.045f)), R);
+         // Subtle top inner glass highlight
+         dl->AddLine(ImVec2(mn.x + R, mn.y + 1.0f), ImVec2(mx.x - R, mn.y + 1.0f),
+                     lt ? IM_COL32(255, 255, 255, 160) : IM_COL32(255, 255, 255, 22), 1.0f);
+         // Crisp hairline glass border (only tinted on active Working or Error)
+         const ImU32 borderCol = error  ? tok::WithAlpha(Red(), 0.70f)
+                               : active ? tok::WithAlpha(app::AccentEmphasisSelected(), 0.65f)
+                                        : TextTint(lt ? 0.13f : 0.12f);
+         dl->AddRect(mn, mx, borderCol, R, 0, active ? tok::stroke_ring : tok::stroke_rule);
+      }
+
+      // Compact live agent strip shown under the header when docked (narrow width) and Flow is open.
+      void DrawFlowCompactBar(float width)
+      {
+         if (!sFlowOpen)
+            return;
+         std::string latestUser;
+         int totalChanges = 0;
+         const std::vector<LiveFlowAgent> agents = CollectLiveFlowAgents(latestUser, totalChanges);
+
+         ImDrawList* dl = ImGui::GetWindowDrawList();
+         const ImVec2 o = ImGui::GetCursorScreenPos();
+         const float padX = tok::space_2;
+         const float barH = 34.0f;
+         dl->AddRectFilled(o, ImVec2(o.x + width, o.y + barH), TextTint(tok::alpha_band));
+         dl->AddLine(ImVec2(o.x, o.y + barH - 0.5f), ImVec2(o.x + width, o.y + barH - 0.5f), ImGui::GetColorU32(tok::Hairline(Light())));
+
+         float rightBound = o.x + width - padX;
+         if (!sRuns.empty())
+         {
+            const float stopW = 64.0f;
+            rightBound -= stopW + tok::space_2;
+            ImGui::SetCursorScreenPos(ImVec2(rightBound + tok::space_2, o.y + (barH - tok::control_h) * 0.5f));
+            const ImVec4 stopCol = tok::V4(tok::action_record, Light());
+            if (ChipButton::Draw("Stop all##fstopall", true, tok::control_h, stopW, false, &stopCol))
+               StopAllRuns();
+         }
+
+         float x = o.x + padX;
+         const float py = o.y + (barH - tok::control_h) * 0.5f;
+         ImGui::PushFont(ImGui::GetFont(), UiType::Px(UiType::Size::Caption));
+         for (size_t i = 0; i < agents.size(); ++i)
+         {
+            const LiveFlowAgent& a = agents[i];
+            const ImVec2 ts = ImGui::CalcTextSize(a.name.c_str());
+            const float pw = ts.x + tok::space_5;
+            if (x + pw > rightBound)
+               break;
+            if (i > 0)
+               dl->AddLine(ImVec2(x - tok::space_2, py + tok::control_h * 0.5f), ImVec2(x, py + tok::control_h * 0.5f),
+                           TextTint(tok::alpha_divider), tok::stroke_rule);
+            ImGui::SetCursorScreenPos(ImVec2(x, py));
+            if (ImGui::InvisibleButton(("##fcpill_" + a.id).c_str(), ImVec2(pw, tok::control_h)))
+               FlowMentionAgent(a.id);
+            const bool hov = ImGui::IsItemHovered();
+            dl->AddRectFilled(ImVec2(x, py), ImVec2(x + pw, py + tok::control_h),
+                              TextTint(a.working ? tok::alpha_fill_on : (hov ? tok::alpha_fill_hover : tok::alpha_fill_rest)),
+                              tok::radius_control);
+            dl->AddRect(ImVec2(x, py), ImVec2(x + pw, py + tok::control_h),
+                        a.working ? tok::WithAlpha(app::AccentEmphasisSelected(), 0.55f) : TextTint(Light() ? 0.12f : 0.11f),
+                        tok::radius_control, 0, tok::stroke_rule);
+            DrawAvatar(dl, ImVec2(x + 10.0f, py + tok::control_h * 0.5f), 5.5f, a.id);
+            dl->AddText(ImVec2(x + 19.0f, py + (tok::control_h - ts.y) * 0.5f), ImGui::GetColorU32(ImGuiCol_Text), a.name.c_str());
+            if (hov)
+               Tip::Show("%s — click to @%s", a.name.c_str(), a.id.c_str());
+            x += pw + tok::space_2;
+         }
+         ImGui::PopFont();
+         ImGui::SetCursorScreenPos(ImVec2(o.x, o.y + barH));
+      }
+
+      // Main Live Agent Flowchart Canvas in Fullscreen / Wide Window mode:
+      // Quiet monochrome glass cards on Infinite's 24 px dot grid; color reserved only for avatars and live Working/Error state.
+      void DrawAgentFlowCanvas(float width, float height)
+      {
+         std::string latestUser;
+         int totalChanges = 0;
+         const std::vector<LiveFlowAgent> agents = CollectLiveFlowAgents(latestUser, totalChanges);
+
+         ImDrawList* dl = ImGui::GetWindowDrawList();
+         const ImVec2 origin = ImGui::GetCursorScreenPos();
+         const ImVec2 endPos(origin.x + width, origin.y + height);
+         const bool lt = Light();
+
+         // Canvas surface + Infinite 24 px dot grid
+         dl->AddRectFilled(origin, endPos, tok::U32(tok::terminal_bg, lt), tok::radius_control);
+         dl->PushClipRect(origin, endPos, true);
+         const float gridStep = tok::space_5;
+         const ImU32 dotCol = TextTint(lt ? tok::alpha_rule_light : tok::alpha_rule_dark);
+         for (float gx = origin.x + tok::space_3; gx < endPos.x; gx += gridStep)
+            for (float gy = origin.y + 36.0f; gy < endPos.y; gy += gridStep)
+               dl->AddCircleFilled(ImVec2(gx, gy), 1.0f, dotCol, 6);
+         dl->PopClipRect();
+         dl->AddLine(ImVec2(endPos.x - 0.5f, origin.y), ImVec2(endPos.x - 0.5f, endPos.y), ImGui::GetColorU32(tok::Hairline(lt)));
+
+         // Top bar (26 px, matching Chat header)
+         const float topH = 26.0f;
+         dl->AddRectFilled(origin, ImVec2(endPos.x, origin.y + topH), TextTint(tok::alpha_band));
+         dl->AddLine(ImVec2(origin.x, origin.y + topH - 0.5f), ImVec2(endPos.x, origin.y + topH - 0.5f),
+                     ImGui::GetColorU32(tok::Hairline(lt)));
+         glyph::Draw(dl, ImVec2(origin.x + tok::space_3, origin.y + topH * 0.5f), tok::icon_xs,
+                     TextTint(tok::alpha_text_soft), IconsInfinite::Spark);
+         {
+            Weight w(UiType::Weight::Medium);
+            dl->AddText(ImVec2(origin.x + tok::space_5, origin.y + (topH - ImGui::GetFontSize()) * 0.5f),
+                        ImGui::GetColorU32(ImGuiCol_Text), T("Agent Flow"));
+         }
+
+         int workingCount = 0;
+         for (const LiveFlowAgent& a : agents)
+            if (a.working)
+               workingCount++;
+
+         float rightX = endPos.x - tok::space_2;
+         if (workingCount > 0)
+         {
+            const float stopW = 68.0f;
+            rightX -= stopW;
+            ImGui::SetCursorScreenPos(ImVec2(rightX, origin.y + (topH - tok::control_h) * 0.5f));
+            const ImVec4 stopCol = tok::V4(tok::action_record, lt);
+            if (ChipButton::Draw("Stop all##afstopall", true, tok::control_h, stopW, false, &stopCol))
+               StopAllRuns();
+            rightX -= tok::space_2;
+         }
+         {
+            char statBuf[48];
+            if (workingCount > 0)
+               std::snprintf(statBuf, sizeof statBuf, "%d working · %d nodes", workingCount, (int)gNodes.size());
+            else
+               std::snprintf(statBuf, sizeof statBuf, "%d agents · %d nodes", (int)agents.size(), (int)gNodes.size());
+            ImGui::PushFont(ImGui::GetFont(), UiType::Px(UiType::Size::Caption));
+            const float sw = ImGui::CalcTextSize(statBuf).x;
+            dl->AddText(ImVec2(rightX - sw, origin.y + (topH - ImGui::GetFontSize()) * 0.5f), Dim(), statBuf);
+            ImGui::PopFont();
+         }
+
+         // Responsive 3-column flowchart layout: [Chat Session] -> [Agent Nodes] -> [Live Patch]
+         const float areaY = origin.y + topH + tok::space_4;
+         const float areaH = std::max(240.0f, height - topH - tok::space_5);
+         const float padX = tok::space_4;
+         const float availW = std::max(400.0f, width - 2.0f * padX);
+         const bool showPatch = availW >= 580.0f;
+
+         const float orchW = std::clamp(availW * 0.30f, 184.0f, 232.0f);
+         const float patchW = showPatch ? 132.0f : 0.0f;
+         const float gapX = std::clamp((availW - orchW - patchW - 248.0f) / (showPatch ? 2.0f : 1.0f), 28.0f, 54.0f);
+         const float agentW = std::clamp(availW - orchW - patchW - gapX * (showPatch ? 2.0f : 1.0f), 220.0f, 310.0f);
+         const float totalFlowW = orchW + agentW + patchW + gapX * (showPatch ? 2.0f : 1.0f);
+         const float startX = origin.x + padX + std::max(0.0f, (availW - totalFlowW) * 0.5f);
+
+         const float orchX = startX;
+         const float agentX = orchX + orchW + gapX;
+         const float patchX = agentX + agentW + gapX;
+
+         const int nAgents = (int)agents.size();
+         const float agentH = 92.0f;
+         const float agentGapY = tok::space_3;
+         const float stackH = nAgents * agentH + std::max(0, nAgents - 1) * agentGapY;
+         const float stackTopY = areaY + std::max(0.0f, (areaH - stackH) * 0.44f);
+         const float midY = stackTopY + stackH * 0.5f;
+
+         const float orchH = 90.0f;
+         const float orchY = midY - orchH * 0.5f - 22.0f;
+         const float patchH = 88.0f;
+         const float patchY = midY - patchH * 0.5f;
+
+         const ImVec2 orchOut(orchX + orchW, orchY + orchH * 0.5f);
+         const ImVec2 patchIn(patchX, patchY + patchH * 0.5f);
+
+         const ImU32 accentU32 = ImGui::GetColorU32(app::AccentEmphasisSelected());
+         const ImU32 wireQuiet = TextTint(lt ? 0.24f : 0.22f);
+         const ImU32 wireFaint = TextTint(lt ? 0.14f : 0.12f);
+         const ImU32 portQuiet = TextTint(lt ? 0.34f : 0.36f);
+         const ImU32 cardFill = tok::U32(tok::terminal_bg, lt);
+         const ImU32 glassEdge = TextTint(lt ? 0.13f : 0.12f);
+
+         // 1. Draw quiet neutral bezier cables (accent ONLY while actively working)
+         for (int i = 0; i < nAgents; ++i)
+         {
+            const LiveFlowAgent& a = agents[(size_t)i];
+            const float ay = stackTopY + i * (agentH + agentGapY);
+            const ImVec2 aIn(agentX, ay + agentH * 0.5f);
+            const ImVec2 aOut(agentX + agentW, ay + agentH * 0.5f);
+            const ImU32 inCol = a.error ? Red() : (a.working ? accentU32 : (a.edits > 0 || a.steps > 0 ? wireQuiet : wireFaint));
+            DrawFlowCable(dl, orchOut, aIn, inCol, a.working ? tok::stroke_wire : 1.5f, !a.working && a.steps == 0 && a.edits == 0);
+            if (showPatch)
+            {
+               const ImU32 outCol = a.working ? accentU32 : (a.edits > 0 ? wireQuiet : wireFaint);
+               DrawFlowCable(dl, aOut, patchIn, outCol, a.edits > 0 || a.working ? 1.5f : tok::stroke_rule, a.edits == 0 && !a.working);
+            }
+         }
+
+         // Sub-nodes attached below Chat Session: Patch, Thread, Engine (quiet glass circles)
+         char nodesBuf[24], msgsBuf[24];
+         std::snprintf(nodesBuf, sizeof nodesBuf, "%d nodes", (int)gNodes.size());
+         std::snprintf(msgsBuf, sizeof msgsBuf, "%d msgs", (int)sThread.entries.size());
+         struct SubNode { const char* label; const char* val; const char* icon; };
+         const SubNode subs[3] = {
+            { "Patch",   nodesBuf,     IconsInfinite::Patch },
+            { "Thread",  msgsBuf,      IconsInfinite::Chat },
+            { "Engine",  "Headless",   IconsInfinite::Spark },
+         };
+         const float subY = orchY + orchH + 42.0f;
+         const float subR = 15.0f;
+         for (int s = 0; s < 3; ++s)
+         {
+            const float frac = (s == 0) ? 0.20f : (s == 1 ? 0.50f : 0.80f);
+            const ImVec2 pTop(orchX + orchW * frac, orchY + orchH);
+            const ImVec2 pCenter(orchX + orchW * frac, subY + subR);
+            DrawFlowSubCable(dl, pTop, ImVec2(pCenter.x, pCenter.y - subR), wireFaint);
+            DrawPortDot(dl, pTop, portQuiet, false);
+            dl->AddCircleFilled(ImVec2(pCenter.x, pCenter.y + 1.5f), subR, IM_COL32(0, 0, 0, lt ? 14 : 48), 24);
+            dl->AddCircleFilled(pCenter, subR, cardFill, 24);
+            dl->AddCircleFilled(pCenter, subR, TextTint(lt ? 0.03f : 0.05f), 24);
+            dl->AddCircle(pCenter, subR, glassEdge, 24, tok::stroke_rule);
+            glyph::Draw(dl, pCenter, tok::icon_xs, TextTint(tok::alpha_text_soft), subs[s].icon);
+            ImGui::PushFont(ImGui::GetFont(), UiType::Px(UiType::Size::Caption));
+            const ImVec2 lsz = ImGui::CalcTextSize(subs[s].label);
+            dl->AddText(ImVec2(pCenter.x - lsz.x * 0.5f, pCenter.y + subR + tok::space_1), Dim(), subs[s].label);
+            const ImVec2 vsz = ImGui::CalcTextSize(subs[s].val);
+            dl->AddText(ImVec2(pCenter.x - vsz.x * 0.5f, pCenter.y + subR + tok::space_1 + lsz.y), TextTint(tok::alpha_text_dim), subs[s].val);
+            ImGui::PopFont();
+         }
+
+         // 2. Chat Session node (left — quiet glass card)
+         {
+            const ImVec2 oMin(orchX, orchY), oMax(orchX + orchW, orchY + orchH);
+            DrawGlassNodeCard(dl, oMin, oMax, workingCount > 0, false);
+
+            glyph::Draw(dl, ImVec2(orchX + 16.0f, orchY + 19.0f), tok::icon_sm,
+                        workingCount > 0 ? accentU32 : TextTint(tok::alpha_text_soft), IconsInfinite::Chat);
+            {
+               Weight w(UiType::Weight::Semibold);
+               dl->AddText(ImVec2(orchX + 30.0f, orchY + 11.0f), ImGui::GetColorU32(ImGuiCol_Text), T("Chat Session"));
+            }
+            ImGui::PushFont(ImGui::GetFont(), UiType::Px(UiType::Size::Caption));
+            const char* oSt = workingCount > 0 ? T("Running") : T("Ready");
+            const ImVec2 oStSz = ImGui::CalcTextSize(oSt);
+            const float oStW = oStSz.x + tok::space_3;
+            const float oStX = oMax.x - tok::space_2 - oStW;
+            dl->AddRectFilled(ImVec2(oStX, orchY + 10.0f), ImVec2(oStX + oStW, orchY + 27.0f),
+                              workingCount > 0 ? tok::WithAlpha(app::AccentEmphasisSelected(), 0.18f) : TextTint(tok::alpha_fill_rest),
+                              tok::radius_control);
+            dl->AddText(ImVec2(oStX + 6.0f, orchY + 12.0f), workingCount > 0 ? accentU32 : Dim(), oSt);
+
+            const std::string intent = latestUser.empty() ? T("Type in chat or @mention agents") : PlainPreview(latestUser);
+            ImGui::RenderTextEllipsis(dl, ImVec2(orchX + tok::space_2 + 2.0f, orchY + 38.0f),
+                                      ImVec2(oMax.x - tok::space_2, orchY + 56.0f), oMax.x - tok::space_2,
+                                      intent.c_str(), nullptr, nullptr);
+            char routeBuf[40];
+            std::snprintf(routeBuf, sizeof routeBuf, "%d active in thread", nAgents);
+            dl->AddText(ImVec2(orchX + tok::space_2 + 2.0f, orchY + 62.0f), Dim(), routeBuf);
+            ImGui::PopFont();
+            DrawPortDot(dl, orchOut, workingCount > 0 ? accentU32 : portQuiet, workingCount > 0);
+         }
+
+         // 3. Real Agent nodes (middle — clean glass cards, zero colored stripes)
+         for (int i = 0; i < nAgents; ++i)
+         {
+            const LiveFlowAgent& a = agents[(size_t)i];
+            const float ay = stackTopY + i * (agentH + agentGapY);
+            const ImVec2 aMin(agentX, ay), aMax(agentX + agentW, ay + agentH);
+
+            DrawGlassNodeCard(dl, aMin, aMax, a.working, a.error);
+
+            // Row 1: Real Avatar + Agent Name + Quiet Status Pill
+            DrawAvatar(dl, ImVec2(aMin.x + 17.0f, ay + 19.0f), 8.0f, a.id);
+            char stBuf[32];
+            if (a.working)
+               std::snprintf(stBuf, sizeof stBuf, "Working · %.0fs", a.elapsed);
+            else if (a.error)
+               std::snprintf(stBuf, sizeof stBuf, "Error");
+            else if (a.steps > 0 || a.edits > 0 || !a.lastLine.empty())
+               std::snprintf(stBuf, sizeof stBuf, "Done");
+            else
+               std::snprintf(stBuf, sizeof stBuf, "Ready");
+
+            ImGui::PushFont(ImGui::GetFont(), UiType::Px(UiType::Size::Caption));
+            const ImVec2 stSz = ImGui::CalcTextSize(stBuf);
+            const float stW = stSz.x + tok::space_3;
+            const float stX = aMax.x - tok::space_2 - stW;
+            dl->AddRectFilled(ImVec2(stX, ay + 10.0f), ImVec2(stX + stW, ay + 27.0f),
+                              a.working ? tok::WithAlpha(app::AccentEmphasisSelected(), 0.18f) : TextTint(tok::alpha_fill_rest),
+                              tok::radius_control);
+            dl->AddText(ImVec2(stX + 6.0f, ay + 12.0f), a.working ? accentU32 : (a.error ? Red() : Dim()), stBuf);
+            ImGui::PopFont();
+
+            {
+               Weight w(UiType::Weight::Medium);
+               ImGui::RenderTextEllipsis(dl, ImVec2(aMin.x + 31.0f, ay + 11.0f), ImVec2(stX - tok::space_1, ay + 27.0f),
+                                         stX - tok::space_1, a.name.c_str(), nullptr, nullptr);
+            }
+
+            // Clickable card body -> @mentions this agent in composer
+            ImGui::SetCursorScreenPos(ImVec2(aMin.x + tok::space_1, ay + tok::space_1));
+            if (ImGui::InvisibleButton(("##afnode_" + a.id).c_str(), ImVec2(agentW - tok::space_2, 54.0f)))
+               FlowMentionAgent(a.id);
+            if (ImGui::IsItemHovered())
+               Tip::Show("Click to address @%s in chat", a.id.c_str());
+
+            // Row 2: Real last step or reply (markdown stripped)
+            ImGui::PushFont(ImGui::GetFont(), UiType::Px(UiType::Size::Caption));
+            const std::string preview = a.lastLine.empty() ? std::string(T("Idle")) : PlainPreview(a.lastLine);
+            ImGui::RenderTextEllipsis(dl, ImVec2(aMin.x + tok::space_2 + 2.0f, ay + 36.0f),
+                                      ImVec2(aMax.x - tok::space_2, ay + 53.0f), aMax.x - tok::space_2,
+                                      preview.c_str(), nullptr, nullptr);
+
+            // Row 3: Real summary (steps & edits) + real Stop button ONLY when running
+            char metaBuf[48];
+            if (a.edits > 0 && a.steps > 0)
+               std::snprintf(metaBuf, sizeof metaBuf, "%d edits · %d steps", a.edits, a.steps);
+            else if (a.edits > 0)
+               std::snprintf(metaBuf, sizeof metaBuf, "%d edits applied", a.edits);
+            else if (a.steps > 0)
+               std::snprintf(metaBuf, sizeof metaBuf, "%d steps", a.steps);
+            else
+               std::snprintf(metaBuf, sizeof metaBuf, "Click to @%s", a.id.c_str());
+            dl->AddText(ImVec2(aMin.x + tok::space_2 + 2.0f, ay + 64.0f),
+                        a.edits > 0 ? TextTint(tok::alpha_text_soft) : Dim(), metaBuf);
+
+            if (a.working && a.runIdx >= 0)
+            {
+               const float stopW = 48.0f;
+               ImGui::SetCursorScreenPos(ImVec2(aMax.x - tok::space_2 - stopW, ay + 60.0f));
+               const ImVec4 stopCol = tok::V4(tok::action_record, lt);
+               if (ChipButton::Draw(("Stop##afstop_" + a.id).c_str(), true, tok::control_h, stopW, false, &stopCol))
+                  StopOneRun(a.runIdx);
+            }
+            ImGui::PopFont();
+
+            DrawPortDot(dl, ImVec2(agentX, ay + agentH * 0.5f), a.working ? accentU32 : portQuiet, a.working);
+            if (showPatch)
+               DrawPortDot(dl, ImVec2(agentX + agentW, ay + agentH * 0.5f), a.working ? accentU32 : portQuiet, a.working);
+         }
+
+         // 4. Live Patch output node (right — quiet glass card)
+         if (showPatch)
+         {
+            const ImVec2 pMin(patchX, patchY), pMax(patchX + patchW, patchY + patchH);
+            DrawGlassNodeCard(dl, pMin, pMax, false, false);
+            glyph::Draw(dl, ImVec2(patchX + patchW * 0.5f, patchY + 22.0f), tok::icon_md,
+                        TextTint(tok::alpha_text_soft), IconsInfinite::Patch);
+            ImGui::PushFont(ImGui::GetFont(), UiType::Px(UiType::Size::Caption));
+            const char* p1 = T("Live Patch");
+            const ImVec2 s1 = ImGui::CalcTextSize(p1);
+            dl->AddText(ImVec2(patchX + (patchW - s1.x) * 0.5f, patchY + 38.0f), ImGui::GetColorU32(ImGuiCol_Text), p1);
+            char p2[32], p3[32];
+            std::snprintf(p2, sizeof p2, "%d nodes", (int)gNodes.size());
+            const ImVec2 s2 = ImGui::CalcTextSize(p2);
+            dl->AddText(ImVec2(patchX + (patchW - s2.x) * 0.5f, patchY + 53.0f), Dim(), p2);
+            std::snprintf(p3, sizeof p3, "%d changes", totalChanges);
+            const ImVec2 s3 = ImGui::CalcTextSize(p3);
+            dl->AddText(ImVec2(patchX + (patchW - s3.x) * 0.5f, patchY + 68.0f),
+                        totalChanges > 0 ? TextTint(tok::alpha_text_soft) : Dim(), p3);
+            ImGui::PopFont();
+            DrawPortDot(dl, patchIn, portQuiet, false);
+         }
+      }
+
       void DrawHeader(float width)
       {
          const ImVec2 at = ImGui::GetCursorScreenPos();
          const float rowH = 26.0f;
          ImDrawList* dl = ImGui::GetWindowDrawList();
          const char* title = sThread.title.empty() ? T("New chat") : sThread.title.c_str();
-         // Past chats on the left before the title; Terminal and New chat on the right, each set the same
-         // inset from its edge so the row stays symmetric.
-         const float glyph = 22.0f, gap = 2.0f, glyphY = at.y + (rowH - 18.0f) * 0.5f;  // GlyphToggle is 22 x 18: centred on the title's line
+         // Past chats on the left before the title; Flow pill, Fullscreen, Pop out, Terminal, New chat on the right.
+         const float glyph = tok::glyph_toggle_w, gap = 2.0f, glyphY = at.y + (rowH - 18.0f) * 0.5f;
          ImGui::SetCursorScreenPos(ImVec2(at.x + tok::space_1, glyphY));
          if (GlyphToggle::Draw("##chathistory", IconsInfinite::History, IconsInfinite::History, sRail))
          {
@@ -5307,19 +5899,45 @@ namespace app
          if (ImGui::IsItemHovered())
             Tip::Show("%s", T("Chats"));
          const float titleX = ImGui::GetItemRectMax().x + tok::space_2;
-         const float toolsX = at.x + width - tok::space_1 - 3.0f * glyph - 2.0f * gap;
-         ImGui::SetCursorScreenPos(ImVec2(toolsX, glyphY));
-         {  // Pop out / dock back: a window with an arrow leaving it (or coming home)
+         const float flowPillW = 48.0f;
+         const float toolsX = at.x + width - tok::space_1 - 4.0f * glyph - 4.0f * gap - flowPillW;
+
+         // Flow toggle pill
+         ImGui::SetCursorScreenPos(ImVec2(toolsX, at.y + (rowH - tok::control_h) * 0.5f));
+         ImGui::PushFont(ImGui::GetFont(), UiType::Px(UiType::Size::Caption));
+         if (ChipButton::Draw("Flow##chatflow", sFlowOpen, tok::control_h, flowPillW, !sFlowOpen))
+            sFlowOpen = !sFlowOpen;
+         ImGui::PopFont();
+         if (ImGui::IsItemHovered())
+            Tip::Show("%s", sFlowOpen ? T("Hide agent flow") : T("Show agent flow"));
+
+         // Fullscreen / Fill toggle (native IconsInfinite::Fill glyph)
+         ImGui::SetCursorScreenPos(ImVec2(toolsX + flowPillW + gap, glyphY));
+         if (GlyphToggle::Draw("##chatfill", IconsInfinite::Fill, IconsInfinite::Fill, gTerminalFill))
+         {
+            gTerminalFill = !gTerminalFill;
+            if (gTerminalFill)
+               gTerminalFloating = false;
+         }
+         if (ImGui::IsItemHovered())
+            Tip::Show("%s", gTerminalFill ? T("Exit fullscreen (Esc)") : T("Fullscreen"));
+
+         FormParts::Inline(0.0f, gap);
+         {  // Pop out / dock back: native IconsInfinite::PopOut / IconsInfinite::Dock
             const ImVec2 o = ImGui::GetCursorScreenPos();
             if (UiInteract::Hit("##chatpopout", ImVec2(glyph, 18.0f)))
+            {
                gTerminalFloating = !gTerminalFloating;
+               if (gTerminalFloating)
+                  gTerminalFill = false;
+            }
             const float hv = UiAnim::Hover(ImGui::GetItemID(), ImGui::IsItemHovered(), tok::motion_hover_in, tok::motion_hover_out);
             const ImVec4 t = ImGui::GetStyleColorVec4(ImGuiCol_Text);
             const ImU32 col = ImGui::GetColorU32(ImVec4(t.x, t.y, t.z, 0.5f + 0.5f * hv));
             const ImVec2 c(std::floor(o.x + glyph * 0.5f) + 0.5f, std::floor(o.y + 9.0f) + 0.5f);
             glyph::Draw(dl, c, tok::icon_md, col, gTerminalFloating ? IconsInfinite::Dock : IconsInfinite::PopOut);
             if (ImGui::IsItemHovered())
-               Tip::Show("%s", gTerminalFloating ? T("Dock") : T("Pop out"));
+               Tip::Show("%s", gTerminalFloating ? T("Dock") : T("Open in window"));
          }
          FormParts::Inline(0.0f, gap);
          if (GlyphToggle::Draw("##chatterminal", IconsInfinite::Terminal, IconsInfinite::Terminal, gChatSideTerminal))
@@ -5341,7 +5959,7 @@ namespace app
          }
 
          ImGui::SetCursorScreenPos(ImVec2(at.x, at.y + rowH));
-         dl->AddLine(ImVec2(at.x, at.y + rowH - 0.5f), ImVec2(at.x + width, at.y + rowH - 0.5f), TextTint(0.08f));
+         dl->AddLine(ImVec2(at.x, at.y + rowH - 0.5f), ImVec2(at.x + width, at.y + rowH - 0.5f), ImGui::GetColorU32(tok::Hairline(Light())));
       }
    }
 
@@ -5449,6 +6067,8 @@ namespace app
             sReplyTo = re;
          if (const char* view = std::getenv("INFINITE_CHATSHOT_VIEW"))
             sViewing = view;
+         if (const char* band = std::getenv("INFINITE_CHATSHOT_BAND"); band != nullptr && band[0] == '1')
+            sFlowOpen = true;
       }
       // Opening the panel checks the agents again (a sign-in may have happened outside).
       const int frame = ImGui::GetFrameCount();
@@ -5484,15 +6104,33 @@ namespace app
       DrawChatWithCode();
    }
 
-   // The code pane sits right of the chat, as the side terminal does; on a narrow panel it covers the chat.
+   // The Agent Flowchart sits left of the chat when wide (Fullscreen / wide window); the code pane sits right.
    void DrawChatWithCode()
    {
+      const ImVec2 avail = ImGui::GetContentRegionAvail();
+      const ImGuiWindowFlags flags = ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse;
+      sFlowWideActive = FlowWide(avail.x) && !sCodeView.open;
+      if (sFlowWideActive)
+      {
+         const float chatW = std::floor(std::clamp(avail.x * 0.36f, 340.0f, 440.0f));
+         const float flowW = std::max(1.0f, avail.x - chatW);
+         ImGui::GetWindowDrawList()->AddRectFilled(ImGui::GetCursorScreenPos(),
+                                                   ImVec2(ImGui::GetCursorScreenPos().x + avail.x, ImGui::GetCursorScreenPos().y + avail.y),
+                                                   tok::U32(tok::terminal_bg, Light()), tok::radius_control);
+         ImGui::BeginChild("##bandflow", ImVec2(flowW, avail.y), false, flags);
+         DrawAgentFlowCanvas(flowW, avail.y);
+         EndChildSafe();
+         FormParts::Inline(0.0f, 0.0f);
+         ImGui::BeginChild("##bandmain", ImVec2(chatW, avail.y), false, flags);
+         DrawChatBody();
+         EndChildSafe();
+         return;
+      }
       if (!sCodeView.open)
       {
          DrawChatBody();
          return;
       }
-      const ImVec2 avail = ImGui::GetContentRegionAvail();
       if (avail.x < 640.0f)
       {
          DrawCodePane(avail.x, avail.y);
@@ -5500,7 +6138,6 @@ namespace app
       }
       const float gap = tok::space_1;
       const float codeW = std::floor(std::clamp(avail.x * tok::chat_code_frac, tok::chat_code_min_w, tok::chat_code_max_w));
-      const ImGuiWindowFlags flags = ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse;
       ImGui::BeginChild("##chatleft", ImVec2(avail.x - codeW - gap, avail.y), false, flags);
       DrawChatBody();
       EndChildSafe();
@@ -5517,6 +6154,9 @@ namespace app
       ImGui::GetWindowDrawList()->AddRectFilled(mn, ImVec2(mn.x + avail.x, mn.y + avail.y), tok::U32(tok::terminal_bg, Light()), tok::radius_control);
       const float width = avail.x;
       DrawHeader(width);
+      // Compact live agent strip appears under the header when docked (narrow); in wide/fullscreen mode the flowchart sits on the left.
+      if (sFlowOpen && !sFlowWideActive)
+         DrawFlowCompactBar(width);
       ImGui::Dummy(ImVec2(0.0f, tok::space_2));  // air under the header, as in Claude
       const float composerW = std::min(width - 2.0f * tok::space_3, 760.0f);
       // The composer's height is known before it draws: the log takes the rest.

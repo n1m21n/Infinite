@@ -460,6 +460,7 @@ bool gHeadlessNeedProbe = false;
    float gTerminalWidth = 560.0f;
    int   gTerminalDock = 1;
    bool  gTerminalFloating = false;
+   bool  gTerminalFill = false;
    float gTerminalFontSize = tok::type_body;
    bool  gTerminalFocus = false;
    ImVec2 gTerminalRectMin, gTerminalRectMax;
