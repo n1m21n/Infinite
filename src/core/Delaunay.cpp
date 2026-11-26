@@ -1,5 +1,9 @@
 #include "Delaunay.h"
 
+#ifdef INFINITE_RUST_KERNELS
+#include "infinite_kernels.h"
+#endif
+
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -38,6 +42,16 @@ std::vector<unsigned int> Delaunay::Triangulate(const std::vector<double>& xy)
    const int n = (int)(xy.size() / 2);
    if (n < 3)
       return out;
+
+#ifdef INFINITE_RUST_KERNELS
+   {
+      auto buf = InfiniteRust::infinite_delaunay_triangulate(xy.data(), (size_t)n);
+      if (buf.ptr && buf.len > 0)
+         out.assign(buf.ptr, buf.ptr + buf.len);
+      InfiniteRust::infinite_free_u32_buf(buf);
+      return out;
+   }
+#endif
 
    double minX = xy[0], maxX = xy[0], minY = xy[1], maxY = xy[1];
    for (int i = 1; i < n; ++i)

@@ -1,0 +1,13 @@
+[package]
+name = "infinite_kernels"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "infinite_kernels"
+crate-type = ["staticlib"]
+
+[dependencies]
+delaunator = "1.0"
+rayon = "1.10"
+rustc-hash = "2.1"

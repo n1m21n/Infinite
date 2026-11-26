@@ -147,12 +147,30 @@ namespace Field
    // one Execute only: the pointers belong to that cook's store and state.
    struct ElementLoadBind
    {
-      enum Kind : unsigned char { Unresolved = 0, ElementCell, FrameCell, Attrib, FrameVar, EnvScalar };
+      enum Kind : unsigned char
+      {
+         Unresolved = 0,
+         ElementCell,
+         FrameCell,
+         Attrib,
+         FrameVar,
+         EnvScalar,
+         StoreElementCell,
+         StoreFrameCell,
+         StoreAttrib,
+         NeighbourSnap
+      };
+      enum CompoundOp : unsigned char { Assign = 0, Add, Sub, Mul, Div };
+
       Kind kind = Unresolved;
+      CompoundOp storeOp = Assign;
       int lanes = 0;
       const std::vector<float>* lane[4] = { nullptr, nullptr, nullptr, nullptr }; // ElementCell, Attrib
+      std::vector<float>* mutLane[4] = { nullptr, nullptr, nullptr, nullptr };    // StoreElementCell, StoreAttrib
       const float* frame[4] = { nullptr, nullptr, nullptr, nullptr };             // FrameCell
+      float* mutFrame[4] = { nullptr, nullptr, nullptr, nullptr };                // StoreFrameCell
       const VectorResult* frameVar = nullptr;                                      // FrameVar (map entry, stable)
+      const std::vector<std::vector<float>>* neighbourSnap = nullptr;              // NeighbourSnap
       double scalar = 0.0;                                                         // EnvScalar
    };
 

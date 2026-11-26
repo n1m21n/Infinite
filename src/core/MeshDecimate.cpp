@@ -5,6 +5,10 @@
 // and normals) and only their positions move.
 #include "Mesh.h"
 
+#ifdef INFINITE_RUST_KERNELS
+#include "infinite_kernels.h"
+#endif
+
 #include <algorithm>
 #include <cmath>
 #include <map>
@@ -50,6 +54,47 @@ Mesh MeshOps::Decimate(const Mesh& in, float ratio, bool lockBorder)
    ratio = std::min(std::max(ratio, 0.01f), 1.0f);
    if (nf < 4 || ratio >= 0.999f)
       return in;
+
+#ifdef INFINITE_RUST_KERNELS
+   {
+      std::vector<float> posIn(nv * 3);
+      for (size_t i = 0; i < nv; ++i)
+      {
+         posIn[i * 3] = in.vertices[i].px;
+         posIn[i * 3 + 1] = in.vertices[i].py;
+         posIn[i * 3 + 2] = in.vertices[i].pz;
+      }
+      auto res = InfiniteRust::infinite_mesh_decimate(
+         posIn.data(), nv, in.indices.data(), in.indices.size(), ratio, lockBorder);
+      if (res.out_indices_ptr && res.out_indices_len > 0 && res.out_verts_len > 0)
+      {
+         Mesh out;
+         out.vertices.resize(res.out_verts_len);
+         const bool hasColor = in.vertexColor.size() == nv * 3;
+         if (hasColor)
+            out.vertexColor.resize(res.out_verts_len * 3);
+         for (size_t i = 0; i < res.out_verts_len; ++i)
+         {
+            const uint32_t srcV = res.out_src_vert_ptr[i];
+            Vertex v = in.vertices[srcV];
+            v.px = res.out_pos_ptr[i * 3];
+            v.py = res.out_pos_ptr[i * 3 + 1];
+            v.pz = res.out_pos_ptr[i * 3 + 2];
+            out.vertices[i] = v;
+            if (hasColor)
+            {
+               out.vertexColor[i * 3] = in.vertexColor[srcV * 3];
+               out.vertexColor[i * 3 + 1] = in.vertexColor[srcV * 3 + 1];
+               out.vertexColor[i * 3 + 2] = in.vertexColor[srcV * 3 + 2];
+            }
+         }
+         out.indices.assign(res.out_indices_ptr, res.out_indices_ptr + res.out_indices_len);
+         InfiniteRust::infinite_free_decimate_result(res);
+         return out;
+      }
+      InfiniteRust::infinite_free_decimate_result(res);
+   }
+#endif
 
    // ---- weld positions into groups
    double lo[3] = { 1e30, 1e30, 1e30 }, hi[3] = { -1e30, -1e30, -1e30 };
