@@ -913,6 +913,44 @@ class FieldCoderEngine:
         schema_project: bool = False,
         gym_tune: bool = False,
         budget_ms: Optional[float] = None,
+        fast_check: bool = False,
+    ) -> GenerationResult:
+        oracles = _load_oracles_mod()
+        token = oracles.FAST_CHECK.set(True) if (fast_check and oracles is not None) else None
+        try:
+            return self._generate_verified(
+                domain, user_prompt, context, max_tokens, temp, top_p, max_repairs, verify,
+                want_render, want_audio, predicates, start_patch, use_rag_docs,
+                prompt_domain_override, bin_path, best_of, creative_plan, telemetry_refine,
+                schema_project, gym_tune, budget_ms,
+            )
+        finally:
+            if token is not None:
+                oracles.FAST_CHECK.reset(token)
+
+    def _generate_verified(
+        self,
+        domain: str,
+        user_prompt: str,
+        context: Optional[Any] = None,
+        max_tokens: int = 1024,
+        temp: float = 0.0,
+        top_p: float = 1.0,
+        max_repairs: int = 2,
+        verify: bool = True,
+        want_render: bool = False,
+        want_audio: bool = False,
+        predicates: Optional[Any] = None,
+        start_patch: Optional[str] = None,
+        use_rag_docs: bool = False,
+        prompt_domain_override: Optional[str] = None,
+        bin_path: Optional[str] = None,
+        best_of: int = 1,
+        creative_plan: bool = False,
+        telemetry_refine: bool = False,
+        schema_project: bool = False,
+        gym_tune: bool = False,
+        budget_ms: Optional[float] = None,
     ) -> GenerationResult:
         """Generate target code/patch/propose calls with optional schema projection, best-of-N, Gym Loop 1, and closed-loop repair."""
         t0 = time.perf_counter()

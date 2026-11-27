@@ -84,6 +84,8 @@ ARM_CONFIGS: Dict[str, Dict[str, Any]] = {
     "FC-v2-Honest": {"model": DEFAULT_CODER_MODEL, "adapter": "hybrid", "rag": False, "repair": 2, "wsp": "hybrid", "prompt_mode": "hybrid", "schema_project": True, "gym_tune": True, "best_of": 2, "telemetry_refine": True, "honest": True},
     # Review R5 executor policy: 1 sample, at most 1 repair, 4 s budget, then hand back.
     "FC-Exec-4s": {"model": DEFAULT_CODER_MODEL, "adapter": "hybrid", "rag": False, "repair": 1, "wsp": "hybrid", "prompt_mode": "hybrid", "schema_project": True, "gym_tune": False, "best_of": 1, "telemetry_refine": False, "honest": True, "budget_ms": 4000},
+    # Plan Block 1: same policy, fast in-loop checks (no separate validate, one early frame).
+    "FC-Exec-fast": {"model": DEFAULT_CODER_MODEL, "adapter": "hybrid", "rag": False, "repair": 1, "wsp": "hybrid", "prompt_mode": "hybrid", "schema_project": True, "gym_tune": False, "best_of": 1, "telemetry_refine": False, "honest": True, "budget_ms": 4000, "fast_check": True},
 }
 
 
@@ -331,6 +333,7 @@ def evaluate_arm(
             want_audio=loop_audio,
             predicates=loop_preds,
             budget_ms=cfg.get("budget_ms"),
+            fast_check=bool(cfg.get("fast_check")),
             start_patch=start_patch,
             use_rag_docs=bool(cfg["rag"]),
             prompt_domain_override=prompt_domain_override,

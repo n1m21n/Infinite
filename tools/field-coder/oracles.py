@@ -7,11 +7,19 @@ import json
 import math
 import os
 import re
+import contextvars
 import subprocess
 import tempfile
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
+
+# In-loop fast check (plan Block 1): skip the separate --validate launch when a
+# render or audio run follows (both report the same compile errors), and render
+# one early frame. Grading leaves this off, so pass/fail stays comparable.
+# A ContextVar so concurrent server requests don't leak the setting.
+FAST_CHECK: "contextvars.ContextVar[bool]" = contextvars.ContextVar("fc_fast_check", default=False)
+FAST_FRAME_TIMES = "0.2"
 
 DEFAULT_BIN = "/Users/namansoni/Infinite/repo/build-dev/Infinite.app/Contents/MacOS/Infinite"
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -517,9 +525,15 @@ def verify_patch(
         patch_path = tmp / "patch.inf"
         patch_path.write_text(patch_text, encoding="utf-8")
 
-        rc, out, err = _run_cmd([bin_path, "--validate", str(patch_path), "--isolated"])
-        rep = _last_json_line(out)
-        warnings.extend(rep.get("warnings", []))
+        fast = FAST_CHECK.get()
+        if fast and (want_visual or want_audio):
+            # The media run below reports compile errors itself.
+            rc, rep = 0, {"ok": True}
+            frame_times = FAST_FRAME_TIMES
+        else:
+            rc, out, err = _run_cmd([bin_path, "--validate", str(patch_path), "--isolated"])
+            rep = _last_json_line(out)
+            warnings.extend(rep.get("warnings", []))
         if rc == 0 and rep.get("ok", False):
             compiled = True
         else:
@@ -534,6 +548,7 @@ def verify_patch(
                 [bin_path, "--frame", str(patch_path), frame_times, str(frames_dir) + "/", "--size", "128x128", "--isolated"]
             )
             rep_f = _last_json_line(out_f)
+            warnings.extend(rep_f.get("warnings", []))
             if rc_f == 0 and rep_f.get("ok", False):
                 frame_stats = rep_f.get("frame_stats", [])
                 files = rep_f.get("files", [])
