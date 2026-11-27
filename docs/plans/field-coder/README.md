@@ -1,0 +1,172 @@
+# Field Coder v1: faster, honestly measured, wired into Band
+
+Status: draft 2026-11-27, waiting for owner sign-off on sections 1-7.
+Tracker: the Scoreboard below is the only status table for this plan.
+
+## Scoreboard
+
+| Block | Branch | Work | Status |
+|---|---|---|---|
+| 1. Speed | `fc/speed` | Resident checker, shorter answers, prompt cache hit, fused adapters | not started |
+| 2. Honest numbers | `fc/bench-v3` | Fresh 120-task test, Haiku comparison, local 7B reference | not started |
+| 3. Band executor | `fc/band` | Task cards, `infinite code --card`, hand-back, Band member hook | not started, needs owner approval (changes Band scope) |
+| 4. v3 training (only if Block 2 shows a gap) | `fc/v3` | Train on realistic briefs, plan-then-code, technique sheet | conditional |
+
+## 1. Goal
+
+Ship Field Coder as the local executor under a frontier orchestrator: it makes small Infinite edits (sound, visual, 3D, patch) on the user's Mac, for $0, about as well as the frontier model would and faster.
+
+## 2. Problem
+
+| Problem | Evidence (docs/research/field-coder/REVIEW_2026-11-27.md) |
+|---|---|
+| Too slow to be worth delegating to | Median 8.8 s, p90 32 s to a checked edit; base model 3.8 s |
+| Half the time is the checker, not the model | Capped run: generation 2.9 s median, checking 2.0 s median, 3D checks up to 10.5 s; each check launches a new Infinite process |
+| Slower per token than the base | 60 tok/s against 82; first token 490 ms against 145 ms, although a pinned prompt cache exists |
+| The 75 % is not a trustworthy number | Test tasks reuse training templates; the checks don't confirm the prompt was followed; routing was picked on the same test |
+| No answer to "is it close to Claude?" | No frontier comparison; no API tokens, so it must run on the owner's subscription |
+| Not connected to anything a user touches | Band plan lists Field Coder as out of scope |
+
+## 3. Scope
+
+In:
+- the engine, checker and bench in `tools/field-coder/`;
+- a long-running check mode in the Infinite binary if Block 1 needs it (one C++ change, one build);
+- a new test set `bench_v3`;
+- a task-card CLI and a hand-back contract for Band.
+
+Out:
+- new UI (Band's UI blocks own that);
+- training before Block 2 says it is needed;
+- marketing speed or "close to Claude" claims before Blocks 1 and 2 pass.
+
+## 4. Existing constraints
+
+- M2 MacBook Air, 8 GB: one model in memory at a time; builds through `scripts/ibuild.py`, once at the end of a block.
+- No API tokens. The frontier comparison uses `claude -p` on the owner's subscription, and only after a yes.
+- Training runs on Colab, not the laptop.
+- Export quality and the audio thread are never touched.
+- Band's Block A (event stream, bar queue) and agent-collab T3 (gate) are not built yet; Block 3 must work through the CLI without them and plug into them later.
+
+## 5. Hypothesis
+
+| # | Hypothesis | Kill criterion |
+|---|---|---|
+| H1 | Most of the 8.8 s is overhead (process launch, uncached prompt, unfused adapter, long answers), not thinking. Removing it gets the median under 4 s at today's 75 %. | After Block 1, median above 5 s at the same pass rate |
+| H2 | On fresh tasks with real checks, Field Coder lands within 10 pp of Claude Haiku. | Gap above 20 pp; then Block 4 is required before Block 3 ships |
+| H3 | As Band's executor, it saves at least half the frontier tokens per accepted edit with no drop in accepted edits. | Fewer than 30 % of tokens saved, or accepted edits drop by more than 5 pp |
+
+## 6. Baseline (recorded once, 2026-11-27; not re-measured)
+
+Bench: `build/field-coder/data/bench_v1.json`, 80 tasks. Machine: M2 8 GB. Data in `docs/research/field-coder/data/`.
+
+| Arm | Pass@1 | Median to checked edit | p90 | Tokens/sec | First token |
+|---|---|---|---|---|---|
+| Qwen2.5-Coder-1.5B base (`S0-1.5B`) | 12.5 % | 3.8 s | 7.5 s | 82 | 145 ms |
+| Field Coder, full search (`FC-v2-Honest`) | 75.0 % | 8.8 s | 32.2 s | 60 | 490 ms |
+| Field Coder, 4 s cap (`FC-Exec-4s`) | 60.0 % | 5.3 s | 9.8 s | 63 | 495 ms |
+
+## 7. Success metrics
+
+| Block | Metric | Bar |
+|---|---|---|
+| 1 | Median time to checked edit, bench_v1 | ≤ 4 s |
+| 1 | p90 | ≤ 6 s |
+| 1 | Pass@1, bench_v1 | ≥ 75 % (no loss against FC-v2-Honest) |
+| 1 | Tokens/sec / first token | ≥ 80 tok/s / ≤ 200 ms |
+| 2 | Pass@1 on bench_v3 test split vs Haiku | within 10 pp (ship bar for Block 3: within 5 pp on L0-L2) |
+| 3 | Hand-back rate on bench_v3 | ≤ 25 % |
+| 3 | Frontier tokens per accepted edit vs Haiku alone | ≥ 50 % fewer |
+| All | Broken edits applied (black/NaN frames, silence after apply) | 0 |
+
+## 8. Methodology
+
+### Block 1: Speed
+
+| Step | Work | Measures |
+|---|---|---|
+| 1.1 | **Resident checker.** Keep one headless Infinite process alive and send it patches, instead of `--validate`/`--frame`/`--audio-summary` per check. Start from the existing `--batch` path; add a long-running stdin mode only if `--batch` can't be reused. | check time per call |
+| 1.2 | **Prompt cache hit.** Find why the pinned prefix cache still gives 490 ms first token (adapter swap or a changed system prompt per call are the suspects), and pin one prefix per task type. | first token |
+| 1.3 | **Fused adapters.** Bake each area's adapter into its own 4-bit model so no add-on runs per token. The earlier fuse/requantise finding says fuse in 16-bit and requantise once. | tok/s, pass@1 unchanged |
+| 1.4 | **Shorter answers.** Stop tokens at the end of a code block; per-kind `max_tokens` (one-line kinds 96). | tokens per answer |
+| 1.5 | **Spend the saved time.** Re-tune the executor policy (samples, repairs, budget) so the time saved buys back the 15 pp the 4 s cap lost. | pass@1 at median ≤ 4 s |
+| 1.6 | Re-run `FC-Exec` on bench_v1 once; fill section 10. | all Block 1 bars |
+
+Each step is its own commit and A/B'd against the baseline row (keep only if better).
+
+### Block 2: Honest numbers
+
+| Step | Work |
+|---|---|
+| 2.1 | **bench_v3**: 120 tasks written from the node docs (not `dataset_gen` templates): 25 per area at levels L0-L2, plus 20 real edits from the owner's patches. Each task has attribute checks (hue range, gradient direction, onset count, param value, node and wire present). Split dev 40 / test 80. Frozen by commit SHA before any tuning. |
+| 2.2 | Attribute checkers in `oracles.py` for the new checks, each with a pass and a fail unit test. |
+| 2.3 | **Haiku arm** through `claude -p` on the owner's subscription: same prompt, same checks, same timer, 40 tasks of the test split. Needs a yes before it runs. |
+| 2.4 | **Local reference arm**: Qwen2.5-Coder-7B 4-bit, same 80 test tasks, free. |
+| 2.5 | Field Coder test-split run once; routing is fixed from the dev split only. Results table in the two-table share format. |
+
+### Block 3: Band executor (needs owner approval first)
+
+| Step | Work |
+|---|---|
+| 3.1 | **Task card** schema: `{kind, target, intent, constraints, accept, budget_ms}`. `accept` holds the prompt-specific checks (e.g. `min_onsets`, `motion_changes`) the orchestrator writes. |
+| 3.2 | **`infinite code --card <json>`** CLI: routes by `kind`, sends only the target node as context, runs the resident checker plus `accept`, returns the edit or a typed hand-back (`E_COMPILE`, `E_ACCEPT`, `E_BUDGET`). |
+| 3.3 | Same call exposed as an MCP tool (`field_coder_edit`) in the chat's strict MCP config. |
+| 3.4 | Chat agent prompt: the orchestrator writes cards for L0-L2 edits and does L3 itself or after a hand-back. |
+| 3.5 | Band hook: a member's write goes through the card call; plugs into Band Block A's bar queue and the T3 gate when those exist. |
+| 3.6 | Orchestrator+executor arm on bench_v3 test split vs Haiku alone: tokens, hand-back rate, accepted edits. |
+
+### Block 4: v3 training (only if Block 2 misses H2)
+
+- Training data from bench_v3-style briefs (frontier-written, oracle-checked), never from the test split.
+- Plan-then-code format: a 2-3 line spec before the code.
+- Technique sheet: hand-checked YAML mapping words to methods, retrieved by keyword.
+
+## 9. Trajectories
+
+| Trajectory | Pros | Cons |
+|---|---|---|
+| **A. Speed first, then honest numbers, then Band (recommended)** | Speed work needs no tokens or training and is measurable the same day; Band gets a fast executor | The 75 % stays unverified for one more block |
+| B. Honest numbers first | Know the real quality before investing | Haiku run uses subscription before we know the executor is fast enough to matter |
+| C. Band integration now, measure later | Something users can touch soonest | Builds on unproven speed and quality; Band scope change without evidence |
+
+What-ifs:
+
+| If | Then |
+|---|---|
+| The resident checker needs a C++ change | One build at the end of Block 1, through `ibuild.py` |
+| Fused 4-bit models lose pass@1 | Keep the adapter for that area; note the speed cost |
+| Haiku is far ahead (gap > 20 pp) | Block 4 before Block 3; Block 3 ships only the hand-back path |
+| Field Coder matches Haiku | Block 3, and the "close to Claude, free and offline" claim with the table |
+| The owner declines Band scope change | Block 3 ships as the chat-only card tool (3.1-3.4, 3.6) |
+
+## 10. Benchmarking against the baseline
+
+Filled after each block; each row links to section 6 and section 7.
+
+| Metric | Baseline (6) | Bar (7) | Block 1 | Block 2 | Block 3 | Pass? |
+|---|---|---|---|---|---|---|
+| Median to checked edit | 8.8 s | ≤ 4 s | | | | |
+| p90 | 32.2 s | ≤ 6 s | | | | |
+| Pass@1 bench_v1 | 75.0 % | ≥ 75 % | | | | |
+| Tokens/sec | 60 | ≥ 80 | | | | |
+| First token | 490 ms | ≤ 200 ms | | | | |
+| Gap to Haiku, bench_v3 | n/a | ≤ 10 pp | | | | |
+| Hand-back rate | n/a | ≤ 25 % | | | | |
+| Frontier tokens saved | n/a | ≥ 50 % | | | | |
+| Broken edits applied | n/a | 0 | | | | |
+
+## 11. Critique
+
+- **Speed bars may still miss.** Decoding 120 tokens at 80 tok/s is 1.5 s, and a check through a resident process is probably 0.3-1 s, so ≤ 4 s median is reachable; p90 ≤ 6 s depends on 3D renders and repairs and is the risky bar.
+- **bench_v3 is written by us.** It is fresher than bench_v1, but still not third-party. The 20 real owner edits are the most honest slice; report them separately.
+- **Haiku on 40 tasks is a small sample.** It separates "close" from "far", not 3 pp from 5 pp.
+- **Band is unbuilt.** Block 3's value as a user feature depends on Band shipping; the chat card tool is useful without it.
+- **Is it wanted?** Against income > reach > art > learning: offline, free editing is a reach and cost story. Its effect on income is unproven until someone uses it in a session.
+
+## 12. Next steps
+
+1. Owner signs off sections 1-7, or sends them back.
+2. Block 1 on `fc/speed`.
+3. Owner yes for the Haiku run before Block 2 step 2.3.
+4. Owner decision on Band scope before Block 3.
+5. After Block 2: ship / iterate (Block 4) / abandon.
