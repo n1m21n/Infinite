@@ -40,7 +40,30 @@ from engine import (  # noqa: E402
     DEFAULT_MODEL,
     FieldCoderEngine,
     resolve_best_adapter,
+    verify_artifact,
 )
+
+# Honest mode (review 2026-11-27): the executor contract is a task card that
+# carries `kind` (and fix/iterate mode), nothing else. The repair loop only sees
+# checks a user would have without a hidden test; grading runs afterwards with
+# the task's full predicates, and its time is not counted as user-facing time.
+PILLAR_OF_KIND: Dict[str, str] = {
+    "field-synth": "sound", "field-effect": "sound", "field-notes": "sound", "equation": "sound",
+    "field-pixel": "visual", "sketch": "visual", "formula": "visual", "shadertoy": "visual",
+    "field-primitive": "3d", "field-modifier": "3d", "sketch3d": "3d",
+    "inf": "graph", "patch": "graph", "propose": "graph",
+}
+SOUND_KINDS = ("field-synth", "field-effect", "field-notes", "equation")
+PICTURE_KINDS = ("field-pixel", "sketch", "formula", "shadertoy", "field-primitive", "field-modifier", "sketch3d")
+
+
+def generic_loop_checks(kind: str) -> Tuple[Optional[Dict[str, Any]], bool, bool]:
+    """In-loop checks derived from `kind` only: (predicates, want_render, want_audio)."""
+    if kind in SOUND_KINDS:
+        return {"audible": True}, False, True
+    if kind in PICTURE_KINDS:
+        return {"non_black": True, "has_detail": True}, True, False
+    return None, False, False  # patch / propose: compile + validate only
 
 ARM_CONFIGS: Dict[str, Dict[str, Any]] = {
     "S0-0.8B": {"model": DEFAULT_MODEL, "adapter": None, "rag": False, "repair": 0, "wsp": None, "prompt_mode": "domain"},
@@ -58,6 +81,7 @@ ARM_CONFIGS: Dict[str, Dict[str, Any]] = {
     "FC-Hybrid": {"model": DEFAULT_CODER_MODEL, "adapter": "hybrid", "rag": False, "repair": 0, "wsp": "hybrid", "prompt_mode": "hybrid", "schema_project": True, "gym_tune": False, "best_of": 1, "telemetry_refine": False},
     "FC-Hybrid-System": {"model": DEFAULT_CODER_MODEL, "adapter": "hybrid", "rag": False, "repair": 2, "wsp": "hybrid", "prompt_mode": "hybrid", "schema_project": True, "gym_tune": True, "best_of": 1, "telemetry_refine": True},
     "FC-v2-System": {"model": DEFAULT_CODER_MODEL, "adapter": "hybrid", "rag": False, "repair": 2, "wsp": "hybrid", "prompt_mode": "hybrid", "schema_project": True, "gym_tune": True, "best_of": 2, "telemetry_refine": True},
+    "FC-v2-Honest": {"model": DEFAULT_CODER_MODEL, "adapter": "hybrid", "rag": False, "repair": 2, "wsp": "hybrid", "prompt_mode": "hybrid", "schema_project": True, "gym_tune": True, "best_of": 2, "telemetry_refine": True, "honest": True},
 }
 
 
@@ -262,8 +286,9 @@ def evaluate_arm(
     rows: List[Dict[str, Any]] = []
     for idx, item in enumerate(tasks):
         item_id = str(item.get("id") or f"task_{idx:03d}")
-        pillar = str(item.get("domain") or "visual")
         kind = str(item.get("kind") or "field-pixel")
+        honest = bool(cfg.get("honest"))
+        pillar = PILLAR_OF_KIND.get(kind, "visual") if honest else str(item.get("domain") or "visual")
         prompt = str(item.get("prompt") or "")
         predicates = item.get("predicates")
         start_patch = item.get("start_patch")
@@ -288,6 +313,11 @@ def evaluate_arm(
         if adapter != engine.adapter_path:
             engine.switch_model(model_id=model_id, adapter_path=adapter)
 
+        if honest:
+            loop_preds, loop_render, loop_audio = generic_loop_checks(kind)
+        else:
+            loop_preds, loop_render, loop_audio = predicates, want_render, want_audio
+
         res = engine.generate_verified(
             domain=kind,
             user_prompt=prompt,
@@ -295,9 +325,9 @@ def evaluate_arm(
             max_tokens=int(item.get("max_tokens", 512 if is_bench_v2 else 384)),
             max_repairs=int(cfg["repair"]),
             verify=True,
-            want_render=want_render,
-            want_audio=want_audio,
-            predicates=predicates,
+            want_render=loop_render,
+            want_audio=loop_audio,
+            predicates=loop_preds,
             start_patch=start_patch,
             use_rag_docs=bool(cfg["rag"]),
             prompt_domain_override=prompt_domain_override,
@@ -309,22 +339,40 @@ def evaluate_arm(
         )
         perceptual_reward = None
         reward_flags: List[str] = []
+        compiled = bool(res.compiled)
         oracle_ok = bool(res.oracle_ok)
+        grade_errors: List[Dict[str, Any]] = []
+        if honest and not mock:
+            grade = verify_artifact(
+                res.output,
+                domain=kind,
+                want_render=want_render,
+                want_audio=want_audio,
+                predicates=predicates,
+                start_patch=start_patch,
+                bin_path=bin_path,
+            )
+            compiled = bool(grade.get("compiled"))
+            oracle_ok = bool(grade.get("ok"))
+            grade_errors = list(grade.get("errors") or [])
         if is_bench_v2 and oracles_mod is not None and hasattr(oracles_mod, "compute_perceptual_reward"):
-            rep_for_score = {"compiled": res.compiled, "oracle_ok": res.oracle_ok, **res.render_stats}
+            rep_for_score = {"compiled": compiled, "oracle_ok": oracle_ok, **res.render_stats}
             graded = oracles_mod.compute_perceptual_reward(rep_for_score, domain=pillar, code=res.output)
             perceptual_reward = round(float(graded.get("reward", 0.0)), 4)
             reward_flags = list(graded.get("flags", []))
             has_hack = any("hack" in f or "clipping" in f or "black_or_blown" in f or "silent" in f for f in reward_flags)
-            oracle_ok = bool(res.compiled and perceptual_reward >= 0.72 and not has_hack)
+            oracle_ok = bool(compiled and perceptual_reward >= 0.72 and not has_hack)
 
         row_entry: Dict[str, Any] = {
             "id": item_id,
             "arm": arm,
             "domain": pillar,
             "kind": kind,
-            "compiled": bool(res.compiled),
+            "compiled": compiled,
             "oracle_ok": oracle_ok,
+            "honest": honest,
+            "loop_ok": bool(res.ok),
+            "time_to_verified_ms": round(res.total_ms, 2),
             "ttft_ms": round(res.ttft_ms, 2),
             "gen_ms": round(res.gen_ms, 2),
             "verify_ms": round(res.verify_ms, 2),
@@ -333,6 +381,8 @@ def evaluate_arm(
             "tokens_out": res.tokens_out,
             "error_codes": [str(e.get("code", "")) for e in res.errors[:3]],
             "error_summary": (str(res.errors[0].get("message", ""))[:160] if res.errors else ""),
+            "grade_errors": [str(e.get("message", ""))[:160] for e in grade_errors[:3]],
+            "output": res.output,
         }
         if perceptual_reward is not None:
             row_entry["perceptual_reward"] = perceptual_reward
