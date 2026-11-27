@@ -86,6 +86,9 @@ ARM_CONFIGS: Dict[str, Dict[str, Any]] = {
     "FC-Exec-4s": {"model": DEFAULT_CODER_MODEL, "adapter": "hybrid", "rag": False, "repair": 1, "wsp": "hybrid", "prompt_mode": "hybrid", "schema_project": True, "gym_tune": False, "best_of": 1, "telemetry_refine": False, "honest": True, "budget_ms": 4000},
     # Plan Block 1: same policy, fast in-loop checks (no separate validate, one early frame).
     "FC-Exec-fast": {"model": DEFAULT_CODER_MODEL, "adapter": "hybrid", "rag": False, "repair": 1, "wsp": "hybrid", "prompt_mode": "hybrid", "schema_project": True, "gym_tune": False, "best_of": 1, "telemetry_refine": False, "honest": True, "budget_ms": 4000, "fast_check": True},
+    "FC-Exec-fused-q4g64": {"model": DEFAULT_CODER_MODEL, "adapter": "hybrid", "rag": False, "repair": 1, "wsp": "hybrid", "prompt_mode": "hybrid", "schema_project": True, "gym_tune": False, "best_of": 1, "telemetry_refine": False, "honest": True, "budget_ms": 4000, "fast_check": True, "fused": "q4g64"},
+    "FC-Exec-fused-q4g32": {"model": DEFAULT_CODER_MODEL, "adapter": "hybrid", "rag": False, "repair": 1, "wsp": "hybrid", "prompt_mode": "hybrid", "schema_project": True, "gym_tune": False, "best_of": 1, "telemetry_refine": False, "honest": True, "budget_ms": 4000, "fast_check": True, "fused": "q4g32"},
+    "FC-Exec-fused-q8": {"model": DEFAULT_CODER_MODEL, "adapter": "hybrid", "rag": False, "repair": 1, "wsp": "hybrid", "prompt_mode": "hybrid", "schema_project": True, "gym_tune": False, "best_of": 1, "telemetry_refine": False, "honest": True, "budget_ms": 4000, "fast_check": True, "fused": "q8"},
 }
 
 
@@ -314,7 +317,13 @@ def evaluate_arm(
         adapter, prompt_domain_override = _resolve_adapter_and_prompt(
             cfg, pillar, kind, prompt, adapter_override, model_id, item.get("prompt_domain")
         )
-        if adapter != engine.adapter_path:
+        fused_variant = cfg.get("fused")
+        fused_dir = (BUILD_DIR / "fused" / f"{Path(adapter).name}-{fused_variant}") if (fused_variant and adapter) else None
+        if fused_dir is not None and fused_dir.exists():
+            # Plan Block 1.3: the adapter baked into its own quantized model.
+            if engine.model_id != str(fused_dir) or engine.adapter_path is not None:
+                engine.switch_model(model_id=str(fused_dir), adapter_path=None)
+        elif adapter != engine.adapter_path or engine.model_id != model_id:
             engine.switch_model(model_id=model_id, adapter_path=adapter)
 
         if honest:
