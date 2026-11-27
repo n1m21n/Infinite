@@ -89,6 +89,11 @@ ARM_CONFIGS: Dict[str, Dict[str, Any]] = {
     "FC-Exec-fused-q4g64": {"model": DEFAULT_CODER_MODEL, "adapter": "hybrid", "rag": False, "repair": 1, "wsp": "hybrid", "prompt_mode": "hybrid", "schema_project": True, "gym_tune": False, "best_of": 1, "telemetry_refine": False, "honest": True, "budget_ms": 4000, "fast_check": True, "fused": "q4g64"},
     "FC-Exec-fused-q4g32": {"model": DEFAULT_CODER_MODEL, "adapter": "hybrid", "rag": False, "repair": 1, "wsp": "hybrid", "prompt_mode": "hybrid", "schema_project": True, "gym_tune": False, "best_of": 1, "telemetry_refine": False, "honest": True, "budget_ms": 4000, "fast_check": True, "fused": "q4g32"},
     "FC-Exec-fused-q8": {"model": DEFAULT_CODER_MODEL, "adapter": "hybrid", "rag": False, "repair": 1, "wsp": "hybrid", "prompt_mode": "hybrid", "schema_project": True, "gym_tune": False, "best_of": 1, "telemetry_refine": False, "honest": True, "budget_ms": 4000, "fast_check": True, "fused": "q8"},
+    "FC-Exec-fused-q6": {"model": DEFAULT_CODER_MODEL, "adapter": "hybrid", "rag": False, "repair": 1, "wsp": "hybrid", "prompt_mode": "hybrid", "schema_project": True, "gym_tune": False, "best_of": 1, "telemetry_refine": False, "honest": True, "budget_ms": 4000, "fast_check": True, "fused": "q6"},
+    "FC-Exec-fused-m46": {"model": DEFAULT_CODER_MODEL, "adapter": "hybrid", "rag": False, "repair": 1, "wsp": "hybrid", "prompt_mode": "hybrid", "schema_project": True, "gym_tune": False, "best_of": 1, "telemetry_refine": False, "honest": True, "budget_ms": 4000, "fast_check": True, "fused": "m46"},
+    # Plan Block 1.5: full search (best-of 2, gym tune, 2 repairs, critique) on fast checks, uncapped and capped.
+    "FC-Fast-Search": {"model": DEFAULT_CODER_MODEL, "adapter": "hybrid", "rag": False, "repair": 2, "wsp": "hybrid", "prompt_mode": "hybrid", "schema_project": True, "gym_tune": True, "best_of": 2, "telemetry_refine": True, "honest": True, "fast_check": True},
+    "FC-Fast-Search-6s": {"model": DEFAULT_CODER_MODEL, "adapter": "hybrid", "rag": False, "repair": 2, "wsp": "hybrid", "prompt_mode": "hybrid", "schema_project": True, "gym_tune": True, "best_of": 2, "telemetry_refine": True, "honest": True, "fast_check": True, "budget_ms": 6000},
 }
 
 
