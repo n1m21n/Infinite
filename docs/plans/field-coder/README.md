@@ -7,7 +7,7 @@ Tracker: the Scoreboard below is the only status table for this plan.
 
 | Block | Branch | Work | Status |
 |---|---|---|---|
-| 1. Speed | `fc/speed` | Resident checker, shorter answers, prompt cache hit, fused adapters | not started |
+| 1. Speed | `fc/speed` | Fast check, prompt cache, fused adapters (rejected), policy re-tune | done 2026-11-27: median and first-token bars met; pass@1, p90 and tok/s bars missed (see 10) |
 | 2. Honest numbers | `fc/bench-v3` | Fresh 120-task test, Haiku comparison, local 7B reference | not started |
 | 3. Band executor | `fc/band` | Task cards, `infinite code --card`, hand-back, Band member hook | not started, needs owner approval (changes Band scope) |
 | 4. v3 training (only if Block 2 shows a gap) | `fc/v3` | Train on realistic briefs, plan-then-code, technique sheet | conditional |
@@ -145,15 +145,29 @@ Filled after each block; each row links to section 6 and section 7.
 
 | Metric | Baseline (6) | Bar (7) | Block 1 | Block 2 | Block 3 | Pass? |
 |---|---|---|---|---|---|---|
-| Median to checked edit | 8.8 s | ≤ 4 s | | | | |
-| p90 | 32.2 s | ≤ 6 s | | | | |
-| Pass@1 bench_v1 | 75.0 % | ≥ 75 % | | | | |
-| Tokens/sec | 60 | ≥ 80 | | | | |
-| First token | 490 ms | ≤ 200 ms | | | | |
+| Median to checked edit | 8.8 s | ≤ 4 s | 3.8 s | | | yes |
+| p90 | 32.2 s | ≤ 6 s | 7.4 s | | | no |
+| Pass@1 bench_v1 | 75.0 % | ≥ 75 % | 65.0 % (full search: 70.0 % at p90 23.6 s) | | | no |
+| Tokens/sec | 60 | ≥ 80 | ~57 (add-on cost; fusing rejected) | | | no |
+| First token | 490 ms | ≤ 200 ms | 190 ms | | | yes |
 | Gap to Haiku, bench_v3 | n/a | ≤ 10 pp | | | | |
 | Hand-back rate | n/a | ≤ 25 % | | | | |
 | Frontier tokens saved | n/a | ≥ 50 % | | | | |
 | Broken edits applied | n/a | 0 | | | | |
+
+### Block 1 results (2026-11-27, bench_v1, 80 tasks, honest grading)
+
+| Arm | Pass@1 (95 % CI) | Median | p90 | First token | Check median |
+|---|---|---|---|---|---|
+| FC-v2-Honest (baseline) | 75.0 % (65-83) | 8.8 s | 35.0 s | 496 ms | 3.8 s |
+| FC-Exec-4s (before Block 1) | 60.0 % (49-70) | 5.3 s | 10.4 s | 487 ms | 2.0 s |
+| **FC-Exec-fast (kept: new executor default)** | 65.0 % (54-75) | 3.8 s | 7.4 s | 190 ms | 0.59 s |
+| FC-Fast-Search (best-of 2, 2 repairs, no cap) | 70.0 % (59-79) | 4.1 s | 23.6 s | 173 ms | 1.0 s |
+| FC-Fast-Search-6s | 66.2 % (55-76) | 4.0 s | 9.8 s | 177 ms | 0.76 s |
+
+- Kept: fast check (skip duplicate validate, one frame at t = 0.2) and the time budget. Rejected: fused 4/6/8-bit and mixed models (lose 2-16 of 40 tasks), shorter answers (dropped).
+- H1 partly holds: overhead was most of the time (check median 3.8 s to 0.59 s), but the speed did not buy back pass@1. Extra search adds 1-2 tasks per area and blows p90.
+- Lost tasks against FC-v2-Honest are spread: sound -3, visual -3, 3D -2, graph 0. Graph is 6 of 13 in every arm.
 
 ## 11. Critique
 
