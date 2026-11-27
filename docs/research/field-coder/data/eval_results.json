@@ -419,6 +419,76 @@
       "compile_pass_at_1": 0.7,
       "oracle_pass_at_1": 0.45,
       "n": 20
+    },
+    {
+      "variant": "FC-Hybrid-System",
+      "domain": "all",
+      "compile_pass_at_1": 0.6375,
+      "oracle_pass_at_1": 0.5875,
+      "n": 80
+    },
+    {
+      "variant": "FC-Hybrid-System",
+      "domain": "sound",
+      "compile_pass_at_1": 0.9,
+      "oracle_pass_at_1": 0.8,
+      "n": 20
+    },
+    {
+      "variant": "FC-Hybrid-System",
+      "domain": "visual",
+      "compile_pass_at_1": 0.45,
+      "oracle_pass_at_1": 0.4,
+      "n": 20
+    },
+    {
+      "variant": "FC-Hybrid-System",
+      "domain": "3d",
+      "compile_pass_at_1": 0.7,
+      "oracle_pass_at_1": 0.7,
+      "n": 20
+    },
+    {
+      "variant": "FC-Hybrid-System",
+      "domain": "graph",
+      "compile_pass_at_1": 0.5,
+      "oracle_pass_at_1": 0.45,
+      "n": 20
+    },
+    {
+      "variant": "FC-v2-System",
+      "domain": "all",
+      "compile_pass_at_1": 0.775,
+      "oracle_pass_at_1": 0.7125,
+      "n": 80
+    },
+    {
+      "variant": "FC-v2-System",
+      "domain": "sound",
+      "compile_pass_at_1": 0.95,
+      "oracle_pass_at_1": 0.9,
+      "n": 20
+    },
+    {
+      "variant": "FC-v2-System",
+      "domain": "visual",
+      "compile_pass_at_1": 0.8,
+      "oracle_pass_at_1": 0.6,
+      "n": 20
+    },
+    {
+      "variant": "FC-v2-System",
+      "domain": "3d",
+      "compile_pass_at_1": 0.7,
+      "oracle_pass_at_1": 0.7,
+      "n": 20
+    },
+    {
+      "variant": "FC-v2-System",
+      "domain": "graph",
+      "compile_pass_at_1": 0.65,
+      "oracle_pass_at_1": 0.65,
+      "n": 20
     }
   ]
 }

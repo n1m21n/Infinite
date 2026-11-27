@@ -46,8 +46,9 @@ def _detect_domain(messages: List[Dict[str, str]], requested: Optional[str] = No
 
 
 class FieldCoderServerState:
-    def __init__(self, engine: FieldCoderEngine) -> None:
+    def __init__(self, engine: FieldCoderEngine, auto_route: bool = True) -> None:
         self.engine = engine
+        self.auto_route = auto_route
         self.started_at = int(time.time())
 
 
@@ -89,6 +90,7 @@ def make_handler(state: FieldCoderServerState):
                         "status": "ok",
                         "model": state.engine.model_id,
                         "adapter": state.engine.adapter_path,
+                        "auto_route": state.auto_route,
                         "mock": state.engine.mock,
                         "uptime_s": int(time.time()) - state.started_at,
                         "attribution": ATTRIBUTION,
@@ -146,6 +148,9 @@ def make_handler(state: FieldCoderServerState):
             if not prompt:
                 self._send_json(400, {"error": {"message": "Missing 'prompt'"}})
                 return
+            prompt_override = None
+            if state.auto_route and not state.engine.mock:
+                prompt_override = state.engine.route_for_task(domain, prompt)
             res = state.engine.generate_verified(
                 domain=domain,
                 user_prompt=prompt,
@@ -155,7 +160,11 @@ def make_handler(state: FieldCoderServerState):
                 max_repairs=int(req.get("max_repairs", 2)),
                 verify=bool(req.get("verify", True)),
                 want_render=bool(req.get("verify_render", False)),
+                want_audio=bool(req.get("verify_audio", False)),
                 start_patch=req.get("start_patch"),
+                prompt_domain_override=prompt_override,
+                schema_project=bool(req.get("schema_project", True)),
+                gym_tune=bool(req.get("gym_tune", True)),
             )
             self._send_json(200, res.to_dict())
 
@@ -171,6 +180,9 @@ def make_handler(state: FieldCoderServerState):
             top_p = float(req.get("top_p", 1.0))
             model_name = req.get("model") or state.engine.model_id
             domain = _detect_domain(messages, req.get("domain"))
+            if state.auto_route and not state.engine.mock:
+                last_user = next((m.get("content", "") for m in reversed(messages) if m.get("role") == "user"), "")
+                state.engine.route_for_task(domain or "visual", last_user)
             comp_id = f"chatcmpl-{uuid.uuid4().hex[:16]}"
             created = int(time.time())
 
@@ -338,6 +350,7 @@ def create_server(
     port: int = 8099,
     model_id: Optional[str] = None,
     adapter_path: Optional[str] = None,
+    auto_route: bool = True,
     mock: bool = False,
 ) -> ThreadingHTTPServer:
     rt_model, rt_adapter = resolve_default_runtime()
@@ -346,7 +359,7 @@ def create_server(
         adapter_path=adapter_path if adapter_path is not None else rt_adapter,
         mock=mock,
     )
-    state = FieldCoderServerState(engine)
+    state = FieldCoderServerState(engine, auto_route=auto_route)
     return ThreadingHTTPServer((host, port), make_handler(state))
 
 
@@ -357,6 +370,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--port", type=int, default=8099)
     parser.add_argument("--model", default=rt_model)
     parser.add_argument("--adapter", default=rt_adapter)
+    parser.add_argument("--no-auto-route", action="store_true", help="Disable dynamic TaskRouter adapter switching")
     parser.add_argument("--mock", action="store_true")
     args = parser.parse_args(argv)
 
@@ -365,9 +379,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         port=args.port,
         model_id=args.model,
         adapter_path=args.adapter,
+        auto_route=not args.no_auto_route,
         mock=args.mock,
     )
-    sys.stderr.write(f"[field-coder-server] Listening on http://{args.host}:{args.port} (model={args.model})\n")
+    sys.stderr.write(
+        f"[field-coder-server] Listening on http://{args.host}:{args.port} "
+        f"(model={args.model}, auto_route={not args.no_auto_route})\n"
+    )
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

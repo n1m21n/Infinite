@@ -45,6 +45,60 @@ def resolve_default_runtime() -> Tuple[str, Optional[str]]:
         return DEFAULT_CODER_MODEL, (env_adapter or str(unified_dpo))
     return DEFAULT_MODEL, env_adapter
 
+
+def resolve_best_adapter(
+    domain_or_kind: str,
+    prompt: str = "",
+    model_id: str = DEFAULT_CODER_MODEL,
+    pillar_hint: Optional[str] = None,
+) -> Tuple[Optional[str], Optional[str]]:
+    """Hybrid TaskRouter adapter selection: returns (adapter_path, prompt_domain_override).
+
+    Routes each pillar to its empirically strongest local adapter (validated on dev_v1):
+      - sound              -> 1.5b/sound (domain prompt)
+      - 3d                 -> 1.5b/3d (domain prompt)
+      - visual             -> 1.5b/unified_dpo (unified prompt; DPO beats SFT-only on visual)
+      - graph/fix/iterate  -> 1.5b/unified_dpo (unified prompt)
+    """
+    sub = "0.8b" if "0.8B" in model_id else "1.5b"
+    pillar = pillar_hint or resolve_prompt_domain(domain_or_kind)
+    if pillar not in ("sound", "visual", "3d", "graph", "fix", "iterate"):
+        pillar = "visual"
+        try:
+            wsp = importlib.import_module("wsp")
+            if hasattr(wsp, "TaskRouter"):
+                weights = wsp.TaskRouter().route(prompt, kind=domain_or_kind)
+                if isinstance(weights, dict) and weights:
+                    pillar = max(weights, key=lambda k: weights[k])
+        except Exception:
+            pass
+
+    unified_cands = (
+        BUILD_DIR / "adapters" / sub / "unified_dpo",
+        BUILD_DIR / "adapters" / ("unified-dpo-0.8b" if sub == "0.8b" else "unified-dpo"),
+    )
+    unified_path = next((str(p) for p in unified_cands if p.exists()), None)
+
+    if pillar == "sound":
+        for cand in (BUILD_DIR / "adapters" / sub / "sound_v2", BUILD_DIR / "adapters" / sub / "sound"):
+            if cand.exists():
+                return str(cand), "sound"
+    elif pillar == "3d":
+        for cand in (BUILD_DIR / "adapters" / sub / "3d_v2", BUILD_DIR / "adapters" / sub / "3d"):
+            if cand.exists():
+                return str(cand), "3d"
+    elif pillar in ("visual", "graph", "fix", "iterate"):
+        if unified_path:
+            return unified_path, "unified"
+        for cand in (
+            BUILD_DIR / "adapters" / sub / f"{pillar}_v2",
+            BUILD_DIR / "adapters" / sub / pillar,
+        ):
+            if cand.exists():
+                return str(cand), pillar
+
+    return unified_path, ("unified" if unified_path else pillar)
+
 ATTRIBUTION: Dict[str, str] = {
     "creator": "Naman Soni (n1m21n)",
     "credit_line": "Infinite, by Naman Soni (n1m21n), https://infinitedevices.org",
@@ -204,6 +258,8 @@ def _extract_json_payload(text: str) -> Optional[str]:
         parsed = json.loads(stripped)
         if isinstance(parsed, dict) and "calls" in parsed and isinstance(parsed["calls"], list):
             return json.dumps(parsed["calls"], indent=2)
+        if isinstance(parsed, dict) and "method" in parsed:
+            return json.dumps([parsed], indent=2)
         if isinstance(parsed, (list, dict)):
             return json.dumps(parsed, indent=2)
     except Exception:
@@ -238,6 +294,8 @@ def _extract_json_payload(text: str) -> Optional[str]:
                             parsed = json.loads(candidate)
                             if isinstance(parsed, dict) and "calls" in parsed and isinstance(parsed["calls"], list):
                                 return json.dumps(parsed["calls"], indent=2)
+                            if isinstance(parsed, dict) and "method" in parsed:
+                                return json.dumps([parsed], indent=2)
                             if isinstance(parsed, (list, dict)):
                                 return json.dumps(parsed, indent=2)
                         except Exception:
@@ -769,6 +827,68 @@ class FieldCoderEngine:
                     stream_cb(piece)
             return fut.result()
 
+    def route_for_task(self, domain: str, prompt: str) -> Optional[str]:
+        """Dynamically switch to the optimal local adapter for (domain, prompt) via TaskRouter."""
+        adapter, prompt_override = resolve_best_adapter(domain, prompt=prompt, model_id=self.model_id)
+        if adapter and adapter != self.adapter_path:
+            self.switch_model(model_id=self.model_id, adapter_path=adapter)
+        return prompt_override
+
+    def _project_schema(self, text: str, domain: str) -> str:
+        """Apply deterministic describe.json schema projection for .inf patches and propose JSON."""
+        try:
+            grammar = importlib.import_module("grammar")
+            if domain in ("patch", "inf") and hasattr(grammar, "canonicalize_inf_patch"):
+                return str(grammar.canonicalize_inf_patch(text))
+            if domain == "propose" and hasattr(grammar, "canonicalize_propose_calls"):
+                return str(grammar.canonicalize_propose_calls(text))
+        except Exception:
+            pass
+        return text
+
+    def _try_gym_tune(
+        self,
+        code: str,
+        domain: str,
+        predicates: Optional[Any],
+        want_render: bool,
+        want_audio: bool,
+        start_patch: Optional[str],
+        bin_path: Optional[str],
+    ) -> Optional[Tuple[str, Dict[str, Any]]]:
+        """Run Loop 1 coordinate parameter search when code compiled but failed media oracle."""
+        if domain == "propose":
+            return None
+        try:
+            gym = importlib.import_module("gym")
+            if not hasattr(gym, "tune_parameters"):
+                return None
+            dom_key = resolve_prompt_domain(domain)
+            tuned = gym.tune_parameters(
+                code,
+                kind=domain,
+                domain=dom_key,
+                predicates=predicates,
+                max_evals=6,
+                bin_path=bin_path or get_oracle_bin(),
+            )
+            if tuned.get("improved") and tuned.get("best_code") and tuned["best_code"] != code:
+                best_code = str(tuned["best_code"])
+                t_ver = verify_artifact(
+                    best_code,
+                    domain=domain,
+                    want_render=want_render,
+                    want_audio=want_audio,
+                    predicates=predicates,
+                    start_patch=start_patch,
+                    bin_path=bin_path,
+                )
+                if t_ver["ok"] or (t_ver["compiled"] and len(t_ver["errors"]) < 1):
+                    return best_code, t_ver
+        except Exception:
+            pass
+        return None
+
     def generate_verified(
         self,
         domain: str,
@@ -789,8 +909,10 @@ class FieldCoderEngine:
         best_of: int = 1,
         creative_plan: bool = False,
         telemetry_refine: bool = False,
+        schema_project: bool = False,
+        gym_tune: bool = False,
     ) -> GenerationResult:
-        """Generate target code/patch/propose calls with optional creative planning, best-of-N, and closed-loop repair."""
+        """Generate target code/patch/propose calls with optional schema projection, best-of-N, Gym Loop 1, and closed-loop repair."""
         t0 = time.perf_counter()
         effective_prompt = user_prompt
         if creative_plan:
@@ -820,6 +942,8 @@ class FieldCoderEngine:
             messages, domain=domain, max_tokens=max_tokens, temp=temp, top_p=top_p
         )
         clean_out = sanitize_output(raw_out, domain=domain)
+        if schema_project:
+            clean_out = self._project_schema(clean_out, domain)
 
         ttft_ms = metrics["ttft_ms"]
         gen_ms = metrics["gen_ms"]
@@ -863,6 +987,16 @@ class FieldCoderEngine:
         )
         verify_ms += (time.perf_counter() - v_t0) * 1000.0
 
+        # Loop 1 fast coordinate parameter tuning when compiled but media oracle failed
+        if gym_tune and ver["compiled"] and not ver["ok"]:
+            gt_t0 = time.perf_counter()
+            tuned_hit = self._try_gym_tune(
+                clean_out, domain, predicates, want_render, want_audio, start_patch, bin_path
+            )
+            verify_ms += (time.perf_counter() - gt_t0) * 1000.0
+            if tuned_hit is not None:
+                clean_out, ver = tuned_hit
+
         # Optional test-time compute Best-of-N sampling before entering compiler repair loop
         if not ver["ok"] and best_of > 1:
             best_cand = (len(ver["errors"]) + (0 if ver["compiled"] else 10), raw_out, clean_out, ver)
@@ -871,6 +1005,8 @@ class FieldCoderEngine:
                     messages, domain=domain, max_tokens=max_tokens, temp=0.45, top_p=0.95
                 )
                 c_clean = sanitize_output(c_raw, domain=domain)
+                if schema_project:
+                    c_clean = self._project_schema(c_clean, domain)
                 gen_ms += c_met["total_ms"]
                 tokens_out += c_met["tokens_out"]
                 peak_mem = max(peak_mem, c_met["peak_memory_gb"])
@@ -886,6 +1022,14 @@ class FieldCoderEngine:
                     bin_path=bin_path,
                 )
                 verify_ms += (time.perf_counter() - cv_t0) * 1000.0
+                if gym_tune and c_ver["compiled"] and not c_ver["ok"]:
+                    gt_t0 = time.perf_counter()
+                    tuned_hit = self._try_gym_tune(
+                        c_clean, domain, predicates, want_render, want_audio, start_patch, bin_path
+                    )
+                    verify_ms += (time.perf_counter() - gt_t0) * 1000.0
+                    if tuned_hit is not None:
+                        c_clean, c_ver = tuned_hit
                 if c_ver["ok"]:
                     raw_out, clean_out, ver = c_raw, c_clean, c_ver
                     break
@@ -900,15 +1044,31 @@ class FieldCoderEngine:
 
         while not ver["ok"] and repairs < max_repairs:
             repairs += 1
-            repair_user = format_repair_prompt(domain, clean_out, ver["errors"])
+            if ver["compiled"] and not ver["oracle_ok"] and (want_render or want_audio):
+                repair_user = format_repair_prompt(domain, clean_out, ver["errors"])
+                try:
+                    oracles = _load_oracles_mod()
+                    gym = importlib.import_module("gym")
+                    if oracles and hasattr(oracles, "compute_perceptual_reward") and hasattr(gym, "format_telemetry_critique"):
+                        dom_key = resolve_prompt_domain(domain)
+                        rep_for_score = {"compiled": True, "oracle_ok": False, **ver.get("render_stats", {})}
+                        graded = oracles.compute_perceptual_reward(rep_for_score, domain=dom_key, code=clean_out)
+                        repair_user = gym.format_telemetry_critique(domain, clean_out, rep_for_score, graded)
+                except Exception:
+                    pass
+            else:
+                repair_user = format_repair_prompt(domain, clean_out, ver["errors"])
             messages = messages + [
                 {"role": "assistant", "content": clean_out},
                 {"role": "user", "content": repair_user},
             ]
+            rep_temp = temp if repairs == 1 else max(temp, 0.25)
             raw_out, r_metrics = self.generate_raw(
-                messages, domain=domain, max_tokens=max_tokens, temp=temp, top_p=top_p
+                messages, domain=domain, max_tokens=max_tokens, temp=rep_temp, top_p=top_p
             )
             clean_out = sanitize_output(raw_out, domain=domain)
+            if schema_project:
+                clean_out = self._project_schema(clean_out, domain)
             gen_ms += r_metrics["total_ms"]
             tokens_out += r_metrics["tokens_out"]
             peak_mem = max(peak_mem, r_metrics["peak_memory_gb"])
@@ -924,6 +1084,14 @@ class FieldCoderEngine:
                 bin_path=bin_path,
             )
             verify_ms += (time.perf_counter() - v_t0) * 1000.0
+            if gym_tune and ver["compiled"] and not ver["ok"]:
+                gt_t0 = time.perf_counter()
+                tuned_hit = self._try_gym_tune(
+                    clean_out, domain, predicates, want_render, want_audio, start_patch, bin_path
+                )
+                verify_ms += (time.perf_counter() - gt_t0) * 1000.0
+                if tuned_hit is not None:
+                    clean_out, ver = tuned_hit
             cand_rank = (1 if ver["ok"] else 0, 1 if ver["compiled"] else 0, -len(ver["errors"]))
             if cand_rank > best_rank:
                 best_rank = cand_rank

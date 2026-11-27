@@ -126,7 +126,7 @@ def tune_parameters(
         "evals": 1,
         "tuned_params": {},
     }
-    if not base_graded["compiled"] or not params:
+    if not base_graded["compiled"]:
         return result
 
     cur_vals = [p["val"] for p in params]
@@ -162,8 +162,38 @@ def tune_parameters(
                 best_vals = trial_vals
                 best_code = trial_code
                 best_graded = t_graded
-        if evals >= max_evals:
+            if best_graded["oracle_ok"] and best_graded["reward"] >= 0.90:
+                break
+        if evals >= max_evals or (best_graded["oracle_ok"] and best_graded["reward"] >= 0.90):
             break
+
+    # DSP headroom soft-limiting fallback for clipping audio kernels when param search didn't resolve clipping
+    if (
+        not is_patch
+        and kind in ("field-synth", "field-effect")
+        and not best_graded["oracle_ok"]
+        and any("clipping" in f for f in best_graded.get("flags", []))
+    ):
+        out_matches = list(re.finditer(r"^(\s*out\s*=\s*)(.+)$", best_code, re.MULTILINE))
+        if out_matches:
+            m = out_matches[-1]
+            prefix, expr = m.group(1), m.group(2).strip()
+            for atten in (0.35, 0.18, 0.08):
+                trial_code = (
+                    best_code[: m.start()]
+                    + f"{prefix}clamp(({expr}) * {atten}, -0.85, 0.85)"
+                    + best_code[m.end() :]
+                )
+                _, t_graded = _eval_candidate(trial_code, kind, domain, predicates, bin_path)
+                evals += 1
+                if t_graded["compiled"] and (
+                    t_graded["reward"] > best_graded["reward"] + 1e-4
+                    or (t_graded["oracle_ok"] and not best_graded["oracle_ok"])
+                ):
+                    best_code = trial_code
+                    best_graded = t_graded
+                    if best_graded["oracle_ok"]:
+                        break
 
     result.update({
         "best_code": best_code,

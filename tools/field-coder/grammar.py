@@ -136,6 +136,12 @@ def lint_field_code(code: str, kind: str) -> List[Dict[str, str]]:
                 "message": "Found raw GLSL boilerplate (gl_FragColor / uniform / void main) inside a Field kernel.",
                 "hint": "Write a bare Field kernel body without void main() or gl_FragColor.",
             })
+        if re.search(r"\bTAU\b", text) and not re.search(r"\b(?:float|attrib\s+float)\s+TAU\b", text):
+            errors.append({
+                "code": "E_GRAMMAR_FIELD_TAU",
+                "message": "`TAU` is not a built-in constant in Field kernels.",
+                "hint": "Replace `TAU` with `6.2831853`.",
+            })
 
     if kind == "field-pixel":
         if not re.search(r"\bcol(?:\.[rgbxyz]+)?\s*[+\-*/]?=", text):
@@ -156,6 +162,12 @@ def lint_field_code(code: str, kind: str) -> List[Dict[str, str]]:
                 "message": "Field Pixel does not support `hsl()`/`uhsl()`.",
                 "hint": "Replace `hsl`/`uhsl` with a GLSL cosine palette: `0.5 + 0.5 * cos(6.28318 * (phase + vec3(0.0, 0.33, 0.67)))`.",
             })
+        if re.search(r"param\s+float\s+\w+\s*=\s*[^\[\n]+\[\s*[^-\d.\s]", text):
+            errors.append({
+                "code": "E_GRAMMAR_PARAM_BOUNDS",
+                "message": "Field `param float` range bounds `[min, max]` must be literal numbers.",
+                "hint": "Use literal numeric bounds like `param float speed = 1.0 [0.0, 5.0]`.",
+            })
     elif kind in ("field-synth", "field-effect"):
         if not re.search(r"\bout\s*[+\-*/]?=", text):
             errors.append({
@@ -163,12 +175,33 @@ def lint_field_code(code: str, kind: str) -> List[Dict[str, str]]:
                 "message": f"{kind} kernel does not assign `out`.",
                 "hint": "Assign `out = ...` at the end of the sample kernel.",
             })
+        res_decl = re.search(r"^\s*(?:param|state)\s+float\s+(in|out|sr|n|freq|gate|t|dt|frame)\b", text, re.MULTILINE)
+        if res_decl:
+            rname = res_decl.group(1)
+            errors.append({
+                "code": "E_GRAMMAR_RESERVED_NAME",
+                "message": f"Reserved built-in `{rname}` cannot be declared as param/state.",
+                "hint": f"Remove `param`/`state` declaration of `{rname}` or rename it (e.g. `base_{rname}`).",
+            })
     elif kind == "field-primitive":
         if not re.search(r"\bP(?:\.[xyz]+)?\s*[+\-*/]?=", text):
             errors.append({
                 "code": "E_GRAMMAR_MISSING_P",
                 "message": "Field Primitive kernel does not assign vertex position `P`.",
                 "hint": "Assign `P = vec3(...)` and `N = normalize(...)`.",
+            })
+    elif kind == "formula":
+        if re.search(r"\bcol\b", text) and not re.search(r"\bvec3\s+col\b", text):
+            errors.append({
+                "code": "E_GRAMMAR_FORMULA_COL",
+                "message": "Formula GLSL references `col` without declaring `vec3 col`.",
+                "hint": "Declare `vec3 col = ...;` and end with `return vec4(col, 1.0);`.",
+            })
+        if "return " not in text:
+            errors.append({
+                "code": "E_GRAMMAR_FORMULA_RETURN",
+                "message": "Formula GLSL body must return `vec4(col, 1.0)`.",
+                "hint": "End the GLSL body with `return vec4(col, 1.0);`.",
             })
     elif kind in ("sketch", "sketch3d"):
         if re.search(r"\bTHREE\.", text):
@@ -183,6 +216,38 @@ def lint_field_code(code: str, kind: str) -> List[Dict[str, str]]:
                 "message": f"{kind} must define `function draw(t) {{ ... }}`.",
                 "hint": "Define `function draw(t) { ... }`.",
             })
+        if re.search(r"\bparam\s*\([^,]+,\s*def\b", text):
+            errors.append({
+                "code": "E_GRAMMAR_SKETCH_DEF",
+                "message": "Placeholder `def` used in `param(...)` instead of a numeric default.",
+                "hint": "Pass numeric literals: `param(\"speed\", 1.0, 0.1, 5.0);`.",
+            })
+        if kind == "sketch" and re.search(r"\bsquare\s*\(", text):
+            errors.append({
+                "code": "E_GRAMMAR_SKETCH_SQUARE",
+                "message": "`square(...)` is not defined in Infinite Sketch.",
+                "hint": "Use `rect(x, y, size, size)` instead of `square(...)`.",
+            })
+        if kind == "sketch" and re.search(r"\bangleMode\s*\(", text):
+            errors.append({
+                "code": "E_GRAMMAR_SKETCH_ANGLEMODE",
+                "message": "`angleMode(...)` is not defined in Infinite Sketch.",
+                "hint": "Remove `angleMode(...)`; Infinite Sketch always uses radians.",
+            })
+        if kind == "sketch3d":
+            leak = re.search(r"\b(vec[234]\s*\(|mix\s*\(|param\s+float|state\s+float)\b", text)
+            if leak:
+                errors.append({
+                    "code": "E_GRAMMAR_SKETCH3D_FIELD_LEAK",
+                    "message": f"Field/GLSL syntax `{leak.group(0)}` used inside QuickJS Sketch 3D.",
+                    "hint": "Sketch 3D is JavaScript: use `param(\"k\", 1, 0, 5); function draw(t) { push(); translate(x,y,z); rotateY(t); fill(r,g,b); box/sphere/torus/cylinder/cone/plane/tube(...); pop(); }` and `lerp(a,b,f)` / `Math.sin`.",
+                })
+            if re.search(r"(?<![.\w])(?:P\.(?:x|y|z)|P\s*=)", text):
+                errors.append({
+                    "code": "E_GRAMMAR_SKETCH3D_P_LEAK",
+                    "message": "Field variable `P` is not defined in QuickJS Sketch 3D.",
+                    "hint": "Build 3D scenes with `push(); translate(x,y,z); rotateY(a); fill(r,g,b); sphere/box/torus/cylinder/tube(...); pop();` inside `function draw(t)`.",
+                })
 
     return errors
 
@@ -363,11 +428,11 @@ def lint_artifact(output_text: str, domain: str, describe_path: Optional[Path] =
 
 
 def canonicalize_inf_patch(patch_text: str, describe_path: Optional[Path] = None) -> str:
-    """Apply deterministic `describe.json` category & wire-kind fixes to `.inf` patches.
+    """Apply deterministic `describe.json` category, 1-based indexing, ID, & wire-kind fixes to `.inf` patches.
 
-    Used by production CLI/editor integration (`fc.py`): fixes hallucinated node
-    categories (e.g. `Effects Reverb` -> `AudioEffects Reverb`), common synth aliases
-    (`Source Synth` -> `Synths Oscillator`), and mismatched wire types (`cable` -> `aud`/`note`/`geo`).
+    Fixes hallucinated node categories (e.g. `Effects Reverb` -> `AudioEffects Reverb`),
+    common synth aliases (`Source Synth` -> `Synths Oscillator`), 0-indexed node declarations,
+    duplicate node IDs, and mismatched wire types (`cable` -> `aud`/`note`/`geo`).
     """
     reg = load_describe_registry(describe_path)
     full_types = reg.get("full_types", {})
@@ -378,8 +443,12 @@ def canonicalize_inf_patch(patch_text: str, describe_path: Optional[Path] = None
 
     wire_for_kind = {"image": "cable", "audio": "aud", "note": "note", "notes": "note", "geometry": "geo", "mesh": "geo", "camera": "geo", "light": "geo"}
     lines = patch_text.splitlines()
+    # Detect 0-based node indices (Infinite requires 1-based node indices)
+    has_zero_idx = any(re.match(r"^\s*node\s+0\s+", ln) for ln in lines)
+
     out_lines: List[str] = []
     ref_meta: Dict[str, Dict[str, Any]] = {}
+    seen_ids: Dict[str, int] = {}
     in_node = False
     cur_idx: Optional[str] = None
     cur_meta: Optional[Dict[str, Any]] = None
@@ -392,6 +461,8 @@ def canonicalize_inf_patch(patch_text: str, describe_path: Optional[Path] = None
             parts = s.split(None, 2)
             if len(parts) == 3:
                 cur_idx, spec = parts[1], parts[2].strip()
+                if has_zero_idx and cur_idx.isdigit():
+                    cur_idx = str(int(cur_idx) + 1)
                 # Peek ahead at node body to disambiguate `Synth` -> `Field Synth` vs `Oscillator`
                 body_lines: List[str] = []
                 for j in range(i + 1, len(lines)):
@@ -403,7 +474,8 @@ def canonicalize_inf_patch(patch_text: str, describe_path: Optional[Path] = None
 
                 if spec in full_types:
                     cur_meta = full_types[spec]
-                    out_lines.append(raw)
+                    indent = raw[: len(raw) - len(raw.lstrip())]
+                    out_lines.append(f"{indent}node {cur_idx} {spec}")
                 else:
                     tokens = spec.split(None, 1)
                     trailing = tokens[1] if len(tokens) == 2 else spec
@@ -413,12 +485,18 @@ def canonicalize_inf_patch(patch_text: str, describe_path: Optional[Path] = None
                         m = short_types.get(spec) or short_types.get(trailing) or short_lower.get(trailing.lower())
                         if not m and trailing.lower() == "synth":
                             m = short_types.get("Field Synth") or short_types.get("Oscillator")
+                        if not m:
+                            # Fuzzy match against full_types / short_types
+                            close = difflib.get_close_matches(trailing, list(short_types.keys()), n=1, cutoff=0.72)
+                            if close:
+                                m = short_types[close[0]]
                     if m:
                         cur_meta = m
                         indent = raw[: len(raw) - len(raw.lstrip())]
                         out_lines.append(f"{indent}node {cur_idx} {m['full']}")
                     else:
-                        out_lines.append(raw)
+                        indent = raw[: len(raw) - len(raw.lstrip())]
+                        out_lines.append(f"{indent}node {cur_idx} {spec}")
                 if cur_meta:
                     ref_meta[cur_idx] = cur_meta
                 continue
@@ -427,9 +505,25 @@ def canonicalize_inf_patch(patch_text: str, describe_path: Optional[Path] = None
             cur_idx = None
             cur_meta = None
         elif in_node and s.startswith("id "):
-            nid = s.split(None, 1)[1].strip()
+            nid = s.split(None, 1)[1].strip().lstrip("= ").strip()
+            if not nid or not re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", nid):
+                # Drop invalid/numeric id lines; wires can reference the 1-based node index directly
+                continue
+            if nid in seen_ids:
+                seen_ids[nid] += 1
+                nid = f"{nid}_{seen_ids[nid]}"
+                indent = raw[: len(raw) - len(raw.lstrip())]
+                out_lines.append(f"{indent}id {nid}")
+                if cur_meta:
+                    ref_meta[nid] = cur_meta
+                continue
+            seen_ids[nid] = 1
             if cur_meta:
                 ref_meta[nid] = cur_meta
+            if nid != s.split(None, 1)[1].strip():
+                indent = raw[: len(raw) - len(raw.lstrip())]
+                out_lines.append(f"{indent}id {nid}")
+                continue
         elif in_node and cur_meta and s[:2] in ("f ", "i ", "b ", "c ", "s "):
             kv = s.split(None, 2)
             if len(kv) >= 3:
@@ -440,10 +534,10 @@ def canonicalize_inf_patch(patch_text: str, describe_path: Optional[Path] = None
                 if valid_params and pkey not in valid_params:
                     continue
                 if tag == "i":
-                    try:
-                        float(pval)
-                    except ValueError:
-                        continue
+                    # Strip stray '= ' prefix if present
+                    pval_clean = pval.lstrip("= ").strip()
+                    if pval_clean != pval:
+                        pval = pval_clean
                 indent = raw[: len(raw) - len(raw.lstrip())]
                 out_lines.append(f"{indent}{tag} {pkey} {pval}")
                 continue
@@ -451,17 +545,61 @@ def canonicalize_inf_patch(patch_text: str, describe_path: Optional[Path] = None
             parts = s.split()
             if parts and parts[0] in ("cable", "aud", "note", "geo") and len(parts) >= 4:
                 wop, dst, slot, src = parts[0], parts[1], parts[2], parts[3]
+                if has_zero_idx and dst.isdigit():
+                    dst = str(int(dst) + 1)
+                if has_zero_idx and src.isdigit():
+                    src = str(int(src) + 1)
                 dst_meta = ref_meta.get(dst)
+                exp_op = wop
                 if dst_meta:
                     exp_kind = dst_meta.get("inputs", {}).get(slot)
-                    exp_op = wire_for_kind.get(exp_kind or "")
-                    if exp_op and wop != exp_op:
-                        indent = raw[: len(raw) - len(raw.lstrip())]
-                        tail = " ".join(parts[4:])
-                        out_lines.append(f"{indent}{exp_op} {dst} {slot} {src}" + (f" {tail}" if tail else ""))
-                        continue
+                    mapped = wire_for_kind.get(exp_kind or "")
+                    if mapped:
+                        exp_op = mapped
+                if exp_op != wop or has_zero_idx:
+                    indent = raw[: len(raw) - len(raw.lstrip())]
+                    tail = " ".join(parts[4:])
+                    out_lines.append(f"{indent}{exp_op} {dst} {slot} {src}" + (f" {tail}" if tail else ""))
+                    continue
         out_lines.append(raw)
     return "\n".join(out_lines)
+
+
+def canonicalize_propose_calls(text: str, describe_path: Optional[Path] = None) -> str:
+    """Canonicalize node type strings inside JSON `propose` call arrays against describe.json."""
+    reg = load_describe_registry(describe_path)
+    full_types = reg.get("full_types", {})
+    short_types = reg.get("short_types", {})
+    short_lower = reg.get("short_lower", {})
+    if not full_types:
+        return text
+    try:
+        calls = json.loads(text)
+    except Exception:
+        return text
+    if not isinstance(calls, list):
+        return text
+
+    changed = False
+    for call in calls:
+        if not isinstance(call, dict):
+            continue
+        method = str(call.get("method", ""))
+        params = call.get("params")
+        if method in ("add", "create_node") and isinstance(params, dict):
+            spec = str(params.get("type", "")).strip()
+            if spec and spec not in full_types:
+                tokens = spec.split(None, 1)
+                trailing = tokens[1] if len(tokens) == 2 else spec
+                m = short_types.get(spec) or short_types.get(trailing) or short_lower.get(trailing.lower())
+                if not m:
+                    close = difflib.get_close_matches(trailing, list(short_types.keys()), n=1, cutoff=0.72)
+                    if close:
+                        m = short_types[close[0]]
+                if m:
+                    params["type"] = m["full"]
+                    changed = True
+    return json.dumps(calls, indent=2, ensure_ascii=False) if changed else text
 
 
 def schema_hint_for_text(text: str, describe_path: Optional[Path] = None, max_nodes: int = 6) -> str:
@@ -495,8 +633,8 @@ def enrich_repair_prompt(
 ) -> str:
     """Combine Infinite compiler diagnostics with grammar lint + describe.json registry hints."""
     grammar_errs = lint_artifact(prev_output, domain, describe_path=describe_path)
-    seen_msgs = {str(e.get("message", "")) for e in compiler_errors}
-    merged: List[Dict[str, Any]] = list(compiler_errors)
+    seen_msgs = {str(e.get("message", "")) for e in errors}
+    merged: List[Dict[str, Any]] = list(errors)
     for g in grammar_errs:
         if g["message"] not in seen_msgs:
             merged.append(g)

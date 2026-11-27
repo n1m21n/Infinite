@@ -39,6 +39,7 @@ from engine import (  # noqa: E402
     DEFAULT_CODER_MODEL,
     DEFAULT_MODEL,
     FieldCoderEngine,
+    resolve_best_adapter,
 )
 
 ARM_CONFIGS: Dict[str, Dict[str, Any]] = {
@@ -54,6 +55,9 @@ ARM_CONFIGS: Dict[str, Dict[str, Any]] = {
     "FC-System-0.8B": {"model": DEFAULT_MODEL, "adapter": str(BUILD_DIR / "adapters" / "unified-dpo-0.8b"), "rag": False, "repair": 2, "wsp": None, "prompt_mode": "unified"},
     "FC-System-1.5B": {"model": DEFAULT_CODER_MODEL, "adapter": str(BUILD_DIR / "adapters" / "unified-dpo"), "rag": False, "repair": 2, "wsp": None, "prompt_mode": "unified"},
     "FC-Domain-System": {"model": DEFAULT_CODER_MODEL, "adapter": "domain", "rag": False, "repair": 2, "wsp": "route", "prompt_mode": "domain"},
+    "FC-Hybrid": {"model": DEFAULT_CODER_MODEL, "adapter": "hybrid", "rag": False, "repair": 0, "wsp": "hybrid", "prompt_mode": "hybrid", "schema_project": True, "gym_tune": False, "best_of": 1, "telemetry_refine": False},
+    "FC-Hybrid-System": {"model": DEFAULT_CODER_MODEL, "adapter": "hybrid", "rag": False, "repair": 2, "wsp": "hybrid", "prompt_mode": "hybrid", "schema_project": True, "gym_tune": True, "best_of": 1, "telemetry_refine": True},
+    "FC-v2-System": {"model": DEFAULT_CODER_MODEL, "adapter": "hybrid", "rag": False, "repair": 2, "wsp": "hybrid", "prompt_mode": "hybrid", "schema_project": True, "gym_tune": True, "best_of": 2, "telemetry_refine": True},
 }
 
 
@@ -182,17 +186,33 @@ def load_bench_tasks(bench_path: Path, limit: Optional[int] = None) -> List[Dict
     return list(items)
 
 
-def _resolve_adapter_for_item(
+def _resolve_adapter_and_prompt(
     arm_cfg: Dict[str, Any],
     pillar: str,
     kind: str,
     prompt: str,
     explicit_adapter: Optional[str],
     model_id: str,
-) -> Optional[str]:
+    item_prompt_domain: Optional[str] = None,
+) -> Tuple[Optional[str], Optional[str]]:
     if explicit_adapter is not None:
-        return explicit_adapter
+        p_mode = "unified" if (arm_cfg.get("prompt_mode") == "unified" and not arm_cfg.get("rag")) else (item_prompt_domain or pillar)
+        return explicit_adapter, p_mode
+
     adapter = arm_cfg.get("adapter")
+    if adapter == "hybrid":
+        return resolve_best_adapter(
+            kind or pillar,
+            prompt=prompt,
+            model_id=model_id,
+            pillar_hint=item_prompt_domain if item_prompt_domain in ("fix", "iterate") else pillar,
+        )
+
+    if arm_cfg.get("prompt_mode") == "unified" and not arm_cfg.get("rag"):
+        p_mode = "unified"
+    else:
+        p_mode = item_prompt_domain or pillar
+
     if adapter == "domain":
         sub = "0.8b" if "0.8B" in model_id else "1.5b"
         routed = pillar
@@ -211,11 +231,11 @@ def _resolve_adapter_for_item(
             BUILD_DIR / "adapters" / pillar,
         ):
             if cand.exists():
-                return str(cand)
-        return None
+                return str(cand), p_mode
+        return None, p_mode
     if adapter and Path(adapter).exists():
-        return str(adapter)
-    return None
+        return str(adapter), p_mode
+    return None, p_mode
 
 
 def evaluate_arm(
@@ -225,12 +245,19 @@ def evaluate_arm(
     adapter_override: Optional[str] = None,
     bin_path: Optional[str] = None,
     mock: bool = False,
+    is_bench_v2: bool = False,
 ) -> Dict[str, Any]:
     if arm not in ARM_CONFIGS:
         raise ValueError(f"Unknown arm '{arm}'. Expected one of: {', '.join(ARM_CONFIGS)}")
     cfg = ARM_CONFIGS[arm]
     model_id = model_override or cfg["model"]
     engine = FieldCoderEngine(model_id=model_id, adapter_path=None, mock=mock)
+    oracles_mod = None
+    if is_bench_v2:
+        try:
+            oracles_mod = importlib.import_module("oracles")
+        except Exception:
+            oracles_mod = None
 
     rows: List[Dict[str, Any]] = []
     for idx, item in enumerate(tasks):
@@ -245,20 +272,19 @@ def evaluate_arm(
         want_audio = bool(
             item.get("want_audio")
             or kind in ("field-synth", "field-effect", "field-notes", "equation")
+            or (is_bench_v2 and pillar == "sound")
             or pred_dict.get("audible")
         )
         want_render = bool(
             item.get("want_render")
             or item.get("want_visual")
+            or (is_bench_v2 and pillar in ("visual", "3d", "graph") and kind != "propose")
             or any(pred_dict.get(k) for k in ("non_black", "has_detail", "motion_changes"))
         )
 
-        if cfg.get("prompt_mode") == "unified" and not cfg.get("rag"):
-            prompt_domain_override = "unified"
-        else:
-            prompt_domain_override = item.get("prompt_domain") or pillar
-
-        adapter = _resolve_adapter_for_item(cfg, pillar, kind, prompt, adapter_override, model_id)
+        adapter, prompt_domain_override = _resolve_adapter_and_prompt(
+            cfg, pillar, kind, prompt, adapter_override, model_id, item.get("prompt_domain")
+        )
         if adapter != engine.adapter_path:
             engine.switch_model(model_id=model_id, adapter_path=adapter)
 
@@ -266,7 +292,7 @@ def evaluate_arm(
             domain=kind,
             user_prompt=prompt,
             context=item.get("context"),
-            max_tokens=int(item.get("max_tokens", 384)),
+            max_tokens=int(item.get("max_tokens", 512 if is_bench_v2 else 384)),
             max_repairs=int(cfg["repair"]),
             verify=True,
             want_render=want_render,
@@ -276,25 +302,42 @@ def evaluate_arm(
             use_rag_docs=bool(cfg["rag"]),
             prompt_domain_override=prompt_domain_override,
             bin_path=bin_path,
+            best_of=int(cfg.get("best_of", 1)),
+            schema_project=bool(cfg.get("schema_project", False)),
+            gym_tune=bool(cfg.get("gym_tune", False)),
+            telemetry_refine=bool(cfg.get("telemetry_refine", False)),
         )
-        rows.append(
-            {
-                "id": item_id,
-                "arm": arm,
-                "domain": pillar,
-                "kind": kind,
-                "compiled": bool(res.compiled),
-                "oracle_ok": bool(res.oracle_ok),
-                "ttft_ms": round(res.ttft_ms, 2),
-                "gen_ms": round(res.gen_ms, 2),
-                "verify_ms": round(res.verify_ms, 2),
-                "total_ms": round(res.total_ms, 2),
-                "repairs": res.repairs,
-                "tokens_out": res.tokens_out,
-                "error_codes": [str(e.get("code", "")) for e in res.errors[:3]],
-                "error_summary": (str(res.errors[0].get("message", ""))[:160] if res.errors else ""),
-            }
-        )
+        perceptual_reward = None
+        reward_flags: List[str] = []
+        oracle_ok = bool(res.oracle_ok)
+        if is_bench_v2 and oracles_mod is not None and hasattr(oracles_mod, "compute_perceptual_reward"):
+            rep_for_score = {"compiled": res.compiled, "oracle_ok": res.oracle_ok, **res.render_stats}
+            graded = oracles_mod.compute_perceptual_reward(rep_for_score, domain=pillar, code=res.output)
+            perceptual_reward = round(float(graded.get("reward", 0.0)), 4)
+            reward_flags = list(graded.get("flags", []))
+            has_hack = any("hack" in f or "clipping" in f or "black_or_blown" in f or "silent" in f for f in reward_flags)
+            oracle_ok = bool(res.compiled and perceptual_reward >= 0.72 and not has_hack)
+
+        row_entry: Dict[str, Any] = {
+            "id": item_id,
+            "arm": arm,
+            "domain": pillar,
+            "kind": kind,
+            "compiled": bool(res.compiled),
+            "oracle_ok": oracle_ok,
+            "ttft_ms": round(res.ttft_ms, 2),
+            "gen_ms": round(res.gen_ms, 2),
+            "verify_ms": round(res.verify_ms, 2),
+            "total_ms": round(res.total_ms, 2),
+            "repairs": res.repairs,
+            "tokens_out": res.tokens_out,
+            "error_codes": [str(e.get("code", "")) for e in res.errors[:3]],
+            "error_summary": (str(res.errors[0].get("message", ""))[:160] if res.errors else ""),
+        }
+        if perceptual_reward is not None:
+            row_entry["perceptual_reward"] = perceptual_reward
+            row_entry["reward_flags"] = reward_flags
+        rows.append(row_entry)
 
     n = len(rows)
     n_comp = sum(1 for r in rows if r["compiled"])
@@ -365,9 +408,9 @@ def compare_against_baseline(arm_result: Dict[str, Any], baseline_result: Dict[s
     }
 
 
-def write_arm_outputs(arm_result: Dict[str, Any], out_dir: Path) -> Tuple[Path, Path]:
+def write_arm_outputs(arm_result: Dict[str, Any], out_dir: Path, prefix: str = "") -> Tuple[Path, Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
-    slug = arm_result["arm"]
+    slug = f"{prefix}{arm_result['arm']}"
     json_path = out_dir / f"{slug}.json"
     csv_path = out_dir / f"{slug}.csv"
     json_path.write_text(json.dumps(arm_result, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -436,6 +479,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = parser.parse_args(argv)
 
     bench_path = find_bench_file(args.bench)
+    raw_bench = json.loads(bench_path.read_text(encoding="utf-8"))
+    is_bench_v2 = isinstance(raw_bench, dict) and raw_bench.get("version") == "bench_v2_spec"
+    file_prefix = "bench_v2_" if is_bench_v2 else ""
     tasks = load_bench_tasks(bench_path, limit=args.limit)
     out_dir = Path(args.out_dir)
 
@@ -448,19 +494,25 @@ def main(argv: Optional[List[str]] = None) -> int:
             adapter_override=args.adapter,
             bin_path=args.bin,
             mock=args.mock,
+            is_bench_v2=is_bench_v2,
         )
+        if is_bench_v2:
+            rews = [float(r.get("perceptual_reward", 0.0)) for r in res["items"]]
+            res["mean_perceptual_reward"] = round(sum(rews) / max(len(rews), 1), 4)
+            res["bench_version"] = "bench_v2_spec"
         results[arm] = res
-        jp, cp = write_arm_outputs(res, out_dir)
+        jp, cp = write_arm_outputs(res, out_dir, prefix=file_prefix)
+        extra = f" mean_reward={res['mean_perceptual_reward']:.3f}" if is_bench_v2 else ""
         print(
             f"[{arm}] n={res['n']} compiled={res['compiled_rate']:.1%} "
-            f"oracle_ok={res['oracle_ok_rate']:.1%} "
+            f"oracle_ok={res['oracle_ok_rate']:.1%}{extra} "
             f"median_total={res['latency_ms']['total']['median']:.1f}ms -> {jp.name}, {cp.name}"
         )
 
     # Compare against baseline if loaded or evaluated
     baseline_res = results.get(args.baseline)
     if baseline_res is None:
-        base_file = out_dir / f"{args.baseline}.json"
+        base_file = out_dir / f"{file_prefix}{args.baseline}.json"
         if base_file.exists():
             baseline_res = json.loads(base_file.read_text(encoding="utf-8"))
 
@@ -470,14 +522,14 @@ def main(argv: Optional[List[str]] = None) -> int:
                 continue
             comp = compare_against_baseline(res, baseline_res)
             res["comparison_vs_baseline"] = comp
-            write_arm_outputs(res, out_dir)
+            write_arm_outputs(res, out_dir, prefix=file_prefix)
             print(
                 f"  vs {comp['baseline']}: Δoracle={comp['oracle_diff']:+.1%} "
                 f"95%CI=[{comp['oracle_bootstrap_95'][0]:+.1%}, {comp['oracle_bootstrap_95'][1]:+.1%}] "
                 f"p={comp['oracle_mcnemar_p']:.4g}"
             )
 
-    if not args.limit:
+    if not args.limit and not is_bench_v2:
         update_eval_summary(out_dir)
 
     return 0

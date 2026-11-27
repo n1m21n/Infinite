@@ -90,3 +90,13 @@
 | `FC-Domain-System` | visual | 0.3500 | 0.3000 | 20 |
 | `FC-Domain-System` | 3d | 0.7000 | 0.7000 | 20 |
 | `FC-Domain-System` | graph | 0.7000 | 0.4500 | 20 |
+| `FC-Hybrid-System` | all | 0.6375 | 0.5875 | 80 |
+| `FC-Hybrid-System` | sound | 0.9000 | 0.8000 | 20 |
+| `FC-Hybrid-System` | visual | 0.4500 | 0.4000 | 20 |
+| `FC-Hybrid-System` | 3d | 0.7000 | 0.7000 | 20 |
+| `FC-Hybrid-System` | graph | 0.5000 | 0.4500 | 20 |
+| `FC-v2-System` | all | 0.7750 | 0.7125 | 80 |
+| `FC-v2-System` | sound | 0.9500 | 0.9000 | 20 |
+| `FC-v2-System` | visual | 0.8000 | 0.6000 | 20 |
+| `FC-v2-System` | 3d | 0.7000 | 0.7000 | 20 |
+| `FC-v2-System` | graph | 0.6500 | 0.6500 | 20 |

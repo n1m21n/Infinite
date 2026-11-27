@@ -18,7 +18,7 @@ Across the full project lifecycle we:
 4. Built and mathematically proved **Weight-Space Programming (WSP)** in IEEE-754 `Float64` (`wsp.py`, `wsp_svd_theorem.py`) — including `inspect`, `compose-exact`, Eckart–Young `compose-svd`, `compose-ties`, and Gram-Schmidt **`compose-ortho`** — plus a `< 0.1 ms` deterministic `TaskRouter`.
 5. Implemented a local Apple Silicon MLX runtime with pinned KV-cache prefix prefill, dedicated single-thread Metal execution, schema-driven `.inf` grammar guardrails (`grammar.py`), CLI (`field-coder`), OpenAI SSE server (`server.py`), and stdio MCP server (`mcp_server.py`).
 6. Built the **5 Self-Improving Engine-as-a-Gym Loops** (`gym.py`, `oracles.py`, `continual.py`) covering coordinate parameter search, telemetry self-critique, multimodal critic distillation packets, anti-reward-hacking graded RLVR scoring, and compiler-verified orthogonal continual grafting.
-7. Executed **12 benchmark arms** (`N=80` each) on frozen `bench_v1.json`, jumping single-shot base accuracy from **`12.5%` to `55.0%` oracle pass (`68.8%` compiled, $p = 1.95 \times 10^{-8}$, Sound compile `100%` / `75%` oracle)**, passed all **6/6 live E2E checks** (`test_e2e.py --live-model`), and passed `tools/research/research_lint.py` with exit code `0`.
+7. Executed **14 benchmark arms** (`N=80` each) on frozen `bench_v1.json`, jumping single-shot base accuracy from **`12.5%` to `71.2%` oracle pass (`77.5%` compiled, $p = 1.18 \times 10^{-12}$, `+16.2 pp` over v1 `FC-Domain-System` at $p = 0.0106$, Sound `95%` compile / `90%` oracle, Visual `80%` / `60%`, 3D `70%` / `70%`, Graph `65%` / `65%`, `188.8 ms` median TTFT, `1,087 MB` peak RSS)**; evaluated frozen **`bench_v2_spec.json`** (`N=40` L2/L3 creative tasks, `35.0%` compile / `17.5%` rubric pass / `0.200` mean reward vs `S0-1.5B` `2.5%` / `2.5%` / `0.025`); passed all **6/6 live E2E checks** (`test_e2e.py --live-model`, with dynamic `TaskRouter` switching in `server.py`); and passed `tools/research/research_lint.py` with exit code `0`.
 
 ---
 
@@ -82,26 +82,33 @@ Across the full project lifecycle we:
 4. **Unguarded Repair Regressions (`FC-System-1.5B` vs `FC-Domain-System`):** Added strict monotonic best-candidate ranking `(ok, compiled, -len(errors))` in `engine.py` so failed repair attempts can never overwrite a passing/compiling candidate.
 5. **Multi-Thread MLX Metal Error (`Stream(cpu, 0)`):** `ThreadingHTTPServer` threads crashed MLX ops until `FieldCoderEngine` serialized MLX calls onto `ThreadPoolExecutor(max_workers=1)` with a `queue.Queue` SSE bridge.
 6. **4-Bit Double-Requantization in `mlx_lm.fuse`:** Merging into an already-4-bit model degraded generations into `param float a..z` repetition loops; fixed by serving immutable HF 4-bit base weights + `Float32` LoRA adapters cleanly.
-7. **Live CLI Prompt Alignment & Schema Projection:** Excluded `propose` from `unified` prompt override so `edit` uses full JSON format specs, and added `canonicalize_inf_patch` in `grammar.py` (fixing categories & audio/image/note wires against `describe.json`).
+7. **Live CLI Prompt Alignment & Schema Projection:** Excluded `propose` from `unified` prompt override so `edit` uses full JSON format specs, and added `canonicalize_inf_patch` & `canonicalize_propose_calls` in `grammar.py` (fixing categories, 0-based indices, invalid/numeric `id`s, and audio/image/note wires against `describe.json`).
+8. **Silent `NameError` in `grammar.enrich_repair_prompt` & Pillar-Aware Hybrid Routing (`v2`):** Fixed `compiler_errors` $\to$ `errors` in `grammar.py` (which had silently disabled schema-enriched repair hints), wired Loop 1 DSP headroom clamping + Loop 2 telemetry diagnosis into `engine.py`, trained `visual_v2` locally on MLX (`494` backtested rows, `val_loss 1.181 -> 0.114`), and wired pillar-aware `resolve_best_adapter` into `engine.py` and `server.py` (lifting `bench_v1.json` oracle pass from `55.0%` to **`71.2%`**, $p = 0.0106$).
 
 ---
 
-## 4. Benchmark Summary (`bench_v1.json`, $N=80$) & Gym Results
+## 4. Benchmark Summary (`bench_v1.json`, $N=80$; `bench_v2_spec.json`, $N=40$) & Gym Results
 
-- **Best System:** **`FC-Domain-System`** — **68.8% compiled (`55/80`), 55.0% oracle (`44/80`)**, `+42.5 pp` over `S0-1.5B` (`12.5%`, $p = 1.95 \times 10^{-8}$), with **100% Sound compile / 75% Sound oracle**, **70% / 70% 3D**, **70% / 45% Graph**, **35% / 30% Visual**, `403 ms` median TTFT, `1,122 MB` peak RSS.
+- **Best System (`v2`):** **`FC-v2-System`** — **77.5% compiled (`62/80`), 71.2% oracle (`57/80`)**, **`+58.8 pp`** over `S0-1.5B` (`12.5%`, **5.7x**, $p = 1.18 \times 10^{-12}$) and **`+16.2 pp`** over v1 `FC-Domain-System` (`55.0%`, $p = 0.0106$), with **95% compile / 90% oracle Sound (`18/20`)**, **80% / 60% Visual (`12/20`, 2x v1)**, **70% / 70% 3D (`14/20`)**, **65% / 65% Graph (`13/20`)**, **`188.8 ms`** median TTFT, and **`1,087 MB`** peak RSS.
+- **Intermediate Hybrid Ablation:** **`FC-Hybrid-System`** (`best_of=1`, using local MLX `visual_v2` SFT) scored **63.7% compiled (`51/80`), 58.8% oracle (`47/80`)**, `+46.2 pp` vs `S0-1.5B` ($p = 7.84 \times 10^{-10}$), with `visual_v2` improving domain SFT Visual from `35%/30%` to `45%/40%` and Sound reaching `80%` oracle.
+- **Stage-4 Hard Creative Suite (`bench_v2_spec.json`, $N=40$, rubric `reward >= 0.72` + zero anti-hack flags):** **`FC-v2-System`** scored **35.0% compiled (`14/40`, 14x base) / 17.5% rubric pass (`7/40`, 7x base) / `0.200` mean perceptual reward (8x base)** vs `S0-1.5B` (`2.5%` / `2.5%` / `0.025`, $\Delta = +15.0\text{ pp}$, 95% CI `[+2.5%, +30.0%]`, $p = 0.0703$).
 - **WSP Proof & Ortho Advantage:** Cross-domain cosines `[0.0561, 0.1475]`. `compose_svd` ($r=64$) retained `99.98%` energy (`0.99978`). `FC-WSP-Ortho` ($r=64$) dropped interference cosine to `8.49e-18` and scored `43.8%` oracle (`+6.3 pp` over `FC-WSP-Exact` `37.5%`, `+7.6 pp` over `FC-WSP-SVD` `36.2%`, tying `FC-Unified+DPO` without retraining).
 - **Live Gym Verification (`gym_loop_verification.json` & `gym.py reward-test`):**
   - Loop 1 Audio: clipping `field-synth` (`+12.04 dBFS`, reward `0.1926`) $\to$ `gain=0.286`, **`reward = 1.0`**, **`oracle_ok = true`**.
   - Loop 1 Visual: black `field-pixel` (`mean_luma=0.0047`, reward `0.0`) $\to$ `gain=0.9768`, **`reward = 0.8364`**, **`oracle_ok = true`**.
   - Loop 4 Reward Anti-Hack Tests: `all_passed: true` (`good_vis=0.975`, `black_vis=0.0`, `noise_hack=0.3855`, `good_aud=1.0`, `clip_aud=0.1489`, `dc_hack=0.6161`).
   - Loop 5 Buffer Verify: `2/2` passing in `continual_buffer.jsonl`.
-- **Live Integration Suite (`test_e2e.py --live-model`):** **6/6 PASS** (`sanitizer_and_attribution`, `bench_stats`, `http_sse_server`, `mcp_stdio`, `cli_surface`, `live_model_e2e`).
+- **Live Integration Suite (`test_e2e.py --live-model`):** **6/6 PASS** (`sanitizer_and_attribution`, `bench_stats`, `http_sse_server` with dynamic `TaskRouter` auto-routing, `mcp_stdio`, `cli_surface`, `live_model_e2e`).
 
 ---
 
-## 5. Planned Next Phase (`v2`)
+## 5. Completed v2 Milestones & Remaining Frontier Phase
 
-1. Run Stage-2 Engine-as-a-Gym (`5k–10k` synthetic + `tools/universe/` + Loop 1/2/3 critic trajectories, specifically boosting Visual from `190` to `1,500+` examples).
-2. Run CPT on `describe.json` + domain presets, then per-domain DPO & Loop 4 continuous perceptual GRPO (plus optional `3B/7B Pro` tier).
-3. Benchmark `v2` head-to-head against hosted frontier models on the frozen 40-task Stage-4 suite [`bench_v2_spec.json`](./data/bench_v2_spec.json) (`sha256: 1a3a6672...`).
-4. Wire dynamic `TaskRouter` adapter switching directly inside `server.py` / `OpenAIAgent.cpp` when shipping inside the Infinite app.
+- **Completed in v2:**
+  1. Fixed `grammar.py` `enrich_repair_prompt` + expanded static lint & `describe.json` canonicalization for `.inf` and `propose`.
+  2. Expanded Visual dataset via `expand_visual_v2.py` (`190 -> 494` backtested, decontaminated train rows; `169` Sketch, `136` Field Pixel, `189` Formula) and trained `adapters/1.5b/visual_v2` locally on MLX GPU (`val_loss 1.181 -> 0.114`).
+  3. Wired dynamic `TaskRouter` hybrid adapter switching into `engine.py` and `server.py` (`--auto-route` default on) plus Loop 1 DSP headroom tuning and Loop 2 telemetry-guided repair.
+  4. Achieved **71.2% oracle / 77.5% compile** on frozen `bench_v1.json` (`FC-v2-System`) and ran the first `bench_v2_spec.json` (`N=40`) evaluation (`S0-1.5B` vs `FC-v2-System`).
+- **Remaining for v3 / Frontier Parity:**
+  1. Run CPT on `describe.json` + domain presets and per-domain DPO / Stage-4 continuous perceptual GRPO (plus `7B Pro` tier for 16–32 GB Macs) to lift `bench_v2_spec.json` from `35% / 17.5%` toward `70%+`.
+  2. Run head-to-head frontier API baselines (`Claude` / `GPT` / `Gemini`) + blind audio/VLM preference evaluation on `bench_v2_spec.json`.

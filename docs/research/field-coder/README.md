@@ -53,7 +53,14 @@ Full machine-generated tables and SVGs live in [results/tables.md](./results/tab
 | `FC-System-0.8B` | 38.8% (`29–50%`) | 27.5% (`19–38%`) | 40%/30% | 35%/15% | 45%/45% | 35%/20% | 6,763 ms (120 ms) | +16.2% vs 0.8B ($7.20\times 10^{-3}$) |
 | `FC-System-1.5B` | 62.5% (`52–72%`) | 45.0% (`35–56%`) | 65%/50% | 55%/35% | 60%/35% | 70%/60% | 11,168 ms (228 ms) | +32.5% ($6.16\times 10^{-6}$) |
 | `FC-Domain` | 63.7% (`53–73%`) | 53.8% (`43–64%`) | 90%/70% | 35%/30% | **70%/70%** | 60%/45% | 5,330 ms (484 ms) | +41.2% ($1.03\times 10^{-7}$) |
-| **`FC-Domain-System`** | **68.8% (`58–78%`)** | **55.0% (`44–65%`)** | **100%/75%** | 35%/30% | **70%/70%** | 70%/45% | 7,622 ms (403 ms) | **+42.5% ($1.95\times 10^{-8}$)** |
+| `FC-Domain-System` | 68.8% (`58–78%`) | 55.0% (`44–65%`) | **100%**/75% | 35%/30% | **70%/70%** | 70%/45% | 7,622 ms (403 ms) | +42.5% ($1.95\times 10^{-8}$) |
+| `FC-Hybrid-System` | 63.7% (`53–73%`) | 58.8% (`48–69%`) | 90%/80% | 45%/40% | **70%/70%** | 50%/45% | 8,491 ms (248 ms) | +46.2% ($7.84\times 10^{-10}$) |
+| **`FC-v2-System`** | **77.5% (`67–85%`)** | **71.2% (`61–80%`)** | 95%/**90%** | **80%/60%** | **70%/70%** | 65%/**65%** | 8,028 ms (**189 ms**) | **+58.8% ($1.18\times 10^{-12}$)** |
+
+### Stage-4 Hard Creative Benchmark (`bench_v2_spec.json`, $N=40$)
+Graded via `oracles.compute_perceptual_reward >= 0.72` with zero anti-hack flags (`bench_v2_S0-1.5B.json` vs `bench_v2_FC-v2-System.json`):
+- `S0-1.5B` (base): `2.5%` compiled (`1/40`), `2.5%` rubric pass (`1/40`), `mean_reward = 0.025`.
+- **`FC-v2-System`:** **`35.0%` compiled (`14/40`, 14x base)**, **`17.5%` rubric pass (`7/40`, 7x base)**, **`mean_reward = 0.200` (8x base)** ($\Delta = +15.0\text{ pp}$, 95% CI `[+2.5%, +30.0%]`, $p = 0.0703$; Sound `5/2`, Visual `4/2`, 3D `4/2`, Graph `1/1`).
 
 ### Key Empirical Findings & Engine-as-a-Gym Verification
 1. **RAG Prompt Stuffing Fails on Small Models:** `S0-1.5B+Docs` (`7.5%`) underperformed the compact zero-shot `S0-1.5B` (`12.5%`) by `-5.0 pp`, confirming that compact weights + domain-specialized LoRAs cannot be substituted by long system prompts at the `1.5B` scale.
