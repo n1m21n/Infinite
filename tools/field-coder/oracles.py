@@ -362,12 +362,193 @@ def _png_pixel_diff(path_a: str, path_b: str) -> float:
         return 0.0
 
 
+
+# ---- bench_v3 attribute checks ---------------------------------------------------
+
+# Predicates that need the rendered picture itself, not only the frame summary.
+IMAGE_PREDICATES = ("hue_range", "brighter_side", "center_brighter", "coverage_range", "min_saturation", "max_saturation")
+
+
+def image_attrs(png_path: str) -> Dict[str, Any]:
+    """Spatial facts about one rendered frame: thirds luma, centre vs border, hue, coverage."""
+    try:
+        from PIL import Image
+        import numpy as np
+
+        with Image.open(png_path) as im:
+            a = np.asarray(im.convert("RGB"), dtype=np.float32) / 255.0
+    except Exception:
+        return {}
+    if a.size == 0:
+        return {}
+    h, w, _ = a.shape
+    luma = a @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+    t3, l3 = max(1, h // 3), max(1, w // 3)
+    mx, mn = a.max(axis=2), a.min(axis=2)
+    sat = np.where(mx > 1e-6, (mx - mn) / np.maximum(mx, 1e-6), 0.0)
+    # Mean hue (degrees) over coloured pixels, averaged on the circle.
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    delta = np.maximum(mx - mn, 1e-6)
+    hue = np.where(mx == r, ((g - b) / delta) % 6.0, np.where(mx == g, (b - r) / delta + 2.0, (r - g) / delta + 4.0)) * 60.0
+    coloured = (sat > 0.25) & (mx > 0.25)
+    if coloured.sum() > 0:
+        rad = np.deg2rad(hue[coloured])
+        w_ = sat[coloured]
+        mean_hue = float(np.rad2deg(np.arctan2((np.sin(rad) * w_).sum(), (np.cos(rad) * w_).sum())) % 360.0)
+    else:
+        mean_hue = None
+    border = np.concatenate([luma[:t3 // 2 + 1].ravel(), luma[-(t3 // 2 + 1):].ravel(), luma[:, :l3 // 2 + 1].ravel(), luma[:, -(l3 // 2 + 1):].ravel()])
+    centre = luma[t3:2 * t3, l3:2 * l3]
+    corners = np.stack([a[0, 0], a[0, -1], a[-1, 0], a[-1, -1]])
+    bg = np.median(corners, axis=0)
+    covered = np.abs(a - bg).max(axis=2) > 0.1
+    return {
+        "luma_top": float(luma[:t3].mean()),
+        "luma_bottom": float(luma[-t3:].mean()),
+        "luma_left": float(luma[:, :l3].mean()),
+        "luma_right": float(luma[:, -l3:].mean()),
+        "luma_centre": float(centre.mean()),
+        "luma_border": float(border.mean()),
+        "mean_hue": mean_hue,
+        "coloured_fraction": float(coloured.mean()),
+        "mean_saturation": float(sat.mean()),
+        "coverage": float(covered.mean()),
+    }
+
+
+def _hue_in(h: float, lo: float, hi: float) -> bool:
+    return lo <= h <= hi if lo <= hi else (h >= lo or h <= hi)
+
+
+def _param_lookup(parsed: Dict[str, Any], ref: str) -> Optional[str]:
+    """`Shape.sizeX` or `shape.sizeX`: node type substring or exact id, then param key."""
+    node_ref, _, key = ref.rpartition(".")
+    for node in parsed["nodes"]:
+        if node.get("id") == node_ref or node_ref.lower() in node["type"].lower():
+            for prm in node["params"]:
+                if prm["key"] == key:
+                    return prm["value"]
+    return None
+
+
+def _close(value: str, want: Any, tol: float) -> bool:
+    if isinstance(want, (int, float)) and not isinstance(want, bool):
+        try:
+            got = [float(x) for x in str(value).split()]
+        except ValueError:
+            return False
+        return len(got) == 1 and abs(got[0] - float(want)) <= tol
+    if isinstance(want, (list, tuple)):
+        try:
+            got = [float(x) for x in str(value).split()]
+        except ValueError:
+            return False
+        return len(got) == len(want) and all(abs(g - float(w)) <= tol for g, w in zip(got, want))
+    return str(value).strip().lower() == str(want).strip().lower()
+
+
+def _attribute_failures(
+    patch_text: str,
+    audio_summary: Optional[Dict[str, Any]],
+    attrs: Optional[Dict[str, Any]],
+    pred: Dict[str, Any],
+) -> List[str]:
+    fails: List[str] = []
+    a = attrs or {}
+    need_img = [k for k in IMAGE_PREDICATES if k in pred]
+    if need_img and not a:
+        return [f"{k}: no picture to measure" for k in need_img]
+
+    if "hue_range" in pred:
+        lo, hi = pred["hue_range"]
+        h = a.get("mean_hue")
+        if h is None or a.get("coloured_fraction", 0.0) < 0.05:
+            fails.append(f"hue_range: picture has no colour (coloured {a.get('coloured_fraction', 0):.3f})")
+        elif not _hue_in(h, float(lo), float(hi)):
+            fails.append(f"hue_range: mean hue {h:.0f} not in [{lo}, {hi}]")
+    if "min_saturation" in pred and a.get("mean_saturation", 0.0) < float(pred["min_saturation"]):
+        fails.append(f"min_saturation: {a.get('mean_saturation', 0):.3f} < {pred['min_saturation']}")
+    if "max_saturation" in pred and a.get("mean_saturation", 1.0) > float(pred["max_saturation"]):
+        fails.append(f"max_saturation: {a.get('mean_saturation', 1):.3f} > {pred['max_saturation']}")
+    if "brighter_side" in pred:
+        side = pred["brighter_side"]
+        opp = {"top": "bottom", "bottom": "top", "left": "right", "right": "left"}[side]
+        d = a[f"luma_{side}"] - a[f"luma_{opp}"]
+        if d < 0.05:
+            fails.append(f"brighter_side: {side} minus {opp} luma = {d:.3f} < 0.05")
+    if pred.get("center_brighter"):
+        d = a["luma_centre"] - a["luma_border"]
+        if d < 0.05:
+            fails.append(f"center_brighter: centre minus border luma = {d:.3f} < 0.05")
+    if "coverage_range" in pred:
+        lo, hi = pred["coverage_range"]
+        c = a["coverage"]
+        if not (float(lo) <= c <= float(hi)):
+            fails.append(f"coverage_range: {c:.3f} not in [{lo}, {hi}]")
+
+    if "param_equals" in pred:
+        parsed = parse_patch(patch_text)
+        tol = float(pred.get("param_tol", 1e-3))
+        for ref, want in pred["param_equals"].items():
+            got = _param_lookup(parsed, ref)
+            if got is None:
+                fails.append(f"param_equals: {ref} not set")
+            elif not _close(got, want, tol):
+                fails.append(f"param_equals: {ref} = {got!r}, want {want!r}")
+    if "param_default" in pred:
+        text = unescape_inf_str(patch_text)
+        for name, want in pred["param_default"].items():
+            m = re.search(r"param\s+\w+\s+" + re.escape(name) + r"\s*=\s*([-+0-9.eE]+)", text)
+            if not m:
+                fails.append(f"param_default: no `param ... {name} = ...`")
+            elif abs(float(m.group(1)) - float(want)) > float(pred.get("param_tol", 1e-3)):
+                fails.append(f"param_default: {name} = {m.group(1)}, want {want}")
+    if "has_wire" in pred:
+        parsed = parse_patch(patch_text)
+        by_id = {n.get("id"): n for n in parsed["nodes"]}
+        by_idx = {str(n["index"]): n for n in parsed["nodes"]}
+        def node_of(r: str) -> Dict[str, Any]:
+            return by_id.get(r) or by_idx.get(r) or {"type": "", "id": r}
+        for src_t, dst_t in pred["has_wire"]:
+            ok = any(
+                src_t.lower() in node_of(w["src"])["type"].lower() and dst_t.lower() in node_of(w["dst"])["type"].lower()
+                for w in parsed["wires"]
+            )
+            if not ok:
+                fails.append(f"has_wire: no wire {src_t} -> {dst_t}")
+    if "node_count_max" in pred:
+        n = len(parse_patch(patch_text)["nodes"])
+        if n > int(pred["node_count_max"]):
+            fails.append(f"node_count_max: {n} > {pred['node_count_max']}")
+
+    if audio_summary is not None:
+        if "max_onsets" in pred:
+            on = int(audio_summary.get("onset_count_estimate", 0) or 0)
+            if on > int(pred["max_onsets"]):
+                fails.append(f"max_onsets: got {on} > {pred['max_onsets']}")
+        if "rms_range" in pred:
+            lo, hi = pred["rms_range"]
+            vals = [float(x) for x in (audio_summary.get("rms_dbfs") or []) if isinstance(x, (int, float)) and math.isfinite(x)]
+            rms = max(vals) if vals else -120.0
+            if not (float(lo) <= rms <= float(hi)):
+                fails.append(f"rms_range: {rms:.1f} dBFS not in [{lo}, {hi}]")
+        if "bpm_range" in pred:
+            lo, hi = pred["bpm_range"]
+            bpm = audio_summary.get("bpm_estimate")
+            if not isinstance(bpm, (int, float)) or not (float(lo) <= float(bpm) <= float(hi)):
+                fails.append(f"bpm_range: got {bpm}, expected [{lo}, {hi}]")
+    elif any(k in pred for k in ("max_onsets", "rms_range", "bpm_range")):
+        fails.append("audio attribute check: no audio_summary")
+    return fails
+
+
 def _evaluate_predicates(
     patch_text: str,
     frame_stats: List[Dict[str, Any]],
     audio_summary: Optional[Dict[str, Any]],
     pixel_diff: float,
     predicates: Optional[Union[Dict[str, Any], Sequence[str]]],
+    attrs: Optional[Dict[str, Any]] = None,
 ) -> Tuple[bool, List[str]]:
     if not predicates:
         return True, []
@@ -498,6 +679,7 @@ def _evaluate_predicates(
         if not isinstance(band, (int, float)) or not (lo <= float(band) <= hi):
             failures.append(f"loudest_band_range: got {band}, expected [{lo}, {hi}]")
 
+    failures.extend(_attribute_failures(patch_text, audio_summary, attrs, pred_dict))
     return len(failures) == 0, failures
 
 
@@ -519,6 +701,7 @@ def verify_patch(
     compiled = False
     oracle_ok = True
     pixel_diff = 0.0
+    attrs: Dict[str, Any] = {}
 
     with tempfile.TemporaryDirectory(prefix="fc_oracle_") as tmpdir:
         tmp = Path(tmpdir)
@@ -554,6 +737,9 @@ def verify_patch(
                 files = rep_f.get("files", [])
                 if len(files) >= 2 and os.path.exists(files[0]) and os.path.exists(files[-1]):
                     pixel_diff = _png_pixel_diff(files[0], files[-1])
+                pred_keys = predicates if isinstance(predicates, (list, tuple, set)) else (predicates or {})
+                if files and os.path.exists(files[0]) and any(k in pred_keys for k in IMAGE_PREDICATES):
+                    attrs = image_attrs(files[0])
             else:
                 compiled = False
                 errors.extend(rep_f.get("errors", []))
@@ -581,7 +767,7 @@ def verify_patch(
 
         if compiled and predicates:
             oracle_ok, pred_failures = _evaluate_predicates(
-                patch_text, frame_stats, audio_summary, pixel_diff, predicates
+                patch_text, frame_stats, audio_summary, pixel_diff, predicates, attrs
             )
             for msg in pred_failures:
                 errors.append({"code": "E_ORACLE", "message": msg})
@@ -597,6 +783,7 @@ def verify_patch(
         "frame_stats": frame_stats,
         "audio_summary": audio_summary,
         "pixel_diff": round(pixel_diff, 5),
+        "image_attrs": attrs,
         "elapsed_ms": elapsed_ms,
     }
 
