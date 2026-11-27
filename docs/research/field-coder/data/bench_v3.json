@@ -21,6 +21,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": false,
    "want_audio": true,
    "split": "test"
@@ -44,6 +45,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": false,
    "want_audio": true,
    "split": "test"
@@ -66,6 +68,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": false,
    "want_audio": true,
    "split": "dev"
@@ -88,6 +91,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": false,
    "want_audio": true,
    "split": "test"
@@ -111,6 +115,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": false,
    "want_audio": true,
    "split": "test"
@@ -133,6 +138,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": false,
    "want_audio": true,
    "split": "test"
@@ -156,6 +162,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": false,
    "want_audio": true,
    "split": "dev"
@@ -179,6 +186,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": false,
    "want_audio": true,
    "split": "test"
@@ -205,6 +213,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": false,
    "want_audio": true,
    "split": "dev"
@@ -227,6 +236,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": false,
    "want_audio": true,
    "split": "test"
@@ -247,6 +257,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": false,
    "want_audio": true,
    "split": "test"
@@ -269,6 +280,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": false,
    "want_audio": true,
    "split": "test"
@@ -291,6 +303,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": false,
    "want_audio": true,
    "split": "test"
@@ -311,6 +324,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": false,
    "want_audio": true,
    "split": "test"
@@ -331,6 +345,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": false,
    "want_audio": true,
    "split": "test"
@@ -354,6 +369,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": false,
    "want_audio": true,
    "split": "test"
@@ -378,6 +394,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": false,
    "want_audio": true,
    "split": "test"
@@ -400,6 +417,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": false,
    "want_audio": true,
    "split": "dev"
@@ -424,6 +442,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": false,
    "want_audio": true,
    "split": "test"
@@ -448,6 +467,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": false,
    "want_audio": true,
    "split": "dev"
@@ -477,6 +497,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": false,
    "want_audio": true,
    "split": "dev"
@@ -499,6 +520,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": false,
    "want_audio": true,
    "split": "test"
@@ -522,6 +544,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": false,
    "want_audio": true,
    "split": "test"
@@ -545,6 +568,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": false,
    "want_audio": true,
    "split": "dev"
@@ -567,6 +591,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": false,
    "want_audio": true,
    "split": "dev"
@@ -591,6 +616,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -612,6 +638,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "dev"
@@ -633,6 +660,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -655,6 +683,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -679,6 +708,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "dev"
@@ -703,6 +733,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -728,6 +759,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -753,6 +785,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -780,6 +813,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "dev"
@@ -802,6 +836,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "dev"
@@ -824,6 +859,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -846,6 +882,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -868,6 +905,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "dev"
@@ -893,6 +931,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "dev"
@@ -915,6 +954,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -937,6 +977,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -959,6 +1000,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "dev"
@@ -981,6 +1023,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -1003,6 +1046,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -1025,6 +1069,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -1047,6 +1092,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -1069,6 +1115,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "dev"
@@ -1093,6 +1140,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -1118,6 +1166,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -1142,6 +1191,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -1164,6 +1214,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -1186,6 +1237,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -1211,6 +1263,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -1232,6 +1285,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -1254,6 +1308,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -1275,6 +1330,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "dev"
@@ -1294,6 +1350,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -1315,6 +1372,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -1339,6 +1397,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -1363,6 +1422,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -1388,6 +1448,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -1412,6 +1473,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "dev"
@@ -1436,6 +1498,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -1460,6 +1523,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -1484,6 +1548,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -1509,6 +1574,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "dev"
@@ -1533,6 +1599,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "dev"
@@ -1557,6 +1624,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -1581,6 +1649,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "dev"
@@ -1606,6 +1675,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -1630,6 +1700,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "dev"
@@ -1653,6 +1724,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -1674,6 +1746,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "dev"
@@ -1698,6 +1771,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -1722,6 +1796,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "dev"
@@ -1751,6 +1826,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -1777,6 +1853,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": false,
    "want_audio": true,
    "split": "dev"
@@ -1802,6 +1879,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -1832,6 +1910,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -1861,6 +1940,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": false,
    "want_audio": true,
    "split": "test"
@@ -1890,6 +1970,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "dev"
@@ -1920,6 +2001,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -1945,6 +2027,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -1974,6 +2057,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": false,
    "want_audio": true,
    "split": "test"
@@ -2007,6 +2091,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "dev"
@@ -2035,6 +2120,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -2069,6 +2155,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -2099,6 +2186,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -2132,6 +2220,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": false,
    "want_audio": true,
    "split": "test"
@@ -2161,6 +2250,7 @@
    },
    "start_patch": null,
    "source": "docs",
+   "context": null,
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -2181,6 +2271,9 @@
    },
    "start_patch": "infinite-patch 1\nnode 1 Source Shape\n  id shape\n  i shapeType Circle\n  f size 0.4\n  c fillColor 0.9 0.4 0.2\nend\nnode 2 Utility Output\n  id out\nend\ncable out 0 shape\n",
    "source": "docs",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source Shape\n  id shape\n  i shapeType Circle\n  f size 0.4\n  c fillColor 0.9 0.4 0.2\nend\nnode 2 Utility Output\n  id out\nend\ncable out 0 shape\n"
+   },
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -2200,6 +2293,9 @@
    },
    "start_patch": "infinite-patch 1\nnode 1 Source Shape\n  id shape\n  i shapeType Circle\n  f size 0.4\n  c fillColor 0.9 0.4 0.2\nend\nnode 2 Utility Output\n  id out\nend\ncable out 0 shape\n",
    "source": "docs",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source Shape\n  id shape\n  i shapeType Circle\n  f size 0.4\n  c fillColor 0.9 0.4 0.2\nend\nnode 2 Utility Output\n  id out\nend\ncable out 0 shape\n"
+   },
    "want_render": true,
    "want_audio": false,
    "split": "dev"
@@ -2226,6 +2322,9 @@
    },
    "start_patch": "infinite-patch 1\nnode 1 Source Shape\n  id shape\n  i shapeType Circle\n  f size 0.4\n  c fillColor 0.9 0.4 0.2\nend\nnode 2 Utility Output\n  id out\nend\ncable out 0 shape\n",
    "source": "docs",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source Shape\n  id shape\n  i shapeType Circle\n  f size 0.4\n  c fillColor 0.9 0.4 0.2\nend\nnode 2 Utility Output\n  id out\nend\ncable out 0 shape\n"
+   },
    "want_render": true,
    "want_audio": false,
    "split": "dev"
@@ -2252,6 +2351,9 @@
    },
    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Oscillator\n  id osc\n  f volume 0.6\nend\nnode 3 Utility Audio Out\n  id spk\nend\nnote osc 0 notes\naud spk 0 osc\n",
    "source": "docs",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Oscillator\n  id osc\n  f volume 0.6\nend\nnode 3 Utility Audio Out\n  id spk\nend\nnote osc 0 notes\naud spk 0 osc\n"
+   },
    "want_render": false,
    "want_audio": true,
    "split": "test"
@@ -2271,6 +2373,9 @@
    },
    "start_patch": "infinite-patch 1\nnode 1 Source Noise\n  id noise\n  f scale 6\nend\nnode 2 Effects gaussianblur\n  id blur\n  f uRadius 2\nend\nnode 3 Utility Output\n  id out\nend\ncable blur 0 noise\ncable out 0 blur\n",
    "source": "docs",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source Noise\n  id noise\n  f scale 6\nend\nnode 2 Effects gaussianblur\n  id blur\n  f uRadius 2\nend\nnode 3 Utility Output\n  id out\nend\ncable blur 0 noise\ncable out 0 blur\n"
+   },
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -2290,6 +2395,9 @@
    },
    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Oscillator\n  id osc\n  f volume 0.6\nend\nnode 3 Utility Audio Out\n  id spk\nend\nnote osc 0 notes\naud spk 0 osc\n",
    "source": "docs",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Oscillator\n  id osc\n  f volume 0.6\nend\nnode 3 Utility Audio Out\n  id spk\nend\nnote osc 0 notes\naud spk 0 osc\n"
+   },
    "want_render": false,
    "want_audio": true,
    "split": "dev"
@@ -2319,6 +2427,9 @@
    },
    "start_patch": "infinite-patch 1\nnode 1 Source Noise\n  id noise\n  f scale 6\nend\nnode 2 Effects gaussianblur\n  id blur\n  f uRadius 2\nend\nnode 3 Utility Output\n  id out\nend\ncable blur 0 noise\ncable out 0 blur\n",
    "source": "docs",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source Noise\n  id noise\n  f scale 6\nend\nnode 2 Effects gaussianblur\n  id blur\n  f uRadius 2\nend\nnode 3 Utility Output\n  id out\nend\ncable blur 0 noise\ncable out 0 blur\n"
+   },
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -2349,6 +2460,9 @@
    },
    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Oscillator\n  id osc\n  f volume 0.6\nend\nnode 3 Utility Audio Out\n  id spk\nend\nnote osc 0 notes\naud spk 0 osc\n",
    "source": "docs",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Oscillator\n  id osc\n  f volume 0.6\nend\nnode 3 Utility Audio Out\n  id spk\nend\nnote osc 0 notes\naud spk 0 osc\n"
+   },
    "want_render": false,
    "want_audio": true,
    "split": "dev"
@@ -2369,6 +2483,9 @@
    },
    "start_patch": "infinite-patch 1\nnode 1 Source Shape\n  id shape\n  i shapeType Circle\n  f size 0.4\n  c fillColor 0.9 0.4 0.2\nend\nnode 2 Utility Output\n  id out\nend\ncable out 0 shape\n",
    "source": "docs",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source Shape\n  id shape\n  i shapeType Circle\n  f size 0.4\n  c fillColor 0.9 0.4 0.2\nend\nnode 2 Utility Output\n  id out\nend\ncable out 0 shape\n"
+   },
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -2395,6 +2512,9 @@
    },
    "start_patch": "infinite-patch 1\nnode 1 Source Noise\n  id noise\n  f scale 6\nend\nnode 2 Effects gaussianblur\n  id blur\n  f uRadius 2\nend\nnode 3 Utility Output\n  id out\nend\ncable blur 0 noise\ncable out 0 blur\n",
    "source": "docs",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source Noise\n  id noise\n  f scale 6\nend\nnode 2 Effects gaussianblur\n  id blur\n  f uRadius 2\nend\nnode 3 Utility Output\n  id out\nend\ncable blur 0 noise\ncable out 0 blur\n"
+   },
    "want_render": true,
    "want_audio": false,
    "split": "dev"
@@ -2414,6 +2534,9 @@
    },
    "start_patch": "infinite-patch 1\nnode 1 Source Noise\n  id src\n  f scale 4\nend\nnode 2 Compositing threshold\n  id th\n  f uThreshold 0.248358339\nend\nnode 3 Compositing invert\n  id inv\nend\nnode 4 Effects bloom\n  id glow\n  f uThreshold 0.516157269\n  f uIntensity 0\nend\nnode 5 Compositing gradientmap\n  id grad\n  c uShadowColor 0.32235688 0.0793300569 0.808411241\n  c uHighlightColor 0.399999976 1 0.495327115\n  f uMix 0.558671832\nend\nnode 6 Utility Output\n  id out\nend\ncable th 0 src\ncable inv 0 th\ncable glow 0 inv\ncable grad 0 glow\ncable out 0 grad\n",
    "source": "owner:nov15",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source Noise\n  id src\n  f scale 4\nend\nnode 2 Compositing threshold\n  id th\n  f uThreshold 0.248358339\nend\nnode 3 Compositing invert\n  id inv\nend\nnode 4 Effects bloom\n  id glow\n  f uThreshold 0.516157269\n  f uIntensity 0\nend\nnode 5 Compositing gradientmap\n  id grad\n  c uShadowColor 0.32235688 0.0793300569 0.808411241\n  c uHighlightColor 0.399999976 1 0.495327115\n  f uMix 0.558671832\nend\nnode 6 Utility Output\n  id out\nend\ncable th 0 src\ncable inv 0 th\ncable glow 0 inv\ncable grad 0 glow\ncable out 0 grad\n"
+   },
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -2433,6 +2556,9 @@
    },
    "start_patch": "infinite-patch 1\nnode 1 Source Noise\n  id src\n  f scale 4\nend\nnode 2 Compositing threshold\n  id th\n  f uThreshold 0.248358339\nend\nnode 3 Compositing invert\n  id inv\nend\nnode 4 Effects bloom\n  id glow\n  f uThreshold 0.516157269\n  f uIntensity 0\nend\nnode 5 Compositing gradientmap\n  id grad\n  c uShadowColor 0.32235688 0.0793300569 0.808411241\n  c uHighlightColor 0.399999976 1 0.495327115\n  f uMix 0.558671832\nend\nnode 6 Utility Output\n  id out\nend\ncable th 0 src\ncable inv 0 th\ncable glow 0 inv\ncable grad 0 glow\ncable out 0 grad\n",
    "source": "owner:nov15",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source Noise\n  id src\n  f scale 4\nend\nnode 2 Compositing threshold\n  id th\n  f uThreshold 0.248358339\nend\nnode 3 Compositing invert\n  id inv\nend\nnode 4 Effects bloom\n  id glow\n  f uThreshold 0.516157269\n  f uIntensity 0\nend\nnode 5 Compositing gradientmap\n  id grad\n  c uShadowColor 0.32235688 0.0793300569 0.808411241\n  c uHighlightColor 0.399999976 1 0.495327115\n  f uMix 0.558671832\nend\nnode 6 Utility Output\n  id out\nend\ncable th 0 src\ncable inv 0 th\ncable glow 0 inv\ncable grad 0 glow\ncable out 0 grad\n"
+   },
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -2458,6 +2584,9 @@
    },
    "start_patch": "infinite-patch 1\nnode 1 Source Noise\n  id src\n  f scale 4\nend\nnode 2 Compositing threshold\n  id th\n  f uThreshold 0.248358339\nend\nnode 3 Compositing invert\n  id inv\nend\nnode 4 Effects bloom\n  id glow\n  f uThreshold 0.516157269\n  f uIntensity 0\nend\nnode 5 Compositing gradientmap\n  id grad\n  c uShadowColor 0.32235688 0.0793300569 0.808411241\n  c uHighlightColor 0.399999976 1 0.495327115\n  f uMix 0.558671832\nend\nnode 6 Utility Output\n  id out\nend\ncable th 0 src\ncable inv 0 th\ncable glow 0 inv\ncable grad 0 glow\ncable out 0 grad\n",
    "source": "owner:nov15",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source Noise\n  id src\n  f scale 4\nend\nnode 2 Compositing threshold\n  id th\n  f uThreshold 0.248358339\nend\nnode 3 Compositing invert\n  id inv\nend\nnode 4 Effects bloom\n  id glow\n  f uThreshold 0.516157269\n  f uIntensity 0\nend\nnode 5 Compositing gradientmap\n  id grad\n  c uShadowColor 0.32235688 0.0793300569 0.808411241\n  c uHighlightColor 0.399999976 1 0.495327115\n  f uMix 0.558671832\nend\nnode 6 Utility Output\n  id out\nend\ncable th 0 src\ncable inv 0 th\ncable glow 0 inv\ncable grad 0 glow\ncable out 0 grad\n"
+   },
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -2481,6 +2610,9 @@
    },
    "start_patch": "infinite-patch 1\nnode 1 Source Noise\n  id src\n  f scale 4\nend\nnode 2 Compositing threshold\n  id th\n  f uThreshold 0.248358339\nend\nnode 3 Compositing invert\n  id inv\nend\nnode 4 Effects bloom\n  id glow\n  f uThreshold 0.516157269\n  f uIntensity 0\nend\nnode 5 Compositing gradientmap\n  id grad\n  c uShadowColor 0.32235688 0.0793300569 0.808411241\n  c uHighlightColor 0.399999976 1 0.495327115\n  f uMix 0.558671832\nend\nnode 6 Utility Output\n  id out\nend\ncable th 0 src\ncable inv 0 th\ncable glow 0 inv\ncable grad 0 glow\ncable out 0 grad\n",
    "source": "owner:nov15",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source Noise\n  id src\n  f scale 4\nend\nnode 2 Compositing threshold\n  id th\n  f uThreshold 0.248358339\nend\nnode 3 Compositing invert\n  id inv\nend\nnode 4 Effects bloom\n  id glow\n  f uThreshold 0.516157269\n  f uIntensity 0\nend\nnode 5 Compositing gradientmap\n  id grad\n  c uShadowColor 0.32235688 0.0793300569 0.808411241\n  c uHighlightColor 0.399999976 1 0.495327115\n  f uMix 0.558671832\nend\nnode 6 Utility Output\n  id out\nend\ncable th 0 src\ncable inv 0 th\ncable glow 0 inv\ncable grad 0 glow\ncable out 0 grad\n"
+   },
    "want_render": true,
    "want_audio": false,
    "split": "dev"
@@ -2500,6 +2632,9 @@
    },
    "start_patch": "infinite-patch 1\nnode 1 Source Shape\n  id flower\n  i shapeType Star\n  f size 0.6\n  c fillColor 0.35 0.45 0.95\nend\nnode 2 Effects lensdistortion\n  id lens\n  f uBarrel -0.184678048\n  f uChroma 2.75963283\nend\nnode 3 Compositing dither\n  id dith\n  f uMode 3\n  f uLevels 2.62907505\nend\nnode 4 Utility Output\n  id out\nend\ncable lens 0 flower\ncable dith 0 lens\ncable out 0 dith\n",
    "source": "owner:nov15",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source Shape\n  id flower\n  i shapeType Star\n  f size 0.6\n  c fillColor 0.35 0.45 0.95\nend\nnode 2 Effects lensdistortion\n  id lens\n  f uBarrel -0.184678048\n  f uChroma 2.75963283\nend\nnode 3 Compositing dither\n  id dith\n  f uMode 3\n  f uLevels 2.62907505\nend\nnode 4 Utility Output\n  id out\nend\ncable lens 0 flower\ncable dith 0 lens\ncable out 0 dith\n"
+   },
    "want_render": true,
    "want_audio": false,
    "split": "dev"
@@ -2520,6 +2655,9 @@
    },
    "start_patch": "infinite-patch 1\nnode 1 Source Shape\n  id flower\n  i shapeType Star\n  f size 0.6\n  c fillColor 0.35 0.45 0.95\nend\nnode 2 Effects lensdistortion\n  id lens\n  f uBarrel -0.184678048\n  f uChroma 2.75963283\nend\nnode 3 Compositing dither\n  id dith\n  f uMode 3\n  f uLevels 2.62907505\nend\nnode 4 Utility Output\n  id out\nend\ncable lens 0 flower\ncable dith 0 lens\ncable out 0 dith\n",
    "source": "owner:nov15",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source Shape\n  id flower\n  i shapeType Star\n  f size 0.6\n  c fillColor 0.35 0.45 0.95\nend\nnode 2 Effects lensdistortion\n  id lens\n  f uBarrel -0.184678048\n  f uChroma 2.75963283\nend\nnode 3 Compositing dither\n  id dith\n  f uMode 3\n  f uLevels 2.62907505\nend\nnode 4 Utility Output\n  id out\nend\ncable lens 0 flower\ncable dith 0 lens\ncable out 0 dith\n"
+   },
    "want_render": true,
    "want_audio": false,
    "split": "dev"
@@ -2540,6 +2678,9 @@
    },
    "start_patch": "infinite-patch 1\nnode 1 Source Shape\n  id flower\n  i shapeType Star\n  f size 0.6\n  c fillColor 0.35 0.45 0.95\nend\nnode 2 Effects lensdistortion\n  id lens\n  f uBarrel -0.184678048\n  f uChroma 2.75963283\nend\nnode 3 Compositing dither\n  id dith\n  f uMode 3\n  f uLevels 2.62907505\nend\nnode 4 Utility Output\n  id out\nend\ncable lens 0 flower\ncable dith 0 lens\ncable out 0 dith\n",
    "source": "owner:nov15",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source Shape\n  id flower\n  i shapeType Star\n  f size 0.6\n  c fillColor 0.35 0.45 0.95\nend\nnode 2 Effects lensdistortion\n  id lens\n  f uBarrel -0.184678048\n  f uChroma 2.75963283\nend\nnode 3 Compositing dither\n  id dith\n  f uMode 3\n  f uLevels 2.62907505\nend\nnode 4 Utility Output\n  id out\nend\ncable lens 0 flower\ncable dith 0 lens\ncable out 0 dith\n"
+   },
    "want_render": true,
    "want_audio": false,
    "split": "dev"
@@ -2569,6 +2710,9 @@
    },
    "start_patch": "infinite-patch 1\nnode 1 Source Shape\n  id flower\n  i shapeType Star\n  f size 0.6\n  c fillColor 0.35 0.45 0.95\nend\nnode 2 Effects lensdistortion\n  id lens\n  f uBarrel -0.184678048\n  f uChroma 2.75963283\nend\nnode 3 Compositing dither\n  id dith\n  f uMode 3\n  f uLevels 2.62907505\nend\nnode 4 Utility Output\n  id out\nend\ncable lens 0 flower\ncable dith 0 lens\ncable out 0 dith\n",
    "source": "owner:nov15",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source Shape\n  id flower\n  i shapeType Star\n  f size 0.6\n  c fillColor 0.35 0.45 0.95\nend\nnode 2 Effects lensdistortion\n  id lens\n  f uBarrel -0.184678048\n  f uChroma 2.75963283\nend\nnode 3 Compositing dither\n  id dith\n  f uMode 3\n  f uLevels 2.62907505\nend\nnode 4 Utility Output\n  id out\nend\ncable lens 0 flower\ncable dith 0 lens\ncable out 0 dith\n"
+   },
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -2588,6 +2732,9 @@
    },
    "start_patch": "infinite-patch 1\nnode 1 Source FieldPixel\n  id field\n  s code col = vec3(uv.x, uv.y, 0.5);\nend\nnode 2 Effects gaussianblur\n  id blur\n  f uRadius 4.30000019\nend\nnode 3 Effects bloom\n  id glow\n  f uIntensity 3.6400001\nend\nnode 4 Utility Output\n  id out\nend\ncable blur 0 field\ncable glow 0 blur\ncable out 0 glow\n",
    "source": "owner:nov25",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source FieldPixel\n  id field\n  s code col = vec3(uv.x, uv.y, 0.5);\nend\nnode 2 Effects gaussianblur\n  id blur\n  f uRadius 4.30000019\nend\nnode 3 Effects bloom\n  id glow\n  f uIntensity 3.6400001\nend\nnode 4 Utility Output\n  id out\nend\ncable blur 0 field\ncable glow 0 blur\ncable out 0 glow\n"
+   },
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -2609,6 +2756,9 @@
    },
    "start_patch": "infinite-patch 1\nnode 1 Source FieldPixel\n  id field\n  s code col = vec3(uv.x, uv.y, 0.5);\nend\nnode 2 Effects gaussianblur\n  id blur\n  f uRadius 4.30000019\nend\nnode 3 Effects bloom\n  id glow\n  f uIntensity 3.6400001\nend\nnode 4 Utility Output\n  id out\nend\ncable blur 0 field\ncable glow 0 blur\ncable out 0 glow\n",
    "source": "owner:nov25",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source FieldPixel\n  id field\n  s code col = vec3(uv.x, uv.y, 0.5);\nend\nnode 2 Effects gaussianblur\n  id blur\n  f uRadius 4.30000019\nend\nnode 3 Effects bloom\n  id glow\n  f uIntensity 3.6400001\nend\nnode 4 Utility Output\n  id out\nend\ncable blur 0 field\ncable glow 0 blur\ncable out 0 glow\n"
+   },
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -2628,6 +2778,9 @@
    },
    "start_patch": "infinite-patch 1\nnode 1 Source FieldPixel\n  id field\n  s code col = vec3(uv.x, uv.y, 0.5);\nend\nnode 2 Effects gaussianblur\n  id blur\n  f uRadius 4.30000019\nend\nnode 3 Effects bloom\n  id glow\n  f uIntensity 3.6400001\nend\nnode 4 Utility Output\n  id out\nend\ncable blur 0 field\ncable glow 0 blur\ncable out 0 glow\n",
    "source": "owner:nov25",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source FieldPixel\n  id field\n  s code col = vec3(uv.x, uv.y, 0.5);\nend\nnode 2 Effects gaussianblur\n  id blur\n  f uRadius 4.30000019\nend\nnode 3 Effects bloom\n  id glow\n  f uIntensity 3.6400001\nend\nnode 4 Utility Output\n  id out\nend\ncable blur 0 field\ncable glow 0 blur\ncable out 0 glow\n"
+   },
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -2654,6 +2807,9 @@
    },
    "start_patch": "infinite-patch 1\nnode 1 Source FieldPixel\n  id field\n  s code col = vec3(uv.x, uv.y, 0.5);\nend\nnode 2 Effects gaussianblur\n  id blur\n  f uRadius 4.30000019\nend\nnode 3 Effects bloom\n  id glow\n  f uIntensity 3.6400001\nend\nnode 4 Utility Output\n  id out\nend\ncable blur 0 field\ncable glow 0 blur\ncable out 0 glow\n",
    "source": "owner:nov25",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source FieldPixel\n  id field\n  s code col = vec3(uv.x, uv.y, 0.5);\nend\nnode 2 Effects gaussianblur\n  id blur\n  f uRadius 4.30000019\nend\nnode 3 Effects bloom\n  id glow\n  f uIntensity 3.6400001\nend\nnode 4 Utility Output\n  id out\nend\ncable blur 0 field\ncable glow 0 blur\ncable out 0 glow\n"
+   },
    "want_render": true,
    "want_audio": false,
    "split": "test"
@@ -2673,6 +2829,9 @@
    },
    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Notes Note Filter\n  id filt\n  i scale 13\n  f chance 50\nend\nnode 3 Notes Note Stack\n  id stack\n  i semi0 -12\n  b enabled0 1\n  i semi1 7\n  b enabled1 1\nend\nnode 4 Synths String\n  id str\n  i exciter 2\n  f position 0.275999367\n  f tone 0.649999976\n  f decay 0.991777062\n  f body 0.699999988\nend\nnode 5 AudioEffects Reverb\n  id verb\n  f mix 0.744999588\n  f size 0.754999757\n  f decay 4.92271471\n  f analog 1\nend\nnode 6 Utility Audio Out\n  id spk\nend\nnote filt 0 notes\nnote stack 0 filt\nnote str 0 stack\naud verb 0 str\naud spk 0 verb\n",
    "source": "owner:nov7",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Notes Note Filter\n  id filt\n  i scale 13\n  f chance 50\nend\nnode 3 Notes Note Stack\n  id stack\n  i semi0 -12\n  b enabled0 1\n  i semi1 7\n  b enabled1 1\nend\nnode 4 Synths String\n  id str\n  i exciter 2\n  f position 0.275999367\n  f tone 0.649999976\n  f decay 0.991777062\n  f body 0.699999988\nend\nnode 5 AudioEffects Reverb\n  id verb\n  f mix 0.744999588\n  f size 0.754999757\n  f decay 4.92271471\n  f analog 1\nend\nnode 6 Utility Audio Out\n  id spk\nend\nnote filt 0 notes\nnote stack 0 filt\nnote str 0 stack\naud verb 0 str\naud spk 0 verb\n"
+   },
    "want_render": false,
    "want_audio": true,
    "split": "test"
@@ -2692,6 +2851,9 @@
    },
    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Notes Note Filter\n  id filt\n  i scale 13\n  f chance 50\nend\nnode 3 Notes Note Stack\n  id stack\n  i semi0 -12\n  b enabled0 1\n  i semi1 7\n  b enabled1 1\nend\nnode 4 Synths String\n  id str\n  i exciter 2\n  f position 0.275999367\n  f tone 0.649999976\n  f decay 0.991777062\n  f body 0.699999988\nend\nnode 5 AudioEffects Reverb\n  id verb\n  f mix 0.744999588\n  f size 0.754999757\n  f decay 4.92271471\n  f analog 1\nend\nnode 6 Utility Audio Out\n  id spk\nend\nnote filt 0 notes\nnote stack 0 filt\nnote str 0 stack\naud verb 0 str\naud spk 0 verb\n",
    "source": "owner:nov7",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Notes Note Filter\n  id filt\n  i scale 13\n  f chance 50\nend\nnode 3 Notes Note Stack\n  id stack\n  i semi0 -12\n  b enabled0 1\n  i semi1 7\n  b enabled1 1\nend\nnode 4 Synths String\n  id str\n  i exciter 2\n  f position 0.275999367\n  f tone 0.649999976\n  f decay 0.991777062\n  f body 0.699999988\nend\nnode 5 AudioEffects Reverb\n  id verb\n  f mix 0.744999588\n  f size 0.754999757\n  f decay 4.92271471\n  f analog 1\nend\nnode 6 Utility Audio Out\n  id spk\nend\nnote filt 0 notes\nnote stack 0 filt\nnote str 0 stack\naud verb 0 str\naud spk 0 verb\n"
+   },
    "want_render": false,
    "want_audio": true,
    "split": "dev"
@@ -2712,6 +2874,9 @@
    },
    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Notes Note Filter\n  id filt\n  i scale 13\n  f chance 50\nend\nnode 3 Notes Note Stack\n  id stack\n  i semi0 -12\n  b enabled0 1\n  i semi1 7\n  b enabled1 1\nend\nnode 4 Synths String\n  id str\n  i exciter 2\n  f position 0.275999367\n  f tone 0.649999976\n  f decay 0.991777062\n  f body 0.699999988\nend\nnode 5 AudioEffects Reverb\n  id verb\n  f mix 0.744999588\n  f size 0.754999757\n  f decay 4.92271471\n  f analog 1\nend\nnode 6 Utility Audio Out\n  id spk\nend\nnote filt 0 notes\nnote stack 0 filt\nnote str 0 stack\naud verb 0 str\naud spk 0 verb\n",
    "source": "owner:nov7",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Notes Note Filter\n  id filt\n  i scale 13\n  f chance 50\nend\nnode 3 Notes Note Stack\n  id stack\n  i semi0 -12\n  b enabled0 1\n  i semi1 7\n  b enabled1 1\nend\nnode 4 Synths String\n  id str\n  i exciter 2\n  f position 0.275999367\n  f tone 0.649999976\n  f decay 0.991777062\n  f body 0.699999988\nend\nnode 5 AudioEffects Reverb\n  id verb\n  f mix 0.744999588\n  f size 0.754999757\n  f decay 4.92271471\n  f analog 1\nend\nnode 6 Utility Audio Out\n  id spk\nend\nnote filt 0 notes\nnote stack 0 filt\nnote str 0 stack\naud verb 0 str\naud spk 0 verb\n"
+   },
    "want_render": false,
    "want_audio": true,
    "split": "test"
@@ -2738,6 +2903,9 @@
    },
    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Notes Note Filter\n  id filt\n  i scale 13\n  f chance 50\nend\nnode 3 Notes Note Stack\n  id stack\n  i semi0 -12\n  b enabled0 1\n  i semi1 7\n  b enabled1 1\nend\nnode 4 Synths String\n  id str\n  i exciter 2\n  f position 0.275999367\n  f tone 0.649999976\n  f decay 0.991777062\n  f body 0.699999988\nend\nnode 5 AudioEffects Reverb\n  id verb\n  f mix 0.744999588\n  f size 0.754999757\n  f decay 4.92271471\n  f analog 1\nend\nnode 6 Utility Audio Out\n  id spk\nend\nnote filt 0 notes\nnote stack 0 filt\nnote str 0 stack\naud verb 0 str\naud spk 0 verb\n",
    "source": "owner:nov7",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Notes Note Filter\n  id filt\n  i scale 13\n  f chance 50\nend\nnode 3 Notes Note Stack\n  id stack\n  i semi0 -12\n  b enabled0 1\n  i semi1 7\n  b enabled1 1\nend\nnode 4 Synths String\n  id str\n  i exciter 2\n  f position 0.275999367\n  f tone 0.649999976\n  f decay 0.991777062\n  f body 0.699999988\nend\nnode 5 AudioEffects Reverb\n  id verb\n  f mix 0.744999588\n  f size 0.754999757\n  f decay 4.92271471\n  f analog 1\nend\nnode 6 Utility Audio Out\n  id spk\nend\nnote filt 0 notes\nnote stack 0 filt\nnote str 0 stack\naud verb 0 str\naud spk 0 verb\n"
+   },
    "want_render": false,
    "want_audio": true,
    "split": "dev"
@@ -2757,6 +2925,9 @@
    },
    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Piano\n  id piano\n  f volume 0.800000012\nend\nnode 3 AudioEffects Delay\n  id dly\n  f mix 0.400000006\n  f bounce 1\n  f rateDiv 6\n  f feedback 70\n  f tone -0.400000006\nend\nnode 4 AudioEffects Reverb\n  id room\n  f mix 0.400000006\n  f size 1\n  f decay 8\n  f damping 0.25\n  f predelay 60\nend\nnode 5 Utility Audio Out\n  id spk\nend\nnote piano 0 notes\naud dly 0 piano\naud room 0 dly\naud spk 0 room\n",
    "source": "owner:nov7",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Piano\n  id piano\n  f volume 0.800000012\nend\nnode 3 AudioEffects Delay\n  id dly\n  f mix 0.400000006\n  f bounce 1\n  f rateDiv 6\n  f feedback 70\n  f tone -0.400000006\nend\nnode 4 AudioEffects Reverb\n  id room\n  f mix 0.400000006\n  f size 1\n  f decay 8\n  f damping 0.25\n  f predelay 60\nend\nnode 5 Utility Audio Out\n  id spk\nend\nnote piano 0 notes\naud dly 0 piano\naud room 0 dly\naud spk 0 room\n"
+   },
    "want_render": false,
    "want_audio": true,
    "split": "dev"
@@ -2777,6 +2948,9 @@
    },
    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Piano\n  id piano\n  f volume 0.800000012\nend\nnode 3 AudioEffects Delay\n  id dly\n  f mix 0.400000006\n  f bounce 1\n  f rateDiv 6\n  f feedback 70\n  f tone -0.400000006\nend\nnode 4 AudioEffects Reverb\n  id room\n  f mix 0.400000006\n  f size 1\n  f decay 8\n  f damping 0.25\n  f predelay 60\nend\nnode 5 Utility Audio Out\n  id spk\nend\nnote piano 0 notes\naud dly 0 piano\naud room 0 dly\naud spk 0 room\n",
    "source": "owner:nov7",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Piano\n  id piano\n  f volume 0.800000012\nend\nnode 3 AudioEffects Delay\n  id dly\n  f mix 0.400000006\n  f bounce 1\n  f rateDiv 6\n  f feedback 70\n  f tone -0.400000006\nend\nnode 4 AudioEffects Reverb\n  id room\n  f mix 0.400000006\n  f size 1\n  f decay 8\n  f damping 0.25\n  f predelay 60\nend\nnode 5 Utility Audio Out\n  id spk\nend\nnote piano 0 notes\naud dly 0 piano\naud room 0 dly\naud spk 0 room\n"
+   },
    "want_render": false,
    "want_audio": true,
    "split": "test"
@@ -2800,6 +2974,9 @@
    },
    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Piano\n  id piano\n  f volume 0.800000012\nend\nnode 3 AudioEffects Delay\n  id dly\n  f mix 0.400000006\n  f bounce 1\n  f rateDiv 6\n  f feedback 70\n  f tone -0.400000006\nend\nnode 4 AudioEffects Reverb\n  id room\n  f mix 0.400000006\n  f size 1\n  f decay 8\n  f damping 0.25\n  f predelay 60\nend\nnode 5 Utility Audio Out\n  id spk\nend\nnote piano 0 notes\naud dly 0 piano\naud room 0 dly\naud spk 0 room\n",
    "source": "owner:nov7",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Piano\n  id piano\n  f volume 0.800000012\nend\nnode 3 AudioEffects Delay\n  id dly\n  f mix 0.400000006\n  f bounce 1\n  f rateDiv 6\n  f feedback 70\n  f tone -0.400000006\nend\nnode 4 AudioEffects Reverb\n  id room\n  f mix 0.400000006\n  f size 1\n  f decay 8\n  f damping 0.25\n  f predelay 60\nend\nnode 5 Utility Audio Out\n  id spk\nend\nnote piano 0 notes\naud dly 0 piano\naud room 0 dly\naud spk 0 room\n"
+   },
    "want_render": false,
    "want_audio": true,
    "split": "test"
@@ -2829,6 +3006,9 @@
    },
    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Piano\n  id piano\n  f volume 0.800000012\nend\nnode 3 AudioEffects Delay\n  id dly\n  f mix 0.400000006\n  f bounce 1\n  f rateDiv 6\n  f feedback 70\n  f tone -0.400000006\nend\nnode 4 AudioEffects Reverb\n  id room\n  f mix 0.400000006\n  f size 1\n  f decay 8\n  f damping 0.25\n  f predelay 60\nend\nnode 5 Utility Audio Out\n  id spk\nend\nnote piano 0 notes\naud dly 0 piano\naud room 0 dly\naud spk 0 room\n",
    "source": "owner:nov7",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Piano\n  id piano\n  f volume 0.800000012\nend\nnode 3 AudioEffects Delay\n  id dly\n  f mix 0.400000006\n  f bounce 1\n  f rateDiv 6\n  f feedback 70\n  f tone -0.400000006\nend\nnode 4 AudioEffects Reverb\n  id room\n  f mix 0.400000006\n  f size 1\n  f decay 8\n  f damping 0.25\n  f predelay 60\nend\nnode 5 Utility Audio Out\n  id spk\nend\nnote piano 0 notes\naud dly 0 piano\naud room 0 dly\naud spk 0 room\n"
+   },
    "want_render": false,
    "want_audio": true,
    "split": "test"

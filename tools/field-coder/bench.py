@@ -93,6 +93,8 @@ ARM_CONFIGS: Dict[str, Dict[str, Any]] = {
     "FC-Exec-fused-m46": {"model": DEFAULT_CODER_MODEL, "adapter": "hybrid", "rag": False, "repair": 1, "wsp": "hybrid", "prompt_mode": "hybrid", "schema_project": True, "gym_tune": False, "best_of": 1, "telemetry_refine": False, "honest": True, "budget_ms": 4000, "fast_check": True, "fused": "m46"},
     # Plan Block 1.5: full search (best-of 2, gym tune, 2 repairs, critique) on fast checks, uncapped and capped.
     "FC-Fast-Search": {"model": DEFAULT_CODER_MODEL, "adapter": "hybrid", "rag": False, "repair": 2, "wsp": "hybrid", "prompt_mode": "hybrid", "schema_project": True, "gym_tune": True, "best_of": 2, "telemetry_refine": True, "honest": True, "fast_check": True},
+    # Plan Block 2.4: free local reference, a 4.7x bigger coder with no adapter, same loop and checks, no time cap.
+    "Ref-7B": {"model": "mlx-community/Qwen2.5-Coder-7B-Instruct-4bit", "adapter": None, "rag": False, "repair": 1, "wsp": None, "prompt_mode": "domain", "schema_project": True, "gym_tune": False, "best_of": 1, "telemetry_refine": False, "honest": True, "fast_check": True},
     "FC-Fast-Search-6s": {"model": DEFAULT_CODER_MODEL, "adapter": "hybrid", "rag": False, "repair": 2, "wsp": "hybrid", "prompt_mode": "hybrid", "schema_project": True, "gym_tune": True, "best_of": 2, "telemetry_refine": True, "honest": True, "fast_check": True, "budget_ms": 6000},
 }
 
@@ -544,6 +546,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--out-dir", default=str(DATA_OUT_DIR), help="Directory for raw JSON + CSV outputs")
     parser.add_argument("--model", default=None, help="Override model ID")
     parser.add_argument("--adapter", default=None, help="Override adapter path")
+    parser.add_argument("--split", default=None, choices=["dev", "test"], help="bench_v3: run only this split")
     parser.add_argument("--limit", type=int, default=None, help="Evaluate only first N tasks")
     parser.add_argument("--bin", default=None, help="Path to Infinite binary")
     parser.add_argument("--mock", action="store_true", help="Run with mock model outputs (pipeline verification)")
@@ -553,7 +556,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     raw_bench = json.loads(bench_path.read_text(encoding="utf-8"))
     is_bench_v2 = isinstance(raw_bench, dict) and raw_bench.get("version") == "bench_v2_spec"
     file_prefix = "bench_v2_" if is_bench_v2 else ""
-    tasks = load_bench_tasks(bench_path, limit=args.limit)
+    if isinstance(raw_bench, dict) and raw_bench.get("version") == "bench_v3":
+        file_prefix = f"bench_v3_{args.split or 'all'}_"
+    tasks = load_bench_tasks(bench_path, limit=None)
+    if args.split:
+        tasks = [t for t in tasks if t.get("split") == args.split]
+    if args.limit:
+        tasks = tasks[: args.limit]
     out_dir = Path(args.out_dir)
 
     results: Dict[str, Dict[str, Any]] = {}

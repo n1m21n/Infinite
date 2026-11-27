@@ -214,6 +214,11 @@ def build_messages(
     if domain not in ("visual", "sound", "3d", "graph", "fix", "iterate", "unified", "inf", "patch", "propose"):
         if domain.lower() not in user_prompt.lower() and norm_kind not in user_prompt.lower():
             tagged_prompt = f"[{domain}] {user_prompt}"
+    elif domain in ("inf", "patch") and ".inf" not in user_prompt:
+        # The adapters learned graph requests as "Write an `.inf` patch ..."; plain wording drifts to Field code.
+        tagged_prompt = f"Write an `.inf` patch: {user_prompt}"
+    elif domain == "propose" and "propose" not in user_prompt.lower():
+        tagged_prompt = f"Return a JSON `propose` call array: {user_prompt}"
 
     prompts = _load_prompts_mod()
     if prompts is not None and hasattr(prompts, "build_chat_messages"):

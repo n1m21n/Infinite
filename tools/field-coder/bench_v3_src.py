@@ -30,6 +30,8 @@ def T(tid: str, area: str, kind: str, level: str, prompt: str, ref: str,
     TASKS.append({
         "id": f"v3_{tid}", "domain": area, "kind": kind, "level": level, "prompt": prompt,
         "reference": ref.strip("\n") + "\n", "predicates": c, "start_patch": start, "source": source,
+        # The engine shows the model the patch to edit through context, as in bench_v1.
+        "context": {"start_patch": start} if start else None,
     })
 
 
