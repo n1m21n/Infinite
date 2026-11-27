@@ -79,6 +79,13 @@ def test_saturation():
     assert _fails({"max_saturation": 0.2}, blue)
 
 
+def test_max_coloured_fraction():
+    grey = np.full((32, 32, 3), 0.6)
+    red = np.zeros((32, 32, 3)); red[..., 0] = 0.9
+    assert not _fails({"max_coloured_fraction": 0.05}, o.image_attrs(_png(grey)))
+    assert _fails({"max_coloured_fraction": 0.05}, o.image_attrs(_png(red)))
+
+
 def test_missing_picture_fails():
     assert _fails({"hue_range": [0, 360]}, None)
 
@@ -110,6 +117,25 @@ def test_audio_checks():
     assert _fails({"rms_range": [-40, -25]}, audio=au)
     assert _fails({"bpm_range": [80, 100]}, audio=au)
     assert _fails({"max_onsets": 2}, audio=None)
+
+
+def test_text_checks_read_code_not_wrapper():
+    wrapper = "infinite-patch 1\nnode 1 Source FieldPixel\n  s code col = vec3(1)\nend\n"
+    ok, f = o._evaluate_predicates(wrapper, [], None, 0.0, {"must_contain": ["FieldPixel"]}, None, "col = vec3(1)")
+    assert not ok and f
+    ok, _ = o._evaluate_predicates(wrapper, [], None, 0.0, {"must_contain": ["vec3"]}, None, "col = vec3(1)")
+    assert ok
+    ok, _ = o._evaluate_predicates(wrapper, [], None, 0.0, {"contains_any": ["abs", "vec3"]}, None, "col = vec3(1)")
+    assert ok
+    ok, _ = o._evaluate_predicates(wrapper, [], None, 0.0, {"contains_any": ["abs", "sign"]}, None, "col = vec3(1)")
+    assert not ok
+
+
+def test_propose_set_list_value():
+    start = "infinite-patch 1\nnode 1 Source Shape\n  id shape\nend\n"
+    out = o.apply_propose_calls(start, [{"method": "set", "params": {"node": "shape", "key": "fillColor", "value": [0.2, 0.9, 0.3]}}])
+    assert "fillColor 0.2 0.9 0.3" in out, out
+    assert "[" not in out
 
 
 if __name__ == "__main__":

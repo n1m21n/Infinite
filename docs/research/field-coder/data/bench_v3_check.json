@@ -1,0 +1,6828 @@
+{
+ "self_fail": [],
+ "too_loose": [],
+ "results": [
+  {
+   "task": "v3_snd_01",
+   "answer": "v3_snd_01",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -21.0,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_snd_01",
+   "answer": "v3_snd_06",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "rms_range: -13.0 dBFS not in [-36, -16]"
+   ],
+   "metrics": {
+    "rms": -13.0,
+    "onsets": 5,
+    "band": 1671
+   }
+  },
+  {
+   "task": "v3_snd_01",
+   "answer": "v3_snd_02",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "rms_range: -10.5 dBFS not in [-36, -16]"
+   ],
+   "metrics": {
+    "rms": -10.5,
+    "onsets": 5,
+    "band": 193
+   }
+  },
+  {
+   "task": "v3_snd_02",
+   "answer": "v3_snd_02",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -10.5,
+    "onsets": 5,
+    "band": 193
+   }
+  },
+  {
+   "task": "v3_snd_02",
+   "answer": "v3_snd_04",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "loudest_band_range: got 369, expected [40, 220]"
+   ],
+   "metrics": {
+    "rms": -18.3,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_snd_02",
+   "answer": "v3_snd_05",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "loudest_band_range: got 705, expected [40, 220]"
+   ],
+   "metrics": {
+    "rms": -13.0,
+    "onsets": 5,
+    "band": 705
+   }
+  },
+  {
+   "task": "v3_snd_03",
+   "answer": "v3_snd_03",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -11.6,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_snd_03",
+   "answer": "v3_snd_04",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_default: no `param ... width = ...`"
+   ],
+   "metrics": {
+    "rms": -18.3,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_snd_03",
+   "answer": "v3_snd_07",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_default: no `param ... width = ...`"
+   ],
+   "metrics": {
+    "rms": -30.5,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_snd_04",
+   "answer": "v3_snd_04",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -18.3,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_snd_04",
+   "answer": "v3_snd_03",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_default: no `param ... spread = ...`"
+   ],
+   "metrics": {
+    "rms": -11.6,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_snd_04",
+   "answer": "v3_snd_07",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_default: no `param ... spread = ...`"
+   ],
+   "metrics": {
+    "rms": -30.5,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_snd_05",
+   "answer": "v3_snd_05",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -13.0,
+    "onsets": 5,
+    "band": 705
+   }
+  },
+  {
+   "task": "v3_snd_05",
+   "answer": "v3_snd_02",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "loudest_band_range: got 193, expected [420, 1400]"
+   ],
+   "metrics": {
+    "rms": -10.5,
+    "onsets": 5,
+    "band": 193
+   }
+  },
+  {
+   "task": "v3_snd_05",
+   "answer": "v3_snd_03",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "loudest_band_range: got 369, expected [420, 1400]"
+   ],
+   "metrics": {
+    "rms": -11.6,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_snd_06",
+   "answer": "v3_snd_06",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -13.0,
+    "onsets": 5,
+    "band": 1671
+   }
+  },
+  {
+   "task": "v3_snd_06",
+   "answer": "v3_snd_02",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_default: no `param ... index = ...`"
+   ],
+   "metrics": {
+    "rms": -10.5,
+    "onsets": 5,
+    "band": 193
+   }
+  },
+  {
+   "task": "v3_snd_06",
+   "answer": "v3_snd_03",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_default: no `param ... index = ...`"
+   ],
+   "metrics": {
+    "rms": -11.6,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_snd_07",
+   "answer": "v3_snd_07",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -30.5,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_snd_07",
+   "answer": "v3_snd_06",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "rms_range: -13.0 dBFS not in [-40, -25]"
+   ],
+   "metrics": {
+    "rms": -13.0,
+    "onsets": 5,
+    "band": 1671
+   }
+  },
+  {
+   "task": "v3_snd_07",
+   "answer": "v3_snd_03",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "rms_range: -11.6 dBFS not in [-40, -25]"
+   ],
+   "metrics": {
+    "rms": -11.6,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_fx_01",
+   "answer": "v3_fx_01",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -31.0,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_fx_01",
+   "answer": "v3_fx_05",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "rms_range: -19.2 dBFS not in [-38, -25]"
+   ],
+   "metrics": {
+    "rms": -19.2,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_fx_01",
+   "answer": "v3_fx_06",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "rms_range: -17.4 dBFS not in [-38, -25]"
+   ],
+   "metrics": {
+    "rms": -17.4,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_fx_02",
+   "answer": "v3_fx_02",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -21.1,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_fx_02",
+   "answer": "v3_fx_05",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_default: no `param ... cutoff = ...`"
+   ],
+   "metrics": {
+    "rms": -19.2,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_fx_02",
+   "answer": "v3_fx_04",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_default: no `param ... cutoff = ...`"
+   ],
+   "metrics": {
+    "rms": -22.6,
+    "onsets": 9,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_fx_03",
+   "answer": "v3_fx_03",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -12.2,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_fx_03",
+   "answer": "v3_fx_02",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "must_contain violated: missing '0.3'"
+   ],
+   "metrics": {
+    "rms": -21.1,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_fx_03",
+   "answer": "v3_fx_05",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "must_contain violated: missing '0.3'"
+   ],
+   "metrics": {
+    "rms": -19.2,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_fx_04",
+   "answer": "v3_fx_04",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -22.6,
+    "onsets": 9,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_fx_04",
+   "answer": "v3_fx_02",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "min_onsets: got 5 < 7"
+   ],
+   "metrics": {
+    "rms": -21.1,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_fx_04",
+   "answer": "v3_fx_05",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "min_onsets: got 5 < 7"
+   ],
+   "metrics": {
+    "rms": -19.2,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_fx_05",
+   "answer": "v3_fx_05",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -19.2,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_fx_05",
+   "answer": "v3_fx_01",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_default: no `param ... mix = ...`"
+   ],
+   "metrics": {
+    "rms": -31.0,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_fx_05",
+   "answer": "v3_fx_03",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_default: no `param ... mix = ...`"
+   ],
+   "metrics": {
+    "rms": -12.2,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_fx_06",
+   "answer": "v3_fx_06",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -17.4,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_fx_06",
+   "answer": "v3_fx_01",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_default: no `param ... mix = ...`"
+   ],
+   "metrics": {
+    "rms": -31.0,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_fx_06",
+   "answer": "v3_fx_03",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_default: no `param ... mix = ...`"
+   ],
+   "metrics": {
+    "rms": -12.2,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_nt_01",
+   "answer": "v3_nt_01",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -27.3,
+    "onsets": 3,
+    "band": 239
+   }
+  },
+  {
+   "task": "v3_nt_01",
+   "answer": "v3_nt_05",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "max_onsets: got 6 > 4"
+   ],
+   "metrics": {
+    "rms": -23.3,
+    "onsets": 6,
+    "band": 239
+   }
+  },
+  {
+   "task": "v3_nt_01",
+   "answer": "v3_nt_02",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "max_onsets: got 9 > 4"
+   ],
+   "metrics": {
+    "rms": -28.1,
+    "onsets": 9,
+    "band": 239
+   }
+  },
+  {
+   "task": "v3_nt_02",
+   "answer": "v3_nt_02",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -28.1,
+    "onsets": 9,
+    "band": 239
+   }
+  },
+  {
+   "task": "v3_nt_02",
+   "answer": "v3_nt_06",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "min_onsets: got 2 < 6"
+   ],
+   "metrics": {
+    "rms": -29.3,
+    "onsets": 2,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_nt_02",
+   "answer": "v3_nt_03",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "min_onsets: got 5 < 6"
+   ],
+   "metrics": {
+    "rms": -27.1,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_nt_03",
+   "answer": "v3_nt_03",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -27.1,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_nt_03",
+   "answer": "v3_nt_06",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "must_contain violated: missing 'state'",
+    "min_onsets: got 2 < 3"
+   ],
+   "metrics": {
+    "rms": -29.3,
+    "onsets": 2,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_nt_03",
+   "answer": "v3_nt_01",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "must_contain violated: missing 'state'"
+   ],
+   "metrics": {
+    "rms": -27.3,
+    "onsets": 3,
+    "band": 239
+   }
+  },
+  {
+   "task": "v3_nt_04",
+   "answer": "v3_nt_04",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -49.8,
+    "onsets": 5,
+    "band": 239
+   }
+  },
+  {
+   "task": "v3_nt_04",
+   "answer": "v3_nt_03",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "rms_range: -27.1 dBFS not in [-60, -33]"
+   ],
+   "metrics": {
+    "rms": -27.1,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_nt_04",
+   "answer": "v3_nt_02",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "rms_range: -28.1 dBFS not in [-60, -33]"
+   ],
+   "metrics": {
+    "rms": -28.1,
+    "onsets": 9,
+    "band": 239
+   }
+  },
+  {
+   "task": "v3_nt_05",
+   "answer": "v3_nt_05",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -23.3,
+    "onsets": 6,
+    "band": 239
+   }
+  },
+  {
+   "task": "v3_nt_05",
+   "answer": "v3_nt_03",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_default: no `param ... hits = ...`"
+   ],
+   "metrics": {
+    "rms": -27.1,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_nt_05",
+   "answer": "v3_nt_01",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_default: no `param ... hits = ...`"
+   ],
+   "metrics": {
+    "rms": -27.3,
+    "onsets": 3,
+    "band": 239
+   }
+  },
+  {
+   "task": "v3_nt_06",
+   "answer": "v3_nt_06",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -29.3,
+    "onsets": 2,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_nt_06",
+   "answer": "v3_nt_05",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "must_contain violated: missing 'deg(2)'",
+    "must_contain violated: missing 'deg(4)'",
+    "max_onsets: got 6 > 3"
+   ],
+   "metrics": {
+    "rms": -23.3,
+    "onsets": 6,
+    "band": 239
+   }
+  },
+  {
+   "task": "v3_nt_06",
+   "answer": "v3_nt_04",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "must_contain violated: missing 'deg(2)'",
+    "must_contain violated: missing 'deg(4)'",
+    "max_onsets: got 5 > 3"
+   ],
+   "metrics": {
+    "rms": -49.8,
+    "onsets": 5,
+    "band": 239
+   }
+  },
+  {
+   "task": "v3_eq_01",
+   "answer": "v3_eq_01",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -17.8,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_eq_01",
+   "answer": "v3_eq_02",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "contains_any violated: none of ['abs', 'asin', 'acos']"
+   ],
+   "metrics": {
+    "rms": -13.0,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_eq_01",
+   "answer": "v3_eq_03",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "contains_any violated: none of ['abs', 'asin', 'acos']"
+   ],
+   "metrics": {
+    "rms": -17.1,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_eq_02",
+   "answer": "v3_eq_02",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -13.0,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_eq_02",
+   "answer": "v3_eq_05",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "contains_any violated: none of ['if(', 'if (', 'sign(', 'step(', '<', '>', 'floor(', 'round(']"
+   ],
+   "metrics": {
+    "rms": -15.4,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_eq_02",
+   "answer": "v3_eq_04",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "contains_any violated: none of ['if(', 'if (', 'sign(', 'step(', '<', '>', 'floor(', 'round(']"
+   ],
+   "metrics": {
+    "rms": -16.1,
+    "onsets": 5,
+    "band": 705
+   }
+  },
+  {
+   "task": "v3_eq_03",
+   "answer": "v3_eq_03",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -17.1,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_eq_03",
+   "answer": "v3_eq_05",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "must_contain violated: missing '4*pi'"
+   ],
+   "metrics": {
+    "rms": -15.4,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_eq_03",
+   "answer": "v3_eq_02",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "must_contain violated: missing '4*pi'"
+   ],
+   "metrics": {
+    "rms": -13.0,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_eq_04",
+   "answer": "v3_eq_04",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -16.1,
+    "onsets": 5,
+    "band": 705
+   }
+  },
+  {
+   "task": "v3_eq_04",
+   "answer": "v3_eq_01",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "loudest_band_range: got 369, expected [420, 1400]"
+   ],
+   "metrics": {
+    "rms": -17.8,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_eq_04",
+   "answer": "v3_eq_03",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "loudest_band_range: got 369, expected [420, 1400]"
+   ],
+   "metrics": {
+    "rms": -17.1,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_eq_05",
+   "answer": "v3_eq_05",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -15.4,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_eq_05",
+   "answer": "v3_eq_04",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "must_contain violated: missing '6*pi'",
+    "must_contain violated: missing '10*pi'"
+   ],
+   "metrics": {
+    "rms": -16.1,
+    "onsets": 5,
+    "band": 705
+   }
+  },
+  {
+   "task": "v3_eq_05",
+   "answer": "v3_eq_06",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "must_contain violated: missing '6*pi'",
+    "must_contain violated: missing '10*pi'"
+   ],
+   "metrics": {
+    "rms": -25.7,
+    "onsets": 5,
+    "band": 705
+   }
+  },
+  {
+   "task": "v3_eq_06",
+   "answer": "v3_eq_06",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -25.7,
+    "onsets": 5,
+    "band": 705
+   }
+  },
+  {
+   "task": "v3_eq_06",
+   "answer": "v3_eq_03",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "must_contain violated: missing 'a'"
+   ],
+   "metrics": {
+    "rms": -17.1,
+    "onsets": 5,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_eq_06",
+   "answer": "v3_eq_04",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "must_contain violated: missing 'a'"
+   ],
+   "metrics": {
+    "rms": -16.1,
+    "onsets": 5,
+    "band": 705
+   }
+  },
+  {
+   "task": "v3_px_01",
+   "answer": "v3_px_01",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 231.049,
+    "coverage": 0.0,
+    "coloured_fraction": 1.0,
+    "mean_saturation": 0.892,
+    "luma_top": 0.2,
+    "luma_bottom": 0.2,
+    "luma_left": 0.2,
+    "luma_right": 0.2,
+    "luma_centre": 0.2,
+    "luma_border": 0.2
+   }
+  },
+  {
+   "task": "v3_px_01",
+   "answer": "v3_px_10",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 0 not in [205, 250]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 0.0,
+    "coverage": 0.0,
+    "coloured_fraction": 1.0,
+    "mean_saturation": 0.943,
+    "luma_top": 0.232,
+    "luma_bottom": 0.232,
+    "luma_left": 0.232,
+    "luma_right": 0.232,
+    "luma_centre": 0.232,
+    "luma_border": 0.232
+   }
+  },
+  {
+   "task": "v3_px_01",
+   "answer": "v3_px_03",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: picture has no colour (coloured 0.000)"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "coverage": 0.802,
+    "coloured_fraction": 0.0,
+    "mean_saturation": 0.0,
+    "luma_top": 0.501,
+    "luma_bottom": 0.501,
+    "luma_left": 0.836,
+    "luma_right": 0.165,
+    "luma_centre": 0.509,
+    "luma_border": 0.5
+   }
+  },
+  {
+   "task": "v3_px_02",
+   "answer": "v3_px_02",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "coverage": 0.802,
+    "coloured_fraction": 0.0,
+    "mean_saturation": 0.0,
+    "luma_top": 0.836,
+    "luma_bottom": 0.165,
+    "luma_left": 0.501,
+    "luma_right": 0.501,
+    "luma_centre": 0.509,
+    "luma_border": 0.5
+   }
+  },
+  {
+   "task": "v3_px_02",
+   "answer": "v3_px_01",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "has_detail: luma range=0.0011 <= 0.04",
+    "brighter_side: top minus bottom luma = -0.000 < 0.05"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 231.049,
+    "coverage": 0.0,
+    "coloured_fraction": 1.0,
+    "mean_saturation": 0.892,
+    "luma_top": 0.2,
+    "luma_bottom": 0.2,
+    "luma_left": 0.2,
+    "luma_right": 0.2,
+    "luma_centre": 0.2,
+    "luma_border": 0.2
+   }
+  },
+  {
+   "task": "v3_px_02",
+   "answer": "v3_px_03",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "brighter_side: top minus bottom luma = 0.000 < 0.05"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "coverage": 0.802,
+    "coloured_fraction": 0.0,
+    "mean_saturation": 0.0,
+    "luma_top": 0.501,
+    "luma_bottom": 0.501,
+    "luma_left": 0.836,
+    "luma_right": 0.165,
+    "luma_centre": 0.509,
+    "luma_border": 0.5
+   }
+  },
+  {
+   "task": "v3_px_03",
+   "answer": "v3_px_03",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "coverage": 0.802,
+    "coloured_fraction": 0.0,
+    "mean_saturation": 0.0,
+    "luma_top": 0.501,
+    "luma_bottom": 0.501,
+    "luma_left": 0.836,
+    "luma_right": 0.165,
+    "luma_centre": 0.509,
+    "luma_border": 0.5
+   }
+  },
+  {
+   "task": "v3_px_03",
+   "answer": "v3_px_10",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "has_detail: luma range=0.0008 <= 0.04",
+    "brighter_side: left minus right luma = -0.000 < 0.05"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 0.0,
+    "coverage": 0.0,
+    "coloured_fraction": 1.0,
+    "mean_saturation": 0.943,
+    "luma_top": 0.232,
+    "luma_bottom": 0.232,
+    "luma_left": 0.232,
+    "luma_right": 0.232,
+    "luma_centre": 0.232,
+    "luma_border": 0.232
+   }
+  },
+  {
+   "task": "v3_px_03",
+   "answer": "v3_px_11",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "brighter_side: left minus right luma = -0.067 < 0.05"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 0.0,
+    "coverage": 0.104,
+    "coloured_fraction": 0.103,
+    "mean_saturation": 0.093,
+    "luma_top": 0.0,
+    "luma_bottom": 0.0,
+    "luma_left": 0.0,
+    "luma_right": 0.067,
+    "luma_centre": 0.049,
+    "luma_border": 0.01
+   }
+  },
+  {
+   "task": "v3_px_04",
+   "answer": "v3_px_04",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "coverage": 0.128,
+    "coloured_fraction": 0.0,
+    "mean_saturation": 0.0,
+    "luma_top": 0.003,
+    "luma_bottom": 0.003,
+    "luma_left": 0.003,
+    "luma_right": 0.003,
+    "luma_centre": 0.492,
+    "luma_border": 0.0
+   }
+  },
+  {
+   "task": "v3_px_04",
+   "answer": "v3_px_07",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "max_saturation: 0.776 > 0.15"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 274.28,
+    "coverage": 0.925,
+    "coloured_fraction": 0.762,
+    "mean_saturation": 0.776,
+    "luma_top": 0.14,
+    "luma_bottom": 0.14,
+    "luma_left": 0.14,
+    "luma_right": 0.14,
+    "luma_centre": 0.33,
+    "luma_border": 0.094
+   }
+  },
+  {
+   "task": "v3_px_04",
+   "answer": "v3_px_11",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "center_brighter: centre minus border luma = 0.039 < 0.05"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 0.0,
+    "coverage": 0.104,
+    "coloured_fraction": 0.103,
+    "mean_saturation": 0.093,
+    "luma_top": 0.0,
+    "luma_bottom": 0.0,
+    "luma_left": 0.0,
+    "luma_right": 0.067,
+    "luma_centre": 0.049,
+    "luma_border": 0.01
+   }
+  },
+  {
+   "task": "v3_px_05",
+   "answer": "v3_px_05",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 135.983,
+    "coverage": 1.0,
+    "coloured_fraction": 0.5,
+    "mean_saturation": 0.44,
+    "luma_top": 0.326,
+    "luma_bottom": 0.326,
+    "luma_left": 0.279,
+    "luma_right": 0.373,
+    "luma_centre": 0.341,
+    "luma_border": 0.326
+   }
+  },
+  {
+   "task": "v3_px_05",
+   "answer": "v3_px_04",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: picture has no colour (coloured 0.000)"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "coverage": 0.128,
+    "coloured_fraction": 0.0,
+    "mean_saturation": 0.0,
+    "luma_top": 0.003,
+    "luma_bottom": 0.003,
+    "luma_left": 0.003,
+    "luma_right": 0.003,
+    "luma_centre": 0.492,
+    "luma_border": 0.0
+   }
+  },
+  {
+   "task": "v3_px_05",
+   "answer": "v3_px_09",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "has_detail: luma range=0.0000 <= 0.04",
+    "hue_range: mean hue 0 not in [100, 160]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 0.0,
+    "coverage": 0.0,
+    "coloured_fraction": 1.0,
+    "mean_saturation": 1.0,
+    "luma_top": 0.213,
+    "luma_bottom": 0.213,
+    "luma_left": 0.213,
+    "luma_right": 0.213,
+    "luma_centre": 0.213,
+    "luma_border": 0.213
+   }
+  },
+  {
+   "task": "v3_px_06",
+   "answer": "v3_px_06",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 26.701,
+    "coverage": 0.938,
+    "coloured_fraction": 0.531,
+    "mean_saturation": 0.477,
+    "luma_top": 0.289,
+    "luma_bottom": 0.289,
+    "luma_left": 0.289,
+    "luma_right": 0.289,
+    "luma_centre": 0.289,
+    "luma_border": 0.289
+   }
+  },
+  {
+   "task": "v3_px_06",
+   "answer": "v3_px_09",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "has_detail: luma range=0.0000 <= 0.04",
+    "hue_range: mean hue 0 not in [15, 45]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 0.0,
+    "coverage": 0.0,
+    "coloured_fraction": 1.0,
+    "mean_saturation": 1.0,
+    "luma_top": 0.213,
+    "luma_bottom": 0.213,
+    "luma_left": 0.213,
+    "luma_right": 0.213,
+    "luma_centre": 0.213,
+    "luma_border": 0.213
+   }
+  },
+  {
+   "task": "v3_px_06",
+   "answer": "v3_px_03",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: picture has no colour (coloured 0.000)"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "coverage": 0.802,
+    "coloured_fraction": 0.0,
+    "mean_saturation": 0.0,
+    "luma_top": 0.501,
+    "luma_bottom": 0.501,
+    "luma_left": 0.836,
+    "luma_right": 0.165,
+    "luma_centre": 0.509,
+    "luma_border": 0.5
+   }
+  },
+  {
+   "task": "v3_px_07",
+   "answer": "v3_px_07",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 274.28,
+    "coverage": 0.925,
+    "coloured_fraction": 0.762,
+    "mean_saturation": 0.776,
+    "luma_top": 0.14,
+    "luma_bottom": 0.14,
+    "luma_left": 0.14,
+    "luma_right": 0.14,
+    "luma_centre": 0.33,
+    "luma_border": 0.094
+   }
+  },
+  {
+   "task": "v3_px_07",
+   "answer": "v3_px_11",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 0 not in [260, 300]",
+    "center_brighter: centre minus border luma = 0.039 < 0.05"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 0.0,
+    "coverage": 0.104,
+    "coloured_fraction": 0.103,
+    "mean_saturation": 0.093,
+    "luma_top": 0.0,
+    "luma_bottom": 0.0,
+    "luma_left": 0.0,
+    "luma_right": 0.067,
+    "luma_centre": 0.049,
+    "luma_border": 0.01
+   }
+  },
+  {
+   "task": "v3_px_07",
+   "answer": "v3_px_08",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 188 not in [260, 300]",
+    "center_brighter: centre minus border luma = -0.040 < 0.05"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 187.503,
+    "coverage": 0.774,
+    "coloured_fraction": 0.646,
+    "mean_saturation": 0.885,
+    "luma_top": 0.333,
+    "luma_bottom": 0.333,
+    "luma_left": 0.333,
+    "luma_right": 0.333,
+    "luma_centre": 0.287,
+    "luma_border": 0.327
+   }
+  },
+  {
+   "task": "v3_px_08",
+   "answer": "v3_px_08",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 187.503,
+    "coverage": 0.774,
+    "coloured_fraction": 0.646,
+    "mean_saturation": 0.885,
+    "luma_top": 0.333,
+    "luma_bottom": 0.333,
+    "luma_left": 0.333,
+    "luma_right": 0.333,
+    "luma_centre": 0.287,
+    "luma_border": 0.327
+   }
+  },
+  {
+   "task": "v3_px_08",
+   "answer": "v3_px_03",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "motion_changes: static frames (dluma=0.00000, drgb=0.00000, pdiff=0.00000)",
+    "hue_range: picture has no colour (coloured 0.000)"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "coverage": 0.802,
+    "coloured_fraction": 0.0,
+    "mean_saturation": 0.0,
+    "luma_top": 0.501,
+    "luma_bottom": 0.501,
+    "luma_left": 0.836,
+    "luma_right": 0.165,
+    "luma_centre": 0.509,
+    "luma_border": 0.5
+   }
+  },
+  {
+   "task": "v3_px_08",
+   "answer": "v3_px_12",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "motion_changes: static frames (dluma=0.00000, drgb=0.00000, pdiff=0.00000)",
+    "hue_range: picture has no colour (coloured 0.000)"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "coverage": 0.938,
+    "coloured_fraction": 0.0,
+    "mean_saturation": 0.0,
+    "luma_top": 0.5,
+    "luma_bottom": 0.5,
+    "luma_left": 0.5,
+    "luma_right": 0.5,
+    "luma_centre": 0.512,
+    "luma_border": 0.5
+   }
+  },
+  {
+   "task": "v3_px_09",
+   "answer": "v3_px_09",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 0.0,
+    "coverage": 0.0,
+    "coloured_fraction": 1.0,
+    "mean_saturation": 1.0,
+    "luma_top": 0.213,
+    "luma_bottom": 0.213,
+    "luma_left": 0.213,
+    "luma_right": 0.213,
+    "luma_centre": 0.213,
+    "luma_border": 0.213
+   }
+  },
+  {
+   "task": "v3_px_09",
+   "answer": "v3_px_10",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_default: no `param ... hue = ...`"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 0.0,
+    "coverage": 0.0,
+    "coloured_fraction": 1.0,
+    "mean_saturation": 0.943,
+    "luma_top": 0.232,
+    "luma_bottom": 0.232,
+    "luma_left": 0.232,
+    "luma_right": 0.232,
+    "luma_centre": 0.232,
+    "luma_border": 0.232
+   }
+  },
+  {
+   "task": "v3_px_09",
+   "answer": "v3_px_03",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: picture has no colour (coloured 0.000)",
+    "param_default: no `param ... hue = ...`"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "coverage": 0.802,
+    "coloured_fraction": 0.0,
+    "mean_saturation": 0.0,
+    "luma_top": 0.501,
+    "luma_bottom": 0.501,
+    "luma_left": 0.836,
+    "luma_right": 0.165,
+    "luma_centre": 0.509,
+    "luma_border": 0.5
+   }
+  },
+  {
+   "task": "v3_sk_01",
+   "answer": "v3_sk_01",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 53.452,
+    "coverage": 0.165,
+    "coloured_fraction": 0.165,
+    "mean_saturation": 0.148,
+    "luma_top": 0.03,
+    "luma_bottom": 0.03,
+    "luma_left": 0.03,
+    "luma_right": 0.03,
+    "luma_centre": 0.865,
+    "luma_border": 0.0
+   }
+  },
+  {
+   "task": "v3_sk_01",
+   "answer": "v3_sk_03",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: picture has no colour (coloured 0.000)",
+    "center_brighter: centre minus border luma = 0.016 < 0.05"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "coverage": 0.188,
+    "coloured_fraction": 0.0,
+    "mean_saturation": 0.0,
+    "luma_top": 0.107,
+    "luma_bottom": 0.107,
+    "luma_left": 0.118,
+    "luma_right": 0.118,
+    "luma_centre": 0.143,
+    "luma_border": 0.127
+   }
+  },
+  {
+   "task": "v3_sk_01",
+   "answer": "v3_sk_06",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 30 not in [45, 70]",
+    "center_brighter: centre minus border luma = -0.048 < 0.05"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 29.874,
+    "coverage": 0.149,
+    "coloured_fraction": 0.142,
+    "mean_saturation": 0.142,
+    "luma_top": 0.085,
+    "luma_bottom": 0.085,
+    "luma_left": 0.085,
+    "luma_right": 0.085,
+    "luma_centre": 0.0,
+    "luma_border": 0.048
+   }
+  },
+  {
+   "task": "v3_sk_02",
+   "answer": "v3_sk_02",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 0.0,
+    "coverage": 0.159,
+    "coloured_fraction": 0.158,
+    "mean_saturation": 0.144,
+    "luma_top": 0.112,
+    "luma_bottom": 0.0,
+    "luma_left": 0.009,
+    "luma_right": 0.009,
+    "luma_centre": 0.064,
+    "luma_border": 0.026
+   }
+  },
+  {
+   "task": "v3_sk_02",
+   "answer": "v3_sk_05",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 225 not in [345, 15]",
+    "brighter_side: top minus bottom luma = 0.000 < 0.05"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 224.998,
+    "coverage": 0.22,
+    "coloured_fraction": 0.21,
+    "mean_saturation": 0.187,
+    "luma_top": 0.088,
+    "luma_bottom": 0.088,
+    "luma_left": 0.088,
+    "luma_right": 0.088,
+    "luma_centre": 0.04,
+    "luma_border": 0.091
+   }
+  },
+  {
+   "task": "v3_sk_02",
+   "answer": "v3_sk_01",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 53 not in [345, 15]",
+    "brighter_side: top minus bottom luma = 0.000 < 0.05"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 53.452,
+    "coverage": 0.165,
+    "coloured_fraction": 0.165,
+    "mean_saturation": 0.148,
+    "luma_top": 0.03,
+    "luma_bottom": 0.03,
+    "luma_left": 0.03,
+    "luma_right": 0.03,
+    "luma_centre": 0.865,
+    "luma_border": 0.0
+   }
+  },
+  {
+   "task": "v3_sk_03",
+   "answer": "v3_sk_03",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "coverage": 0.188,
+    "coloured_fraction": 0.0,
+    "mean_saturation": 0.0,
+    "luma_top": 0.107,
+    "luma_bottom": 0.107,
+    "luma_left": 0.118,
+    "luma_right": 0.118,
+    "luma_centre": 0.143,
+    "luma_border": 0.127
+   }
+  },
+  {
+   "task": "v3_sk_03",
+   "answer": "v3_sk_04",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "max_coloured_fraction: 0.095 > 0.05 (picture should be white/grey)"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 128.715,
+    "coverage": 0.096,
+    "coloured_fraction": 0.095,
+    "mean_saturation": 0.075,
+    "luma_top": 0.027,
+    "luma_bottom": 0.027,
+    "luma_left": 0.217,
+    "luma_right": 0.02,
+    "luma_centre": 0.02,
+    "luma_border": 0.086
+   }
+  },
+  {
+   "task": "v3_sk_03",
+   "answer": "v3_sk_02",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "max_coloured_fraction: 0.158 > 0.05 (picture should be white/grey)"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 0.0,
+    "coverage": 0.159,
+    "coloured_fraction": 0.158,
+    "mean_saturation": 0.144,
+    "luma_top": 0.112,
+    "luma_bottom": 0.0,
+    "luma_left": 0.009,
+    "luma_right": 0.009,
+    "luma_centre": 0.064,
+    "luma_border": 0.026
+   }
+  },
+  {
+   "task": "v3_sk_04",
+   "answer": "v3_sk_04",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 128.715,
+    "coverage": 0.096,
+    "coloured_fraction": 0.095,
+    "mean_saturation": 0.075,
+    "luma_top": 0.027,
+    "luma_bottom": 0.027,
+    "luma_left": 0.217,
+    "luma_right": 0.02,
+    "luma_centre": 0.02,
+    "luma_border": 0.086
+   }
+  },
+  {
+   "task": "v3_sk_04",
+   "answer": "v3_sk_05",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "motion_changes: static frames (dluma=0.00000, drgb=0.00000, pdiff=0.00000)",
+    "hue_range: mean hue 225 not in [110, 150]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 224.998,
+    "coverage": 0.22,
+    "coloured_fraction": 0.21,
+    "mean_saturation": 0.187,
+    "luma_top": 0.088,
+    "luma_bottom": 0.088,
+    "luma_left": 0.088,
+    "luma_right": 0.088,
+    "luma_centre": 0.04,
+    "luma_border": 0.091
+   }
+  },
+  {
+   "task": "v3_sk_04",
+   "answer": "v3_sk_06",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 30 not in [110, 150]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 29.874,
+    "coverage": 0.149,
+    "coloured_fraction": 0.142,
+    "mean_saturation": 0.142,
+    "luma_top": 0.085,
+    "luma_bottom": 0.085,
+    "luma_left": 0.085,
+    "luma_right": 0.085,
+    "luma_centre": 0.0,
+    "luma_border": 0.048
+   }
+  },
+  {
+   "task": "v3_sk_05",
+   "answer": "v3_sk_05",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 224.998,
+    "coverage": 0.22,
+    "coloured_fraction": 0.21,
+    "mean_saturation": 0.187,
+    "luma_top": 0.088,
+    "luma_bottom": 0.088,
+    "luma_left": 0.088,
+    "luma_right": 0.088,
+    "luma_centre": 0.04,
+    "luma_border": 0.091
+   }
+  },
+  {
+   "task": "v3_sk_05",
+   "answer": "v3_sk_06",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 30 not in [210, 240]",
+    "coverage_range: 0.149 not in [0.15, 0.5]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 29.874,
+    "coverage": 0.149,
+    "coloured_fraction": 0.142,
+    "mean_saturation": 0.142,
+    "luma_top": 0.085,
+    "luma_bottom": 0.085,
+    "luma_left": 0.085,
+    "luma_right": 0.085,
+    "luma_centre": 0.0,
+    "luma_border": 0.048
+   }
+  },
+  {
+   "task": "v3_sk_05",
+   "answer": "v3_sk_02",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 0 not in [210, 240]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 0.0,
+    "coverage": 0.159,
+    "coloured_fraction": 0.158,
+    "mean_saturation": 0.144,
+    "luma_top": 0.112,
+    "luma_bottom": 0.0,
+    "luma_left": 0.009,
+    "luma_right": 0.009,
+    "luma_centre": 0.064,
+    "luma_border": 0.026
+   }
+  },
+  {
+   "task": "v3_sk_06",
+   "answer": "v3_sk_06",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 29.874,
+    "coverage": 0.149,
+    "coloured_fraction": 0.142,
+    "mean_saturation": 0.142,
+    "luma_top": 0.085,
+    "luma_bottom": 0.085,
+    "luma_left": 0.085,
+    "luma_right": 0.085,
+    "luma_centre": 0.0,
+    "luma_border": 0.048
+   }
+  },
+  {
+   "task": "v3_sk_06",
+   "answer": "v3_sk_04",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 129 not in [20, 45]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 128.715,
+    "coverage": 0.096,
+    "coloured_fraction": 0.095,
+    "mean_saturation": 0.075,
+    "luma_top": 0.027,
+    "luma_bottom": 0.027,
+    "luma_left": 0.217,
+    "luma_right": 0.02,
+    "luma_centre": 0.02,
+    "luma_border": 0.086
+   }
+  },
+  {
+   "task": "v3_sk_06",
+   "answer": "v3_sk_05",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "motion_changes: static frames (dluma=0.00000, drgb=0.00000, pdiff=0.00000)",
+    "hue_range: mean hue 225 not in [20, 45]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 224.998,
+    "coverage": 0.22,
+    "coloured_fraction": 0.21,
+    "mean_saturation": 0.187,
+    "luma_top": 0.088,
+    "luma_bottom": 0.088,
+    "luma_left": 0.088,
+    "luma_right": 0.088,
+    "luma_centre": 0.04,
+    "luma_border": 0.091
+   }
+  },
+  {
+   "task": "v3_fm_01",
+   "answer": "v3_fm_01",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 175.263,
+    "coverage": 0.288,
+    "coloured_fraction": 0.285,
+    "mean_saturation": 0.246,
+    "luma_top": 0.077,
+    "luma_bottom": 0.077,
+    "luma_left": 0.077,
+    "luma_right": 0.077,
+    "luma_centre": 0.568,
+    "luma_border": 0.0
+   }
+  },
+  {
+   "task": "v3_fm_01",
+   "answer": "v3_fm_04",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 0 not in [165, 185]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 0.0,
+    "coverage": 0.303,
+    "coloured_fraction": 0.297,
+    "mean_saturation": 0.277,
+    "luma_top": 0.039,
+    "luma_bottom": 0.039,
+    "luma_left": 0.039,
+    "luma_right": 0.039,
+    "luma_centre": 0.271,
+    "luma_border": 0.0
+   }
+  },
+  {
+   "task": "v3_fm_01",
+   "answer": "v3_fm_05",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 38 not in [165, 185]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 37.553,
+    "coverage": 0.668,
+    "coloured_fraction": 0.382,
+    "mean_saturation": 0.8,
+    "luma_top": 0.14,
+    "luma_bottom": 0.14,
+    "luma_left": 0.14,
+    "luma_right": 0.14,
+    "luma_centre": 0.448,
+    "luma_border": 0.104
+   }
+  },
+  {
+   "task": "v3_fm_02",
+   "answer": "v3_fm_02",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "coverage": 0.073,
+    "coloured_fraction": 0.0,
+    "mean_saturation": 0.0,
+    "luma_top": 0.045,
+    "luma_bottom": 0.045,
+    "luma_left": 0.045,
+    "luma_right": 0.045,
+    "luma_centre": 0.0,
+    "luma_border": 0.029
+   }
+  },
+  {
+   "task": "v3_fm_02",
+   "answer": "v3_fm_01",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "max_saturation: 0.246 > 0.15"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 175.263,
+    "coverage": 0.288,
+    "coloured_fraction": 0.285,
+    "mean_saturation": 0.246,
+    "luma_top": 0.077,
+    "luma_bottom": 0.077,
+    "luma_left": 0.077,
+    "luma_right": 0.077,
+    "luma_centre": 0.568,
+    "luma_border": 0.0
+   }
+  },
+  {
+   "task": "v3_fm_02",
+   "answer": "v3_fm_05",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "max_saturation: 0.800 > 0.15",
+    "coverage_range: 0.668 not in [0.02, 0.3]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 37.553,
+    "coverage": 0.668,
+    "coloured_fraction": 0.382,
+    "mean_saturation": 0.8,
+    "luma_top": 0.14,
+    "luma_bottom": 0.14,
+    "luma_left": 0.14,
+    "luma_right": 0.14,
+    "luma_centre": 0.448,
+    "luma_border": 0.104
+   }
+  },
+  {
+   "task": "v3_fm_03",
+   "answer": "v3_fm_03",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 307.491,
+    "coverage": 0.781,
+    "coloured_fraction": 0.727,
+    "mean_saturation": 0.889,
+    "luma_top": 0.161,
+    "luma_bottom": 0.161,
+    "luma_left": 0.268,
+    "luma_right": 0.053,
+    "luma_centre": 0.163,
+    "luma_border": 0.161
+   }
+  },
+  {
+   "task": "v3_fm_03",
+   "answer": "v3_fm_05",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 38 not in [290, 320]",
+    "brighter_side: left minus right luma = 0.000 < 0.05"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 37.553,
+    "coverage": 0.668,
+    "coloured_fraction": 0.382,
+    "mean_saturation": 0.8,
+    "luma_top": 0.14,
+    "luma_bottom": 0.14,
+    "luma_left": 0.14,
+    "luma_right": 0.14,
+    "luma_centre": 0.448,
+    "luma_border": 0.104
+   }
+  },
+  {
+   "task": "v3_fm_03",
+   "answer": "v3_fm_07",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 129 not in [290, 320]",
+    "brighter_side: left minus right luma = 0.000 < 0.05"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 128.569,
+    "coverage": 0.781,
+    "coloured_fraction": 0.727,
+    "mean_saturation": 0.78,
+    "luma_top": 0.593,
+    "luma_bottom": 0.117,
+    "luma_left": 0.355,
+    "luma_right": 0.355,
+    "luma_centre": 0.361,
+    "luma_border": 0.355
+   }
+  },
+  {
+   "task": "v3_fm_04",
+   "answer": "v3_fm_04",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 0.0,
+    "coverage": 0.303,
+    "coloured_fraction": 0.297,
+    "mean_saturation": 0.277,
+    "luma_top": 0.039,
+    "luma_bottom": 0.039,
+    "luma_left": 0.039,
+    "luma_right": 0.039,
+    "luma_centre": 0.271,
+    "luma_border": 0.0
+   }
+  },
+  {
+   "task": "v3_fm_04",
+   "answer": "v3_fm_01",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "motion_changes: static frames (dluma=0.00000, drgb=0.00000, pdiff=0.00000)",
+    "hue_range: mean hue 175 not in [350, 10]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 175.263,
+    "coverage": 0.288,
+    "coloured_fraction": 0.285,
+    "mean_saturation": 0.246,
+    "luma_top": 0.077,
+    "luma_bottom": 0.077,
+    "luma_left": 0.077,
+    "luma_right": 0.077,
+    "luma_centre": 0.568,
+    "luma_border": 0.0
+   }
+  },
+  {
+   "task": "v3_fm_04",
+   "answer": "v3_fm_05",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "motion_changes: static frames (dluma=0.00000, drgb=0.00000, pdiff=0.00000)",
+    "hue_range: mean hue 38 not in [350, 10]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 37.553,
+    "coverage": 0.668,
+    "coloured_fraction": 0.382,
+    "mean_saturation": 0.8,
+    "luma_top": 0.14,
+    "luma_bottom": 0.14,
+    "luma_left": 0.14,
+    "luma_right": 0.14,
+    "luma_centre": 0.448,
+    "luma_border": 0.104
+   }
+  },
+  {
+   "task": "v3_fm_05",
+   "answer": "v3_fm_05",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 37.553,
+    "coverage": 0.668,
+    "coloured_fraction": 0.382,
+    "mean_saturation": 0.8,
+    "luma_top": 0.14,
+    "luma_bottom": 0.14,
+    "luma_left": 0.14,
+    "luma_right": 0.14,
+    "luma_centre": 0.448,
+    "luma_border": 0.104
+   }
+  },
+  {
+   "task": "v3_fm_05",
+   "answer": "v3_fm_04",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 0 not in [30, 50]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 0.0,
+    "coverage": 0.303,
+    "coloured_fraction": 0.297,
+    "mean_saturation": 0.277,
+    "luma_top": 0.039,
+    "luma_bottom": 0.039,
+    "luma_left": 0.039,
+    "luma_right": 0.039,
+    "luma_centre": 0.271,
+    "luma_border": 0.0
+   }
+  },
+  {
+   "task": "v3_fm_05",
+   "answer": "v3_fm_07",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 129 not in [30, 50]",
+    "center_brighter: centre minus border luma = 0.006 < 0.05"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 128.569,
+    "coverage": 0.781,
+    "coloured_fraction": 0.727,
+    "mean_saturation": 0.78,
+    "luma_top": 0.593,
+    "luma_bottom": 0.117,
+    "luma_left": 0.355,
+    "luma_right": 0.355,
+    "luma_centre": 0.361,
+    "luma_border": 0.355
+   }
+  },
+  {
+   "task": "v3_fm_06",
+   "answer": "v3_fm_06",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 53.188,
+    "coverage": 0.25,
+    "coloured_fraction": 0.25,
+    "mean_saturation": 0.225,
+    "luma_top": 0.103,
+    "luma_bottom": 0.103,
+    "luma_left": 0.103,
+    "luma_right": 0.103,
+    "luma_centre": 0.862,
+    "luma_border": 0.0
+   }
+  },
+  {
+   "task": "v3_fm_06",
+   "answer": "v3_fm_07",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 129 not in [45, 70]",
+    "center_brighter: centre minus border luma = 0.006 < 0.05"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 128.569,
+    "coverage": 0.781,
+    "coloured_fraction": 0.727,
+    "mean_saturation": 0.78,
+    "luma_top": 0.593,
+    "luma_bottom": 0.117,
+    "luma_left": 0.355,
+    "luma_right": 0.355,
+    "luma_centre": 0.361,
+    "luma_border": 0.355
+   }
+  },
+  {
+   "task": "v3_fm_06",
+   "answer": "v3_fm_05",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 38 not in [45, 70]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 37.553,
+    "coverage": 0.668,
+    "coloured_fraction": 0.382,
+    "mean_saturation": 0.8,
+    "luma_top": 0.14,
+    "luma_bottom": 0.14,
+    "luma_left": 0.14,
+    "luma_right": 0.14,
+    "luma_centre": 0.448,
+    "luma_border": 0.104
+   }
+  },
+  {
+   "task": "v3_fm_07",
+   "answer": "v3_fm_07",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 128.569,
+    "coverage": 0.781,
+    "coloured_fraction": 0.727,
+    "mean_saturation": 0.78,
+    "luma_top": 0.593,
+    "luma_bottom": 0.117,
+    "luma_left": 0.355,
+    "luma_right": 0.355,
+    "luma_centre": 0.361,
+    "luma_border": 0.355
+   }
+  },
+  {
+   "task": "v3_fm_07",
+   "answer": "v3_fm_04",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 0 not in [110, 150]",
+    "brighter_side: top minus bottom luma = 0.000 < 0.05"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 0.0,
+    "coverage": 0.303,
+    "coloured_fraction": 0.297,
+    "mean_saturation": 0.277,
+    "luma_top": 0.039,
+    "luma_bottom": 0.039,
+    "luma_left": 0.039,
+    "luma_right": 0.039,
+    "luma_centre": 0.271,
+    "luma_border": 0.0
+   }
+  },
+  {
+   "task": "v3_fm_07",
+   "answer": "v3_fm_03",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 307 not in [110, 150]",
+    "brighter_side: top minus bottom luma = 0.000 < 0.05"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 307.491,
+    "coverage": 0.781,
+    "coloured_fraction": 0.727,
+    "mean_saturation": 0.889,
+    "luma_top": 0.161,
+    "luma_bottom": 0.161,
+    "luma_left": 0.268,
+    "luma_right": 0.053,
+    "luma_centre": 0.163,
+    "luma_border": 0.161
+   }
+  },
+  {
+   "task": "v3_px_10",
+   "answer": "v3_px_10",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 0.0,
+    "coverage": 0.0,
+    "coloured_fraction": 1.0,
+    "mean_saturation": 0.943,
+    "luma_top": 0.232,
+    "luma_bottom": 0.232,
+    "luma_left": 0.232,
+    "luma_right": 0.232,
+    "luma_centre": 0.232,
+    "luma_border": 0.232
+   }
+  },
+  {
+   "task": "v3_px_10",
+   "answer": "v3_px_03",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: picture has no colour (coloured 0.000)"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "coverage": 0.802,
+    "coloured_fraction": 0.0,
+    "mean_saturation": 0.0,
+    "luma_top": 0.501,
+    "luma_bottom": 0.501,
+    "luma_left": 0.836,
+    "luma_right": 0.165,
+    "luma_centre": 0.509,
+    "luma_border": 0.5
+   }
+  },
+  {
+   "task": "v3_px_10",
+   "answer": "v3_px_05",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 136 not in [345, 15]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 135.983,
+    "coverage": 1.0,
+    "coloured_fraction": 0.5,
+    "mean_saturation": 0.44,
+    "luma_top": 0.326,
+    "luma_bottom": 0.326,
+    "luma_left": 0.279,
+    "luma_right": 0.373,
+    "luma_centre": 0.341,
+    "luma_border": 0.326
+   }
+  },
+  {
+   "task": "v3_px_11",
+   "answer": "v3_px_11",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 0.0,
+    "coverage": 0.104,
+    "coloured_fraction": 0.103,
+    "mean_saturation": 0.093,
+    "luma_top": 0.0,
+    "luma_bottom": 0.0,
+    "luma_left": 0.0,
+    "luma_right": 0.067,
+    "luma_centre": 0.049,
+    "luma_border": 0.01
+   }
+  },
+  {
+   "task": "v3_px_11",
+   "answer": "v3_px_10",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "has_detail: luma range=0.0008 <= 0.04",
+    "brighter_side: right minus left luma = 0.000 < 0.05"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 0.0,
+    "coverage": 0.0,
+    "coloured_fraction": 1.0,
+    "mean_saturation": 0.943,
+    "luma_top": 0.232,
+    "luma_bottom": 0.232,
+    "luma_left": 0.232,
+    "luma_right": 0.232,
+    "luma_centre": 0.232,
+    "luma_border": 0.232
+   }
+  },
+  {
+   "task": "v3_px_11",
+   "answer": "v3_px_03",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: picture has no colour (coloured 0.000)",
+    "brighter_side: right minus left luma = -0.671 < 0.05"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "coverage": 0.802,
+    "coloured_fraction": 0.0,
+    "mean_saturation": 0.0,
+    "luma_top": 0.501,
+    "luma_bottom": 0.501,
+    "luma_left": 0.836,
+    "luma_right": 0.165,
+    "luma_centre": 0.509,
+    "luma_border": 0.5
+   }
+  },
+  {
+   "task": "v3_px_12",
+   "answer": "v3_px_12",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "coverage": 0.938,
+    "coloured_fraction": 0.0,
+    "mean_saturation": 0.0,
+    "luma_top": 0.5,
+    "luma_bottom": 0.5,
+    "luma_left": 0.5,
+    "luma_right": 0.5,
+    "luma_centre": 0.512,
+    "luma_border": 0.5
+   }
+  },
+  {
+   "task": "v3_px_12",
+   "answer": "v3_px_02",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_default: no `param ... bands = ...`"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "coverage": 0.802,
+    "coloured_fraction": 0.0,
+    "mean_saturation": 0.0,
+    "luma_top": 0.836,
+    "luma_bottom": 0.165,
+    "luma_left": 0.501,
+    "luma_right": 0.501,
+    "luma_centre": 0.509,
+    "luma_border": 0.5
+   }
+  },
+  {
+   "task": "v3_px_12",
+   "answer": "v3_px_06",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "max_coloured_fraction: 0.531 > 0.05 (picture should be white/grey)",
+    "param_default: no `param ... bands = ...`"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 26.701,
+    "coverage": 0.938,
+    "coloured_fraction": 0.531,
+    "mean_saturation": 0.477,
+    "luma_top": 0.289,
+    "luma_bottom": 0.289,
+    "luma_left": 0.289,
+    "luma_right": 0.289,
+    "luma_centre": 0.289,
+    "luma_border": 0.289
+   }
+  },
+  {
+   "task": "v3_s3_01",
+   "answer": "v3_s3_01",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 355.769,
+    "coverage": 0.309,
+    "coloured_fraction": 0.306,
+    "mean_saturation": 0.469,
+    "luma_top": 0.073,
+    "luma_bottom": 0.054,
+    "luma_left": 0.067,
+    "luma_right": 0.064,
+    "luma_centre": 0.223,
+    "luma_border": 0.041
+   }
+  },
+  {
+   "task": "v3_s3_01",
+   "answer": "v3_s3_04",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 50 not in [345, 15]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 50.112,
+    "coverage": 0.33,
+    "coloured_fraction": 0.322,
+    "mean_saturation": 0.447,
+    "luma_top": 0.146,
+    "luma_bottom": 0.161,
+    "luma_left": 0.086,
+    "luma_right": 0.178,
+    "luma_centre": 0.213,
+    "luma_border": 0.068
+   }
+  },
+  {
+   "task": "v3_s3_01",
+   "answer": "v3_s3_06",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 261 not in [345, 15]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 261.255,
+    "coverage": 0.202,
+    "coloured_fraction": 0.2,
+    "mean_saturation": 0.414,
+    "luma_top": 0.072,
+    "luma_bottom": 0.058,
+    "luma_left": 0.041,
+    "luma_right": 0.041,
+    "luma_centre": 0.168,
+    "luma_border": 0.041
+   }
+  },
+  {
+   "task": "v3_s3_02",
+   "answer": "v3_s3_02",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 135.535,
+    "coverage": 0.248,
+    "coloured_fraction": 0.244,
+    "mean_saturation": 0.429,
+    "luma_top": 0.074,
+    "luma_bottom": 0.068,
+    "luma_left": 0.074,
+    "luma_right": 0.07,
+    "luma_centre": 0.319,
+    "luma_border": 0.041
+   }
+  },
+  {
+   "task": "v3_s3_02",
+   "answer": "v3_s3_06",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "motion_changes: static frames (dluma=0.00000, drgb=0.00000, pdiff=0.00000)",
+    "hue_range: mean hue 261 not in [110, 150]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 261.255,
+    "coverage": 0.202,
+    "coloured_fraction": 0.2,
+    "mean_saturation": 0.414,
+    "luma_top": 0.072,
+    "luma_bottom": 0.058,
+    "luma_left": 0.041,
+    "luma_right": 0.041,
+    "luma_centre": 0.168,
+    "luma_border": 0.041
+   }
+  },
+  {
+   "task": "v3_s3_02",
+   "answer": "v3_s3_08",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "motion_changes: static frames (dluma=0.00000, drgb=0.00000, pdiff=0.00000)",
+    "hue_range: mean hue 198 not in [110, 150]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 197.919,
+    "coverage": 0.169,
+    "coloured_fraction": 0.166,
+    "mean_saturation": 0.405,
+    "luma_top": 0.082,
+    "luma_bottom": 0.041,
+    "luma_left": 0.051,
+    "luma_right": 0.115,
+    "luma_centre": 0.241,
+    "luma_border": 0.057
+   }
+  },
+  {
+   "task": "v3_s3_03",
+   "answer": "v3_s3_03",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 231.214,
+    "coverage": 0.282,
+    "coloured_fraction": 0.279,
+    "mean_saturation": 0.456,
+    "luma_top": 0.05,
+    "luma_bottom": 0.08,
+    "luma_left": 0.058,
+    "luma_right": 0.113,
+    "luma_centre": 0.178,
+    "luma_border": 0.068
+   }
+  },
+  {
+   "task": "v3_s3_03",
+   "answer": "v3_s3_08",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 198 not in [210, 240]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 197.919,
+    "coverage": 0.169,
+    "coloured_fraction": 0.166,
+    "mean_saturation": 0.405,
+    "luma_top": 0.082,
+    "luma_bottom": 0.041,
+    "luma_left": 0.051,
+    "luma_right": 0.115,
+    "luma_centre": 0.241,
+    "luma_border": 0.057
+   }
+  },
+  {
+   "task": "v3_s3_03",
+   "answer": "v3_s3_09",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 318 not in [210, 240]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 317.701,
+    "coverage": 0.126,
+    "coloured_fraction": 0.124,
+    "mean_saturation": 0.365,
+    "luma_top": 0.045,
+    "luma_bottom": 0.084,
+    "luma_left": 0.041,
+    "luma_right": 0.041,
+    "luma_centre": 0.192,
+    "luma_border": 0.042
+   }
+  },
+  {
+   "task": "v3_s3_04",
+   "answer": "v3_s3_04",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 50.112,
+    "coverage": 0.33,
+    "coloured_fraction": 0.322,
+    "mean_saturation": 0.447,
+    "luma_top": 0.146,
+    "luma_bottom": 0.161,
+    "luma_left": 0.086,
+    "luma_right": 0.178,
+    "luma_centre": 0.213,
+    "luma_border": 0.068
+   }
+  },
+  {
+   "task": "v3_s3_04",
+   "answer": "v3_s3_02",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 136 not in [40, 65]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 135.535,
+    "coverage": 0.248,
+    "coloured_fraction": 0.244,
+    "mean_saturation": 0.429,
+    "luma_top": 0.074,
+    "luma_bottom": 0.068,
+    "luma_left": 0.074,
+    "luma_right": 0.07,
+    "luma_centre": 0.319,
+    "luma_border": 0.041
+   }
+  },
+  {
+   "task": "v3_s3_04",
+   "answer": "v3_s3_01",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 356 not in [40, 65]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 355.769,
+    "coverage": 0.309,
+    "coloured_fraction": 0.306,
+    "mean_saturation": 0.469,
+    "luma_top": 0.073,
+    "luma_bottom": 0.054,
+    "luma_left": 0.067,
+    "luma_right": 0.064,
+    "luma_centre": 0.223,
+    "luma_border": 0.041
+   }
+  },
+  {
+   "task": "v3_s3_05",
+   "answer": "v3_s3_05",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 18.957,
+    "coverage": 0.083,
+    "coloured_fraction": 0.075,
+    "mean_saturation": 0.37,
+    "luma_top": 0.098,
+    "luma_bottom": 0.041,
+    "luma_left": 0.041,
+    "luma_right": 0.041,
+    "luma_centre": 0.041,
+    "luma_border": 0.063
+   }
+  },
+  {
+   "task": "v3_s3_05",
+   "answer": "v3_s3_02",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 136 not in [15, 40]",
+    "brighter_side: top minus bottom luma = 0.005 < 0.05"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 135.535,
+    "coverage": 0.248,
+    "coloured_fraction": 0.244,
+    "mean_saturation": 0.429,
+    "luma_top": 0.074,
+    "luma_bottom": 0.068,
+    "luma_left": 0.074,
+    "luma_right": 0.07,
+    "luma_centre": 0.319,
+    "luma_border": 0.041
+   }
+  },
+  {
+   "task": "v3_s3_05",
+   "answer": "v3_s3_09",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 318 not in [15, 40]",
+    "brighter_side: top minus bottom luma = -0.040 < 0.05"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 317.701,
+    "coverage": 0.126,
+    "coloured_fraction": 0.124,
+    "mean_saturation": 0.365,
+    "luma_top": 0.045,
+    "luma_bottom": 0.084,
+    "luma_left": 0.041,
+    "luma_right": 0.041,
+    "luma_centre": 0.192,
+    "luma_border": 0.042
+   }
+  },
+  {
+   "task": "v3_s3_06",
+   "answer": "v3_s3_06",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 261.255,
+    "coverage": 0.202,
+    "coloured_fraction": 0.2,
+    "mean_saturation": 0.414,
+    "luma_top": 0.072,
+    "luma_bottom": 0.058,
+    "luma_left": 0.041,
+    "luma_right": 0.041,
+    "luma_centre": 0.168,
+    "luma_border": 0.041
+   }
+  },
+  {
+   "task": "v3_s3_06",
+   "answer": "v3_s3_07",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: picture has no colour (coloured 0.015)"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 228.421,
+    "coverage": 0.173,
+    "coloured_fraction": 0.015,
+    "mean_saturation": 0.305,
+    "luma_top": 0.121,
+    "luma_bottom": 0.118,
+    "luma_left": 0.063,
+    "luma_right": 0.163,
+    "luma_centre": 0.06,
+    "luma_border": 0.113
+   }
+  },
+  {
+   "task": "v3_s3_06",
+   "answer": "v3_s3_05",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 19 not in [260, 300]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 18.957,
+    "coverage": 0.083,
+    "coloured_fraction": 0.075,
+    "mean_saturation": 0.37,
+    "luma_top": 0.098,
+    "luma_bottom": 0.041,
+    "luma_left": 0.041,
+    "luma_right": 0.041,
+    "luma_centre": 0.041,
+    "luma_border": 0.063
+   }
+  },
+  {
+   "task": "v3_s3_07",
+   "answer": "v3_s3_07",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 228.421,
+    "coverage": 0.173,
+    "coloured_fraction": 0.015,
+    "mean_saturation": 0.305,
+    "luma_top": 0.121,
+    "luma_bottom": 0.118,
+    "luma_left": 0.063,
+    "luma_right": 0.163,
+    "luma_centre": 0.06,
+    "luma_border": 0.113
+   }
+  },
+  {
+   "task": "v3_s3_07",
+   "answer": "v3_s3_02",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "max_coloured_fraction: 0.244 > 0.06 (picture should be white/grey)"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 135.535,
+    "coverage": 0.248,
+    "coloured_fraction": 0.244,
+    "mean_saturation": 0.429,
+    "luma_top": 0.074,
+    "luma_bottom": 0.068,
+    "luma_left": 0.074,
+    "luma_right": 0.07,
+    "luma_centre": 0.319,
+    "luma_border": 0.041
+   }
+  },
+  {
+   "task": "v3_s3_07",
+   "answer": "v3_s3_03",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "motion_changes: static frames (dluma=0.00000, drgb=0.00000, pdiff=0.00000)",
+    "max_coloured_fraction: 0.279 > 0.06 (picture should be white/grey)"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 231.214,
+    "coverage": 0.282,
+    "coloured_fraction": 0.279,
+    "mean_saturation": 0.456,
+    "luma_top": 0.05,
+    "luma_bottom": 0.08,
+    "luma_left": 0.058,
+    "luma_right": 0.113,
+    "luma_centre": 0.178,
+    "luma_border": 0.068
+   }
+  },
+  {
+   "task": "v3_s3_08",
+   "answer": "v3_s3_08",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 197.919,
+    "coverage": 0.169,
+    "coloured_fraction": 0.166,
+    "mean_saturation": 0.405,
+    "luma_top": 0.082,
+    "luma_bottom": 0.041,
+    "luma_left": 0.051,
+    "luma_right": 0.115,
+    "luma_centre": 0.241,
+    "luma_border": 0.057
+   }
+  },
+  {
+   "task": "v3_s3_08",
+   "answer": "v3_s3_09",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 318 not in [175, 200]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 317.701,
+    "coverage": 0.126,
+    "coloured_fraction": 0.124,
+    "mean_saturation": 0.365,
+    "luma_top": 0.045,
+    "luma_bottom": 0.084,
+    "luma_left": 0.041,
+    "luma_right": 0.041,
+    "luma_centre": 0.192,
+    "luma_border": 0.042
+   }
+  },
+  {
+   "task": "v3_s3_08",
+   "answer": "v3_s3_07",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: picture has no colour (coloured 0.015)"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 228.421,
+    "coverage": 0.173,
+    "coloured_fraction": 0.015,
+    "mean_saturation": 0.305,
+    "luma_top": 0.121,
+    "luma_bottom": 0.118,
+    "luma_left": 0.063,
+    "luma_right": 0.163,
+    "luma_centre": 0.06,
+    "luma_border": 0.113
+   }
+  },
+  {
+   "task": "v3_s3_09",
+   "answer": "v3_s3_09",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 317.701,
+    "coverage": 0.126,
+    "coloured_fraction": 0.124,
+    "mean_saturation": 0.365,
+    "luma_top": 0.045,
+    "luma_bottom": 0.084,
+    "luma_left": 0.041,
+    "luma_right": 0.041,
+    "luma_centre": 0.192,
+    "luma_border": 0.042
+   }
+  },
+  {
+   "task": "v3_s3_09",
+   "answer": "v3_s3_02",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "must_contain violated: missing 'param(\"height\", 1.5'",
+    "hue_range: mean hue 136 not in [310, 345]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 135.535,
+    "coverage": 0.248,
+    "coloured_fraction": 0.244,
+    "mean_saturation": 0.429,
+    "luma_top": 0.074,
+    "luma_bottom": 0.068,
+    "luma_left": 0.074,
+    "luma_right": 0.07,
+    "luma_centre": 0.319,
+    "luma_border": 0.041
+   }
+  },
+  {
+   "task": "v3_s3_09",
+   "answer": "v3_s3_06",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "must_contain violated: missing 'param(\"height\", 1.5'",
+    "hue_range: mean hue 261 not in [310, 345]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 261.255,
+    "coverage": 0.202,
+    "coloured_fraction": 0.2,
+    "mean_saturation": 0.414,
+    "luma_top": 0.072,
+    "luma_bottom": 0.058,
+    "luma_left": 0.041,
+    "luma_right": 0.041,
+    "luma_centre": 0.168,
+    "luma_border": 0.041
+   }
+  },
+  {
+   "task": "v3_pr_01",
+   "answer": "v3_pr_01",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 154.656,
+    "coverage": 0.349,
+    "coloured_fraction": 0.17,
+    "mean_saturation": 0.308,
+    "luma_top": 0.207,
+    "luma_bottom": 0.147,
+    "luma_left": 0.046,
+    "luma_right": 0.188,
+    "luma_centre": 0.514,
+    "luma_border": 0.079
+   }
+  },
+  {
+   "task": "v3_pr_01",
+   "answer": "v3_pr_02",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 356 not in [100, 170]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 355.508,
+    "coverage": 0.5,
+    "coloured_fraction": 0.497,
+    "mean_saturation": 0.407,
+    "luma_top": 0.145,
+    "luma_bottom": 0.151,
+    "luma_left": 0.153,
+    "luma_right": 0.148,
+    "luma_centre": 0.351,
+    "luma_border": 0.079
+   }
+  },
+  {
+   "task": "v3_pr_01",
+   "answer": "v3_pr_03",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 225 not in [100, 170]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 225.092,
+    "coverage": 0.276,
+    "coloured_fraction": 0.273,
+    "mean_saturation": 0.399,
+    "luma_top": 0.07,
+    "luma_bottom": 0.101,
+    "luma_left": 0.071,
+    "luma_right": 0.065,
+    "luma_centre": 0.3,
+    "luma_border": 0.045
+   }
+  },
+  {
+   "task": "v3_pr_02",
+   "answer": "v3_pr_02",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 355.508,
+    "coverage": 0.5,
+    "coloured_fraction": 0.497,
+    "mean_saturation": 0.407,
+    "luma_top": 0.145,
+    "luma_bottom": 0.151,
+    "luma_left": 0.153,
+    "luma_right": 0.148,
+    "luma_centre": 0.351,
+    "luma_border": 0.079
+   }
+  },
+  {
+   "task": "v3_pr_02",
+   "answer": "v3_pr_07",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 228 not in [350, 15]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 228.206,
+    "coverage": 0.5,
+    "coloured_fraction": 0.291,
+    "mean_saturation": 0.32,
+    "luma_top": 0.217,
+    "luma_bottom": 0.156,
+    "luma_left": 0.193,
+    "luma_right": 0.188,
+    "luma_centre": 0.439,
+    "luma_border": 0.094
+   }
+  },
+  {
+   "task": "v3_pr_02",
+   "answer": "v3_pr_01",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 155 not in [350, 15]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 154.656,
+    "coverage": 0.349,
+    "coloured_fraction": 0.17,
+    "mean_saturation": 0.308,
+    "luma_top": 0.207,
+    "luma_bottom": 0.147,
+    "luma_left": 0.046,
+    "luma_right": 0.188,
+    "luma_centre": 0.514,
+    "luma_border": 0.079
+   }
+  },
+  {
+   "task": "v3_pr_03",
+   "answer": "v3_pr_03",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 225.092,
+    "coverage": 0.276,
+    "coloured_fraction": 0.273,
+    "mean_saturation": 0.399,
+    "luma_top": 0.07,
+    "luma_bottom": 0.101,
+    "luma_left": 0.071,
+    "luma_right": 0.065,
+    "luma_centre": 0.3,
+    "luma_border": 0.045
+   }
+  },
+  {
+   "task": "v3_pr_03",
+   "answer": "v3_pr_04",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 33 not in [215, 240]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 33.483,
+    "coverage": 0.536,
+    "coloured_fraction": 0.531,
+    "mean_saturation": 0.365,
+    "luma_top": 0.053,
+    "luma_bottom": 0.312,
+    "luma_left": 0.255,
+    "luma_right": 0.217,
+    "luma_centre": 0.465,
+    "luma_border": 0.171
+   }
+  },
+  {
+   "task": "v3_pr_03",
+   "answer": "v3_pr_06",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 189 not in [215, 240]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 188.532,
+    "coverage": 0.199,
+    "coloured_fraction": 0.197,
+    "mean_saturation": 0.382,
+    "luma_top": 0.048,
+    "luma_bottom": 0.157,
+    "luma_left": 0.057,
+    "luma_right": 0.055,
+    "luma_centre": 0.335,
+    "luma_border": 0.055
+   }
+  },
+  {
+   "task": "v3_pr_04",
+   "answer": "v3_pr_04",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 33.483,
+    "coverage": 0.536,
+    "coloured_fraction": 0.531,
+    "mean_saturation": 0.365,
+    "luma_top": 0.053,
+    "luma_bottom": 0.312,
+    "luma_left": 0.255,
+    "luma_right": 0.217,
+    "luma_centre": 0.465,
+    "luma_border": 0.171
+   }
+  },
+  {
+   "task": "v3_pr_04",
+   "answer": "v3_pr_02",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 356 not in [20, 45]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 355.508,
+    "coverage": 0.5,
+    "coloured_fraction": 0.497,
+    "mean_saturation": 0.407,
+    "luma_top": 0.145,
+    "luma_bottom": 0.151,
+    "luma_left": 0.153,
+    "luma_right": 0.148,
+    "luma_centre": 0.351,
+    "luma_border": 0.079
+   }
+  },
+  {
+   "task": "v3_pr_04",
+   "answer": "v3_pr_07",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 228 not in [20, 45]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 228.206,
+    "coverage": 0.5,
+    "coloured_fraction": 0.291,
+    "mean_saturation": 0.32,
+    "luma_top": 0.217,
+    "luma_bottom": 0.156,
+    "luma_left": 0.193,
+    "luma_right": 0.188,
+    "luma_centre": 0.439,
+    "luma_border": 0.094
+   }
+  },
+  {
+   "task": "v3_pr_05",
+   "answer": "v3_pr_05",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 49.678,
+    "coverage": 0.296,
+    "coloured_fraction": 0.278,
+    "mean_saturation": 0.339,
+    "luma_top": 0.041,
+    "luma_bottom": 0.099,
+    "luma_left": 0.145,
+    "luma_right": 0.141,
+    "luma_centre": 0.432,
+    "luma_border": 0.065
+   }
+  },
+  {
+   "task": "v3_pr_05",
+   "answer": "v3_pr_06",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 189 not in [35, 55]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 188.532,
+    "coverage": 0.199,
+    "coloured_fraction": 0.197,
+    "mean_saturation": 0.382,
+    "luma_top": 0.048,
+    "luma_bottom": 0.157,
+    "luma_left": 0.057,
+    "luma_right": 0.055,
+    "luma_centre": 0.335,
+    "luma_border": 0.055
+   }
+  },
+  {
+   "task": "v3_pr_05",
+   "answer": "v3_pr_07",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 228 not in [35, 55]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 228.206,
+    "coverage": 0.5,
+    "coloured_fraction": 0.291,
+    "mean_saturation": 0.32,
+    "luma_top": 0.217,
+    "luma_bottom": 0.156,
+    "luma_left": 0.193,
+    "luma_right": 0.188,
+    "luma_centre": 0.439,
+    "luma_border": 0.094
+   }
+  },
+  {
+   "task": "v3_pr_06",
+   "answer": "v3_pr_06",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 188.532,
+    "coverage": 0.199,
+    "coloured_fraction": 0.197,
+    "mean_saturation": 0.382,
+    "luma_top": 0.048,
+    "luma_bottom": 0.157,
+    "luma_left": 0.057,
+    "luma_right": 0.055,
+    "luma_centre": 0.335,
+    "luma_border": 0.055
+   }
+  },
+  {
+   "task": "v3_pr_06",
+   "answer": "v3_pr_04",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 33 not in [160, 200]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 33.483,
+    "coverage": 0.536,
+    "coloured_fraction": 0.531,
+    "mean_saturation": 0.365,
+    "luma_top": 0.053,
+    "luma_bottom": 0.312,
+    "luma_left": 0.255,
+    "luma_right": 0.217,
+    "luma_centre": 0.465,
+    "luma_border": 0.171
+   }
+  },
+  {
+   "task": "v3_pr_06",
+   "answer": "v3_pr_05",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 50 not in [160, 200]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 49.678,
+    "coverage": 0.296,
+    "coloured_fraction": 0.278,
+    "mean_saturation": 0.339,
+    "luma_top": 0.041,
+    "luma_bottom": 0.099,
+    "luma_left": 0.145,
+    "luma_right": 0.141,
+    "luma_centre": 0.432,
+    "luma_border": 0.065
+   }
+  },
+  {
+   "task": "v3_pr_07",
+   "answer": "v3_pr_07",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 228.206,
+    "coverage": 0.5,
+    "coloured_fraction": 0.291,
+    "mean_saturation": 0.32,
+    "luma_top": 0.217,
+    "luma_bottom": 0.156,
+    "luma_left": 0.193,
+    "luma_right": 0.188,
+    "luma_centre": 0.439,
+    "luma_border": 0.094
+   }
+  },
+  {
+   "task": "v3_pr_07",
+   "answer": "v3_pr_05",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 50 not in [205, 250]",
+    "brighter_side: top minus bottom luma = -0.058 < 0.05"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 49.678,
+    "coverage": 0.296,
+    "coloured_fraction": 0.278,
+    "mean_saturation": 0.339,
+    "luma_top": 0.041,
+    "luma_bottom": 0.099,
+    "luma_left": 0.145,
+    "luma_right": 0.141,
+    "luma_centre": 0.432,
+    "luma_border": 0.065
+   }
+  },
+  {
+   "task": "v3_pr_07",
+   "answer": "v3_pr_01",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 155 not in [205, 250]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 154.656,
+    "coverage": 0.349,
+    "coloured_fraction": 0.17,
+    "mean_saturation": 0.308,
+    "luma_top": 0.207,
+    "luma_bottom": 0.147,
+    "luma_left": 0.046,
+    "luma_right": 0.188,
+    "luma_centre": 0.514,
+    "luma_border": 0.079
+   }
+  },
+  {
+   "task": "v3_md_01",
+   "answer": "v3_md_01",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 352.051,
+    "coverage": 0.117,
+    "coloured_fraction": 0.115,
+    "mean_saturation": 0.369,
+    "luma_top": 0.043,
+    "luma_bottom": 0.042,
+    "luma_left": 0.043,
+    "luma_right": 0.042,
+    "luma_centre": 0.25,
+    "luma_border": 0.041
+   }
+  },
+  {
+   "task": "v3_md_01",
+   "answer": "v3_md_02",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: picture has no colour (coloured 0.000)"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "coverage": 0.499,
+    "coloured_fraction": 0.0,
+    "mean_saturation": 0.226,
+    "luma_top": 0.233,
+    "luma_bottom": 0.181,
+    "luma_left": 0.217,
+    "luma_right": 0.202,
+    "luma_centre": 0.564,
+    "luma_border": 0.099
+   }
+  },
+  {
+   "task": "v3_md_01",
+   "answer": "v3_md_09",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 33 not in [345, 15]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 32.738,
+    "coverage": 0.117,
+    "coloured_fraction": 0.113,
+    "mean_saturation": 0.359,
+    "luma_top": 0.044,
+    "luma_bottom": 0.043,
+    "luma_left": 0.043,
+    "luma_right": 0.043,
+    "luma_centre": 0.378,
+    "luma_border": 0.041
+   }
+  },
+  {
+   "task": "v3_md_02",
+   "answer": "v3_md_02",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "coverage": 0.499,
+    "coloured_fraction": 0.0,
+    "mean_saturation": 0.226,
+    "luma_top": 0.233,
+    "luma_bottom": 0.181,
+    "luma_left": 0.217,
+    "luma_right": 0.202,
+    "luma_centre": 0.564,
+    "luma_border": 0.099
+   }
+  },
+  {
+   "task": "v3_md_02",
+   "answer": "v3_md_07",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "coverage_range: 0.134 not in [0.2, 1.0]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "coverage": 0.134,
+    "coloured_fraction": 0.0,
+    "mean_saturation": 0.308,
+    "luma_top": 0.065,
+    "luma_bottom": 0.045,
+    "luma_left": 0.044,
+    "luma_right": 0.043,
+    "luma_centre": 0.523,
+    "luma_border": 0.041
+   }
+  },
+  {
+   "task": "v3_md_02",
+   "answer": "v3_md_01",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "coverage_range: 0.117 not in [0.2, 1.0]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 352.051,
+    "coverage": 0.117,
+    "coloured_fraction": 0.115,
+    "mean_saturation": 0.369,
+    "luma_top": 0.043,
+    "luma_bottom": 0.042,
+    "luma_left": 0.043,
+    "luma_right": 0.042,
+    "luma_centre": 0.25,
+    "luma_border": 0.041
+   }
+  },
+  {
+   "task": "v3_md_03",
+   "answer": "v3_md_03",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "coverage": 0.054,
+    "coloured_fraction": 0.0,
+    "mean_saturation": 0.325,
+    "luma_top": 0.041,
+    "luma_bottom": 0.041,
+    "luma_left": 0.042,
+    "luma_right": 0.042,
+    "luma_centre": 0.276,
+    "luma_border": 0.041
+   }
+  },
+  {
+   "task": "v3_md_03",
+   "answer": "v3_md_09",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "coverage_range: 0.117 not in [0.0, 0.08]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 32.738,
+    "coverage": 0.117,
+    "coloured_fraction": 0.113,
+    "mean_saturation": 0.359,
+    "luma_top": 0.044,
+    "luma_bottom": 0.043,
+    "luma_left": 0.043,
+    "luma_right": 0.043,
+    "luma_centre": 0.378,
+    "luma_border": 0.041
+   }
+  },
+  {
+   "task": "v3_md_03",
+   "answer": "v3_md_08",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "coverage_range: 0.117 not in [0.0, 0.08]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 228.946,
+    "coverage": 0.117,
+    "coloured_fraction": 0.0,
+    "mean_saturation": 0.313,
+    "luma_top": 0.045,
+    "luma_bottom": 0.044,
+    "luma_left": 0.044,
+    "luma_right": 0.044,
+    "luma_centre": 0.483,
+    "luma_border": 0.041
+   }
+  },
+  {
+   "task": "v3_md_04",
+   "answer": "v3_md_04",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 228.649,
+    "coverage": 0.142,
+    "coloured_fraction": 0.014,
+    "mean_saturation": 0.311,
+    "luma_top": 0.215,
+    "luma_bottom": 0.041,
+    "luma_left": 0.051,
+    "luma_right": 0.05,
+    "luma_centre": 0.082,
+    "luma_border": 0.089
+   }
+  },
+  {
+   "task": "v3_md_04",
+   "answer": "v3_md_02",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "coverage_range: 0.499 not in [0.06, 0.25]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "coverage": 0.499,
+    "coloured_fraction": 0.0,
+    "mean_saturation": 0.226,
+    "luma_top": 0.233,
+    "luma_bottom": 0.181,
+    "luma_left": 0.217,
+    "luma_right": 0.202,
+    "luma_centre": 0.564,
+    "luma_border": 0.099
+   }
+  },
+  {
+   "task": "v3_md_04",
+   "answer": "v3_md_01",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "brighter_side: top minus bottom luma = 0.001 < 0.05"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 352.051,
+    "coverage": 0.117,
+    "coloured_fraction": 0.115,
+    "mean_saturation": 0.369,
+    "luma_top": 0.043,
+    "luma_bottom": 0.042,
+    "luma_left": 0.043,
+    "luma_right": 0.042,
+    "luma_centre": 0.25,
+    "luma_border": 0.041
+   }
+  },
+  {
+   "task": "v3_md_05",
+   "answer": "v3_md_05",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 57.617,
+    "coverage": 0.113,
+    "coloured_fraction": 0.094,
+    "mean_saturation": 0.342,
+    "luma_top": 0.044,
+    "luma_bottom": 0.042,
+    "luma_left": 0.043,
+    "luma_right": 0.043,
+    "luma_centre": 0.386,
+    "luma_border": 0.041
+   }
+  },
+  {
+   "task": "v3_md_05",
+   "answer": "v3_md_04",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: picture has no colour (coloured 0.014)"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 228.649,
+    "coverage": 0.142,
+    "coloured_fraction": 0.014,
+    "mean_saturation": 0.311,
+    "luma_top": 0.215,
+    "luma_bottom": 0.041,
+    "luma_left": 0.051,
+    "luma_right": 0.05,
+    "luma_centre": 0.082,
+    "luma_border": 0.089
+   }
+  },
+  {
+   "task": "v3_md_05",
+   "answer": "v3_md_03",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: picture has no colour (coloured 0.000)"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "coverage": 0.054,
+    "coloured_fraction": 0.0,
+    "mean_saturation": 0.325,
+    "luma_top": 0.041,
+    "luma_bottom": 0.041,
+    "luma_left": 0.042,
+    "luma_right": 0.042,
+    "luma_centre": 0.276,
+    "luma_border": 0.041
+   }
+  },
+  {
+   "task": "v3_md_06",
+   "answer": "v3_md_06",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_md_06",
+   "answer": "v3_md_09",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "must_contain violated: missing 'N'"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_md_06",
+   "answer": "v3_md_05",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "must_contain violated: missing 'N'"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_md_07",
+   "answer": "v3_md_07",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_md_07",
+   "answer": "v3_md_01",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "motion_changes: static frames (dluma=0.00000, drgb=0.00000, pdiff=0.00000)"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_md_07",
+   "answer": "v3_md_09",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "motion_changes: static frames (dluma=0.00000, drgb=0.00000, pdiff=0.00000)"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_md_08",
+   "answer": "v3_md_08",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_md_08",
+   "answer": "v3_md_07",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "must_contain violated: missing 'cos'"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_md_08",
+   "answer": "v3_md_05",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "must_contain violated: missing 'cos'",
+    "must_contain violated: missing 'sin'"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_md_09",
+   "answer": "v3_md_09",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 32.738,
+    "coverage": 0.117,
+    "coloured_fraction": 0.113,
+    "mean_saturation": 0.359,
+    "luma_top": 0.044,
+    "luma_bottom": 0.043,
+    "luma_left": 0.043,
+    "luma_right": 0.043,
+    "luma_centre": 0.378,
+    "luma_border": 0.041
+   }
+  },
+  {
+   "task": "v3_md_09",
+   "answer": "v3_md_02",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "must_contain violated: missing 'P.x'"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "coverage": 0.499,
+    "coloured_fraction": 0.0,
+    "mean_saturation": 0.226,
+    "luma_top": 0.233,
+    "luma_bottom": 0.181,
+    "luma_left": 0.217,
+    "luma_right": 0.202,
+    "luma_centre": 0.564,
+    "luma_border": 0.099
+   }
+  },
+  {
+   "task": "v3_md_09",
+   "answer": "v3_md_04",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "must_contain violated: missing 'P.x'"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 228.649,
+    "coverage": 0.142,
+    "coloured_fraction": 0.014,
+    "mean_saturation": 0.311,
+    "luma_top": 0.215,
+    "luma_bottom": 0.041,
+    "luma_left": 0.051,
+    "luma_right": 0.05,
+    "luma_centre": 0.082,
+    "luma_border": 0.089
+   }
+  },
+  {
+   "task": "v3_inf_01",
+   "answer": "v3_inf_01",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_01",
+   "answer": "v3_inf_10",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: Shape.shapeType = 'Rectangle', want 'Triangle'",
+    "has_wire: no wire Shape -> Output"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_01",
+   "answer": "v3_inf_05",
+   "mode": "cross",
+   "ok": false,
+   "compiled": false,
+   "errors": [
+    "the patch has no Output node"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_02",
+   "answer": "v3_inf_02",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -20.2,
+    "onsets": 9,
+    "band": 239
+   }
+  },
+  {
+   "task": "v3_inf_02",
+   "answer": "v3_inf_12",
+   "mode": "cross",
+   "ok": false,
+   "compiled": false,
+   "errors": [
+    "no audio reaches an Audio Out or an Output's audio input, so there is nothing to measure"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_02",
+   "answer": "v3_inf_08",
+   "mode": "cross",
+   "ok": false,
+   "compiled": false,
+   "errors": [
+    "no audio reaches an Audio Out or an Output's audio input, so there is nothing to measure"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_03",
+   "answer": "v3_inf_03",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_03",
+   "answer": "v3_inf_09",
+   "mode": "cross",
+   "ok": false,
+   "compiled": false,
+   "errors": [
+    "the patch has no Output node"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_03",
+   "answer": "v3_inf_05",
+   "mode": "cross",
+   "ok": false,
+   "compiled": false,
+   "errors": [
+    "the patch has no Output node"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_04",
+   "answer": "v3_inf_04",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 225.0,
+    "coverage": 0.396,
+    "coloured_fraction": 0.396,
+    "mean_saturation": 0.317,
+    "luma_top": 0.099,
+    "luma_bottom": 0.099,
+    "luma_left": 0.099,
+    "luma_right": 0.099,
+    "luma_centre": 0.401,
+    "luma_border": 0.011
+   }
+  },
+  {
+   "task": "v3_inf_04",
+   "answer": "v3_inf_07",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 27 not in [205, 240]",
+    "has_wire: no wire Shape -> bloom",
+    "has_wire: no wire bloom -> Output"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 26.725,
+    "coverage": 0.14,
+    "coloured_fraction": 0.14,
+    "mean_saturation": 0.125,
+    "luma_top": 0.011,
+    "luma_bottom": 0.011,
+    "luma_left": 0.011,
+    "luma_right": 0.011,
+    "luma_centre": 0.572,
+    "luma_border": 0.0
+   }
+  },
+  {
+   "task": "v3_inf_04",
+   "answer": "v3_inf_01",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: picture has no colour (coloured 0.000)",
+    "has_wire: no wire Shape -> bloom",
+    "has_wire: no wire bloom -> Output"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "coverage": 0.604,
+    "coloured_fraction": 0.0,
+    "mean_saturation": 0.0,
+    "luma_top": 0.48,
+    "luma_bottom": 0.48,
+    "luma_left": 0.433,
+    "luma_right": 0.548,
+    "luma_centre": 1.0,
+    "luma_border": 0.292
+   }
+  },
+  {
+   "task": "v3_inf_05",
+   "answer": "v3_inf_05",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -20.9,
+    "onsets": 8,
+    "band": 239
+   }
+  },
+  {
+   "task": "v3_inf_05",
+   "answer": "v3_inf_04",
+   "mode": "cross",
+   "ok": false,
+   "compiled": false,
+   "errors": [
+    "no audio reaches an Audio Out or an Output's audio input, so there is nothing to measure"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_05",
+   "answer": "v3_inf_09",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: Reverb.mix not set",
+    "has_wire: no wire Oscillator -> Reverb",
+    "has_wire: no wire Reverb -> Audio Out"
+   ],
+   "metrics": {
+    "rms": -22.2,
+    "onsets": 8,
+    "band": 239
+   }
+  },
+  {
+   "task": "v3_inf_06",
+   "answer": "v3_inf_06",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_06",
+   "answer": "v3_inf_11",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: pixelate.uBlockSize not set",
+    "has_wire: no wire Noise -> pixelate",
+    "has_wire: no wire pixelate -> Output"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_06",
+   "answer": "v3_inf_04",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: pixelate.uBlockSize not set",
+    "has_wire: no wire Noise -> pixelate",
+    "has_wire: no wire pixelate -> Output"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_07",
+   "answer": "v3_inf_07",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_07",
+   "answer": "v3_inf_13",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: kaleidoscope.uSegments not set",
+    "param_equals: Shape.shapeType not set",
+    "has_wire: no wire Shape -> kaleidoscope",
+    "has_wire: no wire kaleidoscope -> Output"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_07",
+   "answer": "v3_inf_04",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: kaleidoscope.uSegments not set",
+    "param_equals: Shape.shapeType = 'Circle', want 'Hexagon'",
+    "has_wire: no wire Shape -> kaleidoscope",
+    "has_wire: no wire kaleidoscope -> Output"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_08",
+   "answer": "v3_inf_08",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_08",
+   "answer": "v3_inf_04",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: Text.text not set",
+    "has_wire: no wire Text -> Output"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_08",
+   "answer": "v3_inf_13",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: Text.text not set",
+    "has_wire: no wire Text -> Output"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_09",
+   "answer": "v3_inf_09",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -22.2,
+    "onsets": 8,
+    "band": 239
+   }
+  },
+  {
+   "task": "v3_inf_09",
+   "answer": "v3_inf_04",
+   "mode": "cross",
+   "ok": false,
+   "compiled": false,
+   "errors": [
+    "no audio reaches an Audio Out or an Output's audio input, so there is nothing to measure"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_09",
+   "answer": "v3_inf_14",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: Audio Filter.freq not set",
+    "has_wire: no wire Oscillator -> Audio Filter",
+    "has_wire: no wire Audio Filter -> Audio Out"
+   ],
+   "metrics": {
+    "rms": -20.4,
+    "onsets": 10,
+    "band": 239
+   }
+  },
+  {
+   "task": "v3_inf_10",
+   "answer": "v3_inf_10",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_10",
+   "answer": "v3_inf_15",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: Blend.mix not set",
+    "has_wire: no wire Noise -> Blend",
+    "has_wire: no wire Shape -> Blend",
+    "has_wire: no wire Blend -> Output"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_10",
+   "answer": "v3_inf_04",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: Blend.mix not set",
+    "has_wire: no wire Noise -> Blend",
+    "has_wire: no wire Shape -> Blend",
+    "has_wire: no wire Blend -> Output"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_11",
+   "answer": "v3_inf_11",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_11",
+   "answer": "v3_inf_04",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "must_contain violated: missing 'mod '",
+    "contains_any violated: none of ['sizeX', 'width']",
+    "has_nodes: missing node type 'LFO'"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_11",
+   "answer": "v3_inf_12",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "must_contain violated: missing 'mod '",
+    "contains_any violated: none of ['sizeX', 'width']",
+    "has_nodes: missing node type 'LFO'",
+    "has_nodes: missing node type 'Shape'"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_12",
+   "answer": "v3_inf_12",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 356.776,
+    "coverage": 0.13,
+    "coloured_fraction": 0.13,
+    "mean_saturation": 0.396,
+    "luma_top": 0.044,
+    "luma_bottom": 0.042,
+    "luma_left": 0.044,
+    "luma_right": 0.044,
+    "luma_centre": 0.203,
+    "luma_border": 0.041
+   }
+  },
+  {
+   "task": "v3_inf_12",
+   "answer": "v3_inf_09",
+   "mode": "cross",
+   "ok": false,
+   "compiled": false,
+   "errors": [
+    "the patch has no Output node"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_12",
+   "answer": "v3_inf_14",
+   "mode": "cross",
+   "ok": false,
+   "compiled": false,
+   "errors": [
+    "the patch has no Output node"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_13",
+   "answer": "v3_inf_13",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_13",
+   "answer": "v3_inf_05",
+   "mode": "cross",
+   "ok": false,
+   "compiled": false,
+   "errors": [
+    "the patch has no Output node"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_13",
+   "answer": "v3_inf_14",
+   "mode": "cross",
+   "ok": false,
+   "compiled": false,
+   "errors": [
+    "the patch has no Output node"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_14",
+   "answer": "v3_inf_14",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -20.4,
+    "onsets": 10,
+    "band": 239
+   }
+  },
+  {
+   "task": "v3_inf_14",
+   "answer": "v3_inf_02",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: Delay.feedback not set",
+    "has_wire: no wire Oscillator -> Delay",
+    "has_wire: no wire Delay -> Reverb",
+    "has_wire: no wire Reverb -> Audio Out"
+   ],
+   "metrics": {
+    "rms": -20.2,
+    "onsets": 9,
+    "band": 239
+   }
+  },
+  {
+   "task": "v3_inf_14",
+   "answer": "v3_inf_06",
+   "mode": "cross",
+   "ok": false,
+   "compiled": false,
+   "errors": [
+    "no audio reaches an Audio Out or an Output's audio input, so there is nothing to measure"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_15",
+   "answer": "v3_inf_15",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_15",
+   "answer": "v3_inf_08",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: halftone.uScale not set",
+    "has_wire: no wire Shape -> halftone",
+    "has_wire: no wire halftone -> Output"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_inf_15",
+   "answer": "v3_inf_09",
+   "mode": "cross",
+   "ok": false,
+   "compiled": false,
+   "errors": [
+    "the patch has no Output node"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_pp_01",
+   "answer": "v3_pp_01",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 128.763,
+    "coverage": 0.396,
+    "coloured_fraction": 0.396,
+    "mean_saturation": 0.308,
+    "luma_top": 0.175,
+    "luma_bottom": 0.175,
+    "luma_left": 0.175,
+    "luma_right": 0.175,
+    "luma_centre": 0.707,
+    "luma_border": 0.019
+   }
+  },
+  {
+   "task": "v3_pp_01",
+   "answer": "v3_pp_03",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 17 not in [110, 150]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 17.189,
+    "coverage": 0.413,
+    "coloured_fraction": 0.413,
+    "mean_saturation": 0.321,
+    "luma_top": 0.13,
+    "luma_bottom": 0.13,
+    "luma_left": 0.13,
+    "luma_right": 0.13,
+    "luma_centre": 0.491,
+    "luma_border": 0.02
+   }
+  },
+  {
+   "task": "v3_pp_01",
+   "answer": "v3_pp_02",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 17 not in [110, 150]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 17.189,
+    "coverage": 0.396,
+    "coloured_fraction": 0.396,
+    "mean_saturation": 0.308,
+    "luma_top": 0.121,
+    "luma_bottom": 0.121,
+    "luma_left": 0.121,
+    "luma_right": 0.121,
+    "luma_centre": 0.491,
+    "luma_border": 0.013
+   }
+  },
+  {
+   "task": "v3_pp_02",
+   "answer": "v3_pp_02",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_pp_02",
+   "answer": "v3_pp_01",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: shape.size = '0.4', want 0.7"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_pp_02",
+   "answer": "v3_pp_03",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: shape.size = '0.4', want 0.7"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_pp_03",
+   "answer": "v3_pp_03",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_pp_03",
+   "answer": "v3_pp_01",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "has_wire: no wire Shape -> gaussianblur",
+    "has_wire: no wire gaussianblur -> Output"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_pp_03",
+   "answer": "v3_pp_09",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "has_wire: no wire Shape -> gaussianblur",
+    "has_wire: no wire gaussianblur -> Output"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_pp_04",
+   "answer": "v3_pp_04",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -20.7,
+    "onsets": 9,
+    "band": 239
+   }
+  },
+  {
+   "task": "v3_pp_04",
+   "answer": "v3_pp_06",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "has_wire: no wire Oscillator -> Reverb",
+    "has_wire: no wire Reverb -> Audio Out"
+   ],
+   "metrics": {
+    "rms": -29.8,
+    "onsets": 9,
+    "band": 239
+   }
+  },
+  {
+   "task": "v3_pp_04",
+   "answer": "v3_pp_08",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "has_wire: no wire Oscillator -> Reverb"
+   ],
+   "metrics": {
+    "rms": -20.5,
+    "onsets": 10,
+    "band": 239
+   }
+  },
+  {
+   "task": "v3_pp_05",
+   "answer": "v3_pp_05",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_pp_05",
+   "answer": "v3_pp_07",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: blur.uRadius not set"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_pp_05",
+   "answer": "v3_pp_10",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: blur.uRadius = '2', want 10"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_pp_06",
+   "answer": "v3_pp_06",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -29.8,
+    "onsets": 9,
+    "band": 239
+   }
+  },
+  {
+   "task": "v3_pp_06",
+   "answer": "v3_pp_04",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: osc.volume = '0.6', want 0.2"
+   ],
+   "metrics": {
+    "rms": -20.7,
+    "onsets": 9,
+    "band": 239
+   }
+  },
+  {
+   "task": "v3_pp_06",
+   "answer": "v3_pp_08",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: osc.volume = '0.6', want 0.2"
+   ],
+   "metrics": {
+    "rms": -20.5,
+    "onsets": 10,
+    "band": 239
+   }
+  },
+  {
+   "task": "v3_pp_07",
+   "answer": "v3_pp_07",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_pp_07",
+   "answer": "v3_pp_10",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: pixelate.uBlockSize not set",
+    "has_wire: no wire Noise -> pixelate",
+    "has_wire: no wire pixelate -> Output"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_pp_07",
+   "answer": "v3_pp_05",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: pixelate.uBlockSize not set",
+    "has_wire: no wire Noise -> pixelate",
+    "has_wire: no wire pixelate -> Output"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_pp_08",
+   "answer": "v3_pp_08",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -20.5,
+    "onsets": 10,
+    "band": 239
+   }
+  },
+  {
+   "task": "v3_pp_08",
+   "answer": "v3_pp_06",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "has_wire: no wire Oscillator -> Delay",
+    "has_wire: no wire Delay -> Reverb",
+    "has_wire: no wire Reverb -> Audio Out"
+   ],
+   "metrics": {
+    "rms": -29.8,
+    "onsets": 9,
+    "band": 239
+   }
+  },
+  {
+   "task": "v3_pp_08",
+   "answer": "v3_pp_04",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "has_wire: no wire Oscillator -> Delay",
+    "has_wire: no wire Delay -> Reverb"
+   ],
+   "metrics": {
+    "rms": -20.7,
+    "onsets": 9,
+    "band": 239
+   }
+  },
+  {
+   "task": "v3_pp_09",
+   "answer": "v3_pp_09",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 17.189,
+    "coverage": 0.226,
+    "coloured_fraction": 0.226,
+    "mean_saturation": 0.176,
+    "luma_top": 0.047,
+    "luma_bottom": 0.047,
+    "luma_left": 0.223,
+    "luma_right": 0.0,
+    "luma_centre": 0.249,
+    "luma_border": 0.049
+   }
+  },
+  {
+   "task": "v3_pp_09",
+   "answer": "v3_pp_03",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "brighter_side: left minus right luma = 0.000 < 0.05",
+    "param_equals: shape.shapeType = 'Circle', want 'Star'"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 17.189,
+    "coverage": 0.413,
+    "coloured_fraction": 0.413,
+    "mean_saturation": 0.321,
+    "luma_top": 0.13,
+    "luma_bottom": 0.13,
+    "luma_left": 0.13,
+    "luma_right": 0.13,
+    "luma_centre": 0.491,
+    "luma_border": 0.02
+   }
+  },
+  {
+   "task": "v3_pp_09",
+   "answer": "v3_pp_01",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "brighter_side: left minus right luma = 0.000 < 0.05",
+    "param_equals: shape.shapeType = 'Circle', want 'Star'"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 128.763,
+    "coverage": 0.396,
+    "coloured_fraction": 0.396,
+    "mean_saturation": 0.308,
+    "luma_top": 0.175,
+    "luma_bottom": 0.175,
+    "luma_left": 0.175,
+    "luma_right": 0.175,
+    "luma_centre": 0.707,
+    "luma_border": 0.019
+   }
+  },
+  {
+   "task": "v3_pp_10",
+   "answer": "v3_pp_10",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_pp_10",
+   "answer": "v3_pp_05",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "has_wire: no wire gaussianblur -> invert",
+    "has_wire: no wire invert -> Output"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_pp_10",
+   "answer": "v3_pp_07",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "has_wire: no wire gaussianblur -> invert",
+    "has_wire: no wire invert -> Output"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_re_01",
+   "answer": "v3_re_01",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_re_01",
+   "answer": "v3_re_04",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: th.uThreshold = '0.248358339', want 0.15"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_re_01",
+   "answer": "v3_re_03",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: th.uThreshold = '0.248358339', want 0.15"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_re_02",
+   "answer": "v3_re_02",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_re_02",
+   "answer": "v3_re_04",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: glow.uIntensity = '0', want 1.5"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_re_02",
+   "answer": "v3_re_01",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: glow.uIntensity = '0', want 1.5"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_re_03",
+   "answer": "v3_re_03",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_re_03",
+   "answer": "v3_re_01",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: grad.uMix = '0.558671832', want 1",
+    "param_equals: grad.uHighlightColor = '0.399999976 1 0.495327115', want [1.0, 0.55, 0.15]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_re_03",
+   "answer": "v3_re_02",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: grad.uMix = '0.558671832', want 1",
+    "param_equals: grad.uHighlightColor = '0.399999976 1 0.495327115', want [1.0, 0.55, 0.15]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_re_04",
+   "answer": "v3_re_04",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_re_04",
+   "answer": "v3_re_01",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "has_wire: no wire threshold -> bloom",
+    "node_count_max: 6 > 5"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_re_04",
+   "answer": "v3_re_03",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "has_wire: no wire threshold -> bloom",
+    "node_count_max: 6 > 5"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_re_05",
+   "answer": "v3_re_05",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_re_05",
+   "answer": "v3_re_07",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: dith.uLevels = '2.62907505', want 2"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_re_05",
+   "answer": "v3_re_08",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: dith.uLevels = '2.62907505', want 2"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_re_06",
+   "answer": "v3_re_06",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_re_06",
+   "answer": "v3_re_07",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: lens.uChroma = '2.75963283', want 0"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_re_06",
+   "answer": "v3_re_08",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: lens.uChroma = '2.75963283', want 0"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_re_07",
+   "answer": "v3_re_07",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 0.053,
+    "coverage": 0.243,
+    "coloured_fraction": 0.243,
+    "mean_saturation": 0.217,
+    "luma_top": 0.03,
+    "luma_bottom": 0.029,
+    "luma_left": 0.034,
+    "luma_right": 0.022,
+    "luma_centre": 0.271,
+    "luma_border": 0.001
+   }
+  },
+  {
+   "task": "v3_re_07",
+   "answer": "v3_re_08",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 229 not in [340, 20]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 229.396,
+    "coverage": 0.266,
+    "coloured_fraction": 0.264,
+    "mean_saturation": 0.169,
+    "luma_top": 0.053,
+    "luma_bottom": 0.053,
+    "luma_left": 0.062,
+    "luma_right": 0.062,
+    "luma_centre": 0.468,
+    "luma_border": 0.002
+   }
+  },
+  {
+   "task": "v3_re_07",
+   "answer": "v3_re_06",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 230 not in [340, 20]"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 229.621,
+    "coverage": 0.243,
+    "coloured_fraction": 0.242,
+    "mean_saturation": 0.153,
+    "luma_top": 0.05,
+    "luma_bottom": 0.051,
+    "luma_left": 0.057,
+    "luma_right": 0.039,
+    "luma_centre": 0.466,
+    "luma_border": 0.002
+   }
+  },
+  {
+   "task": "v3_re_08",
+   "answer": "v3_re_08",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_re_08",
+   "answer": "v3_re_07",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: kaleidoscope.uSegments not set",
+    "has_wire: no wire Shape -> kaleidoscope",
+    "has_wire: no wire kaleidoscope -> lensdistortion"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_re_08",
+   "answer": "v3_re_05",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: kaleidoscope.uSegments not set",
+    "has_wire: no wire Shape -> kaleidoscope",
+    "has_wire: no wire kaleidoscope -> lensdistortion"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_re_09",
+   "answer": "v3_re_09",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_re_09",
+   "answer": "v3_re_10",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: blur.uRadius = '4.30000019', want 1"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_re_09",
+   "answer": "v3_re_11",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: blur.uRadius = '4.30000019', want 1"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_re_10",
+   "answer": "v3_re_10",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 0.0,
+    "coverage": 0.797,
+    "coloured_fraction": 0.75,
+    "mean_saturation": 1.0,
+    "luma_top": 0.106,
+    "luma_bottom": 0.106,
+    "luma_left": 0.178,
+    "luma_right": 0.035,
+    "luma_centre": 0.108,
+    "luma_border": 0.106
+   }
+  },
+  {
+   "task": "v3_re_10",
+   "answer": "v3_re_12",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 225 not in [345, 15]",
+    "brighter_side: left minus right luma = -0.165 < 0.05"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 225.119,
+    "coverage": 0.96,
+    "coloured_fraction": 0.946,
+    "mean_saturation": 0.617,
+    "luma_top": 0.864,
+    "luma_bottom": 0.26,
+    "luma_left": 0.466,
+    "luma_right": 0.63,
+    "luma_centre": 0.518,
+    "luma_border": 0.541
+   }
+  },
+  {
+   "task": "v3_re_10",
+   "answer": "v3_re_11",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "hue_range: mean hue 233 not in [345, 15]",
+    "brighter_side: left minus right luma = -0.155 < 0.05"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null,
+    "mean_hue": 232.551,
+    "coverage": 0.959,
+    "coloured_fraction": 0.943,
+    "mean_saturation": 0.608,
+    "luma_top": 0.82,
+    "luma_bottom": 0.26,
+    "luma_left": 0.453,
+    "luma_right": 0.608,
+    "luma_centre": 0.509,
+    "luma_border": 0.532
+   }
+  },
+  {
+   "task": "v3_re_11",
+   "answer": "v3_re_11",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_re_11",
+   "answer": "v3_re_12",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: glow.uIntensity = '3.6400001', want 1"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_re_11",
+   "answer": "v3_re_10",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: glow.uIntensity = '3.6400001', want 1"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_re_12",
+   "answer": "v3_re_12",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_re_12",
+   "answer": "v3_re_09",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "has_wire: no wire gaussianblur -> pixelate",
+    "has_wire: no wire pixelate -> bloom"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_re_12",
+   "answer": "v3_re_11",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "has_wire: no wire gaussianblur -> pixelate",
+    "has_wire: no wire pixelate -> bloom"
+   ],
+   "metrics": {
+    "rms": null,
+    "onsets": null,
+    "band": null
+   }
+  },
+  {
+   "task": "v3_re_13",
+   "answer": "v3_re_13",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -27.7,
+    "onsets": 3,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_re_13",
+   "answer": "v3_re_15",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: verb.mix = '0.744999588', want 0.3"
+   ],
+   "metrics": {
+    "rms": -25.6,
+    "onsets": 1,
+    "band": 458
+   }
+  },
+  {
+   "task": "v3_re_13",
+   "answer": "v3_re_16",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: verb.mix = '0.744999588', want 0.3"
+   ],
+   "metrics": {
+    "rms": -27.4,
+    "onsets": 2,
+    "band": 458
+   }
+  },
+  {
+   "task": "v3_re_14",
+   "answer": "v3_re_14",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -23.4,
+    "onsets": 4,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_re_14",
+   "answer": "v3_re_16",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: filt.chance = '50', want 100"
+   ],
+   "metrics": {
+    "rms": -27.4,
+    "onsets": 2,
+    "band": 458
+   }
+  },
+  {
+   "task": "v3_re_14",
+   "answer": "v3_re_15",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: filt.chance = '50', want 100"
+   ],
+   "metrics": {
+    "rms": -25.6,
+    "onsets": 1,
+    "band": 458
+   }
+  },
+  {
+   "task": "v3_re_15",
+   "answer": "v3_re_15",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -25.6,
+    "onsets": 1,
+    "band": 458
+   }
+  },
+  {
+   "task": "v3_re_15",
+   "answer": "v3_re_13",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: stack.semi1 = '7', want 12"
+   ],
+   "metrics": {
+    "rms": -27.7,
+    "onsets": 3,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_re_15",
+   "answer": "v3_re_14",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: stack.semi1 = '7', want 12"
+   ],
+   "metrics": {
+    "rms": -23.4,
+    "onsets": 4,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_re_16",
+   "answer": "v3_re_16",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -27.4,
+    "onsets": 2,
+    "band": 458
+   }
+  },
+  {
+   "task": "v3_re_16",
+   "answer": "v3_re_13",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "has_wire: no wire String -> Chorus",
+    "has_wire: no wire Chorus -> Reverb"
+   ],
+   "metrics": {
+    "rms": -27.7,
+    "onsets": 3,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_re_16",
+   "answer": "v3_re_15",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "has_wire: no wire String -> Chorus",
+    "has_wire: no wire Chorus -> Reverb"
+   ],
+   "metrics": {
+    "rms": -25.6,
+    "onsets": 1,
+    "band": 458
+   }
+  },
+  {
+   "task": "v3_re_17",
+   "answer": "v3_re_17",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -26.4,
+    "onsets": 8,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_re_17",
+   "answer": "v3_re_19",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: dly.feedback not set"
+   ],
+   "metrics": {
+    "rms": -26.2,
+    "onsets": 6,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_re_17",
+   "answer": "v3_re_18",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: dly.feedback = '70', want 35"
+   ],
+   "metrics": {
+    "rms": -26.9,
+    "onsets": 9,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_re_18",
+   "answer": "v3_re_18",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -26.9,
+    "onsets": 9,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_re_18",
+   "answer": "v3_re_17",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: room.size = '1', want 0.4",
+    "param_equals: room.decay = '8', want 2"
+   ],
+   "metrics": {
+    "rms": -26.4,
+    "onsets": 8,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_re_18",
+   "answer": "v3_re_20",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: room.size = '1', want 0.4",
+    "param_equals: room.decay = '8', want 2"
+   ],
+   "metrics": {
+    "rms": -26.5,
+    "onsets": 8,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_re_19",
+   "answer": "v3_re_19",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -26.2,
+    "onsets": 6,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_re_19",
+   "answer": "v3_re_17",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "has_wire: no wire Piano -> Reverb",
+    "node_count_max: 5 > 4"
+   ],
+   "metrics": {
+    "rms": -26.4,
+    "onsets": 8,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_re_19",
+   "answer": "v3_re_20",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "has_wire: no wire Piano -> Reverb",
+    "node_count_max: 6 > 4"
+   ],
+   "metrics": {
+    "rms": -26.5,
+    "onsets": 8,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_re_20",
+   "answer": "v3_re_20",
+   "mode": "self",
+   "ok": true,
+   "compiled": true,
+   "errors": [],
+   "metrics": {
+    "rms": -26.5,
+    "onsets": 8,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_re_20",
+   "answer": "v3_re_19",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: Audio Filter.freq not set",
+    "has_wire: no wire Reverb -> Audio Filter",
+    "has_wire: no wire Audio Filter -> Audio Out"
+   ],
+   "metrics": {
+    "rms": -26.2,
+    "onsets": 6,
+    "band": 369
+   }
+  },
+  {
+   "task": "v3_re_20",
+   "answer": "v3_re_18",
+   "mode": "cross",
+   "ok": false,
+   "compiled": true,
+   "errors": [
+    "param_equals: Audio Filter.freq not set",
+    "has_wire: no wire Reverb -> Audio Filter",
+    "has_wire: no wire Audio Filter -> Audio Out"
+   ],
+   "metrics": {
+    "rms": -26.9,
+    "onsets": 9,
+    "band": 369
+   }
+  }
+ ]
+}

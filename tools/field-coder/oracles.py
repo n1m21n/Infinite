@@ -366,7 +366,7 @@ def _png_pixel_diff(path_a: str, path_b: str) -> float:
 # ---- bench_v3 attribute checks ---------------------------------------------------
 
 # Predicates that need the rendered picture itself, not only the frame summary.
-IMAGE_PREDICATES = ("hue_range", "brighter_side", "center_brighter", "coverage_range", "min_saturation", "max_saturation")
+IMAGE_PREDICATES = ("hue_range", "brighter_side", "center_brighter", "coverage_range", "min_saturation", "max_saturation", "max_coloured_fraction")
 
 
 def image_attrs(png_path: str) -> Dict[str, Any]:
@@ -470,6 +470,8 @@ def _attribute_failures(
         fails.append(f"min_saturation: {a.get('mean_saturation', 0):.3f} < {pred['min_saturation']}")
     if "max_saturation" in pred and a.get("mean_saturation", 1.0) > float(pred["max_saturation"]):
         fails.append(f"max_saturation: {a.get('mean_saturation', 1):.3f} > {pred['max_saturation']}")
+    if "max_coloured_fraction" in pred and a.get("coloured_fraction", 1.0) > float(pred["max_coloured_fraction"]):
+        fails.append(f"max_coloured_fraction: {a.get('coloured_fraction', 1):.3f} > {pred['max_coloured_fraction']} (picture should be white/grey)")
     if "brighter_side" in pred:
         side = pred["brighter_side"]
         opp = {"top": "bottom", "bottom": "top", "left": "right", "right": "left"}[side]
@@ -550,6 +552,7 @@ def _evaluate_predicates(
     pixel_diff: float,
     predicates: Optional[Union[Dict[str, Any], Sequence[str]]],
     attrs: Optional[Dict[str, Any]] = None,
+    code_text: Optional[str] = None,
 ) -> Tuple[bool, List[str]]:
     if not predicates:
         return True, []
@@ -559,13 +562,15 @@ def _evaluate_predicates(
         pred_dict = dict(predicates)
 
     failures: List[str] = []
+    # Text checks read what the model wrote: the code for code kinds, the patch otherwise.
+    text = code_text if code_text is not None else patch_text
 
     if "must_not_contain" in pred_dict:
         bad_items = pred_dict["must_not_contain"]
         if isinstance(bad_items, str):
             bad_items = [bad_items]
         for tok in bad_items:
-            if tok in patch_text:
+            if tok in text:
                 failures.append(f"must_not_contain violated: found {tok!r}")
 
     if "must_contain" in pred_dict:
@@ -573,8 +578,15 @@ def _evaluate_predicates(
         if isinstance(req_items, str):
             req_items = [req_items]
         for tok in req_items:
-            if tok not in patch_text:
+            if tok not in text:
                 failures.append(f"must_contain violated: missing {tok!r}")
+
+    if "contains_any" in pred_dict:
+        opts = pred_dict["contains_any"]
+        if isinstance(opts, str):
+            opts = [opts]
+        if not any(tok in text for tok in opts):
+            failures.append(f"contains_any violated: none of {list(opts)!r}")
 
     if "has_nodes" in pred_dict:
         req = pred_dict["has_nodes"]
@@ -692,6 +704,7 @@ def verify_patch(
     bin_path: str = DEFAULT_BIN,
     frame_times: str = "0.2,1.0",
     audio_duration: float = 1.2,
+    code_text: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Validate and optionally render/measure an `.inf` patch with Infinite."""
     t0 = time.monotonic()
@@ -768,7 +781,7 @@ def verify_patch(
 
         if compiled and predicates:
             oracle_ok, pred_failures = _evaluate_predicates(
-                patch_text, frame_stats, audio_summary, pixel_diff, predicates, attrs
+                patch_text, frame_stats, audio_summary, pixel_diff, predicates, attrs, code_text
             )
             for msg in pred_failures:
                 errors.append({"code": "E_ORACLE", "message": msg})
@@ -842,6 +855,7 @@ def verify_code(
         want_audio=want_render and is_audio,
         predicates=predicates,
         bin_path=bin_path,
+        code_text=code,
     )
 
 
@@ -1157,6 +1171,10 @@ def apply_propose_calls(
                 val_str = "1" if val else "0"
             elif tag == "s":
                 val_str = escape_inf_str(str(val))
+            elif isinstance(val, (list, tuple)):
+                val_str = " ".join(str(v) for v in val)
+            elif isinstance(val, bool):
+                val_str = "1" if val else "0"
             else:
                 val_str = str(val)
             replaced = False

@@ -508,6 +508,8 @@ def verify_artifact(
             start_patch or "",
             calls,
             predicates=predicates,
+            want_visual=want_render,
+            want_audio=want_audio,
             bin_path=resolved_bin,
         )
         return _normalize_oracle_result(raw)
