@@ -1,7 +1,7 @@
 ---
 title: "Weight-Space Programming for Modular Infinite Field Code Generation"
 slug: "field-coder"
-status: "validated"
+status: "measuring"
 owner: "namansoni"
 date: "2026-11-26"
 commit_sha: "6da90ecd534d0741a285f4c35dfc9651725acde8"
@@ -9,7 +9,7 @@ commit_sha: "6da90ecd534d0741a285f4c35dfc9651725acde8"
 
 # Weight-Space Programming for Modular Infinite Field Code Generation
 
-Status: **validated (2026-11-26).** Executed end-to-end across Google Colab T4 PEFT+DPO training (`training_metrics.json`), IEEE-754 `Float64` Weight-Space Programming (`tools/field-coder/wsp.py`, `proofs/wsp_svd_theorem.py`), frozen 80-task held-out benchmarks (`bench_v1.json`, 12 evaluation arms), live Engine-as-a-Gym parameter/continual verification (`gym_loop_verification.json`), and live CLI / OpenAI SSE / MCP integration (`test_e2e.py --live-model`, 6/6 passing).
+Status: **measuring, mixed result (relabelled 2026-11-27).** H1 partial, H2 holds, H3 killed. The bench_v1 numbers below are not held-out: the bench shares templates with training, the oracle does not check prompt adherence, and FC-v2 routing was picked on bench_v1. See [REVIEW_2026-11-27.md](./REVIEW_2026-11-27.md). The original run: Executed end-to-end across Google Colab T4 PEFT+DPO training (`training_metrics.json`), IEEE-754 `Float64` Weight-Space Programming (`tools/field-coder/wsp.py`, `proofs/wsp_svd_theorem.py`), frozen 80-task held-out benchmarks (`bench_v1.json`, 12 evaluation arms), live Engine-as-a-Gym parameter/continual verification (`gym_loop_verification.json`), and live CLI / OpenAI SSE / MCP integration (`test_e2e.py --live-model`, 6/6 passing).
 
 ## 1. Problem & Execution Model
 - **Problem:** General-purpose small code language models (`0.8B–1.5B` parameters) fail heavily on Infinite's heterogeneous domain-specific languages (`11.2%–12.5%` zero-shot oracle pass@1 on frozen `bench_v1.json`; `7.5%` when prompt-stuffed with long reference docs), emitting Houdini `@P` sigils, GLSL leaks, wrong node categories (`Effects Reverb` vs `AudioEffects Reverb`), or silent/clipping DSP graphs across **Sound** (`field-synth`, `field-effect`, `field-notes`, `equation`), **Visual** (`field-pixel`, `sketch`, `formula`, `shadertoy`), **3D** (`field-primitive`, `field-modifier`, `sketch3d`), and **Graph** (`.inf` patches and JSON `propose` MCP calls).

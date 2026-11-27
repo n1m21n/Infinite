@@ -9,6 +9,8 @@
 
 ## 1. Executive Summary
 
+> **Review note (2026-11-27):** the bench_v1 scores in this record are in-distribution, not held-out (shared templates, weak oracle, routing picked on the test set, grading predicates used in the repair loop). Honest re-run and fixes: [REVIEW_2026-11-27.md](./REVIEW_2026-11-27.md).
+
 Field Coder is a small-footprint (`0.8B` / `1.5B` 4-bit) local coding assistant for **Infinite** across all four authoring pillars: **Sound** (`field-synth`, `field-effect`, `field-notes`, `equation`), **Visual** (`field-pixel`, `sketch`, `formula`, `shadertoy`), **3D** (`field-primitive`, `field-modifier`, `sketch3d`), and **Graph** (`.inf` patches and JSON `propose` MCP/editor edits).
 
 Across the full project lifecycle we:
