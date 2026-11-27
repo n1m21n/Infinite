@@ -82,6 +82,8 @@ ARM_CONFIGS: Dict[str, Dict[str, Any]] = {
     "FC-Hybrid-System": {"model": DEFAULT_CODER_MODEL, "adapter": "hybrid", "rag": False, "repair": 2, "wsp": "hybrid", "prompt_mode": "hybrid", "schema_project": True, "gym_tune": True, "best_of": 1, "telemetry_refine": True},
     "FC-v2-System": {"model": DEFAULT_CODER_MODEL, "adapter": "hybrid", "rag": False, "repair": 2, "wsp": "hybrid", "prompt_mode": "hybrid", "schema_project": True, "gym_tune": True, "best_of": 2, "telemetry_refine": True},
     "FC-v2-Honest": {"model": DEFAULT_CODER_MODEL, "adapter": "hybrid", "rag": False, "repair": 2, "wsp": "hybrid", "prompt_mode": "hybrid", "schema_project": True, "gym_tune": True, "best_of": 2, "telemetry_refine": True, "honest": True},
+    # Review R5 executor policy: 1 sample, at most 1 repair, 4 s budget, then hand back.
+    "FC-Exec-4s": {"model": DEFAULT_CODER_MODEL, "adapter": "hybrid", "rag": False, "repair": 1, "wsp": "hybrid", "prompt_mode": "hybrid", "schema_project": True, "gym_tune": False, "best_of": 1, "telemetry_refine": False, "honest": True, "budget_ms": 4000},
 }
 
 
@@ -328,6 +330,7 @@ def evaluate_arm(
             want_render=loop_render,
             want_audio=loop_audio,
             predicates=loop_preds,
+            budget_ms=cfg.get("budget_ms"),
             start_patch=start_patch,
             use_rag_docs=bool(cfg["rag"]),
             prompt_domain_override=prompt_domain_override,
@@ -373,6 +376,7 @@ def evaluate_arm(
             "honest": honest,
             "loop_ok": bool(res.ok),
             "time_to_verified_ms": round(res.total_ms, 2),
+            "budget_hit": bool(getattr(res, "budget_hit", False)),
             "ttft_ms": round(res.ttft_ms, 2),
             "gen_ms": round(res.gen_ms, 2),
             "verify_ms": round(res.verify_ms, 2),

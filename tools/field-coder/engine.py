@@ -562,6 +562,7 @@ class GenerationResult:
     peak_memory_gb: float = 0.0
     model: str = ""
     adapter: Optional[str] = None
+    budget_hit: bool = False
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -911,9 +912,19 @@ class FieldCoderEngine:
         telemetry_refine: bool = False,
         schema_project: bool = False,
         gym_tune: bool = False,
+        budget_ms: Optional[float] = None,
     ) -> GenerationResult:
         """Generate target code/patch/propose calls with optional schema projection, best-of-N, Gym Loop 1, and closed-loop repair."""
         t0 = time.perf_counter()
+        budget_hit = False
+
+        def over_budget() -> bool:
+            # Executor policy: once the budget is spent, stop improving and hand back.
+            nonlocal budget_hit
+            if budget_ms is not None and (time.perf_counter() - t0) * 1000.0 >= budget_ms:
+                budget_hit = True
+            return budget_hit
+
         effective_prompt = user_prompt
         if creative_plan:
             effective_prompt = (
@@ -988,7 +999,7 @@ class FieldCoderEngine:
         verify_ms += (time.perf_counter() - v_t0) * 1000.0
 
         # Loop 1 fast coordinate parameter tuning when compiled but media oracle failed
-        if gym_tune and ver["compiled"] and not ver["ok"]:
+        if gym_tune and ver["compiled"] and not ver["ok"] and not over_budget():
             gt_t0 = time.perf_counter()
             tuned_hit = self._try_gym_tune(
                 clean_out, domain, predicates, want_render, want_audio, start_patch, bin_path
@@ -998,7 +1009,7 @@ class FieldCoderEngine:
                 clean_out, ver = tuned_hit
 
         # Optional test-time compute Best-of-N sampling before entering compiler repair loop
-        if not ver["ok"] and best_of > 1:
+        if not ver["ok"] and best_of > 1 and not over_budget():
             best_cand = (len(ver["errors"]) + (0 if ver["compiled"] else 10), raw_out, clean_out, ver)
             for _ in range(best_of - 1):
                 c_raw, c_met = self.generate_raw(
@@ -1042,7 +1053,7 @@ class FieldCoderEngine:
         best_rank = (1 if ver["ok"] else 0, 1 if ver["compiled"] else 0, -len(ver["errors"]))
         best_state = (raw_out, clean_out, ver)
 
-        while not ver["ok"] and repairs < max_repairs:
+        while not ver["ok"] and repairs < max_repairs and not over_budget():
             repairs += 1
             if ver["compiled"] and not ver["oracle_ok"] and (want_render or want_audio):
                 repair_user = format_repair_prompt(domain, clean_out, ver["errors"])
@@ -1100,7 +1111,7 @@ class FieldCoderEngine:
         raw_out, clean_out, ver = best_state
 
         # Optional Loop 2 perceptual telemetry self-critique when compiled code has low craft score
-        if telemetry_refine and ver["compiled"]:
+        if telemetry_refine and ver["compiled"] and not over_budget():
             try:
                 oracles = _load_oracles_mod()
                 gym = importlib.import_module("gym")
@@ -1155,6 +1166,7 @@ class FieldCoderEngine:
             gen_ms=gen_ms,
             verify_ms=verify_ms,
             total_ms=(time.perf_counter() - t0) * 1000.0,
+            budget_hit=budget_hit,
             prompt_tokens=prompt_tokens,
             cached_tokens=cached_tokens,
             tokens_out=tokens_out,
