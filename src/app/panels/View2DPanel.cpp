@@ -111,6 +111,7 @@ namespace
    void ExportLayerMenu(Scene2DNode* doc, int id);
    void PhotoMenus(Scene2DNode* doc);   // Edit / Image / Layer / Filter / View in the canvas menu
    void AskDialog(Scene2DNode* doc);
+   void OpenTransformSelection();
    void ExportSubMenu(Scene2DNode* doc);
    std::string DocLabel(const GraphNode* gn);
    void PlaceEmbedded(Scene2DNode* doc);
@@ -4914,6 +4915,7 @@ namespace
          SelStep("Reselect");
          doc->Reselect();
       }
+      if (MenuParts::Item(T("Transform Selection..."), nullptr, false, doc->HasSelection())) OpenTransformSelection();
       if (MenuParts::Item(T("Edit in Quick Mask Mode"), "Q", doc->quickMask)) ToggleQuickMask(doc);
       if (MenuParts::Item(T("Deselect Layers"), nullptr, false, !sSel.empty())) sSel.clear();
       if (MenuParts::Item(T("Find Layers"), nullptr, sLayerFindOn))
@@ -15622,6 +15624,7 @@ namespace
       { "Fibers", "Render", "fibers", "Effects", false, false },
       { "Lens Flare", "Render", "lens flare", "Effects", false, false },
       { "Lighting Effects", "Render", "lighting effects", "Effects", false, false },
+      { "Relight", "Render", "relight", "Effects", false, false },
    };
    const char* const kEffGroups[] = { "Adjust", "Blur", "Distort", "Pixelate", "Stylize", "Noise", "Colour", "Render", "Time", "Sim", "Code", "Mask" };
 
@@ -18644,7 +18647,7 @@ namespace
    // ---- Photoshop's menu names for commands the 2D View has (ux-map, 2026-11-27) -------------------------------
    // The canvas menu's Edit / Image / Layer / Filter / View submenus: each item calls what the panel or the node
    // already does, under the name a Photoshop user looks for. Number prompts share one small dialog (AskDialog).
-   enum AskWhat { kAskNone, kAskArbitrary, kAskGuide, kAskLayout, kAskEditGuide, kAskDefringe, kAskDecon, kAskScaleFx, kAskLight, kAskFind, kAskCaScale };
+   enum AskWhat { kAskNone, kAskArbitrary, kAskGuide, kAskLayout, kAskEditGuide, kAskDefringe, kAskDecon, kAskScaleFx, kAskLight, kAskFind, kAskCaScale, kAskFade, kAskClut, kAskSelXf };
    struct Ask
    {
       int what = kAskNone;
@@ -18662,10 +18665,40 @@ namespace
       sAsk.open = true;
    }
 
+   void OpenTransformSelection() { OpenAsk(kAskSelXf, params::view2d::kAskScalePct, params::view2d::kAskScalePct, 0.0f); }
+
    bool GuideSelValid(Scene2DNode* doc)
    {
       const Scene2DNode::Document& d = doc->Doc();
       return sGuideSel >= 0 && sGuideSel < (int)(sGuideSelAxis == 0 ? d.guidesX.size() : d.guidesY.size());
+   }
+
+   // Edit > Fade (PhotoCraft edit_menu_cmds/fade.rs, Normal mode): the active paint layer goes back towards the state
+   // before the last step, before + opacity x (after - before). That is the Undo brush from the previous History state
+   // at 1 - opacity over the layer (inside the selection, as the step was). The History source is put back after.
+   bool CanFade(Scene2DNode* doc)
+   {
+      const Layer* a = Active(doc);
+      return a != nullptr && a->kind == Kind::Paint && !gUndoStack.empty() && !doc->quickMask;
+   }
+
+   bool FadeLastStep(Scene2DNode* doc, float opacity)
+   {
+      if (!CanFade(doc))
+         return false;
+      const int src = doc->HistorySource();
+      const long long depth = doc->HistorySourceDepth();
+      if (!SetHistorySourceFromState(1, 0))
+         return false;
+      PushUndoCheckpoint("Fade");
+      const bool ok = doc->FillFromHistory(Active(doc)->id, 1.0f - std::clamp(opacity, 0.0f, 1.0f));
+      if (src == Scene2DNode::kSourceState && depth >= 0)
+         SetHistorySourceFromState((int)((long long)HistoryCurrentDepth() - depth), 0);
+      else if (src == Scene2DNode::kSourceNone)
+         doc->DropHistorySource();
+      else
+         doc->SetHistorySource(src);
+      return ok;
    }
 
    void RunAsk(Scene2DNode* doc)
@@ -18751,6 +18784,28 @@ namespace
                RollbackUndoTo(undo0);
             break;
          }
+         case kAskSelXf:
+            SelStep("Transform selection");
+            if (!doc->TransformSelection(sAsk.v[0] / pv::kAskScalePct, sAsk.v[1] / pv::kAskScalePct, sAsk.v[2]))
+               RollbackUndoTo(undo0);
+            break;
+         case kAskClut:
+         {
+            const std::string cube = doc->ColorLookupCube((int)std::lround(sAsk.v[0]), sAsk.a, &err);
+            if (cube.empty() || AuditNoDialog())
+               break;
+            const std::string path = Platform::SaveLayeredDialog("lookup.cube", "cube");
+            if (path.empty())
+               break;
+            std::ofstream out(std::filesystem::u8path(path), std::ios::binary);
+            if (!out.write(cube.data(), (std::streamsize)cube.size()))
+               err = "could not write " + path;
+            break;
+         }
+         case kAskFade:
+            if (!FadeLastStep(doc, sAsk.v[0] / pv::kAskScalePct))
+               RollbackUndoTo(undo0);
+            break;
          case kAskLight:
             PushUndoCheckpoint("Global light");
             doc->SetGlobalLight(sAsk.v[0]);
@@ -18779,7 +18834,7 @@ namespace
          return;
       static const char* const kTitles[] = { "", "Arbitrary Rotation", "New Guide", "New Guide Layout", "Edit Guide", "Defringe",
                                              "Color Decontaminate", "Scale Effects", "Global Light", "Find and Replace Text",
-                                             "Content-Aware Scale" };
+                                             "Content-Aware Scale", "Fade", "Colour Lookup Tables", "Transform Selection" };
       ImGui::TextUnformatted(T(kTitles[std::clamp(sAsk.what, 0, (int)(sizeof kTitles / sizeof kTitles[0]) - 1)]));
       bool enter = false;
       switch (sAsk.what)
@@ -18810,6 +18865,19 @@ namespace
          case kAskCaScale:
             DragRow(T("Width"), &sAsk.v[0], 1.0f, "%.0f%%", pv::kAskCaScaleLo, pv::kAskCaScaleHi);
             DragRow(T("Height"), &sAsk.v[1], 1.0f, "%.0f%%", pv::kAskCaScaleLo, pv::kAskCaScaleHi);
+            break;
+         case kAskSelXf:
+            DragRow(T("Width"), &sAsk.v[0], 1.0f, "%.0f%%", pv::kAskCaScaleLo, pv::kAskCaScaleHi);
+            DragRow(T("Height"), &sAsk.v[1], 1.0f, "%.0f%%", pv::kAskCaScaleLo, pv::kAskCaScaleHi);
+            DragRow(T("Angle"), &sAsk.v[2], 1.0f, "%.1f°", pv::kAskDegLo, pv::kAskDegHi);
+            break;
+         case kAskClut:
+            DragRow(T("Grid Points"), &sAsk.v[0], 1.0f, "%.0f", pv::kClutLo, pv::kClutHi);
+            FieldLabel(T("Title"));
+            enter = FieldWell::InputText("##v2dcluttitle", sAsk.a, sizeof sAsk.a, ImGuiInputTextFlags_EnterReturnsTrue) || enter;
+            break;
+         case kAskFade:
+            DragRow(T("Opacity"), &sAsk.v[0], 1.0f, "%.0f%%", 0.0f, pv::kAskScalePct);
             break;
          case kAskLight:
             DragRow(T("Angle"), &sAsk.v[0], 1.0f, "%.0f°", pv::kAskLightLo, pv::kAskLightHi);
@@ -18987,6 +19055,7 @@ namespace
       if (MenuParts::Item(T("Quick Export as PNG"))) QuickExportPng();
       if (MenuParts::Item(T("Layers to Files..."))) LayersToFiles(doc);
       if (MenuParts::Item(T("Paths to Illustrator..."), nullptr, false, !doc->Paths().empty())) PathsToIllustrator(doc);
+      if (MenuParts::Item(T("Colour Lookup Tables..."))) OpenAsk(kAskClut, params::view2d::kClutPoints);
       ImGui::EndMenu();
    }
 
@@ -19005,6 +19074,7 @@ namespace
       const size_t undo0 = gUndoStack.size();
       if (MenuParts::SubMenu(T("Edit")))
       {
+         if (MenuParts::Item(T("Fade..."), nullptr, false, CanFade(doc))) OpenAsk(kAskFade, params::view2d::kAskScalePct);
          if (MenuParts::Item(T("Content-Aware Fill..."), nullptr, false, paint && doc->HasSelection())) ContentAwareFill(doc);
          if (MenuParts::Item(T("Content-Aware Scale..."), nullptr, false, paint))
             OpenAsk(kAskCaScale, params::view2d::kAskScalePct, params::view2d::kAskScalePct);

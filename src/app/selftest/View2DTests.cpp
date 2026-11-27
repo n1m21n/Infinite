@@ -3931,6 +3931,29 @@ void RunView2DTest()
          Check("Sweep: a vector mask and its inverse split the layer exactly", dm.changed > 0.01f && di.changed > 0.01f && worst < 0.02f);
          Check("Sweep: a vector mask turned off shows the whole layer", off.maxRgb < 0.01f);
          Check("Sweep: feathering a vector mask softens its edge", df.changed > 0.001f);
+         // PhotoCraft tile_damage_tests a_mask_edit_damages_its_tiles_grown_by_the_feather: editing a feathered mask
+         // redraws a feather's reach past the edited edge (here the cached blur must not go stale), and matches the
+         // same mask drawn from scratch.
+         pic.FindLayer(id)->vmask[0].x1 = 40;
+         pic.Commit();
+         Cook(&pic);
+         const std::vector<float> edited = Buf(&pic);
+         Scene2DNode fresh;
+         fresh.SetDocText(pic.DocText());
+         Cook(&fresh);
+         const Diff dfresh = Compare(edited, Buf(&fresh));
+         const int DW = pic.Doc().w, DH = pic.Doc().h;
+         // The mask is in the layer's own pixels (0..96); the layer sits centred on the doc.
+         const int ox = (int)std::floor(pic.FindLayer(id)->x - pic.FindLayer(id)->pw * 0.5f);
+         int past = 0;   // pixels within the feather's reach (3 sigma) of the old (48) or new (40) edge that changed
+         for (int y = 0; y < DH; y++)
+            for (int x = std::max(0, ox + 40 - 24); x < std::min(DW, ox + 48 + 24); x++)
+            {
+               const size_t i = ((size_t)y * DW + x) * 4;
+               past += std::fabs(edited[i] - feathered[i]) + std::fabs(edited[i + 1] - feathered[i + 1]) > 1.0f / 255.0f ? 1 : 0;
+            }
+         printf("  sweep vmask edit: changed near the edges %d, vs fresh %.4f\n", past, dfresh.maxRgb);
+         Check("Sweep: editing a feathered vector mask redraws its feather, as drawn fresh", past > 0 && dfresh.maxRgb < 0.005f);
       }
    }
    // ---- AI selection (internal/plans/2d-view/ai-tools.md, Block 1) ----
@@ -4561,6 +4584,115 @@ void RunView2DTest()
          const bool vm = d.VectorMaskFromPath(id);
          const Layer* l = d.FindLayer(id);
          Check("UX: Vector Mask from Current Path turns the mask on", vm && l != nullptr && l->hasVMask && l->vmaskOn);
+      }
+      {
+         // Select > Transform Selection: the outline scales and turns about its bounds' centre (clockwise on screen).
+         Scene2DNode d;
+         make(d, 200, 10, 10, 255);
+         d.SelectRect(10.0f, 10.0f, 30.0f, 30.0f, Scene2DNode::kSelNew, 0.0f, false);
+         const bool wide = d.TransformSelection(2.0f, 1.0f, 0.0f);
+         Check("UX: Transform Selection 200% wide doubles the outline about its centre",
+               wide && d.SelectionAt(2, 20) > 0.5f && d.SelectionAt(37, 20) > 0.5f && d.SelectionAt(42, 20) < 0.5f && d.SelectionAt(20, 6) < 0.5f);
+         // A square with a nub at its top left: the selection's centroid sits right of the bounds' centre (16, 20), so
+         // a clockwise quarter turn moves it below the centre (y down).
+         d.SelectRect(10.0f, 10.0f, 30.0f, 30.0f, Scene2DNode::kSelNew, 0.0f, false);
+         d.SelectRect(2.0f, 10.0f, 10.0f, 18.0f, Scene2DNode::kSelAdd, 0.0f, false);
+         const bool turned = d.TransformSelection(1.0f, 1.0f, 90.0f);
+         double sum = 0.0, sy = 0.0;
+         for (int y = 0; y < H; y++)
+            for (int x = 0; x < W; x++)
+            {
+               const float v = d.SelectionAt(x, y);
+               sum += v, sy += v * (y + 0.5);
+            }
+         const double cy = sum > 0.0 ? sy / sum : 0.0;
+         printf("  UX transform selection: area %.0f, centroid y %.2f after a 90 degree turn\n", sum, cy);
+         Check("UX: Transform Selection turns clockwise and keeps the area", turned && cy > 21.0 && std::fabs(sum - 464.0) < 12.0);
+         Check("UX: Transform Selection refuses with no selection", (d.Deselect(), !d.TransformSelection(2.0f, 2.0f, 0.0f)));
+      }
+      {
+         // Edit > Fade, as the panel runs it: the layer's state before the step is the History source, painted back at
+         // 1 - opacity (PhotoCraft fade.rs: before + opacity x (after - before)). Red, then the step made it blue;
+         // a 75% Fade leaves 75% blue over 25% red.
+         Scene2DNode red, d;
+         make(red, 255, 0, 0, 255);
+         red.Commit();
+         const int id = make(d, 0, 0, 255, 255);
+         Cook(&d);
+         const bool src = d.SetHistorySourceText(red.DocText(), 0);
+         const bool faded = src && d.FillFromHistory(id, 1.0f - 0.75f);
+         std::vector<uint8_t> px;
+         int pw = 0, ph = 0;
+         const bool read = d.ReadPaint(id, px, pw, ph);
+         const uint8_t* p = read && !px.empty() ? &px[((size_t)(ph / 2) * pw + pw / 2) * 4] : nullptr;
+         printf("  UX fade: %d %d %d %d\n", p ? p[0] : -1, p ? p[1] : -1, p ? p[2] : -1, p ? p[3] : -1);
+         Check("UX: Fade 75% blends the step back to 25% of the state before it",
+               faded && p != nullptr && std::abs(p[0] - 64) <= 3 && p[1] <= 3 && std::abs(p[2] - 191) <= 3 && p[3] == 255);
+      }
+      {
+         // File > Export > Colour Lookup Tables (PhotoCraft export_clut tests): an Invert adjustment over the bottom
+         // layer gives the exact inverse whatever the bottom layer's pixels; the header follows the .cube layout.
+         Scene2DNode d;
+         make(d, 200, 30, 30, 255);
+         d.Doc().linear = false;   // Invert is 1 - x on the stored (sRGB) values, as in PhotoCraft
+         Layer& inv = d.AddLayer(Kind::Adjust, 0);
+         inv.adjType = Scene2DNode::kAdjInvert;
+         inv.adjAmt = inv.adjTo = 1.0f;
+         d.Commit();
+         Cook(&d);
+         std::string err;
+         const std::string cube = d.ColorLookupCube(5, "My Look", &err);
+         std::vector<std::array<float, 3>> e;
+         std::istringstream ls(cube);
+         std::string line;
+         int lines = 0;
+         while (std::getline(ls, line))
+         {
+            lines++;
+            if (!line.empty() && std::isdigit((unsigned char)line[0]))
+            {
+               std::array<float, 3> v{};
+               std::istringstream vs(line);
+               vs >> v[0] >> v[1] >> v[2];
+               e.push_back(v);
+            }
+         }
+         float worst = e.size() == 125 ? 0.0f : 1.0f;
+         for (size_t i = 0; i < e.size(); i++)
+         {
+            const int r = (int)(i % 5), g = (int)(i / 5 % 5), b = (int)(i / 25);
+            const float want[3] = { 1.0f - r / 4.0f, 1.0f - g / 4.0f, 1.0f - b / 4.0f };
+            for (int c = 0; c < 3; c++)
+               worst = std::max(worst, std::fabs(e[i][c] - want[c]));
+         }
+         printf("  UX colour lookup: %zu entries, worst %.4f, %d lines, err '%s'\n", e.size(), worst, lines, err.c_str());
+         Check("UX: Export Colour Lookup Tables of an Invert is the inverse, red fastest", worst <= 1.0f / 255.0f + 1e-4f);
+         Check("UX: Export Colour Lookup Tables writes the .cube header",
+               cube.rfind("#Created by: Infinite\nTITLE \"My Look\"\n\n#LUT size\nLUT_3D_SIZE 5\n\n#data domain\nDOMAIN_MIN 0.0 0.0 0.0\n"
+                          "DOMAIN_MAX 1.0 1.0 1.0\n\n#LUT data points\n", 0) == 0 && lines == 11 + 125);
+         Scene2DNode plain;
+         make(plain, 10, 200, 10, 255);
+         Cook(&plain);
+         const std::string id0 = plain.ColorLookupCube(5, "", &err);
+         float idw = 0.0f;
+         {
+            std::istringstream is(id0);
+            int i = 0;
+            while (std::getline(is, line))
+               if (!line.empty() && std::isdigit((unsigned char)line[0]))
+               {
+                  float v[3] = {};
+                  std::istringstream vs(line);
+                  vs >> v[0] >> v[1] >> v[2];
+                  const float want[3] = { (i % 5) / 4.0f, (i / 5 % 5) / 4.0f, (i / 25) / 4.0f };
+                  for (int c = 0; c < 3; c++)
+                     idw = std::max(idw, std::fabs(v[c] - want[c]));
+                  i++;
+               }
+            idw = i == 125 ? idw : 1.0f;
+         }
+         Check("UX: Export Colour Lookup Tables of a document with no adjustments is the identity", idw <= 1.0f / 255.0f + 1e-4f);
+         Check("UX: Export Colour Lookup Tables leaves the document as it was", d.Layers().size() == 2 && d.Layers()[0].visible);
       }
       {
          Scene2DNode d;

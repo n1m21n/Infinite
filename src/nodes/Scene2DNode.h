@@ -759,6 +759,11 @@ public:
    // File > Export > Paths to Illustrator: the document's saved paths (and Work Path) as one SVG document; empty when
    // there are none.
    std::string PathsSvg();
+   // File > Export > Color Lookup Tables (PhotoCraft file_cmds export_clut): an n x n x n lattice laid over the canvas
+   // in place of the bottom paint layer (the Background), the visible stack above it composited, and each lattice
+   // point's result written as a .cube (red fastest). Works on a copy; this document is not changed. Values are on
+   // 1/255 steps (paint layers and the composite are 8-bit). Empty with `err` set when the canvas has too few pixels.
+   std::string ColorLookupCube(int n, const std::string& title, std::string* err = nullptr);
    // Layer > Arrange > Reverse: the given layers that share the first one's parent swap stacking slots end for end.
    // False when fewer than two qualify.
    bool ReverseLayers(const std::vector<int>& ids);
@@ -1555,6 +1560,10 @@ public:
    void SelectAll();
    void Deselect();
    void InvertSelection();
+   // Select > Transform Selection: the selection outline (not the pixels) scaled by sx, sy (1 = as is) and turned `deg`
+   // clockwise about its bounds' centre, then moved dx, dy document px (y down); soft edges resampled bilinearly.
+   // False when there is no selection.
+   bool TransformSelection(float sx, float sy, float deg, float dx = 0.0f, float dy = 0.0f);
    void ShiftSelection(float dx, float dy);   // the marquee moves by whole pixels
    // 0 expand, 1 contract, 2 smooth (rounds corners, drops specks), 3 border (a ring px wide on the edge).
    void ModifySelection(int op, int px);   // 0 expand, 1 contract, 2 smooth, 3 border, 4 feather (soft edges)

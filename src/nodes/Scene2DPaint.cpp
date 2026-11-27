@@ -15,6 +15,12 @@
 
 #include "TileStore.h"
 #include "core/ml/AiSelect.h"
+#include "core/ml/ModNet.h"
+#include "core/ml/TextOcr.h"
+#include "core/ml/ObjectDetect.h"
+#include "core/ml/Upscale.h"
+#include "core/ml/LineArt.h"
+#include "core/ml/Colorize.h"
 #include "platform/Platform.h"
 #include <chrono>
 
@@ -3382,6 +3388,45 @@ void Scene2DNode::InvertSelection()
    StoreSelection();
 }
 
+bool Scene2DNode::TransformSelection(float sx, float sy, float deg, float dx, float dy)
+{
+   Layers();
+   const int w = mDoc.w, h = mDoc.h;
+   if (!mSelAny || mSel.size() != (size_t)w * h || std::fabs(sx) < 1e-4f || std::fabs(sy) < 1e-4f)
+      return false;
+   // Bounds in mask rows (bottom first): x right, y up.
+   int x0 = w, y0 = h, x1 = -1, y1 = -1;
+   for (int y = 0; y < h; y++)
+      for (int x = 0; x < w; x++)
+         if (mSel[(size_t)y * w + x] != 0)
+            x0 = std::min(x0, x), x1 = std::max(x1, x), y0 = std::min(y0, y), y1 = std::max(y1, y);
+   if (x1 < 0)
+      return false;
+   const float cx = 0.5f * (x0 + x1 + 1), cy = 0.5f * (y0 + y1 + 1);
+   // Clockwise on screen is clockwise with y down; with y up it is a negative turn. A move down is -dy here.
+   const float t = -deg * 3.14159265358979f / 180.0f, c = std::cos(t), s = std::sin(t);
+   const float ncx = cx + dx, ncy = cy - dy;
+   std::vector<uint8_t> out((size_t)w * h, 0);
+   auto At = [&](int x, int y) -> float { return x < 0 || y < 0 || x >= w || y >= h ? 0.0f : (float)mSel[(size_t)y * w + x]; };
+   for (int y = 0; y < h; y++)
+      for (int x = 0; x < w; x++)
+      {
+         // Inverse map of the pixel centre: undo the move, the turn, then the scale.
+         const float px = x + 0.5f - ncx, py = y + 0.5f - ncy;
+         const float rx = (c * px + s * py) / sx, ry = (-s * px + c * py) / sy;
+         const float u = rx + cx - 0.5f, v = ry + cy - 0.5f;
+         const int ix = (int)std::floor(u), iy = (int)std::floor(v);
+         const float fx = u - ix, fy = v - iy;
+         const float val = (At(ix, iy) * (1 - fx) + At(ix + 1, iy) * fx) * (1 - fy) + (At(ix, iy + 1) * (1 - fx) + At(ix + 1, iy + 1) * fx) * fy;
+         out[(size_t)y * w + x] = (uint8_t)std::clamp((int)std::lround(val), 0, 255);
+      }
+   mSel.swap(out);
+   mSelAny = std::any_of(mSel.begin(), mSel.end(), [](uint8_t v) { return v != 0; });
+   mSelDirty = true;
+   StoreSelection();
+   return true;
+}
+
 void Scene2DNode::ModifySelection(int op, int px)
 {
    const int w = mDoc.w, h = mDoc.h, r = std::clamp(px, 1, 100);
@@ -4149,7 +4194,9 @@ bool Scene2DNode::FillFromHistory(int id, float opacity)
    BrushEngine::Brush b;
    b.mode = BrushEngine::kUndo;
    b.hardness = 1.0f;
-   b.opacity = b.flow = std::clamp(opacity, 0.0f, 1.0f);
+   // Opacity caps the stroke; flow stays 1 so a single dab lands at the opacity (flow x opacity would square it).
+   b.opacity = std::clamp(opacity, 0.0f, 1.0f);
+   b.flow = 1.0f;
    const float w = (float)mDoc.w, h = (float)mDoc.h;
    b.size = 4.0f * std::sqrt(w * w + h * h) + 4.0f * std::sqrt((float)l->pw * l->pw + (float)l->ph * l->ph);
    if (!BeginPaint(id, 0, b, w * 0.5f, h * 0.5f, 1.0f))

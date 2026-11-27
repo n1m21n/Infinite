@@ -705,13 +705,122 @@ namespace
    {
       const Image ramp = FullRamp();
 
+      // Relight against a CPU port of PhotoCraft relight.rs: a luma bump, exact Gaussian (sigma 2..5 here, so the shader
+      // taps every pixel), edges clamped, rows read bottom up (+y is up in the picture, as +v in the shader).
+      if (const FilterDef* d = FindDef("relight"))
+      {
+         const int W = 96, H = 64;
+         Image in(W, H);
+         for (int y = 0; y < H; y++)
+            for (int x = 0; x < W; x++)
+            {
+               const float dx = (float)(x - 48) / 14.0f, dy = (float)(y - 30) / 11.0f;
+               const float b = 0.2f + 0.6f * std::exp(-(dx * dx + dy * dy));
+               float* p = in.At(x, y);
+               p[0] = b; p[1] = b * 0.8f; p[2] = b * 0.5f; p[3] = 1.0f;
+            }
+         auto Relit = [&](float angle, float elev, float inten, float amb, float warm, float soft) {
+            const float sg = std::clamp(std::clamp(soft, 1.0f, 100.0f) / 100.0f * 0.08f * (float)std::min(W, H), 2.0f, 96.0f);
+            const int r = (int)std::ceil(sg * 3.0f), stp = (int)std::clamp(std::floor(sg + 0.5f), 1.0f, 32.0f);
+            std::vector<double> lum(W * H), hb(W * H), bl(W * H);
+            for (int i = 0; i < W * H; i++)
+               lum[i] = 0.2126 * in.px[i * 4] + 0.7152 * in.px[i * 4 + 1] + 0.0722 * in.px[i * 4 + 2];
+            auto G = [&](int i) { return std::exp(-(double)(i * i) / (2.0 * sg * sg)); };
+            for (int y = 0; y < H; y++)
+               for (int x = 0; x < W; x++)
+               {
+                  double s = 0.0, t = 0.0;
+                  for (int i = -r; i <= r; i++) { s += G(i) * lum[y * W + std::clamp(x + i, 0, W - 1)]; t += G(i); }
+                  hb[y * W + x] = s / t;
+               }
+            for (int y = 0; y < H; y++)
+               for (int x = 0; x < W; x++)
+               {
+                  double s = 0.0, t = 0.0;
+                  for (int i = -r; i <= r; i++) { s += G(i) * hb[std::clamp(y + i, 0, H - 1) * W + x]; t += G(i); }
+                  bl[y * W + x] = s / t;
+               }
+            auto S = [&](int x, int y) { return bl[std::clamp(y, 0, H - 1) * W + std::clamp(x, 0, W - 1)]; };
+            const double a = angle * 3.14159265358979 / 180.0, e = std::clamp(elev, 0.0f, 90.0f) * 3.14159265358979 / 180.0;
+            const double L[3] = { std::cos(a) * std::cos(e), std::sin(a) * std::cos(e), std::sin(e) };
+            const double w = std::clamp(warm, -100.0f, 100.0f) / 100.0, t = -w;
+            const double lc[3] = { w >= 0 ? 1 + 0.15 * w : 1 - 0.20 * t, w >= 0 ? 1 - 0.05 * w : 1 - 0.10 * t, w >= 0 ? 1 - 0.25 * w : 1 + 0.15 * t };
+            Image o = in;
+            for (int y = 0; y < H; y++)
+               for (int x = 0; x < W; x++)
+               {
+                  const double nx = (S(x - stp, y) - S(x + stp, y)) * 2.0, ny = (S(x, y - stp) - S(x, y + stp)) * 2.0;
+                  const double m = std::sqrt(nx * nx + ny * ny + 1.0);
+                  const double ndl = std::max(0.0, (nx * L[0] + ny * L[1] + L[2]) / m);
+                  const double shade = amb / 100.0 + inten / 100.0 * ndl, s0 = std::max(S(x, y), 0.04);
+                  for (int c = 0; c < 3; c++)
+                     o.At(x, y)[c] = (float)std::max(0.0, in.At(x, y)[c] / s0 * shade * lc[c]);
+               }
+            return o;
+         };
+         struct Case { float angle, elev, inten, amb, warm, soft; const char* what; };
+         for (const Case& k : { Case{ 0.0f, 40.0f, 80.0f, 55.0f, 30.0f, 40.0f, "lamp from the right, warm" },
+                                Case{ 90.0f, 20.0f, 100.0f, 30.0f, -60.0f, 100.0f, "lamp from above, cool" } })
+         {
+            FilterRig rig(*d);
+            rig.Set("uLinear", 0.0f);
+            rig.Set("uAngle", k.angle); rig.Set("uElevation", k.elev); rig.Set("uIntensity", k.inten);
+            rig.Set("uAmbient", k.amb); rig.Set("uWarmth", k.warm); rig.Set("uSoftness", k.soft);
+            Image out;
+            float err = 1.0f;
+            int wx = -1, wy = -1;
+            if (rig.Run(in, out))
+            {
+               const Image ref = Relit(k.angle, k.elev, k.inten, k.amb, k.warm, k.soft);
+               err = MaxAbsDiffRgb(out, ref);
+               float worst = -1.0f;
+               for (int y = 0; y < H && out.w == W && out.h == H; y++)
+                  for (int x = 0; x < W; x++)
+                     for (int c = 0; c < 3; c++)
+                        if (std::fabs(out.At(x, y)[c] - ref.At(x, y)[c]) > worst)
+                        {
+                           worst = std::fabs(out.At(x, y)[c] - ref.At(x, y)[c]);
+                           wx = x; wy = y;
+                        }
+               if (wx >= 0)
+                  printf("IMGAUDIT PARITY relight %s worst at %d,%d: gpu %.3f %.3f %.3f cpu %.3f %.3f %.3f\n", k.what, wx, wy,
+                         out.At(wx, wy)[0], out.At(wx, wy)[1], out.At(wx, wy)[2], ref.At(wx, wy)[0], ref.At(wx, wy)[1], ref.At(wx, wy)[2]);
+            }
+            printf("IMGAUDIT PARITY relight %s err %.5f\n", k.what, err);
+            // The blur pass is half float; nx, ny double a difference of two blurs, so allow a few levels.
+            Spec(flag, "relight", k.what, err, 0.02f, "PhotoCraft c / blur x (ambient + intensity x n.l) x warmth");
+         }
+         {
+            // The lamp's side of the bump comes out brighter: from the right, x 62 over x 34 on the bump's row.
+            FilterRig rig(*d);
+            rig.Set("uLinear", 0.0f);
+            rig.Set("uAngle", 0.0f); rig.Set("uIntensity", 100.0f); rig.Set("uAmbient", 20.0f);
+            Image out;
+            float err = 1.0f;
+            if (rig.Run(in, out))
+               err = out.At(62, 30)[0] > out.At(34, 30)[0] * 1.05f ? 0.0f : 1.0f;
+            Spec(flag, "relight", "lit side brighter", err, 0.0f, "the side facing the lamp");
+         }
+         {
+            FilterRig rig(*d);
+            rig.Set("uLinear", 0.0f);
+            rig.Set("uIntensity", 0.0f);
+            Image out, clear = in;
+            clear.At(10, 10)[3] = 0.0f;
+            float err = 1.0f;
+            if (rig.Run(clear, out))
+               err = MaxAbsDiffRgb(out, clear);
+            Spec(flag, "relight", "intensity 0 is a copy", err, 2e-3f, "unchanged");
+         }
+      }
+
       // PhotoCraft Filter menu (2026-11-27): at its defaults each one visibly changes a picture.
       {
          static const char* kPhotoCraft[] = { "crystallize", "facet", "fragment", "mezzotint", "pointillize", "diffuse",
                                               "extrude", "oil paint", "tiles", "trace contour", "wind streaks",
                                               "tilt shift", "iris blur", "spin blur", "field blur", "path blur",
                                               "smart blur", "shape blur", "zigzag", "reduce noise", "hsb hsl", "fibers",
-                                              "lens flare", "lighting effects" };
+                                              "lens flare", "lighting effects", "relight" };
          const Image pic = RandomColours(128, 96, 5);
          for (const char* n : kPhotoCraft)
          {
@@ -1182,6 +1291,15 @@ bool RunImgAudit()
       if (gReadFbo != 0)
          glDeleteFramebuffers(1, &gReadFbo);
       printf("IMGAUDIT parity, %d flag(s) %s\n", flag.count, flag.count == 0 ? "OK" : "FAIL");
+      return flag.count == 0;
+   }
+   // INFINITE_IMGAUDIT_ONLY=specs runs only the spec checks (relight, unsharp and the other CPU references).
+   if (const char* only = std::getenv("INFINITE_IMGAUDIT_ONLY"); only != nullptr && std::string(only) == "specs")
+   {
+      AuditSpecs(flag);
+      if (gReadFbo != 0)
+         glDeleteFramebuffers(1, &gReadFbo);
+      printf("IMGAUDIT specs, %d flag(s) %s\n", flag.count, flag.count == 0 ? "OK" : "FAIL");
       return flag.count == 0;
    }
    AuditFilters(flag, ok, audited);
