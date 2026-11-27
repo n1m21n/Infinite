@@ -508,6 +508,7 @@ def _attribute_failures(
         by_id = {n.get("id"): n for n in parsed["nodes"]}
         by_idx = {str(n["index"]): n for n in parsed["nodes"]}
         def node_of(r: str) -> Dict[str, Any]:
+            r = str(r).split()[0] if str(r).strip() else str(r)
             return by_id.get(r) or by_idx.get(r) or {"type": "", "id": r}
         for src_t, dst_t in pred["has_wire"]:
             ok = any(
