@@ -114,6 +114,32 @@ int main(int argc, char** argv)
                                     fc.frameId >= 3 && graphUnchanged;
       if (pluginClosedFast)
       {
+         // Drawing is skipped, the patch is not: host automation lands on its Macros and
+         // params (HostSlotsFrame), and modulation and expressions write this frame's values.
+         // DrawFloating does this on a drawn frame; without it a closed editor ignored
+         // automation until it was opened. FrameParams still holds the last drawn frame's
+         // pointers (only DrawLayout clears it), and graphUnchanged keeps them alive.
+         // Modulators first (MIDI CC, LFO, ...): their value moves in CookIfNeeded, and
+         // ApplyModulationAndPalette reads it. Then the nodes with an audio-thread half: they
+         // hand their params to it only in CookIfNeeded (Gain's PushParams), so an automated
+         // value never reached the sound. Same set RebuildAudioTopology wires; picture nodes
+         // nothing here pulls stay uncooked while hidden.
+         auto cookWhere = [&](auto pick)
+         {
+            for (GraphNode& gn : gNodes)
+            {
+               INode* n = gn.node.get();
+               if (!n->bypassed && !n->blockOff && pick(n))
+                  n->CookIfNeeded(fc.frameId);
+            }
+         };
+         cookWhere([](INode* n) { return dynamic_cast<IModulator*>(n) != nullptr; });
+         ApplyModulationAndPalette(fc.frameId, true);
+         cookWhere([](INode* n)
+         {
+            return dynamic_cast<IAudioSource*>(n) != nullptr || dynamic_cast<INoteSource*>(n) != nullptr ||
+                   n->AudioNodeForNotePorts() != nullptr;
+         });
          ImGui::EndFrame();
          DrawPresent(fc);
          continue;
