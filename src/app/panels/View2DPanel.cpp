@@ -109,6 +109,8 @@ namespace
    bool OpenLayeredFile(const std::string& path, ImVec2 at);   // PSD or ORA as a new document
    void ExportLayered(Scene2DNode* doc, const char* ext);
    void ExportLayerMenu(Scene2DNode* doc, int id);
+   bool ContentRect(Scene2DNode* doc, const Layer& l, float r[4]);
+   void ContentCorners(Scene2DNode* doc, const Layer& l, float c[8]);
    void PhotoMenus(Scene2DNode* doc);   // Edit / Image / Layer / Filter / View in the canvas menu
    void AskDialog(Scene2DNode* doc);
    void OpenTransformSelection();
@@ -384,6 +386,41 @@ namespace
    Scene2DNode::TextStyles sClipStyles;
    void ClipLayers(Scene2DNode* doc, const std::vector<int>& ids);
    std::vector<Scene2DNode::Layer> ClipFor(Scene2DNode* doc);
+
+   // A dimmed menu row's hover says why it cannot act (the reason stays out of the row so the menu stays narrow);
+   // `why` comes translated.
+   void WhyOff(bool can, const char* why)
+   {
+      if (!can && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+         HelpTip("%s", why);
+   }
+   bool ItemIf(const char* label, bool can, const char* why, const char* shortcut = nullptr)
+   {
+      const bool hit = MenuParts::Item(label, shortcut, false, can);
+      WhyOff(can, why);
+      return hit && can;
+   }
+   // Paste can act: layers copied here, or an image on the system clipboard (read once as each menu opens; the
+   // self-tests leave the system clipboard alone, as PasteFromOs does).
+   bool CanPaste()
+   {
+      static bool sOsImage = false;
+      if (ImGui::IsWindowAppearing())
+      {
+         std::vector<unsigned char> png, rgba;
+         int w = 0, h = 0;
+         sOsImage = std::getenv("INFINITE_VIEW2DTEST") == nullptr && std::getenv("INFINITE_SELFTEST") == nullptr
+                    && Platform::ClipboardImage(png, rgba, w, h);
+      }
+      return !sClip.empty() || sOsImage;
+   }
+   // A paint layer with no pixel on it (a new one): nothing to select, match, mask or read.
+   bool LayerBlank(Scene2DNode* doc, int id)
+   {
+      const Layer* l = doc->FindLayer(id);
+      float r[4];
+      return l != nullptr && l->kind == Kind::Paint && !ContentRect(doc, *l, r);
+   }
    int sPasteCount = 0;                     // each paste of the same copy steps further from the original
    float sZoomVel = 0.0f;                   // smoothed wheel zoom: log-zoom still to apply
    ImVec2 sZoomAt(0, 0);
@@ -1132,13 +1169,24 @@ namespace
    const int kBarDistribute[2] = { kDistHCentre, kDistVCentre };
    float sDistSpacing = 0.0f;   // Distribute Spacing with a key object: this gap in px; otherwise the gaps even out
 
-   // What Align and Distribute measure: a shape layer's drawn shapes (Photoshop aligns on content, not the
-   // canvas-sized layer box); any other layer its box.
+   // What Align and Distribute measure: a shape layer's drawn shapes and a paint layer's painted pixels (Photoshop
+   // aligns on content, not the canvas-sized layer box; a blank paint layer has nothing to line up); any other
+   // layer its box.
    bool ContentBounds(Scene2DNode* doc, int id, float lo[2], float hi[2])
    {
       const Layer* l = doc->FindLayer(id);
       if (l == nullptr)
          return false;
+      if (l->kind == Kind::Paint)
+      {
+         float r[4], c[8];
+         if (!ContentRect(doc, *l, r))
+            return false;
+         ContentCorners(doc, *l, c);
+         lo[0] = std::min({ c[0], c[2], c[4], c[6] }), hi[0] = std::max({ c[0], c[2], c[4], c[6] });
+         lo[1] = std::min({ c[1], c[3], c[5], c[7] }), hi[1] = std::max({ c[1], c[3], c[5], c[7] });
+         return true;
+      }
       if (l->kind != Kind::Vector || l->shapes.empty())
          return doc->Bounds(id, lo, hi);
       lo[0] = lo[1] = std::numeric_limits<float>::max();
@@ -6135,23 +6183,25 @@ namespace
       return true;
    }
 
-   void ContentRect(Scene2DNode* doc, const Layer& l, float r[4])
+   // The box of what a paint layer holds (layer px); any other layer, or one drawn bent, its whole box. False when
+   // the paint layer was read and holds no pixel.
+   bool ContentRect(Scene2DNode* doc, const Layer& l, float r[4])
    {
       float bw = 1, bh = 1;
       doc->LayerBox(l, bw, bh);
       r[0] = 0, r[1] = 0, r[2] = bw, r[3] = bh;
       if (l.kind != Kind::Paint || l.warpOn || l.is3d || l.cropOn)
-         return;
-      struct Entry { int id; std::vector<std::string> tiles; bool has; float r[4]; };
+         return true;
+      struct Entry { int id; std::vector<std::string> tiles; bool has; bool blank; float r[4]; };
       static std::vector<Entry> cache;
       for (const Entry& e : cache)
          if (e.id == l.id && e.tiles == l.tiles)
          {
             if (e.has)
                std::copy(e.r, e.r + 4, r);
-            return;
+            return !e.blank;
          }
-      Entry e{ l.id, l.tiles, false, { 0, 0, bw, bh } };
+      Entry e{ l.id, l.tiles, false, false, { 0, 0, bw, bh } };
       std::vector<uint8_t> px;
       int w = 0, h = 0;
       if (doc->ReadPaint(l.id, px, w, h) && w > 0 && h > 0 && px.size() >= (size_t)w * h * 4)  // ui-audit-ok: bytes (byte / buffer arithmetic, not a screen quantity)
@@ -6172,6 +6222,7 @@ namespace
             e.r[1] = (h - 1 - y1) * ky, e.r[3] = (h - y0) * ky;
             e.has = true;
          }
+         e.blank = !e.has;
       }
       cache.erase(std::remove_if(cache.begin(), cache.end(), [&](const Entry& c) { return c.id == l.id; }), cache.end());
       if (cache.size() > tok::view2d_content_rect_limit)
@@ -6179,6 +6230,7 @@ namespace
       cache.push_back(e);
       if (e.has)
          std::copy(e.r, e.r + 4, r);
+      return !e.blank;
    }
 
    // The content rect's four corners on the document (clockwise from top-left), for the outline and the rotate zone.
@@ -9085,7 +9137,7 @@ namespace
             if (any && MenuParts::Item(T("Cut"), Sc("Ctrl+X"))) sPending.what = Pending::Cut;
             if (any && MenuParts::Item(T("Copy"), Sc("Ctrl+C"))) sPending.what = Pending::Copy;
             if (any && MenuParts::Item(T("Copy Merged"), Sc("Shift+Ctrl+C"))) sPending.what = Pending::CopyMerged;
-            if (MenuParts::Item(T("Paste"), Sc("Ctrl+V"))) sPending.what = Pending::Paste;
+            if (ItemIf(T("Paste"), CanPaste(), T("Nothing copied to paste"), Sc("Ctrl+V"))) sPending.what = Pending::Paste;
             if (any && MenuParts::Item(T("Duplicate"), Sc("Ctrl+J"))) sPending.what = Pending::Duplicate;
             if (any && MenuParts::SubMenu(T("Duplicate To")))
             {
@@ -13425,11 +13477,17 @@ namespace
       static const char* const kAlignNames[6] = { "Left Edges", "Horizontal Centres", "Right Edges", "Top Edges", "Vertical Centres", "Bottom Edges" };
       if (MenuParts::SubMenu(T("Align"), !sSel.empty()))
       {
+         bool content = false;   // a blank paint layer alone has nothing to line up
+         for (int id : sSel)
+         {
+            float a[2], b[2];
+            content = content || ContentBounds(doc, id, a, b);
+         }
          for (int i = 0; i < 6; i++)
          {
             if (i == 3)
                MenuParts::Separator();
-            if (MenuParts::Item(T(kAlignNames[i])))
+            if (ItemIf(T(kAlignNames[i]), content, T("The selected layers are empty")))
                Align(doc, i);
          }
          MenuParts::Separator();
@@ -14488,6 +14546,7 @@ namespace
          {
             if (!Selected(id))
                SelectOnly(id);
+            const bool blank = LayerBlank(doc, id);
             if (MenuParts::Item(T("Rename"), nullptr))
             {
                sRename = id;
@@ -14513,7 +14572,7 @@ namespace
             if (MenuParts::Item(T("Cut"), Sc("Ctrl+X"))) sPending.what = Pending::Cut;
             if (MenuParts::Item(T("Copy"), Sc("Ctrl+C"))) sPending.what = Pending::Copy;
             if (!adj && MenuParts::Item(T("Copy Merged"), Sc("Shift+Ctrl+C"))) sPending.what = Pending::CopyMerged;
-            if (MenuParts::Item(T("Paste"), Sc("Ctrl+V"))) sPending.what = Pending::Paste;
+            if (ItemIf(T("Paste"), CanPaste(), T("Nothing copied to paste"), Sc("Ctrl+V"))) sPending.what = Pending::Paste;
             if (!adj && !l->effects.empty() && MenuParts::Item(T("Copy Effects"), nullptr))
                CopyLayerEffects(*l);
             if (HasCopiedEffects() && !adj && MenuParts::Item(T("Paste Effects"), nullptr))
@@ -14526,7 +14585,7 @@ namespace
                AlignSubMenus(doc);
             if (l->kind == Kind::Vector)
                CombineShapesSubMenu(doc);
-            if (l->kind != Kind::Fill && l->kind != Kind::Adjust && MenuParts::Item(T("Select Layer Pixels")))
+            if (l->kind != Kind::Fill && l->kind != Kind::Adjust && ItemIf(T("Select Layer Pixels"), !blank, T("The layer is empty")))
                SelectLayerPixels(doc, id, Scene2DNode::kSelNew);
             MenuParts::Separator();
             // Photoshop's merges: the picture as it looks, into one pixel layer.
@@ -14546,7 +14605,7 @@ namespace
                   if (auto* other = dynamic_cast<Scene2DNode*>(gn.node.get()); other != nullptr && &gn != self)
                      if (MenuParts::Item((std::string("Document ") + std::to_string(gn.index)).c_str()))
                         MatchColorFrom(doc, id, other);
-               if (MenuParts::Item(T("Neutralize")))
+               if (ItemIf(T("Neutralize"), !blank, T("The layer is empty")))
                   MatchColorFrom(doc, id, nullptr, 0.0f, true);
                ImGui::EndMenu();
             }
@@ -14575,7 +14634,7 @@ namespace
                if (doc->HasSelection() && MenuParts::Item(T("Mask from Selection"), nullptr)) sPending.what = Pending::MaskFromSel;
                if (doc->HasSelection() && !l->HasPixelMask() && MenuParts::Item(T("Hide Selection"), nullptr)) sPending.what = Pending::HideSel;
                if (l->kind == Kind::Paint && MenuParts::Item(T("Mask from Transparency"), nullptr)) sPending.what = Pending::MaskFromAlpha;
-               if (MenuParts::Item(T("Mask All Objects"), nullptr, false, !doc->AiSelectWaiting())) sPending.what = Pending::MaskObjects;
+               if (ItemIf(T("Mask All Objects"), !blank && !doc->AiSelectWaiting(), blank ? T("The layer is empty") : T("Still finding objects"))) sPending.what = Pending::MaskObjects;
                if (l->HasPixelMask() && MenuParts::Item(T("Delete Layer Mask"), nullptr)) sPending.what = Pending::RemoveMask;
                MenuParts::Separator();
                if (!l->hasVMask && MenuParts::Item(T("Add Vector Mask"), nullptr)) sPending.what = Pending::AddVMask;
@@ -14628,11 +14687,14 @@ namespace
                if (l->kind == Kind::Text && MenuParts::Item(T("Convert to Text Node"), nullptr)) sPending.what = Pending::ToText;
                if (l->kind == Kind::Text && MenuParts::Item(T("Convert to Shapes"), nullptr)) sPending.what = Pending::ToShapes;
                if (picture && MenuParts::Item(T("Trace to Vector..."), nullptr)) sTraceAsk = true;
-               if (picture && MenuParts::Item(T("Extract Text to Type Layer"), nullptr))
+               if (picture && ItemIf(T("Extract Text to Type Layer"), !blank, T("The layer is empty")))
                {
+                  const size_t undo0 = gUndoStack.size();
                   PushUndoCheckpoint("Extract Text");
                   if (doc->ExtractTextLayers(false, l->id) > 0)
                      Touch();
+                  else
+                     RollbackUndoTo(undo0);   // no text found: no step to undo
                }
                ImGui::EndMenu();
             }
@@ -32818,6 +32880,15 @@ int View2DAffinityAb(const char* dir)
 }
 
 // MENUALIVETEST: the layer clipboard is state a person sees (Paste lights up), but the patch does not hold it.
-std::string View2DTestFingerprint() { return "v2dclip:" + std::to_string(sClip.size()); }
-void View2DTestReset() { sClip.clear(); }
+// The menu choices the patch does not hold (Align To, the export resampling) count as seen: their check moves.
+std::string View2DTestFingerprint()
+{
+   return "v2dclip:" + std::to_string(sClip.size()) + " alignto:" + std::to_string(sAlignTo) + " exportmethod:" + std::to_string(sExportLayerMethod);
+}
+void View2DTestReset()
+{
+   sClip.clear();
+   sAlignTo = 0;
+   sExportLayerMethod = 1;
+}
 } // namespace app
