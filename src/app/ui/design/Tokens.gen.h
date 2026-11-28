@@ -662,7 +662,6 @@ namespace tok
    constexpr float chat_composer_gap = gap_section;
    constexpr float chat_fs_inset = gap_page;
    constexpr float chat_gutter = gap_block;
-   constexpr float chat_header_gap = gap_block;
    constexpr float chat_menu_row_gap = gap_panel;
    constexpr float chat_menu_row_inset = gap_block;
    constexpr float chat_pick_card_gap = gap_section;
@@ -675,7 +674,6 @@ namespace tok
    constexpr float chat_user_inset = gap_page;
    constexpr float chat_w_gap = gap_page;
    constexpr float chat_x_gap = gap_page;
-   constexpr float chat_header_hit_y = hit_target;
    constexpr float chat_category_alpha = opacity_20;
    constexpr float chat_dot_alpha_sm = opacity_60;
    constexpr float chat_fill_alpha_lg = opacity_90;
@@ -703,10 +701,7 @@ namespace tok
    constexpr float chat_fill_y = 22.0f;
    constexpr float chat_folder = 28.0f;
    constexpr float chat_geom_chips_h = 26.0f;
-   constexpr float chat_glyph = 22.0f;
    constexpr float chat_h = 26.0f;
-   constexpr float chat_header_tools_x = 4.0f;
-   constexpr float chat_flow_pill_w = 48.0f;
    constexpr float chat_line_polyline_lg = 3.0f;
    constexpr float chat_line_polyline_sm = 2.0f;
    constexpr float chat_menu_row_h = 28.0f;
@@ -777,8 +772,6 @@ namespace tok
    constexpr float chat_geom_ratio = 2.0f;
    constexpr float chat_glass_card_fill_shade = 0.045f;
    constexpr float chat_h_ratio = 2.0f;
-   constexpr float chat_header_ratio = 0.5f;
-   constexpr float chat_header_y = 0.5f;
    constexpr float chat_image_viewer_ratio = 0.88f;
    constexpr float chat_image_viewer_scale = 0.84f;
    constexpr float chat_inner_ratio = 2.0f;
@@ -826,7 +819,6 @@ namespace tok
    constexpr float chat_text_shade_lg = 0.85f;
    constexpr float chat_text_shade_sm = 0.8f;
    constexpr float chat_tints_shade = 0.12f;
-   constexpr float chat_tools_x_ratio = 4.0f;
    constexpr float chat_user_fill_shade = 0.09f;
    constexpr float chat_user_ratio = 2.0f;
    constexpr float chat_user_scale = 0.2f;
@@ -841,7 +833,6 @@ namespace tok
    constexpr float chat_composer_w_max = 760.0f;
    constexpr float chat_empty_max = 2.0f;
    constexpr float chat_field_w_min = 40.0f;
-   constexpr float chat_header_u_res = 9.0f;
    constexpr float chat_min = 40.0f;
    constexpr float chat_name_min = 0.8f;
    constexpr float chat_panel_limit = 380.0f;
@@ -2758,7 +2749,6 @@ namespace tok
    constexpr float view2d_layer_rows_x_sm = 13.0f;
    constexpr float view2d_layer_rows_x_xl = 33.0f;
    constexpr float view2d_layer_rows_x_xs = 10.0f;
-   constexpr float view2d_layers_card_foot_w = 8.0f;
    constexpr float view2d_line_x = 7.0f;
    constexpr float view2d_line_y = 5.0f;
    constexpr float view2d_mk = 6.0f;
@@ -2828,7 +2818,6 @@ namespace tok
    constexpr float view2d_flip_selection_ratio = 2.0f;
    constexpr float view2d_font_picker_ratio = 0.4f;
    constexpr float view2d_font_picker_y = 0.4f;
-   constexpr float view2d_foot_w_ratio = 9.0f;
    constexpr float view2d_gizmo3_d_ratio = 12.0f;
    constexpr float view2d_grad_opacity_ratio = 100.0f;
    constexpr float view2d_gradient_rows_ratio = 0.6f;

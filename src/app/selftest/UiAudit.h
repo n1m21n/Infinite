@@ -8,7 +8,7 @@ namespace UiAudit
 {
 #ifdef IMGUI_ENABLE_TEST_ENGINE
    // A slider's value as 0..1 of its range and the well it draws (to hold against its hit rect).
-   void NoteSlider(ImGuiID id, float frac, ImVec2 drawnMin, ImVec2 drawnMax, float valueTextW = 0.0f);
+   void NoteSlider(ImGuiID id, float frac, ImVec2 drawnMin, ImVec2 drawnMax, float valueTextW = 0.0f, float stepFrac = 0.0f);
    // The last item's kind ("dropdown", "colour", "checkbox"; these are InvisibleButtons, which ImGui does not report) and label and, when it draws its own text, that text's width against the room for it.
    void NoteKind(const char* kind, const char* label, float textW = 0.0f, float availW = 0.0f);
    // The last item's resting fill (alpha blended over whatever is behind), for the P10 contrast budget.
@@ -32,7 +32,7 @@ namespace UiAudit
    // Labels last frame that share `label`'s visible text or ## id: what a failed lookup nearly matched.
    std::string NearMiss(const char* label);
 #else
-   inline void NoteSlider(ImGuiID, float, ImVec2, ImVec2, float = 0.0f) {}
+   inline void NoteSlider(ImGuiID, float, ImVec2, ImVec2, float = 0.0f, float = 0.0f) {}
    inline void NoteKind(const char*, const char*, float = 0.0f, float = 0.0f) {}
    inline void NoteFill(ImVec4) {}
    inline void NoteNode(ImVec2, ImVec2, ImVec4) {}

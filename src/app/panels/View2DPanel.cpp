@@ -1774,10 +1774,18 @@ namespace
    }
 
    // Two or three numbers on one row ("Position  X 120  Y 80"); returns a bit per field that changed.
+   // `bar`: on a tool bar, where the form's label column (an absolute x) would put the wells over the chips before
+   // them: the label sits inline on the bar's centre line and each well is as wide as its widest number.
    int DragMulti(const char* label, float* const* v, const char* const* fmts, int n, float speed, float lo = -1e6f, float hi = 1e6f,   // ui-audit-ok: sentinel (declaration default, an unbounded drag)
-                 const Layer* modLayer = nullptr, const int* modFields = nullptr)
+                 const Layer* modLayer = nullptr, const int* modFields = nullptr, bool bar = false)
    {
-      FieldLabel(label);
+      if (bar)
+      {
+         CentredText(ImGui::GetCursorScreenPos().y, label, false);
+         FormParts::Inline(0.0f, tok::space_1);
+      }
+      else
+         FieldLabel(label);
       int changed = 0;
       FieldWell::PushStyle();
       ImGui::PushID(label);
@@ -1786,7 +1794,14 @@ namespace
          if (i > 0)
             FormParts::Inline(0.0f, tok::space_1);
          ImGui::PushID(i);
-         ImGui::SetNextItemWidth(PanelKit::StripW(sFieldW, n, i));   // whole-pixel cells that end on the column edge
+         if (bar)
+         {
+            char wide[64];
+            std::snprintf(wide, sizeof wide, fmts[i], hi);
+            ImGui::SetNextItemWidth(std::max(kWellS, ImGui::CalcTextSize(wide).x + tok::view2d_fit_ratio * tok::space_2));
+         }
+         else
+            ImGui::SetNextItemWidth(PanelKit::StripW(sFieldW, n, i));   // whole-pixel cells that end on the column edge
          if (modLayer != nullptr && modFields != nullptr && modFields[i] >= 0)
             ModNext(*modLayer, modFields[i]);
          ModBegin();
@@ -9091,8 +9106,6 @@ namespace
                }
                ImGui::EndMenu();
             }
-            MenuParts::Check(T("Add \"copy\" to Copies"), &Scene2DNode::sCopySuffix);
-            MenuParts::Check(T("Default Masks on Fill Layers"), &Scene2DNode::sDefaultFillMasks);
             if (SelectionActsOnPixels(doc))
                if (MenuParts::Item(T("Layer via Cut"), Sc("Shift+Ctrl+J")))
                {
@@ -9198,7 +9211,7 @@ namespace
                      break;
                   default: break;
                }
-               if (k->kind != Kind::Group)
+               if (k->kind != Kind::Group && MenuParts::SubMenu(T("Mask")))
                {
                   if (!k->HasPixelMask() && MenuParts::Item(T("Add Layer Mask")))
                      sPending.what = doc->HasSelection() ? Pending::MaskFromSel : Pending::AddMask;
@@ -9206,6 +9219,7 @@ namespace
                   if (k->kind == Kind::Paint && MenuParts::Item(T("Mask from Transparency"))) sPending.what = Pending::MaskFromAlpha;
                   if (MenuParts::Item(T("Mask All Objects"), nullptr, false, !doc->AiSelectWaiting())) sPending.what = Pending::MaskObjects;
                   if (k->HasPixelMask() && MenuParts::Item(T("Delete Layer Mask"))) sPending.what = Pending::RemoveMask;
+                  ImGui::EndMenu();
                }
                MenuParts::Separator();
             }
@@ -9243,23 +9257,6 @@ namespace
                   if (l.parent == 0)
                      sSel.push_back(l.id);
             }
-            if (MenuParts::Item(T("Trim Transparent Edges"))) TrimDocument(doc);
-            if (MenuParts::Item(T("Trim Top Left Colour"))) TrimByCornerColour(doc, false);
-            if (MenuParts::Item(T("Trim Bottom Right Colour"))) TrimByCornerColour(doc, true);
-            if (!sSel.empty() && MenuParts::Item(T("Crop and Straighten Photos")))
-            {
-               PushUndoCheckpoint("Crop and Straighten Photos");
-               if (doc->StraightenPhotos(sSel.back()) == 0)
-                  gUndoStack.pop_back();
-            }
-            if (MenuParts::Item(T("Fit on Screen"), Sc("Ctrl+0"))) FitView(doc);
-            if (MenuParts::Item(T("Actual Pixels"), Sc("Ctrl+1")))
-            {
-               sZoom = 1.0f;
-               sPan = ImVec2(0, 0);
-            }
-            if (ViewTurned() && MenuParts::Item(T("Reset Rotation"), Sc("Ctrl+Shift+0")))
-               TurnViewAbout(doc, -sViewAngle, ImVec2((sViewMn.x + sViewMx.x) * 0.5f, (sViewMn.y + sViewMx.y) * 0.5f));
             if (any)
             {
                MenuParts::Separator();
@@ -13442,7 +13439,7 @@ namespace
                sAlignTo = i;
          ImGui::EndMenu();
       }
-      if (MenuParts::SubMenu(T("Distribute"), sSel.size() > 1))
+      if (sSel.size() > 1 && MenuParts::SubMenu(T("Distribute")))
       {
          for (int i = 0; i < 6; i++)
          {
@@ -13837,7 +13834,7 @@ namespace
          {
             float* const pt[3] = { &sCropTarget[0], &sCropTarget[1], &sCropTarget[2] };
             const char* const ft[3] = { "W %.0f", "H %.0f", "%.0f ppi" };
-            DragMulti(T("Target"), pt, ft, params::view2d::crop_target_fields, 1.0f, 0.0f, params::view2d::size_def);
+            DragMulti(T("Target"), pt, ft, params::view2d::crop_target_fields, 1.0f, 0.0f, params::view2d::size_def, nullptr, nullptr, true);
             gap();
          }
          if (!sCropNote.empty())
@@ -14534,12 +14531,12 @@ namespace
             MenuParts::Separator();
             // Photoshop's merges: the picture as it looks, into one pixel layer.
             if (sSel.size() > 1 ? MenuParts::Item(T("Merge Layers"), Sc("Ctrl+E"))
-                                : MenuParts::Item(T("Merge Down"), Sc("Ctrl+E"), false, LayerUnder(doc, id) != 0))
+                                : LayerUnder(doc, id) != 0 && MenuParts::Item(T("Merge Down"), Sc("Ctrl+E")))
                sPending.what = Pending::MergeDown;
             if (adj && sSel.size() <= 1)
             {
                const Layer* under = doc->FindLayer(LayerUnder(doc, id));
-               if (MenuParts::Item(T("Apply to Layer Below"), nullptr, false, under != nullptr && under->kind == Kind::Paint))
+               if (under != nullptr && under->kind == Kind::Paint && MenuParts::Item(T("Apply to Layer Below"), nullptr))
                   ApplyAdjustmentBelow(doc, id);
             }
             if (l->kind == Kind::Paint && sSel.size() <= 1 && MenuParts::SubMenu(T("Match Color")))
@@ -14564,21 +14561,23 @@ namespace
             ExportLayerMenu(doc, l->id);
             MenuParts::Separator();
             if (MenuParts::Item(T("Group Layers"), Sc("Ctrl+G"))) sPending.what = Pending::Group;
-            if (MenuParts::Item(T("Group from Layers..."), nullptr, false, !sSel.empty()))
+            if (!sSel.empty() && MenuParts::Item(T("Group from Layers..."), nullptr))
                sGroupAsk = true;
             LinkItems(doc);
             if (l->kind == Kind::Group && MenuParts::Item(T("Ungroup"), Sc("Shift+Ctrl+G"))) sPending.what = Pending::Ungroup;
             if (!l->clip)
                clipItem();
-            if (l->kind != Kind::Group)
+            // Masks, conversions and the learned picture tools each in one submenu, so the menu stays one screen.
+            if (l->kind != Kind::Group && MenuParts::SubMenu(T("Mask")))
             {
                if (!l->HasPixelMask() && MenuParts::Item(T("Add Layer Mask"), nullptr))
                   sPending.what = doc->HasSelection() ? Pending::MaskFromSel : Pending::AddMask;
-               if (MenuParts::Item(T("Mask from Selection"), nullptr, false, doc->HasSelection())) sPending.what = Pending::MaskFromSel;
-               if (MenuParts::Item(T("Hide Selection"), nullptr, false, doc->HasSelection() && !l->HasPixelMask())) sPending.what = Pending::HideSel;
+               if (doc->HasSelection() && MenuParts::Item(T("Mask from Selection"), nullptr)) sPending.what = Pending::MaskFromSel;
+               if (doc->HasSelection() && !l->HasPixelMask() && MenuParts::Item(T("Hide Selection"), nullptr)) sPending.what = Pending::HideSel;
                if (l->kind == Kind::Paint && MenuParts::Item(T("Mask from Transparency"), nullptr)) sPending.what = Pending::MaskFromAlpha;
                if (MenuParts::Item(T("Mask All Objects"), nullptr, false, !doc->AiSelectWaiting())) sPending.what = Pending::MaskObjects;
                if (l->HasPixelMask() && MenuParts::Item(T("Delete Layer Mask"), nullptr)) sPending.what = Pending::RemoveMask;
+               MenuParts::Separator();
                if (!l->hasVMask && MenuParts::Item(T("Add Vector Mask"), nullptr)) sPending.what = Pending::AddVMask;
                if (l->hasVMask)
                {
@@ -14599,6 +14598,7 @@ namespace
                   }
                   if (MenuParts::Item(T("Delete Vector Mask"), nullptr)) sPending.what = Pending::RemoveVMask;
                }
+               ImGui::EndMenu();
             }
             if (l->kind == Kind::Node)
             {
@@ -14610,44 +14610,53 @@ namespace
                sTab = 1;
                sSideOpen = true;
             }
-            if (l->kind == Kind::Paint && MenuParts::Item(T("Convert to Draw Node"), nullptr)) sPending.what = Pending::ToDraw;
             // Offset by half with wrap: the tile's edges meet in the middle, where a seam shows and can be painted out.
             if (l->kind == Kind::Paint && MenuParts::Item(T("Offset Half, Wrapped"), nullptr))
             {
                PushUndoCheckpoint("Offset layer");
                doc->OffsetPixels(l->id, l->pw / 2, l->ph / 2, true);
             }
-            if ((l->kind == Kind::Text || l->kind == Kind::Vector) && MenuParts::Item(T("Rasterize Layer"), nullptr))
-               RasterizeLayer(doc, l->id);
-            if (l->kind == Kind::Node && !l->HasSkin() && MenuParts::Item(T("Rasterize Layer"), nullptr))
-               EnsurePixels(doc);
-            if (l->kind == Kind::Vector && MenuParts::Item(T("Convert to Sketch Node"), nullptr)) sPending.what = Pending::ToSketch;
-            if (l->kind == Kind::Text && MenuParts::Item(T("Convert to Text Node"), nullptr)) sPending.what = Pending::ToText;
-            if (l->kind == Kind::Text && MenuParts::Item(T("Convert to Shapes"), nullptr)) sPending.what = Pending::ToShapes;
-            if (l->kind != Kind::Group && !adj && MenuParts::Item(T("Trace to Vector..."), nullptr)) sTraceAsk = true;
-            if (l->kind != Kind::Group && !adj && MenuParts::Item(T("Extract Text to Type Layer"), nullptr))
+            const bool picture = l->kind != Kind::Group && !adj;
+            if ((picture || l->kind == Kind::Paint) && MenuParts::SubMenu(T("Convert")))
             {
-               PushUndoCheckpoint("Extract Text");
-               if (doc->ExtractTextLayers(false, l->id) > 0)
-                  Touch();
+               if ((l->kind == Kind::Text || l->kind == Kind::Vector) && MenuParts::Item(T("Rasterize Layer"), nullptr))
+                  RasterizeLayer(doc, l->id);
+               if (l->kind == Kind::Node && !l->HasSkin() && MenuParts::Item(T("Rasterize Layer"), nullptr))
+                  EnsurePixels(doc);
+               if (l->kind == Kind::Paint && MenuParts::Item(T("Convert to Draw Node"), nullptr)) sPending.what = Pending::ToDraw;
+               if (l->kind == Kind::Vector && MenuParts::Item(T("Convert to Sketch Node"), nullptr)) sPending.what = Pending::ToSketch;
+               if (l->kind == Kind::Text && MenuParts::Item(T("Convert to Text Node"), nullptr)) sPending.what = Pending::ToText;
+               if (l->kind == Kind::Text && MenuParts::Item(T("Convert to Shapes"), nullptr)) sPending.what = Pending::ToShapes;
+               if (picture && MenuParts::Item(T("Trace to Vector..."), nullptr)) sTraceAsk = true;
+               if (picture && MenuParts::Item(T("Extract Text to Type Layer"), nullptr))
+               {
+                  PushUndoCheckpoint("Extract Text");
+                  if (doc->ExtractTextLayers(false, l->id) > 0)
+                     Touch();
+               }
+               ImGui::EndMenu();
             }
-            if (l->kind != Kind::Group && !adj && MenuParts::Item(T("Upscale 2x"), nullptr))
+            if (picture && MenuParts::SubMenu(T("Enhance")))
             {
-               PushUndoCheckpoint("Upscale 2x");
-               if (doc->UpscaleLayer2x(l->id) > 0)
-                  Touch();
-            }
-            if (l->kind != Kind::Group && !adj && MenuParts::Item(T("Photo to Line Art"), nullptr))
-            {
-               PushUndoCheckpoint("Photo to Line Art");
-               if (doc->LineArtLayer(l->id) > 0)
-                  Touch();
-            }
-            if (l->kind != Kind::Group && !adj && MenuParts::Item(T("Colorize"), nullptr))
-            {
-               PushUndoCheckpoint("Colorize");
-               if (doc->ColorizeLayer(l->id) > 0)
-                  Touch();
+               if (MenuParts::Item(T("Upscale 2x"), nullptr))
+               {
+                  PushUndoCheckpoint("Upscale 2x");
+                  if (doc->UpscaleLayer2x(l->id) > 0)
+                     Touch();
+               }
+               if (MenuParts::Item(T("Photo to Line Art"), nullptr))
+               {
+                  PushUndoCheckpoint("Photo to Line Art");
+                  if (doc->LineArtLayer(l->id) > 0)
+                     Touch();
+               }
+               if (MenuParts::Item(T("Colorize"), nullptr))
+               {
+                  PushUndoCheckpoint("Colorize");
+                  if (doc->ColorizeLayer(l->id) > 0)
+                     Touch();
+               }
+               ImGui::EndMenu();
             }
             if (!adj && MenuParts::Item(T("Layer as Output"), nullptr, l->output)) sPending.what = Pending::LayerOutput;
             if (!adj && doc->CanTakeBelow(*l) && MenuParts::Item(T("Effect on Below"), nullptr, l->below)) sPending.what = Pending::LayerBelow;
@@ -14790,17 +14799,21 @@ namespace
          if (none)
             a = nullptr;
       }
-      // Quick layer shortcuts up top above the list: new pixel/vector/adjustment, group, mask, duplicate, delete.
+      // The one layer strip, over the list: new pixel / vector / fill-or-adjustment / node layer, then mask, group,
+      // duplicate, delete (Photoshop's strip, kept in one place).
       if (IconChip("##v2dnl", IconsInfinite::Plus, false, T("New pixel layer")))
          sPending.what = Pending::AddPaint;
       FormParts::Inline(0.0f, tok::space_1);
       if (IconChip("##v2dqvec", IconsInfinite::PenTool, false, T("New vector layer")))
          sPending.what = Pending::AddVector;
       FormParts::Inline(0.0f, tok::space_1);
-      if (IconChip("##v2dqadj", IconsInfinite::ShadeSolid, false, T("New adjustment layer")))
+      if (IconChip("##v2dqadj", IconsInfinite::ShadeSolid, false, T("New fill or adjustment layer")))
          ImGui::OpenPopup("##v2dqadjpop");
       if (MenuParts::BeginPopup("##v2dqadjpop"))
       {
+         if (MenuParts::Item(T("Fill Layer"), nullptr, false, true))
+            sPending.what = Pending::AddFill;
+         MenuParts::Separator();
          for (int t = 0; t < Scene2DNode::kAdjCount; t++)
             if (MenuParts::Item(T(Scene2DNode::AdjName(t)), nullptr, false, true))
             {
@@ -14810,33 +14823,54 @@ namespace
          MenuParts::EndPopup();
       }
       FormParts::Inline(0.0f, tok::space_1);
-      const bool canQMask = a != nullptr && a->kind != Kind::Group;
-      if (IconChip("##v2dqmsk", IconsInfinite::Mask, a != nullptr && (a->HasPixelMask() || a->hasVMask),
-                   canQMask ? T("Add layer mask (Shift-click: vector mask)") : T("Select a layer to add a mask")))
+      if (IconChip("##v2dnewnode", IconsInfinite::Pointer, PickModeNow() == 1, T("Add a node from the canvas as a layer")))
+         ImGui::OpenPopup("##v2dnodepop");
+      if (MenuParts::BeginPopup("##v2dnodepop"))
       {
-         if (canQMask)
+         CanvasLink::PickMenuItem(PickSpec(false));
+         MenuParts::Separator();
+         bool any = false;
+         for (GraphNode& gn : gNodes)
          {
-            if (ImGui::GetIO().KeyShift)
-               sPending.what = Pending::AddVMask;
-            else
-               sPending.what = doc->HasSelection() ? Pending::MaskFromSel : Pending::AddMask;
+            if (gn.node.get() == doc || !View2DCanAdd(gn) || WouldCreateDocCycle(doc, gn.node.get()))
+               continue;
+            any = true;
+            const std::string name = gn.typeName + " " + std::to_string(gn.index) + "##n" + std::to_string(gn.uid);
+            if (MenuParts::Item(name.c_str(), nullptr, false))
+            {
+               sPending.what = Pending::AddNode;
+               sPending.uid = gn.uid;
+            }
          }
+         if (!any)
+            ImGui::TextDisabled("%s", T("No fitting nodes"));
+         MenuParts::EndPopup();
       }
       FormParts::Inline(0.0f, tok::space_1);
+      const bool canQMask = a != nullptr && a->kind != Kind::Group;
+      ImGui::BeginDisabled(!canQMask);
+      if (IconChip("##v2dqmsk", IconsInfinite::Mask, a != nullptr && (a->HasPixelMask() || a->hasVMask || a->maskUid != 0),
+                   T("Add a layer mask, from the selection when there is one (Shift-click: vector mask)")))
+      {
+         if (ImGui::GetIO().KeyShift)
+            sPending.what = Pending::AddVMask;
+         else
+            sPending.what = doc->HasSelection() ? Pending::MaskFromSel : Pending::AddMask;
+      }
+      ImGui::EndDisabled();
+      FormParts::Inline(0.0f, tok::space_1);
       ImGui::BeginDisabled(sSel.empty());
-      if (IconChip("##v2dqgrp", IconsInfinite::Folder, false, T("Group selected layers")))
+      if (IconChip("##v2dqgrp", IconsInfinite::Folder, false, Sc(T("Group (Ctrl+G)"))))
          sPending.what = Pending::Group;
       FormParts::Inline(0.0f, tok::space_1);
-      if (IconChip("##v2dqdup", IconsInfinite::Copy, false, T("Duplicate layer")))
+      if (IconChip("##v2dqdup", IconsInfinite::Copy, false, Sc(T("Duplicate (Ctrl+J)"))))
          sPending.what = Pending::Duplicate;
       FormParts::Inline(0.0f, tok::space_1);
       if (IconChip("##v2ddl", IconsInfinite::Trash, false, T("Delete layer")))
          sPending.what = Pending::Delete;
       ImGui::EndDisabled();
-      // The blend / opacity / lock rows above already took their height: the list gets what is left less the strip
-      // under it (one chip row), so it scrolls and the strip stays on screen.
-      const float footH = sChip + ImGui::GetStyle().ItemSpacing.y;
-      listH = std::max(tok::view2d_layers_card_ratio * (kRowH + 1.0f), std::min(listH, Ui::AvailH() - footH - tok::space_0_5));
+      // The blend / opacity / lock rows and the strip above already took their height: the list gets what is left.
+      listH = std::max(tok::view2d_layers_card_ratio * (kRowH + 1.0f), std::min(listH, Ui::AvailH() - tok::space_0_5));
       ImGui::BeginChild("##v2dlayers", ImVec2(w, listH), ImGuiChildFlags_None);
       const float rowsW = Ui::AvailW();
       if (doc->Layers().empty())
@@ -14874,74 +14908,65 @@ namespace
          ImGui::EndDragDropTarget();
       }
       EndChildSafe();
-      // The strip under the list, as in every layers panel, centred under it.
-      const float footW = tok::view2d_foot_w_ratio * sChip + tok::view2d_layers_card_foot_w * tok::space_1;
-      Ui::CentreNext(footW, w);
-      if (IconChip("##v2dnewpaint", IconsInfinite::Brush, false, T("New layer")))
-         sPending.what = Pending::AddPaint;
-      FormParts::Inline(0.0f, tok::space_1);
-      if (IconChip("##v2dnewfill", IconsInfinite::Fill, false, T("New fill layer")))
-         sPending.what = Pending::AddFill;
-      FormParts::Inline(0.0f, tok::space_1);
-      if (IconChip("##v2dnewadj", IconsInfinite::ShadeSolid, false, T("New adjustment layer")))
-         ImGui::OpenPopup("##v2dadjpop");
-      if (MenuParts::BeginPopup("##v2dadjpop"))
-      {
-         for (int t = 0; t < Scene2DNode::kAdjCount; t++)
-            if (MenuParts::Item(T(Scene2DNode::AdjName(t)), nullptr, false, true))
-            {
-               sPending.what = Pending::AddAdjust;
-               sPending.arg = t;
-            }
-         MenuParts::EndPopup();
-      }
-      FormParts::Inline(0.0f, tok::space_1);
-      if (IconChip("##v2dnewvec", IconsInfinite::PenTool, false, T("New vector layer")))
-         sPending.what = Pending::AddVector;
-      FormParts::Inline(0.0f, tok::space_1);
-      if (IconChip("##v2dnewnode", IconsInfinite::Plus, PickModeNow() == 1, T("Add a node from the canvas as a layer")))
-         ImGui::OpenPopup("##v2dnodepop");
-      if (MenuParts::BeginPopup("##v2dnodepop"))
-      {
-         CanvasLink::PickMenuItem(PickSpec(false));
-         MenuParts::Separator();
-         bool any = false;
-         for (GraphNode& gn : gNodes)
-         {
-            if (gn.node.get() == doc || !View2DCanAdd(gn) || WouldCreateDocCycle(doc, gn.node.get()))
-               continue;
-            any = true;
-            const std::string name = gn.typeName + " " + std::to_string(gn.index) + "##n" + std::to_string(gn.uid);
-            if (MenuParts::Item(name.c_str(), nullptr, false))
-            {
-               sPending.what = Pending::AddNode;
-               sPending.uid = gn.uid;
-            }
-         }
-         if (!any)
-            ImGui::TextDisabled("%s", T("No fitting nodes"));
-         MenuParts::EndPopup();
-      }
-      FormParts::Inline(0.0f, tok::space_1);
-      if (IconChip("##v2dnewgroup", IconsInfinite::Folder, false, Sc(T("Group (Ctrl+G)"))))
-         sPending.what = Pending::Group;
-      FormParts::Inline(0.0f, tok::space_1);
-      ImGui::BeginDisabled(a == nullptr || a->kind == Kind::Group);
-      if (IconChip("##v2dmask", IconsInfinite::Mask, a != nullptr && (a->maskUid != 0 || a->HasPixelMask()),
-                   T("Add a layer mask (from the selection when there is one)")))
-         sPending.what = doc->HasSelection() ? Pending::MaskFromSel : Pending::AddMask;
-      ImGui::EndDisabled();
-      FormParts::Inline(0.0f, tok::space_1);
-      ImGui::BeginDisabled(sSel.empty());
-      if (IconChip("##v2ddup", IconsInfinite::Copy, false, Sc(T("Duplicate (Ctrl+J)"))))
-         sPending.what = Pending::Duplicate;
-      FormParts::Inline(0.0f, tok::space_1);
-      if (IconChip("##v2ddel", IconsInfinite::Trash, false, T("Delete layer")))
-         sPending.what = Pending::Delete;
-      ImGui::EndDisabled();
    }
 
    // ---- tabs ------------------------------------------------------------
+
+   ImVec2 CardTitle(const std::string& id, const std::string& title, bool on, int chips, const std::string& winKey, const char* tip);
+   ImVec2 WinAt(float headerY);
+
+   // A layer property card's header by the card rule (3D and 2D alike): optional on box, the name, the gear at the
+   // right end. The name and the gear open the card's settings window. Returns the header's left top.
+   ImVec2 GearHeader(const std::string& base, const char* title, bool* on, const std::string& winKey)
+   {
+      SectionCard::Begin();
+      const float rowY = ImGui::GetCursorPosY();
+      if (on != nullptr)
+      {
+         Ui::CentreInRow centred(ImGui::GetFrameHeight(), CheckBox::Size());
+         bool v = *on;
+         if (CheckBox::Box((base + "on").c_str(), &v))
+         {
+            PushUndoCheckpoint("Edit layer");
+            *on = v;
+            Touch();
+         }
+         FormParts::Inline(0.0f, tok::space_2);
+      }
+      // No window key: the card has nothing more to show right now, so it is a plain title with no gear.
+      const ImVec2 np = CardTitle(base + "name", title, on == nullptr || *on, winKey.empty() ? 0 : 1, winKey,
+                                  winKey.empty() ? nullptr : T("Click for all settings"));
+      if (winKey.empty())
+         return np;
+      FormParts::Inline(0.0f, tok::space_2);
+      if (HeaderIcon((base + "set").c_str(), IconsInfinite::Sliders, SettingsWindow::IsOpen(winKey), T("All settings"), rowY))
+         SettingsWindow::Toggle(winKey);
+      return np;
+   }
+
+   // The card: header, then the one or two everyday controls in place (`inl`), and every other setting in its window
+   // (`win`). The window follows the active layer, so one window per card slot.
+   // `more` false: the window's rows would change nothing now (Warp with no style), so the gear is hidden and an open
+   // window closes, never a window of dead rows.
+   template <class I, class W> void GearCard(const char* slot, const char* title, bool* on, I&& inl, W&& win, bool more = true)
+   {
+      const std::string base = std::string("##v2dgc") + slot;
+      const std::string winKey = "v2dlay/" + std::to_string(sDocUid) + "/" + slot;
+      if (!more)
+      {
+         if (SettingsWindow::IsOpen(winKey))
+            SettingsWindow::Close(winKey);
+         GearHeader(base, title, on, std::string());
+         inl();
+         return;
+      }
+      const ImVec2 np = GearHeader(base, title, on, winKey);
+      inl();
+      SettingsWindow::Draw(winKey, title, WinAt(np.y), [&]() {
+         MoreRows mr;
+         win();
+      });
+   }
 
    // part 0: the layer's own settings and mask; part 1: where it sits (transform, 3D, crop).
    void DrawLayerTab(Scene2DNode* doc, int part)
@@ -14959,114 +14984,118 @@ namespace
       }
       if (part == 0)
       {
-      SectionCard::Begin(T("Layer"));
-      if (l->kind == Kind::Node)
-      {
-         FieldLabel(T("Source"));
-         CanvasLink::Field("##v2dsrc", l->uid, PickSpec(true), false, sFieldW);
-         int fit = l->fit;
-         if (ComboRow(T("Fit"), &fit, { T("None"), T("Fit"), T("Fill"), T("Stretch") }))
+      // Layer: a node layer's source in place (what the layer shows); the rest, with Blend If, in the window.
+      GearCard("layer", T("Layer"), nullptr, [&]() {
+         if (l->kind == Kind::Node)
          {
-            // The picture stays where it is: only how its box is sized changes.
-            l->fit = fit;
+            FieldLabel(T("Source"));
+            CanvasLink::Field("##v2dsrc", l->uid, PickSpec(true), false, sFieldW);
          }
-         int sampling = l->nearest ? 1 : 0;
-         if (ComboRow(T("Sampling"), &sampling, { T("Smooth"), T("Nearest") }))
-            l->nearest = sampling == 1;
-      }
-      int label = l->label;
-      if (ComboRow(T("Label"), &label, { T("None"), T("Red"), T("Orange"), T("Yellow"), T("Green"), T("Blue"), T("Violet"), T("Grey") }))
-         l->label = label;
-      BoolRow(T("Clip to layer below"), &l->clip);
-      SliderRow(T("Gamma"), &l->blendGamma, params::view2d::blend_gamma_lo, params::view2d::blend_gamma_hi, "%.2f");
-      if (l->kind == Kind::Vector || l->kind == Kind::Text || l->kind == Kind::Node)
-         ComboRow(T("Antialias"), &l->aaMode, { T("Default"), T("On"), T("Off") });
-      {
-         bool inExport = !l->noExport;
-         if (BoolRow(T("In export"), &inExport))
-            l->noExport = !inExport;
-      }
-      if (l->kind == Kind::Group && l->blend == Scene2DNode::kPassThrough)
-         BoolRow(T("Sort 3D with outside"), &l->collapse);
-      if (l->kind != Kind::Adjust)
-      {
-         // Blend If (grey), Photoshop's sliders: one grey ramp per row, four handles on it - black, black to, white
-         // from, white. The inner two split off the outer two (drag a handle off its pair to make the soft range).
-         SectionCard::Begin(T("Blend If"));
-         for (int side = 0; side < 2; side++)
+      }, [&]() {
+         if (l->kind == Kind::Node)
          {
-            float* b = side == 0 ? l->bifT : l->bifU;
-            ImGui::PushID(side);
-            FieldLabel(side == 0 ? T("This layer") : T("Underlying"), ImGui::GetFrameHeight() + ImGui::GetTextLineHeight());   // the ramp's height
-            if (BlendIfRamp("##bif", b, sFieldW))
-               Touch();
-            ImGui::PopID();
+            int fit = l->fit;
+            if (ComboRow(T("Fit"), &fit, { T("None"), T("Fit"), T("Fill"), T("Stretch") }))
+               l->fit = fit;   // the picture stays where it is: only how its box is sized changes
+            int sampling = l->nearest ? 1 : 0;
+            if (ComboRow(T("Sampling"), &sampling, { T("Smooth"), T("Nearest") }))
+               l->nearest = sampling == 1;
          }
-      }
+         int label = l->label;
+         if (ComboRow(T("Label"), &label, { T("None"), T("Red"), T("Orange"), T("Yellow"), T("Green"), T("Blue"), T("Violet"), T("Grey") }))
+            l->label = label;
+         BoolRow(T("Clip to layer below"), &l->clip);
+         SliderRow(T("Gamma"), &l->blendGamma, params::view2d::blend_gamma_lo, params::view2d::blend_gamma_hi, "%.2f");
+         if (l->kind == Kind::Vector || l->kind == Kind::Text || l->kind == Kind::Node)
+            ComboRow(T("Antialias"), &l->aaMode, { T("Default"), T("On"), T("Off") });
+         {
+            bool inExport = !l->noExport;
+            if (BoolRow(T("In export"), &inExport))
+               l->noExport = !inExport;
+         }
+         if (l->kind == Kind::Group && l->blend == Scene2DNode::kPassThrough)
+            BoolRow(T("Sort 3D with outside"), &l->collapse);
+         if (l->kind != Kind::Adjust)
+         {
+            // Blend If (grey), Photoshop's sliders: one grey ramp per row, four handles on it - black, black to,
+            // white from, white. The inner two split off the outer two (drag a handle off its pair for a soft range).
+            Divider::Rule();
+            for (int side = 0; side < 2; side++)
+            {
+               float* b = side == 0 ? l->bifT : l->bifU;
+               ImGui::PushID(side);
+               FieldLabel(side == 0 ? T("Blend If this") : T("Blend If under"), ImGui::GetFrameHeight() + ImGui::GetTextLineHeight());   // the ramp's height
+               if (BlendIfRamp("##bif", b, sFieldW))
+                  Touch();
+               ImGui::PopID();
+            }
+         }
+      });
       if (l->kind == Kind::Paint)
       {
-         SectionCard::Begin(T("Relief"));
-         BoolRow(T("On"), &l->relief);
-      }
-      if (l->kind == Kind::Paint && l->relief)
-      {
-         ComboRow(T("Material"), &l->reliefMat, { T("Plasticine"), T("Metal"), T("Chrome"), T("Ink stipple") });
-         {
-            Pairs g;
+         GearCard("relief", T("Relief"), &l->relief, []() {}, [&]() {
+            ComboRow(T("Material"), &l->reliefMat, { T("Plasticine"), T("Metal"), T("Chrome"), T("Ink stipple") });
             SliderRow(T("Light"), &l->reliefLight, params::view2d::relief_light_lo, params::view2d::relief_light_hi, "%.0f°");
             SliderRow(T("Light height"), &l->reliefElev, params::view2d::relief_elev_lo, params::view2d::relief_elev_hi, "%.0f°");
-         }
-         SliderRow(T("Depth"), &l->reliefDepth, params::view2d::relief_depth_lo, params::view2d::relief_depth_hi, "%.1f px");
+            SliderRow(T("Depth"), &l->reliefDepth, params::view2d::relief_depth_lo, params::view2d::relief_depth_hi, "%.1f px");
+         });
       }
       if (l->kind == Kind::Fill)
       {
-         SectionCard::Begin(T("Fill"));
-         int type = l->fillType;
-         if (ComboRow(T("Type"), &type, { T("Solid"), T("Linear"), T("Radial"), T("Reflected"), T("Diamond"), T("Conical"), T("Bitmap") }))
-            l->fillType = type;
-         if (type == 6)
-         {
-            const std::string shown = l->fillImage.empty() ? std::string(T("Choose image")) : l->fillImage.substr(l->fillImage.find_last_of("/\\") + 1);
-            FieldLabel(T("Image"));
-            if (ActionButton::Draw((shown + "##v2dfillimg").c_str(), ImVec2(sFieldW, 0.0f), ActionButton::Kind::Plain))
+         // Fill: the type in place; colour, gradient, noise and placement in the window.
+         GearCard("fill", T("Fill"), nullptr, [&]() {
+            int type = l->fillType;
+            if (ComboRow(T("Type"), &type, { T("Solid"), T("Linear"), T("Radial"), T("Reflected"), T("Diamond"), T("Conical"), T("Bitmap") }))
+               l->fillType = type;
+         }, [&]() {
+            const int type = l->fillType;
+            if (type == 6)
             {
-               const std::string path = Platform::OpenImageDialog();
-               if (!path.empty())
+               const std::string shown = l->fillImage.empty() ? std::string(T("Choose image")) : l->fillImage.substr(l->fillImage.find_last_of("/\\") + 1);
+               FieldLabel(T("Image"));
+               if (ActionButton::Draw((shown + "##v2dfillimg").c_str(), ImVec2(sFieldW, 0.0f), ActionButton::Kind::Plain))
                {
-                  PushUndoCheckpoint("Fill image");
-                  l->fillImage = path;
-                  Touch();
+                  const std::string path = Platform::OpenImageDialog();
+                  if (!path.empty())
+                  {
+                     PushUndoCheckpoint("Fill image");
+                     l->fillImage = path;
+                     Touch();
+                  }
                }
             }
-         }
-         else if (type == 0)
-         {
-            ColorRow(T("Colour"), l->colorA);
-            SliderRow(T("Alpha"), &l->colorA[3], 0.0f, 1.0f, "%.2f");
-         }
-         else if (GradientRows("##v2dfillgrad", l->stops, l->colorA, l->colorB))
-         {
-            // The ends stay in colour A and B, which the rest of the layer (and older readers) know.
-            std::copy(l->stops.front().c, l->stops.front().c + 4, l->colorA);
-            std::copy(l->stops.back().c, l->stops.back().c + 4, l->colorB);
-         }
-         SliderRow(T("Noise"), &l->fillNoise, 0.0f, 1.0f, "%.2f");
-         if (type == 1 || type == 3 || type == 4 || type == 5)
-         {
-            ModNext(*l, Scene2DNode::kLfFillAngle);
-            SliderRow(T("Angle"), &l->fillAngle, params::view2d::fill_angle_lo, params::view2d::fill_angle_hi, "%.0f°");
-         }
-         if (type >= 1 && type <= 5)
-         {
-            // Gradient Fill's Scale and Offset (Photoshop): the span along the angle, and the centre's move.
-            SliderRow(T("Scale"), &l->fillScale, params::view2d::fill_scale_lo, params::view2d::fill_scale_hi, "%.2f");
-            SliderRow(T("Offset X"), &l->fillOff[0], params::view2d::fill_offset_lo, params::view2d::fill_offset_hi, "%.2f");
-            SliderRow(T("Offset Y"), &l->fillOff[1], params::view2d::fill_offset_lo, params::view2d::fill_offset_hi, "%.2f");
-         }
+            else if (type == 0)
+            {
+               ColorRow(T("Colour"), l->colorA);
+               SliderRow(T("Alpha"), &l->colorA[3], 0.0f, 1.0f, "%.2f");
+            }
+            else if (GradientRows("##v2dfillgrad", l->stops, l->colorA, l->colorB))
+            {
+               // The ends stay in colour A and B, which the rest of the layer (and older readers) know.
+               std::copy(l->stops.front().c, l->stops.front().c + 4, l->colorA);
+               std::copy(l->stops.back().c, l->stops.back().c + 4, l->colorB);
+            }
+            SliderRow(T("Noise"), &l->fillNoise, 0.0f, 1.0f, "%.2f");
+            if (type == 1 || type == 3 || type == 4 || type == 5)
+            {
+               ModNext(*l, Scene2DNode::kLfFillAngle);
+               SliderRow(T("Angle"), &l->fillAngle, params::view2d::fill_angle_lo, params::view2d::fill_angle_hi, "%.0f°");
+            }
+            if (type >= 1 && type <= 5)
+            {
+               // Gradient Fill's Scale and Offset (Photoshop): the span along the angle, and the centre's move.
+               SliderRow(T("Scale"), &l->fillScale, params::view2d::fill_scale_lo, params::view2d::fill_scale_hi, "%.2f");
+               SliderRow(T("Offset X"), &l->fillOff[0], params::view2d::fill_offset_lo, params::view2d::fill_offset_hi, "%.2f");
+               SliderRow(T("Offset Y"), &l->fillOff[1], params::view2d::fill_offset_lo, params::view2d::fill_offset_hi, "%.2f");
+            }
+         });
       }
       if (l->kind == Kind::Adjust)
       {
-         SectionCard::Begin(T("Adjustment"));
+         // Adjustment: type and amount in place; drive, extras and colour mapping in the layer's own adjustment
+         // window (the same one the Colour tab's gear opens, drawn by DrawAdjustWindows).
+         const std::string winKey = "v2dadj/" + std::to_string(sDocUid) + "/" + std::to_string(l->id);
+         GearHeader("##v2dgcadj", T("Adjustment"), nullptr, winKey);
          std::vector<std::string> names;
          for (int t = 0; t < Scene2DNode::kAdjCount; t++)
             names.push_back(T(Scene2DNode::AdjName(t)));
@@ -15076,217 +15105,197 @@ namespace
             l->adjType = type;
             l->adjAmt = l->adjTo = Scene2DNode::AdjDefault(type);
          }
-         float lo = 0, hi = 1;
-         Scene2DNode::AdjRange(l->adjType, lo, hi);
-         const char* fmt = AdjFmt(l->adjType);
          if (l->adjType != Scene2DNode::kAdjGradientMap)
          {
+            float lo = 0, hi = 1;
+            Scene2DNode::AdjRange(l->adjType, lo, hi);
             ModNext(*l, Scene2DNode::kLfAdjust);
-            SliderRow(T(AdjAmountLabel(l->adjType)), &l->adjAmt, lo, hi, fmt);
-            int drive = l->adjDrive;
-            if (ComboRow(T("Drive"), &drive, { T("None"), "A", "B", "C", "D" }))
-               l->adjDrive = drive;
-            if (l->adjDrive > 0)
-               SliderRow(T("To"), &l->adjTo, lo, hi, fmt);
-            AdjExtras(*l, l->id, doc);
-            BoolRow(T("Map colours"), &l->adjMap);
-         }
-         if (l->adjType == Scene2DNode::kAdjGradientMap || l->adjMap)
-         {
-            if (l->adjType == Scene2DNode::kAdjGradientMap)
-               BoolRow(T("Dither"), &l->adjDither);
-            if (GradientRows("##v2dadjgrad", l->stops, l->colorA, l->colorB))
-            {
-               std::copy(l->stops.front().c, l->stops.front().c + 4, l->colorA);
-               std::copy(l->stops.back().c, l->stops.back().c + 4, l->colorB);
-               Touch();
-            }
+            SliderRow(T(AdjAmountLabel(l->adjType)), &l->adjAmt, lo, hi, AdjFmt(l->adjType));
          }
       }
       if (l->kind == Kind::Text)
       {
-         SectionCard::Begin(T("Text"));
-         static char buf[4096];
-         std::snprintf(buf, sizeof(buf), "%s", l->text.c_str());
-         FieldWell::PushStyle();
-         if (ImGui::InputTextMultiline("##v2dtexttab", buf, sizeof(buf), ImVec2(-1.0f, ImGui::GetTextLineHeight() * tok::view2d_layer_tab_ratio)))
-         {
-            l->text = buf;
-            Touch();
-         }
-         FieldWell::PopStyle();
-         UndoOnActivate("Edit text");
-         // A selection in the on-canvas editor: the character controls show its first run and set the selection only
-         // (they work on a stand-in that is folded back into the runs below).
-         const bool selRuns = sTextEdit == l->id && sTextSelA < sTextSelB && sTextSelB <= l->text.size();
-         static Layer sRunProxy;
-         Scene2DNode::RunStyle runShown;
-         if (selRuns)
-         {
-            const std::vector<Scene2DNode::TextRun> runs = Scene2DNode::CharRuns(*l);
-            runShown = runs[Scene2DNode::RunAt(runs, sTextSelA)].st;
-            sRunProxy = Layer();
-            sRunProxy.kind = Kind::Text;
-            Scene2DNode::SetSummary(sRunProxy, runShown);
-         }
-         Layer* tl = selRuns ? &sRunProxy : l;
-         {
-            auto undo = []() { PushUndoCheckpoint("Text style"); };
-            auto next = []() { FormParts::Inline(0.0f, tok::space_1); };
-            FieldLabel(T("Font"));
-            if (FontPicker("##v2dtabfont", tl->font, sFieldW, undo))
-               Touch();
-            // Four chips each, filling the field column so both rows end where the wells above and below do.
-            const float chipW = PanelKit::StripW(sFieldW, tok::view2d_chip_w_strip_w_n, 0);
-            FieldLabel(T("Style"), sRowH);
-            if (TextStyleChips(&tl->bold, &tl->italic, &tl->underline, &l->caps, undo, next, chipW))
-               Touch();
-            FieldLabel(T("Align"), sChip);
-            static const char* kGlyphs[3] = { IconsInfinite::TextLeft, IconsInfinite::TextCenter, IconsInfinite::TextRight };
-            static const char* kTips[3] = { "Left align text", "Centre text", "Right align text" };
-            for (int i = 0; i < 4; i++)
+         // Text: the words in place; character, lines, paragraph and warp each in their card's window.
+         GearCard("text", T("Text"), nullptr, [&]() {
+            static char buf[4096];
+            std::snprintf(buf, sizeof(buf), "%s", l->text.c_str());
+            FieldWell::PushStyle();
+            if (ImGui::InputTextMultiline("##v2dtexttab", buf, sizeof(buf), ImVec2(-1.0f, ImGui::GetTextLineHeight() * tok::view2d_layer_tab_ratio)))
             {
-               if (i > 0)
-                  next();
-               const std::string id = std::string("##v2dtabal") + std::to_string(i);
-               const float w = PanelKit::StripW(sFieldW, tok::view2d_chip_w_strip_w_n, i);
-               if ((i < 3 ? IconChip(id.c_str(), kGlyphs[i], l->align == i, T(kTips[i]), w) : JustifyChip(id.c_str(), l->align == i, w)) &&
-                   l->align != i)
+               l->text = buf;
+               Touch();
+            }
+            FieldWell::PopStyle();
+            UndoOnActivate("Edit text");
+         }, [&]() {
+            // A selection in the on-canvas editor: the character controls show its first run and set the selection only
+            // (they work on a stand-in that is folded back into the runs below).
+            const bool selRuns = sTextEdit == l->id && sTextSelA < sTextSelB && sTextSelB <= l->text.size();
+            static Layer sRunProxy;
+            Scene2DNode::RunStyle runShown;
+            if (selRuns)
+            {
+               const std::vector<Scene2DNode::TextRun> runs = Scene2DNode::CharRuns(*l);
+               runShown = runs[Scene2DNode::RunAt(runs, sTextSelA)].st;
+               sRunProxy = Layer();
+               sRunProxy.kind = Kind::Text;
+               Scene2DNode::SetSummary(sRunProxy, runShown);
+            }
+            Layer* tl = selRuns ? &sRunProxy : l;
+            {
+               auto undo = []() { PushUndoCheckpoint("Text style"); };
+               auto next = []() { FormParts::Inline(0.0f, tok::space_1); };
+               FieldLabel(T("Font"));
+               if (FontPicker("##v2dtabfont", tl->font, sFieldW, undo))
+                  Touch();
+               // Four chips each, filling the field column so both rows end where the wells above and below do.
+               const float chipW = PanelKit::StripW(sFieldW, tok::view2d_chip_w_strip_w_n, 0);
+               FieldLabel(T("Style"), sRowH);
+               if (TextStyleChips(&tl->bold, &tl->italic, &tl->underline, &l->caps, undo, next, chipW))
+                  Touch();
+               FieldLabel(T("Align"), sChip);
+               static const char* kGlyphs[3] = { IconsInfinite::TextLeft, IconsInfinite::TextCenter, IconsInfinite::TextRight };
+               static const char* kTips[3] = { "Left align text", "Centre text", "Right align text" };
+               for (int i = 0; i < 4; i++)
                {
-                  undo();
-                  l->align = i;
+                  if (i > 0)
+                     next();
+                  const std::string id = std::string("##v2dtabal") + std::to_string(i);
+                  const float w = PanelKit::StripW(sFieldW, tok::view2d_chip_w_strip_w_n, i);
+                  if ((i < 3 ? IconChip(id.c_str(), kGlyphs[i], l->align == i, T(kTips[i]), w) : JustifyChip(id.c_str(), l->align == i, w)) &&
+                      l->align != i)
+                  {
+                     undo();
+                     l->align = i;
+                     Touch();
+                  }
+               }
+            }
+            {
+               Pairs g;
+               ModNext(*l, Scene2DNode::kLfFontSize);
+               SliderRow(T("Size"), &tl->fontSize, params::view2d::font_size_lo, params::view2d::font_size_hi, "%.0f px");
+               ModNext(*l, Scene2DNode::kLfLeading);
+               SliderRow(T("Leading"), &l->leading, params::view2d::leading_lo, params::view2d::leading_hi, "%.2f");
+               ModNext(*l, Scene2DNode::kLfTracking);
+               SliderRow(T("Tracking"), &tl->tracking, params::view2d::tracking_lo, params::view2d::tracking_hi, "%.0f");
+            }
+            ColorRow(T("Colour"), tl->textC);
+            if (selRuns)
+            {
+               Scene2DNode::RunStyle now = Scene2DNode::SummaryOf(sRunProxy);
+               now.charStyle = runShown.charStyle;
+               if (now != runShown)
+               {
+                  const Scene2DNode::StyleAttrs set = Scene2DNode::DiffAttrs(Scene2DNode::CharAttrsOf(now), Scene2DNode::CharAttrsOf(runShown));
+                  Scene2DNode::StyleRange(*l, sTextSelA, sTextSelB, [&](Scene2DNode::RunStyle& r) { Scene2DNode::ApplyCharAttrs(r, set); });
                   Touch();
                }
             }
-         }
-         {
-            Pairs g;
-            ModNext(*l, Scene2DNode::kLfFontSize);
-            SliderRow(T("Size"), &tl->fontSize, params::view2d::font_size_lo, params::view2d::font_size_hi, "%.0f px");
-            ModNext(*l, Scene2DNode::kLfLeading);
-            SliderRow(T("Leading"), &l->leading, params::view2d::leading_lo, params::view2d::leading_hi, "%.2f");
-            ModNext(*l, Scene2DNode::kLfTracking);
-            SliderRow(T("Tracking"), &tl->tracking, params::view2d::tracking_lo, params::view2d::tracking_hi, "%.0f");
-         }
-         ColorRow(T("Colour"), tl->textC);
-         if (selRuns)
-         {
-            Scene2DNode::RunStyle now = Scene2DNode::SummaryOf(sRunProxy);
-            now.charStyle = runShown.charStyle;
-            if (now != runShown)
+            DragRow(T("Box width"), &l->boxW, 1.0f, "%.0f px", params::view2d::box_w_lo, params::view2d::box_w_hi);
             {
-               const Scene2DNode::StyleAttrs set = Scene2DNode::DiffAttrs(Scene2DNode::CharAttrsOf(now), Scene2DNode::CharAttrsOf(runShown));
-               Scene2DNode::StyleRange(*l, sTextSelA, sTextSelB, [&](Scene2DNode::RunStyle& r) { Scene2DNode::ApplyCharAttrs(r, set); });
-               Touch();
+               // OpenType language tag (e.g. tr, nl, sr-Latn); empty = none.
+               char buf[24];
+               std::snprintf(buf, sizeof buf, "%s", l->lang.c_str());
+               FieldLabel(T("Language"));
+               ImGui::SetNextItemWidth(sFieldW);
+               FieldWell::PushStyle();
+               if (ImGui::InputText("##v2dtlang", buf, sizeof buf, ImGuiInputTextFlags_CharsNoBlank))
+               {
+                  l->lang = buf;
+                  Touch();
+               }
+               FieldWell::PopStyle();
+               UndoOnActivate("Text language");
             }
-         }
-         DragRow(T("Box width"), &l->boxW, 1.0f, "%.0f px", params::view2d::box_w_lo, params::view2d::box_w_hi);
-         // Character: lines, band, position and stretch.
-         if (l->underline)
-         {
-            BoolRow(T("Underline colour"), &l->ulOwn);
-            if (l->ulOwn)
-               ColorRow(T("Underline"), l->ulC);
-         }
-         BoolRow(T("Strike"), &l->strike);
-         if (l->strike)
-         {
-            BoolRow(T("Strike colour"), &l->stOwn);
-            if (l->stOwn)
-               ColorRow(T("Strike line"), l->stC);
-         }
-         BoolRow(T("Outline"), &l->outline);
-         if (l->outline)
-         {
-            SliderRow(T("Outline width"), &l->outlineW, params::view2d::outline_w_lo, params::view2d::outline_w_hi, "%.1f px");
-            ColorRow(T("Outline colour"), l->outlineC);
-         }
-         {
-            Pairs g;
-            BoolRow(T("No break"), &l->noBreak);
-            BoolRow(T("Optical align"), &l->optical);
-         }
-         SliderRow(T("Offset X"), &l->offsetX, params::view2d::offset_x_lo, params::view2d::offset_x_hi, "%.0f px");
-         // Orientation, type on / in a path, Warp Text.
-         if (l->typeMode == 0)
-            BoolRow(T("Vertical"), &l->vertical);
-         if (l->typeMode != 0)
-         {
-            if (l->typeMode == 1)
+            BoolRow(T("Kerning"), &l->kerning);
+            ComboRow(T("Position"), &l->script, { T("Normal"), T("Superscript"), T("Subscript") });
+            SliderRow(T("Baseline"), &l->baseShift, params::view2d::base_shift_lo, params::view2d::base_shift_hi, "%.0f px");
             {
-               SliderRow(T("Start"), &l->pathOffset, params::view2d::path_offset_lo, params::view2d::path_offset_hi, "%.2f");
-               BoolRow(T("Flip"), &l->pathFlip);
+               Pairs g;
+               SliderRow(T("Width"), &l->textSX, params::view2d::text_sx_lo, params::view2d::text_sx_hi, "%.2f\xC3\x97");
+               SliderRow(T("Height"), &l->textSY, params::view2d::text_sy_lo, params::view2d::text_sy_hi, "%.2f\xC3\x97");
             }
-            if (ActionButton::Draw((std::string(T("Release Path")) + "##v2dtrel").c_str(), ImVec2(-1.0f, 0.0f), ActionButton::Kind::Plain))
+            FieldLabel("");
+            if (TextChip(L("Convert to shapes##v2dtoshapes"), false, T("Outlines as a vector layer"), sFieldW))
+               sPending.what = Pending::ToShapes;
+         });
+         GearCard("textlines", T("Lines"), nullptr, []() {}, [&]() {
+            // Character: lines, band, position and stretch.
+            if (l->underline)
             {
-               PushUndoCheckpoint("Release type path");
-               doc->ReleaseTypePath(l->id);
-               Touch();
+               BoolRow(T("Underline colour"), &l->ulOwn);
+               if (l->ulOwn)
+                  ColorRow(T("Underline"), l->ulC);
             }
-         }
+            BoolRow(T("Strike"), &l->strike);
+            if (l->strike)
+            {
+               BoolRow(T("Strike colour"), &l->stOwn);
+               if (l->stOwn)
+                  ColorRow(T("Strike line"), l->stC);
+            }
+            BoolRow(T("Outline"), &l->outline);
+            if (l->outline)
+            {
+               SliderRow(T("Outline width"), &l->outlineW, params::view2d::outline_w_lo, params::view2d::outline_w_hi, "%.1f px");
+               ColorRow(T("Outline colour"), l->outlineC);
+            }
+            BoolRow(T("Highlight"), &l->highlight);
+            if (l->highlight)
+               ColorRow(T("Band"), l->highlightC);
+         });
+         GearCard("textpara", T("Paragraph"), nullptr, []() {}, [&]() {
+            // Paragraph: a new line starts one.
+            {
+               Pairs g;
+               SliderRow(T("Indent left"), &l->indentL, params::view2d::indent_l_lo, params::view2d::indent_l_hi, "%.0f px");
+               SliderRow(T("Indent right"), &l->indentR, params::view2d::indent_r_lo, params::view2d::indent_r_hi, "%.0f px");
+            }
+            SliderRow(T("First line"), &l->indentFirst, params::view2d::indent_first_lo, params::view2d::indent_first_hi, "%.0f px");
+            {
+               Pairs g;
+               SliderRow(T("Above"), &l->spaceBefore, params::view2d::space_before_lo, params::view2d::space_before_hi, "%.0f px");
+               SliderRow(T("Below"), &l->spaceAfter, params::view2d::space_after_lo, params::view2d::space_after_hi, "%.0f px");
+            }
+            {
+               Pairs g;
+               BoolRow(T("No break"), &l->noBreak);
+               BoolRow(T("Optical align"), &l->optical);
+            }
+            SliderRow(T("Offset X"), &l->offsetX, params::view2d::offset_x_lo, params::view2d::offset_x_hi, "%.0f px");
+            // Orientation, type on / in a path, Warp Text.
+            if (l->typeMode == 0)
+               BoolRow(T("Vertical"), &l->vertical);
+            if (l->typeMode != 0)
+            {
+               if (l->typeMode == 1)
+               {
+                  SliderRow(T("Start"), &l->pathOffset, params::view2d::path_offset_lo, params::view2d::path_offset_hi, "%.2f");
+                  BoolRow(T("Flip"), &l->pathFlip);
+               }
+               if (ActionButton::Draw((std::string(T("Release Path")) + "##v2dtrel").c_str(), ImVec2(-1.0f, 0.0f), ActionButton::Kind::Plain))
+               {
+                  PushUndoCheckpoint("Release type path");
+                  doc->ReleaseTypePath(l->id);
+                  Touch();
+               }
+            }
+         });
          {
             std::vector<std::string> styles;
             // Warp Text has no cylinder (the last style); it is a paint layer's Warp Style only.
             for (int i = 0; i < Scene2DNode::kWarpStyleCount - 1; i++)
                styles.push_back(T(Scene2DNode::WarpStyleName(i)));
-            ComboRow(T("Warp"), &l->warpStyle, styles);
-            if (l->warpStyle != 0)
-            {
-               Pairs g;
+            GearCard("textwarp", T("Warp"), nullptr, [&]() { ComboRow(T("Style"), &l->warpStyle, styles); }, [&]() {
                BoolRow(T("Vertical warp"), &l->warpVert);
                SliderRow(T("Bend"), &l->warpBend, params::view2d::warp_bend_lo, params::view2d::warp_bend_hi, "%.0f%%");
                SliderRow(T("Horizontal"), &l->warpH, params::view2d::warp_bend_lo, params::view2d::warp_bend_hi, "%.0f%%");
                SliderRow(T("Vertical distortion"), &l->warpV, params::view2d::warp_bend_lo, params::view2d::warp_bend_hi, "%.0f%%");
-            }
+            }, l->warpStyle != 0);
          }
-         {
-            // OpenType language tag (e.g. tr, nl, sr-Latn); empty = none.
-            char buf[24];
-            std::snprintf(buf, sizeof buf, "%s", l->lang.c_str());
-            FieldLabel(T("Language"));
-            ImGui::SetNextItemWidth(sFieldW);
-            FieldWell::PushStyle();
-            if (ImGui::InputText("##v2dtlang", buf, sizeof buf, ImGuiInputTextFlags_CharsNoBlank))
-            {
-               l->lang = buf;
-               Touch();
-            }
-            FieldWell::PopStyle();
-            UndoOnActivate("Text language");
-         }
-         {
-            Pairs g;
-            BoolRow(T("Kerning"), &l->kerning);
-            BoolRow(T("Highlight"), &l->highlight);
-         }
-         if (l->highlight)
-            ColorRow(T("Band"), l->highlightC);
-         ComboRow(T("Position"), &l->script, { T("Normal"), T("Superscript"), T("Subscript") });
-         SliderRow(T("Baseline"), &l->baseShift, params::view2d::base_shift_lo, params::view2d::base_shift_hi, "%.0f px");
-         {
-            Pairs g;
-            SliderRow(T("Width"), &l->textSX, params::view2d::text_sx_lo, params::view2d::text_sx_hi, "%.2f\xC3\x97");
-            SliderRow(T("Height"), &l->textSY, params::view2d::text_sy_lo, params::view2d::text_sy_hi, "%.2f\xC3\x97");
-         }
-         // Paragraph: a new line starts one.
-         {
-            Pairs g;
-            SliderRow(T("Indent left"), &l->indentL, params::view2d::indent_l_lo, params::view2d::indent_l_hi, "%.0f px");
-            SliderRow(T("Indent right"), &l->indentR, params::view2d::indent_r_lo, params::view2d::indent_r_hi, "%.0f px");
-         }
-         SliderRow(T("First line"), &l->indentFirst, params::view2d::indent_first_lo, params::view2d::indent_first_hi, "%.0f px");
-         {
-            Pairs g;
-            SliderRow(T("Above"), &l->spaceBefore, params::view2d::space_before_lo, params::view2d::space_before_hi, "%.0f px");
-            SliderRow(T("Below"), &l->spaceAfter, params::view2d::space_after_lo, params::view2d::space_after_hi, "%.0f px");
-         }
-         FieldLabel("");
-         if (TextChip(L("Convert to shapes##v2dtoshapes"), false, T("Outlines as a vector layer"), sFieldW))
-            sPending.what = Pending::ToShapes;
-         SectionCard::Begin(T("Paragraph Styles"));
-         TypeStyleList(doc, l, true);
-         SectionCard::Begin(T("Character Styles"));
-         TypeStyleList(doc, l, false);
+         GearCard("parastyles", T("Paragraph Styles"), nullptr, []() {}, [&]() { TypeStyleList(doc, l, true); });
+         GearCard("charstyles", T("Character Styles"), nullptr, []() {}, [&]() { TypeStyleList(doc, l, false); });
       }
       if (l->kind == Kind::Vector)
       {
@@ -15458,94 +15467,106 @@ namespace
             Touch();
          }
 
-         SectionCard::Begin(T("Crop"));
-         BoolRow(T("Crop layer"), &l->cropOn);
-         if (l->cropOn)
-         {
+         GearCard("crop", T("Crop"), &l->cropOn, []() {}, [&]() {
             Pairs g;
             DragRow(T("Left"), &l->crop[0], 1.0f, "%.0f px", 0.0f, bw);
             DragRow(T("Right"), &l->crop[2], 1.0f, "%.0f px", 0.0f, bw);
             DragRow(T("Top"), &l->crop[1], 1.0f, "%.0f px", 0.0f, bh);
             DragRow(T("Bottom"), &l->crop[3], 1.0f, "%.0f px", 0.0f, bh);
-         }
+         });
       }
       if (part == 0 && doc->CanSurfacePaint(l->id))
       {
-         SectionCard::Begin(T("Surface"));
-         BoolRow(T("Paint on surface"), &sSurfacePaint);
-         if (!l->HasSkin())
-            ComboRow(T("Skin"), &sSkinSide, { "512", "1024", "2048", "4096" });
-         else
-         {
-            const std::string sk = std::to_string(l->pw) + " px";
-            ImGui::TextUnformatted(sk.c_str());
-         }
-         const char* const axis[3] = { "X##v2dsmx", "Y##v2dsmy", "Z##v2dsmz" };
-         ImGui::TextUnformatted(T("Mirror"));
-         for (int i = 0; i < 3; i++)
-         {
-            FormParts::Inline();
-            if (TextChip(axis[i], (l->skinMirror >> i & 1) != 0, T("Mirror strokes across the object")))
+         GearCard("surface", T("Paint on surface"), &sSurfacePaint, []() {}, [&]() {
+            if (!l->HasSkin())
+               ComboRow(T("Skin"), &sSkinSide, { "512", "1024", "2048", "4096" });
+            else
             {
-               PushUndoCheckpoint("Surface mirror");
-               l->skinMirror ^= 1 << i;
+               const std::string sk = std::to_string(l->pw) + " px";
+               ImGui::TextUnformatted(sk.c_str());
+            }
+            const char* const axis[3] = { "X##v2dsmx", "Y##v2dsmy", "Z##v2dsmz" };
+            ImGui::TextUnformatted(T("Mirror"));
+            for (int i = 0; i < 3; i++)
+            {
+               FormParts::Inline();
+               if (TextChip(axis[i], (l->skinMirror >> i & 1) != 0, T("Mirror strokes across the object")))
+               {
+                  PushUndoCheckpoint("Surface mirror");
+                  l->skinMirror ^= 1 << i;
+                  Touch();
+               }
+            }
+            if (l->HasSkin() && TextChip(L("Clear paint##v2dskc"), false, T("Remove all paint from the surface")))
+            {
+               PushUndoCheckpoint("Clear surface paint");
+               doc->ClearSkin(l->id);
                Touch();
             }
-         }
-         if (l->HasSkin() && TextChip(L("Clear paint##v2dskc"), false, T("Remove all paint from the surface")))
-         {
-            PushUndoCheckpoint("Clear surface paint");
-            doc->ClearSkin(l->id);
-            Touch();
-         }
+         });
       }
       if (part == 0)
       {
-         SectionCard::Begin(T("Mask"));
-         if (l->HasPixelMask())
-         {
-            BoolRow(T("Layer mask"), &l->pmaskOn);
-            if (TextChip(L("Paint mask##v2dpm"), sEditMask, T("The brush paints the mask")))
-               sEditMask = !sEditMask;
-            FormParts::Inline(0.0f, tok::space_1);
-            if (TextChip(L("Delete##v2dpmdel"), false, T("Delete the layer mask")))
-               sPending.what = Pending::RemoveMask;
-         }
-         if (l->kind == Kind::Vector)
-         {
-            // A soft shape: the fill's own Feather and Density; strokes stay crisp (Photoshop's Properties > Masks).
-            SliderRow(T("Fill feather"), &l->shapeFeather, params::view2d::fill_pct_lo, params::view2d::vmask_feather_hi, "%.0f");
-            SliderRow(T("Fill density"), &l->shapeDensity, 0.0f, 1.0f, "%.2f");
-         }
-         if (l->hasVMask)
-         {
-            BoolRow(T("Vector mask"), &l->vmaskOn);
-            BoolRow(T("Invert"), &l->vmaskInvert);
-            SliderRow(T("Feather"), &l->vmaskFeather, params::view2d::fill_pct_lo, params::view2d::vmask_feather_hi, "%.0f");
-            SliderRow(T("Density"), &l->vmaskDensity, 0.0f, 1.0f, "%.2f");
-            if (TextChip(L("Edit mask##v2dvm"), sVecTarget == 1, T("Pen, shape and node tools edit the mask")))
+         // Mask: the paint / edit switches in place (they change what the tools do); the rest in the window.
+         GearCard("mask", T("Mask"), nullptr, [&]() {
+            bool chip = false;
+            if (l->HasPixelMask())
             {
-               sVecTarget = sVecTarget == 1 ? 0 : 1;
-               sItem = l->vmask.empty() ? -1 : (int)l->vmask.size() - 1;
-               sItemLayer = l->id;
-               if (sVecTarget == 1 && !VectorTool(sTool))
-                  sTool = l->vmask.empty() ? kPen : kNode;
+               if (TextChip(L("Paint mask##v2dpm"), sEditMask, T("The brush paints the mask")))
+                  sEditMask = !sEditMask;
+               chip = true;
             }
-            FormParts::Inline(0.0f, tok::space_1);
-            if (TextChip(L("Delete##v2dvmdel"), false, T("Delete the vector mask")))
-               sPending.what = Pending::RemoveVMask;
-         }
-         NodeRow(T("Node"), &l->maskUid, true, "mask" + std::to_string(l->id));
-         if (l->maskUid != 0)
-         {
-            BoolRow(T("Enabled"), &l->maskOn);
-            BoolRow(T("Invert"), &l->maskInvert);
-            int ch = l->maskChannel;
-            if (ComboRow(T("From"), &ch, { T("Luminance"), T("Alpha") }))
-               l->maskChannel = ch;
-            ModNext(*l, Scene2DNode::kLfMaskDensity);
-            SliderRow(T("Density"), &l->maskDensity, 0.0f, 1.0f, "%.2f");
-         }
+            if (l->hasVMask)
+            {
+               if (chip)
+                  FormParts::Inline(0.0f, tok::space_1);
+               if (TextChip(L("Edit mask##v2dvm"), sVecTarget == 1, T("Pen, shape and node tools edit the mask")))
+               {
+                  sVecTarget = sVecTarget == 1 ? 0 : 1;
+                  sItem = l->vmask.empty() ? -1 : (int)l->vmask.size() - 1;
+                  sItemLayer = l->id;
+                  if (sVecTarget == 1 && !VectorTool(sTool))
+                     sTool = l->vmask.empty() ? kPen : kNode;
+               }
+            }
+         }, [&]() {
+            if (l->HasPixelMask())
+            {
+               BoolRow(T("Layer mask"), &l->pmaskOn);
+               FieldLabel("");
+               if (TextChip(L("Delete layer mask##v2dpmdel"), false, T("Delete the layer mask"), sFieldW))
+                  sPending.what = Pending::RemoveMask;
+            }
+            if (l->kind == Kind::Vector)
+            {
+               // A soft shape: the fill's own Feather and Density; strokes stay crisp (Photoshop's Properties > Masks).
+               SliderRow(T("Fill feather"), &l->shapeFeather, params::view2d::fill_pct_lo, params::view2d::vmask_feather_hi, "%.0f");
+               SliderRow(T("Fill density"), &l->shapeDensity, 0.0f, 1.0f, "%.2f");
+            }
+            if (l->hasVMask)
+            {
+               BoolRow(T("Vector mask"), &l->vmaskOn);
+               BoolRow(T("Invert"), &l->vmaskInvert);
+               SliderRow(T("Feather"), &l->vmaskFeather, params::view2d::fill_pct_lo, params::view2d::vmask_feather_hi, "%.0f");
+               SliderRow(T("Density"), &l->vmaskDensity, 0.0f, 1.0f, "%.2f");
+               FieldLabel("");
+               if (TextChip(L("Delete vector mask##v2dvmdel"), false, T("Delete the vector mask"), sFieldW))
+                  sPending.what = Pending::RemoveVMask;
+            }
+            NodeRow(T("Node"), &l->maskUid, true, "mask" + std::to_string(l->id));
+            if (l->maskUid != 0)
+            {
+               ImGui::PushID("nodemask");
+               BoolRow(T("Enabled"), &l->maskOn);
+               BoolRow(T("Invert"), &l->maskInvert);
+               int ch = l->maskChannel;
+               if (ComboRow(T("From"), &ch, { T("Luminance"), T("Alpha") }))
+                  l->maskChannel = ch;
+               ModNext(*l, Scene2DNode::kLfMaskDensity);
+               SliderRow(T("Density"), &l->maskDensity, 0.0f, 1.0f, "%.2f");
+               ImGui::PopID();
+            }
+         });
       }
    }
 
@@ -16108,7 +16129,7 @@ namespace
       const float pad = SectionCard::Pad();
       sCardSpan[0] = ImVec2(np.x - CheckBox::Size() - tok::space_2 - pad, np.y - pad);
       sCardSpan[1] = ImVec2(np.x + Ui::AvailW() + pad, np.y + fh + pad);
-      if (UiInteract::Hit(id.c_str(), ImVec2(nameW, fh)))
+      if (UiInteract::Hit(id.c_str(), ImVec2(nameW, fh)) && !winKey.empty())
          SettingsWindow::Toggle(winKey);
       const bool hov = ImGui::IsItemHovered();
       if (hov && tip != nullptr)
@@ -17194,15 +17215,29 @@ namespace
             MoreRows mr;
             float lo = 0, hi = 1;
             Scene2DNode::AdjRange(l->adjType, lo, hi);
+            const char* fmt = AdjFmt(l->adjType);
             if (l->adjType != Scene2DNode::kAdjGradientMap)
             {
-               SliderRow(T(AdjAmountLabel(l->adjType)), &l->adjAmt, lo, hi, AdjFmt(l->adjType));
+               ModNext(*l, Scene2DNode::kLfAdjust);
+               SliderRow(T(AdjAmountLabel(l->adjType)), &l->adjAmt, lo, hi, fmt);
+               int drive = l->adjDrive;
+               if (ComboRow(T("Drive"), &drive, { T("None"), "A", "B", "C", "D" }))
+                  l->adjDrive = drive;
+               if (l->adjDrive > 0)
+                  SliderRow(T("To"), &l->adjTo, lo, hi, fmt);
                AdjExtras(*l, l->id, doc);
+               BoolRow(T("Map colours"), &l->adjMap);
             }
             if (l->adjType == Scene2DNode::kAdjGradientMap || l->adjMap)
             {
-               ColorRow(T("Shadows"), l->colorA);
-               ColorRow(T("Highlights"), l->colorB);
+               if (l->adjType == Scene2DNode::kAdjGradientMap)
+                  BoolRow(T("Dither"), &l->adjDither);
+               if (GradientRows("##v2dadjgrad", l->stops, l->colorA, l->colorB))
+               {
+                  std::copy(l->stops.front().c, l->stops.front().c + 4, l->colorA);
+                  std::copy(l->stops.back().c, l->stops.back().c + 4, l->colorB);
+                  Touch();
+               }
             }
          });
          ImGui::PopID();
@@ -19141,6 +19176,17 @@ namespace
             if (MenuParts::Item(T("Flip Canvas Vertical"))) { PushUndoCheckpoint("Flip canvas vertical"); doc->FlipCanvas(true); Touch(); }
             ImGui::EndMenu();
          }
+         // Trim (Photoshop's Image > Trim) and Crop and Straighten Photos.
+         MenuParts::Separator();
+         if (MenuParts::Item(T("Trim Transparent Edges"))) TrimDocument(doc);
+         if (MenuParts::Item(T("Trim Top Left Colour"))) TrimByCornerColour(doc, false);
+         if (MenuParts::Item(T("Trim Bottom Right Colour"))) TrimByCornerColour(doc, true);
+         if (!sSel.empty() && MenuParts::Item(T("Crop and Straighten Photos")))
+         {
+            PushUndoCheckpoint("Crop and Straighten Photos");
+            if (doc->StraightenPhotos(sSel.back()) == 0)
+               gUndoStack.pop_back();
+         }
          ImGui::EndMenu();
       }
       if (MenuParts::SubMenu(T("Layer")))
@@ -19276,9 +19322,13 @@ namespace
          }
          const bool locked = a != nullptr && (a->lock & Scene2DNode::kLockAll) != 0;
          if (MenuParts::Item(T("Lock Layers..."), nullptr, locked, any)) SetLayersLocked(doc, !locked);
+         // Photoshop's Layers Panel Options: how new copies are named, whether a new fill layer gets a mask.
+         MenuParts::Separator();
+         MenuParts::Check(T("Add \"copy\" to Copies"), &Scene2DNode::sCopySuffix);
+         MenuParts::Check(T("Default Masks on Fill Layers"), &Scene2DNode::sDefaultFillMasks);
          ImGui::EndMenu();
       }
-      if (MenuParts::SubMenu(T("Filter"), a != nullptr && sLastFilter >= 0))
+      if (a != nullptr && sLastFilter >= 0 && MenuParts::SubMenu(T("Filter")))   // only once there is a filter to repeat
       {
          if (MenuParts::Item(T("Last Filter"))) AddNodeEffect(doc, a->id, sLastFilter);
          ImGui::EndMenu();
@@ -19286,6 +19336,14 @@ namespace
       if (MenuParts::SubMenu(T("View")))
       {
          const ImVec2 mid((sViewMn.x + sViewMx.x) * 0.5f, (sViewMn.y + sViewMx.y) * 0.5f);
+         if (MenuParts::Item(T("Fit on Screen"), Sc("Ctrl+0"))) FitView(doc);
+         if (MenuParts::Item(T("Actual Pixels"), Sc("Ctrl+1")))
+         {
+            sZoom = 1.0f;
+            sPan = ImVec2(0, 0);
+         }
+         if (ViewTurned() && MenuParts::Item(T("Reset Rotation"), Sc("Ctrl+Shift+0"))) TurnViewAbout(doc, -sViewAngle, mid);
+         MenuParts::Separator();
          if (MenuParts::Item(T("Rotate Left"))) TurnViewAbout(doc, -params::view2d::kViewTurnStep, mid);
          if (MenuParts::Item(T("Rotate Right"))) TurnViewAbout(doc, params::view2d::kViewTurnStep, mid);
          MenuParts::Check(T("Extras"), &sExtras);
@@ -31479,14 +31537,23 @@ namespace
    constexpr int kAuditKinds = tok::view2d_audit_kinds;   // 9 layer kinds and "nothing selected"
    const char* kAuditKindNames[kAuditKinds] = { "paint", "node", "3D node", "text", "shape", "fill", "adjust", "group", "masked", "none" };
    const char* kAuditTabNames[7] = { "Layers", "Layer", "Transform", "Document", "Render", "Effects", "Colour" };
-   const char* kAuditToolNames[kToolCount] = { "Move", "Crop", "Hand", "Zoom", "Brush", "Eraser", "Fill", "Pick", "Marquee", "Lasso", "Wand",
+   const char* const kAuditToolNames[] = { "Move", "Crop", "Hand", "Zoom", "Brush", "Eraser", "Fill", "Pick", "Marquee", "Lasso", "Wand",
                                                "Pen", "Node", "Shape", "Text", "Gradient", "Clone", "Heal", "Blur", "Sharpen", "Dodge", "Burn",
                                                "Sponge", "Median", "UndoBrush", "ColourReplace", "PaintMixer", "BgErase", "FloodErase",
                                                "SelBrush", "ObjectSel", "RedEye", "Blemish", "Patch", "Inpaint", "MeshWarp", "Perspective",
-                                               "StylePick", "Measure", "ContentMove" };
+                                               "StylePick", "Measure", "ContentMove", "PatternStamp" };
+   // One name per tool: a tool added without one fails here, not as a null name mid-audit.
+   static_assert(sizeof(kAuditToolNames) / sizeof(kAuditToolNames[0]) == kToolCount, "name every tool for the audit");
    uint64_t sAuditDoc = 0;
    int sAuditIds[kAuditKinds - 1] = {};
    int sAuditState = -1;
+   // The Layer tab's cards keep their rows in a settings window (GearCard): one state per window, each on a layer
+   // that has that card, so every row in every window is walked and clicked like the rows in place.
+   struct AuditGear { const char* slot; int kind; };
+   const AuditGear kAuditGears[] = { { "layer", 0 }, { "relief", 0 }, { "fill", 5 }, { "text", 3 }, { "textlines", 3 },
+                                     { "textpara", 3 }, { "textwarp", 3 }, { "parastyles", 3 }, { "charstyles", 3 },
+                                     { "crop", 0 }, { "surface", 2 }, { "mask", 8 } };
+   constexpr int kAuditGearCount = (int)(sizeof(kAuditGears) / sizeof(kAuditGears[0]));
 
    Scene2DNode* AuditDoc()
    {
@@ -31549,7 +31616,7 @@ int View2DAuditStateCount()
 {
    if (std::getenv("INFINITE_UIAUDIT_V2D_ALL_FX") != nullptr)
       return Scene2DNode::kAdjCount + (int)(sizeof(kNodeEffects) / sizeof(kNodeEffects[0])) + Scene2DNode::kFxCount;
-   return 7 * kAuditKinds + kToolCount + 8;
+   return 7 * kAuditKinds + kToolCount + 8 + kAuditGearCount;
 }
 
 // Puts the panel into state i and returns its name ("Effects / text", "tool Brush", "dock top"); empty past the end.
@@ -31634,6 +31701,7 @@ std::string View2DAuditState(int i)
       if (k < kAuditKinds - 1 && doc->FindLayer(sAuditIds[k]) != nullptr)
          sSel = { sAuditIds[k] };
    };
+   SettingsWindow::CloseAll();   // each state opens only the window it is about
    if (i < 7 * kAuditKinds)
    {
       gView2DDock = 0;
@@ -31656,10 +31724,12 @@ std::string View2DAuditState(int i)
       sTab = 0;
       select(i == kText ? 3 : i == kPen || i == kNode || i == kShape ? 4 : 0);
       sTool = i;
-      if (i == kMarquee)
+      if (i == kMarquee || i == kLasso)
          doc->SelectRect(240.0f, 160.0f, 720.0f, 400.0f, 0, 0.0f, false);   // the bar's Expand / Contract / Smooth / Border need one
       else if (doc->HasSelection())
          doc->Deselect();
+      if (i == kSelBrush)
+         sSelBrushEdges = true;   // Enhance shows only with Edges on
       if (i == kHand)
       {
          sZoom = 0.37f;   // off the fit, so the bar's Fit has a view to change
@@ -31669,6 +31739,24 @@ std::string View2DAuditState(int i)
    }
    i -= kToolCount;
    sTool = kMove;
+   if (i >= 8)
+   {
+      const AuditGear& g = kAuditGears[i - 8];
+      gView2DDock = 0;
+      sTab = 1;
+      select(g.kind);
+      if (std::string(g.slot) == "mask")
+         if (Layer* m = Active(doc))
+            for (int id : sAuditIds)
+               if (const Layer* n = doc->FindLayer(id); n != nullptr && n->uid != 0 && n->id != m->id)
+               {
+                  m->maskUid = n->uid;   // a node mask, so Show on Canvas and the node mask's rows are live
+                  doc->Commit();
+                  break;
+               }
+      SettingsWindow::Toggle("v2dlay/" + std::to_string(sDocUid) + "/" + g.slot);
+      return std::string("gear ") + g.slot;
+   }
    if (i == 3)
    {
       // A crop in progress: the tool state's Apply ends the crop before Cancel's turn, so Cancel gets its own state.
@@ -31710,6 +31798,7 @@ std::string View2DAuditState(int i)
          {
             if (Layer* p = doc->FindLayer(sAuditIds[0]))
                p->relief = true;
+            SettingsWindow::Toggle("v2dlay/" + std::to_string(sDocUid) + "/relief");
          }
          else if (Layer* a = doc->FindLayer(sAuditIds[6]))
          {
@@ -31773,7 +31862,8 @@ std::string View2DAuditPanelState()
             v.cornerType[3], v.arrowS, v.arrowE, v.balanced ? 1 : 0, v.arrowSize, v.taperS, v.taperE, v.pressMin, v.miter, v.dashPhase, v.behind ? 1 : 0, v.scaleStroke ? 1 : 0);
    return std::string(buf) + tools + more + " grev " + std::to_string(sGradReverse ? 1 : 0) + " sbr " + std::to_string(sSelBrushSub ? 1 : 0) +
           std::to_string(sSelBrushSoft ? 1 : 0) + std::to_string(r.lockAlpha ? 1 : 0) + std::to_string(sPatchSrc ? 1 : 0) +
-          std::to_string(sMeshNearest ? 1 : 0) + " sel " + sel + (doc != nullptr ? " qm " + std::to_string(doc->quickMask) : std::string());
+          std::to_string(sMeshNearest ? 1 : 0) + std::to_string(sSelBrushEdges ? 1 : 0) + std::to_string(sSelBrushEnhance ? 1 : 0) +
+          " print " + std::to_string(sImagePrint ? 1 : 0) + " live " + std::to_string(sLiveDlg) + " sel " + sel + (doc != nullptr ? " qm " + std::to_string(doc->quickMask) : std::string());
 }
 
 // The document survives its own save text: written, read back into a fresh node, written again, identical.

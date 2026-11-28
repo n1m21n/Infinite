@@ -5439,9 +5439,11 @@ namespace app
          const float rowH = tok::chat_step_row_h;
          ImDrawList* dl = ImGui::GetWindowDrawList();
          const char* title = sThread.title.empty() ? T("New chat") : sThread.title.c_str();
-         // Past chats on the left before the title; Flow, Fullscreen, Pop out, Terminal and New chat on the right,
-         // each set the same inset from its edge so the row stays symmetric.
-         const float glyph = tok::chat_glyph, gap = tok::space_0_5, glyphY = at.y + (rowH - tok::chat_header_gap) * 0.5f;  // GlyphToggle is 22 x 18: centred on the title's line
+         // Past chats on the left before the title; Flow, Fullscreen, Pop out, Terminal and New chat on the right.
+         // Every control is the same glyph toggle, the same gap apart, the same inset from its edge.
+         const float glyphW = tok::glyph_toggle_w, gap = tok::space_1, glyphY = at.y + (rowH - tok::compact_row) * 0.5f;
+         static const char* const kToolIds[] = { "##chatflow", "##chatfill", "##chatpopout", "##chatterminal", "##chatnew" };
+         const float kTools = (float)IM_ARRAYSIZE(kToolIds);
          ImGui::SetCursorScreenPos(ImVec2(at.x + tok::space_1, glyphY));
          if (GlyphToggle::Draw("##chathistory", IconsInfinite::History, IconsInfinite::History, sRail))
          {
@@ -5452,22 +5454,17 @@ namespace app
          if (ImGui::IsItemHovered())
             Tip::Show("%s", T("Chats"));
          const float titleX = ImGui::GetItemRectMax().x + tok::space_2;
-         const float flowPillW = tok::chat_flow_pill_w;
-         const float toolsX = at.x + width - tok::space_1 - tok::chat_tools_x_ratio * glyph - tok::chat_header_tools_x * gap - flowPillW;
+         const float toolsX = at.x + width - tok::space_1 - kTools * glyphW - (kTools - 1) * gap;
 
+         ImGui::SetCursorScreenPos(ImVec2(toolsX, glyphY));
          // Flow: the live agent strip (docked) or canvas (wide)
-         ImGui::SetCursorScreenPos(ImVec2(toolsX, at.y + (rowH - tok::control_h) * 0.5f));
-         {
-            UiType::Scope caption(UiType::Size::Caption);
-            if (ChipButton::Draw((std::string(T("Flow")) + "##chatflow").c_str(), sFlowOpen, tok::control_h, flowPillW, !sFlowOpen))
-               sFlowOpen = !sFlowOpen;
-         }
+         if (GlyphToggle::Draw(kToolIds[0], IconsInfinite::Flow, IconsInfinite::Flow, sFlowOpen))
+            sFlowOpen = !sFlowOpen;
          if (ImGui::IsItemHovered())
             Tip::Show("%s", sFlowOpen ? T("Hide agent flow") : T("Show agent flow"));
-
+         FormParts::Inline(0.0f, gap);
          // Fullscreen: the chat takes the canvas's row; Esc gives it back
-         ImGui::SetCursorScreenPos(ImVec2(toolsX + flowPillW + gap, glyphY));
-         if (GlyphToggle::Draw("##chatfill", IconsInfinite::Fill, IconsInfinite::Fill, gTerminalFill))
+         if (GlyphToggle::Draw(kToolIds[1], IconsInfinite::Expand, IconsInfinite::Expand, gTerminalFill))
          {
             gTerminalFill = !gTerminalFill;
             if (gTerminalFill)
@@ -5475,34 +5472,27 @@ namespace app
          }
          if (ImGui::IsItemHovered())
             Tip::Show("%s", gTerminalFill ? T("Exit fullscreen (Esc)") : T("Fullscreen"));
-
          FormParts::Inline(0.0f, gap);
-         {  // Pop out / dock back: a window with an arrow leaving it (or coming home)
-            const ImVec2 o = ImGui::GetCursorScreenPos();
-            if (UiInteract::Hit("##chatpopout", ImVec2(glyph, tok::chat_header_hit_y)))
-            {
-               gTerminalFloating = !gTerminalFloating;
-               if (gTerminalFloating)
-                  gTerminalFill = false;
-            }
-            const float hv = UiAnim::Hover(ImGui::GetItemID(), ImGui::IsItemHovered(), tok::motion_hover_in, tok::motion_hover_out);
-            const ImVec4 t = ImGui::GetStyleColorVec4(ImGuiCol_Text);
-            const ImU32 col = ImGui::GetColorU32(ImVec4(t.x, t.y, t.z, tok::chat_header_y + 0.5f * hv));
-            const ImVec2 c(std::floor(o.x + glyph * tok::chat_header_ratio) + tok::px_align, std::floor(o.y + tok::chat_header_u_res) + tok::px_align);
-            glyph::Draw(dl, c, tok::icon_md, col, gTerminalFloating ? IconsInfinite::Dock : IconsInfinite::PopOut);
-            if (ImGui::IsItemHovered())
-               Tip::Show("%s", gTerminalFloating ? T("Dock") : T("Open in window"));
+         // Pop out / dock back: a window with an arrow leaving it (or coming home)
+         if (GlyphToggle::Draw(kToolIds[2], IconsInfinite::PopOut, IconsInfinite::Dock, gTerminalFloating))
+         {
+            gTerminalFloating = !gTerminalFloating;
+            if (gTerminalFloating)
+               gTerminalFill = false;
          }
+         if (ImGui::IsItemHovered())
+            Tip::Show("%s", gTerminalFloating ? T("Dock") : T("Open in window"));
          FormParts::Inline(0.0f, gap);
-         if (GlyphToggle::Draw("##chatterminal", IconsInfinite::Terminal, IconsInfinite::Terminal, gChatSideTerminal))
+         if (GlyphToggle::Draw(kToolIds[3], IconsInfinite::Terminal, IconsInfinite::Terminal, gChatSideTerminal))
             gChatSideTerminal = !gChatSideTerminal;  // opens beside the chat, like the side terminal in Claude
          if (ImGui::IsItemHovered())
             Tip::Show("%s", T("Terminal"));
          FormParts::Inline(0.0f, gap);
-         if (GlyphToggle::Draw("##chatnew", IconsInfinite::Plus, IconsInfinite::Plus, false) && sRuns.empty())
+         // New chat waits while a run is going: it shows dimmed then, never as a button that does nothing.
+         if (GlyphToggle::Draw(kToolIds[4], IconsInfinite::Plus, IconsInfinite::Plus, false, glyphW, false, sRuns.empty()))
             NewChat();
-         if (ImGui::IsItemHovered())
-            Tip::Show("%s", T("New chat"));
+         if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+            Tip::Show("%s", sRuns.empty() ? T("New chat") : T("New chat (after this reply)"));
          const float right = toolsX - tok::space_2;
          {
             Weight s(UiType::Weight::Medium);

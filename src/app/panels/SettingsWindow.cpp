@@ -15,6 +15,7 @@
 #include "core/Transport.h"
 #include "core/gl3.h"
 #include "app/ui/design/components/CodeBlock.h"
+#include "app/ui/design/components/CheckBox.h"
 #include "app/ui/design/components/FormParts.h"
 #include "app/ui/design/components/LibraryParts.h"
 #include "app/ui/design/UiFmt.h"
@@ -1663,6 +1664,9 @@ namespace app
                const float btnX = ImGui::GetWindowContentRegionMax().x - btnW;
                const float y0 = ImGui::GetCursorPosY();
 
+               // Name, purpose and status share one left edge (the label's), whether or not the pack has its box yet.
+               const float labelInd = CheckBox::Size() + tok::space_2;
+               const float textX = ImGui::GetCursorPosX() + labelInd;
                if (have)
                {
                   bool on = Extensions::IsEnabled(id);
@@ -1670,7 +1674,13 @@ namespace app
                      Extensions::SetEnabled(id, on);
                }
                else
+               {
+                  Ui::ColumnAt(textX);
+                  ImGui::AlignTextToFramePadding();
                   ImGui::TextUnformatted(name.c_str());
+               }
+               {
+               Ui::Indented under(labelInd);
                if (!purpose.empty())
                   ImGui::TextDisabled("%s", purpose.c_str());
                {
@@ -1712,23 +1722,46 @@ namespace app
                      ImGui::EndDisabled();
                   }
                }
+               }
                Ui::Spacer(Ui::Space::S1);
                ImGui::PopID();
             };
 
-            auto fallbackPurpose = [](const std::string& id) -> std::string
+            // One short name and one line of purpose per pack the app knows, so every row reads the same way.
+            // Licence and provenance live in About Infinite, not here. The catalog's text is only for packs
+            // this build does not know yet.
+            struct PackText { const char* id; const char* name; const char* purpose; };
+            static const PackText kPacks[] = {
+               { "tracking", I18N_KEY("Tracking"), I18N_KEY("Hand, face and pose tracking from a camera or picture") },
+               { "select", I18N_KEY("Select"), I18N_KEY("Select Subject, Object and Depth in 2D") },
+               { "matte", I18N_KEY("Hair Matte"), I18N_KEY("Fine hair and fur edges for Select Subject") },
+               { "ocr", I18N_KEY("Text Reader"), I18N_KEY("Finds text in a picture for Extract Text") },
+               { "inpaint", I18N_KEY("Remove"), I18N_KEY("AI fill for the 2D Remove tool") },
+               { "inpaint-clean", I18N_KEY("Remove (Clean)"), I18N_KEY("AI fill for Remove, trained on public-domain pictures") },
+               { "upscale", I18N_KEY("Upscale"), I18N_KEY("Sharper Upscale 2x for 2D layers") },
+               { "art", I18N_KEY("Line Art and Colour"), I18N_KEY("Photo to Line Art and Colorize for 2D layers") },
+               { "pose", I18N_KEY("Pose"), I18N_KEY("Body pose points from a picture") },
+            };
+            auto known = [&](const std::string& id) -> const PackText*
             {
-               return id == "tracking" ? T("Hand tracking: your hand becomes modulators") : std::string();
+               for (const PackText& t : kPacks)
+                  if (id == t.id)
+                     return &t;
+               return nullptr;
             };
             for (const Extensions::Pack& pk : ex.catalog)
-               row(pk.id, pk.name, pk.purpose.empty() ? fallbackPurpose(pk.id) : pk.purpose, &pk);
+            {
+               const PackText* t = known(pk.id);
+               row(pk.id, t ? T(t->name) : pk.name, t ? T(t->purpose) : pk.purpose, &pk);
+            }
             for (const auto& kv : ex.installed) // installed from a file, not in the catalog
             {
                bool listed = false;
                for (const Extensions::Pack& pk : ex.catalog)
                   listed = listed || pk.id == kv.first;
+               const PackText* t = known(kv.first);
                if (!listed)
-                  row(kv.first, kv.first, fallbackPurpose(kv.first), nullptr);
+                  row(kv.first, t ? T(t->name) : kv.first, t ? T(t->purpose) : std::string(), nullptr);
             }
             if (!anyRow && ex.catalogLoading)
                ImGui::TextDisabled("%s", T("Checking for packs..."));

@@ -65,7 +65,7 @@ namespace
       float labelW = 0;        // visible label text
       ImVec4 textCol, bgCol;   // ImGuiCol_Text and WindowBg when the item was added
    };
-   struct SliderNote { float frac; ImRect drawn; float textW; };
+   struct SliderNote { float frac; ImRect drawn; float textW; float step = 0.0f; };   // step: one shown step, as a fraction
    struct ItemNote { const char* kind = nullptr; float textW = 0, availW = 0; bool hasFill = false; ImVec4 fill; };
    struct NodeBox { ImRect box; ImVec4 bg; };
    struct RowBox { float x0, y0, rowH, cellW; int count; };
@@ -202,12 +202,12 @@ const char* ImGuiTestEngine_FindItemDebugLabel(ImGuiContext*, ImGuiID id)
    return nullptr;
 }
 
-void UiAudit::NoteSlider(ImGuiID id, float frac, ImVec2 drawnMin, ImVec2 drawnMax, float valueTextW)
+void UiAudit::NoteSlider(ImGuiID id, float frac, ImVec2 drawnMin, ImVec2 drawnMax, float valueTextW, float stepFrac)
 {
    if (!GImGui->TestEngineHookItems)
       return;
    Roll(GImGui);
-   sSliders[id] = { frac, ImRect(drawnMin, drawnMax), valueTextW };
+   sSliders[id] = { frac, ImRect(drawnMin, drawnMax), valueTextW, stepFrac };
 }
 
 void UiAudit::NoteKind(const char* kind, const char* label, float textW, float availW)
@@ -1029,6 +1029,8 @@ namespace
       std::string ps0, ps1, tip, rangeBad, typedText;
       uint64_t rh0 = 0, rh1 = 0, ih0 = 0, ih1 = 0, dh0 = 0, dh1 = 0;   // ih: which controls are drawn (a tab click shows others)
       std::vector<std::pair<ImGuiID, ImRect>> opts;
+      std::vector<std::string> optLabels;   // parallel to opts, so a dead option is named in the finding
+      std::string deadNames;
       size_t opt = 0;
       int optsDead = 0, typedTook = 0, optPopups = 0;
       bool popover = false;   // the popup holds controls (sliders, checks), not a list of options
@@ -1133,7 +1135,8 @@ namespace
          if (k.opts.empty() && !k.popover)
             Add("dropdown empty", k.state, r, "the menu showed no options");
          else if (k.optsDead >= 2)
-            Add("option changes nothing", k.state, r, "%d of %zu options changed nothing", k.optsDead, k.opts.size());
+            Add("option changes nothing", k.state, r, "%d of %zu options changed nothing: %s", k.optsDead, k.opts.size(),
+                k.deadNames.c_str());
          if (!k.rangeBad.empty())
             Add("value out of range", k.state, r, "%s", k.rangeBad.c_str());
          if (!k.over.empty())
@@ -1185,8 +1188,11 @@ namespace
          Add("press not taken", k.state, r, "under %s", k.over == k.window ? "its own window" : k.over.c_str());
          return;
       }
-      // ImGui maps the value over the bar minus the grab: 25% of the bar lands a little under 25% of the range.
-      if (std::fabs(k.at25 - 0.25f) > 0.06f)
+      // ImGui maps the value over the bar minus the grab: 25% of the bar lands a little under 25% of the range. A value
+      // rounded to its shown steps (1 to 7 shown "%.0f") lands on the nearest step, up to half a step away.
+      const auto sn = sSlidersLast.find(k.id);
+      const float halfStep = sn != sSlidersLast.end() ? sn->second.step * 0.5f : 0.0f;
+      if (std::fabs(k.at25 - 0.25f) > 0.06f + halfStep)
          Add("press lands off", k.state, r, "press at 25%% of the bar gave %.0f%%", k.at25 * 100.0f);
       if (k.atMax < 0.99f)
          Add("drag misses max", k.state, r, "right end gave %.0f%%", k.atMax * 100.0f);
@@ -1332,13 +1338,19 @@ namespace
                for (const Rec& r : sLast)
                   if (r.widget && !r.disabled && r.window == pn && sOnLast.count(r.id) == 0 && got.insert(r.id).second && r.bb.GetWidth() > 2 && !IdLike(r.label) &&
                       !OpensDialog(r.label))
+                  {
                      k.opts.push_back({ r.id, r.bb });
+                     k.optLabels.push_back(r.label);
+                  }
                if (k.opts.empty())
                   for (const Rec& r : sLast)
                      if (r.widget && r.window == pn)
                         k.popover = true;   // unlabelled controls only: a settings popover, poked as its own widgets
                if (k.opts.size() > 24)
+               {
                   k.opts.resize(24);
+                  k.optLabels.resize(24);
+               }
             }
             if (k.opt >= k.opts.size()) { k.step = 100; return true; }
             k.fp1 = Fingerprint(); k.ps1 = app::View2DAuditPanelState(); k.rh1 = app::View2DAuditRenderHash();
@@ -1352,10 +1364,16 @@ namespace
             // An option that opens a submenu (a group row such as Add effect's Blur >) did its job.
             if (Fingerprint() == k.fp1 && app::View2DAuditPanelState() == k.ps1 && app::View2DAuditRenderHash() == k.rh1 &&
                 OpenPopups() <= k.optPopups)
+            {
                k.optsDead++;
+               k.deadNames += (k.deadNames.empty() ? "" : ", ") + k.optLabels[k.opt];
+            }
             if (k.rangeBad.empty())
                k.rangeBad = app::View2DAuditRanges();
             CloseAllPopups();
+            // Each option from the same document: Grow then Similar would leave Similar nothing left to add.
+            while (gUndoStack.size() > k.depth)
+               Undo();
             k.opt++;
             sMouse = c;
             k.step = k.opt < k.opts.size() ? 1 : 100;
