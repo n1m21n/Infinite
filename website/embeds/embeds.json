@@ -825,6 +825,26 @@
       "slug": "kintsugi-lacquer-fracture",
       "title": "Kintsugi Lacquer Fracture",
       "description": "Domain-warped urushi ceramic shard network joined by audio-reactive molten-gold kintsugi seams and warm kiln relief."
+    },
+    {
+      "slug": "soap-film-lipid-interference",
+      "title": "Soap Film Lipid Interference",
+      "description": "Audio-reactive thin-film soap bubble optical interference across drifting lipid islands."
+    },
+    {
+      "slug": "fresnel-lighthouse-caustics",
+      "title": "Fresnel Lighthouse Caustics",
+      "description": "Audio-reactive stepped Fresnel dioptric lighthouse optics and amber-indigo caustics."
+    },
+    {
+      "slug": "prism-internal-refraction",
+      "title": "Prism Internal Refraction",
+      "description": "Audio-reactive borosilicate glass prism with total-internal-reflection beam bounces and chromatic dispersion fringes."
+    },
+    {
+      "slug": "dichroic-lattice-caustics",
+      "title": "Dichroic Lattice Caustics",
+      "description": "Audio-reactive dichroic glass lattice with thin-film spectral interference and domain-warped caustic ribbons."
     }
   ]
 }
