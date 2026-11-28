@@ -959,9 +959,19 @@
    }
   },
   "floating": {
+   "own_size": {
+    "cell_min_w": 96.0,
+    "field_min_w": 120.0,
+    "content_min_w": 150.0
+   },
+   "limit": {
+    "rows_target": 4.0,
+    "max_cols": 3.0
+   },
    "ratio": {
     "window_x": 0.5,
-    "window_y": 0.5
+    "window_y": 0.5,
+    "max_h": 0.8
    }
   },
   "form": {
@@ -2017,15 +2027,12 @@
    "grid_accent_alpha_md": "{opacity.12}",
    "grid_alpha_lg": "{opacity.10}",
    "own_size": {
-    "clip_field_inline_layout": 84.0,
     "clips_and_notes_r": 1.5,
     "dev_w": 132.0,
-    "field_w": 112.0,
     "keys_w": 44.0,
     "max_key_h": 32.0,
     "min_height": 240.0,
     "min_key_h": 5.0,
-    "note_field_inline_layout": 84.0,
     "page_key_h": 1.1,
     "ruler_h": 16.0,
     "start_key_h": 12.0,

@@ -75,6 +75,10 @@ LINTS.update({
                    "wrap visible text in T() and widget labels in L() (tools/i18n/lint.py is the exact check; bodies stay English, decision D2)"),
     "key_checks": (re.compile(r"IsKeyPressed\(\s*ImGuiKey_|IsKeyChordPressed\(|ImGuiMod_(?:Ctrl|Shift|Alt|Super)"), KIT | SELFTEST, ("src/app",),
                    "read the chord from the keymap (chunk 3)"),
+    # A local wrapper (`auto key = [](ImGuiKey k) { return ImGui::IsKeyPressed(k, false); }`) hides every raw key
+    # check behind one counted line (the 2D View had 72 behind 4, owner review 2026-11-28). Its calls count here.
+    "key_wrappers": (re.compile(r"\b(?:key|rep|pressed|repeated|down|keyHit|kp)\(\s*(?:\(ImGuiKey\))?\s*ImGuiKey_"),
+                     KIT | SELFTEST, ("src/app",), "read the chord from the keymap: Keymap::Pressed / PressedWith(Act)"),
 })
 # One count per control type (internal/plans/ui-control-catalogue.md). name: (regex, kit part or "none yet")
 CONTROLS = {

@@ -563,6 +563,20 @@ void DrawKeyboard(FrameCtx& fc)
          }
       }
 
+      // Cmd+R renames the one selected group, as its right-click menu shows.
+      if (!typing && !gArrangeFocused && !gPerfMatrixFocused && Keymap::Pressed(Keymap::Act::Rename) && ed::GetSelectedObjectCount() == 1)
+      {
+         ed::NodeId one;
+         if (ed::GetSelectedNodes(&one, 1) == 1)
+            if (GraphNode* sel = FindNodeByIndex((int)one.Get() / GraphNode::kStride))
+               if (auto* g = dynamic_cast<GroupNode*>(sel->node.get()))
+               {
+                  PushUndoCheckpoint();
+                  g->renaming = true;
+                  g->renameJustStarted = true;
+               }
+      }
+
       // !gArrangeFocused: Cmd+G / Cmd+Shift+G group timeline clips while the
       // Arrangement panel has focus, and must not also group canvas nodes.
       const bool doGroup =

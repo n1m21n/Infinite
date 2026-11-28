@@ -51,6 +51,79 @@ namespace app
       using PanelKit::PopToolbarChip;
    }
 
+   // ---- One menu for a track (Timeline header and Session header) ----
+   void ArrangeTrackMenu(uint64_t laneId, const ArrangeTrackMenuHooks& hooks)
+   {
+      const Arrange::Lane* lane = Arrange::FindLane(gArrange, laneId);
+      if (lane == nullptr)
+         return;
+      const uint64_t groupId = lane->groupId;
+      // Every selected track (group rows are left out: GroupSelectedLanes only takes lanes).
+      std::vector<uint64_t> selLaneIds;
+      if (gArrangeRowSel.count(laneId))
+         for (uint64_t rowId : gArrangeRowSel)
+            if (Arrange::FindLane(gArrange, rowId) != nullptr)
+               selLaneIds.push_back(rowId);
+
+      if (MenuParts::Item(L("Rename Track"), hooks.renameHint, false, (bool)hooks.rename))
+         hooks.rename();
+      // Duplicate Track: the row's own Cmd+D, on this track (Ableton: Duplicate on a track header).
+      if (MenuParts::Item(L("Duplicate Track"), MODKEY "+D"))
+         ArrangeEdit([&]() { Arrange::DuplicateLane(gArrange, laneId); });
+      if (MenuParts::Item(L("Add Video Track"), nullptr, false, (bool)hooks.add))
+         hooks.add(true);
+      if (MenuParts::Item(L("Add Audio Track"), nullptr, false, (bool)hooks.add))
+         hooks.add(false);
+      MenuParts::Separator();
+      // Wraps this one track as the sole child of a new group at the track's place (same parent it had);
+      // the group's own Ungroup reverses it.
+      if (MenuParts::Item(L("Group This Track")))
+         ArrangeEdit([&]() { Arrange::AddTrackGroup(gArrange, { laneId }, std::string(), groupId); });
+      // Fold every selected track into one new group, nested at the shallowest group that already holds all of
+      // them (the lowest common ancestor of their parent chains; 0 = top level).
+      if (MenuParts::Item(L("Group Selected"), nullptr, false, selLaneIds.size() > 1))
+      {
+         ArrangeEdit([&]()
+         {
+            std::vector<uint64_t> lca;
+            bool first = true;
+            for (uint64_t lid : selLaneIds)
+            {
+               const Arrange::Lane* ln = Arrange::FindLane(gArrange, lid);
+               const uint64_t gid = ln ? ln->groupId : 0;
+               std::vector<uint64_t> anc = Arrange::GroupAncestors(gArrange, gid);
+               std::reverse(anc.begin(), anc.end());
+               anc.push_back(gid);
+               if (first) { lca = anc; first = false; }
+               else
+               {
+                  size_t n = std::min(lca.size(), anc.size());
+                  size_t common = 0;
+                  while (common < n && lca[common] == anc[common]) common++;
+                  lca.resize(common);
+               }
+            }
+            const uint64_t shallowestParent = lca.empty() ? 0 : lca.back();
+            Arrange::GroupSelectedLanes(gArrange, selLaneIds, shallowestParent);
+         });
+      }
+      if (MenuParts::Item(L("Remove from Group"), nullptr, false, groupId != 0))
+         ArrangeEdit([&]() { Arrange::SetLaneTrackGroup(gArrange, laneId, 0); });
+      MenuParts::Separator();
+      if (MenuParts::Item(L("Stop Track"), nullptr, false, ArrangeSessionLaneQuery(laneId).playingSlot >= 0))
+         ArrangeSessionStopLane(laneId);
+      // Greyed in the plugin (the host renders) and while a render runs.
+      if (MenuParts::Item(L("Render Track"), nullptr, false, !Platform::PluginModeActive() && !ArrangeRenderBusy()))
+      {
+         ArrangeRenderJob job = ArrangeBuildLaneScopedRenderJob(
+            { laneId }, lane->name.empty() ? ("Track " + std::to_string(laneId)) : lane->name);
+         ArrangeCommitLaneScopedRenderJob(job);
+      }
+      MenuParts::Separator();
+      if (MenuParts::Item(L("Delete Track"), hooks.removeHint, false, (bool)hooks.remove))
+         hooks.remove();
+   }
+
    // Combo in the field-well style with the inspector's small chevron (no ImGui arrow button).
    // `items` is the zero-separated list ImGui::Combo takes.
    static bool WellCombo(const char* id, int* current, const char* items)
@@ -149,7 +222,7 @@ namespace app
             // Checked while the inspector shows this clip: the Session's inspector follows the selected slot.
             const bool inspectorOnThis = gArrangeClipSettingsPanelOpen &&
                (gArrangeSettingsPanelTarget == cid || (ctxIsSlot && ArrangeSelectedSlotId() == cid));
-            if (MenuParts::Item(L("Clip Settings"), T("Double-click"), inspectorOnThis))
+            if (MenuParts::Item(L("Clip Settings"), T("Double-click"), inspectorOnThis, ctxSelIds.size() <= 1))
             {
                gArrangeClipSettingsPanelOpen = true;
                gArrangeSettingsPanelTarget = cid;
@@ -157,79 +230,24 @@ namespace app
                gArrangeRowSelAnchor = 0;
             }
             };
-            if (ctxSelIds.size() > 1)
-            {
-               // Multi-clip selection: an intentionally minimal menu. Every
-               // other item below (Fade, Sync/Sample BPM, Compositing, Color
-               // Grade, Output, Group/Ungroup...) is single-clip-scoped and
-               // would either apply nonsensically or silently do nothing to
-               // the rest of the batch - only offer what unambiguously means
-               // the same thing across every selected clip.
-               if (MenuParts::Item(L("Rename"), MODKEY "+R"))
-               {
-                  const std::string label = !cp->name.empty() ? cp->name
-                     : (ctxNode != nullptr ? NodeTitle(*ctxNode) : std::string("Unassigned"));
-                  gArrangeRenamingClipId = cid;
-                  gArrangeRenameTargetIds.clear();
-                  for (uint64_t id : ctxSelIds)
-                     if (id != cid)
-                        gArrangeRenameTargetIds.push_back(id);
-                  snprintf(gArrangeRenameClipBuffer, sizeof(gArrangeRenameClipBuffer), "%s", label.c_str());
-               }
-               drawClipEditRows();
-               if (MenuParts::SubMenu(L("Colour Tint")))
-               {
-                  const Arrange::Clip* tc = Arrange::FindClip(gArrange, cid);
-                  const int pick = tc != nullptr ? ColourChip::TintDots(tc->colorR, tc->colorG, tc->colorB) : -1;
-                  if (pick >= 0)
-                  {
-                     const ImVec4 cVec = ColourChip::Tint(pick);
-                     ArrangeEdit([&]()
-                     {
-                        for (uint64_t id : ctxSelIds)
-                        {
-                           Arrange::Clip* c = Arrange::FindClip(gArrange, id);
-                           if (c == nullptr || (c->colorR == cVec.x && c->colorG == cVec.y && c->colorB == cVec.z))
-                              continue;
-                           c->colorR = cVec.x;
-                           c->colorG = cVec.y;
-                           c->colorB = cVec.z;
-                           gArrange.revision++;
-                        }
-                     });
-                  }
-                  ImGui::EndMenu();
-               }
-               // Assign Node...: only when every selected clip shares one
-               // lane type - a mixed audio+video batch has no single node
-               // type that fits both. ArrangeAssignClipSource itself still
-               // rejects any Sample clip in the batch (see its own comment),
-               // so a mixed Sample/Clip selection just leaves the Samples
-               // untouched rather than needing a separate check here.
-               if (ctxSelectionSingleType && MenuParts::Item(L("Assign Node...")))
-               {
-                  gArrangeAssigningClipId = cid;
-                  gArrangeAssignTargetIds.clear();
-                  for (uint64_t id : ctxSelIds)
-                     if (id != cid)
-                        gArrangeAssignTargetIds.push_back(id);
-                  ImGui::CloseCurrentPopup();
-               }
-            }
-            else
-            {
-            // Rename and Active/Bypass: apply to every clip type, mirroring
-            // the double-click-to-rename and '0'-key shortcuts this menu
-            // just gives an explicit, discoverable entry point for.
-            if (MenuParts::Item(L("Rename"), MODKEY "+R"))
+            // One menu for a clip, whether one clip or several are selected (one menu per thing): rows that only
+            // make sense for a single clip are greyed for a batch, never dropped. Values (fades, gain, opacity,
+            // blend, grade) live in Clip Settings, the last row.
+            const bool multi = ctxSelIds.size() > 1;
+            if (MenuParts::Item(L("Rename"), Keymap::Text(Keymap::Act::Rename)))
             {
                const std::string label = !cp->name.empty() ? cp->name
                   : (ctxNode != nullptr ? NodeTitle(*ctxNode) : std::string("Unassigned"));
                gArrangeRenamingClipId = cid;
                gArrangeRenameTargetIds.clear();
+               if (multi)
+                  for (uint64_t id : ctxSelIds)
+                     if (id != cid)
+                        gArrangeRenameTargetIds.push_back(id);
                snprintf(gArrangeRenameClipBuffer, sizeof(gArrangeRenameClipBuffer), "%s", label.c_str());
             }
             drawClipEditRows();
+            // Active mirrors the '0' key: every selected Timeline clip, or the Session slot's clip under the menu.
             if (MenuParts::Item(L("Active"), nullptr, cp->enabled))
             {
                if (ctxIsSlot)
@@ -238,42 +256,6 @@ namespace app
                   ArrangeToggleEnabledSelection();
             }
             MenuParts::Separator();
-            if (ctxSelectionSingleType && ctxLaneType != Arrange::kLaneAudio && MenuParts::SubMenu(L("Blend Mode")))
-            {
-               // How this clip lays over the lanes below it. Applies to every
-               // selected video clip, like Color Tint.
-               const int curMode = Arrange::FindClip(gArrange, cid)->blendMode;
-               const std::vector<std::string>& modes = BlendModes::NamesFor(curMode);
-               for (int m = 0; m < (int)modes.size(); m++)
-               {
-                  ImGui::PushID(m + 900);
-                  if (MenuParts::Item(modes[m].c_str(), nullptr, curMode == m))
-                  {
-                     ArrangeEdit([&]()
-                     {
-                        // The selection holds Timeline clips only; a Session slot's clip is the one under the menu.
-                        const std::vector<uint64_t> ids = ctxIsSlot ? std::vector<uint64_t>{ cid } : ArrangeSelectionIds();
-                        for (uint64_t id : ids)
-                        {
-                           // A Timeline clip or a Session slot's clip: both lay over the lanes below.
-                           const Arrange::Loc loc = Arrange::Find(gArrange, id);
-                           const int lane = loc.Valid() ? loc.lane : Arrange::FindSlot(gArrange, id).lane;
-                           Arrange::Clip* c = Arrange::FindClip(gArrange, id);
-                           if (c == nullptr || lane < 0 || gArrange.lanes[(size_t)lane].type != Arrange::kLaneVideo)
-                              continue;
-                           if (c->blendMode == m)
-                              continue;
-                           c->blendMode = m;
-                           gArrange.revision++;
-                        }
-                     });
-                  }
-                  ImGui::PopID();
-               }
-               ImGui::EndMenu();
-            }
-
-
             if (MenuParts::SubMenu(L("Colour Tint")))
             {
                const Arrange::Clip* tc = Arrange::FindClip(gArrange, cid);
@@ -281,9 +263,11 @@ namespace app
                if (pick >= 0)
                {
                   const ImVec4 cVec = ColourChip::Tint(pick);
+                  // The selection holds Timeline clips only; a Session slot's clip is the one under the menu.
+                  const std::vector<uint64_t> ids = ctxIsSlot && !multi ? std::vector<uint64_t>{ cid } : ctxSelIds;
                   ArrangeEdit([&]()
                   {
-                     for (uint64_t id : ArrangeSelectionIds())
+                     for (uint64_t id : ids)
                      {
                         Arrange::Clip* c = Arrange::FindClip(gArrange, id);
                         if (c == nullptr || (c->colorR == cVec.x && c->colorG == cVec.y && c->colorB == cVec.z))
@@ -297,26 +281,30 @@ namespace app
                }
                ImGui::EndMenu();
             }
-
-            // Audio/Video Sample clips own a private node from the media
-            // import that made them - repointing one at a different node
-            // would defeat the whole point of a sample (see sampleDropped's
-            // doc comment in ArrangeModel.h). Only Audio/Video Clip can be
-            // reassigned.
-            cp = Arrange::FindClip(gArrange, cid);
-            if (cp != nullptr && !cp->sampleDropped && MenuParts::Item(L("Assign Node...")))
+            // Source >: which node the clip plays and which of its outputs.
+            if (MenuParts::SubMenu(L("Source")))
             {
-               gArrangeAssigningClipId = cid;
-               gArrangeAssignTargetIds.clear();
-               ImGui::CloseCurrentPopup();
-            }
-
-            // Output: only for a source with more than one output of this
-            // lane's type (VideoSourceNode has one of each, so it gets none).
-            if (ctxNode != nullptr)
-            {
-               const std::vector<int> outs = ArrangeOutputsOfType(*ctxNode, ctxLaneType);
-               if (outs.size() > 1 && MenuParts::SubMenu(L("Output")))
+               // Audio/Video Sample clips own a private node from the media import that made them (sampleDropped,
+               // ArrangeModel.h): only Audio/Video Clip can be repointed. A batch needs one lane type, since a
+               // mixed audio+video batch has no node type that fits both; ArrangeAssignClipSource still skips
+               // any Sample clip in it.
+               cp = Arrange::FindClip(gArrange, cid);
+               const bool canAssign = multi ? ctxSelectionSingleType : (cp != nullptr && !cp->sampleDropped);
+               if (MenuParts::Item(L("Assign Node..."), nullptr, false, canAssign))
+               {
+                  gArrangeAssigningClipId = cid;
+                  gArrangeAssignTargetIds.clear();
+                  if (multi)
+                     for (uint64_t id : ctxSelIds)
+                        if (id != cid)
+                           gArrangeAssignTargetIds.push_back(id);
+                  ImGui::CloseCurrentPopup();
+               }
+               // Output: a source with more than one output of this lane's type, one clip at a time
+               // (VideoSourceNode has one of each, so it gets none).
+               const std::vector<int> outs = ctxNode != nullptr ? ArrangeOutputsOfType(*ctxNode, ctxLaneType)
+                                                                : std::vector<int>{};
+               if (MenuParts::SubMenu(L("Output"), !multi && outs.size() > 1))
                {
                   const Arrange::Clip* outClip = Arrange::FindClip(gArrange, cid);
                   const int curOut = outClip != nullptr ? outClip->srcOutput : -1;
@@ -339,9 +327,8 @@ namespace app
                   }
                   ImGui::EndMenu();
                }
+               ImGui::EndMenu();
             }
-
-            } // end else (single-clip specific properties)
 
             // Group, Ungroup, and Delete: available for both multi-selection and single-clip / group-selection
             if (!ctxIsSlot)
@@ -353,15 +340,15 @@ namespace app
             for (uint64_t id : ctxSelIds)
                if (const Arrange::Clip* sc = Arrange::FindClip(gArrange, id))
                   canSplit = canSplit || (ctxPlay > sc->start && ctxPlay < sc->start + sc->length);
-            if (MenuParts::Item(L("Split at Playhead"), MODKEY "+E", false, canSplit))
+            if (MenuParts::Item(L("Split at Playhead"), Keymap::Text(Keymap::Act::Split), false, canSplit))
                ArrangeSplitSelectionAt(ctxPlay);
             MenuParts::Separator();
-            if (MenuParts::Item(L("Group"), MODKEY "+G", false, ArrangeCanGroupSelection()))
+            if (MenuParts::Item(L("Group"), Keymap::Text(Keymap::Act::Group), false, ArrangeCanGroupSelection()))
                ArrangeGroupSelection();
-            if (MenuParts::Item(L("Ungroup"), MODKEY "+Shift+G", false, ArrangeCanUngroupSelection()))
+            if (MenuParts::Item(L("Ungroup"), Keymap::Text(Keymap::Act::Ungroup), false, ArrangeCanUngroupSelection()))
                ArrangeUngroupSelection();
             MenuParts::Separator();
-            if (MenuParts::Item(L("Delete"), "Backspace", false, !ctxSelIds.empty()))
+            if (MenuParts::Item(L("Delete"), Keymap::Text(Keymap::Act::DeleteAlt), false, !ctxSelIds.empty()))
                ArrangeDeleteSelection();
             }
             else
@@ -371,11 +358,8 @@ namespace app
             MenuParts::Separator();
             DrawArrangeSessionSlotDeleteItem(cid);
             }
-            if (ctxSelIds.size() <= 1)
-            {
-               MenuParts::Separator();
-               drawClipSettingsRow();
-            }
+            MenuParts::Separator();
+            drawClipSettingsRow(); // greyed for a batch: the inspector shows one clip
          }
          MenuParts::EndPopup();
          ArrangeSessionApplyMenuAction();
@@ -729,6 +713,9 @@ namespace app
    }
    }
 
+   // The marker flag under the pointer last frame: it takes Cmd+R and Delete, as its menu shows.
+   static uint64_t sArrangeMarkerHoverId = 0;
+
    void DrawArrangePanelContent()
    {
       // Every id this panel holds (selection, anchor, rename/context/assign
@@ -945,7 +932,22 @@ namespace app
          const bool noMods = !cmd && !kio.KeyAlt && !kio.KeyShift;
          const Arrange::Tick playTick = ArrangePlayTick();
 
-         if ((cmd || kio.KeyShift) && Keymap::KeyPressed(Keymap::Act::SelectAll))
+         if (sArrangeMarkerHoverId != 0 && cmd && !kio.KeyShift && Keymap::KeyPressed(Keymap::Act::Rename))
+         {
+            for (const Arrange::Marker& mk : gArrange.markers)
+               if (mk.id == sArrangeMarkerHoverId)
+               {
+                  gArrangeRenamingMarkerId = mk.id;
+                  snprintf(gArrangeRenameMarkerBuffer, sizeof(gArrangeRenameMarkerBuffer), "%s", mk.name.c_str());
+               }
+         }
+         else if (sArrangeMarkerHoverId != 0 && !cmd && (Keymap::KeyPressed(Keymap::Act::Delete) || Keymap::KeyPressed(Keymap::Act::DeleteAlt)))
+         {
+            const uint64_t mid = sArrangeMarkerHoverId;
+            ArrangeEdit([&]() { Arrange::DeleteMarker(gArrange, mid); });
+            sArrangeMarkerHoverId = 0;
+         }
+         else if ((cmd || kio.KeyShift) && Keymap::KeyPressed(Keymap::Act::SelectAll))
          {
             gArrangeSel.clear();
             for (const Arrange::Lane& l : gArrange.lanes)
@@ -1856,6 +1858,7 @@ namespace app
       // right-click opens colour / delete. A copy is iterated: a drag re-sorts
       // gArrange.markers.
       bool markerHoveredAny = false;
+      sArrangeMarkerHoverId = 0;
       bool openMarkerCtx = false;
       {
          const std::vector<Arrange::Marker> markersNow = gArrange.markers;
@@ -1919,6 +1922,7 @@ namespace app
                if (hovered)
                {
                   markerHoveredAny = true;
+                  sArrangeMarkerHoverId = mk.id;
                   ImGui::SetMouseCursor(ImGuiMouseCursor_ResizeEW);
                }
                if (ImGui::IsItemActivated() && gArrangeDrag.mode == kArrangeDragNone)
@@ -2156,7 +2160,7 @@ namespace app
             ImGui::TextDisabled(T("Marker: %s"), cm->name.c_str());
             ImGui::TextDisabled("%s  |  %s", ArrangeFormatBBT(cm->pos).c_str(), ArrangeFormatTickSeconds(cm->pos).c_str());
             MenuParts::Separator();
-            if (MenuParts::Item(L("Rename")))
+            if (MenuParts::Item(L("Rename"), Keymap::Text(Keymap::Act::Rename)))
             {
                gArrangeRenamingMarkerId = mid;
                snprintf(gArrangeRenameMarkerBuffer, sizeof(gArrangeRenameMarkerBuffer), "%s", cm->name.c_str());
@@ -2183,7 +2187,7 @@ namespace app
                ImGui::EndMenu();
             }
             MenuParts::Separator();
-            if (MenuParts::Item(L("Delete Marker")))
+            if (MenuParts::Item(L("Delete Marker"), Keymap::Text(Keymap::Act::Delete)))
                ArrangeEdit([&]() { Arrange::DeleteMarker(gArrange, mid); });
          }
          MenuParts::EndPopup();
@@ -3947,85 +3951,13 @@ namespace app
             for (size_t k = 0; k < gArrange.lanes.size(); k++)
                if (gArrange.lanes[k].id == ctxLaneId) { laneIdx = (int)k; break; }
 
-            if (MenuParts::Item(L("Rename Track"), MODKEY "+R"))
-            {
-               gArrangeRenamingLaneId = ctxLaneId;
-               gArrangeRenameJustStarted = true;
-            }
-            // Duplicate Track: the row's own Cmd+D, on this track (Ableton: Duplicate on a track header).
-            if (MenuParts::Item(L("Duplicate Track"), MODKEY "+D"))
-               ArrangeEdit([&]() { Arrange::DuplicateLane(gArrange, ctxLaneId); });
-            if (MenuParts::Item(L("Add Video Track")))
-            {
-               gArrangeAddTrackInsertAfter = laneIdx;
-               InsertArrangeTrack(true);
-            }
-            if (MenuParts::Item(L("Add Audio Track")))
-            {
-               gArrangeAddTrackInsertAfter = laneIdx;
-               InsertArrangeTrack(false);
-            }
-
-            const uint64_t curGroupId = ctxLane->groupId;
-            if (curGroupId != 0 && MenuParts::Item(L("Remove from Group")))
-               ArrangeEdit([&]() { Arrange::SetLaneTrackGroup(gArrange, ctxLaneId, 0); });
-
-            // Wraps this one track as the sole child of a brand-new group at
-            // the track's current position (same parent it already had) -
-            // reversible via the group's own Ungroup.
-            if (MenuParts::Item(L("Convert to Group")))
-               ArrangeEdit([&]() { Arrange::AddTrackGroup(gArrange, { ctxLaneId }, std::string(), curGroupId); });
-
-            // Right-clicked a track that's part of a larger multi-row
-            // selection: offer to fold every selected track (group rows in
-            // the selection are ignored - GroupSelectedLanes only takes
-            // lanes) into one new group, nested at the shallowest group that
-            // already contains all of them (the lowest common ancestor of
-            // their current parent chains; 0 = top level).
-            if (gArrangeRowSel.count(ctxLaneId) && gArrangeRowSel.size() > 1)
-            {
-               std::vector<uint64_t> selLaneIds;
-               for (uint64_t rowId : gArrangeRowSel)
-                  if (Arrange::FindLane(gArrange, rowId) != nullptr)
-                     selLaneIds.push_back(rowId);
-               if (selLaneIds.size() > 1 && MenuParts::Item(L("Group Selected")))
-               {
-                  ArrangeEdit([&]()
-                  {
-                     std::vector<uint64_t> lca;
-                     bool first = true;
-                     for (uint64_t lid : selLaneIds)
-                     {
-                        const Arrange::Lane* ln = Arrange::FindLane(gArrange, lid);
-                        const uint64_t gid = ln ? ln->groupId : 0;
-                        std::vector<uint64_t> anc = Arrange::GroupAncestors(gArrange, gid);
-                        std::reverse(anc.begin(), anc.end());
-                        anc.push_back(gid);
-                        if (first) { lca = anc; first = false; }
-                        else
-                        {
-                           size_t n = std::min(lca.size(), anc.size());
-                           size_t common = 0;
-                           while (common < n && lca[common] == anc[common]) common++;
-                           lca.resize(common);
-                        }
-                     }
-                     const uint64_t shallowestParent = lca.empty() ? 0 : lca.back();
-                     Arrange::GroupSelectedLanes(gArrange, selLaneIds, shallowestParent);
-                  });
-               }
-            }
-
-
-            if (!Platform::PluginModeActive() && MenuParts::Item(L("Render Track")) && !ArrangeRenderBusy())
-            {
-               ArrangeRenderJob job = ArrangeBuildLaneScopedRenderJob(
-                  { ctxLaneId }, ctxLane->name.empty() ? ("Track " + std::to_string(ctxLaneId)) : ctxLane->name);
-               ArrangeCommitLaneScopedRenderJob(job);
-            }
-            MenuParts::Separator();
-            if (MenuParts::Item(L("Delete Track")))
-               laneToDelete = ctxLaneId;
+            ArrangeTrackMenuHooks hooks;
+            hooks.rename = [&]() { gArrangeRenamingLaneId = ctxLaneId; gArrangeRenameJustStarted = true; };
+            hooks.renameHint = Keymap::Text(Keymap::Act::Rename);
+            hooks.add = [&](bool video) { gArrangeAddTrackInsertAfter = laneIdx; InsertArrangeTrack(video); };
+            hooks.remove = [&]() { laneToDelete = ctxLaneId; };
+            hooks.removeHint = Keymap::Text(Keymap::Act::Delete);
+            ArrangeTrackMenu(ctxLaneId, hooks);
          }
          MenuParts::EndPopup();
       }
@@ -4061,12 +3993,12 @@ namespace app
                for (size_t k = 0; k < gArrange.lanes.size(); k++)
                   if (gArrange.lanes[k].id == subtreeLanes.back()) { lastLaneIdx = (int)k; break; }
             }
-            if (MenuParts::Item(L("Rename Group"), MODKEY "+R"))
+            if (MenuParts::Item(L("Rename Group"), Keymap::Text(Keymap::Act::Rename)))
             {
                gArrangeRenamingLaneId = ctxGroupId;
                gArrangeRenameJustStarted = true;
             }
-            if (MenuParts::Item(L("Duplicate Group")))
+            if (MenuParts::Item(L("Duplicate Group"), MODKEY "+D"))
                ArrangeEdit([&]() { Arrange::DuplicateTrackGroup(gArrange, ctxGroupId); });
             if (MenuParts::Item(L("Toggle Enabled"), nullptr, grpWasEnabled))
                ArrangeEdit([&]() { Arrange::SetTrackGroupEnabled(gArrange, ctxGroupId, grpWasEnabled ? 0 : 1); });
@@ -4081,7 +4013,7 @@ namespace app
                gArrangeAddTrackInsertAfter = lastLaneIdx;
                InsertArrangeTrack(false, ctxGroupId);
             }
-            if (!Platform::PluginModeActive() && MenuParts::Item(L("Render Group")) && !ArrangeRenderBusy())
+            if (MenuParts::Item(L("Render Group"), nullptr, false, !Platform::PluginModeActive() && !ArrangeRenderBusy()))
             {
                const std::vector<uint64_t> subtreeLanes = Arrange::LanesInTrackGroupRecursive(gArrange, ctxGroupId);
                if (!subtreeLanes.empty())
@@ -4094,7 +4026,7 @@ namespace app
             MenuParts::Separator();
             if (MenuParts::Item(L("Ungroup (Keep Tracks)")))
                ArrangeEdit([&]() { Arrange::RemoveTrackGroup(gArrange, ctxGroupId, /*deleteLanes=*/false); });
-            if (MenuParts::Item(L("Delete Group + Tracks")))
+            if (MenuParts::Item(L("Delete Group + Tracks"), Keymap::Text(Keymap::Act::Delete)))
                ArrangeEdit([&]() { Arrange::RemoveTrackGroup(gArrange, ctxGroupId, /*deleteLanes=*/true); });
          }
          MenuParts::EndPopup();
@@ -4305,7 +4237,7 @@ namespace app
          if (MenuParts::Item(L("Add Track Group")))
             ArrangeEdit([&]() { Arrange::AddTrackGroup(gArrange, {}, "New Group"); });
          MenuParts::Separator();
-         if (MenuParts::Item(L("Paste at Playhead"), MODKEY "+V", false, !gArrangeClipboard.items.empty()))
+         if (MenuParts::Item(L("Paste at Playhead"), Keymap::Text(Keymap::Act::Paste), false, !gArrangeClipboard.items.empty()))
             ArrangePasteAt(ArrangePlayTick());
          MenuParts::EndPopup();
       }

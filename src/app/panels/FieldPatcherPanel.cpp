@@ -1123,6 +1123,16 @@ namespace
          }
          else if (cmd && Keymap::KeyPressed(Keymap::Act::SelectAllCmd))
             SelectAllBoxes(p);
+         else if (cmd && !io.KeyShift && Keymap::KeyPressed(Keymap::Act::Rename) && sel.size() == 1)
+         {
+            // Cmd+R renames the one selected box, as its menu shows.
+            if (const Field::BoxNode* rb = p.graph.FindBox(sel[0]))
+            {
+               s.renameBox = rb->id;
+               std::snprintf(s.boxNameBuf, sizeof(s.boxNameBuf), "%s", BoxTitle(*rb));
+               s.boxNameFocus = true;
+            }
+         }
          else if (Keymap::KeyPressed(Keymap::Act::Delete) || Keymap::KeyPressed(Keymap::Act::DeleteAlt))
          {
             // Selected wires go too, as on the main canvas.
@@ -1189,23 +1199,23 @@ namespace
       if (MenuParts::BeginPopup("##fpNodeMenu"))
       {
          const std::vector<int> sel = SelectedIds(p);
-         if (MenuParts::Item(T("Rename"), nullptr, false, s.ctxBox != 0))
+         if (MenuParts::Item(T("Rename"), Keymap::Text(Keymap::Act::Rename), false, s.ctxBox != 0))
             if (const Field::BoxNode* rb = p.graph.FindBox(s.ctxBox))
             {
                s.renameBox = rb->id;
                std::snprintf(s.boxNameBuf, sizeof(s.boxNameBuf), "%s", BoxTitle(*rb));
                s.boxNameFocus = true;
             }
-         if (MenuParts::Item(T("Cut"), nullptr, false, !sel.empty()))
+         if (MenuParts::Item(T("Cut"), Keymap::Text(Keymap::Act::Cut), false, !sel.empty()))
          {
             CopyBoxes(p, sel);
             for (int id : sel)
                RemoveBox(p, id);
             changed = true;
          }
-         if (MenuParts::Item(T("Copy"), nullptr, false, !sel.empty()))
+         if (MenuParts::Item(T("Copy"), Keymap::Text(Keymap::Act::Copy), false, !sel.empty()))
             CopyBoxes(p, sel);
-         if (MenuParts::Item(T("Duplicate"), nullptr, false, !sel.empty()))
+         if (MenuParts::Item(T("Duplicate"), MODKEY "+D", false, !sel.empty()))
          {
             CopyBoxes(p, sel);
             ImVec2 tl(tok::field_patcher_canvas_x, tok::field_patcher_canvas_y);
@@ -1224,7 +1234,7 @@ namespace
             }
             changed = true;
          }
-         if (MenuParts::Item(T("Delete")))
+         if (MenuParts::Item(T("Delete"), Keymap::Text(Keymap::Act::DeleteAlt)))
          {
             for (int id : sel)
                RemoveBox(p, id);
@@ -1234,7 +1244,7 @@ namespace
       }
       if (MenuParts::BeginPopup("##fpLinkMenu"))
       {
-         if (MenuParts::Item(T("Delete Wire")))
+         if (MenuParts::Item(T("Delete Wire"), Keymap::Text(Keymap::Act::Delete)))
          {
             auto& w = p.graph.wires;
             const int lid = s.ctxLink;
@@ -1967,7 +1977,16 @@ void FieldPatcherTestCounts(int& boxes, int& wires)
 
 // MENUALIVETEST: the box clipboard is state a person sees (Paste lights up), but the patch does not hold it.
 std::string FieldPatcherTestFingerprint() { return "fpclip:" + std::to_string(S().clipBoxes.size()) + " fprename:" + std::to_string(S().renameBox); }
-void FieldPatcherTestReset() { S().clipBoxes.clear(); S().clipWires.clear(); S().renameBox = 0; }
+// Also closes every page: scratch pages outlive a new patch, so one job's pages would hide the next one's empty panel.
+void FieldPatcherTestReset()
+{
+   S().clipBoxes.clear();
+   S().clipWires.clear();
+   S().renameBox = 0;
+   while (!S().pages.empty())
+      ClosePage((int)S().pages.size() - 1);
+   S().closed.clear();
+}
 
 void FieldPatcherTestSelect(int kind, int index)
 {

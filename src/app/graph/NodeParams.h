@@ -2344,9 +2344,6 @@ namespace params
    // Panel and settings controls (not node params)
    namespace arrange_session_grid
    {
-      constexpr float scene_tempo_edit_speed = 0.25f;
-      constexpr float scene_tempo_edit_hi = 300.0f;
-      constexpr float scene_tempo_edit_lo = 0.0f;
    }
 
    namespace audio_node
@@ -2741,10 +2738,6 @@ namespace params
       constexpr float note_inspector_4_hi = 12.0f;
       constexpr float beats_lo = 0.25f;
       constexpr float beats_hi = 64.0f;
-      constexpr float context_menu_hi = 127.0f;
-      constexpr float context_menu_lo = 1.0f;
-      constexpr float context_menu_2_lo = -12.0f;
-      constexpr float context_menu_2_hi = 12.0f;
    }
 
    namespace sample_studio
@@ -2814,33 +2807,6 @@ namespace params
       constexpr float orbit_sens_hi = 5.0f;
    }
 
-   namespace stage_menu_bar
-   {
-      constexpr float viewport_panel_width_lo = 900.0f;
-      constexpr float viewport_panel_height_lo = 800.0f;
-      constexpr float mod_matrix_width_lo = 900.0f;
-      constexpr float mod_matrix_height_lo = 800.0f;
-      constexpr float mixer_panel_width_lo = 1600.0f;
-      constexpr float mixer_panel_height_lo = 800.0f;
-      constexpr float perf_panel_width_lo = 900.0f;
-      constexpr float perf_panel_height_lo = 800.0f;
-      constexpr float arrange_panel_height_lo = 800.0f;
-      constexpr float session_panel_height_lo = 800.0f;
-      constexpr float height_lo = 200.0f;
-      constexpr float height_hi = 800.0f;
-      constexpr float width_lo = 320.0f;
-      constexpr float width_hi = 1600.0f;
-      constexpr float height_2_lo = 300.0f;
-      constexpr float height_2_hi = 800.0f;
-      constexpr float terminal_width_lo = 280.0f;
-      constexpr float terminal_width_hi = 1400.0f;
-      constexpr float terminal_height_lo = 160.0f;
-      constexpr float terminal_height_hi = 800.0f;
-      constexpr float curve_editor_height_lo = 220.0f;
-      constexpr float curve_editor_height_hi = 800.0f;
-      constexpr float field_patcher_height_lo = 220.0f;
-      constexpr float field_patcher_height_hi = 800.0f;
-   }
 
    namespace stage_side
    {
@@ -2894,8 +2860,6 @@ namespace params
       constexpr float pct_lo = 1.0f;
       constexpr float sel_mod_px_hi = 100.0f;
       constexpr float sel_mod_px_lo = 1.0f;
-      constexpr float dist_spacing_lo = 0.0f;
-      constexpr float dist_spacing_hi = 1000.0f;
       constexpr float crop_angle_lo = -45.0f;
       constexpr float crop_angle_hi = 45.0f;
       constexpr float trace_colours_lo = 2.0f;

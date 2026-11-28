@@ -5218,6 +5218,18 @@ void ArrangeNoteSchedulesPublish();
       bool stopQueued = false;
    };
    ArrangeSessionLaneState ArrangeSessionLaneQuery(uint64_t laneId);
+   // One menu for a track: the Timeline track header and the Session track header both draw it, so the same
+   // track gets the same rows wherever it is right-clicked. Rows that don't apply are greyed, never hidden.
+   // The hooks are what differs per view: how a name field opens, where a new track lands, when a delete runs.
+   struct ArrangeTrackMenuHooks
+   {
+      std::function<void()> rename;            // open this view's name field on the track
+      const char* renameHint = nullptr;        // "Double-click" in Session, the rename key in the Timeline
+      std::function<void(bool video)> add;     // add a track next to this one
+      std::function<void()> remove;            // delete the track (the Timeline defers it to the end of the frame)
+      const char* removeHint = nullptr;        // the delete key in the Timeline (a selected header row); none in Session
+   };
+   void ArrangeTrackMenu(uint64_t laneId, const ArrangeTrackMenuHooks& hooks);
    struct ArrangeSessionSceneState
    {
       bool playing = false;   // every track with a clip in the row plays it
@@ -6158,6 +6170,10 @@ struct View2DMoreProbe
    ImVec2 chipMn, chipMx;
    bool open = false;
    float winW = 0.0f, contentW = 0.0f;
+   ImVec2 winPos{ 0, 0 };           // the window's top-left (it must sit below the bar, never over it)
+   float fitW = 0.0f;               // the width its content asked for
+   float barBottom = 0.0f;          // the bar row's bottom edge, screen space
+   float restW = 0.0f, barW = 0.0f; // "##barmore": the overflow popover's clipped part and the whole bar
 };
 std::map<std::string, View2DMoreProbe>& View2DMoreProbes();
 #endif

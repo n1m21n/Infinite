@@ -19,6 +19,7 @@
 #include <tuple>
 #include "app/ui/design/components/ActionButton.h"
 #include "app/ui/design/components/CheckBox.h"
+#include "app/ui/design/components/DialogParts.h"
 #include "app/ui/design/components/EmptyState.h"
 #include "app/ui/design/components/FieldWell.h"
 #include "app/ui/design/components/FormParts.h"
@@ -201,7 +202,7 @@ namespace
 
    bool sLasso = false;
    std::vector<ImVec2> sLassoPts;
-   bool sBoxOn = false, sTweak = false, sRightOk = false, sNavDrag = false, sOpenAdd = false, sOpenMenu = false, sOpenPivot = false, sOpenOrient = false;
+   bool sBoxOn = false, sTweak = false, sRightOk = false, sNavDrag = false, sOpenAdd = false, sOpenMenu = false, sOpenPivot = false, sOpenOrient = false, sOpenPattern = false;
    bool sMenuOnItem = false;   // the right-click landed on an item (else empty space)
    ImVec2 sPressAt;
 
@@ -2167,15 +2168,9 @@ namespace
       if (MenuParts::Item(T("Select Linked"), nullptr, false, any)) SelectLinked(scene);
       if (MenuParts::Item(T("Select Same Type"), nullptr, false, any)) SelectSameType(scene);
       if (MenuParts::Item(T("Active Camera"), nullptr, false, scene->activeCamera != 0)) SelectActiveCamera(scene);
-      if (MenuParts::SubMenu(T("Select Pattern"), true))
-      {
-         ImGui::SetNextItemWidth(tok::view3d_field_w_md);
-         if (FieldWell::InputText("##v3dpattern", sPattern, sizeof(sPattern), ImGuiInputTextFlags_EnterReturnsTrue))
-            SelectPattern(scene);
-         if (MenuParts::Item(T("Select")))
-            SelectPattern(scene);
-         ImGui::EndMenu();
-      }
+      // Blender's Select Pattern asks in a small dialog; a menu holds the verb, not the field.
+      if (MenuParts::Item(T("Select Pattern")))
+         sOpenPattern = true;
    }
 
    void DrawSnapItems(Scene3DNode* scene)
@@ -6163,10 +6158,12 @@ namespace
       }
       ImGui::PopID();
       SettingsWindow::Draw(key, title, ImVec2(ImGui::GetWindowPos().x - tok::space_2, p.y), [&]() {
-         // The window's compact column: label then well, at the strip's fixed width (no stretching).
+         // The window's form: label then well, the well filling the window (SettingsWindow fits the window to a
+         // label and a field_min_w well, and a resize widens the wells).
          UiDensity::Compact compact;
          const float keep = sFieldW;
-         sFieldW = SettingsWindow::Width() - FieldLabelW() - tok::view3d_field_w_ratio * ImGui::GetStyle().WindowPadding.x;
+         PanelKit::NoteRow(FieldLabelW() + tok::floating_field_min_w);
+         sFieldW = std::max(tok::floating_field_min_w, ImGui::GetCursorPosX() + Ui::AvailW() - FieldLabelW());
          body();
          sFieldW = keep;
          compact.End();
@@ -8124,9 +8121,9 @@ namespace
       MenuParts::Separator();
       if (MenuParts::Item(T("New scene")))
          sPending.what = Pending::Scene;
-      if (MenuParts::Item(T("Copy Scene"), MODKEY "+C"))
+      if (MenuParts::Item(T("Copy Scene"), Keymap::Text(Keymap::Act::Copy)))
          sCopiedScene = scene->SceneText();
-      if (MenuParts::Item(T("Paste Scene"), MODKEY "+V", false, !sCopiedScene.empty()))
+      if (MenuParts::Item(T("Paste Scene"), Keymap::Text(Keymap::Act::Paste), false, !sCopiedScene.empty()))
          sPending.what = Pending::PasteScene;
       if (MenuParts::Item(T("Duplicate Scene"), MODKEY "+D"))
          sPending.what = Pending::DuplicateScene;
@@ -8156,6 +8153,22 @@ namespace
                *v = i;
             }
       };
+      if (sOpenPattern)
+         ImGui::OpenPopup("##v3dpattern");
+      sOpenPattern = false;
+      if (DialogParts::Begin("##v3dpattern"))
+      {
+         DialogParts::Title(T("Select Pattern"));
+         DialogParts::Message(T("Names to select. * matches any text."));
+         bool go = DialogParts::TextField("##v3dpatterntext", T("Names"), sPattern, sizeof(sPattern), tok::view3d_field_w_md);
+         const int b = DialogParts::Buttons({ L("Cancel"), L("Select") });
+         go = go || b == 1;
+         if (go)
+            SelectPattern(scene);
+         if (go || b == 0 || DialogParts::Cancelled())
+            ImGui::CloseCurrentPopup();
+         DialogParts::End();
+      }
       if (MenuParts::BeginPopup("##v3dpivot"))
       {
          choose(PivotNames(), &sSet->pivot, "Pivot in 3D View");
@@ -8180,9 +8193,10 @@ namespace
          Item* one = sSel.size() == 1 ? scene->FindItem(sSel[0]) : nullptr;
          if (sMenuOnItem && any)
          {
-            if (one != nullptr && MenuParts::Item(T("Rename"), "F2")) StartRename(*one);
-            if (MenuParts::Item(T("Copy"))) sCopiedItems = SelectedItems(scene);
-            if (MenuParts::Item(T("Paste"), nullptr, false, !sCopiedItems.empty())) PasteItems(scene);
+            // One menu for objects: rows that need one object (or a group) are greyed, never dropped.
+            if (MenuParts::Item(T("Rename"), "F2", false, one != nullptr)) StartRename(*one);
+            if (MenuParts::Item(T("Copy"), Keymap::Text(Keymap::Act::Copy))) sCopiedItems = SelectedItems(scene);
+            if (MenuParts::Item(T("Paste"), Keymap::Text(Keymap::Act::Paste), false, !sCopiedItems.empty())) PasteItems(scene);
             if (MenuParts::Item(T("Duplicate"), "Shift+D")) DuplicateSelected(scene, ImGui::GetIO().MousePos);
             if (MenuParts::Item(T("Hide"), "H")) HideSelected(scene);
             MenuParts::Separator();
@@ -8191,9 +8205,9 @@ namespace
             for (int id : sSel)
                if (const Item* it = scene->FindItem(id); it != nullptr && it->group != 0)
                   grouped = true;
-            if (sSel.size() > 1 && MenuParts::Item(T("Group"), MODKEY "+G")) GroupSelected(scene, true);
-            if (grouped && MenuParts::Item(T("Ungroup"), MODKEY "+Shift+G")) GroupSelected(scene, false);
-            if (one != nullptr && MenuParts::SubMenu(T("Source"), true))
+            if (MenuParts::Item(T("Group"), Keymap::Text(Keymap::Act::Group), false, sSel.size() > 1)) GroupSelected(scene, true);
+            if (MenuParts::Item(T("Ungroup"), Keymap::Text(Keymap::Act::Ungroup), false, grouped)) GroupSelected(scene, false);
+            if (MenuParts::SubMenu(T("Source"), one != nullptr)) // a disabled submenu never opens: one is set
             {
                for (GraphNode* gn : SourceChoices(scene, *one))
                   if (MenuParts::Item((gn->typeName + " " + std::to_string(gn->index)).c_str(), nullptr, gn->uid == one->uid) && gn->uid != one->uid)
@@ -8205,10 +8219,9 @@ namespace
                DrawObjectItems(scene);
                ImGui::EndMenu();
             }
-            if (one != nullptr)
             {
                MenuParts::Separator();
-               if (MenuParts::Item(T("Go to node")))
+               if (MenuParts::Item(T("Go to node"), nullptr, false, one != nullptr))
                   if (GraphNode* gn = FindNodeByUid(one->uid))
                   {
                      gRequestSelectNodeIndex = gn->index;

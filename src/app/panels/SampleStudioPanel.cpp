@@ -2237,16 +2237,16 @@ namespace
       if (!MenuParts::BeginPopup("##studioWaveMenu"))
          return;
       const bool any = !s.sel.empty();
-      if (MenuParts::Item(T("Copy"), MODKEY "+C", false, any))
+      if (MenuParts::Item(T("Copy"), Keymap::Text(Keymap::Act::Copy), false, any))
          CopySelected();
-      if (MenuParts::Item(T("Paste at Playhead"), MODKEY "+V", false, s.clip.has_value()))
+      if (MenuParts::Item(T("Paste at Playhead"), Keymap::Text(Keymap::Act::Paste), false, s.clip.has_value()))
          Paste();
       MenuParts::Separator();
-      if (MenuParts::Item(T("Mute"), "M", false, any))
+      if (MenuParts::Item(T("Mute"), Keymap::Text(Keymap::Act::SsMute), false, any))
          EditSelected([](SliceParams& p) { p.mute = !p.mute; });
-      if (MenuParts::Item(T("Solo"), "S", false, any))
+      if (MenuParts::Item(T("Solo"), Keymap::Text(Keymap::Act::SsSolo), false, any))
          EditSelected([](SliceParams& p) { p.solo = !p.solo; });
-      if (MenuParts::Item(T("Reverse"), "V", false, any))
+      if (MenuParts::Item(T("Reverse"), Keymap::Text(Keymap::Act::SsReverse), false, any))
          EditSelected([](SliceParams& p) { p.reverse = !p.reverse; });
       if (MenuParts::SubMenu(T("Colour"), any))
       {
@@ -2255,28 +2255,37 @@ namespace
          ImGui::EndMenu();
       }
       MenuParts::Separator();
-      if (MenuParts::Item(T("Split here"), "Double-click top"))
-         Split(GridFrame(frame));
-      if (MenuParts::Item(T("Join"), "J", false, any && s.doc.Count() > 1))
-         JoinSelected();
       if (MenuParts::Item(T("Play slice"), "Q", false, any))
       {
          SetStudioAudio(true); // asked for by name: the Studio's own audio comes on, as Space does
          Audition(s.doc.IndexOfId(s.primary));
       }
-      if (MenuParts::Item(T("Convert to node"), nullptr, false, any))
-         SelectedToSamplers();
-      MenuParts::Separator();
+      // Slice >: the verbs that change where slices start and end, and the one that turns them into nodes.
+      if (MenuParts::SubMenu(T("Slice")))
+      {
+         if (MenuParts::Item(T("Split here"), "Double-click top"))
+            Split(GridFrame(frame));
+         if (MenuParts::Item(T("Join"), Keymap::Text(Keymap::Act::SsJoin), false, any && s.doc.Count() > 1))
+            JoinSelected();
+         MenuParts::Separator();
+         if (MenuParts::Item(T("Convert to node"), nullptr, false, any))
+            SelectedToSamplers();
+         ImGui::EndMenu();
+      }
       const bool showsAll = s.viewStart <= 0.0 && s.viewLen >= (double)std::max<int64_t>(1, Frames());
       // A selection that is the whole take, already in view, has nowhere to zoom.
       const std::vector<int> selIdx = SelectedIndices();
       const bool selIsAll = !selIdx.empty() && s.doc.slices[(size_t)selIdx.front()].start <= 0 && s.doc.EndOf(selIdx.back()) >= Frames();
-      if (MenuParts::Item(T("Zoom to selection"), "Z", false, any && !(selIsAll && showsAll)))
-         ZoomToSelection();
-      if (MenuParts::Item(T("Zoom out"), "Shift+Z", false, !showsAll))
-         ViewAll();
+      if (MenuParts::SubMenu(T("Zoom")))
+      {
+         if (MenuParts::Item(T("Zoom to selection"), Keymap::Text(Keymap::Act::SsZoomSelection), false, any && !(selIsAll && showsAll)))
+            ZoomToSelection();
+         if (MenuParts::Item(T("Zoom out"), "Shift+Z", false, !showsAll))
+            ViewAll();
+         ImGui::EndMenu();
+      }
       MenuParts::Separator();
-      if (MenuParts::Item(T("Delete"), "Backspace", false, any && (int)s.sel.size() < s.doc.Count()))
+      if (MenuParts::Item(T("Delete"), Keymap::Text(Keymap::Act::DeleteAlt), false, any && (int)s.sel.size() < s.doc.Count()))
          DeleteSelected();
       MenuParts::Separator();
       // Shows or hides the settings side, as its toolbar chip does.

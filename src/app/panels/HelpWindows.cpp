@@ -842,6 +842,7 @@ namespace app
       { I18N_KEY("2D View"), I18N_KEY("Straight Line"), "Shift+Click", I18N_KEY("Paint a straight line from the last point") },
       { I18N_KEY("2D View"), I18N_KEY("Colours"), "X / D", I18N_KEY("Swap the two colours, or reset them to black and white") },
       { I18N_KEY("2D View"), I18N_KEY("Quick Mask"), "Q", I18N_KEY("Paint the selection with the brush; press again to leave") },
+      { I18N_KEY("2D View"), I18N_KEY("Show Mask Overlay"), "\\", I18N_KEY("Show the active layer's mask as a red overlay over the picture; press again to hide it") },
       { I18N_KEY("2D View"), I18N_KEY("Deselect / Invert"), MODKEY "+D / Shift+" MODKEY "+I", I18N_KEY("Drop the pixel selection, or invert it") },
       { I18N_KEY("2D View"), I18N_KEY("Fit / Actual Pixels"), MODKEY "+0 / " MODKEY "+1", I18N_KEY("Fit the document on screen, or show it at 100%") },
       { I18N_KEY("2D View"), I18N_KEY("Free Transform"), MODKEY "+T", I18N_KEY("Move, scale and turn the selected layers as one step; Enter keeps it, Esc puts them back") },

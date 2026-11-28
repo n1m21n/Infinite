@@ -4,6 +4,7 @@
 //
 // The idea comes from Ricardo Palmieri's Infinite-Turbo fork; this is a fresh
 // implementation.
+#include "app/ui/design/components/DialogParts.h"
 #include "app/ui/design/components/MenuParts.h"
 #include "app/ui/design/ColourMath.h"
 #include "app/graph/NodeParams.h"
@@ -95,39 +96,30 @@ namespace app
          }
          if (!MenuParts::BeginPopup("##sessiontrackctx"))
             return;
-         if (MenuParts::Item(L("Add Video Track")))
-            AddTrackOfType(Arrange::kLaneVideo);
-         if (MenuParts::Item(L("Add Audio Track")))
-            AddTrackOfType(Arrange::kLaneAudio);
-         const Arrange::Lane* l = Arrange::FindLane(gArrange, sTrackCtxLaneId);
-         if (l != nullptr)
+         if (const Arrange::Lane* l = Arrange::FindLane(gArrange, sTrackCtxLaneId))
          {
-            MenuParts::Separator();
             const uint64_t lid = l->id;
-            const uint64_t gid = l->groupId;
-            if (gid == 0)
-            {
-               if (MenuParts::Item(L("Group This Track")))
-                  ArrangeEdit([&]() { Arrange::AddTrackGroup(gArrange, { lid }, "Group"); });
-            }
-            else if (MenuParts::Item(L("Ungroup Track")))
-               ArrangeEdit([&]() { Arrange::RemoveTrackGroup(gArrange, gid, false); });
-            if (MenuParts::Item(L("Stop Track"), nullptr, false, ArrangeSessionLaneQuery(lid).playingSlot >= 0))
-               ArrangeSessionStopLane(lid);
-            MenuParts::Separator();
-            if (MenuParts::Item(L("Rename Track"), T("Double-click")))
-            {
+            ArrangeTrackMenuHooks hooks;
+            hooks.rename = [&]() {
                sTrackRenameLaneId = lid;
                snprintf(sTrackNameBuf, sizeof(sTrackNameBuf), "%s", l->name.c_str());
-            }
-            if (MenuParts::Item(L("Duplicate Track")))
-               ArrangeEdit([&]() { Arrange::DuplicateLane(gArrange, lid); });
-            if (MenuParts::Item(L("Delete Track")))
-            {
+            };
+            hooks.renameHint = T("Double-click");
+            hooks.add = [](bool video) { AddTrackOfType(video ? Arrange::kLaneVideo : Arrange::kLaneAudio); };
+            hooks.remove = [lid]() {
                ArrangeSessionStopLane(lid);
                ArrangeEdit([&]() { Arrange::RemoveLane(gArrange, lid); });
                gArrangeSel.clear();
-            }
+            };
+            ArrangeTrackMenu(lid, hooks);
+         }
+         else
+         {
+            // The "+" column: no track under the click, so only adding one makes sense.
+            if (MenuParts::Item(L("Add Video Track")))
+               AddTrackOfType(Arrange::kLaneVideo);
+            if (MenuParts::Item(L("Add Audio Track")))
+               AddTrackOfType(Arrange::kLaneAudio);
          }
          MenuParts::EndPopup();
       }
@@ -139,7 +131,7 @@ namespace app
       int sTrackDragFrom = -1;   // track column being dragged to a new place
       int sSceneDragFrom = -1;   // scene row being dragged to a new place
       char sSceneNameBuf[64] = {};
-      float sSceneTempoEdit = 0.0f;
+      int sSceneRenameRow = -1; // the scene the Rename dialog edits, -1 when closed
 
       using tok::WithAlpha;
 
@@ -370,9 +362,9 @@ namespace app
             if (MenuParts::Item(L("Add Clip")))
                AddSlotClip(laneId, row);
             const bool canPaste = sSlotClip.has && sSlotClip.laneType == lane->type;
-            if (MenuParts::Item(L("Paste"), MODKEY "+V", false, canPaste))
+            if (MenuParts::Item(L("Paste"), Keymap::Text(Keymap::Act::Paste), false, canPaste))
                PasteSlotAt(laneId, row);
-            if (lane->groupId != 0 && MenuParts::Item(L("Launch Row in Group")))
+            if (MenuParts::Item(L("Launch Row in Group"), nullptr, false, lane->groupId != 0))
                ArrangeSessionLaunchGroupRow(lane->groupId, row);
             const Arrange::Clip* sel = SelectedClipOfType(lane->type);
             if (MenuParts::Item(L("Paste Selected Timeline Clip"), nullptr, false, sel != nullptr) && sel != nullptr)
@@ -487,13 +479,39 @@ namespace app
          });
       }
 
+      void DrawSceneRenameDialog()
+      {
+         if (sSceneRenameRow >= 0 && !ImGui::IsPopupOpen("##scenerename"))
+            ImGui::OpenPopup("##scenerename");
+         if (!DialogParts::Begin("##scenerename"))
+            return;
+         const int row = sSceneRenameRow;
+         DialogParts::Title(T("Rename Scene"));
+         bool ok = DialogParts::TextField("##scenename", T("Scene name"), sSceneNameBuf, sizeof(sSceneNameBuf), tok::arrange_session_grid_field_w);
+         const int b = DialogParts::Buttons({ L("Cancel"), L("Rename") });
+         ok = ok || b == 1;
+         if (ok && row >= 0)
+         {
+            const std::string name = sSceneNameBuf;
+            const bool changed = row >= (int)gArrange.scenes.size() || gArrange.scenes[(size_t)row].name != name;
+            if (changed)
+               EditScene(row, [&](Arrange::Scene& sc) { sc.name = name; });
+         }
+         if (ok || b == 0 || DialogParts::Cancelled())
+         {
+            sSceneRenameRow = -1;
+            ImGui::CloseCurrentPopup();
+         }
+         DialogParts::End();
+      }
+
       void DrawSceneMenu()
       {
+         DrawSceneRenameDialog();
          if (!gArrange.scenes.empty() && MenuParts::TestOpen("##sessionscenectx"))
          {
             sSelScene = sSceneCtxRow = 0;
             snprintf(sSceneNameBuf, sizeof(sSceneNameBuf), "%s", gArrange.scenes.front().name.c_str());
-            sSceneTempoEdit = gArrange.scenes.front().tempo;
             sSceneCtxOpen = true;
          }
          if (sSceneCtxOpen)
@@ -507,49 +525,26 @@ namespace app
             MenuParts::EndPopup();
             return;
          }
-         ImGui::SetNextItemWidth(tok::arrange_session_grid_field_w);
-         if (ImGui::InputTextWithHint("##scenename", T("Scene name"), sSceneNameBuf, sizeof(sSceneNameBuf)))
+         // Rename asks in a small dialog: a menu holds verbs, not fields.
+         if (MenuParts::Item(L("Rename"), Keymap::Text(Keymap::Act::Rename)))
+            sSceneRenameRow = row;
+         MenuParts::Separator();
+         // Scene tempo is a verb here, not a field: tick it to store the project's
+         // tempo right now; set the transport tempo first to choose another one.
          {
-         }
-         if (ImGui::IsItemDeactivatedAfterEdit())
-         {
-            const std::string name = sSceneNameBuf;
-            ArrangeEdit([&]() {
-               while ((int)gArrange.scenes.size() <= row)
-                  gArrange.scenes.push_back(Arrange::Scene{});
-               if (gArrange.scenes[(size_t)row].name != name)
-               {
-                  gArrange.scenes[(size_t)row].name = name;
-                  gArrange.revision++;
-               }
-            });
-         }
-         ImGui::SetNextItemWidth(tok::arrange_session_grid_field_w);
-         char tempoFmt[64];
-         if (sSceneTempoEdit > 0.0f)
-         {
-            char bpm[48];
-            FormParts::UnitReadout(bpm, sizeof bpm, UiFmt::Bpm, sSceneTempoEdit);
-            std::snprintf(tempoFmt, sizeof tempoFmt, T("%s on launch"), bpm);
-         }
-         else
-            std::snprintf(tempoFmt, sizeof tempoFmt, "%s", T("Tempo: unchanged"));
-         ImGui::DragFloat("##scenetempo", &sSceneTempoEdit, params::arrange_session_grid::scene_tempo_edit_speed, params::arrange_session_grid::scene_tempo_edit_lo, params::arrange_session_grid::scene_tempo_edit_hi, tempoFmt, ImGuiSliderFlags_NoRoundToFormat);
-         if (ImGui::IsItemHovered())
-            HelpTip("%s", T("Launching this scene sets the project tempo. 0 leaves the tempo alone."));
-         if (ImGui::IsItemDeactivatedAfterEdit())
-         {
-            const float tempo = sSceneTempoEdit < 20.0f ? 0.0f : sSceneTempoEdit;
-            sSceneTempoEdit = tempo;
-            ArrangeEdit([&]() {
-               while ((int)gArrange.scenes.size() <= row)
-                  gArrange.scenes.push_back(Arrange::Scene{});
-               if (gArrange.scenes[(size_t)row].tempo != tempo)
-               {
-                  gArrange.scenes[(size_t)row].tempo = tempo;
-                  gArrange.revision++;
-               }
-            });
+            const float projectBpm = Transport::Instance().Tempo();
+            const float stored = row < (int)gArrange.scenes.size() ? gArrange.scenes[(size_t)row].tempo : 0.0f;
+            char bpm[48], tempoLabel[96];
+            FormParts::UnitReadout(bpm, sizeof bpm, UiFmt::Bpm, stored > 0.0f ? stored : projectBpm);
+            std::snprintf(tempoLabel, sizeof tempoLabel, T("Set Tempo on Launch (%s)"), bpm);
+            bool tempoOn = stored > 0.0f;
+            if (MenuParts::Check(tempoLabel, &tempoOn))
+            {
+               const float tempo = tempoOn ? projectBpm : 0.0f;
+               EditScene(row, [&](Arrange::Scene& sc) { sc.tempo = tempo; });
+            }
+            if (ImGui::IsItemHovered())
+               HelpTip("%s", T("Launching this scene sets the project tempo to this value. Change the project tempo, then tick it again to store a new one."));
          }
          if (MenuParts::SubMenu(L("Launch Quantize")))
          {
@@ -603,7 +598,7 @@ namespace app
          const bool real = row < (int)gArrange.scenes.size();
          if (MenuParts::Item(L("Duplicate Scene"), MODKEY "+D", false, real))
             DuplicateScene(row);
-         if (MenuParts::Item(L("Delete Scene"), "Backspace", false, real))
+         if (MenuParts::Item(L("Delete Scene"), Keymap::Text(Keymap::Act::DeleteAlt), false, real))
             DeleteScene(row);
          MenuParts::EndPopup();
       }
@@ -781,7 +776,6 @@ namespace app
             sSceneCtxRow = row;
             const std::string nm = realScene ? gArrange.scenes[(size_t)row].name : std::string();
             snprintf(sSceneNameBuf, sizeof(sSceneNameBuf), "%s", nm.c_str());
-            sSceneTempoEdit = realScene ? gArrange.scenes[(size_t)row].tempo : 0.0f;
             sSceneCtxOpen = true;
          }
          if (ImGui::IsItemActive() && ImGui::IsMouseDragging(ImGuiMouseButton_Left, tok::drag_threshold_tile))
@@ -1461,7 +1455,7 @@ namespace app
       if (MenuParts::Item(L("Copy"), MODKEY "+C"))
          sMenuAction = {MenuAction::Copy, laneId, row};
       const bool canPaste = sSlotClip.has && sSlotClip.laneType == gArrange.lanes[(size_t)loc.lane].type;
-      if (MenuParts::Item(L("Paste"), MODKEY "+V", false, canPaste))
+      if (MenuParts::Item(L("Paste"), Keymap::Text(Keymap::Act::Paste), false, canPaste))
          sMenuAction = {MenuAction::Paste, laneId, row};
       if (MenuParts::Item(L("Duplicate"), MODKEY "+D"))
          sMenuAction = {MenuAction::Duplicate, laneId, row};
@@ -1674,6 +1668,13 @@ namespace app
                DeleteScene(sSelScene);
             else if (cmd && pressed(ImGuiKey_D))
                DuplicateScene(sSelScene);
+            else if (cmd && !io.KeyShift && Keymap::KeyPressed(Keymap::Act::Rename))
+            {
+               // Cmd+R renames the selected scene, as the menu's Rename row shows.
+               const std::string nm = sSelScene < (int)gArrange.scenes.size() ? gArrange.scenes[(size_t)sSelScene].name : std::string();
+               snprintf(sSceneNameBuf, sizeof(sSceneNameBuf), "%s", nm.c_str());
+               sSceneRenameRow = sSelScene;
+            }
             else if (!cmd && !io.KeyAlt && (pressed(ImGuiKey_Enter) || pressed(ImGuiKey_KeypadEnter)))
                ArrangeSessionLaunchScene(sSelScene);
             else if (!cmd && pressed(ImGuiKey_UpArrow))
@@ -2083,6 +2084,7 @@ void ArrangeSessionTestReset()
 {
    sSlotClip = {};
    sTrackRenameLaneId = 0;
+   sSceneRenameRow = -1;
    gArrangeClipboard = {};
    gArrangeSel.clear();
 }

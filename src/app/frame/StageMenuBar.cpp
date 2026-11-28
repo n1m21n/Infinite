@@ -384,17 +384,6 @@ void DrawMenuBar(FrameCtx& fc)
                   {
                      ImGui::SetNextItemWidth(tok::stage_menu_bar_field_w_lg);
                      FieldWell::PushStyle(); ViewportPanelDockCombo(); FieldWell::PopStyle();
-                     ImGui::SetNextItemWidth(tok::stage_menu_bar_field_w_lg);
-                     if (gViewportPanelDock == 1 || gViewportPanelDock == 2)
-                     {
-                        FieldWell::Slider(L("Width"), &gViewportPanelWidth,
-                                           kViewportPanelMinWidth, params::stage_menu_bar::viewport_panel_width_lo, "%.0f px");
-                     }
-                     else
-                     {
-                        FieldWell::Slider(L("Height"), &gViewportPanelHeight,
-                                           kViewportPanelMinHeight, params::stage_menu_bar::viewport_panel_height_lo, "%.0f px");
-                     }
                      MenuParts::Separator();
                      if (!gViewportPanelNodes.empty() && MenuParts::Item(L("Clear Cards")))
                         gViewportPanelNodes.clear();
@@ -417,17 +406,6 @@ void DrawMenuBar(FrameCtx& fc)
                   {
                      ImGui::SetNextItemWidth(tok::stage_menu_bar_field_w_lg);
                      FieldWell::PushStyle(); ModMatrixDockCombo(); FieldWell::PopStyle();
-                     ImGui::SetNextItemWidth(tok::stage_menu_bar_field_w_lg);
-                     if (gModMatrixDock == 1 || gModMatrixDock == 2)
-                     {
-                        FieldWell::Slider(L("Width"), &gModMatrixWidth,
-                                           kModMatrixMinWidth, params::stage_menu_bar::mod_matrix_width_lo, "%.0f px");
-                     }
-                     else
-                     {
-                        FieldWell::Slider(L("Height"), &gModMatrixHeight,
-                                           kModMatrixMinHeight, params::stage_menu_bar::mod_matrix_height_lo, "%.0f px");
-                     }
                   }
                   ImGui::EndMenu();
                }
@@ -439,11 +417,6 @@ void DrawMenuBar(FrameCtx& fc)
                   {
                      ImGui::SetNextItemWidth(tok::stage_menu_bar_field_w_lg);
                      FieldWell::PushStyle(); MixerPanelDockCombo(); FieldWell::PopStyle();
-                     ImGui::SetNextItemWidth(tok::stage_menu_bar_field_w_lg);
-                     if (gMixerPanelDock == 1 || gMixerPanelDock == 2)
-                        FieldWell::Slider(L("Width"), &gMixerPanelWidth, kMixerPanelMinWidth, params::stage_menu_bar::mixer_panel_width_lo, "%.0f px");
-                     else if (gMixerPanelDock != kDockFloating)
-                        FieldWell::Slider(L("Height"), &gMixerPanelHeight, kMixerPanelMinHeight, params::stage_menu_bar::mixer_panel_height_lo, "%.0f px");
                   }
                   ImGui::EndMenu();
                }
@@ -457,17 +430,6 @@ void DrawMenuBar(FrameCtx& fc)
                   {
                      ImGui::SetNextItemWidth(tok::stage_menu_bar_field_w_lg);
                      FieldWell::PushStyle(); PerfPanelDockCombo(); FieldWell::PopStyle();
-                     ImGui::SetNextItemWidth(tok::stage_menu_bar_field_w_lg);
-                     if (gPerfPanelDock == 1 || gPerfPanelDock == 2)
-                     {
-                        FieldWell::Slider(L("Width"), &gPerfPanelWidth,
-                                           kPerfPanelMinWidth, params::stage_menu_bar::perf_panel_width_lo, "%.0f px");
-                     }
-                     else
-                     {
-                        FieldWell::Slider(L("Height"), &gPerfPanelHeight,
-                                           kPerfPanelMinHeight, params::stage_menu_bar::perf_panel_height_lo, "%.0f px");
-                     }
                      MenuParts::Check(L("Edit Mode"), &gPerfEditMode);
                   }
                   ImGui::EndMenu();
@@ -503,9 +465,6 @@ void DrawMenuBar(FrameCtx& fc)
                         gArrange.revision++; // a model field like any other (WP5b)
                         gPatchDirty = true;
                      }
-                     ImGui::SetNextItemWidth(tok::stage_menu_bar_field_w_lg);
-                     FieldWell::Slider(L("Height"), &gArrangePanelHeight,
-                                        kArrangePanelMinHeight, params::stage_menu_bar::arrange_panel_height_lo, "%.0f px");
                   }
                   ImGui::EndMenu();
                }
@@ -515,14 +474,12 @@ void DrawMenuBar(FrameCtx& fc)
                   MenuParts::Check(L("Show Session"), &gSessionPanelOpen);
                   if (gSessionPanelOpen)
                   {
-                     ImGui::SetNextItemWidth(tok::stage_menu_bar_field_w_lg);
-                     FieldWell::Slider(L("Height"), &gSessionPanelHeight, kSessionPanelMinHeight, params::stage_menu_bar::session_panel_height_lo, "%.0f px");
                   }
                   ImGui::EndMenu();
                }
 
                // Sample Studio and Piano Roll dock at the bottom or the top, like the Timeline.
-               auto dockedPanelMenu = [](const char* name, const char* show, bool& open, int& dock, float& height, const char* dockId) {
+               auto dockedPanelMenu = [](const char* name, const char* show, bool& open, int& dock, const char* dockId) {
                   if (!MenuParts::SubMenu(name))
                      return;
                   MenuParts::Check(show, &open);
@@ -540,14 +497,12 @@ void DrawMenuBar(FrameCtx& fc)
                         MenuParts::EndCombo();
                      }
                      FieldWell::PopStyle();
-                     ImGui::SetNextItemWidth(tok::stage_menu_bar_field_w_lg);
-                     FieldWell::Slider(L("Height"), &height, params::stage_menu_bar::height_lo, params::stage_menu_bar::height_hi, "%.0f px");
                   }
                   ImGui::EndMenu();
                };
-               dockedPanelMenu(L("Sample Studio"), L("Show Sample Studio"), gSampleStudioOpen, gSampleStudioDock, gSampleStudioHeight, "##studiodock");
+               dockedPanelMenu(L("Sample Studio"), L("Show Sample Studio"), gSampleStudioOpen, gSampleStudioDock, "##studiodock");
                // The 2D and 3D Views dock on every side, or fill the window in the canvas's place.
-               auto viewPanelMenu = [](const char* name, const char* show, bool& open, int which, float& height, float& width, const char* dockId) {
+               auto viewPanelMenu = [](const char* name, const char* show, bool& open, int which, const char* dockId) {
                   if (!MenuParts::SubMenu(name))
                      return;
                   MenuParts::Check(show, &open);
@@ -565,18 +520,13 @@ void DrawMenuBar(FrameCtx& fc)
                         MenuParts::EndCombo();
                      }
                      FieldWell::PopStyle();
-                     ImGui::SetNextItemWidth(tok::stage_menu_bar_field_w_lg);
-                     if (dock == 1 || dock == 2)
-                        FieldWell::Slider(L("Width"), &width, params::stage_menu_bar::width_lo, params::stage_menu_bar::width_hi, "%.0f px");
-                     else if (dock != 4)
-                        FieldWell::Slider(L("Height"), &height, params::stage_menu_bar::height_2_lo, params::stage_menu_bar::height_2_hi, "%.0f px");
                   }
                   ImGui::EndMenu();
                };
-               viewPanelMenu(L("3D View"), L("Show 3D View"), gView3DOpen, 3, gView3DHeight, gView3DWidth, "##view3ddock");
-               viewPanelMenu(L("2D View"), L("Show 2D View"), gView2DOpen, 2, gView2DHeight, gView2DWidth, "##view2ddock");
-               dockedPanelMenu(L("Piano Roll"), L("Show Piano Roll"), gPianoRollOpen, gPianoRollDock, gPianoRollHeight, "##rolldock");
-               dockedPanelMenu(L("Drums"), L("Show Drums"), gDrumPanelOpen, gDrumPanelDock, gDrumPanelHeight, "##drumsdock");
+               viewPanelMenu(L("3D View"), L("Show 3D View"), gView3DOpen, 3, "##view3ddock");
+               viewPanelMenu(L("2D View"), L("Show 2D View"), gView2DOpen, 2, "##view2ddock");
+               dockedPanelMenu(L("Piano Roll"), L("Show Piano Roll"), gPianoRollOpen, gPianoRollDock, "##rolldock");
+               dockedPanelMenu(L("Drums"), L("Show Drums"), gDrumPanelOpen, gDrumPanelDock, "##drumsdock");
                if (!Platform::PluginModeActive() && MenuParts::SubMenu(L("Terminal"))) // no shell inside a DAW
                {
                   MenuParts::Check(L("Show Terminal"), &gTerminalOpen);
@@ -593,11 +543,6 @@ void DrawMenuBar(FrameCtx& fc)
                         MenuParts::EndCombo();
                      }
                      FieldWell::PopStyle();
-                     ImGui::SetNextItemWidth(tok::stage_menu_bar_field_w_lg);
-                     if (gTerminalDock == 1 || gTerminalDock == 2)
-                        FieldWell::Slider(L("Width"), &gTerminalWidth, params::stage_menu_bar::terminal_width_lo, params::stage_menu_bar::terminal_width_hi, "%.0f px");
-                     else
-                        FieldWell::Slider(L("Height"), &gTerminalHeight, params::stage_menu_bar::terminal_height_lo, params::stage_menu_bar::terminal_height_hi, "%.0f px");
                   }
                   ImGui::EndMenu();
                }
@@ -618,8 +563,6 @@ void DrawMenuBar(FrameCtx& fc)
                         MenuParts::EndCombo();
                      }
                      FieldWell::PopStyle();
-                     ImGui::SetNextItemWidth(tok::stage_menu_bar_field_w_lg);
-                     FieldWell::Slider(L("Height"), &gCurveEditorHeight, params::stage_menu_bar::curve_editor_height_lo, params::stage_menu_bar::curve_editor_height_hi, "%.0f px");
                   }
                   ImGui::EndMenu();
                }
@@ -640,8 +583,6 @@ void DrawMenuBar(FrameCtx& fc)
                         MenuParts::EndCombo();
                      }
                      FieldWell::PopStyle();
-                     ImGui::SetNextItemWidth(tok::stage_menu_bar_field_w_lg);
-                     FieldWell::Slider(L("Height"), &gFieldPatcherHeight, params::stage_menu_bar::field_patcher_height_lo, params::stage_menu_bar::field_patcher_height_hi, "%.0f px");
                   }
                   ImGui::EndMenu();
                }

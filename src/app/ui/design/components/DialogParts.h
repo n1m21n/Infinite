@@ -175,6 +175,17 @@ namespace DialogParts
       return clicked;
    }
 
+   // The dialog's one text field: it takes the keyboard when the dialog opens, and Enter accepts it (returns true).
+   inline bool TextField(const char* id, const char* hint, char* buf, size_t size, float width)
+   {
+      if (ImGui::IsWindowAppearing())
+         ImGui::SetKeyboardFocusHere();
+      ImGui::SetNextItemWidth(width);
+      return ImGui::InputTextWithHint(id, hint, buf, size, ImGuiInputTextFlags_EnterReturnsTrue);
+   }
+   // Escape closes the dialog as Cancel would.
+   inline bool Cancelled() { return ImGui::IsKeyPressed(ImGuiKey_Escape, false); }
+
    inline void End()
    {
       // A modal floats over a same-coloured canvas, so its edge is stronger than a docked surface's hairline.

@@ -21,13 +21,15 @@ GROUND = {
     "##sessionscenectx": (P + "ArrangeSessionGrid.cpp", "Ableton Session scene", {
         "Launch": "Launch Scene", "Insert Scene": "Insert Scene Above", "Duplicate": "Duplicate Scene",
         "Delete": "Delete Scene", "Stop": "Stop Scene", "Follow action": "Then Play Next Scene"}),
-    "##sessiontrackctx": (P + "ArrangeSessionGrid.cpp", "Ableton Session track", {
-        "Insert Audio Track": "Add Audio Track", "Group Tracks": "Group This Track", "Ungroup": "Ungroup Track",
+    # Session and Timeline track headers share ArrangeTrackMenu() (ArrangePanel.cpp): one menu per track.
+    "##sessiontrackctx": (P + "ArrangePanel.cpp", "Ableton Session track", {
+        "Insert Audio Track": "Add Audio Track", "Group Tracks": "Group This Track", "Ungroup": "Remove from Group",
         "Stop": "Stop Track", "Delete": "Delete Track", "Rename": "Rename Track", "Duplicate": "Duplicate Track"}),
     "##arrangeclipctx": (P + "ArrangePanel.cpp", "Ableton Arrangement / Premiere clip", {
         "Rename": "Rename", "Colour": "Colour Tint", "Copy": "Copy", "Duplicate": "Duplicate",
         "Split": "Split at Playhead", "Group": "Group", "Ungroup": "Ungroup", "Delete": "Delete",
-        "Enable": "Active", "Blend mode": "Blend Mode", "Clip properties": "Clip Settings", "Cut": "Cut"}),
+        # Blend lives in Clip Settings (Premiere keeps it in Effect Controls, not the clip menu): a value, not a verb.
+        "Enable": "Active", "Clip properties": "Clip Settings", "Cut": "Cut", "Assign source": "Assign Node..."}),
     "##arrangelanectx": (P + "ArrangePanel.cpp", "Ableton Arrangement track", {
         "Rename": "Rename Track", "Delete": "Delete Track", "Insert Audio Track": "Add Audio Track",
         "Group Tracks": "Group Selected", "Freeze / Bounce": "Render Track", "Duplicate": "Duplicate Track"}),
@@ -63,13 +65,18 @@ GROUND = {
     "##fpLinkMenu": (P + "FieldPatcherPanel.cpp", "TouchDesigner wire", {"Delete": "Delete Wire"}),
 }
 
+# Popups whose rows come from a shared function in another file: popup id -> file that opens the popup.
+OPENED_IN = {"##sessiontrackctx": P + "ArrangeSessionGrid.cpp"}
+
 
 def main():
     bad, gaps = [], []
     for root, (src, app, verbs) in GROUND.items():
+        # The rows may live in a shared menu function in another file (OPENED_IN says where the popup opens).
         text = (ROOT / src).read_text(errors="ignore")
-        if f'"{root}"' not in text:
-            bad.append(f"{root}: not opened in {src} any more")
+        opener = (ROOT / OPENED_IN.get(root, src)).read_text(errors="ignore")
+        if f'"{root}"' not in opener:
+            bad.append(f"{root}: not opened in {OPENED_IN.get(root, src)} any more")
         for verb, row in verbs.items():
             if row is None:
                 gaps.append(f"{root} ({app}): no row for {verb}")
