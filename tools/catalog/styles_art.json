@@ -3593,6 +3593,81 @@
         "leslie_horn_doppler",
         "ambient"
       ]
+    },
+    {
+      "id": "suprematist_tectonics",
+      "taxonomy": "spread",
+      "sources": [
+        "Rectangle",
+        "Line",
+        "Polygon"
+      ],
+      "fx": [
+        "halftone",
+        "addnoise"
+      ],
+      "comp": [
+        "posterize"
+      ],
+      "ban": [
+        "bloom",
+        "glitch"
+      ],
+      "motion": 0.35,
+      "pairs": [
+        "helmholtz_bowed_cello",
+        "fm_bell_carillon"
+      ]
+    },
+    {
+      "id": "brise_soleil_monolith",
+      "taxonomy": "spread",
+      "sources": [
+        "Rectangle",
+        "Polygon",
+        "Line"
+      ],
+      "fx": [
+        "vignette",
+        "addnoise"
+      ],
+      "comp": [
+        "Color Ramp"
+      ],
+      "ban": [
+        "glitch",
+        "kaleidoscope"
+      ],
+      "motion": 0.3,
+      "pairs": [
+        "tube_slew_saturator",
+        "bbd_ensemble_chorus"
+      ]
+    },
+    {
+      "id": "photoelastic_birefringence",
+      "taxonomy": "spread",
+      "sources": [
+        "Ramp",
+        "Ring",
+        "Blob"
+      ],
+      "fx": [
+        "ripple",
+        "lensdistortion"
+      ],
+      "comp": [
+        "Color Ramp",
+        "gradientmap"
+      ],
+      "ban": [
+        "dither"
+      ],
+      "motion": 0.65,
+      "pairs": [
+        "fm_bell_carillon",
+        "bbd_ensemble_chorus"
+      ]
     }
   ]
 }

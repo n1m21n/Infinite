@@ -1,0 +1,23 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Helmholtz Bowed Cello Synth",
+    "author": "Infinite",
+    "description": "Physical-inspired bowed cello synthesizer with stick-slip rosin friction excitation, harmonic string waveguide, and woody bridge/body formant resonances.",
+    "domain": "synth"
+  },
+  "device": {
+    "code": "param float bowPressure = 0.62 [0.15, 1.0];\nparam float bowPos = 0.24 [0.08, 0.48];\nparam float bodyHz = 460.0 [220.0, 1400.0];\nparam float dampHz = 2800.0 [800.0, 7000.0];\nparam float release = 0.9994 [0.996, 0.9998];\nstate float p1 = 0; state float env = 0; state float lp1 = 0; state float bp1 = 0; state float vib = 0;\n\nenv = if(gate > 0.5, env + (1.0 - env) * 0.0045, env * release);\nvib = (vib + 5.2 / sr) % 1.0;\nf0 = clamp(freq * (1.0 + 0.0045 * sin(6.2831853 * vib) * env), 55.0, 1800.0);\np1 = (p1 + f0 / sr) % 1.0;\n\n# Helmholtz sawtooth + bow-position comb cancellation + stick-slip rosin nonlinearity\nsaw = 1.0 - 2.0 * p1;\npComb = (p1 + bowPos) % 1.0;\nsawComb = 1.0 - 2.0 * pComb;\nslip = (saw - sawComb * 0.55) * (0.7 + 0.8 * bowPressure);\nrosin = slip / (1.0 + abs(slip * 1.4));\n\n# String damping & cello body formant\ngDamp = clamp(2.0 * sin(3.14159265 * dampHz / sr), 0.04, 0.86);\nlp1 = lp1 + gDamp * (rosin * env - lp1);\n\ngBody = clamp(2.0 * sin(3.14159265 * bodyHz / sr), 0.03, 0.72);\nbp1 = bp1 + gBody * (lp1 - bp1);\n\ndrv = (lp1 * 0.65 + (lp1 - bp1) * 0.65) * 1.45;\nout = (drv / (1.0 + abs(drv))) * 0.74;\n",
+    "params": {
+      "bowPressure": 0.62,
+      "bowPos": 0.24,
+      "bodyHz": 460.0,
+      "dampHz": 2800.0,
+      "release": 0.9994
+    },
+    "nodeSettings": {
+      "maxVoices": 8
+    }
+  }
+}

@@ -15361,7 +15361,229 @@
       "file": "assets/library/pixel/dichroic-lattice-caustics.field",
       "preview": "assets/library/previews/dichroic-lattice-caustics.jpg",
       "bytes": 1480
+    },
+    {
+      "id": "suprematist-diagonal-tectonic",
+      "name": "Suprematist Diagonal Tectonic",
+      "kind": "Generator",
+      "tags": [
+        "suprematism",
+        "malevich",
+        "constructivism",
+        "geometric",
+        "tectonic",
+        "procedural",
+        "sketch"
+      ],
+      "description": "Kazimir Malevich-inspired tectonic composition of rotated ultramarine planes, aubergine anchor beams, and cadmium-ochre tension bars on chalky gesso.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/suprematist-diagonal-tectonic.js",
+      "preview": "assets/library/previews/suprematist-diagonal-tectonic.jpg",
+      "bytes": 3034
+    },
+    {
+      "id": "chernikhov-axonometric-truss",
+      "name": "Chernikhov Axonometric Truss",
+      "kind": "Generator",
+      "tags": [
+        "constructivism",
+        "chernikhov",
+        "axonometric",
+        "truss",
+        "architecture",
+        "procedural",
+        "sketch"
+      ],
+      "description": "Yakov Chernikhov-inspired Constructivist architectural fantasy with cantilevered diagonal girders, riveted counterweight arcs, and vermilion-ochre trusswork.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/chernikhov-axonometric-truss.js",
+      "preview": "assets/library/previews/chernikhov-axonometric-truss.jpg",
+      "bytes": 2608
+    },
+    {
+      "id": "chandigarh-brise-soleil-3d",
+      "name": "Chandigarh Brise Soleil 3D",
+      "kind": "Generator",
+      "tags": [
+        "brutalism",
+        "corbusier",
+        "chandigarh",
+        "architecture",
+        "concrete",
+        "3d",
+        "sketch3d"
+      ],
+      "description": "Le Corbusier-inspired concrete brise-soleil facade with deep coffered sun-breaker grid cells, sweeping parabolic canopy roof, and shadow piers.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/chandigarh-brise-soleil-3d.js",
+      "preview": "assets/library/previews/chandigarh-brise-soleil-3d.jpg",
+      "bytes": 1835
+    },
+    {
+      "id": "alvorada-parabolic-colonnade-3d",
+      "name": "Alvorada Parabolic Colonnade 3D",
+      "kind": "Generator",
+      "tags": [
+        "niemeyer",
+        "brasilia",
+        "colonnade",
+        "arches",
+        "modernism",
+        "3d",
+        "sketch3d"
+      ],
+      "description": "Oscar Niemeyer-inspired Palacio da Alvorada colonnade with sculpted inverted parabolic marble arches over a dark pool and glass louver wall.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/alvorada-parabolic-colonnade-3d.js",
+      "preview": "assets/library/previews/alvorada-parabolic-colonnade-3d.jpg",
+      "bytes": 1617
+    },
+    {
+      "id": "helmholtz-bowed-cello-synth",
+      "name": "Helmholtz Bowed Cello Synth",
+      "kind": "Generator",
+      "tags": [
+        "synth",
+        "cello",
+        "carillon",
+        "fm",
+        "bowed",
+        "audio",
+        "dsp"
+      ],
+      "description": "Physical-inspired bowed cello synthesizer with stick-slip rosin friction excitation, harmonic string waveguide, and woody bridge/body formant resonances.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 5,
+      "file": "assets/templates/helmholtz-bowed-cello-synth.inf",
+      "preview": "assets/library/previews/helmholtz-bowed-cello-synth.jpg",
+      "bytes": 2241
+    },
+    {
+      "id": "fm-bell-carillon-synth",
+      "name": "FM Bell Carillon Synth",
+      "kind": "Generator",
+      "tags": [
+        "synth",
+        "cello",
+        "carillon",
+        "fm",
+        "bowed",
+        "audio",
+        "dsp"
+      ],
+      "description": "Four-operator phase-modulated metallic carillon synthesizer with inharmonic partial ratios, exponential modulation index decay, and stereo chorus shimmer.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 5,
+      "file": "assets/templates/fm-bell-carillon-synth.inf",
+      "preview": "assets/library/previews/fm-bell-carillon-synth.jpg",
+      "bytes": 2119
+    },
+    {
+      "id": "tube-slew-saturator-fx",
+      "name": "Tube Slew Saturator FX",
+      "kind": "Generator",
+      "tags": [
+        "effect",
+        "tube",
+        "saturator",
+        "chorus",
+        "bbd",
+        "audio",
+        "dsp"
+      ],
+      "description": "Asymmetric vacuum-tube triode saturator with transformer slew-rate limiting, dynamic bias drift, and passive Baxandall warmth.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 5,
+      "file": "assets/templates/tube-slew-saturator-fx.inf",
+      "preview": "assets/library/previews/tube-slew-saturator-fx.jpg",
+      "bytes": 1970
+    },
+    {
+      "id": "bbd-ensemble-chorus-fx",
+      "name": "BBD Ensemble Chorus FX",
+      "kind": "Generator",
+      "tags": [
+        "effect",
+        "tube",
+        "saturator",
+        "chorus",
+        "bbd",
+        "audio",
+        "dsp"
+      ],
+      "description": "Three-phase 120-degree LFO Bucket-Brigade Device string-ensemble chorus with staggered allpass dispersion and dark analog rolloff.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 5,
+      "file": "assets/templates/bbd-ensemble-chorus-fx.inf",
+      "preview": "assets/library/previews/bbd-ensemble-chorus-fx.jpg",
+      "bytes": 2103
+    },
+    {
+      "id": "photoelastic-stress-fringes",
+      "name": "Photoelastic Stress Fringes",
+      "kind": "Generator",
+      "tags": [
+        "photoelasticity",
+        "birefringence",
+        "optics",
+        "polarizer",
+        "interference",
+        "shader",
+        "pixel",
+        "audioreactive"
+      ],
+      "description": "Polarized-light birefringence interference through a stressed optical plate with dual point-load stress tensors, Michel-Levy spectral rings, and crossed-polarizer extinction.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/photoelastic-stress-fringes.field",
+      "preview": "assets/library/previews/photoelastic-stress-fringes.jpg",
+      "bytes": 1706
+    },
+    {
+      "id": "rayleigh-benard-convection",
+      "name": "Rayleigh Benard Convection",
+      "kind": "Generator",
+      "tags": [
+        "convection",
+        "thermal",
+        "fluid",
+        "plumes",
+        "physics",
+        "shader",
+        "pixel",
+        "audioreactive"
+      ],
+      "description": "Thermal Rayleigh-Benard fluid convection cells with domain-warped buoyancy plumes, rolling thermal vortices, and indigo-to-amber heat mapping.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/rayleigh-benard-convection.field",
+      "preview": "assets/library/previews/rayleigh-benard-convection.jpg",
+      "bytes": 1584
     }
   ],
-  "count": 739
+  "count": 749
 }

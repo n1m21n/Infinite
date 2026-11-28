@@ -437,6 +437,10 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 - [Koto Harmonic Pluck Synth](https://infinitedevices.org/library/koto-harmonic-pluck-synth.html): Physical-inspired plucked koto string synthesizer with fast bridge-pluck transient, decaying harmonic partials, one-pole string damping, and wooden body resonance. (file: https://infinitedevices.org/assets/templates/koto-harmonic-pluck-synth.inf)
 - [Leslie Horn Doppler FX](https://infinitedevices.org/library/leslie-horn-doppler-fx.html): Dual-rotor rotary speaker simulation splitting signal into treble horn and bass drum rotors with quadrature Doppler phase modulation and tube warmth. (file: https://infinitedevices.org/assets/templates/leslie-horn-doppler-fx.inf)
 - [Resonant Comb Matrix FX](https://infinitedevices.org/library/resonant-comb-matrix-fx.html): Four-stage staggered allpass-comb dispersion matrix with prime-ratio damping, slow LFO detune drift, and soft-clipping feedback limiter. (file: https://infinitedevices.org/assets/templates/resonant-comb-matrix-fx.inf)
+- [Helmholtz Bowed Cello Synth](https://infinitedevices.org/library/helmholtz-bowed-cello-synth.html): Physical-inspired bowed cello synthesizer with stick-slip rosin friction excitation, harmonic string waveguide, and woody bridge/body formant resonances. (file: https://infinitedevices.org/assets/templates/helmholtz-bowed-cello-synth.inf)
+- [FM Bell Carillon Synth](https://infinitedevices.org/library/fm-bell-carillon-synth.html): Four-operator phase-modulated metallic carillon synthesizer with inharmonic partial ratios, exponential modulation index decay, and stereo chorus shimmer. (file: https://infinitedevices.org/assets/templates/fm-bell-carillon-synth.inf)
+- [Tube Slew Saturator FX](https://infinitedevices.org/library/tube-slew-saturator-fx.html): Asymmetric vacuum-tube triode saturator with transformer slew-rate limiting, dynamic bias drift, and passive Baxandall warmth. (file: https://infinitedevices.org/assets/templates/tube-slew-saturator-fx.inf)
+- [BBD Ensemble Chorus FX](https://infinitedevices.org/library/bbd-ensemble-chorus-fx.html): Three-phase 120-degree LFO Bucket-Brigade Device string-ensemble chorus with staggered allpass dispersion and dark analog rolloff. (file: https://infinitedevices.org/assets/templates/bbd-ensemble-chorus-fx.inf)
 
 ## Library: Community
 
@@ -721,6 +725,8 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 - [Fresnel Lighthouse Caustics](https://infinitedevices.org/library/fresnel-lighthouse-caustics.html): Stepped concentric Fresnel dioptric glass-prism lens refracting warm amber-gold beams and deep maritime indigo caustics. (file: https://infinitedevices.org/assets/library/pixel/fresnel-lighthouse-caustics.field)
 - [Prism Internal Refraction](https://infinitedevices.org/library/prism-internal-refraction.html): Equilateral borosilicate glass prism with total-internal-reflection laser beam bounces, chromatic dispersion fringes, and micro-dust specular sparkles. (file: https://infinitedevices.org/assets/library/pixel/prism-internal-refraction.field)
 - [Dichroic Lattice Caustics](https://infinitedevices.org/library/dichroic-lattice-caustics.html): Multi-plane dichroic glass fins with thin-film spectral interference, domain-warped caustic ribbons, and angle-dependent cyan-magenta-amber transmission. (file: https://infinitedevices.org/assets/library/pixel/dichroic-lattice-caustics.field)
+- [Photoelastic Stress Fringes](https://infinitedevices.org/library/photoelastic-stress-fringes.html): Polarized-light birefringence interference through a stressed optical plate with dual point-load stress tensors, Michel-Levy spectral rings, and crossed-polarizer extinction. (file: https://infinitedevices.org/assets/library/pixel/photoelastic-stress-fringes.field)
+- [Rayleigh Benard Convection](https://infinitedevices.org/library/rayleigh-benard-convection.html): Thermal Rayleigh-Benard fluid convection cells with domain-warped buoyancy plumes, rolling thermal vortices, and indigo-to-amber heat mapping. (file: https://infinitedevices.org/assets/library/pixel/rayleigh-benard-convection.field)
 
 ## Library: Sketch
 
@@ -874,6 +880,8 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 - [Muqarnas Corbel Projection](https://infinitedevices.org/library/muqarnas-corbel-projection.html): Orthographic geometric plan of a Persian muqarnas stalactite vault with concentric star tiers, sandstone ribs, and lapis-blue spandrels. (file: https://infinitedevices.org/assets/library/sketch/muqarnas-corbel-projection.js)
 - [Albers Gobelin Warp Grid](https://infinitedevices.org/library/albers-gobelin-warp-grid.html): Bauhaus gobelin tapestry grid with interlocking cadmium-yellow, verdigris-pine, and slate-charcoal weft bands on unbleached linen. (file: https://infinitedevices.org/assets/library/sketch/albers-gobelin-warp-grid.js)
 - [Stolzl Twill Wave Tapestry](https://infinitedevices.org/library/stolzl-twill-wave-tapestry.html): Gunta Stolzl inspired Bauhaus tapestry with undulating crimson, cobalt, ochre, and sage wave bands and stepped checkerboard twill. (file: https://infinitedevices.org/assets/library/sketch/stolzl-twill-wave-tapestry.js)
+- [Suprematist Diagonal Tectonic](https://infinitedevices.org/library/suprematist-diagonal-tectonic.html): Kazimir Malevich-inspired tectonic composition of rotated ultramarine planes, aubergine anchor beams, and cadmium-ochre tension bars on chalky gesso. (file: https://infinitedevices.org/assets/library/sketch/suprematist-diagonal-tectonic.js)
+- [Chernikhov Axonometric Truss](https://infinitedevices.org/library/chernikhov-axonometric-truss.html): Yakov Chernikhov-inspired Constructivist architectural fantasy with cantilevered diagonal girders, riveted counterweight arcs, and vermilion-ochre trusswork. (file: https://infinitedevices.org/assets/library/sketch/chernikhov-axonometric-truss.js)
 
 ## Library: Sketch 3D
 
@@ -1022,6 +1030,8 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 - [Candela Palmira Saddle 3D](https://infinitedevices.org/library/candela-palmira-saddle-3d.html): Sweeping anticlastic concrete saddle shell with ruled straight-line generators, cantilevered edge beams, and sculptural shadow ribs. (file: https://infinitedevices.org/assets/library/sketch/candela-palmira-saddle-3d.js)
 - [Habitat Cantilever Cluster 3D](https://infinitedevices.org/library/habitat-cantilever-cluster-3d.html): Clustered precast brutalist concrete modules inspired by Moshe Safdie's Habitat 67 with cantilevered terraces and recessed window bays. (file: https://infinitedevices.org/assets/library/sketch/habitat-cantilever-cluster-3d.js)
 - [Safdie Stepped Ziggurat 3D](https://infinitedevices.org/library/safdie-stepped-ziggurat-3d.html): Axonometric stepped brutalist concrete ziggurat with rotated modular bays, cantilevered overhang soffits, and deep shadow pockets. (file: https://infinitedevices.org/assets/library/sketch/safdie-stepped-ziggurat-3d.js)
+- [Chandigarh Brise Soleil 3D](https://infinitedevices.org/library/chandigarh-brise-soleil-3d.html): Le Corbusier-inspired concrete brise-soleil facade with deep coffered sun-breaker grid cells, sweeping parabolic canopy roof, and shadow piers. (file: https://infinitedevices.org/assets/library/sketch/chandigarh-brise-soleil-3d.js)
+- [Alvorada Parabolic Colonnade 3D](https://infinitedevices.org/library/alvorada-parabolic-colonnade-3d.html): Oscar Niemeyer-inspired Palacio da Alvorada colonnade with sculpted inverted parabolic marble arches over a dark pool and glass louver wall. (file: https://infinitedevices.org/assets/library/sketch/alvorada-parabolic-colonnade-3d.js)
 
 ## Library: Synths
 
@@ -1170,6 +1180,8 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 - [Theremin Heterodyne Ribbon Synth](https://infinitedevices.org/library/theremin-heterodyne-ribbon-synth.html): Continuous glide heterodyne oscillator with slow-attack vocal formant filtering, expressive vibrato, and warm triode saturation. (file: https://infinitedevices.org/assets/templates/theremin-heterodyne-ribbon-synth.inf)
 - [Trautonium Subharmonic Organ Synth](https://infinitedevices.org/library/trautonium-subharmonic-organ-synth.html): Mixtur-Trautonium inspired subharmonic frequency-divider synthesizer generating f0/2, f0/3, and f0/4 sub-octaves with formant bandpass shaping and germanium soft saturation. (file: https://infinitedevices.org/assets/templates/trautonium-subharmonic-organ-synth.inf)
 - [Koto Harmonic Pluck Synth](https://infinitedevices.org/library/koto-harmonic-pluck-synth.html): Physical-inspired plucked koto string synthesizer with fast bridge-pluck transient, decaying harmonic partials, one-pole string damping, and wooden body resonance. (file: https://infinitedevices.org/assets/templates/koto-harmonic-pluck-synth.inf)
+- [Helmholtz Bowed Cello Synth](https://infinitedevices.org/library/helmholtz-bowed-cello-synth.html): Physical-inspired bowed cello synthesizer with stick-slip rosin friction excitation, harmonic string waveguide, and woody bridge/body formant resonances. (file: https://infinitedevices.org/assets/templates/helmholtz-bowed-cello-synth.inf)
+- [FM Bell Carillon Synth](https://infinitedevices.org/library/fm-bell-carillon-synth.html): Four-operator phase-modulated metallic carillon synthesizer with inharmonic partial ratios, exponential modulation index decay, and stereo chorus shimmer. (file: https://infinitedevices.org/assets/templates/fm-bell-carillon-synth.inf)
 
 ## Library: Audio Effects
 
@@ -1320,6 +1332,8 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 - [Shepard Allpass Cascade FX](https://infinitedevices.org/library/shepard-allpass-cascade-fx.html): Continuously rising quadrature allpass phaser network with cross-coupled feedback, silky notch sweep, and warm analog saturation. (file: https://infinitedevices.org/assets/templates/shepard-allpass-cascade-fx.inf)
 - [Leslie Horn Doppler FX](https://infinitedevices.org/library/leslie-horn-doppler-fx.html): Dual-rotor rotary speaker simulation splitting signal into treble horn and bass drum rotors with quadrature Doppler phase modulation and tube warmth. (file: https://infinitedevices.org/assets/templates/leslie-horn-doppler-fx.inf)
 - [Resonant Comb Matrix FX](https://infinitedevices.org/library/resonant-comb-matrix-fx.html): Four-stage staggered allpass-comb dispersion matrix with prime-ratio damping, slow LFO detune drift, and soft-clipping feedback limiter. (file: https://infinitedevices.org/assets/templates/resonant-comb-matrix-fx.inf)
+- [Tube Slew Saturator FX](https://infinitedevices.org/library/tube-slew-saturator-fx.html): Asymmetric vacuum-tube triode saturator with transformer slew-rate limiting, dynamic bias drift, and passive Baxandall warmth. (file: https://infinitedevices.org/assets/templates/tube-slew-saturator-fx.inf)
+- [BBD Ensemble Chorus FX](https://infinitedevices.org/library/bbd-ensemble-chorus-fx.html): Three-phase 120-degree LFO Bucket-Brigade Device string-ensemble chorus with staggered allpass dispersion and dark analog rolloff. (file: https://infinitedevices.org/assets/templates/bbd-ensemble-chorus-fx.inf)
 
 ## Nodes
 
@@ -1696,7 +1710,7 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 
 ## Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 169 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 171 live audio-reactive WebGL visuals, each with a copy-paste iframe
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Iridescent Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
 - [Hyperspace Tunnel](https://infinitedevices.org/embeds/hyperspace-tunnel.html): Radial stars and light streaks. The warp speeds up on the beat.
@@ -1866,3 +1880,5 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 - [Fresnel Lighthouse Caustics](https://infinitedevices.org/embeds/fresnel-lighthouse-caustics.html): Audio-reactive stepped Fresnel dioptric lighthouse optics and amber-indigo caustics.
 - [Prism Internal Refraction](https://infinitedevices.org/embeds/prism-internal-refraction.html): Audio-reactive borosilicate glass prism with total-internal-reflection beam bounces and chromatic dispersion fringes.
 - [Dichroic Lattice Caustics](https://infinitedevices.org/embeds/dichroic-lattice-caustics.html): Audio-reactive dichroic glass lattice with thin-film spectral interference and domain-warped caustic ribbons.
+- [Photoelastic Stress Fringes](https://infinitedevices.org/embeds/photoelastic-stress-fringes.html): Audio-reactive polarized-light birefringence with Michel-Levy spectral stress fringes and crossed-polarizer extinction.
+- [Rayleigh Benard Convection](https://infinitedevices.org/embeds/rayleigh-benard-convection.html): Audio-reactive Rayleigh-Benard thermal convection cells with domain-warped buoyancy plumes and heat-flux gradients.

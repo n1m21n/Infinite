@@ -712,6 +712,14 @@
   "embeds/dichroic-lattice-caustics.html": {
    "font-size": 2,
    "hex": 6
+  },
+  "embeds/photoelastic-stress-fringes.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/rayleigh-benard-convection.html": {
+   "font-size": 2,
+   "hex": 6
   }
  },
  "embeds/cyberpunk-neon-rain-reflections.html": {

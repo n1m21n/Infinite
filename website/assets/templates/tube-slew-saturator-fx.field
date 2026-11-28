@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Tube Slew Saturator FX",
+    "author": "Infinite",
+    "description": "Asymmetric vacuum-tube triode saturator with transformer slew-rate limiting, dynamic bias drift, and passive Baxandall warmth.",
+    "domain": "audio"
+  },
+  "device": {
+    "code": "param float drive = 2.4 [0.8, 5.5];\nparam float bias = 0.22 [0.0, 0.55];\nparam float slewHz = 3600.0 [800.0, 9000.0];\nparam float warmth = 0.48 [0.0, 1.0];\nparam float mix = 0.78 [0.0, 1.0];\nstate float lpSlew = 0; state float lpWarm = 0; state float dcBlock = 0; state float prevX = 0;\n\n# Transformer slew-rate limiting + asymmetric triode bias\ngSlew = clamp(2.0 * sin(3.14159265 * slewHz / sr), 0.04, 0.92);\nlpSlew = lpSlew + gSlew * (in - lpSlew);\n\nx = lpSlew * drive + bias;\ntube = x / (1.0 + abs(x * 0.92));\n\n# DC blocker after asymmetric bias\ndc = tube - prevX + 0.995 * dcBlock;\nprevX = tube;\ndcBlock = dc;\n\n# Passive low-shelf warmth\ngW = clamp(2.0 * sin(3.14159265 * 420.0 / sr), 0.01, 0.35);\nlpWarm = lpWarm + gW * (dc - lpWarm);\nshaped = dc + lpWarm * warmth * 0.65;\n\nout = (in * (1.0 - mix) + shaped * mix) * 0.55;\n",
+    "params": {
+      "drive": 2.4,
+      "bias": 0.22,
+      "slewHz": 3600.0,
+      "warmth": 0.48,
+      "mix": 0.78
+    }
+  }
+}

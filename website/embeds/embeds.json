@@ -845,6 +845,16 @@
       "slug": "dichroic-lattice-caustics",
       "title": "Dichroic Lattice Caustics",
       "description": "Audio-reactive dichroic glass lattice with thin-film spectral interference and domain-warped caustic ribbons."
+    },
+    {
+      "slug": "photoelastic-stress-fringes",
+      "title": "Photoelastic Stress Fringes",
+      "description": "Audio-reactive polarized-light birefringence with Michel-Levy spectral stress fringes and crossed-polarizer extinction."
+    },
+    {
+      "slug": "rayleigh-benard-convection",
+      "title": "Rayleigh Benard Convection",
+      "description": "Audio-reactive Rayleigh-Benard thermal convection cells with domain-warped buoyancy plumes and heat-flux gradients."
     }
   ]
 }

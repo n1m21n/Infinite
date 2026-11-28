@@ -4594,7 +4594,73 @@
         "Field Effect",
         "Audio Out"
       ]
+    },
+    {
+      "id": "helmholtz-bowed-cello-synth",
+      "name": "Helmholtz Bowed Cello Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Physical-inspired bowed cello synthesizer with stick-slip rosin friction excitation, harmonic string waveguide, and woody bridge/body formant resonances.",
+      "price": 0,
+      "preview": "assets/templates/helmholtz-bowed-cello-synth.webp",
+      "file": "assets/templates/helmholtz-bowed-cello-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "fm-bell-carillon-synth",
+      "name": "FM Bell Carillon Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Four-operator phase-modulated metallic carillon synthesizer with inharmonic partial ratios, exponential modulation index decay, and stereo chorus shimmer.",
+      "price": 0,
+      "preview": "assets/templates/fm-bell-carillon-synth.webp",
+      "file": "assets/templates/fm-bell-carillon-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "tube-slew-saturator-fx",
+      "name": "Tube Slew Saturator FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Asymmetric vacuum-tube triode saturator with transformer slew-rate limiting, dynamic bias drift, and passive Baxandall warmth.",
+      "price": 0,
+      "preview": "assets/templates/tube-slew-saturator-fx.webp",
+      "file": "assets/templates/tube-slew-saturator-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "bbd-ensemble-chorus-fx",
+      "name": "BBD Ensemble Chorus FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Three-phase 120-degree LFO Bucket-Brigade Device string-ensemble chorus with staggered allpass dispersion and dark analog rolloff.",
+      "price": 0,
+      "preview": "assets/templates/bbd-ensemble-chorus-fx.webp",
+      "file": "assets/templates/bbd-ensemble-chorus-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
     }
   ],
-  "count": 280
+  "count": 284
 }
