@@ -1,0 +1,48 @@
+{
+  "loop1_audio": {
+    "initial_reward": 0.1926,
+    "best_reward": 1.0,
+    "initial_oracle_ok": false,
+    "best_oracle_ok": true,
+    "initial_flags": [
+      "audio_clipping(peak_db=12.04)"
+    ],
+    "best_flags": [],
+    "improved": true,
+    "evals": 7,
+    "tuned_params": {
+      "gain": 0.286
+    }
+  },
+  "loop1_visual": {
+    "initial_reward": 0.0,
+    "best_reward": 0.8364,
+    "initial_oracle_ok": false,
+    "best_oracle_ok": true,
+    "initial_flags": [
+      "black_or_blown_frame(mean_luma=0.0047)",
+      "flat_frame(luma_range=0.0095)"
+    ],
+    "best_flags": [],
+    "improved": true,
+    "evals": 7,
+    "tuned_params": {
+      "gain": 0.9768
+    }
+  },
+  "loop5_record_audio": {
+    "recorded": true,
+    "code_sha256": "ff0522b0188e4a67598dfb359e9f581681d594d60eb9ce2276cc5692def37944",
+    "buffer_path": "/Users/namansoni/Infinite/worktrees/field-coder/build/field-coder/data/continual_buffer.jsonl"
+  },
+  "loop5_record_visual": {
+    "recorded": false,
+    "reason": "duplicate",
+    "code_sha256": "6f517dabd8a10bb1c0998d95a69f62aeda31cd1ecef53d2f17d85e5e1b687c98"
+  },
+  "continual_buffer_verify": {
+    "total": 2,
+    "passed": 2,
+    "failed": 0
+  }
+}

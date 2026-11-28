@@ -1,0 +1,42 @@
+{
+  "weights": 0.25,
+  "compositions": {
+    "compose_exact": {
+      "out_dir": "build/field-coder/adapters/wsp-exact",
+      "method": "compose_exact",
+      "rank": 128,
+      "scale": 1.0,
+      "num_modules": 196
+    },
+    "compose_svd": {
+      "out_dir": "build/field-coder/adapters/wsp-svd",
+      "method": "compose_svd",
+      "target_rank": 64,
+      "scale": 1.0,
+      "num_modules": 196,
+      "eckart_young_relative_frobenius_error": 0.01473618455323894,
+      "energy_retained": 0.9997828448648128,
+      "max_layer_relative_error": 0.04677147029237349
+    },
+    "compose_ties": {
+      "out_dir": "build/field-coder/adapters/wsp-ties",
+      "method": "compose_ties",
+      "density": 0.2,
+      "target_rank": 64,
+      "scale": 1.0,
+      "num_modules": 196,
+      "svd_projection_relative_error": 0.5759869742379803
+    },
+    "compose_ortho": {
+      "out_dir": "build/field-coder/adapters/wsp-ortho",
+      "method": "compose_ortho",
+      "target_rank": 64,
+      "scale": 1.0,
+      "num_modules": 196,
+      "pre_mean_abs_cosine": 0.09582400685746678,
+      "post_mean_abs_cosine": 8.488564917280256e-18,
+      "energy_retained": 0.9997911820607792,
+      "svd_projection_relative_error": 0.01445053421921847
+    }
+  }
+}

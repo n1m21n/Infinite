@@ -1,0 +1,3017 @@
+{
+ "version": "bench_v3",
+ "seed": 20261127,
+ "tasks": [
+  {
+   "id": "v3_snd_01",
+   "domain": "sound",
+   "kind": "field-synth",
+   "level": "L0",
+   "prompt": "A soft sine voice that follows the played note, quiet enough to sit under other parts.",
+   "reference": "state float ph = 0\nph = (ph + freq / sr) % 1.0\nout = sin(6.283185 * ph) * gate * 0.12\n",
+   "predicates": {
+    "audible": true,
+    "rms_range": [
+     -36,
+     -16
+    ],
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": false,
+   "want_audio": true,
+   "split": "test"
+  },
+  {
+   "id": "v3_snd_02",
+   "domain": "sound",
+   "kind": "field-synth",
+   "level": "L0",
+   "prompt": "Sub bass: a sine one octave below the incoming note.",
+   "reference": "state float ph = 0\nph = (ph + 0.5 * freq / sr) % 1.0\nout = sin(6.283185 * ph) * gate * 0.4\n",
+   "predicates": {
+    "audible": true,
+    "loudest_band_range": [
+     40,
+     220
+    ],
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": false,
+   "want_audio": true,
+   "split": "test"
+  },
+  {
+   "id": "v3_snd_03",
+   "domain": "sound",
+   "kind": "field-synth",
+   "level": "L1",
+   "prompt": "Square-wave lead with a `width` knob for pulse width, 0.1 to 0.9, starting at 0.5.",
+   "reference": "param float width = 0.5 [0.1, 0.9]\nstate float ph = 0\nph = (ph + freq / sr) % 1.0\nout = (if(ph < width, 1.0, -1.0)) * gate * 0.25\n",
+   "predicates": {
+    "audible": true,
+    "param_default": {
+     "width": 0.5
+    },
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": false,
+   "want_audio": true,
+   "split": "dev"
+  },
+  {
+   "id": "v3_snd_04",
+   "domain": "sound",
+   "kind": "field-synth",
+   "level": "L1",
+   "prompt": "Two saws, one detuned up by a `spread` amount in Hz (default 3), mixed together.",
+   "reference": "param float spread = 3 [0, 20]\nstate float a = 0\nstate float b = 0\na = (a + freq / sr) % 1.0\nb = (b + (freq + spread) / sr) % 1.0\nout = ((2.0 * a - 1.0) + (2.0 * b - 1.0)) * 0.15 * gate\n",
+   "predicates": {
+    "audible": true,
+    "param_default": {
+     "spread": 3
+    },
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": false,
+   "want_audio": true,
+   "split": "test"
+  },
+  {
+   "id": "v3_snd_05",
+   "domain": "sound",
+   "kind": "field-synth",
+   "level": "L1",
+   "prompt": "A sine that sounds one octave above the note being played.",
+   "reference": "state float ph = 0\nph = (ph + 2.0 * freq / sr) % 1.0\nout = sin(6.283185 * ph) * gate * 0.3\n",
+   "predicates": {
+    "audible": true,
+    "loudest_band_range": [
+     420,
+     1400
+    ],
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": false,
+   "want_audio": true,
+   "split": "test"
+  },
+  {
+   "id": "v3_snd_06",
+   "domain": "sound",
+   "kind": "field-synth",
+   "level": "L2",
+   "prompt": "Simple FM bell: a sine carrier modulated by a sine at 3.5 times the note, with an `index` knob (0..8, default 2.5).",
+   "reference": "param float index = 2.5 [0, 8]\nstate float pc = 0\nstate float pm = 0\npm = (pm + 3.5 * freq / sr) % 1.0\npc = (pc + freq / sr) % 1.0\nout = sin(6.283185 * pc + index * sin(6.283185 * pm)) * gate * 0.3\n",
+   "predicates": {
+    "audible": true,
+    "param_default": {
+     "index": 2.5
+    },
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": false,
+   "want_audio": true,
+   "split": "test"
+  },
+  {
+   "id": "v3_snd_07",
+   "domain": "sound",
+   "kind": "field-synth",
+   "level": "L1",
+   "prompt": "A saw voice turned right down, around -30 dB, for a quiet background layer.",
+   "reference": "state float ph = 0\nph = (ph + freq / sr) % 1.0\nout = (2.0 * ph - 1.0) * gate * 0.05\n",
+   "predicates": {
+    "audible": true,
+    "rms_range": [
+     -40,
+     -25
+    ],
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": false,
+   "want_audio": true,
+   "split": "dev"
+  },
+  {
+   "id": "v3_fx_01",
+   "domain": "sound",
+   "kind": "field-effect",
+   "level": "L0",
+   "prompt": "Turn the incoming sound down to about a quarter of its level.",
+   "reference": "out = in * 0.25\n",
+   "predicates": {
+    "audible": true,
+    "rms_range": [
+     -38,
+     -25
+    ],
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": false,
+   "want_audio": true,
+   "split": "test"
+  },
+  {
+   "id": "v3_fx_02",
+   "domain": "sound",
+   "kind": "field-effect",
+   "level": "L1",
+   "prompt": "One-pole lowpass with a `cutoff` knob in Hz (100..8000, default 600) to darken the sound.",
+   "reference": "param float cutoff = 600 [100, 8000]\nstate float z = 0\na = 1.0 - exp(-6.283185 * cutoff / sr)\nz = z + a * (in - z)\nout = z\n",
+   "predicates": {
+    "audible": true,
+    "param_default": {
+     "cutoff": 600
+    },
+    "loudest_band_range": [
+     40,
+     900
+    ],
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": false,
+   "want_audio": true,
+   "split": "dev"
+  },
+  {
+   "id": "v3_fx_03",
+   "domain": "sound",
+   "kind": "field-effect",
+   "level": "L1",
+   "prompt": "Hard clip the signal at plus or minus 0.3 after a gain of 4.",
+   "reference": "out = clamp(in * 4.0, -0.3, 0.3)\n",
+   "predicates": {
+    "audible": true,
+    "must_contain": [
+     "0.3"
+    ],
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": false,
+   "want_audio": true,
+   "split": "test"
+  },
+  {
+   "id": "v3_fx_04",
+   "domain": "sound",
+   "kind": "field-effect",
+   "level": "L1",
+   "prompt": "Tremolo: chop the volume with a sine at 8 Hz, full depth.",
+   "reference": "state float ph = 0\nph = (ph + 8.0 / sr) % 1.0\nout = in * (0.5 + 0.5 * sin(6.283185 * ph))\n",
+   "predicates": {
+    "audible": true,
+    "min_onsets": 7,
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": false,
+   "want_audio": true,
+   "split": "test"
+  },
+  {
+   "id": "v3_fx_05",
+   "domain": "sound",
+   "kind": "field-effect",
+   "level": "L2",
+   "prompt": "Short slapback echo: 90 ms delay mixed in at half level, with a dry/wet `mix` knob default 0.5.",
+   "reference": "param float mix = 0.5 [0, 1]\nwet = delay(in, 4320)\nout = in * (1.0 - mix) + wet * mix\n",
+   "predicates": {
+    "audible": true,
+    "param_default": {
+     "mix": 0.5
+    },
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": false,
+   "want_audio": true,
+   "split": "test"
+  },
+  {
+   "id": "v3_fx_06",
+   "domain": "sound",
+   "kind": "field-effect",
+   "level": "L2",
+   "prompt": "Bit crusher: quantise the signal to 8 levels per side, with a `mix` knob default 1.",
+   "reference": "param float mix = 1 [0, 1]\nwet = floor(in * 8.0) / 8.0\nout = in * (1.0 - mix) + wet * mix\n",
+   "predicates": {
+    "audible": true,
+    "param_default": {
+     "mix": 1
+    },
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": false,
+   "want_audio": true,
+   "split": "test"
+  },
+  {
+   "id": "v3_nt_01",
+   "domain": "sound",
+   "kind": "field-notes",
+   "level": "L0",
+   "prompt": "Play the root note on every beat.",
+   "reference": "if (tick(1) > 0.5) {\n  note(deg(0), 0.8, 1/2)\n}\n",
+   "predicates": {
+    "audible": true,
+    "max_onsets": 4,
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": false,
+   "want_audio": true,
+   "split": "test"
+  },
+  {
+   "id": "v3_nt_02",
+   "domain": "sound",
+   "kind": "field-notes",
+   "level": "L0",
+   "prompt": "Fast sixteenth notes on the root, medium velocity.",
+   "reference": "if (tick(1/4) > 0.5) {\n  note(deg(0), 0.6, 1/8)\n}\n",
+   "predicates": {
+    "audible": true,
+    "min_onsets": 6,
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": false,
+   "want_audio": true,
+   "split": "test"
+  },
+  {
+   "id": "v3_nt_03",
+   "domain": "sound",
+   "kind": "field-notes",
+   "level": "L1",
+   "prompt": "Walk up the scale one degree per eighth note, wrapping after 8 steps.",
+   "reference": "state float step = 0\nif (tick(1/2) > 0.5) {\n  note(deg(step), 0.8, 1/4)\n  step = (step + 1) % 8\n}\n",
+   "predicates": {
+    "audible": true,
+    "must_contain": [
+     "state"
+    ],
+    "min_onsets": 3,
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": false,
+   "want_audio": true,
+   "split": "test"
+  },
+  {
+   "id": "v3_nt_04",
+   "domain": "sound",
+   "kind": "field-notes",
+   "level": "L1",
+   "prompt": "Very soft eighth notes on the root, velocity 0.2.",
+   "reference": "if (tick(1/2) > 0.5) {\n  note(deg(0), 0.2, 1/4)\n}\n",
+   "predicates": {
+    "audible": true,
+    "rms_range": [
+     -60,
+     -33
+    ],
+    "min_onsets": 3,
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": false,
+   "want_audio": true,
+   "split": "test"
+  },
+  {
+   "id": "v3_nt_05",
+   "domain": "sound",
+   "kind": "field-notes",
+   "level": "L2",
+   "prompt": "A 3-against-8 euclidean rhythm on the root in sixteenths, with a `hits` knob (1..8, default 3).",
+   "reference": "param float hits = 3 [1, 8]\nstate float step = 0\nif (tick(1/4) > 0.5) {\n  on = floor((step + 1) * hits / 8 + 0.001) - floor(step * hits / 8 + 0.001)\n  note(deg(0), 0.9 * on, 1/8)\n  step = (step + 1) % 8\n}\n",
+   "predicates": {
+    "audible": true,
+    "param_default": {
+     "hits": 3
+    },
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": false,
+   "want_audio": true,
+   "split": "dev"
+  },
+  {
+   "id": "v3_nt_06",
+   "domain": "sound",
+   "kind": "field-notes",
+   "level": "L2",
+   "prompt": "Play a three-note chord (root, third, fifth degrees) every two beats.",
+   "reference": "if (tick(2) > 0.5) {\n  note(deg(0), 0.7, 1)\n  note(deg(2), 0.7, 1)\n  note(deg(4), 0.7, 1)\n}\n",
+   "predicates": {
+    "audible": true,
+    "max_onsets": 3,
+    "must_contain": [
+     "deg(2)",
+     "deg(4)"
+    ],
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": false,
+   "want_audio": true,
+   "split": "test"
+  },
+  {
+   "id": "v3_eq_01",
+   "domain": "sound",
+   "kind": "equation",
+   "level": "L0",
+   "prompt": "Equation for a plain triangle wave.",
+   "reference": "1 - 4*abs(x - 0.5)\n",
+   "predicates": {
+    "audible": true,
+    "must_not_contain": [
+     "out ="
+    ],
+    "contains_any": [
+     "abs",
+     "asin",
+     "acos"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": false,
+   "want_audio": true,
+   "split": "dev"
+  },
+  {
+   "id": "v3_eq_02",
+   "domain": "sound",
+   "kind": "equation",
+   "level": "L0",
+   "prompt": "Equation for a square wave.",
+   "reference": "if(x < 0.5, 1, -1)\n",
+   "predicates": {
+    "audible": true,
+    "must_not_contain": [
+     "out ="
+    ],
+    "contains_any": [
+     "if(",
+     "if (",
+     "sign(",
+     "step(",
+     "<",
+     ">",
+     "floor(",
+     "round("
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": false,
+   "want_audio": true,
+   "split": "dev"
+  },
+  {
+   "id": "v3_eq_03",
+   "domain": "sound",
+   "kind": "equation",
+   "level": "L1",
+   "prompt": "Sine plus its second harmonic at a third of the level.",
+   "reference": "sin(2*pi*x) + 0.33*sin(4*pi*x)\n",
+   "predicates": {
+    "audible": true,
+    "must_not_contain": [
+     "out ="
+    ],
+    "must_contain": [
+     "4*pi"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": false,
+   "want_audio": true,
+   "split": "test"
+  },
+  {
+   "id": "v3_eq_04",
+   "domain": "sound",
+   "kind": "equation",
+   "level": "L1",
+   "prompt": "A sine one octave up, nothing else.",
+   "reference": "sin(4*pi*x)\n",
+   "predicates": {
+    "audible": true,
+    "must_not_contain": [
+     "out ="
+    ],
+    "loudest_band_range": [
+     420,
+     1400
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": false,
+   "want_audio": true,
+   "split": "test"
+  },
+  {
+   "id": "v3_eq_05",
+   "domain": "sound",
+   "kind": "equation",
+   "level": "L1",
+   "prompt": "Additive organ: first three odd harmonics at 1, 1/3 and 1/5.",
+   "reference": "sin(2*pi*x) + sin(6*pi*x)/3 + sin(10*pi*x)/5\n",
+   "predicates": {
+    "audible": true,
+    "must_not_contain": [
+     "out ="
+    ],
+    "must_contain": [
+     "6*pi",
+     "10*pi"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": false,
+   "want_audio": true,
+   "split": "dev"
+  },
+  {
+   "id": "v3_eq_06",
+   "domain": "sound",
+   "kind": "equation",
+   "level": "L2",
+   "prompt": "A sine whose brightness is controlled by `a`: blend from pure sine at a=0 toward a saw at a=1.",
+   "reference": "(1 - a)*sin(2*pi*x) + a*(2*x - 1)\n",
+   "predicates": {
+    "audible": true,
+    "must_not_contain": [
+     "out ="
+    ],
+    "must_contain": [
+     "a"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": false,
+   "want_audio": true,
+   "split": "dev"
+  },
+  {
+   "id": "v3_px_01",
+   "domain": "visual",
+   "kind": "field-pixel",
+   "level": "L0",
+   "prompt": "Fill the screen with solid deep blue.",
+   "reference": "col = vec3(0.08, 0.18, 0.75)\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": false,
+    "hue_range": [
+     205,
+     250
+    ],
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_px_02",
+   "domain": "visual",
+   "kind": "field-pixel",
+   "level": "L0",
+   "prompt": "Dark at the bottom fading to white at the top.",
+   "reference": "col = vec3(uv.y)\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "brighter_side": "top",
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "dev"
+  },
+  {
+   "id": "v3_px_03",
+   "domain": "visual",
+   "kind": "field-pixel",
+   "level": "L0",
+   "prompt": "Bright on the left, fading to black on the right.",
+   "reference": "col = vec3(1.0 - uv.x)\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "brighter_side": "left",
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_px_04",
+   "domain": "visual",
+   "kind": "field-pixel",
+   "level": "L1",
+   "prompt": "A glowing white dot in the middle on black, round even if the frame is wide.",
+   "reference": "p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5)\nd = length(p)\ncol = vec3(smoothstep(0.25, 0.0, d))\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "center_brighter": true,
+    "max_saturation": 0.15,
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_px_05",
+   "domain": "visual",
+   "kind": "field-pixel",
+   "level": "L1",
+   "prompt": "Green and black vertical stripes, eight of them across.",
+   "reference": "s = step(0.5, fract(uv.x * 8.0))\ncol = vec3(0.1, 0.85, 0.3) * s\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "hue_range": [
+     100,
+     160
+    ],
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "dev"
+  },
+  {
+   "id": "v3_px_06",
+   "domain": "visual",
+   "kind": "field-pixel",
+   "level": "L1",
+   "prompt": "Checkerboard in orange and black, 6 squares across.",
+   "reference": "c = (floor(uv.x * 6.0) + floor(uv.y * 6.0)) % 2.0\ncol = vec3(1.0, 0.5, 0.1) * c\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "hue_range": [
+     15,
+     45
+    ],
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_px_07",
+   "domain": "visual",
+   "kind": "field-pixel",
+   "level": "L1",
+   "prompt": "Purple radial vignette: bright purple centre, dark edges.",
+   "reference": "p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5)\nv = 1.0 - smoothstep(0.1, 0.7, length(p))\ncol = vec3(0.6, 0.2, 0.9) * v\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "center_brighter": true,
+    "hue_range": [
+     260,
+     300
+    ],
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_px_08",
+   "domain": "visual",
+   "kind": "field-pixel",
+   "level": "L2",
+   "prompt": "Concentric rings in cyan that slowly move outward over time.",
+   "reference": "p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5)\nr = 0.5 + 0.5 * sin(length(p) * 40.0 - t * 3.0)\ncol = vec3(0.1, 0.8, 0.9) * r\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "hue_range": [
+     170,
+     200
+    ],
+    "motion_changes": true,
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_px_09",
+   "domain": "visual",
+   "kind": "field-pixel",
+   "level": "L2",
+   "prompt": "A `hue` knob (0..1, default 0.0 = red) that sets a flat colour at full saturation.",
+   "reference": "param float hue = 0.0 [0, 1]\nk = vec3(0.0, 0.6667, 0.3333)\nc = clamp(abs(fract(vec3(hue) + k) * 6.0 - 3.0) - 1.0, 0.0, 1.0)\ncol = c\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": false,
+    "param_default": {
+     "hue": 0.0
+    },
+    "hue_range": [
+     340,
+     20
+    ],
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "dev"
+  },
+  {
+   "id": "v3_sk_01",
+   "domain": "visual",
+   "kind": "sketch",
+   "level": "L0",
+   "prompt": "Black background with one big yellow square in the middle.",
+   "reference": "function draw(t) {\n  background(0);\n  noStroke();\n  fill(1, 0.9, 0.1);\n  rect(width * 0.3, height * 0.3, width * 0.4, height * 0.4);\n}\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "center_brighter": true,
+    "hue_range": [
+     45,
+     70
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "dev"
+  },
+  {
+   "id": "v3_sk_02",
+   "domain": "visual",
+   "kind": "sketch",
+   "level": "L0",
+   "prompt": "A small red circle near the top of the frame on black.",
+   "reference": "function draw(t) {\n  background(0);\n  noStroke();\n  fill(0.95, 0.1, 0.1);\n  circle(width / 2, height * 0.2, min(width, height) * 0.45);\n}\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "brighter_side": "top",
+    "hue_range": [
+     345,
+     15
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_sk_03",
+   "domain": "visual",
+   "kind": "sketch",
+   "level": "L1",
+   "prompt": "Ten white horizontal lines evenly spaced on black.",
+   "reference": "function draw(t) {\n  background(0);\n  stroke(1);\n  strokeWeight(3);\n  for (let k = 0; k < 10; k++) {\n    const y = (k + 0.5) * height / 10;\n    line(0, y, width, y);\n  }\n}\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "coverage_range": [
+     0.05,
+     0.5
+    ],
+    "max_coloured_fraction": 0.05
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_sk_04",
+   "domain": "visual",
+   "kind": "sketch",
+   "level": "L1",
+   "prompt": "A green circle that moves left to right across the frame over time.",
+   "reference": "function draw(t) {\n  background(0.02);\n  noStroke();\n  fill(0.2, 0.9, 0.3);\n  const x = (t * 0.4 % 1) * width;\n  circle(x, height / 2, min(width, height) * 0.4);\n}\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "motion_changes": true,
+    "hue_range": [
+     110,
+     150
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "dev"
+  },
+  {
+   "id": "v3_sk_05",
+   "domain": "visual",
+   "kind": "sketch",
+   "level": "L1",
+   "prompt": "A grid of 5 by 5 blue dots.",
+   "reference": "function draw(t) {\n  background(0);\n  noStroke();\n  fill(0.2, 0.4, 1.0);\n  for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) {\n    circle((i + 0.5) * width / 5, (j + 0.5) * height / 5, width / 10);\n  }\n}\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "hue_range": [
+     210,
+     240
+    ],
+    "coverage_range": [
+     0.15,
+     0.5
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "dev"
+  },
+  {
+   "id": "v3_sk_06",
+   "domain": "visual",
+   "kind": "sketch",
+   "level": "L2",
+   "prompt": "A ring of 12 orange circles around the centre, slowly rotating.",
+   "reference": "function draw(t) {\n  background(0);\n  noStroke();\n  fill(1, 0.55, 0.1);\n  translate(width / 2, height / 2);\n  rotate(t * 0.5);\n  for (let k = 0; k < 12; k++) {\n    const a = k * TAU / 12;\n    circle(cos(a) * width * 0.35, sin(a) * width * 0.35, width * 0.12);\n  }\n}\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "hue_range": [
+     20,
+     45
+    ],
+    "motion_changes": true
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_fm_01",
+   "domain": "visual",
+   "kind": "formula",
+   "level": "L0",
+   "prompt": "A solid teal disc of radius 0.3 on black.",
+   "reference": "float d = sdCircle(p, 0.3);\nfloat m = step(d, 0.0);\nreturn vec4(vec3(0.1, 0.7, 0.65) * m, 1.0);\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "center_brighter": true,
+    "hue_range": [
+     165,
+     185
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_fm_02",
+   "domain": "visual",
+   "kind": "formula",
+   "level": "L1",
+   "prompt": "A thin white ring of radius 0.35 on black.",
+   "reference": "float d = abs(sdCircle(p, 0.35));\nfloat m = smoothstep(0.02, 0.0, d);\nreturn vec4(vec3(m), 1.0);\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "coverage_range": [
+     0.02,
+     0.3
+    ],
+    "max_saturation": 0.15
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "dev"
+  },
+  {
+   "id": "v3_fm_03",
+   "domain": "visual",
+   "kind": "formula",
+   "level": "L1",
+   "prompt": "A horizontal gradient from magenta on the left to black on the right.",
+   "reference": "return vec4(vec3(0.9, 0.1, 0.8) * (1.0 - uv.x), 1.0);\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "brighter_side": "left",
+    "hue_range": [
+     290,
+     320
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_fm_04",
+   "domain": "visual",
+   "kind": "formula",
+   "level": "L2",
+   "prompt": "A pulsing red disc: radius breathes between 0.2 and 0.35 over time.",
+   "reference": "float r = 0.275 + 0.075 * sin(t * 2.0);\nfloat m = smoothstep(0.01, -0.01, sdCircle(p, r));\nreturn vec4(vec3(0.9, 0.1, 0.1) * m, 1.0);\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "motion_changes": true,
+    "hue_range": [
+     350,
+     10
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_fm_05",
+   "domain": "visual",
+   "kind": "formula",
+   "level": "L2",
+   "prompt": "Soft amber glow that falls off from the centre.",
+   "reference": "float g = exp(-length(p) * 4.0);\nreturn vec4(vec3(1.0, 0.7, 0.2) * g, 1.0);\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "center_brighter": true,
+    "hue_range": [
+     30,
+     50
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_fm_06",
+   "domain": "visual",
+   "kind": "formula",
+   "level": "L1",
+   "prompt": "A solid yellow square of half-width 0.25 in the centre, black around it.",
+   "reference": "vec2 q = abs(p) - vec2(0.25);\nfloat d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);\nfloat m = step(d, 0.0);\nreturn vec4(vec3(1.0, 0.9, 0.1) * m, 1.0);\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "center_brighter": true,
+    "hue_range": [
+     45,
+     70
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_fm_07",
+   "domain": "visual",
+   "kind": "formula",
+   "level": "L2",
+   "prompt": "Bright at the top of the frame fading to black at the bottom, in green.",
+   "reference": "return vec4(vec3(0.2, 0.9, 0.3) * uv.y, 1.0);\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "brighter_side": "top",
+    "hue_range": [
+     110,
+     150
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "dev"
+  },
+  {
+   "id": "v3_px_10",
+   "domain": "visual",
+   "kind": "field-pixel",
+   "level": "L0",
+   "prompt": "Make the whole frame solid red.",
+   "reference": "col = vec3(0.9, 0.05, 0.05)\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": false,
+    "hue_range": [
+     345,
+     15
+    ],
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_px_11",
+   "domain": "visual",
+   "kind": "field-pixel",
+   "level": "L1",
+   "prompt": "A red disc on the right side of the frame, black elsewhere.",
+   "reference": "p = vec2((uv.x - 0.75) * aspect, uv.y - 0.5)\ncol = vec3(0.95, 0.1, 0.1) * step(length(p), 0.18)\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "brighter_side": "right",
+    "hue_range": [
+     345,
+     15
+    ],
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_px_12",
+   "domain": "visual",
+   "kind": "field-pixel",
+   "level": "L2",
+   "prompt": "White horizontal stripes on black, with a `bands` knob for how many (2..20, default 6).",
+   "reference": "param float bands = 6 [2, 20]\ns = step(0.5, fract(uv.y * bands))\ncol = vec3(s)\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "param_default": {
+     "bands": 6
+    },
+    "max_coloured_fraction": 0.05,
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_s3_01",
+   "domain": "3d",
+   "kind": "sketch3d",
+   "level": "L0",
+   "prompt": "A single red sphere in the middle.",
+   "reference": "function draw(t) {\n  fill(0.9, 0.1, 0.1);\n  sphere(0.8, 32);\n}\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "center_brighter": true,
+    "hue_range": [
+     345,
+     15
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_s3_02",
+   "domain": "3d",
+   "kind": "sketch3d",
+   "level": "L0",
+   "prompt": "A green cube slowly spinning.",
+   "reference": "function draw(t) {\n  rotateY(t * 0.8);\n  rotateX(t * 0.3);\n  fill(0.2, 0.8, 0.3);\n  box(1, 1, 1);\n}\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "hue_range": [
+     110,
+     150
+    ],
+    "motion_changes": true
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_s3_03",
+   "domain": "3d",
+   "kind": "sketch3d",
+   "level": "L1",
+   "prompt": "Three blue boxes in a row from left to right.",
+   "reference": "function draw(t) {\n  fill(0.15, 0.35, 0.95);\n  for (let k = -1; k <= 1; k++) {\n    push();\n    translate(k * 1.2, 0, 0);\n    box(0.6, 0.6, 0.6);\n    pop();\n  }\n}\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "hue_range": [
+     210,
+     240
+    ],
+    "coverage_range": [
+     0.08,
+     0.6
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_s3_04",
+   "domain": "3d",
+   "kind": "sketch3d",
+   "level": "L1",
+   "prompt": "A yellow torus lying flat, tilted so we see it from slightly above.",
+   "reference": "function draw(t) {\n  rotateX(1.1);\n  fill(1.0, 0.85, 0.1);\n  torus(0.8, 0.25, 32, 16);\n}\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "hue_range": [
+     40,
+     65
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_s3_05",
+   "domain": "3d",
+   "kind": "sketch3d",
+   "level": "L1",
+   "prompt": "A small orange sphere sitting high in the frame, above the centre.",
+   "reference": "function draw(t) {\n  translate(0, 1.0, 0);\n  fill(1.0, 0.5, 0.1);\n  sphere(0.4, 24);\n}\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "brighter_side": "top",
+    "hue_range": [
+     15,
+     40
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_s3_06",
+   "domain": "3d",
+   "kind": "sketch3d",
+   "level": "L1",
+   "prompt": "A purple cylinder standing upright.",
+   "reference": "function draw(t) {\n  fill(0.55, 0.2, 0.85);\n  cylinder(0.4, 1.6, 32);\n}\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "hue_range": [
+     260,
+     300
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "dev"
+  },
+  {
+   "id": "v3_s3_07",
+   "domain": "3d",
+   "kind": "sketch3d",
+   "level": "L2",
+   "prompt": "A ring of 8 white spheres around the centre that rotates over time.",
+   "reference": "function draw(t) {\n  rotateZ(t * 0.6);\n  fill(0.95, 0.95, 0.95);\n  for (let k = 0; k < 8; k++) {\n    const a = k * TAU / 8;\n    push();\n    translate(cos(a) * 1.2, sin(a) * 1.2, 0);\n    sphere(0.2, 16);\n    pop();\n  }\n}\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "motion_changes": true,
+    "max_coloured_fraction": 0.06
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_s3_08",
+   "domain": "3d",
+   "kind": "sketch3d",
+   "level": "L2",
+   "prompt": "A staircase of 5 cyan boxes rising to the right.",
+   "reference": "function draw(t) {\n  fill(0.1, 0.8, 0.9);\n  for (let k = 0; k < 5; k++) {\n    push();\n    translate((k - 2) * 0.5, (k - 2) * 0.35, 0);\n    box(0.45, 0.3, 0.45);\n    pop();\n  }\n}\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "hue_range": [
+     175,
+     200
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_s3_09",
+   "domain": "3d",
+   "kind": "sketch3d",
+   "level": "L2",
+   "prompt": "A pink cone pointing up with a `height` knob (0.5..3, default 1.5).",
+   "reference": "param(\"height\", 1.5, 0.5, 3);\nfunction draw(t) {\n  fill(1.0, 0.4, 0.7);\n  cone(0.5, height, 32);\n}\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "hue_range": [
+     310,
+     345
+    ],
+    "must_contain": [
+     "param(\"height\", 1.5"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_pr_01",
+   "domain": "3d",
+   "kind": "field-primitive",
+   "level": "L0",
+   "prompt": "A flat 2 by 2 square facing the camera, coloured green.",
+   "reference": "x = (uv.x - 0.5) * 2.0\ny = (uv.y - 0.5) * 2.0\nP = vec3(x, y, 0.0)\nN = vec3(0.0, 0.0, 1.0)\nCd = vec3(0.3, 0.8, 0.35)\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "hue_range": [
+     100,
+     170
+    ],
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_pr_02",
+   "domain": "3d",
+   "kind": "field-primitive",
+   "level": "L1",
+   "prompt": "A unit sphere built from uv with outward normals, coloured red.",
+   "reference": "th = uv.x * 6.283185\nph = uv.y * 3.141593\nP = vec3(sin(ph) * cos(th), cos(ph), sin(ph) * sin(th))\nN = normalize(P)\nCd = vec3(0.9, 0.15, 0.1)\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "center_brighter": true,
+    "hue_range": [
+     350,
+     15
+    ],
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_pr_03",
+   "domain": "3d",
+   "kind": "field-primitive",
+   "level": "L1",
+   "prompt": "A vertical cylinder wall of radius 0.6 and height 1.5, blue.",
+   "reference": "a = uv.x * 6.283185\nP = vec3(0.6 * cos(a), (uv.y - 0.5) * 1.5, 0.6 * sin(a))\nN = vec3(cos(a), 0.0, sin(a))\nCd = vec3(0.2, 0.35, 0.9)\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "hue_range": [
+     215,
+     240
+    ],
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "dev"
+  },
+  {
+   "id": "v3_pr_04",
+   "domain": "3d",
+   "kind": "field-primitive",
+   "level": "L1",
+   "prompt": "A wavy sheet: a plane whose height is a sine of x, coloured orange.",
+   "reference": "x = (uv.x - 0.5) * 2.5\nz = (uv.y - 0.5) * 2.5\ny = 0.2 * sin(x * 4.0)\nP = vec3(x, y, z)\nN = normalize(vec3(-0.8 * cos(x * 4.0), 1.0, 0.0))\nCd = vec3(1.0, 0.55, 0.15)\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "hue_range": [
+     20,
+     45
+    ],
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_pr_05",
+   "domain": "3d",
+   "kind": "field-primitive",
+   "level": "L2",
+   "prompt": "A torus (ring radius 0.8, tube 0.25) from uv, gold coloured.",
+   "reference": "a = uv.x * 6.283185\nb = uv.y * 6.283185\nc = vec3(cos(a), 0.0, sin(a))\nn = vec3(cos(a) * cos(b), sin(b), sin(a) * cos(b))\nP = c * 0.8 + n * 0.25\nN = n\nCd = vec3(0.95, 0.75, 0.2)\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "hue_range": [
+     35,
+     55
+    ],
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_pr_06",
+   "domain": "3d",
+   "kind": "field-primitive",
+   "level": "L2",
+   "prompt": "A cone of height 1.5 and base radius 0.7, teal, normals pointing outward.",
+   "reference": "a = uv.x * 6.283185\nh = uv.y\nr = 0.7 * (1.0 - h)\nP = vec3(r * cos(a), h * 1.5 - 0.75, r * sin(a))\nN = normalize(vec3(cos(a) * 1.5, 0.7, sin(a) * 1.5))\nCd = vec3(0.1, 0.7, 0.65)\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "hue_range": [
+     160,
+     200
+    ],
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_pr_07",
+   "domain": "3d",
+   "kind": "field-primitive",
+   "level": "L2",
+   "prompt": "A sphere coloured by height: blue at the bottom fading to white at the top.",
+   "reference": "th = uv.x * 6.283185\nph = uv.y * 3.141593\nP = vec3(sin(ph) * cos(th), cos(ph), sin(ph) * sin(th))\nN = normalize(P)\nk = P.y * 0.5 + 0.5\nCd = mix(vec3(0.1, 0.2, 0.9), vec3(1.0, 1.0, 1.0), k)\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "brighter_side": "top",
+    "hue_range": [
+     205,
+     250
+    ],
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "dev"
+  },
+  {
+   "id": "v3_md_01",
+   "domain": "3d",
+   "kind": "field-modifier",
+   "level": "L0",
+   "prompt": "Make the whole mesh red.",
+   "reference": "Cd = vec3(0.9, 0.1, 0.1)\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "hue_range": [
+     345,
+     15
+    ],
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "dev"
+  },
+  {
+   "id": "v3_md_02",
+   "domain": "3d",
+   "kind": "field-modifier",
+   "level": "L0",
+   "prompt": "Scale the mesh up to twice its size.",
+   "reference": "P *= 2.0\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "coverage_range": [
+     0.2,
+     1.0
+    ],
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_md_03",
+   "domain": "3d",
+   "kind": "field-modifier",
+   "level": "L0",
+   "prompt": "Squash the mesh to a quarter of its height.",
+   "reference": "P.y *= 0.25\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "coverage_range": [
+     0.0,
+     0.08
+    ],
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "dev"
+  },
+  {
+   "id": "v3_md_04",
+   "domain": "3d",
+   "kind": "field-modifier",
+   "level": "L1",
+   "prompt": "Move the mesh up by 0.8 units.",
+   "reference": "P.y += 0.8\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "brighter_side": "top",
+    "coverage_range": [
+     0.06,
+     0.25
+    ],
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_md_05",
+   "domain": "3d",
+   "kind": "field-modifier",
+   "level": "L1",
+   "prompt": "Colour the mesh by height: dark at the bottom, bright yellow at the top.",
+   "reference": "k = clamp(P.y + 0.5, 0.0, 1.0)\nCd = vec3(1.0, 0.9, 0.2) * k\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "hue_range": [
+     40,
+     65
+    ],
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "dev"
+  },
+  {
+   "id": "v3_md_06",
+   "domain": "3d",
+   "kind": "field-modifier",
+   "level": "L1",
+   "prompt": "Push every point outward along its normal by 0.15.",
+   "reference": "P += N * 0.15\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "must_contain": [
+     "N"
+    ],
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_md_07",
+   "domain": "3d",
+   "kind": "field-modifier",
+   "level": "L2",
+   "prompt": "A ripple that travels over time: offset P.y by a sine of the distance from the centre minus time.",
+   "reference": "r = length(vec2(P.x, P.z))\nP.y += 0.15 * sin(r * 10.0 - t * 3.0)\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "motion_changes": true,
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "dev"
+  },
+  {
+   "id": "v3_md_08",
+   "domain": "3d",
+   "kind": "field-modifier",
+   "level": "L2",
+   "prompt": "Twist the mesh around the Y axis, more twist higher up.",
+   "reference": "a = P.y * 2.0\nc = cos(a)\ns = sin(a)\nx = P.x * c - P.z * s\nz = P.x * s + P.z * c\nP.x = x\nP.z = z\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "must_contain": [
+     "cos",
+     "sin"
+    ],
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_md_09",
+   "domain": "3d",
+   "kind": "field-modifier",
+   "level": "L2",
+   "prompt": "Colour the left half of the mesh blue and the right half orange.",
+   "reference": "Cd = if(P.x < 0.0, vec3(0.1, 0.3, 0.95), vec3(1.0, 0.5, 0.1))\n",
+   "predicates": {
+    "non_black": true,
+    "has_detail": true,
+    "must_contain": [
+     "P.x"
+    ],
+    "min_saturation": 0.05,
+    "must_not_contain": [
+     "@"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "dev"
+  },
+  {
+   "id": "v3_inf_01",
+   "domain": "graph",
+   "kind": "inf",
+   "level": "L0",
+   "prompt": "Patch: a white triangle shape shown on the output.",
+   "reference": "infinite-patch 1\nnode 1 Source Shape\n  id shape\n  i shapeType Triangle\n  c fillColor 1 1 1\nend\nnode 2 Utility Output\n  id out\nend\ncable out 0 shape\n",
+   "predicates": {
+    "non_black": true,
+    "has_nodes": [
+     "Shape",
+     "Output"
+    ],
+    "has_wire": [
+     [
+      "Shape",
+      "Output"
+     ]
+    ],
+    "param_equals": {
+     "Shape.shapeType": "Triangle"
+    }
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_inf_02",
+   "domain": "graph",
+   "kind": "inf",
+   "level": "L0",
+   "prompt": "Patch: an Oscillator playing random notes out of the speakers.",
+   "reference": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Oscillator\n  id osc\n  f volume 0.6\nend\nnode 3 Utility Audio Out\n  id spk\nend\nnote osc 0 notes\naud spk 0 osc\n",
+   "predicates": {
+    "audible": true,
+    "has_nodes": [
+     "Oscillator",
+     "Audio Out"
+    ],
+    "has_wire": [
+     [
+      "Oscillator",
+      "Audio Out"
+     ]
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": false,
+   "want_audio": true,
+   "split": "dev"
+  },
+  {
+   "id": "v3_inf_03",
+   "domain": "graph",
+   "kind": "inf",
+   "level": "L0",
+   "prompt": "Patch: Noise straight to the output, scale 12.",
+   "reference": "infinite-patch 1\nnode 1 Source Noise\n  id noise\n  f scale 12\nend\nnode 2 Utility Output\n  id out\nend\ncable out 0 noise\n",
+   "predicates": {
+    "non_black": true,
+    "has_wire": [
+     [
+      "Noise",
+      "Output"
+     ]
+    ],
+    "param_equals": {
+     "Noise.scale": 12
+    }
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_inf_04",
+   "domain": "graph",
+   "kind": "inf",
+   "level": "L1",
+   "prompt": "Patch: a blue circle with bloom on it, then the output.",
+   "reference": "infinite-patch 1\nnode 1 Source Shape\n  id shape\n  i shapeType Circle\n  c fillColor 0.2 0.4 1\nend\nnode 2 Effects bloom\n  id glow\nend\nnode 3 Utility Output\n  id out\nend\ncable glow 0 shape\ncable out 0 glow\n",
+   "predicates": {
+    "non_black": true,
+    "has_wire": [
+     [
+      "Shape",
+      "bloom"
+     ],
+     [
+      "bloom",
+      "Output"
+     ]
+    ],
+    "hue_range": [
+     205,
+     240
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_inf_05",
+   "domain": "graph",
+   "kind": "inf",
+   "level": "L1",
+   "prompt": "Patch: random notes into an Oscillator, through a Reverb with mix 0.5, to the speakers.",
+   "reference": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Oscillator\n  id osc\n  f volume 0.6\nend\nnode 3 AudioEffects Reverb\n  id verb\n  f mix 0.5\nend\nnode 4 Utility Audio Out\n  id spk\nend\nnote osc 0 notes\naud verb 0 osc\naud spk 0 verb\n",
+   "predicates": {
+    "audible": true,
+    "has_wire": [
+     [
+      "Oscillator",
+      "Reverb"
+     ],
+     [
+      "Reverb",
+      "Audio Out"
+     ]
+    ],
+    "param_equals": {
+     "Reverb.mix": 0.5
+    }
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": false,
+   "want_audio": true,
+   "split": "test"
+  },
+  {
+   "id": "v3_inf_06",
+   "domain": "graph",
+   "kind": "inf",
+   "level": "L1",
+   "prompt": "Patch: Noise through a pixelate effect with 24-pixel blocks to the output.",
+   "reference": "infinite-patch 1\nnode 1 Source Noise\n  id noise\nend\nnode 2 Effects pixelate\n  id px\n  f uBlockSize 24\nend\nnode 3 Utility Output\n  id out\nend\ncable px 0 noise\ncable out 0 px\n",
+   "predicates": {
+    "non_black": true,
+    "has_wire": [
+     [
+      "Noise",
+      "pixelate"
+     ],
+     [
+      "pixelate",
+      "Output"
+     ]
+    ],
+    "param_equals": {
+     "pixelate.uBlockSize": 24
+    }
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "dev"
+  },
+  {
+   "id": "v3_inf_07",
+   "domain": "graph",
+   "kind": "inf",
+   "level": "L1",
+   "prompt": "Patch: an orange hexagon run through a kaleidoscope with 8 segments.",
+   "reference": "infinite-patch 1\nnode 1 Source Shape\n  id shape\n  i shapeType Hexagon\n  f posX 0.35\n  c fillColor 1 0.5 0.1\nend\nnode 2 Effects kaleidoscope\n  id kal\n  f uSegments 8\nend\nnode 3 Utility Output\n  id out\nend\ncable kal 0 shape\ncable out 0 kal\n",
+   "predicates": {
+    "non_black": true,
+    "has_wire": [
+     [
+      "Shape",
+      "kaleidoscope"
+     ],
+     [
+      "kaleidoscope",
+      "Output"
+     ]
+    ],
+    "param_equals": {
+     "kaleidoscope.uSegments": 8,
+     "Shape.shapeType": "Hexagon"
+    }
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_inf_08",
+   "domain": "graph",
+   "kind": "inf",
+   "level": "L1",
+   "prompt": "Patch: the word HELLO in white text on the output.",
+   "reference": "infinite-patch 1\nnode 1 Source Text\n  id txt\n  s text HELLO\nend\nnode 2 Utility Output\n  id out\nend\ncable out 0 txt\n",
+   "predicates": {
+    "non_black": true,
+    "has_wire": [
+     [
+      "Text",
+      "Output"
+     ]
+    ],
+    "param_equals": {
+     "Text.text": "HELLO"
+    }
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_inf_09",
+   "domain": "graph",
+   "kind": "inf",
+   "level": "L1",
+   "prompt": "Patch: an Oscillator through an Audio Filter set to 400 Hz into the speakers, played by random notes.",
+   "reference": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Oscillator\n  id osc\n  f volume 0.6\nend\nnode 3 AudioEffects Audio Filter\n  id lp\n  f freq 400\nend\nnode 4 Utility Audio Out\n  id spk\nend\nnote osc 0 notes\naud lp 0 osc\naud spk 0 lp\n",
+   "predicates": {
+    "audible": true,
+    "has_wire": [
+     [
+      "Oscillator",
+      "Audio Filter"
+     ],
+     [
+      "Audio Filter",
+      "Audio Out"
+     ]
+    ],
+    "param_equals": {
+     "Audio Filter.freq": 400
+    }
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": false,
+   "want_audio": true,
+   "split": "test"
+  },
+  {
+   "id": "v3_inf_10",
+   "domain": "graph",
+   "kind": "inf",
+   "level": "L2",
+   "prompt": "Patch: blend a red square over Noise with the Blend node at mix 0.5, then output.",
+   "reference": "infinite-patch 1\nnode 1 Source Noise\n  id noise\nend\nnode 2 Source Shape\n  id sq\n  i shapeType Rectangle\n  c fillColor 1 0.1 0.1\nend\nnode 3 Compositing Blend\n  id mixer\n  f mix 0.5\nend\nnode 4 Utility Output\n  id out\nend\ncable mixer 0 noise\ncable mixer 1 sq\ncable out 0 mixer\n",
+   "predicates": {
+    "non_black": true,
+    "has_wire": [
+     [
+      "Noise",
+      "Blend"
+     ],
+     [
+      "Shape",
+      "Blend"
+     ],
+     [
+      "Blend",
+      "Output"
+     ]
+    ],
+    "param_equals": {
+     "Blend.mix": 0.5
+    }
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "dev"
+  },
+  {
+   "id": "v3_inf_11",
+   "domain": "graph",
+   "kind": "inf",
+   "level": "L2",
+   "prompt": "Patch: a shape whose width is moved by an LFO, then output.",
+   "reference": "infinite-patch 1\nnode 1 Modulators LFO\n  id lfo\nend\nnode 2 Source Shape\n  id shape\n  c fillColor 1 1 1\nend\nnode 3 Utility Output\n  id out\nend\ncable out 0 shape\nmod shape sizeX lfo 0 0 1 0.5\n",
+   "predicates": {
+    "non_black": true,
+    "has_nodes": [
+     "LFO",
+     "Shape",
+     "Output"
+    ],
+    "must_contain": [
+     "mod "
+    ],
+    "contains_any": [
+     "sizeX",
+     "width"
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_inf_12",
+   "domain": "graph",
+   "kind": "inf",
+   "level": "L2",
+   "prompt": "Patch: a sphere with a red material rendered by Render 3D to the output.",
+   "reference": "infinite-patch 1\nnode 1 3D Sphere\n  id ball\nend\nnode 2 3D Material\n  id mat\n  c color 0.9 0.1 0.1\nend\nnode 3 3D Render 3D\n  id view\nend\nnode 4 Utility Output\n  id out\nend\ngeo mat 0 ball\ngeo view 0 mat\ncable out 0 view\n",
+   "predicates": {
+    "non_black": true,
+    "has_wire": [
+     [
+      "Sphere",
+      "Material"
+     ],
+     [
+      "Material",
+      "Render 3D"
+     ],
+     [
+      "Render 3D",
+      "Output"
+     ]
+    ],
+    "hue_range": [
+     345,
+     20
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_inf_13",
+   "domain": "graph",
+   "kind": "inf",
+   "level": "L2",
+   "prompt": "Patch: Noise, then threshold at 0.5, then invert, to the output.",
+   "reference": "infinite-patch 1\nnode 1 Source Noise\n  id noise\nend\nnode 2 Compositing threshold\n  id th\n  f uThreshold 0.5\nend\nnode 3 Compositing invert\n  id inv\nend\nnode 4 Utility Output\n  id out\nend\ncable th 0 noise\ncable inv 0 th\ncable out 0 inv\n",
+   "predicates": {
+    "non_black": true,
+    "has_wire": [
+     [
+      "Noise",
+      "threshold"
+     ],
+     [
+      "threshold",
+      "invert"
+     ],
+     [
+      "invert",
+      "Output"
+     ]
+    ]
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_inf_14",
+   "domain": "graph",
+   "kind": "inf",
+   "level": "L2",
+   "prompt": "Patch: random notes into an Oscillator, then a Delay with feedback 50 and a Reverb, to the speakers.",
+   "reference": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Oscillator\n  id osc\n  f volume 0.6\nend\nnode 3 AudioEffects Delay\n  id dly\n  f feedback 50\nend\nnode 4 AudioEffects Reverb\n  id verb\nend\nnode 5 Utility Audio Out\n  id spk\nend\nnote osc 0 notes\naud dly 0 osc\naud verb 0 dly\naud spk 0 verb\n",
+   "predicates": {
+    "audible": true,
+    "has_wire": [
+     [
+      "Oscillator",
+      "Delay"
+     ],
+     [
+      "Delay",
+      "Reverb"
+     ],
+     [
+      "Reverb",
+      "Audio Out"
+     ]
+    ],
+    "param_equals": {
+     "Delay.feedback": 50
+    }
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": false,
+   "want_audio": true,
+   "split": "test"
+  },
+  {
+   "id": "v3_inf_15",
+   "domain": "graph",
+   "kind": "inf",
+   "level": "L2",
+   "prompt": "Patch: a green circle through halftone with scale 40, then output.",
+   "reference": "infinite-patch 1\nnode 1 Source Shape\n  id shape\n  i shapeType Circle\n  f size 0.6\n  c fillColor 0.2 0.9 0.3\nend\nnode 2 Effects halftone\n  id ht\n  f uScale 40\nend\nnode 3 Utility Output\n  id out\nend\ncable ht 0 shape\ncable out 0 ht\n",
+   "predicates": {
+    "non_black": true,
+    "has_wire": [
+     [
+      "Shape",
+      "halftone"
+     ],
+     [
+      "halftone",
+      "Output"
+     ]
+    ],
+    "param_equals": {
+     "halftone.uScale": 40
+    }
+   },
+   "start_patch": null,
+   "source": "docs",
+   "context": null,
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_pp_01",
+   "domain": "graph",
+   "kind": "propose",
+   "level": "L0",
+   "prompt": "Make the shape green.",
+   "reference": "[{\"method\": \"set\", \"params\": {\"node\": \"shape\", \"key\": \"fillColor\", \"value\": [0.2, 0.9, 0.3]}}]\n",
+   "predicates": {
+    "non_black": true,
+    "hue_range": [
+     110,
+     150
+    ]
+   },
+   "start_patch": "infinite-patch 1\nnode 1 Source Shape\n  id shape\n  i shapeType Circle\n  f size 0.4\n  c fillColor 0.9 0.4 0.2\nend\nnode 2 Utility Output\n  id out\nend\ncable out 0 shape\n",
+   "source": "docs",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source Shape\n  id shape\n  i shapeType Circle\n  f size 0.4\n  c fillColor 0.9 0.4 0.2\nend\nnode 2 Utility Output\n  id out\nend\ncable out 0 shape\n"
+   },
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_pp_02",
+   "domain": "graph",
+   "kind": "propose",
+   "level": "L0",
+   "prompt": "Make the shape bigger, size 0.7.",
+   "reference": "[{\"method\": \"set\", \"params\": {\"node\": \"shape\", \"key\": \"size\", \"value\": 0.7}}]\n",
+   "predicates": {
+    "non_black": true,
+    "param_equals": {
+     "shape.size": 0.7
+    }
+   },
+   "start_patch": "infinite-patch 1\nnode 1 Source Shape\n  id shape\n  i shapeType Circle\n  f size 0.4\n  c fillColor 0.9 0.4 0.2\nend\nnode 2 Utility Output\n  id out\nend\ncable out 0 shape\n",
+   "source": "docs",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source Shape\n  id shape\n  i shapeType Circle\n  f size 0.4\n  c fillColor 0.9 0.4 0.2\nend\nnode 2 Utility Output\n  id out\nend\ncable out 0 shape\n"
+   },
+   "want_render": true,
+   "want_audio": false,
+   "split": "dev"
+  },
+  {
+   "id": "v3_pp_03",
+   "domain": "graph",
+   "kind": "propose",
+   "level": "L1",
+   "prompt": "Add a gaussian blur between the shape and the output.",
+   "reference": "[{\"method\": \"add\", \"params\": {\"type\": \"gaussianblur\", \"id\": \"blur\"}}, {\"method\": \"connect\", \"params\": {\"src\": \"shape\", \"dst\": \"blur\", \"dst_slot\": \"0\"}}, {\"method\": \"connect\", \"params\": {\"src\": \"blur\", \"dst\": \"out\", \"dst_slot\": \"0\"}}]\n",
+   "predicates": {
+    "non_black": true,
+    "has_wire": [
+     [
+      "Shape",
+      "gaussianblur"
+     ],
+     [
+      "gaussianblur",
+      "Output"
+     ]
+    ]
+   },
+   "start_patch": "infinite-patch 1\nnode 1 Source Shape\n  id shape\n  i shapeType Circle\n  f size 0.4\n  c fillColor 0.9 0.4 0.2\nend\nnode 2 Utility Output\n  id out\nend\ncable out 0 shape\n",
+   "source": "docs",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source Shape\n  id shape\n  i shapeType Circle\n  f size 0.4\n  c fillColor 0.9 0.4 0.2\nend\nnode 2 Utility Output\n  id out\nend\ncable out 0 shape\n"
+   },
+   "want_render": true,
+   "want_audio": false,
+   "split": "dev"
+  },
+  {
+   "id": "v3_pp_04",
+   "domain": "graph",
+   "kind": "propose",
+   "level": "L1",
+   "prompt": "Put a Reverb between the oscillator and the speakers.",
+   "reference": "[{\"method\": \"add\", \"params\": {\"type\": \"Reverb\", \"id\": \"verb\"}}, {\"method\": \"connect\", \"params\": {\"src\": \"osc\", \"dst\": \"verb\", \"dst_slot\": \"0\"}}, {\"method\": \"connect\", \"params\": {\"src\": \"verb\", \"dst\": \"spk\", \"dst_slot\": \"0\"}}]\n",
+   "predicates": {
+    "audible": true,
+    "has_wire": [
+     [
+      "Oscillator",
+      "Reverb"
+     ],
+     [
+      "Reverb",
+      "Audio Out"
+     ]
+    ]
+   },
+   "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Oscillator\n  id osc\n  f volume 0.6\nend\nnode 3 Utility Audio Out\n  id spk\nend\nnote osc 0 notes\naud spk 0 osc\n",
+   "source": "docs",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Oscillator\n  id osc\n  f volume 0.6\nend\nnode 3 Utility Audio Out\n  id spk\nend\nnote osc 0 notes\naud spk 0 osc\n"
+   },
+   "want_render": false,
+   "want_audio": true,
+   "split": "test"
+  },
+  {
+   "id": "v3_pp_05",
+   "domain": "graph",
+   "kind": "propose",
+   "level": "L1",
+   "prompt": "Blur more: set the blur radius to 10.",
+   "reference": "[{\"method\": \"set\", \"params\": {\"node\": \"blur\", \"key\": \"uRadius\", \"value\": 10}}]\n",
+   "predicates": {
+    "non_black": true,
+    "param_equals": {
+     "blur.uRadius": 10
+    }
+   },
+   "start_patch": "infinite-patch 1\nnode 1 Source Noise\n  id noise\n  f scale 6\nend\nnode 2 Effects gaussianblur\n  id blur\n  f uRadius 2\nend\nnode 3 Utility Output\n  id out\nend\ncable blur 0 noise\ncable out 0 blur\n",
+   "source": "docs",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source Noise\n  id noise\n  f scale 6\nend\nnode 2 Effects gaussianblur\n  id blur\n  f uRadius 2\nend\nnode 3 Utility Output\n  id out\nend\ncable blur 0 noise\ncable out 0 blur\n"
+   },
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_pp_06",
+   "domain": "graph",
+   "kind": "propose",
+   "level": "L1",
+   "prompt": "Turn the oscillator down to volume 0.2.",
+   "reference": "[{\"method\": \"set\", \"params\": {\"node\": \"osc\", \"key\": \"volume\", \"value\": 0.2}}]\n",
+   "predicates": {
+    "audible": true,
+    "param_equals": {
+     "osc.volume": 0.2
+    }
+   },
+   "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Oscillator\n  id osc\n  f volume 0.6\nend\nnode 3 Utility Audio Out\n  id spk\nend\nnote osc 0 notes\naud spk 0 osc\n",
+   "source": "docs",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Oscillator\n  id osc\n  f volume 0.6\nend\nnode 3 Utility Audio Out\n  id spk\nend\nnote osc 0 notes\naud spk 0 osc\n"
+   },
+   "want_render": false,
+   "want_audio": true,
+   "split": "dev"
+  },
+  {
+   "id": "v3_pp_07",
+   "domain": "graph",
+   "kind": "propose",
+   "level": "L2",
+   "prompt": "Replace the blur with a pixelate effect (block size 16).",
+   "reference": "[{\"method\": \"remove\", \"params\": {\"node\": \"blur\"}}, {\"method\": \"add\", \"params\": {\"type\": \"pixelate\", \"id\": \"px\", \"params\": {\"uBlockSize\": 16}}}, {\"method\": \"connect\", \"params\": {\"src\": \"noise\", \"dst\": \"px\", \"dst_slot\": \"0\"}}, {\"method\": \"connect\", \"params\": {\"src\": \"px\", \"dst\": \"out\", \"dst_slot\": \"0\"}}]\n",
+   "predicates": {
+    "non_black": true,
+    "has_wire": [
+     [
+      "Noise",
+      "pixelate"
+     ],
+     [
+      "pixelate",
+      "Output"
+     ]
+    ],
+    "param_equals": {
+     "pixelate.uBlockSize": 16
+    }
+   },
+   "start_patch": "infinite-patch 1\nnode 1 Source Noise\n  id noise\n  f scale 6\nend\nnode 2 Effects gaussianblur\n  id blur\n  f uRadius 2\nend\nnode 3 Utility Output\n  id out\nend\ncable blur 0 noise\ncable out 0 blur\n",
+   "source": "docs",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source Noise\n  id noise\n  f scale 6\nend\nnode 2 Effects gaussianblur\n  id blur\n  f uRadius 2\nend\nnode 3 Utility Output\n  id out\nend\ncable blur 0 noise\ncable out 0 blur\n"
+   },
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_pp_08",
+   "domain": "graph",
+   "kind": "propose",
+   "level": "L2",
+   "prompt": "Add a Delay after the oscillator and then a Reverb after the delay, before the speakers.",
+   "reference": "[{\"method\": \"add\", \"params\": {\"type\": \"Delay\", \"id\": \"dly\"}}, {\"method\": \"add\", \"params\": {\"type\": \"Reverb\", \"id\": \"verb\"}}, {\"method\": \"connect\", \"params\": {\"src\": \"osc\", \"dst\": \"dly\", \"dst_slot\": \"0\"}}, {\"method\": \"connect\", \"params\": {\"src\": \"dly\", \"dst\": \"verb\", \"dst_slot\": \"0\"}}, {\"method\": \"connect\", \"params\": {\"src\": \"verb\", \"dst\": \"spk\", \"dst_slot\": \"0\"}}]\n",
+   "predicates": {
+    "audible": true,
+    "has_wire": [
+     [
+      "Oscillator",
+      "Delay"
+     ],
+     [
+      "Delay",
+      "Reverb"
+     ],
+     [
+      "Reverb",
+      "Audio Out"
+     ]
+    ]
+   },
+   "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Oscillator\n  id osc\n  f volume 0.6\nend\nnode 3 Utility Audio Out\n  id spk\nend\nnote osc 0 notes\naud spk 0 osc\n",
+   "source": "docs",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Oscillator\n  id osc\n  f volume 0.6\nend\nnode 3 Utility Audio Out\n  id spk\nend\nnote osc 0 notes\naud spk 0 osc\n"
+   },
+   "want_render": false,
+   "want_audio": true,
+   "split": "dev"
+  },
+  {
+   "id": "v3_pp_09",
+   "domain": "graph",
+   "kind": "propose",
+   "level": "L2",
+   "prompt": "Make the shape a star and move it to the left side of the frame.",
+   "reference": "[{\"method\": \"set\", \"params\": {\"node\": \"shape\", \"key\": \"shapeType\", \"value\": \"Star\"}}, {\"method\": \"set\", \"params\": {\"node\": \"shape\", \"key\": \"posX\", \"value\": 0.25}}]\n",
+   "predicates": {
+    "non_black": true,
+    "param_equals": {
+     "shape.shapeType": "Star"
+    },
+    "brighter_side": "left"
+   },
+   "start_patch": "infinite-patch 1\nnode 1 Source Shape\n  id shape\n  i shapeType Circle\n  f size 0.4\n  c fillColor 0.9 0.4 0.2\nend\nnode 2 Utility Output\n  id out\nend\ncable out 0 shape\n",
+   "source": "docs",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source Shape\n  id shape\n  i shapeType Circle\n  f size 0.4\n  c fillColor 0.9 0.4 0.2\nend\nnode 2 Utility Output\n  id out\nend\ncable out 0 shape\n"
+   },
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_pp_10",
+   "domain": "graph",
+   "kind": "propose",
+   "level": "L2",
+   "prompt": "Add an invert after the blur so the picture is negative.",
+   "reference": "[{\"method\": \"add\", \"params\": {\"type\": \"invert\", \"id\": \"inv\"}}, {\"method\": \"connect\", \"params\": {\"src\": \"blur\", \"dst\": \"inv\", \"dst_slot\": \"0\"}}, {\"method\": \"connect\", \"params\": {\"src\": \"inv\", \"dst\": \"out\", \"dst_slot\": \"0\"}}]\n",
+   "predicates": {
+    "non_black": true,
+    "has_wire": [
+     [
+      "gaussianblur",
+      "invert"
+     ],
+     [
+      "invert",
+      "Output"
+     ]
+    ]
+   },
+   "start_patch": "infinite-patch 1\nnode 1 Source Noise\n  id noise\n  f scale 6\nend\nnode 2 Effects gaussianblur\n  id blur\n  f uRadius 2\nend\nnode 3 Utility Output\n  id out\nend\ncable blur 0 noise\ncable out 0 blur\n",
+   "source": "docs",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source Noise\n  id noise\n  f scale 6\nend\nnode 2 Effects gaussianblur\n  id blur\n  f uRadius 2\nend\nnode 3 Utility Output\n  id out\nend\ncable blur 0 noise\ncable out 0 blur\n"
+   },
+   "want_render": true,
+   "want_audio": false,
+   "split": "dev"
+  },
+  {
+   "id": "v3_re_01",
+   "domain": "real",
+   "kind": "propose",
+   "level": "L0",
+   "prompt": "In my threshold patch, lower the threshold to 0.15 so more of the noise shows.",
+   "reference": "[{\"method\": \"set\", \"params\": {\"node\": \"th\", \"key\": \"uThreshold\", \"value\": 0.15}}]\n",
+   "predicates": {
+    "non_black": true,
+    "param_equals": {
+     "th.uThreshold": 0.15
+    }
+   },
+   "start_patch": "infinite-patch 1\nnode 1 Source Noise\n  id src\n  f scale 4\nend\nnode 2 Compositing threshold\n  id th\n  f uThreshold 0.248358339\nend\nnode 3 Compositing invert\n  id inv\nend\nnode 4 Effects bloom\n  id glow\n  f uThreshold 0.516157269\n  f uIntensity 0\nend\nnode 5 Compositing gradientmap\n  id grad\n  c uShadowColor 0.32235688 0.0793300569 0.808411241\n  c uHighlightColor 0.399999976 1 0.495327115\n  f uMix 0.558671832\nend\nnode 6 Utility Output\n  id out\nend\ncable th 0 src\ncable inv 0 th\ncable glow 0 inv\ncable grad 0 glow\ncable out 0 grad\n",
+   "source": "owner:nov15",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source Noise\n  id src\n  f scale 4\nend\nnode 2 Compositing threshold\n  id th\n  f uThreshold 0.248358339\nend\nnode 3 Compositing invert\n  id inv\nend\nnode 4 Effects bloom\n  id glow\n  f uThreshold 0.516157269\n  f uIntensity 0\nend\nnode 5 Compositing gradientmap\n  id grad\n  c uShadowColor 0.32235688 0.0793300569 0.808411241\n  c uHighlightColor 0.399999976 1 0.495327115\n  f uMix 0.558671832\nend\nnode 6 Utility Output\n  id out\nend\ncable th 0 src\ncable inv 0 th\ncable glow 0 inv\ncable grad 0 glow\ncable out 0 grad\n"
+   },
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_re_02",
+   "domain": "real",
+   "kind": "propose",
+   "level": "L1",
+   "prompt": "Turn the bloom on: intensity 1.5.",
+   "reference": "[{\"method\": \"set\", \"params\": {\"node\": \"glow\", \"key\": \"uIntensity\", \"value\": 1.5}}]\n",
+   "predicates": {
+    "non_black": true,
+    "param_equals": {
+     "glow.uIntensity": 1.5
+    }
+   },
+   "start_patch": "infinite-patch 1\nnode 1 Source Noise\n  id src\n  f scale 4\nend\nnode 2 Compositing threshold\n  id th\n  f uThreshold 0.248358339\nend\nnode 3 Compositing invert\n  id inv\nend\nnode 4 Effects bloom\n  id glow\n  f uThreshold 0.516157269\n  f uIntensity 0\nend\nnode 5 Compositing gradientmap\n  id grad\n  c uShadowColor 0.32235688 0.0793300569 0.808411241\n  c uHighlightColor 0.399999976 1 0.495327115\n  f uMix 0.558671832\nend\nnode 6 Utility Output\n  id out\nend\ncable th 0 src\ncable inv 0 th\ncable glow 0 inv\ncable grad 0 glow\ncable out 0 grad\n",
+   "source": "owner:nov15",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source Noise\n  id src\n  f scale 4\nend\nnode 2 Compositing threshold\n  id th\n  f uThreshold 0.248358339\nend\nnode 3 Compositing invert\n  id inv\nend\nnode 4 Effects bloom\n  id glow\n  f uThreshold 0.516157269\n  f uIntensity 0\nend\nnode 5 Compositing gradientmap\n  id grad\n  c uShadowColor 0.32235688 0.0793300569 0.808411241\n  c uHighlightColor 0.399999976 1 0.495327115\n  f uMix 0.558671832\nend\nnode 6 Utility Output\n  id out\nend\ncable th 0 src\ncable inv 0 th\ncable glow 0 inv\ncable grad 0 glow\ncable out 0 grad\n"
+   },
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_re_03",
+   "domain": "real",
+   "kind": "propose",
+   "level": "L1",
+   "prompt": "Make the gradient map fully applied (mix 1) and change the highlight to warm orange.",
+   "reference": "[{\"method\": \"set\", \"params\": {\"node\": \"grad\", \"key\": \"uMix\", \"value\": 1}}, {\"method\": \"set\", \"params\": {\"node\": \"grad\", \"key\": \"uHighlightColor\", \"value\": [1.0, 0.55, 0.15]}}]\n",
+   "predicates": {
+    "non_black": true,
+    "param_equals": {
+     "grad.uMix": 1,
+     "grad.uHighlightColor": [
+      1.0,
+      0.55,
+      0.15
+     ]
+    },
+    "param_tol": 0.02
+   },
+   "start_patch": "infinite-patch 1\nnode 1 Source Noise\n  id src\n  f scale 4\nend\nnode 2 Compositing threshold\n  id th\n  f uThreshold 0.248358339\nend\nnode 3 Compositing invert\n  id inv\nend\nnode 4 Effects bloom\n  id glow\n  f uThreshold 0.516157269\n  f uIntensity 0\nend\nnode 5 Compositing gradientmap\n  id grad\n  c uShadowColor 0.32235688 0.0793300569 0.808411241\n  c uHighlightColor 0.399999976 1 0.495327115\n  f uMix 0.558671832\nend\nnode 6 Utility Output\n  id out\nend\ncable th 0 src\ncable inv 0 th\ncable glow 0 inv\ncable grad 0 glow\ncable out 0 grad\n",
+   "source": "owner:nov15",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source Noise\n  id src\n  f scale 4\nend\nnode 2 Compositing threshold\n  id th\n  f uThreshold 0.248358339\nend\nnode 3 Compositing invert\n  id inv\nend\nnode 4 Effects bloom\n  id glow\n  f uThreshold 0.516157269\n  f uIntensity 0\nend\nnode 5 Compositing gradientmap\n  id grad\n  c uShadowColor 0.32235688 0.0793300569 0.808411241\n  c uHighlightColor 0.399999976 1 0.495327115\n  f uMix 0.558671832\nend\nnode 6 Utility Output\n  id out\nend\ncable th 0 src\ncable inv 0 th\ncable glow 0 inv\ncable grad 0 glow\ncable out 0 grad\n"
+   },
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_re_04",
+   "domain": "real",
+   "kind": "propose",
+   "level": "L2",
+   "prompt": "Take the invert out of the chain; threshold should feed the bloom directly.",
+   "reference": "[{\"method\": \"remove\", \"params\": {\"node\": \"inv\"}}, {\"method\": \"connect\", \"params\": {\"src\": \"th\", \"dst\": \"glow\", \"dst_slot\": \"0\"}}]\n",
+   "predicates": {
+    "non_black": true,
+    "has_wire": [
+     [
+      "threshold",
+      "bloom"
+     ]
+    ],
+    "node_count_max": 5
+   },
+   "start_patch": "infinite-patch 1\nnode 1 Source Noise\n  id src\n  f scale 4\nend\nnode 2 Compositing threshold\n  id th\n  f uThreshold 0.248358339\nend\nnode 3 Compositing invert\n  id inv\nend\nnode 4 Effects bloom\n  id glow\n  f uThreshold 0.516157269\n  f uIntensity 0\nend\nnode 5 Compositing gradientmap\n  id grad\n  c uShadowColor 0.32235688 0.0793300569 0.808411241\n  c uHighlightColor 0.399999976 1 0.495327115\n  f uMix 0.558671832\nend\nnode 6 Utility Output\n  id out\nend\ncable th 0 src\ncable inv 0 th\ncable glow 0 inv\ncable grad 0 glow\ncable out 0 grad\n",
+   "source": "owner:nov15",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source Noise\n  id src\n  f scale 4\nend\nnode 2 Compositing threshold\n  id th\n  f uThreshold 0.248358339\nend\nnode 3 Compositing invert\n  id inv\nend\nnode 4 Effects bloom\n  id glow\n  f uThreshold 0.516157269\n  f uIntensity 0\nend\nnode 5 Compositing gradientmap\n  id grad\n  c uShadowColor 0.32235688 0.0793300569 0.808411241\n  c uHighlightColor 0.399999976 1 0.495327115\n  f uMix 0.558671832\nend\nnode 6 Utility Output\n  id out\nend\ncable th 0 src\ncable inv 0 th\ncable glow 0 inv\ncable grad 0 glow\ncable out 0 grad\n"
+   },
+   "want_render": true,
+   "want_audio": false,
+   "split": "dev"
+  },
+  {
+   "id": "v3_re_05",
+   "domain": "real",
+   "kind": "propose",
+   "level": "L0",
+   "prompt": "Fewer dither levels: set levels to 2.",
+   "reference": "[{\"method\": \"set\", \"params\": {\"node\": \"dith\", \"key\": \"uLevels\", \"value\": 2}}]\n",
+   "predicates": {
+    "non_black": true,
+    "param_equals": {
+     "dith.uLevels": 2
+    }
+   },
+   "start_patch": "infinite-patch 1\nnode 1 Source Shape\n  id flower\n  i shapeType Star\n  f size 0.6\n  c fillColor 0.35 0.45 0.95\nend\nnode 2 Effects lensdistortion\n  id lens\n  f uBarrel -0.184678048\n  f uChroma 2.75963283\nend\nnode 3 Compositing dither\n  id dith\n  f uMode 3\n  f uLevels 2.62907505\nend\nnode 4 Utility Output\n  id out\nend\ncable lens 0 flower\ncable dith 0 lens\ncable out 0 dith\n",
+   "source": "owner:nov15",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source Shape\n  id flower\n  i shapeType Star\n  f size 0.6\n  c fillColor 0.35 0.45 0.95\nend\nnode 2 Effects lensdistortion\n  id lens\n  f uBarrel -0.184678048\n  f uChroma 2.75963283\nend\nnode 3 Compositing dither\n  id dith\n  f uMode 3\n  f uLevels 2.62907505\nend\nnode 4 Utility Output\n  id out\nend\ncable lens 0 flower\ncable dith 0 lens\ncable out 0 dith\n"
+   },
+   "want_render": true,
+   "want_audio": false,
+   "split": "dev"
+  },
+  {
+   "id": "v3_re_06",
+   "domain": "real",
+   "kind": "propose",
+   "level": "L1",
+   "prompt": "Remove the chromatic fringe from the lens distortion (chroma 0) but keep the barrel.",
+   "reference": "[{\"method\": \"set\", \"params\": {\"node\": \"lens\", \"key\": \"uChroma\", \"value\": 0}}]\n",
+   "predicates": {
+    "non_black": true,
+    "param_equals": {
+     "lens.uChroma": 0,
+     "lens.uBarrel": -0.184678048
+    }
+   },
+   "start_patch": "infinite-patch 1\nnode 1 Source Shape\n  id flower\n  i shapeType Star\n  f size 0.6\n  c fillColor 0.35 0.45 0.95\nend\nnode 2 Effects lensdistortion\n  id lens\n  f uBarrel -0.184678048\n  f uChroma 2.75963283\nend\nnode 3 Compositing dither\n  id dith\n  f uMode 3\n  f uLevels 2.62907505\nend\nnode 4 Utility Output\n  id out\nend\ncable lens 0 flower\ncable dith 0 lens\ncable out 0 dith\n",
+   "source": "owner:nov15",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source Shape\n  id flower\n  i shapeType Star\n  f size 0.6\n  c fillColor 0.35 0.45 0.95\nend\nnode 2 Effects lensdistortion\n  id lens\n  f uBarrel -0.184678048\n  f uChroma 2.75963283\nend\nnode 3 Compositing dither\n  id dith\n  f uMode 3\n  f uLevels 2.62907505\nend\nnode 4 Utility Output\n  id out\nend\ncable lens 0 flower\ncable dith 0 lens\ncable out 0 dith\n"
+   },
+   "want_render": true,
+   "want_audio": false,
+   "split": "dev"
+  },
+  {
+   "id": "v3_re_07",
+   "domain": "real",
+   "kind": "propose",
+   "level": "L1",
+   "prompt": "Make the star red.",
+   "reference": "[{\"method\": \"set\", \"params\": {\"node\": \"flower\", \"key\": \"fillColor\", \"value\": [0.9, 0.1, 0.1]}}]\n",
+   "predicates": {
+    "non_black": true,
+    "hue_range": [
+     340,
+     20
+    ]
+   },
+   "start_patch": "infinite-patch 1\nnode 1 Source Shape\n  id flower\n  i shapeType Star\n  f size 0.6\n  c fillColor 0.35 0.45 0.95\nend\nnode 2 Effects lensdistortion\n  id lens\n  f uBarrel -0.184678048\n  f uChroma 2.75963283\nend\nnode 3 Compositing dither\n  id dith\n  f uMode 3\n  f uLevels 2.62907505\nend\nnode 4 Utility Output\n  id out\nend\ncable lens 0 flower\ncable dith 0 lens\ncable out 0 dith\n",
+   "source": "owner:nov15",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source Shape\n  id flower\n  i shapeType Star\n  f size 0.6\n  c fillColor 0.35 0.45 0.95\nend\nnode 2 Effects lensdistortion\n  id lens\n  f uBarrel -0.184678048\n  f uChroma 2.75963283\nend\nnode 3 Compositing dither\n  id dith\n  f uMode 3\n  f uLevels 2.62907505\nend\nnode 4 Utility Output\n  id out\nend\ncable lens 0 flower\ncable dith 0 lens\ncable out 0 dith\n"
+   },
+   "want_render": true,
+   "want_audio": false,
+   "split": "dev"
+  },
+  {
+   "id": "v3_re_08",
+   "domain": "real",
+   "kind": "propose",
+   "level": "L2",
+   "prompt": "Add a kaleidoscope with 6 segments right after the star, before the lens.",
+   "reference": "[{\"method\": \"add\", \"params\": {\"type\": \"kaleidoscope\", \"id\": \"kal\", \"params\": {\"uSegments\": 6}}}, {\"method\": \"connect\", \"params\": {\"src\": \"flower\", \"dst\": \"kal\", \"dst_slot\": \"0\"}}, {\"method\": \"connect\", \"params\": {\"src\": \"kal\", \"dst\": \"lens\", \"dst_slot\": \"0\"}}]\n",
+   "predicates": {
+    "non_black": true,
+    "has_wire": [
+     [
+      "Shape",
+      "kaleidoscope"
+     ],
+     [
+      "kaleidoscope",
+      "lensdistortion"
+     ]
+    ],
+    "param_equals": {
+     "kaleidoscope.uSegments": 6
+    }
+   },
+   "start_patch": "infinite-patch 1\nnode 1 Source Shape\n  id flower\n  i shapeType Star\n  f size 0.6\n  c fillColor 0.35 0.45 0.95\nend\nnode 2 Effects lensdistortion\n  id lens\n  f uBarrel -0.184678048\n  f uChroma 2.75963283\nend\nnode 3 Compositing dither\n  id dith\n  f uMode 3\n  f uLevels 2.62907505\nend\nnode 4 Utility Output\n  id out\nend\ncable lens 0 flower\ncable dith 0 lens\ncable out 0 dith\n",
+   "source": "owner:nov15",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source Shape\n  id flower\n  i shapeType Star\n  f size 0.6\n  c fillColor 0.35 0.45 0.95\nend\nnode 2 Effects lensdistortion\n  id lens\n  f uBarrel -0.184678048\n  f uChroma 2.75963283\nend\nnode 3 Compositing dither\n  id dith\n  f uMode 3\n  f uLevels 2.62907505\nend\nnode 4 Utility Output\n  id out\nend\ncable lens 0 flower\ncable dith 0 lens\ncable out 0 dith\n"
+   },
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_re_09",
+   "domain": "real",
+   "kind": "propose",
+   "level": "L0",
+   "prompt": "Less blur: radius 1.",
+   "reference": "[{\"method\": \"set\", \"params\": {\"node\": \"blur\", \"key\": \"uRadius\", \"value\": 1}}]\n",
+   "predicates": {
+    "non_black": true,
+    "param_equals": {
+     "blur.uRadius": 1
+    }
+   },
+   "start_patch": "infinite-patch 1\nnode 1 Source FieldPixel\n  id field\n  s code col = vec3(uv.x, uv.y, 0.5);\nend\nnode 2 Effects gaussianblur\n  id blur\n  f uRadius 4.30000019\nend\nnode 3 Effects bloom\n  id glow\n  f uIntensity 3.6400001\nend\nnode 4 Utility Output\n  id out\nend\ncable blur 0 field\ncable glow 0 blur\ncable out 0 glow\n",
+   "source": "owner:nov25",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source FieldPixel\n  id field\n  s code col = vec3(uv.x, uv.y, 0.5);\nend\nnode 2 Effects gaussianblur\n  id blur\n  f uRadius 4.30000019\nend\nnode 3 Effects bloom\n  id glow\n  f uIntensity 3.6400001\nend\nnode 4 Utility Output\n  id out\nend\ncable blur 0 field\ncable glow 0 blur\ncable out 0 glow\n"
+   },
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_re_10",
+   "domain": "real",
+   "kind": "propose",
+   "level": "L1",
+   "prompt": "Change the field pixel code so the picture is a plain red-to-black gradient from left to right.",
+   "reference": "[{\"method\": \"set\", \"params\": {\"node\": \"field\", \"key\": \"code\", \"value\": \"col = vec3(1.0 - uv.x, 0.0, 0.0);\"}}]\n",
+   "predicates": {
+    "non_black": true,
+    "brighter_side": "left",
+    "hue_range": [
+     345,
+     15
+    ]
+   },
+   "start_patch": "infinite-patch 1\nnode 1 Source FieldPixel\n  id field\n  s code col = vec3(uv.x, uv.y, 0.5);\nend\nnode 2 Effects gaussianblur\n  id blur\n  f uRadius 4.30000019\nend\nnode 3 Effects bloom\n  id glow\n  f uIntensity 3.6400001\nend\nnode 4 Utility Output\n  id out\nend\ncable blur 0 field\ncable glow 0 blur\ncable out 0 glow\n",
+   "source": "owner:nov25",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source FieldPixel\n  id field\n  s code col = vec3(uv.x, uv.y, 0.5);\nend\nnode 2 Effects gaussianblur\n  id blur\n  f uRadius 4.30000019\nend\nnode 3 Effects bloom\n  id glow\n  f uIntensity 3.6400001\nend\nnode 4 Utility Output\n  id out\nend\ncable blur 0 field\ncable glow 0 blur\ncable out 0 glow\n"
+   },
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_re_11",
+   "domain": "real",
+   "kind": "propose",
+   "level": "L1",
+   "prompt": "Bring the bloom down to intensity 1.",
+   "reference": "[{\"method\": \"set\", \"params\": {\"node\": \"glow\", \"key\": \"uIntensity\", \"value\": 1}}]\n",
+   "predicates": {
+    "non_black": true,
+    "param_equals": {
+     "glow.uIntensity": 1
+    }
+   },
+   "start_patch": "infinite-patch 1\nnode 1 Source FieldPixel\n  id field\n  s code col = vec3(uv.x, uv.y, 0.5);\nend\nnode 2 Effects gaussianblur\n  id blur\n  f uRadius 4.30000019\nend\nnode 3 Effects bloom\n  id glow\n  f uIntensity 3.6400001\nend\nnode 4 Utility Output\n  id out\nend\ncable blur 0 field\ncable glow 0 blur\ncable out 0 glow\n",
+   "source": "owner:nov25",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source FieldPixel\n  id field\n  s code col = vec3(uv.x, uv.y, 0.5);\nend\nnode 2 Effects gaussianblur\n  id blur\n  f uRadius 4.30000019\nend\nnode 3 Effects bloom\n  id glow\n  f uIntensity 3.6400001\nend\nnode 4 Utility Output\n  id out\nend\ncable blur 0 field\ncable glow 0 blur\ncable out 0 glow\n"
+   },
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_re_12",
+   "domain": "real",
+   "kind": "propose",
+   "level": "L2",
+   "prompt": "Add a pixelate (block size 12) between the blur and the bloom.",
+   "reference": "[{\"method\": \"add\", \"params\": {\"type\": \"pixelate\", \"id\": \"px\", \"params\": {\"uBlockSize\": 12}}}, {\"method\": \"connect\", \"params\": {\"src\": \"blur\", \"dst\": \"px\", \"dst_slot\": \"0\"}}, {\"method\": \"connect\", \"params\": {\"src\": \"px\", \"dst\": \"glow\", \"dst_slot\": \"0\"}}]\n",
+   "predicates": {
+    "non_black": true,
+    "has_wire": [
+     [
+      "gaussianblur",
+      "pixelate"
+     ],
+     [
+      "pixelate",
+      "bloom"
+     ]
+    ]
+   },
+   "start_patch": "infinite-patch 1\nnode 1 Source FieldPixel\n  id field\n  s code col = vec3(uv.x, uv.y, 0.5);\nend\nnode 2 Effects gaussianblur\n  id blur\n  f uRadius 4.30000019\nend\nnode 3 Effects bloom\n  id glow\n  f uIntensity 3.6400001\nend\nnode 4 Utility Output\n  id out\nend\ncable blur 0 field\ncable glow 0 blur\ncable out 0 glow\n",
+   "source": "owner:nov25",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Source FieldPixel\n  id field\n  s code col = vec3(uv.x, uv.y, 0.5);\nend\nnode 2 Effects gaussianblur\n  id blur\n  f uRadius 4.30000019\nend\nnode 3 Effects bloom\n  id glow\n  f uIntensity 3.6400001\nend\nnode 4 Utility Output\n  id out\nend\ncable blur 0 field\ncable glow 0 blur\ncable out 0 glow\n"
+   },
+   "want_render": true,
+   "want_audio": false,
+   "split": "test"
+  },
+  {
+   "id": "v3_re_13",
+   "domain": "real",
+   "kind": "propose",
+   "level": "L0",
+   "prompt": "Make the string reverb drier: mix 0.3.",
+   "reference": "[{\"method\": \"set\", \"params\": {\"node\": \"verb\", \"key\": \"mix\", \"value\": 0.3}}]\n",
+   "predicates": {
+    "audible": true,
+    "param_equals": {
+     "verb.mix": 0.3
+    }
+   },
+   "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Notes Note Filter\n  id filt\n  i scale 13\n  f chance 50\nend\nnode 3 Notes Note Stack\n  id stack\n  i semi0 -12\n  b enabled0 1\n  i semi1 7\n  b enabled1 1\nend\nnode 4 Synths String\n  id str\n  i exciter 2\n  f position 0.275999367\n  f tone 0.649999976\n  f decay 0.991777062\n  f body 0.699999988\nend\nnode 5 AudioEffects Reverb\n  id verb\n  f mix 0.744999588\n  f size 0.754999757\n  f decay 4.92271471\n  f analog 1\nend\nnode 6 Utility Audio Out\n  id spk\nend\nnote filt 0 notes\nnote stack 0 filt\nnote str 0 stack\naud verb 0 str\naud spk 0 verb\n",
+   "source": "owner:nov7",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Notes Note Filter\n  id filt\n  i scale 13\n  f chance 50\nend\nnode 3 Notes Note Stack\n  id stack\n  i semi0 -12\n  b enabled0 1\n  i semi1 7\n  b enabled1 1\nend\nnode 4 Synths String\n  id str\n  i exciter 2\n  f position 0.275999367\n  f tone 0.649999976\n  f decay 0.991777062\n  f body 0.699999988\nend\nnode 5 AudioEffects Reverb\n  id verb\n  f mix 0.744999588\n  f size 0.754999757\n  f decay 4.92271471\n  f analog 1\nend\nnode 6 Utility Audio Out\n  id spk\nend\nnote filt 0 notes\nnote stack 0 filt\nnote str 0 stack\naud verb 0 str\naud spk 0 verb\n"
+   },
+   "want_render": false,
+   "want_audio": true,
+   "split": "test"
+  },
+  {
+   "id": "v3_re_14",
+   "domain": "real",
+   "kind": "propose",
+   "level": "L1",
+   "prompt": "Let every note through the note filter (chance 100).",
+   "reference": "[{\"method\": \"set\", \"params\": {\"node\": \"filt\", \"key\": \"chance\", \"value\": 100}}]\n",
+   "predicates": {
+    "audible": true,
+    "param_equals": {
+     "filt.chance": 100
+    }
+   },
+   "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Notes Note Filter\n  id filt\n  i scale 13\n  f chance 50\nend\nnode 3 Notes Note Stack\n  id stack\n  i semi0 -12\n  b enabled0 1\n  i semi1 7\n  b enabled1 1\nend\nnode 4 Synths String\n  id str\n  i exciter 2\n  f position 0.275999367\n  f tone 0.649999976\n  f decay 0.991777062\n  f body 0.699999988\nend\nnode 5 AudioEffects Reverb\n  id verb\n  f mix 0.744999588\n  f size 0.754999757\n  f decay 4.92271471\n  f analog 1\nend\nnode 6 Utility Audio Out\n  id spk\nend\nnote filt 0 notes\nnote stack 0 filt\nnote str 0 stack\naud verb 0 str\naud spk 0 verb\n",
+   "source": "owner:nov7",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Notes Note Filter\n  id filt\n  i scale 13\n  f chance 50\nend\nnode 3 Notes Note Stack\n  id stack\n  i semi0 -12\n  b enabled0 1\n  i semi1 7\n  b enabled1 1\nend\nnode 4 Synths String\n  id str\n  i exciter 2\n  f position 0.275999367\n  f tone 0.649999976\n  f decay 0.991777062\n  f body 0.699999988\nend\nnode 5 AudioEffects Reverb\n  id verb\n  f mix 0.744999588\n  f size 0.754999757\n  f decay 4.92271471\n  f analog 1\nend\nnode 6 Utility Audio Out\n  id spk\nend\nnote filt 0 notes\nnote stack 0 filt\nnote str 0 stack\naud verb 0 str\naud spk 0 verb\n"
+   },
+   "want_render": false,
+   "want_audio": true,
+   "split": "dev"
+  },
+  {
+   "id": "v3_re_15",
+   "domain": "real",
+   "kind": "propose",
+   "level": "L1",
+   "prompt": "In the note stack, change the upper voice from a fifth (7) to an octave (12).",
+   "reference": "[{\"method\": \"set\", \"params\": {\"node\": \"stack\", \"key\": \"semi1\", \"value\": 12}}]\n",
+   "predicates": {
+    "audible": true,
+    "param_equals": {
+     "stack.semi1": 12,
+     "stack.semi0": -12
+    }
+   },
+   "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Notes Note Filter\n  id filt\n  i scale 13\n  f chance 50\nend\nnode 3 Notes Note Stack\n  id stack\n  i semi0 -12\n  b enabled0 1\n  i semi1 7\n  b enabled1 1\nend\nnode 4 Synths String\n  id str\n  i exciter 2\n  f position 0.275999367\n  f tone 0.649999976\n  f decay 0.991777062\n  f body 0.699999988\nend\nnode 5 AudioEffects Reverb\n  id verb\n  f mix 0.744999588\n  f size 0.754999757\n  f decay 4.92271471\n  f analog 1\nend\nnode 6 Utility Audio Out\n  id spk\nend\nnote filt 0 notes\nnote stack 0 filt\nnote str 0 stack\naud verb 0 str\naud spk 0 verb\n",
+   "source": "owner:nov7",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Notes Note Filter\n  id filt\n  i scale 13\n  f chance 50\nend\nnode 3 Notes Note Stack\n  id stack\n  i semi0 -12\n  b enabled0 1\n  i semi1 7\n  b enabled1 1\nend\nnode 4 Synths String\n  id str\n  i exciter 2\n  f position 0.275999367\n  f tone 0.649999976\n  f decay 0.991777062\n  f body 0.699999988\nend\nnode 5 AudioEffects Reverb\n  id verb\n  f mix 0.744999588\n  f size 0.754999757\n  f decay 4.92271471\n  f analog 1\nend\nnode 6 Utility Audio Out\n  id spk\nend\nnote filt 0 notes\nnote stack 0 filt\nnote str 0 stack\naud verb 0 str\naud spk 0 verb\n"
+   },
+   "want_render": false,
+   "want_audio": true,
+   "split": "test"
+  },
+  {
+   "id": "v3_re_16",
+   "domain": "real",
+   "kind": "propose",
+   "level": "L2",
+   "prompt": "Add a Chorus between the string and the reverb.",
+   "reference": "[{\"method\": \"add\", \"params\": {\"type\": \"Chorus\", \"id\": \"cho\"}}, {\"method\": \"connect\", \"params\": {\"src\": \"str\", \"dst\": \"cho\", \"dst_slot\": \"0\"}}, {\"method\": \"connect\", \"params\": {\"src\": \"cho\", \"dst\": \"verb\", \"dst_slot\": \"0\"}}]\n",
+   "predicates": {
+    "audible": true,
+    "has_wire": [
+     [
+      "String",
+      "Chorus"
+     ],
+     [
+      "Chorus",
+      "Reverb"
+     ]
+    ]
+   },
+   "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Notes Note Filter\n  id filt\n  i scale 13\n  f chance 50\nend\nnode 3 Notes Note Stack\n  id stack\n  i semi0 -12\n  b enabled0 1\n  i semi1 7\n  b enabled1 1\nend\nnode 4 Synths String\n  id str\n  i exciter 2\n  f position 0.275999367\n  f tone 0.649999976\n  f decay 0.991777062\n  f body 0.699999988\nend\nnode 5 AudioEffects Reverb\n  id verb\n  f mix 0.744999588\n  f size 0.754999757\n  f decay 4.92271471\n  f analog 1\nend\nnode 6 Utility Audio Out\n  id spk\nend\nnote filt 0 notes\nnote stack 0 filt\nnote str 0 stack\naud verb 0 str\naud spk 0 verb\n",
+   "source": "owner:nov7",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Notes Note Filter\n  id filt\n  i scale 13\n  f chance 50\nend\nnode 3 Notes Note Stack\n  id stack\n  i semi0 -12\n  b enabled0 1\n  i semi1 7\n  b enabled1 1\nend\nnode 4 Synths String\n  id str\n  i exciter 2\n  f position 0.275999367\n  f tone 0.649999976\n  f decay 0.991777062\n  f body 0.699999988\nend\nnode 5 AudioEffects Reverb\n  id verb\n  f mix 0.744999588\n  f size 0.754999757\n  f decay 4.92271471\n  f analog 1\nend\nnode 6 Utility Audio Out\n  id spk\nend\nnote filt 0 notes\nnote stack 0 filt\nnote str 0 stack\naud verb 0 str\naud spk 0 verb\n"
+   },
+   "want_render": false,
+   "want_audio": true,
+   "split": "dev"
+  },
+  {
+   "id": "v3_re_17",
+   "domain": "real",
+   "kind": "propose",
+   "level": "L0",
+   "prompt": "Shorter echo tail: delay feedback 35.",
+   "reference": "[{\"method\": \"set\", \"params\": {\"node\": \"dly\", \"key\": \"feedback\", \"value\": 35}}]\n",
+   "predicates": {
+    "audible": true,
+    "param_equals": {
+     "dly.feedback": 35
+    }
+   },
+   "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Piano\n  id piano\n  f volume 0.800000012\nend\nnode 3 AudioEffects Delay\n  id dly\n  f mix 0.400000006\n  f bounce 1\n  f rateDiv 6\n  f feedback 70\n  f tone -0.400000006\nend\nnode 4 AudioEffects Reverb\n  id room\n  f mix 0.400000006\n  f size 1\n  f decay 8\n  f damping 0.25\n  f predelay 60\nend\nnode 5 Utility Audio Out\n  id spk\nend\nnote piano 0 notes\naud dly 0 piano\naud room 0 dly\naud spk 0 room\n",
+   "source": "owner:nov7",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Piano\n  id piano\n  f volume 0.800000012\nend\nnode 3 AudioEffects Delay\n  id dly\n  f mix 0.400000006\n  f bounce 1\n  f rateDiv 6\n  f feedback 70\n  f tone -0.400000006\nend\nnode 4 AudioEffects Reverb\n  id room\n  f mix 0.400000006\n  f size 1\n  f decay 8\n  f damping 0.25\n  f predelay 60\nend\nnode 5 Utility Audio Out\n  id spk\nend\nnote piano 0 notes\naud dly 0 piano\naud room 0 dly\naud spk 0 room\n"
+   },
+   "want_render": false,
+   "want_audio": true,
+   "split": "dev"
+  },
+  {
+   "id": "v3_re_18",
+   "domain": "real",
+   "kind": "propose",
+   "level": "L1",
+   "prompt": "Make the room smaller: reverb size 0.4 and decay 2.",
+   "reference": "[{\"method\": \"set\", \"params\": {\"node\": \"room\", \"key\": \"size\", \"value\": 0.4}}, {\"method\": \"set\", \"params\": {\"node\": \"room\", \"key\": \"decay\", \"value\": 2}}]\n",
+   "predicates": {
+    "audible": true,
+    "param_equals": {
+     "room.size": 0.4,
+     "room.decay": 2
+    }
+   },
+   "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Piano\n  id piano\n  f volume 0.800000012\nend\nnode 3 AudioEffects Delay\n  id dly\n  f mix 0.400000006\n  f bounce 1\n  f rateDiv 6\n  f feedback 70\n  f tone -0.400000006\nend\nnode 4 AudioEffects Reverb\n  id room\n  f mix 0.400000006\n  f size 1\n  f decay 8\n  f damping 0.25\n  f predelay 60\nend\nnode 5 Utility Audio Out\n  id spk\nend\nnote piano 0 notes\naud dly 0 piano\naud room 0 dly\naud spk 0 room\n",
+   "source": "owner:nov7",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Piano\n  id piano\n  f volume 0.800000012\nend\nnode 3 AudioEffects Delay\n  id dly\n  f mix 0.400000006\n  f bounce 1\n  f rateDiv 6\n  f feedback 70\n  f tone -0.400000006\nend\nnode 4 AudioEffects Reverb\n  id room\n  f mix 0.400000006\n  f size 1\n  f decay 8\n  f damping 0.25\n  f predelay 60\nend\nnode 5 Utility Audio Out\n  id spk\nend\nnote piano 0 notes\naud dly 0 piano\naud room 0 dly\naud spk 0 room\n"
+   },
+   "want_render": false,
+   "want_audio": true,
+   "split": "test"
+  },
+  {
+   "id": "v3_re_19",
+   "domain": "real",
+   "kind": "propose",
+   "level": "L2",
+   "prompt": "Skip the delay: piano straight into the reverb, and remove the delay node.",
+   "reference": "[{\"method\": \"remove\", \"params\": {\"node\": \"dly\"}}, {\"method\": \"connect\", \"params\": {\"src\": \"piano\", \"dst\": \"room\", \"dst_slot\": \"0\"}}]\n",
+   "predicates": {
+    "audible": true,
+    "has_wire": [
+     [
+      "Piano",
+      "Reverb"
+     ]
+    ],
+    "node_count_max": 4
+   },
+   "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Piano\n  id piano\n  f volume 0.800000012\nend\nnode 3 AudioEffects Delay\n  id dly\n  f mix 0.400000006\n  f bounce 1\n  f rateDiv 6\n  f feedback 70\n  f tone -0.400000006\nend\nnode 4 AudioEffects Reverb\n  id room\n  f mix 0.400000006\n  f size 1\n  f decay 8\n  f damping 0.25\n  f predelay 60\nend\nnode 5 Utility Audio Out\n  id spk\nend\nnote piano 0 notes\naud dly 0 piano\naud room 0 dly\naud spk 0 room\n",
+   "source": "owner:nov7",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Piano\n  id piano\n  f volume 0.800000012\nend\nnode 3 AudioEffects Delay\n  id dly\n  f mix 0.400000006\n  f bounce 1\n  f rateDiv 6\n  f feedback 70\n  f tone -0.400000006\nend\nnode 4 AudioEffects Reverb\n  id room\n  f mix 0.400000006\n  f size 1\n  f decay 8\n  f damping 0.25\n  f predelay 60\nend\nnode 5 Utility Audio Out\n  id spk\nend\nnote piano 0 notes\naud dly 0 piano\naud room 0 dly\naud spk 0 room\n"
+   },
+   "want_render": false,
+   "want_audio": true,
+   "split": "test"
+  },
+  {
+   "id": "v3_re_20",
+   "domain": "real",
+   "kind": "propose",
+   "level": "L2",
+   "prompt": "Add an Audio Filter at 1200 Hz after the reverb, before the speakers.",
+   "reference": "[{\"method\": \"add\", \"params\": {\"type\": \"Audio Filter\", \"id\": \"lp\", \"params\": {\"freq\": 1200}}}, {\"method\": \"connect\", \"params\": {\"src\": \"room\", \"dst\": \"lp\", \"dst_slot\": \"0\"}}, {\"method\": \"connect\", \"params\": {\"src\": \"lp\", \"dst\": \"spk\", \"dst_slot\": \"0\"}}]\n",
+   "predicates": {
+    "audible": true,
+    "has_wire": [
+     [
+      "Reverb",
+      "Audio Filter"
+     ],
+     [
+      "Audio Filter",
+      "Audio Out"
+     ]
+    ],
+    "param_equals": {
+     "Audio Filter.freq": 1200
+    }
+   },
+   "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Piano\n  id piano\n  f volume 0.800000012\nend\nnode 3 AudioEffects Delay\n  id dly\n  f mix 0.400000006\n  f bounce 1\n  f rateDiv 6\n  f feedback 70\n  f tone -0.400000006\nend\nnode 4 AudioEffects Reverb\n  id room\n  f mix 0.400000006\n  f size 1\n  f decay 8\n  f damping 0.25\n  f predelay 60\nend\nnode 5 Utility Audio Out\n  id spk\nend\nnote piano 0 notes\naud dly 0 piano\naud room 0 dly\naud spk 0 room\n",
+   "source": "owner:nov7",
+   "context": {
+    "start_patch": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Piano\n  id piano\n  f volume 0.800000012\nend\nnode 3 AudioEffects Delay\n  id dly\n  f mix 0.400000006\n  f bounce 1\n  f rateDiv 6\n  f feedback 70\n  f tone -0.400000006\nend\nnode 4 AudioEffects Reverb\n  id room\n  f mix 0.400000006\n  f size 1\n  f decay 8\n  f damping 0.25\n  f predelay 60\nend\nnode 5 Utility Audio Out\n  id spk\nend\nnote piano 0 notes\naud dly 0 piano\naud room 0 dly\naud spk 0 room\n"
+   },
+   "want_render": false,
+   "want_audio": true,
+   "split": "test"
+  }
+ ]
+}

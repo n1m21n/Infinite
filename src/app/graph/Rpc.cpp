@@ -852,6 +852,18 @@ namespace app
          outResult = { {"nodes", (int)gNodes.size()}, {"status", gPatchStatus} };
          return true;
       }
+      else if (method == "patch_text")
+      {
+         // The open patch as .inf text, read-only: what a Field Coder propose card edits.
+         std::string text;
+         if (!Patch::WriteText(BuildPatchData(), text))
+         {
+            outError = "could not write the patch";
+            return false;
+         }
+         outResult = { {"text", text} };
+         return true;
+      }
       else if (method == "validate_patch_text")
       {
          // The strict check the CLI runs before a load, against patch source

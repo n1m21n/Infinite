@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="592" viewBox="0 0 680 592">
+<rect width="100%" height="100%" fill="#faf9f5"/>
+<text x="20" y="30" font-family="ui-monospace, monospace" font-size="15" font-weight="bold" fill="#18181b">Held-Out Oracle Pass@1 Across Benchmark Arms (N=80)</text>
+<text x="20" y="73" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">S0-0.8B</text>
+<rect x="260" y="59" width="53" height="20" rx="3" fill="#2563eb"/>
+<text x="321" y="73" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">0.1125</text>
+<text x="20" y="111" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">S0-1.5B</text>
+<rect x="260" y="97" width="59" height="20" rx="3" fill="#2563eb"/>
+<text x="327" y="111" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">0.1250</text>
+<text x="20" y="149" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">S0-1.5B+Docs</text>
+<rect x="260" y="135" width="35" height="20" rx="3" fill="#2563eb"/>
+<text x="303" y="149" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">0.0750</text>
+<text x="20" y="187" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">FC-Domain</text>
+<rect x="260" y="173" width="256" height="20" rx="3" fill="#2563eb"/>
+<text x="524" y="187" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">0.5375</text>
+<text x="20" y="225" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">FC-WSP-Exact</text>
+<rect x="260" y="211" width="178" height="20" rx="3" fill="#2563eb"/>
+<text x="446" y="225" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">0.3750</text>
+<text x="20" y="263" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">FC-WSP-SVD</text>
+<rect x="260" y="249" width="172" height="20" rx="3" fill="#2563eb"/>
+<text x="440" y="263" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">0.3625</text>
+<text x="20" y="301" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">FC-WSP-TIES</text>
+<rect x="260" y="287" width="149" height="20" rx="3" fill="#2563eb"/>
+<text x="417" y="301" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">0.3125</text>
+<text x="20" y="339" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">FC-WSP-Ortho</text>
+<rect x="260" y="325" width="208" height="20" rx="3" fill="#2563eb"/>
+<text x="476" y="339" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">0.4375</text>
+<text x="20" y="377" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">FC-Unified+DPO</text>
+<rect x="260" y="363" width="208" height="20" rx="3" fill="#2563eb"/>
+<text x="476" y="377" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">0.4375</text>
+<text x="20" y="415" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">FC-System-0.8B</text>
+<rect x="260" y="401" width="131" height="20" rx="3" fill="#2563eb"/>
+<text x="399" y="415" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">0.2750</text>
+<text x="20" y="453" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">FC-System-1.5B</text>
+<rect x="260" y="439" width="214" height="20" rx="3" fill="#2563eb"/>
+<text x="482" y="453" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">0.4500</text>
+<text x="20" y="491" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">FC-Domain-System</text>
+<rect x="260" y="477" width="262" height="20" rx="3" fill="#2563eb"/>
+<text x="530" y="491" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">0.5500</text>
+<text x="20" y="529" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">FC-Hybrid-System</text>
+<rect x="260" y="515" width="280" height="20" rx="3" fill="#2563eb"/>
+<text x="548" y="529" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">0.5875</text>
+<text x="20" y="567" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">FC-v2-System</text>
+<rect x="260" y="553" width="340" height="20" rx="3" fill="#2563eb"/>
+<text x="608" y="567" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">0.7125</text>
+</svg>
