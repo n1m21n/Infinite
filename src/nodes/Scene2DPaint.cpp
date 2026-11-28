@@ -15,6 +15,12 @@
 
 #include "TileStore.h"
 #include "core/ml/AiSelect.h"
+#include "core/ml/Colorize.h"
+#include "core/ml/LineArt.h"
+#include "core/ml/ModNet.h"
+#include "core/ml/ObjectDetect.h"
+#include "core/ml/TextOcr.h"
+#include "core/ml/Upscale.h"
 #include "platform/Platform.h"
 #include <chrono>
 
