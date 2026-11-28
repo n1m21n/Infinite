@@ -155,7 +155,13 @@ namespace
       else
       {
          MipStamp& st = gMipStamps[tex];
-         const bool fresh = st.pass == gMipPass || (rev != 0 && st.rev == rev);
+         // GL reuses a deleted texture's handle, and owners' stamps are small counters, so a stamp match alone can
+         // name a new texture that has no chain yet; level 1 at half the level-0 width says the chain is there.
+         GLint w0 = 0, w1 = 0;
+         glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &w0);
+         glGetTexLevelParameteriv(GL_TEXTURE_2D, 1, GL_TEXTURE_WIDTH, &w1);
+         const bool hasChain = w0 <= 1 || w1 == std::max(1, w0 / 2);
+         const bool fresh = hasChain && (st.pass == gMipPass || (rev != 0 && st.rev == rev));
          if (!fresh)
             glGenerateMipmap(GL_TEXTURE_2D);
          if (!fresh || rev != 0)
