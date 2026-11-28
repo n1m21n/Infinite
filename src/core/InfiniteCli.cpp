@@ -691,12 +691,156 @@ namespace
       Fail("no node " + std::to_string(index));
    }
 
+   // ---- Field Coder task cards (docs/plans/field-coder Block 3) ----------------------------------
+
+   // The local executor's launcher: INFINITE_FIELD_CODER, else `field-coder` on PATH, else the
+   // tools/field-coder/field-coder of a source tree this binary was built in. Empty when none exists.
+   std::string FieldCoderPath()
+   {
+      std::error_code ec;
+      if (const char* env = getenv("INFINITE_FIELD_CODER"); env != nullptr && *env != 0)
+         return std::filesystem::exists(AppPaths::FsPath(env), ec) ? std::string(env) : std::string();
+      if (const char* path = getenv("PATH"))
+      {
+         std::stringstream dirs(path);
+         std::string dir;
+         while (std::getline(dirs, dir, ':'))
+            if (!dir.empty() && std::filesystem::exists(AppPaths::FsPath(dir + "/field-coder"), ec))
+               return dir + "/field-coder";
+      }
+      for (std::filesystem::path at = AppPaths::FsPath(SelfPath()).parent_path(); !at.empty() && at != at.root_path(); at = at.parent_path())
+      {
+         const std::filesystem::path launcher = at / "tools" / "field-coder" / "field-coder";
+         if (std::filesystem::exists(launcher, ec))
+            return launcher.u8string();
+      }
+      return std::string();
+   }
+
+   // A typed hand-back from this side of the card call, in the shape field-coder prints.
+   json CardHandback(const std::string& code, const std::string& reason)
+   {
+      return { { "ok", false }, { "handback", code }, { "reason", reason }, { "last_output", "" }, { "errors", json::array() } };
+   }
+
+   // `infinite code card <card.json|-> [--apply]`: one small edit to the local model. It fills the
+   // target from the open window (the node's code, or the patch for a propose card), and prints a
+   // checked edit or a typed hand-back. --apply puts a passing code edit into the target node.
+   int CardVerb(Args args, bool apply)
+   {
+      if (args.empty())
+         Fail("usage: infinite code card <card.json|-> [--apply]", kExitUsage);
+      std::string text;
+      if (args[0] == "-")
+      {
+         std::stringstream in;
+         in << std::cin.rdbuf();
+         text = in.str();
+      }
+      else
+         text = ReadFile(args[0]);
+      json card = json::parse(text, nullptr, false);
+      if (!card.is_object())
+      {
+         Print(CardHandback("E_CARD", "the card is not a JSON object"));
+         return 2;
+      }
+      if (!card.contains("target") || !card["target"].is_object())
+         card["target"] = json::object();
+      json& target = card["target"];
+      const std::string kind = card.value("kind", std::string());
+      int index = -1;
+      std::string key;
+      if (target.contains("node") && kind != "propose" && kind != "inf")
+      {
+         const json ref = target["node"];
+         index = ref.is_number_integer() ? ref.get<int>() : NodeRef(ref.is_string() ? ref.get<std::string>() : std::string());
+         const Language& l = LiveLanguage(index);
+         key = l.key;
+         if (kind.empty())
+            card["kind"] = l.kind;
+         if (!target.contains("code"))
+         {
+            const json params = gLive.Call("get_params", { { "index", index } });
+            if (params.contains("s " + key))
+               target["code"] = Unescape(params["s " + key].get<std::string>());
+         }
+      }
+      if (kind == "propose" && !target.contains("patch"))
+         target["patch"] = gLive.Call("patch_text").value("text", std::string());
+      if (apply && (kind == "propose" || kind == "inf"))
+         Fail("--apply takes code cards; a " + kind + " card returns calls or a patch for you to apply", kExitUsage);
+      if (apply && index < 0)
+         Fail("--apply needs target.node, the node to put the code in", kExitUsage);
+
+      const std::string launcher = FieldCoderPath();
+      if (launcher.empty())
+      {
+         Print(CardHandback("E_UNAVAILABLE", "Field Coder is not installed here; set INFINITE_FIELD_CODER or put field-coder on PATH"));
+         return 4;
+      }
+#if defined(_WIN32)
+      Print(CardHandback("E_UNAVAILABLE", "the local model runs on Apple Silicon only"));
+      return 4;
+#else
+      const std::string cardFile = TempPath("card.json");
+      WriteFile(cardFile, card.dump());
+      Run run;
+      {
+         int fds[2] = { -1, -1 };
+         if (pipe(fds) != 0)
+            Fail("cannot open a pipe");
+         fflush(stdout);
+         const pid_t child = fork();
+         if (child < 0)
+            Fail("cannot start " + launcher);
+         if (child == 0)
+         {
+            dup2(fds[1], 1);
+            close(fds[0]);
+            close(fds[1]);
+            execl(launcher.c_str(), launcher.c_str(), "card", cardFile.c_str(), (char*)nullptr);
+            _exit(127);
+         }
+         close(fds[1]);
+         char chunk[4096];
+         ssize_t got;
+         while ((got = read(fds[0], chunk, sizeof chunk)) > 0)
+            run.out.append(chunk, (size_t)got);
+         close(fds[0]);
+         int status = 0;
+         waitpid(child, &status, 0);
+         run.code = WIFEXITED(status) ? WEXITSTATUS(status) : kExitFail;
+      }
+      std::error_code ec;
+      std::filesystem::remove(AppPaths::FsPath(cardFile), ec);
+      json result = LastJson(run.out);
+      if (!result.is_object() || !result.contains("ok"))
+      {
+         Print(CardHandback("E_UNAVAILABLE", "field-coder exited " + std::to_string(run.code) + " without a result"));
+         return 4;
+      }
+      if (apply && result.value("ok", false))
+      {
+         gLive.Call("set_param", { { "index", index }, { "name", key }, { "value", result.value("output", std::string()) } });
+         result["applied"] = { { "node", index }, { "key", key } };
+      }
+      Print(result);
+      return result.value("ok", false) ? 0 : (result.value("handback", std::string()) == "E_CARD" ? 2 : 4);
+#endif
+   }
+
    int CodeVerb(Args args)
    {
       if (args.empty())
-         Fail("usage: infinite code kinds|new|check|push|pull|watch|errors|docs|examples", kExitUsage);
+         Fail("usage: infinite code kinds|new|check|push|pull|watch|errors|docs|examples|card", kExitUsage);
       const std::string verb = args[0];
       args.erase(args.begin());
+      if (verb == "card")
+      {
+         const bool apply = TakeFlag(args, "--apply");
+         return CardVerb(args, apply);
+      }
       std::string forced, node, patch, pass;
       TakeOption(args, "--type", forced);
       TakeOption(args, "--node", node);
@@ -1081,7 +1225,7 @@ Make     studio generate <part> [bars=n]  studio status|export [path=]|node <typ
 Nodes    node <node> rename <name>, params|viewport on|off, panel, window [close|fullscreen|transparent|display <n>], timeline|session [video|audio], preset <name>
          library list|add|remove|refresh samples|media [folder]
 See      shot <node> [out.png]  frame [p.inf] <t> <out.png>  render <p.inf> <out.mp4>  audio <p.inf> <out.json>
-Code     code kinds|new|check|push|pull|watch|errors|docs|examples
+Code     code kinds|new|check|push|pull|watch|errors|docs|examples  code card <card.json|-> [--apply]
 Generate patch recipes|new|check|layout|apply
 App      panel [name|settings/<place>] [open|close] [bottom|right|left|top]  settings [key [value]]|devices|midi|apply|updates|reset|logs|gpu [n]|global [name [expr]]|extension <file>
          show list|next|prev|go <n>|lock|panic|check|add|remove <n>|clear|open|save|fade <ms>|quantize <n>|launch <n>

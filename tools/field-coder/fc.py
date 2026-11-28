@@ -9,6 +9,7 @@ Subcommands:
   iterate  Pull existing code from file or live node, modify it, verify & push
   wsp      Inspect/compose/route Weight-Space-Projected adapters (wsp.py)
   serve    Start the OpenAI-compatible HTTP/SSE + Field Coder server
+  card     Run one task card: a checked edit or a typed hand-back (Block 3)
   bench    Run frozen benchmark evaluation (bench.py)
 
 Infinite, by Naman Soni (n1m21n), https://infinitedevices.org
@@ -449,6 +450,44 @@ def cmd_serve(args: argparse.Namespace) -> int:
     )
 
 
+def _resident_card(card_obj: Any, port: int) -> Optional[Dict[str, Any]]:
+    """Run the card on a resident `field-coder serve`, if one answers; None when none does."""
+    import urllib.request  # noqa: PLC0415
+
+    base = f"http://127.0.0.1:{port}"
+    try:
+        with urllib.request.urlopen(base + "/health", timeout=0.3) as r:
+            if r.status != 200:
+                return None
+    except Exception:
+        return None
+    req = urllib.request.Request(base + "/v1/field-coder/card", data=json.dumps(card_obj).encode("utf-8"),
+                                 headers={"Content-Type": "application/json"}, method="POST")
+    with urllib.request.urlopen(req, timeout=120) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def cmd_card(args: argparse.Namespace) -> int:
+    """Plan Block 3.2: one task card in, a checked edit or a typed hand-back out (JSON on stdout)."""
+    import card as card_mod  # noqa: PLC0415
+
+    text = sys.stdin.read() if args.card == "-" else Path(args.card).read_text(encoding="utf-8")
+    card_obj = card_mod.load_card(text)
+    result = None
+    if not args.mock and not args.no_resident and not card_mod.validate_card(card_obj):
+        try:
+            result = _resident_card(card_obj, args.port)
+        except Exception as exc:
+            print(f"[field-coder] resident server failed, running here: {exc}", file=sys.stderr)
+    if result is None:
+        model, adapter = resolve_default_runtime()
+        engine = None if card_mod.validate_card(card_obj) else FieldCoderEngine(
+            model_id=model, adapter_path=adapter, mock=args.mock)
+        result = card_mod.run_card(card_obj, engine=engine, bin_path=args.bin)
+    print(json.dumps(result, ensure_ascii=False))
+    return card_mod.exit_code(result)
+
+
 def cmd_bench(args: argparse.Namespace) -> int:
     import bench
 
@@ -534,6 +573,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_srv.add_argument("--adapter", default=None)
     p_srv.add_argument("--mock", action="store_true")
     p_srv.set_defaults(func=cmd_serve)
+
+    # card
+    p_card = sub.add_parser("card", help="Run one task card: a checked edit or a typed hand-back")
+    p_card.add_argument("card", help="Card JSON file, or - for stdin")
+    p_card.add_argument("--port", type=int, default=8099, help="Resident `serve` port tried first")
+    p_card.add_argument("--no-resident", action="store_true", help="Do not try a resident server")
+    p_card.add_argument("--bin", default=None, help="Path to Infinite binary")
+    p_card.add_argument("--mock", action="store_true", help="Use mock model output (no MLX load)")
+    p_card.set_defaults(func=cmd_card)
 
     # bench
     p_bench = sub.add_parser("bench", help="Run Field Coder benchmark harness")

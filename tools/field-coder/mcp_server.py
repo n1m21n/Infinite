@@ -64,15 +64,23 @@ TOOLS: List[Dict[str, Any]] = [
     },
     {
         "name": "field_coder_edit",
-        "description": "Generate atomic propose JSON edits for an Infinite patch.",
+        "description": (
+            "Run one task card on the local model: a small, checkable edit to one node's code or a few patch "
+            "changes. Returns an edit that passed every check, or a typed hand-back (E_CARD, E_UNAVAILABLE, "
+            "E_COMPILE, E_ACCEPT, E_BUDGET) meaning: do it yourself. Never returns an edit that failed a check."
+        ),
         "inputSchema": {
             "type": "object",
             "properties": {
-                "prompt": {"type": "string", "description": "Edit instruction."},
-                "start_patch": {"type": "string", "description": "Optional starting .inf patch text."},
-                "max_repairs": {"type": "integer", "default": 2},
+                "kind": {"type": "string", "description": "field-pixel, field-synth, field-effect, field-notes, field-primitive, field-modifier, sketch, sketch3d, shadertoy, formula, equation, inf or propose."},
+                "target": {"type": "object", "description": "{code, node} for code kinds (no code: write new); {patch, node} for propose."},
+                "intent": {"type": "string", "description": "The change, in plain words."},
+                "constraints": {"type": "array", "items": {"type": "string"}},
+                "accept": {"type": "object", "description": "Checks the edit must pass, e.g. {\"hue_range\": [200, 250]} or {\"min_onsets\": 4}."},
+                "budget_ms": {"type": "number", "default": 4000},
+                "prompt": {"type": "string", "description": "Older form: an edit instruction for a propose card."},
+                "start_patch": {"type": "string", "description": "Older form: the .inf text that prompt edits."},
             },
-            "required": ["prompt"],
         },
     },
     {
@@ -150,16 +158,13 @@ class FieldCoderMCP:
             return res.to_dict()
 
         if name == "field_coder_edit":
-            start_patch = args.get("start_patch", "")
-            res = eng.generate_verified(
-                domain="propose",
-                user_prompt=args["prompt"],
-                context={"patch": start_patch} if start_patch else None,
-                max_repairs=int(args.get("max_repairs", 2)),
-                verify=True,
-                start_patch=start_patch,
-            )
-            return res.to_dict()
+            import card as card_mod  # noqa: PLC0415
+            c = dict(args)
+            if "intent" not in c and "prompt" in c:  # older form: a propose edit
+                c = {"kind": "propose", "intent": c.pop("prompt"),
+                     "target": {"patch": c.pop("start_patch", "")}}
+            c.pop("max_repairs", None)
+            return card_mod.run_card(c, engine=eng)
 
         if name == "field_coder_fix":
             source = args["source"]

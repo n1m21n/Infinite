@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import threading
 import time
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -50,6 +51,7 @@ class FieldCoderServerState:
         self.engine = engine
         self.auto_route = auto_route
         self.started_at = int(time.time())
+        self.lock = threading.Lock()  # one card at a time: one model, 8 GB
 
 
 def make_handler(state: FieldCoderServerState):
@@ -138,6 +140,13 @@ def make_handler(state: FieldCoderServerState):
 
             if path == "/v1/field-coder/execute":
                 self._handle_execute(req)
+                return
+
+            if path == "/v1/field-coder/card":
+                # Plan Block 3: one task card on the resident engine (no model load per call).
+                import card as card_mod  # noqa: PLC0415
+                with state.lock:
+                    self._send_json(200, card_mod.run_card(req, engine=state.engine))
                 return
 
             self._send_json(404, {"error": {"message": f"Unknown path: {path}"}})

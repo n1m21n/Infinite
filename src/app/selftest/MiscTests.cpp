@@ -2542,6 +2542,11 @@ void RunRpcBatchTest()
    json vnone = { {"text", "not a patch"} };
    Check("validate_patch_text reports E_LOAD", Call("validate_patch_text", vnone, r, e) && r["errors"][0]["code"] == "E_LOAD");
    Check("validation did not touch the canvas", gNodes.size() == 2);
+   json pt;
+   Check("patch_text returns the open patch as .inf text",
+         Call("patch_text", json::object(), pt, e) && pt["text"].get<std::string>().rfind("infinite-patch", 0) == 0 &&
+            pt["text"].get<std::string>().find("node 1 ") != std::string::npos);
+   Check("patch_text did not touch the canvas", gNodes.size() == 2);
 
    Check("load_patch_text replaces the graph", Call("load_patch_text", vp, r, e) && gNodes.size() == 3);
    Undo();

@@ -367,6 +367,13 @@ def _png_pixel_diff(path_a: str, path_b: str) -> float:
 
 # Predicates that need the rendered picture itself, not only the frame summary.
 IMAGE_PREDICATES = ("hue_range", "brighter_side", "center_brighter", "coverage_range", "min_saturation", "max_saturation", "max_coloured_fraction")
+# Every predicate key the checks read; a card's `accept` may use only these (a typo must not pass silently).
+KNOWN_PREDICATES = IMAGE_PREDICATES + (
+    "non_black", "has_detail", "motion_changes", "min_luma_above", "max_luma_below",
+    "audible", "min_onsets", "max_onsets", "rms_range", "bpm_range", "loudest_band_range", "max_silence_ratio",
+    "must_contain", "must_not_contain", "contains_any", "has_nodes", "has_wires", "has_wire", "node_count_max",
+    "param_default", "param_equals", "param_tol",
+)
 
 
 def image_attrs(png_path: str) -> Dict[str, Any]:

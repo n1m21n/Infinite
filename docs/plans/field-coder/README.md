@@ -8,8 +8,8 @@ Tracker: the Scoreboard below is the only status table for this plan.
 | Block | Branch | Work | Status |
 |---|---|---|---|
 | 1. Speed | `fc/speed` | Fast check, prompt cache, fused adapters (rejected), policy re-tune | done 2026-11-27: median and first-token bars met; pass@1, p90 and tok/s bars missed (see 10) |
-| 2. Honest numbers | `fc/bench-v3` | Fresh 120-task test, Haiku comparison, local 7B reference | not started |
-| 3. Band executor | `fc/band` | Task cards, `infinite code --card`, hand-back, Band member hook | not started, needs owner approval (changes Band scope) |
+| 2. Honest numbers | `fc/bench-v3` | Fresh 120-task test, Haiku comparison, local 7B reference | in progress: bench_v3 built, Field Coder test split run (16 % pass@1); 7B reference dropped 2026-11-28 (owner: too heavy on the 8 GB Mac); Haiku arm (2.3) waits for owner yes |
+| 3. Band executor | `fc/band` | Task cards, `infinite code card`, hand-back, Band member hook | 3.1-3.3 built 2026-11-28 (not yet built into the app); 3.4 held; 3.5 contract only; 3.6 needs the Haiku yes |
 | 4. v3 training (only if Block 2 shows a gap) | `fc/v3` | Train on realistic briefs, plan-then-code, technique sheet | conditional |
 
 ## 1. Goal
@@ -114,6 +114,28 @@ Each step is its own commit and A/B'd against the baseline row (keep only if bet
 | 3.4 | Chat agent prompt: the orchestrator writes cards for L0-L2 edits and does L3 itself or after a hand-back. |
 | 3.5 | Band hook: a member's write goes through the card call; plugs into Band Block A's bar queue and the T3 gate when those exist. |
 | 3.6 | Orchestrator+executor arm on bench_v3 test split vs Haiku alone: tokens, hand-back rate, accepted edits. |
+
+#### Block 3 status (2026-11-28)
+
+| Step | State | Where |
+|---|---|---|
+| 3.1 card | done | `tools/field-coder/card.py`; unknown keys and unknown `accept` checks are refused (`oracles.KNOWN_PREDICATES`) |
+| 3.2 CLI | done | `infinite code card <card.json\|-> [--apply]` (`src/core/InfiniteCli.cpp`), `field-coder card` (`fc.py`), `POST /v1/field-coder/card` on the resident server |
+| 3.3 MCP | done | `field_coder_edit` takes a card. Not added to the chat's MCP config: the chat already reaches it through `Bash(infinite:*)` |
+| 3.4 chat prompt | held | at 16 % test pass@1 most cards would cost about 4 s and then hand back, a flow break; turn on once numbers clear the bar |
+| 3.5 Band hook | contract only | a member's write is one `infinite code card` call; exit 0 applies, exit 4 means the member writes it itself |
+| 3.6 arm | waits | needs the Haiku yes (2.3) |
+
+| Hand-back | Meaning | Exit |
+|---|---|---|
+| (none) | edit passed every check | 0 |
+| `E_CARD` | card malformed; fix the card | 2 |
+| `E_UNAVAILABLE` | no local model here (MLX missing, no launcher, Windows) | 4 |
+| `E_COMPILE` | nothing it wrote compiled or validated | 4 |
+| `E_ACCEPT` | compiled, failed the card's checks | 4 |
+| `E_BUDGET` | compiled, budget ran out before a passing edit | 4 |
+
+Rules: a failed card never returns `output` (only `last_output`, for the orchestrator to read). `--apply` writes only code cards on one node (one `set_param`, one undo step). Propose cards return the calls and the resulting patch text and do not apply: the live `propose` RPC uses a different dialect, and `load_patch_text` reloads the whole patch, a flow break during play. Context is the target node and its direct cable neighbours only (`trim_patch`).
 
 ### Block 4: v3 training (only if Block 2 misses H2)
 
