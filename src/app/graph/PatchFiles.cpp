@@ -1,5 +1,8 @@
 // Patch file watching, unsaved-changes guard (moved verbatim from main.cpp).
 #include <array>
+#include <atomic>
+#include <memory>
+#include <thread>
 #include "app/AppShared.h"
 #include "core/GestureRecorder.h"
 #include "core/MediaCollect.h"
@@ -107,10 +110,27 @@ namespace app
    constexpr const char* kPatchExtension = ".inf";
 
 
-   void SavePatchInteractive(bool forceDialog)
+   namespace
    {
-      std::string path = gPatchPath;
-      if (path.empty() || forceDialog)
+      // Linux runs the save dialog (zenity / kdialog via tinyfd) on a worker thread. The helper
+      // blocks until the user answers, and on the main thread that stalled the whole window:
+      // GNOME then offers "Force Quit" (Ubuntu 26.04, 2.1.0: "freezes when saving"), and a
+      // picker that opened behind the window looked like a hang. macOS and Windows dialogs
+      // keep the app's event loop running themselves, so they stay synchronous.
+#if defined(__linux__)
+      constexpr bool kSaveDialogOnWorker = true;
+#else
+      constexpr bool kSaveDialogOnWorker = false;
+#endif
+      struct SaveDialogJob
+      {
+         std::atomic<bool> done { false };
+         std::string path; // written by the worker before `done`
+      };
+      // Shared with a detached worker: quitting while the picker is open must not wait on it.
+      std::shared_ptr<SaveDialogJob> gSaveDialogJob;
+
+      std::string SuggestedPatchName()
       {
          std::string suggested = std::string("Untitled") + kPatchExtension;
          if (!gPatchPath.empty())
@@ -118,15 +138,57 @@ namespace app
             const size_t slash = gPatchPath.find_last_of("/\\");
             suggested = (slash == std::string::npos) ? gPatchPath : gPatchPath.substr(slash + 1);
          }
-         path = Platform::SavePatchDialog(suggested);
-         if (path.empty())
-            return; // cancelled
-         // The dialog does not force an extension, and a patch without one is
-         // awkward to find again. Either extension counts as already-suffixed
-         // so a .inf patch saved on macOS does not become "name.inf.infinite"
-         // when re-saved on Windows.
+         return suggested;
+      }
+
+      // The dialog does not force an extension, and a patch without one is
+      // awkward to find again. Either extension counts as already-suffixed
+      // so a .inf patch saved on macOS does not become "name.inf.infinite"
+      // when re-saved on Windows.
+      std::string WithPatchExtension(std::string path)
+      {
          if (!HasExtension(path, std::vector<std::string> { "inf", "infinite" }))
             path += kPatchExtension;
+         return path;
+      }
+   }
+
+   bool SaveDialogPending() { return gSaveDialogJob != nullptr; }
+
+   // Once a frame: a Save dialog answered on the worker is written here, on the main thread.
+   void PollSaveDialog()
+   {
+      if (!gSaveDialogJob || !gSaveDialogJob->done.load(std::memory_order_acquire))
+         return;
+      const std::string path = gSaveDialogJob->path;
+      gSaveDialogJob.reset();
+      Platform::HoldHostEnvironment(false);
+      if (!path.empty()) // "" = cancelled
+         SavePatchTo(WithPatchExtension(path));
+   }
+
+   void SavePatchInteractive(bool forceDialog)
+   {
+      if (SaveDialogPending())
+         return; // the picker is already open
+      std::string path = gPatchPath;
+      if (path.empty() || forceDialog)
+      {
+         if (kSaveDialogOnWorker)
+         {
+            auto job = std::make_shared<SaveDialogJob>();
+            gSaveDialogJob = job;
+            Platform::HoldHostEnvironment(true);
+            std::thread([job, suggested = SuggestedPatchName()]() {
+               job->path = Platform::SavePatchDialog(suggested);
+               job->done.store(true, std::memory_order_release);
+            }).detach();
+            return; // PollSaveDialog writes the patch when the user answers
+         }
+         path = Platform::SavePatchDialog(SuggestedPatchName());
+         if (path.empty())
+            return; // cancelled
+         path = WithPatchExtension(path);
       }
       SavePatchTo(path);
    }

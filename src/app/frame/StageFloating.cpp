@@ -140,7 +140,22 @@ int DrawFloating(FrameCtx& fc)
          DialogParts::Title(T("Unsaved changes"));
          DialogParts::Message(T("This patch has unsaved changes."));
          DialogParts::Message(T("Save before closing?"));
+         // Save picked while the Save dialog runs on its worker (Linux): carry on once it answers.
+         static bool sSaveThenProceed = false;
+         if (sSaveThenProceed && !SaveDialogPending())
+         {
+            sSaveThenProceed = false;
+            if (!gPatchDirty)
+            {
+               if (gPendingUnsavedAction)
+                  gPendingUnsavedAction();
+               gPendingUnsavedAction = nullptr;
+               ImGui::CloseCurrentPopup();
+            }
+         }
          const int pick = DialogParts::Buttons({ L("Cancel"), L("Don't Save"), L("Save") });
+         if (pick == 0 || pick == 1)
+            sSaveThenProceed = false;
          if (pick == 0)
          {
             gPendingUnsavedAction = nullptr;
@@ -157,7 +172,9 @@ int DrawFloating(FrameCtx& fc)
          {
             SavePatchInteractive(false);
             // Only proceed if the save went through; a cancelled Save As or a write failure keeps the dialog up.
-            if (!gPatchDirty)
+            if (SaveDialogPending())
+               sSaveThenProceed = true;
+            else if (!gPatchDirty)
             {
                if (gPendingUnsavedAction)
                   gPendingUnsavedAction();

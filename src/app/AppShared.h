@@ -6312,6 +6312,10 @@ std::string BundledResourcePath(const char* relPath);
 void SetWindowIcon(GLFWwindow* window);
 
 void SavePatchInteractive(bool forceDialog);
+// Linux: the Save dialog runs on a worker; true while it is open. PollSaveDialog (once a frame)
+// writes the patch when it answers. Always false on macOS and Windows.
+bool SaveDialogPending();
+void PollSaveDialog();
 // FILE > Save with media: copies the files the patch reads next to it (MediaCollect).
 bool SavePatchWithMediaTo(const std::string& path, std::string& report);
 void SavePatchWithMediaInteractive();
