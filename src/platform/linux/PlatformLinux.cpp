@@ -6,6 +6,7 @@
 #include "tinyfiledialogs.h"
 
 #include <chrono>
+#include <memory>
 #include <thread>
 #include <cctype>
 #include <cstdio>
@@ -447,6 +448,15 @@ namespace Platform
       );
       if (res) RememberDialogDir(res);
       return res ? std::string(res) : std::string();
+   }
+
+   void HoldHostEnvironment(bool hold)
+   {
+      static std::unique_ptr<ScopedHostEnvironment> sHeld;
+      if (hold && !sHeld)
+         sHeld = std::make_unique<ScopedHostEnvironment>();
+      else if (!hold)
+         sHeld.reset();
    }
 
    std::string SavePatchDialog(const std::string& suggestedName)

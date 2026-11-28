@@ -1,5 +1,6 @@
 #pragma once
 
+#include <atomic>
 #include <cstdlib>
 #include <string>
 
@@ -24,15 +25,26 @@ namespace Platform
    // 2. Otherwise, if running inside an AppImage ($APPDIR or /tmp/.mount_ paths in LD_LIBRARY_PATH),
    //    strips those AppImage directories from LD_LIBRARY_PATH (or unsets it if nothing remains).
    // 3. On destruction, restores LD_LIBRARY_PATH to its exact previous state.
+   //
+   // Nests: only the outermost guard touches the environment. A dialog that runs on a worker
+   // thread relies on this: the main thread holds the outer guard (Platform::HoldHostEnvironment)
+   // for as long as the worker runs, so the worker never calls setenv while the main thread
+   // reads the environment (glibc's setenv is not safe against a concurrent getenv).
+   inline std::atomic<int> gHostEnvironmentDepth { 0 };
+
    struct ScopedHostEnvironment
    {
       std::string mSavedLdLibPath;
       bool mHadLdLibPath = false;
 
       bool mSetGskRenderer = false;
+      bool mOuter = false;
 
       ScopedHostEnvironment()
       {
+         mOuter = gHostEnvironmentDepth.fetch_add(1) == 0;
+         if (!mOuter)
+            return;
          // GTK4 zenity can hang or crash on NVIDIA + Wayland when it picks the GPU
          // renderer (issue #45). A file picker needs no GPU, so force the cairo one.
          if (!std::getenv("GSK_RENDERER"))
@@ -95,6 +107,9 @@ namespace Platform
 
       ~ScopedHostEnvironment()
       {
+         gHostEnvironmentDepth.fetch_sub(1);
+         if (!mOuter)
+            return;
          if (mSetGskRenderer)
             unsetenv("GSK_RENDERER");
          if (mHadLdLibPath)
