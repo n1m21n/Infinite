@@ -1504,6 +1504,25 @@ target_include_directories(Infinite SYSTEM PRIVATE ${STB_DIR})
 
 target_link_libraries(Infinite PRIVATE glfw sketch_deps lunasvg_lib vterm_lib)
 target_link_libraries(Infinite PRIVATE infinite_plugin_ipc)
+
+option(INFINITE_ENABLE_RUST_KERNELS "Link Rust compute kernels (Delaunay, MolderDsp::Render). Host architecture only: no universal macOS lipo or Windows /MT yet, so keep OFF for release builds" OFF)
+if(INFINITE_ENABLE_RUST_KERNELS)
+    find_program(INFINITE_CARGO_EXE cargo HINTS "$ENV{HOME}/.cargo/bin")
+    if(INFINITE_CARGO_EXE)
+        set(INFINITE_RUST_LIB "${CMAKE_CURRENT_SOURCE_DIR}/rust/target/release/${CMAKE_STATIC_LIBRARY_PREFIX}infinite_kernels${CMAKE_STATIC_LIBRARY_SUFFIX}")
+        add_custom_target(infinite_rust_kernels ALL
+            COMMAND "${INFINITE_CARGO_EXE}" build --release -p infinite_kernels
+            WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/rust"
+            COMMENT "Building Rust compute kernels (infinite_kernels)"
+        )
+        add_dependencies(Infinite infinite_rust_kernels)
+        target_compile_definitions(Infinite PRIVATE INFINITE_RUST_KERNELS)
+        target_include_directories(Infinite PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/rust/include")
+        target_link_libraries(Infinite PRIVATE "${INFINITE_RUST_LIB}")
+    else()
+        message(WARNING "INFINITE_ENABLE_RUST_KERNELS=ON but cargo not found; falling back to C++ kernels")
+    endif()
+endif()
 target_sources(Infinite PRIVATE ${TERMINAL_CORE_SOURCES})
 if(UNIX AND NOT APPLE)
     target_link_libraries(Infinite PRIVATE util)

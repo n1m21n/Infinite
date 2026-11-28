@@ -1,5 +1,9 @@
 #include "MolderDsp.h"
 
+#ifdef INFINITE_RUST_KERNELS
+#include "infinite_kernels.h"
+#endif
+
 // Accelerate on Apple; the portable radix-2 backend everywhere else. Every
 // vDSP call in this file is confined to FftContext below, and PortableFft's
 // Forward/Inverse are deliberate drop-ins for the exact vDSP_ctoz +
@@ -943,6 +947,53 @@ namespace MolderDsp
       if (outR) outR->assign(std::max(0, analysis.sourceLen), 0.0f);
       if (!analysis.valid || analysis.sourceLen <= 0)
          return;
+
+#ifdef INFINITE_RUST_KERNELS
+      {
+         InfiniteRust::RustMolderAnalysisView view{};
+         view.source_sr = analysis.sourceSR;
+         view.source_len = analysis.sourceLen;
+         view.hop = analysis.hop;
+         view.num_frames = analysis.numFrames;
+         view.num_partials = analysis.numPartials;
+         view.peak_frame = analysis.peakFrame;
+         view.global_f0 = analysis.globalF0;
+         view.valid = analysis.valid;
+         view.frame_f0 = analysis.frameF0.data();
+         view.partial_amp = analysis.partialAmp.data();
+         view.partial_freq = analysis.partialFreq.data();
+         view.seed_phase = analysis.seedPhase;
+         view.envelope_freq = analysis.envelopeFreq;
+         view.envelope_amp = analysis.envelopeAmp;
+         view.residual_steady = analysis.residualSteady.data();
+         view.residual_transient = analysis.residualTransient.data();
+         for (int b = 0; b < kNumBands; ++b)
+            view.residual_bands[b] = analysis.residualBand[b].empty() ? nullptr : analysis.residualBand[b].data();
+
+         InfiniteRust::RustMolderGenome rg{};
+         for (int i = 0; i < kMaxPartials; ++i) rg.partial_amp[i] = genome.partialAmp[i];
+         for (int i = 0; i < kNumBands; ++i) rg.band_amp[i] = genome.bandAmp[i];
+         rg.noise_amount = genome.noiseAmount;
+         rg.transient_amount = genome.transientAmount;
+         rg.tonal_amount = genome.tonalAmount;
+         rg.attack_scale = genome.attackScale;
+         rg.decay_scale = genome.decayScale;
+         rg.decay_tilt = genome.decayTilt;
+         rg.brightness_tilt = genome.brightnessTilt;
+         rg.inharmonicity = genome.inharmonicity;
+         rg.harmonic_stretch = genome.harmonicStretch;
+         rg.pitch_shift_semitones = genome.pitchShiftSemitones;
+         rg.reverse_residual = genome.reverseResidual;
+
+         auto abortCb = [](const void* ctx) -> bool {
+            const auto* flag = static_cast<const std::atomic<bool>*>(ctx);
+            return flag && flag->load(std::memory_order_relaxed);
+         };
+         if (InfiniteRust::infinite_molder_render(&view, &rg, out.data(), outR ? outR->data() : nullptr,
+                                                  abort ? +abortCb : nullptr, abort))
+            return;
+      }
+#endif
 
       const int len = analysis.sourceLen;
       const double sr = analysis.sourceSR;

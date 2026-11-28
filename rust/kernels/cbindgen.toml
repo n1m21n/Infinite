@@ -1,0 +1,8 @@
+language = "C++"
+pragma_once = true
+include_guard = "INFINITE_KERNELS_H"
+namespace = "InfiniteRust"
+style = "both"
+
+[export]
+include = ["RustU32Buf", "RustMolderAnalysisView", "RustMolderGenome"]
