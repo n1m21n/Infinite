@@ -1,28 +1,28 @@
 surface	slow_ms
-panel-Arrange	3196
-panel-Curve Editor	435
-panel-Drums	441
+panel-Arrange	1927
+panel-Curve Editor	365
+panel-Drums	416
 panel-Help	0
 panel-History	0
-panel-Library	758
-panel-Mixer	408
+panel-Library	0
+panel-Mixer	449
 panel-Mod Matrix	0
-panel-Performance	685
-panel-Piano Roll	1813
-panel-Sample Studio	2058
-panel-Settings	194
+panel-Performance	483
+panel-Piano Roll	371
+panel-Sample Studio	623
+panel-Settings	534
 panel-Shortcuts	0
-panel-Show Set	549
+panel-Show Set	0
 panel-Templates	0
 panel-Viewport	0
 v2d-00	1883
 v2d-02	768
 v2d-06	820
-v3d-Light	957
-v3d-Material	1062
-v3d-Object	1049
-v3d-Output	1136
-v3d-Render	956
-v3d-Scene	1021
-v3d-Viewport	952
-v3d-World	1049
+v3d-Light	518
+v3d-Material	621
+v3d-Object	586
+v3d-Output	622
+v3d-Render	540
+v3d-Scene	794
+v3d-Viewport	524
+v3d-World	542

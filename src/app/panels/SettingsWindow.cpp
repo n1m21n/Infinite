@@ -20,6 +20,7 @@
 #include "app/ui/design/components/LibraryParts.h"
 #include "app/ui/design/UiFmt.h"
 #include "app/ui/design/UiScope.h"
+#include "app/selftest/UiAudit.h"
 
 namespace app
 {
@@ -160,6 +161,8 @@ namespace app
          ImGui::PushID(i);
          if (UiInteract::Hit("##tab", ImVec2(w, h)))
             sTab = i;
+         if (sel)
+            UiAudit::NoteOn();   // the open page: a click on it rightly changes nothing
          ImGui::PopID();
          const bool hov = ImGui::IsItemHovered();
          const ImVec4 t = ImGui::GetStyleColorVec4(ImGuiCol_Text);

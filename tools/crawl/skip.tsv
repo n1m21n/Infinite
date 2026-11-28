@@ -14,3 +14,4 @@ grip	panel resize grip: a drag, not a click; panel sizes are the layout tests
 ##v3dxray	X-ray is view state kept with the patch; view toggles take no undo step (as Blender)
 ##view3dcanvas	the 3D canvas: clicks, drags and tools are the View3D self-checks and the sculpt A/B
 ##card	loads a whole template patch; node bodies are crawled one type at a time (node- surfaces), templates by the template tests
+Open an audio file	the Studio's Open opens a file dialog; the audit's dialogs answer Cancel (INFINITE_NO_DIALOGS)

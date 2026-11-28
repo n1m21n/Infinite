@@ -3071,14 +3071,15 @@ namespace
       if (IconChip("##studioPlay", playing ? IconsInfinite::PauseFill : IconsInfinite::PlayFill, playing,
                    playing ? T("Stop") : T("Play the edit (pauses the canvas audio)"), true))
          TogglePlay();
-      ImGui::EndDisabled();
       FormParts::Inline(0.0f, in);
+      // Greyed with Play: with nothing loaded there is no start to return to.
       if (IconChip("##studioRewind", IconsInfinite::Rewind, false, T("Return to Start")))
       {
          s.headFrame = -1.0;
          if (playing)
             AudioEngine::Instance().StudioLoop().Restart();
       }
+      ImGui::EndDisabled();
       FormParts::Inline(0.0f, in);
       {
          const bool haveIn = HasAudioInput();

@@ -103,6 +103,15 @@ namespace ActionButton
       return clicked;
    }
 
+   // `enabled` false: drawn dimmed and takes no click (a button that cannot act right now, such as Next in an empty list).
+   inline bool Draw(const char* label, ImVec2 size, Kind kind, const char* glyph, bool enabled)
+   {
+      ImGui::BeginDisabled(!enabled);
+      const bool clicked = Draw(label, size, kind, glyph);
+      ImGui::EndDisabled();
+      return clicked && enabled;
+   }
+
    // One button across the whole slider column of `colW`.
    inline bool Column(const char* label, float colW, Kind kind = Kind::Plain)
    {

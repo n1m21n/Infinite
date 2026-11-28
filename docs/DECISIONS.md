@@ -4,6 +4,7 @@ The owner's standing decisions that still steer work. Newest first. Add one only
 to a later session; plan-level detail belongs in the plan doc, not here.
 
 ## Product and direction
+- 2026-11-28 Owner: the Arrange toolbar's view and tool settings (snap on/off, grid division, time unit, loop on/off) take no undo step, though they are saved with the patch, as snap does in most DAWs. The crawl keeps them in tools/crawl/baseline.tsv as accepted; do not raise them again.
 - 2026-11-25 Owner: ledger-gaps section 13 Q1 approved ("build both"): content-aware move (move or extend a selection, fill the hole with the Remove fill) and off-canvas selection (selection bounds larger than the document) are built in Block A on feature/2d-ai-select.
 - 2026-11-25 Gate: Gemini section 15 CoreML execution provider measured (tools/re-survey/ai_eval.py ep, 4 pictures): masks agree with CPU (worst IoU 0.9999) but loading the SAM encoder and BEN2 on CoreML costs +1851 MB resident against the 600 MB bar. Failed; AI selection stays on the CPU provider. Re-measure only if onnxruntime's CoreML EP memory drops.
 - 2026-11-25 Owner: ledger gap-closure plan signed off (sections 1-7, internal/plans/2d-view/ledger-gaps.md): every `missing` row in the PhotoCraft ledger ends `ok` with a VIEW2DTEST check or `n/a` with an owner-agreed reason; blocks A (selection and retouch, inside the AI-selection branch), C (type, vector, layers), B (paint, history, image). New tools in it still need the owner's yes per item (section 13).
