@@ -47,8 +47,10 @@ namespace app
       {
          EmptyState::DrawCaption(origin, ImVec2(origin.x + size, origin.y + size), EmptyPreviewLabel(gn.node.get(), T("No geometry")));
       }
+      // ui-content-begin: node preview: the render
       dl->AddRect(origin, ImVec2(origin.x + size, origin.y + size),
                   tok::Role(tok::col::edge_lo_light), tok::radius_control);
+      // ui-content-end
 
       // Same drag-to-orbit / scroll-to-zoom feel as DrawPreview's embedded
       // Render3DNode viewport. Orbit rotates this node's own entry in
@@ -79,8 +81,10 @@ namespace app
       // which also pushes none.
       ApplyViewHotkeys(cam.azimuth, cam.elevation);
       if (ImGui::IsItemHovered() || ImGui::IsItemActive())
+         // ui-content-begin: node preview: the render
          dl->AddRect(origin, ImVec2(origin.x + size, origin.y + size),
                      tok::Role(tok::col::accent_pale_muted_warm, tok::viewport_outline_alpha), tok::viewport_mini_radius, 0, tok::viewport_mini_stroke);
+         // ui-content-end
    }
 
 
@@ -204,7 +208,9 @@ namespace app
       {
          ImVec4 w = ImGui::GetStyleColorVec4(ImGuiCol_Text);
          w.w *= tok::viewport_w;
+         // ui-content-begin: node preview: the render
          dl->AddRectFilled(cardMin, cardMax, ImGui::GetColorU32(w), tok::radius_container);
+         // ui-content-end
       }
 
       // Title row: name on the left, a quiet close tile on the right (neutral wash on hover, no red).

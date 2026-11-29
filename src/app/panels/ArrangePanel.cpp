@@ -1830,6 +1830,7 @@ namespace app
       // Header-column corner, level with the ruler (above the first track
       // row) - otherwise blank/unstyled, reading as a hole next to the
       // filled ruler bar it sits beside.
+      // ui-content-begin: timeline: the ruler and markers the user edits
       dl->AddRectFilled(ImVec2(headerStartX, rulerPos.y), ImVec2(rulerPos.x, kTickStripTop), markerStripBg);
       dl->AddRectFilled(ImVec2(headerStartX, kTickStripTop), ImVec2(rulerPos.x, rulerPos.y + rulerSize.y), rulerBg);
 
@@ -1837,6 +1838,7 @@ namespace app
       dl->AddRectFilled(ImVec2(rulerPos.x, kTickStripTop), ImVec2(rulerPos.x + rulerSize.x, rulerPos.y + rulerSize.y), rulerBg);
       dl->AddLine(ImVec2(headerStartX, rulerPos.y + rulerSize.y), ImVec2(rulerPos.x + rulerSize.x, rulerPos.y + rulerSize.y),
                   hairCol, tok::arrange_line_stroke_xs);
+      // ui-content-end
 
       // ---- ruler ticks and labels: the same ruler as the Piano Roll and the Sample Studio ----
       {
@@ -1873,11 +1875,13 @@ namespace app
             const float lum = ColourMath::Luma601((float)((mk.color >> 24) & 0xFF), (float)((mk.color >> 16) & 0xFF),
                                                    (float)((mk.color >> 8) & 0xFF));
             const bool dragged = gArrangeMarkerDragId == mk.id;
+            // ui-content-begin: timeline: the ruler and markers the user edits
             dl->AddRectFilled(f0, f1, fcol, tok::arrange_fill_radius_sm, ImDrawFlags_RoundCornersRight);
             // A hairline edge so a pale flag still reads on the light ruler.
             dl->AddRect(f0, f1, dragged ? tok::Base(tok::col::ink_white, tok::arrange_outline_alpha_lg) : tok::U32(tok::arrange_outline_shade_sm, isLight ? tok::arrange_panel_content_col_9_alpha : tok::arrange_outline_alpha_sm),
                         tok::arrange_fill_radius_sm, ImDrawFlags_RoundCornersRight, dragged ? tok::arrange_line_stroke_sm : tok::arrange_line_stroke_xs);
             dl->AddLine(ImVec2(fx, pinnedTopY), ImVec2(fx, rulerPos.y + rulerSize.y), fcol, tok::arrange_line_stroke_sm);
+            // ui-content-end
 
             ImGui::PushID((int)(mk.id & 0x7fffffff));
             if (gArrangeRenamingMarkerId == mk.id)
@@ -1905,8 +1909,10 @@ namespace app
             }
             else
             {
+               // ui-content-begin: timeline: the ruler and markers the user edits
                dl->AddText(ImVec2(fx + tok::space_1_25, pinnedTopY + (kMarkerStripH - ImGui::GetFontSize()) * 0.5f),
                            lum > tok::arrange_text_limit ? tok::Role(tok::col::surface_deep) : tok::Role(tok::col::ink_white), nm);
+               // ui-content-end
             }
 
             const float hitX0 = std::max(rulerStartX, fx - tok::hit_marker_edge);
@@ -2458,14 +2464,18 @@ namespace app
                                                 : (relY < tok::arrange_zone_limit_sm ? 0 : relY > tok::arrange_zone_limit_lg ? tok::arrange_zone : 1);
                if (zone == 1)
                {
+                  // ui-content-begin: timeline: the drop line where the clip lands
                   dl->AddRect(rowMin, rowMax, tok::Role(tok::col::accent), tok::arrange_fill_radius_sm, 0, tok::arrange_line_stroke_lg);
+                  // ui-content-end
                }
                else
                {
                   const float lineY = (zone == 0) ? rowMin.y : rowMax.y;
+                  // ui-content-begin: timeline: the drop line where the clip lands
                   dl->AddLine(ImVec2(rowMin.x, lineY), ImVec2(rowMax.x, lineY), tok::Role(tok::col::accent), tok::arrange_outline_stroke);
                   dl->AddCircleFilled(ImVec2(rowMin.x + tok::space_0_75, lineY), tok::arrange_panel_content_r, tok::Role(tok::col::accent));
                   dl->AddCircleFilled(ImVec2(rowMax.x - tok::space_0_75, lineY), tok::arrange_panel_content_r, tok::Role(tok::col::accent));
+                  // ui-content-end
                }
                if (payload->IsDelivery())
                {
@@ -2563,12 +2573,16 @@ namespace app
          // Neutral band (the group colour stays on the chevron, folder and clip edges, not a tinted banner).
          {
             const ImVec4 gt = ImGui::GetStyleColorVec4(ImGuiCol_Text);
+            // ui-content-begin: timeline: the lanes and their grid
             dl->AddRectFilled(ImVec2(headerStartX, rowTop), ImVec2(rulerStartX + rulerWidth, rowTop + kLaneHeight),
                               ImGui::GetColorU32(ImVec4(gt.x, gt.y, gt.z, tok::arrange_y_xs)));
+            // ui-content-end
          }
+         // ui-content-begin: timeline: the lanes and their grid
          dl->AddLine(ImVec2(headerStartX, rowTop + kLaneHeight), ImVec2(rulerStartX + rulerWidth, rowTop + kLaneHeight),
                      tickCol, tok::arrange_line_stroke_xs);
          dl->AddLine(ImVec2(rulerStartX, rowTop), ImVec2(rulerStartX, rowTop + kLaneHeight), tickCol, tok::arrange_line_stroke_xs);
+         // ui-content-end
 
          const auto depthIt = arrangeGroupDepth.find(groupId);
          const int depth = (depthIt != arrangeGroupDepth.end()) ? depthIt->second : 0;
@@ -2576,7 +2590,9 @@ namespace app
          for (int d = 0; d < depth; d++)
          {
             const float lineX = headerStartX + tok::space_1_5 + (float)d * kGroupIndent;
+            // ui-content-begin: timeline: the lanes and their grid
             dl->AddLine(ImVec2(lineX, rowTop), ImVec2(lineX, rowTop + kLaneHeight), tint & tok::arrange_panel_content_alpha_mask, tok::arrange_line_stroke_xs);  // ui-audit-ok: mask (channel mask / bit packing, not a colour value)
+            // ui-content-end
          }
 
          const bool grpRowSelected = gArrangeRowSel.count(groupId) != 0;
@@ -2584,8 +2600,10 @@ namespace app
          {
             ImVec4 selAcc = app::AccentEmphasisSelected();
             selAcc.w = tok::arrange_w;
+            // ui-content-begin: timeline: the lanes and their grid
             dl->AddRectFilled(ImVec2(headerStartX + 1.0f, rowTop + 1.0f), ImVec2(rulerStartX - 1.0f, rowTop + kLaneHeight - 1.0f),
                               ImGui::GetColorU32(selAcc), tok::radius_control);
+            // ui-content-end
          }
 
          ImGui::SetCursorScreenPos(ImVec2(indentX, rowTop + tok::space_1));
@@ -2843,9 +2861,11 @@ namespace app
          const float rowH = laneRowH[i];
 
          // Lane background
+         // ui-content-begin: timeline: the lanes and their grid
          dl->AddLine(ImVec2(headerStartX, curY + rowH),
                      ImVec2(rulerStartX + rulerWidth, curY + rowH),
                      hairCol, tok::arrange_line_stroke_xs);
+         // ui-content-end
 
          // Header-column background drop target & selection click-catcher.
          // Submitted before the name box and mix strip below, so it MUST
@@ -2880,8 +2900,10 @@ namespace app
          if (gArrangeRowSel.count(laneId))
          {
             const ImVec4 selA = AccentEmphasisSelected();
+            // ui-content-begin: timeline: the lanes and their grid
             dl->AddRectFilled(ImVec2(headerStartX + 1.0f, curY + 1.0f), ImVec2(rulerStartX - 1.0f, curY + rowH - 1.0f),
                               ImGui::GetColorU32(ImVec4(selA.x, selA.y, selA.z, tok::arrange_y_lg)), tok::radius_control);
+            // ui-content-end
          }
 
          // Beat/bar grid lines through the lane body
@@ -2890,18 +2912,24 @@ namespace app
             const ImU32 gridCol = isLight
                ? tok::U32(tok::arrange_grid_col_shade_sm, gl.isMajor ? tok::arrange_panel_content_grid_col_3_alpha : tok::arrange_grid_col_alpha_lg)
                : tok::U32(tok::arrange_grid_col_shade_lg, gl.isMajor ? tok::arrange_panel_content_grid_col_4_alpha : tok::arrange_grid_col_alpha_sm);
+            // ui-content-begin: timeline: the lanes and their grid
             dl->AddLine(ImVec2(gl.x, curY), ImVec2(gl.x, curY + rowH), gridCol, tok::arrange_line_stroke_xs);
+            // ui-content-end
          }
 
          // Header separator vertical line
+         // ui-content-begin: timeline: the lanes and their grid
          dl->AddLine(ImVec2(rulerStartX, curY), ImVec2(rulerStartX, curY + rowH), hairCol, tok::arrange_line_stroke_xs);
+         // ui-content-end
 
          // ---- Header content ----
          const int laneDepth = (i < arrangeLaneDepth.size()) ? arrangeLaneDepth[i] : 0;
          for (int d = 0; d < laneDepth; d++)
          {
             const float lineX = headerStartX + tok::space_1_5 + (float)d * kGroupIndent;
+            // ui-content-begin: timeline: the lanes and their grid
             dl->AddLine(ImVec2(lineX, curY), ImVec2(lineX, curY + rowH), tok::Role(tok::col::ink_white, tok::arrange_line_alpha_xs), tok::arrange_line_stroke_xs);
+            // ui-content-end
          }
 
          // Old full sizes for mixer controls
@@ -3342,6 +3370,7 @@ namespace app
                ? ImGui::GetColorU32(app::AccentEmphasisSelected())
                : (clipActive ? tok::Role(tok::col::ink_white, tok::arrange_panel_content_ink_white_alpha) : (clipHovered ? tok::Role(tok::col::edge_hi, tok::arrange_panel_content_edge_hi_alpha) : tok::Role(tok::col::surface_deep, tok::arrange_panel_content_surface_deep_alpha)));
 
+            // ui-content-begin: timeline: the user's clips (fades, waveform, labels)
             dl->AddRectFilled(ImVec2(cLeft, cTop), ImVec2(cRight, cBottom),
                               clipActive ? clipActiveCol : clipBaseCol, tok::radius_control);
             if (muted)
@@ -3350,6 +3379,7 @@ namespace app
             if (grouped)
                dl->AddRectFilled(ImVec2(cLeft, cTop), ImVec2(cRight, cTop + tok::space_1), ArrangeGroupColor(clip.groupId),
                                  tok::arrange_fill_radius_lg, ImDrawFlags_RoundCornersTop);
+            // ui-content-end
 
             // Live waveform (WP8). Position-indexed, so a column shows what
             // actually came out of the clip's node at that point in the clip
@@ -3362,8 +3392,10 @@ namespace app
                const float halfH = std::max(tok::arrange_half_h_min, (cBottom - cTop) * 0.5f - tok::space_1_25);
                const ImU32 waveCol = muted ? tok::Role(tok::col::ink_white, tok::arrange_wave_col_alpha_sm) : tok::Role(tok::col::ink_white, tok::arrange_wave_col_alpha_lg);
                dl->PushClipRect(ImVec2(cLeft + 1.0f, cTop + 1.0f), ImVec2(cRight - 1.0f, cBottom - 1.0f), true);
+               // ui-content-begin: timeline: the user's clips (fades, waveform, labels)
                dl->AddLine(ImVec2(cLeft + tok::space_0_25, midY), ImVec2(cRight - tok::space_0_25, midY),
                            tok::Role(tok::col::ink_white, tok::arrange_line_alpha_sm), tok::arrange_line_stroke_xs);
+               // ui-content-end
                // Audio Sample: a static peak array computed once at import
                // from the fully-decoded source file - see
                // ArrangePollMediaImports. Audio Clip: unchanged, the
@@ -3413,8 +3445,10 @@ namespace app
                         continue;
                      const float yTop = midY - std::clamp(hi, -1.0f, 1.0f) * halfH;
                      const float yBot = midY - std::clamp(lo, -1.0f, 1.0f) * halfH;
+                     // ui-content-begin: timeline: the user's clips (fades, waveform, labels)
                      dl->AddLine(ImVec2(x + tok::px_align, yTop), ImVec2(x + tok::px_align, std::max(yBot, yTop + tok::space_0_25)),
                                  waveCol, tok::arrange_line_stroke_xs);
+                     // ui-content-end
                   }
                }
                dl->PopClipRect();
@@ -3442,7 +3476,9 @@ namespace app
                   // convention every other AddImage of a node texture uses.
                   Thumb::Add(dl, (ImTextureID)(intptr_t)thumbIt->second.fbo.tex, tl, br,
                                ImVec2(0, 1), ImVec2(1, 0));
+                  // ui-content-begin: timeline: the user's clips (fades, waveform, labels)
                   dl->AddRect(tl, br, tok::Role(tok::col::ink_black, tok::arrange_outline_alpha_xs), tok::radius_cell);
+                  // ui-content-end
                   dl->PopClipRect();
                   thumbRight = br.x;
                }
@@ -3455,22 +3491,28 @@ namespace app
                if (clip.fadeIn > 0)
                {
                   const float fInX = tickToX(clip.start + clip.fadeIn);
+                  // ui-content-begin: timeline: the user's clips (fades, waveform, labels)
                   dl->AddTriangleFilled(ImVec2(clipX0, cTop), ImVec2(clipX0, cBottom), ImVec2(fInX, cTop),
                                         tok::Role(tok::col::ink_black, tok::arrange_arrow_alpha));
                   dl->AddLine(ImVec2(clipX0, cBottom), ImVec2(fInX, cTop), tok::Role(tok::col::ink_white, tok::arrange_line_alpha_lg), tok::arrange_line_stroke_sm);
+                  // ui-content-end
                }
                if (clip.fadeOut > 0)
                {
                   const float fOutX = tickToX(clip.End() - clip.fadeOut);
+                  // ui-content-begin: timeline: the user's clips (fades, waveform, labels)
                   dl->AddTriangleFilled(ImVec2(fOutX, cTop), ImVec2(clipX1, cBottom), ImVec2(clipX1, cTop),
                                         tok::Role(tok::col::ink_black, tok::arrange_arrow_alpha));
                   dl->AddLine(ImVec2(fOutX, cTop), ImVec2(clipX1, cBottom), tok::Role(tok::col::ink_white, tok::arrange_line_alpha_lg), tok::arrange_line_stroke_sm);
+                  // ui-content-end
                }
                dl->PopClipRect();
             }
 
+            // ui-content-begin: timeline: the user's clips (fades, waveform, labels)
             dl->AddRect(ImVec2(cLeft, cTop), ImVec2(cRight, cBottom), clipBorderCol, tok::arrange_fill_radius_lg, 0,
                         isSelected ? tok::arrange_outline_stroke : (grouped ? tok::arrange_loading_lg : tok::arrange_loading_sm));
+            // ui-content-end
 
             // Loading state: the clip's real decode (ArrangeMediaImport.h)
             // hasn't landed yet - shown instead of a waveform/thumbnail,
@@ -3482,8 +3524,10 @@ namespace app
                if (cWidth > ts.x + tok::space_2)
                {
                   const float midY = (cTop + cBottom) * 0.5f;
+                  // ui-content-begin: timeline: the user's clips (fades, waveform, labels)
                   dl->AddText(ImVec2(cLeft + (cWidth - ts.x) * 0.5f, midY - ts.y * 0.5f),
                               tok::Role(tok::col::ink_white, tok::arrange_text_alpha), loadingLabel);
+                  // ui-content-end
                }
             }
 
@@ -3497,8 +3541,10 @@ namespace app
                else
                {
                   const int a = (int)(255.0f * (1.0f - t / tok::arrange_scale));
+                  // ui-content-begin: timeline: the user's clips (fades, waveform, labels)
                   dl->AddRect(ImVec2(cLeft - tok::space_0_5, cTop - tok::space_0_5), ImVec2(cRight + tok::space_0_5, cBottom + tok::space_0_5),
                               tok::U32(tok::arrange_outline_shade_lg, a), tok::arrange_outline_radius, 0, tok::arrange_outline_stroke);
+                  // ui-content-end
                }
             }
 
@@ -3506,7 +3552,9 @@ namespace app
             if (clipHovered && bladeCuts)
             {
                const float bx = tickToX(bladeTick);
+               // ui-content-begin: timeline: the user's clips (fades, waveform, labels)
                dl->AddLine(ImVec2(bx, cTop), ImVec2(bx, cBottom), tok::Role(tok::col::ink_white, tok::arrange_line_alpha_xl), tok::arrange_line_stroke_sm);
+               // ui-content-end
             }
 
             // Trim handle marks
@@ -3514,8 +3562,10 @@ namespace app
             {
                const ImU32 handleCol = onLeftEdge ? tok::Role(tok::col::ink_white, tok::arrange_col_alpha_lg) : tok::Role(tok::col::ink_white, tok::arrange_col_alpha_sm);
                const ImU32 handleRCol = onRightEdge ? tok::Role(tok::col::ink_white, tok::arrange_col_alpha_lg) : tok::Role(tok::col::ink_white, tok::arrange_col_alpha_sm);
+               // ui-content-begin: timeline: the user's clips (fades, waveform, labels)
                dl->AddLine(ImVec2(cLeft + tok::space_0_75, cTop + tok::space_1_5), ImVec2(cLeft + tok::space_0_75, cBottom - tok::space_1_5), handleCol, tok::arrange_line_stroke_lg);
                dl->AddLine(ImVec2(cRight - tok::space_0_75, cTop + tok::space_1_5), ImVec2(cRight - tok::space_0_75, cBottom - tok::space_1_5), handleRCol, tok::arrange_line_stroke_lg);
+               // ui-content-end
             }
 
             // Label, or the inline rename field. A rename is one undo entry,
@@ -3568,7 +3618,9 @@ namespace app
                // never overlap.
                const float labelX = (thumbRight > cLeft ? thumbRight + tok::space_1_5 : cLeft + tok::space_2);
                dl->PushClipRect(ImVec2(cLeft + tok::space_0_5, cTop), ImVec2(cRight - tok::space_0_5, cBottom), true);
+               // ui-content-begin: timeline: the user's clips (fades, waveform, labels)
                dl->AddText(ImVec2(labelX, cTop + tok::space_2), labelCol, fullLabel.c_str());
+               // ui-content-end
                dl->PopClipRect();
             }
 
@@ -3608,10 +3660,12 @@ namespace app
                const float gx1 = std::min(rulerStartX + rulerWidth, tickToX(ghostTick + Arrange::kTicksPerBar));
                if (gx1 > gx0)
                {
+                  // ui-content-begin: timeline: the user's clips (fades, waveform, labels)
                   dl->AddRectFilled(ImVec2(gx0, curY + tok::space_0_5), ImVec2(gx1, curY + rowH - tok::space_0_5),
                                     tok::Role(tok::col::viz_teal, tok::arrange_fill_alpha_xs), tok::arrange_fill_radius_sm);
                   dl->AddRect(ImVec2(gx0, curY + tok::space_0_5), ImVec2(gx1, curY + rowH - tok::space_0_5),
                               tok::Role(tok::col::viz_teal, tok::arrange_outline_alpha_md), tok::arrange_fill_radius_sm, 0, tok::arrange_line_stroke_sm);
+                  // ui-content-end
                }
                if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && gArrangeDrag.mode == kArrangeDragNone)
                {
@@ -3785,11 +3839,13 @@ namespace app
             {
                const ImVec2 r0(rMinX, rMinY);
                const ImVec2 r1(rMaxX, rMaxY);
+               // ui-content-begin: timeline: the selection, groups and zoom mark
                dl->AddRectFilled(r0, r1, tok::Role(tok::col::accent, tok::arrange_fill_alpha_xxs));
                dl->AddRect(r0, r1, tok::Role(tok::col::accent_pale_muted_xlo, tok::arrange_outline_alpha_xxs), 0.0f, 0, tok::arrange_line_stroke_xs);
                // Subtle vertical boundary lines at x0 and x1
                dl->AddLine(ImVec2(r0.x, r0.y), ImVec2(r0.x, r1.y), tok::Role(tok::col::ink_white, tok::arrange_line_alpha_md), tok::arrange_line_stroke_xs);
                dl->AddLine(ImVec2(r1.x, r0.y), ImVec2(r1.x, r1.y), tok::Role(tok::col::ink_white, tok::arrange_line_alpha_md), tok::arrange_line_stroke_xs);
+               // ui-content-end
             }
          }
       }
@@ -3820,8 +3876,10 @@ namespace app
                const float x1 = std::min(rulerStartX + rulerWidth, tickToX(b));
                if (x1 <= x0)
                   continue;
+               // ui-content-begin: timeline: the selection, groups and zoom mark
                dl->AddRectFilled(ImVec2(x0, y + tok::space_0_75), ImVec2(x1, y + rowH - tok::space_0_75), tok::Role(tok::col::state_err, tok::arrange_fill_alpha_sm), tok::arrange_fill_radius_sm);
                dl->AddRect(ImVec2(x0, y + tok::space_0_75), ImVec2(x1, y + rowH - tok::space_0_75), tok::Role(tok::col::state_err, tok::arrange_outline_alpha_xl), tok::arrange_fill_radius_sm, 0, tok::arrange_line_stroke_sm);
+               // ui-content-end
             }
          }
       }
@@ -3849,7 +3907,9 @@ namespace app
             // outline) - the highlight was reading louder than the
             // selection itself needed.
             if (x1 > x0 && y1 > y0)
+               // ui-content-begin: timeline: the selection, groups and zoom mark
                dl->AddRect(ImVec2(x0, y0), ImVec2(x1, y1), ArrangeGroupColor(gid, tok::arrange_group_color_alpha), tok::arrange_outline_radius, 0, tok::arrange_line_stroke_xs);
+               // ui-content-end
          }
       }
 
@@ -3881,9 +3941,11 @@ namespace app
             glyph::DrawZoom(fg, mouse, tok::arrange_zoom_lg, tok::Role(tok::col::ink_white), tok::arrange_zoom_sm);
             // Draw + or - indicator inside the magnifying glass center
             const ImVec2 zc(mouse.x - tok::space_0_5, mouse.y - tok::space_0_5);
+            // ui-content-begin: timeline: the selection, groups and zoom mark
             fg->AddLine(ImVec2(zc.x - tok::arrange_line_y, zc.y), ImVec2(zc.x + tok::arrange_line_y, zc.y), tok::Role(tok::col::ink_white), tok::arrange_line_stroke_md);
             if (!zoomOut)
                fg->AddLine(ImVec2(zc.x, zc.y - tok::arrange_line_y), ImVec2(zc.x, zc.y + tok::arrange_line_y), tok::Role(tok::col::ink_white), tok::arrange_line_stroke_md);
+            // ui-content-end
          }
          else if (gArrangeTool == ArrangeTool::Hand)
          {
@@ -4210,11 +4272,15 @@ namespace app
                const ImU32 gridCol = isLight
                   ? tok::U32(tok::arrange_grid_col_shade_sm, gl.isMajor ? tok::arrange_panel_content_grid_col_3_alpha : tok::arrange_grid_col_alpha_lg)
                   : tok::U32(tok::arrange_grid_col_shade_lg, gl.isMajor ? tok::arrange_panel_content_grid_col_4_alpha : tok::arrange_grid_col_alpha_sm);
+               // ui-content-begin: timeline: the lanes and their grid
                dl->AddLine(ImVec2(gl.x, lanesContentBottom), ImVec2(gl.x, emptyGridBottom), gridCol, tok::arrange_line_stroke_xs);
+               // ui-content-end
             }
             const ImU32 emptyGridLine = hairCol;
             for (float gy = lanesContentBottom + kLaneHeight; gy < emptyGridBottom; gy += kLaneHeight)
+               // ui-content-begin: timeline: the lanes and their grid
                dl->AddLine(ImVec2(rulerStartX, gy), ImVec2(rulerStartX + rulerWidth, gy), emptyGridLine, tok::arrange_line_stroke_xs);
+               // ui-content-end
             dl->PopClipRect();
          }
       }

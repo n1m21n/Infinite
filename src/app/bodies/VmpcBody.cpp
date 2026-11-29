@@ -242,10 +242,12 @@ namespace app
                         fill = isLight ? tok::Base(tok::col::surface_hi) : tok::Base(tok::col::edge_lo);
                      if (lit)
                         fill = green;
+                     // ui-content-begin: instrument picture: the pads and their hits
                      dl->AddRectFilled(mn, mx, fill, tok::vmpc_body_radius);
                      const ImU32 selCol = isLight ? tok::Base(tok::col::accent) : tok::Base(tok::col::accent_pale_muted_xlo);
                      const ImU32 edge = isLight ? tok::Base(tok::col::edge_mid_light_fixed) : tok::Base(tok::col::surface_lo_pale_fixed, tok::vmpc_body_surface_lo_pale_fixed_alpha);
                      dl->AddRect(mn, mx, isSel ? selCol : edge, tok::vmpc_body_radius, 0, isSel ? tok::vmpc_body_stroke : tok::vmpc_outline_stroke);
+                     // ui-content-end
 
                      const ImU32 ink = lit ? tok::Base(tok::col::ink_white)
                                            : (isLoaded ? (isLight ? tok::Base(tok::col::edge_lo) : tok::Base(tok::col::surface_hi))
@@ -286,8 +288,10 @@ namespace app
                         {
                            // Progress through the clip along the picture's bottom edge.
                            const float px = pmn.x + (pmx.x - pmn.x) * std::clamp(cur, 0.0f, 1.0f);
+                           // ui-content-begin: instrument picture: the pads and their hits
                            dl->AddRectFilled(ImVec2(pmn.x, pmx.y - tok::space_0_5), ImVec2(pmx.x, pmx.y), tok::Role(tok::col::ink_black, tok::vmpc_fill_alpha_sm));
                            dl->AddRectFilled(ImVec2(pmn.x, pmx.y - tok::space_0_5), ImVec2(px, pmx.y), tok::Role(tok::col::ink_white, tok::vmpc_fill_alpha_lg));
+                           // ui-content-end
                         }
                         std::string nm = n->PadName(pad);
                         const size_t dot = nm.find_last_of('.');
@@ -306,8 +310,10 @@ namespace app
                      modDot = ImVec2(mx.x - tok::space_2, mx.y - tok::space_2);
                      if (anyMod)
                      {
+                        // ui-content-begin: instrument picture: the pads and their hits
                         dl->AddCircleFilled(modDot, tok::vmpc_body_r, isLight ? tok::Base(tok::col::state_warn) : tok::Base(tok::col::role_modulation));
                         dl->AddCircle(modDot, tok::vmpc_body_r, isLight ? tok::Base(tok::col::edge_mid) : tok::Base(tok::col::surface_lo), tok::vmpc_body_segments, 1.0f);
+                        // ui-content-end
                      }
                      dl->PopClipRect();
                   },
@@ -375,16 +381,20 @@ namespace app
                if (b < a)
                   std::swap(a, b);
                const float xa = origin.x + w * a, xb = origin.x + w * b;
+               // ui-content-begin: instrument picture: the pads and their hits
                dl->AddRectFilled(origin, ImVec2(xa, br.y), tok::Role(tok::col::ink_black, tok::vmpc_fill_alpha_sm));
                dl->AddRectFilled(ImVec2(xb, origin.y), br, tok::Base(tok::col::ink_black, tok::vmpc_fill_alpha_sm));
                const ImU32 edgeCol = isLight ? tok::Base(tok::col::accent) : tok::Base(tok::col::accent_pale_muted_xlo);
                dl->AddLine(ImVec2(xa, origin.y), ImVec2(xa, br.y), edgeCol, tok::vmpc_body_stroke);
                dl->AddLine(ImVec2(xb, origin.y), ImVec2(xb, br.y), edgeCol, tok::vmpc_body_stroke);
+               // ui-content-end
                const float at = n->PadCursor(cur);
                if (n->PadPlaying(cur) && at >= 0.0f)
                {
                   const float px = origin.x + w * std::clamp(at, 0.0f, 1.0f);
+                  // ui-content-begin: instrument picture: the pads and their hits
                   dl->AddLine(ImVec2(px, origin.y), ImVec2(px, br.y), tok::Role(tok::col::ink_white, tok::vmpc_line_alpha), tok::vmpc_line_stroke);
+                  // ui-content-end
                }
                if (hov)
                {

@@ -1023,7 +1023,9 @@ namespace
       }
 
       ImDrawList* dl = ImGui::GetWindowDrawList();
+      // ui-content-begin: terminal: the screen text
       dl->AddRectFilled(origin, ImVec2(origin.x + avail.x, origin.y + avail.y), tok::U32(tok::terminal_bg, CategoryColors::IsThemeLight()), tok::radius_control);
+      // ui-content-end
       UiInteract::Hit("##terminalcells", avail, ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_MouseButtonRight | ImGuiButtonFlags_MouseButtonMiddle);
       if (ImGui::IsItemClicked(ImGuiMouseButton_Left) || MenuParts::ContextClicked())
          gTerminalFocus = true;
@@ -1057,8 +1059,10 @@ namespace
          const float total = (float)(snap->scrollbackSize + snap->rows);
          const float h = std::max(tok::terminal_min, avail.y * (float)snap->rows / total);
          const float y = (avail.y - h) * (1.0f - (float)snap->scrollOffset / (float)snap->scrollbackSize);
+         // ui-content-begin: terminal: the screen text
          dl->AddRectFilled(ImVec2(origin.x + avail.x - tok::space_1, origin.y + y), ImVec2(origin.x + avail.x - 1.0f, origin.y + y + h),
                            tok::U32(tok::terminal_ansi8, CategoryColors::IsThemeLight()), tok::terminal_body_radius);
+         // ui-content-end
       }
       dl->PopClipRect();
 

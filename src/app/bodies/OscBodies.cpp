@@ -590,7 +590,9 @@ namespace app
       for (float db : kTicksDb)
       {
          const float t = dBToFrac(db);
+         // ui-content-begin: meter: the signal level
          dl->AddLine(ImVec2(x, br.y - h * t), ImVec2(br.x, br.y - h * t), ScopeMidLineCol(), tok::osc_strip_meter_stroke);
+         // ui-content-end
       }
       const float db = levelToDb(std::max(0.0f, level));
       const float lvl = dBToFrac(db);
@@ -601,8 +603,10 @@ namespace app
          const ImU32 col = db > -1.0f   ? tok::Role(tok::col::text_err, tok::osc_strip_meter_text_err_alpha)
                            : db > -tok::osc_col ? tok::Role(tok::col::role_modulation, tok::osc_strip_meter_role_modulation_alpha)
                                         : tok::Role(tok::col::state_ok, tok::osc_strip_meter_state_ok_alpha);
+         // ui-content-begin: meter: the signal level
          dl->AddRectFilled(ImVec2(x + 1.0f, br.y - 1.0f - (h - tok::space_0_5) * lvl),
                            ImVec2(br.x - 1.0f, br.y - 1.0f), col, tok::radius_cell);
+         // ui-content-end
       }
       AudioViz::Border(dl, tl, br);
    }
@@ -2030,9 +2034,11 @@ namespace app
             const float x = f.origin.x + barW * (float)i;
             const ImVec2 top(x, f.br.y - frac * h);
             const ImVec2 bot(x + std::max(1.0f, barW - 1.0f), f.br.y);
+            // ui-content-begin: node visualizer: the partials
             f.dl->AddRectFilled(top, bot, on);
             if ((float)i >= n->partials)
                f.dl->AddRectFilled(top, bot, off);
+            // ui-content-end
          }
       }
       else
@@ -2521,7 +2527,9 @@ namespace app
          ImDrawList* dl = ImGui::GetWindowDrawList();
          const ImVec2 containerBr(origin.x + containerW, origin.y + previewH);
 
+         // ui-content-begin: node visualizer: the terrain and its orbit
          dl->AddRectFilled(origin, containerBr, tok::Role(tok::col::surface_deep), tok::radius_control);
+         // ui-content-end
          dl->PushClipRect(origin, containerBr, true);
 
          const int frameCount = WaveTerrainNode::kDisplayFrameCount;
@@ -2577,16 +2585,20 @@ namespace app
             const ImU32 coreHi = isLight ? tok::Base(tok::col::accent_dark_muted_hi) : tok::Base(tok::col::accent_alt_light_warm_fixed);
             const ImU32 core = prox > 0.97f ? coreHi : coreLo;
 
+            // ui-content-begin: node visualizer: the terrain and its orbit
             dl->AddPolyline(pts, kPlotPoints, glow, 0, prox > tok::osc_wave_terrain_body_stroke ? tok::osc_wave_terrain_line_stroke_lg : tok::osc_wave_terrain_line_stroke_md);
             dl->AddPolyline(pts, kPlotPoints, core, 0, prox > tok::osc_wave_terrain_body_stroke ? tok::osc_wave_terrain_line_stroke_sm : 1.0f);
+            // ui-content-end
          }
 
          dl->PopClipRect();
+         // ui-content-begin: node visualizer: the terrain and its orbit
          dl->AddRect(origin, containerBr, tok::Role(tok::col::edge_lo, tok::osc_outline_alpha_lg), tok::osc_wave_terrain_body_radius, 0, tok::osc_outline_stroke);
 
          char label[64];
          snprintf(label, sizeof(label), "wavetable  -  frame %s / %d", UiFmt::F2(n->position * (frameCount - 1)).c, frameCount - 1);
          dl->AddText(ImVec2(origin.x + tok::space_2, origin.y + tok::space_1_5), tok::Role(tok::col::text_secondary, tok::osc_wave_terrain_text_alpha), label);
+         // ui-content-end
 
          Ui::Claim(ImVec2(containerW, previewH));
       }
@@ -3036,8 +3048,10 @@ namespace app
          const ImVec2 containerBr(origin.x + containerW, origin.y + previewH);
 
          // Background panel
+         // ui-content-begin: node visualizer: the picture being played
          dl->AddRectFilled(origin, containerBr, tok::Role(tok::col::surface_deep), tok::radius_control);
          dl->AddRect(origin, containerBr, tok::Role(tok::col::edge_lo, tok::osc_outline_alpha_lg), tok::osc_image_spectral_synth_body_radius, 0, tok::osc_image_spectral_synth_body_stroke);
+         // ui-content-end
 
          const float imgSize = previewH - tok::space_2;
          const float imgX = origin.x + (containerW - imgSize) * 0.5f;
@@ -3048,7 +3062,9 @@ namespace app
          if (n->GetOutputTexture() != 0)
          {
             Thumb::Add(dl, (ImTextureID)(intptr_t)n->GetOutputTexture(), imgTl, imgBr, ImVec2(0, 1), ImVec2(1, 0));
+            // ui-content-begin: node visualizer: the picture being played
             dl->AddRect(imgTl, imgBr, tok::Role(tok::col::viz_teal_pale_cool_lo, tok::osc_outline_alpha_sm), tok::osc_outline_radius, 0, tok::osc_image_spectral_synth_body_stroke);
+            // ui-content-end
          }
 
          // Dynamic Glowing Neon Laser Scanhead Overlay (drawn cleanly on top of image every frame)
@@ -3056,6 +3072,7 @@ namespace app
          const float laserX = imgTl.x + std::clamp(playhead, 0.0f, 1.0f) * imgSize;
 
          // Outer cyan glow
+         // ui-content-begin: node visualizer: the picture being played
          dl->AddLine(ImVec2(laserX, imgTl.y), ImVec2(laserX, imgBr.y), tok::Role(tok::col::viz_teal_pale_cool_lo, tok::osc_image_spectral_synth_line_alpha_sm), tok::osc_image_spectral_synth_line_stroke_lg);
          // Mid cyan glow
          dl->AddLine(ImVec2(laserX, imgTl.y), ImVec2(laserX, imgBr.y), tok::Role(tok::col::viz_teal_pale_cool_hi, tok::osc_image_spectral_synth_line_alpha_lg), tok::osc_image_spectral_synth_line_stroke_md);
@@ -3066,13 +3083,16 @@ namespace app
          const float triSize = tok::osc_tri_size;
          dl->AddTriangleFilled(ImVec2(laserX - triSize, imgTl.y), ImVec2(laserX + triSize, imgTl.y), ImVec2(laserX, imgTl.y + triSize * tok::osc_image_spectral_synth_body_ratio), tok::Role(tok::col::viz_teal_pale_cool_hi));
          dl->AddTriangleFilled(ImVec2(laserX - triSize, imgBr.y), ImVec2(laserX + triSize, imgBr.y), ImVec2(laserX, imgBr.y - triSize * tok::osc_image_spectral_synth_body_ratio), tok::Role(tok::col::viz_teal_pale_cool_hi));
+         // ui-content-end
 
          // Frequency ticks along left margin
          const char* freqLabels[5] = { "16k", "4k", "1k", "250", "40" };
          for (int i = 0; i < 5; i++)
          {
             const float ty = imgTl.y + (float)i * (imgSize / tok::osc_ty_scale) - tok::space_1_5;
+            // ui-content-begin: node visualizer: the picture being played
             dl->AddText(ImVec2(origin.x + tok::space_1, ty), tok::Role(tok::col::text_secondary, tok::osc_image_spectral_synth_text_alpha), freqLabels[i]);
+            // ui-content-end
          }
 
          // Invisible button for interactive mouse scrubbing across spectrogram

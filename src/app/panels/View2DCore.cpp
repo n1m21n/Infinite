@@ -320,7 +320,9 @@ void AddDocRect(ImDrawList* dl, Scene2DNode* doc, float x0, float y0, float x1, 
 {
    ImVec2 q[4];
    DocRect(doc, x0, y0, x1, y1, q);
+   // ui-content-begin: 2D canvas: the document frame
    dl->AddPolyline(q, tok::view2d_line_num_points_md, col, ImDrawFlags_Closed, thick);
+   // ui-content-end
 }
 
 // Turn the view by `rad` about a screen point (the document centre when it is the pivot).

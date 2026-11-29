@@ -22,7 +22,9 @@ namespace
 
    void Rect(ImDrawList* dl, float x0, float y0, float x1, float y1, ImU32 c)
    {
+      // ui-content-begin: terminal: box-drawing glyphs
       dl->AddRectFilled(ImVec2(x0, y0), ImVec2(x1, y1), c);
+      // ui-content-end
    }
 
    void Box(ImDrawList* dl, int index, float x, float y, float w, float h, ImU32 c)

@@ -2303,12 +2303,14 @@ namespace app
          const float hv = UiAnim::Hover(ImGui::GetItemID(), hovered, tok::motion_hover_in, tok::motion_hover_out);
          const ImU32 accent = ImGui::GetColorU32(AccentEmphasisSelected());
          const ImU32 ink = done || !live ? Dim() : ImGui::GetColorU32(ImGuiCol_Text);
+         // ui-content-begin: chat transcript: the conversation's rich text
          dl->AddRectFilled(at, ImVec2(at.x + sz.x, at.y + sz.y), done || !live ? TextTint(tok::chat_action_fill_shade) : WithAlpha(accent, tok::chat_fill_alpha_xs + tok::chat_fill_alpha_sm * hv), sz.y * 0.5f);
          if (!done && live)
             dl->AddRect(at, ImVec2(at.x + sz.x, at.y + sz.y), WithAlpha(accent, tok::chat_outline_alpha_lg + tok::chat_outline_alpha_sm * hv), sz.y * 0.5f);
          glyph::Draw(dl, ImVec2(at.x + tok::space_1 + tok::icon_control * 0.5f + 1.0f, at.y + sz.y * 0.5f), tok::icon_control, done ? Dim() : accent,
                      done ? IconsInfinite::Snap : ActionGlyph(s));
          dl->AddText(ImVec2(at.x + tok::chat_action_ratio * tok::space_1 + tok::icon_control + 1.0f, at.y + (lineH - ts.y) * 0.5f), ink, s.text.c_str());
+         // ui-content-end
          if (hovered)
          {
             ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
@@ -2330,16 +2332,20 @@ namespace app
          const float hv = UiAnim::Hover(ImGui::GetItemID(), ImGui::IsItemHovered(), tok::motion_hover_in, tok::motion_hover_out);
          if (s.kind == chat::Seg::Kind::Missing)
          {
+            // ui-content-begin: chat transcript: the conversation's rich text
             dl->AddText(ImVec2(at.x + tok::space_1, at.y + (lineH - ts.y) * 0.5f), Dim(), s.text.c_str());
             dl->AddLine(ImVec2(at.x + tok::space_1, at.y + lineH * 0.5f), ImVec2(at.x + tok::space_1 + ts.x, at.y + lineH * 0.5f), Dim(), tok::chat_chip_stroke);
+            // ui-content-end
             return;
          }
          const ImU32 cat = n != nullptr ? CategoryU32(n->category) : TextTint(1.0f);
+         // ui-content-begin: chat transcript: the conversation's rich text
          dl->AddRectFilled(at, ImVec2(at.x + sz.x, at.y + sz.y), WithAlpha(cat, tok::chat_fill_alpha_md + tok::chat_fill_alpha_xs * hv), tok::radius_cell);
          const chat::CatalogParam* p = s.kind == chat::Seg::Kind::Param && n != nullptr ? n->Find(s.key) : nullptr;
          if (p != nullptr && (p->modulated || p->expression))
             dl->AddCircleFilled(ImVec2(at.x + sz.x - tok::chat_chip_gap, at.y + tok::chat_chip_gap), tok::chat_chip_r, tok::U32(p->modulated ? tok::pin_mod : tok::pin_expr, Light()));
          dl->AddText(ImVec2(at.x + tok::space_1 + 1.0f, at.y + (lineH - ts.y) * 0.5f), ImGui::GetColorU32(ImGuiCol_Text), s.text.c_str());
+         // ui-content-end
          if (ImGui::IsItemHovered())
          {
             ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
@@ -2385,7 +2391,9 @@ namespace app
                if (x > 0.0f && x + dotW + ActionWidth(segs[si + 1]) <= width)
                {
                   const float fsz = ImGui::GetFontSize();
+                  // ui-content-begin: chat transcript: the conversation's rich text
                   dl->AddText(ImVec2(origin.x + x, origin.y + y + (lineH - fsz) * 0.5f), col, "\xC2\xB7");
+                  // ui-content-end
                   x += dotW;
                }
                else
@@ -2455,8 +2463,10 @@ namespace app
                   const float hw = widthOf(head);
                   const ImVec2 hp(origin.x + x, origin.y + y + (lineH - fsz) * 0.5f);
                   if (s.kind == chat::Seg::Kind::Code)
+                     // ui-content-begin: chat transcript: the conversation's rich text
                      dl->AddRectFilled(ImVec2(hp.x - tok::space_0_5, origin.y + y + 1.0f), ImVec2(hp.x + hw + tok::space_0_5, origin.y + y + lineH - 1.0f), TextTint(tok::chat_flow_fill_shade), tok::radius_cell);
                   dl->AddText(font, fsz, hp, s.dim ? Dim() : col, head.c_str());
+                     // ui-content-end
                   record(head, ImVec2(origin.x + x, origin.y + y), hw, font);
                   word = word.substr(cut);
                   w = widthOf(word);
@@ -2464,8 +2474,10 @@ namespace app
                }
                const ImVec2 p(origin.x + x, origin.y + y + (lineH - fsz) * 0.5f);
                if (s.kind == chat::Seg::Kind::Code)
+                  // ui-content-begin: chat transcript: the conversation's rich text
                   dl->AddRectFilled(ImVec2(p.x - tok::space_0_5, origin.y + y + 1.0f), ImVec2(p.x + w + tok::space_0_5, origin.y + y + lineH - 1.0f), TextTint(tok::chat_flow_fill_shade), tok::radius_cell);
                dl->AddText(font, fsz, p, s.dim ? Dim() : col, word.c_str());
+                  // ui-content-end
                if (!word.empty())
                   record(word, ImVec2(origin.x + x, origin.y + y), w, font);
                x += w;
@@ -2661,11 +2673,15 @@ namespace app
                const float v = look.peaks[std::min((int)(u * look.peaks.size()), (int)look.peaks.size() - 1)];
                const float h = std::max(1.0f, v * half);
                const float x = x0 + i * step;
+               // ui-content-begin: chat media: the attached sound's waveform
                dl->AddRectFilled(ImVec2(x, mid - h), ImVec2(x + tok::space_0_5, mid + h), u <= played ? accent : TextTint(tok::chat_audio_fill_shade_lg), 1.0f);
+               // ui-content-end
             }
          }
          else
+            // ui-content-begin: chat media: the attached sound's waveform
             dl->AddLine(ImVec2(x0, mid), ImVec2(x1, mid), TextTint(tok::chat_line_shade_lg));
+            // ui-content-end
 
          const ImVec2 fc(folderX + folder * 0.5f, at.y + cardH * 0.5f);
          if (folderHot)
@@ -2825,6 +2841,7 @@ namespace app
          if (ImGui::Begin("##chatimageview", nullptr, flags))
          {
             ImDrawList* dl = ImGui::GetWindowDrawList();
+            // ui-content-begin: chat media: the attached picture
             dl->AddRectFilled(vp->Pos, ImVec2(vp->Pos.x + vp->Size.x, vp->Pos.y + vp->Size.y), WithAlpha(tok::U32(tok::terminal_bg, Light()), tok::chat_fill_alpha_lg));
             const float fit = std::min({ 1.0f, vp->Size.x * tok::chat_image_viewer_ratio / (float)t->w, vp->Size.y * tok::chat_image_viewer_scale / (float)t->h });
             const ImVec2 sz(std::floor(t->w * fit), std::floor(t->h * fit));
@@ -2838,6 +2855,7 @@ namespace app
             const float y = p1.y + tok::space_2;
             dl->AddText(ImVec2(p0.x, y), ImGui::GetColorU32(ImGuiCol_Text), name.c_str());
             dl->AddText(ImVec2(p1.x - ImGui::CalcTextSize(size).x, y), Dim(), size);
+            // ui-content-end
             ImGui::SetCursorScreenPos(vp->Pos);
             if (UiInteract::Hit("##imageviewclose", vp->Size))
                sViewing.clear();
@@ -3088,7 +3106,9 @@ namespace app
                   if (b.kind == chat::Block::Kind::Bullet)
                   {
                      indent = tok::space_4;
+                     // ui-content-begin: chat transcript: the conversation's rich text
                      ImGui::GetWindowDrawList()->AddCircleFilled(ImVec2(at.x + tok::space_1_25, at.y + std::floor(ImGui::GetTextLineHeight() * 0.5f + tok::chat_blocks_u_res)), tok::chat_blocks_r, TextTint(tok::chat_dot_shade));
+                     // ui-content-end
                   }
                   float h;
                   if (b.kind == chat::Block::Kind::Heading)
@@ -3119,13 +3139,17 @@ namespace app
          DrawAvatar(dl, ImVec2(at.x + tok::space_2, at.y + h * 0.5f), tok::chat_avatar_r_sm, e.agent);
          Weight cap(UiType::Weight::Medium);
          const float ty = at.y + (h - ImGui::GetTextLineHeight()) * 0.5f;
+         // ui-content-begin: chat transcript: the conversation's rich text
          dl->AddText(ImVec2(at.x + tok::chat_agent_label_gap, ty), AgentTint(e.agent), AgentName(e.agent));
+         // ui-content-end
          // The turn's tokens, faint after the name; the cache share on hover.
          if (e.tokens > 0)
          {
             const std::string count = chat::TokenCount(e.tokens) + " " + T("tokens");
             const float x = at.x + tok::chat_x_gap + ImGui::CalcTextSize(AgentName(e.agent)).x + tok::space_2;
+            // ui-content-begin: chat transcript: the conversation's rich text
             dl->AddText(ImVec2(x, ty), ImGui::GetColorU32(ImGuiCol_TextDisabled), count.c_str());
+            // ui-content-end
          }
          ImGui::SetCursorScreenPos(ImVec2(at.x, at.y + h + tok::space_1));
       }
@@ -5282,9 +5306,11 @@ namespace app
                char num[16];
                std::snprintf(num, sizeof num, "%d", i + 1);
                const float nw = ImGui::CalcTextSize(num).x;
+               // ui-content-begin: chat transcript: the code the agent wrote
                cl->AddText(ImVec2(o.x + gutter - tok::space_3 - nw, y), Dim(), num);
                const std::string& l = sCodeView.lines[(size_t)i];
                cl->AddText(ImVec2(o.x + gutter, y), ImGui::GetColorU32(ImGuiCol_Text), l.c_str(), l.c_str() + l.size());
+               // ui-content-end
                ImGui::SetCursorScreenPos(ImVec2(o.x, y));
                Ui::Claim(ImVec2(gutter + textW, lineH));
             }

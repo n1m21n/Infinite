@@ -628,7 +628,9 @@ namespace
          const float v = n.source == 1 ? n.Evaluate(u) : ModShapes::MsegEvaluate(n.points.data(), count, u, hint);
          const ImVec2 p(std::min(x, xb), a.Y(v));
          if (have)
+            // ui-content-begin: curve graph: the ruler under the curves
             dl->AddLine(prev, p, col, thick);
+            // ui-content-end
          prev = p;
          have = true;
       }
@@ -667,8 +669,10 @@ namespace
          std::snprintf(hi, sizeof hi, "%s %s", ref->name.c_str(), UiFmt::G3(src.hi).c);
          std::snprintf(lo, sizeof lo, "%s", UiFmt::G3(src.lo).c);
          const float fh = ImGui::GetFontSize();
+         // ui-content-begin: curve graph: the value scale
          dl->AddText(ImVec2(a.x0 + tok::space_2, a.Y(1.0f) + tok::space_0_5), Tint(tok::curve_editor_text_shade), hi);
          dl->AddText(ImVec2(a.x0 + tok::space_2, a.Y(0.0f) - fh - tok::space_0_5), Tint(tok::curve_editor_text_shade), lo);
+         // ui-content-end
          return;
       }
    }
@@ -2087,7 +2091,9 @@ namespace
       const float scale = r.length == 1 ? (float)(1.0 / std::max(r.clock, 1.0e-3)) : 1.0f;
       for (const auto& run : r.take.runs)
          for (size_t i = 1; i < run.size(); i++)
+            // ui-content-begin: curve graph: the recorded take
             dl->AddLine(a.P(run[i - 1].x * scale, run[i - 1].y), a.P(run[i].x * scale, run[i].y), col, tok::curve_editor_take_stroke);
+            // ui-content-end
       TimeRuler::Playhead(dl, a.X(r.x * scale), a.y0, a.y1, a.x0, a.x1);
    }
 

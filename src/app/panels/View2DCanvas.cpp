@@ -61,7 +61,9 @@ bool DrawScreenAnts(ImDrawList* dl, Scene2DNode* doc)
    for (const Seg& sg : segs)
    {
       const ImVec2 a = ToScreen(doc, sg.ax, sg.ay), b = ToScreen(doc, sg.bx, sg.by);
+      // ui-content-begin: 2D canvas: the selection marching ants
       dl->AddLine(a, b, white, tok::view2d_screen_ants_stroke);
+      // ui-content-end
       const float len = std::sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y));
       if (len < 0.5f)
          continue;
@@ -72,7 +74,9 @@ bool DrawScreenAnts(ImDrawList* dl, Scene2DNode* doc)
       {
          const float t0 = std::max(0.0f, t), t1 = std::min(len, t + kDash);
          if (t1 > t0)
+            // ui-content-begin: 2D canvas: the selection marching ants
             dl->AddLine(ImVec2(a.x + u.x * t0, a.y + u.y * t0), ImVec2(a.x + u.x * t1, a.y + u.y * t1), black, tok::view2d_screen_ants_stroke);
+            // ui-content-end
       }
    }
    return true;
@@ -1248,7 +1252,9 @@ void DrawCheckerTurned(ImDrawList* dl, Scene2DNode* doc)
    const float w = (float)doc->Doc().w, h = (float)doc->Doc().h, s = 8.0f / std::max(sZoom, 1e-4f);
    ImVec2 q[4];
    DocRect(doc, 0, 0, w, h, q);
+   // ui-content-begin: 2D canvas: the transparency checker
    dl->AddQuadFilled(q[0], q[1], q[2], q[3], tok::U32(tok::canvas_ink));
+   // ui-content-end
    float lo[2] = { 1e9f, 1e9f }, hi[2] = { -1e9f, -1e9f };
    const ImVec2 corner[4] = { sViewMn, ImVec2(sViewMx.x, sViewMn.y), sViewMx, ImVec2(sViewMn.x, sViewMx.y) };
    for (const ImVec2& c : corner)
@@ -1264,17 +1270,21 @@ void DrawCheckerTurned(ImDrawList* dl, Scene2DNode* doc)
       for (int i = i0 + ((i0 + j) % 2 == 0 ? 1 : 0); i < i1; i += 2)
       {
          DocRect(doc, i * s, j * s, std::min(w, (i + 1) * s), std::min(h, (j + 1) * s), q);
+         // ui-content-begin: 2D canvas: the transparency checker
          dl->AddQuadFilled(q[0], q[1], q[2], q[3], tok::U32(tok::canvas_check));
+         // ui-content-end
       }
 }
 
 void DrawChecker(ImDrawList* dl, ImVec2 a, ImVec2 b)
 {
    const float s = 8.0f;
+   // ui-content-begin: 2D canvas: the transparency checker
    dl->AddRectFilled(a, b, tok::U32(tok::canvas_ink));
    for (float y = a.y; y < b.y; y += s)
       for (float x = a.x + (((int)((y - a.y) / s)) % 2 == 0 ? s : 0.0f); x < b.x; x += 2.0f * s)
          dl->AddRectFilled(ImVec2(x, y), ImVec2(std::min(b.x, x + s), std::min(b.y, y + s)), tok::U32(tok::canvas_check));
+   // ui-content-end
 }
 
 float RulerStep()

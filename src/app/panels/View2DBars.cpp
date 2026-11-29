@@ -2087,7 +2087,9 @@ bool FontRow(const std::string& fam, const char* shownName, bool cur, int& budge
       dl->PopClipRect();
    }
    else
+      // ui-content-begin: 2D canvas: the font's own sample
       dl->AddText(a, col, shownName);
+      // ui-content-end
    return hit;
 }
 

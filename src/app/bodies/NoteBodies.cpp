@@ -1388,8 +1388,10 @@ namespace app
          snprintf(confBadge, sizeof(confBadge), "%s conf", UiFmt::Pct((int)std::round(conf * 100.0f)).c);
          const ImVec2 bsz = ImGui::CalcTextSize(confBadge);
          ImDrawList* dl = ImGui::GetWindowDrawList();
+         // ui-content-begin: node visualizer: the predicted notes
          dl->AddText(ImVec2(statusPos.x + kAudioNarrowWidth - bsz.x - tok::note_predictive_quantize_body_gap, statusPos.y + tok::space_0_75),
                      tok::Role(tok::col::state_ok_dark_vivid_hi), confBadge);
+         // ui-content-end
       }
 
       {
@@ -1428,8 +1430,10 @@ namespace app
          snprintf(confBadge, sizeof(confBadge), "%s conf", UiFmt::Pct((int)std::round(conf * 100.0f)).c);
          const ImVec2 bsz = ImGui::CalcTextSize(confBadge);
          ImDrawList* dl = ImGui::GetWindowDrawList();
+         // ui-content-begin: node visualizer: the predicted notes
          dl->AddText(ImVec2(statusPos.x + kAudioNarrowWidth - bsz.x - tok::note_predictive_velocity_body_gap, statusPos.y + tok::space_0_75),
                      tok::Role(tok::col::state_ok_dark_vivid_hi), confBadge);
+         // ui-content-end
       }
 
       {
@@ -1477,8 +1481,10 @@ namespace app
          snprintf(confBadge, sizeof(confBadge), "%s conf", UiFmt::Pct((int)std::round(conf * 100.0f)).c);
          const ImVec2 bsz = ImGui::CalcTextSize(confBadge);
          ImDrawList* dl = ImGui::GetWindowDrawList();
+         // ui-content-begin: node visualizer: the predicted notes
          dl->AddText(ImVec2(statusPos.x + kAudioNarrowWidth - bsz.x - tok::note_predictive_rhythm_body_gap, statusPos.y + tok::space_0_75),
                      tok::Role(tok::col::state_ok_dark_vivid_hi), confBadge);
+         // ui-content-end
       }
 
       {
@@ -1585,8 +1591,10 @@ namespace app
          snprintf(confBadge, sizeof(confBadge), "%s conf", UiFmt::Pct((int)std::round(conf * 100.0f)).c);
          const ImVec2 bsz = ImGui::CalcTextSize(confBadge);
          ImDrawList* dl = ImGui::GetWindowDrawList();
+         // ui-content-begin: node visualizer: the predicted notes
          dl->AddText(ImVec2(statusPos.x + kAudioNodeWidth - bsz.x - tok::note_predictive_notes_body_gap, statusPos.y + tok::space_0_75),
                      tok::Role(tok::col::state_ok_dark_vivid_hi), confBadge);
+         // ui-content-end
       }
 
       {
@@ -1603,7 +1611,9 @@ namespace app
          const ImVec2 p0 = ImGui::GetCursorScreenPos();
          const float mw = w - (w * tok::note_predictive_notes_body_ratio - 2.0f) - ImGui::GetStyle().ItemSpacing.x;
          ImDrawList* dl = ImGui::GetWindowDrawList();
+         // ui-content-begin: node visualizer: the predicted notes
          dl->AddRectFilled(p0, ImVec2(p0.x + mw, p0.y + h), tok::Role(tok::col::ink_white, tok::note_fill_alpha_lg), tok::note_predictive_notes_body_radius);
+         // ui-content-end
          const auto& c = n->Curve();
          if (c.size() >= tok::note_predictive_notes_body_limit)
          {
@@ -1616,7 +1626,9 @@ namespace app
                const float x1 = p0.x + mw * (float)i / (float)(c.size() - 1);
                const float y0 = p0.y + h - tok::space_0_75 - (h - tok::space_1_5) * std::clamp(c[i - 1] / hi, 0.0f, 1.0f);
                const float y1 = p0.y + h - tok::space_0_75 - (h - tok::space_1_5) * std::clamp(c[i] / hi, 0.0f, 1.0f);
+               // ui-content-begin: node visualizer: the predicted notes
                dl->AddLine(ImVec2(x0, y0), ImVec2(x1, y1), tok::Role(tok::col::state_ok, tok::note_line_alpha), tok::note_predictive_notes_body_stroke);
+               // ui-content-end
             }
          }
          if (c.size() < tok::note_predictive_notes_body_limit)
@@ -1626,8 +1638,10 @@ namespace app
             char confStr[32];
             snprintf(confStr, sizeof(confStr), "%s", UiFmt::Pct((int)std::round(conf * 100.0f)).c);
             const ImVec2 csz = ImGui::CalcTextSize(confStr);
+            // ui-content-begin: node visualizer: the predicted notes
             dl->AddText(ImVec2(p0.x + mw - csz.x - tok::space_1_5, p0.y + (h - csz.y) * 0.5f),
                         tok::Role(tok::col::state_ok_dark_vivid_hi), confStr);
+            // ui-content-end
          }
          Ui::Claim(ImVec2(mw, h));
       }
@@ -1707,7 +1721,9 @@ namespace app
                col = tok::Role(tok::col::accent_pale_muted_warm); // active lit
             else if (isConnected)
                col = tok::Role(tok::col::accent_muted_lo); // connected dim
+            // ui-content-begin: node visualizer: the notes passing through
             dl->AddCircleFilled(ImVec2(cx, origin.y + dia * 0.5f), dia * 0.5f, col);
+            // ui-content-end
          }
          Ui::Claim(ImVec2(w, dia + tok::space_1_5));
       }
@@ -1771,8 +1787,10 @@ namespace app
          {
             const float cx = origin.x + gap * (float)(o + 1) + dia * (float)o + dia * 0.5f;
             const bool lit = (mask & (1 << o)) != 0;
+            // ui-content-begin: node visualizer: the notes passing through
             dl->AddCircleFilled(ImVec2(cx, origin.y + dia * 0.5f), dia * 0.5f,
                                 lit ? tok::Role(tok::col::accent_pale_muted_warm) : tok::Role(tok::col::edge_lo));
+            // ui-content-end
          }
          Ui::Claim(ImVec2(w, dia + tok::space_1_5));
       }
@@ -1965,11 +1983,15 @@ namespace app
             const ImVec2 sz = font->CalcTextSizeA(fSz, FLT_MAX, 0.0f, text);
             const float tx = minP.x + std::max(0.0f, (maxP.x - minP.x - sz.x) * 0.5f);
             const float ty = minP.y + std::max(0.0f, (maxP.y - minP.y - sz.y) * 0.5f);
+            // ui-content-begin: instrument picture: the step pattern
             dl->AddText(font, fSz, ImVec2(tx, ty), col, text);
+            // ui-content-end
          };
 
          // ---- 1) Container chassis ----
+         // ui-content-begin: instrument picture: the step pattern
          dl->AddRectFilled(origin, br, isLight ? tok::Base(tok::col::edge_hi) : tok::Base(tok::col::surface_deep), tok::radius_control);
+         // ui-content-end
 
          // ---- 2) Octave guide lines across pitch area ----
          const int octaveNotes[] = { 48, 60, 72 }; // C3, C4, C5
@@ -1980,12 +2002,16 @@ namespace app
             const ImU32 lineCol = isMiddleC
                ? (isLight ? tok::Base(tok::col::edge_mid_light_fixed, tok::note_sequencer_body_edge_mid_light_fixed_alpha) : tok::Base(tok::col::edge_lo_light, tok::note_sequencer_body_edge_lo_light_alpha))
                : (isLight ? tok::Base(tok::col::surface_hi, tok::note_sequencer_body_surface_hi_alpha) : tok::Base(tok::col::surface_lo, tok::note_sequencer_body_surface_lo_alpha));
+            // ui-content-begin: instrument picture: the step pattern
             dl->AddLine(ImVec2(origin.x + tok::space_0_5, lineY), ImVec2(br.x - tok::space_0_5, lineY), lineCol, isMiddleC ? tok::note_sequencer_body_stroke : tok::note_line_stroke);
+            // ui-content-end
          }
 
          // Divider line between pitch matrix and velocity lane
+         // ui-content-begin: instrument picture: the step pattern
          dl->AddLine(ImVec2(origin.x, origin.y + pitchH), ImVec2(br.x, origin.y + pitchH),
                      isLight ? tok::Base(tok::col::surface_hi) : tok::Base(tok::col::edge_lo), tok::note_line_stroke);
+         // ui-content-end
 
          // ---- 3) Step Columns ----
          for (int i = 0; i < steps; i++)
@@ -2000,7 +2026,9 @@ namespace app
             const ImU32 trackCol = isLight
                ? (isGroupStart ? tok::Base(tok::col::surface_hi) : tok::Base(tok::col::edge_hi))
                : (isGroupStart ? tok::Role(tok::col::surface_lo) : tok::Role(tok::col::edge_deep));
+            // ui-content-begin: instrument picture: the step pattern
             dl->AddRectFilled(ImVec2(x0, origin.y), ImVec2(x1, origin.y + pitchH), trackCol, tok::radius_cell);
+            // ui-content-end
 
             // ---- Pitch interactive area ----
             ImGui::SetCursorScreenPos(ImVec2(x0, origin.y));
@@ -2045,8 +2073,10 @@ namespace app
             // Hover highlight (the playhead is the outline + pill + number, not a wash)
             if (pitchHovered)
             {
+               // ui-content-begin: instrument picture: the step pattern
                dl->AddRectFilled(ImVec2(x0, origin.y), ImVec2(x1, origin.y + pitchH),
                                  isLight ? tok::Base(tok::col::ink_black, tok::note_fill_alpha_sm) : tok::Base(tok::col::ink_white, tok::note_fill_alpha_md), tok::radius_cell);
+               // ui-content-end
             }
 
             // Pitch bar stem (from cap to bottom of pitch area)
@@ -2055,8 +2085,10 @@ namespace app
                const ImU32 stemCol = n->stepEnabled[i]
                   ? (isLight ? tok::Base(tok::col::accent, tok::note_sequencer_body_accent_alpha) : tok::Base(tok::col::accent, tok::note_stem_col_alpha_lg))
                   : (isLight ? tok::Base(tok::col::surface_hi, tok::note_stem_col_alpha_sm) : tok::Base(tok::col::edge_lo, tok::note_sequencer_body_edge_lo_alpha));
+               // ui-content-begin: instrument picture: the step pattern
                dl->AddRectFilled(ImVec2(x0 + 1.0f, capBot), ImVec2(x1 - 1.0f, origin.y + pitchH),
                                  stemCol, tok::radius_cell);
+               // ui-content-end
             }
 
             // Note pill cap
@@ -2072,8 +2104,10 @@ namespace app
                   ? (isLight ? tok::Base(tok::col::role_solo) : tok::Base(tok::col::role_solo_alt))
                   : (isLight ? tok::Base(tok::col::accent_alt, tok::note_sequencer_body_accent_alt_alpha) : tok::Base(tok::col::accent_alt, tok::note_cap_border_alpha));
 
+               // ui-content-begin: instrument picture: the step pattern
                dl->AddRectFilled(ImVec2(x0 + 1.0f, capTop), ImVec2(x1 - 1.0f, capBot), capCol, tok::note_sequencer_body_radius);
                dl->AddRect(ImVec2(x0 + tok::space_0_25, capTop), ImVec2(x1 - tok::space_0_25, capBot), capBorder, tok::note_sequencer_body_radius);
+               // ui-content-end
 
                char noteStr[16];
                snprintf(noteStr, sizeof(noteStr), "%s%d", NoteNameList()[dispPc].c_str(), dispOct);
@@ -2086,8 +2120,10 @@ namespace app
             {
                const ImU32 capCol = isLight ? tok::Base(tok::col::surface_hi, tok::note_cap_col_else_alpha) : tok::Base(tok::col::edge_lo, tok::note_cap_col_else_alpha);
                const ImU32 capBorder = isLight ? tok::Base(tok::col::edge_mid_light_fixed, tok::note_cap_border_else_alpha) : tok::Base(tok::col::edge_lo_light, tok::note_cap_border_else_alpha);
+               // ui-content-begin: instrument picture: the step pattern
                dl->AddRectFilled(ImVec2(x0 + 1.0f, capTop), ImVec2(x1 - 1.0f, capBot), capCol, tok::note_sequencer_body_radius);
                dl->AddRect(ImVec2(x0 + tok::space_0_25, capTop), ImVec2(x1 - tok::space_0_25, capBot), capBorder, tok::note_sequencer_body_radius);
+               // ui-content-end
 
                char noteStr[16];
                snprintf(noteStr, sizeof(noteStr), "%s%d", NoteNameList()[dispPc].c_str(), dispOct);
@@ -2125,7 +2161,9 @@ namespace app
 
             // Velocity track background
             const ImU32 velTrackCol = isLight ? tok::Base(tok::col::surface_hi) : tok::Base(tok::col::surface_deep);
+            // ui-content-begin: instrument picture: the step pattern
             dl->AddRectFilled(ImVec2(x0 + 1.0f, vy0 + 1.0f), ImVec2(x1 - 1.0f, vy1 - 1.0f), velTrackCol, tok::radius_cell);
+            // ui-content-end
 
             const float fontVelSz = steps <= 8 ? 9.5f : 8.5f;
             if (n->stepEnabled[i])
@@ -2134,7 +2172,9 @@ namespace app
                const ImU32 vCol = isCurrent
                   ? (isLight ? tok::Base(tok::col::text_warn) : tok::Base(tok::col::role_modulation))
                   : (isLight ? tok::Base(tok::col::accent) : tok::Base(tok::col::accent_pale_muted_xlo));
+               // ui-content-begin: instrument picture: the step pattern
                dl->AddRectFilled(ImVec2(x0 + 1.0f, vFillTop), ImVec2(x1 - 1.0f, vy1 - 1.0f), vCol, tok::radius_cell);
+               // ui-content-end
 
                char vStr[16];
                snprintf(vStr, sizeof(vStr), "%s", UiFmt::F0(n->stepVelocity[i] * 100.0f).c);
@@ -2169,8 +2209,10 @@ namespace app
                : (isLight
                      ? (isGroupStart ? tok::Base(tok::col::edge_lo) : tok::Base(tok::col::edge_mid))
                      : (isGroupStart ? tok::Role(tok::col::surface_mid) : tok::Role(tok::col::edge_mid)));
+            // ui-content-begin: instrument picture: the step pattern
             dl->AddText(font, labelFontSize, ImVec2(x0 + (barW - textSize.x) * 0.5f, br.y + tok::space_0_75),
                         stepNumCol, label);
+            // ui-content-end
 
             ImGui::PopID();
          }
@@ -2244,7 +2286,9 @@ namespace app
          const ImVec2 br(origin.x + w, origin.y + h);
          ImDrawList* dl = ImGui::GetWindowDrawList();
          const bool isLight = IsThemeLight();
+         // ui-content-begin: piano roll: the clip's notes
          dl->AddRectFilled(origin, br, isLight ? tok::Base(tok::col::edge_hi) : tok::Base(tok::col::surface_deep), tok::radius_control);
+         // ui-content-end
          if (s && !s->notes.empty())
          {
             // Span: whole bars from the first note to the last off.
@@ -2273,13 +2317,17 @@ namespace app
                const float x0 = origin.x + (float)((e.on - t0) / len) * w;
                const float x1 = std::max(x0 + 1.0f, origin.x + (float)((e.off - t0) / len) * w);
                const float y = br.y - tok::space_0_75 - (float)(e.pitch - lo + 1) * noteH;
+               // ui-content-begin: piano roll: the clip's notes
                dl->AddRectFilled(ImVec2(x0, y), ImVec2(x1, y + noteH - tok::px_align), on);
+               // ui-content-end
             }
             const double ph = n->PlayheadBeats();
             if (ph >= t0 && ph <= t1)
             {
                const float x = origin.x + (float)((ph - t0) / len) * w;
+               // ui-content-begin: piano roll: the clip's notes
                dl->AddLine(ImVec2(x, origin.y), ImVec2(x, br.y), isLight ? tok::Base(tok::col::edge_lo, tok::note_line_alpha) : tok::Base(tok::col::edge_hi, tok::note_line_alpha), tok::note_piano_roll_body_stroke);
+               // ui-content-end
             }
             dl->PopClipRect();
          }
@@ -2362,7 +2410,9 @@ namespace app
          const ImVec2 br(origin.x + w, origin.y + h);
          ImDrawList* dl = ImGui::GetWindowDrawList();
          const bool isLight = IsThemeLight();
+         // ui-content-begin: piano roll: the clip's notes
          dl->AddRectFilled(origin, br, isLight ? tok::Base(tok::col::edge_hi) : tok::Base(tok::col::surface_deep), tok::radius_control);
+         // ui-content-end
          if (song && !song->events.empty())
          {
             const double len = n->LoopBeats();
@@ -2386,7 +2436,9 @@ namespace app
                                                 const float x0 = origin.x + (float)(open[key][i].second / len) * w;
                         const float x1 = std::max(x0 + 1.0f, origin.x + (float)((e.beat) / len) * w);
                         const float y = br.y - tok::space_0_75 - (float)(key - lo + 1) * noteH;
+                        // ui-content-begin: piano roll: the clip's notes
                         dl->AddRectFilled(ImVec2(x0, y), ImVec2(x1, y + noteH - tok::px_align), on);
+                        // ui-content-end
                         open[key].erase(open[key].begin() + (long)i);
                         break;
                      }
@@ -2395,7 +2447,9 @@ namespace app
             if (ph >= 0.0)
             {
                const float x = origin.x + (float)(std::min(ph, len) / len) * w;
+               // ui-content-begin: piano roll: the clip's notes
                dl->AddLine(ImVec2(x, origin.y), ImVec2(x, br.y), isLight ? tok::Base(tok::col::edge_lo, tok::note_line_alpha) : tok::Base(tok::col::edge_hi, tok::note_line_alpha), tok::note_midi_file_body_stroke);
+               // ui-content-end
             }
             dl->PopClipRect();
          }
@@ -2553,7 +2607,9 @@ namespace app
          ImU32 col = lit ? litText : (n->progDegree[c] < 0 ? dimCol : textCol);
          if (!used || !progression)
             col = (col & ~IM_COL32_A_MASK) | ((ImU32)((float)((col >> IM_COL32_A_SHIFT) & 0xFF) * (used ? tok::note_chorder_progression_strip_lg : tok::note_chorder_progression_strip_sm)) << IM_COL32_A_SHIFT);
+         // ui-content-begin: node visualizer: the chord progression
          dl->AddText(ImVec2(x0 + (cellW - ts.x) * 0.5f, origin.y + (chordH - ts.y) * 0.5f), col, label);
+         // ui-content-end
 
          // type cell
          const float ty = origin.y + chordH + gap;
@@ -2576,7 +2632,9 @@ namespace app
          ImU32 tcol = n->progType[c] == 0 ? dimCol : textCol;
          if (!used || !progression)
             tcol = (tcol & ~IM_COL32_A_MASK) | ((ImU32)((float)((tcol >> IM_COL32_A_SHIFT) & 0xFF) * (used ? 0.6f : 0.3f)) << IM_COL32_A_SHIFT);
+         // ui-content-begin: node visualizer: the chord progression
          dl->AddText(ImVec2(x0 + (cellW - tts.x) * 0.5f, ty + (typeH - tts.y) * 0.5f), tcol, tl);
+         // ui-content-end
 
          ImGui::PopID();
       }

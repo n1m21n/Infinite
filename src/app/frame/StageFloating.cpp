@@ -3,6 +3,7 @@
 #include "app/ui/design/components/Thumb.h"
 #include "app/ui/design/Keymap.h"
 #include "app/ui/design/components/Tip.h"
+#include "app/ui/design/components/ColourChip.h"
 #include "app/ui/design/components/FieldWell.h"
 #include "app/frame/FrameCtx.h"
 #include "app/ui/design/components/DialogParts.h"
@@ -77,9 +78,7 @@ int DrawFloating(FrameCtx& fc)
                   if (colorFilter[0] != '\0' && !strcasestr(name, colorFilter))
                      continue;
                   ImGui::PushID(i);
-                  // ui-content-begin: debug-only Style Editor (#ifndef NDEBUG), edits raw ImGui style colours with alpha
-                  ImGui::ColorEdit4("##col", (float*)&style.Colors[i], ImGuiColorEditFlags_AlphaBar);
-                  // ui-content-end
+                  ColourChip::EditRgba("##col", (float*)&style.Colors[i]);
                   Ui::SameRow();
                   ImGui::TextUnformatted(name);
                   ImGui::PopID();

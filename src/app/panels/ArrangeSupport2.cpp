@@ -28,7 +28,9 @@ namespace app
       dl->PushClipRect(a, b, true);
       const float h = b.y - a.y;
       for (float x = a.x - h; x < b.x; x += spacing)
+         // ui-content-begin: timeline: the hatch over muted time
          dl->AddLine(ImVec2(x, b.y), ImVec2(x + h, a.y), col, tok::arrange_hatch_stroke);
+         // ui-content-end
       dl->PopClipRect();
    }
 

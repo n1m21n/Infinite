@@ -13,7 +13,7 @@ Rule: one job, one kit part, one look. Done = the ratchet's stored counts reach 
 | B2 | Style colour pushes (text tone etc. → `Ui::PushTextTone`) | 79 | 56 | 0 |
 | B2 | Style var pushes (pads, gaps, border → `Ui::Push*`) | 69 | 16 | 0 |
 | B2 | Local helper definitions | 26 | 20 | 0 |
-| B3 | Hand shapes / hand text: tag content vs chrome | 443 / 138 | 443 / 138 | chrome 0 |
+| B3 | Hand shapes / hand text: tag content vs chrome | 443 / 138 | 203 / 85 (294 content regions) | chrome 0 |
 | B4 | Disabled look, one menu order, one key table | 153 disabled | 153 | 0, goldens adopted |
 
 ## B1 duplicate map (one job → one part)
@@ -37,3 +37,16 @@ Allowed exceptions: the debug-only Style Editor (`StageFloating.cpp`, `#ifndef N
 
 - M3 (20 layers at 1080p under 4 ms) read 6.8 ms on battery at 17 %; CPU submit 0.2 ms, no compositor code in this
   block. Recheck on mains power before the push.
+
+## B3 state (2026-11-29, moved from the Air to the Pro)
+
+- Tagged: 293 hand-drawn calls wrapped in `// ui-content-begin: <reason>` regions (canvas content: waveforms, clips,
+  notes, curves, transcript text, layer thumbnails). `content_report.py` lists each region with its reason.
+- Left (chrome, to move onto kit parts): `ctl_hand_shapes` 203 and `ctl_hand_text` 85 in `ratchet.json`.
+  Largest: ChatPanel 51 / 26, MixerPanel 27 / 6, PerfPanel 27 / 5, View2DLayers 24, ArrangeSessionGrid 13 / 6,
+  ArrangePanel 12 / 4, StageNodeBodies 3 / 8.
+- Debug Style Editor: its alpha colour field is now the kit part `ColourChip::EditRgba`, not a content region
+  (a region may only hide drawing, never a widget).
+- The Air's helper scripts (hand_draw_map, tag_content) were never committed and are lost; `ratchet.py` per-file
+  counts and `content_mark.py` / `content_report.py` cover the same ground.
+

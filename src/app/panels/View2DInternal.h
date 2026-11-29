@@ -593,10 +593,12 @@ template <class A> void AdjExtras(A& x, int key, Scene2DNode* doc)
          UiInteract::Hit((std::string("##v2dlvh") + std::to_string(key)).c_str(), ImVec2(w, histH + mkH + tok::space_0_5));
          ImDrawList* dl = ImGui::GetWindowDrawList();
          const ImVec2 hp1(p0.x + w, p0.y + histH);
+         // ui-content-begin: editable graph: the levels histogram and handles
          dl->AddRectFilled(p0, hp1, ImGui::GetColorU32(ImGuiCol_FrameBg), tok::radius_control);
          if (!h.empty())
             HistogramUnder(dl, p0, hp1, h);
          dl->AddRect(p0, hp1, ImGui::GetColorU32(ImGuiCol_Border), tok::radius_control);
+         // ui-content-end
          // Interactive Black / Gamma / White triangle handles beneath the histogram.
          const float span = std::max(0.01f, lv[1] - lv[0]);
          const float gPos = adjCh == 0 ? std::clamp(lv[0] + span * std::pow(tok::view2d_pos_extras, std::clamp(x.adjAmt, tok::view2d_pos_lo, tok::view2d_pos_hi)), lv[0] + tok::view2d_adj_extras_gap, lv[1] - tok::view2d_adj_extras_gap)
@@ -646,9 +648,11 @@ template <class A> void AdjExtras(A& x, int key, Scene2DNode* doc)
             const ImU32 fill = hi == 0 ? ImGui::GetColorU32(ImGuiCol_FrameBg)
                              : hi == 2 ? ImGui::GetColorU32(ImGuiCol_Text)
                                        : ImGui::GetColorU32(ImGuiCol_TextDisabled);
+            // ui-content-begin: editable graph: the levels histogram and handles
             dl->AddTriangleFilled(ImVec2(cx, cy), ImVec2(cx - tok::space_1_25, cy + mkH), ImVec2(cx + tok::space_1_25, cy + mkH), fill);
             dl->AddTriangle(ImVec2(cx, cy), ImVec2(cx - tok::space_1_25, cy + mkH), ImVec2(cx + tok::space_1_25, cy + mkH),
                             ImGui::GetColorU32(sLvDragKey == key && sLvDragIdx == hi ? ImGuiCol_Text : ImGuiCol_Border), tok::view2d_adj_extras_stroke);
+            // ui-content-end
          }
       }
       SliderRow(T("In Black"), &lv[0], 0.0f, 1.0f, "%.2f");
@@ -1650,8 +1654,10 @@ template <class Undo>
          {
             const ImVec2 fa = ImGui::GetItemRectMin();
             const ImVec4 t = ImGui::GetStyleColorVec4(ImGuiCol_Text);
+            // ui-content-begin: 2D canvas: the font's own sample
             ImGui::GetWindowDrawList()->AddText(ImVec2(fa.x + ImGui::GetStyle().FramePadding.x, fa.y + ImGui::GetStyle().FramePadding.y),
                                                 ImGui::GetColorU32(ImVec4(t.x, t.y, t.z, tok::view2d_font_picker_y)), T("Search"));
+            // ui-content-end
          }
          Ui::Spacer(Ui::Space::S0_5);
          std::string want = sFontFind;

@@ -2033,7 +2033,9 @@ namespace
       {
          char buf[24];
          snprintf(buf, sizeof(buf), "%s", UiFmt::Ratio(s.doc.slices[(size_t)s.dragIndex].p.lengthRatio).c);
+         // ui-content-begin: sample studio: the waveform selection
          ImGui::GetForegroundDrawList()->AddText(ImVec2(io.MousePos.x + tok::space_3_5, io.MousePos.y - tok::sample_studio_wave_input_gap), ImGui::GetColorU32(ImGuiCol_Text), buf);
+         // ui-content-end
       }
       if (active && s.dragMoved && (s.dragKind == 0 || s.dragKind == 1))
       {

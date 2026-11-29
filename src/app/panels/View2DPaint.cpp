@@ -2044,8 +2044,10 @@ int SwatchStrip(const char* id, const std::vector<Rgb>& list, bool addChip, int*
       {
          const ImU32 ink = ImGui::GetColorU32(ImGuiCol_Text);
          const ImVec2 c(p.x + sq * 0.5f, p.y + sq * 0.5f);
+         // ui-content-begin: 2D canvas: the user's colours
          dl->AddLine(ImVec2(c.x - tok::space_1, c.y), ImVec2(c.x + tok::space_1, c.y), ink, tok::view2d_swatch_strip_stroke);
          dl->AddLine(ImVec2(c.x, c.y - tok::space_1), ImVec2(c.x, c.y + tok::space_1), ink, tok::view2d_swatch_strip_stroke);
+         // ui-content-end
          if (ImGui::IsItemClicked(ImGuiMouseButton_Left))
             picked = i;
          ColourChip::Swatch(dl, p, sq, nullptr, ImGui::IsItemHovered());
@@ -2129,8 +2131,10 @@ void DrawPredicted(Scene2DNode* doc, ImDrawList* dl)
    const float w = std::max(1.0f, b.size * sZoom);
    const ImU32 col = ImGui::ColorConvertFloat4ToU32(ImVec4(sFg[0], sFg[1], sFg[2], tok::view2d_predicted_y * b.opacity));
    dl->PushClipRect(sViewMn, sViewMx, true);
+   // ui-content-begin: 2D canvas: the predicted stroke
    dl->AddLine(a, c, col, w);
    dl->AddCircleFilled(c, w * 0.5f, col);
+   // ui-content-end
    dl->PopClipRect();
 }
 

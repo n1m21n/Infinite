@@ -3308,8 +3308,10 @@ namespace
       {
          const ImVec2 p0(std::min(mouse.x, s.dragFrom.x), std::min(mouse.y, s.dragFrom.y));
          const ImVec2 p1(std::max(mouse.x, s.dragFrom.x), std::max(mouse.y, s.dragFrom.y));
+         // ui-content-begin: piano roll: the marquee over the notes
          dl->AddRectFilled(p0, p1, AccentU32(tok::piano_roll_page_accent_alpha_sm));
          dl->AddRect(p0, p1, AccentU32(tok::piano_roll_page_accent_alpha_lg));
+         // ui-content-end
       }
       dl->PopClipRect();
       DrawKeys(dl, a, page);

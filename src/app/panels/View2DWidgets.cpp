@@ -532,7 +532,9 @@ void HistogramUnder(ImDrawList* dl, ImVec2 p0, ImVec2 p1, const std::vector<floa
    for (int i = 0; i < n; i++)
    {
       const float x0 = p0.x + (p1.x - p0.x) * i / n, x1 = p0.x + (p1.x - p0.x) * (i + 1) / n;
+      // ui-content-begin: 2D canvas: the picture's histogram
       dl->AddRectFilled(ImVec2(x0, p1.y - (p1.y - p0.y) * bins[i]), ImVec2(x1, p1.y), col);
+      // ui-content-end
    }
 }
 
@@ -683,6 +685,7 @@ bool GradientRows(const char* id, std::vector<Scene2DNode::GradStop>& owner, con
    ImDrawList* dl = ImGui::GetWindowDrawList();
    auto u32 = [](const float c[4]) { return ImGui::ColorConvertFloat4ToU32(ImVec4(c[0], c[1], c[2], 1.0f)); };
    const float fx0 = p0.x, fx1 = p0.x + w;
+   // ui-content-begin: 2D canvas: the user's gradient
    dl->AddRectFilled(p0, ImVec2(fx0 + w * st.front().t, p0.y + h), u32(st.front().c));
    for (size_t i = 1; i < st.size(); i++)
    {
@@ -692,12 +695,15 @@ bool GradientRows(const char* id, std::vector<Scene2DNode::GradStop>& owner, con
    }
    dl->AddRectFilled(ImVec2(fx0 + w * st.back().t, p0.y), ImVec2(fx1, p0.y + h), u32(st.back().c));
    dl->AddRect(p0, ImVec2(fx1, p0.y + h), ImGui::GetColorU32(ImGuiCol_Border));
+   // ui-content-end
    for (int i = 0; i < (int)st.size(); i++)
    {
       const float x = fx0 + w * st[(size_t)i].t, y = p0.y + h + 1.0f;
+      // ui-content-begin: 2D canvas: the user's gradient
       dl->AddTriangleFilled(ImVec2(x, y), ImVec2(x - mk * tok::view2d_gradient_rows_ratio, y + mk), ImVec2(x + mk * tok::view2d_gradient_rows_ratio, y + mk), u32(st[(size_t)i].c));
       dl->AddTriangle(ImVec2(x, y), ImVec2(x - mk * tok::view2d_gradient_rows_ratio, y + mk), ImVec2(x + mk * tok::view2d_gradient_rows_ratio, y + mk),
                       ImGui::GetColorU32(i == pick ? ImGuiCol_Text : ImGuiCol_Border), i == pick ? tok::view2d_gradient_rows_stroke : 1.0f);
+      // ui-content-end
    }
    const ImVec2 m = ImGui::GetIO().MousePos;
    const float mt = std::clamp((m.x - fx0) / w, 0.0f, 1.0f);

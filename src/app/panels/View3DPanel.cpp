@@ -2760,7 +2760,9 @@ namespace
       }
       ImVec2 s0, s1;
       if (Project(p, s0) && Project(q, s1))
+         // ui-content-begin: 3D viewport: the measure overlay
          dl->AddLine(s0, s1, col, thick);
+         // ui-content-end
    }
 
    // Cut at the near plane like any line, so a box the eye stands in still draws.
@@ -2824,8 +2826,10 @@ namespace
       for (float t = 0.0f; t < len; t += step * 2.0f)
       {
          const float e = std::min(len, t + step);
+         // ui-content-begin: 3D viewport: the guides drawn over the scene
          dl->AddLine(ImVec2(p.x + (q.x - p.x) * t / len, p.y + (q.y - p.y) * t / len),
                      ImVec2(p.x + (q.x - p.x) * e / len, p.y + (q.y - p.y) * e / len), col);
+         // ui-content-end
       }
    }
 
@@ -2903,7 +2907,9 @@ namespace
          if (Project(c, sp))
          {
             const std::string nm = ItemName(it);
+            // ui-content-begin: 3D viewport: the guides drawn over the scene
             dl->AddText(ImVec2(sp.x + tok::space_2, sp.y - tok::space_4), col, nm.c_str());
+            // ui-content-end
          }
       }
    }
@@ -2943,8 +2949,10 @@ namespace
             return false;
          const float dist = std::hypot(mouse.x - sp.x, mouse.y - sp.y);
          const bool hot = canGrab && dist < 8.0f;
+         // ui-content-begin: 3D viewport: the handles on the selection
          dl->AddCircleFilled(sp, hot || (sHandle.kind == kind && sHandle.id == it->id) ? tok::view3d_item_handles_r : tok::view3d_dot_r_lg, col, tok::view3d_item_handles_segments);
          dl->AddCircle(sp, tok::view3d_handles_ring_r, Hex(0x000000, tok::view3d_ring_alpha_sm), tok::view3d_item_handles_segments, 1.0f);
+         // ui-content-end
          if (hot && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && sHandle.kind == 0)
          {
             PushUndoCheckpoint("Drag handle");
@@ -4953,7 +4961,9 @@ namespace
       float y = mn.y + tok::space_2;
       auto line = [&](const std::string& text, float alpha)
       {
+         // ui-content-begin: 3D viewport: the stats over the scene
          dl->AddText(ImVec2(mn.x + tok::space_3, y), Hex(tok::view3d_text_shade, alpha), text.c_str());
+         // ui-content-end
          y += ImGui::GetTextLineHeightWithSpacing();
       };
       if (sSet->stats)
@@ -4968,8 +4978,10 @@ namespace
          }
          char text[96];
          snprintf(text, sizeof(text), T("Objects %d/%d   Cameras %d   Lights %d"), (int)sSel.size(), geo + cams + lights, cams, lights);
+         // ui-content-begin: 3D viewport: the stats over the scene
          dl->AddText(ImVec2(mn.x + tok::space_3, mn.y + tok::space_2 + (sSet->textInfo ? ImGui::GetTextLineHeightWithSpacing() * tok::view3d_overlay_text_ratio : 0.0f)),
                      Hex(tok::view3d_text_shade, tok::view3d_text_alpha_md), text);
+         // ui-content-end
       }
       if (sSet->showPerf || sSet->showFps)
       {
@@ -4981,7 +4993,9 @@ namespace
             snprintf(text, sizeof(text), "%s", UiFmt::Ms(1000.0f / std::max(1.0f, fps)).c);
          else
             snprintf(text, sizeof(text), "%s fps", UiFmt::F0(fps).c);
+         // ui-content-begin: 3D viewport: the stats over the scene
          dl->AddText(ImVec2(sCam.mx.x - ImGui::CalcTextSize(text).x - tok::space_3, mn.y + tok::space_2), Hex(tok::view3d_text_shade, tok::view3d_text_alpha_md), text);
+         // ui-content-end
       }
       if (!sSet->textInfo)
          return;
@@ -5013,8 +5027,10 @@ namespace
          for (float t = 0.0f; t < len; t += step * 2.0f)
          {
             const float e = std::min(len, t + step);
+            // ui-content-begin: 3D viewport: the guides drawn over the scene
             dl->AddLine(ImVec2(p.x + (q.x - p.x) * t / len, p.y + (q.y - p.y) * t / len),
                         ImVec2(p.x + (q.x - p.x) * e / len, p.y + (q.y - p.y) * e / len), col);
+            // ui-content-end
          }
       };
       dash(a, ImVec2(b.x, a.y));

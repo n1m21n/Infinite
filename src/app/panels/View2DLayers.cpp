@@ -162,12 +162,14 @@ void FgBgTile()
    const ImU32 ink = ImGui::GetColorU32(ImGuiCol_Text);
    // swap: a bent arrow in the top-right corner
    const ImVec2 s0(p.x + sq + tok::view2d_fg_bg_tile_gap, p.y + tok::view2d_fg_bg_tile_gap);
+   // ui-content-begin: 2D canvas: the user's colours
    dl->AddBezierQuadratic(ImVec2(s0.x, s0.y + tok::px_align), ImVec2(s0.x + tok::space_1_5, s0.y + tok::px_align), ImVec2(s0.x + tok::space_1_5, s0.y + tok::view2d_curve_y), ink, tok::view2d_curve_stroke);
    // reset: a tiny black-over-white pair in the bottom-left corner
    const ImVec2 r0(p.x + tok::view2d_r0_inset, p.y + sq + tok::space_0_75);
    dl->AddRectFilled(ImVec2(r0.x + tok::view2d_fg_bg_tile_gap, r0.y + tok::view2d_fg_bg_tile_gap), ImVec2(r0.x + tok::view2d_fill_x_lg, r0.y + tok::view2d_fill_x_lg), tok::U32(tok::canvas_ink));
    dl->AddRectFilled(r0, ImVec2(r0.x + tok::view2d_fill_x_sm, r0.y + tok::view2d_fill_x_sm), tok::U32(tok::canvas_shade));
    dl->AddRect(r0, ImVec2(r0.x + tok::view2d_fill_x_sm, r0.y + tok::view2d_fill_x_sm), edge);
+   // ui-content-end
    for (int i = 0; i < 2; i++)
       if (MenuParts::BeginPopup(i == 0 ? "##v2dfgpick" : "##v2dbgpick"))
       {
@@ -1055,7 +1057,9 @@ void DrawStatus(Scene2DNode* doc)
 
 void DrawThumb(ImDrawList* dl, Scene2DNode* doc, const Layer& l, ImVec2 p, ImVec2 sz)
 {
+   // ui-content-begin: 2D canvas: the layer's picture
    dl->AddRectFilled(p, ImVec2(p.x + sz.x, p.y + sz.y), tok::U32(tok::backdrop_base, app::IsThemeLight()), tok::radius_cell);
+   // ui-content-end
    if (l.kind == Kind::Group)
    {
       glyph::Draw(dl, ImVec2(p.x + sz.x * 0.5f, p.y + sz.y * 0.5f), tok::icon_control, ImGui::GetColorU32(ImGuiCol_Text), IconsInfinite::Folder);
@@ -1071,7 +1075,9 @@ void DrawThumb(ImDrawList* dl, Scene2DNode* doc, const Layer& l, ImVec2 p, ImVec
       const ImU32 ca = ImGui::GetColorU32(ImVec4(l.colorA[0], l.colorA[1], l.colorA[2], 1.0f));
       const ImU32 cb = ImGui::GetColorU32(ImVec4(l.colorB[0], l.colorB[1], l.colorB[2], 1.0f));
       if (l.fillType == 0)
+         // ui-content-begin: 2D canvas: the layer's picture
          dl->AddRectFilled(p, ImVec2(p.x + sz.x, p.y + sz.y), ca, tok::radius_cell);
+         // ui-content-end
       else
          dl->AddRectFilledMultiColor(p, ImVec2(p.x + sz.x, p.y + sz.y), ca, ca, cb, cb);
       return;
@@ -1112,7 +1118,9 @@ void DrawThumb(ImDrawList* dl, Scene2DNode* doc, const Layer& l, ImVec2 p, ImVec
    const unsigned tex = src != nullptr ? src->GetOutputTexture() : 0;
    if (tex == 0)
    {
+      // ui-content-begin: 2D canvas: the layer's picture
       dl->AddLine(p, ImVec2(p.x + sz.x, p.y + sz.y), tok::U32(tok::record));
+      // ui-content-end
       return;
    }
    const float sw = (float)std::max(1, src->GetOutputWidth()), sh = (float)std::max(1, src->GetOutputHeight());

@@ -1178,12 +1178,14 @@ namespace app
             fillCol = tok::Role(tok::col::state_err);
          else if (q < 0.75f)
             fillCol = tok::Role(tok::col::role_modulation);
+         // ui-content-begin: node visualizer: the brain signal
          dl->AddRectFilled(p0, p1, tok::Role(tok::col::ink_white, tok::param_brain_source_fill_alpha), tok::param_brain_source_body_radius);
          dl->AddRectFilled(p0, ImVec2(p0.x + pillW * std::clamp(q, tok::param_brain_source_lo, 1.0f), p1.y),
                            (fillCol & 0x00FFFFFFu) | tok::param_brain_source_body_alpha, tok::param_brain_source_body_radius);  // ui-audit-ok: mask (channel mask / bit packing, not a colour value)
          const ImVec2 ts = ImGui::CalcTextSize(kPillNames[p]);
          dl->AddText(ImVec2(p0.x + (pillW - ts.x) * 0.5f, p0.y + (pillH - ts.y) * 0.5f),
                      ImGui::GetColorU32(ImGuiCol_Text), kPillNames[p]);
+         // ui-content-end
       }
 
       // 2. Dual-Layer Live Micro-Scope (Top: frontal/temporal traces; Bottom: 5 cortical bands)
@@ -1205,8 +1207,10 @@ namespace app
          const float y1f = midY - std::clamp(snap.traceFrontal[i], -1.0f, 1.0f) * (traceH * tok::param_y0f_scale);
          const float y0t = midY - std::clamp(snap.traceTemporal[i - 1], -1.0f, 1.0f) * (traceH * tok::param_y0f_scale);
          const float y1t = midY - std::clamp(snap.traceTemporal[i], -1.0f, 1.0f) * (traceH * tok::param_y0f_scale);
+         // ui-content-begin: node visualizer: the brain signal
          dl->AddLine(ImVec2(x0, y0t), ImVec2(x1, y1t), (tempCol & 0x00FFFFFFu) | tok::param_line_alpha_lg_hex, tok::param_brain_source_body_stroke);  // ui-audit-ok: mask (channel mask / bit packing, not a colour value)
          dl->AddLine(ImVec2(x0, y0f), ImVec2(x1, y1f), frontCol, tok::param_line_stroke_sm);
+         // ui-content-end
       }
 
       // Flash badge when Blink / Wink / Jaw fires
@@ -1215,7 +1219,9 @@ namespace app
          const char* tag = snap.blinkFlash > 0.15f ? "BLINK"
                          : (snap.jawLFlash > 0.15f ? "JAW L"
                          : (snap.jawRFlash > 0.15f ? "JAW R" : "WINK"));
+         // ui-content-begin: node visualizer: the brain signal
          dl->AddText(ImVec2(sTl.x + tok::space_1_5, sTl.y + tok::space_0_75), tok::Role(tok::col::role_modulation), tag);
+         // ui-content-end
       }
 
       // Bottom 5 detrended cortical band bars (d, t, a, b, g) + 1/f slope readout
@@ -1229,12 +1235,16 @@ namespace app
          const float bx1 = bx0 + bw - 3.0f;
          const float by1 = sBr.y - tok::space_1;
          const float by0 = by1 - std::max(2.0f, p * barAreaH);
+         // ui-content-begin: node visualizer: the brain signal
          dl->AddRectFilled(ImVec2(bx0, by0), ImVec2(bx1, by1),
                            b == tok::param_fill_limit ? frontCol : tempCol, tok::param_fill_radius);
+         // ui-content-end
       }
       char slopeBuf[32];
       snprintf(slopeBuf, sizeof(slopeBuf), "1/f^%s", UiFmt::F1(snap.aperiodicSlope).c);
+      // ui-content-begin: node visualizer: the brain signal
       dl->AddText(ImVec2(sBr.x - tok::param_text_x, barAreaTop + tok::space_1), ImGui::GetColorU32(ImGuiCol_TextDisabled), slopeBuf);
+      // ui-content-end
       dl->PopClipRect();
       AudioViz::Border(dl, sTl, sBr);
 

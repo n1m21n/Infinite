@@ -2289,12 +2289,16 @@ namespace app
          for (int x = 0; x < numCols; x++)
          {
             float px = gridOrigin.x + x * (cellSize + gap);
+            // ui-content-begin: perf layout: the grid the user places elements on
             dl->AddLine(ImVec2(px, gridOrigin.y), ImVec2(px, gridOrigin.y + gridMaxY), gridCol);
+            // ui-content-end
          }
          for (int y = 0; y < numRows; y++)
          {
             float py = gridOrigin.y + y * (cellSize + gap);
+            // ui-content-begin: perf layout: the grid the user places elements on
             dl->AddLine(ImVec2(gridOrigin.x, py), ImVec2(gridOrigin.x + gridMaxX, py), gridCol);
+            // ui-content-end
          }
       }
 
@@ -2578,7 +2582,9 @@ namespace app
          float x1 = origin.x + pad + innerW * (float)i / tok::perf_x1_ratio;
          float y0 = yOf(history[i - 1]);
          float y1 = yOf(history[i]);
+         // ui-content-begin: node visualizer: the modulator's trace
          dl->AddLine(ImVec2(x0, y0), ImVec2(x1, y1), lineCol, tok::perf_modulator_meter_stroke);
+         // ui-content-end
       }
       dl->PopClipRect();
 
@@ -2595,14 +2601,18 @@ namespace app
          for (int q = 1; q < 4; q++)
          {
             const float gy = yOf(q * 0.25f);
+            // ui-content-begin: node visualizer: the modulator's trace
             dl->AddLine(ImVec2(origin.x, gy), ImVec2(origin.x + kPreviewSize, gy),
                         ScopeMidLineCol(), q == tok::perf_line_limit ? tok::perf_line_stroke_md : tok::perf_line_stroke_sm);
+            // ui-content-end
          }
          if (!history.empty())
          {
             const float cy = yOf(history.back());
+            // ui-content-begin: node visualizer: the modulator's trace
             dl->AddCircleFilled(ImVec2(origin.x + pad + innerW * (float)(history.size() - 1) / tok::perf_modulator_meter_ratio, cy),
                                 tok::perf_modulator_meter_r, lineCol);
+            // ui-content-end
          }
       }
       if (outOfContract)
@@ -2611,9 +2621,11 @@ namespace app
          const float y1line = yOf(1.0f);
          const ImU32 hairlineCol = ScopeMidLineCol();
          if (y0line >= origin.y && y0line <= origin.y + h)
+            // ui-content-begin: node visualizer: the modulator's trace
             dl->AddLine(ImVec2(origin.x, y0line), ImVec2(origin.x + kPreviewSize, y0line), hairlineCol, tok::perf_line_stroke_md);
          if (y1line >= origin.y && y1line <= origin.y + h)
             dl->AddLine(ImVec2(origin.x, y1line), ImVec2(origin.x + kPreviewSize, y1line), hairlineCol, tok::perf_line_stroke_md);
+            // ui-content-end
       }
       AudioViz::Border(dl, origin, ImVec2(origin.x + kPreviewSize, origin.y + h), outOfContract ? lineCol : 0);
       Ui::Claim(ImVec2(kPreviewSize, h));

@@ -31,6 +31,13 @@ namespace ColourChip
       return ImGui::ColorPicker3("##pick", rgb, fl);
    }
 
+   // An inline colour field with alpha (swatch + RGBA readout + alpha bar), for colours that carry opacity, such as
+   // the debug Style Editor's raw ImGui style colours. True when edited.
+   inline bool EditRgba(const char* id, float* rgba)
+   {
+      return ImGui::ColorEdit4(id, rgba, ImGuiColorEditFlags_AlphaBar);
+   }
+
    // A small square swatch (swatch strips, the foreground / background tile): the colour at tok::radius_cell with an
    // edge in the disabled-text tone, the text tone when `lit` (hovered). Paint only; the caller owns the hit area.
    inline void Swatch(ImDrawList* dl, ImVec2 p, float sq, const float* rgb, bool lit = false)

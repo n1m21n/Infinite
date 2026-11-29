@@ -1123,8 +1123,10 @@ namespace app
          {
             const float dispH = kPotRowH;
             const ImVec2 dp(cx, y);
+            // ui-content-begin: meter: the signal's loudness readout
             dl->AddRectFilled(dp, ImVec2(dp.x + cw, dp.y + dispH), DeskParts::Role(tok::desk_well), tok::radius_cell);
             dl->AddRect(dp, ImVec2(dp.x + cw, dp.y + dispH), Hi(tok::mixer_master_hi_alpha_sm), tok::radius_cell);
+            // ui-content-end
             ImGui::SetCursorScreenPos(dp);
             if (UiInteract::Hit("##loud", ImVec2(cw, dispH)))
                m->ResetMeters();
@@ -1144,10 +1146,12 @@ namespace app
                const float colX = dp.x + (i % tok::mixer_col_x_period) * (cw * 0.5f);
                const float ry = dp.y + (i / 2) * rowH + (rowH - fs) * 0.5f;
                const bool over = i == 0 && vals[0] > -1.0f; // above -1 dBTP: likely to clip once encoded
+               // ui-content-begin: meter: the signal's loudness readout
                dl->AddText(ImGui::GetFont(), fs, ImVec2(colX + tok::space_0_75, ry), Hi(tok::mixer_master_hi_alpha_lg), tags[i]);
                const float tw = ImGui::GetFont()->CalcTextSizeA(fs, FLT_MAX, 0.0f, txt).x;
                dl->AddText(ImGui::GetFont(), fs, ImVec2(colX + cw * 0.5f - tok::space_0_75 - tw, ry),
                            tok::U32(over ? tok::desk_readout_over : tok::desk_readout), txt);
+               // ui-content-end
             }
          }
          y += kPotRowH + kRowGap;
