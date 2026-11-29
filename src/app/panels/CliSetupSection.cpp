@@ -1,6 +1,7 @@
 // Settings > Agents & Terminal > "Agents" (docs/plans/terminal/cli-setup.md). Draws what
 // CliSetup::Describe() says; reads only status.json, never terminal text, and spawns nothing itself:
 // the buttons hand one line to a new Terminal tab.
+#include "app/ui/design/components/FieldWell.h"
 #include "app/AppShared.h"
 #include "app/ui/design/UiFmt.h"
 #include "app/ui/design/components/Tip.h"
@@ -388,7 +389,7 @@ namespace app
 
          FormParts::Label(L("Base URL"));
          ImGui::SetNextItemWidth(-1.0f);
-         ImGui::InputText("##customurl", sUrlBuf, sizeof sUrlBuf);
+         FieldWell::InputText("##customurl", sUrlBuf, sizeof sUrlBuf);
          if (ImGui::IsItemDeactivatedAfterEdit())
          {
             prefs.customBaseUrl = sUrlBuf;
@@ -398,7 +399,7 @@ namespace app
 
          FormParts::Label(L("Model ID"));
          ImGui::SetNextItemWidth(-1.0f);
-         ImGui::InputText("##custommodel", sModelBuf, sizeof sModelBuf);
+         FieldWell::InputText("##custommodel", sModelBuf, sizeof sModelBuf);
          if (ImGui::IsItemDeactivatedAfterEdit())
          {
             prefs.customModel = sModelBuf;
@@ -408,7 +409,7 @@ namespace app
 
          FormParts::Label(L("API key"));
          ImGui::SetNextItemWidth(-1.0f);
-         ImGui::InputTextWithHint("##customkey", T("Optional for local Ollama; stored in Keychain"), sKeyBuf, sizeof sKeyBuf, ImGuiInputTextFlags_Password);
+         FieldWell::InputTextWithHint("##customkey", T("Optional for local Ollama; stored in Keychain"), sKeyBuf, sizeof sKeyBuf, ImGuiInputTextFlags_Password);
          if (ImGui::IsItemDeactivatedAfterEdit())
          {
             if (sKeyBuf[0] == '\0')

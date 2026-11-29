@@ -508,7 +508,7 @@ namespace app
             return;
          }
          ImGui::SetNextItemWidth(tok::arrange_session_grid_field_w);
-         if (ImGui::InputTextWithHint("##scenename", T("Scene name"), sSceneNameBuf, sizeof(sSceneNameBuf)))
+         if (FieldWell::InputTextWithHint("##scenename", T("Scene name"), sSceneNameBuf, sizeof(sSceneNameBuf)))
          {
          }
          if (ImGui::IsItemDeactivatedAfterEdit())
@@ -534,7 +534,7 @@ namespace app
          }
          else
             std::snprintf(tempoFmt, sizeof tempoFmt, "%s", T("Tempo: unchanged"));
-         ImGui::DragFloat("##scenetempo", &sSceneTempoEdit, params::arrange_session_grid::scene_tempo_edit_speed, params::arrange_session_grid::scene_tempo_edit_lo, params::arrange_session_grid::scene_tempo_edit_hi, tempoFmt, ImGuiSliderFlags_NoRoundToFormat);
+         FieldWell::Drag<float>("##scenetempo", &sSceneTempoEdit, params::arrange_session_grid::scene_tempo_edit_speed, params::arrange_session_grid::scene_tempo_edit_lo, params::arrange_session_grid::scene_tempo_edit_hi, tempoFmt, ImGuiSliderFlags_NoRoundToFormat);
          if (ImGui::IsItemHovered())
             HelpTip("%s", T("Launching this scene sets the project tempo. 0 leaves the tempo alone."));
          if (ImGui::IsItemDeactivatedAfterEdit())

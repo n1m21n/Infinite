@@ -1,4 +1,5 @@
 // Split out of View2DPanel.cpp (tools/refactor/split_view2d.py). Shared state lives in View2DInternal.h.
+#include "app/ui/design/components/FormParts.h"
 #include "app/panels/View2DInternal.h"
 
 namespace app::v2d
@@ -577,7 +578,7 @@ void MaterialRows(BrushEngine::Brush& b)
    {
       PanelKit::GridScope::EndRow();
       FieldLabel(T("Second colour"));
-      ImGui::ColorEdit3("##v2dcolb", b.colorB, ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_NoLabel);
+      FormParts::ColorDot("##v2dcolb", b.colorB, tok::colour_dot, ImGui::GetFrameHeight());
       if (b.colorAlong == 1)
          MoreSlider(T("Repeat"), &b.colorPeriod, params::view2d::color_period_lo, params::view2d::color_period_hi, "%.0f px");
    }

@@ -1,4 +1,5 @@
 // Split out of main(): see docs/plans/main-split/README.md (Block C)
+#include "app/ui/design/components/FieldWell.h"
 #include "app/ui/design/components/MenuParts.h"
 #include "app/ui/design/UiFmt.h"
 #include "app/ui/design/UiInteract.h"
@@ -586,7 +587,7 @@ void DrawPopupsA(FrameCtx& fc)
                }
                char buf[64];
                snprintf(buf, sizeof(buf), "%s", gModRangeTypedText.c_str());
-               const bool entered = ImGui::InputText(typedId, buf, sizeof(buf),
+               const bool entered = FieldWell::InputText(typedId, buf, sizeof(buf),
                                                       ImGuiInputTextFlags_EnterReturnsTrue);
                gModRangeTypedText = buf;
                // Same race BeginTypedEditFromCurrent's comment describes:
@@ -630,7 +631,7 @@ void DrawPopupsA(FrameCtx& fc)
             else
             {
                ImGui::SetNextItemWidth(width);
-               rangeChanged |= ImGui::DragFloat(dragId, &v, step, minV, maxV, dragFmt);
+               rangeChanged |= FieldWell::Drag<float>(dragId, &v, step, minV, maxV, dragFmt);
                if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
                {
                   char seed[64];

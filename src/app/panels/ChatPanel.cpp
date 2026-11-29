@@ -4,6 +4,7 @@
 // run side by side. A turn shows only its result: a folded Working row, the agent's last answer, and one
 // Changed card diffed from the patch before and after. Files attach by the + button or a drop. Every chat
 // is saved and comes back from the history menu with its agent sessions.
+#include "app/ui/design/components/FieldWell.h"
 #include "app/AppShared.h"
 #include "app/ui/design/components/Thumb.h"
 #include "app/ui/design/UiInteract.h"
@@ -702,7 +703,7 @@ namespace app
             return;
          const float btnW = ImGui::CalcTextSize(T("Submit")).x + tok::chat_btn_w_ratio * tok::space_2;
          ImGui::SetNextItemWidth(std::max(tok::chat_signincode_min, width - btnW - tok::space_1));
-         const bool enter = ImGui::InputTextWithHint("##signincode", T("Paste the code"), &s.codeInput, ImGuiInputTextFlags_EnterReturnsTrue);
+         const bool enter = FieldWell::InputTextWithHint("##signincode", T("Paste the code"), &s.codeInput, ImGuiInputTextFlags_EnterReturnsTrue);
          FormParts::Inline(0.0f, tok::space_1);
          const bool press = ChipButton::Draw(T("Submit"), true, tok::control_h);
          if (!(enter || press))
@@ -3910,7 +3911,7 @@ namespace app
             if (o.details && !s.setupLog.empty())
             {
                ImGui::SetCursorScreenPos(ImVec2(c.x, ImGui::GetCursorScreenPos().y + tok::space_1));
-               ImGui::InputTextMultiline("##setuplog", &s.setupLog, ImVec2(c.inner, tok::chat_progress_card_input_text_multiline_y), ImGuiInputTextFlags_ReadOnly);
+               FieldWell::InputTextMultiline("##setuplog", &s.setupLog, ImVec2(c.inner, tok::chat_progress_card_input_text_multiline_y), ImGuiInputTextFlags_ReadOnly);
             }
          }
          else if (s.signInOnFocus)
@@ -3964,7 +3965,7 @@ namespace app
             {
                ImGui::SetCursorScreenPos(ImVec2(c.x, ImGui::GetCursorScreenPos().y + tok::space_1));
                std::string log = chat::StripAnsi(s.loginLog);
-               ImGui::InputTextMultiline("##loginlog", &log, ImVec2(c.inner, tok::chat_progress_card_input_text_multiline_y), ImGuiInputTextFlags_ReadOnly);
+               FieldWell::InputTextMultiline("##loginlog", &log, ImVec2(c.inner, tok::chat_progress_card_input_text_multiline_y), ImGuiInputTextFlags_ReadOnly);
             }
          }
          else if (!setting && !signingIn && connected && !in)
@@ -5044,7 +5045,7 @@ namespace app
             ImGui::SetKeyOwner(ImGuiKey_V, ImGui::GetID("##chatpaste"), ImGuiInputFlags_LockThisFrame);
          const ImGuiInputTextFlags flags = ImGuiInputTextFlags_WordWrap | ImGuiInputTextFlags_CtrlEnterForNewLine | ImGuiInputTextFlags_EnterReturnsTrue |
                                            ImGuiInputTextFlags_CallbackAlways | ImGuiInputTextFlags_CallbackCompletion;
-         const bool enter = ImGui::InputTextMultiline("##chatinput", &sInput, ImVec2(fieldW, textH), flags, InputCallback);
+         const bool enter = FieldWell::InputTextMultiline("##chatinput", &sInput, ImVec2(fieldW, textH), flags, InputCallback);
          const bool active = ImGui::IsItemActive();
          sInputWasActive = active;
          // The well itself shows where typing goes: no keyboard-nav ring around it.

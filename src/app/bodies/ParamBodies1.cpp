@@ -2191,7 +2191,7 @@ namespace app
       float speed = std::max(0.01f, std::abs(n->value) * 0.01f);
       FieldWell::PushStyle(ImGui::GetID("##macronumboxdrag"));
       ImGui::SetNextItemWidth(boxW);
-      ImGui::DragFloat("##macronumboxdrag", &n->value, speed, 0.0f, 0.0f,
+      FieldWell::Drag<float>("##macronumboxdrag", &n->value, speed, 0.0f, 0.0f,
                        (std::abs(n->value) >= 10.0f) ? UiFmt::Spec::F1 : UiFmt::Spec::F3);
       FieldWell::PopStyle();
 

@@ -999,7 +999,8 @@ namespace app
 
       // Color swatch + Result meter (header, full width)
       ImVec4 col(r, g, b, 1.0f);
-      ImGui::ColorButton("##ImageAnalyzeSwatch", col, ImGuiColorEditFlags_NoTooltip | ImGuiColorEditFlags_NoDragDrop, ImVec2(tok::param_image_analyze_params_color_button_w, tok::param_image_analyze_params_color_button_h));
+      const float rgb[3] = { col.x, col.y, col.z };
+      ColourChip::Draw("##ImageAnalyzeSwatch", rgb, ImVec2(tok::param_image_analyze_params_color_button_w, tok::param_image_analyze_params_color_button_h));
       Ui::SameRow();
       ImGui::BeginGroup();
       Ui::Spacer(Ui::Space::S1);

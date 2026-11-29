@@ -2117,7 +2117,7 @@ class EffParamRows : public ParamVisitor
          // Plain digits sized to the value: 2120, 48.5, 0.25 (never 2.12e+03).
          const float av = std::fabs(v);
          const char* fmt = av >= 1000.0f ? "%.0f" : av >= 100.0f ? "%.1f" : av >= 1.0f || av == 0.0f ? "%.2f" : "%.3f";
-         if (ImGui::DragFloat(FormParts::Id(label.c_str()).c_str(), &v, speed, 0.0f, 0.0f, fmt))
+         if (FieldWell::Drag<float>(FormParts::Id(label.c_str()).c_str(), &v, speed, 0.0f, 0.0f, fmt))
             Touch();
          FieldWell::PopStyle();
          UndoOnActivate("Effect");

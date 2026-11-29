@@ -1216,7 +1216,7 @@ namespace app
          ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4(0, 0, 0, 0));
          ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0, 0, 0, 0));
          ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
-         const bool numMoved = ImGui::DragFloat("##numbox", &v, speed, minV, maxV, (std::abs(maxV - minV) > 10.0f) ? UiFmt::Spec::F1 : UiFmt::Spec::F3);
+         const bool numMoved = FieldWell::Drag<float>("##numbox", &v, speed, minV, maxV, (std::abs(maxV - minV) > 10.0f) ? UiFmt::Spec::F1 : UiFmt::Spec::F3);
          ImGui::PopStyleVar();
          ImGui::PopStyleColor(4);
          PopSliderStyle();

@@ -1,4 +1,5 @@
 // Split out of View2DPanel.cpp (tools/refactor/split_view2d.py). Shared state lives in View2DInternal.h.
+#include "app/ui/design/components/FieldWell.h"
 #include "app/panels/View2DInternal.h"
 
 namespace app::v2d
@@ -234,7 +235,7 @@ bool DragRow(const char* label, float* v, float speed, const char* fmt, float lo
    }
    ModBegin();
    // AlwaysClamp: a typed number obeys the range too, not only a drag (Shear 99999 stayed in the layer otherwise).
-   const bool changed = ImGui::DragFloat(wid.c_str(), v, speed, lo, hi, fmt, ImGuiSliderFlags_AlwaysClamp);
+   const bool changed = FieldWell::Drag<float>(wid.c_str(), v, speed, lo, hi, fmt, ImGuiSliderFlags_AlwaysClamp);
    ModEnd();
    FieldWell::PopStyle();
    UndoOnActivate();
@@ -261,7 +262,7 @@ int DragMulti(const char* label, float* const* v, const char* const* fmts, int n
          if (modLayer != nullptr && modFields != nullptr && modFields[i] >= 0)
             ModNext(*modLayer, modFields[i]);
          ModBegin();
-         if (ImGui::DragFloat("##v", v[i], speed, lo, hi, fmts[i], ImGuiSliderFlags_AlwaysClamp))
+         if (FieldWell::Drag<float>("##v", v[i], speed, lo, hi, fmts[i], ImGuiSliderFlags_AlwaysClamp))
             changed |= 1 << i;
          ModEnd();
          UndoOnActivate();

@@ -2,6 +2,7 @@
 // A3 is the shell (five docks, persist, the "Enable Mixer Audio" chip). A4 is the console: page
 // tabs, strips (name, trim, pan, fader | meter, M S Ã), the master strip, group strips that fold
 // open, canvas-selection follow, and the empty state.
+#include "app/ui/design/components/FieldWell.h"
 #include "app/ui/design/UiFmt.h"
 #include "app/graph/NodeParams.h"
 #include "app/ui/design/UiInteract.h"
@@ -990,7 +991,7 @@ namespace app
                UiInteract::FocusHere();
                sEditFocus = false;
             }
-            const bool done = ImGui::InputText("##rename", sEditBuf, sizeof(sEditBuf),
+            const bool done = FieldWell::InputText("##rename", sEditBuf, sizeof(sEditBuf),
                                                ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_AutoSelectAll);
             if (done || ImGui::IsItemDeactivatedAfterEdit())
             {

@@ -490,7 +490,7 @@ namespace app
 
       ImGui::SetNextItemWidth(width);
       FieldWell::PushStyle();
-      const bool dragged = ImGui::DragFloat(label, &v, speed, vlo, vhi, shown.c_str(),
+      const bool dragged = FieldWell::Drag<float>(label, &v, speed, vlo, vhi, shown.c_str(),
                                             ImGuiSliderFlags_NoInput);
       FieldWell::PopStyle();
 
@@ -573,7 +573,7 @@ namespace app
       }
 
       ImGui::SetNextItemWidth(width);
-      const bool dragged = ImGui::DragFloat(label, v, speed, v_min, v_max, format,
+      const bool dragged = FieldWell::Drag<float>(label, v, speed, v_min, v_max, format,
                                             ImGuiSliderFlags_NoInput);
       if (ImGui::IsItemHovered())
       {

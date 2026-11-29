@@ -1,4 +1,7 @@
 // Split out of View2DPanel.cpp (tools/refactor/split_view2d.py). Shared state lives in View2DInternal.h.
+#include "app/ui/design/components/FormParts.h"
+#include "app/ui/design/components/ColourChip.h"
+#include "app/ui/design/components/FieldWell.h"
 #include "app/panels/View2DInternal.h"
 
 namespace app::v2d
@@ -168,7 +171,7 @@ void FgBgTile()
       if (MenuParts::BeginPopup(i == 0 ? "##v2dfgpick" : "##v2dbgpick"))
       {
          float* col = i == 0 ? sFg : sBg;
-         ImGui::ColorPicker3("##pick", col, ImGuiColorEditFlags_NoSidePreview | ImGuiColorEditFlags_NoSmallPreview);
+         ColourChip::PickColour(col);
          if (!sRecentCols.empty())
          {
             ImGui::TextDisabled("%s", T("Recent"));
@@ -640,7 +643,7 @@ void DrawFreeTransformBar(Scene2DNode* doc)
       {
          ImGui::SetNextItemWidth(kWellM);
          FieldWell::PushStyle();
-         if (ImGui::DragFloat(kId[i], &v[i], kSpeed[i], 0.0f, 0.0f, kFmt[i]))
+         if (FieldWell::Drag<float>(kId[i], &v[i], kSpeed[i], 0.0f, 0.0f, kFmt[i]))
             changed = i;
          FieldWell::PopStyle();
          next();
@@ -1019,7 +1022,7 @@ void DrawStatus(Scene2DNode* doc)
    ImGui::SetNextItemWidth(kWellS);
    FieldWell::PushStyle();
    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(tok::space_2, (sRowH - ImGui::GetFontSize()) * 0.5f));
-   const bool zoomTyped = ImGui::InputFloat("##v2dzoompct", &pct, 0.0f, 0.0f, "%.0f%%", ImGuiInputTextFlags_EnterReturnsTrue);
+   const bool zoomTyped = FieldWell::InputFloat("##v2dzoompct", &pct, "%.0f%%", ImGuiInputTextFlags_EnterReturnsTrue);
    ImGui::PopStyleVar();
    if (zoomTyped)
       ZoomAt(doc, std::clamp(pct, 1.0f, kZoomMax * 100.0f) / 100.0f / sZoom, mid);
@@ -2128,7 +2131,7 @@ void DrawLayerTab(Scene2DNode* doc, int part)
       static char buf[4096];
       std::snprintf(buf, sizeof(buf), "%s", l->text.c_str());
       FieldWell::PushStyle();
-      if (ImGui::InputTextMultiline("##v2dtexttab", buf, sizeof(buf), ImVec2(-1.0f, ImGui::GetTextLineHeight() * tok::view2d_layer_tab_ratio)))
+      if (FieldWell::InputTextMultiline("##v2dtexttab", buf, sizeof(buf), ImVec2(-1.0f, ImGui::GetTextLineHeight() * tok::view2d_layer_tab_ratio)))
       {
          l->text = buf;
          Touch();
@@ -2265,7 +2268,7 @@ void DrawLayerTab(Scene2DNode* doc, int part)
          FieldLabel(T("Language"));
          ImGui::SetNextItemWidth(sFieldW);
          FieldWell::PushStyle();
-         if (ImGui::InputText("##v2dtlang", buf, sizeof buf, ImGuiInputTextFlags_CharsNoBlank))
+         if (FieldWell::InputText("##v2dtlang", buf, sizeof buf, ImGuiInputTextFlags_CharsNoBlank))
          {
             l->lang = buf;
             Touch();

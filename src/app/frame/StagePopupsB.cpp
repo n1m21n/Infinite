@@ -1,4 +1,5 @@
 // Split out of main(): see docs/plans/main-split/README.md (Block C)
+#include "app/ui/design/components/ColourChip.h"
 #include "app/ui/design/components/Scrollbar.h"
 #include "app/ui/design/UiInteract.h"
 #include "app/frame/CanvasLink.h"
@@ -238,11 +239,7 @@ void DrawPopupsB(FrameCtx& fc)
             ImGui::TextDisabled("%s", gColor.label.c_str());
             gColorPickerRect = ImVec4(ImGui::GetCursorScreenPos().x, ImGui::GetCursorScreenPos().y,
                                       0.0f, 0.0f);
-            ImGui::ColorPicker3("##pick", gColor.target,
-                                ImGuiColorEditFlags_PickerHueBar |
-                                ImGuiColorEditFlags_DisplayRGB |
-                                ImGuiColorEditFlags_DisplayHSV |
-                                ImGuiColorEditFlags_DisplayHex);
+            ColourChip::PickColour(gColor.target, true);
             gColorPickerRect.z = ImGui::GetItemRectSize().x;
             gColorPickerRect.w = ImGui::GetItemRectSize().y;
          }

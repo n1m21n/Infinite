@@ -1,0 +1,36 @@
+# One kit (Block B tracker)
+
+Rule: one job, one kit part, one look. Done = the ratchet's stored counts reach the target and stay there
+(`python3 tools/design/ratchet.py`, `--update` after a drop).
+
+| Step | What | Start | Now | Target |
+|---|---|---|---|---|
+| B1 | Duplicate map (below) | – | done | – |
+| B2 | Sliders / drags → `FieldWell::Slider/Drag/DragN` | 29 | 0 | 0 |
+| B2 | Text and number inputs → `FieldWell::Input*` | 20 (+54 raw inputs) | 0 (0) | 0 |
+| B2 | Colour pickers → `ColourChip::Draw / PickColour`, `FormParts::ColorDot` | 6 | 0 | 0 |
+| B2 | Other raw widget calls | 133 | 133 | 0 |
+| B3 | Hand shapes / hand text: tag content vs chrome | 443 / 138 | 443 / 138 | chrome 0 |
+| B4 | Disabled look, one menu order, one key table | 153 disabled | 153 | 0, goldens adopted |
+
+## B1 duplicate map (one job → one part)
+
+| Job | Was | Part |
+|---|---|---|
+| Colour swatch / button | 2 `ColorButton` + 1 `ColorEdit3` | `ColourChip::Draw`, `FormParts::ColorDot` |
+| Colour picker popup | 3 `ColorPicker3` with 2 flag sets | `ColourChip::PickColour(rgb, full)` |
+| Number slider | 29 raw `Slider*/Drag*` in 13 files | `FieldWell::Slider<T> / Drag<T> / DragN` |
+| Text field | 20 raw `InputText*` in 11 files | `FieldWell::InputText / WithHint / Multiline` |
+| Number field | `InputFloat` (zoom) | `FieldWell::InputFloat` |
+| Icon chip | `IconChip` ×6 local copies | one kit chip (B2 next) |
+| Text chip | `TextChip` ×4 | one kit chip (B2 next) |
+| Alpha helper | `WithAlpha` ×2 | `tok::` colour helper (B2 next) |
+| List picker | `PanelKit::Picker` ×2 overloads | already one part |
+
+Allowed exceptions: the debug-only Style Editor (`StageFloating.cpp`, `#ifndef NDEBUG`) keeps `ColorEdit4` inside a
+`ui-content` region, since it edits raw ImGui style colours with alpha.
+
+## Open checks
+
+- M3 (20 layers at 1080p under 4 ms) read 6.8 ms on battery at 17 %; CPU submit 0.2 ms, no compositor code in this
+  block. Recheck on mains power before the push.

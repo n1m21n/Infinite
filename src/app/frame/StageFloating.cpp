@@ -77,7 +77,9 @@ int DrawFloating(FrameCtx& fc)
                   if (colorFilter[0] != '\0' && !strcasestr(name, colorFilter))
                      continue;
                   ImGui::PushID(i);
+                  // ui-content-begin: debug-only Style Editor (#ifndef NDEBUG), edits raw ImGui style colours with alpha
                   ImGui::ColorEdit4("##col", (float*)&style.Colors[i], ImGuiColorEditFlags_AlphaBar);
+                  // ui-content-end
                   Ui::SameRow();
                   ImGui::TextUnformatted(name);
                   ImGui::PopID();

@@ -1,4 +1,5 @@
 // Modulation matrix panel (moved verbatim from main.cpp).
+#include "app/ui/design/components/FieldWell.h"
 #include "app/ui/design/components/MenuParts.h"
 #include "app/ui/design/components/ListRow.h"
 #include "app/ui/design/UiInteract.h"
@@ -43,7 +44,7 @@ namespace app
          char buf[64];
          snprintf(buf, sizeof(buf), "%s", gTypedParamText[editKey].c_str());
          const std::string typedId = std::string("##typed") + strId;
-         const bool entered = ImGui::InputText(typedId.c_str(), buf, sizeof(buf),
+         const bool entered = FieldWell::InputText(typedId.c_str(), buf, sizeof(buf),
                                                ImGuiInputTextFlags_EnterReturnsTrue);
          gTypedParamText[editKey] = buf;
          if (gTypedParamPendingInit.count(editKey) && ImGui::IsItemActive())
@@ -93,7 +94,7 @@ namespace app
          // as a box-within-a-box, doubled-up rather than a single grid.
          if (noBorder)
             ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
-         changed = ImGui::DragFloat(strId, value, step, minV, maxV, fmt);
+         changed = FieldWell::Drag<float>(strId, value, step, minV, maxV, fmt);
          if (noBorder)
             ImGui::PopStyleVar();
          PopSliderStyle();

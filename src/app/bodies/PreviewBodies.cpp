@@ -489,9 +489,7 @@ namespace app
       if (ImGui::IsItemHovered())
          HelpTip("%s", n->on ? T("Turn the group off: its nodes stop cooking and go silent") : T("Turn the group on"));
       FormParts::Inline();
-      if (ImGui::ColorButton("##groupcolor", ImVec4(n->color[0], n->color[1], n->color[2], 1.0f),
-                             ImGuiColorEditFlags_NoTooltip | ImGuiColorEditFlags_NoBorder,
-                             ImVec2(tok::preview_group_node_color_button_w, tok::preview_group_node_color_button_h)))
+      if (ColourChip::Draw("##groupcolor", n->color, ImVec2(tok::preview_group_node_color_button_w, tok::preview_group_node_color_button_h)))
       {
          PushUndoCheckpoint();
          gColor.target = n->color;

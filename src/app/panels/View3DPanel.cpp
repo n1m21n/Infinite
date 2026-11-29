@@ -6866,7 +6866,7 @@ namespace
          {
             FieldLabel(label);
             ImGui::SetNextItemWidth(sFieldW);
-            const bool changed = ImGui::DragFloat3(RowId(label).c_str(), v, speed, 0.0f, 0.0f, fmt);
+            const bool changed = FieldWell::DragN(RowId(label).c_str(), v, 3, speed, 0.0f, 0.0f, fmt);
             Undoable("Edit in 3D View");
             return changed;
          };
@@ -6897,7 +6897,7 @@ namespace
             ImGui::SetNextItemWidth(sFieldW);
             if (sItemRotMode == 1)
             {
-               if (ImGui::DragFloat4("##v3dirotq", q, 0.01f, -1.0f, 1.0f, "%.3f"))
+               if (FieldWell::DragN("##v3dirotq", q, 4, 0.01f, -1.0f, 1.0f, "%.3f"))
                {
                   SetQuaternion(q, item->rot);
                   rotEdited = true;
@@ -6907,7 +6907,7 @@ namespace
             {
                float aa[4];
                AxisAngleOf(q, aa);
-               if (ImGui::DragFloat4("##v3dirotaa", aa, 0.5f, 0.0f, 0.0f, "%.2f"))
+               if (FieldWell::DragN("##v3dirotaa", aa, 4, 0.5f, 0.0f, 0.0f, "%.2f"))
                {
                   QuaternionFromAxisAngle(aa, q);
                   SetQuaternion(q, item->rot);
@@ -6977,7 +6977,7 @@ namespace
          {
             FieldLabel(label);
             ImGui::SetNextItemWidth(sFieldW);
-            const bool changed = ImGui::DragFloat3(FormParts::Id((std::string("d") + label).c_str()).c_str(), v, speed, 0.0f, 0.0f, "%.2f");
+            const bool changed = FieldWell::DragN(FormParts::Id((std::string("d") + label).c_str()).c_str(), v, 3, speed, 0.0f, 0.0f, "%.2f");
             Undoable("Edit in 3D View");
             return changed;
          };
@@ -7101,7 +7101,7 @@ namespace
          {
             FieldLabel(label);
             ImGui::SetNextItemWidth(sFieldW);
-            const bool changed = ImGui::DragFloat3(RowId(label).c_str(), v, speed, 0.0f, 0.0f, "%.2f");
+            const bool changed = FieldWell::DragN(RowId(label).c_str(), v, 3, speed, 0.0f, 0.0f, "%.2f");
             Undoable("Edit motion in 3D View");
             return changed;
          };
@@ -7720,7 +7720,7 @@ namespace
             std::snprintf(buf, sizeof(buf), "%s", scene->stampNote.c_str());
             FieldLabel(T("Note text"));
             ImGui::SetNextItemWidth(sFieldW);
-            if (ImGui::InputText("##v3dstampnote", buf, sizeof(buf)))
+            if (FieldWell::InputText("##v3dstampnote", buf, sizeof(buf)))
                scene->stampNote = buf;
             Undoable("Edit in 3D View");
          }
@@ -7856,7 +7856,7 @@ namespace
          ImGui::SetNextItemWidth(sFieldW);
          FieldWell::PushStyle();
          float cur[3] = { set.cursor[0], -set.cursor[2], set.cursor[1] };
-         if (ImGui::DragFloat3("##v3dcursor", cur, params::view3d::v3dcursor_speed, 0.0f, 0.0f, "%.2f"))
+         if (FieldWell::DragN("##v3dcursor", cur, 3, params::view3d::v3dcursor_speed, 0.0f, 0.0f, "%.2f"))
          {
             set.cursor[0] = cur[0]; set.cursor[2] = -cur[1]; set.cursor[1] = cur[2];
          }
@@ -7870,7 +7870,7 @@ namespace
          {
             float disp[3];
             ToDisplayRotation(set.cursorRot, disp);
-            if (ImGui::DragFloat3("##v3dcursorrot", disp, params::view3d::v3dcursorrot_speed, 0.0f, 0.0f, "%.1f"))
+            if (FieldWell::DragN("##v3dcursorrot", disp, 3, params::view3d::v3dcursorrot_speed, 0.0f, 0.0f, "%.1f"))
                FromDisplayRotation(disp, set.cursorRot);
          }
          else
@@ -7879,7 +7879,7 @@ namespace
             CursorQuaternion(q);
             if (set.cursorRotMode == 1)
             {
-               if (ImGui::DragFloat4("##v3dcursorrot", q, 0.01f, -1.0f, 1.0f, "%.3f"))
+               if (FieldWell::DragN("##v3dcursorrot", q, 4, 0.01f, -1.0f, 1.0f, "%.3f"))
                   SetCursorQuaternion(q);
             }
             else
@@ -7888,7 +7888,7 @@ namespace
                float aa[4] = { half * 2.0f * 180.0f / kPi, q[1] / sn, q[2] / sn, q[3] / sn };
                if (half < 1e-4f)
                   aa[1] = aa[2] = 0.0f, aa[3] = 1.0f;
-               if (ImGui::DragFloat4("##v3dcursorrot", aa, 0.5f, 0.0f, 0.0f, "%.2f"))
+               if (FieldWell::DragN("##v3dcursorrot", aa, 4, 0.5f, 0.0f, 0.0f, "%.2f"))
                {
                   const float an = std::max(1e-6f, std::sqrt(aa[1] * aa[1] + aa[2] * aa[2] + aa[3] * aa[3]));
                   const float h = aa[0] * kPi / tok::view3d_h_ratio, sh = std::sin(h) / an;

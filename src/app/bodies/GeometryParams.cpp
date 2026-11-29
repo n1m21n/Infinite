@@ -3705,8 +3705,8 @@ namespace app
       if (n->fogDensity > 0.0f)
       {
          Ui::DrawParams(n, kRender3DParamsRows14);
-         ImGui::SetNextItemWidth(colW); ImGui::DragFloat3("fog min", n->fogMin, params::geometry_params::fog_min_speed, params::geometry_params::fog_min_lo, params::geometry_params::fog_min_hi, "%.2f");
-         ImGui::SetNextItemWidth(colW); ImGui::DragFloat3("fog max", n->fogMax, params::geometry_params::fog_max_speed, params::geometry_params::fog_max_lo, params::geometry_params::fog_max_hi, "%.2f");
+         ImGui::SetNextItemWidth(colW); FieldWell::DragN("fog min", n->fogMin, 3, params::geometry_params::fog_min_speed, params::geometry_params::fog_min_lo, params::geometry_params::fog_min_hi, "%.2f");
+         ImGui::SetNextItemWidth(colW); FieldWell::DragN("fog max", n->fogMax, 3, params::geometry_params::fog_max_speed, params::geometry_params::fog_max_lo, params::geometry_params::fog_max_hi, "%.2f");
       }
       // A panorama has no focal plane. 16: a 100 mm macro at f/2.8.
       Ui::DrawParam(n, Render3DParamsRow::Slider<&Render3DNode::dofAperture>("depth of field", params::Render3D::dof_aperture_lo, params::Render3D::dof_aperture_hi), !n->PanoActive());
