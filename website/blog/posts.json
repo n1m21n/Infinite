@@ -1,5 +1,14 @@
 [
  {
+  "slug": "zero-overshoot-true-peak-limiter-lookahead-dsp",
+  "title": "Zero-overshoot true-peak limiting with 4x polyphase lookahead",
+  "description": "How Infinite's Limiter pairs a 4x Kaiser-windowed true-peak detector with a hold and box-averaged lookahead ramp to guarantee zero sample overshoot.",
+  "date": "2026-11-30",
+  "updated": "2026-11-30",
+  "category": "product",
+  "url": "https://infinitedevices.org/blog/zero-overshoot-true-peak-limiter-lookahead-dsp.html"
+ },
+ {
   "slug": "video-feedback-kaleidoscope-loop-in-infinite",
   "title": "Make a glowing kaleidoscope feedback loop in Infinite",
   "description": "Build a glowing, hypnotic video feedback loop in Infinite using Shape, Blend, Transform, Feedback, Kaleidoscope, and Bloom with zero code.",
