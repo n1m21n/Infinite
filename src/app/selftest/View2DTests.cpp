@@ -11,6 +11,8 @@
 #include "core/Extensions.h"
 #include "core/TileStore.h"
 #include "core/ml/AiSelect.h"
+#include "app/panels/CurveEditorPanel.h"
+#include "app/panels/FieldPatcherPanel.h"
 #include "core/ml/ModelRegistry.h"
 #include "core/ml/ModNet.h"
 #include "core/ml/TextOcr.h"
@@ -100,6 +102,9 @@ bool View2DDockTestStep(int frameId)
       gView2DOpen = true;
       gView3DOpen = gArrangePanelOpen = gSessionPanelOpen = gSampleStudioOpen = gPianoRollOpen = false;
       gViewportPanelOpen = gModMatrixOpen = gPerfPanelOpen = gTerminalOpen = gHistoryOpen = false;
+      // Anything else docked (left open by an earlier run's saved workspace) would take the bottom edge.
+      gMixerPanelOpen = gDrumPanelOpen = gCurveEditorOpen = gFieldPatcherOpen = false;
+      gView3DDock = 0;   // the Fill checks below send the 3D View back to the bottom it starts on
       gView2DHeight = 400.0f;
       gView2DWidth = 500.0f;
       sStep = 0;
