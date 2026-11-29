@@ -993,3 +993,35 @@ jobs:
           path: artifacts-linux
           if-no-files-found: ignore
 
+
+  # main must never stay red unseen (15 red pushes in a row, 2026-11-25..29, went unnoticed under library
+  # pushes). One open issue labelled ci-red while main's Build fails: opened on the first red push, commented on
+  # each further one, closed by the next green push. Pushes only, never pull requests or manual runs.
+  main-red-alert:
+    name: Main red alert
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [design-ratchet, worker-and-mcp-tests, hosted-suites, macos, windows, linux, linux-sanitize, linux-appimage, linux-distro-smoke]
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open, update or close the ci-red issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.sha }}
+        run: |
+          gh label create ci-red --color B60205 --description "main's Build is failing" 2>/dev/null || true
+          open=$(gh issue list --label ci-red --state open --json number -q '.[0].number')
+          if [ "$RED" = "true" ]; then
+            if [ -n "$open" ]; then
+              gh issue comment "$open" --body "Still red at ${SHA:0:9}: $RUN"
+            else
+              gh issue create --label ci-red --title "main is red: Build failing" \
+                --body "Build failed on main at ${SHA:0:9}: $RUN. Fix before pushing anything else; this closes on the next green push."
+            fi
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --comment "Green again at ${SHA:0:9}: $RUN"
+          fi
