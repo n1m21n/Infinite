@@ -3948,3 +3948,420 @@ tick(division)	=en
 uv, xy, col, res, aspect, alpha, age	=en
 vectors     vec2(x,y) vec3(x,y,z) vec4(x,y,z,w) or splat vec3(1)	=en
 xvfb-run -a ...	=en
+1-frame delay buffer (for Node Graph feedback loops)	1-Frame-Verzögerungspuffer (für Rückkopplungsschleifen im Node Graph)
+A blur whose kernel is a shape (circle, hexagon, star, heart or square), like the bokeh of a lens. Radius sets its size.	Eine Unschärfe, deren Kern eine Form ist (Kreis, Sechseck, Stern, Herz oder Quadrat), wie das Bokeh eines Objektivs. Radius legt ihre Größe fest.
+A stroke past one edge comes back on the other, for seamless tiles	Ein Strich über einen Rand kommt am anderen wieder herein, für nahtlose Kacheln
+A style from the text at the caret	Ein Stil aus dem Text an der Einfügemarke
+AI fill	KI-Füllung
+Accumulates motion or Zoom/Rotate/Drift echoes	Sammelt Bewegung oder Zoom/Rotate/Drift-Echos an
+Add "copy" to Copies	„Kopie“ an Kopien anhängen
+Add a filter mask to paint where the effects show	Filtermaske hinzufügen, um zu malen, wo die Effekte wirken
+Add layer mask (Shift-click: vector mask)	Ebenenmaske hinzufügen (Umschalt-Klick: Vektormaske)
+Add to Dictionary	Zum Wörterbuch hinzufügen
+Adds a camera flare at a point: a hot core, rays, a halo and ghosts toward the centre. Lens picks the flare style; Brightness its strength.	Fügt an einem Punkt einen Kamera-Lichtreflex hinzu: heller Kern, Strahlen, Halo und Geisterbilder zur Mitte hin. Lens wählt den Stil, Brightness die Stärke.
+Adds the main subject to the selection being refined	Fügt das Hauptmotiv zur Auswahl hinzu, die gerade verfeinert wird
+Again	Wiederholen
+All Objects	Alle Objekte
+Allow Non-Linear History	Nichtlineares Protokoll zulassen
+Amount	Stärke
+Analysing depth...	Tiefe wird analysiert...
+Analysing picture	Bild wird analysiert
+Angle##v2dvsa	Winkel##v2dvsa
+Another preset has that name	Ein anderes Preset hat diesen Namen
+Anti-Alias	Glätten
+Apply Formula	Formel anwenden
+Apply Mask	Maske anwenden
+Apply the move (Enter)	Verschiebung anwenden (Eingabe)
+Apply to Layer Below	Auf darunterliegende Ebene anwenden
+Apply, Clearing Overrides	Anwenden, Abweichungen löschen
+Arbitrary...	Per Eingabe...
+Art	Kunst
+Attach Text	Text anhängen
+Auto erase	Automatisch löschen
+Auto load	Automatisch laden
+Automatically Create First Snapshot	Ersten Schnappschuss automatisch erstellen
+Automatically Create New Snapshot When Saving	Beim Speichern automatisch neuen Schnappschuss erstellen
+Averages four copies of the image offset up, down, left and right by Distance, giving a shaky double-exposure look.	Mittelt vier um Distance nach oben, unten, links und rechts versetzte Kopien des Bildes – wirkt wie eine verwackelte Doppelbelichtung.
+Bayer 4x4	=en
+Bayer 8x8	=en
+Blend the patch's edge into what is there instead of healing it	Rand des Flickens einblenden statt ihn zu reparieren
+Blending Options...	Fülloptionen...
+Blue / IGN	Blau / IGN
+Blur	Weichzeichnen
+Blur the filter mask: feathers its edges	Filtermaske weichzeichnen: macht ihre Kanten weich
+Blurs in circles around a centre, like a spinning wheel. Angle sets how far it spins; Radius and Feather limit it to an ellipse.	Zeichnet kreisförmig um eine Mitte weich, wie ein drehendes Rad. Angle bestimmt, wie weit es sich dreht; Radius und Feather begrenzen es auf eine Ellipse.
+Blurs only neighbours whose brightness is within Threshold, so edges stay crisp. Edge Only draws the edges in white on black; Edge Overlay draws them over the image.	Zeichnet nur Nachbarn weich, deren Helligkeit innerhalb von Threshold liegt, damit Kanten scharf bleiben. Edge Only zeichnet die Kanten weiß auf Schwarz, Edge Overlay über das Bild.
+Breaks the image into crystal-like cells around randomly placed seeds; each cell takes the colour at its seed. Cell Size sets how big they are.	Zerlegt das Bild in kristallartige Zellen um zufällig gesetzte Keime; jede Zelle übernimmt die Farbe ihres Keims. Cell Size legt ihre Größe fest.
+Brush Size	Pinselgröße
+Bulge	Wölben
+Bulge outward	Nach außen wölben
+Can't change the style	Stil kann nicht geändert werden
+Can't duplicate layers	Ebenen können nicht dupliziert werden
+Can't move the selection	Auswahl kann nicht verschoben werden
+Can't paint from History	Aus dem Protokoll kann nicht gemalt werden
+Capture Size	Aufnahmegröße
+Case sensitive	Groß-/Kleinschreibung beachten
+Change All to	Alle ändern in
+Change to	Ändern in
+Character Styles	Zeichenformate
+Check Spelling	Rechtschreibung prüfen
+Clear History	Protokoll löschen
+Clear Layer Style	Ebenenstil löschen
+Clear Selected Guides	Ausgewählte Hilfslinien löschen
+Clear Trails	Spuren löschen
+Click neutral grey	Neutrales Grau anklicken
+Click the picture to pick a depth. Shift widens	Ins Bild klicken, um eine Tiefe zu wählen. Umschalt erweitert
+Click the picture. Shift adds, Alt subtracts	Ins Bild klicken. Umschalt fügt hinzu, Alt zieht ab
+Clipping Path	Beschneidungspfad
+Clumping	Verklumpung
+Color Range: select by colour or tone	Farbbereich: nach Farbe oder Tonwert auswählen
+Colorize	Färben
+Colour Decontaminate...	Farben dekontaminieren...
+Colour screen	Farbraster
+Columns	Spalten
+Combine Shapes	Formen kombinieren
+Content-Aware	Inhaltsbasiert
+Content-Aware Fill...	Inhaltsbasierte Füllung...
+Content-Aware Scale...	Inhaltsbasiert skalieren...
+Content-Aware: rebuild what the crop uncovers from the active layer	Inhaltsbasiert: rekonstruiert aus der aktiven Ebene, was der Zuschnitt freilegt
+Contrast	Kontrast
+Convert Shape to Path	Form in Pfad umwandeln
+Convert shape into editable Bezier points (A)	Form in bearbeitbare Bézierpunkte umwandeln (A)
+Convert to Paragraph Text	In Absatztext umwandeln
+Convert to Point Text	In Punkttext umwandeln
+Convert to Shape	In Form umwandeln
+Convert to editable Bezier anchors	In bearbeitbare Bézier-Ankerpunkte umwandeln
+Cooling (80)	Kühlung (80)
+Cooling (82)	Kühlung (82)
+Copy Layer Style	Ebenenstil kopieren
+Counter clockwise	Gegen den Uhrzeigersinn
+Create Layer	Ebene erstellen
+Crop and Straighten Photos	Fotos freistellen und gerade ausrichten
+Cuts the image into Blocks or Pyramids lit from the top left, so it looks pushed out in 3D. Size sets the block width, Depth the side bevel.	Zerlegt das Bild in von links oben beleuchtete Blöcke oder Pyramiden, sodass es in 3D herausgedrückt wirkt. Size legt die Blockbreite fest, Depth die seitliche Abschrägung.
+Cuts the image into a grid of tiles, each nudged by a random Offset. Fill chooses what shows in the gaps: a colour, the inverse, the original or nothing.	Zerlegt das Bild in ein Kachelraster, jede Kachel um einen zufälligen Offset verschoben. Fill bestimmt, was in den Lücken erscheint: eine Farbe, das Inverse, das Original oder nichts.
+Decontaminate	Dekontaminieren
+Decrease Size	Größe verringern
+Deep Emerald	Tiefes Smaragd
+Default Masks on Fill Layers	Standardmasken auf Füllebenen
+Define Brush Preset...	Pinselvorgabe festlegen...
+Define Custom Shape...	Eigene Form festlegen...
+Define Pattern	Muster festlegen
+Deform	Verformen
+Deform Shape	Form verformen
+Defringe...	Rand entfernen...
+Delete Cropped Pixels: paint layers lose what lies outside; type and node layers stay whole	Gelöschte Pixel entfernen: Malebenen verlieren, was außerhalb liegt; Text- und Node-Ebenen bleiben ganz
+Delete Path	Pfad löschen
+Delete Preset	Preset löschen
+Delete the filter mask	Filtermaske löschen
+Depth Select: select near or far from the camera	Tiefenauswahl: nah oder fern der Kamera auswählen
+Deselect Layers	Ebenenauswahl aufheben
+Detail	Detail
+Direct-select and bend points	Punkte direkt auswählen und biegen
+Direction	Richtung
+Disable Vector Mask	Vektormaske deaktivieren
+Distribute	Verteilen
+Dithered	Gerastert
+Done	Fertig
+Dot	Punkt
+Double curve points	Kurvenpunkte verdoppeln
+Drag four corners onto a slanted rectangle; it becomes the document	Vier Ecken auf ein schräges Rechteck ziehen; es wird zum Dokument
+Draw a line along what should be level	Eine Linie entlang dessen ziehen, was waagerecht sein soll
+Draw and edit the vector mask	Vektormaske zeichnen und bearbeiten
+Draw into the Work Path instead of a layer	In den Arbeitspfad statt in eine Ebene zeichnen
+Draws thin lines, per colour channel, where the brightness crosses Level. Edge picks the lower or upper side of the crossing.	Zeichnet pro Farbkanal dünne Linien, wo die Helligkeit Level kreuzt. Edge wählt die untere oder obere Seite.
+Drop the move (Esc)	Verschiebung verwerfen (Esc)
+Duplicate To	Duplizieren nach
+Duplicate layer	Ebene duplizieren
+Each dab takes the pattern's colour, scattered	Jeder Tupfer nimmt die Farbe des Musters an, gestreut
+Each stroke	Jeder Strich
+Edge	Kante
+Edge Detection	Kantenerkennung
+Edit Selected Guides...	Ausgewählte Hilfslinien bearbeiten...
+Edit Vector Mask	Vektormaske bearbeiten
+Edit Vector Points (A)	Vektorpunkte bearbeiten (A)
+Edit in Quick Mask Mode	Im Maskierungsmodus bearbeiten
+Edit mask	Maske bearbeiten
+Edit points (A)	Punkte bearbeiten (A)
+Empty the brush after each stroke	Pinsel nach jedem Strich leeren
+Enable Vector Mask	Vektormaske aktivieren
+Enhance	Verbessern
+Enhance Edge: each stroke's edge follows the picture, smoother	Kante verbessern: Die Kante jedes Strichs folgt dem Bild, glatter
+Equalize	Tonwertangleichung
+Erase only what joins the stroke through the sampled colour	Nur löschen, was über die aufgenommene Farbe mit dem Strich verbunden ist
+Erase to History	Basierend auf Protokoll löschen
+Even blur: no depth model	Gleichmäßige Unschärfe: kein Tiefenmodell
+Export As...	Exportieren als...
+Export Layer	Ebene exportieren
+Extend	Erweitern
+Extract Text to Type Layer	Text in Textebene extrahieren
+Fade opacity	Deckkraft ausblenden
+Fade size	Größe ausblenden
+Far	Fern
+Feather	Weiche Kante
+Fill Content	Füllinhalt
+Fill Path	Pfad füllen
+Fill density	Fülldichte
+Fill feather	Weiche Kante der Füllung
+Fill the brush with the colour after each stroke	Pinsel nach jedem Strich mit der Farbe füllen
+Fill with a pattern instead of the foreground colour	Mit einem Muster statt der Vordergrundfarbe füllen
+Fill with the MI-GAN model (Inpaint pack; trained on research-only data)	Mit dem MI-GAN-Modell füllen (Inpaint-Paket; mit reinen Forschungsdaten trainiert)
+Film Grain	Filmkörnung
+Find Layers	Ebenen suchen
+Find and Replace Text...	Text suchen und ersetzen...
+Fine Blue	Feines Blau
+Fix pressure	Druck festlegen
+Fix rotation	Drehung festlegen
+Fix tilt X	Neigung X festlegen
+Fix tilt Y	Neigung Y festlegen
+Flattens the image into brush-like patches (Stylization sets their size), then lights the strokes' relief with Shine from Angle.	Vereinfacht das Bild zu pinselartigen Flecken (Stylization legt ihre Größe fest) und beleuchtet dann das Relief der Striche mit Shine aus Angle.
+Flip	Spiegeln
+Flip Canvas Horizontal	Arbeitsfläche horizontal spiegeln
+Flip Canvas Vertical	Arbeitsfläche vertikal spiegeln
+Focal range	Fokusbereich
+Focus	Fokus
+Focus Area: select the parts in focus	Fokusbereich: scharfe Bereiche auswählen
+Formula	Formel
+Fuzziness	Toleranz
+Gamut Warning	Farbumfang-Warnung
+Gaussian	Gaußsch
+Global Light...	Globaler Lichteinfall...
+Global Refinements	Globale Verbesserungen
+Go To	Gehe zu
+Group from Layers	Gruppe aus Ebenen
+Group from Layers...	Gruppe aus Ebenen...
+Group selected layers	Ausgewählte Ebenen gruppieren
+Groups similar neighbouring pixels into flat patches of one colour, so the image looks hand-painted with blocks. No settings.	Fasst ähnliche benachbarte Pixel zu flachen einfarbigen Flecken zusammen, sodass das Bild wie mit Blöcken handgemalt wirkt. Keine Einstellungen.
+Grows Gray-Scott patterns shaped by layer luma	Lässt Gray-Scott-Muster wachsen, geformt von der Luma der Ebene
+Hexagon	Sechseck
+Hidden Layers	Ausgeblendete Ebenen
+Hide All	Alle ausblenden
+Hide All Effects	Alle Effekte ausblenden
+Hide Layers	Ebenen ausblenden
+Hide Selection	Auswahl ausblenden
+History Source	Protokollquelle
+Horizontal	=en
+Horizontal Spacing	Horizontaler Abstand
+How much the vector mask hides beyond its path	Wie viel die Vektormaske über ihren Pfad hinaus verbirgt
+Ignore All	Alle ignorieren
+Image Rotation	Bilddrehung
+Impressionist	Impressionistisch
+In-focus range	Scharfer Bereich
+Include Colour	Farbe einbeziehen
+Include Tool Settings	Werkzeugeinstellungen einbeziehen
+Increase Size	Größe erhöhen
+Insert Glyph	Glyphe einfügen
+Installed ML models	Installierte ML-Modelle
+Invert Mask	Maske umkehren
+Invert Vector Mask	Vektormaske umkehren
+Invert vector mask	Vektormaske umkehren
+Iris	=en
+Isolate Layers	Ebenen isolieren
+Keep print size	Druckgröße beibehalten
+Keep the foreground colour: the tolerance stops short of it	Vordergrundfarbe schützen: die Toleranz endet davor
+Keeps a band across the picture sharp and blurs outside it, like a tilt-shift lens. Center Y and Angle place the band, Focus and Transition size it.	Hält einen Streifen über das Bild scharf und zeichnet außerhalb weich, wie ein Tilt-Shift-Objektiv. Center Y und Angle platzieren den Streifen, Focus und Transition bestimmen seine Größe.
+Keeps an ellipse sharp and blurs outside it. Center and Radius place the ellipse; Feather sets how gently the blur starts.	Hält eine Ellipse scharf und zeichnet außerhalb weich. Center und Radius platzieren die Ellipse; Feather bestimmt, wie sanft die Unschärfe einsetzt.
+Last Filter	Letzter Filter
+Layer Effects & Styles...	Ebeneneffekte und -stile...
+Layer Mask	Ebenenmaske
+Layer Style	Ebenenstil
+Layers to Files...	Ebenen in Dateien...
+Legacy linear	Linear (alt)
+Lights the image with a Point, Spot or Infinite light, reading its brightness as bumps. Gloss adds a shine, Ambience the base light.	Beleuchtet das Bild mit einem Point-, Spot- oder Infinite-Licht und liest seine Helligkeit als Relief. Gloss fügt Glanz hinzu, Ambience das Grundlicht.
+Line	Linie
+Link Layers	Ebenen verbinden
+Load Default Type Styles	Standard-Textstile laden
+Localized	Lokal
+Lock Guides	Hilfslinien sperren
+Lock Layers...	Ebenen fixieren...
+Luma only	Nur Luma
+Make Layer Visibility Changes Undoable	Änderungen der Ebenensichtbarkeit rückgängig machen können
+Make Work Path	Arbeitspfad erstellen
+Margin	Rand
+Mask All Objects	Alle Objekte maskieren
+Mask View	Maskenansicht
+Mask from Transparency	Maske aus Transparenz
+Match Color	Gleiche Farbe
+Matting	Basis
+Midtone contrast	Mittelton-Kontrast
+Motion blur along a curved path. Length and Angle set the stroke, Bend bows it.	Bewegungsunschärfe entlang eines gekrümmten Pfads. Length und Angle bestimmen den Strich, Bend biegt ihn.
+Move what the picture shows, onto this layer	Das, was das Bild zeigt, auf diese Ebene verschieben
+Multiply	Multiplizieren
+Near	Nah
+Needs the Select pack's depth model (Settings > Extensions)	Benötigt das Tiefenmodell des Select-Pakets (Einstellungen > Erweiterungen)
+Neutralize	Neutralisieren
+New Fill Layer	Neue Füllebene
+New Guide Layout...	Neues Hilfslinienlayout...
+New Guide...	Neue Hilfslinie...
+New Guides From Shape	Neue Hilfslinien aus Form
+New Shape Layer	Neue Formebene
+New Snapshot	Neuer Schnappschuss
+New Snapshot of Current Layer	Neuer Schnappschuss der aktuellen Ebene
+New Snapshot of Merged Layers	Neuer Schnappschuss der zusammengefügten Ebenen
+New Type Layer	Neue Textebene
+New from Clipboard	Neu aus Zwischenablage
+New pixel layer	Neue Pixelebene
+New style	Neuer Stil
+No misspelled words	Keine falsch geschriebenen Wörter
+Noise level	Rauschpegel
+Offset Half, Wrapped	Um die Hälfte versetzt, umbrochen
+Opacity curve	Deckkraftkurve
+Options	Optionen
+Output To	Ausgabe an
+Outputs 2D motion vectors between frames (needs video)	Gibt 2D-Bewegungsvektoren zwischen Frames aus (benötigt Video)
+Overlay	Ineinanderkopieren
+Paint a mask	Eine Maske malen
+Paints the image as round jittered dots of its own colour over the Background colour. Cell Size sets the dot spacing.	Malt das Bild als runde, unregelmäßige Punkte in seiner eigenen Farbe über die Hintergrundfarbe. Cell Size legt den Punktabstand fest.
+Paper Weave	Papiergewebe
+Paragraph Styles	Absatzformate
+Paste Into	In die Auswahl einfügen
+Paste Layer Style	Ebenenstil einfügen
+Paste Lorem Ipsum	Lorem Ipsum einfügen
+Paste Outside	Außerhalb einfügen
+Paste Special	Inhalte einfügen
+Path	Pfad
+Paths	Pfade
+Paths to Illustrator...	Pfade in Illustrator...
+Pen, shape and node tools edit the mask	Zeichenstift-, Form- und Knotenwerkzeuge bearbeiten die Maske
+Perlin	=en
+Perspective	Perspektive
+Photo to Line Art	Foto zu Strichzeichnung
+Pick neutral grey	Neutrales Grau wählen
+Pinch	Zusammenziehen
+Place Embedded...	Eingebettet platzieren...
+Pose	=en
+Preserve Details	Details erhalten
+Preserve luminosity	Luminanz erhalten
+Proof Colours	Farbproof
+Proof Setup	Proof einrichten
+Protect	Schützen
+Protect Texture	Struktur schützen
+Purge Histories	Protokolle löschen
+Put the fill on a new layer above	Füllung auf eine neue Ebene darüber legen
+Quick Export as PNG	Schnell als PNG exportieren
+Quick Select: each dab grows to the picture's edges	Schnellauswahl: jeder Tupfer wächst bis zu den Kanten des Bildes
+Rasterize	Rastern
+Redefine from Text	Aus Text neu festlegen
+Refill jitter	Nachfüll-Streuung
+Refine	Verfeinern
+Refine Edge Brush	Kante-verbessern-Pinsel
+Relative	Relativ
+Release Path	Pfad freigeben
+Remove after each stroke; off, strokes wait for Apply	Nach jedem Strich entfernen; aus: Striche warten auf Anwenden
+Remove what the waiting strokes cover (Enter)	Entfernen, was die wartenden Striche abdecken (Eingabe)
+Rename Preset	Preset umbenennen
+Renders woven fibres between the Foreground and Background colours. Variance sets their spread, Strength their length, Seed the pattern.	Erzeugt gewebte Fasern zwischen Vorder- und Hintergrundfarbe. Variance legt ihre Streuung fest, Strength ihre Länge, Seed das Muster.
+Replace All Missing Fonts	Alle fehlenden Schriften ersetzen
+Replace Color: shift the sampled colours on this layer	Farbe ersetzen: aufgenommene Farben auf dieser Ebene verschieben
+Replace existing	Vorhandene ersetzen
+Resample	Neu berechnen
+Reseed Pattern	Muster neu würfeln
+Reselect	Erneut auswählen
+Reset Fluid	Flüssigkeit zurücksetzen
+Reveal All	Alles einblenden
+Rewrites the image's RGB channels as hue, saturation and brightness (or lightness), or converts such channels back to RGB.	Schreibt die RGB-Kanäle des Bildes als Farbton, Sättigung und Helligkeit (oder Luminanz) um oder wandelt solche Kanäle zurück in RGB.
+Ridged Marble	Geriffelter Marmor
+Ripples the image outward from a centre. Style turns pixels around it, pushes them out, or both (pond ripples). Ridges sets how many rings.	Lässt das Bild von einer Mitte aus nach außen kräuseln. Style dreht Pixel darum, drückt sie nach außen oder beides (Teichwellen). Ridges bestimmt die Anzahl der Ringe.
+Rotate Left	Nach links drehen
+Rotate Right	Nach rechts drehen
+Roughen	Aufrauen
+Roughen edges	Kanten aufrauen
+Rows	Zeilen
+Salt & Pepper	Salz und Pfeffer
+Sample All Layers	Alle Ebenen aufnehmen
+Save Brush Preset	Pinselvorgabe speichern
+Save Default Type Styles	Standard-Textstile speichern
+Save Path	Pfad speichern
+Scale Effects...	Effekte skalieren...
+Scale and turn the content before it lands	Inhalt vor dem Ablegen skalieren und drehen
+Scanlines	Scanlines
+Screen	Negativ multiplizieren
+Select All Objects: detect objects with D-FINE-S and select them	Alle Objekte auswählen: Objekte mit D-FINE-S erkennen und auswählen
+Select Linked Layers	Verbundene Ebenen auswählen
+Select Subject	Motiv auswählen
+Select Text: select text regions (uses PP-OCR when installed, edge fallback offline)	Text auswählen: Textbereiche auswählen (nutzt PP-OCR, wenn installiert; offline Kanten-Ersatz)
+Select a layer to add a mask	Ebene auswählen, um eine Maske hinzuzufügen
+Select and Mask: redraw the selection's edge from the picture	Auswählen und maskieren: Kante der Auswahl aus dem Bild neu zeichnen
+Select the main subject of the picture	Hauptmotiv des Bildes auswählen
+Selects the sharp parts. More range takes in softer ones	Wählt die scharfen Bereiche aus. Mehr Bereich nimmt weichere hinzu
+Sepia	=en
+Set	Festlegen
+Shape Snap	Formausrichtung
+Shift Edge	Kante verschieben
+Show	Einblenden
+Show Mask Overlay	Maskenüberlagerung einblenden
+Show New Snapshot Dialog by Default	Dialogfeld „Neuer Schnappschuss“ standardmäßig anzeigen
+Show every layer again	Alle Ebenen wieder einblenden
+Show the active layer's pixel mask as a red overlay over the picture; press again to go back	Pixelmaske der aktiven Ebene als rote Überlagerung über dem Bild zeigen; erneut drücken, um zurückzukehren
+Simplex	=en
+Simplify More	Weiter vereinfachen
+Simplify Path	Pfad vereinfachen
+Size curve	Größenkurve
+Slit-scan delay across frames (needs moving layer/video)	Slit-Scan-Verzögerung über Frames (benötigt bewegte Ebene/Video)
+Smart Radius	Smartradius
+Smooths brightness noise only between similar pixels (Preserve Details keeps edges), averages away colour noise, then sharpens lightly.	Glättet Helligkeitsrauschen nur zwischen ähnlichen Pixeln (Preserve Details erhält Kanten), mittelt Farbrauschen heraus und schärft dann leicht nach.
+Snapshot	Schnappschuss
+Snapshots	Schnappschüsse
+Soft Light	Weiches Licht
+Solid Colour...	Volltonfarbe...
+Spacing off	Abstand aus
+Straighten	Gerade ausrichten
+Streaks bright edges sideways like wind. Method: Wind (short), Blast (long) or Stagger (varies per row). Direction sets where the wind comes from.	Zieht helle Kanten seitlich wie Wind. Method: Wind (kurz), Blast (lang) oder Stagger (je Zeile verschieden). Direction legt fest, woher der Wind kommt.
+Subdivide	Unterteilen
+Subdivide Path	Pfad unterteilen
+Subdivide Points	Punkte unterteilen
+Subdivide or deform vector shape	Vektorform unterteilen oder verformen
+Subject	Motiv
+Swaps each pixel with a random neighbour within Radius, so edges look grainy. Darken Only and Lighten Only keep only swaps that darken or lighten.	Tauscht jedes Pixel mit einem zufälligen Nachbarn innerhalb von Radius, sodass Kanten körnig wirken. Darken Only und Lighten Only behalten nur abdunkelnde bzw. aufhellende Tausche.
+Swirls this layer as fluid dye over time	Verwirbelt diese Ebene mit der Zeit wie flüssige Farbe
+Sync Light Angle	Lichtwinkel synchronisieren
+Target Path	Zielpfad
+The brush paints the filter mask	Der Pinsel malt die Filtermaske
+The content is copied; its place stays	Der Inhalt wird kopiert; seine Stelle bleibt
+The content leaves its place, which is filled	Der Inhalt verlässt seine Stelle, die gefüllt wird
+The pattern keeps its place across strokes	Das Muster behält seine Lage über Striche hinweg
+Tilt X	Neigung X
+Tilt Y	Neigung Y
+Tint colour	Tönungsfarbe
+To Path	In Pfad
+Trace	Nachzeichnen
+Trace to Vector...	In Vektor nachzeichnen...
+Transform On Drop	Beim Ablegen transformieren
+Trim Bottom Right Colour	Farbe unten rechts trimmen
+Trim Top Left Colour	Farbe oben links trimmen
+Turbulence	Turbulenz
+Turns each colour channel into full-on or full-off pixels against a random screen. Type picks dots, lines or strokes of different sizes.	Macht jeden Farbkanal gegen ein zufälliges Raster zu voll an- oder ausgeschalteten Pixeln. Type wählt Punkte, Linien oder Striche verschiedener Größe.
+Twist	Verdrehen
+Twist around centre	Um die Mitte verdrehen
+Two pins, A and B, each with its own blur amount; the blur blends between them across the picture.	Zwei Pins, A und B, jeder mit eigener Unschärfestärke; die Unschärfe geht über das Bild zwischen ihnen über.
+Type Mask: the text you type becomes a selection (Shift adds, Alt subtracts)	Textmaske: Der eingegebene Text wird zur Auswahl (Umschalt fügt hinzu, Alt zieht ab)
+Type in Shape	Text in Form
+Type in a shape	Text in eine Form schreiben
+Type on a path	Text auf einem Pfad
+Underwater	Unterwasser
+Uniform	Gleichmäßig
+Unlink Layers	Ebenenverbindung aufheben
+Untitled	Unbenannt
+Update All Text Layers	Alle Textebenen aktualisieren
+Update Preset	Preset aktualisieren
+Upscale 2x	2x hochskalieren
+Vector Mask	Vektormaske
+Vector Mask from Current Path	Vektormaske aus aktuellem Pfad
+Vector mask feather radius	Radius der weichen Kante der Vektormaske
+Vector mask: click to draw or edit, Shift-click to turn it off	Vektormaske: Klicken zum Zeichnen oder Bearbeiten, Umschalt-Klick zum Ausschalten
+Vertical Spacing	Vertikaler Abstand
+Vertical Type: new type stacks its letters in columns	Vertikaler Text: neuer Text stapelt seine Buchstaben in Spalten
+Vertical distortion	Vertikale Verzerrung
+Vertical warp	Vertikales Verkrümmen
+Voronoi Cells	Voronoi-Zellen
+Warming (81)	Erwärmung (81)
+Warming (85)	Erwärmung (85)
+Warp Style	Verkrümmungsstil
+Warp Text...	Text verkrümmen...
+Wave	Welle
+Wave deform	Wellenverformung
+Wet jitter	Nass-Streuung
+Work Path from Layer	Arbeitspfad aus Ebene
+Work Path from Text	Arbeitspfad aus Text
+Worley Cracks	Worley-Risse
+Wrap	Umbrechen
+fBm Clouds	fBm-Wolken
