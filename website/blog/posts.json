@@ -1,5 +1,14 @@
 [
  {
+  "slug": "video-feedback-kaleidoscope-loop-in-infinite",
+  "title": "Make a glowing kaleidoscope feedback loop in Infinite",
+  "description": "Build a glowing, hypnotic video feedback loop in Infinite using Shape, Blend, Transform, Feedback, Kaleidoscope, and Bloom with zero code.",
+  "date": "2026-11-29",
+  "updated": "2026-11-29",
+  "category": "creative",
+  "url": "https://infinitedevices.org/blog/video-feedback-kaleidoscope-loop-in-infinite.html"
+ },
+ {
   "slug": "zero-latency-partitioned-convolution-reverb-dsp",
   "title": "Zero-latency convolution reverb and parametric room synthesis",
   "description": "How Infinite's Convolution Reverb pairs zero-latency non-uniform FFT partitioning with Allen-Berkley room synthesis, pink-noise normalisation, and click-free crossfades.",
