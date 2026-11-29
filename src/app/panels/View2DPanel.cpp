@@ -12910,7 +12910,7 @@ namespace
       { kMixer, "##v2dmixer", IconsInfinite::PaintMixer, "Paint mixer (B). Wet paint", 2 },
       { kColourReplace, "##v2dcolrep", IconsInfinite::ColourReplace, "Colour replacement (B)", 2 },
       { kClone, "##v2dclone", IconsInfinite::CloneStamp, "Clone stamp (S). Alt-click sets the source", 2 },
-      { kPatternStamp, "##v2dpatstamp", IconsInfinite::CloneStamp, "Pattern stamp (S). Paints the chosen pattern", 2 },
+      { kPatternStamp, "##v2dpatstamp", IconsInfinite::PatternStamp, "Pattern stamp (S). Paints the chosen pattern", 2 },
       { kUndoBrush, "##v2dundobrush", IconsInfinite::UndoBrush, "Undo brush (S). Alt-click sets the state", 2 },
       { kEraser, "##v2derase", IconsInfinite::Erase, "Eraser (E)", 2 },
       { kBgErase, "##v2dbgerase", IconsInfinite::BgErase, "Background eraser (E)", 2 },
