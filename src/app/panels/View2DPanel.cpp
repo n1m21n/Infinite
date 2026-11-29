@@ -422,20 +422,6 @@ namespace
       WhyOff(can, why);
       return hit && can;
    }
-   // Paste can act: layers copied here, or an image on the system clipboard (read once as each menu opens; the
-   // self-tests leave the system clipboard alone, as PasteFromOs does).
-   bool CanPaste()
-   {
-      static bool sOsImage = false;
-      if (ImGui::IsWindowAppearing())
-      {
-         std::vector<unsigned char> png, rgba;
-         int w = 0, h = 0;
-         sOsImage = std::getenv("INFINITE_VIEW2DTEST") == nullptr && std::getenv("INFINITE_SELFTEST") == nullptr
-                    && Platform::ClipboardImage(png, rgba, w, h);
-      }
-      return !sClip.empty() || sOsImage;
-   }
    // A paint layer with no pixel on it (a new one): nothing to select, match, mask or read.
    bool LayerBlank(Scene2DNode* doc, int id)
    {
