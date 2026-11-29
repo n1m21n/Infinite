@@ -835,6 +835,7 @@ namespace app
             if (entry.node->preparedForSampleRate != sampleRate)
             {
                entry.node->PrepareToPlay(sampleRate, kAudioMaxBlockFrames);
+               entry.node->NoteOutboxesRestarted();
                entry.node->preparedForSampleRate = sampleRate;
             }
          }

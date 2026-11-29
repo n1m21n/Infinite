@@ -998,6 +998,67 @@ namespace
       }
    }
 
+   // ---- RESTART ----------------------------------------------------------
+   // A source re-prepared mid-note (a topology rebuild after ForceAudioRepare,
+   // a sample-rate change, the headless probe path) forgets the note it holds
+   // without sending its note-off. The consumer must still close it: the
+   // queue's ProducerRestarted tells the consumer's NoteHeld to release.
+   void AuditRestart(Flags& flags, bool& ok)
+   {
+      for (const Case& c : Cases())
+      {
+         if (!c.source)
+            continue;
+         Rig a, cons;
+         if (!a.Init(c.create()) || !cons.Init(NoteFilterNode::Create()))
+            continue;
+         if (c.setup)
+            c.setup(a.node.get());
+         a.node->CookIfNeeded(a.frame++);
+         cons.audio->EnsureNoteDrain();
+         cons.audio->ApplyNoteInbox(0, a.out, a.out->RegisterConsumer());
+         StartTransport(120.0);
+         int restarts = 0;
+         while (a.pos < (long long)(4.0 * kRate))
+         {
+            a.Step(true);
+            cons.Step(false);
+            cons.pos = a.pos;
+            // Restart right after a block that left a note open at the consumer.
+            std::map<int, int> open;
+            for (const Evt& e : cons.got)
+               if (!e.e.bendUpdate)
+                  open[e.e.voiceId != 0 ? e.e.voiceId : e.e.note] += e.e.isNoteOn ? 1 : -1;
+            bool held = false;
+            for (const auto& [k, v] : open)
+               held = held || v > 0;
+            if (held && restarts < 3 && a.pos > (long long)(restarts + 1) * (long long)kRate)
+            {
+               a.audio->PrepareToPlay(kRate, a.block);
+               a.audio->NoteOutboxesRestarted();
+               restarts++;
+            }
+         }
+         StopTransport();
+         // A stopped transport must close what it opened: another second with
+         // the transport frozen, as PAIR gives every source.
+         const long long tailEnd = a.pos + (long long)kRate;
+         while (a.pos < tailEnd)
+         {
+            a.Step(true);
+            cons.Step(false);
+         }
+         const PairReport p = Pairs(cons.got);
+         printf("NOTEAUDIT RESTART %-17s %d restart(s) mid-note | at the consumer: on %3d off %3d stuck %d\n",
+                c.name, restarts, p.ons, p.offs, p.stuck);
+         if (p.stuck)
+         {
+            flags.Flag("RESTART", c.name, "source re-prepared mid-note: consumer left a note stuck", p.stuck);
+            ok = false;
+         }
+      }
+   }
+
    // ---- CPU --------------------------------------------------------------
    void AuditCpu()
    {
@@ -1054,6 +1115,8 @@ bool RunNoteAudit()
       AuditBypass(flags, ok);
    if (want("LOAD"))
       AuditLoadClamp(ok);
+   if (want("RESTART"))
+      AuditRestart(flags, ok);
    if (want("CPU"))
       AuditCpu();
 

@@ -81,6 +81,10 @@ public:
       // offsetX's 0.6 is Array's spacing; a fresh Transform should not move anything.
       if (operation == kTransform || operation == kTransformSelected)
          node->offsetX = 0.0f;
+      // A "... Selected" name spawns the state loading that patch would give
+      // (op + selectionOnly), so a fresh node and the same node after
+      // save/load or undo are identical.
+      node->MigrateDeprecatedOp();
       return node;
    }
    static const std::vector<std::string>& OpNames();

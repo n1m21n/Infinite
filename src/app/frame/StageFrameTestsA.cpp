@@ -2820,6 +2820,7 @@ void DrawFrameTestsA(FrameCtx& fc)
       // tempo-driven playback, so the fixture is deterministic and doesn't
       // need to wait on wall-clock time.
       FrameTest_NOTEREWIRESTRESSTEST(frameId, window);
+      FrameTest_OPFUZZ(frameId, window);
 
       // Audio Filter's "cutoff mod" sidechain input (slot 1) was removed as
       // part of the envAmount-becomes-internal-LFO redesign (EffectDefs.cpp,

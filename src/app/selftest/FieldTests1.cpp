@@ -2502,6 +2502,68 @@ int RunFieldParamTest()
    }
 
    // ------------------------------------------------------------
+   // SECTION 6c: sliders keep the code's order through save/load (op-fuzz,
+   // internal/plans/test-scale). The id map was written in std::map order and
+   // loading rebuilt the table from it, so a reload or undo showed a node's
+   // sliders alphabetically and its next save differed from the first.
+   {
+      bool secOk = true;
+      auto order = [](FieldElementNode& n) {
+         std::string s;
+         for (const auto& p : n.GetParamTable().Params())
+            if (p.isDeclared) s += p.name + " "; // a new node also keeps its default kernel's leftovers
+         return s;
+      };
+      do
+      {
+         FieldElementNode fe;
+         fe.code = "param float zeta = 0.3 [0, 1]\nparam float alpha = 0.6 [0, 1]\nP.y += zeta * alpha\n";
+         if (!applyOk(fe, "Order")) { secOk = false; break; }
+         std::vector<std::pair<std::string, std::string>> saved;
+         Patch::SaveParams(&fe, saved);
+
+         FieldElementNode fe2;
+         Patch::LoadParams(&fe2, saved);
+         if (!applyOk(fe2, "Order")) { secOk = false; break; }
+         std::vector<std::pair<std::string, std::string>> saved2;
+         Patch::SaveParams(&fe2, saved2);
+         // The id map is written in slider order, so loading rebuilds the table in that order.
+         const std::string map = fe.GetParamTable().SerializeParamMap();
+         if (map.rfind("zeta:", 0) != 0 || map.find("alpha:") < map.find("zeta:"))
+         {
+            printf("Order: FAIL - param map written as '%s', want slider order (zeta, alpha, ...)\n", map.c_str());
+            secOk = false;
+         }
+         if (order(fe) != "zeta alpha " || order(fe2) != "zeta alpha ")
+         {
+            printf("Order: FAIL - sliders '%s' after load+apply, want 'zeta alpha '\n", order(fe2).c_str());
+            secOk = false;
+         }
+         if (saved != saved2)
+         {
+            printf("Order: FAIL - a save/load round trip changed the saved params\n");
+            secOk = false;
+         }
+
+         // A patch saved alphabetically before the fix comes back in code order.
+         for (auto& kv : saved)
+            if (kv.first == "s field_paramMap") kv.second = "alpha:2,zeta:1";
+         FieldElementNode fe3;
+         Patch::LoadParams(&fe3, saved);
+         if (!applyOk(fe3, "Order")) { secOk = false; break; }
+         if (order(fe3) != "zeta alpha ")
+         {
+            printf("Order: FAIL - old alphabetical map loaded as '%s'\n", order(fe3).c_str());
+            secOk = false;
+         }
+      } while (false);
+
+      if (secOk) printf("SECTION 6c (Slider Order Survives Save/Load): OK\n");
+      else { printf("SECTION 6c (Slider Order Survives Save/Load): FAIL\n"); allOk = false; }
+      fflush(stdout);
+   }
+
+   // ------------------------------------------------------------
    // SECTION 7: picking a preset starts every declared param at that
    // preset's own declared default. Reconcile keeps a same-named param's
    // value across a recompile (so a code edit never moves the user's knobs),

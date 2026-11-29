@@ -1,0 +1,34 @@
+infinite-patch 1
+# relations/reload, shrunk from website/assets/templates/chaos-duffing-synth.inf (2026-11-29).
+# A control named by key sends the headless job through the type-probe path. There the real
+# Random Note Generator ran one block before its params were pushed (default range 48..72) and
+# sent a note-on; the re-prepare that follows reset its note state without a note-off, so the
+# Wavetable droned on that note (239 Hz) for the whole take while the right notes played over it.
+# Fixed 2026-11-29: NoteEventQueue::ProducerRestarted, called after every PrepareToPlay, makes each
+# consumer release what it still holds from that source (NOTEAUDIT RESTART). Keyed and plain
+# renders must now match.
+node 1 Notes Random Note Generator
+  id notes
+  pos 0 1024
+  i rangeLow 36
+  i rangeHigh 64
+end
+node 2 Synths Wavetable
+  id synth
+  pos 480 1024
+end
+node 3 Utility Audio Out
+  id speakers
+  pos 1020 1024
+end
+node 4 Modulators Audio Analyze
+  id ana
+  pos 0 2200
+end
+node 5 Source Shape
+  id pic
+  pos 0 162
+end
+note synth 0 notes
+aud speakers 0 synth
+mod pic sizeY ana 0 0 1 0.5 0.15 0.45

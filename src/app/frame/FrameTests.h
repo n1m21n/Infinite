@@ -122,6 +122,7 @@ void FrameTest_AUDIOTEARDOWNSWEEPTEST(int frameId, GLFWwindow* window);
 void FrameTest_NOTEPUMPTEST(int frameId, GLFWwindow* window);
 void FrameTest_NOTEFANOUTTEST(int frameId, GLFWwindow* window);
 void FrameTest_NOTEREWIRESTRESSTEST(int frameId, GLFWwindow* window);
+void FrameTest_OPFUZZ(int frameId, GLFWwindow* window); // FrameTests5.cpp, INFINITE_OPFUZZ=<seed>
 void FrameTest_AUDIOGRAPHTEST(int frameId, GLFWwindow* window);
 void FrameTest_NEWPATCHAUDIOTEST(int frameId, GLFWwindow* window);
 void FrameTest_MATFRAMETEST(int frameId, GLFWwindow* window);

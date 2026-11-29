@@ -385,6 +385,10 @@ std::vector<int> FieldGraphNode::TerminalIndices() const
 void FieldGraphNode::VisitParams(ParamVisitor& v)
 {
    v.Text("code", code);
+   // Mint before writing: a brand-new node's first save (and its first undo snapshot)
+   // would otherwise write an empty uid and differ from every later save.
+   if (mUid.empty())
+      mUid = NewUid();
    v.Text("uid", mUid);
    v.Bool("addTriggerInput", addTriggerInput);
    // Build step 15 §6: a patch saved before this field existed has no

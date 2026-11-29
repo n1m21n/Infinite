@@ -144,6 +144,19 @@ namespace Field
             mParams.push_back(entry);
          }
       }
+
+      // 3. Sliders draw in mParams order: keep declared params in the order the code
+      // declares them (a patch saved before the param map kept order loads them
+      // alphabetically), undeclared leftovers after.
+      std::unordered_map<std::string, size_t> declOrder;
+      for (size_t i = 0; i < declared.size(); ++i) declOrder.emplace(declared[i].name, i);
+      std::stable_sort(mParams.begin(), mParams.end(), [&](const ParamEntry& a, const ParamEntry& b)
+      {
+         const auto ia = declOrder.find(a.name), ib = declOrder.find(b.name);
+         const size_t ka = (a.isDeclared && ia != declOrder.end()) ? ia->second : declared.size();
+         const size_t kb = (b.isDeclared && ib != declOrder.end()) ? ib->second : declared.size();
+         return ka < kb;
+      });
    }
 
    void ParamTable::ResetDeclaredToDefaults()
@@ -200,13 +213,25 @@ namespace Field
 
    std::string ParamTable::SerializeParamMap() const
    {
+      // Knob order first: loading rebuilds mParams in the order written here, so writing
+      // the std::map (alphabetical) order would reorder a node's knobs on every reload
+      // and undo. Names kept only for id stability (no live entry) follow.
       std::string s;
       bool first = true;
-      for (const auto& kv : mParamIdByName)
+      auto emit = [&](const std::string& name, int id)
       {
          if (!first) s += ",";
          first = false;
-         s += kv.first + ":" + std::to_string(kv.second);
+         s += name + ":" + std::to_string(id);
+      };
+      for (const auto& p : mParams)
+      {
+         auto it = mParamIdByName.find(p.name);
+         if (it != mParamIdByName.end()) emit(it->first, it->second);
+      }
+      for (const auto& kv : mParamIdByName)
+      {
+         if (!Find(kv.first)) emit(kv.first, kv.second);
       }
       return s;
    }

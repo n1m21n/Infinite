@@ -254,6 +254,7 @@ bool OfflineGraph::Prepare(double sampleRate)
    for (Entry& e : mOrder)
    {
       e.node->PrepareToPlay(mSampleRate, kBlock);
+      e.node->NoteOutboxesRestarted();
       e.node->preparedForSampleRate = mSampleRate;
    }
    Cook();
