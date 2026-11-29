@@ -59,6 +59,7 @@ namespace FormParts
       const ImVec2 p = ImGui::GetCursorScreenPos();
       const float h = std::max(d, rowH); // rowH: centre the dot on a form row
       const bool click = ImGui::InvisibleButton(id, ImVec2(d, h));
+      UiAudit::NoteKind("colour", id);   // the audit opens and closes the picker; the picker itself is ImGui's
       const bool hov = ImGui::IsItemHovered();
       const ImVec2 c(p.x + d * 0.5f, p.y + h * 0.5f);
       ImDrawList* dl = ImGui::GetWindowDrawList();

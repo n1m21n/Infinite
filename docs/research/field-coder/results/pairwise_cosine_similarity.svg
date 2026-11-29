@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="288" viewBox="0 0 680 288">
+<rect width="100%" height="100%" fill="#faf9f5"/>
+<text x="20" y="30" font-family="ui-monospace, monospace" font-size="15" font-weight="bold" fill="#18181b">Pairwise LoRA Frobenius Cosine Similarity</text>
+<text x="20" y="73" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">sound__vs__visual</text>
+<rect x="260" y="59" width="195" height="20" rx="3" fill="#2563eb"/>
+<text x="463" y="73" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">0.0849</text>
+<text x="20" y="111" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">sound__vs__3d</text>
+<rect x="260" y="97" width="223" height="20" rx="3" fill="#2563eb"/>
+<text x="491" y="111" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">0.0972</text>
+<text x="20" y="149" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">sound__vs__graph</text>
+<rect x="260" y="135" width="138" height="20" rx="3" fill="#2563eb"/>
+<text x="406" y="149" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">0.0603</text>
+<text x="20" y="187" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">visual__vs__3d</text>
+<rect x="260" y="173" width="340" height="20" rx="3" fill="#2563eb"/>
+<text x="608" y="187" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">0.1475</text>
+<text x="20" y="225" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">visual__vs__graph</text>
+<rect x="260" y="211" width="140" height="20" rx="3" fill="#2563eb"/>
+<text x="408" y="225" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">0.0608</text>
+<text x="20" y="263" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">3d__vs__graph</text>
+<rect x="260" y="249" width="129" height="20" rx="3" fill="#2563eb"/>
+<text x="397" y="263" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">0.0561</text>
+</svg>

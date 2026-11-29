@@ -2861,6 +2861,7 @@ namespace params
    constexpr float kAskFillRing = 2.0f;   // Edit > Content-Aware Fill: the Remove stroke round the selection, px
    constexpr float kGuideSame = 0.5f;                                // px: a new guide this close to one is the same guide
       constexpr float kAskCaScaleLo = 1.0f, kAskCaScaleHi = 400.0f;   // Content-Aware Scale, percent of the layer
+      constexpr float kClutPoints = 33.0f, kClutLo = 2.0f, kClutHi = 64.0f;   // Export Colour Lookup Tables grid points
       constexpr int kTipSampleMax = 512;       // Define Brush Preset: the picture's longest side, px
       constexpr float kTipSpacing = 0.25f;     // Define Brush Preset: Photoshop's 25% spacing for a sampled tip
       constexpr float kTipSizeMax = 5000.0f;   // Define Brush Preset: Photoshop's largest brush, px

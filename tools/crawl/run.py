@@ -67,7 +67,7 @@ def run_once(a, out, env_extra, budget):
             os.remove(os.path.join(out, f))
     log = os.path.join(out, "run.log")
     env = dict(os.environ, INFINITE_CRAWL=out, INFINITE_CRAWL_SKIP=SKIP, INFINITE_CRAWL_PATCH=PATCH,
-               HOME=tempfile.mkdtemp(prefix="crawl-home-"), **env_extra)
+               HOME=tempfile.mkdtemp(prefix="crawl-home-"), INFINITE_REDUCEMOTION="1", **env_extra)
     t0 = time.time()
     # Under a pty: redirected output is lost if the run is killed.
     p = subprocess.Popen(["script", "-q", log, a.app or BIN], env=env, stdin=subprocess.DEVNULL,

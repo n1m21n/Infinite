@@ -574,9 +574,9 @@ Chain: Cube -> Sphere -> 3D View -> Output
 Where sound is born. These nodes turn silence, or notes coming in from an arpeggiator or MIDI controller, into audio you can hear and process.
 
 ### Wavetable Synth
-SYNTHS · AUDIO OUT. The flagship synthesizer: 64 wavetables you can morph smoothly between across 8 frames, up to 8-voice unison for thickness, a resonant filter, and three independent ADSR envelopes shaping amplitude, filter, and pitch over time.
-Try: modulate the table-morph position with an LFO for a synth patch that never quite settles.
-Chain: Arpeggiator -> Wavetable Synth -> Reverb
+SYNTHS · AUDIO OUT. A two-engine wavetable synth. Each engine (A and B) reads one of about 60 named tables (Basic Shapes, Harmonics, Formant, Vocal, Bell, Choir, Vibraphone, Plucked String and more), and Mix (A to B) blends them. Per engine: Position through the table, Volume, Pan, Unison (1 to 8 voices) with Detune, Stereo Width, Octave, Semitone and Fine tune, Phase, a Warp menu (FM, AM, ring mod, hard sync, bend, mirror, quantize, and more) with Warp and Warp Ratio, and a filter (low-pass, high-pass or band-pass at 12, 24 or 36 dB per octave, notch or comb) with Cutoff and Resonance. Pitch, filter and amp envelopes (Attack, Decay, Sustain, Release in ms) shape each note. With no note cable it free-runs at Frequency (220 Hz by default) with a Glide time; wire in notes and it becomes polyphonic. An FM in input takes audio, with FM Depth (0 to 2) and FM Mode (PM or FM) setting how it modulates. Everyday use: a digital synth pad, lead, bass or bell sound. Also called a wavetable synth or a digital oscillator.
+Try: set Mix to halfway, A to Vocal and B to Bell, then wire a note cable in for a chord pad.
+Chain: Piano Roll -> Wavetable -> Audio Out
 
 ### Oscillator
 SYNTHS · AUDIO OUT. A single-voice synth on the wavetable engine, offering four waveforms (Sine, Triangle, Saw, Square) with pitch, glide, pitch bend, and an audio-rate FM/PM input whose depth and mode you control directly.
@@ -638,11 +638,6 @@ Chain: Audio Loop -> Grain Molder (Amount) -> Reverb
 SYNTHS · AUDIO OUT. An 8-track, 8-step sequencer for your own samples, complete with swing groove, mutes, and solos, build a full beat without leaving the canvas, and tap any lane's trigger to drive visuals too.
 Try: send the kick lane's trigger into a Glitch node so the picture stutters with the beat.
 Chain: Drum Sequencer -> Audio Out
-
-### Wavetable
-SYNTHS · AUDIO OUT. A two-engine wavetable synth. Each engine (A and B) reads one of about 60 named tables (Basic Shapes, Harmonics, Formant, Vocal, Bell, Choir, Vibraphone, Plucked String and more), and Mix (A to B) blends them. Per engine: Position through the table, Volume, Pan, Unison (1 to 8 voices) with Detune, Stereo Width, Octave, Semitone and Fine tune, Phase, a Warp menu (FM, AM, ring mod, hard sync, bend, mirror, quantize, and more) with Warp and Warp Ratio, and a filter (low-pass, high-pass or band-pass at 12, 24 or 36 dB per octave, notch or comb) with Cutoff and Resonance. Pitch, filter and amp envelopes (Attack, Decay, Sustain, Release in ms) shape each note. With no note cable it free-runs at Frequency (220 Hz by default) with a Glide time; wire in notes and it becomes polyphonic. An FM in input takes audio, with FM Depth (0 to 2) and FM Mode (PM or FM) setting how it modulates. Everyday use: a digital synth pad, lead, bass or bell sound. Also called a wavetable synth or a digital oscillator.
-Try: set Mix to halfway, A to Vocal and B to Bell, then wire a note cable in for a chord pad.
-Chain: Piano Roll -> Wavetable -> Audio Out
 
 ### Generate Samples
 SYNTHS · AUDIO OUT. Makes a sample instead of loading one. Pick a music style (deep house, dub techno, lofi beats and about 30 more), a seed, a length of 1, 2, 4 or 8 bars, and press generate. A private patch built from that style renders a seamless loop on a background thread while the canvas keeps running. Part picks the whole mix or one layer of it from the same seed: synths, pads, plucks, percussion or drums. Variation (0 to 1, default 0.5) sets how far each part strays, the dice picks a new seed, and Follow Transport and Follow Scale take the patch's tempo and key. Every loop is normalised to -14 LUFS with a -1 dB true-peak ceiling. Pitch, Speed, Start, End, Loop, Reverse and Ping-pong then play it like any sample player. Keep as file writes the loop to a WAV. The patch saves the recipe, not the audio. Everyday use: a royalty-free loop or beat made on demand. Also called a loop maker or a beat generator.

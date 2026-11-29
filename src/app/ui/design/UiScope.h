@@ -164,6 +164,17 @@ namespace Ui
       ImGui::SetCursorPosX(cx > x ? cx : x);
    }
 
+   // Lines under a row's label column: everything in the scope starts `by` further right (a list row's purpose and
+   // status lines under its name, past the check box).
+   struct Indented
+   {
+      float by;
+      explicit Indented(float w) : by(w) { ImGui::Indent(by); }
+      ~Indented() { ImGui::Unindent(by); }
+      Indented(const Indented&) = delete;
+      Indented& operator=(const Indented&) = delete;
+   };
+
    // A control `itemH` tall, centred in a row `rowH` tall (a check box beside frame-height parts). When the scope
    // ends the cursor's Y goes back to the row's top, so the next part on the row lines up with the row.
    struct CentreInRow

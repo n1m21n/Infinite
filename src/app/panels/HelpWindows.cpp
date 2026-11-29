@@ -465,6 +465,7 @@ namespace app
          { "hsb hsl", I18N_KEY("Rewrites the image's RGB channels as hue, saturation and brightness (or lightness), or converts such channels back to RGB.") },
          { "fibers", I18N_KEY("Renders woven fibres between the Foreground and Background colours. Variance sets their spread, Strength their length, Seed the pattern.") },
          { "lens flare", I18N_KEY("Adds a camera flare at a point: a hot core, rays, a halo and ghosts toward the centre. Lens picks the flare style; Brightness its strength.") },
+         { "relight", I18N_KEY("Relights a photo: its shading is read from a blur of its brightness and replaced by a lamp from Angle and Elevation. Ambient is the base light, Warmth tints the lamp, Softness sets the shading scale.") },
          { "lighting effects", I18N_KEY("Lights the image with a Point, Spot or Infinite light, reading its brightness as bumps. Gloss adds a shine, Ambience the base light.") },
          { "chroma key", I18N_KEY("Removes a chosen Key Colour (green/blue-screen style), matched in a brightness-independent colour space. Tolerance/Softness shape the edge, Spill Removal desaturates colour-cast fringes, 'show: Matte' previews the alpha instead of the keyed result.") },
          { "luma key", I18N_KEY("Keys out a brightness range (Low-High) instead of a colour, with Softness at the edges and Invert to flip which range is kept. 'show: Matte' previews the alpha.") },

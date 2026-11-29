@@ -2057,6 +2057,64 @@ const std::vector<FilterDef>& GetFilterDefs()
         "   fragColor = vec4(max(c.rgb * (uAmbient + diff * lc) + spec * lc, vec3(0.0)), c.a);\n"
         "}\n",
         { E("Light", "uType", { "Point", "Spot", "Infinite" }, 1), P("Light X", "uX", T::Float, 0.0f, 1.0f, 0.35f), P("Light Y", "uY", T::Float, 0.0f, 1.0f, 0.65f), P("Height", "uHeight", T::Float, 0.0f, 1.0f, 0.3f), P("Angle", "uAngle", T::Float, -180.0f, 180.0f, -45.0f, 0.0f, 0.0f, true), F("%.2f", P("Intensity", "uIntensity", T::Float, 0.0f, 3.0f, 1.2f)), P("Color", "uColor", T::Color, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f), P("Ambience", "uAmbient", T::Float, 0.0f, 1.0f, 0.2f), P("Gloss", "uGloss", T::Float, 0.0f, 1.0f, 0.4f), P("Bumps", "uBump", T::Float, 0.0f, 20.0f, 4.0f), P("Spot Size", "uSpot", T::Float, 0.05f, 1.5f, 0.6f), LIN() } },
+
+      // Filter > Render > Relight, ported from PhotoCraft crates/algo/src/relight.rs (MIT/Apache-2.0): the shading is
+      // recovered as a Gaussian blur of Rec.709 luma (sigma = Softness% x 0.08 x the short side, 2..96 px; transparent
+      // pixels held out), divided out of the colour, and replaced by a Lambert lamp: normals from the blurred luma's
+      // differences at a step of sigma (1..32 px) x 2, light from Angle (0 from the right, 90 from above) and Elevation.
+      // out = c / max(blur, 0.04) x (Ambient + Intensity x max(n.l, 0)) x the Warmth colour; alpha kept; Intensity 0 is
+      // a copy. The blur runs as a horizontal prePass (luma and coverage, normalised) and a vertical main pass; taps are
+      // spaced sigma / 4 apart past sigma 8 to bound the cost.
+      { "relight", "Effects",
+        "uniform float uAngle;\n"
+        "uniform float uElevation;\n"
+        "uniform float uIntensity;\n"
+        "uniform float uAmbient;\n"
+        "uniform float uWarmth;\n"
+        "uniform float uSoftness;\n"
+        "float RelSigma() { vec2 sz = 1.0 / uTexelSize; return clamp(clamp(uSoftness, 1.0, 100.0) / 100.0 * 0.08 * max(min(sz.x, sz.y), 1.0), 2.0, 96.0); }\n"
+        "float Shade(vec2 uv, float sg) {\n"
+        "   int st = max(1, int(sg * 0.25)); int n = int(ceil(sg * 3.0 / float(st)));\n"
+        "   vec2 a = vec2(0.0);\n"
+        "   for (int i = -n; i <= n; i++) {\n"
+        "      float d = float(i * st); float g = exp(-d * d / (2.0 * sg * sg));\n"
+        "      a += g * texture(uPass, uv + vec2(0.0, d * uTexelSize.y)).xy;\n"
+        "   }\n"
+        "   return a.y > 1e-6 ? a.x / a.y : 0.5;\n"
+        "}\n"
+        "void main() {\n"
+        "   vec4 c = ImgSrc(vUv);\n"
+        "   if (c.a <= 0.0 || uIntensity <= 0.0) { fragColor = c; return; }\n"
+        "   float sg = RelSigma(); float stp = clamp(floor(sg + 0.5), 1.0, 32.0);\n"
+        "   vec2 dx = vec2(stp * uTexelSize.x, 0.0), dy = vec2(0.0, stp * uTexelSize.y);\n"
+        "   float s0 = max(Shade(vUv, sg), 0.04);\n"
+        "   float nx = (Shade(vUv - dx, sg) - Shade(vUv + dx, sg)) * 2.0;\n"
+        "   float ny = (Shade(vUv - dy, sg) - Shade(vUv + dy, sg)) * 2.0;\n" // +v is up in the picture
+        "   vec3 N = normalize(vec3(nx, ny, 1.0));\n"
+        "   float a = uAngle, e = radians(clamp(uElevation, 0.0, 90.0));\n" // Angle is a degrees param: it arrives in radians
+
+        "   vec3 L = normalize(vec3(cos(a) * cos(e), sin(a) * cos(e), sin(e)));\n"
+        "   float shade = clamp(uAmbient, 0.0, 100.0) / 100.0 + clamp(uIntensity, 0.0, 100.0) / 100.0 * max(dot(N, L), 0.0);\n"
+        "   float w = clamp(uWarmth, -100.0, 100.0) / 100.0, t = -w;\n"
+        "   vec3 lc = w >= 0.0 ? vec3(1.0 + 0.15 * w, 1.0 - 0.05 * w, 1.0 - 0.25 * w) : vec3(1.0 - 0.20 * t, 1.0 - 0.10 * t, 1.0 + 0.15 * t);\n"
+        "   fragColor = vec4(c.rgb / s0 * shade * lc, c.a);\n"
+        "}\n",
+        { P("Angle", "uAngle", T::Float, -180.0f, 180.0f, 45.0f, 0.0f, 0.0f, true), N("%.0f", P("Elevation", "uElevation", T::Float, 0.0f, 90.0f, 40.0f)),
+          N("%.0f", P("Intensity", "uIntensity", T::Float, 0.0f, 100.0f, 50.0f)), N("%.0f", P("Ambient", "uAmbient", T::Float, 0.0f, 100.0f, 55.0f)),
+          N("%.0f", P("Warmth", "uWarmth", T::Float, -100.0f, 100.0f, 0.0f)), N("%.0f", P("Softness", "uSoftness", T::Float, 1.0f, 100.0f, 50.0f)), LIN() }, 1,
+        "uniform float uSoftness;\n"
+        "float RelSigma() { vec2 sz = 1.0 / uTexelSize; return clamp(clamp(uSoftness, 1.0, 100.0) / 100.0 * 0.08 * max(min(sz.x, sz.y), 1.0), 2.0, 96.0); }\n"
+        "void main() {\n"
+        "   float sg = RelSigma(); int st = max(1, int(sg * 0.25)); int n = int(ceil(sg * 3.0 / float(st)));\n"
+        "   vec2 a = vec2(0.0); float t = 0.0;\n"
+        "   for (int i = -n; i <= n; i++) {\n"
+        "      float d = float(i * st); float g = exp(-d * d / (2.0 * sg * sg));\n"
+        "      vec4 q = ImgSrc(vUv + vec2(d * uTexelSize.x, 0.0));\n"
+        "      if (q.a > 0.0) a += g * vec2(dot(q.rgb, vec3(0.2126, 0.7152, 0.0722)), 1.0);\n"
+        "      t += g;\n"
+        "   }\n"
+        "   fragColor = vec4(a / t, 0.0, 1.0);\n"
+        "}\n" },
    };
 
    return kDefs;

@@ -18,6 +18,7 @@
 #include <cstring>
 #include <cmath>
 #include <string>
+#include <unordered_map>
 
 #include "Transport.h"
 #include "field/MaterialRegistry.h"
@@ -137,9 +138,37 @@ namespace
    // it via its wrapMode param so tiled UVs (a Mapping node's scale > 1, or
    // a mesh authored with UVs outside 0..1) repeat/mirror instead of smearing
    // the edge pixel.
-   void PrepareSurfaceTexture(GLenum wrap = GL_CLAMP_TO_EDGE)
+   //
+   // The chain is rebuilt only when it can be stale. `tex` is the bound handle; `rev` is the owner's content stamp
+   // (IGeometrySource::SurfaceTextureRevision, 0 when it has none). A real stamp that has not moved since the last
+   // rebuild means the owner has not drawn into level 0 since. With no stamp, the chain is rebuilt once per Render3D
+   // draw pass (gMipPass, bumped by CookOnce): owners cook before the pass pulls them and are memoized per frame, so
+   // a texture shared by many objects, or bound as albedo and a map, is no longer rebuilt once per bind.
+   unsigned long long gMipPass = 1; // never 0: a fresh stamp (pass 0) must not read as already built
+   struct MipStamp { unsigned long long rev = 0, pass = 0; };
+   std::unordered_map<unsigned int, MipStamp> gMipStamps;
+
+   void PrepareSurfaceTexture(GLenum wrap = GL_CLAMP_TO_EDGE, unsigned int tex = 0, unsigned long long rev = 0)
    {
-      glGenerateMipmap(GL_TEXTURE_2D);
+      if (tex == 0)
+         glGenerateMipmap(GL_TEXTURE_2D);
+      else
+      {
+         MipStamp& st = gMipStamps[tex];
+         // GL reuses a deleted texture's handle, and owners' stamps are small counters, so a stamp match alone can
+         // name a new texture that has no chain yet; level 1 at half the level-0 width says the chain is there.
+         GLint w0 = 0, w1 = 0;
+         glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &w0);
+         glGetTexLevelParameteriv(GL_TEXTURE_2D, 1, GL_TEXTURE_WIDTH, &w1);
+         const bool hasChain = w0 <= 1 || w1 == std::max(1, w0 / 2);
+         const bool fresh = hasChain && (st.pass == gMipPass || (rev != 0 && st.rev == rev));
+         if (!fresh)
+            glGenerateMipmap(GL_TEXTURE_2D);
+         if (!fresh || rev != 0)
+            st = MipStamp{ fresh ? st.rev : rev, gMipPass };
+         if (gMipStamps.size() > 4096)
+            gMipStamps.clear(); // handles of deleted textures: forgetting them only costs one rebuild each
+      }
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap);
@@ -2670,6 +2699,7 @@ void Render3DNode::CookOnce(int frameId)
 {
    if (!EnsureShader())
       return;
+   gMipPass++; // a new draw pass: textures without a content stamp get one fresh mip chain each (PrepareSurfaceTexture)
 
    const int w = mFaceOverride >= 0 ? mFaceSide : GLUtil::TargetSide(width, 16);
    const int h = mFaceOverride >= 0 ? mFaceSide : GLUtil::TargetSide(height, 16);
@@ -3627,7 +3657,7 @@ void Render3DNode::CookOnce(int frameId)
       glActiveTexture(GL_TEXTURE0);
       glBindTexture(GL_TEXTURE_2D, surface != 0 ? surface : WhiteTexture());
       if (surface != 0)
-         PrepareSurfaceTexture(SurfaceWrapMode(cloud));
+         PrepareSurfaceTexture(SurfaceWrapMode(cloud), surface, cloud->SurfaceTextureRevision());
       glUniform1i(GLUtil::UniformLoc(mProgram, "uTexture"), 0);
       glUniform1i(GLUtil::UniformLoc(mProgram, "uHasTexture"), surface != 0 ? 1 : 0);
       // Per-channel material maps (roughness/metallic/normal/ao) don't apply
@@ -3865,7 +3895,7 @@ void Render3DNode::CookOnce(int frameId)
       glActiveTexture(GL_TEXTURE0);
       glBindTexture(GL_TEXTURE_2D, surface != 0 ? surface : WhiteTexture());
       if (surface != 0)
-         PrepareSurfaceTexture(wrapMode);
+         PrepareSurfaceTexture(wrapMode, surface, source->SurfaceTextureRevision());
       glUniform1i(GLUtil::UniformLoc(mProgram, "uTexture"), 0);
       glUniform1i(GLUtil::UniformLoc(mProgram, "uHasTexture"), surface != 0 ? 1 : 0);
 
@@ -3893,7 +3923,7 @@ void Render3DNode::CookOnce(int frameId)
             {
                // Mips + trilinear, as the albedo: a far map averages instead of aliasing. One level sharper than
                // the footprint, since the reference keeps fine map detail the exact level would blur (measured).
-               PrepareSurfaceTexture(wrapMode);
+               PrepareSurfaceTexture(wrapMode, tex); // maps carry no content stamp: once per pass
                glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_LOD_BIAS, -1.0f);
             }
             else if (tex != 0)
@@ -3911,7 +3941,7 @@ void Render3DNode::CookOnce(int frameId)
             if (material.fieldImage[k] == 0) continue;
             glActiveTexture(GL_TEXTURE0 + kMapUnit[kFldImgMap[k]]);
             glBindTexture(GL_TEXTURE_2D, material.fieldImage[k]);
-            PrepareSurfaceTexture(GL_REPEAT);
+            PrepareSurfaceTexture(GL_REPEAT, material.fieldImage[k]);
             glUniform1i(GLUtil::UniformLoc(mProgram, kHasUniform[kFldImgMap[k]]), 0);
          }
          glActiveTexture(GL_TEXTURE0);

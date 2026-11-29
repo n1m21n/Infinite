@@ -19,6 +19,7 @@
 #include <random>
 #include <cstdarg>
 #include <fstream>
+#include <regex>
 #include <set>
 #include <unordered_map>
 #include "core/CategoryColors.h"
@@ -65,7 +66,7 @@ namespace
       float labelW = 0;        // visible label text
       ImVec4 textCol, bgCol;   // ImGuiCol_Text and WindowBg when the item was added
    };
-   struct SliderNote { float frac; ImRect drawn; float textW; };
+   struct SliderNote { float frac; ImRect drawn; float textW; float step = 0.0f; };   // step: one shown step, as a fraction
    struct ItemNote { const char* kind = nullptr; float textW = 0, availW = 0; bool hasFill = false; ImVec4 fill; };
    struct NodeBox { ImRect box; ImVec4 bg; };
    struct RowBox { float x0, y0, rowH, cellW; int count; };
@@ -202,12 +203,12 @@ const char* ImGuiTestEngine_FindItemDebugLabel(ImGuiContext*, ImGuiID id)
    return nullptr;
 }
 
-void UiAudit::NoteSlider(ImGuiID id, float frac, ImVec2 drawnMin, ImVec2 drawnMax, float valueTextW)
+void UiAudit::NoteSlider(ImGuiID id, float frac, ImVec2 drawnMin, ImVec2 drawnMax, float valueTextW, float stepFrac)
 {
    if (!GImGui->TestEngineHookItems)
       return;
    Roll(GImGui);
-   sSliders[id] = { frac, ImRect(drawnMin, drawnMax), valueTextW };
+   sSliders[id] = { frac, ImRect(drawnMin, drawnMax), valueTextW, stepFrac };
 }
 
 void UiAudit::NoteKind(const char* kind, const char* label, float textW, float availW)
@@ -354,6 +355,7 @@ namespace
    struct Entry
    {
       std::string key, window, label, tip, glyph, kind, state, status = "untested", reason, surface;
+      std::string unpoked;   // why an untested control was never poked (the last state it was seen in)
       ImRect bb;
       int findings = 0;
       bool poked = false;
@@ -389,6 +391,26 @@ namespace
    {
       const std::string shown = l.substr(0, l.find("##"));
       return shown.size() >= 3 && shown.compare(shown.size() - 3, 3, "...") == 0;
+   }
+   // A column title of an ImGui table that does not sort: ImGui draws it as a clickable item, but a click on it
+   // rightly does nothing. Found from the live tables (label, header row), never from a list of names.
+   bool UnsortedColumnTitle(const Rec& r)
+   {
+      ImGuiContext& g = *GImGui;
+      for (int t = 0; t < g.Tables.GetMapSize(); t++)
+      {
+         ImGuiTable* table = g.Tables.TryGetMapData(t);
+         if (table == nullptr || table->LastFrameActive < g.FrameCount - 2 || (table->Flags & ImGuiTableFlags_Sortable) != 0)
+            continue;
+         const ImRect& o = table->OuterRect;
+         if (r.bb.Min.x < o.Min.x - 1.0f || r.bb.Max.x > o.Max.x + 1.0f || r.bb.Min.y < o.Min.y - 1.0f ||
+             r.bb.Min.y > o.Min.y + ImGui::GetFrameHeightWithSpacing())
+            continue;
+         for (int c = 0; c < table->ColumnsCount; c++)
+            if (r.label == ImGui::TableGetColumnName(table, c))
+               return true;
+      }
+      return false;
    }
    bool IdLike(const std::string& l) { return l.rfind("##", 0) == 0 || (l.find('.') != std::string::npos && l.find(' ') == std::string::npos); }
 
@@ -985,12 +1007,77 @@ namespace
       ed::SetCurrentEditor(prev);
    }
 
+   // The crawler also counts the app's settings as values: a Settings switch changes no patch, but it is a change.
+   bool sSettingsInFp = false;
+   std::string SettingsText()
+   {
+      // Every saver the Settings window calls, so a value changed this frame is on disk before it is read back.
+      SaveGeneralSettings();
+      SaveWorkspaceSettings();
+      SaveAudioSettings();
+      SaveDefaultExprGlobals();
+      CategoryColors::SaveAppearanceOverrides();
+      std::string s;
+      std::error_code ec;
+      const std::string dir = AppPaths::SettingsDir();
+      if (dir.empty() || !std::filesystem::is_directory(AppPaths::FsPath(dir), ec))
+         return s;
+      std::vector<std::filesystem::path> files;
+      for (const auto& e : std::filesystem::directory_iterator(AppPaths::FsPath(dir), ec))
+         if (e.is_regular_file(ec) && e.file_size(ec) < (1u << 20))   // settings files only, not big caches
+            files.push_back(e.path());
+      std::sort(files.begin(), files.end());
+      for (const auto& p : files)
+      {
+         std::ifstream f(p);
+         s += "\n[" + p.filename().string() + "]\n";
+         s.append(std::istreambuf_iterator<char>(f), std::istreambuf_iterator<char>());
+      }
+      return s;
+   }
+
    // Every value in the patch, as text, for "this poke changed nothing". The canvas view is not a value.
+   // After undo the document must match, all but its id counters: an id is never handed out twice, so
+   // "nextId" rightly stays ahead of an undone Add (as every DAW's object ids do).
+   std::string NoIdCounters(const std::string& fp)
+   {
+      static const std::regex kNext("\"nextId\":[0-9]+");
+      return std::regex_replace(fp, kNext, "\"nextId\":_");
+   }
+   std::string Fingerprint();
+   bool Restored(const std::string& fp0) { return NoIdCounters(Fingerprint()) == NoIdCounters(fp0); }
+
    std::string Fingerprint()
    {
       Patch::Data d = BuildPatchData();
       d.viewport = {};
       return PatchJson::ToJson(d).dump();
+   }
+   // Panel state: what a click may change with no undo step (a tool option, a view mode, an app setting).
+   // The canvas selection: a panel row that selects its node on the canvas (the Mod Matrix's Source and
+   // Destination) changes no patch and no panel, only this.
+   std::string CanvasSelection()
+   {
+      if (gEditor == nullptr)
+         return std::string();
+      ed::EditorContext* prev = ed::GetCurrentEditor();
+      ed::SetCurrentEditor(gEditor);
+      const int count = ed::GetSelectedObjectCount();
+      std::vector<ed::NodeId> ids((size_t)std::max(1, count));
+      const int got = ed::GetSelectedNodes(ids.data(), count);
+      ed::SetCurrentEditor(prev);
+      std::string out = "[selected]";
+      for (int i = 0; i < got; i++)
+         out += " " + std::to_string((long long)ids[(size_t)i].Get());
+      return out + "\n";
+   }
+   std::string PanelState()
+   {
+      std::string folds;
+      if (sSettingsInFp)
+         for (const auto& [text, open] : PanelKit::FoldStates())
+            folds += "[fold] " + text + (open ? " open\n" : " shut\n");
+      return app::View2DAuditPanelState() + (sSettingsInFp ? SettingsText() + CanvasSelection() + folds : std::string());
    }
 
    // Where two fingerprints first differ, as a short quote of the old and the new text.
@@ -1029,6 +1116,8 @@ namespace
       std::string ps0, ps1, tip, rangeBad, typedText;
       uint64_t rh0 = 0, rh1 = 0, ih0 = 0, ih1 = 0, dh0 = 0, dh1 = 0;   // ih: which controls are drawn (a tab click shows others)
       std::vector<std::pair<ImGuiID, ImRect>> opts;
+      std::vector<std::string> optLabels;   // parallel to opts, so a dead option is named in the finding
+      std::string deadNames;
       size_t opt = 0;
       int optsDead = 0, typedTook = 0, optPopups = 0;
       bool popover = false;   // the popup holds controls (sliders, checks), not a list of options
@@ -1133,7 +1222,8 @@ namespace
          if (k.opts.empty() && !k.popover)
             Add("dropdown empty", k.state, r, "the menu showed no options");
          else if (k.optsDead >= 2)
-            Add("option changes nothing", k.state, r, "%d of %zu options changed nothing", k.optsDead, k.opts.size());
+            Add("option changes nothing", k.state, r, "%d of %zu options changed nothing: %s", k.optsDead, k.opts.size(),
+                k.deadNames.c_str());
          if (!k.rangeBad.empty())
             Add("value out of range", k.state, r, "%s", k.rangeBad.c_str());
          if (!k.over.empty())
@@ -1176,7 +1266,7 @@ namespace
             Add("click does not toggle", k.state, r, "first click changed nothing");
          if (k.popups > 0)
             Add("more than one popup", k.state, r, "a checkbox click opened %d popups", k.popups);
-         if (Fingerprint() != k.fp0 || app::View2DAuditPanelState() != k.ps0)
+         if (Fingerprint() != k.fp0 || PanelState() != k.ps0)
             Add("toggle does not return", k.state, r, "near: %s", FirstDiff(k.fp0, Fingerprint()).c_str());
          return;
       }
@@ -1185,8 +1275,11 @@ namespace
          Add("press not taken", k.state, r, "under %s", k.over == k.window ? "its own window" : k.over.c_str());
          return;
       }
-      // ImGui maps the value over the bar minus the grab: 25% of the bar lands a little under 25% of the range.
-      if (std::fabs(k.at25 - 0.25f) > 0.06f)
+      // ImGui maps the value over the bar minus the grab: 25% of the bar lands a little under 25% of the range. A value
+      // rounded to its shown steps (1 to 7 shown "%.0f") lands on the nearest step, up to half a step away.
+      const auto sn = sSlidersLast.find(k.id);
+      const float halfStep = sn != sSlidersLast.end() ? sn->second.step * 0.5f : 0.0f;
+      if (std::fabs(k.at25 - 0.25f) > 0.06f + halfStep)
          Add("press lands off", k.state, r, "press at 25%% of the bar gave %.0f%%", k.at25 * 100.0f);
       if (k.atMax < 0.99f)
          Add("drag misses max", k.state, r, "right end gave %.0f%%", k.atMax * 100.0f);
@@ -1266,10 +1359,10 @@ namespace
          switch (k.step++)
          {
          // Panel state too: a 2D View box such as Auto-select is a tool setting, not the document.
-         case 0: k.fp0 = Fingerprint(); k.ps0 = app::View2DAuditPanelState(); sMouse = c; break;
+         case 0: k.fp0 = Fingerprint(); k.ps0 = PanelState(); sMouse = c; break;
          case 1: sButton = 1; break;
          case 2: sButton = 0; break;
-         case 5: k.fp1 = Fingerprint(); k.ps1 = app::View2DAuditPanelState(); k.popups = OpenPopups(); CloseAllPopups(); sButton = 1; break;
+         case 5: k.fp1 = Fingerprint(); k.ps1 = PanelState(); k.popups = OpenPopups(); CloseAllPopups(); sButton = 1; break;
          case 6: sButton = 0; break;
          case 9: sMouse = ImVec2(-10000.0f, -10000.0f); break;
          case 11: Judge(k); sPoking = false; break;
@@ -1280,14 +1373,14 @@ namespace
          switch (k.step++)
          {
          case 0:
-            k.fp0 = Fingerprint(); k.ps0 = app::View2DAuditPanelState(); k.rh0 = app::View2DAuditRenderHash();
+            k.fp0 = Fingerprint(); k.ps0 = PanelState(); k.rh0 = app::View2DAuditRenderHash();
             k.ih0 = ItemsHash(); k.dh0 = DrawHash(k.inNode ? std::string("Infinite") : k.window); k.depth = gUndoStack.size(); sMouse = c; break;
          case 1: sButton = 1; break;
          case 2: sButton = 0; break;
          case 3: sMouse = ImVec2(-10000.0f, -10000.0f); break;   // off the control: its hover fades before the picture is read
          case 12:
             k.dh1 = DrawHash(k.inNode ? std::string("Infinite") : k.window);   // before Esc: Esc also drops a tool or mode the click chose
-            k.fp1 = Fingerprint(); k.ps1 = app::View2DAuditPanelState(); k.rh1 = app::View2DAuditRenderHash();
+            k.fp1 = Fingerprint(); k.ps1 = PanelState(); k.rh1 = app::View2DAuditRenderHash();
             k.ih1 = ItemsHash(); k.popups = OpenPopups(); k.typedTook = GImGui->ActiveId != 0 && ImGui::TempInputIsActive(GImGui->ActiveId) ? 1 : 0;
             k.rangeBad = app::View2DAuditRanges();
             if (k.popups > 0)
@@ -1308,7 +1401,7 @@ namespace
                Undo();
             break;
          case 18:
-            if (k.fp1 != k.fp0 && k.undoable && Fingerprint() != k.fp0)
+            if (k.fp1 != k.fp0 && k.undoable && !Restored(k.fp0))
                k.over = FirstDiff(k.fp0, Fingerprint());
             Judge(k); app::View2DAuditRestore(); sPoking = false; break;
          default: break;
@@ -1318,9 +1411,14 @@ namespace
       {
          // Open, gather the options of the top popup, click option opt, reopen for the next; Esc and undo at the end.
          const int s = k.step++;
-         if (s == 0) { k.fp0 = Fingerprint(); k.ps0 = app::View2DAuditPanelState(); k.rh0 = app::View2DAuditRenderHash(); k.depth = gUndoStack.size(); sMouse = c; }
+         if (s == 0) { k.fp0 = Fingerprint(); k.ps0 = PanelState(); k.rh0 = app::View2DAuditRenderHash(); k.depth = gUndoStack.size(); sMouse = c; }
          else if (s == 1) sButton = 1;
-         else if (s == 2) sButton = 0;
+         else if (s == 2)
+         {
+            sButton = 0;
+            // The panel as last drawn with this menu closed and the mouse on its face: what the option is held against.
+            k.dh1 = DrawHash(k.inNode ? std::string("Infinite") : k.window);
+         }
          else if (s == 5)
          {
             if (OpenPopups() == 0) { k.step = 100; return true; }
@@ -1332,30 +1430,44 @@ namespace
                for (const Rec& r : sLast)
                   if (r.widget && !r.disabled && r.window == pn && sOnLast.count(r.id) == 0 && got.insert(r.id).second && r.bb.GetWidth() > 2 && !IdLike(r.label) &&
                       !OpensDialog(r.label))
+                  {
                      k.opts.push_back({ r.id, r.bb });
+                     k.optLabels.push_back(r.label);
+                  }
                if (k.opts.empty())
                   for (const Rec& r : sLast)
                      if (r.widget && r.window == pn)
                         k.popover = true;   // unlabelled controls only: a settings popover, poked as its own widgets
                if (k.opts.size() > 24)
+               {
                   k.opts.resize(24);
+                  k.optLabels.resize(24);
+               }
             }
             if (k.opt >= k.opts.size()) { k.step = 100; return true; }
-            k.fp1 = Fingerprint(); k.ps1 = app::View2DAuditPanelState(); k.rh1 = app::View2DAuditRenderHash();
+            k.fp1 = Fingerprint(); k.ps1 = PanelState(); k.rh1 = app::View2DAuditRenderHash();
             k.optPopups = OpenPopups();
             sMouse = k.opts[k.opt].second.GetCenter();
          }
          else if (s == 6) sButton = 1;
          else if (s == 7) sButton = 0;
+         else if (s == 8) sMouse = c;   // back on the face, as when dh1 was taken (hover is instant: INFINITE_REDUCEMOTION)
          else if (s == 10)
          {
             // An option that opens a submenu (a group row such as Add effect's Blur >) did its job.
-            if (Fingerprint() == k.fp1 && app::View2DAuditPanelState() == k.ps1 && app::View2DAuditRenderHash() == k.rh1 &&
-                OpenPopups() <= k.optPopups)
+            // A tool picker changes only how its panel draws (the chosen tool's icon, the canvas cursor): that counts.
+            if (Fingerprint() == k.fp1 && PanelState() == k.ps1 && app::View2DAuditRenderHash() == k.rh1 &&
+                DrawHash(k.inNode ? std::string("Infinite") : k.window) == k.dh1 && OpenPopups() <= k.optPopups)
+            {
                k.optsDead++;
+               k.deadNames += (k.deadNames.empty() ? "" : ", ") + k.optLabels[k.opt];
+            }
             if (k.rangeBad.empty())
                k.rangeBad = app::View2DAuditRanges();
             CloseAllPopups();
+            // Each option from the same document: Grow then Similar would leave Similar nothing left to add.
+            while (gUndoStack.size() > k.depth)
+               Undo();
             k.opt++;
             sMouse = c;
             k.step = k.opt < k.opts.size() ? 1 : 100;
@@ -1368,7 +1480,7 @@ namespace
          }
          else if (s == 102)
          {
-            if (Fingerprint() != k.fp0)
+            if (!Restored(k.fp0))
                k.over = FirstDiff(k.fp0, Fingerprint());
             Judge(k); app::View2DAuditRestore(); sPoking = false;
          }
@@ -1413,7 +1525,7 @@ namespace
                Undo();
             break;
          case 17:
-            if (k.fp1 != k.fp0 && k.undoable && Fingerprint() != k.fp0)
+            if (k.fp1 != k.fp0 && k.undoable && !Restored(k.fp0))
                k.over = FirstDiff(k.fp0, Fingerprint());
             break;
          case 21:
@@ -1516,14 +1628,23 @@ namespace
             e->surface = sKeyPrefix.empty() ? std::string() : sKeyPrefix.substr(0, sKeyPrefix.size() - 1);
          }
          // The reason first: a control skipped because it is greyed in the audit's states still gets its reason.
-         if (const char* why = SkipReason(r.label, e->tip))
+         const char* why = SkipReason(r.label, e->tip);
+         if (why == nullptr && OpensDialog(r.label))
+            why = "opens a file dialog; the audit's dialogs answer Cancel (INFINITE_NO_DIALOGS)";
+         if (why == nullptr && UnsortedColumnTitle(r0))
+            why = "a column title; this table does not sort";
+         if (why != nullptr)
          {
             if (e->reason.empty())
                e->reason = why;
             continue;
          }
          if (r.disabled || !FullyShown(r0) || sV2DPoked.count(key) != 0)
+         {
+            if (sV2DPoked.count(key) == 0)
+               e->unpoked = (r.disabled ? "greyed in " : "partly hidden in ") + state;
             continue;
+         }
          Poke k;
          k.id = r.id;
          k.bb = r.bb;
@@ -1573,7 +1694,10 @@ namespace
             sQueue.insert(sQueue.begin(), k);
          }
          else
+         {
             any = false;
+            e->unpoked = "no poke for kind '" + kind + "' (no ink)";
+         }
          if (any)
          {
             sV2DPoked.insert(key);
@@ -2510,7 +2634,7 @@ namespace
          else if (!e.reason.empty()) e.status = "skipped";
          else e.status = "untested";
          t << e.surface << '\t' << e.status << '\t' << e.kind << '\t' << e.window << '\t' << e.label << '\t' << e.tip << '\t'
-           << e.state << '\t' << e.reason << '\n';
+           << e.state << '\t' << (e.status == "untested" ? e.unpoked : e.reason) << '\n';
       }
       std::ofstream st(dir + "/stats.tsv");
       st << "surface\tslow_ms\tslow_at\tgl_errors\n";
@@ -2582,6 +2706,7 @@ void FrameTest_CRAWL(int frameId, GLFWwindow* window)
       SetCanvasSwapInterval(0);
       PanelKit::AuditOpenAll() = true;          // folded sections draw nothing: open them all so the audit sees them
       setenv("INFINITE_NO_DIALOGS", "1", 1);   // Platform's file dialogs answer Cancel
+      sSettingsInFp = true;                     // panels include Settings: its values are app settings, not the patch
       gModulationFrozen = true;                 // bound values hold still: a change after a click was the click
       if (const char* sk = getenv("INFINITE_CRAWL_SKIP"))
       {

@@ -595,6 +595,157 @@ namespace
 
 }
 
+namespace
+{
+   // Ledger rows that only cited code (tools/parity/code_only_rows.py, top groups): the layer Stroke effect outside a
+   // raster layer's pixels, the mixer brush's reservoir across Clean and Load, and the bucket's Sample All Layers.
+   void CodeOnlyCover(Section& s)
+   {
+      using SN = Scene2DNode;
+      const int W = 64, H = 64;
+      // A 24 x 24 square in the middle of a full-canvas raster layer; the rest transparent.
+      auto Square = [&](const float rgb[3], uint8_t a) {
+         std::vector<uint8_t> px((size_t)W * H * 4, 0);
+         for (int y = 20; y < 44; y++)
+            for (int x = 20; x < 44; x++)
+            {
+               uint8_t* q = &px[((size_t)y * W + x) * 4];
+               q[0] = (uint8_t)(rgb[0] * 255.0f), q[1] = (uint8_t)(rgb[1] * 255.0f), q[2] = (uint8_t)(rgb[2] * 255.0f), q[3] = a;
+            }
+         return px;
+      };
+      auto Make = [&](SN& d) {
+         d.Layers();
+         d.Doc().w = W;
+         d.Doc().h = H;
+         d.Doc().background = 1;   // black
+         d.Commit();
+      };
+      static int frame = 950000;
+      auto Px = [&](SN& d, int x, int y) {
+         d.CookIfNeeded(++frame);
+         const int w = d.GetOutputWidth(), h = d.GetOutputHeight();
+         std::vector<float> px((size_t)w * h * 4);
+         glBindTexture(GL_TEXTURE_2D, d.GetOutputTexture());
+         glGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_FLOAT, px.data());
+         glBindTexture(GL_TEXTURE_2D, 0);
+         const size_t at = ((size_t)(h - 1 - y) * w + x) * 4;
+         return std::array<float, 3> { px[at], px[at + 1], px[at + 2] };
+      };
+      // Layer Stroke, Outside, 4 px green around a red square: inside stays red, the ring is green, past it black.
+      // With Fill 0 the square's pixels vanish but the stroke stays outside them (the inside stays clear).
+      const float red[3] = { 1.0f, 0.0f, 0.0f };
+      for (float fill : { 1.0f, 0.5f, 0.0f })
+      {
+         SN d;
+         Make(d);
+         const int id = d.AddFileLayer(0, "square", 0, 0, W, H, Square(red, 255));
+         SN::Layer* l = d.FindLayer(id);
+         if (l == nullptr)
+         {
+            s.Check("parity: an Outside stroke on a raster layer (layer missing)", false);
+            continue;
+         }
+         l->fill = fill;
+         SN::Fx& f = l->fx[SN::kFxStroke];
+         f.on = true;
+         f.size = 4.0f;
+         f.pos = 0;   // outside
+         f.c[0] = f.c[2] = 0.0f, f.c[1] = 1.0f, f.c[3] = 1.0f;
+         d.Commit();
+         const auto in = Px(d, 22, 32), mid = Px(d, 32, 32), ring = Px(d, 18, 32), past = Px(d, 10, 32);
+         printf("  parity cover: fill %.1f outside stroke, inside edge %.2f %.2f, middle %.2f %.2f, ring g %.2f, past g %.2f\n", fill,
+                in[0], in[1], mid[0], mid[1], ring[1], past[1]);
+         // Half fill reads 0.5 linear or ~0.74 encoded, so the red check is a band; what matters is no green inside.
+         const bool redOk = fill == 1.0f ? in[0] > 0.97f && mid[0] > 0.97f
+                            : fill > 0.0f ? in[0] > 0.3f && in[0] < 0.9f && std::fabs(in[0] - mid[0]) < 0.02f
+                                          : in[0] < 0.02f && mid[0] < 0.02f;
+         const bool inside = in[1] < 0.02f && mid[1] < 0.02f && redOk;
+         const char* label = fill == 1.0f   ? "parity: an Outside stroke on a raster layer does not paint inside its opaque pixels"
+                             : fill > 0.0f ? "parity: an Outside stroke on a part-filled raster layer keeps the inside free of stroke"
+                                           : "parity: an Outside stroke on a raster layer with Fill 0 keeps the inside clear";
+         s.Check(label, inside && ring[1] > 0.9f && past[1] < 0.02f);
+      }
+      // Mixer brush load (mixer.rs MixerState): a new colour loads the reservoir; with Clean on the next stroke in the
+      // same colour starts clean; Load after Clean fills it with the colour again; Clean off keeps the load.
+      {
+         BrushEngine::MixerState m;
+         const float blue[3] = { 0.0f, 0.0f, 1.0f };
+         float out[3] = {};
+         m.BeginStroke(red);
+         const bool loaded = m.NextLoad(red, out) && out[0] == 1.0f && out[2] == 0.0f;
+         m.EndStroke(red, true, false);
+         const bool clean = !m.NextLoad(red, out);
+         const bool other = m.NextLoad(blue, out) && out[2] == 1.0f && out[0] == 0.0f;
+         s.Check("parity: a clean mixer brush keeps the colour out of the next stroke; a new colour loads it", loaded && clean && other);
+         m.Load(red);
+         const bool again = m.NextLoad(red, out) && out[0] == 1.0f;
+         m.EndStroke(red, false, false);
+         const bool kept = m.NextLoad(red, out) && out[0] == 1.0f && m.amount == 1.0f;
+         m.EndStroke(red, true, true);
+         const bool both = m.NextLoad(red, out) && out[0] == 1.0f;
+         s.Check("parity: Load after a Clean paints the colour again; Clean off keeps the load; Clean and Load refill", again && kept && both);
+      }
+      // Bucket, Sample All Layers: a black bar on a hidden layer is not a boundary; shown, it is.
+      for (bool shown : { false, true })
+      {
+         SN d;
+         Make(d);
+         std::vector<uint8_t> white((size_t)W * H * 4, 255), bar((size_t)W * H * 4, 0);
+         for (int y = 0; y < H; y++)
+            for (int x = 30; x < 34; x++)
+               bar[((size_t)y * W + x) * 4 + 3] = 255;   // black, opaque
+         d.AddFileLayer(0, "white", 0, 0, W, H, white);
+         const int b = d.AddFileLayer(0, "bar", 0, 0, W, H, bar);
+         const int t = d.AddPaintLayer();
+         if (SN::Layer* bl = d.FindLayer(b))
+            bl->visible = shown;
+         d.Commit();
+         const auto onBar = Px(d, 32, 32);
+         const float blue[3] = { 0.0f, 0.0f, 1.0f };
+         const bool ok = d.Bucket(t, 10.0f, 32.0f, blue, 1.0f, 10, true, true);
+         const auto near = Px(d, 10, 32), far = Px(d, 50, 32);
+         // Blue fill over white: red drops to 0 where it filled (white keeps red 1).
+         printf("  parity cover: bucket, bar %s (bar pixel %.2f before): near r %.2f, far r %.2f\n", shown ? "shown" : "hidden", onBar[0],
+                near[0], far[0]);
+         const bool nearFilled = near[2] > 0.9f && near[0] < 0.1f;
+         if (shown)
+            s.Check("parity: Sample All Layers stops at a shown layer's boundary", ok && nearFilled && far[0] > 0.9f);
+         else
+            s.Check("parity: Sample All Layers ignores hidden layers", ok && nearFilled && far[0] < 0.1f && far[2] > 0.9f);
+      }
+      // Bucket on an opaque square of a layer (paint.rs bucket_on_opaque_pixels_keeps_neighbouring_transparency): the
+      // square takes the colour; with Anti-alias on only the pixels touching it may take a partial fringe (PhotoCraft's
+      // fill equals the anti-aliased region fill); pixels further out stay transparent.
+      {
+         SN d;
+         Make(d);
+         const int id = d.AddFileLayer(0, "square", 0, 0, W, H, Square(red, 255));
+         d.Commit();
+         d.CookIfNeeded(++frame);
+         const float blue[3] = { 0.0f, 0.0f, 1.0f };
+         const bool ok = d.Bucket(id, 32.0f, 32.0f, blue, 1.0f, 10, true, false);
+         std::vector<uint8_t> px;
+         int pw = 0, ph = 0;
+         const bool read = d.ReadPaint(id, px, pw, ph);
+         int inside = 0, outside = 0;
+         for (int y = 0; read && y < ph; y++)
+            for (int x = 0; x < pw; x++)
+            {
+               const uint8_t* q = &px[((size_t)y * pw + x) * 4];
+               const bool in = x >= 20 && x < 44 && y >= 20 && y < 44;
+               const bool fringe = !in && x >= 19 && x < 45 && y >= 19 && y < 45;
+               if (in && q[2] > 240 && q[0] < 15 && q[3] == 255)
+                  inside++;
+               if ((!in && !fringe && q[3] != 0) || (fringe && q[3] == 255))
+                  outside++;
+            }
+         printf("  parity cover: bucket on an opaque square: %d of 576 blue, %d pixels past the fringe touched\n", inside, outside);
+         s.Check("parity: a bucket on opaque pixels keeps the neighbouring transparency", ok && read && inside == 576 && outside == 0);
+      }
+   }
+}
+
 int View2DPanelParityTests(Scene2DNode* doc, const char* only);   // View2DPanel.cpp
 
 // Runs the parity checks whose tag starts with `only` ("" = all); returns the failures.
@@ -614,6 +765,8 @@ int RunView2DParitySection(Scene2DNode* doc, const char* only)
       GradientFill(s);
    if (s.Want("parity.resample"))
       PreserveDetails(s);
+   if (s.Want("parity.cover"))
+      CodeOnlyCover(s);
    return s.fails + View2DPanelParityTests(doc, s.only);
 }
 }

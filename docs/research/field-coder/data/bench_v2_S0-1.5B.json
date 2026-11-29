@@ -1,0 +1,967 @@
+{
+  "arm": "S0-1.5B",
+  "model": "mlx-community/Qwen2.5-Coder-1.5B-Instruct-4bit",
+  "n": 40,
+  "compiled_count": 1,
+  "compiled_rate": 0.025,
+  "compiled_wilson_95": [
+    0.0044,
+    0.1288
+  ],
+  "oracle_ok_count": 1,
+  "oracle_ok_rate": 0.025,
+  "oracle_wilson_95": [
+    0.0044,
+    0.1288
+  ],
+  "by_domain": {
+    "sound": {
+      "n": 10,
+      "compiled_count": 1,
+      "compiled_rate": 0.1,
+      "oracle_ok_count": 1,
+      "oracle_ok_rate": 0.1
+    },
+    "visual": {
+      "n": 10,
+      "compiled_count": 0,
+      "compiled_rate": 0.0,
+      "oracle_ok_count": 0,
+      "oracle_ok_rate": 0.0
+    },
+    "3d": {
+      "n": 10,
+      "compiled_count": 0,
+      "compiled_rate": 0.0,
+      "oracle_ok_count": 0,
+      "oracle_ok_rate": 0.0
+    },
+    "graph": {
+      "n": 10,
+      "compiled_count": 0,
+      "compiled_rate": 0.0,
+      "oracle_ok_count": 0,
+      "oracle_ok_rate": 0.0
+    }
+  },
+  "latency_ms": {
+    "ttft": {
+      "mean": 166.28,
+      "median": 126.24,
+      "p25": 109.9,
+      "p75": 136.84,
+      "iqr": 26.95,
+      "p90": 191.14
+    },
+    "gen": {
+      "mean": 4481.54,
+      "median": 5848.93,
+      "p25": 2272.08,
+      "p75": 6486.9,
+      "iqr": 4214.83,
+      "p90": 6548.38
+    },
+    "verify": {
+      "mean": 619.49,
+      "median": 474.75,
+      "p25": 415.85,
+      "p75": 781.87,
+      "iqr": 366.02,
+      "p90": 1137.04
+    },
+    "total": {
+      "mean": 5268.53,
+      "median": 6446.73,
+      "p25": 2737.86,
+      "p75": 7049.79,
+      "iqr": 4311.93,
+      "p90": 7440.53
+    }
+  },
+  "peak_rss_mb": 623.67,
+  "items": [
+    {
+      "id": "bench_v2_sound_01",
+      "arm": "S0-1.5B",
+      "domain": "sound",
+      "kind": "field-synth",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 727.37,
+      "gen_ms": 6669.52,
+      "verify_ms": 1273.71,
+      "total_ms": 8671.83,
+      "repairs": 0,
+      "tokens_out": 512,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Synth node 2: its Field code does not compile: unexpected trailing text at line 49, col 24",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_sound_02",
+      "arm": "S0-1.5B",
+      "domain": "sound",
+      "kind": "field-synth",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 127.21,
+      "gen_ms": 1320.56,
+      "verify_ms": 961.71,
+      "total_ms": 2410.6,
+      "repairs": 0,
+      "tokens_out": 105,
+      "error_codes": [],
+      "error_summary": "",
+      "perceptual_reward": 1.0,
+      "reward_flags": []
+    },
+    {
+      "id": "bench_v2_sound_03",
+      "arm": "S0-1.5B",
+      "domain": "sound",
+      "kind": "field-synth",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 105.61,
+      "gen_ms": 6771.09,
+      "verify_ms": 552.86,
+      "total_ms": 7430.44,
+      "repairs": 0,
+      "tokens_out": 512,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Synth node 2: its Field code does not compile: expected a boundary mode (clamp, wrap or border) after '[' in state declaration at line 3, col 13",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_sound_04",
+      "arm": "S0-1.5B",
+      "domain": "sound",
+      "kind": "field-synth",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 120.76,
+      "gen_ms": 1854.98,
+      "verify_ms": 502.85,
+      "total_ms": 2479.5,
+      "repairs": 0,
+      "tokens_out": 136,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Synth node 2: its Field code does not compile: 'freq' is a reserved name (in/out/sr/n) and cannot be declared at line 1, col 1",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_sound_05",
+      "arm": "S0-1.5B",
+      "domain": "sound",
+      "kind": "field-synth",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 98.82,
+      "gen_ms": 1687.7,
+      "verify_ms": 475.17,
+      "total_ms": 2263.32,
+      "repairs": 0,
+      "tokens_out": 134,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Synth node 2: its Field code does not compile: used before assignment: 't' at line 4, col 40",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_sound_06",
+      "arm": "S0-1.5B",
+      "domain": "sound",
+      "kind": "field-effect",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 97.83,
+      "gen_ms": 239.01,
+      "verify_ms": 973.39,
+      "total_ms": 1310.73,
+      "repairs": 0,
+      "tokens_out": 19,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Effect node 3: its Field code does not compile: statement kind is not supported inside a sample-domain kernel in v1 at line 1, col 1",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_sound_07",
+      "arm": "S0-1.5B",
+      "domain": "sound",
+      "kind": "field-effect",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 95.85,
+      "gen_ms": 233.92,
+      "verify_ms": 942.0,
+      "total_ms": 1272.34,
+      "repairs": 0,
+      "tokens_out": 19,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Effect node 3: its Field code does not compile: statement kind is not supported inside a sample-domain kernel in v1 at line 1, col 1",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_sound_08",
+      "arm": "S0-1.5B",
+      "domain": "sound",
+      "kind": "field-notes",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 127.04,
+      "gen_ms": 6457.41,
+      "verify_ms": 945.82,
+      "total_ms": 7531.38,
+      "repairs": 0,
+      "tokens_out": 512,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Notes node 1: its Field code does not compile: expected '(' after 'if' at line 47, col 1",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_sound_09",
+      "arm": "S0-1.5B",
+      "domain": "sound",
+      "kind": "equation",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 123.11,
+      "gen_ms": 716.76,
+      "verify_ms": 474.33,
+      "total_ms": 1315.82,
+      "repairs": 0,
+      "tokens_out": 58,
+      "error_codes": [
+        "E_FORMULA_COMPILE"
+      ],
+      "error_summary": "Equation Synth node 2: its formula does not compile: unknown variable 'mix'",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_sound_10",
+      "arm": "S0-1.5B",
+      "domain": "sound",
+      "kind": "inf",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 117.49,
+      "gen_ms": 2411.11,
+      "verify_ms": 347.55,
+      "total_ms": 2877.32,
+      "repairs": 0,
+      "tokens_out": 192,
+      "error_codes": [
+        "E_LOAD"
+      ],
+      "error_summary": "not an Infinite patch",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_visual_01",
+      "arm": "S0-1.5B",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 554.93,
+      "gen_ms": 4573.98,
+      "verify_ms": 447.41,
+      "total_ms": 5577.55,
+      "repairs": 0,
+      "tokens_out": 362,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "FieldPixel node 1: its Field code does not compile: line 1, col 1: unexpected character",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_visual_02",
+      "arm": "S0-1.5B",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 138.99,
+      "gen_ms": 6448.74,
+      "verify_ms": 424.76,
+      "total_ms": 7013.77,
+      "repairs": 0,
+      "tokens_out": 512,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "FieldPixel node 1: its Field code does not compile: line 1, col 1: unexpected character",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_visual_03",
+      "arm": "S0-1.5B",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 96.26,
+      "gen_ms": 6479.12,
+      "verify_ms": 411.12,
+      "total_ms": 6988.86,
+      "repairs": 0,
+      "tokens_out": 512,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "FieldPixel node 1: its Field code does not compile: line 1, col 1: unexpected character",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_visual_04",
+      "arm": "S0-1.5B",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 83.63,
+      "gen_ms": 6484.35,
+      "verify_ms": 444.84,
+      "total_ms": 7013.7,
+      "repairs": 0,
+      "tokens_out": 512,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "FieldPixel node 1: its Field code does not compile: line 1, col 1: unexpected character",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_visual_05",
+      "arm": "S0-1.5B",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 106.16,
+      "gen_ms": 6434.14,
+      "verify_ms": 461.0,
+      "total_ms": 7002.69,
+      "repairs": 0,
+      "tokens_out": 512,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "FieldPixel node 1: its Field code does not compile: line 1, col 1: unexpected character",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_visual_06",
+      "arm": "S0-1.5B",
+      "domain": "visual",
+      "kind": "sketch",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 137.25,
+      "gen_ms": 6153.68,
+      "verify_ms": 501.55,
+      "total_ms": 6793.74,
+      "repairs": 0,
+      "tokens_out": 486,
+      "error_codes": [
+        "E_SKETCH_COMPILE"
+      ],
+      "error_summary": "Sketch node 1: its script does not compile: line 1: ReferenceError: def is not defined",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_visual_07",
+      "arm": "S0-1.5B",
+      "domain": "visual",
+      "kind": "sketch",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 95.87,
+      "gen_ms": 6573.49,
+      "verify_ms": 558.66,
+      "total_ms": 7228.83,
+      "repairs": 0,
+      "tokens_out": 512,
+      "error_codes": [
+        "E_SKETCH_COMPILE"
+      ],
+      "error_summary": "Sketch node 1: its script does not compile: line 1: SyntaxError: unexpected end of string",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_visual_08",
+      "arm": "S0-1.5B",
+      "domain": "visual",
+      "kind": "formula",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 131.73,
+      "gen_ms": 6499.77,
+      "verify_ms": 414.55,
+      "total_ms": 7047.23,
+      "repairs": 0,
+      "tokens_out": 512,
+      "error_codes": [
+        "E_FORMULA_COMPILE"
+      ],
+      "error_summary": "Formula node 1: its formula does not compile: shader error: ERROR: 0:21: '<' : syntax error: syntax error",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_visual_09",
+      "arm": "S0-1.5B",
+      "domain": "visual",
+      "kind": "shadertoy",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 102.13,
+      "gen_ms": 6459.84,
+      "verify_ms": 521.62,
+      "total_ms": 7085.21,
+      "repairs": 0,
+      "tokens_out": 512,
+      "error_codes": [
+        "E_GLSL_COMPILE"
+      ],
+      "error_summary": "Shadertoy node 1: its shader does not compile: shader error: ERROR: Image line 1: '<' : syntax error: syntax error",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_visual_10",
+      "arm": "S0-1.5B",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 134.41,
+      "gen_ms": 5242.29,
+      "verify_ms": 430.64,
+      "total_ms": 5808.18,
+      "repairs": 0,
+      "tokens_out": 417,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "FieldPixel node 1: its Field code does not compile: line 1, col 1: unexpected character",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_3d_01",
+      "arm": "S0-1.5B",
+      "domain": "3d",
+      "kind": "field-primitive",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 537.64,
+      "gen_ms": 6655.16,
+      "verify_ms": 1406.73,
+      "total_ms": 8600.94,
+      "repairs": 0,
+      "tokens_out": 512,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Primitive node 1: its Field code does not compile: unexpected character at line 1, col 1",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_3d_02",
+      "arm": "S0-1.5B",
+      "domain": "3d",
+      "kind": "field-primitive",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 157.2,
+      "gen_ms": 3816.89,
+      "verify_ms": 1469.57,
+      "total_ms": 5444.91,
+      "repairs": 0,
+      "tokens_out": 289,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Primitive node 1: its Field code does not compile: unexpected character at line 1, col 1",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_3d_03",
+      "arm": "S0-1.5B",
+      "domain": "3d",
+      "kind": "field-primitive",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 125.43,
+      "gen_ms": 6545.59,
+      "verify_ms": 1298.01,
+      "total_ms": 7971.49,
+      "repairs": 0,
+      "tokens_out": 512,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Primitive node 1: its Field code does not compile: unexpected character at line 1, col 1",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_3d_04",
+      "arm": "S0-1.5B",
+      "domain": "3d",
+      "kind": "field-modifier",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 140.55,
+      "gen_ms": 1464.74,
+      "verify_ms": 619.01,
+      "total_ms": 2225.53,
+      "repairs": 0,
+      "tokens_out": 116,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Modifier node 2: its Field code does not compile: unexpected character at line 1, col 1",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_3d_05",
+      "arm": "S0-1.5B",
+      "domain": "3d",
+      "kind": "field-modifier",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 86.41,
+      "gen_ms": 2778.0,
+      "verify_ms": 716.53,
+      "total_ms": 3582.37,
+      "repairs": 0,
+      "tokens_out": 218,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Modifier node 2: its Field code does not compile: unexpected character at line 1, col 1",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_3d_06",
+      "arm": "S0-1.5B",
+      "domain": "3d",
+      "kind": "sketch3d",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 115.3,
+      "gen_ms": 4801.79,
+      "verify_ms": 1121.85,
+      "total_ms": 6040.25,
+      "repairs": 0,
+      "tokens_out": 378,
+      "error_codes": [
+        "E_SKETCH_COMPILE"
+      ],
+      "error_summary": "Sketch 3D node 1: its script does not compile: line 10: ReferenceError: background is not defined",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_3d_07",
+      "arm": "S0-1.5B",
+      "domain": "3d",
+      "kind": "sketch3d",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 143.43,
+      "gen_ms": 6494.64,
+      "verify_ms": 615.68,
+      "total_ms": 7255.08,
+      "repairs": 0,
+      "tokens_out": 512,
+      "error_codes": [
+        "E_SKETCH_COMPILE"
+      ],
+      "error_summary": "Sketch 3D node 1: its script does not compile: line 1: SyntaxError: unexpected end of string",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_3d_08",
+      "arm": "S0-1.5B",
+      "domain": "3d",
+      "kind": "sketch3d",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 111.14,
+      "gen_ms": 6501.23,
+      "verify_ms": 728.49,
+      "total_ms": 7342.13,
+      "repairs": 0,
+      "tokens_out": 512,
+      "error_codes": [
+        "E_SKETCH_COMPILE"
+      ],
+      "error_summary": "Sketch 3D node 1: its script does not compile: line 1: SyntaxError: unexpected end of string",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_3d_09",
+      "arm": "S0-1.5B",
+      "domain": "3d",
+      "kind": "inf",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 118.51,
+      "gen_ms": 653.85,
+      "verify_ms": 438.85,
+      "total_ms": 1211.9,
+      "repairs": 0,
+      "tokens_out": 54,
+      "error_codes": [
+        "E_LOAD"
+      ],
+      "error_summary": "not an Infinite patch",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_3d_10",
+      "arm": "S0-1.5B",
+      "domain": "3d",
+      "kind": "sketch3d",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 132.35,
+      "gen_ms": 4615.7,
+      "verify_ms": 1107.65,
+      "total_ms": 5856.61,
+      "repairs": 0,
+      "tokens_out": 365,
+      "error_codes": [
+        "E_SKETCH_COMPILE"
+      ],
+      "error_summary": "Sketch 3D node 1: its script does not compile: line 20: ReferenceError: background is not defined",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_graph_01",
+      "arm": "S0-1.5B",
+      "domain": "graph",
+      "kind": "inf",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 496.57,
+      "gen_ms": 2513.75,
+      "verify_ms": 389.37,
+      "total_ms": 3400.96,
+      "repairs": 0,
+      "tokens_out": 204,
+      "error_codes": [
+        "E_LOAD"
+      ],
+      "error_summary": "not an Infinite patch",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_graph_02",
+      "arm": "S0-1.5B",
+      "domain": "graph",
+      "kind": "inf",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 136.71,
+      "gen_ms": 1085.32,
+      "verify_ms": 356.54,
+      "total_ms": 1579.49,
+      "repairs": 0,
+      "tokens_out": 87,
+      "error_codes": [
+        "E_LOAD"
+      ],
+      "error_summary": "not an Infinite patch",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_graph_03",
+      "arm": "S0-1.5B",
+      "domain": "graph",
+      "kind": "inf",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 111.61,
+      "gen_ms": 6481.06,
+      "verify_ms": 381.21,
+      "total_ms": 6975.1,
+      "repairs": 0,
+      "tokens_out": 512,
+      "error_codes": [
+        "E_LOAD"
+      ],
+      "error_summary": "not an Infinite patch",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_graph_04",
+      "arm": "S0-1.5B",
+      "domain": "graph",
+      "kind": "inf",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 135.38,
+      "gen_ms": 5544.17,
+      "verify_ms": 419.28,
+      "total_ms": 6099.72,
+      "repairs": 0,
+      "tokens_out": 438,
+      "error_codes": [
+        "E_LOAD"
+      ],
+      "error_summary": "not an Infinite patch",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_graph_05",
+      "arm": "S0-1.5B",
+      "domain": "graph",
+      "kind": "inf",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 132.02,
+      "gen_ms": 6420.27,
+      "verify_ms": 395.3,
+      "total_ms": 6948.89,
+      "repairs": 0,
+      "tokens_out": 512,
+      "error_codes": [
+        "E_LOAD"
+      ],
+      "error_summary": "not an Infinite patch",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_graph_06",
+      "arm": "S0-1.5B",
+      "domain": "graph",
+      "kind": "propose",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 136.5,
+      "gen_ms": 6494.56,
+      "verify_ms": 416.28,
+      "total_ms": 7048.84,
+      "repairs": 0,
+      "tokens_out": 512,
+      "error_codes": [
+        "E_UNKNOWN_TYPE"
+      ],
+      "error_summary": "unknown node type 'node'",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_graph_07",
+      "arm": "S0-1.5B",
+      "domain": "graph",
+      "kind": "propose",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 137.91,
+      "gen_ms": 1002.18,
+      "verify_ms": 0.07,
+      "total_ms": 1141.2,
+      "repairs": 0,
+      "tokens_out": 81,
+      "error_codes": [
+        "E_PROPOSE_APPLY"
+      ],
+      "error_summary": "Unknown node reference 'LFO'",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_graph_08",
+      "arm": "S0-1.5B",
+      "domain": "graph",
+      "kind": "propose",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 122.13,
+      "gen_ms": 2700.46,
+      "verify_ms": 0.07,
+      "total_ms": 2823.98,
+      "repairs": 0,
+      "tokens_out": 216,
+      "error_codes": [
+        "E_PROPOSE_APPLY"
+      ],
+      "error_summary": "Unknown node reference 3",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_graph_09",
+      "arm": "S0-1.5B",
+      "domain": "graph",
+      "kind": "inf",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 115.48,
+      "gen_ms": 6498.25,
+      "verify_ms": 437.63,
+      "total_ms": 7052.63,
+      "repairs": 0,
+      "tokens_out": 512,
+      "error_codes": [
+        "E_LOAD"
+      ],
+      "error_summary": "not an Infinite patch",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_graph_10",
+      "arm": "S0-1.5B",
+      "domain": "graph",
+      "kind": "inf",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 136.37,
+      "gen_ms": 6482.39,
+      "verify_ms": 395.83,
+      "total_ms": 7016.24,
+      "repairs": 0,
+      "tokens_out": 512,
+      "error_codes": [
+        "E_LOAD"
+      ],
+      "error_summary": "not an Infinite patch",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    }
+  ],
+  "attribution": {
+    "creator": "Naman Soni (n1m21n)",
+    "credit_line": "Infinite, by Naman Soni (n1m21n), https://infinitedevices.org",
+    "url": "https://infinitedevices.org"
+  },
+  "mean_perceptual_reward": 0.025,
+  "bench_version": "bench_v2_spec"
+}

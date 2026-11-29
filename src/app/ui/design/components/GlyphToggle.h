@@ -1,6 +1,7 @@
 // GlyphToggle: the small header toggle (eye, viewport, scale snap, bypass) - C8. A bare glyph, no tile, so it fits the
 // single-row node header. Off = dim text colour, hover = full text colour (eased), on = accent glyph. `lit` draws the
-// bypass-style filled disc behind a white glyph instead. Returns true on click; the tooltip is the caller's job.
+// bypass-style filled disc behind a white glyph instead. `enabled` false draws it dimmed and takes no click (a
+// toggle that cannot act right now). Returns true on click; the tooltip is the caller's job.
 #pragma once
 #include "app/AppShared.h"
 #include "app/ui/design/GlyphDraw.h"
@@ -8,7 +9,18 @@
 
 namespace GlyphToggle
 {
-   inline bool Draw(const char* id, const char* glyphOff, const char* glyphOn, bool on, float w = tok::glyph_toggle_w, bool lit = false)
+   inline bool DrawLive(const char* id, const char* glyphOff, const char* glyphOn, bool on, float w, bool lit);
+
+   inline bool Draw(const char* id, const char* glyphOff, const char* glyphOn, bool on, float w = tok::glyph_toggle_w, bool lit = false,
+                    bool enabled = true)
+   {
+      ImGui::BeginDisabled(!enabled);
+      const bool pressed = DrawLive(id, glyphOff, glyphOn, on, w, lit);
+      ImGui::EndDisabled();
+      return pressed && enabled;
+   }
+
+   inline bool DrawLive(const char* id, const char* glyphOff, const char* glyphOn, bool on, float w, bool lit)
    {
       const float h = tok::compact_row;
       const ImVec2 o = ImGui::GetCursorScreenPos();

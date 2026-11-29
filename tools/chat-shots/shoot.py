@@ -73,6 +73,19 @@ def threads(rec):
             {"kind": "note", "text": "Not allowed: ffprobe /Users/you/Desktop/out.mp4"},
             {"kind": "agent", "agent": "codex", "text": "A long reply with a path that never breaks: /Users/you/Library/Application Support/Infinite/Recordings/some/really/deep/folder/structure/that/keeps/going/output_final_v2_master.mp4 and an unbroken token " + "x" * 120},
         ],
+        "band": [
+            {"kind": "user", "text": "keep it evolving and build to a drop at bar 33 — warmer in the chorus"},
+            {"kind": "agent", "agent": "claude",
+             "text": "**Bandleader** — Split the room into three parts for bars 29–36:\n"
+                     "- **Bassline** claims @Wavetable#2: sweeping filter cutoff into bar 33.\n"
+                     "- **Rim light** claims @Light#3: proposing a warmer rim + wider bloom on the drop.\n"
+                     "- **Colour** claims @Grade#5: holding steady while you tweak the type."},
+            {"kind": "change", "agent": "claude", "changes": [
+                {"text": "Bassline: @Wavetable#2.a.cutoff 1200 → 4800 (bar 33)", "node": 2, "key": "a.cutoff", "after": "4800"},
+                {"text": "Bassline: @Wavetable#2.a.position 0.25 → 0.68", "node": 2, "key": "a.position", "after": "0.68"}]},
+            {"kind": "agent", "agent": "antigravity",
+             "text": "**Rim light** — Queued a proposal for bar 33: warmer key rim (+18%) and softer bloom threshold so the drop breathes. Hit **Keep** to lock it in."},
+        ],
     }
 
 
@@ -82,6 +95,9 @@ SCENES = {
     "audio": ("audio", "", "", "", 0),
     "changes": ("changes", "", "", "", 0),
     "errors": ("errors", "", "", "", 0),
+    "band-docked": ("band", "", "", "", 0),
+    "band-fullscreen": ("band", "", "", "chatfill", 0),
+    "band-window": ("band", "", "", "chatfloat", 0),
     "queue": ("greeting", "hi|and then make the drums louder with a much longer queued line that has to cut off", "Add to the queue", "", 0),
     # Replying to a message: the quote card in the composer, the log above it ending where the box starts.
     "reply": ("changes", "", "", "", 0),
@@ -167,6 +183,10 @@ def shoot(app, sid, theme, out_dir, timeout):
             env["INFINITE_CHATSHOT_ONBOARD"] = "failed"
         if sid == "reply":
             env["INFINITE_CHATSHOT_REPLY"] = "stopped earlier because reading outside the workspace was blocked and the session restarted."
+        if sid.startswith("band-"):
+            env["INFINITE_CHATSHOT_BAND"] = "1"
+            if sid == "band-window" and not fw:
+                env["INFINITE_CHATSHOT_FLOATW"] = "960"
         if sid in VIEW:
             env["INFINITE_CHATSHOT_VIEW"] = os.path.join(rec, VIEW[sid])
         try:

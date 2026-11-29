@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="212" viewBox="0 0 680 212">
+<rect width="100%" height="100%" fill="#faf9f5"/>
+<text x="20" y="30" font-family="ui-monospace, monospace" font-size="15" font-weight="bold" fill="#18181b">Modular LoRA Frobenius Norms</text>
+<text x="20" y="73" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">sound</text>
+<rect x="260" y="59" width="340" height="20" rx="3" fill="#2563eb"/>
+<text x="608" y="73" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">7.3659</text>
+<text x="20" y="111" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">visual</text>
+<rect x="260" y="97" width="242" height="20" rx="3" fill="#2563eb"/>
+<text x="510" y="111" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">5.2558</text>
+<text x="20" y="149" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">3d</text>
+<rect x="260" y="135" width="339" height="20" rx="3" fill="#2563eb"/>
+<text x="607" y="149" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">7.3563</text>
+<text x="20" y="187" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">graph</text>
+<rect x="260" y="173" width="299" height="20" rx="3" fill="#2563eb"/>
+<text x="567" y="187" font-family="ui-monospace, monospace" font-size="12" fill="#27272a">6.4815</text>
+</svg>

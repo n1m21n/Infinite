@@ -1,0 +1,294 @@
+{
+  "gpu": "Tesla T4",
+  "dtype": "torch.float16",
+  "batch_size": 2,
+  "grad_accum": 8,
+  "models": {
+    "Qwen/Qwen2.5-Coder-1.5B-Instruct": {
+      "status": "ok",
+      "adapters": [
+        {
+          "adapter": "sound",
+          "model_id": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+          "train_examples": 462,
+          "valid_examples": 25,
+          "epochs": 2,
+          "rank": 32,
+          "alpha": 64,
+          "lr": 0.0002,
+          "elapsed_s": 559.7605840870001,
+          "epoch_metrics": [
+            {
+              "epoch": 1,
+              "train_loss": 0.2680571819120137,
+              "val_loss": 0.09701519182841833
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.07086089144273634,
+              "val_loss": 0.08856747159791106
+            }
+          ],
+          "out_dir": "/content/field_coder_work/trained_adapters/Qwen2.5-Coder-1.5B-Instruct/sound"
+        },
+        {
+          "adapter": "visual",
+          "model_id": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+          "train_examples": 190,
+          "valid_examples": 10,
+          "epochs": 2,
+          "rank": 32,
+          "alpha": 64,
+          "lr": 0.0002,
+          "elapsed_s": 222.18496629499987,
+          "epoch_metrics": [
+            {
+              "epoch": 1,
+              "train_loss": 0.5122319897514229,
+              "val_loss": 0.1773748549137075
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.18751902079797889,
+              "val_loss": 0.15106288420044328
+            }
+          ],
+          "out_dir": "/content/field_coder_work/trained_adapters/Qwen2.5-Coder-1.5B-Instruct/visual"
+        },
+        {
+          "adapter": "3d",
+          "model_id": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+          "train_examples": 408,
+          "valid_examples": 22,
+          "epochs": 2,
+          "rank": 32,
+          "alpha": 64,
+          "lr": 0.0002,
+          "elapsed_s": 459.76802124799997,
+          "epoch_metrics": [
+            {
+              "epoch": 1,
+              "train_loss": 0.3559881181344299,
+              "val_loss": 0.011497145029137531
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.10995399753843302,
+              "val_loss": 0.0015432502839301293
+            }
+          ],
+          "out_dir": "/content/field_coder_work/trained_adapters/Qwen2.5-Coder-1.5B-Instruct/3d"
+        },
+        {
+          "adapter": "graph",
+          "model_id": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+          "train_examples": 297,
+          "valid_examples": 16,
+          "epochs": 2,
+          "rank": 32,
+          "alpha": 64,
+          "lr": 0.0002,
+          "elapsed_s": 301.8495241810001,
+          "epoch_metrics": [
+            {
+              "epoch": 1,
+              "train_loss": 0.581318202009737,
+              "val_loss": 0.2781493450707742
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.29448534396434856,
+              "val_loss": 0.24138318596121486
+            }
+          ],
+          "out_dir": "/content/field_coder_work/trained_adapters/Qwen2.5-Coder-1.5B-Instruct/graph"
+        },
+        {
+          "adapter": "unified_sft",
+          "model_id": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+          "train_examples": 1353,
+          "valid_examples": 75,
+          "epochs": 2,
+          "rank": 32,
+          "alpha": 64,
+          "lr": 0.0002,
+          "elapsed_s": 1635.8244345820003,
+          "epoch_metrics": [
+            {
+              "epoch": 1,
+              "train_loss": 0.3328184369840617,
+              "val_loss": 0.12435286088351528
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.12181062124060349,
+              "val_loss": 0.11616042883477233
+            }
+          ],
+          "out_dir": "/content/field_coder_work/trained_adapters/Qwen2.5-Coder-1.5B-Instruct/unified_sft"
+        },
+        {
+          "adapter": "unified_dpo",
+          "model_id": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+          "beta": 0.1,
+          "lr": 2e-05,
+          "epochs": 1,
+          "examples": 650,
+          "elapsed_s": 951.2922437019997,
+          "epoch_metrics": [
+            {
+              "epoch": 1,
+              "dpo_loss": 0.050924261689150506,
+              "reward_margin": 8.072315593751577,
+              "reward_accuracy": 0.9892307692307692
+            }
+          ],
+          "out_dir": "/content/field_coder_work/trained_adapters/Qwen2.5-Coder-1.5B-Instruct/unified_dpo"
+        }
+      ]
+    },
+    "Qwen/Qwen3.5-0.8B": {
+      "status": "ok",
+      "adapters": [
+        {
+          "adapter": "sound",
+          "model_id": "Qwen/Qwen3.5-0.8B",
+          "train_examples": 462,
+          "valid_examples": 25,
+          "epochs": 2,
+          "rank": 32,
+          "alpha": 64,
+          "lr": 0.0002,
+          "elapsed_s": 717.5965241399999,
+          "epoch_metrics": [
+            {
+              "epoch": 1,
+              "train_loss": 0.39859440317075073,
+              "val_loss": 0.12351546015895735
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.07693377199700682,
+              "val_loss": 0.10224381654225387
+            }
+          ],
+          "out_dir": "/content/field_coder_work/trained_adapters/Qwen3.5-0.8B/sound"
+        },
+        {
+          "adapter": "visual",
+          "model_id": "Qwen/Qwen3.5-0.8B",
+          "train_examples": 190,
+          "valid_examples": 10,
+          "epochs": 2,
+          "rank": 32,
+          "alpha": 64,
+          "lr": 0.0002,
+          "elapsed_s": 282.89496932900056,
+          "epoch_metrics": [
+            {
+              "epoch": 1,
+              "train_loss": 0.8275804645136783,
+              "val_loss": 0.19781752580282871
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.2177482099339709,
+              "val_loss": 0.13271920044099542
+            }
+          ],
+          "out_dir": "/content/field_coder_work/trained_adapters/Qwen3.5-0.8B/visual"
+        },
+        {
+          "adapter": "3d",
+          "model_id": "Qwen/Qwen3.5-0.8B",
+          "train_examples": 408,
+          "valid_examples": 22,
+          "epochs": 2,
+          "rank": 32,
+          "alpha": 64,
+          "lr": 0.0002,
+          "elapsed_s": 584.688341518,
+          "epoch_metrics": [
+            {
+              "epoch": 1,
+              "train_loss": 0.4702078277420928,
+              "val_loss": 0.01382121378752479
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.1166479552307732,
+              "val_loss": 0.001465397346297529
+            }
+          ],
+          "out_dir": "/content/field_coder_work/trained_adapters/Qwen3.5-0.8B/3d"
+        },
+        {
+          "adapter": "graph",
+          "model_id": "Qwen/Qwen3.5-0.8B",
+          "train_examples": 297,
+          "valid_examples": 16,
+          "epochs": 2,
+          "rank": 32,
+          "alpha": 64,
+          "lr": 0.0002,
+          "elapsed_s": 388.02090638900063,
+          "epoch_metrics": [
+            {
+              "epoch": 1,
+              "train_loss": 0.8078649222306616,
+              "val_loss": 0.3228872962330627
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.3136413706327482,
+              "val_loss": 0.2735126286867196
+            }
+          ],
+          "out_dir": "/content/field_coder_work/trained_adapters/Qwen3.5-0.8B/graph"
+        },
+        {
+          "adapter": "unified_sft",
+          "model_id": "Qwen/Qwen3.5-0.8B",
+          "train_examples": 1353,
+          "valid_examples": 75,
+          "epochs": 2,
+          "rank": 32,
+          "alpha": 64,
+          "lr": 0.0002,
+          "elapsed_s": 2080.032034641001,
+          "epoch_metrics": [
+            {
+              "epoch": 1,
+              "train_loss": 0.385541943619682,
+              "val_loss": 0.13916547255761214
+            },
+            {
+              "epoch": 2,
+              "train_loss": 0.12881225077630332,
+              "val_loss": 0.12230457636512007
+            }
+          ],
+          "out_dir": "/content/field_coder_work/trained_adapters/Qwen3.5-0.8B/unified_sft"
+        },
+        {
+          "adapter": "unified_dpo",
+          "model_id": "Qwen/Qwen3.5-0.8B",
+          "beta": 0.1,
+          "lr": 2e-05,
+          "epochs": 1,
+          "examples": 650,
+          "elapsed_s": 1853.4507566129996,
+          "epoch_metrics": [
+            {
+              "epoch": 1,
+              "dpo_loss": 0.04188709785730536,
+              "reward_margin": 8.476403862364018,
+              "reward_accuracy": 0.9907692307692307
+            }
+          ],
+          "out_dir": "/content/field_coder_work/trained_adapters/Qwen3.5-0.8B/unified_dpo"
+        }
+      ]
+    }
+  }
+}

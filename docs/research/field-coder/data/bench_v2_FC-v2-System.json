@@ -1,0 +1,951 @@
+{
+  "arm": "FC-v2-System",
+  "model": "mlx-community/Qwen2.5-Coder-1.5B-Instruct-4bit",
+  "n": 40,
+  "compiled_count": 14,
+  "compiled_rate": 0.35,
+  "compiled_wilson_95": [
+    0.2213,
+    0.5049
+  ],
+  "oracle_ok_count": 7,
+  "oracle_ok_rate": 0.175,
+  "oracle_wilson_95": [
+    0.0875,
+    0.3195
+  ],
+  "by_domain": {
+    "sound": {
+      "n": 10,
+      "compiled_count": 5,
+      "compiled_rate": 0.5,
+      "oracle_ok_count": 2,
+      "oracle_ok_rate": 0.2
+    },
+    "visual": {
+      "n": 10,
+      "compiled_count": 4,
+      "compiled_rate": 0.4,
+      "oracle_ok_count": 2,
+      "oracle_ok_rate": 0.2
+    },
+    "3d": {
+      "n": 10,
+      "compiled_count": 4,
+      "compiled_rate": 0.4,
+      "oracle_ok_count": 2,
+      "oracle_ok_rate": 0.2
+    },
+    "graph": {
+      "n": 10,
+      "compiled_count": 1,
+      "compiled_rate": 0.1,
+      "oracle_ok_count": 1,
+      "oracle_ok_rate": 0.1
+    }
+  },
+  "latency_ms": {
+    "ttft": {
+      "mean": 253.14,
+      "median": 160.0,
+      "p25": 146.71,
+      "p75": 193.27,
+      "iqr": 46.57,
+      "p90": 492.05
+    },
+    "gen": {
+      "mean": 22171.14,
+      "median": 17611.18,
+      "p25": 8739.64,
+      "p75": 41063.03,
+      "iqr": 32323.38,
+      "p90": 44380.17
+    },
+    "verify": {
+      "mean": 2916.95,
+      "median": 2453.41,
+      "p25": 1652.54,
+      "p75": 3433.92,
+      "iqr": 1781.39,
+      "p90": 4797.96
+    },
+    "total": {
+      "mean": 25354.13,
+      "median": 21075.49,
+      "p25": 11412.97,
+      "p75": 43406.59,
+      "iqr": 31993.62,
+      "p90": 47768.41
+    }
+  },
+  "peak_rss_mb": 1123.91,
+  "items": [
+    {
+      "id": "bench_v2_sound_01",
+      "arm": "FC-v2-System",
+      "domain": "sound",
+      "kind": "field-synth",
+      "compiled": true,
+      "oracle_ok": false,
+      "ttft_ms": 1091.39,
+      "gen_ms": 8854.19,
+      "verify_ms": 2161.18,
+      "total_ms": 12132.06,
+      "repairs": 0,
+      "tokens_out": 368,
+      "error_codes": [],
+      "error_summary": "",
+      "perceptual_reward": 0.3731,
+      "reward_flags": [
+        "audio_clipping(peak_db=2.64)"
+      ]
+    },
+    {
+      "id": "bench_v2_sound_02",
+      "arm": "FC-v2-System",
+      "domain": "sound",
+      "kind": "field-synth",
+      "compiled": true,
+      "oracle_ok": false,
+      "ttft_ms": 136.87,
+      "gen_ms": 11530.27,
+      "verify_ms": 3026.07,
+      "total_ms": 14696.24,
+      "repairs": 0,
+      "tokens_out": 487,
+      "error_codes": [],
+      "error_summary": "",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "audio_clipping(peak_db=12.04)",
+        "dc_or_wall_of_sound(crest_db=0.24)"
+      ]
+    },
+    {
+      "id": "bench_v2_sound_03",
+      "arm": "FC-v2-System",
+      "domain": "sound",
+      "kind": "field-synth",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 228.89,
+      "gen_ms": 39564.75,
+      "verify_ms": 3054.67,
+      "total_ms": 42855.49,
+      "repairs": 2,
+      "tokens_out": 1625,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Synth node 2: its Field code does not compile: used before assignment: 'a1' at line 17, col 12",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_sound_04",
+      "arm": "FC-v2-System",
+      "domain": "sound",
+      "kind": "field-synth",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 176.87,
+      "gen_ms": 4355.81,
+      "verify_ms": 954.48,
+      "total_ms": 5488.52,
+      "repairs": 0,
+      "tokens_out": 212,
+      "error_codes": [],
+      "error_summary": "",
+      "perceptual_reward": 1.0,
+      "reward_flags": []
+    },
+    {
+      "id": "bench_v2_sound_05",
+      "arm": "FC-v2-System",
+      "domain": "sound",
+      "kind": "field-synth",
+      "compiled": true,
+      "oracle_ok": false,
+      "ttft_ms": 147.31,
+      "gen_ms": 6490.58,
+      "verify_ms": 1936.39,
+      "total_ms": 8576.76,
+      "repairs": 0,
+      "tokens_out": 276,
+      "error_codes": [],
+      "error_summary": "",
+      "perceptual_reward": 0.4,
+      "reward_flags": [
+        "audio_clipping(peak_db=1.22)"
+      ]
+    },
+    {
+      "id": "bench_v2_sound_06",
+      "arm": "FC-v2-System",
+      "domain": "sound",
+      "kind": "field-effect",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 136.14,
+      "gen_ms": 27946.48,
+      "verify_ms": 4270.94,
+      "total_ms": 32361.91,
+      "repairs": 2,
+      "tokens_out": 1136,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Effect node 3: its Field code does not compile: delay length must be a compile-time constant integer literal at line 14, col 16",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_sound_07",
+      "arm": "FC-v2-System",
+      "domain": "sound",
+      "kind": "field-effect",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 170.26,
+      "gen_ms": 43124.76,
+      "verify_ms": 4317.89,
+      "total_ms": 47619.93,
+      "repairs": 2,
+      "tokens_out": 1681,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Effect node 3: its Field code does not compile: expected ']' after index expression at line 11, col 26",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_sound_08",
+      "arm": "FC-v2-System",
+      "domain": "sound",
+      "kind": "field-notes",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 178.15,
+      "gen_ms": 1682.36,
+      "verify_ms": 1898.71,
+      "total_ms": 3760.45,
+      "repairs": 0,
+      "tokens_out": 82,
+      "error_codes": [],
+      "error_summary": "",
+      "perceptual_reward": 0.98,
+      "reward_flags": []
+    },
+    {
+      "id": "bench_v2_sound_09",
+      "arm": "FC-v2-System",
+      "domain": "sound",
+      "kind": "equation",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 190.47,
+      "gen_ms": 3779.32,
+      "verify_ms": 1906.43,
+      "total_ms": 5880.95,
+      "repairs": 2,
+      "tokens_out": 118,
+      "error_codes": [
+        "E_FORMULA_COMPILE"
+      ],
+      "error_summary": "Equation Synth node 2: its formula does not compile: unknown function 'chebyshev1'",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_sound_10",
+      "arm": "FC-v2-System",
+      "domain": "sound",
+      "kind": "inf",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 165.38,
+      "gen_ms": 24281.85,
+      "verify_ms": 1870.56,
+      "total_ms": 26364.21,
+      "repairs": 2,
+      "tokens_out": 953,
+      "error_codes": [
+        "E_LOAD"
+      ],
+      "error_summary": "not an Infinite patch",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_visual_01",
+      "arm": "FC-v2-System",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "compiled": true,
+      "oracle_ok": false,
+      "ttft_ms": 869.03,
+      "gen_ms": 10012.46,
+      "verify_ms": 2546.26,
+      "total_ms": 13430.63,
+      "repairs": 0,
+      "tokens_out": 456,
+      "error_codes": [],
+      "error_summary": "",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "black_or_blown_frame(mean_luma=0.0029)",
+        "flat_frame(luma_range=0.0118)"
+      ]
+    },
+    {
+      "id": "bench_v2_visual_02",
+      "arm": "FC-v2-System",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 161.15,
+      "gen_ms": 21515.51,
+      "verify_ms": 1744.21,
+      "total_ms": 23426.8,
+      "repairs": 2,
+      "tokens_out": 962,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "FieldPixel node 1: its Field code does not compile: line 6, col 38: unknown function 'random'",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_visual_03",
+      "arm": "FC-v2-System",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 128.46,
+      "gen_ms": 7401.17,
+      "verify_ms": 1420.09,
+      "total_ms": 8952.0,
+      "repairs": 0,
+      "tokens_out": 389,
+      "error_codes": [],
+      "error_summary": "",
+      "perceptual_reward": 0.8691,
+      "reward_flags": []
+    },
+    {
+      "id": "bench_v2_visual_04",
+      "arm": "FC-v2-System",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 132.06,
+      "gen_ms": 17698.35,
+      "verify_ms": 1644.3,
+      "total_ms": 19481.76,
+      "repairs": 2,
+      "tokens_out": 789,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "FieldPixel node 1: its Field code does not compile: line 4, col 30: 'p' is a float; '.x' needs a vec2, vec3 or vec4",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_visual_05",
+      "arm": "FC-v2-System",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "compiled": true,
+      "oracle_ok": false,
+      "ttft_ms": 133.33,
+      "gen_ms": 10478.48,
+      "verify_ms": 1655.28,
+      "total_ms": 12269.42,
+      "repairs": 0,
+      "tokens_out": 504,
+      "error_codes": [],
+      "error_summary": "",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "black_or_blown_frame(mean_luma=0.0000)",
+        "flat_frame(luma_range=0.0000)"
+      ]
+    },
+    {
+      "id": "bench_v2_visual_06",
+      "arm": "FC-v2-System",
+      "domain": "visual",
+      "kind": "sketch",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 160.33,
+      "gen_ms": 17524.01,
+      "verify_ms": 1432.05,
+      "total_ms": 19118.65,
+      "repairs": 0,
+      "tokens_out": 920,
+      "error_codes": [],
+      "error_summary": "",
+      "perceptual_reward": 0.767,
+      "reward_flags": []
+    },
+    {
+      "id": "bench_v2_visual_07",
+      "arm": "FC-v2-System",
+      "domain": "visual",
+      "kind": "sketch",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 124.03,
+      "gen_ms": 41126.01,
+      "verify_ms": 2827.32,
+      "total_ms": 44084.72,
+      "repairs": 2,
+      "tokens_out": 1819,
+      "error_codes": [
+        "E_SKETCH_COMPILE"
+      ],
+      "error_summary": "Sketch node 1: its script does not compile: line 31: SyntaxError: unexpected token in expression: ''",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_visual_08",
+      "arm": "FC-v2-System",
+      "domain": "visual",
+      "kind": "formula",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 158.88,
+      "gen_ms": 25357.31,
+      "verify_ms": 1995.26,
+      "total_ms": 27517.98,
+      "repairs": 2,
+      "tokens_out": 1109,
+      "error_codes": [
+        "E_FORMULA_COMPILE"
+      ],
+      "error_summary": "Formula node 1: its formula does not compile: shader error: ERROR: 0:21: 'float' : syntax error: syntax error",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_visual_09",
+      "arm": "FC-v2-System",
+      "domain": "visual",
+      "kind": "shadertoy",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 159.68,
+      "gen_ms": 44288.84,
+      "verify_ms": 2601.6,
+      "total_ms": 47057.01,
+      "repairs": 2,
+      "tokens_out": 1968,
+      "error_codes": [
+        "E_GLSL_COMPILE"
+      ],
+      "error_summary": "Shadertoy node 1: its shader does not compile: shader error: ERROR: Image line 1: 'param' : syntax error: syntax error",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_visual_10",
+      "arm": "FC-v2-System",
+      "domain": "visual",
+      "kind": "field-pixel",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 166.52,
+      "gen_ms": 42316.16,
+      "verify_ms": 2360.57,
+      "total_ms": 44850.38,
+      "repairs": 2,
+      "tokens_out": 1901,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "FieldPixel node 1: its Field code does not compile: line 12, col 7: expected ')'",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_3d_01",
+      "arm": "FC-v2-System",
+      "domain": "3d",
+      "kind": "field-primitive",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 746.63,
+      "gen_ms": 3581.73,
+      "verify_ms": 7661.86,
+      "total_ms": 11991.22,
+      "repairs": 0,
+      "tokens_out": 193,
+      "error_codes": [],
+      "error_summary": "",
+      "perceptual_reward": 0.9635,
+      "reward_flags": []
+    },
+    {
+      "id": "bench_v2_3d_02",
+      "arm": "FC-v2-System",
+      "domain": "3d",
+      "kind": "field-primitive",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 393.8,
+      "gen_ms": 20078.87,
+      "verify_ms": 4713.01,
+      "total_ms": 25191.45,
+      "repairs": 2,
+      "tokens_out": 894,
+      "error_codes": [
+        "E_FIELD_COMPILE"
+      ],
+      "error_summary": "Field Primitive node 1: its Field code does not compile: 'count' is a reserved word of the element domain at line 1, col 1",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_3d_03",
+      "arm": "FC-v2-System",
+      "domain": "3d",
+      "kind": "field-primitive",
+      "compiled": true,
+      "oracle_ok": false,
+      "ttft_ms": 141.01,
+      "gen_ms": 9423.31,
+      "verify_ms": 13102.4,
+      "total_ms": 22669.21,
+      "repairs": 0,
+      "tokens_out": 425,
+      "error_codes": [],
+      "error_summary": "",
+      "perceptual_reward": 0.301,
+      "reward_flags": [
+        "black_or_blown_frame(mean_luma=0.0494)"
+      ]
+    },
+    {
+      "id": "bench_v2_3d_04",
+      "arm": "FC-v2-System",
+      "domain": "3d",
+      "kind": "field-modifier",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 357.24,
+      "gen_ms": 3757.43,
+      "verify_ms": 5562.47,
+      "total_ms": 9678.24,
+      "repairs": 0,
+      "tokens_out": 203,
+      "error_codes": [],
+      "error_summary": "",
+      "perceptual_reward": 0.8165,
+      "reward_flags": []
+    },
+    {
+      "id": "bench_v2_3d_05",
+      "arm": "FC-v2-System",
+      "domain": "3d",
+      "kind": "field-modifier",
+      "compiled": true,
+      "oracle_ok": false,
+      "ttft_ms": 234.55,
+      "gen_ms": 2015.63,
+      "verify_ms": 6861.99,
+      "total_ms": 9113.23,
+      "repairs": 0,
+      "tokens_out": 110,
+      "error_codes": [],
+      "error_summary": "",
+      "perceptual_reward": 0.7127,
+      "reward_flags": []
+    },
+    {
+      "id": "bench_v2_3d_06",
+      "arm": "FC-v2-System",
+      "domain": "3d",
+      "kind": "sketch3d",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 157.46,
+      "gen_ms": 45849.5,
+      "verify_ms": 4681.26,
+      "total_ms": 50701.57,
+      "repairs": 2,
+      "tokens_out": 1893,
+      "error_codes": [
+        "E_SKETCH_COMPILE"
+      ],
+      "error_summary": "Sketch 3D node 1: its script does not compile: line 1: SyntaxError: expecting ';'",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_3d_07",
+      "arm": "FC-v2-System",
+      "domain": "3d",
+      "kind": "sketch3d",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 151.83,
+      "gen_ms": 46538.61,
+      "verify_ms": 2809.6,
+      "total_ms": 49506.72,
+      "repairs": 2,
+      "tokens_out": 2048,
+      "error_codes": [
+        "E_SKETCH_COMPILE"
+      ],
+      "error_summary": "Sketch 3D node 1: its script does not compile: line 1: SyntaxError: expecting ';'",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_3d_08",
+      "arm": "FC-v2-System",
+      "domain": "3d",
+      "kind": "sketch3d",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 184.48,
+      "gen_ms": 45202.13,
+      "verify_ms": 3710.44,
+      "total_ms": 49104.76,
+      "repairs": 2,
+      "tokens_out": 1956,
+      "error_codes": [
+        "E_SKETCH_COMPILE"
+      ],
+      "error_summary": "Sketch 3D node 1: its script does not compile: line 1: SyntaxError: expecting ';'",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_3d_09",
+      "arm": "FC-v2-System",
+      "domain": "3d",
+      "kind": "inf",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 463.76,
+      "gen_ms": 42919.87,
+      "verify_ms": 3381.65,
+      "total_ms": 46785.86,
+      "repairs": 2,
+      "tokens_out": 1826,
+      "error_codes": [
+        "E_LOAD"
+      ],
+      "error_summary": "not an Infinite patch",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_3d_10",
+      "arm": "FC-v2-System",
+      "domain": "3d",
+      "kind": "sketch3d",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 157.71,
+      "gen_ms": 45937.11,
+      "verify_ms": 3239.43,
+      "total_ms": 49340.44,
+      "repairs": 2,
+      "tokens_out": 2048,
+      "error_codes": [
+        "E_SKETCH_COMPILE"
+      ],
+      "error_summary": "Sketch 3D node 1: its script does not compile: line 1: SyntaxError: expecting ';'",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_graph_01",
+      "arm": "FC-v2-System",
+      "domain": "graph",
+      "kind": "inf",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 889.47,
+      "gen_ms": 16692.49,
+      "verify_ms": 1611.85,
+      "total_ms": 19223.4,
+      "repairs": 2,
+      "tokens_out": 725,
+      "error_codes": [
+        "E_UNKNOWN_TYPE",
+        "E_KIND_MISMATCH"
+      ],
+      "error_summary": "unknown node type 'Envelope Follower'",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_graph_02",
+      "arm": "FC-v2-System",
+      "domain": "graph",
+      "kind": "inf",
+      "compiled": true,
+      "oracle_ok": true,
+      "ttft_ms": 154.07,
+      "gen_ms": 2285.68,
+      "verify_ms": 948.02,
+      "total_ms": 3389.25,
+      "repairs": 0,
+      "tokens_out": 124,
+      "error_codes": [],
+      "error_summary": "",
+      "perceptual_reward": 0.796,
+      "reward_flags": []
+    },
+    {
+      "id": "bench_v2_graph_03",
+      "arm": "FC-v2-System",
+      "domain": "graph",
+      "kind": "inf",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 158.59,
+      "gen_ms": 41042.03,
+      "verify_ms": 1964.29,
+      "total_ms": 43180.55,
+      "repairs": 2,
+      "tokens_out": 1790,
+      "error_codes": [
+        "E_LOAD"
+      ],
+      "error_summary": "patch contains no nodes",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_graph_04",
+      "arm": "FC-v2-System",
+      "domain": "graph",
+      "kind": "inf",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 182.16,
+      "gen_ms": 17316.11,
+      "verify_ms": 1500.76,
+      "total_ms": 19012.68,
+      "repairs": 2,
+      "tokens_out": 753,
+      "error_codes": [
+        "E_BAD_REF"
+      ],
+      "error_summary": "no node has the id 'volume'",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_graph_05",
+      "arm": "FC-v2-System",
+      "domain": "graph",
+      "kind": "inf",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 155.13,
+      "gen_ms": 28047.05,
+      "verify_ms": 3021.64,
+      "total_ms": 31254.52,
+      "repairs": 2,
+      "tokens_out": 1248,
+      "error_codes": [
+        "E_BAD_VALUE"
+      ],
+      "error_summary": "'regularPolygon' is not an option of shapeType",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_graph_06",
+      "arm": "FC-v2-System",
+      "domain": "graph",
+      "kind": "propose",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 201.69,
+      "gen_ms": 12056.02,
+      "verify_ms": 0.09,
+      "total_ms": 12269.16,
+      "repairs": 2,
+      "tokens_out": 492,
+      "error_codes": [
+        "E_JSON"
+      ],
+      "error_summary": "Invalid propose JSON: Expecting value: line 1 column 1 (char 0)",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_graph_07",
+      "arm": "FC-v2-System",
+      "domain": "graph",
+      "kind": "propose",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 141.19,
+      "gen_ms": 8785.95,
+      "verify_ms": 0.05,
+      "total_ms": 8939.63,
+      "repairs": 2,
+      "tokens_out": 345,
+      "error_codes": [
+        "E_JSON"
+      ],
+      "error_summary": "Invalid propose JSON: Expecting value: line 1 column 1 (char 0)",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_graph_08",
+      "arm": "FC-v2-System",
+      "domain": "graph",
+      "kind": "propose",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 144.9,
+      "gen_ms": 8600.72,
+      "verify_ms": 0.03,
+      "total_ms": 8755.02,
+      "repairs": 2,
+      "tokens_out": 342,
+      "error_codes": [
+        "E_JSON"
+      ],
+      "error_summary": "Invalid propose JSON: Expecting value: line 1 column 1 (char 0)",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_graph_09",
+      "arm": "FC-v2-System",
+      "domain": "graph",
+      "kind": "inf",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 140.91,
+      "gen_ms": 36219.7,
+      "verify_ms": 2692.25,
+      "total_ms": 39147.9,
+      "repairs": 2,
+      "tokens_out": 1522,
+      "error_codes": [
+        "E_BAD_REF",
+        "E_BAD_REF",
+        "E_BAD_REF"
+      ],
+      "error_summary": "no node has the id 'Processing'",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    },
+    {
+      "id": "bench_v2_graph_10",
+      "arm": "FC-v2-System",
+      "domain": "graph",
+      "kind": "inf",
+      "compiled": false,
+      "oracle_ok": false,
+      "ttft_ms": 153.9,
+      "gen_ms": 41166.94,
+      "verify_ms": 3590.74,
+      "total_ms": 44984.65,
+      "repairs": 2,
+      "tokens_out": 1773,
+      "error_codes": [
+        "E_UNKNOWN_TYPE",
+        "E_UNKNOWN_TYPE",
+        "E_UNKNOWN_TYPE"
+      ],
+      "error_summary": "unknown node type 'Audio Synths'",
+      "perceptual_reward": 0.0,
+      "reward_flags": [
+        "compile_failed"
+      ]
+    }
+  ],
+  "attribution": {
+    "creator": "Naman Soni (n1m21n)",
+    "credit_line": "Infinite, by Naman Soni (n1m21n), https://infinitedevices.org",
+    "url": "https://infinitedevices.org"
+  },
+  "mean_perceptual_reward": 0.1995,
+  "bench_version": "bench_v2_spec",
+  "comparison_vs_baseline": {
+    "baseline": "S0-1.5B",
+    "n_paired": 40,
+    "compiled_diff": 0.325,
+    "compiled_bootstrap_95": [
+      0.175,
+      0.475
+    ],
+    "compiled_mcnemar_p": 0.00024414062500000016,
+    "oracle_diff": 0.15,
+    "oracle_bootstrap_95": [
+      0.025,
+      0.3
+    ],
+    "oracle_mcnemar_p": 0.07031250000000003
+  }
+}

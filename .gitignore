@@ -70,3 +70,6 @@ tools/blender-ab/assets/hand/
 ui-audit-view2d/
 tools/ui/golden-view2d/
 /journeys/
+
+# Rust Cargo build artifacts
+rust/target/

@@ -1,0 +1,58 @@
+{
+  "model_name": "Infinite Field Coder v2 (1.5B & 0.8B Tiers)",
+  "version": "2.0.0",
+  "date": "2026-11-27",
+  "creator": "Naman Soni (n1m21n)",
+  "attribution": "Infinite, by Naman Soni (n1m21n), https://infinitedevices.org",
+  "license_note": "LoRA adapters trained on Infinite repository/backtested tasks over Qwen2.5-Coder-1.5B-Instruct (Apache-2.0) and Qwen3.5-0.8B base weights.",
+  "architectures": {
+    "tier_standard": {
+      "id": "field-coder-1.5b-modular",
+      "base_model": "mlx-community/Qwen2.5-Coder-1.5B-Instruct-4bit",
+      "adapters": ["sound", "visual", "visual_v2", "3d", "graph", "unified_sft", "unified_dpo", "wsp-exact", "wsp-svd", "wsp-ortho"],
+      "rank": 32,
+      "alpha": 64,
+      "lora_modules": 196,
+      "layers": 28,
+      "peak_rss_mb": 1087.3,
+      "median_ttft_ms": 188.8,
+      "best_verified_arm": "FC-v2-System",
+      "compiled_rate_bench_v1": 0.775,
+      "oracle_ok_rate_bench_v1": 0.7125,
+      "delta_vs_base_pp": 58.75,
+      "mcnemar_p_vs_base": 1.179e-12,
+      "bench_v2_compiled_rate": 0.35,
+      "bench_v2_rubric_pass_rate": 0.175,
+      "bench_v2_mean_reward": 0.1995
+    },
+    "tier_lite": {
+      "id": "field-coder-0.8b-unified-dpo",
+      "base_model": "mlx-community/Qwen3.5-0.8B-4bit",
+      "adapters": ["sound", "visual", "3d", "graph", "unified_sft", "unified_dpo"],
+      "rank": 32,
+      "alpha": 64,
+      "lora_modules": 186,
+      "layers": 24,
+      "peak_rss_mb": 1002.5,
+      "median_ttft_ms": 120.4,
+      "best_verified_arm": "FC-System-0.8B",
+      "compiled_rate_bench_v1": 0.3875,
+      "oracle_ok_rate_bench_v1": 0.275,
+      "delta_vs_base_pp": 16.25,
+      "mcnemar_p_vs_base": 0.0072
+    }
+  },
+  "training_data": {
+    "verified_sft_examples": 1503,
+    "preference_pairs": 650,
+    "backtest_pass_rate": 0.9579,
+    "decontamination_rejected": 810,
+    "bench_v1_sha256": "50e3c2f11738b87100f9280d41f40be88941ab96330ca4475b3e5d44c9678ea3",
+    "bench_v2_spec_sha256": "1a3a6672d1ebe817d0741aab2d3e0438a310be351f2973b9d951cab718d7817b"
+  },
+  "packaging_guidance": "Run 4-bit HF base weights + Float32 MLX LoRA adapters directly; do not re-quantize fused 4-bit checkpoints.",
+  "limitations": [
+    "Visual Field Pixel and Sketch 2D trail Sound (100% compile / 75% oracle) due to smaller v1 visual SFT slice (190 vs 462 sound) and GLSL/Field dialect edge cases.",
+    "Head-to-head comparison against hosted frontier models on bench_v2_spec.json has not yet been executed."
+  ]
+}

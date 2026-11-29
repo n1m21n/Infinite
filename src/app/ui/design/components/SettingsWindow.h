@@ -32,6 +32,9 @@ namespace SettingsWindow
    inline void Close(const std::string& key) { Opens().erase(key); }
    inline void CloseAll() { Opens().clear(); }
 
+   // Frames after opening in which the window may still move up to fit (its height is fitted over the first frames).
+   constexpr int kSettleFrames = 3;
+
    // The window's content width: the compact strip (tokens.json "compact").
    inline float Width() { return UiDensity::kPopoverW; }
    // `cols` strips side by side, one control gap apart (a long form laid out as a grid).
@@ -66,6 +69,21 @@ namespace SettingsWindow
       bool ran = false;
       if (FloatingWindow::Begin(id.c_str(), &open, spec))
       {
+         // It opens at the header's height, so a card low on the screen (the 2D View docked at the bottom) would put
+         // its last rows off the screen. Until the fitted height settles, it moves up to stay whole (never above the
+         // work area); after that it stays where it is, or where it was dragged.
+         static std::map<std::string, int> settle;
+         int& left = settle[key];
+         if (ImGui::IsWindowAppearing())
+            left = kSettleFrames;
+         if (left > 0)
+         {
+            left--;
+            const float bottom = vp->WorkPos.y + vp->WorkSize.y;
+            const ImVec2 p = ImGui::GetWindowPos(), sz = ImGui::GetWindowSize();
+            if (p.y + sz.y > bottom)
+               ImGui::SetWindowPos(ImVec2(p.x, std::max(vp->WorkPos.y, bottom - sz.y)));
+         }
          body();
          ran = true;
       }

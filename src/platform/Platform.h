@@ -218,6 +218,13 @@ namespace Platform
    // Patch files. Save returns the chosen path, or "" if cancelled.
    std::string OpenPatchDialog();
    std::string SavePatchDialog(const std::string& suggestedName);
+   // Main thread, around a dialog run on a worker thread (Linux: the helper process must
+   // see the host environment, and the worker must not change it). No-op elsewhere.
+#if defined(__linux__)
+   void HoldHostEnvironment(bool hold);
+#else
+   inline void HoldHostEnvironment(bool) {}
+#endif
 
    // .field device files (and legacy .infdev). Same contract as the patch
    // dialogs above - Save returns the chosen path, or "" if cancelled.

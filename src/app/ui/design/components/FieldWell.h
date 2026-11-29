@@ -3,6 +3,7 @@
 #include <string>
 #include "app/ui/design/TokenColors.h"
 #include <algorithm>
+#include <cmath>
 #include "app/ui/design/UiAnim.h"
 #include <type_traits>
 #include "imgui_internal.h"
@@ -148,7 +149,9 @@ namespace FieldWell
       {
          char vb[64];
          ImGui::DataTypeFormatString(vb, sizeof vb, dt, v, fmt);
-         UiAudit::NoteSlider(id, hi != lo ? (float)(*v - lo) / (float)(hi - lo) : 0.0f, mn, mx, ImGui::CalcTextSize(vb).x);
+         // One shown step as a fraction of the range: the value rounds to the format's precision.
+         const float step = hi != lo ? std::pow(10.0f, std::is_same<T, int>::value ? 0.0f : -(float)ImParseFormatPrecision(fmt, 3)) / std::fabs((float)(hi - lo)) : 0.0f;
+         UiAudit::NoteSlider(id, hi != lo ? (float)(*v - lo) / (float)(hi - lo) : 0.0f, mn, mx, ImGui::CalcTextSize(vb).x, step);
       }
       if (typing)
          ImGui::PopStyleColor(2);

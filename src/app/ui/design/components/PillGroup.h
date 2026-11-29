@@ -8,6 +8,7 @@
 #include "app/ui/design/UiAnim.h"
 #include "app/ui/design/UiInteract.h"
 #include "app/ui/design/UiType.h"
+#include "app/selftest/UiAudit.h"
 #include <string>
 
 namespace PillGroup
@@ -46,6 +47,8 @@ namespace PillGroup
          const UiLayout::Rect cr = UiLayout::Snap(rects[static_cast<size_t>(i)]);
          const UiInteract::State s = UiInteract::Item(segs[i].key, cr, UiInteract::Role::Tab, segs[i].label,
                                                       true, i == selected ? "selected" : nullptr);
+         if (i == selected)
+            UiAudit::NoteOn();   // the chosen segment: a click on it rightly changes nothing
          const float hv = UiAnim::Hover(s.id, s.hovered && i != selected, tok::motion_hover_in, tok::motion_hover_out);
          if (hv > 0.001f)
             dl->AddRectFilled(ImVec2(cr.x, cr.y), ImVec2(cr.Right(), cr.Bottom()),

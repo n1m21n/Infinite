@@ -6035,7 +6035,8 @@ extern float gTerminalHeight;
 extern float gTerminalWidth;
 extern int gTerminalDock; // 0 bottom, 1 right, 2 left, 3 top
 extern bool gTerminalFloating;   // the panel (chat or terminal) floats in its own movable, resizable window
-inline bool TerminalDocked() { return gTerminalOpen && !gTerminalFloating; }
+extern bool gTerminalFill;       // the panel fills the main canvas area (fullscreen inside the app; Esc leaves)
+inline bool TerminalDocked() { return gTerminalOpen && !gTerminalFloating && !gTerminalFill; }
 void DrawTerminalFloating();
 extern float gTerminalFontSize;
 extern bool gTerminalFocus; // the terminal has the keyboard
@@ -6312,6 +6313,10 @@ std::string BundledResourcePath(const char* relPath);
 void SetWindowIcon(GLFWwindow* window);
 
 void SavePatchInteractive(bool forceDialog);
+// Linux: the Save dialog runs on a worker; true while it is open. PollSaveDialog (once a frame)
+// writes the patch when it answers. Always false on macOS and Windows.
+bool SaveDialogPending();
+void PollSaveDialog();
 // FILE > Save with media: copies the files the patch reads next to it (MediaCollect).
 bool SavePatchWithMediaTo(const std::string& path, std::string& report);
 void SavePatchWithMediaInteractive();

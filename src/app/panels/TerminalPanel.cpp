@@ -701,10 +701,12 @@ namespace
       {
          static const char* kDocks[] = { I18N_KEY("Terminal at Bottom"), I18N_KEY("Terminal at Right"), I18N_KEY("Terminal at Left"), I18N_KEY("Terminal at Top") };
          for (int i = 0; i < 4; ++i)
-            if (MenuParts::Item(L(kDocks[i]), nullptr, !gTerminalFloating && gTerminalDock == i))
-               gTerminalDock = i, gTerminalFloating = false;
+            if (MenuParts::Item(L(kDocks[i]), nullptr, !gTerminalFloating && !gTerminalFill && gTerminalDock == i))
+               gTerminalDock = i, gTerminalFloating = false, gTerminalFill = false;
+         if (MenuParts::Item(L("Fullscreen"), nullptr, gTerminalFill))
+            gTerminalFill = true, gTerminalFloating = false;
          if (MenuParts::Item(L("Floating Window"), nullptr, gTerminalFloating))
-            gTerminalFloating = true;
+            gTerminalFloating = true, gTerminalFill = false;
          ImGui::EndMenu();
       }
       MenuParts::Separator();
@@ -1106,19 +1108,25 @@ void TerminalLoadFonts(float bakedPx)
 
 void DrawTerminalDocked(const char* id, const ImVec2& size)
 {
-   const float kGrip = PanelFrame::kGap;
+   const bool fill = gTerminalFill && !gTerminalFloating;
+   const float kGrip = fill ? 0.0f : PanelFrame::kGap;
    const int dock = gTerminalDock;
-   const bool vertical = dock == 1 || dock == 2;  // the grip is a column
-   const bool gripFirst = dock == 0 || dock == 1; // the canvas is above or to the left
+   const bool vertical = !fill && (dock == 1 || dock == 2);  // the grip is a column
+   const bool gripFirst = !fill && (dock == 0 || dock == 1); // the canvas is above or to the left
    ImGui::BeginChild(id, size, false);
    gTerminalRectMin = ImGui::GetWindowPos();
    gTerminalRectMax = ImVec2(gTerminalRectMin.x + ImGui::GetWindowSize().x, gTerminalRectMin.y + ImGui::GetWindowSize().y);
    // A click anywhere else gives the keys back to the app.
    if (gTerminalFocus && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !ImGui::IsMouseHoveringRect(gTerminalRectMin, gTerminalRectMax, false))
       gTerminalFocus = false;
+   if (fill && !ImGui::IsAnyItemActive() && !ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId) &&
+       Keymap::Cancel(false))
+      gTerminalFill = false;
    const ImVec2 inner = Ui::Avail();
    auto grip = [&]()
    {
+      if (fill)
+         return;
       UiInteract::Hit("##terminalgrip", vertical ? ImVec2(kGrip, std::max(1.0f, inner.y)) : ImVec2(std::max(1.0f, inner.x), kGrip));
       DrawPanelSeam(vertical, gripFirst);
       if (ImGui::IsItemHovered() || ImGui::IsItemActive())
@@ -1144,16 +1152,18 @@ void DrawTerminalDocked(const char* id, const ImVec2& size)
          FormParts::Inline();
    }
    const ImVec2 gap = ImGui::GetStyle().ItemSpacing;
-   const ImVec2 cardSize = vertical ? ImVec2(std::max(1.0f, inner.x - kGrip - gap.x), std::max(1.0f, inner.y))
-                                    : ImVec2(std::max(1.0f, inner.x), std::max(1.0f, inner.y - kGrip - gap.y));
+   const ImVec2 cardSize = fill ? ImVec2(std::max(1.0f, inner.x), std::max(1.0f, inner.y))
+                                : (vertical ? ImVec2(std::max(1.0f, inner.x - kGrip - gap.x), std::max(1.0f, inner.y))
+                                            : ImVec2(std::max(1.0f, inner.x), std::max(1.0f, inner.y - kGrip - gap.y)));
    PanelFrame::Insets in;
-   switch (dock)  // the grip side needs no inset of its own
-   {
-      case 0: in.t = 0.0f; break;
-      case 1: in.l = 0.0f; break;
-      case 2: in.r = 0.0f; break;
-      default: in.b = 0.0f; break;
-   }
+   if (!fill)
+      switch (dock)  // the grip side needs no inset of its own
+      {
+         case 0: in.t = 0.0f; break;
+         case 1: in.l = 0.0f; break;
+         case 2: in.r = 0.0f; break;
+         default: in.b = 0.0f; break;
+      }
    PushDockedPanelStyle(/*isChild=*/true);
    PanelFrame::BeginCard("##terminalcontent", cardSize, in);
    PopDockedPanelStyle();
@@ -1180,15 +1190,19 @@ void DrawTerminalDocked(const char* id, const ImVec2& size)
 void DrawTerminalFloating()
 {
    const ImGuiViewport* vp = ImGui::GetMainViewport();
-   ImGui::SetNextWindowSize(ImVec2(tok::terminal_window_w, std::min(tok::terminal_floating_max, vp->WorkSize.y - tok::terminal_floating_span)), ImGuiCond_FirstUseEver);
+   float winW = tok::terminal_window_w;
+   const float winH = std::min(tok::terminal_floating_max, vp->WorkSize.y - tok::terminal_floating_span);
    // Review shots (tools/chat-shots --float-width): hold the window at one width.
    static const char* shotW = std::getenv("INFINITE_CHATSHOT_FLOATW");
    if (shotW != nullptr)
-      ImGui::SetNextWindowSize(ImVec2(std::max(kMinWidth, (float)std::atof(shotW)), std::min(tok::terminal_floating_max, vp->WorkSize.y - tok::terminal_floating_span)), ImGuiCond_Always);
-   // A workspace window: the terminal keeps Esc for the shell, and draws its own inset.
+      winW = std::min(vp->WorkSize.x - tok::terminal_floating_side_span, std::max(kMinWidth, (float)std::atof(shotW)));
+   ImGui::SetNextWindowSize(ImVec2(winW, winH), shotW != nullptr ? ImGuiCond_Always : ImGuiCond_FirstUseEver);
+   // A workspace window: the terminal keeps Esc for the shell, and draws its own inset. A wide one (the Flow
+   // canvas) opens centred; a narrow one sits at the right edge, clear of the inspector.
    FloatingWindow::Spec spec;
-   spec.center = false;
-   spec.pos = ImVec2(vp->WorkPos.x + vp->WorkSize.x - tok::terminal_floating_x, vp->WorkPos.y + tok::terminal_floating_y);
+   spec.center = winW > tok::terminal_floating_center_w;
+   spec.pos = ImVec2(std::max(vp->WorkPos.x + tok::terminal_floating_left_min, vp->WorkPos.x + vp->WorkSize.x - winW - tok::terminal_floating_right),
+                     vp->WorkPos.y + tok::terminal_floating_y);
    spec.minSize = ImVec2(kMinWidth, kMinHeight);
    spec.flags = ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse;
    spec.pad = false;

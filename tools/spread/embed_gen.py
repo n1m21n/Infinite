@@ -29,13 +29,14 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   <meta name="theme-color" content="#151930">
   <title>{TITLE}: audio-reactive visual | Infinite</title>
   <meta name="description" content="{TITLE}: an interactive audio-reactive WebGL visualizer. Free to embed, made in Infinite by Naman Soni.">
-  <link rel="canonical" href="https://infinitedevices.org/embeds/">
+  <link rel="canonical" href="https://infinitedevices.org/embeds/{SLUG}.html">
+  <meta property="og:url" content="https://infinitedevices.org/embeds/{SLUG}.html">
   <meta property="og:type" content="website">
   <meta property="og:title" content="{TITLE}: audio-reactive visual">
   <meta property="og:description" content="{TITLE}: an interactive audio-reactive WebGL visualizer. Free to embed, made in Infinite by Naman Soni.">
-  <meta property="og:image" content="https://infinitedevices.org/assets/og-image.jpg">
+  <meta property="og:image" content="https://infinitedevices.org/{OG_IMAGE}">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{{"@context":"https://schema.org","@type":"CreativeWork","name":"{TITLE}","description":"{TITLE}: an interactive audio-reactive WebGL visualizer. Free to embed, made in Infinite by Naman Soni.","url":"https://infinitedevices.org/embeds/","image":"https://infinitedevices.org/assets/og-image.jpg","genre":"Audio-reactive visual","isAccessibleForFree":true,"author":{{"@type":"Person","name":"Naman Soni"}},"isPartOf":{{"@type":"CollectionPage","name":"Infinite embeds","url":"https://infinitedevices.org/embeds/"}}}}</script>
+  <script type="application/ld+json">{{"@context":"https://schema.org","@type":"CreativeWork","name":"{TITLE}","description":"{TITLE}: an interactive audio-reactive WebGL visualizer. Free to embed, made in Infinite by Naman Soni.","url":"https://infinitedevices.org/embeds/{SLUG}.html","image":"https://infinitedevices.org/{OG_IMAGE}","genre":"Audio-reactive visual","isAccessibleForFree":true,"author":{{"@type":"Person","name":"Naman Soni"}},"isPartOf":{{"@type":"CollectionPage","name":"Infinite embeds","url":"https://infinitedevices.org/embeds/"}}}}</script>
   <style>
     * {{ box-sizing: border-box; margin: 0; padding: 0; }}
     body, html {{ width: 100%; height: 100%; overflow: hidden; background: #0b0d17; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }}
@@ -249,6 +250,13 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 """
 
 
+def page_keys(out_file):
+    """Each page is its own canonical URL, with its own share picture when one was rendered (assets/og/embed-<slug>.jpg)."""
+    slug = os.path.splitext(os.path.basename(out_file))[0]
+    og = f"assets/og/embed-{slug}.jpg"
+    return {"SLUG": slug, "OG_IMAGE": og if os.path.exists(os.path.join(ROOT, "website", og)) else "assets/og-image.jpg"}
+
+
 def main():
     parser = argparse.ArgumentParser(description="Infinite Interactive Web Embed Generator")
     parser.add_argument("--field", help="Path to .field file")
@@ -281,7 +289,7 @@ def main():
                     cleaned_body.append(cleaned)
                 else:
                     cleaned_body.append(line)
-            output_html = HTML_TEMPLATE.format(TITLE=html.escape(title), SHADER_BODY="\n        ".join(cleaned_body))
+            output_html = HTML_TEMPLATE.format(TITLE=html.escape(title), SHADER_BODY="\n        ".join(cleaned_body), **page_keys(out_file))
             with open(out_file, "w") as f:
                 f.write(output_html)
             count += 1
@@ -325,7 +333,8 @@ def main():
 
     output_html = HTML_TEMPLATE.format(
         TITLE=html.escape(title),
-        SHADER_BODY="\n        ".join(cleaned_body)
+        SHADER_BODY="\n        ".join(cleaned_body),
+        **page_keys(args.out)
     )
 
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)

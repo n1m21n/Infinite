@@ -111,9 +111,16 @@ namespace PanelKit
    // A folding section header, remembered per text. Returns whether the section is open. The only fold in the app
    // (ratchet ctl_tree_folds): no TreePop after it. `first` skips the gap above (the first row of a card or body);
    // `tint` colours the title (a warning section), 0 keeps the text colour.
+   // Every fold's open state, by its text (the audit reads it: a fold click is a change even while it opens all).
+   inline std::map<std::string, bool>& FoldStates()
+   {
+      static std::map<std::string, bool> m;
+      return m;
+   }
+
    inline bool FoldHeader(const char* text, bool first = false, bool startOpen = true, ImU32 tint = 0)
    {
-      static std::map<std::string, bool> sOpen;
+      std::map<std::string, bool>& sOpen = FoldStates();
       if (!first)
          ImGui::Dummy(ImVec2(0.0f, kSection - RowGap() * tok::panel_fold_header_ratio));
       auto it = sOpen.find(text);

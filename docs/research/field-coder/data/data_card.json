@@ -1,0 +1,56 @@
+{
+  "total_verified_sft": 1503,
+  "preference_pairs": 650,
+  "candidates_tested": 1569,
+  "pass_rate": 0.9579,
+  "decontaminated_rejected": 810,
+  "bench_v1_sha256": "50e3c2f11738b87100f9280d41f40be88941ab96330ca4475b3e5d44c9678ea3",
+  "splits": {
+    "sound": {
+      "train": 462,
+      "valid": 25,
+      "test": 25
+    },
+    "visual": {
+      "train": 190,
+      "valid": 10,
+      "test": 10
+    },
+    "3d": {
+      "train": 408,
+      "valid": 22,
+      "test": 22
+    },
+    "graph": {
+      "train": 297,
+      "valid": 16,
+      "test": 16
+    },
+    "unified": {
+      "train": 1353,
+      "valid": 75,
+      "test": 75
+    }
+  },
+  "sources": {
+    "repo:SketchPresets.h": 7,
+    "repo:Sketch3DPresets.h": 6,
+    "repo:FieldPixelNode.cpp": 25,
+    "repo:FieldSynthNode.cpp": 3,
+    "repo:FieldSampleNode.cpp": 20,
+    "repo:FieldNotesNode.cpp": 15,
+    "repo:FieldElementNode.cpp": 32,
+    "repo:FieldPrimitiveNode.cpp": 23,
+    "repo:EquationNode.cpp": 9,
+    "repo:FieldPatcherStarters.h": 16,
+    "synth:sound": 457,
+    "synth:visual": 174,
+    "synth:3d": 387,
+    "repo:examples": 2,
+    "repo:templates": 14,
+    "repo:universe": 67,
+    "synth:graph": 155,
+    "synth:propose": 57,
+    "synth:fix": 34
+  }
+}

@@ -930,17 +930,17 @@ void DrawSidePanels(FrameCtx& fc)
 
             // Every row of buttons spans the full width in equal cells with the same 4px gutter,
             // so the panel reads as one grid with no ragged edges.
-            const auto rowBtn = [](const char* label, const char* glyphName, int cells, ActionButton::Kind kind = ActionButton::Kind::Plain) {
+            const auto rowBtn = [](const char* label, const char* glyphName, int cells, bool enabled = true) {
                const float gap = ImGui::GetStyle().ItemSpacing.x;
                const float w = (Ui::AvailW() - gap * (float)(cells - 1)) / (float)cells;
-               return ActionButton::Draw(label, ImVec2(std::floor(w), 0.0f), kind, glyphName);
+               return ActionButton::Draw(label, ImVec2(std::floor(w), 0.0f), ActionButton::Kind::Plain, glyphName, enabled);
             };
 
             SectionCard::Begin(T("Edit"));
-            if (rowBtn(L("Add current patch"), IconsInfinite::Plus, 2))
-               ShowSetAddCurrent(); // unsaved: refuses and says why in the status line
-            // An unsaved patch has no file to add: say so before the click, not only after.
-            if (gPatchPath.empty() && ImGui::IsItemHovered())
+            // An unsaved patch has no file to add: greyed, and the tip says why before any click.
+            if (rowBtn(L("Add current patch"), IconsInfinite::Plus, 2, !gPatchPath.empty()))
+               ShowSetAddCurrent();
+            if (gPatchPath.empty() && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
                Tip::Show("%s", T("Save the patch before adding it to the show set"));
             FormParts::Inline();
             if (rowBtn(L("Add file..."), IconsInfinite::Folder, 1))
@@ -976,7 +976,7 @@ void DrawSidePanels(FrameCtx& fc)
                   ShowSetOpenFile(path);
             }
             FormParts::Inline();
-            if (rowBtn(L("Save set..."), IconsInfinite::Capture, 1))
+            if (rowBtn(L("Save set..."), IconsInfinite::Capture, 1, count > 0))
             {
                const std::string path = Platform::SaveShowSetDialog();
                if (!path.empty())
@@ -984,10 +984,10 @@ void DrawSidePanels(FrameCtx& fc)
             }
 
             SectionCard::Begin(T("Switch"));
-            if (rowBtn(L("Previous"), IconsInfinite::Rewind, 2))
+            if (rowBtn(L("Previous"), IconsInfinite::Rewind, 2, count > 1))
                ShowSetStep(-1);
             FormParts::Inline();
-            if (rowBtn(L("Next"), IconsInfinite::ChevronRight, 1))
+            if (rowBtn(L("Next"), IconsInfinite::ChevronRight, 1, count > 1))
                ShowSetStep(+1);
             const std::vector<std::string>& qs = MusicTime::LaunchQuantizeList();
             int& q = ShowSetQuantize();

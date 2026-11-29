@@ -1967,3 +1967,71 @@ bool Scene2DNode::ContentAwareScale(int id, int nw, int nh)
    Commit();
    return true;
 }
+
+std::string Scene2DNode::ColorLookupCube(int n, const std::string& title, std::string* err)
+{
+   auto fail = [&](const char* why) {
+      if (err != nullptr) *err = why;
+      return std::string();
+   };
+   n = std::clamp(n, 2, 256);
+   Layers();
+   Commit();
+   const int W = mDoc.w, H = mDoc.h;
+   const long long points = (long long)n * n * n;
+   if (W <= 0 || H <= 0 || (long long)W * H < points)
+      return fail("the canvas has fewer pixels than the table has points");
+   // Each point gets a k x k block (read at its centre), so a filter's 1 px reach does not mix neighbours.
+   const int k = std::clamp((int)std::floor(std::sqrt((double)W * H / (double)points)), 1, 8);
+   const int cols = W / k;
+   if ((long long)cols * (H / k) < points)
+      return fail("the canvas has fewer pixels than the table has points");
+   std::vector<uint8_t> lattice((size_t)W * H * 4, 0);
+   auto Level = [&](int i) { return (uint8_t)std::lround(255.0 * i / (n - 1)); };
+   for (long long e = 0; e < points; e++)
+   {
+      const int r = (int)(e % n), g = (int)(e / n % n), b = (int)(e / ((long long)n * n));
+      const int cx = (int)(e % cols) * k, cy = (int)(e / cols) * k;   // top-down rows
+      for (int y = cy; y < cy + k; y++)
+         for (int x = cx; x < cx + k; x++)
+         {
+            uint8_t* p = &lattice[((size_t)y * W + x) * 4];
+            p[0] = Level(r), p[1] = Level(g), p[2] = Level(b), p[3] = 255;
+         }
+   }
+   Scene2DNode copy;
+   copy.SetDocText(DocText());
+   std::vector<Layer>& ls = copy.Layers();
+   if (!ls.empty() && ls[0].kind == Kind::Paint && ls[0].parent == 0)
+      ls[0].visible = false;
+   const int id = copy.AddFileLayer(0, "Lattice", 0, 0, W, H, lattice, 0);
+   std::vector<Layer>& ls2 = copy.Layers();
+   for (size_t i = 0; i < ls2.size(); i++)
+      if (ls2[i].id == id)
+      {
+         Layer l = ls2[i];
+         ls2.erase(ls2.begin() + (long)i);
+         ls2.insert(ls2.begin(), l);
+         break;
+      }
+   copy.Commit();
+   static int sFrame = 1 << 30;
+   copy.CookIfNeeded(++sFrame);
+   std::vector<uint8_t> out;
+   int ow = 0, oh = 0;
+   if (!copy.ReadOutput(out, ow, oh) || ow != W || oh != H)
+      return fail("the document could not be drawn");
+   std::string cube = "#Created by: Infinite\nTITLE \"";
+   for (char c : title)
+      cube += (c == '"' || c == '\\') ? std::string("\\") + c : std::string(1, c);
+   cube += "\"\n\n#LUT size\nLUT_3D_SIZE " + std::to_string(n) + "\n\n#data domain\nDOMAIN_MIN 0.0 0.0 0.0\nDOMAIN_MAX 1.0 1.0 1.0\n\n#LUT data points\n";
+   char line[64];
+   for (long long e = 0; e < points; e++)
+   {
+      const int x = (int)(e % cols) * k + k / 2, y = (int)(e / cols) * k + k / 2;
+      const uint8_t* p = &out[((size_t)(H - 1 - y) * W + x) * 4];   // ReadOutput is bottom row first
+      std::snprintf(line, sizeof line, "%.6f %.6f %.6f\n", p[0] / 255.0, p[1] / 255.0, p[2] / 255.0);
+      cube += line;
+   }
+   return cube;
+}
