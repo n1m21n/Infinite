@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Cruz-Diez Chromosaturation",
+    "author": "Infinite",
+    "description": "Architectural chromosaturation light chambers inspired by Carlos Cruz-Diez, blending acid lime, coral vermilion, and cobalt walls with Physichromie louver interference.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Cruz-Diez Chromosaturation (Field Pixel)\nparam float louver_freq = 36.0 [12.0, 80.0];\nparam float chamber_glow = 1.15 [0.6, 1.8];\nparam float parallax = 0.35 [0.0, 1.0];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\n\n# Three architectural light-chamber walls + horizon floor plane\nfloorMask = smoothstep(0.08, -0.38, p.y);\nwallShift = parallax * 0.08 * sin(t * 0.45);\n\n# Acid lime left chamber (#7CFF3B), coral vermilion center (#FF6B4A), cobalt right (#1F64FF)\nwLeft = smoothstep(-0.08 + wallShift, -0.36 + wallShift, p.x);\nwRight = smoothstep(0.10 + wallShift, 0.38 + wallShift, p.x);\nwCenter = clamp(1.0 - wLeft - wRight, 0.0, 1.0);\n\ncLime = vec3(0.486, 1.000, 0.231);\ncCoral = vec3(1.000, 0.420, 0.290);\ncCobalt = vec3(0.122, 0.392, 1.000);\n\nchamber = cLime * wLeft + cCoral * wCenter + cCobalt * wRight;\n\n# Vertical architectural partition seam shadows\nseam1 = exp(-pow((p.x + 0.19 - wallShift) * 28.0, 2.0));\nseam2 = exp(-pow((p.x - 0.21 - wallShift) * 28.0, 2.0));\nchamber = chamber * (1.0 - 0.42 * (seam1 + seam2));\n\n# Physichromie vertical louver interference grating\nlouver = 0.72 + 0.28 * cos(p.x * louver_freq * 3.14159 + sin(p.y * 4.0 + t * 0.6));\nspecular = exp(-pow((p.y + 0.24) * 5.5, 2.0)) * 0.32;\n\ncol = clamp((chamber * louver * chamber_glow + specular * vec3(1.0, 0.92, 0.85)) * (1.0 - 0.18 * floorMask), 0.0, 1.0);\n",
+    "params": {
+      "louver_freq": 36.0,
+      "chamber_glow": 1.15,
+      "parallax": 0.35
+    }
+  }
+}

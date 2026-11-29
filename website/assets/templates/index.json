@@ -4660,7 +4660,73 @@
         "Field Effect",
         "Audio Out"
       ]
+    },
+    {
+      "id": "karplus-cimbalom-synth",
+      "name": "Karplus Cimbalom Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Hammered dulcimer and cimbalom physical string synth with velocity-shaped mallet excitation, dual detuned sympathetic strings, and warm spruce soundboard resonance.",
+      "price": 0,
+      "preview": "assets/templates/karplus-cimbalom-synth.webp",
+      "file": "assets/templates/karplus-cimbalom-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "formant-vocal-choir-synth",
+      "name": "Formant Vocal Choir Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Choral vowel-formant synthesizer driven by a rich glottal pulse source, smooth vibrato, and three parallel resonant vocal-tract bandpass filters.",
+      "price": 0,
+      "preview": "assets/templates/formant-vocal-choir-synth.webp",
+      "file": "assets/templates/formant-vocal-choir-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "tape-reel-flutter-fx",
+      "name": "Tape Reel Flutter FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Analog reel-to-reel tape dispersion effect with dual-rate wow and flutter LFOs, magnetic hysteresis saturation, and warm oxide head-bump rolloff.",
+      "price": 0,
+      "preview": "assets/templates/tape-reel-flutter-fx.webp",
+      "file": "assets/templates/tape-reel-flutter-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "barberpole-allpass-phaser-fx",
+      "name": "Barberpole Allpass Phaser FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Continuous-sweep 6-stage cascaded allpass barberpole phaser with quadrature phase modulation, resonant feedback, and silky spectral notch motion.",
+      "price": 0,
+      "preview": "assets/templates/barberpole-allpass-phaser-fx.webp",
+      "file": "assets/templates/barberpole-allpass-phaser-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
     }
   ],
-  "count": 284
+  "count": 288
 }

@@ -720,6 +720,14 @@
   "embeds/rayleigh-benard-convection.html": {
    "font-size": 2,
    "hex": 6
+  },
+  "embeds/cruz-diez-chromosaturation.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/optical-flat-interferometry.html": {
+   "font-size": 2,
+   "hex": 6
   }
  },
  "embeds/cyberpunk-neon-rain-reflections.html": {

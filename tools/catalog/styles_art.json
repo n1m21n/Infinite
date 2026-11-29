@@ -3668,6 +3668,66 @@
         "fm_bell_carillon",
         "bbd_ensemble_chorus"
       ]
+    },
+    {
+      "id": "kahn_monumental_concrete",
+      "taxonomy": "new",
+      "name": "Louis Kahn Monumental Concrete & Travertine Geometry",
+      "palette": [
+        "#191C21",
+        "#C5B79E",
+        "#9C5B36",
+        "#E3DEC9",
+        "#22589C"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "pixelate"
+      ],
+      "motion": 0.18,
+      "pairs": [
+        "karplus_cimbalom"
+      ],
+      "refs": [
+        "runs/2026-11-29_08/kahn_salk_concrete.jpg",
+        "runs/2026-11-29_08/kahn_dhaka_cylinder.jpg"
+      ]
+    },
+    {
+      "id": "optical_flat_interferometry",
+      "taxonomy": "new",
+      "name": "Fizeau Optical-Flat Interference Fringes",
+      "palette": [
+        "#161616",
+        "#3B3B39",
+        "#E2DFD7",
+        "#B8B2A4"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "pixelate"
+      ],
+      "motion": 0.25,
+      "pairs": [
+        "barberpole_allpass_phaser"
+      ],
+      "refs": [
+        "runs/2026-11-29_08/optical_flat_interference.jpg"
+      ]
     }
   ]
 }

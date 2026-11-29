@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Barberpole Allpass Phaser FX",
+    "author": "Infinite",
+    "description": "Continuous-sweep 6-stage cascaded allpass barberpole phaser with quadrature phase modulation, resonant feedback, and silky spectral notch motion.",
+    "domain": "audio"
+  },
+  "device": {
+    "code": "param float rateHz = 0.38 [0.05, 3.0];\nparam float depth = 0.74 [0.1, 0.95];\nparam float feedback = 0.46 [0.0, 0.82];\nparam float mix = 0.72 [0.0, 1.0];\nstate float lfo = 0; state float fb = 0;\nstate float a1 = 0; state float a2 = 0; state float a3 = 0;\nstate float a4 = 0; state float a5 = 0; state float a6 = 0;\n\nlfo = (lfo + rateHz / sr) % 1.0;\nph = 6.2831853 * lfo;\n\n# Quadrature & harmonic-offset allpass coefficients for continuous sweep\nc1 = clamp(0.15 + 0.68 * depth * (0.5 + 0.5 * sin(ph)), -0.92, 0.92);\nc2 = clamp(0.15 + 0.68 * depth * (0.5 + 0.5 * sin(ph + 2.094395)), -0.92, 0.92);\nc3 = clamp(0.15 + 0.68 * depth * (0.5 + 0.5 * sin(ph + 4.188790)), -0.92, 0.92);\n\nsrc = in + fb * feedback;\ny1 = -c1 * src + a1; a1 = src + c1 * y1;\ny2 = -c1 * y1 + a2; a2 = y1 + c1 * y2;\ny3 = -c2 * y2 + a3; a3 = y2 + c2 * y3;\ny4 = -c2 * y3 + a4; a4 = y3 + c2 * y4;\ny5 = -c3 * y4 + a5; a5 = y4 + c3 * y5;\ny6 = -c3 * y5 + a6; a6 = y5 + c3 * y6;\n\nwet = (y6 + y4 * 0.45 + y2 * 0.25) * 0.65;\nfb = wet / (1.0 + abs(wet * 0.8));\n\nout = (in * (1.0 - mix) + fb * mix) * 0.58;\n",
+    "params": {
+      "rateHz": 0.38,
+      "depth": 0.74,
+      "feedback": 0.46,
+      "mix": 0.72
+    }
+  }
+}

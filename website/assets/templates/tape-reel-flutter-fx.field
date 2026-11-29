@@ -1,0 +1,21 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Tape Reel Flutter FX",
+    "author": "Infinite",
+    "description": "Analog reel-to-reel tape dispersion effect with dual-rate wow and flutter LFOs, magnetic hysteresis saturation, and warm oxide head-bump rolloff.",
+    "domain": "audio"
+  },
+  "device": {
+    "code": "param float wowHz = 0.45 [0.1, 2.0];\nparam float flutterHz = 6.2 [2.0, 14.0];\nparam float drift = 0.58 [0.05, 0.95];\nparam float drive = 1.6 [0.5, 4.0];\nparam float toneHz = 3800.0 [1000.0, 8500.0];\nparam float mix = 0.76 [0.0, 1.0];\nstate float lfoWow = 0; state float lfoFlut = 0;\nstate float ap1 = 0; state float ap2 = 0; state float ap3 = 0;\nstate float lp1 = 0; state float fb = 0;\n\nlfoWow = (lfoWow + wowHz / sr) % 1.0;\nlfoFlut = (lfoFlut + flutterHz / sr) % 1.0;\n\nmod = 0.65 * sin(6.2831853 * lfoWow) + 0.35 * sin(6.2831853 * lfoFlut);\nc = clamp(0.42 + 0.38 * drift * mod, -0.88, 0.88);\n\nsrc = in + fb * 0.24;\ny1 = -c * src + ap1; ap1 = src + c * y1;\ny2 = -c * y1 + ap2; ap2 = y1 + c * y2;\ny3 = -c * y2 + ap3; ap3 = y2 + c * y3;\n\n# Tape oxide head-bump lowpass & hysteresis soft saturation\ngT = clamp(2.0 * sin(3.14159265 * toneHz / sr), 0.05, 0.90);\nlp1 = lp1 + gT * (y3 - lp1);\n\ndrv = lp1 * drive;\nsat = drv / (1.0 + abs(drv));\nfb = sat;\n\nout = (in * (1.0 - mix) + sat * mix) * 0.58;\n",
+    "params": {
+      "wowHz": 0.45,
+      "flutterHz": 6.2,
+      "drift": 0.58,
+      "drive": 1.6,
+      "toneHz": 3800.0,
+      "mix": 0.76
+    }
+  }
+}

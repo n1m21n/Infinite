@@ -855,6 +855,16 @@
       "slug": "rayleigh-benard-convection",
       "title": "Rayleigh Benard Convection",
       "description": "Audio-reactive Rayleigh-Benard thermal convection cells with domain-warped buoyancy plumes and heat-flux gradients."
+    },
+    {
+      "slug": "cruz-diez-chromosaturation",
+      "title": "Cruz-Diez Chromosaturation",
+      "description": "Architectural chromosaturation light chambers with Physichromie vertical louver interference, specular floor bounce, and audio-reactive chamber luminance."
+    },
+    {
+      "slug": "optical-flat-interferometry",
+      "title": "Optical Flat Interferometry",
+      "description": "Fizeau optical-flat Newton-ring interferometry inside a circular bezel, with silvered contour fringes and audio-reactive acoustic pressure waves."
     }
   ]
 }

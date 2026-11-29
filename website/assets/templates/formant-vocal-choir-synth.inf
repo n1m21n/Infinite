@@ -1,0 +1,68 @@
+infinite-patch 1
+# Formant Vocal Choir Synth
+node 1 Notes Note Sequencer
+  id notes
+  pos 0 1024
+  f rateBeats 0.5
+  i steps 16
+  i note0 48
+  i note1 51
+  i note2 55
+  i note3 58
+  i note4 60
+  i note5 58
+  i note6 55
+  i note7 51
+  i note8 48
+  i note9 55
+  i note10 58
+  i note11 63
+  i note12 58
+  i note13 55
+  i note14 51
+  i note15 48
+  b en0 1
+  b en1 1
+  b en2 1
+  b en3 1
+  b en4 1
+  b en5 1
+  b en6 1
+  b en7 1
+  b en8 1
+  b en9 1
+  b en10 1
+  b en11 1
+  b en12 1
+  b en13 1
+  b en14 1
+  b en15 1
+end
+node 2 Audio Field Synth
+  id src
+  pos 340 1024
+  s code param float vowel = 0.38 [0.0, 1.0];\nparam float vibRate = 5.1 [0.5, 9.0];\nparam float vibDepth = 0.0055 [0.0, 0.02];\nparam float resonance = 0.72 [0.2, 0.94];\nparam float release = 0.9993 [0.996, 0.9998];\nstate float p1 = 0; state float vib = 0; state float env = 0;\nstate float f1lp = 0; state float f1bp = 0;\nstate float f2lp = 0; state float f2bp = 0;\n\nenv = if(gate > 0.5, env + (1.0 - env) * 0.004, env * release);\nvib = (vib + vibRate / sr) % 1.0;\nf0 = clamp(freq * (1.0 + vibDepth * sin(6.2831853 * vib) * env), 55.0, 1800.0);\np1 = (p1 + f0 / sr) % 1.0;\n\n# Glottal pulse excitation (soft saw + harmonic sub)\nglottal = ((1.0 - 2.0 * p1) * 0.65 + sin(6.2831853 * p1) * 0.35) * env;\n\n# Vowel morphing across F1 and F2 formant centers\nhz1 = 340.0 + 440.0 * sin(vowel * 3.14159);\nhz2 = 820.0 + 1350.0 * vowel;\n\nq = 1.0 - resonance * 0.82;\ng1 = clamp(6.2831853 * hz1 / sr, 0.02, 0.78);\nf1bp = f1bp + g1 * (glottal - f1lp - q * f1bp);\nf1lp = f1lp + g1 * f1bp;\n\ng2 = clamp(6.2831853 * hz2 / sr, 0.04, 0.84);\nf2bp = f2bp + g2 * (glottal - f2lp - q * f2bp);\nf2lp = f2lp + g2 * f2bp;\n\nchoir = f1bp * 0.64 + f2bp * 0.46 + glottal * 0.18;\ndrv = choir * 1.45;\nout = (drv / (1.0 + abs(drv))) * 0.74;\n
+end
+node 3 Utility Audio Out
+  id speakers
+  pos 700 1024
+end
+node 4 Source Shape
+  id pic
+  pos 0 162
+  c fillColor 0.24 0.30 0.36
+  f size 0.24
+end
+node 5 Utility Output
+  id out
+  pos 460 0
+end
+node 6 Compositing Comment
+  pos 0 722
+  s text Formant Vocal Choir Synth. Choral vowel-formant synthesizer driven by a rich glottal pulse source, smooth vibrato, and three parallel resonant vocal-tract bandpass filters.
+  f width 340
+  f height 120
+end
+note src 0 notes
+aud speakers 0 src
+cable out 0 pic

@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Optical Flat Interferometry",
+    "author": "Infinite",
+    "description": "Fizeau optical-flat Newton-ring interferometry inside a machined circular bezel, rendering silvered contour fringes perturbed by surface wedge tilt and acoustic pressure waves.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Optical Flat Interferometry (Field Pixel)\nparam float wedge_tilt = 16.0 [6.0, 32.0];\nparam float saddle_warp = 5.5 [1.5, 12.0];\nparam float aperture = 0.43 [0.28, 0.48];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nr = length(p);\n\n# Surface height field: wedge tilt + hyperbolic saddle + concentric micro-wave\nh = p.x * wedge_tilt + p.y * (wedge_tilt * 0.45) + (p.x * p.x - p.y * p.y) * saddle_warp * 8.0 + 1.8 * sin(r * 18.0 - t * 0.8);\n\n# Fizeau interference fringe intensity\nfringe = 0.5 + 0.5 * cos(h * 3.14159);\nfringeSharp = smoothstep(0.15, 0.85, fringe);\n\n# Machined circular optical flat bezel & brushed dark ground\ndisc = smoothstep(aperture, aperture - 0.012, r);\nrim = exp(-pow((r - aperture) * 65.0, 2.0));\n\ncDark = vec3(0.086, 0.086, 0.086);\ncShadow = vec3(0.231, 0.231, 0.224);\ncSilver = vec3(0.886, 0.875, 0.843);\n\nplate = mix(cShadow, cSilver, fringeSharp) * (0.94 - 0.18 * (r / aperture));\ncol = clamp(mix(cDark, plate, disc) + rim * vec3(0.32, 0.31, 0.29), 0.0, 1.0);\n",
+    "params": {
+      "wedge_tilt": 16.0,
+      "saddle_warp": 5.5,
+      "aperture": 0.43
+    }
+  }
+}

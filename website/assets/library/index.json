@@ -15583,7 +15583,231 @@
       "file": "assets/library/pixel/rayleigh-benard-convection.field",
       "preview": "assets/library/previews/rayleigh-benard-convection.jpg",
       "bytes": 1584
+    },
+    {
+      "id": "riley-undulating-moire",
+      "name": "Riley Undulating Moire",
+      "kind": "Generator",
+      "tags": [
+        "op-art",
+        "bridget-riley",
+        "moire",
+        "kinetic",
+        "geometric",
+        "procedural",
+        "sketch"
+      ],
+      "description": "Kinetic optical wave interference ribbons inspired by Bridget Riley, with phase-compressed sine bands, cobalt and burnt-ochre accents, and crisp drafting margins.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/riley-undulating-moire.js",
+      "preview": "assets/library/previews/riley-undulating-moire.jpg",
+      "bytes": 2524
+    },
+    {
+      "id": "vasarely-axonometric-op-grid",
+      "name": "Vasarely Axonometric Op Grid",
+      "kind": "Generator",
+      "tags": [
+        "op-art",
+        "vasarely",
+        "isometric",
+        "hyperbolic",
+        "geometric",
+        "procedural",
+        "sketch"
+      ],
+      "description": "Victor Vasarely-inspired hyperbolic isometric cube lattice with radial optical bulge, cobalt and burnt-ochre facet shading, and crisp hairline seams.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/vasarely-axonometric-op-grid.js",
+      "preview": "assets/library/previews/vasarely-axonometric-op-grid.jpg",
+      "bytes": 2428
+    },
+    {
+      "id": "kahn-salk-courtyard-3d",
+      "name": "Kahn Salk Courtyard 3D",
+      "kind": "Generator",
+      "tags": [
+        "louis-kahn",
+        "salk-institute",
+        "brutalism",
+        "architecture",
+        "concrete",
+        "3d",
+        "sketch-3d"
+      ],
+      "description": "Louis Kahn Salk Institute courtyard in 3D with mirrored board-formed concrete study towers, recessed teak shutter bays, and a central travertine water channel.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/kahn-salk-courtyard-3d.js",
+      "preview": "assets/library/previews/kahn-salk-courtyard-3d.jpg",
+      "bytes": 2019
+    },
+    {
+      "id": "kahn-dhaka-cylinders-3d",
+      "name": "Kahn Dhaka Cylinders 3D",
+      "kind": "Generator",
+      "tags": [
+        "louis-kahn",
+        "dhaka",
+        "monumental",
+        "concrete",
+        "cylinders",
+        "architecture",
+        "3d",
+        "sketch-3d"
+      ],
+      "description": "Monumental cylindrical concrete towers inspired by Louis Kahn's Jatiya Sangsad Bhaban, banded with pale marble inlay rings and terracotta plinths.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/kahn-dhaka-cylinders-3d.js",
+      "preview": "assets/library/previews/kahn-dhaka-cylinders-3d.jpg",
+      "bytes": 1789
+    },
+    {
+      "id": "karplus-cimbalom-synth",
+      "name": "Karplus Cimbalom Synth",
+      "kind": "Generator",
+      "tags": [
+        "synth",
+        "cimbalom",
+        "dulcimer",
+        "karplus",
+        "physical",
+        "plucked",
+        "audio",
+        "dsp"
+      ],
+      "description": "Hammered dulcimer and cimbalom physical string synth with velocity-shaped mallet excitation, dual detuned sympathetic strings, and warm spruce soundboard resonance.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 5,
+      "file": "assets/templates/karplus-cimbalom-synth.inf",
+      "preview": "assets/library/previews/karplus-cimbalom-synth.jpg",
+      "bytes": 2356
+    },
+    {
+      "id": "formant-vocal-choir-synth",
+      "name": "Formant Vocal Choir Synth",
+      "kind": "Generator",
+      "tags": [
+        "synth",
+        "formant",
+        "choir",
+        "vocal",
+        "filter",
+        "pad",
+        "audio",
+        "dsp"
+      ],
+      "description": "Choral vowel-formant synthesizer driven by a rich glottal pulse source, smooth vibrato, and three parallel resonant vocal-tract bandpass filters.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 5,
+      "file": "assets/templates/formant-vocal-choir-synth.inf",
+      "preview": "assets/library/previews/formant-vocal-choir-synth.jpg",
+      "bytes": 2300
+    },
+    {
+      "id": "tape-reel-flutter-fx",
+      "name": "Tape Reel Flutter FX",
+      "kind": "Generator",
+      "tags": [
+        "effect",
+        "tape",
+        "flutter",
+        "wow",
+        "analog",
+        "saturation",
+        "audio",
+        "dsp"
+      ],
+      "description": "Analog reel-to-reel tape dispersion effect with dual-rate wow and flutter LFOs, magnetic hysteresis saturation, and warm oxide head-bump rolloff.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 6,
+      "file": "assets/templates/tape-reel-flutter-fx.inf",
+      "preview": "assets/library/previews/tape-reel-flutter-fx.jpg",
+      "bytes": 2155
+    },
+    {
+      "id": "barberpole-allpass-phaser-fx",
+      "name": "Barberpole Allpass Phaser FX",
+      "kind": "Generator",
+      "tags": [
+        "effect",
+        "phaser",
+        "barberpole",
+        "allpass",
+        "modulation",
+        "audio",
+        "dsp"
+      ],
+      "description": "Continuous-sweep 6-stage cascaded allpass barberpole phaser with quadrature phase modulation, resonant feedback, and silky spectral notch motion.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/barberpole-allpass-phaser-fx.inf",
+      "preview": "assets/library/previews/barberpole-allpass-phaser-fx.jpg",
+      "bytes": 2239
+    },
+    {
+      "id": "cruz-diez-chromosaturation",
+      "name": "Cruz-Diez Chromosaturation",
+      "kind": "Generator",
+      "tags": [
+        "cruz-diez",
+        "chromosaturation",
+        "physichromie",
+        "light",
+        "kinetic",
+        "shader",
+        "pixel"
+      ],
+      "description": "Architectural chromosaturation light chambers inspired by Carlos Cruz-Diez, blending acid lime, coral vermilion, and cobalt walls with Physichromie louver interference.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/cruz-diez-chromosaturation.field",
+      "preview": "assets/library/previews/cruz-diez-chromosaturation.jpg",
+      "bytes": 1842
+    },
+    {
+      "id": "optical-flat-interferometry",
+      "name": "Optical Flat Interferometry",
+      "kind": "Generator",
+      "tags": [
+        "interferometry",
+        "newton-rings",
+        "optics",
+        "fizeau",
+        "fringes",
+        "shader",
+        "pixel"
+      ],
+      "description": "Fizeau optical-flat Newton-ring interferometry inside a machined circular bezel, rendering silvered contour fringes perturbed by surface wedge tilt and acoustic pressure waves.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/optical-flat-interferometry.field",
+      "preview": "assets/library/previews/optical-flat-interferometry.jpg",
+      "bytes": 1493
     }
   ],
-  "count": 749
+  "count": 759
 }
