@@ -352,6 +352,19 @@ void DrawNodeBodies(FrameCtx& fc)
          gParamWidthLive = isWideParamNode ? std::max(kParamWidthBase, headerRightX - ImGui::GetCursorScreenPos().x) : kParamWidthBase;
          ImGui::BeginGroup();
 
+         // The canvas window's content region ends at the canvas window's right edge, in canvas space, so anything in a
+         // body that fills GetContentRegionAvail() (a fold header, a divider, a fill button, wrapped text) sized the node
+         // by its distance to that edge: the node stretched across the canvas and changed width as it was dragged. While
+         // a body draws, the region ends at the body's own column, so filling means filling the node.
+         ImGuiWindow* bodyWindow = ImGui::GetCurrentWindow();
+         const float savedContentMaxX = bodyWindow->ContentRegionRect.Max.x;
+         const float savedWorkMaxX = bodyWindow->WorkRect.Max.x;
+         {
+            const float bodyRightX = ImGui::GetCursorScreenPos().x + std::max(kPreviewSize, gParamWidthLive);
+            bodyWindow->ContentRegionRect.Max.x = bodyRightX;
+            bodyWindow->WorkRect.Max.x = bodyRightX;
+         }
+
          if (!isComment)
          {
             {
@@ -1505,6 +1518,8 @@ void DrawNodeBodies(FrameCtx& fc)
          }
 
          ImGui::EndGroup();
+         bodyWindow->ContentRegionRect.Max.x = savedContentMaxX;
+         bodyWindow->WorkRect.Max.x = savedWorkMaxX;
          gParamWidthLive = kParamWidthBase;
          const float contentW = std::max(ImGui::GetItemRectSize().x, headerRightX - ImGui::GetItemRectMin().x);
 
