@@ -453,6 +453,10 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 - [Mbira Tine Resonator Synth](https://infinitedevices.org/library/mbira-tine-resonator-synth.html): Physical model of a plucked African mbira tine with inharmonic metallic overtones, bottle-cap buzz nonlinearity, and resonant wooden gourd body chamber. (file: https://infinitedevices.org/assets/templates/mbira-tine-resonator-synth.inf)
 - [Haas Binaural Comb FX](https://infinitedevices.org/library/haas-binaural-comb-fx.html): Psychoacoustic Haas micro-delay and cross-coupled allpass comb network with warm mid-band saturation for wide spatial depth without phase collapse. (file: https://infinitedevices.org/assets/templates/haas-binaural-comb-fx.inf)
 - [Bucket Delay Wow Echo FX](https://infinitedevices.org/library/bucket-delay-wow-echo-fx.html): Analog-style darkened delay and diffusion effect with smooth LFO wow/flutter modulation, diode saturation in the feedback loop, and resonant high-cut damping. (file: https://infinitedevices.org/assets/templates/bucket-delay-wow-echo-fx.inf)
+- [Buchla Westcoast Fold Synth](https://infinitedevices.org/library/buchla-westcoast-fold-synth.html): West-Coast complex oscillator combining linear FM modulation, multi-stage sine wavefolding, and a vactrol-style low-pass gate decay. (file: https://infinitedevices.org/assets/templates/buchla-westcoast-fold-synth.inf)
+- [Gamelan Slendro Bronze Synth](https://infinitedevices.org/library/gamelan-slendro-bronze-synth.html): Javanese bronze metallophone model with inharmonic modal partials, mallet strike transient, and paired ombak beating shimmer. (file: https://infinitedevices.org/assets/templates/gamelan-slendro-bronze-synth.inf)
+- [Solari Relay Comb FX](https://infinitedevices.org/library/solari-relay-comb-fx.html): Electromechanical allpass comb resonator with modulated relay stiffness, crisp transient emphasis, and warm mid-band saturation. (file: https://infinitedevices.org/assets/templates/solari-relay-comb-fx.inf)
+- [Micropolyphony Tape Bloom FX](https://infinitedevices.org/library/micropolyphony-tape-bloom-fx.html): Six-stage drifting allpass diffusion network with dual slow LFO phase motion, warm oxide damping, and soft tape saturation. (file: https://infinitedevices.org/assets/templates/micropolyphony-tape-bloom-fx.inf)
 
 ## Library: Community
 
@@ -876,7 +880,7 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 
 ## Audio-Reactive Visual Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 177 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 179 live audio-reactive WebGL visuals, each with a copy-paste iframe
 
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Iridescent Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
@@ -893,4 +897,4 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 - [Kaleidoscope Mirror](https://infinitedevices.org/embeds/kaleidoscope-mirror.html): An eight-fold mirrored crystal. Bass spins it, highs sharpen the facets.
 - [Neon Matrix](https://infinitedevices.org/embeds/neon-matrix.html): A synthwave perspective floor under a low sun. The sun swells with the bass.
 - [Audio Waveform](https://infinitedevices.org/embeds/audio-waveform.html): A circular oscilloscope ribbon ringed by spectrum bars.
-- ... and 162 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).
+- ... and 164 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).

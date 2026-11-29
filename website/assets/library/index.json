@@ -16253,7 +16253,230 @@
       "file": "assets/library/pixel/cathedral-stained-caustics.field",
       "preview": "assets/library/previews/cathedral-stained-caustics.jpg",
       "bytes": 1628
+    },
+    {
+      "id": "sashiko-boro-indigo",
+      "name": "Sashiko Boro Indigo",
+      "kind": "Generator",
+      "tags": [
+        "sashiko",
+        "boro",
+        "indigo",
+        "textile",
+        "craft",
+        "procedural",
+        "sketch"
+      ],
+      "description": "Layered Japanese boro indigo textile patches with frayed selvedge edges, woven cotton grain, and rhythmic white sashiko running-stitch columns.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/sashiko-boro-indigo.js",
+      "preview": "assets/library/previews/sashiko-boro-indigo.jpg",
+      "bytes": 3230
+    },
+    {
+      "id": "solari-split-flap-matrix",
+      "name": "Solari Split Flap Matrix",
+      "kind": "Generator",
+      "tags": [
+        "solari",
+        "split-flap",
+        "industrial",
+        "typography",
+        "kinetic",
+        "procedural",
+        "sketch"
+      ],
+      "description": "Mid-century Italian electromechanical split-flap departure board in forest-green anodized housing with ivory and amber tabular glyphs.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/solari-split-flap-matrix.js",
+      "preview": "assets/library/previews/solari-split-flap-matrix.jpg",
+      "bytes": 4122
+    },
+    {
+      "id": "kumiko-cedar-pavilion-3d",
+      "name": "Kumiko Cedar Pavilion 3D",
+      "kind": "Generator",
+      "tags": [
+        "kumiko",
+        "sashimono",
+        "joinery",
+        "architecture",
+        "wood",
+        "3d",
+        "sketch-3d"
+      ],
+      "description": "Interlocking Japanese Kumiko cedar latticework pavilion with diagonal asanoha infill ribs, coffered timber canopy, and a glowing lantern core.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/kumiko-cedar-pavilion-3d.js",
+      "preview": "assets/library/previews/kumiko-cedar-pavilion-3d.jpg",
+      "bytes": 2421
+    },
+    {
+      "id": "pinched-torus-cusp-3d",
+      "name": "Pinched Torus Cusp 3D",
+      "kind": "Generator",
+      "tags": [
+        "torus",
+        "topology",
+        "geometry",
+        "sculpture",
+        "parametric",
+        "3d",
+        "sketch-3d"
+      ],
+      "description": "Sculptural differential-geometry pinched torus converging to a singular cusp, built from meridian ribs with violet-to-copper spectral shading.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 4,
+      "file": "assets/library/sketch/pinched-torus-cusp-3d.js",
+      "preview": "assets/library/previews/pinched-torus-cusp-3d.jpg",
+      "bytes": 1693
+    },
+    {
+      "id": "buchla-westcoast-fold-synth",
+      "name": "Buchla Westcoast Fold Synth",
+      "kind": "Generator",
+      "tags": [
+        "synth",
+        "west-coast",
+        "wavefolder",
+        "fm",
+        "vactrol",
+        "lpg",
+        "audio",
+        "dsp"
+      ],
+      "description": "West-Coast complex oscillator combining linear FM modulation, multi-stage sine wavefolding, and a vactrol-style low-pass gate decay.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/buchla-westcoast-fold-synth.inf",
+      "preview": "assets/library/previews/buchla-westcoast-fold-synth.jpg",
+      "bytes": 1819
+    },
+    {
+      "id": "gamelan-slendro-bronze-synth",
+      "name": "Gamelan Slendro Bronze Synth",
+      "kind": "Generator",
+      "tags": [
+        "synth",
+        "gamelan",
+        "bronze",
+        "physical",
+        "inharmonic",
+        "metallophone",
+        "audio",
+        "dsp"
+      ],
+      "description": "Javanese bronze metallophone model with inharmonic modal partials, mallet strike transient, and paired ombak beating shimmer.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/gamelan-slendro-bronze-synth.inf",
+      "preview": "assets/library/previews/gamelan-slendro-bronze-synth.jpg",
+      "bytes": 2042
+    },
+    {
+      "id": "solari-relay-comb-fx",
+      "name": "Solari Relay Comb FX",
+      "kind": "Generator",
+      "tags": [
+        "effect",
+        "comb",
+        "allpass",
+        "resonator",
+        "electromechanical",
+        "audio",
+        "dsp"
+      ],
+      "description": "Electromechanical allpass comb resonator with modulated relay stiffness, crisp transient emphasis, and warm mid-band saturation.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/solari-relay-comb-fx.inf",
+      "preview": "assets/library/previews/solari-relay-comb-fx.jpg",
+      "bytes": 1827
+    },
+    {
+      "id": "micropolyphony-tape-bloom-fx",
+      "name": "Micropolyphony Tape Bloom FX",
+      "kind": "Generator",
+      "tags": [
+        "effect",
+        "allpass",
+        "diffusion",
+        "tape",
+        "ambient",
+        "bloom",
+        "audio",
+        "dsp"
+      ],
+      "description": "Six-stage drifting allpass diffusion network with dual slow LFO phase motion, warm oxide damping, and soft tape saturation.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/micropolyphony-tape-bloom-fx.inf",
+      "preview": "assets/library/previews/micropolyphony-tape-bloom-fx.jpg",
+      "bytes": 2119
+    },
+    {
+      "id": "sashiko-indigo-weave",
+      "name": "Sashiko Indigo Weave",
+      "kind": "Generator",
+      "tags": [
+        "sashiko",
+        "indigo",
+        "textile",
+        "weave",
+        "shader",
+        "pixel",
+        "audioreactive"
+      ],
+      "description": "Procedural aizome indigo warp-and-weft textile interference with rhythmic ivory running-stitch bands and warm weathered linen undertones.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/sashiko-indigo-weave.field",
+      "preview": "assets/library/previews/sashiko-indigo-weave.jpg",
+      "bytes": 2116
+    },
+    {
+      "id": "pinched-torus-caustics",
+      "name": "Pinched Torus Caustics",
+      "kind": "Generator",
+      "tags": [
+        "torus",
+        "topology",
+        "caustics",
+        "spectral",
+        "shader",
+        "pixel",
+        "audioreactive"
+      ],
+      "description": "Topological pinched-torus light field with conformal meridian ribs, spectral violet-teal-copper dispersion, and luminous cusp caustics.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/pinched-torus-caustics.field",
+      "preview": "assets/library/previews/pinched-torus-caustics.jpg",
+      "bytes": 2117
     }
   ],
-  "count": 779
+  "count": 789
 }

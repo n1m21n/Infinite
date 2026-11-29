@@ -885,6 +885,16 @@
       "slug": "cathedral-stained-caustics",
       "title": "Cathedral Stained Caustics",
       "description": "Audio-reactive leaded stained-glass mosaic with jewel-tone refractive cells, dark lead came mullions, and caustic light shimmer."
+    },
+    {
+      "slug": "sashiko-indigo-weave",
+      "title": "Sashiko Indigo Weave",
+      "description": "Procedural aizome indigo warp-and-weft textile interference with audio-reactive running-stitch bands and warm weathered linen undertones."
+    },
+    {
+      "slug": "pinched-torus-caustics",
+      "title": "Pinched Torus Caustics",
+      "description": "Topological pinched-torus light field with audio-reactive meridian ribs, spectral violet-teal-copper dispersion, and luminous cusp caustics."
     }
   ]
 }

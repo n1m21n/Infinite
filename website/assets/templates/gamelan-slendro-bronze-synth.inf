@@ -1,0 +1,68 @@
+infinite-patch 1
+# Gamelan Slendro Bronze Synth
+node 1 Notes Note Sequencer
+  id notes
+  pos 0 1024
+  f rateBeats 0.5
+  i steps 16
+  i note0 60
+  i note1 62
+  i note2 64
+  i note3 67
+  i note4 69
+  i note5 67
+  i note6 64
+  i note7 62
+  i note8 60
+  i note9 64
+  i note10 67
+  i note11 72
+  i note12 69
+  i note13 67
+  i note14 64
+  i note15 62
+  b en0 1
+  b en1 1
+  b en2 1
+  b en3 1
+  b en4 1
+  b en5 1
+  b en6 1
+  b en7 1
+  b en8 1
+  b en9 1
+  b en10 1
+  b en11 1
+  b en12 1
+  b en13 1
+  b en14 1
+  b en15 1
+end
+node 2 Audio Field Synth
+  id src
+  pos 340 1024
+  s code param float ombakHz = 2.8 [0.4, 8.0];\nparam float shimmer = 0.55 [0.0, 1.0];\nparam float mallet = 0.42 [0.0, 1.0];\nparam float decay = 0.9993 [0.996, 0.9998];\nstate float p1 = 0; state float p1b = 0; state float p2 = 0; state float p3 = 0;\nstate float env1 = 0; state float env2 = 0; state float strike = 0;\n\nenv1 = if(gate > 0.5, env1 + (1.0 - env1) * 0.08, env1 * decay);\nenv2 = if(gate > 0.5, env2 + (1.0 - env2) * 0.12, env2 * (decay - 0.0012));\nstrike = if(gate > 0.5, strike + (1.0 - strike) * 0.25, strike * 0.985);\n\nf0 = clamp(freq, 65.0, 2400.0);\np1 = (p1 + f0 / sr) % 1.0;\np1b = (p1b + (f0 + ombakHz) / sr) % 1.0;\np2 = (p2 + (f0 * 2.756) / sr) % 1.0;\np3 = (p3 + (f0 * 5.404) / sr) % 1.0;\n\nfund = 0.5 * (sin(6.2831853 * p1) + sin(6.2831853 * p1b));\nmode2 = sin(6.2831853 * p2) * 0.42 * shimmer * env2;\nmode3 = sin(6.2831853 * p3) * 0.24 * mallet * strike;\n\nsig = fund * env1 + mode2 + mode3;\ndrv = sig * 1.45;\nout = (drv / (1.0 + abs(drv))) * 0.65;\n
+end
+node 3 Utility Audio Out
+  id speakers
+  pos 700 1024
+end
+node 4 Source Shape
+  id pic
+  pos 0 162
+  c fillColor 0.24 0.30 0.36
+  f size 0.24
+end
+node 5 Utility Output
+  id out
+  pos 460 0
+end
+node 6 Compositing Comment
+  pos 0 722
+  s text Gamelan Slendro Bronze Synth. Javanese bronze metallophone model with inharmonic modal partials, mallet strike transient, and paired ombak beating shimmer.
+  f width 340
+  f height 120
+end
+note src 0 notes
+aud speakers 0 src
+cable out 0 pic

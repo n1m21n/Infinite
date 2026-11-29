@@ -453,6 +453,10 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 - [Mbira Tine Resonator Synth](https://infinitedevices.org/library/mbira-tine-resonator-synth.html): Physical model of a plucked African mbira tine with inharmonic metallic overtones, bottle-cap buzz nonlinearity, and resonant wooden gourd body chamber. (file: https://infinitedevices.org/assets/templates/mbira-tine-resonator-synth.inf)
 - [Haas Binaural Comb FX](https://infinitedevices.org/library/haas-binaural-comb-fx.html): Psychoacoustic Haas micro-delay and cross-coupled allpass comb network with warm mid-band saturation for wide spatial depth without phase collapse. (file: https://infinitedevices.org/assets/templates/haas-binaural-comb-fx.inf)
 - [Bucket Delay Wow Echo FX](https://infinitedevices.org/library/bucket-delay-wow-echo-fx.html): Analog-style darkened delay and diffusion effect with smooth LFO wow/flutter modulation, diode saturation in the feedback loop, and resonant high-cut damping. (file: https://infinitedevices.org/assets/templates/bucket-delay-wow-echo-fx.inf)
+- [Buchla Westcoast Fold Synth](https://infinitedevices.org/library/buchla-westcoast-fold-synth.html): West-Coast complex oscillator combining linear FM modulation, multi-stage sine wavefolding, and a vactrol-style low-pass gate decay. (file: https://infinitedevices.org/assets/templates/buchla-westcoast-fold-synth.inf)
+- [Gamelan Slendro Bronze Synth](https://infinitedevices.org/library/gamelan-slendro-bronze-synth.html): Javanese bronze metallophone model with inharmonic modal partials, mallet strike transient, and paired ombak beating shimmer. (file: https://infinitedevices.org/assets/templates/gamelan-slendro-bronze-synth.inf)
+- [Solari Relay Comb FX](https://infinitedevices.org/library/solari-relay-comb-fx.html): Electromechanical allpass comb resonator with modulated relay stiffness, crisp transient emphasis, and warm mid-band saturation. (file: https://infinitedevices.org/assets/templates/solari-relay-comb-fx.inf)
+- [Micropolyphony Tape Bloom FX](https://infinitedevices.org/library/micropolyphony-tape-bloom-fx.html): Six-stage drifting allpass diffusion network with dual slow LFO phase motion, warm oxide damping, and soft tape saturation. (file: https://infinitedevices.org/assets/templates/micropolyphony-tape-bloom-fx.inf)
 
 ## Library: Community
 
@@ -745,6 +749,8 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 - [Liesegang Precipitation Rings](https://infinitedevices.org/library/liesegang-precipitation-rings.html): Ostwald supersaturation Liesegang chemical precipitation bands in silica gel with warm ochre, iron-oxide, and mineral-cobalt concentric diffusion rings. (file: https://infinitedevices.org/assets/library/pixel/liesegang-precipitation-rings.field)
 - [Bayer Ditherpunk Wave](https://infinitedevices.org/library/bayer-ditherpunk-wave.html): 1-bit ordered 4x4 Bayer matrix halftone dithering over interference waves, rendering stark architectural stipple gradients in bone ivory and obsidian. (file: https://infinitedevices.org/assets/library/pixel/bayer-ditherpunk-wave.field)
 - [Cathedral Stained Caustics](https://infinitedevices.org/library/cathedral-stained-caustics.html): Leaded stained-glass mosaic with jewel-tone refractive cells, dark lead came mullions, and gentle caustic light shimmer across crimson, cobalt, and amber panes. (file: https://infinitedevices.org/assets/library/pixel/cathedral-stained-caustics.field)
+- [Sashiko Indigo Weave](https://infinitedevices.org/library/sashiko-indigo-weave.html): Procedural aizome indigo warp-and-weft textile interference with rhythmic ivory running-stitch bands and warm weathered linen undertones. (file: https://infinitedevices.org/assets/library/pixel/sashiko-indigo-weave.field)
+- [Pinched Torus Caustics](https://infinitedevices.org/library/pinched-torus-caustics.html): Topological pinched-torus light field with conformal meridian ribs, spectral violet-teal-copper dispersion, and luminous cusp caustics. (file: https://infinitedevices.org/assets/library/pixel/pinched-torus-caustics.field)
 
 ## Library: Sketch
 
@@ -906,6 +912,8 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 - [Venetian Terrazzo Aggregate](https://infinitedevices.org/library/venetian-terrazzo-aggregate.html): Palladian Venetian terrazzo stone matrix with brass divider strips, angular marble and Verona porphyry chips, and honed mineral micro-speckle. (file: https://infinitedevices.org/assets/library/sketch/venetian-terrazzo-aggregate.js)
 - [Tanaka Illuminated Contours](https://infinitedevices.org/library/tanaka-illuminated-contours.html): Northwest-lit Tanaka stepped topographic relief and bathymetric basins with sunward ivory highlights, umber shadow contours, and hairline cartographic graticules. (file: https://infinitedevices.org/assets/library/sketch/tanaka-illuminated-contours.js)
 - [Marey Chronophotograph Trace](https://infinitedevices.org/library/marey-chronophotograph-trace.html): Stroboscopic chronophotographic motion-study diagram inspired by Etienne-Jules Marey, tracing overlapping kinematic arc silhouettes and velocity vectors on matte obsidian. (file: https://infinitedevices.org/assets/library/sketch/marey-chronophotograph-trace.js)
+- [Sashiko Boro Indigo](https://infinitedevices.org/library/sashiko-boro-indigo.html): Layered Japanese boro indigo textile patches with frayed selvedge edges, woven cotton grain, and rhythmic white sashiko running-stitch columns. (file: https://infinitedevices.org/assets/library/sketch/sashiko-boro-indigo.js)
+- [Solari Split Flap Matrix](https://infinitedevices.org/library/solari-split-flap-matrix.html): Mid-century Italian electromechanical split-flap departure board in forest-green anodized housing with ivory and amber tabular glyphs. (file: https://infinitedevices.org/assets/library/sketch/solari-split-flap-matrix.js)
 
 ## Library: Sketch 3D
 
@@ -1062,6 +1070,8 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 - [Albi Cathedral Organ Pipes 3D](https://infinitedevices.org/library/albi-cathedral-organ-pipes-3d.html): Stepped architectural cathedral pipe organ facade inspired by Sainte-Cecile at Albi, with five symmetrical ranks of pewter flue pipes and carved walnut casework. (file: https://infinitedevices.org/assets/library/sketch/albi-cathedral-organ-pipes-3d.js)
 - [Bofill Muralla Roja 3D](https://infinitedevices.org/library/bofill-muralla-roja-3d.html): Stepped Mediterranean fortified citadel inspired by Ricardo Bofill's La Muralla Roja, featuring terracotta-rose towers, cantilevered burnt-ochre balconies, and cobalt shadow courts. (file: https://infinitedevices.org/assets/library/sketch/bofill-muralla-roja-3d.js)
 - [Richter Cathedral Lattice 3D](https://infinitedevices.org/library/richter-cathedral-lattice-3d.html): Monumental polychrome stained-glass architectural screen inspired by Gerhard Richter's Cologne Cathedral window, with stone lancet piers and jewel-toned leaded glass cells. (file: https://infinitedevices.org/assets/library/sketch/richter-cathedral-lattice-3d.js)
+- [Kumiko Cedar Pavilion 3D](https://infinitedevices.org/library/kumiko-cedar-pavilion-3d.html): Interlocking Japanese Kumiko cedar latticework pavilion with diagonal asanoha infill ribs, coffered timber canopy, and a glowing lantern core. (file: https://infinitedevices.org/assets/library/sketch/kumiko-cedar-pavilion-3d.js)
+- [Pinched Torus Cusp 3D](https://infinitedevices.org/library/pinched-torus-cusp-3d.html): Sculptural differential-geometry pinched torus converging to a singular cusp, built from meridian ribs with violet-to-copper spectral shading. (file: https://infinitedevices.org/assets/library/sketch/pinched-torus-cusp-3d.js)
 
 ## Library: Synths
 
@@ -1218,6 +1228,8 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 - [Reed Pipe Physical Synth](https://infinitedevices.org/library/reed-pipe-physical-synth.html): Physical-modeled free-reed and organ flue pipe synth with pressure-driven wavefolding, cylindrical bore resonance, and warm wooden chest saturation. (file: https://infinitedevices.org/assets/templates/reed-pipe-physical-synth.inf)
 - [Pulsar Formant Train Synth](https://infinitedevices.org/library/pulsar-formant-train-synth.html): Curtis Roads-inspired pulsar synthesis generator combining phase-locked cosine-windowed grain trains, controllable formant frequency multiplier, and warm sub-octave saturation. (file: https://infinitedevices.org/assets/templates/pulsar-formant-train-synth.inf)
 - [Mbira Tine Resonator Synth](https://infinitedevices.org/library/mbira-tine-resonator-synth.html): Physical model of a plucked African mbira tine with inharmonic metallic overtones, bottle-cap buzz nonlinearity, and resonant wooden gourd body chamber. (file: https://infinitedevices.org/assets/templates/mbira-tine-resonator-synth.inf)
+- [Buchla Westcoast Fold Synth](https://infinitedevices.org/library/buchla-westcoast-fold-synth.html): West-Coast complex oscillator combining linear FM modulation, multi-stage sine wavefolding, and a vactrol-style low-pass gate decay. (file: https://infinitedevices.org/assets/templates/buchla-westcoast-fold-synth.inf)
+- [Gamelan Slendro Bronze Synth](https://infinitedevices.org/library/gamelan-slendro-bronze-synth.html): Javanese bronze metallophone model with inharmonic modal partials, mallet strike transient, and paired ombak beating shimmer. (file: https://infinitedevices.org/assets/templates/gamelan-slendro-bronze-synth.inf)
 
 ## Library: Audio Effects
 
@@ -1376,6 +1388,8 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 - [Schroeder Diffusion Hall FX](https://infinitedevices.org/library/schroeder-diffusion-hall-fx.html): Nested three-stage allpass diffuser feeding coupled damped feedback loops with high-frequency air absorption for crystalline hall space. (file: https://infinitedevices.org/assets/templates/schroeder-diffusion-hall-fx.inf)
 - [Haas Binaural Comb FX](https://infinitedevices.org/library/haas-binaural-comb-fx.html): Psychoacoustic Haas micro-delay and cross-coupled allpass comb network with warm mid-band saturation for wide spatial depth without phase collapse. (file: https://infinitedevices.org/assets/templates/haas-binaural-comb-fx.inf)
 - [Bucket Delay Wow Echo FX](https://infinitedevices.org/library/bucket-delay-wow-echo-fx.html): Analog-style darkened delay and diffusion effect with smooth LFO wow/flutter modulation, diode saturation in the feedback loop, and resonant high-cut damping. (file: https://infinitedevices.org/assets/templates/bucket-delay-wow-echo-fx.inf)
+- [Solari Relay Comb FX](https://infinitedevices.org/library/solari-relay-comb-fx.html): Electromechanical allpass comb resonator with modulated relay stiffness, crisp transient emphasis, and warm mid-band saturation. (file: https://infinitedevices.org/assets/templates/solari-relay-comb-fx.inf)
+- [Micropolyphony Tape Bloom FX](https://infinitedevices.org/library/micropolyphony-tape-bloom-fx.html): Six-stage drifting allpass diffusion network with dual slow LFO phase motion, warm oxide damping, and soft tape saturation. (file: https://infinitedevices.org/assets/templates/micropolyphony-tape-bloom-fx.inf)
 
 ## Nodes
 
@@ -1752,7 +1766,7 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 
 ## Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 177 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 179 live audio-reactive WebGL visuals, each with a copy-paste iframe
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Iridescent Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
 - [Hyperspace Tunnel](https://infinitedevices.org/embeds/hyperspace-tunnel.html): Radial stars and light streaks. The warp speeds up on the beat.
@@ -1930,3 +1944,5 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 - [Liesegang Precipitation Rings](https://infinitedevices.org/embeds/liesegang-precipitation-rings.html): Ostwald supersaturation Liesegang chemical precipitation rings in mineral ochre and cobalt with audio-reactive diffusion waves. Free to embed.
 - [Bayer Ditherpunk Wave](https://infinitedevices.org/embeds/bayer-ditherpunk-wave.html): 1-bit ordered 4x4 Bayer matrix halftone dithering over audio-reactive interference waves in bone ivory, obsidian, and vermilion edge quantization.
 - [Cathedral Stained Caustics](https://infinitedevices.org/embeds/cathedral-stained-caustics.html): Audio-reactive leaded stained-glass mosaic with jewel-tone refractive cells, dark lead came mullions, and caustic light shimmer.
+- [Sashiko Indigo Weave](https://infinitedevices.org/embeds/sashiko-indigo-weave.html): Procedural aizome indigo warp-and-weft textile interference with audio-reactive running-stitch bands and warm weathered linen undertones.
+- [Pinched Torus Caustics](https://infinitedevices.org/embeds/pinched-torus-caustics.html): Topological pinched-torus light field with audio-reactive meridian ribs, spectral violet-teal-copper dispersion, and luminous cusp caustics.

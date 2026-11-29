@@ -4858,7 +4858,73 @@
         "Field Effect",
         "Audio Out"
       ]
+    },
+    {
+      "id": "buchla-westcoast-fold-synth",
+      "name": "Buchla Westcoast Fold Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "West-Coast complex oscillator combining linear FM modulation, multi-stage sine wavefolding, and a vactrol-style low-pass gate decay.",
+      "price": 0,
+      "preview": "assets/templates/buchla-westcoast-fold-synth.webp",
+      "file": "assets/templates/buchla-westcoast-fold-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "gamelan-slendro-bronze-synth",
+      "name": "Gamelan Slendro Bronze Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Javanese bronze metallophone model with inharmonic modal partials, mallet strike transient, and paired ombak beating shimmer.",
+      "price": 0,
+      "preview": "assets/templates/gamelan-slendro-bronze-synth.webp",
+      "file": "assets/templates/gamelan-slendro-bronze-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "solari-relay-comb-fx",
+      "name": "Solari Relay Comb FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Electromechanical allpass comb resonator with modulated relay stiffness, crisp transient emphasis, and warm mid-band saturation.",
+      "price": 0,
+      "preview": "assets/templates/solari-relay-comb-fx.webp",
+      "file": "assets/templates/solari-relay-comb-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "micropolyphony-tape-bloom-fx",
+      "name": "Micropolyphony Tape Bloom FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Six-stage drifting allpass diffusion network with dual slow LFO phase motion, warm oxide damping, and soft tape saturation.",
+      "price": 0,
+      "preview": "assets/templates/micropolyphony-tape-bloom-fx.webp",
+      "file": "assets/templates/micropolyphony-tape-bloom-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
     }
   ],
-  "count": 296
+  "count": 300
 }

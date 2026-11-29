@@ -1,0 +1,22 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Gamelan Slendro Bronze Synth",
+    "author": "Infinite",
+    "description": "Javanese bronze metallophone model with inharmonic modal partials, mallet strike transient, and paired ombak beating shimmer.",
+    "domain": "synth"
+  },
+  "device": {
+    "code": "param float ombakHz = 2.8 [0.4, 8.0];\nparam float shimmer = 0.55 [0.0, 1.0];\nparam float mallet = 0.42 [0.0, 1.0];\nparam float decay = 0.9993 [0.996, 0.9998];\nstate float p1 = 0; state float p1b = 0; state float p2 = 0; state float p3 = 0;\nstate float env1 = 0; state float env2 = 0; state float strike = 0;\n\nenv1 = if(gate > 0.5, env1 + (1.0 - env1) * 0.08, env1 * decay);\nenv2 = if(gate > 0.5, env2 + (1.0 - env2) * 0.12, env2 * (decay - 0.0012));\nstrike = if(gate > 0.5, strike + (1.0 - strike) * 0.25, strike * 0.985);\n\nf0 = clamp(freq, 65.0, 2400.0);\np1 = (p1 + f0 / sr) % 1.0;\np1b = (p1b + (f0 + ombakHz) / sr) % 1.0;\np2 = (p2 + (f0 * 2.756) / sr) % 1.0;\np3 = (p3 + (f0 * 5.404) / sr) % 1.0;\n\nfund = 0.5 * (sin(6.2831853 * p1) + sin(6.2831853 * p1b));\nmode2 = sin(6.2831853 * p2) * 0.42 * shimmer * env2;\nmode3 = sin(6.2831853 * p3) * 0.24 * mallet * strike;\n\nsig = fund * env1 + mode2 + mode3;\ndrv = sig * 1.45;\nout = (drv / (1.0 + abs(drv))) * 0.65;\n",
+    "params": {
+      "ombakHz": 2.8,
+      "shimmer": 0.55,
+      "mallet": 0.42,
+      "decay": 0.9993
+    },
+    "nodeSettings": {
+      "maxVoices": 8
+    }
+  }
+}

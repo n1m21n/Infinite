@@ -1,0 +1,22 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Buchla Westcoast Fold Synth",
+    "author": "Infinite",
+    "description": "West-Coast complex oscillator combining linear FM modulation, multi-stage sine wavefolding, and a vactrol-style low-pass gate decay.",
+    "domain": "synth"
+  },
+  "device": {
+    "code": "param float fold = 2.4 [0.8, 5.5];\nparam float fmIndex = 0.85 [0.0, 3.0];\nparam float fmRatio = 1.5 [0.5, 4.0];\nparam float lpgDecay = 0.9991 [0.995, 0.9997];\nstate float pCar = 0; state float pMod = 0; state float env = 0; state float lp = 0;\n\nenv = if(gate > 0.5, env + (1.0 - env) * 0.045, env * lpgDecay);\nf0 = clamp(freq, 40.0, 2200.0);\npMod = (pMod + (f0 * fmRatio) / sr) % 1.0;\nmod = sin(6.2831853 * pMod) * fmIndex * (0.25 + 0.75 * env);\npCar = (pCar + f0 / sr) % 1.0;\n\nsig = sin(6.2831853 * pCar + mod);\nfolded = sin(sig * (1.0 + fold * env) * 1.5707963);\nfolded = folded + 0.32 * sin(folded * 2.4);\n\ncut = 0.08 + 0.68 * env * env;\nlp = lp + cut * (folded - lp);\ndrv = lp * env * 1.55;\nout = (drv / (1.0 + abs(drv))) * 0.65;\n",
+    "params": {
+      "fold": 2.4,
+      "fmIndex": 0.85,
+      "fmRatio": 1.5,
+      "lpgDecay": 0.9991
+    },
+    "nodeSettings": {
+      "maxVoices": 8
+    }
+  }
+}
