@@ -4,6 +4,8 @@
 // saved patches, param names, order and defaults do not read it, so changing nothing here changes no data.
 #pragma once
 
+#include <cstddef>
+
 namespace params
 {
    // Slideshow (REGISTER_NODE SlideshowNode)
