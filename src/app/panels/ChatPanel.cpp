@@ -1818,7 +1818,7 @@ namespace app
             std::string one = sQueue[i].text.substr(0, sQueue[i].text.find('\n'));
             if (!sQueue[i].files.empty())
                one += (one.empty() ? "" : "  ") + std::string("+") + std::to_string(sQueue[i].files.size());
-            ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(hot ? ImGui::GetColorU32(ImGuiCol_Text) : TextTint(tok::chat_queue_shade)));
+            Ui::PushTextTone(ImGui::ColorConvertU32ToFloat4(hot ? ImGui::GetColorU32(ImGuiCol_Text) : TextTint(tok::chat_queue_shade)));
             const float textEnd = rightC - tok::chat_text_end_gap - tok::space_2;
             ImGui::RenderTextEllipsis(dl, ImVec2(tx, ty), ImVec2(textEnd, p.y + kQueueRowH), textEnd, one.c_str(), nullptr, nullptr);
             ImGui::PopStyleColor();
@@ -3382,7 +3382,7 @@ namespace app
          }
          for (const std::string& l : e.lines)
          {
-            ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(e.undone ? Dim() : TextTint(tok::chat_change_shade)));
+            Ui::PushTextTone(ImGui::ColorConvertU32ToFloat4(e.undone ? Dim() : TextTint(tok::chat_change_shade)));
             ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + inner);
             ImGui::TextUnformatted(l.c_str());
             ImGui::PopTextWrapPos();
@@ -3390,7 +3390,7 @@ namespace app
          }
          if (!e.ok && !e.text.empty())
          {
-            ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(Red()));
+            Ui::PushTextTone(ImGui::ColorConvertU32ToFloat4(Red()));
             ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + inner);
             ImGui::TextUnformatted(e.text.c_str());
             ImGui::PopTextWrapPos();
@@ -3507,7 +3507,7 @@ namespace app
                const bool monoRow = mono != nullptr && !r.note && !words;
                if (monoRow)
                   ImGui::PushFont(mono, ImGui::GetFontSize());
-               ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(col));
+               Ui::PushTextTone(ImGui::ColorConvertU32ToFloat4(col));
                ImGui::RenderTextEllipsis(dl, ImVec2(x0, p.y + (lineH - ImGui::GetFontSize()) * 0.5f), ImVec2(x1, p.y + lineH), x1, one.c_str(), nullptr, nullptr);
                ImGui::PopStyleColor();
                if (monoRow)
@@ -4295,7 +4295,7 @@ namespace app
 
       void DrawMessages(float height)
       {
-         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(tok::space_3, tok::space_2));
+         Ui::PushWindowPad(ImVec2(tok::space_3, tok::space_2));
          ImGui::BeginChild("##chatlog", ImVec2(0.0f, height), ImGuiChildFlags_AlwaysUseWindowPadding);
          ImGui::PopStyleVar();
          sPieces.clear();
@@ -4352,7 +4352,7 @@ namespace app
                      DrawBlocks(BlocksFor(e.text), width, i);  // guide answers carry buttons
                      break;
                   }
-                  ImGui::PushStyleColor(ImGuiCol_Text, e.kind == Entry::Kind::Error ? ImGui::ColorConvertU32ToFloat4(Red()) : ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+                  Ui::PushTextTone(e.kind == Entry::Kind::Error ? ImGui::ColorConvertU32ToFloat4(Red()) : ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
                   ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + width);
                   ImGui::TextUnformatted(e.text.c_str());
                   ImGui::PopTextWrapPos();
@@ -4494,9 +4494,9 @@ namespace app
          const float h = rowH * (float)shown + tok::chat_h_ratio * tok::space_1;
          ImGui::SetNextWindowPos(ImVec2(anchor.x, anchor.y - tok::space_1), ImGuiCond_Always, ImVec2(0.0f, 1.0f));
          ImGui::SetNextWindowSize(ImVec2(width, h));
-         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(tok::space_1, tok::space_1));
+         Ui::PushWindowPad(ImVec2(tok::space_1, tok::space_1));
          ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, tok::radius_control);
-         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.0f, 0.0f));
+         Ui::PushItemGap(ImVec2(0.0f, 0.0f));
          const ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing |
                                         ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoBringToFrontOnFocus;
          if (ImGui::Begin("##chatdropdown", nullptr, flags))
@@ -4538,12 +4538,12 @@ namespace app
                // The value gets at most 45% of the row; the key keeps the rest, cut with an ellipsis.
                float dw = c.detail.empty() ? 0.0f : std::min(ImGui::CalcTextSize(c.detail.c_str()).x, rowW * tok::chat_dropdown_ratio);
                const float labelMax = right - (dw > 0.0f ? dw + tok::space_3 : 0.0f);
-               ImGui::PushStyleColor(ImGuiCol_Text, c.info ? ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled) : ImGui::GetStyleColorVec4(ImGuiCol_Text));
+               Ui::PushTextTone(c.info ? ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled) : ImGui::GetStyleColorVec4(ImGuiCol_Text));
                ImGui::RenderTextEllipsis(dl, ImVec2(x, ty), ImVec2(labelMax, ty + ImGui::GetFontSize()), labelMax, c.label.c_str(), nullptr, nullptr);
                ImGui::PopStyleColor();
                if (dw > 0.0f)
                {
-                  ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+                  Ui::PushTextTone(ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
                   ImGui::RenderTextEllipsis(dl, ImVec2(right - dw, ty), ImVec2(right, ty + ImGui::GetFontSize()), right, c.detail.c_str(), nullptr, nullptr);
                   ImGui::PopStyleColor();
                }
@@ -4625,9 +4625,9 @@ namespace app
 
       void BeginMenuStyle()
       {
-         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(tok::space_2, tok::space_2));
+         Ui::PushWindowPad(ImVec2(tok::space_2, tok::space_2));
          ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, tok::radius_container);
-         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.0f, tok::space_0_5));
+         Ui::PushItemGap(ImVec2(0.0f, tok::space_0_5));
          ImGui::PushStyleVar(ImGuiStyleVar_PopupBorderSize, tok::chat_popup_border);
       }
 
@@ -4666,7 +4666,7 @@ namespace app
             dl->AddText(ImVec2(right - subW, ty), Dim(), sub);
          }
          const float lmax = right - (subW > 0.0f ? subW + tok::space_2 : 0.0f);
-         ImGui::PushStyleColor(ImGuiCol_Text, enabled ? ImGui::GetStyleColorVec4(ImGuiCol_Text) : ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+         Ui::PushTextTone(enabled ? ImGui::GetStyleColorVec4(ImGuiCol_Text) : ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
          ImGui::RenderTextEllipsis(dl, ImVec2(x, ty), ImVec2(lmax, ty + ImGui::GetFontSize()), lmax, label, nullptr, nullptr);
          ImGui::PopStyleColor();
          if (chosen)
@@ -4996,7 +4996,7 @@ namespace app
             }
             const ImVec2 p(x, at.y + pad + replyH);
             dl->AddRectFilled(p, ImVec2(p.x + w, p.y + tok::chat_fill_y), TextTint(tok::chat_composer_fill_shade_md), tok::radius_control);
-            ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_Text));
+            Ui::PushTextTone(ImGui::GetStyleColorVec4(ImGuiCol_Text));
             ImGui::RenderTextEllipsis(dl, ImVec2(p.x + tok::space_2, p.y + (tok::chat_fs_inset - fs) * 0.5f), ImVec2(p.x + w - tok::chat_text_x_sm, p.y + tok::chat_fill_y), p.x + w - tok::chat_text_x_sm, name.c_str(), nullptr, nullptr);
             ImGui::PopStyleColor();
             ImGui::SetCursorScreenPos(ImVec2(p.x + w - tok::chat_text_x_sm, p.y + 1.0f));
@@ -5029,8 +5029,8 @@ namespace app
             });
          }
          ImGui::SetCursorScreenPos(fieldAt);
-         ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(0.0f, padY));
-         ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
+         Ui::PushFramePad(ImVec2(0.0f, padY));
+         Ui::PushFrameBorder(0.0f);
          ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0, 0, 0, 0));
          if (sRefocus)
          {
@@ -5233,7 +5233,7 @@ namespace app
          {
             Weight s(UiType::Weight::Medium);
             const float right = at.x + width - tok::space_1 - tok::chat_right_ratio * tok::chat_right_scale - tok::space_2;
-            ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_Text));
+            Ui::PushTextTone(ImGui::GetStyleColorVec4(ImGuiCol_Text));
             ImGui::RenderTextEllipsis(dl, ImVec2(at.x + tok::space_3, at.y + (rowH - ImGui::GetFontSize()) * 0.5f), ImVec2(right, at.y + rowH), right,
                                       sCodeView.title.c_str(), nullptr, nullptr);
             ImGui::PopStyleColor();
@@ -5255,7 +5255,7 @@ namespace app
          dl->AddLine(ImVec2(at.x, at.y + rowH - tok::px_align), ImVec2(at.x + width, at.y + rowH - tok::px_align), TextTint(tok::chat_line_shade_sm));
 
          ImGui::SetCursorScreenPos(ImVec2(at.x, at.y + rowH));
-         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(tok::space_2, tok::space_2));
+         Ui::PushWindowPad(ImVec2(tok::space_2, tok::space_2));
          ImGui::BeginChild("##codebody", ImVec2(width, std::max(1.0f, height - rowH)), ImGuiChildFlags_AlwaysUseWindowPadding,
                            ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_HorizontalScrollbar);
          ImGui::PopStyleVar();
@@ -5339,7 +5339,7 @@ namespace app
          const float right = toolsX - tok::space_2;
          {
             Weight s(UiType::Weight::Medium);
-            ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_Text));
+            Ui::PushTextTone(ImGui::GetStyleColorVec4(ImGuiCol_Text));
             ImGui::RenderTextEllipsis(dl, ImVec2(titleX, at.y + (rowH - ImGui::GetFontSize()) * 0.5f), ImVec2(right, at.y + rowH), right,
                                       title, nullptr, nullptr);
             ImGui::PopStyleColor();

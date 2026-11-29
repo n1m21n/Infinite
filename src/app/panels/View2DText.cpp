@@ -1,4 +1,5 @@
 // Split out of View2DPanel.cpp (tools/refactor/split_view2d.py). Shared state lives in View2DInternal.h.
+#include "app/ui/design/UiScope.h"
 #include "app/ui/design/components/FieldWell.h"
 #include "app/panels/View2DInternal.h"
 
@@ -559,12 +560,12 @@ void DrawTextEditor(Scene2DNode* doc)
       sTextFocus = false;
    }
    const ImU32 clear = tok::U32(tok::transparent);
-   ImGui::PushStyleColor(ImGuiCol_Text, clear);
+   Ui::PushTextTone(clear);
    ImGui::PushStyleColor(ImGuiCol_FrameBg, clear);
    ImGui::PushStyleColor(ImGuiCol_Border, clear);
    ImGui::PushStyleColor(ImGuiCol_TextSelectedBg, clear);
    ImGui::PushStyleColor(ImGuiCol_InputTextCursor, clear);
-   ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
+   Ui::PushFrameBorder(0.0f);
    const ImGuiID editId = ImGui::GetID("##v2dtextedit");
    const bool changed = FieldWell::InputTextMultiline("##v2dtextedit", &sTextBuf, ImVec2(w, h), ImGuiInputTextFlags_NoHorizontalScroll);
    const bool editing = ImGui::IsItemActive();

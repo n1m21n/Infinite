@@ -93,7 +93,7 @@ namespace app
          // light-mode hairline border around each field on top of that read
          // as a box-within-a-box, doubled-up rather than a single grid.
          if (noBorder)
-            ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
+            Ui::PushFrameBorder(0.0f);
          changed = FieldWell::Drag<float>(strId, value, step, minV, maxV, fmt);
          if (noBorder)
             ImGui::PopStyleVar();
@@ -391,7 +391,7 @@ namespace app
             ImGui::TableSetupColumn("##unbind", ImGuiTableColumnFlags_WidthFixed, tok::mod_matrix_table_column_col_w_xxs);
             {
                UiType::Scope hs(UiType::Size::Body, UiType::Weight::Semibold);
-               ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(tcol.x, tcol.y, tcol.z, tok::mod_matrix_table_y_lg));
+               Ui::PushTextTone(ImVec4(tcol.x, tcol.y, tcol.z, tok::mod_matrix_table_y_lg));
                ImGui::TableHeadersRow();
                ImGui::PopStyleColor();
             }
@@ -473,7 +473,7 @@ namespace app
 
                const ImVec4 textColour = (src.enabled && !inert) ? ImGui::GetStyle().Colors[ImGuiCol_Text]
                                                      : ImGui::GetStyle().Colors[ImGuiCol_TextDisabled];
-               ImGui::PushStyleColor(ImGuiCol_Text, textColour);
+               Ui::PushTextTone(textColour);
 
                // Source
                NextCell();
@@ -522,7 +522,7 @@ namespace app
                   const ImU32 col = IM_COL32((int)std::round(tok::mod_matrix_table_shade_sm + (tok::mod_matrix_table_shade_xxs - tok::mod_matrix_table_shade_sm) * t),
                                              (int)std::round(tok::mod_matrix_table_shade_md + (tok::mod_matrix_table_shade_xl - tok::mod_matrix_table_shade_md) * t),
                                              (int)std::round(tok::mod_matrix_table_shade_lg + (tok::mod_matrix_table_shade_xs - tok::mod_matrix_table_shade_lg) * t), tok::mod_matrix_idle_col_alpha);
-                  ImGui::PushStyleColor(ImGuiCol_Text, col);
+                  Ui::PushTextTone(col);
                   ImGui::Text("%s", UiFmt::Pct((int)std::round(conf * 100.0f)).c);
                   ImGui::PopStyleColor();
                }

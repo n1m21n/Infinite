@@ -9,7 +9,10 @@ Rule: one job, one kit part, one look. Done = the ratchet's stored counts reach 
 | B2 | Sliders / drags → `FieldWell::Slider/Drag/DragN` | 29 | 0 | 0 |
 | B2 | Text and number inputs → `FieldWell::Input*` | 20 (+54 raw inputs) | 0 (0) | 0 |
 | B2 | Colour pickers → `ColourChip::Draw / PickColour`, `FormParts::ColorDot` | 6 | 0 | 0 |
-| B2 | Other raw widget calls | 133 | 133 | 0 |
+| B2 | Other raw widget calls | 133 | 57 | 0 |
+| B2 | Style colour pushes (text tone etc. → `Ui::PushTextTone`) | 79 | 56 | 0 |
+| B2 | Style var pushes (pads, gaps, border → `Ui::Push*`) | 69 | 16 | 0 |
+| B2 | Local helper definitions | 26 | 20 | 0 |
 | B3 | Hand shapes / hand text: tag content vs chrome | 443 / 138 | 443 / 138 | chrome 0 |
 | B4 | Disabled look, one menu order, one key table | 153 disabled | 153 | 0, goldens adopted |
 
@@ -22,8 +25,8 @@ Rule: one job, one kit part, one look. Done = the ratchet's stored counts reach 
 | Number slider | 29 raw `Slider*/Drag*` in 13 files | `FieldWell::Slider<T> / Drag<T> / DragN` |
 | Text field | 20 raw `InputText*` in 11 files | `FieldWell::InputText / WithHint / Multiline` |
 | Number field | `InputFloat` (zoom) | `FieldWell::InputFloat` |
-| Icon chip | `IconChip` ×6 local copies | one kit chip (B2 next) |
-| Text chip | `TextChip` ×4 | one kit chip (B2 next) |
+| Icon chip | `IconChip` ×6 local copies | `PanelKit::ToolChip` (2D View keeps its own size) |
+| Text chip | `TextChip` ×4 | `PanelKit::ToolTextChip` / `ToolTextW` |
 | Alpha helper | `WithAlpha` ×2 | `tok::` colour helper (B2 next) |
 | List picker | `PanelKit::Picker` ×2 overloads | already one part |
 

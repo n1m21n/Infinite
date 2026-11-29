@@ -1336,7 +1336,7 @@ namespace app
          ImGui::BeginChild("##drumInspector", size, ImGuiChildFlags_AlwaysUseWindowPadding, 0);
          UiDensity::Compact compact;
          // Text and cards inside the desk use the desk tones (light desk in light mode).
-         ImGui::PushStyleColor(ImGuiCol_Text, DeskParts::Ink(tok::drum_text_shade));
+         Ui::PushTextTone(DeskParts::Ink(tok::drum_text_shade));
          ImGui::PushStyleColor(ImGuiCol_TextDisabled, DeskParts::Ink(tok::drum_text_disabled_shade));
          SectionCard::S().desk = true;
          SectionCard::S().deskCap = NodeColor(gn);

@@ -81,6 +81,22 @@ namespace PanelKit
       return clicked;
    }
 
+   // The toolbar chips every editor panel shares (Timeline grammar: 3D View, Sample Studio, Piano Roll, Curve
+   // Editor). Icon chip one control tall and wide; `green` is the Go kind. Text chip sized to its label plus a
+   // space_3 inset each side.
+   inline bool ToolChip(const char* id, const char* glyphStr, bool on, const char* tip, bool green = false)
+   {
+      return IconChip(id, glyphStr, on, tip, tok::control_h, Chip(), green ? ActionButton::Kind::Go : ActionButton::Kind::Plain);
+   }
+   inline float ToolTextW(const char* label) { return ImGui::CalcTextSize(label, ImGui::FindRenderedTextEnd(label)).x + 2.0f * tok::space_3; }
+   inline bool ToolTextChip(const char* label, bool on = false, ActionButton::Kind kind = ActionButton::Kind::Plain)
+   {
+      ActionButton::Scoped() = on ? ActionButton::Kind::Selected : ActionButton::Kind::Plain;
+      const bool clicked = ActionButton::Draw(label, ImVec2(ToolTextW(label), Chip()), kind);
+      ActionButton::Scoped() = ActionButton::Kind::Plain;
+      return clicked;
+   }
+
    // Width of each of n chips that together fill `total`, `gap` apart.
    inline float CellW(float total, int n, float gap = tok::space_1) { return std::floor((total - (n - 1) * gap) / (float)n); }
 

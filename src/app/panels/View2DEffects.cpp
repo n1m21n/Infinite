@@ -1,4 +1,5 @@
 // Split out of View2DPanel.cpp (tools/refactor/split_view2d.py). Shared state lives in View2DInternal.h.
+#include "app/ui/design/UiScope.h"
 #include "app/panels/View2DInternal.h"
 
 namespace app::v2d
@@ -1672,7 +1673,7 @@ void DrawDocPicker(Scene2DNode* doc, float w)
    GraphNode* self = DocGraphNode();
    auto nameOf = [](const GraphNode* gn) { return DocLabel(gn); };
    ImGui::SetNextItemWidth(w - kIconW - tok::space_1);
-   ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(tok::space_2, (PanelKit::Chip() - ImGui::GetFontSize()) * 0.5f));
+   Ui::PushFramePad(ImVec2(tok::space_2, (PanelKit::Chip() - ImGui::GetFontSize()) * 0.5f));
    const bool docsOpen = MenuParts::BeginCombo("##v2ddocs", self != nullptr ? nameOf(self).c_str() : "");
    ImGui::PopStyleVar();
    if (docsOpen)
@@ -1756,7 +1757,7 @@ void DrawSide(Scene2DNode* doc, float panelW)
       ImGui::BeginChild("##v2dlayers", ImVec2(0, 0), ImGuiChildFlags_None, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
       const float availW = Ui::AvailW();
       // One row gap for the whole tab (PanelKit), so the document row sits on the same pitch as the rows below it.
-      ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ImGui::GetStyle().ItemSpacing.x, PanelKit::RowGap()));
+      Ui::PushItemGap(ImVec2(ImGui::GetStyle().ItemSpacing.x, PanelKit::RowGap()));
       DrawDocPicker(doc, availW);
       const float roomH = Ui::AvailH();
       DrawLayersCard(doc, availW, std::max(tok::view2d_side_ratio * (kRowH + 1.0f), roomH - tok::space_1));
@@ -1765,15 +1766,15 @@ void DrawSide(Scene2DNode* doc, float panelW)
    }
    else
    {
-      ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(SectionCard::Pad(), 0.0f));
+      Ui::PushWindowPad(ImVec2(SectionCard::Pad(), 0.0f));
       ImGui::BeginChild("##v2dprops", ImVec2(0, 0), ImGuiChildFlags_AlwaysUseWindowPadding);
       ImGui::PopStyleVar();
       SectionCard::BeginWindow();
       Ui::JoinBelow();
       const float w = std::floor(Ui::AvailW());
       sFieldW = std::floor(std::max(tok::view2d_field_w_min, w - sLabelW));   // whole pixels, so strip cells and wells end on one edge
-      ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(ImGui::GetStyle().FramePadding.x, PanelKit::FramePadY()));
-      ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ImGui::GetStyle().ItemSpacing.x, PanelKit::RowGap()));
+      Ui::PushFramePad(ImVec2(ImGui::GetStyle().FramePadding.x, PanelKit::FramePadY()));
+      Ui::PushItemGap(ImVec2(ImGui::GetStyle().ItemSpacing.x, PanelKit::RowGap()));
       if (sTab == 1 || sTab == 2)
       {
          DrawLayerTab(doc, 0);

@@ -128,7 +128,7 @@ struct CompactBar
       CompactBar()
       {
          sRowH = sChip = CompactRowH();
-         ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(tok::space_2, PanelKit::FramePadY()));
+         Ui::PushFramePad(ImVec2(tok::space_2, PanelKit::FramePadY()));
       }
       ~CompactBar()
       {
@@ -1636,7 +1636,7 @@ template <class Undo>
       if (MenuParts::BeginCombo(id, nameOf(openHere ? sFontOrig : font).c_str(), ImGuiComboFlags_HeightLargest))
       {
          // The bar's tile padding stops here: the search field and rows are the side panel's size.
-         ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(tok::space_2, std::max(tok::view2d_font_picker_min, (SideChip() - ImGui::GetFontSize()) * 0.5f)));
+         Ui::PushFramePad(ImVec2(tok::space_2, std::max(tok::view2d_font_picker_min, (SideChip() - ImGui::GetFontSize()) * 0.5f)));
          if (!openHere)
          {
             sOpenId = id;
@@ -1706,7 +1706,7 @@ template <class Undo>
          {
             ImGuiWindow* pw = ImGui::GetCurrentWindow();
             ImGui::SetCursorScreenPos(ImVec2(pw->Pos.x, ImGui::GetCursorScreenPos().y));
-            ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(MenuParts::kInset + MenuParts::kTextInset, 0.0f));
+            Ui::PushWindowPad(ImVec2(MenuParts::kInset + MenuParts::kTextInset, 0.0f));
          }
          ImGui::BeginChild("##fontlist", ImVec2(ImGui::GetCurrentWindow()->Size.x, std::max(rowH, listH)), ImGuiChildFlags_AlwaysUseWindowPadding,
                            ImGuiWindowFlags_NoBackground);

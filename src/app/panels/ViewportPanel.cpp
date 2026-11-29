@@ -437,7 +437,7 @@ namespace app
       // The PanelFrame card around this already keeps space_2 to the edge on every side, so cards fill the strip.
       const float box = horizontal ? std::max(48.0f, strip.y - bar) : std::max(48.0f, strip.x - bar);
 
-      ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+      Ui::PushWindowPad(ImVec2(0.0f, 0.0f));
       ImGui::BeginChild("##viewportcards", strip, false, horizontal ? ImGuiWindowFlags_HorizontalScrollbar : 0);
       ImGui::PopStyleVar();
 

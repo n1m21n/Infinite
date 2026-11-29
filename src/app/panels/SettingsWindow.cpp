@@ -860,7 +860,7 @@ namespace app
             FormParts::Section(T("Autosave"));
             if (gAutosaveFailed)
             {
-               ImGui::PushStyleColor(ImGuiCol_Text, tok::RoleV4(tok::col::text_err));
+               Ui::PushTextTone(tok::RoleV4(tok::col::text_err));
                ImGui::TextUnformatted(T("Autosave is FAILING - save manually"));
                ImGui::PopStyleColor();
                if (ImGui::IsItemHovered())

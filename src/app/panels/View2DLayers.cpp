@@ -1,4 +1,5 @@
 // Split out of View2DPanel.cpp (tools/refactor/split_view2d.py). Shared state lives in View2DInternal.h.
+#include "app/ui/design/UiScope.h"
 #include "app/ui/design/components/FormParts.h"
 #include "app/ui/design/components/ColourChip.h"
 #include "app/ui/design/components/FieldWell.h"
@@ -295,7 +296,7 @@ void DrawToolStrip(float h, Scene2DNode* doc)
    const int cols = StripColumns(h);
    const float w = StripWidth(cols);
    ImGui::BeginChild("##v2dtools", ImVec2(w, h), ImGuiChildFlags_None, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
-   ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(tok::space_1, tok::space_1));
+   Ui::PushItemGap(ImVec2(tok::space_1, tok::space_1));
    ImDrawList* dl = ImGui::GetWindowDrawList();
    ParseStrip();
    int shown = 0, lastSection = -1;
@@ -686,7 +687,7 @@ void DrawFreeTransformBar(Scene2DNode* doc)
 
 void DrawContextBar(Scene2DNode* doc)
 {
-   ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(tok::space_2, std::max(tok::view2d_context_bar_min, (sRowH - ImGui::GetFontSize()) * 0.5f)));
+   Ui::PushFramePad(ImVec2(tok::space_2, std::max(tok::view2d_context_bar_min, (sRowH - ImGui::GetFontSize()) * 0.5f)));
    DrawContextBarItems(doc);
    ImGui::PopStyleVar();
 }
@@ -1021,7 +1022,7 @@ void DrawStatus(Scene2DNode* doc)
    float pct = sZoom * 100.0f;
    ImGui::SetNextItemWidth(kWellS);
    FieldWell::PushStyle();
-   ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(tok::space_2, (sRowH - ImGui::GetFontSize()) * 0.5f));
+   Ui::PushFramePad(ImVec2(tok::space_2, (sRowH - ImGui::GetFontSize()) * 0.5f));
    const bool zoomTyped = FieldWell::InputFloat("##v2dzoompct", &pct, "%.0f%%", ImGuiInputTextFlags_EnterReturnsTrue);
    ImGui::PopStyleVar();
    if (zoomTyped)
@@ -1738,8 +1739,8 @@ void DrawLayersCard(Scene2DNode* doc, float w, float listH)
          std::vector<int> modes;
          std::vector<std::string> names = BlendNames(a->blend, group, &modes);
          // Blend + Opacity, then Fill + Lock: chip-high wells so they share the chips' rows, both rows flush to w.
-         ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(tok::space_2, (sChip - ImGui::GetFontSize()) * 0.5f));
-         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ImGui::GetStyle().ItemSpacing.x, PanelKit::RowGap()));
+         Ui::PushFramePad(ImVec2(tok::space_2, (sChip - ImGui::GetFontSize()) * 0.5f));
+         Ui::PushItemGap(ImVec2(ImGui::GetStyle().ItemSpacing.x, PanelKit::RowGap()));
          const float half = (w - tok::space_1) * 0.5f;
          ImGui::SetNextItemWidth(half);
          const int shown = std::max(0, (int)(std::find(modes.begin(), modes.end(), a->blend) - modes.begin()) % (int)modes.size());

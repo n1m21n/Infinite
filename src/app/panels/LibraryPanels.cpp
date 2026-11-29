@@ -464,7 +464,7 @@ namespace app
       // hundred one-shot rows is the point of this panel, and the default
       // spacing wastes a row's worth of height every 4-5 entries.
       const ImVec2 savedItemSpacing = ImGui::GetStyle().ItemSpacing;
-      ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(savedItemSpacing.x, tok::space_0_5));
+      Ui::PushItemGap(ImVec2(savedItemSpacing.x, tok::space_0_5));
       LibraryParts::BeginWell("##librarypanellist");
       if (filtered.empty() && numFolders == 0 && !browseDir.empty())
       {

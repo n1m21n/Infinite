@@ -303,7 +303,7 @@ namespace app
          if (button(L("Clear all"), false))
             ImGui::OpenPopup("##clearchats");
          ImGui::EndDisabled();
-         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(tok::space_3, tok::space_3));
+         Ui::PushWindowPad(ImVec2(tok::space_3, tok::space_3));
          if (MenuParts::BeginPopup("##clearchats"))
          {
             ImGui::TextUnformatted(T("Delete every saved chat?"));

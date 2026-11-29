@@ -492,10 +492,6 @@ namespace
 
    // ---- small faces, the Piano Roll's grammar
 
-   bool IconChip(const char* id, const char* glyphStr, bool on, const char* tip)
-   {
-      return PanelKit::IconChip(id, glyphStr, on, tip, kIconW, PanelKit::Chip());
-   }
 
    using PanelKit::PickerFace;
    using PanelKit::BeginPickerMenu;
@@ -1532,7 +1528,7 @@ namespace
          ReorderDrag::Flow(slot);
          const int t = sToolOrder[(size_t)slot];
          const std::string id = "##ceTool" + std::to_string(t);
-         if (IconChip(id.c_str(), ToolGlyph((Tool)t), s.tool == (Tool)t, ToolTip((Tool)t)))
+         if (PanelKit::ToolChip(id.c_str(), ToolGlyph((Tool)t), s.tool == (Tool)t, ToolTip((Tool)t)))
             s.tool = (Tool)t;
          ReorderDrag::Item(slot, nullptr);
       }
@@ -1810,7 +1806,7 @@ namespace
          ImGui::TextUnformatted(name.c_str());
          ImGui::PopClipRect();
          FormParts::Inline(rowX + rowW - kIconW);
-         if (IconChip("##ceUnbind", IconsInfinite::Close, false, T("Remove target")))
+         if (PanelKit::ToolChip("##ceUnbind", IconsInfinite::Close, false, T("Remove target")))
          {
             PushUndoCheckpoint("Remove Curve Target");
             mod.Unbind(key.first, key.second);
@@ -2493,7 +2489,7 @@ namespace
    void DrawControls(GraphNode& gn, MSEGNode& n, const HeaderRow& row)
    {
       State& s = S();
-      if (IconChip("##ceLib", IconsInfinite::Library, ImGui::IsPopupOpen("##ceLibMenu"), T("Shapes")))
+      if (PanelKit::ToolChip("##ceLib", IconsInfinite::Library, ImGui::IsPopupOpen("##ceLibMenu"), T("Shapes")))
       {
          const ImVec2 bmax = ImGui::GetItemRectMax();
          ImGui::SetNextWindowPos(ImVec2(ImGui::GetItemRectMin().x, bmax.y + tok::space_1));
@@ -2501,14 +2497,14 @@ namespace
       }
       DrawLibraryMenu(gn, n);
       row.Next(Ui::Space::S1);
-      if (IconChip("##ceSnap", IconsInfinite::Snap, s.snap, T("Snap to grid (G)")))
+      if (PanelKit::ToolChip("##ceSnap", IconsInfinite::Snap, s.snap, T("Snap to grid (G)")))
          s.snap = !s.snap;
       row.Next(Ui::Space::S1);
       Picker("##ceGrid", GridNames(n), GridIndex(n), GridW(n), T("Grid: snap and quantise (Q)"));
       row.Next(Ui::Space::S3);
       {
          const bool live = R().phase != RecPhase::Idle && R().uid == gn.uid;
-         if (IconChip("##ceRec", R().phase == RecPhase::Recording && live ? IconsInfinite::RecordFill : IconsInfinite::Record, live, RecTip()))
+         if (PanelKit::ToolChip("##ceRec", R().phase == RecPhase::Recording && live ? IconsInfinite::RecordFill : IconsInfinite::Record, live, RecTip()))
          {
             if (live)
                RecStop(true);
@@ -2579,10 +2575,10 @@ namespace
       }
       row.Next(Ui::Space::S3);
       Ui::ColumnAt(rightX);
-      if (IconChip("##ceGhost", s.ghost ? IconsInfinite::Eye : IconsInfinite::EyeOff, s.ghost, T("Show other curves")))
+      if (PanelKit::ToolChip("##ceGhost", s.ghost ? IconsInfinite::Eye : IconsInfinite::EyeOff, s.ghost, T("Show other curves")))
          s.ghost = !s.ghost;
       row.Next(Ui::Space::S1);
-      if (IconChip("##ceSide", IconsInfinite::Edit, s.sideOpen, T("Properties (N)")))
+      if (PanelKit::ToolChip("##ceSide", IconsInfinite::Edit, s.sideOpen, T("Properties (N)")))
          s.sideOpen = !s.sideOpen;
    }
 

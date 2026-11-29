@@ -457,12 +457,12 @@ namespace app
       ImGui::SetNextWindowPos(ImVec2(24.0f, 120.0f));
    }
    ImGui::SetNextWindowSize(ImVec2(tok::arrange_window_w, 0.0f));
-   ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(tok::space_3, tok::space_3));
+   Ui::PushWindowPad(ImVec2(tok::space_3, tok::space_3));
    const bool renderPopupOpen = ImGui::BeginPopup("##arrangeRenderPopup");
    ImGui::PopStyleVar();
    if (renderPopupOpen)
    {
-      ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(tok::space_2, tok::space_2));
+      Ui::PushItemGap(ImVec2(tok::space_2, tok::space_2));
       FieldWell::PushStyle();
       SectionCard::BeginWindow();
       const float fieldW = Ui::AvailW() - SectionCard::kLabelW;
@@ -1722,7 +1722,7 @@ namespace app
       }
       PushDockedPanelStyle(/*isChild=*/true);
       ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0, 0, 0, 0));
-      ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(tok::space_2, tok::space_2));
+      Ui::PushWindowPad(ImVec2(tok::space_2, tok::space_2));
       // Cmd/Ctrl+wheel zooms (above); it must not also scroll the lanes.
       ImGui::BeginChild("##arrangetimelinescroll", ImVec2(timelineChildWidth, 0), ImGuiChildFlags_AlwaysUseWindowPadding,
                         0 |
@@ -2639,7 +2639,7 @@ namespace app
             ImGui::PushStyleColor(ImGuiCol_HeaderHovered, tok::Role(tok::col::ink_black, 0));
             ImGui::PushStyleColor(ImGuiCol_HeaderActive, tok::Role(tok::col::ink_black, 0));
             ImGui::PushStyleColor(ImGuiCol_Header, tok::Role(tok::col::ink_black, 0));
-            ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(tok::space_1, tok::space_1));
+            Ui::PushFramePad(ImVec2(tok::space_1, tok::space_1));
             ListRow::Selectable(ArrangeGroupDisplayName(*grp).c_str(), false, ImGuiSelectableFlags_None,
                               ImVec2(grpNameW, kLaneHeight - tok::space_2));
             ImGui::PopStyleVar();
@@ -2948,7 +2948,7 @@ namespace app
             ImGui::PushStyleColor(ImGuiCol_HeaderHovered, tok::Role(tok::col::ink_black, 0));
             ImGui::PushStyleColor(ImGuiCol_HeaderActive, tok::Role(tok::col::ink_black, 0));
             ImGui::PushStyleColor(ImGuiCol_Header, tok::Role(tok::col::ink_black, 0));
-            ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(tok::space_1, tok::space_0_5));
+            Ui::PushFramePad(ImVec2(tok::space_1, tok::space_0_5));
             ListRow::Selectable(lane.name.c_str(), false, ImGuiSelectableFlags_None, nameBoxSize);
             ImGui::PopStyleVar();
             ImGui::PopStyleColor(3);
@@ -3006,7 +3006,7 @@ namespace app
                   gArrangeMixGestureLaneId = 0;
                }
             };
-            ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(0.0f, 0.0f));
+            Ui::PushFramePad(ImVec2(0.0f, 0.0f));
             if (!isVideo)
             {
                bool solo = lane.solo;

@@ -499,12 +499,10 @@ namespace app
       }
       Ui::SameRow();
       if (isLight)
-         ImGui::PushStyleColor(ImGuiCol_Text,
-                               ImVec4(n->color[0] * tok::preview_group_node_y_lg, n->color[1] * tok::preview_group_node_y_lg,
+         Ui::PushTextTone(ImVec4(n->color[0] * tok::preview_group_node_y_lg, n->color[1] * tok::preview_group_node_y_lg,
                                       n->color[2] * tok::preview_group_node_y_lg, 1.0f));
       else
-         ImGui::PushStyleColor(ImGuiCol_Text,
-                               ImVec4(n->color[0] * tok::preview_group_node_y_sm + tok::preview_group_node_y_md, n->color[1] * tok::preview_group_node_y_sm + tok::preview_group_node_y_md,
+         Ui::PushTextTone(ImVec4(n->color[0] * tok::preview_group_node_y_sm + tok::preview_group_node_y_md, n->color[1] * tok::preview_group_node_y_sm + tok::preview_group_node_y_md,
                                       n->color[2] * tok::preview_group_node_y_sm + tok::preview_group_node_y_md, 1.0f));
       if (n->renaming)
       {

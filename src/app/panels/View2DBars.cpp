@@ -1,4 +1,5 @@
 // Split out of View2DPanel.cpp (tools/refactor/split_view2d.py). Shared state lives in View2DInternal.h.
+#include "app/ui/design/UiScope.h"
 #include "app/ui/design/components/FormParts.h"
 #include "app/panels/View2DInternal.h"
 
@@ -2103,7 +2104,7 @@ void NoteRecentFont(const std::string& fam)
 void DimHeader(const char* text)
 {
    const ImVec4 t = ImGui::GetStyleColorVec4(ImGuiCol_Text);
-   ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(t.x, t.y, t.z, tok::view2d_dim_header_y));
+   Ui::PushTextTone(ImVec4(t.x, t.y, t.z, tok::view2d_dim_header_y));
    ImGui::TextUnformatted(text);
    ImGui::PopStyleColor();
 }

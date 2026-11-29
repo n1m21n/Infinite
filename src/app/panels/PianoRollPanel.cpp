@@ -737,20 +737,8 @@ namespace
    }
    // ui-content-end
 
-   bool IconChip(const char* id, const char* glyphStr, bool on, const char* tip, bool green = false)
-   {
-      return PanelKit::IconChip(id, glyphStr, on, tip, kIconW, PanelKit::Chip(), green ? ActionButton::Kind::Go : ActionButton::Kind::Plain);
-   }
 
-   float TextW(const char* label) { return ImGui::CalcTextSize(label, ImGui::FindRenderedTextEnd(label)).x + tok::piano_roll_text_w_ratio * tok::space_3; }
 
-   bool TextChip(const char* label, bool on = false, ActionButton::Kind kind = ActionButton::Kind::Plain)
-   {
-      ActionButton::Scoped() = on ? ActionButton::Kind::Selected : ActionButton::Kind::Plain;
-      const bool clicked = ActionButton::Draw(label, ImVec2(TextW(label), PanelKit::Chip()), kind);
-      ActionButton::Scoped() = ActionButton::Kind::Plain;
-      return clicked;
-   }
 
    using PanelKit::PickerFace;
    using PanelKit::BeginPickerMenu;
@@ -1580,7 +1568,7 @@ namespace
             devLabel = m.name;
       if (!haveMidi)
          ImGui::BeginDisabled();
-      if (IconChip("##pianoRecord", s.recording ? IconsInfinite::RecordFill : IconsInfinite::Record, s.recording,
+      if (PanelKit::ToolChip("##pianoRecord", s.recording ? IconsInfinite::RecordFill : IconsInfinite::Record, s.recording,
                    haveMidi ? T("Record notes from your MIDI controller while the transport plays (R)") : T("Connect a MIDI controller to record")))
          s.recording = !s.recording;
       if (!haveMidi)
@@ -1613,10 +1601,10 @@ namespace
       // The transport, in the Timeline's and the Sample Studio's place: play, back, record, its input.
       FormParts::Inline(0.0f, gapGroup);
       const bool playing = Transport::Instance().IsPlaying();
-      if (IconChip("##pianoPlay", playing ? IconsInfinite::PauseFill : IconsInfinite::PlayFill, playing, playing ? T("Pause (Space)") : T("Play (Space)"), true))
+      if (PanelKit::ToolChip("##pianoPlay", playing ? IconsInfinite::PauseFill : IconsInfinite::PlayFill, playing, playing ? T("Pause (Space)") : T("Play (Space)"), true))
          LaunchRequestTogglePlay();
       FormParts::Inline(0.0f, gap);
-      if (IconChip("##pianoRewind", IconsInfinite::Rewind, false, T("Return to Start (Enter)")))
+      if (PanelKit::ToolChip("##pianoRewind", IconsInfinite::Rewind, false, T("Return to Start (Enter)")))
          LaunchRequestRewind();
       FormParts::Inline(0.0f, gap);
       DrawRecordControls();
@@ -1633,7 +1621,7 @@ namespace
       DrawToolPicker(page, rollW, rollH);
       FormParts::Inline(0.0f, gap);
       const Arrange::Settings& st = gArrange.settings;
-      if (IconChip("##pianoSnap", IconsInfinite::Snap, st.snapDivision != 0, T("Snap to the grid")))
+      if (PanelKit::ToolChip("##pianoSnap", IconsInfinite::Snap, st.snapDivision != 0, T("Snap to the grid")))
       {
          if (st.snapDivision != 0)
             s.lastDivision = st.snapDivision;
@@ -1643,7 +1631,7 @@ namespace
       DrawGridChip();
       FormParts::Inline(0.0f, gap);
       // The same loop region as the Timeline's toggle; arming it fits the region to the selection (Cmd+L) when there is one.
-      if (IconChip("##pianoLoop", IconsInfinite::Loop, st.loop.enabled,
+      if (PanelKit::ToolChip("##pianoLoop", IconsInfinite::Loop, st.loop.enabled,
                    st.loop.enabled ? T("Loop Region: Enabled") : T("Toggle Loop Region (Shift+drag on ruler)")))
       {
          if (st.loop.enabled)
@@ -1652,7 +1640,7 @@ namespace
             SetLoopFromSelection(page);
       }
       FormParts::Inline(0.0f, gap);
-      if (IconChip("##pianoScale", page.scaleSnap ? IconsInfinite::NoteSnapFill : IconsInfinite::NoteSnap, page.scaleSnap,
+      if (PanelKit::ToolChip("##pianoScale", page.scaleSnap ? IconsInfinite::NoteSnapFill : IconsInfinite::NoteSnap, page.scaleSnap,
                    T("Snap drawn and moved notes to the scale")))
       {
          const uint64_t lane = page.id;
@@ -1663,13 +1651,13 @@ namespace
          });
       }
       FormParts::Inline(0.0f, gap);
-      if (IconChip("##pianoFold", IconsInfinite::Fold, s.fold, T("Fold to the keys in use")))
+      if (PanelKit::ToolChip("##pianoFold", IconsInfinite::Fold, s.fold, T("Fold to the keys in use")))
          s.fold = !s.fold;
       FormParts::Inline(0.0f, gap);
-      if (IconChip("##pianoAudition", IconsInfinite::Audition, s.audition, T("Hear notes as you touch them")))
+      if (PanelKit::ToolChip("##pianoAudition", IconsInfinite::Audition, s.audition, T("Hear notes as you touch them")))
          s.audition = !s.audition;
       FormParts::Inline(0.0f, gap);
-      if (IconChip("##pianoFollow", IconsInfinite::Follow, s.follow, T("Follow the playhead")))
+      if (PanelKit::ToolChip("##pianoFollow", IconsInfinite::Follow, s.follow, T("Follow the playhead")))
          s.follow = !s.follow;
       FormParts::Inline(0.0f, gapGroup);
       {
@@ -1699,7 +1687,7 @@ namespace
          }
       }
       FormParts::Inline(0.0f, gapGroup);
-      if (TextChip(T("Generate"), false, ActionButton::Kind::Primary))
+      if (PanelKit::ToolTextChip(T("Generate"), false, ActionButton::Kind::Primary))
          Generate(page);
       if (ImGui::IsItemHovered())
          HelpTip("%s", T("Generate notes in the page's key (G). Alt+drag the ruler sets the range; selected notes regenerate in place"));
@@ -1714,7 +1702,7 @@ namespace
       // over the Bars pill.
       FormParts::Inline(std::max(ImGui::GetItemRectMax().x - ImGui::GetWindowPos().x + ImGui::GetScrollX() + gap,
                                  ImGui::GetContentRegionMax().x - kIconW));
-      if (IconChip("##pianoSettings", IconsInfinite::Edit, s.settingsOpen || s.genOpen, T("Settings for the page, clip or note")))
+      if (PanelKit::ToolChip("##pianoSettings", IconsInfinite::Edit, s.settingsOpen || s.genOpen, T("Settings for the page, clip or note")))
       {
          const bool open = s.settingsOpen || s.genOpen;
          s.settingsOpen = !open;
@@ -2808,10 +2796,10 @@ namespace
       UiDensity::Compact compact;
       SectionCard::BeginWindow();
       const FormParts::Narrow narrow;
-      if (TextChip(T("Settings"), !s.genOpen))
+      if (PanelKit::ToolTextChip(T("Settings"), !s.genOpen))
          s.genOpen = false;
       FormParts::Inline(0.0f, tok::space_1);
-      if (TextChip(T("Generate"), s.genOpen))
+      if (PanelKit::ToolTextChip(T("Generate"), s.genOpen))
          s.genOpen = true;
       Ui::Spacer(Ui::Space::S1);
       if (s.genOpen)

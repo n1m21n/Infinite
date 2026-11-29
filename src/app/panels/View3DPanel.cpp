@@ -5766,10 +5766,6 @@ namespace
    }
    // ui-content-end
 
-   bool IconChip(const char* id, const char* glyphStr, bool on, const char* tip)
-   {
-      return PanelKit::IconChip(id, glyphStr, on, tip, kIconW, PanelKit::Chip());
-   }
 
    void DrawHeader(Scene3DNode* scene)
    {
@@ -5789,9 +5785,9 @@ namespace
          ActionButton::RowNext();
       }
       Ui::ColumnAt(rightX);
-      if (IconChip("##v3dside", IconsInfinite::Edit, sSideOpen, T("Properties (N)"))) sSideOpen = !sSideOpen;
+      if (PanelKit::ToolChip("##v3dside", IconsInfinite::Edit, sSideOpen, T("Properties (N)"))) sSideOpen = !sSideOpen;
       FormParts::Inline(0.0f, tok::space_1);
-      if (IconChip("##v3dfill", IconsInfinite::PopOut, gView3DDock == 4, ViewDockFillTip())) ViewDockToggleFill(3);
+      if (PanelKit::ToolChip("##v3dfill", IconsInfinite::PopOut, gView3DDock == 4, ViewDockFillTip())) ViewDockToggleFill(3);
    }
 
    void DrawLeftRail(Scene3DNode* scene, float height)
@@ -5818,11 +5814,11 @@ namespace
          switch (t)
          {
          case kAdd:
-            if (IconChip("##v3dadd", IconsInfinite::Plus, false, T("Add a mesh, node, camera, light, HDRI or scene (Shift+A)")))
+            if (PanelKit::ToolChip("##v3dadd", IconsInfinite::Plus, false, T("Add a mesh, node, camera, light, HDRI or scene (Shift+A)")))
                sOpenAdd = true;
             break;
          case kSelect:
-            if (IconChip("##v3dselect", IconsInfinite::Pointer, sTool == 0, T("Select (Shift+Space, W). Right-click: box, lasso, 3D cursor, measure"))) sTool = 0;
+            if (PanelKit::ToolChip("##v3dselect", IconsInfinite::Pointer, sTool == 0, T("Select (Shift+Space, W). Right-click: box, lasso, 3D cursor, measure"))) sTool = 0;
             if (MenuParts::BeginContextItem("##v3dselmode"))
             {
                const char* modes[5] = { T("Select Box"), T("Select Lasso"), T("Cursor"), T("Measure"), T("Select Circle") };
@@ -5833,61 +5829,61 @@ namespace
             }
             break;
          case kMove:
-            if (IconChip("##v3dmove", IconsInfinite::ToolMove, sTool == 1, T("Move tool (Shift+Space, G). G moves at once"))) sTool = 1;
+            if (PanelKit::ToolChip("##v3dmove", IconsInfinite::ToolMove, sTool == 1, T("Move tool (Shift+Space, G). G moves at once"))) sTool = 1;
             break;
          case kRotate:
-            if (IconChip("##v3drotate", IconsInfinite::ToolRotate, sTool == 2, T("Rotate tool (Shift+Space, R). R rotates at once"))) sTool = 2;
+            if (PanelKit::ToolChip("##v3drotate", IconsInfinite::ToolRotate, sTool == 2, T("Rotate tool (Shift+Space, R). R rotates at once"))) sTool = 2;
             break;
          case kScale:
-            if (IconChip("##v3dscale", IconsInfinite::ToolScale, sTool == 3, T("Scale tool (Shift+Space, S). S scales at once"))) sTool = 3;
+            if (PanelKit::ToolChip("##v3dscale", IconsInfinite::ToolScale, sTool == 3, T("Scale tool (Shift+Space, S). S scales at once"))) sTool = 3;
             break;
          case kSculpt:
             ImGui::BeginDisabled(!modeOk && !sSculpt.on);
-            if (IconChip("##v3dsculpt", IconsInfinite::Pencil, sSculpt.on, T("Sculpt (Ctrl+Tab)"))) ToggleSculpt(scene);
+            if (PanelKit::ToolChip("##v3dsculpt", IconsInfinite::Pencil, sSculpt.on, T("Sculpt (Ctrl+Tab)"))) ToggleSculpt(scene);
             ImGui::EndDisabled();
             break;
          case kEdit:
             ImGui::BeginDisabled(!modeOk && !sEdit.on);
-            if (IconChip("##v3dedit", IconsInfinite::EditMesh, sEdit.on, T("Edit Mode (Tab)"))) ToggleEdit(scene);
+            if (PanelKit::ToolChip("##v3dedit", IconsInfinite::EditMesh, sEdit.on, T("Edit Mode (Tab)"))) ToggleEdit(scene);
             ImGui::EndDisabled();
             break;
          case kWire:
-            if (IconChip("##v3dwire", IconsInfinite::ShadeWire, sShading == Shading::Wire, T("Wireframe (Shift+Z)"))) sShading = Shading::Wire;
+            if (PanelKit::ToolChip("##v3dwire", IconsInfinite::ShadeWire, sShading == Shading::Wire, T("Wireframe (Shift+Z)"))) sShading = Shading::Wire;
             break;
          case kSolid:
-            if (IconChip("##v3dsolid", IconsInfinite::ShadeSolid, sShading == Shading::Solid, T("Solid: a neutral light, to see the shapes"))) sShading = Shading::Solid;
+            if (PanelKit::ToolChip("##v3dsolid", IconsInfinite::ShadeSolid, sShading == Shading::Solid, T("Solid: a neutral light, to see the shapes"))) sShading = Shading::Solid;
             break;
          case kFinal:
-            if (IconChip("##v3dfinal", IconsInfinite::ShadeRender, sShading == Shading::Final, T("Rendered: your lights, world and render settings (Z cycles)"))) sShading = Shading::Final;
+            if (PanelKit::ToolChip("##v3dfinal", IconsInfinite::ShadeRender, sShading == Shading::Final, T("Rendered: your lights, world and render settings (Z cycles)"))) sShading = Shading::Final;
             break;
          case kXray:
-            if (IconChip("##v3dxray", IconsInfinite::Cube, sSet->xray && sShading == Shading::Solid, T("X-ray: see through surfaces in Solid (Alt+Z)")))
+            if (PanelKit::ToolChip("##v3dxray", IconsInfinite::Cube, sSet->xray && sShading == Shading::Solid, T("X-ray: see through surfaces in Solid (Alt+Z)")))
                sSet->xray = !sSet->xray;
             break;
          case kCamera:
-            if (IconChip("##v3dcamera", IconsInfinite::ViewCamera, sCameraView,
+            if (PanelKit::ToolChip("##v3dcamera", IconsInfinite::ViewCamera, sCameraView,
                          scene->activeCamera != 0 ? T("Camera view (Numpad 0 or 0)") : T("Add a camera from this view (0)")))
                ToggleCamera(scene);
             break;
          case kOrtho:
-            if (IconChip("##v3dortho", sOrtho ? IconsInfinite::ViewOrtho : IconsInfinite::ViewPersp, sOrtho, sOrtho ? T("Orthographic: click for perspective (5)") : T("Perspective: click for orthographic (5)")))
+            if (PanelKit::ToolChip("##v3dortho", sOrtho ? IconsInfinite::ViewOrtho : IconsInfinite::ViewPersp, sOrtho, sOrtho ? T("Orthographic: click for perspective (5)") : T("Perspective: click for orthographic (5)")))
             {
                sOrtho = !sOrtho;
                sAutoOrtho = false;
             }
             break;
          case kSnap:
-            if (IconChip("##v3dsnap", IconsInfinite::Snap, sSet->snap, T("Snap (Shift+Tab, hold Ctrl to flip)")))
+            if (PanelKit::ToolChip("##v3dsnap", IconsInfinite::Snap, sSet->snap, T("Snap (Shift+Tab, hold Ctrl to flip)")))
             {
                PushUndoCheckpoint("Snap in 3D View");
                sSet->snap = !sSet->snap;
             }
             break;
          case kGrid:
-            if (IconChip("##v3dgrid", IconsInfinite::GridDots, sGrid, T("Grid"))) sGrid = !sGrid;
+            if (PanelKit::ToolChip("##v3dgrid", IconsInfinite::GridDots, sGrid, T("Grid"))) sGrid = !sGrid;
             break;
          case kOverlays:
-            if (IconChip("##v3doverlays", IconsInfinite::Eye, sOverlays, T("Overlays (Ctrl+`)"))) sOverlays = !sOverlays;
+            if (PanelKit::ToolChip("##v3doverlays", IconsInfinite::Eye, sOverlays, T("Overlays (Ctrl+`)"))) sOverlays = !sOverlays;
             break;
          }
          ReorderDrag::Item(slot, nullptr);
@@ -7979,7 +7975,7 @@ namespace
    // A child whose first card touches its top and sides, so the card lines up with the rail.
    void BeginCardColumn(const char* id, ImGuiChildFlags flags)
    {
-      ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(SectionCard::Pad(), 0.0f));
+      Ui::PushWindowPad(ImVec2(SectionCard::Pad(), 0.0f));
       ImGui::BeginChild(id, ImVec2(0, 0), ImGuiChildFlags_AlwaysUseWindowPadding | flags);
       ImGui::PopStyleVar();
       SectionCard::BeginWindow();
@@ -8052,7 +8048,7 @@ namespace
          { 5, "##t5", IconsInfinite::Settings, T("Viewport"), true },
       };
       for (const auto& tab : kTabs)
-         if (tab.show && IconChip(tab.id, tab.icon, sTab == tab.tab, tab.tip))
+         if (tab.show && PanelKit::ToolChip(tab.id, tab.icon, sTab == tab.tab, tab.tip))
             sTab = tab.tab;
       ImGui::EndGroup();
       ActionButton::RowNext();

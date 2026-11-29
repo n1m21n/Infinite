@@ -23,6 +23,16 @@
 
 namespace Ui
 {
+   // Style pushes by job (one-kit B2). Each is exactly the ImGui push it replaces, so a migration is a visual no-op;
+   // the caller pops with ImGui::PopStyleColor / PopStyleVar as before. One place per job means a later look change
+   // (one text-tone ladder, one padding ladder) lands here, not in 70 surfaces.
+   inline void PushTextTone(const ImVec4& c) { ImGui::PushStyleColor(ImGuiCol_Text, c); }       // tinted text
+   inline void PushTextTone(ImU32 c) { ImGui::PushStyleColor(ImGuiCol_Text, c); }
+   inline void PushWindowPad(const ImVec2& p) { ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, p); }   // window / child / popup inset
+   inline void PushFramePad(const ImVec2& p) { ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, p); }     // control face inset
+   inline void PushItemGap(const ImVec2& g) { ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, g); }       // gap between items
+   inline void PushFrameBorder(float w) { ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, w); }       // control face edge
+
    // The space ladder, by name: S2 is tok::space_2 (8 px), S0_5 is tok::space_0_5. One step per tokens.json entry;
    // the static_asserts below keep the two in lockstep.
    enum class Space : uint8_t { None, S0_25, S0_5, S0_75, S1, S1_25, S1_5, S2, S2_5, S3, S3_5, S4, S5 };

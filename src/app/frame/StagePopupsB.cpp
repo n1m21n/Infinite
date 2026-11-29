@@ -144,7 +144,7 @@ void DrawPopupsB(FrameCtx& fc)
          ImGui::SetNextWindowSize(ImVec2(gCommentEditRect.z, gCommentEditRect.w));
       }
       const float commentZoom = std::max(0.1f, gCommentEditZoom > 0.0f ? gCommentEditZoom : ed::GetCurrentZoom());
-      ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+      Ui::PushWindowPad(ImVec2(0.0f, 0.0f));
       ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
       ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
       ImGui::PushStyleColor(ImGuiCol_PopupBg, tok::RoleV4(tok::col::ink_black, 0.0f));
@@ -170,10 +170,10 @@ void DrawPopupsB(FrameCtx& fc)
                : ImVec4(col[0] * tok::stage_popups_b_y_sm + tok::stage_popups_b_y_sm, col[1] * tok::stage_popups_b_y_sm + tok::stage_popups_b_y_sm, col[2] * tok::stage_popups_b_y_sm + tok::stage_popups_b_y_sm, 1.0f);
 
             const float fontScale = CommentFontScale(c->fontSize);
-            ImGui::PushStyleColor(ImGuiCol_Text, textCol);
+            Ui::PushTextTone(textCol);
             ImGui::PushStyleColor(ImGuiCol_FrameBg, tok::RoleV4(tok::col::ink_black, 0.0f));
-            ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
-            ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(tok::stage_popups_b_ratio * commentZoom, tok::stage_popups_b_ratio * commentZoom));
+            Ui::PushFrameBorder(0.0f);
+            Ui::PushFramePad(ImVec2(tok::stage_popups_b_ratio * commentZoom, tok::stage_popups_b_ratio * commentZoom));
             // The one scrollbar look, inked black on a light note and white on a dark one (4 colours + 1 var,
             // counted in the pops below).
             Scrollbar::Push(isLight, 6.0f * commentZoom);
