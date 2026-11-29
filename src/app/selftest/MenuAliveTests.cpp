@@ -255,8 +255,9 @@ namespace
       return out;
    }
    // A row named after a node ("Shape 41") gets a new number from each fresh setup: match it without the number.
-   std::string NoNumber(const std::string& s)
+   std::string NoNumber(const std::string& label)
    {
+      const std::string s = label.substr(0, label.find("##"));   // the hidden id ("##n<uid>") changes too
       size_t e = s.size();
       while (e > 0 && std::isdigit((unsigned char)s[e - 1])) e--;
       return e < s.size() && e > 0 && s[e - 1] == ' ' ? s.substr(0, e) : s;
@@ -585,7 +586,7 @@ namespace
       // 2D View (Photoshop)
       add("2D View layer", "##rowmenu", [] { Build2D(); });
       add("2D View dock", "##v2ddockmenu", [] { Build2D(); });
-      add("2D View canvas", "##v2dcanvasmenu", [] { Build2D(); });
+      add("2D View canvas", "##v2dcanvasmenu", [] { Build2D(); View2DTestRich(5); });
       add("2D View layer mask", "##maskmenu", [] { Build2D(); View2DTestRich(0); });
       add("2D View vector mask", "##vmaskmenu", [] { Build2D(); View2DTestRich(0); });
       add("2D View layer style", "##v2dfxmenu", [] { Build2D(); View2DTestRich(1); });

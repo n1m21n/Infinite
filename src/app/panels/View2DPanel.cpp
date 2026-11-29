@@ -1171,7 +1171,14 @@ namespace
       if (l == nullptr)
          return false;
       if (l->kind != Kind::Vector || l->shapes.empty())
+      {
+         // A pixel or node layer's box is the whole canvas: measure what it shows (empty pixels left out), so a
+         // painted square aligns on the square. A group, or a layer showing nothing, keeps its box.
+         static int sAlignFrame = 1 << 27;
+         if (l->kind != Kind::Group && doc->VisibleBounds({ id }, ++sAlignFrame, lo, hi))
+            return true;
          return doc->Bounds(id, lo, hi);
+      }
       lo[0] = lo[1] = std::numeric_limits<float>::max();
       hi[0] = hi[1] = -std::numeric_limits<float>::max();
       bool any = false;
@@ -32783,7 +32790,8 @@ std::string View2DTestFingerprint()
 }
 void View2DTestReset() { sClip.clear(); sTab = 0; }   // View2DTestRich may have left another tab showing
 // MENUALIVETEST: give a 2D menu its target and show the tab that draws it. 0 masks (Layers tab), 1 a layer style
-// (Look), 2 an adjustment layer (Colour), 3 a node effect card (Look), 4 a paragraph style on a text layer (Layer).
+// (Look), 2 an adjustment layer (Colour), 3 a node effect card (Look), 4 a paragraph style on a text layer (Layer),
+// 5 the painted layer picked for the canvas menu.
 void View2DTestRich(int what)
 {
    Scene2DNode* doc = FindDoc();
@@ -32813,6 +32821,12 @@ void View2DTestRich(int what)
    if (paint == nullptr)
       return;
    SelectOnly(paint->id);
+   if (what == 5)   // the canvas menu: the painted layer is the one clicked, no pixel selection (else the menu is the selection's)
+   {
+      doc->Deselect();
+      sTab = 0;
+      return;
+   }
    if (what == 0)
    {
       doc->AddPixelMask(paint->id);
