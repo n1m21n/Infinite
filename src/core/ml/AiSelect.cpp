@@ -35,14 +35,9 @@ namespace AiSelect
       {
          std::mutex m;                    // guards everything below except the worker's own locals
          std::condition_variable cv;
-         Tracking::OrtRuntime rt;
-         Tracking::OrtModel* enc = nullptr;
-         Tracking::OrtModel* dec = nullptr;
          std::vector<std::shared_ptr<Embedding>> cache;
          std::shared_ptr<const Picture> queued;
          uint64_t queuedKey = 0;
-         Tracking::OrtModel* depth = nullptr;
-         Tracking::OrtModel* inpaint = nullptr;
          std::shared_ptr<const Picture> depthQueued;
          uint64_t depthQueuedKey = 0, depthKey = 0;
          int depthW = 0, depthH = 0;
@@ -56,10 +51,7 @@ namespace AiSelect
 
       State& S()
       {
-         static State* s = [] {
-            Ml::ModelRegistry::SetExternalEvict(AiSelect::Unload);
-            return new State();   // never destroyed: the worker may outlive static teardown
-         }();
+         static State* s = new State();   // never destroyed: the worker may outlive static teardown
          return *s;
       }
 
@@ -69,41 +61,23 @@ namespace AiSelect
          return duration<double>(steady_clock::now().time_since_epoch()).count();
       }
 
-      std::string ModelDir()
-      {
-         const std::string dir = Extensions::PackDir("select");
-         return dir.empty() ? std::string() : dir + "/models";
-      }
-
       bool Exists(const std::string& p)
       {
          std::error_code ec;
          return std::filesystem::exists(AppPaths::FsPath(p), ec);
       }
 
-      // Caller holds S().m.
-      bool EnsureModels(std::string& err)
+      // Every model runs through ModelRegistry: one runtime, one resident family, one idle unload for all of ML.
+      const char* kEncId = "sam21_tiny_enc";
+      const char* kDecId = "sam21_tiny_dec";
+      const char* kDepthId = "depth_anything_v2_s";
+      const char* kInpaintId = "migan_places2";
+
+      bool Run(const char* id, const std::vector<Tracking::OrtRuntime::Input>& ins, std::vector<Tracking::OrtRuntime::Tensor>& outs,
+               std::string& err)
       {
-         State& s = S();
-         if (s.enc && s.dec)
-            return true;
-         const std::string dir = Extensions::PackDir("select");
-         if (dir.empty()) { err = "the Select pack is not installed"; return false; }
-         if (!s.rt.Load(Tracking::OrtRuntime::PackLibraryPath(dir), err))
-            return false;
-         bool gpu = false;
-         // CPU for both: Core ML spends minutes compiling these graphs on first load (measured 2026-11-25).
-         if (s.depth)   // one model family resident at a time
-         {
-            s.rt.CloseModel(s.depth);
-            s.depth = nullptr;
-         }
-         Ml::ModelRegistry::EvictLocal();
-         if (!s.enc && !(s.enc = s.rt.OpenModel(dir + "/models/sam_enc.onnx", false, gpu, err)))
-            return false;
-         if (!s.dec && !(s.dec = s.rt.OpenModel(dir + "/models/sam_dec.onnx", false, gpu, err)))
-            return false;
-         return true;
+         return Ml::ModelRegistry::WithModel(
+            id, [&](Tracking::OrtRuntime& rt, Tracking::OrtModel* m, std::string& e) { return rt.RunNamed(m, ins, outs, e); }, err);
       }
 
       // Top-down RGBA -> 1 x 3 x 1024 x 1024, stretched (SAM 2 does not keep the aspect), ImageNet-normalised.
@@ -132,24 +106,6 @@ namespace AiSelect
                }
             }
          }
-      }
-
-      // Caller holds S().m.
-      bool EnsureDepth(std::string& err)
-      {
-         State& s = S();
-         if (s.depth)
-            return true;
-         const std::string dir = Extensions::PackDir("select");
-         if (dir.empty()) { err = "the Select pack is not installed"; return false; }
-         if (!s.rt.Load(Tracking::OrtRuntime::PackLibraryPath(dir), err))
-            return false;
-         s.rt.CloseModel(s.enc);   // one model family resident; cached embeddings stay (the decoder is small)
-         s.enc = nullptr;
-         Ml::ModelRegistry::EvictLocal();
-         bool gpu = false;
-         s.depth = s.rt.OpenModel(dir + "/models/depth.onnx", false, gpu, err);
-         return s.depth != nullptr;
       }
 
       // Depth Anything V2: the long side at 518, both sides whole multiples of 14, aspect kept, ImageNet-normalised.
@@ -182,19 +138,12 @@ namespace AiSelect
                }
             }
          }
-         Tracking::OrtModel* m = nullptr;
-         {
-            std::lock_guard<std::mutex> lk(S().m);
-            if (!EnsureDepth(err))
-               return false;
-            m = S().depth;
-         }
          Tracking::OrtRuntime::Input in;
          in.name = "pixel_values";
          in.shape = { 1, 3, H, W };
          in.f32 = chw.data();
          std::vector<Tracking::OrtRuntime::Tensor> outs;
-         if (!S().rt.RunNamed(m, { in }, outs, err))
+         if (!Run(kDepthId, { in }, outs, err))
             return false;
          if (outs.empty() || outs[0].shape.size() < 2) { err = "the depth model gave no map"; return false; }
          const int oh = (int)outs[0].shape[outs[0].shape.size() - 2], ow = (int)outs[0].shape.back();
@@ -226,20 +175,13 @@ namespace AiSelect
          if (p.w < 2 || p.h < 2 || p.rgba.size() < (size_t)p.w * p.h * 4) { err = "empty picture"; return false; }
          std::vector<float> chw;
          Preprocess(p, chw);
-         Tracking::OrtModel* enc = nullptr;
-         {
-            std::lock_guard<std::mutex> lk(S().m);
-            if (!EnsureModels(err))
-               return false;
-            enc = S().enc;
-         }
          Tracking::OrtRuntime::Input in;
          in.name = "pixel_values";
          in.shape = { 1, 3, kSide, kSide };
          in.f32 = chw.data();
          auto e = std::make_shared<Embedding>();
          std::vector<Tracking::OrtRuntime::Tensor> outs;
-         if (!S().rt.RunNamed(enc, { in }, outs, err))
+         if (!Run(kEncId, { in }, outs, err))
             return false;
          if (outs.size() < 3) { err = "the encoder gave " + std::to_string(outs.size()) + " outputs, not 3"; return false; }
          for (int i = 0; i < 3; i++)
@@ -398,14 +340,10 @@ namespace AiSelect
    bool Decode(uint64_t key, const Prompt& prompt, std::vector<uint8_t>& out, std::string& err)
    {
       std::shared_ptr<Embedding> e;
-      Tracking::OrtModel* dec = nullptr;
       {
          std::lock_guard<std::mutex> lk(S().m);
          e = Find(key);
          if (!e) { err = "the picture is not analysed yet"; return false; }
-         if (!EnsureModels(err))
-            return false;
-         dec = S().dec;
          S().lastUse = Now();
       }
       const float sx = (float)kSide / e->w, sy = (float)kSide / e->h;
@@ -443,7 +381,7 @@ namespace AiSelect
       static int64_t zi = 0;
       if (np == 0) { ins[0].f32 = &zf; ins[1].i64 = &zi; }
       std::vector<Tracking::OrtRuntime::Tensor> outs;
-      if (!S().rt.RunNamed(dec, ins, outs, err))
+      if (!Run(kDecId, ins, outs, err))
          return false;
       if (outs.size() < 2 || outs[1].shape.size() != 5) { err = "unexpected decoder output"; return false; }
       const auto& iou = outs[0].data;
@@ -495,15 +433,11 @@ namespace AiSelect
       Ml::ModelRegistry::Tick(nowSeconds);
       State& s = S();
       std::unique_lock<std::mutex> lk(s.m, std::try_to_lock);
-      if (!lk.owns_lock() || s.running || s.queued || s.depthQueued || (!s.enc && !s.dec && !s.depth && !s.inpaint && s.cache.empty()))
+      // The models unload in ModelRegistry::Tick; here only the embeddings go.
+      if (!lk.owns_lock() || s.running || s.queued || s.depthQueued || s.cache.empty())
          return;
       if (Now() - s.lastUse.load() < kIdleUnload)
          return;
-      s.rt.CloseModel(s.enc);
-      s.rt.CloseModel(s.dec);
-      s.rt.CloseModel(s.depth);
-      s.rt.CloseModel(s.inpaint);
-      s.enc = s.dec = s.depth = s.inpaint = nullptr;
       s.cache.clear();
    }
 
@@ -515,11 +449,7 @@ namespace AiSelect
          return;   // the worker still uses the encoder; Tick frees it later
       s.queued.reset();
       s.depthQueued.reset();
-      s.rt.CloseModel(s.enc);
-      s.rt.CloseModel(s.dec);
-      s.rt.CloseModel(s.depth);
-      s.rt.CloseModel(s.inpaint);
-      s.enc = s.dec = s.depth = s.inpaint = nullptr;
+      Ml::ModelRegistry::Unload();
       s.cache.clear();
       s.depthMap.clear();
       s.depthKey = 0;
@@ -634,18 +564,7 @@ namespace AiSelect
             chw[k * plane + i] = rgba[i * 4 + k];
          m1[i] = mask[i] > 127 ? 255 : 0;   // MI-GAN: 255 = the hole
       }
-      State& s = S();
-      std::lock_guard<std::mutex> lk(s.m);
-      s.lastUse = Now();
-      if (!s.inpaint)
-      {
-         Ml::ModelRegistry::EvictLocal();
-         if (!s.rt.Load(InpaintRuntime(), err))
-            return false;
-         bool gpu = false;
-         if (!(s.inpaint = s.rt.OpenModel(Extensions::PackDir("inpaint") + kInpaintModel, false, gpu, err)))
-            return false;
-      }
+      S().lastUse = Now();
       using In = Tracking::OrtRuntime::Input;
       std::vector<In> ins(2);
       ins[0].name = "image";
@@ -655,7 +574,7 @@ namespace AiSelect
       ins[1].shape = { 1, 1, h, w };
       ins[1].u8 = m1.data();
       std::vector<Tracking::OrtRuntime::Tensor> outs;
-      if (!s.rt.RunNamed(s.inpaint, ins, outs, err))
+      if (!Run(kInpaintId, ins, outs, err))
          return false;
       if (outs.empty() || outs[0].data.size() != plane * 3)
       {
