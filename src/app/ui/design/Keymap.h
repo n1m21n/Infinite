@@ -33,6 +33,9 @@ namespace Keymap
       CmdXorShift,// Cmd or Shift but not both, no Alt
       Ctrl,       // the physical Ctrl key (Ctrl+Y redo)
       ChordCmd,   // ImGui's exact chord ImGuiMod_Ctrl + key (nothing else held)
+      CmdShiftPlain, // Cmd and Shift, no Alt
+      CmdAlt,     // Cmd and Alt, no Shift
+      CmdShiftAlt,// Cmd, Shift and Alt
    };
 
    enum class Act : int
@@ -58,6 +61,13 @@ namespace Keymap
       SsZoomSelection, SsPrevSlice, SsNextSlice, SsJoin, SsAudition, SsMute, SsSolo, SsReverse, SsRecord,
       // Curve Editor
       CeSnap, CeQuantise, CeNext, CeInterp1, CeInterp2, CeInterp3, CeInterp4, CeInterp5,
+      // 2D View (View2DPanel: its key handler and its menus both read these rows)
+      V2Fill, V2DuplicateLayer, V2DuplicateLayerD, V2Rename, V2MergeDown, V2MergeVisible, V2StampDown,
+      V2StampVisible, V2CopyMerged, V2LayerViaCut, V2Copy, V2Cut, V2Paste, V2Group, V2Ungroup, V2ClipMask,
+      V2SendBackward, V2SendToBack, V2BringForward, V2BringToFront, V2TypeBigger, V2TypeSmaller, V2SelectAll,
+      V2FillWindow, V2FreeTransform, V2RenderImage, V2RenderAnim, V2ResetRotation, V2Fit, V2ActualPixels,
+      V2Deselect, V2InvertSelection, V2InvertMask, V2Grid, V2Rulers, V2Guides, V2Snap, V2QuickMask, V2MaskView,
+      V2SwapColours, V2DefaultColours,
       Count
    };
 
@@ -172,6 +182,47 @@ namespace Keymap
          { Act::CeInterp3, ImGuiKey_3, Mod::NoCmdNoAlt, "Curve Editor", "Interpolation 3" },
          { Act::CeInterp4, ImGuiKey_4, Mod::NoCmdNoAlt, "Curve Editor", "Interpolation 4" },
          { Act::CeInterp5, ImGuiKey_5, Mod::NoCmdNoAlt, "Curve Editor", "Interpolation 5" },
+         { Act::V2Fill, ImGuiKey_F5, Mod::Shift, "2D View", "Fill" },
+         { Act::V2DuplicateLayer, ImGuiKey_J, Mod::Cmd, "2D View", "Duplicate Layer" },
+         { Act::V2DuplicateLayerD, ImGuiKey_D, Mod::ShiftPlain, "2D View", "Duplicate Layer" },
+         { Act::V2Rename, ImGuiKey_R, Mod::CmdPlain, "2D View", "Rename" },
+         { Act::V2MergeDown, ImGuiKey_E, Mod::CmdPlain, "2D View", "Merge Down" },
+         { Act::V2MergeVisible, ImGuiKey_E, Mod::CmdShiftPlain, "2D View", "Merge Visible" },
+         { Act::V2StampDown, ImGuiKey_E, Mod::CmdAlt, "2D View", "Stamp Down" },
+         { Act::V2StampVisible, ImGuiKey_E, Mod::CmdShiftAlt, "2D View", "Stamp Visible" },
+         { Act::V2CopyMerged, ImGuiKey_C, Mod::CmdShiftPlain, "2D View", "Copy Merged" },
+         { Act::V2LayerViaCut, ImGuiKey_J, Mod::CmdShift, "2D View", "Layer via Cut" },
+         { Act::V2Copy, ImGuiKey_C, Mod::Cmd, "2D View", "Copy" },
+         { Act::V2Cut, ImGuiKey_X, Mod::Cmd, "2D View", "Cut" },
+         { Act::V2Paste, ImGuiKey_V, Mod::Cmd, "2D View", "Paste" },
+         { Act::V2Group, ImGuiKey_G, Mod::CmdPlain, "2D View", "Group" },
+         { Act::V2Ungroup, ImGuiKey_G, Mod::CmdShift, "2D View", "Ungroup" },
+         { Act::V2ClipMask, ImGuiKey_G, Mod::CmdAlt, "2D View", "Clipping Mask" },
+         { Act::V2SendBackward, ImGuiKey_LeftBracket, Mod::Cmd, "2D View", "Send Backward" },
+         { Act::V2SendToBack, ImGuiKey_LeftBracket, Mod::CmdShift, "2D View", "Send to Back" },
+         { Act::V2BringForward, ImGuiKey_RightBracket, Mod::Cmd, "2D View", "Bring Forward" },
+         { Act::V2BringToFront, ImGuiKey_RightBracket, Mod::CmdShift, "2D View", "Bring to Front" },
+         { Act::V2TypeBigger, ImGuiKey_Period, Mod::CmdShift, "2D View", "Increase Type Size" },
+         { Act::V2TypeSmaller, ImGuiKey_Comma, Mod::CmdShift, "2D View", "Decrease Type Size" },
+         { Act::V2SelectAll, ImGuiKey_A, Mod::CmdAny, "2D View", "Select All" },
+         { Act::V2FillWindow, ImGuiKey_F, Mod::CmdShift, "2D View", "Fill the Window" },
+         { Act::V2FreeTransform, ImGuiKey_T, Mod::Cmd, "2D View", "Free Transform" },
+         { Act::V2RenderImage, ImGuiKey_F12, Mod::NoCmd, "2D View", "Render Image" },
+         { Act::V2RenderAnim, ImGuiKey_F12, Mod::CmdAny, "2D View", "Render Animation" },
+         { Act::V2ResetRotation, ImGuiKey_0, Mod::CmdShift, "2D View", "Reset Rotation" },
+         { Act::V2Fit, ImGuiKey_0, Mod::Cmd, "2D View", "Fit on Screen" },
+         { Act::V2ActualPixels, ImGuiKey_1, Mod::CmdAny, "2D View", "Actual Pixels" },
+         { Act::V2Deselect, ImGuiKey_D, Mod::Cmd, "2D View", "Deselect" },
+         { Act::V2InvertSelection, ImGuiKey_I, Mod::CmdShift, "2D View", "Invert Selection" },
+         { Act::V2InvertMask, ImGuiKey_I, Mod::Cmd, "2D View", "Invert Mask" },
+         { Act::V2Grid, ImGuiKey_Apostrophe, Mod::Cmd, "2D View", "Grid" },
+         { Act::V2Rulers, ImGuiKey_R, Mod::CmdShift, "2D View", "Rulers" },
+         { Act::V2Guides, ImGuiKey_Semicolon, Mod::Cmd, "2D View", "Guides" },
+         { Act::V2Snap, ImGuiKey_Semicolon, Mod::CmdShift, "2D View", "Snap" },
+         { Act::V2QuickMask, ImGuiKey_Q, Mod::None, "2D View", "Quick Mask" },
+         { Act::V2MaskView, ImGuiKey_Backslash, Mod::None, "2D View", "Show Mask Overlay" },
+         { Act::V2SwapColours, ImGuiKey_X, Mod::None, "2D View", "Swap Colours" },
+         { Act::V2DefaultColours, ImGuiKey_D, Mod::None, "2D View", "Default Colours" },
       };
       static_assert(sizeof kRows / sizeof kRows[0] == (size_t)Act::Count, "Keymap: one row per Act");
       // Rows can be in any order: look each Act up once.
@@ -188,36 +239,49 @@ namespace Keymap
       return *kIndex.at[(int)a];
    }
 
-   inline bool ModsMatch(Mod m)
+   // The modifier rule against given modifier states. A panel that folds a test switch into its own `cmd` (the 2D
+   // View's self-test Cmd) passes its flags; Term and Ctrl always read the physical keys.
+   inline bool ModsMatch(Mod m, bool cmd, bool shift, bool alt)
    {
       const ImGuiIO& io = ImGui::GetIO();
-      const bool cmd = io.KeyCtrl || io.KeySuper;
       switch (m)
       {
-      case Mod::None: return !cmd && !io.KeyShift;
-      case Mod::Shift: return !cmd && io.KeyShift;
-      case Mod::Cmd: return cmd && !io.KeyShift;
-      case Mod::CmdShift: return cmd && io.KeyShift;
+      case Mod::None: return !cmd && !shift;
+      case Mod::Shift: return !cmd && shift;
+      case Mod::Cmd: return cmd && !shift;
+      case Mod::CmdShift: return cmd && shift;
       case Mod::CmdAny: return cmd;
-      case Mod::ShiftOrCmd: return io.KeyShift || cmd;
+      case Mod::ShiftOrCmd: return shift || cmd;
       case Mod::NoCmd: return !cmd;
 #if defined(__APPLE__)
-      case Mod::Term: return io.KeySuper && !io.KeyCtrl && !io.KeyShift && !io.KeyAlt;
+      case Mod::Term: return io.KeySuper && !io.KeyCtrl && !shift && !alt;
 #else
-      case Mod::Term: return io.KeyCtrl && !io.KeyShift && !io.KeyAlt;
+      case Mod::Term: return io.KeyCtrl && !shift && !alt;
 #endif
       case Mod::Any: return true;
-      case Mod::Plain: return !cmd && !io.KeyShift && !io.KeyAlt;
-      case Mod::ShiftPlain: return !cmd && io.KeyShift && !io.KeyAlt;
-      case Mod::CmdPlain: return cmd && !io.KeyShift && !io.KeyAlt;
-      case Mod::AltNoCmd: return io.KeyAlt && !cmd;
-      case Mod::NoCmdNoAlt: return !cmd && !io.KeyAlt;
-      case Mod::CmdXorShift: return (cmd ? !io.KeyShift : io.KeyShift) && !io.KeyAlt;
+      case Mod::Plain: return !cmd && !shift && !alt;
+      case Mod::ShiftPlain: return !cmd && shift && !alt;
+      case Mod::CmdPlain: return cmd && !shift && !alt;
+      case Mod::AltNoCmd: return alt && !cmd;
+      case Mod::NoCmdNoAlt: return !cmd && !alt;
+      case Mod::CmdXorShift: return (cmd ? !shift : shift) && !alt;
       case Mod::Ctrl: return io.KeyCtrl;
       case Mod::ChordCmd: return true; // Pressed() asks ImGui for the exact chord
+      case Mod::CmdShiftPlain: return cmd && shift && !alt;
+      case Mod::CmdAlt: return cmd && alt && !shift;
+      case Mod::CmdShiftAlt: return cmd && shift && alt;
       }
       return false;
    }
+
+   inline bool ModsMatch(Mod m)
+   {
+      const ImGuiIO& io = ImGui::GetIO();
+      return ModsMatch(m, io.KeyCtrl || io.KeySuper, io.KeyShift, io.KeyAlt);
+   }
+
+   // The chord went down this frame against the caller's own modifier flags (see ModsMatch above).
+   inline bool PressedWith(Act a, bool cmd, bool shift, bool alt, bool repeat = false);
 
    // The chord went down this frame (no key repeat unless asked).
    inline bool Pressed(Act a, bool repeat = false)
@@ -226,6 +290,11 @@ namespace Keymap
       if (b.mod == Mod::ChordCmd)
          return ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | b.key); // no repeat, as ImGui's chord check
       return ModsMatch(b.mod) && ImGui::IsKeyPressed(b.key, repeat);
+   }
+   inline bool PressedWith(Act a, bool cmd, bool shift, bool alt, bool repeat)
+   {
+      const Bind& b = Of(a);
+      return ModsMatch(b.mod, cmd, shift, alt) && ImGui::IsKeyPressed(b.key, repeat);
    }
    // Just the key, modifiers left to the caller (a handler whose modifier rule is part of its own gating).
    inline bool KeyPressed(Act a, bool repeat = false) { return ImGui::IsKeyPressed(Of(a).key, repeat); }
@@ -238,9 +307,11 @@ namespace Keymap
       const Bind& b = Of(a);
       const char* key = ImGui::GetKeyName(b.key);
       const bool cmd = b.mod == Mod::Cmd || b.mod == Mod::CmdShift || b.mod == Mod::CmdAny || b.mod == Mod::Term ||
-                       b.mod == Mod::CmdPlain || b.mod == Mod::ChordCmd;
-      const bool shift = b.mod == Mod::Shift || b.mod == Mod::CmdShift || b.mod == Mod::ShiftPlain;
-      const bool alt = b.mod == Mod::AltNoCmd;
+                       b.mod == Mod::CmdPlain || b.mod == Mod::ChordCmd || b.mod == Mod::CmdShiftPlain ||
+                       b.mod == Mod::CmdAlt || b.mod == Mod::CmdShiftAlt;
+      const bool shift = b.mod == Mod::Shift || b.mod == Mod::CmdShift || b.mod == Mod::ShiftPlain ||
+                         b.mod == Mod::CmdShiftPlain || b.mod == Mod::CmdShiftAlt;
+      const bool alt = b.mod == Mod::AltNoCmd || b.mod == Mod::CmdAlt || b.mod == Mod::CmdShiftAlt;
       const bool ctrl = b.mod == Mod::Ctrl;
 #if defined(__APPLE__)
       std::snprintf(s, 32, "%s%s%s%s%s", ctrl ? "\xE2\x8C\x83" : "", alt ? "\xE2\x8C\xA5" : "", cmd ? "\xE2\x8C\x98" : "",

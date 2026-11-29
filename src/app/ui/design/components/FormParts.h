@@ -127,6 +127,7 @@ namespace FormParts
       const std::string wid = id != nullptr ? std::string(id) : Id(label);
       bool hit = asSwitch ? ::Switch::Box(wid.c_str(), &on) : CheckBox::Box(wid.c_str(), &on);
       const std::string shown = Visible(label);
+      PanelKit::NoteCell(ctlH + tok::space_2 + ImGui::CalcTextSize(shown.c_str()).x + tok::space_2);   // an adaptive form fits it
       if (!shown.empty())
       {
          ImGui::SameLine(0.0f, tok::space_2);

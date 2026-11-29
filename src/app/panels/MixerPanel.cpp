@@ -466,6 +466,7 @@ namespace app
       int sEditSlot = -1;
       char sEditBuf[40] = {};
       bool sEditFocus = false;
+      int sStripHoverFrame = -10;   // the frame the pointer was last over a strip name (Cmd+R goes to the strip)
 
       void BeginRename(const MixerNode& m, uint64_t uid, int slot, const std::string& shown)
       {
@@ -502,10 +503,18 @@ namespace app
                   MixerPanelStripMove(r.mixerIndex, d[1], r.slot);
             }
          }
+         // Cmd+R over a strip's name renames the strip (its menu shows the key); the page takes Cmd+R elsewhere.
+         if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenBlockedByActiveItem))
+         {
+            sStripHoverFrame = ImGui::GetFrameCount();
+            const ImGuiIO& kio = ImGui::GetIO();
+            if (!kio.WantTextInput && (kio.KeySuper || kio.KeyCtrl) && !kio.KeyShift && Keymap::KeyPressed(Keymap::Act::Rename))
+               BeginRename(*m, mGn->uid, r.slot, name);
+         }
          if (MenuParts::BeginContextItem("##stripctx"))
          {
             const int n = m->numChannels;
-            if (MenuParts::Item(T("Rename")))
+            if (MenuParts::Item(T("Rename"), Keymap::Text(Keymap::Act::Rename)))
                BeginRename(*m, mGn->uid, r.slot, name);
             if (MenuParts::Item(T("Reset name"), nullptr, false, !m->chName[r.slot].empty()))
             {
@@ -542,12 +551,14 @@ namespace app
                PushUndoCheckpoint("Mixer strip");
                m->soloSafe[r.slot] = !m->soloSafe[r.slot];
             }
-            if (m->SendBuses() > 0 && MenuParts::Item(T("Pre-fader sends"), nullptr, m->sendPre[r.slot]))
+            if (MenuParts::Item(T("Pre-fader sends"), nullptr, m->sendPre[r.slot], m->SendBuses() > 0))
             {
                PushUndoCheckpoint("Mixer strip");
                m->sendPre[r.slot] = !m->sendPre[r.slot];
             }
-            if (MenuParts::Item(T("Reset strip")))
+            const int k = r.slot;
+            const bool atRest = m->gainDb[k] == 0.0f && m->trimDb[k] == 0.0f && m->pan[k] == 0.0f && !m->mute[k] && !m->solo[k] && !m->phase[k];
+            if (MenuParts::Item(T("Reset strip"), nullptr, false, !atRest))
             {
                PushUndoCheckpoint("Mixer strip");
                m->gainDb[r.slot] = 0.0f;
@@ -1259,7 +1270,7 @@ namespace app
          }
          const ImGuiIO& io = ImGui::GetIO();
          if (ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows) && !io.WantTextInput && (io.KeySuper || io.KeyCtrl) && !io.KeyShift &&
-             Keymap::KeyPressed(Keymap::Act::Rename) && current >= 0)
+             ImGui::GetFrameCount() - sStripHoverFrame > 1 && Keymap::KeyPressed(Keymap::Act::Rename) && current >= 0)
             PagePicker::BeginRename("##mixerPage", entries, current);
          PagePicker::Options opt;
          const PagePicker::Result r = PagePicker::Draw("##mixerPage", entries, current, T("New mixer page"), opt);

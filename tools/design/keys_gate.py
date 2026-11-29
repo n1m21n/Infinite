@@ -234,6 +234,8 @@ def norm_key(tok):
         return "Keypad" + m.group(1)
     if len(t) == 1 and t == "/":
         return "Slash"
+    if t in ("\\", "\\\\"):   # a backslash, as typed or as the C literal "\\"
+        return "Backslash"
     return None
 
 

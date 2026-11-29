@@ -141,12 +141,13 @@ namespace MenuParts
 
    // A destructive row (Delete Node / Group / Note): error-red label and a red hover, so the one action that loses work
    // reads as different from its neighbours (HIG danger style).
-   inline bool DangerItem(const char* label, const char* shortcut = nullptr)
+   // Greyed (enabled = false) when there is nothing to delete: the row stays, as every row does.
+   inline bool DangerItem(const char* label, const char* shortcut = nullptr, bool enabled = true)
    {
       ImGui::PushStyleColor(ImGuiCol_Text, tok::RoleV4(tok::col::text_err));
       ImGui::PushStyleColor(ImGuiCol_HeaderHovered, tok::RoleV4(tok::col::state_err, tok::menu_danger_hover_alpha));
       ImGui::PushStyleColor(ImGuiCol_HeaderActive, tok::RoleV4(tok::col::state_err, tok::menu_danger_press_alpha));
-      const bool r = Item(label, shortcut);
+      const bool r = Item(label, shortcut, false, enabled);
       ImGui::PopStyleColor(3);
       return r;
    }
@@ -253,22 +254,53 @@ namespace MenuParts
 
    inline bool BeginContextItem(const char* id, ImGuiPopupFlags flags = ImGuiPopupFlags_MouseButtonRight)
    {
+#ifdef IMGUI_ENABLE_TEST_ENGINE
+      // MENUALIVETEST opens a right-click menu by its id: the first item that draws it takes the open.
+      if (id != nullptr && TestOpen(id))
+         ImGui::OpenPopup(id);
+#endif
       PushPopupPad();
       const bool open = ImGui::BeginPopupContextItem(id, flags);
       ImGui::PopStyleVar();
       if (open)
+      {
+#ifdef IMGUI_ENABLE_TEST_ENGINE
+         ProbeRoot() = id != nullptr ? id : "";
+#endif
          BeginContent();
+      }
       return open;
    }
 
    inline bool BeginContextWindow(const char* id, ImGuiPopupFlags flags)
    {
+#ifdef IMGUI_ENABLE_TEST_ENGINE
+      // MENUALIVETEST opens a right-click menu by its id: the first item that draws it takes the open.
+      if (id != nullptr && TestOpen(id))
+         ImGui::OpenPopup(id);
+#endif
       PushPopupPad();
       const bool open = ImGui::BeginPopupContextWindow(id, flags);
       ImGui::PopStyleVar();
       if (open)
+      {
+#ifdef IMGUI_ENABLE_TEST_ENGINE
+         ProbeRoot() = id != nullptr ? id : "";
+#endif
          BeginContent();
+      }
       return open;
+   }
+
+   // A popup whose id is built at run time ("##v2deffmenu" + layer id) names its rows by the literal root instead,
+   // so MENUALIVETEST finds it under one name. Call right after a true BeginPopup.
+   inline void ProbeName(const char* root)
+   {
+#ifdef IMGUI_ENABLE_TEST_ENGINE
+      ProbeRoot() = root;
+#else
+      (void)root;
+#endif
    }
 
    inline void EndPopup()

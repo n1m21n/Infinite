@@ -4,6 +4,7 @@
 #include "app/ui/design/UiInteract.h"
 #include "app/ui/design/TokenColors.h"
 #include "app/ui/design/UiScope.h"
+#include "app/ui/design/Keymap.h"
 #include "app/frame/FrameCtx.h"
 #include "app/panels/FieldPatcherPanel.h"
 #include "core/CliSetup.h"
@@ -84,12 +85,49 @@ void DrawPopupsA(FrameCtx& fc)
    // gNodes while gn is still in use.
    int view3DAddFrom = -1;
    int view2DAddFrom = -1;
-   auto view3DItems = [&](const GraphNode& gn)
+   // "Add to >": every node variant shows the same four places, greyed where this node can't go (one menu per
+   // thing: a row never comes and goes with the node type).
+   auto addToMenu = [&](const GraphNode& gn)
    {
-      if (View3DCanAdd(gn) && (MenuParts::Item(L("Add to 3D View")) || gView3DTestMenuNode >= 0))
+      if (gView3DTestMenuNode >= 0 && View3DCanAdd(gn)) // self-test: the 3D row without opening the submenu
          view3DAddFrom = gn.index;
-      if (View2DCanAdd(gn) && MenuParts::Item(L("Add to 2D View")))
+      if (!MenuParts::SubMenu(L("Add to")))
+         return;
+      const bool vid = IsNodeVideoCompatible(gn), aud = IsNodeAudioCompatible(gn);
+      if (vid && aud)
+      {
+         // Picture and sound from one node (Video Source): the user picks the lane; the audio clip reads its
+         // audio output.
+         if (MenuParts::SubMenu(L("Timeline")))
+         {
+            if (MenuParts::Item(L("Video")))
+               AddNodeToArrangeTimeline(gn.index, Arrange::kLaneVideo);
+            if (MenuParts::Item(L("Audio")))
+               AddNodeToArrangeTimeline(gn.index, Arrange::kLaneAudio);
+            ImGui::EndMenu();
+         }
+         if (MenuParts::SubMenu(L("Session")))
+         {
+            if (MenuParts::Item(L("Video")))
+               AddNodeToArrangeSession(gn.index, Arrange::kLaneVideo);
+            if (MenuParts::Item(L("Audio")))
+               AddNodeToArrangeSession(gn.index, Arrange::kLaneAudio);
+            ImGui::EndMenu();
+         }
+      }
+      else
+      {
+         if (MenuParts::Item(L("Timeline"), nullptr, false, vid || aud))
+            AddNodeToArrangeTimeline(gn.index);
+         if (MenuParts::Item(L("Session"), nullptr, false, vid || aud))
+            AddNodeToArrangeSession(gn.index);
+      }
+      MenuParts::Separator();
+      if (MenuParts::Item(L("3D View"), nullptr, false, View3DCanAdd(gn)))
+         view3DAddFrom = gn.index;
+      if (MenuParts::Item(L("2D View"), nullptr, false, View2DCanAdd(gn)))
          view2DAddFrom = gn.index;
+      ImGui::EndMenu();
    };
 
       ImGui::SetNextWindowSizeConstraints(ImVec2(0, 0), ImVec2(tok::stage_popups_a_window_w_md, ImMax(tok::stage_popups_a_max_min, ImGui::GetMainViewport()->Size.y - tok::stage_popups_a_span))); // popups: capped width, scroll past the window
@@ -104,13 +142,13 @@ void DrawPopupsA(FrameCtx& fc)
          }
          else if (auto* g = dynamic_cast<GroupNode*>(gn->node.get()))
          {
-            if (MenuParts::Item(L("Rename")))
+            if (MenuParts::Item(L("Rename"), Keymap::Text(Keymap::Act::Rename)))
             {
                PushUndoCheckpoint();
                g->renaming = true;
                g->renameJustStarted = true;
             }
-            if (MenuParts::Item(L("Cut"), MODKEY "+X"))
+            if (MenuParts::Item(L("Cut"), Keymap::Text(Keymap::Act::Cut)))
             {
                if (!ed::IsNodeSelected(gn->NodeId()))
                {
@@ -120,7 +158,7 @@ void DrawPopupsA(FrameCtx& fc)
                gRequestCut = true;
             }
             // Copy: the Edit menu's command on this node (or the selection it is part of).
-            if (MenuParts::Item(L("Copy"), MODKEY "+C"))
+            if (MenuParts::Item(L("Copy"), Keymap::Text(Keymap::Act::Copy)))
             {
                if (!ed::IsNodeSelected(gn->NodeId()))
                {
@@ -146,7 +184,7 @@ void DrawPopupsA(FrameCtx& fc)
                ed::SelectNode(gn->NodeId());
                gRequestUngroup = true;
             }
-            view3DItems(*gn);
+            addToMenu(*gn);
             MenuParts::Separator();
             if (MenuParts::DangerItem(L("Delete Group"), "Backspace"))
             {
@@ -166,7 +204,7 @@ void DrawPopupsA(FrameCtx& fc)
                gCommentEdit.target = c;
                gCommentEdit.justOpened = true;
             }
-            if (MenuParts::Item(L("Cut"), MODKEY "+X"))
+            if (MenuParts::Item(L("Cut"), Keymap::Text(Keymap::Act::Cut)))
             {
                if (!ed::IsNodeSelected(gn->NodeId()))
                {
@@ -176,7 +214,7 @@ void DrawPopupsA(FrameCtx& fc)
                gRequestCut = true;
             }
             // Copy: the Edit menu's command on this node (or the selection it is part of).
-            if (MenuParts::Item(L("Copy"), MODKEY "+C"))
+            if (MenuParts::Item(L("Copy"), Keymap::Text(Keymap::Act::Copy)))
             {
                if (!ed::IsNodeSelected(gn->NodeId()))
                {
@@ -217,10 +255,10 @@ void DrawPopupsA(FrameCtx& fc)
                gColor.label = "colour";
                gColor.justOpened = true;
             }
-            view3DItems(*gn);
-            if (GroupNode* owner = GroupOwning(gn->index))
+            addToMenu(*gn);
             {
-               if (MenuParts::Item(L("Ungroup")))
+               GroupNode* owner = GroupOwning(gn->index); // greyed when no group owns the node
+               if (MenuParts::Item(L("Ungroup"), nullptr, false, owner != nullptr))
                {
                   PushUndoCheckpoint();
                   gGroupMembers[owner].erase(gn->index);
@@ -250,7 +288,7 @@ void DrawPopupsA(FrameCtx& fc)
          else
          {
             // Primary Actions
-            if (MenuParts::Item(L("Cut"), MODKEY "+X"))
+            if (MenuParts::Item(L("Cut"), Keymap::Text(Keymap::Act::Cut)))
             {
                if (!ed::IsNodeSelected(gn->NodeId()))
                {
@@ -260,7 +298,7 @@ void DrawPopupsA(FrameCtx& fc)
                gRequestCut = true;
             }
             // Copy: the Edit menu's command on this node (or the selection it is part of).
-            if (MenuParts::Item(L("Copy"), MODKEY "+C"))
+            if (MenuParts::Item(L("Copy"), Keymap::Text(Keymap::Act::Copy)))
             {
                if (!ed::IsNodeSelected(gn->NodeId()))
                {
@@ -289,151 +327,100 @@ void DrawPopupsA(FrameCtx& fc)
                   RebuildAudioTopology();
                }
             }
-            view3DItems(*gn);
-            if (const std::vector<FactoryPresets::Preset>* presets = FactoryPresets::For(gn->typeName))
+            const std::vector<FactoryPresets::Preset>* presets = FactoryPresets::For(gn->typeName);
+            if (MenuParts::SubMenu(L("Presets"), presets != nullptr)) // a disabled submenu never opens: presets is set
             {
-               if (MenuParts::SubMenu(L("Presets")))
-               {
-                  for (int pi = 0; pi < (int)presets->size(); pi++)
-                     if (MenuParts::Item((*presets)[(size_t)pi].name.c_str()))
-                     {
-                        PushUndoCheckpoint("Preset");
-                        FactoryPresets::Apply(gn->node.get(), gn->typeName, pi);
-                        gPatchDirty = true;
-                     }
-                  ImGui::EndMenu();
-               }
+               for (int pi = 0; pi < (int)presets->size(); pi++)
+                  if (MenuParts::Item((*presets)[(size_t)pi].name.c_str()))
+                  {
+                     PushUndoCheckpoint("Preset");
+                     FactoryPresets::Apply(gn->node.get(), gn->typeName, pi);
+                     gPatchDirty = true;
+                  }
+               ImGui::EndMenu();
             }
+            addToMenu(*gn);
 
-            // View & Panel Actions
-            if (auto* mf = dynamic_cast<MidiFileNode*>(gn->node.get()))
-               if (mf->GetSong() != nullptr && MenuParts::Item(L("Open in Piano Roll")))
+            // View >: what this node shows on the canvas and the panels it opens in, the same rows for every node,
+            // greyed where the node has no such view.
+            if (MenuParts::SubMenu(L("View")))
+            {
+               const bool body = IsAudioBodyNode(gn->node.get());
+               if (MenuParts::Item(L("Show params"), nullptr, !body && gn->showParams, !body))
+                  gn->showParams = !gn->showParams;
+               const bool geo = dynamic_cast<IGeometrySource*>(gn->node.get()) != nullptr;
+               if (MenuParts::Item(L("Show viewport"), nullptr, geo && gn->showMiniViewport, geo))
+                  gn->showMiniViewport = !gn->showMiniViewport;
+               MenuParts::Separator();
+               auto* mf = dynamic_cast<MidiFileNode*>(gn->node.get());
+               if (MenuParts::Item(L("Open in Piano Roll"), nullptr, false, mf != nullptr && mf->GetSong() != nullptr))
                   pianoRollFrom = gn->index; // swapped after the menu is drawn: gn dies with it
-            if (!IsAudioBodyNode(gn->node.get()))
-            {
-               if (gn->showParams)
-               {
-                  if (MenuParts::Item(L("Hide params")))
-                     gn->showParams = false;
-               }
-               else
-               {
-                  if (MenuParts::Item(L("Show params")))
-                     gn->showParams = true;
-               }
-            }
-            if (dynamic_cast<IGeometrySource*>(gn->node.get()) != nullptr)
-            {
-               if (gn->showMiniViewport)
-               {
-                  if (MenuParts::Item(L("Hide viewport")))
-                     gn->showMiniViewport = false;
-               }
-               else
-               {
-                  if (MenuParts::Item(L("Show viewport")))
-                     gn->showMiniViewport = true;
-               }
-            }
-            if (CanShowInViewportPanel(*gn))
-            {
-               if (MenuParts::Item(L("Open in viewport panel")))
+               const bool canPanel = CanShowInViewportPanel(*gn);
+               if (MenuParts::Item(L("Open in viewport panel"), nullptr, false, canPanel))
                {
                   if (std::find(gViewportPanelNodes.begin(), gViewportPanelNodes.end(), gn->index) ==
                       gViewportPanelNodes.end())
                      gViewportPanelNodes.push_back(gn->index);
                   gViewportPanelOpen = true;
                }
-            }
-            if (dynamic_cast<DrumSequencerNode*>(gn->node.get()) != nullptr)
-            {
-               if (MenuParts::Item(L("Open in Drum panel"), "Shift+J"))
+               if (MenuParts::Item(L("Open in Drum panel"), "Shift+J", false,
+                                   dynamic_cast<DrumSequencerNode*>(gn->node.get()) != nullptr))
                   DrumPanelShowNode(gn->index);
-            }
-            if (dynamic_cast<MixerNode*>(gn->node.get()) != nullptr)
-            {
-               if (MenuParts::Item(L("Open in Mixer panel"), "Shift+L"))
+               if (MenuParts::Item(L("Open in Mixer panel"), Keymap::Text(Keymap::Act::MixerPanel), false,
+                                   dynamic_cast<MixerNode*>(gn->node.get()) != nullptr))
                   MixerPanelShowMixer(gn->index);
-            }
-            if (dynamic_cast<IModulator*>(gn->node.get()) != nullptr)
-            {
-               if (MenuParts::Item(L("Show modulation matrix")))
+               if (MenuParts::Item(L("Show modulation matrix"), nullptr, false,
+                                   dynamic_cast<IModulator*>(gn->node.get()) != nullptr))
                   gModMatrixOpen = true;
-            }
-            if (IsNodeVideoCompatible(*gn) && IsNodeAudioCompatible(*gn))
-            {
-               // Picture and sound from one node (Video Source): the user
-               // picks the lane; the audio clip reads its audio output.
-               if (MenuParts::SubMenu(L("Add to Timeline")))
+               MenuParts::Separator();
+               ProjectorWindow* projector = FindProjectorWindow(gn->index);
+               if (projector != nullptr)
                {
-                  if (MenuParts::Item(L("Video")))
-                     AddNodeToArrangeTimeline(gn->index, Arrange::kLaneVideo);
-                  if (MenuParts::Item(L("Audio")))
-                     AddNodeToArrangeTimeline(gn->index, Arrange::kLaneAudio);
-                  ImGui::EndMenu();
-               }
-               if (MenuParts::SubMenu(L("Add to Session")))
-               {
-                  if (MenuParts::Item(L("Video")))
-                     AddNodeToArrangeSession(gn->index, Arrange::kLaneVideo);
-                  if (MenuParts::Item(L("Audio")))
-                     AddNodeToArrangeSession(gn->index, Arrange::kLaneAudio);
-                  ImGui::EndMenu();
-               }
-            }
-            else if (IsNodeVideoCompatible(*gn) || IsNodeAudioCompatible(*gn))
-            {
-               if (MenuParts::Item(L("Add to Timeline")))
-                  AddNodeToArrangeTimeline(gn->index);
-               if (MenuParts::Item(L("Add to Session")))
-                  AddNodeToArrangeSession(gn->index);
-            }
-            ProjectorWindow* projector = FindProjectorWindow(gn->index);
-            if (CanShowInViewportPanel(*gn) && projector != nullptr)
-            {
-               if (MenuParts::SubMenu(L("Output window")))
-               {
-                  if (MenuParts::Item(L("Fullscreen"), "F11", projector->fullscreen))
-                     ToggleProjectorFullscreen(*projector);
-                  if (MenuParts::SubMenu(L("Display")))
+                  if (MenuParts::SubMenu(L("Output window")))
                   {
-                     int monitorCount = 0;
-                     GLFWmonitor** monitors = glfwGetMonitors(&monitorCount);
-                     for (int i = 0; i < monitorCount; i++)
+                     if (MenuParts::Item(L("Fullscreen"), "F11", projector->fullscreen))
+                        ToggleProjectorFullscreen(*projector);
+                     if (MenuParts::SubMenu(L("Display")))
                      {
-                        const char* name = glfwGetMonitorName(monitors[i]);
-                        char label[64];
-                        snprintf(label, sizeof(label), "%d: %s", i + 1, name != nullptr ? name : "Display");
-                        if (MenuParts::Item(label, nullptr, projector->monitorIndex == i))
-                           MoveProjectorToMonitor(*projector, i);
+                        int monitorCount = 0;
+                        GLFWmonitor** monitors = glfwGetMonitors(&monitorCount);
+                        for (int i = 0; i < monitorCount; i++)
+                        {
+                           const char* name = glfwGetMonitorName(monitors[i]);
+                           char label[64];
+                           snprintf(label, sizeof(label), "%d: %s", i + 1, name != nullptr ? name : "Display");
+                           if (MenuParts::Item(label, nullptr, projector->monitorIndex == i))
+                              MoveProjectorToMonitor(*projector, i);
+                        }
+                        ImGui::EndMenu();
                      }
+                     // Reopens the window: a framebuffer's alpha is fixed when its window is created.
+                     if (MenuParts::Item(L("Transparent window"), nullptr, projector->transparent, !projector->fullscreen))
+                     {
+                        const bool next = !projector->transparent;
+                        CloseProjectorWindowFor(gn->index);
+                        OpenProjectorWindow(window, *gn, next);
+                        ImGui::CloseCurrentPopup();
+                     }
+                     MenuParts::Separator();
+                     if (MenuParts::Item(L("Close window")))
+                        CloseProjectorWindowFor(gn->index);
                      ImGui::EndMenu();
                   }
-                  // Reopens the window: a framebuffer's alpha is fixed when its window is created.
-                  if (!projector->fullscreen && MenuParts::Item(L("Transparent window"), nullptr, projector->transparent))
-                  {
-                     const bool next = !projector->transparent;
-                     CloseProjectorWindowFor(gn->index);
-                     OpenProjectorWindow(window, *gn, next);
-                     ImGui::CloseCurrentPopup();
-                  }
-                  MenuParts::Separator();
-                  if (MenuParts::Item(L("Close window")))
-                     CloseProjectorWindowFor(gn->index);
-                  ImGui::EndMenu();
                }
-            }
-            else if (CanShowInViewportPanel(*gn))
-            {
-               if (MenuParts::Item(L("Open in new window")))
-                  OpenProjectorWindow(window, *gn);
+               else
+               {
+                  if (MenuParts::Item(L("Open in new window"), nullptr, false, canPanel))
+                     OpenProjectorWindow(window, *gn);
+               }
+               ImGui::EndMenu();
             }
 
             MenuParts::Separator();
 
             // Information & Hierarchy
-            if (!Platform::PluginModeActive() && CliSetup::Prefs().face == "chat" &&
-                MenuParts::Item(L("Reference in chat"))) // no chat inside a DAW
+            if (MenuParts::Item(L("Reference in chat"), nullptr, false,
+                                !Platform::PluginModeActive() && CliSetup::Prefs().face == "chat")) // no chat inside a DAW
                ChatReferenceNode(gn->index);
             if (MenuParts::Item(L("Help")))
             {
@@ -441,9 +428,9 @@ void DrawPopupsA(FrameCtx& fc)
                ImGui::CloseCurrentPopup();
                gOpenNodeHelpPopup = true;
             }
-            if (GroupNode* owner = GroupOwning(gn->index))
             {
-               if (MenuParts::Item(L("Ungroup")))
+               GroupNode* owner = GroupOwning(gn->index); // greyed when no group owns the node
+               if (MenuParts::Item(L("Ungroup"), nullptr, false, owner != nullptr))
                {
                   PushUndoCheckpoint();
                   gGroupMembers[owner].erase(gn->index);

@@ -1353,7 +1353,7 @@ namespace
                SetHandle(n, i);
          ImGui::EndMenu();
       }
-      if (MenuParts::Item(T("Quantise to Grid"), "Q"))
+      if (MenuParts::Item(T("Quantise to Grid"), Keymap::Text(Keymap::Act::CeQuantise)))
          Quantise(n);
       // Normalise stretches the curve to the full 0..1 range; a curve already spanning it has nothing to stretch.
       float lo = 1.0f, hi = 0.0f;
@@ -1400,11 +1400,11 @@ namespace
             n.Normalize(); ClearSelection();
          }
       MenuParts::Separator();
-      if (MenuParts::Item(T("Copy"), MODKEY "+C", false, !S().sel.empty()))
+      if (MenuParts::Item(T("Copy"), Keymap::Text(Keymap::Act::Copy), false, !S().sel.empty()))
          CopySelection(n);
-      if (MenuParts::Item(T("Paste"), MODKEY "+V", false, !PointClipboard().empty()))
+      if (MenuParts::Item(T("Paste"), Keymap::Text(Keymap::Act::Paste), false, !PointClipboard().empty()))
          PasteClipboard(n);
-      if (MenuParts::Item(T("Delete"), "Backspace", false, !S().sel.empty()))
+      if (MenuParts::Item(T("Delete"), Keymap::Text(Keymap::Act::DeleteAlt), false, !S().sel.empty()))
          DeleteSelection(n);
       MenuParts::EndPopup();
    }
@@ -2609,7 +2609,7 @@ namespace
          for (GraphNode* gn : Pages(true))
             if (IsClosed(gn->uid))
                closed.push_back(gn);
-         if (!closed.empty() && MenuParts::SubMenu(T("Reopen Page")))
+         if (MenuParts::SubMenu(T("Reopen Page"), !closed.empty()))
          {
             for (GraphNode* gn : closed)
                if (MenuParts::Item(NodeTitleWithInstance(*gn).c_str()))

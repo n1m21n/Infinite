@@ -11,6 +11,7 @@
 #include "app/ui/design/Tokens.gen.h"
 #include "app/ui/design/UiDensity.h"
 #include "app/ui/design/components/FloatingWindow.h"
+#include "app/ui/design/components/PanelKit.h"
 
 namespace SettingsWindow
 {
@@ -35,36 +36,67 @@ namespace SettingsWindow
    // Frames after opening in which the window may still move up to fit (its height is fitted over the first frames).
    constexpr int kSettleFrames = 3;
 
-   // The window's content width: the compact strip (tokens.json "compact").
+   // The compact strip (tokens.json "compact"): the width a settings form uses outside a window (a popover's rows).
    inline float Width() { return UiDensity::kPopoverW; }
-   // `cols` strips side by side, one control gap apart (a long form laid out as a grid).
-   inline float Width(int cols) { return UiDensity::kPopoverW * (float)cols + tok::space_1 * (float)(cols - 1); }
+
+   // Per window: what its body measured last frame (PanelKit's adaptive form), and whether the user has sized it.
+   struct Fit
+   {
+      float wantW = 0.0f;     // content width its grids and rows asked for
+      float cell = 0.0f;      // its widest cell
+      bool user = false;      // resized by hand: keep that size, columns follow it
+      bool scrollY = false;   // taller than the screen allows: the scrollbar takes width
+      int frame = -10;        // last frame it was drawn (a gap = opened again: fit again)
+      ImVec2 pos{ 0, 0 }, size{ 0, 0 };   // its rect last frame (self-tests)
+      float fitW = 0.0f, contentW = 0.0f; // the width it was given and the widest thing in it (self-tests)
+   };
+   inline std::map<std::string, Fit>& Fits()
+   {
+      static std::map<std::string, Fit> m;
+      return m;
+   }
 
    // Draws the window for `key` while it is open. `title` is shown in its title bar. `at` is where it first appears,
    // as the top-right corner (it opens to the left of the panel it came from); later it stays where it was moved.
    // Returns whether the body ran.
-   template <class F> bool Draw(const std::string& key, const char* title, ImVec2 at, F&& body, int cols = 1)
+   //
+   // The window is sized by its content, never by a constant: the body's grids (PanelKit's adaptive form) and rows
+   // report what they need, and the window takes that width and its content's height (capped, then it scrolls).
+   // Dragging its edge makes the size the user's: the grids then pick their columns from the new width. One body
+   // per key per frame: a bar drawn twice (the 2D bar's overflow strip) still shows one window.
+   template <class F> bool Draw(const std::string& key, const char* title, ImVec2 at, F&& body)
    {
       const auto it = Opens().find(key);
       if (it == Opens().end() || !it->second)
          return false;
+      Fit& s = Fits()[key];
+      const int frame = ImGui::GetFrameCount();
+      if (s.frame == frame)
+         return false;
+      if (s.frame < frame - 1)
+         s.user = false;   // opened again: it fits its content again
+      s.frame = frame;
       bool open = true;
       const ImGuiViewport* vp = ImGui::GetMainViewport();
-      const float w = Width(std::max(1, cols));
+      const ImGuiStyle& st = ImGui::GetStyle();
+      // wantW is a right edge inside the window (it already holds the left padding): add the right padding only.
+      const float padR = st.WindowPadding.x + (s.scrollY ? st.ScrollbarSize : 0.0f);
+      const float padX = st.WindowPadding.x + padR;
+      const char* titleEnd = ImGui::FindRenderedTextEnd(title);
+      const float titleW = ImGui::CalcTextSize(title, titleEnd).x + ImGui::GetFrameHeight() + 2.0f * st.FramePadding.x + st.ItemInnerSpacing.x;
+      const float fitW = std::min(vp->WorkSize.x, std::max(std::max(s.wantW, st.WindowPadding.x + tok::floating_content_min_w) + padR, titleW + 2.0f * st.WindowPadding.x));
+      const float minW = std::min(fitW, std::max(titleW + 2.0f * st.WindowPadding.x, std::max(s.cell, tok::floating_cell_min_w) + padX));
       FloatingWindow::Spec spec;
       spec.center = false;
-      spec.pos = ImVec2(std::max(vp->WorkPos.x + w, at.x), at.y);
+      spec.pos = ImVec2(std::max(vp->WorkPos.x + fitW, at.x), at.y);
       spec.pivot = ImVec2(1.0f, 0.0f);
       spec.placeCond = ImGuiCond_Appearing;
-      // Resizes both ways like every floating window. The main Settings window's rule holds inside: controls keep one
-      // fixed width whatever the window does (the body's rows are sized from Width(), never from the window), so a
-      // wider window leaves room on the right instead of stretching rows. It opens at the strip's width and its
-      // content's height (0 = fit once), then keeps whatever size it is dragged to (a long list scrolls).
-      spec.minSize = ImVec2(w, tok::window_min_h);
-      spec.maxSize = ImVec2(vp->WorkSize.x, vp->WorkSize.y);
+      spec.minSize = ImVec2(minW, tok::window_min_h);
+      spec.maxSize = ImVec2(vp->WorkSize.x, vp->WorkSize.y * tok::floating_max_h);
       spec.flags = ImGuiWindowFlags_NoSavedSettings;
-      ImGui::SetNextWindowSize(ImVec2(w, 0.0f), ImGuiCond_Appearing);
-      spec.pad = false;   // the compact strip: MoreRows sizes its column from the style's own window padding
+      if (!s.user)
+         ImGui::SetNextWindowSize(ImVec2(fitW, 0.0f), ImGuiCond_Always);   // 0 tall: its content's height
+      spec.pad = false;   // the compact strip: the body sizes itself from the style's own window padding
       const std::string id = std::string(title) + "###setwin" + key;
       bool ran = false;
       if (FloatingWindow::Begin(id.c_str(), &open, spec))
@@ -84,7 +116,29 @@ namespace SettingsWindow
             if (p.y + sz.y > bottom)
                ImGui::SetWindowPos(ImVec2(p.x, std::max(vp->WorkPos.y, bottom - sz.y)));
          }
+         ImGuiWindow* w = ImGui::GetCurrentWindow();
+         const ImGuiID act = ImGui::GetActiveID();
+         if (act != 0)
+         {
+            for (int c = 0; c < 4; c++)
+               if (act == ImGui::GetWindowResizeCornerID(w, c))
+                  s.user = true;
+            for (ImGuiDir d : { ImGuiDir_Left, ImGuiDir_Right, ImGuiDir_Up, ImGuiDir_Down })
+               if (act == ImGui::GetWindowResizeBorderID(w, d))
+                  s.user = true;
+         }
+         s.scrollY = w->ScrollbarY;
+         const PanelKit::FitState keep = PanelKit::Fit();
+         PanelKit::Fit() = PanelKit::FitState{ true, w->ID, s.cell, 0.0f, 0.0f, 0 };
          body();
+         if (PanelKit::Fit().cellNow > 0.0f)
+            s.cell = PanelKit::Fit().cellNow;
+         s.wantW = PanelKit::Fit().wantW;
+         PanelKit::Fit() = keep;
+         s.pos = w->Pos;
+         s.size = w->Size;
+         s.fitW = fitW;
+         s.contentW = w->ContentSizeIdeal.x;
          ran = true;
       }
       FloatingWindow::End();

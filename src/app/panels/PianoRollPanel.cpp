@@ -2,6 +2,7 @@
 // MIDI lane. A page edits the lane's clips and notes through the Arrange note ops; the linked Piano Roll node plays
 // them. Edits are timeline undo entries; page add and delete touch a node too, so they are patch undo steps.
 #include "app/AppShared.h"
+#include "app/ui/design/Keymap.h"
 #include "app/graph/NodeParams.h"
 #include "app/ui/design/UiFmt.h"
 #include "app/ui/design/UiInteract.h"
@@ -136,7 +137,6 @@ namespace
       int menuKind = 0;          // right-click target: 0 empty roll, 1 clip, 2 note
       Tick menuTick = 0;
       int menuPitch = 60;
-      bool menuCompact = false;  // NoteField draws a menu row, not an inspector row
       int quantIdx = 0;          // kQuant entry: 0 follows the grid
       NoteGen::GenSpec gen = [] {
          NoteGen::GenSpec g;
@@ -2420,17 +2420,7 @@ namespace
          any = true;
       }
       float v = first;
-      bool changed;
-      if (s.menuCompact)
-      {
-         ImGui::AlignTextToFramePadding();
-         ImGui::TextUnformatted(label);
-         FormParts::Inline(tok::piano_roll_note_field_inline_layout);
-         ImGui::SetNextItemWidth(tok::piano_roll_field_w);
-         changed = FieldWell::Slider((std::string("##m") + label).c_str(), &v, lo, hi, mixed ? T("mixed") : fmt, flags);
-      }
-      else
-         changed = FormParts::SliderFloat(label, &v, lo, hi, mixed ? T("mixed") : fmt, flags);
+      const bool changed = FormParts::SliderFloat(label, &v, lo, hi, mixed ? T("mixed") : fmt, flags);
       if (ImGui::IsItemActivated())
       {
          ArrangeGestureBegin();
@@ -2474,17 +2464,7 @@ namespace
       if (c0 == nullptr)
          return;
       float v = field(*c0);
-      bool changed;
-      if (s.menuCompact)
-      {
-         ImGui::AlignTextToFramePadding();
-         ImGui::TextUnformatted(label);
-         FormParts::Inline(tok::piano_roll_clip_field_inline_layout);
-         ImGui::SetNextItemWidth(tok::piano_roll_field_w);
-         changed = FieldWell::Slider((std::string("##m") + label).c_str(), &v, lo, hi, fmt);
-      }
-      else
-         changed = FormParts::SliderFloat(label, &v, lo, hi, fmt);
+      const bool changed = FormParts::SliderFloat(label, &v, lo, hi, fmt);
       if (ImGui::IsItemActivated())
          ArrangeGestureBegin();
       if (changed)
@@ -3399,37 +3379,6 @@ namespace
                gArrange.revision++;
             });
       }
-      if (s.menuKind == 1 && !s.clips.empty())
-      {
-         MenuParts::Separator();
-         using Clip = Arrange::Clip;
-         UiDensity::Compact compact;
-         s.menuCompact = true;
-         ClipField(T("Gain"), -60.0f, 12.0f, "%.1f dB", [](Clip& c) -> float& { return c.gainDb; });
-         ClipField(T("Velocity"), 0.0f, 2.0f, "%.2f", [](Clip& c) -> float& { return c.velScale; });
-         ClipField(T("Swing"), 0.0f, 1.0f, "%.2f", [](Clip& c) -> float& { return c.swing; });
-         ClipField(T("Chance"), 0.0f, 2.0f, "%.2f", [](Clip& c) -> float& { return c.chanceScale; });
-         s.menuCompact = false;
-      }
-      if (s.menuKind == 2 && !s.notes.empty())
-      {
-         MenuParts::Separator();
-         using Note = Arrange::Note;
-         UiDensity::Compact compact;
-         s.menuCompact = true;
-         NoteField(page, T("Velocity"), params::piano_roll::context_menu_lo, params::piano_roll::context_menu_hi, "%.0f", [](const Note& n) { return (float)n.vel; },
-                   [](Note& n, float v) { n.vel = (uint8_t)std::lround(v); });
-         NoteField(page, T("Release"), 0.0f, params::piano_roll::context_menu_hi, "%.0f", [](const Note& n) { return (float)n.relVel; },
-                   [](Note& n, float v) { n.relVel = (uint8_t)std::lround(v); });
-         NoteField(page, T("Chance"), 0.0f, 1.0f, "%.2f", [](const Note& n) { return n.chance; }, [](Note& n, float v) { n.chance = v; });
-         NoteField(page, T("Bend"), params::piano_roll::context_menu_2_lo, params::piano_roll::context_menu_2_hi, "%.2f st", [&](const Note& n) { return ExprAtStart(n.bend); },
-                   [&](Note& n, float v) { SetExprAtStart(n.bend, v); });
-         NoteField(page, T("Pressure"), 0.0f, 1.0f, "%.2f", [&](const Note& n) { return ExprAtStart(n.pressure); },
-                   [&](Note& n, float v) { SetExprAtStart(n.pressure, v); });
-         NoteField(page, T("Timbre"), 0.0f, 1.0f, "%.2f", [&](const Note& n) { return ExprAtStart(n.timbre); },
-                   [&](Note& n, float v) { SetExprAtStart(n.timbre, v); });
-         s.menuCompact = false;
-      }
       MenuParts::Separator();
       if (MenuParts::SubMenu(L("Quantise")))
       {
@@ -3442,7 +3391,7 @@ namespace
          ImGui::EndMenu();
       }
       MenuParts::Separator();
-      if (MenuParts::Item(L("Delete"), "Backspace"))
+      if (MenuParts::Item(L("Delete"), Keymap::Text(Keymap::Act::DeleteAlt)))
       {
          if (s.menuKind == 1)
          {

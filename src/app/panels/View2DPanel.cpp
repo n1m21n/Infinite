@@ -112,6 +112,7 @@ namespace
    bool ContentRect(Scene2DNode* doc, const Layer& l, float r[4]);
    void ContentCorners(Scene2DNode* doc, const Layer& l, float c[8]);
    void PhotoMenus(Scene2DNode* doc);   // Edit / Image / Layer / Filter / View in the canvas menu
+   void LayerMenu(Scene2DNode* doc, Layer* l);   // one menu for a layer: canvas and Layers row
    void AskDialog(Scene2DNode* doc);
    void OpenTransformSelection();
    void ExportSubMenu(Scene2DNode* doc);
@@ -382,6 +383,27 @@ namespace
    ImVec2 sCropQuad[4];               // TL TR BR BL, document px; with Perspective on, sOp.cropHandle 0..3 is a corner
    const float* CropQuadF() { return &sCropQuad[0].x; }
    std::vector<Scene2DNode::Layer> sClip;   // Copy / Cut: the layers waiting to be pasted
+   // Self-tests never read the person's own clipboard: what is on it would change what Paste does.
+   bool OsClipboardOff()
+   {
+      return std::getenv("INFINITE_VIEW2DTEST") != nullptr || std::getenv("INFINITE_SELFTEST") != nullptr ||
+             std::getenv("INFINITE_MENUALIVETEST") != nullptr;
+   }
+   // Paste has work when the layer clipboard holds layers or the system clipboard holds a picture (PasteFromOs).
+   // The system clipboard is read once per menu opening, not every frame the menu shows.
+   bool CanPaste()
+   {
+      static int sAsked = -10;
+      static bool sOsPicture = false;
+      if (ImGui::GetFrameCount() - sAsked > 1)
+      {
+         std::vector<unsigned char> png, rgba;
+         int w = 0, h = 0;
+         sOsPicture = !OsClipboardOff() && Platform::ClipboardImage(png, rgba, w, h);
+      }
+      sAsked = ImGui::GetFrameCount();
+      return !sClip.empty() || sOsPicture;
+   }
    uint64_t sClipDoc = 0;                    // the document they came from, and its type styles then
    Scene2DNode::TextStyles sClipStyles;
    void ClipLayers(Scene2DNode* doc, const std::vector<int>& ids);
@@ -939,9 +961,9 @@ namespace
    void LinkItems(Scene2DNode* doc)
    {
       const bool linked = LinkedSelection(doc);
-      if ((sSel.size() > 1 || linked) && MenuParts::Item(linked ? T("Unlink Layers") : T("Link Layers"), nullptr))
+      if (MenuParts::Item(linked ? T("Unlink Layers") : T("Link Layers"), nullptr, false, sSel.size() > 1 || linked))
          sPending.what = Pending::LinkLayers;
-      if (!doc->LinkedWith(sSel).empty() && MenuParts::Item(T("Select Linked Layers"), nullptr))
+      if (MenuParts::Item(T("Select Linked Layers"), nullptr, false, !doc->LinkedWith(sSel).empty()))
          sPending.what = Pending::SelectLinked;
    }
 
@@ -1143,6 +1165,16 @@ namespace
       Touch();
    }
 
+   // Bring Forward / to Front need a layer above the active one; Send Backward / to Back one below.
+   bool CanRestack(Scene2DNode* doc, int how)   // 0 down, 1 up, 2 bottom, 3 top
+   {
+      Layer* a = Active(doc);
+      if (a == nullptr)
+         return false;
+      std::vector<int> sibs = doc->ChildrenOf(a->parent);
+      const int at = (int)(std::find(sibs.begin(), sibs.end(), a->id) - sibs.begin());
+      return (how == 0 || how == 2) ? at > 0 && at < (int)sibs.size() : at + 1 < (int)sibs.size();
+   }
    void Restack(Scene2DNode* doc, int how)   // 0 down, 1 up, 2 bottom, 3 top
    {
       Layer* a = Active(doc);
@@ -1188,7 +1220,14 @@ namespace
          return true;
       }
       if (l->kind != Kind::Vector || l->shapes.empty())
+      {
+         // A pixel or node layer's box is the whole canvas: measure what it shows (empty pixels left out), so a
+         // painted square aligns on the square. A group, or a layer showing nothing, keeps its box.
+         static int sAlignFrame = 1 << 27;
+         if (l->kind != Kind::Group && doc->VisibleBounds({ id }, ++sAlignFrame, lo, hi))
+            return true;
          return doc->Bounds(id, lo, hi);
+      }
       lo[0] = lo[1] = std::numeric_limits<float>::max();
       hi[0] = hi[1] = -std::numeric_limits<float>::max();
       bool any = false;
@@ -1647,6 +1686,12 @@ namespace
    // rowH > 0: centred on a row of chips that tall (chips are not frames, so frame padding would sit it high).
    void FieldLabel(const char* text, float rowH = 0.0f)
    {
+      if (PanelKit::Fit().on)
+      {
+         // In a settings window a label row spans the form: it ends the grid row and asks for its label and a field.
+         PanelKit::GridScope::EndRow();
+         PanelKit::NoteRow(sLabelW + tok::floating_field_min_w);
+      }
       const ImVec4 t = ImGui::GetStyleColorVec4(ImGuiCol_Text);
       const char* end = ImGui::FindRenderedTextEnd(text);   // "Width##img" shows as "Width"
       // Longer than the label column: an ellipsis and the whole label in a tip, never text under the field.
@@ -1680,6 +1725,7 @@ namespace
       const float cw = PanelKit::NextCell();
       if (cw > 0.0f)
       {
+         PanelKit::NoteCell(PanelKit::InWellNaturalW(label, fmt));
          ImGui::SetNextItemWidth(cw);
          sCellFmt = PanelKit::InWellFormat(label, fmt != nullptr ? fmt : "", cw);
          return sCellFmt.c_str();
@@ -1691,14 +1737,21 @@ namespace
 
    // Short settings side by side (PanelKit form grid): the next rows share a row, `cols` across, each label inside
    // its well. Spans the label column and the field column, so a grid row ends where a plain row does.
-   // Columns of a tool's More.. settings window: wide enough for pairs, so a long form reads as a grid, not a tower.
-   int sMoreCols = 1;
-   struct Pairs : PanelKit::GridScope
+   // Inside a settings window's form (MoreRows in a SettingsWindow): short rows are cells of an adaptive grid.
+   bool sInForm = false;
+   struct Pairs
    {
-      // Fields end at window x sLabelW + sFieldW; the grid starts at the cursor (after the card's inset), so it spans the rest.
-      // Compact surfaces are one vertical column, except a More.. window opened wide (sMoreCols).
+      std::optional<PanelKit::GridScope> g;
+      // In a settings window: an adaptive grid (columns from the window's width and the cell count). Elsewhere fields
+      // end at window x sLabelW + sFieldW and the grid spans from the cursor to there; compact surfaces (the docked
+      // strip) are one vertical column.
       explicit Pairs(int cols = 2)
-         : PanelKit::GridScope(UiDensity::IsCompact() && sMoreCols < 2 ? 0 : cols, sLabelW + sFieldW - ImGui::GetCursorPosX()) {}
+      {
+         if (sInForm)
+            g.emplace(PanelKit::GridScope::Adaptive{});
+         else
+            g.emplace(UiDensity::IsCompact() ? 0 : cols, sLabelW + sFieldW - ImGui::GetCursorPosX());
+      }
    };
 
    // Shortcut text in the platform's words: Cmd on macOS, Ctrl elsewhere.
@@ -3473,32 +3526,49 @@ namespace
       return std::fabs(sCrop[2] - sCrop[0]) >= 2.0f && std::fabs(sCrop[3] - sCrop[1]) >= 2.0f;
    }
 
+   // The frame the pointer was last over a row that duplicates itself (an effect card, a text style): Shift+D
+   // goes to that row, not to the layer.
+   int sRowDupFrame = -10;
+   bool RowDupHovered() { return ImGui::GetFrameCount() - sRowDupFrame <= 1; }
+   // Over the last item: marks the frame and returns true when Shift+D (the 2D duplicate key) went down.
+   bool RowDupPressed()
+   {
+      if (!ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenBlockedByActiveItem) || ImGui::GetIO().WantTextInput)
+         return false;
+      sRowDupFrame = ImGui::GetFrameCount();
+      return Keymap::Pressed(Keymap::Act::V2DuplicateLayerD);
+   }
+
    // Layer edits work from the layer list as well as the canvas: delete, copy, cut, paste, duplicate, group,
    // clip, restack and select all.
    void HandleLayerKeys(Scene2DNode* doc, bool cmd, bool shift, bool alt, bool onCanvas)
    {
-      auto key = [](ImGuiKey k) { return ImGui::IsKeyPressed(k, false); };
-      if (cmd && shift && key(ImGuiKey_F))
+      // Chords come from the Keymap's 2D View rows (the menus show the same rows), against this view's own
+      // modifier flags (cmd folds in the self-test switch).
+      using Keymap::Act;
+      auto on = [&](Act a) { return Keymap::PressedWith(a, cmd, shift, alt); };
+      const bool del = Keymap::KeyPressed(Act::Delete) || Keymap::KeyPressed(Act::DeleteAlt);
+      if (on(Act::V2FillWindow))
       {
          ViewDockToggleFill(2);
          return;
       }
-      if (shift && !cmd && key(ImGuiKey_F5))
+      if (on(Act::V2Fill))
          sFillAsk = true;
       // Alt+Backspace fills with the foreground, Cmd/Ctrl+Backspace with the background (inside the selection when
       // there is one); Delete with a selection clears the pixels inside it and keeps the layer.
-      if ((alt || cmd) && (key(ImGuiKey_Backspace) || key(ImGuiKey_Delete)))
+      if ((alt || cmd) && del)
          ClearOrFill(doc, alt ? 1 : 2);
-      else if (key(ImGuiKey_Delete) || key(ImGuiKey_Backspace))
+      else if (del)
       {
          if (SelectionActsOnPixels(doc))
             ClearOrFill(doc, 0);
          else
             sPending.what = Pending::Delete;
       }
-      if ((cmd && !shift && key(ImGuiKey_J)) || (!cmd && !alt && shift && key(ImGuiKey_D)))
+      if (on(Act::V2DuplicateLayer) || (on(Act::V2DuplicateLayerD) && !RowDupHovered()))
          sPending.what = Pending::Duplicate;
-      if (cmd && !shift && !alt && key(ImGuiKey_R))
+      if (on(Act::V2Rename))
       {
          if (Layer* active = Active(doc))
          {
@@ -3512,47 +3582,50 @@ namespace
             Touch();
          }
       }
-      if (cmd && !alt && key(ImGuiKey_E)) sPending.what = shift ? Pending::MergeVisible : Pending::MergeDown;
-      if (cmd && alt && key(ImGuiKey_E)) sPending.what = shift ? Pending::StampVisible : Pending::StampDown;
-      if (cmd && shift && !alt && key(ImGuiKey_C)) sPending.what = Pending::CopyMerged;
-      if (cmd && shift && key(ImGuiKey_J) && SelectionActsOnPixels(doc))
+      if (on(Act::V2MergeDown)) sPending.what = Pending::MergeDown;
+      if (on(Act::V2MergeVisible)) sPending.what = Pending::MergeVisible;
+      if (on(Act::V2StampDown)) sPending.what = Pending::StampDown;
+      if (on(Act::V2StampVisible)) sPending.what = Pending::StampVisible;
+      if (on(Act::V2CopyMerged)) sPending.what = Pending::CopyMerged;
+      if (on(Act::V2LayerViaCut) && SelectionActsOnPixels(doc))
       {
          PushUndoCheckpoint("Layer via cut");
          if (const int nid = SelectionToLayer(doc, true))
             SelectOnly(nid);
       }
-      if (cmd && !shift)
-      {
-         if (key(ImGuiKey_C)) sPending.what = Pending::Copy;
-         if (key(ImGuiKey_X)) sPending.what = Pending::Cut;
-         if (key(ImGuiKey_V)) sPending.what = Pending::Paste;
-      }
-      if (cmd && !shift && !alt && key(ImGuiKey_G)) sPending.what = Pending::Group;
-      if (cmd && shift && key(ImGuiKey_G)) sPending.what = Pending::Ungroup;
-      if (cmd && alt && key(ImGuiKey_G))
+      if (on(Act::V2Copy)) sPending.what = Pending::Copy;
+      if (on(Act::V2Cut)) sPending.what = Pending::Cut;
+      if (on(Act::V2Paste)) sPending.what = Pending::Paste;
+      if (on(Act::V2Group)) sPending.what = Pending::Group;
+      if (on(Act::V2Ungroup)) sPending.what = Pending::Ungroup;
+      if (on(Act::V2ClipMask))
          if (Layer* a = Active(doc))
          {
             PushUndoCheckpoint("Clipping mask");
             a->clip = !a->clip;
             Touch();
          }
-      if (cmd && key(ImGuiKey_LeftBracket)) Restack(doc, shift ? 2 : 0);
-      if (cmd && key(ImGuiKey_RightBracket)) Restack(doc, shift ? 3 : 1);
+      if (on(Act::V2SendBackward)) Restack(doc, 0);
+      if (on(Act::V2SendToBack)) Restack(doc, 2);
+      if (on(Act::V2BringForward)) Restack(doc, 1);
+      if (on(Act::V2BringToFront)) Restack(doc, 3);
       // Cmd+Shift+. / , step a type layer's size (2 px; with Alt, 10 px).
-      if (cmd && shift && (key(ImGuiKey_Period) || key(ImGuiKey_Comma)))
+      const bool bigger = on(Act::V2TypeBigger);
+      if (bigger || on(Act::V2TypeSmaller))
          if (Layer* a = Active(doc); a != nullptr && a->kind == Kind::Text)
          {
             const float step = params::view2d::type_size_step * (alt ? params::view2d::type_size_more : 1.0f);
             PushUndoCheckpoint("Type size");
-            doc->StepTypeSize(a->id, std::string::npos, std::string::npos, key(ImGuiKey_Period) ? step : -step);
+            doc->StepTypeSize(a->id, std::string::npos, std::string::npos, bigger ? step : -step);
             Touch();
          }
-      if (cmd && key(ImGuiKey_A) && onCanvas && PixelTool(sTool))
+      const bool all = on(Act::V2SelectAll);
+      if (all && onCanvas && PixelTool(sTool))
       {
          SelStep("Select all");
          doc->SelectAll();
       }
-      else if (cmd && key(ImGuiKey_A))
+      else if (all)
       {
          sSel.clear();
          for (const Layer& l : doc->Layers())
@@ -3636,7 +3709,9 @@ namespace
          if (key(ImGuiKey_Comma)) StepPreset(-1);
          if (key(ImGuiKey_Period)) StepPreset(1);
       }
-      if (key(ImGuiKey_Escape) && sOp.kind != 0 && CancelOp(doc))
+      using Keymap::Act;
+      auto on = [&](Act a) { return Keymap::PressedWith(a, cmd, shift, alt); };
+      if (Keymap::Cancel(false) && sOp.kind != 0 && CancelOp(doc))
          return;
       if (sFreeT.doc != nullptr && (sFreeT.doc != doc || sTool != kMove))
       {
@@ -3672,7 +3747,7 @@ namespace
             return;
          }
       }
-      if (cmd && !shift && key(ImGuiKey_T))
+      if (on(Act::V2FreeTransform))
       {
          if (FreeTransformOn(doc))
             EndFreeTransform(doc, true);
@@ -3683,13 +3758,15 @@ namespace
       if (HandleVectorKeys(doc))
          return;
       HandlePixelKeys(doc, cmd, shift);
-      if (key(ImGuiKey_F12))
-         sPending.what = cmd ? Pending::RenderAnim : Pending::RenderImage;
-      if (cmd && shift && key(ImGuiKey_0))
+      if (on(Act::V2RenderImage))
+         sPending.what = Pending::RenderImage;
+      if (on(Act::V2RenderAnim))
+         sPending.what = Pending::RenderAnim;
+      if (on(Act::V2ResetRotation))
          TurnViewAbout(doc, -sViewAngle, ImVec2((sViewMn.x + sViewMx.x) * 0.5f, (sViewMn.y + sViewMx.y) * 0.5f));
-      else if (cmd && key(ImGuiKey_0))
+      else if (on(Act::V2Fit))
          FitView(doc);
-      if (cmd && key(ImGuiKey_1)) { sZoom = 1.0f; sPan = ImVec2(0, 0); }
+      if (on(Act::V2ActualPixels)) { sZoom = 1.0f; sPan = ImVec2(0, 0); }
       const ImVec2 mid((sViewMn.x + sViewMx.x) * 0.5f, (sViewMn.y + sViewMx.y) * 0.5f);
       if (cmd && (rep(ImGuiKey_Equal) || rep(ImGuiKey_KeypadAdd))) ZoomAt(doc, 1.25f, mid);
       if (cmd && (rep(ImGuiKey_Minus) || rep(ImGuiKey_KeypadSubtract))) ZoomAt(doc, 0.8f, mid);
@@ -3701,10 +3778,10 @@ namespace
          v = !v;
          Touch();
       };
-      if (cmd && !shift && key(ImGuiKey_Apostrophe)) flip(d.grid, "Grid");
-      if (cmd && shift && key(ImGuiKey_R)) flip(d.rulers, "Rulers");
-      if (cmd && !shift && key(ImGuiKey_Semicolon)) flip(d.guidesOn, "Guides");
-      if (cmd && shift && key(ImGuiKey_Semicolon)) flip(d.snap, "Snap");
+      if (on(Act::V2Grid)) flip(d.grid, "Grid");
+      if (on(Act::V2Rulers)) flip(d.rulers, "Rulers");
+      if (on(Act::V2Guides)) flip(d.guidesOn, "Guides");
+      if (on(Act::V2Snap)) flip(d.snap, "Snap");
       if (sTool == kCrop && sCropOn)
       {
          if ((key(ImGuiKey_Enter) || key(ImGuiKey_KeypadEnter)) && CropBoxOk())
@@ -4979,7 +5056,7 @@ namespace
          doc->Reselect();
       }
       if (MenuParts::Item(T("Transform Selection..."), nullptr, false, doc->HasSelection())) OpenTransformSelection();
-      if (MenuParts::Item(T("Edit in Quick Mask Mode"), "Q", doc->quickMask)) ToggleQuickMask(doc);
+      if (MenuParts::Item(T("Edit in Quick Mask Mode"), Keymap::Text(Keymap::Act::V2QuickMask), doc->quickMask)) ToggleQuickMask(doc);
       if (MenuParts::Item(T("Deselect Layers"), nullptr, false, !sSel.empty())) sSel.clear();
       if (MenuParts::Item(T("Find Layers"), nullptr, sLayerFindOn))
       {
@@ -6045,13 +6122,16 @@ namespace
    // Keys for the pixel tools. Returns true when it used the key.
    void HandlePixelKeys(Scene2DNode* doc, bool cmd, bool shift)
    {
+      using Keymap::Act;
+      const bool alt = ImGui::GetIO().KeyAlt;
+      auto on = [&](Act a) { return Keymap::PressedWith(a, cmd, shift, alt); };
       auto key = [](ImGuiKey k) { return ImGui::IsKeyPressed(k, false); };
       auto rep = [](ImGuiKey k) { return ImGui::IsKeyPressed(k, true); };
+      if (on(Act::V2QuickMask)) ToggleQuickMask(doc);
+      if (on(Act::V2SwapColours)) SwapColours();
+      if (on(Act::V2DefaultColours)) DefaultColours();
       if (!cmd)
       {
-         if (!shift && key(ImGuiKey_Q)) ToggleQuickMask(doc);
-         if (!shift && key(ImGuiKey_X)) SwapColours();
-         if (!shift && key(ImGuiKey_D)) DefaultColours();
          if (BrushTool(sTool))
          {
             BrushEngine::Brush& b = ToolBrush();
@@ -6066,19 +6146,19 @@ namespace
                   b.opacity = (i + 1) / tok::view2d_opacity_ratio;
          }
       }
-      if (cmd && !shift && key(ImGuiKey_D) && doc->HasSelection())
+      if (on(Act::V2Deselect) && doc->HasSelection())
       {
          SelStep("Deselect");
          doc->Deselect();
       }
       // Backslash: the active layer's pixel mask as a red overlay over the picture, and back.
-      if (!cmd && !shift && key(ImGuiKey_Backslash))
+      if (on(Act::V2MaskView))
          ToggleMaskView(doc);
       // Invert with the mask targeted inverts the mask (Photoshop's Image > Adjustments > Invert on a mask).
-      if (cmd && !shift && key(ImGuiKey_I) && sEditMask)
+      if (on(Act::V2InvertMask) && sEditMask)
          if (Layer* a = Active(doc); a != nullptr && a->HasPixelMask())
             sPending.what = Pending::InvertMask;
-      if (cmd && shift && key(ImGuiKey_I))
+      if (on(Act::V2InvertSelection))
       {
          SelStep("Invert selection");
          doc->InvertSelection();
@@ -8674,20 +8754,21 @@ namespace
             act = kApply;
             pick = id;
          }
-         if (MenuParts::BeginContextItem("##tsmenu"))
+         if (RowDupPressed() && id != 0)
+            act = kDuplicate, pick = id;
+         // Paragraph and character styles: two lists, two menus (the same rows).
+         if (MenuParts::BeginContextItem(para ? "##tsmenu" : "##csmenu"))
          {
             if (MenuParts::Item(T("Apply, Clearing Overrides")))
                act = kClear, pick = id;
-            if ((para || id != 0) && MenuParts::Item(T("Redefine from Text")))
+            // The same rows on every style, the built-in one (id 0) included: greyed where it can't change.
+            if (MenuParts::Item(T("Redefine from Text"), nullptr, false, para || id != 0))
                act = kRedefine, pick = id;
-            if (id != 0 && MenuParts::Item(T("Duplicate")))
+            if (MenuParts::Item(T("Duplicate"), Keymap::Text(Keymap::Act::V2DuplicateLayerD), false, id != 0))
                act = kDuplicate, pick = id;
-            if (id != 0)
-            {
-               MenuParts::Separator();
-               if (MenuParts::DangerItem(T("Delete")))
-                  act = kDelete, pick = id;
-            }
+            MenuParts::Separator();
+            if (MenuParts::DangerItem(T("Delete"), nullptr, id != 0))
+               act = kDelete, pick = id;
             MenuParts::EndPopup();
          }
          ImGui::PopID();
@@ -8849,13 +8930,13 @@ namespace
          ImGui::EndMenu();
       }
       MenuParts::Separator();
-      if (MenuParts::Item(T("Increase Size"), Sc("Shift+Ctrl+."), false, text))
+      if (MenuParts::Item(T("Increase Size"), Keymap::Text(Keymap::Act::V2TypeBigger), false, text))
       {
          PushUndoCheckpoint("Increase size");
          doc->StepTypeSize(a->id, ra, rb, params::view2d::type_size_step);
          Touch();
       }
-      if (MenuParts::Item(T("Decrease Size"), Sc("Shift+Ctrl+,"), false, text))
+      if (MenuParts::Item(T("Decrease Size"), Keymap::Text(Keymap::Act::V2TypeSmaller), false, text))
       {
          PushUndoCheckpoint("Decrease size");
          doc->StepTypeSize(a->id, ra, rb, -params::view2d::type_size_step);
@@ -9126,203 +9207,72 @@ namespace
       }
       if (MenuParts::BeginContextItem("##v2dcanvasmenu"))
       {
+         // Three menus for three clicks (owner review 2026-11-28): a pixel selection is what the click is about while
+         // there is one; else the layer under the cursor gets the same menu as its row in the Layers list; else the
+         // empty canvas gets the document's menus. While transforming, the menu is the transform's (Photoshop).
+         Layer* k = Active(doc);
          if (FreeTransformOn(doc))
-         {
-            FreeTransformMenu(doc);   // while transforming, the menu is the transform's (Photoshop)
-            MenuParts::EndPopup();
-         }
-         else
+            FreeTransformMenu(doc);
+         else if (doc->HasSelection())
          {
             const bool any = !sSel.empty();
-            if (any && MenuParts::Item(T("Cut"), Sc("Ctrl+X"))) sPending.what = Pending::Cut;
-            if (any && MenuParts::Item(T("Copy"), Sc("Ctrl+C"))) sPending.what = Pending::Copy;
-            if (any && MenuParts::Item(T("Copy Merged"), Sc("Shift+Ctrl+C"))) sPending.what = Pending::CopyMerged;
-            if (ItemIf(T("Paste"), CanPaste(), T("Nothing copied to paste"), Sc("Ctrl+V"))) sPending.what = Pending::Paste;
-            if (any && MenuParts::Item(T("Duplicate"), Sc("Ctrl+J"))) sPending.what = Pending::Duplicate;
-            if (any && MenuParts::SubMenu(T("Duplicate To")))
+            if (MenuParts::Item(T("Cut"), Keymap::Text(Keymap::Act::V2Cut), false, any)) sPending.what = Pending::Cut;
+            if (MenuParts::Item(T("Copy"), Keymap::Text(Keymap::Act::V2Copy), false, any)) sPending.what = Pending::Copy;
+            if (MenuParts::Item(T("Copy Merged"), Keymap::Text(Keymap::Act::V2CopyMerged), false, any)) sPending.what = Pending::CopyMerged;
+            if (MenuParts::Item(T("Paste"), Keymap::Text(Keymap::Act::V2Paste), false, CanPaste())) sPending.what = Pending::Paste;
+            if (MenuParts::Item(T("Layer via Cut"), Keymap::Text(Keymap::Act::V2LayerViaCut), false, SelectionActsOnPixels(doc)))
             {
-               // Photoshop's Duplicate Layer > Destination: another open document, or a new one.
-               const GraphNode* self = DocGraphNode();
-               for (GraphNode& gn : gNodes)
-                  if (&gn != self && dynamic_cast<Scene2DNode*>(gn.node.get()) != nullptr)
-                     if (MenuParts::Item((DocLabel(&gn) + "##v2ddupto" + std::to_string(gn.uid)).c_str()))
-                     {
-                        sPending.what = Pending::DupToDoc;
-                        sPending.uid = gn.uid;
-                     }
-               MenuParts::Separator();
-               if (MenuParts::Item(T("New Document")))
-               {
-                  sPending.what = Pending::DupToDoc;
-                  sPending.uid = 0;
-               }
-               ImGui::EndMenu();
-            }
-            if (SelectionActsOnPixels(doc))
-               if (MenuParts::Item(T("Layer via Cut"), Sc("Shift+Ctrl+J")))
-               {
-                  PushUndoCheckpoint("Layer via cut");
-                  if (const int nid = SelectionToLayer(doc, true))
-                     SelectOnly(nid);
-               }
-            if (any && MenuParts::Item(T("Free Transform"), Sc("Ctrl+T"), FreeTransformOn(doc)))
-               FreeTransformOn(doc) ? EndFreeTransform(doc, true) : BeginFreeTransform(doc);
-            if (any)
-               TransformSubMenu(doc);
-            MenuParts::Separator();
-            // What the active layer is decides what else is offered: pixels, image, text, shapes, group, fill or adjustment.
-            if (Layer* k = Active(doc))
-            {
-               const bool picked = any && sSel.size() == 1;
-               if (doc->HasSelection())
-               {
-                  if (k->kind != Kind::Group && MenuParts::Item(T("Mask from Selection"))) sPending.what = Pending::MaskFromSel;
-                  if (MenuParts::Item(T("Deselect"), Sc("Ctrl+D")))
-                  {
-                     SelStep("Deselect");
-                     doc->Deselect();
-                  }
-                  if (MenuParts::Item(T("Invert Selection"), Sc("Shift+Ctrl+I")))
-                  {
-                     SelStep("Invert selection");
-                     doc->InvertSelection();
-                  }
-                  if (MenuParts::Item(T("Crop to Selection"))) CropToSelection(doc);
-               }
-               // One Fill.. row: it fills the selection, or a pixel layer whole (tool-layer-matrix.md).
-               if ((doc->HasSelection() || k->kind == Kind::Paint) && MenuParts::Item(T("Fill..."), "Shift+F5")) sFillAsk = true;
-               switch (k->kind)
-               {
-                  case Kind::Paint:
-                     if (picked && MenuParts::Item(T("Convert to Draw Node"))) sPending.what = Pending::ToDraw;
-                     break;
-                  case Kind::Node:
-                     if (!k->HasSkin() && MenuParts::Item(T("Rasterize Layer")))
-                        EnsurePixels(doc);
-                     if (doc->CanTakeBelow(*k) && MenuParts::Item(T("Effect on Below"), nullptr, k->below)) sPending.what = Pending::LayerBelow;
-                     NodeChoiceMenu(T("Replace with"), doc, Pending::ReplaceNode, k->uid);
-                     break;
-                  case Kind::Text:
-                     if (picked && MenuParts::Item(T("Edit Text"))) BeginTextEdit(doc, k->id);
-                     if (MenuParts::Item(T("Rasterize Layer"))) RasterizeLayer(doc, k->id);
-                     if (MenuParts::Item(T("Convert to Shapes"))) sPending.what = Pending::ToShapes;
-                     if (MenuParts::Item(T("Convert to Text Node"))) sPending.what = Pending::ToText;
-                     break;
-                  case Kind::Vector:
-                     if (MenuParts::Item(T("Edit Vector Points (A)"), nullptr, sTool == kNode))
-                     {
-                        sTool = kNode;
-                        sVecTarget = 0;
-                        if (sItem < 0 && !k->shapes.empty())
-                        {
-                           sItem = (int)k->shapes.size() - 1;
-                           sItemLayer = k->id;
-                        }
-                     }
-                     if (Shape* pk = PickedItem(doc))
-                     {
-                        if (pk->type != Shape::kPath && pk->type != Shape::kSvg && MenuParts::Item(T("Convert Shape to Path")))
-                        {
-                           PushUndoCheckpoint("Convert to path");
-                           Scene2DNode::ShapeToPath(*pk);
-                           sTool = kNode;
-                           Touch();
-                        }
-                        if (pk->type != Shape::kSvg && MenuParts::SubMenu(T("Deform Shape")))
-                        {
-                           if (MenuParts::Item(T("Subdivide Path"))) { PushUndoCheckpoint("Subdivide path"); Scene2DNode::SubdividePath(*pk); sTool = kNode; Touch(); }
-                           if (pk->type == Shape::kPath && MenuParts::Item(T("Simplify Path"))) { PushUndoCheckpoint("Simplify path"); Scene2DNode::SimplifyShape(*pk, 1.0f); sTool = kNode; Touch(); }
-                           if (MenuParts::Item(T("Wave"))) { PushUndoCheckpoint("Wave deform"); Scene2DNode::DeformShape(*pk, 0, 18.0f, 2.0f); sTool = kNode; Touch(); }
-                           if (MenuParts::Item(T("Roughen"))) { PushUndoCheckpoint("Roughen deform"); Scene2DNode::DeformShape(*pk, 1, 10.0f, 2.0f); sTool = kNode; Touch(); }
-                           if (MenuParts::Item(T("Twist"))) { PushUndoCheckpoint("Twist deform"); Scene2DNode::DeformShape(*pk, 2, 24.0f, 1.5f); sTool = kNode; Touch(); }
-                           if (MenuParts::Item(T("Bulge"))) { PushUndoCheckpoint("Bulge deform"); Scene2DNode::DeformShape(*pk, 3, 28.0f, 1.0f); sTool = kNode; Touch(); }
-                           ImGui::EndMenu();
-                        }
-                     }
-                     if (MenuParts::Item(T("Layer Effects & Styles...")))
-                     {
-                        sTab = 1;
-                        sSideOpen = true;
-                     }
-                     if (MenuParts::Item(T("Rasterize Layer"))) RasterizeLayer(doc, k->id);
-                     if (MenuParts::Item(T("Convert to Sketch Node"))) sPending.what = Pending::ToSketch;
-                     break;
-                  case Kind::Group:
-                     if (MenuParts::Item(T("Ungroup"), Sc("Shift+Ctrl+G"))) sPending.what = Pending::Ungroup;
-                     if (MenuParts::Item(T("Flatten Group"))) sPending.what = Pending::FlattenGroup;
-                     if (MenuParts::Item(T("Select Layer Pixels"))) SelectLayerPixels(doc, k->id, Scene2DNode::kSelNew);
-                     break;
-                  case Kind::Fill:
-                  case Kind::Adjust:
-                     // A fill or adjustment has no pixels of its own: its settings live on the Layer tab.
-                     if (MenuParts::Item(k->kind == Kind::Fill ? T("Edit Fill...") : T("Edit Adjustment...")))
-                     {
-                        sTab = 1;
-                        sSideOpen = true;
-                     }
-                     break;
-                  default: break;
-               }
-               if (k->kind != Kind::Group && MenuParts::SubMenu(T("Mask")))
-               {
-                  if (!k->HasPixelMask() && MenuParts::Item(T("Add Layer Mask")))
-                     sPending.what = doc->HasSelection() ? Pending::MaskFromSel : Pending::AddMask;
-                  if (!k->HasPixelMask() && doc->HasSelection() && MenuParts::Item(T("Hide Selection"))) sPending.what = Pending::HideSel;
-                  if (k->kind == Kind::Paint && MenuParts::Item(T("Mask from Transparency"))) sPending.what = Pending::MaskFromAlpha;
-                  if (MenuParts::Item(T("Mask All Objects"), nullptr, false, !doc->AiSelectWaiting())) sPending.what = Pending::MaskObjects;
-                  if (k->HasPixelMask() && MenuParts::Item(T("Delete Layer Mask"))) sPending.what = Pending::RemoveMask;
-                  ImGui::EndMenu();
-               }
-               MenuParts::Separator();
-            }
-            NodeChoiceMenu(T("Add Node as Layer"), doc, Pending::AddNode, 0);
-            MenuParts::Separator();
-            if (any && MenuParts::Item(T("Group"), Sc("Ctrl+G"))) sPending.what = Pending::Group;
-            LinkItems(doc);
-            // Arrange as one submenu, as Photoshop's Layer > Arrange and Affinity's Arrange.
-            if (any && MenuParts::SubMenu(T("Arrange")))
-            {
-               if (MenuParts::Item(T("Bring to Front"), Sc("Shift+Ctrl+]"))) Restack(doc, 3);
-               if (MenuParts::Item(T("Bring Forward"), Sc("Ctrl+]"))) Restack(doc, 1);
-               if (MenuParts::Item(T("Send Backward"), Sc("Ctrl+["))) Restack(doc, 0);
-               if (MenuParts::Item(T("Send to Back"), Sc("Shift+Ctrl+["))) Restack(doc, 2);
-               if (MenuParts::Item(T("Reverse"), nullptr, false, sSel.size() > 1))
-               {
-                  const size_t undo0 = gUndoStack.size();
-                  PushUndoCheckpoint("Reverse layers");
-                  if (!doc->ReverseLayers(sSel))
-                     RollbackUndoTo(undo0);
-                  Touch();
-               }
-               ImGui::EndMenu();
+               PushUndoCheckpoint("Layer via cut");
+               if (const int nid = SelectionToLayer(doc, true))
+                  SelectOnly(nid);
             }
             MenuParts::Separator();
+            // One Fill.. row: it fills the selection (tool-layer-matrix.md).
+            if (MenuParts::Item(T("Fill..."), Keymap::Text(Keymap::Act::V2Fill))) sFillAsk = true;
+            if (MenuParts::Item(T("Mask from Selection"), nullptr, false, k != nullptr && k->kind != Kind::Group)) sPending.what = Pending::MaskFromSel;
+            if (MenuParts::Item(T("Crop to Selection"))) CropToSelection(doc);
+            if (MenuParts::Item(T("Invert Selection"), Keymap::Text(Keymap::Act::V2InvertSelection)))
+            {
+               SelStep("Invert selection");
+               doc->InvertSelection();
+            }
+            if (MenuParts::Item(T("Deselect"), Keymap::Text(Keymap::Act::V2Deselect)))
+            {
+               SelStep("Deselect");
+               doc->Deselect();
+            }
             SelectionMenu(doc);
-            PathsMenu(doc);
-            TypeMenu(doc);
-            SnapshotsMenu(doc);
-            PhotoMenus(doc);
-            if (MenuParts::Item(T("Select All Layers"), Sc("Ctrl+A")))
+            MenuParts::Separator();
+            if (MenuParts::Item(T("Delete"), Keymap::Text(Keymap::Act::Delete), false, any))
+            {
+               if (SelectionActsOnPixels(doc))
+                  ClearOrFill(doc, 0);
+               else
+                  sPending.what = Pending::Delete;
+            }
+         }
+         else if (k != nullptr && !sSel.empty())
+            LayerMenu(doc, k);
+         else
+         {
+            if (MenuParts::Item(T("Paste"), Keymap::Text(Keymap::Act::V2Paste), false, CanPaste())) sPending.what = Pending::Paste;
+            NodeChoiceMenu(T("Add Node as Layer"), doc, Pending::AddNode, 0);
+            if (MenuParts::Item(T("Select All Layers"), Keymap::Text(Keymap::Act::V2SelectAll)))
             {
                sSel.clear();
                for (const Layer& l : doc->Layers())
                   if (l.parent == 0)
                      sSel.push_back(l.id);
             }
-            if (any)
-            {
-               MenuParts::Separator();
-               if (MenuParts::Item(T("Delete"), "Delete"))
-               {
-                  if (SelectionActsOnPixels(doc))
-                     ClearOrFill(doc, 0);
-                  else
-                     sPending.what = Pending::Delete;
-               }
-            }
-            MenuParts::EndPopup();
-      
+            MenuParts::Separator();
+            SelectionMenu(doc);
+            PathsMenu(doc);
+            TypeMenu(doc);
+            SnapshotsMenu(doc);
+            MenuParts::Separator();
+            PhotoMenus(doc);   // Edit / Image / Layer / Filter / View, the document's own menus
          }
+         MenuParts::EndPopup();
       }
       SnapshotNameDialog(doc);   // outside the menu, which has closed by the time it shows
       PresetRenameDialog();
@@ -10643,30 +10593,36 @@ namespace
    bool sMoreOpen = true;
 
 
-   // A More.. form is the compact strip (tokens.json "compact"): one column, label then well, kPopoverW wide.
+   // A settings form: compact density and a label column. In a settings window (SettingsWindow::Draw) its rows are
+   // laid out by the window's adaptive form: a row with its own label spans the window, its field filling the rest;
+   // Pairs blocks (and, with `grid`, every short row) are cells whose columns follow the window's width and their
+   // count. Nothing here is a fixed width or column count. Outside a window (a popover) it is the compact strip.
    struct MoreRows
    {
       float keepW, keepL;
+      bool keepForm;
       UiDensity::Compact compact;   // declared after keep*: ends (pops) before they are restored, in this popup
-      int keepCols;
-      explicit MoreRows(int cols = 1) : keepW(sFieldW), keepL(sLabelW), keepCols(sMoreCols)
+      std::optional<PanelKit::GridScope> outer;
+      explicit MoreRows(bool grid = false) : keepW(sFieldW), keepL(sLabelW), keepForm(sInForm)
       {
          sLabelW = UiDensity::M().label + tok::space_4;   // "Accumulation" at compact text fits
-         // Fixed strip widths, like the main Settings window's fixed control width: a window resized taller (or a
-         // popover) never stretches its rows. A wide window is that strip `cols` times across.
-         sMoreCols = std::max(1, cols);
-         sFieldW = SettingsWindow::Width(sMoreCols) - sLabelW - tok::view2d_field_w_ratio * ImGui::GetStyle().WindowPadding.x; // padding both sides
-         if (sMoreCols > 1)
-            grid.emplace(sMoreCols, sLabelW + sFieldW - ImGui::GetCursorPosX());
+         sInForm = PanelKit::Fit().on;
+         if (sInForm)
+         {
+            sFieldW = std::max(tok::floating_field_min_w, ImGui::GetCursorPosX() + Ui::AvailW() - sLabelW);
+            if (grid)
+               outer.emplace(PanelKit::GridScope::Adaptive{});
+         }
+         else
+            sFieldW = SettingsWindow::Width() - sLabelW - tok::view2d_field_w_ratio * ImGui::GetStyle().WindowPadding.x; // padding both sides
       }
-      std::optional<PanelKit::GridScope> grid; // a wide window's short rows sit side by side
       ~MoreRows()
       {
-         grid.reset();
+         outer.reset();
          compact.End();
          sFieldW = keepW;
          sLabelW = keepL;
-         sMoreCols = keepCols;
+         sInForm = keepForm;
       }
    };
    struct MorePopupScope
@@ -10675,7 +10631,7 @@ namespace
    };
    // The chip opens a settings window, not a popover: it stays open while you paint and closes like any floating
    // window (its close button, Esc, or the chip again). The window sits under the chip, right edges aligned.
-   template <class F> void BarMore(const char* id, F&& body, int cols = 2)
+   template <class F> void BarMore(const char* id, F&& body)
    {
       const std::string key = std::string("v2dmore/") + id;
       const bool open = SettingsWindow::IsOpen(key);
@@ -10693,7 +10649,7 @@ namespace
       SettingsWindow::Draw(key, T("Settings"), ImVec2(chipMx.x, chipMx.y + tok::space_1), [&]()
       {
          {
-            MoreRows rows(cols); // pops its style vars here, while the window is still current
+            MoreRows rows(true); // pops its style vars here, while the window is still current
             sMoreOpen = true;
             body();
             sMoreOpen = true;
@@ -10702,8 +10658,11 @@ namespace
          probe.open = true;
          probe.winW = ImGui::GetCurrentWindow()->Size.x;
          probe.contentW = ImGui::GetCurrentWindow()->ContentSize.x;
+         probe.winPos = ImGui::GetCurrentWindow()->Pos;
+         probe.fitW = SettingsWindow::Fits()[key].fitW;
+         probe.barBottom = chipMx.y;
 #endif
-      }, cols);
+      });
    }
 
 
@@ -11129,7 +11088,7 @@ namespace
       for (int which = 1; which <= 4; which++)
          SettingsWindow::Draw(kLiveKeys[which], T(kTitles[which]), ImVec2(at.x, at.y + tok::space_1), [&]()
          {
-            MoreRows rows(1);
+            MoreRows rows;
             sMoreOpen = true;
             if (which == 1)
                RefineRows(doc);
@@ -12422,28 +12381,35 @@ namespace
             sRadiusAbs = !sRadiusAbs;
          next();
          // Each corner on its own (rectangles): radius (blank follows Radius) and type.
-         if (rect && IconChip("##v2dvcorners", IconsInfinite::StrokeStyle, false, T("Corners")))
-            ImGui::OpenPopup("##v2dvcornpop");
-         if (MenuParts::BeginPopup("##v2dvcornpop"))
+         // 20 controls: a settings window (the shared adaptive form), not a fixed-width popover. Each corner is a
+         // labelled radius row and its type chips; the window takes their width.
+         const bool cornOpen = SettingsWindow::IsOpen("v2dcorners");
+         if (rect && IconChip("##v2dvcorners", IconsInfinite::StrokeStyle, cornOpen, T("Corners")))
+            SettingsWindow::Toggle("v2dcorners");
+         const ImVec2 cornMx = ImGui::GetItemRectMax();
+         static const char* kCorner[4] = { "Top left", "Top right", "Bottom right", "Bottom left" };
+         static const char* kTypes[4] = { "Round", "Straight", "Concave", "Inset" };
+         static const char* kCornFmt = "%.0f";   // the radius in whole px, as the bar's Radius well prints it
+         if (rect)
+         SettingsWindow::Draw("v2dcorners", T("Corners"), ImVec2(cornMx.x, cornMx.y + tok::space_1), [&]()
          {
-            static const char* kCorner[4] = { "Top left", "Top right", "Bottom right", "Bottom left" };
-            static const char* kTypes[4] = { "Round", "Straight", "Concave", "Inset" };
+            MoreRows rows;
             for (int c = 0; c < 4; c++)
             {
-               ImGui::TextDisabled("%s", T(kCorner[c]));
                float r = t.CornerR(c);
-               ImGui::SetNextItemWidth(kWellL);
-               if (FieldWell::Slider(("##v2dvcr" + std::to_string(c)).c_str(), &r, params::view2d::r_lo, params::view2d::r_hi, "%.0f"))
+               RowSlot(T(kCorner[c]), nullptr);   // the label column; the field takes the form's field width
+               if (FieldWell::Slider(("##v2dvcr" + std::to_string(c)).c_str(), &r, params::view2d::r_lo, params::view2d::r_hi, kCornFmt))
                {
                   t.cornerR[c] = r;
                   changed = true;
                }
                if (ImGui::IsItemActivated())
                   undo();
+               Ui::Claim(ImVec2(sLabelW - ImGui::GetCursorPosX(), 0.0f));   // the chips sit under the field
                for (int k = 0; k < 4; k++)
                {
-                  FormParts::Inline(0.0f, tok::space_1);
-                  const std::string cid = std::string(T(kTypes[k])) + "##v2dvct" + std::to_string(c * 4 + k);
+                  FormParts::Inline(0.0f, k == 0 ? 0.0f : tok::space_1);
+                  const std::string cid = std::string(T(kTypes[k])) + "##v2dvct" + std::to_string(c) + std::to_string(k);
                   if (TextChip(cid.c_str(), t.cornerType[c] == k, nullptr) && t.cornerType[c] != k)
                   {
                      undo();
@@ -12451,6 +12417,7 @@ namespace
                      changed = true;
                   }
                }
+               PanelKit::NoteRow(ImGui::GetItemRectMax().x - ImGui::GetWindowPos().x);   // the window fits the chips
             }
             if (ActionButton::Draw(T("Same for all##v2dvcrall"), ImVec2(0.0f, 0.0f), ActionButton::Kind::Plain))
             {
@@ -12462,8 +12429,7 @@ namespace
                }
                changed = true;
             }
-            MenuParts::EndPopup();
-         }
+         });
       }
       if (poly && (picked != nullptr || sTool == kShape))
       {
@@ -13013,7 +12979,7 @@ namespace
       { kMixer, "##v2dmixer", IconsInfinite::PaintMixer, "Paint mixer (B). Wet paint", 2 },
       { kColourReplace, "##v2dcolrep", IconsInfinite::ColourReplace, "Colour replacement (B)", 2 },
       { kClone, "##v2dclone", IconsInfinite::CloneStamp, "Clone stamp (S). Alt-click sets the source", 2 },
-      { kPatternStamp, "##v2dpatstamp", IconsInfinite::CloneStamp, "Pattern stamp (S). Paints the chosen pattern", 2 },
+      { kPatternStamp, "##v2dpatstamp", IconsInfinite::PatternStamp, "Pattern stamp (S). Paints the chosen pattern", 2 },
       { kUndoBrush, "##v2dundobrush", IconsInfinite::UndoBrush, "Undo brush (S). Alt-click sets the state", 2 },
       { kEraser, "##v2derase", IconsInfinite::Erase, "Eraser (E)", 2 },
       { kBgErase, "##v2dbgerase", IconsInfinite::BgErase, "Background eraser (E)", 2 },
@@ -13411,7 +13377,7 @@ namespace
       const bool can = a != nullptr && !sSel.empty() && (Flippable(*a) || a->kind == Kind::Group);
       if (!MenuParts::SubMenu(T("Transform"), can))
          return;
-      if (MenuParts::Item(T("Free Transform"), Sc("Ctrl+T"))) BeginFreeTransform(doc);
+      if (MenuParts::Item(T("Free Transform"), Keymap::Text(Keymap::Act::V2FreeTransform))) BeginFreeTransform(doc);
       // Again repeats the last turn or flip made from this menu on what is selected now.
       if (MenuParts::Item(T("Again"), nullptr, false, sLastXf != 0))
          sLastXf == 1 ? TurnSelection(doc, sLastXfDeg) : FlipSelection(doc, sLastXfVert);
@@ -13511,10 +13477,15 @@ namespace
             Distribute(doc, 6);
          if (MenuParts::Item(T("Vertical Spacing")))
             Distribute(doc, 7);
-         if (sAlignTo == 2)
+         // The key-object gap is a short list of choices: a menu holds verbs, not fields.
+         if (MenuParts::SubMenu(T("Spacing"), sAlignTo == 2))
          {
-            ImGui::SetNextItemWidth(kWellL);
-            FieldWell::Slider("##v2ddistgap", &sDistSpacing, params::view2d::dist_spacing_lo, params::view2d::dist_spacing_hi, "Spacing %.0f px");
+            static const struct { const char* label; float gap; } kGaps[] = {
+               { "None", 0.0f }, { "2 px", 2.0f }, { "4 px", 4.0f }, { "8 px", 8.0f }, { "16 px", 16.0f }, { "32 px", 32.0f }, { "64 px", 64.0f } };
+            for (const auto& g : kGaps)
+               if (MenuParts::Choice(T(g.label), sDistSpacing == g.gap))
+                  sDistSpacing = g.gap;
+            ImGui::EndMenu();
          }
          ImGui::EndMenu();
       }
@@ -13987,9 +13958,33 @@ namespace
          FormParts::Inline(0.0f, tok::space_1);
          if (TextChip(L("More..##v2dmore"), false, T("The rest of the bar")))
             ImGui::OpenPopup("##v2dbarmore");
+         // The popover holds only what the clipped bar left out, never a second copy of the whole bar: the same bar,
+         // drawn shifted left past the groups already shown (and the divider after them) and clipped to the rest.
+         // It hangs under the chip, right edges aligned, so it never covers the bar or the canvas's top-left.
+         const ImVec2 moreMx = ImGui::GetItemRectMax();
+         const float skip = clipW > 0.0f ? clipW + tok::view2d_header_ratio * tok::space_2 + tok::view2d_spacer_w : 0.0f;
+         const float restW = std::max(1.0f, sBarW - skip);
+         ImGui::SetNextWindowPos(ImVec2(moreMx.x, moreMx.y + tok::space_1), ImGuiCond_Always, ImVec2(1.0f, 0.0f));
          if (MenuParts::BeginPopup("##v2dbarmore"))
          {
+            const ImVec2 o = ImGui::GetCursorScreenPos();
+            ImGui::PushClipRect(o, ImVec2(o.x + restW, o.y + sRowH), true);   // the shown part stays out of reach too
+            ImGui::SetCursorScreenPos(ImVec2(o.x - skip, o.y));
             DrawContextBar(doc);
+            ImGui::PopClipRect();
+            ImGui::SetCursorScreenPos(o);
+            Ui::Claim(ImVec2(restW, sRowH));
+#ifdef IMGUI_ENABLE_TEST_ENGINE
+            View2DMoreProbe& bp = View2DMoreProbes()["##barmore"];
+            bp.frame = ImGui::GetFrameCount();
+            bp.open = true;
+            bp.winPos = ImGui::GetCurrentWindow()->Pos;
+            bp.winW = ImGui::GetCurrentWindow()->Size.x;
+            bp.contentW = ImGui::GetCurrentWindow()->ContentSize.x;
+            bp.restW = restW;
+            bp.barW = sBarW;
+            bp.barBottom = rowTop + sRowH;
+#endif
             MenuParts::EndPopup();
          }
          BarDivider();   // the clipped bar ends in "More.."; a divider, not a loose gap, sets the right cluster apart
@@ -14023,9 +14018,9 @@ namespace
          HelpTip("%s", Sc(T("Render an image (F12) or the animation (Ctrl+F12)")));
       if (MenuParts::BeginPopup("##v2drendermenu"))
       {
-         if (MenuParts::Item(T("Image"), "F12"))
+         if (MenuParts::Item(T("Image"), Keymap::Text(Keymap::Act::V2RenderImage)))
             sPending.what = Pending::RenderImage;
-         if (MenuParts::Item(T("Animation"), Sc("Ctrl+F12")))
+         if (MenuParts::Item(T("Animation"), Keymap::Text(Keymap::Act::V2RenderAnim)))
             sPending.what = Pending::RenderAnim;
          MenuParts::EndPopup();
       }
@@ -14190,6 +14185,279 @@ namespace
       return false;
    }
 
+   // The one menu for a layer: right-click it on the canvas (the layer under the cursor) or on its row in the Layers
+   // list (owner review 2026-11-28: one menu per thing, in the 3D View's shape). Twelve rows at most: Rename, the
+   // clipboard rows, the families as submenus, Delete last. A row that does not fit this layer is greyed, never left
+   // out, so the menu reads the same on every layer.
+   void LayerMenu(Scene2DNode* doc, Layer* l)
+   {
+      const int id = l->id;
+      const bool adj = l->kind == Kind::Adjust, grp = l->kind == Kind::Group;
+      const bool paint = l->kind == Kind::Paint, text = l->kind == Kind::Text, vec = l->kind == Kind::Vector;
+      const bool node = l->kind == Kind::Node, fill = l->kind == Kind::Fill;
+      const bool pic = !adj;   // a picture: merges, effects and output apply; an adjustment is a setting
+      const bool masked = !grp;   // a group takes no pixel mask of its own
+      if (MenuParts::Item(T("Rename"), Keymap::Text(Keymap::Act::V2Rename)))
+      {
+         sRename = id;
+         std::snprintf(sRenameBuf, sizeof(sRenameBuf), "%s", LayerName(*l).c_str());
+      }
+      MenuParts::Separator();
+      if (MenuParts::Item(T("Cut"), Keymap::Text(Keymap::Act::V2Cut))) sPending.what = Pending::Cut;
+      if (MenuParts::Item(T("Copy"), Keymap::Text(Keymap::Act::V2Copy))) sPending.what = Pending::Copy;
+      if (MenuParts::Item(T("Paste"), Keymap::Text(Keymap::Act::V2Paste), false, CanPaste())) sPending.what = Pending::Paste;
+      if (MenuParts::Item(grp ? T("Duplicate Group") : adj ? T("Duplicate Adjustment") : T("Duplicate Layer"), Keymap::Text(Keymap::Act::V2DuplicateLayer)))
+         sPending.what = Pending::Duplicate;
+      MenuParts::Separator();
+      // Edit: the layer's own editor, the copies of what it holds, and the pixel edits.
+      if (MenuParts::SubMenu(T("Edit")))
+      {
+         if (text)
+         {
+            if (MenuParts::Item(T("Edit Text"), nullptr, false, sSel.size() == 1)) BeginTextEdit(doc, id);
+         }
+         else if (vec)
+         {
+            if (MenuParts::Item(T("Edit Vector Points (A)"), nullptr, sTool == kNode))
+            {
+               sTool = kNode;
+               sVecTarget = 0;
+               if (sItem < 0 && !l->shapes.empty())
+               {
+                  sItem = (int)l->shapes.size() - 1;
+                  sItemLayer = id;
+               }
+            }
+         }
+         else if (adj)
+         {
+            const std::string key = "v2dadj/" + std::to_string(sDocUid) + "/" + std::to_string(id);
+            if (MenuParts::Item(T("All Settings"), nullptr, SettingsWindow::IsOpen(key)))
+               SettingsWindow::Toggle(key);
+         }
+         else if (fill)
+         {
+            if (MenuParts::Item(T("Edit Fill...")))
+            {
+               sTab = 1;
+               sSideOpen = true;
+            }
+         }
+         if (MenuParts::Item(T("Layer Effects & Styles..."), nullptr, false, pic))
+         {
+            sTab = 1;
+            sSideOpen = true;
+         }
+         MenuParts::Separator();
+         if (MenuParts::Item(T("Copy Merged"), Keymap::Text(Keymap::Act::V2CopyMerged), false, pic)) sPending.what = Pending::CopyMerged;
+         if (MenuParts::Item(T("Copy Effects"), nullptr, false, pic && !l->effects.empty())) CopyLayerEffects(*l);
+         if (MenuParts::Item(T("Paste Effects"), nullptr, false, pic && HasCopiedEffects())) PasteLayerEffects(doc, id);
+         if (MenuParts::SubMenu(T("Duplicate To")))
+         {
+            // Photoshop's Duplicate Layer > Destination: another open document, or a new one.
+            const GraphNode* self = DocGraphNode();
+            for (GraphNode& gn : gNodes)
+               if (&gn != self && dynamic_cast<Scene2DNode*>(gn.node.get()) != nullptr)
+                  if (MenuParts::Item((DocLabel(&gn) + "##v2ddupto" + std::to_string(gn.uid)).c_str()))
+                  {
+                     sPending.what = Pending::DupToDoc;
+                     sPending.uid = gn.uid;
+                  }
+            MenuParts::Separator();
+            if (MenuParts::Item(T("New Document")))
+            {
+               sPending.what = Pending::DupToDoc;
+               sPending.uid = 0;
+            }
+            ImGui::EndMenu();
+         }
+         MenuParts::Separator();
+         if (MenuParts::Item(T("Select Layer Pixels"), nullptr, false, !fill && !adj)) SelectLayerPixels(doc, id, Scene2DNode::kSelNew);
+         if (MenuParts::Item(T("Fill..."), Keymap::Text(Keymap::Act::V2Fill), false, doc->HasSelection() || paint)) sFillAsk = true;
+         // Offset by half with wrap: the tile's edges meet in the middle, where a seam shows and can be painted out.
+         if (MenuParts::Item(T("Offset Half, Wrapped"), nullptr, false, paint))
+         {
+            PushUndoCheckpoint("Offset layer");
+            doc->OffsetPixels(id, l->pw / 2, l->ph / 2, true);
+         }
+         if (MenuParts::Item(T("Upscale 2x"), nullptr, false, pic && !grp))
+         {
+            PushUndoCheckpoint("Upscale 2x");
+            if (doc->UpscaleLayer2x(id) > 0)
+               Touch();
+         }
+         if (MenuParts::Item(T("Colorize"), nullptr, false, pic && !grp))
+         {
+            PushUndoCheckpoint("Colorize");
+            if (doc->ColorizeLayer(id) > 0)
+               Touch();
+         }
+         Shape* pk = vec ? PickedItem(doc) : nullptr;
+         if (MenuParts::SubMenu(T("Deform Shape"), pk != nullptr && pk->type != Shape::kSvg))
+         {
+            if (MenuParts::Item(T("Subdivide Path"))) { PushUndoCheckpoint("Subdivide path"); Scene2DNode::SubdividePath(*pk); sTool = kNode; Touch(); }
+            if (MenuParts::Item(T("Simplify Path"), nullptr, false, pk->type == Shape::kPath)) { PushUndoCheckpoint("Simplify path"); Scene2DNode::SimplifyShape(*pk, 1.0f); sTool = kNode; Touch(); }
+            if (MenuParts::Item(T("Wave"))) { PushUndoCheckpoint("Wave deform"); Scene2DNode::DeformShape(*pk, 0, 18.0f, 2.0f); sTool = kNode; Touch(); }
+            if (MenuParts::Item(T("Roughen"))) { PushUndoCheckpoint("Roughen deform"); Scene2DNode::DeformShape(*pk, 1, 10.0f, 2.0f); sTool = kNode; Touch(); }
+            if (MenuParts::Item(T("Twist"))) { PushUndoCheckpoint("Twist deform"); Scene2DNode::DeformShape(*pk, 2, 24.0f, 1.5f); sTool = kNode; Touch(); }
+            if (MenuParts::Item(T("Bulge"))) { PushUndoCheckpoint("Bulge deform"); Scene2DNode::DeformShape(*pk, 3, 28.0f, 1.0f); sTool = kNode; Touch(); }
+            ImGui::EndMenu();
+         }
+         if (MenuParts::Item(T("Reset Distort"), nullptr, false, l->warpOn))
+         {
+            PushUndoCheckpoint("Reset distort");
+            l->warpOn = false;
+            std::fill(l->warp, l->warp + 8, 0.0f);
+            Touch();
+         }
+         TypeMenu(doc);
+         MenuParts::Separator();
+         MenuParts::Check(T("Add \"copy\" to Copies"), &Scene2DNode::sCopySuffix);
+         MenuParts::Check(T("Default Masks on Fill Layers"), &Scene2DNode::sDefaultFillMasks);
+         ImGui::EndMenu();
+      }
+      TransformSubMenu(doc);
+      // Arrange: where the layer sits (stack, alignment) and what it is grouped, clipped or linked with.
+      if (MenuParts::SubMenu(T("Arrange")))
+      {
+         if (MenuParts::Item(T("Bring to Front"), Keymap::Text(Keymap::Act::V2BringToFront), false, CanRestack(doc, 3))) Restack(doc, 3);
+         if (MenuParts::Item(T("Bring Forward"), Keymap::Text(Keymap::Act::V2BringForward), false, CanRestack(doc, 1))) Restack(doc, 1);
+         if (MenuParts::Item(T("Send Backward"), Keymap::Text(Keymap::Act::V2SendBackward), false, CanRestack(doc, 0))) Restack(doc, 0);
+         if (MenuParts::Item(T("Send to Back"), Keymap::Text(Keymap::Act::V2SendToBack), false, CanRestack(doc, 2))) Restack(doc, 2);
+         if (MenuParts::Item(T("Reverse"), nullptr, false, sSel.size() > 1))
+         {
+            const size_t undo0 = gUndoStack.size();
+            PushUndoCheckpoint("Reverse layers");
+            if (!doc->ReverseLayers(sSel))
+               RollbackUndoTo(undo0);
+            Touch();
+         }
+         MenuParts::Separator();
+         AlignSubMenus(doc);
+         CombineShapesSubMenu(doc);
+         MenuParts::Separator();
+         if (MenuParts::Item(T("Group Layers"), Keymap::Text(Keymap::Act::V2Group))) sPending.what = Pending::Group;
+         if (MenuParts::Item(T("Group from Layers..."), nullptr, false, !sSel.empty())) sGroupAsk = true;
+         if (MenuParts::Item(T("Ungroup"), Keymap::Text(Keymap::Act::V2Ungroup), false, grp)) sPending.what = Pending::Ungroup;
+         if (MenuParts::Item(l->clip ? T("Release Clipping Mask") : T("Create Clipping Mask"), Keymap::Text(Keymap::Act::V2ClipMask)))
+         {
+            PushUndoCheckpoint("Clipping mask");
+            l->clip = !l->clip;
+            Touch();
+         }
+         LinkItems(doc);
+         ImGui::EndMenu();
+      }
+      // Mask: pixel and vector masks, one family.
+      if (MenuParts::SubMenu(T("Mask"), masked))
+      {
+         if (MenuParts::Item(T("Add Layer Mask"), nullptr, false, !l->HasPixelMask()))
+            sPending.what = doc->HasSelection() ? Pending::MaskFromSel : Pending::AddMask;
+         if (MenuParts::Item(T("Mask from Selection"), nullptr, false, doc->HasSelection())) sPending.what = Pending::MaskFromSel;
+         if (MenuParts::Item(T("Hide Selection"), nullptr, false, doc->HasSelection() && !l->HasPixelMask())) sPending.what = Pending::HideSel;
+         if (MenuParts::Item(T("Mask from Transparency"), nullptr, false, paint)) sPending.what = Pending::MaskFromAlpha;
+         if (MenuParts::Item(T("Mask All Objects"), nullptr, false, !doc->AiSelectWaiting())) sPending.what = Pending::MaskObjects;
+         if (MenuParts::Item(T("Delete Layer Mask"), nullptr, false, l->HasPixelMask())) sPending.what = Pending::RemoveMask;
+         MenuParts::Separator();
+         if (MenuParts::Item(T("Add Vector Mask"), nullptr, false, !l->hasVMask)) sPending.what = Pending::AddVMask;
+         if (MenuParts::Item(T("Edit Vector Mask"), nullptr, l->hasVMask && sVecTarget == 1 && Active(doc) == l, l->hasVMask))
+         {
+            sEditMask = sEditFxMask = false;
+            sVecTarget = 1;
+            sItem = l->vmask.empty() ? -1 : (int)l->vmask.size() - 1;
+            sItemLayer = id;
+            if (!VectorTool(sTool))
+               sTool = l->vmask.empty() ? kPen : kNode;
+         }
+         if (MenuParts::Item(T("Invert Vector Mask"), nullptr, l->vmaskInvert, l->hasVMask))
+         {
+            PushUndoCheckpoint("Invert vector mask");
+            l->vmaskInvert = !l->vmaskInvert;
+            Touch();
+         }
+         if (MenuParts::Item(T("Delete Vector Mask"), nullptr, false, l->hasVMask)) sPending.what = Pending::RemoveVMask;
+         ImGui::EndMenu();
+      }
+      // Merge: Photoshop's merges, the picture as it looks into one pixel layer.
+      if (MenuParts::SubMenu(T("Merge")))
+      {
+         if (sSel.size() > 1 ? MenuParts::Item(T("Merge Layers"), Keymap::Text(Keymap::Act::V2MergeDown))
+                             : MenuParts::Item(T("Merge Down"), Keymap::Text(Keymap::Act::V2MergeDown), false, LayerUnder(doc, id) != 0))
+            sPending.what = Pending::MergeDown;
+         const Layer* under = doc->FindLayer(LayerUnder(doc, id));
+         if (MenuParts::Item(T("Apply to Layer Below"), nullptr, false, adj && sSel.size() <= 1 && under != nullptr && under->kind == Kind::Paint))
+            ApplyAdjustmentBelow(doc, id);
+         if (MenuParts::SubMenu(T("Match Color"), paint && sSel.size() <= 1))
+         {
+            GraphNode* self = DocGraphNode();
+            for (GraphNode& gn : gNodes)
+               if (auto* other = dynamic_cast<Scene2DNode*>(gn.node.get()); other != nullptr && &gn != self)
+                  if (MenuParts::Item((std::string("Document ") + std::to_string(gn.index)).c_str()))
+                     MatchColorFrom(doc, id, other);
+            if (MenuParts::Item(T("Neutralize")))
+               MatchColorFrom(doc, id, nullptr, 0.0f, true);
+            ImGui::EndMenu();
+         }
+         MenuParts::Separator();
+         if (MenuParts::Item(T("Merge Visible"), Keymap::Text(Keymap::Act::V2MergeVisible), false, pic)) sPending.what = Pending::MergeVisible;
+         if (MenuParts::Item(T("Stamp Visible"), Keymap::Text(Keymap::Act::V2StampVisible), false, pic)) sPending.what = Pending::StampVisible;
+         // A group flattens alone: its layers become one pixel layer, every other layer and group stays as it is.
+         if (MenuParts::Item(T("Flatten Group"), nullptr, false, grp)) sPending.what = Pending::FlattenGroup;
+         if (MenuParts::Item(T("Flatten Image"), nullptr, false, pic)) sPending.what = Pending::Flatten;
+         ImGui::EndMenu();
+      }
+      // Convert: the layer into another kind, a node, or a file.
+      if (MenuParts::SubMenu(T("Convert")))
+      {
+         const bool canRaster = text || vec || (node && !l->HasSkin());
+         if (MenuParts::Item(T("Rasterize Layer"), nullptr, false, canRaster))
+         {
+            if (node) (void)EnsurePixels(doc); else RasterizeLayer(doc, id);
+         }
+         Shape* pk = vec ? PickedItem(doc) : nullptr;
+         if (MenuParts::Item(T("Convert Shape to Path"), nullptr, false, pk != nullptr && pk->type != Shape::kPath && pk->type != Shape::kSvg))
+         {
+            PushUndoCheckpoint("Convert to path");
+            Scene2DNode::ShapeToPath(*pk);
+            sTool = kNode;
+            Touch();
+         }
+         if (MenuParts::Item(T("Convert to Shapes"), nullptr, false, text)) sPending.what = Pending::ToShapes;
+         if (MenuParts::Item(T("Trace to Vector..."), nullptr, false, pic && !grp)) sTraceAsk = true;
+         if (MenuParts::Item(T("Extract Text to Type Layer"), nullptr, false, pic && !grp))
+         {
+            PushUndoCheckpoint("Extract Text");
+            if (doc->ExtractTextLayers(false, id) > 0)
+               Touch();
+         }
+         if (MenuParts::Item(T("Photo to Line Art"), nullptr, false, pic && !grp))
+         {
+            PushUndoCheckpoint("Photo to Line Art");
+            if (doc->LineArtLayer(id) > 0)
+               Touch();
+         }
+         MenuParts::Separator();
+         if (MenuParts::Item(T("Convert to Draw Node"), nullptr, false, paint && sSel.size() == 1)) sPending.what = Pending::ToDraw;
+         if (MenuParts::Item(T("Convert to Sketch Node"), nullptr, false, vec)) sPending.what = Pending::ToSketch;
+         if (MenuParts::Item(T("Convert to Text Node"), nullptr, false, text)) sPending.what = Pending::ToText;
+         if (node)
+         {
+            NodeChoiceMenu(T("Replace with"), doc, Pending::ReplaceNode, l->uid);
+            CanvasLink::PickMenuItem(PickSpec(true));
+         }
+         else if (MenuParts::SubMenu(T("Replace with"), false))
+            ImGui::EndMenu();
+         if (MenuParts::Item(T("Layer as Output"), nullptr, l->output, pic)) sPending.what = Pending::LayerOutput;
+         if (MenuParts::Item(T("Effect on Below"), nullptr, l->below, pic && doc->CanTakeBelow(*l))) sPending.what = Pending::LayerBelow;
+         MenuParts::Separator();
+         ExportLayerMenu(doc, id);
+         ImGui::EndMenu();
+      }
+      MenuParts::Separator();
+      if (MenuParts::Item(grp ? T("Delete Group") : adj ? T("Delete Adjustment") : T("Delete Layer"), "Delete"))
+         sPending.what = Pending::Delete;
+   }
+
    void DrawLayerRows(Scene2DNode* doc, int parent, int depth, float w)
    {
       if (!ImGui::IsMouseDown(ImGuiMouseButton_Left))
@@ -14342,7 +14610,7 @@ namespace
             if (ImGui::IsItemHovered())
                Tip::Show("%s", T("Layer mask: click to paint it, Shift-click to turn it off"));
             // The mask thumbnail has its own menu: only what acts on the mask.
-            if (MenuParts::ContextClicked())
+            if (MenuParts::ContextClicked() || MenuParts::TestOpen("##maskmenu"))
                ImGui::OpenPopup("##maskmenu");
             if (MenuParts::BeginPopup("##maskmenu"))
             {
@@ -14366,8 +14634,8 @@ namespace
                   doc->SelectMaskPixels(id, Scene2DNode::kSelNew);
                }
                if (MenuParts::Item(T("Mask from Selection"), nullptr, false, doc->HasSelection())) sPending.what = Pending::MaskFromSel;
-               if (MenuParts::Item(T("Invert Mask"), Sc("Ctrl+I"))) sPending.what = Pending::InvertMask;
-               if (MenuParts::Item(T("Show Mask Overlay"), "\\", sMaskView == id))
+               if (MenuParts::Item(T("Invert Mask"), Keymap::Text(Keymap::Act::V2InvertMask))) sPending.what = Pending::InvertMask;
+               if (MenuParts::Item(T("Show Mask Overlay"), Keymap::Text(Keymap::Act::V2MaskView), sMaskView == id))
                   sMaskView = sMaskView == id ? 0 : id;
                MenuParts::Separator();
                if (MenuParts::Item(T("Apply Mask"), nullptr, false, l->kind == Kind::Paint)) sPending.what = Pending::ApplyMask;
@@ -14402,7 +14670,7 @@ namespace
             }
             if (ImGui::IsItemHovered())
                Tip::Show("%s", T("Vector mask: click to draw or edit, Shift-click to turn it off"));
-            if (MenuParts::ContextClicked())
+            if (MenuParts::ContextClicked() || MenuParts::TestOpen("##vmaskmenu"))
                ImGui::OpenPopup("##vmaskmenu");
             if (MenuParts::BeginPopup("##vmaskmenu"))
             {
@@ -14546,192 +14814,7 @@ namespace
          {
             if (!Selected(id))
                SelectOnly(id);
-            const bool blank = LayerBlank(doc, id);
-            if (MenuParts::Item(T("Rename"), nullptr))
-            {
-               sRename = id;
-               std::snprintf(sRenameBuf, sizeof(sRenameBuf), "%s", LayerName(*l).c_str());
-            }
-            // One menu per kind: an adjustment layer is a setting, not a picture, so the picture-only items
-            // (merges into pixels, copy merged, effects, output) stay off it; a clipped layer leads with Release.
-            const bool adj = l->kind == Kind::Adjust;
-            auto clipItem = [&]()
-            {
-               if (MenuParts::Item(l->clip ? T("Release Clipping Mask") : T("Create Clipping Mask"), Sc("Alt+Ctrl+G")))
-               {
-                  PushUndoCheckpoint("Clipping mask");
-                  l->clip = !l->clip;
-                  Touch();
-               }
-            };
-            if (adj && MenuParts::Item(T("All Settings"), nullptr, SettingsWindow::IsOpen("v2dadj/" + std::to_string(sDocUid) + "/" + std::to_string(id))))
-               SettingsWindow::Toggle("v2dadj/" + std::to_string(sDocUid) + "/" + std::to_string(id));
-            if (l->clip)
-               clipItem();
-            MenuParts::Separator();
-            if (MenuParts::Item(T("Cut"), Sc("Ctrl+X"))) sPending.what = Pending::Cut;
-            if (MenuParts::Item(T("Copy"), Sc("Ctrl+C"))) sPending.what = Pending::Copy;
-            if (!adj && MenuParts::Item(T("Copy Merged"), Sc("Shift+Ctrl+C"))) sPending.what = Pending::CopyMerged;
-            if (ItemIf(T("Paste"), CanPaste(), T("Nothing copied to paste"), Sc("Ctrl+V"))) sPending.what = Pending::Paste;
-            if (!adj && !l->effects.empty() && MenuParts::Item(T("Copy Effects"), nullptr))
-               CopyLayerEffects(*l);
-            if (HasCopiedEffects() && !adj && MenuParts::Item(T("Paste Effects"), nullptr))
-               PasteLayerEffects(doc, id);
-            if (MenuParts::Item(l->kind == Kind::Group ? T("Duplicate Group") : adj ? T("Duplicate Adjustment") : T("Duplicate Layer"), Sc("Ctrl+J")))
-               sPending.what = Pending::Duplicate;
-            if (!adj)
-               TransformSubMenu(doc);
-            if (!adj)
-               AlignSubMenus(doc);
-            if (l->kind == Kind::Vector)
-               CombineShapesSubMenu(doc);
-            if (l->kind != Kind::Fill && l->kind != Kind::Adjust && ItemIf(T("Select Layer Pixels"), !blank, T("The layer is empty")))
-               SelectLayerPixels(doc, id, Scene2DNode::kSelNew);
-            MenuParts::Separator();
-            // Photoshop's merges: the picture as it looks, into one pixel layer.
-            if (sSel.size() > 1 ? MenuParts::Item(T("Merge Layers"), Sc("Ctrl+E"))
-                                : LayerUnder(doc, id) != 0 && MenuParts::Item(T("Merge Down"), Sc("Ctrl+E")))
-               sPending.what = Pending::MergeDown;
-            if (adj && sSel.size() <= 1)
-            {
-               const Layer* under = doc->FindLayer(LayerUnder(doc, id));
-               if (under != nullptr && under->kind == Kind::Paint && MenuParts::Item(T("Apply to Layer Below"), nullptr))
-                  ApplyAdjustmentBelow(doc, id);
-            }
-            if (l->kind == Kind::Paint && sSel.size() <= 1 && MenuParts::SubMenu(T("Match Color")))
-            {
-               GraphNode* self = DocGraphNode();
-               for (GraphNode& gn : gNodes)
-                  if (auto* other = dynamic_cast<Scene2DNode*>(gn.node.get()); other != nullptr && &gn != self)
-                     if (MenuParts::Item((std::string("Document ") + std::to_string(gn.index)).c_str()))
-                        MatchColorFrom(doc, id, other);
-               if (ItemIf(T("Neutralize"), !blank, T("The layer is empty")))
-                  MatchColorFrom(doc, id, nullptr, 0.0f, true);
-               ImGui::EndMenu();
-            }
-            if (!adj)
-            {
-               if (MenuParts::Item(T("Merge Visible"), Sc("Shift+Ctrl+E"))) sPending.what = Pending::MergeVisible;
-               if (MenuParts::Item(T("Stamp Visible"), Sc("Shift+Alt+Ctrl+E"))) sPending.what = Pending::StampVisible;
-               // A group flattens alone: its layers become one pixel layer, every other layer and group stays as it is.
-               if (l->kind == Kind::Group && MenuParts::Item(T("Flatten Group"), nullptr)) sPending.what = Pending::FlattenGroup;
-               if (MenuParts::Item(T("Flatten Image"), nullptr)) sPending.what = Pending::Flatten;
-            }
-            ExportLayerMenu(doc, l->id);
-            MenuParts::Separator();
-            if (MenuParts::Item(T("Group Layers"), Sc("Ctrl+G"))) sPending.what = Pending::Group;
-            if (!sSel.empty() && MenuParts::Item(T("Group from Layers..."), nullptr))
-               sGroupAsk = true;
-            LinkItems(doc);
-            if (l->kind == Kind::Group && MenuParts::Item(T("Ungroup"), Sc("Shift+Ctrl+G"))) sPending.what = Pending::Ungroup;
-            if (!l->clip)
-               clipItem();
-            // Masks, conversions and the learned picture tools each in one submenu, so the menu stays one screen.
-            if (l->kind != Kind::Group && MenuParts::SubMenu(T("Mask")))
-            {
-               if (!l->HasPixelMask() && MenuParts::Item(T("Add Layer Mask"), nullptr))
-                  sPending.what = doc->HasSelection() ? Pending::MaskFromSel : Pending::AddMask;
-               if (doc->HasSelection() && MenuParts::Item(T("Mask from Selection"), nullptr)) sPending.what = Pending::MaskFromSel;
-               if (doc->HasSelection() && !l->HasPixelMask() && MenuParts::Item(T("Hide Selection"), nullptr)) sPending.what = Pending::HideSel;
-               if (l->kind == Kind::Paint && MenuParts::Item(T("Mask from Transparency"), nullptr)) sPending.what = Pending::MaskFromAlpha;
-               if (ItemIf(T("Mask All Objects"), !blank && !doc->AiSelectWaiting(), blank ? T("The layer is empty") : T("Still finding objects"))) sPending.what = Pending::MaskObjects;
-               if (l->HasPixelMask() && MenuParts::Item(T("Delete Layer Mask"), nullptr)) sPending.what = Pending::RemoveMask;
-               MenuParts::Separator();
-               if (!l->hasVMask && MenuParts::Item(T("Add Vector Mask"), nullptr)) sPending.what = Pending::AddVMask;
-               if (l->hasVMask)
-               {
-                  if (MenuParts::Item(T("Edit Vector Mask"), nullptr, sVecTarget == 1 && Active(doc) == l))
-                  {
-                     sEditMask = sEditFxMask = false;
-                     sVecTarget = 1;
-                     sItem = l->vmask.empty() ? -1 : (int)l->vmask.size() - 1;
-                     sItemLayer = l->id;
-                     if (!VectorTool(sTool))
-                        sTool = l->vmask.empty() ? kPen : kNode;
-                  }
-                  if (MenuParts::Item(T("Invert Vector Mask"), nullptr, l->vmaskInvert))
-                  {
-                     PushUndoCheckpoint("Invert vector mask");
-                     l->vmaskInvert = !l->vmaskInvert;
-                     Touch();
-                  }
-                  if (MenuParts::Item(T("Delete Vector Mask"), nullptr)) sPending.what = Pending::RemoveVMask;
-               }
-               ImGui::EndMenu();
-            }
-            if (l->kind == Kind::Node)
-            {
-               NodeChoiceMenu(T("Replace with"), doc, Pending::ReplaceNode, l->uid);
-               CanvasLink::PickMenuItem(PickSpec(true));
-            }
-            if (l->kind == Kind::Fill && MenuParts::Item(T("Edit Fill..."), nullptr))
-            {
-               sTab = 1;
-               sSideOpen = true;
-            }
-            // Offset by half with wrap: the tile's edges meet in the middle, where a seam shows and can be painted out.
-            if (l->kind == Kind::Paint && MenuParts::Item(T("Offset Half, Wrapped"), nullptr))
-            {
-               PushUndoCheckpoint("Offset layer");
-               doc->OffsetPixels(l->id, l->pw / 2, l->ph / 2, true);
-            }
-            const bool picture = l->kind != Kind::Group && !adj;
-            if ((picture || l->kind == Kind::Paint) && MenuParts::SubMenu(T("Convert")))
-            {
-               if ((l->kind == Kind::Text || l->kind == Kind::Vector) && MenuParts::Item(T("Rasterize Layer"), nullptr))
-                  RasterizeLayer(doc, l->id);
-               if (l->kind == Kind::Node && !l->HasSkin() && MenuParts::Item(T("Rasterize Layer"), nullptr))
-                  EnsurePixels(doc);
-               if (l->kind == Kind::Paint && MenuParts::Item(T("Convert to Draw Node"), nullptr)) sPending.what = Pending::ToDraw;
-               if (l->kind == Kind::Vector && MenuParts::Item(T("Convert to Sketch Node"), nullptr)) sPending.what = Pending::ToSketch;
-               if (l->kind == Kind::Text && MenuParts::Item(T("Convert to Text Node"), nullptr)) sPending.what = Pending::ToText;
-               if (l->kind == Kind::Text && MenuParts::Item(T("Convert to Shapes"), nullptr)) sPending.what = Pending::ToShapes;
-               if (picture && MenuParts::Item(T("Trace to Vector..."), nullptr)) sTraceAsk = true;
-               if (picture && ItemIf(T("Extract Text to Type Layer"), !blank, T("The layer is empty")))
-               {
-                  const size_t undo0 = gUndoStack.size();
-                  PushUndoCheckpoint("Extract Text");
-                  if (doc->ExtractTextLayers(false, l->id) > 0)
-                     Touch();
-                  else
-                     RollbackUndoTo(undo0);   // no text found: no step to undo
-               }
-               ImGui::EndMenu();
-            }
-            if (picture && MenuParts::SubMenu(T("Enhance")))
-            {
-               if (MenuParts::Item(T("Upscale 2x"), nullptr))
-               {
-                  PushUndoCheckpoint("Upscale 2x");
-                  if (doc->UpscaleLayer2x(l->id) > 0)
-                     Touch();
-               }
-               if (MenuParts::Item(T("Photo to Line Art"), nullptr))
-               {
-                  PushUndoCheckpoint("Photo to Line Art");
-                  if (doc->LineArtLayer(l->id) > 0)
-                     Touch();
-               }
-               if (MenuParts::Item(T("Colorize"), nullptr))
-               {
-                  PushUndoCheckpoint("Colorize");
-                  if (doc->ColorizeLayer(l->id) > 0)
-                     Touch();
-               }
-               ImGui::EndMenu();
-            }
-            if (!adj && MenuParts::Item(T("Layer as Output"), nullptr, l->output)) sPending.what = Pending::LayerOutput;
-            if (!adj && doc->CanTakeBelow(*l) && MenuParts::Item(T("Effect on Below"), nullptr, l->below)) sPending.what = Pending::LayerBelow;
-            if (l->warpOn && MenuParts::Item(T("Reset Distort"), nullptr))
-            {
-               PushUndoCheckpoint("Reset distort");
-               l->warpOn = false;
-               std::fill(l->warp, l->warp + 8, 0.0f);
-               Touch();
-            }
-            MenuParts::Separator();
-            if (MenuParts::Item(l->kind == Kind::Group ? T("Delete Group") : adj ? T("Delete Adjustment") : T("Delete Layer"), "Delete"))
-               sPending.what = Pending::Delete;
+            LayerMenu(doc, l);
             MenuParts::EndPopup();
          }
          ImGui::SetCursorScreenPos(ImVec2(p.x, p.y + rowH + 1.0f));
@@ -15794,7 +15877,7 @@ namespace
    // no picture, or holds the one this view put there (then the layer clip pastes, in place).
    bool PasteFromOs(Scene2DNode* doc)
    {
-      if (std::getenv("INFINITE_VIEW2DTEST") != nullptr || std::getenv("INFINITE_SELFTEST") != nullptr)
+      if (OsClipboardOff())
          return false;
       std::vector<unsigned char> png, rgba;
       int w = 0, h = 0;
@@ -16203,18 +16286,35 @@ namespace
    }
 
    // Right-click on an effect card's header: its own menu (not the layer's).
+   Scene2DNode::Effect NewNativeEffect(int type);
+   // A native effect whose settings are still its fresh ones: Reset has nothing to do.
+   bool EffectAtDefault(const Scene2DNode::Effect& e)
+   {
+      const Scene2DNode::Effect d = NewNativeEffect(e.adjType);
+      bool same = e.opacity == d.opacity && e.blend == d.blend && e.adjAmt == d.adjAmt && e.adjMap == d.adjMap &&
+                  std::equal(e.colorA, e.colorA + 4, d.colorA) && std::equal(e.colorB, e.colorB + 4, d.colorB) &&
+                  std::equal(e.levels, e.levels + 4, d.levels) && e.curve == d.curve && e.adjP == d.adjP &&
+                  e.stops == d.stops && e.adjFile == d.adjFile;
+      for (int c = 0; c < 3 && same; c++)
+         same = std::equal(e.levelsCh[c], e.levelsCh[c] + 4, d.levelsCh[c]) && e.curveCh[c] == d.curveCh[c];
+      return same;
+   }
    void EffectMenu(Layer& l, int i, const std::string& winKey)
    {
       const std::string pop = "##v2deffmenu" + std::to_string(l.id) + "_" + std::to_string(i);
-      if (MenuParts::ContextClicked())
+      if (RowDupPressed() && l.effects[(size_t)i].uid == 0)
+         sEffOp = { l.id, i, 5, sDocUid };
+      if (MenuParts::ContextClicked() || MenuParts::TestOpen("##v2deffmenu"))
          ImGui::OpenPopup(pop.c_str());
       if (!MenuParts::BeginPopup(pop.c_str()))
          return;
+      MenuParts::ProbeName("##v2deffmenu");
       const Scene2DNode::Effect& e = l.effects[(size_t)i];
       const int n = (int)l.effects.size();
       if (MenuParts::Item(T("All Settings"), nullptr, SettingsWindow::IsOpen(winKey)))
          SettingsWindow::Toggle(winKey);
-      if (e.uid != 0 && MenuParts::Item(T(CanvasLink::Label(e.shown ? CanvasLink::Verb::Hide : CanvasLink::Verb::Show)), nullptr, e.shown))
+      // One menu for every effect card: node rows grey on an adjustment, adjustment rows grey on a node.
+      if (MenuParts::Item(T(CanvasLink::Label(e.shown ? CanvasLink::Verb::Hide : CanvasLink::Verb::Show)), nullptr, e.shown, e.uid != 0))
       {
          PushUndoCheckpoint("Show effect node");
          l.effects[(size_t)i].shown = !e.shown;
@@ -16225,13 +16325,10 @@ namespace
          sEffOp = { l.id, i, 1, sDocUid };
       if (MenuParts::Item(T("Move Down"), nullptr, false, i + 1 < n))
          sEffOp = { l.id, i, 2, sDocUid };
-      if (e.uid == 0)
-      {
-         if (MenuParts::Item(T("Duplicate"), nullptr))
-            sEffOp = { l.id, i, 5, sDocUid };
-         if (MenuParts::Item(T("Reset"), nullptr))
-            sEffOp = { l.id, i, 6, sDocUid };
-      }
+      if (MenuParts::Item(T("Duplicate"), Keymap::Text(Keymap::Act::V2DuplicateLayerD), false, e.uid == 0))
+         sEffOp = { l.id, i, 5, sDocUid };
+      if (MenuParts::Item(T("Reset"), nullptr, false, e.uid == 0 && !EffectAtDefault(e)))
+         sEffOp = { l.id, i, 6, sDocUid };
       MenuParts::Separator();
       if (MenuParts::Item(T("Remove Effect"), nullptr))
          sEffOp = { l.id, i, 3, sDocUid };
@@ -17196,7 +17293,7 @@ namespace
             ReorderDrag::Source("V2D_FX", pay, sizeof(pay), T(english));
          }
          // Right-click on the header: the style's own menu.
-         if (MenuParts::ContextClicked())
+         if (MenuParts::ContextClicked() || MenuParts::TestOpen("##v2dfxmenu"))
             ImGui::OpenPopup("##v2dfxmenu");
          if (MenuParts::BeginPopup("##v2dfxmenu"))
          {
@@ -17210,7 +17307,9 @@ namespace
                l->fxMore.emplace_back(t, g);
                Touch();
             }
-            if (MenuParts::Item(T("Reset"), nullptr))
+            Scene2DNode::Fx fresh = Scene2DNode::FxDefault(t);
+            fresh.on = true;
+            if (MenuParts::Item(T("Reset"), nullptr, false, !Scene2DNode::FxSame(l->fx[t], fresh)))
             {
                PushUndoCheckpoint("Reset layer style");
                l->fx[t] = Scene2DNode::FxDefault(t);
@@ -17401,7 +17500,7 @@ namespace
             SelectOnly(id);
          ReorderDrag::Item(k, title.c_str(), nullptr, 0, sCardSpan);
          // Right-click on the header: an adjustment layer's own menu (no pixel ops).
-         if (MenuParts::ContextClicked())
+         if (MenuParts::ContextClicked() || MenuParts::TestOpen("##v2dadjmenu"))
          {
             SelectOnly(id);
             ImGui::OpenPopup("##v2dadjmenu");
@@ -17411,18 +17510,18 @@ namespace
             if (MenuParts::Item(T("All Settings"), nullptr, SettingsWindow::IsOpen(winKey)))
                SettingsWindow::Toggle(winKey);
             MenuParts::Separator();
-            if (MenuParts::Item(l->clip ? T("Release Clipping Mask") : T("Create Clipping Mask"), Sc("Alt+Ctrl+G")))
+            if (MenuParts::Item(l->clip ? T("Release Clipping Mask") : T("Create Clipping Mask"), Keymap::Text(Keymap::Act::V2ClipMask)))
             {
                PushUndoCheckpoint("Clipping mask");
                l->clip = !l->clip;
                Touch();
             }
-            if (MenuParts::Item(T("Duplicate Adjustment"), Sc("Ctrl+J")))
+            if (MenuParts::Item(T("Duplicate Adjustment"), Keymap::Text(Keymap::Act::V2DuplicateLayer)))
                sPending.what = Pending::Duplicate;
-            if (MenuParts::Item(T("Merge Down"), Sc("Ctrl+E"), false, LayerUnder(doc, id) != 0))
+            if (MenuParts::Item(T("Merge Down"), Keymap::Text(Keymap::Act::V2MergeDown), false, LayerUnder(doc, id) != 0))
                sPending.what = Pending::MergeDown;
             MenuParts::Separator();
-            if (MenuParts::Item(T("Delete Adjustment"), "Delete"))
+            if (MenuParts::Item(T("Delete Adjustment"), Keymap::Text(Keymap::Act::Delete)))
                deleteId = id;
             MenuParts::EndPopup();
          }
@@ -17636,7 +17735,7 @@ namespace
       if (ActionButton::Draw(L("Render Animation##v2danim"), ImVec2(availW, 0)))
          sPending.what = Pending::RenderAnim;
       ImGui::EndDisabled();
-      ImGui::TextDisabled("%s", Sc("Ctrl+F12"));
+      ImGui::TextDisabled("%s", Keymap::Text(Keymap::Act::V2RenderAnim));
       OutputNode* out = FindOutput();
       if (out != nullptr && !out->RecordStatus().empty())
          ImGui::TextDisabled("%s", out->RecordStatus().c_str());
@@ -19194,6 +19293,16 @@ namespace
       }
       if (MenuParts::SubMenu(T("Image")))
       {
+         if (MenuParts::Item(T("Trim Transparent Edges"))) TrimDocument(doc);
+         if (MenuParts::Item(T("Trim Top Left Colour"))) TrimByCornerColour(doc, false);
+         if (MenuParts::Item(T("Trim Bottom Right Colour"))) TrimByCornerColour(doc, true);
+         if (MenuParts::Item(T("Crop and Straighten Photos"), nullptr, false, any))
+         {
+            PushUndoCheckpoint("Crop and Straighten Photos");
+            if (doc->StraightenPhotos(sSel.back()) == 0)
+               gUndoStack.pop_back();
+         }
+         MenuParts::Separator();
          if (MenuParts::Item(T("Reveal All")))
          {
             PushUndoCheckpoint("Reveal all");
@@ -19398,13 +19507,13 @@ namespace
       if (MenuParts::SubMenu(T("View")))
       {
          const ImVec2 mid((sViewMn.x + sViewMx.x) * 0.5f, (sViewMn.y + sViewMx.y) * 0.5f);
-         if (MenuParts::Item(T("Fit on Screen"), Sc("Ctrl+0"))) FitView(doc);
-         if (MenuParts::Item(T("Actual Pixels"), Sc("Ctrl+1")))
+         if (MenuParts::Item(T("Fit on Screen"), Keymap::Text(Keymap::Act::V2Fit))) FitView(doc);
+         if (MenuParts::Item(T("Actual Pixels"), Keymap::Text(Keymap::Act::V2ActualPixels)))
          {
             sZoom = 1.0f;
             sPan = ImVec2(0, 0);
          }
-         if (ViewTurned() && MenuParts::Item(T("Reset Rotation"), Sc("Ctrl+Shift+0"))) TurnViewAbout(doc, -sViewAngle, mid);
+         if (MenuParts::Item(T("Reset Rotation"), Keymap::Text(Keymap::Act::V2ResetRotation), false, ViewTurned())) TurnViewAbout(doc, -sViewAngle, mid);
          MenuParts::Separator();
          if (MenuParts::Item(T("Rotate Left"))) TurnViewAbout(doc, -params::view2d::kViewTurnStep, mid);
          if (MenuParts::Item(T("Rotate Right"))) TurnViewAbout(doc, params::view2d::kViewTurnStep, mid);
@@ -32490,7 +32599,7 @@ void DrawViewDockMenuItems(int which)
    static const char* kDocks[] = { I18N_KEY("Bottom"), I18N_KEY("Right"), I18N_KEY("Left"), I18N_KEY("Top"), I18N_KEY("Fill") };
    const int mine = which == 2 ? gView2DDock : gView3DDock;
    for (int i = 0; i < 5; i++)
-      if (MenuParts::Item(T(kDocks[i]), i == 4 ? Sc("Ctrl+Shift+F") : nullptr, mine == i) && mine != i)
+      if (MenuParts::Item(T(kDocks[i]), i == 4 ? Keymap::Text(Keymap::Act::V2FillWindow) : nullptr, mine == i) && mine != i)
          SetViewDock(which, i);
 }
 
@@ -32880,15 +32989,83 @@ int View2DAffinityAb(const char* dir)
 }
 
 // MENUALIVETEST: the layer clipboard is state a person sees (Paste lights up), but the patch does not hold it.
-// The menu choices the patch does not hold (Align To, the export resampling) count as seen: their check moves.
+// So are the selection, the Align To choice and the Export Layer resampling.
 std::string View2DTestFingerprint()
 {
-   return "v2dclip:" + std::to_string(sClip.size()) + " alignto:" + std::to_string(sAlignTo) + " exportmethod:" + std::to_string(sExportLayerMethod);
+   std::string s = "v2dclip:" + std::to_string(sClip.size()) + " align:" + std::to_string(sAlignTo) +
+                   " exp:" + std::to_string(sExportLayerMethod);
+   if (Scene2DNode* doc = FindDoc(); doc != nullptr && doc->HasSelection())
+   {
+      float lo[2] = {}, hi[2] = {};
+      doc->SelectionBounds(lo, hi);
+      char b[96];
+      snprintf(b, sizeof b, " sel:%.0f,%.0f,%.0f,%.0f", lo[0], lo[1], hi[0], hi[1]);
+      s += b;
+   }
+   return s;
 }
 void View2DTestReset()
 {
    sClip.clear();
+   sTab = 0;
    sAlignTo = 0;
    sExportLayerMethod = 1;
+}
+// MENUALIVETEST: give a 2D menu its target and show the tab that draws it. 0 masks (Layers tab), 1 a layer style
+// (Look), 2 an adjustment layer (Colour), 3 a node effect card (Look), 4 a paragraph style on a text layer (Layer),
+// 5 the painted layer picked for the canvas menu.
+void View2DTestRich(int what)
+{
+   Scene2DNode* doc = FindDoc();
+   if (doc == nullptr)
+      return;
+   Layer* paint = nullptr;
+   for (Layer& l : doc->Layers())
+      if (l.kind == Kind::Paint)
+         paint = &l;
+   if (what == 4)
+   {
+      const int id = doc->AddTextLayer("Style", 100.0f, 100.0f, 0.0f);
+      uint32_t style = 0;
+      doc->NewParaStyle(id, 0, style);
+      doc->Commit();
+      SelectOnly(id);
+      sTab = 1;
+      return;
+   }
+   if (what == 2)
+   {
+      AddAdjust(doc, 0);
+      doc->Commit();
+      sTab = 6;
+      return;
+   }
+   if (paint == nullptr)
+      return;
+   SelectOnly(paint->id);
+   if (what == 5)   // the canvas menu: the painted layer is the one clicked, no pixel selection (else the menu is the selection's)
+   {
+      doc->Deselect();
+      sTab = 0;
+      return;
+   }
+   if (what == 0)
+   {
+      doc->AddPixelMask(paint->id);
+      paint->hasVMask = true;
+      paint->vmaskOn = true;
+      sTab = 0;
+   }
+   else if (what == 1)
+   {
+      paint->fx[0].on = true;
+      sTab = 5;
+   }
+   else
+   {
+      paint->effects.push_back(NewNativeEffect(Scene2DNode::kAdjInvert));
+      sTab = 5;
+   }
+   doc->Commit();
 }
 } // namespace app

@@ -52,16 +52,13 @@ namespace
       const bool hovered = ImGui::IsItemHovered();
       if (menu != nullptr && (menu->canDelete || menu->doc) && MenuParts::BeginContextItem("##rowmenu"))
       {
-         if (menu->doc)
-         {
-            if (MenuParts::Item(T("History Source"), nullptr, menu->isSource))
-               menu->source = true;
-            if (MenuParts::Item(T("New Document")))
-               menu->newDoc = true;
-         }
-         if (menu->doc && menu->canDelete)
-            MenuParts::Separator();
-         if (menu->canDelete && MenuParts::DangerItem(T("Delete")))
+         // The same three rows on every history row, greyed where they don't apply (one menu per thing).
+         if (MenuParts::Item(T("History Source"), nullptr, menu->isSource, menu->doc))
+            menu->source = true;
+         if (MenuParts::Item(T("New Document"), nullptr, false, menu->doc))
+            menu->newDoc = true;
+         MenuParts::Separator();
+         if (MenuParts::DangerItem(T("Delete"), nullptr, menu->canDelete))
             menu->del = true;
          MenuParts::EndPopup();
       }

@@ -158,20 +158,91 @@ namespace PanelKit
       int at = 0;
       float total = 0.0f;
       float rowY = 0.0f;   // where the current grid row starts, so every cell in it starts at the same height
+      int count = 0;       // cells placed (EndRow skips columns, not cells): an adaptive grid's item count
    };
    inline GridState& Grid() { static GridState g; return g; }
+
+   // ---- adaptive form: a floating window's layout (SettingsWindow turns it on for its body)
+   //
+   // No column count or width is written at a call site. Each cell says how wide it needs to be (its label and
+   // value at their longest); a grid's columns come from the window's width and how many cells it holds; the window
+   // fits that content until the user resizes it, then the columns follow the new width. Measured one frame late
+   // (ImGui draws before it knows), which the window's first, hidden frame absorbs.
+   struct FitState
+   {
+      bool on = false;
+      ImGuiID window = 0;
+      float cell = 0.0f;      // last frame's widest cell in this window: every grid in it shares one column width
+      float cellNow = 0.0f;   // this frame's, gathered as cells draw
+      float wantW = 0.0f;     // this frame's content width wanted: grids at their ideal columns, full rows
+      int scope = 0;          // grids opened so far this frame (each grid's memory key)
+   };
+   inline FitState& Fit() { static FitState f; return f; }
+   inline std::map<ImGuiID, int>& FitCounts() { static std::map<ImGuiID, int> m; return m; }
+
+   // One cell's own width, so the form can fit it.
+   inline void NoteCell(float w)
+   {
+      if (Fit().on)
+         Fit().cellNow = std::max(Fit().cellNow, w);
+   }
+   // A row that spans the form (a label column and its field, a list, a button): the form is at least this wide.
+   inline void NoteRow(float w)
+   {
+      if (Fit().on)
+         Fit().wantW = std::max(Fit().wantW, w);
+   }
+   inline float FitCell() { return std::max(Fit().cell, tok::floating_cell_min_w); }
+   // Columns for n cells of `cell` width in `avail`: as many as fit, never more than there are cells.
+   inline int FitCols(int n, float cell, float avail)
+   {
+      const int fit = (int)std::floor((avail + tok::space_1) / (cell + tok::space_1));
+      return std::clamp(fit, 1, std::max(1, n));
+   }
+   // The columns a fitted window opens with: about rows_target rows each, at most max_cols, never more than n.
+   inline int IdealCols(int n)
+   {
+      const int byRows = (int)std::ceil((float)n / tok::floating_rows_target);
+      return std::clamp(byRows, 1, std::max(1, std::min(n, (int)tok::floating_max_cols)));
+   }
 
    struct GridScope
    {
       GridState keep;
+      ImGuiID fitId = 0;   // set: an adaptive grid inside a fitted form
+      float x0 = 0.0f;
       GridScope(int cols, float total)
       {
          keep = Grid();
-         Grid() = { cols, 0, total, 0.0f };
+         Grid() = { cols, 0, total, 0.0f, 0 };
+      }
+      // An adaptive grid: columns from the form's cell width, the room left on the row and last frame's cell count.
+      struct Adaptive {};
+      explicit GridScope(Adaptive)
+      {
+         keep = Grid();
+         FitState& f = Fit();
+         fitId = ImHashData(&f.scope, sizeof f.scope, f.window);
+         f.scope++;
+         x0 = ImGui::GetCursorPosX();
+         const float avail = std::max(1.0f, ImGui::GetContentRegionAvail().x);
+         const auto it = FitCounts().find(fitId);
+         const int n = it != FitCounts().end() ? it->second : 1;
+         Grid() = { FitCols(n, FitCell(), avail), 0, avail, 0.0f, 0 };
       }
       // The outer grid resumes on a fresh row: the next cell after this block never lands beside its last row.
       ~GridScope()
       {
+         if (fitId != 0)
+         {
+            const int n = Grid().count;
+            if (n > 0)   // a folded section keeps the count it had open, so it unfolds at its width
+            {
+               FitCounts()[fitId] = n;
+               const int c = IdealCols(n);
+               NoteRow(x0 + c * FitCell() + (c - 1) * tok::space_1);
+            }
+         }
          if (keep.cols > 0 && keep.at % keep.cols != 0)
             keep.at += keep.cols - keep.at % keep.cols;
          Grid() = keep;
@@ -201,6 +272,7 @@ namespace PanelKit
       else
          g.rowY = ImGui::GetCursorPosY();
       g.at++;
+      g.count++;
       const float w = CellW(g.total, g.cols);
       // The last column takes what rounding left, so a grid row ends exactly where a plain row does.
       return col == g.cols - 1 ? g.total - (g.cols - 1) * (w + tok::space_1) : w;
@@ -248,6 +320,23 @@ namespace PanelKit
          f.erase(px);
       s += f;
       return s;
+   }
+
+   // The width a cell needs to show "Label value" whole: the label, a space, the format at its widest digits, the
+   // well's padding. An adaptive form sizes its cells from it.
+   inline float InWellNaturalW(const char* label, const char* fmt)
+   {
+      const std::string s = InWellFormat(label, fmt != nullptr ? fmt : "");
+      char sample[96];
+      bool isInt = false;
+      for (const char* c = std::strchr(s.c_str(), '%'); c != nullptr && *c; c++)
+         if (std::strchr("diuxX", *c) != nullptr) { isInt = true; break; }
+         else if (std::strchr("fFeEgG", *c) != nullptr) break;
+      if (isInt)
+         snprintf(sample, sizeof sample, s.c_str(), 888);
+      else
+         snprintf(sample, sizeof sample, s.c_str(), -88.88);
+      return ImGui::CalcTextSize(sample).x + tok::panel_room_ratio * tok::space_2 + tok::space_2;
    }
 
    // ---- check grid

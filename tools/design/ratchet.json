@@ -331,6 +331,15 @@
    "src/app/frame/StagePopupsA.cpp": 1,
    "src/app/graph/RpcApp.cpp": 4
   },
+  "key_wrappers": {
+   "src/app/frame/FrameTests1.cpp": 6,
+   "src/app/graph/Core.cpp": 4,
+   "src/app/panels/ArrangeSessionGrid.cpp": 33,
+   "src/app/panels/PianoRollPanel.cpp": 38,
+   "src/app/panels/TerminalPanel.cpp": 10,
+   "src/app/panels/View2DPanel.cpp": 57,
+   "src/app/panels/View3DPanel.cpp": 81
+  },
   "layout_literals": {
    "src/app/frame/FrameTests5.cpp": 2
   },
@@ -409,7 +418,7 @@
   "WithAlpha": 2
  },
  "audit": {},
- "audit_ok": 223,
+ "audit_ok": 222,
  "layout_call": {
   "src/app/frame/StageFloating.cpp": 2,
   "src/app/frame/StageMenuBar.cpp": 1,

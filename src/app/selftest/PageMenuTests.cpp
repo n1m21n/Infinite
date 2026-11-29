@@ -589,7 +589,7 @@ namespace
       Do(std::string(dc.name) + ": dock done", [open] { *open = false; sMouse = ImVec2(-1.0f, -1.0f); }, 2);
    }
 
-   // The 2D View's More.. settings windows: one compact column, kPopoverW wide at most.
+   // The 2D View's More.. settings windows: each sized by its content and placed under its bar.
    std::vector<std::string> sMoreDone;
    void ScriptMore()
    {
@@ -631,16 +631,34 @@ namespace
       }, 2);
       Do("2D: press", [] { if (!sOpenId.empty()) ImGui::GetIO().AddMouseButtonEvent(0, true); }, 1);
       Do("2D: release", [] { if (!sOpenId.empty()) ImGui::GetIO().AddMouseButtonEvent(0, false); }, 6);
+      Do("2D: shot", [] {
+         // INFINITE_PAGEMENUSHOT=dir: the whole window with this settings window open (after shots for review).
+         if (const char* dir = getenv("INFINITE_PAGEMENUSHOT"); dir != nullptr && !sOpenId.empty())
+         {
+            std::string name = sOpenId;
+            for (char& c : name)
+               if (c == '#')
+                  c = '_';
+            gShotNowPath = std::string(dir) + "/more" + name + ".png";
+            gShotNowRect[0] = gShotNowRect[1] = 0;
+            gShotNowRect[2] = gShotNowRect[3] = 1 << 20;
+         }
+      }, 2);
       Do("2D: read", [] {
          if (sOpenId.empty())
             return;
          const View2DMoreProbe& pr = View2DMoreProbes()[sOpenId];
          const float pad = 2.0f * ImGui::GetStyle().WindowPadding.x;
-         char buf[256];
-         const float lim = SettingsWindow::Width(2); // two strips side by side: a grid, not a tower
-         std::snprintf(buf, sizeof buf, "2D More.. %s opens as a two-column grid (window %.0f, content %.0f, limit %.0f)", sOpenId.c_str(), pr.winW,
-                       pr.contentW, lim);
-         Check(buf, pr.open && pr.winW <= lim + 1.0f && pr.contentW <= lim - pad + 1.0f);
+         const ImGuiViewport* vp = ImGui::GetMainViewport();
+         char buf[320];
+         // Sized by its content (the shared adaptive form): as wide as it asked for, everything inside that width,
+         // on screen, and hanging below the bar it came from, never over it.
+         const bool fits = pr.open && std::fabs(pr.winW - pr.fitW) <= 1.0f && pr.contentW <= pr.winW - pad + 1.0f;
+         const bool onScreen = pr.winPos.x >= vp->WorkPos.x - 1.0f && pr.winPos.x + pr.winW <= vp->WorkPos.x + vp->WorkSize.x + 1.0f;
+         const bool below = pr.winPos.y >= pr.barBottom - 0.5f;
+         std::snprintf(buf, sizeof buf, "2D More.. %s fits its content below the bar (window %.0f, asked %.0f, content %.0f, top %.0f, bar %.0f)",
+                       sOpenId.c_str(), pr.winW, pr.fitW, pr.contentW, pr.winPos.y, pr.barBottom);
+         Check(buf, fits && onScreen && below);
          sMoreDone.push_back(sOpenId);
       }, 1);
       Do("2D: close", [] { SettingsWindow::CloseAll(); }, 2);

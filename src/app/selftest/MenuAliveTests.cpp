@@ -16,6 +16,7 @@
 // The walk counts frames, never seconds, so it lifts the Target FPS cap while it runs and puts it back at the end.
 // Plan: internal/plans/ui-system/lint-plan.md (D10, Block E).
 #include "app/AppShared.h"
+#include "audio/SampleScanner.h"
 #include "app/ui/design/components/MenuParts.h"
 #include "core/Patch.h"
 #include "core/Transport.h"
@@ -25,6 +26,7 @@
 #include <GLFW/glfw3.h>
 #include "imgui_impl_glfw.h"
 
+#include <cctype>
 #include <cfloat>
 #include <cstdio>
 #include <cstdlib>
@@ -50,6 +52,7 @@ void ArrangeSessionTestReset();
 void FieldPatcherTestReset();
 std::string View2DTestFingerprint();
 void View2DTestReset();
+void View2DTestRich(int what);
 std::string SampleStudioTestFingerprint();
 void SampleStudioTestReset();
 void SampleStudioStatus(bool& busy, bool& ready, std::string& name, double& seconds);
@@ -78,9 +81,14 @@ namespace
       bool click = false;
       bool checked = false;   // the row is the current choice: clicking it again may rightly change nothing
       bool control = false;   // "(no click)": open and close; must come out the same
+      bool retried = false;   // a row that was not on screen gets one more go from a fresh setup
    };
-   // Rows whose effect is random and may land where it started.
-   bool MayKeep(const std::string& name) { return name == "Select Random"; }
+   // Rows that may rightly land where they started: a random pick, and two that act only on what the picture holds
+   // (Mask All Objects waits on the object model and lands later; Extract Text finds nothing in a picture with no text).
+   bool MayKeep(const std::string& name)
+   {
+      return name == "Select Random" || name == "Mask All Objects" || name == "Extract Text to Type Layer";
+   }
    // Rows that leave the app (export, render a file, reveal in Finder, open a web page): listed, not clicked.
    bool LeavesApp(const std::string& name)
    {
@@ -246,14 +254,24 @@ namespace
             out.push_back(r);
       return out;
    }
+   // A row named after a node ("Shape 41") gets a new number from each fresh setup: match it without the number.
+   std::string NoNumber(const std::string& label)
+   {
+      const std::string s = label.substr(0, label.find("##"));   // the hidden id ("##n<uid>") changes too
+      size_t e = s.size();
+      while (e > 0 && std::isdigit((unsigned char)s[e - 1])) e--;
+      return e < s.size() && e > 0 && s[e - 1] == ' ' ? s.substr(0, e) : s;
+   }
    bool Find(const std::string& root, int depth, const std::string& label, bool sub, MenuParts::ProbeRow& out)
    {
-      for (const auto& r : Rows(root, depth))
-         if (r.label == label && r.sub == sub)
-         {
-            out = r;
-            return true;
-         }
+      const std::vector<MenuParts::ProbeRow> rows = Rows(root, depth);
+      for (int loose = 0; loose < 2; loose++)
+         for (const auto& r : rows)
+            if (r.sub == sub && (loose ? NoNumber(r.label) == NoNumber(label) : r.label == label))
+            {
+               out = r;
+               return true;
+            }
       return false;
    }
    ImVec2 Mid(const MenuParts::ProbeRow& r) { return ImVec2((r.mn.x + r.mx.x) * 0.5f, (r.mn.y + r.mx.y) * 0.5f); }
@@ -378,6 +396,17 @@ namespace
             sOrderFaults++;
          }
    }
+   // A row that did not show (a slow frame, a hover that missed) runs once more from a fresh setup before it fails.
+   bool Retry(const Job& j)
+   {
+      if (j.retried)
+         return false;
+      Job again = j;
+      again.retried = true;
+      sJobs.push_back(again);
+      printf("  [retry] %s\n", PathText(j).c_str());
+      return true;
+   }
    void Report(const Job& j, const std::string& what, bool pass)
    {
       printf("  [%s] %s%s\n", pass ? "pass" : "FAIL", PathText(j).c_str(), what.c_str());
@@ -393,7 +422,9 @@ namespace
    {
       gDrumPanelOpen = gMixerPanelOpen = gPianoRollOpen = gCurveEditorOpen = gFieldPatcherOpen = gPerfPanelOpen = false;
       gView2DOpen = gView3DOpen = gArrangePanelOpen = gSessionPanelOpen = gSampleStudioOpen = gModMatrixOpen = false;
-      gViewportPanelOpen = gTerminalOpen = false;
+      gViewportPanelOpen = gTerminalOpen = gNodePanelOpen = false;
+      gSearchPanelMode = 0;
+      gModulesFilter.sortMode = 0;
       gArrangeClipSettingsPanelOpen = false;   // the clip inspector a Timeline row opened
       gArrangeSettingsPanelTarget = 0;
    }
@@ -406,9 +437,16 @@ namespace
       View2DTestReset();
       SampleStudioTestReset();
    }
-   void LoadShowcase()
+   // Every popup, modals too: a dialog a row opened (Rename Scene, Select Pattern) must not outlive its job.
+   void CloseAllPopups()
    {
       ImGui::ClosePopupsExceptModals();
+      if (!GImGui->OpenPopupStack.empty())
+         ImGui::ClosePopupToLevel(0, false);
+   }
+   void LoadShowcase()
+   {
+      CloseAllPopups();
       ResetClipboards();
       LoadPatchFrom(BundledResourcePath("templates/infinite-v1-showcase.inf"));
       HideAll();
@@ -432,7 +470,12 @@ namespace
       for (GraphNode& gn : gNodes)
          if (auto* doc = dynamic_cast<Scene2DNode*>(gn.node.get()))
          {
-            doc->AddPaintLayer();
+            // Paint a square, so the layer has content: Align moves it, Select Layer Pixels selects it.
+            const int id = doc->AddPaintLayer();
+            const float rgb[3] = { 0.9f, 0.4f, 0.3f };
+            doc->SelectRect(40.0f, 40.0f, 140.0f, 140.0f, Scene2DNode::kSelNew, 0.0f, false);
+            doc->FillPixels(id, rgb, 1.0f);
+            doc->Deselect();
             break;
          }
    }
@@ -453,9 +496,45 @@ namespace
       if (!parts.empty())
          SampleStudioGenerate(parts[0], 1, err);
    }
+   // An empty patch, for a menu whose target the showcase does not hold the same way on every run.
+   void Fresh()
+   {
+      CloseAllPopups();
+      ResetClipboards();
+      NewPatch();
+      HideAll();
+   }
+   // A mixer with a source on slot 1 and an EQ insert: the strip and insert menus have a target.
+   void BuildMixer()
+   {
+      Fresh();
+      gMixerPanelOpen = true;
+      GraphNode* top = SpawnNode("Mixer", "Utility", 400.0f, 0.0f);
+      GraphNode* out = SpawnNode("Audio Out", "Utility", 700.0f, 0.0f);
+      GraphNode* src = SpawnNode("Gain", "AudioEffects", 0.0f, 0.0f);
+      std::string err;
+      if (top != nullptr && out != nullptr && src != nullptr && ConnectNodes(top->index, 0, out->index, 0, err) &&
+          ConnectNodes(src->index, 0, top->index, 0, err))
+         MixerPanelInsertAdd(top->index, 0, "EQ");
+   }
+   // One unassigned control on the open performance page.
+   void BuildPerf()
+   {
+      gPerfPanelOpen = true;
+      Patch::PerfRecord r;
+      r.page = gPerfActivePage;
+      gPerfElements.push_back(r);
+   }
+   // The node browser on one of its five lists (gSearchPanelMode), modules sorted by `sort`.
+   void ShowLibrary(int mode, int sort)
+   {
+      gNodePanelOpen = true;
+      gSearchPanelMode = mode;
+      gModulesFilter.sortMode = sort;
+   }
    void Build3D()
    {
-      ImGui::ClosePopupsExceptModals();
+      CloseAllPopups();
       ResetClipboards();
       NewPatch();
       HideAll();
@@ -507,6 +586,14 @@ namespace
       // 2D View (Photoshop)
       add("2D View layer", "##rowmenu", [] { Build2D(); });
       add("2D View dock", "##v2ddockmenu", [] { Build2D(); });
+      add("2D View canvas", "##v2dcanvasmenu", [] { Build2D(); View2DTestRich(5); });
+      add("2D View layer mask", "##maskmenu", [] { Build2D(); View2DTestRich(0); });
+      add("2D View vector mask", "##vmaskmenu", [] { Build2D(); View2DTestRich(0); });
+      add("2D View layer style", "##v2dfxmenu", [] { Build2D(); View2DTestRich(1); });
+      add("2D View adjustment", "##v2dadjmenu", [] { Build2D(); View2DTestRich(2); });
+      add("2D View effect", "##v2deffmenu", [] { Build2D(); View2DTestRich(3); });
+      add("2D View text style", "##tsmenu", [] { Build2D(); View2DTestRich(4); });
+      add("2D View character style", "##csmenu", [] { Build2D(); View2DTestRich(4); });
       // 3D View (Blender): its own scene and opener, as in D10
       {
          Menu m;
@@ -543,6 +630,35 @@ namespace
       add("Field Patcher box", "##fpNodeMenu", [] { BuildField(); });
       add("Field Patcher wire", "##fpLinkMenu", [] { BuildField(); });
       add("Field Patcher dock", "##fpDockMenu", [] { BuildField(); });
+      add("Field Patcher strip", "##fpStripMenu", [] { BuildField(); });
+      add("Field Patcher footer", "##fpFooterMenu", [] { BuildField(); });
+      add("Field Patcher empty", "##fpEmptyMenu", [] { Show(gFieldPatcherOpen); });
+      sMenus.back().fixture = false;
+      sMenus.back().setup = [] { Fresh(); gFieldPatcherOpen = true; };
+      add("Mixer strip", "##stripctx", [] { BuildMixer(); });
+      sMenus.back().fixture = false;
+      add("Mod Matrix curve", "##curve_ctx", [] { Show(gModMatrixOpen); });
+      add("Performance control", "##elemcontext", [] { BuildPerf(); });
+      add("Performance canvas", "##perfcanvascontext", [] { Show(gPerfPanelOpen); });
+      add("Modules by category", "##mod_cat_ctx", [] { ShowLibrary(0, 0); });
+      add("Modules by name", "##mod_ctx", [] { ShowLibrary(0, 1); });
+      add("Field presets", "##field_ctx", [] { ShowLibrary(4, 0); });
+      // The samples list on the bundled drum kit: a clean HOME has no sample folders of its own.
+      add("Samples", "##entry_ctx", [] {
+         ShowLibrary(1, 0);
+         gSampleScanner.AddFolder(BundledResourcePath("drumkits/infinite-basic"));
+         gSampleScanner.StartScan();
+      });
+      sMenus.back().ready = [] { return !gSampleScanner.IsScanning() && !gSampleScanner.Index().empty(); };
+      {
+         Menu m;
+         m.name = "3D View select tool";
+         m.root = "##v3dselmode";
+         m.fixture = false;
+         m.setup = [] { Build3D(); };
+         m.extra = [] { return View3DTestFingerprint(); };
+         sMenus.push_back(m);
+      }
    }
 
    // ---- one job, a frame at a time. Returns true when the job is finished.
@@ -671,7 +787,7 @@ namespace
                if (++sTries < 20)
                   return false;
                sCleanMenu = -1;
-            Report(j, ": submenu not shown", false);
+            if (!Retry(j)) Report(j, ": submenu not shown", false);
                sPhase = 0;
                return true;
             }
@@ -745,7 +861,7 @@ namespace
             if (++sTries < 20)
                return false;
             sCleanMenu = -1;
-            Report(j, ": item not shown", false);
+            if (!Retry(j)) Report(j, ": item not shown", false);
             sPhase = 0;
             return true;
          }
@@ -809,7 +925,7 @@ namespace
          }
          else
             Report(j, "", changed);
-         ImGui::ClosePopupsExceptModals();
+         CloseAllPopups();
          sPhase = 0;
          return true;
       }

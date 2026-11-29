@@ -502,10 +502,20 @@ namespace app
             gPerfDragIdx = -1;
          }
 
+         // Cmd+R renames the one selected control, as its menu shows (the other keys live with the canvas keys).
+         {
+            const ImGuiIO& kio = ImGui::GetIO();
+            if (gPerfEditMode && gPerfMatrixFocused && !kio.WantTextInput && gPerfSelection.size() == 1 && gPerfSelection.count(elemIdx) &&
+                (kio.KeySuper || kio.KeyCtrl) && !kio.KeyShift && Keymap::KeyPressed(Keymap::Act::Rename))
+            {
+               gPerfRenamingElementIdx = (int)elemIdx;
+               snprintf(gPerfRenameElementBuffer, sizeof(gPerfRenameElementBuffer), "%s", displayLabel.c_str());
+            }
+         }
          ImGui::SetNextWindowSizeConstraints(ImVec2(tok::perf_window_w_sm, 0.0f), ImVec2(tok::perf_window_w_lg, tok::perf_window_h));
          if (MenuParts::BeginContextItem("##elemcontext", ImGuiPopupFlags_MouseButtonRight))
          {
-            if (MenuParts::Item(L("Rename")))
+            if (MenuParts::Item(L("Rename"), Keymap::Text(Keymap::Act::Rename)))
             {
                gPerfRenamingElementIdx = (int)elemIdx;
                snprintf(gPerfRenameElementBuffer, sizeof(gPerfRenameElementBuffer), "%s", displayLabel.c_str());
@@ -535,11 +545,14 @@ namespace app
                   gPerfAssigningAxis = 0;
                   ImGui::CloseCurrentPopup();
                }
-               if (elem.dstIndex >= 0 && elem.dstParam >= 0)
                {
-                  GraphNode* gnX = FindNodeByIndex(elem.dstIndex);
-                  const ParamRef* pKpX = Modulation::Instance().KnownParam(elem.dstIndex, elem.dstParam);
-                  std::string xStr = "X: " + (gnX ? gnX->typeName : "Node") + " - " + (pKpX ? pKpX->name : std::to_string(elem.dstParam));
+                  std::string xStr = std::string("X: ") + T("not assigned");
+                  if (elem.dstIndex >= 0 && elem.dstParam >= 0)
+                  {
+                     GraphNode* gnX = FindNodeByIndex(elem.dstIndex);
+                     const ParamRef* pKpX = Modulation::Instance().KnownParam(elem.dstIndex, elem.dstParam);
+                     xStr = "X: " + (gnX ? gnX->typeName : "Node") + " - " + (pKpX ? pKpX->name : std::to_string(elem.dstParam));
+                  }
                   ImGui::TextDisabled("%s", xStr.c_str());
                }
 
@@ -550,15 +563,18 @@ namespace app
                   ImGui::CloseCurrentPopup();
                }
                int pY = elem.dstParam2 >= 0 ? elem.dstParam2 : -1;
-               if (elem.dstIndex >= 0 && pY >= 0)
                {
-                  GraphNode* gnY = FindNodeByIndex(elem.dstIndex);
-                  const ParamRef* pKpY = Modulation::Instance().KnownParam(elem.dstIndex, pY);
-                  std::string yStr = "Y: " + (gnY ? gnY->typeName : "Node") + " - " + (pKpY ? pKpY->name : std::to_string(pY));
+                  std::string yStr = std::string("Y: ") + T("not assigned");
+                  if (elem.dstIndex >= 0 && pY >= 0)
+                  {
+                     GraphNode* gnY = FindNodeByIndex(elem.dstIndex);
+                     const ParamRef* pKpY = Modulation::Instance().KnownParam(elem.dstIndex, pY);
+                     yStr = "Y: " + (gnY ? gnY->typeName : "Node") + " - " + (pKpY ? pKpY->name : std::to_string(pY));
+                  }
                   ImGui::TextDisabled("%s", yStr.c_str());
                }
 
-               if (elem.dstIndex >= 0 && MenuParts::Item(L("Clear Destinations")))
+               if (MenuParts::Item(L("Clear Destinations"), nullptr, false, elem.dstIndex >= 0))
                {
                   PushUndoCheckpoint();
                   elem.dstIndex = -1;
@@ -569,7 +585,9 @@ namespace app
                }
 
                MenuParts::Separator();
-               // MIDI Learn for XY Pad (X Axis and Y Axis)
+               // MIDI >: learn and clear for both axes, one row in the menu
+               if (MenuParts::SubMenu(L("MIDI")))
+               {
                const bool isLearningX = (gPerfMidiLearnIdx == (int)elemIdx && gPerfMidiLearnAxis == 0);
                const bool isLearningY = (gPerfMidiLearnIdx == (int)elemIdx && gPerfMidiLearnAxis == 1);
                if (isLearningX)
@@ -626,12 +644,15 @@ namespace app
                   ImGui::TextDisabled("%s", bindStr.c_str());
                }
 
-               if ((elem.midiDevice != 0 || elem.midiDeviceY != 0) && MenuParts::Item(L("Clear MIDI Bindings")))
+               MenuParts::Separator();
+               if (MenuParts::Item(L("Clear MIDI Bindings"), nullptr, false, elem.midiDevice != 0 || elem.midiDeviceY != 0))
                {
                   PushUndoCheckpoint();
                   elem.midiDevice = 0; elem.midiChannel = -1; elem.midiController = -1; elem.midiIsNote = false;
                   elem.midiDeviceY = 0; elem.midiChannelY = -1; elem.midiControllerY = -1; elem.midiIsNoteY = false;
                   if (gPerfMidiLearnIdx == (int)elemIdx) gPerfMidiLearnIdx = -1;
+               }
+               ImGui::EndMenu();
                }
             }
             else // Regular single-axis control
@@ -642,15 +663,18 @@ namespace app
                   gPerfAssigningAxis = 0;
                   ImGui::CloseCurrentPopup();
                }
-               if (elem.dstIndex >= 0 && elem.dstParam >= 0)
                {
-                  GraphNode* gn = FindNodeByIndex(elem.dstIndex);
-                  const ParamRef* pKp = Modulation::Instance().KnownParam(elem.dstIndex, elem.dstParam);
-                  std::string dStr = (gn ? gn->typeName : "Node") + " - " + (pKp ? pKp->name : std::to_string(elem.dstParam));
+                  std::string dStr = T("Not assigned");
+                  if (elem.dstIndex >= 0 && elem.dstParam >= 0)
+                  {
+                     GraphNode* gn = FindNodeByIndex(elem.dstIndex);
+                     const ParamRef* pKp = Modulation::Instance().KnownParam(elem.dstIndex, elem.dstParam);
+                     dStr = (gn ? gn->typeName : "Node") + " - " + (pKp ? pKp->name : std::to_string(elem.dstParam));
+                  }
                   ImGui::TextDisabled("%s", dStr.c_str());
                }
 
-               if (elem.dstIndex >= 0 && MenuParts::Item(L("Clear Destination")))
+               if (MenuParts::Item(L("Clear Destination"), nullptr, false, elem.dstIndex >= 0))
                {
                   PushUndoCheckpoint();
                   elem.dstIndex = -1;
@@ -659,9 +683,10 @@ namespace app
                   elem.targets.clear();
                }
 
-               if (elem.kind != 9) // Step Gate does not use MIDI Learn
+               MenuParts::Separator();
+               // MIDI >: greyed for the Step Gate, which has no MIDI Learn
+               if (MenuParts::SubMenu(L("MIDI"), elem.kind != 9))
                {
-                  MenuParts::Separator();
                   const bool isLearning = (gPerfMidiLearnIdx == (int)elemIdx && gPerfMidiLearnAxis == 0);
                   if (isLearning)
                   {
@@ -694,8 +719,10 @@ namespace app
                      std::string devName = Platform::MidiDeviceName((Platform::MidiDeviceId)elem.midiDevice);
                      std::string bindStr = "MIDI: " + (devName.empty() ? "" : devName + " \xC2\xB7 ") + "Ch " + std::to_string(elem.midiChannel + 1) + " \xC2\xB7 " + Platform::MidiBindingName(elem.midiIsNote, elem.midiController);
                      ImGui::TextDisabled("%s", bindStr.c_str());
-
-                     if (MenuParts::Item(L("Clear MIDI Binding")))
+                  }
+                  MenuParts::Separator();
+                  {
+                     if (MenuParts::Item(L("Clear MIDI Binding"), nullptr, false, elem.midiDevice != 0))
                      {
                         PushUndoCheckpoint();
                         elem.midiDevice = 0;
@@ -705,6 +732,7 @@ namespace app
                         if (gPerfMidiLearnIdx == (int)elemIdx) gPerfMidiLearnIdx = -1;
                      }
                   }
+                  ImGui::EndMenu();
                }
             }
 
