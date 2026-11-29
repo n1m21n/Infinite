@@ -1,4 +1,4 @@
-# regex<TAB>sets (tier1, audio, 3d, ui, modulation, video, media, compositing, full, crawl, journeys)<TAB>where the rule came from
+# regex<TAB>sets (tier1, audio, 3d, ui, modulation, video, media, compositing, full, crawl, journeys) or test names<TAB>where the rule came from
 # Each line merges a hand map that used to live in three places. Block 3 replaces this with a CI coverage map.
 src/core/Patch\.cpp|NodeFactory|INode\.h	full	driver.sh --auto cross-cutting
 src/audio/|src/nodes/Audio|Sequencer|Resonator	audio	driver.sh --auto
@@ -9,7 +9,7 @@ OutputNode|Recorder|Muxer|Decoder|Platform.*Video	video	driver.sh --auto
 Scanner|Browser|SampleFolders|MediaFolders	media	driver.sh --auto
 src/nodes/Blend|Curves|Feedback|Filter	compositing	driver.sh --auto
 ^src/.*(MixerPanel|Drum|SettingsPanel|SettingsWindow|Help|Shortcuts|Templates|History|PianoRoll|CurveEditor|SampleStudio|ShowSet|NodePanel|Library|ViewportPanel|Arrange|ModMatrix|PerfPanel|View3D|View2D|PanelKit|components/)	ui,crawl	tools/crawl SOURCES
-^src/nodes/	crawl	tools/crawl SOURCES (nodes/)
+^src/nodes/	crawl,FXAUDIT,MODAUDIT,SYNTHAUDIT,NOTEAUDIT,IOAUDIT,GEOAUDIT,COMPAUDIT,IMGAUDIT,NODETITLETEST	tools/crawl SOURCES (nodes/) + the node-wide audits
 ^(src/app/panels/View2D|src/nodes/Scene2D|tools/journeys/|src/platform/Platform\.mm|src/app/selftest/(UiAudit|View2D)|src/app/ui/design/components/(ActionButton|FieldWell)|tools/ui-audit/|tools/ui/golden)	ui,journeys	pre-push V2D
 ^src/app/frame/|^src/app/selftest/|^src/app/Startup\.cpp$	tier1	test harness itself
 ^src/platform/	tier1,video	platform layer

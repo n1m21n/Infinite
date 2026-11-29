@@ -82,6 +82,7 @@ class Selection:
         self.sets = {}
         for s, spec in catalog:
             self.sets.setdefault(s, []).append(spec.split(":")[0])
+        self.names = {spec.split(":")[0] for _, spec in catalog}
         self.owned, self.ruled, self.unmatched, self.why = set(), set(), [], []
         for f in files:
             hit = False
@@ -111,10 +112,11 @@ class Selection:
         if tier == "push" and ("full" in sets or self.unmatched):
             names = self.sets.get("full", [])
         else:
-            group = [s for s in sets if s not in ("full", "crawl", "journeys")]
-            extra = sorted(self.owned) + self._from_sets(group)
+            named = sorted(s for s in sets if s in self.names)  # a rule may name tests directly
+            group = [s for s in sets if s not in ("full", "crawl", "journeys") and s not in self.names]
+            extra = sorted(self.owned) + named + self._from_sets(group)
             if tier == "commit":
-                extra = sorted(self.owned) + [t for t in self._from_sets(group) if t not in self.owned]
+                extra = sorted(self.owned) + named + [t for t in self._from_sets(group) if t not in self.owned]
                 extra = extra[:COMMIT_CAP]
             names = self.sets.get("tier1", []) + extra
         seen, out = set(), []
@@ -124,6 +126,24 @@ class Selection:
                 out.append(n)
         return out
 
+    def budgeted(self, tier, budget_s, times=None, hot=()):
+        """-> (run, deferred). Order: owned, tests that failed before (hot), the rest cheapest
+        first; cut where the summed median time passes budget_s. Deferred tests go to night."""
+        times = times if times is not None else load_times()
+        want = self.tests_for(tier)
+        owned = set(self.owned)
+        rank = lambda t: (0 if t in owned else 1 if t in hot or t.split("@")[0] in hot else 2, times.get(t, DEFAULT_SECS))
+        run, deferred, used = [], [], 0.0
+        for t in sorted(want, key=rank):
+            c = times.get(t, DEFAULT_SECS)
+            if used + c <= budget_s or not run:
+                run.append(t)
+                used += c
+            else:
+                deferred.append(t)
+        self.est = used
+        return run, deferred
+
     def lanes(self):
         return sorted(s for s in self.ruled if s in ("crawl", "journeys"))
 
@@ -132,6 +152,47 @@ class Selection:
         if self.lanes():
             lines.append("# also run lanes: " + ",".join(self.lanes()))
         return "\n".join(lines)
+
+
+DEFAULT_SECS = 9.0  # measured 2026-11-29: 26 driver tests in 240 s on the M2
+
+
+def times_path():
+    from hunt import ledger_path
+    return os.path.join(os.path.dirname(ledger_path()), "test-times.tsv")
+
+
+def load_times(path=None):
+    """{test: median seconds} from driver.sh HUNT_TIMES lines."""
+    path = path or times_path()
+    seen = {}
+    if os.path.exists(path):
+        for ln in open(path):
+            f = ln.rstrip("\n").split("\t")
+            if len(f) >= 2:
+                try:
+                    seen.setdefault(f[0], []).append(float(f[1]))
+                except ValueError:
+                    pass
+    return {k: sorted(v)[len(v) // 2] for k, v in seen.items()}
+
+
+def hot_tests():
+    """Tests that failed in a cached CI log (replay_ci.py) or are in the ledger: run them first."""
+    out = set()
+    cache = os.path.join(ROOT, "build", "hunt", "ci-cache")
+    if os.path.isdir(cache):
+        for f in os.listdir(cache):
+            out.update(n for _, n in re.findall(r"\[(FAIL|CRASH)\]\s+([A-Z0-9_@]+)", open(os.path.join(cache, f), errors="replace").read()))
+    try:
+        from hunt import load_ledger, ledger_path
+        for v in load_ledger(ledger_path()).values():
+            m = re.search(r"@ driver @ (\S+)", v[7])
+            if m:
+                out.add(m.group(1))
+    except Exception:
+        pass
+    return out
 
 
 def select(base="", files=None, catalog=None):
@@ -157,10 +218,21 @@ def selftest():
     assert s.unmatched and len(s.tests_for("push")) == 4 and s.tests_for("commit") == ["SMOKETEST"]
     s = Selection(["docs/readme.md"], cat, rules, owners)
     assert s.tests_for("push") == ["SMOKETEST"]
+    # budget: owned first, then hot, then cheapest; the rest deferred
+    s = Selection(["src/core/Patch.cpp", "src/app/frame/FrameTests1.cpp"], cat, rules, owners)
+    run, later = s.budgeted("push", 20, times={"SMOKETEST": 2, "AUDIOTEST": 15, "MACROTEST": 10, "UITEST": 5}, hot={"UITEST"})
+    assert run == ["MACROTEST", "UITEST", "SMOKETEST"] and later == ["AUDIOTEST"], (run, later)
     # the shipped rules table parses and every set it names exists in the driver or is a lane
     real = {"tier1", "audio", "3d", "ui", "modulation", "video", "media", "compositing", "full", "crawl", "journeys"}
+    try:
+        from hunt import catalog as live
+        real |= {spec.split(":")[0] for _, spec in live()}
+    except Exception:
+        pass
     for rx, sets, _ in load_rules():
-        assert set(sets) <= real, (rx.pattern, sets)
+        assert set(sets) <= real, (rx.pattern, set(sets) - real)
+    s = Selection(["src/nodes/X.cpp"], cat, [(re.compile(r"^src/nodes/"), ["UITEST"], "t")], {})
+    assert s.tests_for("push") == ["SMOKETEST", "UITEST"], s.tests_for("push")
     print("select_tests selftest OK")
 
 

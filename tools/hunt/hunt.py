@@ -244,7 +244,8 @@ def parse_driver(text, seed="-"):
 def lane_driver(a):
     tests = a.only or ""
     args = ["bash", DRIVER, "--skip-build"] + (["--tests", tests] if tests else ["--fast"])
-    env = dict(os.environ, INFINITE_BIN=a.bin)
+    from select_tests import times_path
+    env = dict(os.environ, INFINITE_BIN=a.bin, HUNT_TIMES=times_path())
     t0 = time.time()
     try:
         p = subprocess.run(args, capture_output=True, text=True, env=env, timeout=a.budget * 60 + 60, cwd=ROOT)
@@ -255,7 +256,7 @@ def lane_driver(a):
     rows = parse_driver(text, a.seed)
     secs = time.time() - t0
     if rc == "timeout":
-        rows.append(fail_row("driver", "hang", "driver budget " + (tests or "fast"), repro=" ".join(map(shlex.quote, args)), secs=secs))
+        rows.append(fail_row("driver", "hang", "driver budget", repro=os.path.relpath(os.path.join(a.out, "driver.log"), ROOT), secs=secs))
     elif rc != 0 and not rows:
         rows.append(fail_row("driver", "invariant", "driver exit %s" % rc, repro=os.path.join(a.out, "driver.log"), secs=secs))
     return rows, secs, sum(1 for ln in text.splitlines() if DRV_LINE.match(ln))
@@ -385,7 +386,27 @@ def lane_frame(a):
     return rows, time.time() - t0, sum(1 for ln in open(log)) if os.path.exists(log) else 0
 
 
-LANES = {"driver": lane_driver, "corpus": lane_corpus, "chain": lane_chain, "param": lane_param, "frame": lane_frame}
+PF = re.compile(r"^(PASS|FAIL|SKIP)\s+([\d.]+)s\s+(\S+)")
+
+
+def lane_preflight(a):
+    """tools/ci/preflight.py --fast: the static CI mirror (drift, workflows, i18n, manuals, parity)."""
+    t0 = time.time()
+    p = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "ci", "preflight.py"), "--fast"],
+                       capture_output=True, text=True, cwd=ROOT, timeout=a.budget * 60 + 60)
+    open(os.path.join(a.out, "preflight.log"), "w").write(p.stdout + p.stderr)
+    rows, n = [], 0
+    for ln in p.stdout.splitlines():
+        m = PF.match(ln)
+        if not m:
+            continue
+        n += 1
+        if m.group(1) == "FAIL":
+            rows.append(fail_row("preflight", "invariant", m.group(3), repro="tools/ci/preflight.py --fast", check=m.group(3)))
+    return rows, time.time() - t0, n
+
+
+LANES = {"preflight": lane_preflight, "driver": lane_driver, "corpus": lane_corpus, "chain": lane_chain, "param": lane_param, "frame": lane_frame}
 
 
 def run_lane(a, out_rows=None):
@@ -395,6 +416,12 @@ def run_lane(a, out_rows=None):
         rows.append(pass_row(a.lane, seed=a.seed, secs=secs, cases=cases))
     led = ledger_path()
     new = merge_ledger(led, rows)
+    if getattr(a, "keep", False):
+        for r in rows:
+            if r["status"] == "FAIL" and r["sig"] in new:
+                kept = keep_repro(r, a)
+                if kept:
+                    r["corpus"] = kept
     with open(os.path.join(a.out, "hunt.tsv"), "a") as tsv:
         for r in rows:
             if r["status"] == "FAIL":
@@ -406,19 +433,53 @@ def run_lane(a, out_rows=None):
     return rows
 
 
+def patch_kind(text):
+    """audio when the patch routes sound (aud/note links or an Audio Out); else a picture patch."""
+    return "audio" if re.search(r"^(aud|note) |^node \d+ \S+ Audio Out\s*$", text, re.M) else "frame"
+
+
+def keep_repro(r, a, minutes=3):
+    """A new fuzz signature with a .inf repro: shrink it, then keep it in tests/corpus/<lane>/
+    so every later push replays it. Returns the corpus path or ''."""
+    src = os.path.join(ROOT, r.get("repro", ""))
+    if r["lane"] not in ("chain", "param") or not src.endswith(".inf") or not os.path.exists(src):
+        return ""
+    import shrink
+    text = open(src).read()
+    kind = patch_kind(text)
+    small = text
+    try:
+        verdict = shrink.runner_check(a.bin, kind, os.path.join(a.out, "shrink"))
+        st, k0, d0 = verdict(text)
+        if st == "fail":
+            small = shrink.shrink_text(text, lambda t: (lambda v: v[0] == "fail" and v[1] == k0 and v[2] == d0)(verdict(t)), minutes * 60)
+    except Exception as e:
+        print(f"# keep: shrink failed ({e}); keeping the unshrunk repro", flush=True)
+    d = os.path.join(CORPUS, r["lane"])
+    os.makedirs(d, exist_ok=True)
+    name = f"{r['sig']}{'.audio' if kind == 'audio' else ''}.inf"
+    open(os.path.join(d, name), "w").write(small)
+    return os.path.relpath(os.path.join(d, name), ROOT)
+
+
 # ---------------------------------------------------------------- tiers
 
 def tier_plan(tier, base):
     """-> [(lane, budget_min, only)] for a tier. Selection comes from select.py."""
     from select_tests import select
-    if tier == "commit":
+    from select_tests import hot_tests
+    if tier in ("commit", "push"):
         sel = select(base=base)
-        return [("driver", 1, ",".join(sel.tests_for("commit")))]
-    if tier == "push":
-        sel = select(base=base)
-        return [("driver", 7, ",".join(sel.tests_for("push"))), ("corpus", 2, "")]
+        budget = 60 if tier == "commit" else 420  # S1 60 s; S2 10 min less preflight and corpus
+        run, later = sel.budgeted(tier, budget, hot=hot_tests())
+        print(f"# {tier}: {len(run)} test(s) ~{sel.est:.0f} s; {len(later)} deferred to night" +
+              (f" ({','.join(later[:8])}{'...' if len(later) > 8 else ''})" if later else ""))
+        if sel.unmatched:
+            print(f"# {tier}: {len(sel.unmatched)} file(s) with no owner or rule; full suite runs tonight")
+        lanes = [("driver", budget / 60.0 + 1, ",".join(run))]
+        return lanes if tier == "commit" else [("preflight", 1, "")] + lanes + [("corpus", 2, "")]
     if tier == "night":
-        return [("driver", 15, ""), ("corpus", 10, ""), ("chain", 40, ""), ("frame", 30, ""), ("param", 60, "")]
+        return [("driver", 15, ",".join(t.split(":")[0] for s, t in catalog() if s == "full")), ("corpus", 10, ""), ("chain", 40, ""), ("frame", 30, ""), ("param", 60, "")]
     if tier == "release":
         return [("driver", 45, ",".join(t.split(":")[0] for s, t in catalog() if s == "full")), ("corpus", 20, ""),
                 ("chain", 60, ""), ("frame", 30, ""), ("param", 120, "")]
@@ -438,7 +499,9 @@ def catalog():
 
 def run_tier(a):
     why = guard(a.tier, a.dry)
-    if why:
+    if why and a.dry:
+        print("# guard would refuse: " + "; ".join(why))
+    elif why:
         print("HUNT lane=%s status=SKIP sig=- kind=- repro=- seed=- secs=0.0 why=%s" % (a.tier, "|".join(w.replace(" ", "_") for w in why)))
         return 0 if a.tier == "night" else 3
     plan = tier_plan(a.tier, a.base)
@@ -453,7 +516,8 @@ def run_tier(a):
             continue
         if lane in ("driver",) and a.tier in ("commit", "push") and not only:
             continue
-        ns = argparse.Namespace(lane=lane, seed=seed, budget=budget, only=only, out=os.path.join(a.out, a.tier), bin=a.bin)
+        ns = argparse.Namespace(lane=lane, seed=seed, budget=budget, only=only, out=os.path.join(a.out, a.tier), bin=a.bin,
+                                keep=a.tier in ("night", "release"))
         run_lane(ns, rows)
         if a.tier == "night" and guard("night", True):
             print("# night: owner back or machine busy, stopping", flush=True)
@@ -483,6 +547,8 @@ def selftest():
     assert [(x["kind"], x["test"]) for x in rows] == [("invariant", "MACROTEST"), ("crash", "PLAYTEST")], rows
     assert classify("TIMEOUT ") == "hang" and classify("signal 11 ") == "crash" and classify("nan pixels") == "nan"
     assert classify("audio peak 4000") == "hot" and classify("nondeterministic") == "diff"
+    pf = PF.match("FAIL     3.3s  i18n")
+    assert pf and pf.group(3) == "i18n" and not PF.match("preflight: FAILED (1 failing of 7)")
     m = FF.match("FRAMEFUZZ CRASH(exit -11) Twist.angle=1e9")
     assert m and m.group(2) == "Twist.angle=1e9"
     with tempfile.TemporaryDirectory() as d:
@@ -492,6 +558,7 @@ def selftest():
         l2 = load_ledger(led)
         assert l2[rows[0]["sig"]][3] == "2" and l2[rows[1]["sig"]][3] == "1", l2
     assert corpus_kind("a/x.audio.inf") == "audio" and corpus_kind("a/x.inf") == "frame"
+    assert patch_kind("node 0 Audio Osc\nend\naud 1 0 0\n") == "audio" and patch_kind("node 0 Sources Noise\nend\ncable 1 0 0\n") == "frame"
     assert isinstance(heavy_jobs(), list)
     cat = catalog()
     assert any(s == "tier1" for s, _ in cat) and any(s == "full" for s, _ in cat), "driver.sh --list-tests is empty"
@@ -516,6 +583,7 @@ def main(argv):
         p.add_argument("--bin", default=default_bin())
         p.add_argument("--base", default="")
         p.add_argument("--dry", action="store_true")
+        p.add_argument("--keep", action="store_true", help="shrink each new .inf repro into tests/corpus (night does this)")
     s = sub.add_parser("select")
     s.add_argument("--base", default="")
     s.add_argument("--files", default="")

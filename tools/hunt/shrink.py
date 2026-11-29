@@ -140,16 +140,22 @@ def runner_check(binary, kind, out):
     return verdict
 
 
-def cmd_check(cmd, want_rc, out):
+def cmd_check(cmd, want_rc, out, match=""):
+    """Failing = exit code want_rc AND (when given) output matching `match`. The exit code alone
+    slips: an empty patch is also 'invalid', so ddmin would shrink every bug to nothing."""
+    import re
+    rx = re.compile(match) if match else None
+
     def verdict(text):
         pf = os.path.join(out, "cand.inf")
         open(pf, "w").write(text)
         try:
-            p = subprocess.run(cmd.replace("{patch}", shlex.quote(pf)), shell=True, capture_output=True, timeout=120)
-            rc = p.returncode
+            p = subprocess.run(cmd.replace("{patch}", shlex.quote(pf)), shell=True, capture_output=True, text=True, timeout=120)
+            rc, txt = p.returncode, p.stdout + p.stderr
         except subprocess.TimeoutExpired:
-            rc = "timeout"
-        return ("fail" if str(rc) == str(want_rc) else "pass"), str(rc), ""
+            rc, txt = "timeout", ""
+        ok = str(rc) == str(want_rc) and (rx is None or rx.search(txt))
+        return ("fail" if ok else "pass"), str(rc), ""
     return verdict
 
 
@@ -193,11 +199,14 @@ def main(argv):
     ap.add_argument("--bin", default="")
     ap.add_argument("--cmd", default="", help="shell command with {patch}; failing = exit code --rc")
     ap.add_argument("--rc", default="")
+    ap.add_argument("--match", default="", help="regex the failing output must contain (strongly advised with --cmd)")
     ap.add_argument("--budget", type=float, default=10, help="minutes")
     a = ap.parse_args(argv[1:])
     work = tempfile.mkdtemp(prefix="shrink-")
     if a.cmd:
-        verdict = cmd_check(a.cmd, a.rc, work)
+        verdict = cmd_check(a.cmd, a.rc, work, a.match)
+        if not a.match:
+            print("shrink: warning: no --match; any run with the same exit code counts, so the result may slip to a different failure")
     else:
         sys.path.insert(0, HERE)
         from hunt import default_bin
@@ -214,6 +223,8 @@ def main(argv):
     open(a.out, "w").write(small)
     h, n, o, _ = parse(text)
     h2, n2, o2, _ = parse(small)
+    if not o2:
+        print("shrink: warning: no nodes left; the check is probably too loose (add --match)")
     print(f"shrink: {len(o)} -> {len(o2)} nodes, {len(text.splitlines())} -> {len(small.splitlines())} lines -> {a.out}")
     return 0
 

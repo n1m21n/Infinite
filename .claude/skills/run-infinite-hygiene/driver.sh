@@ -731,8 +731,13 @@ for spec in "${SELECTED_TESTS[@]}"; do
   esac
   # "NAME@de" runs NAME under interface language de (locale-leak check, docs/plans/i18n D6).
   base="${name%%@*}"; lang=""; [ "$base" != "$name" ] && lang="${name#*@}"
+  t0=$(date +%s.%N 2>/dev/null || date +%s)
   env "INFINITE_${base}=$test_value" INFINITE_LANG="$lang" INFINITE_EXITAFTER="$frames" "$BIN" >"$out" 2>&1
   rc=$?
+  # HUNT_TIMES=FILE: one "NAME<TAB>seconds<TAB>rc" line per test, so tools/hunt can fit tiers to a time budget.
+  if [ -n "${HUNT_TIMES:-}" ]; then
+    printf '%s\t%s\t%s\n' "$name" "$(echo "$(date +%s.%N 2>/dev/null || date +%s) - $t0" | bc 2>/dev/null || echo 0)" "$rc" >>"$HUNT_TIMES"
+  fi
   if [ $rc -ne 0 ]; then
     if is_known_failure "$name"; then
       echo "  [xfail] $name — exited $rc, baselined: $(known_failure_reason "$name")"
