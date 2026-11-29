@@ -16,6 +16,8 @@
 #   .claude/skills/run-infinite-hygiene/driver.sh --group audio,3d    # Tier 2: specific subsystem groups
 #   .claude/skills/run-infinite-hygiene/driver.sh --full              # Tier 3: full suite + screenshot smoke (default)
 #   .claude/skills/run-infinite-hygiene/driver.sh --skip-build        # reuse existing build/
+#   .claude/skills/run-infinite-hygiene/driver.sh --tests A,B         # only these tests (frames from the catalog)
+#   .claude/skills/run-infinite-hygiene/driver.sh --list-tests        # print "<set>\t<NAME:frames>" and exit
 #   .claude/skills/run-infinite-hygiene/driver.sh --shot-only         # just render + screenshot, no test suite
 #
 # Exit code: 0 if the build succeeded and every check passed, 1 otherwise.
@@ -46,6 +48,8 @@ SKIP_BUILD=0
 SHOT_ONLY=0
 TIER="full"
 EXPLICIT_GROUPS=""
+EXPLICIT_TESTS=""
+LIST_TESTS=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -64,6 +68,9 @@ while [[ $# -gt 0 ]]; do
       EXPLICIT_GROUPS="${1#*=}"
       shift
       ;;
+    --tests) TIER="tests"; EXPLICIT_TESTS="$2"; shift 2 ;;
+    --tests=*) TIER="tests"; EXPLICIT_TESTS="${1#*=}"; shift ;;
+    --list-tests) LIST_TESTS=1; shift ;;
     *) echo "unknown arg: $1" >&2; exit 2 ;;
   esac
 done
@@ -558,6 +565,38 @@ add_group() {
 }
 
 RUN_SHOT=0
+
+# The catalog for tools/hunt: every set and its specs, one per line.
+if [[ $LIST_TESTS -eq 1 ]]; then
+  for t in "${TIER1_CHECKS[@]}"; do printf 'tier1\t%s\n' "$t"; done
+  for t in "${GROUP_AUDIO[@]}"; do printf 'audio\t%s\n' "$t"; done
+  for t in "${GROUP_3D[@]}"; do printf '3d\t%s\n' "$t"; done
+  for t in "${GROUP_UI[@]}"; do printf 'ui\t%s\n' "$t"; done
+  for t in "${GROUP_MODULATION[@]}"; do printf 'modulation\t%s\n' "$t"; done
+  for t in "${GROUP_VIDEO[@]}"; do printf 'video\t%s\n' "$t"; done
+  for t in "${GROUP_MEDIA[@]}"; do printf 'media\t%s\n' "$t"; done
+  for t in "${GROUP_COMPOSITING[@]}"; do printf 'compositing\t%s\n' "$t"; done
+  for t in "${FULL_TESTS[@]}"; do printf 'full\t%s\n' "$t"; done
+  exit 0
+fi
+
+# --tests NAME[,NAME]: a bare NAME takes its frame count from the catalog; NAME:frames is used as given.
+if [[ "$TIER" == "tests" ]]; then
+  CATALOG=("${TIER1_CHECKS[@]}" "${FULL_TESTS[@]}" "${GROUP_AUDIO[@]}" "${GROUP_3D[@]}" "${GROUP_UI[@]}" \
+           "${GROUP_MODULATION[@]}" "${GROUP_VIDEO[@]}" "${GROUP_MEDIA[@]}" "${GROUP_COMPOSITING[@]}")
+  IFS=',' read -ra WANT <<< "$EXPLICIT_TESTS"
+  for w in "${WANT[@]}"; do
+    [[ -z "$w" ]] && continue
+    if [[ "$w" == *:* ]]; then add_checks "$w"; continue; fi
+    found=""
+    for c in "${CATALOG[@]}"; do
+      if [[ "${c%%:*}" == "$w" ]]; then found="$c"; break; fi
+    done
+    if [[ -z "$found" ]]; then echo "unknown test '$w' (not in the catalog; pass NAME:frames)" >&2; exit 2; fi
+    add_checks "$found"
+  done
+  echo "Tier tests: ${#SELECTED_TESTS[@]} named checks"
+fi
 
 if [[ "$TIER" == "fast" ]]; then
   echo "Tier 1: Pre-commit smoke (${#TIER1_CHECKS[@]} checks)"

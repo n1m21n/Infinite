@@ -1,0 +1,575 @@
+#!/usr/bin/env python3
+"""One front door for every bug-finding lane (internal/plans/test-scale).
+
+  hunt.py run LANE [--seed N] [--budget MIN] [--only X] [--out DIR] [--bin PATH]
+  hunt.py commit | push | night | release   [--dry] [--base REF] [--bin PATH]
+  hunt.py select [--base REF] [--files a,b]  which driver tests a diff needs
+  hunt.py ledger [--new]                     known signatures, newest first
+  hunt.py corpus add FILE --lane L --kind audio|frame
+  hunt.py selftest
+
+Every lane prints the same row, one per finding (and one PASS row per lane run):
+
+  HUNT lane=<lane> status=FAIL|PASS|SKIP sig=<hash> kind=<kind> repro=<path> seed=<N> secs=<f>
+
+kind is one of crash nan hot hang oom race rt diff invariant. sig is a 12-hex hash
+of the sanitizer kind plus our top 2 src/ frames (the triage.py key), or of
+kind + lane + the failing test / node type when there is no stack. Rows go to
+stdout and OUT/hunt.tsv; each FAIL signature is merged into the ledger
+(../bughunt-state/hunt-seen.tsv, or $HUNT_LEDGER) so a bug found twice is one
+line with a count, and a row whose sig is already there is printed as known.
+
+Lanes: driver (self-test suite), corpus (replay tests/corpus), chain (chain_fuzz),
+param (param_fuzz), frame (frame_fuzz). Guards run first: no other heavy job,
+swap and free memory in bounds, Mac muted, and for night the owner idle.
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import shlex
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "tools", "bughunt"))
+sys.path.insert(0, HERE)
+
+DRIVER = os.path.join(ROOT, ".claude", "skills", "run-infinite-hygiene", "driver.sh")
+KINDS = ("crash", "nan", "hot", "hang", "oom", "race", "rt", "diff", "invariant")
+CORPUS = os.path.join(ROOT, "tests", "corpus")
+
+
+def default_bin():
+    for b in ("build-dev/Infinite.app/Contents/MacOS/Infinite", "build/Infinite.app/Contents/MacOS/Infinite", "build/Infinite"):
+        p = os.path.join(ROOT, b)
+        if os.path.exists(p):
+            return p
+    return os.path.join(ROOT, "build/Infinite.app/Contents/MacOS/Infinite")
+
+
+def ledger_path():
+    if os.environ.get("HUNT_LEDGER"):
+        return os.environ["HUNT_LEDGER"]
+    # The repo lives at <home>/repo or <home>/worktrees/<name>; bughunt-state sits in <home>.
+    home = ROOT
+    for _ in range(3):
+        cand = os.path.join(home, "bughunt-state")
+        if os.path.isdir(cand):
+            return os.path.join(cand, "hunt-seen.tsv")
+        home = os.path.dirname(home)
+    return os.path.join(ROOT, "build", "hunt", "hunt-seen.tsv")
+
+
+# ---------------------------------------------------------------- rows and signatures
+
+ROW = re.compile(r"^HUNT((?: \w+=\S*)+)\s*$")
+
+
+class Row(dict):
+    FIELDS = ("lane", "status", "sig", "kind", "repro", "seed", "secs")
+
+    def line(self):
+        return "HUNT " + " ".join(f"{k}={self.get(k, '-') or '-'}" for k in self.FIELDS) + \
+            "".join(f" {k}={v}" for k, v in self.items() if k not in self.FIELDS and k != "note")
+
+    @staticmethod
+    def parse(text):
+        m = ROW.match(text.strip())
+        if not m:
+            return None
+        return Row(kv.split("=", 1) for kv in m.group(1).split())
+
+
+def sig_of(kind, lane, where, stack_text=""):
+    """12-hex signature. A sanitizer report keys by its kind + top 2 src/ frames (triage.py),
+    so the same bug reached from two lanes is one signature; otherwise kind + lane + where."""
+    key = None
+    if stack_text:
+        try:
+            from triage import signature
+            s = signature(stack_text)
+            key = s[0] if s else None
+        except Exception:
+            key = None
+    if key is None:
+        where = re.sub(r"0x[0-9a-f]+|\d+(\.\d+)?", "N", where or "")
+        key = f"{kind} @ {lane} @ {where}"
+    return hashlib.sha1(key.encode()).hexdigest()[:12], key
+
+
+def fail_row(lane, kind, where, repro="-", seed="-", secs=0.0, stack="", **extra):
+    assert kind in KINDS, kind
+    sig, key = sig_of(kind, lane, where, stack)
+    r = Row(lane=lane, status="FAIL", sig=sig, kind=kind, repro=repro, seed=seed, secs=f"{secs:.1f}")
+    r.update({k: v for k, v in extra.items() if v not in (None, "")})
+    r["note"] = key
+    return r
+
+
+def pass_row(lane, seed="-", secs=0.0, status="PASS", **extra):
+    r = Row(lane=lane, status=status, sig="-", kind="-", repro="-", seed=seed, secs=f"{secs:.1f}")
+    r.update(extra)
+    return r
+
+
+# ---------------------------------------------------------------- ledger
+
+LEDGER_HEAD = "sig\tfirst\tlast\tcount\tlane\tkind\trepro\tkey\n"
+
+
+def load_ledger(path):
+    out = {}
+    if os.path.exists(path):
+        for ln in open(path):
+            f = ln.rstrip("\n").split("\t")
+            if len(f) >= 8 and f[0] != "sig":
+                out[f[0]] = f
+    return out
+
+
+def merge_ledger(path, rows):
+    """Add FAIL rows to the ledger; return the set of signatures that were new."""
+    led, new = load_ledger(path), set()
+    today = time.strftime("%Y-%m-%d")
+    for r in rows:
+        if r.get("status") != "FAIL":
+            continue
+        s = r["sig"]
+        if s in led:
+            led[s][2] = today
+            led[s][3] = str(int(led[s][3]) + 1)
+        else:
+            new.add(s)
+            led[s] = [s, today, today, "1", r["lane"], r["kind"], r.get("repro", "-"), r.get("note", "")[:300]]
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        f.write(LEDGER_HEAD)
+        for v in sorted(led.values(), key=lambda v: (v[2], v[1]), reverse=True):
+            f.write("\t".join(v) + "\n")
+    os.replace(tmp, path)
+    return new
+
+
+# ---------------------------------------------------------------- guards
+
+def sh(cmd, timeout=20):
+    try:
+        return subprocess.run(cmd, shell=isinstance(cmd, str), capture_output=True, text=True, timeout=timeout).stdout
+    except Exception:
+        return ""
+
+
+HEAVY = re.compile(r"run_all\.sh|/ab\.sh|ibuild\.py (build|test)|cmake --build|ninja -C|param_fuzz\.py|frame_fuzz\.py|chain_fuzz\.py|driver\.sh")
+
+
+def heavy_jobs(me=None):
+    me = me or os.getpid()
+    out = []
+    for ln in sh(["ps", "-axo", "pid=,ppid=,command="]).splitlines():
+        parts = ln.strip().split(None, 2)
+        if len(parts) < 3:
+            continue
+        pid, ppid, cmd = int(parts[0]), int(parts[1]), parts[2]
+        if pid == me or ppid == me or "hunt.py" in cmd:
+            continue
+        if HEAVY.search(cmd):
+            out.append(f"{pid} {cmd[:90]}")
+    return out
+
+
+def swap_gb():
+    m = re.search(r"used = ([\d.]+)M", sh(["sysctl", "vm.swapusage"]))
+    return float(m.group(1)) / 1024 if m else 0.0
+
+
+def free_gb():
+    vm = sh(["vm_stat"])
+    page = int((re.search(r"page size of (\d+)", vm) or [0, 16384])[1])
+    pages = sum(int((re.search(rf"{k}:\s+(\d+)", vm) or [0, 0])[1]) for k in ("Pages free", "Pages inactive", "Pages speculative", "Pages purgeable"))
+    return pages * page / 1e9
+
+
+def idle_secs():
+    m = re.search(r'"HIDIdleTime" = (\d+)', sh(["ioreg", "-c", "IOHIDSystem"]))
+    return int(m.group(1)) / 1e9 if m else 0.0
+
+
+def mute():
+    if sys.platform == "darwin":
+        sh(["osascript", "-e", "set volume with output muted"])
+
+
+def guard(tier, dry=False):
+    """-> list of reasons not to run (empty = go). Night also needs the owner away."""
+    why = []
+    jobs = heavy_jobs()
+    if jobs:
+        why.append("another heavy job is running: " + "; ".join(jobs[:3]))
+    if sys.platform == "darwin":
+        if swap_gb() > 4.0:
+            why.append(f"swap {swap_gb():.1f} GB > 4 GB")
+        if free_gb() < 1.0:
+            why.append(f"free memory {free_gb():.1f} GB < 1 GB")
+        if tier == "night" and idle_secs() < 600:
+            why.append(f"owner active ({idle_secs():.0f} s since last input, need 600)")
+    if not dry and not why:
+        mute()
+    return why
+
+
+# ---------------------------------------------------------------- lane adapters
+
+DRV_LINE = re.compile(r"^\s*\[(pass|FAIL|CRASH|xfail|stale-baseline)\]\s+(\S+)(.*)$")
+
+
+def parse_driver(text, seed="-"):
+    rows = []
+    for ln in text.splitlines():
+        m = DRV_LINE.match(ln)
+        if not m:
+            continue
+        st, name, rest = m.groups()
+        if st == "FAIL":
+            rows.append(fail_row("driver", "invariant", name, repro=f"driver.sh --tests {name}", seed=seed, test=name))
+        elif st == "CRASH":
+            rows.append(fail_row("driver", "crash", name, repro=f"driver.sh --tests {name}", seed=seed, test=name))
+    return rows
+
+
+def lane_driver(a):
+    tests = a.only or ""
+    args = ["bash", DRIVER, "--skip-build"] + (["--tests", tests] if tests else ["--fast"])
+    env = dict(os.environ, INFINITE_BIN=a.bin)
+    t0 = time.time()
+    try:
+        p = subprocess.run(args, capture_output=True, text=True, env=env, timeout=a.budget * 60 + 60, cwd=ROOT)
+        text, rc = p.stdout + p.stderr, p.returncode
+    except subprocess.TimeoutExpired as e:
+        text, rc = (e.stdout or b"").decode(errors="replace") if isinstance(e.stdout, bytes) else (e.stdout or ""), "timeout"
+    open(os.path.join(a.out, "driver.log"), "w").write(text)
+    rows = parse_driver(text, a.seed)
+    secs = time.time() - t0
+    if rc == "timeout":
+        rows.append(fail_row("driver", "hang", "driver budget " + (tests or "fast"), repro=" ".join(map(shlex.quote, args)), secs=secs))
+    elif rc != 0 and not rows:
+        rows.append(fail_row("driver", "invariant", "driver exit %s" % rc, repro=os.path.join(a.out, "driver.log"), secs=secs))
+    return rows, secs, sum(1 for ln in text.splitlines() if DRV_LINE.match(ln))
+
+
+def classify(detail):
+    d = detail.lower()
+    if "timeout" in d:
+        return "hang"
+    if "signal" in d or "crash" in d:
+        return "crash"
+    if "nan" in d or "non-finite" in d:
+        return "nan"
+    if "peak" in d:
+        return "hot"
+    if "nondeterministic" in d:
+        return "diff"
+    return "invariant"
+
+
+def corpus_files(lane=None):
+    out = []
+    if not os.path.isdir(CORPUS):
+        return out
+    for d in sorted(os.listdir(CORPUS)):
+        if lane and d != lane:
+            continue
+        for f in sorted(os.listdir(os.path.join(CORPUS, d))):
+            if f.endswith(".inf"):
+                out.append(os.path.join(CORPUS, d, f))
+    return out
+
+
+def corpus_kind(path):
+    # name.audio.inf / name.frame.inf; anything else is a picture patch
+    return "audio" if path.endswith(".audio.inf") else "frame"
+
+
+def lane_corpus(a):
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    from chain_fuzz import Runner, known_nondeterministic
+    run = Runner(a.bin, a.out, 60)
+    known = known_nondeterministic()
+    rows, n, t0 = [], 0, time.time()
+    files = corpus_files(a.only or None)
+    for f in files:
+        if time.time() - t0 > a.budget * 60:
+            rows.append(pass_row("corpus", status="SKIP", secs=time.time() - t0, why="budget", left=len(files) - n))
+            break
+        n += 1
+        st, detail = run.execute(open(f).read(), "audio" if corpus_kind(f) == "audio" else "picture", [], {}, os.path.basename(f), known)
+        if st == "fail":
+            rows.append(fail_row("corpus", classify(detail), os.path.basename(f) + " " + detail, repro=os.path.relpath(f, ROOT)))
+    return rows, time.time() - t0, n
+
+
+def lane_chain(a):
+    n = max(5, int(a.budget * 6))  # ~10 s a chain on the M2
+    out = os.path.join(a.out, "chain")
+    args = [sys.executable, os.path.join(ROOT, "scripts", "chain_fuzz.py"), "--bin", a.bin, "--out", out, "--seed", str(a.seed), "--n", str(n)]
+    t0 = time.time()
+    try:
+        subprocess.run(args, capture_output=True, text=True, timeout=a.budget * 60 + 30)
+    except subprocess.TimeoutExpired:
+        pass  # chain_fuzz resumes by id; the rows written so far stand
+    rows, total = [], 0
+    tsv = os.path.join(out, "results.tsv")
+    if os.path.exists(tsv):
+        for ln in open(tsv):
+            f = ln.rstrip("\n").split("\t")
+            if len(f) < 6 or not f[0].startswith(("g%s-" % a.seed, "s%s-" % a.seed)):
+                continue
+            total += 1
+            if f[1] == "fail":
+                # key by the node types in the shrunk chain, not the job id, so the same pair twice is one bug
+                rows.append(fail_row("chain", classify(f[5]), f[2] + " " + re.sub(r"rc=\S+", "", f[5]),
+                                     repro=os.path.relpath(os.path.join(out, "fail", f[0] + ".inf"), ROOT), seed=a.seed))
+    return rows, time.time() - t0, total
+
+
+def lane_param(a):
+    out = os.path.join(a.out, "param")
+    args = [sys.executable, os.path.join(ROOT, "tools", "bughunt", "param_fuzz.py"), a.bin, out, "--kind", "all", "--budget", str(a.budget)]
+    if a.only:
+        for t in a.only.split(","):
+            args += ["--only", t]
+    t0 = time.time()
+    subprocess.run(args, capture_output=True, text=True, timeout=a.budget * 60 + 300)
+    rows, total = [], 0
+    try:
+        from triage import collect
+        groups = collect([out])
+    except Exception:
+        groups = {}
+    for key, g in groups.items():
+        kind = "crash" if "crash" in g["what"] or "Sanitizer" in key else "hang" if "timeout" in key else \
+            "nan" if "NAN" in key.upper() else "invariant"
+        sig = hashlib.sha1(key.encode()).hexdigest()[:12]
+        r = Row(lane="param", status="FAIL", sig=sig, kind=kind, repro=os.path.relpath(g["rows"][0][3], ROOT), seed=a.seed, secs="0.0")
+        r["note"] = key
+        rows.append(r)
+    for res in os.listdir(out) if os.path.isdir(out) else []:
+        if res.startswith("results-"):
+            total += sum(1 for _ in open(os.path.join(out, res)))
+    return rows, time.time() - t0, total
+
+
+FF = re.compile(r"^FRAMEFUZZ (HANG|OOM|CRASH\(exit -?\d+\)|NANMESH|BIGMESH|BIGTEX|GLERR|SLOW) (\S+)")
+
+
+def lane_frame(a):
+    log = os.path.join(a.out, "frame.log")
+    args = [sys.executable, os.path.join(ROOT, "tools", "bughunt", "frame_fuzz.py"), a.bin, log, "--budget", str(a.budget)]
+    if a.only:
+        args += ["--only", a.only]
+    t0 = time.time()
+    p = subprocess.run(args, capture_output=True, text=True, timeout=a.budget * 60 + 120)
+    rows = []
+    for ln in p.stdout.splitlines():
+        m = FF.match(ln)
+        if not m:
+            continue
+        what, row = m.groups()
+        kind = {"HANG": "hang", "OOM": "oom", "NANMESH": "nan", "BIGMESH": "oom", "BIGTEX": "oom", "GLERR": "invariant", "SLOW": "hang"}.get(what, "crash")
+        node = row.split(".", 1)[0]  # Type.param=value -> one signature per node type and flag
+        rows.append(fail_row("frame", kind, f"{what.split('(')[0]} {node}", repro=f"frame_fuzz.py --only {node}", row=row))
+    return rows, time.time() - t0, sum(1 for ln in open(log)) if os.path.exists(log) else 0
+
+
+LANES = {"driver": lane_driver, "corpus": lane_corpus, "chain": lane_chain, "param": lane_param, "frame": lane_frame}
+
+
+def run_lane(a, out_rows=None):
+    os.makedirs(a.out, exist_ok=True)
+    rows, secs, cases = LANES[a.lane](a)
+    if not any(r["status"] == "FAIL" for r in rows):
+        rows.append(pass_row(a.lane, seed=a.seed, secs=secs, cases=cases))
+    led = ledger_path()
+    new = merge_ledger(led, rows)
+    with open(os.path.join(a.out, "hunt.tsv"), "a") as tsv:
+        for r in rows:
+            if r["status"] == "FAIL":
+                r["new"] = "1" if r["sig"] in new else "0"
+            print(r.line(), flush=True)
+            tsv.write(r.line() + "\n")
+    if out_rows is not None:
+        out_rows.extend(rows)
+    return rows
+
+
+# ---------------------------------------------------------------- tiers
+
+def tier_plan(tier, base):
+    """-> [(lane, budget_min, only)] for a tier. Selection comes from select.py."""
+    from select_tests import select
+    if tier == "commit":
+        sel = select(base=base)
+        return [("driver", 1, ",".join(sel.tests_for("commit")))]
+    if tier == "push":
+        sel = select(base=base)
+        return [("driver", 7, ",".join(sel.tests_for("push"))), ("corpus", 2, "")]
+    if tier == "night":
+        return [("driver", 15, ""), ("corpus", 10, ""), ("chain", 40, ""), ("frame", 30, ""), ("param", 60, "")]
+    if tier == "release":
+        return [("driver", 45, ",".join(t.split(":")[0] for s, t in catalog() if s == "full")), ("corpus", 20, ""),
+                ("chain", 60, ""), ("frame", 30, ""), ("param", 120, "")]
+    raise SystemExit("unknown tier " + tier)
+
+
+_CAT = None
+
+
+def catalog():
+    global _CAT
+    if _CAT is None:
+        out = sh(["bash", DRIVER, "--list-tests"], timeout=30)
+        _CAT = [tuple(ln.split("\t", 1)) for ln in out.splitlines() if "\t" in ln]
+    return _CAT
+
+
+def run_tier(a):
+    why = guard(a.tier, a.dry)
+    if why:
+        print("HUNT lane=%s status=SKIP sig=- kind=- repro=- seed=- secs=0.0 why=%s" % (a.tier, "|".join(w.replace(" ", "_") for w in why)))
+        return 0 if a.tier == "night" else 3
+    plan = tier_plan(a.tier, a.base)
+    if a.tier == "night":
+        seed = int(time.strftime("%Y%m%d"))
+    else:
+        seed = 1
+    rows = []
+    for lane, budget, only in plan:
+        print(f"# {a.tier}: {lane} budget {budget} min {('only ' + only[:80]) if only else ''}", flush=True)
+        if a.dry:
+            continue
+        if lane in ("driver",) and a.tier in ("commit", "push") and not only:
+            continue
+        ns = argparse.Namespace(lane=lane, seed=seed, budget=budget, only=only, out=os.path.join(a.out, a.tier), bin=a.bin)
+        run_lane(ns, rows)
+        if a.tier == "night" and guard("night", True):
+            print("# night: owner back or machine busy, stopping", flush=True)
+            break
+    fails = [r for r in rows if r["status"] == "FAIL"]
+    new = [r for r in fails if r.get("new") == "1"]
+    print(f"# {a.tier}: {len(fails)} finding(s), {len(new)} new signature(s); ledger {ledger_path()}")
+    return 1 if fails else 0
+
+
+# ---------------------------------------------------------------- selftest
+
+def selftest():
+    import tempfile
+    r = fail_row("driver", "crash", "MACROTEST", repro="x", seed=3, secs=1.25, test="MACROTEST")
+    p = Row.parse(r.line())
+    assert p["lane"] == "driver" and p["status"] == "FAIL" and p["sig"] == r["sig"] and p["test"] == "MACROTEST", p
+    # numbers in "where" do not split a signature
+    assert sig_of("hang", "frame", "Plane.detail=100")[0] == sig_of("hang", "frame", "Plane.detail=9")[0]
+    assert sig_of("hang", "frame", "Plane")[0] != sig_of("hang", "frame", "Torus")[0]
+    # two lanes reaching the same sanitizer stack are one signature
+    st = ("==1==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x1\n"
+          "    #0 0x1 in app::Foo(int) /a/src/nodes/Foo.cpp:12\n    #1 0x2 in app::Bar() /a/src/core/Bar.cpp:40\n")
+    assert sig_of("crash", "chain", "x", st)[0] == sig_of("crash", "param", "y", st)[0]
+    drv = "  [pass] AUDIOTEST\n  [FAIL] MACROTEST (exit 1)\n  [CRASH] PLAYTEST\n  [xfail] OLDTEST\n"
+    rows = parse_driver(drv)
+    assert [(x["kind"], x["test"]) for x in rows] == [("invariant", "MACROTEST"), ("crash", "PLAYTEST")], rows
+    assert classify("TIMEOUT ") == "hang" and classify("signal 11 ") == "crash" and classify("nan pixels") == "nan"
+    assert classify("audio peak 4000") == "hot" and classify("nondeterministic") == "diff"
+    m = FF.match("FRAMEFUZZ CRASH(exit -11) Twist.angle=1e9")
+    assert m and m.group(2) == "Twist.angle=1e9"
+    with tempfile.TemporaryDirectory() as d:
+        led = os.path.join(d, "seen.tsv")
+        assert merge_ledger(led, rows) == {rows[0]["sig"], rows[1]["sig"]}
+        assert merge_ledger(led, rows[:1]) == set()
+        l2 = load_ledger(led)
+        assert l2[rows[0]["sig"]][3] == "2" and l2[rows[1]["sig"]][3] == "1", l2
+    assert corpus_kind("a/x.audio.inf") == "audio" and corpus_kind("a/x.inf") == "frame"
+    assert isinstance(heavy_jobs(), list)
+    cat = catalog()
+    assert any(s == "tier1" for s, _ in cat) and any(s == "full" for s, _ in cat), "driver.sh --list-tests is empty"
+    import select_tests
+    select_tests.selftest()
+    import shrink
+    shrink.selftest()
+    print("hunt selftest OK")
+    return 0
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd")
+    r = sub.add_parser("run")
+    r.add_argument("lane", choices=sorted(LANES))
+    for p in [r] + [sub.add_parser(t) for t in ("commit", "push", "night", "release")]:
+        p.add_argument("--seed", type=int, default=1)
+        p.add_argument("--budget", type=float, default=5)
+        p.add_argument("--only", default="")
+        p.add_argument("--out", default=os.path.join(ROOT, "build", "hunt"))
+        p.add_argument("--bin", default=default_bin())
+        p.add_argument("--base", default="")
+        p.add_argument("--dry", action="store_true")
+    s = sub.add_parser("select")
+    s.add_argument("--base", default="")
+    s.add_argument("--files", default="")
+    s.add_argument("--tier", default="push", choices=("commit", "push"))
+    lg = sub.add_parser("ledger")
+    lg.add_argument("--new", action="store_true")
+    c = sub.add_parser("corpus")
+    c.add_argument("action", choices=["add", "list"])
+    c.add_argument("file", nargs="?")
+    c.add_argument("--lane", default="chain")
+    c.add_argument("--kind", default="frame", choices=("audio", "frame"))
+    sub.add_parser("selftest")
+    a = ap.parse_args(argv[1:])
+
+    if a.cmd == "selftest":
+        return selftest()
+    if a.cmd == "run":
+        rows = run_lane(a)
+        return 1 if any(x["status"] == "FAIL" for x in rows) else 0
+    if a.cmd in ("commit", "push", "night", "release"):
+        a.tier = a.cmd
+        return run_tier(a)
+    if a.cmd == "select":
+        from select_tests import select
+        sel = select(base=a.base, files=[f for f in a.files.split(",") if f] or None)
+        print(sel.explain())
+        print(",".join(sel.tests_for(a.tier)))
+        return 0
+    if a.cmd == "ledger":
+        led = load_ledger(ledger_path())
+        today = time.strftime("%Y-%m-%d")
+        for v in sorted(led.values(), key=lambda v: v[2], reverse=True):
+            if a.new and v[1] != today:
+                continue
+            print("\t".join(v[:7]) + "\t" + v[7][:100])
+        print(f"# {len(led)} signature(s) in {ledger_path()}")
+        return 0
+    if a.cmd == "corpus":
+        if a.action == "list":
+            for f in corpus_files():
+                print(os.path.relpath(f, ROOT))
+            return 0
+        if not a.file:
+            raise SystemExit("corpus add FILE")
+        d = os.path.join(CORPUS, a.lane)
+        os.makedirs(d, exist_ok=True)
+        text = open(a.file).read()
+        name = hashlib.sha1(text.encode()).hexdigest()[:10] + (".audio" if a.kind == "audio" else "") + ".inf"
+        open(os.path.join(d, name), "w").write(text)
+        print(os.path.relpath(os.path.join(d, name), ROOT))
+        return 0
+    ap.print_help()
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
