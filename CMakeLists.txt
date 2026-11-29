@@ -547,6 +547,21 @@ set(COMMON_SOURCES
     src/app/panels/FieldPatcherPanel.cpp
     src/app/panels/View3DPanel.cpp
     src/app/panels/View2DPanel.cpp
+    src/app/panels/View2DHistory.cpp
+    src/app/panels/View2DCore.cpp
+    src/app/panels/View2DWidgets.cpp
+    src/app/panels/View2DPaint.cpp
+    src/app/panels/View2DCanvas.cpp
+    src/app/panels/View2DVector.cpp
+    src/app/panels/View2DText.cpp
+    src/app/panels/View2DBars.cpp
+    src/app/panels/View2DLayers.cpp
+    src/app/panels/View2DEffects.cpp
+    src/app/panels/View2DMenus.cpp
+    src/app/panels/View2DSelfCheck1.cpp
+    src/app/panels/View2DSelfCheck2.cpp
+    src/app/panels/View2DSelfCheck3.cpp
+    src/app/panels/View2DSelfCheck4.cpp
     src/app/panels/TerminalPanel.cpp
     src/app/panels/CliSetupSection.cpp
     src/app/panels/DawPluginSection.cpp

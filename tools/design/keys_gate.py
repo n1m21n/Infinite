@@ -366,7 +366,7 @@ def check_panel_focus():
                 in_guarded_func = func_guarded_depth is not None and depth >= func_guarded_depth
                 in_gated_helper = (
                     (p.name == "TerminalPanel.cpp" and any("HandleKeyboard" in h for _, h in stack))
-                    or (p.name == "View2DPanel.cpp" and any(fn in h for _, h in stack for fn in ("HandleLayerKeys", "HandlePixelKeys", "HandleVectorKeys")))
+                    or (p.name.startswith("View2D") and any(fn in h for _, h in stack for fn in ("HandleLayerKeys", "HandlePixelKeys", "HandleVectorKeys")))
                 )
                 if not focus_rx.search(active) and not in_guarded_func and not in_gated_helper:
                     issues.append(f"ungated panel key in {p.name}:{idx}: {stripped[:90]}")
@@ -510,7 +510,7 @@ def check_menu_text():
     bad, n = [], 0
     for f in sorted((ROOT / "src/app").rglob("*.cpp")):
         src = f.read_text(errors="ignore")
-        areas = MENU_AREA.get(f.name, [])
+        areas = MENU_AREA.get("View2DPanel.cpp" if f.name.startswith("View2D") else f.name, [])
         for m in MENU_RX.finditer(src):
             label, arg = m.group(1), m.group(2)
             line = src.count("\n", 0, m.start()) + 1

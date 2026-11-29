@@ -38,7 +38,7 @@ GROUND = {
         "Rename": "Rename", "Colour": "Colour", "Delete": "Delete Marker"}),
     "##arrangeemptyspacectx": (P + "ArrangePanel.cpp", "Ableton Arrangement empty space", {
         "Paste": "Paste at Playhead", "Insert Audio Track": "Add Audio Track", "Insert Video Track": "Add Video Track"}),
-    "##rowmenu": (P + "View2DPanel.cpp", "Photoshop layer", {
+    "##rowmenu": (P + "View2DLayers.cpp", "Photoshop layer", {
         "Duplicate Layer": "Duplicate Layer", "Delete Layer": "Delete Layer", "Rename": "Rename",
         "Group from Layers": "Group Layers", "Ungroup": "Ungroup", "Merge Down": "Merge Down",
         "Merge Visible": "Merge Visible", "Flatten Image": "Flatten Image", "Rasterize Layer": "Rasterize Layer",

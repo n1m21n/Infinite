@@ -2,7 +2,7 @@
 """Re-check the UX map's `missing` rows against what the 2D View offers today.
 
 ux_seed.py matched any string literal once, on 2026-11-18. This scanner lists every place a user can reach a command
-in View2DPanel.cpp and passes a row only when its PhotoCraft label is one of them (allowlist, not a pattern grep):
+in the View2D*.cpp files and passes a row only when its PhotoCraft label is one of them (allowlist, not a pattern grep):
 
   menu    a MenuParts::Item / SubMenu / Choice / Toggle / Check line: its T("...") / L("...") labels, the literal arrays it
           indexes or loops over (1D or 2D), and the *Label() / AdjName() functions it calls (their literal strings)
@@ -21,7 +21,7 @@ import argparse, collections, pathlib, re, subprocess, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-PANEL = ROOT / 'src/app/panels/View2DPanel.cpp'
+PANELS = sorted((ROOT / 'src/app/panels').glob('View2D*.cpp')) + [ROOT / 'src/app/panels/View2DInternal.h']   # the 2D View, split by area
 sys.path.insert(0, str(HERE))
 from ux_seed import ALIAS as _ALIAS  # noqa: E402
 
@@ -97,10 +97,18 @@ def label_funcs():
 
 def offered():
     """label -> list of (kind, line, parent submenu label or '')."""
-    text = PANEL.read_text(errors='ignore')
-    lines = text.splitlines()
-    arr, funcs = arrays(text), label_funcs()
     out = collections.defaultdict(list)
+    funcs = label_funcs()
+    for path in PANELS:
+        offered_in(path, funcs, out)
+    return out
+
+
+def offered_in(path, funcs, out):
+    text = path.read_text(errors='ignore')
+    lines = text.splitlines()
+    arr = arrays(text)
+    at = lambda n: f'{path.name}:{n}'
     subs = []  # (line, label)
     for i, line in enumerate(lines, 1):
         m = CALL.search(line)
@@ -123,15 +131,14 @@ def offered():
                 continue
             if m.group(1) == 'SubMenu':
                 subs.append((i, lab))
-            out[lab].append((kind, i, parent))
+            out[lab].append((kind, at(i), parent))
     eff = re.search(r'kNodeEffects\[\]\s*=\s*\{(.*?)\n\s*\};', text, re.S)
     if eff:
         start = text[:eff.start()].count('\n') + 1
         for j, line in enumerate(eff.group(1).splitlines()):
             m = re.match(r'\s*\{\s*"([^"]+)"\s*,\s*"([^"]*)"', line)
             if m:
-                out[norm(m.group(1))].append(('effect', start + j, norm(m.group(2))))
-    return out
+                out[norm(m.group(1))].append(('effect', at(start + j), norm(m.group(2))))
 
 
 def main():
@@ -170,7 +177,7 @@ def main():
                 hits = [h for h in hits if h[0] != 'chip']
         if hits:
             kind, ln, par = hits[0]
-            proof = f'{kind} present: View2DPanel.cpp:{ln}' + (f' (under {par})' if par else '') + ' [ux_recheck 2026-11-27]'
+            proof = f'{kind} present: {ln}' + (f' (under {par})' if par else '') + ' [ux_recheck 2026-11-27]'
             new_rows.append(f'{key}\tok\t{proof}')
             flipped.append((key, ' › '.join(path), kind, ln, par))
         else:
