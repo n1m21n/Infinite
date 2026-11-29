@@ -1,0 +1,22 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Mbira Tine Resonator Synth",
+    "author": "Infinite",
+    "description": "Physical model of a plucked African mbira tine with inharmonic metallic overtones, bottle-cap buzz nonlinearity, and resonant wooden gourd body chamber.",
+    "domain": "synth"
+  },
+  "device": {
+    "code": "param float tineHard = 0.64 [0.15, 1.0];\nparam float buzz = 0.28 [0.0, 0.85];\nparam float gourdHz = 380.0 [140.0, 900.0];\nparam float decay = 0.9989 [0.994, 0.9997];\nstate float p1 = 0; state float p2 = 0; state float p3 = 0;\nstate float env = 0; state float strike = 0; state float prevGate = 0;\nstate float bp = 0; state float lp = 0;\n\nstrike = max(strike * 0.988, max(0.0, gate - prevGate));\nprevGate = gate;\nenv = if(gate > 0.5, env + (1.0 - env) * 0.08, env * decay);\n\nf0 = clamp(freq, 55.0, 2200.0);\np1 = (p1 + f0 / sr) % 1.0;\np2 = (p2 + (f0 * 2.756) / sr) % 1.0;\np3 = (p3 + (f0 * 5.404) / sr) % 1.0;\n\n# Tine modal partials + bottle-cap sizzle rattle on attack\nm1 = sin(6.2831853 * p1);\nm2 = sin(6.2831853 * p2) * (0.42 * tineHard) * (0.35 + 0.65 * strike);\nm3 = sin(6.2831853 * p3) * (0.22 * tineHard) * strike;\nsizzle = sin(6.2831853 * p1 * 7.3) * abs(m1) * buzz * (0.25 + 0.75 * strike);\n\nraw = (m1 + m2 + m3 + sizzle) * env;\n\n# Wooden gourd Helmholtz body resonance\ngBody = clamp(2.0 * sin(3.14159265 * gourdHz / sr), 0.03, 0.65);\nbp = bp + gBody * (raw - bp);\nlp = lp + 0.42 * (raw + bp * 0.48 - lp);\n\ndrv = lp * 1.45;\nout = (drv / (1.0 + abs(drv))) * 0.70;\n",
+    "params": {
+      "tineHard": 0.64,
+      "buzz": 0.28,
+      "gourdHz": 380.0,
+      "decay": 0.9989
+    },
+    "nodeSettings": {
+      "maxVoices": 8
+    }
+  }
+}

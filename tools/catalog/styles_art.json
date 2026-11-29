@@ -3902,6 +3902,121 @@
       "refs": [
         "runs/2026-11-29_14/mokume_gane.jpg"
       ]
+    },
+    {
+      "id": "tanaka_illuminated_contours",
+      "taxonomy": "new",
+      "name": "Tanaka Illuminated Cartographic Contours",
+      "palette": [
+        "#F2ECE0",
+        "#4E372B",
+        "#D98A3C",
+        "#9BBDC0"
+      ],
+      "sources": [
+        "Sketch 2D"
+      ],
+      "fx": [
+        "grain"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "neon"
+      ],
+      "motion": 0.22,
+      "pairs": [
+        "haas_binaural_comb"
+      ],
+      "refs": [
+        "runs/2026-11-29_20/tanaka_contour_relief.jpg"
+      ]
+    },
+    {
+      "id": "marey_chronophotography",
+      "taxonomy": "new",
+      "name": "Marey Chronophotographic Motion Trace",
+      "palette": [
+        "#11100F",
+        "#E8DFCE",
+        "#A89B84",
+        "#C98245"
+      ],
+      "sources": [
+        "Sketch 2D"
+      ],
+      "fx": [
+        "grain",
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "neon",
+        "pixelate"
+      ],
+      "motion": 0.38,
+      "pairs": [
+        "pulsar_formant_train"
+      ],
+      "refs": [
+        "runs/2026-11-29_20/marey_chronophotography.jpg"
+      ]
+    },
+    {
+      "id": "bofill_muralla_roja",
+      "taxonomy": "new",
+      "name": "Ricardo Bofill La Muralla Roja",
+      "palette": [
+        "#C96E76",
+        "#D9783E",
+        "#2B4D7E",
+        "#7BC4F0"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "crt"
+      ],
+      "motion": 0.24,
+      "pairs": [
+        "mbira_tine_resonator"
+      ],
+      "refs": [
+        "runs/2026-11-29_20/muralla_roja_calp.jpg"
+      ]
+    },
+    {
+      "id": "richter_cathedral_lattice",
+      "taxonomy": "new",
+      "name": "Richter Cologne Cathedral Stained Lattice",
+      "palette": [
+        "#141519",
+        "#C83E3B",
+        "#28549A",
+        "#D9A234"
+      ],
+      "sources": [
+        "Sketch 3D",
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.3,
+      "pairs": [
+        "bucket_delay_wow_echo"
+      ],
+      "refs": [
+        "runs/2026-11-29_20/richter_cologne_window.jpg"
+      ]
     }
   ]
 }

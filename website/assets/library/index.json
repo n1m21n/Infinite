@@ -16029,7 +16029,231 @@
       "file": "assets/library/pixel/liesegang-precipitation-rings.field",
       "preview": "assets/library/previews/liesegang-precipitation-rings.jpg",
       "bytes": 1310
+    },
+    {
+      "id": "tanaka-illuminated-contours",
+      "name": "Tanaka Illuminated Contours",
+      "kind": "Generator",
+      "tags": [
+        "cartography",
+        "tanaka",
+        "contours",
+        "topographic",
+        "relief",
+        "procedural",
+        "sketch"
+      ],
+      "description": "Northwest-lit Tanaka stepped topographic relief and bathymetric basins with sunward ivory highlights, umber shadow contours, and hairline cartographic graticules.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/tanaka-illuminated-contours.js",
+      "preview": "assets/library/previews/tanaka-illuminated-contours.jpg",
+      "bytes": 3381
+    },
+    {
+      "id": "marey-chronophotograph-trace",
+      "name": "Marey Chronophotograph Trace",
+      "kind": "Generator",
+      "tags": [
+        "chronophotography",
+        "marey",
+        "kinematic",
+        "motion",
+        "archival",
+        "procedural",
+        "sketch"
+      ],
+      "description": "Stroboscopic chronophotographic motion-study diagram inspired by Etienne-Jules Marey, tracing overlapping kinematic arc silhouettes and velocity vectors on matte obsidian.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/marey-chronophotograph-trace.js",
+      "preview": "assets/library/previews/marey-chronophotograph-trace.jpg",
+      "bytes": 4047
+    },
+    {
+      "id": "bofill-muralla-roja-3d",
+      "name": "Bofill Muralla Roja 3D",
+      "kind": "Generator",
+      "tags": [
+        "bofill",
+        "muralla-roja",
+        "architecture",
+        "postmodern",
+        "terracotta",
+        "3d",
+        "sketch-3d"
+      ],
+      "description": "Stepped Mediterranean fortified citadel inspired by Ricardo Bofill's La Muralla Roja, featuring terracotta-rose towers, cantilevered burnt-ochre balconies, and cobalt shadow courts.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/bofill-muralla-roja-3d.js",
+      "preview": "assets/library/previews/bofill-muralla-roja-3d.jpg",
+      "bytes": 1928
+    },
+    {
+      "id": "richter-cathedral-lattice-3d",
+      "name": "Richter Cathedral Lattice 3D",
+      "kind": "Generator",
+      "tags": [
+        "richter",
+        "cathedral",
+        "stained-glass",
+        "lattice",
+        "polychrome",
+        "3d",
+        "sketch-3d"
+      ],
+      "description": "Monumental polychrome stained-glass architectural screen inspired by Gerhard Richter's Cologne Cathedral window, with stone lancet piers and jewel-toned leaded glass cells.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/richter-cathedral-lattice-3d.js",
+      "preview": "assets/library/previews/richter-cathedral-lattice-3d.jpg",
+      "bytes": 1489
+    },
+    {
+      "id": "pulsar-formant-train-synth",
+      "name": "Pulsar Formant Train Synth",
+      "kind": "Generator",
+      "tags": [
+        "synth",
+        "pulsar",
+        "formant",
+        "granular",
+        "roads",
+        "audio",
+        "dsp"
+      ],
+      "description": "Curtis Roads-inspired pulsar synthesis generator combining phase-locked cosine-windowed grain trains, controllable formant frequency multiplier, and warm sub-octave saturation.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 5,
+      "file": "assets/templates/pulsar-formant-train-synth.inf",
+      "preview": "assets/library/previews/pulsar-formant-train-synth.jpg",
+      "bytes": 2191
+    },
+    {
+      "id": "mbira-tine-resonator-synth",
+      "name": "Mbira Tine Resonator Synth",
+      "kind": "Generator",
+      "tags": [
+        "synth",
+        "mbira",
+        "kalimba",
+        "physical",
+        "metallic",
+        "plucked",
+        "audio",
+        "dsp"
+      ],
+      "description": "Physical model of a plucked African mbira tine with inharmonic metallic overtones, bottle-cap buzz nonlinearity, and resonant wooden gourd body chamber.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/mbira-tine-resonator-synth.inf",
+      "preview": "assets/library/previews/mbira-tine-resonator-synth.jpg",
+      "bytes": 2284
+    },
+    {
+      "id": "haas-binaural-comb-fx",
+      "name": "Haas Binaural Comb FX",
+      "kind": "Generator",
+      "tags": [
+        "effect",
+        "haas",
+        "binaural",
+        "comb",
+        "spatial",
+        "audio",
+        "dsp"
+      ],
+      "description": "Psychoacoustic Haas micro-delay and cross-coupled allpass comb network with warm mid-band saturation for wide spatial depth without phase collapse.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/haas-binaural-comb-fx.inf",
+      "preview": "assets/library/previews/haas-binaural-comb-fx.jpg",
+      "bytes": 1944
+    },
+    {
+      "id": "bucket-delay-wow-echo-fx",
+      "name": "Bucket Delay Wow Echo FX",
+      "kind": "Generator",
+      "tags": [
+        "effect",
+        "bbd",
+        "delay",
+        "echo",
+        "wow",
+        "analog",
+        "audio",
+        "dsp"
+      ],
+      "description": "Analog-style darkened delay and diffusion effect with smooth LFO wow/flutter modulation, diode saturation in the feedback loop, and resonant high-cut damping.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 5,
+      "file": "assets/templates/bucket-delay-wow-echo-fx.inf",
+      "preview": "assets/library/previews/bucket-delay-wow-echo-fx.jpg",
+      "bytes": 2059
+    },
+    {
+      "id": "bayer-ditherpunk-wave",
+      "name": "Bayer Ditherpunk Wave",
+      "kind": "Generator",
+      "tags": [
+        "ditherpunk",
+        "bayer",
+        "halftone",
+        "1-bit",
+        "stipple",
+        "shader",
+        "pixel",
+        "audioreactive"
+      ],
+      "description": "1-bit ordered 4x4 Bayer matrix halftone dithering over interference waves, rendering stark architectural stipple gradients in bone ivory and obsidian.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/bayer-ditherpunk-wave.field",
+      "preview": "assets/library/previews/bayer-ditherpunk-wave.jpg",
+      "bytes": 1484
+    },
+    {
+      "id": "cathedral-stained-caustics",
+      "name": "Cathedral Stained Caustics",
+      "kind": "Generator",
+      "tags": [
+        "stained-glass",
+        "caustics",
+        "cathedral",
+        "mosaic",
+        "optics",
+        "shader",
+        "pixel",
+        "audioreactive"
+      ],
+      "description": "Leaded stained-glass mosaic with jewel-tone refractive cells, dark lead came mullions, and gentle caustic light shimmer across crimson, cobalt, and amber panes.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/cathedral-stained-caustics.field",
+      "preview": "assets/library/previews/cathedral-stained-caustics.jpg",
+      "bytes": 1628
     }
   ],
-  "count": 769
+  "count": 779
 }
