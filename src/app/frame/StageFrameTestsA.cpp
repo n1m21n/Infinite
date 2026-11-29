@@ -2007,6 +2007,11 @@ void DrawFrameTestsA(FrameCtx& fc)
       // The docks need drawn frames, so they are checked over the frames before the document tests.
       if (getenv("INFINITE_MIXERPANELTEST") != nullptr && frameId >= 4)
          MixerPanelTestStep(frameId);
+      if (getenv("INFINITE_VIEW2DBENCH") != nullptr && frameId == 4)
+      {
+         const int rc = RunView2DBench(getenv("INFINITE_VIEW2DBENCH"));
+         std::_Exit(rc);
+      }
       if (getenv("INFINITE_AB2D") != nullptr && frameId == 4)
       {
          const int abFails = View2DAffinityAb(getenv("INFINITE_AB2D"));

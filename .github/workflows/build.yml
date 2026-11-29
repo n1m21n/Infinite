@@ -202,6 +202,11 @@ jobs:
         continue-on-error: true
         run: python3 tools/render-check.py --binary build/Infinite.app/Contents/MacOS/Infinite
 
+      # B2D: 2D heavy-document RAM/speed gate (scripts/bench/b2d_gate.py). Informational here: no GPU.
+      - name: 2D heavy-document bench (informational)
+        continue-on-error: true
+        run: python3 scripts/bench/b2d_gate.py --binary build/Infinite.app/Contents/MacOS/Infinite
+
       - name: UI gallery goldens (informational)
         continue-on-error: true
         run: python3 tools/design/golden.py --binary build/Infinite.app/Contents/MacOS/Infinite --render-out artifacts-macos/ui-golden
@@ -679,6 +684,11 @@ jobs:
         if: matrix.compiler == 'clang'
         continue-on-error: true
         run: xvfb-run -a python3 tools/render-check.py --binary build-linux/Infinite
+
+      # B2D: 2D heavy-document RAM gate (scripts/bench/b2d_gate.py); timings are not gated on CI.
+      - name: 2D heavy-document bench (Xvfb)
+        if: matrix.compiler == 'clang'
+        run: xvfb-run -a python3 scripts/bench/b2d_gate.py --binary build-linux/Infinite
 
       - name: UI gallery goldens (Xvfb)
         if: matrix.compiler == 'clang'
