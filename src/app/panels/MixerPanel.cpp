@@ -789,62 +789,10 @@ namespace app
       // colour cap on top. `lit` is the canvas selection.
       void DrawFace(ImDrawList* dl, ImVec2 p, ImVec2 q, ImU32 cap, bool lit) { DeskParts::Face(dl, p, q, cap, lit); }
 
-      // A rotary pot: knurled skirt, domed cap, a pointer, and an arc in the strip colour for the value. Drag up or
-      // down; Shift is fine; double-click resets. Returns true while the value changes.
+      // A rotary pot (DeskParts::Pot); double-click resets to `def`.
       bool Pot(const char* id, float* v, float lo, float hi, float def, bool bipolar, float cellW, ImU32 col, const char* tag)
       {
-         const ImVec2 p = ImGui::GetCursorScreenPos();
-         UiInteract::Hit(id, ImVec2(cellW, kPotRowH));
-         const bool hovered = ImGui::IsItemHovered(), active = ImGui::IsItemActive();
-         bool changed = false;
-         if (active && ImGui::GetIO().MouseDelta.y != 0.0f)
-         {
-            const float speed = ImGui::GetIO().KeyShift ? 0.002f : 0.007f;
-            const float nv = std::clamp(*v - ImGui::GetIO().MouseDelta.y * speed * (hi - lo), lo, hi);
-            changed = nv != *v;
-            *v = nv;
-         }
-         if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
-         {
-            PushUndoCheckpoint("Mixer strip");
-            *v = def;
-            changed = true;
-         }
-         ImDrawList* dl = ImGui::GetWindowDrawList();
-         const float R = kPotD * 0.5f;
-         const ImVec2 c(p.x + cellW * 0.5f, p.y + R + 1.0f);
-         const float a0 = tok::mixer_a0_ratio * IM_PI, a1 = tok::mixer_a1_ratio * IM_PI; // 270 degrees, gap at the bottom
-         const float t = hi > lo ? (*v - lo) / (hi - lo) : 0.0f;
-         const float ang = Lerp(a0, a1, t);
-         // value arc, from the left stop (unipolar) or from the centre (bipolar)
-         const float from = bipolar ? Lerp(a0, a1, 0.5f) : a0;   // ui-audit-ok: model (midpoint of a bipolar range)
-         dl->PathArcTo(c, R + tok::mixer_pot_gap, a0, a1, tok::mixer_pot_segments);
-         dl->PathStroke(Lo(tok::mixer_pot_lo_alpha_md), 0, tok::mixer_pot_stroke);
-         if (std::fabs(ang - from) > 0.01f)
-         {
-            dl->PathArcTo(c, R + tok::mixer_pot_gap, std::min(from, ang), std::max(from, ang), tok::mixer_pot_segments);
-            dl->PathStroke(col, 0, tok::mixer_pot_stroke);
-         }
-         dl->AddCircleFilled(ImVec2(c.x, c.y + tok::mixer_dot_y), R, Lo(tok::mixer_pot_lo_alpha_sm), tok::mixer_dot_segments_lg);        // drop shadow
-         dl->AddCircleFilled(c, R, DeskParts::Role(tok::desk_knurl), tok::mixer_dot_segments_lg);                                   // skirt
-         for (int i = 0; i < 24; i++)                                               // knurl
-         {
-            const float a = (float)i / tok::mixer_a_ratio * tok::mixer_pot_scale * IM_PI;
-            dl->AddLine(ImVec2(c.x + cosf(a) * (R - tok::mixer_pot_inset_lg), c.y + sinf(a) * (R - tok::mixer_pot_inset_lg)), ImVec2(c.x + cosf(a) * (R - tok::mixer_pot_inset_sm), c.y + sinf(a) * (R - tok::mixer_pot_inset_sm)),
-                        Hi(hovered || active ? tok::mixer_pot_hi_alpha_lg : tok::mixer_pot_hi_alpha_sm), tok::mixer_line_stroke_sm);
-         }
-         const float cr = R - 4.0f;
-         const ImU32 pot = tok::U32(tok::desk_pot);
-         dl->AddCircleFilled(c, cr, pot, tok::mixer_pot_segments);                                       // cap
-         dl->AddCircleFilled(ImVec2(c.x - 1.0f, c.y - tok::mixer_dot_y), cr - tok::mixer_dot_y, Tint(pot, tok::mixer_dot_alpha_sm), tok::mixer_pot_segments);
-         dl->AddCircleFilled(ImVec2(c.x - tok::mixer_dot_y, c.y - tok::mixer_pot_gap), cr - tok::space_1, Tint(pot, tok::mixer_dot_alpha_lg), tok::mixer_dot_segments_sm);
-         dl->AddCircle(c, cr, Lo(tok::mixer_pot_lo_alpha_lg), tok::mixer_pot_segments, 1.0f);
-         dl->AddLine(ImVec2(c.x + cosf(ang) * tok::mixer_pot_ratio, c.y + sinf(ang) * tok::mixer_pot_ratio), ImVec2(c.x + cosf(ang) * (cr - tok::mixer_pot_inset_sm), c.y + sinf(ang) * (cr - tok::mixer_pot_inset_sm)),
-                     col, tok::mixer_line_stroke_lg);
-         const float fs = UiType::Px(UiType::Size::Caption);
-         const float tw = ImGui::GetFont()->CalcTextSizeA(fs, FLT_MAX, 0.0f, tag).x;
-         dl->AddText(ImGui::GetFont(), fs, ImVec2(p.x + (cellW - tw) * 0.5f, p.y + kPotD + tok::space_0_75), Ink(tok::mixer_text_shade_md), tag);
-         return changed;
+         return DeskParts::Pot(id, v, lo, hi, bipolar, cellW, col, tag, &def, "Mixer strip");
       }
 
       // A desk key: a raised cap with an LED bar above the legend, lit when on. Returns true on click.
@@ -854,10 +802,9 @@ namespace app
       // The ladder meter takes the right-hand side. Drag follows the cap; double-click returns to 0 dB.
       void DeskFader(ImVec2 p, float w, float h, float* db, float level, ImU32 col)
       {
-         const float meterW = tok::mixer_meter_w, scaleW = tok::mixer_scale_w;
-         const float slotX = p.x + scaleW + (w - scaleW - meterW - tok::space_1) * 0.5f;
-         const float capW = tok::mixer_cap_w, capH = tok::mixer_cap_h;
-         const float top = p.y + capH * 0.5f, bottom = p.y + h - capH * 0.5f;
+         const float meterW = tok::mixer_meter_w;
+         const DeskParts::FaderTrack track = DeskParts::FaderTrackOf(p, w, h);
+         const float slotX = track.slotX, capW = track.capW, top = track.top, bottom = track.bottom;
          auto pos01 = [&](float d) { return std::clamp(ConsoleFaderTaper::ValueToPos(d, -60.0f, 12.0f), 0.0f, 1.0f); };
          ImGui::SetCursorScreenPos(ImVec2(slotX - capW * 0.5f, p.y));
          const float before = *db;
@@ -881,42 +828,12 @@ namespace app
             else
                HelpTip("%s", UiFmt::Tr(UiFmt::DbOffset(*db)).c);
          }
-         ImDrawList* dl = ImGui::GetWindowDrawList();
-         const float capY = bottom - pos01(*db) * (bottom - top);
-         // scale
          static const float kMarks[] = { 12.0f, 0.0f, -10.0f, -20.0f, -30.0f, -60.0f };
          static const char* kLabels[] = { "+12", "0", "10", "20", "30", "-60" };
-         const float fs = UiType::Px(UiType::Size::Caption);
+         float marks01[6];
          for (int i = 0; i < 6; i++)
-         {
-            const float y = bottom - pos01(kMarks[i]) * (bottom - top);
-            const bool zero = kMarks[i] == 0.0f;
-            dl->AddLine(ImVec2(p.x + scaleW - tok::space_1_25, y), ImVec2(p.x + scaleW - tok::space_0_25, y), Ink(zero ? tok::mixer_line_shade_lg : tok::mixer_line_shade_md), tok::mixer_desk_fader_stroke);
-            const float tw = ImGui::GetFont()->CalcTextSizeA(fs, FLT_MAX, 0.0f, kLabels[i]).x;
-            dl->AddText(ImGui::GetFont(), fs, ImVec2(p.x + scaleW - tok::mixer_desk_fader_gap - tw, y - fs * 0.5f), Ink(zero ? tok::mixer_text_shade_lg : tok::mixer_text_shade_sm), kLabels[i]);
-         }
-         // slot, with a colour fill below the cap
-         dl->AddRectFilled(ImVec2(slotX - tok::space_0_75, top - tok::space_1), ImVec2(slotX + tok::space_0_75, bottom + tok::space_1), Lo(tok::mixer_desk_fader_lo_alpha_lg), tok::mixer_desk_fader_radius);
-         dl->AddRect(ImVec2(slotX - tok::space_0_75, top - tok::space_1), ImVec2(slotX + tok::space_0_75, bottom + tok::space_1), Hi(tok::mixer_desk_fader_hi_alpha_xs), tok::mixer_desk_fader_radius);
-         dl->AddRectFilled(ImVec2(slotX - 1.0f, capY), ImVec2(slotX + 1.0f, bottom + tok::space_0_75), Tint(col, tok::mixer_fill_alpha_md, tok::mixer_fill_alpha_sm_u8), 1.0f);
-         const float y0 = bottom - pos01(0.0f) * (bottom - top);
-         dl->AddLine(ImVec2(slotX - tok::space_1_5, y0), ImVec2(slotX + tok::space_1_5, y0), Ink(tok::mixer_line_shade_sm), tok::mixer_desk_fader_stroke);
-         // cap
-         const ImVec2 a(slotX - capW * 0.5f, capY - capH * 0.5f), b(slotX + capW * 0.5f, capY + capH * 0.5f);
-         dl->AddRectFilled(ImVec2(a.x, a.y + tok::mixer_fill_y), ImVec2(b.x, b.y + tok::mixer_fill_y), Lo(tok::mixer_desk_fader_lo_alpha_sm), tok::mixer_desk_fader_radius);
-         const ImU32 metal = tok::U32(tok::desk_metal), capTop = Tint(metal, active ? tok::mixer_metal_alpha_lg : hovered ? tok::mixer_metal_alpha_sm : 1.0f);
-         dl->AddRectFilledMultiColor(a, b, capTop, capTop, Tint(metal, tok::mixer_fill_alpha_sm), Tint(metal, tok::mixer_fill_alpha_sm));
-         dl->AddRect(a, b, Lo(tok::mixer_desk_fader_lo_alpha_md), tok::mixer_desk_fader_radius, 0, tok::mixer_desk_fader_stroke);
-         dl->AddLine(ImVec2(a.x + tok::mixer_line_x, a.y + tok::mixer_line_x), ImVec2(b.x - tok::mixer_line_x, a.y + tok::mixer_line_x), Hi(tok::mixer_desk_fader_hi_alpha_md), tok::mixer_desk_fader_stroke);
-         for (int i = -2; i <= 2; i++) // grip ridges
-         {
-            const float gy = capY + (float)i * 3.0f + (i > 0 ? 1.5f : -1.5f) * 0.0f;
-            if (i == 0)
-               continue;
-            dl->AddLine(ImVec2(a.x + tok::space_0_75, gy), ImVec2(b.x - tok::space_0_75, gy), Lo(tok::mixer_desk_fader_lo_alpha_xs), tok::mixer_desk_fader_stroke);
-            dl->AddLine(ImVec2(a.x + tok::space_0_75, gy + tok::space_0_25), ImVec2(b.x - tok::space_0_75, gy + tok::space_0_25), Hi(tok::mixer_desk_fader_hi_alpha_sm), tok::mixer_desk_fader_stroke);
-         }
-         dl->AddLine(ImVec2(a.x + tok::space_0_5, capY), ImVec2(b.x - tok::space_0_5, capY), Hi(tok::mixer_desk_fader_hi_alpha_lg), tok::mixer_line_stroke_md);
+            marks01[i] = pos01(kMarks[i]);
+         DeskParts::Fader(ImGui::GetWindowDrawList(), p, track, pos01(*db), pos01(0.0f), marks01, kLabels, 6, 1, hovered, active, col);
          // meter
          ImGui::PushID("mtr");
          DeskParts::ConsoleMeter(p.x + w - meterW, p.y, meterW, h, level, true);
@@ -931,26 +848,14 @@ namespace app
       bool Scribble(ImDrawList* dl, ImVec2 p, float w, const char* name, int number, ImU32 col, bool dim, const StripRef* strip)
       {
          const ImVec2 q(p.x + w, p.y + kScribbleH);
-         dl->AddRectFilled(p, q, DeskParts::Role(tok::desk_scribble_bg), tok::mixer_scribble_radius);
-         dl->AddRectFilled(ImVec2(p.x + 1, p.y + 1), ImVec2(q.x - 1, p.y + tok::space_1_25), Tint(col, tok::mixer_fill_alpha_lg, tok::mixer_fill_alpha_lg_u8), tok::mixer_fill_radius, ImDrawFlags_RoundCornersTop);
-         dl->AddRect(p, q, Ink(tok::mixer_outline_shade_sm), tok::mixer_scribble_radius);
+         DeskParts::ScribbleBack(dl, p, q, col);
          ImGui::SetCursorScreenPos(p);
          bool clicked = UiInteract::Hit("##name", ImVec2(w, kScribbleH));
          const bool hovered = ImGui::IsItemHovered();
          if (strip != nullptr && StripNameActions(dl, p, w, name, *strip, clicked))
             clicked = false;
-         if (hovered)
-            dl->AddRect(p, q, Ink(tok::mixer_outline_shade_lg), tok::mixer_scribble_radius);
-         char num[16];
-         snprintf(num, sizeof(num), "%d", number);
-         const float nfs = UiType::Px(UiType::Size::Caption);
-         if (number > 0)
-            dl->AddText(ImGui::GetFont(), nfs, ImVec2(p.x + tok::space_1, p.y + tok::mixer_scribble_gap), Tint(col, app::IsThemeLight() ? tok::mixer_text_alpha_sm : tok::mixer_text_alpha_lg), num);
+         DeskParts::ScribbleFront(dl, p, q, name, number, col, dim, hovered);
          const ImVec2 ts = ImGui::CalcTextSize(name);
-         const float tx = p.x + std::max(4.0f, (w - ts.x) * 0.5f);
-         dl->PushClipRect(ImVec2(p.x + tok::space_0_75, p.y), ImVec2(q.x - tok::space_0_75, q.y), true);
-         dl->AddText(ImVec2(tx, p.y + tok::mixer_text_y), DeskParts::Role(tok::desk_scribble_text, dim ? tok::mixer_text_alpha_sm_u8 : tok::mixer_text_alpha_lg_u8), name);
-         dl->PopClipRect();
          if (hovered && ts.x > w - tok::space_2 && !ImGui::IsMouseDragging(ImGuiMouseButton_Left))
             HelpTip("%s", name);
          return clicked;

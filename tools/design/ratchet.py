@@ -113,7 +113,7 @@ CONTROLS = {
     "knobs": (r"ImGuiKnobs::|(?<![\w.>:])Draw\w+Knob\(|ImGui::Knob\w*\(", "ModWidgets knob (one Knob)"),
     "wires": (r"ed::Link\(", "none yet (Wire: one cable look)"),
     "meters": (r"\b\w*Meter\(", "AudioViz meter"),
-    "faders": (r"\b(?:Draw)?\w*Fader\((?!.*VFader)", "VFader"),
+    "faders": (r"(?<!DeskParts::)\b(?:Draw)?\w*Fader\((?!.*VFader)", "VFader or DeskParts::Fader"),
 }
 for _n, (_rx, _part) in CONTROLS.items():
     LINTS["ctl_" + _n] = (re.compile(_rx), KIT | SELFTEST, ("src/app",), f"use {_part}")

@@ -13,7 +13,7 @@ Rule: one job, one kit part, one look. Done = the ratchet's stored counts reach 
 | B2 | Style colour pushes (text tone etc. → `Ui::PushTextTone`) | 79 | 56 | 0 |
 | B2 | Style var pushes (pads, gaps, border → `Ui::Push*`) | 69 | 16 | 0 |
 | B2 | Local helper definitions | 26 | 20 | 0 |
-| B3 | Hand shapes / hand text: tag content vs chrome | 443 / 138 | 152 / 59 (297 content regions) | chrome 0 |
+| B3 | Hand shapes / hand text: tag content vs chrome | 443 / 138 | 129 / 55 (297 content regions) | chrome 0 |
 | B4 | Disabled look, one menu order, one key table | 153 disabled | 153 | 0, goldens adopted |
 
 ## B1 duplicate map (one job → one part)
@@ -54,5 +54,12 @@ Allowed exceptions: the debug-only Style Editor (`StageFloating.cpp`, `#ifndef N
   now sit on the ladder (each moved at most 2%; hairlines 8% -> the 16% divider). Video badges, the text-selection
   highlight and composer tints are tagged content. 34 chat tokens left unused were removed from surfaces.json.
   Before/after chat shots at plan end (no build until then).
-- Next: MixerPanel 33, PerfPanel 32, View2DLayers 25, ArrangeSessionGrid 19, ArrangePanel 16.
+- MixerPanel 33 -> 6: its private pot copy is gone (one `DeskParts::Pot`, now with an optional double-click reset;
+  the Drum panel's pot caption moves to the Caption type step). The fader and scribble strip draw through new
+  `DeskParts::Fader` / `FaderTrackOf` / `ScribbleBack` / `ScribbleFront`; taper, tips, undo and rename stay in the
+  panel. The fader lint accepts `DeskParts::Fader`. 24 tokens left unused were dropped with the new
+  `tools/design/drop_tokens.py`.
+- Left in MixerPanel: 6 calls in the insert-chip code (`DrawInserts`, `DrawInsertChip`), unused since the desk look.
+  Delete or bring back: owner's call.
+- Next: PerfPanel 32, View2DLayers 25, ArrangeSessionGrid 19, ArrangePanel 16.
 

@@ -1263,24 +1263,18 @@
    "fill_radius": "{radius.cell}",
    "insert_chip_radius": "{radius.chip}",
    "line_stroke_md": "{stroke.emphasis}",
-   "line_stroke_sm": "{stroke.rule}",
    "ph_inset": "{gap.hair}",
-   "pot_inset_lg": "{gap.tight}",
-   "pot_stroke": "{stroke.bold}",
    "scribble_radius": "{radius.chip}",
    "text_alpha_sm": "{opacity.70}",
    "desk_fader_gap": "{gap.panel}",
    "insert_chip_gap": "{gap.section}",
-   "pot_gap": "{gap.tight}",
    "scribble_gap": "{gap.panel}",
    "insert_chip_hit_x": "{hit.target}",
-   "line_stroke_lg": "{stroke.emphasis}",
    "fill_alpha_sm": "{opacity.60}",
    "own_size": {
     "cap_h": 17.0,
     "cap_w": 24.0,
     "content_max_w": 92.0,
-    "dot_y": 1.5,
     "fill_y": 2.5,
     "free_canvas_spot_span": 420.0,
     "insert_chip_r": 2.5,
@@ -1308,11 +1302,6 @@
     "x_span": 320.0
    },
    "ratio": {
-    "a0_ratio": 0.75,
-    "a1_ratio": 2.25,
-    "a_ratio": 24.0,
-    "dot_alpha_lg": 1.6,
-    "dot_alpha_sm": 1.4,
     "empty_ratio": 0.6,
     "insert_scale": 60.0,
     "master_ratio": 2.0,
@@ -1320,9 +1309,6 @@
     "metal_alpha_sm": 1.068,
     "name_w_ratio": 2.0,
     "panel_insert_add_ratio": 200.0,
-    "pot_inset_sm": 0.5,
-    "pot_ratio": 2.0,
-    "pot_scale": 2.0,
     "strip_fader_h_ratio": 2.0,
     "strip_ratio": 2.0,
     "text_alpha_lg": 1.25,
@@ -3834,11 +3820,6 @@
    "fill_alpha_sm_u8": "{opacity8.80}",
    "master_hi_alpha_lg": "{opacity8.40}",
    "master_hi_alpha_sm": "{opacity8.12}",
-   "pot_hi_alpha_lg": "{opacity8.30}",
-   "pot_hi_alpha_sm": "{opacity8.16}",
-   "pot_lo_alpha_lg": "{opacity8.70}",
-   "pot_lo_alpha_md": "{opacity8.60}",
-   "pot_lo_alpha_sm": "{opacity8.50}",
    "text_alpha_sm_u8": "{opacity8.40}",
    "own_size": {
     "line_shade_lg": 200,
@@ -3847,16 +3828,12 @@
     "outline_shade_lg": 70,
     "outline_shade_sm": 34,
     "text_shade_lg": 210,
-    "text_shade_md": 140,
     "text_shade_sm": 120
    },
    "limit": {
     "col_x_period": 2,
-    "dot_segments_lg": 28,
-    "dot_segments_sm": 20,
     "insert_chip_segments": 8,
-    "insert_rows": 3,
-    "pot_segments": 24
+    "insert_rows": 3
    }
   },
   "mod": {

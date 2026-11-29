@@ -22,7 +22,6 @@
   "src/app/graph/PatchLoad.cpp": 2,
   "src/app/graph/Wiring.cpp": 1,
   "src/app/panels/ArrangeSessionGrid.cpp": 2,
-  "src/app/panels/MixerPanel.cpp": 1,
   "src/app/panels/PerfPanel.cpp": 1,
   "src/app/ui/design/components/DeskParts.h": 1
  },
@@ -166,7 +165,7 @@
    "src/app/panels/FindOverlay.cpp": 1,
    "src/app/panels/HistoryPanel.cpp": 2,
    "src/app/panels/LibraryPanels.cpp": 1,
-   "src/app/panels/MixerPanel.cpp": 27,
+   "src/app/panels/MixerPanel.cpp": 4,
    "src/app/panels/ModMatrixPanel.cpp": 1,
    "src/app/panels/PerfPanel.cpp": 27,
    "src/app/panels/PianoRollPanel.cpp": 2,
@@ -194,7 +193,7 @@
    "src/app/panels/DrumPanel.cpp": 2,
    "src/app/panels/HistoryPanel.cpp": 1,
    "src/app/panels/LibraryPanels.cpp": 1,
-   "src/app/panels/MixerPanel.cpp": 6,
+   "src/app/panels/MixerPanel.cpp": 2,
    "src/app/panels/PerfPanel.cpp": 5,
    "src/app/panels/PianoRollPanel.cpp": 3,
    "src/app/panels/SampleStudioPanel.cpp": 1,
@@ -339,7 +338,7 @@
  "audit": {
   "param_range": 2
  },
- "audit_ok": 223,
+ "audit_ok": 222,
  "layout_call": {
   "src/app/frame/StageFloating.cpp": 2,
   "src/app/frame/StageMenuBar.cpp": 1,
