@@ -33017,6 +33017,9 @@ void View2DTestRich(int what)
       doc->Commit();
       SelectOnly(id);
       sTab = 1;
+      // The style lists live in their gear windows (GearCard): open both so their rows (and menus) draw.
+      for (const char* slot : { "parastyles", "charstyles" })
+         SettingsWindow::Opens()["v2dlay/" + std::to_string(sDocUid) + "/" + slot] = true;
       return;
    }
    if (what == 2)
