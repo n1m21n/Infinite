@@ -24,6 +24,7 @@
 #include "app/ui/design/components/GlyphToggle.h"
 #include "app/ui/design/components/MenuParts.h"
 #include "app/ui/design/components/Switch.h"
+#include "app/ui/design/components/Surface.h"
 #include "core/CategoryColors.h"
 #include "core/CliSetup.h"
 #include "core/GraphNode.h"
@@ -547,11 +548,11 @@ namespace app
          {
             // No mark: its first letter on a neutral tile, the icon tile's shape.
             const ImVec2 a(std::round(c.x - r), std::round(c.y - r)), b(a.x + std::round(r * tok::chat_thumb_strum_frames), a.y + std::round(r * tok::chat_thumb_strum_frames));
-            dl->AddRectFilled(a, b, TextTint(tok::chat_avatar_fill_shade), std::min(tok::radius_control, r * 0.5f));
+            Surface::Well(dl, a, b, Surface::Tone::Row, std::min(tok::radius_control, r * 0.5f));
             const char name[2] = { (char)std::toupper((unsigned char)AgentName(id)[0]), 0 };
             UiType::Scope cap(UiType::Size::Caption, UiType::Weight::Semibold);
             const ImVec2 ts = ImGui::CalcTextSize(name);
-            dl->AddText(ImVec2(std::floor(c.x - ts.x * 0.5f), std::floor(c.y - ts.y * 0.5f)), AgentTint(id), name);
+            Surface::Text(dl, ImVec2(std::floor(c.x - ts.x * 0.5f), std::floor(c.y - ts.y * 0.5f)), AgentTint(id), name);
          }
       }
 
@@ -1779,7 +1780,7 @@ namespace app
          const ImVec2 at = ImGui::GetCursorScreenPos();
          const float inset = tok::radius_control * tok::chat_inset_ratio;  // the composer's corner: the tray meets its straight edge
          const ImVec2 t0(at.x + inset, at.y), t1(at.x + width - inset, at.y + QueueHeight());
-         dl->AddRectFilled(t0, t1, TextTint(tok::chat_queue_fill_shade_sm), tok::radius_control * tok::chat_queue_ratio, ImDrawFlags_RoundCornersTop);
+         Surface::Well(dl, t0, t1, Surface::Tone::Band, tok::radius_control * tok::chat_queue_ratio, ImDrawFlags_RoundCornersTop);
          {  // open outline (no bottom edge: the tray sits on the composer)
             const float r = tok::radius_control * tok::chat_r_ratio;
             const ImVec2 a(t0.x + tok::px_align, t0.y + tok::px_align), b(t1.x - tok::px_align, t1.y);
@@ -1812,7 +1813,7 @@ namespace app
                drop = (int)i;
             const float cy = std::floor(p.y + kQueueRowH * 0.5f);
             if (hot)
-               dl->AddRectFilled(ImVec2(p.x + tok::space_0_75, p.y), ImVec2(p.x + rowW - tok::space_0_75, p.y + kQueueRowH), TextTint(tok::chat_queue_fill_shade_lg), tok::radius_control);
+               Surface::Well(dl, ImVec2(p.x + tok::space_0_75, p.y), ImVec2(p.x + rowW - tok::space_0_75, p.y + kQueueRowH), Surface::Tone::Rest);
             glyph::Draw(dl, ImVec2(leftC, cy), tok::icon_control, Dim(), IconsInfinite::History);
             const float tx = leftC + tok::chat_tx_gap + tok::space_2, ty = cy - ImGui::GetFontSize() * 0.5f;
             std::string one = sQueue[i].text.substr(0, sQueue[i].text.find('\n'));
@@ -2631,9 +2632,9 @@ namespace app
          const bool folderHot = ImGui::IsItemHovered() && exists;
          ImGui::PopID();
 
-         dl->AddRectFilled(at, ImVec2(at.x + width, at.y + cardH), TextTint(hot ? tok::chat_audio_fill_shade_md : tok::chat_audio_fill_shade_sm), tok::radius_control * tok::chat_audio_ratio);
-         dl->AddRect(at, ImVec2(at.x + width, at.y + cardH), TextTint(tok::chat_audio_fill_shade_md), tok::radius_control * tok::chat_audio_ratio);
-         dl->AddCircleFilled(bc, btn * 0.5f, exists ? WithAlpha(accent, hot ? tok::chat_dot_alpha_lg : tok::chat_dot_alpha_md) : TextTint(tok::chat_audio_fill_shade_md), tok::chat_audio_segments);
+         Surface::Well(dl, at, ImVec2(at.x + width, at.y + cardH), Surface::Lift(hot, Surface::Tone::Rest, Surface::Tone::Row), tok::radius_control * tok::chat_audio_ratio);
+         Surface::Edge(dl, at, ImVec2(at.x + width, at.y + cardH), false, tok::radius_control * tok::chat_audio_ratio);
+         Surface::Dot(dl, bc, btn * 0.5f, exists ? WithAlpha(accent, hot ? tok::chat_dot_alpha_lg : tok::chat_dot_alpha_md) : Surface::Ink(Surface::Tone::Row));
          const ImU32 onAccent = IM_COL32_WHITE;  // as on Send
          if (playing)
             glyph::DrawPlayerPause(dl, bc, btn * 0.36f, onAccent);
@@ -2657,7 +2658,7 @@ namespace app
          const float nameY = at.y + tok::space_2;
          ImGui::RenderTextEllipsis(dl, ImVec2(x0, nameY), ImVec2(x1, nameY + fs), x1, shown.c_str(), nullptr, nullptr);
          if (dur[0])
-            dl->AddText(ImVec2(samplerX - tok::space_2 - durW, at.y + (cardH - fs) * 0.5f), Dim(), dur);
+            Surface::Text(dl, ImVec2(samplerX - tok::space_2 - durW, at.y + (cardH - fs) * 0.5f), Dim(), dur);
 
          // Waveform under the name: played part in the accent, the rest dim.
          const float wy0 = nameY + fs + 5.0f, wy1 = at.y + cardH - tok::space_2;
@@ -2685,13 +2686,13 @@ namespace app
 
          const ImVec2 fc(folderX + folder * 0.5f, at.y + cardH * 0.5f);
          if (folderHot)
-            dl->AddRectFilled(ImVec2(folderX, fc.y - folder * 0.5f), ImVec2(folderX + folder, fc.y + folder * 0.5f), TextTint(tok::chat_audio_fill_shade_md), tok::radius_control);
+            Surface::Well(dl, ImVec2(folderX, fc.y - folder * 0.5f), ImVec2(folderX + folder, fc.y + folder * 0.5f), Surface::Tone::Row);
          glyph::Draw(dl, fc, tok::icon_control, folderHot ? text : Dim(), IconsInfinite::Folder);
          if (folderHot)
             Tip::Show("%s", T("Show in folder"));
          const ImVec2 sc(samplerX + folder * 0.5f, at.y + cardH * 0.5f);
          if (samplerHot)
-            dl->AddRectFilled(ImVec2(samplerX, sc.y - folder * 0.5f), ImVec2(samplerX + folder, sc.y + folder * 0.5f), TextTint(tok::chat_audio_fill_shade_md), tok::radius_control);
+            Surface::Well(dl, ImVec2(samplerX, sc.y - folder * 0.5f), ImVec2(samplerX + folder, sc.y + folder * 0.5f), Surface::Tone::Row);
          glyph::Draw(dl, sc, tok::icon_control, samplerHot ? text : Dim(), IconsInfinite::Waveform);
          if (samplerHot)
             Tip::Show("%s", T("Open in a Sampler"));
@@ -2752,7 +2753,7 @@ namespace app
          const bool clicked = UiInteract::Hit("##reveal", ImVec2(sz.x, sz.y + tok::space_0_5));
          ImGui::PopID();
          const bool hot = ImGui::IsItemHovered();
-         ImGui::GetWindowDrawList()->AddText(at, hot ? ImGui::GetColorU32(ImGuiCol_Text) : Dim(), label);
+         Surface::Text(ImGui::GetWindowDrawList(), at, hot ? ImGui::GetColorU32(ImGuiCol_Text) : Dim(), label);
          if (hot)
             ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
          if (clicked)
@@ -2770,7 +2771,7 @@ namespace app
          const bool clicked = UiInteract::Hit("##file", ImVec2(width, rowH)) && exists;
          ImGui::PopID();
          ImDrawList* dl = ImGui::GetWindowDrawList();
-         dl->AddRectFilled(at, ImVec2(at.x + width, at.y + rowH), TextTint(ImGui::IsItemHovered() ? tok::chat_file_fill_shade_lg : tok::chat_file_fill_shade_sm), tok::radius_control);
+         Surface::Well(dl, at, ImVec2(at.x + width, at.y + rowH), Surface::Lift(ImGui::IsItemHovered(), Surface::Tone::Rest, Surface::Tone::Row));
          glyph::Draw(dl, ImVec2(at.x + rowH * 0.5f, at.y + rowH * 0.5f), tok::icon_control, Dim(), IconsInfinite::Library);
          const std::string name = std::filesystem::path(path).filename().string();
          const std::string shown = exists ? name : name + "  " + T("(missing)");
@@ -2780,7 +2781,7 @@ namespace app
          {
             const char* hint = T("Show in folder");
             const float w = ImGui::CalcTextSize(hint).x;
-            dl->AddText(ImVec2(right - w, ty), Dim(), hint);
+            Surface::Text(dl, ImVec2(right - w, ty), Dim(), hint);
             right -= w + tok::space_3;
          }
          ImGui::RenderTextEllipsis(dl, ImVec2(at.x + rowH, ty), ImVec2(right, ty + ImGui::GetFontSize()), right, shown.c_str(), nullptr, nullptr);
@@ -2814,7 +2815,7 @@ namespace app
          const ImVec2 at = ImGui::GetCursorScreenPos();
          Thumb::Image((ImTextureID)(intptr_t)FrameOf(*t), ImVec2(w * s, h * s));
          const bool hot = ImGui::IsItemHovered();
-         ImGui::GetWindowDrawList()->AddRect(at, ImVec2(at.x + w * s, at.y + h * s), TextTint(hot ? tok::chat_outline_shade_lg : tok::chat_outline_shade_sm), tok::radius_control);
+         Surface::Edge(ImGui::GetWindowDrawList(), at, ImVec2(at.x + w * s, at.y + h * s), hot);
          if (hot)
             ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
          if (ImGui::IsItemClicked())
@@ -2953,9 +2954,10 @@ namespace app
          ImDrawList* dl = ImGui::GetWindowDrawList();
          // Frames come row-flipped for GL: draw them with v running bottom to top.
          Thumb::AddRounded(dl, (ImTextureID)(intptr_t)v->tex, at, end, ImVec2(0, 1), ImVec2(1, 0), IM_COL32_WHITE, tok::radius_control);
-         dl->AddRect(at, end, TextTint(hot ? tok::chat_outline_shade_lg : tok::chat_outline_shade_sm), tok::radius_control);
+         Surface::Edge(dl, at, end, hot);
          const bool playing = v->handle != nullptr;
          const ImVec2 c(std::floor((at.x + end.x) * 0.5f), std::floor((at.y + end.y) * 0.5f));
+         // ui-content-begin: chat video: play badge, length pill and progress over the frame
          const ImU32 shade = WithAlpha(IM_COL32_BLACK, tok::chat_shade_alpha);
          if (!playing || hot)
          {
@@ -2978,6 +2980,7 @@ namespace app
             const float u = (float)(std::fmod(ImGui::GetTime() - v->started, v->seconds) / v->seconds);
             dl->AddRectFilled(ImVec2(at.x + 1.0f, end.y - tok::space_0_75), ImVec2(at.x + 1.0f + (sz.x - tok::space_0_5) * u, end.y - 1.0f), ImGui::GetColorU32(AccentEmphasisSelected()));
          }
+         // ui-content-end
          if (hot)
             ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
          if (clicked)
@@ -3049,12 +3052,12 @@ namespace app
          if (hot)
             Tip::Show("%s", on ? T("Close code") : T("Open code"));
          ImDrawList* dl = ImGui::GetWindowDrawList();
-         dl->AddRectFilled(p, ImVec2(p.x + sz.x, p.y + sz.y), TextTint(hot ? tok::chat_code_chip_fill_shade_lg : tok::chat_code_chip_fill_shade_sm), tok::radius_control);
+         Surface::Well(dl, p, ImVec2(p.x + sz.x, p.y + sz.y), Surface::Lift(hot));
          if (on)
-            dl->AddRect(p, ImVec2(p.x + sz.x, p.y + sz.y), ImGui::GetColorU32(AccentEmphasisSelected()), tok::radius_control);
+            Surface::AccentEdge(dl, p, ImVec2(p.x + sz.x, p.y + sz.y));
          const ImU32 fg = on ? ImGui::GetColorU32(AccentEmphasisSelected()) : (hot ? ImGui::GetColorU32(ImGuiCol_Text) : Dim());
          glyph::Draw(dl, ImVec2(p.x + pad + icon * 0.5f, p.y + sz.y * 0.5f), icon, fg, IconsInfinite::Code);
-         dl->AddText(ImVec2(p.x + pad + icon + tok::space_1_5, std::round(p.y + (sz.y - ImGui::GetFontSize()) * 0.5f)), fg, label);
+         Surface::Text(dl, ImVec2(p.x + pad + icon + tok::space_1_5, std::round(p.y + (sz.y - ImGui::GetFontSize()) * 0.5f)), fg, label);
       }
 
       // Long code in a reply folds to the chip; a short snippet stays inline, in the monospace face.
@@ -3328,8 +3331,8 @@ namespace app
                const float ty = y0 + diameter + tok::space_2;
                const float nw = ImGui::CalcTextSize(name.c_str()).x;
                const float vw = ImGui::CalcTextSize(val).x;
-               dl->AddText(ImVec2(std::round(x0 + (cellW - nw) * 0.5f), ty), Dim(), name.c_str());
-               dl->AddText(ImVec2(std::round(x0 + (cellW - vw) * 0.5f), ty + lineH), ImGui::GetColorU32(ImGuiCol_Text), val);
+               Surface::Text(dl, ImVec2(std::round(x0 + (cellW - nw) * 0.5f), ty), Dim(), name.c_str());
+               Surface::Text(dl, ImVec2(std::round(x0 + (cellW - vw) * 0.5f), ty + lineH), ImGui::GetColorU32(ImGuiCol_Text), val);
             }
             const int rows = (k + perRow - 1) / perRow;
             ImGui::SetCursorScreenPos(o);
@@ -3355,7 +3358,7 @@ namespace app
             const float headH = ChipButton::Height();
             const ImU32 accent = e.undone ? Dim() : (e.ok ? ImGui::GetColorU32(AccentEmphasisSelected()) : Red());
             glyph::Draw(dl, ImVec2(h.x + tok::space_1_5, h.y + headH * 0.5f), tok::icon_control, accent, IconsInfinite::Bolt);
-            dl->AddText(ImVec2(h.x + tok::space_4, std::round(h.y + (headH - ImGui::GetFontSize()) * 0.5f)), Dim(), e.undone ? T("Undone") : (e.ok ? T("Changed") : T("Did not run")));
+            Surface::Text(dl, ImVec2(h.x + tok::space_4, std::round(h.y + (headH - ImGui::GetFontSize()) * 0.5f)), Dim(), e.undone ? T("Undone") : (e.ok ? T("Changed") : T("Did not run")));
             Ui::Claim(ImVec2(inner, headH + tok::space_1));
          }
          const ImU32 col = e.undone ? Dim() : ImGui::GetColorU32(ImGuiCol_Text);
@@ -3440,7 +3443,7 @@ namespace app
             ImGui::PopID();
          }
          dl->ChannelsSetCurrent(0);
-         dl->AddRectFilled(at, ImVec2(at.x + width, at.y + h), TextTint(tok::chat_change_fill_shade), tok::radius_control);
+         Surface::Well(dl, at, ImVec2(at.x + width, at.y + h), Surface::Tone::Rest);
          dl->ChannelsMerge();
          ImGui::SetCursorScreenPos(at);
          Ui::Claim(ImVec2(width, h));
@@ -3480,7 +3483,7 @@ namespace app
             DrawAvatar(dl, ImVec2(tx + tok::space_2, cy), tok::chat_avatar_r_sm, e.agent);
             tx += 22.0f;
             const char* name = AgentName(e.agent);
-            dl->AddText(ImVec2(tx, at.y + (rowH - ImGui::GetFontSize()) * 0.5f), AgentTint(e.agent), name);
+            Surface::Text(dl, ImVec2(tx, at.y + (rowH - ImGui::GetFontSize()) * 0.5f), AgentTint(e.agent), name);
             tx += ImGui::CalcTextSize(name).x;
             label = "  ·  ";
          }
@@ -3501,12 +3504,12 @@ namespace app
             std::snprintf(count, sizeof count, v.rows.size() == 1 ? T("%d step") : T("%d steps"), (int)v.rows.size());
          label += count;
          const float ty = at.y + (rowH - ImGui::GetFontSize()) * 0.5f;
-         dl->AddText(ImVec2(tx, ty), dim, label.c_str());
+         Surface::Text(dl, ImVec2(tx, ty), dim, label.c_str());
          if (!running && v.failed > 0)
          {
             char failed[48];
             std::snprintf(failed, sizeof failed, "  ·  %s", v.failed == 1 ? T("1 failed") : (std::to_string(v.failed) + " " + T("failed")).c_str());
-            dl->AddText(ImVec2(tx + ImGui::CalcTextSize(label.c_str()).x, ty), Red(), failed);
+            Surface::Text(dl, ImVec2(tx + ImGui::CalcTextSize(label.c_str()).x, ty), Red(), failed);
          }
          ImGui::SetCursorScreenPos(ImVec2(at.x, at.y + rowH));
          UiType::Scope sub(UiType::Size::Body);
@@ -3577,7 +3580,7 @@ namespace app
             dl->ChannelsSetCurrent(1);
             const float h = DrawFlow(segs, ImVec2(box.x + tok::space_2, box.y + tok::space_1 + 1.0f), w - tok::chat_user_ratio * tok::space_2, id, ImGui::GetColorU32(ImGuiCol_Text));
             dl->ChannelsSetCurrent(0);
-            dl->AddRectFilled(box, ImVec2(box.x + w, box.y + h + tok::chat_user_ratio * tok::space_1 + tok::space_0_5), TextTint(tok::chat_user_fill_shade), tok::radius_control);
+            Surface::Well(dl, box, ImVec2(box.x + w, box.y + h + tok::chat_user_ratio * tok::space_1 + tok::space_0_5), Surface::Tone::Row);
             dl->ChannelsMerge();
             y += h + tok::chat_y_ratio * tok::space_1 + tok::space_0_5;
          }
@@ -3592,8 +3595,8 @@ namespace app
                x = origin.x + width, y += tok::chat_y;
             x -= w;
             const ImVec2 p(x, y + tok::space_0_75);
-            dl->AddRect(p, ImVec2(p.x + w, p.y + tok::chat_user_gap), TextTint(tok::chat_outline_shade_md), tok::radius_control);
-            dl->AddText(ImVec2(p.x + tok::space_2, p.y + (tok::chat_user_inset - ImGui::GetFontSize()) * 0.5f), TextTint(tok::chat_text_shade_sm), name.c_str());
+            Surface::Edge(dl, p, ImVec2(p.x + w, p.y + tok::chat_user_gap), true);
+            Surface::Text(dl, ImVec2(p.x + tok::space_2, p.y + (tok::chat_user_inset - ImGui::GetFontSize()) * 0.5f), TextTint(tok::chat_text_shade_sm), name.c_str());
             x -= tok::space_1;
          }
          if (!e.files.empty())
@@ -3606,8 +3609,8 @@ namespace app
       void GlassCard(ImVec2 at, float width, float height)
       {
          ImDrawList* dl = ImGui::GetWindowDrawList();
-         dl->AddRectFilled(at, ImVec2(at.x + width, at.y + height), TextTint(tok::chat_glass_card_fill_shade), tok::radius_control + tok::space_1);
-         dl->AddRect(at, ImVec2(at.x + width, at.y + height), TextTint(tok::chat_outline_shade_xs), tok::radius_control + tok::space_1, 0, tok::chat_glass_card_stroke);
+         Surface::Well(dl, at, ImVec2(at.x + width, at.y + height), Surface::Tone::Band, tok::radius_control + tok::space_1);
+         Surface::Edge(dl, at, ImVec2(at.x + width, at.y + height), false, tok::radius_control + tok::space_1);
       }
 
       // ── First run (docs/CHAT.md, First run) ─────────────────────────────────
@@ -3649,7 +3652,7 @@ namespace app
          const ImVec2 p(c.x + indent, ImGui::GetCursorScreenPos().y);
          const float w = c.inner - indent;
          const ImVec2 sz = ImGui::CalcTextSize(text.c_str(), nullptr, false, w);
-         ImGui::GetWindowDrawList()->AddText(nullptr, 0.0f, p, col, text.c_str(), nullptr, w);
+         Surface::Text(ImGui::GetWindowDrawList(), nullptr, 0.0f, p, col, text.c_str(), nullptr, w);
          ImGui::SetCursorScreenPos(p);
          Ui::Claim(ImVec2(w, sz.y));
       }
@@ -3706,8 +3709,7 @@ namespace app
          const float r = size * tok::chat_step_row_scale;
          const bool light = Light();
          if (state == S::kOk || state == S::kSkipped)
-            dl->AddPolyline(std::array<ImVec2, tok::chat_line_num_points>{ ImVec2(m.x - r, m.y), ImVec2(m.x - r * tok::chat_step_row_ratio, m.y + r * tok::chat_step_row_y), ImVec2(m.x + r, m.y - r * tok::chat_line_x) }.data(), tok::chat_line_polyline_lg,
-                            tok::U32(tok::action_go, light), 0, tok::chat_line_polyline_sm);
+            Surface::Tick(dl, m, r, tok::U32(tok::action_go, light), tok::chat_line_polyline_sm);
          else if (state == S::kFailed)
             glyph::Draw(dl, m, size, Red(), IconsInfinite::Error);
          else if (state == S::kRunning)
@@ -3716,9 +3718,9 @@ namespace app
             BusyLine::Spinner();
          }
          else
-            dl->AddLine(ImVec2(m.x - r * tok::chat_line_x, m.y), ImVec2(m.x + r * tok::chat_line_x, m.y), Dim(), tok::chat_step_row_stroke);
+            Surface::Dash(dl, m, r * tok::chat_line_x, Dim(), tok::chat_step_row_stroke);
          const bool done = state == S::kOk || state == S::kSkipped;
-         dl->AddText(ImVec2(p.x + size + tok::space_2, p.y + (rowH - ImGui::GetFontSize()) * 0.5f),
+         Surface::Text(dl, ImVec2(p.x + size + tok::space_2, p.y + (rowH - ImGui::GetFontSize()) * 0.5f),
                      state == S::kPending ? Dim() : (done ? TextTint(tok::chat_step_row_shade) : ImGui::GetColorU32(ImGuiCol_Text)), label.c_str());
          ImGui::SetCursorScreenPos(p);
          Ui::Claim(ImVec2(c.inner, rowH));
@@ -3824,14 +3826,14 @@ namespace app
             if (click)
                o.pick = a.id;
             if (on || hot)
-               dl->AddRectFilled(p, ImVec2(p.x + w, p.y + rowH), TextTint(on ? tok::chat_pick_card_fill_shade : tok::alpha_card), tok::radius_control);
+               Surface::Well(dl, p, ImVec2(p.x + w, p.y + rowH), on ? Surface::Tone::Row : Surface::Tone::Rest);
             DrawAvatar(dl, ImVec2(c.x + tok::chat_pick_card_gap, p.y + rowH * 0.5f), tok::chat_avatar_r_lg, a.id);
             const float ty = p.y + (rowH - ImGui::GetFontSize()) * 0.5f;
-            dl->AddText(ImVec2(c.x + tok::chat_text_x_lg, ty), usable ? ImGui::GetColorU32(ImGuiCol_Text) : Dim(), a.name);
+            Surface::Text(dl, ImVec2(c.x + tok::chat_text_x_lg, ty), usable ? ImGui::GetColorU32(ImGuiCol_Text) : Dim(), a.name);
             {
                // What the account needs, or why this row cannot be used here.
                const std::string tag = usable ? chat::PlanTag(a.id) : std::string(T("Needs a browser"));
-               dl->AddText(ImVec2(c.x + c.inner - ImGui::CalcTextSize(tag.c_str()).x, ty), Dim(), tag.c_str());
+               Surface::Text(dl, ImVec2(c.x + c.inner - ImGui::CalcTextSize(tag.c_str()).x, ty), Dim(), tag.c_str());
             }
             ImGui::SetCursorScreenPos(ImVec2(c.x, p.y + rowH + tok::space_0_5));
             Ui::Claim(ImVec2(tok::chat_spacer_w, 0.0f));
@@ -4045,7 +4047,7 @@ namespace app
          {
             UiType::Scope s(UiType::Size::Body, UiType::Weight::Medium);
             const ImVec2 ts = ImGui::CalcTextSize(hello);
-            ImGui::GetWindowDrawList()->AddText(ImVec2(mn.x + (ImGui::GetWindowWidth() - ts.x) * 0.5f, mn.y + h * tok::chat_empty_ratio), TextTint(tok::chat_text_shade_lg), hello);
+            Surface::Text(ImGui::GetWindowDrawList(), ImVec2(mn.x + (ImGui::GetWindowWidth() - ts.x) * 0.5f, mn.y + h * tok::chat_empty_ratio), TextTint(tok::chat_text_shade_lg), hello);
          }
          // Later: each fills the composer, nothing is sent until Enter. First time: each is sent at once.
          const char* ideas[3] = { T("Add a Noise and wire it to the output"), T("Make the colours drift slowly"), T("Explain this patch") };
@@ -4221,7 +4223,9 @@ namespace app
                      x1 = n.min.x;
                }
                if (x1 > x0)
+                  // ui-content-begin: chat transcript: the text selection highlight
                   dl->AddRectFilled(ImVec2(x0, p.min.y + 1.0f), ImVec2(x1, p.max.y - 1.0f), col);
+                  // ui-content-end
             }
             if (!sSelDrag)
             {
@@ -4234,8 +4238,7 @@ namespace app
                   at.y = lp.min.y - h - tok::chat_y_ratio * pad - tok::space_1;
                at.x = std::clamp(at.x, win->InnerRect.Min.x, win->InnerRect.Max.x - w);
                const ImVec2 bg1(at.x + w, at.y + h + tok::chat_selection_ratio * pad);
-               dl->AddRectFilled(at, bg1, ImGui::GetColorU32(ImGuiCol_PopupBg), tok::radius_control + pad);
-               dl->AddRect(at, bg1, ImGui::GetColorU32(ImGuiCol_Border), tok::radius_control + pad);
+               Surface::Popup(dl, at, bg1, tok::radius_control + pad);
                // Hit-tested by hand, not ImGui items: while the composer holds focus ImGui hovers nothing else,
                // and the press would fall through to the words and start a new selection.
                const float cw = ImGui::CalcTextSize(T("Copy")).x + tok::chat_cw_ratio * tok::space_2;
@@ -4248,10 +4251,10 @@ namespace app
                   const ImRect& r = k == 0 ? copyR : replyR;
                   const bool hov = r.Contains(m);
                   const ImVec4 t = ImGui::GetStyleColorVec4(ImGuiCol_Text);
-                  dl->AddRectFilled(r.Min, r.Max, ImGui::GetColorU32(ImVec4(t.x, t.y, t.z, hov ? tok::chat_selection_y_md : tok::chat_selection_y_sm)), tok::radius_control);
+                  Surface::Well(dl, r.Min, r.Max, Surface::Lift(hov));
                   const char* label = k == 0 ? T("Copy") : T("Reply");
                   const ImVec2 ts = ImGui::CalcTextSize(label);
-                  dl->AddText(ImVec2(std::round(r.Min.x + (r.GetWidth() - ts.x) * 0.5f), std::round(r.Min.y + (h - ts.y) * 0.5f)),
+                  Surface::Text(dl, ImVec2(std::round(r.Min.x + (r.GetWidth() - ts.x) * 0.5f), std::round(r.Min.y + (h - ts.y) * 0.5f)),
                               ImGui::GetColorU32(ImVec4(t.x, t.y, t.z, hov ? 1.0f : tok::chat_selection_y_lg)), label);
                   if (hov && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
                      sPillPress = k + 1;
@@ -4434,7 +4437,7 @@ namespace app
             }
             char buf[64];
             std::snprintf(buf, sizeof buf, T("%d working"), (int)sRuns.size());
-            wd->AddText(ImVec2(x + tok::space_1, wat.y + (r * tok::chat_messages_ratio + tok::chat_messages_inset - ImGui::GetFontSize()) * 0.5f), Dim(), buf);
+            Surface::Text(wd, ImVec2(x + tok::space_1, wat.y + (r * tok::chat_messages_ratio + tok::chat_messages_inset - ImGui::GetFontSize()) * 0.5f), Dim(), buf);
             Ui::Claim(ImVec2(width, r * tok::chat_messages_ratio + tok::space_0_5));
          }
          Ui::Spacer(Ui::Space::S2);
@@ -4486,7 +4489,9 @@ namespace app
                const float x0 = textAt.x + font->CalcTextSizeA(fs, FLT_MAX, 0.0f, buf + lines[li].first, buf + a).x;
                const float x1 = textAt.x + font->CalcTextSizeA(fs, FLT_MAX, 0.0f, buf + lines[li].first, buf + b).x;
                const float y = textAt.y + fs * (float)li;
+               // ui-content-begin: chat composer: tints under matched text
                dl->AddRectFilled(ImVec2(x0 - tok::space_0_5, y - 1.0f), ImVec2(x1 + tok::space_0_5, y + fs + 1.0f), col, tok::radius_cell);
+               // ui-content-end
             }
          }
       }
@@ -4544,7 +4549,7 @@ namespace app
                   sPick = i, sPickByKey = false;
                if (i == sPick && !c.info)
                {
-                  dl->AddRectFilled(at, ImVec2(at.x + rowW, at.y + rowH), TextTint(EnterPicks() ? tok::chat_dropdown_fill_shade_lg : tok::chat_dropdown_fill_shade_sm), tok::radius_control);
+                  Surface::Well(dl, at, ImVec2(at.x + rowW, at.y + rowH), Surface::Lift(EnterPicks()));
                   if (sPickByKey && (at.y < ImGui::GetWindowPos().y || at.y + rowH > ImGui::GetWindowPos().y + ImGui::GetWindowHeight()))
                   {
                      ImGui::SetScrollHereY(at.y < ImGui::GetWindowPos().y ? 0.0f : 1.0f);
@@ -4554,7 +4559,7 @@ namespace app
                float x = at.x + tok::space_2;
                if (c.dot != 0)
                {
-                  dl->AddCircleFilled(ImVec2(x + tok::space_0_75, at.y + rowH * 0.5f), tok::chat_dropdown_r, c.dot);
+                  Surface::Dot(dl, ImVec2(x + tok::space_0_75, at.y + rowH * 0.5f), tok::chat_dropdown_r, c.dot);
                   x += tok::chat_x;
                }
                const float ty = at.y + (rowH - ImGui::GetFontSize()) * 0.5f;
@@ -4662,7 +4667,7 @@ namespace app
          UiType::Scope cap(UiType::Size::Body, UiType::Weight::Semibold);  // same size as the rows and the pill
          const ImVec2 p = ImGui::GetCursorScreenPos();
          Ui::Claim(ImVec2(w, ImGui::GetTextLineHeight() + tok::space_2));
-         ImGui::GetWindowDrawList()->AddText(ImVec2(p.x + tok::space_2, p.y + tok::space_1), Dim(), text);
+         Surface::Text(ImGui::GetWindowDrawList(), ImVec2(p.x + tok::space_2, p.y + tok::space_1), Dim(), text);
       }
 
       // One row: [avatar] label ........ sub  [check]. True when pressed (and enabled).
@@ -4674,7 +4679,7 @@ namespace app
          const bool hot = ImGui::IsItemHovered() && enabled;
          ImDrawList* dl = ImGui::GetWindowDrawList();
          if (hot)
-            dl->AddRectFilled(p, ImVec2(p.x + w, p.y + h), TextTint(tok::chat_menu_row_fill_shade), tok::radius_control);
+            Surface::Well(dl, p, ImVec2(p.x + w, p.y + h), Surface::Tone::Row);
          float x = p.x + tok::space_2;
          if (!avatar.empty())
          {
@@ -4687,7 +4692,7 @@ namespace app
          if (sub != nullptr && sub[0] != '\0')
          {
             subW = ImGui::CalcTextSize(sub).x;
-            dl->AddText(ImVec2(right - subW, ty), Dim(), sub);
+            Surface::Text(dl, ImVec2(right - subW, ty), Dim(), sub);
          }
          const float lmax = right - (subW > 0.0f ? subW + tok::space_2 : 0.0f);
          Ui::PushTextTone(enabled ? ImGui::GetStyleColorVec4(ImGuiCol_Text) : ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
@@ -4819,10 +4824,10 @@ namespace app
          ImDrawList* dl = ImGui::GetWindowDrawList();
          const ImVec2 mn = ImGui::GetItemRectMin(), mx = ImGui::GetItemRectMax();
          if (hot)
-            dl->AddRectFilled(mn, mx, TextTint(tok::chat_pill_fill_shade), tok::radius_control);
+            Surface::Well(dl, mn, mx, Surface::Tone::Rest);
          if (!avatar.empty())
             DrawAvatar(dl, ImVec2(mn.x + tok::space_2 + tok::chat_pill_gap, mn.y + h * 0.5f), tok::chat_avatar_r_xs, avatar);
-         dl->AddText(ImVec2(mn.x + tok::space_2 + av, mn.y + (h - ImGui::GetFontSize()) * 0.5f), hot ? ImGui::GetColorU32(ImGuiCol_Text) : Dim(), text.c_str());
+         Surface::Text(dl, ImVec2(mn.x + tok::space_2 + av, mn.y + (h - ImGui::GetFontSize()) * 0.5f), hot ? ImGui::GetColorU32(ImGuiCol_Text) : Dim(), text.c_str());
          if (clicked)
             ImGui::OpenPopup(std::string(id).append("menu").c_str());
          return mn.x;
@@ -4968,8 +4973,8 @@ namespace app
          const float replyH = ReplyHeight();
          const ImVec2 at = ImGui::GetCursorScreenPos();
          ImDrawList* dl = ImGui::GetWindowDrawList();
-         dl->AddRectFilled(at, ImVec2(at.x + width, at.y + wellH), TextTint(tok::chat_composer_fill_shade_sm), tok::radius_control * tok::chat_composer_ratio);
-         dl->AddRect(at, ImVec2(at.x + width, at.y + wellH), TextTint(tok::chat_composer_fill_shade_lg), tok::radius_control * tok::chat_composer_ratio);
+         Surface::Well(dl, at, ImVec2(at.x + width, at.y + wellH), Surface::Tone::Row, tok::radius_control * tok::chat_composer_ratio);
+         Surface::Edge(dl, at, ImVec2(at.x + width, at.y + wellH), false, tok::radius_control * tok::chat_composer_ratio);
 
          // Reply: a glass card inside the well, an accent edge, who it quotes in one line, a close mark.
          if (replyH > 0.0f)
@@ -4981,16 +4986,16 @@ namespace app
             }
             const ImVec2 a(at.x + pad, at.y + pad), b(at.x + width - pad, at.y + pad + replyH - tok::space_1_5);
             const float r = tok::radius_control + tok::space_0_5;
-            dl->AddRectFilled(a, b, TextTint(tok::chat_composer_fill_shade_xs), r);
-            dl->AddRect(a, b, TextTint(tok::chat_outline_shade_sm), r);
-            dl->AddRectFilled(ImVec2(a.x + tok::space_2, a.y + tok::space_2), ImVec2(a.x + tok::chat_composer_gap, b.y - tok::space_2), ImGui::GetColorU32(ImGuiCol_CheckMark), tok::radius_cell);
+            Surface::Well(dl, a, b, Surface::Tone::Rest, r);
+            Surface::Edge(dl, a, b, false, r);
+            Surface::Bar(dl, ImVec2(a.x + tok::space_2, a.y + tok::space_2), ImVec2(a.x + tok::chat_composer_gap, b.y - tok::space_2), ImGui::GetColorU32(ImGuiCol_CheckMark), tok::radius_cell);
             std::string one = sReplyTo;
             for (char& c : one)
                if (c == '\n' || c == '\r' || c == '\t')
                   c = ' ';
             {
                UiType::Scope cap(UiType::Size::Caption);
-               dl->AddText(ImVec2(a.x + tok::chat_text_x_sm, a.y + tok::space_1_5), Dim(), T("Replying to"));
+               Surface::Text(dl, ImVec2(a.x + tok::chat_text_x_sm, a.y + tok::space_1_5), Dim(), T("Replying to"));
             }
             ImGui::RenderTextEllipsis(dl, ImVec2(a.x + tok::chat_text_x_sm, a.y + tok::space_2 + capFs), ImVec2(b.x - tok::chat_text_ellipsis_x, b.y), b.x - tok::chat_text_ellipsis_x, one.c_str(), nullptr, nullptr);
             const float midY = (a.y + b.y) * 0.5f;
@@ -5014,12 +5019,12 @@ namespace app
             if (x + w + (i + 1 < sAttach.size() ? moreW + tok::space_1 : 0.0f) > at.x + width - pad)
             {
                const ImVec2 p(x, at.y + pad + replyH);
-               dl->AddRectFilled(p, ImVec2(p.x + moreW, p.y + tok::chat_fill_y), TextTint(tok::chat_composer_fill_shade_md), tok::radius_control);
-               dl->AddText(ImVec2(p.x + tok::space_2, p.y + (tok::chat_fs_inset - fs) * 0.5f), Dim(), more.c_str());
+               Surface::Well(dl, p, ImVec2(p.x + moreW, p.y + tok::chat_fill_y), Surface::Tone::Row);
+               Surface::Text(dl, ImVec2(p.x + tok::space_2, p.y + (tok::chat_fs_inset - fs) * 0.5f), Dim(), more.c_str());
                break;
             }
             const ImVec2 p(x, at.y + pad + replyH);
-            dl->AddRectFilled(p, ImVec2(p.x + w, p.y + tok::chat_fill_y), TextTint(tok::chat_composer_fill_shade_md), tok::radius_control);
+            Surface::Well(dl, p, ImVec2(p.x + w, p.y + tok::chat_fill_y), Surface::Tone::Row);
             Ui::PushTextTone(ImGui::GetStyleColorVec4(ImGuiCol_Text));
             ImGui::RenderTextEllipsis(dl, ImVec2(p.x + tok::space_2, p.y + (tok::chat_fs_inset - fs) * 0.5f), ImVec2(p.x + w - tok::chat_text_x_sm, p.y + tok::chat_fill_y), p.x + w - tok::chat_text_x_sm, name.c_str(), nullptr, nullptr);
             ImGui::PopStyleColor();
@@ -5107,7 +5112,7 @@ namespace app
             const bool hot = ImGui::IsItemHovered();
             if (hot)
             {
-               dl->AddRectFilled(ImVec2(ac.x - sendW * 0.5f, ac.y - sendW * 0.5f), ImVec2(ac.x + sendW * 0.5f, ac.y + sendW * 0.5f), TextTint(tok::chat_composer_fill_shade_lg), tok::radius_control);
+               Surface::Well(dl, ImVec2(ac.x - sendW * 0.5f, ac.y - sendW * 0.5f), ImVec2(ac.x + sendW * 0.5f, ac.y + sendW * 0.5f), Surface::Tone::Hover);
                Tip::Show("%s", T("Attach files"));
             }
             glyph::Draw(dl, ac, tok::icon_control, hot ? ImGui::GetColorU32(ImGuiCol_Text) : TextTint(tok::chat_composer_shade_lg), IconsInfinite::Plus);
@@ -5121,7 +5126,7 @@ namespace app
          {
             const bool stop = UiInteract::Hit("##chatstop", ImVec2(sendW, sendW));
             const bool hot = ImGui::IsItemHovered();
-            dl->AddRectFilled(tileMn, tileMx, TextTint(hot ? tok::chat_composer_fill_shade_xl : tok::chat_composer_fill_shade_lg), tok::radius_control);
+            Surface::Well(dl, tileMn, tileMx, Surface::Lift(hot, Surface::Tone::Hover, Surface::Tone::On));
             glyph::Draw(dl, sc, tok::icon_control, ImGui::GetColorU32(ImGuiCol_Text), IconsInfinite::StopFill);
             if (hot)
                Tip::Show("%s", T("Stop"));
@@ -5143,7 +5148,7 @@ namespace app
             const bool clicked = UiInteract::Hit("##chatsend", ImVec2(sendW, sendW));
             const bool hot = ImGui::IsItemHovered();
             if (canSend)
-               dl->AddRectFilled(tileMn, tileMx, ImGui::GetColorU32(hot ? AccentEmphasisHover() : AccentEmphasisSelected()), tok::radius_control);
+               Surface::Accent(dl, tileMn, tileMx, !hot);
             glyph::Draw(dl, sc, tok::icon_control, canSend ? tok::Role(tok::col::ink_white) : TextTint(tok::chat_composer_shade_sm), IconsInfinite::Send);
             if (hot && canSend)
                Tip::Show("%s", T("Send"));
@@ -5183,8 +5188,8 @@ namespace app
       {
          const ImVec2 at = ImGui::GetCursorScreenPos();
          ImDrawList* dl = ImGui::GetWindowDrawList();
-         dl->AddRectFilled(at, ImVec2(at.x + w, at.y + h), TextTint(tok::chat_rail_fill_shade_sm), tok::radius_control);
-         dl->AddLine(ImVec2(at.x + w - tok::px_align, at.y), ImVec2(at.x + w - tok::px_align, at.y + h), TextTint(tok::chat_line_shade_sm));
+         Surface::Well(dl, at, ImVec2(at.x + w, at.y + h), Surface::Tone::Band);
+         Surface::Rule(dl, ImVec2(at.x + w - tok::px_align, at.y), ImVec2(at.x + w - tok::px_align, at.y + h));
          const float pad = tok::space_2;
          const float rowW = w - tok::chat_row_w_ratio * pad - 1.0f;
          ImGui::SetCursorScreenPos(ImVec2(at.x + pad, at.y + pad));
@@ -5217,14 +5222,14 @@ namespace app
             ImDrawList* cd = ImGui::GetWindowDrawList();
             const bool current = t.id == sThread.id;
             if (hot || current)
-               cd->AddRectFilled(p, ImVec2(p.x + rw, p.y + rh), TextTint(current ? tok::chat_rail_fill_shade_lg : tok::chat_rail_fill_shade_md), tok::radius_control);
+               Surface::Well(cd, p, ImVec2(p.x + rw, p.y + rh), current ? Surface::Tone::Hover : Surface::Tone::Rest);
             const float ty = p.y + (rh - ImGui::GetFontSize()) * 0.5f;
             const std::string age = Age(t.updated);
             const float aw = ImGui::CalcTextSize(age.c_str()).x;
             const float tmax = p.x + rw - (hot ? 24.0f : aw + tok::space_2) - tok::space_1;
             ImGui::RenderTextEllipsis(cd, ImVec2(p.x + tok::space_2, ty), ImVec2(tmax, p.y + rh), tmax, t.title.empty() ? "…" : t.title.c_str(), nullptr, nullptr);
             if (!hot)
-               cd->AddText(ImVec2(p.x + rw - aw - tok::space_2, ty), Dim(), age.c_str());
+               Surface::Text(cd, ImVec2(p.x + rw - aw - tok::space_2, ty), Dim(), age.c_str());
             FormParts::Inline(0.0f, 0.0f);
             if (UiInteract::Hit("##delete", ImVec2(tok::chat_rail_hit_x, rh)))
                removeId = t.id;
@@ -5252,7 +5257,7 @@ namespace app
       {
          const ImVec2 at = ImGui::GetCursorScreenPos();
          ImDrawList* dl = ImGui::GetWindowDrawList();
-         dl->AddRectFilled(at, ImVec2(at.x + width, at.y + height), tok::U32(tok::terminal_bg, Light()), tok::radius_control);
+         Surface::Pane(dl, at, ImVec2(at.x + width, at.y + height), tok::radius_control);
          const float rowH = tok::chat_step_row_h;
          {
             Weight s(UiType::Weight::Medium);
@@ -5276,7 +5281,7 @@ namespace app
             sCodeView.open = false;
          if (ImGui::IsItemHovered())
             Tip::Show("%s", T("Close"));
-         dl->AddLine(ImVec2(at.x, at.y + rowH - tok::px_align), ImVec2(at.x + width, at.y + rowH - tok::px_align), TextTint(tok::chat_line_shade_sm));
+         Surface::Rule(dl, ImVec2(at.x, at.y + rowH - tok::px_align), ImVec2(at.x + width, at.y + rowH - tok::px_align));
 
          ImGui::SetCursorScreenPos(ImVec2(at.x, at.y + rowH));
          Ui::PushWindowPad(ImVec2(tok::space_2, tok::space_2));
@@ -5372,7 +5377,7 @@ namespace app
          }
 
          ImGui::SetCursorScreenPos(ImVec2(at.x, at.y + rowH));
-         dl->AddLine(ImVec2(at.x, at.y + rowH - tok::px_align), ImVec2(at.x + width, at.y + rowH - tok::px_align), TextTint(tok::chat_line_shade_sm));
+         Surface::Rule(dl, ImVec2(at.x, at.y + rowH - tok::px_align), ImVec2(at.x + width, at.y + rowH - tok::px_align));
       }
    }
 
@@ -5502,7 +5507,7 @@ namespace app
          const ImVec2 all = Ui::Avail();
          const float railW = tok::chat_rail_w;
          const ImVec2 origin = ImGui::GetCursorScreenPos();
-         ImGui::GetWindowDrawList()->AddRectFilled(origin, ImVec2(origin.x + all.x, origin.y + all.y), tok::U32(tok::terminal_bg, Light()), tok::radius_control);
+         Surface::Pane(ImGui::GetWindowDrawList(), origin, ImVec2(origin.x + all.x, origin.y + all.y), tok::radius_control);
          ImGui::BeginChild("##chatrail", ImVec2(railW, all.y), false, ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoScrollbar);
          DrawRail(railW, all.y);
          EndChildSafe();
@@ -5545,7 +5550,7 @@ namespace app
    {
       const ImVec2 mn = ImGui::GetCursorScreenPos();
       const ImVec2 avail = Ui::Avail();
-      ImGui::GetWindowDrawList()->AddRectFilled(mn, ImVec2(mn.x + avail.x, mn.y + avail.y), tok::U32(tok::terminal_bg, Light()), tok::radius_control);
+      Surface::Pane(ImGui::GetWindowDrawList(), mn, ImVec2(mn.x + avail.x, mn.y + avail.y), tok::radius_control);
       const float width = avail.x;
       DrawHeader(width);
       Ui::Spacer(Ui::Space::S2);  // air under the header, as in Claude

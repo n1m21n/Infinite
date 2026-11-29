@@ -13,7 +13,7 @@ Rule: one job, one kit part, one look. Done = the ratchet's stored counts reach 
 | B2 | Style colour pushes (text tone etc. → `Ui::PushTextTone`) | 79 | 56 | 0 |
 | B2 | Style var pushes (pads, gaps, border → `Ui::Push*`) | 69 | 16 | 0 |
 | B2 | Local helper definitions | 26 | 20 | 0 |
-| B3 | Hand shapes / hand text: tag content vs chrome | 443 / 138 | 203 / 85 (294 content regions) | chrome 0 |
+| B3 | Hand shapes / hand text: tag content vs chrome | 443 / 138 | 152 / 59 (297 content regions) | chrome 0 |
 | B4 | Disabled look, one menu order, one key table | 153 disabled | 153 | 0, goldens adopted |
 
 ## B1 duplicate map (one job → one part)
@@ -47,6 +47,12 @@ Allowed exceptions: the debug-only Style Editor (`StageFloating.cpp`, `#ifndef N
   ArrangePanel 12 / 4, StageNodeBodies 3 / 8.
 - Debug Style Editor: its alpha colour field is now the kit part `ColourChip::EditRgba`, not a content region
   (a region may only hide drawing, never a widget).
-- The Air's helper scripts (hand_draw_map, tag_content) were never committed and are lost; `ratchet.py` per-file
-  counts and `content_mark.py` / `content_report.py` cover the same ground.
+- The Air's helper scripts were never committed and are lost. `tools/design/hand_draw_map.py` is rebuilt: no
+  argument lists chrome left per file; a file argument lists each call with its function.
+- ChatPanel done (77 -> 0): new kit part `components/Surface.h` (fill ladder Band / Rest / Row / Hover / Press / On,
+  Edge 12% / 16%, Rule, Pane, Popup, Accent, AccentEdge, Bar, Dot, Text, Tick, Dash). Chat's 13 private fill levels
+  now sit on the ladder (each moved at most 2%; hairlines 8% -> the 16% divider). Video badges, the text-selection
+  highlight and composer tints are tagged content. 34 chat tokens left unused were removed from surfaces.json.
+  Before/after chat shots at plan end (no build until then).
+- Next: MixerPanel 33, PerfPanel 32, View2DLayers 25, ArrangeSessionGrid 19, ArrangePanel 16.
 

@@ -158,7 +158,6 @@
    "src/app/frame/StageSidePanels.cpp": 1,
    "src/app/panels/ArrangePanel.cpp": 12,
    "src/app/panels/ArrangeSessionGrid.cpp": 13,
-   "src/app/panels/ChatPanel.cpp": 51,
    "src/app/panels/CliSetupSection.cpp": 3,
    "src/app/panels/CookOverlay.cpp": 1,
    "src/app/panels/CurveEditorPanel.cpp": 2,
@@ -190,7 +189,6 @@
    "src/app/frame/StageTestsB.cpp": 1,
    "src/app/panels/ArrangePanel.cpp": 4,
    "src/app/panels/ArrangeSessionGrid.cpp": 6,
-   "src/app/panels/ChatPanel.cpp": 26,
    "src/app/panels/CookOverlay.cpp": 1,
    "src/app/panels/CurveEditorPanel.cpp": 1,
    "src/app/panels/DrumPanel.cpp": 2,
@@ -286,8 +284,7 @@
    "src/app/frame/FrameTests5.cpp": 2
   },
   "line_icons": {
-   "src/app/frame/StageMenuBar.cpp": 1,
-   "src/app/panels/ChatPanel.cpp": 4
+   "src/app/frame/StageMenuBar.cpp": 1
   },
   "palette": {},
   "raw_inputs": {},
@@ -307,7 +304,7 @@
    "src/app/graph/PatchLoad.cpp": 1,
    "src/app/panels/ArrangeRender.cpp": 1,
    "src/app/panels/ArrangeSessionGrid.cpp": 1,
-   "src/app/panels/ChatPanel.cpp": 7,
+   "src/app/panels/ChatPanel.cpp": 5,
    "src/app/panels/CurveEditorPanel.cpp": 1,
    "src/app/panels/PerfPanel.cpp": 1,
    "src/app/panels/PianoRollPanel.cpp": 2,
@@ -368,7 +365,7 @@
   "src/app/panels/ArrangePanel.cpp": 33,
   "src/app/panels/ArrangeSessionGrid.cpp": 10,
   "src/app/panels/ArrangeSupport2.cpp": 1,
-  "src/app/panels/ChatPanel.cpp": 13,
+  "src/app/panels/ChatPanel.cpp": 16,
   "src/app/panels/CurveEditorPanel.cpp": 4,
   "src/app/panels/DrumPanel.cpp": 10,
   "src/app/panels/Minimap.cpp": 1,
