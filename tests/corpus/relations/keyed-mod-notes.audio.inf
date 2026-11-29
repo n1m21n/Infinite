@@ -1,9 +1,12 @@
 infinite-patch 1
 # relations/reload, shrunk from website/assets/templates/chaos-duffing-synth.inf (2026-11-29).
-# Delete the mod line (or write its control by index, `mod pic 3 ...`) and the audio summary
-# changes: peak 0.644 -> 0.384, onsets 12 -> 10 over 2 s. A control named by key sends the
-# headless job through the type-probe path first; the Random Note Generator's saved range
-# (36..64) is heard only on that path. Open: which of the two starts is right.
+# A control named by key sends the headless job through the type-probe path. There the real
+# Random Note Generator ran one block before its params were pushed (default range 48..72) and
+# sent a note-on; the re-prepare that follows reset its note state without a note-off, so the
+# Wavetable droned on that note (239 Hz) for the whole take while the right notes played over it.
+# Fixed 2026-11-29: NoteEventQueue::ProducerRestarted, called after every PrepareToPlay, makes each
+# consumer release what it still holds from that source (NOTEAUDIT RESTART). Keyed and plain
+# renders must now match.
 node 1 Notes Random Note Generator
   id notes
   pos 0 1024

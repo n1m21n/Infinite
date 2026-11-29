@@ -67,9 +67,10 @@ namespace app
       // Saved indices are remapped rather than reused: they only have to be
       // internally consistent, and reusing them would collide with the running
       // counter and with the editor's own per-id state.
-      // keepIndices (a headless job): the file's own indices are kept instead,
-      // because everything the job reports or looks up afterwards (--explain,
-      // `id` names, --node, --stems) speaks the file's numbering. Only when they
+      // keepIndices (a headless job, or Undo/Redo): the file's own indices are
+      // kept instead, because everything the job reports or looks up afterwards
+      // (--explain, `id` names, --node, --stems) speaks the file's numbering, and
+      // an undo must not renumber the live graph under RPC clients. Only when they
       // are all usable; PatchSchema::Validate has already rejected the rest.
       if (keepIndices)
       {
@@ -1698,7 +1699,13 @@ namespace app
       std::map<int, int> remap;
       const ArrangeViewSettings keepView = ArrangeKeepViewSettings(gArrange); // see ApplyArrangeOnlyEntry
       KeepDocSessions();
-      ApplyPatchData(prev.patch, &remap);
+      // Indices kept (see ApplyPatchData): a node is the same node before and
+      // after an undo, so anything holding its index (an RPC client, an agent,
+      // the Terminal, a redo entry) still names it. The counter never steps
+      // back, so a stale index can't alias a node made later.
+      const int nextIndexBefore = gNextIndex;
+      ApplyPatchData(prev.patch, &remap, true);
+      gNextIndex = std::max(gNextIndex, nextIndexBefore);
       RestoreDocSessions();
       ArrangeRestoreViewSettings(gArrange, keepView);
       gArrangeGestureOpen = false;
@@ -1750,7 +1757,13 @@ namespace app
       std::map<int, int> remap;
       const ArrangeViewSettings keepView = ArrangeKeepViewSettings(gArrange);
       KeepDocSessions();
-      ApplyPatchData(next.patch, &remap);
+      // Indices kept (see ApplyPatchData): a node is the same node before and
+      // after an undo, so anything holding its index (an RPC client, an agent,
+      // the Terminal, a redo entry) still names it. The counter never steps
+      // back, so a stale index can't alias a node made later.
+      const int nextIndexBefore = gNextIndex;
+      ApplyPatchData(next.patch, &remap, true);
+      gNextIndex = std::max(gNextIndex, nextIndexBefore);
       RestoreDocSessions();
       ArrangeRestoreViewSettings(gArrange, keepView);
       gArrangeGestureOpen = false;

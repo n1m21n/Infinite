@@ -216,6 +216,27 @@ public:
    // other producer is unaffected.
    virtual NoteEventQueue* NoteOutbox(int /*outputSlot*/) { return NoteOutbox(); }
 
+   // Call right after PrepareToPlay. A note source's PrepareToPlay forgets the
+   // note it was holding without sending its note-off; this tells every
+   // consumer of its outboxes to release what it still has open from it.
+   static constexpr int kMaxNoteOutSlots = 4; // Note Router's 1->4 is the widest
+   void NoteOutboxesRestarted()
+   {
+      NoteEventQueue* seen[kMaxNoteOutSlots] = {};
+      for (int slot = 0; slot < kMaxNoteOutSlots; slot++)
+      {
+         NoteEventQueue* q = NoteOutbox(slot);
+         if (q == nullptr)
+            continue;
+         bool dup = false;
+         for (int k = 0; k < slot; k++)
+            dup = dup || seen[k] == q;
+         seen[slot] = q;
+         if (!dup)
+            q->ProducerRestarted();
+      }
+   }
+
    // A node that CONSUMES note events (Oscillator's note input, Wavetable's,
    // ...) overrides SetNoteInbox(), called once by the topology builder with
    // a pointer to its upstream producer's outbox plus the cursor id that
@@ -290,6 +311,11 @@ public:
       // its note-off on this slot's next Pop - see NoteHeld.
       if (appliedInbox[slot] != nullptr && appliedInbox[slot] != inbox)
          noteHeld[slot].SourceChanged();
+      // A newly read source starts caught up with its restarts; the same
+      // source keeps the count it had, so a restart between generations
+      // still releases (NoteEventQueue::Pop).
+      if (inbox != nullptr && appliedInbox[slot] != inbox)
+         noteHeld[slot].restartEpoch = inbox->RestartEpoch();
       if (inbox != nullptr)
          inbox->SetCursorTracker(cursor, &noteHeld[slot]);
       appliedInbox[slot] = inbox;

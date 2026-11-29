@@ -30,6 +30,7 @@ struct NoteHeld
    bool lossy = false; // a note-on did not fit: offs are no longer filtered until the list empties
    Entry pending[kMax];
    int numPending = 0;
+   uint32_t restartEpoch = 0; // the source queue's ProducerRestarted count this slot has caught up with
 
    // Voice ids are unique app-wide (NextVoiceId), so a nonzero id alone names
    // the note - an off may legally carry another pitch or source pointer. An
@@ -254,6 +255,25 @@ public:
       const size_t tail = mTail.load(std::memory_order_acquire);
       NoteHeld* held = mTrackers[cursor];
 
+      // The producer restarted (re-prepared) since this slot last read: what
+      // it had sounding will never get its note-off from the producer, which
+      // forgot it. Release every note this slot has open, and skip events
+      // pushed before the restart - they belong to the old run. The epoch
+      // lives in the consumer's NoteHeld (stable across rewiring), not per
+      // cursor id (ids are reassigned every topology generation).
+      if (held != nullptr)
+      {
+         const uint32_t epoch = mRestartEpoch.load(std::memory_order_acquire);
+         if (held->restartEpoch != epoch)
+         {
+            held->restartEpoch = epoch;
+            const size_t restartTail = mRestartTail.load(std::memory_order_relaxed);
+            if ((tail + kCapacity - head) % kCapacity > (tail + kCapacity - restartTail) % kCapacity)
+               head = restartTail;
+            held->SourceChanged();
+         }
+      }
+
       int n = 0;
       if (held != nullptr)
          while (held->numPending > 0 && n < maxCount)
@@ -291,6 +311,18 @@ public:
          if (backlog > maxBacklog)
             mCursorHeads[i].store(tail, std::memory_order_release);
       }
+   }
+
+   // Producer side, from wherever the producer node is (re-)prepared, never
+   // concurrent with that producer's own Push. Its note state was just reset
+   // (PrepareToPlay forgets the note it was holding), so each consumer's next
+   // Pop releases what it still has open from this queue - see Pop.
+   uint32_t RestartEpoch() const { return mRestartEpoch.load(std::memory_order_acquire); }
+
+   void ProducerRestarted()
+   {
+      mRestartTail.store(mTail.load(std::memory_order_relaxed), std::memory_order_relaxed);
+      mRestartEpoch.fetch_add(1, std::memory_order_release);
    }
 
    uint64_t OverflowCount() const { return mOverflowCount.load(std::memory_order_relaxed); }
@@ -342,5 +374,7 @@ private:
    NoteHeld* mTrackers[kMaxConsumers] = {};
    int mNumCursors = 0;
    std::atomic<size_t> mTail { 0 };
+   std::atomic<uint32_t> mRestartEpoch { 0 };
+   std::atomic<size_t> mRestartTail { 0 };
    std::atomic<uint64_t> mOverflowCount { 0 };
 };

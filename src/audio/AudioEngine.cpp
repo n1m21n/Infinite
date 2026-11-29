@@ -587,6 +587,7 @@ void AudioEngine::PumpNoteNodesWithoutDevice()
       if (!entry.noteOnly || entry.node->preparedForSampleRate == kPumpRate)
          continue;
       entry.node->PrepareToPlay(kPumpRate, kPumpBlock);
+      entry.node->NoteOutboxesRestarted();
       entry.node->preparedForSampleRate = kPumpRate;
       prepared = true;
    }

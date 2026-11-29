@@ -1221,7 +1221,19 @@ int RunBlockSizeRelationTest()
          return false;
       if (rig->node->IsHardwareDriven())
          return false;
-      Transport::Instance().Rewind(); // both sizes start a clocked node at beat 0
+      // The engine's own clock, not the sweep's 16x main-thread Tick: a clocked
+      // node reads BlockStartBeats()/Beats() as AdvanceAudioClock sets them,
+      // once per block, so that is the path whose block size must not matter.
+      const bool clocked = rig->advanceClock;
+      rig->advanceClock = false;
+      Transport& tr = Transport::Instance();
+      tr.SetOfflineMode(false);
+      tr.SetLoop(false, 0.0, 4.0);
+      tr.SetPlaying(false);
+      tr.SetTempo(120.0f);
+      tr.Seek(0.0);
+      tr.NotifyAudioEngineStarted(sampleRate);
+      tr.SetPlaying(clocked);
       int cookFrame = 1;
       for (int done = 0; done < kTotal; done += bs)
       {
@@ -1233,6 +1245,7 @@ int RunBlockSizeRelationTest()
             rig->driveL[i] = 0.4f * (float)std::sin(ph);
             rig->driveR[i] = 0.4f * (float)std::sin(ph + M_PI * 0.5);
          }
+         tr.AdvanceAudioClock(bs);
          (void)RunOneBlock(*rig, bs);
          for (int i = 0; i < bs; i++)
          {
@@ -1247,6 +1260,8 @@ int RunBlockSizeRelationTest()
             lv.peak = std::max(lv.peak, std::max(std::fabs(l), std::fabs(r)));
          }
       }
+      tr.SetPlaying(false);
+      tr.NotifyAudioEngineStopped();
       return true;
    };
    auto db = [&](double sum) { return 10.0 * std::log10(std::max(sum / kTotal, 1e-12)); };

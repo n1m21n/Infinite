@@ -3508,6 +3508,14 @@ namespace
       return s;
    }
 
+   // Cables from the real connections (BuildPatchData), not gLinks: that is a draw-time
+   // view, empty straight after a load until the next frame draws.
+   size_t OpFuzzCableCount()
+   {
+      const Patch::Data d = BuildPatchData();
+      return d.cables.size() + d.geometry.size() + d.audio.size() + d.notes.size();
+   }
+
    std::string OpFuzzInvariant()
    {
       std::set<int> indices;
@@ -3518,15 +3526,46 @@ namespace
          if (!indices.insert(gn.index).second)
             return "two nodes share index " + std::to_string(gn.index);
       }
-      std::set<int> ids;
-      for (const LinkInfo& link : gLinks)
+      // The real connections, not gLinks (a draw-time view rebuilt from these
+      // each frame, so stale between an edit and the next draw): every input
+      // pointer must name a node still in the graph. A dangling one is the
+      // use-after-free DisconnectAllTo exists to prevent.
+      std::set<const void*> live;
+      for (const GraphNode& gn : gNodes)
       {
-         if (!ids.insert(link.id).second)
-            return "two cables share link id " + std::to_string(link.id);
-         const int src = GraphNode::NodeIndexFromPin(link.srcPin), dst = GraphNode::NodeIndexFromPin(link.dstPin);
-         if (indices.count(src) == 0 || indices.count(dst) == 0)
-            return "cable " + std::to_string(link.id) + " names a missing node (" + std::to_string(src) + " -> " +
-                   std::to_string(dst) + ")";
+         live.insert(gn.node.get());
+         live.insert(dynamic_cast<const IGeometrySource*>(gn.node.get()));
+         live.insert(dynamic_cast<const IModulator*>(gn.node.get()));
+         if (auto* xy = dynamic_cast<MacroXYNode*>(gn.node.get()))
+            live.insert(xy->YOutput());
+      }
+      auto dangling = [&](const GraphNode& gn, const char* kind, int slot, const void* src) -> std::string
+      {
+         if (src == nullptr || live.count(src))
+            return {};
+         return "node " + std::to_string(gn.index) + " (" + gn.typeName + ") " + kind + " input " +
+                std::to_string(slot) + " points at a deleted node";
+      };
+      for (GraphNode& gn : gNodes)
+      {
+         std::string bad;
+         for (int slot = 0, n = InputCountFor(gn); slot < n && bad.empty(); slot++)
+            if (ImageCable* c = CableFor(gn, slot))
+               bad = dangling(gn, "image", slot, c->GetSource());
+         for (int slot = 0; slot < kMaxGeometrySlots && bad.empty(); slot++)
+            if (IGeometrySource** f = gn.node->GeometryInputSlot(slot))
+               bad = dangling(gn, "geometry", slot, *f);
+         for (int slot = 0; slot < kMaxAudioSlots && bad.empty(); slot++)
+            if (AudioCable* c = gn.node->AudioInputSlot(slot))
+               bad = dangling(gn, "audio", slot, c->GetSource());
+         for (int slot = 0; slot < kMaxNoteSlots && bad.empty(); slot++)
+            if (NoteCable* c = gn.node->NoteInputSlot(slot))
+               bad = dangling(gn, "note", slot, c->GetSource());
+         for (int slot = 0, n = gn.node->ModulatorInputCount(); slot < n && bad.empty(); slot++)
+            if (IModulator** f = gn.node->ModulatorInputSlot(slot))
+               bad = dangling(gn, "modulator", slot, *f);
+         if (!bad.empty())
+            return bad;
       }
       return {};
    }
@@ -3649,7 +3688,11 @@ void FrameTest_OPFUZZ(int frameId, GLFWwindow* window)
                i++;
             const size_t line = before.rfind('\n', i == 0 ? 0 : i - 1);
             const size_t from = line == std::string::npos ? 0 : line + 1;
-            return finish("undo+redo of " + method + " changed the patch at: '" +
+            // The node the differing line belongs to (its "n <index> <type>" header).
+            const size_t head = from == 0 ? std::string::npos : before.rfind("\nn ", from - 1);
+            const size_t hs = head == std::string::npos ? 0 : head + 1;
+            const std::string owner = before.compare(hs, 2, "n ") == 0 ? before.substr(hs, before.find('\n', hs) - hs) : "";
+            return finish("undo+redo of " + method + " changed the patch" + (owner.empty() ? "" : " in '" + owner + "'") + " at: '" +
                           before.substr(from, before.find('\n', from) - from) + "' -> '" +
                           after.substr(from, after.find('\n', from) - from) + "'");
          }
@@ -3670,12 +3713,13 @@ void FrameTest_OPFUZZ(int frameId, GLFWwindow* window)
    if (frameId >= 4 + kFrames)
    {
       const std::string path = TmpPath("infinite_opfuzz.infinite");
-      const size_t nodes = gNodes.size(), links = gLinks.size();
+      const size_t nodes = gNodes.size(), links = OpFuzzCableCount();
       if (!SavePatchTo(path) || !LoadPatchFrom(path))
          return finish("save/load of the fuzzed patch failed: " + gPatchStatus);
-      if (gNodes.size() != nodes || gLinks.size() != links)
+      const size_t linksAfter = OpFuzzCableCount();
+      if (gNodes.size() != nodes || linksAfter != links)
          return finish("save/load changed the graph: " + std::to_string(nodes) + " nodes " + std::to_string(links) +
-                       " cables -> " + std::to_string(gNodes.size()) + " / " + std::to_string(gLinks.size()));
+                       " cables -> " + std::to_string(gNodes.size()) + " / " + std::to_string(linksAfter));
       printf("OPFUZZ seed=%u ops=%d applied=%d refused=%d undo-checks=%d nodes=%zu cables=%zu  PASS\n", seed, ops,
              applied, refused, undoChecks, nodes, links);
       finish("");
