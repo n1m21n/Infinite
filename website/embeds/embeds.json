@@ -845,6 +845,36 @@
       "slug": "dichroic-lattice-caustics",
       "title": "Dichroic Lattice Caustics",
       "description": "Audio-reactive dichroic glass lattice with thin-film spectral interference and domain-warped caustic ribbons."
+    },
+    {
+      "slug": "photoelastic-stress-fringes",
+      "title": "Photoelastic Stress Fringes",
+      "description": "Audio-reactive polarized-light birefringence with Michel-Levy spectral stress fringes and crossed-polarizer extinction."
+    },
+    {
+      "slug": "rayleigh-benard-convection",
+      "title": "Rayleigh Benard Convection",
+      "description": "Audio-reactive Rayleigh-Benard thermal convection cells with domain-warped buoyancy plumes and heat-flux gradients."
+    },
+    {
+      "slug": "cruz-diez-chromosaturation",
+      "title": "Cruz-Diez Chromosaturation",
+      "description": "Architectural chromosaturation light chambers with Physichromie vertical louver interference, specular floor bounce, and audio-reactive chamber luminance."
+    },
+    {
+      "slug": "optical-flat-interferometry",
+      "title": "Optical Flat Interferometry",
+      "description": "Fizeau optical-flat Newton-ring interferometry inside a circular bezel, with silvered contour fringes and audio-reactive acoustic pressure waves."
+    },
+    {
+      "slug": "mokume-gane-folded-metal",
+      "title": "Mokume-Gane Folded Metal",
+      "description": "Japanese mokume-gane folded copper, bronze, and silver woodgrain strata with anisotropic metallic sheen and audio-reactive ripples. Free to embed."
+    },
+    {
+      "slug": "liesegang-precipitation-rings",
+      "title": "Liesegang Precipitation Rings",
+      "description": "Ostwald supersaturation Liesegang chemical precipitation rings in mineral ochre and cobalt with audio-reactive diffusion waves. Free to embed."
     }
   ]
 }

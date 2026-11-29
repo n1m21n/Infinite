@@ -4594,7 +4594,205 @@
         "Field Effect",
         "Audio Out"
       ]
+    },
+    {
+      "id": "helmholtz-bowed-cello-synth",
+      "name": "Helmholtz Bowed Cello Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Physical-inspired bowed cello synthesizer with stick-slip rosin friction excitation, harmonic string waveguide, and woody bridge/body formant resonances.",
+      "price": 0,
+      "preview": "assets/templates/helmholtz-bowed-cello-synth.webp",
+      "file": "assets/templates/helmholtz-bowed-cello-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "fm-bell-carillon-synth",
+      "name": "FM Bell Carillon Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Four-operator phase-modulated metallic carillon synthesizer with inharmonic partial ratios, exponential modulation index decay, and stereo chorus shimmer.",
+      "price": 0,
+      "preview": "assets/templates/fm-bell-carillon-synth.webp",
+      "file": "assets/templates/fm-bell-carillon-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "tube-slew-saturator-fx",
+      "name": "Tube Slew Saturator FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Asymmetric vacuum-tube triode saturator with transformer slew-rate limiting, dynamic bias drift, and passive Baxandall warmth.",
+      "price": 0,
+      "preview": "assets/templates/tube-slew-saturator-fx.webp",
+      "file": "assets/templates/tube-slew-saturator-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "bbd-ensemble-chorus-fx",
+      "name": "BBD Ensemble Chorus FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Three-phase 120-degree LFO Bucket-Brigade Device string-ensemble chorus with staggered allpass dispersion and dark analog rolloff.",
+      "price": 0,
+      "preview": "assets/templates/bbd-ensemble-chorus-fx.webp",
+      "file": "assets/templates/bbd-ensemble-chorus-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "karplus-cimbalom-synth",
+      "name": "Karplus Cimbalom Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Hammered dulcimer and cimbalom physical string synth with velocity-shaped mallet excitation, dual detuned sympathetic strings, and warm spruce soundboard resonance.",
+      "price": 0,
+      "preview": "assets/templates/karplus-cimbalom-synth.webp",
+      "file": "assets/templates/karplus-cimbalom-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "formant-vocal-choir-synth",
+      "name": "Formant Vocal Choir Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Choral vowel-formant synthesizer driven by a rich glottal pulse source, smooth vibrato, and three parallel resonant vocal-tract bandpass filters.",
+      "price": 0,
+      "preview": "assets/templates/formant-vocal-choir-synth.webp",
+      "file": "assets/templates/formant-vocal-choir-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "tape-reel-flutter-fx",
+      "name": "Tape Reel Flutter FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Analog reel-to-reel tape dispersion effect with dual-rate wow and flutter LFOs, magnetic hysteresis saturation, and warm oxide head-bump rolloff.",
+      "price": 0,
+      "preview": "assets/templates/tape-reel-flutter-fx.webp",
+      "file": "assets/templates/tape-reel-flutter-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "barberpole-allpass-phaser-fx",
+      "name": "Barberpole Allpass Phaser FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Continuous-sweep 6-stage cascaded allpass barberpole phaser with quadrature phase modulation, resonant feedback, and silky spectral notch motion.",
+      "price": 0,
+      "preview": "assets/templates/barberpole-allpass-phaser-fx.webp",
+      "file": "assets/templates/barberpole-allpass-phaser-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "tubular-chime-additive-synth",
+      "name": "Tubular Chime Additive Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Inharmonic metallic tubular-bell additive synth with damped mallet strike transient, five modal chime partials, and warm bronze saturation.",
+      "price": 0,
+      "preview": "assets/templates/tubular-chime-additive-synth.webp",
+      "file": "assets/templates/tubular-chime-additive-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "reed-pipe-physical-synth",
+      "name": "Reed Pipe Physical Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Physical-modeled free-reed and organ flue pipe synth with pressure-driven wavefolding, cylindrical bore resonance, and warm wooden chest saturation.",
+      "price": 0,
+      "preview": "assets/templates/reed-pipe-physical-synth.webp",
+      "file": "assets/templates/reed-pipe-physical-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "spectral-ring-shifter-fx",
+      "name": "Spectral Ring Shifter FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Quadrature-inspired frequency and ring shifter with stereo allpass dispersion, feedback shimmer, and warm diode-clipping saturation.",
+      "price": 0,
+      "preview": "assets/templates/spectral-ring-shifter-fx.webp",
+      "file": "assets/templates/spectral-ring-shifter-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "schroeder-diffusion-hall-fx",
+      "name": "Schroeder Diffusion Hall FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Nested three-stage allpass diffuser feeding coupled damped feedback loops with high-frequency air absorption for crystalline hall space.",
+      "price": 0,
+      "preview": "assets/templates/schroeder-diffusion-hall-fx.webp",
+      "file": "assets/templates/schroeder-diffusion-hall-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
     }
   ],
-  "count": 280
+  "count": 292
 }

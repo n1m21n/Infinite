@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "BBD Ensemble Chorus FX",
+    "author": "Infinite",
+    "description": "Three-phase 120-degree LFO Bucket-Brigade Device string-ensemble chorus with staggered allpass dispersion and dark analog rolloff.",
+    "domain": "audio"
+  },
+  "device": {
+    "code": "param float rateHz = 0.85 [0.15, 4.5];\nparam float depth = 0.64 [0.1, 0.92];\nparam float toneHz = 3400.0 [900.0, 7800.0];\nparam float feedback = 0.32 [0.0, 0.72];\nparam float mix = 0.68 [0.0, 1.0];\nstate float lfo = 0; state float fb = 0; state float lp1 = 0;\nstate float ap1 = 0; state float ap2 = 0; state float ap3 = 0;\n\nlfo = (lfo + rateHz / sr) % 1.0;\nph = 6.2831853 * lfo;\n\n# Three 120-degree offset Bucket-Brigade modulation taps\nc1 = 0.35 + 0.42 * depth * sin(ph);\nc2 = 0.35 + 0.42 * depth * sin(ph + 2.0943951);\nc3 = 0.35 + 0.42 * depth * sin(ph + 4.1887902);\n\nsrc = in + fb * feedback;\ny1 = -c1 * src + ap1; ap1 = src + c1 * y1;\ny2 = -c2 * src + ap2; ap2 = src + c2 * y2;\ny3 = -c3 * src + ap3; ap3 = src + c3 * y3;\n\nens = (y1 + y2 + y3) * 0.38;\ngT = clamp(2.0 * sin(3.14159265 * toneHz / sr), 0.04, 0.88);\nlp1 = lp1 + gT * (ens - lp1);\n\ndrv = lp1 * 1.25;\nsat = drv / (1.0 + abs(drv));\nfb = sat;\n\nout = (in * (1.0 - mix) + sat * mix) * 0.56;\n",
+    "params": {
+      "rateHz": 0.85,
+      "depth": 0.64,
+      "toneHz": 3400.0,
+      "feedback": 0.32,
+      "mix": 0.68
+    }
+  }
+}

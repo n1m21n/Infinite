@@ -1,0 +1,23 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "FM Bell Carillon Synth",
+    "author": "Infinite",
+    "description": "Four-operator phase-modulated metallic carillon synthesizer with inharmonic partial ratios, exponential modulation index decay, and stereo chorus shimmer.",
+    "domain": "synth"
+  },
+  "device": {
+    "code": "param float modIndex = 2.6 [0.2, 6.0];\nparam float ratioA = 1.414 [0.5, 4.0];\nparam float ratioB = 2.756 [1.0, 6.0];\nparam float shimmer = 0.38 [0.0, 1.0];\nparam float decay = 0.9994 [0.996, 0.9998];\nstate float pC = 0; state float pM1 = 0; state float pM2 = 0; state float pD = 0;\nstate float env = 0; state float idxEnv = 0; state float prevGate = 0;\n\ntrig = if(gate > 0.5, if(prevGate < 0.5, 1.0, 0.0), 0.0);\nprevGate = gate;\nidxEnv = if(trig > 0.5, 1.0, idxEnv * 0.9992);\nenv = if(gate > 0.5, env + (1.0 - env) * 0.22, env * decay);\n\nf0 = clamp(freq, 60.0, 2400.0);\npC = (pC + f0 / sr) % 1.0;\npM1 = (pM1 + (f0 * ratioA) / sr) % 1.0;\npM2 = (pM2 + (f0 * ratioB) / sr) % 1.0;\npD = (pD + (f0 * 1.0035) / sr) % 1.0;\n\nm1 = sin(6.2831853 * pM1) * modIndex * idxEnv;\nm2 = sin(6.2831853 * pM2) * (modIndex * 0.45) * idxEnv * idxEnv;\ncar1 = sin(6.2831853 * pC + m1 + m2);\ncar2 = sin(6.2831853 * pD + m1 * 0.85) * shimmer;\n\nsig = (car1 + car2 * 0.55) * env;\ndrv = sig * 1.25;\nout = (drv / (1.0 + abs(drv))) * 0.68;\n",
+    "params": {
+      "modIndex": 2.6,
+      "ratioA": 1.414,
+      "ratioB": 2.756,
+      "shimmer": 0.38,
+      "decay": 0.9994
+    },
+    "nodeSettings": {
+      "maxVoices": 8
+    }
+  }
+}

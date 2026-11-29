@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Spectral Ring Shifter FX",
+    "author": "Infinite",
+    "description": "Quadrature-inspired frequency and ring shifter with stereo allpass dispersion, feedback shimmer, and warm diode-clipping saturation.",
+    "domain": "audio"
+  },
+  "device": {
+    "code": "param float shiftHz = 42.0 [2.0, 220.0];\nparam float disp = 0.48 [0.05, 0.90];\nparam float feedback = 0.32 [0.0, 0.75];\nparam float drive = 1.5 [0.6, 3.8];\nparam float mix = 0.72 [0.0, 1.0];\nstate float pShift = 0;\nstate float ap1 = 0; state float ap2 = 0; state float fb = 0;\n\npShift = (pShift + shiftHz / sr) % 1.0;\ncar1 = sin(6.2831853 * pShift);\ncar2 = cos(6.2831853 * pShift);\n\nsrc = in + fb * feedback;\ny1 = -disp * src + ap1; ap1 = src + disp * y1;\ny2 = -disp * y1 + ap2; ap2 = y1 + disp * y2;\n\nshifted = src * car1 * 0.65 + y2 * car2 * 0.55;\ndrv = shifted * drive;\nsat = drv / (1.0 + abs(drv));\nfb = sat;\n\nout = (in * (1.0 - mix) + sat * mix) * 0.65;\n",
+    "params": {
+      "shiftHz": 42.0,
+      "disp": 0.48,
+      "feedback": 0.32,
+      "drive": 1.5,
+      "mix": 0.72
+    }
+  }
+}

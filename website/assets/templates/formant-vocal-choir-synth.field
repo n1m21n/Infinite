@@ -1,0 +1,23 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Formant Vocal Choir Synth",
+    "author": "Infinite",
+    "description": "Choral vowel-formant synthesizer driven by a rich glottal pulse source, smooth vibrato, and three parallel resonant vocal-tract bandpass filters.",
+    "domain": "synth"
+  },
+  "device": {
+    "code": "param float vowel = 0.38 [0.0, 1.0];\nparam float vibRate = 5.1 [0.5, 9.0];\nparam float vibDepth = 0.0055 [0.0, 0.02];\nparam float resonance = 0.72 [0.2, 0.94];\nparam float release = 0.9993 [0.996, 0.9998];\nstate float p1 = 0; state float vib = 0; state float env = 0;\nstate float f1lp = 0; state float f1bp = 0;\nstate float f2lp = 0; state float f2bp = 0;\n\nenv = if(gate > 0.5, env + (1.0 - env) * 0.004, env * release);\nvib = (vib + vibRate / sr) % 1.0;\nf0 = clamp(freq * (1.0 + vibDepth * sin(6.2831853 * vib) * env), 55.0, 1800.0);\np1 = (p1 + f0 / sr) % 1.0;\n\n# Glottal pulse excitation (soft saw + harmonic sub)\nglottal = ((1.0 - 2.0 * p1) * 0.65 + sin(6.2831853 * p1) * 0.35) * env;\n\n# Vowel morphing across F1 and F2 formant centers\nhz1 = 340.0 + 440.0 * sin(vowel * 3.14159);\nhz2 = 820.0 + 1350.0 * vowel;\n\nq = 1.0 - resonance * 0.82;\ng1 = clamp(6.2831853 * hz1 / sr, 0.02, 0.78);\nf1bp = f1bp + g1 * (glottal - f1lp - q * f1bp);\nf1lp = f1lp + g1 * f1bp;\n\ng2 = clamp(6.2831853 * hz2 / sr, 0.04, 0.84);\nf2bp = f2bp + g2 * (glottal - f2lp - q * f2bp);\nf2lp = f2lp + g2 * f2bp;\n\nchoir = f1bp * 0.64 + f2bp * 0.46 + glottal * 0.18;\ndrv = choir * 1.45;\nout = (drv / (1.0 + abs(drv))) * 0.74;\n",
+    "params": {
+      "vowel": 0.38,
+      "vibRate": 5.1,
+      "vibDepth": 0.0055,
+      "resonance": 0.72,
+      "release": 0.9993
+    },
+    "nodeSettings": {
+      "maxVoices": 8
+    }
+  }
+}

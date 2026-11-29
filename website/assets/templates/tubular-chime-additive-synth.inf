@@ -1,0 +1,68 @@
+infinite-patch 1
+# Tubular Chime Additive Synth
+node 1 Notes Note Sequencer
+  id notes
+  pos 0 1024
+  f rateBeats 0.5
+  i steps 16
+  i note0 48
+  i note1 55
+  i note2 60
+  i note3 62
+  i note4 67
+  i note5 62
+  i note6 60
+  i note7 55
+  i note8 50
+  i note9 57
+  i note10 62
+  i note11 64
+  i note12 69
+  i note13 64
+  i note14 62
+  i note15 57
+  b en0 1
+  b en1 1
+  b en2 1
+  b en3 1
+  b en4 1
+  b en5 1
+  b en6 1
+  b en7 1
+  b en8 1
+  b en9 1
+  b en10 1
+  b en11 1
+  b en12 1
+  b en13 1
+  b en14 1
+  b en15 1
+end
+node 2 Audio Field Synth
+  id src
+  pos 340 1024
+  s code param float mallet = 0.72 [0.15, 1.0];\nparam float shimmer = 0.48 [0.0, 1.0];\nparam float inharm = 1.0 [0.7, 1.35];\nparam float dampHz = 4600.0 [1000.0, 9500.0];\nparam float decay = 0.9990 [0.994, 0.9997];\nstate float p1 = 0; state float p2 = 0; state float p3 = 0; state float p4 = 0;\nstate float env = 0; state float strike = 0; state float lp1 = 0; state float prevGate = 0;\n\nstrike = max(strike * 0.988, max(0.0, gate - prevGate));\nprevGate = gate;\nenv = if(gate > 0.5, env + (1.0 - env) * 0.08, env * decay);\nf0 = clamp(freq, 55.0, 2200.0);\n\np1 = (p1 + f0 / sr) % 1.0;\np2 = (p2 + (f0 * 2.003 * inharm) / sr) % 1.0;\np3 = (p3 + (f0 * 2.756 * inharm) / sr) % 1.0;\np4 = (p4 + (f0 * 4.18 * inharm) / sr) % 1.0;\n\nm1 = sin(6.2831853 * p1);\nm2 = sin(6.2831853 * p2) * (0.45 + 0.25 * shimmer);\nm3 = sin(6.2831853 * p3) * (0.32 * mallet);\nm4 = sin(6.2831853 * p4) * (0.18 * mallet) * strike;\n\nraw = (m1 + m2 + m3 + m4) * env;\ngD = clamp(2.0 * sin(3.14159265 * dampHz / sr), 0.05, 0.92);\nlp1 = lp1 + gD * (raw - lp1);\n\ndrv = lp1 * 1.45;\nout = (drv / (1.0 + abs(drv))) * 0.70;\n
+end
+node 3 Utility Audio Out
+  id speakers
+  pos 700 1024
+end
+node 4 Source Shape
+  id pic
+  pos 0 162
+  c fillColor 0.24 0.30 0.36
+  f size 0.24
+end
+node 5 Utility Output
+  id out
+  pos 460 0
+end
+node 6 Compositing Comment
+  pos 0 722
+  s text Tubular Chime Additive Synth. Inharmonic metallic tubular-bell additive synth with damped mallet strike transient, five modal chime partials, and warm bronze saturation.
+  f width 340
+  f height 120
+end
+note src 0 notes
+aud speakers 0 src
+cable out 0 pic

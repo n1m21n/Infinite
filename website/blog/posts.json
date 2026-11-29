@@ -1,5 +1,14 @@
 [
  {
+  "slug": "zero-latency-partitioned-convolution-reverb-dsp",
+  "title": "Zero-latency convolution reverb and parametric room synthesis",
+  "description": "How Infinite's Convolution Reverb pairs zero-latency non-uniform FFT partitioning with Allen-Berkley room synthesis, pink-noise normalisation, and click-free crossfades.",
+  "date": "2026-11-29",
+  "updated": "2026-11-29",
+  "category": "product",
+  "url": "https://infinitedevices.org/blog/zero-latency-partitioned-convolution-reverb-dsp.html"
+ },
+ {
   "slug": "stretch-a-sample-into-an-ambient-pad",
   "title": "Stretch any sample into an ambient pad",
   "description": "Turn any short voice memo, guitar chord, or field recording into a lush ambient pad in Infinite using Paul Stretch, Audio Filter, Chorus, and Reverb.",

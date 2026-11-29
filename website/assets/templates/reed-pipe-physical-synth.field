@@ -1,0 +1,23 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Reed Pipe Physical Synth",
+    "author": "Infinite",
+    "description": "Physical-modeled free-reed and organ flue pipe synth with pressure-driven wavefolding, cylindrical bore resonance, and warm wooden chest saturation.",
+    "domain": "synth"
+  },
+  "device": {
+    "code": "param float pressure = 0.65 [0.2, 1.0];\nparam float reedFold = 1.8 [0.6, 3.5];\nparam float boreHz = 1150.0 [350.0, 3200.0];\nparam float vibratoHz = 4.8 [0.5, 9.0];\nparam float decay = 0.9982 [0.992, 0.9996];\nstate float p1 = 0; state float p2 = 0; state float lfo = 0;\nstate float env = 0; state float lp1 = 0; state float bp1 = 0;\n\nenv = if(gate > 0.5, env + (1.0 - env) * 0.04, env * decay);\nlfo = (lfo + vibratoHz / sr) % 1.0;\nvib = 1.0 + 0.004 * sin(6.2831853 * lfo);\nf0 = clamp(freq * vib, 45.0, 2000.0);\n\np1 = (p1 + f0 / sr) % 1.0;\np2 = (p2 + (f0 * 2.0) / sr) % 1.0;\n\njet = sin(6.2831853 * p1) * reedFold * pressure + 0.35 * sin(6.2831853 * p2);\nreed = sin(jet) + 0.25 * (1.0 - 2.0 * p1) * pressure;\nraw = reed * env;\n\ngB = clamp(2.0 * sin(3.14159265 * boreHz / sr), 0.04, 0.82);\nlp1 = lp1 + gB * (raw - lp1);\nbp1 = bp1 + gB * 0.45 * (lp1 - bp1);\n\ndrv = (lp1 * 0.68 + (lp1 - bp1) * 0.52) * 1.4;\nout = (drv / (1.0 + abs(drv))) * 0.68;\n",
+    "params": {
+      "pressure": 0.65,
+      "reedFold": 1.8,
+      "boreHz": 1150.0,
+      "vibratoHz": 4.8,
+      "decay": 0.9982
+    },
+    "nodeSettings": {
+      "maxVoices": 8
+    }
+  }
+}

@@ -3593,6 +3593,315 @@
         "leslie_horn_doppler",
         "ambient"
       ]
+    },
+    {
+      "id": "suprematist_tectonics",
+      "taxonomy": "spread",
+      "sources": [
+        "Rectangle",
+        "Line",
+        "Polygon"
+      ],
+      "fx": [
+        "halftone",
+        "addnoise"
+      ],
+      "comp": [
+        "posterize"
+      ],
+      "ban": [
+        "bloom",
+        "glitch"
+      ],
+      "motion": 0.35,
+      "pairs": [
+        "helmholtz_bowed_cello",
+        "fm_bell_carillon"
+      ]
+    },
+    {
+      "id": "brise_soleil_monolith",
+      "taxonomy": "spread",
+      "sources": [
+        "Rectangle",
+        "Polygon",
+        "Line"
+      ],
+      "fx": [
+        "vignette",
+        "addnoise"
+      ],
+      "comp": [
+        "Color Ramp"
+      ],
+      "ban": [
+        "glitch",
+        "kaleidoscope"
+      ],
+      "motion": 0.3,
+      "pairs": [
+        "tube_slew_saturator",
+        "bbd_ensemble_chorus"
+      ]
+    },
+    {
+      "id": "photoelastic_birefringence",
+      "taxonomy": "spread",
+      "sources": [
+        "Ramp",
+        "Ring",
+        "Blob"
+      ],
+      "fx": [
+        "ripple",
+        "lensdistortion"
+      ],
+      "comp": [
+        "Color Ramp",
+        "gradientmap"
+      ],
+      "ban": [
+        "dither"
+      ],
+      "motion": 0.65,
+      "pairs": [
+        "fm_bell_carillon",
+        "bbd_ensemble_chorus"
+      ]
+    },
+    {
+      "id": "kahn_monumental_concrete",
+      "taxonomy": "new",
+      "name": "Louis Kahn Monumental Concrete & Travertine Geometry",
+      "palette": [
+        "#191C21",
+        "#C5B79E",
+        "#9C5B36",
+        "#E3DEC9",
+        "#22589C"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "pixelate"
+      ],
+      "motion": 0.18,
+      "pairs": [
+        "karplus_cimbalom"
+      ],
+      "refs": [
+        "runs/2026-11-29_08/kahn_salk_concrete.jpg",
+        "runs/2026-11-29_08/kahn_dhaka_cylinder.jpg"
+      ]
+    },
+    {
+      "id": "optical_flat_interferometry",
+      "taxonomy": "new",
+      "name": "Fizeau Optical-Flat Interference Fringes",
+      "palette": [
+        "#161616",
+        "#3B3B39",
+        "#E2DFD7",
+        "#B8B2A4"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "pixelate"
+      ],
+      "motion": 0.25,
+      "pairs": [
+        "barberpole_allpass_phaser"
+      ],
+      "refs": [
+        "runs/2026-11-29_08/optical_flat_interference.jpg"
+      ]
+    },
+    {
+      "id": "mezzotint_copperplate_etching",
+      "taxonomy": "new",
+      "name": "Mezzotint Copperplate Etching",
+      "palette": [
+        "#12100E",
+        "#3D3228",
+        "#8C7258",
+        "#D6C2A3"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "pixelate"
+      ],
+      "motion": 0.15,
+      "pairs": [
+        "tubular_chime_additive"
+      ],
+      "refs": [
+        "runs/2026-11-29_14/mezzotint.jpg"
+      ]
+    },
+    {
+      "id": "venetian_terrazzo_aggregate",
+      "taxonomy": "new",
+      "name": "Venetian Terrazzo Aggregate",
+      "palette": [
+        "#E8E2D7",
+        "#9E4632",
+        "#2B2D2F",
+        "#C8A15A"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "pixelate"
+      ],
+      "motion": 0.15,
+      "pairs": [
+        "schroeder_diffusion_hall"
+      ],
+      "refs": [
+        "runs/2026-11-29_14/terrazzo.jpg"
+      ]
+    },
+    {
+      "id": "nautilus_septa_spiral",
+      "taxonomy": "new",
+      "name": "Nautilus Septa Logarithmic Spiral",
+      "palette": [
+        "#070709",
+        "#9B6A3E",
+        "#C9A57C",
+        "#DCE0EB"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "pixelate"
+      ],
+      "motion": 0.25,
+      "pairs": [
+        "spectral_ring_shifter"
+      ],
+      "refs": [
+        "runs/2026-11-29_14/nautilus.jpg"
+      ]
+    },
+    {
+      "id": "albi_pipe_organ_ranks",
+      "taxonomy": "new",
+      "name": "Albi Cathedral Organ Pipe Ranks",
+      "palette": [
+        "#2A211B",
+        "#6A4B33",
+        "#A8AFB5",
+        "#34568B"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "pixelate"
+      ],
+      "motion": 0.2,
+      "pairs": [
+        "reed_pipe_physical"
+      ],
+      "refs": [
+        "runs/2026-11-29_14/pipe_organ.jpg"
+      ]
+    },
+    {
+      "id": "mokume_gane_laminate",
+      "taxonomy": "new",
+      "name": "Mokume-Gane Folded Metal Strata",
+      "palette": [
+        "#2A1D19",
+        "#8C4A32",
+        "#6E6542",
+        "#C8CAC5"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "pixelate"
+      ],
+      "motion": 0.3,
+      "pairs": [
+        "tubular_chime_additive"
+      ],
+      "refs": [
+        "runs/2026-11-29_14/mokume_gane.jpg"
+      ]
+    },
+    {
+      "id": "liesegang_precipitation_bands",
+      "taxonomy": "new",
+      "name": "Liesegang Ostwald Precipitation Rings",
+      "palette": [
+        "#181412",
+        "#8E4B2A",
+        "#D49B54",
+        "#2E5B6B"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "pixelate"
+      ],
+      "motion": 0.28,
+      "pairs": [
+        "spectral_ring_shifter"
+      ],
+      "refs": [
+        "runs/2026-11-29_14/mokume_gane.jpg"
+      ]
     }
   ]
 }

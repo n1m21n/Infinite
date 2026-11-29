@@ -6435,6 +6435,527 @@
       },
       "gain": -11.0,
       "groove": 0.35
+    },
+    {
+      "id": "helmholtz_bowed_cello",
+      "family": "ambient",
+      "bpm": [
+        68,
+        86
+      ],
+      "swing": 0.04,
+      "scale": [
+        1,
+        4
+      ],
+      "drums": {
+        "kick": "",
+        "snare": "",
+        "chat": "",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0.......3.......",
+      "fx": [
+        "Reverb",
+        "Audio Filter"
+      ],
+      "synth": [
+        "Field Synth"
+      ],
+      "ban": [
+        "Bitcrush",
+        "Stutter"
+      ],
+      "glitch": 0.0,
+      "mod": 0.45,
+      "refs": [
+        "Helmholtz stick-slip bowed string physics",
+        "Arthur Honegger, Giacinto Scelsi"
+      ],
+      "motif": {
+        "synth": [
+          "Field Synth"
+        ],
+        "density": 0.3,
+        "octave": 2,
+        "gate": 85,
+        "gain": -10
+      },
+      "groove": 0.35
+    },
+    {
+      "id": "fm_bell_carillon",
+      "family": "ambient",
+      "bpm": [
+        72,
+        96
+      ],
+      "swing": 0.0,
+      "scale": [
+        6,
+        0
+      ],
+      "drums": {
+        "kick": "",
+        "snare": "",
+        "chat": "",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": "x.......o......."
+      },
+      "bass": "0.......4.......",
+      "fx": [
+        "Chorus",
+        "Reverb"
+      ],
+      "synth": [
+        "Field Synth",
+        "FM"
+      ],
+      "ban": [
+        "Bitcrush",
+        "Stutter"
+      ],
+      "glitch": 0.0,
+      "mod": 0.5,
+      "refs": [
+        "John Chowning FM bell synthesis",
+        "Yamaha DX7 carillon partials"
+      ],
+      "motif": {
+        "synth": [
+          "Field Synth"
+        ],
+        "density": 0.4,
+        "octave": 3,
+        "gate": 75,
+        "gain": -11
+      },
+      "groove": 0.25
+    },
+    {
+      "id": "tube_slew_saturator",
+      "family": "downtempo",
+      "bpm": [
+        84,
+        104
+      ],
+      "swing": 0.08,
+      "scale": [
+        1,
+        10
+      ],
+      "drums": {
+        "kick": "x.......x.......",
+        "snare": "....x.......x...",
+        "chat": "..o...o...o...o.",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0..0..3.0..0..5.",
+      "fx": [
+        "Field Effect",
+        "Audio Filter"
+      ],
+      "synth": [
+        "Analog"
+      ],
+      "ban": [
+        "Bitcrush"
+      ],
+      "glitch": 0.05,
+      "mod": 0.4,
+      "refs": [
+        "Thermionic triode saturation",
+        "Transformer slew-rate limiting"
+      ],
+      "motif": {
+        "synth": [
+          "Analog"
+        ],
+        "density": 0.45,
+        "octave": 2,
+        "gate": 60,
+        "gain": -10
+      },
+      "groove": 0.55
+    },
+    {
+      "id": "bbd_ensemble_chorus",
+      "family": "retro",
+      "bpm": [
+        92,
+        112
+      ],
+      "swing": 0.06,
+      "scale": [
+        0,
+        4
+      ],
+      "drums": {
+        "kick": "x...x...x...x...",
+        "snare": "....x.......x...",
+        "chat": "x.o.x.o.x.o.x.o.",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0.0.2.0.3.3.5.3.",
+      "fx": [
+        "Field Effect",
+        "Chorus"
+      ],
+      "synth": [
+        "Analog",
+        "Wavetable"
+      ],
+      "ban": [
+        "Bitcrush",
+        "Stutter"
+      ],
+      "glitch": 0.0,
+      "mod": 0.6,
+      "refs": [
+        "Solina String Ensemble 3-phase BBD",
+        "Roland Dimension D"
+      ],
+      "motif": {
+        "synth": [
+          "Analog"
+        ],
+        "density": 0.4,
+        "octave": 2,
+        "gate": 70,
+        "gain": -11
+      },
+      "groove": 0.5
+    },
+    {
+      "id": "karplus_cimbalom",
+      "family": "acoustic",
+      "bpm": [
+        96,
+        118
+      ],
+      "swing": 0.04,
+      "scale": [
+        0,
+        2,
+        3,
+        7,
+        8,
+        10
+      ],
+      "drums": {
+        "kick": "x.......x.......",
+        "snare": "....x.......x...",
+        "chat": "x.o.x.o.x.o.x.o.",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0.0.3.5.0.0.7.5.",
+      "fx": [
+        "Field Effect",
+        "Reverb"
+      ],
+      "synth": [
+        "Field Synth"
+      ],
+      "ban": [
+        "Bitcrush"
+      ],
+      "mood": "acoustic, resonant, hammered",
+      "lead_pattern": "0.2.3.7.8.7.3.2."
+    },
+    {
+      "id": "formant_vocal_choir",
+      "family": "ambient",
+      "bpm": [
+        72,
+        92
+      ],
+      "swing": 0.0,
+      "scale": [
+        0,
+        2,
+        4,
+        7,
+        9
+      ],
+      "drums": {
+        "kick": "x...............",
+        "snare": "........x.......",
+        "chat": "",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0...4...5...2...",
+      "fx": [
+        "Field Effect",
+        "Reverb"
+      ],
+      "synth": [
+        "Field Synth"
+      ],
+      "ban": [
+        "Bitcrush",
+        "Stutter"
+      ],
+      "mood": "vocal, choral, luminous",
+      "lead_pattern": "0.4.7.9.7.4.2.0."
+    },
+    {
+      "id": "tape_reel_flutter",
+      "family": "retro",
+      "bpm": [
+        84,
+        108
+      ],
+      "swing": 0.08,
+      "scale": [
+        0,
+        3,
+        5,
+        7,
+        10
+      ],
+      "drums": {
+        "kick": "x...x...x...x...",
+        "snare": "....x.......x...",
+        "chat": "x.o.x.o.x.o.x.o.",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0.0.5.3.0.0.7.5.",
+      "fx": [
+        "Field Effect"
+      ],
+      "synth": [
+        "Analog"
+      ],
+      "ban": [
+        "Bitcrush"
+      ],
+      "mood": "warm, analog, drifting",
+      "lead_pattern": "0.3.5.7.10.7.5.3."
+    },
+    {
+      "id": "barberpole_allpass_phaser",
+      "family": "electronic",
+      "bpm": [
+        110,
+        126
+      ],
+      "swing": 0.02,
+      "scale": [
+        0,
+        2,
+        3,
+        5,
+        7,
+        9,
+        10
+      ],
+      "drums": {
+        "kick": "x...x...x...x...",
+        "snare": "....x.......x...",
+        "chat": "x.x.x.x.x.x.x.x.",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0.0.0.7.0.0.5.3.",
+      "fx": [
+        "Field Effect"
+      ],
+      "synth": [
+        "Analog"
+      ],
+      "ban": [
+        "Stutter"
+      ],
+      "mood": "hypnotic, kinetic, spectral",
+      "lead_pattern": "0.2.5.7.9.7.5.2."
+    },
+    {
+      "id": "tubular_chime_additive",
+      "family": "acoustic",
+      "bpm": [
+        76,
+        96
+      ],
+      "swing": 0.04,
+      "scale": [
+        0,
+        2,
+        4,
+        7,
+        9
+      ],
+      "drums": {
+        "kick": "x.......x.......",
+        "snare": "",
+        "chat": "....x.......x...",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": "x..x..x...x.x..."
+      },
+      "bass": "0.......4.......",
+      "fx": [
+        "Field Effect"
+      ],
+      "synth": [
+        "Field Synth"
+      ],
+      "ban": [
+        "Stutter"
+      ],
+      "mood": "metallic, resonant, ceremonial",
+      "lead_pattern": "0..4..7..9..7..4"
+    },
+    {
+      "id": "reed_pipe_physical",
+      "family": "acoustic",
+      "bpm": [
+        84,
+        104
+      ],
+      "swing": 0.0,
+      "scale": [
+        0,
+        2,
+        3,
+        5,
+        7,
+        8,
+        10
+      ],
+      "drums": {
+        "kick": "x...x...x...x...",
+        "snare": "....x.......x...",
+        "chat": "x.x.x.x.x.x.x.x.",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0.0.7.0.5.0.3.0.",
+      "fx": [
+        "Field Effect"
+      ],
+      "synth": [
+        "Field Synth"
+      ],
+      "ban": [
+        "Stutter"
+      ],
+      "mood": "architectural, reedy, contrapuntal",
+      "lead_pattern": "0.3.5.7.5.3.2.0."
+    },
+    {
+      "id": "spectral_ring_shifter",
+      "family": "electronic",
+      "bpm": [
+        108,
+        124
+      ],
+      "swing": 0.03,
+      "scale": [
+        0,
+        1,
+        4,
+        5,
+        7,
+        8,
+        11
+      ],
+      "drums": {
+        "kick": "x...x...x...x...",
+        "snare": "....x.......x...",
+        "chat": "x.x.x.x.x.x.x.x.",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0.0.4.0.7.0.5.0.",
+      "fx": [
+        "Field Effect"
+      ],
+      "synth": [
+        "Analog"
+      ],
+      "ban": [
+        "Stutter"
+      ],
+      "mood": "inharmonic, shimmering, nocturnal",
+      "lead_pattern": "0.4.7.8.7.4.1.0."
+    },
+    {
+      "id": "schroeder_diffusion_hall",
+      "family": "ambient",
+      "bpm": [
+        72,
+        92
+      ],
+      "swing": 0.02,
+      "scale": [
+        0,
+        2,
+        4,
+        6,
+        7,
+        9,
+        11
+      ],
+      "drums": {
+        "kick": "x.......x.......",
+        "snare": "........x.......",
+        "chat": "..x...x...x...x.",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0.......7.......",
+      "fx": [
+        "Field Effect"
+      ],
+      "synth": [
+        "Analog"
+      ],
+      "ban": [
+        "Stutter"
+      ],
+      "mood": "spacious, crystalline, diffused",
+      "lead_pattern": "0..2..6..7..9..7"
     }
   ]
 }
