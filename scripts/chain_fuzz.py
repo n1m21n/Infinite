@@ -146,6 +146,8 @@ class Gen:
         srcs = [n for n, t in sorted(self.types.items())
                 if t["category"] == "Modulators" and t["outputs"] and t["outputs"][0]["kind"] == "modulator"]
         out = []
+        if not srcs:  # a swarm subset without the Modulators category
+            return out
         for _ in range(rnd.choice([0, 1, 1, 2, 3])):
             m = rnd.choice(srcs)
             pool = [("n", i, names[i]) for i in range(len(names))] + [("m", j, o["type"]) for j, o in enumerate(out)]
@@ -456,6 +458,25 @@ def codes(j):
     return ",".join(e.get("code", "?") for e in (j or {}).get("errors", []))
 
 
+def swarm_spec(types, rnd):
+    """One swarm job: a graph drawn from a random half of the categories, so a rare node is not
+    drowned by the common ones; modulators dropped 30% of the time, extras 50%. None when the
+    subset cannot make a graph (no source of a chain kind)."""
+    cats = sorted({t["category"] for t in types.values()})
+    keep = set(rnd.sample(cats, max(1, len(cats) // 2)))
+    sub = {n: t for n, t in types.items() if t["category"] in keep}
+    try:
+        sp = Gen(sub).graph_spec(rnd)
+    except (IndexError, ValueError):
+        return None
+    if rnd.random() < 0.3:
+        sp["mods"] = []
+    if rnd.random() < 0.5:
+        sp["extras"] = []
+    sp["swarm"] = sorted(keep)
+    return sp
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--bin", default=os.path.join(ROOT, "build/Infinite.app/Contents/MacOS/Infinite"))
@@ -467,6 +488,10 @@ def main():
     ap.add_argument("--shape", choices=["linear", "graph"], default="graph",
                     help="linear: the original A>B>C chains (seed 7 reproduces the old set); graph: split, merge, modulators")
     ap.add_argument("--dry", action="store_true", help="only generate and --validate; print each chain")
+    ap.add_argument("--swarm", type=float, default=0.0,
+                    help="graph shape: this fraction of jobs (ids w<seed>-<i>) draw from a random half of the node "
+                         "categories and sometimes drop modulators or extras (swarm testing: Groce et al. 2012; "
+                         "leaving features out reaches deep states the full mix crowds out)")
     a = ap.parse_args()
     os.makedirs(os.path.join(a.out, "fail"), exist_ok=True)
 
@@ -482,6 +507,11 @@ def main():
         jobs.append(("replay", gen.spec(random.Random(a.seed), names)))
     else:
         for i in range(a.n):
+            if a.shape == "graph" and a.swarm > 0 and random.Random(f"sw{a.seed}:{i}").random() < a.swarm:
+                sp = swarm_spec(types, random.Random(f"w{a.seed}:{i}"))
+                if sp is not None and len(sp["names"]) >= 2:
+                    jobs.append((f"w{a.seed}-{i}", sp))
+                continue
             if a.shape == "graph":
                 rnd = random.Random(f"g{a.seed}:{i}")
                 sp = gen.graph_spec(rnd)

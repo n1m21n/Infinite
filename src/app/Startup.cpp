@@ -457,6 +457,12 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
       RegisterNodes();
       return RunAudioCostSweepTest();
    }
+   if (getenv("INFINITE_BLOCKSIZETEST") != nullptr)
+   {
+      // Every audio node at 64- vs 512-frame blocks must sound the same (AudioSweepTests.cpp).
+      RegisterNodes();
+      return RunBlockSizeRelationTest();
+   }
    if (getenv("INFINITE_AUDIOPARAMSWEEPTEST") != nullptr)
    {
       // Needs the registry populated (DiscoverAudioSweepCandidates walks

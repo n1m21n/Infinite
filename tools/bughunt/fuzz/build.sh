@@ -19,7 +19,7 @@ HERE="$ROOT/tools/bughunt/fuzz"
 OUT="${1:-$ROOT/build-fuzz}"
 shift || true
 TARGETS=("$@")
-[ ${#TARGETS[@]} -eq 0 ] && TARGETS=(hap patch gltf audio_decode)
+[ ${#TARGETS[@]} -eq 0 ] && TARGETS=(hap patch gltf audio_decode field)
 mkdir -p "$OUT/obj"
 
 if [ -z "${CXX:-}" ]; then
@@ -141,6 +141,15 @@ for t in "${TARGETS[@]}"; do
          { printf "$p"; cat "$f"; } > "$OUT/corpus/audio_decode/seed_$(basename "$f")"
       done < <(find "$ROOT/tests" "$ROOT/assets" \( -name '*.wav' -o -name '*.aif' -o -name '*.aiff' \
          -o -name '*.flac' -o -name '*.mp3' \) -size -128k 2>/dev/null | head -40)
+      ;;
+   field)
+      # the Field compiler and sample VM alone, like tools/field_preset_check.cpp
+      INC="-I$ROOT/src -I$ROOT/src/core"
+      FS=()
+      for f in FieldLex FieldNoise FieldParse FieldIR FieldSwizzle FieldCycles GlslBackend Transfer ReduceOps \
+         BackendRegister ElementBackend ElementStore FieldRandom FieldState; do FS+=("$ROOT/src/core/field/$f.cpp"); done
+      build field "$HERE/fuzz_field.cpp" "${FS[@]}" "$ROOT/src/core/bci/BciTypes.cpp"
+      python3 "$HERE/field_seeds.py" "$ROOT" "$OUT/corpus/field"
       ;;
    *) echo "unknown target $t" >&2; exit 2 ;;
    esac

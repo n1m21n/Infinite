@@ -1194,4 +1194,103 @@ int RunAudioCostSweepTest()
    fflush(stdout);
    return 0;
 }
+
+// Block-size relation (internal/plans/test-scale, Block 2): an audio node must sound the same
+// rendered in 64-frame blocks as in 512-frame blocks. Hosts (and the plugin build) hand any size
+// from 16 to 4096, so a node that keeps per-block state wrong - an envelope stepped once a block,
+// a delay cursor advanced by a constant, a smoother whose coefficient ignores the block length -
+// drifts with the host's setting. Each node gets a fresh rig per size, the same held note and a
+// drive tone continuous across block edges, params handed over every 2048 frames at both sizes,
+// and 24576 frames in all. A FAIL is RMS more than 1 dB apart, sound against silence, or a
+// non-finite sample at one size only.
+//   INFINITE_BLOCKSIZETEST=1 | =<node name>
+int RunBlockSizeRelationTest()
+{
+   using namespace AudioParamSweep;
+   const double sampleRate = 48000.0;
+   const int kSizes[2] = { 64, 512 };
+   const int kTotal = 512 * 48;
+   const int kCookEvery = 2048;
+   const char* only = getenv("INFINITE_BLOCKSIZETEST");
+
+   struct Level { double sum[2] = { 0, 0 }; float peak = 0; int nonFinite = 0; };
+   auto render = [&](const AudioSweepCandidate& cand, int bs, Level& lv) -> bool
+   {
+      auto rig = std::make_unique<Rig>();
+      if (!BuildRig(cand, sampleRate, bs, *rig) || rig->mode != ReadMode::kPcm)
+         return false;
+      if (rig->node->IsHardwareDriven())
+         return false;
+      Transport::Instance().Rewind(); // both sizes start a clocked node at beat 0
+      int cookFrame = 1;
+      for (int done = 0; done < kTotal; done += bs)
+      {
+         if (done % kCookEvery == 0)
+            rig->node->CookIfNeeded(cookFrame++);
+         for (int i = 0; i < bs; i++) // continuous across blocks, unlike FillDriveTone's per-block restart
+         {
+            const double ph = 2.0 * M_PI * 300.0 * (double)(done + i) / sampleRate;
+            rig->driveL[i] = 0.4f * (float)std::sin(ph);
+            rig->driveR[i] = 0.4f * (float)std::sin(ph + M_PI * 0.5);
+         }
+         (void)RunOneBlock(*rig, bs);
+         for (int i = 0; i < bs; i++)
+         {
+            const float l = rig->scratchL[i], r = rig->scratchR[i];
+            if (!std::isfinite(l) || !std::isfinite(r))
+            {
+               lv.nonFinite++;
+               continue;
+            }
+            lv.sum[0] += (double)l * l;
+            lv.sum[1] += (double)r * r;
+            lv.peak = std::max(lv.peak, std::max(std::fabs(l), std::fabs(r)));
+         }
+      }
+      return true;
+   };
+   auto db = [&](double sum) { return 10.0 * std::log10(std::max(sum / kTotal, 1e-12)); };
+
+   int checked = 0, failed = 0;
+   std::vector<AudioSweepCandidate> candidates =
+      DiscoverAudioSweepCandidates([](const AudioNodeShape& s) { return s.HasAudioNode(); });
+   for (const AudioSweepCandidate& cand : candidates)
+   {
+      if (only != nullptr && only[0] != '\0' && only[0] != '1' && cand.name != only)
+         continue;
+      if (cand.name == "Plugin")
+         continue;
+      Level a, b;
+      if (!render(cand, kSizes[0], a) || !render(cand, kSizes[1], b))
+         continue;
+      checked++;
+      std::string why;
+      const bool soundA = a.peak > 1e-4f, soundB = b.peak > 1e-4f;
+      if (a.nonFinite != b.nonFinite)
+         why = "non-finite samples " + std::to_string(a.nonFinite) + " vs " + std::to_string(b.nonFinite);
+      else if (soundA != soundB)
+         why = std::string("sound at ") + (soundA ? "64" : "512") + " only";
+      else if (soundA)
+         for (int ch = 0; ch < 2 && why.empty(); ch++)
+         {
+            const double d = std::fabs(db(a.sum[ch]) - db(b.sum[ch]));
+            if (d > 1.0 && std::max(db(a.sum[ch]), db(b.sum[ch])) > -80.0)
+            {
+               char buf[96];
+               std::snprintf(buf, sizeof(buf), "rms ch%d %.1f vs %.1f dB", ch, db(a.sum[ch]), db(b.sum[ch]));
+               why = buf;
+            }
+         }
+      if (!why.empty())
+      {
+         failed++;
+         printf("BLOCKSIZE RELATION FAIL %s / %s: %s\n", cand.category.c_str(), cand.name.c_str(), why.c_str());
+         fflush(stdout);
+      }
+   }
+   Transport::Instance().SetPlaying(false);
+   printf("BLOCKSIZE RELATION %d node(s) checked, %d differ  %s\n", checked, failed, failed == 0 ? "PASS" : "FAIL");
+   fflush(stdout);
+   return 0; // the verdict line is the signal (driver.sh greps it), as every INFINITE_* fixture
+}
 }

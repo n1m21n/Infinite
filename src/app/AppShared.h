@@ -6753,6 +6753,7 @@ int RunAudioParamSweepTest();
 int RunParamFuzzTest();
 
 int RunAudioCostSweepTest();
+int RunBlockSizeRelationTest(); // selftest/AudioSweepTests.cpp, INFINITE_BLOCKSIZETEST
 
 bool RunFmModeDebugCheck();
 

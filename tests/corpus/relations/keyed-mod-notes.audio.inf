@@ -1,0 +1,31 @@
+infinite-patch 1
+# relations/reload, shrunk from website/assets/templates/chaos-duffing-synth.inf (2026-11-29).
+# Delete the mod line (or write its control by index, `mod pic 3 ...`) and the audio summary
+# changes: peak 0.644 -> 0.384, onsets 12 -> 10 over 2 s. A control named by key sends the
+# headless job through the type-probe path first; the Random Note Generator's saved range
+# (36..64) is heard only on that path. Open: which of the two starts is right.
+node 1 Notes Random Note Generator
+  id notes
+  pos 0 1024
+  i rangeLow 36
+  i rangeHigh 64
+end
+node 2 Synths Wavetable
+  id synth
+  pos 480 1024
+end
+node 3 Utility Audio Out
+  id speakers
+  pos 1020 1024
+end
+node 4 Modulators Audio Analyze
+  id ana
+  pos 0 2200
+end
+node 5 Source Shape
+  id pic
+  pos 0 162
+end
+note synth 0 notes
+aud speakers 0 synth
+mod pic sizeY ana 0 0 1 0.5 0.15 0.45

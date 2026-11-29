@@ -36,12 +36,15 @@ PARAM_TAGS = ("f", "i", "b", "c", "s")
 def parse(text):
     """-> (head, nodes{idx: [lines]}, order[idx], others[(line, refs)])."""
     head, nodes, order, others = [], {}, [], []
+    ids = {}  # `id synth` inside a node block -> that node's index; links may name either
     cur = None
     for ln in text.splitlines():
         tok = ln.split()
         tag = tok[0] if tok else ""
         if cur is not None:
             nodes[cur].append(ln)
+            if tag == "id" and len(tok) >= 2:
+                ids[tok[1]] = cur
             if tag == "end":
                 cur = None
             continue
@@ -55,6 +58,7 @@ def parse(text):
             continue
         refs = tuple(tok[i] for i in REFS.get(tag, ()) if i < len(tok))
         others.append((ln, refs))
+    others = [(ln, tuple(ids.get(r, r) for r in refs)) for ln, refs in others]
     return head, nodes, order, others
 
 
@@ -184,6 +188,11 @@ def selftest():
     assert order == ["0", "1"], (order, small)
     assert [ln for ln, _ in others] == ["cable 1 0 0"], others
     assert "f scale" not in small and "i passes" not in small and "f radius 900" in small, small
+    # links that name nodes by id resolve to the node's index
+    named = "infinite-patch 1\nnode 4 Sources Noise\n  id src\nend\nnode 7 Output Output\n  id out\nend\ncable out 0 src\n"
+    h, nodes, order, others = parse(named)
+    assert others == [("cable out 0 src", ("7", "4"))], others
+    assert "cable out 0 src" in render(h, nodes, order, others) and "cable" not in render(h, nodes, order, others, keep_nodes=["7"])
     assert ddmin(list(range(16)), lambda s: 3 in s and 11 in s, time.time() + 5) == [3, 11]
     print(f"shrink selftest OK ({calls[0]} candidate runs)")
 

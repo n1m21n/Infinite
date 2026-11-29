@@ -11,6 +11,9 @@
 #include "app/AppShared.h"
 
 #include <map>
+#include <algorithm>
+#include <set>
+#include <random>
 #include <tuple>
 
 namespace app
@@ -3461,4 +3464,222 @@ void FrameTest_LAYERSTACKFITTEST(int frameId, GLFWwindow*)
    printf("%s\n", (ok && defaultOk) ? "LAYERSTACKFITTEST OK" : "LAYERSTACKFITTEST FAIL - BUG");
 }
 
+
+// INFINITE_OPFUZZ=<seed> (internal/plans/test-scale, Block 2): seeded graph edits through the
+// same HandleRpcCommand an agent, the CLI and the Terminal use - create, delete, connect,
+// disconnect, set_param, set_bypass, undo, redo - eight a frame so the canvas draws and cooks
+// between them. After every op the graph must hold together (each cable's ends exist, link ids
+// are unique, node indices are unique and live), an undo then redo straight after an edit must
+// give back the same patch, and at the end a save then load must keep every node and cable.
+// One audio block renders each frame so the audio graph is rebuilt and run after the edits.
+// The ops run so far go to infinite_opfuzz_ops.jsonl in the temp folder, the repro; the first
+// broken invariant stops the run.
+namespace
+{
+   std::string OpFuzzFingerprint()
+   {
+      const Patch::Data d = BuildPatchData();
+      std::string s;
+      std::vector<const Patch::NodeRecord*> nodes;
+      for (const Patch::NodeRecord& n : d.nodes)
+         nodes.push_back(&n);
+      std::sort(nodes.begin(), nodes.end(), [](auto* a, auto* b) { return a->index < b->index; });
+      for (const Patch::NodeRecord* n : nodes)
+      {
+         s += "n " + std::to_string(n->index) + " " + n->typeName + (n->bypassed ? " byp" : "") + "\n";
+         for (const auto& kv : n->params)
+            s += "  " + kv.first + "=" + kv.second + "\n";
+      }
+      std::vector<std::string> cables;
+      auto add = [&](const char* tag, const std::vector<Patch::CableRecord>& list)
+      {
+         for (const Patch::CableRecord& c : list)
+            cables.push_back(std::string(tag) + " " + std::to_string(c.srcIndex) + ":" + std::to_string(c.srcOutput) +
+                             " " + std::to_string(c.dstIndex) + ":" + std::to_string(c.dstSlot));
+      };
+      add("img", d.cables);
+      add("geo", d.geometry);
+      add("aud", d.audio);
+      add("note", d.notes);
+      std::sort(cables.begin(), cables.end());
+      for (const std::string& c : cables)
+         s += c + "\n";
+      s += "mods " + std::to_string(d.modulation.size()) + "\n";
+      return s;
+   }
+
+   std::string OpFuzzInvariant()
+   {
+      std::set<int> indices;
+      for (const GraphNode& gn : gNodes)
+      {
+         if (!gn.node)
+            return "node " + std::to_string(gn.index) + " has no INode";
+         if (!indices.insert(gn.index).second)
+            return "two nodes share index " + std::to_string(gn.index);
+      }
+      std::set<int> ids;
+      for (const LinkInfo& link : gLinks)
+      {
+         if (!ids.insert(link.id).second)
+            return "two cables share link id " + std::to_string(link.id);
+         const int src = GraphNode::NodeIndexFromPin(link.srcPin), dst = GraphNode::NodeIndexFromPin(link.dstPin);
+         if (indices.count(src) == 0 || indices.count(dst) == 0)
+            return "cable " + std::to_string(link.id) + " names a missing node (" + std::to_string(src) + " -> " +
+                   std::to_string(dst) + ")";
+      }
+      return {};
+   }
 }
+
+void FrameTest_OPFUZZ(int frameId, GLFWwindow* window)
+{
+   const char* env = getenv("INFINITE_OPFUZZ");
+   if (env == nullptr || frameId < 4)
+      return;
+   using json = nlohmann::json;
+   static const uint32_t seed = (uint32_t)std::max(1, atoi(env));
+   static const int kFrames = getenv("INFINITE_OPFUZZ_FRAMES") ? std::max(1, atoi(getenv("INFINITE_OPFUZZ_FRAMES"))) : 60;
+   static std::mt19937 rng(seed);
+   static std::vector<std::pair<std::string, std::string>> types; // (category, name)
+   static int ops = 0, applied = 0, refused = 0, undoChecks = 0;
+   static bool done = false;
+   static FILE* log = nullptr;
+   static const std::string logPath =
+      getenv("INFINITE_OPFUZZ_LOG") ? std::string(getenv("INFINITE_OPFUZZ_LOG")) : TmpPath("infinite_opfuzz_ops.jsonl");
+   if (done)
+      return;
+   if (types.empty())
+   {
+      // Nothing that needs hardware, a dialog or another app: the rest is fair game.
+      static const char* kSkip[] = { "Plugin", "Audio In", "Webcam", "Camera In", "Video In", "Syphon", "Spout",
+                                     "NDI", "MIDI In", "Screen", "Capture", "Microphone", "OSC In" };
+      for (const std::string& cat : NodeFactory::Instance().GetCategories())
+         for (const std::string& n : NodeFactory::Instance().GetNodesInCategory(cat))
+         {
+            bool skip = false;
+            for (const char* k : kSkip)
+               skip = skip || n.find(k) != std::string::npos;
+            if (!skip)
+               types.push_back({ cat, n });
+         }
+      log = fopen(logPath.c_str(), "w");
+   }
+   auto pick = [&](int n) { return n <= 0 ? 0 : (int)(rng() % (uint32_t)n); };
+   auto anyIndex = [&]() { return gNodes.empty() ? -1 : gNodes[pick((int)gNodes.size())].index; };
+   auto finish = [&](const std::string& why)
+   {
+      done = true;
+      if (log != nullptr)
+         fclose(log);
+      if (!why.empty())
+         printf("OPFUZZ FAIL op=%d seed=%u: %s  (repro %s)\n", ops, seed, why.c_str(), logPath.c_str());
+      fflush(stdout);
+      glfwSetWindowShouldClose(window, GLFW_TRUE);
+   };
+
+   for (int k = 0; k < 8; k++)
+   {
+      std::string method;
+      json params = json::object();
+      const int roll = pick(100);
+      const bool crowded = gNodes.size() > 24;
+      if (gNodes.size() < 2 || (!crowded && roll < 22))
+      {
+         const auto& t = types[pick((int)types.size())];
+         method = "create_node";
+         params = { { "typeName", t.second }, { "category", t.first }, { "x", (float)pick(3000) }, { "y", (float)pick(2000) } };
+      }
+      else if (roll < (crowded ? 40 : 30))
+         method = "delete_node", params = { { "index", anyIndex() } };
+      else if (roll < 58)
+         method = "connect", params = { { "srcIndex", anyIndex() }, { "srcOutput", pick(3) }, { "dstIndex", anyIndex() },
+                                        { "dstSlot", pick(5) - 1 } };
+      else if (roll < 66 && !gLinks.empty())
+         method = "disconnect", params = { { "linkId", gLinks[pick((int)gLinks.size())].id } };
+      else if (roll < 84)
+      {
+         const int index = anyIndex();
+         GraphNode* gn = FindNodeByIndex(index);
+         std::vector<std::pair<std::string, std::string>> raw;
+         if (gn != nullptr)
+            Patch::SaveParams(gn->node.get(), raw);
+         std::vector<std::string> keys;
+         for (const auto& kv : raw)
+            if (kv.first.size() > 2 && (kv.first[0] == 'f' || kv.first[0] == 'i' || kv.first[0] == 'b'))
+               keys.push_back(kv.first.substr(2));
+         if (keys.empty())
+            continue;
+         static const float kEdge[] = { 0.0f, 1.0f, -1.0f, 0.5f, 1e6f, -1e6f, 1e-7f, 127.0f, 20000.0f };
+         const float v = pick(3) == 0 ? kEdge[pick(9)] : std::uniform_real_distribution<float>(-2.0f, 2.0f)(rng);
+         method = "set_param", params = { { "index", index }, { "name", keys[pick((int)keys.size())] }, { "value", v } };
+      }
+      else if (roll < 90)
+         method = "set_bypass", params = { { "index", anyIndex() }, { "bypassed", pick(2) == 0 } };
+      else
+         method = pick(2) == 0 ? "undo" : "redo";
+
+      ops++;
+      if (log != nullptr)
+      {
+         fprintf(log, "%s\n", json({ { "method", method }, { "params", params } }).dump().c_str());
+         fflush(log);
+      }
+      json result;
+      std::string error;
+      const bool ok = HandleRpcCommand(method, params, result, error) && error.empty();
+      ok ? applied++ : refused++;
+      if (const std::string bad = OpFuzzInvariant(); !bad.empty())
+         return finish("after " + method + ": " + bad);
+      // Undo then redo straight after an edit must give back the same patch.
+      const bool edit = method != "undo" && method != "redo";
+      if (ok && edit && !gUndoStack.empty() && pick(4) == 0)
+      {
+         const std::string before = OpFuzzFingerprint();
+         Undo();
+         if (const std::string bad = OpFuzzInvariant(); !bad.empty())
+            return finish("after undo of " + method + ": " + bad);
+         Redo();
+         undoChecks++;
+         const std::string after = OpFuzzFingerprint();
+         if (after != before)
+         {
+            size_t i = 0;
+            while (i < before.size() && i < after.size() && before[i] == after[i])
+               i++;
+            const size_t line = before.rfind('\n', i == 0 ? 0 : i - 1);
+            const size_t from = line == std::string::npos ? 0 : line + 1;
+            return finish("undo+redo of " + method + " changed the patch at: '" +
+                          before.substr(from, before.find('\n', from) - from) + "' -> '" +
+                          after.substr(from, after.find('\n', from) - from) + "'");
+         }
+      }
+   }
+
+   // One audio block on the edited graph.
+   {
+      float l[256] = {}, r[256] = {};
+      float* chans[2] = { l, r };
+      AudioBuffer buf;
+      buf.channels = chans;
+      buf.numChannels = 2;
+      buf.numFrames = 256;
+      AudioEngine::Instance().ProcessOffline(buf);
+   }
+
+   if (frameId >= 4 + kFrames)
+   {
+      const std::string path = TmpPath("infinite_opfuzz.infinite");
+      const size_t nodes = gNodes.size(), links = gLinks.size();
+      if (!SavePatchTo(path) || !LoadPatchFrom(path))
+         return finish("save/load of the fuzzed patch failed: " + gPatchStatus);
+      if (gNodes.size() != nodes || gLinks.size() != links)
+         return finish("save/load changed the graph: " + std::to_string(nodes) + " nodes " + std::to_string(links) +
+                       " cables -> " + std::to_string(gNodes.size()) + " / " + std::to_string(gLinks.size()));
+      printf("OPFUZZ seed=%u ops=%d applied=%d refused=%d undo-checks=%d nodes=%zu cables=%zu  PASS\n", seed, ops,
+             applied, refused, undoChecks, nodes, links);
+      finish("");
+   }
+}
+
+} // namespace app

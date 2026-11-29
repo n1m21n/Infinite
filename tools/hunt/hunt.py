@@ -20,7 +20,10 @@ stdout and OUT/hunt.tsv; each FAIL signature is merged into the ledger
 line with a count, and a row whose sig is already there is printed as known.
 
 Lanes: driver (self-test suite), corpus (replay tests/corpus), chain (chain_fuzz),
-param (param_fuzz), frame (frame_fuzz). Guards run first: no other heavy job,
+param (param_fuzz), frame (frame_fuzz), relations (paired runs that must agree:
+save/load, bypass, sample rate, determinism), libfuzz (the in-process fuzz targets in
+tools/bughunt/fuzz, built on demand), opfuzz (INFINITE_OPFUZZ seeded graph edits, one launch
+per seed), preflight (static CI mirror). Guards run first: no other heavy job,
 swap and free memory in bounds, Mac muted, and for night the owner idle.
 """
 import argparse
@@ -316,7 +319,7 @@ def lane_corpus(a):
 def lane_chain(a):
     n = max(5, int(a.budget * 6))  # ~10 s a chain on the M2
     out = os.path.join(a.out, "chain")
-    args = [sys.executable, os.path.join(ROOT, "scripts", "chain_fuzz.py"), "--bin", a.bin, "--out", out, "--seed", str(a.seed), "--n", str(n)]
+    args = [sys.executable, os.path.join(ROOT, "scripts", "chain_fuzz.py"), "--bin", a.bin, "--out", out, "--seed", str(a.seed), "--n", str(n), "--swarm", "0.5"]
     t0 = time.time()
     try:
         subprocess.run(args, capture_output=True, text=True, timeout=a.budget * 60 + 30)
@@ -327,7 +330,7 @@ def lane_chain(a):
     if os.path.exists(tsv):
         for ln in open(tsv):
             f = ln.rstrip("\n").split("\t")
-            if len(f) < 6 or not f[0].startswith(("g%s-" % a.seed, "s%s-" % a.seed)):
+            if len(f) < 6 or not f[0].startswith(("g%s-" % a.seed, "s%s-" % a.seed, "w%s-" % a.seed)):
                 continue
             total += 1
             if f[1] == "fail":
@@ -406,7 +409,127 @@ def lane_preflight(a):
     return rows, time.time() - t0, n
 
 
-LANES = {"preflight": lane_preflight, "driver": lane_driver, "corpus": lane_corpus, "chain": lane_chain, "param": lane_param, "frame": lane_frame}
+RF = re.compile(r"^RELATION (FAIL|CRASH) (\S+)\t(\S+)\t(.*?)\t(\S+)\t(\S+)$")
+
+
+def lane_relations(a):
+    """tools/hunt/relations.py: pairs of runs that must agree (canonical idempotence, determinism,
+    save/load, bypass = rewire, 44.1 vs 48 kHz). A disagreement is kind diff; a run that crashed
+    or timed out is kind crash/hang."""
+    out = os.path.join(a.out, "relations")
+    args = [sys.executable, os.path.join(HERE, "relations.py"), "--bin", a.bin, "--out", out,
+            "--seed", str(a.seed), "--budget", str(a.budget)]
+    if a.only:
+        args += ["--only", a.only]
+    t0 = time.time()
+    try:
+        p = subprocess.run(args, capture_output=True, text=True, timeout=a.budget * 60 + 180)
+        text = p.stdout
+    except subprocess.TimeoutExpired as e:
+        text = (e.stdout or b"").decode(errors="replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
+    rows, runs = [], 0
+    for ln in text.splitlines():
+        m = re.match(r"^RELATIONS \d+ patches, (\d+) runs", ln)
+        if m:
+            runs = int(m.group(1))
+        m = RF.match(ln)
+        if not m:
+            continue
+        _, rel, kind, where, patch, repro = m.groups()
+        kind = kind if kind in KINDS else "diff"
+        # key by relation + node types, not the patch: one save/load bug in 40 templates is one row
+        rows.append(fail_row("relations", kind, f"{rel} {where}", repro=os.path.relpath(repro, ROOT) if os.path.abspath(repro).startswith(ROOT + os.sep) else repro,
+                             seed=a.seed, patch=patch))
+    return rows, time.time() - t0, runs
+
+
+FUZZ_DIR = os.path.join(ROOT, "tools", "bughunt", "fuzz")
+FUZZ_TARGETS = ("patch", "field", "hap", "gltf", "audio_decode")
+
+
+def lane_libfuzz(a):
+    """The in-process fuzz targets (tools/bughunt/fuzz): build any that are missing (seconds, not
+    an app build), then give each its share of the budget. A crash-*/timeout-* artifact is a
+    finding; its sanitizer stack is the signature, so the same bug from two targets is one."""
+    out = os.path.join(ROOT, "build-fuzz")
+    targets = [t for t in (a.only.split(",") if a.only else FUZZ_TARGETS) if t]
+    missing = [t for t in targets if not os.path.exists(os.path.join(out, "fuzz_" + t))]
+    t0 = time.time()
+    if missing:
+        b = subprocess.run(["bash", os.path.join(FUZZ_DIR, "build.sh"), out] + missing, capture_output=True, text=True, timeout=900)
+        if b.returncode != 0:
+            return [fail_row("libfuzz", "invariant", "build " + ",".join(missing), repro="tools/bughunt/fuzz/build.sh")], time.time() - t0, 0
+    share = max(10, int((a.budget * 60 - (time.time() - t0)) / max(1, len(targets))))
+    rows, runs = [], 0
+    for t in targets:
+        art = os.path.join(a.out, "libfuzz", t) + "/"
+        os.makedirs(art, exist_ok=True)
+        before = set(os.listdir(art))
+        cmd = [os.path.join(out, "fuzz_" + t), os.path.join(out, "corpus", t), f"-max_total_time={share}",
+               f"-seed={a.seed}", "-timeout=10", f"-artifact_prefix={art}"]
+        try:
+            p = subprocess.run(cmd, capture_output=True, text=True, timeout=share + 120)
+            log = p.stdout + p.stderr
+        except subprocess.TimeoutExpired:
+            log = ""
+        open(os.path.join(art, "run.log"), "w").write(log)
+        m = re.findall(r"#(\d+)\b", log)
+        runs += int(m[-1]) if m else 0
+        for f in sorted(set(os.listdir(art)) - before):
+            if not f.startswith(("crash-", "timeout-", "oom-", "leak-")):
+                continue
+            kind = {"crash": "crash", "timeout": "hang", "oom": "oom", "leak": "crash"}[f.split("-")[0]]
+            rows.append(fail_row("libfuzz", kind, f"fuzz_{t}", repro=os.path.relpath(os.path.join(art, f), ROOT),
+                                 seed=a.seed, stack=log if kind == "crash" else "", target=t))
+    return rows, time.time() - t0, runs
+
+
+
+OPF = re.compile(r"^OPFUZZ FAIL op=(\d+) seed=(\d+): (.*?)  \(repro (\S+)\)$")
+OPP = re.compile(r"^OPFUZZ seed=\d+ ops=(\d+) .*PASS$")
+
+
+def lane_opfuzz(a):
+    """INFINITE_OPFUZZ (FrameTests5.cpp): seeded graph edits through HandleRpcCommand with invariants after
+    every op. One app launch per seed (~60 frames, 480 ops) until the budget runs out; seeds a.seed*1000+i."""
+    t0, rows, cases, i = time.time(), [], 0, 0
+    d = os.path.join(a.out, "opfuzz")
+    os.makedirs(d, exist_ok=True)
+    only = int(a.only) if a.only else None  # --only SEED replays one seed
+    while (i == 0 or only is None) and (time.time() - t0) < a.budget * 60:
+        seed = only if only is not None else int(a.seed) * 1000 + i + 1
+        i += 1
+        ops_log = os.path.join(d, f"ops-{seed}.jsonl")
+        env = dict(os.environ, INFINITE_OPFUZZ=str(seed), INFINITE_EXITAFTER="120", INFINITE_OPFUZZ_LOG=ops_log)
+        s0 = time.time()
+        try:
+            p = subprocess.run([a.bin], env=env, capture_output=True, text=True, timeout=180)
+            out, rc = p.stdout + p.stderr, p.returncode
+        except subprocess.TimeoutExpired as e:
+            out = e.stdout.decode(errors="replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
+            rc = "hang"
+        secs = time.time() - s0
+        repro = f"INFINITE_OPFUZZ={seed} INFINITE_EXITAFTER=120 <bin>  (ops {os.path.relpath(ops_log, ROOT) if ops_log.startswith(ROOT) else ops_log})"
+        cases += 1
+        fail = next((OPF.match(ln) for ln in out.splitlines() if OPF.match(ln)), None)
+        if fail:
+            rows.append(fail_row("opfuzz", "invariant", fail.group(3), repro=repro, seed=seed, secs=secs))
+        elif rc == "hang":
+            rows.append(fail_row("opfuzz", "hang", "no verdict in 180 s", repro=repro, seed=seed, secs=secs))
+        elif not any(OPP.match(ln) for ln in out.splitlines()):
+            tail = "\n".join(out.splitlines()[-60:])
+            last = ""
+            if os.path.exists(ops_log):
+                with open(ops_log) as f:
+                    lines = f.read().splitlines()
+                last = lines[-1][:120] if lines else ""
+            rows.append(fail_row("opfuzz", "crash", f"exit {rc} after {last}", repro=repro, seed=seed, secs=secs, stack=tail))
+        else:
+            os.remove(ops_log) if os.path.exists(ops_log) else None
+    return rows, time.time() - t0, cases
+
+LANES = {"preflight": lane_preflight, "driver": lane_driver, "corpus": lane_corpus, "chain": lane_chain, "param": lane_param, "frame": lane_frame,
+         "relations": lane_relations, "libfuzz": lane_libfuzz, "opfuzz": lane_opfuzz}
 
 
 def run_lane(a, out_rows=None):
@@ -479,10 +602,11 @@ def tier_plan(tier, base):
         lanes = [("driver", budget / 60.0 + 1, ",".join(run))]
         return lanes if tier == "commit" else [("preflight", 1, "")] + lanes + [("corpus", 2, "")]
     if tier == "night":
-        return [("driver", 15, ",".join(t.split(":")[0] for s, t in catalog() if s == "full")), ("corpus", 10, ""), ("chain", 40, ""), ("frame", 30, ""), ("param", 60, "")]
+        return [("driver", 15, ",".join(t.split(":")[0] for s, t in catalog() if s == "full")), ("corpus", 10, ""), ("chain", 40, ""), ("frame", 30, ""), ("param", 60, ""),
+                ("relations", 30, ""), ("libfuzz", 20, ""), ("opfuzz", 20, "")]
     if tier == "release":
         return [("driver", 45, ",".join(t.split(":")[0] for s, t in catalog() if s == "full")), ("corpus", 20, ""),
-                ("chain", 60, ""), ("frame", 30, ""), ("param", 120, "")]
+                ("chain", 60, ""), ("frame", 30, ""), ("param", 120, ""), ("relations", 60, ""), ("libfuzz", 30, ""), ("opfuzz", 30, "")]
     raise SystemExit("unknown tier " + tier)
 
 
@@ -566,6 +690,15 @@ def selftest():
     select_tests.selftest()
     import shrink
     shrink.selftest()
+    import relations
+    relations.selftest()
+    m = RF.match("RELATION FAIL reload\tdiff\tsaved patch renders differently: Notes Random Note Generator,Synths Analog\t"
+                 "website/assets/templates/x.inf\t/tmp/out/fail/reload-1a2b.inf")
+    assert m and m.group(2) == "reload" and m.group(3) == "diff" and m.group(6).endswith("reload-1a2b.inf"), m
+    assert {"relations", "libfuzz", "opfuzz"} <= set(LANES)
+    m = OPF.match("OPFUZZ FAIL op=37 seed=1001: after delete_node: cable 4000003 names a missing node (5 -> 2)  (repro /tmp/o.jsonl)")
+    assert m and m.group(2) == "1001" and m.group(3).startswith("after delete_node"), m
+    assert OPP.match("OPFUZZ seed=1 ops=480 applied=300 refused=180 undo-checks=40 nodes=12 cables=9  PASS")
     print("hunt selftest OK")
     return 0
 
