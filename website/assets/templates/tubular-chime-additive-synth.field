@@ -1,0 +1,23 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Tubular Chime Additive Synth",
+    "author": "Infinite",
+    "description": "Inharmonic metallic tubular-bell additive synth with damped mallet strike transient, five modal chime partials, and warm bronze saturation.",
+    "domain": "synth"
+  },
+  "device": {
+    "code": "param float mallet = 0.72 [0.15, 1.0];\nparam float shimmer = 0.48 [0.0, 1.0];\nparam float inharm = 1.0 [0.7, 1.35];\nparam float dampHz = 4600.0 [1000.0, 9500.0];\nparam float decay = 0.9990 [0.994, 0.9997];\nstate float p1 = 0; state float p2 = 0; state float p3 = 0; state float p4 = 0;\nstate float env = 0; state float strike = 0; state float lp1 = 0; state float prevGate = 0;\n\nstrike = max(strike * 0.988, max(0.0, gate - prevGate));\nprevGate = gate;\nenv = if(gate > 0.5, env + (1.0 - env) * 0.08, env * decay);\nf0 = clamp(freq, 55.0, 2200.0);\n\np1 = (p1 + f0 / sr) % 1.0;\np2 = (p2 + (f0 * 2.003 * inharm) / sr) % 1.0;\np3 = (p3 + (f0 * 2.756 * inharm) / sr) % 1.0;\np4 = (p4 + (f0 * 4.18 * inharm) / sr) % 1.0;\n\nm1 = sin(6.2831853 * p1);\nm2 = sin(6.2831853 * p2) * (0.45 + 0.25 * shimmer);\nm3 = sin(6.2831853 * p3) * (0.32 * mallet);\nm4 = sin(6.2831853 * p4) * (0.18 * mallet) * strike;\n\nraw = (m1 + m2 + m3 + m4) * env;\ngD = clamp(2.0 * sin(3.14159265 * dampHz / sr), 0.05, 0.92);\nlp1 = lp1 + gD * (raw - lp1);\n\ndrv = lp1 * 1.45;\nout = (drv / (1.0 + abs(drv))) * 0.70;\n",
+    "params": {
+      "mallet": 0.72,
+      "shimmer": 0.48,
+      "inharm": 1.0,
+      "dampHz": 4600.0,
+      "decay": 0.999
+    },
+    "nodeSettings": {
+      "maxVoices": 8
+    }
+  }
+}

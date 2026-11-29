@@ -15807,7 +15807,229 @@
       "file": "assets/library/pixel/optical-flat-interferometry.field",
       "preview": "assets/library/previews/optical-flat-interferometry.jpg",
       "bytes": 1493
+    },
+    {
+      "id": "mezzotint-rocker-etching",
+      "name": "Mezzotint Rocker Etching",
+      "kind": "Generator",
+      "tags": [
+        "mezzotint",
+        "intaglio",
+        "etching",
+        "copperplate",
+        "chiaroscuro",
+        "procedural",
+        "sketch"
+      ],
+      "description": "Eighteenth-century copperplate mezzotint rocker-stipple ground with burnished elliptical chiaroscuro forms, directional drypoint hatching, and embossed plate margins.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/mezzotint-rocker-etching.js",
+      "preview": "assets/library/previews/mezzotint-rocker-etching.jpg",
+      "bytes": 2672
+    },
+    {
+      "id": "venetian-terrazzo-aggregate",
+      "name": "Venetian Terrazzo Aggregate",
+      "kind": "Generator",
+      "tags": [
+        "terrazzo",
+        "venetian",
+        "mosaic",
+        "stone",
+        "architecture",
+        "procedural",
+        "sketch"
+      ],
+      "description": "Palladian Venetian terrazzo stone matrix with brass divider strips, angular marble and Verona porphyry chips, and honed mineral micro-speckle.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/venetian-terrazzo-aggregate.js",
+      "preview": "assets/library/previews/venetian-terrazzo-aggregate.jpg",
+      "bytes": 2720
+    },
+    {
+      "id": "nautilus-septa-chambers-3d",
+      "name": "Nautilus Septa Chambers 3D",
+      "kind": "Generator",
+      "tags": [
+        "nautilus",
+        "spiral",
+        "fibonacci",
+        "shell",
+        "sculpture",
+        "3d",
+        "sketch-3d"
+      ],
+      "description": "Chambered Nautilus macromphalus cross-section in 3D with logarithmic Fibonacci whorl ribs, concave internal septa walls, and central siphuncle axis.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/nautilus-septa-chambers-3d.js",
+      "preview": "assets/library/previews/nautilus-septa-chambers-3d.jpg",
+      "bytes": 1291
+    },
+    {
+      "id": "albi-cathedral-organ-pipes-3d",
+      "name": "Albi Cathedral Organ Pipes 3D",
+      "kind": "Generator",
+      "tags": [
+        "organ",
+        "architecture",
+        "pipes",
+        "cathedral",
+        "acoustic",
+        "3d",
+        "sketch-3d"
+      ],
+      "description": "Stepped architectural cathedral pipe organ facade inspired by Sainte-Cecile at Albi, with five symmetrical ranks of pewter flue pipes and carved walnut casework.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/albi-cathedral-organ-pipes-3d.js",
+      "preview": "assets/library/previews/albi-cathedral-organ-pipes-3d.jpg",
+      "bytes": 1525
+    },
+    {
+      "id": "tubular-chime-additive-synth",
+      "name": "Tubular Chime Additive Synth",
+      "kind": "Generator",
+      "tags": [
+        "synth",
+        "chime",
+        "bell",
+        "additive",
+        "metallic",
+        "audio",
+        "dsp"
+      ],
+      "description": "Inharmonic metallic tubular-bell additive synth with damped mallet strike transient, five modal chime partials, and warm bronze saturation.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 5,
+      "file": "assets/templates/tubular-chime-additive-synth.inf",
+      "preview": "assets/library/previews/tubular-chime-additive-synth.jpg",
+      "bytes": 2173
+    },
+    {
+      "id": "reed-pipe-physical-synth",
+      "name": "Reed Pipe Physical Synth",
+      "kind": "Generator",
+      "tags": [
+        "synth",
+        "organ",
+        "reed",
+        "physical",
+        "wavefolder",
+        "audio",
+        "dsp"
+      ],
+      "description": "Physical-modeled free-reed and organ flue pipe synth with pressure-driven wavefolding, cylindrical bore resonance, and warm wooden chest saturation.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 5,
+      "file": "assets/templates/reed-pipe-physical-synth.inf",
+      "preview": "assets/library/previews/reed-pipe-physical-synth.jpg",
+      "bytes": 2041
+    },
+    {
+      "id": "spectral-ring-shifter-fx",
+      "name": "Spectral Ring Shifter FX",
+      "kind": "Generator",
+      "tags": [
+        "effect",
+        "ring-mod",
+        "frequency-shifter",
+        "allpass",
+        "saturation",
+        "audio",
+        "dsp"
+      ],
+      "description": "Quadrature-inspired frequency and ring shifter with stereo allpass dispersion, feedback shimmer, and warm diode-clipping saturation.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 5,
+      "file": "assets/templates/spectral-ring-shifter-fx.inf",
+      "preview": "assets/library/previews/spectral-ring-shifter-fx.jpg",
+      "bytes": 1808
+    },
+    {
+      "id": "schroeder-diffusion-hall-fx",
+      "name": "Schroeder Diffusion Hall FX",
+      "kind": "Generator",
+      "tags": [
+        "effect",
+        "reverb",
+        "allpass",
+        "diffusion",
+        "hall",
+        "audio",
+        "dsp"
+      ],
+      "description": "Nested three-stage allpass diffuser feeding coupled damped feedback loops with high-frequency air absorption for crystalline hall space.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 5,
+      "file": "assets/templates/schroeder-diffusion-hall-fx.inf",
+      "preview": "assets/library/previews/schroeder-diffusion-hall-fx.jpg",
+      "bytes": 1925
+    },
+    {
+      "id": "mokume-gane-folded-metal",
+      "name": "Mokume-Gane Folded Metal",
+      "kind": "Generator",
+      "tags": [
+        "mokume-gane",
+        "metal",
+        "copper",
+        "woodgrain",
+        "strata",
+        "shader",
+        "pixel",
+        "audioreactive"
+      ],
+      "description": "Japanese mokume-gane diffusion-bonded copper, bronze, and brushed silver woodgrain strata carved into topographic contour rings with anisotropic sheen.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/mokume-gane-folded-metal.field",
+      "preview": "assets/library/previews/mokume-gane-folded-metal.jpg",
+      "bytes": 1502
+    },
+    {
+      "id": "liesegang-precipitation-rings",
+      "name": "Liesegang Precipitation Rings",
+      "kind": "Generator",
+      "tags": [
+        "liesegang",
+        "reaction-diffusion",
+        "mineral",
+        "rings",
+        "chemistry",
+        "shader",
+        "pixel",
+        "audioreactive"
+      ],
+      "description": "Ostwald supersaturation Liesegang chemical precipitation bands in silica gel with warm ochre, iron-oxide, and mineral-cobalt concentric diffusion rings.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/liesegang-precipitation-rings.field",
+      "preview": "assets/library/previews/liesegang-precipitation-rings.jpg",
+      "bytes": 1310
     }
   ],
-  "count": 759
+  "count": 769
 }

@@ -865,6 +865,16 @@
       "slug": "optical-flat-interferometry",
       "title": "Optical Flat Interferometry",
       "description": "Fizeau optical-flat Newton-ring interferometry inside a circular bezel, with silvered contour fringes and audio-reactive acoustic pressure waves."
+    },
+    {
+      "slug": "mokume-gane-folded-metal",
+      "title": "Mokume-Gane Folded Metal",
+      "description": "Japanese mokume-gane folded copper, bronze, and silver woodgrain strata with anisotropic metallic sheen and audio-reactive ripples. Free to embed."
+    },
+    {
+      "slug": "liesegang-precipitation-rings",
+      "title": "Liesegang Precipitation Rings",
+      "description": "Ostwald supersaturation Liesegang chemical precipitation rings in mineral ochre and cobalt with audio-reactive diffusion waves. Free to embed."
     }
   ]
 }

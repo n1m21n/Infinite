@@ -4726,7 +4726,73 @@
         "Field Effect",
         "Audio Out"
       ]
+    },
+    {
+      "id": "tubular-chime-additive-synth",
+      "name": "Tubular Chime Additive Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Inharmonic metallic tubular-bell additive synth with damped mallet strike transient, five modal chime partials, and warm bronze saturation.",
+      "price": 0,
+      "preview": "assets/templates/tubular-chime-additive-synth.webp",
+      "file": "assets/templates/tubular-chime-additive-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "reed-pipe-physical-synth",
+      "name": "Reed Pipe Physical Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Physical-modeled free-reed and organ flue pipe synth with pressure-driven wavefolding, cylindrical bore resonance, and warm wooden chest saturation.",
+      "price": 0,
+      "preview": "assets/templates/reed-pipe-physical-synth.webp",
+      "file": "assets/templates/reed-pipe-physical-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "spectral-ring-shifter-fx",
+      "name": "Spectral Ring Shifter FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Quadrature-inspired frequency and ring shifter with stereo allpass dispersion, feedback shimmer, and warm diode-clipping saturation.",
+      "price": 0,
+      "preview": "assets/templates/spectral-ring-shifter-fx.webp",
+      "file": "assets/templates/spectral-ring-shifter-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "schroeder-diffusion-hall-fx",
+      "name": "Schroeder Diffusion Hall FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Nested three-stage allpass diffuser feeding coupled damped feedback loops with high-frequency air absorption for crystalline hall space.",
+      "price": 0,
+      "preview": "assets/templates/schroeder-diffusion-hall-fx.webp",
+      "file": "assets/templates/schroeder-diffusion-hall-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
     }
   ],
-  "count": 288
+  "count": 292
 }

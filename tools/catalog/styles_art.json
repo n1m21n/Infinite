@@ -3728,6 +3728,180 @@
       "refs": [
         "runs/2026-11-29_08/optical_flat_interference.jpg"
       ]
+    },
+    {
+      "id": "mezzotint_copperplate_etching",
+      "taxonomy": "new",
+      "name": "Mezzotint Copperplate Etching",
+      "palette": [
+        "#12100E",
+        "#3D3228",
+        "#8C7258",
+        "#D6C2A3"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "pixelate"
+      ],
+      "motion": 0.15,
+      "pairs": [
+        "tubular_chime_additive"
+      ],
+      "refs": [
+        "runs/2026-11-29_14/mezzotint.jpg"
+      ]
+    },
+    {
+      "id": "venetian_terrazzo_aggregate",
+      "taxonomy": "new",
+      "name": "Venetian Terrazzo Aggregate",
+      "palette": [
+        "#E8E2D7",
+        "#9E4632",
+        "#2B2D2F",
+        "#C8A15A"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "pixelate"
+      ],
+      "motion": 0.15,
+      "pairs": [
+        "schroeder_diffusion_hall"
+      ],
+      "refs": [
+        "runs/2026-11-29_14/terrazzo.jpg"
+      ]
+    },
+    {
+      "id": "nautilus_septa_spiral",
+      "taxonomy": "new",
+      "name": "Nautilus Septa Logarithmic Spiral",
+      "palette": [
+        "#070709",
+        "#9B6A3E",
+        "#C9A57C",
+        "#DCE0EB"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "pixelate"
+      ],
+      "motion": 0.25,
+      "pairs": [
+        "spectral_ring_shifter"
+      ],
+      "refs": [
+        "runs/2026-11-29_14/nautilus.jpg"
+      ]
+    },
+    {
+      "id": "albi_pipe_organ_ranks",
+      "taxonomy": "new",
+      "name": "Albi Cathedral Organ Pipe Ranks",
+      "palette": [
+        "#2A211B",
+        "#6A4B33",
+        "#A8AFB5",
+        "#34568B"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "pixelate"
+      ],
+      "motion": 0.2,
+      "pairs": [
+        "reed_pipe_physical"
+      ],
+      "refs": [
+        "runs/2026-11-29_14/pipe_organ.jpg"
+      ]
+    },
+    {
+      "id": "mokume_gane_laminate",
+      "taxonomy": "new",
+      "name": "Mokume-Gane Folded Metal Strata",
+      "palette": [
+        "#2A1D19",
+        "#8C4A32",
+        "#6E6542",
+        "#C8CAC5"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "pixelate"
+      ],
+      "motion": 0.3,
+      "pairs": [
+        "tubular_chime_additive"
+      ],
+      "refs": [
+        "runs/2026-11-29_14/mokume_gane.jpg"
+      ]
+    },
+    {
+      "id": "liesegang_precipitation_bands",
+      "taxonomy": "new",
+      "name": "Liesegang Ostwald Precipitation Rings",
+      "palette": [
+        "#181412",
+        "#8E4B2A",
+        "#D49B54",
+        "#2E5B6B"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "pixelate"
+      ],
+      "motion": 0.28,
+      "pairs": [
+        "spectral_ring_shifter"
+      ],
+      "refs": [
+        "runs/2026-11-29_14/mokume_gane.jpg"
+      ]
     }
   ]
 }

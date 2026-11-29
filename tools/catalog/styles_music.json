@@ -6798,6 +6798,164 @@
       ],
       "mood": "hypnotic, kinetic, spectral",
       "lead_pattern": "0.2.5.7.9.7.5.2."
+    },
+    {
+      "id": "tubular_chime_additive",
+      "family": "acoustic",
+      "bpm": [
+        76,
+        96
+      ],
+      "swing": 0.04,
+      "scale": [
+        0,
+        2,
+        4,
+        7,
+        9
+      ],
+      "drums": {
+        "kick": "x.......x.......",
+        "snare": "",
+        "chat": "....x.......x...",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": "x..x..x...x.x..."
+      },
+      "bass": "0.......4.......",
+      "fx": [
+        "Field Effect"
+      ],
+      "synth": [
+        "Field Synth"
+      ],
+      "ban": [
+        "Stutter"
+      ],
+      "mood": "metallic, resonant, ceremonial",
+      "lead_pattern": "0..4..7..9..7..4"
+    },
+    {
+      "id": "reed_pipe_physical",
+      "family": "acoustic",
+      "bpm": [
+        84,
+        104
+      ],
+      "swing": 0.0,
+      "scale": [
+        0,
+        2,
+        3,
+        5,
+        7,
+        8,
+        10
+      ],
+      "drums": {
+        "kick": "x...x...x...x...",
+        "snare": "....x.......x...",
+        "chat": "x.x.x.x.x.x.x.x.",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0.0.7.0.5.0.3.0.",
+      "fx": [
+        "Field Effect"
+      ],
+      "synth": [
+        "Field Synth"
+      ],
+      "ban": [
+        "Stutter"
+      ],
+      "mood": "architectural, reedy, contrapuntal",
+      "lead_pattern": "0.3.5.7.5.3.2.0."
+    },
+    {
+      "id": "spectral_ring_shifter",
+      "family": "electronic",
+      "bpm": [
+        108,
+        124
+      ],
+      "swing": 0.03,
+      "scale": [
+        0,
+        1,
+        4,
+        5,
+        7,
+        8,
+        11
+      ],
+      "drums": {
+        "kick": "x...x...x...x...",
+        "snare": "....x.......x...",
+        "chat": "x.x.x.x.x.x.x.x.",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0.0.4.0.7.0.5.0.",
+      "fx": [
+        "Field Effect"
+      ],
+      "synth": [
+        "Analog"
+      ],
+      "ban": [
+        "Stutter"
+      ],
+      "mood": "inharmonic, shimmering, nocturnal",
+      "lead_pattern": "0.4.7.8.7.4.1.0."
+    },
+    {
+      "id": "schroeder_diffusion_hall",
+      "family": "ambient",
+      "bpm": [
+        72,
+        92
+      ],
+      "swing": 0.02,
+      "scale": [
+        0,
+        2,
+        4,
+        6,
+        7,
+        9,
+        11
+      ],
+      "drums": {
+        "kick": "x.......x.......",
+        "snare": "........x.......",
+        "chat": "..x...x...x...x.",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0.......7.......",
+      "fx": [
+        "Field Effect"
+      ],
+      "synth": [
+        "Analog"
+      ],
+      "ban": [
+        "Stutter"
+      ],
+      "mood": "spacious, crystalline, diffused",
+      "lead_pattern": "0..2..6..7..9..7"
     }
   ]
 }

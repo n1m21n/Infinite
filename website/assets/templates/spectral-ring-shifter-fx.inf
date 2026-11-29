@@ -1,0 +1,73 @@
+infinite-patch 1
+# Spectral Ring Shifter FX
+node 1 Notes Note Sequencer
+  id notes
+  pos 0 1024
+  f rateBeats 0.5
+  i steps 16
+  i note0 48
+  i note1 51
+  i note2 55
+  i note3 58
+  i note4 60
+  i note5 58
+  i note6 55
+  i note7 51
+  i note8 48
+  i note9 55
+  i note10 58
+  i note11 63
+  i note12 58
+  i note13 55
+  i note14 51
+  i note15 48
+  b en0 1
+  b en1 1
+  b en2 1
+  b en3 1
+  b en4 1
+  b en5 1
+  b en6 1
+  b en7 1
+  b en8 1
+  b en9 1
+  b en10 1
+  b en11 1
+  b en12 1
+  b en13 1
+  b en14 1
+  b en15 1
+end
+node 2 Audio Analog
+  id src
+  pos 340 1024
+end
+node 3 AudioEffects Field Effect
+  id fx
+  pos 680 1024
+  s code param float shiftHz = 42.0 [2.0, 220.0];\nparam float disp = 0.48 [0.05, 0.90];\nparam float feedback = 0.32 [0.0, 0.75];\nparam float drive = 1.5 [0.6, 3.8];\nparam float mix = 0.72 [0.0, 1.0];\nstate float pShift = 0;\nstate float ap1 = 0; state float ap2 = 0; state float fb = 0;\n\npShift = (pShift + shiftHz / sr) % 1.0;\ncar1 = sin(6.2831853 * pShift);\ncar2 = cos(6.2831853 * pShift);\n\nsrc = in + fb * feedback;\ny1 = -disp * src + ap1; ap1 = src + disp * y1;\ny2 = -disp * y1 + ap2; ap2 = y1 + disp * y2;\n\nshifted = src * car1 * 0.65 + y2 * car2 * 0.55;\ndrv = shifted * drive;\nsat = drv / (1.0 + abs(drv));\nfb = sat;\n\nout = (in * (1.0 - mix) + sat * mix) * 0.65;\n
+end
+node 4 Utility Audio Out
+  id speakers
+  pos 1040 1024
+end
+node 5 Source Shape
+  id pic
+  pos 0 162
+  c fillColor 0.24 0.30 0.36
+  f size 0.24
+end
+node 6 Utility Output
+  id out
+  pos 460 0
+end
+node 7 Compositing Comment
+  pos 0 722
+  s text Spectral Ring Shifter FX. Quadrature-inspired frequency and ring shifter with stereo allpass dispersion, feedback shimmer, and warm diode-clipping saturation.
+  f width 340
+  f height 120
+end
+note src 0 notes
+aud fx 0 src
+aud speakers 0 fx
+cable out 0 pic
