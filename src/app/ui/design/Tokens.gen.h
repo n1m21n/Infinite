@@ -2619,7 +2619,6 @@ namespace tok
    constexpr float view2d_outline_radius = radius_xs;
    constexpr float view2d_ring_stroke_lg = stroke_medium;
    constexpr float view2d_screen_ants_stroke = stroke_rule;
-   constexpr float view2d_tick_cross_stroke = stroke_emphasis;
    constexpr float view2d_tone_alpha = opacity_100;
    constexpr float view2d_tool_overlays_stroke = stroke_bold;
    constexpr float view2d_tool_strip_stroke = stroke_rule;
@@ -2683,7 +2682,6 @@ namespace tok
    constexpr float view2d_layer_rows_x_xs = 10.0f;
    constexpr float view2d_layers_card_foot_w = 8.0f;
    constexpr float view2d_line_x = 7.0f;
-   constexpr float view2d_line_y = 5.0f;
    constexpr float view2d_mk = 6.0f;
    constexpr float view2d_mk_h = 10.0f;
    constexpr float view2d_open_in_d_view_x = 160.0f;
@@ -2700,8 +2698,6 @@ namespace tok
    constexpr float view2d_size = 40.0f;
    constexpr float view2d_sq = 16.0f;
    constexpr float view2d_text_y = 9.0f;
-   constexpr float view2d_tick_cross_x = 2.0f;
-   constexpr float view2d_tick_cross_y = 4.0f;
    constexpr float view2d_to_screen_y = 100000.0f;
    constexpr float view2d_ui_interact_x = 12.0f;
    constexpr float view2d_ui_interact_y = 16.0f;
@@ -2802,7 +2798,6 @@ namespace tok
    constexpr float view2d_spacing = 0.1f;
    constexpr float view2d_text_bar_ratio = 12.0f;
    constexpr float view2d_text_marks_ratio = 0.25f;
-   constexpr float view2d_tick_cross_ratio = 6.0f;
    constexpr float view2d_tick_cross_scale = 14.0f;
    constexpr float view2d_v2drsize_scale = 100.0f;
    constexpr float view2d_veil_color_alpha_mul = 0.78f;
@@ -3880,7 +3875,6 @@ namespace tok
    constexpr int view2d_hover_group = 8;
    constexpr int view2d_line_num_points_lg = 64;
    constexpr int view2d_line_num_points_md = 4;
-   constexpr int view2d_line_num_points_sm = 3;
    constexpr int view2d_strip_columns = 2;
    constexpr int view2d_strip_w_n = 4;
    constexpr int view2d_w = 96;

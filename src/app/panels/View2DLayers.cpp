@@ -3,6 +3,8 @@
 #include "app/ui/design/components/FormParts.h"
 #include "app/ui/design/components/ColourChip.h"
 #include "app/ui/design/components/FieldWell.h"
+#include "app/ui/design/components/LayerParts.h"
+#include "app/ui/design/components/Surface.h"
 #include "app/panels/View2DInternal.h"
 
 namespace app::v2d
@@ -277,11 +279,11 @@ void DrawToolPicker()
                   UiAudit::NoteOn();
                ImDrawList* pdl = ImGui::GetWindowDrawList();
                if (ImGui::IsItemHovered())
-                  pdl->AddRectFilled(rp, ImVec2(rp.x + rw, rp.y + rh), ImGui::GetColorU32(ImGuiCol_HeaderHovered), tok::radius_control);
+                  LayerParts::RowHover(pdl, rp, ImVec2(rp.x + rw, rp.y + rh));
                const ImU32 ink = ImGui::GetColorU32(on ? ImGuiCol_Text : ImGuiCol_TextDisabled, on ? 1.0f : tok::view2d_ink_color_alpha_mul_sm);
                glyph::Draw(pdl, ImVec2(rp.x + tok::space_1 + tok::space_2, rp.y + rh * 0.5f), tok::icon_control, ink, kTools[idx].glyph);
                const ImVec2 tp(rp.x + tok::space_1 + tok::view2d_tool_picker_gap + tok::space_2, rp.y + (rh - ImGui::GetTextLineHeight()) * 0.5f);
-               pdl->AddText(tp, ink, name);
+               Surface::Text(pdl, tp, ink, name);
                UiAudit::NoteInk(0, tp, ImVec2(tp.x + ImGui::CalcTextSize(name).x, tp.y + ImGui::GetTextLineHeight()));
                ImGui::PopID();
             }
@@ -317,7 +319,7 @@ void DrawToolStrip(float h, Scene2DNode* doc)
          // A hairline between sections, centred in its gap.
          const ImVec2 p = ImGui::GetCursorScreenPos();
          const float y = std::round(p.y + 0.5f * (tok::space_1 + 1.0f) - tok::space_1 * 0.5f);
-         dl->AddLine(ImVec2(p.x + tok::space_1, y), ImVec2(p.x + w - tok::space_1, y), ImGui::GetColorU32(ImGuiCol_Separator), tok::view2d_tool_strip_stroke);
+         LayerParts::SectionRule(dl, p.x + tok::space_1, p.x + w - tok::space_1, y);
          Ui::Claim(ImVec2(w, tok::view2d_spacer_h_sm));
       }
       else if (cols > 1 && shown % cols != 0)
@@ -604,20 +606,8 @@ void FreeTransformMenu(Scene2DNode* doc)
 void DrawTickCross(bool tick)
 {
    const ImVec2 mn = ImGui::GetItemRectMin(), mx = ImGui::GetItemRectMax();
-   const ImVec2 c((mn.x + mx.x) * 0.5f, (mn.y + mx.y) * 0.5f);
-   const float k = tok::view2d_k_ratio * tok::icon_control / tok::view2d_tick_cross_scale;
-   ImDrawList* dl = ImGui::GetWindowDrawList();
-   const ImU32 col = ImGui::GetColorU32(ImGuiCol_Text);
-   if (tick)
-   {
-      const ImVec2 pts[3] = { ImVec2(c.x - tok::view2d_tick_cross_ratio * k, c.y), ImVec2(c.x - tok::view2d_tick_cross_x * k, c.y + tok::view2d_tick_cross_y * k), ImVec2(c.x + tok::view2d_tick_cross_ratio * k, c.y - tok::view2d_line_y * k) };
-      dl->AddPolyline(pts, tok::view2d_line_num_points_sm, col, 0, tok::view2d_tick_cross_stroke);
-   }
-   else
-   {
-      dl->AddLine(ImVec2(c.x - tok::view2d_line_y * k, c.y - tok::view2d_line_y * k), ImVec2(c.x + tok::view2d_line_y * k, c.y + tok::view2d_line_y * k), col, tok::view2d_tick_cross_stroke);
-      dl->AddLine(ImVec2(c.x + tok::view2d_line_y * k, c.y - tok::view2d_line_y * k), ImVec2(c.x - tok::view2d_line_y * k, c.y + tok::view2d_line_y * k), col, tok::view2d_tick_cross_stroke);
-   }
+   glyph::Draw(ImGui::GetWindowDrawList(), ImVec2((mn.x + mx.x) * 0.5f, (mn.y + mx.y) * 0.5f), tok::icon_control, ImGui::GetColorU32(ImGuiCol_Text),
+               tick ? IconsInfinite::Check : IconsInfinite::Close);
 }
 
 // Photoshop's transform options bar: where it is, how big against where it began, its angle; the mode; tick / cross.
@@ -752,27 +742,7 @@ void DrawContextBarItems(Scene2DNode* doc)
          const ImVec2 c((bmin.x + bmax.x) * 0.5f, (bmin.y + bmax.y) * 0.5f);
          ImDrawList* dl = ImGui::GetWindowDrawList();
          const ImU32 col = ImGui::GetColorU32(sSel.empty() ? ImGuiCol_TextDisabled : ImGuiCol_Text);
-         const int side = i % 3;
-         // Drawn to the icon set's ink (0.78 of the role's em), so the align marks match the other bar icons.
-         const float k = tok::view2d_k_ratio * tok::icon_control / tok::view2d_tick_cross_scale;
-         if (i < 3)
-         {
-            const float x = side == 0 ? c.x - tok::view2d_context_bar_items_scale * k : side == 1 ? c.x : c.x + tok::view2d_context_bar_items_scale * k;
-            dl->AddLine(ImVec2(x, c.y - tok::view2d_context_bar_items_ratio * k), ImVec2(x, c.y + tok::view2d_context_bar_items_ratio * k), col, tok::view2d_context_bar_items_stroke);
-            const float w1 = 10 * k, w2 = 6 * k;
-            const float s1 = side == 0 ? x : side == 1 ? x - w1 / 2 : x - w1, s2 = side == 0 ? x : side == 1 ? x - w2 / 2 : x - w2;
-            dl->AddRectFilled(ImVec2(s1, c.y - tok::view2d_fill_y * k), ImVec2(s1 + w1, c.y - 1 * k), col);
-            dl->AddRectFilled(ImVec2(s2, c.y + 1 * k), ImVec2(s2 + w2, c.y + tok::view2d_fill_y * k), col);
-         }
-         else
-         {
-            const float y = side == 0 ? c.y - tok::view2d_else_scale_sm * k : side == 1 ? c.y : c.y + tok::view2d_else_scale_sm * k;
-            dl->AddLine(ImVec2(c.x - tok::view2d_context_bar_items_ratio * k, y), ImVec2(c.x + tok::view2d_context_bar_items_ratio * k, y), col, tok::view2d_context_bar_items_stroke);
-            const float h1 = 10 * k, h2 = 6 * k;
-            const float s1 = side == 0 ? y : side == 1 ? y - h1 / 2 : y - h1, s2 = side == 0 ? y : side == 1 ? y - h2 / 2 : y - h2;
-            dl->AddRectFilled(ImVec2(c.x - tok::view2d_fill_y * k, s1), ImVec2(c.x - 1 * k, s1 + h1), col);
-            dl->AddRectFilled(ImVec2(c.x + 1 * k, s2), ImVec2(c.x + tok::view2d_fill_y * k, s2 + h2), col);
-         }
+         LayerParts::AlignMark(dl, c, i, col);
          if (hit)
             Align(doc, i);
       }
@@ -789,15 +759,7 @@ void DrawContextBarItems(Scene2DNode* doc)
          const ImVec2 c((bmin.x + bmax.x) * 0.5f, (bmin.y + bmax.y) * 0.5f);
          ImDrawList* dl = ImGui::GetWindowDrawList();
          const ImU32 col = ImGui::GetColorU32(sSel.size() < tok::view2d_color_limit ? ImGuiCol_TextDisabled : ImGuiCol_Text);
-         const float ks = tok::view2d_ks_ratio * tok::icon_control / tok::view2d_ks_scale;
-         for (int k = -1; k <= 1; k++)
-         {
-            const float o = k * 5.5f * ks, len = (k == 0 ? 4.0f : 6.0f) * ks;
-            if (i == 0)
-               dl->AddRectFilled(ImVec2(c.x + o - tok::view2d_context_bar_items_gap, c.y - len), ImVec2(c.x + o + tok::view2d_context_bar_items_gap, c.y + len), col);
-            else
-               dl->AddRectFilled(ImVec2(c.x - len, c.y + o - tok::view2d_context_bar_items_gap), ImVec2(c.x + len, c.y + o + tok::view2d_context_bar_items_gap), col);
-         }
+         LayerParts::DistributeMark(dl, c, i != 0, col);
          if (hit)
             Distribute(doc, kBarDistribute[i]);   // the bar's two: centres across, centres down
       }
@@ -1181,9 +1143,9 @@ void DrawLayerRows(Scene2DNode* doc, int parent, int depth, float w)
          ImDrawList* dl = ImGui::GetWindowDrawList();
          const bool sel = Selected(id);
          if (sel)
-            dl->AddRectFilled(p, ImVec2(p.x + w, p.y + rowH), ImGui::GetColorU32(ImGuiCol_Header, Active(doc) == l ? 1.0f : tok::view2d_layer_rows_color_alpha_mul), tok::view2d_layer_rows_radius);
+            LayerParts::RowFill(dl, p, ImVec2(p.x + w, p.y + rowH), Active(doc) == l);
          if (l->label > 0 && l->label < 8)
-            dl->AddRectFilled(ImVec2(p.x, p.y + tok::space_0_75), ImVec2(p.x + tok::space_0_75, p.y + rowH - tok::space_0_75), kLabelCol[l->label]);
+            LayerParts::LabelStripe(dl, p, rowH, kLabelCol[l->label]);
          // Eye: Alt-click shows only this one.
          ImGui::SetCursorScreenPos(ImVec2(p.x + tok::space_1, p.y + (rowH - tok::view2d_layer_rows_gap) * 0.5f));
          // A press flips the eye; dragging on down the column sets every eye it crosses the same way (Photoshop).
@@ -1217,19 +1179,13 @@ void DrawLayerRows(Scene2DNode* doc, int parent, int depth, float w)
                Touch();
             }
             const ImVec2 c(x + tok::space_1_5, p.y + rowH * 0.5f);
-            const ImU32 col = ImGui::GetColorU32(ImGuiCol_Text);
-            if (l->open)
-               dl->AddTriangleFilled(ImVec2(c.x - tok::space_1, c.y - tok::space_0_5), ImVec2(c.x + tok::space_1, c.y - tok::space_0_5), ImVec2(c.x, c.y + tok::space_0_75), col);
-            else
-               dl->AddTriangleFilled(ImVec2(c.x - tok::space_0_5, c.y - tok::space_1), ImVec2(c.x + tok::space_0_75, c.y), ImVec2(c.x - tok::space_0_5, c.y + tok::space_1), col);
+            LayerParts::Disclosure(dl, c, l->open);
          }
          x += tok::view2d_x;
          if (l->clip)
          {
             // The bent arrow that points down at the layer it is clipped to.
-            const ImU32 col = ImGui::GetColorU32(ImGuiCol_Text);
-            dl->AddLine(ImVec2(x, p.y + tok::space_1_25), ImVec2(x, p.y + rowH - tok::space_1_5), col, tok::view2d_layer_rows_stroke);
-            dl->AddLine(ImVec2(x, p.y + rowH - tok::space_1_5), ImVec2(x + tok::space_1_5, p.y + rowH - tok::space_1_5), col, tok::view2d_layer_rows_stroke);
+            LayerParts::ClipArrow(dl, x, p.y, rowH);
             x += tok::view2d_layer_rows_x_xs;
          }
          // Photoshop's pair: picture thumb, then pixel / vector mask thumbs. Click one to target it; Shift-click toggles it.
@@ -1265,11 +1221,11 @@ void DrawLayerRows(Scene2DNode* doc, int parent, int depth, float w)
                sVecTarget = 0;
             }
             if (!aimMask && !aimVMask && Active(doc) == l)
-               dl->AddRect(ImVec2(x - tok::space_0_25, p.y + tok::space_0_25), ImVec2(x + tsz.x + tok::space_0_25, p.y + tok::space_0_75 + tsz.y), ImGui::GetColorU32(ImGuiCol_Text), tok::radius_cell);
+               LayerParts::TargetRing(dl, ImVec2(x - tok::space_0_25, p.y + tok::space_0_25), ImVec2(x + tsz.x + tok::space_0_25, p.y + tok::space_0_75 + tsz.y));
          }
          auto drawMaskThumb = [&](const char* hitId, ImVec2 m0, ImVec2 m1, unsigned texId, const char* fallbackGlyph,
                                   float mw, float mh, bool enabled, bool active) -> bool {
-            dl->AddRectFilled(m0, m1, tok::U32(tok::backdrop_base, app::IsThemeLight()), tok::radius_cell);
+            LayerParts::MaskWell(dl, m0, m1);
             const float k = std::min(tsz.x / std::max(1.0f, mw), tsz.y / std::max(1.0f, mh));
             const ImVec2 c(m0.x + tsz.x * 0.5f, m0.y + tsz.y * 0.5f), h(mw * k * 0.5f, mh * k * 0.5f);
             if (texId != 0)
@@ -1277,12 +1233,9 @@ void DrawLayerRows(Scene2DNode* doc, int parent, int depth, float w)
             else if (fallbackGlyph != nullptr)
                glyph::Draw(dl, c, tok::icon_control, ImGui::GetColorU32(ImGuiCol_TextDisabled), fallbackGlyph);
             if (!enabled)
-            {
-               dl->AddLine(ImVec2(m0.x + tok::space_0_75, m0.y + tok::space_0_75), ImVec2(m1.x - tok::space_0_75, m1.y - tok::space_0_75), tok::U32(tok::record), tok::view2d_line_stroke_md);
-               dl->AddLine(ImVec2(m1.x - tok::space_0_75, m0.y + tok::space_0_75), ImVec2(m0.x + tok::space_0_75, m1.y - tok::space_0_75), tok::U32(tok::record), tok::view2d_line_stroke_md);
-            }
+               LayerParts::MaskOff(dl, m0, m1);
             if (active)
-               dl->AddRect(ImVec2(m0.x - tok::space_0_25, m0.y - tok::space_0_25), ImVec2(m1.x + tok::space_0_25, m1.y + tok::space_0_25), ImGui::GetColorU32(ImGuiCol_Text), tok::radius_cell);
+               LayerParts::TargetRing(dl, ImVec2(m0.x - tok::space_0_25, m0.y - tok::space_0_25), ImVec2(m1.x + tok::space_0_25, m1.y + tok::space_0_25));
             ImGui::SetCursorScreenPos(m0);
             return UiInteract::Hit(hitId, tsz);
          };
