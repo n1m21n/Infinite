@@ -17,6 +17,7 @@
 #include "app/ui/design/components/CodeBlock.h"
 #include "app/ui/design/components/FormParts.h"
 #include "app/ui/design/components/LibraryParts.h"
+#include "app/ui/design/components/SettingsParts.h"
 #include "app/ui/design/UiFmt.h"
 #include "app/ui/design/UiScope.h"
 
@@ -161,15 +162,8 @@ namespace app
             sTab = i;
          ImGui::PopID();
          const bool hov = ImGui::IsItemHovered();
-         const ImVec4 t = ImGui::GetStyleColorVec4(ImGuiCol_Text);
-         ImDrawList* dl = ImGui::GetWindowDrawList();
-         if (sel || hov)
-            dl->AddRectFilled(p, ImVec2(p.x + w, p.y + h), ImGui::GetColorU32(ImVec4(t.x, t.y, t.z, sel ? tok::settings_window_y_xs : tok::settings_window_y_xxs)),
-                              tok::radius_control);
-         const char* label = T(kTabs[i]); // drawn text, not a widget label: L() would add the "###id" part
-         const ImVec2 ts = ImGui::CalcTextSize(label);
-         dl->AddText(ImVec2(p.x + kNavInset, p.y + (h - ts.y) * 0.5f),
-                     ImGui::GetColorU32(ImVec4(t.x, t.y, t.z, sel ? 1.0f : tok::settings_window_y_lg)), label);
+         // drawn text, not a widget label: L() would add the "###id" part
+         SettingsParts::NavTab(ImGui::GetWindowDrawList(), p, w, h, kNavInset, sel, hov, T(kTabs[i]));
       }
       ImGui::GetStyle().ItemSpacing = oldItemSpacing;
       EndChildSafe();
@@ -213,9 +207,7 @@ namespace app
                   ImVec2 p1(p0.x + sz, p0.y + sz);
                   const CategoryColors::Color& c = swatchCols[s];
                   const ImVec2 mid((p0.x + p1.x) * 0.5f, (p0.y + p1.y) * 0.5f);   // filled circle, like the Clip Settings Color Tint
-                  dl->AddCircleFilled(mid, sz * 0.5f, ImGui::GetColorU32(ImVec4(c.r, c.g, c.b, 1.0f)), tok::settings_window_segments);
-                  // Outline in the text colour: a preset's background colour can match the popup it sits on, and the swatch would vanish.
-                  { const ImVec4 tx = ImGui::GetStyleColorVec4(ImGuiCol_Text); dl->AddCircle(mid, sz * tok::settings_ring_r - tok::px_align, ImGui::GetColorU32(ImVec4(tx.x, tx.y, tx.z, tok::settings_window_y_sm)), tok::settings_window_segments, 1.0f); }
+                  SettingsParts::Swatch(dl, mid, sz, ImVec4(c.r, c.g, c.b, 1.0f));
                }
             };
 
@@ -1568,17 +1560,8 @@ namespace app
                   snprintf(itemId, sizeof(itemId), "##preset_%s", p.name.c_str());
                   const bool picked = ListRow::Selectable(itemId, false);
                   MenuParts::Wash(ImGui::IsItemHovered(), ImGui::IsItemActive(), false);
-                  {
-                     ImDrawList* dl = ImGui::GetWindowDrawList();
-                     const ImVec2 mn = ImGui::GetItemRectMin(), mx = ImGui::GetItemRectMax();
-                     const float ty = std::floor((mn.y + mx.y - ImGui::GetTextLineHeight()) * 0.5f);
-                     const ImVec4 tc = ImGui::GetStyleColorVec4(ImGuiCol_Text);
-                     const float right = mx.x - MenuParts::kTextInset;
-                     dl->AddText(ImVec2(mn.x + tok::space_1, ty), ImGui::GetColorU32(tc), p.name.c_str());
-                     dl->PushClipRect(ImVec2(mn.x + kNameW, mn.y), ImVec2(right, mx.y), true);
-                     dl->AddText(ImVec2(mn.x + kNameW, ty), ImGui::GetColorU32(ImVec4(tc.x, tc.y, tc.z, tok::settings_window_y_md)), p.expr.c_str());
-                     dl->PopClipRect();
-                  }
+                  SettingsParts::PresetRow(ImGui::GetWindowDrawList(), ImGui::GetItemRectMin().x + kNameW, ImGui::GetItemRectMax().x - MenuParts::kTextInset,
+                                           p.name.c_str(), p.expr.c_str());
                   if (picked)
                   {
                      PushUndoCheckpoint();
