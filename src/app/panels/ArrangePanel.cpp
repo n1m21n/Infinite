@@ -1,4 +1,5 @@
 // Arrange panel content and docking (moved verbatim from main.cpp).
+#include "app/ui/design/components/ArrangeParts.h"
 #include "app/ui/design/components/PanelKit.h"
 #include "app/ui/design/ColourMath.h"
 #include "app/ui/design/components/Thumb.h"
@@ -37,13 +38,7 @@ namespace app
          const bool clicked = UiInteract::Hit(id, ImVec2(sz, sz));
          if (clicked) *v = !*v;
          const float hv = UiAnim::Hover(ImGui::GetItemID(), ImGui::IsItemHovered(), tok::motion_hover_in, tok::motion_hover_out);
-         const ImVec4 t = ImGui::GetStyleColorVec4(ImGuiCol_Text);
-         const ImVec4 bg = *v ? onCol : ImVec4(t.x, t.y, t.z, tok::arrange_mix_toggle_y_md + tok::arrange_mix_toggle_y_sm * hv);
-         ImDrawList* dl = ImGui::GetWindowDrawList();
-         dl->AddRectFilled(p, ImVec2(p.x + sz, p.y + sz), ImGui::GetColorU32(bg), tok::radius_control);
-         const ImVec2 ts = ImGui::CalcTextSize(letter);
-         dl->AddText(ImVec2(std::round(p.x + (sz - ts.x) * 0.5f), std::round(p.y + (sz - ts.y) * 0.5f) - 1.0f),
-                     ImGui::GetColorU32(*v ? tok::V4(tok::arrange_mix_toggle_shade) : ImVec4(t.x, t.y, t.z, tok::arrange_mix_toggle_y_lg)), letter);
+         ArrangeParts::MixToggle(ImGui::GetWindowDrawList(), p, sz, letter, *v, hv, onCol);
          return clicked;
       }
 
@@ -1193,16 +1188,7 @@ namespace app
             const ImVec2 bmax = ImGui::GetItemRectMax();
             const ImVec2 center((bmin.x + bmax.x) * 0.5f, (bmin.y + bmax.y) * 0.5f);
             const ImU32 icol = viewportWasOn ? tok::Role(tok::col::ink_white) : arrangeIconCol;
-            ImDrawList* tdl = ImGui::GetWindowDrawList();
-            const float bw = tok::arrange_bw, bh = tok::arrange_bh;
-            ImVec2 tl(center.x - bw * 0.5f, center.y - bh * 0.5f - 1.0f);
-            ImVec2 br(center.x + bw * 0.5f, center.y + bh * 0.5f - 1.0f);
-            if (viewportWasOn)
-               tdl->AddRectFilled(tl, br, icol, tok::arrange_panel_content_radius);
-            else
-               tdl->AddRect(tl, br, icol, tok::arrange_panel_content_radius, 0, tok::arrange_panel_content_stroke);
-            tdl->AddLine(ImVec2(center.x, br.y), ImVec2(center.x, br.y + tok::arrange_line_y), icol, tok::arrange_panel_content_stroke);
-            tdl->AddLine(ImVec2(center.x - tok::arrange_line_x, br.y + tok::arrange_line_y), ImVec2(center.x + tok::arrange_line_x, br.y + tok::arrange_line_y), icol, tok::arrange_panel_content_stroke);
+            glyph::Draw(ImGui::GetWindowDrawList(), center, tok::icon_control, icol, viewportWasOn ? IconsInfinite::ViewportFill : IconsInfinite::Viewport);
          }
 
          // Play/Pause and Rewind as icon buttons, matching the main
@@ -1717,8 +1703,7 @@ namespace app
          const ImVec2 w1(w0.x + (timelineChildWidth < 0.0f ? wa.x + timelineChildWidth : wa.x), w0.y + wa.y);
          const bool wellLight = IsThemeLight();
          ImDrawList* wdl = ImGui::GetWindowDrawList();
-         wdl->AddRectFilled(w0, w1, ImGui::GetColorU32(tok::V4(tok::arrange_shade_md, wellLight ? tok::arrange_panel_content_col_6_alpha : tok::arrange_alpha)), tok::radius_container);
-         wdl->AddRect(w0, w1, ImGui::GetColorU32(wellLight ? tok::V4(tok::arrange_shade_sm) : tok::V4(tok::arrange_shade_lg)), tok::radius_container);
+         ArrangeParts::LaneWell(wdl, w0, w1, wellLight);
       }
       PushDockedPanelStyle(/*isChild=*/true);
       ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0, 0, 0, 0));
@@ -3086,23 +3071,11 @@ namespace app
                   opChanged = true;
                }
                {
-                  const ImVec4 ot = ImGui::GetStyleColorVec4(ImGuiCol_Text);
-                  const float hot = ImGui::IsItemHovered() || ImGui::IsItemActive() ? 0.04f : 0.0f;
                   const ImVec2 oe(op.x + kMixStripW, op.y + kMixCtl);
-                  dl->AddRectFilled(op, oe, ImGui::GetColorU32(ImVec4(ot.x, ot.y, ot.z, tok::arrange_y_sm + hot)), tok::radius_control);
-                  const float fx = op.x + kMixStripW * std::clamp(pct / 100.0f, 0.0f, 1.0f);
-                  if (fx > op.x + 1.0f)
-                  {
-                     dl->PushClipRect(op, ImVec2(fx, oe.y), true);
-                     dl->AddRectFilled(op, oe, ImGui::GetColorU32(ImVec4(ot.x, ot.y, ot.z, tok::arrange_y_md)), tok::radius_control);
-                     dl->PopClipRect();
-                  }
                   char opTxt[16];
                   snprintf(opTxt, sizeof(opTxt), "%s", UiFmt::Pct(pct).c);
                   UiType::Scope opScope(UiType::Size::Caption, UiType::Weight::Medium);
-                  const ImVec2 otz = ImGui::CalcTextSize(opTxt);
-                  dl->AddText(ImVec2(std::round(op.x + (kMixStripW - otz.x) * 0.5f), std::round(op.y + (kMixCtl - otz.y) * 0.5f)),
-                              ImGui::GetColorU32(ImVec4(ot.x, ot.y, ot.z, tok::arrange_y_xl)), opTxt);
+                  ArrangeParts::OpacityStrip(dl, op, oe, pct / 100.0f, ImGui::IsItemHovered() || ImGui::IsItemActive(), opTxt);
                }
                mixGesture(opChanged, [&] { lane.opacity = std::clamp(pct / tok::arrange_v_lg, 0.0f, 1.0f); });
             }
@@ -4323,9 +4296,7 @@ namespace app
             if (lx + ts.x + tok::space_1_5 > rulerStartX + rulerWidth)
                lx = gx - tok::space_1_5 - ts.x;
             const ImVec2 l0(lx - tok::space_0_75, kTickStripTop + kRulerHeight - kMarkerStripH + tok::space_0_5);
-            dl->AddRectFilled(l0, ImVec2(l0.x + ts.x + tok::space_1_5, l0.y + ts.y + tok::space_0_5),
-                              isLight ? tok::Base(tok::col::ink_white, tok::arrange_outline_alpha_lg) : tok::Base(tok::col::surface_deep, tok::arrange_fill_alpha_xl), tok::arrange_fill_radius_sm);
-            dl->AddText(ImVec2(lx, l0.y + 1.0f), ImGui::GetColorU32(ImGuiCol_Text), ghostLabel.c_str());
+            ArrangeParts::ScrubTag(dl, l0, lx, ghostLabel.c_str(), isLight);
          }
       }
 
@@ -4392,14 +4363,7 @@ namespace app
          ImDrawList* odl = ImGui::GetWindowDrawList();
          const ImVec2 a = gArrangePanelRectMin, b = gArrangePanelRectMax;
          odl->PushClipRect(a, b, true);
-         odl->AddRectFilled(a, b, tok::Role(tok::col::ink_black, tok::arrange_fill_alpha_md));
-         const char* lockText = T("Rendering - timeline locked");
-         const ImVec2 ts = ImGui::CalcTextSize(lockText);
-         const ImVec2 c((a.x + b.x) * 0.5f, (a.y + b.y) * 0.5f);
-         const ImVec2 t0(c.x - ts.x * 0.5f, c.y - ts.y * 0.5f);
-         odl->AddRectFilled(ImVec2(t0.x - tok::space_3, t0.y - tok::arrange_fill_y), ImVec2(t0.x + ts.x + tok::space_3, t0.y + ts.y + tok::arrange_fill_y),
-                            tok::Role(tok::col::surface_deep, tok::arrange_fill_alpha_lg), tok::arrange_outline_radius);
-         odl->AddText(t0, tok::Role(tok::col::edge_hi), lockText);
+         ArrangeParts::LockVeil(odl, a, b, T("Rendering - timeline locked"));
          odl->PopClipRect();
       }
 
