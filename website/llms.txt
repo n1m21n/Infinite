@@ -465,6 +465,8 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 - [Waveguide Marimba Idiophone Synth](https://infinitedevices.org/library/waveguide-marimba-idiophone-synth.html): Four-mode tuned rosewood bar marimba idiophone resonator with felt-mallet transient exciter, inharmonic upper modes, and warm acoustic body saturation. (file: https://infinitedevices.org/assets/templates/waveguide-marimba-idiophone-synth.inf)
 - [Spring Tank Dispersion FX](https://infinitedevices.org/library/spring-tank-dispersion-fx.html): Accutronics-style six-stage dispersive allpass spring reverb tank with modulated coil tension, high-frequency damping, and warm transformer saturation. (file: https://infinitedevices.org/assets/templates/spring-tank-dispersion-fx.inf)
 - [BBD Flanger Jet FX](https://infinitedevices.org/library/bbd-flanger-jet-fx.html): Analog bucket-brigade through-zero comb flanger with wide LFO phase sweep, bipolar resonant feedback, and warm BBD lowpass saturation. (file: https://infinitedevices.org/assets/templates/bbd-flanger-jet-fx.inf)
+- [Phase Distortion CZ Synth](https://infinitedevices.org/library/phase-distortion-cz-synth.html): Piecewise-linear phase-distortion resonant-wave synthesizer inspired by 1980s Casio CZ instruments, with dynamic wave-kink timbre sweep and warm saturation. (file: https://infinitedevices.org/assets/templates/phase-distortion-cz-synth.inf)
+- [Schroeder QRD Diffuser FX](https://infinitedevices.org/library/schroeder-qrd-diffuser-fx.html): Acoustic quadratic-residue diffuser effect using cascaded prime-coefficient allpass dispersion stages and warm timber absorption for spacious phase scattering. (file: https://infinitedevices.org/assets/templates/schroeder-qrd-diffuser-fx.inf)
 
 ## Library: Community
 
@@ -888,7 +890,7 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 
 ## Audio-Reactive Visual Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 183 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 185 live audio-reactive WebGL visuals, each with a copy-paste iframe
 
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Iridescent Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
@@ -905,4 +907,4 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 - [Kaleidoscope Mirror](https://infinitedevices.org/embeds/kaleidoscope-mirror.html): An eight-fold mirrored crystal. Bass spins it, highs sharpen the facets.
 - [Neon Matrix](https://infinitedevices.org/embeds/neon-matrix.html): A synthwave perspective floor under a low sun. The sun swells with the bass.
 - [Audio Waveform](https://infinitedevices.org/embeds/audio-waveform.html): A circular oscilloscope ribbon ringed by spectrum bars.
-- ... and 168 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).
+- ... and 170 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).

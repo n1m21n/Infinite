@@ -5056,7 +5056,40 @@
         "Field Effect",
         "Audio Out"
       ]
+    },
+    {
+      "id": "phase-distortion-cz-synth",
+      "name": "Phase Distortion CZ Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Piecewise-linear phase-distortion resonant-wave synthesizer inspired by 1980s Casio CZ instruments, with dynamic wave-kink timbre sweep and warm saturation.",
+      "price": 0,
+      "preview": "assets/templates/phase-distortion-cz-synth.webp",
+      "file": "assets/templates/phase-distortion-cz-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "schroeder-qrd-diffuser-fx",
+      "name": "Schroeder QRD Diffuser FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Acoustic quadratic-residue diffuser effect using cascaded prime-coefficient allpass dispersion stages and warm timber absorption for spacious phase scattering.",
+      "price": 0,
+      "preview": "assets/templates/schroeder-qrd-diffuser-fx.webp",
+      "file": "assets/templates/schroeder-qrd-diffuser-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
     }
   ],
-  "count": 308
+  "count": 310
 }

@@ -6,21 +6,21 @@ node 1 Notes Note Sequencer
   f rateBeats 0.5
   i steps 16
   i note0 48
-  i note1 55
-  i note2 51
-  i note3 48
-  i note4 55
-  i note5 60
-  i note6 58
-  i note7 55
-  i note8 46
-  i note9 53
-  i note10 50
-  i note11 46
-  i note12 53
-  i note13 58
-  i note14 55
-  i note15 51
+  i note1 51
+  i note2 55
+  i note3 58
+  i note4 60
+  i note5 58
+  i note6 55
+  i note7 51
+  i note8 48
+  i note9 55
+  i note10 58
+  i note11 63
+  i note12 58
+  i note13 55
+  i note14 51
+  i note15 48
   b en0 1
   b en1 1
   b en2 1
@@ -38,27 +38,23 @@ node 1 Notes Note Sequencer
   b en14 1
   b en15 1
 end
-node 2 Synths Analog
-  id osc
-  pos 400 1024
-  f cutoff 2400.0
-  f resonance 0.28
-  f decay 0.45
-  f volume 0.80
+node 2 Audio Analog
+  id src
+  pos 340 1024
 end
 node 3 AudioEffects Field Effect
   id fx
-  pos 800 1024
-  s code param float rateHz = 0.28 [0.04, 2.5];\nparam float depth = 0.72 [0.1, 0.95];\nparam float resonance = 0.48 [0.0, 0.82];\nparam float warmth = 0.35 [0.0, 1.0];\nparam float mix = 0.82 [0.0, 1.0];\nstate float a1 = 0; state float a2 = 0; state float a3 = 0;\nstate float b1 = 0; state float b2 = 0; state float b3 = 0;\nstate float fbA = 0; state float fbB = 0; state float ph = 0; state float lp = 0;\n\nph = (ph + rateHz / sr) % 1.0;\nph2 = (ph + 0.5) % 1.0;\ncA = clamp(0.15 + depth * 0.72 * ph, 0.05, 0.91);\ncB = clamp(0.15 + depth * 0.72 * ph2, 0.05, 0.91);\n\nxA = in + fbA * resonance;\nyA1 = -cA * xA + a1; a1 = xA + cA * yA1;\nyA2 = -cA * yA1 + a2; a2 = yA1 + cA * yA2;\nyA3 = -cA * yA2 + a3; a3 = yA2 + cA * yA3;\nfbA = clamp(yA3, -1.0, 1.0);\n\nxB = in + fbB * resonance;\nyB1 = -cB * xB + b1; b1 = xB + cB * yB1;\nyB2 = -cB * yB1 + b2; b2 = yB1 + cB * yB2;\nyB3 = -cB * yB2 + b3; b3 = yB2 + cB * yB3;\nfbB = clamp(yB3, -1.0, 1.0);\n\nphased = (yA3 * sin(3.14159265 * ph) + yB3 * sin(3.14159265 * ph2)) * 0.82;\nlp = lp + clamp(0.45 - warmth * 0.25, 0.10, 0.60) * (phased - lp);\nwet = lp / (1.0 + abs(lp) * 0.45);\nout = (in * (1.0 - mix) + wet * mix) * 0.78;\n
+  pos 680 1024
+  s code param float rateHz = 0.32 [0.05, 3.0];\nparam float depth = 0.78 [0.1, 1.0];\nparam float feedback = 0.42 [0.0, 0.78];\nparam float mix = 0.72 [0.0, 1.0];\nstate float r1 = 0; state float fb = 0;\nstate float a1 = 0; state float a2 = 0; state float a3 = 0; state float a4 = 0;\nstate float b1 = 0; state float b2 = 0; state float b3 = 0; state float b4 = 0;\n\nr1 = (r1 + rateHz / sr) % 1.0;\nr2 = (r1 + 0.5) % 1.0;\nw1 = sin(3.14159265 * r1);\nw2 = sin(3.14159265 * r2);\n\nc1 = clamp(0.12 + 0.74 * r1 * depth, -0.88, 0.88);\nc2 = clamp(0.12 + 0.74 * r2 * depth, -0.88, 0.88);\n\nsrc = in + fb * feedback;\n\nx1 = -c1 * src + a1; a1 = src + c1 * x1;\nx2 = -c1 * x1 + a2; a2 = x1 + c1 * x2;\nx3 = -c1 * x2 + a3; a3 = x2 + c1 * x3;\nx4 = -c1 * x3 + a4; a4 = x3 + c1 * x4;\n\ny1 = -c2 * src + b1; b1 = src + c2 * y1;\ny2 = -c2 * y1 + b2; b2 = y1 + c2 * y2;\ny3 = -c2 * y2 + b3; b3 = y2 + c2 * y3;\ny4 = -c2 * y3 + b4; b4 = y3 + c2 * y4;\n\nwet = x4 * (w1 * w1) + y4 * (w2 * w2);\nfb = wet / (1.0 + abs(wet * 0.8));\nout = (in * (1.0 - mix) + (in * 0.5 + wet * 0.7) * mix) * 0.78;\n
 end
 node 4 Utility Audio Out
   id speakers
-  pos 1200 1024
+  pos 1040 1024
 end
 node 5 Source Shape
   id pic
   pos 0 162
-  c fillColor 0.26 0.38 0.50
+  c fillColor 0.24 0.30 0.36
   f size 0.24
 end
 node 6 Utility Output
@@ -67,11 +63,11 @@ node 6 Utility Output
 end
 node 7 Compositing Comment
   pos 0 722
-  s text Barberpole Shepard Phaser FX. Dual-bank six-stage allpass phaser driven by quadrature sawtooth-triangle Shepard LFOs for continuously rising phase notches.
+  s text Barberpole Shepard Phaser FX. Endless-rising Shepard-style quadrature allpass phaser with two 180-degree offset sweep ramps, resonant feedback, and smooth crossfaded gain windows.
   f width 340
   f height 120
 end
-note osc 0 notes
-aud fx 0 osc
+note src 0 notes
+aud fx 0 src
 aud speakers 0 fx
 cable out 0 pic

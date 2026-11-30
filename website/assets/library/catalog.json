@@ -1,7 +1,7 @@
 {
  "name": "Infinite Library",
  "url": "https://infinitedevices.org/library.html",
- "count": 1231,
+ "count": 1241,
  "items": [
   {
    "id": "first-sound",
@@ -4006,6 +4006,32 @@
    "preview": "https://infinitedevices.org/assets/templates/bbd-flanger-jet-fx.webp",
    "sample": "",
    "page": "https://infinitedevices.org/library/bbd-flanger-jet-fx.html"
+  },
+  {
+   "id": "phase-distortion-cz-synth",
+   "name": "Phase Distortion CZ Synth",
+   "category": "Templates",
+   "type": "Template",
+   "description": "Piecewise-linear phase-distortion resonant-wave synthesizer inspired by 1980s Casio CZ instruments, with dynamic wave-kink timbre sweep and warm saturation.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/phase-distortion-cz-synth.inf",
+   "preview": "https://infinitedevices.org/assets/templates/phase-distortion-cz-synth.webp",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/phase-distortion-cz-synth.html"
+  },
+  {
+   "id": "schroeder-qrd-diffuser-fx",
+   "name": "Schroeder QRD Diffuser FX",
+   "category": "Templates",
+   "type": "Template",
+   "description": "Acoustic quadratic-residue diffuser effect using cascaded prime-coefficient allpass dispersion stages and warm timber absorption for spacious phase scattering.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/schroeder-qrd-diffuser-fx.inf",
+   "preview": "https://infinitedevices.org/assets/templates/schroeder-qrd-diffuser-fx.webp",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/schroeder-qrd-diffuser-fx.html"
   },
   {
    "id": "terrain-mandala",
@@ -16005,6 +16031,110 @@
    "preview": "https://infinitedevices.org/assets/library/previews/karman-vortex-wake.jpg",
    "sample": "",
    "page": "https://infinitedevices.org/library/karman-vortex-wake.html"
+  },
+  {
+   "id": "riley-chromatic-cadence",
+   "name": "Riley Chromatic Cadence",
+   "category": "Sketch",
+   "type": "Generator",
+   "description": "Op-art vertical and undulating chromatic stripe cadence inspired by Bridget Riley's Sea Cloud, pairing cerulean, coral, cadmium, ivory, and charcoal bands with subtle moire grain.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/sketch/riley-chromatic-cadence.js",
+   "preview": "https://infinitedevices.org/assets/library/previews/riley-chromatic-cadence.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/riley-chromatic-cadence.html"
+  },
+  {
+   "id": "girih-decagon-interlace",
+   "name": "Girih Decagon Interlace",
+   "category": "Sketch",
+   "type": "Generator",
+   "description": "Persian-Islamic Girih decagonal star-polygon tessellation with interlaced double-ribbon strapwork, compass construction arcs, and warm limestone, lapis, and ochre tones.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/sketch/girih-decagon-interlace.js",
+   "preview": "https://infinitedevices.org/assets/library/previews/girih-decagon-interlace.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/girih-decagon-interlace.html"
+  },
+  {
+   "id": "calder-kinetic-equilibrium-3d",
+   "name": "Calder Kinetic Equilibrium 3D",
+   "category": "Sketch 3D",
+   "type": "Generator",
+   "description": "Suspended kinetic wire mobile sculpture with hierarchical cantilevered steel arms, terracotta spheres, cobalt fins, and matte obsidian counterweights in slow harmonic balance.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/sketch/calder-kinetic-equilibrium-3d.js",
+   "preview": "https://infinitedevices.org/assets/library/previews/calder-kinetic-equilibrium-3d.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/calder-kinetic-equilibrium-3d.html"
+  },
+  {
+   "id": "aalto-viipuri-acoustic-3d",
+   "name": "Aalto Viipuri Acoustic 3D",
+   "category": "Sketch 3D",
+   "type": "Generator",
+   "description": "Nordic modernist acoustic auditorium ceiling inspired by Alvar Aalto's Viipuri Library, featuring undulating Karelian birch slats, clerestory light-well frames, and stepped slate plinths.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/sketch/aalto-viipuri-acoustic-3d.js",
+   "preview": "https://infinitedevices.org/assets/library/previews/aalto-viipuri-acoustic-3d.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/aalto-viipuri-acoustic-3d.html"
+  },
+  {
+   "id": "phase-distortion-cz-synth",
+   "name": "Phase Distortion CZ Synth",
+   "category": "Synths",
+   "type": "Generator",
+   "description": "Piecewise-linear phase-distortion resonant-wave synthesizer inspired by 1980s Casio CZ instruments, with dynamic wave-kink timbre sweep and warm saturation.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/phase-distortion-cz-synth.inf",
+   "preview": "https://infinitedevices.org/assets/library/previews/phase-distortion-cz-synth.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/phase-distortion-cz-synth.html"
+  },
+  {
+   "id": "schroeder-qrd-diffuser-fx",
+   "name": "Schroeder QRD Diffuser FX",
+   "category": "Audio effects",
+   "type": "Generator",
+   "description": "Acoustic quadratic-residue diffuser effect using cascaded prime-coefficient allpass dispersion stages and warm timber absorption for spacious phase scattering.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/schroeder-qrd-diffuser-fx.inf",
+   "preview": "https://infinitedevices.org/assets/library/previews/schroeder-qrd-diffuser-fx.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/schroeder-qrd-diffuser-fx.html"
+  },
+  {
+   "id": "ferrofluid-rosensweig-spikes",
+   "name": "Ferrofluid Rosensweig Spikes",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Hexagonal Rosensweig ferrofluid magnetic spike lattice with glossy obsidian specular highlights, meniscus wave ripples, and warm brass-amber basin reflections.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/ferrofluid-rosensweig-spikes.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/ferrofluid-rosensweig-spikes.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/ferrofluid-rosensweig-spikes.html"
+  },
+  {
+   "id": "muqarnas-stalactite-vault",
+   "name": "Muqarnas Stalactite Vault",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Alhambra-inspired tiered Muqarnas honeycomb dome shader with radial stalactite niches, clerestory sunbeams, and carved warm limestone relief.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/muqarnas-stalactite-vault.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/muqarnas-stalactite-vault.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/muqarnas-stalactite-vault.html"
   }
  ]
 }

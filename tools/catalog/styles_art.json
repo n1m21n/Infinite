@@ -4365,6 +4365,93 @@
         "bbd_flanger_jet"
       ],
       "refs": []
+    },
+    {
+      "id": "calder_kinetic_mobile",
+      "taxonomy": "new",
+      "name": "Calder Kinetic Wire Equilibrium",
+      "palette": [
+        "#EFECE4",
+        "#B83A2D",
+        "#244A7E",
+        "#1A1C1E"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "neon"
+      ],
+      "motion": 0.22,
+      "pairs": [
+        "barberpole_shepard_phaser"
+      ],
+      "refs": [
+        "Alexander Calder balanced wire and painted sheet-metal mobiles"
+      ]
+    },
+    {
+      "id": "muqarnas_girih_vault",
+      "taxonomy": "new",
+      "name": "Muqarnas & Girih Star Vaulting",
+      "palette": [
+        "#1A1612",
+        "#C9B799",
+        "#8E6A3D",
+        "#2D4F6E"
+      ],
+      "sources": [
+        "Field Pixel",
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "neon"
+      ],
+      "motion": 0.16,
+      "pairs": [
+        "schroeder_qrd_diffuser"
+      ],
+      "refs": [
+        "Alhambra Muqarnas honeycomb dome and Persian Girih decagonal strapwork"
+      ]
+    },
+    {
+      "id": "ferrofluid_rosensweig",
+      "taxonomy": "new",
+      "name": "Ferrofluid Rosensweig Magnetic Spikes",
+      "palette": [
+        "#181410",
+        "#0B0B0D",
+        "#B68D4C",
+        "#E8D8B8"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.34,
+      "pairs": [
+        "trauntonium_subharmonic"
+      ],
+      "refs": [
+        "Rosensweig normal-field instability hexagonal ferrofluid peaks"
+      ]
     }
   ]
 }

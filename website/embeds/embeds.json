@@ -915,6 +915,16 @@
       "slug": "karman-vortex-wake",
       "title": "Karman Vortex Wake",
       "description": "Audio-reactive von Karman vortex street fluid wake with alternating staggered vortex dipoles and ember-amber dye filaments. Free to embed, made in Infinite."
+    },
+    {
+      "slug": "ferrofluid-rosensweig-spikes",
+      "title": "Ferrofluid Rosensweig Spikes",
+      "description": "Audio-reactive hexagonal Rosensweig ferrofluid spike lattice with obsidian specular highlights and warm brass-amber reflections. Free to embed, made in Infinite."
+    },
+    {
+      "slug": "muqarnas-stalactite-vault",
+      "title": "Muqarnas Stalactite Vault",
+      "description": "Audio-reactive Alhambra Muqarnas tiered stalactite dome shader with radial geometric niches and warm clerestory light. Free to embed, made in Infinite."
     }
   ]
 }

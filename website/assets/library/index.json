@@ -16912,7 +16912,178 @@
       "file": "assets/library/pixel/karman-vortex-wake.field",
       "preview": "assets/library/previews/karman-vortex-wake.jpg",
       "bytes": 1596
+    },
+    {
+      "id": "riley-chromatic-cadence",
+      "name": "Riley Chromatic Cadence",
+      "kind": "Generator",
+      "tags": [
+        "op-art",
+        "riley",
+        "stripes",
+        "chromatic",
+        "optical",
+        "procedural",
+        "sketch"
+      ],
+      "description": "Op-art vertical and undulating chromatic stripe cadence inspired by Bridget Riley's Sea Cloud, pairing cerulean, coral, cadmium, ivory, and charcoal bands with subtle moire grain.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/riley-chromatic-cadence.js",
+      "preview": "assets/library/previews/riley-chromatic-cadence.jpg",
+      "bytes": 3037
+    },
+    {
+      "id": "girih-decagon-interlace",
+      "name": "Girih Decagon Interlace",
+      "kind": "Generator",
+      "tags": [
+        "girih",
+        "islamic",
+        "tessellation",
+        "decagon",
+        "geometry",
+        "procedural",
+        "sketch"
+      ],
+      "description": "Persian-Islamic Girih decagonal star-polygon tessellation with interlaced double-ribbon strapwork, compass construction arcs, and warm limestone, lapis, and ochre tones.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/girih-decagon-interlace.js",
+      "preview": "assets/library/previews/girih-decagon-interlace.jpg",
+      "bytes": 3269
+    },
+    {
+      "id": "calder-kinetic-equilibrium-3d",
+      "name": "Calder Kinetic Equilibrium 3D",
+      "kind": "Generator",
+      "tags": [
+        "calder",
+        "kinetic",
+        "mobile",
+        "sculpture",
+        "equilibrium",
+        "3d",
+        "sketch"
+      ],
+      "description": "Suspended kinetic wire mobile sculpture with hierarchical cantilevered steel arms, terracotta spheres, cobalt fins, and matte obsidian counterweights in slow harmonic balance.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/calder-kinetic-equilibrium-3d.js",
+      "preview": "assets/library/previews/calder-kinetic-equilibrium-3d.jpg",
+      "bytes": 2169
+    },
+    {
+      "id": "aalto-viipuri-acoustic-3d",
+      "name": "Aalto Viipuri Acoustic 3D",
+      "kind": "Generator",
+      "tags": [
+        "aalto",
+        "viipuri",
+        "acoustic",
+        "timber",
+        "architecture",
+        "3d",
+        "sketch"
+      ],
+      "description": "Nordic modernist acoustic auditorium ceiling inspired by Alvar Aalto's Viipuri Library, featuring undulating Karelian birch slats, clerestory light-well frames, and stepped slate plinths.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/aalto-viipuri-acoustic-3d.js",
+      "preview": "assets/library/previews/aalto-viipuri-acoustic-3d.jpg",
+      "bytes": 1870
+    },
+    {
+      "id": "phase-distortion-cz-synth",
+      "name": "Phase Distortion CZ Synth",
+      "kind": "Generator",
+      "tags": [
+        "phase-distortion",
+        "casio",
+        "resonant",
+        "digital",
+        "synth"
+      ],
+      "description": "Piecewise-linear phase-distortion resonant-wave synthesizer inspired by 1980s Casio CZ instruments, with dynamic wave-kink timbre sweep and warm saturation.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/phase-distortion-cz-synth.inf",
+      "preview": "assets/library/previews/phase-distortion-cz-synth.jpg",
+      "bytes": 1848
+    },
+    {
+      "id": "schroeder-qrd-diffuser-fx",
+      "name": "Schroeder QRD Diffuser FX",
+      "kind": "Generator",
+      "tags": [
+        "diffuser",
+        "schroeder",
+        "qrd",
+        "acoustic",
+        "allpass",
+        "effect"
+      ],
+      "description": "Acoustic quadratic-residue diffuser effect using cascaded prime-coefficient allpass dispersion stages and warm timber absorption for spacious phase scattering.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/schroeder-qrd-diffuser-fx.inf",
+      "preview": "assets/library/previews/schroeder-qrd-diffuser-fx.jpg",
+      "bytes": 2023
+    },
+    {
+      "id": "ferrofluid-rosensweig-spikes",
+      "name": "Ferrofluid Rosensweig Spikes",
+      "kind": "Generator",
+      "tags": [
+        "ferrofluid",
+        "rosensweig",
+        "magnetic",
+        "specular",
+        "physics",
+        "pixel"
+      ],
+      "description": "Hexagonal Rosensweig ferrofluid magnetic spike lattice with glossy obsidian specular highlights, meniscus wave ripples, and warm brass-amber basin reflections.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/ferrofluid-rosensweig-spikes.field",
+      "preview": "assets/library/previews/ferrofluid-rosensweig-spikes.jpg",
+      "bytes": 1949
+    },
+    {
+      "id": "muqarnas-stalactite-vault",
+      "name": "Muqarnas Stalactite Vault",
+      "kind": "Generator",
+      "tags": [
+        "muqarnas",
+        "alhambra",
+        "dome",
+        "islamic",
+        "architecture",
+        "pixel"
+      ],
+      "description": "Alhambra-inspired tiered Muqarnas honeycomb dome shader with radial stalactite niches, clerestory sunbeams, and carved warm limestone relief.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/muqarnas-stalactite-vault.field",
+      "preview": "assets/library/previews/muqarnas-stalactite-vault.jpg",
+      "bytes": 1665
     }
   ],
-  "count": 809
+  "count": 817
 }

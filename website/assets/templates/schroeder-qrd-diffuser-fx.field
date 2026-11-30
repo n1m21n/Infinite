@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Schroeder QRD Diffuser FX",
+    "author": "Infinite",
+    "description": "Acoustic quadratic-residue diffuser effect using cascaded prime-coefficient allpass dispersion stages and warm timber absorption for spacious phase scattering.",
+    "domain": "effect"
+  },
+  "device": {
+    "code": "param float scatter = 0.66 [0.1, 0.9];\nparam float damping = 0.45 [0.05, 0.9];\nparam float feedback = 0.48 [0.0, 0.8];\nparam float mix = 0.68 [0.0, 1.0];\nstate float s1 = 0; state float s2 = 0; state float s3 = 0; state float s4 = 0;\nstate float s5 = 0; state float lp = 0; state float fb = 0;\n\ng1 = clamp(0.32 * scatter, 0.05, 0.82);\ng2 = clamp(0.58 * scatter, 0.05, 0.82);\ng3 = clamp(0.76 * scatter, 0.05, 0.82);\ng4 = clamp(0.44 * scatter, 0.05, 0.82);\ng5 = clamp(0.68 * scatter, 0.05, 0.82);\n\nsrc = in + fb * feedback;\ny1 = -g1 * src + s1; s1 = src + g1 * y1;\ny2 = -g2 * y1 + s2; s2 = y1 + g2 * y2;\ny3 = -g3 * y2 + s3; s3 = y2 + g3 * y3;\ny4 = -g4 * y3 + s4; s4 = y3 + g4 * y4;\ny5 = -g5 * y4 + s5; s5 = y4 + g5 * y5;\n\nlp = lp + (1.0 - damping * 0.75) * (y5 - lp);\nfb = lp / (1.0 + abs(lp * 0.75));\nout = (in * (1.0 - mix) + fb * mix) * 0.80;\n",
+    "params": {
+      "scatter": 0.66,
+      "damping": 0.45,
+      "feedback": 0.48,
+      "mix": 0.68
+    }
+  }
+}

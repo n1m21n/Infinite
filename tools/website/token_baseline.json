@@ -760,6 +760,14 @@
   "embeds/karman-vortex-wake.html": {
    "font-size": 2,
    "hex": 6
+  },
+  "embeds/ferrofluid-rosensweig-spikes.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/muqarnas-stalactite-vault.html": {
+   "font-size": 2,
+   "hex": 6
   }
  },
  "embeds/cyberpunk-neon-rain-reflections.html": {
