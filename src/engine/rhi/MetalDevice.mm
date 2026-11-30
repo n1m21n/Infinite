@@ -3069,6 +3069,16 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             for (size_t i = r.first; i < r.first + r.second; i++) HMix(ck, fr.instances[i].model, 64);
          }
          if (runs.empty()) ck = 0;
+         // Merge only copies that held still since the last frame. A moving scatter (B4's animated shell) would
+         // rebuild every cluster BLAS each frame and wait on it (172 ms a frame at B4 m, 43 ms unmerged); its copies
+         // stay plain TLAS instances, which rebuild in the frame. A still scatter merges from its second frame.
+         const bool clStill = ck == mClCand;
+         mClCand = ck;
+         if (!clStill && ck != mClKey)
+         {
+            runs.clear();
+            ck = 0;
+         }
          if (ck != mClKey)
          {
             if (!BuildClusters(fr, runs))
@@ -4788,7 +4798,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       std::vector<int> mTlasSrc, mClProto;
       std::vector<Gpu> mClGpu;
       NSMutableArray<id<MTLAccelerationStructure>>* mClBlas = nil;
-      uint64_t mClKey = 0, mTlasKey = 0;
+      uint64_t mClKey = 0, mTlasKey = 0, mClCand = 0;
       uint64_t mMeshGen = 1;
       bool mTlasValid = false;
       id<MTLFunction> mFsFn = nil;
