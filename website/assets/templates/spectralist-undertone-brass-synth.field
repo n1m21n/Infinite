@@ -1,0 +1,23 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Spectralist Undertone Brass Synth",
+    "author": "Infinite",
+    "description": "Spectralist harmonic and undertone additive brass synthesizer with velocity-driven wavefolding, odd-even tilt, breath noise, and warm saturation.",
+    "domain": "synth"
+  },
+  "device": {
+    "code": "param float fold = 1.85 [0.5, 4.0];\nparam float undertone = 0.38 [0.0, 0.9];\nparam float tilt = 0.65 [0.1, 1.0];\nparam float breath = 0.12 [0.0, 0.4];\nparam float release = 0.9990 [0.994, 0.9997];\nstate float p1 = 0; state float p2 = 0; state float p3 = 0;\nstate float pSub = 0; state float env = 0; state float lp = 0;\nstate float nz = 0.37;\n\nenv = if(gate > 0.5, env + (1.0 - env) * 0.028, env * release);\nf0 = clamp(freq, 40.0, 1800.0);\np1 = (p1 + f0 / sr) % 1.0;\np2 = (p2 + (f0 * 2.0) / sr) % 1.0;\np3 = (p3 + (f0 * 3.0) / sr) % 1.0;\npSub = (pSub + (f0 * 0.5) / sr) % 1.0;\nnz = (nz * 1664525.0 + 1013904223.0) % 1.0;\n\n# Brass partial stack + subharmonic undertone\ns1 = sin(6.2831853 * p1);\ns2 = sin(6.2831853 * p2) * (0.55 * tilt);\ns3 = sin(6.2831853 * p3) * (0.35 * tilt * env);\nsub = sin(6.2831853 * pSub) * undertone;\nair = (nz - 0.5) * breath * (0.2 + 0.8 * env);\n\n# Dynamic wavefolder controlled by brass envelope\ncore = (s1 + s2 + s3 + sub + air) * (1.0 + fold * env);\nfolded = sin(core * 1.35) * 0.72 + core * 0.28;\n\nlp = lp + (0.14 + 0.58 * tilt * env) * (folded * env - lp);\ndrv = lp * 1.45;\nout = (drv / (1.0 + abs(drv))) * 0.66;\n",
+    "params": {
+      "fold": 1.85,
+      "undertone": 0.38,
+      "tilt": 0.65,
+      "breath": 0.12,
+      "release": 0.999
+    },
+    "nodeSettings": {
+      "maxVoices": 8
+    }
+  }
+}

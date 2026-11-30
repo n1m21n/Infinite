@@ -1,0 +1,68 @@
+infinite-patch 1
+# Hammond Drawbar Tonewheel Synth
+node 1 Notes Note Sequencer
+  id notes
+  pos 0 1024
+  f rateBeats 0.5
+  i steps 16
+  i note0 48
+  i note1 51
+  i note2 55
+  i note3 58
+  i note4 60
+  i note5 58
+  i note6 55
+  i note7 51
+  i note8 48
+  i note9 55
+  i note10 58
+  i note11 63
+  i note12 58
+  i note13 55
+  i note14 51
+  i note15 48
+  b en0 1
+  b en1 1
+  b en2 1
+  b en3 1
+  b en4 1
+  b en5 1
+  b en6 1
+  b en7 1
+  b en8 1
+  b en9 1
+  b en10 1
+  b en11 1
+  b en12 1
+  b en13 1
+  b en14 1
+  b en15 1
+end
+node 2 Audio Field Synth
+  id src
+  pos 340 1024
+  s code param float drawbarUpper = 0.68 [0.0, 1.0];\nparam float percussion = 0.45 [0.0, 1.0];\nparam float vibrato = 0.38 [0.0, 1.0];\nparam float drive = 1.65 [0.5, 4.0];\nparam float release = 0.9988 [0.992, 0.9997];\nstate float pSub = 0; state float pFund = 0; state float pFifth = 0;\nstate float lfo = 0; state float env = 0; state float lp = 0;\n\nenv = if(gate > 0.5, env + (1.0 - env) * 0.045, env * release);\nlfo = (lfo + 6.4 / sr) % 1.0;\nf0 = clamp(freq * (1.0 + 0.004 * vibrato * sin(6.2831853 * lfo)), 40.0, 1800.0);\n\npSub = (pSub + (f0 * 0.5) / sr) % 1.0;\npFund = (pFund + f0 / sr) % 1.0;\npFifth = (pFifth + (f0 * 1.5) / sr) % 1.0;\n\ns1 = sin(6.2831853 * pSub) * 0.60 + sin(6.2831853 * pFund) * 0.85;\ns2 = sin(6.2831853 * pFifth) * (0.50 * drawbarUpper) + sin(12.5663706 * pFund) * (0.55 * drawbarUpper);\ns3 = sin(18.8495559 * pFund) * (0.35 * drawbarUpper + 0.45 * percussion * (1.0 - env));\n\ndrv = (s1 + s2 + s3) * env * 0.36 * drive;\nlp = lp + 0.42 * ((drv / (1.0 + abs(drv))) - lp);\nout = lp * 0.76;\n
+end
+node 3 Utility Audio Out
+  id speakers
+  pos 700 1024
+end
+node 4 Source Shape
+  id pic
+  pos 0 162
+  c fillColor 0.24 0.30 0.36
+  f size 0.24
+end
+node 5 Utility Output
+  id out
+  pos 460 0
+end
+node 6 Compositing Comment
+  pos 0 722
+  s text Hammond Drawbar Tonewheel Synth. Nine-partial harmonic drawbar tonewheel organ synthesizer with percussive key-click transient, scanner vibrato phase modulation, and warm tube-preamp saturation.
+  f width 340
+  f height 120
+end
+note src 0 notes
+aud speakers 0 src
+cable out 0 pic

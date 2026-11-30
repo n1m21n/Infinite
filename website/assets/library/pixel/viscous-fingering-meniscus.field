@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Viscous Fingering Meniscus",
+    "author": "Infinite",
+    "description": "Domain-warped Saffman-Taylor viscous fingering instability with pressure-gradient isochrones and iridescent amber-slate meniscus rims.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Viscous Fingering Meniscus (Field Pixel)\nparam float fingers = 9.0 [4.0, 18.0];\nparam float warp = 1.35 [0.3, 2.6];\nparam float isobars = 14.0 [4.0, 24.0];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nr = length(p);\na = atan2(p.y, p.x);\n\n# Saffman-Taylor multi-harmonic radial finger warp\nf1 = sin(a * fingers + t * 0.45 + sin(a * 3.0 - t * 0.2) * 0.8);\nf2 = cos(a * fingers * 2.0 - t * 0.7 + r * 6.0) * 0.52;\nf3 = sin(a * fingers * 4.0 + r * 11.0 - t * 0.9) * 0.24;\n\nphi = r - (0.09 + 0.14 * r) * warp * (f1 + f2 + f3);\niso = fract(phi * isobars - t * 0.35);\nrim = smoothstep(0.14, 0.0, abs(iso - 0.5));\ncore = smoothstep(0.55, 0.04, phi);\n\ncSlate = vec3(0.078, 0.090, 0.110);\ncSilver = vec3(0.718, 0.737, 0.753);\ncTeal = vec3(0.420, 0.557, 0.608);\ncAmber = vec3(0.851, 0.659, 0.424);\n\nbaseCol = mix(cSlate, cTeal, core * 0.65);\nbaseCol = mix(baseCol, cSilver, smoothstep(0.35, 0.85, sin(phi * 18.0) * 0.5 + 0.5) * 0.42);\ncol = clamp(baseCol + rim * cAmber * 0.78, 0.0, 1.0);\n",
+    "params": {
+      "fingers": 9.0,
+      "warp": 1.35,
+      "isobars": 14.0
+    }
+  }
+}

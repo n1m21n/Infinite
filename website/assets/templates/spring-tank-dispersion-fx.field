@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Spring Tank Dispersion FX",
+    "author": "Infinite",
+    "description": "Accutronics-style six-stage dispersive allpass spring reverb tank with modulated coil tension, high-frequency damping, and warm transformer saturation.",
+    "domain": "effect"
+  },
+  "device": {
+    "code": "param float tension = 0.64 [0.1, 0.92];\nparam float chirp = 0.55 [0.1, 0.95];\nparam float feedback = 0.48 [0.0, 0.82];\nparam float damping = 0.45 [0.1, 0.9];\nparam float mix = 0.68 [0.0, 1.0];\nstate float a1 = 0; state float a2 = 0; state float a3 = 0;\nstate float a4 = 0; state float a5 = 0; state float a6 = 0;\nstate float lp = 0; state float hp = 0; state float fb = 0; state float lfo = 0;\n\nlfo = (lfo + 0.42 / sr) % 1.0;\nc = clamp(0.22 + 0.62 * tension + 0.08 * sin(6.2831853 * lfo), -0.88, 0.88);\nc2 = clamp(c * (0.65 + 0.30 * chirp), -0.88, 0.88);\n\nsrc = in + fb * feedback;\ny1 = -c * src + a1; a1 = src + c * y1;\ny2 = -c2 * y1 + a2; a2 = y1 + c2 * y2;\ny3 = -c * y2 + a3; a3 = y2 + c * y3;\ny4 = -c2 * y3 + a4; a4 = y3 + c2 * y4;\ny5 = -c * y4 + a5; a5 = y4 + c * y5;\ny6 = -c2 * y5 + a6; a6 = y5 + c2 * y6;\n\nhp = hp + 0.015 * (y6 - hp);\nclean = y6 - hp;\nlp = lp + (0.15 + 0.65 * (1.0 - damping)) * (clean - lp);\nfb = lp / (1.0 + abs(lp * 0.85));\nout = (in * (1.0 - mix) + fb * mix) * 0.74;\n",
+    "params": {
+      "tension": 0.64,
+      "chirp": 0.55,
+      "feedback": 0.48,
+      "damping": 0.45,
+      "mix": 0.68
+    }
+  }
+}
