@@ -1029,6 +1029,15 @@ def _resolve_node(parsed: Dict[str, Any], ref: Any, results: List[Dict[str, Any]
     raise ValueError(f"Unknown node reference {ref!r}")
 
 
+def _target(params: Dict[str, Any], *first: str) -> Any:
+    """The node a call acts on, under any of the spellings the app accepts (ai-engine C2): `node` is the taught
+    name; `index`, `id` and `dst` are aliases, as in Rpc.cpp agentargs::Canon."""
+    for k in (*first, "node", "index", "id", "dst"):
+        if params.get(k) is not None:
+            return params[k]
+    return None
+
+
 def _node_token(node: Dict[str, Any]) -> str:
     return node["id"] if node.get("id") else str(node["index"])
 
@@ -1135,7 +1144,7 @@ def apply_propose_calls(
             results.append({"index": next_idx, "id": nid or str(next_idx)})
 
         elif method in ("remove", "delete_node"):
-            target = _resolve_node(parsed, params.get("node", params.get("index")), results)
+            target = _resolve_node(parsed, _target(params), results)
             parsed["nodes"] = [n for n in parsed["nodes"] if n["index"] != target["index"]]
             parsed["wires"] = [
                 w for w in parsed["wires"]
@@ -1175,10 +1184,13 @@ def apply_propose_calls(
             results.append({"disconnected": True})
 
         elif method in ("set", "set_param"):
-            node = _resolve_node(parsed, params.get("node", params.get("index")), results)
+            node = _resolve_node(parsed, _target(params), results)
             key = str(params.get("key", params.get("name", "")))
             val = params.get("value")
-            tag = _infer_param_tag(node, key, val, params.get("tag"), schema)
+            explicit = params.get("tag")
+            if len(key) > 2 and key[1] == " " and key[0] in "fibcs":  # "f size": the .inf tag written in front
+                explicit, key = explicit or key[0], key[2:]
+            tag = _infer_param_tag(node, key, val, explicit, schema)
             if tag == "b" and isinstance(val, bool):
                 val_str = "1" if val else "0"
             elif tag == "s":
@@ -1201,8 +1213,8 @@ def apply_propose_calls(
             results.append({"index": node["index"], "key": key})
 
         elif method in ("mod", "bind_mod"):
-            dst = _resolve_node(parsed, params.get("dst", params.get("dstIndex")), results)
-            src = _resolve_node(parsed, params.get("src", params.get("srcIndex")), results)
+            dst = _resolve_node(parsed, _target(params, "dst", "dstIndex"), results)
+            src = _resolve_node(parsed, params.get("src", params.get("srcIndex", params.get("source"))), results)
             key = str(params.get("key", params.get("param", params.get("paramName", ""))))
             entry = {
                 "dst": _node_token(dst),
@@ -1220,7 +1232,7 @@ def apply_propose_calls(
             results.append({"mod": True})
 
         elif method in ("mod_clear", "unbind_mod"):
-            dst = _resolve_node(parsed, params.get("dst", params.get("dstIndex")), results)
+            dst = _resolve_node(parsed, _target(params, "dst", "dstIndex"), results)
             key = str(params.get("key", params.get("param", "")))
             parsed["mods"] = [
                 m for m in parsed["mods"] if not (_matches_node(m["dst"], dst) and m["key"] == key)
@@ -1228,7 +1240,7 @@ def apply_propose_calls(
             results.append({"mod_cleared": True})
 
         elif method in ("expr", "set_expr"):
-            dst = _resolve_node(parsed, params.get("dst", params.get("node", params.get("index"))), results)
+            dst = _resolve_node(parsed, _target(params), results)
             key = str(params.get("key", params.get("param", "")))
             expr_txt = str(params.get("expr", params.get("text", params.get("expression", "")))).lstrip("=")
             parsed["exprs"] = [
@@ -1239,8 +1251,8 @@ def apply_propose_calls(
             results.append({"expr": True})
 
         elif method in ("bypass", "set_bypass"):
-            node = _resolve_node(parsed, params.get("node", params.get("index")), results)
-            bp = bool(params.get("bypass", params.get("value", True)))
+            node = _resolve_node(parsed, _target(params), results)
+            bp = bool(params.get("bypassed", params.get("on", params.get("bypass", params.get("value", True)))))
             if parsed.get("rev") is None:
                 parsed["rev"] = 2
             node["flags"] = "0 1 0 0" if bp else "0 0 0 0"

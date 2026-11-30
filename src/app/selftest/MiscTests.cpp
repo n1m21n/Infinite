@@ -2843,6 +2843,42 @@ void RunRpcBatchTest()
       Check("check: audio chain read as dst slot src", PatchReach::UnreachableNodes(text).empty());
    }
 
+   // ai-engine C2: one way to name things (node, key, src, dst, slot), short verbs, batch ids, 3D verbs, agent undo.
+   {
+      NewPatch();
+      e.clear();
+      json edit = { {"calls", json::array({
+         { {"method", "add"}, {"params", { {"type", "cube"}, {"id", "box"}, {"params", { {"posX", 0.5} }} }} },
+         { {"method", "add"}, {"params", { {"type", "Render 3D"}, {"id", "r"} }} },
+         { {"method", "connect"}, {"params", { {"src", "box"}, {"dst", "r"}, {"slot", 0} }} },
+         { {"method", "set"}, {"params", { {"node", "box"}, {"key", "f posY"}, {"value", 0.25} }} } })} };
+      const bool ran = Call("batch", edit, r, e);
+      Check("C2: add by loose type name, ids name nodes in the batch, connect/set by node", ran && gNodes.size() == 2 && gLinks.size() == 1);
+      const int box = ran ? r["results"][0].value("index", -1) : -1;
+      const GraphNode* cube = FindNodeByIndex(box);
+      Check("C2: add params and set land", cube != nullptr && cube->typeName == "Cube" &&
+                                              Call("get_params", { {"node", "Cube"} }, r, e) && r.dump().find("0.25") != std::string::npos);
+      Check("C2: place moves a 3D object", Call("place", { {"node", box}, {"at", json::array({ 1, 2, 3 })} }, r, e) &&
+                                              Call("get_params", { {"index", box} }, r, e) && r.dump().find("\"posZ\"") != std::string::npos);
+      Check("C2: camera adds and wires one Camera", Call("camera", { {"azimuth", 30}, {"distance", 6} }, r, e) && gNodes.size() == 3 &&
+                                                       gLinks.size() == 2);
+      Check("C2: a second camera call changes the same Camera", Call("camera", { {"fov", 35} }, r, e) && gNodes.size() == 3);
+      Check("C2: light takes the next free light slot", Call("light", { {"intensity", 2} }, r, e) && gNodes.size() == 4 && gLinks.size() == 3);
+      const size_t depth = gUndoStack.size();
+      Check("C2: the agent's undo takes back its own last step", Call("undo", json::object(), r, e) && gNodes.size() == 3 &&
+                                                                  gUndoStack.size() == depth - 1);
+      PushUndoCheckpoint("by hand"); // a step with no agent call around it: the owner's
+      e.clear();
+      Check("C2: the agent's undo refuses a step made by hand", !Call("undo", json::object(), r, e) && e.find("by hand") != std::string::npos);
+      Check("C2: undo any takes it back", Call("undo", { {"any", true} }, r, e));
+      NewPatch();
+      e.clear();
+      Check("C2: camera on a patch with no Render 3D says it does not apply",
+            !Call("camera", { {"fov", 40} }, r, e) && e.find("applies to a 3D scene") != std::string::npos);
+      e.clear();
+      Check("C2: an unknown type is named in the error", !Call("add", { {"type", "Nope Node"} }, r, e) && e.find("Nope Node") != std::string::npos);
+   }
+
    printf("RPCBATCHTEST %s\n", ok ? "OK" : "FAIL");
 }
 

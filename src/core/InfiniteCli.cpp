@@ -1210,10 +1210,11 @@ namespace
 
    const char* kHelp = R"(infinite: drive Infinite from a terminal. Live when the app answers, headless given a .inf file.
 
-Look     graph [p.inf]  explain [p.inf]  params <node> [--full]  selection  status  nodes  describe <type>
+Look     look [node]  graph [p.inf]  explain [p.inf]  params <node> [--full]  selection  status  nodes  describe <type>
 Edit     add <type> [x y]  remove <node>  connect <src[:out]> <dst[:slot]>  disconnect <dst[:slot]>
          set <node> <key> <value>  reset <node> <key>  mod <src[:out]> <dst> <key> [lo hi]  mod clear <dst> <key>  mod curve <dst> <key> <-1..1>
-         expr <node> <key> <text>  bypass <node> [on|off]  batch <file|->  undo  redo
+         expr <node> <key> <text>  bypass <node> [on|off]  batch <file|->  undo [any]  redo
+         place <node> <x> <y> [z]  camera [key=value]...  light [node=<n>] [key=value]...
          select <node>...|all|none  focus <node>  copy  paste  duplicate  group  ungroup  view3d-add <node>...  view2d-add <node>...
          view2d layers|fields|'<json call or [calls]>'|-   (one gated batch, one undo step)
 Patch    new [synth|effect|3d]  recent  open <p.inf>  save [p.inf]  import <file>... [into <node>]  files <words>  reveal <file>  validate <p.inf>  canonicalize <in> <out>  apply <p.inf>
@@ -1663,6 +1664,35 @@ map, and the visual, sound and film crafts.
          need(1, "bypass <node> [on|off]");
          return call("set_bypass", { { "index", NodeRef(args[0]) }, { "bypassed", args.size() < 2 || args[1] != "off" } });
       }
+      // The verbs shared by the graph, the 2D View and 3D (ai-engine C2); the app resolves the node names.
+      if (verb == "look")
+         return call("look", args.empty() ? json::object() : json { { "node", args[0] } });
+      if (verb == "place")
+      {
+         need(3, "place <node> <x> <y> [z]   (x y: a spot on the canvas; x y z: a 3D object's position)");
+         json p = { { "node", args[0] } };
+         if (args.size() >= 4)
+            p["at"] = json::array({ atof(args[1].c_str()), atof(args[2].c_str()), atof(args[3].c_str()) });
+         else
+            p["x"] = atof(args[1].c_str()), p["y"] = atof(args[2].c_str());
+         return call("place", p);
+      }
+      if (verb == "camera" || verb == "light")
+      {
+         // key=value words set the camera's or light's controls; node=<n> picks an existing light.
+         json p = json::object();
+         for (const std::string& a : args)
+         {
+            const size_t eq = a.find('=');
+            if (eq == std::string::npos || eq == 0)
+               Fail("usage: infinite " + verb + " [node=<n>] [key=value]...  (e.g. azimuth=30 intensity=2)", kExitUsage);
+            const std::string key = a.substr(0, eq), value = a.substr(eq + 1);
+            char* end = nullptr;
+            const double number = strtod(value.c_str(), &end);
+            p[key] = !value.empty() && *end == 0 && key != "node" ? json(number) : json(value);
+         }
+         return call(verb, p);
+      }
       if (verb == "batch")
       {
          need(1, "batch <file|->");
@@ -1680,7 +1710,9 @@ map, and the visual, sound and film crafts.
             Fail("batch wants a JSON array of {method, params}");
          return call("batch", { { "calls", calls } });
       }
-      if (verb == "undo" || verb == "redo")
+      if (verb == "undo") // the agent's own last step; `undo any` also takes back one made by hand
+         return call(verb, args.size() > 0 && args[0] == "any" ? json { { "any", true } } : json::object());
+      if (verb == "redo")
          return call(verb);
 
       if (verb == "select")

@@ -1633,6 +1633,7 @@ bool gHeadlessNeedProbe = false;
    // checkpoints - that would corrupt the very stack an undo/redo is reading
    // from, and turn opening a 50-node patch into 50 checkpoints.
    bool gSuppressUndoCheckpoints = false;
+   int gAgentEditDepth = 0;
 
    std::deque<UndoEntry> gUndoStack;
 

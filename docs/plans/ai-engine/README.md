@@ -5,7 +5,7 @@ Branch `feature/ai-engine`. Rule: measure first, keep a change only if the C1 sc
 | # | Step | Done when | State |
 |---|---|---|---|
 | C1 | Benchmark | Today's baseline score is recorded | baseline recorded 2026-11-30: Haiku 23 / 39 (59 %) |
-| C2 | One verb set (look, place, light, camera, check, undo) for 2D, 3D and Field | Same verbs work in all three | next |
+| C2 | One verb set (look, place, light, camera, check, undo) for 2D, 3D and Field | Same verbs work in all three | coded 2026-11-30, syntax-checked; built and self-tested at plan end |
 | C3 | Headless engine: open, play, edit, render with no window, same ops as C2 | Benchmark runs fully headless in CI | |
 | C4 | Smarter small tasks: node map, live state, one-shot examples per family | Score goes up; revert if not | |
 | C5 | Swarm (new feature) | Owner approves the design first; kept only if it beats one agent on complex tasks | needs approval |
@@ -45,3 +45,13 @@ Where the 16 fails come from:
 
 - Edits to an existing patch (propose 3 / 12, inf 0 / 3) are the weak spot. Field code is close to solved even one shot.
 - One `inf` answer was prose because the agent reached for the Infinite MCP tools and was refused. The harness now passes `--strict-mcp-config`, so later runs see no tools. The first C4 run re-measures this baseline with the same harness before comparing.
+
+## C2 one verb set (2026-11-30)
+
+- One name for the target: `node` (an index, `selected`, a title or type only one node has, or an `id` given to `add` earlier in the batch). `src` / `dst` / `slot` for wires and modulation, `key` for the setting. The old names (`index`, `name`, `id`, `srcIndex`, `dstSlot`, `create_node`, `set_param` ...) still work. One lookup at the RPC entry (`agentargs` in `src/app/graph/Rpc.cpp`).
+- Short edit verbs run in the app as they are taught: `add` (loose type name, optional `params`, `id`), `remove`, `set`, `connect`, `disconnect`, `mod`, `expr`, `bypass`. The grader (`tools/field-coder/oracles.py`) reads the same names, and the propose prompt (`prompts.py`) and `docs/headless/GUIDE.md` show the same calls.
+- New shared verbs: `look`, `place`, `camera`, `light`. `check` already existed. `undo` from an agent takes back only an agent's step (every undo entry made during an agent call is marked); `undo any` takes back one made by hand, and the owner's typed chat `undo` stays plain. `camera` and `light` on a patch with no Render 3D say they do not apply. Each write is one batch, so one undo step.
+- `infinite look | place | camera | light` in the Terminal. Surface check: 88 verbs, 0 gaps.
+- Self-test: 13 new checks in RPCBATCHTEST, run at plan end.
+
+Same Haiku answers, regraded after the naming change (no new model calls): **23 -> 28 / 39**. All 5 `id` failures now pass. Still failing: 4 edits written as whole patches, 3 whole patches, 2 Field Modifier `float x`, 2 colour / `P.x`. Those are for C4.

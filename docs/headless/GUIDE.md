@@ -178,8 +178,8 @@ prints the open patch, the selection and any code errors in one answer.
 
 | Group | Verbs |
 |---|---|
-| Look | `graph`, `explain`, `params`, `selection`, `status`, `nodes`, `describe` |
-| Edit | `add`, `remove`, `connect`, `disconnect`, `set`, `reset`, `mod`, `mod clear`, `mod curve`, `expr`, `bypass`, `batch`, `undo`, `redo`, `select`, `focus`, `copy`, `paste`, `duplicate`, `group`, `ungroup`, `view3d-add`, `view2d-add`, `view2d` |
+| Look | `look`, `graph`, `explain`, `params`, `selection`, `status`, `nodes`, `describe` |
+| Edit | `place`, `camera`, `light`, `add`, `remove`, `connect`, `disconnect`, `set`, `reset`, `mod`, `mod clear`, `mod curve`, `expr`, `bypass`, `batch`, `undo`, `redo`, `select`, `focus`, `copy`, `paste`, `duplicate`, `group`, `ungroup`, `view3d-add`, `view2d-add`, `view2d` |
 | Patch | `new`, `recent`, `open`, `save`, `import`, `files`, `reveal`, `validate`, `canonicalize`, `apply` |
 | Play | `play`, `stop`, `rewind`, `seek`, `tempo` |
 | Timeline | `timeline` prints it all; `timeline track`, `clip` (`copy`, `paste`, `duplicate ... selection=true`, `split <id> playhead`, `inspect`), `marker` (`color <id> RRGGBB`), `group`, `loop`, `snap`, `render`. Times are in beats; `key=value` words set fields |
@@ -198,6 +198,34 @@ prints the open patch, the selection and any code errors in one answer.
 
 A `<node>` is an index, `selected`, or a title or type only one node has. Exit codes match 4.4, plus 7: no
 running app answered. Each terminal is tied to its own app, so two running apps do not cross.
+
+`batch` (and a `propose` card) takes a JSON array of the same edit verbs, one undo step for all of them:
+
+```json
+[{"method": "add", "params": {"type": "Gaussian Blur", "id": "blur", "params": {"radius": 4}}},
+ {"method": "connect", "params": {"src": 2, "dst": "blur", "slot": 0}},
+ {"method": "set", "params": {"node": "blur", "key": "radius", "value": 6}},
+ {"method": "mod", "params": {"src": 5, "dst": "blur", "key": "radius", "depth": 0.5}},
+ {"method": "expr", "params": {"node": 3, "key": "hue", "expr": "t*0.1"}},
+ {"method": "bypass", "params": {"node": 3, "on": true}},
+ {"method": "disconnect", "params": {"dst": 4, "slot": 0}},
+ {"method": "remove", "params": {"node": 6}}]
+```
+
+The target is always `node` (or `src` / `dst` for a wire or modulation) and the setting is always `key`. An `id`
+given to `add` names that node for the rest of the batch. The older names (`index`, `name`, `srcIndex`, `dstSlot`,
+`create_node`, `set_param` ...) still work.
+
+The same six verbs work on the graph, the 2D View and a 3D scene:
+
+| Verb | Graph and Field | 2D View | 3D |
+|---|---|---|---|
+| `look` | `look` the graph, `look {node}` one node (its code error too) | `look {layer}` or `{"view": "2d"}` | `look {node}` adds the geometry stats |
+| `place` | `{node, x, y}` on the canvas | `view2d` move ops | `{node, at: [x,y,z], rotate, scale}` |
+| `camera` | does not apply (says so) | does not apply | sets the Camera wired into Render 3D, or adds and wires one: `{azimuth, elevation, distance, fov, target: [x,y,z]}` |
+| `light` | does not apply | does not apply | adds a Light in the next free slot, or `{node}` changes one: `{type, azimuth, elevation, intensity, color}` |
+| `check` | does it reach an output, sound, compile | the same | the same |
+| `undo` | the agent's last step only; `undo any` also takes back one made by hand | `view2d undo` (agent steps only) | the same as the graph |
 
 `code check` runs the real compiler and answers `{ok, errors: [{code, message, line, col, hint}]}`, with
 `E_FIELD_COMPILE`, `E_SKETCH_COMPILE`, `E_GLSL_COMPILE` or `E_FORMULA_COMPILE`. Add `--look` for one frame and

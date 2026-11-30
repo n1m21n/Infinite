@@ -42,10 +42,473 @@ namespace app
    }
    static std::chrono::steady_clock::time_point sCheckWindowStart {};
 
-   bool HandleRpcCommand(const std::string& method, const nlohmann::json& params,
+   // One way to name things (ai-engine C2). Agents, the CLI and the chat all name a node `node` (an index, "selected",
+   // or a title or type only one node has) and a control `key`; connect takes `src` / `dst` ("4" or "4:1" for a pin),
+   // `output` and `slot`. The handlers below still read their older fields (index, name, srcIndex ...), so the agent
+   // names are mapped onto those here, once, before dispatch. Old spellings pass through untouched.
+   namespace agentargs
+   {
+      using json = nlohmann::json;
+
+      int SelectedNode()
+      {
+         ed::EditorContext* previous = ed::GetCurrentEditor();
+         ed::SetCurrentEditor(gEditor);
+         const int count = ed::GetSelectedObjectCount();
+         std::vector<ed::NodeId> ids((size_t)std::max(1, count));
+         const int got = ed::GetSelectedNodes(ids.data(), count);
+         ed::SetCurrentEditor(previous);
+         for (int i = 0; i < got; i++)
+            if (GraphNode* gn = FindNodeByIndex((int)ids[(size_t)i].Get() / GraphNode::kStride))
+               return gn->index;
+         return -1;
+      }
+
+      // Names given to nodes added in the running batch / propose (`add` with "id"), so later calls can use them.
+      std::map<std::string, int>& BatchIds()
+      {
+         static std::map<std::string, int> ids;
+         return ids;
+      }
+
+      // A node reference to an index; -1 with `err` set when it names nothing or more than one node.
+      int Resolve(const json& ref, std::string& err)
+      {
+         if (ref.is_string())
+            if (auto it = BatchIds().find(ref.get<std::string>()); it != BatchIds().end())
+               return it->second;
+         if (ref.is_number())
+            return (int)ref.get<double>();
+         if (!ref.is_string())
+         {
+            err = "node must be an index, \"selected\", or a node's title or type";
+            return -1;
+         }
+         const std::string text = ref.get<std::string>();
+         if (!text.empty() && std::all_of(text.begin(), text.end(), [](char c) { return c >= '0' && c <= '9'; }))
+            return atoi(text.c_str());
+         if (text == "selected" || text == "sel")
+         {
+            const int i = SelectedNode();
+            if (i < 0)
+               err = "no node is selected";
+            return i;
+         }
+         std::vector<int> hits;
+         for (GraphNode& gn : gNodes)
+            if (NodeTitle(gn) == text)
+               hits.push_back(gn.index);
+         if (hits.empty())
+            for (GraphNode& gn : gNodes)
+               if (gn.typeName == text)
+                  hits.push_back(gn.index);
+         if (hits.size() == 1)
+            return hits[0];
+         err = hits.empty() ? "no node named '" + text + "'" : "'" + text + "' matches " + std::to_string(hits.size()) + " nodes; use the index";
+         return -1;
+      }
+
+      // "4:1" -> node "4", pin 1. A plain reference keeps `pin`.
+      json SplitPin(const json& ref, int& pin)
+      {
+         if (!ref.is_string())
+            return ref;
+         const std::string text = ref.get<std::string>();
+         const size_t colon = text.rfind(':');
+         if (colon == std::string::npos || colon + 1 >= text.size() ||
+             !std::all_of(text.begin() + (long)colon + 1, text.end(), [](char c) { return c >= '0' && c <= '9'; }))
+            return ref;
+         pin = atoi(text.c_str() + colon + 1);
+         return json(text.substr(0, colon));
+      }
+
+      bool Has(const json& p, const char* k) { return p.contains(k) && !p[k].is_null(); }
+
+      // A node type as an agent writes it: "Gaussian Blur", "gaussianblur", "Effects Gaussian Blur". Exact name first,
+      // then ignoring case, spaces and the category word in front.
+      bool ResolveType(const std::string& text, std::string& type, std::string& category)
+      {
+         auto squash = [](std::string t)
+         {
+            std::string o;
+            for (char c : t)
+               if (c != ' ' && c != '_' && c != '-')
+                  o.push_back((char)std::tolower((unsigned char)c));
+            return o;
+         };
+         const NodeFactory& f = NodeFactory::Instance();
+         const std::string want = squash(text);
+         for (const std::string& cat : f.GetCategories())
+            for (const std::string& n : f.GetNodesInCategory(cat))
+               if (n == text || squash(n) == want || squash(cat + n) == want)
+               {
+                  type = n, category = cat;
+                  return true;
+               }
+         return false;
+      }
+
+      // The short edit verbs every agent surface teaches (add, remove, set, connect, disconnect, mod, expr, bypass),
+      // as the handler methods they stand for. nullptr: not a short verb.
+      const char* ShortVerb(const std::string& m)
+      {
+         if (m == "add") return "create_node";
+         if (m == "remove") return "delete_node";
+         if (m == "set") return "set_param";
+         if (m == "mod") return "bind_mod";
+         if (m == "unmod") return "unbind_mod";
+         if (m == "expr") return "set_expr";
+         if (m == "bypass") return "set_bypass";
+         return nullptr;
+      }
+
+      // "0.9 0.4 0.2" for a colour given as [0.9, 0.4, 0.2]; the value text Patch::LoadParams reads.
+      void FlattenValue(json& p)
+      {
+         if (!p.contains("value") || !p["value"].is_array())
+            return;
+         std::string t;
+         for (const json& v : p["value"])
+            t += (t.empty() ? "" : " ") + (v.is_string() ? v.get<std::string>() : v.dump());
+         p["value"] = t;
+      }
+
+      // Methods whose own handler reads `index` for the node they act on.
+      bool TakesIndex(const std::string& m)
+      {
+         static const char* kMethods[] = { "delete_node", "get_params", "param_ui_state", "output_hash", "geometry_stats", "set_param",
+                                           "set_node_position", "import", "fit_view_node", "focus", "expand_node", "auto_wire_inputs",
+                                           "screenshot_node", "set_bypass", "node" };
+         for (const char* k : kMethods)
+            if (m == k)
+               return true;
+         return false;
+      }
+
+      bool NeedsWork(const std::string& m, const json& p)
+      {
+         if (!p.is_object())
+            return false;
+         if (m == "connect" || m == "disconnect")
+            return Has(p, "src") || Has(p, "dst") || Has(p, "slot") || Has(p, "output");
+         if (m == "set_expr" || m == "bind_mod" || m == "unbind_mod")
+         {
+            for (const char* k : { "src", "dst", "node", "index" })
+               if (Has(p, k) && p[k].is_string())
+                  return true;
+            return false;
+         }
+         if (TakesIndex(m))
+            return (!Has(p, "index") && (Has(p, "node") || Has(p, "id") || (p.contains("index") && p["index"].is_string()))) ||
+                   (m == "set_param" && ((Has(p, "key") && !Has(p, "name")) || (p.contains("value") && p["value"].is_array()) ||
+                                         (Has(p, "name") && p["name"].is_string() && p["name"].get<std::string>().find(' ') == 1)));
+         return false;
+      }
+
+      bool Canon(const std::string& m, json& p, std::string& err)
+      {
+         if (m == "connect" || m == "disconnect")
+         {
+            int srcPin = p.value("output", p.value("srcOutput", 0)), dstPin = p.value("slot", p.value("dstSlot", -1));
+            if (Has(p, "src") && !Has(p, "srcIndex"))
+            {
+               const int i = Resolve(SplitPin(p["src"], srcPin), err);
+               if (i < 0)
+                  return false;
+               p["srcIndex"] = i;
+            }
+            if (Has(p, "dst") && !Has(p, "dstIndex"))
+            {
+               const int i = Resolve(SplitPin(p["dst"], dstPin), err);
+               if (i < 0)
+                  return false;
+               p["dstIndex"] = i;
+            }
+            p["srcOutput"] = srcPin;
+            p["dstSlot"] = dstPin;
+            if (m == "disconnect" && !Has(p, "linkId"))
+            {
+               // A cable is named by where it lands: dst + slot.
+               GraphNode* gn = FindNodeByIndex(p.value("dstIndex", -1));
+               if (gn == nullptr || dstPin < 0)
+               {
+                  err = "disconnect wants dst and slot (or linkId)";
+                  return false;
+               }
+               const int want = gn->InputPinId(dstPin);
+               for (const LinkInfo& l : gLinks)
+                  if (l.dstPin == want)
+                     p["linkId"] = l.id;
+               if (!Has(p, "linkId"))
+               {
+                  err = "nothing is cabled into " + NodeTitle(*gn) + " slot " + std::to_string(dstPin);
+                  return false;
+               }
+            }
+            return true;
+         }
+         if (m == "set_expr" || m == "bind_mod" || m == "unbind_mod")
+         {
+            for (const char* k : { "src", "dst", "node", "index" })
+               if (Has(p, k) && p[k].is_string())
+               {
+                  const int i = Resolve(p[k], err);
+                  if (i < 0)
+                     return false;
+                  p[k] = i;
+               }
+            return true;
+         }
+         if (!Has(p, "index") || p["index"].is_string())
+         {
+            const json ref = Has(p, "index") ? p["index"] : Has(p, "node") ? p["node"] : p["id"];
+            const int i = Resolve(ref, err);
+            if (i < 0)
+               return false;
+            p["index"] = i;
+         }
+         if (m == "set_param")
+         {
+            if (Has(p, "key") && !Has(p, "name"))
+               p["name"] = p["key"];
+            // "f size" names the same control as "size": the handler matches the bare name.
+            if (Has(p, "name") && p["name"].is_string())
+               if (const std::string n = p["name"].get<std::string>(); n.find(' ') == 1 && n.size() > 1 + 1)
+                  p["name"] = n.substr(n.find(' ') + 1);
+            FlattenValue(p);
+         }
+         return true;
+      }
+   }
+
+   bool HandleRpcCommand(const std::string& method, const nlohmann::json& rawParams,
                          nlohmann::json& outResult, std::string& outError)
    {
       using json = nlohmann::json;
+      // Short edit verbs (ai-engine C2): the same calls the docs, the chat and the benchmark teach.
+      if (const char* real = agentargs::ShortVerb(method))
+      {
+         json p = rawParams.is_object() ? rawParams : json::object();
+         if (method == "add")
+         {
+            std::string type, category;
+            const std::string asked = p.value("type", p.value("typeName", std::string()));
+            if (!agentargs::ResolveType(asked, type, category))
+            {
+               outError = "unknown node type '" + asked + "': `infinite find <words>` or list_node_types names them";
+               return false;
+            }
+            p["typeName"] = type;
+            p["category"] = category;
+            const bool hasParams = p.contains("params") && p["params"].is_object() && !p["params"].empty();
+            if (hasParams && !gSuppressUndoCheckpoints) // outside a batch: the node and its settings are one undo step
+            {
+               json one = p;
+               one.erase("id");
+               if (!HandleRpcCommand("batch", { { "calls", json::array({ { { "method", "add" }, { "params", one } } }) } }, outResult, outError))
+                  return false;
+               outResult = outResult["results"][0];
+               if (p.contains("id") && p["id"].is_string())
+                  agentargs::BatchIds()[p["id"].get<std::string>()] = outResult.value("index", -1);
+               return true;
+            }
+            if (!HandleRpcCommand(real, p, outResult, outError))
+               return false;
+            const int index = outResult.value("index", -1);
+            if (p.contains("params") && p["params"].is_object())
+               for (auto& [k, v] : p["params"].items())
+               {
+                  json r;
+                  if (!HandleRpcCommand("set_param", { { "index", index }, { "key", k }, { "value", v } }, r, outError))
+                     return false;
+               }
+            if (p.contains("id") && p["id"].is_string())
+               agentargs::BatchIds()[p["id"].get<std::string>()] = index;
+            return true;
+         }
+         if (method == "bypass" && !p.contains("bypassed"))
+            p["bypassed"] = p.value("on", p.value("bypass", p.value("value", true)));
+         if (method == "expr" && !p.contains("text"))
+            p["text"] = p.value("expr", p.value("expression", std::string()));
+         if ((method == "expr" || method == "mod" || method == "unmod") && !p.contains("dst"))
+            for (const char* k : { "node", "index", "id" })
+               if (p.contains(k))
+               {
+                  p["dst"] = p[k];
+                  break;
+               }
+         return HandleRpcCommand(real, p, outResult, outError);
+      }
+      // look, place, camera, light (ai-engine C2): the verbs an agent uses the same way on the graph, the 2D View and
+      // a 3D scene. Writes run as one batch, so each is one undo step the agent's `undo` can take back.
+      if (method == "look" || method == "place" || method == "camera" || method == "light")
+      {
+         const json p = rawParams.is_object() ? rawParams : json::object();
+         if (method == "look")
+         {
+            if (p.contains("layer") || p.value("view", std::string()) == "2d")
+            {
+               json q = p;
+               q.erase("view");
+               q["op"] = "look";
+               return View2DRpc(q, outResult, outError);
+            }
+            if (!agentargs::Has(p, "node"))
+               return HandleRpcCommand("get_graph", json::object(), outResult, outError);
+            const int i = agentargs::Resolve(p["node"], outError);
+            if (i < 0)
+               return false;
+            if (!HandleRpcCommand("get_params", { { "index", i }, { "full", p.value("full", false) } }, outResult, outError))
+               return false;
+            const GraphNode* gn = FindNodeByIndex(i);
+            json g;
+            std::string ge;
+            if (gn != nullptr && NodeFactory::Instance().CategoryOf(gn->typeName) == "3D" &&
+                HandleRpcCommand("geometry_stats", { { "index", i } }, g, ge) && outResult.is_object())
+               outResult["geometry"] = g;
+            // A Field node: does its code compile right now (the same text `check` and code_errors report).
+            if (gn != nullptr && gn->node && outResult.is_object())
+               if (const std::string err = gn->node->CodeError(); !err.empty())
+                  outResult["codeError"] = err;
+            return true;
+         }
+         json calls = json::array();
+         auto set = [&](const json& node, const std::string& key, const json& value)
+         { calls.push_back({ { "method", "set" }, { "params", { { "node", node }, { "key", key }, { "value", value } } } }); };
+         auto axes = [&](const json& node, const char* name, const char* prefix)
+         {
+            if (!p.contains(name))
+               return;
+            const json& v = p[name];
+            static const char* xyz[] = { "X", "Y", "Z" };
+            for (int a = 0; a < 3; a++)
+               if (v.is_array() ? a < (int)v.size() : v.is_number())
+                  set(node, std::string(prefix) + xyz[a], v.is_array() ? v[a] : v);
+         };
+         if (method == "place")
+         {
+            if (!agentargs::Has(p, "node"))
+            {
+               outError = "place needs a node";
+               return false;
+            }
+            const int i = agentargs::Resolve(p["node"], outError);
+            if (i < 0)
+               return false;
+            if (!p.contains("at") && !p.contains("rotate") && !p.contains("scale"))
+            {
+               // No 3D fields: where the node sits on the canvas.
+               if (!p.contains("x") || !p.contains("y"))
+               {
+                  outError = "place takes at [x,y,z] / rotate / scale for a 3D object, or x and y for a spot on the canvas";
+                  return false;
+               }
+               return HandleRpcCommand("set_node_position", { { "index", i }, { "x", p["x"] }, { "y", p["y"] } }, outResult, outError);
+            }
+            axes(i, "at", "pos");
+            axes(i, "rotate", "rot");
+            axes(i, "scale", "scale");
+         }
+         else
+         {
+            // camera / light: a node wired into a Render 3D. Neither applies to the graph or the 2D View.
+            int render = -1;
+            if (agentargs::Has(p, "render"))
+               render = agentargs::Resolve(p["render"], outError);
+            else
+               for (const GraphNode& gn : gNodes)
+                  if (gn.typeName == "Render 3D")
+                  {
+                     if (render >= 0)
+                     {
+                        outError = "more than one Render 3D: say which with \"render\"";
+                        return false;
+                     }
+                     render = gn.index;
+                  }
+            if (render < 0)
+            {
+               if (outError.empty())
+                  outError = method + " applies to a 3D scene, and this patch has no Render 3D (the graph and the 2D View have no " +
+                             method + "s); add one first";
+               return false;
+            }
+            GraphNode* r = FindNodeByIndex(render);
+            auto wiredInto = [&](int slot)
+            {
+               for (const LinkInfo& l : gLinks)
+                  if (l.dstPin == r->InputPinId(slot))
+                     return GraphNode::NodeIndexFromPin(l.srcPin);
+               return -1;
+            };
+            json target;
+            if (agentargs::Has(p, "node"))
+            {
+               const int i = agentargs::Resolve(p["node"], outError);
+               if (i < 0)
+                  return false;
+               target = i;
+            }
+            else
+            {
+               int slot = -1;
+               if (method == "camera")
+               {
+                  slot = 4;
+                  if (const int c = wiredInto(4); c >= 0)
+                     target = c;
+               }
+               else
+                  for (int s = 5; s <= 7 && slot < 0; s++)
+                     if (wiredInto(s) < 0)
+                        slot = s;
+               if (target.is_null())
+               {
+                  if (slot < 0)
+                  {
+                     outError = "Render 3D " + std::to_string(render) + " has three lights already: change one with light {\"node\": <its index>}";
+                     return false;
+                  }
+                  calls.push_back({ { "method", "add" }, { "params", { { "type", method == "camera" ? "Camera" : "Light" }, { "id", "$new" } } } });
+                  calls.push_back({ { "method", "connect" }, { "params", { { "src", "$new" }, { "dst", render }, { "slot", slot } } } });
+                  target = "$new";
+               }
+            }
+            axes(target, "target", "target");
+            for (auto& [k, v] : p.items())
+               if (k != "node" && k != "render" && k != "target" && k != "label")
+                  set(target, k, v);
+         }
+         if (calls.empty())
+         {
+            outError = method + ": nothing to change";
+            return false;
+         }
+         if (!HandleRpcCommand("batch", { { "calls", calls } }, outResult, outError))
+            return false;
+         if (method != "place")
+         {
+            const auto it = agentargs::BatchIds().find("$new");
+            outResult[method] = it != agentargs::BatchIds().end() ? json(it->second) : p.value("node", json());
+         }
+         return true;
+      }
+      // Agent names (node, key, src, dst ...) onto the fields the handlers read; a copy only when one is used.
+      // Every undo step this call makes is the agent's (UndoEntry::agent); nested calls (batch, add) count once.
+      struct AgentDepth
+      {
+         AgentDepth() { gAgentEditDepth++; }
+         ~AgentDepth() { gAgentEditDepth--; }
+      } agentDepth;
+      json canonParams;
+      const bool canon = agentargs::NeedsWork(method, rawParams);
+      if (canon)
+      {
+         canonParams = rawParams;
+         if (!agentargs::Canon(method, canonParams, outError))
+            return false;
+      }
+      const json& params = canon ? canonParams : rawParams;
       // From the first command on, every control records whether it was drawn greyed or hidden
       // (read back by param_ui_state). Cheap: one flag test per registered control.
       static const bool sProbeSet = []() {
@@ -60,9 +523,10 @@ namespace app
       // Show lock (ShowSafety.cpp) keeps nodes and cables where they are and
       // stands undo/redo still; a remote caller gets that as an error, not a
       // silent no-op. A batch is checked whole before anything in it runs.
-      auto MovesTheGraph = [](const std::string& m)
+      auto MovesTheGraph = [](const std::string& verb)
       {
-         return m == "delete_node" || m == "connect" || m == "disconnect" || m == "set_node_position" ||
+         const std::string m = agentargs::ShortVerb(verb) ? agentargs::ShortVerb(verb) : verb;
+         return m == "place" || m == "camera" || m == "light" || m == "delete_node" || m == "connect" || m == "disconnect" || m == "set_node_position" ||
                 m == "auto_wire_inputs" || m == "undo" || m == "redo" ||
                 m == "load_patch" || m == "load_patch_text" || m == "new_patch" ||
                 m == "bind_mod" || m == "unbind_mod" || m == "set_expr" || m == "set_bypass" ||
@@ -940,6 +1404,7 @@ namespace app
             return false;
          }
          PushUndoCheckpoint(); // the single checkpoint for the whole batch
+         agentargs::BatchIds().clear();  // `add` ids name nodes within one batch only
          const size_t undoDepth = gUndoStack.size();
          const bool wasSuppressed = gSuppressUndoCheckpoints;
          gSuppressUndoCheckpoints = true; // calls inside must not add their own
@@ -1019,6 +1484,7 @@ namespace app
 
          json results = json::array();
          json errors = json::array();
+         agentargs::BatchIds().clear();  // `add` ids name nodes within one batch only
 
          auto rollback = [&]()
          {
@@ -1180,8 +1646,24 @@ namespace app
       }
       else if (method == "undo")
       {
+         // The agent's undo: only a step an agent call made. The owner's own edits stay unless `any` is set
+         // (`infinite undo any`), so an agent fixing its mistake never takes back something done by hand.
+         if (!params.value("any", false))
+         {
+            if (gUndoStack.empty())
+            {
+               outError = "nothing to undo";
+               return false;
+            }
+            if (!gUndoStack.back().agent)
+            {
+               outError = "the last change (" + UndoLabelAt(0) + ") was made by hand, not by an agent; `undo any` takes it back";
+               return false;
+            }
+         }
+         const std::string what = gUndoStack.empty() ? std::string() : UndoLabelAt(0);
          Undo();
-         outResult = json::object();
+         outResult = { { "undone", what } };
          return true;
       }
       else if (method == "redo")
