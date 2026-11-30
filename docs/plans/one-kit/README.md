@@ -13,7 +13,7 @@ Rule: one job, one kit part, one look. Done = the ratchet's stored counts reach 
 | B2 | Style colour pushes (text tone etc. → `Ui::PushTextTone`) | 79 | 56 | 0 |
 | B2 | Style var pushes (pads, gaps, border → `Ui::Push*`) | 69 | 16 | 0 |
 | B2 | Local helper definitions | 26 | 20 | 0 |
-| B3 | Hand shapes / hand text: tag content vs chrome | 443 / 138 | 42 / 23 (297 content regions) | chrome 0 |
+| B3 | Hand shapes / hand text: tag content vs chrome | 443 / 138 | 37 / 20 (297 content regions) | chrome 0 |
 | B4 | Disabled look, one menu order, one key table | 153 disabled | 153 | 0, goldens adopted |
 
 ## B1 duplicate map (one job → one part)
@@ -75,5 +75,6 @@ Allowed exceptions: the debug-only Style Editor (`StageFloating.cpp`, `#ifndef N
 - SettingsWindow 6 -> 0: nav tab, theme swatch and expression-preset row moved into `SettingsParts`; same look.
 - View2DWidgets 5 -> 0: header wash, option-bar text and anchor-grid dots added to `LayerParts`; same look.
 - PianoRollPanel 5 -> 0: clip strip block and name, drop notice into `PianoRollParts`. The empty-roll hint now uses `EmptyState` (Body Medium, was the plain font): the one look change.
-- Next: ViewportPanel 4, View3DPanel 4, View2DText 4, DrumPanel 4, GeometryParams 4.
+- ViewportPanel 4 and View3DPanel 4 -> 0: plain washes, dots, titles and focus rings now go through `Surface` (new `Surface::Frame` for a coloured outline). The 3D toolpad dots use auto segments (token dropped).
+- Next: View2DText 4, DrumPanel 4, GeometryParams 4, then the 3s.
 

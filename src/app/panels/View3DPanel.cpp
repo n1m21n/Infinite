@@ -25,6 +25,7 @@
 #include "app/ui/design/components/MenuParts.h"
 #include "app/ui/design/components/PanelFrame.h"
 #include "app/ui/design/components/SectionCard.h"
+#include "app/ui/design/components/Surface.h"
 #include "app/ui/design/components/SettingsWindow.h"
 #include "core/EditMesh.h"
 #include "nodes/ArmatureNode.h"
@@ -5148,7 +5149,7 @@ namespace
          const ImVec2 c(mx.x - r - tok::space_3 - (float)(tok::view3d_toolpad_inset_i - i) * (r * tok::view3d_toolpad_ratio + tok::view3d_toolpad_inset), y);
          const bool hot = hovered && std::hypot(mouse.x - c.x, mouse.y - c.y) <= r;
          const bool on = (i == 2 && sCameraView) || (i == 3 && sCameraView && sLockCam) || sPadDrag == i + 1;
-         dl->AddCircleFilled(c, r, Hex(on ? kSelected : 0x000000, hot || on ? tok::view3d_dot_alpha_md : tok::view3d_dot_alpha_sm), tok::view3d_toolpad_segments);
+         Surface::Dot(dl, c, r, Hex(on ? kSelected : 0x000000, hot || on ? tok::view3d_dot_alpha_md : tok::view3d_dot_alpha_sm));
          glyph::Draw(dl, c, tok::icon_control, Hex(tok::view3d_toolpad_shade), icons[i]);
          if (!hot)
             continue;
@@ -6153,7 +6154,7 @@ namespace
          SettingsWindow::Toggle(key);
       if (ImGui::IsItemHovered())
          HelpTip("%s", T("Click for all settings"));
-      dl->AddText(ImVec2(x, p.y + (fh - ImGui::GetFontSize()) * 0.5f), enable != nullptr && !*enable ? ImGui::GetColorU32(ImGuiCol_TextDisabled) : text, title);
+      Surface::Text(dl, ImVec2(x, p.y + (fh - ImGui::GetFontSize()) * 0.5f), enable != nullptr && !*enable ? ImGui::GetColorU32(ImGuiCol_TextDisabled) : text, title);
       ImGui::SetCursorScreenPos(ImVec2(p.x + w - fh, p.y));
       if (UiInteract::Hit("##gear", ImVec2(fh, fh)))
          SettingsWindow::Toggle(key);
@@ -6162,7 +6163,7 @@ namespace
          HelpTip("%s", T("All settings"));
       const ImVec2 gmn = ImGui::GetItemRectMin(), gmx = ImGui::GetItemRectMax();
       if (hov)
-         dl->AddRectFilled(gmn, gmx, ImGui::GetColorU32(ImGuiCol_FrameBgHovered), tok::radius_control);
+         Surface::Bar(dl, gmn, gmx, ImGui::GetColorU32(ImGuiCol_FrameBgHovered), tok::radius_control);
       {
          // The sliders ink a little under the on box (the 2D View's header icons use the same size).
          const ImVec2 gc((gmn.x + gmx.x) * 0.5f, (gmn.y + gmx.y) * 0.5f);
@@ -6377,7 +6378,7 @@ namespace
          else
          {
             dl->PushClipRect(p, ImVec2(p.x + availW - tok::view3d_clip_rect_x, p.y + rowH), true);
-            dl->AddText(ImVec2(p.x + tok::view3d_text_x, midY - ImGui::GetTextLineHeight() * 0.5f), text, shown.c_str());
+            Surface::Text(dl, ImVec2(p.x + tok::view3d_text_x, midY - ImGui::GetTextLineHeight() * 0.5f), text, shown.c_str());
             dl->PopClipRect();
          }
          if (it.id == scene->activeCamera)

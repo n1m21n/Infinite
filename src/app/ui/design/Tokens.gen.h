@@ -3947,7 +3947,6 @@ namespace tok
    constexpr int view3d_ring_segments_md = 24;
    constexpr int view3d_ring_segments_sm = 16;
    constexpr int view3d_sculpt_segments = 64;
-   constexpr int view3d_toolpad_segments = 32;
    constexpr int view3d_viewport_limit_sm = 2;
    constexpr int view3d_viewport_segments = 48;
    constexpr int view3d_y_limit = 2;

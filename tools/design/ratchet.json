@@ -164,9 +164,7 @@
    "src/app/panels/ModMatrixPanel.cpp": 1,
    "src/app/panels/TerminalDraw.cpp": 2,
    "src/app/panels/TerminalPanel.cpp": 2,
-   "src/app/panels/View2DText.cpp": 4,
-   "src/app/panels/View3DPanel.cpp": 2,
-   "src/app/panels/ViewportPanel.cpp": 3
+   "src/app/panels/View2DText.cpp": 4
   },
   "ctl_hand_text": {
    "src/app/bodies/GeometryParams.cpp": 1,
@@ -183,9 +181,7 @@
    "src/app/panels/MixerPanel.cpp": 2,
    "src/app/panels/SampleStudioPanel.cpp": 1,
    "src/app/panels/TerminalPanel.cpp": 1,
-   "src/app/panels/View2DEffects.cpp": 1,
-   "src/app/panels/View3DPanel.cpp": 2,
-   "src/app/panels/ViewportPanel.cpp": 1
+   "src/app/panels/View2DEffects.cpp": 1
   },
   "ctl_hit_areas": {},
   "ctl_images": {

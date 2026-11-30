@@ -4483,7 +4483,6 @@
     "ring_segments_md": 24,
     "ring_segments_sm": 16,
     "sculpt_segments": 64,
-    "toolpad_segments": 32,
     "viewport_limit_sm": 2,
     "viewport_segments": 48,
     "y_limit": 2

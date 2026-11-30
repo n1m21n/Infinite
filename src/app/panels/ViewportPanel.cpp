@@ -4,6 +4,7 @@
 #include "app/ui/design/UiInteract.h"
 #include "app/ui/design/components/PanelFrame.h"
 #include "app/ui/design/components/EmptyState.h"
+#include "app/ui/design/components/Surface.h"
 #include "app/ui/design/GlyphDraw.h"
 #include "app/ui/design/TokenColors.h"
 #include "app/AppShared.h"
@@ -225,8 +226,8 @@ namespace app
          const bool hot = ImGui::IsItemHovered();
          ImVec4 t = ImGui::GetStyleColorVec4(ImGuiCol_Text);
          if (hot)
-            dl->AddRectFilled(bmin, bmax, ImGui::GetColorU32(ImVec4(t.x, t.y, t.z, ImGui::IsItemActive() ? tok::viewport_card_y_lg : tok::viewport_card_y_sm)),
-                              tok::radius_control);
+            Surface::Bar(dl, bmin, bmax, ImGui::GetColorU32(ImVec4(t.x, t.y, t.z, ImGui::IsItemActive() ? tok::viewport_card_y_lg : tok::viewport_card_y_sm)),
+                         tok::radius_control);
          t.w *= hot ? 1.0f : tok::viewport_card_w;
          glyph::DrawX(dl, ImVec2((bmin.x + bmax.x) * 0.5f, (bmin.y + bmax.y) * 0.5f), tile * 0.5f, ImGui::GetColorU32(t));
       }
@@ -235,8 +236,8 @@ namespace app
          const std::string title = NodeTitleWithInstance(gn);
          const float maxW = cardSize.x - pad * tok::viewport_max_w_ratio - tile - tok::space_1;
          dl->PushClipRect(ImVec2(cardMin.x + pad, cardMin.y), ImVec2(cardMin.x + pad + std::max(1.0f, maxW), cardMax.y), true);
-         dl->AddText(ImVec2(cardMin.x + pad, cardMin.y + (titleH - ImGui::GetTextLineHeight()) * 0.5f + tok::space_0_5),
-                     ImGui::GetColorU32(ImGuiCol_Text), title.c_str());
+         Surface::Text(dl, ImVec2(cardMin.x + pad, cardMin.y + (titleH - ImGui::GetTextLineHeight()) * 0.5f + tok::space_0_5),
+                       ImGui::GetColorU32(ImGuiCol_Text), title.c_str());
          dl->PopClipRect();
       }
       ImGui::SetCursorScreenPos(ImVec2(cardMin.x + pad, cardMin.y + titleH));
@@ -283,7 +284,7 @@ namespace app
          // matching drag-orbit just above on this same gNodeCameras entry.
          ApplyViewHotkeys(cam.azimuth, cam.elevation);
          if (ImGui::IsItemHovered() || ImGui::IsItemActive())
-            dl->AddRect(origin, br, ImGui::GetColorU32(ImGuiCol_CheckMark, tok::viewport_color_alpha_mul), tok::radius_control, 0, tok::viewport_panel_card_stroke);
+            Surface::Frame(dl, origin, br, ImGui::GetColorU32(ImGuiCol_CheckMark, tok::viewport_color_alpha_mul), tok::radius_control, tok::viewport_panel_card_stroke);
          // Layout cursor already sits at origin+imageSize from the
          // InvisibleButton above; the trailing Dummy(imageSize) below is
          // shared with the non-geometry branch, so rewind rather than
@@ -389,7 +390,7 @@ namespace app
             // this render's "orbit"/"elevation" sliders (main.cpp ~23053).
             ApplyViewHotkeys(*azimuth, *elevation, []() { PushUndoCheckpoint(); });
             if (ImGui::IsItemHovered() || ImGui::IsItemActive())
-               dl->AddRect(origin, br, ImGui::GetColorU32(ImGuiCol_CheckMark, tok::viewport_color_alpha_mul), tok::radius_control, 0, tok::viewport_panel_card_stroke);
+               Surface::Frame(dl, origin, br, ImGui::GetColorU32(ImGuiCol_CheckMark, tok::viewport_color_alpha_mul), tok::radius_control, tok::viewport_panel_card_stroke);
             ImGui::SetCursorScreenPos(origin);
          }
       }

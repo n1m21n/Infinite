@@ -71,6 +71,8 @@ namespace Surface
    {
       dl->AddRectFilled(a, b, col, r, f);
    }
+   // An outline in a given colour and stroke (a focus ring round a live view).
+   inline void Frame(ImDrawList* dl, ImVec2 a, ImVec2 b, ImU32 col, float r, float stroke) { dl->AddRect(a, b, col, r, 0, stroke); }
    inline void Dot(ImDrawList* dl, ImVec2 c, float r, ImU32 col) { dl->AddCircleFilled(c, r, col); }
    inline void Ring(ImDrawList* dl, ImVec2 c, float r, ImU32 col) { dl->AddCircle(c, r, col, 0, tok::stroke_rule); }
 
