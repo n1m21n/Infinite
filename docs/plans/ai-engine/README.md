@@ -90,3 +90,14 @@ Same Haiku answers, regraded after the naming change (no new model calls): **23 
 - Truly open: 10 rows Blender 5.2.3 added after the map was made from 5.1.0. Settled the way their neighbours were: 2 done (anisotropic filtering always at the GPU maximum, `Geometry3DNodes.cpp:121`; outliner scrolls to the active item, `View3DPanel.cpp:6325`), 8 out (ray visibility, light probe, transport x2, library overrides, VR, file writing, render size). Probe: **0 unresolved**; map 468 done, 627 out.
 - Engine milestone 1 (R0-R3, `docs/plans/realtime-engine/README.md` section 10): every gate passes on the test scenes, and the engine dropdown on Render 3D is built (row 8.1). Two gates are still open on the real patch B4: R1 speed (1.17x after row 8.3, gate 1.5x) and R3 30 fps over 10 minutes with every feature on (7.5 fps measured before rows 8.3 and 8.4; MetalFX cut the boat frame 36 %). These need measure-and-keep speed work, which needs builds.
 - B4 re-measured 2026-11-30 (release, M2): RT reflections at m were 172 ms a frame, RT shadows 242 ms. Cause: row 7.2 merges scatter copies into world-space ray clusters, and B4's copies move every frame, so all 28 clusters (442 k tris) were rebuilt and waited on every frame. Clusters are now built only for copies that held still since the last frame (`MetalDevice.mm` BuildTlas); a still scene still merges from its second frame. Reflections at m 172 -> 45 ms, shadows 242 -> 85 ms, all three 274 -> 118 ms. Measured with the owner's own Infinite window open (GL itself read 26-28 ms vs 14.5 on 2026-11-10), so the absolute numbers are high; the soak waits for a quiet machine.
+- R3 soak (10 min, B4 m, RT reflections, audio 128, release build, M2 8 GB), 2026-11-30:
+
+  | Build | Frames | p50 | p95 | p99 | Footprint 5 / 10 min | Audio xruns (deadline / os / gaps) |
+  |---|---|---|---|---|---|---|
+  | `5a0b3183` (clusters fix) | 18032 | 43.2 | 50.1 | 54.5 | 3005 / 5050 MB | 0 / 3 / 5 |
+  | `6617e4b4` (+ autorelease pools) | 18032 | 44.2 | 73.6 | 103.3 | **947 / 947 MB** | 0 / 1 / 2 |
+
+  - Leak: the engine runs from C++ with no Cocoa loop draining an autorelease pool, so every frame's command buffers, encoders and descriptors stayed alive (+420 MB a minute; GL flat). Each per-frame device entry point now drains its own pool. Footprint flat.
+  - One earlier rerun exited 139 at frame ~4800 with no crash report; it did not repeat under lldb (9032 frames) or in the plain rerun above. Most likely the wrapper shell, not the app; watch for it.
+  - The second run's tail (p95 73.6) came with other load on the machine (a scheduled headless Infinite job runs every 6 hours), so it is not a regression measurement.
+  - Still open for milestone 1: R3 fps (44 ms p50, gate 33 ms) and R1 speed (1.08-1.19x, gate 1.5x). Both share the GL-side slowdown since 2026-11-10 (GL 26.5 vs 14.6 ms at m), which is the open "Bisect the B4 2x difference" row.
