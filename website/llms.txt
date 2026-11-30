@@ -461,6 +461,10 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 - [Ondes Palme Resonator Synth](https://infinitedevices.org/library/ondes-palme-resonator-synth.html): Expressive Ondes Martenot-inspired dual-oscillator PM core feeding a sympathetic four-string Palme comb resonator bank with shimmering harmonic tail. (file: https://infinitedevices.org/assets/templates/ondes-palme-resonator-synth.inf)
 - [Vowel Formant Filterbank FX](https://infinitedevices.org/library/vowel-formant-filterbank-fx.html): Three-band parallel resonant formant filter bank morphing smoothly between vowel cavities with warm harmonic saturation and subtle stereo shimmer. (file: https://infinitedevices.org/assets/templates/vowel-formant-filterbank-fx.inf)
 - [Binaural Doppler Chorus FX](https://infinitedevices.org/library/binaural-doppler-chorus-fx.html): Quadrature-modulated dual-tap allpass chorus with subtle Doppler pitch drift, cross-coupled dispersion, and warm analog tape saturation. (file: https://infinitedevices.org/assets/templates/binaural-doppler-chorus-fx.inf)
+- [Hammond Drawbar Tonewheel Synth](https://infinitedevices.org/library/hammond-drawbar-tonewheel-synth.html): Nine-partial harmonic drawbar tonewheel organ synthesizer with percussive key-click transient, scanner vibrato phase modulation, and warm tube-preamp saturation. (file: https://infinitedevices.org/assets/templates/hammond-drawbar-tonewheel-synth.inf)
+- [Waveguide Marimba Idiophone Synth](https://infinitedevices.org/library/waveguide-marimba-idiophone-synth.html): Four-mode tuned rosewood bar marimba idiophone resonator with felt-mallet transient exciter, inharmonic upper modes, and warm acoustic body saturation. (file: https://infinitedevices.org/assets/templates/waveguide-marimba-idiophone-synth.inf)
+- [Spring Tank Dispersion FX](https://infinitedevices.org/library/spring-tank-dispersion-fx.html): Accutronics-style six-stage dispersive allpass spring reverb tank with modulated coil tension, high-frequency damping, and warm transformer saturation. (file: https://infinitedevices.org/assets/templates/spring-tank-dispersion-fx.inf)
+- [BBD Flanger Jet FX](https://infinitedevices.org/library/bbd-flanger-jet-fx.html): Analog bucket-brigade through-zero comb flanger with wide LFO phase sweep, bipolar resonant feedback, and warm BBD lowpass saturation. (file: https://infinitedevices.org/assets/templates/bbd-flanger-jet-fx.inf)
 
 ## Library: Community
 
@@ -884,7 +888,7 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 
 ## Audio-Reactive Visual Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 181 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 183 live audio-reactive WebGL visuals, each with a copy-paste iframe
 
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Iridescent Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
@@ -901,4 +905,4 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 - [Kaleidoscope Mirror](https://infinitedevices.org/embeds/kaleidoscope-mirror.html): An eight-fold mirrored crystal. Bass spins it, highs sharpen the facets.
 - [Neon Matrix](https://infinitedevices.org/embeds/neon-matrix.html): A synthwave perspective floor under a low sun. The sun swells with the bass.
 - [Audio Waveform](https://infinitedevices.org/embeds/audio-waveform.html): A circular oscilloscope ribbon ringed by spectrum bars.
-- ... and 166 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).
+- ... and 168 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).

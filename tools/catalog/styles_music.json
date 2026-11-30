@@ -7425,6 +7425,280 @@
       ],
       "mood": "spatial, swirling, wide, liquid",
       "lead_pattern": "0...3...5...10.."
+    },
+    {
+      "id": "hammond_drawbar_tonewheel",
+      "family": "retro",
+      "bpm": [
+        96,
+        118
+      ],
+      "swing": 0.18,
+      "scale": [
+        0,
+        3,
+        5,
+        6,
+        7,
+        10
+      ],
+      "drums": {
+        "kick": "x..o..x...o.....",
+        "snare": "....x.......x...",
+        "chat": "x.o.x.o.x.o.x.ox",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0..0.3.5.7..5.3.",
+      "fx": [
+        "Chorus",
+        "Saturator",
+        "Reverb"
+      ],
+      "synth": [
+        "FM",
+        "Organ"
+      ],
+      "ban": [
+        "Gate"
+      ],
+      "glitch": 0.0,
+      "mod": 0.45,
+      "refs": [
+        "Hammond B3 9-drawbar tonewheel organ & scanner vibrato"
+      ],
+      "sidechain": false,
+      "chords": {
+        "size": [
+          3,
+          4
+        ],
+        "beats": 2.0,
+        "strum": 8,
+        "human": 6
+      },
+      "notefx": [
+        "Humanizer"
+      ],
+      "motif": {
+        "synth": [
+          "FM"
+        ],
+        "density": 0.42,
+        "octave": 2,
+        "gate": 60,
+        "gain": -9.0,
+        "rate": 0.5,
+        "range": 7
+      },
+      "groove": 0.65,
+      "fill": 0.3,
+      "gain": -8.5
+    },
+    {
+      "id": "waveguide_marimba_idiophone",
+      "family": "ambient",
+      "bpm": [
+        82,
+        108
+      ],
+      "swing": 0.08,
+      "scale": [
+        9,
+        10
+      ],
+      "drums": {
+        "kick": "x.......o.......",
+        "snare": "",
+        "chat": "..o...o...o...o.",
+        "ohat": "",
+        "clap": "",
+        "tom": "....o.......o...",
+        "htom": "",
+        "bell": "x.....o.....o..."
+      },
+      "bass": "0...2...4...0...",
+      "fx": [
+        "Delay",
+        "Reverb",
+        "Saturator"
+      ],
+      "synth": [
+        "Modal",
+        "FM"
+      ],
+      "ban": [
+        "Gate"
+      ],
+      "glitch": 0.0,
+      "mod": 0.38,
+      "refs": [
+        "Rosewood bar marimba 4-mode waveguide resonator"
+      ],
+      "sidechain": false,
+      "chords": {
+        "size": [
+          3
+        ],
+        "beats": 4.0,
+        "strum": 22,
+        "human": 8
+      },
+      "notefx": [
+        "Humanizer"
+      ],
+      "motif": {
+        "synth": [
+          "Modal"
+        ],
+        "density": 0.52,
+        "octave": 2,
+        "gate": 45,
+        "gain": -8.5,
+        "rate": 0.25,
+        "range": 9
+      },
+      "groove": 0.55,
+      "fill": 0.25,
+      "gain": -8.5
+    },
+    {
+      "id": "spring_tank_dispersion",
+      "family": "experimental",
+      "bpm": [
+        86,
+        112
+      ],
+      "swing": 0.12,
+      "scale": [
+        1,
+        3
+      ],
+      "drums": {
+        "kick": "x.....o...x.....",
+        "snare": "....x.......o...",
+        "chat": "x.o.x.o.x.o.x.o.",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0...3...5...7...",
+      "fx": [
+        "Reverb",
+        "Delay",
+        "Saturator"
+      ],
+      "synth": [
+        "Analog",
+        "FM"
+      ],
+      "ban": [
+        "Gate"
+      ],
+      "glitch": 0.05,
+      "mod": 0.52,
+      "refs": [
+        "Accutronics spring reverb tank dispersive allpass chirp"
+      ],
+      "sidechain": false,
+      "chords": {
+        "size": [
+          3,
+          4
+        ],
+        "beats": 4.0,
+        "strum": 14,
+        "human": 8
+      },
+      "notefx": [
+        "Humanizer"
+      ],
+      "motif": {
+        "synth": [
+          "Analog"
+        ],
+        "density": 0.45,
+        "octave": 2,
+        "gate": 50,
+        "gain": -9.0,
+        "rate": 0.5,
+        "range": 8
+      },
+      "groove": 0.6,
+      "fill": 0.3,
+      "gain": -8.5
+    },
+    {
+      "id": "bbd_flanger_jet",
+      "family": "electronic",
+      "bpm": [
+        110,
+        126
+      ],
+      "swing": 0.0,
+      "scale": [
+        1,
+        4
+      ],
+      "drums": {
+        "kick": "x...x...x...x...",
+        "snare": "....x.......x...",
+        "chat": "..o...o...o...o.",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0.0.3.5.0.0.7.5.",
+      "fx": [
+        "Flanger",
+        "Saturator",
+        "Delay"
+      ],
+      "synth": [
+        "Analog",
+        "Wavetable"
+      ],
+      "ban": [
+        "Gate"
+      ],
+      "glitch": 0.05,
+      "mod": 0.62,
+      "refs": [
+        "Analog BBD through-zero flanger comb sweep"
+      ],
+      "sidechain": true,
+      "chords": {
+        "size": [
+          3
+        ],
+        "beats": 2.0,
+        "strum": 6,
+        "human": 4
+      },
+      "notefx": [
+        "Humanizer"
+      ],
+      "motif": {
+        "synth": [
+          "Analog"
+        ],
+        "density": 0.5,
+        "octave": 2,
+        "gate": 48,
+        "gain": -9.0,
+        "rate": 0.25,
+        "range": 7
+      },
+      "groove": 0.58,
+      "fill": 0.35,
+      "gain": -8.5
     }
   ]
 }

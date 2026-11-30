@@ -16698,7 +16698,221 @@
       "file": "assets/library/pixel/gyroid-caustic-lattice.field",
       "preview": "assets/library/previews/gyroid-caustic-lattice.jpg",
       "bytes": 1496
+    },
+    {
+      "id": "martens-overprint-matrix",
+      "name": "Martens Overprint Matrix",
+      "kind": "Generator",
+      "tags": [
+        "letterpress",
+        "overprint",
+        "modernist",
+        "grid",
+        "printmaking",
+        "procedural",
+        "sketch"
+      ],
+      "description": "Dutch modernist letterpress overprint grid with layered semi-transparent cobalt, vermilion, and ochre ink forms, registration marks, and phased modulo shifts.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/martens-overprint-matrix.js",
+      "preview": "assets/library/previews/martens-overprint-matrix.jpg",
+      "bytes": 4207
+    },
+    {
+      "id": "phyllotaxis-parastichy-lattice",
+      "name": "Phyllotaxis Parastichy Lattice",
+      "kind": "Generator",
+      "tags": [
+        "phyllotaxis",
+        "fibonacci",
+        "botanical",
+        "spiral",
+        "golden-angle",
+        "procedural",
+        "sketch"
+      ],
+      "description": "Botanical golden-angle phyllotaxis study on deep espresso umber with 360 graduated florets, opposing 21/34 parastichy spiral arcs, and warm ochre-ivory calipers.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/phyllotaxis-parastichy-lattice.js",
+      "preview": "assets/library/previews/phyllotaxis-parastichy-lattice.jpg",
+      "bytes": 2440
+    },
+    {
+      "id": "xenakis-hyperboloid-strings-3d",
+      "name": "Xenakis Hyperboloid Strings 3D",
+      "kind": "Generator",
+      "tags": [
+        "xenakis",
+        "hyperboloid",
+        "ruled-surface",
+        "architecture",
+        "sculpture",
+        "3d",
+        "sketch-3d"
+      ],
+      "description": "Doubly-ruled hyperboloid of revolution with 72 crossed tensioned ivory and brass string rulings suspended between cast-iron compression rings and structural columns.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/xenakis-hyperboloid-strings-3d.js",
+      "preview": "assets/library/previews/xenakis-hyperboloid-strings-3d.jpg",
+      "bytes": 1773
+    },
+    {
+      "id": "noguchi-akari-ribs-3d",
+      "name": "Noguchi Akari Ribs 3D",
+      "kind": "Generator",
+      "tags": [
+        "noguchi",
+        "akari",
+        "lantern",
+        "washi",
+        "sculpture",
+        "mid-century",
+        "3d",
+        "sketch-3d"
+      ],
+      "description": "Sculptural ribbed washi-paper Akari lantern dome with 26 stacked bamboo rings, warm cedar-amber collar, wire bail handle, and slender blackened-steel tripod legs.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/noguchi-akari-ribs-3d.js",
+      "preview": "assets/library/previews/noguchi-akari-ribs-3d.jpg",
+      "bytes": 1800
+    },
+    {
+      "id": "hammond-drawbar-tonewheel-synth",
+      "name": "Hammond Drawbar Tonewheel Synth",
+      "kind": "Generator",
+      "tags": [
+        "organ",
+        "tonewheel",
+        "hammond",
+        "additive",
+        "vintage",
+        "synth"
+      ],
+      "description": "Nine-partial harmonic drawbar tonewheel organ synthesizer with percussive key-click transient, scanner vibrato phase modulation, and warm tube-preamp saturation.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 5,
+      "file": "assets/templates/hammond-drawbar-tonewheel-synth.inf",
+      "preview": "assets/library/previews/hammond-drawbar-tonewheel-synth.jpg",
+      "bytes": 2127
+    },
+    {
+      "id": "waveguide-marimba-idiophone-synth",
+      "name": "Waveguide Marimba Idiophone Synth",
+      "kind": "Generator",
+      "tags": [
+        "marimba",
+        "idiophone",
+        "physical-modeling",
+        "modal",
+        "percussion",
+        "synth"
+      ],
+      "description": "Four-mode tuned rosewood bar marimba idiophone resonator with felt-mallet transient exciter, inharmonic upper modes, and warm acoustic body saturation.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/waveguide-marimba-idiophone-synth.inf",
+      "preview": "assets/library/previews/waveguide-marimba-idiophone-synth.jpg",
+      "bytes": 2168
+    },
+    {
+      "id": "spring-tank-dispersion-fx",
+      "name": "Spring Tank Dispersion FX",
+      "kind": "Generator",
+      "tags": [
+        "spring-reverb",
+        "allpass",
+        "dispersion",
+        "vintage",
+        "effect"
+      ],
+      "description": "Accutronics-style six-stage dispersive allpass spring reverb tank with modulated coil tension, high-frequency damping, and warm transformer saturation.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 5,
+      "file": "assets/templates/spring-tank-dispersion-fx.inf",
+      "preview": "assets/library/previews/spring-tank-dispersion-fx.jpg",
+      "bytes": 2169
+    },
+    {
+      "id": "bbd-flanger-jet-fx",
+      "name": "BBD Flanger Jet FX",
+      "kind": "Generator",
+      "tags": [
+        "flanger",
+        "bbd",
+        "analog",
+        "comb",
+        "modulation",
+        "effect"
+      ],
+      "description": "Analog bucket-brigade through-zero comb flanger with wide LFO phase sweep, bipolar resonant feedback, and warm BBD lowpass saturation.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 5,
+      "file": "assets/templates/bbd-flanger-jet-fx.inf",
+      "preview": "assets/library/previews/bbd-flanger-jet-fx.jpg",
+      "bytes": 1935
+    },
+    {
+      "id": "chevron-strata-anticline",
+      "name": "Chevron Strata Anticline",
+      "kind": "Generator",
+      "tags": [
+        "geology",
+        "strata",
+        "chevron",
+        "folding",
+        "tectonic",
+        "pixel"
+      ],
+      "description": "Folded sedimentary ribbon chert shader with angular chevron anticline domain warping, pale quartz-vein ridges, oxidized ironstone bands, and audio-reactive tectonic uplift.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/chevron-strata-anticline.field",
+      "preview": "assets/library/previews/chevron-strata-anticline.jpg",
+      "bytes": 1513
+    },
+    {
+      "id": "karman-vortex-wake",
+      "name": "Karman Vortex Wake",
+      "kind": "Generator",
+      "tags": [
+        "fluid",
+        "vortex",
+        "karman",
+        "turbulence",
+        "streamlines",
+        "pixel"
+      ],
+      "description": "Von Karman vortex street fluid wake behind a cylinder with staggered alternating vortex dipoles, curl-advected ember-amber dye filaments, and audio-reactive Strouhal shedding.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/karman-vortex-wake.field",
+      "preview": "assets/library/previews/karman-vortex-wake.jpg",
+      "bytes": 1596
     }
   ],
-  "count": 799
+  "count": 809
 }

@@ -4196,6 +4196,175 @@
         "runs/2026-11-30_08/gyroid_curvature.png",
         "runs/2026-11-30_08/gyroid_3dprint.jpg"
       ]
+    },
+    {
+      "id": "martens_overprint_grid",
+      "taxonomy": "new",
+      "name": "Karel Martens Letterpress Overprint",
+      "palette": [
+        "#F2EDE2",
+        "#2D5FA8",
+        "#B3422E",
+        "#221D1A"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "neon"
+      ],
+      "motion": 0.2,
+      "pairs": [
+        "hammond_drawbar_tonewheel"
+      ],
+      "refs": [
+        "runs/2026-11-30_14/letterpress_overprint_grid_3.jpg"
+      ]
+    },
+    {
+      "id": "phyllotaxis_parastichy_spiral",
+      "taxonomy": "new",
+      "name": "Fibonacci Phyllotaxis Parastichy",
+      "palette": [
+        "#F7F3EA",
+        "#E5C158",
+        "#4A2C14",
+        "#8B5A2B"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "neon"
+      ],
+      "motion": 0.22,
+      "pairs": [
+        "waveguide_marimba_idiophone"
+      ],
+      "refs": [
+        "runs/2026-11-30_14/phyllotaxis_fibonacci_spiral_4.jpg"
+      ]
+    },
+    {
+      "id": "xenakis_ruled_hyperboloid",
+      "taxonomy": "new",
+      "name": "Xenakis Ruled Hyperboloid",
+      "palette": [
+        "#1A1B1E",
+        "#EAE4D3",
+        "#C9A461",
+        "#3B2B22"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.25,
+      "pairs": [
+        "spring_tank_dispersion"
+      ],
+      "refs": [
+        "runs/2026-11-30_14/xenakis_ruled_hyperboloid_0.jpg"
+      ]
+    },
+    {
+      "id": "noguchi_akari_lantern",
+      "taxonomy": "new",
+      "name": "Noguchi Akari Bamboo Lantern",
+      "palette": [
+        "#1E1F22",
+        "#F2E6D0",
+        "#C26A28",
+        "#333438"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "neon"
+      ],
+      "motion": 0.18,
+      "pairs": [
+        "waveguide_marimba_idiophone"
+      ],
+      "refs": [
+        "runs/2026-11-30_14/noguchi_akari_lantern_1.jpg"
+      ]
+    },
+    {
+      "id": "tectonic_chevron_strata",
+      "taxonomy": "new",
+      "name": "Tectonic Chevron Ribbon Strata",
+      "palette": [
+        "#191716",
+        "#8E5A47",
+        "#C8BEB2",
+        "#3A3634"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.28,
+      "pairs": [
+        "bbd_flanger_jet"
+      ],
+      "refs": [
+        "runs/2026-11-30_14/tectonic_folded_strata_2.jpg"
+      ]
+    },
+    {
+      "id": "karman_vortex_street",
+      "taxonomy": "new",
+      "name": "Von Karman Vortex Shedding Wake",
+      "palette": [
+        "#0E1420",
+        "#4A7BA8",
+        "#E07A42",
+        "#DCE3EC"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.38,
+      "pairs": [
+        "bbd_flanger_jet"
+      ],
+      "refs": []
     }
   ]
 }

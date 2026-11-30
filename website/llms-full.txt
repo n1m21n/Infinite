@@ -461,6 +461,10 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 - [Ondes Palme Resonator Synth](https://infinitedevices.org/library/ondes-palme-resonator-synth.html): Expressive Ondes Martenot-inspired dual-oscillator PM core feeding a sympathetic four-string Palme comb resonator bank with shimmering harmonic tail. (file: https://infinitedevices.org/assets/templates/ondes-palme-resonator-synth.inf)
 - [Vowel Formant Filterbank FX](https://infinitedevices.org/library/vowel-formant-filterbank-fx.html): Three-band parallel resonant formant filter bank morphing smoothly between vowel cavities with warm harmonic saturation and subtle stereo shimmer. (file: https://infinitedevices.org/assets/templates/vowel-formant-filterbank-fx.inf)
 - [Binaural Doppler Chorus FX](https://infinitedevices.org/library/binaural-doppler-chorus-fx.html): Quadrature-modulated dual-tap allpass chorus with subtle Doppler pitch drift, cross-coupled dispersion, and warm analog tape saturation. (file: https://infinitedevices.org/assets/templates/binaural-doppler-chorus-fx.inf)
+- [Hammond Drawbar Tonewheel Synth](https://infinitedevices.org/library/hammond-drawbar-tonewheel-synth.html): Nine-partial harmonic drawbar tonewheel organ synthesizer with percussive key-click transient, scanner vibrato phase modulation, and warm tube-preamp saturation. (file: https://infinitedevices.org/assets/templates/hammond-drawbar-tonewheel-synth.inf)
+- [Waveguide Marimba Idiophone Synth](https://infinitedevices.org/library/waveguide-marimba-idiophone-synth.html): Four-mode tuned rosewood bar marimba idiophone resonator with felt-mallet transient exciter, inharmonic upper modes, and warm acoustic body saturation. (file: https://infinitedevices.org/assets/templates/waveguide-marimba-idiophone-synth.inf)
+- [Spring Tank Dispersion FX](https://infinitedevices.org/library/spring-tank-dispersion-fx.html): Accutronics-style six-stage dispersive allpass spring reverb tank with modulated coil tension, high-frequency damping, and warm transformer saturation. (file: https://infinitedevices.org/assets/templates/spring-tank-dispersion-fx.inf)
+- [BBD Flanger Jet FX](https://infinitedevices.org/library/bbd-flanger-jet-fx.html): Analog bucket-brigade through-zero comb flanger with wide LFO phase sweep, bipolar resonant feedback, and warm BBD lowpass saturation. (file: https://infinitedevices.org/assets/templates/bbd-flanger-jet-fx.inf)
 
 ## Library: Community
 
@@ -757,6 +761,8 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 - [Pinched Torus Caustics](https://infinitedevices.org/library/pinched-torus-caustics.html): Topological pinched-torus light field with conformal meridian ribs, spectral violet-teal-copper dispersion, and luminous cusp caustics. (file: https://infinitedevices.org/assets/library/pixel/pinched-torus-caustics.field)
 - [Viscous Fingering Meniscus](https://infinitedevices.org/library/viscous-fingering-meniscus.html): Domain-warped Saffman-Taylor viscous fingering instability with pressure-gradient isochrones and iridescent amber-slate meniscus rims. (file: https://infinitedevices.org/assets/library/pixel/viscous-fingering-meniscus.field)
 - [Gyroid Caustic Lattice](https://infinitedevices.org/library/gyroid-caustic-lattice.html): 3D SDF raymarched triply periodic gyroid minimal surface with Gaussian curvature shading, emerald-ochre caustic glow, and bone-ivory specular edges. (file: https://infinitedevices.org/assets/library/pixel/gyroid-caustic-lattice.field)
+- [Chevron Strata Anticline](https://infinitedevices.org/library/chevron-strata-anticline.html): Folded sedimentary ribbon chert shader with angular chevron anticline domain warping, pale quartz-vein ridges, oxidized ironstone bands, and audio-reactive tectonic uplift. (file: https://infinitedevices.org/assets/library/pixel/chevron-strata-anticline.field)
+- [Karman Vortex Wake](https://infinitedevices.org/library/karman-vortex-wake.html): Von Karman vortex street fluid wake behind a cylinder with staggered alternating vortex dipoles, curl-advected ember-amber dye filaments, and audio-reactive Strouhal shedding. (file: https://infinitedevices.org/assets/library/pixel/karman-vortex-wake.field)
 
 ## Library: Sketch
 
@@ -922,6 +928,8 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 - [Solari Split Flap Matrix](https://infinitedevices.org/library/solari-split-flap-matrix.html): Mid-century Italian electromechanical split-flap departure board in forest-green anodized housing with ivory and amber tabular glyphs. (file: https://infinitedevices.org/assets/library/sketch/solari-split-flap-matrix.js)
 - [Hypotrochoid Guilloche Rosette](https://infinitedevices.org/library/hypotrochoid-guilloche-rosette.html): Precision rose-engine guilloche engraving on deep Prussian slate with multi-phase hypotrochoid rosettes, counter-rotating hairline meshes, and brass vernier ticks. (file: https://infinitedevices.org/assets/library/sketch/hypotrochoid-guilloche-rosette.js)
 - [Hele-Shaw Viscous Fingers](https://infinitedevices.org/library/hele-shaw-viscous-fingers.html): Saffman-Taylor viscous fingering instability in a radial Hele-Shaw cell, rendered with branching dendritic lobes, pressure isobars, and amber meniscus rims. (file: https://infinitedevices.org/assets/library/sketch/hele-shaw-viscous-fingers.js)
+- [Martens Overprint Matrix](https://infinitedevices.org/library/martens-overprint-matrix.html): Dutch modernist letterpress overprint grid with layered semi-transparent cobalt, vermilion, and ochre ink forms, registration marks, and phased modulo shifts. (file: https://infinitedevices.org/assets/library/sketch/martens-overprint-matrix.js)
+- [Phyllotaxis Parastichy Lattice](https://infinitedevices.org/library/phyllotaxis-parastichy-lattice.html): Botanical golden-angle phyllotaxis study on deep espresso umber with 360 graduated florets, opposing 21/34 parastichy spiral arcs, and warm ochre-ivory calipers. (file: https://infinitedevices.org/assets/library/sketch/phyllotaxis-parastichy-lattice.js)
 
 ## Library: Sketch 3D
 
@@ -1082,6 +1090,8 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 - [Pinched Torus Cusp 3D](https://infinitedevices.org/library/pinched-torus-cusp-3d.html): Sculptural differential-geometry pinched torus converging to a singular cusp, built from meridian ribs with violet-to-copper spectral shading. (file: https://infinitedevices.org/assets/library/sketch/pinched-torus-cusp-3d.js)
 - [Candela Hypar Cascaron 3D](https://infinitedevices.org/library/candela-hypar-cascaron-3d.html): Eight-lobed intersecting hyperbolic paraboloid concrete shell inspired by Felix Candela's Los Manantiales, with ruled-surface timber formwork ribs and terracotta plinth. (file: https://infinitedevices.org/assets/library/sketch/candela-hypar-cascaron-3d.js)
 - [Gyroid TPMS Lattice 3D](https://infinitedevices.org/library/gyroid-tpms-lattice-3d.html): Sculptural triply periodic minimal surface gyroid lattice with harmonic saddle-curvature bands in bone ivory, deep jade, and warm ochre over an obsidian plinth. (file: https://infinitedevices.org/assets/library/sketch/gyroid-tpms-lattice-3d.js)
+- [Xenakis Hyperboloid Strings 3D](https://infinitedevices.org/library/xenakis-hyperboloid-strings-3d.html): Doubly-ruled hyperboloid of revolution with 72 crossed tensioned ivory and brass string rulings suspended between cast-iron compression rings and structural columns. (file: https://infinitedevices.org/assets/library/sketch/xenakis-hyperboloid-strings-3d.js)
+- [Noguchi Akari Ribs 3D](https://infinitedevices.org/library/noguchi-akari-ribs-3d.html): Sculptural ribbed washi-paper Akari lantern dome with 26 stacked bamboo rings, warm cedar-amber collar, wire bail handle, and slender blackened-steel tripod legs. (file: https://infinitedevices.org/assets/library/sketch/noguchi-akari-ribs-3d.js)
 
 ## Library: Synths
 
@@ -1242,6 +1252,8 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 - [Gamelan Slendro Bronze Synth](https://infinitedevices.org/library/gamelan-slendro-bronze-synth.html): Javanese bronze metallophone model with inharmonic modal partials, mallet strike transient, and paired ombak beating shimmer. (file: https://infinitedevices.org/assets/templates/gamelan-slendro-bronze-synth.inf)
 - [Spectralist Undertone Brass Synth](https://infinitedevices.org/library/spectralist-undertone-brass-synth.html): Spectralist harmonic and undertone additive brass synthesizer with velocity-driven wavefolding, odd-even tilt, breath noise, and warm saturation. (file: https://infinitedevices.org/assets/templates/spectralist-undertone-brass-synth.inf)
 - [Ondes Palme Resonator Synth](https://infinitedevices.org/library/ondes-palme-resonator-synth.html): Expressive Ondes Martenot-inspired dual-oscillator PM core feeding a sympathetic four-string Palme comb resonator bank with shimmering harmonic tail. (file: https://infinitedevices.org/assets/templates/ondes-palme-resonator-synth.inf)
+- [Hammond Drawbar Tonewheel Synth](https://infinitedevices.org/library/hammond-drawbar-tonewheel-synth.html): Nine-partial harmonic drawbar tonewheel organ synthesizer with percussive key-click transient, scanner vibrato phase modulation, and warm tube-preamp saturation. (file: https://infinitedevices.org/assets/templates/hammond-drawbar-tonewheel-synth.inf)
+- [Waveguide Marimba Idiophone Synth](https://infinitedevices.org/library/waveguide-marimba-idiophone-synth.html): Four-mode tuned rosewood bar marimba idiophone resonator with felt-mallet transient exciter, inharmonic upper modes, and warm acoustic body saturation. (file: https://infinitedevices.org/assets/templates/waveguide-marimba-idiophone-synth.inf)
 
 ## Library: Audio Effects
 
@@ -1404,6 +1416,8 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 - [Micropolyphony Tape Bloom FX](https://infinitedevices.org/library/micropolyphony-tape-bloom-fx.html): Six-stage drifting allpass diffusion network with dual slow LFO phase motion, warm oxide damping, and soft tape saturation. (file: https://infinitedevices.org/assets/templates/micropolyphony-tape-bloom-fx.inf)
 - [Vowel Formant Filterbank FX](https://infinitedevices.org/library/vowel-formant-filterbank-fx.html): Three-band parallel resonant formant filter bank morphing smoothly between vowel cavities with warm harmonic saturation and subtle stereo shimmer. (file: https://infinitedevices.org/assets/templates/vowel-formant-filterbank-fx.inf)
 - [Binaural Doppler Chorus FX](https://infinitedevices.org/library/binaural-doppler-chorus-fx.html): Quadrature-modulated dual-tap allpass chorus with subtle Doppler pitch drift, cross-coupled dispersion, and warm analog tape saturation. (file: https://infinitedevices.org/assets/templates/binaural-doppler-chorus-fx.inf)
+- [Spring Tank Dispersion FX](https://infinitedevices.org/library/spring-tank-dispersion-fx.html): Accutronics-style six-stage dispersive allpass spring reverb tank with modulated coil tension, high-frequency damping, and warm transformer saturation. (file: https://infinitedevices.org/assets/templates/spring-tank-dispersion-fx.inf)
+- [BBD Flanger Jet FX](https://infinitedevices.org/library/bbd-flanger-jet-fx.html): Analog bucket-brigade through-zero comb flanger with wide LFO phase sweep, bipolar resonant feedback, and warm BBD lowpass saturation. (file: https://infinitedevices.org/assets/templates/bbd-flanger-jet-fx.inf)
 
 ## Nodes
 
@@ -1780,7 +1794,7 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 
 ## Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 181 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 183 live audio-reactive WebGL visuals, each with a copy-paste iframe
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Iridescent Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
 - [Hyperspace Tunnel](https://infinitedevices.org/embeds/hyperspace-tunnel.html): Radial stars and light streaks. The warp speeds up on the beat.
@@ -1962,3 +1976,5 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 - [Pinched Torus Caustics](https://infinitedevices.org/embeds/pinched-torus-caustics.html): Topological pinched-torus light field with audio-reactive meridian ribs, spectral violet-teal-copper dispersion, and luminous cusp caustics.
 - [Viscous Fingering Meniscus](https://infinitedevices.org/embeds/viscous-fingering-meniscus.html): Audio-reactive Saffman-Taylor viscous fingering fluid instability with pressure-gradient isochrones and iridescent meniscus rims.
 - [Gyroid Caustic Lattice](https://infinitedevices.org/embeds/gyroid-caustic-lattice.html): Audio-reactive 3D raymarched triply periodic gyroid minimal surface with Gaussian curvature shading and internal caustic glow.
+- [Chevron Strata Anticline](https://infinitedevices.org/embeds/chevron-strata-anticline.html): Audio-reactive folded sedimentary chevron strata shader with quartz-vein ridges and oxidized ironstone bands. Free to embed, made in Infinite.
+- [Karman Vortex Wake](https://infinitedevices.org/embeds/karman-vortex-wake.html): Audio-reactive von Karman vortex street fluid wake with alternating staggered vortex dipoles and ember-amber dye filaments. Free to embed, made in Infinite.

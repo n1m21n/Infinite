@@ -4990,7 +4990,73 @@
         "Field Effect",
         "Audio Out"
       ]
+    },
+    {
+      "id": "hammond-drawbar-tonewheel-synth",
+      "name": "Hammond Drawbar Tonewheel Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Nine-partial harmonic drawbar tonewheel organ synthesizer with percussive key-click transient, scanner vibrato phase modulation, and warm tube-preamp saturation.",
+      "price": 0,
+      "preview": "assets/templates/hammond-drawbar-tonewheel-synth.webp",
+      "file": "assets/templates/hammond-drawbar-tonewheel-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "waveguide-marimba-idiophone-synth",
+      "name": "Waveguide Marimba Idiophone Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Four-mode tuned rosewood bar marimba idiophone resonator with felt-mallet transient exciter, inharmonic upper modes, and warm acoustic body saturation.",
+      "price": 0,
+      "preview": "assets/templates/waveguide-marimba-idiophone-synth.webp",
+      "file": "assets/templates/waveguide-marimba-idiophone-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "spring-tank-dispersion-fx",
+      "name": "Spring Tank Dispersion FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Accutronics-style six-stage dispersive allpass spring reverb tank with modulated coil tension, high-frequency damping, and warm transformer saturation.",
+      "price": 0,
+      "preview": "assets/templates/spring-tank-dispersion-fx.webp",
+      "file": "assets/templates/spring-tank-dispersion-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "bbd-flanger-jet-fx",
+      "name": "BBD Flanger Jet FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Analog bucket-brigade through-zero comb flanger with wide LFO phase sweep, bipolar resonant feedback, and warm BBD lowpass saturation.",
+      "price": 0,
+      "preview": "assets/templates/bbd-flanger-jet-fx.webp",
+      "file": "assets/templates/bbd-flanger-jet-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
     }
   ],
-  "count": 304
+  "count": 308
 }

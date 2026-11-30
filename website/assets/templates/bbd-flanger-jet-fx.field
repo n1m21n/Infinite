@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "BBD Flanger Jet FX",
+    "author": "Infinite",
+    "description": "Analog bucket-brigade through-zero comb flanger with wide LFO phase sweep, bipolar resonant feedback, and warm BBD lowpass saturation.",
+    "domain": "effect"
+  },
+  "device": {
+    "code": "param float rate = 0.42 [0.05, 3.0];\nparam float depth = 0.74 [0.1, 0.95];\nparam float feedback = 0.56 [0.0, 0.82];\nparam float warmth = 0.52 [0.1, 0.9];\nparam float mix = 0.65 [0.0, 1.0];\nstate float lfo = 0; state float fb = 0;\nstate float a1 = 0; state float a2 = 0; state float a3 = 0; state float a4 = 0;\nstate float lp = 0;\n\nlfo = (lfo + rate / sr) % 1.0;\nsweep = 0.5 + 0.5 * sin(6.2831853 * lfo);\nc = clamp(-0.25 + 1.05 * depth * sweep, -0.88, 0.88);\n\nsrc = in + fb * feedback;\ny1 = -c * src + a1; a1 = src + c * y1;\ny2 = -c * y1 + a2; a2 = y1 + c * y2;\ny3 = -c * y2 + a3; a3 = y2 + c * y3;\ny4 = -c * y3 + a4; a4 = y3 + c * y4;\n\ncomb = (src + y4) * 0.5;\nlp = lp + (0.20 + 0.65 * (1.0 - warmth)) * (comb - lp);\nfb = lp / (1.0 + abs(lp * 0.75));\nout = (in * (1.0 - mix) + fb * mix) * 0.72;\n",
+    "params": {
+      "rate": 0.42,
+      "depth": 0.74,
+      "feedback": 0.56,
+      "warmth": 0.52,
+      "mix": 0.65
+    }
+  }
+}

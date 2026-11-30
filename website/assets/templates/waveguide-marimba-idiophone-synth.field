@@ -1,0 +1,22 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Waveguide Marimba Idiophone Synth",
+    "author": "Infinite",
+    "description": "Four-mode tuned rosewood bar marimba idiophone resonator with felt-mallet transient exciter, inharmonic upper modes, and warm acoustic body saturation.",
+    "domain": "synth"
+  },
+  "device": {
+    "code": "param float hardness = 0.62 [0.1, 1.0];\nparam float resonance = 0.9994 [0.995, 0.9998];\nparam float inharmonic = 0.42 [0.0, 1.0];\nparam float warmth = 0.65 [0.1, 1.0];\nstate float m1 = 0; state float m2 = 0; state float m3 = 0;\nstate float env1 = 0; state float env2 = 0; state float env3 = 0;\nstate float prevGate = 0; state float lp = 0;\n\ntrig = if(gate > 0.5, if(prevGate < 0.5, 1.0, 0.0), 0.0);\nprevGate = gate;\n\nenv1 = if(trig > 0.5, 1.0, if(gate > 0.5, env1 * 0.9996, env1 * resonance));\nenv2 = if(trig > 0.5, 0.85 * hardness, env2 * 0.9982);\nenv3 = if(trig > 0.5, 0.65 * hardness, env3 * 0.9965);\n\nf0 = clamp(freq, 55.0, 1600.0);\nm1 = (m1 + f0 / sr) % 1.0;\nm2 = (m2 + (f0 * (3.96 + 0.08 * inharmonic)) / sr) % 1.0;\nm3 = (m3 + (f0 * (9.15 + 0.25 * inharmonic)) / sr) % 1.0;\n\nbar = sin(6.2831853 * m1) * env1 * 0.80 + sin(12.5663706 * m1) * env1 * 0.28 + sin(6.2831853 * m2) * env2 * 0.40 + sin(6.2831853 * m3) * env3 * 0.22;\nlp = lp + (0.20 + 0.55 * (1.0 - warmth * 0.6)) * (bar - lp);\ndrv = lp * 1.55;\nout = (drv / (1.0 + abs(drv))) * 0.82;\n",
+    "params": {
+      "hardness": 0.62,
+      "resonance": 0.9994,
+      "inharmonic": 0.42,
+      "warmth": 0.65
+    },
+    "nodeSettings": {
+      "maxVoices": 8
+    }
+  }
+}

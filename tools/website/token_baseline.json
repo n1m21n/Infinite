@@ -752,6 +752,14 @@
   "embeds/gyroid-caustic-lattice.html": {
    "font-size": 2,
    "hex": 6
+  },
+  "embeds/chevron-strata-anticline.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/karman-vortex-wake.html": {
+   "font-size": 2,
+   "hex": 6
   }
  },
  "embeds/cyberpunk-neon-rain-reflections.html": {

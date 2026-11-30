@@ -905,6 +905,16 @@
       "slug": "gyroid-caustic-lattice",
       "title": "Gyroid Caustic Lattice",
       "description": "Audio-reactive 3D raymarched triply periodic gyroid minimal surface with Gaussian curvature shading and internal caustic glow."
+    },
+    {
+      "slug": "chevron-strata-anticline",
+      "title": "Chevron Strata Anticline",
+      "description": "Audio-reactive folded sedimentary chevron strata shader with quartz-vein ridges and oxidized ironstone bands. Free to embed, made in Infinite."
+    },
+    {
+      "slug": "karman-vortex-wake",
+      "title": "Karman Vortex Wake",
+      "description": "Audio-reactive von Karman vortex street fluid wake with alternating staggered vortex dipoles and ember-amber dye filaments. Free to embed, made in Infinite."
     }
   ]
 }
