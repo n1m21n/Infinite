@@ -457,6 +457,10 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 - [Gamelan Slendro Bronze Synth](https://infinitedevices.org/library/gamelan-slendro-bronze-synth.html): Javanese bronze metallophone model with inharmonic modal partials, mallet strike transient, and paired ombak beating shimmer. (file: https://infinitedevices.org/assets/templates/gamelan-slendro-bronze-synth.inf)
 - [Solari Relay Comb FX](https://infinitedevices.org/library/solari-relay-comb-fx.html): Electromechanical allpass comb resonator with modulated relay stiffness, crisp transient emphasis, and warm mid-band saturation. (file: https://infinitedevices.org/assets/templates/solari-relay-comb-fx.inf)
 - [Micropolyphony Tape Bloom FX](https://infinitedevices.org/library/micropolyphony-tape-bloom-fx.html): Six-stage drifting allpass diffusion network with dual slow LFO phase motion, warm oxide damping, and soft tape saturation. (file: https://infinitedevices.org/assets/templates/micropolyphony-tape-bloom-fx.inf)
+- [Spectralist Undertone Brass Synth](https://infinitedevices.org/library/spectralist-undertone-brass-synth.html): Spectralist harmonic and undertone additive brass synthesizer with velocity-driven wavefolding, odd-even tilt, breath noise, and warm saturation. (file: https://infinitedevices.org/assets/templates/spectralist-undertone-brass-synth.inf)
+- [Ondes Palme Resonator Synth](https://infinitedevices.org/library/ondes-palme-resonator-synth.html): Expressive Ondes Martenot-inspired dual-oscillator PM core feeding a sympathetic four-string Palme comb resonator bank with shimmering harmonic tail. (file: https://infinitedevices.org/assets/templates/ondes-palme-resonator-synth.inf)
+- [Vowel Formant Filterbank FX](https://infinitedevices.org/library/vowel-formant-filterbank-fx.html): Three-band parallel resonant formant filter bank morphing smoothly between vowel cavities with warm harmonic saturation and subtle stereo shimmer. (file: https://infinitedevices.org/assets/templates/vowel-formant-filterbank-fx.inf)
+- [Binaural Doppler Chorus FX](https://infinitedevices.org/library/binaural-doppler-chorus-fx.html): Quadrature-modulated dual-tap allpass chorus with subtle Doppler pitch drift, cross-coupled dispersion, and warm analog tape saturation. (file: https://infinitedevices.org/assets/templates/binaural-doppler-chorus-fx.inf)
 
 ## Library: Community
 
@@ -880,7 +884,7 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 
 ## Audio-Reactive Visual Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 179 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 181 live audio-reactive WebGL visuals, each with a copy-paste iframe
 
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Iridescent Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
@@ -897,4 +901,4 @@ Infinite is created by electronic music producer and visual artist Naman Soni (n
 - [Kaleidoscope Mirror](https://infinitedevices.org/embeds/kaleidoscope-mirror.html): An eight-fold mirrored crystal. Bass spins it, highs sharpen the facets.
 - [Neon Matrix](https://infinitedevices.org/embeds/neon-matrix.html): A synthwave perspective floor under a low sun. The sun swells with the bass.
 - [Audio Waveform](https://infinitedevices.org/embeds/audio-waveform.html): A circular oscilloscope ribbon ringed by spectrum bars.
-- ... and 164 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).
+- ... and 166 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).

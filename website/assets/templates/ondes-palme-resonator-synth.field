@@ -1,0 +1,23 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Ondes Palme Resonator Synth",
+    "author": "Infinite",
+    "description": "Expressive Ondes Martenot-inspired dual-oscillator PM core feeding a sympathetic four-string Palme comb resonator bank with shimmering harmonic tail.",
+    "domain": "synth"
+  },
+  "device": {
+    "code": "param float pmIndex = 1.35 [0.0, 4.0];\nparam float sympathy = 0.62 [0.1, 0.95];\nparam float detune = 0.008 [0.0, 0.04];\nparam float bright = 0.62 [0.1, 1.0];\nparam float release = 0.9992 [0.994, 0.9998];\nstate float pc = 0; state float pm = 0; state float pSym = 0;\nstate float env = 0; state float vib = 0;\nstate float ap1 = 0; state float ap2 = 0; state float lp = 0;\n\nenv = if(gate > 0.5, env + (1.0 - env) * 0.045, env * release);\nvib = (vib + 5.2 / sr) % 1.0;\nf0 = clamp(freq, 50.0, 2000.0) * (1.0 + 0.004 * sin(6.2831853 * vib));\n\npm = (pm + (f0 * (1.0 + detune)) / sr) % 1.0;\npc = (pc + f0 / sr) % 1.0;\npSym = (pSym + (f0 * 1.498) / sr) % 1.0;\n\nmodSig = sin(6.2831853 * pm) * pmIndex * (0.35 + 0.65 * env);\nosc = sin(6.2831853 * pc + modSig) + 0.38 * sin(6.2831853 * pSym);\n\n# Sympathetic Palme string allpass dispersion\nc = clamp(0.32 + 0.45 * sympathy, 0.1, 0.88);\ny1 = -c * osc + ap1; ap1 = osc + c * y1;\ny2 = -c * y1 + ap2; ap2 = y1 + c * y2;\n\nsig = (osc * 0.68 + y2 * sympathy * 0.46) * env;\nlp = lp + (0.18 + 0.56 * bright) * (sig - lp);\ndrv = lp * 1.4;\nout = (drv / (1.0 + abs(drv))) * 0.68;\n",
+    "params": {
+      "pmIndex": 1.35,
+      "sympathy": 0.62,
+      "detune": 0.008,
+      "bright": 0.62,
+      "release": 0.9992
+    },
+    "nodeSettings": {
+      "maxVoices": 8
+    }
+  }
+}

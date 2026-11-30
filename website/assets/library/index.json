@@ -16476,7 +16476,229 @@
       "file": "assets/library/pixel/pinched-torus-caustics.field",
       "preview": "assets/library/previews/pinched-torus-caustics.jpg",
       "bytes": 2117
+    },
+    {
+      "id": "hypotrochoid-guilloche-rosette",
+      "name": "Hypotrochoid Guilloche Rosette",
+      "kind": "Generator",
+      "tags": [
+        "guilloche",
+        "hypotrochoid",
+        "horology",
+        "engraving",
+        "rosette",
+        "procedural",
+        "sketch"
+      ],
+      "description": "Precision rose-engine guilloche engraving on deep Prussian slate with multi-phase hypotrochoid rosettes, counter-rotating hairline meshes, and brass vernier ticks.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/hypotrochoid-guilloche-rosette.js",
+      "preview": "assets/library/previews/hypotrochoid-guilloche-rosette.jpg",
+      "bytes": 2778
+    },
+    {
+      "id": "hele-shaw-viscous-fingers",
+      "name": "Hele-Shaw Viscous Fingers",
+      "kind": "Generator",
+      "tags": [
+        "hele-shaw",
+        "viscous-fingering",
+        "fluid",
+        "dendritic",
+        "isobar",
+        "procedural",
+        "sketch"
+      ],
+      "description": "Saffman-Taylor viscous fingering instability in a radial Hele-Shaw cell, rendered with branching dendritic lobes, pressure isobars, and amber meniscus rims.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/hele-shaw-viscous-fingers.js",
+      "preview": "assets/library/previews/hele-shaw-viscous-fingers.jpg",
+      "bytes": 2737
+    },
+    {
+      "id": "candela-hypar-cascaron-3d",
+      "name": "Candela Hypar Cascaron 3D",
+      "kind": "Generator",
+      "tags": [
+        "candela",
+        "hypar",
+        "architecture",
+        "concrete",
+        "cascaron",
+        "3d",
+        "sketch-3d"
+      ],
+      "description": "Eight-lobed intersecting hyperbolic paraboloid concrete shell inspired by Felix Candela's Los Manantiales, with ruled-surface timber formwork ribs and terracotta plinth.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/candela-hypar-cascaron-3d.js",
+      "preview": "assets/library/previews/candela-hypar-cascaron-3d.jpg",
+      "bytes": 1726
+    },
+    {
+      "id": "gyroid-tpms-lattice-3d",
+      "name": "Gyroid TPMS Lattice 3D",
+      "kind": "Generator",
+      "tags": [
+        "gyroid",
+        "tpms",
+        "minimal-surface",
+        "lattice",
+        "sculpture",
+        "3d",
+        "sketch-3d"
+      ],
+      "description": "Sculptural triply periodic minimal surface gyroid lattice with harmonic saddle-curvature bands in bone ivory, deep jade, and warm ochre over an obsidian plinth.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/gyroid-tpms-lattice-3d.js",
+      "preview": "assets/library/previews/gyroid-tpms-lattice-3d.jpg",
+      "bytes": 1417
+    },
+    {
+      "id": "spectralist-undertone-brass-synth",
+      "name": "Spectralist Undertone Brass Synth",
+      "kind": "Generator",
+      "tags": [
+        "synth",
+        "spectralist",
+        "brass",
+        "undertone",
+        "additive",
+        "audio",
+        "dsp"
+      ],
+      "description": "Spectralist harmonic and undertone additive brass synthesizer with velocity-driven wavefolding, odd-even tilt, breath noise, and warm saturation.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 5,
+      "file": "assets/templates/spectralist-undertone-brass-synth.inf",
+      "preview": "assets/library/previews/spectralist-undertone-brass-synth.jpg",
+      "bytes": 2264
+    },
+    {
+      "id": "ondes-palme-resonator-synth",
+      "name": "Ondes Palme Resonator Synth",
+      "kind": "Generator",
+      "tags": [
+        "synth",
+        "ondes",
+        "palme",
+        "resonator",
+        "fm",
+        "comb",
+        "audio",
+        "dsp"
+      ],
+      "description": "Expressive Ondes Martenot-inspired dual-oscillator PM core feeding a sympathetic four-string Palme comb resonator bank with shimmering harmonic tail.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 5,
+      "file": "assets/templates/ondes-palme-resonator-synth.inf",
+      "preview": "assets/library/previews/ondes-palme-resonator-synth.jpg",
+      "bytes": 2217
+    },
+    {
+      "id": "vowel-formant-filterbank-fx",
+      "name": "Vowel Formant Filterbank FX",
+      "kind": "Generator",
+      "tags": [
+        "effect",
+        "formant",
+        "vowel",
+        "filterbank",
+        "resonant",
+        "audio",
+        "dsp"
+      ],
+      "description": "Three-band parallel resonant formant filter bank morphing smoothly between vowel cavities with warm harmonic saturation and subtle stereo shimmer.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 5,
+      "file": "assets/templates/vowel-formant-filterbank-fx.inf",
+      "preview": "assets/library/previews/vowel-formant-filterbank-fx.jpg",
+      "bytes": 2253
+    },
+    {
+      "id": "binaural-doppler-chorus-fx",
+      "name": "Binaural Doppler Chorus FX",
+      "kind": "Generator",
+      "tags": [
+        "effect",
+        "chorus",
+        "doppler",
+        "binaural",
+        "allpass",
+        "audio",
+        "dsp"
+      ],
+      "description": "Quadrature-modulated dual-tap allpass chorus with subtle Doppler pitch drift, cross-coupled dispersion, and warm analog tape saturation.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 5,
+      "file": "assets/templates/binaural-doppler-chorus-fx.inf",
+      "preview": "assets/library/previews/binaural-doppler-chorus-fx.jpg",
+      "bytes": 1917
+    },
+    {
+      "id": "viscous-fingering-meniscus",
+      "name": "Viscous Fingering Meniscus",
+      "kind": "Generator",
+      "tags": [
+        "viscous-fingering",
+        "hele-shaw",
+        "fluid",
+        "isochrone",
+        "shader",
+        "pixel",
+        "audioreactive"
+      ],
+      "description": "Domain-warped Saffman-Taylor viscous fingering instability with pressure-gradient isochrones and iridescent amber-slate meniscus rims.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/viscous-fingering-meniscus.field",
+      "preview": "assets/library/previews/viscous-fingering-meniscus.jpg",
+      "bytes": 1431
+    },
+    {
+      "id": "gyroid-caustic-lattice",
+      "name": "Gyroid Caustic Lattice",
+      "kind": "Generator",
+      "tags": [
+        "gyroid",
+        "raymarch",
+        "sdf",
+        "minimal-surface",
+        "caustics",
+        "shader",
+        "pixel",
+        "audioreactive"
+      ],
+      "description": "3D SDF raymarched triply periodic gyroid minimal surface with Gaussian curvature shading, emerald-ochre caustic glow, and bone-ivory specular edges.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/gyroid-caustic-lattice.field",
+      "preview": "assets/library/previews/gyroid-caustic-lattice.jpg",
+      "bytes": 1496
     }
   ],
-  "count": 789
+  "count": 799
 }

@@ -255,6 +255,8 @@
   <url><loc>https://infinitedevices.org/embeds/cathedral-stained-caustics.html</loc><lastmod>2026-11-30</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/embeds/sashiko-indigo-weave.html</loc><lastmod>2026-11-30</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/embeds/pinched-torus-caustics.html</loc><lastmod>2026-11-30</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/embeds/viscous-fingering-meniscus.html</loc><lastmod>2026-11-30</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/embeds/gyroid-caustic-lattice.html</loc><lastmod>2026-11-30</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/plugin.html</loc><lastmod>2026-11-30</lastmod><priority>0.9</priority></url>
   <url><loc>https://infinitedevices.org/buy.html</loc><lastmod>2026-11-30</lastmod><priority>0.9</priority></url>
   <url><loc>https://infinitedevices.org/releases.html</loc><lastmod>2026-11-30</lastmod><priority>0.7</priority></url>
@@ -576,6 +578,10 @@
   <url><loc>https://infinitedevices.org/library/gamelan-slendro-bronze-synth.html</loc><lastmod>2026-11-30</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/solari-relay-comb-fx.html</loc><lastmod>2026-11-30</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/micropolyphony-tape-bloom-fx.html</loc><lastmod>2026-11-30</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/spectralist-undertone-brass-synth.html</loc><lastmod>2026-11-30</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/ondes-palme-resonator-synth.html</loc><lastmod>2026-11-30</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/vowel-formant-filterbank-fx.html</loc><lastmod>2026-11-30</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/binaural-doppler-chorus-fx.html</loc><lastmod>2026-11-30</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/terrain-mandala.html</loc><lastmod>2026-11-30</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/glitch-feedback.html</loc><lastmod>2026-11-30</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/shifted-blend.html</loc><lastmod>2026-11-30</lastmod><priority>0.5</priority></url>
@@ -1194,6 +1200,12 @@
   <url><loc>https://infinitedevices.org/library/pinched-torus-cusp-3d.html</loc><lastmod>2026-11-30</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/sashiko-indigo-weave.html</loc><lastmod>2026-11-30</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/pinched-torus-caustics.html</loc><lastmod>2026-11-30</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/hypotrochoid-guilloche-rosette.html</loc><lastmod>2026-11-30</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/hele-shaw-viscous-fingers.html</loc><lastmod>2026-11-30</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/candela-hypar-cascaron-3d.html</loc><lastmod>2026-11-30</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/gyroid-tpms-lattice-3d.html</loc><lastmod>2026-11-30</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/viscous-fingering-meniscus.html</loc><lastmod>2026-11-30</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/gyroid-caustic-lattice.html</loc><lastmod>2026-11-30</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/nodes/</loc><lastmod>2026-11-30</lastmod><priority>0.8</priority></url>
   <url><loc>https://infinitedevices.org/nodes/3d-view.html</loc><lastmod>2026-11-30</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/nodes/add-noise.html</loc><lastmod>2026-11-30</lastmod><priority>0.5</priority></url>

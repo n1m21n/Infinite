@@ -895,6 +895,16 @@
       "slug": "pinched-torus-caustics",
       "title": "Pinched Torus Caustics",
       "description": "Topological pinched-torus light field with audio-reactive meridian ribs, spectral violet-teal-copper dispersion, and luminous cusp caustics."
+    },
+    {
+      "slug": "viscous-fingering-meniscus",
+      "title": "Viscous Fingering Meniscus",
+      "description": "Audio-reactive Saffman-Taylor viscous fingering fluid instability with pressure-gradient isochrones and iridescent meniscus rims."
+    },
+    {
+      "slug": "gyroid-caustic-lattice",
+      "title": "Gyroid Caustic Lattice",
+      "description": "Audio-reactive 3D raymarched triply periodic gyroid minimal surface with Gaussian curvature shading and internal caustic glow."
     }
   ]
 }

@@ -7270,6 +7270,161 @@
       ],
       "mood": "warm, drifting, diffused, micropolyphonic",
       "lead_pattern": "0...4...7...11.."
+    },
+    {
+      "id": "spectralist_undertone_brass",
+      "family": "ambient",
+      "bpm": [
+        68,
+        88
+      ],
+      "swing": 0.0,
+      "scale": [
+        0,
+        2,
+        3,
+        7,
+        8,
+        10
+      ],
+      "drums": {
+        "kick": "",
+        "snare": "",
+        "chat": "",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0.......7.......",
+      "fx": [
+        "Field Effect"
+      ],
+      "synth": [
+        "Analog"
+      ],
+      "ban": [
+        "Stutter"
+      ],
+      "mood": "brass, undertone, resonant, monumental",
+      "lead_pattern": "0...3...7...10.."
+    },
+    {
+      "id": "ondes_palme_resonator",
+      "family": "ambient",
+      "bpm": [
+        72,
+        96
+      ],
+      "swing": 0.04,
+      "scale": [
+        0,
+        2,
+        4,
+        6,
+        7,
+        9,
+        11
+      ],
+      "drums": {
+        "kick": "",
+        "snare": "",
+        "chat": "",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0.......6.......",
+      "fx": [
+        "Field Effect"
+      ],
+      "synth": [
+        "Analog"
+      ],
+      "ban": [
+        "Stutter"
+      ],
+      "mood": "glassy, shimmering, sympathetic, expressive",
+      "lead_pattern": "0..4..7..11.."
+    },
+    {
+      "id": "vowel_formant_filterbank",
+      "family": "experimental",
+      "bpm": [
+        90,
+        116
+      ],
+      "swing": 0.08,
+      "scale": [
+        0,
+        2,
+        5,
+        7,
+        10
+      ],
+      "drums": {
+        "kick": "",
+        "snare": "",
+        "chat": "",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0...5...7...10..",
+      "fx": [
+        "Field Effect"
+      ],
+      "synth": [
+        "Analog"
+      ],
+      "ban": [
+        "Stutter"
+      ],
+      "mood": "vocal, resonant, formant, morphing",
+      "lead_pattern": "0..2.5.7..10."
+    },
+    {
+      "id": "binaural_doppler_chorus",
+      "family": "ambient",
+      "bpm": [
+        78,
+        104
+      ],
+      "swing": 0.02,
+      "scale": [
+        0,
+        3,
+        5,
+        7,
+        10
+      ],
+      "drums": {
+        "kick": "",
+        "snare": "",
+        "chat": "",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0.......3.......",
+      "fx": [
+        "Field Effect"
+      ],
+      "synth": [
+        "Analog"
+      ],
+      "ban": [
+        "Stutter"
+      ],
+      "mood": "spatial, swirling, wide, liquid",
+      "lead_pattern": "0...3...5...10.."
     }
   ]
 }

@@ -4137,6 +4137,65 @@
       "refs": [
         "runs/2026-11-30_02/pinched_torus_topology.jpg"
       ]
+    },
+    {
+      "id": "hele_shaw_viscous_fingering",
+      "taxonomy": "new",
+      "name": "Hele-Shaw Viscous Fingering Instability",
+      "palette": [
+        "#14171C",
+        "#B7BCC0",
+        "#6B8E9B",
+        "#D9A86C"
+      ],
+      "sources": [
+        "Field Pixel",
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.35,
+      "pairs": [
+        "vowel_formant_filterbank"
+      ],
+      "refs": [
+        "runs/2026-11-30_08/hele_shaw_digitation.jpg"
+      ]
+    },
+    {
+      "id": "gyroid_minimal_surface",
+      "taxonomy": "new",
+      "name": "Gyroid Triply Periodic Minimal Surface",
+      "palette": [
+        "#151321",
+        "#EDEAE0",
+        "#2C7A4B",
+        "#B87A2A"
+      ],
+      "sources": [
+        "Sketch 3D",
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.3,
+      "pairs": [
+        "ondes_palme_resonator"
+      ],
+      "refs": [
+        "runs/2026-11-30_08/gyroid_curvature.png",
+        "runs/2026-11-30_08/gyroid_3dprint.jpg"
+      ]
     }
   ]
 }

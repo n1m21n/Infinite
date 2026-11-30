@@ -744,6 +744,14 @@
   "embeds/cathedral-stained-caustics.html": {
    "font-size": 2,
    "hex": 6
+  },
+  "embeds/viscous-fingering-meniscus.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/gyroid-caustic-lattice.html": {
+   "font-size": 2,
+   "hex": 6
   }
  },
  "embeds/cyberpunk-neon-rain-reflections.html": {
