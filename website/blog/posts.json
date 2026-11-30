@@ -1,5 +1,14 @@
 [
  {
+  "slug": "turn-any-sound-into-a-playable-synth-with-sampler",
+  "title": "Turn any sound into a playable synth in Infinite",
+  "description": "Load or record any everyday sound into Sampler, trim the start and end handles, enable loop, and play melodies with MIDI Notes or Note Sequencer.",
+  "date": "2026-12-01",
+  "updated": "2026-12-01",
+  "category": "creative",
+  "url": "https://infinitedevices.org/blog/turn-any-sound-into-a-playable-synth-with-sampler.html"
+ },
+ {
   "slug": "sidechain-bass-to-kick-drum-in-infinite",
   "title": "How to sidechain bass to a kick drum in Infinite",
   "description": "Learn how to sidechain a synth bass or pad to your kick drum in Infinite using Drum Sequencer, Analog, Dynamics, and Mixer with zero code.",
