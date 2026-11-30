@@ -22,7 +22,6 @@
   "src/app/graph/PatchLoad.cpp": 2,
   "src/app/graph/Wiring.cpp": 1,
   "src/app/panels/ArrangeSessionGrid.cpp": 2,
-  "src/app/panels/PerfPanel.cpp": 1,
   "src/app/ui/design/components/DeskParts.h": 1
  },
  "font_scales": {},
@@ -167,7 +166,6 @@
    "src/app/panels/LibraryPanels.cpp": 1,
    "src/app/panels/MixerPanel.cpp": 4,
    "src/app/panels/ModMatrixPanel.cpp": 1,
-   "src/app/panels/PerfPanel.cpp": 27,
    "src/app/panels/PianoRollPanel.cpp": 2,
    "src/app/panels/SettingsWindow.cpp": 3,
    "src/app/panels/TerminalDraw.cpp": 2,
@@ -194,7 +192,6 @@
    "src/app/panels/HistoryPanel.cpp": 1,
    "src/app/panels/LibraryPanels.cpp": 1,
    "src/app/panels/MixerPanel.cpp": 2,
-   "src/app/panels/PerfPanel.cpp": 5,
    "src/app/panels/PianoRollPanel.cpp": 3,
    "src/app/panels/SampleStudioPanel.cpp": 1,
    "src/app/panels/SettingsWindow.cpp": 3,

@@ -11,6 +11,8 @@
 #include "app/ui/design/components/MenuParts.h"
 #include "app/ui/design/components/FieldWell.h"
 #include "app/ui/design/components/StateRing.h"
+#include "app/ui/design/components/PerfParts.h"
+#include "app/ui/design/components/Surface.h"
 #include "app/ui/design/UiType.h"
 #include "app/ui/design/components/ModeBanner.h"
 #include "app/ui/design/components/ChipButton.h"
@@ -403,23 +405,17 @@ namespace app
       ImU32 themeTint = GetPerfElementColor(elem, dstNode, isLight);
       const float kCardR = tok::radius_container;
       const ImVec4 uiText = ImGui::GetStyleColorVec4(ImGuiCol_Text);
-      const ImU32 cardBg = isLight ? ImGui::GetColorU32(tok::V4(tok::perf_card_bg_shade))
-                                   : ImGui::GetColorU32(ImVec4(uiText.x, uiText.y, uiText.z, tok::perf_card_bg_y));
-      const ImU32 cardHair = isLight ? ImGui::GetColorU32(tok::V4(tok::perf_card_hair_shade_sm))
-                                     : ImGui::GetColorU32(tok::V4(tok::perf_card_hair_shade_lg));
 
-      // One recessed-well fill for every field-like control (NumBox, XY pad, step off, selector off, toggle off).
-      auto wellCol = [&](float a) { return ImGui::GetColorU32(ImVec4(uiText.x, uiText.y, uiText.z, a)); };
 
-      dl->AddRectFilled(cellPos, cardBR, cardBg, kCardR);
+      PerfParts::Card(dl, cellPos, cardBR, isLight);
       if (gPerfEditMode)
-         dl->AddRect(cellPos, cardBR, dstNode != nullptr ? themeTint : ImGui::GetColorU32(ImVec4(uiText.x, uiText.y, uiText.z, tok::perf_element_y_sm)), kCardR, 0, tok::perf_element_stroke);
+         PerfParts::EditEdge(dl, cellPos, cardBR, dstNode != nullptr ? &themeTint : nullptr);
       if (gPerfMidiLearnIdx == (int)elemIdx)
          StateRing::Draw(dl, cellPos, cardBR, StateRing::Kind::Learn, isLight, kCardR);
       else if (gPerfEditMode && gPerfSelection.count(elemIdx) > 0)
          StateRing::Draw(dl, cellPos, cardBR, StateRing::Kind::Select, isLight, kCardR);
       else
-         dl->AddRect(cellPos, cardBR, cardHair, kCardR, 0, tok::perf_line_stroke_md);
+         PerfParts::Hair(dl, cellPos, cardBR, isLight);
 
       // Title/Label Header
       std::string displayLabel = elem.label;
@@ -749,7 +745,7 @@ namespace app
          dl->PushClipRect(ImVec2(cellPos.x + tok::space_1, cellPos.y), ImVec2(cardBR.x - tok::space_1, cellPos.y + tok::perf_element_gap), true);
          {
             UiType::Scope ts(UiType::Size::Caption, UiType::Weight::Semibold);
-            dl->AddText(titlePos, textCol, displayLabel.c_str());
+            Surface::Text(dl, titlePos, textCol, displayLabel.c_str());
          }
          dl->PopClipRect();
       }
@@ -906,20 +902,7 @@ namespace app
             if (next != v) { v = next; sliderMoved = true; }
          }
          const float capX = left + toPos(v) * (right - left);
-         const ImU32 tickCol = wellCol(tok::perf_tick_col_well_alpha);
-         for (int i = 0; i <= 4; i++)
-         {
-            const float x = left + (float)i * tok::perf_x_ratio * (right - left);
-            dl->AddLine(ImVec2(x, cy - tok::space_3), ImVec2(x, cy - tok::perf_line_y_lg), tickCol, tok::perf_line_stroke_md);
-            dl->AddLine(ImVec2(x, cy + tok::perf_line_y_lg), ImVec2(x, cy + tok::space_3), tickCol, tok::perf_line_stroke_md);
-         }
-         dl->AddRectFilled(ImVec2(left - tok::space_1, cy - tok::space_0_75), ImVec2(right + tok::space_1, cy + tok::space_0_75), wellCol(tok::perf_element_well_col_alpha_sm), tok::perf_element_radius);
-         if (capX > left)
-            dl->AddRectFilled(ImVec2(left - tok::space_1, cy - tok::space_0_5), ImVec2(capX, cy + tok::space_0_5), fillCol, tok::radius_cell);
-         const ImVec2 cTL(capX - tok::space_1_5, cy - tok::perf_line_y_lg), cBR(capX + tok::space_1_5, cy + tok::perf_line_y_lg);
-         dl->AddRectFilled(cTL, cBR, isLight ? ImGui::GetColorU32(tok::V4(tok::perf_element_shade)) : wellCol(tok::perf_element_well_col_alpha_lg), tok::perf_element_radius);
-         dl->AddRect(cTL, cBR, wellCol(sActive ? tok::perf_element_well_col_alpha_xl : (sHover ? tok::perf_element_lg : tok::perf_element_sm)), tok::perf_element_radius);
-         dl->AddLine(ImVec2(capX, cy - tok::perf_line_y_sm), ImVec2(capX, cy + tok::perf_line_y_sm), wellCol(tok::perf_element_well_col_alpha_xxl), tok::perf_line_stroke_lg);
+         PerfParts::HSlider(dl, left, right, cy, capX, fillCol, isLight, sHover, sActive);
          if (sHover || sActive)
          {
             char valBuf[48];
@@ -1041,15 +1024,11 @@ namespace app
             valY = newY;
          }
 
-         dl->AddRectFilled(origin, padBR, wellCol(tok::perf_element_well_col_alpha_xxs), tok::radius_control);
-         dl->AddLine(ImVec2(origin.x + padSize * 0.5f, origin.y + tok::space_1), ImVec2(origin.x + padSize * 0.5f, padBR.y - tok::space_1), wellCol(tok::perf_element_well_col_alpha_xs));
-         dl->AddLine(ImVec2(origin.x + tok::space_1, origin.y + padSize * 0.5f), ImVec2(padBR.x - tok::space_1, origin.y + padSize * 0.5f), wellCol(tok::perf_element_well_col_alpha_xs));
 
          float normX = kpX.valueToPos ? kpX.valueToPos(valX, minX, maxX) : ((maxX > minX) ? std::clamp((valX - minX) / (maxX - minX), 0.0f, 1.0f) : 0.0f);
          float normY = kpY.valueToPos ? kpY.valueToPos(valY, minY, maxY) : ((maxY > minY) ? std::clamp((valY - minY) / (maxY - minY), 0.0f, 1.0f) : 0.0f);
          ImVec2 orbPos(origin.x + normX * padSize, origin.y + (1.0f - normY) * padSize);
-         dl->AddCircleFilled(orbPos, tok::perf_element_r, (themeTint & 0x00FFFFFF) | tok::perf_element_alpha);  // ui-audit-ok: mask (channel mask / bit packing, not a colour value)
-         dl->AddCircleFilled(orbPos, tok::perf_dot_r_lg, themeTint);
+         PerfParts::XYPad(dl, origin, padBR, orbPos, themeTint);
       }
       else if (elem.kind == 5) // Momentary Trigger / Bang (1x1)
       {
@@ -1168,21 +1147,7 @@ namespace app
          }
 
          float r = padSize * tok::perf_r_ratio;
-         ImU32 baseCol = wellCol(tok::perf_base_col_well_alpha);
-         dl->AddCircleFilled(center, r, baseCol, tok::perf_element_segments);
-
-         if (flash > 0.0f)
-         {
-            ImU32 flashCol = (themeTint & 0x00FFFFFF) | ((ImU32)(flash * (float)tok::alpha8_flash) << 24);
-            dl->AddCircleFilled(center, r * (tok::perf_element_inset_sm + tok::perf_element_scale_sm * flash), flashCol, tok::perf_element_segments);
-            dl->AddCircle(center, r + tok::perf_ring_r * (1.0f - flash), (themeTint & 0x00FFFFFF) | ((ImU32)(flash * tok::perf_element_scale_lg) << 24), tok::perf_element_segments, tok::perf_ring_stroke);
-         }
-         else
-         {
-            dl->AddCircleFilled(center, r * tok::perf_dot_r_sm, (themeTint & 0x00FFFFFF) | tok::perf_dot_alpha, tok::perf_element_segments);  // ui-audit-ok: mask (channel mask / bit packing, not a colour value)
-         }
-         if (hovered)
-            dl->AddCircle(center, r + tok::space_0_5, wellCol(tok::perf_element_well_col_alpha_md), tok::perf_element_segments, tok::perf_element_stroke);
+         PerfParts::Bang(dl, center, r, flash, themeTint, hovered);
       }
       else if (elem.kind == 6) // Digital Number Box (1x1)
       {
@@ -1198,7 +1163,7 @@ namespace app
          ImVec2 bTL(centerX, centerY);
          ImVec2 bBR(centerX + boxW, centerY + boxH);
 
-         dl->AddRectFilled(bTL, bBR, wellCol(tok::perf_element_well_col_alpha_xxs), tok::radius_control);
+         PerfParts::Field(dl, bTL, bBR);
 
          ImGui::SetCursorScreenPos(bTL);
          float v = dragSeed(val);
@@ -1386,14 +1351,7 @@ namespace app
             const bool isOn = (pattern & (1 << s)) != 0;
             const bool isCurrent = (s == playStep);
 
-            ImU32 stepBg = isOn
-               ? themeTint
-               : wellCol(tok::perf_base_col_well_alpha);
-
-            dl->AddRectFilled(sTL, sBR, stepBg, tok::radius_control);
-
-            if (isCurrent && Transport::Instance().IsPlaying())
-               dl->AddRectFilled(ImVec2(sx + tok::space_0_5, sBR.y + tok::space_0_75), ImVec2(sx + stepW - tok::space_0_5, sBR.y + tok::space_1_25), wellCol(tok::perf_element_well_col_alpha_xxxl), 1.0f);
+            PerfParts::Step(dl, sTL, sBR, isOn, isCurrent && Transport::Instance().IsPlaying(), themeTint);
          }
       }
 
@@ -1424,14 +1382,12 @@ namespace app
          if (anyTarget && allBypassed)
          {
             const ImVec2 bodyTL(cellPos.x, cellPos.y + tok::perf_element_gap);
-            dl->AddRectFilled(bodyTL, cardBR, isLight ? tok::Base(tok::col::ink_white, tok::perf_fill_alpha_sm) : tok::Base(tok::col::edge_deep, tok::perf_fill_alpha_lg),
-                              kCardR, ImDrawFlags_RoundCornersBottom);
+            PerfParts::BypassVeil(dl, bodyTL, cardBR, isLight);
             const char* tag = "bypassed";
             const ImVec2 tagSize = ImGui::CalcTextSize(tag);
             const ImVec2 tagTL(cardBR.x - tagSize.x - tok::space_2_5, cellPos.y + tok::space_0_5);
             const ImVec2 tagBR(cardBR.x - tok::space_1, cellPos.y + tok::space_0_5 + tagSize.y);
-            dl->AddRectFilled(ImVec2(tagTL.x - tok::space_0_75, tagTL.y), tagBR, cardBg, tok::perf_element_radius);
-            dl->AddText(tagTL, isLight ? tok::Base(tok::col::text_warn_deep_fixed) : tok::Base(tok::col::text_modulation_pale), tag);
+            PerfParts::BypassTag(dl, ImVec2(tagTL.x - tok::space_0_75, tagTL.y), tagBR, tagTL, isLight, tag);
             if (ImGui::IsMouseHoveringRect(ImVec2(tagTL.x - tok::space_0_75, tagTL.y), tagBR))
                Tip::Show("%s", T("This node is bypassed - the control still stores its value, which applies when the node is back in the chain"));
          }
@@ -2093,14 +2049,12 @@ namespace app
          // A slim status strip: what is being learned, what to do, and Cancel as a chip. One text size throughout.
          const auto& elem = gPerfElements[gPerfMidiLearnIdx];
          const bool isLightT = CategoryColors::IsThemeLight();
-         const ImVec4 uiTxt = ImGui::GetStyleColorVec4(ImGuiCol_Text);
          const float stripH = tok::perf_strip_h;
          const ImVec2 sp = ImGui::GetCursorScreenPos();
          const float stripW = Ui::AvailW();
          ImDrawList* sdl = ImGui::GetWindowDrawList();
          // Same recessed well as the Library list: neutral, no accent colour.
-         sdl->AddRectFilled(sp, ImVec2(sp.x + stripW, sp.y + stripH), ImGui::GetColorU32(tok::V4(tok::perf_shade_rgbaf, isLightT ? tok::perf_panel_content_col_4_alpha : tok::perf_alpha)), tok::radius_container);
-         sdl->AddRect(sp, ImVec2(sp.x + stripW, sp.y + stripH), ImGui::GetColorU32(tok::V4(tok::perf_shade_pairf, isLightT)), tok::radius_container);
+         PerfParts::ListenStrip(sdl, sp, ImVec2(sp.x + stripW, sp.y + stripH), isLightT);
          const float cy = sp.y + stripH * 0.5f;
          const std::string axisStr = (gPerfMidiLearnAxis == 1) ? " \xC2\xB7 Y axis" : (elem.kind == 4 ? " \xC2\xB7 X axis" : "");
          const bool pad = (elem.kind == 3 || elem.kind == 5 || elem.kind == 7);
@@ -2111,11 +2065,11 @@ namespace app
          float tx = sp.x + tok::space_3;
          {
             UiType::Scope ts(UiType::Size::Body, UiType::Weight::Semibold);
-            sdl->AddText(ImVec2(tx, std::round(cy - ImGui::GetFontSize() * 0.5f)), ImGui::GetColorU32(ImVec4(uiTxt.x, uiTxt.y, uiTxt.z, tok::perf_y_md)), head.c_str());
+            PerfParts::ListenText(sdl, tx, cy, tok::perf_y_md, head.c_str());
             tx += ImGui::CalcTextSize(head.c_str()).x + tok::space_2;
             if (!target.empty())
             {
-               sdl->AddText(ImVec2(tx, std::round(cy - ImGui::GetFontSize() * 0.5f)), ImGui::GetColorU32(ImVec4(uiTxt.x, uiTxt.y, uiTxt.z, tok::perf_y_lg)), target.c_str());
+               PerfParts::ListenText(sdl, tx, cy, tok::perf_y_lg, target.c_str());
                tx += ImGui::CalcTextSize(target.c_str()).x;
             }
             tx += tok::space_3;
@@ -2124,7 +2078,7 @@ namespace app
             UiType::Scope ts(UiType::Size::Body);
             const float room = sp.x + stripW - tok::perf_room_span - tx;
             if (ImGui::CalcTextSize(hint).x <= room)
-               sdl->AddText(ImVec2(tx, std::round(cy - ImGui::GetFontSize() * 0.5f)), ImGui::GetColorU32(ImVec4(uiTxt.x, uiTxt.y, uiTxt.z, tok::perf_y_sm)), hint);
+               PerfParts::ListenText(sdl, tx, cy, tok::perf_y_sm, hint);
          }
          ImGui::SetCursorScreenPos(ImVec2(sp.x + stripW - tok::perf_panel_content_span, sp.y + (stripH - ChipButton::Height()) * 0.5f));
          if (ChipButton::Draw(L("Cancel##cancelmidilearn"), false, ChipButton::Height(), tok::perf_cancel_bottom))

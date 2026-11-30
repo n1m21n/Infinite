@@ -13,7 +13,7 @@ Rule: one job, one kit part, one look. Done = the ratchet's stored counts reach 
 | B2 | Style colour pushes (text tone etc. → `Ui::PushTextTone`) | 79 | 56 | 0 |
 | B2 | Style var pushes (pads, gaps, border → `Ui::Push*`) | 69 | 16 | 0 |
 | B2 | Local helper definitions | 26 | 20 | 0 |
-| B3 | Hand shapes / hand text: tag content vs chrome | 443 / 138 | 129 / 55 (297 content regions) | chrome 0 |
+| B3 | Hand shapes / hand text: tag content vs chrome | 443 / 138 | 102 / 50 (297 content regions) | chrome 0 |
 | B4 | Disabled look, one menu order, one key table | 153 disabled | 153 | 0, goldens adopted |
 
 ## B1 duplicate map (one job → one part)
@@ -61,5 +61,8 @@ Allowed exceptions: the debug-only Style Editor (`StageFloating.cpp`, `#ifndef N
   `tools/design/drop_tokens.py`.
 - Left in MixerPanel: 6 calls in the insert-chip code (`DrawInserts`, `DrawInsertChip`), unused since the desk look.
   Delete or bring back: owner's call.
-- Next: PerfPanel 32, View2DLayers 25, ArrangeSessionGrid 19, ArrangePanel 16.
+- PerfPanel 32 -> 0: the card, its edges, the horizontal slider, XY pad, bang, step pads, bypassed veil and tag,
+  and the MIDI-learn strip draw through new `PerfParts` (same tokens, same look); the title goes through
+  `Surface::Text`. Values, hit areas and undo stay in the panel.
+- Next: View2DLayers 25, ArrangeSessionGrid 19, ArrangePanel 16, StageNodeBodies 11.
 
