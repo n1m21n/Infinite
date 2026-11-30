@@ -21,7 +21,6 @@
   "src/app/bodies/AudioBodyKit.cpp": 1,
   "src/app/graph/PatchLoad.cpp": 2,
   "src/app/graph/Wiring.cpp": 1,
-  "src/app/panels/ArrangeSessionGrid.cpp": 2,
   "src/app/ui/design/components/DeskParts.h": 1
  },
  "font_scales": {},
@@ -155,7 +154,6 @@
    "src/app/frame/StagePopupsB.cpp": 2,
    "src/app/frame/StageSidePanels.cpp": 1,
    "src/app/panels/ArrangePanel.cpp": 12,
-   "src/app/panels/ArrangeSessionGrid.cpp": 13,
    "src/app/panels/CliSetupSection.cpp": 3,
    "src/app/panels/CookOverlay.cpp": 1,
    "src/app/panels/CurveEditorPanel.cpp": 2,
@@ -184,7 +182,6 @@
    "src/app/frame/StageSidePanels.cpp": 2,
    "src/app/frame/StageTestsB.cpp": 1,
    "src/app/panels/ArrangePanel.cpp": 4,
-   "src/app/panels/ArrangeSessionGrid.cpp": 6,
    "src/app/panels/CookOverlay.cpp": 1,
    "src/app/panels/CurveEditorPanel.cpp": 1,
    "src/app/panels/DrumPanel.cpp": 2,

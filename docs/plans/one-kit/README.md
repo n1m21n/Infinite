@@ -13,7 +13,7 @@ Rule: one job, one kit part, one look. Done = the ratchet's stored counts reach 
 | B2 | Style colour pushes (text tone etc. → `Ui::PushTextTone`) | 79 | 56 | 0 |
 | B2 | Style var pushes (pads, gaps, border → `Ui::Push*`) | 69 | 16 | 0 |
 | B2 | Local helper definitions | 26 | 20 | 0 |
-| B3 | Hand shapes / hand text: tag content vs chrome | 443 / 138 | 78 / 49 (297 content regions) | chrome 0 |
+| B3 | Hand shapes / hand text: tag content vs chrome | 443 / 138 | 65 / 43 (297 content regions) | chrome 0 |
 | B4 | Disabled look, one menu order, one key table | 153 disabled | 153 | 0, goldens adopted |
 
 ## B1 duplicate map (one job → one part)
@@ -67,5 +67,8 @@ Allowed exceptions: the debug-only Style Editor (`StageFloating.cpp`, `#ifndef N
 - View2DLayers 25 -> 0: layer-row chrome (selection fill, colour label, disclosure, clip arrow, thumb rings, mask
   well and off-cross), the tool-section hairline and the align / distribute marks moved to new `LayerParts`.
   The option bar's commit / cancel marks are now the Check / Close glyphs instead of drawn strokes; 6 tokens dropped.
-- Next: ArrangeSessionGrid 19, ArrangePanel 16, StageNodeBodies 11.
+- ArrangeSessionGrid 19 -> 0: tiles, selected / playing marks, progress ring, stop square, drop line / cell and
+  the grid hairlines moved to new `SessionParts`; labels through `Surface::Text`. The 1 px drop lines now use
+  tokens instead of size literals (2 fewer).
+- Next: ArrangePanel 16, StageNodeBodies 11, SettingsWindow 6.
 
