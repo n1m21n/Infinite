@@ -1121,6 +1121,10 @@ def apply_propose_calls(
             if not raw_type:
                 raise ValueError("add requires params.type or params.typeName")
             type_name = raw_type if raw_type in schema else _SCHEMA_LOWER.get(raw_type.lower(), raw_type)
+            if type_name not in schema:
+                # The app's loose match (Rpc.cpp agentargs::ResolveType): case, spaces, `_` and `-` ignored.
+                sq = re.sub(r"[\s_-]", "", raw_type.lower())
+                type_name = next((t for t in schema if re.sub(r"[\s_-]", "", t.lower()) == sq), type_name)
             cat = params.get("category") or schema.get(type_name, {}).get("category", "")
             if not cat:
                 raise ValueError(f"Unknown category for node type {raw_type!r}")

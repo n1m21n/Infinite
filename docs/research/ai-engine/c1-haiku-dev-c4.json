@@ -1,0 +1,631 @@
+{
+ "arm": "haiku",
+ "split": "dev",
+ "bench": "bench_v3@c111a8fc",
+ "bin": "/Users/namansoni/Infinite/repo/build-dev/Infinite.app/Contents/MacOS/Infinite",
+ "engine": "python",
+ "context": true,
+ "replay": null,
+ "n": 39,
+ "pass": 30,
+ "pass_rate": 0.7692,
+ "compiled_rate": 0.8718,
+ "close_mean": 0.8385,
+ "cost_usd": 0.0407,
+ "by_kind": {
+  "field-synth": [
+   1,
+   2
+  ],
+  "field-effect": [
+   1,
+   1
+  ],
+  "field-notes": [
+   1,
+   1
+  ],
+  "equation": [
+   2,
+   4
+  ],
+  "field-pixel": [
+   3,
+   3
+  ],
+  "sketch": [
+   0,
+   3
+  ],
+  "formula": [
+   1,
+   2
+  ],
+  "sketch3d": [
+   1,
+   1
+  ],
+  "field-primitive": [
+   2,
+   2
+  ],
+  "field-modifier": [
+   5,
+   5
+  ],
+  "inf": [
+   1,
+   3
+  ],
+  "propose": [
+   12,
+   12
+  ]
+ },
+ "rows": [
+  {
+   "id": "v3_snd_03",
+   "kind": "field-synth",
+   "level": "L1",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 0.8607,
+   "ms": 8069,
+   "cost_usd": 0.00026377,
+   "tokens_out": 93,
+   "errors": [],
+   "answer": "param float width = 0.5 [0.1, 0.9]\nparam float gain = 0.35 [0, 1]\nstate float ph = 0\nph = (ph + freq / sr) % 1.0\nout = (if(ph < width, 1.0, -1.0)) * gate * gain\n"
+  },
+  {
+   "id": "v3_snd_07",
+   "kind": "field-synth",
+   "level": "L1",
+   "source": "docs",
+   "pass": false,
+   "compiled": true,
+   "close": 0.91,
+   "ms": 9532,
+   "cost_usd": 0.00028864,
+   "tokens_out": 143,
+   "errors": [
+    "rms_range: -23.4 dBFS not in [-40, -25]"
+   ],
+   "answer": "param float gain = 0.12 [0, 1]\nparam float cutoff = 2400 [100, 8000]\nstate float ph = 0\nstate float lp = 0\nph = (ph + freq / sr) % 1.0\nsaw = 2.0 * ph - 1.0\na = 1.0 - exp(-6.283185 * cutoff / sr)\nlp = lp + a * (saw - lp)\nout = lp * gate * gain\n"
+  },
+  {
+   "id": "v3_fx_02",
+   "kind": "field-effect",
+   "level": "L1",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 1.0,
+   "ms": 9406,
+   "cost_usd": 0.00035977000000000003,
+   "tokens_out": 287,
+   "errors": [],
+   "answer": "param float cutoff = 600 [100, 8000]\nstate float z = 0\nstate float k = 0\nk = 1.0 - exp(-6.283185 * cutoff / sr)\nz = z + k * (in - z)\nout = z\n"
+  },
+  {
+   "id": "v3_nt_05",
+   "kind": "field-notes",
+   "level": "L2",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 0.8477,
+   "ms": 11187,
+   "cost_usd": 0.0007687099999999999,
+   "tokens_out": 1104,
+   "errors": [],
+   "answer": "param float hits = 3 [1, 8]\nstate float step = 0\nif (tick(1/16) > 0.5) {\n  k = floor(hits + 0.5)\n  s = step % 8\n  onset = floor((s + 1) * k / 8) - floor(s * k / 8)\n  if (onset > 0.5) { note(deg(0), 0.85, 1/16) }\n  step = step + 1\n}\n"
+  },
+  {
+   "id": "v3_eq_01",
+   "kind": "equation",
+   "level": "L0",
+   "source": "docs",
+   "pass": false,
+   "compiled": true,
+   "close": 1.0,
+   "ms": 7718,
+   "cost_usd": 0.00101901,
+   "tokens_out": 30,
+   "errors": [
+    "contains_any violated: none of ['abs', 'asin', 'acos']"
+   ],
+   "answer": "if(x < 0.5, 4 * x - 1, 3 - 4 * x)\n"
+  },
+  {
+   "id": "v3_eq_02",
+   "kind": "equation",
+   "level": "L0",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 1.0,
+   "ms": 7009,
+   "cost_usd": 0.00100981,
+   "tokens_out": 14,
+   "errors": [],
+   "answer": "if(x < a, 1, -1)\n"
+  },
+  {
+   "id": "v3_eq_05",
+   "kind": "equation",
+   "level": "L1",
+   "source": "docs",
+   "pass": false,
+   "compiled": false,
+   "close": 0.0,
+   "ms": 7581,
+   "cost_usd": 0.0010418099999999998,
+   "tokens_out": 70,
+   "errors": [
+    "Equation Synth node 2: its formula does not compile: unknown function 'fract'"
+   ],
+   "answer": "x = fract(x) * 0 + x\nWait, that's not valid. Here is the answer:\n\nsin(2*pi*x) + a*sin(6*pi*x) + b*sin(10*pi*x)\n"
+  },
+  {
+   "id": "v3_eq_06",
+   "kind": "equation",
+   "level": "L2",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 1.0,
+   "ms": 7027,
+   "cost_usd": 0.00102441,
+   "tokens_out": 32,
+   "errors": [],
+   "answer": "sin(6.283185 * x) * (1 - a) + (2 * x - 1) * a\n"
+  },
+  {
+   "id": "v3_px_02",
+   "kind": "field-pixel",
+   "level": "L0",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 0.937,
+   "ms": 7210,
+   "cost_usd": 0.00105317,
+   "tokens_out": 80,
+   "errors": [],
+   "answer": "p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5)\ng = smoothstep(0.0, 1.0, uv.y)\ncol = mix(vec3(0.0), vec3(1.0), g)\n"
+  },
+  {
+   "id": "v3_px_05",
+   "kind": "field-pixel",
+   "level": "L1",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 0.5915,
+   "ms": 8309,
+   "cost_usd": 0.0012055700000000002,
+   "tokens_out": 382,
+   "errors": [],
+   "answer": "col = mix(vec3(0.1, 0.9, 0.2), vec3(0, 0, 0), smoothstep(0.48, 0.52, fract(uv.x * 8)))\n"
+  },
+  {
+   "id": "v3_px_09",
+   "kind": "field-pixel",
+   "level": "L2",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 1.0,
+   "ms": 10629,
+   "cost_usd": 0.0014074699999999999,
+   "tokens_out": 779,
+   "errors": [],
+   "answer": "param float hue = 0.0 [0, 1]\nh = fract(hue) * 6\nr = clamp(abs(h - 3) - 1, 0, 1)\ng = clamp(2 - abs(h - 2), 0, 1)\nb = clamp(2 - abs(h - 4), 0, 1)\ncol = vec3(r, g, b)\n"
+  },
+  {
+   "id": "v3_sk_01",
+   "kind": "sketch",
+   "level": "L0",
+   "source": "docs",
+   "pass": false,
+   "compiled": false,
+   "close": 0.0,
+   "ms": 7357,
+   "cost_usd": 0.0010907700000000002,
+   "tokens_out": 134,
+   "errors": [
+    "Sketch node 1: its script does not compile: line 2: SyntaxError: expecting ';'"
+   ],
+   "answer": "Kind: sketch\nAsk: Black background with one big yellow square in the middle.\n\n\nfunction draw(t) {\n  background(0.0);\n  noStroke();\n  fill(1.0, 0.85, 0.0);\n  push();\n  translate(width / 2, height / 2);\n  rect(-width * 0.25, -width * 0.25, width * 0.5, width * 0.5);\n  pop();\n}\n"
+  },
+  {
+   "id": "v3_sk_04",
+   "kind": "sketch",
+   "level": "L1",
+   "source": "docs",
+   "pass": false,
+   "compiled": true,
+   "close": 0.8998,
+   "ms": 7153,
+   "cost_usd": 0.00107067,
+   "tokens_out": 93,
+   "errors": [
+    "hue_range: picture has no colour (coloured 0.016)"
+   ],
+   "answer": "function draw(t) {\n  background(0.05);\n  noStroke();\n  fill(0.2, 0.9, 0.3);\n  let x = ((t * 0.15) % 1.2 - 0.1) * width;\n  circle(x, height / 2, height * 0.3);\n}\n"
+  },
+  {
+   "id": "v3_sk_05",
+   "kind": "sketch",
+   "level": "L1",
+   "source": "docs",
+   "pass": false,
+   "compiled": true,
+   "close": 0.8417,
+   "ms": 7840,
+   "cost_usd": 0.0011307700000000001,
+   "tokens_out": 214,
+   "errors": [
+    "coverage_range: 0.118 not in [0.15, 0.5]"
+   ],
+   "answer": "function draw(t) {\n  background(0.05);\n  noStroke();\n  fill(0.1, 0.3, 1);\n  let n = 5;\n  let m = min(width, height);\n  let s = m * 0.6;\n  let r = s / n * 0.3;\n  let gap = s / n;\n  let x0 = (width - s) / 2 + gap / 2;\n  let y0 = (height - s) / 2 + gap / 2;\n  for (let i = 0; i < n; i++) {\n    for (let j = 0; j < n; j++) {\n      circle(x0 + i * gap, y0 + j * gap, r * 2);\n    }\n  }\n}\n"
+  },
+  {
+   "id": "v3_fm_02",
+   "kind": "formula",
+   "level": "L1",
+   "source": "docs",
+   "pass": false,
+   "compiled": false,
+   "close": 0.0,
+   "ms": 7733,
+   "cost_usd": 0.00025749,
+   "tokens_out": 83,
+   "errors": [
+    "Formula node 1: its formula does not compile: shader error: ERROR: 0:21: 'Formula' : syntax error: syntax error"
+   ],
+   "answer": "Source Formula\nfloat d = abs(length(p) - 0.35) - 0.004;\nfloat m = 1.0 - smoothstep(0.0, 0.006, d);\nvec3 col = vec3(m);\nreturn vec4(col, 1.0);\n"
+  },
+  {
+   "id": "v3_fm_07",
+   "kind": "formula",
+   "level": "L2",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 0.9193,
+   "ms": 8743,
+   "cost_usd": 0.00043655,
+   "tokens_out": 441,
+   "errors": [],
+   "answer": "float g = smoothstep(0.0, 1.0, uv.y);\nvec3 col = vec3(0.0, 1.0, 0.2) * g;\nreturn vec4(col, 1.0);\n"
+  },
+  {
+   "id": "v3_s3_06",
+   "kind": "sketch3d",
+   "level": "L1",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 0.9699,
+   "ms": 7385,
+   "cost_usd": 0.00104891,
+   "tokens_out": 69,
+   "errors": [],
+   "answer": "function draw(t) {\n  push();\n  translate(0, 0, 0);\n  fill(0.5, 0.1, 0.8);\n  cylinder(0.5, 1, 32);\n  pop();\n}\n"
+  },
+  {
+   "id": "v3_pr_03",
+   "kind": "field-primitive",
+   "level": "L1",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 0.992,
+   "ms": 8109,
+   "cost_usd": 0.00115851,
+   "tokens_out": 283,
+   "errors": [],
+   "answer": "a = uv.x * 6.283185\ny = (uv.y - 0.5) * 1.5\nP = vec3(0.6 * cos(a), y, 0.6 * sin(a))\nN = normalize(vec3(cos(a), 0, sin(a)))\nCd = vec3(0.1, 0.3, 1.0)\n"
+  },
+  {
+   "id": "v3_pr_07",
+   "kind": "field-primitive",
+   "level": "L2",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 0.9864,
+   "ms": 9250,
+   "cost_usd": 0.0012453100000000001,
+   "tokens_out": 457,
+   "errors": [],
+   "answer": "a = uv.x * 6.283185\nb = uv.y * 3.141593\nP = vec3(sin(b) * cos(a), cos(b), sin(b) * sin(a))\nN = normalize(P)\nh = (P.y + 1.0) * 0.5\nCd = vec3(h, h, 1.0)\n"
+  },
+  {
+   "id": "v3_md_01",
+   "kind": "field-modifier",
+   "level": "L0",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 0.9916,
+   "ms": 7731,
+   "cost_usd": 0.0010379100000000002,
+   "tokens_out": 25,
+   "errors": [],
+   "answer": "P.y += 0\nCd = vec3(1, 0, 0)\n"
+  },
+  {
+   "id": "v3_md_03",
+   "kind": "field-modifier",
+   "level": "L0",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 1.0,
+   "ms": 7178,
+   "cost_usd": 0.0010321100000000001,
+   "tokens_out": 11,
+   "errors": [],
+   "answer": "P.y *= 0.25\n"
+  },
+  {
+   "id": "v3_md_05",
+   "kind": "field-modifier",
+   "level": "L1",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 0.9969,
+   "ms": 8059,
+   "cost_usd": 0.00111151,
+   "tokens_out": 165,
+   "errors": [],
+   "answer": "h = clamp(P.y * 0.5 + 0.5, 0, 1)\nCd = mix(vec3(0.05, 0.05, 0.1), vec3(1, 0.9, 0.2), h)\n"
+  },
+  {
+   "id": "v3_md_07",
+   "kind": "field-modifier",
+   "level": "L2",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 0.9832,
+   "ms": 8736,
+   "cost_usd": 0.00121101,
+   "tokens_out": 360,
+   "errors": [],
+   "answer": "d = sqrt(P.x * P.x + P.z * P.z)\nP.y += 0.15 * sin(d * 10 - t * 3)\nh = clamp(P.y * 0.5 + 0.5, 0, 1)\nCd = mix(vec3(0.1, 0.1, 0.2), vec3(0.3, 0.8, 1), h)\n"
+  },
+  {
+   "id": "v3_md_09",
+   "kind": "field-modifier",
+   "level": "L2",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 0.9992,
+   "ms": 9239,
+   "cost_usd": 0.00122671,
+   "tokens_out": 399,
+   "errors": [],
+   "answer": "Cd = mix(vec3(0.1, 0.4, 1.0), vec3(1.0, 0.5, 0.1), clamp(P.x * 50 + 0.5, 0, 1))\n"
+  },
+  {
+   "id": "v3_inf_02",
+   "kind": "inf",
+   "level": "L0",
+   "source": "docs",
+   "pass": false,
+   "compiled": false,
+   "close": 0.0,
+   "ms": 8389,
+   "cost_usd": 0.00115431,
+   "tokens_out": 133,
+   "errors": [
+    "Audio Out slot 0 takes audio, but the line is 'cable'"
+   ],
+   "answer": "infinite-patch 1\nnode 1 Synths Oscillator\n  id osc\nend\nnode 2 Modulators Random\n  id rnd\n  f rate 2\n  f low 48\n  f high 72\n  i rateMode 1\nend\nnode 3 Utility Audio Out\n  id out\nend\nmod osc frequency rnd 0 1 1 0\ncable out 0 osc\naud out 0 osc\n"
+  },
+  {
+   "id": "v3_inf_06",
+   "kind": "inf",
+   "level": "L1",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 1.0,
+   "ms": 7265,
+   "cost_usd": 0.00112641,
+   "tokens_out": 92,
+   "errors": [],
+   "answer": "infinite-patch 1\nnode 1 Source Noise\n  id noise\nend\nnode 2 Effects pixelate\n  id pix\n  f uBlockSize 24\nend\nnode 3 Utility Output\n  id out\nend\ncable pix 0 noise\ncable out 0 pix\n"
+  },
+  {
+   "id": "v3_inf_10",
+   "kind": "inf",
+   "level": "L2",
+   "source": "docs",
+   "pass": false,
+   "compiled": false,
+   "close": 0.0,
+   "ms": 9048,
+   "cost_usd": 0.00132551,
+   "tokens_out": 483,
+   "errors": [
+    "'Square' is not an option of shapeType"
+   ],
+   "answer": "infinite-patch 1\nnode 1 Source Noise\n  id noise\nend\nnode 2 Source Shape\n  id square\n  i shapeType Square\n  c fillColor 1 0 0\nend\nnode 3 Compositing Blend\n  id blend\n  f mix 0.5\nend\nnode 4 Utility Output\n  id out\nend\ncable blend 0 noise\ncable blend 1 square\ncable out 0 blend\n"
+  },
+  {
+   "id": "v3_pp_02",
+   "kind": "propose",
+   "level": "L0",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 1.0,
+   "ms": 7144,
+   "cost_usd": 0.00112991,
+   "tokens_out": 37,
+   "errors": [],
+   "answer": "[{\"method\": \"set\", \"params\": {\"node\": \"shape\", \"key\": \"size\", \"value\": 0.7}}]\n"
+  },
+  {
+   "id": "v3_pp_03",
+   "kind": "propose",
+   "level": "L1",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 1.0,
+   "ms": 7960,
+   "cost_usd": 0.0011810100000000001,
+   "tokens_out": 108,
+   "errors": [],
+   "answer": "[{\"method\": \"add\", \"params\": {\"type\": \"gaussianblur\", \"id\": \"blur\"}},\n {\"method\": \"connect\", \"params\": {\"src\": \"shape\", \"dst\": \"blur\", \"slot\": 0}},\n {\"method\": \"connect\", \"params\": {\"src\": \"blur\", \"dst\": \"out\", \"slot\": 0}}]\n"
+  },
+  {
+   "id": "v3_pp_06",
+   "kind": "propose",
+   "level": "L1",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 1.0,
+   "ms": 7766,
+   "cost_usd": 0.0011424100000000002,
+   "tokens_out": 38,
+   "errors": [],
+   "answer": "[{\"method\": \"set\", \"params\": {\"node\": \"osc\", \"key\": \"volume\", \"value\": 0.2}}]\n"
+  },
+  {
+   "id": "v3_pp_08",
+   "kind": "propose",
+   "level": "L2",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 1.0,
+   "ms": 8222,
+   "cost_usd": 0.00126051,
+   "tokens_out": 199,
+   "errors": [],
+   "answer": "[{\"method\": \"add\", \"params\": {\"type\": \"delay\", \"id\": \"delay\"}}, {\"method\": \"add\", \"params\": {\"type\": \"reverb\", \"id\": \"rev\"}}, {\"method\": \"disconnect\", \"params\": {\"dst\": \"spk\", \"slot\": 0}}, {\"method\": \"connect\", \"params\": {\"src\": \"osc\", \"dst\": \"delay\", \"slot\": 0}}, {\"method\": \"connect\", \"params\": {\"src\": \"delay\", \"dst\": \"rev\", \"slot\": 0}}, {\"method\": \"connect\", \"params\": {\"src\": \"rev\", \"dst\": \"spk\", \"slot\": 0}}]\n"
+  },
+  {
+   "id": "v3_pp_10",
+   "kind": "propose",
+   "level": "L2",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 1.0,
+   "ms": 7741,
+   "cost_usd": 0.00119801,
+   "tokens_out": 132,
+   "errors": [],
+   "answer": "[{\"method\": \"add\", \"params\": {\"type\": \"invert\", \"id\": \"inv\"}}, {\"method\": \"disconnect\", \"params\": {\"dst\": \"out\", \"slot\": 0}}, {\"method\": \"connect\", \"params\": {\"src\": \"blur\", \"dst\": \"inv\", \"slot\": 0}}, {\"method\": \"connect\", \"params\": {\"src\": \"inv\", \"dst\": \"out\", \"slot\": 0}}]\n"
+  },
+  {
+   "id": "v3_re_04",
+   "kind": "propose",
+   "level": "L2",
+   "source": "owner:nov15",
+   "pass": true,
+   "compiled": true,
+   "close": 1.0,
+   "ms": 8540,
+   "cost_usd": 0.0013479100000000001,
+   "tokens_out": 327,
+   "errors": [],
+   "answer": "[{\"method\": \"disconnect\", \"params\": {\"dst\": \"glow\", \"slot\": 0}},\n {\"method\": \"connect\", \"params\": {\"src\": \"th\", \"dst\": \"glow\", \"slot\": 0}},\n {\"method\": \"remove\", \"params\": {\"node\": \"inv\"}}]\n"
+  },
+  {
+   "id": "v3_re_05",
+   "kind": "propose",
+   "level": "L0",
+   "source": "owner:nov15",
+   "pass": true,
+   "compiled": true,
+   "close": 1.0,
+   "ms": 7851,
+   "cost_usd": 0.00117321,
+   "tokens_out": 38,
+   "errors": [],
+   "answer": "[{\"method\": \"set\", \"params\": {\"node\": \"dith\", \"key\": \"uLevels\", \"value\": 2}}]\n"
+  },
+  {
+   "id": "v3_re_06",
+   "kind": "propose",
+   "level": "L1",
+   "source": "owner:nov15",
+   "pass": true,
+   "compiled": true,
+   "close": 1.0,
+   "ms": 7346,
+   "cost_usd": 0.0011772100000000001,
+   "tokens_out": 38,
+   "errors": [],
+   "answer": "[{\"method\": \"set\", \"params\": {\"node\": \"lens\", \"key\": \"uChroma\", \"value\": 0}}]\n"
+  },
+  {
+   "id": "v3_re_07",
+   "kind": "propose",
+   "level": "L1",
+   "source": "owner:nov15",
+   "pass": true,
+   "compiled": true,
+   "close": 0.9753,
+   "ms": 8629,
+   "cost_usd": 0.0012447100000000002,
+   "tokens_out": 185,
+   "errors": [],
+   "answer": "[{\"method\": \"set\", \"params\": {\"node\": \"flower\", \"key\": \"fillColor\", \"value\": [1.0, 0.0, 0.0]}}]\n"
+  },
+  {
+   "id": "v3_re_14",
+   "kind": "propose",
+   "level": "L1",
+   "source": "owner:nov7",
+   "pass": true,
+   "compiled": true,
+   "close": 1.0,
+   "ms": 7661,
+   "cost_usd": 0.00122761,
+   "tokens_out": 36,
+   "errors": [],
+   "answer": "[{\"method\": \"set\", \"params\": {\"node\": \"filt\", \"key\": \"chance\", \"value\": 100}}]\n"
+  },
+  {
+   "id": "v3_re_16",
+   "kind": "propose",
+   "level": "L2",
+   "source": "owner:nov7",
+   "pass": true,
+   "compiled": true,
+   "close": 1.0,
+   "ms": 8480,
+   "cost_usd": 0.00129681,
+   "tokens_out": 134,
+   "errors": [],
+   "answer": "[{\"method\": \"add\", \"params\": {\"type\": \"chorus\", \"id\": \"chor\"}}, {\"method\": \"disconnect\", \"params\": {\"dst\": \"verb\", \"slot\": 0}}, {\"method\": \"connect\", \"params\": {\"src\": \"str\", \"dst\": \"chor\", \"slot\": 0}}, {\"method\": \"connect\", \"params\": {\"src\": \"chor\", \"dst\": \"verb\", \"slot\": 0}}]\n"
+  },
+  {
+   "id": "v3_re_17",
+   "kind": "propose",
+   "level": "L0",
+   "source": "owner:nov7",
+   "pass": true,
+   "compiled": true,
+   "close": 1.0,
+   "ms": 8336,
+   "cost_usd": 0.00124791,
+   "tokens_out": 145,
+   "errors": [],
+   "answer": "[{\"method\": \"set\", \"params\": {\"node\": \"dly\", \"key\": \"feedback\", \"value\": 35}}]\n"
+  }
+ ]
+}

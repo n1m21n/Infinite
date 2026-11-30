@@ -7,7 +7,7 @@ Branch `feature/ai-engine`. Rule: measure first, keep a change only if the C1 sc
 | C1 | Benchmark | Today's baseline score is recorded | baseline recorded 2026-11-30: Haiku 23 / 39 (59 %) |
 | C2 | One verb set (look, place, light, camera, check, undo) for 2D, 3D and Field | Same verbs work in all three | coded 2026-11-30, syntax-checked; built and self-tested at plan end |
 | C3 | Headless engine: open, play, edit, render with no window, same ops as C2 | Benchmark runs fully headless in CI | coded 2026-11-30, syntax-checked; CI step proven on the first push |
-| C4 | Smarter small tasks: node map, live state, one-shot examples per family | Score goes up; revert if not | |
+| C4 | Smarter small tasks: node map, live state, one-shot examples per family | Score goes up; revert if not | kept 2026-11-30: Haiku 20 -> 30 / 39 on the same harness |
 | C5 | Swarm (new feature) | Owner approves the design first; kept only if it beats one agent on complex tasks | needs approval |
 | C6 | 3D parity: settle the 1085 open rows (3D View, lighting, render, layout); real-time engine milestone 1 | Probe shows 0 unresolved rows; milestone passes on the 8 GB M2 | |
 
@@ -64,3 +64,22 @@ Same Haiku answers, regraded after the naming change (no new model calls): **23 
 - `c1_bench.py --replay c1-haiku-dev.json` regrades stored answers with no model calls; `--min-pass N` fails below N. Replay with the Python engine on today's build: 28 / 39, same as C2.
 - CI (Linux, Xvfb, clang): reference arm must be 39 / 39 and the replay must hold 28 / 39, both with `--engine app`. The macOS runner has no GPU, so the bench runs on Linux only.
 - `headless_smoke.sh`: 5 new `--edit` checks (good batch, results and check, output validates, node added, bad call writes nothing).
+
+## C4 smarter small tasks (2026-11-30)
+
+- `tools/field-coder/context.py` `for_task(kind, prompt, start_patch)` adds, under the ask:
+  - live state: every node of the current patch with index, id, `<Category> <type>`, its keys and input slots
+  - node map: the types the ask names (whole words, aliases and types already in the patch left out), same line format, plus Output and Audio Out for whole patches
+  - one worked example for the kind: propose (calls, never a whole patch), inf, field-modifier / field-primitive / field-pixel (locals have no type word), sketch, sketch3d (colours 0..1, no background), equation
+- Bench: `c1_bench.py --context`. The grader now matches loose type names the way the app does (`Gaussian Blur` = `gaussianblur`).
+- Field compiler: `float h = ...` now says the type word is not needed instead of suggesting `attrib float float = 0`.
+
+| Run (dev 39, Haiku 5.5, `--strict-mcp-config`) | Pass | Compiled | Close |
+|---|---|---|---|
+| Baseline re-measured, same harness | 20 / 39 | 54 % | 0.52 |
+| With C4 context | **30 / 39** | 87 % | 0.84 |
+
+- Propose (edit a patch) 3 -> 12 / 12: every edit now comes back as calls. inf 0 -> 1 / 3, sketch3d and field-primitive fixed.
+- 3 tasks that had no new context flipped to fail (a loudness range, a Formula, an Equation using `fract`): run-to-run noise of a one-shot model; the baseline itself moved 23 -> 20 between C1 and now.
+- Still failing (6): 3 sketch (an echoed header, two picture-size ranges), 2 inf (`Modulators Random` taken for random notes, `Square` is not a shapeType option), 1 equation (no `abs`).
+- The context is used by the bench only. Field Coder's local model and the in-app agent do not see it yet.

@@ -306,7 +306,13 @@ namespace Field
                   {
                      error.severity = Severity::Error;
                      error.span = id->span;
-                     error.message = "undeclared identifier '" + id->name + "' (hint: declare with 'attrib float " + id->name + " = 0')";
+                     // `float h = ...` (C-style) parses `float` as a name; say what to write instead.
+                     static const char* const kTypeWords[] = { "float", "int", "bool", "vec2", "vec3", "vec4", "auto", "var", "let", "const" };
+                     bool typeWord = false;
+                     for (const char* w : kTypeWords)
+                        typeWord = typeWord || id->name == w;
+                     error.message = typeWord ? "'" + id->name + "' is not needed: locals have no type word, write 'h = ...' not '" + id->name + " h = ...'"
+                                              : "undeclared identifier '" + id->name + "' (hint: declare with 'attrib float " + id->name + " = 0')";
                      return nullptr;
                   }
 

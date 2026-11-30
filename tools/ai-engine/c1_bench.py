@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 FC = ROOT / "tools" / "field-coder"
 sys.path.insert(0, str(FC))
 import oracles  # noqa: E402
+import context as task_context  # noqa: E402
 from engine import get_domain_prompt, verify_artifact  # noqa: E402
 
 BENCH = ROOT / "docs" / "research" / "field-coder" / "data" / "bench_v3.json"
@@ -101,11 +102,14 @@ def closeness(a, b):
     return round(1.0 - sum(min(r, 1.0) for r in rel) / len(rel), 4)
 
 
-def ask(model, t):
+def ask(model, t, extra=False):
     c = t.get("context")
     ctx = t.get("start_patch") or (c.get("start_patch") if isinstance(c, dict) else None)
     sys_p = get_domain_prompt(t["kind"]) + "\n\nReply with only the answer (code, patch or JSON), no prose, no code fences."
     user = f"Kind: {t['kind']}\nTask: {t['prompt']}\n" + (f"\nCurrent patch:\n{ctx}\n" if ctx else "")
+    if extra:  # C4: node map, live state, an example for the kind (tools/field-coder/context.py)
+        more = task_context.for_task(t["kind"], t["prompt"], ctx)
+        user += f"\n{more}\n" if more else ""
     t0 = time.monotonic()
     r = subprocess.run(["claude", "-p", "--model", model, "--tools", "", "--strict-mcp-config", "--no-session-persistence", "--output-format", "json",
                         "--system-prompt", sys_p, user], capture_output=True, text=True, timeout=240)
@@ -128,6 +132,7 @@ def main():
     ap.add_argument("--replay", help="a stored c1-*.json: regrade its answers, no model calls")
     ap.add_argument("--engine", default="python", choices=["python", "app"])
     ap.add_argument("--min-pass", type=int)
+    ap.add_argument("--context", action="store_true", help="C4 task context: node map, live state, example per kind")
     ap.add_argument("--out", help="result file (default docs/research/ai-engine/c1-<arm>-<split>.json)")
     a = ap.parse_args()
     oracles.PROPOSE_ENGINE = a.engine
@@ -151,7 +156,7 @@ def main():
                 continue
             ans, ms, usage, cost = stored[t["id"]], 0.0, {}, 0.0
         else:
-            ans, ms, usage, cost = ask(MODELS[a.arm], t)
+            ans, ms, usage, cost = ask(MODELS[a.arm], t, a.context)
         render, audio = wants(t)
         g = verify_artifact(ans, domain=t["kind"], want_render=render, want_audio=audio, predicates=t.get("predicates"),
                             start_patch=t.get("start_patch"), bin_path=BIN)
@@ -163,7 +168,7 @@ def main():
         rows.append(row)
         print(f"[{i}/{len(tasks)}] {t['id']:<14} {t['kind']:<15} pass={int(row['pass'])} close={close:.2f} {row['errors'][:1]}", flush=True)
     n = len(rows)
-    summ = {"arm": a.arm, "split": a.split, "bench": "bench_v3@c111a8fc", "bin": BIN, "engine": a.engine,
+    summ = {"arm": a.arm, "split": a.split, "bench": "bench_v3@c111a8fc", "bin": BIN, "engine": a.engine, "context": a.context,
             "replay": a.replay, "n": n,
             "pass": sum(r["pass"] for r in rows), "pass_rate": round(sum(r["pass"] for r in rows) / max(n, 1), 4),
             "compiled_rate": round(sum(r["compiled"] for r in rows) / max(n, 1), 4),
