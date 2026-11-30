@@ -10,6 +10,7 @@
 #include "app/AppShared.h"
 #include "plugin/engine/HostAudio.h"
 #include "app/ui/design/components/MenuParts.h"
+#include "app/ui/design/UiScope.h"
 #include "platform/Platform.h"
 
 #include <cctype>
@@ -335,9 +336,9 @@ void DrawParamHostAutomationMenuItem(int nodeIndex, int paramIndex)
          slot = s;
    if (slot < 0)
    {
-      ImGui::BeginDisabled();
+      Ui::BeginDisabled();
       MenuParts::Item(L("Host automation (slots full)"));
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       return;
    }
    if (MenuParts::Item(L("Host automation")))

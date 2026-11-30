@@ -924,7 +924,7 @@ namespace app
          snprintf(label, sizeof(label), "stop %d", rank + 1);
          ColorSwatch(label, n->stopColor[idx], n);
          FormParts::Inline(size - tok::param_color_ramp_editor_gap);
-         ImGui::BeginDisabled(n->stopCount <= 2);
+         Ui::BeginDisabled(n->stopCount <= 2);
          if (GlyphToggle::Draw("##delstop", IconsInfinite::Close, IconsInfinite::Close, false))
          {
             PushUndoCheckpoint();
@@ -932,12 +932,12 @@ namespace app
             if (sSelNode == n && sSelIndex == idx)
                sSelIndex = -1;
          }
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          ImGui::PopID();
       }
       n->MarkDirty();
 
-      ImGui::BeginDisabled(n->stopCount >= ColorRampNode::kMaxStops);
+      Ui::BeginDisabled(n->stopCount >= ColorRampNode::kMaxStops);
       if (ActionButton::Draw("+ stop", ImVec2(size, 0)))
       {
          PushUndoCheckpoint();
@@ -946,7 +946,7 @@ namespace app
          n->Evaluate(x, seedColor);
          n->AddStop(x, seedColor);
       }
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
    }
    // ui-content-end
 

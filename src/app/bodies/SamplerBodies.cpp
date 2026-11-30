@@ -543,14 +543,14 @@ namespace app
          SetAudioReadout("#", "makes a new one each press");
       FormParts::Inline();
       // A loop made in this session can be exported; one reloaded from a patch has to be generated again.
-      ImGui::BeginDisabled(!n->HasLoopToExport());
+      Ui::BeginDisabled(!n->HasLoopToExport());
       if (ActionButton::Draw("export wav##gen", ImVec2(thirdW3, 0)))
       {
          const std::string path = Platform::SaveWavDialog(n->ExportName());
          if (!path.empty())
             n->ExportWav(path);
       }
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
          SetAudioReadout("#", "saves the loop as a .wav anywhere you choose");
 
@@ -721,13 +721,13 @@ namespace app
          SetAudioReadout("#", "plays the whole sample on this node's own voice");
 
       FormParts::Inline();
-      ImGui::BeginDisabled(n->FileName().empty() || n->sliceBy != 0);
+      Ui::BeginDisabled(n->FileName().empty() || n->sliceBy != 0);
       if (ActionButton::Draw("re-slice", ImVec2(tok::sampler_re_slice_x, 0)))
       {
          PushUndoCheckpoint();
          n->ReSlice();
       }
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       if (ImGui::IsItemHovered())
          SetAudioReadout("#", "re-runs transient detection at the current sensitivity");
 
@@ -753,26 +753,26 @@ namespace app
          Ui::Claim(ImVec2(halfW, ImGui::GetFrameHeight()));
       }
       FormParts::Inline();
-      ImGui::BeginDisabled(!onsetMode);
+      Ui::BeginDisabled(!onsetMode);
       if (AudioSliderInt("count", &n->onsets, 1, SlicerNode::kMaxSlices, halfW))
          n->onsets = std::clamp(n->onsets, 1, SlicerNode::kMaxSlices);
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
 
       {
          const float x0 = gAudioContentX;
          const float y = ImGui::GetCursorScreenPos().y;
          ImGui::SetCursorScreenPos(ImVec2(x0, y));
-         ImGui::BeginDisabled(onsetMode);
+         Ui::BeginDisabled(onsetMode);
          AudioBareDropdown("division##slicerDivision", kDivisionNames, n->division,
                            [n](int i) { PushUndoCheckpoint(); n->division = i; }, halfW);
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          ImGui::SetCursorScreenPos(ImVec2(x0, y));
          Ui::Claim(ImVec2(halfW, ImGui::GetFrameHeight()));
       }
       FormParts::Inline();
-      ImGui::BeginDisabled(!onsetMode);
+      Ui::BeginDisabled(!onsetMode);
       AudioSlider("sensitivity", &n->sensitivity, params::Slicer::sensitivity_lo, params::Slicer::sensitivity_hi, "%.0f%%", halfW);
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
 
       AudioSlider("pitch", &n->pitch, params::Slicer::pitch_lo, params::Slicer::pitch_hi, "%.1f st", halfW);
       FormParts::Inline();
@@ -908,9 +908,9 @@ namespace app
       // modulation pass reads and writes through it after this frame is gone.
       AudioSliderInt("unison", &n->unison, 1, 8, AudioHalfWidth(), "%.0f v");
 
-      ImGui::BeginDisabled((n->unison <= 1) && !gParamRegisterOnly);
+      Ui::BeginDisabled((n->unison <= 1) && !gParamRegisterOnly);
       AudioSlider("detune", &n->detune, params::PaulStretch::detune_lo, params::PaulStretch::detune_hi, "%.1f c", AudioHalfWidth());
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       FormParts::Inline();
       if (AudioSlider("position", &n->position, 0.0f, 1.0f, "%.3f", AudioHalfWidth()))
       {
@@ -2039,12 +2039,12 @@ namespace app
          FormParts::Inline();
          // Parts: greyed out until a groove has been picked (nothing to switch).
          if (grooveIdx < 0)
-            ImGui::BeginDisabled();
+            Ui::BeginDisabled();
          const int pc = DrumSegmentedPill("drumpart", kParts, 3, grooveIdx >= 0 ? part : -1, pcw);
          if (pc >= 0 && grooveIdx >= 0)
             ApplyDrumGroove(n, grooveIdx, pc);
          if (grooveIdx < 0)
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
       }
       Ui::Spacer(Ui::Space::S0_5);
 
@@ -2206,12 +2206,12 @@ namespace app
             FormParts::Inline();
             Ui::ColumnAt(startX + AudioFullWidth() - pillW);
             if (!paged)
-               ImGui::BeginDisabled();
+               Ui::BeginDisabled();
             const int pc = DrumSegmentedPill("drumpage", kPages, 2, page, pgw, playPage);
             if (pc >= 0)
                n->editPage = pc;
             if (!paged)
-               ImGui::EndDisabled();
+               Ui::EndDisabled();
          }
       }
       Ui::Spacer(Ui::Space::S0_5);
@@ -2879,13 +2879,13 @@ namespace app
             }
          }
          FormParts::Inline();
-         ImGui::BeginDisabled(!n->PadLoaded(cur));
+         Ui::BeginDisabled(!n->PadLoaded(cur));
          if (ActionButton::Draw("Clear", ImVec2(thirdW, 0)))
          {
             PushUndoCheckpoint();
             n->ClearPad(cur);
          }
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          Ui::Spacer(Ui::Space::S1_5);
 
          // Same rows, ranges and formats as the Sampler; float ids are fixed
@@ -2909,9 +2909,9 @@ namespace app
          };
          dropdown(kMpcSync, AudioHalfWidth());
          FormParts::Inline();
-         ImGui::BeginDisabled(n->padSync[cur] != MpcNode::kSynced);
+         Ui::BeginDisabled(n->padSync[cur] != MpcNode::kSynced);
          dropdown(kMpcDiv, AudioHalfWidth());
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          slider(MpcNode::kFine, AudioHalfWidth());
          FormParts::Inline();
          slider(MpcNode::kPitch, AudioHalfWidth());

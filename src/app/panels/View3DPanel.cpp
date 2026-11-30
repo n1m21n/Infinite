@@ -5855,14 +5855,14 @@ namespace
             if (PanelKit::ToolChip("##v3dscale", IconsInfinite::ToolScale, sTool == 3, T("Scale tool (Shift+Space, S). S scales at once"))) sTool = 3;
             break;
          case kSculpt:
-            ImGui::BeginDisabled(!modeOk && !sSculpt.on);
+            Ui::BeginDisabled(!modeOk && !sSculpt.on);
             if (PanelKit::ToolChip("##v3dsculpt", IconsInfinite::Pencil, sSculpt.on, T("Sculpt (Ctrl+Tab)"))) ToggleSculpt(scene);
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
             break;
          case kEdit:
-            ImGui::BeginDisabled(!modeOk && !sEdit.on);
+            Ui::BeginDisabled(!modeOk && !sEdit.on);
             if (PanelKit::ToolChip("##v3dedit", IconsInfinite::EditMesh, sEdit.on, T("Edit Mode (Tab)"))) ToggleEdit(scene);
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
             break;
          case kWire:
             if (PanelKit::ToolChip("##v3dwire", IconsInfinite::ShadeWire, sShading == Shading::Wire, T("Wireframe (Shift+Z)"))) sShading = Shading::Wire;
@@ -6576,10 +6576,10 @@ namespace
          // One light casts (0 = the first), so the caster's box cannot be cleared: checking another light moves it.
          bool casts = ShadowCaster(scene) == item;
          const bool wasCaster = casts;
-         ImGui::BeginDisabled(wasCaster);
+         Ui::BeginDisabled(wasCaster);
          if (BoolRow(T("Casts shadow"), &casts, "Shadow light") && casts)
             sSet->shadowItem = item->id;
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          if (casts)
          {
             BoolRow(T("Shadow"), &light->castShadow);
@@ -6795,7 +6795,7 @@ namespace
                back.path.clear();
                edit = true;
             }
-            ImGui::BeginDisabled(!back.show);
+            Ui::BeginDisabled(!back.show);
             edit |= FloatRow(T("Opacity"), &back.alpha, 0.0f, 1.0f, "%.2f");
             int depth = back.front ? 1 : 0;
             if (ComboRow(T("Depth"), &depth, { T("Back"), T("Front") }))
@@ -6809,7 +6809,7 @@ namespace
             edit |= FloatRow(T("Scale"), &back.scale, params::view3d::scale_lo, params::view3d::scale_hi, "%.3f");
             edit |= BoolRow(T("Flip horizontally"), &back.flipX);
             edit |= BoolRow(T("Flip vertically"), &back.flipY);
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
          }
          if (edit)
             scene->Commit();
@@ -6825,7 +6825,7 @@ namespace
       bool dof = set.fStop > 0.0f || look.dofAperture > 0.0f;
       const bool was = dof;
       WinCard(T("Depth of Field"), &dof, [&]() {
-         ImGui::BeginDisabled(!dof);
+         Ui::BeginDisabled(!dof);
          std::vector<std::string> names = { T("Distance") };
          std::vector<int> ids = { 0 };
          for (const Item& other : scene->Items())
@@ -6842,9 +6842,9 @@ namespace
             scene->focusItem = ids[pick];
             scene->Commit();
          }
-         ImGui::BeginDisabled(scene->focusItem != 0);
+         Ui::BeginDisabled(scene->focusItem != 0);
          FloatRow(T("Distance"), &look.focusDistance, params::Render3D::focus_distance_2_lo, params::Render3D::focus_distance_2_hi, "%.2f");
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          float stop = set.fStop > 0.0f ? set.fStop : 2.8f;
          if (FloatRow(T("F-Stop"), &stop, params::view3d::stop_lo, params::view3d::stop_hi, "%.1f"))
             set.fStop = stop;
@@ -6852,7 +6852,7 @@ namespace
             look.dofBlades = look.dofBlades < 3 ? (look.dofBlades > 0 ? 3 : 0) : std::min(look.dofBlades, 16);
          FloatRow(T("Rotation"), &look.dofRotation, params::Render3D::dof_rotation_lo, params::Render3D::dof_rotation_hi, "%.0f");
          FloatRow(T("Ratio"), &look.dofRatio, params::Render3D::dof_ratio_lo, params::Render3D::dof_ratio_hi, "%.2f");
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
       });
       if (dof != was)
       {
@@ -6956,7 +6956,7 @@ namespace
          {
             // The box the item fills; editing it rescales. Only exact while the item is not turned.
             float dim[3] = { hi[0] - lo[0], hi[2] - lo[2], hi[1] - lo[1] };
-            ImGui::BeginDisabled(turned);
+            Ui::BeginDisabled(turned);
             if (field(T("Dimensions"), dim, 0.01f))
             {
                const float was[3] = { hi[0] - lo[0], hi[2] - lo[2], hi[1] - lo[1] };
@@ -6965,7 +6965,7 @@ namespace
                      item->scale[kDisp[a]] *= dim[a] / was[a];
                changed = true;
             }
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
          }
          if (changed && ImGui::GetIO().KeyAlt && sSel.size() > 1)
          {
@@ -7773,17 +7773,17 @@ namespace
             FloatRow(T("Dome tilt"), &look.domeTilt, params::Render3D::dome_tilt_lo, params::Render3D::dome_tilt_hi, "%.0f");
          }
             });
-      ImGui::BeginDisabled(gOfflineRender.active || scene->activeCamera == 0);
+      Ui::BeginDisabled(gOfflineRender.active || scene->activeCamera == 0);
       if (ActionButton::Draw(L("Render Image"), ImVec2(-1.0f, 0)))
          RenderStill(scene);
       if (!Platform::PluginModeActive() && // the DAW bounces
           ActionButton::Draw(L("Render Animation"), ImVec2(-1.0f, 0), ActionButton::Kind::Primary))
          StartRender(scene);
-      ImGui::EndDisabled();
-      ImGui::BeginDisabled(!gOfflineRender.active);
+      Ui::EndDisabled();
+      Ui::BeginDisabled(!gOfflineRender.active);
       if (ActionButton::Draw(L("Cancel Render"), ImVec2(-1.0f, 0)))
          ArrangeRenderCancelActive();
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       if (scene->activeCamera == 0)
          Hint(T("Add a camera to render."));
       DrawRenderResult(availW);
@@ -7811,14 +7811,14 @@ namespace
          ComboRow(T("Orientation"), &set.orientation, OrientationNames());
          ComboRow(T("Pivot"), &set.pivot, PivotNames());
          BoolRow(T("Only locations"), &set.onlyLocations);
-         ImGui::BeginDisabled(sSel.empty() || set.customCount >= 4);
+         Ui::BeginDisabled(sSel.empty() || set.customCount >= 4);
          if (ActionButton::Draw(L("Create Orientation"), ImVec2(-1.0f, 0)))
             CreateOrientation(scene);
-         ImGui::EndDisabled();
-         ImGui::BeginDisabled(set.orientation < 4);
+         Ui::EndDisabled();
+         Ui::BeginDisabled(set.orientation < 4);
          if (ActionButton::Draw(L("Delete Orientation"), ImVec2(-1.0f, 0)))
             DeleteOrientation();
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
             });
       WinCard(T("Units"), nullptr, [&]() {
          ComboRow(T("System"), &set.unitSystem, std::vector<std::string>{ T("None"), T("Metric"), T("Imperial") });
@@ -7857,12 +7857,12 @@ namespace
       WinCard(T("Placement"), nullptr, [&]() {
          ComboRow(T("Depth"), &set.planeDepth, std::vector<std::string>{ T("Cursor Plane"), T("Cursor View") });
          ComboRow(T("Orientation"), &set.planeOrient, std::vector<std::string>{ T("Default"), T("Surface") });
-         ImGui::BeginDisabled(set.planeDepth == 1 || set.planeOrient == 1);
+         Ui::BeginDisabled(set.planeDepth == 1 || set.planeOrient == 1);
          BoolRow(T("Auto axis"), &set.planeAuto);
-         ImGui::BeginDisabled(set.planeAuto);
+         Ui::BeginDisabled(set.planeAuto);
          ComboRow(T("Plane axis"), &set.planeAxis, std::vector<std::string>{ "X", "Y", "Z" });
-         ImGui::EndDisabled();
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
+         Ui::EndDisabled();
             });
       WinCard(T("3D Cursor"), nullptr, [&]() {
          FieldLabel(T("Location"));
@@ -7912,12 +7912,12 @@ namespace
          }
          FieldWell::PopStyle();
          Undoable("Turn 3D cursor");
-         ImGui::BeginDisabled(sSel.empty());
+         Ui::BeginDisabled(sSel.empty());
          if (ActionButton::Draw(L("Cursor to Selected"), ImVec2(-1.0f, 0)))
             CursorToSelected(scene);
          if (ActionButton::Draw(L("Selection to Cursor"), ImVec2(-1.0f, 0)))
             SelectionToCursor(scene);
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
             });
       WinCard(T("View"), nullptr, [&]() {
          FloatRow(T("Focal length"), &set.viewLens, params::view3d::view_lens_lo, params::view3d::view_lens_hi, "%.0f mm");

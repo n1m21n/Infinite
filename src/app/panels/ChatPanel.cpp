@@ -1602,13 +1602,13 @@ namespace app
          if (fix.kind != chat::DeniedFix::Kind::None)
          {
             std::string label = have ? std::string(T("Allowed")) : fix.kind == chat::DeniedFix::Kind::Folder ? std::string(T("Allow folder")) : std::string(T("Allow")) + " " + fix.value;
-            ImGui::BeginDisabled(have);
+            Ui::BeginDisabled(have);
             if (ChipButton::Draw(label.c_str(), !have))
             {
                list.push_back(fix.value);
                SaveCliConfig();
             }
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
             FormParts::Inline(0.0f, tok::space_2);
          }
          if (ChipButton::Draw(T("Settings"), false))

@@ -667,13 +667,13 @@ namespace app
       // always an audio stream to write; only the filename can be
       // missing.
       const bool canRender = !sArrangeRenderFileName.empty();
-      ImGui::BeginDisabled(!canRender || ArrangeRenderBusy());
+      Ui::BeginDisabled(!canRender || ArrangeRenderBusy());
       if (ChipButton::Draw(L("Render Now"), true, tok::control_h, tok::arrange_now_bottom))
       {
          submitJob(true);
          ImGui::CloseCurrentPopup();
       }
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       Ui::SameRow(Ui::Space::S2);
       if (ChipButton::Draw(L("Cancel"), false, tok::control_h, tok::arrange_cancel_bottom_sm))
          ImGui::CloseCurrentPopup();
@@ -1142,7 +1142,7 @@ namespace app
                const float renderBtnW = ImGui::CalcTextSize(renderLabel).x + tok::arrange_render_btn_w_ratio * tok::space_2;
                const ImVec2 renderBtnPos(audioBtnPos.x - renderBtnW - tok::space_2, panelOrigin.y);
                ImGui::SetCursorScreenPos(renderBtnPos);
-               ImGui::BeginDisabled(ArrangeRenderBusy());
+               Ui::BeginDisabled(ArrangeRenderBusy());
                if (ChipButton::Draw(renderLabel, false, tok::control_h))
                {
                   if (rset.renderRangeKind == kArrangeRangeCustom && rset.renderRangeEnd <= rset.renderRangeStart)
@@ -1152,7 +1152,7 @@ namespace app
                   }
                   gArrangeRenderPopupRequest = true;
                }
-               ImGui::EndDisabled();
+               Ui::EndDisabled();
                ImGui::SetCursorScreenPos(savedCursor);
             }
             DrawArrangeRenderDialogs();
@@ -1454,7 +1454,7 @@ namespace app
             for (const Arrange::Lane& lane : gArrange.lanes)
                if (lane.rowHeight > 0.0f) { anyResized = true; break; }
 
-            ImGui::BeginDisabled(!anyResized);
+            Ui::BeginDisabled(!anyResized);
             PushToolbarChip(false);
             const bool resetClicked = ActionButton::Draw("##arrangeresetrowh", ImVec2(tok::control_h, tok::control_h));
             PopToolbarChip();
@@ -1465,7 +1465,7 @@ namespace app
                      lane.rowHeight = 0.0f;
                });
             }
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
             const ImVec2 rbmin = ImGui::GetItemRectMin();
             const ImVec2 rbmax = ImGui::GetItemRectMax();
             const ImVec2 rcenter((rbmin.x + rbmax.x) * 0.5f, (rbmin.y + rbmax.y) * 0.5f);

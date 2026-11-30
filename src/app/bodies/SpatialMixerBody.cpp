@@ -344,10 +344,10 @@ namespace app
                            },
                            half);
          Ui::SameRow();
-         ImGui::BeginDisabled(n->trackMode == 0);
+         Ui::BeginDisabled(n->trackMode == 0);
          if (ActionButton::Draw("recenter##spatialRecenter", ImVec2(half, 0)))
             n->RecenterHead();
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          if (n->trackMode != 0 && ImGui::IsItemHovered())
             SetAudioReadout("head", HeadTracker::Status());
 

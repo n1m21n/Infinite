@@ -220,15 +220,15 @@ namespace app
       else
          SectionCard::Progress(frac, 300.0f);
 
-      ImGui::BeginDisabled(n->IsOfflineFinalizing());
+      Ui::BeginDisabled(n->IsOfflineFinalizing());
       if (ChipButton::Draw(L("Cancel"), false, 0.0f, tok::arrange_cancel_bottom_lg))
          n->RequestFinishOfflineRender(true);
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       Ui::SameRow(Ui::Space::S2);
-      ImGui::BeginDisabled(qTotal <= 1);
+      Ui::BeginDisabled(qTotal <= 1);
       if (ChipButton::Draw(L("Cancel All"), false, 0.0f, tok::arrange_cancel_bottom_lg))
          ArrangeRenderCancelAll();
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
 
       ImGui::End();
       ImGui::PopStyleVar(2);
@@ -288,15 +288,15 @@ namespace app
       if (qTotal > 1 && qIdx > 0)
          ImGui::TextDisabled(T("Job %d of %d"), qIdx, qTotal);
       SectionCard::Progress(frac, 300.0f);
-      ImGui::BeginDisabled(gArrangeWavRender.cancelRequested);
+      Ui::BeginDisabled(gArrangeWavRender.cancelRequested);
       if (ChipButton::Draw(L("Cancel"), false, 0.0f, tok::arrange_cancel_bottom_lg))
          ArrangeRenderCancelActive();
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       Ui::SameRow(Ui::Space::S2);
-      ImGui::BeginDisabled(qTotal <= 1);
+      Ui::BeginDisabled(qTotal <= 1);
       if (ChipButton::Draw(L("Cancel All"), false, 0.0f, tok::arrange_cancel_bottom_lg))
          ArrangeRenderCancelAll();
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       ImGui::End();
       ImGui::PopStyleVar(2);
       PopElevatedPanelStyle();
@@ -789,7 +789,7 @@ namespace app
                if (const Arrange::Clip* ci = Arrange::FindClip(gArrange, clipId))
                {
                   const bool locked = !ci->syncToTempo;
-                  ImGui::BeginDisabled(locked);
+                  Ui::BeginDisabled(locked);
                   float sampleBpm = ci->sampleBpm;
                   if (ArrangeDragFloat("Sample BPM##clipbpm", &sampleBpm, 0.1f, 20.0f, 999.0f, "%.2f", fieldW))
                      ArrangeEdit([&]() { ArrangeSetSampleBpm(clipId, sampleBpm); });
@@ -800,7 +800,7 @@ namespace app
                         const float detected = cr->origBpm;
                         ArrangeEdit([&]() { ArrangeSetSampleBpm(clipId, detected); });
                      }
-                  ImGui::EndDisabled();
+                  Ui::EndDisabled();
                }
                if (const Arrange::Clip* ci = Arrange::FindClip(gArrange, clipId))
                   ArrangeDrawSampleTempoInfo(*ci);

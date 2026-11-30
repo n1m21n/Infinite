@@ -606,7 +606,7 @@ namespace app
             const int play = PlayStep(n);
             Ui::SameRow(Ui::Space::S3);
             if (!paged)
-               ImGui::BeginDisabled();
+               Ui::BeginDisabled();
             static const char* kPages[2] = { "1-16##p0", "17-32##p1" };
             for (int p = 0; p < 2; p++)
             {
@@ -621,7 +621,7 @@ namespace app
                }
             }
             if (!paged)
-               ImGui::EndDisabled();
+               Ui::EndDisabled();
             Ui::SameRow(Ui::Space::S3);
             DrawFillChip(n);
             Ui::SameRow(Ui::Space::S1);
@@ -1103,11 +1103,11 @@ namespace app
                HelpTip("%s", T("Lane length. 0 follows the pattern; other lengths loop on their own (polymeter)"));
             const bool filt = n->laneFilter[lane] != 0;
             if (!filt)
-               ImGui::BeginDisabled();
+               Ui::BeginDisabled();
             r.Knob("cutoff", &n->laneCutoff[lane], 0.0f, 1.0f, "%.2f", col);
             r.Knob("reso", &n->laneReso[lane], 0.0f, 1.0f, "%.2f", col);
             if (!filt)
-               ImGui::EndDisabled();
+               Ui::EndDisabled();
             r.End();
          }
          SectionCard::RowLabel(T("Filter"));
@@ -1222,7 +1222,7 @@ namespace app
                current = i;
          SectionCard::RowLabel(T("Part"));
          if (current < 0)
-            ImGui::BeginDisabled();
+            Ui::BeginDisabled();
          static const char* kParts[3] = { "A##pa", "B##pb", "C##pc" };
          for (int p = 0; p < 3; p++)
          {
@@ -1234,7 +1234,7 @@ namespace app
                HelpTip("%s", DrumPatterns::PartName(p));
          }
          if (current < 0)
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
 
          SectionCard::Begin(T("Pattern"));
          SectionCard::RowLabel(T("Rate"));

@@ -300,10 +300,10 @@ namespace app
          const std::string label = std::string(T("Saved chats")) + " (" + std::to_string(count) + ")";
          FormParts::Label(label.c_str());
          Ui::Claim(ImVec2(0.0f, rowH));
-         ImGui::BeginDisabled(count == 0 || ChatBusy());
+         Ui::BeginDisabled(count == 0 || ChatBusy());
          if (button(L("Clear all"), false))
             ImGui::OpenPopup("##clearchats");
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          Ui::PushWindowPad(ImVec2(tok::space_3, tok::space_3));
          if (MenuParts::BeginPopup("##clearchats"))
          {
@@ -434,7 +434,7 @@ namespace app
             const std::string statusText = sTesting.load() ? std::string(T("Testing…")) : (sTestStatus.empty() ? std::string(T("Not tested")) : sTestStatus);
             value(statusText, sTestStatus.empty() && !sTesting.load());
          }
-         ImGui::BeginDisabled(sTesting.load());
+         Ui::BeginDisabled(sTesting.load());
          if (button(L("Test connection"), false))
          {
             prefs.customBaseUrl = sUrlBuf;
@@ -460,7 +460,7 @@ namespace app
                sTesting.store(false);
             }).detach();
          }
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
 
          Ui::Spacer(Ui::Space::S1);
          SectionCard::End();

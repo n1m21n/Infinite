@@ -951,7 +951,7 @@ void DrawSidePanels(FrameCtx& fc)
                   ShowSetAddFile(path);
             }
             const bool haveSel = sSelected >= 0 && sSelected < count;
-            ImGui::BeginDisabled(!haveSel);
+            Ui::BeginDisabled(!haveSel);
             if (rowBtn(L("Remove"), IconsInfinite::Close, 4))
                ShowSetRemove(sSelected);
             FormParts::Inline();
@@ -969,7 +969,7 @@ void DrawSidePanels(FrameCtx& fc)
             FormParts::Inline();
             if (rowBtn(L("Go"), IconsInfinite::Play, 1))
                ShowSetGo(sSelected);
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
             if (rowBtn(L("Open set..."), IconsInfinite::Library, 2))
             {
                const std::string path = Platform::OpenShowSetDialog();

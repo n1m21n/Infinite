@@ -61,9 +61,9 @@ namespace app
          bool shown = *value;
          ImGui::PushStyleColor(ImGuiCol_CheckMark, IsThemeLight() ? tok::BaseV4(tok::col::state_warn)
                                                                   : tok::BaseV4(tok::col::role_modulation));
-         ImGui::BeginDisabled();
+         Ui::BeginDisabled();
          NodeCheckbox(label, &shown, true);
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          ImGui::PopStyleColor();
          DrawModulationBindingMenu(h.nodeIndex, h.paramIndex,
                                    ImGui::IsMouseHoveringRect(ImGui::GetItemRectMin(),

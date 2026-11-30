@@ -2117,7 +2117,7 @@ namespace
       static const std::vector<std::string> kMode = { "Overwrite", "Touch", "Latch" };
       static const std::vector<std::string> kStart = { "Now", "Next bar", "On play" };
       static const std::vector<std::string> kLength = { "Fixed", "Auto" };
-      ImGui::BeginDisabled(r.phase != RecPhase::Idle);
+      Ui::BeginDisabled(r.phase != RecPhase::Idle);
       int source = r.source;
       if (ComboRow(T("Source"), &source, kSource, nullptr))
          r.source = source;
@@ -2133,11 +2133,11 @@ namespace
       ComboRow(T("Mode"), &r.mode, kMode, nullptr);
       ComboRow(T("Start"), &r.start, kStart, nullptr);
       ComboRow(T("Length"), &r.length, kLength, nullptr);
-      ImGui::BeginDisabled(!n.loop);
+      Ui::BeginDisabled(!n.loop);
       BoolRow(T("Loop only"), &r.inLoop, nullptr);
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       BoolRow(T("Quantise"), &r.quantise, nullptr);
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       FieldLabel(T("Take"));
       const bool live = r.phase != RecPhase::Idle && r.uid == gn.uid;
       if (ActionButton::Draw(live ? T("Stop") : T("Record"), ImVec2(sFieldW, 0.0f), live ? ActionButton::Kind::Learn : ActionButton::Kind::Plain))
@@ -2231,7 +2231,7 @@ namespace
       if (Card(T("Loop")))
       {
          BoolRow(T("Loop"), &n.loop, "Curve Loop");
-         ImGui::BeginDisabled(!n.loop);
+         Ui::BeginDisabled(!n.loop);
          FloatRow(T("Start"), &n.loopStart, 0.0f, 1.0f, "%.3f");
          FloatRow(T("End"), &n.loopEnd, 0.0f, 1.0f, "%.3f");
          FieldLabel(T("Keep"));
@@ -2260,7 +2260,7 @@ namespace
          }
          if (ImGui::IsItemHovered())
             HelpTip("%s", T("Keep only the looped part; the length shrinks to it"));
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
       }
 
       if (!s.sel.empty() && Card(s.sel.size() == 1 ? T("Point") : T("Points")))
@@ -2310,13 +2310,13 @@ namespace
          {
             const MSEGNode::Point p = n.points[first];
             float x = p.x, y = p.y;
-            ImGui::BeginDisabled(first == 0 || first == (int)n.points.size() - 1);
+            Ui::BeginDisabled(first == 0 || first == (int)n.points.size() - 1);
             FieldLabel(T("Time"));
             ImGui::SetNextItemWidth(sFieldW);
             if (FieldWell::Slider(RowId("Time").c_str(), &x, 0.0f, 1.0f, "%.4f"))
                n.MovePoint(first, x, p.y);
             UndoOnGrab();
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
             FieldLabel(T("Value"));
             ImGui::SetNextItemWidth(sFieldW);
             if (FieldWell::Slider(RowId("Value").c_str(), &y, 0.0f, 1.0f, "%.4f"))

@@ -797,11 +797,11 @@ namespace app
    {
       const bool scanning = gPluginScanner.IsScanning();
       if (scanning)
-         ImGui::BeginDisabled();
+         Ui::BeginDisabled();
       if (ActionButton::Draw(L("Rescan plugins"), ImVec2(-1.0f, 0)))
          gPluginScanner.StartScan();
       if (scanning)
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
 
       if (scanning)
          BusyLine::Draw(T("Scanning plugins - found so far"), -1.0f, gPluginScanner.PluginsFoundSoFar());

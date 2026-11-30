@@ -1562,12 +1562,12 @@ namespace
          if (m.id == s.recDevice)
             devLabel = m.name;
       if (!haveMidi)
-         ImGui::BeginDisabled();
+         Ui::BeginDisabled();
       if (PanelKit::ToolChip("##pianoRecord", s.recording ? IconsInfinite::RecordFill : IconsInfinite::Record, s.recording,
                    haveMidi ? T("Record notes from your MIDI controller while the transport plays (R)") : T("Connect a MIDI controller to record")))
          s.recording = !s.recording;
       if (!haveMidi)
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
       FormParts::Inline(0.0f, tok::space_1);
       const float devW = tok::piano_roll_dev_w;
       ImVec2 bmin, bmax;
@@ -1591,7 +1591,7 @@ namespace
       State& s = S();
       const float gap = tok::space_1, gapGroup = tok::space_3;
       DrawPagePicker();
-      ImGui::BeginDisabled(page.id == 0); // no page yet: the tools show, the picker stays live
+      Ui::BeginDisabled(page.id == 0); // no page yet: the tools show, the picker stays live
 
       // The transport, in the Timeline's and the Sample Studio's place: play, back, record, its input.
       FormParts::Inline(0.0f, gapGroup);
@@ -1703,7 +1703,7 @@ namespace
          s.settingsOpen = !open;
          s.genOpen = false;
       }
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
    }
 
    struct NoteHit

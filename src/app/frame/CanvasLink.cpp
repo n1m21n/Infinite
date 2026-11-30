@@ -333,10 +333,10 @@ namespace CanvasLink
    bool ShowChip(const char* id, uint64_t uid)
    {
       const bool live = uid != 0 && FindNodeByUid(uid) != nullptr;
-      ImGui::BeginDisabled(!live);
+      Ui::BeginDisabled(!live);
       const bool clicked = PanelKit::IconChip(id, Glyph(Verb::Show), false, Label(Verb::Show));
       UiAudit::NoteKind("toggle", Label(Verb::Show));
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       if (clicked && live)
          Show(uid);
       return clicked && live;

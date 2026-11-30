@@ -2,6 +2,7 @@
 #include "app/ui/design/components/FieldWell.h"
 #include "app/panels/View2DInternal.h"
 #include "app/ui/design/components/LayerParts.h"
+#include "app/ui/design/UiScope.h"
 
 namespace app::v2d
 {
@@ -176,7 +177,7 @@ void ModBegin()
       return;
    sModNext.driven = LayerFieldDriven(FindDoc(), sModNext.layer, sModNext.field, sModNext.slot);
    if (sModNext.driven)
-      ImGui::BeginDisabled();
+      Ui::BeginDisabled();
 }
 
 void ModEnd()
@@ -184,7 +185,7 @@ void ModEnd()
    if (sModNext.field < 0)
       return;
    if (sModNext.driven)
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
    // Modulation lives on the Graph Canvas (the Scene 2D node); the 2D View only shows that a field is driven.
    // A click on a driven field jumps to its node.
    if (sModNext.driven && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))

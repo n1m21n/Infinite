@@ -368,10 +368,10 @@ namespace app
          {
             const bool grey = s + 2 > bands && !gParamRegisterOnly;
             if (grey)
-               ImGui::BeginDisabled();
+               Ui::BeginDisabled();
             row.Knob(kNames[s], splits[s], params::note::splitter_body_lo, params::note::splitter_body_hi, "%.0f Hz", kKnobSmall, /*dbTaper=*/false, /*freqTaper=*/true);
             if (grey)
-               ImGui::EndDisabled();
+               Ui::EndDisabled();
          }
          row.End();
       }
@@ -1088,13 +1088,13 @@ namespace app
          // is at most 112 wide in any cell, so the scale name is no more clipped here than in a 2-cell row.
          AudioKnobRow sel(tok::note_filter_body_audio_knob_row_layout, tok::note_sel_layout_lg, tok::note_sel_layout_sm, false);
          if (n->useGlobalScale)
-            ImGui::BeginDisabled();
+            Ui::BeginDisabled();
          sel.Dropdown("scale", MusicTime::ScaleTypeList(), n->scale,
                       [n](int i) { PushUndoCheckpoint(); n->scale = i; });
          sel.Dropdown("root", NoteNameList(), n->root,
                       [n](int i) { PushUndoCheckpoint(); n->root = i; });
          if (n->useGlobalScale)
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
          sel.Skip();
          sel.End();
       }
@@ -2522,13 +2522,13 @@ namespace app
       {
          AudioKnobRow row(tok::note_random_generator_body_audio_knob_row_layout);
          if (n->useGlobalScale)
-            ImGui::BeginDisabled();
+            Ui::BeginDisabled();
          row.Dropdown("scale", MusicTime::ScaleTypeList(), n->scale,
                       [n](int i) { PushUndoCheckpoint(); n->scale = i; });
          row.Dropdown("root", NoteNameList(), n->root,
                       [n](int i) { PushUndoCheckpoint(); n->root = i; });
          if (n->useGlobalScale)
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
          Ui::DrawKnobs(row, n, kRandomNoteGeneratorBodyRows1);
          row.End();
       }
@@ -2687,13 +2687,13 @@ namespace app
 
          AudioKnobRow row(tok::note_chorder_body_audio_knob_row_layout, tok::note_row_layout_lg, 0.0f, false); // selectors only: a dropdown's height, no caption line
          if (n->useGlobalScale)
-            ImGui::BeginDisabled();
+            Ui::BeginDisabled();
          row.Dropdown("scale", MusicTime::ScaleTypeList(), n->scale,
                       [n](int i) { PushUndoCheckpoint(); n->scale = i; });
          row.Dropdown("root", NoteNameList(), n->root,
                       [n](int i) { PushUndoCheckpoint(); n->root = i; });
          if (n->useGlobalScale)
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
          // Chord rate is a step of the global rhythmic table (MusicTime::RateDivisionList: 4 bars ..
          // 1/64, dotted and triplet), not a free beats knob. rateBeats stays the saved float.
          int div = NearestRateDivision(n->rateBeats);
@@ -2799,10 +2799,10 @@ namespace app
             char label[24];
             snprintf(label, sizeof(label), "##stackSemi%d", v);
             if (!n->enabled[v])
-               ImGui::BeginDisabled();
+               Ui::BeginDisabled();
             row.KnobInt(label, &n->semitones[v], -24, 24);
             if (!n->enabled[v])
-               ImGui::EndDisabled();
+               Ui::EndDisabled();
          }
          row.End();
       }
@@ -2825,10 +2825,10 @@ namespace app
             char label[24];
             snprintf(label, sizeof(label), "##stackSemi%d", v);
             if (!n->enabled[v])
-               ImGui::BeginDisabled();
+               Ui::BeginDisabled();
             row.KnobInt(label, &n->semitones[v], -24, 24);
             if (!n->enabled[v])
-               ImGui::EndDisabled();
+               Ui::EndDisabled();
          }
          row.End();
       }
@@ -2877,13 +2877,13 @@ namespace app
       }
       Ui::SameRow();
 
-      ImGui::BeginDisabled(n->RecordedCount() == 0 && !playing);
+      Ui::BeginDisabled(n->RecordedCount() == 0 && !playing);
       if (ActionButton::Draw("Play", ImVec2(btnW, 0), (playing) ? ActionButton::Kind::Go : ActionButton::Kind::Plain))
       {
          if (playing) n->StopPlayback();
          else n->StartPlayback();
       }
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       Ui::SameRow();
 
       if (ActionButton::Draw("Stop", ImVec2(btnW, 0)))

@@ -303,10 +303,10 @@ int DrawFloating(FrameCtx& fc)
          DialogParts::Message(T("System info, logs, settings (home folder hidden) and recent crash reports go into one zip on your Desktop. Nothing is sent anywhere."));
          Ui::Spacer(Ui::Space::S2);
          if (gPatchPath.empty())
-            ImGui::BeginDisabled();
+            Ui::BeginDisabled();
          FormParts::Switch(L("Include the open patch"), &sIncludePatch);
          if (gPatchPath.empty())
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
          Ui::Spacer(Ui::Space::S2);
          const int pick = DialogParts::Buttons({ L("Collect"), L("Cancel") });
          if (pick == 0)

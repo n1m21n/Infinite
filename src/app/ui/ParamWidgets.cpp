@@ -776,9 +776,9 @@ namespace app
       // a cable owns the value: the button shows it in the modulation colour and takes no clicks
       ImGui::PushStyleColor(ImGuiCol_Text, IsThemeLight() ? tok::BaseV4(tok::col::text_modulation)
                                                           : tok::BaseV4(tok::col::role_modulation));
-      ImGui::BeginDisabled();
+      Ui::BeginDisabled();
       DropdownField::Draw(caption, size, label);
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       ImGui::PopStyleColor();
    }
 
@@ -845,12 +845,12 @@ namespace app
          // live, the control just stops taking input.
          ImGui::PushStyleColor(ImGuiCol_Text, IsThemeLight() ? tok::BaseV4(tok::col::text_modulation)
                                                              : tok::BaseV4(tok::col::role_modulation));
-         ImGui::BeginDisabled();
+         Ui::BeginDisabled();
          if (segmented)
             DropdownField::DrawSegments(caption.c_str(), options, safeCurrent, width, inner.c_str());
          else
             NodeDropdownField(caption.c_str(), ImVec2(width, 0), inner.c_str());
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          ImGui::PopStyleColor();
          // BeginDisabled swallows hover, so ask the rect directly - otherwise
          // there is no way to right-click a modulated dropdown to unbind it.

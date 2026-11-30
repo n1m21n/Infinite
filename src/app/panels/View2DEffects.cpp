@@ -755,9 +755,9 @@ void EffectPresets(Layer& l, float btnW)
    FieldWell::InputText("##v2deffname", name, sizeof name);
    // One kind of preset: the stack, which is the layer's whole look (its effects and its styles).
    const bool any = !l.effects.empty() || l.AnyFx();
-   ImGui::BeginDisabled(name[0] == 0 || !any);
+   Ui::BeginDisabled(name[0] == 0 || !any);
    const bool saveStack = ActionButton::Draw((std::string(T("Save")) + "##v2deffsave").c_str(), ImVec2(sLabelW + sFieldW, 0.0f), ActionButton::Kind::Plain);
-   ImGui::EndDisabled();
+   Ui::EndDisabled();
    if (saveStack && name[0] != 0 && any)
    {
       std::error_code ec;
@@ -1510,13 +1510,13 @@ void DrawDocumentTab(Scene2DNode* doc)
    }
    AnchorRow(T("Anchor"), &sAnchor);
    BoolRow(T("Keep proportions"), &d.ratioLock);
-   ImGui::BeginDisabled(sCanvasW == d.w && sCanvasH == d.h);
+   Ui::BeginDisabled(sCanvasW == d.w && sCanvasH == d.h);
    if (TextChip(L("Apply##v2dcanvas"), false, T("Grow or shrink the document; layers keep their place")))
    {
       PushUndoCheckpoint("Canvas size");
       doc->CanvasSize(sCanvasW, sCanvasH, sAnchor);
    }
-   ImGui::EndDisabled();
+   Ui::EndDisabled();
    SectionCard::Begin(T("Image size"));
    {
       float wh[2] = { (float)sImageW, (float)sImageH };
@@ -1541,13 +1541,13 @@ void DrawDocumentTab(Scene2DNode* doc)
    }
    BoolRow(T("Keep print size"), &sImagePrint);
    ComboRow(T("Resample"), &sImageResample, { T("Smooth"), T("Nearest"), T("Preserve Details") });
-   ImGui::BeginDisabled(sImageW == d.w && sImageH == d.h && sImageDpi == d.dpi);
+   Ui::BeginDisabled(sImageW == d.w && sImageH == d.h && sImageDpi == d.dpi);
    if (TextChip(L("Apply##v2dimage"), false, T("Scale the document and every layer with it")))
    {
       PushUndoCheckpoint("Image size");
       doc->ImageSizeDpi(sImageW, sImageH, sImageDpi, false, sImageResample == 1, sImageResample == 2);
    }
-   ImGui::EndDisabled();
+   Ui::EndDisabled();
 
    SectionCard::Begin(T("Background"));
    ComboRow(T("Fill"), &d.background, { T("White"), T("Black"), T("Colour"), T("Transparent") });
@@ -1573,7 +1573,7 @@ void DrawDocumentTab(Scene2DNode* doc)
          Touch();
       UndoOnActivate();
    }
-   ImGui::BeginDisabled(d.guidesX.empty() && d.guidesY.empty());
+   Ui::BeginDisabled(d.guidesX.empty() && d.guidesY.empty());
    if (TextChip(L("Clear Guides##v2dclear"), false, nullptr))
    {
       PushUndoCheckpoint("Clear guides");
@@ -1581,7 +1581,7 @@ void DrawDocumentTab(Scene2DNode* doc)
       d.guidesY.clear();
       Touch();
    }
-   ImGui::EndDisabled();
+   Ui::EndDisabled();
    FormParts::Inline(0.0f, tok::space_1);
    if (TextChip(L("Centre Guides##v2dcentre"), false, nullptr))
    {
@@ -1604,10 +1604,10 @@ void DrawOutputTab(Scene2DNode* doc, float availW)
       if (SliderRow(T("Quality"), &q, params::view2d::q_lo, params::view2d::q_hi, "%.0f"))
          o->jpegQuality = (int)std::lround(q);
    }
-   ImGui::BeginDisabled(gOfflineRender.active);
+   Ui::BeginDisabled(gOfflineRender.active);
    if (ActionButton::Draw(L("Render Image##v2dimg"), ImVec2(availW, 0)))
       sPending.what = Pending::RenderImage;
-   ImGui::EndDisabled();
+   Ui::EndDisabled();
    ImGui::TextDisabled(T("%d x %d, F12"), d.w, d.h);
    SectionCard::Begin(T("Animation"));
    ComboRow(T("Video"), &sVideoFormat, { "MP4", "MOV" });
@@ -1616,10 +1616,10 @@ void DrawOutputTab(Scene2DNode* doc, float availW)
       DragRow(T("Frame rate"), &d.fps, params::view2d::fps_speed, "%.0f fps", params::view2d::fps_lo, params::view2d::fps_hi);
       DragRow(T("Length"), &d.seconds, params::view2d::seconds_speed, "%.1f s", params::view2d::seconds_lo, params::view2d::seconds_hi);
    }
-   ImGui::BeginDisabled(gOfflineRender.active);
+   Ui::BeginDisabled(gOfflineRender.active);
    if (ActionButton::Draw(L("Render Animation##v2danim"), ImVec2(availW, 0)))
       sPending.what = Pending::RenderAnim;
-   ImGui::EndDisabled();
+   Ui::EndDisabled();
    ImGui::TextDisabled("%s", Sc("Ctrl+F12"));
    OutputNode* out = FindOutput();
    if (out != nullptr && !out->RecordStatus().empty())

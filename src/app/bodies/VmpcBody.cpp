@@ -428,13 +428,13 @@ namespace app
             }
          }
          FormParts::Inline();
-         ImGui::BeginDisabled(!n->PadHasPath(cur));
+         Ui::BeginDisabled(!n->PadHasPath(cur));
          if (ActionButton::Draw("Clear##vmpc", ImVec2(thirdW, 0)))
          {
             PushUndoCheckpoint();
             n->ClearPad(cur);
          }
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          Ui::Spacer(Ui::Space::S1_5);
 
          auto slider = [&](int k, float width)
@@ -454,9 +454,9 @@ namespace app
          // The MPC's two-column grid: timing, window, playback, mode, fades.
          dropdown(kVmpcSync, AudioHalfWidth());
          FormParts::Inline();
-         ImGui::BeginDisabled(n->padSync[cur] != VmpcNode::kSynced);
+         Ui::BeginDisabled(n->padSync[cur] != VmpcNode::kSynced);
          dropdown(kVmpcDiv, AudioHalfWidth());
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          slider(VmpcNode::kStart, AudioHalfWidth());
          FormParts::Inline();
          slider(VmpcNode::kEnd, AudioHalfWidth());
@@ -476,9 +476,9 @@ namespace app
          AudioKnobRow row(tok::vmpc_body_audio_knob_row_layout);
          row.Dropdown("transition##vmpctrans", VmpcTransitionList(), n->transition,
                       [n](int i) { PushUndoCheckpoint(); n->transition = i; });
-         ImGui::BeginDisabled(n->transition == VmpcNode::kCut);
+         Ui::BeginDisabled(n->transition == VmpcNode::kCut);
          Ui::DrawKnob(row, n, VmpcBodyRow::Knob<&VmpcNode::transitionMs>("time", params::Vmpc::transition_ms_lo, params::Vmpc::transition_ms_hi).Fmt("%.0f ms").At(VmpcNode::kTimeParamId).Named("transition time"));
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          bool changed = false;
          row.Checkbox("hold frame##vmpchold", &n->holdLast, &changed);
          if (changed)

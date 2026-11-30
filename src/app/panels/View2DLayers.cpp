@@ -712,7 +712,7 @@ void DrawContextBarItems(Scene2DNode* doc)
       // will not turn on; a flat layer turns from just outside a corner handle, or in Free Transform.
       if (a != nullptr && a->is3d)
       {
-         ImGui::BeginDisabled(false);
+         Ui::BeginDisabled(false);
          static const char* kModes[3] = { "Move##v2dgz0", "Rotate##v2dgz1", "Scale##v2dgz2" };
          static const char* kModeTip[3] = { "Move along X, Y or Z", "Rotate about X, Y or Z", "Scale the card" };
          for (int i = 0; i < 3; i++)
@@ -722,7 +722,7 @@ void DrawContextBarItems(Scene2DNode* doc)
             if (TextChip(L(kModes[i]), sGizmoMode == i && a != nullptr && a->is3d, T(kModeTip[i])))
                sGizmoMode = i;
          }
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          gap();
       }
       static const char* kAlign[6] = { "##al0", "##al1", "##al2", "##al3", "##al4", "##al5" };
@@ -732,9 +732,9 @@ void DrawContextBarItems(Scene2DNode* doc)
       {
          if (i > 0)
             next();
-         ImGui::BeginDisabled(sSel.empty());
+         Ui::BeginDisabled(sSel.empty());
          const bool hit = ActionButton::Draw(kAlign[i], ImVec2(kIconW, sRowH));
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
             HelpTip("%s", T(kAlignTip[i]));
          // Drawn: a bar for the edge and two blocks lined up on it; bar at +-5 so bar + 10 pt block is centred in the chip.
@@ -750,9 +750,9 @@ void DrawContextBarItems(Scene2DNode* doc)
       for (int i = 0; i < 2; i++)
       {
          next();
-         ImGui::BeginDisabled(sSel.size() < tok::view2d_disabled_limit);
+         Ui::BeginDisabled(sSel.size() < tok::view2d_disabled_limit);
          const bool hit = ActionButton::Draw(i == 0 ? "##dist0" : "##dist1", ImVec2(kIconW, sRowH));
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
             HelpTip("%s", T(i == 0 ? "Distribute horizontally" : "Distribute vertically"));
          const ImVec2 bmin = ImGui::GetItemRectMin(), bmax = ImGui::GetItemRectMax();
@@ -766,13 +766,13 @@ void DrawContextBarItems(Scene2DNode* doc)
       {
          gap();
          const bool canFlip = a != nullptr && !sSel.empty() && (Flippable(*a) || a->kind == Kind::Group);
-         ImGui::BeginDisabled(!canFlip);
+         Ui::BeginDisabled(!canFlip);
          if (TextChip(L("Flip H##v2dfh"), false, T("Flip horizontal")))
             FlipSelection(doc, false);
          next();
          if (TextChip(L("Flip V##v2dfv"), false, T("Flip vertical")))
             FlipSelection(doc, true);
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
       }
    }
    else if (sTool == kCrop && sCropOn)
@@ -951,10 +951,10 @@ void DrawHeader(Scene2DNode* doc)
          HelpTip("%s", T("Put this document on the canvas"));
       FormParts::Inline(0.0f, tok::space_1);
    }
-   ImGui::BeginDisabled(gOfflineRender.active);
+   Ui::BeginDisabled(gOfflineRender.active);
    if (ActionButton::Draw(renderL, ImVec2(chipW(renderL), sRowH)))
       ImGui::OpenPopup("##v2drendermenu");
-   ImGui::EndDisabled();
+   Ui::EndDisabled();
    if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
       HelpTip("%s", Sc(T("Render an image (F12) or the animation (Ctrl+F12)")));
    if (MenuParts::BeginPopup("##v2drendermenu"))
@@ -1695,7 +1695,7 @@ void DrawLayersCard(Scene2DNode* doc, float w, float listH)
             sNone = Layer();
             a = &sNone;
          }
-         ImGui::BeginDisabled(none);
+         Ui::BeginDisabled(none);
          const bool group = a->kind == Kind::Group;
          std::vector<int> modes;
          std::vector<std::string> names = BlendNames(a->blend, group, &modes);
@@ -1754,9 +1754,9 @@ void DrawLayersCard(Scene2DNode* doc, float w, float listH)
          {
             FormParts::Inline(0.0f, tok::space_1);
             const bool heldOff = ToggledLock(a->lock, lk.bit) == a->lock;   // transparency under a pixel lock
-            ImGui::BeginDisabled(heldOff);
+            Ui::BeginDisabled(heldOff);
             const bool hit = IconChip(lk.id, lk.glyph, (a->lock & lk.bit) != 0, T(lk.tip));
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
             if (hit)
             {
                const unsigned next = ToggledLock(a->lock, lk.bit);
@@ -1769,7 +1769,7 @@ void DrawLayersCard(Scene2DNode* doc, float w, float listH)
             }
          }
          ImGui::PopStyleVar(2);
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          if (none)
             a = nullptr;
       }
@@ -1806,7 +1806,7 @@ void DrawLayersCard(Scene2DNode* doc, float w, float listH)
          }
       }
       FormParts::Inline(0.0f, tok::space_1);
-      ImGui::BeginDisabled(sSel.empty());
+      Ui::BeginDisabled(sSel.empty());
       if (IconChip("##v2dqgrp", IconsInfinite::Folder, false, T("Group selected layers")))
          sPending.what = Pending::Group;
       FormParts::Inline(0.0f, tok::space_1);
@@ -1815,7 +1815,7 @@ void DrawLayersCard(Scene2DNode* doc, float w, float listH)
       FormParts::Inline(0.0f, tok::space_1);
       if (IconChip("##v2ddl", IconsInfinite::Trash, false, T("Delete layer")))
          sPending.what = Pending::Delete;
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       // The blend / opacity / lock rows above already took their height: the list gets what is left less the strip
       // under it (one chip row), so it scrolls and the strip stays on screen.
       const float footH = sChip + ImGui::GetStyle().ItemSpacing.y;
@@ -1909,19 +1909,19 @@ void DrawLayersCard(Scene2DNode* doc, float w, float listH)
       if (IconChip("##v2dnewgroup", IconsInfinite::Folder, false, Sc(T("Group (Ctrl+G)"))))
          sPending.what = Pending::Group;
       FormParts::Inline(0.0f, tok::space_1);
-      ImGui::BeginDisabled(a == nullptr || a->kind == Kind::Group);
+      Ui::BeginDisabled(a == nullptr || a->kind == Kind::Group);
       if (IconChip("##v2dmask", IconsInfinite::Mask, a != nullptr && (a->maskUid != 0 || a->HasPixelMask()),
                    T("Add a layer mask (from the selection when there is one)")))
          sPending.what = doc->HasSelection() ? Pending::MaskFromSel : Pending::AddMask;
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       FormParts::Inline(0.0f, tok::space_1);
-      ImGui::BeginDisabled(sSel.empty());
+      Ui::BeginDisabled(sSel.empty());
       if (IconChip("##v2ddup", IconsInfinite::Copy, false, Sc(T("Duplicate (Ctrl+J)"))))
          sPending.what = Pending::Duplicate;
       FormParts::Inline(0.0f, tok::space_1);
       if (IconChip("##v2ddel", IconsInfinite::Trash, false, T("Delete layer")))
          sPending.what = Pending::Delete;
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
    }
 
 // ---- tabs ------------------------------------------------------------

@@ -33,6 +33,18 @@ namespace Ui
    inline void PushItemGap(const ImVec2& g) { ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, g); }       // gap between items
    inline void PushFrameBorder(float w) { ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, w); }       // control face edge
 
+   // The one disabled state (one-kit B4): every greyed-out control goes through here, so the disabled look is set
+   // in one place. Same nesting rules as ImGui's pair; Disabled is the scoped form.
+   inline void BeginDisabled(bool disabled = true) { ImGui::BeginDisabled(disabled); }
+   inline void EndDisabled() { ImGui::EndDisabled(); }
+   struct Disabled
+   {
+      explicit Disabled(bool disabled = true) { ImGui::BeginDisabled(disabled); }
+      ~Disabled() { ImGui::EndDisabled(); }
+      Disabled(const Disabled&) = delete;
+      Disabled& operator=(const Disabled&) = delete;
+   };
+
    // The space ladder, by name: S2 is tok::space_2 (8 px), S0_5 is tok::space_0_5. One step per tokens.json entry;
    // the static_asserts below keep the two in lockstep.
    enum class Space : uint8_t { None, S0_25, S0_5, S0_75, S1, S1_25, S1_5, S2, S2_5, S3, S3_5, S4, S5 };

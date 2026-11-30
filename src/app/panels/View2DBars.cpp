@@ -40,7 +40,7 @@ void SelModChips(Scene2DNode* doc)
 {
    // Always on the bar, greyed without a selection, so the bar never changes shape under the pointer.
    BarDivider();
-   ImGui::BeginDisabled(!doc->HasSelection());
+   Ui::BeginDisabled(!doc->HasSelection());
    BarSlider("##v2dselmod", &sSelModPx, params::view2d::sel_mod_px_lo, params::view2d::sel_mod_px_hi, "%.0f px", kWellL);
    static const char* kOps[5] = { "Expand##v2dsm0", "Contract##v2dsm1", "Smooth##v2dsm2", "Border##v2dsm3", "Feather##v2dsm5" };
    static const char* kUndo[5] = { "Expand selection", "Contract selection", "Smooth selection", "Border selection", "Feather selection" };
@@ -78,7 +78,7 @@ void SelModChips(Scene2DNode* doc)
    const bool refOpen = sLiveDlg == 1;
    if (TextChip(L("Refine##v2drefine"), refOpen, T("Select and Mask: redraw the selection's edge from the picture")))
       LiveOpen(doc, refOpen ? 0 : 1);
-   ImGui::EndDisabled();
+   Ui::EndDisabled();
    LiveSelDialogs(doc);
 }
 
@@ -1205,12 +1205,12 @@ void DrawPixelBar(Scene2DNode* doc)
             BrushSourceRows(doc);
          }
          MoreHeader(T("Mask"));
-         ImGui::BeginDisabled(a == nullptr || !a->HasPixelMask());
+         Ui::BeginDisabled(a == nullptr || !a->HasPixelMask());
          bool mask = sEditMask && a != nullptr && a->HasPixelMask();
          MoreCheck(T("Paint the mask"), &mask);
          if (a != nullptr && a->HasPixelMask())
             sEditMask = mask;
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
       });
    }
    else if (sTool == kMixer || sTool == kSelBrush)
@@ -1679,7 +1679,7 @@ void DrawVectorBar(Scene2DNode* doc)
       if (ImGui::IsItemActivated())
          undo();
       FormParts::Inline(0.0f, tok::space_1);
-      ImGui::BeginDisabled(t.dash <= 0.0f);
+      Ui::BeginDisabled(t.dash <= 0.0f);
       ImGui::SetNextItemWidth(kWellL);
       changed |= FieldWell::Slider("##v2dvgap", &t.gap, params::view2d::gap_lo, params::view2d::gap_hi, "Gap %.0f");
       if (ImGui::IsItemActivated())
@@ -1696,7 +1696,7 @@ void DrawVectorBar(Scene2DNode* doc)
          t.balanced = !t.balanced;
          changed = true;
       }
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       if (t.join == 0)
       {
          ImGui::SetNextItemWidth(kWellL);
@@ -1735,12 +1735,12 @@ void DrawVectorBar(Scene2DNode* doc)
       if (ImGui::IsItemActivated())
          undo();
       FormParts::Inline(0.0f, tok::space_1);
-      ImGui::BeginDisabled(t.taperS <= 0.0f && t.taperE <= 0.0f);
+      Ui::BeginDisabled(t.taperS <= 0.0f && t.taperE <= 0.0f);
       ImGui::SetNextItemWidth(kWellL);
       changed |= FieldWell::Slider("##v2dvpmin", &t.pressMin, 0.0f, 1.0f, "Min %.2f");
       if (ImGui::IsItemActivated())
          undo();
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       if (TextChip(L("Behind##v2dvbehind"), t.behind, T("Stroke under the fill")))
       {
          undo();

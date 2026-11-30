@@ -585,7 +585,7 @@ namespace app
          return;
       const bool active = MixerRenderActive();
 
-      ImGui::BeginDisabled(active);
+      Ui::BeginDisabled(active);
       FormParts::Combo(T("Source"), &s.source, Items({ I18N_KEY("This page"), I18N_KEY("All pages") }).c_str());
       if (ImGui::IsItemHovered())
          HelpTip("%s", T("All pages writes one file: every page summed."));
@@ -614,9 +614,9 @@ namespace app
       FormParts::SliderFloat(T("Tail"), &s.tail, params::mixer::tail_lo, params::mixer::tail_hi, UiFmt::Sec, 1);
       if (ImGui::IsItemHovered())
          HelpTip("%s", T("Extra time after the length, with the transport stopped, so reverbs and delays ring out."));
-      ImGui::BeginDisabled(s.lengthUnit == 3);
+      Ui::BeginDisabled(s.lengthUnit == 3);
       FormParts::Combo(T("Start"), &s.start, Items({ I18N_KEY("Now"), I18N_KEY("With play"), I18N_KEY("From start") }).c_str());
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       FormParts::Combo(T("Format"), &s.format, Items({ "WAV 16", "WAV 24", "FLAC", "MP3" }).c_str());
       FormParts::Label(T("Name"));
       ImGui::SetNextItemWidth(FormParts::ControlW());
@@ -640,7 +640,7 @@ namespace app
       Ui::SameRow(Ui::Space::S1);
       if (ActionButton::Draw(T("Reveal##folder")))
          Platform::RevealInFileManager(dir);
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
 
       Ui::Spacer(Ui::Space::S1);
       const float w = std::max(1.0f, Ui::AvailW());
@@ -656,17 +656,17 @@ namespace app
       {
          // The Audio Out's own Record is running: show that take, and leave Record off.
          ImGui::TextDisabled(T("REC %s  %s"), UiFmt::Tr(UiFmt::Sec(out->ElapsedSeconds())).c, UiFmt::Tr(UiFmt::Bytes((double)out->FileSizeBytes())).c);
-         ImGui::BeginDisabled(true);
+         Ui::BeginDisabled(true);
          ActionButton::Draw(T("Record"), ImVec2(w, 0.0f), ActionButton::Kind::Primary);
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
       }
       else
       {
          const bool blocked = s.mode == 1 && s.lengthUnit == 2;
-         ImGui::BeginDisabled(blocked);
+         Ui::BeginDisabled(blocked);
          if (ActionButton::Draw(T("Record"), ImVec2(w, 0.0f), ActionButton::Kind::Primary))
             MixerRenderStart(s.source == 1 ? pageOuts : std::vector<int>{ currentOut });
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          if (blocked && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
             HelpTip("%s", T("Fast needs a length."));
       }

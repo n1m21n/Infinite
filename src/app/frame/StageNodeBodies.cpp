@@ -1266,7 +1266,7 @@ void DrawNodeBodies(FrameCtx& fc)
                      gPatchDirty = true;
                   }
 
-                  ImGui::BeginDisabled(n->IsRecording());
+                  Ui::BeginDisabled(n->IsRecording());
                   const bool mp4Active = (n->videoFormat == 0);
                   if (mp4Active)
                      PushSelectedButtonColors();
@@ -1299,7 +1299,7 @@ void DrawNodeBodies(FrameCtx& fc)
                   }
                   if (movActive)
                      PopSelectedButtonColors();
-                  ImGui::EndDisabled();
+                  Ui::EndDisabled();
 
                   // Both of these are read once, at StartRecording, and latched
                   // for the take - the recorder fixes its frame rate and its
@@ -1307,12 +1307,12 @@ void DrawNodeBodies(FrameCtx& fc)
                   // Leaving them live meant dragging fps during a take silently
                   // did nothing; now it also has to not desync the pacing that
                   // reads it, so say plainly that the take owns them.
-                  ImGui::BeginDisabled(n->IsRecording());
+                  Ui::BeginDisabled(n->IsRecording());
                   ImGui::SetNextItemWidth(kParamWidth);
                   FieldWell::Slider<int>("##recfps", &n->recordFps, params::Output::record_fps_lo, params::Output::record_fps_hi, T("%d fps"));
 
                   ModCheckbox(L("include audio"), &n->includeAudio);
-                  ImGui::EndDisabled();
+                  Ui::EndDisabled();
                   if (n->IsRecording() && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
                      Tip::Show("%s", T("locked for the current take"));
                   if (n->includeAudio && n->AudioInput().IsConnected())
@@ -1350,9 +1350,9 @@ void DrawNodeBodies(FrameCtx& fc)
                      // but doesn't block this UI - a new take can't be started
                      // here (the button stays disabled) since StartRecording()
                      // would otherwise briefly block on WaitForFinalize().
-                     ImGui::BeginDisabled();
+                     Ui::BeginDisabled();
                      ActionButton::Draw(L("Finalizing..."), ImVec2(kPreviewSize, 0));
-                     ImGui::EndDisabled();
+                     Ui::EndDisabled();
                      // PendingFrames() reads the live handle, which has already
                      // been handed off to the background thread once
                      // IsFinalizing() is true - nothing left here to report.
@@ -1409,7 +1409,7 @@ void DrawNodeBodies(FrameCtx& fc)
 
                      // Unit/caption lives inside the field's right edge (R1), not outside the node.
                      auto fieldUnit = [](const char* unit) { NodeCardParts::FieldUnit(unit); };
-                     ImGui::BeginDisabled(n->IsRecording() || n->IsFinalizing() || gOfflineRender.active);
+                     Ui::BeginDisabled(n->IsRecording() || n->IsFinalizing() || gOfflineRender.active);
                      ImGui::SetNextItemWidth(kParamWidth);
                      FieldWell::InputInt("##renderfps", &n->offlineFps);
                      fieldUnit(T("render fps"));
@@ -1439,7 +1439,7 @@ void DrawNodeBodies(FrameCtx& fc)
                      FieldWell::InputInt("##renderpre", &n->offlinePrerollFrames);
                      fieldUnit(T("preroll frames"));
                      n->offlinePrerollFrames = std::clamp(n->offlinePrerollFrames, 0, 600);
-                     ImGui::EndDisabled();
+                     Ui::EndDisabled();
 
                      ImGui::TextDisabled(T("%d frames @ %dfps"), n->offlineDurationSeconds * n->offlineFps, n->offlineFps);
 
@@ -1448,16 +1448,16 @@ void DrawNodeBodies(FrameCtx& fc)
                         // The floating DrawOfflineRenderProgressWindow carries the
                         // live progress/Cancel button; this is just a disabled
                         // placeholder so the button doesn't visually disappear.
-                        ImGui::BeginDisabled();
+                        Ui::BeginDisabled();
                         ActionButton::Draw(L("Rendering..."), ImVec2(kPreviewSize, 0));
-                        ImGui::EndDisabled();
+                        Ui::EndDisabled();
                      }
                      else
                      {
-                        ImGui::BeginDisabled(n->IsRecording() || n->IsFinalizing() || otherSessionActive);
+                        Ui::BeginDisabled(n->IsRecording() || n->IsFinalizing() || otherSessionActive);
                         if (ActionButton::Draw(L("Render"), ImVec2(kPreviewSize, 0)))
                            StartOfflineRenderSession(n);
-                        ImGui::EndDisabled();
+                        Ui::EndDisabled();
                      }
                   }
                }

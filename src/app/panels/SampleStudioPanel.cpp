@@ -2776,9 +2776,9 @@ namespace
       }
       {
          static const std::vector<const char*> loops = { "off", "forward", "ping-pong" };
-         ImGui::BeginDisabled(e.lengthRatio >= 1.0f);
+         Ui::BeginDisabled(e.lengthRatio >= 1.0f);
          t.Changed(ComboRow(T("Fill"), "##sliceLoop", e.loopMode, loops, fieldW));
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
       }
 
       SectionCard::Begin(T("Shape"));
@@ -2867,7 +2867,7 @@ namespace
          Transport& tr = Transport::Instance();
          static const char* const keys[] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
          const std::vector<std::string>& scales = MusicTime::ScaleTypeList();
-         ImGui::BeginDisabled(!s.followScale);
+         Ui::BeginDisabled(!s.followScale);
          Row(T("Key"), fieldW);
          if (MenuParts::BeginCombo("##studiokey", keys[std::clamp(tr.Key(), 0, 11)]))
          {
@@ -2885,7 +2885,7 @@ namespace
                   tr.SetScale(i);
             MenuParts::EndCombo();
          }
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
       }
    }
 
@@ -3061,11 +3061,11 @@ namespace
       FormParts::Inline(0.0f, between);
       // The transport: play, back, record and its input, in the Timeline's and the Piano Roll's place.
       const bool playing = Transport::Instance().IsPlaying() && gAudioMode == AudioMode::Studio;
-      ImGui::BeginDisabled(!has);
+      Ui::BeginDisabled(!has);
       if (PanelKit::ToolChip("##studioPlay", playing ? IconsInfinite::PauseFill : IconsInfinite::PlayFill, playing,
                    playing ? T("Stop") : T("Play the edit (pauses the canvas audio)"), true))
          TogglePlay();
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       FormParts::Inline(0.0f, in);
       if (PanelKit::ToolChip("##studioRewind", IconsInfinite::Rewind, false, T("Return to Start")))
       {
@@ -3077,12 +3077,12 @@ namespace
       {
          const bool haveIn = HasAudioInput();
          if (!haveIn && !s.recording)
-            ImGui::BeginDisabled();
+            Ui::BeginDisabled();
          if (PanelKit::ToolChip("##studioRecord", s.recording ? IconsInfinite::RecordFill : IconsInfinite::Record, s.recording,
                       s.recording ? T("Stop recording (R)") : haveIn ? T("Record the audio input into a new sample (R)") : T("Connect an audio input to record")))
             s.recording ? StopRecording(true) : StartRecording();
          if (!haveIn && !s.recording)
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
          // Which input Record takes, shared with Settings and the Audio In node.
          if (haveIn && showInput && !Platform::PluginModeActive())
          {
@@ -3096,13 +3096,13 @@ namespace
                   cur = (int)names.size() - 1;
             }
             FormParts::Inline(0.0f, in);
-            ImGui::BeginDisabled(s.recording);
+            Ui::BeginDisabled(s.recording);
             if (PickerChip("##studioInput", names, cur, 72.0f + 60.0f * roomy, T("Audio input to record from")))
             {
                gAudioInputDeviceId = cur > 0 ? inputs[(size_t)cur - 1].deviceId : 0;
                Platform::AudioInputCaptureSetDevice(gAudioInputDeviceId);
             }
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
          }
       }
       FormParts::Inline(0.0f, between);
@@ -3113,7 +3113,7 @@ namespace
             s.ruler = picked;
       }
       FormParts::Inline(0.0f, between);
-      ImGui::BeginDisabled(!has);
+      Ui::BeginDisabled(!has);
       {
          // The tool dropdown, the same as the Timeline's and the Piano Roll's.
          const bool nonDefault = s.tool != 0;
@@ -3157,7 +3157,7 @@ namespace
          ImGui::OpenPopup("##studioSliceMenu");
       if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
          HelpTip("%s", T("Cut the sample by transients, grid or into equal parts"));
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       const auto toggle = [&](const char* id, const char* glyphStr, bool& v, const char* tip)
       {
          FormParts::Inline(0.0f, in);
@@ -3219,7 +3219,7 @@ namespace
       const float rightW = PanelKit::ToolTextW(exportL) + PanelKit::ToolTextW(convertL) + audioW + kIconW + tok::sample_studio_right_w_ratio * in;
       FormParts::Inline(0.0f, 0.0f);
       ImGui::SetCursorScreenPos(ImVec2(std::max(ImGui::GetCursorScreenPos().x + between, x0 + w - rightW), ImGui::GetCursorScreenPos().y));
-      ImGui::BeginDisabled(!has || s.busy);
+      Ui::BeginDisabled(!has || s.busy);
       if (PanelKit::ToolTextChip(exportL))
          ImGui::OpenPopup("##studioExportMenu");
       FormParts::Inline(0.0f, in);
@@ -3227,7 +3227,7 @@ namespace
          ImGui::OpenPopup("##studioNodeMenu");
       if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
          HelpTip("%s", T("Put the edit on the canvas: the patch that made it, or a node that plays it"));
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       FormParts::Inline(0.0f, in);
       if (ChipButton::Draw(audioL, studioMode, PanelKit::Chip()))
          SetStudioAudio(!studioMode);

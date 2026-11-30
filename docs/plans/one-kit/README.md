@@ -14,7 +14,7 @@ Rule: one job, one kit part, one look. Done = the ratchet's stored counts reach 
 | B2 | Style var pushes (pads, gaps, border → `Ui::Push*`) | 69 | 16 | 0 |
 | B2 | Local helper definitions | 26 | 20 | 0 |
 | B3 | Hand shapes / hand text: tag content vs chrome | 443 / 138 | 4 / 2 (298 content regions) | chrome 0 |
-| B4 | Disabled look, one menu order, one key table | 153 disabled | 153 | 0, goldens adopted |
+| B4 | Disabled look, one menu order, one key table | 153 disabled | disabled 0 | 0, goldens adopted |
 
 ## B1 duplicate map (one job → one part)
 
@@ -82,4 +82,8 @@ Allowed exceptions: the debug-only Style Editor (`StageFloating.cpp`, `#ifndef N
 - Last 16 files (1-2 hits each) -> 0 through `Surface` (a script rewrote each call in place; Dot / Ring use auto segments, 1 token dropped). TerminalDraw's box-drawing lines are terminal cell content: tagged a content region.
 - Left: MixerPanel 6 (4 / 2), all in the parked insert-chip code (`DrawInserts`, `DrawInsertChip`), which nothing calls.
 - Next: B4.
+
+## B4 state (2026-11-30)
+
+- Disabled: 166 raw `ImGui::BeginDisabled` / `EndDisabled` pairs in 37 files now go through `Ui::BeginDisabled` / `Ui::EndDisabled` (plus a scoped `Ui::Disabled`) in `UiScope.h`. Same ImGui call underneath, so no look change yet; the disabled look now has one owner.
 

@@ -1095,12 +1095,12 @@ namespace app
          {
             const ImVec2 a(x0 + kGap, footerTop + kGap), b(x0 + colW - kGap, footerTop + kFooterH - kGap);
             const bool canStop = ls.playingSlot >= 0;
-            ImGui::BeginDisabled(!canStop);
+            Ui::BeginDisabled(!canStop);
             ImGui::SetCursorScreenPos(a);
             if (UiInteract::Hit("##stop", ImVec2(b.x - a.x, b.y - a.y)))
                ArrangeSessionStopLane(laneId);
             const bool hov = ImGui::IsItemHovered();
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
             SessionParts::Tile(dl, a, b, canStop ? (hov ? tok::arrange_session_grid_can_stop_shade_lg : tok::arrange_session_grid_can_stop_shade_sm) : tok::arrange_session_grid_fill_shade_xxs);
             const float alpha = !canStop ? tok::arrange_session_grid_alpha : (ls.stopQueued ? tok::arrange_session_grid_scale * pulse : tok::arrange_session_grid_value);
             DrawStopSquare(dl, ImVec2((a.x + b.x) * 0.5f, (a.y + b.y) * 0.5f), 9.0f, TextCol(alpha));
@@ -1564,7 +1564,7 @@ namespace app
       });
       if (ImGui::IsItemHovered())
          HelpTip("%s", T("Follow Action: what this track plays once this clip has run for Follow After"));
-      ImGui::BeginDisabled(ss.followAction == Arrange::kFollowNone);
+      Ui::BeginDisabled(ss.followAction == Arrange::kFollowNone);
       snprintf(buf, sizeof(buf), ss.followBars == 1 ? T("%d bar") : T("%d bars"), ss.followBars);
       combo(T("After"), "##slotfollowafter", buf, [&]() {
          for (int bars : kFollowBarChoices)
@@ -1575,7 +1575,7 @@ namespace app
                edit([&](Arrange::SessionSlot& s) { s.followBars = bars; });
          }
       });
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       return true;
    }
 
@@ -1880,10 +1880,10 @@ namespace app
 
          // Stop All: every track stops at the next quantize point.
          const bool anyLaunched = ArrangeSessionAnyLaunched();
-         ImGui::BeginDisabled(!anyLaunched);
+         Ui::BeginDisabled(!anyLaunched);
          if (ActionButton::Draw("##sessionstopall", ImVec2(tok::control_h, tok::control_h)))
             ArrangeSessionStopAll();
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
             HelpTip("%s", T("Stop All (.): every track stops at the next quantize point"));
          glyph::Draw(ImGui::GetWindowDrawList(), itemCentre(), tok::icon_control, WithAlpha(iconCol, anyLaunched ? 1.0f : tok::arrange_session_grid_icon_col_alpha),

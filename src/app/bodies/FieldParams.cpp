@@ -772,11 +772,11 @@ namespace app
          // (trap T14).
          const bool canUnpack = n->encapsulated && !n->MountedIndices().empty();
          if (!canUnpack)
-            ImGui::BeginDisabled();
+            Ui::BeginDisabled();
          if (ActionButton::Draw("Unpack to Canvas", ImVec2(kPreviewSize, 0)) && canUnpack)
             gFieldGraphPendingUnpack = n;
          if (!canUnpack)
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
 
          if (!n->LastError().empty())
          {

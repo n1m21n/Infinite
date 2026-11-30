@@ -565,7 +565,7 @@ namespace app
             // An ASIO driver is one device for input and output.
             const bool asioMode = Platform::AudioAsioAvailable() && gAudioOutputMode == 3;
             if (asioMode)
-               ImGui::BeginDisabled();
+               Ui::BeginDisabled();
 #else
             const bool asioMode = false;
             (void)asioMode;
@@ -592,7 +592,7 @@ namespace app
 #if defined(_WIN32)
             if (asioMode)
             {
-               ImGui::EndDisabled();
+               Ui::EndDisabled();
                if (ImGui::IsMouseHoveringRect(ImGui::GetItemRectMin(), ImGui::GetItemRectMax()))
                   HelpTip("%s", T("An ASIO driver is one device for input and output. Pick it under ASIO driver."));
             }
@@ -607,7 +607,7 @@ namespace app
                rateLabel = buf;
             }
 #if defined(_WIN32)
-            ImGui::BeginDisabled(!asioMode);
+            Ui::BeginDisabled(!asioMode);
 #endif
             if (FormParts::BeginCombo(L("Sample rate"), rateLabel.c_str()))
             {
@@ -623,7 +623,7 @@ namespace app
                FormParts::EndCombo();
             }
 #if defined(_WIN32)
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
             if (!asioMode && ImGui::IsMouseHoveringRect(ImGui::GetItemRectMin(), ImGui::GetItemRectMax()))
                HelpTip("%s", T("Windows shared-mode audio always runs at the format set in Sound settings. Change the sample rate there."));
 #endif
@@ -636,7 +636,7 @@ namespace app
             char bufferLabel[16];
             snprintf(bufferLabel, sizeof(bufferLabel), "%d", gAudioBufferFrames);
 #if defined(_WIN32)
-            ImGui::BeginDisabled(!asioMode);
+            Ui::BeginDisabled(!asioMode);
 #endif
             if (FormParts::BeginCombo(L("Buffer size"), bufferLabel))
             {
@@ -650,7 +650,7 @@ namespace app
                FormParts::EndCombo();
             }
 #if defined(_WIN32)
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
             if (!asioMode && ImGui::IsMouseHoveringRect(ImGui::GetItemRectMin(), ImGui::GetItemRectMax()))
                HelpTip("%s", T("Windows shared-mode audio always runs at the device's own period. Change it in Sound settings."));
 #endif
@@ -886,7 +886,7 @@ namespace app
             // real refresh interval, not the requested budget), producing
             // uneven pacing instead of a clean cap. So the two are mutually
             // exclusive rather than combined - matches how most games do it.
-            ImGui::BeginDisabled(gVsync);
+            Ui::BeginDisabled(gVsync);
             if (FormParts::BeginCombo(L("Target FPS"), kFpsLabels[current]))
             {
                for (int i = 0; i < 4; i++)
@@ -899,7 +899,7 @@ namespace app
                }
                FormParts::EndCombo();
             }
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
             if (gVsync && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
                HelpTip("%s", T("Disabled while Vsync is on - Vsync alone paces the frame.\nTurn Vsync off to use a manual FPS cap."));
 
@@ -1689,10 +1689,10 @@ namespace app
                   }
                   else if ((!have || update) && offer)
                   {
-                     ImGui::BeginDisabled(busy);
+                     Ui::BeginDisabled(busy);
                      if (ActionButton::Draw(have ? L("Update##extAct") : L("Install##extAct"), ImVec2(btnW, 0), ActionButton::Kind::Primary))
                         Extensions::InstallAsync(*offer);
-                     ImGui::EndDisabled();
+                     Ui::EndDisabled();
                   }
                }
                Ui::Spacer(Ui::Space::S1);
@@ -1724,13 +1724,13 @@ namespace app
                ImGui::TextColored(tok::RoleV4(tok::col::text_err_light_muted), "%s",
                                   T("Can't reach the extension catalog. Check your connection and try again."));
             Ui::Spacer(Ui::Space::S1);
-            ImGui::BeginDisabled(busy);
+            Ui::BeginDisabled(busy);
             if (FormParts::Button(L("Check for updates##extCheck")))
             {
                sFetchedAt = ImGui::GetTime();
                Extensions::RefreshCatalog();
             }
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
             ActionButton::RowNext();
             if (FormParts::Button(L("Install from file...##extFile")))
             {
@@ -1899,12 +1899,12 @@ namespace app
                const std::string items = std::string(T("DAW")) + '\0' + "Infinite" + '\0';
                int tempo = ownTempo ? 1 : 0, head = ownHead ? 1 : 0, loop = ownLoop ? 1 : 0;
                bool changed = FormParts::Combo(L("Tempo"), &tempo, items.c_str());
-               ImGui::BeginDisabled(tempo == 1);
+               Ui::BeginDisabled(tempo == 1);
                changed |= FormParts::Combo(L("Playhead"), &head, items.c_str());
-               ImGui::EndDisabled();
-               ImGui::BeginDisabled(tempo == 1 || head == 0);
+               Ui::EndDisabled();
+               Ui::BeginDisabled(tempo == 1 || head == 0);
                changed |= FormParts::Combo(L("Loop"), &loop, items.c_str());
-               ImGui::EndDisabled();
+               Ui::EndDisabled();
                if (changed)
                {
                   tr.SetHostSync(tempo == 1, head == 1, loop == 1);

@@ -2018,9 +2018,9 @@ namespace app
       }
       if (!ParamMidiLearnable(nodeIndex, paramIndex))
       {
-         ImGui::BeginDisabled();
+         Ui::BeginDisabled();
          MenuParts::Item(L("MIDI learn"));
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
             Tip::Show("%s", L("Already driven by something else"));
          return;
