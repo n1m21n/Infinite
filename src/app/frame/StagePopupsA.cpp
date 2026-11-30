@@ -7,6 +7,7 @@
 #include "app/ui/design/UiScope.h"
 #include "app/frame/FrameCtx.h"
 #include "app/panels/FieldPatcherPanel.h"
+#include "app/ui/design/components/Surface.h"
 #include "core/CliSetup.h"
 #include "nodes/AudioNodes.h"
 #include "nodes/DrumSequencerNode.h"
@@ -929,7 +930,7 @@ void DrawPopupsA(FrameCtx& fc)
          const ImVec2 mp = ImGui::GetMousePos();
          const std::string dragDisplayName = (gSampleDragKind == LibraryDragKind::FieldPreset)
             ? gFieldDragPresetName : gSampleDragName;
-         ImGui::GetForegroundDrawList()->AddText(ImVec2(mp.x + tok::space_3_5, mp.y + tok::space_3_5),
+         Surface::Text(ImGui::GetForegroundDrawList(), ImVec2(mp.x + tok::space_3_5, mp.y + tok::space_3_5),
                                                   tok::Role(tok::col::edge_hi), dragDisplayName.c_str());
 
          if (ImGui::IsMouseReleased(ImGuiMouseButton_Left))

@@ -7,6 +7,7 @@
 #include "app/AppShared.h"
 #include "app/ui/design/components/PanelFrame.h"
 #include "app/ui/design/UiScope.h"
+#include "app/ui/design/components/Surface.h"
 #include "nodes/UtilityNodes.h"
 
 namespace app
@@ -193,8 +194,8 @@ void DrawFind()
          const ImVec2 p = ed::CanvasToScreen(cp);
          const ImVec2 p2 = ed::CanvasToScreen(ImVec2(cp.x + cs.x, cp.y + cs.y));
          const bool cur = i == sCurrent;
-         dl->AddRect(ImVec2(p.x - tok::space_0_75, p.y - tok::space_0_75), ImVec2(p2.x + tok::space_0_75, p2.y + tok::space_0_75),
-                     ImGui::GetColorU32(ImVec4(a.x, a.y, a.z, cur ? tok::find_overlay_y_lg : tok::find_overlay_y_sm)), tok::find_overlay_radius, 0, cur ? tok::find_overlay_stroke : tok::find_overlay_outline_stroke);
+         Surface::Frame(dl, ImVec2(p.x - tok::space_0_75, p.y - tok::space_0_75), ImVec2(p2.x + tok::space_0_75, p2.y + tok::space_0_75),
+                     ImGui::GetColorU32(ImVec4(a.x, a.y, a.z, cur ? tok::find_overlay_y_lg : tok::find_overlay_y_sm)), tok::find_overlay_radius, cur ? tok::find_overlay_stroke : tok::find_overlay_outline_stroke);
       }
       dl->PopClipRect();
    }

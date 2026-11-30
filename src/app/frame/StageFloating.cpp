@@ -15,6 +15,7 @@
 #include "core/Notices.h"
 #include "core/ml/ModelRegistry.h"
 #include "app/ui/design/UiFmt.h"
+#include "app/ui/design/components/Surface.h"
 
 namespace app
 {
@@ -363,9 +364,9 @@ int DrawFloating(FrameCtx& fc)
                const ImU32 stateCol = item.state == MediaCollect::State::Missing ? tok::U32(tok::record) : dimCol;
                const float stateW = ImGui::CalcTextSize(state).x;
                dl->PushClipRect(p, ImVec2(p.x + w - stateW - tok::space_3, p.y + rowH), true);
-               dl->AddText(p, item.state == MediaCollect::State::Duplicate ? dimCol : textCol, name.c_str());
+               Surface::Text(dl, p, item.state == MediaCollect::State::Duplicate ? dimCol : textCol, name.c_str());
                dl->PopClipRect();
-               dl->AddText(ImVec2(p.x + w - stateW, p.y), stateCol, state);
+               Surface::Text(dl, ImVec2(p.x + w - stateW, p.y), stateCol, state);
                Ui::Claim(ImVec2(w, rowH));
                if (ImGui::IsItemHovered())
                   Tip::Show("%s", item.source.c_str());

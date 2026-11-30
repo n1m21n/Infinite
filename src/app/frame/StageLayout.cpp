@@ -6,6 +6,7 @@
 #include "app/panels/FieldPatcherPanel.h"
 #include "app/ui/design/components/FormParts.h"
 #include "app/ui/design/UiScope.h"
+#include "app/ui/design/components/Surface.h"
 
 namespace app
 {
@@ -435,7 +436,7 @@ void DrawLayout(FrameCtx& fc)
             // rows docked under it showed the graph canvas through. Docked rows are child windows and draw on top.
             ImDrawList* bl = w->DrawList;
             bl->PushClipRect(w->Rect().Min, w->Rect().Max, false);
-            bl->AddRectFilled(ImVec2(w->Pos.x, w->InnerRect.Min.y), w->Rect().Max, ImGui::GetColorU32(ImGuiCol_WindowBg));
+            Surface::Bar(bl, ImVec2(w->Pos.x, w->InnerRect.Min.y), w->Rect().Max, ImGui::GetColorU32(ImGuiCol_WindowBg));
             bl->PopClipRect();
          }
          fc.viewFillResume = ImGui::GetCursorPos();

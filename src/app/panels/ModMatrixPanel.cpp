@@ -14,6 +14,7 @@
 #include "app/ui/design/TokenColors.h"
 #include "app/ui/design/UiFmt.h"
 #include "app/ui/design/UiScope.h"
+#include "app/ui/design/components/Surface.h"
 
 namespace app
 {
@@ -309,7 +310,7 @@ namespace app
    {
       const float cx = std::round(cell.x + cellH * 0.5f);
       const float cy = cell.y + cellH * 0.5f;
-      ImGui::GetWindowDrawList()->AddRectFilled(ImVec2(cx - tok::mod_matrix_kind_rail_gap, cy - tok::space_2), ImVec2(cx + tok::mod_matrix_kind_rail_gap, cy + tok::space_2), col, tok::mod_matrix_kind_rail_radius);
+      Surface::Bar(ImGui::GetWindowDrawList(), ImVec2(cx - tok::mod_matrix_kind_rail_gap, cy - tok::space_2), ImVec2(cx + tok::mod_matrix_kind_rail_gap, cy + tok::space_2), col, tok::mod_matrix_kind_rail_radius);
    }
 
    // Next column with text baseline aligned to the frame-height controls (Lo/Hi wells, chips) in the same row.

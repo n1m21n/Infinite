@@ -146,27 +146,10 @@
    "src/app/panels/TerminalPanel.cpp": 1
   },
   "ctl_hand_shapes": {
-   "src/app/bodies/SamplerBodies.cpp": 1,
-   "src/app/frame/StageLayout.cpp": 1,
-   "src/app/frame/StagePopupsB.cpp": 2,
-   "src/app/panels/CookOverlay.cpp": 1,
-   "src/app/panels/FieldPatcherPanel.cpp": 1,
-   "src/app/panels/FindOverlay.cpp": 1,
-   "src/app/panels/LibraryPanels.cpp": 1,
-   "src/app/panels/MixerPanel.cpp": 4,
-   "src/app/panels/ModMatrixPanel.cpp": 1,
-   "src/app/panels/TerminalDraw.cpp": 2
+   "src/app/panels/MixerPanel.cpp": 4
   },
   "ctl_hand_text": {
-   "src/app/bodies/ParamBodies1.cpp": 2,
-   "src/app/frame/StageFloating.cpp": 2,
-   "src/app/frame/StagePopupsA.cpp": 1,
-   "src/app/frame/StageTestsB.cpp": 1,
-   "src/app/panels/CookOverlay.cpp": 1,
-   "src/app/panels/LibraryPanels.cpp": 1,
-   "src/app/panels/MixerPanel.cpp": 2,
-   "src/app/panels/SampleStudioPanel.cpp": 1,
-   "src/app/panels/View2DEffects.cpp": 1
+   "src/app/panels/MixerPanel.cpp": 2
   },
   "ctl_hit_areas": {},
   "ctl_images": {
@@ -335,7 +318,7 @@
   "src/app/panels/PianoRollPanel.cpp": 5,
   "src/app/panels/SampleStudioPanel.cpp": 3,
   "src/app/panels/TemplatesWindow.cpp": 1,
-  "src/app/panels/TerminalDraw.cpp": 1,
+  "src/app/panels/TerminalDraw.cpp": 2,
   "src/app/panels/TerminalPanel.cpp": 4,
   "src/app/panels/View2DBars.cpp": 1,
   "src/app/panels/View2DCanvas.cpp": 9,

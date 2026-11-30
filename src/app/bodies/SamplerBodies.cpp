@@ -15,6 +15,7 @@
 #include "app/ui/design/components/AudioViz.h"
 #include "app/ui/design/UiFmt.h"
 #include "app/ui/design/UiScope.h"
+#include "app/ui/design/components/Surface.h"
 
 namespace app
 {
@@ -1879,7 +1880,7 @@ namespace app
          {
             const ImVec2 bmin = ImGui::GetItemRectMin();
             const ImVec2 bmax = ImGui::GetItemRectMax();
-            ImGui::GetWindowDrawList()->AddCircleFilled(ImVec2(bmax.x - tok::space_1_25, bmin.y + tok::space_1_25), tok::sampler_drum_segmented_pill_r,
+            Surface::Dot(ImGui::GetWindowDrawList(), ImVec2(bmax.x - tok::space_1_25, bmin.y + tok::space_1_25), tok::sampler_drum_segmented_pill_r,
                                                         tok::Role(tok::col::role_modulation));
          }
       }

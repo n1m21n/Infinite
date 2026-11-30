@@ -1,6 +1,7 @@
 // Split out of View2DPanel.cpp (tools/refactor/split_view2d.py). Shared state lives in View2DInternal.h.
 #include "app/ui/design/UiScope.h"
 #include "app/panels/View2DInternal.h"
+#include "app/ui/design/components/Surface.h"
 
 namespace app::v2d
 {
@@ -240,7 +241,7 @@ ImVec2 CardTitle(const std::string& id, const std::string& title, bool on, int c
       HelpTip("%s", tip);
    const ImU32 col = ImGui::GetColorU32(on ? ImGuiCol_Text : ImGuiCol_TextDisabled, hov || !on ? 1.0f : tok::view2d_card_title_color_alpha_mul);
    const std::string shown = app::TruncateWithEllipsis(title, std::max(16.0f, nameW - tok::space_0_5));
-   ImGui::GetWindowDrawList()->AddText(ImVec2(np.x, np.y + (fh - ImGui::GetFontSize()) * 0.5f), col, shown.c_str());
+   Surface::Text(ImGui::GetWindowDrawList(), ImVec2(np.x, np.y + (fh - ImGui::GetFontSize()) * 0.5f), col, shown.c_str());
    return np;
 }
 

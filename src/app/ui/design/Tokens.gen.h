@@ -3786,7 +3786,6 @@ namespace tok
    constexpr int stage_node_fill_alpha_sm = opacity8_70;
    constexpr int stage_node_cull_refresh = 30;
    constexpr int stage_node_pin_spacing_limit = 4;
-   constexpr int stage_popups_b_segments = 24;
    constexpr int startup_init_app_h = 1000;
    constexpr int startup_init_app_w = 1600;
    constexpr int startup_init_h = 64;

@@ -12,6 +12,7 @@
 #include "app/ui/design/components/BusyLine.h"
 #include "app/ui/design/components/LibraryParts.h"
 #include "app/ui/design/UiScope.h"
+#include "app/ui/design/components/Surface.h"
 
 namespace app
 {
@@ -537,7 +538,7 @@ namespace app
                // findable after the list has scrolled - drawn before the
                // row's widgets so it sits behind them, not on top.
                const ImVec2 rowMax(rowScreenMin.x + Ui::AvailW(), rowScreenMin.y + rowH);
-               ImGui::GetWindowDrawList()->AddRectFilled(rowScreenMin, rowMax,
+               Surface::Bar(ImGui::GetWindowDrawList(), rowScreenMin, rowMax,
                                                         ImGui::ColorConvertFloat4ToU32(AccentEmphasisHover()));
             }
 
@@ -1303,7 +1304,7 @@ namespace app
             // Category badge on the right
             const float catTextW = ImGui::CalcTextSize(entry.category.c_str()).x;
             ImDrawList* dl = ImGui::GetWindowDrawList();
-            dl->AddText(ImVec2(selMax.x - badgeReserve - catTextW - tok::space_1_5, selMin.y + (selMax.y - selMin.y - ImGui::GetTextLineHeight()) * 0.5f),
+            Surface::Text(dl, ImVec2(selMax.x - badgeReserve - catTextW - tok::space_1_5, selMin.y + (selMax.y - selMin.y - ImGui::GetTextLineHeight()) * 0.5f),
                         ImGui::GetColorU32(ImGuiCol_TextDisabled), entry.category.c_str());
 
             if (ImGui::IsItemActive() && ImGui::IsMouseDragging(ImGuiMouseButton_Left, tok::drag_threshold))

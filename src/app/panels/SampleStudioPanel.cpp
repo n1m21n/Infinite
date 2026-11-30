@@ -70,6 +70,7 @@
 #include <thread>
 #include "app/ui/design/UiFmt.h"
 #include "app/ui/design/UiScope.h"
+#include "app/ui/design/components/Surface.h"
 
 namespace app
 {
@@ -2969,7 +2970,7 @@ namespace
       const ImU32 tc = ImGui::GetColorU32(ImGuiCol_Text);
       const float cy = (bmin.y + bmax.y) * 0.5f;
       const std::string value = app::TruncateWithEllipsis(items[(size_t)std::clamp(cur, 0, (int)items.size() - 1)], w - 2.0f * tok::space_3);  // ui-audit-ok: bytes (byte / buffer arithmetic, not a screen quantity)
-      dl->AddText(ImVec2(bmin.x + tok::space_3, cy - ImGui::GetFontSize() * 0.5f), tc, value.c_str());
+      Surface::Text(dl, ImVec2(bmin.x + tok::space_3, cy - ImGui::GetFontSize() * 0.5f), tc, value.c_str());
 
       const float k = sOpenId == pid ? std::clamp((float)((ImGui::GetTime() - sOpenedAt) * 1000.0 / tok::motion_on), 0.0f, 1.0f) : 1.0f;
       const float e = 1.0f - (1.0f - k) * (1.0f - k) * (1.0f - k);

@@ -18,6 +18,7 @@
 #include "app/ui/design/UiScope.h"
 #include "app/frame/FrameCtx.h"
 #include "app/panels/CurveEditorPanel.h"
+#include "app/ui/design/components/Surface.h"
 
 namespace app
 {
@@ -769,8 +770,8 @@ void DrawPopupsB(FrameCtx& fc)
             ImDrawList* dl = ImGui::GetForegroundDrawList();
             const ImVec4 tx = ImGui::GetStyleColorVec4(ImGuiCol_Text);
             const ImU32 fg = ImGui::GetColorU32(ImVec4(tx.x, tx.y, tx.z, tok::stage_popups_b_y_md));
-            dl->AddCircleFilled(c, r, ImGui::GetColorU32(over ? ImGuiCol_ButtonHovered : ImGuiCol_PopupBg), tok::stage_popups_b_segments);
-            dl->AddCircle(c, r, ImGui::GetColorU32(ImGuiCol_Border), tok::stage_popups_b_segments, 1.0f);
+            Surface::Dot(dl, c, r, ImGui::GetColorU32(over ? ImGuiCol_ButtonHovered : ImGuiCol_PopupBg));
+            Surface::Ring(dl, c, r, ImGui::GetColorU32(ImGuiCol_Border));
             glyph::Draw(dl, c, tok::icon_md * k, fg, IconsInfinite::Trash);
             if (over && ImGui::IsMouseClicked(0))
             {

@@ -24,6 +24,7 @@
 #include "app/ui/design/components/PagePicker.h"
 #include "app/ui/design/components/PanelFrame.h"
 #include "app/ui/design/UiScope.h"
+#include "app/ui/design/components/Surface.h"
 #include "core/Modulation.h"
 #include "core/Patch.h"
 #include "core/field/FieldBoxGraph.h"
@@ -1721,7 +1722,7 @@ namespace
          bg = ImGui::GetColorU32(ed::GetStyle().Colors[ed::StyleColor_Bg]);
          ed::SetCurrentEditor(prev);
       }
-      ImGui::GetWindowDrawList()->AddRectFilled(mn, mx, bg, tok::radius_container);
+      Surface::Bar(ImGui::GetWindowDrawList(), mn, mx, bg, tok::radius_container);
       UiInteract::Hit("##fpEmptyCanvas", ImVec2(mx.x - mn.x, mx.y - mn.y));
       if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
          AddScratch("", "");

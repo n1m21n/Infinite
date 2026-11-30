@@ -18,6 +18,7 @@
 #include "platform/AppPaths.h"
 #include "app/ui/design/UiFmt.h"
 #include "app/ui/design/UiScope.h"
+#include "app/ui/design/components/Surface.h"
 
 namespace app
 {
@@ -2003,13 +2004,13 @@ namespace app
          const ImVec2 ts = ImGui::CalcTextSize(caption.c_str());
          if (ts.x <= cellW)
          {
-            dl->AddText(ImVec2(origin.x + (cellW - ts.x) * 0.5f, capY), capCol, caption.c_str());
+            Surface::Text(dl, ImVec2(origin.x + (cellW - ts.x) * 0.5f, capY), capCol, caption.c_str());
          }
          else
          {
             // Clip rather than let a long user-typed label widen the node.
             dl->PushClipRect(ImVec2(origin.x, capY), ImVec2(origin.x + cellW, capY + textH), true);
-            dl->AddText(ImVec2(origin.x, capY), capCol, caption.c_str());
+            Surface::Text(dl, ImVec2(origin.x, capY), capCol, caption.c_str());
             dl->PopClipRect();
          }
       }

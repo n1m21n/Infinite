@@ -5,6 +5,7 @@
 #include "app/ui/design/TokenColors.h"
 #include "app/ui/design/components/PanelFrame.h"
 #include "app/frame/FrameCtx.h"
+#include "app/ui/design/components/Surface.h"
 #include "nodes/AudioTextureNode.h"
 #include "nodes/BakeNode.h"
 #include "nodes/ShadeNodes.h"
@@ -741,7 +742,7 @@ int DrawTestsB(FrameCtx& fc)
             {
                const char* none = T("No Output");
                const ImVec2 ts = ImGui::CalcTextSize(none);
-               ImGui::GetWindowDrawList()->AddText(ImVec2(pos.x + (size.x - ts.x) * 0.5f, pos.y + (size.y - ts.y) * 0.5f),
+               Surface::Text(ImGui::GetWindowDrawList(), ImVec2(pos.x + (size.x - ts.x) * 0.5f, pos.y + (size.y - ts.y) * 0.5f),
                                                    tok::Role(tok::col::ink_white, 110), none);
             }
          }
