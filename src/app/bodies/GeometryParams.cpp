@@ -15,6 +15,7 @@
 #include "app/ui/design/UiFmt.h"
 #include "app/ui/design/UiScope.h"
 #include "app/ui/design/components/FormParts.h"
+#include "app/ui/design/components/Surface.h"
 
 namespace app
 {
@@ -3818,17 +3819,8 @@ namespace app
          ImDrawList* dl = ImGui::GetWindowDrawList();
          if (dragging || ImGui::IsItemHovered())
          {
-            dl->AddRectFilled(headerPos,
-                              ImVec2(headerPos.x + kPreviewSize, headerPos.y + rowHeight),
-                              dragging ? tok::Role(tok::col::surface_lo_pale_fixed, tok::geometry_params_fill_alpha_md) : tok::Role(tok::col::edge_lo, tok::geometry_params_fill_alpha_sm), tok::geometry_params_layer_stack_radius);
-         }
-         // grip dots, so the header reads as draggable
-         for (int d = 0; d < 3; d++)
-         {
-            dl->AddCircleFilled(ImVec2(headerPos.x + tok::space_1_5, headerPos.y + tok::space_1_25 + d * tok::geometry_params_layer_stack_ratio), tok::geometry_params_layer_stack_r,
-                                tok::Role(tok::col::edge_mid));
-            dl->AddCircleFilled(ImVec2(headerPos.x + tok::geometry_params_layer_stack_gap, headerPos.y + tok::space_1_25 + d * tok::geometry_params_layer_stack_ratio), tok::geometry_params_layer_stack_r,
-                                tok::Role(tok::col::edge_mid));
+            Surface::Bar(dl, headerPos, ImVec2(headerPos.x + kPreviewSize, headerPos.y + rowHeight),
+                         dragging ? tok::Role(tok::col::surface_lo_pale_fixed, tok::geometry_params_fill_alpha_md) : tok::Role(tok::col::edge_lo, tok::geometry_params_fill_alpha_sm), tok::geometry_params_layer_stack_radius);
          }
          // Name the layer after whatever is feeding it - far more useful than
          // "layer C" once a stack has four things in it.
@@ -3848,8 +3840,8 @@ namespace app
          {
             snprintf(title, sizeof(title), "%c  (empty)", 'A' + slot);
          }
-         dl->AddText(ImVec2(headerPos.x + tok::geometry_params_text_x, headerPos.y + tok::space_0_5),
-                     source ? tok::Role(tok::col::surface_mid) : tok::Role(tok::col::edge_mid), title);
+         Surface::Text(dl, ImVec2(headerPos.x + tok::geometry_params_text_x, headerPos.y + tok::space_0_5),
+                       source ? tok::Role(tok::col::surface_mid) : tok::Role(tok::col::edge_mid), title);
 
          char modeLabel[32];
          snprintf(modeLabel, sizeof(modeLabel), "mode##%d", slot);

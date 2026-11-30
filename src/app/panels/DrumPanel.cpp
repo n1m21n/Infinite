@@ -26,6 +26,7 @@
 #include "app/ui/design/components/PagePicker.h"
 #include "app/ui/design/components/PanelFrame.h"
 #include "app/ui/design/components/SectionCard.h"
+#include "app/ui/design/components/Surface.h"
 #include "app/ui/design/components/StepCell.h"
 #include "audio/MusicTime.h"
 #include "core/CategoryColors.h"
@@ -458,9 +459,9 @@ namespace app
                const float ty = (bmin.y + bmax.y - ImGui::GetFontSize()) * 0.5f;
                const float tailW = ImGui::CalcTextSize(tail).x;
                const ImVec4 t = ImGui::GetStyleColorVec4(ImGuiCol_Text);
-               dl->AddText(ImVec2(bmax.x - tok::space_3 - tailW, ty), ImGui::GetColorU32(ImVec4(t.x, t.y, t.z, t.w * tok::drum_groove_chips_y)), tail);
+               Surface::Text(dl, ImVec2(bmax.x - tok::space_3 - tailW, ty), ImGui::GetColorU32(ImVec4(t.x, t.y, t.z, t.w * tok::drum_groove_chips_y)), tail);
                dl->PushClipRect(bmin, ImVec2(bmax.x - tok::space_3 - tailW - tok::space_2, bmax.y), true);
-               dl->AddText(ImVec2(bmin.x + tok::space_3, ty), ImGui::GetColorU32(ImGuiCol_Text), name.c_str());
+               Surface::Text(dl, ImVec2(bmin.x + tok::space_3, ty), ImGui::GetColorU32(ImGuiCol_Text), name.c_str());
                dl->PopClipRect();
                if (clicked)
                   ImGui::OpenPopup("##drumGroove");
@@ -616,7 +617,7 @@ namespace app
                if (paged && play >= 0 && play / kPageSteps == p)
                {
                   const ImVec2 mx = ImGui::GetItemRectMax(), mn = ImGui::GetItemRectMin();
-                  ImGui::GetWindowDrawList()->AddCircleFilled(ImVec2(mx.x - tok::space_1_25, mn.y + tok::space_1_25), tok::drum_header_r, ImGui::GetColorU32(ImGuiCol_CheckMark));
+                  Surface::Dot(ImGui::GetWindowDrawList(), ImVec2(mx.x - tok::space_1_25, mn.y + tok::space_1_25), tok::drum_header_r, ImGui::GetColorU32(ImGuiCol_CheckMark));
                }
             }
             if (!paged)
@@ -689,7 +690,7 @@ namespace app
             DeskParts::ScribbleRow(dl, mn, mx, name.c_str(), lane + 1, NodeColor(gn, loaded ? 1.0f : 0.35f), !loaded);
             if (hov)
             {
-               dl->AddRect(mn, mx, DeskParts::Ink(tok::drum_outline_shade_sm), tok::drum_labels_radius);
+               Surface::Frame(dl, mn, mx, DeskParts::Ink(tok::drum_outline_shade_sm), tok::drum_labels_radius, 1.0f);
                HelpTip(T("%s %d: %s\n%s"), T("Lane"), lane + 1, name.c_str(), T("Click to play and select (Alt = accent). Keys 1-8 too."));
             }
             float x = scribbleX1 + pad;

@@ -2,6 +2,7 @@
 #include "app/ui/design/UiScope.h"
 #include "app/ui/design/components/FieldWell.h"
 #include "app/panels/View2DInternal.h"
+#include "app/ui/design/components/LayerParts.h"
 
 namespace app::v2d
 {
@@ -544,7 +545,7 @@ void DrawTextEditor(Scene2DNode* doc)
    doc->LayerBox(*l, bw, bh);
    ImVec2 c[4] = { BoxScreen(doc, *l, 0, 0), BoxScreen(doc, *l, bw, 0), BoxScreen(doc, *l, bw, bh), BoxScreen(doc, *l, 0, bh) };
    ImDrawList* dl = ImGui::GetWindowDrawList();
-   dl->AddPolyline(c, tok::view2d_line_num_points_md, Hex(kOutline), ImDrawFlags_Closed, 1.0f);
+   LayerParts::TextBox(dl, c, Hex(kOutline));
    // Type in place: the layer itself shows the text, so the input sits invisibly over the layer's box and
    // only a caret is drawn (one copy of the text, not two).
    const ImVec2 bmn(std::min(std::min(c[0].x, c[1].x), std::min(c[2].x, c[3].x)), std::min(std::min(c[0].y, c[1].y), std::min(c[2].y, c[3].y)));
@@ -591,11 +592,11 @@ void DrawTextEditor(Scene2DNode* doc)
          sTextSelLo = s0 != s1 ? sTextSelA : (size_t)std::max(0, c0);
       }
       for (const std::array<float, 4>& r : sTextMarks.sel)
-         dl->AddQuadFilled(BoxScreen(doc, *l, r[0], r[1]), BoxScreen(doc, *l, r[2], r[1]), BoxScreen(doc, *l, r[2], r[3]),
-                           BoxScreen(doc, *l, r[0], r[3]), Hex(kOutline, tok::view2d_fill_alpha));
+         LayerParts::TextSelection(dl, BoxScreen(doc, *l, r[0], r[1]), BoxScreen(doc, *l, r[2], r[1]), BoxScreen(doc, *l, r[2], r[3]),
+                                   BoxScreen(doc, *l, r[0], r[3]), Hex(kOutline, tok::view2d_fill_alpha));
       if (std::fmod(AnimNow(), (double)tok::motion_s_blink_period) < tok::motion_s_blink_on)
-         dl->AddLine(BoxScreen(doc, *l, sTextMarks.caret[0], sTextMarks.caret[1]),
-                     BoxScreen(doc, *l, sTextMarks.caret[0], sTextMarks.caret[2]), Hex(kOutline), tok::stroke_caret);
+         LayerParts::Caret(dl, BoxScreen(doc, *l, sTextMarks.caret[0], sTextMarks.caret[1]),
+                           BoxScreen(doc, *l, sTextMarks.caret[0], sTextMarks.caret[2]), Hex(kOutline));
    }
    sEditMn = ImGui::GetItemRectMin();
    sEditMx = ImGui::GetItemRectMax();
@@ -2120,7 +2121,7 @@ void BarDivider()
    FormParts::Inline(0.0f, tok::space_2);
    const ImVec2 p = ImGui::GetCursorScreenPos();
    const float x = std::round(p.x) + tok::px_align;
-   ImGui::GetWindowDrawList()->AddLine(ImVec2(x, top + tok::space_1_5), ImVec2(x, top + sRowH - tok::space_1_5), ImGui::GetColorU32(ImGuiCol_Separator), tok::view2d_bar_divider_stroke);
+   LayerParts::BarDivider(ImGui::GetWindowDrawList(), x, top + tok::space_1_5, top + sRowH - tok::space_1_5);
    ImGui::SetCursorScreenPos(ImVec2(p.x, top));
    Ui::Claim(ImVec2(tok::view2d_spacer_w, sRowH));
    FormParts::Inline(0.0f, tok::space_2);

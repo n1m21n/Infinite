@@ -1261,12 +1261,10 @@ namespace tok
    constexpr float geometry_params_line_stroke_sm = stroke_rule;
    constexpr float geometry_params_table_grid_radius = radius_container;
    constexpr float geometry_params_table_grid_stroke = stroke_medium;
-   constexpr float geometry_params_layer_stack_gap = gap_section;
    constexpr float geometry_params_table_grid_gap = gap_panel;
    constexpr float geometry_params_bar_h = 64.0f;
    constexpr float geometry_params_cell_h = 34.0f;
    constexpr float geometry_params_h = 60.0f;
-   constexpr float geometry_params_layer_stack_r = 1.3f;
    constexpr float geometry_params_text_x = 20.0f;
    constexpr float geometry_params_audio_color_ramp_editor_gap = 0.02f;
    constexpr float geometry_params_audio_color_ramp_editor_ratio = 0.85f;
@@ -1278,7 +1276,6 @@ namespace tok
    constexpr float geometry_params_filter_ratio = 2.0f;
    constexpr float geometry_params_grid_w_ratio = 3.0f;
    constexpr float geometry_params_h_ratio = 0.1f;
-   constexpr float geometry_params_layer_stack_ratio = 4.0f;
    constexpr float geometry_params_light_ratio = 0.7f;
    constexpr float geometry_params_max_pos = 0.98f;
    constexpr float geometry_params_min_pos = 0.02f;

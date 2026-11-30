@@ -111,4 +111,14 @@ namespace LayerParts
       else
          dl->AddRect(ImVec2(c.x - tok::space_0_75, c.y - tok::space_0_75), ImVec2(c.x + tok::space_0_75, c.y + tok::space_0_75), ImGui::GetColorU32(ImGuiCol_TextDisabled), tok::view2d_outline_radius);
    }
+
+   // Text editing on the canvas: the layer's box outline, a selection quad behind the glyphs, and the caret.
+   inline void TextBox(ImDrawList* dl, const ImVec2 (&c)[4], ImU32 col) { dl->AddPolyline(c, 4, col, ImDrawFlags_Closed, tok::stroke_rule); }
+   inline void TextSelection(ImDrawList* dl, ImVec2 a, ImVec2 b, ImVec2 c, ImVec2 d, ImU32 col) { dl->AddQuadFilled(a, b, c, d, col); }
+   inline void Caret(ImDrawList* dl, ImVec2 top, ImVec2 bottom, ImU32 col) { dl->AddLine(top, bottom, col, tok::stroke_caret); }
+   // The upright divider between option-bar groups, at `x` from `y0` to `y1`.
+   inline void BarDivider(ImDrawList* dl, float x, float y0, float y1)
+   {
+      dl->AddLine(ImVec2(x, y0), ImVec2(x, y1), ImGui::GetColorU32(ImGuiCol_Separator), tok::view2d_bar_divider_stroke);
+   }
 }
