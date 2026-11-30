@@ -1264,6 +1264,41 @@ def apply_propose_calls(
     return serialize_patch(parsed)
 
 
+# "python" applies propose calls with apply_propose_calls above; "app" sends them to the app itself
+# (Infinite --edit, docs/headless/GUIDE.md), so the grade covers the same code the open window runs.
+PROPOSE_ENGINE = os.environ.get("INFINITE_PROPOSE_ENGINE", "python")
+
+
+def apply_propose_calls_app(
+    start_patch: str,
+    calls: Union[str, List[Dict[str, Any]], Dict[str, Any]],
+    bin_path: str = DEFAULT_BIN,
+) -> str:
+    """Apply `propose` calls with the app's own RPC (Infinite --edit); raise with the app's error on failure."""
+    if not isinstance(calls, str):
+        calls = json.dumps(calls)
+    json.loads(calls)  # not JSON at all: fail here, the same way the Python path does
+    with tempfile.TemporaryDirectory(prefix="edit_") as d:
+        src, cj, out = os.path.join(d, "in.inf"), os.path.join(d, "calls.json"), os.path.join(d, "out.inf")
+        with open(src, "w", encoding="utf-8") as f:
+            f.write(start_patch)
+        with open(cj, "w", encoding="utf-8") as f:
+            f.write(calls)
+        _, stdout, stderr = _run_cmd([bin_path, "--edit", src, cj, out, "--lenient"])
+        rep = _last_json_line(stdout)
+        if not rep.get("ok") or not os.path.exists(out):
+            errs = rep.get("errors") or [{"message": (stderr or stdout or "no status")[-300:]}]
+            raise ValueError("; ".join(str(e.get("message", "")) for e in errs[:3]))
+        with open(out, encoding="utf-8") as f:
+            return f.read()
+
+
+def apply_propose(start_patch, calls, bin_path: str = DEFAULT_BIN) -> str:
+    if PROPOSE_ENGINE == "app":
+        return apply_propose_calls_app(start_patch, calls, bin_path)
+    return apply_propose_calls(start_patch, calls)
+
+
 def verify_propose(
     start_patch: str,
     calls: Union[str, List[Dict[str, Any]], Dict[str, Any]],
@@ -1274,7 +1309,7 @@ def verify_propose(
 ) -> Dict[str, Any]:
     """Apply `propose` JSON calls to `start_patch` and verify the resulting `.inf` patch."""
     try:
-        patched_text = apply_propose_calls(start_patch, calls)
+        patched_text = apply_propose(start_patch, calls, bin_path)
     except Exception as exc:
         return {
             "ok": False,

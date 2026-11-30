@@ -4664,10 +4664,12 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
       std::string readError;
       const bool loadsPatch = gHeadlessJob.mode == Headless::Mode::Render || gHeadlessJob.mode == Headless::Mode::Frame ||
                               gHeadlessJob.mode == Headless::Mode::Frames ||
-                              gHeadlessJob.mode == Headless::Mode::Explain || gHeadlessJob.mode == Headless::Mode::AudioSummary;
+                              gHeadlessJob.mode == Headless::Mode::Explain || gHeadlessJob.mode == Headless::Mode::AudioSummary ||
+                              gHeadlessJob.mode == Headless::Mode::Edit;
       Headless::Status st;
       st.mode = gHeadlessJob.mode == Headless::Mode::Render ? "render"
                 : gHeadlessJob.mode == Headless::Mode::Explain ? "explain"
+                : gHeadlessJob.mode == Headless::Mode::Edit ? "edit"
                 : gHeadlessJob.mode == Headless::Mode::AudioSummary ? "audio-summary"
                 : gHeadlessJob.mode == Headless::Mode::Frames ? "frames"
                                                                     : "frame";
@@ -4746,7 +4748,7 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
             gHeadlessExitCode = Headless::Emit(gHeadlessJob, st);
             glfwSetWindowShouldClose(window, GLFW_TRUE);
          }
-         else if (probe.hasKeyRefs || gHeadlessJob.mode == Headless::Mode::Explain)
+         else if (probe.hasKeyRefs || gHeadlessJob.mode == Headless::Mode::Explain || gHeadlessJob.mode == Headless::Mode::Edit)
             gHeadlessNeedProbe = true; // HeadlessTick probes the types, resolves the keys, then loads
          else
             LoadPatchFrom(gHeadlessJob.patch);

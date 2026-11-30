@@ -122,6 +122,7 @@ A patch can validate and still be the wrong patch, which is why step 4 exists.
 | `--render patch.inf out.mp4 or out.mov` | A video with audio |
 | `--audio-summary patch.inf out.json` | The sound as numbers: loudness, peaks, clipping, silence, spectrum, tempo guess |
 | `--canonicalize in.inf out.inf [--keep-ids]` | Rewrite a patch in the numeric form the app saves |
+| `--edit patch.inf calls.json out.inf [--lenient]` | Run agent edit calls on the patch with no window and write the result. `calls.json` is a JSON array of `{method, params}`, the same calls as section 4.6 (`add`, `set`, `connect`, `mod`, `place`, `camera`, `light` ...). They run as one batch: if one fails, nothing is written and the exit is 3 with `E_EDIT`. The result adds `results` (one per call) and `check` |
 | `--version` | Print the version |
 
 ### 4.2 Options
@@ -152,7 +153,7 @@ A patch can validate and still be the wrong patch, which is why step 4 exists.
 | `--contact-sheet sheet.png` | frame | One image holding every requested frame |
 | `--png-level 0-9` | frame, frames-dir | PNG compression |
 | `--lenient` | all | Treat unknown keys and removed nodes as warnings, not errors |
-| `--json file` | describe, validate, canonicalize | Write the result as JSON to a file |
+| `--json file` | describe, validate, canonicalize, edit | Write the result as JSON to a file |
 | `--timeout S` | all | Stop with exit code 6 after this many seconds |
 
 ### 4.3 Reading the result
@@ -165,7 +166,7 @@ The **last line printed** is always one JSON object with these fields: `ok`, `mo
 |---|---|
 | 0 | Success |
 | 2 | Bad command line |
-| 3 | The patch does not load or validate. Read `errors[0]` |
+| 3 | The patch does not load or validate, or an `--edit` call failed. Read `errors[0]` |
 | 4 | Refused: the patch needs a camera, microphone or MIDI device |
 | 5 | Rendering failed |
 | 6 | Timeout. Raise `--timeout` |

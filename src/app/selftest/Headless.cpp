@@ -1034,6 +1034,7 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
                      : job.mode == Headless::Mode::Validate ? "validate"
                      : job.mode == Headless::Mode::Canonicalize ? "canonicalize"
                      : job.mode == Headless::Mode::Explain ? "explain"
+                     : job.mode == Headless::Mode::Edit ? "edit"
                      : job.mode == Headless::Mode::AudioSummary ? "audio-summary"
                      : job.mode == Headless::Mode::Frames ? "frames"
                                                             : "frame";
@@ -1493,6 +1494,46 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
       {
          // The live graph, read back after the load: what ApplyPatchData built, not the file.
          sStatus.stdoutText = ExplainLive(job.explainJson, job.explainAll);
+         sStatus.warnings = gHeadlessPreWarnings;
+         sStatus.ok = true;
+         sPhase = Phase::Done;
+         HeadlessFinish(window, sStatus, sWall);
+         return;
+      }
+
+      if (job.mode == Headless::Mode::Edit)
+      {
+         // The same calls an agent sends the open window (docs/headless/GUIDE.md), run as one batch on the
+         // loaded graph: all apply or none do. The edited graph is written back as text.
+         std::ifstream in(job.calls, std::ios::binary);
+         std::stringstream buf;
+         buf << in.rdbuf();
+         nlohmann::json calls = nlohmann::json::parse(buf.str(), nullptr, false);
+         if (!in || calls.is_discarded())
+            return fail("E_EDIT", "can't read the calls in " + job.calls + " (want a JSON array of {method, params})", -1);
+         if (calls.is_object() && calls.contains("calls"))
+            calls = calls["calls"];
+         else if (calls.is_object())
+            calls = nlohmann::json::array({ calls });
+         if (!calls.is_array())
+            return fail("E_EDIT", "the calls must be a JSON array of {method, params}", -1);
+         nlohmann::json result;
+         std::string error;
+         if (!HandleRpcCommand("batch", { { "calls", calls } }, result, error))
+            return fail("E_EDIT", error, -1);
+         nlohmann::json checked;
+         std::string checkError;
+         if (HandleRpcCommand("check", nlohmann::json::object(), checked, checkError))
+            sStatus.extraJson.push_back("\"check\":" + checked.dump());
+         sStatus.extraJson.push_back("\"results\":" + (result.contains("results") ? result["results"] : result).dump());
+         std::string text;
+         if (!Patch::WriteText(BuildPatchData(), text))
+            return fail("E_EDIT", "can't write the edited patch", -1);
+         std::ofstream out(job.out, std::ios::binary);
+         out << text;
+         if (!out)
+            return fail("E_WRITE", "can't write " + job.out, -1);
+         sStatus.files.push_back(job.out);
          sStatus.warnings = gHeadlessPreWarnings;
          sStatus.ok = true;
          sPhase = Phase::Done;

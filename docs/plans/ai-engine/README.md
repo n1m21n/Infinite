@@ -6,7 +6,7 @@ Branch `feature/ai-engine`. Rule: measure first, keep a change only if the C1 sc
 |---|---|---|---|
 | C1 | Benchmark | Today's baseline score is recorded | baseline recorded 2026-11-30: Haiku 23 / 39 (59 %) |
 | C2 | One verb set (look, place, light, camera, check, undo) for 2D, 3D and Field | Same verbs work in all three | coded 2026-11-30, syntax-checked; built and self-tested at plan end |
-| C3 | Headless engine: open, play, edit, render with no window, same ops as C2 | Benchmark runs fully headless in CI | |
+| C3 | Headless engine: open, play, edit, render with no window, same ops as C2 | Benchmark runs fully headless in CI | coded 2026-11-30, syntax-checked; CI step proven on the first push |
 | C4 | Smarter small tasks: node map, live state, one-shot examples per family | Score goes up; revert if not | |
 | C5 | Swarm (new feature) | Owner approves the design first; kept only if it beats one agent on complex tasks | needs approval |
 | C6 | 3D parity: settle the 1085 open rows (3D View, lighting, render, layout); real-time engine milestone 1 | Probe shows 0 unresolved rows; milestone passes on the 8 GB M2 | |
@@ -55,3 +55,12 @@ Where the 16 fails come from:
 - Self-test: 13 new checks in RPCBATCHTEST, run at plan end.
 
 Same Haiku answers, regraded after the naming change (no new model calls): **23 -> 28 / 39**. All 5 `id` failures now pass. Still failing: 4 edits written as whole patches, 3 whole patches, 2 Field Modifier `float x`, 2 colour / `P.x`. Those are for C4.
+
+## C3 headless engine (2026-11-30)
+
+- Open, play and render with no window already existed (`--frame`, `--render`, `--audio-summary`, `--explain`). The missing piece was edit.
+- New `Infinite --edit patch.inf calls.json out.inf`: loads the patch, runs the calls as one `batch` through the same RPC the open window's agents use (the C2 verbs), writes the edited patch, and reports `results` and `check`. A failing call writes nothing and exits 3 with `E_EDIT`.
+- The bench grades edits through the app: `c1_bench.py --engine app` (grader: `oracles.apply_propose`, or `INFINITE_PROPOSE_ENGINE=app`). The Python stand-in stays the default for Field Coder's tools.
+- `c1_bench.py --replay c1-haiku-dev.json` regrades stored answers with no model calls; `--min-pass N` fails below N. Replay with the Python engine on today's build: 28 / 39, same as C2.
+- CI (Linux, Xvfb, clang): reference arm must be 39 / 39 and the replay must hold 28 / 39, both with `--engine app`. The macOS runner has no GPU, so the bench runs on Linux only.
+- `headless_smoke.sh`: 5 new `--edit` checks (good batch, results and check, output validates, node added, bad call writes nothing).

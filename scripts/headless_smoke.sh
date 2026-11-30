@@ -648,6 +648,17 @@ python3 "$ROOT/tools/determinism-check.py" "$PATCH" --binary "$BIN" --times 0,1 
 # D19: every clickable action has a terminal verb, or a stated reason not to.
 python3 "$ROOT/tools/terminal/parity.py" --summary >/dev/null; check "terminal parity" $?
 
+# C3: --edit runs agent calls (the C2 verbs) on a patch with no window and writes the result; a failing call writes nothing.
+printf '[{"method":"add","params":{"type":"lfo","id":"m"}},{"method":"set","params":{"node":"m","key":"rate","value":2}}]' > "$OUT/calls.json"
+r=$("$BIN" --edit "$PATCH" "$OUT/calls.json" "$OUT/edited.inf" --lenient); rc=$?
+check "edit exit 0" $rc
+[ "$(echo "$r" | json "d['ok'] and len(d['results'])==2 and 'check' in d")" = "True" ]; check "edit reports each call and a check" $?
+"$BIN" --validate "$OUT/edited.inf" --lenient >/dev/null 2>&1; check "edited patch validates" $?
+[ "$(grep -c '^node' "$OUT/edited.inf")" -gt "$(grep -c '^node' "$PATCH")" ]; check "edited patch has the added node" $?
+printf '[{"method":"add","params":{"type":"no such node"}}]' > "$OUT/bad.json"
+r=$("$BIN" --edit "$PATCH" "$OUT/bad.json" "$OUT/bad.inf" --lenient); rc=$?
+[ "$rc" = 3 ] && [ "$(echo "$r" | json "d['errors'][0]['code']")" = "E_EDIT" ] && [ ! -e "$OUT/bad.inf" ]; check "edit: a bad call exits 3 with E_EDIT and writes nothing" $?
+
 # --serve: a warm session renders jobs appended to the queue after it started, then quits on "quit".
 Q="$OUT/serve_queue.txt"; : > "$Q"
 "$BIN" --frame "$PATCH" 0 "$OUT/s0/" --batch "$Q" --serve --timeout 120 > "$OUT/serve.log" 2>&1 &

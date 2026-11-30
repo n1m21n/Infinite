@@ -13,6 +13,9 @@ second task set. For each task:
   c1_bench.py --arm reference            grade the reference answers (sanity: should all pass)
   c1_bench.py --arm haiku --split dev    one claude -p call per task (no tools), then grade
   c1_bench.py ... --limit N --ids a,b    subsets
+  c1_bench.py --replay c1-haiku-dev.json regrade a stored run's answers (no model calls)
+  c1_bench.py ... --engine app           apply edit calls with the app itself (Infinite --edit) instead of Python
+  c1_bench.py ... --min-pass N           exit 1 below N passes (CI)
 
 Writes docs/research/ai-engine/c1-<arm>-<split>.json. The binary is INFINITE_BIN or the oracle default (build-dev).
 Infinite, by Naman Soni (n1m21n), https://infinitedevices.org
@@ -45,7 +48,7 @@ def wants(t):
 def as_patch(t, answer):
     k = t["kind"]
     if k == "propose":
-        return oracles.apply_propose_calls(t.get("start_patch") or "", answer)
+        return oracles.apply_propose(t.get("start_patch") or "", answer, BIN)
     if k in ("inf", "patch"):
         return answer
     return oracles.wrap_code_as_patch(answer, k)
@@ -122,7 +125,18 @@ def main():
     ap.add_argument("--split", default="dev", choices=["dev", "test", "all"])
     ap.add_argument("--limit", type=int)
     ap.add_argument("--ids")
+    ap.add_argument("--replay", help="a stored c1-*.json: regrade its answers, no model calls")
+    ap.add_argument("--engine", default="python", choices=["python", "app"])
+    ap.add_argument("--min-pass", type=int)
+    ap.add_argument("--out", help="result file (default docs/research/ai-engine/c1-<arm>-<split>.json)")
     a = ap.parse_args()
+    oracles.PROPOSE_ENGINE = a.engine
+    stored = {}
+    if a.replay:
+        rp = Path(a.replay) if Path(a.replay).exists() else OUT / a.replay
+        prev = json.loads(rp.read_text())
+        stored = {r["id"]: r["answer"] for r in prev["rows"]}
+        a.arm, a.split = prev["arm"], prev["split"]
     tasks = [t for t in json.loads(BENCH.read_text())["tasks"] if a.split == "all" or t["split"] == a.split]
     if a.ids:
         want = set(a.ids.split(","))
@@ -132,6 +146,10 @@ def main():
     for i, t in enumerate(tasks, 1):
         if a.arm == "reference":
             ans, ms, usage, cost = t["reference"], 0.0, {}, 0.0
+        elif a.replay:
+            if t["id"] not in stored:
+                continue
+            ans, ms, usage, cost = stored[t["id"]], 0.0, {}, 0.0
         else:
             ans, ms, usage, cost = ask(MODELS[a.arm], t)
         render, audio = wants(t)
@@ -145,7 +163,8 @@ def main():
         rows.append(row)
         print(f"[{i}/{len(tasks)}] {t['id']:<14} {t['kind']:<15} pass={int(row['pass'])} close={close:.2f} {row['errors'][:1]}", flush=True)
     n = len(rows)
-    summ = {"arm": a.arm, "split": a.split, "bench": "bench_v3@c111a8fc", "bin": BIN, "n": n,
+    summ = {"arm": a.arm, "split": a.split, "bench": "bench_v3@c111a8fc", "bin": BIN, "engine": a.engine,
+            "replay": a.replay, "n": n,
             "pass": sum(r["pass"] for r in rows), "pass_rate": round(sum(r["pass"] for r in rows) / max(n, 1), 4),
             "compiled_rate": round(sum(r["compiled"] for r in rows) / max(n, 1), 4),
             "close_mean": round(sum(r["close"] for r in rows) / max(n, 1), 4),
@@ -155,10 +174,13 @@ def main():
         k = summ["by_kind"].setdefault(r["kind"], [0, 0])
         k[0] += r["pass"]; k[1] += 1
     OUT.mkdir(parents=True, exist_ok=True)
-    p = OUT / f"c1-{a.arm}-{a.split}.json"
+    p = Path(a.out) if a.out else OUT / (f"c1-{a.arm}-{a.split}" + ("-replay" if a.replay else "") + ".json")
     p.write_text(json.dumps(summ, indent=1))
     print(f"\n{a.arm} {a.split}: pass {summ['pass']}/{n} ({summ['pass_rate']:.0%}), compiled {summ['compiled_rate']:.0%}, "
-          f"close {summ['close_mean']:.2f}, ${summ['cost_usd']}  -> {p.relative_to(ROOT)}")
+          f"close {summ['close_mean']:.2f}, ${summ['cost_usd']}, engine {a.engine}  -> {p}")
+    if a.min_pass is not None and summ["pass"] < a.min_pass:
+        print(f"FAIL: {summ['pass']} < --min-pass {a.min_pass}")
+        sys.exit(1)
 
 
 if __name__ == "__main__":
