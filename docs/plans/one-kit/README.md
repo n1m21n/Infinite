@@ -86,4 +86,6 @@ Allowed exceptions: the debug-only Style Editor (`StageFloating.cpp`, `#ifndef N
 ## B4 state (2026-11-30)
 
 - Disabled: 166 raw `ImGui::BeginDisabled` / `EndDisabled` pairs in 37 files now go through `Ui::BeginDisabled` / `Ui::EndDisabled` (plus a scoped `Ui::Disabled`) in `UiScope.h`. Same ImGui call underneath, so no look change yet; the disabled look now has one owner.
+- Menu order: `context_menu_order.py` 47 menus, 0 violations, baseline empty. Key table: `keys_gate.py` 408 chords x 3 OS, kShortcuts = Settings > Keys = 250 rows, 0 problems. Both already one source; nothing to move.
+- Goldens: macOS goldens are rendered with `golden.py --update` from the plan-end `ibuild.py` build; Windows / Linux come from the first green CI run after the push (`adopt_golden.sh`).
 
