@@ -61,6 +61,11 @@ def _load_schema() -> Dict[str, Dict[str, Any]]:
         return _SCHEMA_CACHE
     schema: Dict[str, Dict[str, Any]] = {}
     lower_map: Dict[str, str] = {}
+    if not DESCRIBE_JSON.exists() and os.path.exists(DEFAULT_BIN):
+        # The node registry lives under build/, which a disk clean removes: ask the app again (~70 s) instead of
+        # grading every `add` call as an unknown node.
+        DESCRIBE_JSON.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run([DEFAULT_BIN, "--describe", "--json", str(DESCRIBE_JSON)], capture_output=True, timeout=300)
     if DESCRIBE_JSON.exists():
         try:
             data = json.loads(DESCRIBE_JSON.read_text(encoding="utf-8"))
