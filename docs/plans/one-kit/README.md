@@ -13,7 +13,7 @@ Rule: one job, one kit part, one look. Done = the ratchet's stored counts reach 
 | B2 | Style colour pushes (text tone etc. → `Ui::PushTextTone`) | 79 | 56 | 0 |
 | B2 | Style var pushes (pads, gaps, border → `Ui::Push*`) | 69 | 16 | 0 |
 | B2 | Local helper definitions | 26 | 20 | 0 |
-| B3 | Hand shapes / hand text: tag content vs chrome | 443 / 138 | 47 / 28 (297 content regions) | chrome 0 |
+| B3 | Hand shapes / hand text: tag content vs chrome | 443 / 138 | 42 / 23 (297 content regions) | chrome 0 |
 | B4 | Disabled look, one menu order, one key table | 153 disabled | 153 | 0, goldens adopted |
 
 ## B1 duplicate map (one job → one part)
@@ -73,5 +73,7 @@ Allowed exceptions: the debug-only Style Editor (`StageFloating.cpp`, `#ifndef N
 - ArrangePanel 16 -> 0: S / M toggles, lane well, opacity strip, scrub tag and render lock veil moved into `ArrangeParts`; the viewport-monitor button is now the Viewport / ViewportFill glyph (was hand-drawn lines).
 - StageNodeBodies 11 -> 0: info lines, particle gizmo, "mod" / "pal" tags and the field unit caption moved into `NodeCardParts`; same tokens, same look.
 - SettingsWindow 6 -> 0: nav tab, theme swatch and expression-preset row moved into `SettingsParts`; same look.
-- Next: View2DWidgets 5, PianoRollPanel 5, ViewportPanel 4.
+- View2DWidgets 5 -> 0: header wash, option-bar text and anchor-grid dots added to `LayerParts`; same look.
+- PianoRollPanel 5 -> 0: clip strip block and name, drop notice into `PianoRollParts`. The empty-roll hint now uses `EmptyState` (Body Medium, was the plain font): the one look change.
+- Next: ViewportPanel 4, View3DPanel 4, View2DText 4, DrumPanel 4, GeometryParams 4.
 

@@ -93,4 +93,22 @@ namespace LayerParts
             dl->AddRectFilled(ImVec2(c.x - len, c.y + o - tok::view2d_context_bar_items_gap), ImVec2(c.x + len, c.y + o + tok::view2d_context_bar_items_gap), col);
       }
    }
+
+   // A header action's press / hover wash.
+   inline void HeaderWash(ImDrawList* dl, ImVec2 a, ImVec2 b, bool active) { dl->AddRectFilled(a, b, ImGui::GetColorU32(active ? ImGuiCol_FrameBgActive : ImGuiCol_FrameBgHovered), tok::radius_control); }
+   // Option-bar text drawn at `at` (already snapped): a label, a dimmed note or a field label at label alpha.
+   enum class Ink { Text, Dim, Label };
+   inline void BarText(ImDrawList* dl, ImVec2 at, Ink ink, const char* text)
+   {
+      const ImU32 col = ink == Ink::Text ? ImGui::GetColorU32(ImGuiCol_Text) : ink == Ink::Dim ? ImGui::GetColorU32(ImGuiCol_TextDisabled) : ImGui::GetColorU32(ImVec4(ImGui::GetStyleColorVec4(ImGuiCol_Text).x, ImGui::GetStyleColorVec4(ImGuiCol_Text).y, ImGui::GetStyleColorVec4(ImGuiCol_Text).z, tok::alpha_label));
+      dl->AddText(at, col, text);
+   }
+   // One cell of the 3 x 3 anchor grid: a filled square for the chosen anchor, a dim outline for the others.
+   inline void AnchorDot(ImDrawList* dl, ImVec2 c, bool chosen)
+   {
+      if (chosen)
+         dl->AddRectFilled(ImVec2(c.x - tok::space_1, c.y - tok::space_1), ImVec2(c.x + tok::space_1, c.y + tok::space_1), ImGui::GetColorU32(ImGuiCol_Text), tok::view2d_anchor_row_radius);
+      else
+         dl->AddRect(ImVec2(c.x - tok::space_0_75, c.y - tok::space_0_75), ImVec2(c.x + tok::space_0_75, c.y + tok::space_0_75), ImGui::GetColorU32(ImGuiCol_TextDisabled), tok::view2d_outline_radius);
+   }
 }

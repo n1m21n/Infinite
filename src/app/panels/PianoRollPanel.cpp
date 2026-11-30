@@ -12,6 +12,7 @@
 #include "app/ui/design/GlyphDraw.h"
 #include "app/ui/design/TokenColors.h"
 #include "app/ui/design/components/PanelKit.h"
+#include "app/ui/design/components/PianoRollParts.h"
 #include "app/ui/design/components/ActionButton.h"
 #include "app/ui/design/components/EmptyState.h"
 #include "app/ui/design/components/ChipButton.h"
@@ -591,17 +592,11 @@ namespace
             continue;
          const ImVec4 col = ClipColor(c, page);
          const bool on = s.clips.count(c.id) != 0;
-         dl->AddRectFilled(ImVec2(cx0, y0), ImVec2(cx1, y1), WithAlpha(col, c.enabled ? (on ? tok::piano_roll_clip_strip_shade_lg : tok::piano_roll_clip_strip_shade_sm) : tok::piano_roll_fill_alpha_lg), tok::radius_control);
-         if (on)
-            dl->AddRect(ImVec2(cx0, y0), ImVec2(cx1, y1), Tint(tok::piano_roll_outline_shade_sm), tok::radius_control);
+         PianoRollParts::ClipBlock(dl, ImVec2(cx0, y0), ImVec2(cx1, y1), col, c.enabled, on);
          if (!c.enabled || LinkedNode(page) == nullptr)
             DrawArrangeHatch(dl, ImVec2(cx0, y0), ImVec2(cx1, y1), Tint(tok::piano_roll_arrange_hatch_shade_md));
          if (!c.name.empty())
-         {
-            dl->PushClipRect(ImVec2(cx0, y0), ImVec2(cx1, y1), true);
-            dl->AddText(ImVec2(cx0 + tok::space_1, (y0 + y1 - ImGui::GetFontSize()) * 0.5f), Tint(tok::piano_roll_text_shade_lg), c.name.c_str());
-            dl->PopClipRect();
-         }
+            PianoRollParts::ClipName(dl, ImVec2(cx0, y0), ImVec2(cx1, y1), c.name.c_str());
       }
    }
 
@@ -3326,14 +3321,10 @@ namespace
       if (gArrangeScrubbing && s.drag == Drag::Scrub)
          TimeRuler::Playhead(dl, a.TickX((double)gArrangeScrubTick), a.rulerY, a.rollB, a.x0, a.x1, true);
       if (page.clips.empty())
-      {
-         const char* text = T("Draw a clip, drop a .mid, or record");
-         const ImVec2 ts = ImGui::CalcTextSize(text);
-         dl->AddText(ImVec2((a.x0 + a.x1 - ts.x) * 0.5f, (a.rollY + a.rollB - ts.y) * 0.5f), ImGui::GetColorU32(ImGuiCol_TextDisabled), text);
-      }
+         EmptyState::DrawTo(dl, ImVec2(a.x0, a.rollY), ImVec2(a.x1, a.rollB), T("Draw a clip, drop a .mid, or record"));
       if (!s.dropMessage.empty())
       {
-         dl->AddText(ImVec2(a.x0 + tok::space_3, a.rollY + tok::space_2), ImGui::GetColorU32(ImGuiCol_Text), s.dropMessage.c_str());
+         PianoRollParts::DropNotice(dl, ImVec2(a.x0 + tok::space_3, a.rollY + tok::space_2), s.dropMessage.c_str());
          if (ImGui::IsMouseClicked(ImGuiMouseButton_Left))
             s.dropMessage.clear();
       }

@@ -1,6 +1,7 @@
 // Split out of View2DPanel.cpp (tools/refactor/split_view2d.py). Shared state lives in View2DInternal.h.
 #include "app/ui/design/components/FieldWell.h"
 #include "app/panels/View2DInternal.h"
+#include "app/ui/design/components/LayerParts.h"
 
 namespace app::v2d
 {
@@ -40,8 +41,7 @@ bool HeaderIcon(const char* id, const char* g, bool lit, const char* tip, float 
    const ImVec2 mn = ImGui::GetItemRectMin(), mx = ImGui::GetItemRectMax();
    ImDrawList* dl = ImGui::GetWindowDrawList();
    if (hov || ImGui::IsItemActive())
-      dl->AddRectFilled(mn, mx, ImGui::GetColorU32(ImGui::IsItemActive() ? ImGuiCol_FrameBgActive : ImGuiCol_FrameBgHovered),
-                        tok::radius_control);
+      LayerParts::HeaderWash(dl, mn, mx, ImGui::IsItemActive());
    const ImVec2 c((mn.x + mx.x) * 0.5f, (mn.y + mx.y) * 0.5f);
    const float ink = std::round(HeaderMark() * 0.72f);   // a little under the on box, as the 3D View's gear
    const float gs = InkFit(c, g, ink);
@@ -71,7 +71,7 @@ void CentredText(float rowTop, const char* text, bool dim, float rowH)
    const ImVec2 sz = ImGui::CalcTextSize(text);
    const float px = std::max(1.0f, ImGui::GetIO().DisplayFramebufferScale.y); // device-pixel snap, as ActionButton
    const ImVec2 tp(p.x, std::round((rowTop + (rowH - sz.y) * 0.5f) * px) / px);
-   ImGui::GetWindowDrawList()->AddText(tp, ImGui::GetColorU32(dim ? ImGuiCol_TextDisabled : ImGuiCol_Text), text);
+   LayerParts::BarText(ImGui::GetWindowDrawList(), tp, dim ? LayerParts::Ink::Dim : LayerParts::Ink::Text, text);
    UiAudit::NoteInk(2, tp, ImVec2(tp.x + sz.x, tp.y + sz.y), 0.0f, text);
    ImGui::SetCursorScreenPos(ImVec2(p.x, rowTop));
    Ui::Claim(ImVec2(sz.x, rowH));
@@ -97,7 +97,7 @@ void FieldLabel(const char* text, float rowH)
       const ImVec2 sz = ImGui::CalcTextSize(shown.c_str());
       const float px = std::max(1.0f, ImGui::GetIO().DisplayFramebufferScale.y);
       const ImVec2 tp(p.x, std::round((p.y + (rowH - sz.y) * 0.5f) * px) / px);
-      ImGui::GetWindowDrawList()->AddText(tp, ImGui::GetColorU32(ImVec4(t.x, t.y, t.z, tok::alpha_label)), shown.c_str());
+      LayerParts::BarText(ImGui::GetWindowDrawList(), tp, LayerParts::Ink::Label, shown.c_str());
       UiAudit::NoteInk(3, tp, ImVec2(tp.x + sz.x, tp.y + sz.y), 0.0f, full.c_str());
       Ui::Claim(ImVec2(sz.x, rowH));
    }
@@ -907,14 +907,10 @@ bool AnchorRow(const char* label, int* anchor)
       *anchor = cy * tok::view2d_anchor_ratio + cx;
       changed = true;
    }
-   const ImU32 dim = ImGui::GetColorU32(ImGuiCol_TextDisabled), on = ImGui::GetColorU32(ImGuiCol_Text);
    for (int i = 0; i < 9; i++)
    {
       const ImVec2 c(p.x + (i % tok::view2d_anchor_row_period + tok::view2d_anchor_row_inset) * cell, p.y + (i / tok::view2d_anchor_row_scale + tok::view2d_anchor_row_inset) * cell);
-      if (i == *anchor)
-         dl->AddRectFilled(ImVec2(c.x - tok::space_1, c.y - tok::space_1), ImVec2(c.x + tok::space_1, c.y + tok::space_1), on, tok::view2d_anchor_row_radius);
-      else
-         dl->AddRect(ImVec2(c.x - tok::space_0_75, c.y - tok::space_0_75), ImVec2(c.x + tok::space_0_75, c.y + tok::space_0_75), dim, tok::view2d_outline_radius);
+      LayerParts::AnchorDot(dl, c, i == *anchor);
    }
    return changed;
 }
