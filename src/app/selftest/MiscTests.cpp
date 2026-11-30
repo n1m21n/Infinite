@@ -2845,6 +2845,8 @@ void RunRpcBatchTest()
 
    // ai-engine C2: one way to name things (node, key, src, dst, slot), short verbs, batch ids, 3D verbs, agent undo.
    {
+      // 3D pins (geometry, camera, light) are not image cables: count them from the patch, as the canvas will.
+      auto Wired = []() { return BuildPatchData().geometry.size(); };
       NewPatch();
       e.clear();
       json edit = { {"calls", json::array({
@@ -2853,17 +2855,17 @@ void RunRpcBatchTest()
          { {"method", "connect"}, {"params", { {"src", "box"}, {"dst", "r"}, {"slot", 0} }} },
          { {"method", "set"}, {"params", { {"node", "box"}, {"key", "f posY"}, {"value", 0.25} }} } })} };
       const bool ran = Call("batch", edit, r, e);
-      Check("C2: add by loose type name, ids name nodes in the batch, connect/set by node", ran && gNodes.size() == 2 && gLinks.size() == 1);
+      Check("C2: add by loose type name, ids name nodes in the batch, connect/set by node", ran && gNodes.size() == 2 && Wired() == 1);
       const int box = ran ? r["results"][0].value("index", -1) : -1;
       const GraphNode* cube = FindNodeByIndex(box);
       Check("C2: add params and set land", cube != nullptr && cube->typeName == "Cube" &&
                                               Call("get_params", { {"node", "Cube"} }, r, e) && r.dump().find("0.25") != std::string::npos);
       Check("C2: place moves a 3D object", Call("place", { {"node", box}, {"at", json::array({ 1, 2, 3 })} }, r, e) &&
-                                              Call("get_params", { {"index", box} }, r, e) && r.dump().find("\"posZ\"") != std::string::npos);
+                                              Call("get_params", { {"index", box} }, r, e) && r.dump().find("\"f posZ\":\"3\"") != std::string::npos);
       Check("C2: camera adds and wires one Camera", Call("camera", { {"azimuth", 30}, {"distance", 6} }, r, e) && gNodes.size() == 3 &&
-                                                       gLinks.size() == 2);
+                                                       Wired() == 2);
       Check("C2: a second camera call changes the same Camera", Call("camera", { {"fov", 35} }, r, e) && gNodes.size() == 3);
-      Check("C2: light takes the next free light slot", Call("light", { {"intensity", 2} }, r, e) && gNodes.size() == 4 && gLinks.size() == 3);
+      Check("C2: light takes the next free light slot", Call("light", { {"intensity", 2} }, r, e) && gNodes.size() == 4 && Wired() == 3);
       const size_t depth = gUndoStack.size();
       Check("C2: the agent's undo takes back its own last step", Call("undo", json::object(), r, e) && gNodes.size() == 3 &&
                                                                   gUndoStack.size() == depth - 1);

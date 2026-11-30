@@ -433,12 +433,14 @@ namespace app
                              method + "s); add one first";
                return false;
             }
-            GraphNode* r = FindNodeByIndex(render);
+            // The wiring as the nodes hold it now: gLinks is the canvas's copy, rebuilt only next frame, so a second
+            // camera / light in the same batch or frame would miss the first.
+            const Patch::Data wiring = BuildPatchData();
             auto wiredInto = [&](int slot)
             {
-               for (const LinkInfo& l : gLinks)
-                  if (l.dstPin == r->InputPinId(slot))
-                     return GraphNode::NodeIndexFromPin(l.srcPin);
+               for (const Patch::CableRecord& c : wiring.geometry)
+                  if (c.dstIndex == render && c.dstSlot == slot)
+                     return c.srcIndex;
                return -1;
             };
             json target;
