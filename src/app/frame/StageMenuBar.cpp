@@ -26,6 +26,7 @@
 #include "app/ui/design/UiFmt.h"
 #include "app/ui/design/UiScope.h"
 #include "app/ui/design/components/FormParts.h"
+#include "app/ui/design/components/Surface.h"
 
 namespace app
 {
@@ -735,7 +736,7 @@ void DrawMenuBar(FrameCtx& fc)
             const float mid = (menuGroupY0 + menuGroupY1) * 0.5f;
             if (sMenuMidYPtr != nullptr)
                *sMenuMidYPtr = mid;
-            menuDl->AddRectFilled(ImVec2(menuGroupP.x - tok::space_0_5, mid - tok::control_h * 0.5f), ImVec2(menuGroupMaxX + tok::space_0_5, mid + tok::control_h * 0.5f),
+            Surface::Bar(menuDl, ImVec2(menuGroupP.x - tok::space_0_5, mid - tok::control_h * 0.5f), ImVec2(menuGroupMaxX + tok::space_0_5, mid + tok::control_h * 0.5f),
                ImGui::GetColorU32(ImVec4(tx.x, tx.y, tx.z, tok::stage_menu_bar_y_sm)), tok::radius_control);
          }
          menuDl->ChannelsMerge();
@@ -1320,7 +1321,7 @@ void DrawMenuBar(FrameCtx& fc)
                const ImVec2 c((mn.x + mx.x) * 0.5f, (mn.y + mx.y) * 0.5f);
                ImDrawList* dl = ImGui::GetWindowDrawList();
                const ImVec4 ac = ImGui::GetStyleColorVec4(ImGuiCol_CheckMark);
-               dl->AddRectFilled(mn, mx, ImGui::GetColorU32(ImVec4(ac.x, ac.y, ac.z, hov ? tok::stage_menu_bar_y_lg : tok::stage_menu_bar_y_md)), tok::radius_control);
+               Surface::Bar(dl, mn, mx, ImGui::GetColorU32(ImVec4(ac.x, ac.y, ac.z, hov ? tok::stage_menu_bar_y_lg : tok::stage_menu_bar_y_md)), tok::radius_control);
                const ImU32 fg = ImGui::GetColorU32(ac);
                glyph::Draw(dl, c, tok::icon_lg, fg, IconsInfinite::Download);
                StatusDot::OnLastItem(StatusDot::State::Error);
@@ -1434,8 +1435,8 @@ void DrawMenuBar(FrameCtx& fc)
          // Bottom edge: separates the bar from the canvas.
          {
             const ImRect r = ImGui::GetCurrentWindow()->MenuBarRect();
-            ImGui::GetWindowDrawList()->AddLine(ImVec2(r.Min.x, r.Max.y - tok::px_align), ImVec2(r.Max.x, r.Max.y - tok::px_align),
-                                                ImGui::GetColorU32(ImGuiCol_Border), tok::stage_menu_bar_stroke);
+            Surface::Line(ImGui::GetWindowDrawList(), ImVec2(r.Min.x, r.Max.y - tok::px_align), ImVec2(r.Max.x, r.Max.y - tok::px_align),
+                          ImGui::GetColorU32(ImGuiCol_Border), tok::stage_menu_bar_stroke);
          }
          ImGui::EndMenuBar();
       }

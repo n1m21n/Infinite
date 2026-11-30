@@ -13,7 +13,7 @@ Rule: one job, one kit part, one look. Done = the ratchet's stored counts reach 
 | B2 | Style colour pushes (text tone etc. → `Ui::PushTextTone`) | 79 | 56 | 0 |
 | B2 | Style var pushes (pads, gaps, border → `Ui::Push*`) | 69 | 16 | 0 |
 | B2 | Local helper definitions | 26 | 20 | 0 |
-| B3 | Hand shapes / hand text: tag content vs chrome | 443 / 138 | 28 / 17 (297 content regions) | chrome 0 |
+| B3 | Hand shapes / hand text: tag content vs chrome | 443 / 138 | 15 / 12 (297 content regions) | chrome 0 |
 | B4 | Disabled look, one menu order, one key table | 153 disabled | 153 | 0, goldens adopted |
 
 ## B1 duplicate map (one job → one part)
@@ -78,5 +78,6 @@ Allowed exceptions: the debug-only Style Editor (`StageFloating.cpp`, `#ifndef N
 - ViewportPanel 4 and View3DPanel 4 -> 0: plain washes, dots, titles and focus rings now go through `Surface` (new `Surface::Frame` for a coloured outline). The 3D toolpad dots use auto segments (token dropped).
 - View2DText 4 -> 0: text box outline, selection, caret and bar divider added to `LayerParts`.
 - DrumPanel 4 and GeometryParams 4 -> 0 through `Surface`. Layer Stack headers lose their grip dots (owner rule: no grips; the row still drags). 3 tokens dropped.
-- Next: the 3s (Terminal, History, CurveEditor, CliSetup, StageSidePanels, StageMenuBar).
+- Terminal, History, CurveEditor, CliSetup, StageSidePanels, StageMenuBar (18) -> 0 through `Surface` (new `Surface::Line` / `Surface::Path`); CurveEditor's card disclosure is `LayerParts::Disclosure` (same shape).
+- Next: the last 1-2 hit files, then MixerPanel's parked insert code.
 

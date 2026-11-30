@@ -10,6 +10,7 @@
 #include "app/ui/design/components/PanelFrame.h"
 #include "app/ui/design/components/StatusDot.h"
 #include "app/ui/design/UiScope.h"
+#include "app/ui/design/components/Surface.h"
 
 namespace app
 {
@@ -68,9 +69,9 @@ namespace
       ImGui::PopID();
       ImDrawList* dl = ImGui::GetWindowDrawList();
       if (current)
-         dl->AddRectFilled(p, ImVec2(p.x + w, p.y + rowH), ImGui::GetColorU32(ImGuiCol_Header, tok::history_color_alpha_mul), tok::radius_control);
+         Surface::Bar(dl, p, ImVec2(p.x + w, p.y + rowH), ImGui::GetColorU32(ImGuiCol_Header, tok::history_color_alpha_mul), tok::radius_control);
       else if (hovered)
-         dl->AddRectFilled(p, ImVec2(p.x + w, p.y + rowH), ImGui::GetColorU32(ImGuiCol_FrameBgHovered), tok::radius_control);
+         Surface::Bar(dl, p, ImVec2(p.x + w, p.y + rowH), ImGui::GetColorU32(ImGuiCol_FrameBgHovered), tok::radius_control);
       const ImU32 col = ImGui::GetColorU32(dim ? ImGuiCol_TextDisabled : ImGuiCol_Text);
       dl->PushClipRect(p, ImVec2(p.x + w, p.y + rowH), true);
       float x = p.x + tok::space_2;
@@ -81,7 +82,7 @@ namespace
          StatusDot::Marker(dl, ImVec2(x + r, p.y + rowH * tok::opacity_50), r, col);
          x += r + r + tok::space_2;
       }
-      dl->AddText(ImVec2(x, p.y + (rowH - ImGui::GetTextLineHeight()) * 0.5f), col, text.c_str());
+      Surface::Text(dl, ImVec2(x, p.y + (rowH - ImGui::GetTextLineHeight()) * 0.5f), col, text.c_str());
       dl->PopClipRect();
       if (hovered)
          ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);

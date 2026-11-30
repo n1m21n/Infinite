@@ -17,6 +17,7 @@
 #include "app/frame/CanvasLink.h"
 #include "app/panels/CurveEditorPanel.h"
 #include "app/panels/FieldPatcherPanel.h"
+#include "app/ui/design/components/Surface.h"
 
 // Field compile errors read "line N, col M: message". Show the message, then
 // the offending source line with the token at that column marked, so the user
@@ -28,7 +29,7 @@ static void DrawFieldError(const std::string& err, const std::string& code)
       // Wrapped, token-coloured message drawn directly (no style push).
       const float wrap = std::max(40.0f, Ui::AvailW());
       const ImVec2 at = ImGui::GetCursorScreenPos();
-      ImGui::GetWindowDrawList()->AddText(ImGui::GetFont(), ImGui::GetFontSize(), at, red, err.c_str(), nullptr, wrap);
+      Surface::Text(ImGui::GetWindowDrawList(), ImGui::GetFont(), ImGui::GetFontSize(), at, red, err.c_str(), nullptr, wrap);
       Ui::Claim(ImGui::CalcTextSize(err.c_str(), nullptr, false, wrap));
    }
 
@@ -63,7 +64,7 @@ static void DrawFieldError(const std::string& err, const std::string& code)
    ImVec2 pos = ImGui::GetCursorScreenPos();
    const ImU32 dim = ImGui::GetColorU32(ImGuiCol_TextDisabled);
    auto put = [&](const std::string& str, ImU32 c) {
-      dl->AddText(pos, c, str.c_str());
+      Surface::Text(dl, pos, c, str.c_str());
       pos.x += ImGui::CalcTextSize(str.c_str()).x;
    };
    char num[24];
@@ -241,7 +242,7 @@ void DrawSidePanels(FrameCtx& fc)
             bl->PushClipRect(w->Rect().Min, w->Rect().Max, false);
             // From under the top bar: a maximised Field Patcher fills too but keeps the bar (a filling view hides it,
             // so its InnerRect starts at the window top and nothing changes there).
-            bl->AddRectFilled(ImVec2(w->Pos.x, w->InnerRect.Min.y), w->Rect().Max, ImGui::GetColorU32(ImGuiCol_WindowBg));
+            Surface::Bar(bl, ImVec2(w->Pos.x, w->InnerRect.Min.y), w->Rect().Max, ImGui::GetColorU32(ImGuiCol_WindowBg));
             bl->PopClipRect();
          }
       }

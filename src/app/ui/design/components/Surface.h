@@ -71,6 +71,9 @@ namespace Surface
    {
       dl->AddRectFilled(a, b, col, r, f);
    }
+   // A stroked line or open path in a given colour (a menu bar's bottom edge, a hand-drawn tick).
+   inline void Line(ImDrawList* dl, ImVec2 a, ImVec2 b, ImU32 col, float stroke) { dl->AddLine(a, b, col, stroke); }
+   inline void Path(ImDrawList* dl, const ImVec2* pts, int n, ImU32 col, float stroke) { dl->AddPolyline(pts, n, col, 0, stroke); }
    // An outline in a given colour and stroke (a focus ring round a live view).
    inline void Frame(ImDrawList* dl, ImVec2 a, ImVec2 b, ImU32 col, float r, float stroke) { dl->AddRect(a, b, col, r, 0, stroke); }
    inline void Dot(ImDrawList* dl, ImVec2 c, float r, ImU32 col) { dl->AddCircleFilled(c, r, col); }

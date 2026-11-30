@@ -46,6 +46,8 @@
 #include <map>
 #include <string>
 #include <vector>
+#include "app/ui/design/components/Surface.h"
+#include "app/ui/design/components/LayerParts.h"
 
 namespace app
 {
@@ -1691,11 +1693,8 @@ namespace
       const ImU32 text = ImGui::GetColorU32(ImGuiCol_Text);
       ImDrawList* dl = ImGui::GetWindowDrawList();
       const ImVec2 c(p.x + tok::space_1_25, p.y + h * 0.5f);
-      if (open)
-         dl->AddTriangleFilled(ImVec2(c.x - tok::space_1, c.y - tok::space_0_5), ImVec2(c.x + tok::space_1, c.y - tok::space_0_5), ImVec2(c.x, c.y + tok::space_0_75), text);
-      else
-         dl->AddTriangleFilled(ImVec2(c.x - tok::space_0_5, c.y - tok::space_1), ImVec2(c.x + tok::space_0_75, c.y), ImVec2(c.x - tok::space_0_5, c.y + tok::space_1), text);
-      dl->AddText(ImVec2(p.x + tok::space_4, p.y + 1.0f), text, title);
+      LayerParts::Disclosure(dl, c, open);
+      Surface::Text(dl, ImVec2(p.x + tok::space_4, p.y + 1.0f), text, title);
       ImGui::PopID();
       return open;
    }

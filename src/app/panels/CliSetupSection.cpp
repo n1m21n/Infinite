@@ -32,6 +32,7 @@
 #include <mutex>
 #include <sstream>
 #include <thread>
+#include "app/ui/design/components/Surface.h"
 
 namespace app
 {
@@ -58,16 +59,16 @@ namespace app
          if (s.Green())
          {
             const ImU32 col = tok::U32(tok::action_go, light);
-            dl->AddPolyline(std::array<ImVec2, tok::cli_setup_section_line_num_points>{ ImVec2(c.x - r, c.y), ImVec2(c.x - r * tok::cli_setup_section_step_icon_ratio, c.y + r * tok::cli_setup_section_read_file_y), ImVec2(c.x + r, c.y - r * tok::cli_setup_section_line_x) }.data(), tok::cli_setup_section_line_polyline_lg, col, 0, tok::cli_setup_section_line_polyline_sm);
+            Surface::Path(dl, std::array<ImVec2, tok::cli_setup_section_line_num_points>{ ImVec2(c.x - r, c.y), ImVec2(c.x - r * tok::cli_setup_section_step_icon_ratio, c.y + r * tok::cli_setup_section_read_file_y), ImVec2(c.x + r, c.y - r * tok::cli_setup_section_line_x) }.data(), tok::cli_setup_section_line_polyline_lg, col, tok::cli_setup_section_line_polyline_sm);
          }
          else if (s.state == S::kFailed)
             glyph::Draw(dl, c, size, tok::U32(tok::action_record, light), IconsInfinite::Error);
          else if (s.state == S::kRepair)
             glyph::Draw(dl, c, size, tok::U32(tok::action_learn, light), IconsInfinite::Warning);
          else if (s.state == S::kRunning)
-            dl->AddCircleFilled(c, r * tok::cli_setup_section_line_x, tok::U32(tok::action_learn, light));
+            Surface::Dot(dl, c, r * tok::cli_setup_section_line_x, tok::U32(tok::action_learn, light));
          else
-            dl->AddLine(ImVec2(c.x - r * tok::cli_setup_section_line_x, c.y), ImVec2(c.x + r * tok::cli_setup_section_line_x, c.y), ImGui::GetColorU32(ImGuiCol_TextDisabled), tok::cli_setup_section_step_icon_stroke);
+            Surface::Line(dl, ImVec2(c.x - r * tok::cli_setup_section_line_x, c.y), ImVec2(c.x + r * tok::cli_setup_section_line_x, c.y), ImGui::GetColorU32(ImGuiCol_TextDisabled), tok::cli_setup_section_step_icon_stroke);
          Ui::Claim(ImVec2(size, size));
       }
    }
