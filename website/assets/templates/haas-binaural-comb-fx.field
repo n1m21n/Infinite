@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Haas Binaural Comb FX",
+    "author": "Infinite",
+    "description": "Psychoacoustic Haas micro-delay and cross-coupled allpass comb network with warm mid-band saturation for wide spatial depth without phase collapse.",
+    "domain": "effect"
+  },
+  "device": {
+    "code": "param float spreadMs = 14.0 [2.0, 32.0];\nparam float dispersion = 0.58 [0.1, 0.92];\nparam float feedback = 0.42 [0.0, 0.78];\nparam float mix = 0.68 [0.0, 1.0];\nstate float a1 = 0; state float a2 = 0; state float a3 = 0;\nstate float a4 = 0; state float lp = 0; state float fb = 0;\nstate float lfo = 0;\n\nlfo = (lfo + 0.27 / sr) % 1.0;\nc = clamp(0.25 + 0.55 * dispersion + 0.08 * sin(6.2831853 * lfo), -0.88, 0.88);\ndScale = clamp(spreadMs / 32.0, 0.05, 1.0);\n\nsrc = in + fb * feedback;\ny1 = -c * src + a1; a1 = src + c * y1;\ny2 = -c * y1 + a2; a2 = y1 + c * y2;\ny3 = -c * y2 + a3; a3 = y2 + c * y3;\ny4 = -c * y3 + a4; a4 = y3 + c * y4;\n\nwet = (y4 * 0.65 + y2 * (0.35 * dScale));\nlp = lp + 0.36 * (wet - lp);\nfb = lp / (1.0 + abs(lp * 0.75));\n\nout = (in * (1.0 - mix) + fb * mix) * 0.72;\n",
+    "params": {
+      "spreadMs": 14.0,
+      "dispersion": 0.58,
+      "feedback": 0.42,
+      "mix": 0.68
+    }
+  }
+}

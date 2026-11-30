@@ -1,5 +1,32 @@
 [
  {
+  "slug": "sidechain-bass-to-kick-drum-in-infinite",
+  "title": "How to sidechain bass to a kick drum in Infinite",
+  "description": "Learn how to sidechain a synth bass or pad to your kick drum in Infinite using Drum Sequencer, Analog, Dynamics, and Mixer with zero code.",
+  "date": "2026-11-30",
+  "updated": "2026-11-30",
+  "category": "creative",
+  "url": "https://infinitedevices.org/blog/sidechain-bass-to-kick-drum-in-infinite.html"
+ },
+ {
+  "slug": "zero-overshoot-true-peak-limiter-lookahead-dsp",
+  "title": "Zero-overshoot true-peak limiting with 4x polyphase lookahead",
+  "description": "How Infinite's Limiter pairs a 4x Kaiser-windowed true-peak detector with a hold and box-averaged lookahead ramp to guarantee zero sample overshoot.",
+  "date": "2026-11-30",
+  "updated": "2026-11-30",
+  "category": "product",
+  "url": "https://infinitedevices.org/blog/zero-overshoot-true-peak-limiter-lookahead-dsp.html"
+ },
+ {
+  "slug": "video-feedback-kaleidoscope-loop-in-infinite",
+  "title": "Make a glowing kaleidoscope feedback loop in Infinite",
+  "description": "Build a glowing, hypnotic video feedback loop in Infinite using Shape, Blend, Transform, Feedback, Kaleidoscope, and Bloom with zero code.",
+  "date": "2026-11-29",
+  "updated": "2026-11-29",
+  "category": "creative",
+  "url": "https://infinitedevices.org/blog/video-feedback-kaleidoscope-loop-in-infinite.html"
+ },
+ {
   "slug": "zero-latency-partitioned-convolution-reverb-dsp",
   "title": "Zero-latency convolution reverb and parametric room synthesis",
   "description": "How Infinite's Convolution Reverb pairs zero-latency non-uniform FFT partitioning with Allen-Berkley room synthesis, pink-noise normalisation, and click-free crossfades.",

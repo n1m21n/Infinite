@@ -3902,6 +3902,469 @@
       "refs": [
         "runs/2026-11-29_14/mokume_gane.jpg"
       ]
+    },
+    {
+      "id": "tanaka_illuminated_contours",
+      "taxonomy": "new",
+      "name": "Tanaka Illuminated Cartographic Contours",
+      "palette": [
+        "#F2ECE0",
+        "#4E372B",
+        "#D98A3C",
+        "#9BBDC0"
+      ],
+      "sources": [
+        "Sketch 2D"
+      ],
+      "fx": [
+        "grain"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "neon"
+      ],
+      "motion": 0.22,
+      "pairs": [
+        "haas_binaural_comb"
+      ],
+      "refs": [
+        "runs/2026-11-29_20/tanaka_contour_relief.jpg"
+      ]
+    },
+    {
+      "id": "marey_chronophotography",
+      "taxonomy": "new",
+      "name": "Marey Chronophotographic Motion Trace",
+      "palette": [
+        "#11100F",
+        "#E8DFCE",
+        "#A89B84",
+        "#C98245"
+      ],
+      "sources": [
+        "Sketch 2D"
+      ],
+      "fx": [
+        "grain",
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "neon",
+        "pixelate"
+      ],
+      "motion": 0.38,
+      "pairs": [
+        "pulsar_formant_train"
+      ],
+      "refs": [
+        "runs/2026-11-29_20/marey_chronophotography.jpg"
+      ]
+    },
+    {
+      "id": "bofill_muralla_roja",
+      "taxonomy": "new",
+      "name": "Ricardo Bofill La Muralla Roja",
+      "palette": [
+        "#C96E76",
+        "#D9783E",
+        "#2B4D7E",
+        "#7BC4F0"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "crt"
+      ],
+      "motion": 0.24,
+      "pairs": [
+        "mbira_tine_resonator"
+      ],
+      "refs": [
+        "runs/2026-11-29_20/muralla_roja_calp.jpg"
+      ]
+    },
+    {
+      "id": "richter_cathedral_lattice",
+      "taxonomy": "new",
+      "name": "Richter Cologne Cathedral Stained Lattice",
+      "palette": [
+        "#141519",
+        "#C83E3B",
+        "#28549A",
+        "#D9A234"
+      ],
+      "sources": [
+        "Sketch 3D",
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.3,
+      "pairs": [
+        "bucket_delay_wow_echo"
+      ],
+      "refs": [
+        "runs/2026-11-29_20/richter_cologne_window.jpg"
+      ]
+    },
+    {
+      "id": "kumiko_shadow_lattice",
+      "taxonomy": "new",
+      "name": "Kumiko Cedar Shadow Lattice",
+      "palette": [
+        "#2B241E",
+        "#D6B588",
+        "#F4EFE6",
+        "#4A5861"
+      ],
+      "sources": [
+        "Sketch",
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "neon"
+      ],
+      "motion": 0.2,
+      "pairs": [
+        "gamelan_slendro_bronze"
+      ],
+      "refs": [
+        "runs/2026-11-30_02/kumiko_light_shadows.jpg",
+        "runs/2026-11-30_02/kumiko_patterns.jpg"
+      ]
+    },
+    {
+      "id": "solari_split_flap",
+      "taxonomy": "new",
+      "name": "Solari Udine Split-Flap Matrix",
+      "palette": [
+        "#161A18",
+        "#1E3A2F",
+        "#EAE6DC",
+        "#E0A82E"
+      ],
+      "sources": [
+        "Sketch",
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.35,
+      "pairs": [
+        "solari_relay_clockwork"
+      ],
+      "refs": [
+        "runs/2026-11-30_02/solari_cifra_3.jpg",
+        "runs/2026-11-30_02/solari_split_flap_board.jpg"
+      ]
+    },
+    {
+      "id": "sashiko_boro_indigo",
+      "taxonomy": "new",
+      "name": "Sashiko Boro Indigo Stitching",
+      "palette": [
+        "#102342",
+        "#284B7E",
+        "#8FA8C8",
+        "#D6C5A9"
+      ],
+      "sources": [
+        "Sketch",
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "neon"
+      ],
+      "motion": 0.25,
+      "pairs": [
+        "tape_loop_micropolyphony"
+      ],
+      "refs": [
+        "runs/2026-11-30_02/sashiko_boro_indigo.jpg"
+      ]
+    },
+    {
+      "id": "pinched_torus_topology",
+      "taxonomy": "new",
+      "name": "Pinched Torus Singular Topology",
+      "palette": [
+        "#11131A",
+        "#6B4E9B",
+        "#4B8B9B",
+        "#D29B6E"
+      ],
+      "sources": [
+        "Sketch 3D",
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.3,
+      "pairs": [
+        "buchla_westcoast_fold"
+      ],
+      "refs": [
+        "runs/2026-11-30_02/pinched_torus_topology.jpg"
+      ]
+    },
+    {
+      "id": "hele_shaw_viscous_fingering",
+      "taxonomy": "new",
+      "name": "Hele-Shaw Viscous Fingering Instability",
+      "palette": [
+        "#14171C",
+        "#B7BCC0",
+        "#6B8E9B",
+        "#D9A86C"
+      ],
+      "sources": [
+        "Field Pixel",
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.35,
+      "pairs": [
+        "vowel_formant_filterbank"
+      ],
+      "refs": [
+        "runs/2026-11-30_08/hele_shaw_digitation.jpg"
+      ]
+    },
+    {
+      "id": "gyroid_minimal_surface",
+      "taxonomy": "new",
+      "name": "Gyroid Triply Periodic Minimal Surface",
+      "palette": [
+        "#151321",
+        "#EDEAE0",
+        "#2C7A4B",
+        "#B87A2A"
+      ],
+      "sources": [
+        "Sketch 3D",
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.3,
+      "pairs": [
+        "ondes_palme_resonator"
+      ],
+      "refs": [
+        "runs/2026-11-30_08/gyroid_curvature.png",
+        "runs/2026-11-30_08/gyroid_3dprint.jpg"
+      ]
+    },
+    {
+      "id": "martens_overprint_grid",
+      "taxonomy": "new",
+      "name": "Karel Martens Letterpress Overprint",
+      "palette": [
+        "#F2EDE2",
+        "#2D5FA8",
+        "#B3422E",
+        "#221D1A"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "neon"
+      ],
+      "motion": 0.2,
+      "pairs": [
+        "hammond_drawbar_tonewheel"
+      ],
+      "refs": [
+        "runs/2026-11-30_14/letterpress_overprint_grid_3.jpg"
+      ]
+    },
+    {
+      "id": "phyllotaxis_parastichy_spiral",
+      "taxonomy": "new",
+      "name": "Fibonacci Phyllotaxis Parastichy",
+      "palette": [
+        "#F7F3EA",
+        "#E5C158",
+        "#4A2C14",
+        "#8B5A2B"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "neon"
+      ],
+      "motion": 0.22,
+      "pairs": [
+        "waveguide_marimba_idiophone"
+      ],
+      "refs": [
+        "runs/2026-11-30_14/phyllotaxis_fibonacci_spiral_4.jpg"
+      ]
+    },
+    {
+      "id": "xenakis_ruled_hyperboloid",
+      "taxonomy": "new",
+      "name": "Xenakis Ruled Hyperboloid",
+      "palette": [
+        "#1A1B1E",
+        "#EAE4D3",
+        "#C9A461",
+        "#3B2B22"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.25,
+      "pairs": [
+        "spring_tank_dispersion"
+      ],
+      "refs": [
+        "runs/2026-11-30_14/xenakis_ruled_hyperboloid_0.jpg"
+      ]
+    },
+    {
+      "id": "noguchi_akari_lantern",
+      "taxonomy": "new",
+      "name": "Noguchi Akari Bamboo Lantern",
+      "palette": [
+        "#1E1F22",
+        "#F2E6D0",
+        "#C26A28",
+        "#333438"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "neon"
+      ],
+      "motion": 0.18,
+      "pairs": [
+        "waveguide_marimba_idiophone"
+      ],
+      "refs": [
+        "runs/2026-11-30_14/noguchi_akari_lantern_1.jpg"
+      ]
+    },
+    {
+      "id": "tectonic_chevron_strata",
+      "taxonomy": "new",
+      "name": "Tectonic Chevron Ribbon Strata",
+      "palette": [
+        "#191716",
+        "#8E5A47",
+        "#C8BEB2",
+        "#3A3634"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.28,
+      "pairs": [
+        "bbd_flanger_jet"
+      ],
+      "refs": [
+        "runs/2026-11-30_14/tectonic_folded_strata_2.jpg"
+      ]
+    },
+    {
+      "id": "karman_vortex_street",
+      "taxonomy": "new",
+      "name": "Von Karman Vortex Shedding Wake",
+      "palette": [
+        "#0E1420",
+        "#4A7BA8",
+        "#E07A42",
+        "#DCE3EC"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.38,
+      "pairs": [
+        "bbd_flanger_jet"
+      ],
+      "refs": []
     }
   ]
 }
