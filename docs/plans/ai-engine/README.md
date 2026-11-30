@@ -101,3 +101,9 @@ Same Haiku answers, regraded after the naming change (no new model calls): **23 
   - One earlier rerun exited 139 at frame ~4800 with no crash report; it did not repeat under lldb (9032 frames) or in the plain rerun above. Most likely the wrapper shell, not the app; watch for it.
   - The second run's tail (p95 73.6) came with other load on the machine (a scheduled headless Infinite job runs every 6 hours), so it is not a regression measurement.
   - Still open for milestone 1: R3 fps (44 ms p50, gate 33 ms) and R1 speed (1.08-1.19x, gate 1.5x). Both share the GL-side slowdown since 2026-11-10 (GL 26.5 vs 14.6 ms at m), which is the open "Bisect the B4 2x difference" row.
+- Bisect of the B4 slowdown since 2026-11-10 (release builds of old commits, alternating runs, same machine state):
+  - It is code, not the machine: GL at m `5e77cd9b` 13.5 ms vs today 26.7 ms, measured back to back.
+  - GL: biggest single step `df613773` (Render gap Block A: raster probe GI, sheen) 14.3 -> 17.7 ms, then smaller steps through 2026-11-17. GL-only quality features (probes are off on the engine path); not a bug.
+  - Engine raster (the gates): all of it is `df613773`, 12.8 -> 21.2 ms (3 runs each); today ~20 ms. The same commit grew the Metal surface shader `r_fs` (sheen lobe and tables, triplanar and bump map taps, hair / strand paths). B4 uses none of them, so the branches are not taken: the cost is the larger shader itself (registers, fewer threads in flight). Engine GPU time now 10.5-17 ms of a 14-23 ms render; the CPU also waits on the GPU every frame (`WaitChecked`), so encode and GPU never overlap.
+  - `INFINITE_ENGINE_PROF` now prints the live frame's GPU ms (`gpu=`).
+  - Next speed try: compile `r_fs` variants with function constants (maps, sheen, hair) chosen from what the frame's instances use, like `kMrt` / `kRay` already are; keep only if B4 measures better.

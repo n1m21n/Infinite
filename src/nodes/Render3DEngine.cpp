@@ -47,6 +47,7 @@ struct Render3DNode::EngineState
    bool exportWarm = false; // the live history is already converged by an earlier exported frame
    double offlineAt = -1.0; // the transport time of the last offline cook (a repeat cook at it reuses the picture)
    double profWarmGpu = 0.0; // INFINITE_ENGINE_PROF: GPU ms of this frame's warm-up renders
+   double profLiveGpu = 0.0; // INFINITE_ENGINE_PROF: GPU ms of the last live frame
    // Row 6.1: each plain source's model on the last cooked frame, for settle's motion blur (as the GL path's mPrevModel).
    std::unordered_map<const void*, Mat4> prevModel, curModel;
    double motionAt = -1.0; // the transport time of curModel; a cook at a new time moves it to prevModel
@@ -1067,8 +1068,11 @@ bool Render3DNode::CookEngine(int frameId)
    if (!traced)
    {
       E.settled = 0;
-      if (!liveRender(nullptr))
+      // A frame that keeps depth writes its GPU time when the next call waits on it, so this outlives the call.
+      static double sLiveGpuMs = 0.0;
+      if (!liveRender(sProf ? &sLiveGpuMs : nullptr))
          return false;
+      E.profLiveGpu = sLiveGpuMs;
    }
    mLastGpuBytes = E.raster->GpuBytes();
    mLastTriangles = 0;
@@ -1082,8 +1086,8 @@ bool Render3DNode::CookEngine(int frameId)
    {
       const auto tp3 = std::chrono::steady_clock::now();
       auto ms = [](auto a, auto b) { return std::chrono::duration<double, std::milli>(b - a).count(); };
-      std::fprintf(stderr, "ENGINE_PROF warmGpu=%.1f meshes=%.2f (changed %d, %zu tris) build=%.2f render=%.2f inst=%zu env=%dx%d lod=%.0f bg=%d conn=%d gpuMB=%.0f\n",
-                   E.profWarmGpu, ms(tp0, tp1), changedMeshes, changedTris, ms(tp1, tp2), ms(tp2, tp3), fr.instances.size(), fr.envW, fr.envH,
+      std::fprintf(stderr, "ENGINE_PROF warmGpu=%.1f gpu=%.2f meshes=%.2f (changed %d, %zu tris) build=%.2f render=%.2f inst=%zu env=%dx%d lod=%.0f bg=%d conn=%d gpuMB=%.0f\n",
+                   E.profWarmGpu, E.profLiveGpu, ms(tp0, tp1), changedMeshes, changedTris, ms(tp1, tp2), ms(tp2, tp3), fr.instances.size(), fr.envW, fr.envH,
                    fr.envBaseLod, (int)fr.envBackground, (int)envInput.IsConnected(), (double)mLastGpuBytes / 1048576.0);
       E.profWarmGpu = 0.0;
    }
