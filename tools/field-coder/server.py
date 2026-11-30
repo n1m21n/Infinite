@@ -174,6 +174,7 @@ def make_handler(state: FieldCoderServerState):
                 prompt_domain_override=prompt_override,
                 schema_project=bool(req.get("schema_project", True)),
                 gym_tune=bool(req.get("gym_tune", True)),
+                task_context=bool(req.get("task_context", True)),
             )
             self._send_json(200, res.to_dict())
 

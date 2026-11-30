@@ -1405,6 +1405,13 @@ terminal daw-plugin daw-sync 3d-view.
       fputs(R"(
 Loop: patch new, edit the .inf, patch check, fix, patch layout, patch apply.
 Code loop: code new, edit, code check, code watch --node <n>, shot <n>.
+Example, "add a blur after the noise and make it softer" (noise is node 1 and feeds node 2):
+  infinite find blur               the type to add, in brackets
+  infinite describe gaussianblur   its keys and input slots
+  infinite add gaussianblur        prints the new node's index, say 3
+  infinite connect 1 3:0
+  infinite connect 3 2:0
+  infinite set 3 uRadius 6
 Facts come from `describe <type>`, `docs <topic>` and `code docs <language>`, never from memory.
 `docs` lists the manuals: shortcuts, panels, ui, nodes, field, headless, connections, patch-format, geometry,
 map, and the visual, sound and film crafts.

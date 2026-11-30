@@ -921,6 +921,7 @@ class FieldCoderEngine:
         gym_tune: bool = False,
         budget_ms: Optional[float] = None,
         fast_check: bool = False,
+        task_context: bool = True,
     ) -> GenerationResult:
         oracles = _load_oracles_mod()
         token = oracles.FAST_CHECK.set(True) if (fast_check and oracles is not None) else None
@@ -929,7 +930,7 @@ class FieldCoderEngine:
                 domain, user_prompt, context, max_tokens, temp, top_p, max_repairs, verify,
                 want_render, want_audio, predicates, start_patch, use_rag_docs,
                 prompt_domain_override, bin_path, best_of, creative_plan, telemetry_refine,
-                schema_project, gym_tune, budget_ms,
+                schema_project, gym_tune, budget_ms, task_context,
             )
         finally:
             if token is not None:
@@ -958,6 +959,7 @@ class FieldCoderEngine:
         schema_project: bool = False,
         gym_tune: bool = False,
         budget_ms: Optional[float] = None,
+        task_context: bool = True,
     ) -> GenerationResult:
         """Generate target code/patch/propose calls with optional schema projection, best-of-N, Gym Loop 1, and closed-loop repair."""
         t0 = time.perf_counter()
@@ -985,6 +987,18 @@ class FieldCoderEngine:
             and domain not in ("fix", "iterate", "propose")
         ):
             effective_prompt_override = "unified"
+
+        if task_context:
+            # C4 (docs/plans/ai-engine): the node map for the types the ask names, the current patch's nodes and
+            # one worked answer for the kind, as the C1 bench gives a hosted model.
+            try:
+                import context as _task_ctx
+
+                more = _task_ctx.for_task(domain, user_prompt, start_patch)
+            except Exception:
+                more = ""
+            if more:
+                effective_prompt = f"{effective_prompt}\n\n{more}"
 
         messages = build_messages(
             domain,
