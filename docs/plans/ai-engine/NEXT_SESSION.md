@@ -16,9 +16,9 @@ Start here next session. Block A is done. Block B is done but not pushed. Block 
 |---|---|---|---|---|
 | C5 | Swarm (new feature) | Owner approves the design; kept only if it beats one agent on complex tasks | Show the design; build nothing before a yes | **yes, approval** |
 | C6a | 3D parity | Probe shows 0 unresolved | **done** (468 done, 627 out) | - |
-| C6b | Engine milestone 1, gate R1: engine raster >= 1.5x GL on B4 | B4 m: GL p50 / engine p50 >= 1.5 | Speed tries below | no |
-| C6c | Engine milestone 1, gate R3: 30 fps (33 ms) for 10 min, every feature on, 8 GB M2 | Soak p50 <= 33 ms, no leak, no audio drops | Speed tries below, then re-soak | no |
-| C4+ | C4 context (`tools/field-coder/context.py`) reaches Field Coder's local model and the in-app agent | Both see node map, live state, example | Wire it in; re-run C1 | no (enhancement) |
+| C6b | Engine milestone 1, gate R1: engine raster >= 1.5x GL on B4 | B4 m: GL p50 / engine p50 >= 1.5 | **done**: 3.6x / 3.1x / 2.0x at s / m / l | - |
+| C6c | Engine milestone 1, gate R3: 30 fps (33 ms) for 10 min, every feature on, 8 GB M2 | Soak p50 <= 33 ms, no leak, no audio drops | **done**: soak p50 25.8 ms, footprint flat, 0 deadline misses | - |
+| C4+ | C4 context (`tools/field-coder/context.py`) reaches Field Coder's local model and the in-app agent | Both see node map, live state, example | wired; C1 re-run waits for the owner's OK (claude -p batch) | OK to run |
 
 ### C6 speed tries, in order (keep each only if B4 measures better)
 

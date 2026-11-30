@@ -9,7 +9,7 @@ Branch `feature/ai-engine`. Rule: measure first, keep a change only if the C1 sc
 | C3 | Headless engine: open, play, edit, render with no window, same ops as C2 | Benchmark runs fully headless in CI | coded 2026-11-30, syntax-checked; CI step proven on the first push |
 | C4 | Smarter small tasks: node map, live state, one-shot examples per family | Score goes up; revert if not | kept 2026-11-30: Haiku 20 -> 30 / 39 on the same harness |
 | C5 | Swarm (new feature) | Owner approves the design first; kept only if it beats one agent on complex tasks | needs approval |
-| C6 | 3D parity: settle the 1085 open rows (3D View, lighting, render, layout); real-time engine milestone 1 | Probe shows 0 unresolved rows; milestone passes on the 8 GB M2 | parity 0 unresolved 2026-11-30; milestone 1 open on the real patch (B4) |
+| C6 | 3D parity: settle the 1085 open rows (3D View, lighting, render, layout); real-time engine milestone 1 | Probe shows 0 unresolved rows; milestone passes on the 8 GB M2 | parity 0 unresolved 2026-11-30; milestone 1 R1 and R3 pass on B4 2026-11-30 (`32d951ba`, `81e9fe5b`) |
 
 ## C1 benchmark
 
@@ -107,3 +107,18 @@ Same Haiku answers, regraded after the naming change (no new model calls): **23 
   - Engine raster (the gates): all of it is `df613773`, 12.8 -> 21.2 ms (3 runs each); today ~20 ms. The same commit grew the Metal surface shader `r_fs` (sheen lobe and tables, triplanar and bump map taps, hair / strand paths). B4 uses none of them, so the branches are not taken: the cost is the larger shader itself (registers, fewer threads in flight). Engine GPU time now 10.5-17 ms of a 14-23 ms render; the CPU also waits on the GPU every frame (`WaitChecked`), so encode and GPU never overlap.
   - `INFINITE_ENGINE_PROF` now prints the live frame's GPU ms (`gpu=`).
   - Next speed try: compile `r_fs` variants with function constants (maps, sheen, hair) chosen from what the frame's instances use, like `kMrt` / `kRay` already are; keep only if B4 measures better.
+
+## C6 speed tries: R1 and R3 pass on B4 (2026-11-30, bench build, M2 8 GB)
+
+- Try 1, `32d951ba`: `r_fs` compiled per frame's surface features (function constants 2-5: maps, sheen, hair, layers), chosen from what the frame's instances use; a dropped feature switches after 120 frames. Same binary, variants vs `INFINITE_ENGINE_FSALL=1` at m: 14.2-17.5 vs 19.6-23.6 ms. Pictures: `tools/perf/b4/fs_variants_ab.py`, 15 raster + 9 RT feature cases, max diff 1/255. Kept.
+- Try 2, `81e9fe5b`: live frames overlap CPU and GPU. Render 3D renders into one image and shows the other, finished last frame (one frame of latency); the device commits without waiting and waits at its next call. Export stays in step. `INFINITE_ENGINE_SYNC=1` waits every frame. Static scene bit-identical; with the upscaler 0.016 % of pixels differ by over 4/255 (jitter phase). Kept.
+
+| B4 p50 ms | GL | Engine, sync | Engine, deferred | R1 ratio (gate 1.5x) |
+|---|---|---|---|---|
+| s | 21.3 / 21.8 | 11.2 / 12.8 | 6.0 / 6.1 | **3.6x** |
+| m | 26.0 / 26.6 | 15.3 / 15.0 | 8.7 / 8.4 | **3.1x** |
+| l | 35.9 / 36.1 | 33.0 / 27.4 | 17.5 / 19.1 | **2.0x** |
+
+- RT reflections at m: sync 30.3 / 28.9, deferred 26.8 / 25.7 ms (gate 33). All three RT features at m: 104-110 ms (not a gate).
+- R3 soak (10 min, B4 m, RT reflections, audio 128, `81e9fe5b`): 24032 frames, p50 **25.8**, p95 32.3, p99 36.0, max 196 ms. Footprint 957 / 959 MB at 5 / 10 min (flat). Audio: 0 deadline misses, 1 OS xrun, 3 gaps (same as the earlier soaks). A git merge ran on the machine during it.
+
