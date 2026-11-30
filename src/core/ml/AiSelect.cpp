@@ -69,12 +69,6 @@ namespace AiSelect
          return duration<double>(steady_clock::now().time_since_epoch()).count();
       }
 
-      std::string ModelDir()
-      {
-         const std::string dir = Extensions::PackDir("select");
-         return dir.empty() ? std::string() : dir + "/models";
-      }
-
       bool Exists(const std::string& p)
       {
          std::error_code ec;
