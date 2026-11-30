@@ -2870,7 +2870,17 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          NSUInteger RC() const { return tvb ? tcount : count; }
       };
    public:
+      // Every per-frame entry point drains its own autorelease pool. The engine runs from C++ with no Cocoa event
+      // loop draining one, so each frame's command buffers, encoders and descriptors (and the buffers they hold)
+      // stayed alive: +420 MB a minute on the B4 soak, 5 GB footprint after 10 minutes.
       bool UploadMeshes(const std::vector<engine::MeshData>& meshes) override
+      {
+         @autoreleasepool
+         {
+            return UploadMeshesImpl(meshes);
+         }
+      }
+      bool UploadMeshesImpl(const std::vector<engine::MeshData>& meshes)
       {
          mMeshGen++;
          mMeshes.clear();
@@ -3338,6 +3348,13 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
    public:
       bool UpdateMesh(int index, const engine::MeshData& m) override
       {
+         @autoreleasepool
+         {
+            return UpdateMeshImpl(index, m);
+         }
+      }
+      bool UpdateMeshImpl(int index, const engine::MeshData& m)
+      {
          FlushPending();
          if (index < 0 || index >= (int)mMeshes.size() || index >= (int)mBlas.count)
             return false;
@@ -3555,6 +3572,13 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       }
       bool Upscale(SharedImage& lowImg, SharedImage& outImg, float jx, float jy, bool reset) override
       {
+         @autoreleasepool
+         {
+            return UpscaleImpl(lowImg, outImg, jx, jy, reset);
+         }
+      }
+      bool UpscaleImpl(SharedImage& lowImg, SharedImage& outImg, float jx, float jy, bool reset)
+      {
          if (@available(macOS 13.0, *))
          {
             MetalImage& lo = static_cast<MetalImage&>(lowImg);
@@ -3609,6 +3633,13 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       }
 
       bool Render(SharedImage& target, const engine::Frame& fr, double* gpuMs) override
+      {
+         @autoreleasepool
+         {
+            return RenderImpl(target, fr, gpuMs);
+         }
+      }
+      bool RenderImpl(SharedImage& target, const engine::Frame& fr, double* gpuMs)
       {
          FlushPending(); // a deferred render nobody upscaled: settle it before this frame reuses its buffers
          MetalImage& img = static_cast<MetalImage&>(target);
@@ -4117,6 +4148,13 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       id<MTLRenderPipelineState> mBlPre = nil, mBlDown = nil, mBlUp = nil, mBlComp = nil;
       id<MTLTexture> mBlDn[kBlLevels] = {}, mBlUpT[kBlLevels] = {}, mBlSrc = nil;
       bool PathTrace(SharedImage& target, const engine::Frame& fr, int spp, int bounces, bool reset, double* gpuMs) override
+      {
+         @autoreleasepool
+         {
+            return PathTraceImpl(target, fr, spp, bounces, reset, gpuMs);
+         }
+      }
+      bool PathTraceImpl(SharedImage& target, const engine::Frame& fr, int spp, int bounces, bool reset, double* gpuMs)
       {
          FlushPending();
          MetalImage& img = static_cast<MetalImage&>(target);
