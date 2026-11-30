@@ -47,7 +47,8 @@ namespace rhi
       virtual bool UploadMeshes(const std::vector<engine::MeshData>& meshes) = 0;
       // Replaces one mesh uploaded earlier (an animated source), rebuilding only its acceleration structure.
       virtual bool UpdateMesh(int /*index*/, const engine::MeshData& /*mesh*/) { return false; }
-      // Draws one frame and blocks until the GPU is done. gpuMs, if given, gets the GPU's own time for it.
+      // Draws one frame and blocks until the GPU is done (unless frame.deferWait: then the next call or Finish waits).
+      // gpuMs, if given, gets the GPU's own time for it (when that wait happens).
       virtual bool Render(SharedImage& target, const engine::Frame& frame, double* gpuMs) = 0;
       // Progressive path tracer: adds `spp` samples per pixel to the running average and writes the picture.
       // reset = true starts over (new camera/scene). Returns false when the device has no ray tracing.
@@ -58,6 +59,8 @@ namespace rhi
       // Row 8.4: temporal upscale of the last Render (into `low`, drawn with Frame::keepDepth and a sub-pixel jitter
       // of jx, jy pixels) to `out`. reset = new camera or scene. False when the device has no temporal scaler.
       virtual bool Upscale(SharedImage& /*low*/, SharedImage& /*out*/, float /*jx*/, float /*jy*/, bool /*reset*/) { return false; }
+      // C6: waits for a frame committed with Frame::deferWait; its picture is then complete. False on a GPU error.
+      virtual bool Finish() { return true; }
       // Times the shader was rebuilt for a new set of Field material programs (Frame::fieldMslKey).
       virtual int FieldLibraryBuilds() const { return 0; }
       // REALISM R18: bytes this renderer's GPU device has allocated now (meshes, BVHs, textures, targets), 0 = unknown.

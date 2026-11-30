@@ -2894,6 +2894,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       }
       bool UploadMeshesImpl(const std::vector<engine::MeshData>& meshes)
       {
+         FlushPending(); // C6: a deferred frame may still read the meshes this replaces
          mMeshGen++;
          mMeshes.clear();
          for (const engine::MeshData& m : meshes)
@@ -3569,18 +3570,39 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       // so Metal orders it after the render, and one CPU wait at the end of Upscale covers both buffers.
       id<MTLCommandBuffer> mPendingCb = nil;
       double* mPendingMs = nullptr;
-      // Waits for the deferred Render, reports its GPU time and errors as Render would have; true when it completed.
+      // C6: Frame::deferWait also leaves the Upscale after it in flight (mDeferUp); both are waited here.
+      id<MTLCommandBuffer> mPendingUp = nil;
+      bool mDeferUp = false;
+      // Waits for the deferred Render (and Upscale), reports its GPU time and errors as Render would have; true when
+      // they completed.
       bool FlushPending()
       {
-         if (mPendingCb == nil)
-            return true;
-         id<MTLCommandBuffer> cb = mPendingCb;
-         mPendingCb = nil;
-         WaitChecked(cb, "Render");
-         if (mPendingMs)
-            *mPendingMs = (cb.GPUEndTime - cb.GPUStartTime) * 1000.0;
-         mPendingMs = nullptr;
-         return cb.status == MTLCommandBufferStatusCompleted;
+         bool ok = true;
+         if (mPendingCb != nil)
+         {
+            id<MTLCommandBuffer> cb = mPendingCb;
+            mPendingCb = nil;
+            WaitChecked(cb, "Render");
+            if (mPendingMs)
+               *mPendingMs = (cb.GPUEndTime - cb.GPUStartTime) * 1000.0;
+            mPendingMs = nullptr;
+            ok = cb.status == MTLCommandBufferStatusCompleted;
+         }
+         if (mPendingUp != nil)
+         {
+            id<MTLCommandBuffer> cb = mPendingUp;
+            mPendingUp = nil;
+            WaitChecked(cb, "Upscale");
+            ok = ok && cb.status == MTLCommandBufferStatusCompleted;
+         }
+         return ok;
+      }
+      bool Finish() override
+      {
+         @autoreleasepool
+         {
+            return FlushPending();
+         }
       }
       bool Upscale(SharedImage& lowImg, SharedImage& outImg, float jx, float jy, bool reset) override
       {
@@ -3636,6 +3658,11 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             id<MTLCommandBuffer> cb = [mQueue commandBuffer];
             [fx encodeToCommandBuffer:cb];
             [cb commit];
+            if (mDeferUp && mPendingCb != nil)
+            {
+               mPendingUp = cb; // C6: waited with the Render before it (FlushPending)
+               return true;
+            }
             WaitChecked(cb, __func__);
             const bool rendered = FlushPending(); // already complete: same queue, committed first
             return rendered && cb.status == MTLCommandBufferStatusCompleted;
@@ -4026,9 +4053,10 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          DepthOfField(cb, img, fr, fmt);
          Bloom(cb, img, fr, fmt);
          [cb commit];
-         if (fr.keepDepth)
+         mDeferUp = fr.deferWait;
+         if (fr.keepDepth || fr.deferWait)
          {
-            mPendingCb = cb; // waited by the Upscale that follows (FlushPending)
+            mPendingCb = cb; // waited by the Upscale that follows, or (deferWait) by the next call (FlushPending)
             mPendingMs = gpuMs;
             return true;
          }
