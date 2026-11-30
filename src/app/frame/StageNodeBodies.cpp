@@ -14,6 +14,7 @@
 #include "app/ui/design/UiFmt.h"
 #include "app/ui/design/UiScope.h"
 #include "app/ui/design/components/FormParts.h"
+#include "app/ui/design/components/NodeCardParts.h"
 
 namespace app
 {
@@ -578,13 +579,10 @@ void DrawNodeBodies(FrameCtx& fc)
             }
             else
                snprintf(line, sizeof(line), "%s", T("scene node"));
-            dl->AddText(ImVec2(origin.x + tok::space_3, origin.y + tok::space_2_5),
-                        isLight ? tok::Base(tok::col::surface_lo) : tok::Base(tok::col::surface_hi),
-                        NodeTitleWithInstance(gn).c_str());
-            dl->AddText(ImVec2(origin.x + tok::space_3, origin.y + tok::stage_node_text_y_sm),
-                        isLight ? tok::Base(tok::col::edge_lo_pale) : tok::Base(tok::col::edge_mid), line);
+            NodeCardParts::InfoLine(dl, ImVec2(origin.x + tok::space_3, origin.y + tok::space_2_5), true, isLight, NodeTitleWithInstance(gn).c_str());
+            NodeCardParts::InfoLine(dl, ImVec2(origin.x + tok::space_3, origin.y + tok::stage_node_text_y_sm), false, isLight, line);
             // R11: scene nodes (camera / light / particles) get a small gizmo on the right instead of an empty box.
-            const ImU32 gz = isLight ? tok::Base(tok::col::edge_lo_pale) : tok::Base(tok::col::edge_mid);
+            const ImU32 gz = NodeCardParts::DimInk(isLight);
             const ImVec2 gc(br.x - tok::stage_node_gc_inset, origin.y + h * 0.5f);
             if (dynamic_cast<CameraNode*>(gn.node.get()) != nullptr)
             {
@@ -595,11 +593,7 @@ void DrawNodeBodies(FrameCtx& fc)
                glyph::Draw(dl, gc, tok::icon_gizmo, gz, IconsInfinite::LightSun);
             }
             else if (dynamic_cast<ParticleSystemNode*>(gn.node.get()) != nullptr)
-            {
-               static const float kDots[7][3] = { {-12,6,1.5f}, {-6,-5,2.0f}, {0,3,1.5f}, {4,-8,1.5f}, {9,2,2.0f}, {13,-4,1.5f}, {-2,10,1.0f} };
-               for (const auto& d : kDots)
-                  dl->AddCircleFilled(ImVec2(gc.x + d[0], gc.y + d[1] * tok::stage_node_bodies_ratio), d[2], gz);
-            }
+               NodeCardParts::ParticleGizmo(dl, gc, gz);
          }
          else if (dynamic_cast<GeometryNode*>(gn.node.get()) != nullptr)
          {
@@ -614,14 +608,11 @@ void DrawNodeBodies(FrameCtx& fc)
             AudioViz::Border(dl, origin, br);
             const std::string& name = GeometryNode::ShapeNames()[
                std::max(0, std::min(geo->shape, (int)GeometryNode::ShapeNames().size() - 1))];
-            dl->AddText(ImVec2(origin.x + tok::space_3, origin.y + tok::space_3_5),
-                        isLight ? tok::Base(tok::col::surface_lo) : tok::Base(tok::col::surface_hi), name.c_str());
+            NodeCardParts::InfoLine(dl, ImVec2(origin.x + tok::space_3, origin.y + tok::space_3_5), true, isLight, name.c_str());
             char tris[48];
             snprintf(tris, sizeof(tris), "%s triangles", UiFmt::Count((long long)(geo->TriangleCount())).c);
-            dl->AddText(ImVec2(origin.x + tok::space_3, origin.y + tok::stage_node_text_y_md),
-                        isLight ? tok::Base(tok::col::edge_lo_pale) : tok::Base(tok::col::edge_mid), tris);
-            dl->AddText(ImVec2(origin.x + tok::space_3, origin.y + tok::stage_node_text_y_lg),
-                        isLight ? tok::Base(tok::col::edge_lo_pale) : tok::Base(tok::col::edge_mid), T("geometry -> Render 3D"));
+            NodeCardParts::InfoLine(dl, ImVec2(origin.x + tok::space_3, origin.y + tok::stage_node_text_y_md), false, isLight, tris);
+            NodeCardParts::InfoLine(dl, ImVec2(origin.x + tok::space_3, origin.y + tok::stage_node_text_y_lg), false, isLight, T("geometry -> Render 3D"));
          }
          else if (auto* draw = dynamic_cast<DrawNode*>(gn.node.get()))
             DrawPaintablePreview(draw);
@@ -812,11 +803,7 @@ void DrawNodeBodies(FrameCtx& fc)
                const ImVec2 txtSz = ImGui::CalcTextSize(tagText);
                const ImVec2 p = ImGui::GetCursorScreenPos();
                const ImVec2 tagSz(txtSz.x + tok::space_2, txtSz.y + tok::space_0_5);
-               ImDrawList* dl = ImGui::GetWindowDrawList();
-               dl->AddRectFilled(p, ImVec2(p.x + tagSz.x, p.y + tagSz.y),
-                                 isLight ? tok::Base(tok::col::surface_hi_light, tok::stage_node_fill_alpha_lg) : tok::Base(tok::col::surface_lo_light_cool_fixed, tok::stage_node_fill_alpha_sm), tok::stage_node_bodies_radius);
-               dl->AddText(ImVec2(p.x + tok::space_1, p.y + 1.0f),
-                           isLight ? tok::Base(tok::col::text_warn_deep_fixed) : tok::Base(tok::col::role_modulation), tagText);
+               NodeCardParts::CardTag(ImGui::GetWindowDrawList(), p, tagSz, NodeCardParts::Tag::Mod, isLight, tagText);
                Ui::Claim(tagSz);
                modTagMin = p;
                modTagMax = ImVec2(p.x + tagSz.x, p.y + tagSz.y);
@@ -828,11 +815,7 @@ void DrawNodeBodies(FrameCtx& fc)
                const ImVec2 txtSz = ImGui::CalcTextSize(tagText);
                const ImVec2 p = ImGui::GetCursorScreenPos();
                const ImVec2 tagSz(txtSz.x + tok::space_2, txtSz.y + tok::space_0_5);
-               ImDrawList* dl = ImGui::GetWindowDrawList();
-               dl->AddRectFilled(p, ImVec2(p.x + tagSz.x, p.y + tagSz.y),
-                                 isLight ? tok::Base(tok::col::accent_alt_light_warm_fixed, tok::stage_node_fill_alpha_lg) : tok::Base(tok::col::surface_lo_light_warm_fixed, tok::stage_node_fill_alpha_sm), tok::stage_node_bodies_radius);
-               dl->AddText(ImVec2(p.x + tok::space_1, p.y + 1.0f),
-                           isLight ? tok::Base(tok::col::state_ok_deep_lo) : tok::Base(tok::col::viz_teal_light_muted), tagText);
+               NodeCardParts::CardTag(ImGui::GetWindowDrawList(), p, tagSz, NodeCardParts::Tag::Palette, isLight, tagText);
                Ui::Claim(tagSz);
                palTagMin = p;
                palTagMax = ImVec2(p.x + tagSz.x, p.y + tagSz.y);
@@ -1425,16 +1408,7 @@ void DrawNodeBodies(FrameCtx& fc)
                      const bool otherSessionActive = gOfflineRender.active && !thisNodeRendering;
 
                      // Unit/caption lives inside the field's right edge (R1), not outside the node.
-                     auto fieldUnit = [](const char* unit)
-                     {
-                        const ImVec2 mn = ImGui::GetItemRectMin();
-                        const ImVec2 mx = ImGui::GetItemRectMax();
-                        const ImVec2 ts = ImGui::CalcTextSize(unit);
-                        ImVec4 dim = ImGui::GetStyleColorVec4(ImGuiCol_Text);
-                        dim.w *= tok::stage_node_w;
-                        ImGui::GetWindowDrawList()->AddText(ImVec2(mx.x - ts.x - tok::space_2, mn.y + (mx.y - mn.y - ts.y) * 0.5f),
-                                                            ImGui::GetColorU32(dim), unit);
-                     };
+                     auto fieldUnit = [](const char* unit) { NodeCardParts::FieldUnit(unit); };
                      ImGui::BeginDisabled(n->IsRecording() || n->IsFinalizing() || gOfflineRender.active);
                      ImGui::SetNextItemWidth(kParamWidth);
                      FieldWell::InputInt("##renderfps", &n->offlineFps);
