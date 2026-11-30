@@ -9,7 +9,7 @@ Branch `feature/ai-engine`. Rule: measure first, keep a change only if the C1 sc
 | C3 | Headless engine: open, play, edit, render with no window, same ops as C2 | Benchmark runs fully headless in CI | coded 2026-11-30, syntax-checked; CI step proven on the first push |
 | C4 | Smarter small tasks: node map, live state, one-shot examples per family | Score goes up; revert if not | kept 2026-11-30: Haiku 20 -> 30 / 39 on the same harness |
 | C5 | Swarm (new feature) | Owner approves the design first; kept only if it beats one agent on complex tasks | needs approval |
-| C6 | 3D parity: settle the 1085 open rows (3D View, lighting, render, layout); real-time engine milestone 1 | Probe shows 0 unresolved rows; milestone passes on the 8 GB M2 | |
+| C6 | 3D parity: settle the 1085 open rows (3D View, lighting, render, layout); real-time engine milestone 1 | Probe shows 0 unresolved rows; milestone passes on the 8 GB M2 | parity 0 unresolved 2026-11-30; milestone 1 open on the real patch (B4) |
 
 ## C1 benchmark
 
@@ -83,3 +83,9 @@ Same Haiku answers, regraded after the naming change (no new model calls): **23 
 - 3 tasks that had no new context flipped to fail (a loudness range, a Formula, an Equation using `fract`): run-to-run noise of a one-shot model; the baseline itself moved 23 -> 20 between C1 and now.
 - Still failing (6): 3 sketch (an echoed header, two picture-size ranges), 2 inf (`Modulators Random` taken for random notes, `Square` is not a shapeType option), 1 equation (no `abs`).
 - The context is used by the bench only. Field Coder's local model and the in-app agent do not see it yet.
+
+## C6 3D parity and engine milestone 1 (2026-11-30)
+
+- The "1085 open rows" were not open. The map moved to the private `internal/plans/3d-view/` (`458a1dd3`) and the probe kept reading the old `docs/plans/3d-view/` path, so every row counted as unresolved. The probe, `3dview_parity_mark.py` and `3dview_parity_out.py` now find the map there, also from a worktree (through the shared `.git`).
+- Truly open: 10 rows Blender 5.2.3 added after the map was made from 5.1.0. Settled the way their neighbours were: 2 done (anisotropic filtering always at the GPU maximum, `Geometry3DNodes.cpp:121`; outliner scrolls to the active item, `View3DPanel.cpp:6325`), 8 out (ray visibility, light probe, transport x2, library overrides, VR, file writing, render size). Probe: **0 unresolved**; map 468 done, 627 out.
+- Engine milestone 1 (R0-R3, `docs/plans/realtime-engine/README.md` section 10): every gate passes on the test scenes, and the engine dropdown on Render 3D is built (row 8.1). Two gates are still open on the real patch B4: R1 speed (1.17x after row 8.3, gate 1.5x) and R3 30 fps over 10 minutes with every feature on (7.5 fps measured before rows 8.3 and 8.4; MetalFX cut the boat frame 36 %). These need measure-and-keep speed work, which needs builds.

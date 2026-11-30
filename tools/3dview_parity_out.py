@@ -6,7 +6,23 @@
 import os
 import sys
 
-MAP = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "plans", "3d-view", "parity-map.tsv")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+def _plan_dir(root):
+    """The 3D View plan: docs/plans/3d-view moved to the private internal/plans/3d-view (git-ignored). A worktree has
+    no internal/, so the main checkout's copy (next to the shared .git) is used."""
+    import subprocess as _sp
+    cands = [os.path.join(root, "internal", "plans", "3d-view")]
+    try:
+        common = _sp.run(["git", "-C", root, "rev-parse", "--git-common-dir"], capture_output=True, text=True).stdout.strip()
+        if common:
+            cands.append(os.path.join(os.path.dirname(os.path.abspath(os.path.join(root, common))), "internal", "plans", "3d-view"))
+    except Exception:
+        pass
+    cands.append(os.path.join(root, "docs", "plans", "3d-view"))
+    return next((c for c in cands if os.path.exists(os.path.join(c, "parity-map.tsv"))), cands[-1])
+
+
+MAP = os.path.join(_plan_dir(ROOT), "parity-map.tsv")
 
 
 def main():

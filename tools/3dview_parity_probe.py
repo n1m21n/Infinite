@@ -10,7 +10,7 @@ status done = Infinite has it, missing = in scope and not built, deferred = need
 --unresolved prints how many in-scope settings and operators have no map row (0 = every row decided).
 Present = the setting's UI name or identifier appears in the 3D View sources (keyword probe; confirm by testing).
 """
-import json, pathlib, re, subprocess, sys, tempfile
+import json, os, pathlib, re, subprocess, sys, tempfile
 
 BLENDER = '/Applications/Blender.app/Contents/MacOS/Blender'
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -113,7 +113,23 @@ def dump():
         sys.exit('Blender side failed:\n' + r.stdout.decode()[-2000:])
     return json.loads((tmp / 'dump.json').read_text())
 
-MAP = ROOT / 'docs/plans/3d-view/parity-map.tsv'
+def _plan_dir(root):
+    """The 3D View plan: docs/plans/3d-view moved to the private internal/plans/3d-view (git-ignored). A worktree has
+    no internal/, so the main checkout's copy (next to the shared .git) is used."""
+    import subprocess as _sp
+    cands = [os.path.join(root, "internal", "plans", "3d-view")]
+    try:
+        common = _sp.run(["git", "-C", root, "rev-parse", "--git-common-dir"], capture_output=True, text=True).stdout.strip()
+        if common:
+            cands.append(os.path.join(os.path.dirname(os.path.abspath(os.path.join(root, common))), "internal", "plans", "3d-view"))
+    except Exception:
+        pass
+    cands.append(os.path.join(root, "docs", "plans", "3d-view"))
+    return next((c for c in cands if os.path.exists(os.path.join(c, "parity-map.tsv"))), cands[-1])
+
+
+PLAN = pathlib.Path(_plan_dir(str(ROOT)))
+MAP = PLAN / 'parity-map.tsv'
 
 def load_map():
     m = {}
@@ -124,7 +140,7 @@ def load_map():
                 m[c[0]] = (c[1], c[2] if len(c) > 2 else '')
     return m
 
-TRACKER = ROOT / 'docs/plans/3d-view/parity.md'
+TRACKER = PLAN / 'parity.md'
 
 def tracker(props, ops, mp):
     """Rewrite the coverage table and the "Missing, ranked" list of parity.md from the map, so they never drift."""
