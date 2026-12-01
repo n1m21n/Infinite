@@ -311,8 +311,15 @@ def _extract_json_payload(text: str) -> Optional[str]:
 
 
 def sanitize_output(raw_text: str, domain: str = "field-pixel") -> str:
-    """Strip thinking tags and markdown code fences to isolate clean target output."""
+    """Strip thinking tags, chat stop tokens, and markdown code fences to isolate clean target output."""
     text = strip_thinking(raw_text)
+    if not text:
+        return ""
+    for tok in ("<|im_end|>", "<|im_start|>", "<|endoftext|>"):
+        pos = text.find(tok)
+        if pos != -1:
+            text = text[:pos]
+    text = text.strip()
     if not text:
         return ""
 
@@ -653,6 +660,14 @@ class FieldCoderEngine:
         if adapter_path:
             kwargs["adapter_path"] = adapter_path
         self._model, self._tokenizer = self._mlx_load(model_id, **kwargs)
+        # mlx_lm 0.29 may omit Qwen's <|im_end|> (151645) from eos_token_ids, causing generation to run to max_tokens.
+        if hasattr(self._tokenizer, "add_eos_token"):
+            for stop_tok in (getattr(self._tokenizer, "eos_token_id", None), "<|im_end|>"):
+                if stop_tok is not None:
+                    try:
+                        self._tokenizer.add_eos_token(str(stop_tok))
+                    except Exception:
+                        pass
         self.model_id = model_id
         self.adapter_path = adapter_path
 

@@ -21,8 +21,14 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 FAST_CHECK: "contextvars.ContextVar[bool]" = contextvars.ContextVar("fc_fast_check", default=False)
 FAST_FRAME_TIMES = "0.2"
 
-DEFAULT_BIN = "/Users/namansoni/Infinite/repo/build-dev/Infinite.app/Contents/MacOS/Infinite"
 REPO_ROOT = Path(__file__).resolve().parents[2]
+_CANDIDATE_BINS = (
+    os.environ.get("INFINITE_BIN", ""),
+    str(REPO_ROOT / "build-dev" / "Infinite.app" / "Contents" / "MacOS" / "Infinite"),
+    str(REPO_ROOT / "build" / "Infinite.app" / "Contents" / "MacOS" / "Infinite"),
+    "/Users/namansoni/Infinite/repo/build-dev/Infinite.app/Contents/MacOS/Infinite",
+)
+DEFAULT_BIN = next((p for p in _CANDIDATE_BINS if p and os.path.exists(p)), _CANDIDATE_BINS[-1])
 DESCRIBE_JSON = REPO_ROOT / "build" / "field-coder" / "describe.json"
 
 KIND_META: Dict[str, Dict[str, str]] = {
@@ -1125,6 +1131,14 @@ def apply_propose_calls(
                 # The app's loose match (Rpc.cpp agentargs::ResolveType): case, spaces, `_` and `-` ignored.
                 sq = re.sub(r"[\s_-]", "", raw_type.lower())
                 type_name = next((t for t in schema if re.sub(r"[\s_-]", "", t.lower()) == sq), type_name)
+            if type_name not in schema and " " in raw_type.strip():
+                # Accept "<Category> <type>" (as printed in the node map), e.g. "AudioEffects Delay".
+                parts = raw_type.strip().split(None, 1)
+                cand_cat, cand_type = parts[0], parts[1]
+                sq = re.sub(r"[\s_-]", "", cand_type.lower())
+                hit = next((t for t in schema if re.sub(r"[\s_-]", "", t.lower()) == sq), None)
+                if hit and schema[hit].get("category", "").lower() == cand_cat.lower():
+                    type_name = hit
             cat = params.get("category") or schema.get(type_name, {}).get("category", "")
             if not cat:
                 raise ValueError(f"Unknown category for node type {raw_type!r}")
