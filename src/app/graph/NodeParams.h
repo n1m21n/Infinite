@@ -1193,6 +1193,8 @@ namespace params
       constexpr float fov_hi = 120.0f;
       constexpr float dome_tilt_hi = 90.0f;
       constexpr float dome_tilt_lo = 0.0f;
+      constexpr float fisheye_k_lo = -1.0f; // polynomial lens coefficients
+      constexpr float fisheye_k_hi = 1.0f;
       constexpr float lat_min_lo = -90.0f;
       constexpr float lat_min_hi = 90.0f;
       constexpr float lat_max_lo = -90.0f;

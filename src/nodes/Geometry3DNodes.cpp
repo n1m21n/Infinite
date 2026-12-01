@@ -42,9 +42,14 @@ namespace
    };
    const std::vector<std::string> kShadingNames = { "Lit", "Normals", "UV", "Flat" };
    const std::vector<std::string> kProjectionNames = { "Perspective", "Orthographic", "Equirect 360", "Cubemap 3x2", "Fisheye dome", "Cylindrical 360" };
-   const std::vector<std::string> kFisheyeLensNames = { "Equidistant", "Equisolid" };
+   const std::vector<std::string> kFisheyeLensNames = { "Equidistant", "Equisolid", "Polynomial" };
    const std::vector<std::string> kRenderPassNames = { "Color", "Depth (Linear)", "Depth (Raw Z)", "Normals", "Position", "Mist",
-                                                        "Object Index", "Emission", "Shadow", "AO", "Environment" };
+                                                        "Object Index", "Emission", "Shadow", "AO", "Environment",
+                                                        "Albedo", "Object Mask", "Object ID Colors",
+                                                        "Diffuse Direct", "Diffuse Indirect", "Diffuse Color",
+                                                        "Glossy Direct", "Glossy Indirect", "Glossy Color",
+                                                        "Transmission Direct", "Transmission Indirect", "Transmission Color",
+                                                        "Subsurface Direct", "Subsurface Indirect", "Subsurface Color", "Vector" };
    const std::vector<std::string> kSampleNames = { "Off", "2x", "4x", "8x" };
    const std::vector<std::string> kMistFalloffNames = { "Quadratic", "Linear", "Inverse Quadratic" };
    const std::vector<std::string> kCavityTypeNames = { "World", "Screen", "Both" };
@@ -1316,6 +1321,9 @@ namespace
       "   }\n"
       "   float frontD = (1.0 - uSubsurface) * (1.0 - uTranslucency);\n"
       "   vec3 kD0 = (vec3(1.0) - f0) * (1.0 - metal) * ccAtten;\n"
+      // Material passes (Blender's Diffuse / Glossy / Transmission / Subsurface): each light term as light reaching
+      // the surface, the matching Color pass the factor it is multiplied by, so Direct * Color is that share.
+      "   vec3 pDD = vec3(0.0), pGD = vec3(0.0), pTD = vec3(0.0), pSD = vec3(0.0);\n"
       "   for (int i = 0; i < 64; i++) {\n"
       "      if (i >= uLightCount) break;\n"
       "      if (i < 32 && (uLightMask & (1 << i)) == 0) continue;\n"
@@ -1418,7 +1426,11 @@ namespace
       "         vec3 rX = toLinear(uLightColor[i]) * uLightIntensity[i] * attenuation;\n"
       "         float sF = (i == uShadowLight && nlS > 0.0) ? shadowFactor(n, shadeDir) : 1.0;\n"
       "         vec3 dX = (1.0 - uTranslucency) * uSubsurface * max(vec3(nlS) + ssW, 0.0) / ((1.0 + ssW) * (1.0 + ssW)) * sF;\n"
-      "         if (uTranslucency > 0.0 && nlS < 0.0) dX += uTranslucency * (-nlS) * ((i == uShadowLight) ? shadowFactor(-n, shadeDir) : 1.0);\n"
+      "         vec3 dT = (uTranslucency > 0.0 && nlS < 0.0) ? vec3(uTranslucency * (-nlS) * ((i == uShadowLight) ? shadowFactor(-n, shadeDir) : 1.0)) : vec3(0.0);\n"
+      "         float pRib = (gl_PrimitiveID >= uRibbonPrim ? 0.4 : 1.0) * uLightTerms[i].x / 3.14159265;\n"
+      "         pSD += (vec3(1.0) - f0) * ccAtten * dX * rX * pRib;\n"
+      "         pTD += (vec3(1.0) - f0) * ccAtten * dT * rX * pRib;\n"
+      "         dX += dT;\n"
       "         col += kD0 * base / 3.14159265 * dX * rX * uLightTerms[i].x * (gl_PrimitiveID >= uRibbonPrim ? 0.4 : 1.0);\n"
       "      }\n"
       "      if (nDotL <= 0.0) continue;\n"
@@ -1465,6 +1477,11 @@ namespace
       // the normals that face down in proportion to how far down they face.
       "      floorBounce += radiance * max(lightDir.y, 0.0) * uLightTerms[i].x;\n"
       "      col += ((kD * base / 3.14159265 * frontD * uLightTerms[i].x + specular * ccAtten * uLightTerms[i].y) * shK + (vec3(clearcoatSpec) + sheenSpec) * uLightTerms[i].y) * radiance * nDotL * shadow * (gl_PrimitiveID >= uRibbonPrim ? 0.4 : 1.0);\n"
+      "      if (uRenderPass >= 14) {\n"
+      "         vec3 pL = radiance * nDotL * shadow * (gl_PrimitiveID >= uRibbonPrim ? 0.4 : 1.0);\n"
+      "         pDD += (vec3(1.0) - f) * ccAtten / 3.14159265 * frontD * uLightTerms[i].x * shK * pL;\n"
+      "         pGD += ((specular * ccAtten * shK + vec3(clearcoatSpec) + sheenSpec) * uLightTerms[i].y) * pL;\n"
+      "      }\n"
       "      if (trans > 0.0) glassSpec += (specular + vec3(clearcoatSpec)) * radiance * nDotL * shadow * uLightTerms[i].z;\n"
       "   }\n"
       "\n"
@@ -1496,6 +1513,32 @@ namespace
       "\n"
       "   col += base * pow(1.0 - nDotV, 3.0) * uRim;\n"
       "   col += emiss;\n"
+      // Material passes (14-25), linear like Albedo: Diffuse, Glossy, Transmission, Subsurface; Direct, Indirect, Color.
+      "   if (uRenderPass >= 14 && uRenderPass <= 25) {\n"
+      "      int pk = uRenderPass - 14, grp = pk / 3, part = pk - grp * 3;\n"
+      "      vec3 dCol = base * (1.0 - metal);\n"
+      "      vec3 gCol = max(f0, vec3(1e-3));\n"
+      "      vec3 tCol = trans * mix(vec3(1.0), base, 0.4);\n"
+      "      vec3 sCol = uSubsurface > 0.0 ? dCol : vec3(0.0);\n"
+      "      vec3 ambD = (vec3(1.0) - fAmbient) * shBase * irradiance * ao * ccAtten;\n"
+      "      if (uHasProbes == 0) ambD += floorBounce * (0.25 * (1.0 - n.y)) / 3.14159265 * ccAtten * ao;\n"
+      "      vec3 ambG = reflection * fAmbient * ao * ccAtten * shBase + uSheenColor * (sh * shEv) * irradiance * ao * ccAtten;\n"
+      "      if (cc != 0.0) ambG += sampleEnv(reflectDir, ccRough) * (cc * ccFv) * ao;\n"
+      "      vec3 tInd = vec3(0.0);\n"
+      "      if (trans > 0.0) {\n"
+      "         vec4 cA = uViewProj * vec4(vWorldPos, 1.0), cB = uViewProj * vec4(vWorldPos + n * 0.1, 1.0);\n"
+      "         vec2 bd = (cB.xy / max(cB.w, 1e-5) - cA.xy / max(cA.w, 1e-5)) * 0.5;\n"
+      "         vec2 ruv = clamp(gl_FragCoord.xy / uScreenSize + bd * ((uIor - 1.0) * 4.0 * trans), 0.0, 1.0);\n"
+      "         tInd = toLinear(textureLod(uSceneColor, ruv, sqrt(clamp(uTransmissionRoughness, 0.0, 1.0)) * uSceneMaxLod).rgb) * (vec3(1.0) - fAmbient);\n"
+      "      }\n"
+      "      vec3 v = vec3(0.0);\n"
+      "      if (grp == 0) v = part == 0 ? pDD : part == 1 ? ambD * (1.0 - uSubsurface) : dCol;\n"
+      "      else if (grp == 1) v = part == 0 ? pGD / gCol : part == 1 ? ambG / gCol : gCol;\n"
+      "      else if (grp == 2) v = part == 0 ? pTD : part == 1 ? tInd : tCol;\n"
+      "      else v = part == 0 ? pSD : part == 1 ? ambD * uSubsurface : sCol;\n"
+      "      fragColor = vec4(v, alpha);\n"
+      "      return;\n"
+      "   }\n"
       "\n"
       // Fog (row 4.1): single scattering of the sun along the view through the box, 12 jittered steps; at each the
       // sun's shadow map gives the shaft and its own path through the medium dims it. Same shape as Metal's fogShape.
@@ -4434,7 +4477,23 @@ void Render3DNode::CookOnce(int frameId)
       Bench::ConditionalGpuStageTimer benchPost(benchPassRing, "r3d_post", frameId);
       RunPost(proj, proj.m[11] == 0.0f, w, h);
    }
-   if (MotionActive() && mHasPrev && !mVelocityPass && mVelocity.fbo != 0)
+   if (renderPass == kVectorPass && !mVelocityPass && mFaceOverride < 0)
+   {
+      glBindFramebuffer(GL_DRAW_FRAMEBUFFER, mFbo);
+      if (mHasPrev && mVelocity.fbo != 0)
+      {
+         glBindFramebuffer(GL_READ_FRAMEBUFFER, mVelocity.fbo);
+         glBlitFramebuffer(0, 0, w, h, 0, 0, w, h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+         glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+      }
+      else
+      {
+         glClearColor(0.5f, 0.5f, 0.0f, 1.0f); // no frame before this one: nothing moved
+         glClear(GL_COLOR_BUFFER_BIT);
+      }
+      glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+   }
+   else if (MotionActive() && mHasPrev && !mVelocityPass && mVelocity.fbo != 0)
       RunMotionBlur(proj, viewProj, w, h);
    if (HdrActive() && mFaceOverride < 0 && !mVelocityPass) // a panorama runs the finish once, on the unwrapped picture
    {

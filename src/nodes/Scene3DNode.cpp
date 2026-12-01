@@ -938,6 +938,8 @@ void Scene3DNode::VisitParams(ParamVisitor& v)
    v.Float("domeAngle", mRender.domeAngle);
    v.Float("domeTilt", mRender.domeTilt);
    v.Int("fisheyeLens", mRender.fisheyeLens);
+   for (int k = 0; k < 5; k++)
+      v.Float(("fisheyeK" + std::to_string(k)).c_str(), mRender.fisheyeK[k]);
    v.Float("latMin", mRender.latMin);
    v.Float("latMax", mRender.latMax);
    v.Float("lonMin", mRender.lonMin);

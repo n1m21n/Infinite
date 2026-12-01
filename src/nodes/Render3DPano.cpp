@@ -43,7 +43,8 @@ namespace
       "uniform vec2 uSize;\n"
       "uniform float uDome;\n" // degrees across the dome circle
       "uniform float uTilt;\n" // degrees
-      "uniform int uLens;\n"   // fisheye: 0 equidistant, 1 equisolid
+      "uniform int uLens;\n"   // fisheye: 0 equidistant, 1 equisolid, 2 polynomial
+      "uniform float uK[5];\n" // polynomial lens: angle = -(k0 + k1 r + ... + k4 r^4), r in mm on a 36 mm sensor
       "const float PI = 3.14159265;\n"
       // Directions are in the camera's level frame: x right, y up, -z forward.
       "bool dirFor(vec2 uv, out vec3 d) {\n"
@@ -78,7 +79,9 @@ namespace
       "   vec2 p = (uv * 2.0 - 1.0) * uSize / m;\n"
       "   float rr = length(p);\n"
       "   if (rr > 1.0) return false;\n"
-      "   float th = uLens == 1 ? 2.0 * asin(min(1.0, rr * sin(radians(uDome) * 0.25)))\n"
+      "   float r = rr * 18.0;\n"
+      "   float th = uLens == 2 ? clamp(-(uK[0] + r * (uK[1] + r * (uK[2] + r * (uK[3] + r * uK[4])))), 0.0, PI)\n"
+      "            : uLens == 1 ? 2.0 * asin(min(1.0, rr * sin(radians(uDome) * 0.25)))\n"
       "                         : rr * radians(uDome) * 0.5;\n"
       "   float t = radians(uTilt);\n"
       "   vec3 c = vec3(0.0, cos(t), -sin(t));\n" // the dome's centre
@@ -264,6 +267,7 @@ void Render3DNode::CookPano(int frameId)
          glUniform1f(GLUtil::UniformLoc(mProgPano, "uDome"), dome);
          glUniform1f(GLUtil::UniformLoc(mProgPano, "uTilt"), std::clamp(domeTilt, 0.0f, 90.0f));
          glUniform1i(GLUtil::UniformLoc(mProgPano, "uLens"), fisheyeLens);
+         glUniform1fv(GLUtil::UniformLoc(mProgPano, "uK"), 5, fisheyeK);
          glUniform4f(GLUtil::UniformLoc(mProgPano, "uLatLon"), std::clamp(latMin, -latCap, latCap), std::clamp(latMax, -latCap, latCap),
                      std::clamp(lonMin, -180.0f, 180.0f), std::clamp(lonMax, -180.0f, 180.0f));
       });

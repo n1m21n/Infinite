@@ -1080,6 +1080,31 @@ namespace
 
    int sItemRotMode = 0;   // 0 XYZ Euler, 1 Quaternion, 2 Axis Angle: how the Item tab shows the rotation
 
+   // The Quaternion (1) or Axis Angle (2) drag for a turn kept as engine Euler degrees; true when it changed.
+   bool QuatDrag(const char* id, float engineDeg[3], int mode)
+   {
+      float q[4];
+      QuaternionOf(engineDeg, q);
+      if (mode == 1)
+      {
+         if (!ImGui::DragFloat4(id, q, 0.01f, -1.0f, 1.0f, "%.3f"))
+            return false;
+      }
+      else
+      {
+         float aa[4];
+         AxisAngleOf(q, aa);
+         if (!ImGui::DragFloat4(id, aa, 0.5f, 0.0f, 0.0f, "%.2f"))
+            return false;
+         QuaternionFromAxisAngle(aa, q);
+      }
+      SetQuaternion(q, engineDeg);
+      return true;
+   }
+
+   // Item::lock bits past the nine channels: W of a four-part turn, and locking the turn by its four parts.
+   constexpr unsigned kLockRotW = 1u << 9, kLockRot4D = 1u << 10;
+
    void AxisAngle(const float a[3], float angle, float r[3][3])
    {
       const float c = std::cos(angle), s = std::sin(angle), t = 1.0f - c;
@@ -1223,8 +1248,22 @@ namespace
       for (int k = 0; k < 3; k++)
       {
          if (it.lock & (1u << k)) it.pos[k] = was.pos[k];
-         if (it.lock & (8u << k)) it.rot[k] = was.rot[k];
+         if (!(it.lock & kLockRot4D) && (it.lock & (8u << k))) it.rot[k] = was.rot[k];
          if (it.lock & (64u << k)) it.scale[k] = was.scale[k];
+      }
+      // Lock as 4D: the locked parts of the quaternion (W, and X/Y/Z as shown) keep theirs, not the Euler angles.
+      if ((it.lock & kLockRot4D) && (it.lock & (kLockRotW | (7u << 3))))
+      {
+         float qw[4], qn[4];
+         QuaternionOf(was.rot, qw);
+         QuaternionOf(it.rot, qn);
+         if (qw[0] * qn[0] + qw[1] * qn[1] + qw[2] * qn[2] + qw[3] * qn[3] < 0.0f)
+            for (float& c : qn)
+               c = -c;   // the same turn, on the side of the start
+         if (it.lock & kLockRotW) qn[0] = qw[0];
+         for (int a = 0; a < 3; a++)
+            if (it.lock & (8u << kDisp[a])) qn[1 + a] = qw[1 + a];
+         SetQuaternion(qn, it.rot);
       }
    }
 
@@ -7788,29 +7827,9 @@ namespace
          bool rotEdited = false;
          if (sItemRotMode != 0)
          {
-            float q[4];
-            QuaternionOf(item->rot, q);
             FieldLabel(T("Rotation"));
             ImGui::SetNextItemWidth(sFieldW);
-            if (sItemRotMode == 1)
-            {
-               if (ImGui::DragFloat4("##v3dirotq", q, 0.01f, -1.0f, 1.0f, "%.3f"))
-               {
-                  SetQuaternion(q, item->rot);
-                  rotEdited = true;
-               }
-            }
-            else
-            {
-               float aa[4];
-               AxisAngleOf(q, aa);
-               if (ImGui::DragFloat4("##v3dirotaa", aa, 0.5f, 0.0f, 0.0f, "%.2f"))
-               {
-                  QuaternionFromAxisAngle(aa, q);
-                  SetQuaternion(q, item->rot);
-                  rotEdited = true;
-               }
-            }
+            rotEdited = QuatDrag(sItemRotMode == 1 ? "##v3dirotq" : "##v3dirotaa", item->rot, sItemRotMode);
             Undoable("Edit in 3D View");
          }
          else if (field(T("Rotation"), rot, radians ? 0.01f : 0.5f, radians ? "%.3f rad" : "%.2f"))
@@ -7888,7 +7907,14 @@ namespace
          }
          float rot[3];
          ToDisplayRotation(item->drot, rot);
-         if (field(T("Rotation"), rot, 0.5f))
+         if (sItemRotMode != 0)
+         {
+            FieldLabel(T("Rotation"));
+            ImGui::SetNextItemWidth(sFieldW);
+            changed |= QuatDrag(sItemRotMode == 1 ? "##v3ddrotq" : "##v3ddrotaa", item->drot, sItemRotMode);
+            Undoable("Edit in 3D View");
+         }
+         else if (field(T("Rotation"), rot, 0.5f))
          {
             FromDisplayRotation(rot, item->drot);
             changed = true;
@@ -7927,6 +7953,15 @@ namespace
             {
                PushUndoCheckpoint("Lock in 3D View");
                item->lock ^= bits[hit];
+               scene->Commit();
+            }
+         }
+         if (sItemRotMode != 0)   // Blender shows these with a four-part rotation mode
+         {
+            bool w = (item->lock & kLockRotW) != 0, four = (item->lock & kLockRot4D) != 0;
+            if (Checks("##v3dlock4", { { T("Lock W"), &w }, { T("Lock as 4D"), &four } }, 2, "Lock in 3D View"))
+            {
+               item->lock = (item->lock & ~(kLockRotW | kLockRot4D)) | (w ? kLockRotW : 0u) | (four ? kLockRot4D : 0u);
                scene->Commit();
             }
          }
@@ -8883,6 +8918,12 @@ namespace
          if (look.projection == Render3DNode::kFisheye)
          {
             ComboRow(T("Lens"), &look.fisheyeLens, Render3DNode::FisheyeLensNames());
+            if (look.fisheyeLens == 2)
+            {
+               static const char* const kK[5] = { "K0", "K1", "K2", "K3", "K4" };
+               for (int k = 0; k < 5; k++)
+                  FloatRow(T(kK[k]), &look.fisheyeK[k], params::Render3D::fisheye_k_lo, params::Render3D::fisheye_k_hi, "%.4g");
+            }
             FloatRow(T("Dome angle"), &look.domeAngle, params::Render3D::dome_angle_lo, params::Render3D::dome_angle_hi, "%.0f");
             FloatRow(T("Dome tilt"), &look.domeTilt, params::Render3D::dome_tilt_lo, params::Render3D::dome_tilt_hi, "%.0f");
          }

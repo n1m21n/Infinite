@@ -734,7 +734,9 @@ public:
    int projection = 0;
    enum { kPerspective = 0, kOrthographic = 1, kEquirect = 2, kCubemap3x2 = 3, kFisheye = 4, kCylindrical = 5 };
    float domeAngle = 180.0f; // fisheye: the field across the dome circle, 60 to 360 degrees
-   int fisheyeLens = 0;      // fisheye: 0 equidistant, 1 equisolid
+   int fisheyeLens = 0;      // fisheye: 0 equidistant, 1 equisolid, 2 polynomial
+   // Polynomial lens (Blender / Cycles convention): angle = -(k0 + k1 r + k2 r^2 + k3 r^3 + k4 r^4), r in mm on a 36 mm sensor.
+   float fisheyeK[5] = { -1.1735144e-05f, -0.019988736f, -3.3525323e-06f, 3.0992753e-06f, -2.6064647e-08f }; // Blender's defaults
    float domeTilt = 0.0f;    // fisheye: 0 = the dome centre looks straight up, 90 = straight ahead
    // Equirect: the latitude and longitude the frame spans, degrees (a full sphere by default).
    float latMin = -90.0f, latMax = 90.0f, lonMin = -180.0f, lonMax = 180.0f;
@@ -897,7 +899,9 @@ public:
    float motionShutter = 0.5f;  // fraction of a frame
    int motionPosition = 1;      // start / center / end
    float motionMax = 32.0f;     // longest smear, pixels at 1080 high
-   bool MotionActive() const { return motionBlur && motionShutter > 0.0f && renderPass == 0 && !PanoActive(); }
+   // Pass 26 (Vector): screen motion since the last frame, 0.5 grey = still, drawn by the motion-blur velocity cook.
+   static constexpr int kVectorPass = 26;
+   bool MotionActive() const { return ((motionBlur && motionShutter > 0.0f && renderPass == 0) || renderPass == kVectorPass) && !PanoActive(); }
 
    // Engine: raster (the live shader) or path trace (Render3DPathTrace: bounced light, a shadow from
    // every light, real refraction). Path trace renders the beauty pass of a perspective or
@@ -943,6 +947,7 @@ public:
       v.Int("motionPosition", motionPosition); v.Float("motionMax", motionMax);
       v.Int("projection", projection); v.Float("fov", fov);
       v.Float("orthoHeight", orthoHeight); v.Float("domeAngle", domeAngle); v.Float("domeTilt", domeTilt); v.Int("fisheyeLens", fisheyeLens); v.Float("camDistance", camDistance);
+      v.Float("fisheyeK0", fisheyeK[0]); v.Float("fisheyeK1", fisheyeK[1]); v.Float("fisheyeK2", fisheyeK[2]); v.Float("fisheyeK3", fisheyeK[3]); v.Float("fisheyeK4", fisheyeK[4]);
       v.Float("latMin", latMin); v.Float("latMax", latMax); v.Float("lonMin", lonMin); v.Float("lonMax", lonMax);
       v.Float("camAzimuth", camAzimuth); v.Float("camElevation", camElevation);
       v.Float("targetX", targetX); v.Float("targetY", targetY); v.Float("targetZ", targetZ);
