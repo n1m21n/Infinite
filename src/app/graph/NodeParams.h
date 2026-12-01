@@ -1231,6 +1231,8 @@ namespace params
       constexpr float ao_radius_hi = 3.0f;
       constexpr float studio_rotation_lo = -180.0f;
       constexpr float studio_rotation_hi = 180.0f;
+      constexpr float studio_intensity_lo = 0.0f;
+      constexpr float studio_intensity_hi = 2.0f;
       constexpr float cavity_ridge_hi = 2.5f;
       constexpr float cavity_ridge_lo = 0.0f;
       constexpr float cavity_valley_hi = 2.5f;
@@ -3155,6 +3157,8 @@ namespace params
 
    namespace view3d
    {
+      constexpr float empty_size_lo = 0.01f;
+      constexpr float empty_size_hi = 10.0f;
       constexpr float mm_hi = 300.0f;
       constexpr float mm_lo = 1.0f;
       constexpr float sensor_hi = 100.0f;

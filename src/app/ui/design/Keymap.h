@@ -68,6 +68,8 @@ namespace Keymap
       V2FillWindow, V2FreeTransform, V2RenderImage, V2RenderAnim, V2ResetRotation, V2Fit, V2ActualPixels,
       V2Deselect, V2InvertSelection, V2InvertMask, V2Grid, V2Rulers, V2Guides, V2Snap, V2QuickMask, V2MaskView,
       V2SwapColours, V2DefaultColours,
+      // 3D View selection growing (Blender's Select More / Less / Parent / Child)
+      V3SelectMore, V3SelectMorePad, V3SelectLess, V3SelectLessPad, V3SelectParent, V3SelectChild,
       Count
    };
 
@@ -223,6 +225,12 @@ namespace Keymap
          { Act::V2MaskView, ImGuiKey_Backslash, Mod::None, "2D View", "Show Mask Overlay" },
          { Act::V2SwapColours, ImGuiKey_X, Mod::None, "2D View", "Swap Colours" },
          { Act::V2DefaultColours, ImGuiKey_D, Mod::None, "2D View", "Default Colours" },
+         { Act::V3SelectMore, ImGuiKey_Equal, Mod::CmdPlain, "3D View", "Select More / Less" },
+         { Act::V3SelectMorePad, ImGuiKey_KeypadAdd, Mod::CmdPlain, "3D View", "Select More / Less" },
+         { Act::V3SelectLess, ImGuiKey_Minus, Mod::CmdPlain, "3D View", "Select More / Less" },
+         { Act::V3SelectLessPad, ImGuiKey_KeypadSubtract, Mod::CmdPlain, "3D View", "Select More / Less" },
+         { Act::V3SelectParent, ImGuiKey_LeftBracket, Mod::NoCmdNoAlt, "3D View", "Select Parent / Child" },
+         { Act::V3SelectChild, ImGuiKey_RightBracket, Mod::NoCmdNoAlt, "3D View", "Select Parent / Child" },
       };
       static_assert(sizeof kRows / sizeof kRows[0] == (size_t)Act::Count, "Keymap: one row per Act");
       // Rows can be in any order: look each Act up once.

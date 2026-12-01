@@ -78,6 +78,10 @@ public:
       bool showBounds = false;
       int boundsType = 0;           // 0 box, 1 sphere, 2 cylinder, 3 cone, 4 capsule
       bool showName = false, showAxes = false;
+      // Viewport display (3D View only, never the render): 0 textured, 1 solid, 2 wire, 3 bounds;
+      // its edges over the surface; drawn over everything else.
+      int displayAs = 0;
+      bool showWire = false, inFront = false;
       // Motion: a third offset on top of the main and delta ones, in the 3D View's own axes (Z up):
       // location X Y Z, rotation X Y Z in degrees, scale X Y Z. It is what modulation, MIDI and
       // expressions drive (each item's nine channels are params of the 3D View node, numbered by its
@@ -93,6 +97,17 @@ public:
       // IK (rigged Model 3D only): items whose centres become the model's IK target and pole, written
       // into the node in its own mesh space every frame. 0 = none.
       int ikTarget = 0, ikPole = 0;
+      // Empty (an unwired Null 3D): the shape the 3D View draws for it and its size.
+      // 0 plain axes, 1 arrows, 2 single arrow, 3 circle, 4 cube, 5 sphere, 6 cone.
+      int emptyShape = 0;
+      float emptySize = 1.0f;
+      // Picture as a reference image (Blender's image empty): where the image sits on its
+      // origin (-0.5 -0.5 centres it), drawn with the rest / in front / behind, which faces show,
+      // in which projections and only when square to the view, and its opacity.
+      float imgOffset[2] = { -0.5f, -0.5f };
+      int imgDepth = 0, imgSide = 0;   // depth: 0 default, 1 front, 2 back; side: 0 both, 1 front, 2 back
+      bool imgPersp = true, imgOrtho = true, imgAxisOnly = false, imgAlpha = false;
+      float imgOpacity = 1.0f;
    };
 
    static constexpr int kMotionSlots = 80;
@@ -197,6 +212,11 @@ public:
       // An environment world still lights the scene, but this colour is what is seen behind it.
       bool backdropOn = false;
       float backdrop[3] = { 1.0f, 1.0f, 1.0f };
+      // Viewport shading: back faces hidden, how see-through X-ray makes surfaces, how strong the edges draw.
+      bool cullBack = true;
+      bool showEmpties = true, pickEmpties = true, showMetas = true, pickMetas = true, showPoints = true, pickPoints = true;
+      bool listEmpties = true, listOthers = true;
+      float xrayAlpha = 0.5f, wireOpacity = 1.0f;
    };
 
    // Set once by the app: the live node for a uid, nullptr when it is gone.
@@ -317,6 +337,15 @@ private:
    // The one source Render 3D sees; its children are the placed items.
    class Root;
    std::unique_ptr<Root> mRoot, mOutRoot, mLocalRoot;
+   std::unique_ptr<Root> mViewRoot, mWireOnlyRoot, mFrontRoot, mBackRoot;   // per-item viewport display splits
+   std::unique_ptr<Render3DNode> mEditorBack;                     // reference images set to Back, drawn under the rest
+   Render3DNode::Rig mEditorBackRig;
+   GLUtil::Fbo mBackFbo;
+   bool ShowsInView(const Item& it, const View& v) const;
+   std::unique_ptr<Render3DNode> mEditorFront;                    // in-front items, drawn over the rest
+   Render3DNode::Rig mEditorFrontRig;
+   GLUtil::Fbo mFrontFbo;
+   int mViewWireMode = 0;            // the grid pass's edge mode this view: 0 none, 1 over, 2 X-ray, 3 per-item wire
    std::map<int, std::unique_ptr<Placed>> mPlaced;
 
    Render3DNode mRender;

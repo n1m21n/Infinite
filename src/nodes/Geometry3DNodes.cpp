@@ -547,6 +547,7 @@ namespace
       "uniform int uSolidSpecular;\n"
       "uniform int uStudioWorld;\n"
       "uniform float uStudioRotation;\n"
+      "uniform vec4 uSolidOpt;\n"       // studio intensity, matcap flip, shadow intensity, 0
       "uniform float uDrawRandom;\n"
       "uniform vec3 uObjectColor;\n"
       "uniform mat4 uView;\n"
@@ -1085,9 +1086,15 @@ namespace
       "      base = toLinear(uBaseColor) * vInstanceColor * vVertexColor;\n"
       "      if (uSolidColor == 4 && uHasTexture == 1) base *= toLinear(sampleMap(uTexture, n, mapUv).rgb);\n"
       "   }\n"
-      "   if (uSolidLighting == 2) return base;\n"
       "   vec3 nv = normalize(mat3(uView) * n);\n"
-      "   if (uSolidLighting == 1) return base * matcapLook(uMatcap, nv);\n"
+      "   float sh = 1.0;\n"
+      "   if (uSolidOpt.z > 0.0 && uShadowsOn == 1 && uShadowLight >= 0 && uShadowLight < uLightCount) {\n"
+      "      int st = uLightType[uShadowLight];\n"
+      "      vec3 sd = (st == 1 || st == 4 || st == 5) ? normalize(uLightDir[uShadowLight] - vWorldPos) : normalize(uLightDir[uShadowLight]);\n"
+      "      sh = mix(1.0, shadowFactor(n, sd), uSolidOpt.z);\n"
+      "   }\n"
+      "   if (uSolidLighting == 2) return base * sh;\n"
+      "   if (uSolidLighting == 1) return base * matcapLook(uMatcap, uSolidOpt.y > 0.5 ? vec3(-nv.x, nv.yz) : nv) * uSolidOpt.x * sh;\n"
       "   vec3 ns = nv;\n"
       "   if (uStudioWorld == 1) {\n"
       "      float c = cos(uStudioRotation), sn = sin(uStudioRotation);\n"
@@ -1096,7 +1103,7 @@ namespace
       "   vec3 k = normalize(vec3(-0.5, 0.7, 0.5)), f = normalize(vec3(0.7, 0.1, 0.7)), b = normalize(vec3(0.0, 0.4, -0.9));\n"
       "   vec3 col = base * (0.22 + 0.7 * max(dot(ns, k), 0.0) + 0.25 * max(dot(ns, f), 0.0) + 0.3 * max(dot(ns, b), 0.0));\n"
       "   if (uSolidSpecular == 1) col += vec3(0.35) * pow(max(dot(reflect(vec3(0.0, 0.0, -1.0), nv), normalize(vec3(-0.5, 0.7, 0.5))), 0.0), 48.0);\n"
-      "   return col;\n"
+      "   return col * uSolidOpt.x * sh;\n"
       "}\n"
       "\n"
       "void main() {\n"
@@ -3020,7 +3027,7 @@ void Render3DNode::CookOnce(int frameId)
    float shadowKernel = casterSoftness;   // filter radius in shadow texels (an area light's widest)
    float penumbraScale = 0.0f;
    constexpr float kMaxShadowKernel = 48.0f;
-   if (shadowsEnabled && !mVelocityPass && caster.castShadow && lightTypes[ci] != 1 && EnsureShadowShader())
+   if ((shadowsEnabled || (SolidActive() && solidShadows)) && !mVelocityPass && caster.castShadow && lightTypes[ci] != 1 && EnsureShadowShader())
    {
       const int quality = caster.shadowRes > 0 ? caster.shadowRes - 1 : shadowQuality;
       const int wantSize = kShadowSizes[std::max(0, std::min(quality, 2))];
@@ -3361,6 +3368,8 @@ void Render3DNode::CookOnce(int frameId)
       glUniform1i(GLUtil::UniformLoc(mProgram, "uSolidSpecular"), solidSpecular ? 1 : 0);
       glUniform1i(GLUtil::UniformLoc(mProgram, "uStudioWorld"), studioWorld ? 1 : 0);
       glUniform1f(GLUtil::UniformLoc(mProgram, "uStudioRotation"), studioRotation * 3.14159265f / 180.0f);
+      glUniform4f(GLUtil::UniformLoc(mProgram, "uSolidOpt"), studioIntensity, matcapFlip ? 1.0f : 0.0f,
+                  solidShadows ? std::clamp(solidShadowIntensity, 0.0f, 1.0f) : 0.0f, 0.0f);
       glUniform1f(GLUtil::UniformLoc(mProgram, "uNear"), nearPlane);
       glUniform1f(GLUtil::UniformLoc(mProgram, "uFar"), farPlane);
       glActiveTexture(GL_TEXTURE1);

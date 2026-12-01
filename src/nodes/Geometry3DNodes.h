@@ -875,6 +875,10 @@ public:
    bool solidSpecular = true;
    bool studioWorld = false;    // the studio rig turns with the world instead of the camera
    float studioRotation = 0.0f; // degrees about the world's up axis, world-space rig only
+   float studioIntensity = 1.0f; // how bright the studio rig or matcap lights the shapes
+   bool matcapFlip = false;     // the matcap mirrored left to right
+   bool solidShadows = false;   // the casting light's shadow over the solid shapes
+   float solidShadowIntensity = 0.5f;
    bool SolidActive() const { return viewShading == 1 && renderPass == 0; }
    bool cavity = false;
    int cavityType = 0;          // world / screen / both
@@ -930,6 +934,8 @@ public:
       v.Int("viewShading", viewShading); v.Int("solidLighting", solidLighting); v.Int("solidColor", solidColor);
       v.Color("solidSingle", solidSingle); v.Int("matcap", matcap); v.Bool("solidSpecular", solidSpecular);
       v.Bool("studioWorld", studioWorld); v.Float("studioRotation", studioRotation);
+      v.Float("studioIntensity", studioIntensity); v.Bool("matcapFlip", matcapFlip);
+      v.Bool("solidShadows", solidShadows); v.Float("solidShadowIntensity", solidShadowIntensity);
       v.Float("cavityRidge", cavityRidge); v.Float("cavityValley", cavityValley);
       v.Float("curvatureRidge", curvatureRidge); v.Float("curvatureValley", curvatureValley);
       v.Float("cavityDistance", cavityDistance);

@@ -18,6 +18,7 @@
 #include "EnvironmentNode.h"
 #include "GeometryOpNodes.h"
 #include "SceneNodes.h"
+#include "UtilityNodes.h"
 #include "RigPose.h"
 #include "Modulation.h"
 #include "app/ui/design/UiFmt.h"
@@ -84,6 +85,9 @@ namespace
       f(s.dither); f(s.filterSize); f(s.gamma); f(s.look);
       f(s.xray); f(s.wireOver);
       f(s.backdropOn); f(s.backdrop[0]); f(s.backdrop[1]); f(s.backdrop[2]);
+      f(s.cullBack); f(s.xrayAlpha); f(s.wireOpacity);
+      f(s.showEmpties); f(s.pickEmpties); f(s.showMetas); f(s.pickMetas); f(s.showPoints); f(s.pickPoints);
+      f(s.listEmpties); f(s.listOthers);
    }
 
    void Normalize(float v[3])
@@ -189,21 +193,28 @@ public:
    INode* node = nullptr;
    bool lit = false;
    Mesh quad;
-   float aspect = 0.0f;
+   float aspect = 0.0f, offX = -0.5f, offY = -0.5f, opacity = 1.0f;
    unsigned long long meshRev = 0;
 
-   void Update(INode* n, bool litOn)
+   void Update(INode* n, bool litOn, const float offset[2], float alpha)
    {
       node = n;
       lit = litOn;
+      opacity = alpha;
       const int w = n->GetOutputWidth(), h = n->GetOutputHeight();
       const float a = (w > 0 && h > 0) ? (float)w / (float)h : 1.0f;
-      if (a != aspect || quad.vertices.empty())
+      if (a != aspect || offset[0] != offX || offset[1] != offY || quad.vertices.empty())
       {
          aspect = a;
+         offX = offset[0];
+         offY = offset[1];
+         // Plane(1) spans -0.5..0.5, so the default offset (-0.5 -0.5) leaves it centred.
          quad = Primitives::Plane(1);
          for (Vertex& v : quad.vertices)
-            v.px *= a;
+         {
+            v.px = (v.px + 0.5f + offX) * a;
+            v.py = v.py + 0.5f + offY;
+         }
          meshRev++;
       }
    }
@@ -216,6 +227,7 @@ public:
       Material m;
       m.metallic = 0.0f;
       m.textureAlpha = true;
+      m.opacity = opacity;
       if (lit)
       {
          m.color[0] = m.color[1] = m.color[2] = 1.0f;
@@ -230,7 +242,7 @@ public:
       }
       return m;
    }
-   unsigned long long MaterialRevision() const override { return lit ? 2 : 1; }
+   unsigned long long MaterialRevision() const override { return (lit ? 2 : 1) + 4 * (unsigned long long)(opacity * 1000.0f); }
    unsigned int GetSurfaceTexture() override { return node->GetOutputTexture(); }
    unsigned int GetMaterialTexture(int map) override
    {
@@ -259,6 +271,8 @@ Scene3DNode::~Scene3DNode()
    GLUtil::DestroyFbo(mOutFbo);
    GLUtil::DestroyFbo(mEditorFbo);
    GLUtil::DestroyFbo(mGridFbo);
+   GLUtil::DestroyFbo(mFrontFbo);
+   GLUtil::DestroyFbo(mBackFbo);
    GLUtil::DestroyFbo(mBorderFbo);
    GLUtil::DestroyFbo(mFinishFbo);
    if (mFinishProgram != 0)
@@ -640,6 +654,15 @@ void Scene3DNode::Serialize()
       if (it.hideSelect || it.showBounds || it.boundsType != 0 || it.showName || it.showAxes)
          o << "show " << it.id << " " << (it.hideSelect ? 1 : 0) << " " << (it.showBounds ? 1 : 0) << " " << it.boundsType
            << " " << (it.showName ? 1 : 0) << " " << (it.showAxes ? 1 : 0) << "\n";
+      if (it.displayAs != 0 || it.showWire || it.inFront)
+         o << "display " << it.id << " " << it.displayAs << " " << (it.showWire ? 1 : 0) << " " << (it.inFront ? 1 : 0) << "\n";
+      if (it.emptyShape != 0 || it.emptySize != 1.0f)
+         o << "empty " << it.id << " " << it.emptyShape << " " << it.emptySize << "\n";
+      if (it.imgOffset[0] != -0.5f || it.imgOffset[1] != -0.5f || it.imgDepth != 0 || it.imgSide != 0 || !it.imgPersp ||
+          !it.imgOrtho || it.imgAxisOnly || it.imgAlpha || it.imgOpacity != 1.0f)
+         o << "image " << it.id << " " << it.imgOffset[0] << " " << it.imgOffset[1] << " " << it.imgDepth << " " << it.imgSide
+           << " " << (it.imgPersp ? 1 : 0) << " " << (it.imgOrtho ? 1 : 0) << " " << (it.imgAxisOnly ? 1 : 0) << " "
+           << (it.imgAlpha ? 1 : 0) << " " << it.imgOpacity << "\n";
       if (!it.backdrop.path.empty())
       {
          const Backdrop& b = it.backdrop;
@@ -784,6 +807,28 @@ void Scene3DNode::Parse()
             int a = 0, b = 0, c = 0, d = 0;
             l >> a >> b >> it->boundsType >> c >> d;
             it->hideSelect = a != 0; it->showBounds = b != 0; it->showName = c != 0; it->showAxes = d != 0;
+         }
+         else if (key == "empty")
+         {
+            l >> it->emptyShape >> it->emptySize;
+            it->emptyShape = std::clamp(it->emptyShape, 0, 6);
+            it->emptySize = std::clamp(it->emptySize, 0.001f, 1000.0f);
+         }
+         else if (key == "image")
+         {
+            int p = 1, o = 1, a = 0, u = 0;
+            l >> it->imgOffset[0] >> it->imgOffset[1] >> it->imgDepth >> it->imgSide >> p >> o >> a >> u >> it->imgOpacity;
+            it->imgDepth = std::clamp(it->imgDepth, 0, 2);
+            it->imgSide = std::clamp(it->imgSide, 0, 2);
+            it->imgPersp = p != 0; it->imgOrtho = o != 0; it->imgAxisOnly = a != 0; it->imgAlpha = u != 0;
+            it->imgOpacity = std::clamp(it->imgOpacity, 0.0f, 1.0f);
+         }
+         else if (key == "display")
+         {
+            int w = 0, f = 0;
+            l >> it->displayAs >> w >> f;
+            it->displayAs = std::clamp(it->displayAs, 0, 3);
+            it->showWire = w != 0; it->inFront = f != 0;
          }
          else if (key == "backdrop")
          {
@@ -1199,7 +1244,7 @@ void Scene3DNode::Sync(int frameId)
       // After the cook, so the plane takes the picture's size from this frame. A node that reads
       // this scene's own output gets last frame's (the cook is stamped before it syncs), never a loop.
       if (auto it2 = mPictureSources.find(it.id); it2 != mPictureSources.end())
-         it2->second->Update(node, it.pictureLit);
+         it2->second->Update(node, it.pictureLit, it.imgOffset, it.imgAlpha ? it.imgOpacity : 1.0f);
       unsigned int mask = ~0u, smask = ~0u;
       for (size_t i = 0; i < lightOrder.size() && i < 32; i++) // per-item unlit lists cover the first 32 lights
       {
@@ -1696,6 +1741,7 @@ unsigned int Scene3DNode::GridPass(unsigned int sceneTex, int w, int h, const Vi
          "uniform sampler2D uWire;\n"
          "uniform sampler2D uWireDepth;\n"
          "uniform int uWireMode;\n"      // 0 none, 1 edges over the surfaces, 2 X-ray
+         "uniform vec2 uXrayWire;\n"     // X-ray surface alpha, edge opacity
          "float linDepth(float d) {\n"
          "   if (uNearFar.z > 0.5) return d;\n"
          "   return 2.0 * uNearFar.x * uNearFar.y / (uNearFar.y + uNearFar.x - (2.0 * d - 1.0) * (uNearFar.y - uNearFar.x));\n"
@@ -1721,7 +1767,7 @@ unsigned int Scene3DNode::GridPass(unsigned int sceneTex, int w, int h, const Vi
          "}\n"
          "void main() {\n"
          "   vec4 s = texture(uScene, vUv);\n"
-         "   if (uWireMode == 2) s *= 0.5;\n"
+         "   if (uWireMode == 2) s *= uXrayWire.x;\n"
          "   vec3 rgb = s.rgb;\n"
          "   float a = s.a;\n"
          "   if (uPictureOn == 1) {\n"
@@ -1791,8 +1837,8 @@ unsigned int Scene3DNode::GridPass(unsigned int sceneTex, int w, int h, const Vi
          "      float wd = texture(uWireDepth, vUv).r, sd = texture(uDepth, vUv).r;\n"
          "      float lw = linDepth(wd), ls = linDepth(sd);\n"
          "      bool shown = sd >= 0.999999 || lw <= ls + (uNearFar.z > 0.5 ? 0.0005 : 0.01 * ls);\n"
-         "      vec3 col = uWireMode == 2 ? vec3(0.85) : vec3(0.02);\n"
-         "      float k = line * (uWireMode == 2 ? (shown ? 0.7 : 0.35) : (shown ? 0.6 : 0.0));\n"
+         "      vec3 col = uWireMode >= 2 ? vec3(0.85) : vec3(0.02);\n"
+         "      float k = line * uXrayWire.y * (uWireMode == 2 ? (shown ? 0.7 : 0.35) : (shown ? 0.6 : 0.0));\n"
          "      rgb = mix(rgb, col, k);\n"
          "      a = a + k * (1.0 - a);\n"
          "   }\n"
@@ -1865,8 +1911,9 @@ unsigned int Scene3DNode::GridPass(unsigned int sceneTex, int w, int h, const Vi
       glUniform3f(GLUtil::UniformLoc(mGridProgram, "uNearFar"), pn, pf, ortho ? 1.0f : 0.0f);
       const bool outline = settings.outline && v.shading == Shading::Solid && mEditor->DepthValid();
       glUniform4f(GLUtil::UniformLoc(mGridProgram, "uOutline"), settings.outlineColor[0], settings.outlineColor[1], settings.outlineColor[2], outline ? 1.0f : 0.0f);
-      const bool wireOn = !wire && mEditorWire != nullptr && mEditorWire->GetOutputTexture() != 0 && (v.xray || v.wireOver);
-      glUniform1i(GLUtil::UniformLoc(mGridProgram, "uWireMode"), !wireOn ? 0 : v.xray && v.shading == Shading::Solid ? 2 : 1);
+      const bool wireOn = !wire && mEditorWire != nullptr && mEditorWire->GetOutputTexture() != 0 && mViewWireMode != 0;
+      glUniform1i(GLUtil::UniformLoc(mGridProgram, "uWireMode"), !wireOn ? 0 : mViewWireMode);
+      glUniform2f(GLUtil::UniformLoc(mGridProgram, "uXrayWire"), std::clamp(settings.xrayAlpha, 0.0f, 1.0f), std::clamp(settings.wireOpacity, 0.0f, 1.0f));
       glActiveTexture(GL_TEXTURE3);
       glBindTexture(GL_TEXTURE_2D, wireOn ? mEditorWire->GetOutputTexture() : 0);
       glUniform1i(GLUtil::UniformLoc(mGridProgram, "uWire"), 3);
@@ -1905,11 +1952,62 @@ unsigned int Scene3DNode::RenderView(int w, int h, const View& v)
             root->draws.push_back(found->second.get());
       }
    }
+   const bool final = v.shading == Shading::Final;
+   const bool wire = v.shading == Shading::Wire;
+   // Per-item viewport display: wire and bounds items leave the shaded pass, in-front ones get their own.
+   Root* const fullRoot = root;
+   Root* wireOnly = nullptr;
+   Root* front = nullptr;
+   Root* back = nullptr;
+   auto picView = [](const Item& it) { return it.imgDepth != 0 || it.imgSide != 0 || !it.imgPersp || !it.imgOrtho || it.imgAxisOnly; };
+   // The View tab's Viewport Visibility for Metaballs and Point Clouds.
+   auto typeHidden = [&](const Item& it)
+   {
+      INode* n = ResolveUid ? ResolveUid(it.uid) : nullptr;
+      if (!settings.showMetas && dynamic_cast<MetaBallNode*>(n) != nullptr)
+         return true;
+      auto* src = dynamic_cast<IGeometrySource*>(n);
+      return !settings.showPoints && src != nullptr && dynamic_cast<Null3DNode*>(n) == nullptr && src->GetPointCloud() != nullptr;
+   };
+   const bool filtering = !settings.showMetas || !settings.showPoints;
+   if (!wire && std::any_of(mItems.begin(), mItems.end(), [&](const Item& it) { return it.displayAs >= 2 || it.showWire || it.inFront || picView(it) || (filtering && typeHidden(it)); }))
+   {
+      for (auto* r : { &mViewRoot, &mWireOnlyRoot, &mFrontRoot, &mBackRoot })
+      {
+         if (!*r)
+            *r = std::make_unique<Root>();
+         (*r)->draws.clear();
+      }
+      std::map<const IGeometrySource*, const Item*> owner;
+      for (const auto& [id, placed] : mPlaced)
+         owner[placed.get()] = FindConst(id);
+      for (IGeometrySource* s : root->draws)
+      {
+         const auto found = owner.find(s);
+         const Item* it = found != owner.end() ? found->second : nullptr;
+         const int as = it != nullptr ? it->displayAs : 0;
+         if (as == 3)
+            continue;   // bounds: the panel draws its box
+         if (it != nullptr && filtering && typeHidden(*it))
+            continue;
+         const bool pic = it != nullptr && ItemKind(*it) == Kind::Picture;
+         if (pic && !ShowsInView(*it, v))
+            continue;
+         if (pic && it->imgDepth == 2 && as != 2)
+            mBackRoot->draws.push_back(s);
+         else if (as != 2)
+            (it != nullptr && (it->inFront || (pic && it->imgDepth == 1)) ? mFrontRoot : mViewRoot)->draws.push_back(s);
+         if (it != nullptr && (as == 2 || it->showWire))
+            mWireOnlyRoot->draws.push_back(s);
+      }
+      root = mViewRoot.get();
+      wireOnly = mWireOnlyRoot->draws.empty() ? nullptr : mWireOnlyRoot.get();
+      front = mFrontRoot->draws.empty() ? nullptr : mFrontRoot.get();
+      back = mBackRoot->draws.empty() ? nullptr : mBackRoot.get();
+   }
    e.geometry[0] = root;
    e.width = (float)w;
    e.height = (float)h;
-   const bool final = v.shading == Shading::Final;
-   const bool wire = v.shading == Shading::Wire;
    mEditorRig = final ? mRig : Render3DNode::Rig();
    mEditorRig.hasView = true;
    mEditorRig.view = v.view;
@@ -1943,7 +2041,7 @@ unsigned int Scene3DNode::RenderView(int w, int h, const View& v)
    // HDR's finish reads one depth sample per pixel and would cut thin lines to dots.
    e.hdr = !wire;
    e.depthTest = !wire;
-   e.backfaceCull = !wire;
+   e.backfaceCull = !wire && settings.cullBack;
    e.tonemap = mRender.tonemap;
    e.exposure = final ? mRender.exposure : 1.0f;
    e.ambientColor[0] = mRender.ambientColor[0];
@@ -1963,9 +2061,11 @@ unsigned int Scene3DNode::RenderView(int w, int h, const View& v)
    e.dofAperture = final ? mRender.dofAperture : 0.0f;
    e.focusDistance = mRender.focusDistance;
    e.renderPass = final ? mRender.renderPass : 0;
-   ApplyWorld(e, !wire, !settings.transparent);
+   ApplyWorld(e, !wire, !settings.transparent && back == nullptr);
    e.CookIfNeeded(++mEditorFrame);
-   if (!wire && (v.xray || v.wireOver))
+   const bool allWire = v.xray || v.wireOver;
+   mViewWireMode = wire || (!allWire && wireOnly == nullptr) ? 0 : allWire ? (v.xray && v.shading == Shading::Solid ? 2 : 1) : 3;
+   if (mViewWireMode != 0)
    {
       // The same scene again as lines, with its own depth, so the grid pass can tell
       // the edges in front of a surface from the ones behind it.
@@ -1976,7 +2076,7 @@ unsigned int Scene3DNode::RenderView(int w, int h, const View& v)
          mEditorWire->RequestDepth();
       }
       Render3DNode& lw = *mEditorWire;
-      lw.geometry[0] = root;
+      lw.geometry[0] = allWire ? fullRoot : wireOnly;
       lw.width = (float)w;
       lw.height = (float)h;
       mEditorWireRig = mEditorRig;
@@ -1991,10 +2091,93 @@ unsigned int Scene3DNode::RenderView(int w, int h, const View& v)
    }
 
    unsigned int tex = e.GetOutputTexture();
+   if (back != nullptr && tex != 0)
+   {
+      // Back: reference images drawn first, with the world behind them; the scene lands on top.
+      if (!mEditorBack)
+      {
+         mEditorBack = std::make_unique<Render3DNode>();
+         mEditorBack->samples = 2;
+      }
+      Render3DNode& b = *mEditorBack;
+      b.geometry[0] = back;
+      b.width = (float)w;
+      b.height = (float)h;
+      mEditorBackRig = mEditorRig;
+      b.rig = &mEditorBackRig;
+      b.hdr = e.hdr;
+      b.depthTest = true;
+      b.backfaceCull = e.backfaceCull;
+      b.tonemap = e.tonemap;
+      b.exposure = e.exposure;
+      std::copy(e.ambientColor, e.ambientColor + 3, b.ambientColor);
+      b.envIntensity = e.envIntensity;
+      b.renderPass = e.renderPass;
+      ApplyWorld(b, true, !settings.transparent);
+      b.CookIfNeeded(mEditorFrame);
+      if (b.GetOutputTexture() != 0)
+         tex = Composite(tex, e.GetOutputWidth(), e.GetOutputHeight(), b.GetOutputTexture(), mBackFbo);
+   }
    if (!wire && !settings.transparent && e.renderPass == 0 && mWorldNode != nullptr &&
        dynamic_cast<EnvironmentNode*>(mWorldNode) == nullptr && mWorldNode->GetOutputTexture() != 0)
       tex = Composite(tex, e.GetOutputWidth(), e.GetOutputHeight(), mWorldNode->GetOutputTexture(), mEditorFbo);
-   return tex != 0 ? GridPass(tex, e.GetOutputWidth(), e.GetOutputHeight(), v) : 0;
+   if (tex == 0)
+      return 0;
+   unsigned int out = GridPass(tex, e.GetOutputWidth(), e.GetOutputHeight(), v);
+   if (front != nullptr)
+   {
+      // In front: the same view again with just those items, laid over everything (grid included).
+      if (!mEditorFront)
+      {
+         mEditorFront = std::make_unique<Render3DNode>();
+         mEditorFront->samples = 2;
+         mEditorFront->RequestDepth();
+      }
+      Render3DNode& f = *mEditorFront;
+      f.geometry[0] = front;
+      f.width = (float)w;
+      f.height = (float)h;
+      mEditorFrontRig = mEditorRig;
+      f.rig = &mEditorFrontRig;
+      f.hdr = e.hdr;
+      f.depthTest = true;
+      f.backfaceCull = e.backfaceCull;
+      f.tonemap = e.tonemap;
+      f.exposure = e.exposure;
+      std::copy(e.ambientColor, e.ambientColor + 3, f.ambientColor);
+      f.envIntensity = e.envIntensity;
+      f.renderPass = e.renderPass;
+      ApplyWorld(f, true, false);
+      f.CookIfNeeded(mEditorFrame);
+      if (f.GetOutputTexture() != 0)
+         out = Composite(f.GetOutputTexture(), e.GetOutputWidth(), e.GetOutputHeight(), out, mFrontFbo);
+   }
+   return out;
+}
+
+// A Picture item's reference-image rules for one view: projection, axis alignment and which face shows.
+bool Scene3DNode::ShowsInView(const Item& it, const View& v) const
+{
+   const bool ortho = v.proj.m[15] > 0.5f;
+   if (ortho ? !it.imgOrtho : !it.imgPersp)
+      return false;
+   if (it.imgSide == 0 && !it.imgAxisOnly)
+      return true;
+   const Mat4 place = Placement(it);
+   const float up[3] = { 0, 0, 1 }, origin[3] = { 0, 0, 0 };
+   float n[3], c[3];
+   TransformDir(place, up, n);
+   TransformPoint(place, origin, c);
+   Normalize(n);
+   float axis[3] = { v.view.m[2], v.view.m[6], v.view.m[10] };   // toward the viewer
+   Normalize(axis);
+   float toEye[3] = { v.eye[0] - c[0], v.eye[1] - c[1], v.eye[2] - c[2] };
+   if (ortho)
+      std::copy(axis, axis + 3, toEye);
+   const bool facing = n[0] * toEye[0] + n[1] * toEye[1] + n[2] * toEye[2] > 0.0f;
+   if ((it.imgSide == 1 && !facing) || (it.imgSide == 2 && facing))
+      return false;
+   return !it.imgAxisOnly || std::fabs(n[0] * axis[0] + n[1] * axis[1] + n[2] * axis[2]) > 0.999f;
 }
 
 bool Scene3DNode::ItemBounds(int id, float lo[3], float hi[3])
@@ -2002,12 +2185,17 @@ bool Scene3DNode::ItemBounds(int id, float lo[3], float hi[3])
    auto found = mPlaced.find(id);
    if (found == mPlaced.end())
       return false;
-   Render3DNode& measure = mEditor ? *mEditor : mRender;
+   // The shaded pass first; an in-front or wire-only item was drawn by its own pass; else the output's.
+   const Render3DNode* passes[] = { mEditor.get(), mEditorFront.get(), mEditorWire.get(), &mRender };
    bool any = false;
    std::function<void(Placed&)> walk = [&](Placed& p)
    {
       float a[3], b[3];
-      if (measure.SourceBounds(&p, a, b))
+      bool got = false;
+      for (const Render3DNode* measure : passes)
+         if (!got && measure != nullptr)
+            got = measure->SourceBounds(&p, a, b);
+      if (got)
       {
          for (int k = 0; k < 3; k++)
          {

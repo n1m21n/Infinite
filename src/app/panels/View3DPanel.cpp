@@ -31,9 +31,11 @@
 #include "nodes/ArmatureNode.h"
 #include "nodes/EditMeshNode.h"
 #include "nodes/EnvironmentNode.h"
+#include "nodes/ImageSourceNode.h"
 #include "nodes/OutputNode.h"
 #include "nodes/Scene3DNode.h"
 #include "nodes/SceneNodes.h"
+#include "nodes/UtilityNodes.h"
 #include "platform/Platform.h"
 #include "Transport.h"
 #include "core/Skinning.h"
@@ -208,9 +210,12 @@ namespace
 
    // Spawning moves gNodes, so anything that makes a node waits until the frame's
    // drawing has let go of it.
+   const char* const kArrowLetters[3] = { "X", "Z", "-Y" };
+   const char* const kEmptyShapes[7] = { "Plain Axes", "Arrows", "Single Arrow", "Circle", "Cube", "Sphere", "Cone" };
+
    struct Pending
    {
-      enum What { None, Camera, Light, Primitive, Hdri, PickHdri, Node, Scene, DuplicateScene, PasteScene, DeleteScene, ConvertScene, Sculpt, EditMesh } what = None;
+      enum What { None, Camera, Light, Primitive, Empty, Picture, Hdri, PickHdri, Node, Scene, DuplicateScene, PasteScene, DeleteScene, ConvertScene, Sculpt, EditMesh } what = None;
       int lightType = 1;
       int primShape = 0;
       int item = 0;
@@ -369,6 +374,34 @@ namespace
 
    bool Shown(const Item& it) { return it.visible && InLocal(it.id); }
 
+   // Blender's object types beyond mesh, camera and light, as Infinite has them: an Empty is an
+   // unwired Null 3D, a Metaball is a Metaballs node, a Point Cloud is any source that makes points.
+   enum class SubKind { Other, Empty, Meta, Points };
+   SubKind SubKindOf(const Item& it)
+   {
+      GraphNode* gn = FindNodeByUid(it.uid);
+      INode* n = gn != nullptr ? gn->node.get() : nullptr;
+      if (auto* nul = dynamic_cast<Null3DNode*>(n))
+         return nul->PassthroughSource() == nullptr ? SubKind::Empty : SubKind::Other;
+      if (dynamic_cast<MetaBallNode*>(n) != nullptr)
+         return SubKind::Meta;
+      if (auto* src = dynamic_cast<IGeometrySource*>(n); src != nullptr && src->GetPointCloud() != nullptr)
+         return SubKind::Points;
+      return SubKind::Other;
+   }
+
+   // The Viewport Visibility filters for those types: shown, and allowed to be picked.
+   bool SubKindShown(const Item& it, bool pick)
+   {
+      switch (SubKindOf(it))
+      {
+      case SubKind::Empty: return sSet->showEmpties && (!pick || sSet->pickEmpties);
+      case SubKind::Meta: return sSet->showMetas && (!pick || sSet->pickMetas);
+      case SubKind::Points: return sSet->showPoints && (!pick || sSet->pickPoints);
+      default: return true;
+      }
+   }
+
    // Shown and allowed to be picked: honours Hide Selection and the Selectability type filters.
    bool Pickable(Scene3DNode* scene, const Item& it)
    {
@@ -379,7 +412,7 @@ namespace
          return false;
       if (k == Kind::Light && (!sSet->pickLights || !sSet->showLights))
          return false;
-      return true;
+      return SubKindShown(it, true);
    }
 
    std::string ItemName(const Item& it)
@@ -1698,6 +1731,69 @@ namespace
             sSel.insert(sSel.begin(), it.id);
    }
 
+   // Follow links count as Blender's parenting for growing and shrinking a selection.
+   bool FollowLinked(const Item& a, const Item& b) { return a.follow == b.id || b.follow == a.id; }
+
+   // Select More: adds every item that follows, or is followed by, a selected one.
+   void SelectMore(Scene3DNode* scene)
+   {
+      std::vector<int> add;
+      for (const Item& it : scene->Items())
+         if (Pickable(scene, it) && !Selected(it.id))
+            for (int id : sSel)
+               if (const Item* s = scene->FindItem(id); s != nullptr && FollowLinked(*s, it))
+               {
+                  add.push_back(it.id);
+                  break;
+               }
+      sSel.insert(sSel.begin(), add.begin(), add.end());
+   }
+
+   // Select Less: drops every selected item linked to one that is not selected.
+   void SelectLess(Scene3DNode* scene)
+   {
+      std::vector<int> keep;
+      for (int id : sSel)
+      {
+         const Item* s = scene->FindItem(id);
+         bool edge = false;
+         for (const Item& it : scene->Items())
+            if (s != nullptr && !Selected(it.id) && FollowLinked(*s, it))
+               edge = true;
+         if (!edge)
+            keep.push_back(id);
+      }
+      sSel = keep;
+   }
+
+   // Select Hierarchy: the Follow targets (parent) or the followers (child) of the selection.
+   void SelectHierarchy(Scene3DNode* scene, bool parent, bool extend)
+   {
+      std::vector<int> found;
+      for (int id : sSel)
+         if (const Item* s = scene->FindItem(id))
+         {
+            if (parent && s->follow != 0)
+               found.push_back(s->follow);
+            if (!parent)
+               for (const Item& it : scene->Items())
+                  if (it.follow == s->id)
+                     found.push_back(it.id);
+         }
+      std::vector<int> picked;
+      for (int id : found)
+         if (const Item* it = scene->FindItem(id); it != nullptr && Pickable(scene, *it) &&
+                                                   std::find(picked.begin(), picked.end(), id) == picked.end())
+            picked.push_back(id);
+      if (picked.empty())
+         return;
+      if (!extend)
+         sSel.clear();
+      for (int id : picked)
+         if (!Selected(id))
+            sSel.push_back(id);
+   }
+
    // Adds every shown item of the same kind as the active one.
    void SelectSameType(Scene3DNode* scene)
    {
@@ -2165,6 +2261,10 @@ namespace
       if (MenuParts::Item(T("Select Random"))) SelectRandom(scene, 0.5f);
       if (MenuParts::Item(T("Checker Deselect"), nullptr, false, SelectedUnits(scene) > 1)) SelectChecker(scene);
       MenuParts::Separator();
+      if (MenuParts::Item(T("Select More"), MODKEY "+=", false, any)) SelectMore(scene);
+      if (MenuParts::Item(T("Select Less"), MODKEY "+-", false, any)) SelectLess(scene);
+      if (MenuParts::Item(T("Select Parent"), "[", false, any)) SelectHierarchy(scene, true, false);
+      if (MenuParts::Item(T("Select Child"), "]", false, any)) SelectHierarchy(scene, false, false);
       if (MenuParts::Item(T("Select Linked"), nullptr, false, any)) SelectLinked(scene);
       if (MenuParts::Item(T("Select Same Type"), nullptr, false, any)) SelectSameType(scene);
       if (MenuParts::Item(T("Active Camera"), nullptr, false, scene->activeCamera != 0)) SelectActiveCamera(scene);
@@ -2604,6 +2704,12 @@ namespace
          sSel.clear();
       if (command && !io.KeyShift && !io.KeyAlt && pressed(ImGuiKey_I))
          SelectInvert(scene);
+      if (Keymap::Pressed(Keymap::Act::V3SelectMore) || Keymap::Pressed(Keymap::Act::V3SelectMorePad))
+         SelectMore(scene);
+      if (Keymap::Pressed(Keymap::Act::V3SelectLess) || Keymap::Pressed(Keymap::Act::V3SelectLessPad))
+         SelectLess(scene);
+      if (Keymap::Pressed(Keymap::Act::V3SelectParent) || Keymap::Pressed(Keymap::Act::V3SelectChild))
+         SelectHierarchy(scene, Keymap::KeyPressed(Keymap::Act::V3SelectParent), io.KeyShift);
       if (io.KeyAlt && pressed(ImGuiKey_H))
       {
          PushUndoCheckpoint("Show in 3D View");
@@ -2824,6 +2930,95 @@ namespace
       }
    }
 
+   void TransformBy(const Mat4& t, const float p[3], float out[3]);
+
+   // Text placed in the view: item names, an Arrows empty's letters.
+   void ViewLabel(ImDrawList* dl, ImVec2 at, ImU32 col, const char* text) { dl->AddText(at, col, text); }
+
+   // An Empty's shape at its placement (its scale included), Blender's Display As and Size.
+   void DrawEmpty(ImDrawList* dl, const Item& it, ImU32 col)
+   {
+      const Mat4 place = Scene3DNode::Placement(it);
+      const float s = it.emptySize;
+      auto seg = [&](float ax, float ay, float az, float bx, float by, float bz)
+      {
+         const float a[3] = { ax * s, ay * s, az * s }, b[3] = { bx * s, by * s, bz * s };
+         float wa[3], wb[3];
+         TransformBy(place, a, wa);
+         TransformBy(place, b, wb);
+         Line3D(dl, wa, wb, col, 1.0f);
+      };
+      auto ring = [&](int a, int b, float lift, float r)
+      {
+         const int n = 32;
+         for (int i = 0; i < n; i++)
+         {
+            float p[3] = { 0, 0, 0 }, q[3] = { 0, 0, 0 };
+            const float t0 = 6.2831853f * (float)i / n, t1 = 6.2831853f * (float)(i + 1) / n;
+            p[a] = std::cos(t0) * r; p[b] = std::sin(t0) * r;
+            q[a] = std::cos(t1) * r; q[b] = std::sin(t1) * r;
+            int up = 0;
+            while (up == a || up == b)
+               up++;
+            p[up] = q[up] = lift;
+            seg(p[0], p[1], p[2], q[0], q[1], q[2]);
+         }
+      };
+      switch (it.emptyShape)
+      {
+      case 1:   // arrows, with their letters
+         for (int a = 0; a < 3; a++)
+         {
+            float e[3] = { 0, 0, 0 };
+            e[a] = 1.0f;
+            seg(0, 0, 0, e[0], e[1], e[2]);
+            const float tip[3] = { e[0] * s * 1.1f, e[1] * s * 1.1f, e[2] * s * 1.1f };
+            float w[3];
+            ImVec2 sp;
+            TransformBy(place, tip, w);
+            if (Project(w, sp))
+               ViewLabel(dl, sp, col, kArrowLetters[a]);   // Blender's letters: the view is Z up
+         }
+         break;
+      case 2:   // single arrow, up
+         seg(0, 0, 0, 0, 1, 0);
+         seg(0, 1, 0, 0.08f, 0.85f, 0);
+         seg(0, 1, 0, -0.08f, 0.85f, 0);
+         seg(0, 1, 0, 0, 0.85f, 0.08f);
+         seg(0, 1, 0, 0, 0.85f, -0.08f);
+         break;
+      case 3:   // circle, flat on the ground plane
+         ring(0, 2, 0.0f, 1.0f);
+         break;
+      case 4:   // cube
+         for (int k = 0; k < 4; k++)
+         {
+            const float x = (k & 1) ? 1.0f : -1.0f, z = (k & 2) ? 1.0f : -1.0f;
+            seg(x, -1, z, x, 1, z);
+            seg(-1, (k & 1) ? 1.0f : -1.0f, z, 1, (k & 1) ? 1.0f : -1.0f, z);
+            seg(x, (k & 2) ? 1.0f : -1.0f, -1, x, (k & 2) ? 1.0f : -1.0f, 1);
+         }
+         break;
+      case 5:   // sphere
+         ring(0, 1, 0.0f, 1.0f);
+         ring(1, 2, 0.0f, 1.0f);
+         ring(0, 2, 0.0f, 1.0f);
+         break;
+      case 6:   // cone, base on the origin, tip up
+         ring(0, 2, 0.0f, 1.0f);
+         seg(1, 0, 0, 0, 2, 0);
+         seg(-1, 0, 0, 0, 2, 0);
+         seg(0, 0, 1, 0, 2, 0);
+         seg(0, 0, -1, 0, 2, 0);
+         break;
+      default:  // plain axes
+         seg(-1, 0, 0, 1, 0, 0);
+         seg(0, -1, 0, 0, 1, 0);
+         seg(0, 0, -1, 0, 0, 1);
+         break;
+      }
+   }
+
    void DrawItemExtras(ImDrawList* dl, Scene3DNode* scene, const Item& it, ImU32 col)
    {
       float c[3];
@@ -2836,7 +3031,7 @@ namespace
          if (Project(c, a) && Project(tc, b))
             DashedLine(dl, a, b, Hex(tok::view3d_dashed_line_shade, tok::view3d_dashed_line_alpha));   // relationship line, follower to target
       }
-      if (it.showBounds)
+      if (it.showBounds || it.displayAs == 3)
       {
          float lo[3], hi[3];
          if (scene->ItemBounds(it.id, lo, hi))
@@ -2881,6 +3076,8 @@ namespace
             }
          }
       }
+      if (sSet->showExtras && SubKindOf(it) == SubKind::Empty && SubKindShown(it, false))
+         DrawEmpty(dl, it, col);
       if (it.showAxes)
       {
          const float len = UnitAt(c) * 40.0f;
@@ -2897,8 +3094,7 @@ namespace
          ImVec2 sp;
          if (Project(c, sp))
          {
-            const std::string nm = ItemName(it);
-            dl->AddText(ImVec2(sp.x + tok::space_2, sp.y - tok::space_4), col, nm.c_str());
+            ViewLabel(dl, ImVec2(sp.x + tok::space_2, sp.y - tok::space_4), col, ItemName(it).c_str());
          }
       }
    }
@@ -6226,6 +6422,8 @@ namespace
             { T("Objects"), &f.listObjects },
             { T("Lights"), &f.listLights },
             { T("Cameras"), &f.listCameras },
+            { T("Empties"), &f.listEmpties },
+            { T("Others"), &f.listOthers },
          });
          ComboRow(T("State"), &f.listState, std::vector<std::string>{ T("All"), T("Visible"), T("Selected"), T("Active"), T("Selectable") });
          Checks("##checks2", {
@@ -6243,6 +6441,9 @@ namespace
       {
          const Kind k = scene->ItemKind(it);
          if (k == Kind::Light ? !lf.listLights : k == Kind::Camera ? !lf.listCameras : !lf.listObjects)
+            return false;
+         const SubKind sk = SubKindOf(it);
+         if ((sk == SubKind::Empty && !lf.listEmpties) || ((sk == SubKind::Meta || sk == SubKind::Points) && !lf.listOthers))
             return false;
          const bool state = lf.listState == 0 || (lf.listState == 1 && it.visible) || (lf.listState == 2 && Selected(it.id)) ||
                             (lf.listState == 3 && !sSel.empty() && sSel.back() == it.id) || (lf.listState == 4 && !it.hideSelect);
@@ -7039,8 +7240,10 @@ namespace
       WinCard(T("Viewport Display"), nullptr, [&]() {
          bool changed = Checks("##disp", { { T("Name"), &item->showName }, { T("Axes"), &item->showAxes },
                                           { T("Bounds"), &item->showBounds } }, 3, "Viewport display");
-         if (item->showBounds)
+         if (item->showBounds || item->displayAs == 3)
             changed |= ComboRow(T("Shape"), &item->boundsType, { T("Box"), T("Sphere"), T("Cylinder"), T("Cone"), T("Capsule") }, "Bounds shape");
+         changed |= Checks("##disp2", { { T("Wireframe"), &item->showWire }, { T("In front"), &item->inFront } }, 2, "Viewport display");
+         changed |= ComboRow(T("Display as"), &item->displayAs, { T("Textured"), T("Solid"), T("Wire"), T("Bounds") }, "Display as");
          if (changed)
             scene->Commit();
             });
@@ -7048,6 +7251,32 @@ namespace
       {
          InlineCard(T("Picture"), [&]() {
          if (BoolRow(T("Lit"), &item->pictureLit, "Picture lit"))
+            scene->Commit();
+               });
+         // Blender's image empty settings: where the image hangs on its origin, depth, side, when it shows, opacity.
+         WinCard(T("Reference Image"), nullptr, [&]() {
+         bool changed = FloatRow(T("Offset X"), &item->imgOffset[0], -1.0f, 0.0f, "%.2f", "Image offset");
+         changed |= FloatRow(T("Offset Y"), &item->imgOffset[1], -1.0f, 0.0f, "%.2f", "Image offset");
+         changed |= ComboRow(T("Depth"), &item->imgDepth, { T("Default"), T("Front"), T("Back") }, "Image depth");
+         changed |= ComboRow(T("Side"), &item->imgSide, { T("Both"), T("Front"), T("Back") }, "Image side");
+         changed |= Checks("##imgshow", { { T("Perspective"), &item->imgPersp }, { T("Orthographic"), &item->imgOrtho },
+                                          { T("Only axis aligned"), &item->imgAxisOnly } }, 3, "Image display");
+         changed |= BoolRow(T("Opacity"), &item->imgAlpha, "Image opacity");
+         if (item->imgAlpha)
+            changed |= FloatRow(T("Amount"), &item->imgOpacity, 0.0f, 1.0f, "%.2f", "Image opacity");
+         if (changed)
+            scene->Commit();
+               });
+      }
+      if (SubKindOf(*item) == SubKind::Empty)
+      {
+         WinCard(T("Empty"), nullptr, [&]() {
+         std::vector<std::string> shapes;
+         for (const char* s : kEmptyShapes)
+            shapes.push_back(T(s));
+         bool changed = ComboRow(T("Display as"), &item->emptyShape, shapes, "Empty display");
+         changed |= FloatRow(T("Size"), &item->emptySize, params::view3d::empty_size_lo, params::view3d::empty_size_hi, "%.2f", "Empty size");
+         if (changed)
             scene->Commit();
                });
       }
@@ -7587,7 +7816,12 @@ namespace
          {
             ComboRow(T("Lighting"), &look.solidLighting, Render3DNode::SolidLightingNames());
             if (look.solidLighting == 1)
+            {
                ComboRow(T("MatCap"), &look.matcap, Render3DNode::MatcapNames());
+               BoolRow(T("Flip MatCap"), &look.matcapFlip);
+            }
+            if (look.solidLighting != 2)
+               FloatRow(T("Intensity"), &look.studioIntensity, params::Render3D::studio_intensity_lo, params::Render3D::studio_intensity_hi, "%.2f");
             if (look.solidLighting == 0)
             {
                BoolRow(T("World space"), &look.studioWorld);
@@ -7598,6 +7832,9 @@ namespace
             ComboRow(T("Colour"), &look.solidColor, Render3DNode::SolidColorNames());
             if (look.solidColor == 2)
                ColorRow(T("Single color"), look.solidSingle);
+            BoolRow(T("Shadow"), &look.solidShadows);
+            if (look.solidShadows)
+               FloatRow(T("Shadow intensity"), &look.solidShadowIntensity, 0.0f, 1.0f, "%.2f");
             BoolRow(T("Outline"), &sSet->outline);
             if (sSet->outline)
                ColorRow(T("Outline color"), sSet->outlineColor);
@@ -7915,6 +8152,12 @@ namespace
             { T("Cameras selectable"), &set.pickCameras },
             { T("Lights shown"), &set.showLights },
             { T("Lights selectable"), &set.pickLights },
+            { T("Empties shown"), &set.showEmpties },
+            { T("Empties selectable"), &set.pickEmpties },
+            { T("Metaballs shown"), &set.showMetas },
+            { T("Metaballs selectable"), &set.pickMetas },
+            { T("Point clouds shown"), &set.showPoints },
+            { T("Point clouds selectable"), &set.pickPoints },
          });
             });
       WinCard(T("Overlays"), nullptr, [&]() {
@@ -7929,6 +8172,11 @@ namespace
             { T("Wireframe"), &set.wireOver },
             { T("Performance"), &set.showPerf },
          });
+         FloatRow(T("Wire opacity"), &set.wireOpacity, 0.0f, 1.0f, "%.2f");
+            });
+      WinCard(T("Viewport Shading"), nullptr, [&]() {
+         BoolRow(T("Backface culling"), &set.cullBack);
+         FloatRow(T("X-ray alpha"), &set.xrayAlpha, 0.0f, 1.0f, "%.2f");
             });
       WinCard(T("Grid"), nullptr, [&]() {
          BoolRow(T("Orthographic grid"), &set.orthoGrid);
@@ -8100,6 +8348,18 @@ namespace
                sPending.what = Pending::Node;
                sPending.uid = gn->uid;
             }
+         ImGui::EndMenu();
+      }
+      if (MenuParts::SubMenu(T("Empty"), true))
+      {
+         for (int i = 0; i < 7; i++)
+            if (MenuParts::Item(T(kEmptyShapes[i])))
+            {
+               sPending.what = Pending::Empty;
+               sPending.primShape = i;
+            }
+         if (MenuParts::Item(T("Image...")))
+            sPending.what = Pending::Picture;
          ImGui::EndMenu();
       }
       MenuParts::Separator();
@@ -8287,6 +8547,44 @@ namespace
       sSel = { it.id };
    }
 
+   // Add > Empty: an unwired Null 3D (wire a source into it later and it becomes that object).
+   void AddEmptyNow(Scene3DNode* scene, int shape)
+   {
+      PushUndoCheckpoint("Add empty to 3D View");
+      const ImVec2 at = SpawnSpot(scene);
+      GraphNode* gn = SpawnNode("Null 3D", "3D", at.x, at.y);
+      if (gn == nullptr)
+         return;
+      Item& it = scene->AddItem(gn->uid);
+      it.emptyShape = shape;
+      it.name = std::string("Empty ") + std::to_string(it.id);
+      const int id = it.id;
+      scene->Commit();
+      sSel = { id };
+   }
+
+   // Add > Empty > Image: a picture on a plane facing the view, as Blender's image empty (a reference).
+   void AddReferenceNow(Scene3DNode* scene)
+   {
+      PushUndoCheckpoint("Add image to 3D View");
+      const ImVec2 at = SpawnSpot(scene);
+      GraphNode* gn = SpawnNode("Image Source", "Source", at.x, at.y);
+      if (gn == nullptr)
+         return;
+      const int index = gn->index;
+      auto* img = dynamic_cast<ImageSourceNode*>(gn->node.get());
+      if (img == nullptr || !img->LoadViaDialog())
+      {
+         RemoveNodeByIndex(index);
+         return;
+      }
+      Item& it = scene->AddItem(gn->uid);
+      it.render = false;   // a reference: seen in the view, left out of the picture (tick Render to keep it)
+      const int id = it.id;
+      scene->Commit();
+      sSel = { id };
+   }
+
    void AddCameraNow(Scene3DNode* scene)
    {
       PushUndoCheckpoint("Add camera to 3D View");
@@ -8418,6 +8716,10 @@ namespace
          AddLightNow(scene, todo.lightType);
       else if (todo.what == Pending::Primitive)
          AddPrimitiveNow(scene, todo.primShape);
+      else if (todo.what == Pending::Empty)
+         AddEmptyNow(scene, todo.primShape);
+      else if (todo.what == Pending::Picture)
+         AddReferenceNow(scene);
       else if (todo.what == Pending::Hdri || todo.what == Pending::PickHdri)
          ChooseHdri(scene, todo.what == Pending::PickHdri);
       else if (todo.what == Pending::Scene)

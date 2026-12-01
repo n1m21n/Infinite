@@ -3686,7 +3686,12 @@ namespace app
       {
          Ui::DrawParam(n, Render3DParamsRow::Choice<&Render3DNode::solidLighting>("solid lighting", &Render3DNode::SolidLightingNames));
          if (n->solidLighting == 1)
+         {
             Ui::DrawParam(n, Render3DParamsRow::Choice<&Render3DNode::matcap>("matcap", &Render3DNode::MatcapNames));
+            Ui::DrawParam(n, Render3DParamsRow::Toggle<&Render3DNode::matcapFlip>("matcap flip"));
+         }
+         if (n->solidLighting != 2)
+            Ui::DrawParam(n, Render3DParamsRow::Slider<&Render3DNode::studioIntensity>("light intensity", params::Render3D::studio_intensity_lo, params::Render3D::studio_intensity_hi));
          if (n->solidLighting == 0)
          {
             Ui::DrawParam(n, Render3DParamsRow::Toggle<&Render3DNode::studioWorld>("studio world space"));
@@ -3696,6 +3701,8 @@ namespace app
          Ui::DrawParam(n, Render3DParamsRow::Choice<&Render3DNode::solidColor>("solid color", &Render3DNode::SolidColorNames));
          if (n->solidColor == 2)
             Ui::DrawParam(n, Render3DParamsRow::Colour<&Render3DNode::solidSingle>("single color"));
+         Ui::DrawParam(n, Render3DParamsRow::Toggle<&Render3DNode::solidShadows>("solid shadow"));
+         Ui::DrawParam(n, Render3DParamsRow::Slider<&Render3DNode::solidShadowIntensity>("shadow intensity", 0.0f, 1.0f), n->solidShadows);
       }
       hideBegin(5, 0, {"cavity", "cavity type"});
       Ui::DrawParam(n, Render3DParamsRow::Toggle<&Render3DNode::cavity>("cavity"));

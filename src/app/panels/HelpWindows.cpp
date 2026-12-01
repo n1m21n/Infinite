@@ -874,6 +874,8 @@ namespace app
       { I18N_KEY("3D View"), I18N_KEY("Clear Transform"), "Alt+G / Alt+R / Alt+S", I18N_KEY("Reset the position, rotation or scale of the selection") },
       { I18N_KEY("3D View"), I18N_KEY("Select All / None"), "A / Alt+A", I18N_KEY("Select every shown item, or nothing") },
       { I18N_KEY("3D View"), I18N_KEY("Invert Selection"), MODKEY "+I", I18N_KEY("Select every shown item that is not selected") },
+      { I18N_KEY("3D View"), I18N_KEY("Select More / Less"), MODKEY "+= / " MODKEY "+-", I18N_KEY("Grow the selection to the items it Follows or that Follow it, or shrink it back from its edge") },
+      { I18N_KEY("3D View"), I18N_KEY("Select Parent / Child"), "[ / ]", I18N_KEY("Select what the selection Follows, or what Follows it; Shift keeps the selection") },
       { I18N_KEY("3D View"), I18N_KEY("Duplicate"), "Shift+D", I18N_KEY("Duplicate the selected items") },
       { I18N_KEY("3D View"), I18N_KEY("Remove"), "X / Delete / Backspace", I18N_KEY("Take the selected items out of the view; the nodes stay on the canvas") },
       { I18N_KEY("3D View"), I18N_KEY("Hide / Show"), "H / Shift+H / Alt+H", I18N_KEY("Hide the selection, hide everything else, show everything") },
