@@ -1,5 +1,14 @@
 [
  {
+  "slug": "minimum-phase-vs-linear-phase-oversampling-dsp",
+  "title": "Minimum-phase vs linear-phase oversampling for audio DSP",
+  "description": "Comparing Kaiser-windowed FIR and elliptic IIR allpass half-band oversamplers in Infinite: latency, 120 dB stopbands, ADAA saturation, and dry/wet phase alignment.",
+  "date": "2026-12-01",
+  "updated": "2026-12-01",
+  "category": "product",
+  "url": "https://infinitedevices.org/blog/minimum-phase-vs-linear-phase-oversampling-dsp.html"
+ },
+ {
   "slug": "turn-any-sound-into-a-playable-synth-with-sampler",
   "title": "Turn any sound into a playable synth in Infinite",
   "description": "Load or record any everyday sound into Sampler, trim the start and end handles, enable loop, and play melodies with MIDI Notes or Note Sequencer.",
