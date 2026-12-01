@@ -304,6 +304,9 @@ public:
    // False: the source is drawn to the picture but leaves no shadow (Blender's Object > Visibility > Shadow).
    virtual bool CastsShadow() const { return true; }
 
+   // Path tracer ray visibility bits: 2 hidden from diffuse bounces, 4 glossy, 8 transmission.
+   virtual int RayHide() const { return 0; }
+
    // An extra rigid transform to compose onto each of an upstream instancer's
    // per-instance matrices, for a wrapper (Transform) that sits between an
    // InstanceOnPoints and whatever's drawing it - see GeometryOpNode's
@@ -1096,6 +1099,7 @@ private:
       std::vector<Mat4> modelMatrix;
       std::vector<unsigned long long> instanceRev;
       std::vector<size_t> instanceCount;
+      std::vector<int> rayHide;      // path tracer ray visibility bits per source
       std::vector<Mat4> instanceGroupMatrix;
       bool envConnected = false;
       unsigned long long rigRevision = 0;

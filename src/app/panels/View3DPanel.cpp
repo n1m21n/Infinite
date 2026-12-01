@@ -92,6 +92,7 @@ namespace
    bool sOrtho = false;
    bool sAutoOrtho = false;        // an axis view went orthographic; orbiting gives it back
    bool sSideOpen = true;
+   bool sBare = false;             // Ctrl+Alt+Space: Fill with the header, rail, tool pad and side panel hidden
    int sViewName = -1;             // 0..5 while looking straight down an axis
    int sGridAxis = 1;
    constexpr int kSceneTab = 6;
@@ -2938,8 +2939,19 @@ namespace
          ViewDockToggleFill(3);
          return;
       }
+      if (Keymap::Pressed(Keymap::Act::V3FullArea))
+      {
+         // Blender's Toggle Fullscreen Area: Fill, and only the view itself.
+         sBare = !sBare;
+         if (sBare != (gView3DDock == 4))
+            ViewDockToggleFill(3);
+         return;
+      }
       if (!command && !io.KeyShift && !io.KeyAlt && gView3DDock == 4 && pressed(ImGuiKey_Escape))
+      {
          ViewDockToggleFill(3);   // Esc with no tool busy leaves Fill
+         sBare = false;
+      }
       if (command && pressed(ImGuiKey_GraveAccent))
          sOverlays = !sOverlays;
       if (command && pressed(ImGuiKey_G))
@@ -6307,7 +6319,7 @@ namespace
       if (sSet->gizmoNav && gView3DPrefs.miniAxes > 0)
          navBall = DrawNavGizmo(dl, mn, mx, mouse, hovered && sOp.mode == 0, onNav);
       bool onPad = false;
-      if (sSet->gizmoMove)
+      if (sSet->gizmoMove && !sBare)
          DrawToolpad(dl, scene, mn, mx, mouse, hovered && sOp.mode == 0, onPad);
       onNav = onNav || onPad;
       int hot = -1;
@@ -8225,6 +8237,10 @@ namespace
          if (Checks("##vis", { { T("Show in renders"), &item->render }, { T("Cast shadows"), &item->castShadow },
                                { T("Hide selection"), &item->hideSelect }, { T("Surface pick"), &item->surfacePick } }, 3, "Object visibility"))
             scene->Commit();
+         // Ray visibility, read by the path tracer only.
+         if (Checks("##visray", { { T("Diffuse"), &item->rayDiffuse }, { T("Glossy"), &item->rayGlossy },
+                                  { T("Transmission"), &item->rayTrans } }, 3, "Ray visibility"))
+            scene->Commit();
             });
       WinCard(T("Viewport Display"), nullptr, [&]() {
          bool changed = Checks("##disp", { { T("Name"), &item->showName }, { T("Axes"), &item->showAxes },
@@ -10097,20 +10113,29 @@ namespace
       static Scene3DNode::Settings sSeen;
       std::memcpy(&sSeen, sSet, sizeof(sSeen));
 
+      if (sBare && gView3DDock != 4)
+         sBare = false;   // Fill left some other way (the chip, Ctrl+Shift+F)
       const float headTop = ImGui::GetCursorScreenPos().y;
-      DrawHeader(scene);
-      DrawDockMenu(headTop, ImGui::GetCursorScreenPos().y);
+      if (!sBare)
+      {
+         DrawHeader(scene);
+         DrawDockMenu(headTop, ImGui::GetCursorScreenPos().y);
+      }
       const ImVec2 avail = Ui::Avail();
       const float gapX = ImGui::GetStyle().ItemSpacing.x;
-      const float railW = kIconW + tok::space_1;
+      const bool side = sSideOpen && !sBare;
+      const float railW = sBare ? 0.0f : kIconW + tok::space_1 + gapX;
       const float viewH = std::max(tok::view3d_min, avail.y);
       const float sideBase = std::min(kSideW, avail.x * 0.5f);
-      const float sideW = sSideOpen ? sideBase : 0.0f;
-      const float viewW = std::max(tok::view3d_view_w_min, avail.x - railW - gapX - sideW - (sSideOpen ? gapX : 0.0f));
-      DrawLeftRail(scene, viewH);
-      ActionButton::RowNext();
+      const float sideW = side ? sideBase : 0.0f;
+      const float viewW = std::max(tok::view3d_view_w_min, avail.x - railW - sideW - (side ? gapX : 0.0f));
+      if (!sBare)
+      {
+         DrawLeftRail(scene, viewH);
+         ActionButton::RowNext();
+      }
       DrawViewport(scene, ImVec2(viewW, viewH));
-      if (sSideOpen)
+      if (side)
       {
          ActionButton::RowNext();
          DrawSide(scene, sideW);

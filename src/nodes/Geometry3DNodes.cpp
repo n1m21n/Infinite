@@ -2489,6 +2489,7 @@ Render3DNode::SceneSignature Render3DNode::BuildSceneSignature()
    sig.modelMatrix.assign(drawCount, Mat4::Identity());
    sig.instanceRev.assign(drawCount, 0);
    sig.instanceCount.assign(drawCount, 0);
+   sig.rayHide.assign(drawCount, 0);
    sig.instanceGroupMatrix.assign(drawCount, Mat4::Identity());
 
    for (int i = 0; i < (int)drawCount; i++)
@@ -2505,6 +2506,7 @@ Render3DNode::SceneSignature Render3DNode::BuildSceneSignature()
       sig.curveRev[i] = source->CurveStamp();
       sig.surfaceTexRev[i] = source->SurfaceTextureRevision();
       sig.material[i] = source->GetMaterial();
+      sig.rayHide[i] = source->RayHide() | (source->CastsShadow() ? 0 : 1);
       sig.mapping[i] = source->GetMappingTransform();
       sig.modelMatrix[i] = source->GetModelMatrix();
       // A Transform over GPU points moves them by pointMatrix, not by a new

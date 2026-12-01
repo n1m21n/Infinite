@@ -814,6 +814,15 @@ namespace app
       Ui::DrawParam(n, RigidBodyParamsRow::Toggle<&RigidBodyNode::wallsEnabled>("walls"));
       if (n->wallsEnabled)
          Ui::DrawParam(n, RigidBodyParamsRow::Slider<&RigidBodyNode::wallSize>("wall distance", params::RigidBody::wall_size_lo, params::RigidBody::wall_size_hi));
+
+      NodeSeparator("time");
+      Ui::DrawParam(n, RigidBodyParamsRow::Toggle<&RigidBodyNode::useRange>("range"));
+      if (n->useRange)
+      {
+         Ui::DrawParam(n, RigidBodyParamsRow::Slider<&RigidBodyNode::simStart>("start", params::RigidBody::sim_time_lo, params::RigidBody::sim_time_hi));
+         Ui::DrawParam(n, RigidBodyParamsRow::Slider<&RigidBodyNode::simEnd>("end", params::RigidBody::sim_time_lo, params::RigidBody::sim_time_hi));
+      }
+      Ui::DrawParam(n, RigidBodyParamsRow::Toggle<&RigidBodyNode::useCache>("cache"));
    }
 
 

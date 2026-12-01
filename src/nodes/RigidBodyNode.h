@@ -108,6 +108,14 @@ public:
    float kickTime = 0.0f;
    float kickX = 0.0f, kickY = 0.0f, kickZ = 0.0f;
 
+   // Simulation window on the transport clock, in seconds: before "start" the
+   // bodies rest, after "end" they hold their last pose.
+   bool useRange = false;
+   float simStart = 0.0f, simEnd = 10.0f;
+   // Snapshots every quarter second so scrubbing back resumes from the
+   // nearest one instead of restarting at the playhead.
+   bool useCache = true;
+
    void VisitParams(ParamVisitor& v) override
    {
       v.Int("collider", collider); v.Float("mass", mass);
@@ -120,6 +128,8 @@ public:
       v.Float("spinX", spinX); v.Float("spinY", spinY); v.Float("spinZ", spinZ);
       v.Float("kickTime", kickTime);
       v.Float("kickX", kickX); v.Float("kickY", kickY); v.Float("kickZ", kickZ);
+      v.Bool("useRange", useRange); v.Float("simStart", simStart); v.Float("simEnd", simEnd);
+      v.Bool("useCache", useCache);
    }
 
    // Solver types; public only so the .cpp's helpers can name them.
@@ -144,6 +154,20 @@ public:
 private:
    void RebuildFromInput();
    void Step(float dt);
+   void WriteMesh();
+   void Advance(float dt);
+   bool RestoreBefore(double seconds);
+
+   struct BodyState { Vec3 pos, vel, spin; Quat rot; };
+   struct Snapshot
+   {
+      double seconds = 0.0;      // transport time the snapshot was taken at
+      float elapsed = 0.0f, accumulator = 0.0f;
+      bool kickDone = false;
+      std::vector<BodyState> bodies;
+      std::unordered_map<unsigned long long, Vec3> warm;
+   };
+   std::vector<Snapshot> mSnapshots;
 
    std::string mCookWarning;
    Mesh mMesh;

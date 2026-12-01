@@ -73,7 +73,7 @@ bool Render3DNode::PtSameGeometry(const SceneSignature& a, const SceneSignature&
    {
       if (a.hasGeom[i] != b.hasGeom[i] || a.meshRev[i] != b.meshRev[i] || a.cloudRev[i] != b.cloudRev[i] ||
           a.curveRev[i] != b.curveRev[i] || a.instanceRev[i] != b.instanceRev[i] ||
-          a.instanceCount[i] != b.instanceCount[i])
+          a.instanceCount[i] != b.instanceCount[i] || a.rayHide[i] != b.rayHide[i])
          return false;
       if (!a.hasGeom[i])
          continue;
@@ -156,6 +156,7 @@ void Render3DNode::UploadPtScene(Render3DPathTrace& pt)
       const int mat = (int)materials.size();
       meshes.push_back(mesh);
       materials.push_back(PtMaterialWithMaps(source, mesh));
+      materials.back().rayHide = source->RayHide() | (source->CastsShadow() ? 0 : 1);
       Bvh::Instance inst;
       inst.blasIndex = blas;
       inst.materialId = mat;

@@ -15,6 +15,9 @@ namespace
    // 120 Hz, the same step as Cloth and Particle System.
    const float kFixedStep = 1.0f / 120.0f;
    const float kMaxCatchUp = 0.25f;
+   const double kSnapshotEvery = 0.25;
+   const size_t kMaxSnapshots = 4800;   // 20 minutes of quarter seconds
+   const double kMaxRestartCatchUp = 30.0;
    const size_t kMaxBodies = 256;
 
    using Vec3 = RigidBodyNode::Vec3;
@@ -546,6 +549,7 @@ void RigidBodyNode::Reset()
    mElapsed = 0.0f;
    mLastBeats = -1.0;
    mKickDone = false;
+   mSnapshots.clear();
    mRevision = NextMeshRevision();
 }
 
@@ -847,25 +851,67 @@ void RigidBodyNode::CookIfNeeded(int frameId)
 
    const double beats = Transport::Instance().Beats();
    const float bpm = std::max(1.0f, Transport::Instance().Tempo());
+   const double toSeconds = 60.0 / (double)bpm;
+   const double now = beats * toSeconds;
+   const double lo = useRange ? (double)simStart : -1e30;
+   const double hi = useRange ? (double)std::max(simStart, simEnd) : 1e30;
 
    if (mLastBeats < 0.0 || beats < mLastBeats)
    {
+      // Scrubbed back: resume from the nearest snapshot at or before the
+      // playhead, else start over from the rest pose.
+      const double target = std::min(now, hi);
+      if (useCache && RestoreBefore(target))
+      {
+         const double from = mSnapshots.back().seconds;
+         mLastBeats = beats;
+         Advance((float)(target - from));
+         WriteMesh();
+         return;
+      }
       const double keep = beats;
       Reset();
       mLastBeats = keep;
+      if (useRange && now > lo)
+      {
+         Advance((float)std::min(target - lo, kMaxRestartCatchUp));
+         WriteMesh();
+      }
       return;
    }
 
-   const double deltaBeats = beats - mLastBeats;
+   const double prev = mLastBeats * toSeconds;
    mLastBeats = beats;
-   float dt = (float)(deltaBeats * 60.0 / (double)bpm);
+   // Only the part of this frame inside the window is simulated.
+   const double a = std::max(prev, lo), b = std::min(now, hi);
+   float dt = (float)(b - a);
    if (dt <= 0.0f)
       return;
    dt = std::min(dt, kMaxCatchUp);
+   Advance(dt);
+   if (useCache && (mSnapshots.empty() || b - mSnapshots.back().seconds >= kSnapshotEvery) && mSnapshots.size() < kMaxSnapshots)
+   {
+      Snapshot snap;
+      snap.seconds = b;
+      snap.elapsed = mElapsed;
+      snap.accumulator = mAccumulator;
+      snap.kickDone = mKickDone;
+      snap.warm = mWarm;
+      snap.bodies.reserve(mBodies.size());
+      for (const Body& body : mBodies)
+         snap.bodies.push_back({body.pos, body.vel, body.spin, body.rot});
+      mSnapshots.push_back(std::move(snap));
+   }
+   WriteMesh();
+}
 
+void RigidBodyNode::Advance(float dt)
+{
+   // Fixed steps; a long catch-up (a restore far from its snapshot) is
+   // bounded by the snapshot spacing, so it stays a few dozen steps.
    mAccumulator += dt;
+   const int maxSteps = (int)(std::max(dt, kMaxCatchUp) / kFixedStep) + 1;
    int steps = 0;
-   const int maxSteps = (int)(kMaxCatchUp / kFixedStep) + 1;
    while (mAccumulator >= kFixedStep && steps < maxSteps)
    {
       Step(kFixedStep);
@@ -873,9 +919,31 @@ void RigidBodyNode::CookIfNeeded(int frameId)
       mAccumulator -= kFixedStep;
       steps++;
    }
-   if (steps == 0)
-      return;
+}
 
+bool RigidBodyNode::RestoreBefore(double seconds)
+{
+   while (!mSnapshots.empty() && mSnapshots.back().seconds > seconds)
+      mSnapshots.pop_back();
+   if (mSnapshots.empty() || mSnapshots.back().bodies.size() != mBodies.size())
+      return false;
+   const Snapshot& snap = mSnapshots.back();
+   for (size_t i = 0; i < mBodies.size(); i++)
+   {
+      mBodies[i].pos = snap.bodies[i].pos;
+      mBodies[i].vel = snap.bodies[i].vel;
+      mBodies[i].spin = snap.bodies[i].spin;
+      mBodies[i].rot = snap.bodies[i].rot;
+   }
+   mWarm = snap.warm;
+   mElapsed = snap.elapsed;
+   mAccumulator = snap.accumulator;
+   mKickDone = snap.kickDone;
+   return true;
+}
+
+void RigidBodyNode::WriteMesh()
+{
    for (const Body& b : mBodies)
    {
       const Mat3 r = ToMat(b.rot);

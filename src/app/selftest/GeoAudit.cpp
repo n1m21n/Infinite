@@ -2180,6 +2180,45 @@ namespace
             f.Flag("RIGID", "free fall", "drop differs from g t^2 / 2, %", (fell / want - 1.0) * 100.0);
       }
 
+      // Simulation range: with start at 0.25 s, half a second of transport drops only the last 0.25 s.
+      {
+         KindProbe src; src.mesh = cubeMesh;
+         RigidBodyNode r;
+         r.input = &src;
+         r.groundEnabled = false;
+         r.linearDamping = 0.0f;
+         r.useRange = true;
+         r.simStart = 0.25f;
+         r.simEnd = 10.0f;
+         run({ &r }, 4, 0.25);
+         double lo, hi; bounds(r.GetMesh(), lo, hi);
+         const double fell = cLo - lo;
+         const double want = 0.5 * 9.8 * 0.0625;
+         printf("GEOAUDIT RIGID  range from 0.25 s: dropped %.4f | want %.4f\n", fell, want);
+         if (std::fabs(fell / want - 1.0) > 0.08)
+            f.Flag("RIGID", "range", "drop after the start differs, %", (fell / want - 1.0) * 100.0);
+      }
+
+      // Cache: scrubbing back to 0.5 s after running to 1 s gives the pose a straight run to 0.5 s gives.
+      {
+         KindProbe src; src.mesh = cubeMesh;
+         RigidBodyNode straight, scrub;
+         straight.input = &src;
+         scrub.input = &src;
+         run({ &straight }, 4, 0.25);
+         run({ &scrub }, 8, 0.25);
+         tr.SeekBeats(1.0);
+         scrub.CookIfNeeded(gFrame++);
+         double diff = 0.0;
+         const Mesh& a = straight.GetMesh();
+         const Mesh& b = scrub.GetMesh();
+         for (size_t i = 0; i < a.vertices.size() && i < b.vertices.size(); i++)
+            diff = std::max(diff, (double)std::fabs(a.vertices[i].py - b.vertices[i].py));
+         printf("GEOAUDIT RIGID  cache scrub to 0.5 s: max difference %.6f\n", diff);
+         if (diff > 1e-4)
+            f.Flag("RIGID", "cache", "scrubbed pose differs from a straight run", diff);
+      }
+
       // Rest on the ground: lands flat, ends at the ground height, stops moving, same shape.
       for (int kind = 0; kind < 3; kind++)
       {

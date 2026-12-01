@@ -39,6 +39,7 @@ public:
       float opacity = 1.0f;           // a hit passes through with chance 1 - alpha, as raster blends
       float alphaCutoff = 0.0f;       // alpha under this always passes, as raster discards
       int textureAlpha = 0;           // 1: the albedo map's alpha multiplies opacity
+      int rayHide = 0;                // 1 no shadow, 2 hidden from diffuse, 4 glossy, 8 transmission bounces
 
       // Texture maps (GL handles, 0 none), read the way Render 3D reads them: albedo and emission
       // are sRGB and multiply their colours, the rest multiply their values by the red channel.

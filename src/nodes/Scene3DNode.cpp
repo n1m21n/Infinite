@@ -181,6 +181,15 @@ public:
    int PassIndex() const override { return passIndex; }
    void ObjectColor(float c[3]) const override { std::copy(color, color + 3, c); }
    bool CastsShadow() const override { return casts; }
+   int RayHide() const override { return rayHide; }
+   void SetRayHide(int bits)
+   {
+      rayHide = bits;
+      for (auto& c : children)
+         if (c)
+            c->SetRayHide(bits);
+   }
+   int rayHide = 0;
    Mat4 GetInstanceGroupMatrix() const override { return Mat4::Multiply(place, src->GetInstanceGroupMatrix()); }
    const std::vector<unsigned char>* InstanceSelection() const override { return src->InstanceSelection(); }
    unsigned long long InstanceSelectionRevision() const override { return src->InstanceSelectionRevision(); }
@@ -656,6 +665,8 @@ void Scene3DNode::Serialize()
          o << "shadowoff " << it.id << "\n";
       if (!it.surfacePick)
          o << "nosurface " << it.id << "\n";
+      if (!it.rayDiffuse || !it.rayGlossy || !it.rayTrans)
+         o << "rayhide " << it.id << " " << (it.rayDiffuse ? 0 : 1) << " " << (it.rayGlossy ? 0 : 1) << " " << (it.rayTrans ? 0 : 1) << "\n";
       if (it.pictureLit)
          o << "picturelit " << it.id << "\n";
       if (it.passIndex != 0)
@@ -808,6 +819,14 @@ void Scene3DNode::Parse()
             it->pictureLit = true;
          else if (key == "nosurface")
             it->surfacePick = false;
+         else if (key == "rayhide")
+         {
+            int d = 0, g = 0, t = 0;
+            l >> d >> g >> t;
+            it->rayDiffuse = d == 0;
+            it->rayGlossy = g == 0;
+            it->rayTrans = t == 0;
+         }
          else if (key == "ocolor")
             l >> it->color[0] >> it->color[1] >> it->color[2];
          else if (key == "lookx")
@@ -1273,6 +1292,7 @@ void Scene3DNode::Sync(int frameId)
       if (!placed)
          placed = std::make_unique<Placed>();
       placed->Update(source, Placement(it), mask, it.passIndex, it.color, it.castShadow, smask);
+      placed->SetRayHide((it.rayDiffuse ? 0 : 2) | (it.rayGlossy ? 0 : 4) | (it.rayTrans ? 0 : 8));
       mRoot->draws.push_back(placed.get());
       if (it.render)
          mOutRoot->draws.push_back(placed.get());

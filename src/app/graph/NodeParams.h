@@ -664,6 +664,8 @@ namespace params
    // Rigid Bodies (REGISTER_NODE RigidBodyNode)
    namespace RigidBody
    {
+      constexpr float sim_time_lo = 0.0f;
+      constexpr float sim_time_hi = 600.0f;
       constexpr float mass_lo = 0.05f;
       constexpr float mass_hi = 20.0f;
       constexpr float linear_damping_hi = 2.0f;

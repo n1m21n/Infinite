@@ -397,7 +397,9 @@ namespace
       "                            dot(m2.xyz, worldD));\n"
       "         int blasNodeBase = floatBitsToInt(meta.x);\n"
       "         int blasTriBase = floatBitsToInt(meta.y);\n"
-      "         if (occludedBlas(localO, localD, tMin, tMax, blasNodeBase, blasTriBase))\n"
+      "         int occMat = floatBitsToInt(meta.z);\n"
+      "         bool noShadow = occMat >= 0 && (int(texelFetch(uMaterials, occMat * 24 + 10).w) & 1) != 0;\n"
+      "         if (!noShadow && occludedBlas(localO, localD, tMin, tMax, blasNodeBase, blasTriBase))\n"
       "            return true;\n"
       "         if (top == 0) break;\n"
       "         cur = stack[--top];\n"
@@ -659,6 +661,7 @@ namespace
       "\n"
       "   int maxB = clamp(uMaxBounces, 1, 16);\n"
       "   int passes = 0;\n"
+      "   int rayKind = 0;   // what made this ray: 0 camera, 1 diffuse, 2 glossy, 3 transmission\n"
       "   for (int bounce = 0; bounce < maxB; bounce++) {\n"
       "      HitInfo hit = traceClosest(rayOrigin, rayDir, 1e-4, 1e30);\n"
       "\n"
@@ -721,6 +724,13 @@ namespace
       "         N = Ng;\n"
       "\n"
       "      int mb = hit.matId * 24;\n"
+      // Ray visibility: a bounce of a kind the item hides from passes straight through it.
+      "      if (rayKind > 0 && passes < 16 && ((int(texelFetch(uMaterials, mb + 10).w) >> rayKind) & 1) != 0) {\n"
+      "         passes++;\n"
+      "         rayOrigin = hit.t * rayDir + rayOrigin;\n"
+      "         bounce--;\n"
+      "         continue;\n"
+      "      }\n"
       "      vec4 mt0 = texelFetch(uMaterials, mb + 0);\n"
       "      vec4 mt1 = texelFetch(uMaterials, mb + 1);\n"
       "      vec4 mt2 = texelFetch(uMaterials, mb + 2);\n"
@@ -976,10 +986,12 @@ namespace
       "            break;\n"
       "         float eta = entering ? 1.0 / s.ior : s.ior;\n"
       "         if (rand(rng) < fresnelDielectric(cosI, eta)) {\n"
+      "            rayKind = 2;\n"
       "            L = reflect(-V, Hm);\n"
       "            if (dot(Ng, L) <= 0.0)\n"
       "               break;\n"
       "         } else {\n"
+      "            rayKind = 3;\n"
       "            L = refract(-V, Hm, eta);\n"
       "            if (dot(Ng, L) >= 0.0)\n"
       "               break;\n"
@@ -994,6 +1006,7 @@ namespace
       "         float alpha = max(0.002, s.rough * s.rough);\n"
       "         vec3 p = lobeProbs(s, max(dot(N, V), 1e-4));\n"
       "         float pick = rand(rng);\n"
+      "         rayKind = (pick >= p.x && pick < p.x + p.y) ? 1 : 2;\n"
       "         if (pick < p.x)\n"
       "            L = reflect(-V, sampleGGX(uBsdf, N, alpha));\n"
       "         else if (pick < p.x + p.y)\n"
@@ -1592,7 +1605,7 @@ bool Render3DPathTrace::UploadScene(const std::vector<Mesh>& meshes,
                             m.mapRotate[0], m.mapRotate[1], m.mapRotate[2], m.alphaCutoff,
                             m.mapTranslate[0], m.mapTranslate[1], m.mapTranslate[2], (float)m.textureAlpha,
                             m.objLo[0], m.objLo[1], m.objLo[2], (float)m.fieldProgram,
-                            m.objHi[0], m.objHi[1], m.objHi[2], 0.0f };
+                            m.objHi[0], m.objHi[1], m.objHi[2], (float)m.rayHide };
       float* dst = &matTexels[i * kMatFloats];
       std::memcpy(dst, t, sizeof(t));
       std::memcpy(dst + 44, &rects[i * PtMaterial::kMapSlots * 4], PtMaterial::kMapSlots * 4 * sizeof(float));

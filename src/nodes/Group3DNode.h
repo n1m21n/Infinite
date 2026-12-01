@@ -61,6 +61,7 @@ public:
    int PassIndex() const override { return src->PassIndex(); }
    void ObjectColor(float c[3]) const override { src->ObjectColor(c); }
    bool CastsShadow() const override { return src->CastsShadow(); }
+   int RayHide() const override { return src->RayHide(); }
    Mat4 GetInstanceGroupMatrix() const override { return Mat4::Multiply(place, src->GetInstanceGroupMatrix()); }
    const std::vector<unsigned char>* InstanceSelection() const override { return src->InstanceSelection(); }
    unsigned long long InstanceSelectionRevision() const override { return src->InstanceSelectionRevision(); }

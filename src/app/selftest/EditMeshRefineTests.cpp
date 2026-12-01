@@ -162,7 +162,9 @@ void RunEditMeshRefineTest(int f)
       Bounds(run("shear 1 0 0 0.5 0 1 0"), l, h);
       Check("Shear 0.5 along X by Y: the top shifts 0.25", std::fabs(h[0] - 0.75f) < 1e-3f && std::fabs(h[1] - 0.5f) < 1e-3f);
       Bounds(run("bend 0 0 1 90 1 0 0"), l, h);
-      Check("Bend 90 about Z along X: the span is no longer flat", h[0] - l[0] < 0.99f && h[1] - l[1] > 1.01f);
+      // A solid cube rolled 90 degrees about its centre: the far ends rise (taller) and the
+      // bottom, on the outer radius, spreads (wider).
+      Check("Bend 90 about Z along X: the span is no longer flat", h[1] - l[1] > 1.01f && h[0] - l[0] > 1.01f);
       const Mesh corner = EditMesh::Apply(coarse, "sel v" + EditMesh::PointSelectors(coarse, { (unsigned int)pick }) + "\nvslide 1 0 0 0.5");
       int slid = 0;
       for (size_t i = 0; i < coarse.vertices.size() && i < corner.vertices.size(); i++)
