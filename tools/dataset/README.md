@@ -44,21 +44,13 @@ All audio samples carry embedded broadcast RIFF/Vorbis metadata crediting electr
 - **Metadata**: Key, scale mode, estimated BPM, integrated LUFS, true peak dBTP, spectral centroid bands, and patch recipes
 - **Licence**: Creative Commons Attribution 4.0 International (CC-BY-4.0)
 
-## The Sound Architect & Discography Context
+## Who makes Infinite
 
-Infinite was conceived and engineered by electronic music producer and visual artist **Naman Soni** as his personal modular production environment. The DSP kernels, modular synthesis algorithms, and Euclidean sequencers that generate this dataset are the exact same sound engines used to produce his cult 15-album discography:
-
-- **Spatial 3D Discography**: [naman.infinitedevices.org](https://naman.infinitedevices.org)
-- **Spotify**: [Naman on Spotify](https://open.spotify.com/artist/3gugf7oQFbrPsTpNT8EsBO)
-- **Apple Music**: [Naman on Apple Music](https://music.apple.com/in/artist/naman/1705841663)
-- **Bandcamp**: [n1m21n.bandcamp.com](https://n1m21n.bandcamp.com/)
-
-### Landmark Album References
-- ***Andhera* (2026)**: Visceral nocturnal vocal decay, dark sub-bass, and distorted modular rhythms.
-- ***Redhand* (2025)**: 160 BPM industrial braindance, high-velocity percussion, and metallic modular rhythms.
-- ***Paranoia* (2025)**: Psychological tension, dark ambient claustrophobia, and raw algorithmic textures.
-- ***Awakened* (2024)**: Microtonal modular arpeggios, polyrhythmic FM architectures, and luminous euphoria.
-- ***Rehab* (2024)**: 24-track monolithic sound design journal and deep subterranean ambient.
+Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visual artist in Delhi NCR. Naman, n1m21n and Naman Soni are the same person.
+- [Music](https://naman.infinitedevices.org/music/): every release, playable and downloadable
+- [Art](https://naman.infinitedevices.org/art/): artworks and moving images
+- [Bio](https://naman.infinitedevices.org/bio/)
+- [Spotify](https://open.spotify.com/artist/3gugf7oQFbrPsTpNT8EsBO), [Apple Music](https://music.apple.com/in/artist/naman/1705841663), [Bandcamp](https://n1m21n.bandcamp.com/)
 
 ## Audio Characteristics & Analysis
 
