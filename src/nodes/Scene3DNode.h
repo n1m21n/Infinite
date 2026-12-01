@@ -207,6 +207,9 @@ public:
       bool outlineSel = true;       // the selection's own outline (box) in the view
       float dither = 0.0f, filterSize = 0.0f, gamma = 1.0f;   // the picture's finish
       int look = 0;                 // 0 none, 1 soft contrast, 2 medium, 3 strong, 4 faded
+      // White balance (Blender's Colour Management): the light's colour temperature and green-magenta tint are neutralised.
+      bool wbOn = false;
+      float wbTemp = 6500.0f, wbTint = 10.0f;   // 6500 K, tint 10: daylight, no change
       bool xray = false;            // Solid: surfaces half see-through, hidden edges show (Alt+Z)
       bool wireOver = false;        // the edges drawn over shaded surfaces
       // An environment world still lights the scene, but this colour is what is seen behind it.
@@ -237,6 +240,10 @@ public:
    static std::function<INode*(uint64_t)> ResolveUid;
 
    static Mat4 Placement(const Item& item);
+   // White balance gains for a light of `kelvin` with a green-magenta `tint` (Blender's range, -150..150).
+   static void WhiteBalanceGains(float kelvin, float tint, float out[3]);
+   // The temperature and tint whose balance turns `white` white (Blender's white point).
+   static void WhiteBalanceFromPoint(const float white[3], float& kelvin, float& tint);
    // Sets the item's rotation so its whole turn, delta included, is `r` (rows of a rotation).
    static void SetTurn(Item& item, const float r[3][3]);
    // Moves the main transform into the delta and resets the main one (Blender's "Transforms to

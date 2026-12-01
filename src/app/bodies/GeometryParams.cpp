@@ -2385,6 +2385,7 @@ namespace app
       const GeometryOpParamsRow kGeometryOpParamsRows9[] = {
          GeometryOpParamsRow::Toggle<&GeometryOpNode::flatShade>("flat shade"),
          GeometryOpParamsRow::Toggle<&GeometryOpNode::flipNormals>("flip"),
+         GeometryOpParamsRow::Slider<&GeometryOpNode::shadeAngle>("by angle", 0.0f, params::geometry_params::shade_angle_hi).Fmt("%.0f\xC2\xB0"),
       };
       const GeometryOpParamsRow kGeometryOpParamsRows10[] = {
          GeometryOpParamsRow::Slider<&GeometryOpNode::amount>("amount", params::geometry_params::amount_2_lo, params::geometry_params::amount_2_hi),

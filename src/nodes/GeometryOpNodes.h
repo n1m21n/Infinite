@@ -240,6 +240,9 @@ public:
    bool keepOriginal = true;
    float inset = 0.0f;
    bool flatShade = false, flipNormals = false;
+   // Normals only: above 0 (and not flat), faces meeting within this many
+   // degrees shade smooth and sharper edges stay hard (Smooth by Angle).
+   float shadeAngle = 0.0f;
    float seed = 0.0f;
    int axis = 1;
    // Explode only: 0 = Faces (push each triangle along its own normal - the
@@ -339,6 +342,7 @@ public:
       v.Int("levels", levels); v.Float("smooth", smooth);
       v.Float("thickness", thickness); v.Bool("keepOriginal", keepOriginal);
       v.Float("inset", inset); v.Bool("flat", flatShade); v.Bool("flip", flipNormals);
+      v.Float("shadeAngle", shadeAngle);
       v.Float("seed", seed); v.Int("axis", axis);
       v.Int("explodeBy", explodeBy);
       v.Int("iterations", iterations); v.Float("mirrorOffset", mirrorOffset);
@@ -388,6 +392,7 @@ private:
       // spin == 0 still compare equal regardless of when each ran.
       float spinBeats = 0;
       bool radial = false, keep = false, flat = false, flip = false;
+      float shadeAngle = 0;
       bool selectionOnly = false;
       int iter = 0, screwSteps = 0;
       float mirrorOffset = 0, turns = 0, rise = 0, radiusOffset = 0;
@@ -424,7 +429,7 @@ private:
                 explodeBy == o.explodeBy &&
                 a == o.a && ox == o.ox && oy == o.oy && oz == o.oz && rs == o.rs &&
                 ss == o.ss && rad == o.rad && sm == o.sm && th == o.th && ins == o.ins &&
-                sd == o.sd && radial == o.radial && keep == o.keep && flat == o.flat &&
+                sd == o.sd && radial == o.radial && keep == o.keep && flat == o.flat && shadeAngle == o.shadeAngle &&
                 selectionOnly == o.selectionOnly &&
                 flip == o.flip && iter == o.iter && screwSteps == o.screwSteps &&
                 mirrorOffset == o.mirrorOffset && turns == o.turns && rise == o.rise &&

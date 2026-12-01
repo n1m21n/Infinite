@@ -189,6 +189,7 @@ GeometryOpNode::Signature GeometryOpNode::CurrentSignature() const
    // be live the first time this signature matched.
    s.spinBeats = (spin != 0.0f) ? (float)Transport::Instance().Beats() : 0.0f;
    s.radial = radial; s.keep = keepOriginal; s.flat = flatShade; s.flip = flipNormals;
+   s.shadeAngle = shadeAngle;
    s.selectionOnly = selectionOnly;
    s.selectMode = selectMode;
    s.selectA = selectA; s.selectB = selectB; s.selectC = selectC;
@@ -337,7 +338,8 @@ const Mesh& GeometryOpNode::GetMesh()
          mCache = restricted([&](const Mesh& m) { return MeshOps::Triangulate(m, amount * 0.05f); });
          break;
       case kNormals:
-         mCache = restricted([&](const Mesh& m) { return MeshOps::RecalculateNormals(m, flatShade, flipNormals); });
+         mCache = restricted([&](const Mesh& m) { return !flatShade && shadeAngle > 0.0f ? MeshOps::SmoothByAngle(m, shadeAngle, flipNormals)
+                                                                                      : MeshOps::RecalculateNormals(m, flatShade, flipNormals); });
          break;
       case kExplode:
          mCache = restricted([&](const Mesh& m) { return MeshOps::Explode(m, amount * 0.3f, seed, explodeBy != 0); });

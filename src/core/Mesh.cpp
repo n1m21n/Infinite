@@ -2411,6 +2411,65 @@ namespace MeshOps
       return out;
    }
 
+   // Blender's Shade Smooth by Angle: each corner averages the normals of the
+   // faces around its point that meet its own face within `angleDeg`, so edges
+   // sharper than that stay hard. Corners are unshared, as in flat shading.
+   Mesh SmoothByAngle(const Mesh& in, float angleDeg, bool flip)
+   {
+      const size_t tris = in.indices.size() / 3;
+      if (tris == 0)
+         return RecalculateNormals(in, false, flip);
+      const std::vector<unsigned int> weld = BuildWeldMap(in);
+      std::vector<float> fn(tris * 3, 0.0f);   // area-weighted
+      std::vector<float> fu(tris * 3, 0.0f);   // unit
+      std::vector<std::vector<unsigned int>> around(in.vertices.size());
+      for (size_t t = 0; t < tris; t++)
+      {
+         const Vertex& a = in.vertices[in.indices[t * 3]];
+         const Vertex& b = in.vertices[in.indices[t * 3 + 1]];
+         const Vertex& c = in.vertices[in.indices[t * 3 + 2]];
+         const float ux = b.px - a.px, uy = b.py - a.py, uz = b.pz - a.pz;
+         const float vx = c.px - a.px, vy = c.py - a.py, vz = c.pz - a.pz;
+         const float nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+         const float len = std::sqrt(nx*nx + ny*ny + nz*nz);
+         fn[t * 3] = nx; fn[t * 3 + 1] = ny; fn[t * 3 + 2] = nz;
+         if (len > 1e-12f) { fu[t * 3] = nx / len; fu[t * 3 + 1] = ny / len; fu[t * 3 + 2] = nz / len; }
+         for (int k = 0; k < 3; k++)
+            around[weld[in.indices[t * 3 + k]]].push_back((unsigned int)t);
+      }
+      const float cosLimit = std::cos(angleDeg * 3.14159265f / 180.0f) - 1e-5f;
+      Mesh out;
+      out.vertices.reserve(in.indices.size());
+      out.indices.reserve(in.indices.size());
+      std::vector<unsigned int> mapping;
+      mapping.reserve(in.indices.size());
+      for (size_t t = 0; t < tris; t++)
+      {
+         const int order[3] = { 0, flip ? 2 : 1, flip ? 1 : 2 };
+         for (int k : order)
+         {
+            const unsigned int src = in.indices[t * 3 + k];
+            float nx = 0, ny = 0, nz = 0;
+            for (unsigned int o : around[weld[src]])
+            {
+               const float d = fu[t * 3] * fu[o * 3] + fu[t * 3 + 1] * fu[o * 3 + 1] + fu[t * 3 + 2] * fu[o * 3 + 2];
+               if (o == t || d >= cosLimit) { nx += fn[o * 3]; ny += fn[o * 3 + 1]; nz += fn[o * 3 + 2]; }
+            }
+            const float len = std::sqrt(nx*nx + ny*ny + nz*nz);
+            if (len > 1e-12f) { nx /= len; ny /= len; nz /= len; }
+            else { nx = in.vertices[src].nx; ny = in.vertices[src].ny; nz = in.vertices[src].nz; }
+            if (flip) { nx = -nx; ny = -ny; nz = -nz; }
+            Vertex v = in.vertices[src];
+            v.nx = nx; v.ny = ny; v.nz = nz;
+            out.vertices.push_back(v);
+            out.indices.push_back((unsigned int)out.vertices.size() - 1);
+            mapping.push_back(src);
+         }
+      }
+      out.vertexColor = RemapVertexColor(in.vertexColor, mapping, out.vertices.size());
+      return out;
+   }
+
    Mesh Solidify(const Mesh& in, float thickness, bool keepOriginal)
    {
       Mesh out;

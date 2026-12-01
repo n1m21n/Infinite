@@ -93,6 +93,7 @@ namespace
       f(s.audCodec); f(s.audBitrate); f(s.audChannels); f(s.audRate); f(s.audVolume);
       f(s.imgFormat); f(s.imgColor); f(s.imgDepth); f(s.imgQuality); f(s.imgCompress); f(s.imgExr); f(s.imgTiff);
       f(s.imgOverride); f(s.imgSpace); f(s.fileExt);
+      f(s.wbOn); f(s.wbTemp); f(s.wbTint);
    }
 
    void Normalize(float v[3])
@@ -1454,11 +1455,56 @@ unsigned int Scene3DNode::Border(unsigned int sceneTex, int w, int h)
    return mBorderFbo.tex;
 }
 
+// The gains that make a light of `kelvin` (and a green-magenta `tint`) read as white:
+// the white point's colour against D65's, on the display-encoded picture.
+void Scene3DNode::WhiteBalanceGains(float kelvin, float tint, float out[3])
+{
+   // Blackbody colour in sRGB (Tanner Helland's fit), 0..1.
+   auto body = [](float k, float rgb[3])
+   {
+      const float t = std::clamp(k, 1000.0f, 40000.0f) / 100.0f;
+      rgb[0] = t <= 66.0f ? 1.0f : std::clamp(1.292936186f * std::pow(t - 60.0f, -0.1332047592f), 0.0f, 1.0f);
+      rgb[1] = t <= 66.0f ? std::clamp(0.3900815788f * std::log(t) - 0.6318414438f, 0.0f, 1.0f)
+                          : std::clamp(1.129890861f * std::pow(t - 60.0f, -0.0755148492f), 0.0f, 1.0f);
+      rgb[2] = t >= 66.0f ? 1.0f : t <= 19.0f ? 0.0f : std::clamp(0.5432067891f * std::log(t - 10.0f) - 1.19625409f, 0.0f, 1.0f);
+   };
+   float ref[3], src[3];
+   body(6500.0f, ref);
+   body(kelvin, src);
+   for (int k = 0; k < 3; k++)
+      out[k] = ref[k] / std::max(src[k], 0.02f);
+   // Blender's neutral daylight sits at tint 10; more tint takes green out of the picture.
+   out[1] *= std::exp2(-(tint - 10.0f) / 150.0f);
+   const float luma = 0.2126f * out[0] + 0.7152f * out[1] + 0.0722f * out[2];
+   for (int k = 0; k < 3; k++)
+      out[k] /= std::max(luma, 1e-4f);
+}
+
+void Scene3DNode::WhiteBalanceFromPoint(const float white[3], float& kelvin, float& tint)
+{
+   // gains * white is grey: red against blue picks the temperature, then green picks the tint.
+   const float want = std::log(std::max(white[2], 1e-4f) / std::max(white[0], 1e-4f));
+   float best = 1e30f;
+   for (int i = 0; i <= 600; i++)
+   {
+      const float k = 1800.0f * std::pow(100000.0f / 1800.0f, (float)i / 600.0f);
+      float g[3];
+      WhiteBalanceGains(k, 10.0f, g);
+      const float err = std::fabs(std::log(g[0] / g[2]) - want);
+      if (err < best) { best = err; kelvin = k; }
+   }
+   float g[3];
+   WhiteBalanceGains(kelvin, 10.0f, g);
+   // Green's gain against red's has to become white[0] / white[1].
+   const float ratio = (std::max(white[0], 1e-4f) / std::max(white[1], 1e-4f)) / (g[1] / g[0]);
+   tint = std::clamp(10.0f - 150.0f * std::log2(ratio), -150.0f, 150.0f);
+}
+
 // The picture's last touches: filter, gamma, look, dither and the burned-in stamp.
 unsigned int Scene3DNode::Finish(unsigned int sceneTex, int w, int h, int frameId)
 {
    const Settings& st = settings;
-   const bool tint = st.dither > 0.0f || st.filterSize > 0.0f || st.gamma != 1.0f || st.look != 0;
+   const bool tint = st.dither > 0.0f || st.filterSize > 0.0f || st.gamma != 1.0f || st.look != 0 || st.wbOn;
    std::string text;
    if (st.stamp)
    {
@@ -1513,6 +1559,7 @@ unsigned int Scene3DNode::Finish(unsigned int sceneTex, int w, int h, int frameI
          "uniform sampler2D uStamp;\n"
          "uniform vec2 uTexel;\n"
          "uniform float uFilter, uGamma, uDither;\n"
+         "uniform vec3 uWb;\n"
          "uniform int uLook, uStamped;\n"
          "float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }\n"
          "void main() {\n"
@@ -1525,6 +1572,7 @@ unsigned int Scene3DNode::Finish(unsigned int sceneTex, int w, int h, int frameI
          "      }\n"
          "      c = sum / 9.0;\n"
          "   }\n"
+         "   c.rgb *= uWb;\n"
          "   c.rgb = pow(max(c.rgb, vec3(0.0)), vec3(1.0 / max(uGamma, 0.05)));\n"
          "   if (uLook > 0) {\n"
          "      float k = uLook == 1 ? 0.25 : uLook == 2 ? 0.5 : uLook == 3 ? 0.8 : -0.35;\n"
@@ -1609,6 +1657,10 @@ unsigned int Scene3DNode::Finish(unsigned int sceneTex, int w, int h, int frameI
       glUniform1f(GLUtil::UniformLoc(mFinishProgram, "uGamma"), st.gamma);
       glUniform1f(GLUtil::UniformLoc(mFinishProgram, "uDither"), st.dither);
       glUniform1i(GLUtil::UniformLoc(mFinishProgram, "uLook"), st.look);
+      float wb[3] = { 1.0f, 1.0f, 1.0f };
+      if (st.wbOn)
+         WhiteBalanceGains(st.wbTemp, st.wbTint, wb);
+      glUniform3f(GLUtil::UniformLoc(mFinishProgram, "uWb"), wb[0], wb[1], wb[2]);
       glUniform1i(GLUtil::UniformLoc(mFinishProgram, "uStamped"), stamped ? 1 : 0);
    });
    return mFinishFbo.tex;
@@ -1665,6 +1717,7 @@ void Scene3DNode::CookIfNeeded(int frameId)
       // The finish changes the picture without a new render.
       unsigned long long fin = 11;
       std::vector<float> vals = { settings.dither, settings.filterSize, settings.gamma, (float)settings.look, (float)settings.stamp,
+                                  settings.wbOn ? settings.wbTemp : 0.0f, settings.wbOn ? settings.wbTint : 0.0f,
                                   settings.stampSize, (float)(settings.stampTime + 2 * settings.stampDate + 4 * settings.stampFrame +
                                   8 * settings.stampRange + 16 * settings.stampCamera + 32 * settings.stampLens +
                                   64 * settings.stampScene + 128 * settings.stampNote + 256 * settings.stampLabels + 512 * settings.stampRender),

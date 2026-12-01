@@ -547,6 +547,8 @@ namespace MeshOps
    Mesh Decimate(const Mesh& in, float ratio, bool lockBorder);
    Mesh Triangulate(const Mesh& in, float jitter);
    Mesh RecalculateNormals(const Mesh& in, bool flat, bool flip);
+   // Smooth where faces meet within angleDeg, hard edges above (Blender's Shade Smooth by Angle).
+   Mesh SmoothByAngle(const Mesh& in, float angleDeg, bool flip);
    // looseParts selects which thing "explode" means: false (default) pushes
    // each triangle outward along its own face normal, flat-shading the mesh
    // in the process (the original behaviour). true instead finds the mesh's

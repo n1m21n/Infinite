@@ -31,6 +31,7 @@
 #include "nodes/ArmatureNode.h"
 #include "nodes/EditMeshNode.h"
 #include "nodes/EnvironmentNode.h"
+#include "nodes/GeometryOpNodes.h"
 #include "nodes/ImageSourceNode.h"
 #include "nodes/OutputNode.h"
 #include "nodes/Scene3DNode.h"
@@ -213,9 +214,11 @@ namespace
    const char* const kArrowLetters[3] = { "X", "Z", "-Y" };
    const char* const kEmptyShapes[7] = { "Plain Axes", "Arrows", "Single Arrow", "Circle", "Cube", "Sphere", "Cone" };
 
+   enum BakeWhat { BakeLocation, BakeRotation, BakeScale, BakeAll, BakeRotScale, GeometryToOrigin, OriginToGeometry, OriginToCursor };
    struct Pending
    {
-      enum What { None, Camera, Light, Primitive, Empty, Picture, Hdri, PickHdri, Node, Scene, DuplicateScene, PasteScene, DeleteScene, ConvertScene, Sculpt, EditMesh } what = None;
+      enum What { None, Camera, Light, Primitive, Empty, Picture, Hdri, PickHdri, Node, Scene, DuplicateScene, PasteScene, DeleteScene, ConvertScene, Sculpt, EditMesh, Shade, Bake } what = None;
+      int shade = 0;   // Shade: 0 flat, 1 smooth, 2 smooth by angle; Bake: a BakeWhat
       int lightType = 1;
       int primShape = 0;
       int item = 0;
@@ -2362,6 +2365,16 @@ namespace
          if (MenuParts::Item(T("Location"))) ClearTransform(scene, ClearWhat::Location);
          if (MenuParts::Item(T("Rotation"))) ClearTransform(scene, ClearWhat::Rotation);
          if (MenuParts::Item(T("Scale"))) ClearTransform(scene, ClearWhat::Scale);
+         // Blender's Clear Origin: a follower sits on its target's origin (its offset in the target's space goes).
+         if (MenuParts::Item(T("Origin"), nullptr, false, SelectionFollows(scene)))
+         {
+            PushUndoCheckpoint("Clear origin in 3D View");
+            for (int id : sSel)
+               if (Item* it = scene->FindItem(id))
+                  if (it->follow != 0)
+                     std::fill(it->fpos, it->fpos + 3, 0.0f);
+            scene->Commit();
+         }
          ImGui::EndMenu();
       }
       if (MenuParts::SubMenu(T("Align"), sSel.size() > 1))
@@ -2383,6 +2396,39 @@ namespace
       if (MenuParts::Item(T("Pose Mode"), rigSelected ? "Ctrl+Tab" : nullptr, sPose.on, rigSelected || sPose.on)) TogglePose(scene);
       if (MenuParts::Item(T("Sculpt Mode"), rigSelected ? nullptr : "Ctrl+Tab", sSculpt.on, any || sSculpt.on)) ToggleSculpt(scene);
       if (MenuParts::Item(T("Edit Mode"), "Tab", sEdit.on, any || sEdit.on)) ToggleEdit(scene);
+      if (MenuParts::SubMenu(T("Apply"), any))
+      {
+         const char* const names[5] = { T("Location"), T("Rotation"), T("Scale"), T("All Transforms"), T("Rotation & Scale") };
+         for (int m = 0; m < 5; m++)
+            if (MenuParts::Item(names[m]))
+            {
+               sPending.what = Pending::Bake;
+               sPending.shade = m;
+            }
+         ImGui::EndMenu();
+      }
+      if (MenuParts::SubMenu(T("Set Origin"), any))
+      {
+         const char* const names[3] = { T("Geometry to Origin"), T("Origin to Geometry"), T("Origin to 3D Cursor") };
+         for (int m = 0; m < 3; m++)
+            if (MenuParts::Item(names[m]))
+            {
+               sPending.what = Pending::Bake;
+               sPending.shade = GeometryToOrigin + m;
+            }
+         ImGui::EndMenu();
+      }
+      if (MenuParts::SubMenu(T("Shade"), any))
+      {
+         const char* const names[3] = { T("Shade Flat"), T("Shade Smooth"), T("Shade Smooth by Angle") };
+         for (int m = 0; m < 3; m++)
+            if (MenuParts::Item(names[m]))
+            {
+               sPending.what = Pending::Shade;
+               sPending.shade = m;
+            }
+         ImGui::EndMenu();
+      }
       if (MenuParts::Item(T("Add IK to Bone"), "Shift+I", false, sPose.on && sPose.joint >= 0)) PoseIk(scene, false);
       if (MenuParts::Item(T("Clear IK"), "Alt+I", false, sPose.on)) PoseIk(scene, true);
       if (MenuParts::Item(T("Weight Paint"), "W", sPose.paint, PoseArmature(scene) != nullptr)) sPose.paint = !sPose.paint;
@@ -4015,6 +4061,149 @@ namespace
    }
 
    // A new Edit Mesh between the item's node and the view, then Edit Mode on it.
+   // Object > Shade: the item's chain ends in a Normals op (one is added after
+   // the item's node if its last node is not one already).
+   void ShadeSelected(Scene3DNode* scene, int mode)
+   {
+      PushUndoCheckpoint(mode == 0 ? "Shade Flat" : mode == 1 ? "Shade Smooth" : "Shade Smooth by Angle");
+      bool changed = false;
+      for (int id : std::vector<int>(sSel))
+      {
+         Item* item = scene->FindItem(id);
+         GraphNode* src = item != nullptr ? FindNodeByUid(item->uid) : nullptr;
+         if (src == nullptr || dynamic_cast<IGeometrySource*>(src->node.get()) == nullptr)
+            continue;
+         auto* op = dynamic_cast<GeometryOpNode*>(src->node.get());
+         if (op == nullptr || op->op != GeometryOpNode::kNormals)
+         {
+            const int srcIndex = src->index;
+            const ImVec2 at = NodePos(*src);
+            GraphNode* made = SpawnNode("Normals", "3D", at.x + 320.0f, at.y);   // can move gNodes
+            std::string error;
+            op = made != nullptr ? dynamic_cast<GeometryOpNode*>(made->node.get()) : nullptr;
+            if (op == nullptr || !ConnectNodes(srcIndex, 0, made->index, 0, error))
+               continue;
+            item->uid = made->uid;
+         }
+         op->flatShade = mode == 0;
+         op->shadeAngle = mode == 2 ? params::view3d::shade_angle : 0.0f;
+         changed = true;
+      }
+      if (changed)
+         scene->Commit();
+   }
+
+   // Object > Apply and Set Origin. The item's transform changes and a Transform
+   // node after the item's node moves the mesh back, so the picture stays put
+   // (Blender writes the change into the mesh data; here the mesh is a chain).
+
+   bool BakeIntoMesh(Scene3DNode* scene, int itemId, const Item& after)
+   {
+      Item* item = scene->FindItem(itemId);
+      GraphNode* src = item != nullptr ? FindNodeByUid(item->uid) : nullptr;
+      auto* geo = src != nullptr ? dynamic_cast<IGeometrySource*>(src->node.get()) : nullptr;
+      if (geo == nullptr)
+         return false;
+      // world = Placement * model * mesh, so the mesh takes model^-1 * after^-1 * before * model.
+      const Mat4 model = geo->GetModelMatrix();
+      const Mat4 a = Mat4::Multiply(Mat4::Inverse(model), Mat4::Multiply(Mat4::Inverse(Scene3DNode::Placement(after)),
+                                    Mat4::Multiply(Scene3DNode::Placement(*item), model)));
+      const int srcIndex = src->index;
+      const ImVec2 at = NodePos(*src);
+      GraphNode* made = SpawnNode("Transform", "3D", at.x + 320.0f, at.y);   // can move gNodes
+      auto* op = made != nullptr ? dynamic_cast<GeometryOpNode*>(made->node.get()) : nullptr;
+      std::string error;
+      if (op == nullptr || !ConnectNodes(srcIndex, 0, made->index, 0, error))
+         return false;
+      float r[3][3], sc[3];
+      for (int col = 0; col < 3; col++)
+      {
+         const float* c = &a.m[col * 4];
+         sc[col] = std::max(1e-6f, std::sqrt(c[0] * c[0] + c[1] * c[1] + c[2] * c[2]));
+         for (int row = 0; row < 3; row++)
+            r[row][col] = c[row] / sc[col];
+      }
+      const float det = r[0][0] * (r[1][1] * r[2][2] - r[1][2] * r[2][1]) - r[0][1] * (r[1][0] * r[2][2] - r[1][2] * r[2][0]) +
+                        r[0][2] * (r[1][0] * r[2][1] - r[1][1] * r[2][0]);
+      if (det < 0.0f)   // a mirror: one negative scale keeps the turn a rotation
+      {
+         sc[0] = -sc[0];
+         for (int row = 0; row < 3; row++)
+            r[row][0] = -r[row][0];
+      }
+      // The node turns X then Y then Z as R = Rx * Ry * Rz.
+      const float d = 180.0f / 3.14159265f;
+      op->rotY = std::asin(std::clamp(r[0][2], -1.0f, 1.0f)) * d;
+      op->rotX = std::atan2(-r[1][2], r[2][2]) * d;
+      op->rotZ = std::atan2(-r[0][1], r[0][0]) * d;
+      op->scaleX = sc[0]; op->scaleY = sc[1]; op->scaleZ = sc[2];
+      op->offsetX = a.m[12]; op->offsetY = a.m[13]; op->offsetZ = a.m[14];
+      item = scene->FindItem(itemId);
+      if (item == nullptr)
+         return false;
+      std::copy(after.pos, after.pos + 3, item->pos);
+      std::copy(after.rot, after.rot + 3, item->rot);
+      std::copy(after.scale, after.scale + 3, item->scale);
+      std::copy(after.dpos, after.dpos + 3, item->dpos);
+      std::copy(after.drot, after.drot + 3, item->drot);
+      std::copy(after.dscale, after.dscale + 3, item->dscale);
+      item->uid = made->uid;
+      return true;
+   }
+
+   void BakeSelected(Scene3DNode* scene, int what)
+   {
+      static const char* const kNames[] = { "Apply Location", "Apply Rotation", "Apply Scale", "Apply All Transforms",
+                                            "Apply Rotation & Scale", "Geometry to Origin", "Origin to Geometry", "Origin to 3D Cursor" };
+      PushUndoCheckpoint(kNames[what]);
+      bool changed = false;
+      for (int id : std::vector<int>(sSel))
+      {
+         const Item* it = scene->FindItem(id);
+         if (it == nullptr)
+            continue;
+         Item after = *it;
+         const bool loc = what == BakeLocation || what == BakeAll;
+         const bool rot = what == BakeRotation || what == BakeAll || what == BakeRotScale;
+         const bool scl = what == BakeScale || what == BakeAll || what == BakeRotScale;
+         for (int k = 0; k < 3; k++)
+         {
+            if (loc) { after.pos[k] = 0.0f; after.dpos[k] = 0.0f; }
+            if (rot) { after.rot[k] = 0.0f; after.drot[k] = 0.0f; }
+            if (scl) { after.scale[k] = 1.0f; after.dscale[k] = 1.0f; }
+         }
+         if (what >= GeometryToOrigin)
+         {
+            // The new origin, in the world: the geometry's centre or the cursor.
+            float target[3];
+            if (what == OriginToCursor)
+               std::copy(sSet->cursor, sSet->cursor + 3, target);
+            else
+               scene->ItemCenter(*it, target);
+            const Mat4 place = Scene3DNode::Placement(*it);
+            if (what == GeometryToOrigin)
+            {
+               // The item stays and the geometry slides by origin - target: baked as
+               // "the item moved to target", then the item goes back where it was.
+               const std::array<float, 3> was = { it->pos[0], it->pos[1], it->pos[2] };
+               for (int k = 0; k < 3; k++)
+                  after.pos[k] += target[k] - place.m[12 + k];
+               if (BakeIntoMesh(scene, id, after))
+               {
+                  std::copy(was.begin(), was.end(), scene->FindItem(id)->pos);
+                  changed = true;
+               }
+               continue;
+            }
+            for (int k = 0; k < 3; k++)
+               after.pos[k] += target[k] - place.m[12 + k];
+         }
+         changed |= BakeIntoMesh(scene, id, after);
+      }
+      if (changed)
+         scene->Commit();
+   }
+
    void AddEditMesh(Scene3DNode* scene, int itemId)
    {
       Item* item = scene->FindItem(itemId);
@@ -8049,6 +8238,22 @@ namespace
          FloatRow(T("Exposure"), &look.exposure, params::Render3D::exposure_lo, params::Render3D::exposure_hi, "%.2f");
          FloatRow(T("Gamma"), &sSet->gamma, params::view3d::gamma_lo, params::view3d::gamma_hi, "%.2f");
          ComboRow(T("Look"), &sSet->look, std::vector<std::string>{ T("None"), T("Low contrast"), T("Medium contrast"), T("High contrast"), T("Faded") });
+         BoolRow(T("White Balance"), &sSet->wbOn);
+         if (sSet->wbOn)
+         {
+            FloatRow(T("Temperature"), &sSet->wbTemp, params::view3d::wb_temp_lo, params::view3d::wb_temp_hi, "%.0f K");
+            FloatRow(T("Tint"), &sSet->wbTint, params::view3d::wb_tint_lo, params::view3d::wb_tint_hi, "%.1f");
+            // The white point is the colour the balance turns white; picking one sets temperature and tint.
+            float wb[3], white[3];
+            Scene3DNode::WhiteBalanceGains(sSet->wbTemp, sSet->wbTint, wb);
+            for (int k = 0; k < 3; k++)
+               white[k] = 1.0f / std::max(wb[k], 1e-4f);
+            const float top = std::max({ white[0], white[1], white[2] });
+            for (float& c : white)
+               c /= top;
+            if (ColorRow(T("White point"), white))
+               Scene3DNode::WhiteBalanceFromPoint(white, sSet->wbTemp, sSet->wbTint);
+         }
       });
    }
 
@@ -8902,6 +9107,10 @@ namespace
          AddSculpt(scene, todo.item);
       else if (todo.what == Pending::EditMesh)
          AddEditMesh(scene, todo.item);
+      else if (todo.what == Pending::Shade)
+         ShadeSelected(scene, todo.shade);
+      else if (todo.what == Pending::Bake)
+         BakeSelected(scene, todo.shade);
       else if (todo.what == Pending::Node)
          if (GraphNode* gn = FindNodeByUid(todo.uid))
             View3DAddNode(*gn);

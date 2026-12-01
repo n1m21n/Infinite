@@ -2615,6 +2615,7 @@ namespace params
       constexpr int bevel_segments_hi = 16;
       constexpr int bevel_segments_lo = 1;
       constexpr float bevel_angle_hi = 120.0f;
+      constexpr float shade_angle_hi = 180.0f;
       constexpr float bevel_angle_lo = 1.0f;
       constexpr float inset_width_lo = 0.001f;
       constexpr float inset_width_hi = 0.5f;
@@ -3157,6 +3158,9 @@ namespace params
 
    namespace view3d
    {
+      constexpr float shade_angle = 30.0f;   // Blender's Smooth by Angle default
+      constexpr float wb_temp_lo = 1800.0f, wb_temp_hi = 100000.0f;   // Blender's white balance range
+      constexpr float wb_tint_lo = -150.0f, wb_tint_hi = 150.0f;
       constexpr float empty_size_lo = 0.01f;
       constexpr float empty_size_hi = 10.0f;
       constexpr float audio_volume_hi = 4.0f;   // Encoding > Volume (x gain)
