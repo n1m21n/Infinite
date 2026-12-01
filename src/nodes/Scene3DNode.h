@@ -195,7 +195,10 @@ public:
       float fpsBase = 1.0f;
       bool simplify = false;
       bool stamp = false, stampTime = false, stampDate = false, stampFrame = false, stampRange = false, stampCamera = false,
-           stampLens = false, stampScene = false, stampNote = false, stampRender = false, stampLabels = true;
+           stampLens = false, stampScene = false, stampNote = false, stampRender = false, stampLabels = true,
+           stampFile = false, stampHost = false, stampMemory = false, stampMarker = false;
+      int jumpUnit = 1;          // what Down / Up move the playhead by: 0 frames, 1 seconds
+      float jumpDelta = 1.0f;
       float stampSize = 12.0f, stampFg[3] = { 1, 1, 1 }, stampBg[3] = { 0, 0, 0 };
       int frameStart = 0, frameStep = 1;
       int unitSystem = 1, rotUnits = 0, lengthUnit = 0;   // system: 0 none, 1 metric, 2 imperial; rotation: 0 degrees, 1 radians
@@ -238,6 +241,9 @@ public:
 
    // Set once by the app: the live node for a uid, nullptr when it is gone.
    static std::function<INode*(uint64_t)> ResolveUid;
+   // Set once by the app: stamp text it alone knows (0 the patch file name, 1 the marker at the playhead,
+   // 2 the computer's name); empty when there is none.
+   static std::function<std::string(int)> StampInfo;
 
    static Mat4 Placement(const Item& item);
    // White balance gains for a light of `kelvin` with a green-magenta `tint` (Blender's range, -150..150).

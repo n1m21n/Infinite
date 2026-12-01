@@ -487,6 +487,44 @@ namespace app
             gView3DPrefs.orbitSelection = (val != "0");
          else if (key == "v3d.invertZoom")
             gView3DPrefs.invertZoom = (val != "0");
+         else if (key == "v3d.pressureMax")
+            gView3DPrefs.pressureMax = std::strtof(val.c_str(), nullptr);
+         else if (key == "v3d.pressureSoft")
+            gView3DPrefs.pressureSoft = std::strtof(val.c_str(), nullptr);
+         else if (key == "v3d.dragTablet")
+            gView3DPrefs.dragTablet = std::strtof(val.c_str(), nullptr);
+         else if (key == "v3d.dragImmediately")
+            gView3DPrefs.dragImmediately = (val != "0");
+         else if (key == "v3d.dupSurface")
+            gView3DPrefs.dupSurface = (val != "0");
+         else if (key == "v3d.dupCamera")
+            gView3DPrefs.dupCamera = (val != "0");
+         else if (key == "v3d.dupLight")
+            gView3DPrefs.dupLight = (val != "0");
+         else if (key == "v3d.dupPoints")
+            gView3DPrefs.dupPoints = (val != "0");
+         else if (key == "v3d.rotateMethod")
+            gView3DPrefs.rotateMethod = atoi(val.c_str());
+         else if (key == "v3d.zoomMethod")
+            gView3DPrefs.zoomMethod = atoi(val.c_str());
+         else if (key == "v3d.zoomAxis")
+            gView3DPrefs.zoomAxis = atoi(val.c_str());
+         else if (key == "v3d.depthNavigate")
+            gView3DPrefs.depthNavigate = (val != "0");
+         else if (key == "v3d.naturalScroll")
+            gView3DPrefs.naturalScroll = (val != "0");
+         else if (key == "v3d.numericAdvanced")
+            gView3DPrefs.numericAdvanced = (val != "0");
+         else if (key == "v3d.walkGravity")
+            gView3DPrefs.walkGravity = (val != "0");
+         else if (key == "v3d.walkSpeed")
+            gView3DPrefs.walkSpeed = std::strtof(val.c_str(), nullptr);
+         else if (key == "v3d.walkHeight")
+            gView3DPrefs.walkHeight = std::strtof(val.c_str(), nullptr);
+         else if (key == "input.dragThreshold")
+            ImGui::GetIO().MouseDragThreshold = std::strtof(val.c_str(), nullptr);
+         else if (key == "input.doubleClick")
+            ImGui::GetIO().MouseDoubleClickTime = std::strtof(val.c_str(), nullptr);
          else if (key == "cableVisibilityMask")
             gCableVisibilityMask = atoi(val.c_str());
          else if (key == "panelNodeOpen")
@@ -621,6 +659,25 @@ namespace app
       file << "v3d.zoomToMouse=" << (gView3DPrefs.zoomToMouse ? 1 : 0) << "\n";
       file << "v3d.orbitSelection=" << (gView3DPrefs.orbitSelection ? 1 : 0) << "\n";
       file << "v3d.invertZoom=" << (gView3DPrefs.invertZoom ? 1 : 0) << "\n";
+      file << "v3d.pressureMax=" << gView3DPrefs.pressureMax << "\n";
+      file << "v3d.pressureSoft=" << gView3DPrefs.pressureSoft << "\n";
+      file << "v3d.dragTablet=" << gView3DPrefs.dragTablet << "\n";
+      file << "v3d.dragImmediately=" << (gView3DPrefs.dragImmediately ? 1 : 0) << "\n";
+      file << "v3d.dupSurface=" << (gView3DPrefs.dupSurface ? 1 : 0) << "\n";
+      file << "v3d.dupCamera=" << (gView3DPrefs.dupCamera ? 1 : 0) << "\n";
+      file << "v3d.dupLight=" << (gView3DPrefs.dupLight ? 1 : 0) << "\n";
+      file << "v3d.dupPoints=" << (gView3DPrefs.dupPoints ? 1 : 0) << "\n";
+      file << "v3d.rotateMethod=" << gView3DPrefs.rotateMethod << "\n";
+      file << "v3d.zoomMethod=" << gView3DPrefs.zoomMethod << "\n";
+      file << "v3d.zoomAxis=" << gView3DPrefs.zoomAxis << "\n";
+      file << "v3d.depthNavigate=" << (gView3DPrefs.depthNavigate ? 1 : 0) << "\n";
+      file << "v3d.naturalScroll=" << (gView3DPrefs.naturalScroll ? 1 : 0) << "\n";
+      file << "v3d.numericAdvanced=" << (gView3DPrefs.numericAdvanced ? 1 : 0) << "\n";
+      file << "v3d.walkGravity=" << (gView3DPrefs.walkGravity ? 1 : 0) << "\n";
+      file << "v3d.walkSpeed=" << gView3DPrefs.walkSpeed << "\n";
+      file << "v3d.walkHeight=" << gView3DPrefs.walkHeight << "\n";
+      file << "input.dragThreshold=" << ImGui::GetIO().MouseDragThreshold << "\n";
+      file << "input.doubleClick=" << ImGui::GetIO().MouseDoubleClickTime << "\n";
       file << "cableVisibilityMask=" << gCableVisibilityMask << "\n";
       file << "panelNodeOpen=" << (gNodePanelOpen ? 1 : 0) << "\n";
       file << "panelViewportOpen=" << (gViewportPanelOpen ? 1 : 0) << "\n";

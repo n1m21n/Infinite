@@ -28,6 +28,7 @@
 #include "app/ui/design/components/SectionCard.h"
 #include "app/ui/design/components/SettingsWindow.h"
 #include "core/EditMesh.h"
+#include "core/Expression.h"
 #include "nodes/ArmatureNode.h"
 #include "nodes/EditMeshNode.h"
 #include "nodes/EnvironmentNode.h"
@@ -217,8 +218,9 @@ namespace
    enum BakeWhat { BakeLocation, BakeRotation, BakeScale, BakeAll, BakeRotScale, GeometryToOrigin, OriginToGeometry, OriginToCursor };
    struct Pending
    {
-      enum What { None, Camera, Light, Primitive, Empty, Picture, Hdri, PickHdri, Node, Scene, DuplicateScene, PasteScene, DeleteScene, ConvertScene, Sculpt, EditMesh, Shade, Bake } what = None;
+      enum What { None, Camera, Light, Primitive, Empty, Picture, Hdri, PickHdri, Node, Scene, DuplicateScene, PasteScene, DeleteScene, ConvertScene, Sculpt, EditMesh, Shade, Bake, Duplicate } what = None;
       int shade = 0;   // Shade: 0 flat, 1 smooth, 2 smooth by angle; Bake: a BakeWhat
+      bool dupGrab = false, dupLinked = false;   // Duplicate: follow the mouse; share the node
       int lightType = 1;
       int primShape = 0;
       int item = 0;
@@ -847,6 +849,10 @@ namespace
             scene->ItemCenter(*it, out);
    }
 
+   // Input > Depth navigate: the point on the item under the mouse a drag turns about.
+   bool sDepthPivotOn = false;
+   float sDepthPivot[3] = { 0, 0, 0 };
+
    // A turn of the view. With a selection the view swings round it, so it stays where it was on screen.
    void OrbitBy(Scene3DNode* scene, float dAz, float dEl)
    {
@@ -855,7 +861,14 @@ namespace
       if (!fromCamera)
          sRoll = 0.0f;   // the turn that leaves a camera keeps its roll, so nothing snaps; the next one levels it
       float p[3];
-      const bool around = gView3DPrefs.orbitSelection && SelectionCenter(scene, p);
+      bool around = false;
+      if (sDepthPivotOn)
+      {
+         std::copy(sDepthPivot, sDepthPivot + 3, p);
+         around = true;
+      }
+      else
+         around = gView3DPrefs.orbitSelection && SelectionCenter(scene, p);
       float eye[3], local[3] = { 0, 0, 0 };
       Mat4 v = OrbitView();
       if (around)
@@ -880,6 +893,68 @@ namespace
          at[k] = p[k] - (local[0] * v.m[k * 4] + local[1] * v.m[k * 4 + 1] + local[2] * v.m[k * 4 + 2]);
       for (int k = 0; k < 3; k++)
          sTarget[k] += at[k] - next[k];
+   }
+
+   // Rodrigues: v turned by `angle` about the unit axis a.
+   void TurnAbout(const float a[3], float angle, float v[3])
+   {
+      const float c = std::cos(angle), s = std::sin(angle);
+      const float d = a[0] * v[0] + a[1] * v[1] + a[2] * v[2];
+      const float x[3] = { a[1] * v[2] - a[2] * v[1], a[2] * v[0] - a[0] * v[2], a[0] * v[1] - a[1] * v[0] };
+      for (int k = 0; k < 3; k++)
+         v[k] = v[k] * c + x[k] * s + a[k] * d * (1.0f - c);
+   }
+
+   // Input > Orbit method Trackball: the drag turns the view about its own up and right axes, so it can roll and
+   // go over the top, then the turn is read back into azimuth, elevation and roll.
+   void TrackballBy(Scene3DNode* scene, float dAz, float dEl)
+   {
+      Orbited();
+      float p[3];
+      bool around = false;
+      if (sDepthPivotOn)
+      {
+         std::copy(sDepthPivot, sDepthPivot + 3, p);
+         around = true;
+      }
+      else
+         around = gView3DPrefs.orbitSelection && SelectionCenter(scene, p);
+      float eyeWas[3];
+      EyeFromOrbit(eyeWas);
+      const float ce = std::cos(sEl);
+      float e[3] = { ce * std::cos(sAz), std::sin(sEl), ce * std::sin(sAz) };
+      const float f0[3] = { -e[0], -e[1], -e[2] };
+      const float up0[3] = { -std::sin(sEl) * std::cos(sAz), std::cos(sEl), -std::sin(sEl) * std::sin(sAz) };
+      const float r0[3] = { f0[1] * up0[2] - f0[2] * up0[1], f0[2] * up0[0] - f0[0] * up0[2], f0[0] * up0[1] - f0[1] * up0[0] };
+      float up[3];
+      for (int k = 0; k < 3; k++)
+         up[k] = up0[k] * std::cos(sRoll) + r0[k] * std::sin(sRoll);
+      const float f[3] = { -e[0], -e[1], -e[2] };
+      float r[3] = { f[1] * up[2] - f[2] * up[1], f[2] * up[0] - f[0] * up[2], f[0] * up[1] - f[1] * up[0] };
+      const float upAxis[3] = { up[0], up[1], up[2] };
+      TurnAbout(upAxis, -dAz, e);
+      TurnAbout(upAxis, -dAz, r);
+      const float rAxis[3] = { r[0], r[1], r[2] };
+      TurnAbout(rAxis, -dEl, e);
+      TurnAbout(rAxis, -dEl, up);
+      sEl = std::asin(std::clamp(e[1], -1.0f, 1.0f));
+      sAz = std::atan2(e[2], e[0]);
+      const float nf[3] = { -e[0], -e[1], -e[2] };
+      const float nu0[3] = { -std::sin(sEl) * std::cos(sAz), std::cos(sEl), -std::sin(sEl) * std::sin(sAz) };
+      const float nr[3] = { nf[1] * nu0[2] - nf[2] * nu0[1], nf[2] * nu0[0] - nf[0] * nu0[2], nf[0] * nu0[1] - nf[1] * nu0[0] };
+      sRoll = std::atan2(up[0] * nr[0] + up[1] * nr[1] + up[2] * nr[2], up[0] * nu0[0] + up[1] * nu0[1] + up[2] * nu0[2]);
+      if (!around)
+         return;
+      // Swing the target so the pivot keeps its place: the eye turns about p by the same turn.
+      float rel[3];
+      for (int k = 0; k < 3; k++)
+         rel[k] = eyeWas[k] - p[k];
+      TurnAbout(upAxis, -dAz, rel);
+      TurnAbout(rAxis, -dEl, rel);
+      float eyeNow[3];
+      EyeFromOrbit(eyeNow);
+      for (int k = 0; k < 3; k++)
+         sTarget[k] += (p[k] + rel[k]) - eyeNow[k];
    }
 
    // The rotation part of an item, as rows.
@@ -1064,6 +1139,22 @@ namespace
 
    float SnapTo(float v, float step) { return step > 0.0f ? std::round(v / step) * step : v; }
 
+   // The pen's pressure through Input > Pen: full at pressureMax, bent by softness; 1 for a mouse.
+   float PenPressureNow()
+   {
+      const Platform::PenSample s = Platform::PenNowSample(glfwGetCurrentContext());
+      if (s.pressure < 0.0f)
+         return 1.0f;
+      const float p = std::clamp(s.pressure / std::max(0.01f, gView3DPrefs.pressureMax), 0.0f, 1.0f);
+      return std::pow(p, std::exp2(-gView3DPrefs.pressureSoft));
+   }
+
+   // Input > Drag threshold, or the pen's own one while a pen is down.
+   float DragThresholdNow()
+   {
+      return Platform::PenNowSample(glfwGetCurrentContext()).pressure >= 0.0f ? gView3DPrefs.dragTablet : ImGui::GetIO().MouseDragThreshold;
+   }
+
    void BeginOp(char mode, Scene3DNode* scene, ImVec2 mouse, int axis = -1, bool gizmo = false, int plane = -1)
    {
       sOp = Op();
@@ -1139,8 +1230,13 @@ namespace
       const bool fineSnap = snap && sOp.mode == 'r' && io.KeyShift;
       const float fine = io.KeyShift && sOp.plane < 0 && !fineSnap ? 0.1f : 1.0f;
       const Item* alignTo = nullptr;   // snapped onto this item's origin: its turn follows when asked
-      const bool hasTyped = !sOp.typed.empty() && sOp.typed != "-";
-      const float typed = hasTyped ? std::strtof(sOp.typed.c_str(), nullptr) : 0.0f;
+      bool hasTyped = !sOp.typed.empty() && sOp.typed != "-";
+      float typed = hasTyped ? std::strtof(sOp.typed.c_str(), nullptr) : 0.0f;
+      if (hasTyped && gView3DPrefs.numericAdvanced)
+      {
+         std::string err;
+         hasTyped = Expression::Evaluate(sOp.typed, 0.0, nullptr, nullptr, typed, err);
+      }
       const ImVec2 d((mouse.x - sOp.start.x) * fine, (mouse.y - sOp.start.y) * fine);
       float axis[3];
       const Item& first = sOp.before.back();
@@ -1618,14 +1714,62 @@ namespace
    }
 
    // From the viewport the copies follow the mouse; from the list they stay put.
-   void DuplicateSelected(Scene3DNode* scene, ImVec2 mouse, bool grab = true)
+   // Edit > Duplicate Data: a copy of the item's node (same settings, same inputs) for the kinds turned on.
+   uint64_t CopyItemNode(Scene3DNode* scene, const Item& it)
+   {
+      GraphNode* src = FindNodeByUid(it.uid);
+      if (src == nullptr)
+         return 0;
+      const Kind kind = scene->ItemKind(it);
+      const bool points = SubKindOf(it) == SubKind::Points;
+      const bool want = kind == Kind::Camera ? gView3DPrefs.dupCamera : kind == Kind::Light ? gView3DPrefs.dupLight
+                        : points ? gView3DPrefs.dupPoints : kind == Kind::Geometry ? gView3DPrefs.dupSurface : false;
+      if (!want)
+         return 0;
+      const int srcIndex = src->index;
+      const std::string type = src->typeName, category = src->category;
+      const ImVec2 at = NodePos(*src);
+      GraphNode* made = SpawnNode(type, category, at.x, at.y + 160.0f);   // can move gNodes
+      src = FindNodeByUid(it.uid);
+      if (made == nullptr || src == nullptr)
+         return 0;
+      CopyParams(made->node.get(), src->node.get());
+      ReloadDerivedState(made->node.get());
+      const int madeIndex = made->index;
+      const uint64_t madeUid = made->uid;
+      std::vector<std::pair<int, int>> ins;   // (source pin, input slot)
+      for (const LinkInfo& l : gLinks)
+         if (GraphNode::IsInputPin(l.dstPin) && GraphNode::NodeIndexFromPin(l.dstPin) == srcIndex)
+            ins.push_back({ l.srcPin, GraphNode::InputSlotFromPin(l.dstPin) });
+      for (const auto& [pin, slot] : ins)
+      {
+         std::string error;
+         ConnectNodes(GraphNode::NodeIndexFromPin(pin), GraphNode::OutputIndexFromPin(pin), madeIndex, slot, error);
+      }
+      return madeUid;
+   }
+
+   void DuplicateSelected(Scene3DNode* scene, ImVec2 mouse, bool grab = true, bool linked = false)
    {
       if (sSel.empty())
          return;
-      PushUndoCheckpoint("Duplicate in 3D View");
-      AddCopies(scene, SelectedItems(scene));
+      PushUndoCheckpoint(linked ? "Duplicate Linked in 3D View" : "Duplicate in 3D View");
+      std::vector<Item> items = SelectedItems(scene);
+      if (!linked)
+         for (Item& it : items)
+            if (const uint64_t uid = CopyItemNode(scene, it))
+               it.uid = uid;
+      AddCopies(scene, items);
       if (grab)
          BeginOp('g', scene, mouse);
+   }
+
+   // Spawning moves gNodes, so the copy waits for the end of the frame.
+   void QueueDuplicate(bool grab, bool linked)
+   {
+      sPending.what = Pending::Duplicate;
+      sPending.dupGrab = grab;
+      sPending.dupLinked = linked;
    }
 
    void PasteItems(Scene3DNode* scene)
@@ -2538,13 +2682,24 @@ namespace
                else
                   LockAxis(a);
             }
-         for (int i = 0; i < 10; i++)
-            if (digit(i))
-               sOp.typed += (char)('0' + i);
-         if (pressed(ImGuiKey_Period) || pressed(ImGuiKey_KeypadDecimal))
-            sOp.typed += '.';
-         if ((pressed(ImGuiKey_Minus) || pressed(ImGuiKey_KeypadSubtract)) && sOp.typed.empty())
-            sOp.typed = "-";
+         if (gView3DPrefs.numericAdvanced)
+         {
+            // Input > Typed values are expressions: digits, operators, brackets and pi, read as typed.
+            for (ImWchar c : io.InputQueueCharacters)
+               if ((c >= '0' && c <= '9') || c == '.' || c == '+' || c == '-' || c == '*' || c == '/' || c == '(' || c == ')' ||
+                   c == '^' || c == 'p' || c == 'i')
+                  sOp.typed += (char)c;
+         }
+         else
+         {
+            for (int i = 0; i < 10; i++)
+               if (digit(i))
+                  sOp.typed += (char)('0' + i);
+            if (pressed(ImGuiKey_Period) || pressed(ImGuiKey_KeypadDecimal))
+               sOp.typed += '.';
+            if ((pressed(ImGuiKey_Minus) || pressed(ImGuiKey_KeypadSubtract)) && sOp.typed.empty())
+               sOp.typed = "-";
+         }
          if (pressed(ImGuiKey_Backspace) && !sOp.typed.empty())
             sOp.typed.pop_back();
          if (sSet->proportional && (pressed(ImGuiKey_PageUp) || pressed(ImGuiKey_PageDown)))
@@ -2756,6 +2911,20 @@ namespace
          SelectLess(scene);
       if (Keymap::Pressed(Keymap::Act::V3SelectParent) || Keymap::Pressed(Keymap::Act::V3SelectChild))
          SelectHierarchy(scene, Keymap::KeyPressed(Keymap::Act::V3SelectParent), io.KeyShift);
+      {
+         // Frame stepping (Blender's Left / Right and its time jump on Down / Up), at the render frame rate.
+         const double fps = sSet->fps > 0.0f ? (double)sSet->fps : 30.0;
+         double step = 0.0;
+         if (Keymap::Pressed(Keymap::Act::V3FramePrev, true) || Keymap::Pressed(Keymap::Act::V3FrameNext, true))
+            step = (Keymap::KeyPressed(Keymap::Act::V3FrameNext, true) ? 1.0 : -1.0) / fps;
+         if (Keymap::Pressed(Keymap::Act::V3JumpBack, true) || Keymap::Pressed(Keymap::Act::V3JumpForward, true))
+            step = (Keymap::KeyPressed(Keymap::Act::V3JumpForward, true) ? 1.0 : -1.0) * (double)sSet->jumpDelta / (sSet->jumpUnit == 0 ? fps : 1.0);
+         if (step != 0.0)
+         {
+            const double at = std::round(Transport::Instance().Seconds() * fps) / fps;
+            Transport::Instance().Seek(std::max(0.0, at + step));
+         }
+      }
       if (io.KeyAlt && pressed(ImGuiKey_H))
       {
          PushUndoCheckpoint("Show in 3D View");
@@ -2771,8 +2940,10 @@ namespace
          FollowActive(scene, false);
       if (io.KeyAlt && !command && !io.KeyShift && pressed(ImGuiKey_P))
          FollowActive(scene, true);
-      if (io.KeyShift && !command && pressed(ImGuiKey_D))
-         DuplicateSelected(scene, mouse);
+      if (io.KeyShift && !command && !io.KeyAlt && pressed(ImGuiKey_D))
+         QueueDuplicate(true, false);
+      if (Keymap::Pressed(Keymap::Act::V3DuplicateLinked))
+         QueueDuplicate(true, true);
       if (io.KeyShift && !command && pressed(ImGuiKey_A))
          sOpenAdd = true;
    }
@@ -2802,17 +2973,111 @@ namespace
    // For the self-test: what the last drawn viewport saw.
    struct NavProbe { bool hovered = false; ImGuiID active = 0; float scrollY = 0.0f; ImVec2 mid = ImVec2(0, 0); int frame = -1; } sNavProbe;
 
+   int Pick(Scene3DNode* scene, ImVec2 mouse, bool cycle = false);
+   ImVec2 sZoomDragStart(0, 0);
+   float sZoomDragDist = 1.0f, sFallSpeed = 0.0f;
+   constexpr float kZoomPerPixel = params::view3d::zoom_per_pixel, kZoomContinueRate = params::view3d::zoom_continue_rate,
+                   kDollyPerPixel = 1.0f, kGravity = params::view3d::gravity;
+
+   // Input > Depth navigate: where the mouse ray first meets the item under it (its point, or its box).
+   bool DepthUnderMouse(Scene3DNode* scene, ImVec2 mouse, float out[3])
+   {
+      const int id = Pick(scene, mouse, false);
+      const Item* it = id != 0 ? scene->FindItem(id) : nullptr;
+      if (it == nullptr)
+         return false;
+      if (scene->ItemPoint(*it, out))
+         return true;
+      float lo[3], hi[3], o[3], d[3];
+      if (!scene->ItemBounds(it->id, lo, hi))
+         return false;
+      MouseRay(mouse, o, d);
+      float near = -1e30f, far = 1e30f;
+      for (int k = 0; k < 3; k++)
+      {
+         if (std::abs(d[k]) < 1e-6f)
+         {
+            if (o[k] < lo[k] || o[k] > hi[k])
+               return false;
+            continue;
+         }
+         float t0 = (lo[k] - o[k]) / d[k], t1 = (hi[k] - o[k]) / d[k];
+         if (t0 > t1)
+            std::swap(t0, t1);
+         near = std::max(near, t0);
+         far = std::min(far, t1);
+      }
+      if (near > far || far < 0.0f)
+         return false;
+      const float t = std::max(0.0f, near);
+      for (int k = 0; k < 3; k++)
+         out[k] = o[k] + d[k] * t;
+      return true;
+   }
+
    void HandleNavigation(Scene3DNode* scene, bool hovered)
    {
       const ImGuiIO& io = ImGui::GetIO();
       const bool orbitDrag = ImGui::IsMouseDragging(ImGuiMouseButton_Middle, 0.0f) ||
                              (io.KeyAlt && ImGui::IsMouseDragging(ImGuiMouseButton_Left, 0.0f)) || sNavDrag;
-      if ((hovered || sNavDrag) && orbitDrag && (io.MouseDelta.x != 0.0f || io.MouseDelta.y != 0.0f))
+      const bool navStart = hovered && (ImGui::IsMouseClicked(ImGuiMouseButton_Middle) || (io.KeyAlt && ImGui::IsMouseClicked(ImGuiMouseButton_Left)));
+      if (navStart)
       {
+         sDepthPivotOn = gView3DPrefs.depthNavigate && DepthUnderMouse(scene, io.MousePos, sDepthPivot);
+         sZoomDragStart = io.MousePos;
+         sZoomDragDist = sDist;
+      }
+      if (!orbitDrag && !ImGui::IsMouseDown(ImGuiMouseButton_Middle))
+         sDepthPivotOn = false;
+      const bool middle = ImGui::IsMouseDown(ImGuiMouseButton_Middle);
+      if ((hovered || sNavDrag) && orbitDrag && middle && io.KeyCtrl)
+      {
+         // Ctrl + middle drag zooms (Blender's Zoom method and axis); Shift + Ctrl dollies the pivot along the view.
+         const float along = gView3DPrefs.zoomAxis == 0 ? io.MouseDelta.y : io.MouseDelta.x;
+         const float sign = gView3DPrefs.invertZoom ? -1.0f : 1.0f;
+         if (io.KeyShift)
+         {
+            if (along != 0.0f)
+            {
+               Orbited();
+               const float u = UnitAt(sTarget);
+               for (int k = 0; k < 3; k++)
+                  sTarget[k] += sCam.fwd[k] * -along * sign * u * kDollyPerPixel;
+            }
+         }
+         else if (gView3DPrefs.zoomMethod == 1)
+         {
+            if (along != 0.0f)
+               Zoom(std::exp(along * sign * kZoomPerPixel));
+         }
+         else if (gView3DPrefs.zoomMethod == 0)
+         {
+            // Continue: the farther from where the drag began, the faster it keeps zooming.
+            const float rate = io.DeltaTime * kZoomContinueRate;
+            const float off = gView3DPrefs.zoomAxis == 0 ? io.MousePos.y - sZoomDragStart.y : io.MousePos.x - sZoomDragStart.x;
+            if (off != 0.0f)
+               Zoom(std::exp(off * sign * kZoomPerPixel * rate));
+         }
+         else
+         {
+            // Scale: the distance from the view's centre, against where the drag began, scales the view.
+            const ImVec2 mid((sCam.mn.x + sCam.mx.x) * 0.5f, (sCam.mn.y + sCam.mx.y) * 0.5f);
+            const float d0 = std::max(1.0f, std::hypot(sZoomDragStart.x - mid.x, sZoomDragStart.y - mid.y));
+            const float d1 = std::max(1.0f, std::hypot(io.MousePos.x - mid.x, io.MousePos.y - mid.y));
+            const float want = sZoomDragDist * (gView3DPrefs.invertZoom ? d1 / d0 : d0 / d1);
+            if (std::abs(want - sDist) > 1e-5f)
+               Zoom(want / std::max(1e-5f, sDist));
+         }
+      }
+      else if ((hovered || sNavDrag) && orbitDrag && (io.MouseDelta.x != 0.0f || io.MouseDelta.y != 0.0f))
+      {
+         const float ax = io.MouseDelta.x * kOrbitPerPixel * gView3DPrefs.orbitSens, ay = io.MouseDelta.y * kOrbitPerPixel * gView3DPrefs.orbitSens;
          if (io.KeyShift)
             Pan(io.MouseDelta.x, io.MouseDelta.y);
+         else if (gView3DPrefs.rotateMethod == 1)
+            TrackballBy(scene, ax, ay);
          else
-            OrbitBy(scene, io.MouseDelta.x * kOrbitPerPixel * gView3DPrefs.orbitSens, io.MouseDelta.y * kOrbitPerPixel * gView3DPrefs.orbitSens);
+            OrbitBy(scene, ax, ay);
       }
       if (gView3DPrefs.continuousGrab && (hovered || sNavDrag) && orbitDrag)
       {
@@ -2840,10 +3105,17 @@ namespace
          const WheelNav nav = ClassifyWheel(io.MouseWheelH, io.MouseWheel, io.KeyShift, io.KeyCtrl, io.KeySuper);
          if (nav.use == WheelUse::Zoom)
             Zoom(std::pow(1.0f / 1.2f, gView3DPrefs.invertZoom ? -nav.dy : nav.dy), &io.MousePos);   // a wheel notch is 1.2x
-         else if (nav.use == WheelUse::Pan)
-            Pan(nav.dx * tok::view3d_navigation_ratio, nav.dy * tok::view3d_navigation_ratio);   // GLFW hands a trackpad over as pixels / 10: the scene follows the fingers 1:1
          else
-            OrbitBy(scene, nav.dx * tok::view3d_navigation_ratio * kOrbitPerPixel, nav.dy * tok::view3d_navigation_ratio * kOrbitPerPixel);
+         {
+            // Input > Natural trackpad scrolling off turns the fingers' direction round.
+            const float dir = gView3DPrefs.naturalScroll ? 1.0f : -1.0f;
+            if (nav.use == WheelUse::Pan)
+               Pan(dir * nav.dx * tok::view3d_navigation_ratio, dir * nav.dy * tok::view3d_navigation_ratio);   // GLFW hands a trackpad over as pixels / 10: the scene follows the fingers 1:1
+            else if (gView3DPrefs.rotateMethod == 1)
+               TrackballBy(scene, dir * nav.dx * tok::view3d_navigation_ratio * kOrbitPerPixel, dir * nav.dy * tok::view3d_navigation_ratio * kOrbitPerPixel);
+            else
+               OrbitBy(scene, dir * nav.dx * tok::view3d_navigation_ratio * kOrbitPerPixel, dir * nav.dy * tok::view3d_navigation_ratio * kOrbitPerPixel);
+         }
       }
       // GLFW never forwards a trackpad pinch, so it comes from the platform, not the wheel.
       const double pinch = hovered ? TrackpadPinchThisFrame() : 0.0;
@@ -2865,17 +3137,44 @@ namespace
             for (int k = 0; k < 3; k++)
                sTarget[k] += eye[k] - next[k];
          }
-         const float speed = sDist * io.DeltaTime * (io.KeyShift ? 2.5f : 1.0f);  // ui-audit-ok: key (shift speeds navigation)
+         const float speed = sDist * io.DeltaTime * gView3DPrefs.walkSpeed * (io.KeyShift ? 2.5f : 1.0f);  // ui-audit-ok: key (shift speeds navigation)
          const float f = (ImGui::IsKeyDown(ImGuiKey_W) ? 1.0f : 0.0f) - (ImGui::IsKeyDown(ImGuiKey_S) ? 1.0f : 0.0f);
          const float r = (ImGui::IsKeyDown(ImGuiKey_D) ? 1.0f : 0.0f) - (ImGui::IsKeyDown(ImGuiKey_A) ? 1.0f : 0.0f);
          const float u = (ImGui::IsKeyDown(ImGuiKey_E) ? 1.0f : 0.0f) - (ImGui::IsKeyDown(ImGuiKey_Q) ? 1.0f : 0.0f);
          if (f != 0.0f || r != 0.0f || u != 0.0f)
          {
             Orbited();
+            float fwd[3] = { sCam.fwd[0], sCam.fwd[1], sCam.fwd[2] }, rgt[3] = { sCam.right[0], sCam.right[1], sCam.right[2] };
+            if (gView3DPrefs.walkGravity)
+            {
+               // Walking: forward and sideways stay level; Q / E do nothing while gravity holds the eye down.
+               fwd[1] = rgt[1] = 0.0f;
+               Normalize(fwd);
+               Normalize(rgt);
+            }
             for (int k = 0; k < 3; k++)
-               sTarget[k] += (sCam.fwd[k] * f + sCam.right[k] * r + sCam.up[k] * u) * speed;
+               sTarget[k] += (fwd[k] * f + rgt[k] * r + (gView3DPrefs.walkGravity ? 0.0f : sCam.up[k] * u)) * speed;
+         }
+         if (gView3DPrefs.walkGravity)
+         {
+            // Gravity (Blender's Walk navigation): the eye falls at 9.8 m/s^2 to the floor plus the eye height.
+            EyeFromOrbit(eye);
+            sFallSpeed += kGravity * io.DeltaTime;
+            float y = eye[1] - sFallSpeed * io.DeltaTime;
+            if (y <= gView3DPrefs.walkHeight)
+            {
+               y = gView3DPrefs.walkHeight;
+               sFallSpeed = 0.0f;
+            }
+            if (y != eye[1])
+            {
+               Orbited();
+               sTarget[1] += y - eye[1];
+            }
          }
       }
+      else
+         sFallSpeed = 0.0f;
    }
 
    float SegDist(ImVec2 p, ImVec2 a, ImVec2 b)
@@ -3817,7 +4116,7 @@ namespace
       d.brush = ImGui::GetIO().KeyShift ? (int)Sculpt::kSmooth : sSculpt.brush;
       std::copy(c, c + 3, d.center);
       d.radius = sSculpt.radius * UnitAt(w) / WorldScale(world);
-      d.strength = sSculpt.strength;
+      d.strength = sSculpt.strength * PenPressureNow();
       d.invert = ImGui::GetIO().KeyCtrl;
       d.symmetry = sSculpt.symmetry;
       SculptAlpha(node, world, d);
@@ -5267,7 +5566,7 @@ namespace
    ImVec2 sPickAt(-tok::view3d_pick_at_inset, -tok::view3d_y);
    int sPicked = 0;
 
-   int Pick(Scene3DNode* scene, ImVec2 mouse, bool cycle = false)
+   int Pick(Scene3DNode* scene, ImVec2 mouse, bool cycle)
    {
       std::vector<std::pair<float, int>> markers, boxes;
       float o[3], d[3];
@@ -5313,7 +5612,7 @@ namespace
       int pick = hits[0];
       if (cycle)
       {
-         const bool same = std::hypot(mouse.x - sPickAt.x, mouse.y - sPickAt.y) < tok::view3d_same_limit;
+         const bool same = std::hypot(mouse.x - sPickAt.x, mouse.y - sPickAt.y) < std::max(tok::view3d_same_limit, ImGui::GetIO().MouseDragThreshold);   // Input > Move threshold
          const auto at = std::find(hits.begin(), hits.end(), sPicked);
          if (same && at != hits.end() && Selected(sPicked))
             pick = *(at + 1 == hits.end() ? hits.begin() : at + 1);
@@ -6029,10 +6328,10 @@ namespace
       {
          if (!ImGui::IsMouseDown(ImGuiMouseButton_Left))
             sTweak = false;
-         else if (ImGui::IsMouseDragging(ImGuiMouseButton_Left, tok::drag_threshold))
+         else if (ImGui::IsMouseDragging(ImGuiMouseButton_Left, DragThresholdNow()))
          {
             sTweak = false;
-            BeginOp('g', scene, sPressAt, -1, true);
+            BeginOp('g', scene, sPressAt, -1, gView3DPrefs.dragImmediately);
          }
       }
       if (sBoxOn)
@@ -6811,7 +7110,7 @@ namespace
          else if (command && Keymap::KeyPressed(Keymap::Act::Copy, true))
             sCopiedItems = SelectedItems(scene);
          else if ((command && Keymap::KeyPressed(Keymap::Act::Duplicate, true)) || (io.KeyShift && !command && Keymap::KeyPressed(Keymap::Act::Duplicate, true)))
-            DuplicateSelected(scene, io.MousePos, false);
+            QueueDuplicate(false, false);
       }
       if ((listHovered || sListActive) && sRename == 0 && !io.WantTextInput && !sCopiedItems.empty() &&
           (io.KeyCtrl || io.KeySuper) && Keymap::KeyPressed(Keymap::Act::Paste, true))
@@ -8281,6 +8580,11 @@ namespace
             if (ch)
                KeepingLenses(scene, [&] { scene->renderH = (float)std::clamp(h, tok::view3d_w_lo, tok::view3d_w_hi); });
          }
+         if (ActionButton::Draw(L("Swap Width and Height"), ImVec2(-1.0f, 0)))
+         {
+            PushUndoCheckpoint("Swap Width and Height");
+            KeepingLenses(scene, [&] { std::swap(scene->renderW, scene->renderH); });
+         }
          FloatRow(T("Resolution %"), &sSet->percent, params::view3d::percent_lo, params::view3d::percent_hi, "%.0f%%");
          FieldLabel(T("Final size"));
          char finalSize[32];
@@ -8304,6 +8608,8 @@ namespace
          sSet->frameStart = std::max(0, sSet->frameStart);
          IntInputRow(T("Step"), &sSet->frameStep);
          sSet->frameStep = std::clamp(sSet->frameStep, 1, 100);
+         ComboRow(T("Jump by"), &sSet->jumpUnit, std::vector<std::string>{ T("Frames"), T("Seconds") });
+         FloatRow(T("Jump"), &sSet->jumpDelta, params::view3d::jump_lo, params::view3d::jump_hi, "%.1f");
             });
       WinCard(T("Stamp"), &sSet->stamp, [&]() {
          Checks("##checks5", {
@@ -8316,6 +8622,10 @@ namespace
             { T("Scene"), &sSet->stampScene },
             { T("Render time"), &sSet->stampRender },
             { T("Note"), &sSet->stampNote },
+            { T("Marker"), &sSet->stampMarker },
+            { T("Filename"), &sSet->stampFile },
+            { T("Hostname"), &sSet->stampHost },
+            { T("Memory"), &sSet->stampMemory },
          });
          if (sSet->stampNote)
          {
@@ -8828,7 +9138,8 @@ namespace
             if (MenuParts::Item(T("Rename"), "F2", false, one != nullptr)) StartRename(*one);
             if (MenuParts::Item(T("Copy"), Keymap::Text(Keymap::Act::Copy))) sCopiedItems = SelectedItems(scene);
             if (MenuParts::Item(T("Paste"), Keymap::Text(Keymap::Act::Paste), false, !sCopiedItems.empty())) PasteItems(scene);
-            if (MenuParts::Item(T("Duplicate"), "Shift+D")) DuplicateSelected(scene, ImGui::GetIO().MousePos);
+            if (MenuParts::Item(T("Duplicate"), "Shift+D")) QueueDuplicate(true, false);
+            if (MenuParts::Item(T("Duplicate Linked"), "Alt+D")) QueueDuplicate(true, true);
             if (MenuParts::Item(T("Hide"), "H")) HideSelected(scene);
             MenuParts::Separator();
             if (MenuParts::Item(T("Frame"), "F")) FrameItems(scene, false);
@@ -9111,6 +9422,8 @@ namespace
          ShadeSelected(scene, todo.shade);
       else if (todo.what == Pending::Bake)
          BakeSelected(scene, todo.shade);
+      else if (todo.what == Pending::Duplicate)
+         DuplicateSelected(scene, ImGui::GetIO().MousePos, todo.dupGrab, todo.dupLinked);
       else if (todo.what == Pending::Node)
          if (GraphNode* gn = FindNodeByUid(todo.uid))
             View3DAddNode(*gn);

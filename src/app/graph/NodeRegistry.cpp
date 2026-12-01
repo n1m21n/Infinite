@@ -1,5 +1,10 @@
 // Node registration, lookup, arrange model and undo gesture helpers (moved verbatim from main.cpp).
 #include "app/AppShared.h"
+#include <cstdlib>
+#include <filesystem>
+#ifndef _WIN32
+#include <unistd.h>
+#endif
 
 namespace app
 {
@@ -11,6 +16,23 @@ namespace app
          return gn != nullptr ? gn->node.get() : nullptr;
       };
       Scene2DNode::ResolveUid = Scene3DNode::ResolveUid;
+      Scene3DNode::StampInfo = [](int what) -> std::string
+      {
+         if (what == 0)
+            return gPatchPath.empty() ? std::string() : std::filesystem::path(gPatchPath).filename().string();
+         if (what == 1)
+         {
+            const Arrange::Marker* mk = Arrange::PrevMarker(gArrange, ArrangePlayTick(), 0);
+            return mk != nullptr ? mk->name : std::string();
+         }
+#ifdef _WIN32
+         const char* host = std::getenv("COMPUTERNAME");
+         return host != nullptr ? std::string(host) : std::string();
+#else
+         char host[256] = {};
+         return gethostname(host, sizeof(host) - 1) == 0 ? std::string(host) : std::string();
+#endif
+      };
       Scene2DNode::NodeViewOf = [](uint64_t uid, float& az, float& el) -> bool
       {
          GraphNode* gn = FindNodeByUid(uid);

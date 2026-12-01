@@ -24,6 +24,7 @@
 #include "app/ui/design/UiFmt.h"
 
 std::function<INode*(uint64_t)> Scene3DNode::ResolveUid;
+std::function<std::string(int)> Scene3DNode::StampInfo;
 
 namespace
 {
@@ -94,6 +95,8 @@ namespace
       f(s.imgFormat); f(s.imgColor); f(s.imgDepth); f(s.imgQuality); f(s.imgCompress); f(s.imgExr); f(s.imgTiff);
       f(s.imgOverride); f(s.imgSpace); f(s.fileExt);
       f(s.wbOn); f(s.wbTemp); f(s.wbTint);
+      f(s.stampFile); f(s.stampHost); f(s.stampMemory); f(s.stampMarker);
+      f(s.jumpUnit); f(s.jumpDelta);
    }
 
    void Normalize(float v[3])
@@ -1546,6 +1549,15 @@ unsigned int Scene3DNode::Finish(unsigned int sceneTex, int w, int h, int frameI
       if (st.stampScene) add("Scene", "Scene");
       if (st.stampRender) { std::snprintf(buf, sizeof(buf), "%s", UiFmt::Ms(mCookMs).c); add("Render", buf); }
       if (st.stampNote && !stampNote.empty()) add("Note", stampNote);
+      auto info = [&](int what) { return StampInfo ? StampInfo(what) : std::string(); };
+      if (st.stampFile) { const std::string f = info(0); add("File", f.empty() ? std::string("Untitled") : f); }
+      if (st.stampMarker) { const std::string m = info(1); if (!m.empty()) add("Marker", m); }
+      if (st.stampHost) { const std::string hn = info(2); if (!hn.empty()) add("Host", hn); }
+      if (st.stampMemory)
+      {
+         const double mb = Platform::ProcessFootprintMb();
+         if (mb >= 0.0) { std::snprintf(buf, sizeof(buf), "%.0f MB", mb); add("Memory", buf); }
+      }
    }
    const bool stamped = !text.empty();
    if (!tint && !stamped)
@@ -1720,7 +1732,8 @@ void Scene3DNode::CookIfNeeded(int frameId)
                                   settings.wbOn ? settings.wbTemp : 0.0f, settings.wbOn ? settings.wbTint : 0.0f,
                                   settings.stampSize, (float)(settings.stampTime + 2 * settings.stampDate + 4 * settings.stampFrame +
                                   8 * settings.stampRange + 16 * settings.stampCamera + 32 * settings.stampLens +
-                                  64 * settings.stampScene + 128 * settings.stampNote + 256 * settings.stampLabels + 512 * settings.stampRender),
+                                  64 * settings.stampScene + 128 * settings.stampNote + 256 * settings.stampLabels + 512 * settings.stampRender +
+                                  1024 * settings.stampFile + 2048 * settings.stampHost + 4096 * settings.stampMemory + 8192 * settings.stampMarker),
                                   settings.stampFg[0], settings.stampFg[1], settings.stampFg[2], settings.stampBg[0],
                                   settings.stampBg[1], settings.stampBg[2], settings.stamp ? (float)frameId : 0.0f };
       for (float f : vals)

@@ -1936,6 +1936,58 @@ namespace app
                SaveWorkspaceSettings();
             if (FormParts::Switch(L("Invert zoom direction"), &v.invertZoom))
                SaveWorkspaceSettings();
+            {
+               const std::string rot = std::string(T("Turntable")) + '\0' + T("Trackball") + '\0';
+               if (FormParts::Combo(L("Orbit method"), &v.rotateMethod, rot.c_str()))
+                  SaveWorkspaceSettings();
+               const std::string zm = std::string(T("Continue")) + '\0' + T("Dolly") + '\0' + T("Scale") + '\0';
+               if (FormParts::Combo(L("Zoom drag (Ctrl + middle)"), &v.zoomMethod, zm.c_str()))
+                  SaveWorkspaceSettings();
+               const std::string ax = std::string(T("Vertical")) + '\0' + T("Horizontal") + '\0';
+               if (FormParts::Combo(L("Zoom drag axis"), &v.zoomAxis, ax.c_str()))
+                  SaveWorkspaceSettings();
+            }
+            if (FormParts::Switch(L("Orbit around the item under the mouse"), &v.depthNavigate))
+               SaveWorkspaceSettings();
+            if (FormParts::Switch(L("Natural trackpad scrolling"), &v.naturalScroll))
+               SaveWorkspaceSettings();
+            if (FormParts::Switch(L("Typed values are expressions"), &v.numericAdvanced))
+               SaveWorkspaceSettings();
+            SectionCard::End();
+            ImGui::Spacing();
+            FormParts::Section(T("Duplicate Data"));
+            if (FormParts::Switch(L("Copy surfaces"), &v.dupSurface))
+               SaveWorkspaceSettings();
+            if (FormParts::Switch(L("Copy cameras"), &v.dupCamera))
+               SaveWorkspaceSettings();
+            if (FormParts::Switch(L("Copy lights"), &v.dupLight))
+               SaveWorkspaceSettings();
+            if (FormParts::Switch(L("Copy point clouds"), &v.dupPoints))
+               SaveWorkspaceSettings();
+            SectionCard::End();
+            ImGui::Spacing();
+            FormParts::Section(T("Fly"));
+            if (FormParts::Switch(L("Fly with gravity"), &v.walkGravity))
+               SaveWorkspaceSettings();
+            FormParts::SliderFloat(L("Fly speed"), &v.walkSpeed, params::settings::walk_speed_lo, params::settings::walk_speed_hi, UiFmt::Spec::F2);
+            saved();
+            FormParts::SliderFloat(L("Eye height"), &v.walkHeight, params::settings::walk_height_lo, params::settings::walk_height_hi, UiFmt::Spec::F2);
+            saved();
+            {
+               ImGuiIO& mio = ImGui::GetIO();
+               FormParts::SliderFloat(L("Drag threshold"), &mio.MouseDragThreshold, params::settings::drag_threshold_lo, params::settings::drag_threshold_hi, UiFmt::Spec::F0);
+               saved();
+               FormParts::SliderFloat(L("Double-click time"), &mio.MouseDoubleClickTime, params::settings::double_click_lo, params::settings::double_click_hi, UiFmt::Spec::F2);
+               saved();
+            }
+            if (FormParts::Switch(L("Drag moves at once"), &v.dragImmediately))
+               SaveWorkspaceSettings();
+            FormParts::SliderFloat(L("Pen drag threshold"), &v.dragTablet, params::settings::drag_threshold_lo, params::settings::drag_threshold_hi, UiFmt::Spec::F0);
+            saved();
+            FormParts::SliderFloat(L("Pen full pressure at"), &v.pressureMax, params::settings::pressure_max_lo, 1.0f, UiFmt::Spec::F2);
+            saved();
+            FormParts::SliderFloat(L("Pen softness"), &v.pressureSoft, -1.0f, 1.0f, UiFmt::Spec::F2);
+            saved();
             SectionCard::End();
          }
 

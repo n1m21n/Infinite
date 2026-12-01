@@ -70,6 +70,7 @@ namespace Keymap
       V2SwapColours, V2DefaultColours,
       // 3D View selection growing (Blender's Select More / Less / Parent / Child)
       V3SelectMore, V3SelectMorePad, V3SelectLess, V3SelectLessPad, V3SelectParent, V3SelectChild,
+      V3FramePrev, V3FrameNext, V3JumpBack, V3JumpForward, V3DuplicateLinked,
       Count
    };
 
@@ -231,6 +232,11 @@ namespace Keymap
          { Act::V3SelectLessPad, ImGuiKey_KeypadSubtract, Mod::CmdPlain, "3D View", "Select More / Less" },
          { Act::V3SelectParent, ImGuiKey_LeftBracket, Mod::NoCmdNoAlt, "3D View", "Select Parent / Child" },
          { Act::V3SelectChild, ImGuiKey_RightBracket, Mod::NoCmdNoAlt, "3D View", "Select Parent / Child" },
+         { Act::V3FramePrev, ImGuiKey_LeftArrow, Mod::Plain, "3D View", "Previous / Next Frame" },
+         { Act::V3FrameNext, ImGuiKey_RightArrow, Mod::Plain, "3D View", "Previous / Next Frame" },
+         { Act::V3JumpBack, ImGuiKey_DownArrow, Mod::Plain, "3D View", "Jump Back / Forward" },
+         { Act::V3JumpForward, ImGuiKey_UpArrow, Mod::Plain, "3D View", "Jump Back / Forward" },
+         { Act::V3DuplicateLinked, ImGuiKey_D, Mod::AltNoCmd, "3D View", "Duplicate Linked" },
       };
       static_assert(sizeof kRows / sizeof kRows[0] == (size_t)Act::Count, "Keymap: one row per Act");
       // Rows can be in any order: look each Act up once.

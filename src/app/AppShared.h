@@ -1386,10 +1386,23 @@ extern float gMinimapOpacity;
 struct View3DPrefs
 {
    int miniAxes = 2;
-   float miniSize = tok::view3d_mini_size_default, miniBright = 1.0f, gizmoNavSize = tok::view3d_gizmo_nav_size_default, gizmoSize = tok::view3d_gizmo_size_default, smoothTime = 0.2f, rotStep = 15.0f;  // ui-audit-ok: setting (saved view settings defaults)
+   float miniSize = tok::view3d_mini_size_default, miniBright = 1.0f, gizmoNavSize = tok::view3d_gizmo_nav_size_default, gizmoSize = tok::view3d_gizmo_size_default, smoothTime = 0.2f, rotStep = 15.0f, walkSpeed = 1.0f, walkHeight = 1.6f;  // ui-audit-ok: setting (saved view settings defaults)
    bool autoPerspective = true, continuousGrab = true;
    float orbitSens = 1.0f;
    bool zoomToMouse = false, orbitSelection = false, invertZoom = false;
+   // Blender's Input preferences for the 3D View.
+   int rotateMethod = 0;          // 0 turntable, 1 trackball
+   int zoomMethod = 1;            // Ctrl + middle drag: 0 continue, 1 dolly, 2 scale
+   int zoomAxis = 0;              // 0 vertical, 1 horizontal
+   bool depthNavigate = false;    // orbit and zoom about the item under the mouse
+   bool naturalScroll = true;     // trackpad orbit and pan follow the fingers
+   bool numericAdvanced = false;  // typed transform values are expressions (2*pi, 10/3)
+   bool walkGravity = false;      // fly mode falls to the floor and stays on it
+   // Edit > Duplicate Data: Shift+D copies these kinds' nodes; Alt+D always shares the node (a linked copy).
+   bool dupSurface = true, dupCamera = true, dupLight = true, dupPoints = true;
+   // Pen tablet: full pressure at this raw pressure, the curve's softness (-1 hard .. 1 soft), the pen's drag threshold.
+   float pressureMax = 1.0f, pressureSoft = 0.0f, dragTablet = 10.0f;
+   bool dragImmediately = true;   // a drag on an item moves it and lets go on release (off: click again to place)
 };
 extern View3DPrefs gView3DPrefs;
 

@@ -2808,6 +2808,8 @@ namespace params
       constexpr float rot_step_lo = 1.0f;
       constexpr float orbit_sens_lo = 0.1f;
       constexpr float orbit_sens_hi = 5.0f;
+      constexpr float walk_speed_lo = 0.1f, walk_speed_hi = 10.0f, walk_height_lo = 0.1f, walk_height_hi = 10.0f;
+      constexpr float drag_threshold_lo = 1.0f, drag_threshold_hi = 50.0f, double_click_lo = 0.1f, double_click_hi = 1.0f, pressure_max_lo = 0.1f;
    }
 
 
@@ -3161,6 +3163,8 @@ namespace params
       constexpr float shade_angle = 30.0f;   // Blender's Smooth by Angle default
       constexpr float wb_temp_lo = 1800.0f, wb_temp_hi = 100000.0f;   // Blender's white balance range
       constexpr float wb_tint_lo = -150.0f, wb_tint_hi = 150.0f;
+      constexpr float jump_lo = 0.1f, jump_hi = 600.0f;
+      constexpr float zoom_per_pixel = 0.005f, zoom_continue_rate = 4.0f, gravity = 9.8f;   // Ctrl + middle zoom drag; walk gravity m/s^2
       constexpr float empty_size_lo = 0.01f;
       constexpr float empty_size_hi = 10.0f;
       constexpr float audio_volume_hi = 4.0f;   // Encoding > Volume (x gain)
