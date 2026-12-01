@@ -197,7 +197,7 @@ void Render3DNode::SetPtWorld(Render3DPathTrace& pt)
       for (int k = 0; k < 3; k++)
          l.color[k] = ColorSpace::SrgbToLinear(std::max(0.0f, d[7 + k])) * scale;
       const float cosOuter = std::cos(d[11] * 3.14159265f / 180.0f);
-      l.spotCosOuter = cosOuter;
+      l.spotCosOuter = d[11] < 0.0f ? -cosOuter : cosOuter;   // negative: Square
       l.spotSmoothW = (1.0f - cosOuter) * d[12];
       l.areaW = std::max(0.001f, d[13]);
       l.areaH = std::max(0.001f, d[14]);

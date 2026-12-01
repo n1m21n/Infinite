@@ -14,6 +14,12 @@
 //   move dx dy dz                 the selected points
 //   rotate x y z deg              about the axis (x y z) through their median
 //   scale sx sy sz                about their median
+//   tosphere f                    the selected points toward their mean distance from the median (0..1)
+//   pushpull d                    along each point's line to the median by d (positive pushes out)
+//   shrink d                      along each point's averaged normal by d (Shrink / Fatten)
+//   shear dx dy dz f nx ny nz     along unit d by f times the distance along unit axis n
+//   bend ax ay az deg ux uy uz    the span along u rolled into an arc of deg degrees about axis a
+//   vslide dx dy dz f             each point along its edge that points most along d, by f (0..1)
 //   extrude d                     the selected region, along its normal; the cap stays selected
 //   inset w                       the selected faces; the inner faces stay selected
 //   delete                        the selected faces; after sel v / sel e, the faces (whole quads or

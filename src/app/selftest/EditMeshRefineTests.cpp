@@ -140,6 +140,36 @@ void RunEditMeshRefineTest(int f)
    Check("detail 96: the peak is the same height", std::fabs(hi[1] - hi4[1]) < 1e-3f);
    Check("detail 96: nothing moved past the picked offset", hi[1] <= 0.5f + 0.2f + 1e-3f);
 
+   // The deforms (Shrink/Fatten, To Sphere, Push/Pull, Shear, Bend, Vertex Slide) on the whole cube.
+   {
+      auto run = [&](const char* op) { return EditMesh::Apply(coarse, std::string("sel all\n") + op); };
+      float l[3], h[3];
+      const Mesh sphere = run("tosphere 1");
+      float dmin = 1e30f, dmax = 0.0f;
+      for (const Vertex& v : sphere.vertices)
+      {
+         const float d = std::sqrt(v.px * v.px + v.py * v.py + v.pz * v.pz);
+         dmin = std::min(dmin, d);
+         dmax = std::max(dmax, d);
+      }
+      Check("To Sphere 1: every point the same distance from the centre", dmax - dmin < 1e-3f);
+      Bounds(run("shrink 0.1"), l, h);
+      Check("Shrink/Fatten 0.1: each face moved out by 0.1", std::fabs(h[1] - 0.6f) < 1e-3f && std::fabs(l[0] + 0.6f) < 1e-3f);
+      float pmax = 0.0f;
+      for (const Vertex& v : run("pushpull 0.1").vertices)
+         pmax = std::max(pmax, std::sqrt(v.px * v.px + v.py * v.py + v.pz * v.pz));
+      Check("Push/Pull 0.1: the corners are 0.1 further out", std::fabs(pmax - (std::sqrt(0.75f) + 0.1f)) < 1e-3f);
+      Bounds(run("shear 1 0 0 0.5 0 1 0"), l, h);
+      Check("Shear 0.5 along X by Y: the top shifts 0.25", std::fabs(h[0] - 0.75f) < 1e-3f && std::fabs(h[1] - 0.5f) < 1e-3f);
+      Bounds(run("bend 0 0 1 90 1 0 0"), l, h);
+      Check("Bend 90 about Z along X: the span is no longer flat", h[0] - l[0] < 0.99f && h[1] - l[1] > 1.01f);
+      const Mesh corner = EditMesh::Apply(coarse, "sel v" + EditMesh::PointSelectors(coarse, { (unsigned int)pick }) + "\nvslide 1 0 0 0.5");
+      int slid = 0;
+      for (size_t i = 0; i < coarse.vertices.size() && i < corner.vertices.size(); i++)
+         slid += std::fabs(corner.vertices[i].px - coarse.vertices[i].px) > 0.05f;
+      Check("Vertex Slide: the point slid along X on the top face", slid >= 1 && Moved(coarse, corner) == 0);
+   }
+
    printf("EDITMESHREFINETEST %s\n", sOk ? "OK" : "FAIL");
 }
 } // namespace app

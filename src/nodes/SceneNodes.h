@@ -112,6 +112,7 @@ public:
    bool useCutoff = false;         // point, spot, area: no light at all past `cutoffDistance`
    float cutoffDistance = 40.0f;
    bool showCone = false;          // spot: the 3D View draws its whole cone, out to the target or the cutoff
+   bool spotSquare = false;        // spot: Blender's Square, a pyramid of light rather than a cone
    std::string iesFile;            // point, spot: an IES photometric profile (.ies) shaping where the light goes
 
    void VisitParams(ParamVisitor& v) override
@@ -132,6 +133,7 @@ public:
       v.Float("exposure", exposure);
       v.Bool("useCutoff", useCutoff); v.Float("cutoffDistance", cutoffDistance);
       v.Bool("showCone", showCone);
+      v.Bool("spotSquare", spotSquare);
    }
    float orbitPerBeat = 0.0f;
 };

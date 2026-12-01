@@ -1,5 +1,6 @@
 #include "Render3DPathTrace.h"
 #include "GLUtil.h"
+#include "Render3DShared.h"
 #include "field/MaterialRegistry.h"
 
 #include <algorithm>
@@ -87,7 +88,8 @@ namespace
       "uniform vec3 uLightAim[8];\n"
       "uniform vec3 uLightColor[8];\n"
       "uniform vec2 uLightArea[8];\n"
-      "uniform vec3 uLightSpot[8];\n" // x = cosOuter, y = smoothW, z = cutoff
+      "uniform vec3 uLightSpot[8];\n" // x = cosOuter (negative: Square), y = smoothW, z = cutoff
+      R3D_SPOT_SRC
       "uniform vec3 uLightTerms[8];\n" // x = diffuse, y = specular, z = falloff k (raster's lightFalloff)
       // A thin lens: radius in world units, focus distance along the view, aperture (blades, turn, ratio).
       "uniform float uLensRadius;\n"
@@ -932,8 +934,8 @@ namespace
       "            if (dot(N, L) > 1e-5 && dot(Ng, L) > 0.0) {\n"
       "               float atten = lightFalloff(dist2, uLightTerms[li].z);\n"
       "               if (ltype == 4) {\n"
-      "                  float cosCur = dot(-L, uLightAim[li]);\n"
-      "                  float cosOuter = uLightSpot[li].x;\n"
+      "                  float cosCur = spotCos(-L, uLightAim[li], uLightSpot[li].x);\n"
+      "                  float cosOuter = abs(uLightSpot[li].x);\n"
       "                  float smoothW = uLightSpot[li].y;\n"
       "                  float spotAtten = cosCur > cosOuter ? cosCur : 0.0;\n"
       "                  if (smoothW > 0.0) spotAtten *= smoothstep(0.0, smoothW, cosCur - cosOuter);\n"
@@ -1165,7 +1167,7 @@ Render3DPathTrace::PtLight Render3DPathTrace::PtLight::FromRigLight(const Render
    l.areaW = std::max(0.001f, rl.areaW);
    l.areaH = std::max(0.001f, rl.areaH);
    const float cosOuter = std::cos(rl.spotAngle * kPi / 180.0f);
-   l.spotCosOuter = cosOuter;
+   l.spotCosOuter = rl.spotAngle < 0.0f ? -cosOuter : cosOuter;   // negative: Square
    l.spotSmoothW = (1.0f - cosOuter) * rl.spotPenumbra;
    l.cutoff = rl.cutoff;
 

@@ -644,6 +644,181 @@ Mesh Apply(const Mesh& in, const std::string& ops, int* missed, Selection* selec
          moved = true;
          continue;
       }
+      if (op == "tosphere" || op == "pushpull" || op == "shrink" || op == "shear" || op == "bend" || op == "vslide")
+      {
+         if (!Any(sel.point))
+            continue;
+         float c[3];
+         Median(cur, sel, c);
+         float b4 = 0.0f, n[3] = { 0, 0, 0 };
+         in >> b4 >> n[0] >> n[1] >> n[2];
+         const size_t nv = cur.vertices.size();
+         auto weight = [&](size_t i) { return sel.soft.size() == nv ? sel.soft[i] : (sel.point[i] ? 1.0f : 0.0f); };
+         int idCount = 0;
+         const std::vector<int> ids = PointIds(cur, &idCount);
+         std::vector<float> target((size_t)idCount * 3, 0.0f);
+         std::vector<unsigned char> has((size_t)idCount, 0);
+         auto len3 = [](const float* v) { return std::sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]); };
+         // Per point id: the new place at full weight; split corners share one place.
+         if (op == "tosphere")
+         {
+            // To Sphere: each point toward the mean distance from the median, by factor a[0].
+            double mean = 0.0;
+            int cnt = 0;
+            for (size_t i = 0; i < nv; i++)
+               if (weight(i) > 0.0f)
+               {
+                  const float d[3] = { cur.vertices[i].px - c[0], cur.vertices[i].py - c[1], cur.vertices[i].pz - c[2] };
+                  mean += len3(d);
+                  cnt++;
+               }
+            const float r = cnt > 0 ? (float)(mean / cnt) : 0.0f;
+            for (size_t i = 0; i < nv; i++)
+            {
+               const float d[3] = { cur.vertices[i].px - c[0], cur.vertices[i].py - c[1], cur.vertices[i].pz - c[2] };
+               const float l = len3(d), k = l > 1e-9f ? 1.0f + a[0] * (r / l - 1.0f) : 1.0f;
+               for (int j = 0; j < 3; j++)
+                  target[(size_t)ids[i] * 3 + j] = c[j] + d[j] * k;
+               has[(size_t)ids[i]] = 1;
+            }
+         }
+         else if (op == "pushpull")
+         {
+            // Push / Pull: each point along its line to the median by a distance (positive pulls away).
+            for (size_t i = 0; i < nv; i++)
+            {
+               const float d[3] = { cur.vertices[i].px - c[0], cur.vertices[i].py - c[1], cur.vertices[i].pz - c[2] };
+               const float l = len3(d), k = l > 1e-9f ? (l + a[0]) / l : 1.0f;
+               for (int j = 0; j < 3; j++)
+                  target[(size_t)ids[i] * 3 + j] = c[j] + d[j] * k;
+               has[(size_t)ids[i]] = 1;
+            }
+         }
+         else if (op == "shrink")
+         {
+            // Shrink / Fatten: along the point's averaged normal (its faces' area-weighted normals).
+            std::vector<float> nn((size_t)idCount * 3, 0.0f);
+            for (size_t f = 0; f < cur.FaceCount(); f++)
+            {
+               const Vertex& p0 = cur.vertices[cur.indices[f * 3]];
+               const Vertex& p1 = cur.vertices[cur.indices[f * 3 + 1]];
+               const Vertex& p2 = cur.vertices[cur.indices[f * 3 + 2]];
+               const float u[3] = { p1.px - p0.px, p1.py - p0.py, p1.pz - p0.pz }, w[3] = { p2.px - p0.px, p2.py - p0.py, p2.pz - p0.pz };
+               const float fn[3] = { u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0] };
+               for (int k = 0; k < 3; k++)
+                  for (int j = 0; j < 3; j++)
+                     nn[(size_t)ids[cur.indices[f * 3 + k]] * 3 + j] += fn[j];
+            }
+            for (size_t i = 0; i < nv; i++)
+            {
+               float* v = &nn[(size_t)ids[i] * 3];
+               const float l = len3(v);
+               const float p[3] = { cur.vertices[i].px, cur.vertices[i].py, cur.vertices[i].pz };
+               for (int j = 0; j < 3; j++)
+                  target[(size_t)ids[i] * 3 + j] = p[j] + (l > 1e-12f ? v[j] / l : 0.0f) * a[0];
+               has[(size_t)ids[i]] = 1;
+            }
+         }
+         else if (op == "shear")
+         {
+            // Shear: along the unit direction a by factor b4 times the distance along the unit axis n.
+            for (size_t i = 0; i < nv; i++)
+            {
+               const float d[3] = { cur.vertices[i].px - c[0], cur.vertices[i].py - c[1], cur.vertices[i].pz - c[2] };
+               const float t = (d[0] * n[0] + d[1] * n[1] + d[2] * n[2]) * b4;
+               for (int j = 0; j < 3; j++)
+                  target[(size_t)ids[i] * 3 + j] = c[j] + d[j] + a[j] * t;
+               has[(size_t)ids[i]] = 1;
+            }
+         }
+         else if (op == "bend")
+         {
+            // Bend: the selection's span along u rolled into an arc of b4 degrees about the axis a.
+            float ax[3] = { a[0], a[1], a[2] }, u[3] = { n[0], n[1], n[2] };
+            const float al = len3(ax), ul = len3(u);
+            if (al < 1e-9f || ul < 1e-9f)
+               continue;
+            for (int j = 0; j < 3; j++)
+            {
+               ax[j] /= al;
+               u[j] /= ul;
+            }
+            const float h[3] = { ax[1] * u[2] - ax[2] * u[1], ax[2] * u[0] - ax[0] * u[2], ax[0] * u[1] - ax[1] * u[0] };
+            float lo = 1e30f, hi = -1e30f;
+            for (size_t i = 0; i < nv; i++)
+               if (weight(i) > 0.0f)
+               {
+                  const float t = (cur.vertices[i].px - c[0]) * u[0] + (cur.vertices[i].py - c[1]) * u[1] + (cur.vertices[i].pz - c[2]) * u[2];
+                  lo = std::min(lo, t);
+                  hi = std::max(hi, t);
+               }
+            const float th = b4 * 3.14159265f / 180.0f;
+            if (std::fabs(th) < 1e-6f || hi - lo < 1e-9f)
+               continue;
+            const float R = (hi - lo) / th;
+            for (size_t i = 0; i < nv; i++)
+            {
+               const float d[3] = { cur.vertices[i].px - c[0], cur.vertices[i].py - c[1], cur.vertices[i].pz - c[2] };
+               const float x = d[0] * u[0] + d[1] * u[1] + d[2] * u[2], y = d[0] * h[0] + d[1] * h[1] + d[2] * h[2];
+               const float z = d[0] * ax[0] + d[1] * ax[1] + d[2] * ax[2];
+               const float phi = x / R, x2 = (R - y) * std::sin(phi), y2 = R - (R - y) * std::cos(phi);
+               for (int j = 0; j < 3; j++)
+                  target[(size_t)ids[i] * 3 + j] = c[j] + u[j] * x2 + h[j] * y2 + ax[j] * z;
+               has[(size_t)ids[i]] = 1;
+            }
+         }
+         else
+         {
+            // Vertex Slide: each point along the edge to the neighbour that points most along a, by factor b4.
+            std::vector<float> pos((size_t)idCount * 3, 0.0f);
+            for (size_t i = 0; i < nv; i++)
+            {
+               pos[(size_t)ids[i] * 3] = cur.vertices[i].px;
+               pos[(size_t)ids[i] * 3 + 1] = cur.vertices[i].py;
+               pos[(size_t)ids[i] * 3 + 2] = cur.vertices[i].pz;
+            }
+            std::vector<int> best((size_t)idCount, -1);
+            std::vector<float> score((size_t)idCount, -2.0f);
+            const float dl = len3(a);
+            for (size_t f = 0; dl > 1e-9f && f < cur.FaceCount(); f++)
+               for (int k = 0; k < 3; k++)
+                  for (int e = 1; e < 3; e++)
+                  {
+                     const int p = ids[cur.indices[f * 3 + k]], q = ids[cur.indices[f * 3 + (k + e) % 3]];
+                     if (p == q)
+                        continue;
+                     const float d[3] = { pos[(size_t)q * 3] - pos[(size_t)p * 3], pos[(size_t)q * 3 + 1] - pos[(size_t)p * 3 + 1],
+                                          pos[(size_t)q * 3 + 2] - pos[(size_t)p * 3 + 2] };
+                     const float l = len3(d);
+                     const float sc = l > 1e-9f ? (d[0] * a[0] + d[1] * a[1] + d[2] * a[2]) / (l * dl) : -2.0f;
+                     if (sc > score[(size_t)p])
+                     {
+                        score[(size_t)p] = sc;
+                        best[(size_t)p] = q;
+                     }
+                  }
+            for (size_t i = 0; i < nv; i++)
+            {
+               const int p = ids[i], q = best[(size_t)p];
+               for (int j = 0; j < 3; j++)
+                  target[(size_t)p * 3 + j] = pos[(size_t)p * 3 + j] + (q >= 0 ? (pos[(size_t)q * 3 + j] - pos[(size_t)p * 3 + j]) * b4 : 0.0f);
+               has[(size_t)p] = 1;
+            }
+         }
+         for (size_t i = 0; i < nv; i++)
+         {
+            const float w = weight(i);
+            if (w <= 0.0f || !has[(size_t)ids[i]])
+               continue;
+            Vertex& v = cur.vertices[i];
+            const float* t = &target[(size_t)ids[i] * 3];
+            v.px += (t[0] - v.px) * w;
+            v.py += (t[1] - v.py) * w;
+            v.pz += (t[2] - v.pz) * w;
+         }
+         moved = true;
+         continue;
+      }
       if (op != "extrude" && op != "inset" && op != "delete")
          continue;
       if (op == "delete" && (sel.kind == 'v' || sel.kind == 'e'))

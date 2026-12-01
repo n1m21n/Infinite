@@ -378,8 +378,8 @@ void main()
          if (L.terms.w > 0.0 && dist > L.terms.w) atten = 0.0;
          if (type == 4)
          {
-            float cosCur = dot(-lightDir, L.aim.xyz);
-            float cosOuter = cos(L.spot.x * 0.017453292);
+            float cosCur = spotCos(-lightDir, L.aim.xyz, L.spot.x);
+            float cosOuter = cos(abs(L.spot.x) * 0.017453292);
             float smoothW = (1.0 - cosOuter) * L.spot.y;
             float sa = cosCur > cosOuter ? cosCur : 0.0;
             if (smoothW > 0.0) sa *= smoothstep(0.0, smoothW, cosCur - cosOuter);

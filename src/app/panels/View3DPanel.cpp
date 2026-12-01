@@ -184,7 +184,8 @@ namespace
       bool on = false;
       int item = 0;
       int mode = 3;                // 1 points, 2 edges, 3 faces (Blender's 1 2 3)
-      char op = 0;                 // 'g' 'r' 's' 'e' 'i' while one runs
+      char op = 0;                 // 'g' 'r' 's' 'e' 'i', deforms 'f' 'o' 'p' 'h' 'b' 'v' while one runs
+      char queued = 0;             // a deform picked from the Object menu, begun at the pointer next frame
       int axis = -1;               // engine index; the Z key is 1, the vertical
       bool plane = false;          // Shift + axis: the plane without that axis
       std::string readout;         // the running op in the axes the user sees
@@ -2665,6 +2666,16 @@ namespace
       if (MenuParts::Item(T("Pose Mode"), rigSelected ? "Ctrl+Tab" : nullptr, sPose.on, rigSelected || sPose.on)) TogglePose(scene);
       if (MenuParts::Item(T("Sculpt Mode"), rigSelected ? nullptr : "Ctrl+Tab", sSculpt.on, any || sSculpt.on)) ToggleSculpt(scene);
       if (MenuParts::Item(T("Edit Mode"), "Tab", sEdit.on, any || sEdit.on)) ToggleEdit(scene);
+      if (MenuParts::SubMenu(T("Deform"), sEdit.on))
+      {
+         const struct { const char* name; const char* key; char op; } deforms[] = {
+            { T("Shrink/Fatten"), "Alt+S", 'f' }, { T("To Sphere"), "Shift+Alt+S", 'o' }, { T("Push/Pull"), nullptr, 'p' },
+            { T("Shear"), "Shift+Ctrl+Alt+S", 'h' }, { T("Bend"), "Shift+W", 'b' }, { T("Vertex Slide"), "Shift+V", 'v' } };
+         for (const auto& d : deforms)
+            if (MenuParts::Item(d.name, d.key))
+               sEdit.queued = d.op;
+         ImGui::EndMenu();
+      }
       if (MenuParts::SubMenu(T("Apply"), any))
       {
          const char* const names[5] = { T("Location"), T("Rotation"), T("Scale"), T("All Transforms"), T("Rotation & Scale") };
@@ -3109,7 +3120,7 @@ namespace
    {
       const int id = Pick(scene, mouse, false);
       const Item* it = id != 0 ? scene->FindItem(id) : nullptr;
-      if (it == nullptr)
+      if (it == nullptr || !it->surfacePick)
          return false;
       if (scene->ItemPoint(*it, out))
          return true;
@@ -4222,6 +4233,12 @@ namespace
       sSculpt.item = itemId;
    }
 
+   // A Square spot's outline: the circle's point at angle a pushed out to the square around it.
+   float SpotSide(const LightNode* light, float a)
+   {
+      return light->spotSquare ? 1.0f / std::max(std::fabs(std::cos(a)), std::fabs(std::sin(a))) : 1.0f;
+   }
+
    void LinearBy(const Mat4& t, const float v[3], float out[3])
    {
       for (int k = 0; k < 3; k++)
@@ -5020,9 +5037,12 @@ namespace
          sEdit.pivot[k] = c[k] / (float)count;
       Normalize(n);
       std::copy(n, n + 3, sEdit.normal);
+      static const char kOps[] = "grseifophbv";
       static const char* labels[] = { "Move in Edit Mode", "Rotate in Edit Mode", "Scale in Edit Mode", "Extrude in Edit Mode",
-                                      "Inset in Edit Mode" };
-      PushUndoCheckpoint(labels[op == 'g' ? 0 : op == 'r' ? 1 : op == 's' ? 2 : op == 'e' ? 3 : 4]);
+                                      "Inset in Edit Mode", "Shrink/Fatten in Edit Mode", "To Sphere in Edit Mode",
+                                      "Push/Pull in Edit Mode", "Shear in Edit Mode", "Bend in Edit Mode", "Vertex Slide in Edit Mode" };
+      const char* hit = std::strchr(kOps, op);
+      PushUndoCheckpoint(labels[hit != nullptr ? hit - kOps : 0]);
       sEdit.op = op;
       sEdit.axis = -1;
       sEdit.plane = false;
@@ -5148,6 +5168,57 @@ namespace
          snprintf(line, sizeof(line), "inset %s", UiFmt::G5(in).c);
          sEdit.readout = std::string("Inset   ") + std::to_string(in);
       }
+      else
+      {
+         // The deforms. Pointer distance from the pivot against where it started; the view's axes in the mesh's units.
+         const float d0 = std::max(1.0f, std::hypot(sEdit.start.x - pc.x, sEdit.start.y - pc.y));
+         const float d = std::hypot(mouse.x - pc.x, mouse.y - pc.y);
+         float right[3], up[3], toEye[3];
+         const float negFwd[3] = { -sCam.fwd[0], -sCam.fwd[1], -sCam.fwd[2] };
+         LinearBy(inv, sCam.right, right);
+         LinearBy(inv, sCam.up, up);
+         LinearBy(inv, negFwd, toEye);
+         Normalize(right);
+         Normalize(up);
+         Normalize(toEye);
+         if (sEdit.op == 'f' || sEdit.op == 'p')
+         {
+            const float v = hasTyped ? typed : (sEdit.op == 'f' ? -md.y : d - d0) * unit / WorldScale(world);
+            snprintf(line, sizeof(line), "%s %s", sEdit.op == 'f' ? "shrink" : "pushpull", UiFmt::G5(v).c);
+            sEdit.readout = std::string(sEdit.op == 'f' ? "Shrink/Fatten   " : "Push/Pull   ") + UiFmt::F3(v).c;
+         }
+         else if (sEdit.op == 'o' || sEdit.op == 'v')
+         {
+            const float f = std::clamp(hasTyped ? typed : sEdit.op == 'o' ? 1.0f - d / d0 : std::hypot(md.x, md.y) / d0, 0.0f, 1.0f);
+            if (sEdit.op == 'o')
+               snprintf(line, sizeof(line), "tosphere %s", UiFmt::G5(f).c);
+            else
+            {
+               const float w[3] = { sCam.right[0] * md.x - sCam.up[0] * md.y, sCam.right[1] * md.x - sCam.up[1] * md.y,
+                                    sCam.right[2] * md.x - sCam.up[2] * md.y };
+               float m[3];
+               LinearBy(inv, w, m);
+               snprintf(line, sizeof(line), "vslide %s %s %s %s", UiFmt::G5(m[0]).c, UiFmt::G5(m[1]).c, UiFmt::G5(m[2]).c, UiFmt::G5(f).c);
+            }
+            sEdit.readout = std::string(sEdit.op == 'o' ? "To Sphere   " : "Vertex Slide   ") + UiFmt::F3(f).c;
+         }
+         else if (sEdit.op == 'h')
+         {
+            const float f = hasTyped ? typed : md.x / d0;
+            snprintf(line, sizeof(line), "shear %s %s %s %s %s %s %s", UiFmt::G5(right[0]).c, UiFmt::G5(right[1]).c, UiFmt::G5(right[2]).c,
+                     UiFmt::G5(f).c, UiFmt::G5(up[0]).c, UiFmt::G5(up[1]).c, UiFmt::G5(up[2]).c);
+            sEdit.readout = std::string("Shear   ") + UiFmt::F3(f).c;
+         }
+         else if (sEdit.op == 'b')
+         {
+            const float a0 = std::atan2(-(sEdit.start.y - pc.y), sEdit.start.x - pc.x);
+            const float a1 = std::atan2(-(mouse.y - pc.y), mouse.x - pc.x);
+            const float deg = hasTyped ? typed : (a1 - a0) * 180.0f / kPi;
+            snprintf(line, sizeof(line), "bend %s %s %s %s %s %s %s", UiFmt::G5(toEye[0]).c, UiFmt::G5(toEye[1]).c, UiFmt::G5(toEye[2]).c,
+                     UiFmt::G5(deg).c, UiFmt::G5(right[0]).c, UiFmt::G5(right[1]).c, UiFmt::G5(right[2]).c);
+            sEdit.readout = std::string("Bend   ") + UiFmt::Deg(deg).c;
+         }
+      }
       node->ops = WithOp(sEdit.before, line);
    }
 
@@ -5248,7 +5319,7 @@ namespace
          }
          // The scene is Y-up, drawn Z-up: the Z key is the vertical axis (index 1), as in object mode.
          const ImGuiKey axisKeys[3] = { ImGuiKey_X, ImGuiKey_Z, ImGuiKey_Y };
-         for (int k = 0; k < 3 && sEdit.op != 'e' && sEdit.op != 'i'; k++)
+         for (int k = 0; k < 3 && (sEdit.op == 'g' || sEdit.op == 'r' || sEdit.op == 's'); k++)
             if (pressed(axisKeys[k]))
             {
                const bool asPlane = io.KeyShift && sEdit.op != 'r';
@@ -5268,7 +5339,7 @@ namespace
             sEdit.typed.pop_back();
          EditUpdate(node, world, mouse);
          ImVec2 pc;
-         if (sEdit.op != 'g' && Project(sEdit.pivot, pc))
+         if (sEdit.op != 'g' && sEdit.op != 'v' && Project(sEdit.pivot, pc))
             dl->AddLine(pc, mouse, Hex(kWire, tok::view3d_edit_line_alpha));
          if (pressed(ImGuiKey_Enter) || pressed(ImGuiKey_KeypadEnter) || ImGui::IsMouseClicked(ImGuiMouseButton_Left))
             sEdit.op = 0;
@@ -5300,6 +5371,23 @@ namespace
       {
          sEdit.on = false;
          return true;
+      }
+      // Deforms, Blender's keys: Alt+S Shrink/Fatten, Shift+Alt+S To Sphere, Shift+Ctrl+Alt+S Shear, Shift+W Bend,
+      // Shift+V Vertex Slide; Push/Pull from the Object menu.
+      {
+         char deform = sEdit.queued;
+         sEdit.queued = 0;
+         if (io.KeyAlt && pressed(ImGuiKey_S))
+            deform = !io.KeyShift ? 'f' : io.KeyCtrl ? 'h' : 'o';
+         else if (io.KeyShift && !command && !io.KeyAlt && pressed(ImGuiKey_W))
+            deform = 'b';
+         else if (io.KeyShift && !command && !io.KeyAlt && pressed(ImGuiKey_V))
+            deform = 'v';
+         if (deform != 0)
+         {
+            EditBegin(node, m, deform, mouse);
+            return true;
+         }
       }
       if (!command && !io.KeyShift)
       {
@@ -5470,7 +5558,7 @@ namespace
          float prev[3], prevIn[3];
          for (int i = 0; i <= 32; i++)
          {
-            const float a = (float)i / 32.0f * 2.0f * kPi, cs = std::cos(a), sn = std::sin(a);
+            const float a = (float)i / 32.0f * 2.0f * kPi, sq = SpotSide(light, a), cs = std::cos(a) * sq, sn = std::sin(a) * sq;
             float q[3], in[3];
             for (int k = 0; k < 3; k++)
             {
@@ -5498,7 +5586,7 @@ namespace
          bool prevOk = false;
          for (int i = 0; i <= 32; i++)
          {
-            const float a = (float)i / 32.0f * 2.0f * kPi, cs = std::cos(a), sn = std::sin(a);
+            const float a = (float)i / 32.0f * 2.0f * kPi, sq = SpotSide(light, a), cs = std::cos(a) * sq, sn = std::sin(a) * sq;
             float q[3];
             for (int k = 0; k < 3; k++)
                q[k] = p[k] + aim[k] * len + (u[k] * cs + v[k] * sn) * r;
@@ -7120,6 +7208,7 @@ namespace
 
    // The list of what's in the scene. Eye hides, the camera mark says which one renders.
    int sListPage = 0;   // Page Up / Down over the Scene list: -1 or 1, applied inside its scroll region
+   int sModeTo = 0;     // the Mode column's pick: Edit Mode moves onto this item after the list
 
    void DrawOutliner(Scene3DNode* scene, float availW, float roomH)
    {
@@ -7171,6 +7260,7 @@ namespace
             { T("Children"), &f.listChildren },
             { T("Selectable column"), &f.colSelect },
             { T("Render column"), &f.colRender },
+            { T("Mode column"), &f.colMode },
          });
             });
       bool scrollToActive = false;
@@ -7423,6 +7513,17 @@ namespace
             }
             glyph::Draw(dl, ImVec2(p.x + colX + tok::space_3, midY), tok::icon_control, text, it.render ? IconsInfinite::ViewCamera : IconsInfinite::EyeOff);
          }
+         if (lf.colMode && sEdit.on && scene->ItemKind(it) == Kind::Geometry)
+         {
+            // Blender's mode column: the item in Edit Mode is lit; another's dot moves the mode onto it.
+            colX -= tok::control_h;
+            ImGui::SetCursorScreenPos(ImVec2(p.x + colX, p.y));
+            const bool editing = sEdit.item == it.id;
+            if (UiInteract::Hit("##mode", ImVec2(tok::control_h, rowH)) && !editing)
+               sModeTo = it.id;
+            glyph::Draw(dl, ImVec2(p.x + colX + tok::space_3, midY), tok::icon_control,
+                        editing ? ImGui::GetColorU32(AccentEmphasisSelected()) : ImGui::GetColorU32(ImGuiCol_TextDisabled), IconsInfinite::EditMesh);
+         }
          if (lf.colSelect)
          {
             colX -= tok::control_h;
@@ -7448,6 +7549,14 @@ namespace
          ImGui::SetCursorScreenPos(ImVec2(p.x, p.y + rowH));
          Ui::Settle();
          ImGui::PopID();
+      }
+      if (sModeTo != 0)
+      {
+         if (sEdit.on)
+            ToggleEdit(scene);
+         sSel = { sModeTo };
+         sModeTo = 0;
+         ToggleEdit(scene);
       }
       // Item keys act on the picked rows while the list is hovered or was the last thing clicked.
       static bool sListActive = false;
@@ -7591,6 +7700,7 @@ namespace
       {
          FloatRow(T("Cone"), &light->spotAngle, params::Light::spot_angle_2_lo, params::Light::spot_angle_2_hi, "%.1f");
          FloatRow(T("Blend"), &light->spotPenumbra, 0.0f, 1.0f, "%.2f");
+         BoolRow(T("Square"), &light->spotSquare);
          BoolRow(T("Show cone"), &light->showCone);
       }
       if (light->type == 5)
@@ -8113,7 +8223,7 @@ namespace
             });
       WinCard(T("Visibility"), nullptr, [&]() {
          if (Checks("##vis", { { T("Show in renders"), &item->render }, { T("Cast shadows"), &item->castShadow },
-                               { T("Hide selection"), &item->hideSelect } }, 3, "Object visibility"))
+                               { T("Hide selection"), &item->hideSelect }, { T("Surface pick"), &item->surfacePick } }, 3, "Object visibility"))
             scene->Commit();
             });
       WinCard(T("Viewport Display"), nullptr, [&]() {

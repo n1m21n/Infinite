@@ -1383,8 +1383,8 @@ namespace
       "         if (uLightCutoff[i] > 0.0 && dist > uLightCutoff[i]) attenuation = 0.0;\n"
       "         if (uLightType[i] == 4) {\n"
       "            vec3 spotDir = uLightAim[i];\n"
-      "            float cosCur = dot(-lightDir, spotDir);\n"
-      "            float cosOuter = cos(radians(uLightSpotAngle[i]));\n"
+      "            float cosCur = spotCos(-lightDir, spotDir, uLightSpotAngle[i]);\n"
+      "            float cosOuter = cos(radians(abs(uLightSpotAngle[i])));\n"
       // Blender's spot: the cosine to the axis inside the cone, and the blend a smoothstep over the
       // last blend * (1 - cos half-angle) of that cosine (Cycles' spot_attenuation).
       "            float smoothW = (1.0 - cosOuter) * uLightSpotPenumbra[i];\n"
@@ -1859,7 +1859,7 @@ void Render3DNode::RigLight::From(const LightNode& n)
    intensity = n.intensity * ((type == 5 && !n.normalize) ? std::max(0.01f, n.areaWidth * n.areaHeight * (n.areaShape == 1 ? 0.78539816f : 1.0f)) : 1.0f);
    intensity *= std::exp2(n.exposure);
    cutoff = n.useCutoff ? std::max(0.001f, n.cutoffDistance) : 0.0f;
-   spotAngle = n.spotAngle;
+   spotAngle = n.spotSquare ? -n.spotAngle : n.spotAngle;   // negative: Square
    spotPenumbra = n.spotPenumbra;
    areaW = n.areaWidth;
    areaH = n.areaHeight;

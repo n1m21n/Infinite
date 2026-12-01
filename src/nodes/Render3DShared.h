@@ -46,7 +46,21 @@
 // areaSpreadK: Cycles' soft-box spread (kernel/light/area.h, Apache-2.0): max(tan A - tan theta, 0) / (tan A - A),
 // A = half the spread, theta the angle off the panel's axis, so the light gives the same power at every spread.
 // It multiplies the panel's own cosine. 180 degrees (the default) is a plain one-sided panel.
-#define R3D_AREA_SRC \
+// The spot's cosine to its axis. A negative angle (or cosine) marks Blender's Square spot: the cone is a pyramid,
+// so the angle is measured to the nearer side (max of the two sideways parts over the depth), turned by the aim
+// with world up for the square's sides.
+#define R3D_SPOT_SRC \
+   "float spotCos(vec3 d, vec3 a, float ang) {\n" \
+   "   if (ang >= 0.0) return dot(d, a);\n" \
+   "   vec3 h = abs(a.y) < 0.999 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);\n" \
+   "   vec3 r = normalize(cross(a, h));\n" \
+   "   vec3 u = cross(r, a);\n" \
+   "   float z = dot(d, a);\n" \
+   "   if (z <= 0.0) return -1.0;\n" \
+   "   float t = max(abs(dot(d, r)), abs(dot(d, u))) / z;\n" \
+   "   return 1.0 / sqrt(1.0 + t * t);\n" \
+   "}\n"
+#define R3D_AREA_SRC R3D_SPOT_SRC \
    "vec3 areaOffset(float shape, float u1, float u2) {\n" \
    "   if (shape < 0.5) return vec3(u1 - 0.5, u2 - 0.5, 0.0);\n" \
    "   float a = 2.0 * u1 - 1.0, b = 2.0 * u2 - 1.0;\n" \

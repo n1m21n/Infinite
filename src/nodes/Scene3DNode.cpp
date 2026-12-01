@@ -97,7 +97,7 @@ namespace
       f(s.wbOn); f(s.wbTemp); f(s.wbTint);
       f(s.stampFile); f(s.stampHost); f(s.stampMemory); f(s.stampMarker);
       f(s.jumpUnit); f(s.jumpDelta);
-      f(s.lockRotation); f(s.listChildren); f(s.unitSeparate); f(s.adjustLast);
+      f(s.lockRotation); f(s.listChildren); f(s.unitSeparate); f(s.adjustLast); f(s.colMode);
    }
 
    void Normalize(float v[3])
@@ -654,6 +654,8 @@ void Scene3DNode::Serialize()
          o << "ocolor " << it.id << " " << it.color[0] << " " << it.color[1] << " " << it.color[2] << "\n";
       if (!it.castShadow)
          o << "shadowoff " << it.id << "\n";
+      if (!it.surfacePick)
+         o << "nosurface " << it.id << "\n";
       if (it.pictureLit)
          o << "picturelit " << it.id << "\n";
       if (it.passIndex != 0)
@@ -804,6 +806,8 @@ void Scene3DNode::Parse()
          }
          else if (key == "picturelit")
             it->pictureLit = true;
+         else if (key == "nosurface")
+            it->surfacePick = false;
          else if (key == "ocolor")
             l >> it->color[0] >> it->color[1] >> it->color[2];
          else if (key == "lookx")

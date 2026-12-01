@@ -75,6 +75,7 @@ public:
       bool lookTargetZ = false;
       // Shown in the 3D View only.
       bool hideSelect = false;      // clicks and box selects pass over it
+      bool surfacePick = true;      // false: depth navigate looks through it (Blender's Disable in Surface Picking)
       bool showBounds = false;
       int boundsType = 0;           // 0 box, 1 sphere, 2 cylinder, 3 cone, 4 capsule
       bool showName = false, showAxes = false;
@@ -209,6 +210,7 @@ public:
       float unitScale = 1.0f;
       // Outliner (the Scene tab's list).
       bool listCase = false, listComplete = false, listSort = false, colSelect = false, colRender = false;
+      bool colMode = false;         // the Mode column: in Edit Mode, a dot per item that moves the mode onto it
       bool listObjects = true, listInvert = false, listLights = true, listCameras = true;
       int listState = 0;            // 0 all, 1 visible, 2 selected, 3 active, 4 selectable
       bool outlineSel = true;       // the selection's own outline (box) in the view

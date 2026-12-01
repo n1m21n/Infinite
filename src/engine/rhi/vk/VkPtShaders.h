@@ -256,7 +256,7 @@ void ptPickLight(int nEm, float pEm, int count, vec3 p, inout uint seed, inout v
          if (Lt.terms.w > 0.0 && dist > Lt.terms.w) atten = 0.0;
          if (type == 4)
          {
-            float cosCur = dot(-ld, Lt.aim.xyz), cosOuter = cos(Lt.spot.x * 0.017453292);
+            float cosCur = spotCos(-ld, Lt.aim.xyz, Lt.spot.x), cosOuter = cos(abs(Lt.spot.x) * 0.017453292);
             float smoothW = (1.0 - cosOuter) * Lt.spot.y;
             float sa = cosCur > cosOuter ? cosCur : 0.0;
             if (smoothW > 0.0) sa *= smoothstep(0.0, smoothW, cosCur - cosOuter);

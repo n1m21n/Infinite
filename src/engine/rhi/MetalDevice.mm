@@ -376,8 +376,8 @@ float3 shadeHit(constant FrameU& f, texture2d<float> et, instance_acceleration_s
          if (L.terms.w > 0.0 && dist > L.terms.w) atten = 0.0;
          if (type == 4)
          {
-            const float cosCur = dot(-ld, L.aim.xyz);
-            const float cosOuter = cos(L.spot.x * 0.017453292);
+            const float cosCur = spotCos(-ld, L.aim.xyz, L.spot.x);
+            const float cosOuter = cos(abs(L.spot.x) * 0.017453292);
             atten *= cosCur > cosOuter ? 1.0 : 0.0;
          }
          if (type == 5) { const float cl = dot(-ld, L.aim.xyz); atten *= max(cl, 0.0) * areaSpreadK(L.spot.y, cl); }
@@ -752,7 +752,7 @@ float3 fogInScatter(constant VisU& u, constant FrameU& f, constant RTArgs& rtArg
             if (L.terms.w > 0.0 && dist > L.terms.w) atten = 0.0;
             if (type == 4)
             {
-               const float cosCur = dot(-ld, L.aim.xyz), cosOuter = cos(L.spot.x * 0.017453292);
+               const float cosCur = spotCos(-ld, L.aim.xyz, L.spot.x), cosOuter = cos(abs(L.spot.x) * 0.017453292);
                const float smoothW = (1.0 - cosOuter) * L.spot.y;
                float sa = cosCur > cosOuter ? cosCur : 0.0;
                if (smoothW > 0.0) sa *= smoothstep(0.0, smoothW, cosCur - cosOuter);
@@ -1147,8 +1147,8 @@ fragment FOut r_fs(VOut in [[stage_in]], constant FrameU& f [[buffer(1)]], const
          if (L.terms.w > 0.0 && dist > L.terms.w) atten = 0.0;
          if (type == 4)
          {
-            const float cosCur = dot(-lightDir, L.aim.xyz);
-            const float cosOuter = cos(L.spot.x * 0.017453292);
+            const float cosCur = spotCos(-lightDir, L.aim.xyz, L.spot.x);
+            const float cosOuter = cos(abs(L.spot.x) * 0.017453292);
             const float smoothW = (1.0 - cosOuter) * L.spot.y;
             float sa = cosCur > cosOuter ? cosCur : 0.0;
             if (smoothW > 0.0) sa *= smoothstep(0.0, smoothW, cosCur - cosOuter);
@@ -1688,7 +1688,7 @@ void ptPickLight(constant FrameU& f, constant LightU* LL, const device EmTri* em
          if (Lt.terms.w > 0.0 && dist > Lt.terms.w) atten = 0.0;
          if (type == 4)
          {
-            const float cosCur = dot(-ld, Lt.aim.xyz), cosOuter = cos(Lt.spot.x * 0.017453292);
+            const float cosCur = spotCos(-ld, Lt.aim.xyz, Lt.spot.x), cosOuter = cos(abs(Lt.spot.x) * 0.017453292);
             const float smoothW = (1.0 - cosOuter) * Lt.spot.y;
             float sa = cosCur > cosOuter ? cosCur : 0.0;
             if (smoothW > 0.0) sa *= smoothstep(0.0, smoothW, cosCur - cosOuter);
