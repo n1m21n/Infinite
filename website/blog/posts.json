@@ -1,5 +1,14 @@
 [
  {
+  "slug": "turn-chords-into-an-arpeggio-in-infinite",
+  "title": "Turn chords into a moving arpeggio in Infinite",
+  "description": "Patch Chorder or MIDI Notes into Arpeggiator, Analog, Delay, and Reverb in Infinite to turn chords into an arpeggio with zero code.",
+  "date": "2026-12-02",
+  "updated": "2026-12-02",
+  "category": "creative",
+  "url": "https://infinitedevices.org/blog/turn-chords-into-an-arpeggio-in-infinite.html"
+ },
+ {
   "slug": "minimum-phase-vs-linear-phase-oversampling-dsp",
   "title": "Minimum-phase vs linear-phase oversampling for audio DSP",
   "description": "Comparing Kaiser-windowed FIR and elliptic IIR allpass half-band oversamplers in Infinite: latency, 120 dB stopbands, ADAA saturation, and dry/wet phase alignment.",
