@@ -19596,8 +19596,10 @@ namespace
       SaveBrushesIfChanged();
       FollowCanvasSelection();
       Scene2DNode* doc = FindDoc();
-      if (doc == nullptr)
-         doc = MakeDoc(0.0f, 0.0f, "");   // the first document is there from the start
+      // The first document is there from the start, for a person. A headless run (--explain, --edit, --frame) has
+      // no one at the panel: making one there would add a node the patch never had to what it reports and writes.
+      if (doc == nullptr && gHeadlessJob.mode == Headless::Mode::None)
+         doc = MakeDoc(0.0f, 0.0f, "");
       if (doc == nullptr)
       {
          gView2DClaimedKeys = false;
