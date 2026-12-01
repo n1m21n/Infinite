@@ -4452,6 +4452,62 @@
       "refs": [
         "Rosensweig normal-field instability hexagonal ferrofluid peaks"
       ]
+    },
+    {
+      "id": "kanawa_tsugi_joinery",
+      "taxonomy": "new",
+      "name": "Kanawa-Tsugi Japanese Wood Joinery",
+      "palette": [
+        "#46484A",
+        "#D4B895",
+        "#6E482E",
+        "#EAE4D8"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.22,
+      "pairs": [
+        "karplus_plucked_koto"
+      ],
+      "refs": [
+        "Kanawa-tsugi stepped scarf mortise timber joint with shachisen wedge"
+      ]
+    },
+    {
+      "id": "petri_meniscus_caustics",
+      "taxonomy": "new",
+      "name": "Petri Meniscus Standing Waves",
+      "palette": [
+        "#040A04",
+        "#00D818",
+        "#9EF58C",
+        "#18381C"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.36,
+      "pairs": [
+        "helmholtz_brass_resonator"
+      ],
+      "refs": [
+        "Low-frequency standing wave interference lattice in circular glass petri meniscus"
+      ]
     }
   ]
 }

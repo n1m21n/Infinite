@@ -1,0 +1,22 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Karplus Plucked Koto Synth",
+    "author": "Infinite",
+    "description": "Japanese 13-string koto waveguide pluck synthesizer with plectrum transient snap, sympathetic bridge overtones, and paulownia body warmth.",
+    "domain": "synth"
+  },
+  "device": {
+    "code": "param float pluck = 0.68 [0.1, 1.0];\nparam float brightness = 0.64 [0.1, 1.0];\nparam float sympathetic = 0.42 [0.0, 1.0];\nparam float decay = 0.9991 [0.994, 0.9997];\nstate float ph1 = 0; state float ph2 = 0; state float ph3 = 0; state float ph4 = 0;\nstate float env1 = 0; state float env2 = 0; state float prevGate = 0; state float lp = 0;\n\ntrig = if(gate > 0.5, if(prevGate < 0.5, 1.0, 0.0), 0.0);\nprevGate = gate;\n\nenv1 = if(trig > 0.5, 1.0, if(gate > 0.5, env1 * 0.9996, env1 * decay));\nenv2 = if(trig > 0.5, 1.0, env2 * 0.9955);\n\nf0 = clamp(freq, 50.0, 2000.0);\nph1 = (ph1 + f0 / sr) % 1.0;\nph2 = (ph2 + (f0 * 2.004) / sr) % 1.0;\nph3 = (ph3 + (f0 * 3.015) / sr) % 1.0;\nph4 = (ph4 + (f0 * 5.028) / sr) % 1.0;\n\n# Plectrum bridge snap + harmonic string modes\nsnap = sin(6.2831853 * ph3 + pluck * 1.8 * env2) * env2 * 0.45 * pluck;\nstr = sin(6.2831853 * ph1) * 0.68 + sin(6.2831853 * ph2) * (0.34 * brightness) + sin(6.2831853 * ph4) * (0.20 * sympathetic);\nsig = str * env1 + snap;\n\ncutoff = clamp(0.12 + 0.55 * brightness * env1 + 0.25 * env2, 0.05, 0.92);\nlp = lp + cutoff * (sig - lp);\ndrv = lp * 1.60;\nout = (drv / (1.0 + abs(drv))) * 0.78;\n",
+    "params": {
+      "pluck": 0.68,
+      "brightness": 0.64,
+      "sympathetic": 0.42,
+      "decay": 0.9991
+    },
+    "nodeSettings": {
+      "maxVoices": 8
+    }
+  }
+}

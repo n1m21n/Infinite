@@ -925,6 +925,16 @@
       "slug": "muqarnas-stalactite-vault",
       "title": "Muqarnas Stalactite Vault",
       "description": "Audio-reactive Alhambra Muqarnas tiered stalactite dome shader with radial geometric niches and warm clerestory light. Free to embed, made in Infinite."
+    },
+    {
+      "slug": "petri-meniscus-caustics",
+      "title": "Petri Meniscus Caustics",
+      "description": "Standing-wave Faraday interference lattice inside a circular glass Petri meniscus with emerald-phosphor specular crests."
+    },
+    {
+      "slug": "domain-warped-alabaster-veins",
+      "title": "Domain Warped Alabaster Veins",
+      "description": "Translucent carved alabaster stone with domain-warped mineral strata, warm amber subsurface glow, and slate fissures."
     }
   ]
 }

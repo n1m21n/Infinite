@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Ring Mod Frequency Shifter FX",
+    "author": "Infinite",
+    "description": "Quadrature harmonic frequency shifter and warm ring modulator with LFO carrier drift, allpass phase dispersion, and analog overdrive.",
+    "domain": "effect"
+  },
+  "device": {
+    "code": "param float shiftHz = 18.0 [1.0, 120.0];\nparam float depth = 0.58 [0.0, 1.0];\nparam float feedback = 0.38 [0.0, 0.78];\nparam float mix = 0.62 [0.0, 1.0];\nstate float ph = 0; state float lfo = 0; state float ap1 = 0; state float ap2 = 0;\nstate float lp = 0; state float fb = 0;\n\nlfo = (lfo + 0.24 / sr) % 1.0;\nf = clamp(shiftHz * (1.0 + 0.25 * sin(6.2831853 * lfo)), 0.5, 400.0);\nph = (ph + f / sr) % 1.0;\n\nsrc = in + fb * feedback;\n# Two-stage allpass Hilbert approximation for quadrature component\nq1 = -0.45 * src + ap1; ap1 = src + 0.45 * q1;\nq2 = -0.78 * q1 + ap2; ap2 = q1 + 0.78 * q2;\n\ncarI = cos(6.2831853 * ph);\ncarQ = sin(6.2831853 * ph);\nssb = src * carI - q2 * carQ;\nring = src * carI;\nwet = mix(ring, ssb, depth);\n\nlp = lp + 0.52 * (wet - lp);\nfb = lp / (1.0 + abs(lp * 0.85));\nout = (in * (1.0 - mix) + fb * mix) * 0.78;\n",
+    "params": {
+      "shiftHz": 18.0,
+      "depth": 0.58,
+      "feedback": 0.38,
+      "mix": 0.62
+    }
+  }
+}

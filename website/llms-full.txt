@@ -460,6 +460,10 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [BBD Flanger Jet FX](https://infinitedevices.org/library/bbd-flanger-jet-fx.html): Analog bucket-brigade through-zero comb flanger with wide LFO phase sweep, bipolar resonant feedback, and warm BBD lowpass saturation. (file: https://infinitedevices.org/assets/templates/bbd-flanger-jet-fx.inf)
 - [Phase Distortion CZ Synth](https://infinitedevices.org/library/phase-distortion-cz-synth.html): Piecewise-linear phase-distortion resonant-wave synthesizer inspired by 1980s Casio CZ instruments, with dynamic wave-kink timbre sweep and warm saturation. (file: https://infinitedevices.org/assets/templates/phase-distortion-cz-synth.inf)
 - [Schroeder QRD Diffuser FX](https://infinitedevices.org/library/schroeder-qrd-diffuser-fx.html): Acoustic quadratic-residue diffuser effect using cascaded prime-coefficient allpass dispersion stages and warm timber absorption for spacious phase scattering. (file: https://infinitedevices.org/assets/templates/schroeder-qrd-diffuser-fx.inf)
+- [Helmholtz Brass Resonator Synth](https://infinitedevices.org/library/helmholtz-brass-resonator-synth.html): Physical-modeled spun brass Helmholtz cavity resonator with jet-air transient exciter, tuned two-pole acoustic resonance, and warm harmonic saturation. (file: https://infinitedevices.org/assets/templates/helmholtz-brass-resonator-synth.inf)
+- [Karplus Plucked Koto Synth](https://infinitedevices.org/library/karplus-plucked-koto-synth.html): Japanese 13-string koto waveguide pluck synthesizer with plectrum transient snap, sympathetic bridge overtones, and paulownia body warmth. (file: https://infinitedevices.org/assets/templates/karplus-plucked-koto-synth.inf)
+- [Comb Lattice Resonator FX](https://infinitedevices.org/library/comb-lattice-resonator-fx.html): Four-tap prime-ratio acoustic comb matrix with cross-coupled damping, shimmer feedback, and warm transformer saturation. (file: https://infinitedevices.org/assets/templates/comb-lattice-resonator-fx.inf)
+- [Ring Mod Frequency Shifter FX](https://infinitedevices.org/library/ring-mod-frequency-shifter-fx.html): Quadrature harmonic frequency shifter and warm ring modulator with LFO carrier drift, allpass phase dispersion, and analog overdrive. (file: https://infinitedevices.org/assets/templates/ring-mod-frequency-shifter-fx.inf)
 
 ## Library: Community
 
@@ -760,6 +764,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Karman Vortex Wake](https://infinitedevices.org/library/karman-vortex-wake.html): Von Karman vortex street fluid wake behind a cylinder with staggered alternating vortex dipoles, curl-advected ember-amber dye filaments, and audio-reactive Strouhal shedding. (file: https://infinitedevices.org/assets/library/pixel/karman-vortex-wake.field)
 - [Ferrofluid Rosensweig Spikes](https://infinitedevices.org/library/ferrofluid-rosensweig-spikes.html): Hexagonal Rosensweig ferrofluid magnetic spike lattice with glossy obsidian specular highlights, meniscus wave ripples, and warm brass-amber basin reflections. (file: https://infinitedevices.org/assets/library/pixel/ferrofluid-rosensweig-spikes.field)
 - [Muqarnas Stalactite Vault](https://infinitedevices.org/library/muqarnas-stalactite-vault.html): Alhambra-inspired tiered Muqarnas honeycomb dome shader with radial stalactite niches, clerestory sunbeams, and carved warm limestone relief. (file: https://infinitedevices.org/assets/library/pixel/muqarnas-stalactite-vault.field)
+- [Petri Meniscus Caustics](https://infinitedevices.org/library/petri-meniscus-caustics.html): Circular glass Petri meniscus with standing-wave Faraday interference lattice, crisp specular emerald-phosphor crests, and rim refraction. (file: https://infinitedevices.org/assets/library/pixel/petri-meniscus-caustics.field)
+- [Domain Warped Alabaster Veins](https://infinitedevices.org/library/domain-warped-alabaster-veins.html): Translucent carved alabaster mineral veins using multi-octave domain warping, warm amber subsurface glow, and slate-ochre fissures. (file: https://infinitedevices.org/assets/library/pixel/domain-warped-alabaster-veins.field)
 
 ## Library: Sketch
 
@@ -929,6 +935,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Phyllotaxis Parastichy Lattice](https://infinitedevices.org/library/phyllotaxis-parastichy-lattice.html): Botanical golden-angle phyllotaxis study on deep espresso umber with 360 graduated florets, opposing 21/34 parastichy spiral arcs, and warm ochre-ivory calipers. (file: https://infinitedevices.org/assets/library/sketch/phyllotaxis-parastichy-lattice.js)
 - [Riley Chromatic Cadence](https://infinitedevices.org/library/riley-chromatic-cadence.html): Op-art vertical and undulating chromatic stripe cadence inspired by Bridget Riley's Sea Cloud, pairing cerulean, coral, cadmium, ivory, and charcoal bands with subtle moire grain. (file: https://infinitedevices.org/assets/library/sketch/riley-chromatic-cadence.js)
 - [Girih Decagon Interlace](https://infinitedevices.org/library/girih-decagon-interlace.html): Persian-Islamic Girih decagonal star-polygon tessellation with interlaced double-ribbon strapwork, compass construction arcs, and warm limestone, lapis, and ochre tones. (file: https://infinitedevices.org/assets/library/sketch/girih-decagon-interlace.js)
+- [Jacquard Punchcard Weave](https://infinitedevices.org/library/jacquard-punchcard-weave.html): Archival Jacquard loom punchcard tape and interlaced madder-crimson, indigo, and raw-linen brocade weave driven by binary card perforations. (file: https://infinitedevices.org/assets/library/sketch/jacquard-punchcard-weave.js)
+- [Akzidenz Modular Specimen](https://infinitedevices.org/library/akzidenz-modular-specimen.html): Swiss International Typographic Style specimen grid with asymmetric grotesque counterforms, hairline editorial rules, and vermilion-cobalt registration. (file: https://infinitedevices.org/assets/library/sketch/akzidenz-modular-specimen.js)
 
 ## Library: Sketch 3D
 
@@ -1093,6 +1101,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Noguchi Akari Ribs 3D](https://infinitedevices.org/library/noguchi-akari-ribs-3d.html): Sculptural ribbed washi-paper Akari lantern dome with 26 stacked bamboo rings, warm cedar-amber collar, wire bail handle, and slender blackened-steel tripod legs. (file: https://infinitedevices.org/assets/library/sketch/noguchi-akari-ribs-3d.js)
 - [Calder Kinetic Equilibrium 3D](https://infinitedevices.org/library/calder-kinetic-equilibrium-3d.html): Suspended kinetic wire mobile sculpture with hierarchical cantilevered steel arms, terracotta spheres, cobalt fins, and matte obsidian counterweights in slow harmonic balance. (file: https://infinitedevices.org/assets/library/sketch/calder-kinetic-equilibrium-3d.js)
 - [Aalto Viipuri Acoustic 3D](https://infinitedevices.org/library/aalto-viipuri-acoustic-3d.html): Nordic modernist acoustic auditorium ceiling inspired by Alvar Aalto's Viipuri Library, featuring undulating Karelian birch slats, clerestory light-well frames, and stepped slate plinths. (file: https://infinitedevices.org/assets/library/sketch/aalto-viipuri-acoustic-3d.js)
+- [Kanawa-Tsugi Joinery 3D](https://infinitedevices.org/library/kanawa-tsugi-joinery-3d.html): Interlocking Japanese kanawa-tsugi stepped scarf timber joint with dark walnut shachisen locking wedge and chamfered mortise shoulders. (file: https://infinitedevices.org/assets/library/sketch/kanawa-tsugi-joinery-3d.js)
+- [Brutalist Coffered Tower 3D](https://infinitedevices.org/library/brutalist-coffered-tower-3d.html): Monumental precast brutalist concrete tower with battered plinths, vertical acoustic fin ribs, and recessed coffered shadow bays. (file: https://infinitedevices.org/assets/library/sketch/brutalist-coffered-tower-3d.js)
 
 ## Library: Synths
 
@@ -1256,6 +1266,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Hammond Drawbar Tonewheel Synth](https://infinitedevices.org/library/hammond-drawbar-tonewheel-synth.html): Nine-partial harmonic drawbar tonewheel organ synthesizer with percussive key-click transient, scanner vibrato phase modulation, and warm tube-preamp saturation. (file: https://infinitedevices.org/assets/templates/hammond-drawbar-tonewheel-synth.inf)
 - [Waveguide Marimba Idiophone Synth](https://infinitedevices.org/library/waveguide-marimba-idiophone-synth.html): Four-mode tuned rosewood bar marimba idiophone resonator with felt-mallet transient exciter, inharmonic upper modes, and warm acoustic body saturation. (file: https://infinitedevices.org/assets/templates/waveguide-marimba-idiophone-synth.inf)
 - [Phase Distortion CZ Synth](https://infinitedevices.org/library/phase-distortion-cz-synth.html): Piecewise-linear phase-distortion resonant-wave synthesizer inspired by 1980s Casio CZ instruments, with dynamic wave-kink timbre sweep and warm saturation. (file: https://infinitedevices.org/assets/templates/phase-distortion-cz-synth.inf)
+- [Helmholtz Brass Resonator Synth](https://infinitedevices.org/library/helmholtz-brass-resonator-synth.html): Physical-modeled spun brass Helmholtz cavity resonator with jet-air transient exciter, tuned two-pole acoustic resonance, and warm harmonic saturation. (file: https://infinitedevices.org/assets/templates/helmholtz-brass-resonator-synth.inf)
+- [Karplus Plucked Koto Synth](https://infinitedevices.org/library/karplus-plucked-koto-synth.html): Japanese 13-string koto waveguide pluck synthesizer with plectrum transient snap, sympathetic bridge overtones, and paulownia body warmth. (file: https://infinitedevices.org/assets/templates/karplus-plucked-koto-synth.inf)
 
 ## Library: Audio Effects
 
@@ -1421,6 +1433,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Spring Tank Dispersion FX](https://infinitedevices.org/library/spring-tank-dispersion-fx.html): Accutronics-style six-stage dispersive allpass spring reverb tank with modulated coil tension, high-frequency damping, and warm transformer saturation. (file: https://infinitedevices.org/assets/templates/spring-tank-dispersion-fx.inf)
 - [BBD Flanger Jet FX](https://infinitedevices.org/library/bbd-flanger-jet-fx.html): Analog bucket-brigade through-zero comb flanger with wide LFO phase sweep, bipolar resonant feedback, and warm BBD lowpass saturation. (file: https://infinitedevices.org/assets/templates/bbd-flanger-jet-fx.inf)
 - [Schroeder QRD Diffuser FX](https://infinitedevices.org/library/schroeder-qrd-diffuser-fx.html): Acoustic quadratic-residue diffuser effect using cascaded prime-coefficient allpass dispersion stages and warm timber absorption for spacious phase scattering. (file: https://infinitedevices.org/assets/templates/schroeder-qrd-diffuser-fx.inf)
+- [Comb Lattice Resonator FX](https://infinitedevices.org/library/comb-lattice-resonator-fx.html): Four-tap prime-ratio acoustic comb matrix with cross-coupled damping, shimmer feedback, and warm transformer saturation. (file: https://infinitedevices.org/assets/templates/comb-lattice-resonator-fx.inf)
+- [Ring Mod Frequency Shifter FX](https://infinitedevices.org/library/ring-mod-frequency-shifter-fx.html): Quadrature harmonic frequency shifter and warm ring modulator with LFO carrier drift, allpass phase dispersion, and analog overdrive. (file: https://infinitedevices.org/assets/templates/ring-mod-frequency-shifter-fx.inf)
 
 ## Nodes
 
@@ -1797,7 +1811,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 
 ## Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 185 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 187 live audio-reactive WebGL visuals, each with a copy-paste iframe
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Iridescent Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
 - [Hyperspace Tunnel](https://infinitedevices.org/embeds/hyperspace-tunnel.html): Radial stars and light streaks. The warp speeds up on the beat.
@@ -1983,3 +1997,5 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Karman Vortex Wake](https://infinitedevices.org/embeds/karman-vortex-wake.html): Audio-reactive von Karman vortex street fluid wake with alternating staggered vortex dipoles and ember-amber dye filaments. Free to embed, made in Infinite.
 - [Ferrofluid Rosensweig Spikes](https://infinitedevices.org/embeds/ferrofluid-rosensweig-spikes.html): Audio-reactive hexagonal Rosensweig ferrofluid spike lattice with obsidian specular highlights and warm brass-amber reflections. Free to embed, made in Infinite.
 - [Muqarnas Stalactite Vault](https://infinitedevices.org/embeds/muqarnas-stalactite-vault.html): Audio-reactive Alhambra Muqarnas tiered stalactite dome shader with radial geometric niches and warm clerestory light. Free to embed, made in Infinite.
+- [Petri Meniscus Caustics](https://infinitedevices.org/embeds/petri-meniscus-caustics.html): Standing-wave Faraday interference lattice inside a circular glass Petri meniscus with emerald-phosphor specular crests.
+- [Domain Warped Alabaster Veins](https://infinitedevices.org/embeds/domain-warped-alabaster-veins.html): Translucent carved alabaster stone with domain-warped mineral strata, warm amber subsurface glow, and slate fissures.

@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Comb Lattice Resonator FX",
+    "author": "Infinite",
+    "description": "Four-tap prime-ratio acoustic comb matrix with cross-coupled damping, shimmer feedback, and warm transformer saturation.",
+    "domain": "effect"
+  },
+  "device": {
+    "code": "param float tune = 0.54 [0.1, 0.95];\nparam float feedback = 0.62 [0.0, 0.85];\nparam float damping = 0.42 [0.05, 0.9];\nparam float mix = 0.65 [0.0, 1.0];\nstate float c1 = 0; state float c2 = 0; state float c3 = 0; state float c4 = 0;\nstate float lp = 0; state float hp = 0; state float fb = 0; state float lfo = 0;\n\nlfo = (lfo + 0.31 / sr) % 1.0;\nmod = 0.06 * sin(6.2831853 * lfo);\ng1 = clamp(0.28 + 0.52 * tune + mod, -0.88, 0.88);\ng2 = clamp(0.41 + 0.45 * tune - mod, -0.88, 0.88);\ng3 = clamp(0.57 + 0.32 * tune + mod * 0.7, -0.88, 0.88);\ng4 = clamp(0.71 + 0.20 * tune - mod * 0.5, -0.88, 0.88);\n\nsrc = in + fb * feedback;\ny1 = -g1 * src + c1; c1 = src + g1 * y1;\ny2 = -g2 * y1 + c2; c2 = y1 + g2 * y2;\ny3 = -g3 * y2 + c3; c3 = y2 + g3 * y3;\ny4 = -g4 * y3 + c4; c4 = y3 + g4 * y4;\n\nhp = hp + 0.018 * (y4 - hp);\nclean = y4 - hp;\nlp = lp + (0.18 + 0.65 * (1.0 - damping)) * (clean - lp);\nfb = lp / (1.0 + abs(lp * 0.80));\nout = (in * (1.0 - mix) + fb * mix) * 0.76;\n",
+    "params": {
+      "tune": 0.54,
+      "feedback": 0.62,
+      "damping": 0.42,
+      "mix": 0.65
+    }
+  }
+}

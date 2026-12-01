@@ -17083,7 +17083,221 @@
       "file": "assets/library/pixel/muqarnas-stalactite-vault.field",
       "preview": "assets/library/previews/muqarnas-stalactite-vault.jpg",
       "bytes": 1665
+    },
+    {
+      "id": "jacquard-punchcard-weave",
+      "name": "Jacquard Punchcard Weave",
+      "kind": "Generator",
+      "tags": [
+        "jacquard",
+        "weave",
+        "textile",
+        "punchcard",
+        "bauhaus",
+        "procedural",
+        "sketch"
+      ],
+      "description": "Archival Jacquard loom punchcard tape and interlaced madder-crimson, indigo, and raw-linen brocade weave driven by binary card perforations.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/jacquard-punchcard-weave.js",
+      "preview": "assets/library/previews/jacquard-punchcard-weave.jpg",
+      "bytes": 3801
+    },
+    {
+      "id": "akzidenz-modular-specimen",
+      "name": "Akzidenz Modular Specimen",
+      "kind": "Generator",
+      "tags": [
+        "swiss",
+        "typography",
+        "grid",
+        "specimen",
+        "modernist",
+        "procedural",
+        "sketch"
+      ],
+      "description": "Swiss International Typographic Style specimen grid with asymmetric grotesque counterforms, hairline editorial rules, and vermilion-cobalt registration.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/akzidenz-modular-specimen.js",
+      "preview": "assets/library/previews/akzidenz-modular-specimen.jpg",
+      "bytes": 3568
+    },
+    {
+      "id": "kanawa-tsugi-joinery-3d",
+      "name": "Kanawa-Tsugi Joinery 3D",
+      "kind": "Generator",
+      "tags": [
+        "sashimono",
+        "tsugite",
+        "joinery",
+        "timber",
+        "architecture",
+        "3d",
+        "sketch"
+      ],
+      "description": "Interlocking Japanese kanawa-tsugi stepped scarf timber joint with dark walnut shachisen locking wedge and chamfered mortise shoulders.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/kanawa-tsugi-joinery-3d.js",
+      "preview": "assets/library/previews/kanawa-tsugi-joinery-3d.jpg",
+      "bytes": 2459
+    },
+    {
+      "id": "brutalist-coffered-tower-3d",
+      "name": "Brutalist Coffered Tower 3D",
+      "kind": "Generator",
+      "tags": [
+        "brutalist",
+        "concrete",
+        "architecture",
+        "coffered",
+        "monument",
+        "3d",
+        "sketch"
+      ],
+      "description": "Monumental precast brutalist concrete tower with battered plinths, vertical acoustic fin ribs, and recessed coffered shadow bays.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/brutalist-coffered-tower-3d.js",
+      "preview": "assets/library/previews/brutalist-coffered-tower-3d.jpg",
+      "bytes": 2362
+    },
+    {
+      "id": "helmholtz-brass-resonator-synth",
+      "name": "Helmholtz Brass Resonator Synth",
+      "kind": "Generator",
+      "tags": [
+        "helmholtz",
+        "brass",
+        "resonator",
+        "physical",
+        "acoustic",
+        "synth"
+      ],
+      "description": "Physical-modeled spun brass Helmholtz cavity resonator with jet-air transient exciter, tuned two-pole acoustic resonance, and warm harmonic saturation.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/helmholtz-brass-resonator-synth.inf",
+      "preview": "assets/library/previews/helmholtz-brass-resonator-synth.jpg",
+      "bytes": 2181
+    },
+    {
+      "id": "karplus-plucked-koto-synth",
+      "name": "Karplus Plucked Koto Synth",
+      "kind": "Generator",
+      "tags": [
+        "koto",
+        "plucked",
+        "karplus",
+        "string",
+        "japanese",
+        "synth"
+      ],
+      "description": "Japanese 13-string koto waveguide pluck synthesizer with plectrum transient snap, sympathetic bridge overtones, and paulownia body warmth.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/karplus-plucked-koto-synth.inf",
+      "preview": "assets/library/previews/karplus-plucked-koto-synth.jpg",
+      "bytes": 2243
+    },
+    {
+      "id": "comb-lattice-resonator-fx",
+      "name": "Comb Lattice Resonator FX",
+      "kind": "Generator",
+      "tags": [
+        "comb",
+        "resonator",
+        "lattice",
+        "acoustic",
+        "delay",
+        "effect"
+      ],
+      "description": "Four-tap prime-ratio acoustic comb matrix with cross-coupled damping, shimmer feedback, and warm transformer saturation.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/comb-lattice-resonator-fx.inf",
+      "preview": "assets/library/previews/comb-lattice-resonator-fx.jpg",
+      "bytes": 2107
+    },
+    {
+      "id": "ring-mod-frequency-shifter-fx",
+      "name": "Ring Mod Frequency Shifter FX",
+      "kind": "Generator",
+      "tags": [
+        "ringmod",
+        "shifter",
+        "harmonic",
+        "modulation",
+        "analog",
+        "effect"
+      ],
+      "description": "Quadrature harmonic frequency shifter and warm ring modulator with LFO carrier drift, allpass phase dispersion, and analog overdrive.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/ring-mod-frequency-shifter-fx.inf",
+      "preview": "assets/library/previews/ring-mod-frequency-shifter-fx.jpg",
+      "bytes": 1997
+    },
+    {
+      "id": "petri-meniscus-caustics",
+      "name": "Petri Meniscus Caustics",
+      "kind": "Generator",
+      "tags": [
+        "faraday",
+        "standing-wave",
+        "interference",
+        "caustics",
+        "phosphor",
+        "pixel"
+      ],
+      "description": "Circular glass Petri meniscus with standing-wave Faraday interference lattice, crisp specular emerald-phosphor crests, and rim refraction.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/petri-meniscus-caustics.field",
+      "preview": "assets/library/previews/petri-meniscus-caustics.jpg",
+      "bytes": 1816
+    },
+    {
+      "id": "domain-warped-alabaster-veins",
+      "name": "Domain Warped Alabaster Veins",
+      "kind": "Generator",
+      "tags": [
+        "alabaster",
+        "marble",
+        "domain-warp",
+        "stone",
+        "subsurface",
+        "pixel"
+      ],
+      "description": "Translucent carved alabaster mineral veins using multi-octave domain warping, warm amber subsurface glow, and slate-ochre fissures.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/domain-warped-alabaster-veins.field",
+      "preview": "assets/library/previews/domain-warped-alabaster-veins.jpg",
+      "bytes": 1631
     }
   ],
-  "count": 817
+  "count": 827
 }

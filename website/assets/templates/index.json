@@ -5089,7 +5089,73 @@
         "Field Effect",
         "Audio Out"
       ]
+    },
+    {
+      "id": "helmholtz-brass-resonator-synth",
+      "name": "Helmholtz Brass Resonator Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Physical-modeled spun brass Helmholtz cavity resonator with jet-air transient exciter, tuned two-pole acoustic resonance, and warm harmonic saturation.",
+      "price": 0,
+      "preview": "assets/templates/helmholtz-brass-resonator-synth.webp",
+      "file": "assets/templates/helmholtz-brass-resonator-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "karplus-plucked-koto-synth",
+      "name": "Karplus Plucked Koto Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Japanese 13-string koto waveguide pluck synthesizer with plectrum transient snap, sympathetic bridge overtones, and paulownia body warmth.",
+      "price": 0,
+      "preview": "assets/templates/karplus-plucked-koto-synth.webp",
+      "file": "assets/templates/karplus-plucked-koto-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "comb-lattice-resonator-fx",
+      "name": "Comb Lattice Resonator FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Four-tap prime-ratio acoustic comb matrix with cross-coupled damping, shimmer feedback, and warm transformer saturation.",
+      "price": 0,
+      "preview": "assets/templates/comb-lattice-resonator-fx.webp",
+      "file": "assets/templates/comb-lattice-resonator-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "ring-mod-frequency-shifter-fx",
+      "name": "Ring Mod Frequency Shifter FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Quadrature harmonic frequency shifter and warm ring modulator with LFO carrier drift, allpass phase dispersion, and analog overdrive.",
+      "price": 0,
+      "preview": "assets/templates/ring-mod-frequency-shifter-fx.webp",
+      "file": "assets/templates/ring-mod-frequency-shifter-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
     }
   ],
-  "count": 310
+  "count": 314
 }

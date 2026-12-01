@@ -460,6 +460,10 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [BBD Flanger Jet FX](https://infinitedevices.org/library/bbd-flanger-jet-fx.html): Analog bucket-brigade through-zero comb flanger with wide LFO phase sweep, bipolar resonant feedback, and warm BBD lowpass saturation. (file: https://infinitedevices.org/assets/templates/bbd-flanger-jet-fx.inf)
 - [Phase Distortion CZ Synth](https://infinitedevices.org/library/phase-distortion-cz-synth.html): Piecewise-linear phase-distortion resonant-wave synthesizer inspired by 1980s Casio CZ instruments, with dynamic wave-kink timbre sweep and warm saturation. (file: https://infinitedevices.org/assets/templates/phase-distortion-cz-synth.inf)
 - [Schroeder QRD Diffuser FX](https://infinitedevices.org/library/schroeder-qrd-diffuser-fx.html): Acoustic quadratic-residue diffuser effect using cascaded prime-coefficient allpass dispersion stages and warm timber absorption for spacious phase scattering. (file: https://infinitedevices.org/assets/templates/schroeder-qrd-diffuser-fx.inf)
+- [Helmholtz Brass Resonator Synth](https://infinitedevices.org/library/helmholtz-brass-resonator-synth.html): Physical-modeled spun brass Helmholtz cavity resonator with jet-air transient exciter, tuned two-pole acoustic resonance, and warm harmonic saturation. (file: https://infinitedevices.org/assets/templates/helmholtz-brass-resonator-synth.inf)
+- [Karplus Plucked Koto Synth](https://infinitedevices.org/library/karplus-plucked-koto-synth.html): Japanese 13-string koto waveguide pluck synthesizer with plectrum transient snap, sympathetic bridge overtones, and paulownia body warmth. (file: https://infinitedevices.org/assets/templates/karplus-plucked-koto-synth.inf)
+- [Comb Lattice Resonator FX](https://infinitedevices.org/library/comb-lattice-resonator-fx.html): Four-tap prime-ratio acoustic comb matrix with cross-coupled damping, shimmer feedback, and warm transformer saturation. (file: https://infinitedevices.org/assets/templates/comb-lattice-resonator-fx.inf)
+- [Ring Mod Frequency Shifter FX](https://infinitedevices.org/library/ring-mod-frequency-shifter-fx.html): Quadrature harmonic frequency shifter and warm ring modulator with LFO carrier drift, allpass phase dispersion, and analog overdrive. (file: https://infinitedevices.org/assets/templates/ring-mod-frequency-shifter-fx.inf)
 
 ## Library: Community
 
@@ -883,7 +887,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 
 ## Audio-Reactive Visual Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 185 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 187 live audio-reactive WebGL visuals, each with a copy-paste iframe
 
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Iridescent Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
@@ -900,4 +904,4 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Kaleidoscope Mirror](https://infinitedevices.org/embeds/kaleidoscope-mirror.html): An eight-fold mirrored crystal. Bass spins it, highs sharpen the facets.
 - [Neon Matrix](https://infinitedevices.org/embeds/neon-matrix.html): A synthwave perspective floor under a low sun. The sun swells with the bass.
 - [Audio Waveform](https://infinitedevices.org/embeds/audio-waveform.html): A circular oscilloscope ribbon ringed by spectrum bars.
-- ... and 170 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).
+- ... and 172 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).
