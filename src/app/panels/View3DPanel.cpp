@@ -266,7 +266,13 @@ namespace
       char mode = 0;
       int axis = -1, plane = -1, orient = 0;
       float move[3], ax[3], angle, factor;
+      // Adjust Last Operation: the items as they were and the selection it ran on, while it is the newest undo.
+      std::vector<Item> before;
+      std::vector<int> sel;
+      const void* undoTop = nullptr;
    } sLast;
+   std::vector<LastOp> sHistory;   // Repeat History: the newest last, a few deep
+
 
    ImU32 Hex(unsigned rgb, float a = 1.0f)
    {
@@ -1609,6 +1615,9 @@ namespace
       std::copy(sOp.fAxis, sOp.fAxis + 3, sLast.ax);
       sLast.angle = sOp.fAngle;
       sLast.factor = sOp.fFactor;
+      sLast.before = sOp.before;
+      sLast.before.insert(sLast.before.end(), sOp.near.begin(), sOp.near.end());
+      sLast.sel = sSel;
       std::vector<Item> after;
       for (const std::vector<Item>* set : { &sOp.before, &sOp.near })
          for (const Item& was : *set)
@@ -1619,11 +1628,66 @@ namespace
             }
       scene->Commit();
       PushUndoCheckpoint(sOp.mode == 'g' ? "Move in 3D View" : sOp.mode == 'r' ? "Rotate in 3D View" : "Scale in 3D View");
+      sLast.undoTop = gUndoStack.empty() ? nullptr : (const void*)&gUndoStack.back();
       for (const Item& now : after)
          if (Item* it = scene->FindItem(now.id))
             *it = now;
       scene->Commit();
       sOp = Op();
+      LastOp h = sLast;
+      h.before.clear();
+      h.sel.clear();
+      sHistory.push_back(h);
+      if (sHistory.size() > params::Render3D::repeat_history)
+         sHistory.erase(sHistory.begin());
+   }
+
+   // Adjust Last Operation: the last move, turn or scale taken back and run again with these numbers, same undo step.
+   bool AdjustLastOpen(Scene3DNode* scene)
+   {
+      if (!sLast.have || sLast.before.empty() || sLast.sel != sSel || sOp.mode != 0)
+         return false;
+      if (gUndoStack.empty() || (const void*)&gUndoStack.back() != sLast.undoTop)
+         return false;
+      for (const Item& was : sLast.before)
+         if (scene->FindItem(was.id) == nullptr)
+            return false;
+      return true;
+   }
+
+   void AdjustLast(Scene3DNode* scene)
+   {
+      for (const Item& was : sLast.before)
+         if (Item* it = scene->FindItem(was.id))
+            *it = was;
+      BeginOp(sLast.mode, scene, ImVec2(0, 0), sLast.axis, false, sLast.plane);
+      if (sOp.mode != 0)
+      {
+         sOp.orient = sLast.orient;
+         sOp.fixed = true;
+         std::copy(sLast.move, sLast.move + 3, sOp.fMove);
+         std::copy(sLast.ax, sLast.ax + 3, sOp.fAxis);
+         sOp.fAngle = sLast.angle;
+         sOp.fFactor = sLast.factor;
+         ApplyOp(scene, ImVec2(0, 0));
+      }
+      sOp = Op();
+      scene->Commit();
+   }
+
+   void RepeatLast(Scene3DNode* scene);
+
+   // Repeat History: one of the recent moves, turns or scales again on the selection.
+   void RepeatFromHistory(Scene3DNode* scene, size_t i)
+   {
+      if (i >= sHistory.size())
+         return;
+      const LastOp keep = sLast;
+      sLast = sHistory[i];
+      sLast.have = true;
+      RepeatLast(scene);
+      if (!sLast.have)
+         sLast = keep;
    }
 
    // Shift+R: the last move, turn or scale again, with the same numbers, on whatever is selected now.
@@ -2504,6 +2568,7 @@ namespace
       if ((any || !sLocal.empty()) && MenuParts::Item(T("Local view"), "/", !sLocal.empty())) ToggleLocal(scene);
       if (!sLocal.empty() && any && MenuParts::Item(T("Remove from local view"))) RemoveFromLocal();
       if ((any || sLockActive) && MenuParts::Item(T("Lock to active"), nullptr, sLockActive)) sLockActive = !sLockActive;
+      if (MenuParts::Item(T("Adjust Last Operation"), nullptr, sSet->adjustLast)) sSet->adjustLast = !sSet->adjustLast;
       MenuParts::Separator();
       if (MenuParts::SubMenu(T("Camera"), true))
       {
@@ -2538,6 +2603,19 @@ namespace
    void DrawObjectItems(Scene3DNode* scene)
    {
       const bool any = !sSel.empty();
+      if (MenuParts::Item(T("Repeat Last"), "Shift+R", false, any && sLast.have)) RepeatLast(scene);
+      if (MenuParts::SubMenu(T("Repeat History"), any && !sHistory.empty()))
+      {
+         for (size_t i = sHistory.size(); i-- > 0;)
+         {
+            const LastOp& h = sHistory[i];
+            ImGui::PushID((int)i);
+            if (MenuParts::Item(h.mode == 'g' ? T("Move") : h.mode == 'r' ? T("Rotate") : T("Scale")))
+               RepeatFromHistory(scene, i);
+            ImGui::PopID();
+         }
+         ImGui::EndMenu();
+      }
       if (MenuParts::SubMenu(T("Snap"), true))
       {
          DrawSnapItems(scene);
@@ -6020,6 +6098,8 @@ namespace
    }
 
    // ui-content-begin: 3D viewport: scene guides, gizmos and handles drawn in the scene
+   void DrawAdjustLast(Scene3DNode* scene, ImVec2 mn, ImVec2 mx);
+
    void DrawViewport(Scene3DNode* scene, ImVec2 size)
    {
       const ImGuiIO& io = ImGui::GetIO();
@@ -6547,6 +6627,8 @@ namespace
          dl->AddText(ImVec2((mn.x + mx.x - ts.x) * 0.5f, midY + tok::space_1), Hex(tok::view3d_text_shade, tok::view3d_text_alpha_sm), hint);
       }
       dl->PopClipRect();
+      if (sSet->adjustLast && AdjustLastOpen(scene))
+         DrawAdjustLast(scene, mn, mx);
    }
    // ui-content-end
 
@@ -6771,6 +6853,69 @@ namespace
       const bool changed = FieldWell::Slider(RowId(label).c_str(), v, lo, hi, fmt);
       UndoableFrom(v, was, undo);
       return changed;
+   }
+
+   // Three values on one drag row (the Delta Transform card, the Adjust Last panel).
+   bool Drag3(const char* id, float* v, float speed)
+   {
+      return ImGui::DragFloat3(id, v, speed, 0.0f, 0.0f, "%.2f");
+   }
+
+   // Blender's Adjust Last Operation panel: the numbers of the move, turn or scale just made, live until the
+   // next undo step; a change takes it back and runs it again with them, in the same undo step.
+   void DrawAdjustLast(Scene3DNode* scene, ImVec2 mn, ImVec2 mx)
+   {
+      static bool sFold = false;
+      const int rows = sFold ? 0 : sLast.mode == 's' ? 1 : 2;
+      const ImGuiStyle& st = ImGui::GetStyle();
+      const float pad = st.WindowPadding.y + PanelFrame::kGap;   // card padding + inset, above and below
+      const ImVec2 size(kSideW, ImGui::GetFrameHeightWithSpacing() * (float)(rows + 1) + pad + pad);
+      const ImVec2 keep = ImGui::GetCursorScreenPos();
+      ImGui::SetCursorScreenPos(ImVec2(mn.x, mx.y - size.y));
+      PanelFrame::BeginCard("##v3dadjust", size, {}, ImGuiWindowFlags_NoScrollbar);
+      ImGui::AlignTextToFramePadding();
+      ImGui::TextUnformatted(sLast.mode == 'g' ? T("Move") : sLast.mode == 'r' ? T("Rotate") : T("Scale"));
+      if (ImGui::IsItemClicked())
+         sFold = !sFold;
+      bool changed = false;
+      if (!sFold)
+      {
+         FieldWell::PushStyle();
+         if (sLast.mode == 'g' || sLast.mode == 'r')
+         {
+            float* src = sLast.mode == 'g' ? sLast.move : sLast.ax;
+            float disp[3] = { src[0], -src[2], src[1] };   // shown Z up, as the Transform card
+            FieldLabel(sLast.mode == 'g' ? T("Move") : T("Axis"));
+            ImGui::SetNextItemWidth(-1.0f);
+            if (Drag3("##v3dadjv", disp, sLast.mode == 'g' ? 0.01f : 0.01f))
+            {
+               src[0] = disp[0]; src[2] = -disp[1]; src[1] = disp[2];
+               changed = true;
+            }
+         }
+         if (sLast.mode == 'r')
+         {
+            float deg = sLast.angle * 180.0f / kPi;
+            FieldLabel(T("Angle"));
+            ImGui::SetNextItemWidth(-1.0f);
+            if (FieldWell::Slider("##v3dadja", &deg, params::Render3D::adjust_angle_lo, params::Render3D::adjust_angle_hi, "%.1f"))
+            {
+               sLast.angle = deg * kPi / 180.0f;
+               changed = true;
+            }
+         }
+         if (sLast.mode == 's')
+         {
+            FieldLabel(T("Factor"));
+            ImGui::SetNextItemWidth(-1.0f);
+            changed |= FieldWell::Slider("##v3dadjf", &sLast.factor, params::Render3D::adjust_factor_lo, params::Render3D::adjust_factor_hi, "%.3f");
+         }
+         FieldWell::PopStyle();
+      }
+      PanelFrame::EndCard();
+      ImGui::SetCursorScreenPos(keep);
+      if (changed)
+         AdjustLast(scene);
    }
 
    bool IntInputRow(const char* label, int* v)
@@ -7893,7 +8038,7 @@ namespace
          {
             FieldLabel(label);
             ImGui::SetNextItemWidth(sFieldW);
-            const bool changed = ImGui::DragFloat3(FormParts::Id((std::string("d") + label).c_str()).c_str(), v, speed, 0.0f, 0.0f, "%.2f");
+            const bool changed = Drag3(FormParts::Id((std::string("d") + label).c_str()).c_str(), v, speed);
             Undoable("Edit in 3D View");
             return changed;
          };

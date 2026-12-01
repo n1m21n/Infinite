@@ -199,6 +199,7 @@ public:
            stampFile = false, stampHost = false, stampMemory = false, stampMarker = false;
       int jumpUnit = 1;          // what Down / Up move the playhead by: 0 frames, 1 seconds
       float jumpDelta = 1.0f;
+      bool adjustLast = true;       // View > Adjust Last Operation: the panel of the last move, turn or scale
       bool lockRotation = false;    // View > Lock rotation: drags and the trackpad pan, the view never turns
       bool listChildren = true;     // the Scene list nests followers under what they follow
       bool unitSeparate = false;    // Units > Separate: 1 m 20 cm rather than 1.20 m

@@ -1195,6 +1195,11 @@ namespace params
       constexpr float dome_tilt_lo = 0.0f;
       constexpr float fisheye_k_lo = -1.0f; // polynomial lens coefficients
       constexpr float fisheye_k_hi = 1.0f;
+      constexpr float adjust_angle_lo = -360.0f; // Adjust Last Operation panel
+      constexpr float adjust_angle_hi = 360.0f;
+      constexpr float adjust_factor_lo = 0.0f;
+      constexpr float adjust_factor_hi = 4.0f;
+      constexpr size_t repeat_history = 10;    // Repeat History depth
       constexpr float lat_min_lo = -90.0f;
       constexpr float lat_min_hi = 90.0f;
       constexpr float lat_max_lo = -90.0f;

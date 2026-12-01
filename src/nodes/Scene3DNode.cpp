@@ -97,7 +97,7 @@ namespace
       f(s.wbOn); f(s.wbTemp); f(s.wbTint);
       f(s.stampFile); f(s.stampHost); f(s.stampMemory); f(s.stampMarker);
       f(s.jumpUnit); f(s.jumpDelta);
-      f(s.lockRotation); f(s.listChildren); f(s.unitSeparate);
+      f(s.lockRotation); f(s.listChildren); f(s.unitSeparate); f(s.adjustLast);
    }
 
    void Normalize(float v[3])
