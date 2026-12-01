@@ -4689,7 +4689,8 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
       {
          // describe / validate do their work in HeadlessTick
       }
-      else if (!Patch::Read(gHeadlessJob.patch, probe, readError))
+      else if (!Patch::Read(gHeadlessJob.patch, probe, readError) &&
+               !(gHeadlessJob.mode == Headless::Mode::Edit && readError == "patch contains no nodes"))
       {
          st.errors.push_back({ "E_LOAD", readError, 0, -1 });
          gHeadlessExitCode = Headless::Emit(gHeadlessJob, st);
@@ -4732,7 +4733,7 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
                                                       [](const Headless::Issue& w) { return w.code == "W_NO_OUTPUT"; }),
                                        gHeadlessPreWarnings.end());
          gHeadlessPatch = probe;
-         if (!gHeadlessJob.lenient)
+         if (!gHeadlessJob.lenient && gHeadlessJob.mode != Headless::Mode::Edit)
          {
             // Strict: a hard error stops the load, so everything is reported now;
             // otherwise the promoted warnings wait for the Warm phase (which adds

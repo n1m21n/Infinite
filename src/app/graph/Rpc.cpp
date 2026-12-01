@@ -96,8 +96,12 @@ namespace app
          }
          std::vector<int> hits;
          for (GraphNode& gn : gNodes)
-            if (NodeTitle(gn) == text)
+            if (!gn.patchId.empty() && gn.patchId == text)
                hits.push_back(gn.index);
+         if (hits.empty())
+            for (GraphNode& gn : gNodes)
+               if (NodeTitle(gn) == text)
+                  hits.push_back(gn.index);
          if (hits.empty())
             for (GraphNode& gn : gNodes)
                if (gn.typeName == text)
@@ -226,24 +230,33 @@ namespace app
             }
             p["srcOutput"] = srcPin;
             p["dstSlot"] = dstPin;
-            if (m == "disconnect" && !Has(p, "linkId"))
+            if (m == "disconnect" && !Has(p, "linkId") && !Has(p, "dstPin"))
             {
-               // A cable is named by where it lands: dst + slot.
+               // A cable is named by where it lands: dst + slot. Check live wiring (not gLinks, which lags one frame
+               // and misses cables added earlier in the same batch or headless --edit).
                GraphNode* gn = FindNodeByIndex(p.value("dstIndex", -1));
                if (gn == nullptr || dstPin < 0)
                {
                   err = "disconnect wants dst and slot (or linkId)";
                   return false;
                }
-               const int want = gn->InputPinId(dstPin);
-               for (const LinkInfo& l : gLinks)
-                  if (l.dstPin == want)
-                     p["linkId"] = l.id;
-               if (!Has(p, "linkId"))
+               const int dstIdx = gn->index;
+               const Patch::Data wiring = BuildPatchData();
+               auto hasDstSlot = [&](const std::vector<Patch::CableRecord>& list)
+               {
+                  for (const Patch::CableRecord& c : list)
+                     if (c.dstIndex == dstIdx && c.dstSlot == dstPin)
+                        return true;
+                  return false;
+               };
+               const bool wired = hasDstSlot(wiring.cables) || hasDstSlot(wiring.audio) ||
+                                  hasDstSlot(wiring.notes) || hasDstSlot(wiring.geometry);
+               if (!wired)
                {
                   err = "nothing is cabled into " + NodeTitle(*gn) + " slot " + std::to_string(dstPin);
                   return false;
                }
+               p["dstPin"] = gn->InputPinId(dstPin);
             }
             return true;
          }
@@ -492,6 +505,8 @@ namespace app
          {
             const auto it = agentargs::BatchIds().find("$new");
             outResult[method] = it != agentargs::BatchIds().end() ? json(it->second) : p.value("node", json());
+            if (it != agentargs::BatchIds().end())
+               agentargs::BatchIds().erase(it);
          }
          return true;
       }
@@ -569,7 +584,9 @@ namespace app
          {
             static double lastAt = -100.0;
             static ImVec2 lastPos;
-            const double now = ImGui::GetTime();
+            double now = double{};
+            if (ImGui::GetCurrentContext() != nullptr)
+               now = ImGui::GetTime();
             const bool chain = now - lastAt < 20.0 && FindNodeByIndex(sLastSpawnIndex) != nullptr;
             const ImVec2 want = chain ? ImVec2(lastPos.x + 320.0f, lastPos.y) : gViewCenterCanvas;  // ui-audit-ok: rpc (RPC parsing and canvas spawn spots, patch data)
             const ImVec2 at = FindFreeSpawnPosition(want);
@@ -611,6 +628,19 @@ namespace app
       }
       else if (method == "disconnect")
       {
+         if (params.contains("dstPin"))
+         {
+            const int dstPin = params.value("dstPin", -1);
+            if (dstPin < 0)
+            {
+               outError = "invalid destination pin";
+               return false;
+            }
+            PushUndoCheckpoint();
+            DisconnectDstPin(dstPin);
+            outResult = json::object();
+            return true;
+         }
          const int linkId = params.value("linkId", -1);
          if (FindLink(linkId) == nullptr)
          {
@@ -1180,7 +1210,8 @@ namespace app
                gn->showParams = gn->showAdvancedParams = true;
             gModMatrixHighlightNode = gn->index;
             gModMatrixHighlightParam = param;
-            gModMatrixHighlightUntil = ImGui::GetTime() + tok::motion_s_highlight_long;
+            if (ImGui::GetCurrentContext() != nullptr)
+               gModMatrixHighlightUntil = ImGui::GetTime() + tok::motion_s_highlight_long;
             gModMatrixScrollPending = true;
             outResult["param"] = param;
          }
@@ -1406,9 +1437,10 @@ namespace app
             return false;
          }
          PushUndoCheckpoint(); // the single checkpoint for the whole batch
-         agentargs::BatchIds().clear();  // `add` ids name nodes within one batch only
          const size_t undoDepth = gUndoStack.size();
          const bool wasSuppressed = gSuppressUndoCheckpoints;
+         if (!wasSuppressed)
+            agentargs::BatchIds().clear();  // `add` ids name nodes within the outermost batch only
          gSuppressUndoCheckpoints = true; // calls inside must not add their own
          json results = json::array();
          std::string failMsg;
@@ -1486,7 +1518,8 @@ namespace app
 
          json results = json::array();
          json errors = json::array();
-         agentargs::BatchIds().clear();  // `add` ids name nodes within one batch only
+         if (!wasSuppressed)
+            agentargs::BatchIds().clear();  // `add` ids name nodes within the outermost batch only
 
          auto rollback = [&]()
          {

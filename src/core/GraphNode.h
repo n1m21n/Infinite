@@ -41,6 +41,7 @@ struct GraphNode
    std::unique_ptr<INode> node;
    std::string typeName;
    std::string category;
+   std::string patchId; // authored `id <word>` from a loaded .inf file, for agent/RPC lookup
    int index = 0;
    // Stable identity. `index` is reused by RemoveNodeByIndex, so anything that
    // must survive a delete + undo (arrangement clips reference srcUid) keys on
