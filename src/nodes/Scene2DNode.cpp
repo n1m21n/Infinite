@@ -794,7 +794,7 @@ namespace
            "   float amt = uOpacity * layer.a;\n"
            "   if (uBif == 1) amt *= bifW(uBifT, gLum(layer.rgb)) * bifW(uBifU, gLum(acc.rgb));\n"
            // Normal over an opaque picture: the hardware blends it (src alpha, one minus src alpha; alpha kept at 1).
-           "   if (uDirect == 1) { fragColor = vec4(layer.rgb, clamp(amt, 0.0, 1.0)); return; }\n"
+           "   if (uDirect == 1) { fragColor = vec4(uHead == 0 ? clamp(layer.rgb, 0.0, 1.0) : layer.rgb, clamp(amt, 0.0, 1.0)); return; }\n"
            "   if (uDepthMode == 1) {\n"
            "      float d = 1.0 / q.z;\n"
            "      if (uKind == 4) {\n"
@@ -816,6 +816,7 @@ namespace
            "   vec3 cr = uClip == 1 ? mix(A, cs, amt) : (ar > 1e-5) ? (cs * amt + A * acc.a * (1.0 - amt)) / ar : vec3(0.0);\n"
            "   if (uGamma != 1.0) cr = pow(max(cr, vec3(0.0)), vec3(1.0 / uGamma));\n"
            "   fragColor = uClip == 1 ? vec4(cr, acc.a) : vec4(cr, ar);\n"
+           "   if (uHead == 0) fragColor = clamp(fragColor, 0.0, 1.0);\n"
            "}\n";
       return src;
    }
@@ -4432,7 +4433,8 @@ namespace
                          + "uniform int uMode[" + std::to_string(n) + "];\n"
                          + "uniform float uOpacity[" + std::to_string(n) + "];\n"
                          + "uniform int uNearest[" + std::to_string(n) + "];\n"
-                         + "uniform int uSrgb[" + std::to_string(n) + "];\n";
+                         + "uniform int uSrgb[" + std::to_string(n) + "];\n"
+                         + "uniform int uArea[" + std::to_string(n) + "];\n";
          for (int k = 0; k < n; k++)
             s += "uniform sampler2D uT" + std::to_string(k) + ";\n";
          s += GLUtil::kSrgbGlsl;
@@ -4454,31 +4456,33 @@ namespace
               "   vec2 b = q.xy / max(q.z, 1e-12) / uBox[k];\n"
               "   return vec2(b.x, 1.0 - b.y);\n"
               "}\n";
-         s += "vec4 over(vec4 acc, sampler2D t, int k) {\n"
+         s += "vec4 over(vec4 acc, sampler2D t, int k, vec2 p) {\n"
               "   vec4 r = uRect[k];\n"
               "   if (gl_FragCoord.x < r.x || gl_FragCoord.y < r.y || gl_FragCoord.x > r.z || gl_FragCoord.y > r.w) return acc;\n"
-              "   vec2 p = vec2(vUv.x * uDoc.x, (1.0 - vUv.y) * uDoc.y);\n"
               "   vec3 q = vec3(dot(uInvA[k], vec3(p, 1.0)), dot(uInvB[k], vec3(p, 1.0)), dot(uInvC[k], vec3(p, 1.0)));\n"
               "   if (q.z <= 1e-12) return acc;\n"
               "   vec2 uvb = (q.xy / max(q.z, 1e-12)) / uBox[k];\n"
-              "   vec2 uv = vec2(uvb.x, 1.0 - uvb.y);\n"
               "   vec4 c = uCrop[k];\n"
+              "   if (uvb.x < c.x || uvb.x > c.z || uvb.y < c.y || uvb.y > c.w) return acc;\n"
+              "   vec2 uv = vec2(uvb.x, 1.0 - uvb.y);\n"
               "   vec4 layer;\n"
-              "   if (uvb.x < c.x || uvb.x > c.z || uvb.y < c.y || uvb.y > c.w) layer = vec4(0.0);\n"
-              "   else if (uNearest[k] == 1) layer = texelFetch(t, ivec2(clamp(floor(uv * uTexSize[k]), vec2(0.0), uTexSize[k] - 1.0)), 0);\n"
+              "   if (uNearest[k] == 1) layer = texelFetch(t, ivec2(clamp(floor(uv * uTexSize[k]), vec2(0.0), uTexSize[k] - 1.0)), 0);\n"
+              "   else if (uArea[k] == 0) layer = texture(t, uv);\n"
               "   else layer = areaTex(t, uv, uvAtK(p + vec2(1.0, 0.0), k) - uv, uvAtK(p + vec2(0.0, 1.0), k) - uv, uTexSize[k]);\n"
-              "   if (uLinear == 1 && uSrgb[k] == 1) layer.rgb = SrgbDecode(layer.rgb);\n"
               "   float amt = uOpacity[k] * layer.a;\n"
-              "   vec3 cs = mix(layer.rgb, blendModeImage(uMode[k], acc.rgb, layer.rgb, 1, uHead), acc.a);\n"
+              "   if (amt <= 1e-5) return acc;\n"
+              "   if (uLinear == 1 && uSrgb[k] == 1) layer.rgb = SrgbDecode(layer.rgb);\n"
+              "   vec3 cs = (uMode[k] == 0) ? layer.rgb : mix(layer.rgb, blendModeImage(uMode[k], acc.rgb, layer.rgb, 1, uHead), acc.a);\n"
               "   float ar = amt + acc.a * (1.0 - amt);\n"
               "   vec3 cr = (ar > 1e-5) ? (cs * amt + acc.rgb * acc.a * (1.0 - amt)) / ar : vec3(0.0);\n"
               "   return vec4(cr, ar);\n"
               "}\n"
               "void main() {\n"
-              "   vec4 acc = texture(uAcc, vUv);\n";
+              "   vec4 acc = texture(uAcc, vUv);\n"
+              "   vec2 p = vec2(vUv.x * uDoc.x, (1.0 - vUv.y) * uDoc.y);\n";
          for (int k = 0; k < n; k++)
-            s += "   if (uCount > " + std::to_string(k) + ") acc = over(acc, uT" + std::to_string(k) + ", " + std::to_string(k) + ");\n";
-         s += "   fragColor = acc;\n}\n";
+            s += "   if (uCount > " + std::to_string(k) + ") acc = over(acc, uT" + std::to_string(k) + ", " + std::to_string(k) + ", p);\n";
+         s += "   fragColor = (uHead == 0) ? clamp(acc, 0.0, 1.0) : acc;\n}\n";
          return s;
       }();
       return src;
@@ -4526,7 +4530,7 @@ void Scene2DNode::FlushQueue()
    const unsigned int prog = mBatchProgram;
    const int n = (int)q.size();
    float inv[3][kBatch * 3], box[kBatch * 2], crop[kBatch * 4], rect[kBatch * 4], ts[kBatch * 2], op[kBatch];
-   int mode[kBatch], nearest[kBatch], srgb[kBatch];
+   int mode[kBatch], nearest[kBatch], srgb[kBatch], area[kBatch];
    for (int k = 0; k < n; k++)
    {
       const PassArgs& a = q[k];
@@ -4548,6 +4552,22 @@ void Scene2DNode::FlushQueue()
       mode[k] = a.blend;
       nearest[k] = a.nearest ? 1 : 0;
       srgb[k] = a.srgb ? 1 : 0;
+      // For affine transforms the texel footprint is constant across the screen: skip areaTex + 2 extra uvAtK calls
+      // per pixel whenever nx * ny < 2 (all 1:1 and upscaled layers).
+      const bool persp = std::abs(a.inv[6]) > 1e-7f || std::abs(a.inv[7]) > 1e-7f;
+      if (persp)
+         area[k] = 1;
+      else
+      {
+         const float iw = 1.0f / std::max(1e-12f, a.inv[8]);
+         const float dux = (a.inv[0] * iw / box[k * 2]) * ts[k * 2];
+         const float duy = (a.inv[3] * iw / box[k * 2 + 1]) * ts[k * 2 + 1];
+         const float dvx = (a.inv[1] * iw / box[k * 2]) * ts[k * 2];
+         const float dvy = (a.inv[4] * iw / box[k * 2 + 1]) * ts[k * 2 + 1];
+         const float nx = std::clamp(std::ceil(std::hypot(dux, duy) - 0.25f), 1.0f, 8.0f);
+         const float ny = std::clamp(std::ceil(std::hypot(dvx, dvy) - 0.25f), 1.0f, 8.0f);
+         area[k] = (nx * ny >= 2.0f) ? 1 : 0;
+      }
    }
    const auto setup = [&]()
    {
@@ -4576,6 +4596,7 @@ void Scene2DNode::FlushQueue()
       glUniform1iv(GLUtil::UniformLoc(prog, "uMode"), n, mode);
       glUniform1iv(GLUtil::UniformLoc(prog, "uNearest"), n, nearest);
       glUniform1iv(GLUtil::UniformLoc(prog, "uSrgb"), n, srgb);
+      glUniform1iv(GLUtil::UniformLoc(prog, "uArea"), n, area);
    };
    // The part of the frame any of them can touch (a layer with no rect touches all of it).
    extern bool gScene2DBounds;
@@ -5681,16 +5702,26 @@ void Scene2DNode::CookIfNeeded(int frameId)
          mAccOpaque = false;
    DrawList(0, 0, frameId, 1.0f);
 
-   const unsigned int acc = PairAt(0).Tex();
+   Pair& done = PairAt(0);
    const unsigned int prog = mFinishProgram;
-   GLUtil::RunShaderPass(mOut, prog, [&]()
+   if (!mDoc.linear && !mDoc.headroom)
    {
-      glActiveTexture(GL_TEXTURE0);
-      glBindTexture(GL_TEXTURE_2D, acc);
-      glUniform1i(GLUtil::UniformLoc(prog, "uAcc"), 0);
-      glUniform1i(GLUtil::UniformLoc(prog, "uLinear"), mDoc.linear ? 1 : 0);
-      GLUtil::SetImageHeadroom(prog, mDoc.headroom);
-   });
+      // Both PassSrc and BatchSrc clamp to [0, 1] when uHead == 0, and done.f[done.cur]
+      // shares mOut's size and format: swap directly instead of a full-frame copy pass.
+      std::swap(mOut, done.f[done.cur]);
+   }
+   else
+   {
+      const unsigned int acc = done.Tex();
+      GLUtil::RunShaderPass(mOut, prog, [&]()
+      {
+         glActiveTexture(GL_TEXTURE0);
+         glBindTexture(GL_TEXTURE_2D, acc);
+         glUniform1i(GLUtil::UniformLoc(prog, "uAcc"), 0);
+         glUniform1i(GLUtil::UniformLoc(prog, "uLinear"), mDoc.linear ? 1 : 0);
+         GLUtil::SetImageHeadroom(prog, mDoc.headroom);
+      });
+   }
    // Output layers: each drawn alone on transparent, shown even when hidden in the comp.
    const std::vector<int> outs = OutputLayers();
    for (auto it = mLayerOut.begin(); it != mLayerOut.end();)
