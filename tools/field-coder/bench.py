@@ -282,6 +282,7 @@ def evaluate_arm(
     bin_path: Optional[str] = None,
     mock: bool = False,
     is_bench_v2: bool = False,
+    task_context: bool = True,
 ) -> Dict[str, Any]:
     if arm not in ARM_CONFIGS:
         raise ValueError(f"Unknown arm '{arm}'. Expected one of: {', '.join(ARM_CONFIGS)}")
@@ -356,6 +357,7 @@ def evaluate_arm(
             schema_project=bool(cfg.get("schema_project", False)),
             gym_tune=bool(cfg.get("gym_tune", False)),
             telemetry_refine=bool(cfg.get("telemetry_refine", False)),
+            task_context=task_context,
         )
         perceptual_reward = None
         reward_flags: List[str] = []
@@ -548,6 +550,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--limit", type=int, default=None, help="Evaluate only first N tasks")
     parser.add_argument("--bin", default=None, help="Path to Infinite binary")
     parser.add_argument("--mock", action="store_true", help="Run with mock model outputs (pipeline verification)")
+    parser.add_argument("--no-task-context", action="store_true",
+                        help="Leave out the C4 task context (node map, live state, example): the before arm")
     args = parser.parse_args(argv)
 
     bench_path = find_bench_file(args.bench)
@@ -556,6 +560,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     file_prefix = "bench_v2_" if is_bench_v2 else ""
     if isinstance(raw_bench, dict) and raw_bench.get("version") == "bench_v3":
         file_prefix = f"bench_v3_{args.split or 'all'}_"
+    if args.no_task_context:
+        file_prefix += "nocontext_"
     tasks = load_bench_tasks(bench_path, limit=None)
     if args.split:
         tasks = [t for t in tasks if t.get("split") == args.split]
@@ -573,6 +579,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             bin_path=args.bin,
             mock=args.mock,
             is_bench_v2=is_bench_v2,
+            task_context=not args.no_task_context,
         )
         if is_bench_v2:
             rews = [float(r.get("perceptual_reward", 0.0)) for r in res["items"]]
