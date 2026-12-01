@@ -1260,7 +1260,7 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
    if (launcherCardTest)
       AppPaths::EnsureDir(launcherCardDir);
    LauncherCard::Enabled() = launcherCardTest || (!gHeadlessTestWindow && !IsHeadlessProcess() &&
-                                                  getenv("INFINITE_NOSPLASH") == nullptr &&
+                                                  getenv("INFINITE_NOSPLASH") == nullptr && !AppPaths::LauncherCardOff() &&
                                                   getenv("INFINITE_SPLASHTEST") == nullptr);
    if (LauncherCard::Enabled() && !launcherCardTest && LauncherCard::ConsumeStaleSentinel(launcherCardDir))
    {

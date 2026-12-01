@@ -822,6 +822,23 @@ namespace Platform
       }
    }
 
+   void OpenMediaInDefaultApp(const std::string& path)
+   {
+      if (!IsPlayableMediaPath(path))
+         return;
+      struct stat st;
+      if (stat(path.c_str(), &st) != 0)
+         return;
+      ScopedHostEnvironment hostEnv;
+      pid_t pid;
+      char* argv[] = { const_cast<char*>("xdg-open"), const_cast<char*>(path.c_str()), nullptr };
+      if (posix_spawnp(&pid, "xdg-open", nullptr, nullptr, argv, environ) == 0)
+      {
+         int status = 0;
+         waitpid(pid, &status, WNOHANG);
+      }
+   }
+
    // ---- patch opener --------------------------------------------------------
    // The AppImage carries infinite.desktop + the MIME type inside itself, but nothing installs them, so out of the
    // box double-click opens nothing (or a copy an AppImage integrator registered earlier).

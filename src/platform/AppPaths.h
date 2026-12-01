@@ -320,6 +320,23 @@ namespace AppPaths
       return "/tmp";
 #endif
    }
+
+   // Settings > Application > Launcher card at start (Blender's Show Splash). Read before the settings files
+   // load, so it is its own marker file: present = the card is skipped.
+   inline std::string LauncherCardOffPath() { return AppSupportDir() + "/launcher-card-off"; }
+   inline bool LauncherCardOff()
+   {
+      std::error_code ec;
+      return std::filesystem::exists(FsPath(LauncherCardOffPath()), ec);
+   }
+   inline void SetLauncherCardOff(bool off)
+   {
+      std::error_code ec;
+      if (!off)
+         std::filesystem::remove(FsPath(LauncherCardOffPath()), ec);
+      else if (FILE* f = OpenFile(LauncherCardOffPath(), "wb"))
+         std::fclose(f);
+   }
 }
 
 #undef APPPATHS_MKDIR

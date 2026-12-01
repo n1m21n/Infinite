@@ -71,6 +71,8 @@ namespace Keymap
       // 3D View selection growing (Blender's Select More / Less / Parent / Child)
       V3SelectMore, V3SelectMorePad, V3SelectLess, V3SelectLessPad, V3SelectParent, V3SelectChild,
       V3FramePrev, V3FrameNext, V3JumpBack, V3JumpForward, V3DuplicateLinked,
+      // 3D View Scene list (Blender's Outliner tree keys)
+      V3ListOpenAll, V3ListHierarchy, V3ListOpenLevel, V3ListCloseLevel, V3ListPageUp, V3ListPageDown,
       Count
    };
 
@@ -237,6 +239,12 @@ namespace Keymap
          { Act::V3JumpBack, ImGuiKey_DownArrow, Mod::Plain, "3D View", "Jump Back / Forward" },
          { Act::V3JumpForward, ImGuiKey_UpArrow, Mod::Plain, "3D View", "Jump Back / Forward" },
          { Act::V3DuplicateLinked, ImGuiKey_D, Mod::AltNoCmd, "3D View", "Duplicate Linked" },
+         { Act::V3ListOpenAll, ImGuiKey_A, Mod::ShiftPlain, "3D View", "Scene List: Expand / Collapse All" },
+         { Act::V3ListHierarchy, ImGuiKey_Home, Mod::Plain, "3D View", "Scene List: Show Hierarchy" },
+         { Act::V3ListOpenLevel, ImGuiKey_KeypadAdd, Mod::Plain, "3D View", "Scene List: Open / Close One Level" },
+         { Act::V3ListCloseLevel, ImGuiKey_KeypadSubtract, Mod::Plain, "3D View", "Scene List: Open / Close One Level" },
+         { Act::V3ListPageUp, ImGuiKey_PageUp, Mod::Plain, "3D View", "Scene List: Page Up / Down" },
+         { Act::V3ListPageDown, ImGuiKey_PageDown, Mod::Plain, "3D View", "Scene List: Page Up / Down" },
       };
       static_assert(sizeof kRows / sizeof kRows[0] == (size_t)Act::Count, "Keymap: one row per Act");
       // Rows can be in any order: look each Act up once.

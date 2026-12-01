@@ -1047,6 +1047,11 @@ namespace app
                   UpdateCheck::SetAutoCheckEnabled(autoCheck);
                ImGui::TextDisabled("%s", T("Asks GitHub Releases once when Infinite starts. Nothing else is sent."));
             }
+            {
+               static bool sCardOn = !AppPaths::LauncherCardOff();
+               if (FormParts::Switch(L("Launcher card at start"), &sCardOn))
+                  AppPaths::SetLauncherCardOff(!sCardOn);
+            }
             if (FormParts::Button(L("Check for updates...")))
             {
                UpdateCheck::Start();

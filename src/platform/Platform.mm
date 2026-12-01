@@ -9468,6 +9468,21 @@ namespace Platform
       }
    }
 
+   void OpenMediaInDefaultApp(const std::string& path)
+   {
+      if (!IsPlayableMediaPath(path) || getenv("INFINITE_NO_DIALOGS") != nullptr)
+         return;
+      @autoreleasepool
+      {
+         NSString* nsPath = [NSString stringWithUTF8String:path.c_str()];
+         if (nsPath == nil || ![[NSFileManager defaultManager] fileExistsAtPath:nsPath])
+            return;
+         NSURL* fileUrl = [NSURL fileURLWithPath:nsPath];
+         if (fileUrl != nil)
+            [[NSWorkspace sharedWorkspace] openURL:fileUrl];
+      }
+   }
+
    static NSURL* PatchOpenerUrl()
    {
       if (@available(macOS 12.0, *))

@@ -15,6 +15,8 @@
 #include "app/ui/design/UiDensity.h"
 #include "app/ui/design/components/PanelKit.h"
 #include <set>
+#include <functional>
+#include <climits>
 #include <sstream>
 #include <tuple>
 #include "app/ui/design/components/ActionButton.h"
@@ -206,6 +208,8 @@ namespace
 
    bool sLasso = false;
    std::vector<ImVec2> sLassoPts;
+   std::vector<int> sSelMenu;   // Alt+click: everything under the pointer, for the Select menu
+   bool sOpenSelMenu = false;
    bool sBoxOn = false, sTweak = false, sRightOk = false, sNavDrag = false, sOpenAdd = false, sOpenMenu = false, sOpenPivot = false, sOpenOrient = false, sOpenPattern = false;
    bool sMenuOnItem = false;   // the right-click landed on an item (else empty space)
    ImVec2 sPressAt;
@@ -856,6 +860,8 @@ namespace
    // A turn of the view. With a selection the view swings round it, so it stays where it was on screen.
    void OrbitBy(Scene3DNode* scene, float dAz, float dEl)
    {
+      if (sSet->lockRotation)
+         return;   // View > Lock rotation
       const bool fromCamera = sCameraView;
       Orbited();
       if (!fromCamera)
@@ -909,6 +915,8 @@ namespace
    // go over the top, then the turn is read back into azimuth, elevation and roll.
    void TrackballBy(Scene3DNode* scene, float dAz, float dEl)
    {
+      if (sSet->lockRotation)
+         return;
       Orbited();
       float p[3];
       bool around = false;
@@ -3072,8 +3080,8 @@ namespace
       else if ((hovered || sNavDrag) && orbitDrag && (io.MouseDelta.x != 0.0f || io.MouseDelta.y != 0.0f))
       {
          const float ax = io.MouseDelta.x * kOrbitPerPixel * gView3DPrefs.orbitSens, ay = io.MouseDelta.y * kOrbitPerPixel * gView3DPrefs.orbitSens;
-         if (io.KeyShift)
-            Pan(io.MouseDelta.x, io.MouseDelta.y);
+         if (io.KeyShift || sSet->lockRotation)
+            Pan(io.MouseDelta.x, io.MouseDelta.y);   // a locked view pans where it would turn
          else if (gView3DPrefs.rotateMethod == 1)
             TrackballBy(scene, ax, ay);
          else
@@ -3109,7 +3117,7 @@ namespace
          {
             // Input > Natural trackpad scrolling off turns the fingers' direction round.
             const float dir = gView3DPrefs.naturalScroll ? 1.0f : -1.0f;
-            if (nav.use == WheelUse::Pan)
+            if (nav.use == WheelUse::Pan || sSet->lockRotation)
                Pan(dir * nav.dx * tok::view3d_navigation_ratio, dir * nav.dy * tok::view3d_navigation_ratio);   // GLFW hands a trackpad over as pixels / 10: the scene follows the fingers 1:1
             else if (gView3DPrefs.rotateMethod == 1)
                TrackballBy(scene, dir * nav.dx * tok::view3d_navigation_ratio * kOrbitPerPixel, dir * nav.dy * tok::view3d_navigation_ratio * kOrbitPerPixel);
@@ -3262,6 +3270,41 @@ namespace
       if (u.unitSystem == 0)
          return "%.2f";
       return u.unitSystem == 1 ? kMetric[std::clamp(u.lengthUnit, 0, 3)] : kImperial[std::clamp(u.lengthUnit, 0, 2)];
+   }
+
+   // Units > Separate units: a scene length split over two units, "1 m 20.0 cm" or "5 ft 3.0 in" (Blender's
+   // use_separate). It is display text only: a typed value still reads in the Length unit.
+   std::string SeparateUnits(float sceneLen)
+   {
+      const Scene3DNode::Settings& u = *sSet;
+      const float metres = sceneLen * u.unitScale;
+      const std::string sign = metres < 0.0f ? "-" : "";
+      const double a = std::abs((double)metres);
+      using UiFmt::detail::Num;
+      if (u.unitSystem == 2)
+      {
+         const double inches = a * params::view3d::inches_per_metre;
+         const double feet = std::floor(inches / params::view3d::inches_per_foot);
+         if (feet < 1.0)
+            return sign + Num(inches, 1, " in").c;
+         return sign + Num(feet, 0, " ft ").c + Num(inches - feet * params::view3d::inches_per_foot, 1, " in").c;
+      }
+      static const double kSize[4] = { 1000.0, 1.0, 0.01, 0.001 };
+      static const char* kName[4] = { " km ", " m ", " cm ", " mm" };
+      int big = 3;
+      for (int i = 0; i < 3; i++)
+         if (a >= kSize[i])
+         {
+            big = i;
+            break;
+         }
+      if (big == 3)
+         return sign + Num(a / kSize[3], 2, kName[3]).c;
+      const double whole = std::floor(a / kSize[big]);
+      std::string tail = Num((a - whole * kSize[big]) / kSize[big + 1], 1, kName[big + 1]).c;
+      while (!tail.empty() && tail.back() == ' ')
+         tail.pop_back();
+      return sign + Num(whole, 0, kName[big]).c + tail;
    }
 
    void DashedLine(ImDrawList* dl, ImVec2 p, ImVec2 q, ImU32 col)
@@ -5566,7 +5609,7 @@ namespace
    ImVec2 sPickAt(-tok::view3d_pick_at_inset, -tok::view3d_y);
    int sPicked = 0;
 
-   int Pick(Scene3DNode* scene, ImVec2 mouse, bool cycle)
+   std::vector<int> PickHits(Scene3DNode* scene, ImVec2 mouse)
    {
       std::vector<std::pair<float, int>> markers, boxes;
       float o[3], d[3];
@@ -5607,6 +5650,12 @@ namespace
       std::vector<int> hits;
       for (const auto& m : markers) hits.push_back(m.second);
       for (const auto& m : boxes) hits.push_back(m.second);
+      return hits;
+   }
+
+   int Pick(Scene3DNode* scene, ImVec2 mouse, bool cycle)
+   {
+      const std::vector<int> hits = PickHits(scene, mouse);
       if (hits.empty())
          return 0;
       int pick = hits[0];
@@ -6117,6 +6166,23 @@ namespace
          GlideTo([] { std::copy(sSet->cursor, sSet->cursor + 3, sTarget); });
          sBoxOn = false;
          sLasso = false;
+      }
+      // Alt+click without a drag (Alt+drag turns the view): a menu of everything under the pointer.
+      static ImVec2 sAltPress;
+      static bool sAltArmed = false;
+      if (hovered && sOp.mode == 0 && !posing && !overUi && io.KeyAlt && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+      {
+         sAltArmed = true;
+         sAltPress = mouse;
+      }
+      if (sAltArmed && ImGui::IsMouseReleased(ImGuiMouseButton_Left))
+      {
+         sAltArmed = false;
+         if (io.KeyAlt && std::hypot(mouse.x - sAltPress.x, mouse.y - sAltPress.y) < io.MouseDragThreshold)
+         {
+            sSelMenu = PickHits(scene, mouse);
+            sOpenSelMenu = !sSelMenu.empty();
+         }
       }
       if (hovered && sOp.mode == 0 && (!posing || overUi) && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !io.KeyAlt)
       {
@@ -6869,6 +6935,8 @@ namespace
    }
 
    // The list of what's in the scene. Eye hides, the camera mark says which one renders.
+   int sListPage = 0;   // Page Up / Down over the Scene list: -1 or 1, applied inside its scroll region
+
    void DrawOutliner(Scene3DNode* scene, float availW, float roomH)
    {
       SectionCard::Begin(T("Scene"));
@@ -6916,6 +6984,7 @@ namespace
          ComboRow(T("State"), &f.listState, std::vector<std::string>{ T("All"), T("Visible"), T("Selected"), T("Active"), T("Selectable") });
          Checks("##checks2", {
             { T("Invert filter"), &f.listInvert },
+            { T("Children"), &f.listChildren },
             { T("Selectable column"), &f.colSelect },
             { T("Render column"), &f.colRender },
          });
@@ -6961,6 +7030,87 @@ namespace
             order.push_back(row);
       if (lf.listSort)
          std::stable_sort(order.begin(), order.end(), [&](int a, int b) { return lower(ItemName(items[a])) < lower(ItemName(items[b])); });
+      // Children: an item that follows another sits under it, one level in, and a parent row opens and closes
+      // (Blender's Outliner tree, with Follow as the parent link).
+      static std::set<int> sClosed;   // item ids whose followers are folded away
+      std::vector<int> depth(order.size(), 0);
+      std::map<int, std::vector<int>> kids;   // row -> its follower rows, in list order
+      if (lf.listChildren)
+      {
+         std::map<int, int> rowOf;
+         for (int row : order)
+            rowOf[items[row].id] = row;
+         std::vector<int> roots;
+         for (int row : order)
+         {
+            const auto parent = rowOf.find(items[row].follow);
+            if (items[row].follow != 0 && parent != rowOf.end() && parent->second != row)
+               kids[parent->second].push_back(row);
+            else
+               roots.push_back(row);
+         }
+         std::vector<int> tree, treeDepth;
+         std::set<int> seen;
+         std::function<void(int, int, bool)> walk = [&](int row, int d, bool show)
+         {
+            if (!seen.insert(row).second)
+               return;
+            if (show)
+            {
+               tree.push_back(row);
+               treeDepth.push_back(d);
+            }
+            const bool open = show && sClosed.count(items[row].id) == 0;
+            for (int k : kids[row])
+               walk(k, d + 1, open);
+         };
+         for (int row : roots)
+            walk(row, 0, true);
+         for (int row : order)   // follow loops have no root: list them flat
+            walk(row, 0, true);
+         order.swap(tree);
+         depth.swap(treeDepth);
+      }
+      auto hasKids = [&](int row) { const auto k = kids.find(row); return k != kids.end() && !k->second.empty(); };
+      std::function<void(int, bool)> foldAll = [&](int row, bool close)
+      {
+         if (!hasKids(row))
+            return;
+         if (close) sClosed.insert(items[row].id); else sClosed.erase(items[row].id);
+         for (int k : kids[row])
+            foldAll(k, close);
+      };
+      const bool listKeys = ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows) && sRename == 0 && !io.WantTextInput;
+      if (listKeys && lf.listChildren && Keymap::Pressed(Keymap::Act::V3ListOpenAll))
+      {
+         // Shift+A: everything open, or everything closed when it already is.
+         bool anyOpen = false;
+         for (const auto& k : kids)
+            anyOpen |= !k.second.empty() && sClosed.count(items[k.first].id) == 0;
+         if (!anyOpen)
+            sClosed.clear();
+         else
+            for (const auto& k : kids)
+               foldAll(k.first, true);
+      }
+      if (listKeys && lf.listChildren && Keymap::Pressed(Keymap::Act::V3ListHierarchy))
+         sClosed.clear();
+      if (listKeys && lf.listChildren && (Keymap::Pressed(Keymap::Act::V3ListOpenLevel, true) || Keymap::Pressed(Keymap::Act::V3ListCloseLevel, true)))
+      {
+         // One level: open the shallowest closed rows, or close the deepest open ones.
+         const bool open = Keymap::Pressed(Keymap::Act::V3ListOpenLevel, true);
+         int pick = open ? INT_MAX : -1;
+         for (size_t i = 0; i < order.size(); i++)
+            if (hasKids(order[i]) && (sClosed.count(items[order[i]].id) != 0) == open)
+               pick = open ? std::min(pick, depth[i]) : std::max(pick, depth[i]);
+         for (size_t i = 0; i < order.size(); i++)
+            if (hasKids(order[i]) && depth[i] == pick)
+            {
+               if (open) sClosed.erase(items[order[i]].id); else sClosed.insert(items[order[i]].id);
+            }
+      }
+      if (listKeys && count > 0 && (Keymap::Pressed(Keymap::Act::V3ListPageUp, true) || Keymap::Pressed(Keymap::Act::V3ListPageDown, true)))
+         sListPage = Keymap::Pressed(Keymap::Act::V3ListPageUp, true) ? -1 : 1;
       if (ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows) && !sSel.empty() && sRename == 0 &&
           (Keymap::Up(true) || Keymap::Down(true)) && !order.empty())
       {
@@ -6973,8 +7123,11 @@ namespace
       }
       int dragFrom = -1, dragTo = -1;
       std::vector<std::pair<float, int>> rowTops;   // for Alt-drag box select
-      for (int row : order)
+      bool parentDrop = false;
+      for (size_t at = 0; at < order.size(); at++)
       {
+         const int row = order[at];
+         const float indent = depth[at] * tok::space_4 + (lf.listChildren && !kids.empty() ? tok::space_4 : 0.0f);
          Item& it = items[row];
          ImGui::PushID(it.id);
          const ImVec2 p = ImGui::GetCursorScreenPos();
@@ -7009,6 +7162,7 @@ namespace
             {
                dragFrom = *(const int*)pl->Data;
                dragTo = row;
+               parentDrop = io.KeyShift;   // Shift+drop: the dragged row follows this one
             }
          }
          if (scrollToActive && !sSel.empty() && sSel.back() == it.id)
@@ -7026,13 +7180,29 @@ namespace
          ImDrawList* dl = ImGui::GetWindowDrawList();
          const ImU32 text = ImGui::GetColorU32(missing || !it.visible ? ImGuiCol_TextDisabled : ImGuiCol_Text);
          const float midY = p.y + rowH * 0.5f;
-         glyph::Draw(dl, ImVec2(p.x + tok::space_3, midY), tok::icon_control, text, KindGlyph(scene, it));
+         if (hasKids(row))
+         {
+            // The fold arrow; Shift+click folds or opens the whole branch.
+            const bool closed = sClosed.count(it.id) != 0;
+            ImGui::SetCursorScreenPos(ImVec2(p.x + indent - tok::space_4, p.y));
+            if (UiInteract::Hit("##fold", ImVec2(tok::space_4, rowH)))
+            {
+               if (io.KeyShift)
+                  foldAll(row, !closed);
+               else if (closed)
+                  sClosed.erase(it.id);
+               else
+                  sClosed.insert(it.id);
+            }
+            glyph::Draw(dl, ImVec2(p.x + indent - tok::space_2, midY), tok::icon_control, text, closed ? IconsInfinite::ChevronRight : IconsInfinite::ChevronDown);
+         }
+         glyph::Draw(dl, ImVec2(p.x + indent + tok::space_3, midY), tok::icon_control, text, KindGlyph(scene, it));
          const std::string name = ItemName(it);
          const std::string shown = it.group != 0 ? name + "  (" + T("Group") + " " + std::to_string(it.group) + ")" : name;
          if (sRename == it.id)
          {
-            ImGui::SetCursorScreenPos(ImVec2(p.x + tok::space_5, midY - ImGui::GetFrameHeight() * 0.5f));
-            ImGui::SetNextItemWidth(availW - tok::view3d_field_w_sm);
+            ImGui::SetCursorScreenPos(ImVec2(p.x + indent + tok::space_5, midY - ImGui::GetFrameHeight() * 0.5f));
+            ImGui::SetNextItemWidth(availW - indent - tok::view3d_field_w_sm);
             if (sRenameFocus)
                UiInteract::FocusHere();
             const bool enter = FieldWell::InputText("##rename", sRenameBuf, sizeof(sRenameBuf), ImGuiInputTextFlags_EnterReturnsTrue);
@@ -7051,7 +7221,7 @@ namespace
          else
          {
             dl->PushClipRect(p, ImVec2(p.x + availW - tok::view3d_clip_rect_x, p.y + rowH), true);
-            dl->AddText(ImVec2(p.x + tok::view3d_text_x, midY - ImGui::GetTextLineHeight() * 0.5f), text, shown.c_str());
+            dl->AddText(ImVec2(p.x + indent + tok::view3d_text_x, midY - ImGui::GetTextLineHeight() * 0.5f), text, shown.c_str());
             dl->PopClipRect();
          }
          if (it.id == scene->activeCamera)
@@ -7100,6 +7270,11 @@ namespace
       const bool listHovered = count > 0 && ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows);
       if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) || MenuParts::RightPressed())
          sListActive = listHovered;
+      if (sListPage != 0 && count > 0)
+      {
+         ImGui::SetScrollY(std::clamp(ImGui::GetScrollY() + sListPage * (ImGui::GetWindowHeight() - step), 0.0f, ImGui::GetScrollMaxY()));
+         sListPage = 0;
+      }
       if (count > 0)
          EndChildSafe();
       if ((listHovered || sListActive) && sRename == 0 && !io.WantTextInput && !sSel.empty())
@@ -7138,7 +7313,21 @@ namespace
                sSel = hit;
          }
       }
-      if (dragFrom >= 0 && dragTo >= 0 && dragFrom != dragTo)
+      if (dragFrom >= 0 && dragTo >= 0 && dragFrom != dragTo && parentDrop)
+      {
+         // Blender's parent drop: the dragged row follows the row it landed on.
+         Item& child = items[dragFrom];
+         const int target = items[dragTo].id;
+         if (!scene->FollowLoops(child.id, target))
+         {
+            PushUndoCheckpoint("Follow in 3D View");
+            child.follow = target;
+            child.followed[0] = NAN;
+            sClosed.erase(target);
+            scene->Commit();
+         }
+      }
+      else if (dragFrom >= 0 && dragTo >= 0 && dragFrom != dragTo)
       {
          PushUndoCheckpoint("Reorder in 3D View");
          Item moved = items[dragFrom];
@@ -7548,20 +7737,42 @@ namespace
          CanvasLink::Field("##v3dsource", item->uid, SourceSpec(item->id), false, sFieldW);
             });
       WinCard(T("Transform"), nullptr, [&]() {
-         auto field = [&](const char* label, float* v, float speed, const char* fmt = "%.2f")
+         const float lenK = LengthFactor();
+         // Three channels on one row. With Units > Separate units a length reads "1 m 20.0 cm" until it is
+         // dragged or typed, when it goes back to the plain number.
+         static int sSplitActive = -1;
+         auto field = [&](const char* label, float* v, float speed, const char* fmt = "%.2f", bool split = false)
          {
             FieldLabel(label);
-            ImGui::SetNextItemWidth(sFieldW);
-            const bool changed = ImGui::DragFloat3(RowId(label).c_str(), v, speed, 0.0f, 0.0f, fmt);
-            Undoable("Edit in 3D View");
+            bool changed = false, active = false;
+            ImGui::PushID(RowId(label).c_str());
+            ImGui::PushMultiItemsWidths(3, sFieldW);
+            for (int k = 0; k < 3; k++)
+            {
+               if (k > 0)
+                  FormParts::Inline(0.0f, ImGui::GetStyle().ItemInnerSpacing.x);
+               ImGui::PushID(k);
+               const std::string text = split && sSplitActive != k ? SeparateUnits(v[k] / std::max(1e-9f, lenK)) : std::string(fmt);
+               changed |= ImGui::DragFloat("##c", &v[k], speed, 0.0f, 0.0f, text.c_str());
+               if (split && ImGui::IsItemActive())
+               {
+                  sSplitActive = k;
+                  active = true;
+               }
+               Undoable("Edit in 3D View");
+               ImGui::PopID();
+               ImGui::PopItemWidth();
+            }
+            ImGui::PopID();
+            if (split && !active)
+               sSplitActive = -1;
             return changed;
          };
          FieldWell::PushStyle();
          bool changed = false;
          int changedChannel = -1;
-         const float lenK = LengthFactor();
          float loc[3] = { item->pos[0] * lenK, -item->pos[2] * lenK, item->pos[1] * lenK };
-         if (field(T("Location"), loc, 0.01f * lenK, LengthFormat()))
+         if (field(T("Location"), loc, 0.01f * lenK, LengthFormat(), sSet->unitSeparate && sSet->unitSystem != 0))
          {
             item->pos[0] = loc[0] / lenK; item->pos[2] = -loc[1] / lenK; item->pos[1] = loc[2] / lenK;
             changed = true;
@@ -8420,6 +8631,9 @@ namespace
          if (ActionButton::Draw(label.c_str(), ImVec2(-1.0f, 0)))
             Platform::RevealInFileManager(sSlot[i]);
       }
+      // Render > View Animation: play the latest render in the OS player.
+      if (Platform::IsPlayableMediaPath(sLastRender) && ActionButton::Draw(L("Play Rendered Animation"), ImVec2(-1.0f, 0)))
+         Platform::OpenMediaInDefaultApp(sLastRender);
    }
 
    void DrawRenderTab(Scene3DNode* scene)
@@ -8728,6 +8942,8 @@ namespace
             ComboRow(T("Length"), &set.lengthUnit, std::vector<std::string>{ T("Meters"), T("Centimeters"), T("Millimeters"), T("Kilometers") });
          if (set.unitSystem == 2)
             ComboRow(T("Length"), &set.lengthUnit, std::vector<std::string>{ T("Feet"), T("Inches"), T("Yards") });
+         if (set.unitSystem != 0)
+            BoolRow(T("Separate units"), &set.unitSeparate);
          FloatRow(T("Unit scale"), &set.unitScale, params::view3d::unit_scale_lo, params::view3d::unit_scale_hi, "%.3f");
          ComboRow(T("Rotation"), &set.rotUnits, std::vector<std::string>{ T("Degrees"), T("Radians") });
             });
@@ -8826,6 +9042,7 @@ namespace
          FloatRow(T("Clip start"), &set.clipStart, params::view3d::clip_start_lo, params::view3d::clip_start_hi, "%.3f");
          FloatRow(T("Clip end"), &set.clipEnd, params::view3d::clip_end_lo, params::view3d::clip_end_hi, "%.0f");
          BoolRow(T("Lock to 3D cursor"), &set.lockCursor);
+         BoolRow(T("Lock rotation"), &set.lockRotation);
             });
       WinCard(T("Viewport Visibility"), nullptr, [&]() {
          Checks("##checks9", {
@@ -9109,6 +9326,31 @@ namespace
          if (go || b == 0 || DialogParts::Cancelled())
             ImGui::CloseCurrentPopup();
          DialogParts::End();
+      }
+      if (sOpenSelMenu)
+         ImGui::OpenPopup("##v3dselmenu");
+      sOpenSelMenu = false;
+      if (MenuParts::BeginPopup("##v3dselmenu"))
+      {
+         // Blender's Select menu: Shift adds to the selection rather than replacing it.
+         for (int id : sSelMenu)
+            if (const Item* it = scene->FindItem(id))
+            {
+               ImGui::PushID(id);
+               if (MenuParts::Item(ItemName(*it).c_str(), nullptr, Selected(id)))
+               {
+                  if (ImGui::GetIO().KeyShift)
+                  {
+                     if (Selected(id))
+                        sSel.erase(std::find(sSel.begin(), sSel.end(), id));
+                     sSel.push_back(id);
+                  }
+                  else
+                     sSel = { id };
+               }
+               ImGui::PopID();
+            }
+         MenuParts::EndPopup();
       }
       if (MenuParts::BeginPopup("##v3dpivot"))
       {

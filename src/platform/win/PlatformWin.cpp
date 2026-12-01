@@ -1273,6 +1273,17 @@ namespace Platform
       ShellExecuteW(nullptr, L"open", L"explorer.exe", args.c_str(), nullptr, SW_SHOWNORMAL);
    }
 
+   void OpenMediaInDefaultApp(const std::string& path)
+   {
+      if (!IsPlayableMediaPath(path))
+         return;
+      std::wstring widePath = WinCommon::Utf8ToWide(path);
+      std::replace(widePath.begin(), widePath.end(), L'/', L'\\');
+      if (GetFileAttributesW(widePath.c_str()) == INVALID_FILE_ATTRIBUTES)
+         return;
+      ShellExecuteW(nullptr, L"open", widePath.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+   }
+
    // ---- patch opener --------------------------------------------------------
    // Only .infinite: .inf is Windows' own driver-setup type, and claiming it would break right-click > Install.
 

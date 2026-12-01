@@ -11,6 +11,7 @@
 #include <mutex>
 #include <unordered_set>
 #include <string>
+#include <cctype>
 #include <thread>
 #include <vector>
 
@@ -1762,6 +1763,27 @@ namespace Platform
    // the app itself can't show. Fire-and-forget and deliberately narrow: it
    // only ever selects an existing file in its own folder, it never opens or
    // executes it, and a path that does not exist is dropped.
+   void RevealInFileManager(const std::string& path);
+
+   // Opens a finished render in the app the OS plays it with (QuickTime, Photos,
+   // Films & TV, the desktop's video player) - Blender's Render > View Animation.
+   // Narrower than an open verb: only video and image extensions pass, so a path
+   // can never launch a program, and a missing file is dropped.
+   inline bool IsPlayableMediaPath(const std::string& path)
+   {
+      const size_t dot = path.find_last_of('.');
+      if (path.empty() || dot == std::string::npos)
+         return false;
+      std::string ext = path.substr(dot + 1);
+      for (char& c : ext)
+         c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+      static const char* const kPlayable[] = { "mp4", "mov", "m4v", "png", "jpg", "jpeg", "exr", "tif", "tiff", "webm", "gif" };
+      for (const char* k : kPlayable)
+         if (ext == k)
+            return true;
+      return false;
+   }
+   void OpenMediaInDefaultApp(const std::string& path);
    void RevealInFileManager(const std::string& path);
 
    // What the system clipboard holds that a chat can attach. Files copied in the file manager come back as

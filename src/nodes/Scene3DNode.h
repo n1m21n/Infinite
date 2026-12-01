@@ -199,6 +199,9 @@ public:
            stampFile = false, stampHost = false, stampMemory = false, stampMarker = false;
       int jumpUnit = 1;          // what Down / Up move the playhead by: 0 frames, 1 seconds
       float jumpDelta = 1.0f;
+      bool lockRotation = false;    // View > Lock rotation: drags and the trackpad pan, the view never turns
+      bool listChildren = true;     // the Scene list nests followers under what they follow
+      bool unitSeparate = false;    // Units > Separate: 1 m 20 cm rather than 1.20 m
       float stampSize = 12.0f, stampFg[3] = { 1, 1, 1 }, stampBg[3] = { 0, 0, 0 };
       int frameStart = 0, frameStep = 1;
       int unitSystem = 1, rotUnits = 0, lengthUnit = 0;   // system: 0 none, 1 metric, 2 imperial; rotation: 0 degrees, 1 radians
