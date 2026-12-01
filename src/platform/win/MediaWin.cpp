@@ -2123,12 +2123,20 @@ namespace Platform
       }
    }
 
+   bool WriteImageWithOs(const std::string&, int, int, int, int, int, const void*, float, int, std::string& outError)
+   {
+      outError = "TIFF, JPEG 2000 and HEIC are written on macOS only";
+      return false;
+   }
+
    RecorderHandle* RecorderStart(const std::string& path, int width, int height,
                                  int fps, std::string& outError,
                                  const std::string& audioPath, bool loopAudio,
                                  double liveAudioSampleRate, int liveAudioChannels,
-                                 bool proRes4444)
+                                 bool proRes4444,
+                                 const RecorderOptions* options)
    {
+      (void)options; // fixed H.264/AAC here; see RecorderOptions
       outError.clear();
       if (proRes4444)
       {

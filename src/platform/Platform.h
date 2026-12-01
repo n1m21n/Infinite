@@ -102,6 +102,13 @@ namespace Platform
    // Native open panel filtered to image types. Returns "" if cancelled.
    std::string OpenImageDialog();
 
+   // Writes a top-row-first image through the OS image encoders: kind 0
+   // TIFF, 1 JPEG 2000, 2 HEIC. `channels` is 1 (grey), 3 or 4; `bits` is 8
+   // or 16; quality 0..1 for JPEG 2000 and HEIC; tiffCompression is the TIFF
+   // tag value (1 none, 5 LZW, 8 Deflate, 32773 PackBits). macOS only: the
+   // other platforms return false with outError set.
+   bool WriteImageWithOs(const std::string& path, int kind, int w, int h, int channels, int bits,
+                         const void* pixels, float quality, int tiffCompression, std::string& outError);
    // Decodes any image format the OS understands (png/jpeg/tiff/heic/webp/raw/...)
    // into tightly packed RGBA8, already row-flipped for OpenGL's bottom-up
    // texture convention. Returns false and fills outError on failure.
@@ -1473,6 +1480,32 @@ namespace Platform
    // ---- video recording ---------------------------------------------------
    struct RecorderHandle;
 
+   // Encode choices for one take (the Output node's Encoding card). Defaults
+   // reproduce the recorder's built-in behaviour: H.264 at ~0.30 bits per
+   // pixel, AAC up to 160 kbps at the source rate. macOS honours every field;
+   // Windows and Linux keep their fixed H.264/AAC path and ignore them.
+   struct RecorderOptions
+   {
+      enum Codec { H264 = 0, HEVC = 1, ProRes = 2, MotionJpeg = 3 };
+      enum RateMode { RateAuto = 0, RateBitrate = 1, RateQuality = 2 };
+      enum Speed { SpeedGood = 0, SpeedRealtime = 1 };
+      enum AudioCodec { Aac = 0, Alac = 1, Pcm = 2, Flac = 3, Opus = 4 };
+      int codec = H264;
+      int proresProfile = 4;    // 0 Proxy, 1 LT, 2 422, 3 HQ, 4 4444, 5 4444 XQ
+      int rateMode = RateAuto;
+      int videoBitrateKbps = 0; // RateBitrate: average bit rate
+      int maxBitrateKbps = 0;   // 0 = no ceiling
+      float quality = 0.75f;    // RateQuality and Motion JPEG: 0..1
+      int keyInterval = 0;      // frames between keyframes, 0 = encoder's choice
+      bool bFrames = true;      // frame reordering (B-frames) on or off
+      int speed = SpeedGood;
+      int audioCodec = Aac;
+      int audioBitrateKbps = 0; // AAC/Opus, 0 = the best the encoder takes up to 160
+      int audioChannels = 0;    // 0 = source, 1 mono, 2 stereo
+      int audioRate = 0;        // 0 = source rate
+      float audioVolume = 1.0f; // gain on every sample written
+   };
+
    // audioPath is optional. When given, its samples are read independently of
    // any playback the Audio File node is doing and muxed in alongside the
    // video - recording does not depend on the file actually being audible.
@@ -1484,7 +1517,8 @@ namespace Platform
                                  bool loopAudio = true,
                                  double liveAudioSampleRate = 0.0,
                                  int liveAudioChannels = 2,
-                                 bool proRes4444 = false);
+                                 bool proRes4444 = false,
+                                 const RecorderOptions* options = nullptr);
    // proRes4444 writes Apple ProRes 4444 with the frame's alpha kept (a .mov
    // only). macOS only: the other platforms refuse it through outError.
    // `pixels` is BGRA8 bottom-up by default - the GPU's native glReadPixels

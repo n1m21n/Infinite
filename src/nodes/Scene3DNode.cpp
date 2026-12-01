@@ -88,6 +88,11 @@ namespace
       f(s.cullBack); f(s.xrayAlpha); f(s.wireOpacity);
       f(s.showEmpties); f(s.pickEmpties); f(s.showMetas); f(s.pickMetas); f(s.showPoints); f(s.pickPoints);
       f(s.listEmpties); f(s.listOthers);
+      f(s.encContainer); f(s.encCodec); f(s.encProres); f(s.encRate); f(s.encBitrate); f(s.encMaxrate);
+      f(s.encQuality); f(s.encGop); f(s.encBFrames); f(s.encSpeed);
+      f(s.audCodec); f(s.audBitrate); f(s.audChannels); f(s.audRate); f(s.audVolume);
+      f(s.imgFormat); f(s.imgColor); f(s.imgDepth); f(s.imgQuality); f(s.imgCompress); f(s.imgExr); f(s.imgTiff);
+      f(s.imgOverride); f(s.imgSpace); f(s.fileExt);
    }
 
    void Normalize(float v[3])
@@ -1480,7 +1485,7 @@ unsigned int Scene3DNode::Finish(unsigned int sceneTex, int w, int h, int frameI
          add("Time", buf);
       }
       if (st.stampFrame) add("Frame", std::to_string(frameNo));
-      if (st.stampRange) add("Range", std::to_string(st.frameStart) + "-" + std::to_string((int)(st.seconds * st.fps)));
+      if (st.stampRange) add("Range", std::to_string(st.frameStart) + "-" + std::to_string(st.frameStart + (int)(st.seconds * st.fps) - 1));
       Item* cam = activeCamera != 0 ? FindItem(activeCamera) : nullptr;
       if (st.stampCamera) add("Camera", cam != nullptr && !cam->name.empty() ? cam->name : std::string("Camera"));
       if (st.stampLens)

@@ -132,6 +132,10 @@ public:
    std::string recordVideoPath;
    // Headless --codec prores4444: write ProRes 4444 with alpha. Never saved.
    bool recordProRes4444 = false;
+   // The 3D View's Encoding card for the next take (codec, rates, audio).
+   // Transient like recordProRes4444: the scene saves it, not this node.
+   bool useEncode = false;
+   Platform::RecorderOptions encode;
 
    // --- offline render (non-realtime export) ---
    // A second, fully separate capture path from the live recorder above: the

@@ -4359,6 +4359,27 @@ void DrawFilterParams(FilterNode* n);
 void ExportImage(INode* out, const std::string& path, int jpgQuality = 90,
                     std::vector<unsigned char>* keepPixels = nullptr, int outputIndex = 0);
 
+// Render Image's file format (Blender's Output > Format panel). Formats past
+// Targa Raw use the OS encoders on macOS, or tinyexr for OpenEXR everywhere.
+struct ImageWriteOptions
+{
+   enum Format { Png = 0, Jpeg, Bmp, Targa, TargaRaw, Tiff, OpenExr, Jpeg2000, Heic, FormatCount };
+   enum Color { Bw = 0, Rgb, Rgba };
+   int format = Png;
+   int color = Rgba;
+   int depth = 0;          // PNG/TIFF: 0 8-bit, 1 16-bit; OpenEXR: 0 half, 1 full float
+   int quality = 90;       // JPEG, JPEG 2000, HEIC: 0..100
+   int compression = 15;   // PNG: 0..100 (zlib effort)
+   int exrCodec = 3;       // 0 none, 1 RLE, 2 ZIPS, 3 ZIP, 4 PIZ
+   int tiffCodec = 1;      // 0 none, 1 Deflate, 2 LZW, 3 PackBits
+   bool overrideColor = false; // OpenEXR: false follows the scene (linear Rec.709)
+   int space = 0;          // override: 0 linear Rec.709, 1 sRGB (as displayed)
+};
+const char* ImageFormatExtension(int format);
+// Writes `out` to `path` in the chosen format. False (with outError) when the
+// format cannot be written on this OS.
+bool ExportImageAs(INode* out, const std::string& path, const ImageWriteOptions& o, std::string& outError);
+
 bool ReadNodeImageRgba8(INode* node, int outputIndex, bool opaque, int& w, int& h, std::vector<unsigned char>& rgba);
 
 bool WriteSrgbPng(const std::string& path, int w, int h, const unsigned char* rgba);

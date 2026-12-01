@@ -3159,6 +3159,9 @@ namespace params
    {
       constexpr float empty_size_lo = 0.01f;
       constexpr float empty_size_hi = 10.0f;
+      constexpr float audio_volume_hi = 4.0f;   // Encoding > Volume (x gain)
+      constexpr int bitrate_hi = 400000;         // kb/s, video and audio rows
+      constexpr int gop_hi = 1000;               // frames between keyframes
       constexpr float mm_hi = 300.0f;
       constexpr float mm_lo = 1.0f;
       constexpr float sensor_hi = 100.0f;

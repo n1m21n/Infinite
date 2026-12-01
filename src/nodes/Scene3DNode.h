@@ -216,6 +216,20 @@ public:
       bool cullBack = true;
       bool showEmpties = true, pickEmpties = true, showMetas = true, pickMetas = true, showPoints = true, pickPoints = true;
       bool listEmpties = true, listOthers = true;
+      // Render Animation's encoding (Platform::RecorderOptions, in its order).
+      int encContainer = 0;         // 0 MPEG-4 (.mp4), 1 QuickTime (.mov)
+      int encCodec = 0, encProres = 4, encRate = 0, encBitrate = 8000, encMaxrate = 0;
+      float encQuality = 0.75f;
+      int encGop = 0;
+      bool encBFrames = true;
+      int encSpeed = 0;
+      int audCodec = 0, audBitrate = 0, audChannels = 0, audRate = 0;
+      float audVolume = 1.0f;
+      // Render Image's file (app::ImageWriteOptions, in its order).
+      int imgFormat = 0, imgColor = 2, imgDepth = 0, imgQuality = 90, imgCompress = 15, imgExr = 3, imgTiff = 1;
+      bool imgOverride = false;
+      int imgSpace = 0;
+      bool fileExt = true;          // add the format's extension when the name has none
       float xrayAlpha = 0.5f, wireOpacity = 1.0f;
    };
 

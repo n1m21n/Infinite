@@ -7694,6 +7694,18 @@ namespace
       return text.size() >= n && text.compare(text.size() - n, n, tail) == 0;
    }
 
+   std::string sStillError; // why the last Render Image was not written
+
+   // Blender's File Extensions: the format's extension when the name has none.
+   std::string WithExtension(const std::string& path, const char* ext)
+   {
+      if (path.empty() || !sSet->fileExt)
+         return path;
+      const size_t slash = path.find_last_of("/\\");
+      const size_t dot = path.find_last_of('.');
+      return dot != std::string::npos && (slash == std::string::npos || dot > slash) ? path : path + ext;
+   }
+
    // Render slots: the newest result and the one before it, to open side by side.
    std::string sSlot[2];
    void KeepRender(const std::string& path)
@@ -7706,11 +7718,141 @@ namespace
       }
    }
 
+   // Render Animation's encoding: Blender's Output > Encoding (FFmpeg) panel,
+   // written by the platform recorder (AVFoundation on macOS).
+   void DrawEncodingCard()
+   {
+      Scene3DNode::Settings& set = *sSet;
+      WinCard(T("Encoding"), nullptr, [&]() {
+         static const std::vector<std::string> kContainers = { T("MPEG-4"), T("QuickTime") };
+         ComboRow(T("Container"), &set.encContainer, kContainers);
+         static const std::vector<std::string> kCodecs = { T("H.264"), T("HEVC (H.265)"), T("ProRes"), T("Motion JPEG") };
+         ComboRow(T("Video codec"), &set.encCodec, kCodecs);
+         if (set.encCodec == Platform::RecorderOptions::ProRes)
+         {
+            static const std::vector<std::string> kProfiles = { T("Proxy"), T("LT"), T("422"), T("HQ"), T("4444"), T("4444 XQ") };
+            ComboRow(T("Profile"), &set.encProres, kProfiles);
+            if (set.encContainer == 0)
+               Hint(T("ProRes needs QuickTime; MPEG-4 writes H.264."));
+         }
+         else if (set.encCodec == Platform::RecorderOptions::MotionJpeg)
+            FloatRow(T("Quality"), &set.encQuality, 0.0f, 1.0f, "%.2f");
+         else
+         {
+            static const std::vector<std::string> kRates = { T("Auto"), T("Bitrate"), T("Quality") };
+            ComboRow(T("Rate control"), &set.encRate, kRates);
+            if (set.encRate == Platform::RecorderOptions::RateBitrate)
+            {
+               IntInputRow(T("Bitrate kb/s"), &set.encBitrate);
+               set.encBitrate = std::clamp(set.encBitrate, 1, params::view3d::bitrate_hi);
+            }
+            else if (set.encRate == Platform::RecorderOptions::RateQuality)
+               FloatRow(T("Quality"), &set.encQuality, 0.0f, 1.0f, "%.2f");
+            IntInputRow(T("Max rate kb/s"), &set.encMaxrate);
+            set.encMaxrate = std::clamp(set.encMaxrate, 0, params::view3d::bitrate_hi);
+            IntInputRow(T("Keyframe interval"), &set.encGop);
+            set.encGop = std::clamp(set.encGop, 0, params::view3d::gop_hi);
+            BoolRow(T("B-frames"), &set.encBFrames);
+            static const std::vector<std::string> kSpeeds = { T("Good"), T("Realtime") };
+            ComboRow(T("Encoding speed"), &set.encSpeed, kSpeeds);
+         }
+         static const std::vector<std::string> kAudio = { T("AAC"), T("ALAC"), T("PCM"), T("FLAC"), T("Opus") };
+         ComboRow(T("Audio codec"), &set.audCodec, kAudio);
+         static const std::vector<std::string> kChannels = { T("Source"), T("Mono"), T("Stereo") };
+         ComboRow(T("Channels"), &set.audChannels, kChannels);
+         static const std::vector<int> kMix = { 0, 44100, 48000, 96000 };
+         static const std::vector<std::string> kMixNames = { T("Source"), T("44.1 kHz"), T("48 kHz"), T("96 kHz") };
+         int mix = (int)(std::find(kMix.begin(), kMix.end(), set.audRate) - kMix.begin());
+         if (ComboRow(T("Sample rate"), &mix, kMixNames))
+            set.audRate = kMix[(size_t)std::clamp(mix, 0, (int)kMix.size() - 1)];
+         if (set.audCodec == Platform::RecorderOptions::Aac || set.audCodec == Platform::RecorderOptions::Opus)
+         {
+            IntInputRow(T("Audio kb/s"), &set.audBitrate);
+            set.audBitrate = std::clamp(set.audBitrate, 0, params::view3d::bitrate_hi);
+         }
+         FloatRow(T("Volume"), &set.audVolume, 0.0f, params::view3d::audio_volume_hi, "%.2f");
+      });
+   }
+
+   // Render Image's file: Blender's Output > Format (ImageFormatSettings).
+   void DrawImageFileCard()
+   {
+      Scene3DNode::Settings& set = *sSet;
+      WinCard(T("Image File"), nullptr, [&]() {
+         static const std::vector<std::string> kFormats = { T("PNG"), T("JPEG"), T("BMP"), T("Targa"), T("Targa Raw"),
+                                                            T("TIFF"), T("OpenEXR"), T("JPEG 2000"), T("HEIC") };
+         ComboRow(T("File format"), &set.imgFormat, kFormats);
+         static const std::vector<std::string> kColors = { T("BW"), T("RGB"), T("RGBA") };
+         ComboRow(T("Color"), &set.imgColor, kColors);
+         const int f = set.imgFormat;
+         if (f == ImageWriteOptions::Png || f == ImageWriteOptions::Tiff)
+         {
+            static const std::vector<std::string> kDepth = { T("8"), T("16") };
+            ComboRow(T("Color depth"), &set.imgDepth, kDepth);
+         }
+         if (f == ImageWriteOptions::OpenExr)
+         {
+            static const std::vector<std::string> kDepth = { T("Float (Half)"), T("Float (Full)") };
+            ComboRow(T("Color depth"), &set.imgDepth, kDepth);
+            static const std::vector<std::string> kCodecs = { T("None"), T("RLE"), T("ZIPS"), T("ZIP"), T("PIZ") };
+            ComboRow(T("Codec"), &set.imgExr, kCodecs);
+            static const std::vector<std::string> kManage = { T("Follow Scene"), T("Override") };
+            int manage = set.imgOverride ? 1 : 0;
+            if (ComboRow(T("Color management"), &manage, kManage))
+               set.imgOverride = manage == 1;
+            if (set.imgOverride)
+            {
+               static const std::vector<std::string> kSpaces = { T("Linear Rec.709"), T("sRGB") };
+               ComboRow(T("Color space"), &set.imgSpace, kSpaces);
+            }
+         }
+         if (f == ImageWriteOptions::Tiff)
+         {
+            static const std::vector<std::string> kTiff = { T("None"), T("Deflate"), T("LZW"), T("PackBits") };
+            ComboRow(T("Compression"), &set.imgTiff, kTiff);
+         }
+         if (f == ImageWriteOptions::Png)
+         {
+            IntInputRow(T("Compression %"), &set.imgCompress);
+            set.imgCompress = std::clamp(set.imgCompress, 0, 100);
+         }
+         if (f == ImageWriteOptions::Jpeg || f == ImageWriteOptions::Jpeg2000 || f == ImageWriteOptions::Heic)
+         {
+            IntInputRow(T("Quality %"), &set.imgQuality);
+            set.imgQuality = std::clamp(set.imgQuality, 0, 100);
+         }
+         BoolRow(T("File extensions"), &set.fileExt);
+      });
+   }
+
+   Platform::RecorderOptions EncodeOptions()
+   {
+      const Scene3DNode::Settings& set = *sSet;
+      Platform::RecorderOptions o;
+      o.codec = set.encCodec;
+      o.proresProfile = set.encProres;
+      o.rateMode = set.encRate;
+      o.videoBitrateKbps = set.encBitrate;
+      o.maxBitrateKbps = set.encMaxrate;
+      o.quality = set.encQuality;
+      o.keyInterval = set.encGop;
+      o.bFrames = set.encBFrames;
+      o.speed = set.encSpeed;
+      o.audioCodec = set.audCodec;
+      o.audioBitrateKbps = set.audBitrate;
+      o.audioChannels = set.audChannels;
+      o.audioRate = set.audRate;
+      o.audioVolume = set.audVolume;
+      return o;
+   }
+
    void StartRender(Scene3DNode* scene)
    {
       if (gOfflineRender.active || scene->activeCamera == 0)
          return;
-      const std::string path = Platform::SaveRenderDialog("infinite_render.mp4", true);
+      const char* movieExt = sSet->encContainer == 1 ? ".mov" : ".mp4";
+      const std::string path = WithExtension(Platform::SaveRenderDialog(
+         std::string("infinite_render") + (sSet->fileExt ? movieExt : ""), true), movieExt);
       if (path.empty())
          return;
       if (OutputNode* out = View3DEnsureOutput())
@@ -7718,6 +7860,10 @@ namespace
          // A hidden Output never draws the body that fills these in.
          out->recordVideoPath = path;
          out->videoFormat = EndsWith(path, ".mov") ? 1 : 0;
+         out->useEncode = true;
+         out->encode = EncodeOptions();
+         // Blender renders from Frame Start, not from wherever the playhead is.
+         Transport::Instance().Seek((double)sSet->frameStart / std::max(1.0f, sSet->fps));
          out->offlineDurationSeconds = (int)sSet->seconds;
          out->offlineFps = std::max(1, (int)(sSet->fps / std::max(1, sSet->frameStep)));
          KeepRender(path);
@@ -7730,7 +7876,9 @@ namespace
    {
       if (gOfflineRender.active || scene->activeCamera == 0)
          return;
-      const std::string path = Platform::SaveRenderDialog("infinite_render.png", false);
+      const char* ext = ImageFormatExtension(sSet->imgFormat);
+      const std::string path = WithExtension(Platform::SaveRenderDialog(
+         std::string("infinite_render") + (sSet->fileExt ? ext : ""), false), ext);
       if (path.empty())
          return;
       if (OutputNode* out = View3DEnsureOutput())
@@ -7746,8 +7894,20 @@ namespace
       OutputNode* out = sStillPath.empty() ? nullptr : FindOutput();
       if (out == nullptr || out->GetOutputWidth() <= 0)
          return;
-      ExportImage(out, sStillPath, std::clamp(out->jpegQuality, 1, 100));
-      KeepRender(sStillPath);
+      const Scene3DNode::Settings& set = *sSet;
+      ImageWriteOptions o;
+      o.format = set.imgFormat;
+      o.color = set.imgColor;
+      o.depth = set.imgDepth;
+      o.quality = set.imgQuality;
+      o.compression = set.imgCompress;
+      o.exrCodec = set.imgExr;
+      o.tiffCodec = set.imgTiff;
+      o.overrideColor = set.imgOverride;
+      o.space = set.imgSpace;
+      sStillError.clear();
+      if (ExportImageAs(out, sStillPath, o, sStillError))
+         KeepRender(sStillPath);
       sStillPath.clear();
    }
 
@@ -7755,6 +7915,8 @@ namespace
    {
       if (!sStillPath.empty())
          Hint(T("Saving image..."));
+      if (!sStillError.empty())
+         Hint(sStillError.c_str());
       OutputNode* out = FindOutput();
       if (out != nullptr && !gOfflineRender.active && !out->RecordStatus().empty())
          Hint(out->RecordStatus().c_str());
@@ -7933,6 +8095,8 @@ namespace
             sSet->seconds = (float)std::clamp(seconds, 1, 3600);
          FieldLabel(T("Frames"));
          ImGui::Text("%d", (int)(sSet->seconds * sSet->fps) / std::max(1, sSet->frameStep));
+         IntInputRow(T("Start"), &sSet->frameStart);
+         sSet->frameStart = std::max(0, sSet->frameStart);
          IntInputRow(T("Step"), &sSet->frameStep);
          sSet->frameStep = std::clamp(sSet->frameStep, 1, 100);
             });
@@ -7994,6 +8158,8 @@ namespace
             FloatRow(T("Dome tilt"), &look.domeTilt, params::Render3D::dome_tilt_lo, params::Render3D::dome_tilt_hi, "%.0f");
          }
             });
+      DrawImageFileCard();
+      DrawEncodingCard();
       ImGui::BeginDisabled(gOfflineRender.active || scene->activeCamera == 0);
       if (ActionButton::Draw(L("Render Image"), ImVec2(-1.0f, 0)))
          RenderStill(scene);

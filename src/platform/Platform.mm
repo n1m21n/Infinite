@@ -597,6 +597,57 @@ namespace Platform
       }
    }
 
+   bool WriteImageWithOs(const std::string& path, int kind, int w, int h, int channels, int bits,
+                         const void* pixels, float quality, int tiffCompression, std::string& outError)
+   {
+      @autoreleasepool
+      {
+         if (w <= 0 || h <= 0 || pixels == nullptr || (channels != 1 && channels != 3 && channels != 4) ||
+             (bits != 8 && bits != 16))
+         {
+            outError = "bad image";
+            return false;
+         }
+         const size_t bytesPerPixel = (size_t)channels * bits / 8;
+         NSData* data = [NSData dataWithBytes:pixels length:(size_t)w * h * bytesPerPixel];
+         CGColorSpaceRef cs = CGColorSpaceCreateWithName(channels == 1 ? kCGColorSpaceGenericGrayGamma2_2 : kCGColorSpaceSRGB);
+         CGBitmapInfo info = (CGBitmapInfo)(channels == 4 ? kCGImageAlphaLast : kCGImageAlphaNone);
+         if (bits == 16)
+            info |= kCGBitmapByteOrder16Little;
+         CGDataProviderRef provider = CGDataProviderCreateWithCFData((__bridge CFDataRef)data);
+         CGImageRef image = CGImageCreate(w, h, bits, bits * channels, (size_t)w * bytesPerPixel, cs, info, provider,
+                                          nullptr, false, kCGRenderingIntentDefault);
+         CGDataProviderRelease(provider);
+         CGColorSpaceRelease(cs);
+         if (image == nullptr)
+         {
+            outError = "could not build the image";
+            return false;
+         }
+         CFStringRef types[] = { CFSTR("public.tiff"), CFSTR("public.jpeg-2000"), CFSTR("public.heic") };
+         CFStringRef type = types[std::max(0, std::min(2, kind))];
+         NSURL* url = [NSURL fileURLWithPath:[NSString stringWithUTF8String:path.c_str()]];
+         CGImageDestinationRef dst = CGImageDestinationCreateWithURL((__bridge CFURLRef)url, type, 1, nullptr);
+         if (dst == nullptr)
+         {
+            CGImageRelease(image);
+            outError = "could not open the file to write";
+            return false;
+         }
+         NSDictionary* props = kind == 0
+            ? @{ (id)kCGImagePropertyTIFFDictionary : @{ (id)kCGImagePropertyTIFFCompression : @(tiffCompression),
+                                                           (id)kCGImagePropertyTIFFSoftware : @"Infinite" } }
+            : @{ (id)kCGImageDestinationLossyCompressionQuality : @(std::max(0.0f, std::min(1.0f, quality))) };
+         CGImageDestinationAddImage(dst, image, (__bridge CFDictionaryRef)props);
+         const bool ok = CGImageDestinationFinalize(dst);
+         CFRelease(dst);
+         CGImageRelease(image);
+         if (!ok)
+            outError = "the encoder refused the image";
+         return ok;
+      }
+   }
+
    bool LoadImageRGBA(const std::string& path, std::vector<unsigned char>& outPixels,
                       int& outWidth, int& outHeight, std::string& outError)
    {
@@ -1594,8 +1645,19 @@ namespace Platform
          NSSavePanel* panel = [NSSavePanel savePanel];
          [panel setTitle:video ? @"Render Animation" : @"Render Image"];
          [panel setNameFieldStringValue:[NSString stringWithUTF8String:suggestedName.c_str()]];
+         // The suggested name's extension picks the one type the save makes
+         // (the 3D View's file format); a name without one is left free.
+         const size_t dot = suggestedName.find_last_of('.');
          if (@available(macOS 11.0, *))
-            [panel setAllowedContentTypes:video ? @[ UTTypeMPEG4Movie, UTTypeQuickTimeMovie ] : @[ UTTypePNG, UTTypeJPEG ]];
+         {
+            NSArray<UTType*>* common = video ? @[ UTTypeMPEG4Movie, UTTypeQuickTimeMovie ] : @[ UTTypePNG, UTTypeJPEG ];
+            UTType* t = dot == std::string::npos ? nil
+               : [UTType typeWithFilenameExtension:[NSString stringWithUTF8String:suggestedName.substr(dot + 1).c_str()]];
+            if (t != nil && ![common containsObject:t])
+               [panel setAllowedContentTypes:@[ t ]];
+            else if (dot != std::string::npos)
+               [panel setAllowedContentTypes:common];
+         }
          if (PanelRunModal(panel) != NSModalResponseOK)
             return std::string();
          NSURL* url = [panel URL];
@@ -2920,6 +2982,7 @@ namespace Platform
       AVAudioFormat* audioFormat = nil;
       AVAudioPCMBuffer* audioScratch = nil; // reused read buffer
       double audioSampleRate = 44100.0;
+      float audioGain = 1.0f; // RecorderOptions::audioVolume
       int64_t audioFramesWritten = 0;
       // Live audio the encoder was not ready to accept yet, interleaved,
       // waiting for the next attempt. RecorderAppendAudio runs on the render
@@ -3176,10 +3239,10 @@ namespace Platform
       // 32 kHz, and 32 kHz mono, fail with "Cannot Encode Media"). The writer input
       // resamples a source rate it cannot encode. Windows does the same at
       // MediaWin.cpp's AddRecorderAudioStream.
-      NSDictionary* AacOutputSettings(double inputRate, int channels)
+      NSDictionary* AacOutputSettings(double inputRate, int channels, double wantedBitRate = 160000.0)
       {
          constexpr double kMaxRate = 48000.0;
-         constexpr double kWantedBitRate = 160000.0;
+         const double kWantedBitRate = wantedBitRate > 0.0 ? wantedBitRate : 160000.0;
          const UInt32 formatId = kAudioFormatMPEG4AAC;
          double rate = std::min(inputRate, kMaxRate);
          UInt32 size = 0;
@@ -3254,6 +3317,96 @@ namespace Platform
             AudioConverterDispose(converter);
          }
          return settings;
+      }
+
+      // The audio track's output settings for a take's options: the codec,
+      // rate and channel count asked for (0 = the source's). AVAssetWriter
+      // converts rate and channel count from the buffers it is handed, so the
+      // read side keeps the source format. Every codec here was checked to
+      // encode into both .mov and .mp4 (MP3 cannot be encoded by Core Audio).
+      NSDictionary* AudioOutputSettings(double sourceRate, int sourceChannels, const RecorderOptions& o)
+      {
+         const double rate = o.audioRate > 0 ? (double)o.audioRate : sourceRate;
+         const int ch = o.audioChannels == 1 || o.audioChannels == 2 ? o.audioChannels : sourceChannels;
+         switch (o.audioCodec)
+         {
+            case RecorderOptions::Alac:
+               return @{ AVFormatIDKey : @(kAudioFormatAppleLossless), AVSampleRateKey : @(std::min(rate, 192000.0)),
+                         AVNumberOfChannelsKey : @(ch), AVEncoderBitDepthHintKey : @16 };
+            case RecorderOptions::Pcm:
+               return @{ AVFormatIDKey : @(kAudioFormatLinearPCM), AVSampleRateKey : @(std::min(rate, 192000.0)),
+                         AVNumberOfChannelsKey : @(ch), AVLinearPCMBitDepthKey : @16,
+                         AVLinearPCMIsFloatKey : @NO, AVLinearPCMIsBigEndianKey : @NO,
+                         AVLinearPCMIsNonInterleaved : @NO };
+            case RecorderOptions::Flac:
+               return @{ AVFormatIDKey : @(kAudioFormatFLAC), AVSampleRateKey : @(std::min(rate, 192000.0)),
+                         AVNumberOfChannelsKey : @(ch) };
+            case RecorderOptions::Opus:
+            {
+               // Opus encodes at 48 kHz only.
+               NSMutableDictionary* d = [@{ AVFormatIDKey : @(kAudioFormatOpus), AVSampleRateKey : @48000,
+                                            AVNumberOfChannelsKey : @(ch) } mutableCopy];
+               if (o.audioBitrateKbps > 0)
+                  d[AVEncoderBitRateKey] = @(std::max(6, std::min(510, o.audioBitrateKbps)) * 1000);
+               return d;
+            }
+            default:
+               return AacOutputSettings(rate, ch, o.audioBitrateKbps > 0 ? o.audioBitrateKbps * 1000.0 : 160000.0);
+         }
+      }
+
+      // The video track's output settings for a take's options. Every key here
+      // was checked against AVAssetWriter on macOS 27 (an unknown key raises).
+      // The VideoToolbox keys are spelled as their string values so the app
+      // does not link VideoToolbox for three constants.
+      NSDictionary* VideoOutputSettings(int width, int height, int fps, const RecorderOptions& o, bool mp4)
+      {
+         NSDictionary* colour = @{
+            AVVideoColorPrimariesKey : AVVideoColorPrimaries_ITU_R_709_2,
+            AVVideoTransferFunctionKey : AVVideoTransferFunction_ITU_R_709_2,
+            AVVideoYCbCrMatrixKey : AVVideoYCbCrMatrix_ITU_R_709_2
+         };
+         int codec = o.codec;
+         if (codec == RecorderOptions::ProRes && mp4)
+            codec = RecorderOptions::H264; // ProRes lives in .mov only
+         if (codec == RecorderOptions::ProRes)
+         {
+            AVVideoCodecType types[] = { AVVideoCodecTypeAppleProRes422Proxy, AVVideoCodecTypeAppleProRes422LT,
+                                         AVVideoCodecTypeAppleProRes422, AVVideoCodecTypeAppleProRes422HQ,
+                                         AVVideoCodecTypeAppleProRes4444, AVVideoCodecTypeAppleProRes4444 };
+            if (@available(macOS 15.0, *))
+               types[5] = AVVideoCodecTypeAppleProRes4444XQ; // before 15, XQ falls back to 4444
+            const int i = std::max(0, std::min(5, o.proresProfile));
+            return @{ AVVideoCodecKey : types[i], AVVideoWidthKey : @(width), AVVideoHeightKey : @(height),
+                      AVVideoColorPropertiesKey : colour };
+         }
+         NSMutableDictionary* cp = [NSMutableDictionary dictionary];
+         if (codec == RecorderOptions::MotionJpeg)
+         {
+            cp[AVVideoQualityKey] = @(std::max(0.0f, std::min(1.0f, o.quality)));
+            return @{ AVVideoCodecKey : AVVideoCodecTypeJPEG, AVVideoWidthKey : @(width), AVVideoHeightKey : @(height),
+                      AVVideoColorPropertiesKey : colour, AVVideoCompressionPropertiesKey : cp };
+         }
+         const bool hevc = codec == RecorderOptions::HEVC;
+         const double bpp = hevc ? 0.20 : 0.30; // HEVC holds the same picture in about two thirds the bits
+         const double fpsOr30 = fps > 0 ? fps : 30;
+         const NSInteger autoRate = (NSInteger)std::min(80000000.0, std::max(2000000.0, (double)width * height * fpsOr30 * bpp));
+         if (o.rateMode == RecorderOptions::RateQuality)
+            cp[AVVideoQualityKey] = @(std::max(0.0f, std::min(1.0f, o.quality)));
+         else
+            cp[AVVideoAverageBitRateKey] = @(o.rateMode == RecorderOptions::RateBitrate && o.videoBitrateKbps > 0
+                                                ? (NSInteger)o.videoBitrateKbps * 1000 : autoRate);
+         if (o.maxBitrateKbps > 0)
+            cp[@"DataRateLimits"] = @[ @((NSInteger)o.maxBitrateKbps * 1000 / 8), @1 ];
+         if (o.keyInterval > 0)
+            cp[AVVideoMaxKeyFrameIntervalKey] = @(o.keyInterval);
+         cp[AVVideoAllowFrameReorderingKey] = @(o.bFrames);
+         if (o.speed == RecorderOptions::SpeedRealtime)
+            cp[@"PrioritizeEncodingSpeedOverQuality"] = @YES;
+         cp[AVVideoProfileLevelKey] = hevc ? (id)@"HEVC_Main_AutoLevel" : AVVideoProfileLevelH264HighAutoLevel;
+         return @{ AVVideoCodecKey : hevc ? AVVideoCodecTypeHEVC : AVVideoCodecTypeH264,
+                   AVVideoWidthKey : @(width), AVVideoHeightKey : @(height),
+                   AVVideoColorPropertiesKey : colour, AVVideoCompressionPropertiesKey : cp };
       }
 
       CMSampleBufferRef PCMBufferToSampleBuffer(AVAudioPCMBuffer* buffer, CMTime presentationTime)
@@ -3351,6 +3504,10 @@ namespace Platform
             if (![h->audioFile readIntoBuffer:h->audioScratch frameCount:toRead error:&err] ||
                 h->audioScratch.frameLength == 0)
                return;
+            if (h->audioGain != 1.0f && h->audioScratch.floatChannelData != nullptr)
+               for (AVAudioChannelCount c = 0; c < h->audioScratch.format.channelCount; c++)
+                  for (AVAudioFrameCount i = 0; i < h->audioScratch.frameLength; i++)
+                     h->audioScratch.floatChannelData[c][i] *= h->audioGain;
 
             CMTime pts = CMTimeMake(h->audioFramesWritten, (int32_t)h->audioSampleRate);
             CMSampleBufferRef sb = PCMBufferToSampleBuffer(h->audioScratch, pts);
@@ -3412,9 +3569,11 @@ namespace Platform
             float* right = h->audioFormat.channelCount > 1 ? h->audioScratch.floatChannelData[1] : nullptr;
             for (int i = 0; i < numFrames; i++)
             {
-               left[i] = h->audioBacklog[(size_t)i * 2 + 0];
+               const float l = h->audioBacklog[(size_t)i * 2 + 0] * h->audioGain;
+               const float r = h->audioBacklog[(size_t)i * 2 + 1] * h->audioGain;
+               left[i] = right != nullptr ? l : 0.5f * (l + r); // a mono track takes the mix, not the left side
                if (right != nullptr)
-                  right[i] = h->audioBacklog[(size_t)i * 2 + 1];
+                  right[i] = r;
             }
 
             CMTime pts = CMTimeMake(h->audioFramesWritten, (int32_t)h->audioSampleRate);
@@ -3571,7 +3730,7 @@ namespace Platform
                                  int fps, std::string& outError,
                                  const std::string& audioPath, bool loopAudio,
                                  double liveAudioSampleRate, int liveAudioChannels,
-                                 bool proRes4444)
+                                 bool proRes4444, const RecorderOptions* options)
    {
       @autoreleasepool
       {
@@ -3634,7 +3793,17 @@ namespace Platform
          const double bpp = 0.30;
          const NSInteger avgBitRate = (NSInteger)std::min(
             80000000.0, std::max(2000000.0, (double)width * height * (fps > 0 ? fps : 30) * bpp));
-         NSDictionary* videoSettings = proRes4444 ? @{
+         RecorderOptions opts = options ? *options : RecorderOptions();
+         if (proRes4444)
+         {
+            opts.codec = RecorderOptions::ProRes;
+            opts.proresProfile = 4;
+         }
+         const bool keepAlpha = opts.codec == RecorderOptions::ProRes && opts.proresProfile >= 4 &&
+                                fileType != AVFileTypeMPEG4;
+         NSDictionary* videoSettings = (options != nullptr || proRes4444)
+            ? VideoOutputSettings(width, height, fps, opts, fileType == AVFileTypeMPEG4)
+            : proRes4444 ? @{
             // 4444 keeps the alpha channel; it has no bitrate knob and takes
             // the same 709 colour tags as the H.264 path.
             AVVideoCodecKey  : AVVideoCodecTypeAppleProRes4444,
@@ -3706,9 +3875,9 @@ namespace Platform
             }
             else
             {
-               NSDictionary* audioSettings = AacOutputSettings(
+               NSDictionary* audioSettings = AudioOutputSettings(
                   audioFile.processingFormat.sampleRate,
-                  (int)std::min((unsigned int)2, audioFile.processingFormat.channelCount));
+                  (int)std::min((unsigned int)2, audioFile.processingFormat.channelCount), opts);
                audioInput = [AVAssetWriterInput assetWriterInputWithMediaType:AVMediaTypeAudio
                                                                outputSettings:audioSettings];
                audioInput.expectsMediaDataInRealTime = NO;
@@ -3730,7 +3899,7 @@ namespace Platform
          else if (liveAudioSampleRate > 0.0)
          {
             const int ch = std::max(1, std::min(2, liveAudioChannels));
-            NSDictionary* audioSettings = AacOutputSettings(liveAudioSampleRate, ch);
+            NSDictionary* audioSettings = AudioOutputSettings(liveAudioSampleRate, ch, opts);
             audioInput = [AVAssetWriterInput assetWriterInputWithMediaType:AVMediaTypeAudio
                                                             outputSettings:audioSettings];
             audioInput.expectsMediaDataInRealTime = NO;
@@ -3763,7 +3932,8 @@ namespace Platform
          h->width = width;
          h->height = height;
          h->fps = fps > 0 ? fps : 30;
-         h->keepAlpha = proRes4444;
+         h->keepAlpha = keepAlpha;
+         h->audioGain = std::max(0.0f, std::min(4.0f, opts.audioVolume));
          h->audioLoop = loopAudio;
          h->audioInput = audioInput;
          h->audioFile = audioFile;
