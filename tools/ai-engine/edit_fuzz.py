@@ -41,6 +41,10 @@ def params(r):
         if k == "type": p[k] = r.choice(TYPES)
         elif k == "key": p[k] = r.choice(KEYS)
         elif k == "params": p[k] = {r.choice(KEYS): junk(r) for _ in range(r.randint(0, 3))}
+        elif MODE == "rpc" and k in ("node", "index", "src", "dst", "id") and r.random() < 0.65:
+            p[k] = r.choice([1, 2, 3, 4, 5, "s2", "sph", "r3", "selected"])  # refs the prefix and the patch really have
+        elif MODE == "rpc" and k in ("value", "depth", "centre", "x", "y", "z") and r.random() < 0.5:
+            p[k] = r.choice([0, 0.5, 1, -1, 100, "0.5", "1 0 0"])
         else: p[k] = junk(r)
     return p
 
@@ -54,7 +58,66 @@ def call(r):
     return c
 
 
+# --rpc mode: every read and edit method the RPC takes, with outside effects left out
+# (quit, save_patch, import, settings, shortcuts, library, recent, reveal, screenshot_node, render_frame, ui, session,
+# launch_quantize, load_patch, new_patch): a fuzzer must not write files or change the owner's settings.
+RPC_METHODS = ["get_graph", "get_node_position", "get_params", "list_node_types", "list_nodes", "describe", "explain", "output_hash",
+               "audio_hash", "geometry_stats", "param_ui_state", "check", "status", "perf", "attention", "code_errors",
+               "validate_patch_text", "patch_text", "load_patch_text", "notes", "timeline", "transport", "view", "view2d", "select",
+               "selection", "fit_view", "fit_view_node", "focus", "expand_node", "auto_wire_inputs", "set_node_position",
+               "reset_param", "mod_curve", "panel", "show", "create_node", "delete_node", "set_param", "bind_mod", "unbind_mod",
+               "set_expr", "set_bypass", "spawn", "propose", "edit", "look", "place", "camera", "light"]
+V2OPS = ["layers", "fields", "look", "apply", "add", "remove", "set", "select", "move", "fill", "gradient", "effect", "style", "mask",
+         "brush", "stroke", "path", "svg", "undo", "redo", ""]
+V2KEYS = ["layer", "name", "id", "kind", "points", "pts", "color", "colour", "size", "w", "h", "x", "y", "text", "font", "opacity",
+          "blend", "tool", "tip", "radius", "hardness", "flow", "angle", "from", "to", "effect", "amount", "style", "mask",
+          "visible", "locked", "path", "d", "svg", "calls", "label", "preset", "gradient", "stops", "seed", "scale", "depth", "at"]
+PATCHTEXT = ["", "infinite-patch 1\n", "infinite-patch 1\nnode 1 Utility Output\nend\n", "infinite-patch 1\nnode 999999999 Effects Blur\n",
+             "infinite-patch 1\ncable 1 0 1\n", "infinite-patch 99\nnode", "node 1 Sources Noise\nf x nan\nend", "\u0000" * 50,
+             "infinite-patch 1\nnode 1 Utility Output\n  id a\nend\nnode 2 Utility Output\n  id a\nend\ncable 1 0 2\ncable 2 0 1\n",
+             "infinite-patch 1\nnode 1 Effects Blur\n  s code " + "x" * 60000 + "\nend\n"]
+
+
+def v2call(r):
+    p = {"op": r.choice(V2OPS)}
+    for k in r.sample(V2KEYS, r.randint(0, 7)):
+        if k in ("points", "pts", "stops"):
+            p[k] = [[junk(r), junk(r)] for _ in range(r.randint(0, 5))] if r.random() < 0.7 else junk(r)
+        elif k == "calls":
+            p[k] = [v2call(r) for _ in range(r.randint(0, 3))]
+        elif k == "text":
+            p[k] = r.choice(["hi", "", "x" * 5000, "\u202e", junk(r)])
+        elif k in ("svg", "d", "path"):
+            p[k] = r.choice(["M0 0 L10 10 Z", "M", "M0 0 C 1e308 1e308 -1e308 5 3 3", "<svg/>", "<svg><path d='M0 0'/></svg>" * 50, junk(r)])
+        else:
+            p[k] = junk(r)
+    return {"method": "view2d", "params": p}
+
+
+def rpc_call(r):
+    m = r.choice(RPC_METHODS + ["view2d"] * 12)
+    if m == "view2d":
+        return v2call(r)
+    p = params(r)
+    if m in ("validate_patch_text", "patch_text", "load_patch_text") or r.random() < 0.05:
+        p["text"] = r.choice(PATCHTEXT)
+    return {"method": m, "params": p}
+
+
+def rpc_case(r):
+    pre = []
+    if r.random() < 0.7:
+        pre.append({"method": "add", "params": {"type": "Scene 2D", "id": "s2"}})
+    if r.random() < 0.3:
+        pre += [{"method": "add", "params": {"type": "Sphere", "id": "sph"}}, {"method": "add", "params": {"type": "Render 3D", "id": "r3"}},
+                {"method": "connect", "params": {"src": "sph", "dst": "r3", "slot": 0}}]
+    calls = pre + [rpc_call(r) for _ in range(r.choice([1, 1, 2, 3, 5]))]
+    return json.dumps(calls)
+
+
 def case(r):
+    if MODE == "rpc":
+        return rpc_case(r)
     q = r.random()
     if q < 0.06: return r.choice(["", "null", "{}", "[", "[1,2]", '"x"', '[{"method":"set"', "[[]]", "\u0000", "0"])
     n = r.choice([0, 1, 1, 2, 3, 6, 25])
@@ -84,7 +147,11 @@ def last_json(text):
     return None
 
 
+MODE = "edit"
+
+
 def main():
+    global MODE
     ap = argparse.ArgumentParser()
     ap.add_argument("--bin", default=os.path.join(ROOT, "build-dev/Infinite.app/Contents/MacOS/Infinite"))
     ap.add_argument("--n", type=int, default=150)
@@ -92,11 +159,14 @@ def main():
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "edit-fuzz"))
     ap.add_argument("--patches", default="website/assets/templates/3d.inf,tests/headless/topology/g11_open_blend.inf")
     ap.add_argument("--timeout", type=int, default=45)
+    ap.add_argument("--rpc", action="store_true", help="fuzz every read/edit RPC method and view2d ops, not just the short edit verbs")
     a = ap.parse_args()
+    MODE = "rpc" if a.rpc else "edit"
     os.makedirs(a.out, exist_ok=True)
     patches = [p if os.path.isabs(p) else os.path.join(ROOT, p) for p in a.patches.split(",")]
     r = random.Random(a.seed)
     finds, t0 = [], time.time()
+    depth = {"cases": 0, "applied": 0, "calls": 0, "calls_run": 0}
     for i in range(a.n):
         patch = r.choice(patches)
         calls = case(r)
@@ -104,7 +174,16 @@ def main():
         open(cf, "w").write(calls)
         rc, so, se, secs = run(a.bin, patch, cf, of, a.timeout)
         why = None
-        j = last_json(so) if rc in (0, 3) else None
+        j = last_json(so)
+        try:
+            ncalls = len(json.loads(calls)) if calls.strip().startswith('[') else 0
+        except Exception:
+            ncalls = 0
+        depth['cases'] += 1; depth['calls'] += ncalls
+        if rc == 0: depth['applied'] += 1; depth['calls_run'] += ncalls
+        elif rc == 3 and j:
+            m = [int(x) for x in __import__('re').findall(r'batch call (\d+) failed', json.dumps(j))]
+            depth['calls_run'] += (m[0] if m else 0) if rc in (0, 3) else None
         if rc == "timeout": why = ("hang", "timeout")
         elif not isinstance(rc, int) or rc < 0 or rc >= 124: why = ("crash", f"exit {rc}")
         elif rc not in (0, 3): why = ("invariant", f"unexpected exit {rc}")
@@ -128,6 +207,7 @@ def main():
         else:
             for f in (cf, of, of + ".re"):
                 if os.path.exists(f): os.remove(f)
+    print(f"# depth: {depth['applied']}/{depth['cases']} cases applied whole; {depth['calls_run']}/{depth['calls']} calls ran before a refusal", flush=True)
     print(f"# edit_fuzz: {a.n} cases, seed {a.seed}, {len(finds)} finding(s), {time.time()-t0:.0f}s", flush=True)
     return 1 if finds else 0
 
