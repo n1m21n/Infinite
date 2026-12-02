@@ -294,7 +294,7 @@ namespace app
       }
    }
 
-   bool HandleRpcCommand(const std::string& method, const nlohmann::json& rawParams,
+   bool HandleRpcCommandUnguarded(const std::string& method, const nlohmann::json& rawParams,
                          nlohmann::json& outResult, std::string& outError)
    {
       using json = nlohmann::json;
@@ -1846,5 +1846,28 @@ namespace app
 
       outError = "unknown method '" + method + "'";
       return false;
+   }
+
+   // The one door every agent call goes through (window RPC, headless --edit, batches, the Terminal). A handler that
+   // reads a field with the wrong JSON type (value<int>() on a string, params that is an array, a calls entry that is
+   // a number) throws nlohmann::json::exception; uncaught, that aborts the whole app on one bad call from an agent.
+   // Here it becomes the same error a refused call returns, so a batch rolls back instead of the app dying.
+   bool HandleRpcCommand(const std::string& method, const nlohmann::json& params,
+                         nlohmann::json& outResult, std::string& outError)
+   {
+      try
+      {
+         return HandleRpcCommandUnguarded(method, params, outResult, outError);
+      }
+      catch (const nlohmann::json::exception& e)
+      {
+         outError = method + ": a value has the wrong type (" + e.what() + ")";
+         return false;
+      }
+      catch (const std::exception& e)
+      {
+         outError = method + ": " + e.what();
+         return false;
+      }
    }
 }

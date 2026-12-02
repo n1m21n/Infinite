@@ -669,6 +669,13 @@ printf 'infinite-patch 1\nnode 1 Source Shape\n  id shp\nend\nnode 2 Utility Out
 printf '[{"method":"disconnect","params":{"dst":"out","slot":0}}]' > "$OUT/editid.json"
 r=$("$BIN" --edit "$OUT/withid.inf" "$OUT/editid.json" "$OUT/withid_out.inf"); rc=$?
 [ "$rc" = 0 ] && [ "$(echo "$r" | json "d['ok']")" = "True" ]; check "edit: disconnect resolves authored .inf id on loaded patch" $?
+# Wrong-typed JSON from an agent is an E_EDIT refusal, never an abort (tools/ai-engine/edit_fuzz.py found 7 of 120 random cases aborting).
+for bad in '[[]]' '[{"method":"disconnect","params":2147483648}]' '[{"method":"add","params":{"type":7,"id":"inf"}}]' '[{"method":7}]' '[{"method":"set","params":{"node":"x","key":3,"value":{}}}]'; do
+   printf '%s' "$bad" > "$OUT/editwrongtype.json"
+   r=$("$BIN" --edit "$PATCH" "$OUT/editwrongtype.json" "$OUT/editwrongtype.inf" --lenient 2>/dev/null); rc=$?
+   [ "$rc" = 3 ] && [ "$(echo "$r" | json "d['errors'][0]['code']")" = "E_EDIT" ] && [ ! -e "$OUT/editwrongtype.inf" ]; check "edit: wrong-typed call $bad exits 3 with E_EDIT, no abort" $?
+   rm -f "$OUT/editwrongtype.inf"
+done
 
 # --serve: a warm session renders jobs appended to the queue after it started, then quits on "quit".
 Q="$OUT/serve_queue.txt"; : > "$Q"
