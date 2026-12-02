@@ -15,7 +15,7 @@ of this skill is to front-load the reading. `docs/WINDOWS_VERIFICATION.md` is
 the live defect ledger and Parallels protocol; this skill is how not to add
 to it.
 
-**`docs/WINDOWS_COMPATIBILITY_STANDARDS.md` is a design aspiration, not ground
+**`docs/engine/WINDOWS_COMPATIBILITY_STANDARDS.md` is a design aspiration, not ground
 truth.** It states several rules the codebase deliberately does not follow and
 cites several open bugs as if they were satisfied invariants. Where it and this
 skill disagree, this skill was checked against the tree; verify before quoting

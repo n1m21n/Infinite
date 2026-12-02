@@ -362,4 +362,4 @@ or it doesn't get written.
 | Any time | | Tell the agent decisions or user signals |
 
 Architecture diagrams (layers, threads, dataflow, the two-object node) live in
-`docs/ARCHITECTURE_FLOWS.md`, not here.
+`docs/engine/ARCHITECTURE_FLOWS.md`, not here.

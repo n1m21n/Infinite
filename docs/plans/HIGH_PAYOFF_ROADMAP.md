@@ -132,7 +132,7 @@ For context so work is not duplicated:
 
 - **User Payoff**: **Medium–High (trust & stability)** — Prevents regressions before users hit them on macOS, Windows, or Linux.
 - **Key Files**:
-  - `docs/quality/SCOREBOARD.md`, `docs/windows-vst3-status.md`
+  - `docs/quality/SCOREBOARD.md`, `docs/engine/windows-vst3-status.md`
   - `tools/bughunt/` (`code_lint.py`, `clamp_check.py`, `param_fuzz.py`, `tsan_selftests.sh`)
 - **Plan**:
   1. **Measure the 12 unmeasured P8 scoreboard metrics**: `R5` 4,000-node canvas stress (`pan`, `select`, `delete_all`), `B3` live edit-storm (`<= 16.7 ms` max work, `0` xruns — release-gated), `B7` soak (RSS growth, xruns, thermal drop), and live 10k-instance 60 fps.

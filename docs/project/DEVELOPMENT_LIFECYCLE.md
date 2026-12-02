@@ -1,7 +1,7 @@
 # How work moves through Infinite
 
-The full process lives in one place: [`.claude/skills/infinite-lifecycle/SKILL.md`](../.claude/skills/infinite-lifecycle/SKILL.md).
-This page is the short version for people. The owner's standing decisions: [`docs/DECISIONS.md`](DECISIONS.md).
+The full process lives in one place: [`.claude/skills/infinite-lifecycle/SKILL.md`](../../.claude/skills/infinite-lifecycle/SKILL.md).
+This page is the short version for people. The owner's standing decisions: [`docs/DECISIONS.md`](../DECISIONS.md).
 
 ## Three loops
 
@@ -40,4 +40,4 @@ with done checks.
 python3 tools/lifecycle/rule_audit.py --memory ~/.claude/projects/-Users-namansoni-infinte/memory
 ```
 
-Architecture diagrams: [`ARCHITECTURE_FLOWS.md`](ARCHITECTURE_FLOWS.md).
+Architecture diagrams: [`ARCHITECTURE_FLOWS.md`](../engine/ARCHITECTURE_FLOWS.md).
