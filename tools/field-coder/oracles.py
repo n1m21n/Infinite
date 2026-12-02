@@ -784,6 +784,7 @@ def verify_patch(
                 [bin_path, "--audio-summary", str(patch_path), str(audio_json), "--duration", str(audio_duration), "--isolated"]
             )
             rep_a = _last_json_line(out_a)
+            warnings.extend(rep_a.get("warnings", []))
             if rc_a == 0 and rep_a.get("ok", False):
                 audio_summary = rep_a.get("audio_summary")
                 if audio_summary is None and audio_json.exists():

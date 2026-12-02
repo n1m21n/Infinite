@@ -146,7 +146,7 @@ def live_state(start_patch: str, schema: Dict[str, dict]) -> str:
     return "\n".join(lines)
 
 
-def for_task(kind: str, prompt: str, start_patch: Optional[str] = None) -> str:
+def for_task(kind: str, prompt: str, start_patch: Optional[str] = None, include_example: bool = True) -> str:
     schema = _schema()
     parts = []
     have = []
@@ -168,6 +168,6 @@ def for_task(kind: str, prompt: str, start_patch: Optional[str] = None) -> str:
         if named:
             parts.append("Node map for this ask (`<Category> <type>` exactly as the patch writes it):\n" +
                          "\n".join(type_line(t, schema[t]) for t in named))
-    if kind in EXAMPLES:
+    if include_example and kind in EXAMPLES:
         parts.append("Example:\n" + EXAMPLES[kind])
     return "\n\n".join(parts)
