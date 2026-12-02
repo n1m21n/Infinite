@@ -9,6 +9,8 @@
 #include <cfloat>
 #include <cmath>
 #include "app/AppShared.h"
+#include "app/ui/design/UiInteract.h"
+#include "app/ui/design/UiType.h"
 
 namespace DeskParts
 {
@@ -140,11 +142,13 @@ namespace DeskParts
    }
 
    // A rotary pot: knurled skirt, domed cap, a pointer, and a value arc in `col`. Drag up or down, Shift is fine.
-   // `tag` is the caption under it. Returns true while the value changes; the caller owns the undo step.
-   inline bool Pot(const char* id, float* v, float lo, float hi, bool bipolar, float cellW, ImU32 col, const char* tag)
+   // `tag` is the caption under it. Returns true while the value changes; the caller owns the drag's undo step.
+   // With `resetTo`, a double-click returns the value there as its own undo step, named `undoLabel`.
+   inline bool Pot(const char* id, float* v, float lo, float hi, bool bipolar, float cellW, ImU32 col, const char* tag,
+                   const float* resetTo = nullptr, const char* undoLabel = nullptr)
    {
       const ImVec2 p = ImGui::GetCursorScreenPos();
-      ImGui::InvisibleButton(id, ImVec2(cellW, kPotRowH));
+      UiInteract::Hit(id, ImVec2(cellW, kPotRowH));
       const bool hovered = ImGui::IsItemHovered(), active = ImGui::IsItemActive();
       bool changed = false;
       if (active && ImGui::GetIO().MouseDelta.y != 0.0f)
@@ -153,6 +157,12 @@ namespace DeskParts
          const float nv = std::clamp(*v - ImGui::GetIO().MouseDelta.y * speed * (hi - lo), lo, hi);
          changed = nv != *v;
          *v = nv;
+      }
+      if (resetTo != nullptr && hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+      {
+         app::PushUndoCheckpoint(undoLabel != nullptr ? undoLabel : tag);
+         *v = *resetTo;
+         changed = true;
       }
       ImDrawList* dl = ImGui::GetWindowDrawList();
       const float R = kPotD * 0.5f;
@@ -183,7 +193,7 @@ namespace DeskParts
       dl->AddCircleFilled(ImVec2(c.x - tok::desk_dot_y, c.y - tok::desk_pot_gap), cr - tok::space_1, Tint(pot, tok::desk_dot_alpha), tok::desk_dot_segments_md);
       dl->AddCircle(c, cr, Lo(tok::desk_pot_lo_alpha_lg), tok::desk_pot_segments, 1.0f);
       dl->AddLine(ImVec2(c.x + cosf(ang) * tok::desk_pot_ratio, c.y + sinf(ang) * tok::desk_pot_ratio), ImVec2(c.x + cosf(ang) * (cr - tok::desk_pot_inset_sm), c.y + sinf(ang) * (cr - tok::desk_pot_inset_sm)), col, tok::desk_line_stroke_lg);
-      const float fs = ImGui::GetFontSize() * tok::desk_tag_em;
+      const float fs = UiType::Px(UiType::Size::Caption);
       const float tw = ImGui::GetFont()->CalcTextSizeA(fs, FLT_MAX, 0.0f, tag).x;
       dl->AddText(ImGui::GetFont(), fs, ImVec2(p.x + (cellW - tw) * 0.5f, p.y + kPotD + tok::space_0_75), Ink(tok::desk_pot_ink_alpha), tag);
       return changed;
@@ -213,6 +223,86 @@ namespace DeskParts
       dl->AddText(ImGui::GetFont(), nfs, ImVec2(p.x + tok::desk_scribble_row_gap, cy - nfs * 0.5f), Tint(col, app::IsThemeLight() ? tok::desk_text_alpha_sm : tok::desk_text_alpha_lg), num);
       dl->PushClipRect(ImVec2(p.x + tok::space_0_75, p.y), ImVec2(q.x - tok::space_0_75, q.y), true);
       dl->AddText(ImVec2(p.x + tok::desk_text_x, cy - ImGui::GetTextLineHeight() * 0.5f), DeskParts::Role(tok::desk_scribble_text, dim ? tok::desk_scribble_row_scribble_text_alpha : tok::desk_text_alpha), name);
+      dl->PopClipRect();
+   }
+
+   // The long-throw fader's track: where the slot sits in a strip of width w and height h, so the caller's hit area
+   // and the drawing agree. capW / capH are the cap's size.
+   struct FaderTrack
+   {
+      float slotX, top, bottom, capW, capH;
+   };
+   inline FaderTrack FaderTrackOf(ImVec2 p, float w, float h)
+   {
+      const float capW = tok::mixer_cap_w, capH = tok::mixer_cap_h;
+      return { p.x + tok::mixer_scale_w + (w - tok::mixer_scale_w - tok::mixer_meter_w - tok::space_1) * 0.5f, p.y + capH * 0.5f,
+               p.y + h - capH * 0.5f, capW, capH };
+   }
+
+   // The fader drawn: an engraved scale (n marks at 0..1 positions, `zero` the unity mark), the dark slot with a
+   // colour fill below the cap, the unity line at `unity01`, and a metal cap with grips and an index line at
+   // `cap01`. Drawing only: the caller owns the drag, the taper, the tip and the undo step.
+   inline void Fader(ImDrawList* dl, ImVec2 p, const FaderTrack& t, float cap01, float unity01, const float* marks01,
+                     const char* const* labels, int n, int zero, bool hovered, bool active, ImU32 col)
+   {
+      const float scaleW = tok::mixer_scale_w, span = t.bottom - t.top;
+      const float fs = UiType::Px(UiType::Size::Caption);
+      for (int i = 0; i < n; i++)
+      {
+         const float y = t.bottom - marks01[i] * span;
+         const bool z = i == zero;
+         dl->AddLine(ImVec2(p.x + scaleW - tok::space_1_25, y), ImVec2(p.x + scaleW - tok::space_0_25, y),
+                     Ink(z ? tok::mixer_line_shade_lg : tok::mixer_line_shade_md), tok::mixer_desk_fader_stroke);
+         const float tw = ImGui::GetFont()->CalcTextSizeA(fs, FLT_MAX, 0.0f, labels[i]).x;
+         dl->AddText(ImGui::GetFont(), fs, ImVec2(p.x + scaleW - tok::mixer_desk_fader_gap - tw, y - fs * 0.5f),
+                     Ink(z ? tok::mixer_text_shade_lg : tok::mixer_text_shade_sm), labels[i]);
+      }
+      const float x = t.slotX, capY = t.bottom - cap01 * span;
+      dl->AddRectFilled(ImVec2(x - tok::space_0_75, t.top - tok::space_1), ImVec2(x + tok::space_0_75, t.bottom + tok::space_1), Lo(tok::mixer_desk_fader_lo_alpha_lg), tok::mixer_desk_fader_radius);
+      dl->AddRect(ImVec2(x - tok::space_0_75, t.top - tok::space_1), ImVec2(x + tok::space_0_75, t.bottom + tok::space_1), Hi(tok::mixer_desk_fader_hi_alpha_xs), tok::mixer_desk_fader_radius);
+      dl->AddRectFilled(ImVec2(x - 1.0f, capY), ImVec2(x + 1.0f, t.bottom + tok::space_0_75), Tint(col, tok::mixer_fill_alpha_md, tok::mixer_fill_alpha_sm_u8), tok::radius_xs);
+      const float y0 = t.bottom - unity01 * span;
+      dl->AddLine(ImVec2(x - tok::space_1_5, y0), ImVec2(x + tok::space_1_5, y0), Ink(tok::mixer_line_shade_sm), tok::mixer_desk_fader_stroke);
+      const ImVec2 a(x - t.capW * 0.5f, capY - t.capH * 0.5f), b(x + t.capW * 0.5f, capY + t.capH * 0.5f);
+      dl->AddRectFilled(ImVec2(a.x, a.y + tok::mixer_fill_y), ImVec2(b.x, b.y + tok::mixer_fill_y), Lo(tok::mixer_desk_fader_lo_alpha_sm), tok::mixer_desk_fader_radius);
+      const ImU32 metal = tok::U32(tok::desk_metal), capTop = Tint(metal, active ? tok::mixer_metal_alpha_lg : hovered ? tok::mixer_metal_alpha_sm : 1.0f);
+      dl->AddRectFilledMultiColor(a, b, capTop, capTop, Tint(metal, tok::mixer_fill_alpha_sm), Tint(metal, tok::mixer_fill_alpha_sm));
+      dl->AddRect(a, b, Lo(tok::mixer_desk_fader_lo_alpha_md), tok::mixer_desk_fader_radius, 0, tok::mixer_desk_fader_stroke);
+      dl->AddLine(ImVec2(a.x + tok::mixer_line_x, a.y + tok::mixer_line_x), ImVec2(b.x - tok::mixer_line_x, a.y + tok::mixer_line_x), Hi(tok::mixer_desk_fader_hi_alpha_md), tok::mixer_desk_fader_stroke);
+      for (int i = -2; i <= 2; i++) // grip ridges
+      {
+         if (i == 0)
+            continue;
+         const float gy = capY + (float)i * 3.0f;
+         dl->AddLine(ImVec2(a.x + tok::space_0_75, gy), ImVec2(b.x - tok::space_0_75, gy), Lo(tok::mixer_desk_fader_lo_alpha_xs), tok::mixer_desk_fader_stroke);
+         dl->AddLine(ImVec2(a.x + tok::space_0_75, gy + tok::space_0_25), ImVec2(b.x - tok::space_0_75, gy + tok::space_0_25), Hi(tok::mixer_desk_fader_hi_alpha_sm), tok::mixer_desk_fader_stroke);
+      }
+      dl->AddLine(ImVec2(a.x + tok::space_0_5, capY), ImVec2(b.x - tok::space_0_5, capY), Hi(tok::mixer_desk_fader_hi_alpha_lg), tok::mixer_line_stroke_md);
+   }
+
+   // The scribble strip, vertical: dark glass under a colour lip. Back goes first (the caller's hit area and rename
+   // field sit on it), Front after: the hover edge, the number top left (0 hides it) and the name centred.
+   inline void ScribbleBack(ImDrawList* dl, ImVec2 p, ImVec2 q, ImU32 col)
+   {
+      dl->AddRectFilled(p, q, DeskParts::Role(tok::desk_scribble_bg), tok::mixer_scribble_radius);
+      dl->AddRectFilled(ImVec2(p.x + 1, p.y + 1), ImVec2(q.x - 1, p.y + tok::space_1_25), Tint(col, tok::mixer_fill_alpha_lg, tok::mixer_fill_alpha_lg_u8), tok::mixer_fill_radius, ImDrawFlags_RoundCornersTop);
+      dl->AddRect(p, q, Ink(tok::mixer_outline_shade_sm), tok::mixer_scribble_radius);
+   }
+   inline void ScribbleFront(ImDrawList* dl, ImVec2 p, ImVec2 q, const char* name, int number, ImU32 col, bool dim, bool hovered)
+   {
+      if (hovered)
+         dl->AddRect(p, q, Ink(tok::mixer_outline_shade_lg), tok::mixer_scribble_radius);
+      if (number > 0)
+      {
+         char num[16];
+         snprintf(num, sizeof(num), "%d", number);
+         dl->AddText(ImGui::GetFont(), UiType::Px(UiType::Size::Caption), ImVec2(p.x + tok::space_1, p.y + tok::mixer_scribble_gap),
+                     Tint(col, app::IsThemeLight() ? tok::mixer_text_alpha_sm : tok::mixer_text_alpha_lg), num);
+      }
+      const float w = q.x - p.x;
+      const float tx = p.x + std::max(4.0f, (w - ImGui::CalcTextSize(name).x) * 0.5f);
+      dl->PushClipRect(ImVec2(p.x + tok::space_0_75, p.y), ImVec2(q.x - tok::space_0_75, q.y), true);
+      dl->AddText(ImVec2(tx, p.y + tok::mixer_text_y), DeskParts::Role(tok::desk_scribble_text, dim ? tok::mixer_text_alpha_sm_u8 : tok::mixer_text_alpha_lg_u8), name);
       dl->PopClipRect();
    }
 

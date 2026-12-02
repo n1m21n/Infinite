@@ -24,6 +24,7 @@
 #include "app/ui/design/components/PagePicker.h"
 #include "app/ui/design/components/PanelFrame.h"
 #include "app/ui/design/UiScope.h"
+#include "app/ui/design/components/Surface.h"
 #include "core/Modulation.h"
 #include "core/Patch.h"
 #include "core/field/FieldBoxGraph.h"
@@ -879,7 +880,7 @@ namespace
       {
          float v = (float)b.numberValue;
          ImGui::SetNextItemWidth(tok::field_patcher_w_sm);
-         if (ImGui::DragFloat("##num", &v, params::field_patcher::num_speed, 0.0f, 0.0f, UiFmt::Spec::G3))
+         if (FieldWell::Drag<float>("##num", &v, params::field_patcher::num_speed, 0.0f, 0.0f, UiFmt::Spec::G3))
          {
             b.numberValue = v;
             char buf[32];
@@ -894,7 +895,7 @@ namespace
          Field::ParamEntry* e = h.params != nullptr ? h.params->Find(b.varName) : nullptr;
          float v = e != nullptr ? e->value : (float)b.numberValue;
          ImGui::SetNextItemWidth(tok::field_patcher_w_md);
-         if (ImGui::SliderFloat("##knob", &v, (float)b.minVal, (float)b.maxVal, UiFmt::Spec::G3))
+         if (FieldWell::Slider<float>("##knob", &v, (float)b.minVal, (float)b.maxVal, UiFmt::Spec::G3))
          {
             if (e != nullptr)
                e->value = v; // live: the param moves without a recompile
@@ -1395,11 +1396,11 @@ namespace
                FieldWell::InputText(T("name"), &b->varName);
                edited |= ImGui::IsItemDeactivatedAfterEdit();
                float lo = (float)b->minVal, hi = (float)b->maxVal, d = (float)b->numberValue;
-               ImGui::DragFloat(T("default"), &d, params::field_patcher::default_speed);
+               FieldWell::Drag<float>(T("default"), &d, params::field_patcher::default_speed);
                edited |= ImGui::IsItemDeactivatedAfterEdit();
-               ImGui::DragFloat(T("min"), &lo, params::field_patcher::lo_speed);
+               FieldWell::Drag<float>(T("min"), &lo, params::field_patcher::lo_speed);
                edited |= ImGui::IsItemDeactivatedAfterEdit();
-               ImGui::DragFloat(T("max"), &hi, params::field_patcher::hi_speed);
+               FieldWell::Drag<float>(T("max"), &hi, params::field_patcher::hi_speed);
                edited |= ImGui::IsItemDeactivatedAfterEdit();
                b->numberValue = d;
                b->minVal = lo;
@@ -1416,7 +1417,7 @@ namespace
             else if (b->specId == "number")
             {
                float v = (float)b->numberValue;
-               ImGui::DragFloat(T("value"), &v, params::field_patcher::value_speed);
+               FieldWell::Drag<float>(T("value"), &v, params::field_patcher::value_speed);
                if (ImGui::IsItemEdited())
                {
                   b->numberValue = v;
@@ -1731,7 +1732,7 @@ namespace
          bg = ImGui::GetColorU32(ed::GetStyle().Colors[ed::StyleColor_Bg]);
          ed::SetCurrentEditor(prev);
       }
-      ImGui::GetWindowDrawList()->AddRectFilled(mn, mx, bg, tok::radius_container);
+      Surface::Bar(ImGui::GetWindowDrawList(), mn, mx, bg, tok::radius_container);
       UiInteract::Hit("##fpEmptyCanvas", ImVec2(mx.x - mn.x, mx.y - mn.y));
       if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
          AddScratch("", "");

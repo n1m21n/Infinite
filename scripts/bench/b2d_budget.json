@@ -1,0 +1,7 @@
+{
+  "_doc": "Budgets for scripts/bench/b2d_gate.py (the B2D 2D heavy-document bench). Memory is gated everywhere; timings only off CI. Baseline 2026-11-29, M-series Mac, 2048x2048,10: gpu 255 MB, growth 225 MB, recook 6 ms, first cook 54 ms, load 52 ms.",
+  "spec": "2048x2048,10",
+  "gpu_cooked_mb": 300,
+  "footprint_growth_mb": 700,
+  "timings_ms": { "first_cook": 250, "recook": 25, "undo": 25, "load": 250 }
+}

@@ -48,12 +48,12 @@ namespace app
       const bool ready = n->IsReady();
       const bool editorOpen = n->EditorIsOpen();
       if (!ready)
-         ImGui::BeginDisabled();
+         Ui::BeginDisabled();
       // "open" / "close", not a glyph - see the note above about the font.
       if (ActionButton::Draw(editorOpen ? "close" : "open", ImVec2(tok::audio_node_close_x, 0)))
          n->ToggleEditor();
       if (!ready)
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
       if (ImGui::IsItemHovered())
          SetAudioReadout("editor", editorOpen ? "open" : "closed");
 
@@ -68,11 +68,11 @@ namespace app
       Ui::SameRow();
       bool configuring = n->Configuring();
       if (!ready)
-         ImGui::BeginDisabled();
+         Ui::BeginDisabled();
       if (AudioToggleButton("configure", &configuring, 84.0f))
          n->SetConfiguring(configuring);
       if (!ready)
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
       if (ImGui::IsItemHovered())
          SetAudioReadout("configure", configuring ? "touch a control in the plugin" : "off");
 
@@ -190,9 +190,9 @@ namespace app
             sUnassigned = 0.0f;
             char label[32];
             snprintf(label, sizeof(label), "unassigned##map%d", i);
-            ImGui::BeginDisabled();
+            Ui::BeginDisabled();
             ModSlider(label, &sUnassigned, 0.0f, 1.0f, "%.0f", cellW, /*audioStyle=*/true);
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
          }
       }
 
@@ -261,7 +261,7 @@ namespace app
       // Format selector: WAV | FLAC | MP3
       if (canRecord)
       {
-      ImGui::BeginDisabled(recording);
+      Ui::BeginDisabled(recording);
       const float fmtBtnW = (AudioFullWidth() - ImGui::GetStyle().ItemSpacing.x * tok::audio_node_out_body_ratio) / tok::audio_node_fmt_btn_w_ratio;
       const char* fmtNames[] = { "WAV", "FLAC", "MP3" };
       for (int i = 0; i < 3; i++)
@@ -279,7 +279,7 @@ namespace app
          if (i < 2)
             Ui::SameRow();
       }
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       Ui::Spacer(Ui::Space::S0_5);
       }
 
@@ -309,7 +309,7 @@ namespace app
       if (canRecord)
       {
       const float btnW = (AudioFullWidth() - ImGui::GetStyle().ItemSpacing.x) / tok::audio_node_btn_w_ratio;
-      ImGui::BeginDisabled(!recording && !audioOn);
+      Ui::BeginDisabled(!recording && !audioOn);
       if (ActionButton::Draw(recording ? "Stop##audioOutRec" : "Record##audioOutRec", ImVec2(btnW, 0), (recording) ? ActionButton::Kind::Record : ActionButton::Kind::Plain))
       {
          if (recording)
@@ -325,10 +325,10 @@ namespace app
       }
       if (!recording && !audioOn && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
          Tip::Show("press Start Audio in the toolbar first");
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       Ui::SameRow();
 
-      ImGui::BeginDisabled(recording);
+      Ui::BeginDisabled(recording);
       if (ActionButton::Draw("Choose...##audioOutChoose", ImVec2(btnW, 0)))
       {
          const std::string chosen = Platform::OpenFolderDialog("Choose recording folder", RecordingDirFor(n));
@@ -338,7 +338,7 @@ namespace app
             gPatchDirty = true;
          }
       }
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
 
       const std::string destLabel = n->recordDirectory.empty() ? std::string("~/Desktop") : n->recordDirectory;
       ImGui::TextColored(tok::RoleV4(tok::col::text_secondary), "%s", destLabel.c_str());
@@ -386,7 +386,7 @@ namespace app
       const float third = (AudioFullWidth() - ImGui::GetStyle().ItemSpacing.x * tok::audio_node_spatial_export_panel_ratio) / tok::audio_node_third_ratio;
       if (canRecord)
       {
-      ImGui::BeginDisabled(recording);
+      Ui::BeginDisabled(recording);
       const char* fmtNames[] = { "WAV", "FLAC" };
       for (int i = 0; i < 2; i++)
       {
@@ -414,7 +414,7 @@ namespace app
          PopSelectedButtonColors();
       if (ImGui::IsItemHovered())
          SetAudioReadout("depth", n->bit24 ? "24-bit file" : "16-bit file");
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       }
 
       const bool wasLive = n->live;
@@ -449,7 +449,7 @@ namespace app
       if (!canRecord)
          return;
       const float btnW = half;
-      ImGui::BeginDisabled(!recording && !audioOn);
+      Ui::BeginDisabled(!recording && !audioOn);
       if (ActionButton::Draw(recording ? "Stop##spatialRec" : "Record##spatialRec", ImVec2(btnW, 0), (recording) ? ActionButton::Kind::Record : ActionButton::Kind::Plain))
       {
          if (recording)
@@ -461,9 +461,9 @@ namespace app
             n->StartRecording(dir + "/" + DefaultRecordingFileName(dir, ext));
          }
       }
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       Ui::SameRow();
-      ImGui::BeginDisabled(recording);
+      Ui::BeginDisabled(recording);
       if (ActionButton::Draw("Choose...##spatialChoose", ImVec2(btnW, 0)))
       {
          const std::string chosen = Platform::OpenFolderDialog("Choose recording folder",
@@ -474,7 +474,7 @@ namespace app
             gPatchDirty = true;
          }
       }
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       if (recording)
          ImGui::TextColored(tok::RoleV4(tok::col::text_secondary), "REC %s  %s  (head facing front)",
                             UiFmt::Sec(n->ElapsedSeconds()).c, UiFmt::KB((double)n->FileSizeBytes() / 1024.0).c);  // ui-audit-ok: bytes (dB / bytes unit maths inside a formatter)
@@ -585,9 +585,9 @@ namespace app
          // Row 4: pw, voices, spread, fm
          AudioKnobRow row(tok::audio_node_analog_body_audio_knob_row_layout);
          Ui::DrawKnobs(row, n, kAnalogBodyRows2);
-         ImGui::BeginDisabled((n->voices < 1.5f) && !gParamRegisterOnly);
+         Ui::BeginDisabled((n->voices < 1.5f) && !gParamRegisterOnly);
          Ui::DrawKnob(row, n, AnalogBodyRow::Knob<&AnalogNode::spread>("spread", 0.0f, 1.0f).Fmt("%.2f"));
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          Ui::DrawKnob(row, n, AnalogBodyRow::Knob<&AnalogNode::fm>("fm", 0.0f, 1.0f).Fmt("%.2f").Size(kKnobLarge));
          row.End();
       }
@@ -609,9 +609,9 @@ namespace app
          row.DropdownKnob("analogFlt", filterNames, n->filterType,
                           [n](int i) { PushUndoCheckpoint(); n->filterType = i; },
                           "filter", &n->cutoff, params::Analog::cutoff_lo, params::Analog::cutoff_hi, "%.0f Hz", filterOff, kKnobLarge, true);
-         ImGui::BeginDisabled((filterOff) && !gParamRegisterOnly);
+         Ui::BeginDisabled((filterOff) && !gParamRegisterOnly);
          Ui::DrawKnob(row, n, AnalogBodyRow::Knob<&AnalogNode::resonance>("reso", 0.0f, 1.0f).Fmt("%.2f").Size(kKnobLarge));
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          Ui::DrawKnobs(row, n, kAnalogBodyRows4);
          row.End();
       }
@@ -633,10 +633,10 @@ namespace app
       {
          AudioKnobRow row(tok::audio_node_analog_body_audio_knob_row_layout);
          if (noteDriven)
-            ImGui::BeginDisabled();
+            Ui::BeginDisabled();
          Ui::DrawKnob(row, n, AnalogBodyRow::Knob<&AnalogNode::freq>("freq", params::Analog::freq_lo, params::Analog::freq_hi).Fmt("%.0f Hz").Size(kKnobLarge));
          if (noteDriven)
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
          Ui::DrawKnob(row, n, AnalogBodyRow::Knob<&AnalogNode::volume>("volume", 0.0f, 1.0f).Fmt("%.2f").Size(kKnobLarge));
          row.Knob("glide", &n->glide, params::Analog::glide_lo, params::Analog::glide_hi, "%.2f s", kKnobSmall, false, false, AudioWidgetStyle::KnobSkewGlide150);
          Ui::DrawKnob(row, n, AnalogBodyRow::Knob<&AnalogNode::pitchBend>("bend", params::Analog::pitch_bend_lo, params::Analog::pitch_bend_hi).Fmt("%+.2f st"));

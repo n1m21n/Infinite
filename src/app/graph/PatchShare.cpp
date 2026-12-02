@@ -1,4 +1,5 @@
 // Share patch: File > Share Patch... writes one .infshare file (see core/ShareBundle.h).
+#include "app/ui/design/components/FieldWell.h"
 #include "app/AppShared.h"
 
 #include <atomic>
@@ -222,11 +223,11 @@ namespace app
       {
          ImGui::TextDisabled("%s", T("Share patch as:"));
          ImGui::SetNextItemWidth(tok::patch_share_field_w);
-         ImGui::InputText("##sharename", gSharePatch.nameBuf, sizeof(gSharePatch.nameBuf));
+         FieldWell::InputText("##sharename", gSharePatch.nameBuf, sizeof(gSharePatch.nameBuf));
          ImGui::SetNextItemWidth(tok::patch_share_field_w);
-         ImGui::InputTextWithHint("##shareauthor", T("Author (optional)"), gSharePatch.authorBuf, sizeof(gSharePatch.authorBuf));
+         FieldWell::InputTextWithHint("##shareauthor", T("Author (optional)"), gSharePatch.authorBuf, sizeof(gSharePatch.authorBuf));
          ImGui::SetNextItemWidth(tok::patch_share_field_w);
-         ImGui::InputTextWithHint("##sharedesc", T("One line about it (optional)"), gSharePatch.descBuf, sizeof(gSharePatch.descBuf));
+         FieldWell::InputTextWithHint("##sharedesc", T("One line about it (optional)"), gSharePatch.descBuf, sizeof(gSharePatch.descBuf));
          ImGui::TextDisabled("%s", T("File paths are removed; media is not included."));
          if (ChipButton::Draw(L("Choose folder and share##sharepatchgo"), true, ImGui::GetFrameHeight()) && gSharePatch.nameBuf[0] != '\0')
          {

@@ -129,12 +129,14 @@ namespace app
                     (int)(n->color[1] * tok::preview_border_col_shade_lg + tok::preview_border_col_shade_sm),
                     (int)(n->color[2] * tok::preview_border_col_shade_lg + tok::preview_border_col_shade_sm), tok::preview_border_col_alpha);
 
+      // ui-content-begin: node preview: the user's comment text
       dl->AddRectFilled(origin, br, bgCol, tok::preview_comment_radius);
       // Header accent bar (Apple Notes / sticky card feel)
       dl->AddRectFilled(origin, ImVec2(br.x, origin.y + tok::space_1),
                         IM_COL32((int)(n->color[0] * tok::preview_comment_ratio), (int)(n->color[1] * tok::preview_comment_ratio),
                                  (int)(n->color[2] * tok::preview_comment_ratio), tok::preview_fill_alpha_lg), tok::preview_comment_radius, ImDrawFlags_RoundCornersTop);
       dl->AddRect(origin, br, borderCol, tok::preview_comment_radius, 0, tok::preview_comment_stroke);
+      // ui-content-end
 
       const ImU32 textCol = isLight
          ? tok::Base(tok::col::surface_lo)
@@ -151,16 +153,20 @@ namespace app
       }
       else if (n->text.empty())
       {
+         // ui-content-begin: node preview: the user's comment text
          dl->AddText(ImGui::GetFont(), drawFontSize,
                      ImVec2(origin.x + tok::space_2, origin.y + tok::space_2),
                      isLight ? tok::Base(tok::col::edge_mid) : tok::Base(tok::col::text_secondary),
                      "double-click or type to write", nullptr, w - tok::space_4);
+         // ui-content-end
       }
       else
       {
+         // ui-content-begin: node preview: the user's comment text
          dl->AddText(ImGui::GetFont(), drawFontSize,
                      ImVec2(origin.x + tok::space_2, origin.y + tok::space_2), textCol,
                      n->text.c_str(), nullptr, w - tok::space_4);
+         // ui-content-end
       }
 
       // Draw bottom-right resize grip indicator (3 diagonal grip lines)
@@ -170,7 +176,9 @@ namespace app
       for (int i = 0; i < 3; i++)
       {
          const float offset = tok::space_1 + (float)i * 4.0f;
+         // ui-content-begin: node preview: the user's comment text
          dl->AddLine(ImVec2(br.x - offset, br.y - tok::space_0_75), ImVec2(br.x - tok::space_0_75, br.y - offset), gripCol, tok::preview_comment_stroke);
+         // ui-content-end
       }
       dl->PopClipRect();
 
@@ -489,9 +497,7 @@ namespace app
       if (ImGui::IsItemHovered())
          HelpTip("%s", n->on ? T("Turn the group off: its nodes stop cooking and go silent") : T("Turn the group on"));
       FormParts::Inline();
-      if (ImGui::ColorButton("##groupcolor", ImVec4(n->color[0], n->color[1], n->color[2], 1.0f),
-                             ImGuiColorEditFlags_NoTooltip | ImGuiColorEditFlags_NoBorder,
-                             ImVec2(tok::preview_group_node_color_button_w, tok::preview_group_node_color_button_h)))
+      if (ColourChip::Draw("##groupcolor", n->color, ImVec2(tok::preview_group_node_color_button_w, tok::preview_group_node_color_button_h)))
       {
          PushUndoCheckpoint();
          gColor.target = n->color;
@@ -501,12 +507,10 @@ namespace app
       }
       Ui::SameRow();
       if (isLight)
-         ImGui::PushStyleColor(ImGuiCol_Text,
-                               ImVec4(n->color[0] * tok::preview_group_node_y_lg, n->color[1] * tok::preview_group_node_y_lg,
+         Ui::PushTextTone(ImVec4(n->color[0] * tok::preview_group_node_y_lg, n->color[1] * tok::preview_group_node_y_lg,
                                       n->color[2] * tok::preview_group_node_y_lg, 1.0f));
       else
-         ImGui::PushStyleColor(ImGuiCol_Text,
-                               ImVec4(n->color[0] * tok::preview_group_node_y_sm + tok::preview_group_node_y_md, n->color[1] * tok::preview_group_node_y_sm + tok::preview_group_node_y_md,
+         Ui::PushTextTone(ImVec4(n->color[0] * tok::preview_group_node_y_sm + tok::preview_group_node_y_md, n->color[1] * tok::preview_group_node_y_sm + tok::preview_group_node_y_md,
                                       n->color[2] * tok::preview_group_node_y_sm + tok::preview_group_node_y_md, 1.0f));
       if (n->renaming)
       {

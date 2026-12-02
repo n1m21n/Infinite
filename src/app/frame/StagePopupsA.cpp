@@ -1,4 +1,5 @@
 // Split out of main(): see docs/plans/main-split/README.md (Block C)
+#include "app/ui/design/components/FieldWell.h"
 #include "app/ui/design/components/MenuParts.h"
 #include "app/ui/design/UiFmt.h"
 #include "app/ui/design/UiInteract.h"
@@ -7,6 +8,7 @@
 #include "app/ui/design/Keymap.h"
 #include "app/frame/FrameCtx.h"
 #include "app/panels/FieldPatcherPanel.h"
+#include "app/ui/design/components/Surface.h"
 #include "core/CliSetup.h"
 #include "nodes/AudioNodes.h"
 #include "nodes/DrumSequencerNode.h"
@@ -573,7 +575,7 @@ void DrawPopupsA(FrameCtx& fc)
                }
                char buf[64];
                snprintf(buf, sizeof(buf), "%s", gModRangeTypedText.c_str());
-               const bool entered = ImGui::InputText(typedId, buf, sizeof(buf),
+               const bool entered = FieldWell::InputText(typedId, buf, sizeof(buf),
                                                       ImGuiInputTextFlags_EnterReturnsTrue);
                gModRangeTypedText = buf;
                // Same race BeginTypedEditFromCurrent's comment describes:
@@ -617,7 +619,7 @@ void DrawPopupsA(FrameCtx& fc)
             else
             {
                ImGui::SetNextItemWidth(width);
-               rangeChanged |= ImGui::DragFloat(dragId, &v, step, minV, maxV, dragFmt);
+               rangeChanged |= FieldWell::Drag<float>(dragId, &v, step, minV, maxV, dragFmt);
                if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
                {
                   char seed[64];
@@ -915,7 +917,7 @@ void DrawPopupsA(FrameCtx& fc)
          const ImVec2 mp = ImGui::GetMousePos();
          const std::string dragDisplayName = (gSampleDragKind == LibraryDragKind::FieldPreset)
             ? gFieldDragPresetName : gSampleDragName;
-         ImGui::GetForegroundDrawList()->AddText(ImVec2(mp.x + tok::space_3_5, mp.y + tok::space_3_5),
+         Surface::Text(ImGui::GetForegroundDrawList(), ImVec2(mp.x + tok::space_3_5, mp.y + tok::space_3_5),
                                                   tok::Role(tok::col::edge_hi), dragDisplayName.c_str());
 
          if (ImGui::IsMouseReleased(ImGuiMouseButton_Left))

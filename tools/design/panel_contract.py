@@ -22,7 +22,7 @@ SPEC = [
     ("Performance", ["PerfPanel.cpp"], "gPerfMatrixFocused", True, []),
     ("Field Patcher", ["FieldPatcherPanel.cpp"], "gFieldPatcherClaimedKeys", False, []),
     ("Sample Studio", ["SampleStudioPanel.cpp"], "gSampleStudioClaimedKeys", False, []),
-    ("2D View", ["View2DPanel.cpp"], "gView2DClaimedKeys", False, []),
+    ("2D View", sorted(f.name for f in PANELS.glob("View2D*.cpp")), "gView2DClaimedKeys", False, []),
     ("3D View", ["View3DPanel.cpp"], "gView3DClaimedKeys", False, []),
 ]
 # 10: one top-bar word per action, the same on every panel (Audio, Render, Pop Out), never a sentence

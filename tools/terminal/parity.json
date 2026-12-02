@@ -456,7 +456,7 @@
   "panels/SettingsWindow.cpp:Playhead": "plugin mode only, where the Terminal is hidden; picks whether the DAW or Infinite owns tempo, playhead and loop",
   "panels/SettingsWindow.cpp:Loop": "plugin mode only, where the Terminal is hidden; picks whether the DAW or Infinite owns tempo, playhead and loop",
   "panels/ArrangePanel.cpp:Blade": "a mouse tool mode (the B key picks it), not a command: it changes how the next drag cuts",
-  "panels/View2DPanel.cpp:Add font...": "opens the operating system file dialog to pick a font file; a file chooser is for a person",
+  "panels/View2DInternal.h:Add font...": "opens the operating system file dialog to pick a font file; a file chooser is for a person",
   "panels/PianoRollPanel.cpp:Blade": "mouse tool mode; verbs name notes by id"
  }
 }

@@ -22,7 +22,9 @@ namespace
 
    void Rect(ImDrawList* dl, float x0, float y0, float x1, float y1, ImU32 c)
    {
+      // ui-content-begin: terminal: box-drawing glyphs
       dl->AddRectFilled(ImVec2(x0, y0), ImVec2(x1, y1), c);
+      // ui-content-end
    }
 
    void Box(ImDrawList* dl, int index, float x, float y, float w, float h, ImU32 c)
@@ -51,8 +53,10 @@ namespace
       }
       if (index >= 0x71 && index <= 0x73)
       {
+         // ui-content-begin: terminal box-drawing glyphs (cell content the shell printed, not chrome)
          if (index != 0x71) dl->AddLine(ImVec2(x, y), ImVec2(x1, y1), c, light);
          if (index != 0x72) dl->AddLine(ImVec2(x1, y), ImVec2(x, y1), c, light);
+         // ui-content-end
          return;
       }
       const auto thick = [&](int weight) { return weight == 2 ? heavy : light; };

@@ -26,6 +26,7 @@
 #include "app/ui/design/UiFmt.h"
 #include "app/ui/design/UiScope.h"
 #include "app/ui/design/components/FormParts.h"
+#include "app/ui/design/components/Surface.h"
 
 namespace app
 {
@@ -196,10 +197,10 @@ void DrawMenuBar(FrameCtx& fc)
       // put an 8px band of shell background around and between them - the same
       // "bar between the viewports" the ItemSpacing gaps were producing, at
       // the window edges and under the menu bar.
-      ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+      Ui::PushWindowPad(ImVec2(0.0f, 0.0f));
       // The bar is tok::bar_h tall: ImGui sizes it from FramePadding.y at Begin.
       const float barPadY = (tok::bar_h - ImGui::GetFontSize()) * 0.5f;
-      ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(ImGui::GetStyle().FramePadding.x, barPadY));
+      Ui::PushFramePad(ImVec2(ImGui::GetStyle().FramePadding.x, barPadY));
       // A 2D or 3D View on Fill takes the whole window, top bar included (Blender's Fullscreen Area, Photoshop's
       // full screen mode); its own Fill icon brings the bar back.
       const bool viewFills = (gView2DOpen && gView2DDock == 4) || (gView3DOpen && gView3DDock == 4);
@@ -212,7 +213,7 @@ void DrawMenuBar(FrameCtx& fc)
 
       // BeginMenuBar aligns text to FramePadding.y, so the bar's padding is what
       // centres the File/Edit/Menu labels; popped at once so no menu popup inherits it.
-      ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(ImGui::GetStyle().FramePadding.x, barPadY));
+      Ui::PushFramePad(ImVec2(ImGui::GetStyle().FramePadding.x, barPadY));
       const bool menuBarOpen = ImGui::BeginMenuBar();
       ImGui::PopStyleVar();
       if (menuBarOpen)
@@ -676,7 +677,7 @@ void DrawMenuBar(FrameCtx& fc)
             const float mid = (menuGroupY0 + menuGroupY1) * 0.5f;
             if (sMenuMidYPtr != nullptr)
                *sMenuMidYPtr = mid;
-            menuDl->AddRectFilled(ImVec2(menuGroupP.x - tok::space_0_5, mid - tok::control_h * 0.5f), ImVec2(menuGroupMaxX + tok::space_0_5, mid + tok::control_h * 0.5f),
+            Surface::Bar(menuDl, ImVec2(menuGroupP.x - tok::space_0_5, mid - tok::control_h * 0.5f), ImVec2(menuGroupMaxX + tok::space_0_5, mid + tok::control_h * 0.5f),
                ImGui::GetColorU32(ImVec4(tx.x, tx.y, tx.z, tok::stage_menu_bar_y_sm)), tok::radius_control);
          }
          menuDl->ChannelsMerge();
@@ -691,11 +692,11 @@ void DrawMenuBar(FrameCtx& fc)
          ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0, 0, 0, 0));
          ImGui::PushStyleColor(ImGuiCol_ButtonHovered, tok::RoleV4(tok::col::ink_white, tok::stage_menu_bar_frame_bg_hovered_alpha));
          ImGui::PushStyleColor(ImGuiCol_ButtonActive, tok::RoleV4(tok::col::ink_white, tok::stage_menu_bar_frame_bg_active_alpha));
-         ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
+         Ui::PushFrameBorder(0.0f);
          ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, tok::radius_control);
          // 24 pt controls (tok::control_h) on one centre line; the cursor Y below pins them in the bar.
-         ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(tok::space_2, (tok::control_h - ImGui::GetFontSize()) * 0.5f));
-         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(tok::space_1, tok::space_1));
+         Ui::PushFramePad(ImVec2(tok::space_2, (tok::control_h - ImGui::GetFontSize()) * 0.5f));
+         Ui::PushItemGap(ImVec2(tok::space_1, tok::space_1));
 
          // Right-edge items are placed at an absolute x on the bar's line.
          auto TopBarPlaceAt = [](float x) { FormParts::Inline(x); };
@@ -978,7 +979,7 @@ void DrawMenuBar(FrameCtx& fc)
                }
                const float textW = ImGui::CalcTextSize(sFieldText).x;
                const float padX = std::max(tok::stage_menu_bar_pad_x_min, std::floor((fieldW - textW) * 0.5f));
-               ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(padX, std::max(0.0f, std::floor((fieldH - ImGui::GetFontSize()) * 0.5f))));
+               Ui::PushFramePad(ImVec2(padX, std::max(0.0f, std::floor((fieldH - ImGui::GetFontSize()) * 0.5f))));
                FieldWell::PushTypedEditStyle();
                const bool entered = FieldWell::InputText(id, sFieldText, sizeof(sFieldText),
                                                          ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_AutoSelectAll);
@@ -1261,7 +1262,7 @@ void DrawMenuBar(FrameCtx& fc)
                const ImVec2 c((mn.x + mx.x) * 0.5f, (mn.y + mx.y) * 0.5f);
                ImDrawList* dl = ImGui::GetWindowDrawList();
                const ImVec4 ac = ImGui::GetStyleColorVec4(ImGuiCol_CheckMark);
-               dl->AddRectFilled(mn, mx, ImGui::GetColorU32(ImVec4(ac.x, ac.y, ac.z, hov ? tok::stage_menu_bar_y_lg : tok::stage_menu_bar_y_md)), tok::radius_control);
+               Surface::Bar(dl, mn, mx, ImGui::GetColorU32(ImVec4(ac.x, ac.y, ac.z, hov ? tok::stage_menu_bar_y_lg : tok::stage_menu_bar_y_md)), tok::radius_control);
                const ImU32 fg = ImGui::GetColorU32(ac);
                glyph::Draw(dl, c, tok::icon_lg, fg, IconsInfinite::Download);
                StatusDot::OnLastItem(StatusDot::State::Error);
@@ -1375,8 +1376,8 @@ void DrawMenuBar(FrameCtx& fc)
          // Bottom edge: separates the bar from the canvas.
          {
             const ImRect r = ImGui::GetCurrentWindow()->MenuBarRect();
-            ImGui::GetWindowDrawList()->AddLine(ImVec2(r.Min.x, r.Max.y - tok::px_align), ImVec2(r.Max.x, r.Max.y - tok::px_align),
-                                                ImGui::GetColorU32(ImGuiCol_Border), tok::stage_menu_bar_stroke);
+            Surface::Line(ImGui::GetWindowDrawList(), ImVec2(r.Min.x, r.Max.y - tok::px_align), ImVec2(r.Max.x, r.Max.y - tok::px_align),
+                          ImGui::GetColorU32(ImGuiCol_Border), tok::stage_menu_bar_stroke);
          }
          ImGui::EndMenuBar();
       }

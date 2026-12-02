@@ -18,6 +18,7 @@
 #include "app/ui/design/components/CheckBox.h"
 #include "app/ui/design/components/FormParts.h"
 #include "app/ui/design/components/LibraryParts.h"
+#include "app/ui/design/components/SettingsParts.h"
 #include "app/ui/design/UiFmt.h"
 #include "app/ui/design/UiScope.h"
 #include "app/selftest/UiAudit.h"
@@ -165,15 +166,8 @@ namespace app
             UiAudit::NoteOn();   // the open page: a click on it rightly changes nothing
          ImGui::PopID();
          const bool hov = ImGui::IsItemHovered();
-         const ImVec4 t = ImGui::GetStyleColorVec4(ImGuiCol_Text);
-         ImDrawList* dl = ImGui::GetWindowDrawList();
-         if (sel || hov)
-            dl->AddRectFilled(p, ImVec2(p.x + w, p.y + h), ImGui::GetColorU32(ImVec4(t.x, t.y, t.z, sel ? tok::settings_window_y_xs : tok::settings_window_y_xxs)),
-                              tok::radius_control);
-         const char* label = T(kTabs[i]); // drawn text, not a widget label: L() would add the "###id" part
-         const ImVec2 ts = ImGui::CalcTextSize(label);
-         dl->AddText(ImVec2(p.x + kNavInset, p.y + (h - ts.y) * 0.5f),
-                     ImGui::GetColorU32(ImVec4(t.x, t.y, t.z, sel ? 1.0f : tok::settings_window_y_lg)), label);
+         // drawn text, not a widget label: L() would add the "###id" part
+         SettingsParts::NavTab(ImGui::GetWindowDrawList(), p, w, h, kNavInset, sel, hov, T(kTabs[i]));
       }
       ImGui::GetStyle().ItemSpacing = oldItemSpacing;
       EndChildSafe();
@@ -217,9 +211,7 @@ namespace app
                   ImVec2 p1(p0.x + sz, p0.y + sz);
                   const CategoryColors::Color& c = swatchCols[s];
                   const ImVec2 mid((p0.x + p1.x) * 0.5f, (p0.y + p1.y) * 0.5f);   // filled circle, like the Clip Settings Color Tint
-                  dl->AddCircleFilled(mid, sz * 0.5f, ImGui::GetColorU32(ImVec4(c.r, c.g, c.b, 1.0f)), tok::settings_window_segments);
-                  // Outline in the text colour: a preset's background colour can match the popup it sits on, and the swatch would vanish.
-                  { const ImVec4 tx = ImGui::GetStyleColorVec4(ImGuiCol_Text); dl->AddCircle(mid, sz * tok::settings_ring_r - tok::px_align, ImGui::GetColorU32(ImVec4(tx.x, tx.y, tx.z, tok::settings_window_y_sm)), tok::settings_window_segments, 1.0f); }
+                  SettingsParts::Swatch(dl, mid, sz, ImVec4(c.r, c.g, c.b, 1.0f));
                }
             };
 
@@ -577,7 +569,7 @@ namespace app
             // An ASIO driver is one device for input and output.
             const bool asioMode = Platform::AudioAsioAvailable() && gAudioOutputMode == 3;
             if (asioMode)
-               ImGui::BeginDisabled();
+               Ui::BeginDisabled();
 #else
             const bool asioMode = false;
             (void)asioMode;
@@ -604,7 +596,7 @@ namespace app
 #if defined(_WIN32)
             if (asioMode)
             {
-               ImGui::EndDisabled();
+               Ui::EndDisabled();
                if (ImGui::IsMouseHoveringRect(ImGui::GetItemRectMin(), ImGui::GetItemRectMax()))
                   HelpTip("%s", T("An ASIO driver is one device for input and output. Pick it under ASIO driver."));
             }
@@ -619,7 +611,7 @@ namespace app
                rateLabel = buf;
             }
 #if defined(_WIN32)
-            ImGui::BeginDisabled(!asioMode);
+            Ui::BeginDisabled(!asioMode);
 #endif
             if (FormParts::BeginCombo(L("Sample rate"), rateLabel.c_str()))
             {
@@ -635,7 +627,7 @@ namespace app
                FormParts::EndCombo();
             }
 #if defined(_WIN32)
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
             if (!asioMode && ImGui::IsMouseHoveringRect(ImGui::GetItemRectMin(), ImGui::GetItemRectMax()))
                HelpTip("%s", T("Windows shared-mode audio always runs at the format set in Sound settings. Change the sample rate there."));
 #endif
@@ -648,7 +640,7 @@ namespace app
             char bufferLabel[16];
             snprintf(bufferLabel, sizeof(bufferLabel), "%d", gAudioBufferFrames);
 #if defined(_WIN32)
-            ImGui::BeginDisabled(!asioMode);
+            Ui::BeginDisabled(!asioMode);
 #endif
             if (FormParts::BeginCombo(L("Buffer size"), bufferLabel))
             {
@@ -662,7 +654,7 @@ namespace app
                FormParts::EndCombo();
             }
 #if defined(_WIN32)
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
             if (!asioMode && ImGui::IsMouseHoveringRect(ImGui::GetItemRectMin(), ImGui::GetItemRectMax()))
                HelpTip("%s", T("Windows shared-mode audio always runs at the device's own period. Change it in Sound settings."));
 #endif
@@ -864,7 +856,7 @@ namespace app
             FormParts::Section(T("Autosave"));
             if (gAutosaveFailed)
             {
-               ImGui::PushStyleColor(ImGuiCol_Text, tok::RoleV4(tok::col::text_err));
+               Ui::PushTextTone(tok::RoleV4(tok::col::text_err));
                ImGui::TextUnformatted(T("Autosave is FAILING - save manually"));
                ImGui::PopStyleColor();
                if (ImGui::IsItemHovered())
@@ -898,7 +890,7 @@ namespace app
             // real refresh interval, not the requested budget), producing
             // uneven pacing instead of a clean cap. So the two are mutually
             // exclusive rather than combined - matches how most games do it.
-            ImGui::BeginDisabled(gVsync);
+            Ui::BeginDisabled(gVsync);
             if (FormParts::BeginCombo(L("Target FPS"), kFpsLabels[current]))
             {
                for (int i = 0; i < 4; i++)
@@ -911,7 +903,7 @@ namespace app
                }
                FormParts::EndCombo();
             }
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
             if (gVsync && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
                HelpTip("%s", T("Disabled while Vsync is on - Vsync alone paces the frame.\nTurn Vsync off to use a manual FPS cap."));
 
@@ -1572,17 +1564,8 @@ namespace app
                   snprintf(itemId, sizeof(itemId), "##preset_%s", p.name.c_str());
                   const bool picked = ListRow::Selectable(itemId, false);
                   MenuParts::Wash(ImGui::IsItemHovered(), ImGui::IsItemActive(), false);
-                  {
-                     ImDrawList* dl = ImGui::GetWindowDrawList();
-                     const ImVec2 mn = ImGui::GetItemRectMin(), mx = ImGui::GetItemRectMax();
-                     const float ty = std::floor((mn.y + mx.y - ImGui::GetTextLineHeight()) * 0.5f);
-                     const ImVec4 tc = ImGui::GetStyleColorVec4(ImGuiCol_Text);
-                     const float right = mx.x - MenuParts::kTextInset;
-                     dl->AddText(ImVec2(mn.x + tok::space_1, ty), ImGui::GetColorU32(tc), p.name.c_str());
-                     dl->PushClipRect(ImVec2(mn.x + kNameW, mn.y), ImVec2(right, mx.y), true);
-                     dl->AddText(ImVec2(mn.x + kNameW, ty), ImGui::GetColorU32(ImVec4(tc.x, tc.y, tc.z, tok::settings_window_y_md)), p.expr.c_str());
-                     dl->PopClipRect();
-                  }
+                  SettingsParts::PresetRow(ImGui::GetWindowDrawList(), ImGui::GetItemRectMin().x + kNameW, ImGui::GetItemRectMax().x - MenuParts::kTextInset,
+                                           p.name.c_str(), p.expr.c_str());
                   if (picked)
                   {
                      PushUndoCheckpoint();
@@ -1719,10 +1702,10 @@ namespace app
                   }
                   else if ((!have || update) && offer)
                   {
-                     ImGui::BeginDisabled(busy);
+                     Ui::BeginDisabled(busy);
                      if (ActionButton::Draw(have ? L("Update##extAct") : L("Install##extAct"), ImVec2(btnW, 0), ActionButton::Kind::Primary))
                         Extensions::InstallAsync(*offer);
-                     ImGui::EndDisabled();
+                     Ui::EndDisabled();
                   }
                }
                }
@@ -1777,13 +1760,13 @@ namespace app
                ImGui::TextColored(tok::RoleV4(tok::col::text_err_light_muted), "%s",
                                   T("Can't reach the extension catalog. Check your connection and try again."));
             Ui::Spacer(Ui::Space::S1);
-            ImGui::BeginDisabled(busy);
+            Ui::BeginDisabled(busy);
             if (FormParts::Button(L("Check for updates##extCheck")))
             {
                sFetchedAt = ImGui::GetTime();
                Extensions::RefreshCatalog();
             }
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
             ActionButton::RowNext();
             if (FormParts::Button(L("Install from file...##extFile")))
             {
@@ -1952,12 +1935,12 @@ namespace app
                const std::string items = std::string(T("DAW")) + '\0' + "Infinite" + '\0';
                int tempo = ownTempo ? 1 : 0, head = ownHead ? 1 : 0, loop = ownLoop ? 1 : 0;
                bool changed = FormParts::Combo(L("Tempo"), &tempo, items.c_str());
-               ImGui::BeginDisabled(tempo == 1);
+               Ui::BeginDisabled(tempo == 1);
                changed |= FormParts::Combo(L("Playhead"), &head, items.c_str());
-               ImGui::EndDisabled();
-               ImGui::BeginDisabled(tempo == 1 || head == 0);
+               Ui::EndDisabled();
+               Ui::BeginDisabled(tempo == 1 || head == 0);
                changed |= FormParts::Combo(L("Loop"), &loop, items.c_str());
-               ImGui::EndDisabled();
+               Ui::EndDisabled();
                if (changed)
                {
                   tr.SetHostSync(tempo == 1, head == 1, loop == 1);

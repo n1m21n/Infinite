@@ -894,12 +894,12 @@ namespace app
       // the caller is in, and the knob it wraps isn't drawn anyway.
       const bool greyGain = !EqDsp::UsesGain(type) && !gParamRegisterOnly;
       if (greyGain)
-         ImGui::BeginDisabled();
+         Ui::BeginDisabled();
       row.Knob("gain", n->ParamPtr(kEqGainParam[b]), params::fx::gain_lo, params::fx::gain_hi, "%.1f dB", kKnobLarge,
                /*dbTaper=*/false, /*freqTaper=*/false, AudioWidgetStyle::Knob, nullptr, nullptr,
                EqBandKnobParam(b, 2), kEqBandKnobName[b][2]);
       if (greyGain)
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
    }
 
 
@@ -1418,18 +1418,18 @@ namespace app
       // registered below so existing cables still land.
       {
          AudioKnobRow row(tok::fx_delay_body_audio_knob_row_layout);
-         ImGui::BeginDisabled(sync && !gParamRegisterOnly);
+         Ui::BeginDisabled(sync && !gParamRegisterOnly);
          Ui::DrawKnob(row, n, DelayBodyRow::Knob("time", [](AudioEffectNode* n) { return n->ParamPtr("timeMs"); }, params::fx::time_lo, params::fx::time_hi).Fmt("%.0f ms").Size(kKnobLarge));
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          Ui::DrawKnobs(row, n, kDelayBodyRows1);
          row.End();
       }
       {
-         ImGui::BeginDisabled(!analog && !gParamRegisterOnly);
+         Ui::BeginDisabled(!analog && !gParamRegisterOnly);
          AudioKnobRow row(tok::fx_delay_body_audio_knob_row_layout);
          Ui::DrawKnobs(row, n, kDelayBodyRows2);
          row.End();
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
       }
 
       {
@@ -1443,12 +1443,12 @@ namespace app
                PushUndoCheckpoint();
             *n->ParamPtr("sync") = syncBool ? 1.0f : 0.0f;
          }
-         ImGui::BeginDisabled(!sync && !gParamRegisterOnly);
+         Ui::BeginDisabled(!sync && !gParamRegisterOnly);
          row.Dropdown("rate", MusicTime::RateDivisionList(), (int)(n->Param("rateDiv") + 0.5f), [n](int i) {
             PushUndoCheckpoint();
             *n->ParamPtr("rateDiv") = (float)i;
          });
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          bool bounceBool = bounce;
          bool bounceBoolUserChanged = false;
          if (row.Checkbox("bounce##delayBounce", &bounceBool, &bounceBoolUserChanged))
@@ -1829,10 +1829,10 @@ namespace app
          {
             const bool on = n->Param(kModel[s]) > 0.5f;
             if (!on)
-               ImGui::BeginDisabled();
+               Ui::BeginDisabled();
             row.Knob(kAmountLabel[s], n->ParamPtr(kAmount[s]), 0.0f, 1.0f, "%.2f", kKnobLarge);
             if (!on)
-               ImGui::EndDisabled();
+               Ui::EndDisabled();
          }
          row.End();
       }
@@ -1846,10 +1846,10 @@ namespace app
          });
          const bool fbLive = routing == SaturatorDsp::kFeedback;
          if (!fbLive)
-            ImGui::BeginDisabled();
+            Ui::BeginDisabled();
          Ui::DrawKnob(row, n, SaturatorBodyRow::Knob("feedback", [](AudioEffectNode* n) { return n->ParamPtr("feedback"); }, params::fx::feedback_2_lo, params::fx::feedback_2_hi).Fmt("%.2f"));
          if (!fbLive)
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
          Ui::DrawKnobs(row, n, kSaturatorBodyRows);
          row.End();
       }
@@ -2207,9 +2207,9 @@ namespace app
       Ui::DrawKnob(row, n, PitchShiftBodyRow::Knob("pitch", [](AudioEffectNode* n) { return n->ParamPtr("pitch"); }, params::fx::pitch_lo, params::fx::pitch_hi).Fmt("%+.1f st").Size(kKnobLarge));
       {
          // Spectral mode has no grains: the knob would do nothing.
-         ImGui::BeginDisabled(spectral && !gParamRegisterOnly);
+         Ui::BeginDisabled(spectral && !gParamRegisterOnly);
          Ui::DrawKnob(row, n, PitchShiftBodyRow::Knob("grain", [](AudioEffectNode* n) { return n->ParamPtr("grain"); }, params::fx::grain_lo, params::fx::grain_hi).Fmt("%.0f ms").Size(kKnobLarge));
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
       }
       Ui::DrawKnob(row, n, PitchShiftBodyRow::Knob<&AudioEffectNode::mix>("mix", 0.0f, 1.0f).Fmt("%.2f").Size(kKnobLarge));
       row.End();

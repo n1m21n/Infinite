@@ -4,6 +4,10 @@
 // saved patches, param names, order and defaults do not read it, so changing nothing here changes no data.
 #pragma once
 
+#include <cstddef>
+
+#include <cstddef>
+
 namespace params
 {
    // Slideshow (REGISTER_NODE SlideshowNode)
@@ -2816,7 +2820,7 @@ namespace params
 
    namespace view2d
    {
-      constexpr size_t kRgba = 4;   // bytes per pixel in an RGBA8 readback
+      constexpr std::size_t kRgba = 4;   // bytes per pixel in an RGBA8 readback
       // The canvas menu's prompts (AskDialog): Arbitrary rotation, guides, guide layout, Defringe, Scale Effects, Global Light.
       constexpr float kAskDegLo = -359.9f, kAskDegHi = 359.9f, kAskArbitraryDeg = 90.0f;
       constexpr float kAskPosLo = -100000.0f, kAskPosHi = 100000.0f;   // a guide's position, document px
@@ -3135,7 +3139,7 @@ namespace params
       constexpr float tonal_fuzz_lo = 0.0f;
       constexpr float type_size_step = 2.0f;           // Cmd+Shift+. / , (Photoshop's 2 pt)
       constexpr float type_size_more = 5.0f;          // with Alt: 5 steps (10 pt)
-      constexpr size_t spell_menu_max = 12;          // misspelled words listed in Type > Check Spelling
+      constexpr std::size_t spell_menu_max = 12;          // misspelled words listed in Type > Check Spelling
       constexpr const char* fallback_font = "Helvetica";   // Replace All Missing Fonts
       constexpr float replace_hue_lo = -180.0f;
       constexpr float replace_hue_hi = 180.0f;

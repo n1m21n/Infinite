@@ -26,6 +26,7 @@
 #include "app/ui/design/components/MenuParts.h"
 #include "app/ui/design/components/PanelFrame.h"
 #include "app/ui/design/components/SectionCard.h"
+#include "app/ui/design/components/Surface.h"
 #include "app/ui/design/components/SettingsWindow.h"
 #include "core/EditMesh.h"
 #include "nodes/ArmatureNode.h"
@@ -2755,7 +2756,9 @@ namespace
       }
       ImVec2 s0, s1;
       if (Project(p, s0) && Project(q, s1))
+         // ui-content-begin: 3D viewport: the measure overlay
          dl->AddLine(s0, s1, col, thick);
+         // ui-content-end
    }
 
    // Cut at the near plane like any line, so a box the eye stands in still draws.
@@ -2819,8 +2822,10 @@ namespace
       for (float t = 0.0f; t < len; t += step * 2.0f)
       {
          const float e = std::min(len, t + step);
+         // ui-content-begin: 3D viewport: the guides drawn over the scene
          dl->AddLine(ImVec2(p.x + (q.x - p.x) * t / len, p.y + (q.y - p.y) * t / len),
                      ImVec2(p.x + (q.x - p.x) * e / len, p.y + (q.y - p.y) * e / len), col);
+         // ui-content-end
       }
    }
 
@@ -2898,7 +2903,9 @@ namespace
          if (Project(c, sp))
          {
             const std::string nm = ItemName(it);
+            // ui-content-begin: 3D viewport: the guides drawn over the scene
             dl->AddText(ImVec2(sp.x + tok::space_2, sp.y - tok::space_4), col, nm.c_str());
+            // ui-content-end
          }
       }
    }
@@ -2938,8 +2945,10 @@ namespace
             return false;
          const float dist = std::hypot(mouse.x - sp.x, mouse.y - sp.y);
          const bool hot = canGrab && dist < 8.0f;
+         // ui-content-begin: 3D viewport: the handles on the selection
          dl->AddCircleFilled(sp, hot || (sHandle.kind == kind && sHandle.id == it->id) ? tok::view3d_item_handles_r : tok::view3d_dot_r_lg, col, tok::view3d_item_handles_segments);
          dl->AddCircle(sp, tok::view3d_handles_ring_r, Hex(0x000000, tok::view3d_ring_alpha_sm), tok::view3d_item_handles_segments, 1.0f);
+         // ui-content-end
          if (hot && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && sHandle.kind == 0)
          {
             PushUndoCheckpoint("Drag handle");
@@ -4948,7 +4957,9 @@ namespace
       float y = mn.y + tok::space_2;
       auto line = [&](const std::string& text, float alpha)
       {
+         // ui-content-begin: 3D viewport: the stats over the scene
          dl->AddText(ImVec2(mn.x + tok::space_3, y), Hex(tok::view3d_text_shade, alpha), text.c_str());
+         // ui-content-end
          y += ImGui::GetTextLineHeightWithSpacing();
       };
       if (sSet->stats)
@@ -4963,8 +4974,10 @@ namespace
          }
          char text[96];
          snprintf(text, sizeof(text), T("Objects %d/%d   Cameras %d   Lights %d"), (int)sSel.size(), geo + cams + lights, cams, lights);
+         // ui-content-begin: 3D viewport: the stats over the scene
          dl->AddText(ImVec2(mn.x + tok::space_3, mn.y + tok::space_2 + (sSet->textInfo ? ImGui::GetTextLineHeightWithSpacing() * tok::view3d_overlay_text_ratio : 0.0f)),
                      Hex(tok::view3d_text_shade, tok::view3d_text_alpha_md), text);
+         // ui-content-end
       }
       if (sSet->showPerf || sSet->showFps)
       {
@@ -4976,7 +4989,9 @@ namespace
             snprintf(text, sizeof(text), "%s", UiFmt::Ms(1000.0f / std::max(1.0f, fps)).c);
          else
             snprintf(text, sizeof(text), "%s fps", UiFmt::F0(fps).c);
+         // ui-content-begin: 3D viewport: the stats over the scene
          dl->AddText(ImVec2(sCam.mx.x - ImGui::CalcTextSize(text).x - tok::space_3, mn.y + tok::space_2), Hex(tok::view3d_text_shade, tok::view3d_text_alpha_md), text);
+         // ui-content-end
       }
       if (!sSet->textInfo)
          return;
@@ -5008,8 +5023,10 @@ namespace
          for (float t = 0.0f; t < len; t += step * 2.0f)
          {
             const float e = std::min(len, t + step);
+            // ui-content-begin: 3D viewport: the guides drawn over the scene
             dl->AddLine(ImVec2(p.x + (q.x - p.x) * t / len, p.y + (q.y - p.y) * t / len),
                         ImVec2(p.x + (q.x - p.x) * e / len, p.y + (q.y - p.y) * e / len), col);
+            // ui-content-end
          }
       };
       dash(a, ImVec2(b.x, a.y));
@@ -5127,7 +5144,7 @@ namespace
          const ImVec2 c(mx.x - r - tok::space_3 - (float)(tok::view3d_toolpad_inset_i - i) * (r * tok::view3d_toolpad_ratio + tok::view3d_toolpad_inset), y);
          const bool hot = hovered && std::hypot(mouse.x - c.x, mouse.y - c.y) <= r;
          const bool on = (i == 2 && sCameraView) || (i == 3 && sCameraView && sLockCam) || sPadDrag == i + 1;
-         dl->AddCircleFilled(c, r, Hex(on ? kSelected : 0x000000, hot || on ? tok::view3d_dot_alpha_md : tok::view3d_dot_alpha_sm), tok::view3d_toolpad_segments);
+         Surface::Dot(dl, c, r, Hex(on ? kSelected : 0x000000, hot || on ? tok::view3d_dot_alpha_md : tok::view3d_dot_alpha_sm));
          glyph::Draw(dl, c, tok::icon_control, Hex(tok::view3d_toolpad_shade), icons[i]);
          if (!hot)
             continue;
@@ -5761,10 +5778,6 @@ namespace
    }
    // ui-content-end
 
-   bool IconChip(const char* id, const char* glyphStr, bool on, const char* tip)
-   {
-      return PanelKit::IconChip(id, glyphStr, on, tip, kIconW, PanelKit::Chip());
-   }
 
    void DrawHeader(Scene3DNode* scene)
    {
@@ -5784,9 +5797,9 @@ namespace
          ActionButton::RowNext();
       }
       Ui::ColumnAt(rightX);
-      if (IconChip("##v3dside", IconsInfinite::Edit, sSideOpen, T("Properties (N)"))) sSideOpen = !sSideOpen;
+      if (PanelKit::ToolChip("##v3dside", IconsInfinite::Edit, sSideOpen, T("Properties (N)"))) sSideOpen = !sSideOpen;
       FormParts::Inline(0.0f, tok::space_1);
-      if (IconChip("##v3dfill", IconsInfinite::PopOut, gView3DDock == 4, ViewDockFillTip())) ViewDockToggleFill(3);
+      if (PanelKit::ToolChip("##v3dfill", IconsInfinite::PopOut, gView3DDock == 4, ViewDockFillTip())) ViewDockToggleFill(3);
    }
 
    void DrawLeftRail(Scene3DNode* scene, float height)
@@ -5813,11 +5826,11 @@ namespace
          switch (t)
          {
          case kAdd:
-            if (IconChip("##v3dadd", IconsInfinite::Plus, false, T("Add a mesh, node, camera, light, HDRI or scene (Shift+A)")))
+            if (PanelKit::ToolChip("##v3dadd", IconsInfinite::Plus, false, T("Add a mesh, node, camera, light, HDRI or scene (Shift+A)")))
                sOpenAdd = true;
             break;
          case kSelect:
-            if (IconChip("##v3dselect", IconsInfinite::Pointer, sTool == 0, T("Select (Shift+Space, W). Right-click: box, lasso, 3D cursor, measure"))) sTool = 0;
+            if (PanelKit::ToolChip("##v3dselect", IconsInfinite::Pointer, sTool == 0, T("Select (Shift+Space, W). Right-click: box, lasso, 3D cursor, measure"))) sTool = 0;
             if (MenuParts::BeginContextItem("##v3dselmode"))
             {
                const char* modes[5] = { T("Select Box"), T("Select Lasso"), T("Cursor"), T("Measure"), T("Select Circle") };
@@ -5828,61 +5841,61 @@ namespace
             }
             break;
          case kMove:
-            if (IconChip("##v3dmove", IconsInfinite::ToolMove, sTool == 1, T("Move tool (Shift+Space, G). G moves at once"))) sTool = 1;
+            if (PanelKit::ToolChip("##v3dmove", IconsInfinite::ToolMove, sTool == 1, T("Move tool (Shift+Space, G). G moves at once"))) sTool = 1;
             break;
          case kRotate:
-            if (IconChip("##v3drotate", IconsInfinite::ToolRotate, sTool == 2, T("Rotate tool (Shift+Space, R). R rotates at once"))) sTool = 2;
+            if (PanelKit::ToolChip("##v3drotate", IconsInfinite::ToolRotate, sTool == 2, T("Rotate tool (Shift+Space, R). R rotates at once"))) sTool = 2;
             break;
          case kScale:
-            if (IconChip("##v3dscale", IconsInfinite::ToolScale, sTool == 3, T("Scale tool (Shift+Space, S). S scales at once"))) sTool = 3;
+            if (PanelKit::ToolChip("##v3dscale", IconsInfinite::ToolScale, sTool == 3, T("Scale tool (Shift+Space, S). S scales at once"))) sTool = 3;
             break;
          case kSculpt:
-            ImGui::BeginDisabled(!modeOk && !sSculpt.on);
-            if (IconChip("##v3dsculpt", IconsInfinite::Pencil, sSculpt.on, T("Sculpt (Ctrl+Tab)"))) ToggleSculpt(scene);
-            ImGui::EndDisabled();
+            Ui::BeginDisabled(!modeOk && !sSculpt.on);
+            if (PanelKit::ToolChip("##v3dsculpt", IconsInfinite::Pencil, sSculpt.on, T("Sculpt (Ctrl+Tab)"))) ToggleSculpt(scene);
+            Ui::EndDisabled();
             break;
          case kEdit:
-            ImGui::BeginDisabled(!modeOk && !sEdit.on);
-            if (IconChip("##v3dedit", IconsInfinite::EditMesh, sEdit.on, T("Edit Mode (Tab)"))) ToggleEdit(scene);
-            ImGui::EndDisabled();
+            Ui::BeginDisabled(!modeOk && !sEdit.on);
+            if (PanelKit::ToolChip("##v3dedit", IconsInfinite::EditMesh, sEdit.on, T("Edit Mode (Tab)"))) ToggleEdit(scene);
+            Ui::EndDisabled();
             break;
          case kWire:
-            if (IconChip("##v3dwire", IconsInfinite::ShadeWire, sShading == Shading::Wire, T("Wireframe (Shift+Z)"))) sShading = Shading::Wire;
+            if (PanelKit::ToolChip("##v3dwire", IconsInfinite::ShadeWire, sShading == Shading::Wire, T("Wireframe (Shift+Z)"))) sShading = Shading::Wire;
             break;
          case kSolid:
-            if (IconChip("##v3dsolid", IconsInfinite::ShadeSolid, sShading == Shading::Solid, T("Solid: a neutral light, to see the shapes"))) sShading = Shading::Solid;
+            if (PanelKit::ToolChip("##v3dsolid", IconsInfinite::ShadeSolid, sShading == Shading::Solid, T("Solid: a neutral light, to see the shapes"))) sShading = Shading::Solid;
             break;
          case kFinal:
-            if (IconChip("##v3dfinal", IconsInfinite::ShadeRender, sShading == Shading::Final, T("Rendered: your lights, world and render settings (Z cycles)"))) sShading = Shading::Final;
+            if (PanelKit::ToolChip("##v3dfinal", IconsInfinite::ShadeRender, sShading == Shading::Final, T("Rendered: your lights, world and render settings (Z cycles)"))) sShading = Shading::Final;
             break;
          case kXray:
-            if (IconChip("##v3dxray", IconsInfinite::Cube, sSet->xray && sShading == Shading::Solid, T("X-ray: see through surfaces in Solid (Alt+Z)")))
+            if (PanelKit::ToolChip("##v3dxray", IconsInfinite::Cube, sSet->xray && sShading == Shading::Solid, T("X-ray: see through surfaces in Solid (Alt+Z)")))
                sSet->xray = !sSet->xray;
             break;
          case kCamera:
-            if (IconChip("##v3dcamera", IconsInfinite::ViewCamera, sCameraView,
+            if (PanelKit::ToolChip("##v3dcamera", IconsInfinite::ViewCamera, sCameraView,
                          scene->activeCamera != 0 ? T("Camera view (Numpad 0 or 0)") : T("Add a camera from this view (0)")))
                ToggleCamera(scene);
             break;
          case kOrtho:
-            if (IconChip("##v3dortho", sOrtho ? IconsInfinite::ViewOrtho : IconsInfinite::ViewPersp, sOrtho, sOrtho ? T("Orthographic: click for perspective (5)") : T("Perspective: click for orthographic (5)")))
+            if (PanelKit::ToolChip("##v3dortho", sOrtho ? IconsInfinite::ViewOrtho : IconsInfinite::ViewPersp, sOrtho, sOrtho ? T("Orthographic: click for perspective (5)") : T("Perspective: click for orthographic (5)")))
             {
                sOrtho = !sOrtho;
                sAutoOrtho = false;
             }
             break;
          case kSnap:
-            if (IconChip("##v3dsnap", IconsInfinite::Snap, sSet->snap, T("Snap (Shift+Tab, hold Ctrl to flip)")))
+            if (PanelKit::ToolChip("##v3dsnap", IconsInfinite::Snap, sSet->snap, T("Snap (Shift+Tab, hold Ctrl to flip)")))
             {
                PushUndoCheckpoint("Snap in 3D View");
                sSet->snap = !sSet->snap;
             }
             break;
          case kGrid:
-            if (IconChip("##v3dgrid", IconsInfinite::GridDots, sGrid, T("Grid"))) sGrid = !sGrid;
+            if (PanelKit::ToolChip("##v3dgrid", IconsInfinite::GridDots, sGrid, T("Grid"))) sGrid = !sGrid;
             break;
          case kOverlays:
-            if (IconChip("##v3doverlays", IconsInfinite::Eye, sOverlays, T("Overlays (Ctrl+`)"))) sOverlays = !sOverlays;
+            if (PanelKit::ToolChip("##v3doverlays", IconsInfinite::Eye, sOverlays, T("Overlays (Ctrl+`)"))) sOverlays = !sOverlays;
             break;
          }
          ReorderDrag::Item(slot, nullptr);
@@ -6136,7 +6149,7 @@ namespace
          SettingsWindow::Toggle(key);
       if (ImGui::IsItemHovered())
          HelpTip("%s", T("Click for all settings"));
-      dl->AddText(ImVec2(x, p.y + (fh - ImGui::GetFontSize()) * 0.5f), enable != nullptr && !*enable ? ImGui::GetColorU32(ImGuiCol_TextDisabled) : text, title);
+      Surface::Text(dl, ImVec2(x, p.y + (fh - ImGui::GetFontSize()) * 0.5f), enable != nullptr && !*enable ? ImGui::GetColorU32(ImGuiCol_TextDisabled) : text, title);
       ImGui::SetCursorScreenPos(ImVec2(p.x + w - fh, p.y));
       if (UiInteract::Hit("##gear", ImVec2(fh, fh)))
          SettingsWindow::Toggle(key);
@@ -6145,7 +6158,7 @@ namespace
          HelpTip("%s", T("All settings"));
       const ImVec2 gmn = ImGui::GetItemRectMin(), gmx = ImGui::GetItemRectMax();
       if (hov)
-         dl->AddRectFilled(gmn, gmx, ImGui::GetColorU32(ImGuiCol_FrameBgHovered), tok::radius_control);
+         Surface::Bar(dl, gmn, gmx, ImGui::GetColorU32(ImGuiCol_FrameBgHovered), tok::radius_control);
       {
          // The sliders ink a little under the on box (the 2D View's header icons use the same size).
          const ImVec2 gc((gmn.x + gmx.x) * 0.5f, (gmn.y + gmx.y) * 0.5f);
@@ -6362,7 +6375,7 @@ namespace
          else
          {
             dl->PushClipRect(p, ImVec2(p.x + availW - tok::view3d_clip_rect_x, p.y + rowH), true);
-            dl->AddText(ImVec2(p.x + tok::view3d_text_x, midY - ImGui::GetTextLineHeight() * 0.5f), text, shown.c_str());
+            Surface::Text(dl, ImVec2(p.x + tok::view3d_text_x, midY - ImGui::GetTextLineHeight() * 0.5f), text, shown.c_str());
             dl->PopClipRect();
          }
          if (it.id == scene->activeCamera)
@@ -6560,10 +6573,10 @@ namespace
          // One light casts (0 = the first), so the caster's box cannot be cleared: checking another light moves it.
          bool casts = ShadowCaster(scene) == item;
          const bool wasCaster = casts;
-         ImGui::BeginDisabled(wasCaster);
+         Ui::BeginDisabled(wasCaster);
          if (BoolRow(T("Casts shadow"), &casts, "Shadow light") && casts)
             sSet->shadowItem = item->id;
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          if (casts)
          {
             BoolRow(T("Shadow"), &light->castShadow);
@@ -6779,7 +6792,7 @@ namespace
                back.path.clear();
                edit = true;
             }
-            ImGui::BeginDisabled(!back.show);
+            Ui::BeginDisabled(!back.show);
             edit |= FloatRow(T("Opacity"), &back.alpha, 0.0f, 1.0f, "%.2f");
             int depth = back.front ? 1 : 0;
             if (ComboRow(T("Depth"), &depth, { T("Back"), T("Front") }))
@@ -6793,7 +6806,7 @@ namespace
             edit |= FloatRow(T("Scale"), &back.scale, params::view3d::scale_lo, params::view3d::scale_hi, "%.3f");
             edit |= BoolRow(T("Flip horizontally"), &back.flipX);
             edit |= BoolRow(T("Flip vertically"), &back.flipY);
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
          }
          if (edit)
             scene->Commit();
@@ -6809,7 +6822,7 @@ namespace
       bool dof = set.fStop > 0.0f || look.dofAperture > 0.0f;
       const bool was = dof;
       WinCard(T("Depth of Field"), &dof, [&]() {
-         ImGui::BeginDisabled(!dof);
+         Ui::BeginDisabled(!dof);
          std::vector<std::string> names = { T("Distance") };
          std::vector<int> ids = { 0 };
          for (const Item& other : scene->Items())
@@ -6826,9 +6839,9 @@ namespace
             scene->focusItem = ids[pick];
             scene->Commit();
          }
-         ImGui::BeginDisabled(scene->focusItem != 0);
+         Ui::BeginDisabled(scene->focusItem != 0);
          FloatRow(T("Distance"), &look.focusDistance, params::Render3D::focus_distance_2_lo, params::Render3D::focus_distance_2_hi, "%.2f");
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          float stop = set.fStop > 0.0f ? set.fStop : 2.8f;
          if (FloatRow(T("F-Stop"), &stop, params::view3d::stop_lo, params::view3d::stop_hi, "%.1f"))
             set.fStop = stop;
@@ -6836,7 +6849,7 @@ namespace
             look.dofBlades = look.dofBlades < 3 ? (look.dofBlades > 0 ? 3 : 0) : std::min(look.dofBlades, 16);
          FloatRow(T("Rotation"), &look.dofRotation, params::Render3D::dof_rotation_lo, params::Render3D::dof_rotation_hi, "%.0f");
          FloatRow(T("Ratio"), &look.dofRatio, params::Render3D::dof_ratio_lo, params::Render3D::dof_ratio_hi, "%.2f");
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
       });
       if (dof != was)
       {
@@ -6863,7 +6876,7 @@ namespace
          {
             FieldLabel(label);
             ImGui::SetNextItemWidth(sFieldW);
-            const bool changed = ImGui::DragFloat3(RowId(label).c_str(), v, speed, 0.0f, 0.0f, fmt);
+            const bool changed = FieldWell::DragN(RowId(label).c_str(), v, 3, speed, 0.0f, 0.0f, fmt);
             Undoable("Edit in 3D View");
             return changed;
          };
@@ -6894,7 +6907,7 @@ namespace
             ImGui::SetNextItemWidth(sFieldW);
             if (sItemRotMode == 1)
             {
-               if (ImGui::DragFloat4("##v3dirotq", q, 0.01f, -1.0f, 1.0f, "%.3f"))
+               if (FieldWell::DragN("##v3dirotq", q, 4, 0.01f, -1.0f, 1.0f, "%.3f"))
                {
                   SetQuaternion(q, item->rot);
                   rotEdited = true;
@@ -6904,7 +6917,7 @@ namespace
             {
                float aa[4];
                AxisAngleOf(q, aa);
-               if (ImGui::DragFloat4("##v3dirotaa", aa, 0.5f, 0.0f, 0.0f, "%.2f"))
+               if (FieldWell::DragN("##v3dirotaa", aa, 4, 0.5f, 0.0f, 0.0f, "%.2f"))
                {
                   QuaternionFromAxisAngle(aa, q);
                   SetQuaternion(q, item->rot);
@@ -6940,7 +6953,7 @@ namespace
          {
             // The box the item fills; editing it rescales. Only exact while the item is not turned.
             float dim[3] = { hi[0] - lo[0], hi[2] - lo[2], hi[1] - lo[1] };
-            ImGui::BeginDisabled(turned);
+            Ui::BeginDisabled(turned);
             if (field(T("Dimensions"), dim, 0.01f))
             {
                const float was[3] = { hi[0] - lo[0], hi[2] - lo[2], hi[1] - lo[1] };
@@ -6949,7 +6962,7 @@ namespace
                      item->scale[kDisp[a]] *= dim[a] / was[a];
                changed = true;
             }
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
          }
          if (changed && ImGui::GetIO().KeyAlt && sSel.size() > 1)
          {
@@ -6974,7 +6987,7 @@ namespace
          {
             FieldLabel(label);
             ImGui::SetNextItemWidth(sFieldW);
-            const bool changed = ImGui::DragFloat3(FormParts::Id((std::string("d") + label).c_str()).c_str(), v, speed, 0.0f, 0.0f, "%.2f");
+            const bool changed = FieldWell::DragN(FormParts::Id((std::string("d") + label).c_str()).c_str(), v, 3, speed, 0.0f, 0.0f, "%.2f");
             Undoable("Edit in 3D View");
             return changed;
          };
@@ -7098,7 +7111,7 @@ namespace
          {
             FieldLabel(label);
             ImGui::SetNextItemWidth(sFieldW);
-            const bool changed = ImGui::DragFloat3(RowId(label).c_str(), v, speed, 0.0f, 0.0f, "%.2f");
+            const bool changed = FieldWell::DragN(RowId(label).c_str(), v, 3, speed, 0.0f, 0.0f, "%.2f");
             Undoable("Edit motion in 3D View");
             return changed;
          };
@@ -7717,7 +7730,7 @@ namespace
             std::snprintf(buf, sizeof(buf), "%s", scene->stampNote.c_str());
             FieldLabel(T("Note text"));
             ImGui::SetNextItemWidth(sFieldW);
-            if (ImGui::InputText("##v3dstampnote", buf, sizeof(buf)))
+            if (FieldWell::InputText("##v3dstampnote", buf, sizeof(buf)))
                scene->stampNote = buf;
             Undoable("Edit in 3D View");
          }
@@ -7757,17 +7770,17 @@ namespace
             FloatRow(T("Dome tilt"), &look.domeTilt, params::Render3D::dome_tilt_lo, params::Render3D::dome_tilt_hi, "%.0f");
          }
             });
-      ImGui::BeginDisabled(gOfflineRender.active || scene->activeCamera == 0);
+      Ui::BeginDisabled(gOfflineRender.active || scene->activeCamera == 0);
       if (ActionButton::Draw(L("Render Image"), ImVec2(-1.0f, 0)))
          RenderStill(scene);
       if (!Platform::PluginModeActive() && // the DAW bounces
           ActionButton::Draw(L("Render Animation"), ImVec2(-1.0f, 0), ActionButton::Kind::Primary))
          StartRender(scene);
-      ImGui::EndDisabled();
-      ImGui::BeginDisabled(!gOfflineRender.active);
+      Ui::EndDisabled();
+      Ui::BeginDisabled(!gOfflineRender.active);
       if (ActionButton::Draw(L("Cancel Render"), ImVec2(-1.0f, 0)))
          ArrangeRenderCancelActive();
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       if (scene->activeCamera == 0)
          Hint(T("Add a camera to render."));
       DrawRenderResult(availW);
@@ -7795,14 +7808,14 @@ namespace
          ComboRow(T("Orientation"), &set.orientation, OrientationNames());
          ComboRow(T("Pivot"), &set.pivot, PivotNames());
          BoolRow(T("Only locations"), &set.onlyLocations);
-         ImGui::BeginDisabled(sSel.empty() || set.customCount >= 4);
+         Ui::BeginDisabled(sSel.empty() || set.customCount >= 4);
          if (ActionButton::Draw(L("Create Orientation"), ImVec2(-1.0f, 0)))
             CreateOrientation(scene);
-         ImGui::EndDisabled();
-         ImGui::BeginDisabled(set.orientation < 4);
+         Ui::EndDisabled();
+         Ui::BeginDisabled(set.orientation < 4);
          if (ActionButton::Draw(L("Delete Orientation"), ImVec2(-1.0f, 0)))
             DeleteOrientation();
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
             });
       WinCard(T("Units"), nullptr, [&]() {
          ComboRow(T("System"), &set.unitSystem, std::vector<std::string>{ T("None"), T("Metric"), T("Imperial") });
@@ -7841,19 +7854,19 @@ namespace
       WinCard(T("Placement"), nullptr, [&]() {
          ComboRow(T("Depth"), &set.planeDepth, std::vector<std::string>{ T("Cursor Plane"), T("Cursor View") });
          ComboRow(T("Orientation"), &set.planeOrient, std::vector<std::string>{ T("Default"), T("Surface") });
-         ImGui::BeginDisabled(set.planeDepth == 1 || set.planeOrient == 1);
+         Ui::BeginDisabled(set.planeDepth == 1 || set.planeOrient == 1);
          BoolRow(T("Auto axis"), &set.planeAuto);
-         ImGui::BeginDisabled(set.planeAuto);
+         Ui::BeginDisabled(set.planeAuto);
          ComboRow(T("Plane axis"), &set.planeAxis, std::vector<std::string>{ "X", "Y", "Z" });
-         ImGui::EndDisabled();
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
+         Ui::EndDisabled();
             });
       WinCard(T("3D Cursor"), nullptr, [&]() {
          FieldLabel(T("Location"));
          ImGui::SetNextItemWidth(sFieldW);
          FieldWell::PushStyle();
          float cur[3] = { set.cursor[0], -set.cursor[2], set.cursor[1] };
-         if (ImGui::DragFloat3("##v3dcursor", cur, params::view3d::v3dcursor_speed, 0.0f, 0.0f, "%.2f"))
+         if (FieldWell::DragN("##v3dcursor", cur, 3, params::view3d::v3dcursor_speed, 0.0f, 0.0f, "%.2f"))
          {
             set.cursor[0] = cur[0]; set.cursor[2] = -cur[1]; set.cursor[1] = cur[2];
          }
@@ -7867,7 +7880,7 @@ namespace
          {
             float disp[3];
             ToDisplayRotation(set.cursorRot, disp);
-            if (ImGui::DragFloat3("##v3dcursorrot", disp, params::view3d::v3dcursorrot_speed, 0.0f, 0.0f, "%.1f"))
+            if (FieldWell::DragN("##v3dcursorrot", disp, 3, params::view3d::v3dcursorrot_speed, 0.0f, 0.0f, "%.1f"))
                FromDisplayRotation(disp, set.cursorRot);
          }
          else
@@ -7876,7 +7889,7 @@ namespace
             CursorQuaternion(q);
             if (set.cursorRotMode == 1)
             {
-               if (ImGui::DragFloat4("##v3dcursorrot", q, 0.01f, -1.0f, 1.0f, "%.3f"))
+               if (FieldWell::DragN("##v3dcursorrot", q, 4, 0.01f, -1.0f, 1.0f, "%.3f"))
                   SetCursorQuaternion(q);
             }
             else
@@ -7885,7 +7898,7 @@ namespace
                float aa[4] = { half * 2.0f * 180.0f / kPi, q[1] / sn, q[2] / sn, q[3] / sn };
                if (half < 1e-4f)
                   aa[1] = aa[2] = 0.0f, aa[3] = 1.0f;
-               if (ImGui::DragFloat4("##v3dcursorrot", aa, 0.5f, 0.0f, 0.0f, "%.2f"))
+               if (FieldWell::DragN("##v3dcursorrot", aa, 4, 0.5f, 0.0f, 0.0f, "%.2f"))
                {
                   const float an = std::max(1e-6f, std::sqrt(aa[1] * aa[1] + aa[2] * aa[2] + aa[3] * aa[3]));
                   const float h = aa[0] * kPi / tok::view3d_h_ratio, sh = std::sin(h) / an;
@@ -7896,12 +7909,12 @@ namespace
          }
          FieldWell::PopStyle();
          Undoable("Turn 3D cursor");
-         ImGui::BeginDisabled(sSel.empty());
+         Ui::BeginDisabled(sSel.empty());
          if (ActionButton::Draw(L("Cursor to Selected"), ImVec2(-1.0f, 0)))
             CursorToSelected(scene);
          if (ActionButton::Draw(L("Selection to Cursor"), ImVec2(-1.0f, 0)))
             SelectionToCursor(scene);
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
             });
       WinCard(T("View"), nullptr, [&]() {
          FloatRow(T("Focal length"), &set.viewLens, params::view3d::view_lens_lo, params::view3d::view_lens_hi, "%.0f mm");
@@ -7976,7 +7989,7 @@ namespace
    // A child whose first card touches its top and sides, so the card lines up with the rail.
    void BeginCardColumn(const char* id, ImGuiChildFlags flags)
    {
-      ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(SectionCard::Pad(), 0.0f));
+      Ui::PushWindowPad(ImVec2(SectionCard::Pad(), 0.0f));
       ImGui::BeginChild(id, ImVec2(0, 0), ImGuiChildFlags_AlwaysUseWindowPadding | flags);
       ImGui::PopStyleVar();
       SectionCard::BeginWindow();
@@ -8049,7 +8062,7 @@ namespace
          { 5, "##t5", IconsInfinite::Settings, T("Viewport"), true },
       };
       for (const auto& tab : kTabs)
-         if (tab.show && IconChip(tab.id, tab.icon, sTab == tab.tab, tab.tip))
+         if (tab.show && PanelKit::ToolChip(tab.id, tab.icon, sTab == tab.tab, tab.tip))
             sTab = tab.tab;
       ImGui::EndGroup();
       ActionButton::RowNext();

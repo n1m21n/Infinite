@@ -15,6 +15,7 @@
 #include "app/ui/design/components/GlyphToggle.h"
 #include "app/ui/design/components/MenuParts.h"
 #include "app/ui/design/components/PanelFrame.h"
+#include "app/ui/design/components/Surface.h"
 #include "app/ui/design/UiScope.h"
 #include "core/CliSetup.h"
 #include "core/RemoteControl.h"
@@ -755,15 +756,14 @@ namespace
             gTerminalFocus = true;
          }
          if (i == sActive || hovered)
-            dl->AddRectFilled(ImVec2(x, start.y), ImVec2(x + width, start.y + kTabRowH),
-                              ImGui::GetColorU32(ImGuiCol_FrameBg), tok::radius_control);
+            Surface::Bar(dl, ImVec2(x, start.y), ImVec2(x + width, start.y + kTabRowH), ImGui::GetColorU32(ImGuiCol_FrameBg), tok::radius_control);
          // Status dot: running, attention, or a failed last command.
          const bool busy = snap && snap->busy;
          const bool failed = snap && snap->exited && snap->exitCode != 0;
          const ImU32 dot = failed ? Ansi(1) : tab.attention ? Ansi(3) : busy ? Ansi(2) : dimColor;
-         dl->AddCircleFilled(ImVec2(x + tok::space_2_5, start.y + (kTabRowH) * 0.5f), tok::terminal_tab_row_r, dot);
-         dl->AddText(ImVec2(x + tok::terminal_text_x, start.y + (kTabRowH - ImGui::GetFontSize()) * 0.5f),
-                     i == sActive ? textColor : dimColor, title.c_str());
+         Surface::Dot(dl, ImVec2(x + tok::space_2_5, start.y + (kTabRowH) * 0.5f), tok::terminal_tab_row_r, dot);
+         Surface::Text(dl, ImVec2(x + tok::terminal_text_x, start.y + (kTabRowH - ImGui::GetFontSize()) * 0.5f),
+                       i == sActive ? textColor : dimColor, title.c_str());
          if (hovered || i == sActive)
          {
             const ImVec2 c(x + width - tok::space_3, start.y + tok::terminal_c_inset);
@@ -1025,7 +1025,9 @@ namespace
       }
 
       ImDrawList* dl = ImGui::GetWindowDrawList();
+      // ui-content-begin: terminal: the screen text
       dl->AddRectFilled(origin, ImVec2(origin.x + avail.x, origin.y + avail.y), tok::U32(tok::terminal_bg, CategoryColors::IsThemeLight()), tok::radius_control);
+      // ui-content-end
       UiInteract::Hit("##terminalcells", avail, ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_MouseButtonRight | ImGuiButtonFlags_MouseButtonMiddle);
       if (ImGui::IsItemClicked(ImGuiMouseButton_Left) || MenuParts::ContextClicked())
          gTerminalFocus = true;
@@ -1059,8 +1061,10 @@ namespace
          const float total = (float)(snap->scrollbackSize + snap->rows);
          const float h = std::max(tok::terminal_min, avail.y * (float)snap->rows / total);
          const float y = (avail.y - h) * (1.0f - (float)snap->scrollOffset / (float)snap->scrollbackSize);
+         // ui-content-begin: terminal: the screen text
          dl->AddRectFilled(ImVec2(origin.x + avail.x - tok::space_1, origin.y + y), ImVec2(origin.x + avail.x - 1.0f, origin.y + y + h),
                            tok::U32(tok::terminal_ansi8, CategoryColors::IsThemeLight()), tok::terminal_body_radius);
+         // ui-content-end
       }
       dl->PopClipRect();
 

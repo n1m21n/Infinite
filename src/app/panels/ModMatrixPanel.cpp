@@ -1,4 +1,5 @@
 // Modulation matrix panel (moved verbatim from main.cpp).
+#include "app/ui/design/components/FieldWell.h"
 #include "app/ui/design/components/MenuParts.h"
 #include "app/ui/design/components/ListRow.h"
 #include "app/ui/design/UiInteract.h"
@@ -13,6 +14,7 @@
 #include "app/ui/design/TokenColors.h"
 #include "app/ui/design/UiFmt.h"
 #include "app/ui/design/UiScope.h"
+#include "app/ui/design/components/Surface.h"
 
 namespace app
 {
@@ -43,7 +45,7 @@ namespace app
          char buf[64];
          snprintf(buf, sizeof(buf), "%s", gTypedParamText[editKey].c_str());
          const std::string typedId = std::string("##typed") + strId;
-         const bool entered = ImGui::InputText(typedId.c_str(), buf, sizeof(buf),
+         const bool entered = FieldWell::InputText(typedId.c_str(), buf, sizeof(buf),
                                                ImGuiInputTextFlags_EnterReturnsTrue);
          gTypedParamText[editKey] = buf;
          if (gTypedParamPendingInit.count(editKey) && ImGui::IsItemActive())
@@ -92,8 +94,8 @@ namespace app
          // light-mode hairline border around each field on top of that read
          // as a box-within-a-box, doubled-up rather than a single grid.
          if (noBorder)
-            ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
-         changed = ImGui::DragFloat(strId, value, step, minV, maxV, fmt);
+            Ui::PushFrameBorder(0.0f);
+         changed = FieldWell::Drag<float>(strId, value, step, minV, maxV, fmt);
          if (noBorder)
             ImGui::PopStyleVar();
          PopSliderStyle();
@@ -308,7 +310,7 @@ namespace app
    {
       const float cx = std::round(cell.x + cellH * 0.5f);
       const float cy = cell.y + cellH * 0.5f;
-      ImGui::GetWindowDrawList()->AddRectFilled(ImVec2(cx - tok::mod_matrix_kind_rail_gap, cy - tok::space_2), ImVec2(cx + tok::mod_matrix_kind_rail_gap, cy + tok::space_2), col, tok::mod_matrix_kind_rail_radius);
+      Surface::Bar(ImGui::GetWindowDrawList(), ImVec2(cx - tok::mod_matrix_kind_rail_gap, cy - tok::space_2), ImVec2(cx + tok::mod_matrix_kind_rail_gap, cy + tok::space_2), col, tok::mod_matrix_kind_rail_radius);
    }
 
    // Next column with text baseline aligned to the frame-height controls (Lo/Hi wells, chips) in the same row.
@@ -390,7 +392,7 @@ namespace app
             ImGui::TableSetupColumn("##unbind", ImGuiTableColumnFlags_WidthFixed, tok::mod_matrix_table_column_col_w_xxs);
             {
                UiType::Scope hs(UiType::Size::Body, UiType::Weight::Semibold);
-               ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(tcol.x, tcol.y, tcol.z, tok::mod_matrix_table_y_lg));
+               Ui::PushTextTone(ImVec4(tcol.x, tcol.y, tcol.z, tok::mod_matrix_table_y_lg));
                ImGui::TableHeadersRow();
                ImGui::PopStyleColor();
             }
@@ -472,7 +474,7 @@ namespace app
 
                const ImVec4 textColour = (src.enabled && !inert) ? ImGui::GetStyle().Colors[ImGuiCol_Text]
                                                      : ImGui::GetStyle().Colors[ImGuiCol_TextDisabled];
-               ImGui::PushStyleColor(ImGuiCol_Text, textColour);
+               Ui::PushTextTone(textColour);
 
                // Source
                NextCell();
@@ -521,7 +523,7 @@ namespace app
                   const ImU32 col = IM_COL32((int)std::round(tok::mod_matrix_table_shade_sm + (tok::mod_matrix_table_shade_xxs - tok::mod_matrix_table_shade_sm) * t),
                                              (int)std::round(tok::mod_matrix_table_shade_md + (tok::mod_matrix_table_shade_xl - tok::mod_matrix_table_shade_md) * t),
                                              (int)std::round(tok::mod_matrix_table_shade_lg + (tok::mod_matrix_table_shade_xs - tok::mod_matrix_table_shade_lg) * t), tok::mod_matrix_idle_col_alpha);
-                  ImGui::PushStyleColor(ImGuiCol_Text, col);
+                  Ui::PushTextTone(col);
                   ImGui::Text("%s", UiFmt::Pct((int)std::round(conf * 100.0f)).c);
                   ImGui::PopStyleColor();
                }

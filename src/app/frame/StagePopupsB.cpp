@@ -1,4 +1,5 @@
 // Split out of main(): see docs/plans/main-split/README.md (Block C)
+#include "app/ui/design/components/ColourChip.h"
 #include "app/ui/design/components/Scrollbar.h"
 #include "app/ui/design/UiInteract.h"
 #include "app/frame/CanvasLink.h"
@@ -17,6 +18,7 @@
 #include "app/ui/design/UiScope.h"
 #include "app/frame/FrameCtx.h"
 #include "app/panels/CurveEditorPanel.h"
+#include "app/ui/design/components/Surface.h"
 
 namespace app
 {
@@ -143,7 +145,7 @@ void DrawPopupsB(FrameCtx& fc)
          ImGui::SetNextWindowSize(ImVec2(gCommentEditRect.z, gCommentEditRect.w));
       }
       const float commentZoom = std::max(0.1f, gCommentEditZoom > 0.0f ? gCommentEditZoom : ed::GetCurrentZoom());
-      ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+      Ui::PushWindowPad(ImVec2(0.0f, 0.0f));
       ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
       ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
       ImGui::PushStyleColor(ImGuiCol_PopupBg, tok::RoleV4(tok::col::ink_black, 0.0f));
@@ -169,10 +171,10 @@ void DrawPopupsB(FrameCtx& fc)
                : ImVec4(col[0] * tok::stage_popups_b_y_sm + tok::stage_popups_b_y_sm, col[1] * tok::stage_popups_b_y_sm + tok::stage_popups_b_y_sm, col[2] * tok::stage_popups_b_y_sm + tok::stage_popups_b_y_sm, 1.0f);
 
             const float fontScale = CommentFontScale(c->fontSize);
-            ImGui::PushStyleColor(ImGuiCol_Text, textCol);
+            Ui::PushTextTone(textCol);
             ImGui::PushStyleColor(ImGuiCol_FrameBg, tok::RoleV4(tok::col::ink_black, 0.0f));
-            ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
-            ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(tok::stage_popups_b_ratio * commentZoom, tok::stage_popups_b_ratio * commentZoom));
+            Ui::PushFrameBorder(0.0f);
+            Ui::PushFramePad(ImVec2(tok::stage_popups_b_ratio * commentZoom, tok::stage_popups_b_ratio * commentZoom));
             // The one scrollbar look, inked black on a light note and white on a dark one (4 colours + 1 var,
             // counted in the pops below).
             Scrollbar::Push(isLight, 6.0f * commentZoom);
@@ -238,11 +240,7 @@ void DrawPopupsB(FrameCtx& fc)
             ImGui::TextDisabled("%s", gColor.label.c_str());
             gColorPickerRect = ImVec4(ImGui::GetCursorScreenPos().x, ImGui::GetCursorScreenPos().y,
                                       0.0f, 0.0f);
-            ImGui::ColorPicker3("##pick", gColor.target,
-                                ImGuiColorEditFlags_PickerHueBar |
-                                ImGuiColorEditFlags_DisplayRGB |
-                                ImGuiColorEditFlags_DisplayHSV |
-                                ImGuiColorEditFlags_DisplayHex);
+            ColourChip::PickColour(gColor.target, true);
             gColorPickerRect.z = ImGui::GetItemRectSize().x;
             gColorPickerRect.w = ImGui::GetItemRectSize().y;
          }
@@ -772,8 +770,8 @@ void DrawPopupsB(FrameCtx& fc)
             ImDrawList* dl = ImGui::GetForegroundDrawList();
             const ImVec4 tx = ImGui::GetStyleColorVec4(ImGuiCol_Text);
             const ImU32 fg = ImGui::GetColorU32(ImVec4(tx.x, tx.y, tx.z, tok::stage_popups_b_y_md));
-            dl->AddCircleFilled(c, r, ImGui::GetColorU32(over ? ImGuiCol_ButtonHovered : ImGuiCol_PopupBg), tok::stage_popups_b_segments);
-            dl->AddCircle(c, r, ImGui::GetColorU32(ImGuiCol_Border), tok::stage_popups_b_segments, 1.0f);
+            Surface::Dot(dl, c, r, ImGui::GetColorU32(over ? ImGuiCol_ButtonHovered : ImGuiCol_PopupBg));
+            Surface::Ring(dl, c, r, ImGui::GetColorU32(ImGuiCol_Border));
             glyph::Draw(dl, c, tok::icon_md * k, fg, IconsInfinite::Trash);
             if (over && ImGui::IsMouseClicked(0))
             {

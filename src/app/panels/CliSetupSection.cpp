@@ -1,6 +1,7 @@
 // Settings > Agents & Terminal > "Agents" (docs/plans/terminal/cli-setup.md). Draws what
 // CliSetup::Describe() says; reads only status.json, never terminal text, and spawns nothing itself:
 // the buttons hand one line to a new Terminal tab.
+#include "app/ui/design/components/FieldWell.h"
 #include "app/AppShared.h"
 #include "app/ui/design/UiFmt.h"
 #include "app/ui/design/components/Tip.h"
@@ -31,6 +32,7 @@
 #include <mutex>
 #include <sstream>
 #include <thread>
+#include "app/ui/design/components/Surface.h"
 
 namespace app
 {
@@ -57,16 +59,16 @@ namespace app
          if (s.Green())
          {
             const ImU32 col = tok::U32(tok::action_go, light);
-            dl->AddPolyline(std::array<ImVec2, tok::cli_setup_section_line_num_points>{ ImVec2(c.x - r, c.y), ImVec2(c.x - r * tok::cli_setup_section_step_icon_ratio, c.y + r * tok::cli_setup_section_read_file_y), ImVec2(c.x + r, c.y - r * tok::cli_setup_section_line_x) }.data(), tok::cli_setup_section_line_polyline_lg, col, 0, tok::cli_setup_section_line_polyline_sm);
+            Surface::Path(dl, std::array<ImVec2, tok::cli_setup_section_line_num_points>{ ImVec2(c.x - r, c.y), ImVec2(c.x - r * tok::cli_setup_section_step_icon_ratio, c.y + r * tok::cli_setup_section_read_file_y), ImVec2(c.x + r, c.y - r * tok::cli_setup_section_line_x) }.data(), tok::cli_setup_section_line_polyline_lg, col, tok::cli_setup_section_line_polyline_sm);
          }
          else if (s.state == S::kFailed)
             glyph::Draw(dl, c, size, tok::U32(tok::action_record, light), IconsInfinite::Error);
          else if (s.state == S::kRepair)
             glyph::Draw(dl, c, size, tok::U32(tok::action_learn, light), IconsInfinite::Warning);
          else if (s.state == S::kRunning)
-            dl->AddCircleFilled(c, r * tok::cli_setup_section_line_x, tok::U32(tok::action_learn, light));
+            Surface::Dot(dl, c, r * tok::cli_setup_section_line_x, tok::U32(tok::action_learn, light));
          else
-            dl->AddLine(ImVec2(c.x - r * tok::cli_setup_section_line_x, c.y), ImVec2(c.x + r * tok::cli_setup_section_line_x, c.y), ImGui::GetColorU32(ImGuiCol_TextDisabled), tok::cli_setup_section_step_icon_stroke);
+            Surface::Line(dl, ImVec2(c.x - r * tok::cli_setup_section_line_x, c.y), ImVec2(c.x + r * tok::cli_setup_section_line_x, c.y), ImGui::GetColorU32(ImGuiCol_TextDisabled), tok::cli_setup_section_step_icon_stroke);
          Ui::Claim(ImVec2(size, size));
       }
    }
@@ -298,11 +300,11 @@ namespace app
          const std::string label = std::string(T("Saved chats")) + " (" + std::to_string(count) + ")";
          FormParts::Label(label.c_str());
          Ui::Claim(ImVec2(0.0f, rowH));
-         ImGui::BeginDisabled(count == 0 || ChatBusy());
+         Ui::BeginDisabled(count == 0 || ChatBusy());
          if (button(L("Clear all"), false))
             ImGui::OpenPopup("##clearchats");
-         ImGui::EndDisabled();
-         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(tok::space_3, tok::space_3));
+         Ui::EndDisabled();
+         Ui::PushWindowPad(ImVec2(tok::space_3, tok::space_3));
          if (MenuParts::BeginPopup("##clearchats"))
          {
             ImGui::TextUnformatted(T("Delete every saved chat?"));
@@ -388,7 +390,7 @@ namespace app
 
          FormParts::Label(L("Base URL"));
          ImGui::SetNextItemWidth(-1.0f);
-         ImGui::InputText("##customurl", sUrlBuf, sizeof sUrlBuf);
+         FieldWell::InputText("##customurl", sUrlBuf, sizeof sUrlBuf);
          if (ImGui::IsItemDeactivatedAfterEdit())
          {
             prefs.customBaseUrl = sUrlBuf;
@@ -398,7 +400,7 @@ namespace app
 
          FormParts::Label(L("Model ID"));
          ImGui::SetNextItemWidth(-1.0f);
-         ImGui::InputText("##custommodel", sModelBuf, sizeof sModelBuf);
+         FieldWell::InputText("##custommodel", sModelBuf, sizeof sModelBuf);
          if (ImGui::IsItemDeactivatedAfterEdit())
          {
             prefs.customModel = sModelBuf;
@@ -408,7 +410,7 @@ namespace app
 
          FormParts::Label(L("API key"));
          ImGui::SetNextItemWidth(-1.0f);
-         ImGui::InputTextWithHint("##customkey", T("Optional for local Ollama; stored in Keychain"), sKeyBuf, sizeof sKeyBuf, ImGuiInputTextFlags_Password);
+         FieldWell::InputTextWithHint("##customkey", T("Optional for local Ollama; stored in Keychain"), sKeyBuf, sizeof sKeyBuf, ImGuiInputTextFlags_Password);
          if (ImGui::IsItemDeactivatedAfterEdit())
          {
             if (sKeyBuf[0] == '\0')
@@ -432,7 +434,7 @@ namespace app
             const std::string statusText = sTesting.load() ? std::string(T("Testing…")) : (sTestStatus.empty() ? std::string(T("Not tested")) : sTestStatus);
             value(statusText, sTestStatus.empty() && !sTesting.load());
          }
-         ImGui::BeginDisabled(sTesting.load());
+         Ui::BeginDisabled(sTesting.load());
          if (button(L("Test connection"), false))
          {
             prefs.customBaseUrl = sUrlBuf;
@@ -458,7 +460,7 @@ namespace app
                sTesting.store(false);
             }).detach();
          }
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
 
          Ui::Spacer(Ui::Space::S1);
          SectionCard::End();

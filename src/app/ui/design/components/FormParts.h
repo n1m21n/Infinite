@@ -3,6 +3,7 @@
 // Signatures mirror the ImGui calls they replace (label first, "##" or "###" suffix tolerated), so a call site only
 // changes its namespace.
 #pragma once
+#include "app/ui/design/components/ColourChip.h"
 #include <algorithm>
 #include "app/ui/design/TokenColors.h"
 #include <cstring>
@@ -71,7 +72,7 @@ namespace FormParts
       bool changed = false;
       if (ImGui::BeginPopup(id))
       {
-         changed = ImGui::ColorPicker3("##pick", rgb, ImGuiColorEditFlags_NoSidePreview | ImGuiColorEditFlags_NoSmallPreview);
+         changed = ColourChip::PickColour(rgb);
          ImGui::EndPopup();
       }
       return changed;

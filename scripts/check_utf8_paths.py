@@ -52,8 +52,9 @@ ALLOW = {
     # sketch-check is a developer CLI that takes its own argv.
     ("src/core/sketch/SketchCheck.cpp", 'if (FILE* fp = std::fopen(path.c_str(), "wb"))'),
     ("src/core/sketch/SketchCheck.cpp", 'if (FILE* fp = std::fopen(argv[1], "wb"))'),
-    # f and files.front() are std::filesystem::path.
-    ("src/app/panels/View2DPanel.cpp", "std::ofstream(f, std::ios::binary).write(bytes.data(), (std::streamsize)bytes.size());"),
+    # f, file and files.front() are std::filesystem::path.
+    ("src/app/panels/View2DSelfCheck3.cpp", "std::ofstream(f, std::ios::binary).write(bytes.data(), (std::streamsize)bytes.size());"),
+    ("src/app/panels/View2DHistory.cpp", "std::ofstream f(file, std::ios::binary);"),
     ("src/nodes/DrumSequencerNode.cpp", "std::ifstream f(files.front());"),
     # LoadIes takes a std::filesystem::path; both callers build it with AppPaths::FsPath.
     ("src/engine/Ies.h", "std::ifstream f(path, std::ios::binary);"),

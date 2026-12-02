@@ -96,7 +96,6 @@ namespace Ml
          std::string activeFamily;
          std::map<std::string, Tracking::OrtModel*> sessions;
          std::map<std::string, std::string> verifiedSha; // path -> verified sha256
-         std::function<void()> externalEvict;
          std::atomic<double> lastUse{ 0.0 };
       };
 
@@ -329,12 +328,10 @@ namespace Ml
          if (!s.rt.Loaded() && !s.rt.Load(libPath, err))
             return false;
 
-         // Enforce strictly one model family resident at a time across both ModelRegistry and AiSelect.
+         // Strictly one model family resident at a time (AI Select, Depth and Inpaint included).
          if (s.activeFamily != spec.family)
          {
             CloseAllSessionsLocked(s);
-            if (s.externalEvict)
-               s.externalEvict();
             s.activeFamily = spec.family;
          }
 
@@ -369,20 +366,6 @@ namespace Ml
          return ok;
       }
 
-      void SetExternalEvict(std::function<void()> fn)
-      {
-         RegistryState& s = R();
-         std::lock_guard<std::mutex> lk(s.rtMu);
-         s.externalEvict = std::move(fn);
-      }
-
-      void EvictLocal()
-      {
-         RegistryState& s = R();
-         std::lock_guard<std::mutex> lk(s.rtMu);
-         CloseAllSessionsLocked(s);
-      }
-
       void Tick(double nowSeconds)
       {
          (void)nowSeconds;
@@ -397,7 +380,9 @@ namespace Ml
 
       void Unload()
       {
-         EvictLocal();
+         RegistryState& s = R();
+         std::lock_guard<std::mutex> lk(s.rtMu);
+         CloseAllSessionsLocked(s);
       }
 
       std::string ActiveFamily()

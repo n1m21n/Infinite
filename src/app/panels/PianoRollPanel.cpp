@@ -13,6 +13,7 @@
 #include "app/ui/design/GlyphDraw.h"
 #include "app/ui/design/TokenColors.h"
 #include "app/ui/design/components/PanelKit.h"
+#include "app/ui/design/components/PianoRollParts.h"
 #include "app/ui/design/components/ActionButton.h"
 #include "app/ui/design/components/EmptyState.h"
 #include "app/ui/design/components/ChipButton.h"
@@ -591,17 +592,11 @@ namespace
             continue;
          const ImVec4 col = ClipColor(c, page);
          const bool on = s.clips.count(c.id) != 0;
-         dl->AddRectFilled(ImVec2(cx0, y0), ImVec2(cx1, y1), WithAlpha(col, c.enabled ? (on ? tok::piano_roll_clip_strip_shade_lg : tok::piano_roll_clip_strip_shade_sm) : tok::piano_roll_fill_alpha_lg), tok::radius_control);
-         if (on)
-            dl->AddRect(ImVec2(cx0, y0), ImVec2(cx1, y1), Tint(tok::piano_roll_outline_shade_sm), tok::radius_control);
+         PianoRollParts::ClipBlock(dl, ImVec2(cx0, y0), ImVec2(cx1, y1), col, c.enabled, on);
          if (!c.enabled || LinkedNode(page) == nullptr)
             DrawArrangeHatch(dl, ImVec2(cx0, y0), ImVec2(cx1, y1), Tint(tok::piano_roll_arrange_hatch_shade_md));
          if (!c.name.empty())
-         {
-            dl->PushClipRect(ImVec2(cx0, y0), ImVec2(cx1, y1), true);
-            dl->AddText(ImVec2(cx0 + tok::space_1, (y0 + y1 - ImGui::GetFontSize()) * 0.5f), Tint(tok::piano_roll_text_shade_lg), c.name.c_str());
-            dl->PopClipRect();
-         }
+            PianoRollParts::ClipName(dl, ImVec2(cx0, y0), ImVec2(cx1, y1), c.name.c_str());
       }
    }
 
@@ -737,20 +732,8 @@ namespace
    }
    // ui-content-end
 
-   bool IconChip(const char* id, const char* glyphStr, bool on, const char* tip, bool green = false)
-   {
-      return PanelKit::IconChip(id, glyphStr, on, tip, kIconW, PanelKit::Chip(), green ? ActionButton::Kind::Go : ActionButton::Kind::Plain);
-   }
 
-   float TextW(const char* label) { return ImGui::CalcTextSize(label, ImGui::FindRenderedTextEnd(label)).x + tok::piano_roll_text_w_ratio * tok::space_3; }
 
-   bool TextChip(const char* label, bool on = false, ActionButton::Kind kind = ActionButton::Kind::Plain)
-   {
-      ActionButton::Scoped() = on ? ActionButton::Kind::Selected : ActionButton::Kind::Plain;
-      const bool clicked = ActionButton::Draw(label, ImVec2(TextW(label), PanelKit::Chip()), kind);
-      ActionButton::Scoped() = ActionButton::Kind::Plain;
-      return clicked;
-   }
 
    using PanelKit::PickerFace;
    using PanelKit::BeginPickerMenu;
@@ -1579,12 +1562,12 @@ namespace
          if (m.id == s.recDevice)
             devLabel = m.name;
       if (!haveMidi)
-         ImGui::BeginDisabled();
-      if (IconChip("##pianoRecord", s.recording ? IconsInfinite::RecordFill : IconsInfinite::Record, s.recording,
+         Ui::BeginDisabled();
+      if (PanelKit::ToolChip("##pianoRecord", s.recording ? IconsInfinite::RecordFill : IconsInfinite::Record, s.recording,
                    haveMidi ? T("Record notes from your MIDI controller while the transport plays (R)") : T("Connect a MIDI controller to record")))
          s.recording = !s.recording;
       if (!haveMidi)
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
       FormParts::Inline(0.0f, tok::space_1);
       const float devW = tok::piano_roll_dev_w;
       ImVec2 bmin, bmax;
@@ -1608,15 +1591,15 @@ namespace
       State& s = S();
       const float gap = tok::space_1, gapGroup = tok::space_3;
       DrawPagePicker();
-      ImGui::BeginDisabled(page.id == 0); // no page yet: the tools show, the picker stays live
+      Ui::BeginDisabled(page.id == 0); // no page yet: the tools show, the picker stays live
 
       // The transport, in the Timeline's and the Sample Studio's place: play, back, record, its input.
       FormParts::Inline(0.0f, gapGroup);
       const bool playing = Transport::Instance().IsPlaying();
-      if (IconChip("##pianoPlay", playing ? IconsInfinite::PauseFill : IconsInfinite::PlayFill, playing, playing ? T("Pause (Space)") : T("Play (Space)"), true))
+      if (PanelKit::ToolChip("##pianoPlay", playing ? IconsInfinite::PauseFill : IconsInfinite::PlayFill, playing, playing ? T("Pause (Space)") : T("Play (Space)"), true))
          LaunchRequestTogglePlay();
       FormParts::Inline(0.0f, gap);
-      if (IconChip("##pianoRewind", IconsInfinite::Rewind, false, T("Return to Start (Enter)")))
+      if (PanelKit::ToolChip("##pianoRewind", IconsInfinite::Rewind, false, T("Return to Start (Enter)")))
          LaunchRequestRewind();
       FormParts::Inline(0.0f, gap);
       DrawRecordControls();
@@ -1633,7 +1616,7 @@ namespace
       DrawToolPicker(page, rollW, rollH);
       FormParts::Inline(0.0f, gap);
       const Arrange::Settings& st = gArrange.settings;
-      if (IconChip("##pianoSnap", IconsInfinite::Snap, st.snapDivision != 0, T("Snap to the grid")))
+      if (PanelKit::ToolChip("##pianoSnap", IconsInfinite::Snap, st.snapDivision != 0, T("Snap to the grid")))
       {
          if (st.snapDivision != 0)
             s.lastDivision = st.snapDivision;
@@ -1643,7 +1626,7 @@ namespace
       DrawGridChip();
       FormParts::Inline(0.0f, gap);
       // The same loop region as the Timeline's toggle; arming it fits the region to the selection (Cmd+L) when there is one.
-      if (IconChip("##pianoLoop", IconsInfinite::Loop, st.loop.enabled,
+      if (PanelKit::ToolChip("##pianoLoop", IconsInfinite::Loop, st.loop.enabled,
                    st.loop.enabled ? T("Loop Region: Enabled") : T("Toggle Loop Region (Shift+drag on ruler)")))
       {
          if (st.loop.enabled)
@@ -1652,7 +1635,7 @@ namespace
             SetLoopFromSelection(page);
       }
       FormParts::Inline(0.0f, gap);
-      if (IconChip("##pianoScale", page.scaleSnap ? IconsInfinite::NoteSnapFill : IconsInfinite::NoteSnap, page.scaleSnap,
+      if (PanelKit::ToolChip("##pianoScale", page.scaleSnap ? IconsInfinite::NoteSnapFill : IconsInfinite::NoteSnap, page.scaleSnap,
                    T("Snap drawn and moved notes to the scale")))
       {
          const uint64_t lane = page.id;
@@ -1663,13 +1646,13 @@ namespace
          });
       }
       FormParts::Inline(0.0f, gap);
-      if (IconChip("##pianoFold", IconsInfinite::Fold, s.fold, T("Fold to the keys in use")))
+      if (PanelKit::ToolChip("##pianoFold", IconsInfinite::Fold, s.fold, T("Fold to the keys in use")))
          s.fold = !s.fold;
       FormParts::Inline(0.0f, gap);
-      if (IconChip("##pianoAudition", IconsInfinite::Audition, s.audition, T("Hear notes as you touch them")))
+      if (PanelKit::ToolChip("##pianoAudition", IconsInfinite::Audition, s.audition, T("Hear notes as you touch them")))
          s.audition = !s.audition;
       FormParts::Inline(0.0f, gap);
-      if (IconChip("##pianoFollow", IconsInfinite::Follow, s.follow, T("Follow the playhead")))
+      if (PanelKit::ToolChip("##pianoFollow", IconsInfinite::Follow, s.follow, T("Follow the playhead")))
          s.follow = !s.follow;
       FormParts::Inline(0.0f, gapGroup);
       {
@@ -1699,7 +1682,7 @@ namespace
          }
       }
       FormParts::Inline(0.0f, gapGroup);
-      if (TextChip(T("Generate"), false, ActionButton::Kind::Primary))
+      if (PanelKit::ToolTextChip(T("Generate"), false, ActionButton::Kind::Primary))
          Generate(page);
       if (ImGui::IsItemHovered())
          HelpTip("%s", T("Generate notes in the page's key (G). Alt+drag the ruler sets the range; selected notes regenerate in place"));
@@ -1714,13 +1697,13 @@ namespace
       // over the Bars pill.
       FormParts::Inline(std::max(ImGui::GetItemRectMax().x - ImGui::GetWindowPos().x + ImGui::GetScrollX() + gap,
                                  ImGui::GetContentRegionMax().x - kIconW));
-      if (IconChip("##pianoSettings", IconsInfinite::Edit, s.settingsOpen || s.genOpen, T("Settings for the page, clip or note")))
+      if (PanelKit::ToolChip("##pianoSettings", IconsInfinite::Edit, s.settingsOpen || s.genOpen, T("Settings for the page, clip or note")))
       {
          const bool open = s.settingsOpen || s.genOpen;
          s.settingsOpen = !open;
          s.genOpen = false;
       }
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
    }
 
    struct NoteHit
@@ -2788,10 +2771,10 @@ namespace
       UiDensity::Compact compact;
       SectionCard::BeginWindow();
       const FormParts::Narrow narrow;
-      if (TextChip(T("Settings"), !s.genOpen))
+      if (PanelKit::ToolTextChip(T("Settings"), !s.genOpen))
          s.genOpen = false;
       FormParts::Inline(0.0f, tok::space_1);
-      if (TextChip(T("Generate"), s.genOpen))
+      if (PanelKit::ToolTextChip(T("Generate"), s.genOpen))
          s.genOpen = true;
       Ui::Spacer(Ui::Space::S1);
       if (s.genOpen)
@@ -3300,8 +3283,10 @@ namespace
       {
          const ImVec2 p0(std::min(mouse.x, s.dragFrom.x), std::min(mouse.y, s.dragFrom.y));
          const ImVec2 p1(std::max(mouse.x, s.dragFrom.x), std::max(mouse.y, s.dragFrom.y));
+         // ui-content-begin: piano roll: the marquee over the notes
          dl->AddRectFilled(p0, p1, AccentU32(tok::piano_roll_page_accent_alpha_sm));
          dl->AddRect(p0, p1, AccentU32(tok::piano_roll_page_accent_alpha_lg));
+         // ui-content-end
       }
       dl->PopClipRect();
       DrawKeys(dl, a, page);
@@ -3316,14 +3301,10 @@ namespace
       if (gArrangeScrubbing && s.drag == Drag::Scrub)
          TimeRuler::Playhead(dl, a.TickX((double)gArrangeScrubTick), a.rulerY, a.rollB, a.x0, a.x1, true);
       if (page.clips.empty())
-      {
-         const char* text = T("Draw a clip, drop a .mid, or record");
-         const ImVec2 ts = ImGui::CalcTextSize(text);
-         dl->AddText(ImVec2((a.x0 + a.x1 - ts.x) * 0.5f, (a.rollY + a.rollB - ts.y) * 0.5f), ImGui::GetColorU32(ImGuiCol_TextDisabled), text);
-      }
+         EmptyState::DrawTo(dl, ImVec2(a.x0, a.rollY), ImVec2(a.x1, a.rollB), T("Draw a clip, drop a .mid, or record"));
       if (!s.dropMessage.empty())
       {
-         dl->AddText(ImVec2(a.x0 + tok::space_3, a.rollY + tok::space_2), ImGui::GetColorU32(ImGuiCol_Text), s.dropMessage.c_str());
+         PianoRollParts::DropNotice(dl, ImVec2(a.x0 + tok::space_3, a.rollY + tok::space_2), s.dropMessage.c_str());
          if (ImGui::IsMouseClicked(ImGuiMouseButton_Left))
             s.dropMessage.clear();
       }

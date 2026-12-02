@@ -28,7 +28,9 @@ namespace app
       dl->PushClipRect(a, b, true);
       const float h = b.y - a.y;
       for (float x = a.x - h; x < b.x; x += spacing)
+         // ui-content-begin: timeline: the hatch over muted time
          dl->AddLine(ImVec2(x, b.y), ImVec2(x + h, a.y), col, tok::arrange_hatch_stroke);
+         // ui-content-end
       dl->PopClipRect();
    }
 
@@ -490,7 +492,7 @@ namespace app
 
       ImGui::SetNextItemWidth(width);
       FieldWell::PushStyle();
-      const bool dragged = ImGui::DragFloat(label, &v, speed, vlo, vhi, shown.c_str(),
+      const bool dragged = FieldWell::Drag<float>(label, &v, speed, vlo, vhi, shown.c_str(),
                                             ImGuiSliderFlags_NoInput);
       FieldWell::PopStyle();
 
@@ -573,7 +575,7 @@ namespace app
       }
 
       ImGui::SetNextItemWidth(width);
-      const bool dragged = ImGui::DragFloat(label, v, speed, v_min, v_max, format,
+      const bool dragged = FieldWell::Drag<float>(label, v, speed, v_min, v_max, format,
                                             ImGuiSliderFlags_NoInput);
       if (ImGui::IsItemHovered())
       {

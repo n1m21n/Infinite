@@ -1960,13 +1960,13 @@ namespace app
       {
          AudioKnobRow row(tok::fx_key_snap_body_audio_knob_row_layout, tok::fx_row_layout_lg, 0.0f, false);
          if (globalKey)
-            ImGui::BeginDisabled();
+            Ui::BeginDisabled();
          row.Dropdown("scale", MusicTime::ScaleTypeList(), (int)lroundf(n->Param("scale")),
                       [n](int i) { PushUndoCheckpoint(); *n->ParamPtr("scale") = (float)i; });
          row.Dropdown("root", NoteNameList(), (int)lroundf(n->Param("root")),
                       [n](int i) { PushUndoCheckpoint(); *n->ParamPtr("root") = (float)i; });
          if (globalKey)
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
          bool globalBool = globalKey;
          bool globalChanged = false;
          if (row.Checkbox("global key##keySnapGlobal", &globalBool, &globalChanged))
@@ -2307,13 +2307,13 @@ namespace app
       const bool designOff = hasFile && !(fileError && !fileError->empty());
       {
          AudioKnobRow row(tok::fx_convolution_reverb_body_audio_knob_row_layout, kKnobLarge);
-         ImGui::BeginDisabled(designOff);
+         Ui::BeginDisabled(designOff);
          row.Dropdown("shape", { "Room", "Hall", "Chamber", "Tunnel" }, shape, [n](int i) {
             PushUndoCheckpoint();
             *n->ParamPtr("shape") = (float)i;
          });
          Ui::DrawKnobs(row, n, kConvolutionReverbBodyRows1);
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          row.End();
       }
       {
@@ -2335,9 +2335,9 @@ namespace app
                }
             }
          }
-         ImGui::BeginDisabled(designOff);
+         Ui::BeginDisabled(designOff);
          Ui::DrawKnobs(row, n, kConvolutionReverbBodyRows2);
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          Ui::DrawKnob(row, n, ConvolutionReverbBodyRow::Knob<&AudioEffectNode::mix>("mix", 0.0f, 1.0f).Fmt("%.2f"));
          row.End();
       }

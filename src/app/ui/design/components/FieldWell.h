@@ -161,6 +161,37 @@ namespace FieldWell
       return r || restored;
    }
 
+   // Drag field in the same well, for values with no natural range (lo == hi means unbounded): no fill, the value
+   // text and the drag. Double-click or Ctrl+click types a number, as in Slider.
+   template <class T>
+   inline bool Drag(const char* label, T* v, float speed, T lo = T(), T hi = T(), const char* fmt = nullptr, ImGuiSliderFlags fl = 0)
+   {
+      constexpr ImGuiDataType dt = std::is_same<T, int>::value ? ImGuiDataType_S32 : ImGuiDataType_Float;
+      PushStyle(ImGui::GetID(label) ^ 0x9e3779b9u);
+      const bool r = ImGui::DragScalar(label, dt, v, speed, lo != hi ? &lo : nullptr, lo != hi ? &hi : nullptr, fmt, fl);
+      PopStyle();
+      return r;
+   }
+
+   // A vector of `n` floats (position, rotation, quaternion) as one row of drag fields in the well.
+   inline bool DragN(const char* label, float* v, int n, float speed, float lo = 0.0f, float hi = 0.0f, const char* fmt = "%.3f",
+                     ImGuiSliderFlags fl = 0)
+   {
+      PushStyle(ImGui::GetID(label) ^ 0x9e3779b9u);
+      const bool r = ImGui::DragScalarN(label, ImGuiDataType_Float, v, n, speed, lo != hi ? &lo : nullptr, lo != hi ? &hi : nullptr, fmt, fl);
+      PopStyle();
+      return r;
+   }
+
+   // A typed number (zoom percent): the text field in the well, no step buttons.
+   inline bool InputFloat(const char* label, float* v, const char* fmt = "%.3f", ImGuiInputTextFlags flags = 0)
+   {
+      PushStyle();
+      const bool r = ImGui::InputFloat(label, v, 0.0f, 0.0f, fmt, flags);
+      PopStyle();
+      return r;
+   }
+
    // Text input in the same well (rename fields).
    inline bool InputText(const char* label, char* buf, size_t size, ImGuiInputTextFlags flags = 0)
    {
@@ -194,10 +225,19 @@ namespace FieldWell
       return r;
    }
 
-   inline bool InputTextMultiline(const char* label, std::string* str, ImVec2 sz, ImGuiInputTextFlags flags = 0)
+   inline bool InputTextWithHint(const char* label, const char* hint, std::string* str, ImGuiInputTextFlags flags = 0)
    {
       PushStyle();
-      const bool r = ImGui::InputTextMultiline(label, str, sz, flags);
+      const bool r = ImGui::InputTextWithHint(label, hint, str, flags);
+      PopStyle();
+      return r;
+   }
+
+   inline bool InputTextMultiline(const char* label, std::string* str, ImVec2 sz, ImGuiInputTextFlags flags = 0,
+                                  ImGuiInputTextCallback cb = nullptr, void* user = nullptr)
+   {
+      PushStyle();
+      const bool r = ImGui::InputTextMultiline(label, str, sz, flags, cb, user);
       PopStyle();
       return r;
    }
