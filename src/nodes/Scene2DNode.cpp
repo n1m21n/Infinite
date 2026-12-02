@@ -4882,7 +4882,15 @@ void Scene2DNode::DrawLayer(const Layer& l, int depth, int frameId, float opacit
       a.crop[2] = std::clamp(1.0f - l.crop[2] / a.box[0], a.crop[0], 1.0f);
       a.crop[3] = std::clamp(1.0f - l.crop[3] / a.box[1], a.crop[1], 1.0f);
    }
-   a.nearest = l.nearest || l.aaMode == 2;
+   // A layer that sits on the pixel grid (texture texel = document pixel: no turn, no scale, a whole-pixel offset) takes
+   // its texels as they are. Filtering there is exact only in exact maths: the UV comes back through the inverse
+   // matrix a hair off the texel centre, and a GPU with coarse filter weights (Mesa llvmpipe: 1/256) then mixes in a
+   // sliver of the neighbour (Linux CI: a red checker texel exported as 255,0,1).
+   auto whole = [](float v) { return std::fabs(v - std::round(v)) < 1e-4f; };
+   const bool onGrid = !a.card && !l.warpOn && std::fabs(a.box[0] - (float)a.texW) < 1e-3f && std::fabs(a.box[1] - (float)a.texH) < 1e-3f &&
+                       std::fabs(h[0] - 1.0f) < 1e-6f && std::fabs(h[4] - 1.0f) < 1e-6f && std::fabs(h[1]) < 1e-6f && std::fabs(h[3]) < 1e-6f &&
+                       std::fabs(h[6]) < 1e-9f && std::fabs(h[7]) < 1e-9f && std::fabs(h[8] - 1.0f) < 1e-6f && whole(h[2]) && whole(h[5]);
+   a.nearest = l.nearest || l.aaMode == 2 || onGrid;
    // A paint layer shows only its painted tiles: crop to them (one texel wider, so filtering reads the same), which
    // lets the pass touch only that part of the frame.
    if (l.kind == Kind::Paint && !((mStroke.Active() || mArt.on) && mPaintId == l.id) && l.pw > 0 && l.ph > 0)

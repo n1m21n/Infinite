@@ -8,7 +8,7 @@ Last updated: **2026-12-02**. Every session updates this file at the end of its 
 |---|---|
 | `main` | compiles everywhere again (run 46920412015) |
 | Same run, failed | plugin-mode UI audit on Linux gcc and macOS ("Reference in chat" greyed, not hidden, inside a DAW); Linux clang `VIEW2DTEST`, `GENSAMPLETEST` |
-| `bugfix/main-green-dec02` | hides "Reference in chat" in plugin mode (audit: 0 problems); fixes 4 `VIEW2DTEST` checks; marks 3 as platform gaps; probes the last 2; on CI, not merged |
+| `bugfix/main-green-dec02` | hides "Reference in chat" in plugin mode (audit: 0 problems); fixes 4 `VIEW2DTEST` checks; marks 3 as platform gaps; fixes the last 2 (area type first line drops by the tallest letter; pixel-aligned layers composite texel for texel); design rule allows plugin-mode hiding; on CI, not merged |
 | Local machine | no builds or tests; GitHub Actions only |
 
 ## Engine
@@ -25,7 +25,7 @@ Last updated: **2026-12-02**. Every session updates this file at the end of its 
 
 | Panel | Works | Broken or in progress | Next |
 |---|---|---|---|
-| 2D View | layers, paint, text, effects | Linux `VIEW2DTEST`, 9 checks split: 4 were test faults (macOS font names Helvetica/Courier; a brush width compared across two random dither seeds), fixed; 3 are platform gaps shown as `[gap]` (OpenType numerals and stylistic sets need HarfBuzz; spelling is a stub on Linux and Windows); 2 unexplained (area type leaves its path, layer export pixel wrong), probes added. Speed target of 20 layers at 1080p under 4 ms missed | read the probes, fix those 2; HarfBuzz and a spell checker for Linux and Windows |
+| 2D View | layers, paint, text, effects | Linux `VIEW2DTEST`, 9 checks split: 4 were test faults (macOS font names Helvetica/Courier; a brush width compared across two random dither seeds), fixed; 3 are platform gaps shown as `[gap]` (OpenType numerals and stylistic sets need HarfBuzz; spelling is a stub on Linux and Windows); 2 engine bugs fixed: area type's first line sat one cap height down so ascenders poked above the path; a pixel-aligned layer was filtered, and on GPUs with coarse filter weights (Mesa) a texel took 1/256 of its neighbour, now read exactly. Speed target of 20 layers at 1080p under 4 ms missed | confirm on CI; HarfBuzz and a spell checker for Linux and Windows |
 | 3D View | composer over node outputs | compile error on `main` (see above) | merge the fix |
 | Piano Roll | per-lane editing | crawler flags: one undo that does not restore, slow first frame (about 1.2 s) | confirm and fix |
 | Sample generator | generates and scores takes offline | compatibility gate fails on Linux; some style families cannot be judged by it | fix the gate failure |

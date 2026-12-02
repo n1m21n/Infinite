@@ -424,7 +424,15 @@ bool Scene2DNode::TypeGlyphAnchors(const Layer& l, std::vector<std::vector<float
             space = std::max(0.1f, (a1 - a0) - (b1 - b0));
          }
       }
-      const float cap = k, pitch = std::max(0.5f, l.leading) * 1.43f * k, gap = space * k;
+      // The first line sits one ink height below the path's top: ascenders and accents (d, l, É) rise above the cap
+      // height, and a cap-height drop let them poke out of the shape (DejaVu 'd' is ~1.04 cap).
+      float rise = 1.0f;
+      for (const Word& w : words)
+         for (const auto& c : w.c)
+            for (size_t i = 1; i < c.points.size(); i += 2)
+               rise = std::max(rise, c.points[i]);
+      rise = std::min(rise, 2.0f);   // a broken outline must not push every line down
+      const float cap = rise * k, pitch = std::max(0.5f, l.leading) * 1.43f * k, gap = space * k;
       size_t next = 0;
       float base = top + cap;
       int guard = 0;
