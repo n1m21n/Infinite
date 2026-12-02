@@ -471,6 +471,10 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Chua Chaotic Attractor Synth](https://infinitedevices.org/library/chua-chaotic-attractor-synth.html): Cross-coupled nonlinear FM/PM oscillator with soft-clipped feedback self-modulation, sub-harmonic anchor, and resonant lowpass damping. (file: https://infinitedevices.org/assets/templates/chua-chaotic-attractor-synth.inf)
 - [Cassette Azimuth Wow FX](https://infinitedevices.org/library/cassette-azimuth-wow-fx.html): Analog cassette-deck azimuth phase dispersion with dual-capstan wow and flutter modulation, oxide saturation, and warm head-bump. (file: https://infinitedevices.org/assets/templates/cassette-azimuth-wow-fx.inf)
 - [Schroeder Allpass Diffusion FX](https://infinitedevices.org/library/schroeder-allpass-diffusion-fx.html): Four-stage cascaded allpass dispersion network with damped high-frequency air absorption and shimmering feedback tail. (file: https://infinitedevices.org/assets/templates/schroeder-allpass-diffusion-fx.inf)
+- [Buchla Easel LPG Synth](https://infinitedevices.org/library/buchla-easel-lpg-synth.html): West-Coast Buchla 259/208-inspired dual complex oscillator with FM index modulation, five-stage wavefolder, and vactrol low-pass gate. (file: https://infinitedevices.org/assets/templates/buchla-easel-lpg-synth.inf)
+- [Subharchord Subharmonic Synth](https://infinitedevices.org/library/subharchord-subharmonic-synth.html): Trautonium and Subharchord-inspired subharmonic divider organ combining fundamental, 1/2, 1/3, and 1/4 undertones through a resonant formant bank. (file: https://infinitedevices.org/assets/templates/subharchord-subharmonic-synth.inf)
+- [EMT 140 Plate Reverb FX](https://infinitedevices.org/library/emt-140-plate-reverb-fx.html): Tensioned steel-plate reverberator using six asymmetric dispersive allpass stages, steel modal damping, and transformer saturation. (file: https://infinitedevices.org/assets/templates/emt-140-plate-reverb-fx.inf)
+- [Binson Echorec Drum FX](https://infinitedevices.org/library/binson-echorec-drum-fx.html): Rotary magnetic-drum four-head echo simulator with staggered allpass phase dispersion, drum-speed flutter, and warm tube oxide saturation. (file: https://infinitedevices.org/assets/templates/binson-echorec-drum-fx.inf)
 
 ## Library: Community
 
@@ -894,7 +898,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 
 ## Audio-Reactive Visual Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 191 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 193 live audio-reactive WebGL visuals, each with a copy-paste iframe
 
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Iridescent Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
@@ -911,4 +915,4 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Kaleidoscope Mirror](https://infinitedevices.org/embeds/kaleidoscope-mirror.html): An eight-fold mirrored crystal. Bass spins it, highs sharpen the facets.
 - [Neon Matrix](https://infinitedevices.org/embeds/neon-matrix.html): A synthwave perspective floor under a low sun. The sun swells with the bass.
 - [Audio Waveform](https://infinitedevices.org/embeds/audio-waveform.html): A circular oscilloscope ribbon ringed by spectrum bars.
-- ... and 176 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).
+- ... and 178 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).

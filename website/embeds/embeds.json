@@ -955,6 +955,16 @@
       "slug": "belousov-turing-morphogenesis",
       "title": "Belousov Turing Morphogenesis",
       "description": "Audio-reactive Belousov-Turing chemical wave morphogenesis shader."
+    },
+    {
+      "slug": "fresnel-zone-diffraction",
+      "title": "Fresnel Zone Diffraction",
+      "description": "Audio-reactive Fresnel zone plate wave interference shader."
+    },
+    {
+      "slug": "opus-sectile-travertine",
+      "title": "Opus Sectile Travertine",
+      "description": "Audio-reactive Roman Opus Sectile travertine and porphyry marble shader."
     }
   ]
 }

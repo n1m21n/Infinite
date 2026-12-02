@@ -471,6 +471,10 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Chua Chaotic Attractor Synth](https://infinitedevices.org/library/chua-chaotic-attractor-synth.html): Cross-coupled nonlinear FM/PM oscillator with soft-clipped feedback self-modulation, sub-harmonic anchor, and resonant lowpass damping. (file: https://infinitedevices.org/assets/templates/chua-chaotic-attractor-synth.inf)
 - [Cassette Azimuth Wow FX](https://infinitedevices.org/library/cassette-azimuth-wow-fx.html): Analog cassette-deck azimuth phase dispersion with dual-capstan wow and flutter modulation, oxide saturation, and warm head-bump. (file: https://infinitedevices.org/assets/templates/cassette-azimuth-wow-fx.inf)
 - [Schroeder Allpass Diffusion FX](https://infinitedevices.org/library/schroeder-allpass-diffusion-fx.html): Four-stage cascaded allpass dispersion network with damped high-frequency air absorption and shimmering feedback tail. (file: https://infinitedevices.org/assets/templates/schroeder-allpass-diffusion-fx.inf)
+- [Buchla Easel LPG Synth](https://infinitedevices.org/library/buchla-easel-lpg-synth.html): West-Coast Buchla 259/208-inspired dual complex oscillator with FM index modulation, five-stage wavefolder, and vactrol low-pass gate. (file: https://infinitedevices.org/assets/templates/buchla-easel-lpg-synth.inf)
+- [Subharchord Subharmonic Synth](https://infinitedevices.org/library/subharchord-subharmonic-synth.html): Trautonium and Subharchord-inspired subharmonic divider organ combining fundamental, 1/2, 1/3, and 1/4 undertones through a resonant formant bank. (file: https://infinitedevices.org/assets/templates/subharchord-subharmonic-synth.inf)
+- [EMT 140 Plate Reverb FX](https://infinitedevices.org/library/emt-140-plate-reverb-fx.html): Tensioned steel-plate reverberator using six asymmetric dispersive allpass stages, steel modal damping, and transformer saturation. (file: https://infinitedevices.org/assets/templates/emt-140-plate-reverb-fx.inf)
+- [Binson Echorec Drum FX](https://infinitedevices.org/library/binson-echorec-drum-fx.html): Rotary magnetic-drum four-head echo simulator with staggered allpass phase dispersion, drum-speed flutter, and warm tube oxide saturation. (file: https://infinitedevices.org/assets/templates/binson-echorec-drum-fx.inf)
 
 ## Library: Community
 
@@ -777,6 +781,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Bessel Drumhead Interference](https://infinitedevices.org/library/bessel-drumhead-interference.html): Circular membrane Bessel eigenmodes producing incandescent amber and gold standing-wave nodal contours on deep obsidian. (file: https://infinitedevices.org/assets/library/pixel/bessel-drumhead-interference.field)
 - [Liesegang Sandstone Rings](https://infinitedevices.org/library/liesegang-sandstone-rings.html): Concentric iron-oxide Liesegang precipitation bands etched into domain-warped Aztec sandstone strata with mineral grain. (file: https://infinitedevices.org/assets/library/pixel/liesegang-sandstone-rings.field)
 - [Belousov Turing Morphogenesis](https://infinitedevices.org/library/belousov-turing-morphogenesis.html): Multi-scale reaction-diffusion chemical wave interference lobes with crisp indigo and ochre contour fronts. (file: https://infinitedevices.org/assets/library/pixel/belousov-turing-morphogenesis.field)
+- [Fresnel Zone Diffraction](https://infinitedevices.org/library/fresnel-zone-diffraction.html): Optical Fresnel zone plate wave interference rings with phase-reversed amber-gold and deep cobalt diffraction fringes. (file: https://infinitedevices.org/assets/library/pixel/fresnel-zone-diffraction.field)
+- [Opus Sectile Travertine](https://infinitedevices.org/library/opus-sectile-travertine.html): Roman inlaid travertine, porphyry, and slate geometric marble tessellation with mineral veining, bevel seams, and warm specular sheen. (file: https://infinitedevices.org/assets/library/pixel/opus-sectile-travertine.field)
 
 ## Library: Sketch
 
@@ -952,6 +958,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Risograph Halftone Overprint](https://infinitedevices.org/library/risograph-halftone-overprint.html): Two-drum fluorescent vermilion and cobalt risograph halftone screen with intentional drum misregistration and editorial crop marks. (file: https://infinitedevices.org/assets/library/sketch/risograph-halftone-overprint.js)
 - [Yosegi Asanoha Marquetry](https://infinitedevices.org/library/yosegi-asanoha-marquetry.html): Hakone Yosegi-zaiku geometric wood marquetry plate combining hexagonal Asanoha star-lattice facets, natural timber grain, and Ichimatsu border bands. (file: https://infinitedevices.org/assets/library/sketch/yosegi-asanoha-marquetry.js)
 - [Martens Monotype Overprint](https://infinitedevices.org/library/martens-monotype-overprint.html): Letterpress monotype overprint grid inspired by Karel Martens, layering translucent vermilion, cobalt, and ochre ink bars with punched apertures. (file: https://infinitedevices.org/assets/library/sketch/martens-monotype-overprint.js)
+- [Braun Ulm Perforation](https://infinitedevices.org/library/braun-ulm-perforation.html): Dieter Rams and Ulm School functionalist speaker grille with radial Fibonacci perforations, Vernier dial ticks, and vermilion index needle. (file: https://infinitedevices.org/assets/library/sketch/braun-ulm-perforation.js)
+- [Anni Albers Warp Grid](https://infinitedevices.org/library/anni-albers-warp-grid.html): Bauhaus Jacquard loom weaving composition with interlocking indigo-slate and terracotta weft blocks, stepped twill diagonals, and taut warp threads. (file: https://infinitedevices.org/assets/library/sketch/anni-albers-warp-grid.js)
 
 ## Library: Sketch 3D
 
@@ -1462,6 +1470,21 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Cassette Azimuth Wow FX](https://infinitedevices.org/library/cassette-azimuth-wow-fx.html): Analog cassette-deck azimuth phase dispersion with dual-capstan wow and flutter modulation, oxide saturation, and warm head-bump. (file: https://infinitedevices.org/assets/templates/cassette-azimuth-wow-fx.inf)
 - [Schroeder Allpass Diffusion FX](https://infinitedevices.org/library/schroeder-allpass-diffusion-fx.html): Four-stage cascaded allpass dispersion network with damped high-frequency air absorption and shimmering feedback tail. (file: https://infinitedevices.org/assets/templates/schroeder-allpass-diffusion-fx.inf)
 
+## Library: 3D
+
+- [MLS Skyline Diffuser 3D](https://infinitedevices.org/library/mls-skyline-diffuser-3d.html): Acoustic Maximum-Length-Sequence stepped timber and copper diffuser relief with prime-residue column heights inside a brutalist frame. (file: https://infinitedevices.org/assets/library/sketch/mls-skyline-diffuser-3d.js)
+- [Galvanized Reverb Baffles 3D](https://infinitedevices.org/library/galvanized-reverb-baffles-3d.html): Galvanized acoustic reverberation chamber featuring suspended rotating steel diffuser vanes, angled corner reflectors, and a measurement tripod. (file: https://infinitedevices.org/assets/library/sketch/galvanized-reverb-baffles-3d.js)
+
+## Library: Synth
+
+- [Buchla Easel LPG Synth](https://infinitedevices.org/library/buchla-easel-lpg-synth.html): West-Coast Buchla 259/208-inspired dual complex oscillator with FM index modulation, five-stage wavefolder, and vactrol low-pass gate. (file: https://infinitedevices.org/assets/templates/buchla-easel-lpg-synth.inf)
+- [Subharchord Subharmonic Synth](https://infinitedevices.org/library/subharchord-subharmonic-synth.html): Trautonium and Subharchord-inspired subharmonic divider organ combining fundamental, 1/2, 1/3, and 1/4 undertones through a resonant formant bank. (file: https://infinitedevices.org/assets/templates/subharchord-subharmonic-synth.inf)
+
+## Library: Effect
+
+- [EMT 140 Plate Reverb FX](https://infinitedevices.org/library/emt-140-plate-reverb-fx.html): Tensioned steel-plate reverberator using six asymmetric dispersive allpass stages, steel modal damping, and transformer saturation. (file: https://infinitedevices.org/assets/templates/emt-140-plate-reverb-fx.inf)
+- [Binson Echorec Drum FX](https://infinitedevices.org/library/binson-echorec-drum-fx.html): Rotary magnetic-drum four-head echo simulator with staggered allpass phase dispersion, drum-speed flutter, and warm tube oxide saturation. (file: https://infinitedevices.org/assets/templates/binson-echorec-drum-fx.inf)
+
 ## Nodes
 
 - [3D View](https://infinitedevices.org/nodes/3d-view.html): The final stage of a 3D patch: it holds the objects you bring in and renders them to a picture.
@@ -1837,7 +1860,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 
 ## Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 191 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 193 live audio-reactive WebGL visuals, each with a copy-paste iframe
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Iridescent Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
 - [Hyperspace Tunnel](https://infinitedevices.org/embeds/hyperspace-tunnel.html): Radial stars and light streaks. The warp speeds up on the beat.
@@ -2029,3 +2052,5 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Bessel Drumhead Interference](https://infinitedevices.org/embeds/bessel-drumhead-interference.html): Audio-reactive Bessel drumhead nodal eigenmode interference shader.
 - [Liesegang Sandstone Rings](https://infinitedevices.org/embeds/liesegang-sandstone-rings.html): Audio-reactive Liesegang sandstone precipitation bands shader.
 - [Belousov Turing Morphogenesis](https://infinitedevices.org/embeds/belousov-turing-morphogenesis.html): Audio-reactive Belousov-Turing chemical wave morphogenesis shader.
+- [Fresnel Zone Diffraction](https://infinitedevices.org/embeds/fresnel-zone-diffraction.html): Audio-reactive Fresnel zone plate wave interference shader.
+- [Opus Sectile Travertine](https://infinitedevices.org/embeds/opus-sectile-travertine.html): Audio-reactive Roman Opus Sectile travertine and porphyry marble shader.
