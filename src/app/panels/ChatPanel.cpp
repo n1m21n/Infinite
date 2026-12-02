@@ -978,7 +978,7 @@ namespace app
          }
       }
 
-      // ── First run, step 0: what this computer has (docs/CHAT.md, First run) ──
+      // ── First run, step 0: what this computer has (docs/panels/CHAT.md, First run) ──
       struct Onboard
       {
          std::shared_ptr<chat::AgentRun> probe;  // the network check
@@ -3614,7 +3614,7 @@ namespace app
          Surface::Edge(dl, at, ImVec2(at.x + width, at.y + height), false, tok::radius_control + tok::space_1);
       }
 
-      // ── First run (docs/CHAT.md, First run) ─────────────────────────────────
+      // ── First run (docs/panels/CHAT.md, First run) ─────────────────────────────────
       // A card whose height follows what it holds: content goes on the top channel, the glass behind it once
       // the bottom is known.
       struct Card

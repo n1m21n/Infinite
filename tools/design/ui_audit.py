@@ -175,7 +175,7 @@ I18N_WRAP = {"L", "T", "TC", "LC", "TList", "I18N_KEY", "HelpT"}
 SHORTCUT = re.compile(r"^(?:\+?(?:Shift|Alt|Ctrl|Cmd|Opt)\+)*\+?(?:[A-Z0-9]|F\d{1,2}|Backspace|Delete|Tab|Esc|Enter|Home|End|PgUp|PgDn|"
                       r"Space|Click|Double-click(?: top)?)$")
 # the same English-by-design scope as tools/i18n/lint.py (decision D2): node bodies' param names and values
-I18N_ENGLISH = ("src/app/bodies/", "src/app/ui/ParamWidgets.cpp")   # node body, English by owner decision 2026-11-24 (docs/DECISIONS.md)
+I18N_ENGLISH = ("src/app/bodies/", "src/app/ui/ParamWidgets.cpp")   # node body, English by owner decision 2026-11-24 (docs/project/DECISIONS.md)
 ID_CALLS = {"OpenPopup", "BeginPopup", "BeginPopupModal", "BeginPopupContextItem", "BeginPopupContextWindow", "IsPopupOpen",
             "PushID", "GetID", "BeginChild", "BeginTable", "BeginTabBar", "BeginListBox", "BeginContextItem"}   # an id, never shown
 # a theme is read from what the statement calls, or from the name of the variable it sets (never from any word in it)

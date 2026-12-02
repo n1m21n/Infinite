@@ -1,7 +1,7 @@
 # How work moves through Infinite
 
 The full process lives in one place: [`.claude/skills/infinite-lifecycle/SKILL.md`](../../.claude/skills/infinite-lifecycle/SKILL.md).
-This page is the short version for people. The owner's standing decisions: [`docs/DECISIONS.md`](../DECISIONS.md).
+This page is the short version for people. The owner's standing decisions: [`docs/project/DECISIONS.md`](DECISIONS.md).
 
 ## Three loops
 

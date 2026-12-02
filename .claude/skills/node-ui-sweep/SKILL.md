@@ -53,7 +53,7 @@ simply unreachable - no pin, no cable, absent from *Assign Parameter*.
 non-modulatable controls rises above the baseline recorded in the driver (16 at
 the time of writing, out of 1658 modulatable across 135 nodes). When you fix
 some, lower the baseline in `driver.sh` so it cannot come back. The full
-per-node report it writes to `docs/node_param_audit.md` is what tells you
+per-node report it writes to `docs/nodes/node_param_audit.md` is what tells you
 *which* control; `node-param-audit` is the skill for reading it.
 
 ## Windows parity

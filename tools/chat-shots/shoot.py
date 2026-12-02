@@ -105,7 +105,7 @@ SCENES = {
     "float": ("audio", "", "", "chatfloat", 0),
     "media": ("media", "", "", "", 0),
     "viewer": ("media", "", "", "", 0),
-    # First run (docs/CHAT.md, First run): each card held in one state, empty chat, nothing set up.
+    # First run (docs/panels/CHAT.md, First run): each card held in one state, empty chat, nothing set up.
     "first-check": ("empty", "", "", "", 0),
     "first-blocked": ("empty", "", "", "", 0),
     "first-pick": ("empty", "", "", "", 0),

@@ -71,7 +71,7 @@ modulation. Absence in a search is not proof of absence.
 | Runtime is `Float32`; certificate is in `Float64` | Certificates need a decay margin (A^T P A ⪯ (1 − ε) P) so float round-off can't break them; ε recorded |
 | Field ops at sample rate: no `tanh`, `sign`, `fract`, `atan` | Literature filters are ported with what exists; nonlinear ladders are out anyway |
 | Clean room | Papers and docs only. Never read Kronos, Cmajor, SuperCollider or BespokeSynth source. McClellan's published P matrices are used only as reference values |
-| Research standard (`docs/RESEARCH_STANDARD.md`) | Self-written corpus is calibration only; "confirmed" needs a held-out set the author didn't tune on |
+| Research standard (`docs/research/RESEARCH_STANDARD.md`) | Self-written corpus is calibration only; "confirmed" needs a held-out set the author didn't tune on |
 | `AliasAnalysis` already evaluates the program on the real interpreter and computes state Jacobians | Reused for A(θ) extraction; no new evaluator |
 
 **Threats known before data**

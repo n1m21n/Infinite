@@ -9,8 +9,8 @@ description: "Formalize Infinite research, mathematical proofs, reproducible art
 
 Use this skill whenever starting, executing, reviewing, or publishing work on **Lane R (Research)** or any engineering claim that requires mathematical proof, empirical benchmarking, or public technical publication (DAFx/AES/PLDI papers, `website/research/`, `website/benchmarks.html`, or technical blog notes).
 
-Full human-readable specification: [`docs/RESEARCH_STANDARD.md`](../../docs/RESEARCH_STANDARD.md).
-Templates: [`docs/research/_template/README.md`](../../docs/research/_template/README.md) and [`docs/research/_template/ARTIFACT.md`](../../docs/research/_template/ARTIFACT.md).
+Full human-readable specification: [`docs/research/RESEARCH_STANDARD.md`](../../../docs/research/RESEARCH_STANDARD.md).
+Templates: [`docs/research/_template/README.md`](../../../docs/research/_template/README.md) and [`docs/research/_template/ARTIFACT.md`](../../../docs/research/_template/ARTIFACT.md).
 
 ## Non-Negotiable Rules
 

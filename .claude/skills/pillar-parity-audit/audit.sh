@@ -146,6 +146,6 @@ printf '\nPillars with NO executable evidence on any platform (grade D):\n'
 awk -F'|' '/^P/ && $5=="D" {printf "  %-4s %s\n", $1, $2}' "$MANIFEST"
 printf '\nWindows has machine evidence for only the pillars graded A or B.\n'
 printf 'Everything graded C rests on macOS execution plus a human Parallels pass\n'
-printf '(docs/WINDOWS_VERIFICATION.md Part 2).\n\n'
+printf '(docs/engine/WINDOWS_VERIFICATION.md Part 2).\n\n'
 
 [ "$FAIL" -eq 0 ] && [ "$STATIC_RC" -eq 0 ]

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build tools/manual/dropdown_plan.json: every node dropdown with its option list, from source.
 
-Input: docs/node_param_audit.md (node -> Draw*Params function, controls in order, type, modulatable)
+Input: docs/nodes/node_param_audit.md (node -> Draw*Params function, controls in order, type, modulatable)
        src/main.cpp + src/app/**/*.cpp (via scripts/appsrc.py)
 Output: tools/manual/dropdown_plan.json, one entry per dropdown control:
   {node, class, draw, control, param_index, options, source, status}
@@ -21,7 +21,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import appsrc  # noqa: E402
 
-AUDIT = os.path.join(ROOT, "docs", "node_param_audit.md")
+AUDIT = os.path.join(ROOT, "docs", "nodes", "node_param_audit.md")
 OUT = os.path.join(ROOT, "tools", "manual", "dropdown_plan.json")
 
 STR = re.compile(r'"((?:[^"\\]|\\.)*)"')

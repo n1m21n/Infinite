@@ -50,7 +50,7 @@ node_ui_static() {
   # if the count grows - lower the number here when you fix some.
   local baseline=16
   local line
-  line="$(python3 scripts/audit_node_params.py --out docs/node_param_audit.md 2>&1 | tail -1)"
+  line="$(python3 scripts/audit_node_params.py --out docs/nodes/node_param_audit.md 2>&1 | tail -1)"
   echo "  $line"
   local plain
   plain="$(printf '%s' "$line" | sed -n 's/.*, \([0-9]*\) plain.*/\1/p')"

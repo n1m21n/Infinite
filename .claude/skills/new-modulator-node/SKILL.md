@@ -184,7 +184,7 @@ visibility, bounds, unbind-on-delete). Add a node-specific fixture only for
 behaviour a generic sweep cannot know - a shape table, an analytic rate, a
 curve's fixed points - following the `INFINITE_MODTEST` block's pattern.
 
-`python3 scripts/audit_node_params.py --out docs/node_param_audit.md` and
+`python3 scripts/audit_node_params.py --out docs/nodes/node_param_audit.md` and
 check the new node's row: every control that should take a cable must read
 modulatable.
 
@@ -196,7 +196,7 @@ modulatable.
 > passes with the node registered (which round-trips every registered node type
 > through save/load and spawns each one with its params open);
 > `.claude/skills/modulation-sweep/driver.sh` passes; the node's row in
-> `docs/node_param_audit.md` shows no non-text gaps; and driving one
+> `docs/nodes/node_param_audit.md` shows no non-text gaps; and driving one
 > destination param with it produces the same value trace as driving eight
 > (the §2 idempotency rule), verified by binding it to several params at once
 > and reading the modulation matrix.

@@ -13,7 +13,7 @@
 // type); Spout returns GL_TEXTURE_2D. SyphonInNode.cpp's shader is hardcoded
 // for sampler2DRect to match the documented Platform::SyphonClientGetFrameTexture
 // contract, so rather than push that difference into node code (which would
-// violate docs/CODE_STANDARDS.md #7 - platform-specific code stays behind
+// violate docs/project/CODE_STANDARDS.md #7 - platform-specific code stays behind
 // Platform.h), the receive path here blits Spout's GL_TEXTURE_2D into an
 // internally-owned GL_TEXTURE_RECTANGLE via SpoutGLBridge, keeping the
 // contract literally true on Windows too.

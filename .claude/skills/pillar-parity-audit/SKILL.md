@@ -101,7 +101,7 @@ shipped here.
 - **B** — executed on macOS, with the Windows half asserted statically
   (P11, P12, P13).
 - **C** — executed on macOS only. Windows rests on review plus a human
-  Parallels pass (`docs/WINDOWS_VERIFICATION.md` Part 2).
+  Parallels pass (`docs/engine/WINDOWS_VERIFICATION.md` Part 2).
 - **D** — no execution anywhere (P2, P3, P14).
 
 **Do not report a grade-C pillar as "working on both versions."** It is
@@ -155,7 +155,7 @@ Numbers baked from the macOS path become the contract the GDI+ path must meet.
 
 - It does not run anything on Windows. Nobody on this project can. The Windows
   column is CI's five headless checks, `static-checks.sh`, and
-  `docs/WINDOWS_VERIFICATION.md` Part 2's manual protocol — nothing else.
+  `docs/engine/WINDOWS_VERIFICATION.md` Part 2's manual protocol — nothing else.
 - It does not replace `run-infinite-hygiene`. That stays the pre-commit gate.
   This is the coverage map, run before a release or when the question is
   "what aren't we testing?"

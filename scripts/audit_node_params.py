@@ -8,7 +8,7 @@ exists to avoid. It maps each registered node type to the Draw*Body /
 Draw*Params functions that dispatch to it, walks those function bodies, and
 classifies every widget call it finds.
 
-    python3 scripts/audit_node_params.py --out docs/node_param_audit.md
+    python3 scripts/audit_node_params.py --out docs/nodes/node_param_audit.md
 """
 
 import argparse
@@ -172,7 +172,7 @@ def scan(body):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default="docs/node_param_audit.md")
+    ap.add_argument("--out", default="docs/nodes/node_param_audit.md")
     args = ap.parse_args()
 
     text = read_source()

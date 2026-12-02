@@ -99,7 +99,7 @@ One build at a time (`pgrep -fl "cmake --build|make|clang"` first; never a broad
 | P2 | One build, then the serial automated battery: hygiene driver, sweeps, census, goldens, determinism, smoke | Mac, one at a time | `tools/release/run_gate.sh --phase P2` (never builds) |
 | P3 | Quiet-machine measurements: benches, A/B against the previous release, ledger kits, soak | Mac with nothing else running; owner leaves it alone | `scripts/bench/run_all.sh --quiet`, `ab.sh` (not wrapped; slow) |
 | P4 | Claude-driven review: release-diff code review, invariant audits, screenshot judging, fuzzing | cloud + Mac | `infinite-code-review`, `invariant-interaction-audit`, gallery tools |
-| P5 | Owner's hands-on sittings: user checklist flows, listening, live rehearsal, Windows, hardware | owner | `docs/WINDOWS_VERIFICATION.md`, checklist |
+| P5 | Owner's hands-on sittings: user checklist flows, listening, live rehearsal, Windows, hardware | owner | `docs/engine/WINDOWS_VERIFICATION.md`, checklist |
 | P6 | Fix loop: triage, fix, verify, re-run the affected categories | all | tracker |
 | P7 | Final full run on the final commit; release-artefact checks | Mac + Windows | everything |
 
@@ -182,7 +182,7 @@ Owner key: **Auto** = a script gates it; **Claude** = Claude runs it and judges;
 **J. Platform**
 - CI green on all three on the release commit: `.github/workflows/build.yml` (Auto).
 - Parity: `.claude/skills/pillar-parity-audit/static-checks.sh`, skills `windows-parity`, `linux-parity` (Claude).
-- Windows manual pass: `docs/WINDOWS_VERIFICATION.md` (Owner). CL.exe crash: `ci-failure-triage` (Claude).
+- Windows manual pass: `docs/engine/WINDOWS_VERIFICATION.md` (Owner). CL.exe crash: `ci-failure-triage` (Claude).
 - Linux: `tools/linux/xvfb-harness.sh`, `shots.sh` vs `tools/linux/reference-shots`, `distro-smoke.sh` on the AppImage (Auto).
 - Per-OS baselines: `known-test-failures*.txt` (Auto). Oldest supported OS and base hardware (Owner).
 

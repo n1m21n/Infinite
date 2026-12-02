@@ -10,7 +10,7 @@ What: renders docs/research/<slug>/web/note.md as a numbered technical report on
       version, seo_title, prereg_commit (the commit that locked sections 1-7), outcome (the status line). data/ is copied unchanged to website/research/<slug>/data/.
       The page carries TechArticle JSON-LD, <link rel="alternate"> to data/provenance.json, BibTeX, and a provenance
       block pinned to the README's commit_sha. Reading pages default to Paper (BRAND.md 2.2).
-Why:  docs/RESEARCH_STANDARD.md section 5: the web note and paper are generated from data/, with provenance.
+Why:  docs/research/RESEARCH_STANDARD.md section 5: the web note and paper are generated from data/, with provenance.
 Usage: python3 tools/research/build_lab_note.py <slug> [--no-pdf]
 Exit codes: 0 written, 1 missing input or unresolved marker, 2 PDF failed.
 """

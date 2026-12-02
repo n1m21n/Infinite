@@ -134,7 +134,7 @@ fi
 
 # --------------------------------------------------------------------------
 head2 "P3 settings & state location"
-# Why: defect 1.5 in docs/WINDOWS_VERIFICATION.md - settings paths that differ
+# Why: defect 1.5 in docs/engine/WINDOWS_VERIFICATION.md - settings paths that differ
 # between platforms silently lose a user's theme and recents. Everything
 # mutable must resolve through AppPaths, never next to the executable.
 stray=$(grep -rn '"imgui\.ini"\|"Infinite\.json"' src --include='*.cpp' --include='*.mm' \

@@ -11,7 +11,7 @@ Paths are relative to the repo root.
 
 You cannot run Windows. Every Windows defect in this repo's history was found
 by reading code or by a user, never by you executing it — so the whole point
-of this skill is to front-load the reading. `docs/WINDOWS_VERIFICATION.md` is
+of this skill is to front-load the reading. `docs/engine/WINDOWS_VERIFICATION.md` is
 the live defect ledger and Parallels protocol; this skill is how not to add
 to it.
 
@@ -81,7 +81,7 @@ Three consequences, and they are the whole reason this section exists:
 | `src/platform/win/WinCommon.h` | `Utf8ToWide` / `WideToUtf8` / `HrToString`. Deliberately on no include path — only Windows TUs may include it |
 | `src/platform/AppPaths.h` | settings/desktop path resolution, shared by both platforms |
 | `src/platform/NetCompat.h` | the sockets shim, and a written-up MSVC ICE caused by one careless `#define` |
-| `docs/WINDOWS_VERIFICATION.md` | the open-defect ledger. Check it before "fixing" something already written up |
+| `docs/engine/WINDOWS_VERIFICATION.md` | the open-defect ledger. Check it before "fixing" something already written up |
 | `CMakeLists.txt` ~400-475 | `WIN32_SOURCES`, static CRT, and the `main.cpp` `/Od` workaround |
 
 ---
@@ -340,7 +340,7 @@ All four re-verified against the execution path, not just the source line.
 Fixed and worth copying as reference: FFT inverse (`PortableFft.h:147`),
 audio teardown (`AudioDeviceWin.cpp:269`), MF stride (`MediaWin.cpp:269`),
 static CRT (`CMakeLists.txt:57`). Full write-ups, including the smaller
-items, live in `docs/WINDOWS_VERIFICATION.md` Part 1.
+items, live in `docs/engine/WINDOWS_VERIFICATION.md` Part 1.
 
 ---
 

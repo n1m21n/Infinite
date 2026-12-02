@@ -79,7 +79,7 @@ Bumped from 1.0.1 because the library surface changed: three MCP tools were adde
   `::warning::` in each run until then, and `attach-release-assets.yml` skips a platform with no committed golden.
 - The Windows step is informational (`continue-on-error`) because the hosted Windows runner has no GPU; it may
   produce no PNGs. If so, the Windows golden must come from a Windows machine that has a GPU (see
-  `docs/WINDOWS_VERIFICATION.md`).
+  `docs/engine/WINDOWS_VERIFICATION.md`).
 
 **Adopting a golden** (after a green run that produced the artifact):
 

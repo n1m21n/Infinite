@@ -261,7 +261,7 @@ Record: pass / fail per node per item in a table; one failure = one finding (S2 
 | CI green on all three on the release commit | `.github/workflows/build.yml` (macOS arm64, Windows x64 and ARM64, Linux) | Auto | green, including headless tests |
 | Static parity greps | `windows-parity`, `linux-parity`, `pillar-parity-audit/static-checks.sh` | Claude | every `Platform::` function has all three sides |
 | Windows build crash recipe if CL.exe dies | `ci-failure-triage` | Claude | n/a unless red |
-| **Windows manual pass** (on the pre-release list) | hand on a Windows machine, `docs/WINDOWS_VERIFICATION.md` | You | launch, new synth sound, save/load, MIDI in (MidiWin), file dialogs, OSC (2.31), plugin editor guard and Auto-Tune Pro check (2.37), Spout, export a movie, installer. Run the Tier-1 selftests there if the harness exists |
+| **Windows manual pass** (on the pre-release list) | hand on a Windows machine, `docs/engine/WINDOWS_VERIFICATION.md` | You | launch, new synth sound, save/load, MIDI in (MidiWin), file dialogs, OSC (2.31), plugin editor guard and Auto-Tune Pro check (2.37), Spout, export a movie, installer. Run the Tier-1 selftests there if the harness exists |
 | Linux | Xvfb rig `tools/linux/xvfb-harness.sh`, `shots.sh` vs `reference-shots`, `distro-smoke.sh` on the AppImage | Auto | smoke passes on the distros listed |
 | Per-OS test baselines | `known-test-failures.txt` vs `-linux.txt` | Auto | no unlisted failures |
 | Old hardware and OS floor | hand on the oldest supported macOS and the base M2 8 GB | You | launches, stays usable |

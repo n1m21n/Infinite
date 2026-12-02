@@ -11,7 +11,7 @@ Thanks for helping. Bug reports, feature ideas, patches and nodes are all welcom
 ## Code rules
 
 - Infinite is [MIT licensed](LICENSE). Contributions must be clean-room and MIT-compatible: do not copy code from GPL or AGPL projects, and do not base work on their source.
-- Follow [docs/CODE_STANDARDS.md](docs/CODE_STANDARDS.md).
+- Follow [docs/project/CODE_STANDARDS.md](docs/project/CODE_STANDARDS.md).
 - Every platform function has macOS, Windows and Linux sides. See [docs/engine/WINDOWS_COMPATIBILITY_STANDARDS.md](docs/engine/WINDOWS_COMPATIBILITY_STANDARDS.md).
 - Build and test instructions are in the [README](README.md).
 

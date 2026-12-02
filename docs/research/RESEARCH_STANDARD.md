@@ -2,7 +2,7 @@
 
 This document defines Infinite's institutional standard for conducting, proving, packaging, and publishing technical research across audio DSP, compilers (Field), real-time rendering, and systems engineering.
 
-It aligns Infinite's internal **Lane R (Research)** workflow (see [`.claude/skills/infinite-lifecycle/SKILL.md`](../.claude/skills/infinite-lifecycle/SKILL.md)) with:
+It aligns Infinite's internal **Lane R (Research)** workflow (see [`.claude/skills/infinite-lifecycle/SKILL.md`](../../.claude/skills/infinite-lifecycle/SKILL.md)) with:
 - **DAFx / AES / SIGPLAN (PLDI/POPL)** mathematical and empirical rigor
 - **ACM Artifact Evaluation v1.1** reproducibility standards
 - **Distill / Quarto** interactive web publishing alongside formal LaTeX papers

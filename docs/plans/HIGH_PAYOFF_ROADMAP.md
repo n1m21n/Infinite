@@ -147,7 +147,7 @@ For context so work is not duplicated:
 - **User Payoff**: **Medium–High (daily ergonomics)** — Smooths out everyday workflow friction across the major panels.
 - **Key Files**:
   - `src/app/panels/PianoRollPanel.cpp`, `DrumPanel.cpp`, `MixerPanel.cpp`, `SampleStudioPanel.cpp`, `FieldPatcherPanel.cpp`, `ModMatrixPanel.cpp`, `CurveEditorPanel.cpp`, `FindOverlay.cpp`
-  - `docs/node_param_audit.md`
+  - `docs/nodes/node_param_audit.md`
 - **Plan**:
   1. **Canvas Semantic Zoom / LOD**: Simplify node bodies at low zoom so large patches stay readable and fast.
   2. **Panel Power-User Upgrades**:
@@ -156,7 +156,7 @@ For context so work is not duplicated:
      - `SampleStudioPanel`: Zero-crossing snap, auto-transient slice preview, direct drag-to-Sampler/Slicer.
      - `FieldPatcherPanel`: Inline scope/spectrum probes + error line/column jump.
      - `ModMatrixPanel`: Source/target search filter + live per-row modulation activity meters.
-  3. **Parameter Audit Completeness**: Attribute the remaining 14 generic-path node types in `docs/node_param_audit.md` and audit the 1 remaining non-modulatable control.
+  3. **Parameter Audit Completeness**: Attribute the remaining 14 generic-path node types in `docs/nodes/node_param_audit.md` and audit the 1 remaining non-modulatable control.
 
 ---
 

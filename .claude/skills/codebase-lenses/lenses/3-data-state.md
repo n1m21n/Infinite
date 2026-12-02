@@ -16,7 +16,7 @@
 ## Sub-lenses
 
 ### 3a Params
-- **Anchors:** `VisitParams` (`INode.h`, `Patch.cpp`), `struct ParamRef` and `ModSlider` (`Modulation.h`, `main.cpp`), `DrawDiscreteParamPin`, `docs/node_param_audit.md`.
+- **Anchors:** `VisitParams` (`INode.h`, `Patch.cpp`), `struct ParamRef` and `ModSlider` (`Modulation.h`, `main.cpp`), `DrawDiscreteParamPin`, `docs/nodes/node_param_audit.md`.
 - **Checks:**
   - Is the param serialised?
   - Is it modulatable (registers a `ParamRef`), or deliberately not?

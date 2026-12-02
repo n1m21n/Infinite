@@ -26,7 +26,7 @@ All 44 `INFINITE_*TEST`/`*AUDIT`/`AUDIOSPIKE` fixtures the plan names exist in `
 | gallery baseline `baseline-2026-10-09` | `~/Infinite/test-output/node-gallery/` (outside the repo) |
 | `USER_TEST_CHECKLIST.md` | **not in the repo** (decision in `v0.6.md`) |
 
-Present as the plan said: `tools/render-check.py`, `tools/determinism-check.py`, `tools/i18n/lint.py`, `tools/brand/brand_lint.py`, `tools/quality/quality.py`, `tools/re-survey/data_ledger.py`, `scripts/{headless_smoke.sh,release_version_gate.py,selfupdate_swap_test.sh,audit_param_truth.py,audit_node_params.py}`, `tools/linux/{xvfb-harness,shots,distro-smoke}.sh`, `docs/WINDOWS_VERIFICATION.md`, `tools/spatial`, the 13 sweep drivers and the three `check.py` static checks, `pillar-parity-audit/static-checks.sh`.
+Present as the plan said: `tools/render-check.py`, `tools/determinism-check.py`, `tools/i18n/lint.py`, `tools/brand/brand_lint.py`, `tools/quality/quality.py`, `tools/re-survey/data_ledger.py`, `scripts/{headless_smoke.sh,release_version_gate.py,selfupdate_swap_test.sh,audit_param_truth.py,audit_node_params.py}`, `tools/linux/{xvfb-harness,shots,distro-smoke}.sh`, `docs/engine/WINDOWS_VERIFICATION.md`, `tools/spatial`, the 13 sweep drivers and the three `check.py` static checks, `pillar-parity-audit/static-checks.sh`.
 
 Known wart: the sweep drivers hard-code `build/Infinite.app` (`scripts/sweep_runner.sh`, lines 33-34) and do not read `INFINITE_BIN`. A two-line change (`BIN="${INFINITE_BIN:-...}"`) would let the runner point every P2 step at one candidate binary. Not done: it edits shared code outside this task.
 

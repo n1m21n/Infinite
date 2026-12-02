@@ -23,7 +23,7 @@ The audit below was written from source before any capture. Current state:
   - The 2.0 shot plan has zero "d" entries.
   Covered: none of the dropdown or context-menu IDs in section E below.
 - Dropdown option plan (source, not `--describe`): `tools/manual/dropdown_plan.json`, written by
-  `tools/manual/dropdown_plan.py` from `docs/node_param_audit.md` and the `DropdownButton` calls in
+  `tools/manual/dropdown_plan.py` from `docs/nodes/node_param_audit.md` and the `DropdownButton` calls in
   `src/app/bodies` (options read from literal lists, `Class::Names()` functions and namespace-scope constants in
   `src/nodes` and `src/app`). 184 dropdowns on 204 audited nodes: 140 have their options resolved, 44 do not.
   The 44 unresolved are lists built at runtime (e.g. `BlendModes::NamesFor()`, font, device, MIDI and file lists)
