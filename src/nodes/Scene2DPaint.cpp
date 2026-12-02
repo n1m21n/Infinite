@@ -15,12 +15,12 @@
 
 #include "TileStore.h"
 #include "core/ml/AiSelect.h"
-#include "core/ml/ModNet.h"
-#include "core/ml/TextOcr.h"
-#include "core/ml/ObjectDetect.h"
-#include "core/ml/Upscale.h"
-#include "core/ml/LineArt.h"
 #include "core/ml/Colorize.h"
+#include "core/ml/LineArt.h"
+#include "core/ml/ModNet.h"
+#include "core/ml/ObjectDetect.h"
+#include "core/ml/TextOcr.h"
+#include "core/ml/Upscale.h"
 #include "platform/Platform.h"
 #include <chrono>
 
@@ -5462,7 +5462,6 @@ bool Scene2DNode::ReplaceColor(int layerId, const std::vector<SelectMaths::Sampl
    std::vector<uint8_t> region;
    SelectMaths::ColorRange(px.data(), W, H, flip, p, region);
    const bool limit = mSelAny && mSel.size() == region.size();
-   size_t n = 0;
    for (size_t i = 0; i < region.size(); i++)
    {
       const float k = (limit ? std::min(region[i], mSel[i]) : region[i]) / 255.0f;
@@ -5473,7 +5472,6 @@ bool Scene2DNode::ReplaceColor(int layerId, const std::vector<SelectMaths::Sampl
       ReplaceShift(c, hue, sat, light);
       for (int j = 0; j < 3; j++)
          q[j] = (uint8_t)std::lround(std::clamp(q[j] + (c[j] * 255.0f - q[j]) * k, 0.0f, 255.0f));
-      n++;
    }
    WriteRect(it->second.fbo, 0, 0, W, H, px.data());
    const int all[4] = { 0, 0, W, H };

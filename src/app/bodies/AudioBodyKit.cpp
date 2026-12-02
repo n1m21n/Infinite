@@ -7,6 +7,7 @@
 #include "app/ui/design/DrawParam.h"
 #include "app/ui/design/components/AudioViz.h"
 #include "app/ui/design/UiFmt.h"
+#include "app/ui/design/UiScope.h"
 
 namespace app
 {
@@ -650,7 +651,7 @@ namespace app
       }
       ImGui::PushID(id);
       if (h.modulated)
-         ImGui::BeginDisabled();
+         Ui::BeginDisabled();
       UiInteract::Hit("##gate", ImVec2(btnW, height));
       const bool held = ImGui::IsItemActive();
       const bool hovered = ImGui::IsItemHovered();
@@ -659,7 +660,7 @@ namespace app
       const ImVec2 mn = ImGui::GetItemRectMin();
       const ImVec2 mx = ImGui::GetItemRectMax();
       if (h.modulated)
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
       ImGui::PopID();
       const bool level = h.driven ? (h.value >= 0.5f) : held;
       paint(ImGui::GetWindowDrawList(), mn, mx, hovered && !h.modulated, level);
@@ -691,7 +692,7 @@ namespace app
       }
       ImGui::PushID(id);
       if (h.modulated)
-         ImGui::BeginDisabled();
+         Ui::BeginDisabled();
       if (style == 2)
       {
          bool v = lit;
@@ -705,7 +706,7 @@ namespace app
       const ImVec2 mn = ImGui::GetItemRectMin();
       const ImVec2 mx = ImGui::GetItemRectMax();
       if (h.modulated)
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
       ImGui::PopID();
       if (h.registered)
          DrawModulationBindingMenu(h.nodeIndex, h.paramIndex, ImGui::IsMouseHoveringRect(mn, mx));

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Seed the UX map (ux-map.tsv) for PhotoCraft commands by finding each command's label in the 2D View's menus.
 
-A label found in View2DPanel.cpp as T("Label") is marked ok with its line as proof ("presence"; behaviour proof is the
+A label found in the View2D*.cpp files as T("Label") is marked ok with its line as proof ("presence"; behaviour proof is the
 VIEW2DTEST check named in the existing row, which this keeps). A label not found is marked missing. Rows already in the
 map are never overwritten unless --force. Context-menu and gap rows are left for hand review.
 
@@ -36,11 +36,11 @@ def main():
     a = ap.parse_args()
     out = subprocess.run([sys.executable, str(HERE / 'ux_rules.py')], capture_output=True, text=True).stdout
     rules = re.findall(r'^\| (cmd:[^ ]+) \| (.*?) \|', out, re.M)
-    src = (ROOT / 'src/app/panels/View2DPanel.cpp').read_text(errors='ignore').splitlines()
     labels = {}
-    for i, line in enumerate(src, 1):
-        for m in re.finditer(r'"([^"]{3,60})"', line):
-            labels.setdefault(m.group(1).rstrip('.…').strip().lower(), i)
+    for path in sorted((ROOT / 'src/app/panels').glob('View2D*.cpp')) + [ROOT / 'src/app/panels/View2DInternal.h']:
+        for i, line in enumerate(path.read_text(errors='ignore').splitlines(), 1):
+            for m in re.finditer(r'"([^"]{3,60})"', line):
+                labels.setdefault(m.group(1).rstrip('.…').strip().lower(), f'{path.name}:{i}')
     p = pathlib.Path(a.map).expanduser()
     mp, head = {}, '# key\tstatus\tproof (VIEW2DTEST check, or code line for presence-only rows)\n'
     if p.exists():
@@ -62,7 +62,7 @@ def main():
         label = re.sub(r'\s*\[.*\]$', '', text).split(' › ')[-1].rstrip('.…').strip()
         label = ALIAS.get(label, label)
         line = labels.get(label.lower())
-        mp[key] = ['ok', f'menu label present: View2DPanel.cpp:{line}'] if line else ['missing', 'no 2D View command']
+        mp[key] = ['ok', f'menu label present: {line}'] if line else ['missing', 'no 2D View command']
         found += bool(line)
         added += 1
     p.write_text(head + ''.join(f'{k}\t' + '\t'.join(v) + '\n' for k, v in sorted(mp.items())))

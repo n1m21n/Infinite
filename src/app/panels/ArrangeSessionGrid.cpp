@@ -16,6 +16,8 @@
 #include "app/ui/design/components/ChipButton.h"
 #include "app/ui/design/components/ActionButton.h"
 #include "app/ui/design/components/FieldWell.h"
+#include "app/ui/design/components/SessionParts.h"
+#include "app/ui/design/components/Surface.h"
 #include "app/ui/design/components/FormParts.h"
 #include "app/ui/design/UiFmt.h"
 #include "app/ui/design/components/PanelFrame.h"
@@ -211,22 +213,8 @@ namespace app
 
       // Progress ring: a faint full circle with the elapsed part in white,
       // starting at twelve o'clock (the MPC pad ring).
-      void DrawProgressRing(ImDrawList* dl, ImVec2 c, float r, float progress, ImU32 col)
-      {
-         dl->AddCircle(c, r, WithAlpha(col, tok::arrange_session_grid_ring_alpha), tok::arrange_session_grid_progress_ring_segments, tok::arrange_session_grid_progress_ring_stroke);
-         const float a0 = -IM_PI * 0.5f;
-         const float a1 = a0 + std::clamp(progress, 0.0f, 1.0f) * 2.0f * IM_PI;
-         if (a1 > a0 + 0.02f)
-         {
-            dl->PathArcTo(c, r, a0, a1, tok::arrange_session_grid_progress_ring_segments);
-            dl->PathStroke(col, 0, tok::arrange_session_grid_progress_ring_stroke);
-         }
-      }
-
-      void DrawStopSquare(ImDrawList* dl, ImVec2 c, float s, ImU32 col)
-      {
-         dl->AddRectFilled(ImVec2(c.x - s * 0.5f, c.y - s * 0.5f), ImVec2(c.x + s * 0.5f, c.y + s * 0.5f), col, tok::arrange_session_grid_stop_square_radius);
-      }
+      void DrawProgressRing(ImDrawList* dl, ImVec2 c, float r, float progress, ImU32 col) { SessionParts::ProgressRing(dl, c, r, progress, col); }
+      void DrawStopSquare(ImDrawList* dl, ImVec2 c, float s, ImU32 col) { SessionParts::StopSquare(dl, c, s, col); }
 
       // Queued launches and stops pulse on the beat, so the wait reads in time
       // with the music; reduce-motion holds them steady.
@@ -256,7 +244,7 @@ namespace app
             case Arrange::kFollowRandom: glyph::DrawRefresh(dl, gc, gs, col); break;
             default: DrawStopSquare(dl, gc, 7.0f, col); break;
          }
-         dl->AddText(ImVec2(rightCentre.x - ns.x, rightCentre.y - ns.y * 0.5f), col, num);
+         Surface::Text(dl, ImVec2(rightCentre.x - ns.x, rightCentre.y - ns.y * 0.5f), col, num);
       }
 
       void ImportIntoSlot(const std::string& path, uint64_t laneId, int row, bool* consumed)
@@ -647,7 +635,7 @@ namespace app
       // ---- corner: the scene column's header (Record and Stop All live in the toolbar) ----
       {
          const float th = ImGui::GetTextLineHeight();
-         dl->AddText(ImVec2(o.x + kGap + tok::arrange_session_grid_text_x_sm, o.y + (kHeaderH - th) * 0.5f), TextCol(tok::arrange_session_grid_text_shade_md), T("Scenes"));
+         Surface::Text(dl, ImVec2(o.x + kGap + tok::arrange_session_grid_text_x_sm, o.y + (kHeaderH - th) * 0.5f), TextCol(tok::arrange_session_grid_text_shade_md), T("Scenes"));
       }
 
       // ---- track headers ----
@@ -656,14 +644,14 @@ namespace app
          const Arrange::Lane& lane = gArrange.lanes[(size_t)li];
          const float x0 = o.x + kSceneColW + colW * (float)li;
          const ImVec2 a(x0 + kGap, o.y + kGap), b(x0 + colW - kGap, o.y + kHeaderH - kGap);
-         dl->AddRectFilled(a, b, TextCol(tok::arrange_session_grid_fill_shade_md), tok::radius_control);
+         SessionParts::Tile(dl, a, b, tok::arrange_session_grid_fill_shade_md);
          const std::string name = lane.name.empty() ? (lane.type == Arrange::kLaneVideo ? T("Video") : T("Audio"))
                                                     : lane.name;
          const float th = ImGui::GetTextLineHeight();
          if (lane.id == sTrackRenameLaneId)
             continue;
          dl->PushClipRect(a, ImVec2(b.x - tok::space_1, b.y), true);
-         dl->AddText(ImVec2(a.x + tok::arrange_session_grid_text_x_sm, (a.y + b.y - th) * 0.5f),
+         Surface::Text(dl, ImVec2(a.x + tok::arrange_session_grid_text_x_sm, (a.y + b.y - th) * 0.5f),
                      Arrange::LaneEffectivelyEnabled(gArrange, lane) ? TextCol(tok::arrange_session_grid_text_shade_xl) : TextCol(tok::arrange_session_grid_text_shade_xs), name.c_str());
          dl->PopClipRect();
       }
@@ -784,7 +772,7 @@ namespace app
             HelpTip("%s", rowHasClip ? T("Click to launch this row on every track, click again to stop it. Drag to reorder. Right-click for its tempo and what plays next.")
                                      : T("Right-click to rename this scene or set its tempo"));
          ImGui::PopID();
-         dl->AddRectFilled(a, b, TextCol(hov ? tok::arrange_session_grid_line_shade : tok::arrange_session_grid_fill_shade_sm), tok::radius_control);
+         SessionParts::Tile(dl, a, b, hov ? tok::arrange_session_grid_line_shade : tok::arrange_session_grid_fill_shade_sm);
          const float cy = (a.y + b.y) * 0.5f;
          // Scene state: playing = every filled cell of the row is running (a ring sweeps with the clip),
          // queued = the launch is waiting for the quantize point (the play glyph pulses on the beat).
@@ -799,9 +787,9 @@ namespace app
                break;
             }
          if (sSelScene == row)
-            dl->AddRect(a, b, TextCol(tok::arrange_session_grid_outline_shade_sm), tok::radius_control, 0, tok::arrange_session_grid_stroke);
+            SessionParts::Selected(dl, a, b);
          if (rowPlaying)
-            dl->AddRectFilled(a, b, WithAlpha(tok::Role(tok::col::ink_white), tok::arrange_session_grid_fill_alpha), tok::radius_control);
+            SessionParts::Playing(dl, a, b);
          if (rowPlaying)
             DrawProgressRing(dl, ImVec2(a.x + tok::arrange_session_grid_progress_ring_x, cy), tok::arrange_session_grid_progress_ring_r, rowProgress, TextCol(tok::arrange_session_grid_progress_ring_shade));
          else
@@ -815,11 +803,11 @@ namespace app
             char tbuf[24];
             snprintf(tbuf, sizeof(tbuf), "%s", UiFmt::F0(gArrange.scenes[(size_t)row].tempo).c);
             const ImVec2 ts = ImGui::CalcTextSize(tbuf);
-            dl->AddText(ImVec2(rightEdge - ts.x, cy - th * 0.5f), TextCol(tok::arrange_session_grid_text_shade_md), tbuf);
+            Surface::Text(dl, ImVec2(rightEdge - ts.x, cy - th * 0.5f), TextCol(tok::arrange_session_grid_text_shade_md), tbuf);
             rightEdge -= ts.x + tok::space_1_5;
          }
          dl->PushClipRect(a, ImVec2(rightEdge, b.y), true);
-         dl->AddText(ImVec2(a.x + tok::arrange_session_grid_text_x_lg, cy - th * 0.5f), realScene ? TextCol(tok::arrange_session_grid_text_shade_lg) : TextCol(tok::arrange_session_grid_text_shade_xxs), label.c_str());
+         Surface::Text(dl, ImVec2(a.x + tok::arrange_session_grid_text_x_lg, cy - th * 0.5f), realScene ? TextCol(tok::arrange_session_grid_text_shade_lg) : TextCol(tok::arrange_session_grid_text_shade_xxs), label.c_str());
          dl->PopClipRect();
       }
 
@@ -829,7 +817,7 @@ namespace app
          const int target = std::clamp((int)std::floor((ImGui::GetMousePos().y - bodyTop) / kRowH), 0, std::max(0, rows - 1));
          const float ly = bodyTop + kRowH * (float)(target + (target > sSceneDragFrom ? 1 : 0));
          if (target != sSceneDragFrom)
-            dl->AddRectFilled(ImVec2(o.x + kGap, ly - 1.0f), ImVec2(o.x + kSceneColW - kGap, ly + 1.0f), TextCol(tok::arrange_session_grid_fill_shade_xl), 1.0f);
+            SessionParts::DropRow(dl, o.x + kGap, o.x + kSceneColW - kGap, ly);
          if (!ImGui::IsMouseDown(ImGuiMouseButton_Left))
          {
             MoveScene(sSceneDragFrom, target);
@@ -843,7 +831,7 @@ namespace app
          const int target = std::clamp((int)std::floor((ImGui::GetMousePos().x - o.x - kSceneColW) / colW), 0, laneCount - 1);
          const float lx = o.x + kSceneColW + colW * (float)(target + (target > sTrackDragFrom ? 1 : 0));
          if (target != sTrackDragFrom)
-            dl->AddRectFilled(ImVec2(lx - 1.0f, o.y + kGap), ImVec2(lx + 1.0f, o.y + kHeaderH - kGap), TextCol(tok::arrange_session_grid_fill_shade_xl), 1.0f);
+            SessionParts::DropColumn(dl, lx, o.y + kGap, o.y + kHeaderH - kGap);
          if (!ImGui::IsMouseDown(ImGuiMouseButton_Left))
          {
             if (target != sTrackDragFrom)
@@ -949,6 +937,7 @@ namespace app
                ImU32 fill = SlotFill(ss->clip, isVideo, st.playing || held);
                if (muted)
                   fill = isLight ? tok::Base(tok::col::edge_mid_light_fixed, tok::arrange_session_grid_edge_mid_light_fixed_alpha) : tok::Base(tok::col::edge_lo_light, tok::arrange_session_grid_edge_lo_light_alpha);
+               // ui-content-begin: session: the user's clips and their play state
                dl->AddRectFilled(a, b, fill, tok::radius_control);
                if (muted)
                   DrawArrangeHatch(dl, a, b, isLight ? tok::Base(tok::col::ink_black, tok::arrange_session_grid_hatch_alpha_lg) : tok::Base(tok::col::ink_white, tok::arrange_session_grid_hatch_alpha_sm));
@@ -957,6 +946,7 @@ namespace app
                   dl->AddRect(a, b, tok::Role(tok::col::ink_white, tok::arrange_session_grid_outline_alpha_lg_u8), tok::radius_control, 0, tok::arrange_session_grid_stroke);
                else if (hov)
                   dl->AddRect(a, b, tok::Role(tok::col::edge_hi, tok::arrange_session_grid_outline_alpha_sm_u8), tok::radius_control, 0, tok::arrange_session_grid_outline_stroke_sm);
+               // ui-content-end
                const ImVec2 ic(a.x + tok::arrange_session_grid_progress_ring_x, cy);
                if (st.playing)
                   DrawProgressRing(dl, ic, tok::arrange_session_grid_progress_ring_r, st.progress, tok::Role(tok::col::ink_white));
@@ -967,8 +957,10 @@ namespace app
                   // Waiting for a canvas node: the same cue as the Timeline's
                   // target - a pulsing outline, steady under Reduce Motion.
                   const float ap = UiAnim::ReduceMotion() ? 1.0f : tok::alpha_pulse_floor + tok::alpha_pulse_depth * std::sin((float)ImGui::GetTime() * tok::motion_rate_pulse);
+                  // ui-content-begin: session: the user's clips and their play state
                   dl->AddRect(ImVec2(a.x - tok::space_0_5, a.y - tok::space_0_5), ImVec2(b.x + tok::space_0_5, b.y + tok::space_0_5),
                               WithAlpha(tok::Role(tok::col::ink_white), ap), tok::radius_control, 0, tok::arrange_session_grid_outline_stroke_lg);
+                  // ui-content-end
                   HelpTip("%s", T("Click a node on the canvas to assign it. Esc cancels."));
                }
                if (gArrangeFlashClipId == ss->clip.id)
@@ -977,22 +969,30 @@ namespace app
                   if (ft >= 1.2f)
                      gArrangeFlashClipId = 0;
                   else
+                     // ui-content-begin: session: the user's clips and their play state
                      dl->AddRect(ImVec2(a.x - tok::space_0_5, a.y - tok::space_0_5), ImVec2(b.x + tok::space_0_5, b.y + tok::space_0_5),
                                  tok::U32(tok::arrange_session_grid_outline_shade, (int)(tok::arrange_session_grid_shade_lg * (tok::arrange_session_grid_shade_sm - ft / tok::arrange_session_grid_shade_md))), tok::radius_control, 0, tok::arrange_session_grid_outline_stroke_lg);
+                     // ui-content-end
                }
                if (st.queued)
+                  // ui-content-begin: session: the user's clips and their play state
                   dl->AddRect(a, b, WithAlpha(tok::Role(tok::col::ink_white), tok::arrange_session_grid_outline_alpha_lg * pulse), tok::radius_control, 0, tok::arrange_session_grid_stroke);
+                  // ui-content-end
                if (st.upNext)
                {
                   // Up next (a follow action is about to start this clip): a steady inner outline and a chevron.
+                  // ui-content-begin: session: the user's clips and their play state
                   dl->AddRect(ImVec2(a.x + tok::space_0_5, a.y + tok::space_0_5), ImVec2(b.x - tok::space_0_5, b.y - tok::space_0_5),
                               WithAlpha(tok::Role(tok::col::ink_white), tok::arrange_session_grid_outline_alpha_md), tok::radius_control, 0, tok::arrange_session_grid_outline_stroke_sm);
+                  // ui-content-end
                   glyph::DrawChevronDown(dl, ImVec2(b.x - tok::space_3_5, a.y + tok::space_2), tok::icon_control, WithAlpha(ink, tok::arrange_session_grid_glyph_alpha_lg));
                }
                const std::string label = SlotLabel(ss->clip);
                const float badgeW = ss->followAction != Arrange::kFollowNone ? tok::arrange_session_grid_badge_w : 0.0f;
                dl->PushClipRect(a, ImVec2(b.x - tok::space_1_5 - badgeW, b.y), true);
+               // ui-content-begin: session: the user's clips and their play state
                dl->AddText(ImVec2(a.x + tok::arrange_session_grid_text_x_lg, cy - th * 0.5f), ink, label.c_str());
+               // ui-content-end
                dl->PopClipRect();
                DrawFollowBadge(dl, ImVec2(b.x - tok::space_1_5, cy), *ss, WithAlpha(ink, tok::arrange_session_grid_follow_badge_alpha));
                if (hov)
@@ -1003,14 +1003,18 @@ namespace app
             {
                // Empty: a quiet recess. While the track plays, the cell is a
                // stop button, and says so on hover.
+               // ui-content-begin: session: the user's clips and their play state
                dl->AddRectFilled(a, b, TextCol(hov ? tok::arrange_session_grid_fill_shade_lg : tok::arrange_session_grid_fill_shade_xs), tok::radius_control);
+               // ui-content-end
                if (hov)
                {
                   // A plus: a double-click adds an unassigned clip to this cell.
                   const ImVec2 pc((a.x + b.x) * 0.5f, cy);
                   const ImU32 pcol = TextCol(tok::arrange_session_grid_text_shade_md);
+                  // ui-content-begin: session: the user's clips and their play state
                   dl->AddLine(ImVec2(pc.x - tok::space_1_5, pc.y), ImVec2(pc.x + tok::space_1_5, pc.y), pcol, tok::arrange_session_grid_stroke);
                   dl->AddLine(ImVec2(pc.x, pc.y - tok::space_1_5), ImVec2(pc.x, pc.y + tok::space_1_5), pcol, tok::arrange_session_grid_stroke);
+                  // ui-content-end
                   HelpTip("%s", isVideo ? T("Double-click to add a clip. Click selects the cell to paste into. You can also drop a video or image file here.")
                                         : T("Double-click to add a clip. Click selects the cell to paste into. You can also drop an audio file here."));
                }
@@ -1018,8 +1022,10 @@ namespace app
 
             // The keyboard cursor / selected clip.
             if ((ss != nullptr && gArrangeSel.count(ss->clip.id) != 0) || (laneId == sCurLaneId && row == sCurRow))
+               // ui-content-begin: session: the user's clips and their play state
                dl->AddRect(ImVec2(a.x - tok::space_0_25, a.y - tok::space_0_25), ImVec2(b.x + tok::space_0_25, b.y + tok::space_0_25),
                            WithAlpha(TextCol(tok::arrange_session_grid_outline_shade_lg), gSessionClaimedKeys ? tok::arrange_session_grid_outline_alpha_lg : tok::arrange_session_grid_outline_alpha_sm), tok::radius_control, 0, tok::arrange_session_grid_stroke);
+               // ui-content-end
             if (ss != nullptr && gArrangeRenamingClipId == ss->clip.id)
             {
                static uint64_t sRenameFocusedId = 0;
@@ -1083,13 +1089,13 @@ namespace app
          {
             const ImVec2 a(x0 + kGap, footerTop + kGap), b(x0 + colW - kGap, footerTop + kFooterH - kGap);
             const bool canStop = ls.playingSlot >= 0;
-            ImGui::BeginDisabled(!canStop);
+            Ui::BeginDisabled(!canStop);
             ImGui::SetCursorScreenPos(a);
             if (UiInteract::Hit("##stop", ImVec2(b.x - a.x, b.y - a.y)))
                ArrangeSessionStopLane(laneId);
             const bool hov = ImGui::IsItemHovered();
-            ImGui::EndDisabled();
-            dl->AddRectFilled(a, b, TextCol(canStop ? (hov ? tok::arrange_session_grid_can_stop_shade_lg : tok::arrange_session_grid_can_stop_shade_sm) : tok::arrange_session_grid_fill_shade_xxs), tok::radius_control);
+            Ui::EndDisabled();
+            SessionParts::Tile(dl, a, b, canStop ? (hov ? tok::arrange_session_grid_can_stop_shade_lg : tok::arrange_session_grid_can_stop_shade_sm) : tok::arrange_session_grid_fill_shade_xxs);
             const float alpha = !canStop ? tok::arrange_session_grid_alpha : (ls.stopQueued ? tok::arrange_session_grid_scale * pulse : tok::arrange_session_grid_value);
             DrawStopSquare(dl, ImVec2((a.x + b.x) * 0.5f, (a.y + b.y) * 0.5f), 9.0f, TextCol(alpha));
             if (hov)
@@ -1111,13 +1117,12 @@ namespace app
          if (fits)
          {
             const float x0 = o.x + kSceneColW + colW * (float)li, y0 = bodyTop + kRowH * (float)row;
-            dl->AddRect(ImVec2(x0 + kGap - tok::space_0_25, y0 + kGap - tok::space_0_25), ImVec2(x0 + colW - kGap + tok::space_0_25, y0 + kRowH - kGap + tok::space_0_25),
-                        TextCol(tok::arrange_session_grid_progress_ring_shade), tok::radius_control, 0, tok::arrange_session_grid_outline_stroke_md);
+            SessionParts::DropCell(dl, ImVec2(x0 + kGap - tok::space_0_25, y0 + kGap - tok::space_0_25), ImVec2(x0 + colW - kGap + tok::space_0_25, y0 + kRowH - kGap + tok::space_0_25));
          }
          if (srcLane != nullptr && SlotOf(*srcLane, sDrag.row) != nullptr)
          {
             const std::string label = SlotLabel(srcLane->slots[(size_t)sDrag.row].clip);
-            ImGui::GetForegroundDrawList()->AddText(ImVec2(mouse.x + tok::space_3_5, mouse.y + tok::space_1), TextCol(fits ? tok::arrange_session_grid_progress_ring_shade : tok::arrange_session_grid_text_shade_sm),
+            Surface::Text(ImGui::GetForegroundDrawList(), ImVec2(mouse.x + tok::space_3_5, mouse.y + tok::space_1), TextCol(fits ? tok::arrange_session_grid_progress_ring_shade : tok::arrange_session_grid_text_shade_sm),
                                                     (copy ? "+ " + label : label).c_str());
          }
          ImGui::SetMouseCursor(fits ? ImGuiMouseCursor_Hand : ImGuiMouseCursor_NotAllowed);
@@ -1132,8 +1137,8 @@ namespace app
          sDrag = {};
 
       // Hairline under the headers and above the stop row: the grid's frame.
-      dl->AddLine(ImVec2(o.x, bodyTop - tok::px_align), ImVec2(o.x + gridW, bodyTop - tok::px_align), TextCol(tok::arrange_session_grid_line_shade), tok::arrange_session_grid_outline_stroke_sm);
-      dl->AddLine(ImVec2(o.x, footerTop + tok::px_align), ImVec2(o.x + gridW, footerTop + tok::px_align), TextCol(tok::arrange_session_grid_line_shade), tok::arrange_session_grid_outline_stroke_sm);
+      SessionParts::GridRule(dl, o.x, o.x + gridW, bodyTop - tok::px_align);
+      SessionParts::GridRule(dl, o.x, o.x + gridW, footerTop + tok::px_align);
 
       DrawSlotMenu();
       DrawSceneMenu();
@@ -1553,7 +1558,7 @@ namespace app
       });
       if (ImGui::IsItemHovered())
          HelpTip("%s", T("Follow Action: what this track plays once this clip has run for Follow After"));
-      ImGui::BeginDisabled(ss.followAction == Arrange::kFollowNone);
+      Ui::BeginDisabled(ss.followAction == Arrange::kFollowNone);
       snprintf(buf, sizeof(buf), ss.followBars == 1 ? T("%d bar") : T("%d bars"), ss.followBars);
       combo(T("After"), "##slotfollowafter", buf, [&]() {
          for (int bars : kFollowBarChoices)
@@ -1564,7 +1569,7 @@ namespace app
                edit([&](Arrange::SessionSlot& s) { s.followBars = bars; });
          }
       });
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       return true;
    }
 
@@ -1826,11 +1831,13 @@ namespace app
             const ImU32 icol = sSessionShowMonitor ? tok::Role(tok::col::ink_white) : iconCol;
             const ImVec2 tl(c.x - tok::arrange_session_grid_panel_content_gap, c.y - tok::arrange_session_grid_tl_inset), br(c.x + tok::arrange_session_grid_panel_content_gap, c.y + tok::arrange_session_grid_line_x);
             if (sSessionShowMonitor)
+               // ui-content-begin: session: the input monitor signal
                tdl->AddRectFilled(tl, br, icol, tok::arrange_session_grid_panel_content_radius);
             else
                tdl->AddRect(tl, br, icol, tok::arrange_session_grid_panel_content_radius, 0, tok::arrange_session_grid_panel_content_stroke);
             tdl->AddLine(ImVec2(c.x, br.y), ImVec2(c.x, br.y + tok::arrange_session_grid_line_y), icol, tok::arrange_session_grid_panel_content_stroke);
             tdl->AddLine(ImVec2(c.x - tok::arrange_session_grid_line_x, br.y + tok::arrange_session_grid_line_y), ImVec2(c.x + tok::arrange_session_grid_line_x, br.y + tok::arrange_session_grid_line_y), icol, tok::arrange_session_grid_panel_content_stroke);
+               // ui-content-end
          }
          nextTo(tok::space_4);
 
@@ -1874,10 +1881,10 @@ namespace app
 
          // Stop All: every track stops at the next quantize point.
          const bool anyLaunched = ArrangeSessionAnyLaunched();
-         ImGui::BeginDisabled(!anyLaunched);
+         Ui::BeginDisabled(!anyLaunched);
          if (ActionButton::Draw("##sessionstopall", ImVec2(tok::control_h, tok::control_h)))
             ArrangeSessionStopAll();
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
             HelpTip("%s", T("Stop All (.): every track stops at the next quantize point"));
          glyph::Draw(ImGui::GetWindowDrawList(), itemCentre(), tok::icon_control, WithAlpha(iconCol, anyLaunched ? 1.0f : tok::arrange_session_grid_icon_col_alpha),
@@ -1992,8 +1999,7 @@ namespace app
             // Same gaps as the Timeline: its toolbar ends one item spacing above an ImGui::Separator.
             const float gapY = ImGui::GetStyle().ItemSpacing.y;
             const float ly = toolbarBottom + gapY;
-            ImGui::GetWindowDrawList()->AddLine(ImVec2(ImGui::GetWindowPos().x, ly), ImVec2(ImGui::GetWindowPos().x + panelSize.x, ly),
-                                                ImGui::GetColorU32(ImGuiCol_Separator));
+            SessionParts::ToolbarRule(ImGui::GetWindowDrawList(), ImGui::GetWindowPos().x, ImGui::GetWindowPos().x + panelSize.x, ly);
             ImGui::SetCursorScreenPos(ImVec2(ImGui::GetWindowPos().x + ImGui::GetStyle().WindowPadding.x, ly + 1.0f + gapY));
          }
 

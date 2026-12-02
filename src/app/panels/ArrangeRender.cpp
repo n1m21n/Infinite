@@ -156,7 +156,7 @@ namespace app
       ImGui::SetNextWindowSize(io.DisplaySize, ImGuiCond_Always);
       ImGui::PushStyleColor(ImGuiCol_WindowBg, tok::RoleV4(tok::col::ink_black, tok::arrange_window_bg_alpha));
       ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
-      ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+      Ui::PushWindowPad(ImVec2(0, 0));
       ImGui::Begin("##OfflineRenderBlocker", nullptr,
                     ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
                        ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings |
@@ -170,8 +170,8 @@ namespace app
       ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x * 0.5f, io.DisplaySize.y * 0.5f),
                                ImGuiCond_Always, ImVec2(tok::arrange_window_x, tok::arrange_window_y));
       PushElevatedPanelStyle(/*isChild=*/false);
-      ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(tok::space_4, tok::space_4));
-      ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(tok::space_2, tok::space_2));
+      Ui::PushWindowPad(ImVec2(tok::space_4, tok::space_4));
+      Ui::PushItemGap(ImVec2(tok::space_2, tok::space_2));
       ImGui::Begin(L("Offline Render"), nullptr,
                     ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoTitleBar |
                        ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings);
@@ -220,15 +220,15 @@ namespace app
       else
          SectionCard::Progress(frac, 300.0f);
 
-      ImGui::BeginDisabled(n->IsOfflineFinalizing());
+      Ui::BeginDisabled(n->IsOfflineFinalizing());
       if (ChipButton::Draw(L("Cancel"), false, 0.0f, tok::arrange_cancel_bottom_lg))
          n->RequestFinishOfflineRender(true);
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       Ui::SameRow(Ui::Space::S2);
-      ImGui::BeginDisabled(qTotal <= 1);
+      Ui::BeginDisabled(qTotal <= 1);
       if (ChipButton::Draw(L("Cancel All"), false, 0.0f, tok::arrange_cancel_bottom_lg))
          ArrangeRenderCancelAll();
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
 
       ImGui::End();
       ImGui::PopStyleVar(2);
@@ -251,7 +251,7 @@ namespace app
       ImGui::SetNextWindowSize(io.DisplaySize, ImGuiCond_Always);
       ImGui::PushStyleColor(ImGuiCol_WindowBg, tok::RoleV4(tok::col::ink_black, tok::arrange_window_bg_alpha));
       ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
-      ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+      Ui::PushWindowPad(ImVec2(0, 0));
       ImGui::Begin("##ArrangeWavRenderBlocker", nullptr,
                    ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
                       ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings |
@@ -265,8 +265,8 @@ namespace app
       ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x * 0.5f, io.DisplaySize.y * 0.5f),
                               ImGuiCond_Always, ImVec2(tok::arrange_window_x, tok::arrange_window_y));
       PushElevatedPanelStyle(/*isChild=*/false);
-      ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(tok::space_4, tok::space_4));
-      ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(tok::space_2, tok::space_2));
+      Ui::PushWindowPad(ImVec2(tok::space_4, tok::space_4));
+      Ui::PushItemGap(ImVec2(tok::space_2, tok::space_2));
       ImGui::Begin(L("Rendering Audio"), nullptr,
                    ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoTitleBar |
                       ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings);
@@ -288,15 +288,15 @@ namespace app
       if (qTotal > 1 && qIdx > 0)
          ImGui::TextDisabled(T("Job %d of %d"), qIdx, qTotal);
       SectionCard::Progress(frac, 300.0f);
-      ImGui::BeginDisabled(gArrangeWavRender.cancelRequested);
+      Ui::BeginDisabled(gArrangeWavRender.cancelRequested);
       if (ChipButton::Draw(L("Cancel"), false, 0.0f, tok::arrange_cancel_bottom_lg))
          ArrangeRenderCancelActive();
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       Ui::SameRow(Ui::Space::S2);
-      ImGui::BeginDisabled(qTotal <= 1);
+      Ui::BeginDisabled(qTotal <= 1);
       if (ChipButton::Draw(L("Cancel All"), false, 0.0f, tok::arrange_cancel_bottom_lg))
          ArrangeRenderCancelAll();
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       ImGui::End();
       ImGui::PopStyleVar(2);
       PopElevatedPanelStyle();
@@ -422,7 +422,7 @@ namespace app
    void DrawArrangeClipSettingsChild(float panelW)
    {
       PushDockedPanelStyle(/*isChild=*/true);
-      ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(tok::space_3, tok::space_3));
+      Ui::PushWindowPad(ImVec2(tok::space_3, tok::space_3));
       ImGui::BeginChild("##arrangeclipsettings_child", ImVec2(panelW, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AlwaysUseWindowPadding, 0);
       ImGui::PopStyleVar();
       PopDockedPanelStyle();
@@ -789,7 +789,7 @@ namespace app
                if (const Arrange::Clip* ci = Arrange::FindClip(gArrange, clipId))
                {
                   const bool locked = !ci->syncToTempo;
-                  ImGui::BeginDisabled(locked);
+                  Ui::BeginDisabled(locked);
                   float sampleBpm = ci->sampleBpm;
                   if (ArrangeDragFloat("Sample BPM##clipbpm", &sampleBpm, 0.1f, 20.0f, 999.0f, "%.2f", fieldW))
                      ArrangeEdit([&]() { ArrangeSetSampleBpm(clipId, sampleBpm); });
@@ -800,7 +800,7 @@ namespace app
                         const float detected = cr->origBpm;
                         ArrangeEdit([&]() { ArrangeSetSampleBpm(clipId, detected); });
                      }
-                  ImGui::EndDisabled();
+                  Ui::EndDisabled();
                }
                if (const Arrange::Clip* ci = Arrange::FindClip(gArrange, clipId))
                   ArrangeDrawSampleTempoInfo(*ci);

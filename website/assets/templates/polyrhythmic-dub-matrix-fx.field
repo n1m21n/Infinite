@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Polyrhythmic Dub Matrix FX",
+    "author": "Infinite",
+    "description": "Cross-coupled dotted-eighth and triplet allpass dub matrix with resonant feedback filtering and warm tape saturation.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Polyrhythmic Dub Matrix FX (Field Effect)\nparam float dispersion = 0.62 [0.1, 0.92];\nparam float feedback = 0.58 [0.0, 0.86];\nparam float toneHz = 2400.0 [400.0, 7500.0];\nparam float mix = 0.55 [0.0, 1.0];\n\nstate float a1 = 0; state float a2 = 0; state float a3 = 0; state float a4 = 0;\nstate float fbLp = 0; state float fbHp = 0; state float fb = 0; state float wowP = 0;\n\nwowP = (wowP + 0.42 / sr) % 1.0;\nwow = 0.05 * sin(6.2831853 * wowP);\n\ng1 = clamp(0.32 + 0.54 * dispersion + wow, -0.88, 0.88);\ng2 = clamp(0.48 + 0.42 * dispersion - wow, -0.88, 0.88);\ng3 = clamp(0.61 + 0.28 * dispersion + wow * 0.6, -0.88, 0.88);\ng4 = clamp(0.74 + 0.16 * dispersion - wow * 0.5, -0.88, 0.88);\n\nsrc = in + fb * feedback;\ny1 = -g1 * src + a1; a1 = src + g1 * y1;\ny2 = -g2 * y1 + a2; a2 = y1 + g2 * y2;\ny3 = -g3 * y2 + a3; a3 = y2 + g3 * y3;\ny4 = -g4 * y3 + a4; a4 = y3 + g4 * y4;\n\ngLp = clamp(2.0 * 3.1415926 * toneHz / sr, 0.02, 0.85);\nfbLp = fbLp + gLp * (y4 - fbLp);\nfbHp = fbHp + 0.008 * (fbLp - fbHp);\nclean = fbLp - fbHp;\nfb = clean / (1.0 + abs(clean * 0.75));\nout = (in * (1.0 - mix * 0.5) + fb * mix) * 0.76;\n",
+    "params": {
+      "dispersion": 0.62,
+      "feedback": 0.58,
+      "toneHz": 2400.0,
+      "mix": 0.55
+    }
+  }
+}

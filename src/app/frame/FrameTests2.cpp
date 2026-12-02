@@ -1,4 +1,5 @@
 // Per-frame self-test blocks moved verbatim out of the main loop in main.cpp.
+#include "app/ui/design/components/FieldWell.h"
 #include "app/AppShared.h"
 #include "app/ui/design/UiInteract.h"
 #include "audio/PhaseShape.h"
@@ -1972,7 +1973,7 @@ void FrameTest_TEXTFOCUSTEST(int frameId, GLFWwindow* window)
             claimedIdle = !TextFocusClaimed() ? true : false;
          if (frameId == 5)
             UiInteract::FocusHere();
-         ImGui::InputText("##tf", buf, sizeof(buf));
+         FieldWell::InputText("##tf", buf, sizeof(buf));
          if (frameId >= 5 && !sawLag && ImGui::GetCurrentContext()->ActiveId != 0)
          {
             sawLag = !ImGui::GetIO().WantTextInput;

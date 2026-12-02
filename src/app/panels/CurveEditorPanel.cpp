@@ -46,6 +46,8 @@
 #include <map>
 #include <string>
 #include <vector>
+#include "app/ui/design/components/Surface.h"
+#include "app/ui/design/components/LayerParts.h"
 
 namespace app
 {
@@ -492,10 +494,6 @@ namespace
 
    // ---- small faces, the Piano Roll's grammar
 
-   bool IconChip(const char* id, const char* glyphStr, bool on, const char* tip)
-   {
-      return PanelKit::IconChip(id, glyphStr, on, tip, kIconW, PanelKit::Chip());
-   }
 
    using PanelKit::PickerFace;
    using PanelKit::BeginPickerMenu;
@@ -632,7 +630,9 @@ namespace
          const float v = n.source == 1 ? n.Evaluate(u) : ModShapes::MsegEvaluate(n.points.data(), count, u, hint);
          const ImVec2 p(std::min(x, xb), a.Y(v));
          if (have)
+            // ui-content-begin: curve graph: the ruler under the curves
             dl->AddLine(prev, p, col, thick);
+            // ui-content-end
          prev = p;
          have = true;
       }
@@ -671,8 +671,10 @@ namespace
          std::snprintf(hi, sizeof hi, "%s %s", ref->name.c_str(), UiFmt::G3(src.hi).c);
          std::snprintf(lo, sizeof lo, "%s", UiFmt::G3(src.lo).c);
          const float fh = ImGui::GetFontSize();
+         // ui-content-begin: curve graph: the value scale
          dl->AddText(ImVec2(a.x0 + tok::space_2, a.Y(1.0f) + tok::space_0_5), Tint(tok::curve_editor_text_shade), hi);
          dl->AddText(ImVec2(a.x0 + tok::space_2, a.Y(0.0f) - fh - tok::space_0_5), Tint(tok::curve_editor_text_shade), lo);
+         // ui-content-end
          return;
       }
    }
@@ -1532,7 +1534,7 @@ namespace
          ReorderDrag::Flow(slot);
          const int t = sToolOrder[(size_t)slot];
          const std::string id = "##ceTool" + std::to_string(t);
-         if (IconChip(id.c_str(), ToolGlyph((Tool)t), s.tool == (Tool)t, ToolTip((Tool)t)))
+         if (PanelKit::ToolChip(id.c_str(), ToolGlyph((Tool)t), s.tool == (Tool)t, ToolTip((Tool)t)))
             s.tool = (Tool)t;
          ReorderDrag::Item(slot, nullptr);
       }
@@ -1691,11 +1693,8 @@ namespace
       const ImU32 text = ImGui::GetColorU32(ImGuiCol_Text);
       ImDrawList* dl = ImGui::GetWindowDrawList();
       const ImVec2 c(p.x + tok::space_1_25, p.y + h * 0.5f);
-      if (open)
-         dl->AddTriangleFilled(ImVec2(c.x - tok::space_1, c.y - tok::space_0_5), ImVec2(c.x + tok::space_1, c.y - tok::space_0_5), ImVec2(c.x, c.y + tok::space_0_75), text);
-      else
-         dl->AddTriangleFilled(ImVec2(c.x - tok::space_0_5, c.y - tok::space_1), ImVec2(c.x + tok::space_0_75, c.y), ImVec2(c.x - tok::space_0_5, c.y + tok::space_1), text);
-      dl->AddText(ImVec2(p.x + tok::space_4, p.y + 1.0f), text, title);
+      LayerParts::Disclosure(dl, c, open);
+      Surface::Text(dl, ImVec2(p.x + tok::space_4, p.y + 1.0f), text, title);
       ImGui::PopID();
       return open;
    }
@@ -1810,7 +1809,7 @@ namespace
          ImGui::TextUnformatted(name.c_str());
          ImGui::PopClipRect();
          FormParts::Inline(rowX + rowW - kIconW);
-         if (IconChip("##ceUnbind", IconsInfinite::Close, false, T("Remove target")))
+         if (PanelKit::ToolChip("##ceUnbind", IconsInfinite::Close, false, T("Remove target")))
          {
             PushUndoCheckpoint("Remove Curve Target");
             mod.Unbind(key.first, key.second);
@@ -2091,7 +2090,9 @@ namespace
       const float scale = r.length == 1 ? (float)(1.0 / std::max(r.clock, 1.0e-3)) : 1.0f;
       for (const auto& run : r.take.runs)
          for (size_t i = 1; i < run.size(); i++)
+            // ui-content-begin: curve graph: the recorded take
             dl->AddLine(a.P(run[i - 1].x * scale, run[i - 1].y), a.P(run[i].x * scale, run[i].y), col, tok::curve_editor_take_stroke);
+            // ui-content-end
       TimeRuler::Playhead(dl, a.X(r.x * scale), a.y0, a.y1, a.x0, a.x1);
    }
 
@@ -2116,7 +2117,7 @@ namespace
       static const std::vector<std::string> kMode = { "Overwrite", "Touch", "Latch" };
       static const std::vector<std::string> kStart = { "Now", "Next bar", "On play" };
       static const std::vector<std::string> kLength = { "Fixed", "Auto" };
-      ImGui::BeginDisabled(r.phase != RecPhase::Idle);
+      Ui::BeginDisabled(r.phase != RecPhase::Idle);
       int source = r.source;
       if (ComboRow(T("Source"), &source, kSource, nullptr))
          r.source = source;
@@ -2132,11 +2133,11 @@ namespace
       ComboRow(T("Mode"), &r.mode, kMode, nullptr);
       ComboRow(T("Start"), &r.start, kStart, nullptr);
       ComboRow(T("Length"), &r.length, kLength, nullptr);
-      ImGui::BeginDisabled(!n.loop);
+      Ui::BeginDisabled(!n.loop);
       BoolRow(T("Loop only"), &r.inLoop, nullptr);
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       BoolRow(T("Quantise"), &r.quantise, nullptr);
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       FieldLabel(T("Take"));
       const bool live = r.phase != RecPhase::Idle && r.uid == gn.uid;
       if (ActionButton::Draw(live ? T("Stop") : T("Record"), ImVec2(sFieldW, 0.0f), live ? ActionButton::Kind::Learn : ActionButton::Kind::Plain))
@@ -2230,7 +2231,7 @@ namespace
       if (Card(T("Loop")))
       {
          BoolRow(T("Loop"), &n.loop, "Curve Loop");
-         ImGui::BeginDisabled(!n.loop);
+         Ui::BeginDisabled(!n.loop);
          FloatRow(T("Start"), &n.loopStart, 0.0f, 1.0f, "%.3f");
          FloatRow(T("End"), &n.loopEnd, 0.0f, 1.0f, "%.3f");
          FieldLabel(T("Keep"));
@@ -2259,7 +2260,7 @@ namespace
          }
          if (ImGui::IsItemHovered())
             HelpTip("%s", T("Keep only the looped part; the length shrinks to it"));
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
       }
 
       if (!s.sel.empty() && Card(s.sel.size() == 1 ? T("Point") : T("Points")))
@@ -2309,13 +2310,13 @@ namespace
          {
             const MSEGNode::Point p = n.points[first];
             float x = p.x, y = p.y;
-            ImGui::BeginDisabled(first == 0 || first == (int)n.points.size() - 1);
+            Ui::BeginDisabled(first == 0 || first == (int)n.points.size() - 1);
             FieldLabel(T("Time"));
             ImGui::SetNextItemWidth(sFieldW);
             if (FieldWell::Slider(RowId("Time").c_str(), &x, 0.0f, 1.0f, "%.4f"))
                n.MovePoint(first, x, p.y);
             UndoOnGrab();
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
             FieldLabel(T("Value"));
             ImGui::SetNextItemWidth(sFieldW);
             if (FieldWell::Slider(RowId("Value").c_str(), &y, 0.0f, 1.0f, "%.4f"))
@@ -2493,7 +2494,7 @@ namespace
    void DrawControls(GraphNode& gn, MSEGNode& n, const HeaderRow& row)
    {
       State& s = S();
-      if (IconChip("##ceLib", IconsInfinite::Library, ImGui::IsPopupOpen("##ceLibMenu"), T("Shapes")))
+      if (PanelKit::ToolChip("##ceLib", IconsInfinite::Library, ImGui::IsPopupOpen("##ceLibMenu"), T("Shapes")))
       {
          const ImVec2 bmax = ImGui::GetItemRectMax();
          ImGui::SetNextWindowPos(ImVec2(ImGui::GetItemRectMin().x, bmax.y + tok::space_1));
@@ -2501,14 +2502,14 @@ namespace
       }
       DrawLibraryMenu(gn, n);
       row.Next(Ui::Space::S1);
-      if (IconChip("##ceSnap", IconsInfinite::Snap, s.snap, T("Snap to grid (G)")))
+      if (PanelKit::ToolChip("##ceSnap", IconsInfinite::Snap, s.snap, T("Snap to grid (G)")))
          s.snap = !s.snap;
       row.Next(Ui::Space::S1);
       Picker("##ceGrid", GridNames(n), GridIndex(n), GridW(n), T("Grid: snap and quantise (Q)"));
       row.Next(Ui::Space::S3);
       {
          const bool live = R().phase != RecPhase::Idle && R().uid == gn.uid;
-         if (IconChip("##ceRec", R().phase == RecPhase::Recording && live ? IconsInfinite::RecordFill : IconsInfinite::Record, live, RecTip()))
+         if (PanelKit::ToolChip("##ceRec", R().phase == RecPhase::Recording && live ? IconsInfinite::RecordFill : IconsInfinite::Record, live, RecTip()))
          {
             if (live)
                RecStop(true);
@@ -2579,10 +2580,10 @@ namespace
       }
       row.Next(Ui::Space::S3);
       Ui::ColumnAt(rightX);
-      if (IconChip("##ceGhost", s.ghost ? IconsInfinite::Eye : IconsInfinite::EyeOff, s.ghost, T("Show other curves")))
+      if (PanelKit::ToolChip("##ceGhost", s.ghost ? IconsInfinite::Eye : IconsInfinite::EyeOff, s.ghost, T("Show other curves")))
          s.ghost = !s.ghost;
       row.Next(Ui::Space::S1);
-      if (IconChip("##ceSide", IconsInfinite::Edit, s.sideOpen, T("Properties (N)")))
+      if (PanelKit::ToolChip("##ceSide", IconsInfinite::Edit, s.sideOpen, T("Properties (N)")))
          s.sideOpen = !s.sideOpen;
    }
 

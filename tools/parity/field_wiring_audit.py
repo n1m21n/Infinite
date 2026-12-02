@@ -17,7 +17,7 @@ import argparse, pathlib, re, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 HDR = ROOT / 'src/nodes/Scene2DNode.h'
 BRUSH_H = ROOT / 'src/core/BrushEngine.h'
-UI = [ROOT / 'src/app/panels/View2DPanel.cpp']
+UI = sorted((ROOT / 'src/app/panels').glob('View2D*.cpp')) + [ROOT / 'src/app/panels/View2DInternal.h']   # the 2D View, split by area
 NODE = sorted((ROOT / 'src/nodes').glob('Scene2D*.cpp'))
 BRUSH_CPP = [ROOT / 'src/core/BrushEngine.cpp']
 STRUCTS = {'Shape': HDR, 'Fx': HDR, 'Effect': HDR, 'Layer': HDR, 'Document': HDR, 'Brush': BRUSH_H}

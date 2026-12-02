@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Leslie Rotary Cabinet FX",
+    "author": "Infinite",
+    "description": "Dual-band rotary horn and bass drum speaker cabinet with crossover splitting, quadrature Doppler phase dispersion, and tube saturation.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Leslie Rotary Cabinet FX (Field Effect)\nparam float hornHz = 5.2 [0.5, 9.5];\nparam float drumHz = 1.1 [0.3, 6.0];\nparam float depth = 0.65 [0.0, 1.0];\nparam float drive = 1.45 [0.8, 3.0];\n\nstate float lp = 0; state float phHorn = 0; state float phDrum = 0;\nstate float ap1 = 0; state float ap2 = 0; state float ap3 = 0;\n\nx = (in * drive) / (1.0 + abs(in * drive * 0.65));\ng = clamp(2.0 * 3.1415926 * 800.0 / sr, 0.01, 0.5);\nlp = lp + g * (x - lp);\nlo = lp;\nhi = x - lp;\n\nphHorn = (phHorn + hornHz / sr) % 1.0;\nphDrum = (phDrum + drumHz / sr) % 1.0;\n\nsHorn = sin(6.2831853 * phHorn);\ncHorn = cos(6.2831853 * phHorn);\nsDrum = sin(6.2831853 * phDrum);\n\n# Three-stage modulated allpass dispersion for rotary Doppler sweep\nk = clamp(0.45 + 0.38 * depth * sHorn, -0.88, 0.88);\ny1 = -k * hi + ap1; ap1 = hi + k * y1;\ny2 = -k * y1 + ap2; ap2 = y1 + k * y2;\ny3 = -k * y2 + ap3; ap3 = y2 + k * y3;\n\nhornAm = 1.0 + 0.34 * depth * cHorn;\ndrumAm = 1.0 + 0.24 * depth * sDrum;\nout = clamp((lo * drumAm + y3 * hornAm) * 0.36, -0.90, 0.90);\n",
+    "params": {
+      "hornHz": 5.2,
+      "drumHz": 1.1,
+      "depth": 0.65,
+      "drive": 1.45
+    }
+  }
+}

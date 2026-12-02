@@ -209,7 +209,9 @@ namespace CanvasLink
             ok = !sArmed.accepts || sArmed.accepts(gn);
          if (!ok)
          {
+            // ui-content-begin: canvas: the patch wires
             dl->AddRectFilled(p, ImVec2(p.x + s.x, p.y + s.y), dim, tok::radius_container);
+            // ui-content-end
             continue;
          }
          if (!params && onCanvas && hovered == nullptr && !sBannerHovered && mp.x >= p.x && mp.x <= p.x + s.x && mp.y >= p.y && mp.y <= p.y + s.y)
@@ -331,10 +333,10 @@ namespace CanvasLink
    bool ShowChip(const char* id, uint64_t uid)
    {
       const bool live = uid != 0 && FindNodeByUid(uid) != nullptr;
-      ImGui::BeginDisabled(!live);
+      Ui::BeginDisabled(!live);
       const bool clicked = PanelKit::IconChip(id, Glyph(Verb::Show), false, Label(Verb::Show));
       UiAudit::NoteKind("toggle", Label(Verb::Show));
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       if (clicked && live)
          Show(uid);
       return clicked && live;

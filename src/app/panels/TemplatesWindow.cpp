@@ -116,6 +116,7 @@ namespace
       ImGui::PopID();
       ImDrawList* dl = ImGui::GetWindowDrawList();
       const ImVec4 t = ImGui::GetStyleColorVec4(ImGuiCol_Text);
+      // ui-content-begin: node preview: the template's picture
       dl->AddRectFilled(p, ImVec2(p.x + w, p.y + h), ImGui::GetColorU32(ImVec4(t.x, t.y, t.z, hovered ? tok::templates_card_y_lg : tok::alpha_card)), tok::radius_container);
       const ImVec2 t0(p.x + tok::space_2, p.y + tok::space_2);
       if (const unsigned int tex = ThumbTexture(e.slug); tex != 0)
@@ -128,6 +129,7 @@ namespace
       dl->AddText(ImVec2(p.x + tok::space_2, ty), ImGui::GetColorU32(ImGuiCol_Text), e.title.c_str());
       dl->AddText(nullptr, 0.0f, ImVec2(p.x + tok::space_2, ty + textH + tok::space_0_5), ImGui::GetColorU32(ImGuiCol_TextDisabled),
                   e.blurb.c_str(), nullptr, w - tok::templates_card_ratio * tok::space_2);
+      // ui-content-end
       dl->PopClipRect();
       if (hovered)
          ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);

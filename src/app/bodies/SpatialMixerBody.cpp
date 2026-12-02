@@ -80,6 +80,7 @@ namespace app
 
       const ImU32 line = light ? tok::Base(tok::col::ink_black, tok::spatial_mixer_line_alpha_lg) : tok::Base(tok::col::ink_white, tok::spatial_mixer_line_alpha_sm);
       const ImU32 text = light ? tok::Base(tok::col::ink_black, tok::spatial_mixer_body_ink_black_alpha) : tok::Base(tok::col::ink_white, tok::spatial_mixer_body_ink_white_alpha);
+      // ui-content-begin: instrument picture: the sources in the room
       dl->AddRectFilled(p0, ImVec2(p0.x + stageW, p0.y + stageH), light ? tok::Base(tok::col::ink_black, tok::spatial_mixer_fill_alpha_lg) : tok::Base(tok::col::ink_white, tok::spatial_mixer_fill_alpha_sm), tok::radius_control);
       dl->AddCircle(centre, R, line, tok::spatial_mixer_body_segments);
       for (float m : { 1.0f, 2.0f })
@@ -90,6 +91,7 @@ namespace app
       dl->AddText(ImVec2(centre.x - tok::space_0_75, p0.y + stageH - ImGui::GetTextLineHeight() - tok::space_0_5), text, "B");
       dl->AddText(ImVec2(p0.x + tok::space_1_25, centre.y - tok::spatial_mixer_body_gap), text, "L");
       dl->AddText(ImVec2(p0.x + stageW - tok::space_3, centre.y - tok::spatial_mixer_body_gap), text, "R");
+      // ui-content-end
 
       // Listener seen from above, facing up (towards F): shoulders, neck, head
       // and ears - the same view as the reference body mesh. Facing is shown by F.
@@ -191,6 +193,7 @@ namespace app
          const float r = tok::spatial_mixer_r_ratio * elScale;
          const float lvl = std::clamp(n->ChannelLevel(s), 0.0f, 1.0f);
          if (hot == s || n->selected == s)
+            // ui-content-begin: instrument picture: the sources in the room
             dl->AddCircle(d, r + tok::space_1_25, text, tok::spatial_mixer_ring_segments_sm, tok::spatial_mixer_body_stroke);
          if (lvl > 0.002f)
             dl->AddCircle(d, r + tok::space_0_5 + lvl * tok::spatial_mixer_ring_r, DotColor(s, tok::spatial_mixer_dot_color_alpha_lg), tok::spatial_mixer_ring_segments_sm, tok::spatial_mixer_ring_stroke);
@@ -200,6 +203,7 @@ namespace app
          snprintf(lab, sizeof(lab), "%d", s + 1);
          const ImVec2 ts = ImGui::CalcTextSize(lab);
          dl->AddText(ImVec2(d.x - ts.x * 0.5f, d.y - ts.y * 0.5f), tok::Role(tok::col::ink_black, tok::spatial_mixer_text_alpha), lab);
+            // ui-content-end
       }
 
       // Readout: hover or selected object.
@@ -226,7 +230,9 @@ namespace app
          for (int k = 0; k < 5; k++)   // lane param ordinals: see laneParam below
             NoteHiddenParamAnchor(gn.index, 3 + s * 5 + k, ImVec2(rp.x + tok::space_2, rp.y + ImGui::GetFrameHeight() * 0.5f));
          const float ty = ImGui::GetStyle().FramePadding.y;   // centre text against the taller H/M/S buttons
+         // ui-content-begin: instrument picture: the sources in the room
          dl->AddCircleFilled(ImVec2(rp.x + tok::space_2, rp.y + ty + ImGui::GetTextLineHeight() * 0.5f), tok::spatial_mixer_body_r, DotColor(s, 1.0f), tok::spatial_mixer_ellipse_filled_rot_md);
+         // ui-content-end
          ImGui::SetCursorScreenPos(ImVec2(rp.x + tok::spatial_mixer_x, rp.y + ty));
          const bool sel = (n->selected == s);
          if (ListRow::Selectable(("in " + std::to_string(s + 1)).c_str(), sel, 0, ImVec2(tok::spatial_mixer_body_selectable_w, 0.0f)))
@@ -338,10 +344,10 @@ namespace app
                            },
                            half);
          Ui::SameRow();
-         ImGui::BeginDisabled(n->trackMode == 0);
+         Ui::BeginDisabled(n->trackMode == 0);
          if (ActionButton::Draw("recenter##spatialRecenter", ImVec2(half, 0)))
             n->RecenterHead();
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          if (n->trackMode != 0 && ImGui::IsItemHovered())
             SetAudioReadout("head", HeadTracker::Status());
 

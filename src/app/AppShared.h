@@ -2973,9 +2973,9 @@ void DrawShapeParams(ShapeNode* n);
 
       if (options.empty())
       {
-         ImGui::BeginDisabled();
+         Ui::BeginDisabled();
          ActionButton::Draw(dropdownId.c_str(), ImVec2(kPreviewSize, 0));
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
       }
       else
       {
@@ -3513,13 +3513,13 @@ void EndAudioSection();
          }
          Place(dia);
          if (knobDisabled)
-            ImGui::BeginDisabled();
+            Ui::BeginDisabled();
          AudioWidgetStyle style = AudioWidgetStyle::Knob;
          if (freqTaper || (lo > 0.0f && (hi / lo >= 9.0f) && (strstr(fmt, "Hz") != nullptr || strcmp(knobLabel, "freq") == 0 || strcmp(knobLabel, "cutoff") == 0 || strcmp(knobLabel, "filter") == 0)))
             style = AudioWidgetStyle::KnobFreq;
          ModKnob(knobLabel, v, lo, hi, fmt, dia, cellW, style);
          if (knobDisabled)
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
          index++;
       }
 
@@ -3581,9 +3581,9 @@ void EndAudioSection();
             bool shown = *value;
             ImGui::PushStyleColor(ImGuiCol_CheckMark, IsThemeLight() ? tok::BaseV4(tok::col::state_warn)
                                                                      : tok::BaseV4(tok::col::role_modulation));
-            ImGui::BeginDisabled();
+            Ui::BeginDisabled();
             NodeCheckbox(label, &shown, true);
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
             ImGui::PopStyleColor();
             DrawModulationBindingMenu(h.nodeIndex, h.paramIndex,
                                       ImGui::IsMouseHoveringRect(ImGui::GetItemRectMin(),
@@ -6865,6 +6865,7 @@ inline void FlipRowsRgba8(std::vector<unsigned char>& px, int w, int h)
    }
 }
 int View2DAffinityAb(const char* dir);   // INFINITE_AB2D: the Affinity A/B pictures (View2DPanel.cpp)
+int RunView2DBench(const char* spec);   // INFINITE_VIEW2DBENCH: the 2D heavy-document bench (selftest/View2DBench.cpp)
 bool View2DJourneySetup(const std::string& line, std::string* err);   // journeys (View2DPanel.cpp, debug builds)
 std::string View2DJourneyQuery(const std::string& q);
 bool View2DJourneyToScreen(float x, float y, ImVec2* out);

@@ -1,0 +1,22 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Phase Distortion CZ Synth",
+    "author": "Infinite",
+    "description": "Piecewise-linear phase-distortion resonant-wave synthesizer inspired by 1980s Casio CZ instruments, with dynamic wave-kink timbre sweep and warm saturation.",
+    "domain": "synth"
+  },
+  "device": {
+    "code": "param float distort = 0.72 [0.05, 0.95];\nparam float resRatio = 3.0 [1.0, 8.0];\nparam float envDepth = 0.65 [0.0, 1.0];\nparam float decay = 0.9990 [0.994, 0.9997];\nstate float ph = 0; state float env = 0; state float lp = 0;\n\nenv = if(gate > 0.5, env + (1.0 - env) * 0.055, env * decay);\nf0 = clamp(freq, 40.0, 2400.0);\nph = (ph + f0 / sr) % 1.0;\n\nk = clamp(0.5 - 0.45 * distort * (0.3 + 0.7 * env * envDepth), 0.04, 0.49);\nwph = if(ph < k, (ph / k) * 0.5, 0.5 + ((ph - k) / (1.0 - k)) * 0.5);\nbase = cos(6.2831853 * wph);\n\nresEnv = 1.0 + resRatio * env;\nresWave = (1.0 - ph) * sin(6.2831853 * ph * resEnv);\nmixSig = base * 0.62 + resWave * 0.42;\n\nlp = lp + 0.48 * (mixSig - lp);\ndrv = lp * env * 1.65;\nout = (drv / (1.0 + abs(drv))) * 0.66;\n",
+    "params": {
+      "distort": 0.72,
+      "resRatio": 3.0,
+      "envDepth": 0.65,
+      "decay": 0.999
+    },
+    "nodeSettings": {
+      "maxVoices": 8
+    }
+  }
+}

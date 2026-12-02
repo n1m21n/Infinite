@@ -3949,3 +3949,420 @@ tick(division)	=en
 uv, xy, col, res, aspect, alpha, age	=en
 vectors     vec2(x,y) vec3(x,y,z) vec4(x,y,z,w) or splat vec3(1)	=en
 xvfb-run -a ...	=en
+1-frame delay buffer (for Node Graph feedback loops)	1 フレーム遅延バッファ（Node Graph のフィードバックループ用）
+A blur whose kernel is a shape (circle, hexagon, star, heart or square), like the bokeh of a lens. Radius sets its size.	カーネルが図形（円、六角形、星、ハート、四角形）のぼかしで、レンズのボケのようになります。Radius でサイズを設定します。
+A stroke past one edge comes back on the other, for seamless tiles	端からはみ出したストロークは反対側から戻り、シームレスなタイルになります
+A style from the text at the caret	キャレット位置のテキストから作るスタイル
+AI fill	AI 塗りつぶし
+Accumulates motion or Zoom/Rotate/Drift echoes	動きや Zoom/Rotate/Drift の残像を蓄積します
+Add "copy" to Copies	コピーに「コピー」を付ける
+Add a filter mask to paint where the effects show	フィルターマスクを追加して、効果が出る場所を描きます
+Add layer mask (Shift-click: vector mask)	レイヤーマスクを追加（Shift+クリック：ベクトルマスク）
+Add to Dictionary	辞書に追加
+Adds a camera flare at a point: a hot core, rays, a halo and ghosts toward the centre. Lens picks the flare style; Brightness its strength.	一点にカメラのフレアを加えます：明るい芯、光線、ハロー、中心へ向かうゴースト。Lens でフレアの種類、Brightness で強さを選びます。
+Adds the main subject to the selection being refined	調整中の選択範囲に主な被写体を追加します
+Again	再実行
+All Objects	すべてのオブジェクト
+Allow Non-Linear History	ヒストリーの非線形化を許可
+Amount	量
+Analysing depth...	深度を解析中...
+Analysing picture	画像を解析中
+Angle##v2dvsa	角度##v2dvsa
+Another preset has that name	同じ名前のプリセットがあります
+Anti-Alias	アンチエイリアス
+Apply Formula	数式を適用
+Apply Mask	マスクを適用
+Apply the move (Enter)	移動を確定（Enter）
+Apply to Layer Below	下のレイヤーに適用
+Apply, Clearing Overrides	適用してオーバーライドを消去
+Arbitrary...	角度入力...
+Art	アート
+Attach Text	テキストを添付
+Auto erase	自動消去
+Auto load	自動読み込み
+Automatically Create First Snapshot	最初のスナップショットを自動作成
+Automatically Create New Snapshot When Saving	保存時に新規スナップショットを自動作成
+Averages four copies of the image offset up, down, left and right by Distance, giving a shaky double-exposure look.	Distance だけ上下左右にずらした 4 枚のコピーを平均し、揺れた二重露光のような見た目にします。
+Bayer 4x4	=en
+Bayer 8x8	=en
+Blend the patch's edge into what is there instead of healing it	修復せずに、パッチの境界を既存の内容になじませます
+Blending Options...	レイヤースタイルの描画オプション...
+Blue / IGN	ブルー / IGN
+Blur	ぼかし
+Blur the filter mask: feathers its edges	フィルターマスクをぼかして境界をぼかします
+Blurs in circles around a centre, like a spinning wheel. Angle sets how far it spins; Radius and Feather limit it to an ellipse.	中心のまわりを円状にぼかし、回転する車輪のようにします。Angle で回転量、Radius と Feather で楕円の範囲を決めます。
+Blurs only neighbours whose brightness is within Threshold, so edges stay crisp. Edge Only draws the edges in white on black; Edge Overlay draws them over the image.	明るさが Threshold 内の近傍だけをぼかし、エッジを鮮明に保ちます。Edge Only は黒地に白でエッジを描き、Edge Overlay は画像の上に描きます。
+Breaks the image into crystal-like cells around randomly placed seeds; each cell takes the colour at its seed. Cell Size sets how big they are.	ランダムに置いた種の周りで画像を結晶状のセルに分け、各セルは種の色になります。Cell Size でセルの大きさを設定します。
+Brush Size	ブラシサイズ
+Bulge	膨張
+Bulge outward	外側へ膨張
+Can't change the style	スタイルを変更できません
+Can't duplicate layers	レイヤーを複製できません
+Can't move the selection	選択範囲を移動できません
+Can't paint from History	ヒストリーから描画できません
+Capture Size	取り込みサイズ
+Case sensitive	大文字と小文字を区別
+Change All to	すべて変更
+Change to	変更
+Character Styles	文字スタイル
+Check Spelling	スペルチェック
+Clear History	ヒストリーを消去
+Clear Layer Style	レイヤースタイルを消去
+Clear Selected Guides	選択したガイドを消去
+Clear Trails	軌跡を消去
+Click neutral grey	ニュートラルグレーをクリック
+Click the picture to pick a depth. Shift widens	画像をクリックして深度を選びます。Shift で範囲を広げます
+Click the picture. Shift adds, Alt subtracts	画像をクリック。Shift で追加、Alt で削除
+Clipping Path	クリッピングパス
+Clumping	まとまり
+Color Range: select by colour or tone	色域指定：色または階調で選択
+Colorize	色彩の統一
+Colour Decontaminate...	不要なカラーの除去...
+Colour screen	カラースクリーン
+Columns	列
+Combine Shapes	シェイプを結合
+Content-Aware	コンテンツに応じる
+Content-Aware Fill...	コンテンツに応じた塗りつぶし...
+Content-Aware Scale...	コンテンツに応じて拡大・縮小...
+Content-Aware: rebuild what the crop uncovers from the active layer	コンテンツに応じる：切り抜きで現れた部分をアクティブレイヤーから再構築します
+Contrast	コントラスト
+Convert Shape to Path	シェイプをパスに変換
+Convert shape into editable Bezier points (A)	シェイプを編集可能なベジェポイントに変換（A）
+Convert to Paragraph Text	段落テキストに変換
+Convert to Point Text	ポイントテキストに変換
+Convert to Shape	シェイプに変換
+Convert to editable Bezier anchors	編集可能なベジェアンカーに変換
+Cooling (80)	寒色系 (80)
+Cooling (82)	寒色系 (82)
+Copy Layer Style	レイヤースタイルをコピー
+Counter clockwise	反時計回り
+Create Layer	レイヤーを作成
+Crop and Straighten Photos	画像を切り抜いて角度を補正
+Cuts the image into Blocks or Pyramids lit from the top left, so it looks pushed out in 3D. Size sets the block width, Depth the side bevel.	画像を左上から照らしたブロックやピラミッドに切り分け、3D で押し出されたように見せます。Size でブロックの幅、Depth で側面の傾斜を設定します。
+Cuts the image into a grid of tiles, each nudged by a random Offset. Fill chooses what shows in the gaps: a colour, the inverse, the original or nothing.	画像をタイルの格子に切り分け、それぞれをランダムな Offset でずらします。Fill で隙間に見えるもの（色、反転、元画像、なし）を選びます。
+Decontaminate	除去
+Decrease Size	サイズを縮小
+Deep Emerald	ディープエメラルド
+Default Masks on Fill Layers	塗りつぶしレイヤーに初期マスク
+Define Brush Preset...	ブラシを定義...
+Define Custom Shape...	カスタムシェイプを定義...
+Define Pattern	パターンを定義
+Deform	変形
+Deform Shape	シェイプを変形
+Defringe...	フリンジ削除...
+Delete Cropped Pixels: paint layers lose what lies outside; type and node layers stay whole	切り抜いたピクセルを削除：ペイントレイヤーは外側が失われ、テキストとノードのレイヤーはそのまま残ります
+Delete Path	パスを削除
+Delete Preset	プリセットを削除
+Delete the filter mask	フィルターマスクを削除
+Depth Select: select near or far from the camera	深度選択：カメラから近い／遠い部分を選択
+Deselect Layers	レイヤーの選択を解除
+Detail	ディテール
+Direct-select and bend points	ポイントを直接選択して曲げる
+Direction	方向
+Disable Vector Mask	ベクトルマスクを使用しない
+Distribute	分布
+Dithered	ディザ
+Done	完了
+Dot	ドット
+Double curve points	カーブのポイントを倍にする
+Drag four corners onto a slanted rectangle; it becomes the document	4 つの角を傾いた長方形に合わせると、それがドキュメントになります
+Draw a line along what should be level	水平にしたいものに沿って線を引きます
+Draw and edit the vector mask	ベクトルマスクを描画・編集
+Draw into the Work Path instead of a layer	レイヤーではなく作業用パスに描画
+Draws thin lines, per colour channel, where the brightness crosses Level. Edge picks the lower or upper side of the crossing.	明るさが Level を横切る場所に、カラーチャンネルごとに細い線を描きます。Edge で境界の下側か上側かを選びます。
+Drop the move (Esc)	移動を破棄（Esc）
+Duplicate To	複製先
+Duplicate layer	レイヤーを複製
+Each dab takes the pattern's colour, scattered	各ダブがパターンの色を取り、散らばります
+Each stroke	各ストローク
+Edge	エッジ
+Edge Detection	エッジの検出
+Edit Selected Guides...	選択したガイドを編集...
+Edit Vector Mask	ベクトルマスクを編集
+Edit Vector Points (A)	ベクトルポイントを編集（A）
+Edit in Quick Mask Mode	クイックマスクモードで編集
+Edit mask	マスクを編集
+Edit points (A)	ポイントを編集（A）
+Empty the brush after each stroke	各ストロークの後にブラシを空にする
+Enable Vector Mask	ベクトルマスクを使用
+Enhance	強調
+Enhance Edge: each stroke's edge follows the picture, smoother	エッジを強調：各ストロークの境界が画像に沿い、より滑らかになります
+Equalize	平均化（イコライズ）
+Erase only what joins the stroke through the sampled colour	サンプルした色でストロークとつながる部分だけを消去します
+Erase to History	ヒストリーに戻して消去
+Even blur: no depth model	均一なぼかし：深度モデルなし
+Export As...	書き出し形式...
+Export Layer	レイヤーを書き出し
+Extend	拡張
+Extract Text to Type Layer	テキストをテキストレイヤーに抽出
+Fade opacity	不透明度をフェード
+Fade size	サイズをフェード
+Far	遠く
+Feather	ぼかし（境界）
+Fill Content	塗りつぶす内容
+Fill Path	パスを塗りつぶし
+Fill density	塗りの密度
+Fill feather	塗りのぼかし
+Fill the brush with the colour after each stroke	各ストロークの後にブラシに色を補充
+Fill with a pattern instead of the foreground colour	描画色の代わりにパターンで塗りつぶす
+Fill with the MI-GAN model (Inpaint pack; trained on research-only data)	MI-GAN モデルで塗りつぶし（Inpaint パック。研究用途限定のデータで学習）
+Film Grain	フィルムグレイン
+Find Layers	レイヤーを検索
+Find and Replace Text...	検索と置換...
+Fine Blue	ファインブルー
+Fix pressure	筆圧を固定
+Fix rotation	回転を固定
+Fix tilt X	傾き X を固定
+Fix tilt Y	傾き Y を固定
+Flattens the image into brush-like patches (Stylization sets their size), then lights the strokes' relief with Shine from Angle.	画像をブラシのような斑に平坦化し（Stylization でサイズを設定）、Angle の方向から Shine でストロークの凹凸を照らします。
+Flip	反転
+Flip Canvas Horizontal	カンバスを左右に反転
+Flip Canvas Vertical	カンバスを上下に反転
+Focal range	焦点範囲
+Focus	フォーカス
+Focus Area: select the parts in focus	焦点領域：ピントの合った部分を選択
+Formula	数式
+Fuzziness	許容量
+Gamut Warning	色域外警告
+Gaussian	ガウス
+Global Light...	包括光源...
+Global Refinements	グローバル調整
+Go To	移動
+Group from Layers	レイヤーからグループ
+Group from Layers...	レイヤーからグループ...
+Group selected layers	選択したレイヤーをグループ化
+Groups similar neighbouring pixels into flat patches of one colour, so the image looks hand-painted with blocks. No settings.	似た近傍ピクセルを単色の平らな斑にまとめ、ブロックで手描きしたように見せます。設定はありません。
+Grows Gray-Scott patterns shaped by layer luma	レイヤーの輝度で形づくられる Gray-Scott パターンを成長させます
+Hexagon	六角形
+Hidden Layers	非表示レイヤー
+Hide All	すべて隠す
+Hide All Effects	すべての効果を隠す
+Hide Layers	レイヤーを隠す
+Hide Selection	選択範囲を隠す
+History Source	ヒストリーソース
+Horizontal	水平方向
+Horizontal Spacing	水平方向の間隔
+How much the vector mask hides beyond its path	ベクトルマスクがパスの外側をどれだけ隠すか
+Ignore All	すべて無視
+Image Rotation	画像の回転
+Impressionist	印象派
+In-focus range	ピントの合う範囲
+Include Colour	カラーを含める
+Include Tool Settings	ツール設定を含める
+Increase Size	サイズを拡大
+Insert Glyph	字形を挿入
+Installed ML models	インストール済みの ML モデル
+Invert Mask	マスクを反転
+Invert Vector Mask	ベクトルマスクを反転
+Invert vector mask	ベクトルマスクを反転
+Iris	虹彩絞り
+Isolate Layers	レイヤーを分離
+Keep print size	プリントサイズを保持
+Keep the foreground colour: the tolerance stops short of it	描画色を保護：許容値はその手前で止まります
+Keeps a band across the picture sharp and blurs outside it, like a tilt-shift lens. Center Y and Angle place the band, Focus and Transition size it.	画像を横切る帯をシャープに保ち、外側をぼかして、ティルトシフトレンズのようにします。Center Y と Angle で帯を配置し、Focus と Transition で幅を決めます。
+Keeps an ellipse sharp and blurs outside it. Center and Radius place the ellipse; Feather sets how gently the blur starts.	楕円をシャープに保ち、外側をぼかします。Center と Radius で楕円を配置し、Feather でぼかしの始まりの柔らかさを設定します。
+Last Filter	前回のフィルター
+Layer Effects & Styles...	レイヤー効果とスタイル...
+Layer Mask	レイヤーマスク
+Layer Style	レイヤースタイル
+Layers to Files...	レイヤーからファイル...
+Legacy linear	従来のリニア
+Lights the image with a Point, Spot or Infinite light, reading its brightness as bumps. Gloss adds a shine, Ambience the base light.	Point、Spot、Infinite のライトで画像を照らし、明るさを凹凸として読み取ります。Gloss で光沢、Ambience で基本光を加えます。
+Line	線
+Link Layers	レイヤーをリンク
+Load Default Type Styles	初期設定の書式スタイルを読み込む
+Localized	ローカル
+Lock Guides	ガイドをロック
+Lock Layers...	レイヤーをロック...
+Luma only	輝度のみ
+Make Layer Visibility Changes Undoable	レイヤーの表示/非表示の変更を取り消し可能にする
+Make Work Path	作業用パスを作成
+Margin	マージン
+Mask All Objects	すべてのオブジェクトをマスク
+Mask View	マスク表示
+Mask from Transparency	透明部分からマスク
+Match Color	カラーの適用
+Matting	マット
+Midtone contrast	中間調のコントラスト
+Motion blur along a curved path. Length and Angle set the stroke, Bend bows it.	曲線パスに沿ったモーションブラー。Length と Angle でストロークを、Bend で曲がりを設定します。
+Move what the picture shows, onto this layer	画像に写っているものをこのレイヤーへ移動
+Multiply	乗算
+Near	近く
+Needs the Select pack's depth model (Settings > Extensions)	Select パックの深度モデルが必要です（設定 > 拡張機能）
+Neutralize	中和
+New Fill Layer	新規塗りつぶしレイヤー
+New Guide Layout...	新規ガイドレイアウト...
+New Guide...	新規ガイド...
+New Guides From Shape	シェイプから新規ガイド
+New Shape Layer	新規シェイプレイヤー
+New Snapshot	新規スナップショット
+New Snapshot of Current Layer	現在のレイヤーの新規スナップショット
+New Snapshot of Merged Layers	結合したレイヤーの新規スナップショット
+New Type Layer	新規テキストレイヤー
+New from Clipboard	クリップボードから新規
+New pixel layer	新規ピクセルレイヤー
+New style	新規スタイル
+No misspelled words	スペルミスはありません
+Noise level	ノイズレベル
+Offset Half, Wrapped	半分オフセット、折り返し
+Opacity curve	不透明度カーブ
+Options	オプション
+Output To	出力先
+Outputs 2D motion vectors between frames (needs video)	フレーム間の 2D モーションベクトルを出力します（ビデオが必要）
+Overlay	オーバーレイ
+Paint a mask	マスクを描く
+Paints the image as round jittered dots of its own colour over the Background colour. Cell Size sets the dot spacing.	画像を自身の色の揺らいだ丸い点として背景色の上に描きます。Cell Size で点の間隔を設定します。
+Paper Weave	紙の織り目
+Paragraph Styles	段落スタイル
+Paste Into	選択範囲内へペースト
+Paste Layer Style	レイヤースタイルをペースト
+Paste Lorem Ipsum	Lorem Ipsum をペースト
+Paste Outside	選択範囲外へペースト
+Paste Special	特殊ペースト
+Path	パス
+Paths	パス
+Paths to Illustrator...	パスを Illustrator へ...
+Pen, shape and node tools edit the mask	ペン、シェイプ、ノードツールでマスクを編集します
+Perlin	=en
+Perspective	遠近法
+Photo to Line Art	写真から線画
+Pick neutral grey	ニュートラルグレーを選択
+Pinch	つまむ
+Place Embedded...	埋め込みを配置...
+Pose	ポーズ
+Preserve Details	ディテールを保持
+Preserve luminosity	輝度を保持
+Proof Colours	色の校正
+Proof Setup	校正設定
+Protect	保護
+Protect Texture	テクスチャを保護
+Purge Histories	ヒストリーを消去
+Put the fill on a new layer above	塗りつぶしを上の新規レイヤーに置く
+Quick Export as PNG	PNG としてクイック書き出し
+Quick Select: each dab grows to the picture's edges	クイック選択：各ダブが画像のエッジまで広がります
+Rasterize	ラスタライズ
+Redefine from Text	テキストから再定義
+Refill jitter	補充のばらつき
+Refine	調整
+Refine Edge Brush	境界線調整ブラシ
+Relative	相対
+Release Path	パスを解除
+Remove after each stroke; off, strokes wait for Apply	各ストロークの後に除去。オフにすると、ストロークは適用を待ちます
+Remove what the waiting strokes cover (Enter)	待機中のストロークが覆う部分を除去（Enter）
+Rename Preset	プリセット名を変更
+Renders woven fibres between the Foreground and Background colours. Variance sets their spread, Strength their length, Seed the pattern.	描画色と背景色の間に織られた繊維を描きます。Variance で広がり、Strength で長さ、Seed でパターンを設定します。
+Replace All Missing Fonts	すべての見つからないフォントを置換
+Replace Color: shift the sampled colours on this layer	色の置き換え：このレイヤーのサンプルした色をずらします
+Replace existing	既存を置換
+Resample	再サンプル
+Reseed Pattern	パターンのシードを再生成
+Reselect	再選択
+Reset Fluid	流体をリセット
+Reveal All	すべて表示
+Rewrites the image's RGB channels as hue, saturation and brightness (or lightness), or converts such channels back to RGB.	画像の RGB チャンネルを色相・彩度・明るさ（または輝度）に書き換えるか、それらのチャンネルを RGB に戻します。
+Ridged Marble	リッジ大理石
+Ripples the image outward from a centre. Style turns pixels around it, pushes them out, or both (pond ripples). Ridges sets how many rings.	画像を中心から外側へ波立たせます。Style でピクセルを回転させるか、押し出すか、両方か（池の波紋）を選びます。Ridges で輪の数を設定します。
+Rotate Left	左に回転
+Rotate Right	右に回転
+Roughen	粗くする
+Roughen edges	エッジを粗くする
+Rows	行
+Salt & Pepper	ごま塩
+Sample All Layers	全レイヤーを対象
+Save Brush Preset	ブラシプリセットを保存
+Save Default Type Styles	初期設定の書式スタイルを保存
+Save Path	パスを保存
+Scale Effects...	効果を拡大・縮小...
+Scale and turn the content before it lands	配置する前に内容を拡大・縮小、回転します
+Scanlines	走査線
+Screen	スクリーン
+Select All Objects: detect objects with D-FINE-S and select them	すべてのオブジェクトを選択：D-FINE-S でオブジェクトを検出して選択します
+Select Linked Layers	リンクしたレイヤーを選択
+Select Subject	被写体を選択
+Select Text: select text regions (uses PP-OCR when installed, edge fallback offline)	テキストを選択：テキスト領域を選択します（インストール済みなら PP-OCR、オフラインではエッジで代替）
+Select a layer to add a mask	マスクを追加するレイヤーを選択してください
+Select and Mask: redraw the selection's edge from the picture	選択とマスク：画像から選択範囲の境界を描き直します
+Select the main subject of the picture	画像の主な被写体を選択
+Selects the sharp parts. More range takes in softer ones	シャープな部分を選択します。範囲を広げると柔らかい部分も含みます
+Sepia	セピア
+Set	設定
+Shape Snap	シェイプにスナップ
+Shift Edge	エッジをシフト
+Show	表示
+Show Mask Overlay	マスクのオーバーレイを表示
+Show New Snapshot Dialog by Default	初期設定で新規スナップショットダイアログを表示
+Show every layer again	すべてのレイヤーを再表示
+Show the active layer's pixel mask as a red overlay over the picture; press again to go back	アクティブレイヤーのピクセルマスクを画像上に赤いオーバーレイで表示します。もう一度押すと戻ります
+Simplex	=en
+Simplify More	さらに単純化
+Simplify Path	パスを単純化
+Size curve	サイズカーブ
+Slit-scan delay across frames (needs moving layer/video)	フレームをまたぐスリットスキャン遅延（動くレイヤー/ビデオが必要）
+Smart Radius	スマート半径
+Smooths brightness noise only between similar pixels (Preserve Details keeps edges), averages away colour noise, then sharpens lightly.	似たピクセル間だけで輝度ノイズを滑らかにし（Preserve Details でエッジを保持）、カラーノイズを平均化して除き、軽くシャープにします。
+Snapshot	スナップショット
+Snapshots	スナップショット
+Soft Light	ソフトライト
+Solid Colour...	べた塗り...
+Spacing off	間隔オフ
+Straighten	角度補正
+Streaks bright edges sideways like wind. Method: Wind (short), Blast (long) or Stagger (varies per row). Direction sets where the wind comes from.	明るいエッジを風のように横へ流します。Method：Wind（短）、Blast（長）、Stagger（行ごとに変化）。Direction で風の向きを設定します。
+Subdivide	細分化
+Subdivide Path	パスを細分化
+Subdivide Points	ポイントを細分化
+Subdivide or deform vector shape	ベクトルシェイプを細分化または変形
+Subject	被写体
+Swaps each pixel with a random neighbour within Radius, so edges look grainy. Darken Only and Lighten Only keep only swaps that darken or lighten.	各ピクセルを Radius 内のランダムな近傍と入れ替え、エッジをざらつかせます。Darken Only と Lighten Only は暗くする／明るくする入れ替えだけを残します。
+Swirls this layer as fluid dye over time	このレイヤーを時間とともに流体の染料のように渦巻かせます
+Sync Light Angle	光源の角度を同期
+Target Path	ターゲットパス
+The brush paints the filter mask	ブラシでフィルターマスクを描きます
+The content is copied; its place stays	内容はコピーされ、元の場所は残ります
+The content leaves its place, which is filled	内容は元の場所を離れ、その場所は塗りつぶされます
+The pattern keeps its place across strokes	パターンはストロークをまたいで位置を保ちます
+Tilt X	傾き X
+Tilt Y	傾き Y
+Tint colour	色合い
+To Path	パスへ
+Trace	トレース
+Trace to Vector...	ベクトルにトレース...
+Transform On Drop	ドロップ時に変形
+Trim Bottom Right Colour	右下のピクセルの色でトリミング
+Trim Top Left Colour	左上のピクセルの色でトリミング
+Turbulence	乱流
+Turns each colour channel into full-on or full-off pixels against a random screen. Type picks dots, lines or strokes of different sizes.	ランダムなスクリーンに対して各カラーチャンネルを完全なオン／オフのピクセルにします。Type で大きさの異なるドット、線、ストロークを選びます。
+Twist	ねじり
+Twist around centre	中心のまわりでねじる
+Two pins, A and B, each with its own blur amount; the blur blends between them across the picture.	2 つのピン A と B にそれぞれぼかし量があり、画像全体でその間をなめらかにつなぎます。
+Type Mask: the text you type becomes a selection (Shift adds, Alt subtracts)	テキストマスク：入力したテキストが選択範囲になります（Shift で追加、Alt で削除）
+Type in Shape	シェイプ内テキスト
+Type in a shape	シェイプ内に入力
+Type on a path	パス上に入力
+Underwater	水中
+Uniform	均一
+Unlink Layers	レイヤーのリンクを解除
+Untitled	名称未設定
+Update All Text Layers	すべてのテキストレイヤーを更新
+Update Preset	プリセットを更新
+Upscale 2x	2 倍に拡大
+Vector Mask	ベクトルマスク
+Vector Mask from Current Path	現在のパスからベクトルマスク
+Vector mask feather radius	ベクトルマスクのぼかし半径
+Vector mask: click to draw or edit, Shift-click to turn it off	ベクトルマスク：クリックで描画・編集、Shift+クリックでオフ
+Vertical Spacing	垂直方向の間隔
+Vertical Type: new type stacks its letters in columns	縦書き文字：新しいテキストは文字を列に積み重ねます
+Vertical distortion	垂直方向のゆがみ
+Vertical warp	垂直方向のワープ
+Voronoi Cells	ボロノイセル
+Warming (81)	暖色系 (81)
+Warming (85)	暖色系 (85)
+Warp Style	ワープスタイル
+Warp Text...	ワープテキスト...
+Wave	波形
+Wave deform	波形変形
+Wet jitter	ウェットのばらつき
+Work Path from Layer	レイヤーから作業用パス
+Work Path from Text	テキストから作業用パス
+Worley Cracks	Worley の亀裂
+Wrap	折り返し
+fBm Clouds	fBm 雲

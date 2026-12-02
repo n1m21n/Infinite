@@ -3955,3 +3955,420 @@ tick(division)	=en
 uv, xy, col, res, aspect, alpha, age	=en
 vectors     vec2(x,y) vec3(x,y,z) vec4(x,y,z,w) or splat vec3(1)	=en
 xvfb-run -a ...	=en
+1-frame delay buffer (for Node Graph feedback loops)	Буфер задержки на 1 кадр (для петель обратной связи в Node Graph)
+A blur whose kernel is a shape (circle, hexagon, star, heart or square), like the bokeh of a lens. Radius sets its size.	Размытие, ядро которого — фигура (круг, шестиугольник, звезда, сердце или квадрат), как боке объектива. Radius задаёт его размер.
+A stroke past one edge comes back on the other, for seamless tiles	Штрих, ушедший за один край, возвращается с другого — для бесшовных тайлов
+A style from the text at the caret	Стиль из текста у курсора
+AI fill	ИИ-заливка
+Accumulates motion or Zoom/Rotate/Drift echoes	Накапливает движение или эхо Zoom/Rotate/Drift
+Add "copy" to Copies	Добавлять «копия» к копиям
+Add a filter mask to paint where the effects show	Добавить маску фильтра, чтобы рисовать, где видны эффекты
+Add layer mask (Shift-click: vector mask)	Добавить маску слоя (Shift+щелчок: векторная маска)
+Add to Dictionary	Добавить в словарь
+Adds a camera flare at a point: a hot core, rays, a halo and ghosts toward the centre. Lens picks the flare style; Brightness its strength.	Добавляет блик камеры в точке: яркое ядро, лучи, ореол и паразитные блики к центру. Lens выбирает стиль блика, Brightness — его силу.
+Adds the main subject to the selection being refined	Добавляет главный объект к уточняемому выделению
+Again	Повторить
+All Objects	Все объекты
+Allow Non-Linear History	Разрешить нелинейную историю
+Amount	Величина
+Analysing depth...	Анализ глубины...
+Analysing picture	Анализ изображения
+Angle##v2dvsa	Угол##v2dvsa
+Another preset has that name	Пресет с таким именем уже есть
+Anti-Alias	Сглаживание
+Apply Formula	Применить формулу
+Apply Mask	Применить маску
+Apply the move (Enter)	Применить перемещение (Enter)
+Apply to Layer Below	Применить к нижнему слою
+Apply, Clearing Overrides	Применить, сбросив переопределения
+Arbitrary...	Произвольно...
+Art	Арт
+Attach Text	Прикрепить текст
+Auto erase	Автостирание
+Auto load	Автозагрузка
+Automatically Create First Snapshot	Автоматически создавать первый снимок
+Automatically Create New Snapshot When Saving	Автоматически создавать снимок при сохранении
+Averages four copies of the image offset up, down, left and right by Distance, giving a shaky double-exposure look.	Усредняет четыре копии изображения, сдвинутые вверх, вниз, влево и вправо на Distance, — эффект дрожащей двойной экспозиции.
+Bayer 4x4	=en
+Bayer 8x8	=en
+Blend the patch's edge into what is there instead of healing it	Смешать край заплатки с тем, что есть, вместо восстановления
+Blending Options...	Параметры наложения...
+Blue / IGN	Синий / IGN
+Blur	Размытие
+Blur the filter mask: feathers its edges	Размыть маску фильтра: растушёвывает края
+Blurs in circles around a centre, like a spinning wheel. Angle sets how far it spins; Radius and Feather limit it to an ellipse.	Размывает по кругу вокруг центра, как вращающееся колесо. Angle задаёт угол вращения; Radius и Feather ограничивают эллипсом.
+Blurs only neighbours whose brightness is within Threshold, so edges stay crisp. Edge Only draws the edges in white on black; Edge Overlay draws them over the image.	Размывает только соседей с яркостью в пределах Threshold, чтобы края оставались чёткими. Edge Only рисует края белым по чёрному, Edge Overlay — поверх изображения.
+Breaks the image into crystal-like cells around randomly placed seeds; each cell takes the colour at its seed. Cell Size sets how big they are.	Разбивает изображение на кристаллические ячейки вокруг случайных затравок; каждая ячейка берёт цвет своей затравки. Cell Size задаёт их размер.
+Brush Size	Размер кисти
+Bulge	Выпуклость
+Bulge outward	Выпуклость наружу
+Can't change the style	Нельзя изменить стиль
+Can't duplicate layers	Нельзя дублировать слои
+Can't move the selection	Нельзя переместить выделение
+Can't paint from History	Нельзя рисовать из истории
+Capture Size	Размер захвата
+Case sensitive	С учётом регистра
+Change All to	Заменить все на
+Change to	Заменить на
+Character Styles	Стили символов
+Check Spelling	Проверка орфографии
+Clear History	Очистить историю
+Clear Layer Style	Очистить стиль слоя
+Clear Selected Guides	Удалить выбранные направляющие
+Clear Trails	Очистить следы
+Click neutral grey	Щёлкните нейтральный серый
+Click the picture to pick a depth. Shift widens	Щёлкните изображение, чтобы выбрать глубину. Shift расширяет
+Click the picture. Shift adds, Alt subtracts	Щёлкните изображение. Shift добавляет, Alt вычитает
+Clipping Path	Обтравочный контур
+Clumping	Комкование
+Color Range: select by colour or tone	Цветовой диапазон: выделить по цвету или тону
+Colorize	Тонирование
+Colour Decontaminate...	Очистить цвета...
+Colour screen	Цветной растр
+Columns	Столбцы
+Combine Shapes	Объединить фигуры
+Content-Aware	С учётом содержимого
+Content-Aware Fill...	Заливка с учётом содержимого...
+Content-Aware Scale...	Масштаб с учётом содержимого...
+Content-Aware: rebuild what the crop uncovers from the active layer	С учётом содержимого: достраивает открытое кадрированием из активного слоя
+Contrast	Контраст
+Convert Shape to Path	Преобразовать фигуру в контур
+Convert shape into editable Bezier points (A)	Преобразовать фигуру в редактируемые точки Безье (A)
+Convert to Paragraph Text	Преобразовать в текст абзаца
+Convert to Point Text	Преобразовать в точечный текст
+Convert to Shape	Преобразовать в фигуру
+Convert to editable Bezier anchors	Преобразовать в редактируемые опорные точки Безье
+Cooling (80)	Охлаждающий (80)
+Cooling (82)	Охлаждающий (82)
+Copy Layer Style	Копировать стиль слоя
+Counter clockwise	Против часовой стрелки
+Create Layer	Создать слой
+Crop and Straighten Photos	Кадрировать и выпрямить фото
+Cuts the image into Blocks or Pyramids lit from the top left, so it looks pushed out in 3D. Size sets the block width, Depth the side bevel.	Разрезает изображение на блоки или пирамиды, освещённые слева сверху, — оно будто выдавлено в 3D. Size задаёт ширину блока, Depth — боковую фаску.
+Cuts the image into a grid of tiles, each nudged by a random Offset. Fill chooses what shows in the gaps: a colour, the inverse, the original or nothing.	Разрезает изображение на сетку плиток, каждая сдвинута на случайный Offset. Fill выбирает, что видно в зазорах: цвет, инверсия, оригинал или ничего.
+Decontaminate	Очистить
+Decrease Size	Уменьшить размер
+Deep Emerald	Глубокий изумрудный
+Default Masks on Fill Layers	Маски по умолчанию на слоях заливки
+Define Brush Preset...	Определить пресет кисти...
+Define Custom Shape...	Определить произвольную фигуру...
+Define Pattern	Определить узор
+Deform	Деформировать
+Deform Shape	Деформировать фигуру
+Defringe...	Убрать кайму...
+Delete Cropped Pixels: paint layers lose what lies outside; type and node layers stay whole	Удалить обрезанные пиксели: слои рисования теряют то, что снаружи; текстовые и узловые слои остаются целыми
+Delete Path	Удалить контур
+Delete Preset	Удалить пресет
+Delete the filter mask	Удалить маску фильтра
+Depth Select: select near or far from the camera	Выбор по глубине: выделить близкое или далёкое от камеры
+Deselect Layers	Снять выделение слоёв
+Detail	Детали
+Direct-select and bend points	Прямое выделение и изгиб точек
+Direction	Направление
+Disable Vector Mask	Отключить векторную маску
+Distribute	Распределить
+Dithered	С дизерингом
+Done	Готово
+Dot	Точка
+Double curve points	Удвоить точки кривой
+Drag four corners onto a slanted rectangle; it becomes the document	Перетащите четыре угла на наклонный прямоугольник — он станет документом
+Draw a line along what should be level	Проведите линию вдоль того, что должно быть ровным
+Draw and edit the vector mask	Рисовать и править векторную маску
+Draw into the Work Path instead of a layer	Рисовать в рабочий контур вместо слоя
+Draws thin lines, per colour channel, where the brightness crosses Level. Edge picks the lower or upper side of the crossing.	Рисует тонкие линии по каждому цветовому каналу там, где яркость пересекает Level. Edge выбирает нижнюю или верхнюю сторону пересечения.
+Drop the move (Esc)	Отменить перемещение (Esc)
+Duplicate To	Дублировать в
+Duplicate layer	Дублировать слой
+Each dab takes the pattern's colour, scattered	Каждый мазок берёт цвет узора, вразброс
+Each stroke	Каждый штрих
+Edge	Край
+Edge Detection	Обнаружение краёв
+Edit Selected Guides...	Изменить выбранные направляющие...
+Edit Vector Mask	Изменить векторную маску
+Edit Vector Points (A)	Изменить векторные точки (A)
+Edit in Quick Mask Mode	Редактировать в режиме быстрой маски
+Edit mask	Изменить маску
+Edit points (A)	Изменить точки (A)
+Empty the brush after each stroke	Очищать кисть после каждого штриха
+Enable Vector Mask	Включить векторную маску
+Enhance	Улучшить
+Enhance Edge: each stroke's edge follows the picture, smoother	Улучшить край: край каждого штриха следует изображению, плавнее
+Equalize	Выровнять яркость
+Erase only what joins the stroke through the sampled colour	Стирать только то, что связано со штрихом через взятый цвет
+Erase to History	Стирать до истории
+Even blur: no depth model	Равномерное размытие: без модели глубины
+Export As...	Экспортировать как...
+Export Layer	Экспортировать слой
+Extend	Расширить
+Extract Text to Type Layer	Извлечь текст в текстовый слой
+Fade opacity	Затухание непрозрачности
+Fade size	Затухание размера
+Far	Далеко
+Feather	Растушёвка
+Fill Content	Содержимое заливки
+Fill Path	Залить контур
+Fill density	Плотность заливки
+Fill feather	Растушёвка заливки
+Fill the brush with the colour after each stroke	Набирать цвет на кисть после каждого штриха
+Fill with a pattern instead of the foreground colour	Заливать узором вместо основного цвета
+Fill with the MI-GAN model (Inpaint pack; trained on research-only data)	Заливка моделью MI-GAN (пакет Inpaint; обучена на данных только для исследований)
+Film Grain	Плёночное зерно
+Find Layers	Найти слои
+Find and Replace Text...	Найти и заменить текст...
+Fine Blue	Мелкий синий
+Fix pressure	Фиксировать нажим
+Fix rotation	Фиксировать поворот
+Fix tilt X	Фиксировать наклон X
+Fix tilt Y	Фиксировать наклон Y
+Flattens the image into brush-like patches (Stylization sets their size), then lights the strokes' relief with Shine from Angle.	Упрощает изображение до мазков кисти (Stylization задаёт их размер), затем освещает рельеф мазков с помощью Shine под углом Angle.
+Flip	Отразить
+Flip Canvas Horizontal	Отразить холст по горизонтали
+Flip Canvas Vertical	Отразить холст по вертикали
+Focal range	Фокусный диапазон
+Focus	Фокус
+Focus Area: select the parts in focus	Область фокуса: выделить резкие участки
+Formula	Формула
+Fuzziness	Разброс
+Gamut Warning	Предупреждение о гамме
+Gaussian	Гауссово
+Global Light...	Глобальное освещение...
+Global Refinements	Общие уточнения
+Go To	Перейти
+Group from Layers	Группа из слоёв
+Group from Layers...	Группа из слоёв...
+Group selected layers	Сгруппировать выбранные слои
+Groups similar neighbouring pixels into flat patches of one colour, so the image looks hand-painted with blocks. No settings.	Объединяет похожие соседние пиксели в плоские одноцветные пятна, и изображение выглядит нарисованным блоками от руки. Без настроек.
+Grows Gray-Scott patterns shaped by layer luma	Выращивает узоры Грея–Скотта по яркости слоя
+Hexagon	Шестиугольник
+Hidden Layers	Скрытые слои
+Hide All	Скрыть всё
+Hide All Effects	Скрыть все эффекты
+Hide Layers	Скрыть слои
+Hide Selection	Скрыть выделение
+History Source	Источник истории
+Horizontal	Горизонтально
+Horizontal Spacing	Интервал по горизонтали
+How much the vector mask hides beyond its path	Насколько векторная маска скрывает за пределами контура
+Ignore All	Пропустить все
+Image Rotation	Поворот изображения
+Impressionist	Импрессионизм
+In-focus range	Диапазон резкости
+Include Colour	Включить цвет
+Include Tool Settings	Включить настройки инструмента
+Increase Size	Увеличить размер
+Insert Glyph	Вставить глиф
+Installed ML models	Установленные модели ML
+Invert Mask	Инвертировать маску
+Invert Vector Mask	Инвертировать векторную маску
+Invert vector mask	Инвертировать векторную маску
+Iris	Диафрагма
+Isolate Layers	Изолировать слои
+Keep print size	Сохранять размер печати
+Keep the foreground colour: the tolerance stops short of it	Сохранять основной цвет: допуск останавливается перед ним
+Keeps a band across the picture sharp and blurs outside it, like a tilt-shift lens. Center Y and Angle place the band, Focus and Transition size it.	Оставляет резкой полосу поперёк кадра и размывает вне её, как тилт-шифт объектив. Center Y и Angle задают положение полосы, Focus и Transition — её размер.
+Keeps an ellipse sharp and blurs outside it. Center and Radius place the ellipse; Feather sets how gently the blur starts.	Оставляет резким эллипс и размывает вне его. Center и Radius задают эллипс; Feather — насколько плавно начинается размытие.
+Last Filter	Последний фильтр
+Layer Effects & Styles...	Эффекты и стили слоя...
+Layer Mask	Маска слоя
+Layer Style	Стиль слоя
+Layers to Files...	Слои в файлы...
+Legacy linear	Линейный (старый)
+Lights the image with a Point, Spot or Infinite light, reading its brightness as bumps. Gloss adds a shine, Ambience the base light.	Освещает изображение источником Point, Spot или Infinite, считывая яркость как рельеф. Gloss добавляет блеск, Ambience — базовый свет.
+Line	Линия
+Link Layers	Связать слои
+Load Default Type Styles	Загрузить стили текста по умолчанию
+Localized	Локально
+Lock Guides	Закрепить направляющие
+Lock Layers...	Закрепить слои...
+Luma only	Только яркость
+Make Layer Visibility Changes Undoable	Разрешить отмену изменений видимости слоёв
+Make Work Path	Создать рабочий контур
+Margin	Поле
+Mask All Objects	Маскировать все объекты
+Mask View	Вид маски
+Mask from Transparency	Маска из прозрачности
+Match Color	Подобрать цвет
+Matting	Обработка краёв
+Midtone contrast	Контраст полутонов
+Motion blur along a curved path. Length and Angle set the stroke, Bend bows it.	Размытие в движении вдоль изогнутого пути. Length и Angle задают штрих, Bend изгибает его.
+Move what the picture shows, onto this layer	Перенести то, что показывает изображение, на этот слой
+Multiply	Умножение
+Near	Близко
+Needs the Select pack's depth model (Settings > Extensions)	Нужна модель глубины из пакета Select (Настройки > Расширения)
+Neutralize	Нейтрализовать
+New Fill Layer	Новый слой заливки
+New Guide Layout...	Новый макет направляющих...
+New Guide...	Новая направляющая...
+New Guides From Shape	Новые направляющие из фигуры
+New Shape Layer	Новый слой-фигура
+New Snapshot	Новый снимок
+New Snapshot of Current Layer	Новый снимок текущего слоя
+New Snapshot of Merged Layers	Новый снимок объединённых слоёв
+New Type Layer	Новый текстовый слой
+New from Clipboard	Новый из буфера обмена
+New pixel layer	Новый пиксельный слой
+New style	Новый стиль
+No misspelled words	Нет слов с ошибками
+Noise level	Уровень шума
+Offset Half, Wrapped	Сдвиг на половину, с переносом
+Opacity curve	Кривая непрозрачности
+Options	Параметры
+Output To	Вывод в
+Outputs 2D motion vectors between frames (needs video)	Выводит 2D-векторы движения между кадрами (нужно видео)
+Overlay	Перекрытие
+Paint a mask	Нарисовать маску
+Paints the image as round jittered dots of its own colour over the Background colour. Cell Size sets the dot spacing.	Рисует изображение круглыми неровными точками его собственного цвета поверх фонового цвета. Cell Size задаёт шаг точек.
+Paper Weave	Плетение бумаги
+Paragraph Styles	Стили абзацев
+Paste Into	Вставить в
+Paste Layer Style	Вставить стиль слоя
+Paste Lorem Ipsum	Вставить Lorem Ipsum
+Paste Outside	Вставить снаружи
+Paste Special	Специальная вставка
+Path	Контур
+Paths	Контуры
+Paths to Illustrator...	Контуры в Illustrator...
+Pen, shape and node tools edit the mask	Перо, фигуры и узловые инструменты правят маску
+Perlin	Перлин
+Perspective	Перспектива
+Photo to Line Art	Фото в контурный рисунок
+Pick neutral grey	Выбрать нейтральный серый
+Pinch	Сжатие
+Place Embedded...	Поместить встроенный...
+Pose	Поза
+Preserve Details	Сохранить детали
+Preserve luminosity	Сохранить яркость
+Proof Colours	Цветопроба
+Proof Setup	Настройка пробы
+Protect	Защита
+Protect Texture	Защитить текстуру
+Purge Histories	Очистить истории
+Put the fill on a new layer above	Поместить заливку на новый слой выше
+Quick Export as PNG	Быстрый экспорт в PNG
+Quick Select: each dab grows to the picture's edges	Быстрое выделение: каждый мазок растёт до краёв изображения
+Rasterize	Растрировать
+Redefine from Text	Переопределить из текста
+Refill jitter	Разброс набора
+Refine	Уточнить
+Refine Edge Brush	Кисть уточнения края
+Relative	Относительно
+Release Path	Освободить контур
+Remove after each stroke; off, strokes wait for Apply	Удалять после каждого штриха; если выключено, штрихи ждут «Применить»
+Remove what the waiting strokes cover (Enter)	Удалить то, что покрывают ожидающие штрихи (Enter)
+Rename Preset	Переименовать пресет
+Renders woven fibres between the Foreground and Background colours. Variance sets their spread, Strength their length, Seed the pattern.	Рисует сплетённые волокна между основным и фоновым цветами. Variance задаёт разброс, Strength — длину, Seed — узор.
+Replace All Missing Fonts	Заменить все отсутствующие шрифты
+Replace Color: shift the sampled colours on this layer	Заменить цвет: сместить взятые цвета на этом слое
+Replace existing	Заменить существующее
+Resample	Ресемплинг
+Reseed Pattern	Новое зерно узора
+Reselect	Выделить снова
+Reset Fluid	Сбросить жидкость
+Reveal All	Показать всё
+Rewrites the image's RGB channels as hue, saturation and brightness (or lightness), or converts such channels back to RGB.	Переписывает каналы RGB изображения как тон, насыщенность и яркость (или светлоту) либо переводит такие каналы обратно в RGB.
+Ridged Marble	Ребристый мрамор
+Ripples the image outward from a centre. Style turns pixels around it, pushes them out, or both (pond ripples). Ridges sets how many rings.	Пускает рябь по изображению от центра. Style вращает пиксели вокруг него, выталкивает наружу или и то и другое (круги на воде). Ridges задаёт число колец.
+Rotate Left	Повернуть влево
+Rotate Right	Повернуть вправо
+Roughen	Огрубить
+Roughen edges	Огрубить края
+Rows	Строки
+Salt & Pepper	Соль и перец
+Sample All Layers	Образец со всех слоёв
+Save Brush Preset	Сохранить пресет кисти
+Save Default Type Styles	Сохранить стили текста по умолчанию
+Save Path	Сохранить контур
+Scale Effects...	Масштабировать эффекты...
+Scale and turn the content before it lands	Масштабировать и повернуть содержимое перед размещением
+Scanlines	Строки развёртки
+Screen	Экран
+Select All Objects: detect objects with D-FINE-S and select them	Выделить все объекты: найти объекты с помощью D-FINE-S и выделить их
+Select Linked Layers	Выделить связанные слои
+Select Subject	Выделить объект
+Select Text: select text regions (uses PP-OCR when installed, edge fallback offline)	Выделить текст: выделить области текста (использует PP-OCR, если установлен; офлайн — по краям)
+Select a layer to add a mask	Выберите слой, чтобы добавить маску
+Select and Mask: redraw the selection's edge from the picture	Выделение и маска: перерисовать край выделения по изображению
+Select the main subject of the picture	Выделить главный объект изображения
+Selects the sharp parts. More range takes in softer ones	Выделяет резкие участки. Больший диапазон захватывает более мягкие
+Sepia	Сепия
+Set	Задать
+Shape Snap	Привязка к фигуре
+Shift Edge	Сдвиг края
+Show	Показать
+Show Mask Overlay	Показать наложение маски
+Show New Snapshot Dialog by Default	Показывать окно нового снимка по умолчанию
+Show every layer again	Снова показать все слои
+Show the active layer's pixel mask as a red overlay over the picture; press again to go back	Показать пиксельную маску активного слоя красным наложением поверх изображения; нажмите снова, чтобы вернуться
+Simplex	=en
+Simplify More	Упростить ещё
+Simplify Path	Упростить контур
+Size curve	Кривая размера
+Slit-scan delay across frames (needs moving layer/video)	Задержка slit-scan между кадрами (нужен движущийся слой или видео)
+Smart Radius	Умный радиус
+Smooths brightness noise only between similar pixels (Preserve Details keeps edges), averages away colour noise, then sharpens lightly.	Сглаживает шум яркости только между похожими пикселями (Preserve Details сохраняет края), усредняет цветовой шум, затем слегка повышает резкость.
+Snapshot	Снимок
+Snapshots	Снимки
+Soft Light	Мягкий свет
+Solid Colour...	Сплошной цвет...
+Spacing off	Интервал выключен
+Straighten	Выпрямить
+Streaks bright edges sideways like wind. Method: Wind (short), Blast (long) or Stagger (varies per row). Direction sets where the wind comes from.	Вытягивает яркие края вбок, как ветер. Method: Wind (коротко), Blast (длинно) или Stagger (по-разному в каждой строке). Direction задаёт, откуда дует ветер.
+Subdivide	Разбить
+Subdivide Path	Разбить контур
+Subdivide Points	Разбить точки
+Subdivide or deform vector shape	Разбить или деформировать векторную фигуру
+Subject	Объект
+Swaps each pixel with a random neighbour within Radius, so edges look grainy. Darken Only and Lighten Only keep only swaps that darken or lighten.	Меняет каждый пиксель местами со случайным соседом в пределах Radius, и края выглядят зернистыми. Darken Only и Lighten Only оставляют только затемняющие или осветляющие обмены.
+Swirls this layer as fluid dye over time	Со временем закручивает этот слой, как жидкий краситель
+Sync Light Angle	Синхронизировать угол света
+Target Path	Целевой контур
+The brush paints the filter mask	Кисть рисует маску фильтра
+The content is copied; its place stays	Содержимое копируется; его место остаётся
+The content leaves its place, which is filled	Содержимое покидает своё место, и оно заполняется
+The pattern keeps its place across strokes	Узор сохраняет положение между штрихами
+Tilt X	Наклон X
+Tilt Y	Наклон Y
+Tint colour	Цвет оттенка
+To Path	В контур
+Trace	Трассировка
+Trace to Vector...	Трассировать в вектор...
+Transform On Drop	Трансформировать при перетаскивании
+Trim Bottom Right Colour	Обрезать по цвету снизу справа
+Trim Top Left Colour	Обрезать по цвету сверху слева
+Turbulence	Турбулентность
+Turns each colour channel into full-on or full-off pixels against a random screen. Type picks dots, lines or strokes of different sizes.	Превращает каждый цветовой канал в полностью включённые или выключенные пиксели на случайном растре. Type выбирает точки, линии или штрихи разных размеров.
+Twist	Скручивание
+Twist around centre	Скрутить вокруг центра
+Two pins, A and B, each with its own blur amount; the blur blends between them across the picture.	Две булавки, A и B, каждая со своей силой размытия; размытие плавно переходит между ними по изображению.
+Type Mask: the text you type becomes a selection (Shift adds, Alt subtracts)	Текстовая маска: вводимый текст становится выделением (Shift добавляет, Alt вычитает)
+Type in Shape	Текст в фигуре
+Type in a shape	Текст внутри фигуры
+Type on a path	Текст по контуру
+Underwater	Под водой
+Uniform	Равномерно
+Unlink Layers	Отменить связь слоёв
+Untitled	Без имени
+Update All Text Layers	Обновить все текстовые слои
+Update Preset	Обновить пресет
+Upscale 2x	Увеличить в 2 раза
+Vector Mask	Векторная маска
+Vector Mask from Current Path	Векторная маска из текущего контура
+Vector mask feather radius	Радиус растушёвки векторной маски
+Vector mask: click to draw or edit, Shift-click to turn it off	Векторная маска: щелчок — рисовать или править, Shift+щелчок — выключить
+Vertical Spacing	Интервал по вертикали
+Vertical Type: new type stacks its letters in columns	Вертикальный текст: буквы нового текста складываются в столбцы
+Vertical distortion	Вертикальное искажение
+Vertical warp	Вертикальная деформация
+Voronoi Cells	Ячейки Вороного
+Warming (81)	Согревающий (81)
+Warming (85)	Согревающий (85)
+Warp Style	Стиль деформации
+Warp Text...	Деформировать текст...
+Wave	Волна
+Wave deform	Волновая деформация
+Wet jitter	Влажный разброс
+Work Path from Layer	Рабочий контур из слоя
+Work Path from Text	Рабочий контур из текста
+Worley Cracks	Трещины Уорли
+Wrap	Перенос
+fBm Clouds	Облака fBm

@@ -74,9 +74,6 @@ namespace Ml
                      const std::function<bool(Tracking::OrtRuntime&, Tracking::OrtModel*, std::string&)>& fn,
                      std::string& err);
 
-      // Hook for legacy AiSelect sessions so loading SAM/Depth evicts ModelRegistry and vice versa.
-      void SetExternalEvict(std::function<void()> fn);
-      void EvictLocal();   // called by AiSelect before it opens SAM/Depth/MI-GAN
       void Tick(double nowSeconds);
       void Unload();
 

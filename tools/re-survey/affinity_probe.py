@@ -527,7 +527,8 @@ def self_test():
 
     names = [o["name"] for o in OPS]
     check("op names are unique", len(names) == len(set(names)))
-    src = open(os.path.join(REPO, "src", "app", "panels", "View2DPanel.cpp")).read()
+    pd = os.path.join(REPO, "src", "app", "panels")
+    src = "\n".join(open(os.path.join(pd, f)).read() for f in sorted(os.listdir(pd)) if f.startswith("View2D"))
     check("every op has an Infinite side", all('{ "%s",' % n in src for n in names))
     check("every op script closes its document", all("doc.close()" in op_script(o) for o in OPS if not o.get("behaviour")))
     check("every behaviour op has a check", all(o["name"] in BH for o in OPS if o.get("behaviour")))

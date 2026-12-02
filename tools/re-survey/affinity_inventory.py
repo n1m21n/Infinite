@@ -31,7 +31,7 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 OUT = os.path.join(RE_OUTPUT, "affinity")
 HELP = os.path.join(OUT, "help")
 HELP_URL = "https://affinity.help/photo2/en-US.lproj/pages/Tools/tools_%s.html"
-PANEL = os.path.join(REPO, "src", "app", "panels", "View2DPanel.cpp")
+PANEL = os.path.join(REPO, "src", "app", "panels")   # every View2D* file (the 2D View is split by area)
 SCENE = os.path.join(REPO, "src", "nodes", "Scene2DNode.cpp")
 BRUSH_STRINGS = "/Applications/Affinity.app/Contents/Frameworks/libcocoaui.framework/Versions/A/Resources/" \
                 "en-GB.lproj/BrushEditPanel.strings"
@@ -170,7 +170,7 @@ def bare(label):
 
 
 def code_labels():
-    src = open(PANEL, encoding="utf-8").read()
+    src = "\n".join(open(os.path.join(PANEL, f), encoding="utf-8").read() for f in sorted(os.listdir(PANEL)) if f.startswith("View2D"))
     lits = set(re.findall(r'"((?:[^"\\]|\\.)*)"', src))
     lits |= {l.split("##")[0] for l in lits}
     return lits

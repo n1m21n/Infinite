@@ -410,6 +410,8 @@ The tools and papers Infinite builds on are named in [ACKNOWLEDGEMENTS.md](docs/
 
 If you write about, review or build on Infinite, please credit it as: *Infinite, by Naman Soni (n1m21n), https://infinitedevices.org*. GitHub's "Cite this repository" button uses [CITATION.cff](CITATION.cff).
 
+Infinite is made by Naman Soni (n1m21n), who also makes music with it and beyond it: [listen and download](https://naman.infinitedevices.org/music/) · [bio](https://naman.infinitedevices.org/bio/).
+
 ---
 
 ## Licence

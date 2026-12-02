@@ -590,7 +590,9 @@ namespace app
       for (float db : kTicksDb)
       {
          const float t = dBToFrac(db);
+         // ui-content-begin: meter: the signal level
          dl->AddLine(ImVec2(x, br.y - h * t), ImVec2(br.x, br.y - h * t), ScopeMidLineCol(), tok::osc_strip_meter_stroke);
+         // ui-content-end
       }
       const float db = levelToDb(std::max(0.0f, level));
       const float lvl = dBToFrac(db);
@@ -601,8 +603,10 @@ namespace app
          const ImU32 col = db > -1.0f   ? tok::Role(tok::col::text_err, tok::osc_strip_meter_text_err_alpha)
                            : db > -tok::osc_col ? tok::Role(tok::col::role_modulation, tok::osc_strip_meter_role_modulation_alpha)
                                         : tok::Role(tok::col::state_ok, tok::osc_strip_meter_state_ok_alpha);
+         // ui-content-begin: meter: the signal level
          dl->AddRectFilled(ImVec2(x + 1.0f, br.y - 1.0f - (h - tok::space_0_5) * lvl),
                            ImVec2(br.x - 1.0f, br.y - 1.0f), col, tok::radius_cell);
+         // ui-content-end
       }
       AudioViz::Border(dl, tl, br);
    }
@@ -1377,9 +1381,9 @@ namespace app
          row.Knob("volume", &eng.volume, 0.0f, 1.0f, "%.2f");
          row.Knob("position", &eng.position, 0.0f, 1.0f, "%.3f");
          row.KnobInt("unison", &eng.unison, 1, WavetableNode::kMaxUnison);
-         ImGui::BeginDisabled((eng.unison <= 1) && !gParamRegisterOnly);
+         Ui::BeginDisabled((eng.unison <= 1) && !gParamRegisterOnly);
          row.Knob("detune", &eng.detune, params::osc::detune_lo, params::osc::detune_hi, "%.1f c");
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          row.End();
       }
       {
@@ -1408,10 +1412,10 @@ namespace app
          AudioSlider("resonance", &eng.resonance, 0.0f, 1.0f, "%.3f", AudioHalfWidth());
          Ui::SameRow();
          if (!ratioLive)
-            ImGui::BeginDisabled();
+            Ui::BeginDisabled();
          AudioSlider("warp ratio", &eng.warpRatio, params::osc::warp_ratio_lo, params::osc::warp_ratio_hi, "%.2f", AudioHalfWidth());
          if (!ratioLive)
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
          AudioSlider("stereo width", &eng.stereoWidth, 0.0f, 1.0f, "%.3f", AudioHalfWidth());
          Ui::SameRow();
          AudioSlider("phase random", &eng.phaseRandomize, 0.0f, 1.0f, "%.3f", AudioHalfWidth());
@@ -1497,10 +1501,10 @@ namespace app
          // Free-running pitch is meaningless once notes drive pitch - greyed
          // rather than hidden so the row never reflows (§5).
          if (noteDriven)
-            ImGui::BeginDisabled();
+            Ui::BeginDisabled();
          Ui::DrawKnob(row, n, WavetableBodyRow::Knob<&WavetableNode::frequency>("freq", params::Wavetable::frequency_lo, params::Wavetable::frequency_hi).Fmt("%.0f Hz"));
          if (noteDriven)
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
          row.Knob("glide", &n->glide, params::Wavetable::glide_lo, params::Wavetable::glide_hi, "%.2f s", kKnobSmall, false, false, AudioWidgetStyle::KnobSkewGlide150);
          // This knob is the manual/global bend - a Pitch Bend node wired
          // into the note chain upstream doesn't touch it at all, it rides
@@ -1704,9 +1708,9 @@ namespace app
          row.Knob("volume", &eng.volume, 0.0f, 1.0f, "%.2f");
          row.Knob("phase", &eng.phase, 0.0f, 1.0f, "%.3f");
          row.KnobInt("unison", &eng.unison, 1, OscillatorNode::kMaxUnison);
-         ImGui::BeginDisabled((eng.unison <= 1) && !gParamRegisterOnly);
+         Ui::BeginDisabled((eng.unison <= 1) && !gParamRegisterOnly);
          row.Knob("detune", &eng.detune, params::osc::detune_lo, params::osc::detune_hi, "%.1f c");
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          row.End();
       }
       {
@@ -1716,9 +1720,9 @@ namespace app
          row.DropdownKnob("oscFilter", SynthModes::FilterTypeList(), eng.filterType,
                           [&eng](int i) { PushUndoCheckpoint(); eng.filterType = i; },
                           "filter", &eng.cutoff, params::osc::cutoff_lo, params::osc::cutoff_hi, "%.0f Hz", filterOff);
-         ImGui::BeginDisabled((filterOff) && !gParamRegisterOnly);
+         Ui::BeginDisabled((filterOff) && !gParamRegisterOnly);
          row.Knob("reso", &eng.resonance, 0.0f, 1.0f, "%.3f");
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          row.Knob("sync", &eng.warpRatio, 1.0f, params::osc::warp_ratio_hi, "%.2f");
          row.Knob("pan", &eng.pan, -1.0f, 1.0f, "%.2f");
          row.End();
@@ -1738,10 +1742,10 @@ namespace app
       {
          AudioKnobRow row(tok::osc_oscillator_body_audio_knob_row_layout, kKnobLarge, ImGui::GetFrameHeight() + tok::space_1_25);
          if (noteDriven)
-            ImGui::BeginDisabled();
+            Ui::BeginDisabled();
          Ui::DrawKnob(row, n, OscillatorBodyRow::Knob<&OscillatorNode::frequency>("freq", params::Oscillator::frequency_lo, params::Oscillator::frequency_hi).Fmt("%.0f Hz"));
          if (noteDriven)
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
          row.Knob("glide", &n->glide, params::Oscillator::glide_lo, params::Oscillator::glide_hi, "%.2f s", kKnobLarge, false, false, AudioWidgetStyle::KnobSkewGlide150);
          Ui::DrawKnob(row, n, OscillatorBodyRow::Knob<&OscillatorNode::pitchBend>("bend", params::Oscillator::pitch_bend_lo, params::Oscillator::pitch_bend_hi).Fmt("%+.2f st"));
          // fmMode picks phase modulation vs linear through-zero FM - see the
@@ -1857,9 +1861,9 @@ namespace app
                           MetallicDsp::FilterModeToDisplayIndex(n->filterType),
                           [n](int displayIdx) { PushUndoCheckpoint(); n->filterType = MetallicDsp::DisplayIndexToFilterMode(displayIdx); },
                           "filter", &n->filterCutoff, params::Metallic::filter_cutoff_lo, params::Metallic::filter_cutoff_hi, "%.0f Hz", filterOff);
-         ImGui::BeginDisabled((filterOff) && !gParamRegisterOnly);
+         Ui::BeginDisabled((filterOff) && !gParamRegisterOnly);
          Ui::DrawKnob(row, n, MetallicBodyRow::Knob<&MetallicNode::filterResonance>("reso", 0.0f, 1.0f).Fmt("%.2f"));
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          Ui::DrawKnobs(row, n, kMetallicBodyRows2);
          row.End();
       }
@@ -1872,10 +1876,10 @@ namespace app
       {
          AudioKnobRow row(tok::osc_row_layout_sm);
          if (noteDriven)
-            ImGui::BeginDisabled();
+            Ui::BeginDisabled();
          Ui::DrawKnob(row, n, MetallicBodyRow::Knob<&MetallicNode::frequency>("freq", params::Metallic::frequency_lo, params::Metallic::frequency_hi).Fmt("%.0f Hz"));
          if (noteDriven)
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
          row.Knob("glide", &n->glide, 0.0f, 1.0f, "%.2f s", kKnobSmall, false, false, AudioWidgetStyle::KnobSkewGlide150);
          row.End();
       }
@@ -2030,9 +2034,11 @@ namespace app
             const float x = f.origin.x + barW * (float)i;
             const ImVec2 top(x, f.br.y - frac * h);
             const ImVec2 bot(x + std::max(1.0f, barW - 1.0f), f.br.y);
+            // ui-content-begin: node visualizer: the partials
             f.dl->AddRectFilled(top, bot, on);
             if ((float)i >= n->partials)
                f.dl->AddRectFilled(top, bot, off);
+            // ui-content-end
          }
       }
       else
@@ -2202,12 +2208,12 @@ namespace app
          // noise (bow only). The ones the chosen exciter ignores fade out; they stay patchable, they just do nothing.
          const bool bowed = n->exciter == StringNode::kBow;
          AudioKnobRow row(tok::osc_string_body_audio_knob_row_layout);
-         ImGui::BeginDisabled((bowed || n->exciter == StringNode::kStrike) && !gParamRegisterOnly);
+         Ui::BeginDisabled((bowed || n->exciter == StringNode::kStrike) && !gParamRegisterOnly);
          Ui::DrawKnob(row, n, StringBodyRow::Knob<&StringNode::hardness>("hardness", 0.0f, 1.0f).Fmt("%.2f"));
-         ImGui::EndDisabled();
-         ImGui::BeginDisabled(!bowed && !gParamRegisterOnly);
+         Ui::EndDisabled();
+         Ui::BeginDisabled(!bowed && !gParamRegisterOnly);
          Ui::DrawKnobs(row, n, kStringBodyRows3);
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          row.End();
       }
       EndAudioBody();
@@ -2521,7 +2527,9 @@ namespace app
          ImDrawList* dl = ImGui::GetWindowDrawList();
          const ImVec2 containerBr(origin.x + containerW, origin.y + previewH);
 
+         // ui-content-begin: node visualizer: the terrain and its orbit
          dl->AddRectFilled(origin, containerBr, tok::Role(tok::col::surface_deep), tok::radius_control);
+         // ui-content-end
          dl->PushClipRect(origin, containerBr, true);
 
          const int frameCount = WaveTerrainNode::kDisplayFrameCount;
@@ -2577,16 +2585,20 @@ namespace app
             const ImU32 coreHi = isLight ? tok::Base(tok::col::accent_dark_muted_hi) : tok::Base(tok::col::accent_alt_light_warm_fixed);
             const ImU32 core = prox > 0.97f ? coreHi : coreLo;
 
+            // ui-content-begin: node visualizer: the terrain and its orbit
             dl->AddPolyline(pts, kPlotPoints, glow, 0, prox > tok::osc_wave_terrain_body_stroke ? tok::osc_wave_terrain_line_stroke_lg : tok::osc_wave_terrain_line_stroke_md);
             dl->AddPolyline(pts, kPlotPoints, core, 0, prox > tok::osc_wave_terrain_body_stroke ? tok::osc_wave_terrain_line_stroke_sm : 1.0f);
+            // ui-content-end
          }
 
          dl->PopClipRect();
+         // ui-content-begin: node visualizer: the terrain and its orbit
          dl->AddRect(origin, containerBr, tok::Role(tok::col::edge_lo, tok::osc_outline_alpha_lg), tok::osc_wave_terrain_body_radius, 0, tok::osc_outline_stroke);
 
          char label[64];
          snprintf(label, sizeof(label), "wavetable  -  frame %s / %d", UiFmt::F2(n->position * (frameCount - 1)).c, frameCount - 1);
          dl->AddText(ImVec2(origin.x + tok::space_2, origin.y + tok::space_1_5), tok::Role(tok::col::text_secondary, tok::osc_wave_terrain_text_alpha), label);
+         // ui-content-end
 
          Ui::Claim(ImVec2(containerW, previewH));
       }
@@ -2613,9 +2625,9 @@ namespace app
       {
          AudioKnobRow row1(tok::osc_wave_terrain_body_audio_knob_row_layout);
          Ui::DrawKnobs(row1, n, kWaveTerrainBodyRows3);
-         ImGui::BeginDisabled((n->unison <= 1) && !gParamRegisterOnly);
+         Ui::BeginDisabled((n->unison <= 1) && !gParamRegisterOnly);
          Ui::DrawKnob(row1, n, WaveTerrainBodyRow::Knob<&WaveTerrainNode::detune>("detune", params::WaveTerrain::detune_lo, params::WaveTerrain::detune_hi).Fmt("%.1f c"));
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          row1.End();
 
          Ui::Spacer(Ui::Space::S0_75);
@@ -2624,9 +2636,9 @@ namespace app
          row2.DropdownKnob("wtFilter", WaveTerrainNode::FilterTypeNames(), n->filterType,
                           [n](int i) { PushUndoCheckpoint(); n->filterType = i; },
                           "cutoff", &n->cutoff, params::WaveTerrain::cutoff_lo, params::WaveTerrain::cutoff_hi, "%.0f Hz", filterOff);
-         ImGui::BeginDisabled((filterOff) && !gParamRegisterOnly);
+         Ui::BeginDisabled((filterOff) && !gParamRegisterOnly);
          Ui::DrawKnob(row2, n, WaveTerrainBodyRow::Knob<&WaveTerrainNode::resonance>("reso", 0.0f, 1.0f).Fmt("%.2f"));
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          Ui::DrawKnobs(row2, n, kWaveTerrainBodyRows4);
          row2.End();
       }
@@ -2647,10 +2659,10 @@ namespace app
       {
          AudioKnobRow row(tok::osc_row_layout_sm);
          if (noteDriven)
-            ImGui::BeginDisabled();
+            Ui::BeginDisabled();
          Ui::DrawKnob(row, n, WaveTerrainBodyRow::Knob<&WaveTerrainNode::frequency>("freq", params::WaveTerrain::frequency_lo, params::WaveTerrain::frequency_hi).Fmt("%.0f Hz"));
          if (noteDriven)
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
          row.Knob("glide", &n->glide, params::WaveTerrain::glide_lo, params::WaveTerrain::glide_hi, "%.2f s", kKnobSmall, false, false, AudioWidgetStyle::KnobSkewGlide150);
          row.End();
       }
@@ -2880,9 +2892,9 @@ namespace app
       {
          AudioKnobRow row1(tok::osc_equation_body_audio_knob_row_layout);
          Ui::DrawKnobs(row1, n, kEquationBodyRows2);
-         ImGui::BeginDisabled((n->unison <= 1) && !gParamRegisterOnly);
+         Ui::BeginDisabled((n->unison <= 1) && !gParamRegisterOnly);
          Ui::DrawKnob(row1, n, EquationBodyRow::Knob<&EquationNode::detune>("detune", params::Equation::detune_lo, params::Equation::detune_hi).Fmt("%.1f c"));
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          row1.End();
 
          Ui::Spacer(Ui::Space::S0_75);
@@ -2891,9 +2903,9 @@ namespace app
          row2.DropdownKnob("eqFilter", EquationNode::FilterTypeNames(), n->filterType,
                            [n](int i) { PushUndoCheckpoint(); n->filterType = i; },
                            "cutoff", &n->cutoff, params::Equation::cutoff_lo, params::Equation::cutoff_hi, "%.0f Hz", filterOff);
-         ImGui::BeginDisabled((filterOff) && !gParamRegisterOnly);
+         Ui::BeginDisabled((filterOff) && !gParamRegisterOnly);
          Ui::DrawKnob(row2, n, EquationBodyRow::Knob<&EquationNode::resonance>("reso", 0.0f, 1.0f).Fmt("%.2f"));
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          Ui::DrawKnob(row2, n, EquationBodyRow::Knob<&EquationNode::drive>("drive", 0.0f, 1.0f).Fmt("%.2f"));
          row2.Knob("glide", &n->glide, 0.0f, 1.0f, "%.3f s", kKnobLarge, false, false, AudioWidgetStyle::KnobSkewGlide150);
          row2.End();
@@ -3036,8 +3048,10 @@ namespace app
          const ImVec2 containerBr(origin.x + containerW, origin.y + previewH);
 
          // Background panel
+         // ui-content-begin: node visualizer: the picture being played
          dl->AddRectFilled(origin, containerBr, tok::Role(tok::col::surface_deep), tok::radius_control);
          dl->AddRect(origin, containerBr, tok::Role(tok::col::edge_lo, tok::osc_outline_alpha_lg), tok::osc_image_spectral_synth_body_radius, 0, tok::osc_image_spectral_synth_body_stroke);
+         // ui-content-end
 
          const float imgSize = previewH - tok::space_2;
          const float imgX = origin.x + (containerW - imgSize) * 0.5f;
@@ -3048,7 +3062,9 @@ namespace app
          if (n->GetOutputTexture() != 0)
          {
             Thumb::Add(dl, (ImTextureID)(intptr_t)n->GetOutputTexture(), imgTl, imgBr, ImVec2(0, 1), ImVec2(1, 0));
+            // ui-content-begin: node visualizer: the picture being played
             dl->AddRect(imgTl, imgBr, tok::Role(tok::col::viz_teal_pale_cool_lo, tok::osc_outline_alpha_sm), tok::osc_outline_radius, 0, tok::osc_image_spectral_synth_body_stroke);
+            // ui-content-end
          }
 
          // Dynamic Glowing Neon Laser Scanhead Overlay (drawn cleanly on top of image every frame)
@@ -3056,6 +3072,7 @@ namespace app
          const float laserX = imgTl.x + std::clamp(playhead, 0.0f, 1.0f) * imgSize;
 
          // Outer cyan glow
+         // ui-content-begin: node visualizer: the picture being played
          dl->AddLine(ImVec2(laserX, imgTl.y), ImVec2(laserX, imgBr.y), tok::Role(tok::col::viz_teal_pale_cool_lo, tok::osc_image_spectral_synth_line_alpha_sm), tok::osc_image_spectral_synth_line_stroke_lg);
          // Mid cyan glow
          dl->AddLine(ImVec2(laserX, imgTl.y), ImVec2(laserX, imgBr.y), tok::Role(tok::col::viz_teal_pale_cool_hi, tok::osc_image_spectral_synth_line_alpha_lg), tok::osc_image_spectral_synth_line_stroke_md);
@@ -3066,13 +3083,16 @@ namespace app
          const float triSize = tok::osc_tri_size;
          dl->AddTriangleFilled(ImVec2(laserX - triSize, imgTl.y), ImVec2(laserX + triSize, imgTl.y), ImVec2(laserX, imgTl.y + triSize * tok::osc_image_spectral_synth_body_ratio), tok::Role(tok::col::viz_teal_pale_cool_hi));
          dl->AddTriangleFilled(ImVec2(laserX - triSize, imgBr.y), ImVec2(laserX + triSize, imgBr.y), ImVec2(laserX, imgBr.y - triSize * tok::osc_image_spectral_synth_body_ratio), tok::Role(tok::col::viz_teal_pale_cool_hi));
+         // ui-content-end
 
          // Frequency ticks along left margin
          const char* freqLabels[5] = { "16k", "4k", "1k", "250", "40" };
          for (int i = 0; i < 5; i++)
          {
             const float ty = imgTl.y + (float)i * (imgSize / tok::osc_ty_scale) - tok::space_1_5;
+            // ui-content-begin: node visualizer: the picture being played
             dl->AddText(ImVec2(origin.x + tok::space_1, ty), tok::Role(tok::col::text_secondary, tok::osc_image_spectral_synth_text_alpha), freqLabels[i]);
+            // ui-content-end
          }
 
          // Invisible button for interactive mouse scrubbing across spectrogram
@@ -3214,9 +3234,9 @@ namespace app
          Ui::Spacer(Ui::Space::S0_75);
          AudioKnobRow row2(tok::osc_row1_layout);
          Ui::DrawKnobs(row2, n, kImageSpectralSynthBodyRows2);
-         ImGui::BeginDisabled((n->unison <= 1) && !gParamRegisterOnly);
+         Ui::BeginDisabled((n->unison <= 1) && !gParamRegisterOnly);
          Ui::DrawKnob(row2, n, ImageSpectralSynthBodyRow::Knob<&ImageSpectralSynthNode::detune>("detune", params::ImageSpectralSynth::detune_lo, params::ImageSpectralSynth::detune_hi).Fmt("%.1f c"));
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          row2.End();
       }
       EndAudioSection();
@@ -3236,9 +3256,9 @@ namespace app
          row2.DropdownKnob("specFilter", ImageSpectralSynthNode::FilterTypeNames(), n->filterType,
                           [n](int i) { PushUndoCheckpoint(); n->filterType = i; },
                           "cutoff", &n->cutoff, params::ImageSpectralSynth::cutoff_lo, params::ImageSpectralSynth::cutoff_hi, "%.0f Hz", filterOff);
-         ImGui::BeginDisabled((filterOff) && !gParamRegisterOnly);
+         Ui::BeginDisabled((filterOff) && !gParamRegisterOnly);
          Ui::DrawKnob(row2, n, ImageSpectralSynthBodyRow::Knob<&ImageSpectralSynthNode::resonance>("reso", 0.0f, 1.0f).Fmt("%.2f"));
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
          row2.End();
       }
       EndAudioSection();

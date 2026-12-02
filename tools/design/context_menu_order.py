@@ -92,8 +92,8 @@ MENUS = {
 FRAGMENTS = {
     "pianoFx": ("src/app/panels/PianoRollPanel.cpp", "DrawContextMenu", "Piano roll note / clip / empty stretch"),
     "v3dAddItems": ("src/app/panels/View3DPanel.cpp", "DrawAddItems", "3D view Add (+ scene) items"),
-    "##v2deffmenu": ("src/app/panels/View2DPanel.cpp", "EffectMenu", "2D view effect card header"),
-    "##v2dlayermenu": ("src/app/panels/View2DPanel.cpp", "LayerMenu", "2D layer (canvas and Layers row)"),
+    "##v2deffmenu": ("src/app/panels/View2DEffects.cpp", "EffectMenu", "2D view effect card header"),
+    "##v2dlayermenu": ("src/app/panels/View2DLayers.cpp", "LayerMenu", "2D layer (canvas and Layers row)"),
     "##arrangetrackmenu": ("src/app/panels/ArrangePanel.cpp", "ArrangeTrackMenu", "a track (Session and Timeline headers)"),
 }
 BEGINS = ("MenuParts::BeginPopup", "BeginPickerMenu", "MenuParts::BeginContextItem", "MenuParts::BeginContextWindow")

@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Suminagashi Ink Marbling",
+    "author": "Infinite",
+    "description": "Floating sumi and indigo ink rings sheared by curl-advected fluid vortices across warm kozo washi paper.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Suminagashi Ink Marbling (Field Pixel)\nparam float rings = 16.0 [6.0, 32.0];\nparam float shear = 1.35 [0.2, 3.0];\nparam float drift = 0.28 [0.0, 1.0];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nr = length(p);\n\n# Multi-octave fluid vortex advection\nv1x = sin(p.y * 4.2 + t * drift * 0.9) + 0.5 * cos(p.x * 6.8 - t * drift * 0.6);\nv1y = cos(p.x * 4.4 - t * drift * 0.8) + 0.5 * sin(p.y * 6.5 + t * drift * 0.5);\nq = p + vec2(v1x, v1y) * 0.14 * shear;\n\nv2x = sin(q.y * 8.6 - q.x * 3.4 + t * drift * 0.4);\nv2y = cos(q.x * 8.2 + q.y * 3.7 - t * drift * 0.35);\nw = q + vec2(v2x, v2y) * 0.075 * shear;\n\nd = length(w) + 0.07 * sin(p.x * 6.0 - p.y * 5.0 + r * 4.5);\nband = fract(d * rings * 0.65);\nink = smoothstep(0.18, 0.24, band) * (1.0 - smoothstep(0.58, 0.66, band));\nindigo = smoothstep(0.66, 0.72, band) * (1.0 - smoothstep(0.84, 0.90, band));\n\npaper = vec3(0.847, 0.804, 0.722) - 0.03 * sin(uv.x * 90.0) * cos(uv.y * 70.0);\nsumi = vec3(0.141, 0.157, 0.173);\nslate = vec3(0.231, 0.322, 0.400);\n\nrgb = mix(paper, sumi, ink * 0.92);\nrgb = mix(rgb, slate, indigo * 0.82);\nvig = 1.0 - 0.28 * dot(uv - 0.5, uv - 0.5);\ncol = clamp(rgb * vig, 0.0, 1.0);\n",
+    "params": {
+      "rings": 16.0,
+      "shear": 1.35,
+      "drift": 0.28
+    }
+  }
+}

@@ -1025,7 +1025,7 @@ namespace app
             // washes out against light mode's light row background - branch
             // it the same way every other themed accent-text spot in the
             // app does rather than leave it a fixed dark-mode-only colour.
-            ImGui::PushStyleColor(ImGuiCol_Text, app::AccentEmphasisSelected());
+            Ui::PushTextTone(app::AccentEmphasisSelected());
             ImGui::TextUnformatted(s.key);
             ImGui::PopStyleColor();
 

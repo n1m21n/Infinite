@@ -3,6 +3,7 @@
 #include "app/ui/design/components/Thumb.h"
 #include "app/ui/design/Keymap.h"
 #include "app/ui/design/components/Tip.h"
+#include "app/ui/design/components/ColourChip.h"
 #include "app/ui/design/components/FieldWell.h"
 #include "app/frame/FrameCtx.h"
 #include "app/ui/design/components/DialogParts.h"
@@ -14,6 +15,7 @@
 #include "core/Notices.h"
 #include "core/ml/ModelRegistry.h"
 #include "app/ui/design/UiFmt.h"
+#include "app/ui/design/components/Surface.h"
 
 namespace app
 {
@@ -77,7 +79,7 @@ int DrawFloating(FrameCtx& fc)
                   if (colorFilter[0] != '\0' && !strcasestr(name, colorFilter))
                      continue;
                   ImGui::PushID(i);
-                  ImGui::ColorEdit4("##col", (float*)&style.Colors[i], ImGuiColorEditFlags_AlphaBar);
+                  ColourChip::EditRgba("##col", (float*)&style.Colors[i]);
                   Ui::SameRow();
                   ImGui::TextUnformatted(name);
                   ImGui::PopID();
@@ -318,10 +320,10 @@ int DrawFloating(FrameCtx& fc)
          DialogParts::Message(T("System info, logs, settings (home folder hidden) and recent crash reports go into one zip on your Desktop. Nothing is sent anywhere."));
          Ui::Spacer(Ui::Space::S2);
          if (gPatchPath.empty())
-            ImGui::BeginDisabled();
+            Ui::BeginDisabled();
          FormParts::Switch(L("Include the open patch"), &sIncludePatch);
          if (gPatchPath.empty())
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
          Ui::Spacer(Ui::Space::S2);
          const int pick = DialogParts::Buttons({ L("Collect"), L("Cancel") });
          if (pick == 0)
@@ -379,9 +381,9 @@ int DrawFloating(FrameCtx& fc)
                const ImU32 stateCol = item.state == MediaCollect::State::Missing ? tok::U32(tok::record) : dimCol;
                const float stateW = ImGui::CalcTextSize(state).x;
                dl->PushClipRect(p, ImVec2(p.x + w - stateW - tok::space_3, p.y + rowH), true);
-               dl->AddText(p, item.state == MediaCollect::State::Duplicate ? dimCol : textCol, name.c_str());
+               Surface::Text(dl, p, item.state == MediaCollect::State::Duplicate ? dimCol : textCol, name.c_str());
                dl->PopClipRect();
-               dl->AddText(ImVec2(p.x + w - stateW, p.y), stateCol, state);
+               Surface::Text(dl, ImVec2(p.x + w - stateW, p.y), stateCol, state);
                Ui::Claim(ImVec2(w, rowH));
                if (ImGui::IsItemHovered())
                   Tip::Show("%s", item.source.c_str());

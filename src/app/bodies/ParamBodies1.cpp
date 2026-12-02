@@ -18,6 +18,7 @@
 #include "platform/AppPaths.h"
 #include "app/ui/design/UiFmt.h"
 #include "app/ui/design/UiScope.h"
+#include "app/ui/design/components/Surface.h"
 
 namespace app
 {
@@ -1419,12 +1420,14 @@ namespace app
       // Schmitt hysteresis thresholds (highThresh & lowThresh)
       const float yHi = yOf(hi);
       const float yLo = yOf(lo);
+      // ui-content-begin: node visualizer: the gate's inputs and output
       dl->AddRectFilled(ImVec2(origin.x + pad, yHi), ImVec2(origin.x + w - pad, yLo),
                         isLight ? tok::Base(tok::col::ink_black, tok::param_logic_gate_fill_alpha_md) : tok::Base(tok::col::ink_white, tok::param_logic_gate_fill_alpha_sm));
       dl->AddLine(ImVec2(origin.x + pad, yHi), ImVec2(origin.x + w - pad, yHi),
                   tok::Role(tok::col::state_ok_dark_vivid_hi), tok::param_logic_gate_body_stroke);
       dl->AddLine(ImVec2(origin.x + pad, yLo), ImVec2(origin.x + w - pad, yLo),
                   tok::Role(tok::col::role_modulation), tok::param_logic_gate_body_stroke);
+      // ui-content-end
 
       // Live input A curve
       const ImU32 curveCol = isLight ? tok::Base(tok::col::accent) : tok::Base(tok::col::role_modulation);
@@ -1432,7 +1435,9 @@ namespace app
       {
          const float x0 = origin.x + pad + ((float)(i - 1) / tok::param_logic_gate_body_ratio) * innerW;
          const float x1 = origin.x + pad + ((float)i / tok::param_logic_gate_body_ratio) * innerW;
+         // ui-content-begin: node visualizer: the gate's inputs and output
          dl->AddLine(ImVec2(x0, yOf(hist[i - 1])), ImVec2(x1, yOf(hist[i])), curveCol, tok::param_line_stroke_lg);
+         // ui-content-end
       }
 
       // Hold dwell bar + output state LED in top-right
@@ -1440,6 +1445,7 @@ namespace app
       const float barW = tok::param_bar_w;
       const ImVec2 barTl(origin.x + pad, origin.y + pad);
       const ImVec2 barBr(barTl.x + barW, barTl.y + tok::space_1);
+      // ui-content-begin: node visualizer: the gate's inputs and output
       dl->AddRectFilled(barTl, barBr, tok::Role(tok::col::ink_white, tok::param_logic_gate_fill_alpha_lg), tok::param_logic_gate_body_radius);
       if (hold01 > 0.01f)
          dl->AddRectFilled(barTl, ImVec2(barTl.x + barW * hold01, barBr.y), tok::Role(tok::col::state_ok_dark_vivid_hi), tok::param_logic_gate_body_radius);
@@ -1447,6 +1453,7 @@ namespace app
       const bool high = val > 0.5f;
       const ImVec2 ledPos(origin.x + w - pad - tok::space_1_5, origin.y + pad + tok::space_1_5);
       dl->AddCircleFilled(ledPos, tok::param_logic_gate_body_r, high ? tok::Role(tok::col::state_ok_dark_vivid_hi) : tok::Role(tok::col::ink_white, tok::param_logic_gate_fill_alpha_lg));
+      // ui-content-end
       AudioViz::Border(dl, origin, br);
    }
 
@@ -1997,13 +2004,13 @@ namespace app
          const ImVec2 ts = ImGui::CalcTextSize(caption.c_str());
          if (ts.x <= cellW)
          {
-            dl->AddText(ImVec2(origin.x + (cellW - ts.x) * 0.5f, capY), capCol, caption.c_str());
+            Surface::Text(dl, ImVec2(origin.x + (cellW - ts.x) * 0.5f, capY), capCol, caption.c_str());
          }
          else
          {
             // Clip rather than let a long user-typed label widen the node.
             dl->PushClipRect(ImVec2(origin.x, capY), ImVec2(origin.x + cellW, capY + textH), true);
-            dl->AddText(ImVec2(origin.x, capY), capCol, caption.c_str());
+            Surface::Text(dl, ImVec2(origin.x, capY), capCol, caption.c_str());
             dl->PopClipRect();
          }
       }
@@ -2191,7 +2198,7 @@ namespace app
       float speed = std::max(0.01f, std::abs(n->value) * 0.01f);
       FieldWell::PushStyle(ImGui::GetID("##macronumboxdrag"));
       ImGui::SetNextItemWidth(boxW);
-      ImGui::DragFloat("##macronumboxdrag", &n->value, speed, 0.0f, 0.0f,
+      FieldWell::Drag<float>("##macronumboxdrag", &n->value, speed, 0.0f, 0.0f,
                        (std::abs(n->value) >= 10.0f) ? UiFmt::Spec::F1 : UiFmt::Spec::F3);
       FieldWell::PopStyle();
 
@@ -2408,22 +2415,28 @@ namespace app
       for (int i = 1; i < 4; i++)
       {
          float f = (float)i / 4.0f;
+         // ui-content-begin: editable graph: the XY point the user drags
          dl->AddLine(ImVec2(origin.x + size * f, origin.y), ImVec2(origin.x + size * f, br.y), ScopeGridCol());
          dl->AddLine(ImVec2(origin.x, origin.y + size * f), ImVec2(br.x, origin.y + size * f), ScopeGridCol());
+         // ui-content-end
       }
       const std::vector<MacroXYNode::PadPoint>& path = n->Path();
       for (size_t i = 1; i < path.size(); i++)
       {
          ImVec2 a(origin.x + path[i - 1].x * size, origin.y + (1.0f - path[i - 1].y) * size);
          ImVec2 b(origin.x + path[i].x * size, origin.y + (1.0f - path[i].y) * size);
+         // ui-content-begin: editable graph: the XY point the user drags
          dl->AddLine(a, b, isLight ? tok::Base(tok::col::accent, tok::param_line_alpha_lg) : tok::Base(tok::col::accent_pale_muted_warm, tok::param_line_alpha_sm), tok::param_macro_xy_body_stroke);
+         // ui-content-end
       }
       ImVec2 orb(origin.x + n->padX * size, origin.y + (1.0f - n->padY) * size);
       ImU32 orbColor = n->IsRecordingPath() ? tok::Base(tok::col::text_err)
                      : n->IsPlayingPath()   ? (isLight ? tok::Base(tok::col::state_ok_dark_vivid_lo) : tok::Base(tok::col::state_ok))
                                             : (isLight ? tok::Base(tok::col::state_warn) : tok::Base(tok::col::role_modulation));
+      // ui-content-begin: editable graph: the XY point the user drags
       dl->AddCircleFilled(orb, tok::param_macro_xy_body_r, orbColor);
       dl->AddCircle(orb, tok::param_macro_xy_body_r, isLight ? tok::Base(tok::col::edge_hi) : tok::Base(tok::col::surface_deep), 0, tok::param_ring_stroke_lg);
+      // ui-content-end
       AudioViz::Border(dl, origin, br);
    }
 

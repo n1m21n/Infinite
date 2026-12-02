@@ -17,6 +17,7 @@
 #include "app/frame/CanvasLink.h"
 #include "app/panels/CurveEditorPanel.h"
 #include "app/panels/FieldPatcherPanel.h"
+#include "app/ui/design/components/Surface.h"
 
 // Field compile errors read "line N, col M: message". Show the message, then
 // the offending source line with the token at that column marked, so the user
@@ -28,7 +29,7 @@ static void DrawFieldError(const std::string& err, const std::string& code)
       // Wrapped, token-coloured message drawn directly (no style push).
       const float wrap = std::max(40.0f, Ui::AvailW());
       const ImVec2 at = ImGui::GetCursorScreenPos();
-      ImGui::GetWindowDrawList()->AddText(ImGui::GetFont(), ImGui::GetFontSize(), at, red, err.c_str(), nullptr, wrap);
+      Surface::Text(ImGui::GetWindowDrawList(), ImGui::GetFont(), ImGui::GetFontSize(), at, red, err.c_str(), nullptr, wrap);
       Ui::Claim(ImGui::CalcTextSize(err.c_str(), nullptr, false, wrap));
    }
 
@@ -63,7 +64,7 @@ static void DrawFieldError(const std::string& err, const std::string& code)
    ImVec2 pos = ImGui::GetCursorScreenPos();
    const ImU32 dim = ImGui::GetColorU32(ImGuiCol_TextDisabled);
    auto put = [&](const std::string& str, ImU32 c) {
-      dl->AddText(pos, c, str.c_str());
+      Surface::Text(dl, pos, c, str.c_str());
       pos.x += ImGui::CalcTextSize(str.c_str()).x;
    };
    char num[24];
@@ -103,7 +104,7 @@ namespace
    // Dim, wrapped help line (the old TextDisabled lines ran off the window edge).
    void EditorHint(const char* text)
    {
-      ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+      Ui::PushTextTone(ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
       ImGui::TextWrapped("%s", text);
       ImGui::PopStyleColor();
    }
@@ -215,7 +216,7 @@ void DrawSidePanels(FrameCtx& fc)
          Bench::ConditionalGpuStageTimer timerEditorEndGpu(benchStagesSample ? &sGpuTimerRing : nullptr, "editor_end", frameId);
          // Flush against any bottom-docked panel, for the same reason as the
          // Draw*Docked EndChild calls above.
-         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.0f, 0.0f));
+         Ui::PushItemGap(ImVec2(0.0f, 0.0f));
          // imgui-node-editor's own ed::End() unconditionally strokes a rect
          // around the whole canvas using ImGuiCol_Border/BorderShadow (see
          // "Draw border" in imgui_node_editor.cpp) - unlike every other border
@@ -241,7 +242,7 @@ void DrawSidePanels(FrameCtx& fc)
             bl->PushClipRect(w->Rect().Min, w->Rect().Max, false);
             // From under the top bar: a maximised Field Patcher fills too but keeps the bar (a filling view hides it,
             // so its InnerRect starts at the window top and nothing changes there).
-            bl->AddRectFilled(ImVec2(w->Pos.x, w->InnerRect.Min.y), w->Rect().Max, ImGui::GetColorU32(ImGuiCol_WindowBg));
+            Surface::Bar(bl, ImVec2(w->Pos.x, w->InnerRect.Min.y), w->Rect().Max, ImGui::GetColorU32(ImGuiCol_WindowBg));
             bl->PopClipRect();
          }
       }
@@ -682,7 +683,7 @@ void DrawSidePanels(FrameCtx& fc)
          // edge"), which is exactly why the stray windowBg seam kept showing
          // above every kind of bottom-docked panel regardless of which one -
          // it never had anything to do with the bottom panel at all.
-         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.0f, 0.0f));
+         Ui::PushItemGap(ImVec2(0.0f, 0.0f));
          EndChildSafe();
          ImGui::PopStyleVar();
       }
@@ -950,7 +951,7 @@ void DrawSidePanels(FrameCtx& fc)
                   ShowSetAddFile(path);
             }
             const bool haveSel = sSelected >= 0 && sSelected < count;
-            ImGui::BeginDisabled(!haveSel);
+            Ui::BeginDisabled(!haveSel);
             if (rowBtn(L("Remove"), IconsInfinite::Close, 4))
                ShowSetRemove(sSelected);
             FormParts::Inline();
@@ -968,7 +969,7 @@ void DrawSidePanels(FrameCtx& fc)
             FormParts::Inline();
             if (rowBtn(L("Go"), IconsInfinite::Play, 1))
                ShowSetGo(sSelected);
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
             if (rowBtn(L("Open set..."), IconsInfinite::Library, 2))
             {
                const std::string path = Platform::OpenShowSetDialog();

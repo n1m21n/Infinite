@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Bucket Delay Wow Echo FX",
+    "author": "Infinite",
+    "description": "Analog-style darkened delay and diffusion effect with smooth LFO wow/flutter modulation, diode saturation in the feedback loop, and resonant high-cut damping.",
+    "domain": "effect"
+  },
+  "device": {
+    "code": "param float wowRate = 0.65 [0.1, 4.0];\nparam float wowDepth = 0.52 [0.0, 0.95];\nparam float feedback = 0.54 [0.0, 0.85];\nparam float tone = 0.48 [0.1, 0.95];\nparam float mix = 0.66 [0.0, 1.0];\nstate float lfo = 0; state float fb = 0;\nstate float d1 = 0; state float d2 = 0; state float d3 = 0;\nstate float lp1 = 0; state float lp2 = 0;\n\nlfo = (lfo + wowRate / sr) % 1.0;\nmod = 0.5 + 0.5 * sin(6.2831853 * lfo);\nc = clamp(0.30 + 0.52 * wowDepth * mod, -0.88, 0.88);\n\nsrc = in + fb * feedback;\ny1 = -c * src + d1; d1 = src + c * y1;\ny2 = -c * y1 + d2; d2 = y1 + c * y2;\ny3 = -c * y2 + d3; d3 = y2 + c * y3;\n\n# BBD high-cut & soft asymmetric diode saturation\ngTone = clamp(0.12 + 0.55 * tone, 0.08, 0.82);\nlp1 = lp1 + gTone * (y3 - lp1);\nlp2 = lp2 + gTone * (lp1 - lp2);\nsat = (lp2 + 0.14 * lp2 * lp2) / (1.0 + abs(lp2 * 0.9));\nfb = sat;\n\nout = (in * (1.0 - mix) + fb * mix) * 0.72;\n",
+    "params": {
+      "wowRate": 0.65,
+      "wowDepth": 0.52,
+      "feedback": 0.54,
+      "tone": 0.48,
+      "mix": 0.66
+    }
+  }
+}

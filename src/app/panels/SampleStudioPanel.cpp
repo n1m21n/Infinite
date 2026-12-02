@@ -70,6 +70,7 @@
 #include <thread>
 #include "app/ui/design/UiFmt.h"
 #include "app/ui/design/UiScope.h"
+#include "app/ui/design/components/Surface.h"
 
 namespace app
 {
@@ -2033,7 +2034,9 @@ namespace
       {
          char buf[24];
          snprintf(buf, sizeof(buf), "%s", UiFmt::Ratio(s.doc.slices[(size_t)s.dragIndex].p.lengthRatio).c);
+         // ui-content-begin: sample studio: the waveform selection
          ImGui::GetForegroundDrawList()->AddText(ImVec2(io.MousePos.x + tok::space_3_5, io.MousePos.y - tok::sample_studio_wave_input_gap), ImGui::GetColorU32(ImGuiCol_Text), buf);
+         // ui-content-end
       }
       if (active && s.dragMoved && (s.dragKind == 0 || s.dragKind == 1))
       {
@@ -2782,9 +2785,9 @@ namespace
       }
       {
          static const std::vector<const char*> loops = { "off", "forward", "ping-pong" };
-         ImGui::BeginDisabled(e.lengthRatio >= 1.0f);
+         Ui::BeginDisabled(e.lengthRatio >= 1.0f);
          t.Changed(ComboRow(T("Fill"), "##sliceLoop", e.loopMode, loops, fieldW));
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
       }
 
       SectionCard::Begin(T("Shape"));
@@ -2873,7 +2876,7 @@ namespace
          Transport& tr = Transport::Instance();
          static const char* const keys[] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
          const std::vector<std::string>& scales = MusicTime::ScaleTypeList();
-         ImGui::BeginDisabled(!s.followScale);
+         Ui::BeginDisabled(!s.followScale);
          Row(T("Key"), fieldW);
          if (MenuParts::BeginCombo("##studiokey", keys[std::clamp(tr.Key(), 0, 11)]))
          {
@@ -2891,7 +2894,7 @@ namespace
                   tr.SetScale(i);
             MenuParts::EndCombo();
          }
-         ImGui::EndDisabled();
+         Ui::EndDisabled();
       }
    }
 
@@ -2952,18 +2955,9 @@ namespace
 
    constexpr float kIconW = tok::control_h;
 
-   float TextW(const char* label) { return ImGui::CalcTextSize(label, ImGui::FindRenderedTextEnd(label)).x + tok::sample_studio_text_w_ratio * tok::space_3; }
 
    // An icon chip in the Timeline's toolbar grammar (the kit's chip, one glyph size per chip size).
-   bool IconChip(const char* id, const char* glyphStr, bool on, const char* tip, bool green = false)
-   {
-      return PanelKit::IconChip(id, glyphStr, on, tip, kIconW, PanelKit::Chip(), green ? ActionButton::Kind::Go : ActionButton::Kind::Plain);
-   }
 
-   bool TextChip(const char* label, ActionButton::Kind kind = ActionButton::Kind::Plain)
-   {
-      return ActionButton::Draw(label, ImVec2(TextW(label), PanelKit::Chip()), kind);
-   }
 
    // A dropdown chip: the value, clipped to the chip, and the list below. The list fades and settles in
    // over one motion step and scrolls past nine rows. Returns true when the choice changed.
@@ -2985,7 +2979,7 @@ namespace
       const ImU32 tc = ImGui::GetColorU32(ImGuiCol_Text);
       const float cy = (bmin.y + bmax.y) * 0.5f;
       const std::string value = app::TruncateWithEllipsis(items[(size_t)std::clamp(cur, 0, (int)items.size() - 1)], w - 2.0f * tok::space_3);  // ui-audit-ok: bytes (byte / buffer arithmetic, not a screen quantity)
-      dl->AddText(ImVec2(bmin.x + tok::space_3, cy - ImGui::GetFontSize() * 0.5f), tc, value.c_str());
+      Surface::Text(dl, ImVec2(bmin.x + tok::space_3, cy - ImGui::GetFontSize() * 0.5f), tc, value.c_str());
 
       const float k = sOpenId == pid ? std::clamp((float)((ImGui::GetTime() - sOpenedAt) * 1000.0 / tok::motion_on), 0.0f, 1.0f) : 1.0f;
       const float e = 1.0f - (1.0f - k) * (1.0f - k) * (1.0f - k);
@@ -3067,7 +3061,7 @@ namespace
       const bool showInput = w >= tok::sample_studio_show_input_limit;
 
       // Make: open a file, generate (again), instrument, snap to scale, bars.
-      if (IconChip("##studioOpen", IconsInfinite::Folder, false, T("Open an audio file (or drop one on the Studio)")))
+      if (PanelKit::ToolChip("##studioOpen", IconsInfinite::Folder, false, T("Open an audio file (or drop one on the Studio)")))
       {
          const std::string p = Platform::OpenAudioDialog();
          if (!p.empty())
@@ -3076,29 +3070,29 @@ namespace
       FormParts::Inline(0.0f, between);
       // The transport: play, back, record and its input, in the Timeline's and the Piano Roll's place.
       const bool playing = Transport::Instance().IsPlaying() && gAudioMode == AudioMode::Studio;
-      ImGui::BeginDisabled(!has);
-      if (IconChip("##studioPlay", playing ? IconsInfinite::PauseFill : IconsInfinite::PlayFill, playing,
+      Ui::BeginDisabled(!has);
+      if (PanelKit::ToolChip("##studioPlay", playing ? IconsInfinite::PauseFill : IconsInfinite::PlayFill, playing,
                    playing ? T("Stop") : T("Play the edit (pauses the canvas audio)"), true))
          TogglePlay();
       FormParts::Inline(0.0f, in);
       // Greyed with Play: with nothing loaded there is no start to return to.
-      if (IconChip("##studioRewind", IconsInfinite::Rewind, false, T("Return to Start")))
+      if (PanelKit::ToolChip("##studioRewind", IconsInfinite::Rewind, false, T("Return to Start")))
       {
          s.headFrame = -1.0;
          if (playing)
             AudioEngine::Instance().StudioLoop().Restart();
       }
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       FormParts::Inline(0.0f, in);
       {
          const bool haveIn = HasAudioInput();
          if (!haveIn && !s.recording)
-            ImGui::BeginDisabled();
-         if (IconChip("##studioRecord", s.recording ? IconsInfinite::RecordFill : IconsInfinite::Record, s.recording,
+            Ui::BeginDisabled();
+         if (PanelKit::ToolChip("##studioRecord", s.recording ? IconsInfinite::RecordFill : IconsInfinite::Record, s.recording,
                       s.recording ? T("Stop recording (R)") : haveIn ? T("Record the audio input into a new sample (R)") : T("Connect an audio input to record")))
             s.recording ? StopRecording(true) : StartRecording();
          if (!haveIn && !s.recording)
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
          // Which input Record takes, shared with Settings and the Audio In node.
          if (haveIn && showInput && !Platform::PluginModeActive())
          {
@@ -3112,13 +3106,13 @@ namespace
                   cur = (int)names.size() - 1;
             }
             FormParts::Inline(0.0f, in);
-            ImGui::BeginDisabled(s.recording);
+            Ui::BeginDisabled(s.recording);
             if (PickerChip("##studioInput", names, cur, 72.0f + 60.0f * roomy, T("Audio input to record from")))
             {
                gAudioInputDeviceId = cur > 0 ? inputs[(size_t)cur - 1].deviceId : 0;
                Platform::AudioInputCaptureSetDevice(gAudioInputDeviceId);
             }
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
          }
       }
       FormParts::Inline(0.0f, between);
@@ -3129,7 +3123,7 @@ namespace
             s.ruler = picked;
       }
       FormParts::Inline(0.0f, between);
-      ImGui::BeginDisabled(!has);
+      Ui::BeginDisabled(!has);
       {
          // The tool dropdown, the same as the Timeline's and the Piano Roll's.
          const bool nonDefault = s.tool != 0;
@@ -3166,18 +3160,18 @@ namespace
          }
       }
       FormParts::Inline(0.0f, in);
-      if (IconChip("##studioSnap", IconsInfinite::Snap, s.snapGrid, s.snapGrid ? T("Markers snap to 16ths (Shift while dragging: free)") : T("Snap markers to 16ths")))
+      if (PanelKit::ToolChip("##studioSnap", IconsInfinite::Snap, s.snapGrid, s.snapGrid ? T("Markers snap to 16ths (Shift while dragging: free)") : T("Snap markers to 16ths")))
          s.snapGrid = !s.snapGrid;
       FormParts::Inline(0.0f, between);
-      if (TextChip(L("Slice##studioSlice")))
+      if (PanelKit::ToolTextChip(L("Slice##studioSlice")))
          ImGui::OpenPopup("##studioSliceMenu");
       if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
          HelpTip("%s", T("Cut the sample by transients, grid or into equal parts"));
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       const auto toggle = [&](const char* id, const char* glyphStr, bool& v, const char* tip)
       {
          FormParts::Inline(0.0f, in);
-         if (IconChip(id, glyphStr, v, tip))
+         if (PanelKit::ToolChip(id, glyphStr, v, tip))
          {
             PushUndo();
             v = !v;
@@ -3191,7 +3185,7 @@ namespace
       toggle("##studioRev", IconsInfinite::Reverse, s.doc.wide.reverse, T("Reverse: play the whole edit backwards"));
 
       FormParts::Inline(0.0f, between);
-      if (TextChip(L("Generate##studioGen"), s.busy ? ActionButton::Kind::Go : ActionButton::Kind::Primary))
+      if (PanelKit::ToolTextChip(L("Generate##studioGen"), false, s.busy ? ActionButton::Kind::Go : ActionButton::Kind::Primary))
       {
          if (s.busy)
             s.gen->Cancel();
@@ -3209,7 +3203,7 @@ namespace
          PickerChip("##studioPart", parts, s.part, 72.0f + 40.0f * roomy, T("Instrument (for the next Generate)"));
       }
       FormParts::Inline(0.0f, in);
-      if (IconChip("##studioScale", s.followScale ? IconsInfinite::NoteSnapFill : IconsInfinite::NoteSnap, s.followScale,
+      if (PanelKit::ToolChip("##studioScale", s.followScale ? IconsInfinite::NoteSnapFill : IconsInfinite::NoteSnap, s.followScale,
                    s.followScale ? T("The next Generate snaps to the project's key and scale") : T("Snap the next Generate to the project's key and scale")))
          s.followScale = !s.followScale;
       FormParts::Inline(0.0f, in);
@@ -3232,18 +3226,18 @@ namespace
       const bool studioMode = gAudioMode == AudioMode::Studio;
       const char* audioL = T("Audio");
       const float audioW = ImGui::CalcTextSize(audioL).x + tok::sample_studio_audio_w_ratio * tok::space_2;
-      const float rightW = TextW(exportL) + TextW(convertL) + audioW + kIconW + tok::sample_studio_right_w_ratio * in;
+      const float rightW = PanelKit::ToolTextW(exportL) + PanelKit::ToolTextW(convertL) + audioW + kIconW + tok::sample_studio_right_w_ratio * in;
       FormParts::Inline(0.0f, 0.0f);
       ImGui::SetCursorScreenPos(ImVec2(std::max(ImGui::GetCursorScreenPos().x + between, x0 + w - rightW), ImGui::GetCursorScreenPos().y));
-      ImGui::BeginDisabled(!has || s.busy);
-      if (TextChip(exportL))
+      Ui::BeginDisabled(!has || s.busy);
+      if (PanelKit::ToolTextChip(exportL))
          ImGui::OpenPopup("##studioExportMenu");
       FormParts::Inline(0.0f, in);
-      if (TextChip(convertL))
+      if (PanelKit::ToolTextChip(convertL))
          ImGui::OpenPopup("##studioNodeMenu");
       if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
          HelpTip("%s", T("Put the edit on the canvas: the patch that made it, or a node that plays it"));
-      ImGui::EndDisabled();
+      Ui::EndDisabled();
       FormParts::Inline(0.0f, in);
       if (ChipButton::Draw(audioL, studioMode, PanelKit::Chip()))
          SetStudioAudio(!studioMode);
@@ -3252,7 +3246,7 @@ namespace
                           ? gAudioStartError.c_str()
                           : T("Sample Audio: you hear the Studio's edit; the canvas, Session and Timeline stay silent"));
       FormParts::Inline(0.0f, in);
-      if (IconChip("##studioSettings", IconsInfinite::Edit, s.settingsOpen, T("Sample and slice settings")))
+      if (PanelKit::ToolChip("##studioSettings", IconsInfinite::Edit, s.settingsOpen, T("Sample and slice settings")))
          s.settingsOpen = !s.settingsOpen;
 
       if (MenuParts::BeginPopup("##studioExportMenu"))

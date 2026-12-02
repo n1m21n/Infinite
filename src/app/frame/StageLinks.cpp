@@ -249,7 +249,9 @@ void DrawLinks(FrameCtx& fc)
                      const float f = step / seg;
                      const ImVec2 to(from.x + (pt.x - from.x) * f, from.y + (pt.y - from.y) * f);
                      if (on)
+                        // ui-content-begin: canvas: the patch wires
                         ddl->AddLine(from, to, col, tok::stage_links_stroke);
+                        // ui-content-end
                      from = to;
                      seg -= step;
                      acc += step;

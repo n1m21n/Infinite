@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Chevron Strata Anticline",
+    "author": "Infinite",
+    "description": "Folded sedimentary ribbon chert shader with angular chevron anticline domain warping, pale quartz-vein ridges, oxidized ironstone bands, and audio-reactive tectonic uplift.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Chevron Strata Anticline (Field Pixel)\nparam float freq = 7.5 [3.0, 14.0];\nparam float fold = 1.35 [0.4, 2.5];\nparam float drift = 0.18 [0.0, 0.8];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\n\n# Angular chevron anticline & syncline tectonic fold\nkx = p.x * 3.8 + t * drift;\nchev = abs(fract(kx * 0.5) - 0.5) * 2.0;\nwarpY = p.y + (chev - 0.5) * 0.34 * fold + 0.06 * sin(p.x * 9.0 - t * 0.3);\nstrata = warpY * freq + 0.35 * sin(p.x * 5.2 + warpY * 4.0);\n\nband = fract(strata);\nchert = smoothstep(0.12, 0.20, band) * (1.0 - smoothstep(0.76, 0.86, band));\nquartz = smoothstep(0.06, 0.0, abs(band - 0.08));\ncleave = smoothstep(0.045, 0.0, abs(fract(kx * 0.5) - 0.5));\nvign = smoothstep(0.85, 0.15, length(p));\n\ncShadow = vec3(0.098, 0.090, 0.086);\ncSlate = vec3(0.227, 0.212, 0.204);\ncRust = vec3(0.557, 0.353, 0.278);\ncQuartz = vec3(0.824, 0.784, 0.733);\n\ncol = mix(cShadow, cSlate, 0.5 + 0.5 * sin(strata * 1.4));\ncol = mix(col, cRust, chert * 0.88);\ncol = clamp(col + (quartz * 0.72 + cleave * 0.28) * cQuartz * vign, 0.0, 1.0);\n",
+    "params": {
+      "freq": 7.5,
+      "fold": 1.35,
+      "drift": 0.18
+    }
+  }
+}

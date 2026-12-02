@@ -15,6 +15,7 @@
 #include "app/ui/design/UiFmt.h"
 #include "app/ui/design/UiScope.h"
 #include "app/ui/design/components/FormParts.h"
+#include "app/ui/design/components/Surface.h"
 
 namespace app
 {
@@ -194,18 +195,24 @@ namespace app
       const float h = tok::geometry_params_h;
       Ui::Claim(ImVec2(bodyW, h));
       ImDrawList* dl = ImGui::GetWindowDrawList();
+      // ui-content-begin: node visualizer: the incoming spectrum
       dl->AddRectFilled(origin, ImVec2(origin.x + bodyW, origin.y + h), tok::Role(tok::col::surface_deep), tok::geometry_params_audio_analyze_radius);
+      // ui-content-end
       const float bw = bodyW / (float)Platform::kAudioBands;
       for (int i = 0; i < Platform::kAudioBands; i++)
       {
          const float v = std::min(1.0f, levels.bands[i] * n->gain);
+         // ui-content-begin: node visualizer: the incoming spectrum
          dl->AddRectFilled(ImVec2(origin.x + i * bw + 1, origin.y + h - v * h),
                            ImVec2(origin.x + (i + 1) * bw - 1, origin.y + h),
                            tok::Role(tok::col::accent_pale_muted_warm, tok::geometry_params_fill_alpha_lg));
+         // ui-content-end
       }
       if (!n->input.IsConnected() && !Platform::AudioIsRunning())
          AudioViz::IdleLabel(AudioViz::Frame{dl, origin, ImVec2(origin.x + bodyW, origin.y + h)}, "idle");
+      // ui-content-begin: node visualizer: the incoming spectrum
       dl->AddRect(origin, ImVec2(origin.x + bodyW, origin.y + h), tok::Role(tok::col::edge_lo_light), tok::geometry_params_audio_analyze_radius);
+      // ui-content-end
 
       // --- Left Column ---
       ImGui::BeginGroup();
@@ -309,16 +316,22 @@ namespace app
       const ImU32 borderCol = isLight ? tok::Base(tok::col::edge_lo_light, tok::geometry_params_table_grid_edge_lo_light_alpha) : tok::Base(tok::col::surface_hi, tok::geometry_params_table_grid_surface_hi_alpha);
       const ImU32 textCol = isLight ? tok::Base(tok::col::edge_lo) : tok::Base(tok::col::surface_hi);
 
+      // ui-content-begin: node visualizer: the table's values
       dl->AddRect(origin, ImVec2(origin.x + gridW, origin.y + gridH), borderCol, tok::geometry_params_table_grid_radius, 0, tok::geometry_params_table_grid_stroke);
+      // ui-content-end
       for (int r = 1; r < rowCount; r++)
       {
          const float y = origin.y + cellH * (float)r;
+         // ui-content-begin: node visualizer: the table's values
          dl->AddLine(ImVec2(origin.x, y), ImVec2(origin.x + gridW, y), borderCol, tok::geometry_params_line_stroke_sm);
+         // ui-content-end
       }
       for (int c = 1; c < 3; c++)
       {
          const float x = origin.x + cellW * (float)c;
+         // ui-content-begin: node visualizer: the table's values
          dl->AddLine(ImVec2(x, origin.y), ImVec2(x, origin.y + gridH), borderCol, tok::geometry_params_line_stroke_sm);
+         // ui-content-end
       }
 
       for (int r = 0; r < rowCount; r++)
@@ -332,8 +345,10 @@ namespace app
             char buf[16];
             snprintf(buf, sizeof(buf), "%s", UiFmt::F2(n->DisplayValue(outputIndex)).c);
             const ImVec2 textSize = ImGui::CalcTextSize(buf);
+            // ui-content-begin: node visualizer: the table's values
             dl->AddText(ImVec2(cellMin.x + (cellW - textSize.x) * 0.5f,
                                cellMin.y + (cellH - textSize.y) * 0.5f), textCol, buf);
+            // ui-content-end
 
             // The pin itself, positioned in the cell's bottom-right corner.
             // NOTE: EndPin() normally derives the pin's hit bounds from the
@@ -3722,8 +3737,8 @@ namespace app
       if (n->fogDensity > 0.0f)
       {
          Ui::DrawParams(n, kRender3DParamsRows14);
-         ImGui::SetNextItemWidth(colW); ImGui::DragFloat3("fog min", n->fogMin, params::geometry_params::fog_min_speed, params::geometry_params::fog_min_lo, params::geometry_params::fog_min_hi, "%.2f");
-         ImGui::SetNextItemWidth(colW); ImGui::DragFloat3("fog max", n->fogMax, params::geometry_params::fog_max_speed, params::geometry_params::fog_max_lo, params::geometry_params::fog_max_hi, "%.2f");
+         ImGui::SetNextItemWidth(colW); FieldWell::DragN("fog min", n->fogMin, 3, params::geometry_params::fog_min_speed, params::geometry_params::fog_min_lo, params::geometry_params::fog_min_hi, "%.2f");
+         ImGui::SetNextItemWidth(colW); FieldWell::DragN("fog max", n->fogMax, 3, params::geometry_params::fog_max_speed, params::geometry_params::fog_max_lo, params::geometry_params::fog_max_hi, "%.2f");
       }
       // A panorama has no focal plane. 16: a 100 mm macro at f/2.8.
       Ui::DrawParam(n, Render3DParamsRow::Slider<&Render3DNode::dofAperture>("depth of field", params::Render3D::dof_aperture_lo, params::Render3D::dof_aperture_hi), !n->PanoActive());
@@ -3821,17 +3836,8 @@ namespace app
          ImDrawList* dl = ImGui::GetWindowDrawList();
          if (dragging || ImGui::IsItemHovered())
          {
-            dl->AddRectFilled(headerPos,
-                              ImVec2(headerPos.x + kPreviewSize, headerPos.y + rowHeight),
-                              dragging ? tok::Role(tok::col::surface_lo_pale_fixed, tok::geometry_params_fill_alpha_md) : tok::Role(tok::col::edge_lo, tok::geometry_params_fill_alpha_sm), tok::geometry_params_layer_stack_radius);
-         }
-         // grip dots, so the header reads as draggable
-         for (int d = 0; d < 3; d++)
-         {
-            dl->AddCircleFilled(ImVec2(headerPos.x + tok::space_1_5, headerPos.y + tok::space_1_25 + d * tok::geometry_params_layer_stack_ratio), tok::geometry_params_layer_stack_r,
-                                tok::Role(tok::col::edge_mid));
-            dl->AddCircleFilled(ImVec2(headerPos.x + tok::geometry_params_layer_stack_gap, headerPos.y + tok::space_1_25 + d * tok::geometry_params_layer_stack_ratio), tok::geometry_params_layer_stack_r,
-                                tok::Role(tok::col::edge_mid));
+            Surface::Bar(dl, headerPos, ImVec2(headerPos.x + kPreviewSize, headerPos.y + rowHeight),
+                         dragging ? tok::Role(tok::col::surface_lo_pale_fixed, tok::geometry_params_fill_alpha_md) : tok::Role(tok::col::edge_lo, tok::geometry_params_fill_alpha_sm), tok::geometry_params_layer_stack_radius);
          }
          // Name the layer after whatever is feeding it - far more useful than
          // "layer C" once a stack has four things in it.
@@ -3851,8 +3857,8 @@ namespace app
          {
             snprintf(title, sizeof(title), "%c  (empty)", 'A' + slot);
          }
-         dl->AddText(ImVec2(headerPos.x + tok::geometry_params_text_x, headerPos.y + tok::space_0_5),
-                     source ? tok::Role(tok::col::surface_mid) : tok::Role(tok::col::edge_mid), title);
+         Surface::Text(dl, ImVec2(headerPos.x + tok::geometry_params_text_x, headerPos.y + tok::space_0_5),
+                       source ? tok::Role(tok::col::surface_mid) : tok::Role(tok::col::edge_mid), title);
 
          char modeLabel[32];
          snprintf(modeLabel, sizeof(modeLabel), "mode##%d", slot);

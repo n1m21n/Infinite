@@ -26,6 +26,7 @@
 #include "app/ui/design/components/PagePicker.h"
 #include "app/ui/design/components/PanelFrame.h"
 #include "app/ui/design/components/SectionCard.h"
+#include "app/ui/design/components/Surface.h"
 #include "app/ui/design/components/StepCell.h"
 #include "audio/MusicTime.h"
 #include "core/CategoryColors.h"
@@ -458,9 +459,9 @@ namespace app
                const float ty = (bmin.y + bmax.y - ImGui::GetFontSize()) * 0.5f;
                const float tailW = ImGui::CalcTextSize(tail).x;
                const ImVec4 t = ImGui::GetStyleColorVec4(ImGuiCol_Text);
-               dl->AddText(ImVec2(bmax.x - tok::space_3 - tailW, ty), ImGui::GetColorU32(ImVec4(t.x, t.y, t.z, t.w * tok::drum_groove_chips_y)), tail);
+               Surface::Text(dl, ImVec2(bmax.x - tok::space_3 - tailW, ty), ImGui::GetColorU32(ImVec4(t.x, t.y, t.z, t.w * tok::drum_groove_chips_y)), tail);
                dl->PushClipRect(bmin, ImVec2(bmax.x - tok::space_3 - tailW - tok::space_2, bmax.y), true);
-               dl->AddText(ImVec2(bmin.x + tok::space_3, ty), ImGui::GetColorU32(ImGuiCol_Text), name.c_str());
+               Surface::Text(dl, ImVec2(bmin.x + tok::space_3, ty), ImGui::GetColorU32(ImGuiCol_Text), name.c_str());
                dl->PopClipRect();
                if (clicked)
                   ImGui::OpenPopup("##drumGroove");
@@ -605,7 +606,7 @@ namespace app
             const int play = PlayStep(n);
             Ui::SameRow(Ui::Space::S3);
             if (!paged)
-               ImGui::BeginDisabled();
+               Ui::BeginDisabled();
             static const char* kPages[2] = { "1-16##p0", "17-32##p1" };
             for (int p = 0; p < 2; p++)
             {
@@ -616,11 +617,11 @@ namespace app
                if (paged && play >= 0 && play / kPageSteps == p)
                {
                   const ImVec2 mx = ImGui::GetItemRectMax(), mn = ImGui::GetItemRectMin();
-                  ImGui::GetWindowDrawList()->AddCircleFilled(ImVec2(mx.x - tok::space_1_25, mn.y + tok::space_1_25), tok::drum_header_r, ImGui::GetColorU32(ImGuiCol_CheckMark));
+                  Surface::Dot(ImGui::GetWindowDrawList(), ImVec2(mx.x - tok::space_1_25, mn.y + tok::space_1_25), tok::drum_header_r, ImGui::GetColorU32(ImGuiCol_CheckMark));
                }
             }
             if (!paged)
-               ImGui::EndDisabled();
+               Ui::EndDisabled();
             Ui::SameRow(Ui::Space::S3);
             DrawFillChip(n);
             Ui::SameRow(Ui::Space::S1);
@@ -689,7 +690,7 @@ namespace app
             DeskParts::ScribbleRow(dl, mn, mx, name.c_str(), lane + 1, NodeColor(gn, loaded ? 1.0f : 0.35f), !loaded);
             if (hov)
             {
-               dl->AddRect(mn, mx, DeskParts::Ink(tok::drum_outline_shade_sm), tok::drum_labels_radius);
+               Surface::Frame(dl, mn, mx, DeskParts::Ink(tok::drum_outline_shade_sm), tok::drum_labels_radius, 1.0f);
                HelpTip(T("%s %d: %s\n%s"), T("Lane"), lane + 1, name.c_str(), T("Click to play and select (Alt = accent). Keys 1-8 too."));
             }
             float x = scribbleX1 + pad;
@@ -759,20 +760,26 @@ namespace app
             const float rfs = tok::type_caption;
             const ImVec2 ts = ImGui::GetFont()->CalcTextSizeA(rfs, FLT_MAX, 0.0f, num);
             if (g.cellW >= ts.x + tok::space_0_5 || beat)
+               // ui-content-begin: instrument picture: the step pattern
                dl->AddText(ImGui::GetFont(), rfs, ImVec2(x0 + (g.cellW - ts.x) * 0.5f, p.y + tok::space_0_5), DeskParts::Ink((beat || now ? tok::drum_grid_shade_md : tok::drum_grid_shade_sm) * (inPat ? tok::drum_grid_shade_lg : tok::drum_grid_shade_xs) / 255), num);
             // engraved tick under the number, longer on the beat (like the fader scale)
             dl->AddLine(ImVec2(x0 + g.cellW * 0.5f, p.y + tok::space_0_75 + rfs), ImVec2(x0 + g.cellW * 0.5f, p.y + tok::space_0_75 + rfs + (beat ? tok::drum_grid_lg : tok::drum_grid_sm)),
                         DeskParts::Ink(inPat ? (beat ? tok::drum_in_pat_shade_lg : tok::drum_in_pat_shade_sm) : tok::drum_line_shade), tok::drum_grid_stroke);
+               // ui-content-end
             // Chase light: one LED per step, the playing one lit (TR step LEDs).
             if (inPat)
             {
                const ImU32 chase = tok::U32(tok::desk_led_red);
                const ImVec2 lc(x0 + g.cellW * 0.5f, p.y + kRulerH - tok::space_1);
+               // ui-content-begin: instrument picture: the step pattern
                dl->AddCircleFilled(lc, tok::drum_grid_r, DeskParts::Tint(chase, tok::drum_dot_alpha), tok::drum_grid_segments);
+               // ui-content-end
                if (now)
                {
+                  // ui-content-begin: instrument picture: the step pattern
                   dl->AddCircleFilled(lc, tok::drum_dot_r, tok::U32(tok::desk_led_red, tok::drum_dot_alpha_u8), tok::drum_dot_segments);
                   dl->AddCircleFilled(lc, tok::drum_grid_r, chase, tok::drum_grid_segments);
+                  // ui-content-end
                }
             }
          }
@@ -874,7 +881,9 @@ namespace app
                const ImVec2 cMin(x0, y0), cMax(x0 + g.cellW, y0 + rowH);
                if (s >= len)
                {
+                  // ui-content-begin: instrument picture: the step pattern
                   dl->AddRectFilled(cMin, cMax, DeskParts::Lo(tok::drum_lo_alpha), tok::drum_grid_radius);
+                  // ui-content-end
                   continue;
                }
                const bool hov = overCell && hl == lane && hs == s;
@@ -890,17 +899,23 @@ namespace app
                   DeskParts::KeyCap(dl, cMin, cMax, hov, pressed, lit, kTrLed, nullptr, true, 0.0f, TrKey(s, 0.75f + 0.35f * lit));
                   if (now)
                   {
+                     // ui-content-begin: instrument picture: the step pattern
                      dl->AddRectFilled(cMin, cMax, DeskParts::Ink(tok::drum_fill_shade), tok::drum_grid_radius);
                      dl->AddRect(cMin, cMax, DeskParts::Ink(), tok::drum_grid_radius, 0, tok::drum_outline_stroke);
+                     // ui-content-end
                   }
                   const float nudge = n->stepNudge[lane][s];
                   if (std::fabs(nudge) > 0.001f)
                   {
                      const float cx = (x0 + cMax.x) * 0.5f + nudge * (g.cellW - tok::space_1_5);
+                     // ui-content-begin: instrument picture: the step pattern
                      dl->AddRectFilled(ImVec2(cx - tok::space_0_5, cMax.y - tok::drum_grid_gap), ImVec2(cx + tok::space_0_5, cMax.y - tok::space_0_75), ImGui::GetColorU32(tok::V4(tok::drum_grid_shade)), 1.0f);
+                     // ui-content-end
                   }
                   if (accent)
+                     // ui-content-begin: instrument picture: the step pattern
                      dl->AddRectFilled(ImVec2(x0 + tok::space_0_75, cMax.y - tok::drum_fill_y), ImVec2(cMax.x - tok::space_0_75, cMax.y - tok::space_0_5), ImGui::GetColorU32(tok::V4(tok::drum_grid_shade)), 1.0f);
+                     // ui-content-end
                   const int cond = n->stepCond[lane][s];
                   char badge[8] = "";
                   if (cond != 0)
@@ -912,10 +927,12 @@ namespace app
                      UiType::Scope bs(UiType::Size::Caption, UiType::Weight::Semibold);
                      const ImVec2 bsz = ImGui::CalcTextSize(badge);
                      if (bsz.x + tok::space_1 <= g.cellW && bsz.y + tok::space_2 <= rowH)
+                        // ui-content-begin: instrument picture: the step pattern
                         dl->AddText(ImVec2(x0 + tok::space_0_75, cMax.y - bsz.y - tok::space_0_75), badgeText, badge);
                      else
                         dl->AddTriangleFilled(ImVec2(cMax.x - tok::space_1_5, cMax.y - 1.0f), ImVec2(cMax.x - 1.0f, cMax.y - 1.0f),
                                               ImVec2(cMax.x - 1.0f, cMax.y - tok::space_1_5), badgeText);
+                        // ui-content-end
                   }
                }
                else
@@ -923,12 +940,16 @@ namespace app
                   DeskParts::KeyCap(dl, cMin, cMax, hov, pressed, 0.0f, kTrLed, nullptr, true, 0.0f, TrKey(s, 0.38f));
                   if (now)
                   {
+                     // ui-content-begin: instrument picture: the step pattern
                      dl->AddRectFilled(cMin, cMax, DeskParts::Ink(tok::drum_line_shade), tok::drum_grid_radius);
                      dl->AddRect(cMin, cMax, DeskParts::Ink(tok::drum_outline_shade_lg), tok::drum_grid_radius, 0, tok::drum_outline_stroke);
+                     // ui-content-end
                   }
                }
                if (sTab == kTabStep && lane == sLane && s == sStep)
+                  // ui-content-begin: instrument picture: the step pattern
                   dl->AddRect(ImVec2(cMin.x - tok::drum_outline_x, cMin.y - tok::drum_outline_x), ImVec2(cMax.x + tok::drum_outline_x, cMax.y + tok::drum_outline_x), ImGui::GetColorU32(ImGuiCol_Text), tok::drum_outline_radius, 0, tok::drum_outline_stroke);
+                  // ui-content-end
             }
          }
       }
@@ -1082,11 +1103,11 @@ namespace app
                HelpTip("%s", T("Lane length. 0 follows the pattern; other lengths loop on their own (polymeter)"));
             const bool filt = n->laneFilter[lane] != 0;
             if (!filt)
-               ImGui::BeginDisabled();
+               Ui::BeginDisabled();
             r.Knob("cutoff", &n->laneCutoff[lane], 0.0f, 1.0f, "%.2f", col);
             r.Knob("reso", &n->laneReso[lane], 0.0f, 1.0f, "%.2f", col);
             if (!filt)
-               ImGui::EndDisabled();
+               Ui::EndDisabled();
             r.End();
          }
          SectionCard::RowLabel(T("Filter"));
@@ -1201,7 +1222,7 @@ namespace app
                current = i;
          SectionCard::RowLabel(T("Part"));
          if (current < 0)
-            ImGui::BeginDisabled();
+            Ui::BeginDisabled();
          static const char* kParts[3] = { "A##pa", "B##pb", "C##pc" };
          for (int p = 0; p < 3; p++)
          {
@@ -1213,7 +1234,7 @@ namespace app
                HelpTip("%s", DrumPatterns::PartName(p));
          }
          if (current < 0)
-            ImGui::EndDisabled();
+            Ui::EndDisabled();
 
          SectionCard::Begin(T("Pattern"));
          SectionCard::RowLabel(T("Rate"));
@@ -1336,7 +1357,7 @@ namespace app
          ImGui::BeginChild("##drumInspector", size, ImGuiChildFlags_AlwaysUseWindowPadding, 0);
          UiDensity::Compact compact;
          // Text and cards inside the desk use the desk tones (light desk in light mode).
-         ImGui::PushStyleColor(ImGuiCol_Text, DeskParts::Ink(tok::drum_text_shade));
+         Ui::PushTextTone(DeskParts::Ink(tok::drum_text_shade));
          ImGui::PushStyleColor(ImGuiCol_TextDisabled, DeskParts::Ink(tok::drum_text_disabled_shade));
          SectionCard::S().desk = true;
          SectionCard::S().deskCap = NodeColor(gn);

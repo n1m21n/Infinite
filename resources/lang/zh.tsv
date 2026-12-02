@@ -3949,3 +3949,420 @@ tick(division)	=en
 uv, xy, col, res, aspect, alpha, age	=en
 vectors     vec2(x,y) vec3(x,y,z) vec4(x,y,z,w) or splat vec3(1)	=en
 xvfb-run -a ...	=en
+1-frame delay buffer (for Node Graph feedback loops)	1 帧延迟缓冲区（用于 Node Graph 反馈回路）
+A blur whose kernel is a shape (circle, hexagon, star, heart or square), like the bokeh of a lens. Radius sets its size.	核为某种形状（圆形、六边形、星形、心形或方形）的模糊，类似镜头的焦外散景。Radius 设置其大小。
+A stroke past one edge comes back on the other, for seamless tiles	越过一侧边缘的笔画会从另一侧回来，用于无缝拼贴
+A style from the text at the caret	根据插入点处文本创建的样式
+AI fill	AI 填充
+Accumulates motion or Zoom/Rotate/Drift echoes	累积运动或 Zoom/Rotate/Drift 残影
+Add "copy" to Copies	为副本添加“副本”字样
+Add a filter mask to paint where the effects show	添加滤镜蒙版，绘制效果显示的区域
+Add layer mask (Shift-click: vector mask)	添加图层蒙版（Shift 点击：矢量蒙版）
+Add to Dictionary	添加到词典
+Adds a camera flare at a point: a hot core, rays, a halo and ghosts toward the centre. Lens picks the flare style; Brightness its strength.	在某一点添加镜头光晕：明亮的核心、光芒、光环以及朝向中心的鬼影。Lens 选择光晕样式，Brightness 设置强度。
+Adds the main subject to the selection being refined	将主体添加到正在调整的选区
+Again	再次
+All Objects	所有对象
+Allow Non-Linear History	允许非线性历史记录
+Amount	数量
+Analysing depth...	正在分析深度...
+Analysing picture	正在分析图像
+Angle##v2dvsa	角度##v2dvsa
+Another preset has that name	已有其他预设使用该名称
+Anti-Alias	消除锯齿
+Apply Formula	应用公式
+Apply Mask	应用蒙版
+Apply the move (Enter)	应用移动（Enter）
+Apply to Layer Below	应用到下方图层
+Apply, Clearing Overrides	应用并清除覆盖
+Arbitrary...	任意角度...
+Art	艺术
+Attach Text	附加文本
+Auto erase	自动抹除
+Auto load	自动载入
+Automatically Create First Snapshot	自动创建第一幅快照
+Automatically Create New Snapshot When Saving	存储时自动创建新快照
+Averages four copies of the image offset up, down, left and right by Distance, giving a shaky double-exposure look.	将图像按 Distance 向上、下、左、右偏移的四个副本取平均，呈现抖动的双重曝光效果。
+Bayer 4x4	=en
+Bayer 8x8	=en
+Blend the patch's edge into what is there instead of healing it	将修补区域的边缘融入原有内容，而非修复
+Blending Options...	混合选项...
+Blue / IGN	蓝噪 / IGN
+Blur	模糊
+Blur the filter mask: feathers its edges	模糊滤镜蒙版：羽化其边缘
+Blurs in circles around a centre, like a spinning wheel. Angle sets how far it spins; Radius and Feather limit it to an ellipse.	围绕中心做圆周模糊，如同旋转的车轮。Angle 设置旋转程度；Radius 和 Feather 将其限制在椭圆内。
+Blurs only neighbours whose brightness is within Threshold, so edges stay crisp. Edge Only draws the edges in white on black; Edge Overlay draws them over the image.	只模糊亮度在 Threshold 之内的相邻像素，使边缘保持清晰。Edge Only 以黑底白线绘制边缘；Edge Overlay 将边缘叠加在图像上。
+Breaks the image into crystal-like cells around randomly placed seeds; each cell takes the colour at its seed. Cell Size sets how big they are.	围绕随机放置的种子点将图像分割成晶格状单元，每个单元取其种子点的颜色。Cell Size 设置单元大小。
+Brush Size	画笔大小
+Bulge	膨胀
+Bulge outward	向外膨胀
+Can't change the style	无法更改样式
+Can't duplicate layers	无法复制图层
+Can't move the selection	无法移动选区
+Can't paint from History	无法从历史记录绘画
+Capture Size	捕捉大小
+Case sensitive	区分大小写
+Change All to	全部更改为
+Change to	更改为
+Character Styles	字符样式
+Check Spelling	拼写检查
+Clear History	清除历史记录
+Clear Layer Style	清除图层样式
+Clear Selected Guides	清除所选参考线
+Clear Trails	清除拖尾
+Click neutral grey	点击中性灰
+Click the picture to pick a depth. Shift widens	点击图像选取深度。Shift 扩大范围
+Click the picture. Shift adds, Alt subtracts	点击图像。Shift 添加，Alt 减去
+Clipping Path	剪贴路径
+Clumping	聚集
+Color Range: select by colour or tone	色彩范围：按颜色或色调选择
+Colorize	着色
+Colour Decontaminate...	净化颜色...
+Colour screen	彩色网屏
+Columns	列
+Combine Shapes	合并形状
+Content-Aware	内容识别
+Content-Aware Fill...	内容识别填充...
+Content-Aware Scale...	内容识别缩放...
+Content-Aware: rebuild what the crop uncovers from the active layer	内容识别：根据当前图层重建裁剪露出的区域
+Contrast	对比度
+Convert Shape to Path	将形状转换为路径
+Convert shape into editable Bezier points (A)	将形状转换为可编辑的贝塞尔点（A）
+Convert to Paragraph Text	转换为段落文本
+Convert to Point Text	转换为点文本
+Convert to Shape	转换为形状
+Convert to editable Bezier anchors	转换为可编辑的贝塞尔锚点
+Cooling (80)	冷却 (80)
+Cooling (82)	冷却 (82)
+Copy Layer Style	拷贝图层样式
+Counter clockwise	逆时针
+Create Layer	创建图层
+Crop and Straighten Photos	裁剪并拉直照片
+Cuts the image into Blocks or Pyramids lit from the top left, so it looks pushed out in 3D. Size sets the block width, Depth the side bevel.	将图像切成从左上方照亮的块或金字塔，看起来像 3D 凸出。Size 设置块宽度，Depth 设置侧面斜角。
+Cuts the image into a grid of tiles, each nudged by a random Offset. Fill chooses what shows in the gaps: a colour, the inverse, the original or nothing.	将图像切成网格拼贴，每块随机偏移 Offset。Fill 选择缝隙中显示的内容：一种颜色、反相、原图或无。
+Decontaminate	净化
+Decrease Size	减小大小
+Deep Emerald	深翡翠
+Default Masks on Fill Layers	填充图层默认带蒙版
+Define Brush Preset...	定义画笔预设...
+Define Custom Shape...	定义自定形状...
+Define Pattern	定义图案
+Deform	变形
+Deform Shape	变形形状
+Defringe...	去边...
+Delete Cropped Pixels: paint layers lose what lies outside; type and node layers stay whole	删除裁剪的像素：绘画图层丢失外部内容；文字和节点图层保持完整
+Delete Path	删除路径
+Delete Preset	删除预设
+Delete the filter mask	删除滤镜蒙版
+Depth Select: select near or far from the camera	深度选择：选择离相机近或远的区域
+Deselect Layers	取消选择图层
+Detail	细节
+Direct-select and bend points	直接选择并弯曲点
+Direction	方向
+Disable Vector Mask	停用矢量蒙版
+Distribute	分布
+Dithered	抖动
+Done	完成
+Dot	点
+Double curve points	曲线点加倍
+Drag four corners onto a slanted rectangle; it becomes the document	将四个角拖到倾斜的矩形上，它将成为文档
+Draw a line along what should be level	沿应当水平的位置画一条线
+Draw and edit the vector mask	绘制并编辑矢量蒙版
+Draw into the Work Path instead of a layer	绘制到工作路径而不是图层
+Draws thin lines, per colour channel, where the brightness crosses Level. Edge picks the lower or upper side of the crossing.	在每个颜色通道中亮度穿过 Level 的位置绘制细线。Edge 选择穿越处的下侧或上侧。
+Drop the move (Esc)	放弃移动（Esc）
+Duplicate To	复制到
+Duplicate layer	复制图层
+Each dab takes the pattern's colour, scattered	每个笔触点取图案的颜色并散布
+Each stroke	每次描边
+Edge	边缘
+Edge Detection	边缘检测
+Edit Selected Guides...	编辑所选参考线...
+Edit Vector Mask	编辑矢量蒙版
+Edit Vector Points (A)	编辑矢量点（A）
+Edit in Quick Mask Mode	以快速蒙版模式编辑
+Edit mask	编辑蒙版
+Edit points (A)	编辑点（A）
+Empty the brush after each stroke	每次描边后清空画笔
+Enable Vector Mask	启用矢量蒙版
+Enhance	增强
+Enhance Edge: each stroke's edge follows the picture, smoother	增强边缘：每次描边的边缘贴合图像，更平滑
+Equalize	色调均化
+Erase only what joins the stroke through the sampled colour	仅抹除通过取样颜色与笔画相连的部分
+Erase to History	抹到历史记录
+Even blur: no depth model	均匀模糊：无深度模型
+Export As...	导出为...
+Export Layer	导出图层
+Extend	扩展
+Extract Text to Type Layer	提取文本到文字图层
+Fade opacity	渐隐不透明度
+Fade size	渐隐大小
+Far	远
+Feather	羽化
+Fill Content	填充内容
+Fill Path	填充路径
+Fill density	填充密度
+Fill feather	填充羽化
+Fill the brush with the colour after each stroke	每次描边后为画笔载入颜色
+Fill with a pattern instead of the foreground colour	用图案而不是前景色填充
+Fill with the MI-GAN model (Inpaint pack; trained on research-only data)	使用 MI-GAN 模型填充（Inpaint 包；以仅限研究用途的数据训练）
+Film Grain	胶片颗粒
+Find Layers	查找图层
+Find and Replace Text...	查找和替换文本...
+Fine Blue	精细蓝噪
+Fix pressure	固定压力
+Fix rotation	固定旋转
+Fix tilt X	固定倾斜 X
+Fix tilt Y	固定倾斜 Y
+Flattens the image into brush-like patches (Stylization sets their size), then lights the strokes' relief with Shine from Angle.	将图像压平为笔刷般的色块（Stylization 设置其大小），再以 Shine 从 Angle 方向照亮笔触的浮雕。
+Flip	翻转
+Flip Canvas Horizontal	水平翻转画布
+Flip Canvas Vertical	垂直翻转画布
+Focal range	焦点范围
+Focus	焦点
+Focus Area: select the parts in focus	焦点区域：选择对焦清晰的部分
+Formula	公式
+Fuzziness	颜色容差
+Gamut Warning	色域警告
+Gaussian	高斯
+Global Light...	全局光...
+Global Refinements	全局调整
+Go To	转到
+Group from Layers	从图层建立组
+Group from Layers...	从图层建立组...
+Group selected layers	编组所选图层
+Groups similar neighbouring pixels into flat patches of one colour, so the image looks hand-painted with blocks. No settings.	将相似的相邻像素归并为单色平面块，使图像看起来像用色块手绘。无设置。
+Grows Gray-Scott patterns shaped by layer luma	生长由图层亮度塑造的 Gray-Scott 图案
+Hexagon	六边形
+Hidden Layers	隐藏的图层
+Hide All	全部隐藏
+Hide All Effects	隐藏所有效果
+Hide Layers	隐藏图层
+Hide Selection	隐藏选区
+History Source	历史记录源
+Horizontal	水平
+Horizontal Spacing	水平间距
+How much the vector mask hides beyond its path	矢量蒙版在其路径之外隐藏的程度
+Ignore All	全部忽略
+Image Rotation	图像旋转
+Impressionist	印象派
+In-focus range	对焦范围
+Include Colour	包括颜色
+Include Tool Settings	包括工具设置
+Increase Size	增大大小
+Insert Glyph	插入字形
+Installed ML models	已安装的机器学习模型
+Invert Mask	反相蒙版
+Invert Vector Mask	反相矢量蒙版
+Invert vector mask	反相矢量蒙版
+Iris	光圈
+Isolate Layers	隔离图层
+Keep print size	保持打印尺寸
+Keep the foreground colour: the tolerance stops short of it	保护前景色：容差在其之前停止
+Keeps a band across the picture sharp and blurs outside it, like a tilt-shift lens. Center Y and Angle place the band, Focus and Transition size it.	保持横贯画面的一条带清晰，带外模糊，类似移轴镜头。Center Y 和 Angle 放置该带，Focus 和 Transition 设置其大小。
+Keeps an ellipse sharp and blurs outside it. Center and Radius place the ellipse; Feather sets how gently the blur starts.	保持一个椭圆清晰，椭圆外模糊。Center 和 Radius 放置椭圆；Feather 设置模糊开始的柔和程度。
+Last Filter	上次滤镜
+Layer Effects & Styles...	图层效果和样式...
+Layer Mask	图层蒙版
+Layer Style	图层样式
+Layers to Files...	图层导出到文件...
+Legacy linear	旧版线性
+Lights the image with a Point, Spot or Infinite light, reading its brightness as bumps. Gloss adds a shine, Ambience the base light.	用 Point、Spot 或 Infinite 光源照亮图像，将其亮度作为凹凸读取。Gloss 增加光泽，Ambience 设置基础光。
+Line	线条
+Link Layers	链接图层
+Load Default Type Styles	载入默认文字样式
+Localized	局部
+Lock Guides	锁定参考线
+Lock Layers...	锁定图层...
+Luma only	仅亮度
+Make Layer Visibility Changes Undoable	使图层可见性更改可还原
+Make Work Path	建立工作路径
+Margin	边距
+Mask All Objects	遮住所有对象
+Mask View	蒙版视图
+Mask from Transparency	从透明度创建蒙版
+Match Color	匹配颜色
+Matting	修边
+Midtone contrast	中间调对比度
+Motion blur along a curved path. Length and Angle set the stroke, Bend bows it.	沿曲线路径的动感模糊。Length 和 Angle 设置笔触，Bend 使其弯曲。
+Move what the picture shows, onto this layer	将图像所示内容移到此图层
+Multiply	正片叠底
+Near	近
+Needs the Select pack's depth model (Settings > Extensions)	需要 Select 包的深度模型（设置 > 扩展）
+Neutralize	中和
+New Fill Layer	新建填充图层
+New Guide Layout...	新建参考线版面...
+New Guide...	新建参考线...
+New Guides From Shape	通过形状新建参考线
+New Shape Layer	新建形状图层
+New Snapshot	新建快照
+New Snapshot of Current Layer	新建当前图层快照
+New Snapshot of Merged Layers	新建合并图层快照
+New Type Layer	新建文字图层
+New from Clipboard	从剪贴板新建
+New pixel layer	新建像素图层
+New style	新建样式
+No misspelled words	没有拼写错误的单词
+Noise level	噪点级别
+Offset Half, Wrapped	偏移一半，折回
+Opacity curve	不透明度曲线
+Options	选项
+Output To	输出到
+Outputs 2D motion vectors between frames (needs video)	输出帧间的 2D 运动矢量（需要视频）
+Overlay	叠加
+Paint a mask	绘制蒙版
+Paints the image as round jittered dots of its own colour over the Background colour. Cell Size sets the dot spacing.	将图像绘制为自身颜色的随机抖动圆点，覆盖在背景色上。Cell Size 设置圆点间距。
+Paper Weave	纸张纹理
+Paragraph Styles	段落样式
+Paste Into	贴入
+Paste Layer Style	粘贴图层样式
+Paste Lorem Ipsum	粘贴 Lorem Ipsum
+Paste Outside	外部粘贴
+Paste Special	选择性粘贴
+Path	路径
+Paths	路径
+Paths to Illustrator...	路径到 Illustrator...
+Pen, shape and node tools edit the mask	钢笔、形状和节点工具编辑蒙版
+Perlin	=en
+Perspective	透视
+Photo to Line Art	照片转线稿
+Pick neutral grey	选取中性灰
+Pinch	收缩
+Place Embedded...	置入嵌入对象...
+Pose	姿势
+Preserve Details	保留细节
+Preserve luminosity	保持明度
+Proof Colours	校样颜色
+Proof Setup	校样设置
+Protect	保护
+Protect Texture	保护纹理
+Purge Histories	清除历史记录
+Put the fill on a new layer above	将填充放在上方的新图层
+Quick Export as PNG	快速导出为 PNG
+Quick Select: each dab grows to the picture's edges	快速选择：每个笔触点扩展到图像边缘
+Rasterize	栅格化
+Redefine from Text	根据文本重新定义
+Refill jitter	补色抖动
+Refine	调整
+Refine Edge Brush	调整边缘画笔
+Relative	相对
+Release Path	释放路径
+Remove after each stroke; off, strokes wait for Apply	每次描边后移除；关闭时，笔画等待应用
+Remove what the waiting strokes cover (Enter)	移除等待中的笔画所覆盖的内容（Enter）
+Rename Preset	重命名预设
+Renders woven fibres between the Foreground and Background colours. Variance sets their spread, Strength their length, Seed the pattern.	在前景色与背景色之间渲染编织纤维。Variance 设置其分布，Strength 设置长度，Seed 设置图案。
+Replace All Missing Fonts	替换所有缺欠字体
+Replace Color: shift the sampled colours on this layer	替换颜色：偏移此图层上取样的颜色
+Replace existing	替换现有
+Resample	重新采样
+Reseed Pattern	重新生成图案种子
+Reselect	重新选择
+Reset Fluid	重置流体
+Reveal All	显示全部
+Rewrites the image's RGB channels as hue, saturation and brightness (or lightness), or converts such channels back to RGB.	将图像的 RGB 通道改写为色相、饱和度和亮度（或明度），或将此类通道转换回 RGB。
+Ridged Marble	脊状大理石
+Ripples the image outward from a centre. Style turns pixels around it, pushes them out, or both (pond ripples). Ridges sets how many rings.	使图像从中心向外产生波纹。Style 让像素绕中心旋转、向外推出或两者兼有（水池波纹）。Ridges 设置环数。
+Rotate Left	向左旋转
+Rotate Right	向右旋转
+Roughen	粗糙化
+Roughen edges	粗糙化边缘
+Rows	行
+Salt & Pepper	椒盐
+Sample All Layers	对所有图层取样
+Save Brush Preset	存储画笔预设
+Save Default Type Styles	存储默认文字样式
+Save Path	存储路径
+Scale Effects...	缩放效果...
+Scale and turn the content before it lands	在内容落下前缩放和旋转
+Scanlines	扫描线
+Screen	滤色
+Select All Objects: detect objects with D-FINE-S and select them	选择所有对象：用 D-FINE-S 检测对象并选择
+Select Linked Layers	选择链接图层
+Select Subject	选择主体
+Select Text: select text regions (uses PP-OCR when installed, edge fallback offline)	选择文本：选择文本区域（已安装时使用 PP-OCR，离线时回退到边缘检测）
+Select a layer to add a mask	选择一个图层以添加蒙版
+Select and Mask: redraw the selection's edge from the picture	选择并遮住：根据图像重绘选区边缘
+Select the main subject of the picture	选择图像的主体
+Selects the sharp parts. More range takes in softer ones	选择清晰的部分。范围越大越包括较柔和的部分
+Sepia	棕褐色
+Set	设置
+Shape Snap	形状吸附
+Shift Edge	移动边缘
+Show	显示
+Show Mask Overlay	显示蒙版叠加
+Show New Snapshot Dialog by Default	默认显示新建快照对话框
+Show every layer again	重新显示所有图层
+Show the active layer's pixel mask as a red overlay over the picture; press again to go back	将当前图层的像素蒙版显示为图像上的红色叠加；再按一次返回
+Simplex	=en
+Simplify More	进一步简化
+Simplify Path	简化路径
+Size curve	大小曲线
+Slit-scan delay across frames (needs moving layer/video)	跨帧的狭缝扫描延迟（需要运动图层/视频）
+Smart Radius	智能半径
+Smooths brightness noise only between similar pixels (Preserve Details keeps edges), averages away colour noise, then sharpens lightly.	仅在相似像素之间平滑亮度噪点（Preserve Details 保留边缘），平均去除颜色噪点，然后轻微锐化。
+Snapshot	快照
+Snapshots	快照
+Soft Light	柔光
+Solid Colour...	纯色...
+Spacing off	间距关闭
+Straighten	拉直
+Streaks bright edges sideways like wind. Method: Wind (short), Blast (long) or Stagger (varies per row). Direction sets where the wind comes from.	像风一样将明亮边缘向侧面拉出条纹。Method：Wind（短）、Blast（长）或 Stagger（逐行变化）。Direction 设置风的来向。
+Subdivide	细分
+Subdivide Path	细分路径
+Subdivide Points	细分点
+Subdivide or deform vector shape	细分或变形矢量形状
+Subject	主体
+Swaps each pixel with a random neighbour within Radius, so edges look grainy. Darken Only and Lighten Only keep only swaps that darken or lighten.	将每个像素与 Radius 范围内的随机相邻像素交换，使边缘呈颗粒状。Darken Only 和 Lighten Only 只保留变暗或变亮的交换。
+Swirls this layer as fluid dye over time	随时间将此图层像流体染料一样旋转搅动
+Sync Light Angle	同步光照角度
+Target Path	目标路径
+The brush paints the filter mask	画笔绘制滤镜蒙版
+The content is copied; its place stays	内容被复制；原位置保留
+The content leaves its place, which is filled	内容离开原位置，原位置被填充
+The pattern keeps its place across strokes	图案在多次描边间保持位置
+Tilt X	倾斜 X
+Tilt Y	倾斜 Y
+Tint colour	着色颜色
+To Path	转为路径
+Trace	描摹
+Trace to Vector...	描摹为矢量...
+Transform On Drop	放下时变换
+Trim Bottom Right Colour	裁切右下角颜色
+Trim Top Left Colour	裁切左上角颜色
+Turbulence	湍流
+Turns each colour channel into full-on or full-off pixels against a random screen. Type picks dots, lines or strokes of different sizes.	将每个颜色通道对照随机网屏转换为全开或全关的像素。Type 选择不同大小的点、线或笔触。
+Twist	扭转
+Twist around centre	围绕中心扭转
+Two pins, A and B, each with its own blur amount; the blur blends between them across the picture.	两个图钉 A 和 B，各有自己的模糊量；模糊在整个画面中于二者之间过渡。
+Type Mask: the text you type becomes a selection (Shift adds, Alt subtracts)	文字蒙版：输入的文字变为选区（Shift 添加，Alt 减去）
+Type in Shape	形状内文字
+Type in a shape	在形状内输入文字
+Type on a path	在路径上输入文字
+Underwater	水下
+Uniform	均匀
+Unlink Layers	取消链接图层
+Untitled	未命名
+Update All Text Layers	更新所有文字图层
+Update Preset	更新预设
+Upscale 2x	放大 2 倍
+Vector Mask	矢量蒙版
+Vector Mask from Current Path	当前路径创建矢量蒙版
+Vector mask feather radius	矢量蒙版羽化半径
+Vector mask: click to draw or edit, Shift-click to turn it off	矢量蒙版：点击绘制或编辑，Shift 点击关闭
+Vertical Spacing	垂直间距
+Vertical Type: new type stacks its letters in columns	直排文字：新文字的字母按列堆叠
+Vertical distortion	垂直扭曲
+Vertical warp	垂直变形
+Voronoi Cells	Voronoi 单元
+Warming (81)	加温 (81)
+Warming (85)	加温 (85)
+Warp Style	变形样式
+Warp Text...	变形文字...
+Wave	波浪
+Wave deform	波浪变形
+Wet jitter	湿边抖动
+Work Path from Layer	从图层建立工作路径
+Work Path from Text	从文本建立工作路径
+Worley Cracks	Worley 裂纹
+Wrap	折回
+fBm Clouds	fBm 云彩
