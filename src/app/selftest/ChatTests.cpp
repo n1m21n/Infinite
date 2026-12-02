@@ -758,7 +758,7 @@ namespace app
          check(chat::Explain("Codex", "getaddrinfo ENOTFOUND api").kind == chat::Friendly::Kind::Offline, "error: offline");
          check(chat::Explain("Codex", "zsh: command not found: codex").kind == chat::Friendly::Kind::Missing, "error: missing command");
          check(chat::Explain("Codex", "boom happened").text == "boom happened", "error: anything else shows the last line");
-         // First run for someone who has never used a terminal (docs/CHAT.md, First run).
+         // First run for someone who has never used a terminal (docs/panels/CHAT.md, First run).
          {
             using K = chat::Friendly::Kind;
             check(chat::Explain("Claude", "npm ERR! code ENOSPC\nno space left on device").kind == K::Disk, "error: disk full");

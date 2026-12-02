@@ -1,4 +1,4 @@
-"""Research lint: validate docs/research/<slug>/ projects against docs/RESEARCH_STANDARD.md.
+"""Research lint: validate docs/research/<slug>/ projects against docs/research/RESEARCH_STANDARD.md.
 
 What: checks required structure, frontmatter, pre-registered hypotheses/kill criteria,
 threats to validity, ARTIFACT.md matrix, scripts the docs name, held-out validation

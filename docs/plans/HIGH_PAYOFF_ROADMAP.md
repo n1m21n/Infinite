@@ -132,7 +132,7 @@ For context so work is not duplicated:
 
 - **User Payoff**: **Medium–High (trust & stability)** — Prevents regressions before users hit them on macOS, Windows, or Linux.
 - **Key Files**:
-  - `docs/quality/SCOREBOARD.md`, `docs/windows-vst3-status.md`
+  - `docs/quality/SCOREBOARD.md`, `docs/engine/windows-vst3-status.md`
   - `tools/bughunt/` (`code_lint.py`, `clamp_check.py`, `param_fuzz.py`, `tsan_selftests.sh`)
 - **Plan**:
   1. **Measure the 12 unmeasured P8 scoreboard metrics**: `R5` 4,000-node canvas stress (`pan`, `select`, `delete_all`), `B3` live edit-storm (`<= 16.7 ms` max work, `0` xruns — release-gated), `B7` soak (RSS growth, xruns, thermal drop), and live 10k-instance 60 fps.
@@ -147,7 +147,7 @@ For context so work is not duplicated:
 - **User Payoff**: **Medium–High (daily ergonomics)** — Smooths out everyday workflow friction across the major panels.
 - **Key Files**:
   - `src/app/panels/PianoRollPanel.cpp`, `DrumPanel.cpp`, `MixerPanel.cpp`, `SampleStudioPanel.cpp`, `FieldPatcherPanel.cpp`, `ModMatrixPanel.cpp`, `CurveEditorPanel.cpp`, `FindOverlay.cpp`
-  - `docs/node_param_audit.md`
+  - `docs/nodes/node_param_audit.md`
 - **Plan**:
   1. **Canvas Semantic Zoom / LOD**: Simplify node bodies at low zoom so large patches stay readable and fast.
   2. **Panel Power-User Upgrades**:
@@ -156,7 +156,7 @@ For context so work is not duplicated:
      - `SampleStudioPanel`: Zero-crossing snap, auto-transient slice preview, direct drag-to-Sampler/Slicer.
      - `FieldPatcherPanel`: Inline scope/spectrum probes + error line/column jump.
      - `ModMatrixPanel`: Source/target search filter + live per-row modulation activity meters.
-  3. **Parameter Audit Completeness**: Attribute the remaining 14 generic-path node types in `docs/node_param_audit.md` and audit the 1 remaining non-modulatable control.
+  3. **Parameter Audit Completeness**: Attribute the remaining 14 generic-path node types in `docs/nodes/node_param_audit.md` and audit the 1 remaining non-modulatable control.
 
 ---
 

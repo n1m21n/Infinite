@@ -1,6 +1,6 @@
 # Infinite AI Agent Instructions & Skills Index
 
-**Start every session by reading `docs/DECISIONS.md` (the owner's standing decisions), then follow `infinite-lifecycle` (the process) in every decision, including when the owner is away.**
+**Start every session by reading `docs/project/DECISIONS.md` (the owner's standing decisions), then follow `infinite-lifecycle` (the process) in every decision, including when the owner is away.**
 
 **Two laptops:** run `hostname -s` to know which laptop you are. The Pro (`Namans-MacBook-Pro-366`) is Primary: only it merges `main` and pushes `origin`. The Air (`Namans-MacBook-Air`) is Secondary + Marketing: it works in its own worktree on `air/<slug>` branches, commits, and stops. Rules: `docs/plans/two-laptops/README.md`.
 

@@ -9,7 +9,7 @@ You are recording the shots for the Infinite v1 product demo film, then cutting 
 the owner to review. Do not do a full render. Stop at the proof.
 
 ## 0. Read first, in this order
-1. `~/Infinite/repo/AGENTS.md`, `~/Infinite/repo/docs/DECISIONS.md`.
+1. `~/Infinite/repo/AGENTS.md`, `~/Infinite/repo/docs/project/DECISIONS.md`.
 2. Skills: `film-studio` (the hub), `motion-film` (the Infinite house style), `node-tutorial-film`,
    `motion-animation`, `motion-typography`, `motion-sfx`, `build-discipline`.
 3. `BRIEF.md` in this folder. It holds the shot list, the format and the build state. It wins over this prompt

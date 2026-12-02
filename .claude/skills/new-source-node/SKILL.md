@@ -183,7 +183,7 @@ pixel at a known coordinate).
 > registered; `data-accuracy-sweep/driver.sh` reports the node cooks exactly
 > once per frame under multiple consumers and its `TextureRevision()` is
 > stable across two cooks with no param change; the node's row in
-> `docs/node_param_audit.md` shows no non-text gaps; and a screenshot of the
+> `docs/nodes/node_param_audit.md` shows no non-text gaps; and a screenshot of the
 > node with a downstream Output shows the expected image.
 
 ---

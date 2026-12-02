@@ -374,7 +374,7 @@ src/
 └── platform/     # OS layer: macOS (CoreAudio/AU/AVFoundation) | Windows (WASAPI/WinMM/Media Foundation/GDI+) | Linux (ALSA/GLFW/X11/VST3)
 ```
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) and [docs/CODE_STANDARDS.md](docs/CODE_STANDARDS.md) for deeper implementation guides.
+See [ARCHITECTURE.md](ARCHITECTURE.md) and [docs/project/CODE_STANDARDS.md](docs/project/CODE_STANDARDS.md) for deeper implementation guides.
 
 ---
 
@@ -396,13 +396,13 @@ The Linux build has the same node graph and file format as macOS and Windows, wi
 Contributions, bug reports and node ideas are welcome.
 - Join the discussion and share creations in the [Discord community](https://discord.gg/GMeQTyJqkH).
 - File bugs or feature requests in [GitHub Issues](https://github.com/n1m21n/Infinite/issues).
-- Submit pull requests with clean-room, MIT-compatible code following [docs/CODE_STANDARDS.md](docs/CODE_STANDARDS.md). See [CONTRIBUTING.md](CONTRIBUTING.md).
+- Submit pull requests with clean-room, MIT-compatible code following [docs/project/CODE_STANDARDS.md](docs/project/CODE_STANDARDS.md). See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
 ## Prior art and acknowledgements
 
-The tools and papers Infinite builds on are named in [ACKNOWLEDGEMENTS.md](docs/ACKNOWLEDGEMENTS.md), and the people who contributed are credited in [CONTRIBUTING.md](CONTRIBUTING.md#community-and-contributors).
+The tools and papers Infinite builds on are named in [ACKNOWLEDGEMENTS.md](docs/project/ACKNOWLEDGEMENTS.md), and the people who contributed are credited in [CONTRIBUTING.md](CONTRIBUTING.md#community-and-contributors).
 
 ---
 

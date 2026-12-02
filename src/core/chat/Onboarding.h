@@ -1,5 +1,5 @@
 #pragma once
-// The Chat panel's first run, for someone who has never used a terminal (docs/CHAT.md, First run).
+// The Chat panel's first run, for someone who has never used a terminal (docs/panels/CHAT.md, First run).
 // Pure functions: facts about the machine in, plain sentences out, so a test checks every case with strings.
 #include "AgentAuth.h"
 #include "core/CliSetup.h"

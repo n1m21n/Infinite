@@ -1,7 +1,7 @@
 # Architecture flows
 
 Diagrams of how Infinite's code is layered, threaded and cooked. The text map with symbols to
-grep is [`ARCHITECTURE.md`](../ARCHITECTURE.md); that file wins on any detail. Labels here name
+grep is [`ARCHITECTURE.md`](../../ARCHITECTURE.md); that file wins on any detail. Labels here name
 real symbols (checked 2026-10-12); if one stops existing, fix the label.
 
 ## 1. Layers

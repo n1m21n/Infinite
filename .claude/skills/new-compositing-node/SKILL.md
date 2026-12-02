@@ -181,7 +181,7 @@ entry without a build.
 > registered; `cable-logic-sweep/driver.sh` reports the node present in all
 > four wiring chains with consistent slot counts; `INFINITE_BYPASSTEST` passes
 > with the node in a chain (bypassing it passes its primary input through);
-> the node's row in `docs/node_param_audit.md` shows no non-text gaps; and a
+> the node's row in `docs/nodes/node_param_audit.md` shows no non-text gaps; and a
 > save/load round trip preserves every input connection.
 
 ---

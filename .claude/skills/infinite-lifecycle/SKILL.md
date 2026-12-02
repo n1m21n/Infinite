@@ -13,10 +13,10 @@ an owning skill disagree on a detail, the owning skill wins and this file gets f
 
 Every session, in this order:
 
-1. Read `docs/DECISIONS.md` (the owner's standing decisions) and check `git worktree list` and
+1. Read `docs/project/DECISIONS.md` (the owner's standing decisions) and check `git worktree list` and
    `git branch` so you don't take a branch another session is on.
 2. Route the ask (section 2), run its lane (section 3), pass its gates (section 4).
-3. On finishing: record any owner decision that matters later in `docs/DECISIONS.md`.
+3. On finishing: record any owner decision that matters later in `docs/project/DECISIONS.md`.
 
 Paths are relative to the repo root.
 
@@ -151,7 +151,7 @@ logic, stop and re-enter at Lane 2 stage 3. Never finish a grown task on the sma
 | F Film | Video, reel, thumbnail | `film-studio` → `motion-film` / `node-tutorial-film` | Owner signed off the sheets; one master rendered only when asked; intermediates cleaned, sheets kept |
 | P Patch | Build or fix an `.inf` | `infinite-patch-authoring` | Patch checks and renders headless; explained in one paragraph |
 | B Brand | Website, social, docs surface | `docs/brand/BRAND.md` | `tools/brand/brand_lint.py` passes; values from `brand.json` |
-| R Research | Study, survey, explainer | `research-standard` (`docs/RESEARCH_STANDARD.md`, `docs/research/_template/`) | `python3 tools/research/research_lint.py` passes; pre-registered H1/H2, reproducible `ARTIFACT.md` + `data/`, held-out check, Threats to Validity, and next step settled |
+| R Research | Study, survey, explainer | `research-standard` (`docs/research/RESEARCH_STANDARD.md`, `docs/research/_template/`) | `python3 tools/research/research_lint.py` passes; pre-registered H1/H2, reproducible `ARTIFACT.md` + `data/`, held-out check, Threats to Validity, and next step settled |
 
 **Not on any lane:** a release. Merged is *closed*; released is *shipped*; only the owner starts a
 release.
@@ -269,7 +269,7 @@ Order for picking next work with no ask: (1) a red gate on main (CI, known-failu
 (4) a rule-audit item the agent may settle. Never start a new feature unasked.
 
 When the owner is back: **one decision per message**, recommended answer first; an answer that matters later goes
-in `docs/DECISIONS.md` so it is never asked again.
+in `docs/project/DECISIONS.md` so it is never asked again.
 
 **Precedence when two instructions disagree** (highest first):
 
@@ -354,7 +354,7 @@ or it doesn't get written.
 
 | When | Agent | Owner |
 |---|---|---|
-| Session start | Read `docs/DECISIONS.md`, check worktrees and branches | |
+| Session start | Read `docs/project/DECISIONS.md`, check worktrees and branches | |
 | Each ask | Route → lane → done check | Ask, or leave it to section 6 |
 | Each merge | Record owner decisions that matter later | |
 | Each release | Stage 11 when asked, then stage 12 | Says go; sets the next release goal |
@@ -362,4 +362,4 @@ or it doesn't get written.
 | Any time | | Tell the agent decisions or user signals |
 
 Architecture diagrams (layers, threads, dataflow, the two-object node) live in
-`docs/ARCHITECTURE_FLOWS.md`, not here.
+`docs/engine/ARCHITECTURE_FLOWS.md`, not here.

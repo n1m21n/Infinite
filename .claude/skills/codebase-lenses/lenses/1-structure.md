@@ -27,7 +27,7 @@ The shapes that code is allowed to take.
 - **Rules:** audio nodes follow the two-object rule (an `INode` main-thread half
   plus an `AudioNode` audio half). The three-object exception exists only for
   plugin hosting (`AudioPluginNode`). Don't invent a fourth shape
-  (`docs/CODE_STANDARDS.md` §7).
+  (`docs/project/CODE_STANDARDS.md` §7).
 - **Owning skills:** the matching `new-*-node` skill, `field-integration` for Field nodes.
 
 ### 1b Registration & wiring

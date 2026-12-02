@@ -373,7 +373,7 @@ independent of H2 and stays open.
 
 ## 11. Held-out validation
 
-The standard (docs/RESEARCH_STANDARD.md section 3) allows a hand-built corpus for calibration only.
+The standard (docs/research/RESEARCH_STANDARD.md section 3) allows a hand-built corpus for calibration only.
 Held-out kernels run so far: 18 Field Effect presets that the corpus did not include
 (`data/phase2-run1-debugcost-oldscoring.log`, lines starting `FIELDRATE held`).
 - 2 accepted (Sidechain Ducker, Noise Gate): factor predicted exactly, worst error 0.1 dB.

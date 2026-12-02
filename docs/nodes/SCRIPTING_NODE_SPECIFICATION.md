@@ -150,7 +150,7 @@ def process_notes(node, block_size, sample_rate, note_events_in=[]):
 
 ## 5. UI/UX Standards Alignment (Infinite Workstation Design)
 
-The Scripting Node UI adheres directly to the rules in `docs/CODE_STANDARDS.md`:
+The Scripting Node UI adheres directly to the rules in `docs/project/CODE_STANDARDS.md`:
 
 1. **Standard Node Canvas Anatomy**:
    - **Header**: Title, Node Type Badge (`SCRIPT`), Status Dot (🟢/🟡/🔴), Bypass and Mute toggles.
@@ -169,7 +169,7 @@ The Scripting Node UI adheres directly to the rules in `docs/CODE_STANDARDS.md`:
 
 ## 6. Architecture & Concurrency Rules
 
-In compliance with `docs/CODE_STANDARDS.md` Section 3 (*"Respect the two-DAG split & cross-thread ownership"*):
+In compliance with `docs/project/CODE_STANDARDS.md` Section 3 (*"Respect the two-DAG split & cross-thread ownership"*):
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────────────────┐

@@ -1,0 +1,17 @@
+# Research
+
+Rules: [RESEARCH_STANDARD.md](RESEARCH_STANDARD.md). Template: [_template](_template/). Status: [STATE.md](../STATE.md#research).
+
+## Published studies
+
+| Study | One line | Result |
+|---|---|---|
+| [Aliasing-aware compilation for Field](aliasing-aware-field/README.md) | oversample only the kernels that need it | published as a negative result |
+| [Proven-stable modulation](stable-modulation/README.md) | prove user-written modulated filters cannot blow up | published |
+| [Stability certificates for saturating loops](saturating-loops/README.md) | the same with saturation in the feedback | published |
+
+This index lists published studies only.
+
+## Prior-art notes
+
+[docs/prior-art/](../prior-art/)

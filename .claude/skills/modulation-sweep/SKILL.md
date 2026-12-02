@@ -17,7 +17,7 @@ Paths below are relative to the repo root (`<repo>`).
 
 `--skip-build` reuses `build/`. Runs the asserted fixtures, prints the value
 trace from the observation fixture, and regenerates
-`docs/node_param_audit.md`.
+`docs/nodes/node_param_audit.md`.
 
 ## The three halves of "modulation works"
 

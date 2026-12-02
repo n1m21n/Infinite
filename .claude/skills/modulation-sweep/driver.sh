@@ -24,7 +24,7 @@ OBSERVE=(
 
 sweep_static() {
   local root; root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-  python3 "$root/scripts/audit_node_params.py" --out "$root/docs/node_param_audit.md"
+  python3 "$root/scripts/audit_node_params.py" --out "$root/docs/nodes/node_param_audit.md"
 }
 SWEEP_EXTRA=sweep_static
 

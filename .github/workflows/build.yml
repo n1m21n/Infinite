@@ -14,7 +14,7 @@ name: Build
 #
 # Everything GL/ImGui-driven - the ~50 fixtures in
 # .claude/skills/run-infinite-hygiene/driver.sh - still has to run on a real
-# desktop. See docs/WINDOWS_VERIFICATION.md for that half.
+# desktop. See docs/engine/WINDOWS_VERIFICATION.md for that half.
 
 # Website/docs-only pushes can't break the build, so they don't pay for one.
 # That includes the site generators (tools/website, tools/seo), the signup
