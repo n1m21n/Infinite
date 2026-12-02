@@ -1,5 +1,14 @@
 [
  {
+  "slug": "matched-magnitude-biquads-anti-cramping-eq-dsp",
+  "title": "Matched-magnitude biquads for anti-cramping EQ DSP",
+  "description": "How Infinite avoids Nyquist cramping in its 5-band EQ using Vicanek matched-magnitude biquads, cut-side inversion, minimax Q matching, and lock-free smoothing.",
+  "date": "2026-12-02",
+  "updated": "2026-12-02",
+  "category": "product",
+  "url": "https://infinitedevices.org/blog/matched-magnitude-biquads-anti-cramping-eq-dsp.html"
+ },
+ {
   "slug": "turn-chords-into-an-arpeggio-in-infinite",
   "title": "Turn chords into a moving arpeggio in Infinite",
   "description": "Patch Chorder or MIDI Notes into Arpeggiator, Analog, Delay, and Reverb in Infinite to turn chords into an arpeggio with zero code.",
