@@ -467,6 +467,10 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Glass Harmonica Crystal Synth](https://infinitedevices.org/library/glass-harmonica-crystal-synth.html): Bowed crystal goblet modal oscillator with inharmonic partials (1.0, 2.756, 5.404), slow friction attack, and rotational beating. (file: https://infinitedevices.org/assets/templates/glass-harmonica-crystal-synth.inf)
 - [Leslie Rotary Cabinet FX](https://infinitedevices.org/library/leslie-rotary-cabinet-fx.html): Dual-band rotary horn and bass drum speaker cabinet with crossover splitting, quadrature Doppler phase dispersion, and tube saturation. (file: https://infinitedevices.org/assets/templates/leslie-rotary-cabinet-fx.inf)
 - [Polyrhythmic Dub Matrix FX](https://infinitedevices.org/library/polyrhythmic-dub-matrix-fx.html): Cross-coupled dotted-eighth and triplet allpass dub matrix with resonant feedback filtering and warm tape saturation. (file: https://infinitedevices.org/assets/templates/polyrhythmic-dub-matrix-fx.inf)
+- [Serge Wave Multiplier Synth](https://infinitedevices.org/library/serge-wave-multiplier-synth.html): West-Coast Serge VCM-inspired nonlinear oscillator combining a pure sine core, odd/even harmonic wavefolding, full-wave rectification, and slow LFO timbre sweep. (file: https://infinitedevices.org/assets/templates/serge-wave-multiplier-synth.inf)
+- [Chua Chaotic Attractor Synth](https://infinitedevices.org/library/chua-chaotic-attractor-synth.html): Cross-coupled nonlinear FM/PM oscillator with soft-clipped feedback self-modulation, sub-harmonic anchor, and resonant lowpass damping. (file: https://infinitedevices.org/assets/templates/chua-chaotic-attractor-synth.inf)
+- [Cassette Azimuth Wow FX](https://infinitedevices.org/library/cassette-azimuth-wow-fx.html): Analog cassette-deck azimuth phase dispersion with dual-capstan wow and flutter modulation, oxide saturation, and warm head-bump. (file: https://infinitedevices.org/assets/templates/cassette-azimuth-wow-fx.inf)
+- [Schroeder Allpass Diffusion FX](https://infinitedevices.org/library/schroeder-allpass-diffusion-fx.html): Four-stage cascaded allpass dispersion network with damped high-frequency air absorption and shimmering feedback tail. (file: https://infinitedevices.org/assets/templates/schroeder-allpass-diffusion-fx.inf)
 
 ## Library: Community
 
@@ -771,6 +775,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Domain Warped Alabaster Veins](https://infinitedevices.org/library/domain-warped-alabaster-veins.html): Translucent carved alabaster mineral veins using multi-octave domain warping, warm amber subsurface glow, and slate-ochre fissures. (file: https://infinitedevices.org/assets/library/pixel/domain-warped-alabaster-veins.field)
 - [Suminagashi Ink Marbling](https://infinitedevices.org/library/suminagashi-ink-marbling.html): Floating sumi and indigo ink rings sheared by curl-advected fluid vortices across warm kozo washi paper. (file: https://infinitedevices.org/assets/library/pixel/suminagashi-ink-marbling.field)
 - [Bessel Drumhead Interference](https://infinitedevices.org/library/bessel-drumhead-interference.html): Circular membrane Bessel eigenmodes producing incandescent amber and gold standing-wave nodal contours on deep obsidian. (file: https://infinitedevices.org/assets/library/pixel/bessel-drumhead-interference.field)
+- [Liesegang Sandstone Rings](https://infinitedevices.org/library/liesegang-sandstone-rings.html): Concentric iron-oxide Liesegang precipitation bands etched into domain-warped Aztec sandstone strata with mineral grain. (file: https://infinitedevices.org/assets/library/pixel/liesegang-sandstone-rings.field)
+- [Belousov Turing Morphogenesis](https://infinitedevices.org/library/belousov-turing-morphogenesis.html): Multi-scale reaction-diffusion chemical wave interference lobes with crisp indigo and ochre contour fronts. (file: https://infinitedevices.org/assets/library/pixel/belousov-turing-morphogenesis.field)
 
 ## Library: Sketch
 
@@ -944,6 +950,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Akzidenz Modular Specimen](https://infinitedevices.org/library/akzidenz-modular-specimen.html): Swiss International Typographic Style specimen grid with asymmetric grotesque counterforms, hairline editorial rules, and vermilion-cobalt registration. (file: https://infinitedevices.org/assets/library/sketch/akzidenz-modular-specimen.js)
 - [Cyanotype Botanical Herbarium](https://infinitedevices.org/library/cyanotype-botanical-herbarium.html): Prussian-blue cyanotype photogram plate with dichotomous botanical fronds, sensitized wash bands, and archival specimen registration. (file: https://infinitedevices.org/assets/library/sketch/cyanotype-botanical-herbarium.js)
 - [Risograph Halftone Overprint](https://infinitedevices.org/library/risograph-halftone-overprint.html): Two-drum fluorescent vermilion and cobalt risograph halftone screen with intentional drum misregistration and editorial crop marks. (file: https://infinitedevices.org/assets/library/sketch/risograph-halftone-overprint.js)
+- [Yosegi Asanoha Marquetry](https://infinitedevices.org/library/yosegi-asanoha-marquetry.html): Hakone Yosegi-zaiku geometric wood marquetry plate combining hexagonal Asanoha star-lattice facets, natural timber grain, and Ichimatsu border bands. (file: https://infinitedevices.org/assets/library/sketch/yosegi-asanoha-marquetry.js)
+- [Martens Monotype Overprint](https://infinitedevices.org/library/martens-monotype-overprint.html): Letterpress monotype overprint grid inspired by Karel Martens, layering translucent vermilion, cobalt, and ochre ink bars with punched apertures. (file: https://infinitedevices.org/assets/library/sketch/martens-monotype-overprint.js)
 
 ## Library: Sketch 3D
 
@@ -1112,6 +1120,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Brutalist Coffered Tower 3D](https://infinitedevices.org/library/brutalist-coffered-tower-3d.html): Monumental precast brutalist concrete tower with battered plinths, vertical acoustic fin ribs, and recessed coffered shadow bays. (file: https://infinitedevices.org/assets/library/sketch/brutalist-coffered-tower-3d.js)
 - [Snelson Tensegrity Mast 3D](https://infinitedevices.org/library/snelson-tensegrity-mast-3d.html): Six-tier helical tensegrity mast of canted brushed-aluminum compression struts suspended by fine steel tension cables. (file: https://infinitedevices.org/assets/library/sketch/snelson-tensegrity-mast-3d.js)
 - [Catenary Ribbed Vault 3D](https://infinitedevices.org/library/catenary-ribbed-vault-3d.html): Inverted hanging-chain catenary masonry vault with eight radial parabolic ribs, concentric tension rings, and an oculus keystone. (file: https://infinitedevices.org/assets/library/sketch/catenary-ribbed-vault-3d.js)
+- [Max Bill Mobius Monolith 3D](https://infinitedevices.org/library/max-bill-mobius-monolith-3d.html): Zurich Concrete Art sculptural continuous twisted Mobius ribbon flanked by stepped architectural limestone and cobalt-blue geometric plinths. (file: https://infinitedevices.org/assets/library/sketch/max-bill-mobius-monolith-3d.js)
+- [Penrose Rhombus Vault 3D](https://infinitedevices.org/library/penrose-rhombus-vault-3d.html): Aperiodic five-fold quasi-crystalline vaulted pavilion of faceted rhombic ribs, brass structural nodes, and concentric floor rings. (file: https://infinitedevices.org/assets/library/sketch/penrose-rhombus-vault-3d.js)
 
 ## Library: Synths
 
@@ -1278,6 +1288,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Helmholtz Brass Resonator Synth](https://infinitedevices.org/library/helmholtz-brass-resonator-synth.html): Physical-modeled spun brass Helmholtz cavity resonator with jet-air transient exciter, tuned two-pole acoustic resonance, and warm harmonic saturation. (file: https://infinitedevices.org/assets/templates/helmholtz-brass-resonator-synth.inf)
 - [Karplus Plucked Koto Synth](https://infinitedevices.org/library/karplus-plucked-koto-synth.html): Japanese 13-string koto waveguide pluck synthesizer with plectrum transient snap, sympathetic bridge overtones, and paulownia body warmth. (file: https://infinitedevices.org/assets/templates/karplus-plucked-koto-synth.inf)
 - [Glass Harmonica Crystal Synth](https://infinitedevices.org/library/glass-harmonica-crystal-synth.html): Bowed crystal goblet modal oscillator with inharmonic partials (1.0, 2.756, 5.404), slow friction attack, and rotational beating. (file: https://infinitedevices.org/assets/templates/glass-harmonica-crystal-synth.inf)
+- [Serge Wave Multiplier Synth](https://infinitedevices.org/library/serge-wave-multiplier-synth.html): West-Coast Serge VCM-inspired nonlinear oscillator combining a pure sine core, odd/even harmonic wavefolding, full-wave rectification, and slow LFO timbre sweep. (file: https://infinitedevices.org/assets/templates/serge-wave-multiplier-synth.inf)
+- [Chua Chaotic Attractor Synth](https://infinitedevices.org/library/chua-chaotic-attractor-synth.html): Cross-coupled nonlinear FM/PM oscillator with soft-clipped feedback self-modulation, sub-harmonic anchor, and resonant lowpass damping. (file: https://infinitedevices.org/assets/templates/chua-chaotic-attractor-synth.inf)
 
 ## Library: Audio Effects
 
@@ -1447,6 +1459,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Ring Mod Frequency Shifter FX](https://infinitedevices.org/library/ring-mod-frequency-shifter-fx.html): Quadrature harmonic frequency shifter and warm ring modulator with LFO carrier drift, allpass phase dispersion, and analog overdrive. (file: https://infinitedevices.org/assets/templates/ring-mod-frequency-shifter-fx.inf)
 - [Leslie Rotary Cabinet FX](https://infinitedevices.org/library/leslie-rotary-cabinet-fx.html): Dual-band rotary horn and bass drum speaker cabinet with crossover splitting, quadrature Doppler phase dispersion, and tube saturation. (file: https://infinitedevices.org/assets/templates/leslie-rotary-cabinet-fx.inf)
 - [Polyrhythmic Dub Matrix FX](https://infinitedevices.org/library/polyrhythmic-dub-matrix-fx.html): Cross-coupled dotted-eighth and triplet allpass dub matrix with resonant feedback filtering and warm tape saturation. (file: https://infinitedevices.org/assets/templates/polyrhythmic-dub-matrix-fx.inf)
+- [Cassette Azimuth Wow FX](https://infinitedevices.org/library/cassette-azimuth-wow-fx.html): Analog cassette-deck azimuth phase dispersion with dual-capstan wow and flutter modulation, oxide saturation, and warm head-bump. (file: https://infinitedevices.org/assets/templates/cassette-azimuth-wow-fx.inf)
+- [Schroeder Allpass Diffusion FX](https://infinitedevices.org/library/schroeder-allpass-diffusion-fx.html): Four-stage cascaded allpass dispersion network with damped high-frequency air absorption and shimmering feedback tail. (file: https://infinitedevices.org/assets/templates/schroeder-allpass-diffusion-fx.inf)
 
 ## Nodes
 
@@ -1823,7 +1837,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 
 ## Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 189 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 191 live audio-reactive WebGL visuals, each with a copy-paste iframe
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Iridescent Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
 - [Hyperspace Tunnel](https://infinitedevices.org/embeds/hyperspace-tunnel.html): Radial stars and light streaks. The warp speeds up on the beat.
@@ -2013,3 +2027,5 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Domain Warped Alabaster Veins](https://infinitedevices.org/embeds/domain-warped-alabaster-veins.html): Translucent carved alabaster stone with domain-warped mineral strata, warm amber subsurface glow, and slate fissures.
 - [Suminagashi Ink Marbling](https://infinitedevices.org/embeds/suminagashi-ink-marbling.html): Audio-reactive suminagashi floating-ink marbling shader on kozo washi paper.
 - [Bessel Drumhead Interference](https://infinitedevices.org/embeds/bessel-drumhead-interference.html): Audio-reactive Bessel drumhead nodal eigenmode interference shader.
+- [Liesegang Sandstone Rings](https://infinitedevices.org/embeds/liesegang-sandstone-rings.html): Audio-reactive Liesegang sandstone precipitation bands shader.
+- [Belousov Turing Morphogenesis](https://infinitedevices.org/embeds/belousov-turing-morphogenesis.html): Audio-reactive Belousov-Turing chemical wave morphogenesis shader.

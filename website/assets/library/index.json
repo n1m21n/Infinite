@@ -17492,7 +17492,223 @@
       "file": "assets/library/pixel/bessel-drumhead-interference.field",
       "preview": "assets/library/previews/bessel-drumhead-interference.jpg",
       "bytes": 1677
+    },
+    {
+      "id": "yosegi-asanoha-marquetry",
+      "name": "Yosegi Asanoha Marquetry",
+      "kind": "Generator",
+      "tags": [
+        "yosegi",
+        "marquetry",
+        "asanoha",
+        "woodcraft",
+        "geometric",
+        "procedural",
+        "sketch"
+      ],
+      "description": "Hakone Yosegi-zaiku geometric wood marquetry plate combining hexagonal Asanoha star-lattice facets, natural timber grain, and Ichimatsu border bands.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/yosegi-asanoha-marquetry.js",
+      "preview": "assets/library/previews/yosegi-asanoha-marquetry.jpg",
+      "bytes": 4019
+    },
+    {
+      "id": "martens-monotype-overprint",
+      "name": "Martens Monotype Overprint",
+      "kind": "Generator",
+      "tags": [
+        "martens",
+        "letterpress",
+        "overprint",
+        "swiss",
+        "typographic",
+        "grid",
+        "sketch"
+      ],
+      "description": "Letterpress monotype overprint grid inspired by Karel Martens, layering translucent vermilion, cobalt, and ochre ink bars with punched apertures.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/martens-monotype-overprint.js",
+      "preview": "assets/library/previews/martens-monotype-overprint.jpg",
+      "bytes": 2626
+    },
+    {
+      "id": "max-bill-mobius-monolith-3d",
+      "name": "Max Bill Mobius Monolith 3D",
+      "kind": "Generator",
+      "tags": [
+        "max-bill",
+        "concrete-art",
+        "mobius",
+        "sculpture",
+        "swiss",
+        "3d",
+        "sketch"
+      ],
+      "description": "Zurich Concrete Art sculptural continuous twisted Mobius ribbon flanked by stepped architectural limestone and cobalt-blue geometric plinths.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/max-bill-mobius-monolith-3d.js",
+      "preview": "assets/library/previews/max-bill-mobius-monolith-3d.jpg",
+      "bytes": 1459
+    },
+    {
+      "id": "penrose-rhombus-vault-3d",
+      "name": "Penrose Rhombus Vault 3D",
+      "kind": "Generator",
+      "tags": [
+        "penrose",
+        "quasicrystal",
+        "vault",
+        "pavilion",
+        "architecture",
+        "3d",
+        "sketch"
+      ],
+      "description": "Aperiodic five-fold quasi-crystalline vaulted pavilion of faceted rhombic ribs, brass structural nodes, and concentric floor rings.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/penrose-rhombus-vault-3d.js",
+      "preview": "assets/library/previews/penrose-rhombus-vault-3d.jpg",
+      "bytes": 1799
+    },
+    {
+      "id": "serge-wave-multiplier-synth",
+      "name": "Serge Wave Multiplier Synth",
+      "kind": "Generator",
+      "tags": [
+        "serge",
+        "wavefolder",
+        "west-coast",
+        "nonlinear",
+        "harmonic",
+        "synth"
+      ],
+      "description": "West-Coast Serge VCM-inspired nonlinear oscillator combining a pure sine core, odd/even harmonic wavefolding, full-wave rectification, and slow LFO timbre sweep.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/serge-wave-multiplier-synth.inf",
+      "preview": "assets/library/previews/serge-wave-multiplier-synth.jpg",
+      "bytes": 2159
+    },
+    {
+      "id": "chua-chaotic-attractor-synth",
+      "name": "Chua Chaotic Attractor Synth",
+      "kind": "Generator",
+      "tags": [
+        "chaotic",
+        "attractor",
+        "fm",
+        "nonlinear",
+        "feedback",
+        "synth"
+      ],
+      "description": "Cross-coupled nonlinear FM/PM oscillator with soft-clipped feedback self-modulation, sub-harmonic anchor, and resonant lowpass damping.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/chua-chaotic-attractor-synth.inf",
+      "preview": "assets/library/previews/chua-chaotic-attractor-synth.jpg",
+      "bytes": 1980
+    },
+    {
+      "id": "cassette-azimuth-wow-fx",
+      "name": "Cassette Azimuth Wow FX",
+      "kind": "Generator",
+      "tags": [
+        "cassette",
+        "tape",
+        "wow",
+        "flutter",
+        "saturation",
+        "effect"
+      ],
+      "description": "Analog cassette-deck azimuth phase dispersion with dual-capstan wow and flutter modulation, oxide saturation, and warm head-bump.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/cassette-azimuth-wow-fx.inf",
+      "preview": "assets/library/previews/cassette-azimuth-wow-fx.jpg",
+      "bytes": 1963
+    },
+    {
+      "id": "schroeder-allpass-diffusion-fx",
+      "name": "Schroeder Allpass Diffusion FX",
+      "kind": "Generator",
+      "tags": [
+        "schroeder",
+        "allpass",
+        "diffusion",
+        "reverb",
+        "dispersion",
+        "effect"
+      ],
+      "description": "Four-stage cascaded allpass dispersion network with damped high-frequency air absorption and shimmering feedback tail.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/schroeder-allpass-diffusion-fx.inf",
+      "preview": "assets/library/previews/schroeder-allpass-diffusion-fx.jpg",
+      "bytes": 2095
+    },
+    {
+      "id": "liesegang-sandstone-rings",
+      "name": "Liesegang Sandstone Rings",
+      "kind": "Generator",
+      "tags": [
+        "liesegang",
+        "sandstone",
+        "geology",
+        "bands",
+        "mineral",
+        "pixel",
+        "shader"
+      ],
+      "description": "Concentric iron-oxide Liesegang precipitation bands etched into domain-warped Aztec sandstone strata with mineral grain.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/liesegang-sandstone-rings.field",
+      "preview": "assets/library/previews/liesegang-sandstone-rings.jpg",
+      "bytes": 1418
+    },
+    {
+      "id": "belousov-turing-morphogenesis",
+      "name": "Belousov Turing Morphogenesis",
+      "kind": "Generator",
+      "tags": [
+        "belousov",
+        "turing",
+        "reaction-diffusion",
+        "morphogenesis",
+        "waves",
+        "pixel",
+        "shader"
+      ],
+      "description": "Multi-scale reaction-diffusion chemical wave interference lobes with crisp indigo and ochre contour fronts.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/belousov-turing-morphogenesis.field",
+      "preview": "assets/library/previews/belousov-turing-morphogenesis.jpg",
+      "bytes": 1295
     }
   ],
-  "count": 836
+  "count": 846
 }

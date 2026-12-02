@@ -1,0 +1,73 @@
+infinite-patch 1
+# Cassette Azimuth Wow FX
+node 1 Notes Note Sequencer
+  id notes
+  pos 0 1024
+  f rateBeats 0.5
+  i steps 16
+  i note0 48
+  i note1 51
+  i note2 55
+  i note3 58
+  i note4 60
+  i note5 58
+  i note6 55
+  i note7 51
+  i note8 48
+  i note9 55
+  i note10 58
+  i note11 63
+  i note12 58
+  i note13 55
+  i note14 51
+  i note15 48
+  b en0 1
+  b en1 1
+  b en2 1
+  b en3 1
+  b en4 1
+  b en5 1
+  b en6 1
+  b en7 1
+  b en8 1
+  b en9 1
+  b en10 1
+  b en11 1
+  b en12 1
+  b en13 1
+  b en14 1
+  b en15 1
+end
+node 2 Audio Analog
+  id src
+  pos 340 1024
+end
+node 3 AudioEffects Field Effect
+  id fx
+  pos 680 1024
+  s code # Cassette Azimuth Wow FX (Field Effect)\nparam float wowHz = 0.65 [0.1, 2.5];\nparam float flutterHz = 6.4 [2.0, 14.0];\nparam float skew = 0.55 [0.0, 1.0];\nparam float oxide = 1.45 [0.8, 3.0];\n\nstate float pWow = 0; state float pFlut = 0;\nstate float ap1 = 0; state float ap2 = 0;\nstate float lp = 0; state float bump = 0;\n\npWow = (pWow + wowHz / sr) % 1.0;\npFlut = (pFlut + flutterHz / sr) % 1.0;\n\nmod = 0.7 * sin(6.2831853 * pWow) + 0.3 * sin(6.2831853 * pFlut);\nk = clamp(0.38 + 0.42 * skew * mod, -0.88, 0.88);\n\nsat = (in * oxide) / (1.0 + abs(in * oxide * 0.7));\ny1 = -k * sat + ap1; ap1 = sat + k * y1;\ny2 = -k * y1 + ap2; ap2 = y1 + k * y2;\n\n# Head-bump low-shelf & high-frequency oxide rolloff\nbump = bump + 0.015 * (y2 - bump);\nlp = lp + 0.28 * ((y2 + bump * 0.22) - lp);\nout = clamp(lp * 0.72, -0.90, 0.90);\n
+end
+node 4 Utility Audio Out
+  id speakers
+  pos 1040 1024
+end
+node 5 Source Shape
+  id pic
+  pos 0 162
+  c fillColor 0.24 0.30 0.36
+  f size 0.24
+end
+node 6 Utility Output
+  id out
+  pos 460 0
+end
+node 7 Compositing Comment
+  pos 0 722
+  s text Cassette Azimuth Wow FX. Analog cassette-deck azimuth phase dispersion with dual-capstan wow and flutter modulation, oxide saturation, and warm head-bump.
+  f width 340
+  f height 120
+end
+note src 0 notes
+aud fx 0 src
+aud speakers 0 fx
+cable out 0 pic

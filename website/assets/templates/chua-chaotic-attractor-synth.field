@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Chua Chaotic Attractor Synth",
+    "author": "Infinite",
+    "description": "Cross-coupled nonlinear FM/PM oscillator with soft-clipped feedback self-modulation, sub-harmonic anchor, and resonant lowpass damping.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Chua Chaotic Attractor Synth (Field Synth)\nparam float chaos = 1.85 [0.2, 3.8];\nparam float ratio = 1.5 [0.5, 4.0];\nparam float dampHz = 2600.0 [400.0, 6800.0];\nparam float drive = 1.4 [0.8, 2.6];\n\nstate float pCar = 0; state float pMod = 0; state float pSub = 0;\nstate float fb = 0; state float lp = 0; state float env = 0;\n\nf0 = clamp(freq, 45.0, 2000.0);\npCar = (pCar + f0 / sr) % 1.0;\npMod = (pMod + min(f0 * ratio, sr * 0.42) / sr) % 1.0;\npSub = (pSub + (f0 * 0.5) / sr) % 1.0;\n\nenv = if(gate > 0.5, env + (1.0 - env) * 0.006, env * 0.9986);\n\nmodSig = sin(6.2831853 * pMod + fb * chaos * 0.45);\ncarSig = sin(6.2831853 * pCar + modSig * chaos * 0.55);\nfb = carSig / (1.0 + abs(carSig));\n\nraw = (carSig * 0.65 + sin(6.2831853 * pSub) * 0.30) * env * drive;\ng = clamp(6.2831853 * dampHz / sr, 0.02, 0.85);\nlp = lp + g * (raw - lp);\nout = (lp / (1.0 + abs(lp * 0.75))) * 0.70;\n",
+    "params": {
+      "chaos": 1.85,
+      "ratio": 1.5,
+      "dampHz": 2600.0,
+      "drive": 1.4
+    }
+  }
+}

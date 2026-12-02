@@ -5205,7 +5205,73 @@
         "Field Effect",
         "Audio Out"
       ]
+    },
+    {
+      "id": "serge-wave-multiplier-synth",
+      "name": "Serge Wave Multiplier Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "West-Coast Serge VCM-inspired nonlinear oscillator combining a pure sine core, odd/even harmonic wavefolding, full-wave rectification, and slow LFO timbre sweep.",
+      "price": 0,
+      "preview": "assets/templates/serge-wave-multiplier-synth.webp",
+      "file": "assets/templates/serge-wave-multiplier-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "chua-chaotic-attractor-synth",
+      "name": "Chua Chaotic Attractor Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Cross-coupled nonlinear FM/PM oscillator with soft-clipped feedback self-modulation, sub-harmonic anchor, and resonant lowpass damping.",
+      "price": 0,
+      "preview": "assets/templates/chua-chaotic-attractor-synth.webp",
+      "file": "assets/templates/chua-chaotic-attractor-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "cassette-azimuth-wow-fx",
+      "name": "Cassette Azimuth Wow FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Analog cassette-deck azimuth phase dispersion with dual-capstan wow and flutter modulation, oxide saturation, and warm head-bump.",
+      "price": 0,
+      "preview": "assets/templates/cassette-azimuth-wow-fx.webp",
+      "file": "assets/templates/cassette-azimuth-wow-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "schroeder-allpass-diffusion-fx",
+      "name": "Schroeder Allpass Diffusion FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Four-stage cascaded allpass dispersion network with damped high-frequency air absorption and shimmering feedback tail.",
+      "price": 0,
+      "preview": "assets/templates/schroeder-allpass-diffusion-fx.webp",
+      "file": "assets/templates/schroeder-allpass-diffusion-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
     }
   ],
-  "count": 317
+  "count": 321
 }
