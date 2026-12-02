@@ -6618,8 +6618,8 @@ namespace
       const bool overUi = navBall >= 0 || onNav;
       const bool toolHover = hovered && !overUi;
       const bool posing = (sAim.on && AimStep(dl, scene, mouse, hovered)) ||
-                          sOp.mode == 0 && ((sOverlays && DrawPose(dl, scene, mouse, toolHover)) || DrawSculpt(dl, scene, mouse, toolHover) ||
-                                            DrawEdit(dl, scene, mouse, toolHover));
+                          (sOp.mode == 0 && ((sOverlays && DrawPose(dl, scene, mouse, toolHover)) || DrawSculpt(dl, scene, mouse, toolHover) ||
+                                             DrawEdit(dl, scene, mouse, toolHover)));
       gView3DClaimedKeys = hovered || sOp.mode != 0 || sPose.turning || sPose.stroking || sSculpt.stroking || sSculpt.adjust != 0 || sEdit.op != 0 || sEdit.pressed;
       if (MenuParts::RightPressed())
          sRightOk = sOp.mode == 0 && !posing;
