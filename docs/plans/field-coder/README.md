@@ -230,9 +230,10 @@ Generated `field_coder_data_v3.tar.gz` (`tools/field-coder/dataset_v3_gen.py`): 
 | Local 1.5B v2 (+ C4 context) | dev (39) | 9 / 39 (23.1 %) | 51.3 % | 5.85 s | 5/8 · 0/8 · 4/8 · 0/15 |
 | **Local 1.5B v3 (+ C4 context + health warnings)** | **dev (39)** | **17 / 39 (43.6 %)** | **69.2 %** | **4.93 s** | 5/8 · 2/8 · 2/8 · **8/15** |
 | **Local 3B v3 SFT-only (+ C4 context + health warnings)** | **dev (39)** | **20 / 39 (51.3 %)** | **76.9 %** | 17.84 s | **7/8** · 1/8 · 2/8 · **10/15** |
+| **Local 3B v3.1 (+ targeted `visual` v3.1 adapter)** | **dev (39)** | **22 / 39 (56.4 %)** | **82.0 %** | 16.46 s | 6/8 · **4/8** · 2/8 · **10/15** |
 | **Local 1.5B v3 (+ C4 context + health warnings)** | **test (81)** | **17 / 81 (21.0 %)** | **66.7 %** | **5.38 s** | 5/17 · 1/17 · 2/17 · 9/30 |
 
-- **Result:** 1.5B v3 nearly doubled dev pass@1 (+20.5 pp, cutting gap to Haiku from 53.8 pp to 33.3 pp) and matched Haiku on `graph` (8/15 = 53.3%). **3B v3 SFT-only** pushed dev pass@1 to **20/39 (51.3%)** (gap to Haiku cut to 25.6 pp, peak RSS 1,159 MB), **beating Haiku on `graph` (10/15 = 66.7% vs 8/15)** and reaching **7/8 (87.5%) on `sound`** — even without 3B DPO (which hit Colab's 12h limit at step 2400/3315). Remaining gap is visual/3D semantic brief adherence (hue/motion/coverage targets) and 3B latency on M2 8 GB (17.8 s median).
+- **Result:** 1.5B v3 nearly doubled dev pass@1 (+20.5 pp) and matched Haiku on `graph` (8/15 = 53.3%). **3B v3.1** (adding 168 hue/layout/motion-verified `visual` pairs trained in 12 min on L4) pushed dev pass@1 to **22/39 (56.4%)** and compile rate to **82.0%** (gap to Haiku cut from **53.8 pp → 20.5 pp**), jumping `visual` **1/8 → 4/8 (50.0%)** while **beating Haiku on `graph` (10/15 = 66.7% vs 8/15)**. (`3B 3d` hit CUDA OOM at `bs=6` on L4 and wasn't retrained yet; re-running `3B 3d` with `--batch-size 2` is a ~10-min follow-up.)
 
 ## 11. Critique
 
