@@ -311,8 +311,15 @@ def _extract_json_payload(text: str) -> Optional[str]:
 
 
 def sanitize_output(raw_text: str, domain: str = "field-pixel") -> str:
-    """Strip thinking tags and markdown code fences to isolate clean target output."""
+    """Strip thinking tags, chat stop tokens, and markdown code fences to isolate clean target output."""
     text = strip_thinking(raw_text)
+    if not text:
+        return ""
+    for tok in ("<|im_end|>", "<|im_start|>", "<|endoftext|>"):
+        pos = text.find(tok)
+        if pos != -1:
+            text = text[:pos]
+    text = text.strip()
     if not text:
         return ""
 
@@ -411,6 +418,27 @@ def compute_system_prefix_tokens(tokenizer: Any, system_prompt: str) -> List[int
 
 # ---- Oracle Integration & Repair Formatting -------------------------------------------------------
 
+HEALTH_WARNING_CODES = frozenset({"W_BLACK_FRAME", "W_CLIPPING", "W_SILENT"})
+
+
+def _extract_health_warnings(ver: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Return generic Infinite engine health warnings (W_BLACK_FRAME, W_CLIPPING, W_SILENT)."""
+    out: List[Dict[str, Any]] = []
+    for w in ver.get("warnings") or []:
+        if isinstance(w, dict):
+            code = str(w.get("code", ""))
+            if code in HEALTH_WARNING_CODES:
+                out.append({
+                    "code": code,
+                    "message": str(w.get("message", code)),
+                })
+        elif isinstance(w, str):
+            code = w.split(":", 1)[0].strip()
+            if code in HEALTH_WARNING_CODES:
+                out.append({"code": code, "message": w})
+    return out
+
+
 def _normalize_oracle_result(res: Any) -> Dict[str, Any]:
     if not isinstance(res, dict):
         return {
@@ -418,6 +446,7 @@ def _normalize_oracle_result(res: Any) -> Dict[str, Any]:
             "compiled": bool(res),
             "oracle_ok": bool(res),
             "errors": [] if res else [{"code": "E_ORACLE", "message": "Verification failed"}],
+            "warnings": [],
             "raw": res,
         }
     compiled = bool(res.get("compiled", res.get("compile_ok", res.get("ok", False))))
@@ -449,6 +478,7 @@ def _normalize_oracle_result(res: Any) -> Dict[str, Any]:
         "compiled": compiled,
         "oracle_ok": oracle_ok,
         "errors": norm_errors,
+        "warnings": list(res.get("warnings") or []),
         "render_stats": {
             "frame_stats": res.get("frame_stats", []),
             "audio_summary": res.get("audio_summary"),
@@ -529,18 +559,44 @@ def verify_artifact(
     return _normalize_oracle_result(raw)
 
 
-def format_repair_prompt(domain: str, prev_output: str, errors: List[Dict[str, Any]]) -> str:
-    """Format exact Infinite compiler diagnostics (plus grammar hints) for a targeted repair turn."""
+def _format_health_warnings_block(health_warnings: List[Dict[str, Any]]) -> str:
+    if not health_warnings:
+        return ""
+    lines = ["Engine health warnings (fix these):"]
+    for w in health_warnings:
+        code = w.get("code", "")
+        msg = w.get("message", code)
+        if code == "W_BLACK_FRAME":
+            lines.append(f"- {code}: {msg} (ensure non-zero visible color/brightness and valid output wiring)")
+        elif code == "W_CLIPPING":
+            lines.append(f"- {code}: {msg} (lower output gain or wrap with `tanh(...)` so peak stays below 0 dBFS)")
+        elif code == "W_SILENT":
+            lines.append(f"- {code}: {msg} (ensure non-zero audible output signal above -70 LUFS)")
+        else:
+            lines.append(f"- {code}: {msg}")
+    return "\n".join(lines)
+
+
+def format_repair_prompt(
+    domain: str,
+    prev_output: str,
+    errors: List[Dict[str, Any]],
+    health_warnings: Optional[List[Dict[str, Any]]] = None,
+) -> str:
+    """Format exact Infinite compiler diagnostics (plus grammar hints and health warnings) for a targeted repair turn."""
+    warn_block = _format_health_warnings_block(health_warnings or [])
     try:
         grammar = importlib.import_module("grammar")
         if hasattr(grammar, "enrich_repair_prompt"):
-            return str(grammar.enrich_repair_prompt(domain, prev_output, errors))
+            base = str(grammar.enrich_repair_prompt(domain, prev_output, errors))
+            return f"{base}\n\n{warn_block}" if warn_block else base
     except Exception:
         pass
     err_json = json.dumps(errors, indent=2, ensure_ascii=False)
+    extra = f"\n\n{warn_block}" if warn_block else ""
     return (
         f"Your previous `{domain}` output failed verification with these exact compiler/oracle errors:\n"
-        f"{err_json}\n\n"
+        f"{err_json}{extra}\n\n"
         f"Previous output:\n```\n{prev_output}\n```\n\n"
         f"Fix every error above and output ONLY the corrected `{domain}` code/payload with no explanation."
     )
@@ -653,6 +709,14 @@ class FieldCoderEngine:
         if adapter_path:
             kwargs["adapter_path"] = adapter_path
         self._model, self._tokenizer = self._mlx_load(model_id, **kwargs)
+        # mlx_lm 0.29 may omit Qwen's <|im_end|> (151645) from eos_token_ids, causing generation to run to max_tokens.
+        if hasattr(self._tokenizer, "add_eos_token"):
+            for stop_tok in (getattr(self._tokenizer, "eos_token_id", None), "<|im_end|>"):
+                if stop_tok is not None:
+                    try:
+                        self._tokenizer.add_eos_token(str(stop_tok))
+                    except Exception:
+                        pass
         self.model_id = model_id
         self.adapter_path = adapter_path
 
@@ -921,6 +985,7 @@ class FieldCoderEngine:
         gym_tune: bool = False,
         budget_ms: Optional[float] = None,
         fast_check: bool = False,
+        task_context: bool = True,
     ) -> GenerationResult:
         oracles = _load_oracles_mod()
         token = oracles.FAST_CHECK.set(True) if (fast_check and oracles is not None) else None
@@ -929,7 +994,7 @@ class FieldCoderEngine:
                 domain, user_prompt, context, max_tokens, temp, top_p, max_repairs, verify,
                 want_render, want_audio, predicates, start_patch, use_rag_docs,
                 prompt_domain_override, bin_path, best_of, creative_plan, telemetry_refine,
-                schema_project, gym_tune, budget_ms,
+                schema_project, gym_tune, budget_ms, task_context,
             )
         finally:
             if token is not None:
@@ -958,6 +1023,7 @@ class FieldCoderEngine:
         schema_project: bool = False,
         gym_tune: bool = False,
         budget_ms: Optional[float] = None,
+        task_context: bool = True,
     ) -> GenerationResult:
         """Generate target code/patch/propose calls with optional schema projection, best-of-N, Gym Loop 1, and closed-loop repair."""
         t0 = time.perf_counter()
@@ -985,6 +1051,18 @@ class FieldCoderEngine:
             and domain not in ("fix", "iterate", "propose")
         ):
             effective_prompt_override = "unified"
+
+        if task_context:
+            # C4 (docs/plans/ai-engine): the node map for the types the ask names, the current patch's nodes and
+            # one worked answer for the kind, as the C1 bench gives a hosted model.
+            try:
+                import context as _task_ctx
+
+                more = _task_ctx.for_task(domain, user_prompt, start_patch)
+            except Exception:
+                more = ""
+            if more:
+                effective_prompt = f"{effective_prompt}\n\n{more}"
 
         messages = build_messages(
             domain,
@@ -1095,25 +1173,29 @@ class FieldCoderEngine:
             else:
                 _, raw_out, clean_out, ver = best_cand
 
-        best_rank = (1 if ver["ok"] else 0, 1 if ver["compiled"] else 0, -len(ver["errors"]))
+        health_warnings = _extract_health_warnings(ver)
+        best_rank = (1 if ver["ok"] else 0, 1 if ver["compiled"] else 0, -len(health_warnings), -len(ver["errors"]))
         best_state = (raw_out, clean_out, ver)
 
-        while not ver["ok"] and repairs < max_repairs and not over_budget():
+        while (not ver["ok"] or health_warnings) and repairs < max_repairs and not over_budget():
             repairs += 1
-            if ver["compiled"] and not ver["oracle_ok"] and (want_render or want_audio):
-                repair_user = format_repair_prompt(domain, clean_out, ver["errors"])
+            if ver["compiled"] and (not ver["oracle_ok"] or health_warnings) and (want_render or want_audio):
+                repair_user = format_repair_prompt(domain, clean_out, ver["errors"], health_warnings=health_warnings)
                 try:
                     oracles = _load_oracles_mod()
                     gym = importlib.import_module("gym")
                     if oracles and hasattr(oracles, "compute_perceptual_reward") and hasattr(gym, "format_telemetry_critique"):
                         dom_key = resolve_prompt_domain(domain)
-                        rep_for_score = {"compiled": True, "oracle_ok": False, **ver.get("render_stats", {})}
+                        rep_for_score = {"compiled": True, "oracle_ok": bool(ver["oracle_ok"]), **ver.get("render_stats", {})}
                         graded = oracles.compute_perceptual_reward(rep_for_score, domain=dom_key, code=clean_out)
                         repair_user = gym.format_telemetry_critique(domain, clean_out, rep_for_score, graded)
+                        warn_block = _format_health_warnings_block(health_warnings)
+                        if warn_block:
+                            repair_user = f"{repair_user}\n\n{warn_block}"
                 except Exception:
                     pass
             else:
-                repair_user = format_repair_prompt(domain, clean_out, ver["errors"])
+                repair_user = format_repair_prompt(domain, clean_out, ver["errors"], health_warnings=health_warnings)
             messages = messages + [
                 {"role": "assistant", "content": clean_out},
                 {"role": "user", "content": repair_user},
@@ -1148,7 +1230,8 @@ class FieldCoderEngine:
                 verify_ms += (time.perf_counter() - gt_t0) * 1000.0
                 if tuned_hit is not None:
                     clean_out, ver = tuned_hit
-            cand_rank = (1 if ver["ok"] else 0, 1 if ver["compiled"] else 0, -len(ver["errors"]))
+            health_warnings = _extract_health_warnings(ver)
+            cand_rank = (1 if ver["ok"] else 0, 1 if ver["compiled"] else 0, -len(health_warnings), -len(ver["errors"]))
             if cand_rank > best_rank:
                 best_rank = cand_rank
                 best_state = (raw_out, clean_out, ver)

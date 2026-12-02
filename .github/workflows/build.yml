@@ -670,6 +670,18 @@ jobs:
         run: |
           xvfb-run -a scripts/headless_smoke.sh build-linux/Infinite
 
+      # AI-engine benchmark (docs/plans/ai-engine, C3), fully headless: edit calls run through the app itself
+      # (Infinite --edit), never the Python stand-in. Reference answers must all pass; the stored Haiku answers
+      # are regraded with no model calls and must keep the C2 score (28 / 39).
+      - name: AI-engine bench, headless (Xvfb)
+        if: matrix.compiler == 'clang'
+        env:
+          INFINITE_BIN: build-linux/Infinite
+        run: |
+          sudo apt-get install -y --no-install-recommends python3-pil python3-numpy
+          xvfb-run -a python3 tools/ai-engine/c1_bench.py --arm reference --engine app --min-pass 39 --out /tmp/c1-ref.json
+          xvfb-run -a python3 tools/ai-engine/c1_bench.py --replay c1-haiku-dev.json --engine app --min-pass 28 --out /tmp/c1-replay.json
+
       # Finder quality gate (tests/chat). The min-hits are the 2026-11-05 scores in src/core/chat/FindEval.cpp:
       # a drop below them fails the job. find_holdout is never tuned on.
       - name: Chat finder evals (tests/chat)

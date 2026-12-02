@@ -123,6 +123,7 @@ namespace app
             spawned->uid = rec.uid;
             NoteNodeUidChanged(mintedUid, spawned);
          }
+         spawned->patchId = rec.id;
          spawned->showParams = rec.showParams;
          spawned->node->bypassed = rec.bypassed;
          spawned->showMiniViewport = rec.showMiniViewport;

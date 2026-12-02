@@ -366,7 +366,14 @@
   "panels/ModMatrixPanel.cpp:Close Mod Matrix": "panel modmatrix close",
   "panels/ModMatrixPanel.cpp:Dock Position": "panel modmatrix right|left|top|bottom",
   "panels/PerfPanel.cpp:Close Performance": "panel perf close",
-  "panels/PerfPanel.cpp:Colour Tint": "perf set <control> color=<rgb number>"
+  "panels/PerfPanel.cpp:Colour Tint": "perf set <control> color=<rgb number>",
+  "frame/StagePopupsA.cpp:2D View": "view2d-add <node>",
+  "frame/StagePopupsA.cpp:Session": "node <node> session",
+  "frame/StagePopupsA.cpp:Timeline": "node <node> timeline",
+  "panels/ArrangePanel.cpp:Group This Track": "timeline group join <track> <group>",
+  "panels/ArrangePanel.cpp:Stop Track": "session stop <track>",
+  "panels/ArrangePanel.cpp:Source": "timeline clip set <id> node=<n> output=",
+  "panels/ArrangeSessionGrid.cpp:Rename": "session sceneset <row> name="
  },
  "skip": {
   "frame/StagePopupsA.cpp:Reference in chat": "puts the node in the chat box as an @ reference; an agent already names nodes with @",
@@ -457,6 +464,11 @@
   "panels/SettingsWindow.cpp:Loop": "plugin mode only, where the Terminal is hidden; picks whether the DAW or Infinite owns tempo, playhead and loop",
   "panels/ArrangePanel.cpp:Blade": "a mouse tool mode (the B key picks it), not a command: it changes how the next drag cuts",
   "panels/View2DInternal.h:Add font...": "opens the operating system file dialog to pick a font file; a file chooser is for a person",
-  "panels/PianoRollPanel.cpp:Blade": "mouse tool mode; verbs name notes by id"
+  "panels/PianoRollPanel.cpp:Blade": "mouse tool mode; verbs name notes by id",
+  "frame/StagePopupsA.cpp:3D View": "composes a node into the 3D View panel's scene; no terminal verb yet (open item after v1)",
+  "frame/StagePopupsA.cpp:Add to": "submenu heading; its items (2D View, 3D View, Session, Timeline) are mapped one by one",
+  "frame/StagePopupsA.cpp:View": "submenu heading; its items (Show params, Show viewport, Open in ...) are mapped one by one",
+  "panels/PerfPanel.cpp:MIDI": "submenu heading; MIDI learn waits for a person, Clear MIDI Binding is `perf unmidi`",
+  "panels/TerminalPanel.cpp:Fullscreen": "window placement of a panel, a choice about the person's screen"
  }
 }

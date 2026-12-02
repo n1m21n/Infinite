@@ -21,8 +21,14 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 FAST_CHECK: "contextvars.ContextVar[bool]" = contextvars.ContextVar("fc_fast_check", default=False)
 FAST_FRAME_TIMES = "0.2"
 
-DEFAULT_BIN = "/Users/namansoni/Infinite/repo/build-dev/Infinite.app/Contents/MacOS/Infinite"
 REPO_ROOT = Path(__file__).resolve().parents[2]
+_CANDIDATE_BINS = (
+    os.environ.get("INFINITE_BIN", ""),
+    str(REPO_ROOT / "build-dev" / "Infinite.app" / "Contents" / "MacOS" / "Infinite"),
+    str(REPO_ROOT / "build" / "Infinite.app" / "Contents" / "MacOS" / "Infinite"),
+    "/Users/namansoni/Infinite/repo/build-dev/Infinite.app/Contents/MacOS/Infinite",
+)
+DEFAULT_BIN = next((p for p in _CANDIDATE_BINS if p and os.path.exists(p)), _CANDIDATE_BINS[-1])
 DESCRIBE_JSON = REPO_ROOT / "build" / "field-coder" / "describe.json"
 
 KIND_META: Dict[str, Dict[str, str]] = {
@@ -61,6 +67,11 @@ def _load_schema() -> Dict[str, Dict[str, Any]]:
         return _SCHEMA_CACHE
     schema: Dict[str, Dict[str, Any]] = {}
     lower_map: Dict[str, str] = {}
+    if not DESCRIBE_JSON.exists() and os.path.exists(DEFAULT_BIN):
+        # The node registry lives under build/, which a disk clean removes: ask the app again (~70 s) instead of
+        # grading every `add` call as an unknown node.
+        DESCRIBE_JSON.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run([DEFAULT_BIN, "--describe", "--json", str(DESCRIBE_JSON)], capture_output=True, timeout=300)
     if DESCRIBE_JSON.exists():
         try:
             data = json.loads(DESCRIBE_JSON.read_text(encoding="utf-8"))
@@ -773,6 +784,7 @@ def verify_patch(
                 [bin_path, "--audio-summary", str(patch_path), str(audio_json), "--duration", str(audio_duration), "--isolated"]
             )
             rep_a = _last_json_line(out_a)
+            warnings.extend(rep_a.get("warnings", []))
             if rc_a == 0 and rep_a.get("ok", False):
                 audio_summary = rep_a.get("audio_summary")
                 if audio_summary is None and audio_json.exists():
@@ -1024,6 +1036,15 @@ def _resolve_node(parsed: Dict[str, Any], ref: Any, results: List[Dict[str, Any]
     raise ValueError(f"Unknown node reference {ref!r}")
 
 
+def _target(params: Dict[str, Any], *first: str) -> Any:
+    """The node a call acts on, under any of the spellings the app accepts (ai-engine C2): `node` is the taught
+    name; `index`, `id` and `dst` are aliases, as in Rpc.cpp agentargs::Canon."""
+    for k in (*first, "node", "index", "id", "dst"):
+        if params.get(k) is not None:
+            return params[k]
+    return None
+
+
 def _node_token(node: Dict[str, Any]) -> str:
     return node["id"] if node.get("id") else str(node["index"])
 
@@ -1107,6 +1128,18 @@ def apply_propose_calls(
             if not raw_type:
                 raise ValueError("add requires params.type or params.typeName")
             type_name = raw_type if raw_type in schema else _SCHEMA_LOWER.get(raw_type.lower(), raw_type)
+            if type_name not in schema:
+                # The app's loose match (Rpc.cpp agentargs::ResolveType): case, spaces, `_` and `-` ignored.
+                sq = re.sub(r"[\s_-]", "", raw_type.lower())
+                type_name = next((t for t in schema if re.sub(r"[\s_-]", "", t.lower()) == sq), type_name)
+            if type_name not in schema and " " in raw_type.strip():
+                # Accept "<Category> <type>" (as printed in the node map), e.g. "AudioEffects Delay".
+                parts = raw_type.strip().split(None, 1)
+                cand_cat, cand_type = parts[0], parts[1]
+                sq = re.sub(r"[\s_-]", "", cand_type.lower())
+                hit = next((t for t in schema if re.sub(r"[\s_-]", "", t.lower()) == sq), None)
+                if hit and schema[hit].get("category", "").lower() == cand_cat.lower():
+                    type_name = hit
             cat = params.get("category") or schema.get(type_name, {}).get("category", "")
             if not cat:
                 raise ValueError(f"Unknown category for node type {raw_type!r}")
@@ -1130,7 +1163,7 @@ def apply_propose_calls(
             results.append({"index": next_idx, "id": nid or str(next_idx)})
 
         elif method in ("remove", "delete_node"):
-            target = _resolve_node(parsed, params.get("node", params.get("index")), results)
+            target = _resolve_node(parsed, _target(params), results)
             parsed["nodes"] = [n for n in parsed["nodes"] if n["index"] != target["index"]]
             parsed["wires"] = [
                 w for w in parsed["wires"]
@@ -1170,10 +1203,13 @@ def apply_propose_calls(
             results.append({"disconnected": True})
 
         elif method in ("set", "set_param"):
-            node = _resolve_node(parsed, params.get("node", params.get("index")), results)
+            node = _resolve_node(parsed, _target(params), results)
             key = str(params.get("key", params.get("name", "")))
             val = params.get("value")
-            tag = _infer_param_tag(node, key, val, params.get("tag"), schema)
+            explicit = params.get("tag")
+            if len(key) > 2 and key[1] == " " and key[0] in "fibcs":  # "f size": the .inf tag written in front
+                explicit, key = explicit or key[0], key[2:]
+            tag = _infer_param_tag(node, key, val, explicit, schema)
             if tag == "b" and isinstance(val, bool):
                 val_str = "1" if val else "0"
             elif tag == "s":
@@ -1196,8 +1232,8 @@ def apply_propose_calls(
             results.append({"index": node["index"], "key": key})
 
         elif method in ("mod", "bind_mod"):
-            dst = _resolve_node(parsed, params.get("dst", params.get("dstIndex")), results)
-            src = _resolve_node(parsed, params.get("src", params.get("srcIndex")), results)
+            dst = _resolve_node(parsed, _target(params, "dst", "dstIndex"), results)
+            src = _resolve_node(parsed, params.get("src", params.get("srcIndex", params.get("source"))), results)
             key = str(params.get("key", params.get("param", params.get("paramName", ""))))
             entry = {
                 "dst": _node_token(dst),
@@ -1215,7 +1251,7 @@ def apply_propose_calls(
             results.append({"mod": True})
 
         elif method in ("mod_clear", "unbind_mod"):
-            dst = _resolve_node(parsed, params.get("dst", params.get("dstIndex")), results)
+            dst = _resolve_node(parsed, _target(params, "dst", "dstIndex"), results)
             key = str(params.get("key", params.get("param", "")))
             parsed["mods"] = [
                 m for m in parsed["mods"] if not (_matches_node(m["dst"], dst) and m["key"] == key)
@@ -1223,7 +1259,7 @@ def apply_propose_calls(
             results.append({"mod_cleared": True})
 
         elif method in ("expr", "set_expr"):
-            dst = _resolve_node(parsed, params.get("dst", params.get("node", params.get("index"))), results)
+            dst = _resolve_node(parsed, _target(params), results)
             key = str(params.get("key", params.get("param", "")))
             expr_txt = str(params.get("expr", params.get("text", params.get("expression", "")))).lstrip("=")
             parsed["exprs"] = [
@@ -1234,8 +1270,8 @@ def apply_propose_calls(
             results.append({"expr": True})
 
         elif method in ("bypass", "set_bypass"):
-            node = _resolve_node(parsed, params.get("node", params.get("index")), results)
-            bp = bool(params.get("bypass", params.get("value", True)))
+            node = _resolve_node(parsed, _target(params), results)
+            bp = bool(params.get("bypassed", params.get("on", params.get("bypass", params.get("value", True)))))
             if parsed.get("rev") is None:
                 parsed["rev"] = 2
             node["flags"] = "0 1 0 0" if bp else "0 0 0 0"
@@ -1245,6 +1281,41 @@ def apply_propose_calls(
             raise ValueError(f"Unsupported propose method {method!r}")
 
     return serialize_patch(parsed)
+
+
+# "python" applies propose calls with apply_propose_calls above; "app" sends them to the app itself
+# (Infinite --edit, docs/headless/GUIDE.md), so the grade covers the same code the open window runs.
+PROPOSE_ENGINE = os.environ.get("INFINITE_PROPOSE_ENGINE", "python")
+
+
+def apply_propose_calls_app(
+    start_patch: str,
+    calls: Union[str, List[Dict[str, Any]], Dict[str, Any]],
+    bin_path: str = DEFAULT_BIN,
+) -> str:
+    """Apply `propose` calls with the app's own RPC (Infinite --edit); raise with the app's error on failure."""
+    if not isinstance(calls, str):
+        calls = json.dumps(calls)
+    json.loads(calls)  # not JSON at all: fail here, the same way the Python path does
+    with tempfile.TemporaryDirectory(prefix="edit_") as d:
+        src, cj, out = os.path.join(d, "in.inf"), os.path.join(d, "calls.json"), os.path.join(d, "out.inf")
+        with open(src, "w", encoding="utf-8") as f:
+            f.write(start_patch)
+        with open(cj, "w", encoding="utf-8") as f:
+            f.write(calls)
+        _, stdout, stderr = _run_cmd([bin_path, "--edit", src, cj, out, "--lenient"])
+        rep = _last_json_line(stdout)
+        if not rep.get("ok") or not os.path.exists(out):
+            errs = rep.get("errors") or [{"message": (stderr or stdout or "no status")[-300:]}]
+            raise ValueError("; ".join(str(e.get("message", "")) for e in errs[:3]))
+        with open(out, encoding="utf-8") as f:
+            return f.read()
+
+
+def apply_propose(start_patch, calls, bin_path: str = DEFAULT_BIN) -> str:
+    if PROPOSE_ENGINE == "app":
+        return apply_propose_calls_app(start_patch, calls, bin_path)
+    return apply_propose_calls(start_patch, calls)
 
 
 def verify_propose(
@@ -1257,7 +1328,7 @@ def verify_propose(
 ) -> Dict[str, Any]:
     """Apply `propose` JSON calls to `start_patch` and verify the resulting `.inf` patch."""
     try:
-        patched_text = apply_propose_calls(start_patch, calls)
+        patched_text = apply_propose(start_patch, calls, bin_path)
     except Exception as exc:
         return {
             "ok": False,

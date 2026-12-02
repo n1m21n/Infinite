@@ -648,6 +648,28 @@ python3 "$ROOT/tools/determinism-check.py" "$PATCH" --binary "$BIN" --times 0,1 
 # D19: every clickable action has a terminal verb, or a stated reason not to.
 python3 "$ROOT/tools/terminal/parity.py" --summary >/dev/null; check "terminal parity" $?
 
+# C3: --edit runs agent calls (the C2 verbs) on a patch with no window and writes the result; a failing call writes nothing.
+printf '[{"method":"add","params":{"type":"lfo","id":"m"}},{"method":"set","params":{"node":"m","key":"rateHz","value":2}}]' > "$OUT/calls.json"
+r=$("$BIN" --edit "$PATCH" "$OUT/calls.json" "$OUT/edited.inf" --lenient); rc=$?
+check "edit exit 0" $rc
+[ "$(echo "$r" | json "d['ok'] and len(d['results'])==2 and 'check' in d")" = "True" ]; check "edit reports each call and a check" $?
+"$BIN" --validate "$OUT/edited.inf" --lenient >/dev/null 2>&1; check "edited patch validates" $?
+[ "$(grep -c '^node' "$OUT/edited.inf")" -gt "$(grep -c '^node' "$PATCH")" ]; check "edited patch has the added node" $?
+printf '[{"method":"add","params":{"type":"no such node"}}]' > "$OUT/editbad.json"
+r=$("$BIN" --edit "$PATCH" "$OUT/editbad.json" "$OUT/editbad.inf" --lenient); rc=$?
+[ "$rc" = 3 ] && [ "$(echo "$r" | json "d['errors'][0]['code']")" = "E_EDIT" ] && [ ! -e "$OUT/editbad.inf" ]; check "edit: a bad call exits 3 with E_EDIT and writes nothing" $?
+printf 'infinite-patch 1\n' > "$OUT/empty.inf"
+printf '[{"method":"add","params":{"type":"LFO","id":"lfo"}},{"method":"add","params":{"type":"Oscillator","id":"osc"}},{"method":"add","params":{"type":"Audio Out","id":"aout"}},{"method":"connect","params":{"src":"osc","dst":"aout","slot":0}},{"method":"disconnect","params":{"dst":"aout","slot":0}},{"method":"connect","params":{"src":"osc","dst":"aout","slot":0}},{"method":"mod","params":{"src":"lfo","dst":"osc","key":"frequency","depth":0.2}},{"method":"expr","params":{"node":"osc","key":"volume","expr":"0.3+0.1*sin(t)"}}]' > "$OUT/editfromempty.json"
+r=$("$BIN" --edit "$OUT/empty.inf" "$OUT/editfromempty.json" "$OUT/fromempty.inf"); rc=$?
+[ "$rc" = 0 ] && [ "$(echo "$r" | json "d['ok']")" = "True" ]; check "edit: build from empty patch with same-batch disconnect, mod and expr" $?
+printf '[{"method":"add","params":{"type":"Sphere","id":"sph"}},{"method":"add","params":{"type":"Render 3D","id":"r3d"}},{"method":"add","params":{"type":"Output","id":"out"}},{"method":"connect","params":{"src":"sph","dst":"r3d","slot":0}},{"method":"connect","params":{"src":"r3d","dst":"out","slot":0}},{"method":"place","params":{"node":"sph","at":[0.4,0.1,0]}},{"method":"camera","params":{"distance":4}},{"method":"light","params":{"color":[1,0.8,0.6],"intensity":2}},{"method":"look","params":{"node":"sph"}}]' > "$OUT/edit3d.json"
+r=$("$BIN" --edit "$OUT/empty.inf" "$OUT/edit3d.json" "$OUT/fromempty3d.inf"); rc=$?
+[ "$rc" = 0 ] && [ "$(echo "$r" | json "d['ok']")" = "True" ]; check "edit: 3D place/camera/light keeps outer batch ids for later calls" $?
+printf 'infinite-patch 1\nnode 1 Source Shape\n  id shp\nend\nnode 2 Utility Output\n  id out\nend\ncable out 0 shp\n' > "$OUT/withid.inf"
+printf '[{"method":"disconnect","params":{"dst":"out","slot":0}}]' > "$OUT/editid.json"
+r=$("$BIN" --edit "$OUT/withid.inf" "$OUT/editid.json" "$OUT/withid_out.inf"); rc=$?
+[ "$rc" = 0 ] && [ "$(echo "$r" | json "d['ok']")" = "True" ]; check "edit: disconnect resolves authored .inf id on loaded patch" $?
+
 # --serve: a warm session renders jobs appended to the queue after it started, then quits on "quit".
 Q="$OUT/serve_queue.txt"; : > "$Q"
 "$BIN" --frame "$PATCH" 0 "$OUT/s0/" --batch "$Q" --serve --timeout 120 > "$OUT/serve.log" 2>&1 &

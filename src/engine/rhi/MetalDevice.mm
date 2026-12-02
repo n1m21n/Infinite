@@ -19,6 +19,8 @@
 #include <cstddef>
 #include <cstdio>
 #include <cstring>
+#include <cstdlib>
+#include <map>
 #import <Metal/Metal.h>
 #import <IOSurface/IOSurface.h>
 #import <MetalFX/MetalFX.h>
@@ -468,6 +470,16 @@ constant bool kMrt [[function_constant(0)]];
 // Row 8.3: false compiles r_fs without its ray paths (no TLAS this frame), a leaner shader for pure raster.
 constant bool kRayC [[function_constant(1)]];
 constant bool kRay = is_function_constant_defined(kRayC) ? kRayC : true;
+// C6: r_fs compiles only the surface features the frame's instances use (SurfaceFeatures in RasterRecords.h); the
+// sheen, hair, map and layer paths made the shader slow even for frames that use none of them (bisect: df613773).
+constant bool kMapsC [[function_constant(2)]];
+constant bool kMaps = is_function_constant_defined(kMapsC) ? kMapsC : true;
+constant bool kSheenC [[function_constant(3)]];
+constant bool kSheen = is_function_constant_defined(kSheenC) ? kSheenC : true;
+constant bool kHairC [[function_constant(4)]];
+constant bool kHair = is_function_constant_defined(kHairC) ? kHairC : true;
+constant bool kLayersC [[function_constant(5)]]; // clearcoat, subsurface, translucency, iridescence
+constant bool kLayers = is_function_constant_defined(kLayersC) ? kLayersC : true;
 struct FOut { float4 c0 [[color(0)]]; float4 c1 [[color(1), function_constant(kMrt)]]; float4 c2 [[color(2), function_constant(kMrt)]];
              float4 c3 [[color(3), function_constant(kMrt)]]; }; // c3: normal, distance to the eye (denoiser guides)
 // Tonemaps and sRGB (Render3DTonemap.h, shared with GL), same order as the node: 1 ACES, 2 Reinhard, 3 AgX, 4 Neutral.
@@ -947,8 +959,8 @@ fragment FOut r_fs(VOut in [[stage_in]], constant FrameU& f [[buffer(1)]], const
    float3 base = float3(m.mat.base);
    float metalIn = m.mat.metallic, roughIn = m.mat.roughness;
    // Hair: from triangle shc.w on (a Fur mesh's strands; the skin keeps the material). The vertex normal is the strand.
-   const bool hairM = m.mat.hairRadialNeg < 0.0 && float(prim) >= m.mat.hairFrom;
-   const bool strandPx = m.mat.strandFrom > 0.5 && float(prim) >= m.mat.strandFrom - 1.0; // row 5.2
+   const bool hairM = kHair && m.mat.hairRadialNeg < 0.0 && float(prim) >= m.mat.hairFrom;
+   const bool strandPx = kHair && m.mat.strandFrom > 0.5 && float(prim) >= m.mat.strandFrom - 1.0; // row 5.2
    if (hairM) { base = hairAlbedo(float3(m.mat.hairSigma), -m.mat.hairRadialNeg); metalIn = 0.0; }
    const int wrapM = int(m.mat.wrapBump + 0.5) & 3;
    // Every derivative first, in uniform control flow, before any map read or cutout.
@@ -963,7 +975,7 @@ fragment FOut r_fs(VOut in [[stage_in]], constant FrameU& f [[buffer(1)]], const
    float pomHt = 1.0, pomScale = 0.0;
    float3 pomT = float3(0.0), pomB = float3(0.0);
 #ifndef R3D_AB_NOPOM
-   if (m.mat.mapNormal > 0.5 && (int(m.mat.wrapBump + 0.5) & 4) != 0 && mx.space == 0 && mx.brk <= 0.001 && !hairM)
+   if (kMaps && m.mat.mapNormal > 0.5 && (int(m.mat.wrapBump + 0.5) & 4) != 0 && mx.space == 0 && mx.brk <= 0.001 && !hairM)
    {
       texture2d<float> ht = maps[int(m.mat.mapNormal) - 1];
       const float2 tsz = float2(ht.get_width(), ht.get_height());
@@ -982,17 +994,17 @@ fragment FOut r_fs(VOut in [[stage_in]], constant FrameU& f [[buffer(1)]], const
    }
 #endif
 #define MAPR(slot) mapSample(maps[int(slot) - 1], mx, mb, nP, mbx, mby, -1.0)
-   if (m.mat.mapAlbedo > 0.5) base *= mapLin(MAPR(m.mat.mapAlbedo).rgb);
-   if (m.mat.mapRoughness > 0.5) roughIn *= MAPR(m.mat.mapRoughness).r;
-   if (m.mat.mapMetallic > 0.5) metalIn *= MAPR(m.mat.mapMetallic).r;
-   const float aoV = m.mat.mapAo > 0.5 ? MAPR(m.mat.mapAo).r : 1.0;
-   const float3 emMap = m.mat.mapEmission > 0.5 ? mapLin(MAPR(m.mat.mapEmission).rgb) : float3(1.0);
-   const float shW = m.mat.sheen * (m.mat.mapSheen > 0.5 ? MAPR(m.mat.mapSheen).r : 1.0);
+   if (kMaps && m.mat.mapAlbedo > 0.5) base *= mapLin(MAPR(m.mat.mapAlbedo).rgb);
+   if (kMaps && m.mat.mapRoughness > 0.5) roughIn *= MAPR(m.mat.mapRoughness).r;
+   if (kMaps && m.mat.mapMetallic > 0.5) metalIn *= MAPR(m.mat.mapMetallic).r;
+   const float aoV = kMaps && m.mat.mapAo > 0.5 ? MAPR(m.mat.mapAo).r : 1.0;
+   const float3 emMap = kMaps && m.mat.mapEmission > 0.5 ? mapLin(MAPR(m.mat.mapEmission).rgb) : float3(1.0);
+   const float shW = kSheen ? m.mat.sheen * (kMaps && m.mat.mapSheen > 0.5 ? MAPR(m.mat.mapSheen).r : 1.0) : 0.0;
    const float shMax = shW * maxc(float3(m.mat.sheenColor));
    float alpha = 1.0 - m.mat.clear;
-   if (m.mat.mapOpacity > 0.5) alpha *= MAPR(m.mat.mapOpacity).r;
-   const float ccW = m.mat.coat * (m.mat.mapCoat > 0.5 ? MAPR(m.mat.mapCoat).r : 1.0);
-   const float transMap = m.mat.mapTransmission > 0.5 ? MAPR(m.mat.mapTransmission).r : 1.0;
+   if (kMaps && m.mat.mapOpacity > 0.5) alpha *= MAPR(m.mat.mapOpacity).r;
+   const float ccW = kLayers ? m.mat.coat * (kMaps && m.mat.mapCoat > 0.5 ? MAPR(m.mat.mapCoat).r : 1.0) : 0.0;
+   const float transMap = kMaps && m.mat.mapTransmission > 0.5 ? MAPR(m.mat.mapTransmission).r : 1.0;
 #undef MAPR
 #if FLD_MAT_ANY
    // Field material program (row 1.3): after the maps, before the cut; it replaces what it writes. Its normal and
@@ -1034,7 +1046,7 @@ fragment FOut r_fs(VOut in [[stage_in]], constant FrameU& f [[buffer(1)]], const
    // The ribbon's face toward us carries what is not along the strand.
    const float3 hT = normalize(in.n);
    if (hairM && dot(gN, gN) > 0.5) n = gN;
-   if (m.mat.mapNormal > 0.5 && !hairM)
+   if (kMaps && m.mat.mapNormal > 0.5 && !hairM)
    {
       // GL's cotangent frame from screen derivatives of position and the mapped uv (Schuler), then the tangent-space sample.
       const float2 muv = mapUv(mx, mb, nP), duv1 = mapUv(mx, mbx, nP), duv2 = mapUv(mx, mby, nP);
@@ -1063,13 +1075,13 @@ fragment FOut r_fs(VOut in [[stage_in]], constant FrameU& f [[buffer(1)]], const
 #endif
    const float nDotV = max(dot(n, viewDir), 1e-4);
    float3 shN = n; // row 5.1: the sheen lobe leans along the mesh-uv tangent (screen-derivative frame, as the normal map's)
-   if (m.mat.sheenDir != 0.0) shN = sheenTilt(n, cross(dp2, n) * shDu1.x + cross(n, dp1) * shDu2.x, m.mat.sheenDir);
+   if (kSheen && m.mat.sheenDir != 0.0) shN = sheenTilt(n, cross(dp2, n) * shDu1.x + cross(n, dp1) * shDu2.x, m.mat.sheenDir);
    const float shNV = max(dot(shN, viewDir), 1e-4);
    const float shEv = shMax > 0.0 ? sheenE(shNV, m.mat.sheenRoughness) : 0.0;
    const float shV = 1.0 - shMax * shEv;          // the base layer's share under the sheen
    const float3 shAmb = float3(m.mat.sheenColor) * (shW * shEv); // the sheen's own share of ambient light
    const float3 f0 = mix(float3(0.04 + m.mat.f0Extra), base, metal); // GL's dielectric F0 from ior and specular
-   const float3 iridK = iridGain(m.mat.iridescence, m.mat.iridIor, m.mat.iridThickness, nDotV, f0);
+   const float3 iridK = kLayers ? iridGain(m.mat.iridescence, m.mat.iridIor, m.mat.iridThickness, nDotV, f0) : float3(1.0);
    // Clearcoat (GL's): a layer on top; what it reflects at this angle never reaches the base below.
    const float ccR = clamp(m.mat.coatRoughness, 0.02, 1.0);
    const float ccFv = 0.04 + 0.96 * pow(1.0 - nDotV, 5.0);
@@ -1079,7 +1091,7 @@ fragment FOut r_fs(VOut in [[stage_in]], constant FrameU& f [[buffer(1)]], const
    float3 floorBounce = float3(0.0);
    // Subsurface (C9), as GL: per channel the light bleeds past the terminator by scatter radius against curvature,
    // w = K r kappa, diffuse (N.L + w) / (1 + w)^2; translucency passes a share of the diffuse to the far side.
-   const float sssW = hairM ? 0.0 : clamp(m.mat.subsurface, 0.0, 1.0), tlW = hairM ? 0.0 : clamp(m.mat.translucency, 0.0, 1.0);
+   const float sssW = (hairM || !kLayers) ? 0.0 : clamp(m.mat.subsurface, 0.0, 1.0), tlW = (hairM || !kLayers) ? 0.0 : clamp(m.mat.translucency, 0.0, 1.0);
    float3 ssW = float3(0.0);
    if (sssW > 0.0)
    {
@@ -2845,7 +2857,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          mLib = lib;
          mSrc = src;
          mFieldLibBuilds++;
-         mPso = nil; mFmt = MTLPixelFormatInvalid;
+         mPso = nil; mFmt = MTLPixelFormatInvalid; mFsCache.clear(); mInvLib = nil;
          mPtPso = nil; mPtResPso = nil; mPtFmt = MTLPixelFormatInvalid; mCausPso = nil;
          mDofPso = nil;
          mInvTried = false; mPrePso = nil; mPsoRunInv = nil; mPsoRunDirInv = nil;
@@ -2870,8 +2882,19 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          NSUInteger RC() const { return tvb ? tcount : count; }
       };
    public:
+      // Every per-frame entry point drains its own autorelease pool. The engine runs from C++ with no Cocoa event
+      // loop draining one, so each frame's command buffers, encoders and descriptors (and the buffers they hold)
+      // stayed alive: +420 MB a minute on the B4 soak, 5 GB footprint after 10 minutes.
       bool UploadMeshes(const std::vector<engine::MeshData>& meshes) override
       {
+         @autoreleasepool
+         {
+            return UploadMeshesImpl(meshes);
+         }
+      }
+      bool UploadMeshesImpl(const std::vector<engine::MeshData>& meshes)
+      {
+         FlushPending(); // C6: a deferred frame may still read the meshes this replaces
          mMeshGen++;
          mMeshes.clear();
          for (const engine::MeshData& m : meshes)
@@ -3069,6 +3092,16 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             for (size_t i = r.first; i < r.first + r.second; i++) HMix(ck, fr.instances[i].model, 64);
          }
          if (runs.empty()) ck = 0;
+         // Merge only copies that held still since the last frame. A moving scatter (B4's animated shell) would
+         // rebuild every cluster BLAS each frame and wait on it (172 ms a frame at B4 m, 43 ms unmerged); its copies
+         // stay plain TLAS instances, which rebuild in the frame. A still scatter merges from its second frame.
+         const bool clStill = ck == mClCand;
+         mClCand = ck;
+         if (!clStill && ck != mClKey)
+         {
+            runs.clear();
+            ck = 0;
+         }
          if (ck != mClKey)
          {
             if (!BuildClusters(fr, runs))
@@ -3328,6 +3361,13 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
    public:
       bool UpdateMesh(int index, const engine::MeshData& m) override
       {
+         @autoreleasepool
+         {
+            return UpdateMeshImpl(index, m);
+         }
+      }
+      bool UpdateMeshImpl(int index, const engine::MeshData& m)
+      {
          FlushPending();
          if (index < 0 || index >= (int)mMeshes.size() || index >= (int)mBlas.count)
             return false;
@@ -3530,20 +3570,48 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       // so Metal orders it after the render, and one CPU wait at the end of Upscale covers both buffers.
       id<MTLCommandBuffer> mPendingCb = nil;
       double* mPendingMs = nullptr;
-      // Waits for the deferred Render, reports its GPU time and errors as Render would have; true when it completed.
+      // C6: Frame::deferWait also leaves the Upscale after it in flight (mDeferUp); both are waited here.
+      id<MTLCommandBuffer> mPendingUp = nil;
+      bool mDeferUp = false;
+      // Waits for the deferred Render (and Upscale), reports its GPU time and errors as Render would have; true when
+      // they completed.
       bool FlushPending()
       {
-         if (mPendingCb == nil)
-            return true;
-         id<MTLCommandBuffer> cb = mPendingCb;
-         mPendingCb = nil;
-         WaitChecked(cb, "Render");
-         if (mPendingMs)
-            *mPendingMs = (cb.GPUEndTime - cb.GPUStartTime) * 1000.0;
-         mPendingMs = nullptr;
-         return cb.status == MTLCommandBufferStatusCompleted;
+         bool ok = true;
+         if (mPendingCb != nil)
+         {
+            id<MTLCommandBuffer> cb = mPendingCb;
+            mPendingCb = nil;
+            WaitChecked(cb, "Render");
+            if (mPendingMs)
+               *mPendingMs = (cb.GPUEndTime - cb.GPUStartTime) * 1000.0;
+            mPendingMs = nullptr;
+            ok = cb.status == MTLCommandBufferStatusCompleted;
+         }
+         if (mPendingUp != nil)
+         {
+            id<MTLCommandBuffer> cb = mPendingUp;
+            mPendingUp = nil;
+            WaitChecked(cb, "Upscale");
+            ok = ok && cb.status == MTLCommandBufferStatusCompleted;
+         }
+         return ok;
+      }
+      bool Finish() override
+      {
+         @autoreleasepool
+         {
+            return FlushPending();
+         }
       }
       bool Upscale(SharedImage& lowImg, SharedImage& outImg, float jx, float jy, bool reset) override
+      {
+         @autoreleasepool
+         {
+            return UpscaleImpl(lowImg, outImg, jx, jy, reset);
+         }
+      }
+      bool UpscaleImpl(SharedImage& lowImg, SharedImage& outImg, float jx, float jy, bool reset)
       {
          if (@available(macOS 13.0, *))
          {
@@ -3590,6 +3658,11 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             id<MTLCommandBuffer> cb = [mQueue commandBuffer];
             [fx encodeToCommandBuffer:cb];
             [cb commit];
+            if (mDeferUp && mPendingCb != nil)
+            {
+               mPendingUp = cb; // C6: waited with the Render before it (FlushPending)
+               return true;
+            }
             WaitChecked(cb, __func__);
             const bool rendered = FlushPending(); // already complete: same queue, committed first
             return rendered && cb.status == MTLCommandBufferStatusCompleted;
@@ -3600,11 +3673,18 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
 
       bool Render(SharedImage& target, const engine::Frame& fr, double* gpuMs) override
       {
+         @autoreleasepool
+         {
+            return RenderImpl(target, fr, gpuMs);
+         }
+      }
+      bool RenderImpl(SharedImage& target, const engine::Frame& fr, double* gpuMs)
+      {
          FlushPending(); // a deferred render nobody upscaled: settle it before this frame reuses its buffers
          MetalImage& img = static_cast<MetalImage&>(target);
          const MTLPixelFormat fmt = img.Half() ? MTLPixelFormatRGBA16Float : MTLPixelFormatBGRA8Unorm;
          FieldLib(fr);
-         if (!Pipeline(fmt) || !Depth(img.Width(), img.Height()) || !Targets(img.Width(), img.Height()))
+         if (!Pipeline(fmt, PickFeatures(fr)) || !Depth(img.Width(), img.Height()) || !Targets(img.Width(), img.Height()))
             return false;
 
          FrameU f = {};
@@ -3973,9 +4053,10 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          DepthOfField(cb, img, fr, fmt);
          Bloom(cb, img, fr, fmt);
          [cb commit];
-         if (fr.keepDepth)
+         mDeferUp = fr.deferWait;
+         if (fr.keepDepth || fr.deferWait)
          {
-            mPendingCb = cb; // waited by the Upscale that follows (FlushPending)
+            mPendingCb = cb; // waited by the Upscale that follows, or (deferWait) by the next call (FlushPending)
             mPendingMs = gpuMs;
             return true;
          }
@@ -4107,6 +4188,13 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       id<MTLRenderPipelineState> mBlPre = nil, mBlDown = nil, mBlUp = nil, mBlComp = nil;
       id<MTLTexture> mBlDn[kBlLevels] = {}, mBlUpT[kBlLevels] = {}, mBlSrc = nil;
       bool PathTrace(SharedImage& target, const engine::Frame& fr, int spp, int bounces, bool reset, double* gpuMs) override
+      {
+         @autoreleasepool
+         {
+            return PathTraceImpl(target, fr, spp, bounces, reset, gpuMs);
+         }
+      }
+      bool PathTraceImpl(SharedImage& target, const engine::Frame& fr, int spp, int bounces, bool reset, double* gpuMs)
       {
          FlushPending();
          MetalImage& img = static_cast<MetalImage&>(target);
@@ -4549,19 +4637,45 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          [enc endEncoding];
          return true;
       }
-      bool Pipeline(MTLPixelFormat fmt)
+      // C6: r_fs specialised (mrt, ray: -1 left to its default, the feature bits), cached per library.
+      std::map<int, id<MTLFunction>> mFsCache;
+      uint32_t mFeat = kFeatAll, mFeatWant = kFeatAll;
+      int mFeatHold = 0;
+      id<MTLFunction> FsFn(bool mrt, int ray, uint32_t feat, NSError** fe)
       {
-         if (mPso && mFmt == fmt)
+         const int key = (int)feat | (mrt ? 16 : 0) | ((ray + 1) << 5);
+         auto it = mFsCache.find(key);
+         if (it != mFsCache.end()) return it->second;
+         MTLFunctionConstantValues* cv = [MTLFunctionConstantValues new];
+         bool b = mrt; [cv setConstantValue:&b type:MTLDataTypeBool atIndex:0];
+         if (ray >= 0) { b = ray != 0; [cv setConstantValue:&b type:MTLDataTypeBool atIndex:1]; }
+         for (int k = 0; k < 4; k++) { b = (feat >> k) & 1u; [cv setConstantValue:&b type:MTLDataTypeBool atIndex:(NSUInteger)(2 + k)]; }
+         id<MTLFunction> fn = [mLib newFunctionWithName:@"r_fs" constantValues:cv error:fe];
+         if (fn) mFsCache[key] = fn;
+         return fn;
+      }
+      // The frame's feature set: a new feature switches at once; dropping one waits 120 frames, so a value that
+      // flickers across zero never rebuilds the pipelines every frame.
+      uint32_t PickFeatures(const engine::Frame& fr)
+      {
+         if (std::getenv("INFINITE_ENGINE_FSALL")) return kFeatAll; // A/B: the one big shader
+         const uint32_t want = SurfaceFeatures(fr);
+         if (!mPso || (want & ~mFeat) != 0u) { mFeatHold = 0; return want; }
+         if (want == mFeat) { mFeatHold = 0; return mFeat; }
+         if (want != mFeatWant) { mFeatWant = want; mFeatHold = 0; }
+         return ++mFeatHold >= 120 ? want : mFeat;
+      }
+      bool Pipeline(MTLPixelFormat fmt) { return Pipeline(fmt, mFeat); }
+      bool Pipeline(MTLPixelFormat fmt, uint32_t feat)
+      {
+         if (mPso && mFmt == fmt && mFeat == feat)
             return true;
+         mFeat = feat; mFeatHold = 0;
          MTLRenderPipelineDescriptor* pd = [MTLRenderPipelineDescriptor new];
          pd.vertexFunction = [mLib newFunctionWithName:@"r_vs"];
          NSError* fe = nil;
-         MTLFunctionConstantValues* cvM = [MTLFunctionConstantValues new]; bool yes = true, no = false;
-         [cvM setConstantValue:&yes type:MTLDataTypeBool atIndex:0];
-         MTLFunctionConstantValues* cvD = [MTLFunctionConstantValues new];
-         [cvD setConstantValue:&no type:MTLDataTypeBool atIndex:0];
-         mFsFn = [mLib newFunctionWithName:@"r_fs" constantValues:cvM error:&fe];
-         id<MTLFunction> fsDir = [mLib newFunctionWithName:@"r_fs" constantValues:cvD error:&fe];
+         mFsFn = FsFn(true, -1, feat, &fe);
+         id<MTLFunction> fsDir = FsFn(false, -1, feat, &fe);
          if (!mFsFn || !fsDir) EngineFail(@"r_fs specialisation", fe);
          pd.fragmentFunction = mFsFn;
          pd.colorAttachments[0].pixelFormat = MTLPixelFormatRGBA16Float;
@@ -4624,10 +4738,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             pd.vertexFunction = keep;
             if (!mPsoRun || !mPsoRunDir) EngineFail(@"run pipeline", err);
             {
-               MTLFunctionConstantValues* cvL = [MTLFunctionConstantValues new];
-               [cvL setConstantValue:&no type:MTLDataTypeBool atIndex:0];
-               [cvL setConstantValue:&no type:MTLDataTypeBool atIndex:1];
-               id<MTLFunction> fsLite = [mLib newFunctionWithName:@"r_fs" constantValues:cvL error:&fe];
+               id<MTLFunction> fsLite = FsFn(false, 0, feat, &fe);
                dd2.vertexFunction = rr; dd2.fragmentFunction = fsLite;
                mPsoRunDirLite = fsLite ? [mDev newRenderPipelineStateWithDescriptor:dd2 error:&err] : nil;
                dd2.vertexFunction = pd.vertexFunction; dd2.fragmentFunction = fsDir;
@@ -4720,6 +4831,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       id<MTLDepthStencilState> mDs = nil, mDsEq = nil;
       id<MTLRenderPipelineState> mPrePso = nil, mVisPso = nil, mPsoRunInv = nil, mPsoRunDirInv = nil;
       id<MTLFunction> mFsDirFn = nil;
+      id<MTLLibrary> mInvLib = nil;
       bool mInvTried = false;
       // The invariant prepass + run pipelines, built the first time RT shadows are on (a second compile of the shader).
       bool EnsureInv()
@@ -4727,11 +4839,15 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          if (mInvTried) return mPrePso && mPsoRunInv && mPsoRunDirInv;
          mInvTried = true;
          NSError* err = nil;
-         MTLCompileOptions* co = [MTLCompileOptions new];
-         co.languageVersion = MTLLanguageVersion2_3;
-         co.preserveInvariance = YES;
-         co.preprocessorMacros = AbMacros(@{ @"INV_POS" : @1 });
-         id<MTLLibrary> lib = [mDev newLibraryWithSource:Src() options:co error:&err];
+         if (!mInvLib) // kept across feature switches (C6): only its rr_vs is used, and the source compile is slow
+         {
+            MTLCompileOptions* co = [MTLCompileOptions new];
+            co.languageVersion = MTLLanguageVersion2_3;
+            co.preserveInvariance = YES;
+            co.preprocessorMacros = AbMacros(@{ @"INV_POS" : @1 });
+            mInvLib = [mDev newLibraryWithSource:Src() options:co error:&err];
+         }
+         id<MTLLibrary> lib = mInvLib;
          id<MTLFunction> rr = lib ? [lib newFunctionWithName:@"rr_vs"] : nil;
          if (!rr) { EngineFail(@"invariant shader", err); return false; }
          MTLRenderPipelineDescriptor* zp = [MTLRenderPipelineDescriptor new];
@@ -4788,7 +4904,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       std::vector<int> mTlasSrc, mClProto;
       std::vector<Gpu> mClGpu;
       NSMutableArray<id<MTLAccelerationStructure>>* mClBlas = nil;
-      uint64_t mClKey = 0, mTlasKey = 0;
+      uint64_t mClKey = 0, mTlasKey = 0, mClCand = 0;
       uint64_t mMeshGen = 1;
       bool mTlasValid = false;
       id<MTLFunction> mFsFn = nil;

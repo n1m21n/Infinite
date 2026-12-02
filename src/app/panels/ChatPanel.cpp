@@ -2259,8 +2259,8 @@ namespace app
             ok = HandleRpcCommand("set_param", { { "index", s.node }, { "name", s.key }, { "value", s.arg } }, r, err);
          else if (s.verb == "delete")
             ok = HandleRpcCommand("delete_node", { { "index", s.node } }, r, err);
-         else if (s.verb == "undo")
-            ok = HandleRpcCommand("undo", json::object(), r, err);
+         else if (s.verb == "undo") // typed by the owner: any step, not only the agent's
+            ok = HandleRpcCommand("undo", { { "any", true } }, r, err);
          else if (s.verb == "go")
          {
             Focus(s.node, s.key);

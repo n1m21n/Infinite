@@ -149,7 +149,15 @@ cable out 0 shape
 - `expr <dst> <key> <expression>`
 - Multiline text parameters (`s code`, `s formula`, `s stImage`) use literal `\\n` on one line.
 - Every patch must have a reachable `Utility Output` or `Utility Audio Out`.
-- For `propose` edits, return a JSON array of calls: `[{"method": "add|remove|connect|disconnect|set|mod|expr|bypass", "params": {...}}]`.
+- For `propose` edits (change the current patch), return ONLY a JSON array of calls, never a whole new patch:
+  `[{"method": "<verb>", "params": {...}}]`. The same calls the app runs (`infinite propose`, batch):
+  - `add` `{"type": "Gaussian Blur", "id": "blur", "params": {"radius": 4}}` (the new node is then `"blur"`)
+  - `remove` `{"node": 3}`
+  - `set` `{"node": 3, "key": "size", "value": 0.4}` (colour: `"value": [1, 0.5, 0.2]`)
+  - `connect` `{"src": 2, "dst": "blur", "slot": 0}`, `disconnect` `{"dst": 4, "slot": 0}`
+  - `mod` `{"src": 5, "dst": 3, "key": "size", "depth": 0.5}`, `expr` `{"node": 3, "key": "hue", "expr": "t*0.1"}`
+  - `bypass` `{"node": 3, "on": true}`
+  - `node` is the index from the patch (the number after `node`), an `id` from an earlier `add`, or a type only one node has.
 """
 
 

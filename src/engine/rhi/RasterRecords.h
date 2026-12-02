@@ -81,6 +81,24 @@ namespace rr
       m.subsurface = in.subsurface; m.translucency = in.translucency;
       m.iridescence = in.iridescence; m.iridIor = in.iridescenceIor; m.iridThickness = in.iridescenceThickness;
    }
+   // C6: the r_fs paths this frame's instances use, as the Metal function constants 2..5 (bit 0 maps, 1 sheen,
+   // 2 hair or strands, 3 layers: clearcoat, subsurface, translucency, iridescence). Batches draw plain materials.
+   enum : uint32_t { kFeatMaps = 1u, kFeatSheen = 2u, kFeatHair = 4u, kFeatLayers = 8u, kFeatAll = 15u };
+   inline uint32_t SurfaceFeatures(const engine::Frame& fr)
+   {
+      uint32_t f = 0u;
+      for (const engine::Instance& in : fr.instances)
+      {
+         if (in.mapAlbedo >= 0 || in.mapRoughness >= 0 || in.mapMetallic >= 0 || in.mapNormal >= 0 || in.mapAo >= 0 || in.mapEmission >= 0 ||
+             in.mapSheen >= 0 || in.mapOpacity >= 0 || in.mapClearcoat >= 0 || in.mapTransmission >= 0)
+            f |= kFeatMaps;
+         if (in.sheen > 0.0f) f |= kFeatSheen;
+         if (in.hairRadial > 0.0f || in.strandFrom >= 0) f |= kFeatHair;
+         if (in.clearcoat > 0.0f || in.subsurface > 0.0f || in.translucency > 0.0f || in.iridescence > 0.0f) f |= kFeatLayers;
+         if (f == kFeatAll) break;
+      }
+      return f;
+   }
    // A run the depth prepass leaves out: it cuts pixels away, so its depth is known only once it is shaded.
    inline bool SeeThrough(const InstU& u) { return u.mat.clear > 0.0f || u.mat.mapOpacity > 0.5f || u.mat.alphaCutoff > 0.0f || u.mat.program < -0.5f; }
    inline bool Inv4(const float* m, float* o)

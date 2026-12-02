@@ -6,8 +6,6 @@
 
 #include <cstddef>
 
-#include <cstddef>
-
 namespace params
 {
    // Slideshow (REGISTER_NODE SlideshowNode)
