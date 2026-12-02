@@ -6,6 +6,8 @@
   hunt.py select [--base REF] [--files a,b]  which driver tests a diff needs
   hunt.py ledger [--new]                     known signatures, newest first
   hunt.py corpus add FILE --lane L --kind audio|frame
+  hunt.py wrap LANE KIND -- CMD...           run CMD, turn a sanitizer report or failure into a HUNT row (CI adapter)
+  hunt.py pull [--run ID | --from DIR]       merge the nightly CI run's HUNT rows into the ledger
   hunt.py selftest
 
 Every lane prints the same row, one per finding (and one PASS row per lane run):
@@ -652,6 +654,105 @@ def run_tier(a):
     return 1 if fails else 0
 
 
+
+# ---------------------------------------------------------------- wrap (CI adapter)
+
+SANREPORT = re.compile(r"ERROR: (?:Leak|Address|Thread)Sanitizer|runtime error:|SUMMARY: \w*Sanitizer|WARNING: ThreadSanitizer|RealtimeSanitizer")
+
+
+def wrap(a):
+    """Run a command that has no HUNT output of its own (a self-test under LSan, RTSan ...).
+    A sanitizer report in its output, or a non-zero exit, is one FAIL row: the signature is the
+    report's top 2 src/ frames (so the same leak from two tests is one finding); otherwise
+    kind + lane + the command's last failing line. Rows go to stdout and OUT/hunt.tsv."""
+    cmd = a.cmd[1:] if a.cmd and a.cmd[0] == "--" else a.cmd
+    t0 = time.time()
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=int(a.budget * 60))
+        out, rc = p.stdout + p.stderr, p.returncode
+    except subprocess.TimeoutExpired as e:
+        out, rc = ((e.stdout or b"").decode(errors="replace") if isinstance(e.stdout, bytes) else (e.stdout or "")), -999
+    secs = time.time() - t0
+    os.makedirs(a.out, exist_ok=True)
+    log = os.path.join(a.out, a.lane + ".log")
+    open(log, "w").write(out)
+    if rc == -999:
+        rows = [fail_row(a.lane, "hang", " ".join(cmd)[:80], repro=log, secs=secs)]
+    elif SANREPORT.search(out):
+        rows = [fail_row(a.lane, a.kind, " ".join(cmd)[:80], repro=log, secs=secs, stack=out)]
+    elif rc != 0:
+        last = next((l for l in reversed(out.splitlines()) if re.search(r"FAIL|error|Error", l)), f"exit {rc}")
+        rows = [fail_row(a.lane, "invariant", last[:80], repro=log, secs=secs)]
+    else:
+        rows = [pass_row(a.lane, secs=secs)]
+    led = ledger_path()
+    new = merge_ledger(led, rows)
+    with open(os.path.join(a.out, "hunt.tsv"), "a") as tsv:
+        for r in rows:
+            if r["status"] == "FAIL":
+                r["new"] = "1" if r["sig"] in new else "0"
+            print(r.line(), flush=True)
+            tsv.write(r.line() + "\n")
+    return 1 if rows[0]["status"] == "FAIL" else 0
+
+# ---------------------------------------------------------------- pull (CI -> ledger)
+
+def read_hunt_rows(root):
+    """Every HUNT row in every hunt.tsv / *.log under root (a downloaded artifact tree)."""
+    rows = []
+    for dp, _, fs in os.walk(root):
+        for f in sorted(fs):
+            if not (f.endswith(".tsv") or f.endswith(".log") or f.endswith(".txt")):
+                continue
+            try:
+                text = open(os.path.join(dp, f), errors="replace").read()
+            except OSError:
+                continue
+            for ln in text.splitlines():
+                r = Row.parse(ln) if ln.startswith("HUNT ") else None
+                if r and r.get("lane") and r.get("status") in ("FAIL", "PASS", "SKIP"):
+                    r.setdefault("sig", "-")
+                    rows.append(r)
+    return rows
+
+
+def pull(a):
+    """Merge a nightly CI run's rows (workflow hunt-night.yml uploads artifacts named hunt-*)
+    into the local ledger. --run ID downloads them with gh; --from DIR reads a folder already
+    downloaded. A signature the ledger already holds counts up; a new one is printed as NEW."""
+    import tempfile
+    root = a.src
+    tmp = None
+    if not root:
+        tmp = tempfile.mkdtemp(prefix="hunt-pull-")
+        cmd = ["gh", "run", "download"] + ([a.run] if a.run else []) + ["-p", "hunt-*", "-D", tmp]
+        if not a.run:  # latest completed nightly
+            lst = sh(["gh", "run", "list", "--workflow", "hunt-night.yml", "--status", "completed", "--limit", "1",
+                      "--json", "databaseId", "-q", ".[0].databaseId"], 60)
+            rid = (lst or "").strip()
+            if not rid:
+                print("# pull: no completed hunt-night run found")
+                return 2
+            cmd = ["gh", "run", "download", rid, "-p", "hunt-*", "-D", tmp]
+        p = subprocess.run(cmd, capture_output=True, text=True)
+        if p.returncode != 0:
+            print("# pull: gh run download failed: " + p.stderr.strip()[:300])
+            return 2
+        root = tmp
+    rows = read_hunt_rows(root)
+    fails = [r for r in rows if r["status"] == "FAIL"]
+    new = merge_ledger(ledger_path(), fails) if not a.dry else {r["sig"] for r in fails if r["sig"] not in load_ledger(ledger_path())}
+    seen = set()
+    for r in fails:
+        if r["sig"] in seen:
+            continue
+        seen.add(r["sig"])
+        print(("NEW   " if r["sig"] in new else "known ") + r.line())
+    lanes = sorted({r["lane"] for r in rows})
+    print(f"# pull: {len(rows)} row(s) from {', '.join(lanes) or 'nothing'}; {len(fails)} FAIL, {len(new)} new signature(s); "
+          f"ledger {ledger_path()}{' (dry, not written)' if a.dry else ''}")
+    return 0
+
 # ---------------------------------------------------------------- selftest
 
 def selftest():
@@ -699,6 +800,29 @@ def selftest():
     m = OPF.match("OPFUZZ FAIL op=37 seed=1001: after delete_node: cable 4000003 names a missing node (5 -> 2)  (repro /tmp/o.jsonl)")
     assert m and m.group(2) == "1001" and m.group(3).startswith("after delete_node"), m
     assert OPP.match("OPFUZZ seed=1 ops=480 applied=300 refused=180 undo-checks=40 nodes=12 cables=9  PASS")
+    with tempfile.TemporaryDirectory() as d:
+        os.makedirs(os.path.join(d, "hunt-libfuzz"))
+        fr = fail_row("libfuzz", "crash", "fuzz_field", repro="x/crash-1", seed=7)
+        open(os.path.join(d, "hunt-libfuzz", "hunt.tsv"), "w").write(fr.line() + "\n" + pass_row("libfuzz", seed=7).line() + "\nnoise\n")
+        got = read_hunt_rows(d)
+        assert [g["status"] for g in got] == ["FAIL", "PASS"] and got[0]["sig"] == fr["sig"], got
+        led = os.path.join(d, "seen.tsv")
+        os.environ["HUNT_LEDGER"] = led
+        ns = argparse.Namespace(src=d, run="", dry=False)
+        assert pull(ns) == 0 and fr["sig"] in load_ledger(led)
+        assert pull(ns) == 0 and load_ledger(led)[fr["sig"]][3] == "2"
+        del os.environ["HUNT_LEDGER"]
+    with tempfile.TemporaryDirectory() as d:
+        os.environ["HUNT_LEDGER"] = os.path.join(d, "seen.tsv")
+        base = dict(lane="lsan", kind="crash", budget=1, out=d)
+        leak = ("==1==ERROR: LeakSanitizer: detected memory leaks\n    #0 0x1 in app::Foo() /a/src/nodes/Foo.cpp:12\n"
+                "    #1 0x2 in app::Bar() /a/src/core/Bar.cpp:40\n")
+        assert wrap(argparse.Namespace(cmd=["--", sys.executable, "-c", "import sys;sys.stderr.write(%r)" % leak], **base)) == 1
+        assert wrap(argparse.Namespace(cmd=["--", sys.executable, "-c", "print(1)"], **base)) == 0
+        assert wrap(argparse.Namespace(cmd=["--", sys.executable, "-c", "print('[FAIL] X');raise SystemExit(2)"], **base)) == 1
+        led = load_ledger(os.environ["HUNT_LEDGER"])
+        assert len(led) == 2 and any(v[5] == "crash" for v in led.values()), led
+        del os.environ["HUNT_LEDGER"]
     print("hunt selftest OK")
     return 0
 
@@ -728,6 +852,16 @@ def main(argv):
     c.add_argument("file", nargs="?")
     c.add_argument("--lane", default="chain")
     c.add_argument("--kind", default="frame", choices=("audio", "frame"))
+    pl = sub.add_parser("pull")
+    pl.add_argument("--run", default="", help="GitHub run id (default: latest completed hunt-night)")
+    pl.add_argument("--from", dest="src", default="", help="folder of already-downloaded artifacts")
+    pl.add_argument("--dry", action="store_true")
+    w = sub.add_parser("wrap")
+    w.add_argument("lane")
+    w.add_argument("kind", choices=KINDS)
+    w.add_argument("--budget", type=float, default=30)
+    w.add_argument("--out", default=os.path.join(ROOT, "build", "hunt"))
+    w.add_argument("cmd", nargs=argparse.REMAINDER)
     sub.add_parser("selftest")
     a = ap.parse_args(argv[1:])
 
@@ -739,6 +873,10 @@ def main(argv):
     if a.cmd in ("commit", "push", "night", "release"):
         a.tier = a.cmd
         return run_tier(a)
+    if a.cmd == "wrap":
+        return wrap(a)
+    if a.cmd == "pull":
+        return pull(a)
     if a.cmd == "select":
         from select_tests import select
         sel = select(base=a.base, files=[f for f in a.files.split(",") if f] or None)

@@ -1,0 +1,133 @@
+name: Hunt night
+
+# Free-compute half of internal/plans/test-scale (Block 3). The repo is public, so
+# these runners cost nothing, and they carry what Apple clang cannot: real libFuzzer
+# and LeakSanitizer. Every job prints and uploads `HUNT` rows (tools/hunt/hunt.py); on
+# the Mac, `hunt.py pull` merges the latest run into the signature ledger.
+#
+# It never gates anything and never blocks main: a night that finds something is a
+# finding, not a red build. Not wired into build.yml for the same reason.
+#
+# Not here yet (plan section 12, Block 3 leftovers): RTSan (needs [[clang::nonblocking]]
+# on the audio entry point first), coverage -> tools/hunt/impact.tsv, and the 10-bug
+# benchmark. Each is its own job when it lands.
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "libFuzzer minutes per run"
+        default: "20"
+
+concurrency:
+  group: hunt-night
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  libfuzz:
+    name: libFuzzer targets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang libclang-rt-dev
+
+      # Corpus grows run to run: restore the last night's, save this night's.
+      - name: Restore fuzz corpus
+        uses: actions/cache@v4
+        with:
+          path: build-fuzz/corpus
+          key: hunt-corpus-${{ github.run_id }}
+          restore-keys: hunt-corpus-
+
+      - name: Fuzz
+        id: fuzz
+        continue-on-error: true
+        run: |
+          mins="${{ inputs.minutes }}"; mins="${mins:-20}"
+          export HUNT_LEDGER="$PWD/hunt-out/hunt-seen.tsv"
+          python3 tools/hunt/hunt.py run libfuzz --seed "$(date +%Y%m%d)" --budget "$mins" --out hunt-out
+          rc=$?
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hunt-libfuzz
+          path: |
+            hunt-out/hunt.tsv
+            hunt-out/libfuzz/**
+          if-no-files-found: warn
+
+  lsan:
+    name: Leak check (ASan with leaks on)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install dependencies
+        run: sudo tools/linux/deps-apt.sh
+
+      - name: Setup ccache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: hunt-lsan
+          restore-keys: hunt-lsan
+
+      # Same instrumented build the push gate uses (linux-sanitize in build.yml), but
+      # leaks reported. The push gate leaves them off: the first run here shows the
+      # baseline, so expect known process-lifetime leaks until suppressions are added.
+      - name: Build (instrumented)
+        run: |
+          export CC_FAMILY=clang SANITIZE=address,undefined BUILD_DIR=build-san
+          tools/linux/build.sh
+
+      - name: Headless self-tests with leak detection
+        env:
+          ASAN_OPTIONS: detect_leaks=1:abort_on_error=0:halt_on_error=0
+          UBSAN_OPTIONS: print_stacktrace=1
+        run: |
+          export HUNT_LEDGER="$PWD/hunt-out/hunt-seen.tsv"
+          python3 tools/hunt/hunt.py wrap lsan crash --budget 40 --out hunt-out -- \
+            ./.github/scripts/headless-tests.sh build-san/Infinite || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hunt-lsan
+          path: |
+            hunt-out/hunt.tsv
+            hunt-out/lsan.log
+          if-no-files-found: warn
+
+  summary:
+    name: Summary
+    needs: [libfuzz, lsan]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: hunt-*
+          path: rows
+      - name: Rows
+        run: |
+          echo "### Hunt night" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          grep -h '^HUNT ' rows/*/hunt.tsv 2>/dev/null | sort | uniq -c | tee -a "$GITHUB_STEP_SUMMARY" || echo "no rows" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "Merge on the Mac: python3 tools/hunt/hunt.py pull --run ${{ github.run_id }}" >> "$GITHUB_STEP_SUMMARY"
