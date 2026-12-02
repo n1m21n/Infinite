@@ -650,7 +650,6 @@ namespace tok
    constexpr float chat_fill_alpha_md = opacity_16;
    constexpr float chat_fill_alpha_sm = opacity_12;
    constexpr float chat_fill_alpha_xs = opacity_10;
-   constexpr float chat_glass_card_stroke = stroke_rule;
    constexpr float chat_messages_inset = gap_hair;
    constexpr float chat_outline_alpha_lg = opacity_40;
    constexpr float chat_outline_alpha_sm = opacity_30;
@@ -765,8 +764,6 @@ namespace tok
    constexpr float chat_messages_ratio = 2.0f;
    constexpr float chat_more_w_ratio = 2.0f;
    constexpr float chat_outline_shade_sm = 0.12f;
-   constexpr float chat_glass_card_fill_shade = 0.045f;
-   constexpr float chat_outline_shade_xs = 0.1f;
    constexpr float chat_path_shade = 0.1f;
    constexpr float chat_picker_ratio = 2.0f;
    constexpr float chat_pill_ratio = 2.0f;
