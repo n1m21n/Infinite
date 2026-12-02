@@ -478,3 +478,14 @@ Generate Samples|space|a recipe param, read only by generate's offline render (C
 Generate Samples|mood|a recipe param, read only by generate's offline render (CurrentRecipe -> Recipe.mood); GENSAMPLETEST covers the render
 Generate Samples|keepSeed|a recipe param: only decides whether Generate() pins the seed (mJob->pinned), never the audio thread; GENSAMPLETEST covers the render
 Piano|tremolo|tremolo is read only by ElectricPiano (PianoNode.cpp ProcessElectric, reached only when model is electric); the sweep rig's Piano uses the default kGrand model (PianoNode.h: tremolo comment 'electric only'), so the param cannot reach the picture or output in the rig
+# Panel page order and the kit-owned flag: main-thread state only.
+Drum Sequencer|pageorder|UI state: the page's place in the panel strip; the audio thread never reads it
+Mixer|pageorder|UI state: the page's place in the panel strip; the audio thread never reads it
+Drum Sequencer|lane0_kit|bookkeeping: the next groove may swap a kit-owned sample; read only on the main thread when a kit is loaded
+Drum Sequencer|lane1_kit|bookkeeping: the next groove may swap a kit-owned sample; read only on the main thread when a kit is loaded
+Drum Sequencer|lane2_kit|bookkeeping: the next groove may swap a kit-owned sample; read only on the main thread when a kit is loaded
+Drum Sequencer|lane3_kit|bookkeeping: the next groove may swap a kit-owned sample; read only on the main thread when a kit is loaded
+Drum Sequencer|lane4_kit|bookkeeping: the next groove may swap a kit-owned sample; read only on the main thread when a kit is loaded
+Drum Sequencer|lane5_kit|bookkeeping: the next groove may swap a kit-owned sample; read only on the main thread when a kit is loaded
+Drum Sequencer|lane6_kit|bookkeeping: the next groove may swap a kit-owned sample; read only on the main thread when a kit is loaded
+Drum Sequencer|lane7_kit|bookkeeping: the next groove may swap a kit-owned sample; read only on the main thread when a kit is loaded
