@@ -1,6 +1,9 @@
 // Per-frame self-test blocks moved verbatim out of the main loop in main.cpp.
 #include "app/AppShared.h"
 
+#include <chrono>
+#include <thread>
+
 namespace app
 {
 
@@ -2575,6 +2578,12 @@ void FrameTest_VIDEOSPEEDTEST(int frameId, GLFWwindow* window)
          // A repeat of the same source frame is not an update, so each phase
          // is held to the source frames it actually crossed, not to 60.
          auto* out = static_cast<OutputNode*>(gNodes[1].node.get());
+         // Both playback phases are counted in rendered frames but the video
+         // moves by Transport time. Unpaced (no vsync wait) 60 frames pass in
+         // a fraction of a second - too few source frames to hold the >= 10
+         // updates below to, and less than one reader restart takes.
+         if (frameId >= 64 && frameId < 184)
+            std::this_thread::sleep_for(std::chrono::milliseconds(16));
          if (frameId == 2)
          {
             const bool started = out->StartRecording(TmpPath("infinite_videospeedtest.mov"));
