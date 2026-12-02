@@ -42,6 +42,14 @@ YIELDS = {
     ("Cmd+-", "3D View"): ("src/app/frame/StagePresent.cpp", "viewHasKeys"),
 }
 
+# Areas inside an area, told apart by what the pointer is over: action-name prefix -> (area, file, the guards that
+# keep the two sets of keys apart). A guard that goes missing is reported, and the keys count as one area again.
+SUBAREAS = {
+    "Scene List: ": ("3D View", "src/app/panels/View3DPanel.cpp",
+                     ("if (!hovered || io.WantTextInput)",
+                      "const bool listKeys = ImGui::IsWindowHovered(")),
+}
+
 ROW_RX = re.compile(
     r'\{\s*I18N_KEY\("([^"]*)"\),\s*I18N_KEY\("([^"]*)"\),\s*((?:MODKEY|TERMKEY|"(?:[^"\\]|\\.)*"|\s)*),\s*I18N_KEY\('
 )
@@ -254,7 +262,16 @@ def check_overlap_and_os():
         for cat, act, c in rows:
             if act in MODE_ACTIONS:
                 continue
-            by_cat.setdefault((cat, c.lower()), []).append(act)
+            area = cat
+            for prefix, (parent, src, guards) in SUBAREAS.items():
+                if cat != parent or not act.startswith(prefix):
+                    continue
+                code = (ROOT / src).read_text()
+                if all(g in code for g in guards):
+                    area = f"{cat} ({prefix.rstrip(': ')})"
+                else:
+                    bad.append(f"[{plat}] {cat}: SUBAREAS says {src} keeps '{prefix.strip()}' keys apart, but that code is gone")
+            by_cat.setdefault((area, c.lower()), []).append(act)
         for (cat, c), acts in sorted(by_cat.items()):
             if len(set(acts)) > 1:
                 bad.append(f"[{plat}] {cat}: {c} does {len(set(acts))} things: {', '.join(sorted(set(acts)))}")

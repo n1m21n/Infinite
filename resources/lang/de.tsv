@@ -4365,3 +4365,254 @@ Work Path from Text	Arbeitspfad aus Text
 Worley Cracks	Worley-Risse
 Wrap	Umbrechen
 fBm Clouds	fBm-Wolken
+%d agent	%d Agent
+%d agents	%d Agenten
+%d change	%d Änderung
+%d changes	%d Änderungen
+%d edit	%d Bearbeitung
+%d edits	%d Bearbeitungen
+%d edits, %d steps	%d Bearbeitungen, %d Schritte
+%d node	%d Node
+%d nodes	%d Nodes
+16	=en
+422	=en
+44.1 kHz	=en
+4444	=en
+4444 XQ	=en
+48 kHz	=en
+8	=en
+96 kHz	=en
+AAC	=en
+AI fill for Remove, trained on public-domain pictures	KI-Füllung für Entfernen, trainiert mit gemeinfreien Bildern
+AI fill for the 2D Remove tool	KI-Füllung für das 2D-Entfernen-Werkzeug
+ALAC	=en
+Add a layer mask, from the selection when there is one (Shift-click: vector mask)	Ebenenmaske hinzufügen, aus der Auswahl, falls vorhanden (Umschalt-Klick: Vektormaske)
+Add to	Hinzufügen zu
+Adjust Last Operation	Letzte Operation anpassen
+Aim at Surface	Auf Oberfläche ausrichten
+All Transforms	Alle Transformationen
+Ask in the chat, or @mention an agent	Im Chat fragen oder einen Agenten mit @ erwähnen
+Audio codec	Audio-Codec
+Audio kb/s	Audio kbit/s
+Axis	Achse
+B-frames	B-Frames
+BMP	=en
+BW	SW
+Backface culling	Rückseiten ausblenden
+Bitrate	Bitrate
+Bitrate kb/s	Bitrate kbit/s
+Blend If this	Mischen, wenn: diese Ebene
+Blend If under	Mischen, wenn: darunter
+Body pose points from a picture	Körperhaltungspunkte aus einem Bild
+Both	Beide
+Channels	Kanäle
+Children	Kinder
+Clear paths	Pfade löschen
+Clipping region	Beschnittbereich
+Codec	Codec
+Color management	Farbmanagement
+Color space	Farbraum
+Colour Lookup Tables...	Farb-Lookup-Tabellen...
+Compression %	Kompression %
+Container	Container
+Copies that share the same node, so editing one changes all	Kopien mit gemeinsamem Node: eine zu ändern ändert alle
+Copy cameras	Kameras kopieren
+Copy lights	Lichter kopieren
+Copy point clouds	Punktwolken kopieren
+Copy surfaces	Flächen kopieren
+Deflate	=en
+Delete layer mask	Ebenenmaske löschen
+Delete vector mask	Vektormaske löschen
+Display as	Anzeigen als
+Dolly	Dolly
+Double-click time	Doppelklickzeit
+Drag a box to clip the view to	Rahmen ziehen, um die Ansicht darauf zu beschneiden
+Drag moves at once	Ziehen verschiebt sofort
+Drag threshold	Ziehschwelle
+Drop a Scene list row on another to make it follow that one	Eine Zeile der Szenenliste auf eine andere ziehen, damit sie ihr folgt
+Duplicate Data	Daten duplizieren
+Duplicate Linked	Verknüpft duplizieren
+Empties	Leerobjekte
+Empties selectable	Leerobjekte wählbar
+Empties shown	Leerobjekte sichtbar
+Encoding	Kodierung
+Encoding speed	Kodiergeschwindigkeit
+Error	Fehler
+Exit fullscreen (Esc)	Vollbild beenden (Esc)
+Eye height	Augenhöhe
+Face	Fläche
+Factor	Faktor
+Fade inactive	Inaktive abblenden
+Fade...	Abschwächen...
+File extensions	Dateiendungen
+File format	Dateiformat
+Filename	Dateiname
+Fill Layer	Füllebene
+Finds text in a picture for Extract Text	Findet Text im Bild für „Text extrahieren“
+Fine hair and fur edges for Select Subject	Feine Haar- und Fellkanten für „Motiv auswählen“
+Flip MatCap	MatCap spiegeln
+Float (Full)	Float (voll)
+Float (Half)	Float (halb)
+Fly speed	Fluggeschwindigkeit
+Fly with gravity	Mit Schwerkraft fliegen
+Follow Scene	Der Szene folgen
+Geometry to Origin	Geometrie zum Ursprung
+Glossy	Glänzend
+Good	Gut
+Grid Points	Rasterpunkte
+Grow the selection to the items it Follows or that Follow it, or shrink it back from its edge	Auswahl auf gefolgte oder folgende Elemente erweitern oder vom Rand her verkleinern
+H.264	=en
+HEIC	=en
+HEVC (H.265)	=en
+HQ	=en
+Hair Matte	Haarmaske
+Hand, face and pose tracking from a camera or picture	Hand-, Gesichts- und Posenverfolgung aus Kamera oder Bild
+Hide agent flow	Agentenfluss ausblenden
+Hostname	Hostname
+Idle	Untätig
+Image File	Bilddatei
+Image...	Bild...
+In front	Davor
+JPEG	=en
+JPEG 2000	=en
+Jump	Sprung
+Jump Back / Forward	Zurück / vor springen
+Jump by	Springen um
+Keyframe interval	Keyframe-Intervall
+LT	=en
+LZW	=en
+Launcher card at start	Startkarte beim Öffnen
+Launching this scene sets the project tempo to this value. Change the project tempo, then tick it again to store a new one.	Beim Starten dieser Szene wird das Projekttempo auf diesen Wert gesetzt. Projekttempo ändern und erneut ankreuzen, um einen neuen Wert zu speichern.
+Line Art and Colour	Linienzeichnung und Farbe
+Linear Rec.709	Rec.709 linear
+Lists everything under the pointer to pick one	Listet alles unter dem Zeiger zur Auswahl auf
+Lock W	W sperren
+Lock as 4D	Als 4D sperren
+Lock rotation	Drehung sperren
+MIDI	=en
+MPEG-4	=en
+Make Follow by Drag	Durch Ziehen folgen lassen
+Marker	Marker
+Max rate kb/s	Max. Rate kbit/s
+Memory	Speicher
+Merge	Zusammenfügen
+Metaballs selectable	Metabälle wählbar
+Metaballs shown	Metabälle sichtbar
+Mode column	Modusspalte
+Motion JPEG	=en
+Motion paths	Bewegungspfade
+Names	Namen
+Names to select. * matches any text.	Auszuwählende Namen. * steht für beliebigen Text.
+Move the playhead by the jump set in Render > Frame Range	Bewegt den Abspielkopf um den in Render > Frame Range gesetzten Sprung
+Natural trackpad scrolling	Natürliches Trackpad-Scrollen
+Nearest face	Nächste Fläche
+New chat (after this reply)	Neuer Chat (nach dieser Antwort)
+New fill or adjustment layer	Neue Füll- oder Einstellungsebene
+Not assigned	Nicht zugewiesen
+Only axis aligned	Nur achsenparallel
+Open in window	In Fenster öffnen
+OpenEXR	=en
+Opens or closes every follower under its item in the Scene list	Öffnet oder schließt alle Folgeelemente unter ihrem Eintrag in der Szenenliste
+Opens or closes one more level of the tree	Öffnet oder schließt eine weitere Baumebene
+Opens the whole tree and goes to the top	Öffnet den ganzen Baum und springt nach oben
+Opus	=en
+Orbit around the item under the mouse	Um das Element unter der Maus kreisen
+Orbit method	Orbit-Methode
+Origin	Ursprung
+Origin to 3D Cursor	Ursprung zum 3D-Cursor
+Origin to Geometry	Ursprung zur Geometrie
+Orthographic	Orthografisch
+Others	Andere
+Override	Überschreiben
+PCM	=en
+PIZ	=en
+PNG	=en
+PackBits	=en
+Paragraph	Absatz
+Pen drag threshold	Ziehschwelle des Stifts
+Pen full pressure at	Volldruck des Stifts bei
+Pen softness	Stiftweichheit
+Photo to Line Art and Colorize for 2D layers	Foto zu Linienzeichnung und Kolorieren für 2D-Ebenen
+Play Rendered Animation	Gerenderte Animation abspielen
+Point clouds selectable	Punktwolken wählbar
+Point clouds shown	Punktwolken sichtbar
+Previous / Next Frame	Vorheriger / nächster Frame
+ProRes	=en
+ProRes needs QuickTime; MPEG-4 writes H.264.	ProRes benötigt QuickTime; MPEG-4 schreibt H.264.
+Proxy	=en
+Push/Pull	Drücken/Ziehen
+Quality %	Qualität %
+QuickTime	=en
+RGBA	=en
+RLE	=en
+Rate control	Ratensteuerung
+Realtime	Echtzeit
+Reference Image	Referenzbild
+Relights a photo: its shading is read from a blur of its brightness and replaced by a lamp from Angle and Elevation. Ambient is the base light, Warmth tints the lamp, Softness sets the shading scale.	Beleuchtet ein Foto neu: Die Schattierung wird aus einer Unschärfe der Helligkeit gelesen und durch eine Lampe aus Angle und Elevation ersetzt. Ambient ist das Grundlicht, Warmth tönt die Lampe, Softness bestimmt den Maßstab der Schattierung.
+Remove (Clean)	Entfernen (sauber)
+Rename Scene	Szene umbenennen
+Repeat History	Verlauf wiederholen
+Rotation & Scale	Drehung und Skalierung
+Running	Läuft
+Same target	Gleiches Ziel
+Scene List: Expand / Collapse All	Szenenliste: alles auf-/zuklappen
+Scene List: Open / Close One Level	Szenenliste: eine Ebene öffnen / schließen
+Scene List: Page Up / Down	Szenenliste: Seite hoch / runter
+Scene List: Show Hierarchy	Szenenliste: Hierarchie zeigen
+Scrolls the Scene list a page	Blättert die Szenenliste um eine Seite
+Select Child	Kind auswählen
+Select Less	Weniger auswählen
+Select Menu	Auswahlmenü
+Select More	Mehr auswählen
+Select More / Less	Mehr / weniger auswählen
+Select Parent	Elternobjekt auswählen
+Select Parent / Child	Eltern / Kind auswählen
+Select Subject, Object and Depth in 2D	Motiv, Objekt und Tiefe in 2D auswählen
+Select what the selection Follows, or what Follows it; Shift keeps the selection	Wählt, wem die Auswahl folgt oder was ihr folgt; Umschalt behält die Auswahl
+Separate units	Getrennte Einheiten
+Set Origin	Ursprung setzen
+Set Tempo on Launch (%s)	Tempo beim Start setzen (%s)
+Shade	Schattierung
+Shade Flat	Flach schattieren
+Shade Smooth	Glatt schattieren
+Shade Smooth by Angle	Glatt nach Winkel schattieren
+Shadow intensity	Schattenstärke
+Sharper Upscale 2x for 2D layers	Schärferes 2x-Hochskalieren für 2D-Ebenen
+Show agent flow	Agentenfluss einblenden
+Show the active layer's mask as a red overlay over the picture; press again to hide it	Maske der aktiven Ebene rot über dem Bild zeigen; erneut drücken zum Ausblenden
+Shrink/Fatten	Schrumpfen/Aufblähen
+Side	Seite
+Square	Quadratisch
+Step the playhead one frame at the render frame rate	Abspielkopf um einen Frame der Render-Bildrate bewegen
+Stereo	Stereo
+Stop all	Alle stoppen
+Surface pick	Oberflächenauswahl
+Swap Width and Height	Breite und Höhe tauschen
+TIFF	=en
+Talk to @%s	Mit @%s sprechen
+Targa	=en
+Targa Raw	Targa unkomprimiert
+Text Reader	Texterkennung
+Textured	Texturiert
+The selected layers are empty	Die ausgewählten Ebenen sind leer
+To Sphere	Zur Kugel
+Trackball	Trackball
+Transform Selection...	Auswahl transformieren...
+Turntable	Drehteller
+Typed values are expressions	Eingegebene Werte sind Ausdrücke
+Upscale	Hochskalieren
+Vertex Slide	Vertex gleiten
+Video codec	Video-Codec
+Viewport Shading	Viewport-Schattierung
+Volume	Volumen
+White point	Weißpunkt
+Wire	Drahtgitter
+Wire opacity	Drahtgitter-Deckkraft
+X-ray alpha	Röntgen-Alpha
+ZIP	=en
+ZIPS	=en
+Zoom drag (Ctrl + middle)	Zoom-Ziehen (Strg + Mitteltaste)
+Zoom drag axis	Achse für Zoom-Ziehen
+not assigned	nicht zugewiesen
+sRGB	=en
+audio\cVolume	Lautstärke

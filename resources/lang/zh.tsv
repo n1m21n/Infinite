@@ -4366,3 +4366,254 @@ Work Path from Text	从文本建立工作路径
 Worley Cracks	Worley 裂纹
 Wrap	折回
 fBm Clouds	fBm 云彩
+%d agent	%d 个代理
+%d agents	%d 个代理
+%d change	%d 处更改
+%d changes	%d 处更改
+%d edit	%d 次编辑
+%d edits	%d 次编辑
+%d edits, %d steps	%d 次编辑，%d 步
+%d node	%d 个节点
+%d nodes	%d 个节点
+16	=en
+422	=en
+44.1 kHz	=en
+4444	=en
+4444 XQ	=en
+48 kHz	=en
+8	=en
+96 kHz	=en
+AAC	=en
+AI fill for Remove, trained on public-domain pictures	“移除”的 AI 填充，使用公有领域图片训练
+AI fill for the 2D Remove tool	2D 移除工具的 AI 填充
+ALAC	=en
+Add a layer mask, from the selection when there is one (Shift-click: vector mask)	添加图层蒙版；有选区时按选区生成（Shift 点击：矢量蒙版）
+Add to	添加到
+Adjust Last Operation	调整上一步操作
+Aim at Surface	对准表面
+All Transforms	所有变换
+Ask in the chat, or @mention an agent	在聊天中提问，或用 @ 提及代理
+Audio codec	音频编解码器
+Audio kb/s	音频 kb/s
+Axis	轴
+B-frames	B 帧
+BMP	=en
+BW	黑白
+Backface culling	背面剔除
+Bitrate	码率
+Bitrate kb/s	码率 kb/s
+Blend If this	混合颜色带：本图层
+Blend If under	混合颜色带：下一图层
+Body pose points from a picture	从图片提取身体姿态点
+Both	两面
+Channels	声道
+Children	子项
+Clear paths	清除路径
+Clipping region	裁剪区域
+Codec	编解码器
+Color management	色彩管理
+Color space	色彩空间
+Colour Lookup Tables...	颜色查找表...
+Compression %	压缩 %
+Container	容器格式
+Copies that share the same node, so editing one changes all	共享同一节点的副本，编辑其一即全部改变
+Copy cameras	复制摄像机
+Copy lights	复制灯光
+Copy point clouds	复制点云
+Copy surfaces	复制表面
+Deflate	=en
+Delete layer mask	删除图层蒙版
+Delete vector mask	删除矢量蒙版
+Display as	显示为
+Dolly	推拉
+Double-click time	双击间隔
+Drag a box to clip the view to	拖出方框以裁剪视图
+Drag moves at once	拖动立即移动
+Drag threshold	拖动阈值
+Drop a Scene list row on another to make it follow that one	将场景列表中的一行拖到另一行上，使其跟随该项
+Duplicate Data	复制数据
+Duplicate Linked	关联复制
+Empties	空物体
+Empties selectable	空物体可选
+Empties shown	显示空物体
+Encoding	编码
+Encoding speed	编码速度
+Error	错误
+Exit fullscreen (Esc)	退出全屏（Esc）
+Eye height	视点高度
+Face	面
+Factor	系数
+Fade inactive	淡化未激活项
+Fade...	渐隐...
+File extensions	文件扩展名
+File format	文件格式
+Filename	文件名
+Fill Layer	填充图层
+Finds text in a picture for Extract Text	在图片中查找文字，供“提取文字”使用
+Fine hair and fur edges for Select Subject	为“选择主体”提供精细的毛发边缘
+Flip MatCap	翻转 MatCap
+Float (Full)	浮点（全精度）
+Float (Half)	浮点（半精度）
+Fly speed	飞行速度
+Fly with gravity	带重力飞行
+Follow Scene	跟随场景
+Geometry to Origin	几何体移到原点
+Glossy	光泽
+Good	优质
+Grid Points	网格点
+Grow the selection to the items it Follows or that Follow it, or shrink it back from its edge	将选择扩展到其跟随或跟随它的项目，或从边缘收缩
+H.264	=en
+HEIC	=en
+HEVC (H.265)	=en
+HQ	=en
+Hair Matte	头发遮罩
+Hand, face and pose tracking from a camera or picture	从摄像头或图片追踪手、脸和姿态
+Hide agent flow	隐藏代理流程
+Hostname	主机名
+Idle	空闲
+Image File	图像文件
+Image...	图像...
+In front	前置显示
+JPEG	=en
+JPEG 2000	=en
+Jump	跳转量
+Jump Back / Forward	向后 / 向前跳转
+Jump by	跳转单位
+Keyframe interval	关键帧间隔
+LT	=en
+LZW	=en
+Launcher card at start	启动时显示启动卡片
+Launching this scene sets the project tempo to this value. Change the project tempo, then tick it again to store a new one.	启动此场景时会将工程速度设为该值。修改工程速度后再次勾选即可保存新值。
+Line Art and Colour	线稿与上色
+Linear Rec.709	线性 Rec.709
+Lists everything under the pointer to pick one	列出指针下的所有项目以供选择
+Lock W	锁定 W
+Lock as 4D	按四维锁定
+Lock rotation	锁定旋转
+MIDI	=en
+MPEG-4	=en
+Make Follow by Drag	拖动以建立跟随
+Marker	标记
+Max rate kb/s	最大码率 kb/s
+Memory	内存
+Merge	合并
+Metaballs selectable	元球可选
+Metaballs shown	显示元球
+Mode column	模式列
+Motion JPEG	=en
+Motion paths	运动路径
+Names	名称
+Names to select. * matches any text.	要选择的名称。* 匹配任意文本。
+Move the playhead by the jump set in Render > Frame Range	按 Render > Frame Range 中设置的跳转量移动播放头
+Natural trackpad scrolling	触控板自然滚动
+Nearest face	最近的面
+New chat (after this reply)	新对话（本次回复之后）
+New fill or adjustment layer	新建填充或调整图层
+Not assigned	未指定
+Only axis aligned	仅轴对齐时
+Open in window	在窗口中打开
+OpenEXR	=en
+Opens or closes every follower under its item in the Scene list	在场景列表中展开或收起每一项下的所有跟随项
+Opens or closes one more level of the tree	将树状结构再展开或收起一层
+Opens the whole tree and goes to the top	展开整棵树并回到顶部
+Opus	=en
+Orbit around the item under the mouse	围绕鼠标下的物体旋转
+Orbit method	环绕方式
+Origin	原点
+Origin to 3D Cursor	原点移到 3D 游标
+Origin to Geometry	原点移到几何体
+Orthographic	正交
+Others	其他
+Override	覆盖
+PCM	=en
+PIZ	=en
+PNG	=en
+PackBits	=en
+Paragraph	段落
+Pen drag threshold	压感笔拖动阈值
+Pen full pressure at	压感笔满压值
+Pen softness	压感笔柔和度
+Photo to Line Art and Colorize for 2D layers	为 2D 图层提供照片转线稿和上色
+Play Rendered Animation	播放已渲染动画
+Point clouds selectable	点云可选
+Point clouds shown	显示点云
+Previous / Next Frame	上一帧 / 下一帧
+ProRes	=en
+ProRes needs QuickTime; MPEG-4 writes H.264.	ProRes 需要 QuickTime；MPEG-4 写入 H.264。
+Proxy	=en
+Push/Pull	推/拉
+Quality %	质量 %
+QuickTime	=en
+RGBA	=en
+RLE	=en
+Rate control	码率控制
+Realtime	实时
+Reference Image	参考图像
+Relights a photo: its shading is read from a blur of its brightness and replaced by a lamp from Angle and Elevation. Ambient is the base light, Warmth tints the lamp, Softness sets the shading scale.	为照片重新打光：从亮度的模糊中读取明暗，并替换为由 Angle 和 Elevation 决定的灯光。Ambient 是基础光，Warmth 为灯光着色，Softness 设定明暗尺度。
+Remove (Clean)	移除（干净）
+Rename Scene	重命名场景
+Repeat History	重复历史操作
+Rotation & Scale	旋转与缩放
+Running	运行中
+Same target	相同目标
+Scene List: Expand / Collapse All	场景列表：全部展开 / 收起
+Scene List: Open / Close One Level	场景列表：展开 / 收起一层
+Scene List: Page Up / Down	场景列表：上下翻页
+Scene List: Show Hierarchy	场景列表：显示层级
+Scrolls the Scene list a page	将场景列表滚动一页
+Select Child	选择子项
+Select Less	缩减选择
+Select Menu	选择菜单
+Select More	扩展选择
+Select More / Less	扩展 / 缩减选择
+Select Parent	选择父项
+Select Parent / Child	选择父项 / 子项
+Select Subject, Object and Depth in 2D	在 2D 中选择主体、对象和深度
+Select what the selection Follows, or what Follows it; Shift keeps the selection	选择所选项跟随的目标或跟随它的项目；按住 Shift 保留当前选择
+Separate units	分离单位
+Set Origin	设置原点
+Set Tempo on Launch (%s)	启动时设置速度（%s）
+Shade	着色
+Shade Flat	平直着色
+Shade Smooth	平滑着色
+Shade Smooth by Angle	按角度平滑着色
+Shadow intensity	阴影强度
+Sharper Upscale 2x for 2D layers	为 2D 图层提供更清晰的 2 倍放大
+Show agent flow	显示代理流程
+Show the active layer's mask as a red overlay over the picture; press again to hide it	以红色叠加显示当前图层的蒙版；再按一次隐藏
+Shrink/Fatten	收缩/膨胀
+Side	面向
+Square	方形
+Step the playhead one frame at the render frame rate	按渲染帧率将播放头移动一帧
+Stereo	立体声
+Stop all	全部停止
+Surface pick	表面拾取
+Swap Width and Height	交换宽高
+TIFF	=en
+Talk to @%s	与 @%s 对话
+Targa	=en
+Targa Raw	Targa 无压缩
+Text Reader	文字识别
+Textured	纹理
+The selected layers are empty	所选图层为空
+To Sphere	球形化
+Trackball	轨迹球
+Transform Selection...	变换选区...
+Turntable	转盘
+Typed values are expressions	输入值作为表达式
+Upscale	放大
+Vertex Slide	顶点滑移
+Video codec	视频编解码器
+Viewport Shading	视口着色方式
+Volume	体积
+White point	白点
+Wire	线框
+Wire opacity	线框不透明度
+X-ray alpha	透视透明度
+ZIP	=en
+ZIPS	=en
+Zoom drag (Ctrl + middle)	拖动缩放（Ctrl + 中键）
+Zoom drag axis	拖动缩放轴向
+not assigned	未指定
+sRGB	=en
+audio\cVolume	音量

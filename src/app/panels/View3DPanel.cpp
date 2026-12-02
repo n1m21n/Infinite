@@ -9041,7 +9041,7 @@ namespace
             IntInputRow(T("Audio kb/s"), &set.audBitrate);
             set.audBitrate = std::clamp(set.audBitrate, 0, params::view3d::bitrate_hi);
          }
-         FloatRow(T("Volume"), &set.audVolume, 0.0f, params::view3d::audio_volume_hi, "%.2f");
+         FloatRow(TC("audio", "Volume"), &set.audVolume, 0.0f, params::view3d::audio_volume_hi, "%.2f");
       });
    }
 
@@ -9971,7 +9971,7 @@ namespace
             if (MenuParts::Item(T("Copy"), Keymap::Text(Keymap::Act::Copy))) sCopiedItems = SelectedItems(scene);
             if (MenuParts::Item(T("Paste"), Keymap::Text(Keymap::Act::Paste), false, !sCopiedItems.empty())) PasteItems(scene);
             if (MenuParts::Item(T("Duplicate"), "Shift+D")) QueueDuplicate(true, false);
-            if (MenuParts::Item(T("Duplicate Linked"), "Alt+D")) QueueDuplicate(true, true);
+            if (MenuParts::Item(T("Duplicate Linked"), Keymap::Text(Keymap::Act::V3DuplicateLinked))) QueueDuplicate(true, true);
             if (MenuParts::Item(T("Hide"), "H")) HideSelected(scene);
             MenuParts::Separator();
             if (MenuParts::Item(T("Frame"), "F")) FrameItems(scene, false);
@@ -9983,6 +9983,14 @@ namespace
             if (MenuParts::Item(T("Ungroup"), Keymap::Text(Keymap::Act::Ungroup), false, grouped)) GroupSelected(scene, false);
             if (MenuParts::SubMenu(T("Source"), one != nullptr)) // a disabled submenu never opens: one is set
             {
+               if (MenuParts::Item(T("Go to node")))
+                  if (GraphNode* gn = FindNodeByUid(one->uid))
+                  {
+                     gRequestSelectNodeIndex = gn->index;
+                     gRequestFitViewNodeIndex = gn->index;
+                     sGoToNode++;
+                  }
+               MenuParts::Separator();
                for (GraphNode* gn : SourceChoices(scene, *one))
                   if (MenuParts::Item((gn->typeName + " " + std::to_string(gn->index)).c_str(), nullptr, gn->uid == one->uid) && gn->uid != one->uid)
                      SetSource(scene, *one, gn->uid);
@@ -9992,16 +10000,6 @@ namespace
             {
                DrawObjectItems(scene);
                ImGui::EndMenu();
-            }
-            {
-               MenuParts::Separator();
-               if (MenuParts::Item(T("Go to node"), nullptr, false, one != nullptr))
-                  if (GraphNode* gn = FindNodeByUid(one->uid))
-                  {
-                     gRequestSelectNodeIndex = gn->index;
-                     gRequestFitViewNodeIndex = gn->index;
-                     sGoToNode++;
-                  }
             }
             MenuParts::Separator();
             if (MenuParts::Item(T("Remove"), "X")) DeleteSelected(scene);

@@ -4372,3 +4372,254 @@ Work Path from Text	Рабочий контур из текста
 Worley Cracks	Трещины Уорли
 Wrap	Перенос
 fBm Clouds	Облака fBm
+%d agent	%d агент
+%d agents	%d агентов
+%d change	%d изменение
+%d changes	%d изменений
+%d edit	%d правка
+%d edits	%d правок
+%d edits, %d steps	правок: %d, шагов: %d
+%d node	%d узел
+%d nodes	%d узлов
+16	=en
+422	=en
+44.1 kHz	=en
+4444	=en
+4444 XQ	=en
+48 kHz	=en
+8	=en
+96 kHz	=en
+AAC	=en
+AI fill for Remove, trained on public-domain pictures	ИИ-заливка для «Удаления», обученная на изображениях из общественного достояния
+AI fill for the 2D Remove tool	ИИ-заливка для 2D-инструмента удаления
+ALAC	=en
+Add a layer mask, from the selection when there is one (Shift-click: vector mask)	Добавить маску слоя, из выделения, если оно есть (Shift-клик: векторная маска)
+Add to	Добавить в
+Adjust Last Operation	Изменить последнюю операцию
+Aim at Surface	Нацелить на поверхность
+All Transforms	Все преобразования
+Ask in the chat, or @mention an agent	Спросите в чате или упомяните агента через @
+Audio codec	Аудиокодек
+Audio kb/s	Аудио кбит/с
+Axis	Ось
+B-frames	B-кадры
+BMP	=en
+BW	ЧБ
+Backface culling	Отсечение задних граней
+Bitrate	Битрейт
+Bitrate kb/s	Битрейт, кбит/с
+Blend If this	Наложить, если: этот слой
+Blend If under	Наложить, если: слой ниже
+Body pose points from a picture	Точки позы тела по изображению
+Both	Обе
+Channels	Каналы
+Children	Дочерние
+Clear paths	Очистить траектории
+Clipping region	Область отсечения
+Codec	Кодек
+Color management	Управление цветом
+Color space	Цветовое пространство
+Colour Lookup Tables...	Таблицы поиска цвета...
+Compression %	Сжатие %
+Container	Контейнер
+Copies that share the same node, so editing one changes all	Копии с общим узлом: изменение одной меняет все
+Copy cameras	Копировать камеры
+Copy lights	Копировать источники света
+Copy point clouds	Копировать облака точек
+Copy surfaces	Копировать поверхности
+Deflate	=en
+Delete layer mask	Удалить маску слоя
+Delete vector mask	Удалить векторную маску
+Display as	Показывать как
+Dolly	Наезд
+Double-click time	Интервал двойного щелчка
+Drag a box to clip the view to	Растяните рамку, чтобы обрезать вид по ней
+Drag moves at once	Перетаскивание двигает сразу
+Drag threshold	Порог перетаскивания
+Drop a Scene list row on another to make it follow that one	Перетащите строку списка сцены на другую, чтобы она следовала за ней
+Duplicate Data	Дублирование данных
+Duplicate Linked	Дублировать со связью
+Empties	Пустышки
+Empties selectable	Пустышки выбираются
+Empties shown	Пустышки видны
+Encoding	Кодирование
+Encoding speed	Скорость кодирования
+Error	Ошибка
+Exit fullscreen (Esc)	Выйти из полноэкранного режима (Esc)
+Eye height	Высота глаз
+Face	Грань
+Factor	Коэффициент
+Fade inactive	Приглушать неактивные
+Fade...	Ослабить...
+File extensions	Расширения файлов
+File format	Формат файла
+Filename	Имя файла
+Fill Layer	Слой-заливка
+Finds text in a picture for Extract Text	Находит текст на изображении для «Извлечь текст»
+Fine hair and fur edges for Select Subject	Тонкие края волос и меха для «Выделить объект»
+Flip MatCap	Отразить MatCap
+Float (Full)	Float (полная)
+Float (Half)	Float (половинная)
+Fly speed	Скорость полёта
+Fly with gravity	Полёт с гравитацией
+Follow Scene	Следовать сцене
+Geometry to Origin	Геометрию в точку начала
+Glossy	Глянец
+Good	Хорошее
+Grid Points	Точки сетки
+Grow the selection to the items it Follows or that Follow it, or shrink it back from its edge	Расширяет выделение на объекты, за которыми оно следует или которые следуют за ним, или сужает с края
+H.264	=en
+HEIC	=en
+HEVC (H.265)	=en
+HQ	=en
+Hair Matte	Маска волос
+Hand, face and pose tracking from a camera or picture	Отслеживание рук, лица и позы по камере или изображению
+Hide agent flow	Скрыть поток агентов
+Hostname	Имя компьютера
+Idle	Ожидает
+Image File	Файл изображения
+Image...	Изображение...
+In front	Спереди
+JPEG	=en
+JPEG 2000	=en
+Jump	Шаг перехода
+Jump Back / Forward	Переход назад / вперёд
+Jump by	Переход на
+Keyframe interval	Интервал ключевых кадров
+LT	=en
+LZW	=en
+Launcher card at start	Стартовая карточка при запуске
+Launching this scene sets the project tempo to this value. Change the project tempo, then tick it again to store a new one.	При запуске этой сцены темп проекта станет таким. Измените темп проекта и отметьте снова, чтобы сохранить новое значение.
+Line Art and Colour	Контурный рисунок и цвет
+Linear Rec.709	Линейный Rec.709
+Lists everything under the pointer to pick one	Показывает всё под указателем, чтобы выбрать одно
+Lock W	Заблокировать W
+Lock as 4D	Блокировать как 4D
+Lock rotation	Заблокировать вращение
+MIDI	=en
+MPEG-4	=en
+Make Follow by Drag	Следование перетаскиванием
+Marker	Маркер
+Max rate kb/s	Макс. битрейт, кбит/с
+Memory	Память
+Merge	Объединить
+Metaballs selectable	Метаболы выбираются
+Metaballs shown	Метаболы видны
+Mode column	Столбец режима
+Motion JPEG	=en
+Motion paths	Траектории движения
+Names	Имена
+Names to select. * matches any text.	Имена для выделения. * заменяет любой текст.
+Move the playhead by the jump set in Render > Frame Range	Сдвигает указатель на шаг, заданный в Render > Frame Range
+Natural trackpad scrolling	Естественная прокрутка трекпада
+Nearest face	Ближайшая грань
+New chat (after this reply)	Новый чат (после этого ответа)
+New fill or adjustment layer	Новый слой-заливка или корректирующий слой
+Not assigned	Не назначено
+Only axis aligned	Только при выравнивании по осям
+Open in window	Открыть в окне
+OpenEXR	=en
+Opens or closes every follower under its item in the Scene list	Раскрывает или сворачивает всех последователей под их объектом в списке сцены
+Opens or closes one more level of the tree	Раскрывает или сворачивает ещё один уровень дерева
+Opens the whole tree and goes to the top	Раскрывает всё дерево и переходит в начало
+Opus	=en
+Orbit around the item under the mouse	Вращать вокруг объекта под мышью
+Orbit method	Способ облёта
+Origin	Точка начала
+Origin to 3D Cursor	Точку начала к 3D-курсору
+Origin to Geometry	Точку начала к геометрии
+Orthographic	Ортографическая
+Others	Прочие
+Override	Переопределить
+PCM	=en
+PIZ	=en
+PNG	=en
+PackBits	=en
+Paragraph	Абзац
+Pen drag threshold	Порог перетаскивания пером
+Pen full pressure at	Полное нажатие пера при
+Pen softness	Мягкость пера
+Photo to Line Art and Colorize for 2D layers	Фото в контур и раскрашивание для 2D-слоёв
+Play Rendered Animation	Проиграть отрендеренную анимацию
+Point clouds selectable	Облака точек выбираются
+Point clouds shown	Облака точек видны
+Previous / Next Frame	Предыдущий / следующий кадр
+ProRes	=en
+ProRes needs QuickTime; MPEG-4 writes H.264.	ProRes требует QuickTime; MPEG-4 записывает H.264.
+Proxy	=en
+Push/Pull	Вдавить/вытянуть
+Quality %	Качество %
+QuickTime	=en
+RGBA	=en
+RLE	=en
+Rate control	Управление битрейтом
+Realtime	Реальное время
+Reference Image	Опорное изображение
+Relights a photo: its shading is read from a blur of its brightness and replaced by a lamp from Angle and Elevation. Ambient is the base light, Warmth tints the lamp, Softness sets the shading scale.	Переосвещает фото: тени считываются из размытой яркости и заменяются лампой, заданной Angle и Elevation. Ambient — базовый свет, Warmth подкрашивает лампу, Softness задаёт масштаб теней.
+Remove (Clean)	Удалить (чисто)
+Rename Scene	Переименовать сцену
+Repeat History	Повторить из истории
+Rotation & Scale	Вращение и масштаб
+Running	Выполняется
+Same target	Та же цель
+Scene List: Expand / Collapse All	Список сцены: развернуть / свернуть всё
+Scene List: Open / Close One Level	Список сцены: открыть / закрыть один уровень
+Scene List: Page Up / Down	Список сцены: страница вверх / вниз
+Scene List: Show Hierarchy	Список сцены: показать иерархию
+Scrolls the Scene list a page	Прокручивает список сцены на страницу
+Select Child	Выбрать дочерний
+Select Less	Выбрать меньше
+Select Menu	Меню выбора
+Select More	Выбрать больше
+Select More / Less	Выбрать больше / меньше
+Select Parent	Выбрать родителя
+Select Parent / Child	Выбрать родителя / дочерний
+Select Subject, Object and Depth in 2D	Выделение объекта, предмета и глубины в 2D
+Select what the selection Follows, or what Follows it; Shift keeps the selection	Выбирает то, за чем следует выделение, или то, что следует за ним; Shift сохраняет выделение
+Separate units	Раздельные единицы
+Set Origin	Задать точку начала
+Set Tempo on Launch (%s)	Задавать темп при запуске (%s)
+Shade	Затенение
+Shade Flat	Плоское затенение
+Shade Smooth	Гладкое затенение
+Shade Smooth by Angle	Сглаживание по углу
+Shadow intensity	Интенсивность тени
+Sharper Upscale 2x for 2D layers	Более чёткое увеличение 2x для 2D-слоёв
+Show agent flow	Показать поток агентов
+Show the active layer's mask as a red overlay over the picture; press again to hide it	Показывает маску активного слоя красным поверх изображения; нажмите ещё раз, чтобы скрыть
+Shrink/Fatten	Сжать/раздуть
+Side	Сторона
+Square	Квадрат
+Step the playhead one frame at the render frame rate	Сдвигает указатель на один кадр с частотой кадров рендера
+Stereo	Стерео
+Stop all	Остановить всё
+Surface pick	Выбор по поверхности
+Swap Width and Height	Поменять ширину и высоту
+TIFF	=en
+Talk to @%s	Написать @%s
+Targa	=en
+Targa Raw	Targa без сжатия
+Text Reader	Распознавание текста
+Textured	С текстурой
+The selected layers are empty	Выбранные слои пусты
+To Sphere	В сферу
+Trackball	Трекбол
+Transform Selection...	Трансформировать выделение...
+Turntable	Поворотный круг
+Typed values are expressions	Вводимые значения — выражения
+Upscale	Увеличение
+Vertex Slide	Сдвиг вершины
+Video codec	Видеокодек
+Viewport Shading	Затенение вьюпорта
+Volume	Объём
+White point	Точка белого
+Wire	Каркас
+Wire opacity	Непрозрачность каркаса
+X-ray alpha	Прозрачность рентгена
+ZIP	=en
+ZIPS	=en
+Zoom drag (Ctrl + middle)	Зум перетаскиванием (Ctrl + средняя)
+Zoom drag axis	Ось зума перетаскиванием
+not assigned	не назначено
+sRGB	=en
+audio\cVolume	Громкость

@@ -5,6 +5,8 @@
 #include <cctype>
 #include <functional>
 #include "app/AppShared.h"
+#include "app/graph/NodeParams.h"
+#include "platform/AppPaths.h"
 #include "app/panels/CurveEditorPanel.h"
 #include "app/panels/FieldPatcherPanel.h"
 #include "imgui.h"
@@ -261,6 +263,43 @@ namespace app
             Toggle("view3dZoomToMouse", &gView3DPrefs.zoomToMouse, SaveWorkspaceSettings),
             Toggle("view3dOrbitAroundSelection", &gView3DPrefs.orbitSelection, SaveWorkspaceSettings),
             Toggle("view3dInvertZoom", &gView3DPrefs.invertZoom, SaveWorkspaceSettings),
+            Number("view3dOrbitMethod", &gView3DPrefs.rotateMethod, 0, 1, SaveWorkspaceSettings),
+            Number("view3dZoomDrag", &gView3DPrefs.zoomMethod, 0, 2, SaveWorkspaceSettings),
+            Number("view3dZoomDragAxis", &gView3DPrefs.zoomAxis, 0, 1, SaveWorkspaceSettings),
+            Toggle("view3dOrbitUnderMouse", &gView3DPrefs.depthNavigate, SaveWorkspaceSettings),
+            Toggle("view3dNaturalScroll", &gView3DPrefs.naturalScroll, SaveWorkspaceSettings),
+            Toggle("view3dTypedExpressions", &gView3DPrefs.numericAdvanced, SaveWorkspaceSettings),
+            Toggle("view3dCopySurfaces", &gView3DPrefs.dupSurface, SaveWorkspaceSettings),
+            Toggle("view3dCopyCameras", &gView3DPrefs.dupCamera, SaveWorkspaceSettings),
+            Toggle("view3dCopyLights", &gView3DPrefs.dupLight, SaveWorkspaceSettings),
+            Toggle("view3dCopyPointClouds", &gView3DPrefs.dupPoints, SaveWorkspaceSettings),
+            Toggle("view3dFlyGravity", &gView3DPrefs.walkGravity, SaveWorkspaceSettings),
+            Number("view3dFlySpeed", &gView3DPrefs.walkSpeed, params::settings::walk_speed_lo, params::settings::walk_speed_hi, SaveWorkspaceSettings),
+            Number("view3dEyeHeight", &gView3DPrefs.walkHeight, params::settings::walk_height_lo, params::settings::walk_height_hi, SaveWorkspaceSettings),
+            Toggle("view3dDragMovesAtOnce", &gView3DPrefs.dragImmediately, SaveWorkspaceSettings),
+            Number("view3dPenDragThreshold", &gView3DPrefs.dragTablet, params::settings::drag_threshold_lo, params::settings::drag_threshold_hi, SaveWorkspaceSettings),
+            Number("view3dPenFullPressure", &gView3DPrefs.pressureMax, params::settings::pressure_max_lo, 1.0f, SaveWorkspaceSettings),
+            Number("view3dPenSoftness", &gView3DPrefs.pressureSoft, -1.0f, 1.0f, SaveWorkspaceSettings),
+            // ImGui's own input timings, read through the context so a call without one fails instead of asserting.
+            { "dragThreshold", [] { return ImGui::GetCurrentContext() ? json(ImGui::GetIO().MouseDragThreshold) : json(); },
+              [](const json& v)
+              {
+                 if (!ImGui::GetCurrentContext() || !v.is_number() || v.get<float>() < params::settings::drag_threshold_lo || v.get<float>() > params::settings::drag_threshold_hi)
+                    return false;
+                 ImGui::GetIO().MouseDragThreshold = v.get<float>();
+                 SaveWorkspaceSettings();
+                 return true;
+              } },
+            { "doubleClickTime", [] { return ImGui::GetCurrentContext() ? json(ImGui::GetIO().MouseDoubleClickTime) : json(); },
+              [](const json& v)
+              {
+                 if (!ImGui::GetCurrentContext() || !v.is_number() || v.get<float>() < params::settings::double_click_lo || v.get<float>() > params::settings::double_click_hi)
+                    return false;
+                 ImGui::GetIO().MouseDoubleClickTime = v.get<float>();
+                 SaveWorkspaceSettings();
+                 return true;
+              } },
+            Flag("launcherCard", [] { return !AppPaths::LauncherCardOff(); }, [](bool on) { AppPaths::SetLauncherCardOff(!on); }),
             { "audioThreads", [] { return json(gAudioThreads); },
               [](const json& v)
               {

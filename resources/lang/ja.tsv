@@ -4366,3 +4366,254 @@ Work Path from Text	テキストから作業用パス
 Worley Cracks	Worley の亀裂
 Wrap	折り返し
 fBm Clouds	fBm 雲
+%d agent	%d エージェント
+%d agents	%d エージェント
+%d change	%d 件の変更
+%d changes	%d 件の変更
+%d edit	%d 件の編集
+%d edits	%d 件の編集
+%d edits, %d steps	編集 %d 件、%d ステップ
+%d node	%d ノード
+%d nodes	%d ノード
+16	=en
+422	=en
+44.1 kHz	=en
+4444	=en
+4444 XQ	=en
+48 kHz	=en
+8	=en
+96 kHz	=en
+AAC	=en
+AI fill for Remove, trained on public-domain pictures	「削除」用のAI塗りつぶし（パブリックドメイン画像で学習）
+AI fill for the 2D Remove tool	2D削除ツール用のAI塗りつぶし
+ALAC	=en
+Add a layer mask, from the selection when there is one (Shift-click: vector mask)	レイヤーマスクを追加。選択範囲があればそこから作成（Shift+クリック：ベクトルマスク）
+Add to	追加先
+Adjust Last Operation	直前の操作を調整
+Aim at Surface	サーフェスに向ける
+All Transforms	すべてのトランスフォーム
+Ask in the chat, or @mention an agent	チャットで質問するか、@でエージェントを指定
+Audio codec	音声コーデック
+Audio kb/s	音声 kb/s
+Axis	軸
+B-frames	Bフレーム
+BMP	=en
+BW	白黒
+Backface culling	裏面カリング
+Bitrate	ビットレート
+Bitrate kb/s	ビットレート kb/s
+Blend If this	ブレンド条件：このレイヤー
+Blend If under	ブレンド条件：下のレイヤー
+Body pose points from a picture	画像から体のポーズ点を検出
+Both	両方
+Channels	チャンネル
+Children	子
+Clear paths	パスを消去
+Clipping region	クリッピング領域
+Codec	コーデック
+Color management	カラーマネジメント
+Color space	色空間
+Colour Lookup Tables...	カラールックアップテーブル...
+Compression %	圧縮率 %
+Container	コンテナ
+Copies that share the same node, so editing one changes all	同じノードを共有するコピー。1つを編集するとすべて変わります
+Copy cameras	カメラをコピー
+Copy lights	ライトをコピー
+Copy point clouds	点群をコピー
+Copy surfaces	サーフェスをコピー
+Deflate	=en
+Delete layer mask	レイヤーマスクを削除
+Delete vector mask	ベクトルマスクを削除
+Display as	表示形式
+Dolly	ドリー
+Double-click time	ダブルクリックの間隔
+Drag a box to clip the view to	枠をドラッグしてビューを切り抜く
+Drag moves at once	ドラッグで即移動
+Drag threshold	ドラッグのしきい値
+Drop a Scene list row on another to make it follow that one	シーンリストの行を別の行にドロップすると追従します
+Duplicate Data	データを複製
+Duplicate Linked	リンク複製
+Empties	エンプティ
+Empties selectable	エンプティを選択可能
+Empties shown	エンプティを表示
+Encoding	エンコード
+Encoding speed	エンコード速度
+Error	エラー
+Exit fullscreen (Esc)	全画面を終了（Esc）
+Eye height	目の高さ
+Face	面
+Factor	係数
+Fade inactive	非アクティブを薄く表示
+Fade...	フェード...
+File extensions	ファイル拡張子
+File format	ファイル形式
+Filename	ファイル名
+Fill Layer	塗りつぶしレイヤー
+Finds text in a picture for Extract Text	「テキスト抽出」用に画像内の文字を検出
+Fine hair and fur edges for Select Subject	「被写体を選択」で髪や毛の細かい縁を抽出
+Flip MatCap	MatCapを反転
+Float (Full)	浮動小数（フル）
+Float (Half)	浮動小数（ハーフ）
+Fly speed	飛行速度
+Fly with gravity	重力ありで飛行
+Follow Scene	シーンに従う
+Geometry to Origin	ジオメトリを原点へ
+Glossy	光沢
+Good	高品質
+Grid Points	グリッド点
+Grow the selection to the items it Follows or that Follow it, or shrink it back from its edge	追従先や追従元へ選択を広げる、または端から縮める
+H.264	=en
+HEIC	=en
+HEVC (H.265)	=en
+HQ	=en
+Hair Matte	髪のマット
+Hand, face and pose tracking from a camera or picture	カメラや画像から手・顔・ポーズを追跡
+Hide agent flow	エージェントフローを隠す
+Hostname	ホスト名
+Idle	待機中
+Image File	画像ファイル
+Image...	画像...
+In front	手前に表示
+JPEG	=en
+JPEG 2000	=en
+Jump	ジャンプ量
+Jump Back / Forward	前後にジャンプ
+Jump by	ジャンプ単位
+Keyframe interval	キーフレーム間隔
+LT	=en
+LZW	=en
+Launcher card at start	起動時にランチャーカードを表示
+Launching this scene sets the project tempo to this value. Change the project tempo, then tick it again to store a new one.	このシーンを起動すると、プロジェクトのテンポがこの値になります。テンポを変えてから再度チェックすると新しい値を保存します。
+Line Art and Colour	線画と着色
+Linear Rec.709	リニア Rec.709
+Lists everything under the pointer to pick one	ポインター下のすべてを一覧表示して選択
+Lock W	Wをロック
+Lock as 4D	4Dとしてロック
+Lock rotation	回転をロック
+MIDI	=en
+MPEG-4	=en
+Make Follow by Drag	ドラッグで追従を設定
+Marker	マーカー
+Max rate kb/s	最大レート kb/s
+Memory	メモリ
+Merge	結合
+Metaballs selectable	メタボールを選択可能
+Metaballs shown	メタボールを表示
+Mode column	モード列
+Motion JPEG	=en
+Motion paths	モーションパス
+Names	名前
+Names to select. * matches any text.	選択する名前。* は任意の文字列に一致します。
+Move the playhead by the jump set in Render > Frame Range	Render > Frame Range で設定した量だけ再生ヘッドを移動
+Natural trackpad scrolling	トラックパッドのナチュラルスクロール
+Nearest face	最も近い面
+New chat (after this reply)	新しいチャット（この返信の後）
+New fill or adjustment layer	新規塗りつぶし／調整レイヤー
+Not assigned	未割り当て
+Only axis aligned	軸に揃うときのみ
+Open in window	ウィンドウで開く
+OpenEXR	=en
+Opens or closes every follower under its item in the Scene list	シーンリストで各項目の下の追従アイテムをすべて開閉
+Opens or closes one more level of the tree	ツリーをもう1階層開閉
+Opens the whole tree and goes to the top	ツリー全体を開いて先頭へ移動
+Opus	=en
+Orbit around the item under the mouse	マウス下のアイテムを中心に回転
+Orbit method	オービット方式
+Origin	原点
+Origin to 3D Cursor	原点を3Dカーソルへ
+Origin to Geometry	原点をジオメトリへ
+Orthographic	平行投影
+Others	その他
+Override	上書き
+PCM	=en
+PIZ	=en
+PNG	=en
+PackBits	=en
+Paragraph	段落
+Pen drag threshold	ペンのドラッグしきい値
+Pen full pressure at	ペンの最大筆圧
+Pen softness	ペンの柔らかさ
+Photo to Line Art and Colorize for 2D layers	2Dレイヤー用の写真の線画化と着色
+Play Rendered Animation	レンダリング済みアニメーションを再生
+Point clouds selectable	点群を選択可能
+Point clouds shown	点群を表示
+Previous / Next Frame	前／次のフレーム
+ProRes	=en
+ProRes needs QuickTime; MPEG-4 writes H.264.	ProResにはQuickTimeが必要です。MPEG-4はH.264で書き出します。
+Proxy	=en
+Push/Pull	押す／引く
+Quality %	品質 %
+QuickTime	=en
+RGBA	=en
+RLE	=en
+Rate control	レート制御
+Realtime	リアルタイム
+Reference Image	参照画像
+Relights a photo: its shading is read from a blur of its brightness and replaced by a lamp from Angle and Elevation. Ambient is the base light, Warmth tints the lamp, Softness sets the shading scale.	写真を再ライティング：明るさのぼかしから陰影を読み取り、AngleとElevationで決まるランプに置き換えます。Ambientは基本光、Warmthはランプの色味、Softnessは陰影のスケールです。
+Remove (Clean)	削除（クリーン）
+Rename Scene	シーン名を変更
+Repeat History	履歴から繰り返す
+Rotation & Scale	回転とスケール
+Running	実行中
+Same target	同じ対象
+Scene List: Expand / Collapse All	シーンリスト：すべて展開／折りたたむ
+Scene List: Open / Close One Level	シーンリスト：1階層を開閉
+Scene List: Page Up / Down	シーンリスト：ページ上下
+Scene List: Show Hierarchy	シーンリスト：階層を表示
+Scrolls the Scene list a page	シーンリストを1ページスクロール
+Select Child	子を選択
+Select Less	選択を縮小
+Select Menu	選択メニュー
+Select More	選択を拡大
+Select More / Less	選択を拡大／縮小
+Select Parent	親を選択
+Select Parent / Child	親／子を選択
+Select Subject, Object and Depth in 2D	2Dで被写体・オブジェクト・深度を選択
+Select what the selection Follows, or what Follows it; Shift keeps the selection	選択の追従先または追従元を選択。Shiftで現在の選択を保持
+Separate units	単位を分ける
+Set Origin	原点を設定
+Set Tempo on Launch (%s)	起動時にテンポを設定（%s）
+Shade	シェーディング
+Shade Flat	フラットシェード
+Shade Smooth	スムーズシェード
+Shade Smooth by Angle	角度でスムーズシェード
+Shadow intensity	影の強さ
+Sharper Upscale 2x for 2D layers	2Dレイヤーをより鮮明に2倍拡大
+Show agent flow	エージェントフローを表示
+Show the active layer's mask as a red overlay over the picture; press again to hide it	アクティブレイヤーのマスクを赤で重ねて表示。もう一度押すと非表示
+Shrink/Fatten	収縮／膨張
+Side	面
+Square	四角形
+Step the playhead one frame at the render frame rate	レンダリングのフレームレートで再生ヘッドを1フレーム移動
+Stereo	ステレオ
+Stop all	すべて停止
+Surface pick	サーフェス選択
+Swap Width and Height	幅と高さを入れ替え
+TIFF	=en
+Talk to @%s	@%s と話す
+Targa	=en
+Targa Raw	Targa（非圧縮）
+Text Reader	テキストリーダー
+Textured	テクスチャ
+The selected layers are empty	選択したレイヤーは空です
+To Sphere	球状に
+Trackball	トラックボール
+Transform Selection...	選択範囲を変形...
+Turntable	ターンテーブル
+Typed values are expressions	入力値を式として扱う
+Upscale	アップスケール
+Vertex Slide	頂点スライド
+Video codec	映像コーデック
+Viewport Shading	ビューポートシェーディング
+Volume	ボリューム
+White point	白色点
+Wire	ワイヤー
+Wire opacity	ワイヤーの不透明度
+X-ray alpha	透視のアルファ
+ZIP	=en
+ZIPS	=en
+Zoom drag (Ctrl + middle)	ドラッグズーム（Ctrl＋中ボタン）
+Zoom drag axis	ドラッグズームの軸
+not assigned	未割り当て
+sRGB	=en
+audio\cVolume	音量
