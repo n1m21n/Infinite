@@ -2651,6 +2651,7 @@
    }
   },
   "agent_flow": {
+   "card_stroke": "{stroke.rule}",
    "card_on_shade": "{opacity.8}",
    "edge_on_shade": "{opacity.60}",
    "wire_shade": "{opacity.20}",
@@ -2664,7 +2665,9 @@
    },
    "ratio": {
     "cable_bend": 0.48,
+    "card_fill_shade": 0.045,
     "chat_frac": 0.3,
+    "edge_idle_shade": 0.1,
     "pane_chat_frac": 0.36,
     "stack_top_frac": 0.44
    },

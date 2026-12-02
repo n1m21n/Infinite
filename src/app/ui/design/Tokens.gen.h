@@ -2494,6 +2494,7 @@ namespace tok
    constexpr float templates_card_y_lg = 0.1f;
    constexpr float templates_card_y_sm = 0.06f;
    constexpr float templates_thumb_ratio = 2.0f;
+   constexpr float agent_flow_card_stroke = stroke_rule;
    constexpr float agent_flow_card_on_shade = opacity_8;
    constexpr float agent_flow_edge_on_shade = opacity_60;
    constexpr float agent_flow_wire_shade = opacity_20;
@@ -2504,7 +2505,9 @@ namespace tok
    constexpr float agent_flow_strip_h = 34.0f;
    constexpr float agent_flow_top_h = 26.0f;
    constexpr float agent_flow_cable_bend = 0.48f;
+   constexpr float agent_flow_card_fill_shade = 0.045f;
    constexpr float agent_flow_chat_frac = 0.3f;
+   constexpr float agent_flow_edge_idle_shade = 0.1f;
    constexpr float agent_flow_pane_chat_frac = 0.36f;
    constexpr float agent_flow_stack_top_frac = 0.44f;
    constexpr float agent_flow_agent_w_max = 310.0f;

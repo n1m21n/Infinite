@@ -65,11 +65,11 @@ namespace AgentFlow
       {
          const float r = tok::radius_container;
          dl->AddRectFilled(mn, mx, tok::U32(tok::terminal_bg, isLight), r);
-         dl->AddRectFilled(mn, mx, tok::TextTint(on ? tok::agent_flow_card_on_shade : tok::chat_glass_card_fill_shade), r);
+         dl->AddRectFilled(mn, mx, tok::TextTint(on ? tok::agent_flow_card_on_shade : tok::agent_flow_card_fill_shade), r);
          const ImU32 edge = error ? tok::WithAlpha(tok::V4(tok::action_record, isLight), tok::agent_flow_edge_on_shade)
                           : on    ? tok::WithAlpha(app::AccentEmphasisSelected(), tok::agent_flow_edge_on_shade)
-                                  : tok::TextTint(tok::chat_outline_shade_xs);
-         dl->AddRect(mn, mx, edge, r, 0, on || error ? tok::stroke_ring : tok::chat_glass_card_stroke);
+                                  : tok::TextTint(tok::agent_flow_edge_idle_shade);
+         dl->AddRect(mn, mx, edge, r, 0, on || error ? tok::stroke_ring : tok::agent_flow_card_stroke);
       }
 
       // A status word in a small well, right-aligned so it ends at `right`. Returns its left edge.
