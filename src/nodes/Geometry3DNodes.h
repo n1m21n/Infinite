@@ -693,6 +693,8 @@ public:
       std::vector<RigLight> lights;
       bool wireframe = false;            // black outlines, no shading
       float ambient[3] = { 0, 0, 0 };    // the world's light, added to the ambient
+      bool clipOn = false;               // the 3D View's clipping region: keep where dot(clip[i], (p, 1)) >= 0
+      float clip[4][4] = {};
       unsigned long long revision = 0;   // bumped by the owner on any change above
    };
    const Rig* rig = nullptr;

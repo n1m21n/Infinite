@@ -2360,10 +2360,15 @@ unsigned int Scene3DNode::RenderView(int w, int h, const View& v)
    mEditorRig.hasProj = true;
    mEditorRig.proj = v.proj;
    mEditorRig.wireframe = wire;
+   mEditorRig.clipOn = v.clipOn;
+   std::copy(&v.clip[0][0], &v.clip[0][0] + 16, &mEditorRig.clip[0][0]);
 
    std::vector<float> stamp(v.view.m, v.view.m + 16);
    stamp.insert(stamp.end(), v.proj.m, v.proj.m + 16);
    stamp.push_back((float)v.shading);
+   stamp.push_back(v.clipOn ? 1.0f : 0.0f);
+   if (v.clipOn)
+      stamp.insert(stamp.end(), &v.clip[0][0], &v.clip[0][0] + 16);
    stamp.insert(stamp.end(), mRigStamp.begin(), mRigStamp.end());
    const Render3DNode& look = mRender;
    stamp.insert(stamp.end(), { look.exposure, (float)look.tonemap, look.bloom, look.bloomThreshold, look.bloomRadius,

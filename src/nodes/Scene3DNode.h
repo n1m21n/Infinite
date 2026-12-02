@@ -331,6 +331,8 @@ public:
       bool wireOver = false;     // the edges drawn over the shaded surfaces
       int focusItem = 0;         // Edit Mode's item: with fade above 0 every other surface fades toward the background
       float fade = 0.0f;
+      bool clipOn = false;       // the clipping region (Alt+B): only what is on the kept side of all four planes draws
+      float clip[4][4] = {};
    };
    unsigned int RenderView(int w, int h, const View& v);
    // The active camera's view as the output sees it.

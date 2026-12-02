@@ -4033,6 +4033,42 @@ void RunView3DTest()
       Check("a ray lands on the surface with its normal, through to the far side", tested > 0 && passed == tested);
    }
 
+   // The clipping region (Alt+B): planes that keep nothing empty the middle of the view; planes that keep all change nothing.
+   {
+      Scene3DNode* s = Scene();
+      s->CookIfNeeded(++sDrawFrame);
+      auto Pixels = [&](bool clipOn, float keep)
+      {
+         const float eye[3] = { 3, 2, 5 }, target[3] = { 0, 0, 0 }, up[3] = { 0, 1, 0 };
+         Scene3DNode::View view;
+         view.view = Mat4::LookAt(eye, target, up);
+         view.proj = Mat4::Perspective(45.0f * 3.14159265f / 180.0f, 1.0f, 0.05f, 2000.0f);
+         std::copy(eye, eye + 3, view.eye);
+         view.shading = Scene3DNode::Shading::Solid;
+         view.grid = false;
+         view.clipOn = clipOn;
+         for (auto& pl : view.clip)
+         {
+            pl[0] = 0; pl[1] = 1; pl[2] = 0; pl[3] = keep;
+         }
+         const unsigned int tex = s->RenderView(32, 32, view);
+         std::vector<float> px(32 * 32 * 4);
+         glBindTexture(GL_TEXTURE_2D, tex);
+         glGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_FLOAT, px.data());
+         glBindTexture(GL_TEXTURE_2D, 0);
+         return px;
+      };
+      auto Diff = [](const std::vector<float>& a, size_t i, const std::vector<float>& b, size_t j)
+      {
+         return std::fabs(a[i] - b[j]) + std::fabs(a[i + 1] - b[j + 1]) + std::fabs(a[i + 2] - b[j + 2]);
+      };
+      const size_t mid = (16 * 32 + 16) * 4, corner = 0;
+      const std::vector<float> open = Pixels(false, 0.0f), none = Pixels(true, -1000.0f), all = Pixels(true, 1000.0f);
+      const float shown = Diff(open, mid, open, corner), cut = Diff(none, mid, none, corner), same = Diff(all, mid, open, mid);
+      printf("    clip: object vs background %.3f, clipped away %.3f, keep-all vs open %.4f\n", shown, cut, same);
+      Check("the clipping region hides what is outside it and keeps what is inside", shown > 0.05f && cut < 0.01f && same < 0.002f);
+   }
+
    View3DAddNode(*FindNodeByIndex(cube));
    Check("the same node can be added twice", Scene()->Items().size() == 5);
 

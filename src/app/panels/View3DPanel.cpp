@@ -119,6 +119,9 @@ namespace
    std::vector<int> sLocal;        // local view: only these, empty when off
    bool sOverlays = true;
    bool sZoomArmed = false, sBoxZoom = false;   // Shift+B, then a box to zoom into
+   bool sClipArmed = false, sBoxClip = false;   // Alt+B, then a box the view is clipped to
+   bool sClipOn = false;
+   float sClipPlanes[4][4] = {};                // world planes through the box edges, kept side positive
    int sReduceTo = 0;              // a click inside a selection narrows it on release, not a drag
    float sCamZoom = 1.0f;          // how close the camera frame is drawn
    ImVec2 sCamPan(0, 0);
@@ -768,6 +771,39 @@ namespace
       for (int k = 0; k < 3; k++)
          d[k] = sCam.ortho ? sCam.fwd[k] : o[k] - sCam.eye[k];
       Normalize(d);
+   }
+
+   // The clipping region: one plane through each edge of the screen box, along the view rays, facing the box.
+   // The planes are in the world, so the region stays put while the view turns (as in Blender).
+   bool ClipToBox(ImVec2 lo, ImVec2 hi)
+   {
+      const ImVec2 corner[4] = { lo, ImVec2(hi.x, lo.y), hi, ImVec2(lo.x, hi.y) };
+      float o[4][3], d[4][3], mo[3], md[3];
+      for (int i = 0; i < 4; i++)
+         MouseRay(corner[i], o[i], d[i]);
+      MouseRay(ImVec2((lo.x + hi.x) * 0.5f, (lo.y + hi.y) * 0.5f), mo, md);
+      const float inside[3] = { mo[0] + md[0], mo[1] + md[1], mo[2] + md[2] };
+      for (int i = 0; i < 4; i++)
+      {
+         const int j = (i + 1) % 4;
+         float p1[3], e1[3], e2[3], n[3];
+         for (int k = 0; k < 3; k++)
+         {
+            p1[k] = o[i][k] + d[i][k];
+            e1[k] = o[j][k] + d[j][k] - p1[k];
+            e2[k] = d[i][k];
+         }
+         Cross(e1, e2, n);
+         if (Dot(n, n) < 1e-12f)
+            return false;
+         Normalize(n);
+         const float w = -Dot(n, p1);
+         const float sign = Dot(n, inside) + w < 0.0f ? -1.0f : 1.0f;
+         for (int k = 0; k < 3; k++)
+            sClipPlanes[i][k] = n[k] * sign;
+         sClipPlanes[i][3] = w * sign;
+      }
+      return true;
    }
 
    // Where on the line through p along a the ray passes closest.
@@ -2625,6 +2661,11 @@ namespace
       if (!sLocal.empty() && any && MenuParts::Item(T("Remove from local view"))) RemoveFromLocal();
       if ((any || sLockActive) && MenuParts::Item(T("Lock to active"), nullptr, sLockActive)) sLockActive = !sLockActive;
       if (MenuParts::Item(T("Adjust Last Operation"), nullptr, sSet->adjustLast)) sSet->adjustLast = !sSet->adjustLast;
+      if (MenuParts::Item(T("Clipping region"), "Alt+B", sClipOn))
+      {
+         sClipArmed = !sClipOn;
+         sClipOn = false;
+      }
       MenuParts::Separator();
       if (MenuParts::SubMenu(T("Camera"), true))
       {
@@ -3020,8 +3061,8 @@ namespace
          if (!sToolKey)
             return;
       }
-      if (sZoomArmed && pressed(ImGuiKey_Escape))
-         sZoomArmed = false;
+      if ((sZoomArmed || sClipArmed) && pressed(ImGuiKey_Escape))
+         sZoomArmed = sClipArmed = false;
       if (pressed(ImGuiKey_F12))
       {
          if (command)
@@ -3058,6 +3099,12 @@ namespace
       }
       if (io.KeyShift && !command && pressed(ImGuiKey_B))
          sZoomArmed = true;
+      if (Keymap::Pressed(Keymap::Act::V3ClipRegion))
+      {
+         // Blender's Clipping Region: Alt+B and a box; Alt+B again shows everything.
+         sClipArmed = !sClipOn;
+         sClipOn = false;
+      }
       if (io.KeyCtrl && !io.KeySuper && !io.KeyShift && pressed(ImGuiKey_Tab))   // Ctrl on every OS: Cmd+Tab is the macOS app switcher
       {
          // A rig poses; anything else sculpts.
@@ -6427,6 +6474,8 @@ namespace
       view.grid = sGrid && sOverlays && (!sCam.ortho || sSet->orthoGrid || sCameraView);
       view.only = sLocal;
       // Fade inactive: in Edit and Sculpt Mode the other items fade toward the background.
+      view.clipOn = sClipOn;
+      std::copy(&sClipPlanes[0][0], &sClipPlanes[0][0] + 16, &view.clip[0][0]);
       view.focusItem = !sSet->fadeInactive || !sOverlays ? 0 : sEdit.on ? sEdit.item : sSculpt.on ? sSculpt.item : 0;
       view.fade = sSet->fadeAlpha;
       view.gridAxis = sGridAxis;
@@ -6603,10 +6652,12 @@ namespace
       }
       if (hovered && sOp.mode == 0 && (!posing || overUi) && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !io.KeyAlt)
       {
-         if (sZoomArmed)
+         if (sZoomArmed || sClipArmed)
          {
-            sZoomArmed = false;
-            sBoxZoom = sBoxOn = true;
+            sBoxZoom = sZoomArmed;
+            sBoxClip = sClipArmed;
+            sZoomArmed = sClipArmed = false;
+            sBoxOn = true;
             sPressAt = mouse;
          }
          else if (onPad || onHandle)
@@ -6830,9 +6881,11 @@ namespace
          if (!ImGui::IsMouseDown(ImGuiMouseButton_Left))
          {
             sBoxOn = false;
-            const bool zoomBox = sBoxZoom;
-            sBoxZoom = false;
-            if (zoomBox)
+            const bool zoomBox = sBoxZoom, clipBox = sBoxClip;
+            sBoxZoom = sBoxClip = false;
+            if (clipBox)
+               sClipOn = dragged && ClipToBox(lo, hi);
+            else if (zoomBox)
             {
                float o[3], d[3], hit[3];
                const ImVec2 mid((lo.x + hi.x) * 0.5f, (lo.y + hi.y) * 0.5f);
@@ -6913,8 +6966,9 @@ namespace
                   sOp.axis < 0 ? "" : sOp.axis == 0 ? "X " : sOp.axis == 1 ? "Z " : "Y ", sOp.typed.c_str());
          dl->AddText(ImVec2(mn.x + tok::space_3, mx.y - tok::space_5), Hex(tok::view3d_text_shade, tok::view3d_text_alpha_lg), line);
       }
-      else if (sZoomArmed)
-         dl->AddText(ImVec2(mn.x + tok::space_3, mx.y - tok::space_5), Hex(tok::view3d_text_shade, tok::view3d_text_alpha_lg), T("Drag a box to zoom into"));
+      else if (sZoomArmed || sClipArmed)
+         dl->AddText(ImVec2(mn.x + tok::space_3, mx.y - tok::space_5), Hex(tok::view3d_text_shade, tok::view3d_text_alpha_lg),
+                     sZoomArmed ? T("Drag a box to zoom into") : T("Drag a box to clip the view to"));
       if (scene->Items().empty())
       {
          const char* head = T("Nothing in the 3D View yet");

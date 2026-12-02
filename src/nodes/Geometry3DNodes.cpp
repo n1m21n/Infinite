@@ -397,6 +397,8 @@ namespace
       "uniform int uInstanced;\n"
       "uniform int uInstanceColored;\n"
       "uniform int uHasVertexColor;\n"
+      "uniform vec4 uClipPlane[4];\n"
+      "uniform int uClipOn;\n"
       "uniform mat4 uViewProj;\n"
       "uniform mat3 uNormalMatrix;\n"
       "uniform mat4 uLightViewProj;\n"
@@ -491,6 +493,11 @@ namespace
       "   vVertexColor = (uHasVertexColor == 1 && uIsSprite == 0) ? aVertexColor : vec3(1.0);\n"
       "   vLightSpacePos = uLightViewProj * vec4(worldPos, 1.0);\n"
       "   gl_Position = uViewProj * vec4(worldPos, 1.0);\n"
+      // The 3D View's clipping region (Alt+B): four planes, a point is kept on their positive side.
+      "   gl_ClipDistance[0] = uClipOn == 1 ? dot(uClipPlane[0], vec4(worldPos, 1.0)) : 1.0;\n"
+      "   gl_ClipDistance[1] = uClipOn == 1 ? dot(uClipPlane[1], vec4(worldPos, 1.0)) : 1.0;\n"
+      "   gl_ClipDistance[2] = uClipOn == 1 ? dot(uClipPlane[2], vec4(worldPos, 1.0)) : 1.0;\n"
+      "   gl_ClipDistance[3] = uClipOn == 1 ? dot(uClipPlane[3], vec4(worldPos, 1.0)) : 1.0;\n"
       "   vCurClip = gl_Position;\n"
       "   vPrevClip = uVelocity == 1 ? uPrevViewProj * (uMotionDelta * vec4(worldPos, 1.0)) : gl_Position;\n"
       "}\n";
@@ -3321,6 +3328,10 @@ void Render3DNode::CookOnce(int frameId)
    if (rig != nullptr && rig->wireframe)
       glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
+   // The mesh programs write gl_ClipDistance 0..3; only they draw while these are on.
+   const bool clipOn = rig != nullptr && rig->clipOn;
+   for (int k = 0; clipOn && k < 4; k++)
+      glEnable(GL_CLIP_DISTANCE0 + k);
    mProgram = mProgramFull;
    mLastTriangles = 0;
    mLastDrawCalls = 0;
@@ -3343,6 +3354,9 @@ void Render3DNode::CookOnce(int frameId)
       glUniform3fv(GLUtil::UniformLoc(mProgram, "uLightDir"), kMaxLights, lightDirs);
       glUniform3fv(GLUtil::UniformLoc(mProgram, "uLightAim"), kMaxLights, lightAims);
       glUniform1i(GLUtil::UniformLoc(mProgram, "uWire"), rig != nullptr && rig->wireframe ? 1 : 0);
+      glUniform1i(GLUtil::UniformLoc(mProgram, "uClipOn"), clipOn ? 1 : 0);
+      if (clipOn)
+         glUniform4fv(GLUtil::UniformLoc(mProgram, "uClipPlane"), 4, &rig->clip[0][0]);
       glUniform3fv(GLUtil::UniformLoc(mProgram, "uLightColor"), kMaxLights, lightCols);
       glUniform1fv(GLUtil::UniformLoc(mProgram, "uLightIntensity"), kMaxLights, lightPower);
       glUniform1iv(GLUtil::UniformLoc(mProgram, "uLightType"), kMaxLights, lightTypes);
@@ -4457,6 +4471,8 @@ void Render3DNode::CookOnce(int frameId)
    }
 
    glBindVertexArray(0);
+   for (int k = 0; k < 4; k++)
+      glDisable(GL_CLIP_DISTANCE0 + k);
    glUseProgram(0);
 
    // Resolve the multisampled buffer down into the texture the graph reads.
