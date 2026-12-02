@@ -1,0 +1,68 @@
+infinite-patch 1
+# Glass Harmonica Crystal Synth
+node 1 Notes Note Sequencer
+  id notes
+  pos 0 1024
+  f rateBeats 0.5
+  i steps 16
+  i note0 48
+  i note1 52
+  i note2 55
+  i note3 59
+  i note4 60
+  i note5 59
+  i note6 55
+  i note7 52
+  i note8 48
+  i note9 55
+  i note10 59
+  i note11 64
+  i note12 59
+  i note13 55
+  i note14 52
+  i note15 48
+  b en0 1
+  b en1 1
+  b en2 1
+  b en3 1
+  b en4 1
+  b en5 1
+  b en6 1
+  b en7 1
+  b en8 1
+  b en9 1
+  b en10 1
+  b en11 1
+  b en12 1
+  b en13 1
+  b en14 1
+  b en15 1
+end
+node 2 Audio Field Synth
+  id synth
+  pos 360 1024
+  s code # Glass Harmonica Crystal Synth (Field Synth)\nparam float shimmer = 0.48 [0.0, 1.0];\nparam float spinHz = 2.4 [0.3, 8.0];\nparam float bloom = 0.55 [0.1, 1.0];\nparam float warmth = 1.35 [0.8, 2.5];\n\nstate float p1 = 0; state float p1b = 0; state float p2 = 0; state float p3 = 0;\nstate float lfo = 0; state float env = 0;\n\nf0 = clamp(freq, 65.0, 2400.0);\np1 = (p1 + f0 / sr) % 1.0;\np1b = (p1b + (f0 * 1.0018) / sr) % 1.0;\np2 = (p2 + min(f0 * 2.756, sr * 0.42) / sr) % 1.0;\np3 = (p3 + min(f0 * 5.404, sr * 0.42) / sr) % 1.0;\nlfo = (lfo + spinHz / sr) % 1.0;\n\nspin = 0.82 + 0.18 * sin(6.2831853 * lfo);\natk = 0.00035 + (1.0 - bloom) * 0.0018;\nenv = if(gate > 0.5, env + (1.0 - env) * atk, env * 0.9992);\n\nm1 = sin(6.2831853 * p1) * 0.58 + sin(6.2831853 * p1b) * 0.32;\nm2 = sin(6.2831853 * p2) * (0.24 * shimmer);\nm3 = sin(6.2831853 * p3) * (0.10 * shimmer);\n\nsig = (m1 + m2 + m3) * spin * env * warmth;\nout = (sig / (1.0 + abs(sig))) * 0.78;\n
+end
+node 3 Utility Audio Out
+  id speakers
+  pos 720 1024
+end
+node 4 Source Shape
+  id pic
+  pos 0 162
+  c fillColor 0.24 0.30 0.36
+  f size 0.24
+end
+node 5 Utility Output
+  id out
+  pos 460 0
+end
+node 6 Compositing Comment
+  pos 0 722
+  s text Glass Harmonica Crystal Synth. Bowed crystal goblet modal oscillator with inharmonic partials (1.0, 2.756, 5.404), slow friction attack, and rotational beating.
+  f width 340
+  f height 120
+end
+note synth 0 notes
+aud speakers 0 synth
+cable out 0 pic

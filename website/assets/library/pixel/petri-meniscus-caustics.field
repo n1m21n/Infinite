@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Petri Meniscus Caustics",
+    "author": "Infinite",
+    "description": "Circular glass Petri meniscus with standing-wave Faraday interference lattice, crisp specular emerald-phosphor crests, and rim refraction.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Petri Meniscus Caustics (Field Pixel)\nparam float gridFreq = 42.0 [20.0, 72.0];\nparam float waveAmp = 1.15 [0.4, 2.0];\nparam float drift = 0.45 [0.0, 1.2];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nr = length(p);\ndish = smoothstep(0.45, 0.41, r);\nrim = exp(-pow((r - 0.435) * 65.0, 2.0));\ninnerRim = exp(-pow((r - 0.405) * 48.0, 2.0));\n\n# Orthogonal + diagonal standing wave Faraday lattice\nq = p * gridFreq;\nw1 = cos(q.x + t * drift * 1.4) * cos(q.y - t * drift * 0.9);\nw2 = cos((q.x + q.y) * 0.7071 - t * drift * 1.1) * cos((q.x - q.y) * 0.7071 + t * drift * 0.8);\nlat = 0.55 * w1 + 0.45 * w2;\ncrest = pow(clamp(0.5 + 0.5 * lat, 0.0, 1.0), 2.8) * waveAmp * dish;\n\n# Analytic gradient for sharp liquid meniscus speculars\ngx = -sin(q.x + t * drift * 1.4) * cos(q.y - t * drift * 0.9) * 0.7;\ngy = -cos(q.x + t * drift * 1.4) * sin(q.y - t * drift * 0.9) * 0.7;\nnrm = normalize(vec3(-gx * 1.6 * dish, -gy * 1.6 * dish, 0.42));\nlightDir = normalize(vec3(0.42, 0.58, 0.70));\nspec = pow(max(dot(nrm, normalize(lightDir + vec3(0.0, 0.0, 1.0))), 0.0), 28.0);\n\ncObs = vec3(0.016, 0.032, 0.018);\ncEmerald = vec3(0.0, 0.847, 0.094);\ncLime = vec3(0.620, 0.961, 0.549);\n\ncol = mix(vec3(0.012, 0.018, 0.014), cObs, dish);\ncol = col + cEmerald * (crest * 0.65 + innerRim * 0.55);\ncol = col + cLime * (spec * 0.75 * dish + rim * 0.95);\ncol = clamp(col, 0.0, 1.0);\n",
+    "params": {
+      "gridFreq": 42.0,
+      "waveAmp": 1.15,
+      "drift": 0.45
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Solari Relay Comb FX",
+    "author": "Infinite",
+    "description": "Electromechanical allpass comb resonator with modulated relay stiffness, crisp transient emphasis, and warm mid-band saturation.",
+    "domain": "effect"
+  },
+  "device": {
+    "code": "param float stiffness = 0.62 [0.1, 0.92];\nparam float modRate = 1.8 [0.1, 8.0];\nparam float feedback = 0.46 [0.0, 0.8];\nparam float mix = 0.65 [0.0, 1.0];\nstate float a1 = 0; state float a2 = 0; state float a3 = 0; state float a4 = 0;\nstate float lp = 0; state float fb = 0; state float lfo = 0;\n\nlfo = (lfo + modRate / sr) % 1.0;\nc = clamp(0.18 + 0.64 * stiffness + 0.10 * sin(6.2831853 * lfo), -0.88, 0.88);\n\nsrc = in + fb * feedback;\ny1 = -c * src + a1; a1 = src + c * y1;\ny2 = -c * y1 + a2; a2 = y1 + c * y2;\ny3 = -c * y2 + a3; a3 = y2 + c * y3;\ny4 = -c * y3 + a4; a4 = y3 + c * y4;\n\nlp = lp + 0.42 * (y4 - lp);\nfb = lp / (1.0 + abs(lp * 0.8));\nout = (in * (1.0 - mix) + fb * mix) * 0.72;\n",
+    "params": {
+      "stiffness": 0.62,
+      "modRate": 1.8,
+      "feedback": 0.46,
+      "mix": 0.65
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Micropolyphony Tape Bloom FX",
+    "author": "Infinite",
+    "description": "Six-stage drifting allpass diffusion network with dual slow LFO phase motion, warm oxide damping, and soft tape saturation.",
+    "domain": "effect"
+  },
+  "device": {
+    "code": "param float bloom = 0.68 [0.1, 0.94];\nparam float driftHz = 0.23 [0.05, 1.5];\nparam float oxide = 0.38 [0.08, 0.9];\nparam float mix = 0.66 [0.0, 1.0];\nstate float a1 = 0; state float a2 = 0; state float a3 = 0;\nstate float a4 = 0; state float a5 = 0; state float a6 = 0;\nstate float lfo1 = 0; state float lfo2 = 0; state float lp = 0; state float fb = 0;\n\nlfo1 = (lfo1 + driftHz / sr) % 1.0;\nlfo2 = (lfo2 + (driftHz * 1.618) / sr) % 1.0;\nc1 = clamp(0.28 + 0.52 * bloom + 0.08 * sin(6.2831853 * lfo1), -0.88, 0.88);\nc2 = clamp(0.24 + 0.54 * bloom + 0.09 * cos(6.2831853 * lfo2), -0.88, 0.88);\n\nsrc = in + fb * (0.48 * bloom);\ny1 = -c1 * src + a1; a1 = src + c1 * y1;\ny2 = -c2 * y1 + a2; a2 = y1 + c2 * y2;\ny3 = -c1 * y2 + a3; a3 = y2 + c1 * y3;\ny4 = -c2 * y3 + a4; a4 = y3 + c2 * y4;\ny5 = -c1 * y4 + a5; a5 = y4 + c1 * y5;\ny6 = -c2 * y5 + a6; a6 = y5 + c2 * y6;\n\nlp = lp + oxide * (y6 - lp);\nfb = lp / (1.0 + abs(lp * 0.72));\nout = (in * (1.0 - mix) + fb * mix) * 0.72;\n",
+    "params": {
+      "bloom": 0.68,
+      "driftHz": 0.23,
+      "oxide": 0.38,
+      "mix": 0.66
+    }
+  }
+}

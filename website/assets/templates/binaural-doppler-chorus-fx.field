@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Binaural Doppler Chorus FX",
+    "author": "Infinite",
+    "description": "Quadrature-modulated dual-tap allpass chorus with subtle Doppler pitch drift, cross-coupled dispersion, and warm analog tape saturation.",
+    "domain": "effect"
+  },
+  "device": {
+    "code": "param float rate = 0.75 [0.1, 4.0];\nparam float depth = 0.62 [0.05, 0.95];\nparam float feedback = 0.38 [0.0, 0.75];\nparam float warmth = 0.55 [0.1, 0.95];\nparam float mix = 0.68 [0.0, 1.0];\nstate float lfo = 0; state float fb = 0;\nstate float a1 = 0; state float a2 = 0; state float a3 = 0;\nstate float lp = 0;\n\nlfo = (lfo + rate / sr) % 1.0;\nc1 = clamp(0.45 + 0.38 * depth * sin(6.2831853 * lfo), -0.88, 0.88);\nc2 = clamp(0.45 + 0.38 * depth * cos(6.2831853 * lfo), -0.88, 0.88);\n\nsrc = in + fb * feedback;\ny1 = -c1 * src + a1; a1 = src + c1 * y1;\ny2 = -c2 * y1 + a2; a2 = y1 + c2 * y2;\ny3 = -c1 * y2 + a3; a3 = y2 + c1 * y3;\n\nlp = lp + (0.18 + 0.62 * (1.0 - warmth)) * (y3 - lp);\nfb = lp / (1.0 + abs(lp * 0.8));\n\nout = (in * (1.0 - mix) + fb * mix) * 0.74;\n",
+    "params": {
+      "rate": 0.75,
+      "depth": 0.62,
+      "feedback": 0.38,
+      "warmth": 0.55,
+      "mix": 0.68
+    }
+  }
+}

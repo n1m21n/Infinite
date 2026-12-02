@@ -1,0 +1,22 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Helmholtz Brass Resonator Synth",
+    "author": "Infinite",
+    "description": "Physical-modeled spun brass Helmholtz cavity resonator with jet-air transient exciter, tuned two-pole acoustic resonance, and warm harmonic saturation.",
+    "domain": "synth"
+  },
+  "device": {
+    "code": "param float resonance = 0.78 [0.2, 0.96];\nparam float brassColor = 0.62 [0.1, 1.0];\nparam float jetDrive = 0.55 [0.1, 1.0];\nparam float decay = 0.9993 [0.995, 0.9998];\nstate float ph1 = 0; state float ph2 = 0; state float env = 0;\nstate float airEnv = 0; state float prevGate = 0; state float bp1 = 0; state float lp = 0;\n\ntrig = if(gate > 0.5, if(prevGate < 0.5, 1.0, 0.0), 0.0);\nprevGate = gate;\n\nenv = if(trig > 0.5, 1.0, if(gate > 0.5, env * 0.9997, env * decay));\nairEnv = if(trig > 0.5, 1.0, airEnv * 0.9965);\n\nf0 = clamp(freq, 45.0, 2200.0);\nph1 = (ph1 + f0 / sr) % 1.0;\nph2 = (ph2 + (f0 * 2.004) / sr) % 1.0;\n\njet = sin(6.2831853 * ph1 + jetDrive * 1.4 * airEnv * sin(6.2831853 * ph2));\nbody = (jet * 0.68 + sin(6.2831853 * ph2) * brassColor * 0.36) * env;\n\ng = clamp(2.0 * sin(3.1415926 * clamp(f0 * (1.2 + 2.2 * brassColor * env), 80.0, sr * 0.35) / sr), 0.01, 0.92);\nq = clamp(1.0 - resonance * 0.80, 0.08, 0.95);\nbp1 = bp1 + g * (body - lp - q * bp1);\nlp = lp + g * bp1;\n\ndrv = (bp1 * 0.72 + lp * 0.48) * 1.65;\nout = (drv / (1.0 + abs(drv))) * 0.78;\n",
+    "params": {
+      "resonance": 0.78,
+      "brassColor": 0.62,
+      "jetDrive": 0.55,
+      "decay": 0.9993
+    },
+    "nodeSettings": {
+      "maxVoices": 8
+    }
+  }
+}

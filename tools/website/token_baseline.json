@@ -736,6 +736,54 @@
   "embeds/liesegang-precipitation-rings.html": {
    "font-size": 2,
    "hex": 6
+  },
+  "embeds/bayer-ditherpunk-wave.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/cathedral-stained-caustics.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/viscous-fingering-meniscus.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/gyroid-caustic-lattice.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/chevron-strata-anticline.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/karman-vortex-wake.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/ferrofluid-rosensweig-spikes.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/muqarnas-stalactite-vault.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/petri-meniscus-caustics.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/domain-warped-alabaster-veins.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/suminagashi-ink-marbling.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/bessel-drumhead-interference.html": {
+   "font-size": 2,
+   "hex": 6
   }
  },
  "embeds/cyberpunk-neon-rain-reflections.html": {

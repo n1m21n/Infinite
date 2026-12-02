@@ -1,0 +1,23 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Pulsar Formant Train Synth",
+    "author": "Infinite",
+    "description": "Curtis Roads-inspired pulsar synthesis generator combining phase-locked cosine-windowed grain trains, controllable formant frequency multiplier, and warm sub-octave saturation.",
+    "domain": "synth"
+  },
+  "device": {
+    "code": "param float duty = 0.42 [0.12, 0.92];\nparam float formantMult = 3.4 [1.0, 9.0];\nparam float subMix = 0.32 [0.0, 0.8];\nparam float bright = 0.68 [0.1, 1.0];\nparam float release = 0.9990 [0.994, 0.9997];\nstate float p0 = 0; state float pSub = 0; state float env = 0;\nstate float modPh = 0; state float lp = 0;\n\nenv = if(gate > 0.5, env + (1.0 - env) * 0.035, env * release);\nf0 = clamp(freq, 45.0, 1800.0);\np0 = (p0 + f0 / sr) % 1.0;\npSub = (pSub + (f0 * 0.5) / sr) % 1.0;\nmodPh = (modPh + 0.32 / sr) % 1.0;\n\n# Modulate duty & formant gently for organic pulsar sweep\ndEff = clamp(duty + 0.12 * sin(6.2831853 * modPh), 0.10, 0.95);\nu = clamp(p0 / dEff, 0.0, 1.0);\ninWin = if(p0 < dEff, 1.0, 0.0);\n\n# Raised cosine Hann pulsar window * formant carrier\nwin = 0.5 * (1.0 - cos(6.2831853 * u)) * inWin;\ncarrier = sin(6.2831853 * u * (formantMult + 1.5 * bright * env));\nsub = sin(6.2831853 * pSub);\n\nraw = (win * carrier * 0.95 + sub * subMix * 0.55) * env;\nlp = lp + (0.18 + 0.55 * bright) * (raw - lp);\n\ndrv = lp * 1.65;\nout = (drv / (1.0 + abs(drv))) * 0.68;\n",
+    "params": {
+      "duty": 0.42,
+      "formantMult": 3.4,
+      "subMix": 0.32,
+      "bright": 0.68,
+      "release": 0.999
+    },
+    "nodeSettings": {
+      "maxVoices": 8
+    }
+  }
+}

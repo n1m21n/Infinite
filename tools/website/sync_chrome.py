@@ -219,6 +219,8 @@ def signup_html(rel):
 
 
 def footer_html(rel):
+    # one quiet line to the music site, home page only
+    music = ', who also <a href="https://naman.infinitedevices.org/music/">makes music</a>' if rel == "index.html" else ""
     p = depth_prefix(rel)
     cols = []
     for title, items in FOOTER_COLS:
@@ -243,7 +245,7 @@ def footer_html(rel):
         </div>
 {chr(10).join(cols)}
       </div>
-      <p class="footer-bottom">© 2026 Infinite, made by <a href="https://github.com/n1m21n" target="_blank" rel="noopener">Naman Soni (n1m21n)</a>. MIT source, GPLv3 binary by default (bundled VST3 hosting). <a href="{p}terms.html">Terms</a> · <a href="{p}refund.html">Refunds</a> · <a href="{p}privacy.html">Privacy</a></p>
+      <p class="footer-bottom">© 2026 Infinite, made by <a href="https://github.com/n1m21n" target="_blank" rel="noopener">Naman Soni (n1m21n)</a>{music}. MIT source, GPLv3 binary by default (bundled VST3 hosting). <a href="{p}terms.html">Terms</a> · <a href="{p}refund.html">Refunds</a> · <a href="{p}privacy.html">Privacy</a></p>
     </div>
   </footer>'''
 

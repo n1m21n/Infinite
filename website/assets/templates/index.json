@@ -4792,7 +4792,420 @@
         "Field Effect",
         "Audio Out"
       ]
+    },
+    {
+      "id": "pulsar-formant-train-synth",
+      "name": "Pulsar Formant Train Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Curtis Roads-inspired pulsar synthesis generator combining phase-locked cosine-windowed grain trains, controllable formant frequency multiplier, and warm sub-octave saturation.",
+      "price": 0,
+      "preview": "assets/templates/pulsar-formant-train-synth.webp",
+      "file": "assets/templates/pulsar-formant-train-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "mbira-tine-resonator-synth",
+      "name": "Mbira Tine Resonator Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Physical model of a plucked African mbira tine with inharmonic metallic overtones, bottle-cap buzz nonlinearity, and resonant wooden gourd body chamber.",
+      "price": 0,
+      "preview": "assets/templates/mbira-tine-resonator-synth.webp",
+      "file": "assets/templates/mbira-tine-resonator-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "haas-binaural-comb-fx",
+      "name": "Haas Binaural Comb FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Psychoacoustic Haas micro-delay and cross-coupled allpass comb network with warm mid-band saturation for wide spatial depth without phase collapse.",
+      "price": 0,
+      "preview": "assets/templates/haas-binaural-comb-fx.webp",
+      "file": "assets/templates/haas-binaural-comb-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "bucket-delay-wow-echo-fx",
+      "name": "Bucket Delay Wow Echo FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Analog-style darkened delay and diffusion effect with smooth LFO wow/flutter modulation, diode saturation in the feedback loop, and resonant high-cut damping.",
+      "price": 0,
+      "preview": "assets/templates/bucket-delay-wow-echo-fx.webp",
+      "file": "assets/templates/bucket-delay-wow-echo-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "buchla-westcoast-fold-synth",
+      "name": "Buchla Westcoast Fold Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "West-Coast complex oscillator combining linear FM modulation, multi-stage sine wavefolding, and a vactrol-style low-pass gate decay.",
+      "price": 0,
+      "preview": "assets/templates/buchla-westcoast-fold-synth.webp",
+      "file": "assets/templates/buchla-westcoast-fold-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "gamelan-slendro-bronze-synth",
+      "name": "Gamelan Slendro Bronze Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Javanese bronze metallophone model with inharmonic modal partials, mallet strike transient, and paired ombak beating shimmer.",
+      "price": 0,
+      "preview": "assets/templates/gamelan-slendro-bronze-synth.webp",
+      "file": "assets/templates/gamelan-slendro-bronze-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "solari-relay-comb-fx",
+      "name": "Solari Relay Comb FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Electromechanical allpass comb resonator with modulated relay stiffness, crisp transient emphasis, and warm mid-band saturation.",
+      "price": 0,
+      "preview": "assets/templates/solari-relay-comb-fx.webp",
+      "file": "assets/templates/solari-relay-comb-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "micropolyphony-tape-bloom-fx",
+      "name": "Micropolyphony Tape Bloom FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Six-stage drifting allpass diffusion network with dual slow LFO phase motion, warm oxide damping, and soft tape saturation.",
+      "price": 0,
+      "preview": "assets/templates/micropolyphony-tape-bloom-fx.webp",
+      "file": "assets/templates/micropolyphony-tape-bloom-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "spectralist-undertone-brass-synth",
+      "name": "Spectralist Undertone Brass Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Spectralist harmonic and undertone additive brass synthesizer with velocity-driven wavefolding, odd-even tilt, breath noise, and warm saturation.",
+      "price": 0,
+      "preview": "assets/templates/spectralist-undertone-brass-synth.webp",
+      "file": "assets/templates/spectralist-undertone-brass-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "ondes-palme-resonator-synth",
+      "name": "Ondes Palme Resonator Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Expressive Ondes Martenot-inspired dual-oscillator PM core feeding a sympathetic four-string Palme comb resonator bank with shimmering harmonic tail.",
+      "price": 0,
+      "preview": "assets/templates/ondes-palme-resonator-synth.webp",
+      "file": "assets/templates/ondes-palme-resonator-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "vowel-formant-filterbank-fx",
+      "name": "Vowel Formant Filterbank FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Three-band parallel resonant formant filter bank morphing smoothly between vowel cavities with warm harmonic saturation and subtle stereo shimmer.",
+      "price": 0,
+      "preview": "assets/templates/vowel-formant-filterbank-fx.webp",
+      "file": "assets/templates/vowel-formant-filterbank-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "binaural-doppler-chorus-fx",
+      "name": "Binaural Doppler Chorus FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Quadrature-modulated dual-tap allpass chorus with subtle Doppler pitch drift, cross-coupled dispersion, and warm analog tape saturation.",
+      "price": 0,
+      "preview": "assets/templates/binaural-doppler-chorus-fx.webp",
+      "file": "assets/templates/binaural-doppler-chorus-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "hammond-drawbar-tonewheel-synth",
+      "name": "Hammond Drawbar Tonewheel Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Nine-partial harmonic drawbar tonewheel organ synthesizer with percussive key-click transient, scanner vibrato phase modulation, and warm tube-preamp saturation.",
+      "price": 0,
+      "preview": "assets/templates/hammond-drawbar-tonewheel-synth.webp",
+      "file": "assets/templates/hammond-drawbar-tonewheel-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "waveguide-marimba-idiophone-synth",
+      "name": "Waveguide Marimba Idiophone Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Four-mode tuned rosewood bar marimba idiophone resonator with felt-mallet transient exciter, inharmonic upper modes, and warm acoustic body saturation.",
+      "price": 0,
+      "preview": "assets/templates/waveguide-marimba-idiophone-synth.webp",
+      "file": "assets/templates/waveguide-marimba-idiophone-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "spring-tank-dispersion-fx",
+      "name": "Spring Tank Dispersion FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Accutronics-style six-stage dispersive allpass spring reverb tank with modulated coil tension, high-frequency damping, and warm transformer saturation.",
+      "price": 0,
+      "preview": "assets/templates/spring-tank-dispersion-fx.webp",
+      "file": "assets/templates/spring-tank-dispersion-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "bbd-flanger-jet-fx",
+      "name": "BBD Flanger Jet FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Analog bucket-brigade through-zero comb flanger with wide LFO phase sweep, bipolar resonant feedback, and warm BBD lowpass saturation.",
+      "price": 0,
+      "preview": "assets/templates/bbd-flanger-jet-fx.webp",
+      "file": "assets/templates/bbd-flanger-jet-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "phase-distortion-cz-synth",
+      "name": "Phase Distortion CZ Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Piecewise-linear phase-distortion resonant-wave synthesizer inspired by 1980s Casio CZ instruments, with dynamic wave-kink timbre sweep and warm saturation.",
+      "price": 0,
+      "preview": "assets/templates/phase-distortion-cz-synth.webp",
+      "file": "assets/templates/phase-distortion-cz-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "schroeder-qrd-diffuser-fx",
+      "name": "Schroeder QRD Diffuser FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Acoustic quadratic-residue diffuser effect using cascaded prime-coefficient allpass dispersion stages and warm timber absorption for spacious phase scattering.",
+      "price": 0,
+      "preview": "assets/templates/schroeder-qrd-diffuser-fx.webp",
+      "file": "assets/templates/schroeder-qrd-diffuser-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "helmholtz-brass-resonator-synth",
+      "name": "Helmholtz Brass Resonator Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Physical-modeled spun brass Helmholtz cavity resonator with jet-air transient exciter, tuned two-pole acoustic resonance, and warm harmonic saturation.",
+      "price": 0,
+      "preview": "assets/templates/helmholtz-brass-resonator-synth.webp",
+      "file": "assets/templates/helmholtz-brass-resonator-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "karplus-plucked-koto-synth",
+      "name": "Karplus Plucked Koto Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Japanese 13-string koto waveguide pluck synthesizer with plectrum transient snap, sympathetic bridge overtones, and paulownia body warmth.",
+      "price": 0,
+      "preview": "assets/templates/karplus-plucked-koto-synth.webp",
+      "file": "assets/templates/karplus-plucked-koto-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "comb-lattice-resonator-fx",
+      "name": "Comb Lattice Resonator FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Four-tap prime-ratio acoustic comb matrix with cross-coupled damping, shimmer feedback, and warm transformer saturation.",
+      "price": 0,
+      "preview": "assets/templates/comb-lattice-resonator-fx.webp",
+      "file": "assets/templates/comb-lattice-resonator-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "ring-mod-frequency-shifter-fx",
+      "name": "Ring Mod Frequency Shifter FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Quadrature harmonic frequency shifter and warm ring modulator with LFO carrier drift, allpass phase dispersion, and analog overdrive.",
+      "price": 0,
+      "preview": "assets/templates/ring-mod-frequency-shifter-fx.webp",
+      "file": "assets/templates/ring-mod-frequency-shifter-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "glass-harmonica-crystal-synth",
+      "name": "Glass Harmonica Crystal Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Bowed crystal goblet modal oscillator with inharmonic partials (1.0, 2.756, 5.404), slow friction attack, and rotational beating.",
+      "price": 0,
+      "preview": "assets/templates/glass-harmonica-crystal-synth.webp",
+      "file": "assets/templates/glass-harmonica-crystal-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "leslie-rotary-cabinet-fx",
+      "name": "Leslie Rotary Cabinet FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Dual-band rotary horn and bass drum speaker cabinet with crossover splitting, quadrature Doppler phase dispersion, and tube saturation.",
+      "price": 0,
+      "preview": "assets/templates/leslie-rotary-cabinet-fx.webp",
+      "file": "assets/templates/leslie-rotary-cabinet-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "polyrhythmic-dub-matrix-fx",
+      "name": "Polyrhythmic Dub Matrix FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Cross-coupled dotted-eighth and triplet allpass dub matrix with resonant feedback filtering and warm tape saturation.",
+      "price": 0,
+      "preview": "assets/templates/polyrhythmic-dub-matrix-fx.webp",
+      "file": "assets/templates/polyrhythmic-dub-matrix-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
     }
   ],
-  "count": 292
+  "count": 317
 }

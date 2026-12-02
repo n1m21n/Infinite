@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Bessel Drumhead Interference",
+    "author": "Infinite",
+    "description": "Circular membrane Bessel eigenmodes producing incandescent amber and gold standing-wave nodal contours on deep obsidian.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Bessel Drumhead Interference (Field Pixel)\nparam float radialK = 18.0 [8.0, 36.0];\nparam float angularM = 5.0 [2.0, 12.0];\nparam float sharpness = 6.5 [2.0, 14.0];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nr = length(p) * 2.15;\nu = p / max(length(p), 0.0001);\nc1 = u.x; s1 = u.y;\nc2 = c1 * c1 - s1 * s1; s2 = 2.0 * c1 * s1;\nc4 = c2 * c2 - s2 * s2; s4 = 2.0 * c2 * s2;\nc5 = c4 * c1 - s4 * s1; s5 = s4 * c1 + c4 * s1;\nc7 = c5 * c2 - s5 * s2; s7 = s5 * c2 + c5 * s2;\n\nm1 = floor(angularM);\nm2 = m1 + 2.0;\nj1 = cos(r * radialK - m1 * 1.5708 - 0.7854) / sqrt(max(r * 2.4, 0.18));\nj2 = cos(r * (radialK * 0.72) - m2 * 1.5708 - 0.7854) / sqrt(max(r * 2.4, 0.18));\n\nangA = c5 * cos(t * 0.45) - s5 * sin(t * 0.45);\nangB = c7 * cos(t * 0.32) + s7 * sin(t * 0.32);\namp = j1 * angA + 0.65 * j2 * angB;\nnodal = exp(-abs(amp) * sharpness);\ncrest = clamp(abs(amp) * 0.45, 0.0, 1.0);\nmask = 1.0 - smoothstep(0.86, 0.94, r * 0.95);\n\nbg = vec3(0.039, 0.051, 0.078);\nnavy = vec3(0.141, 0.188, 0.267);\namber = vec3(0.902, 0.541, 0.180);\ngold = vec3(0.965, 0.847, 0.612);\n\nrgb = mix(bg, navy, crest * 0.85);\nrgb = mix(rgb, amber, nodal * 0.78);\nrgb = mix(rgb, gold, pow(nodal, 2.2) * 0.95);\ncol = clamp(mix(bg * 0.8, rgb, mask), 0.0, 1.0);\n",
+    "params": {
+      "radialK": 18.0,
+      "angularM": 5.0,
+      "sharpness": 6.5
+    }
+  }
+}
