@@ -489,3 +489,14 @@ Drum Sequencer|lane4_kit|bookkeeping: the next groove may swap a kit-owned sampl
 Drum Sequencer|lane5_kit|bookkeeping: the next groove may swap a kit-owned sample; read only on the main thread when a kit is loaded
 Drum Sequencer|lane6_kit|bookkeeping: the next groove may swap a kit-owned sample; read only on the main thread when a kit is loaded
 Drum Sequencer|lane7_kit|bookkeeping: the next groove may swap a kit-owned sample; read only on the main thread when a kit is loaded
+# Brain Source: holdMs is deliberately NOT listed; nothing reads it (open bug).
+Brain Source|device|read by the EEG worker thread on the wall clock (4 samples per 16 ms); the sweep renders its blocks before that thread delivers any, so the rig only sees an empty ring
+Brain Source|syntheticPreset|read by the EEG worker thread on the wall clock (4 samples per 16 ms); the sweep renders its blocks before that thread delivers any, so the rig only sees an empty ring
+Brain Source|blinkMode|read by the EEG worker thread on the wall clock (4 samples per 16 ms); the sweep renders its blocks before that thread delivers any, so the rig only sees an empty ring
+Brain Source|smoothing|read by the EEG worker thread on the wall clock (4 samples per 16 ms); the sweep renders its blocks before that thread delivers any, so the rig only sees an empty ring
+Brain Source|artifactBlanking|read by the EEG worker thread on the wall clock (4 samples per 16 ms); the sweep renders its blocks before that thread delivers any, so the rig only sees an empty ring
+Brain Source|startleGuard|read by the EEG worker thread on the wall clock (4 samples per 16 ms); the sweep renders its blocks before that thread delivers any, so the rig only sees an empty ring
+Brain Source|imageMode|picks what the image pin draws; never reaches the audio thread
+Brain Source|playTake|replays a recorded take on the modulator pins only, and the rig has no take recorded
+Field Notes|publishScalarOutput|shows or hides the publish modulator pin; main-thread only
+Spectral Field|field_nextParamId|same as Field Synth|field_nextParamId above - Field::ParamTable's internal id-allocator bookkeeping counter
