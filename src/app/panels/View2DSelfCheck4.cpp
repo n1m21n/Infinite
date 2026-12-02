@@ -175,6 +175,9 @@ bool View2DPanelSelfCheckPart4(Scene2DNode*& doc, int& fails)
          cb.pressureSize = true;
          cb.pressureOpacity = true;
          cb.sizeCurveMid = 0.2f;
+         // A fixed seed: a soft edge is dithered by a seeded +-1/255, which shows or hides the outermost pixel, so two
+         // strokes with fresh seeds can differ by a pixel in width (Linux CI: 24 against 23).
+         cb.seed = 0x5eedu;
          int wCurve = 0, wLin = 0, wBack = 0;
          float aCurve = 0.0f, aLin = 0.0f, aBack = 0.0f;
          const bool c1 = dabAt(cb, 0.5f, wCurve, aCurve);
@@ -205,6 +208,7 @@ bool View2DPanelSelfCheckPart4(Scene2DNode*& doc, int& fails)
          });
          const bool kept1 = std::fabs(rt.sizeCurveMid - 0.2f) < 1e-4f && std::fabs(rt.opacityCurveMid - 0.5f) < 1e-4f;
          rt.sizeCurveMid = 0.5f;
+         rt.seed = cb.seed;   // the replay seed is not a preset field
          const bool c3 = dabAt(rt, 0.5f, wBack, aBack);
          fprintf(stderr, "PROBE curve preset: kept %d back width %d\n", kept1, wBack);
          expect("parity: set brush takes a per dynamic curve and a patch resets it", kept1 && c3 && wBack == wLin);

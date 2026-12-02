@@ -421,8 +421,8 @@ void DrawPopupsA(FrameCtx& fc)
             MenuParts::Separator();
 
             // Information & Hierarchy
-            if (MenuParts::Item(L("Reference in chat"), nullptr, false,
-                                !Platform::PluginModeActive() && CliSetup::Prefs().face == "chat")) // no chat inside a DAW
+            if (!Platform::PluginModeActive() && // hidden inside a DAW: no chat there
+                MenuParts::Item(L("Reference in chat"), nullptr, false, CliSetup::Prefs().face == "chat"))
                ChatReferenceNode(gn->index);
             if (MenuParts::Item(L("Help")))
             {

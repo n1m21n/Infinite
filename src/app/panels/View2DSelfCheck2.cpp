@@ -2110,6 +2110,9 @@ bool View2DPanelSelfCheckPart2(Scene2DNode*& doc, int& fails)
             float ab[4];
             const bool ok = at > 0 && doc->MakeWorkPathFromText(at) && bounds(doc->FindPath(SN::kWorkPath), ab);
             expect("type: fill path wraps text inside the work path in one step", ok && doc->FindLayer(at)->typeMode == 2);
+            if (ok)
+               fprintf(stderr, "PROBE area type bounds: %.1f %.1f %.1f %.1f inside %.1f %.1f %.1f %.1f\n", ab[0], ab[1], ab[2], ab[3], r0[0],
+                       r0[1], r1[0], r1[1]);
             expect("type: area type stays inside its path", ok && ab[0] >= r0[0] - 2.0f && ab[2] <= r1[0] + 2.0f && ab[1] >= r0[1] - 2.0f &&
                    ab[3] <= r1[1] + 2.0f);
             const bool rel = doc->ReleaseTypePath(at);
