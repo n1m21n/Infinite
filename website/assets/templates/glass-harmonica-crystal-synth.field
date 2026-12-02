@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Glass Harmonica Crystal Synth",
+    "author": "Infinite",
+    "description": "Bowed crystal goblet modal oscillator with inharmonic partials (1.0, 2.756, 5.404), slow friction attack, and rotational beating.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Glass Harmonica Crystal Synth (Field Synth)\nparam float shimmer = 0.48 [0.0, 1.0];\nparam float spinHz = 2.4 [0.3, 8.0];\nparam float bloom = 0.55 [0.1, 1.0];\nparam float warmth = 1.35 [0.8, 2.5];\n\nstate float p1 = 0; state float p1b = 0; state float p2 = 0; state float p3 = 0;\nstate float lfo = 0; state float env = 0;\n\nf0 = clamp(freq, 65.0, 2400.0);\np1 = (p1 + f0 / sr) % 1.0;\np1b = (p1b + (f0 * 1.0018) / sr) % 1.0;\np2 = (p2 + min(f0 * 2.756, sr * 0.42) / sr) % 1.0;\np3 = (p3 + min(f0 * 5.404, sr * 0.42) / sr) % 1.0;\nlfo = (lfo + spinHz / sr) % 1.0;\n\nspin = 0.82 + 0.18 * sin(6.2831853 * lfo);\natk = 0.00035 + (1.0 - bloom) * 0.0018;\nenv = if(gate > 0.5, env + (1.0 - env) * atk, env * 0.9992);\n\nm1 = sin(6.2831853 * p1) * 0.58 + sin(6.2831853 * p1b) * 0.32;\nm2 = sin(6.2831853 * p2) * (0.24 * shimmer);\nm3 = sin(6.2831853 * p3) * (0.10 * shimmer);\n\nsig = (m1 + m2 + m3) * spin * env * warmth;\nout = (sig / (1.0 + abs(sig))) * 0.78;\n",
+    "params": {
+      "shimmer": 0.48,
+      "spinHz": 2.4,
+      "bloom": 0.55,
+      "warmth": 1.35
+    }
+  }
+}

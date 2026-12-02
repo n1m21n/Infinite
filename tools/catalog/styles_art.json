@@ -4508,6 +4508,118 @@
       "refs": [
         "Low-frequency standing wave interference lattice in circular glass petri meniscus"
       ]
+    },
+    {
+      "id": "suminagashi_marbling",
+      "taxonomy": "new",
+      "name": "Suminagashi Floating Ink Marbling",
+      "palette": [
+        "#D8CDB8",
+        "#24282C",
+        "#3B5266",
+        "#8C7B65"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.28,
+      "pairs": [
+        "glass_harmonica_crystal"
+      ],
+      "refs": [
+        "13th-century Japanese kozo paper floating sumi & indigo ink marbling"
+      ]
+    },
+    {
+      "id": "tensegrity_architecture",
+      "taxonomy": "new",
+      "name": "Snelson Tensegrity Mast Equilibrium",
+      "palette": [
+        "#14181E",
+        "#D8DEE6",
+        "#7A8594",
+        "#39434F"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "neon"
+      ],
+      "motion": 0.24,
+      "pairs": [
+        "trautonium_subharmonic"
+      ],
+      "refs": [
+        "Kenneth Snelson helical aluminum compression struts and fine tension cables"
+      ]
+    },
+    {
+      "id": "catenary_ribbed_vault",
+      "taxonomy": "new",
+      "name": "Gaudi Catenary Ribbed Vault",
+      "palette": [
+        "#161311",
+        "#D6C6B2",
+        "#9C7E63",
+        "#4A3B31"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.22,
+      "pairs": [
+        "leslie_rotary_cabinet"
+      ],
+      "refs": [
+        "Inverted hanging-chain catenary arches and transverse masonry tension rings"
+      ]
+    },
+    {
+      "id": "bessel_wave_interference",
+      "taxonomy": "new",
+      "name": "Bessel Drumhead Nodal Eigenmodes",
+      "palette": [
+        "#0A0D14",
+        "#E68A2E",
+        "#F6D89C",
+        "#243044"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.34,
+      "pairs": [
+        "polyrhythmic_dub_matrix"
+      ],
+      "refs": [
+        "Circular membrane J_m(kr) standing-wave nodal interference contours"
+      ]
     }
   ]
 }

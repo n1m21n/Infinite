@@ -935,6 +935,16 @@
       "slug": "domain-warped-alabaster-veins",
       "title": "Domain Warped Alabaster Veins",
       "description": "Translucent carved alabaster stone with domain-warped mineral strata, warm amber subsurface glow, and slate fissures."
+    },
+    {
+      "slug": "suminagashi-ink-marbling",
+      "title": "Suminagashi Ink Marbling",
+      "description": "Audio-reactive suminagashi floating-ink marbling shader on kozo washi paper."
+    },
+    {
+      "slug": "bessel-drumhead-interference",
+      "title": "Bessel Drumhead Interference",
+      "description": "Audio-reactive Bessel drumhead nodal eigenmode interference shader."
     }
   ]
 }

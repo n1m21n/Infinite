@@ -8088,6 +8088,207 @@
       "groove": 0.45,
       "fill": 0.2,
       "gain": -8.0
+    },
+    {
+      "id": "glass_harmonica_crystal",
+      "family": "ambient",
+      "bpm": [
+        68,
+        88
+      ],
+      "swing": 0.0,
+      "scale": [
+        0,
+        2,
+        4,
+        7,
+        9
+      ],
+      "drums": {
+        "kick": "",
+        "snare": "",
+        "chat": "",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": "x.......o......."
+      },
+      "bass": "0.......4.......",
+      "fx": [
+        "Field Effect"
+      ],
+      "synth": [
+        "Field Synth"
+      ],
+      "ban": [
+        "Bitcrusher"
+      ],
+      "glitch": 0.0,
+      "mod": 0.28,
+      "refs": [
+        "Bowed crystal goblet modal partials with rotational friction beating"
+      ],
+      "sidechain": false,
+      "chords": {
+        "size": [
+          3
+        ],
+        "beats": 4.0,
+        "strum": 40,
+        "human": 10
+      },
+      "notefx": [
+        "Humanizer"
+      ],
+      "motif": {
+        "synth": [
+          "Field Synth"
+        ],
+        "density": 0.35,
+        "octave": 4,
+        "gate": 85,
+        "gain": -7.0,
+        "rate": 0.5,
+        "range": 7
+      },
+      "groove": 0.2,
+      "fill": 0.1,
+      "gain": -8.5
+    },
+    {
+      "id": "leslie_rotary_cabinet",
+      "family": "soul",
+      "bpm": [
+        92,
+        114
+      ],
+      "swing": 0.12,
+      "scale": [
+        0,
+        3,
+        5,
+        7,
+        10
+      ],
+      "drums": {
+        "kick": "x..o....x.x.....",
+        "snare": "....x.......x...",
+        "chat": "x.x.x.x.x.x.x.x.",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0..0..3.5...7...",
+      "fx": [
+        "Field Effect"
+      ],
+      "synth": [
+        "Analog"
+      ],
+      "ban": [
+        "Gate"
+      ],
+      "glitch": 0.01,
+      "mod": 0.42,
+      "refs": [
+        "Dual-band rotary horn and bass drum Doppler AM/FM speaker cabinet"
+      ],
+      "sidechain": false,
+      "chords": {
+        "size": [
+          4
+        ],
+        "beats": 2.0,
+        "strum": 14,
+        "human": 6
+      },
+      "notefx": [
+        "Humanizer"
+      ],
+      "motif": {
+        "synth": [
+          "Analog"
+        ],
+        "density": 0.5,
+        "octave": 4,
+        "gate": 70,
+        "gain": -7.5,
+        "rate": 0.5,
+        "range": 8
+      },
+      "groove": 0.55,
+      "fill": 0.25,
+      "gain": -8.0
+    },
+    {
+      "id": "polyrhythmic_dub_matrix",
+      "family": "dub",
+      "bpm": [
+        116,
+        128
+      ],
+      "swing": 0.06,
+      "scale": [
+        0,
+        3,
+        5,
+        7,
+        10
+      ],
+      "drums": {
+        "kick": "x...x...x...x...",
+        "snare": "....x.......x..o",
+        "chat": "..x...x...x...x.",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0...0...3...5...",
+      "fx": [
+        "Field Effect"
+      ],
+      "synth": [
+        "Analog"
+      ],
+      "ban": [
+        "Gate"
+      ],
+      "glitch": 0.02,
+      "mod": 0.48,
+      "refs": [
+        "Cross-coupled dotted-8th & triplet dub delay matrix with resonant tape feedback"
+      ],
+      "sidechain": true,
+      "chords": {
+        "size": [
+          3
+        ],
+        "beats": 2.0,
+        "strum": 10,
+        "human": 5
+      },
+      "notefx": [
+        "Humanizer"
+      ],
+      "motif": {
+        "synth": [
+          "Analog"
+        ],
+        "density": 0.45,
+        "octave": 4,
+        "gate": 55,
+        "gain": -7.5,
+        "rate": 0.5,
+        "range": 7
+      },
+      "groove": 0.6,
+      "fill": 0.3,
+      "gain": -8.0
     }
   ]
 }

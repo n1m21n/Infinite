@@ -267,6 +267,8 @@
   <url><loc>https://infinitedevices.org/embeds/muqarnas-stalactite-vault.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/embeds/petri-meniscus-caustics.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/embeds/domain-warped-alabaster-veins.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/embeds/suminagashi-ink-marbling.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/embeds/bessel-drumhead-interference.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/plugin.html</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority></url>
   <url><loc>https://infinitedevices.org/buy.html</loc><lastmod>2026-12-02</lastmod><priority>0.9</priority></url>
   <url><loc>https://infinitedevices.org/releases.html</loc><lastmod>2026-12-02</lastmod><priority>0.7</priority></url>
@@ -602,6 +604,9 @@
   <url><loc>https://infinitedevices.org/library/karplus-plucked-koto-synth.html</loc><lastmod>2026-12-02</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/comb-lattice-resonator-fx.html</loc><lastmod>2026-12-02</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/ring-mod-frequency-shifter-fx.html</loc><lastmod>2026-12-02</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/glass-harmonica-crystal-synth.html</loc><lastmod>2026-12-02</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/leslie-rotary-cabinet-fx.html</loc><lastmod>2026-12-02</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/polyrhythmic-dub-matrix-fx.html</loc><lastmod>2026-12-02</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/terrain-mandala.html</loc><lastmod>2026-12-02</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/glitch-feedback.html</loc><lastmod>2026-12-02</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/shifted-blend.html</loc><lastmod>2026-12-02</lastmod><priority>0.5</priority></url>
@@ -1244,6 +1249,12 @@
   <url><loc>https://infinitedevices.org/library/brutalist-coffered-tower-3d.html</loc><lastmod>2026-12-02</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/petri-meniscus-caustics.html</loc><lastmod>2026-12-02</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/domain-warped-alabaster-veins.html</loc><lastmod>2026-12-02</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/cyanotype-botanical-herbarium.html</loc><lastmod>2026-12-02</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/risograph-halftone-overprint.html</loc><lastmod>2026-12-02</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/snelson-tensegrity-mast-3d.html</loc><lastmod>2026-12-02</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/catenary-ribbed-vault-3d.html</loc><lastmod>2026-12-02</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/suminagashi-ink-marbling.html</loc><lastmod>2026-12-02</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/bessel-drumhead-interference.html</loc><lastmod>2026-12-02</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/nodes/</loc><lastmod>2026-12-02</lastmod><priority>0.8</priority></url>
   <url><loc>https://infinitedevices.org/nodes/3d-view.html</loc><lastmod>2026-12-02</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/nodes/add-noise.html</loc><lastmod>2026-12-02</lastmod><priority>0.5</priority></url>

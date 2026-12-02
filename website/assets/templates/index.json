@@ -5155,7 +5155,57 @@
         "Field Effect",
         "Audio Out"
       ]
+    },
+    {
+      "id": "glass-harmonica-crystal-synth",
+      "name": "Glass Harmonica Crystal Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Bowed crystal goblet modal oscillator with inharmonic partials (1.0, 2.756, 5.404), slow friction attack, and rotational beating.",
+      "price": 0,
+      "preview": "assets/templates/glass-harmonica-crystal-synth.webp",
+      "file": "assets/templates/glass-harmonica-crystal-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "leslie-rotary-cabinet-fx",
+      "name": "Leslie Rotary Cabinet FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Dual-band rotary horn and bass drum speaker cabinet with crossover splitting, quadrature Doppler phase dispersion, and tube saturation.",
+      "price": 0,
+      "preview": "assets/templates/leslie-rotary-cabinet-fx.webp",
+      "file": "assets/templates/leslie-rotary-cabinet-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "polyrhythmic-dub-matrix-fx",
+      "name": "Polyrhythmic Dub Matrix FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Cross-coupled dotted-eighth and triplet allpass dub matrix with resonant feedback filtering and warm tape saturation.",
+      "price": 0,
+      "preview": "assets/templates/polyrhythmic-dub-matrix-fx.webp",
+      "file": "assets/templates/polyrhythmic-dub-matrix-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
     }
   ],
-  "count": 314
+  "count": 317
 }

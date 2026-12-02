@@ -1,7 +1,7 @@
 {
  "name": "Infinite Library",
  "url": "https://infinitedevices.org/library.html",
- "count": 1255,
+ "count": 1267,
  "items": [
   {
    "id": "first-sound",
@@ -4084,6 +4084,45 @@
    "preview": "https://infinitedevices.org/assets/templates/ring-mod-frequency-shifter-fx.webp",
    "sample": "",
    "page": "https://infinitedevices.org/library/ring-mod-frequency-shifter-fx.html"
+  },
+  {
+   "id": "glass-harmonica-crystal-synth",
+   "name": "Glass Harmonica Crystal Synth",
+   "category": "Templates",
+   "type": "Template",
+   "description": "Bowed crystal goblet modal oscillator with inharmonic partials (1.0, 2.756, 5.404), slow friction attack, and rotational beating.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/glass-harmonica-crystal-synth.inf",
+   "preview": "https://infinitedevices.org/assets/templates/glass-harmonica-crystal-synth.webp",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/glass-harmonica-crystal-synth.html"
+  },
+  {
+   "id": "leslie-rotary-cabinet-fx",
+   "name": "Leslie Rotary Cabinet FX",
+   "category": "Templates",
+   "type": "Template",
+   "description": "Dual-band rotary horn and bass drum speaker cabinet with crossover splitting, quadrature Doppler phase dispersion, and tube saturation.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/leslie-rotary-cabinet-fx.inf",
+   "preview": "https://infinitedevices.org/assets/templates/leslie-rotary-cabinet-fx.webp",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/leslie-rotary-cabinet-fx.html"
+  },
+  {
+   "id": "polyrhythmic-dub-matrix-fx",
+   "name": "Polyrhythmic Dub Matrix FX",
+   "category": "Templates",
+   "type": "Template",
+   "description": "Cross-coupled dotted-eighth and triplet allpass dub matrix with resonant feedback filtering and warm tape saturation.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/polyrhythmic-dub-matrix-fx.inf",
+   "preview": "https://infinitedevices.org/assets/templates/polyrhythmic-dub-matrix-fx.webp",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/polyrhythmic-dub-matrix-fx.html"
   },
   {
    "id": "terrain-mandala",
@@ -16317,6 +16356,123 @@
    "preview": "https://infinitedevices.org/assets/library/previews/domain-warped-alabaster-veins.jpg",
    "sample": "",
    "page": "https://infinitedevices.org/library/domain-warped-alabaster-veins.html"
+  },
+  {
+   "id": "cyanotype-botanical-herbarium",
+   "name": "Cyanotype Botanical Herbarium",
+   "category": "Sketch",
+   "type": "Generator",
+   "description": "Prussian-blue cyanotype photogram plate with dichotomous botanical fronds, sensitized wash bands, and archival specimen registration.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/sketch/cyanotype-botanical-herbarium.js",
+   "preview": "https://infinitedevices.org/assets/library/previews/cyanotype-botanical-herbarium.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/cyanotype-botanical-herbarium.html"
+  },
+  {
+   "id": "risograph-halftone-overprint",
+   "name": "Risograph Halftone Overprint",
+   "category": "Sketch",
+   "type": "Generator",
+   "description": "Two-drum fluorescent vermilion and cobalt risograph halftone screen with intentional drum misregistration and editorial crop marks.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/sketch/risograph-halftone-overprint.js",
+   "preview": "https://infinitedevices.org/assets/library/previews/risograph-halftone-overprint.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/risograph-halftone-overprint.html"
+  },
+  {
+   "id": "snelson-tensegrity-mast-3d",
+   "name": "Snelson Tensegrity Mast 3D",
+   "category": "Sketch 3D",
+   "type": "Generator",
+   "description": "Six-tier helical tensegrity mast of canted brushed-aluminum compression struts suspended by fine steel tension cables.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/sketch/snelson-tensegrity-mast-3d.js",
+   "preview": "https://infinitedevices.org/assets/library/previews/snelson-tensegrity-mast-3d.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/snelson-tensegrity-mast-3d.html"
+  },
+  {
+   "id": "catenary-ribbed-vault-3d",
+   "name": "Catenary Ribbed Vault 3D",
+   "category": "Sketch 3D",
+   "type": "Generator",
+   "description": "Inverted hanging-chain catenary masonry vault with eight radial parabolic ribs, concentric tension rings, and an oculus keystone.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/sketch/catenary-ribbed-vault-3d.js",
+   "preview": "https://infinitedevices.org/assets/library/previews/catenary-ribbed-vault-3d.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/catenary-ribbed-vault-3d.html"
+  },
+  {
+   "id": "glass-harmonica-crystal-synth",
+   "name": "Glass Harmonica Crystal Synth",
+   "category": "Synths",
+   "type": "Generator",
+   "description": "Bowed crystal goblet modal oscillator with inharmonic partials (1.0, 2.756, 5.404), slow friction attack, and rotational beating.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/glass-harmonica-crystal-synth.inf",
+   "preview": "https://infinitedevices.org/assets/library/previews/glass-harmonica-crystal-synth.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/glass-harmonica-crystal-synth.html"
+  },
+  {
+   "id": "leslie-rotary-cabinet-fx",
+   "name": "Leslie Rotary Cabinet FX",
+   "category": "Audio effects",
+   "type": "Generator",
+   "description": "Dual-band rotary horn and bass drum speaker cabinet with crossover splitting, quadrature Doppler phase dispersion, and tube saturation.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/leslie-rotary-cabinet-fx.inf",
+   "preview": "https://infinitedevices.org/assets/library/previews/leslie-rotary-cabinet-fx.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/leslie-rotary-cabinet-fx.html"
+  },
+  {
+   "id": "polyrhythmic-dub-matrix-fx",
+   "name": "Polyrhythmic Dub Matrix FX",
+   "category": "Audio effects",
+   "type": "Generator",
+   "description": "Cross-coupled dotted-eighth and triplet allpass dub matrix with resonant feedback filtering and warm tape saturation.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/polyrhythmic-dub-matrix-fx.inf",
+   "preview": "https://infinitedevices.org/assets/library/previews/polyrhythmic-dub-matrix-fx.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/polyrhythmic-dub-matrix-fx.html"
+  },
+  {
+   "id": "suminagashi-ink-marbling",
+   "name": "Suminagashi Ink Marbling",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Floating sumi and indigo ink rings sheared by curl-advected fluid vortices across warm kozo washi paper.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/suminagashi-ink-marbling.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/suminagashi-ink-marbling.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/suminagashi-ink-marbling.html"
+  },
+  {
+   "id": "bessel-drumhead-interference",
+   "name": "Bessel Drumhead Interference",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Circular membrane Bessel eigenmodes producing incandescent amber and gold standing-wave nodal contours on deep obsidian.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/bessel-drumhead-interference.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/bessel-drumhead-interference.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/bessel-drumhead-interference.html"
   }
  ]
 }

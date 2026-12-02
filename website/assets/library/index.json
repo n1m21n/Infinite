@@ -17297,7 +17297,202 @@
       "file": "assets/library/pixel/domain-warped-alabaster-veins.field",
       "preview": "assets/library/previews/domain-warped-alabaster-veins.jpg",
       "bytes": 1631
+    },
+    {
+      "id": "cyanotype-botanical-herbarium",
+      "name": "Cyanotype Botanical Herbarium",
+      "kind": "Generator",
+      "tags": [
+        "cyanotype",
+        "photogram",
+        "botanical",
+        "prussian",
+        "herbarium",
+        "procedural",
+        "sketch"
+      ],
+      "description": "Prussian-blue cyanotype photogram plate with dichotomous botanical fronds, sensitized wash bands, and archival specimen registration.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/cyanotype-botanical-herbarium.js",
+      "preview": "assets/library/previews/cyanotype-botanical-herbarium.jpg",
+      "bytes": 3639
+    },
+    {
+      "id": "risograph-halftone-overprint",
+      "name": "Risograph Halftone Overprint",
+      "kind": "Generator",
+      "tags": [
+        "risograph",
+        "halftone",
+        "overprint",
+        "zine",
+        "print",
+        "procedural",
+        "sketch"
+      ],
+      "description": "Two-drum fluorescent vermilion and cobalt risograph halftone screen with intentional drum misregistration and editorial crop marks.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/risograph-halftone-overprint.js",
+      "preview": "assets/library/previews/risograph-halftone-overprint.jpg",
+      "bytes": 2646
+    },
+    {
+      "id": "snelson-tensegrity-mast-3d",
+      "name": "Snelson Tensegrity Mast 3D",
+      "kind": "Generator",
+      "tags": [
+        "tensegrity",
+        "snelson",
+        "sculpture",
+        "architecture",
+        "equilibrium",
+        "3d",
+        "sketch"
+      ],
+      "description": "Six-tier helical tensegrity mast of canted brushed-aluminum compression struts suspended by fine steel tension cables.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/snelson-tensegrity-mast-3d.js",
+      "preview": "assets/library/previews/snelson-tensegrity-mast-3d.jpg",
+      "bytes": 1892
+    },
+    {
+      "id": "catenary-ribbed-vault-3d",
+      "name": "Catenary Ribbed Vault 3D",
+      "kind": "Generator",
+      "tags": [
+        "catenary",
+        "gaudi",
+        "vault",
+        "architecture",
+        "masonry",
+        "3d",
+        "sketch"
+      ],
+      "description": "Inverted hanging-chain catenary masonry vault with eight radial parabolic ribs, concentric tension rings, and an oculus keystone.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/catenary-ribbed-vault-3d.js",
+      "preview": "assets/library/previews/catenary-ribbed-vault-3d.jpg",
+      "bytes": 2052
+    },
+    {
+      "id": "glass-harmonica-crystal-synth",
+      "name": "Glass Harmonica Crystal Synth",
+      "kind": "Generator",
+      "tags": [
+        "glass-harmonica",
+        "crystal",
+        "modal",
+        "bowed",
+        "ambient",
+        "synth"
+      ],
+      "description": "Bowed crystal goblet modal oscillator with inharmonic partials (1.0, 2.756, 5.404), slow friction attack, and rotational beating.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/glass-harmonica-crystal-synth.inf",
+      "preview": "assets/library/previews/glass-harmonica-crystal-synth.jpg",
+      "bytes": 2037
+    },
+    {
+      "id": "leslie-rotary-cabinet-fx",
+      "name": "Leslie Rotary Cabinet FX",
+      "kind": "Generator",
+      "tags": [
+        "leslie",
+        "rotary",
+        "speaker",
+        "doppler",
+        "chorus",
+        "effect"
+      ],
+      "description": "Dual-band rotary horn and bass drum speaker cabinet with crossover splitting, quadrature Doppler phase dispersion, and tube saturation.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/leslie-rotary-cabinet-fx.inf",
+      "preview": "assets/library/previews/leslie-rotary-cabinet-fx.jpg",
+      "bytes": 2188
+    },
+    {
+      "id": "polyrhythmic-dub-matrix-fx",
+      "name": "Polyrhythmic Dub Matrix FX",
+      "kind": "Generator",
+      "tags": [
+        "dub",
+        "delay",
+        "polyrhythmic",
+        "tape",
+        "filter",
+        "effect"
+      ],
+      "description": "Cross-coupled dotted-eighth and triplet allpass dub matrix with resonant feedback filtering and warm tape saturation.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/polyrhythmic-dub-matrix-fx.inf",
+      "preview": "assets/library/previews/polyrhythmic-dub-matrix-fx.jpg",
+      "bytes": 2254
+    },
+    {
+      "id": "suminagashi-ink-marbling",
+      "name": "Suminagashi Ink Marbling",
+      "kind": "Generator",
+      "tags": [
+        "suminagashi",
+        "marbling",
+        "ink",
+        "washi",
+        "fluid",
+        "pixel",
+        "shader"
+      ],
+      "description": "Floating sumi and indigo ink rings sheared by curl-advected fluid vortices across warm kozo washi paper.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/suminagashi-ink-marbling.field",
+      "preview": "assets/library/previews/suminagashi-ink-marbling.jpg",
+      "bytes": 1570
+    },
+    {
+      "id": "bessel-drumhead-interference",
+      "name": "Bessel Drumhead Interference",
+      "kind": "Generator",
+      "tags": [
+        "bessel",
+        "eigenmode",
+        "interference",
+        "acoustics",
+        "standing-wave",
+        "pixel",
+        "shader"
+      ],
+      "description": "Circular membrane Bessel eigenmodes producing incandescent amber and gold standing-wave nodal contours on deep obsidian.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/bessel-drumhead-interference.field",
+      "preview": "assets/library/previews/bessel-drumhead-interference.jpg",
+      "bytes": 1677
     }
   ],
-  "count": 827
+  "count": 836
 }

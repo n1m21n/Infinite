@@ -4,19 +4,16 @@
   "meta": {
     "name": "Trautonium Subharmonic Synth",
     "author": "Infinite",
-    "description": "Mixtur-Trautonium inspired subharmonic frequency-divider synthesizer summing integer undertones with a vocal-formant resonant filter and soft diode saturation.",
-    "domain": "synth"
+    "description": "Four-voice subharmonic frequency-divider mixture (f/1, f/2, f/3, f/5) routed through dual formant bandpass resonators and tube warmth.",
+    "domain": "sample"
   },
   "device": {
-    "code": "param float subMix = 0.65 [0.0, 1.0];\nparam float formantHz = 680.0 [220.0, 2200.0];\nparam float res = 0.48 [0.05, 0.85];\nparam float decay = 0.9992 [0.995, 0.9997];\nstate float p1 = 0; state float p2 = 0; state float p3 = 0;\nstate float env = 0; state float lp = 0; state float bp = 0;\n\nenv = if(gate > 0.5, env + (1.0 - env) * 0.04, env * decay);\nf0 = clamp(freq, 45.0, 2200.0);\np1 = (p1 + f0 / sr) % 1.0;\np2 = (p2 + (f0 * 0.5) / sr) % 1.0;\np3 = (p3 + (f0 * 0.333333) / sr) % 1.0;\n\nraw = (1.0 - 2.0 * p1) * 0.45 + ((1.0 - 2.0 * p2) * 0.45 + (1.0 - 2.0 * p3) * 0.35) * subMix;\nfc = clamp(2.0 * formantHz * (0.65 + 0.7 * env) / sr, 0.02, 0.72);\nq = clamp(1.0 - res * 0.8, 0.15, 0.92);\nbp = clamp(bp + fc * (raw - lp - q * bp), -2.0, 2.0);\nlp = clamp(lp + fc * bp, -2.0, 2.0);\n\nsig = (bp * 0.75 + lp * 0.45) * env * 1.8;\nout = (sig / (1.0 + abs(sig))) * 0.68;\n",
+    "code": "# Trautonium Subharmonic Synth (Field Synth)\nparam float subMix = 0.68 [0.0, 1.0];\nparam float formantHz = 820.0 [220.0, 2800.0];\nparam float resonance = 0.62 [0.1, 0.92];\nparam float drive = 1.65 [0.8, 3.5];\n\nstate float p1 = 0; state float p2 = 0; state float p3 = 0;\nstate float bp1 = 0; state float lp1 = 0; state float env = 0;\n\nenv = if(gate > 0.5, env + (1.0 - env) * 0.004, env * 0.9985);\n\nf0 = clamp(freq, 45.0, 2200.0);\np1 = (p1 + f0 / sr) % 1.0;\np2 = (p2 + (f0 * 0.5) / sr) % 1.0;\np3 = (p3 + (f0 * 0.333333) / sr) % 1.0;\n\nraw = (p1 * 2.0 - 1.0) * 0.48 + ((p2 * 2.0 - 1.0) * 0.36 + (p3 * 2.0 - 1.0) * 0.26) * subMix;\n\ng1 = clamp(6.2831853 * formantHz / sr, 0.02, 0.85);\nq = clamp(1.0 - resonance * 0.80, 0.12, 0.92);\nbp1 = bp1 + g1 * (raw - lp1 - q * bp1);\nlp1 = lp1 + g1 * bp1;\n\ntone = (raw * 0.28 + bp1 * 0.62 + lp1 * 0.24) * env * drive;\nout = (tone / (1.0 + abs(tone))) * 0.65;\n",
     "params": {
-      "subMix": 0.65,
-      "formantHz": 680.0,
-      "res": 0.48,
-      "decay": 0.9992
-    },
-    "nodeSettings": {
-      "maxVoices": 8
+      "subMix": 0.68,
+      "formantHz": 820.0,
+      "resonance": 0.62,
+      "drive": 1.65
     }
   }
 }

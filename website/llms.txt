@@ -464,6 +464,9 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Karplus Plucked Koto Synth](https://infinitedevices.org/library/karplus-plucked-koto-synth.html): Japanese 13-string koto waveguide pluck synthesizer with plectrum transient snap, sympathetic bridge overtones, and paulownia body warmth. (file: https://infinitedevices.org/assets/templates/karplus-plucked-koto-synth.inf)
 - [Comb Lattice Resonator FX](https://infinitedevices.org/library/comb-lattice-resonator-fx.html): Four-tap prime-ratio acoustic comb matrix with cross-coupled damping, shimmer feedback, and warm transformer saturation. (file: https://infinitedevices.org/assets/templates/comb-lattice-resonator-fx.inf)
 - [Ring Mod Frequency Shifter FX](https://infinitedevices.org/library/ring-mod-frequency-shifter-fx.html): Quadrature harmonic frequency shifter and warm ring modulator with LFO carrier drift, allpass phase dispersion, and analog overdrive. (file: https://infinitedevices.org/assets/templates/ring-mod-frequency-shifter-fx.inf)
+- [Glass Harmonica Crystal Synth](https://infinitedevices.org/library/glass-harmonica-crystal-synth.html): Bowed crystal goblet modal oscillator with inharmonic partials (1.0, 2.756, 5.404), slow friction attack, and rotational beating. (file: https://infinitedevices.org/assets/templates/glass-harmonica-crystal-synth.inf)
+- [Leslie Rotary Cabinet FX](https://infinitedevices.org/library/leslie-rotary-cabinet-fx.html): Dual-band rotary horn and bass drum speaker cabinet with crossover splitting, quadrature Doppler phase dispersion, and tube saturation. (file: https://infinitedevices.org/assets/templates/leslie-rotary-cabinet-fx.inf)
+- [Polyrhythmic Dub Matrix FX](https://infinitedevices.org/library/polyrhythmic-dub-matrix-fx.html): Cross-coupled dotted-eighth and triplet allpass dub matrix with resonant feedback filtering and warm tape saturation. (file: https://infinitedevices.org/assets/templates/polyrhythmic-dub-matrix-fx.inf)
 
 ## Library: Community
 
@@ -887,7 +890,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 
 ## Audio-Reactive Visual Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 187 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 189 live audio-reactive WebGL visuals, each with a copy-paste iframe
 
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Iridescent Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
@@ -904,4 +907,4 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Kaleidoscope Mirror](https://infinitedevices.org/embeds/kaleidoscope-mirror.html): An eight-fold mirrored crystal. Bass spins it, highs sharpen the facets.
 - [Neon Matrix](https://infinitedevices.org/embeds/neon-matrix.html): A synthwave perspective floor under a low sun. The sun swells with the bass.
 - [Audio Waveform](https://infinitedevices.org/embeds/audio-waveform.html): A circular oscilloscope ribbon ringed by spectrum bars.
-- ... and 172 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).
+- ... and 174 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).

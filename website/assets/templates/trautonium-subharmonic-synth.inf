@@ -6,21 +6,21 @@ node 1 Notes Note Sequencer
   f rateBeats 0.5
   i steps 16
   i note0 48
-  i note1 50
+  i note1 52
   i note2 55
-  i note3 57
+  i note3 59
   i note4 60
-  i note5 57
+  i note5 59
   i note6 55
-  i note7 50
+  i note7 52
   i note8 48
   i note9 55
-  i note10 60
-  i note11 62
-  i note12 60
-  i note13 57
-  i note14 55
-  i note15 50
+  i note10 59
+  i note11 64
+  i note12 59
+  i note13 55
+  i note14 52
+  i note15 48
   b en0 1
   b en1 1
   b en2 1
@@ -39,13 +39,13 @@ node 1 Notes Note Sequencer
   b en15 1
 end
 node 2 Audio Field Synth
-  id src
-  pos 340 1024
-  s code param float subMix = 0.65 [0.0, 1.0];\nparam float formantHz = 680.0 [220.0, 2200.0];\nparam float res = 0.48 [0.05, 0.85];\nparam float decay = 0.9992 [0.995, 0.9997];\nstate float p1 = 0; state float p2 = 0; state float p3 = 0;\nstate float env = 0; state float lp = 0; state float bp = 0;\n\nenv = if(gate > 0.5, env + (1.0 - env) * 0.04, env * decay);\nf0 = clamp(freq, 45.0, 2200.0);\np1 = (p1 + f0 / sr) % 1.0;\np2 = (p2 + (f0 * 0.5) / sr) % 1.0;\np3 = (p3 + (f0 * 0.333333) / sr) % 1.0;\n\nraw = (1.0 - 2.0 * p1) * 0.45 + ((1.0 - 2.0 * p2) * 0.45 + (1.0 - 2.0 * p3) * 0.35) * subMix;\nfc = clamp(2.0 * formantHz * (0.65 + 0.7 * env) / sr, 0.02, 0.72);\nq = clamp(1.0 - res * 0.8, 0.15, 0.92);\nbp = clamp(bp + fc * (raw - lp - q * bp), -2.0, 2.0);\nlp = clamp(lp + fc * bp, -2.0, 2.0);\n\nsig = (bp * 0.75 + lp * 0.45) * env * 1.8;\nout = (sig / (1.0 + abs(sig))) * 0.68;\n
+  id synth
+  pos 360 1024
+  s code # Trautonium Subharmonic Synth (Field Synth)\nparam float subMix = 0.68 [0.0, 1.0];\nparam float formantHz = 820.0 [220.0, 2800.0];\nparam float resonance = 0.62 [0.1, 0.92];\nparam float drive = 1.65 [0.8, 3.5];\n\nstate float p1 = 0; state float p2 = 0; state float p3 = 0;\nstate float bp1 = 0; state float lp1 = 0; state float env = 0;\n\nenv = if(gate > 0.5, env + (1.0 - env) * 0.004, env * 0.9985);\n\nf0 = clamp(freq, 45.0, 2200.0);\np1 = (p1 + f0 / sr) % 1.0;\np2 = (p2 + (f0 * 0.5) / sr) % 1.0;\np3 = (p3 + (f0 * 0.333333) / sr) % 1.0;\n\nraw = (p1 * 2.0 - 1.0) * 0.48 + ((p2 * 2.0 - 1.0) * 0.36 + (p3 * 2.0 - 1.0) * 0.26) * subMix;\n\ng1 = clamp(6.2831853 * formantHz / sr, 0.02, 0.85);\nq = clamp(1.0 - resonance * 0.80, 0.12, 0.92);\nbp1 = bp1 + g1 * (raw - lp1 - q * bp1);\nlp1 = lp1 + g1 * bp1;\n\ntone = (raw * 0.28 + bp1 * 0.62 + lp1 * 0.24) * env * drive;\nout = (tone / (1.0 + abs(tone))) * 0.65;\n
 end
 node 3 Utility Audio Out
   id speakers
-  pos 700 1024
+  pos 720 1024
 end
 node 4 Source Shape
   id pic
@@ -59,10 +59,10 @@ node 5 Utility Output
 end
 node 6 Compositing Comment
   pos 0 722
-  s text Trautonium Subharmonic Synth. Mixtur-Trautonium inspired subharmonic frequency-divider synthesizer summing integer undertones with a vocal-formant resonant filter and soft diode saturation.
+  s text Trautonium Subharmonic Synth. Four-voice subharmonic frequency-divider mixture (f/1, f/2, f/3, f/5) routed through dual formant bandpass resonators and tube warmth.
   f width 340
   f height 120
 end
-note src 0 notes
-aud speakers 0 src
+note synth 0 notes
+aud speakers 0 synth
 cable out 0 pic
