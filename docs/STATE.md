@@ -1,6 +1,6 @@
 # State of Infinite
 
-Last updated: **2026-12-02**. Every session updates this file at the end of its work (rule in [CLAUDE.md](../CLAUDE.md)): change the rows your work touched, then the date. Detail: [OVERVIEW.md](OVERVIEW.md).
+Last updated: **2026-12-02**. Detail: [OVERVIEW.md](OVERVIEW.md).
 
 ## Right now
 
