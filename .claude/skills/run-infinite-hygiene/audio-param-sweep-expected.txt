@@ -489,7 +489,8 @@ Drum Sequencer|lane4_kit|bookkeeping: the next groove may swap a kit-owned sampl
 Drum Sequencer|lane5_kit|bookkeeping: the next groove may swap a kit-owned sample; read only on the main thread when a kit is loaded
 Drum Sequencer|lane6_kit|bookkeeping: the next groove may swap a kit-owned sample; read only on the main thread when a kit is loaded
 Drum Sequencer|lane7_kit|bookkeeping: the next groove may swap a kit-owned sample; read only on the main thread when a kit is loaded
-# Brain Source: holdMs is deliberately NOT listed; nothing reads it (open bug).
+# Brain Source is an experiment, not shipped to users (owner 2026-12-02).
+Brain Source|holdMs|experimental node, not shipped: nothing reads the value yet; owner chose to leave it (2026-12-02)
 Brain Source|device|read by the EEG worker thread on the wall clock (4 samples per 16 ms); the sweep renders its blocks before that thread delivers any, so the rig only sees an empty ring
 Brain Source|syntheticPreset|read by the EEG worker thread on the wall clock (4 samples per 16 ms); the sweep renders its blocks before that thread delivers any, so the rig only sees an empty ring
 Brain Source|blinkMode|read by the EEG worker thread on the wall clock (4 samples per 16 ms); the sweep renders its blocks before that thread delivers any, so the rig only sees an empty ring

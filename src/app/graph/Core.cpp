@@ -195,6 +195,19 @@ namespace app
    // would just place an empty, permanently-zero-size box. Every spawn-menu /
    // search-list enumeration site should filter through this rather than
    // NodeFactory's raw listing.
+   bool IsUnreleasedNode(const std::string& name)
+   {
+#ifdef NDEBUG
+      // The brain nodes (BCI) are an experiment: release builds keep them registered so a patch
+      // that has one still loads, but no menu, search, browser, chat, CLI or agent listing shows
+      // them. tools/gen-patch-skill.py keeps its own copy of this list.
+      return name == "Brain Source" || name == "Brain Sculpt";
+#else
+      (void)name;
+      return false;
+#endif
+   }
+
    bool IsUserSpawnable(const std::string& name)
    {
 #if !defined(__APPLE__) && !defined(_WIN32)
@@ -206,12 +219,8 @@ namespace app
       // Inside a DAW, Infinite hosts no plugins (deferred): the node still loads, passing silence.
       if (name == "Plugin" && Platform::PluginModeActive())
          return false;
-#ifdef NDEBUG
-      // The brain nodes (BCI) are not ready for users: release builds keep them registered so a
-      // patch that has one still loads, but leave them out of the Add menu, search and browser.
-      if (name == "Brain Source" || name == "Brain Sculpt")
+      if (IsUnreleasedNode(name))
          return false;
-#endif
       // Field Graph stays registered (NodeFactory::MakeNode) so a patch saved
       // with one still loads, but is no longer creatable from the spawn menu
       // or search - see the device-catalog simplification's REGISTER_NODE

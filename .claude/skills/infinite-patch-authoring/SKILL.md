@@ -135,7 +135,7 @@ Do not edit between the markers; run the script. Use the `node` line exactly as 
 first, then the type name), then `--describe "<type>"` for parameters.
 
 <!-- generated:begin -->
-405 node types. `node <index> <category> <type>`; inputs are `slot name:kind`, outputs `label:kind`; `p` is the number of saved parameters; `bypass` marks single-input nodes that can be bypassed.
+403 node types. `node <index> <category> <type>`; inputs are `slot name:kind`, outputs `label:kind`; `p` is the number of saved parameters; `bypass` marks single-input nodes that can be bypassed.
 
 
 ### 3D
@@ -407,7 +407,6 @@ first, then the type name), then `--describe "<type>"` for parameters.
 | `Audio Analyze` | audio:audio | level:modulator, low:modulator, mid:modulator, high:modulator, onset:modulator, b1:modulator, b2:modulator, b3:modulator, b4:modulator, b5:modulator, b6:modulator, b7:modulator, b8:modulator | 4 | bypass |
 | `Audio File` | none | out:audio | 9 | bypass |
 | `Audio to CV` | audio:audio | out:modulator | 6 | bypass |
-| `Brain Source` | none | presence:modulator, arousal:modulator, valence:modulator, entropy:modulator, coherence:modulator, density:modulator, smoothness:modulator, motion:modulator, space:modulator, tension:modulator, drift:modulator, surge:modulator, stillness:modulator, delta:modulator, theta:modulator, alpha:modulator, beta:modulator, gamma:modulator, blink:modulator, gaze L/R:modulator, brow:modulator, jaw L:modulator, jaw R:modulator, heart:modulator, image:image, audio:audio | 12 | bypass |
 | `CV Recorder` | in:modulator | out:modulator | 6 | bypass |
 | `CV to Pitch` | in:modulator | out:modulator | 7 | bypass |
 | `Compare` | input:modulator, input_2:modulator | out:modulator | 4 |  |
@@ -475,7 +474,6 @@ first, then the type name), then `--describe "<type>"` for parameters.
 
 | Type | Inputs | Outputs | p | Notes |
 |---|---|---|---|---|
-| `Brain Sculpt` | brain:modulator | out:predictor | 4 | bypass |
 | `Drift` | none | out:predictor | 20 | bypass |
 | `Moves` | none | out:predictor | 6 | bypass |
 | `Predictive Coloring` | input:image | out:image | 7 | bypass |

@@ -185,6 +185,8 @@ bool NodeSearchMatches(std::string hay, std::string q);
 
 std::string DisplayName(const std::string& name);
 
+bool IsUnreleasedNode(const std::string& name);
+
 bool IsUserSpawnable(const std::string& name);
 
 std::string NodeTitle(const GraphNode& gn);
