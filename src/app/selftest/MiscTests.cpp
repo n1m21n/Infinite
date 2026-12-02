@@ -4002,6 +4002,37 @@ void RunView3DTest()
    Check("its camera becomes the active one", Scene()->activeCamera != 0);
    Check("the scene draws", Draw());
 
+   // Surface snapping and Aim at Surface read the scene through these two queries.
+   {
+      Scene3DNode* s = Scene();
+      int tested = 0, passed = 0;
+      for (const Scene3DNode::Item& it : s->Items())
+      {
+         if (s->ItemKind(it) != Scene3DNode::Kind::Geometry)
+            continue;
+         tested++;
+         float c[3];
+         s->ItemCenter(it, c);
+         const int id = it.id;
+         auto others = [id](const Scene3DNode::Item& x) { return x.id != id; };
+         const float down[3] = { 0, -1, 0 }, up[3] = { 0, 1, 0 };
+         const float above[3] = { c[0], c[1] + 50.0f, c[2] };
+         Scene3DNode::SurfaceHit top, near, inCull, inAll;
+         const bool hitTop = s->RaycastSurface(above, down, others, true, top);
+         const bool topOk = hitTop && top.id == id && top.normal[1] > 0.9f && top.point[1] > c[1] && top.exitT > top.t;
+         const float mid = above[1] - (top.t + top.exitT) * 0.5f;
+         const bool volumeOk = hitTop && std::fabs(mid - c[1]) < 0.05f;
+         const float probe[3] = { c[0], top.point[1] + 0.3f, c[2] };
+         const bool nearOk = hitTop && s->NearestSurface(probe, 10.0f, others, id, near) &&
+                             std::fabs(near.point[1] - top.point[1]) < 1e-3f && near.normal[1] > 0.9f;
+         const bool cullOk = !s->RaycastSurface(c, up, others, true, inCull) && s->RaycastSurface(c, up, others, false, inAll);
+         printf("    item %d: top %d volume %d (mid %.3f / %.3f) nearest %d backface %d\n", id, topOk, volumeOk, mid, c[1], nearOk, cullOk);
+         if (topOk && volumeOk && nearOk && cullOk)
+            passed++;
+      }
+      Check("a ray lands on the surface with its normal, through to the far side", tested > 0 && passed == tested);
+   }
+
    View3DAddNode(*FindNodeByIndex(cube));
    Check("the same node can be added twice", Scene()->Items().size() == 5);
 

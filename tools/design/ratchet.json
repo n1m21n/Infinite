@@ -133,7 +133,7 @@
    "src/app/panels/PianoRollPanel.cpp": 2,
    "src/app/panels/SampleStudioPanel.cpp": 7,
    "src/app/panels/SettingsWindow.cpp": 8,
-   "src/app/panels/View2DPanel.cpp": 21,
+   "src/app/panels/View2DPanel.cpp": 20,
    "src/app/panels/View3DPanel.cpp": 14
   },
   "ctl_drag_drop": {
@@ -256,7 +256,6 @@
    "src/app/bodies/ParamBodies1.cpp": 1,
    "src/app/frame/StageNodeBodies.cpp": 1,
    "src/app/frame/StagePopupsA.cpp": 1,
-   "src/app/panels/ArrangeSessionGrid.cpp": 1,
    "src/app/panels/ArrangeSupport2.cpp": 2,
    "src/app/panels/FieldPatcherPanel.cpp": 6,
    "src/app/panels/ModMatrixPanel.cpp": 1,
@@ -304,7 +303,6 @@
    "src/app/frame/FrameTests2.cpp": 1,
    "src/app/frame/StagePopupsA.cpp": 1,
    "src/app/graph/PatchShare.cpp": 3,
-   "src/app/panels/ArrangeSessionGrid.cpp": 1,
    "src/app/panels/ChatPanel.cpp": 4,
    "src/app/panels/CliSetupSection.cpp": 3,
    "src/app/panels/MixerPanel.cpp": 1,
@@ -360,7 +358,6 @@
    "src/app/frame/StagePopupsA.cpp": 2,
    "src/app/frame/StagePopupsB.cpp": 1,
    "src/app/graph/PatchShare.cpp": 3,
-   "src/app/panels/ArrangeSessionGrid.cpp": 2,
    "src/app/panels/ArrangeSupport2.cpp": 2,
    "src/app/panels/ChatPanel.cpp": 4,
    "src/app/panels/CliSetupSection.cpp": 3,
@@ -444,6 +441,6 @@
   "src/app/panels/SampleStudioPanel.cpp": 2,
   "src/app/panels/TerminalPanel.cpp": 2,
   "src/app/panels/View2DPanel.cpp": 10,
-  "src/app/panels/View3DPanel.cpp": 10
+  "src/app/panels/View3DPanel.cpp": 11
  }
 }

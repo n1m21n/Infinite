@@ -3020,6 +3020,10 @@ namespace tok
    constexpr float view3d_view3_d_height = 420.0f;
    constexpr float view3d_view3_d_width = 620.0f;
    constexpr float view3d_viewport_r = 2.5f;
+   constexpr float view3d_aim_ring_w = 1.5f;
+   constexpr float view3d_path_dot_now_r = 5.0f;
+   constexpr float view3d_path_dot_r = 1.5f;
+   constexpr float view3d_surface_snap_px = 24.0f;
    constexpr float view3d_win_card_top = 16.0f;
    constexpr float view3d_win_card_x = 22.0f;
    constexpr float view3d_x = 8.0f;

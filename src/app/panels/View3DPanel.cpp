@@ -46,6 +46,7 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <array>
 #include <map>
 #include <cctype>
 #include <cmath>
@@ -260,6 +261,7 @@ namespace
       std::string typed;
       bool fixed = false;          // Repeat Last: the numbers below stand in for the mouse
       float fMove[3] = { 0, 0, 0 }, fAxis[3] = { 0, 0, 1 }, fAngle = 0.0f, fFactor = 1.0f;
+      int surfaceTarget = 0;       // Snap > Same target: the item a nearest-face snap first landed on
    } sOp;
 
    struct LastOp
@@ -1285,6 +1287,8 @@ namespace
       const bool fineSnap = snap && sOp.mode == 'r' && io.KeyShift;
       const float fine = io.KeyShift && sOp.plane < 0 && !fineSnap ? 0.1f : 1.0f;
       const Item* alignTo = nullptr;   // snapped onto this item's origin: its turn follows when asked
+      bool surfaceSnap = false;        // snapped onto a surface: Align rotation stands the item on its normal
+      float surfaceNormal[3] = { 0, 1, 0 };
       bool hasTyped = !sOp.typed.empty() && sOp.typed != "-";
       float typed = hasTyped ? std::strtof(sOp.typed.c_str(), nullptr) : 0.0f;
       if (hasTyped && gView3DPrefs.numericAdvanced)
@@ -1374,6 +1378,38 @@ namespace
                      alignTo = &other;
                   }
                }
+            }
+         }
+         if (snap && sSet->snapSurface != 0 && alignTo == nullptr && !hasTyped && sOp.axis < 0 && sOp.plane < 0)
+         {
+            // Snap to surfaces: the pivot lands on the face under the pointer, the face nearest where it would
+            // land, or halfway through the item under the pointer. Never on what is being moved.
+            auto skip = [&](const Item& other) { return !Shown(other) || Selected(other.id) || (sSet->snapSelectable && other.hideSelect); };
+            Scene3DNode::SurfaceHit h;
+            bool got = false;
+            if (sSet->snapSurface == 2)
+            {
+               const float land[3] = { sOp.pivot[0] + move[0], sOp.pivot[1] + move[1], sOp.pivot[2] + move[2] };
+               got = scene->NearestSurface(land, UnitAt(land) * tok::view3d_surface_snap_px, skip, sSet->snapSameTarget ? sOp.surfaceTarget : 0, h);
+               if (got && sSet->snapSameTarget && sOp.surfaceTarget == 0)
+                  sOp.surfaceTarget = h.id;
+            }
+            else
+            {
+               float ro[3], rd[3];
+               MouseRay(mouse, ro, rd);
+               got = scene->RaycastSurface(ro, rd, skip, sSet->snapBackface, h);
+               if (got && sSet->snapSurface == 3)
+                  for (int k = 0; k < 3; k++)
+                     h.point[k] = ro[k] + rd[k] * (h.t + h.exitT) * 0.5f;
+            }
+            if (got)
+            {
+               for (int k = 0; k < 3; k++)
+                  move[k] = h.point[k] - sOp.pivot[k];
+               snapStep = false;
+               surfaceSnap = true;
+               std::copy(h.normal, h.normal + 3, surfaceNormal);
             }
          }
       }
@@ -1504,6 +1540,24 @@ namespace
             }
             if (alignTo != nullptr && sSet->snapAlign)
                std::copy(alignTo->rot, alignTo->rot + 3, it->rot);
+            else if (surfaceSnap && sSet->snapAlign)
+            {
+               // The item's own up axis turned onto the face's normal, the shortest way.
+               float r0[3][3], r1[3][3], dr[3][3], axisN[3];
+               RotationOf(was.rot, r0);
+               const float up[3] = { r0[0][1], r0[1][1], r0[2][1] };
+               Cross(up, surfaceNormal, axisN);
+               const float sn = std::sqrt(Dot(axisN, axisN)), cs = std::clamp(Dot(up, surfaceNormal), -1.0f, 1.0f);
+               if (sn > 1e-5f || cs < 0.0f)
+               {
+                  if (sn <= 1e-5f)
+                     std::copy(sCam.right, sCam.right + 3, axisN);   // upside down: any axis square to up turns it over
+                  Normalize(axisN);
+                  AxisAngle(axisN, std::atan2(sn, cs), dr);
+                  Mul(dr, r0, r1);
+                  EulerFrom(r1, it->rot);
+               }
+            }
          }
          else if (sOp.mode == 'r')
          {
@@ -2602,6 +2656,100 @@ namespace
       }
    }
 
+   // Object > Aim at Surface (Blender's Interactive Light Track to Cursor): the selected lights and cameras turn to
+   // look at the surface under the pointer while it moves; a click keeps it, Esc or right-click puts them back.
+   struct AimState { bool on = false; std::vector<Item> before; } sAim;
+
+   bool AimTargets(Scene3DNode* scene)
+   {
+      for (int id : sSel)
+         if (const Item* it = scene->FindItem(id))
+         {
+            const Kind k = scene->ItemKind(*it);
+            if (k == Kind::Camera || k == Kind::Light)
+               return true;
+         }
+      return false;
+   }
+
+   void BeginAim(Scene3DNode* scene)
+   {
+      sAim = AimState();
+      for (int id : sSel)
+         if (const Item* it = scene->FindItem(id))
+         {
+            const Kind k = scene->ItemKind(*it);
+            if (k == Kind::Camera || k == Kind::Light)
+               sAim.before.push_back(*it);
+         }
+      sAim.on = !sAim.before.empty();
+   }
+
+   void DrawAimRing(ImDrawList* dl, const float p[3]);
+
+   bool AimStep(ImDrawList* dl, Scene3DNode* scene, ImVec2 mouse, bool hovered)
+   {
+      auto restore = [&]() {
+         for (const Item& was : sAim.before)
+            if (Item* it = scene->FindItem(was.id))
+               *it = was;
+         scene->Commit();
+         sAim.on = false;
+      };
+      if (Keymap::Cancel(false) || MenuParts::RightPressed())
+      {
+         restore();
+         return true;
+      }
+      float o[3], d[3];
+      MouseRay(mouse, o, d);
+      Scene3DNode::SurfaceHit h;
+      auto skip = [&](const Item& other) {
+         if (!Shown(other))
+            return true;
+         for (const Item& was : sAim.before)
+            if (was.id == other.id)
+               return true;
+         return false;
+      };
+      const bool got = hovered && scene->RaycastSurface(o, d, skip, false, h);
+      if (got)
+      {
+         for (const Item& was : sAim.before)
+            if (Item* it = scene->FindItem(was.id))
+            {
+               *it = was;
+               scene->AimAt(*it, h.point);
+            }
+         scene->Commit();
+         DrawAimRing(dl, h.point);
+      }
+      if (hovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+      {
+         if (!got)
+         {
+            restore();
+            return true;
+         }
+         // The undo step holds the turn from before the aim.
+         std::vector<Item> after;
+         for (const Item& was : sAim.before)
+            if (Item* it = scene->FindItem(was.id))
+            {
+               after.push_back(*it);
+               *it = was;
+            }
+         scene->Commit();
+         PushUndoCheckpoint("Aim at surface in 3D View");
+         for (const Item& now : after)
+            if (Item* it = scene->FindItem(now.id))
+               *it = now;
+         scene->Commit();
+         sAim.on = false;
+      }
+      return true;
+   }
+
    void DrawObjectItems(Scene3DNode* scene)
    {
       const bool any = !sSel.empty();
@@ -2631,6 +2779,7 @@ namespace
          ImGui::EndMenu();
       }
       if (MenuParts::Item(T("Copy Transforms from Active"), MODKEY "+L", false, sSel.size() > 1)) CopyTransformsFromActive(scene);
+      if (MenuParts::Item(T("Aim at Surface"), nullptr, false, AimTargets(scene))) BeginAim(scene);
       if (MenuParts::SubMenu(T("Clear"), any))
       {
          if (MenuParts::Item(T("Location"))) ClearTransform(scene, ClearWhat::Location);
@@ -3356,6 +3505,46 @@ namespace
       if (Project(p, s0) && Project(q, s1))
          dl->AddLine(s0, s1, col, thick);
    }
+
+   // Motion paths (Blender's Object > Motion Paths): where each selected item stood on every frame the transport
+   // passed through. An item's motion comes from modulation, automation and its source node, which only the live
+   // graph can evaluate, so the path is recorded as the frames go by rather than computed ahead.
+   struct MotionTrail { std::map<int, std::array<float, 3>> at; };
+   std::map<int, MotionTrail> sTrails;
+
+   // ui-content-begin: 3D viewport: motion paths and the aim target ring drawn in the scene
+   void DrawAimRing(ImDrawList* dl, const float p[3])
+   {
+      ImVec2 at;
+      if (Project(p, at))
+         dl->AddCircle(at, tok::view3d_handles_sm, Hex(kWire), 0, tok::view3d_aim_ring_w);
+   }
+
+   void DrawMotionPath(ImDrawList* dl, Scene3DNode* scene, const Item& it, bool active)
+   {
+      const float fps = std::max(1.0f, sSet->fps);
+      const int now = (int)std::lround(Transport::Instance().Seconds() * fps);
+      MotionTrail& trail = sTrails[it.id];
+      float c[3];
+      scene->ItemCenter(it, c);
+      if (trail.at.size() < (size_t)params::view3d::motion_trail_cap || trail.at.count(now) != 0)
+         trail.at[now] = { c[0], c[1], c[2] };
+      const ImU32 line = Hex(active ? kActive : kSelected, tok::view3d_wire_alpha_lg);
+      const std::array<float, 3>* prev = nullptr;
+      int prevFrame = 0;
+      for (const auto& [frame, p] : trail.at)
+      {
+         // A gap (a seek) breaks the line; a frame or two skipped while drawing does not.
+         if (prev != nullptr && frame - prevFrame <= 2)
+            Line3D(dl, prev->data(), p.data(), line);
+         ImVec2 s;
+         if (Project(p.data(), s))
+            dl->AddCircleFilled(s, frame == now ? tok::view3d_path_dot_now_r : tok::view3d_path_dot_r, line);
+         prev = &p;
+         prevFrame = frame;
+      }
+   }
+   // ui-content-end
 
    // Cut at the near plane like any line, so a box the eye stands in still draws.
    void DrawBox(ImDrawList* dl, const float lo[3], const float hi[3], ImU32 col)
@@ -6113,7 +6302,7 @@ namespace
 
    ImVec2 SpawnSpot(Scene3DNode* scene);
 
-   // Files dropped on the 3D View: a model lands where it was dropped (on the ground, else at the
+   // Files dropped on the 3D View: a model lands where it was dropped (on the surface under it, the ground, else at the
    // 3D cursor) as a Model 3D node, an .hdr or .exr becomes the world, and a picture dropped while
    // looking through a camera becomes that camera's background.
    void TakeDroppedFiles(Scene3DNode* scene)
@@ -6132,7 +6321,10 @@ namespace
       {
          float o[3], d[3];
          MouseRay(gDropPos, o, d);
-         if (d[1] < -1e-4f)
+         Scene3DNode::SurfaceHit h;
+         if (scene->RaycastSurface(o, d, [&](const Item& other) { return !Shown(other); }, true, h))
+            std::copy(h.point, h.point + 3, at);
+         else if (d[1] < -1e-4f)
          {
             const float t = -o[1] / d[1];
             for (int k = 0; k < 3; k++)
@@ -6234,6 +6426,9 @@ namespace
       view.wireOver = sSet->wireOver && sOverlays;
       view.grid = sGrid && sOverlays && (!sCam.ortho || sSet->orthoGrid || sCameraView);
       view.only = sLocal;
+      // Fade inactive: in Edit and Sculpt Mode the other items fade toward the background.
+      view.focusItem = !sSet->fadeInactive || !sOverlays ? 0 : sEdit.on ? sEdit.item : sSculpt.on ? sSculpt.item : 0;
+      view.fade = sSet->fadeAlpha;
       view.gridAxis = sGridAxis;
       view.gridDist = sDist;
       if (sCameraView)
@@ -6271,6 +6466,8 @@ namespace
          }
          if (!sOverlays || !InLocal(it.id))
             continue;
+         if (sSet->motionPaths && sel && it.visible)
+            DrawMotionPath(dl, scene, it, active);
          if (sSet->originsAll && it.visible && !sel)
          {
             float oc[3];
@@ -6353,7 +6550,8 @@ namespace
       // The nav ball and tool pad sit above Pose, Sculpt and Edit: a press on them is theirs, not a stroke or a box select.
       const bool overUi = navBall >= 0 || onNav;
       const bool toolHover = hovered && !overUi;
-      const bool posing = sOp.mode == 0 && ((sOverlays && DrawPose(dl, scene, mouse, toolHover)) || DrawSculpt(dl, scene, mouse, toolHover) ||
+      const bool posing = (sAim.on && AimStep(dl, scene, mouse, hovered)) ||
+                          sOp.mode == 0 && ((sOverlays && DrawPose(dl, scene, mouse, toolHover)) || DrawSculpt(dl, scene, mouse, toolHover) ||
                                             DrawEdit(dl, scene, mouse, toolHover));
       gView3DClaimedKeys = hovered || sOp.mode != 0 || sPose.turning || sPose.stroking || sSculpt.stroking || sSculpt.adjust != 0 || sEdit.op != 0 || sEdit.pressed;
       if (MenuParts::RightPressed())
@@ -9277,6 +9475,12 @@ namespace
             { T("Selectable only"), &set.snapSelectable },
             { T("Align rotation to target"), &set.snapAlign },
          });
+         ComboRow(T("Surface"), &set.snapSurface, std::vector<std::string>{ T("Off"), T("Face"), T("Nearest face"), T("Volume") });
+         if (set.snapSurface != 0)
+            Checks("##checks9", {
+               { T("Backface culling"), &set.snapBackface },
+               { T("Same target"), &set.snapSameTarget },
+            });
             });
       WinCard(T("Proportional Editing"), nullptr, [&]() {
          BoolRow(T("On (O)"), &set.proportional);
@@ -9383,6 +9587,12 @@ namespace
             { T("Performance"), &set.showPerf },
          });
          FloatRow(T("Wire opacity"), &set.wireOpacity, 0.0f, 1.0f, "%.2f");
+         BoolRow(T("Motion paths"), &set.motionPaths);
+         if (set.motionPaths && !sTrails.empty() && ActionButton::Draw(L("Clear paths"), ImVec2(-1.0f, 0)))
+            sTrails.clear();
+         BoolRow(T("Fade inactive"), &set.fadeInactive);
+         if (set.fadeInactive)
+            FloatRow(T("Fade"), &set.fadeAlpha, 0.0f, 1.0f, "%.2f");
             });
       WinCard(T("Viewport Shading"), nullptr, [&]() {
          BoolRow(T("Backface culling"), &set.cullBack);

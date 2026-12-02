@@ -3173,6 +3173,7 @@ namespace params
       constexpr float wb_temp_lo = 1800.0f, wb_temp_hi = 100000.0f;   // Blender's white balance range
       constexpr float wb_tint_lo = -150.0f, wb_tint_hi = 150.0f;
       constexpr float jump_lo = 0.1f, jump_hi = 600.0f;
+      constexpr int motion_trail_cap = 20000;   // motion path frames kept per item
       constexpr double inches_per_metre = 39.3700787, inches_per_foot = 12.0;   // Units > Separate units
       constexpr float zoom_per_pixel = 0.005f, zoom_continue_rate = 4.0f, gravity = 9.8f;   // Ctrl + middle zoom drag; walk gravity m/s^2
       constexpr float empty_size_lo = 0.01f;

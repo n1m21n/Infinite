@@ -207,6 +207,16 @@ public:
       bool lockRotation = false;    // View > Lock rotation: drags and the trackpad pan, the view never turns
       bool listChildren = true;     // the Scene list nests followers under what they follow
       bool unitSeparate = false;    // Units > Separate: 1 m 20 cm rather than 1.20 m
+      // Snap to surfaces: 0 off, 1 face (the face under the pointer), 2 nearest face (to where the pivot would land),
+      // 3 volume (halfway through the item under the pointer). Backface: faces seen from behind are not targets.
+      // Same target: nearest-face snapping keeps to the item it first landed on for the whole drag.
+      int snapSurface = 0;
+      bool snapBackface = false, snapSameTarget = false;
+      // Edit Mode: every item but the edited one faded toward the background by fadeAlpha.
+      bool fadeInactive = false;
+      float fadeAlpha = 0.5f;
+      // Motion paths: the selected items' trails over the frames the transport has passed through.
+      bool motionPaths = false;
       float stampSize = 12.0f, stampFg[3] = { 1, 1, 1 }, stampBg[3] = { 0, 0, 0 };
       int frameStart = 0, frameStep = 1;
       int unitSystem = 1, rotUnits = 0, lengthUnit = 0;   // system: 0 none, 1 metric, 2 imperial; rotation: 0 degrees, 1 radians
@@ -319,6 +329,8 @@ public:
       float frame[4] = { 0, 0, 1, 1 };  // the camera's frame in the picture, 0-1 from bottom left
       bool xray = false;         // surfaces half see-through, every edge shows (Solid only)
       bool wireOver = false;     // the edges drawn over the shaded surfaces
+      int focusItem = 0;         // Edit Mode's item: with fade above 0 every other surface fades toward the background
+      float fade = 0.0f;
    };
    unsigned int RenderView(int w, int h, const View& v);
    // The active camera's view as the output sees it.
@@ -340,6 +352,14 @@ public:
    void ItemCenter(const Item& item, float out[3]);
    // Where a light item shines, as a unit vector.
    bool ItemLightAim(const Item& item, float aim[3]) const;
+   // Surfaces of the placed meshes, for snapping and aiming. Lights, cameras and point clouds are not surfaces.
+   // point = where it lands, normal = the face's world normal, exitT = where the ray leaves that item again
+   // (volume snapping), t when it never does.
+   struct SurfaceHit { int id = 0; float t = 0.0f, exitT = 0.0f; float point[3] = {}, normal[3] = {}; };
+   // The first face the ray o + d * t meets; skip leaves items out, cullBack ignores faces seen from behind.
+   bool RaycastSurface(const float o[3], const float d[3], const std::function<bool(const Item&)>& skip, bool cullBack, SurfaceHit& hit);
+   // The surface point nearest p within maxDist, on any item skip lets through (or only on item onlyId when not 0).
+   bool NearestSurface(const float p[3], float maxDist, const std::function<bool(const Item&)>& skip, int onlyId, SurfaceHit& hit);
    size_t ClippedDraws() const { return mClipped; }
 
 private:
@@ -381,6 +401,13 @@ private:
    std::unique_ptr<Render3DNode> mEditorFront;                    // in-front items, drawn over the rest
    Render3DNode::Rig mEditorFrontRig;
    GLUtil::Fbo mFrontFbo;
+   // Fade inactive: the focus item alone, for its depth, and the pass that fades everything it does not cover.
+   std::unique_ptr<Render3DNode> mEditorFocus;
+   Render3DNode::Rig mEditorFocusRig;
+   std::unique_ptr<Root> mFocusRoot;
+   GLUtil::Fbo mFadeFbo;
+   unsigned int mFadeProgram = 0;
+   unsigned int FadePass(unsigned int sceneTex, int w, int h, float fade);
    int mViewWireMode = 0;            // the grid pass's edge mode this view: 0 none, 1 over, 2 X-ray, 3 per-item wire
    std::map<int, std::unique_ptr<Placed>> mPlaced;
 

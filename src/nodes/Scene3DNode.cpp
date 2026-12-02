@@ -98,6 +98,8 @@ namespace
       f(s.stampFile); f(s.stampHost); f(s.stampMemory); f(s.stampMarker);
       f(s.jumpUnit); f(s.jumpDelta);
       f(s.lockRotation); f(s.listChildren); f(s.unitSeparate); f(s.adjustLast); f(s.colMode);
+      f(s.snapSurface); f(s.snapBackface); f(s.snapSameTarget); f(s.fadeInactive); f(s.fadeAlpha);
+      f(s.motionPaths);
    }
 
    void Normalize(float v[3])
@@ -294,6 +296,9 @@ Scene3DNode::~Scene3DNode()
    GLUtil::DestroyFbo(mBackFbo);
    GLUtil::DestroyFbo(mBorderFbo);
    GLUtil::DestroyFbo(mFinishFbo);
+   GLUtil::DestroyFbo(mFadeFbo);
+   if (mFadeProgram != 0)
+      glDeleteProgram(mFadeProgram);
    if (mFinishProgram != 0)
       glDeleteProgram(mFinishProgram);
    if (mStampTex != 0)
@@ -453,6 +458,210 @@ const Scene3DNode::Item* Scene3DNode::FindConst(int id) const
       if (it.id == id)
          return &it;
    return nullptr;
+}
+
+namespace
+{
+   // Every mesh an item draws, in world space; point clouds are left out. A mesh past the cap is too heavy to
+   // test every frame of a drag and is skipped.
+   constexpr size_t kSurfaceTriCap = 1000000;
+   template <typename F>
+   void ForEachSurface(IGeometrySource* p, F&& f)
+   {
+      if (p == nullptr)
+         return;
+      const int n = p->GroupChildCount();
+      for (int i = 0; i < n; i++)
+         ForEachSurface(p->GroupChild(i), f);
+      if (n > 0 || p->GetGpuPoints() != nullptr || p->GetPointCloud() != nullptr)
+         return;
+      const Mesh& m = p->GetMesh();
+      if (m.Empty() || m.FaceCount() > kSurfaceTriCap)
+         return;
+      f(m, p->GetModelMatrix());
+   }
+
+   void WorldVerts(const Mesh& m, const Mat4& w, std::vector<float>& out)
+   {
+      out.resize(m.vertices.size() * 3);
+      for (size_t i = 0; i < m.vertices.size(); i++)
+      {
+         const Vertex& v = m.vertices[i];
+         for (int k = 0; k < 3; k++)
+            out[i * 3 + k] = w.m[k] * v.px + w.m[4 + k] * v.py + w.m[8 + k] * v.pz + w.m[12 + k];
+      }
+   }
+
+   void FaceNormal(const float* a, const float* b, const float* c, float n[3])
+   {
+      const float e1[3] = { b[0] - a[0], b[1] - a[1], b[2] - a[2] }, e2[3] = { c[0] - a[0], c[1] - a[1], c[2] - a[2] };
+      n[0] = e1[1] * e2[2] - e1[2] * e2[1];
+      n[1] = e1[2] * e2[0] - e1[0] * e2[2];
+      n[2] = e1[0] * e2[1] - e1[1] * e2[0];
+      const float len = std::sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
+      for (int k = 0; k < 3; k++)
+         n[k] = len > 1e-12f ? n[k] / len : (k == 1 ? 1.0f : 0.0f);
+   }
+
+   // Moller-Trumbore, both sides.
+   bool RayTri(const float o[3], const float d[3], const float* a, const float* b, const float* c, float& t)
+   {
+      const float e1[3] = { b[0] - a[0], b[1] - a[1], b[2] - a[2] }, e2[3] = { c[0] - a[0], c[1] - a[1], c[2] - a[2] };
+      const float p[3] = { d[1] * e2[2] - d[2] * e2[1], d[2] * e2[0] - d[0] * e2[2], d[0] * e2[1] - d[1] * e2[0] };
+      const float det = e1[0] * p[0] + e1[1] * p[1] + e1[2] * p[2];
+      if (std::fabs(det) < 1e-12f)
+         return false;
+      const float inv = 1.0f / det;
+      const float s[3] = { o[0] - a[0], o[1] - a[1], o[2] - a[2] };
+      const float u = (s[0] * p[0] + s[1] * p[1] + s[2] * p[2]) * inv;
+      if (u < 0.0f || u > 1.0f)
+         return false;
+      const float q[3] = { s[1] * e1[2] - s[2] * e1[1], s[2] * e1[0] - s[0] * e1[2], s[0] * e1[1] - s[1] * e1[0] };
+      const float v = (d[0] * q[0] + d[1] * q[1] + d[2] * q[2]) * inv;
+      if (v < 0.0f || u + v > 1.0f)
+         return false;
+      t = (e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) * inv;
+      return t > 1e-5f;
+   }
+
+   // The point of triangle abc nearest p (Ericson, Real-Time Collision Detection 5.1.5).
+   void ClosestOnTri(const float p[3], const float* a, const float* b, const float* c, float out[3])
+   {
+      auto dot = [](const float* x, const float* y) { return x[0] * y[0] + x[1] * y[1] + x[2] * y[2]; };
+      auto set = [&](float wa, float wb, float wc) { for (int k = 0; k < 3; k++) out[k] = a[k] * wa + b[k] * wb + c[k] * wc; };
+      const float ab[3] = { b[0] - a[0], b[1] - a[1], b[2] - a[2] }, ac[3] = { c[0] - a[0], c[1] - a[1], c[2] - a[2] };
+      const float ap[3] = { p[0] - a[0], p[1] - a[1], p[2] - a[2] };
+      const float d1 = dot(ab, ap), d2 = dot(ac, ap);
+      if (d1 <= 0.0f && d2 <= 0.0f) return set(1, 0, 0);
+      const float bp[3] = { p[0] - b[0], p[1] - b[1], p[2] - b[2] };
+      const float d3 = dot(ab, bp), d4 = dot(ac, bp);
+      if (d3 >= 0.0f && d4 <= d3) return set(0, 1, 0);
+      const float vc = d1 * d4 - d3 * d2;
+      if (vc <= 0.0f && d1 >= 0.0f && d3 <= 0.0f) { const float v = d1 / (d1 - d3); return set(1 - v, v, 0); }
+      const float cp[3] = { p[0] - c[0], p[1] - c[1], p[2] - c[2] };
+      const float d5 = dot(ab, cp), d6 = dot(ac, cp);
+      if (d6 >= 0.0f && d5 <= d6) return set(0, 0, 1);
+      const float vb = d5 * d2 - d1 * d6;
+      if (vb <= 0.0f && d2 >= 0.0f && d6 <= 0.0f) { const float w = d2 / (d2 - d6); return set(1 - w, 0, w); }
+      const float va = d3 * d6 - d5 * d4;
+      if (va <= 0.0f && (d4 - d3) >= 0.0f && (d5 - d6) >= 0.0f)
+      {
+         const float w = (d4 - d3) / ((d4 - d3) + (d5 - d6));
+         return set(0, 1 - w, w);
+      }
+      const float den = 1.0f / (va + vb + vc);
+      const float v = vb * den, w = vc * den;
+      set(1 - v - w, v, w);
+   }
+}
+
+bool Scene3DNode::RaycastSurface(const float o[3], const float d[3], const std::function<bool(const Item&)>& skip, bool cullBack, SurfaceHit& hit)
+{
+   bool any = false;
+   std::vector<float> wv;
+   for (const Item& it : mItems)
+   {
+      if (skip && skip(it))
+         continue;
+      auto found = mPlaced.find(it.id);
+      if (found == mPlaced.end())
+         continue;
+      // All crossings of this item: the nearest one that counts, then the next one past it (where the ray leaves).
+      float best = 1e30f, exit = 1e30f, n[3] = { 0, 1, 0 };
+      ForEachSurface(found->second.get(), [&](const Mesh& m, const Mat4& w) {
+         WorldVerts(m, w, wv);
+         for (size_t f = 0; f + 2 < m.indices.size(); f += 3)
+         {
+            const float* a = &wv[m.indices[f] * 3];
+            const float* b = &wv[m.indices[f + 1] * 3];
+            const float* c = &wv[m.indices[f + 2] * 3];
+            float t;
+            if (!RayTri(o, d, a, b, c, t))
+               continue;
+            float fn[3];
+            FaceNormal(a, b, c, fn);
+            const bool back = fn[0] * d[0] + fn[1] * d[1] + fn[2] * d[2] > 0.0f;
+            if (t < best && !(cullBack && back && !m.twoSided))
+            {
+               if (best < exit) exit = best;
+               best = t;
+               std::copy(fn, fn + 3, n);
+            }
+            else if (t > best && t < exit)
+               exit = t;
+         }
+      });
+      if (best >= 1e30f || (any && best >= hit.t))
+         continue;
+      // Faces wound either way: the normal the user sees faces the ray.
+      if (n[0] * d[0] + n[1] * d[1] + n[2] * d[2] > 0.0f)
+         for (float& c : n) c = -c;
+      any = true;
+      hit.id = it.id;
+      hit.t = best;
+      hit.exitT = exit < 1e30f ? exit : best;
+      for (int k = 0; k < 3; k++)
+      {
+         hit.point[k] = o[k] + d[k] * best;
+         hit.normal[k] = n[k];
+      }
+   }
+   // The exit found per item may come from a crossing seen before the nearest one; recheck the winner alone.
+   if (any)
+   {
+      const int id = hit.id;
+      float exit = 1e30f;
+      ForEachSurface(mPlaced[id].get(), [&](const Mesh& m, const Mat4& w) {
+         WorldVerts(m, w, wv);
+         for (size_t f = 0; f + 2 < m.indices.size(); f += 3)
+         {
+            float t;
+            if (RayTri(o, d, &wv[m.indices[f] * 3], &wv[m.indices[f + 1] * 3], &wv[m.indices[f + 2] * 3], t) && t > hit.t + 1e-4f && t < exit)
+               exit = t;
+         }
+      });
+      hit.exitT = exit < 1e30f ? exit : hit.t;
+   }
+   return any;
+}
+
+bool Scene3DNode::NearestSurface(const float p[3], float maxDist, const std::function<bool(const Item&)>& skip, int onlyId, SurfaceHit& hit)
+{
+   float best = maxDist * maxDist;
+   bool any = false;
+   std::vector<float> wv;
+   for (const Item& it : mItems)
+   {
+      if ((onlyId != 0 && it.id != onlyId) || (onlyId == 0 && skip && skip(it)))
+         continue;
+      auto found = mPlaced.find(it.id);
+      if (found == mPlaced.end())
+         continue;
+      ForEachSurface(found->second.get(), [&](const Mesh& m, const Mat4& w) {
+         WorldVerts(m, w, wv);
+         for (size_t f = 0; f + 2 < m.indices.size(); f += 3)
+         {
+            const float* a = &wv[m.indices[f] * 3];
+            const float* b = &wv[m.indices[f + 1] * 3];
+            const float* c = &wv[m.indices[f + 2] * 3];
+            float q[3];
+            ClosestOnTri(p, a, b, c, q);
+            const float dd = (q[0] - p[0]) * (q[0] - p[0]) + (q[1] - p[1]) * (q[1] - p[1]) + (q[2] - p[2]) * (q[2] - p[2]);
+            if (dd >= best)
+               continue;
+            best = dd;
+            any = true;
+            hit.id = it.id;
+            hit.t = hit.exitT = std::sqrt(dd);
+            std::copy(q, q + 3, hit.point);
+            FaceNormal(a, b, c, hit.normal);
+            // The side p stands on.
+            if ((p[0] - q[0]) * hit.normal[0] + (p[1] - q[1]) * hit.normal[1] + (p[2] - q[2]) * hit.normal[2] < 0.0f)
+               for (float& c2 : hit.normal) c2 = -c2;
+         }
+      });
+   }
+   return any;
 }
 
 bool Scene3DNode::ItemLightAim(const Item& item, float aim[3]) const
@@ -1448,6 +1657,43 @@ unsigned int Scene3DNode::Composite(unsigned int sceneTex, int w, int h, unsigne
    return out.tex;
 }
 
+// Fade inactive: a pixel the focus item does not show in (its depth is not the nearest) fades toward the
+// background, which the panel draws behind the premultiplied picture.
+unsigned int Scene3DNode::FadePass(unsigned int sceneTex, int w, int h, float fade)
+{
+   if (mFadeProgram == 0)
+      mFadeProgram = GLUtil::CompileProgram(
+         "#version 150\n"
+         "in vec2 vUv;\n"
+         "out vec4 fragColor;\n"
+         "uniform sampler2D uScene;\n"
+         "uniform sampler2D uDepth;\n"
+         "uniform sampler2D uFocus;\n"
+         "uniform float uFade;\n"
+         "void main() {\n"
+         "   vec4 s = texture(uScene, vUv);\n"
+         "   float d = texture(uDepth, vUv).r, f = texture(uFocus, vUv).r;\n"
+         "   bool mine = f < 1.0 && f <= d + 1e-5;\n"
+         "   fragColor = mine ? s : s * (1.0 - uFade);\n"
+         "}\n");
+   if (mFadeProgram == 0 || !GLUtil::EnsureFbo(mFadeFbo, w, h))
+      return sceneTex;
+   GLUtil::RunShaderPass(mFadeFbo, mFadeProgram, [&]
+   {
+      glActiveTexture(GL_TEXTURE2);
+      glBindTexture(GL_TEXTURE_2D, mEditorFocus->DepthTexture());
+      glUniform1i(GLUtil::UniformLoc(mFadeProgram, "uFocus"), 2);
+      glActiveTexture(GL_TEXTURE1);
+      glBindTexture(GL_TEXTURE_2D, mEditor->DepthTexture());
+      glUniform1i(GLUtil::UniformLoc(mFadeProgram, "uDepth"), 1);
+      glActiveTexture(GL_TEXTURE0);
+      glBindTexture(GL_TEXTURE_2D, sceneTex);
+      glUniform1i(GLUtil::UniformLoc(mFadeProgram, "uScene"), 0);
+      glUniform1f(GLUtil::UniformLoc(mFadeProgram, "uFade"), std::clamp(fade, 0.0f, 1.0f));
+   });
+   return mFadeFbo.tex;
+}
+
 // The render region: clear outside it, or with crop the picture is just the region.
 unsigned int Scene3DNode::Border(unsigned int sceneTex, int w, int h)
 {
@@ -2221,6 +2467,37 @@ unsigned int Scene3DNode::RenderView(int w, int h, const View& v)
       tex = Composite(tex, e.GetOutputWidth(), e.GetOutputHeight(), mWorldNode->GetOutputTexture(), mEditorFbo);
    if (tex == 0)
       return 0;
+   if (v.focusItem != 0 && v.fade > 0.0f && !wire && e.DepthValid())
+   {
+      // Fade inactive: the edited item alone, then everything its depth does not win fades.
+      auto found = mPlaced.find(v.focusItem);
+      if (found != mPlaced.end())
+      {
+         if (!mFocusRoot)
+            mFocusRoot = std::make_unique<Root>();
+         mFocusRoot->draws.assign(1, found->second.get());
+         if (!mEditorFocus)
+         {
+            mEditorFocus = std::make_unique<Render3DNode>();
+            mEditorFocus->samples = 2;
+            mEditorFocus->RequestDepth();
+         }
+         Render3DNode& f = *mEditorFocus;
+         f.geometry[0] = mFocusRoot.get();
+         f.width = (float)w;
+         f.height = (float)h;
+         mEditorFocusRig = mEditorRig;
+         f.rig = &mEditorFocusRig;
+         f.hdr = false;
+         f.depthTest = true;
+         f.backfaceCull = e.backfaceCull;
+         f.renderPass = 0;
+         ApplyWorld(f, false, false);
+         f.CookIfNeeded(mEditorFrame);
+         if (f.DepthValid())
+            tex = FadePass(tex, e.GetOutputWidth(), e.GetOutputHeight(), v.fade);
+      }
+   }
    unsigned int out = GridPass(tex, e.GetOutputWidth(), e.GetOutputHeight(), v);
    if (front != nullptr)
    {
