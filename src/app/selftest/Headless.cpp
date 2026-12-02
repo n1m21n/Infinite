@@ -1008,7 +1008,16 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
          if (col.size() == 1 && col[0] == "quit")
             sServeQuit = true;
          else if (col.size() >= 2 && !col[0].empty() && !col[1].empty())
-            sBatch.push_back({ col[0], col[1], col.size() > 2 ? col[2] : std::string() });
+         {
+            // Relative paths in the list mean the caller's cwd, not the bundle Cocoa moved us into.
+            auto pin = [&](const std::string& p)
+            {
+               if (p.empty() || gHeadlessJob.cwd.empty() || std::filesystem::path(p).is_absolute())
+                  return p;
+               return (std::filesystem::path(gHeadlessJob.cwd) / p).lexically_normal().string() + (p.back() == '/' ? "/" : "");
+            };
+            sBatch.push_back({ pin(col[0]), pin(col[1]), pin(col.size() > 2 ? col[2] : std::string()) });
+         }
       }
       return true;
    };

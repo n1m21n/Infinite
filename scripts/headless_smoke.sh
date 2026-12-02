@@ -677,6 +677,11 @@ for bad in '[[]]' '[{"method":"disconnect","params":2147483648}]' '[{"method":"a
    rm -f "$OUT/editwrongtype.inf"
 done
 
+# Relative paths mean the caller's cwd (Cocoa chdir's a bundled app, which made a relative calls file "unreadable").
+cp "$OUT/editid.json" "$OUT/relcalls.json"; cp "$OUT/withid.inf" "$OUT/relpatch.inf"
+r=$(cd "$OUT" && "$BIN" --edit relpatch.inf relcalls.json relout.inf 2>/dev/null); rc=$?
+[ "$rc" = 0 ] && [ -s "$OUT/relout.inf" ]; check "edit: relative patch, calls and out paths resolve against the caller's cwd" $?
+
 # --serve: a warm session renders jobs appended to the queue after it started, then quits on "quit".
 Q="$OUT/serve_queue.txt"; : > "$Q"
 "$BIN" --frame "$PATCH" 0 "$OUT/s0/" --batch "$Q" --serve --timeout 120 > "$OUT/serve.log" 2>&1 &
