@@ -185,6 +185,8 @@ bool NodeSearchMatches(std::string hay, std::string q);
 
 std::string DisplayName(const std::string& name);
 
+bool IsUnreleasedNode(const std::string& name);
+
 bool IsUserSpawnable(const std::string& name);
 
 std::string NodeTitle(const GraphNode& gn);
@@ -6212,9 +6214,10 @@ struct View2DMoreProbe
    ImVec2 chipMn, chipMx;
    bool open = false;
    float winW = 0.0f, contentW = 0.0f;
-   ImVec2 winPos{ 0, 0 };           // the window's top-left (it must sit below the bar, never over it)
+   ImVec2 winPos{ 0, 0 };           // the window's top-left (it must never cover the bar)
    float fitW = 0.0f;               // the width its content asked for
    float barBottom = 0.0f;          // the bar row's bottom edge, screen space
+   float winH = 0.0f;               // set by BarMore only
    float restW = 0.0f, barW = 0.0f; // "##barmore": the overflow popover's clipped part and the whole bar
 };
 std::map<std::string, View2DMoreProbe>& View2DMoreProbes();

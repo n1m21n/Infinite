@@ -265,6 +265,9 @@ void Transport::Tick(float deltaSeconds)
       return; // audio-driven: Beats()/Seconds() compute live, nothing to accumulate here
 
    ApplyPendingTempo(); // applies while paused too - tempo isn't a transport move
+   // As AdvanceAudioClock does: without it a node scheduling over (BlockStartBeats, Beats] sees a
+   // span that starts at 0 forever (the drum sweep's lanes 5-8 starved of triggers that way).
+   mBlockStartBeats.store(mBeats, std::memory_order_relaxed);
 
    if (!mPlaying.load(std::memory_order_relaxed))
       return;

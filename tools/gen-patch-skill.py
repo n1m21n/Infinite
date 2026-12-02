@@ -18,6 +18,8 @@ HEADER = os.path.join(ROOT, "src/core/AISkillContent.h")
 BEGIN, END = "<!-- generated:begin -->", "<!-- generated:end -->"
 CONST_RE = re.compile(r'   inline const char\* kPatchAuthoringMarkdown =\n.*?\)AISKILL";\n', re.S)
 CHUNK = 12000  # MSVC rejects a single string literal over ~16 KB; adjacent raw literals concatenate
+# Experiments that release builds hide (IsUnreleasedNode in src/app/graph/Core.cpp).
+UNRELEASED = {"Brain Source", "Brain Sculpt"}
 DEFAULT_BIN = os.path.join(ROOT, "build/Infinite.app/Contents/MacOS/Infinite")
 
 
@@ -56,7 +58,7 @@ def sig(slots, key):
 
 
 def generate(desc):
-    types = sorted(desc["types"], key=lambda t: (t["category"], t["type"]))
+    types = sorted((t for t in desc["types"] if t["type"] not in UNRELEASED), key=lambda t: (t["category"], t["type"]))
     lines = [f"{len(types)} node types. `node <index> <category> <type>`; inputs are `slot name:kind`, "
              "outputs `label:kind`; `p` is the number of saved parameters; `bypass` marks single-input "
              "nodes that can be bypassed.", ""]

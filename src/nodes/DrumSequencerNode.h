@@ -62,6 +62,16 @@ public:
    {
       if (paramName.rfind("lane", 0) == 0 && paramName.find("_step") != std::string::npos)
          return { { "steps", (float)kMaxSteps } };
+      // Cutoff and resonance do nothing while the lane's filter is off.
+      const size_t us = paramName.find('_');
+      if (paramName.rfind("lane", 0) == 0 && us != std::string::npos)
+      {
+         const std::string lane = paramName.substr(0, us), field = paramName.substr(us + 1);
+         if (field == "cutoff")
+            return { { lane + "_filter", 1.0f } };
+         if (field == "reso")
+            return { { lane + "_filter", 1.0f }, { lane + "_cutoff", 0.3f } };
+      }
       return {};
    }
    void VisitParams(ParamVisitor& v) override;

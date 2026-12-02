@@ -60,11 +60,14 @@ namespace SettingsWindow
    // as the top-right corner (it opens to the left of the panel it came from); later it stays where it was moved.
    // Returns whether the body ran.
    //
+   // `anchorTop` (>= 0) is the top edge of the bar chip it opens from, and `at.y` is just below that chip: the window
+   // then never covers the chip. It opens below when it fits there, otherwise wholly above, and when neither side is
+   // tall enough it takes the taller one and scrolls.
    // The window is sized by its content, never by a constant: the body's grids (PanelKit's adaptive form) and rows
    // report what they need, and the window takes that width and its content's height (capped, then it scrolls).
    // Dragging its edge makes the size the user's: the grids then pick their columns from the new width. One body
    // per key per frame: a bar drawn twice (the 2D bar's overflow strip) still shows one window.
-   template <class F> bool Draw(const std::string& key, const char* title, ImVec2 at, F&& body)
+   template <class F> bool Draw(const std::string& key, const char* title, ImVec2 at, F&& body, float anchorTop = -1.0f)
    {
       const auto it = Opens().find(key);
       if (it == Opens().end() || !it->second)
@@ -94,6 +97,10 @@ namespace SettingsWindow
       spec.minSize = ImVec2(minW, tok::window_min_h);
       spec.maxSize = ImVec2(vp->WorkSize.x, vp->WorkSize.y * tok::floating_max_h);
       spec.flags = ImGuiWindowFlags_NoSavedSettings;
+      const float below = vp->WorkPos.y + vp->WorkSize.y - at.y;
+      const float above = anchorTop - tok::space_1 - vp->WorkPos.y;
+      if (anchorTop >= 0.0f && !s.user)
+         spec.maxSize.y = std::min(spec.maxSize.y, std::max(spec.minSize.y, std::max(below, above)));
       if (!s.user)
          ImGui::SetNextWindowSize(ImVec2(fitW, 0.0f), ImGuiCond_Always);   // 0 tall: its content's height
       spec.pad = false;   // the compact strip: the body sizes itself from the style's own window padding
@@ -113,7 +120,12 @@ namespace SettingsWindow
             left--;
             const float bottom = vp->WorkPos.y + vp->WorkSize.y;
             const ImVec2 p = ImGui::GetWindowPos(), sz = ImGui::GetWindowSize();
-            if (p.y + sz.y > bottom)
+            if (anchorTop >= 0.0f)
+            {
+               const float y = sz.y <= below || below >= above ? at.y : anchorTop - tok::space_1 - sz.y;
+               ImGui::SetWindowPos(ImVec2(p.x, std::max(vp->WorkPos.y, y)));
+            }
+            else if (p.y + sz.y > bottom)
                ImGui::SetWindowPos(ImVec2(p.x, std::max(vp->WorkPos.y, bottom - sz.y)));
          }
          ImGuiWindow* w = ImGui::GetCurrentWindow();

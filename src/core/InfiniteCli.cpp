@@ -54,6 +54,7 @@ namespace app
 namespace app
 {
    void RegisterNodes();
+   bool IsUnreleasedNode(const std::string& name);
 }
 
 namespace InfiniteCli
@@ -1598,7 +1599,13 @@ map, and the visual, sound and film crafts.
          app::RegisterNodes();
          json table = json::object();
          for (const std::string& category : NodeFactory::Instance().GetCategories())
-            table[category] = NodeFactory::Instance().GetNodesInCategory(category);
+         {
+            json names = json::array();
+            for (const std::string& name : NodeFactory::Instance().GetNodesInCategory(category))
+               if (!app::IsUnreleasedNode(name))
+                  names.push_back(name);
+            table[category] = names;
+         }
          Print(table);
          return 0;
       }
@@ -2039,6 +2046,8 @@ map, and the visual, sound and film crafts.
             Fail("no node card matches '" + ask + "'; try other words, or `infinite docs nodes`");
          for (const chat::NodeHit& h : hits)
          {
+            if (app::IsUnreleasedNode(h.type.empty() ? h.name : h.type))
+               continue;
             // The type to `add` goes in brackets when the card is named another way ("Wavetable Synth [Wavetable]").
             std::string name = h.name;
             if (!h.type.empty() && h.type != h.name)

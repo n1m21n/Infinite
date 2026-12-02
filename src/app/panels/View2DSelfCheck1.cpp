@@ -804,7 +804,8 @@ bool View2DPanelSelfCheckPart1(Scene2DNode*& doc, int& fails)
          auto pic = [](std::initializer_list<std::array<int, 3>> cols) {
             std::vector<uint8_t> px;
             for (const auto& c : cols)
-               px.insert(px.end(), { (uint8_t)c[0], (uint8_t)c[1], (uint8_t)c[2], 255 });
+               for (const int v : { c[0], c[1], c[2], 255 }) // not insert(): gcc 13 -Wstringop-overflow false positive
+                  px.push_back((uint8_t)v);
             return px;
          };
          auto sample = [](int r, int g, int b, float x, bool sub) {

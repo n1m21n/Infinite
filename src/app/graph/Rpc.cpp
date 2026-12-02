@@ -572,7 +572,8 @@ namespace app
          {
             json names = json::array();
             for (const std::string& n : NodeFactory::Instance().GetNodesInCategory(cat))
-               names.push_back(n);
+               if (!IsUnreleasedNode(n))
+                  names.push_back(n);
             categories[cat] = names;
          }
          outResult = categories;
@@ -1429,7 +1430,13 @@ namespace app
          {
             json cats = json::object();
             for (const std::string& cat : NodeFactory::Instance().GetCategories())
-               cats[cat] = NodeFactory::Instance().GetNodesInCategory(cat);
+            {
+               json names = json::array();
+               for (const std::string& n : NodeFactory::Instance().GetNodesInCategory(cat))
+                  if (!IsUnreleasedNode(n))
+                     names.push_back(n);
+               cats[cat] = names;
+            }
             outResult = { {"types", cats} };
             return true;
          }

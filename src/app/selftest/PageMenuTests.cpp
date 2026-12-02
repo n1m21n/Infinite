@@ -652,13 +652,13 @@ namespace
          const ImGuiViewport* vp = ImGui::GetMainViewport();
          char buf[320];
          // Sized by its content (the shared adaptive form): as wide as it asked for, everything inside that width,
-         // on screen, and hanging below the bar it came from, never over it.
+         // on screen, and below the bar it came from - or wholly above it when there is no room below - never over it.
          const bool fits = pr.open && std::fabs(pr.winW - pr.fitW) <= 1.0f && pr.contentW <= pr.winW - pad + 1.0f;
          const bool onScreen = pr.winPos.x >= vp->WorkPos.x - 1.0f && pr.winPos.x + pr.winW <= vp->WorkPos.x + vp->WorkSize.x + 1.0f;
-         const bool below = pr.winPos.y >= pr.barBottom - 0.5f;
-         std::snprintf(buf, sizeof buf, "2D More.. %s fits its content below the bar (window %.0f, asked %.0f, content %.0f, top %.0f, bar %.0f)",
-                       sOpenId.c_str(), pr.winW, pr.fitW, pr.contentW, pr.winPos.y, pr.barBottom);
-         Check(buf, fits && onScreen && below);
+         const bool clear = pr.winPos.y >= pr.barBottom - 0.5f || (pr.winH > 0.0f && pr.winPos.y + pr.winH <= pr.chipMn.y + 0.5f);
+         std::snprintf(buf, sizeof buf, "2D More.. %s fits its content clear of the bar (window %.0f, asked %.0f, content %.0f, top %.0f, height %.0f, bar %.0f)",
+                       sOpenId.c_str(), pr.winW, pr.fitW, pr.contentW, pr.winPos.y, pr.winH, pr.barBottom);
+         Check(buf, fits && onScreen && clear);
          sMoreDone.push_back(sOpenId);
       }, 1);
       Do("2D: close", [] { SettingsWindow::CloseAll(); }, 2);

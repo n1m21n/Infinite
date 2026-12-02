@@ -829,7 +829,7 @@ Do not edit between the markers; run the script. Use the `node` line exactly as 
 first, then the type name), then `--describe "<type>"` for parameters.
 
 <!-- generated:begin -->
-405 node types. `node <index> <category> <type>`; inputs are `slot name:kind`, outputs `label:kind`; `p` is the number of saved parameters; `bypass` marks single-input nodes that can be bypassed.
+403 node types. `node <index> <category> <type>`; inputs are `slot name:kind`, outputs `label:kind`; `p` is the number of saved parameters; `bypass` marks single-input nodes that can be bypassed.
 
 
 ### 3D
@@ -1103,7 +1103,6 @@ R"AISKILL(| `Macro Bipolar Knob` | none | out:modulator | 3 | bypass |
 | `Audio Analyze` | audio:audio | level:modulator, low:modulator, mid:modulator, high:modulator, onset:modulator, b1:modulator, b2:modulator, b3:modulator, b4:modulator, b5:modulator, b6:modulator, b7:modulator, b8:modulator | 4 | bypass |
 | `Audio File` | none | out:audio | 9 | bypass |
 | `Audio to CV` | audio:audio | out:modulator | 6 | bypass |
-| `Brain Source` | none | presence:modulator, arousal:modulator, valence:modulator, entropy:modulator, coherence:modulator, density:modulator, smoothness:modulator, motion:modulator, space:modulator, tension:modulator, drift:modulator, surge:modulator, stillness:modulator, delta:modulator, theta:modulator, alpha:modulator, beta:modulator, gamma:modulator, blink:modulator, gaze L/R:modulator, brow:modulator, jaw L:modulator, jaw R:modulator, heart:modulator, image:image, audio:audio | 12 | bypass |
 | `CV Recorder` | in:modulator | out:modulator | 6 | bypass |
 | `CV to Pitch` | in:modulator | out:modulator | 7 | bypass |
 | `Compare` | input:modulator, input_2:modulator | out:modulator | 4 |  |
@@ -1171,7 +1170,6 @@ R"AISKILL(| `Macro Bipolar Knob` | none | out:modulator | 3 | bypass |
 
 | Type | Inputs | Outputs | p | Notes |
 |---|---|---|---|---|
-| `Brain Sculpt` | brain:modulator | out:predictor | 4 | bypass |
 | `Drift` | none | out:predictor | 20 | bypass |
 | `Moves` | none | out:predictor | 6 | bypass |
 | `Predictive Coloring` | input:image | out:image | 7 | bypass |
@@ -1283,8 +1281,7 @@ R"AISKILL(| `Macro Bipolar Knob` | none | out:modulator | 3 | bypass |
 | `Audio In` | none | out:audio | 5 | hardware: refused headless, bypass |
 | `Audio Meter` | audio:audio | out:audio | 0 | bypass |
 | `Audio Out` | audio:audio | out:image | 3 | bypass |
-)AISKILL"
-R"AISKILL(| `Blend Audio` | a:audio, b:audio | out:audio | 1 |  |
+| `Blend Audio` | a:audio, b:audio | out:audio | 1 |  |
 | `Field Graph` | none | out:image | 7 | bypass |
 | `Gain` | audio:audio | out:audio | 1 | bypass |
 | `MIDI Out` | notes:note | out:image | 16 | bypass |
@@ -1293,7 +1290,8 @@ R"AISKILL(| `Blend Audio` | a:audio, b:audio | out:audio | 1 |  |
 | `NDI Out` | in:image | out:image | 1 | bypass |
 | `OSC Receive` | none | out:modulator | 4 | bypass |
 | `OSC Send` | in:modulator | out:image | 5 | bypass |
-| `Output` | in:image, audio:audio | out:image | 10 |  |
+)AISKILL"
+R"AISKILL(| `Output` | in:image, audio:audio | out:image | 10 |  |
 | `Projection` | in:image | out:image | 135 | bypass |
 | `Spatial Mixer` | input:audio, input_2:audio, input_3:audio, input_4:audio, input_5:audio, input_6:audio, input_7:audio, input_8:audio, input_9:audio, input_10:audio, input_11:audio, input_12:audio | out:image | 107 |  |
 | `Splitter` | audio:audio | out:audio | 4 | bypass |

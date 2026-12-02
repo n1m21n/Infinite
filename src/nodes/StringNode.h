@@ -64,6 +64,9 @@ public:
       // window; a short decay makes tone and stiffness show in the tail.
       if (paramName == "tone" || paramName == "stiffness")
          return { { "decay", 0.4f } };
+      // Bow force and hair noise are read only while the string is bowed.
+      if (paramName == "pressure" || paramName == "noise")
+         return { { "exciter", (float)kBow } };
       return {};
    }
    bool SweepSpectralSignature() const override { return true; }

@@ -1588,6 +1588,7 @@ template <class F> void BarMore(const char* id, F&& body)
    const std::string chip = std::string(L("More..")) + id;
    if (TextChip(chip.c_str(), open, T("More settings")))
       SettingsWindow::Toggle(key);
+   const ImVec2 chipMn = ImGui::GetItemRectMin();
    const ImVec2 chipMx = ImGui::GetItemRectMax();
 #ifdef IMGUI_ENABLE_TEST_ENGINE
    View2DMoreProbe& probe = View2DMoreProbes()[id];
@@ -1609,10 +1610,11 @@ template <class F> void BarMore(const char* id, F&& body)
       probe.winW = ImGui::GetCurrentWindow()->Size.x;
       probe.contentW = ImGui::GetCurrentWindow()->ContentSize.x;
       probe.winPos = ImGui::GetCurrentWindow()->Pos;
+      probe.winH = ImGui::GetCurrentWindow()->Size.y;
       probe.fitW = SettingsWindow::Fits()[key].fitW;
       probe.barBottom = chipMx.y;
 #endif
-   });
+   }, chipMn.y);
 }
 void MoreHeader(const char* text, bool first = false, bool startOpen = true);
 void MorePct(const char* label, float* v, float lo, float hi);

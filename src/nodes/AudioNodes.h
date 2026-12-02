@@ -113,12 +113,13 @@ public:
    //  - a strip past the default channel count needs `channels` raised,
    //  - solosafe only protects a strip while another strip is soloed,
    //  - panlaw only changes a strip that is panned off centre,
-   //  - sendpre only differs from post-fader when the strip's fader is off unity,
+   //  - sendpre only differs from post-fader when a send is up and the strip's fader is off unity,
    //  - a send only reaches a bus once `sendbuses` covers that bus.
    std::vector<SweepParamPrereq> SweepPrerequisitesFor(const std::string& paramName) const override
    {
       std::vector<SweepParamPrereq> out;
-      static const char* kStripPrefixes[] = { "gain", "pan", "mute", "solo", "trim", "phase", "solosafe" };
+      static const char* kStripPrefixes[] = { "gain", "pan", "mute", "solo", "trim", "phase", "solosafe",
+                                              "sendA", "sendB", "sendC", "sendD", "sendpre" };
       for (const char* prefix : kStripPrefixes)
       {
          const size_t n = strlen(prefix);
@@ -139,10 +140,14 @@ public:
       {
          const int strip = atoi(paramName.c_str() + 7);
          out.push_back({ "gain" + std::to_string(strip), -12.0f });
+         // Sends are off by default; pre/post is silent either way until one is up.
+         out.push_back({ "sendA" + std::to_string(strip), 0.0f });
          out.push_back({ "sendbuses", (float)kSendBuses });
       }
       else if (paramName.size() > 5 && paramName.compare(0, 4, "send") == 0 && paramName[4] >= 'A' && paramName[4] <= 'D')
          out.push_back({ "sendbuses", (float)kSendBuses });
+      if (paramName == "sendbuses")
+         out.push_back({ "sendA0", 0.0f });
       return out;
    }
 
