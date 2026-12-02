@@ -38,10 +38,10 @@ def _code_cell(source: str) -> Dict:
 def build_notebook_dict(drive_dir: str = DRIVE_DIR) -> Dict:
     cells: List[Dict] = [
         _md_cell(
-            "# Infinite Field Coder — Colab GPU LoRA + DPO Trainer\n\n"
+            "# Infinite Field Coder — Colab GPU LoRA + DPO Trainer (v3)\n\n"
             "Trains four modular rank-32 (`alpha=64`) domain LoRAs (`sound`, `visual`, `3d`, `graph`), "
             "a unified SFT adapter (`unified_sft`), and a Stage-3 DPO adapter (`unified_dpo`) on "
-            "`Qwen/Qwen2.5-Coder-1.5B-Instruct` and `Qwen/Qwen3.5-0.8B`."
+            "`Qwen/Qwen2.5-Coder-1.5B-Instruct` and `Qwen/Qwen2.5-Coder-3B-Instruct` (4-bit QLoRA)."
         ),
         _code_cell(
             "import torch\n"
@@ -55,26 +55,37 @@ def build_notebook_dict(drive_dir: str = DRIVE_DIR) -> Dict:
             f"DRIVE_DIR = '{drive_dir}'\n"
             "import os, shutil\n"
             "os.makedirs('/content/field_coder_work/data', exist_ok=True)\n"
-            "shutil.copy2(f'{DRIVE_DIR}/field_coder_data_v1.tar.gz', '/content/field_coder_work/field_coder_data_v1.tar.gz')\n"
+            "shutil.copy2(f'{DRIVE_DIR}/field_coder_data_v3.tar.gz', '/content/field_coder_work/field_coder_data_v3.tar.gz')\n"
             "shutil.copy2(f'{DRIVE_DIR}/colab_train.py', '/content/field_coder_work/colab_train.py')\n"
-            "!tar -xzf /content/field_coder_work/field_coder_data_v1.tar.gz -C /content/field_coder_work/data\n"
+            "!tar -xzf /content/field_coder_work/field_coder_data_v3.tar.gz -C /content/field_coder_work/data\n"
             "!ls -lh /content/field_coder_work/data"
         ),
         _code_cell(
-            "!pip -q install -U peft accelerate safetensors datasets 'transformers>=4.51.0'"
+            "!pip -q install -U peft accelerate safetensors datasets bitsandbytes 'transformers>=4.51.0'"
         ),
         _code_cell(
             "%cd /content/field_coder_work\n"
             "!python3 -u colab_train.py \\\n"
             "  --data-dir /content/field_coder_work/data \\\n"
             "  --out-dir /content/field_coder_work/trained_adapters \\\n"
-            "  --out-tar /content/field_coder_work/trained_adapters.tar.gz \\\n"
+            "  --out-tar /content/field_coder_work/trained_adapters_1.5b_v3.tar.gz \\\n"
             f"  --drive-out-dir '{drive_dir}' \\\n"
-            "  --epochs 2 --dpo-epochs 1 --lr 2e-4 --rank 32 --alpha 64 --max-seq-len 680"
+            "  --models Qwen/Qwen2.5-Coder-1.5B-Instruct \\\n"
+            "  --epochs 2 --dpo-epochs 1 --lr 2e-4 --rank 32 --alpha 64 --max-seq-len 1280"
+        ),
+        _code_cell(
+            "%cd /content/field_coder_work\n"
+            "!python3 -u colab_train.py \\\n"
+            "  --data-dir /content/field_coder_work/data \\\n"
+            "  --out-dir /content/field_coder_work/trained_adapters \\\n"
+            "  --out-tar /content/field_coder_work/trained_adapters_v3.tar.gz \\\n"
+            f"  --drive-out-dir '{drive_dir}' \\\n"
+            "  --models Qwen/Qwen2.5-Coder-3B-Instruct --use-4bit \\\n"
+            "  --epochs 2 --dpo-epochs 1 --lr 2e-4 --rank 32 --alpha 64 --max-seq-len 1280"
         ),
         _code_cell(
             "import os, json\n"
-            f"out_tar = '{drive_dir}/trained_adapters.tar.gz'\n"
+            f"out_tar = '{drive_dir}/trained_adapters_v3.tar.gz'\n"
             f"metrics_file = '{drive_dir}/training_metrics.json'\n"
             "assert os.path.exists(out_tar), f'Missing {out_tar}'\n"
             "with open(metrics_file) as f:\n"

@@ -5860,6 +5860,9 @@ extern bool gSuppressUndoCheckpoints;
    // the recording, and redo brings it back. Carried across ApplyPatchData's
    // respawn through the same old-index -> new-index remap as RemapGestures.
    struct ClearedHistory;
+   // Above 0 while an agent call (RPC, MCP, chat, Terminal `infinite`) is running: undo steps made then are the
+   // agent's, and an agent's `undo` takes back only those (ai-engine C2).
+   extern int gAgentEditDepth;
    struct UndoEntry
    {
       Patch::Data patch;
@@ -5879,6 +5882,8 @@ extern bool gSuppressUndoCheckpoints;
       // Set only on the one entry Clear History leaves (History panel): it holds the stacks it cleared, so Undo
       // brings them back and Redo clears them again. Changes nothing in the patch and never marks it dirty.
       std::shared_ptr<ClearedHistory> cleared;
+      // Made by an agent call (gAgentEditDepth). Read by the agent `undo`, which never takes back the owner's edits.
+      bool agent = gAgentEditDepth > 0;
    };
    struct ClearedHistory
    {

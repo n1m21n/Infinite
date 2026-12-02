@@ -187,7 +187,7 @@ Filled after each block; each row links to section 6 and section 7.
 | Pass@1 bench_v1 | 75.0 % | ≥ 75 % | 65.0 % (full search: 70.0 % at p90 23.6 s) | | | no |
 | Tokens/sec | 60 | ≥ 80 | ~57 (add-on cost; fusing rejected) | | | no |
 | First token | 490 ms | ≤ 200 ms | 190 ms | | | yes |
-| Gap to Haiku, bench_v3 | n/a | ≤ 10 pp | | | | |
+| Gap to Haiku, bench_v3 | n/a | ≤ 10 pp | | 53.8 pp on dev (FC 23.1% vs Haiku 76.9%) | | no (triggers Block 4) |
 | Hand-back rate | n/a | ≤ 25 % | | | | |
 | Frontier tokens saved | n/a | ≥ 50 % | | | | |
 | Broken edits applied | n/a | 0 | | | | |
@@ -205,6 +205,20 @@ Filled after each block; each row links to section 6 and section 7.
 - Kept: fast check (skip duplicate validate, one frame at t = 0.2) and the time budget. Rejected: fused 4/6/8-bit and mixed models (lose 2-16 of 40 tasks), shorter answers (dropped).
 - H1 partly holds: overhead was most of the time (check median 3.8 s to 0.59 s), but the speed did not buy back pass@1. Extra search adds 1-2 tasks per area and blows p90.
 - Lost tasks against FC-v2-Honest are spread: sound -3, visual -3, 3D -2, graph 0. Graph is 6 of 13 in every arm.
+
+### Block 2 local model A/B (2026-12-01, bench_v3 dev, 39 tasks, honest grading)
+
+Two infrastructure bugs fixed before measuring: `mlx_lm 0.29.1` omitted Qwen's `<|im_end|>` (`151645`) from `eos_token_ids` (was causing 11.1 s generation and 92% compile failure), and `oracles.DEFAULT_BIN` was hardcoded to `repo/build-dev` instead of the active worktree (leaving the node schema empty). `apply_propose` now also accepts `<Category> <type>` strings from the node map.
+
+| Arm (dev 39, `FC-Exec-fast`) | Pass@1 | Compiled | Median | Breakdown (sound / visual / 3d / graph) |
+|---|---|---|---|---|
+| Haiku 5.5 + C4 context (reference) | **30 / 39 (76.9 %)** | 87.2 % | 8.7 s | 8/8 · 7/8 · 7/8 · 8/15 (propose 12/12) |
+| Local `FC-Exec-fast` (`--no-task-context`) | 6 / 39 (15.4 %) | 56.4 % | 5.39 s | 4/8 · 0/8 · 1/8 · 1/15 |
+| Local `FC-Exec-fast` (+ C4 task context) | **9 / 39 (23.1 %)** | 51.3 % | 5.85 s | 5/8 · 0/8 · 4/8 · 0/15 |
+| Local rules-only context + domain adapters (6 s) | 7 / 39 (17.9 %) | 61.5 % | - | 4/8 · 0/8 (8/8 comp) · 2/8 · 1/15 |
+
+- **Why it fails:** Syntax is largely learned (sound 8/8 compiled, `1.5b/visual` 8/8 compiled, 3d 8/8 compiled), but semantics are not — visual renders black/monochrome/wrong-hue/static frames, sound clips or misses target loudness, and graph (`inf` + `propose`) fails because the adapters were trained before C2 verbs and copy C4 worked examples verbatim (`star`, `gaussianblur`, `fill(0.1, 0.3, 1)`).
+- **Verdict:** H2 kill criterion triggered (gap 53.8 pp > 20 pp). Row **3.4 stays held** until Block 4 (Colab v3 training on `bench_v3`-style briefs with C2 verbs and oracle-checked semantics).
 
 ## 11. Critique
 

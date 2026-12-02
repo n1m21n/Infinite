@@ -3,14 +3,14 @@
 
 Reads Blender's own data (RNA properties with their UI names and options, operators, the default keymap) by running
 inside the installed Blender, headless. Reference only, nothing is copied.
-Usage: tools/3dview_parity_probe.py [--md internal/plans/3d-view/blender-inventory.md] [--unresolved] [--tracker]
---tracker rewrites the coverage table and Missing list in internal/plans/3d-view/parity.md from the map.
-MAP (internal/plans/3d-view/parity-map.tsv: Struct.identifier or operator id, status, where) overrides the keyword guess:
-status done = Infinite has it (cited), missing = a real gap to build, na = Blender-internal or a Blender-only data type, no user-facing behaviour.
+Usage: tools/3dview_parity_probe.py [--md docs/plans/3d-view/blender-inventory.md] [--unresolved] [--tracker]
+--tracker rewrites the coverage table and Missing list in docs/plans/3d-view/parity.md from the map.
+MAP (docs/plans/3d-view/parity-map.tsv: Struct.identifier or operator id, status, where) overrides the keyword guess:
+status done = Infinite has it, missing = in scope and not built, deferred = needs renderer work or approval, out = outside the README.
 --unresolved prints how many in-scope settings and operators have no map row (0 = every row decided).
 Present = the setting's UI name or identifier appears in the 3D View sources (keyword probe; confirm by testing).
 """
-import json, pathlib, re, subprocess, sys, tempfile
+import json, os, pathlib, re, subprocess, sys, tempfile
 
 BLENDER = '/Applications/Blender.app/Contents/MacOS/Blender'
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -113,7 +113,23 @@ def dump():
         sys.exit('Blender side failed:\n' + r.stdout.decode()[-2000:])
     return json.loads((tmp / 'dump.json').read_text())
 
-MAP = ROOT / 'internal/plans/3d-view/parity-map.tsv'
+def _plan_dir(root):
+    """The 3D View plan: docs/plans/3d-view moved to the private internal/plans/3d-view (git-ignored). A worktree has
+    no internal/, so the main checkout's copy (next to the shared .git) is used."""
+    import subprocess as _sp
+    cands = [os.path.join(root, "internal", "plans", "3d-view")]
+    try:
+        common = _sp.run(["git", "-C", root, "rev-parse", "--git-common-dir"], capture_output=True, text=True).stdout.strip()
+        if common:
+            cands.append(os.path.join(os.path.dirname(os.path.abspath(os.path.join(root, common))), "internal", "plans", "3d-view"))
+    except Exception:
+        pass
+    cands.append(os.path.join(root, "docs", "plans", "3d-view"))
+    return next((c for c in cands if os.path.exists(os.path.join(c, "parity-map.tsv"))), cands[-1])
+
+
+PLAN = pathlib.Path(_plan_dir(str(ROOT)))
+MAP = PLAN / 'parity-map.tsv'
 
 def load_map():
     m = {}
@@ -124,25 +140,24 @@ def load_map():
                 m[c[0]] = (c[1], c[2] if len(c) > 2 else '')
     return m
 
-TRACKER = ROOT / 'internal/plans/3d-view/parity.md'
+TRACKER = PLAN / 'parity.md'
 
 def tracker(props, ops, mp):
     """Rewrite the coverage table and the "Missing, ranked" list of parity.md from the map, so they never drift."""
     def st(key): return mp.get(key, ('', ''))[0]
     areas = list(dict.fromkeys(p[0] for p in props))
-    K = ('done', 'missing', 'na')
-    rows, tot = [], [0] * (len(K) + 1)
+    rows, tot = [], [0, 0, 0, 0, 0]
     for a in areas:
         ids = [f'{p[1]}.{p[2]}' for p in props if p[0] == a]
-        n = [sum(st(i) == k for i in ids) for k in K] + [0]
-        n[-1] = sum(n[:-1]); tot = [x + y for x, y in zip(tot, n)]
+        n = [sum(st(i) == k for i in ids) for k in ('done', 'missing', 'deferred', 'out')] + [0]
+        n[4] = sum(n[:4]); tot = [x + y for x, y in zip(tot, n)]
         rows.append(f'| {a} | ' + ' | '.join(map(str, n)) + ' |')
-    on = [sum(st(o[0]) == k for o in ops) for k in K] + [0]
-    on[-1] = sum(on[:-1])
-    table = ['| Area | Done | Missing | N/A | Mapped |', '|---|---|---|---|---|'] + rows
+    on = [sum(st(o[0]) == k for o in ops) for k in ('done', 'missing', 'deferred', 'out')] + [0]
+    on[4] = sum(on[:4])
+    table = ['| Area | Done | Missing | Deferred | Out | Mapped |', '|---|---|---|---|---|---|'] + rows
     table.append('| **All settings** | ' + ' | '.join(f'**{x}**' for x in tot) + ' |')
     table.append('| **Operators** | ' + ' | '.join(f'**{x}**' for x in on) + ' |')
-    table.append('| **Keymap entries** | | | | not mapped: compare with README Controls by hand |')
+    table.append('| **Keymap entries** | | | | | not mapped: compare with README Controls by hand |')
     out = []
     for a in areas:
         items = [f'- {p[3]} (`{p[1]}.{p[2]}`): {mp[p[1] + "." + p[2]][1]}' for p in props if p[0] == a and st(f'{p[1]}.{p[2]}') == 'missing']
@@ -152,10 +167,8 @@ def tracker(props, ops, mp):
     t = TRACKER.read_text()
     a, b = t.index('| Area | Done |'), t.index('\nRe-run the probe')
     t = t[:a] + '\n'.join(table) + '\n' + t[b:]
-    m = t.index('## Missing, ranked')
-    c = t.find('### ', m)
-    if c < 0: c = len(t.rstrip()) + 1
-    t = t[:c].rstrip() + '\n\n' + '\n'.join(out).rstrip() + '\n'
+    c = t.index('### ', t.index('## Missing, ranked'))
+    t = t[:c] + '\n'.join(out).rstrip() + '\n'
     TRACKER.write_text(t)
 
 def main():
@@ -177,13 +190,13 @@ def main():
         r = mp.get(f'{st}.{ident}')
         if r:
             ok = r[0] == 'done'
-            sc = 'in' if r[0] in ('done', 'missing', 'na') else f'{r[0]}: {r[1]}'
+            sc = 'in' if r[0] in ('done', 'missing') else f'{r[0]}: {r[1]}'
         props.append((area, st, ident, name, typ, opts, [o for o in opts if has(o)], ok, sc, desc, r is not None))
     def op_row(i, n, ds):
         r = mp.get(i)
         if not r:
             return (i, n, ds, has(n), scope(i), False)
-        return (i, n, ds, r[0] == 'done', 'in' if r[0] in ('done', 'missing', 'na') else f'{r[0]}: {r[1]}', True)
+        return (i, n, ds, r[0] == 'done', 'in' if r[0] in ('done', 'missing') else f'{r[0]}: {r[1]}', True)
     ops = [op_row(i, n, ds) for i, n, ds in sorted({o[0]: o for o in d['ops']}.values())]
     if '--unresolved' in sys.argv:
         left = [p for p in props if p[8].startswith('in') and not p[10]] + [o for o in ops if o[4] == 'in' and not o[5]]

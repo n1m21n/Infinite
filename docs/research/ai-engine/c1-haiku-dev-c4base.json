@@ -1,0 +1,651 @@
+{
+ "arm": "haiku",
+ "split": "dev",
+ "bench": "bench_v3@c111a8fc",
+ "bin": "/Users/namansoni/Infinite/repo/build-dev/Infinite.app/Contents/MacOS/Infinite",
+ "engine": "python",
+ "replay": null,
+ "n": 39,
+ "pass": 20,
+ "pass_rate": 0.5128,
+ "compiled_rate": 0.5385,
+ "close_mean": 0.5152,
+ "cost_usd": 0.046,
+ "by_kind": {
+  "field-synth": [
+   2,
+   2
+  ],
+  "field-effect": [
+   1,
+   1
+  ],
+  "field-notes": [
+   1,
+   1
+  ],
+  "equation": [
+   2,
+   4
+  ],
+  "field-pixel": [
+   3,
+   3
+  ],
+  "sketch": [
+   0,
+   3
+  ],
+  "formula": [
+   2,
+   2
+  ],
+  "sketch3d": [
+   0,
+   1
+  ],
+  "field-primitive": [
+   1,
+   2
+  ],
+  "field-modifier": [
+   5,
+   5
+  ],
+  "inf": [
+   0,
+   3
+  ],
+  "propose": [
+   3,
+   12
+  ]
+ },
+ "rows": [
+  {
+   "id": "v3_snd_03",
+   "kind": "field-synth",
+   "level": "L1",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 0.8607,
+   "ms": 5122,
+   "cost_usd": 0.0012465,
+   "tokens_out": 227,
+   "errors": [],
+   "answer": "param float width = 0.5 [0.1, 0.9]\nparam float gain = 0.35 [0, 1]\nstate float ph = 0\nph = (ph + freq / sr) % 1.0\nout = if(ph < width, 1.0, -1.0) * gate * gain\n"
+  },
+  {
+   "id": "v3_snd_07",
+   "kind": "field-synth",
+   "level": "L1",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 0.9454,
+   "ms": 5569,
+   "cost_usd": 0.0011412100000000001,
+   "tokens_out": 294,
+   "errors": [],
+   "answer": "param float gain = 0.0316 [0, 0.1]\nstate float ph = 0\nph = (ph + freq / sr) % 1.0\nout = (2.0 * ph - 1.0) * gate * gain\n"
+  },
+  {
+   "id": "v3_fx_02",
+   "kind": "field-effect",
+   "level": "L1",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 1.0,
+   "ms": 6058,
+   "cost_usd": 0.0011784100000000002,
+   "tokens_out": 362,
+   "errors": [],
+   "answer": "param float cutoff = 600 [100, 8000]\nstate float z = 0\na = 1.0 - exp(-6.283185 * cutoff / sr)\nz = z + a * (in - z)\nout = z\n"
+  },
+  {
+   "id": "v3_nt_05",
+   "kind": "field-notes",
+   "level": "L2",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 0.8469,
+   "ms": 13574,
+   "cost_usd": 0.00201851,
+   "tokens_out": 2043,
+   "errors": [],
+   "answer": "param float hits = 3 [1, 8]\nstate float step = 0\nstate float k = 3\nk = floor(hits + 0.5)\nif (tick(1/16) > 0.5) {\n  if (floor(step * k / 8) != floor((step - 1) * k / 8)) {\n    note(deg(0), 0.85, 1/16)\n  }\n  step = (step + 1) % 8\n}\n"
+  },
+  {
+   "id": "v3_eq_01",
+   "kind": "equation",
+   "level": "L0",
+   "source": "docs",
+   "pass": false,
+   "compiled": false,
+   "close": 0.0,
+   "ms": 4333,
+   "cost_usd": 0.00103151,
+   "tokens_out": 81,
+   "errors": [
+    "Equation Synth node 2: its formula does not compile: unknown variable 'equation'"
+   ],
+   "answer": "Equation Synth definition:\n\nSynths Equation Synth\nx = phase 0..1\nTriangle wave: 1 - 4*abs(x - floor(x + 0.5))\n\nEquation: 4*abs(x - 0.5) - 1\n"
+  },
+  {
+   "id": "v3_eq_02",
+   "kind": "equation",
+   "level": "L0",
+   "source": "docs",
+   "pass": false,
+   "compiled": false,
+   "close": 0.0,
+   "ms": 5158,
+   "cost_usd": 0.00103571,
+   "tokens_out": 91,
+   "errors": [
+    "Equation Synth node 2: its formula does not compile: unknown variable 'param'"
+   ],
+   "answer": "param float gain = 0.35 [0, 1]\nparam float duty = 0.5 [0, 1]\nstate float ph = 0\nph = (ph + freq / sr) % 1.0\nout = (if(ph < duty, 1.0, -1.0)) * gate * gain\n"
+  },
+  {
+   "id": "v3_eq_05",
+   "kind": "equation",
+   "level": "L1",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 1.0,
+   "ms": 5873,
+   "cost_usd": 0.0011569100000000001,
+   "tokens_out": 325,
+   "errors": [],
+   "answer": "sin(2*pi*x) + sin(6*pi*x) / 3 + sin(10*pi*x) / 5\n"
+  },
+  {
+   "id": "v3_eq_06",
+   "kind": "equation",
+   "level": "L2",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 1.0,
+   "ms": 5769,
+   "cost_usd": 0.00118061,
+   "tokens_out": 368,
+   "errors": [],
+   "answer": "(1 - a) * sin(2*pi*x) + a * (2*x - 1)\n"
+  },
+  {
+   "id": "v3_px_02",
+   "kind": "field-pixel",
+   "level": "L0",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 0.9429,
+   "ms": 5620,
+   "cost_usd": 0.0013318,
+   "tokens_out": 390,
+   "errors": [],
+   "answer": "col = mix(vec3(0.02, 0.02, 0.02), vec3(1.0, 1.0, 1.0), smoothstep(0.0, 1.0, uv.y))\n"
+  },
+  {
+   "id": "v3_px_05",
+   "kind": "field-pixel",
+   "level": "L1",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 0.7827,
+   "ms": 7670,
+   "cost_usd": 0.0012527699999999998,
+   "tokens_out": 520,
+   "errors": [],
+   "answer": "Source FieldPixel\nparam float count = 8 [1, 64]\nfloat i = floor(uv.x * count)\nfloat on = step(0.5, fract(i * 0.5))\ncol = mix(vec3(0.0, 0.0, 0.0), vec3(0.1, 0.9, 0.2), on)\n"
+  },
+  {
+   "id": "v3_px_09",
+   "kind": "field-pixel",
+   "level": "L2",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 1.0,
+   "ms": 6226,
+   "cost_usd": 0.00128407,
+   "tokens_out": 575,
+   "errors": [],
+   "answer": "Source FieldPixel\nparam float hue = 0.0 [0, 1]\nh = fract(hue)\ncol = clamp(abs(fract(vec3(h) + vec3(0.0, 0.6666667, 0.3333333)) * 6.0 - 3.0) - 1.0, 0.0, 1.0)\n"
+  },
+  {
+   "id": "v3_sk_01",
+   "kind": "sketch",
+   "level": "L0",
+   "source": "docs",
+   "pass": false,
+   "compiled": false,
+   "close": 0.0,
+   "ms": 4539,
+   "cost_usd": 0.00105547,
+   "tokens_out": 127,
+   "errors": [
+    "Sketch node 1: its script does not compile: line 1: ReferenceError: sketch is not defined"
+   ],
+   "answer": "Kind: sketch\nSource: Sketch\nCode:\n\nparam(\"size\", 0.5, 0.1, 0.9);\n\nfunction draw(t) {\n  background(0.0);\n  fill(1.0, 0.85, 0.0);\n  noStroke();\n  const s = min(width, height) * param(\"size\");\n  rect((width - s) / 2, (height - s) / 2, s, s);\n}\n"
+  },
+  {
+   "id": "v3_sk_04",
+   "kind": "sketch",
+   "level": "L1",
+   "source": "docs",
+   "pass": false,
+   "compiled": true,
+   "close": 0.9226,
+   "ms": 4628,
+   "cost_usd": 0.00106757,
+   "tokens_out": 150,
+   "errors": [
+    "hue_range: picture has no colour (coloured 0.005)"
+   ],
+   "answer": "param(\"speed\", 0.2, 0.05, 1);\nparam(\"radius\", 0.08, 0.02, 0.3);\n\nfunction draw(t) {\n  background(0.05);\n  noStroke();\n  fill(0.2, 0.9, 0.3);\n  let margin = radius * width;\n  let x = margin + ((t * speed) % 1) * (width - 2 * margin);\n  let y = height / 2;\n  circle(x, y, radius * width);\n}\n"
+  },
+  {
+   "id": "v3_sk_05",
+   "kind": "sketch",
+   "level": "L1",
+   "source": "docs",
+   "pass": false,
+   "compiled": false,
+   "close": 0.0,
+   "ms": 5321,
+   "cost_usd": 0.00111917,
+   "tokens_out": 252,
+   "errors": [
+    "Sketch node 1: its script does not compile: line 9: TypeError: param(name, default, lo, hi)"
+   ],
+   "answer": "param(\"cols\", 5, 1, 12);\nparam(\"rows\", 5, 1, 12);\nparam(\"dotSize\", 0.5, 0.05, 1);\n\nfunction draw(t) {\n  background(0.05);\n  noStroke();\n  fill(0.1, 0.4, 0.95);\n  const c = Math.floor(param(\"cols\"));\n  const r = Math.floor(param(\"rows\"));\n  const cellW = width / c;\n  const cellH = height / r;\n  const d = Math.min(cellW, cellH) * param(\"dotSize\");\n  for (let i = 0; i < c; i++) {\n    for (let j = 0; j < r; j++) {\n      circle((i + 0.5) * cellW, (j + 0.5) * cellH, d);\n    }\n  }\n}\n"
+  },
+  {
+   "id": "v3_fm_02",
+   "kind": "formula",
+   "level": "L1",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 0.9881,
+   "ms": 6210,
+   "cost_usd": 0.00124957,
+   "tokens_out": 516,
+   "errors": [],
+   "answer": "float d = abs(sdCircle(p, 0.35)) - 0.006;\nfloat a = 1.0 - smoothstep(0.0, 0.004, d);\nvec3 col = vec3(a);\nreturn vec4(col, 1.0);\n"
+  },
+  {
+   "id": "v3_fm_07",
+   "kind": "formula",
+   "level": "L2",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 0.936,
+   "ms": 6234,
+   "cost_usd": 0.00120417,
+   "tokens_out": 422,
+   "errors": [],
+   "answer": "float g = smoothstep(0.0, 1.0, uv.y);\nvec3 col = vec3(0.1, 1.0, 0.2) * g;\nreturn vec4(col, 1.0);\n"
+  },
+  {
+   "id": "v3_s3_06",
+   "kind": "sketch3d",
+   "level": "L1",
+   "source": "docs",
+   "pass": false,
+   "compiled": false,
+   "close": 0.0,
+   "ms": 6234,
+   "cost_usd": 0.0011918000000000002,
+   "tokens_out": 150,
+   "errors": [
+    "Sketch 3D node 1: its script does not compile: line 6: ReferenceError: background is not defined"
+   ],
+   "answer": "param(\"height\", 2, 0.5, 4);\nparam(\"radius\", 0.5, 0.1, 2);\nparam(\"segments\", 32, 3, 96);\n\nfunction draw(t) {\n  background(20);\n  lights();\n  push();\n  translate(0, 0, 0);\n  rotateY(t * 0.3);\n  fill(128, 0, 200);\n  rotateX(HALF_PI);\n  cylinder(radius, height, segments);\n  pop();\n}\n"
+  },
+  {
+   "id": "v3_pr_03",
+   "kind": "field-primitive",
+   "level": "L1",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 0.9226,
+   "ms": 6035,
+   "cost_usd": 0.00127441,
+   "tokens_out": 560,
+   "errors": [],
+   "answer": "a = uv.x * 6.2831853\nP = vec3(cos(a) * 0.6, uv.y * 1.5, sin(a) * 0.6)\nN = normalize(vec3(cos(a), 0.0, sin(a)))\nCd = vec3(0.15, 0.35, 0.95)\n"
+  },
+  {
+   "id": "v3_pr_07",
+   "kind": "field-primitive",
+   "level": "L2",
+   "source": "docs",
+   "pass": false,
+   "compiled": false,
+   "close": 0.0,
+   "ms": 4429,
+   "cost_usd": 0.00106741,
+   "tokens_out": 148,
+   "errors": [
+    "Field Primitive node 1: its Field code does not compile: undeclared identifier 'TAU' (hint: declare with 'attrib float TAU = 0') at line 1, col 21"
+   ],
+   "answer": "P = vec3(cos(uv.x * TAU) * sin(uv.y * PI), cos(uv.y * PI), sin(uv.x * TAU) * sin(uv.y * PI)) * 1.0;\nN = normalize(P);\nh = (P.y + 1.0) * 0.5;\nCd = mix(vec3(0.0, 0.2, 0.9), vec3(1.0, 1.0, 1.0), h);\n"
+  },
+  {
+   "id": "v3_md_01",
+   "kind": "field-modifier",
+   "level": "L0",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 0.9916,
+   "ms": 4844,
+   "cost_usd": 0.00104541,
+   "tokens_out": 110,
+   "errors": [],
+   "answer": "Cd = vec3(1.0, 0.0, 0.0);\nN = normalize(N);\n"
+  },
+  {
+   "id": "v3_md_03",
+   "kind": "field-modifier",
+   "level": "L0",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 1.0,
+   "ms": 3846,
+   "cost_usd": 0.00099771,
+   "tokens_out": 11,
+   "errors": [],
+   "answer": "P.y *= 0.25\n"
+  },
+  {
+   "id": "v3_md_05",
+   "kind": "field-modifier",
+   "level": "L1",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 0.9959,
+   "ms": 6015,
+   "cost_usd": 0.0012495100000000001,
+   "tokens_out": 513,
+   "errors": [],
+   "answer": "h = P.y * 0.5 + 0.5\nCd = vec3(0.04 + h * 0.96, 0.03 + h * 0.87, 0.02 + h * 0.08)\n"
+  },
+  {
+   "id": "v3_md_07",
+   "kind": "field-modifier",
+   "level": "L2",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 0.9658,
+   "ms": 4956,
+   "cost_usd": 0.00102841,
+   "tokens_out": 68,
+   "errors": [],
+   "answer": "P.y += sin(length(P.xz) * 6.0 - t * 3.0) * 0.25;\nN = normalize(N + vec3(0.0, 0.25, 0.0));\npublish = P\n"
+  },
+  {
+   "id": "v3_md_09",
+   "kind": "field-modifier",
+   "level": "L2",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 0.9996,
+   "ms": 5421,
+   "cost_usd": 0.00113231,
+   "tokens_out": 279,
+   "errors": [],
+   "answer": "Cd = mix(vec3(0.10, 0.35, 1.00), vec3(1.00, 0.52, 0.10), step(0.0, P.x))\n"
+  },
+  {
+   "id": "v3_inf_02",
+   "kind": "inf",
+   "level": "L0",
+   "source": "docs",
+   "pass": false,
+   "compiled": false,
+   "close": 0.0,
+   "ms": 4877,
+   "cost_usd": 0.0011526,
+   "tokens_out": 126,
+   "errors": [
+    "'freq' is not a modulatable control of Oscillator"
+   ],
+   "answer": "infinite-patch 1\nnode 0 Source Oscillator\n  id osc\n  f freq 220\n  s wave sine\nend\nnode 1 Note Random Notes\n  id rnd\n  f rate 2\n  i scale 0\nend\nnode 2 Utility Audio Out\n  id out\nend\naud out 0 osc\nmod osc freq rnd pitch 1 1 220\nend\n"
+  },
+  {
+   "id": "v3_inf_06",
+   "kind": "inf",
+   "level": "L1",
+   "source": "docs",
+   "pass": false,
+   "compiled": false,
+   "close": 0.0,
+   "ms": 5488,
+   "cost_usd": 0.00112831,
+   "tokens_out": 271,
+   "errors": [
+    "'image' is not an input of Output"
+   ],
+   "answer": "infinite-patch 1\nnode 0 Source Noise\n  id noise\nend\nnode 1 Effects Pixelate\n  id pix\n  f blockSize 24\nend\nnode 2 Utility Output\n  id out\nend\ncable pix image noise\ncable out image pix\n"
+  },
+  {
+   "id": "v3_inf_10",
+   "kind": "inf",
+   "level": "L2",
+   "source": "docs",
+   "pass": false,
+   "compiled": false,
+   "close": 0.0,
+   "ms": 4499,
+   "cost_usd": 0.0010647100000000002,
+   "tokens_out": 145,
+   "errors": [
+    "node index 0 is out of range",
+    "unknown node type 'Solid'"
+   ],
+   "answer": "infinite-patch 1\nnode 0 Source Solid\n  id red_square\n  c color 1 0 0\nend\nnode 1 Source Noise\n  id noise_src\nend\nnode 2 Compositing Blend\n  id blend_mix\n  f mix 0.5\nend\nnode 3 Utility Output\n  id out\nend\ncable blend_mix 0 noise_src\ncable blend_mix 1 red_square\ncable out 0 blend_mix\n"
+  },
+  {
+   "id": "v3_pp_02",
+   "kind": "propose",
+   "level": "L0",
+   "source": "docs",
+   "pass": false,
+   "compiled": false,
+   "close": 0.0,
+   "ms": 6047,
+   "cost_usd": 0.0010804100000000002,
+   "tokens_out": 144,
+   "errors": [
+    "Invalid propose JSON: Expecting value: line 1 column 1 (char 0)"
+   ],
+   "answer": "infinite-patch 1\nnode 1 Source Shape\n  id shape\n  i shapeType Circle\n  f size 0.7\n  c fillColor 0.9 0.4 0.2\nend\nnode 2 Utility Output\n  id out\nend\ncable out 0 shape\n"
+  },
+  {
+   "id": "v3_pp_03",
+   "kind": "propose",
+   "level": "L1",
+   "source": "docs",
+   "pass": false,
+   "compiled": false,
+   "close": 0.0,
+   "ms": 6591,
+   "cost_usd": 0.00125381,
+   "tokens_out": 490,
+   "errors": [
+    "Invalid propose JSON: Expecting value: line 1 column 1 (char 0)"
+   ],
+   "answer": "infinite-patch 1\nnode 1 Source Shape\n  id shape\n  i shapeType Circle\n  f size 0.4\n  c fillColor 0.9 0.4 0.2\nend\nnode 2 Utility Output\n  id out\nend\nnode 3 Effects Gaussian Blur\n  id blur\n  f radius 6\nend\ncable out 0 blur\ncable blur 0 shape\n"
+  },
+  {
+   "id": "v3_pp_06",
+   "kind": "propose",
+   "level": "L1",
+   "source": "docs",
+   "pass": true,
+   "compiled": true,
+   "close": 1.0,
+   "ms": 4975,
+   "cost_usd": 0.00103341,
+   "tokens_out": 44,
+   "errors": [],
+   "answer": "[{\"method\": \"set\", \"params\": {\"id\": \"osc\", \"key\": \"volume\", \"type\": \"float\", \"value\": 0.2}}]\n"
+  },
+  {
+   "id": "v3_pp_08",
+   "kind": "propose",
+   "level": "L2",
+   "source": "docs",
+   "pass": false,
+   "compiled": false,
+   "close": 0.0,
+   "ms": 6634,
+   "cost_usd": 0.00128991,
+   "tokens_out": 553,
+   "errors": [
+    "Invalid propose JSON: Expecting value: line 1 column 1 (char 0)"
+   ],
+   "answer": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Oscillator\n  id osc\n  f volume 0.6\nend\nnode 3 Utility Audio Out\n  id spk\nend\nnode 4 Effects Delay\n  id dly\nend\nnode 5 Effects Reverb\n  id rev\nend\nnote osc 0 notes\naud dly 0 osc\naud rev 0 dly\naud spk 0 rev\n"
+  },
+  {
+   "id": "v3_pp_10",
+   "kind": "propose",
+   "level": "L2",
+   "source": "docs",
+   "pass": false,
+   "compiled": false,
+   "close": 0.0,
+   "ms": 4237,
+   "cost_usd": 0.00103381,
+   "tokens_out": 46,
+   "errors": [
+    "Invalid propose JSON: Expecting value: line 1 column 1 (char 0)"
+   ],
+   "answer": "infinite-patch 1\nnode 4 Effects invert\n  id neg\nend\ncable neg 0 blur\ncable out 0 neg\n"
+  },
+  {
+   "id": "v3_re_04",
+   "kind": "propose",
+   "level": "L2",
+   "source": "owner:nov15",
+   "pass": false,
+   "compiled": false,
+   "close": 0.0,
+   "ms": 4624,
+   "cost_usd": 0.00116941,
+   "tokens_out": 244,
+   "errors": [
+    "Invalid propose JSON: Expecting value: line 1 column 1 (char 0)"
+   ],
+   "answer": "infinite-patch 1\nnode 1 Source Noise\n  id src\n  f scale 4\nend\nnode 2 Compositing threshold\n  id th\n  f uThreshold 0.248358339\nend\nnode 4 Effects bloom\n  id glow\n  f uThreshold 0.516157269\n  f uIntensity 0\nend\nnode 5 Compositing gradientmap\n  id grad\n  c uShadowColor 0.32235688 0.0793300569 0.808411241\n  c uHighlightColor 0.399999976 1 0.495327115\n  f uMix 0.558671832\nend\nnode 6 Utility Output\n  id out\nend\ncable th 0 src\ncable glow 0 th\ncable grad 0 glow\ncable out 0 grad\n"
+  },
+  {
+   "id": "v3_re_05",
+   "kind": "propose",
+   "level": "L0",
+   "source": "owner:nov15",
+   "pass": false,
+   "compiled": false,
+   "close": 0.0,
+   "ms": 4830,
+   "cost_usd": 0.0011756100000000001,
+   "tokens_out": 292,
+   "errors": [
+    "Invalid propose JSON: Expecting value: line 1 column 1 (char 0)"
+   ],
+   "answer": "infinite-patch 1\nnode 1 Source Shape\n  id flower\n  i shapeType Star\n  f size 0.6\n  c fillColor 0.35 0.45 0.95\nend\nnode 2 Effects lensdistortion\n  id lens\n  f uBarrel -0.184678048\n  f uChroma 2.75963283\nend\nnode 3 Compositing dither\n  id dith\n  f uMode 3\n  f uLevels 2\nend\nnode 4 Utility Output\n  id out\nend\ncable lens 0 flower\ncable dith 0 lens\ncable out 0 dith\n"
+  },
+  {
+   "id": "v3_re_06",
+   "kind": "propose",
+   "level": "L1",
+   "source": "owner:nov15",
+   "pass": false,
+   "compiled": false,
+   "close": 0.0,
+   "ms": 5269,
+   "cost_usd": 0.00116761,
+   "tokens_out": 268,
+   "errors": [
+    "Invalid propose JSON: Expecting value: line 1 column 1 (char 0)"
+   ],
+   "answer": "infinite-patch 1\nnode 1 Source Shape\n  id flower\n  i shapeType Star\n  f size 0.6\n  c fillColor 0.35 0.45 0.95\nend\nnode 2 Effects lensdistortion\n  id lens\n  f uBarrel -0.184678048\n  f uChroma 0\nend\nnode 3 Compositing dither\n  id dith\n  f uMode 3\n  f uLevels 2.62907505\nend\nnode 4 Utility Output\n  id out\nend\ncable lens 0 flower\ncable dith 0 lens\ncable out 0 dith\n"
+  },
+  {
+   "id": "v3_re_07",
+   "kind": "propose",
+   "level": "L1",
+   "source": "owner:nov15",
+   "pass": true,
+   "compiled": true,
+   "close": 0.9919,
+   "ms": 6335,
+   "cost_usd": 0.00118921,
+   "tokens_out": 322,
+   "errors": [],
+   "answer": "[{\"method\": \"set\", \"params\": {\"id\": \"flower\", \"key\": \"fillColor\", \"type\": \"c\", \"value\": [1.0, 0.1, 0.1]}}]\n"
+  },
+  {
+   "id": "v3_re_14",
+   "kind": "propose",
+   "level": "L1",
+   "source": "owner:nov7",
+   "pass": true,
+   "compiled": true,
+   "close": 1.0,
+   "ms": 5569,
+   "cost_usd": 0.00113991,
+   "tokens_out": 173,
+   "errors": [],
+   "answer": "[{\"method\": \"set\", \"params\": {\"node\": \"filt\", \"key\": \"chance\", \"value\": 100}}]\n"
+  },
+  {
+   "id": "v3_re_16",
+   "kind": "propose",
+   "level": "L2",
+   "source": "owner:nov7",
+   "pass": false,
+   "compiled": false,
+   "close": 0.0,
+   "ms": 6602,
+   "cost_usd": 0.0013665099999999998,
+   "tokens_out": 627,
+   "errors": [
+    "Invalid propose JSON: Expecting value: line 1 column 1 (char 0)"
+   ],
+   "answer": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Notes Note Filter\n  id filt\n  i scale 13\n  f chance 50\nend\nnode 3 Notes Note Stack\n  id stack\n  i semi0 -12\n  b enabled0 1\n  i semi1 7\n  b enabled1 1\nend\nnode 4 Synths String\n  id str\n  i exciter 2\n  f position 0.275999367\n  f tone 0.649999976\n  f decay 0.991777062\n  f body 0.699999988\nend\nnode 5 AudioEffects Reverb\n  id verb\n  f mix 0.744999588\n  f size 0.754999757\n  f decay 4.92271471\n  f analog 1\nend\nnode 6 Utility Audio Out\n  id spk\nend\nnode 7 AudioEffects Chorus\n  id chor\nend\nnote filt 0 notes\nnote stack 0 filt\nnote str 0 stack\naud chor 0 str\naud verb 0 chor\naud spk 0 verb\n"
+  },
+  {
+   "id": "v3_re_17",
+   "kind": "propose",
+   "level": "L0",
+   "source": "owner:nov7",
+   "pass": false,
+   "compiled": false,
+   "close": 0.0,
+   "ms": 4979,
+   "cost_usd": 0.00116471,
+   "tokens_out": 249,
+   "errors": [
+    "Invalid propose JSON: Expecting value: line 1 column 1 (char 0)"
+   ],
+   "answer": "infinite-patch 1\nnode 1 Notes Random Note Generator\n  id notes\nend\nnode 2 Synths Piano\n  id piano\n  f volume 0.800000012\nend\nnode 3 AudioEffects Delay\n  id dly\n  f mix 0.400000006\n  f bounce 1\n  f rateDiv 6\n  f feedback 35\n  f tone -0.400000006\nend\nnode 4 AudioEffects Reverb\n  id room\n  f mix 0.400000006\n  f size 1\n  f decay 8\n  f damping 0.25\n  f predelay 60\nend\nnode 5 Utility Audio Out\n  id spk\nend\nnote piano 0 notes\naud dly 0 piano\naud room 0 dly\naud spk 0 room\n"
+  }
+ ]
+}

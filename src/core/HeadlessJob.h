@@ -39,6 +39,10 @@
 //            [--json <file>] [--timeout S] [--lenient]
 //   Infinite --canonicalize <in.inf> <out.inf> [--keep-ids] [--lenient] [--json <file>]
 //   Infinite --explain <patch.inf> [--json] [--all] [--lenient]
+//   Infinite --edit <patch.inf> <calls.json> <out.inf> [--lenient] [--json <file>]
+//            loads the patch, runs the calls (a JSON array of {method, params}, or {"calls":[...]}) as one batch
+//            through the same RPC the app's agents use, writes the edited patch to out.inf and reports each
+//            call's result and a check of the result. Nothing is written when a call fails.
 //   Infinite --version --json
 //
 // Argument parsing, the status JSON and the exit-code table live here with no
@@ -60,12 +64,14 @@ namespace Headless
       Canonicalize,
       Explain,
       AudioSummary,
+      Edit,
    };
 
    struct Job
    {
       Mode mode = Mode::None;
       std::string patch;
+      std::string calls;         // --edit: the JSON file of calls
       std::string out;           // file for --render, file or directory for --frame, .json for --audio-summary
       std::string wavPath;       // --audio-summary --wav: the measured samples, as a file
       std::string batch;         // --audio-summary / --frame --batch: more jobs, one "patch\tout[\tout.wav]" per line

@@ -37,6 +37,9 @@ struct Render3DNode::EngineState
    std::unique_ptr<rhi::RasterRenderer> raster;
    std::unique_ptr<rhi::SharedImage> img;
    std::unique_ptr<rhi::SharedImage> imgLo; // row 8.4: the live picture at the upscale percentage
+   // C6: live frames render into img2 without waiting while GL shows img, the frame before; then the two swap.
+   std::unique_ptr<rhi::SharedImage> img2;
+   bool imgShown = false; // img holds a finished picture (false after a resize: the first deferred frame waits)
    bool upReset = true;                     // the upscaler's history starts over on the next frame
    std::vector<std::pair<const void*, unsigned long long>> meshSig;
    unsigned frame = 0;
@@ -47,6 +50,7 @@ struct Render3DNode::EngineState
    bool exportWarm = false; // the live history is already converged by an earlier exported frame
    double offlineAt = -1.0; // the transport time of the last offline cook (a repeat cook at it reuses the picture)
    double profWarmGpu = 0.0; // INFINITE_ENGINE_PROF: GPU ms of this frame's warm-up renders
+   double profLiveGpu = 0.0; // INFINITE_ENGINE_PROF: GPU ms of the last live frame
    // Row 6.1: each plain source's model on the last cooked frame, for settle's motion blur (as the GL path's mPrevModel).
    std::unordered_map<const void*, Mat4> prevModel, curModel;
    double motionAt = -1.0; // the transport time of curModel; a cook at a new time moves it to prevModel
@@ -416,10 +420,13 @@ bool Render3DNode::CookEngine(int frameId)
    if (!E.img || E.img->Width() != w || E.img->Height() != h)
    {
       E.img = E.dev->CreateSharedImage(w, h, rhi::Format::RGBA8);
-      if (!E.img || E.img->GlTexture() == 0)
+      E.img2 = E.dev->CreateSharedImage(w, h, rhi::Format::RGBA8);
+      E.imgShown = false;
+      if (!E.img || E.img->GlTexture() == 0 || !E.img2 || E.img2->GlTexture() == 0)
       {
          E.failed = true;
          E.img.reset();
+         E.img2.reset();
          return false;
       }
    }
@@ -944,10 +951,10 @@ bool Render3DNode::CookEngine(int frameId)
    // One live frame: native, or (row 8.4) at lw x lh with a Halton sub-pixel jitter, then upscaled into E.img.
    float vpBase[16];
    std::memcpy(vpBase, fr.viewProj, 64);
-   auto liveRender = [&](double* g) -> bool
+   auto liveRender = [&](double* g, rhi::SharedImage& dst) -> bool
    {
       if (!up || !E.imgLo)
-         return E.raster->Render(*E.img, fr, g);
+         return E.raster->Render(dst, fr, g);
       auto halton = [](unsigned i, unsigned base) { float f = 1.0f, r = 0.0f; while (i > 0) { f /= (float)base; r += f * (float)(i % base); i /= base; } return r; };
       const unsigned ji = (E.frame % 32u) + 1u;
       const float jx = halton(ji, 2) - 0.5f, jy = halton(ji, 3) - 0.5f; // pixels of the low-res picture
@@ -957,13 +964,13 @@ bool Render3DNode::CookEngine(int frameId)
       const bool ok = E.raster->Render(*E.imgLo, fr, g);
       std::memcpy(fr.viewProj, vpBase, 64);
       fr.keepDepth = false;
-      if (ok && E.raster->Upscale(*E.imgLo, *E.img, jx, jy, E.upReset))
+      if (ok && E.raster->Upscale(*E.imgLo, dst, jx, jy, E.upReset))
       {
          E.upReset = false;
          return true;
       }
       E.upReset = true;
-      return E.raster->Render(*E.img, fr, g); // no scaler on this device: native
+      return E.raster->Render(dst, fr, g); // no scaler on this device: native
    };
    // SPEED_PLAN S0.1: one line per scene build (geometry cook, mesh upload and BVH, frame build), so warm timing can
    // keep the build apart from the samples.
@@ -1040,7 +1047,7 @@ bool Render3DNode::CookEngine(int frameId)
       {
          double g = 0.0;
          const auto tpW = std::chrono::steady_clock::now();
-         if (!liveRender(sProf ? &g : nullptr))
+         if (!liveRender(sProf ? &g : nullptr, *E.img))
             return false;
          E.profWarmGpu += g;
          if (sProf) // S0.1: each warm-up is one live frame of a held view; frames 2.. are the warm frame rate
@@ -1063,13 +1070,40 @@ bool Render3DNode::CookEngine(int frameId)
       }
    }
    const auto tp2 = std::chrono::steady_clock::now();
+   rhi::SharedImage* shown = E.img.get(); // the picture GL takes this cook
    if (traced) E.upReset = true; // the path tracer wrote E.img itself
    if (!traced)
    {
       E.settled = 0;
-      if (!liveRender(nullptr))
-         return false;
+      // A frame that keeps depth writes its GPU time when the next call waits on it, so this outlives the call.
+      static double sLiveGpuMs = 0.0;
+      // C6: an interactive frame is committed without waiting and shown on the next cook, so this frame's GPU work
+      // overlaps the rest of the app frame and the next scene build. Export stays in step. INFINITE_ENGINE_SYNC=1
+      // waits every frame (A/B).
+      static const bool sSync = std::getenv("INFINITE_ENGINE_SYNC") != nullptr;
+      if (offline || sSync)
+      {
+         if (!liveRender(sProf ? &sLiveGpuMs : nullptr, *E.img))
+            return false;
+      }
+      else
+      {
+         fr.deferWait = true;
+         const bool ok = liveRender(sProf ? &sLiveGpuMs : nullptr, *E.img2);
+         fr.deferWait = false;
+         // The first frame after a resize has nothing older to show: it waits for itself.
+         if (!ok || (!E.imgShown && !E.raster->Finish()))
+            return false;
+         // img is now the frame just committed; img2 the one before (Render waited for it at its start), shown below.
+         std::swap(E.img, E.img2);
+         if (E.imgShown)
+            shown = E.img2.get();
+         E.imgShown = true;
+      }
+      E.profLiveGpu = sLiveGpuMs;
    }
+   else
+      E.imgShown = true; // the path tracer's picture in img is finished
    mLastGpuBytes = E.raster->GpuBytes();
    mLastTriangles = 0;
    mLastDrawCalls = fr.instances.size(); // one TLAS instance each (the raster's batching aside)
@@ -1082,8 +1116,8 @@ bool Render3DNode::CookEngine(int frameId)
    {
       const auto tp3 = std::chrono::steady_clock::now();
       auto ms = [](auto a, auto b) { return std::chrono::duration<double, std::milli>(b - a).count(); };
-      std::fprintf(stderr, "ENGINE_PROF warmGpu=%.1f meshes=%.2f (changed %d, %zu tris) build=%.2f render=%.2f inst=%zu env=%dx%d lod=%.0f bg=%d conn=%d gpuMB=%.0f\n",
-                   E.profWarmGpu, ms(tp0, tp1), changedMeshes, changedTris, ms(tp1, tp2), ms(tp2, tp3), fr.instances.size(), fr.envW, fr.envH,
+      std::fprintf(stderr, "ENGINE_PROF warmGpu=%.1f gpu=%.2f meshes=%.2f (changed %d, %zu tris) build=%.2f render=%.2f inst=%zu env=%dx%d lod=%.0f bg=%d conn=%d gpuMB=%.0f\n",
+                   E.profWarmGpu, E.profLiveGpu, ms(tp0, tp1), changedMeshes, changedTris, ms(tp1, tp2), ms(tp2, tp3), fr.instances.size(), fr.envW, fr.envH,
                    fr.envBaseLod, (int)fr.envBackground, (int)envInput.IsConnected(), (double)mLastGpuBytes / 1048576.0);
       E.profWarmGpu = 0.0;
    }
@@ -1092,7 +1126,7 @@ bool Render3DNode::CookEngine(int frameId)
    if (E.readFbo == 0)
       glGenFramebuffers(1, &E.readFbo);
    glBindFramebuffer(GL_READ_FRAMEBUFFER, E.readFbo);
-   glFramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_RECTANGLE, E.img->GlTexture(), 0);
+   glFramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_RECTANGLE, shown->GlTexture(), 0);
    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, mFbo);
    glBlitFramebuffer(0, 0, w, h, 0, 0, w, h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
    glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);

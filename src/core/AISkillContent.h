@@ -829,7 +829,7 @@ Do not edit between the markers; run the script. Use the `node` line exactly as 
 first, then the type name), then `--describe "<type>"` for parameters.
 
 <!-- generated:begin -->
-377 node types. `node <index> <category> <type>`; inputs are `slot name:kind`, outputs `label:kind`; `p` is the number of saved parameters; `bypass` marks single-input nodes that can be bypassed.
+405 node types. `node <index> <category> <type>`; inputs are `slot name:kind`, outputs `label:kind`; `p` is the number of saved parameters; `bypass` marks single-input nodes that can be bypassed.
 
 
 ### 3D
@@ -1033,34 +1033,60 @@ R"AISKILL(| `Icosphere` | texture:image | out:geometry | 52 | bypass |
 | `boxblur` | input:image | out:image | 4 | bypass |
 | `convolve` | input:image | out:image | 14 | bypass |
 | `crop` | input:image | out:image | 7 | bypass |
+| `crystallize` | input:image | out:image | 3 | bypass |
+| `diffuse` | input:image | out:image | 4 | bypass |
 | `diffuseglow` | input:image | out:image | 4 | bypass |
 | `displace` | input:image, input_2:image | out:image | 4 |  |
 | `edge outline` | input:image | out:image | 4 | bypass |
 | `edge sobel` | input:image | out:image | 3 | bypass |
 | `emboss` | input:image | out:image | 6 | bypass |
+| `extrude` | input:image | out:image | 5 | bypass |
+| `facet` | input:image | out:image | 2 | bypass |
+| `fibers` | input:image | out:image | 7 | bypass |
+| `field blur` | input:image | out:image | 8 | bypass |
+| `fragment` | input:image | out:image | 3 | bypass |
 | `gaussianblur` | input:image | out:image | 4 | bypass |
 | `glitch` | input:image | out:image | 7 | bypass |
 | `halftone` | input:image | out:image | 4 | bypass |
+| `hsb hsl` | input:image | out:image | 2 | bypass |
+| `iris blur` | input:image | out:image | 8 | bypass |
 | `kaleidoscope` | input:image | out:image | 6 | bypass |
+| `lens flare` | input:image | out:image | 6 | bypass |
 | `lensdistortion` | input:image | out:image | 4 | bypass |
+| `lighting effects` | input:image | out:image | 13 | bypass |
 | `liquify` | input:image | out:image | 5 | bypass |
+| `mezzotint` | input:image | out:image | 2 | bypass |
 | `mirror tile` | input:image | out:image | 2 | bypass |
 | `motionblur` | input:image | out:image | 4 | bypass |
 | `normal map` | input:image | out:image | 5 | bypass |
+| `oil paint` | input:image | out:image | 5 | bypass |
+| `path blur` | input:image | out:image | 5 | bypass |
 | `pinchpunch` | input:image | out:image | 6 | bypass |
 | `pixelate` | input:image | out:image | 2 | bypass |
+| `pointillize` | input:image | out:image | 4 | bypass |
 | `radialblur` | input:image | out:image | 5 | bypass |
+| `reduce noise` | input:image | out:image | 6 | bypass |
+| `relight` | input:image | out:image | 8 | bypass |
 | `ripple` | input:image | out:image | 7 | bypass |
+| `shape blur` | input:image | out:image | 4 | bypass |
+| `smart blur` | input:image | out:image | 5 | bypass |
+| `spin blur` | input:image | out:image | 7 | bypass |
 | `symmetry` | input:image | out:image | 5 | bypass |
+| `tiles` | input:image | out:image | 6 | bypass |
+| `tilt shift` | input:image | out:image | 7 | bypass |
+| `trace contour` | input:image | out:image | 3 | bypass |
 | `twirl` | input:image | out:image | 6 | bypass |
-| `unsharpmask` | input:image | out:image | 3 | bypass |
+| `unsharpmask` | input:image | out:image | 4 | bypass |
 | `vignette` | input:image | out:image | 6 | bypass |
+| `wind streaks` | input:image | out:image | 4 | bypass |
+| `zigzag` | input:image | out:image | 7 | bypass |
 
 ### Macros
 
 | Type | Inputs | Outputs | p | Notes |
 |---|---|---|---|---|
-| `Macro Bipolar Knob` | none | out:modulator | 3 | bypass |
+)AISKILL"
+R"AISKILL(| `Macro Bipolar Knob` | none | out:modulator | 3 | bypass |
 | `Macro Knob` | none | out:modulator | 3 | bypass |
 | `Macro NumBox` | none | out:modulator | 6 | bypass |
 | `Macro Radio Selector` | none | out:modulator | 4 | bypass |
@@ -1077,19 +1103,20 @@ R"AISKILL(| `Icosphere` | texture:image | out:geometry | 52 | bypass |
 | `Audio Analyze` | audio:audio | level:modulator, low:modulator, mid:modulator, high:modulator, onset:modulator, b1:modulator, b2:modulator, b3:modulator, b4:modulator, b5:modulator, b6:modulator, b7:modulator, b8:modulator | 4 | bypass |
 | `Audio File` | none | out:audio | 9 | bypass |
 | `Audio to CV` | audio:audio | out:modulator | 6 | bypass |
+| `Brain Source` | none | presence:modulator, arousal:modulator, valence:modulator, entropy:modulator, coherence:modulator, density:modulator, smoothness:modulator, motion:modulator, space:modulator, tension:modulator, drift:modulator, surge:modulator, stillness:modulator, delta:modulator, theta:modulator, alpha:modulator, beta:modulator, gamma:modulator, blink:modulator, gaze L/R:modulator, brow:modulator, jaw L:modulator, jaw R:modulator, heart:modulator, image:image, audio:audio | 12 | bypass |
 | `CV Recorder` | in:modulator | out:modulator | 6 | bypass |
 | `CV to Pitch` | in:modulator | out:modulator | 7 | bypass |
 | `Compare` | input:modulator, input_2:modulator | out:modulator | 4 |  |
 | `Constant` | none | out:modulator | 1 | bypass |
 | `Envelope` | in:modulator | out:modulator | 13 | bypass |
-)AISKILL"
-R"AISKILL(| `Face Track` | input:image | present:modulator, head x:modulator, head y:modulator, yaw:modulator, pitch:modulator, roll:modulator, eye L:modulator, eye R:modulator, brows:modulator, mouth:modulator, smile:modulator, gaze x:modulator, gaze y:modulator | 3 | bypass |
+| `Face Track` | input:image | present:modulator, head x:modulator, head y:modulator, yaw:modulator, pitch:modulator, roll:modulator, eye L:modulator, eye R:modulator, brows:modulator, mouth:modulator, smile:modulator, gaze x:modulator, gaze y:modulator | 3 | bypass |
 | `Field Modulator` | none | value:modulator | 14 | bypass |
 | `Geometry Table` | geo:geometry | cx:modulator, cy:modulator, cz:modulator, spread:modulator, x1:modulator, y1:modulator, z1:modulator, x2:modulator, y2:modulator, z2:modulator, x3:modulator, y3:modulator, z3:modulator, x4:modulator, y4:modulator, z4:modulator | 10 | bypass |
 | `Hand Track` | input:image | present:modulator, palm x:modulator, palm y:modulator, index x:modulator, index y:modulator, thumb x:modulator, thumb y:modulator, pinch:modulator, open:modulator, roll:modulator, size:modulator, fist:modulator, point:modulator, peace:modulator, thumbs up:modulator, ok:modulator, rock:modulator | 3 | bypass |
 | `Image Analyze` | input:image | result:modulator, bright:modulator, contrast:modulator, red:modulator, green:modulator, blue:modulator, sat:modulator, hue:modulator, motion:modulator, cx:modulator, cy:modulator | 14 | bypass |
 | `Invert` | in:modulator | out:modulator | 3 | bypass |
 | `LFO` | trig:modulator | out:modulator | 11 | bypass |
+| `Logic Gate` | in_a:modulator, in_b:modulator, presence:modulator | out:modulator | 10 |  |
 | `MIDI CC` | none | out:modulator | 7 | hardware: refused headless, bypass |
 | `MIDI Trigger` | none | out:modulator | 6 | hardware: refused headless, bypass |
 | `MSEG` | trig:modulator | out:modulator | 21 | bypass |
@@ -1144,6 +1171,7 @@ R"AISKILL(| `Face Track` | input:image | present:modulator, head x:modulator, he
 
 | Type | Inputs | Outputs | p | Notes |
 |---|---|---|---|---|
+| `Brain Sculpt` | brain:modulator | out:predictor | 4 | bypass |
 | `Drift` | none | out:predictor | 20 | bypass |
 | `Moves` | none | out:predictor | 6 | bypass |
 | `Predictive Coloring` | input:image | out:image | 7 | bypass |
@@ -1255,7 +1283,8 @@ R"AISKILL(| `Face Track` | input:image | present:modulator, head x:modulator, he
 | `Audio In` | none | out:audio | 5 | hardware: refused headless, bypass |
 | `Audio Meter` | audio:audio | out:audio | 0 | bypass |
 | `Audio Out` | audio:audio | out:image | 3 | bypass |
-| `Blend Audio` | a:audio, b:audio | out:audio | 1 |  |
+)AISKILL"
+R"AISKILL(| `Blend Audio` | a:audio, b:audio | out:audio | 1 |  |
 | `Field Graph` | none | out:image | 7 | bypass |
 | `Gain` | audio:audio | out:audio | 1 | bypass |
 | `MIDI Out` | notes:note | out:image | 16 | bypass |

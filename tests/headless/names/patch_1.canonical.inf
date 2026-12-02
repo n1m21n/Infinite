@@ -649,25 +649,25 @@ cable 41 0 39 0
 geo 17 0 19 0
 geo 18 0 17 0
 geo 19 0 16 0
-aud 3 0 34
-aud 4 0 3
-aud 5 0 4
-aud 6 0 34
-aud 7 0 6
-aud 8 0 7
-aud 9 0 5
-aud 9 1 8
-aud 12 0 9
-aud 13 0 24
-aud 14 0 13
-aud 14 1 9
-aud 15 0 35
-aud 17 1 14
-aud 24 0 12
-aud 24 1 23
-aud 34 0 33
-aud 34 1 2
-aud 35 0 14
+aud 3 0 34 0
+aud 4 0 3 0
+aud 5 0 4 0
+aud 6 0 34 0
+aud 7 0 6 0
+aud 8 0 7 0
+aud 9 0 5 0
+aud 9 1 8 0
+aud 12 0 9 0
+aud 13 0 24 0
+aud 14 0 13 0
+aud 14 1 9 0
+aud 15 0 35 0
+aud 17 1 14 0
+aud 24 0 12 0
+aud 24 1 23 0
+aud 34 0 33 0
+aud 34 1 2 0
+aud 35 0 14 0
 note 2 0 1 0
 mod 2 2 10 1 0 1 0.514999986
 mod 2 4 10 1 0 1 25
