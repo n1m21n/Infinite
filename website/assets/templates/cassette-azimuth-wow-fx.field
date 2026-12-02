@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Cassette Azimuth Wow FX",
+    "author": "Infinite",
+    "description": "Analog cassette-deck azimuth phase dispersion with dual-capstan wow and flutter modulation, oxide saturation, and warm head-bump.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Cassette Azimuth Wow FX (Field Effect)\nparam float wowHz = 0.65 [0.1, 2.5];\nparam float flutterHz = 6.4 [2.0, 14.0];\nparam float skew = 0.55 [0.0, 1.0];\nparam float oxide = 1.45 [0.8, 3.0];\n\nstate float pWow = 0; state float pFlut = 0;\nstate float ap1 = 0; state float ap2 = 0;\nstate float lp = 0; state float bump = 0;\n\npWow = (pWow + wowHz / sr) % 1.0;\npFlut = (pFlut + flutterHz / sr) % 1.0;\n\nmod = 0.7 * sin(6.2831853 * pWow) + 0.3 * sin(6.2831853 * pFlut);\nk = clamp(0.38 + 0.42 * skew * mod, -0.88, 0.88);\n\nsat = (in * oxide) / (1.0 + abs(in * oxide * 0.7));\ny1 = -k * sat + ap1; ap1 = sat + k * y1;\ny2 = -k * y1 + ap2; ap2 = y1 + k * y2;\n\n# Head-bump low-shelf & high-frequency oxide rolloff\nbump = bump + 0.015 * (y2 - bump);\nlp = lp + 0.28 * ((y2 + bump * 0.22) - lp);\nout = clamp(lp * 0.72, -0.90, 0.90);\n",
+    "params": {
+      "wowHz": 0.65,
+      "flutterHz": 6.4,
+      "skew": 0.55,
+      "oxide": 1.45
+    }
+  }
+}

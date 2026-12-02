@@ -4620,6 +4620,36 @@
       "refs": [
         "Circular membrane J_m(kr) standing-wave nodal interference contours"
       ]
+    },
+    {
+      "id": "yosegi_zaiku_marquetry",
+      "taxonomy": "new",
+      "name": "Yosegi-zaiku Hakone Wood Marquetry",
+      "palette": [
+        "#2A1A10",
+        "#7D4A28",
+        "#D7B46A",
+        "#F2E5C6"
+      ],
+      "sources": [
+        "Sketch",
+        "Polygon"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "bloom"
+      ],
+      "motion": 0.25,
+      "pairs": [
+        "serge_wave_multiplier"
+      ],
+      "refs": [
+        "Hakone Yosegi-zaiku geometric wood marquetry (Asanoha, Ichimatsu, Seigaiha)"
+      ]
     }
   ]
 }

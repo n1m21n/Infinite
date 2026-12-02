@@ -1,0 +1,68 @@
+infinite-patch 1
+# Serge Wave Multiplier Synth
+node 1 Notes Note Sequencer
+  id notes
+  pos 0 1024
+  f rateBeats 0.5
+  i steps 16
+  i note0 48
+  i note1 51
+  i note2 55
+  i note3 58
+  i note4 60
+  i note5 58
+  i note6 55
+  i note7 51
+  i note8 48
+  i note9 55
+  i note10 58
+  i note11 63
+  i note12 58
+  i note13 55
+  i note14 51
+  i note15 48
+  b en0 1
+  b en1 1
+  b en2 1
+  b en3 1
+  b en4 1
+  b en5 1
+  b en6 1
+  b en7 1
+  b en8 1
+  b en9 1
+  b en10 1
+  b en11 1
+  b en12 1
+  b en13 1
+  b en14 1
+  b en15 1
+end
+node 2 Audio Field Synth
+  id synth
+  pos 360 1024
+  s code # Serge Wave Multiplier Synth (Field Synth)\nparam float foldGain = 3.4 [1.0, 7.5];\nparam float evenBias = 0.42 [0.0, 1.0];\nparam float sweepHz = 0.35 [0.05, 3.0];\nparam float warmth = 1.35 [0.8, 2.5];\n\nstate float p1 = 0; state float pSub = 0; state float lfo = 0;\nstate float env = 0; state float lp = 0;\n\nf0 = clamp(freq, 45.0, 2200.0);\np1 = (p1 + f0 / sr) % 1.0;\npSub = (pSub + (f0 * 0.5) / sr) % 1.0;\nlfo = (lfo + sweepHz / sr) % 1.0;\n\nenv = if(gate > 0.5, env + (1.0 - env) * 0.008, env * 0.9988);\nmod = 0.65 + 0.35 * sin(6.2831853 * lfo);\n\ncore = sin(6.2831853 * p1);\nsub = sin(6.2831853 * pSub) * 0.28;\n\n# Middle section: odd-harmonic wavefolder\ndrive = core * foldGain * mod;\noddFold = sin(drive * 1.5707963);\n\n# Bottom section: cascaded full-wave rectification for even harmonics\nrect = abs(core + evenBias * 0.35) - 0.35;\nevenFold = sin(rect * 3.1415926 * (1.0 + evenBias));\n\nmixSig = (oddFold * 0.58 + evenFold * 0.32 + sub) * env * warmth;\nlp = lp + 0.35 * (mixSig - lp);\nout = (lp / (1.0 + abs(lp * 0.85))) * 0.72;\n
+end
+node 3 Utility Audio Out
+  id speakers
+  pos 760 1024
+end
+node 4 Source Shape
+  id pic
+  pos 0 162
+  c fillColor 0.24 0.30 0.36
+  f size 0.24
+end
+node 5 Utility Output
+  id out
+  pos 460 0
+end
+node 6 Compositing Comment
+  pos 0 722
+  s text Serge Wave Multiplier Synth. West-Coast Serge VCM-inspired nonlinear oscillator combining a pure sine core, odd/even harmonic wavefolding, full-wave rectification, and slow LFO timbre sweep.
+  f width 340
+  f height 120
+end
+note synth 0 notes
+aud speakers 0 synth
+cable out 0 pic

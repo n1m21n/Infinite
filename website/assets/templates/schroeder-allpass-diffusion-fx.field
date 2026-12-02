@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Schroeder Allpass Diffusion FX",
+    "author": "Infinite",
+    "description": "Four-stage cascaded allpass dispersion network with damped high-frequency air absorption and shimmering feedback tail.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Schroeder Allpass Diffusion FX (Field Effect)\nparam float diffusion = 0.68 [0.15, 0.90];\nparam float feedback = 0.54 [0.0, 0.85];\nparam float airHz = 3200.0 [600.0, 8000.0];\nparam float mix = 0.58 [0.0, 1.0];\n\nstate float a1 = 0; state float a2 = 0; state float a3 = 0; state float a4 = 0;\nstate float fb = 0; state float lp = 0; state float hp = 0;\n\nsrc = in + fb * feedback;\ng1 = clamp(diffusion * 0.82, -0.88, 0.88);\ng2 = clamp(diffusion * 0.94, -0.88, 0.88);\ng3 = clamp(diffusion * 0.76, -0.88, 0.88);\ng4 = clamp(diffusion * 0.89, -0.88, 0.88);\n\ny1 = -g1 * src + a1; a1 = src + g1 * y1;\ny2 = -g2 * y1 + a2; a2 = y1 + g2 * y2;\ny3 = -g3 * y2 + a3; a3 = y2 + g3 * y3;\ny4 = -g4 * y3 + a4; a4 = y3 + g4 * y4;\n\ngAir = clamp(6.2831853 * airHz / sr, 0.02, 0.85);\nlp = lp + gAir * (y4 - lp);\nhp = hp + 0.006 * (lp - hp);\ntail = lp - hp;\nfb = tail / (1.0 + abs(tail * 0.8));\n\nout = clamp((in * (1.0 - mix * 0.45) + fb * mix) * 0.78, -0.90, 0.90);\n",
+    "params": {
+      "diffusion": 0.68,
+      "feedback": 0.54,
+      "airHz": 3200.0,
+      "mix": 0.58
+    }
+  }
+}

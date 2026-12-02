@@ -8289,6 +8289,71 @@
       "groove": 0.6,
       "fill": 0.3,
       "gain": -8.0
+    },
+    {
+      "id": "serge_wave_multiplier",
+      "family": "experimental",
+      "bpm": [
+        108,
+        122
+      ],
+      "swing": 0.02,
+      "scale": [
+        1,
+        4,
+        5
+      ],
+      "drums": {
+        "kick": "",
+        "snare": "",
+        "chat": "",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0..2..4..5..7..4",
+      "fx": [
+        "Field Effect"
+      ],
+      "synth": [
+        "Field Synth"
+      ],
+      "ban": [
+        "Bitcrush"
+      ],
+      "glitch": 0.0,
+      "mod": 0.55,
+      "refs": [
+        "Serge VCM wave multiplier odd/even harmonic folding & nonlinear rectification"
+      ],
+      "sidechain": false,
+      "chords": {
+        "size": [
+          3
+        ],
+        "beats": 4.0,
+        "strum": 12,
+        "human": 4
+      },
+      "notefx": [
+        "Humanizer"
+      ],
+      "motif": {
+        "synth": [
+          "Field Synth"
+        ],
+        "density": 0.45,
+        "octave": 3,
+        "gate": 60,
+        "gain": -7.5,
+        "rate": 0.5,
+        "range": 7
+      },
+      "groove": 0.45,
+      "fill": 0.2,
+      "gain": -8.0
     }
   ]
 }

@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Serge Wave Multiplier Synth",
+    "author": "Infinite",
+    "description": "West-Coast Serge VCM-inspired nonlinear oscillator combining a pure sine core, odd/even harmonic wavefolding, full-wave rectification, and slow LFO timbre sweep.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Serge Wave Multiplier Synth (Field Synth)\nparam float foldGain = 3.4 [1.0, 7.5];\nparam float evenBias = 0.42 [0.0, 1.0];\nparam float sweepHz = 0.35 [0.05, 3.0];\nparam float warmth = 1.35 [0.8, 2.5];\n\nstate float p1 = 0; state float pSub = 0; state float lfo = 0;\nstate float env = 0; state float lp = 0;\n\nf0 = clamp(freq, 45.0, 2200.0);\np1 = (p1 + f0 / sr) % 1.0;\npSub = (pSub + (f0 * 0.5) / sr) % 1.0;\nlfo = (lfo + sweepHz / sr) % 1.0;\n\nenv = if(gate > 0.5, env + (1.0 - env) * 0.008, env * 0.9988);\nmod = 0.65 + 0.35 * sin(6.2831853 * lfo);\n\ncore = sin(6.2831853 * p1);\nsub = sin(6.2831853 * pSub) * 0.28;\n\n# Middle section: odd-harmonic wavefolder\ndrive = core * foldGain * mod;\noddFold = sin(drive * 1.5707963);\n\n# Bottom section: cascaded full-wave rectification for even harmonics\nrect = abs(core + evenBias * 0.35) - 0.35;\nevenFold = sin(rect * 3.1415926 * (1.0 + evenBias));\n\nmixSig = (oddFold * 0.58 + evenFold * 0.32 + sub) * env * warmth;\nlp = lp + 0.35 * (mixSig - lp);\nout = (lp / (1.0 + abs(lp * 0.85))) * 0.72;\n",
+    "params": {
+      "foldGain": 3.4,
+      "evenBias": 0.42,
+      "sweepHz": 0.35,
+      "warmth": 1.35
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Belousov Turing Morphogenesis",
+    "author": "Infinite",
+    "description": "Multi-scale reaction-diffusion chemical wave interference lobes with crisp indigo and ochre contour fronts.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Belousov Turing Morphogenesis (Field Pixel)\nparam float scale = 7.5 [3.0, 14.0];\nparam float contrast = 5.5 [2.0, 12.0];\nparam float speed = 0.45 [0.05, 1.5];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5) * scale;\nph = t * speed;\n\nw1 = sin(p.x * 1.3 + cos(p.y * 1.1 + ph));\nw2 = cos(p.y * 1.5 - sin(p.x * 1.2 - ph * 0.8));\nw3 = sin((p.x + p.y) * 0.95 + ph * 0.6);\nw4 = cos((p.x - p.y) * 1.15 - ph * 0.5);\n\nfield = (w1 + w2 + 0.7 * w3 + 0.6 * w4) * 0.32;\nfront = exp(-abs(field) * contrast);\nlobe = smoothstep(-0.25, 0.35, field);\n\nindigo = vec3(0.059, 0.110, 0.243);\ncobalt = vec3(0.145, 0.310, 0.569);\nochre = vec3(0.878, 0.647, 0.243);\nivory = vec3(0.953, 0.922, 0.847);\n\nrgb = mix(indigo, cobalt, lobe);\nrgb = mix(rgb, ochre, front * 0.82);\nrgb = mix(rgb, ivory, pow(front, 2.4) * 0.9);\nvig = 1.0 - 0.28 * dot(uv - 0.5, uv - 0.5);\ncol = clamp(rgb * vig, 0.0, 1.0);\n",
+    "params": {
+      "scale": 7.5,
+      "contrast": 5.5,
+      "speed": 0.45
+    }
+  }
+}

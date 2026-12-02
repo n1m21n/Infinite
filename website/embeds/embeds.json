@@ -945,6 +945,16 @@
       "slug": "bessel-drumhead-interference",
       "title": "Bessel Drumhead Interference",
       "description": "Audio-reactive Bessel drumhead nodal eigenmode interference shader."
+    },
+    {
+      "slug": "liesegang-sandstone-rings",
+      "title": "Liesegang Sandstone Rings",
+      "description": "Audio-reactive Liesegang sandstone precipitation bands shader."
+    },
+    {
+      "slug": "belousov-turing-morphogenesis",
+      "title": "Belousov Turing Morphogenesis",
+      "description": "Audio-reactive Belousov-Turing chemical wave morphogenesis shader."
     }
   ]
 }
