@@ -422,13 +422,6 @@ namespace
       WhyOff(can, why);
       return hit && can;
    }
-   // A paint layer with no pixel on it (a new one): nothing to select, match, mask or read.
-   bool LayerBlank(Scene2DNode* doc, int id)
-   {
-      const Layer* l = doc->FindLayer(id);
-      float r[4];
-      return l != nullptr && l->kind == Kind::Paint && !ContentRect(doc, *l, r);
-   }
    int sPasteCount = 0;                     // each paste of the same copy steps further from the original
    float sZoomVel = 0.0f;                   // smoothed wheel zoom: log-zoom still to apply
    ImVec2 sZoomAt(0, 0);
