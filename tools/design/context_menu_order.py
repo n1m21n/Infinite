@@ -286,6 +286,7 @@ def exclusive(a, b):
             return x.chain == y.chain
     return False
 
+PLUGIN_GUARD = re.compile(r"!\s*Platform::PluginModeActive\(\)\s*&&")
 OWN_IF = re.compile(r"(?:else\s+)?if\s*\(\s*!?\s*$")
 def hidden_item(m, b, stop, chains, at):
     """True when the row is left out on some condition instead of greyed: it sits under a lone `if` (no else, so
@@ -301,6 +302,10 @@ def hidden_item(m, b, stop, chains, at):
         p = p.parent
     k = max(m.rfind(";", 0, at), m.rfind("{", 0, at), m.rfind("}", 0, at))
     lead = OWN_IF.sub("", m[k + 1:at].strip()).strip()
+    # Left out inside a DAW is allowed: the whole app is in plugin mode, not this click, and
+    # tools/plugin/plugin_mode_audit.py requires deferred items to be hidden there.
+    lead = PLUGIN_GUARD.sub("", lead).strip()
+    lead = OWN_IF.sub("", lead).strip()
     return bool(re.search(r"\bif\b|&&|\|\||\?", lead))
 
 def collect(src, m, blocks, region_start, region_end, region_block):
