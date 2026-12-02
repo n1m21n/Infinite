@@ -830,7 +830,14 @@ namespace
          "uniform sampler2D uAcc;\n"
          "uniform int uLinear;\n")
          + GLUtil::kSrgbGlsl +
-         "void main() { fragColor = texture(uAcc, vUv); }\n";
+         // Output on the canvas's own pixel grid (export, layer read-back, the comp itself) takes each texel as it is:
+         // a filtered read there is exact only in exact maths, and Mesa's 1/256 filter weights let a neighbour bleed
+         // in (Linux CI: a red texel exported as 255,0,1). A smaller output (thumbnails) still filters.
+         "void main() {\n"
+         "   vec2 ts = vec2(textureSize(uAcc, 0));\n"
+         "   vec2 d = abs(vUv * ts - gl_FragCoord.xy);\n"
+         "   fragColor = (d.x < 0.25 && d.y < 0.25) ? texelFetch(uAcc, ivec2(gl_FragCoord.xy), 0) : texture(uAcc, vUv);\n"
+         "}\n";
       return src;
    }
 
