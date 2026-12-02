@@ -220,6 +220,19 @@ Two infrastructure bugs fixed before measuring: `mlx_lm 0.29.1` omitted Qwen's `
 - **Why it fails:** Syntax is largely learned (sound 8/8 compiled, `1.5b/visual` 8/8 compiled, 3d 8/8 compiled), but semantics are not — visual renders black/monochrome/wrong-hue/static frames, sound clips or misses target loudness, and graph (`inf` + `propose`) fails because the adapters were trained before C2 verbs and copy C4 worked examples verbatim (`star`, `gaussianblur`, `fill(0.1, 0.3, 1)`).
 - **Verdict:** H2 kill criterion triggered (gap 53.8 pp > 20 pp). Row **3.4 stays held** until Block 4 (Colab v3 training on `bench_v3`-style briefs with C2 verbs and oracle-checked semantics).
 
+### Block 4 v3 training & 1.5B A/B (2026-12-02, bench_v3 dev 39 & held-out test 81)
+
+Generated `field_coder_data_v3.tar.gz` (`tools/field-coder/dataset_v3_gen.py`): 3,425 verified SFT pairs (1,283 C2-native `propose` pairs verified via `Infinite --edit` with `include_example=False`, plus 2,142 perceptual code/`inf` pairs) and 3,315 DPO preference pairs, decontaminated against `bench_v1`, `dev_v1`, and all 120 `bench_v3` tasks. Also wired generic engine health warnings (`W_BLACK_FRAME`, `W_CLIPPING`, `W_SILENT`) into the repair pass (`engine.py`, `oracles.py`).
+
+| Arm (`FC-Exec-fast`, honest grading) | Split | Pass@1 | Compiled | Median | Breakdown (sound / visual / 3d / graph) |
+|---|---|---|---|---|---|
+| Haiku 5.5 + C4 context (reference) | dev (39) | **30 / 39 (76.9 %)** | 87.2 % | 8.70 s | 8/8 · 7/8 · 7/8 · 8/15 |
+| Local 1.5B v2 (+ C4 context) | dev (39) | 9 / 39 (23.1 %) | 51.3 % | 5.85 s | 5/8 · 0/8 · 4/8 · 0/15 |
+| **Local 1.5B v3 (+ C4 context + health warnings)** | **dev (39)** | **17 / 39 (43.6 %)** | **69.2 %** | **4.93 s** | 5/8 · 2/8 · 2/8 · **8/15** |
+| **Local 1.5B v3 (+ C4 context + health warnings)** | **test (81)** | **17 / 81 (21.0 %)** | **66.7 %** | **5.38 s** | 5/17 · 1/17 · 2/17 · 9/30 |
+
+- **Result:** 1.5B v3 nearly doubled dev pass@1 (+20.5 pp, cutting gap to Haiku from 53.8 pp to 33.3 pp) and **matched Haiku on `graph` (8/15 = 53.3%)**. Remaining gap is semantic brief adherence on visual/3D/sound (compiled cleanly at 66.7% on test, but 1.5B misses fine-grained hue/motion/coverage targets). `Qwen2.5-Coder-3B-Instruct` (`--use-4bit`) is training on Colab to close the remaining semantic gap.
+
 ## 11. Critique
 
 - **Speed bars may still miss.** Decoding 120 tokens at 80 tok/s is 1.5 s, and a check through a resident process is probably 0.3-1 s, so ≤ 4 s median is reachable; p90 ≤ 6 s depends on 3D renders and repairs and is the risky bar.
