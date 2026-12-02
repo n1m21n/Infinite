@@ -5946,6 +5946,8 @@ extern PendingAutoLayout gPendingAutoLayout;
 void RunAutoLayoutTick();
 
 int ParamIndexOfKeyOnNode(const GraphNode& gn, const std::string& key);
+// Every key `mod` / `expr` can drive on a node type, known once the type's controls have been seen (empty before).
+std::vector<std::string> ModulatableKeysOfType(const std::string& typeName);
 
 bool CanResetParam(int nodeIndex, int paramIndex);
 bool ResetParamToDefault(int nodeIndex, int paramIndex, bool pushUndo = true);

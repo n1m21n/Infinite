@@ -72,6 +72,7 @@ namespace Headless
       Mode mode = Mode::None;
       std::string patch;
       std::string calls;         // --edit: the JSON file of calls
+      std::string cwd;           // the caller's working directory (Cocoa moves a bundled app, so relative paths are pinned to this)
       std::string out;           // file for --render, file or directory for --frame, .json for --audio-summary
       std::string wavPath;       // --audio-summary --wav: the measured samples, as a file
       std::string batch;         // --audio-summary / --frame --batch: more jobs, one "patch\tout[\tout.wav]" per line

@@ -1008,8 +1008,14 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
          }
          // Cocoa chdir's a bundled app into Contents/Resources at glfwInit, so
          // every path the caller typed has to be pinned to their cwd first.
+         {
+            std::error_code cwdEc;
+            gHeadlessJob.cwd = std::filesystem::current_path(cwdEc).string();
+         }
          for (std::string* path : { &gHeadlessJob.patch, &gHeadlessJob.out, &gHeadlessJob.jsonPath,
-                                    &gHeadlessJob.wavPath, &gHeadlessJob.contactSheet })
+                                    &gHeadlessJob.wavPath, &gHeadlessJob.contactSheet, &gHeadlessJob.calls,
+                                    &gHeadlessJob.batch, &gHeadlessJob.notes, &gHeadlessJob.noteMap,
+                                    &gHeadlessJob.stemsDir, &gHeadlessJob.geometry })
          {
             if (path->empty())
                continue;

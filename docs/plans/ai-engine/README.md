@@ -8,7 +8,7 @@ Branch `feature/ai-engine`. Rule: measure first, keep a change only if the C1 sc
 | C2 | One verb set (look, place, light, camera, check, undo) for 2D, 3D and Field | Same verbs work in all three | coded 2026-11-30, syntax-checked; built and self-tested at plan end |
 | C3 | Headless engine: open, play, edit, render with no window, same ops as C2 | Benchmark runs fully headless in CI | coded 2026-11-30, syntax-checked; CI step proven on the first push |
 | C4 | Smarter small tasks: node map, live state, one-shot examples per family | Score goes up; revert if not | kept 2026-11-30: Haiku 20 -> 30 / 39 on the same harness |
-| C5 | Swarm (new feature) | Owner approves the design first; kept only if it beats one agent on complex tasks | needs approval |
+| C5 | Swarm (new feature) | Owner approves the design first; kept only if it beats one agent on complex tasks | approved 2026-12-02; `tools/ai-engine/c5_swarm.py` built, `C5_SWARM_SELFTEST OK`, `c5_av_02` multi-domain A/V merge passes headless `--edit` + `--frame` + `--audio-summary` |
 | C6 | 3D parity: settle the 1085 open rows (3D View, lighting, render, layout); real-time engine milestone 1 | Probe shows 0 unresolved rows; milestone passes on the 8 GB M2 | parity 0 unresolved 2026-11-30; milestone 1 R1 and R3 pass on B4 2026-11-30 (`32d951ba`, `81e9fe5b`) |
 
 ## C1 benchmark

@@ -1008,7 +1008,16 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
          if (col.size() == 1 && col[0] == "quit")
             sServeQuit = true;
          else if (col.size() >= 2 && !col[0].empty() && !col[1].empty())
-            sBatch.push_back({ col[0], col[1], col.size() > 2 ? col[2] : std::string() });
+         {
+            // Relative paths in the list mean the caller's cwd, not the bundle Cocoa moved us into.
+            auto pin = [&](const std::string& p)
+            {
+               if (p.empty() || gHeadlessJob.cwd.empty() || std::filesystem::path(p).is_absolute())
+                  return p;
+               return (std::filesystem::path(gHeadlessJob.cwd) / p).lexically_normal().string() + (p.back() == '/' ? "/" : "");
+            };
+            sBatch.push_back({ pin(col[0]), pin(col[1]), pin(col.size() > 2 ? col[2] : std::string()) });
+         }
       }
       return true;
    };
@@ -1136,10 +1145,12 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
                {
                   if (!c.is_object())
                      continue;
-                  const std::string m = c.value("method", std::string());
+                  // Wrong-typed fields are the batch's to refuse (E_EDIT); here they just add nothing to probe.
+                  auto text = [](const nlohmann::json& o, const char* k) { return o.contains(k) && o[k].is_string() ? o[k].get<std::string>() : std::string(); };
+                  const std::string m = text(c, "method");
                   const auto& p = c.contains("params") && c["params"].is_object() ? c["params"] : nlohmann::json::object();
                   if (m == "add" || m == "create_node")
-                     addLoose(p.value("type", p.value("typeName", std::string())));
+                     addLoose(text(p, "type").empty() ? text(p, "typeName") : text(p, "type"));
                   else if (m == "camera")
                      types.insert("Camera");
                   else if (m == "light")
@@ -1573,13 +1584,23 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
             return fail("E_EDIT", "the calls must be a JSON array of {method, params}", -1);
          nlohmann::json result;
          std::string error;
-         if (!HandleRpcCommand("batch", { { "calls", calls } }, result, error))
-            return fail("E_EDIT", error, -1);
-         nlohmann::json checked;
-         std::string checkError;
-         if (HandleRpcCommand("check", nlohmann::json::object(), checked, checkError))
-            sStatus.extraJson.push_back("\"check\":" + checked.dump());
-         sStatus.extraJson.push_back("\"results\":" + (result.contains("results") ? result["results"] : result).dump());
+         // A call with a wrongly typed field must come back as E_EDIT, not abort the process (edit_fuzz.py).
+         try
+         {
+            if (!HandleRpcCommand("batch", { { "calls", calls } }, result, error))
+               return fail("E_EDIT", error, -1);
+            nlohmann::json checked;
+            std::string checkError;
+            // Text a call echoed back may not be valid UTF-8; replace it instead of throwing.
+            auto dumpSafe = [](const nlohmann::json& j) { return j.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace); };
+            if (HandleRpcCommand("check", nlohmann::json::object(), checked, checkError))
+               sStatus.extraJson.push_back("\"check\":" + dumpSafe(checked));
+            sStatus.extraJson.push_back("\"results\":" + dumpSafe(result.contains("results") ? result["results"] : result));
+         }
+         catch (const std::exception& e)
+         {
+            return fail("E_EDIT", std::string("a call has a value of the wrong type: ") + e.what(), -1);
+         }
          std::string text;
          if (!Patch::WriteText(BuildPatchData(), text))
             return fail("E_EDIT", "can't write the edited patch", -1);
@@ -1588,7 +1609,13 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
          if (!out)
             return fail("E_WRITE", "can't write " + job.out, -1);
          sStatus.files.push_back(job.out);
-         sStatus.warnings = gHeadlessPreWarnings;
+         {
+            // The warnings that matter are the edited patch's, not the ones the file had before the calls
+            // (an Output the edit just wired would otherwise still be reported as empty).
+            std::vector<Headless::Issue> editErrors, editWarnings;
+            PatchSchema::Validate(BuildPatchData(), MakeSchemaEnv(false), editErrors, editWarnings);
+            sStatus.warnings = editWarnings;
+         }
          sStatus.ok = true;
          sPhase = Phase::Done;
          HeadlessFinish(window, sStatus, sWall);
