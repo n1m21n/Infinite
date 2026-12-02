@@ -1,0 +1,106 @@
+name: Agent bench
+
+# The agent path on a Linux runner: build once, then the task benchmark (everyday 2D/3D/audio jobs
+# driven through --edit), the headless smoke script and the malformed-call fuzzer. Nothing here
+# runs on the owner's Mac. Branch pushes under feature/agent-* and manual dispatch only.
+
+on:
+  workflow_dispatch:
+    inputs:
+      fuzz_cases:
+        description: "Cases per fuzz run"
+        default: "150"
+  push:
+    branches: ["feature/agent-**"]
+    paths:
+      - ".github/workflows/agent-bench.yml"
+      - "tools/ai-engine/**"
+      - "scripts/headless_smoke.sh"
+      - "src/app/graph/**"
+      - "src/app/selftest/Headless.cpp"
+      - "src/app/Startup.cpp"
+      - "src/core/Patch*"
+      - "src/core/Headless*"
+
+concurrency:
+  group: agent-bench-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bench:
+    name: Build and bench (Linux, clang)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install dependencies
+        run: sudo tools/linux/deps-apt.sh
+
+      - name: Setup ccache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: agent-bench-${{ github.ref }}
+          restore-keys: |
+            agent-bench-
+            linux-clang-
+
+      - name: Build
+        run: |
+          export CC_FAMILY=clang
+          tools/linux/build.sh
+
+      - name: Task benchmark
+        if: always()
+        env:
+          INFINITE_NO_UPDATE_CHECK: "1"
+        run: |
+          mkdir -p build
+          set +e
+          xvfb-run -a -s "-screen 0 1280x720x24" python3 tools/ai-engine/task_bench.py \
+            --bin "$PWD/build-linux/Infinite" --json build/task-bench.json | tee build/task-bench.txt
+          rc=${PIPESTATUS[0]}
+          {
+            echo '### Agent task benchmark'
+            echo '```'
+            grep -E '^(PASS|FAIL|#)' build/task-bench.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $rc
+
+      - name: Headless smoke
+        if: always()
+        env:
+          INFINITE_NO_UPDATE_CHECK: "1"
+        run: |
+          xvfb-run -a -s "-screen 0 1280x720x24" bash scripts/headless_smoke.sh "$PWD/build-linux/Infinite" 2>&1 | tee build/smoke.log
+          ! grep -E '^\[(fail|FAIL)' build/smoke.log
+
+      - name: Malformed-call fuzz
+        if: always()
+        env:
+          INFINITE_NO_UPDATE_CHECK: "1"
+        run: |
+          set +e
+          for seed in 31 32; do
+            xvfb-run -a -s "-screen 0 1280x720x24" python3 tools/ai-engine/edit_fuzz.py \
+              --bin "$PWD/build-linux/Infinite" --n "${{ inputs.fuzz_cases || '150' }}" --seed $seed --rpc \
+              --out build/edit-fuzz-$seed | grep -v UNSUPPORTED | tee -a build/fuzz.txt
+          done
+          ! grep -q '^HUNT lane=agent-edit status=FAIL' build/fuzz.txt
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-bench
+          path: |
+            build/task-bench.txt
+            build/task-bench.json
+            build/task-bench/**/*.png
+            build/smoke.log
+            build/fuzz.txt
+            build/edit-fuzz-*/**
+          if-no-files-found: ignore

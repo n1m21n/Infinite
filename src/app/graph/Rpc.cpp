@@ -334,6 +334,12 @@ namespace app
                   json r;
                   if (!HandleRpcCommand("set_param", { { "index", index }, { "key", k }, { "value", v } }, r, outError))
                      return false;
+                  if (r.is_object() && r.contains("clamped"))
+                  {
+                     json c = r["clamped"];
+                     c["key"] = k;
+                     outResult["clamped"].push_back(c);
+                  }
                }
             if (p.contains("id") && p["id"].is_string())
                agentargs::BatchIds()[p["id"].get<std::string>()] = index;
@@ -1074,6 +1080,27 @@ namespace app
          if (matchedKey[0] == 's')
             if (const std::string err = gn->node->CodeError(); !err.empty())
                outResult["codeError"] = err;  // set, but it does not compile: say so instead of a silent ok
+         if (numeric)
+         {
+            // A value past the control's range is held at its edge. Say so, so an agent that asked for 14 and got 10
+            // does not build on a number it never set.
+            constexpr double kClampTolerance = 1e-4;
+            char* endAsked = nullptr;
+            const double asked = std::strtod(valueStr.c_str(), &endAsked);
+            if (endAsked != valueStr.c_str() && *endAsked == '\0')
+            {
+               std::vector<std::pair<std::string, std::string>> after;
+               Patch::SaveParams(gn->node.get(), after);
+               for (const auto& kv : after)
+                  if (kv.first == matchedKey)
+                  {
+                     const double got = std::strtod(kv.second.c_str(), nullptr);
+                     if (std::isfinite(asked) && std::fabs(got - asked) > kClampTolerance * std::max(1.0, std::fabs(asked)))
+                        outResult["clamped"] = { { "asked", asked }, { "got", got } };
+                     break;
+                  }
+            }
+         }
          return true;
       }
       else if (method == "set_node_position" || method == "get_node_position")

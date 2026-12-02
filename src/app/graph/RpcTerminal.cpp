@@ -35,7 +35,8 @@ namespace app
          // A closed node has no controls until something asks. The client retries on this text.
          const std::vector<ParamRef>& drawn = Modulation::Instance().FrameParams();
          const bool registered = std::any_of(drawn.begin(), drawn.end(), [&](const ParamRef& r) { return r.nodeIndex == gn.index; });
-         if (!registered)
+         const std::vector<std::string> typeKeys = ModulatableKeysOfType(gn.typeName);
+         if (!registered && typeKeys.empty())
          {
             gParamProbeNode = gn.index;
             outError = gn.typeName + " has no controls yet; retry on the next frame";
@@ -43,6 +44,17 @@ namespace app
          }
          gParamProbeNode = -1;
          outError = "'" + key + "' is not a modulatable control of " + gn.typeName + "; `infinite params " + std::to_string(gn.index) + "` lists its keys";
+         if (!typeKeys.empty())
+         {
+            outError = "'" + key + "' is not a modulatable control of " + gn.typeName + "; it has:";
+            constexpr size_t kMaxKeysListed = 24;
+            size_t shown = 0;
+            for (const std::string& k : typeKeys)
+               if (++shown <= kMaxKeysListed)
+                  outError += (shown == 1 ? " " : ", ") + k;
+            if (typeKeys.size() > kMaxKeysListed)
+               outError += ", ...";
+         }
          return param;
       }
 

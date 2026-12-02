@@ -946,7 +946,8 @@ namespace PatchSchema
             continue;
          bool imageWired = false;
          for (const Patch::CableRecord& c : data.cables)
-            if (c.dstIndex == n.index && c.dstSlot == 0 && known(c.srcIndex))
+            // An Output carrying only sound (audio slot 1 wired) is a sound patch, not a blank picture.
+            if (c.dstIndex == n.index && (c.dstSlot == 0 || c.dstSlot == 1) && known(c.srcIndex))
                imageWired = true;
          if (!imageWired)
             warnings.push_back(Make("W_OUTPUT_EMPTY", "Output " + std::to_string(n.index) + " has nothing cabled into its image input, so every frame is blank",

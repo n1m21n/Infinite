@@ -514,6 +514,16 @@ namespace app
       return k == j->second.paramOfKey.end() ? -1 : k->second;
    }
 
+   std::vector<std::string> ModulatableKeysOfType(const std::string& typeName)
+   {
+      std::vector<std::string> keys;
+      auto j = gParamJoin.find(typeName);
+      if (j != gParamJoin.end())
+         for (const auto& kv : j->second.paramOfKey)
+            keys.push_back(kv.first);
+      return keys;
+   }
+
    bool CanResetParam(int nodeIndex, int paramIndex)
    {
       GraphNode* gn = FindNodeByIndex(nodeIndex);

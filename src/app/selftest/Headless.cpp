@@ -1609,7 +1609,13 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
          if (!out)
             return fail("E_WRITE", "can't write " + job.out, -1);
          sStatus.files.push_back(job.out);
-         sStatus.warnings = gHeadlessPreWarnings;
+         {
+            // The warnings that matter are the edited patch's, not the ones the file had before the calls
+            // (an Output the edit just wired would otherwise still be reported as empty).
+            std::vector<Headless::Issue> editErrors, editWarnings;
+            PatchSchema::Validate(BuildPatchData(), MakeSchemaEnv(false), editErrors, editWarnings);
+            sStatus.warnings = editWarnings;
+         }
          sStatus.ok = true;
          sPhase = Phase::Done;
          HeadlessFinish(window, sStatus, sWall);
