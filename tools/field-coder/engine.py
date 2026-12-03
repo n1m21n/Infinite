@@ -22,9 +22,11 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
 TOOL_DIR = Path(__file__).resolve().parent
 REPO_ROOT = TOOL_DIR.parent.parent
-BUILD_DIR = REPO_ROOT / "build" / "field-coder"
+# An installed extension pack sets FIELD_CODER_HOME (Infinite passes it): adapters, model and runtime.json live there.
+BUILD_DIR = Path(os.environ["FIELD_CODER_HOME"]) if os.environ.get("FIELD_CODER_HOME") else REPO_ROOT / "build" / "field-coder"
 HF_CACHE_DIR = BUILD_DIR / "hf-cache"
-DEFAULT_BIN = str(REPO_ROOT.parent / "repo" / "build-dev" / "Infinite.app" / "Contents" / "MacOS" / "Infinite")
+# The checker: INFINITE_BIN (Infinite passes its own binary), else a dev build next to this source tree.
+DEFAULT_BIN = os.environ.get("INFINITE_BIN") or str(REPO_ROOT.parent / "repo" / "build-dev" / "Infinite.app" / "Contents" / "MacOS" / "Infinite")
 if not os.path.exists(DEFAULT_BIN):
     alt_bin = REPO_ROOT / "build-dev" / "Infinite.app" / "Contents" / "MacOS" / "Infinite"
     if alt_bin.exists():
@@ -32,6 +34,22 @@ if not os.path.exists(DEFAULT_BIN):
 
 DEFAULT_MODEL = os.environ.get("FIELD_CODER_MODEL", "mlx-community/Qwen3.5-0.8B-4bit")
 DEFAULT_CODER_MODEL = "mlx-community/Qwen2.5-Coder-1.5B-Instruct-4bit"
+
+
+def make_engine(model_id: Optional[str] = None, adapter_path: Optional[str] = None, mock: bool = False) -> Any:
+    """The engine for this install: llama.cpp when FIELD_CODER_HOME holds a pack's runtime.json, else MLX."""
+    if not mock:
+        try:
+            from llama_backend import LlamaEngine, runtime_manifest  # noqa: PLC0415
+            manifest = runtime_manifest(BUILD_DIR)
+            if manifest is not None:
+                return LlamaEngine(BUILD_DIR, manifest)
+        except ImportError:
+            pass
+    if model_id is None:
+        model_id, rt_adapter = resolve_default_runtime()
+        adapter_path = adapter_path or rt_adapter
+    return FieldCoderEngine(model_id=model_id, adapter_path=adapter_path, mock=mock)
 
 
 def resolve_default_runtime() -> Tuple[str, Optional[str]]:
@@ -689,6 +707,9 @@ class FieldCoderEngine:
 
         if not self.mock:
             self._executor.submit(self._load_model, model_id, adapter_path).result()
+
+    def ensure_ready(self) -> None:
+        self._ensure_mlx()
 
     def _ensure_mlx(self) -> None:
         if self._mx is not None:

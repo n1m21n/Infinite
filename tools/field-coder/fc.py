@@ -40,6 +40,7 @@ from engine import (  # noqa: E402
     FieldCoderEngine,
     GenerationResult,
     get_oracle_bin,
+    make_engine,
     resolve_default_runtime,
     sanitize_output,
     verify_artifact,
@@ -480,12 +481,17 @@ def cmd_card(args: argparse.Namespace) -> int:
         except Exception as exc:
             print(f"[field-coder] resident server failed, running here: {exc}", file=sys.stderr)
     if result is None:
-        model, adapter = resolve_default_runtime()
-        engine = None if card_mod.validate_card(card_obj) else FieldCoderEngine(
-            model_id=model, adapter_path=adapter, mock=args.mock)
+        engine = None if card_mod.validate_card(card_obj) else make_engine(mock=args.mock)
         result = card_mod.run_card(card_obj, engine=engine, bin_path=args.bin)
     print(json.dumps(result, ensure_ascii=False))
     return card_mod.exit_code(result)
+
+
+def cmd_keeper(args: argparse.Namespace) -> int:
+    """Run the resident llama-server for an installed pack (started by the pack itself, not by people)."""
+    from engine import BUILD_DIR  # noqa: PLC0415
+    from llama_backend import keeper_main  # noqa: PLC0415
+    return keeper_main(BUILD_DIR)
 
 
 def cmd_bench(args: argparse.Namespace) -> int:
@@ -584,6 +590,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_card.set_defaults(func=cmd_card)
 
     # bench
+    p_keep = sub.add_parser("keeper", help="Run the pack's resident llama-server until it is idle (internal)")
+    p_keep.set_defaults(func=cmd_keeper)
+
     p_bench = sub.add_parser("bench", help="Run Field Coder benchmark harness")
     p_bench.add_argument("bench_args", nargs=argparse.REMAINDER)
     p_bench.set_defaults(func=cmd_bench)

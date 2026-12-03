@@ -207,12 +207,12 @@ def run_card(card: Any, engine: Any = None, bin_path: Optional[str] = None) -> D
     kind = card["kind"]
     budget = float(card.get("budget_ms", DEFAULT_BUDGET_MS))
     try:
-        from engine import FieldCoderEngine, resolve_best_adapter, DEFAULT_CODER_MODEL  # noqa: PLC0415
+        from engine import make_engine, resolve_best_adapter, DEFAULT_CODER_MODEL  # noqa: PLC0415
         if engine is None:
-            engine = FieldCoderEngine(model_id=DEFAULT_CODER_MODEL)
+            engine = make_engine(model_id=DEFAULT_CODER_MODEL)
         if not getattr(engine, "mock", False):
-            engine._ensure_mlx()
-    except Exception as exc:  # MLX missing, not Apple Silicon, no model files
+            engine.ensure_ready()
+    except Exception as exc:  # MLX missing and no pack, model files missing, the server would not start
         return handback("E_UNAVAILABLE", f"no local model here: {exc}", ms=ms())
 
     prompt, context, start_patch = card_prompt(card)
