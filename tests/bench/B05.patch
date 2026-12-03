@@ -1,0 +1,13 @@
+diff --git a/src/nodes/MolderNode.h b/src/nodes/MolderNode.h
+index 1eff67b4..06596214 100644
+--- a/src/nodes/MolderNode.h
++++ b/src/nodes/MolderNode.h
+@@ -132,7 +132,7 @@ public:
+    // minutes on every re-render. Each Mutate pulls the genome 10% back toward
+    // the baseline, so nothing from before the last few hundred rolls survives
+    // anyway; no one reaches 10000 by clicking Roll.
+-   static constexpr int kMaxGeneration = 10000;
++   static constexpr int kMaxGeneration = 2147483647;
+ 
+    // ---- the eight exposed controls (Tier 1 - see SKILL.md) --------------
+    float chaos = 0.4f;              // 0..1, mutation strength for the next roll

@@ -1,0 +1,19 @@
+# Bug benchmark, frozen 2026-12-03 (internal plan test-scale, section 6; S3 and S4).
+# Each row is a past fix. tools/hunt/bench.py puts the bug back into today's main from
+# tests/bench/<id>.patch, then asks which tier finds it.
+# id	sha	files (production hunks reverted; * = every src/ file the fix touched; hand:F = the 3-way revert
+#   conflicts with today's code, so the patch is the smallest hand edit of F that puts the bug back)	kind	expect (the test the fix added)	note
+#
+# Race: no fix in history has both a race and a guard CI can run (the race fixes 0141df20 and
+# 2d138b51 were caught by TSan on the Mac, a lane CI does not run). B06 is the nearest class:
+# audio-thread state left wrong across a re-prepare.
+B01	bc2143ad	*	crash	headless_smoke	wrong-typed JSON in an agent edit call aborted the app
+B02	a5328b08	hand:src/app/panels/View3DPanel.cpp	crash	VIEW3DTEST	first Add to 3D View crashed (hand: NodePos reads the node position with no node editor current)
+B03	f81a13d9	hand:src/nodes/Scene3DNode.cpp	ui-click	MENUALIVETEST:6000	3D View right-click menu drew a scene before its first sync and crashed (hand: RenderView loses its not-synced guard)
+B04	67348000	*	nan	DSPTEST	decoded audio files kept NaN/inf samples
+B05	b8e94bfa	hand:src/nodes/MolderNode.h	hang	DSPTEST	Molder with a huge saved generation froze the UI (B-K-029) (hand: the cap is INT_MAX)
+B06	dd417676	src/app/graph/AudioTopology.cpp,src/app/graph/OfflineGraph.cpp,src/audio/AudioEngine.cpp,src/audio/AudioNode.h,src/audio/NoteEventQueue.h	stuck-note	NOTEAUDIT	a note source re-prepared mid-note left the consumer holding it (found by the relations lane)
+B07	dd417676	src/app/graph/PatchLoad.cpp	data-loss	OPFUZZ	undo/redo renumbered every node under its cables and modulation (found by op-fuzz)
+B08	6ca0c949	hand:src/app/graph/PatchFiles.cpp	data-loss	KEYEDSTARTEST	keyed mod/expr lines resolved to the first node of a type, not their own instance (hand: the live-instance lookup is dropped)
+B09	3eb7bcc3	*	logic	DSPTEST	Drum Sequencer condition steps counted loops wrong
+B10	8a00dfd2	*	diff	COMPAUDIT	Curves default was not identity

@@ -9,8 +9,8 @@ name: Hunt night
 # finding, not a red build. Not wired into build.yml for the same reason.
 #
 # Not here yet (plan section 12, Block 3 leftovers): RTSan (needs [[clang::nonblocking]]
-# on the audio entry point first), coverage -> tools/hunt/impact.tsv, and the 10-bug
-# benchmark. Each is its own job when it lands.
+# on the audio entry point first) and coverage -> tools/hunt/impact.tsv. The 10-bug
+# benchmark is weekly in hunt-bench.yml.
 on:
   schedule:
     - cron: '17 2 * * *'

@@ -132,7 +132,9 @@ class Selection:
         times = times if times is not None else load_times()
         want = self.tests_for(tier)
         owned = set(self.owned)
-        rank = lambda t: (0 if t in owned else 1 if t in hot or t.split("@")[0] in hot else 2, times.get(t, DEFAULT_SECS))
+        named = {s for s in self.ruled if s in self.names}  # a rule names the test itself: more specific than a group
+        rank = lambda t: (0 if t in owned else 1 if t in named or t in hot or t.split("@")[0] in hot else 2,
+                          times.get(t, DEFAULT_SECS))
         run, deferred, used = [], [], 0.0
         for t in sorted(want, key=rank):
             c = times.get(t, DEFAULT_SECS)

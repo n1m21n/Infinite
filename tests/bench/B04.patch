@@ -1,0 +1,72 @@
+diff --git a/src/platform/Platform.h b/src/platform/Platform.h
+index ce474363..9f2fec3e 100644
+--- a/src/platform/Platform.h
++++ b/src/platform/Platform.h
+@@ -3,8 +3,6 @@
+ #include <atomic>
+ 
+ #include <chrono>
+-#include <cmath>
+-#include <cstdlib>
+ #include <cstdint>
+ #include <ctime>
+ #include <functional>
+@@ -750,27 +748,6 @@ namespace Platform
+    // codec, etc). Main-thread only - not real-time safe.
+    bool DecodeAudioFileToBuffer(const std::string& path, SampleBuffer& outBuffer, std::string& outError);
+ 
+-   // A damaged or hostile float file can hold NaN or inf samples. Played,
+-   // they poison every recursive node after the player (filters, delays,
+-   // reverbs) and the master meters, and a looping player brings them back on
+-   // every pass; so each DecodeAudioFileToBuffer zeroes them, and returns how
+-   // many it zeroed. INFINITE_DECODE_KEEP_NONFINITE=1 keeps them: the signal
+-   // fuzzer (tools/bughunt/param_fuzz.py --kind signal) plays them on purpose.
+-   inline long long ZeroNonFiniteSamples(SampleBuffer& buf)
+-   {
+-      static const bool keep = std::getenv("INFINITE_DECODE_KEEP_NONFINITE") != nullptr;
+-      if (keep)
+-         return 0;
+-      long long n = 0;
+-      for (float& x : buf.channelData)
+-         if (!std::isfinite(x))
+-         {
+-            x = 0.0f;
+-            n++;
+-         }
+-      return n;
+-   }
+-
+    // ---- audio input capture (for the node graph's Audio In node) ----
+    // Taps the render device's own AVAudioEngine input node (the same engine
+    // AudioDeviceOpen already runs) and buffers raw samples into a lock-free
+diff --git a/src/platform/common/MediaDecodePortable.cpp b/src/platform/common/MediaDecodePortable.cpp
+index ac6d081f..bc52f5e8 100644
+--- a/src/platform/common/MediaDecodePortable.cpp
++++ b/src/platform/common/MediaDecodePortable.cpp
+@@ -1073,8 +1073,8 @@ namespace Platform
+       return false;
+    }
+ 
+-   static bool DecodeAudioFileRaw(const std::string& path, SampleBuffer& outBuffer,
+-                                  std::string& outError)
++   bool DecodeAudioFileToBuffer(const std::string& path, SampleBuffer& outBuffer,
++                                std::string& outError)
+    {
+       outError.clear();
+       outBuffer = SampleBuffer();
+@@ -1217,15 +1217,6 @@ namespace Platform
+       return false;
+    }
+ 
+-   bool DecodeAudioFileToBuffer(const std::string& path, SampleBuffer& outBuffer,
+-                                std::string& outError)
+-   {
+-      if (!DecodeAudioFileRaw(path, outBuffer, outError))
+-         return false;
+-      ZeroNonFiniteSamples(outBuffer);
+-      return true;
+-   }
+-
+    void SetFfmpegAudioDecodeHook(FfmpegAudioDecodeFn fn)
+    {
+       gFfmpegAudioDecodeHook = fn;

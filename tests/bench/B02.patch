@@ -1,0 +1,16 @@
+diff --git a/src/app/panels/View3DPanel.cpp b/src/app/panels/View3DPanel.cpp
+index e7d21fba..ef085033 100644
+--- a/src/app/panels/View3DPanel.cpp
++++ b/src/app/panels/View3DPanel.cpp
+@@ -383,11 +383,8 @@ namespace
+    // Panels draw outside the canvas, where no node editor is current.
+    ImVec2 NodePos(const GraphNode& gn)
+    {
+-      ed::EditorContext* prev = ed::GetCurrentEditor();
+-      ed::SetCurrentEditor(gEditor);
+       // A node off the canvas has never been placed, only given a spot.
+       const ImVec2 at = gn.hiddenFromCanvas ? ImVec2(gn.spawnX, gn.spawnY) : ed::GetNodePosition(gn.NodeId());
+-      ed::SetCurrentEditor(prev);
+       return at;
+    }
+ 

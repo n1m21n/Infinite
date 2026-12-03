@@ -14,3 +14,5 @@ src/nodes/Blend|Curves|Feedback|Filter	compositing	driver.sh --auto
 ^src/app/frame/|^src/app/selftest/|^src/app/Startup\.cpp$	tier1	test harness itself
 ^src/platform/	tier1,video	platform layer
 ^\.claude/skills/run-infinite-hygiene/	full	the driver itself
+^src/app/graph/(PatchLoad|PatchFiles|PatchIO)	OPFUZZ,KEYEDSTARTEST,FIELDPARAMTEST,modulation	bench B07/B08 (tests/bench): load, save and undo paths had no rule, so their op-fuzz and keyed-load guards fell out of the push budget
+^src/app/panels/View3D|^src/nodes/Scene3D	VIEW3DTEST,3d	bench B02 (tests/bench): the 3D View panel had only the broad 3d/ui groups, so its own test fell out of the push budget

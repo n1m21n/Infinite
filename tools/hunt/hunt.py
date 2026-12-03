@@ -530,8 +530,33 @@ def lane_opfuzz(a):
             os.remove(ops_log) if os.path.exists(ops_log) else None
     return rows, time.time() - t0, cases
 
+MW_FAIL = re.compile(r"\[(FAIL|fail)\]\s*(.*)")
+
+
+def lane_menuwalk(a):
+    """tools/design/menu_walk.py (MENUALIVETEST): click every row of every right-click menu; a row that
+    changes nothing or a crash fails. --only all walks every menu (night, release); otherwise only the
+    menus whose popup id lives in a file changed since --base (push). Found missing by bench B03."""
+    t0 = time.time()
+    args = [sys.executable, os.path.join(ROOT, "tools", "design", "menu_walk.py"), "--app", a.bin,
+            "--timeout", str(int(a.budget * 60))]
+    args += ["--all"] if a.only == "all" else ["--base", getattr(a, "base", "") or "main"]
+    p = subprocess.run(args, capture_output=True, text=True, cwd=ROOT, timeout=a.budget * 60 + 120)
+    open(os.path.join(a.out, "menuwalk.log"), "w").write(p.stdout + p.stderr)
+    rows, n = [], 0
+    for ln in p.stdout.splitlines():
+        m = MW_FAIL.search(ln)
+        if m:
+            n += 1
+            rows.append(fail_row("menuwalk", "invariant", m.group(2).strip()[:160], repro="tools/design/menu_walk.py --all"))
+    if p.returncode and not rows:
+        why = "timed out" if "timed out" in p.stdout else "no MENUALIVETEST OK line (crash or assert)"
+        rows.append(fail_row("menuwalk", "crash", why, repro="tools/design/menu_walk.py --all", stack=p.stdout[-3000:]))
+    walked = "no walked menu changed" not in p.stdout
+    return rows, time.time() - t0, n + (1 if walked else 0)
+
 LANES = {"preflight": lane_preflight, "driver": lane_driver, "corpus": lane_corpus, "chain": lane_chain, "param": lane_param, "frame": lane_frame,
-         "relations": lane_relations, "libfuzz": lane_libfuzz, "opfuzz": lane_opfuzz}
+         "relations": lane_relations, "libfuzz": lane_libfuzz, "opfuzz": lane_opfuzz, "menuwalk": lane_menuwalk}
 
 
 def run_lane(a, out_rows=None):
@@ -602,13 +627,13 @@ def tier_plan(tier, base):
         if sel.unmatched:
             print(f"# {tier}: {len(sel.unmatched)} file(s) with no owner or rule; full suite runs tonight")
         lanes = [("driver", budget / 60.0 + 1, ",".join(run))]
-        return lanes if tier == "commit" else [("preflight", 1, "")] + lanes + [("corpus", 2, "")]
+        return lanes if tier == "commit" else [("preflight", 1, "")] + lanes + [("corpus", 2, ""), ("menuwalk", 3, "")]
     if tier == "night":
         return [("driver", 15, ",".join(t.split(":")[0] for s, t in catalog() if s == "full")), ("corpus", 10, ""), ("chain", 40, ""), ("frame", 30, ""), ("param", 60, ""),
-                ("relations", 30, ""), ("libfuzz", 20, ""), ("opfuzz", 20, "")]
+                ("relations", 30, ""), ("libfuzz", 20, ""), ("opfuzz", 20, ""), ("menuwalk", 25, "all")]
     if tier == "release":
         return [("driver", 45, ",".join(t.split(":")[0] for s, t in catalog() if s == "full")), ("corpus", 20, ""),
-                ("chain", 60, ""), ("frame", 30, ""), ("param", 120, ""), ("relations", 60, ""), ("libfuzz", 30, ""), ("opfuzz", 30, "")]
+                ("chain", 60, ""), ("frame", 30, ""), ("param", 120, ""), ("relations", 60, ""), ("libfuzz", 30, ""), ("opfuzz", 30, ""), ("menuwalk", 25, "all")]
     raise SystemExit("unknown tier " + tier)
 
 
@@ -643,7 +668,7 @@ def run_tier(a):
         if lane in ("driver",) and a.tier in ("commit", "push") and not only:
             continue
         ns = argparse.Namespace(lane=lane, seed=seed, budget=budget, only=only, out=os.path.join(a.out, a.tier), bin=a.bin,
-                                keep=a.tier in ("night", "release"))
+                                keep=a.tier in ("night", "release"), base=a.base)
         run_lane(ns, rows)
         if a.tier == "night" and guard("night", True):
             print("# night: owner back or machine busy, stopping", flush=True)

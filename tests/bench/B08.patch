@@ -1,0 +1,20 @@
+diff --git a/src/app/graph/PatchFiles.cpp b/src/app/graph/PatchFiles.cpp
+index adc3e5b7..6db4c93f 100644
+--- a/src/app/graph/PatchFiles.cpp
++++ b/src/app/graph/PatchFiles.cpp
+@@ -498,15 +498,6 @@ namespace app
+ 
+    int ParamIndexOfKeyOnNode(const GraphNode& gn, const std::string& key)
+    {
+-      if (gn.node != nullptr)
+-      {
+-         KeyAddrFinder f(key);
+-         gn.node->VisitParams(f);
+-         if (f.addr != nullptr)
+-            for (const ParamRef& r : Modulation::Instance().FrameParams())
+-               if (r.nodeIndex == gn.index && r.srcAddr == f.addr)
+-                  return r.paramIndex;
+-      }
+       auto j = gParamJoin.find(gn.typeName);
+       if (j == gParamJoin.end())
+          return -1;
