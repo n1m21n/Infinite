@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Blind kit-coherence pages: per family, the kit the genre prior drew (INFINITE_NOCOMPAT=1) against the kit the compat
-models picked, full mix and drums only, loudness-matched and order-shuffled (ab_page.py).
+"""Blind kit-coherence pages: per family, the kit the genre prior drew (the default) against the kit the compat
+models picked (INFINITE_COMPAT=1), full mix and drums only, loudness-matched and order-shuffled (ab_page.py).
     python3 tools/universe/compat_pages.py [--app build-dev/Infinite.app/Contents/MacOS/Infinite] [--out DIR]
 Renders through INFINITE_GENSAMPLEBATCH (seeds 1-3, the node's critic redraw included). A row is kept only when both
 renders landed on the same seed (same groove) and the audio differs (the kit changed); the rest are counted, not shown.
@@ -18,8 +18,10 @@ PARTS = ["full", "drums"]
 def render(app, out, styles, compat):
     os.makedirs(out, exist_ok=True)
     env = dict(os.environ, INFINITE_GENSAMPLEBATCH=out, INFINITE_GENSAMPLEONLY=",".join(styles) + ":" + ",".join(PARTS))
-    if not compat:
-        env["INFINITE_NOCOMPAT"] = "1"
+    if compat:
+        env["INFINITE_COMPAT"] = "1"
+    else:
+        env.pop("INFINITE_COMPAT", None)
     r = subprocess.run([app], env=env, capture_output=True, text=True, timeout=1200)
     print(r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr[-300:])
     return {p["file"]: p for p in json.load(open(os.path.join(out, "pool.json")))}

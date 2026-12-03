@@ -596,7 +596,10 @@ bool RunGenSampleTest()
       }
       if (allN > 0)
          printf("GENSAMPLE compat all             %5d  %.3f  %.3f  %+.3f\n", allN, allOld / allN, allNew / allN, (allNew - allOld) / allN);
-      if (allN > 0 && (allNew <= allOld || worse > 0) && !getenv("INFINITE_NOCOMPAT"))
+      // The picker ships off (it fails this gate held out); the gate binds when it is switched on to be tried again.
+      if (allN > 0 && getenv("INFINITE_COMPAT") == nullptr)
+         printf("GENSAMPLE compat off: takes keep the genre prior's kit; the picker would score %+.3f (INFINITE_COMPAT=1 applies it)\n", (allNew - allOld) / allN);
+      else if (allN > 0 && (allNew <= allOld || worse > 0))
       {
          printf("GENSAMPLE compat FAIL (%d families worse)\n", worse);
          return false;

@@ -2593,7 +2593,9 @@ Compiled Compile(const Recipe& recipe)
       }
       // Kit coherence: kick, snare and hat drawn as a set. The genre prior above proposes candidates per lane (its own
       // formulas, its own stream), the compat models (SampleCompat.inc) score every pair, the best total wins. The prior's
-      // own draw is candidate 0, so a weak or absent pair leaves the kit exactly as it was. INFINITE_NOCOMPAT turns it off.
+      // own draw is candidate 0, so a weak or absent pair leaves the kit exactly as it was. Off unless INFINITE_COMPAT is set:
+      // held out (the "check" model) the picked kit scores below the prior's in 5 of 7 families (GENSAMPLETEST compat), so
+      // takes keep the prior's kit; both scores are still measured for the gate.
       {
          auto get = [&](int i, const char* k) { auto it = force.find("lane" + std::to_string(i) + k); return it == force.end() ? 0.0 : std::stod(it->second.second); };
          const char* role[3] = { "kick", "snare", "hat" };
@@ -2663,8 +2665,8 @@ Compiled Compile(const Recipe& recipe)
                         top = s, std::copy(pick, pick + 3, best);
                   }
             out.compatOld = (float)setScore(zero, true);
-            if (!std::getenv("INFINITE_NOCOMPAT"))
-            {
+            out.compatNew = (float)setScore(best, true);   // what the picker's kit scores, applied or not
+            if (std::getenv("INFINITE_COMPAT") != nullptr)
                for (int i = 0; i < 3; i++)
                   if (best[i] != 0)
                   {
@@ -2673,10 +2675,6 @@ Compiled Compile(const Recipe& recipe)
                      force["lane" + std::to_string(i) + "_decay"] = { 'f', Num(c.decay) };
                      force["lane" + std::to_string(i) + "_transient"] = { 'f', Num(c.transient) };
                   }
-               out.compatNew = (float)setScore(best, true);
-            }
-            else
-               out.compatNew = out.compatOld;
          }
       }
       drums = g.Add("Drum Sequencer", seed(), force);
