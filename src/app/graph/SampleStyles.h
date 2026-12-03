@@ -59,6 +59,8 @@ namespace SampleStyles
    {
       std::string style = "deep_house";
       uint32_t seed = 1;
+      uint32_t noteSeed = 0;  // optional latent lock: 0 = follow seed; >0 = independent note/groove seed
+      uint32_t soundSeed = 0; // optional latent lock: 0 = follow seed; >0 = independent synth/FX seed
       float variation = 0.5f; // 0 = node defaults, 1 = twice the corpus's spread
       int bars = 2;
       // <= 0: the card picks (its tempo band, a random root). Otherwise these.

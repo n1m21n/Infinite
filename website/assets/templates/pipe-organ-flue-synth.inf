@@ -1,0 +1,68 @@
+infinite-patch 1
+# Pipe Organ Flue Synth
+node 1 Notes Note Sequencer
+  id notes
+  pos 0 1024
+  f rateBeats 0.5
+  i steps 16
+  i note0 48
+  i note1 51
+  i note2 55
+  i note3 58
+  i note4 60
+  i note5 58
+  i note6 55
+  i note7 51
+  i note8 48
+  i note9 55
+  i note10 58
+  i note11 63
+  i note12 58
+  i note13 55
+  i note14 51
+  i note15 48
+  b en0 1
+  b en1 1
+  b en2 1
+  b en3 1
+  b en4 1
+  b en5 1
+  b en6 1
+  b en7 1
+  b en8 1
+  b en9 1
+  b en10 1
+  b en11 1
+  b en12 1
+  b en13 1
+  b en14 1
+  b en15 1
+end
+node 2 Audio Field Synth
+  id synth
+  pos 360 1024
+  s code # Pipe Organ Flue Synth (Field Synth)\nparam float principal = 0.82 [0.1, 1.0];\nparam float mixture = 0.54 [0.0, 1.0];\nparam float chiff = 0.35 [0.0, 1.0];\nparam float detune = 0.28 [0.0, 1.0];\nparam float warmth = 1.25 [0.8, 2.0];\n\nstate float p1 = 0; state float p2 = 0;\nstate float env = 0; state float chiffEnv = 0; state float ns = 137; state float lp = 0;\n\nf0 = clamp(freq, 40.0, 2200.0);\np1 = (p1 + f0 / sr) % 1.0;\np2 = (p2 + (f0 * (2.0 + 0.0022 * detune)) / sr) % 1.0;\n\nenv = if(gate > 0.5, env + (1.0 - env) * 0.005, env * 0.9990);\nchiffEnv = if(gate > 0.5, chiffEnv * 0.994 + (1.0 - env) * 0.04, chiffEnv * 0.99);\n\nns = (ns * 16645.25 + 10139.04) % 65536.0;\nnoiseSig = (ns / 32768.0 - 1.0) * chiffEnv * chiff * 0.30;\n\nph1 = 6.2831853 * p1;\nph2 = 6.2831853 * p2;\nstops = (sin(ph1) * 0.55 + sin(ph2) * 0.38) * principal + (sin(ph1 * 3.0) * 0.28 + sin(ph2 * 2.0) * 0.22 + sin(ph1 * 5.0) * 0.14) * mixture;\n\nraw = (stops + noiseSig) * warmth;\nlp = lp + 0.32 * (raw - lp);\nsat = lp / (1.0 + abs(lp * 0.65));\nout = clamp(sat * env * 0.78, -0.92, 0.92);\n
+end
+node 3 Utility Audio Out
+  id speakers
+  pos 760 1024
+end
+node 4 Source Shape
+  id pic
+  pos 0 162
+  c fillColor 0.24 0.30 0.36
+  f size 0.24
+end
+node 5 Utility Output
+  id out
+  pos 460 0
+end
+node 6 Compositing Comment
+  pos 0 722
+  s text Pipe Organ Flue Synth. Monumental additive flue-pipe organ combining six harmonic drawbar stops, initial windchest chiff noise, and gentle pipe detune beating.
+  f width 340
+  f height 120
+end
+note synth 0 notes
+aud speakers 0 synth
+cable out 0 pic

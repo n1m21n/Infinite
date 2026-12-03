@@ -1,0 +1,26 @@
+{
+  "commit_sha": "be767fc5e248f6536fa33d93e01f369d1ed300b5",
+  "commit_note": "Commit holding the last scored output (held-out tables). Pre-registration (sections 1-7): 2cd746ae. Baseline rig e343ea33, baseline recorded 58c45a28, method recorded 7fd0b993 (method frozen here), held-out run once after that.",
+  "timestamp_utc": "2026-12-03T08:24:16Z",
+  "os": "macOS 27.2.1 arm64",
+  "cpu": "Apple M2, 8 cores, 8 GB RAM",
+  "compiler": "none (no build; shipped Infinite 2.1.0 binary renders the baseline)",
+  "build_flags": "none",
+  "binary_sha256": "baadb6e51dbcd33ef8171b91506ee1389722e7adadbde4ea4dc8db4c63ce6be2",
+  "python": "venv ~/Infinite/datasets/.c5venv: numpy 2.0.2, scipy 1.13.1, librosa 0.11.0, soundfile",
+  "command": "INFINITE_BIN=~/Desktop/Infinite.app/Contents/MacOS/Infinite docs/research/natural-pitch/scripts/run_all.sh (into ~/Infinite/datasets/vocalset-c5-rerun). Quick check: scripts/kick-the-tires.sh.",
+  "seed": 5,
+  "seed_note": "Only the listening set's A/B order is random (seed 5). Subsets are fixed by rule; method and metrics are deterministic.",
+  "outputs": [
+    "baseline/subset.txt",
+    "baseline/metrics.json",
+    "baseline/tables.md",
+    "method/metrics.json",
+    "method/tables.md",
+    "method/f0_check.md",
+    "heldout-subset.txt",
+    "heldout-metrics.json",
+    "heldout-tables.md",
+    "heldout-f0_check.md"
+  ]
+}

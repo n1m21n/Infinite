@@ -513,6 +513,7 @@ set(COMMON_SOURCES
     src/app/graph/PatchIO.cpp
     src/app/graph/OfflineGraph.cpp
     src/app/graph/NoteGen.cpp
+    src/app/graph/NeuralSampleGen.cpp
     src/app/graph/RoleCritic.cpp
     src/app/graph/SampleStyles.cpp
     src/app/graph/UserStyle.cpp

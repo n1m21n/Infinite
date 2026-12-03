@@ -519,7 +519,7 @@
   const jobs = {};
   function askWasm(msg) {
     if (!worker) {
-      worker = new Worker('../gen/gen-worker.js?v=9');
+      worker = new Worker('../gen/gen-worker.js?v=12');
       worker.onmessage = (e) => {
         const j = jobs[e.data.id];
         delete jobs[e.data.id];

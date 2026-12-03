@@ -1,5 +1,14 @@
 [
  {
+  "slug": "patch-a-lush-synth-pad-with-analog-and-reverb",
+  "title": "Patch a lush synth pad with Analog and Reverb in Infinite",
+  "description": "Learn how to patch a warm, evolving synth pad in Infinite using Analog, Chorus, Delay, Reverb, and a slow LFO with zero code.",
+  "date": "2026-12-03",
+  "updated": "2026-12-03",
+  "category": "creative",
+  "url": "https://infinitedevices.org/blog/patch-a-lush-synth-pad-with-analog-and-reverb.html"
+ },
+ {
   "slug": "matched-magnitude-biquads-anti-cramping-eq-dsp",
   "title": "Matched-magnitude biquads for anti-cramping EQ DSP",
   "description": "How Infinite avoids Nyquist cramping in its 5-band EQ using Vicanek matched-magnitude biquads, cut-side inversion, minimax Q matching, and lock-free smoothing.",

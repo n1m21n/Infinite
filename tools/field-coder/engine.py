@@ -60,7 +60,7 @@ def resolve_best_adapter(
       - visual             -> 1.5b/unified_dpo (unified prompt; DPO beats SFT-only on visual)
       - graph/fix/iterate  -> 1.5b/unified_dpo (unified prompt)
     """
-    sub = "0.8b" if "0.8B" in model_id else "1.5b"
+    sub = "0.8b" if "0.8B" in model_id else ("3b" if "3B" in model_id else "1.5b")
     pillar = pillar_hint or resolve_prompt_domain(domain_or_kind)
     if pillar not in ("sound", "visual", "3d", "graph", "fix", "iterate"):
         pillar = "visual"
@@ -75,6 +75,7 @@ def resolve_best_adapter(
 
     unified_cands = (
         BUILD_DIR / "adapters" / sub / "unified_dpo",
+        BUILD_DIR / "adapters" / sub / "unified_sft",
         BUILD_DIR / "adapters" / ("unified-dpo-0.8b" if sub == "0.8b" else "unified-dpo"),
     )
     unified_path = next((str(p) for p in unified_cands if p.exists()), None)
@@ -87,7 +88,15 @@ def resolve_best_adapter(
         for cand in (BUILD_DIR / "adapters" / sub / "3d_v2", BUILD_DIR / "adapters" / sub / "3d"):
             if cand.exists():
                 return str(cand), "3d"
-    elif pillar in ("visual", "graph", "fix", "iterate"):
+    elif pillar == "visual":
+        if sub == "3b" and (BUILD_DIR / "adapters" / sub / "visual").exists():
+            return str(BUILD_DIR / "adapters" / sub / "visual"), "visual"
+        if unified_path:
+            return unified_path, "unified"
+        for cand in (BUILD_DIR / "adapters" / sub / "visual_v2", BUILD_DIR / "adapters" / sub / "visual"):
+            if cand.exists():
+                return str(cand), "visual"
+    elif pillar in ("graph", "fix", "iterate"):
         if unified_path:
             return unified_path, "unified"
         for cand in (

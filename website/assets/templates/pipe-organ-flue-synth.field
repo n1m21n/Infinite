@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Pipe Organ Flue Synth",
+    "author": "Infinite",
+    "description": "Monumental additive flue-pipe organ combining six harmonic drawbar stops, initial windchest chiff noise, and gentle pipe detune beating.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Pipe Organ Flue Synth (Field Synth)\nparam float principal = 0.82 [0.1, 1.0];\nparam float mixture = 0.54 [0.0, 1.0];\nparam float chiff = 0.35 [0.0, 1.0];\nparam float detune = 0.28 [0.0, 1.0];\nparam float warmth = 1.25 [0.8, 2.0];\n\nstate float p1 = 0; state float p2 = 0;\nstate float env = 0; state float chiffEnv = 0; state float ns = 137; state float lp = 0;\n\nf0 = clamp(freq, 40.0, 2200.0);\np1 = (p1 + f0 / sr) % 1.0;\np2 = (p2 + (f0 * (2.0 + 0.0022 * detune)) / sr) % 1.0;\n\nenv = if(gate > 0.5, env + (1.0 - env) * 0.005, env * 0.9990);\nchiffEnv = if(gate > 0.5, chiffEnv * 0.994 + (1.0 - env) * 0.04, chiffEnv * 0.99);\n\nns = (ns * 16645.25 + 10139.04) % 65536.0;\nnoiseSig = (ns / 32768.0 - 1.0) * chiffEnv * chiff * 0.30;\n\nph1 = 6.2831853 * p1;\nph2 = 6.2831853 * p2;\nstops = (sin(ph1) * 0.55 + sin(ph2) * 0.38) * principal + (sin(ph1 * 3.0) * 0.28 + sin(ph2 * 2.0) * 0.22 + sin(ph1 * 5.0) * 0.14) * mixture;\n\nraw = (stops + noiseSig) * warmth;\nlp = lp + 0.32 * (raw - lp);\nsat = lp / (1.0 + abs(lp * 0.65));\nout = clamp(sat * env * 0.78, -0.92, 0.92);\n",
+    "params": {
+      "principal": 0.82,
+      "mixture": 0.54,
+      "chiff": 0.35,
+      "detune": 0.28,
+      "warmth": 1.25
+    }
+  }
+}

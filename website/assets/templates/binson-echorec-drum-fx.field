@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Binson Echorec Drum FX",
+    "author": "Infinite",
+    "description": "Rotary magnetic-drum four-head echo simulator with staggered allpass phase dispersion, drum-speed flutter, and warm tube oxide saturation.",
+    "domain": "effect"
+  },
+  "device": {
+    "code": "# Binson Echorec Drum FX (Field Effect)\nparam float drumSpeed = 0.65 [0.15, 0.95];\nparam float flutter = 0.38 [0.0, 0.9];\nparam float swell = 0.54 [0.0, 0.85];\nparam float tone = 0.56 [0.1, 0.95];\nparam float mix = 0.62 [0.0, 1.0];\n\nstate float h1 = 0; state float h2 = 0; state float h3 = 0; state float h4 = 0;\nstate float fb = 0; state float lp = 0; state float lfo = 0;\n\nlfo = (lfo + (0.6 + 1.8 * drumSpeed) / sr) % 1.0;\nwob = 0.07 * flutter * sin(6.2831853 * lfo);\n\nc1 = clamp(0.35 + 0.48 * drumSpeed + wob, -0.88, 0.88);\nc2 = clamp(0.42 + 0.44 * drumSpeed - wob, -0.88, 0.88);\n\nsrc = in + fb * swell;\ny1 = -c1 * src + h1; h1 = src + c1 * y1;\ny2 = -c2 * y1 + h2; h2 = y1 + c2 * y2;\ny3 = -c1 * y2 + h3; h3 = y2 + c1 * y3;\ny4 = -c2 * y3 + h4; h4 = y3 + c2 * y4;\n\n# Multi-head tap sum + tube oxide warmth\nheads = y1 * 0.25 + y2 * 0.30 + y3 * 0.28 + y4 * 0.35;\ngTone = clamp(0.14 + 0.58 * tone, 0.08, 0.82);\nlp = lp + gTone * (heads - lp);\noxide = (lp + 0.12 * lp * lp) / (1.0 + abs(lp * 0.88));\nfb = oxide;\n\nout = clamp((in * (1.0 - mix * 0.42) + fb * mix) * 0.74, -0.92, 0.92);\n",
+    "params": {
+      "drumSpeed": 0.65,
+      "flutter": 0.38,
+      "swell": 0.54,
+      "tone": 0.56,
+      "mix": 0.62
+    }
+  }
+}

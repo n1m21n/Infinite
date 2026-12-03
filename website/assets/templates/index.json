@@ -5271,7 +5271,139 @@
         "Field Effect",
         "Audio Out"
       ]
+    },
+    {
+      "id": "buchla-easel-lpg-synth",
+      "name": "Buchla Easel LPG Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "West-Coast Buchla 259/208-inspired dual complex oscillator with FM index modulation, five-stage wavefolder, and vactrol low-pass gate.",
+      "price": 0,
+      "preview": "assets/templates/buchla-easel-lpg-synth.webp",
+      "file": "assets/templates/buchla-easel-lpg-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "subharchord-subharmonic-synth",
+      "name": "Subharchord Subharmonic Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Trautonium and Subharchord-inspired subharmonic divider organ combining fundamental, 1/2, 1/3, and 1/4 undertones through a resonant formant bank.",
+      "price": 0,
+      "preview": "assets/templates/subharchord-subharmonic-synth.webp",
+      "file": "assets/templates/subharchord-subharmonic-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "emt-140-plate-reverb-fx",
+      "name": "EMT 140 Plate Reverb FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Tensioned steel-plate reverberator using six asymmetric dispersive allpass stages, steel modal damping, and transformer saturation.",
+      "price": 0,
+      "preview": "assets/templates/emt-140-plate-reverb-fx.webp",
+      "file": "assets/templates/emt-140-plate-reverb-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "binson-echorec-drum-fx",
+      "name": "Binson Echorec Drum FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Rotary magnetic-drum four-head echo simulator with staggered allpass phase dispersion, drum-speed flutter, and warm tube oxide saturation.",
+      "price": 0,
+      "preview": "assets/templates/binson-echorec-drum-fx.webp",
+      "file": "assets/templates/binson-echorec-drum-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "pipe-organ-flue-synth",
+      "name": "Pipe Organ Flue Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Monumental additive flue-pipe organ combining six harmonic drawbar stops, initial windchest chiff noise, and gentle pipe detune beating.",
+      "price": 0,
+      "preview": "assets/templates/pipe-organ-flue-synth.webp",
+      "file": "assets/templates/pipe-organ-flue-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "waveguide-bell-carillon-synth",
+      "name": "Waveguide Bell Carillon Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Inharmonic cast-bronze carillon bell synthesizer using five stretched modal partials, mallet strike exciter, and slow thermal shimmer.",
+      "price": 0,
+      "preview": "assets/templates/waveguide-bell-carillon-synth.webp",
+      "file": "assets/templates/waveguide-bell-carillon-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "magnetic-tape-azimuth-fx",
+      "name": "Magnetic Tape Azimuth FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Reel-to-reel magnetic tape processor with capstan flutter, head-bump low-end resonance, oxide roll-off, and hysteresis saturation.",
+      "price": 0,
+      "preview": "assets/templates/magnetic-tape-azimuth-fx.webp",
+      "file": "assets/templates/magnetic-tape-azimuth-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "shepard-barberpole-phaser-fx",
+      "name": "Shepard Barberpole Phaser FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Endless rising six-stage barberpole allpass phaser with crossfaded dual-phase sweep ramps, resonant feedback, and warm clipping.",
+      "price": 0,
+      "preview": "assets/templates/shepard-barberpole-phaser-fx.webp",
+      "file": "assets/templates/shepard-barberpole-phaser-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
     }
   ],
-  "count": 321
+  "count": 329
 }

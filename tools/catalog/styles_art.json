@@ -4650,6 +4650,352 @@
       "refs": [
         "Hakone Yosegi-zaiku geometric wood marquetry (Asanoha, Ichimatsu, Seigaiha)"
       ]
+    },
+    {
+      "id": "braun_ulm_functionalism",
+      "taxonomy": "new",
+      "name": "Braun Ulm Functionalist Grid",
+      "palette": [
+        "#EFECE4",
+        "#22252A",
+        "#D94E28",
+        "#8B6239"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "bloom"
+      ],
+      "motion": 0.25,
+      "pairs": [
+        "binson_echorec_drum"
+      ],
+      "refs": [
+        "Dieter Rams Braun SK 4 / T3 perforated speaker grille and Ulm School grid"
+      ]
+    },
+    {
+      "id": "anni_albers_jacquard_loom",
+      "taxonomy": "new",
+      "name": "Anni Albers Bauhaus Jacquard Weave",
+      "palette": [
+        "#EDE6D6",
+        "#233342",
+        "#C25E3A",
+        "#191816"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "bloom"
+      ],
+      "motion": 0.22,
+      "pairs": [
+        "subharchord_subharmonic"
+      ],
+      "refs": [
+        "Anni Albers Bauhaus Jacquard loom punchcard warp/weft geometric weaving"
+      ]
+    },
+    {
+      "id": "mls_acoustic_diffuser",
+      "taxonomy": "new",
+      "name": "MLS Acoustic Skyline Diffuser",
+      "palette": [
+        "#08060D",
+        "#4C2A1E",
+        "#D97A36",
+        "#F2C68D"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.3,
+      "pairs": [
+        "emt_140_plate_reverb"
+      ],
+      "refs": [
+        "Maximum-Length-Sequence (MLS) stepped acoustic timber & copper diffuser relief"
+      ]
+    },
+    {
+      "id": "galvanized_reverb_chamber",
+      "taxonomy": "new",
+      "name": "Galvanized Acoustic Reverb Chamber",
+      "palette": [
+        "#2A4858",
+        "#6C7C89",
+        "#C5D0D8",
+        "#C94A29"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.35,
+      "pairs": [
+        "emt_140_plate_reverb"
+      ],
+      "refs": [
+        "Galvanized steel acoustic reverberation chamber with rotating diffuser vanes"
+      ]
+    },
+    {
+      "id": "fresnel_zone_diffraction",
+      "taxonomy": "new",
+      "name": "Fresnel Zone Wave Diffraction",
+      "palette": [
+        "#0B1021",
+        "#1F3B6E",
+        "#D89A3C",
+        "#F6E9CE"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.45,
+      "pairs": [
+        "west_coast_buchla_easel"
+      ],
+      "refs": [
+        "Optical Fresnel zone plate phase-reversed wave interference rings"
+      ]
+    },
+    {
+      "id": "opus_sectile_travertine",
+      "taxonomy": "new",
+      "name": "Opus Sectile Travertine & Porphyry",
+      "palette": [
+        "#EFE7D6",
+        "#B69B74",
+        "#6B2D2B",
+        "#1F2024"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "bloom"
+      ],
+      "motion": 0.3,
+      "pairs": [
+        "binson_echorec_drum"
+      ],
+      "refs": [
+        "Roman Opus Sectile inlaid travertine, porphyry, and slate geometric marble floor"
+      ]
+    },
+    {
+      "id": "constructivist_proun_stage",
+      "taxonomy": "new",
+      "name": "Constructivist Proun Axonometry",
+      "palette": [
+        "#F2ECE0",
+        "#E1251B",
+        "#4D8BC6",
+        "#1C1D1F",
+        "#D9AF3D"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "bloom"
+      ],
+      "motion": 0.35,
+      "pairs": [
+        "pipe_organ_additive_flue"
+      ],
+      "refs": [
+        "El Lissitzky Proun architectural axonometry in vermilion, cerulean, carbon black, and archival cream"
+      ]
+    },
+    {
+      "id": "kirigami_pleated_relief",
+      "taxonomy": "new",
+      "name": "Kirigami Radial Pleat Relief",
+      "palette": [
+        "#EAE5DC",
+        "#C93B25",
+        "#E6E2DC",
+        "#4B4A48",
+        "#222428"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "bloom"
+      ],
+      "motion": 0.3,
+      "pairs": [
+        "magnetic_tape_loop_delay"
+      ],
+      "refs": [
+        "Radial cut-and-folded kirigami paper relief with terracotta core and directional crease shadows"
+      ]
+    },
+    {
+      "id": "bauhaus_cantilever_stage",
+      "taxonomy": "new",
+      "name": "Bauhaus Cantilever Stage",
+      "palette": [
+        "#242730",
+        "#D9D2C5",
+        "#C8A24B",
+        "#3E6B9C",
+        "#B83A2D"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "bloom"
+      ],
+      "motion": 0.4,
+      "pairs": [
+        "pipe_organ_additive_flue"
+      ],
+      "refs": [
+        "Dessau Bauhaus architectural stage with cantilevered concrete slabs, brass tension struts, and primary counterweights"
+      ]
+    },
+    {
+      "id": "dieste_gaussian_masonry",
+      "taxonomy": "new",
+      "name": "Dieste Gaussian Brick Vault",
+      "palette": [
+        "#EFE6D5",
+        "#B95335",
+        "#7C3221",
+        "#382B26",
+        "#D4A872"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "bloom"
+      ],
+      "motion": 0.3,
+      "pairs": [
+        "waveguide_carillon_bronze"
+      ],
+      "refs": [
+        "Eladio Dieste reinforced-brick undulating Gaussian masonry vault with clerestory shadow ribs"
+      ]
+    },
+    {
+      "id": "birefringent_calcite_lattice",
+      "taxonomy": "new",
+      "name": "Birefringent Calcite Lattice",
+      "palette": [
+        "#141824",
+        "#E6DEC8",
+        "#4F7FA8",
+        "#D89B3C",
+        "#8B3E36"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "bloom"
+      ],
+      "motion": 0.45,
+      "pairs": [
+        "barberpole_shepard_phaser"
+      ],
+      "refs": [
+        "Polarized optical crystallography showing dual-ray calcite birefringence and interference fringes"
+      ]
+    },
+    {
+      "id": "heliostat_parabolic_caustics",
+      "taxonomy": "new",
+      "name": "Heliostat Parabolic Caustics",
+      "palette": [
+        "#12151E",
+        "#F2C97D",
+        "#D97B38",
+        "#4E6B8A",
+        "#EAE6DC"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.5,
+      "pairs": [
+        "waveguide_carillon_bronze"
+      ],
+      "refs": [
+        "Concentrating solar heliostat mirror array casting crisp parabolic caustic beams"
+      ]
     }
   ]
 }

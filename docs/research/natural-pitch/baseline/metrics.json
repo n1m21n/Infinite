@@ -1,0 +1,3952 @@
+{
+ "natural/input/f1_caro_straight.wav": {
+  "note_err_c": 19.85433960865373,
+  "partial_dev_c": 1.0418881475681292
+ },
+ "natural/ks_g0/f1_caro_straight.wav": {
+  "lag": -29,
+  "note_err_c": 2.8147793234914715,
+  "motion_err_c": 22.946090382434747,
+  "partial_dev_c": 10.71493956083852,
+  "env_db": 1.0699877439006547,
+  "gate_viol": 0.4489795918367347
+ },
+ "natural/ks_g200/f1_caro_straight.wav": {
+  "lag": 45,
+  "note_err_c": 6.1875314510170085,
+  "motion_err_c": 16.641837663504873,
+  "partial_dev_c": 12.099049846746606,
+  "env_db": 0.7418257288318946,
+  "gate_viol": 0.5714285714285714
+ },
+ "natural/ks_g60/f1_caro_straight.wav": {
+  "lag": -27,
+  "note_err_c": 4.911732767638341,
+  "motion_err_c": 16.698893512506686,
+  "partial_dev_c": 12.315546807387149,
+  "env_db": 0.773817497473511,
+  "gate_viol": 0.5306122448979592
+ },
+ "natural/pass/f1_caro_straight.wav": {
+  "lag": 0,
+  "note_err_c": 19.85433960865373,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 1.0418881475681292,
+  "env_db": 0.0,
+  "gate_viol": 0.0
+ },
+ "natural/sp_dn4/f1_caro_straight.wav": {
+  "lag": 43,
+  "note_err_c": 18.719046429877096,
+  "motion_err_c": 10.635240806993354,
+  "partial_dev_c": 2.45847589279444,
+  "env_db": 3.679114330863331,
+  "gate_viol": 1.0
+ },
+ "natural/sp_up4/f1_caro_straight.wav": {
+  "lag": -14,
+  "note_err_c": 24.826951529847236,
+  "motion_err_c": 8.677573969944477,
+  "partial_dev_c": 2.0365569263065186,
+  "env_db": 3.564614818546597,
+  "gate_viol": 1.0
+ },
+ "natural/td_dn4/f1_caro_straight.wav": {
+  "lag": 2864,
+  "note_err_c": 24.86454386201285,
+  "motion_err_c": 21.228551389629644,
+  "partial_dev_c": 1.0124464295000417,
+  "env_db": 11.684474669228674,
+  "gate_viol": 1.0
+ },
+ "natural/td_up4/f1_caro_straight.wav": {
+  "lag": 985,
+  "note_err_c": 19.08952168135349,
+  "motion_err_c": 18.692025973404945,
+  "partial_dev_c": 1.520507344478959,
+  "env_db": 3.5358262310947377,
+  "gate_viol": 1.0
+ },
+ "synthetic/input/f1_caro_straight.wav": {
+  "note_err_c": 32.01475606236188,
+  "partial_dev_c": 1.049526913835862
+ },
+ "synthetic/ks_g0/f1_caro_straight.wav": {
+  "lag": 19,
+  "note_err_c": 2.9165746237363095,
+  "motion_err_c": 25.103093157939043,
+  "partial_dev_c": 13.724500965804824,
+  "env_db": 1.6858357275221054,
+  "gate_viol": 0.6666666666666666
+ },
+ "synthetic/ks_g200/f1_caro_straight.wav": {
+  "lag": 19,
+  "note_err_c": 12.105998176631843,
+  "motion_err_c": 23.656055068183335,
+  "partial_dev_c": 16.353614323999874,
+  "env_db": 2.0104879523618457,
+  "gate_viol": 0.7708333333333334
+ },
+ "synthetic/ks_g60/f1_caro_straight.wav": {
+  "lag": -12,
+  "note_err_c": 10.458157584383201,
+  "motion_err_c": 24.739005975499126,
+  "partial_dev_c": 15.771713514155666,
+  "env_db": 1.170267331515087,
+  "gate_viol": 0.6875
+ },
+ "natural/input/f1_caro_vibrato.wav": {
+  "note_err_c": 28.33524671423706,
+  "partial_dev_c": 5.231881296936034
+ },
+ "natural/ks_g0/f1_caro_vibrato.wav": {
+  "lag": -54,
+  "note_err_c": 3.376965155287942,
+  "motion_err_c": 27.087134599532124,
+  "partial_dev_c": 12.693858403128035,
+  "env_db": 2.1831557315941414,
+  "gate_viol": 0.5,
+  "vib_ratio": 1.0012358827511327
+ },
+ "natural/ks_g200/f1_caro_vibrato.wav": {
+  "lag": 20,
+  "note_err_c": 7.794878271391832,
+  "motion_err_c": 23.237582952213682,
+  "partial_dev_c": 18.85285398941481,
+  "env_db": 1.6411400765447655,
+  "gate_viol": 0.3333333333333333,
+  "vib_ratio": 1.0688536664771688
+ },
+ "natural/ks_g60/f1_caro_vibrato.wav": {
+  "lag": 18,
+  "note_err_c": 7.024765754779679,
+  "motion_err_c": 24.207226235323468,
+  "partial_dev_c": 17.5730658972668,
+  "env_db": 2.0400524166492917,
+  "gate_viol": 0.35714285714285715,
+  "vib_ratio": 1.054030500639668
+ },
+ "natural/pass/f1_caro_vibrato.wav": {
+  "lag": 0,
+  "note_err_c": 28.33524671423706,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 5.231881296936034,
+  "env_db": 0.0,
+  "gate_viol": 0.0,
+  "vib_ratio": 1.0
+ },
+ "natural/sp_dn4/f1_caro_vibrato.wav": {
+  "lag": -2,
+  "note_err_c": 23.198141705373956,
+  "motion_err_c": 12.167050382301198,
+  "partial_dev_c": 8.181204509036334,
+  "env_db": 8.152463663416913,
+  "gate_viol": 1.0,
+  "vib_ratio": 1.0090545344590027
+ },
+ "natural/sp_up4/f1_caro_vibrato.wav": {
+  "lag": 41,
+  "note_err_c": 26.367429391933257,
+  "motion_err_c": 13.495970636519534,
+  "partial_dev_c": 6.997125915218453,
+  "env_db": 8.60710409302802,
+  "gate_viol": 1.0,
+  "vib_ratio": 1.009092314260224
+ },
+ "natural/td_dn4/f1_caro_vibrato.wav": {
+  "lag": 3157,
+  "note_err_c": 22.06015270369275,
+  "motion_err_c": 53.37226997828343,
+  "partial_dev_c": 4.797548361815682,
+  "env_db": 8.924708367167119,
+  "gate_viol": 1.0,
+  "vib_ratio": 0.872593662665785
+ },
+ "natural/td_up4/f1_caro_vibrato.wav": {
+  "lag": 861,
+  "note_err_c": 20.79931472268983,
+  "motion_err_c": 53.64898512166441,
+  "partial_dev_c": 5.992263827385066,
+  "env_db": 8.447499304034858,
+  "gate_viol": 1.0,
+  "vib_ratio": 0.8890890138392641
+ },
+ "synthetic/input/f1_caro_vibrato.wav": {
+  "note_err_c": 23.688845190170206,
+  "partial_dev_c": 5.077284422631316
+ },
+ "synthetic/ks_g0/f1_caro_vibrato.wav": {
+  "lag": 13,
+  "note_err_c": 5.992678010233476,
+  "motion_err_c": 22.94679508940162,
+  "partial_dev_c": 14.37613695911256,
+  "env_db": 1.553224752203384,
+  "gate_viol": 0.5128205128205128,
+  "vib_ratio": 1.027762616747286
+ },
+ "synthetic/ks_g200/f1_caro_vibrato.wav": {
+  "lag": 13,
+  "note_err_c": 15.329081370113329,
+  "motion_err_c": 23.99106928208453,
+  "partial_dev_c": 20.62965328695056,
+  "env_db": 2.2702847943034112,
+  "gate_viol": 0.5384615384615384,
+  "vib_ratio": 1.0902535990489748
+ },
+ "synthetic/ks_g60/f1_caro_vibrato.wav": {
+  "lag": 19,
+  "note_err_c": 11.75401182387695,
+  "motion_err_c": 23.178584828467436,
+  "partial_dev_c": 19.823543935224677,
+  "env_db": 1.19188842113688,
+  "gate_viol": 0.5384615384615384,
+  "vib_ratio": 1.094633050767381
+ },
+ "natural/input/f1_scales_straight_a.wav": {
+  "note_err_c": 13.32262971087967,
+  "partial_dev_c": 0.8836041499907238
+ },
+ "natural/ks_g0/f1_scales_straight_a.wav": {
+  "lag": 64,
+  "note_err_c": 2.783458929238691,
+  "motion_err_c": 20.29019382093548,
+  "partial_dev_c": 10.680741920866037,
+  "env_db": 1.0127291518427788,
+  "gate_viol": null
+ },
+ "natural/ks_g200/f1_scales_straight_a.wav": {
+  "lag": 32,
+  "note_err_c": 9.099099328720317,
+  "motion_err_c": 13.794539977748425,
+  "partial_dev_c": 13.189052227726005,
+  "env_db": 0.5522712980183389,
+  "gate_viol": null
+ },
+ "natural/ks_g60/f1_scales_straight_a.wav": {
+  "lag": 53,
+  "note_err_c": 6.434641928134056,
+  "motion_err_c": 14.57181698727274,
+  "partial_dev_c": 12.215494330360592,
+  "env_db": 0.624845754956729,
+  "gate_viol": null
+ },
+ "natural/pass/f1_scales_straight_a.wav": {
+  "lag": 0,
+  "note_err_c": 13.32262971087967,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 0.8836041499907238,
+  "env_db": 0.0,
+  "gate_viol": null
+ },
+ "natural/sp_dn4/f1_scales_straight_a.wav": {
+  "lag": -9,
+  "note_err_c": 13.840123864049815,
+  "motion_err_c": 5.719389659711055,
+  "partial_dev_c": 2.4243697416925727,
+  "env_db": 6.531107778759945,
+  "gate_viol": null
+ },
+ "natural/sp_up4/f1_scales_straight_a.wav": {
+  "lag": -41,
+  "note_err_c": 13.026673585217168,
+  "motion_err_c": 5.702893850472086,
+  "partial_dev_c": 1.7794943269591437,
+  "env_db": 6.327265845261321,
+  "gate_viol": null
+ },
+ "natural/td_dn4/f1_scales_straight_a.wav": {
+  "lag": 191,
+  "note_err_c": 11.674909263101696,
+  "motion_err_c": 55.622008260689256,
+  "partial_dev_c": 0.7651922818903227,
+  "env_db": 6.457289312167391,
+  "gate_viol": null
+ },
+ "natural/td_up4/f1_scales_straight_a.wav": {
+  "lag": 61,
+  "note_err_c": 15.20296998120557,
+  "motion_err_c": 38.13698504569829,
+  "partial_dev_c": 1.3037248750044972,
+  "env_db": 6.41440082885912,
+  "gate_viol": null
+ },
+ "synthetic/input/f1_scales_straight_a.wav": {
+  "note_err_c": 31.53609945064801,
+  "partial_dev_c": 0.9063809482094719
+ },
+ "synthetic/ks_g0/f1_scales_straight_a.wav": {
+  "lag": 31,
+  "note_err_c": 3.007895872352833,
+  "motion_err_c": 24.577126717900665,
+  "partial_dev_c": 11.13169083995216,
+  "env_db": 0.9812442237179652,
+  "gate_viol": null
+ },
+ "synthetic/ks_g200/f1_scales_straight_a.wav": {
+  "lag": 1,
+  "note_err_c": 14.241913180132336,
+  "motion_err_c": 18.786964123215277,
+  "partial_dev_c": 12.880638651682249,
+  "env_db": 0.6802691452836244,
+  "gate_viol": null
+ },
+ "synthetic/ks_g60/f1_scales_straight_a.wav": {
+  "lag": 44,
+  "note_err_c": 10.032883525918361,
+  "motion_err_c": 21.41838858715808,
+  "partial_dev_c": 13.364574217542819,
+  "env_db": 0.7754081576811555,
+  "gate_viol": null
+ },
+ "natural/input/f1_scales_vocal_fry_a.wav": {
+  "note_err_c": 11.356976075611655,
+  "partial_dev_c": 0.9948157900979782
+ },
+ "natural/ks_g0/f1_scales_vocal_fry_a.wav": {
+  "lag": -63,
+  "note_err_c": 3.5515827114310525,
+  "motion_err_c": 26.237635328200312,
+  "partial_dev_c": 10.74829785946499,
+  "env_db": 1.4023525509599832,
+  "gate_viol": 0.5215272136474411
+ },
+ "natural/ks_g200/f1_scales_vocal_fry_a.wav": {
+  "lag": -21,
+  "note_err_c": 11.13563662663158,
+  "motion_err_c": 137.99924871083766,
+  "partial_dev_c": 11.449483012925194,
+  "env_db": 1.569455596485371,
+  "gate_viol": 0.6116978066612511
+ },
+ "natural/ks_g60/f1_scales_vocal_fry_a.wav": {
+  "lag": 13,
+  "note_err_c": 5.80514750832242,
+  "motion_err_c": 23.48706711177761,
+  "partial_dev_c": 11.713442032255815,
+  "env_db": 1.5963218613611407,
+  "gate_viol": 0.6141348497156783
+ },
+ "natural/pass/f1_scales_vocal_fry_a.wav": {
+  "lag": 0,
+  "note_err_c": 11.356976075611655,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 0.9948157900979782,
+  "env_db": 0.0,
+  "gate_viol": 0.0
+ },
+ "natural/sp_dn4/f1_scales_vocal_fry_a.wav": {
+  "lag": 35,
+  "note_err_c": 13.91451486974995,
+  "motion_err_c": 145.45612409229645,
+  "partial_dev_c": 1.6634383465189526,
+  "env_db": 6.0878073246871,
+  "gate_viol": 1.0
+ },
+ "natural/sp_up4/f1_scales_vocal_fry_a.wav": {
+  "lag": 14,
+  "note_err_c": 11.9416082726149,
+  "motion_err_c": 14.10210125737251,
+  "partial_dev_c": 1.7231181653270853,
+  "env_db": 6.017389766262137,
+  "gate_viol": 1.0
+ },
+ "natural/td_dn4/f1_scales_vocal_fry_a.wav": {
+  "lag": 1974,
+  "note_err_c": 14.729053332860644,
+  "motion_err_c": 58.46444221956174,
+  "partial_dev_c": 1.0179941985517942,
+  "env_db": 5.876695154629873,
+  "gate_viol": 1.0
+ },
+ "natural/td_up4/f1_scales_vocal_fry_a.wav": {
+  "lag": 305,
+  "note_err_c": 8.931201148035143,
+  "motion_err_c": 39.1531359281885,
+  "partial_dev_c": 1.2818504038279521,
+  "env_db": 5.700190050184439,
+  "gate_viol": 1.0
+ },
+ "synthetic/input/f1_scales_vocal_fry_a.wav": {
+  "note_err_c": 29.604493084349997,
+  "partial_dev_c": 0.9573755817861287
+ },
+ "synthetic/ks_g0/f1_scales_vocal_fry_a.wav": {
+  "lag": 2,
+  "note_err_c": 5.269733075205188,
+  "motion_err_c": 25.552788187590092,
+  "partial_dev_c": 11.001584132746244,
+  "env_db": 0.7942279291688178,
+  "gate_viol": 0.6219816819317235
+ },
+ "synthetic/ks_g200/f1_scales_vocal_fry_a.wav": {
+  "lag": -21,
+  "note_err_c": 16.350707057223808,
+  "motion_err_c": 23.20551009424852,
+  "partial_dev_c": 13.55141651739724,
+  "env_db": 1.165090515968767,
+  "gate_viol": 0.6336386344712739
+ },
+ "synthetic/ks_g60/f1_scales_vocal_fry_a.wav": {
+  "lag": 0,
+  "note_err_c": 10.439680338780839,
+  "motion_err_c": 24.250996833525434,
+  "partial_dev_c": 12.622580977209752,
+  "env_db": 0.9662196444697243,
+  "gate_viol": 0.6561199000832639
+ },
+ "natural/input/f2_caro_straight.wav": {
+  "note_err_c": 32.26758794403379,
+  "partial_dev_c": 1.3645147697235749
+ },
+ "natural/ks_g0/f2_caro_straight.wav": {
+  "lag": -5,
+  "note_err_c": 2.776172004341774,
+  "motion_err_c": 23.981960284353978,
+  "partial_dev_c": 12.323750435872352,
+  "env_db": 1.329092262246378,
+  "gate_viol": 0.4634146341463415
+ },
+ "natural/ks_g200/f2_caro_straight.wav": {
+  "lag": -21,
+  "note_err_c": 8.353305962932069,
+  "motion_err_c": 20.84771559735445,
+  "partial_dev_c": 14.903904153170567,
+  "env_db": 1.0822800024400137,
+  "gate_viol": 0.5121951219512195
+ },
+ "natural/ks_g60/f2_caro_straight.wav": {
+  "lag": 23,
+  "note_err_c": 6.964476861172486,
+  "motion_err_c": 22.876398637812475,
+  "partial_dev_c": 14.655257020227804,
+  "env_db": 1.1575733231528489,
+  "gate_viol": 0.6585365853658537
+ },
+ "natural/pass/f2_caro_straight.wav": {
+  "lag": 0,
+  "note_err_c": 32.26758794403379,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 1.3645147697235749,
+  "env_db": 0.0,
+  "gate_viol": 0.0
+ },
+ "natural/sp_dn4/f2_caro_straight.wav": {
+  "lag": 62,
+  "note_err_c": 32.86957716318766,
+  "motion_err_c": 12.65729306159184,
+  "partial_dev_c": 2.262497277071395,
+  "env_db": 9.444491436668788,
+  "gate_viol": 1.0
+ },
+ "natural/sp_up4/f2_caro_straight.wav": {
+  "lag": 7,
+  "note_err_c": 30.317126808022408,
+  "motion_err_c": 7.866130228335611,
+  "partial_dev_c": 1.8260235191122622,
+  "env_db": 5.661974015332433,
+  "gate_viol": 1.0
+ },
+ "natural/td_dn4/f2_caro_straight.wav": {
+  "lag": 2845,
+  "note_err_c": 27.808115586158465,
+  "motion_err_c": 27.24946010074222,
+  "partial_dev_c": 1.2671589535586292,
+  "env_db": 8.847283283112294,
+  "gate_viol": 1.0
+ },
+ "natural/td_up4/f2_caro_straight.wav": {
+  "lag": 1238,
+  "note_err_c": 32.8255282447567,
+  "motion_err_c": 21.414660083688084,
+  "partial_dev_c": 1.714105294281456,
+  "env_db": 5.409522806553558,
+  "gate_viol": 1.0
+ },
+ "synthetic/input/f2_caro_straight.wav": {
+  "note_err_c": 28.723830244394733,
+  "partial_dev_c": 1.4305595386007686
+ },
+ "synthetic/ks_g0/f2_caro_straight.wav": {
+  "lag": -21,
+  "note_err_c": 2.702886041821216,
+  "motion_err_c": 32.127442454572645,
+  "partial_dev_c": 13.109100163566987,
+  "env_db": 2.2539765455650627,
+  "gate_viol": 0.41025641025641024
+ },
+ "synthetic/ks_g200/f2_caro_straight.wav": {
+  "lag": 42,
+  "note_err_c": 10.286328110780616,
+  "motion_err_c": 22.352134784966903,
+  "partial_dev_c": 15.406286323374088,
+  "env_db": 1.2670308906708048,
+  "gate_viol": 0.5128205128205128
+ },
+ "synthetic/ks_g60/f2_caro_straight.wav": {
+  "lag": 38,
+  "note_err_c": 4.985589570689228,
+  "motion_err_c": 24.384602715817127,
+  "partial_dev_c": 14.724645268120932,
+  "env_db": 1.4233778466041669,
+  "gate_viol": 0.5128205128205128
+ },
+ "natural/input/f2_caro_vibrato.wav": {
+  "note_err_c": 26.480424276814006,
+  "partial_dev_c": 3.793225272043005
+ },
+ "natural/ks_g0/f2_caro_vibrato.wav": {
+  "lag": 12,
+  "note_err_c": 5.045893218764778,
+  "motion_err_c": 24.34645495515122,
+  "partial_dev_c": 13.375049186510678,
+  "env_db": 1.5016341111639535,
+  "gate_viol": 0.24324324324324326,
+  "vib_ratio": 0.981466300278201
+ },
+ "natural/ks_g200/f2_caro_vibrato.wav": {
+  "lag": 45,
+  "note_err_c": 19.661241824525206,
+  "motion_err_c": 21.739289611885436,
+  "partial_dev_c": 18.491139040205454,
+  "env_db": 0.6499512645363488,
+  "gate_viol": 0.40540540540540543,
+  "vib_ratio": 1.1386779192386216
+ },
+ "natural/ks_g60/f2_caro_vibrato.wav": {
+  "lag": 46,
+  "note_err_c": 22.56705243242891,
+  "motion_err_c": 21.433552977526073,
+  "partial_dev_c": 16.706339105130212,
+  "env_db": 0.7734348858602971,
+  "gate_viol": 0.4864864864864865,
+  "vib_ratio": 1.1121108361060477
+ },
+ "natural/pass/f2_caro_vibrato.wav": {
+  "lag": 0,
+  "note_err_c": 26.480424276814006,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 3.793225272043005,
+  "env_db": 0.0,
+  "gate_viol": 0.0,
+  "vib_ratio": 1.0
+ },
+ "natural/sp_dn4/f2_caro_vibrato.wav": {
+  "lag": -51,
+  "note_err_c": 27.63392956170128,
+  "motion_err_c": 10.77278505862189,
+  "partial_dev_c": 6.535150939662971,
+  "env_db": 3.24873967605059,
+  "gate_viol": 1.0,
+  "vib_ratio": 1.00721704539811
+ },
+ "natural/sp_up4/f2_caro_vibrato.wav": {
+  "lag": 5,
+  "note_err_c": 29.340510427210717,
+  "motion_err_c": 9.733234130004687,
+  "partial_dev_c": 5.41457932724648,
+  "env_db": 2.927263728885571,
+  "gate_viol": 1.0,
+  "vib_ratio": 1.0118753783016186
+ },
+ "natural/td_dn4/f2_caro_vibrato.wav": {
+  "lag": 2354,
+  "note_err_c": 29.410784825099768,
+  "motion_err_c": 59.23069228876183,
+  "partial_dev_c": 3.312776864317218,
+  "env_db": 2.8384251797222144,
+  "gate_viol": 1.0,
+  "vib_ratio": 0.976710611036768
+ },
+ "natural/td_up4/f2_caro_vibrato.wav": {
+  "lag": 1010,
+  "note_err_c": 29.656310866355852,
+  "motion_err_c": 42.75941566435034,
+  "partial_dev_c": 4.844401920830588,
+  "env_db": 3.035958621552169,
+  "gate_viol": 1.0,
+  "vib_ratio": 0.9046245945218317
+ },
+ "synthetic/input/f2_caro_vibrato.wav": {
+  "note_err_c": 27.599210703211526,
+  "partial_dev_c": 3.853592018127784
+ },
+ "synthetic/ks_g0/f2_caro_vibrato.wav": {
+  "lag": 59,
+  "note_err_c": 3.27078986058757,
+  "motion_err_c": 23.67374353991244,
+  "partial_dev_c": 14.305570089762153,
+  "env_db": 1.306750062505584,
+  "gate_viol": 0.3142857142857143,
+  "vib_ratio": 1.003883493819169
+ },
+ "synthetic/ks_g200/f2_caro_vibrato.wav": {
+  "lag": 53,
+  "note_err_c": 10.767375002720215,
+  "motion_err_c": 22.760575716811648,
+  "partial_dev_c": 19.219764065400206,
+  "env_db": 0.7833434059698586,
+  "gate_viol": 0.45714285714285713,
+  "vib_ratio": 1.1402786431268257
+ },
+ "synthetic/ks_g60/f2_caro_vibrato.wav": {
+  "lag": 13,
+  "note_err_c": 14.177882482247952,
+  "motion_err_c": 23.245794207563776,
+  "partial_dev_c": 17.37068846525934,
+  "env_db": 0.9353535595615752,
+  "gate_viol": 0.45714285714285713,
+  "vib_ratio": 1.1322278952258302
+ },
+ "natural/input/f2_scales_straight_a.wav": {
+  "note_err_c": 29.10603790486101,
+  "partial_dev_c": 0.819505113126235
+ },
+ "natural/ks_g0/f2_scales_straight_a.wav": {
+  "lag": 19,
+  "note_err_c": 3.9068880869754565,
+  "motion_err_c": 22.86116164475487,
+  "partial_dev_c": 10.669405441471051,
+  "env_db": 0.7854981705968739,
+  "gate_viol": null
+ },
+ "natural/ks_g200/f2_scales_straight_a.wav": {
+  "lag": -22,
+  "note_err_c": 10.809115829499689,
+  "motion_err_c": 18.530226679419354,
+  "partial_dev_c": 12.529976165827865,
+  "env_db": 0.8683743358579583,
+  "gate_viol": null
+ },
+ "natural/ks_g60/f2_scales_straight_a.wav": {
+  "lag": -13,
+  "note_err_c": 8.354940742654804,
+  "motion_err_c": 18.85968877354301,
+  "partial_dev_c": 11.53345999502309,
+  "env_db": 0.7591816256537441,
+  "gate_viol": null
+ },
+ "natural/pass/f2_scales_straight_a.wav": {
+  "lag": 0,
+  "note_err_c": 29.10603790486101,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 0.819505113126235,
+  "env_db": 0.0,
+  "gate_viol": null
+ },
+ "natural/sp_dn4/f2_scales_straight_a.wav": {
+  "lag": 6,
+  "note_err_c": 29.391286550139426,
+  "motion_err_c": 8.074601735002451,
+  "partial_dev_c": 1.5164074479246488,
+  "env_db": 5.0387634864283335,
+  "gate_viol": null
+ },
+ "natural/sp_up4/f2_scales_straight_a.wav": {
+  "lag": 11,
+  "note_err_c": 29.22592885256222,
+  "motion_err_c": 9.585503936143141,
+  "partial_dev_c": 1.4335489385617128,
+  "env_db": 5.0216093182794035,
+  "gate_viol": null
+ },
+ "natural/td_dn4/f2_scales_straight_a.wav": {
+  "lag": 327,
+  "note_err_c": 19.566004661742056,
+  "motion_err_c": 56.81636175963292,
+  "partial_dev_c": 0.8826049269764895,
+  "env_db": 5.100967364775865,
+  "gate_viol": null
+ },
+ "natural/td_up4/f2_scales_straight_a.wav": {
+  "lag": -34,
+  "note_err_c": 24.51308209794051,
+  "motion_err_c": 35.67486640072497,
+  "partial_dev_c": 1.058685524472045,
+  "env_db": 4.956531670037664,
+  "gate_viol": null
+ },
+ "synthetic/input/f2_scales_straight_a.wav": {
+  "note_err_c": 37.58810500159859,
+  "partial_dev_c": 0.8323285053536421
+ },
+ "synthetic/ks_g0/f2_scales_straight_a.wav": {
+  "lag": 43,
+  "note_err_c": 4.539940132543961,
+  "motion_err_c": 24.091019470291716,
+  "partial_dev_c": 11.265222543433415,
+  "env_db": 1.083813228019162,
+  "gate_viol": null
+ },
+ "synthetic/ks_g200/f2_scales_straight_a.wav": {
+  "lag": 23,
+  "note_err_c": 15.95578054120358,
+  "motion_err_c": 23.185396732216688,
+  "partial_dev_c": 14.710461574514671,
+  "env_db": 0.8871335595808587,
+  "gate_viol": null
+ },
+ "synthetic/ks_g60/f2_scales_straight_a.wav": {
+  "lag": -4,
+  "note_err_c": 10.24417534785718,
+  "motion_err_c": 22.252957073138642,
+  "partial_dev_c": 14.213130877879562,
+  "env_db": 1.0291209817543445,
+  "gate_viol": null
+ },
+ "natural/input/f2_scales_vocal_fry_a.wav": {
+  "note_err_c": 18.475916614715914,
+  "partial_dev_c": 1.8912374745545262
+ },
+ "natural/ks_g0/f2_scales_vocal_fry_a.wav": {
+  "lag": 32,
+  "note_err_c": 2.939729588118098,
+  "motion_err_c": 21.530006390319727,
+  "partial_dev_c": 11.871785196848002,
+  "env_db": 0.9378881532622767,
+  "gate_viol": 0.5472287275565965
+ },
+ "natural/ks_g200/f2_scales_vocal_fry_a.wav": {
+  "lag": -11,
+  "note_err_c": 11.93768105550646,
+  "motion_err_c": 20.783032944290266,
+  "partial_dev_c": 14.703393488512265,
+  "env_db": 0.7502886467302693,
+  "gate_viol": 0.5839188134270101
+ },
+ "natural/ks_g60/f2_scales_vocal_fry_a.wav": {
+  "lag": -5,
+  "note_err_c": 5.878411703951201,
+  "motion_err_c": 20.42313834310498,
+  "partial_dev_c": 14.489372199308557,
+  "env_db": 0.6627856679457417,
+  "gate_viol": 0.6268540202966433
+ },
+ "natural/pass/f2_scales_vocal_fry_a.wav": {
+  "lag": 0,
+  "note_err_c": 18.475916614715914,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 1.8912374745545262,
+  "env_db": 0.0,
+  "gate_viol": 0.0
+ },
+ "natural/sp_dn4/f2_scales_vocal_fry_a.wav": {
+  "lag": -47,
+  "note_err_c": 16.772628822610407,
+  "motion_err_c": 10.16222816755987,
+  "partial_dev_c": 3.6010946068317713,
+  "env_db": 4.701500663778474,
+  "gate_viol": 1.0
+ },
+ "natural/sp_up4/f2_scales_vocal_fry_a.wav": {
+  "lag": 10,
+  "note_err_c": 21.086525113603216,
+  "motion_err_c": 10.798955756544167,
+  "partial_dev_c": 2.7877769570164075,
+  "env_db": 7.575634647765114,
+  "gate_viol": 1.0
+ },
+ "natural/td_dn4/f2_scales_vocal_fry_a.wav": {
+  "lag": 2057,
+  "note_err_c": 12.880007532224795,
+  "motion_err_c": 43.13222815134711,
+  "partial_dev_c": 1.8858473313418238,
+  "env_db": 4.747001184446434,
+  "gate_viol": 1.0
+ },
+ "natural/td_up4/f2_scales_vocal_fry_a.wav": {
+  "lag": 1180,
+  "note_err_c": 16.656377284877806,
+  "motion_err_c": 40.952280954096736,
+  "partial_dev_c": 2.4726426417352285,
+  "env_db": 4.607526226511079,
+  "gate_viol": 1.0
+ },
+ "synthetic/input/f2_scales_vocal_fry_a.wav": {
+  "note_err_c": 23.266614921374995,
+  "partial_dev_c": 1.9135742665018842
+ },
+ "synthetic/ks_g0/f2_scales_vocal_fry_a.wav": {
+  "lag": 29,
+  "note_err_c": 3.6246388896818758,
+  "motion_err_c": 21.610042589514364,
+  "partial_dev_c": 12.397071410674437,
+  "env_db": 0.7974209921850552,
+  "gate_viol": 0.6161213088587391
+ },
+ "synthetic/ks_g200/f2_scales_vocal_fry_a.wav": {
+  "lag": -8,
+  "note_err_c": 13.474332304585857,
+  "motion_err_c": 19.462887783919914,
+  "partial_dev_c": 15.779387125709306,
+  "env_db": 1.5082663670159984,
+  "gate_viol": 0.6304868316041501
+ },
+ "synthetic/ks_g60/f2_scales_vocal_fry_a.wav": {
+  "lag": 16,
+  "note_err_c": 11.649542078951924,
+  "motion_err_c": 21.411875959938403,
+  "partial_dev_c": 15.635371697357588,
+  "env_db": 1.222846828570015,
+  "gate_viol": 0.6735833998403831
+ },
+ "natural/input/f3_caro_straight.wav": {
+  "note_err_c": 35.40348491998907,
+  "partial_dev_c": 0.6501280552241999
+ },
+ "natural/ks_g0/f3_caro_straight.wav": {
+  "lag": 21,
+  "note_err_c": 3.0283639086312704,
+  "motion_err_c": 21.70744624616138,
+  "partial_dev_c": 10.931799857823599,
+  "env_db": 0.9429336293632227,
+  "gate_viol": 0.4857142857142857
+ },
+ "natural/ks_g200/f3_caro_straight.wav": {
+  "lag": -64,
+  "note_err_c": 13.471403747818329,
+  "motion_err_c": 21.64908542792693,
+  "partial_dev_c": 14.546150329738204,
+  "env_db": 0.9739770504799858,
+  "gate_viol": 0.6
+ },
+ "natural/ks_g60/f3_caro_straight.wav": {
+  "lag": -16,
+  "note_err_c": 8.06445345091015,
+  "motion_err_c": 22.975661279316213,
+  "partial_dev_c": 13.472444577968716,
+  "env_db": 0.6669926004078838,
+  "gate_viol": 0.6
+ },
+ "natural/pass/f3_caro_straight.wav": {
+  "lag": 0,
+  "note_err_c": 35.40348491998907,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 0.6501280552241999,
+  "env_db": 0.0,
+  "gate_viol": 0.0
+ },
+ "natural/sp_dn4/f3_caro_straight.wav": {
+  "lag": 11,
+  "note_err_c": 34.59721985194801,
+  "motion_err_c": 10.362582357964675,
+  "partial_dev_c": 1.4357984703695794,
+  "env_db": 11.07017985750205,
+  "gate_viol": 1.0
+ },
+ "natural/sp_up4/f3_caro_straight.wav": {
+  "lag": -42,
+  "note_err_c": 35.76397098342595,
+  "motion_err_c": 8.845241226090558,
+  "partial_dev_c": 1.2789625398753892,
+  "env_db": 7.60375172747477,
+  "gate_viol": 1.0
+ },
+ "natural/td_dn4/f3_caro_straight.wav": {
+  "lag": 3264,
+  "note_err_c": 33.511583741469565,
+  "motion_err_c": 22.711834797805153,
+  "partial_dev_c": 0.7118427179146607,
+  "env_db": 9.720749053117501,
+  "gate_viol": 1.0
+ },
+ "natural/td_up4/f3_caro_straight.wav": {
+  "lag": 981,
+  "note_err_c": 34.82637243178675,
+  "motion_err_c": 36.489768753848345,
+  "partial_dev_c": 0.8501756918706592,
+  "env_db": 7.636129069452554,
+  "gate_viol": 1.0
+ },
+ "synthetic/input/f3_caro_straight.wav": {
+  "note_err_c": 31.982382610884628,
+  "partial_dev_c": 0.6561581447272182
+ },
+ "synthetic/ks_g0/f3_caro_straight.wav": {
+  "lag": -56,
+  "note_err_c": 3.871147439400886,
+  "motion_err_c": 24.0532357674626,
+  "partial_dev_c": 13.064790793957396,
+  "env_db": 1.5700130770804561,
+  "gate_viol": 0.45454545454545453
+ },
+ "synthetic/ks_g200/f3_caro_straight.wav": {
+  "lag": -46,
+  "note_err_c": 22.40279831710643,
+  "motion_err_c": 19.89585346913613,
+  "partial_dev_c": 15.686627477729244,
+  "env_db": 0.46802375429934984,
+  "gate_viol": 0.5454545454545454
+ },
+ "synthetic/ks_g60/f3_caro_straight.wav": {
+  "lag": 36,
+  "note_err_c": 17.123357539935782,
+  "motion_err_c": 22.295779946856936,
+  "partial_dev_c": 15.186825532636087,
+  "env_db": 0.48003040878288816,
+  "gate_viol": 0.5454545454545454
+ },
+ "natural/input/f3_caro_vibrato.wav": {
+  "note_err_c": 24.63471976478445,
+  "partial_dev_c": 4.3784175278010595
+ },
+ "natural/ks_g0/f3_caro_vibrato.wav": {
+  "lag": 42,
+  "note_err_c": 3.73055351944879,
+  "motion_err_c": 23.341225249529828,
+  "partial_dev_c": 13.79651477004331,
+  "env_db": 1.4130721892465385,
+  "gate_viol": 0.2777777777777778,
+  "vib_ratio": 1.0262318049068588
+ },
+ "natural/ks_g200/f3_caro_vibrato.wav": {
+  "lag": -31,
+  "note_err_c": 19.520965928746904,
+  "motion_err_c": 23.014477046062797,
+  "partial_dev_c": 17.341796720068817,
+  "env_db": 0.8722027325440843,
+  "gate_viol": 0.5555555555555556,
+  "vib_ratio": 1.1911407256014255
+ },
+ "natural/ks_g60/f3_caro_vibrato.wav": {
+  "lag": 40,
+  "note_err_c": 15.08791978021091,
+  "motion_err_c": 20.9946645321364,
+  "partial_dev_c": 16.647351639340513,
+  "env_db": 0.9765967912945248,
+  "gate_viol": 0.5,
+  "vib_ratio": 1.140538274593632
+ },
+ "natural/pass/f3_caro_vibrato.wav": {
+  "lag": 0,
+  "note_err_c": 24.63471976478445,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 4.3784175278010595,
+  "env_db": 0.0,
+  "gate_viol": 0.0,
+  "vib_ratio": 1.0
+ },
+ "natural/sp_dn4/f3_caro_vibrato.wav": {
+  "lag": -22,
+  "note_err_c": 23.001970921277234,
+  "motion_err_c": 13.626831860265215,
+  "partial_dev_c": 7.099074383999765,
+  "env_db": 3.7339458295741688,
+  "gate_viol": 1.0,
+  "vib_ratio": 1.005758163425112
+ },
+ "natural/sp_up4/f3_caro_vibrato.wav": {
+  "lag": -23,
+  "note_err_c": 26.259769403582595,
+  "motion_err_c": 12.307623277212485,
+  "partial_dev_c": 6.36753321131587,
+  "env_db": 3.692471794854251,
+  "gate_viol": 1.0,
+  "vib_ratio": 1.0084433773847614
+ },
+ "natural/td_dn4/f3_caro_vibrato.wav": {
+  "lag": 2614,
+  "note_err_c": 26.565774750250853,
+  "motion_err_c": 51.324576550228784,
+  "partial_dev_c": 3.4635725967208852,
+  "env_db": 3.74415387555426,
+  "gate_viol": 1.0,
+  "vib_ratio": 0.8526659391248413
+ },
+ "natural/td_up4/f3_caro_vibrato.wav": {
+  "lag": 823,
+  "note_err_c": 25.906076363430685,
+  "motion_err_c": 43.72338137495385,
+  "partial_dev_c": 5.586264865282351,
+  "env_db": 3.650711224005613,
+  "gate_viol": 1.0,
+  "vib_ratio": 0.9212826271855783
+ },
+ "synthetic/input/f3_caro_vibrato.wav": {
+  "note_err_c": 17.901918604182697,
+  "partial_dev_c": 4.4126627766441056
+ },
+ "synthetic/ks_g0/f3_caro_vibrato.wav": {
+  "lag": 61,
+  "note_err_c": 3.20315641335054,
+  "motion_err_c": 22.34993860007553,
+  "partial_dev_c": 14.182789734578652,
+  "env_db": 1.3699348112735479,
+  "gate_viol": 0.5384615384615384,
+  "vib_ratio": 1.0508975383845098
+ },
+ "synthetic/ks_g200/f3_caro_vibrato.wav": {
+  "lag": 63,
+  "note_err_c": 16.482754820358863,
+  "motion_err_c": 21.83473856269495,
+  "partial_dev_c": 20.608516657530675,
+  "env_db": 0.7313326373363526,
+  "gate_viol": 0.6153846153846154,
+  "vib_ratio": 1.1575613514139997
+ },
+ "synthetic/ks_g60/f3_caro_vibrato.wav": {
+  "lag": -15,
+  "note_err_c": 15.45932764498132,
+  "motion_err_c": 21.59424480590379,
+  "partial_dev_c": 18.18453995473918,
+  "env_db": 0.8550262853144357,
+  "gate_viol": 0.46153846153846156,
+  "vib_ratio": 1.1567901348227276
+ },
+ "natural/input/f3_scales_straight_a.wav": {
+  "note_err_c": 35.6234886924425,
+  "partial_dev_c": 0.5142876505445801
+ },
+ "natural/ks_g0/f3_scales_straight_a.wav": {
+  "lag": 33,
+  "note_err_c": 3.0161061996432466,
+  "motion_err_c": 21.391877582625945,
+  "partial_dev_c": 13.262120671464345,
+  "env_db": 0.5418387400535485,
+  "gate_viol": null
+ },
+ "natural/ks_g200/f3_scales_straight_a.wav": {
+  "lag": -38,
+  "note_err_c": 10.677020116106462,
+  "motion_err_c": 18.36665693738672,
+  "partial_dev_c": 14.625739627537836,
+  "env_db": 0.5955547546489922,
+  "gate_viol": null
+ },
+ "natural/ks_g60/f3_scales_straight_a.wav": {
+  "lag": -21,
+  "note_err_c": 6.3377453278725255,
+  "motion_err_c": 18.8045301620112,
+  "partial_dev_c": 14.255549635921074,
+  "env_db": 0.5187250311358962,
+  "gate_viol": null
+ },
+ "natural/pass/f3_scales_straight_a.wav": {
+  "lag": 0,
+  "note_err_c": 35.6234886924425,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 0.5142876505445801,
+  "env_db": 0.0,
+  "gate_viol": null
+ },
+ "natural/sp_dn4/f3_scales_straight_a.wav": {
+  "lag": 5,
+  "note_err_c": 36.16621238813528,
+  "motion_err_c": 7.599756926460077,
+  "partial_dev_c": 1.0136137486457255,
+  "env_db": 5.413359286332069,
+  "gate_viol": null
+ },
+ "natural/sp_up4/f3_scales_straight_a.wav": {
+  "lag": 51,
+  "note_err_c": 35.21370158807832,
+  "motion_err_c": 6.033295431514513,
+  "partial_dev_c": 1.00442745690058,
+  "env_db": 5.536238613484153,
+  "gate_viol": null
+ },
+ "natural/td_dn4/f3_scales_straight_a.wav": {
+  "lag": 654,
+  "note_err_c": 31.69997251907048,
+  "motion_err_c": 50.679532083146604,
+  "partial_dev_c": 0.5386663673110095,
+  "env_db": 5.553229358685615,
+  "gate_viol": null
+ },
+ "natural/td_up4/f3_scales_straight_a.wav": {
+  "lag": -52,
+  "note_err_c": 32.54282921145536,
+  "motion_err_c": 36.30972621673628,
+  "partial_dev_c": 0.5621153262483924,
+  "env_db": 5.495354072120585,
+  "gate_viol": null
+ },
+ "synthetic/input/f3_scales_straight_a.wav": {
+  "note_err_c": 28.976310578093745,
+  "partial_dev_c": 0.5073106476612955
+ },
+ "synthetic/ks_g0/f3_scales_straight_a.wav": {
+  "lag": -17,
+  "note_err_c": 2.8192413388513202,
+  "motion_err_c": 20.661106597519574,
+  "partial_dev_c": 13.18020731408983,
+  "env_db": 0.8206356979228331,
+  "gate_viol": null
+ },
+ "synthetic/ks_g200/f3_scales_straight_a.wav": {
+  "lag": -52,
+  "note_err_c": 17.70157376697898,
+  "motion_err_c": 16.179257347771532,
+  "partial_dev_c": 14.094777405958345,
+  "env_db": 0.43455770339130034,
+  "gate_viol": null
+ },
+ "synthetic/ks_g60/f3_scales_straight_a.wav": {
+  "lag": 62,
+  "note_err_c": 10.985037349363424,
+  "motion_err_c": 18.266717638797147,
+  "partial_dev_c": 13.379808604286412,
+  "env_db": 0.3517281002644243,
+  "gate_viol": null
+ },
+ "natural/input/f3_scales_vocal_fry_a.wav": {
+  "note_err_c": 25.805033199427726,
+  "partial_dev_c": 14.746691393169256
+ },
+ "natural/ks_g0/f3_scales_vocal_fry_a.wav": {
+  "lag": -4,
+  "note_err_c": 23.165154816954328,
+  "motion_err_c": 64.97159477403119,
+  "partial_dev_c": 25.23198084056661,
+  "env_db": 2.1486453647366854,
+  "gate_viol": 0.4164976335361731
+ },
+ "natural/ks_g200/f3_scales_vocal_fry_a.wav": {
+  "lag": -5,
+  "note_err_c": 18.80989594049629,
+  "motion_err_c": 40.5143921721364,
+  "partial_dev_c": 26.029882748252163,
+  "env_db": 1.1819600495770417,
+  "gate_viol": 0.5050709939148073
+ },
+ "natural/ks_g60/f3_scales_vocal_fry_a.wav": {
+  "lag": -2,
+  "note_err_c": 15.540965840801505,
+  "motion_err_c": 43.86708762684776,
+  "partial_dev_c": 25.160185703023252,
+  "env_db": 1.1670671811146975,
+  "gate_viol": 0.5273833671399595
+ },
+ "natural/pass/f3_scales_vocal_fry_a.wav": {
+  "lag": 0,
+  "note_err_c": 25.805033199427726,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 14.746691393169256,
+  "env_db": 0.0,
+  "gate_viol": 0.0
+ },
+ "natural/sp_dn4/f3_scales_vocal_fry_a.wav": {
+  "lag": 18,
+  "note_err_c": 24.24234455353769,
+  "motion_err_c": 38.851506824030366,
+  "partial_dev_c": 14.401094415560602,
+  "env_db": 5.3538362681045815,
+  "gate_viol": 1.0
+ },
+ "natural/sp_up4/f3_scales_vocal_fry_a.wav": {
+  "lag": 36,
+  "note_err_c": 20.264192669846807,
+  "motion_err_c": 46.381912266060034,
+  "partial_dev_c": 12.495700595646182,
+  "env_db": 4.721005580949863,
+  "gate_viol": 1.0
+ },
+ "natural/td_dn4/f3_scales_vocal_fry_a.wav": {
+  "lag": 2240,
+  "note_err_c": 23.708856987792387,
+  "motion_err_c": 67.67313952805974,
+  "partial_dev_c": 10.95375352060851,
+  "env_db": 4.970739898645892,
+  "gate_viol": 1.0
+ },
+ "natural/td_up4/f3_scales_vocal_fry_a.wav": {
+  "lag": 213,
+  "note_err_c": 22.838443548664486,
+  "motion_err_c": 81.74962739518035,
+  "partial_dev_c": 17.297902589620932,
+  "env_db": 5.056595528351598,
+  "gate_viol": 1.0
+ },
+ "synthetic/input/f3_scales_vocal_fry_a.wav": {
+  "note_err_c": 17.17578214208595,
+  "partial_dev_c": 15.194676010989916
+ },
+ "synthetic/ks_g0/f3_scales_vocal_fry_a.wav": {
+  "lag": -35,
+  "note_err_c": 3.606077848659652,
+  "motion_err_c": 175.88547568429317,
+  "partial_dev_c": 19.86114984947379,
+  "env_db": 2.2259938820575504,
+  "gate_viol": 0.3931034482758621
+ },
+ "synthetic/ks_g200/f3_scales_vocal_fry_a.wav": {
+  "lag": -16,
+  "note_err_c": 7.261803477342255,
+  "motion_err_c": 185.903621443622,
+  "partial_dev_c": 25.3119601734491,
+  "env_db": 1.118323196105533,
+  "gate_viol": 0.5944827586206897
+ },
+ "synthetic/ks_g60/f3_scales_vocal_fry_a.wav": {
+  "lag": 16,
+  "note_err_c": 6.301985010697081,
+  "motion_err_c": 178.31699661262073,
+  "partial_dev_c": 24.665599093209245,
+  "env_db": 1.2049582100262508,
+  "gate_viol": 0.5896551724137931
+ },
+ "natural/input/f4_caro_straight.wav": {
+  "note_err_c": 22.979375009513888,
+  "partial_dev_c": 0.46754702868949394
+ },
+ "natural/ks_g0/f4_caro_straight.wav": {
+  "lag": 40,
+  "note_err_c": 2.8148982570670036,
+  "motion_err_c": 18.49774022221376,
+  "partial_dev_c": 11.139847045706116,
+  "env_db": 3.5207070066462087,
+  "gate_viol": 0.21739130434782608
+ },
+ "natural/ks_g200/f4_caro_straight.wav": {
+  "lag": -61,
+  "note_err_c": 3.7053234035777223,
+  "motion_err_c": 16.062253821110534,
+  "partial_dev_c": 12.516826751037478,
+  "env_db": 1.1629544197198407,
+  "gate_viol": 0.6739130434782609
+ },
+ "natural/ks_g60/f4_caro_straight.wav": {
+  "lag": -64,
+  "note_err_c": 3.3514801062140123,
+  "motion_err_c": 15.925150646787404,
+  "partial_dev_c": 12.09448133884744,
+  "env_db": 1.5961506768640012,
+  "gate_viol": 0.5869565217391305
+ },
+ "natural/pass/f4_caro_straight.wav": {
+  "lag": 0,
+  "note_err_c": 22.979375009513888,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 0.46754702868949394,
+  "env_db": 0.0,
+  "gate_viol": 0.0
+ },
+ "natural/sp_dn4/f4_caro_straight.wav": {
+  "lag": -64,
+  "note_err_c": 22.10588299786096,
+  "motion_err_c": 7.299965931594953,
+  "partial_dev_c": 0.7792482797060569,
+  "env_db": 6.8697370584008715,
+  "gate_viol": 1.0
+ },
+ "natural/sp_up4/f4_caro_straight.wav": {
+  "lag": 42,
+  "note_err_c": 19.307688177094178,
+  "motion_err_c": 10.317415870720566,
+  "partial_dev_c": 0.7674683461916241,
+  "env_db": 4.846711684016976,
+  "gate_viol": 1.0
+ },
+ "natural/td_dn4/f4_caro_straight.wav": {
+  "lag": 2795,
+  "note_err_c": 21.721929789231353,
+  "motion_err_c": 18.779913182753724,
+  "partial_dev_c": 0.49419105667852364,
+  "env_db": 2.2795780068595026,
+  "gate_viol": 1.0
+ },
+ "natural/td_up4/f4_caro_straight.wav": {
+  "lag": 1391,
+  "note_err_c": 18.893347827931223,
+  "motion_err_c": 16.486880223222787,
+  "partial_dev_c": 0.47118787474918655,
+  "env_db": 4.880674447777307,
+  "gate_viol": 1.0
+ },
+ "synthetic/input/f4_caro_straight.wav": {
+  "note_err_c": 21.89071418372929,
+  "partial_dev_c": 0.47918417957629406
+ },
+ "synthetic/ks_g0/f4_caro_straight.wav": {
+  "lag": -37,
+  "note_err_c": 3.0938177166050878,
+  "motion_err_c": 17.566432223126256,
+  "partial_dev_c": 9.989190754140719,
+  "env_db": 2.2077803278973978,
+  "gate_viol": 0.29545454545454547
+ },
+ "synthetic/ks_g200/f4_caro_straight.wav": {
+  "lag": 23,
+  "note_err_c": 6.21631820282127,
+  "motion_err_c": 15.100714371510218,
+  "partial_dev_c": 10.047470346268003,
+  "env_db": 1.215085479505493,
+  "gate_viol": 0.36363636363636365
+ },
+ "synthetic/ks_g60/f4_caro_straight.wav": {
+  "lag": 6,
+  "note_err_c": 4.4130044466694756,
+  "motion_err_c": 16.471066889260555,
+  "partial_dev_c": 10.477993250217464,
+  "env_db": 3.126897449828569,
+  "gate_viol": 0.3409090909090909
+ },
+ "natural/input/f4_caro_vibrato.wav": {
+  "note_err_c": 17.214927541399646,
+  "partial_dev_c": 2.9692624303467667
+ },
+ "natural/ks_g0/f4_caro_vibrato.wav": {
+  "lag": -27,
+  "note_err_c": 2.787421546745918,
+  "motion_err_c": 23.38412504474638,
+  "partial_dev_c": 13.315180539294406,
+  "env_db": 2.3012749683568727,
+  "gate_viol": 0.4864864864864865,
+  "vib_ratio": 1.005043540536908
+ },
+ "natural/ks_g200/f4_caro_vibrato.wav": {
+  "lag": -33,
+  "note_err_c": 6.860373335138519,
+  "motion_err_c": 21.23537512601829,
+  "partial_dev_c": 18.42315730922759,
+  "env_db": 2.8757546665258844,
+  "gate_viol": 0.4594594594594595,
+  "vib_ratio": 1.210726095257341
+ },
+ "natural/ks_g60/f4_caro_vibrato.wav": {
+  "lag": -27,
+  "note_err_c": 9.124688402598338,
+  "motion_err_c": 21.139094713680567,
+  "partial_dev_c": 16.48016946998567,
+  "env_db": 2.9901335152365203,
+  "gate_viol": 0.43243243243243246,
+  "vib_ratio": 1.2084061538201527
+ },
+ "natural/pass/f4_caro_vibrato.wav": {
+  "lag": 0,
+  "note_err_c": 17.214927541399646,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 2.9692624303467667,
+  "env_db": 0.0,
+  "gate_viol": 0.0,
+  "vib_ratio": 1.0
+ },
+ "natural/sp_dn4/f4_caro_vibrato.wav": {
+  "lag": 18,
+  "note_err_c": 18.62278397519384,
+  "motion_err_c": 8.48024393112043,
+  "partial_dev_c": 4.971368654283644,
+  "env_db": 2.164601433103874,
+  "gate_viol": 1.0,
+  "vib_ratio": 1.0185229942437106
+ },
+ "natural/sp_up4/f4_caro_vibrato.wav": {
+  "lag": -36,
+  "note_err_c": 21.168513634623196,
+  "motion_err_c": 8.45038750479284,
+  "partial_dev_c": 4.0246498730264335,
+  "env_db": 7.920132105730885,
+  "gate_viol": 1.0,
+  "vib_ratio": 1.003862906316784
+ },
+ "natural/td_dn4/f4_caro_vibrato.wav": {
+  "lag": 3483,
+  "note_err_c": 21.968612537442482,
+  "motion_err_c": 44.79832109409486,
+  "partial_dev_c": 2.458853458689446,
+  "env_db": 2.3103730493100794,
+  "gate_viol": 1.0,
+  "vib_ratio": 0.903231815035447
+ },
+ "natural/td_up4/f4_caro_vibrato.wav": {
+  "lag": 912,
+  "note_err_c": 15.80015178092708,
+  "motion_err_c": 40.34831397621116,
+  "partial_dev_c": 3.7391871998568567,
+  "env_db": 7.76423576293606,
+  "gate_viol": 1.0,
+  "vib_ratio": 0.8990839811068361
+ },
+ "synthetic/input/f4_caro_vibrato.wav": {
+  "note_err_c": 30.1606000234082,
+  "partial_dev_c": 3.012718369895901
+ },
+ "synthetic/ks_g0/f4_caro_vibrato.wav": {
+  "lag": -47,
+  "note_err_c": 4.37061321576506,
+  "motion_err_c": 25.775997341296332,
+  "partial_dev_c": 12.220806451682208,
+  "env_db": 2.1122972846891943,
+  "gate_viol": 0.4,
+  "vib_ratio": 1.0405159303681728
+ },
+ "synthetic/ks_g200/f4_caro_vibrato.wav": {
+  "lag": -11,
+  "note_err_c": 13.66367447056264,
+  "motion_err_c": 21.768057506033312,
+  "partial_dev_c": 16.898965732709087,
+  "env_db": 1.5116528246465575,
+  "gate_viol": 0.5142857142857142,
+  "vib_ratio": 1.240479629839403
+ },
+ "synthetic/ks_g60/f4_caro_vibrato.wav": {
+  "lag": -64,
+  "note_err_c": 11.522629429358815,
+  "motion_err_c": 20.801095482920694,
+  "partial_dev_c": 14.898351059875708,
+  "env_db": 1.9366244651060947,
+  "gate_viol": 0.42857142857142855,
+  "vib_ratio": 1.2188023913282544
+ },
+ "natural/input/f4_scales_vocal_fry_a.wav": {
+  "note_err_c": 21.426003325745114,
+  "partial_dev_c": 2.5660365567874828
+ },
+ "natural/ks_g0/f4_scales_vocal_fry_a.wav": {
+  "lag": 26,
+  "note_err_c": 3.553849964234132,
+  "motion_err_c": 95.28855985753243,
+  "partial_dev_c": 14.007162507472604,
+  "env_db": 0.6819472261309022,
+  "gate_viol": 0.6190476190476191
+ },
+ "natural/ks_g200/f4_scales_vocal_fry_a.wav": {
+  "lag": 56,
+  "note_err_c": 11.97321821880621,
+  "motion_err_c": 23.914639276130977,
+  "partial_dev_c": 17.865074327265415,
+  "env_db": 1.262408207657715,
+  "gate_viol": 0.6462585034013606
+ },
+ "natural/ks_g60/f4_scales_vocal_fry_a.wav": {
+  "lag": 22,
+  "note_err_c": 9.29859065793653,
+  "motion_err_c": 85.5294292615088,
+  "partial_dev_c": 16.615065529561136,
+  "env_db": 1.4174874953691186,
+  "gate_viol": 0.6598639455782312
+ },
+ "natural/pass/f4_scales_vocal_fry_a.wav": {
+  "lag": 0,
+  "note_err_c": 21.426003325745114,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 2.5660365567874828,
+  "env_db": 0.0,
+  "gate_viol": 0.0
+ },
+ "natural/sp_dn4/f4_scales_vocal_fry_a.wav": {
+  "lag": 126,
+  "note_err_c": 22.04593334652219,
+  "motion_err_c": 12.304329151088316,
+  "partial_dev_c": 4.730206192289668,
+  "env_db": 7.610627871888139,
+  "gate_viol": 1.0
+ },
+ "natural/sp_up4/f4_scales_vocal_fry_a.wav": {
+  "lag": -1,
+  "note_err_c": 20.675335317230292,
+  "motion_err_c": 10.275017192149253,
+  "partial_dev_c": 4.6701859985840235,
+  "env_db": 6.595610046138222,
+  "gate_viol": 1.0
+ },
+ "natural/td_dn4/f4_scales_vocal_fry_a.wav": {
+  "lag": 3270,
+  "note_err_c": 23.705144439514655,
+  "motion_err_c": 21.00348577822573,
+  "partial_dev_c": 2.566646544763962,
+  "env_db": 7.737520520801213,
+  "gate_viol": 1.0
+ },
+ "natural/td_up4/f4_scales_vocal_fry_a.wav": {
+  "lag": 566,
+  "note_err_c": 23.16090946838017,
+  "motion_err_c": 42.39023070446699,
+  "partial_dev_c": 3.3739519826166635,
+  "env_db": 6.379302401904469,
+  "gate_viol": 1.0
+ },
+ "synthetic/input/f4_scales_vocal_fry_a.wav": {
+  "note_err_c": 19.06313757269072,
+  "partial_dev_c": 2.629050142265349
+ },
+ "synthetic/ks_g0/f4_scales_vocal_fry_a.wav": {
+  "lag": -25,
+  "note_err_c": 4.31841551988083,
+  "motion_err_c": 25.287782963718566,
+  "partial_dev_c": 14.147288344098225,
+  "env_db": 0.7001988519580968,
+  "gate_viol": 0.4084507042253521
+ },
+ "synthetic/ks_g200/f4_scales_vocal_fry_a.wav": {
+  "lag": -4,
+  "note_err_c": 15.606861265307998,
+  "motion_err_c": 90.37972164937794,
+  "partial_dev_c": 17.251350565282635,
+  "env_db": 1.0709988771066081,
+  "gate_viol": 0.4788732394366197
+ },
+ "synthetic/ks_g60/f4_scales_vocal_fry_a.wav": {
+  "lag": -7,
+  "note_err_c": 16.970960754473936,
+  "motion_err_c": 20.516919364696175,
+  "partial_dev_c": 17.475000607302086,
+  "env_db": 1.3602754189047959,
+  "gate_viol": 0.5633802816901409
+ },
+ "natural/input/f5_caro_straight.wav": {
+  "note_err_c": 23.812328760072887,
+  "partial_dev_c": 0.355278404003911
+ },
+ "natural/ks_g0/f5_caro_straight.wav": {
+  "lag": -8,
+  "note_err_c": 3.091229953926188,
+  "motion_err_c": 17.884586237109055,
+  "partial_dev_c": 10.35153204464354,
+  "env_db": 0.646724456516424,
+  "gate_viol": null
+ },
+ "natural/ks_g200/f5_caro_straight.wav": {
+  "lag": 6,
+  "note_err_c": 5.066428627410673,
+  "motion_err_c": 16.01889648796953,
+  "partial_dev_c": 10.708399371258853,
+  "env_db": 0.4746390667890311,
+  "gate_viol": null
+ },
+ "natural/ks_g60/f5_caro_straight.wav": {
+  "lag": 33,
+  "note_err_c": 3.8545199534023666,
+  "motion_err_c": 16.4357989064009,
+  "partial_dev_c": 10.860484648409294,
+  "env_db": 1.256387868470903,
+  "gate_viol": null
+ },
+ "natural/pass/f5_caro_straight.wav": {
+  "lag": 0,
+  "note_err_c": 23.812328760072887,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 0.355278404003911,
+  "env_db": 0.0,
+  "gate_viol": null
+ },
+ "natural/sp_dn4/f5_caro_straight.wav": {
+  "lag": 2,
+  "note_err_c": 23.930568935815245,
+  "motion_err_c": 6.794841618456745,
+  "partial_dev_c": 0.6414192782570546,
+  "env_db": 12.199590084481319,
+  "gate_viol": null
+ },
+ "natural/sp_up4/f5_caro_straight.wav": {
+  "lag": -21,
+  "note_err_c": 26.800441320098457,
+  "motion_err_c": 7.844939801539749,
+  "partial_dev_c": 0.6527569871924659,
+  "env_db": 4.5638598369898205,
+  "gate_viol": null
+ },
+ "natural/td_dn4/f5_caro_straight.wav": {
+  "lag": 2379,
+  "note_err_c": 27.005594998013294,
+  "motion_err_c": 29.434954737509642,
+  "partial_dev_c": 0.3968550101589355,
+  "env_db": 4.922119726906563,
+  "gate_viol": null
+ },
+ "natural/td_up4/f5_caro_straight.wav": {
+  "lag": 980,
+  "note_err_c": 24.460888775323383,
+  "motion_err_c": 19.161315485923733,
+  "partial_dev_c": 0.38056725790962154,
+  "env_db": 4.845840931162455,
+  "gate_viol": null
+ },
+ "synthetic/input/f5_caro_straight.wav": {
+  "note_err_c": 41.50936975962321,
+  "partial_dev_c": 0.36399099149876896
+ },
+ "synthetic/ks_g0/f5_caro_straight.wav": {
+  "lag": 64,
+  "note_err_c": 4.31243943796801,
+  "motion_err_c": 24.09621092122588,
+  "partial_dev_c": 17.054421983049902,
+  "env_db": 0.5791682637289024,
+  "gate_viol": null
+ },
+ "synthetic/ks_g200/f5_caro_straight.wav": {
+  "lag": -7,
+  "note_err_c": 11.314044871899966,
+  "motion_err_c": 23.879770067847044,
+  "partial_dev_c": 18.675725914513055,
+  "env_db": 0.7034661663680329,
+  "gate_viol": null
+ },
+ "synthetic/ks_g60/f5_caro_straight.wav": {
+  "lag": 51,
+  "note_err_c": 13.049906238809172,
+  "motion_err_c": 24.09934791656177,
+  "partial_dev_c": 18.192060340148075,
+  "env_db": 0.4121114704898903,
+  "gate_viol": null
+ },
+ "natural/input/f5_caro_vibrato.wav": {
+  "note_err_c": 18.19464161920523,
+  "partial_dev_c": 6.197388497369364
+ },
+ "natural/ks_g0/f5_caro_vibrato.wav": {
+  "lag": -3,
+  "note_err_c": 3.1310310011335787,
+  "motion_err_c": 23.139097903181135,
+  "partial_dev_c": 13.941294960787264,
+  "env_db": 4.16401716103769,
+  "gate_viol": 0.9,
+  "vib_ratio": 1.0034111927747484
+ },
+ "natural/ks_g200/f5_caro_vibrato.wav": {
+  "lag": 44,
+  "note_err_c": 17.1327064536963,
+  "motion_err_c": 24.857754272674406,
+  "partial_dev_c": 20.965131662681447,
+  "env_db": 2.46256520991022,
+  "gate_viol": 1.0,
+  "vib_ratio": 1.0998699664073341
+ },
+ "natural/ks_g60/f5_caro_vibrato.wav": {
+  "lag": 10,
+  "note_err_c": 15.741183570599276,
+  "motion_err_c": 20.396037605773053,
+  "partial_dev_c": 19.931727760575008,
+  "env_db": 2.5480355025911976,
+  "gate_viol": 1.0,
+  "vib_ratio": 1.0755672196781003
+ },
+ "natural/pass/f5_caro_vibrato.wav": {
+  "lag": 0,
+  "note_err_c": 18.19464161920523,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 6.197388497369364,
+  "env_db": 0.0,
+  "gate_viol": 0.0,
+  "vib_ratio": 1.0
+ },
+ "natural/sp_dn4/f5_caro_vibrato.wav": {
+  "lag": 18,
+  "note_err_c": 12.871437730907928,
+  "motion_err_c": 13.073869734765802,
+  "partial_dev_c": 9.299822078720075,
+  "env_db": 10.841352034125299,
+  "gate_viol": 1.0,
+  "vib_ratio": 1.0203130496305772
+ },
+ "natural/sp_up4/f5_caro_vibrato.wav": {
+  "lag": -54,
+  "note_err_c": 15.179874406537138,
+  "motion_err_c": 11.387100106396842,
+  "partial_dev_c": 7.255694884295708,
+  "env_db": 4.734035804410082,
+  "gate_viol": 1.0,
+  "vib_ratio": 1.015032169855972
+ },
+ "natural/td_dn4/f5_caro_vibrato.wav": {
+  "lag": 2963,
+  "note_err_c": 18.676948709842293,
+  "motion_err_c": 70.81900098240942,
+  "partial_dev_c": 5.65820653241356,
+  "env_db": 10.829839121671764,
+  "gate_viol": 1.0,
+  "vib_ratio": 0.8749744357873164
+ },
+ "natural/td_up4/f5_caro_vibrato.wav": {
+  "lag": 643,
+  "note_err_c": 25.046929600160524,
+  "motion_err_c": 83.82876292263165,
+  "partial_dev_c": 7.146995214903988,
+  "env_db": 4.738622266286792,
+  "gate_viol": 1.0,
+  "vib_ratio": 0.8581875887196906
+ },
+ "synthetic/input/f5_caro_vibrato.wav": {
+  "note_err_c": 19.72459237703857,
+  "partial_dev_c": 6.174260833252477
+ },
+ "synthetic/ks_g0/f5_caro_vibrato.wav": {
+  "lag": -32,
+  "note_err_c": 7.531198057650373,
+  "motion_err_c": 28.613248633782284,
+  "partial_dev_c": 17.271747562680495,
+  "env_db": 1.9034287427037808,
+  "gate_viol": 0.5714285714285714,
+  "vib_ratio": 1.0106782811057842
+ },
+ "synthetic/ks_g200/f5_caro_vibrato.wav": {
+  "lag": 15,
+  "note_err_c": 19.23799954368451,
+  "motion_err_c": 25.349683822838966,
+  "partial_dev_c": 22.59154572800918,
+  "env_db": 1.947099015897527,
+  "gate_viol": 0.2857142857142857,
+  "vib_ratio": 1.0952890745177315
+ },
+ "synthetic/ks_g60/f5_caro_vibrato.wav": {
+  "lag": -18,
+  "note_err_c": 15.184298367022592,
+  "motion_err_c": 27.195847242305163,
+  "partial_dev_c": 22.540266137257625,
+  "env_db": 2.1464053609737124,
+  "gate_viol": 0.42857142857142855,
+  "vib_ratio": 1.0905449552662831
+ },
+ "natural/input/f5_scales_straight_a.wav": {
+  "note_err_c": 28.945082430748243,
+  "partial_dev_c": 0.494640202046342
+ },
+ "natural/ks_g0/f5_scales_straight_a.wav": {
+  "lag": -31,
+  "note_err_c": 2.758259548923905,
+  "motion_err_c": 20.970492006891735,
+  "partial_dev_c": 10.699119269096794,
+  "env_db": 0.6772017966768229,
+  "gate_viol": null
+ },
+ "natural/ks_g200/f5_scales_straight_a.wav": {
+  "lag": -50,
+  "note_err_c": 11.965366460842233,
+  "motion_err_c": 16.990951003896125,
+  "partial_dev_c": 12.291854960004772,
+  "env_db": 0.5641713870585429,
+  "gate_viol": null
+ },
+ "natural/ks_g60/f5_scales_straight_a.wav": {
+  "lag": 6,
+  "note_err_c": 7.774003373030496,
+  "motion_err_c": 17.661795823661777,
+  "partial_dev_c": 12.1796539360837,
+  "env_db": 5.781171697243557,
+  "gate_viol": null
+ },
+ "natural/pass/f5_scales_straight_a.wav": {
+  "lag": 0,
+  "note_err_c": 28.945082430748243,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 0.494640202046342,
+  "env_db": 0.0,
+  "gate_viol": null
+ },
+ "natural/sp_dn4/f5_scales_straight_a.wav": {
+  "lag": 6,
+  "note_err_c": 31.773602233705674,
+  "motion_err_c": 4.384009164297338,
+  "partial_dev_c": 1.0458243088225696,
+  "env_db": 5.06439494944524,
+  "gate_viol": null
+ },
+ "natural/sp_up4/f5_scales_straight_a.wav": {
+  "lag": -64,
+  "note_err_c": 29.063074597642924,
+  "motion_err_c": 6.972652616058972,
+  "partial_dev_c": 0.9506043132728298,
+  "env_db": 5.841098280364942,
+  "gate_viol": null
+ },
+ "natural/td_dn4/f5_scales_straight_a.wav": {
+  "lag": 77,
+  "note_err_c": 23.25275101307483,
+  "motion_err_c": 53.939716643494805,
+  "partial_dev_c": 0.4863918185519921,
+  "env_db": 5.049653859620208,
+  "gate_viol": null
+ },
+ "natural/td_up4/f5_scales_straight_a.wav": {
+  "lag": 31,
+  "note_err_c": 31.080922531989927,
+  "motion_err_c": 33.86294280471402,
+  "partial_dev_c": 0.6021216080398033,
+  "env_db": 5.096675426818969,
+  "gate_viol": null
+ },
+ "synthetic/input/f5_scales_straight_a.wav": {
+  "note_err_c": 33.68229056198393,
+  "partial_dev_c": 0.4996037333071667
+ },
+ "synthetic/ks_g0/f5_scales_straight_a.wav": {
+  "lag": -8,
+  "note_err_c": 3.419699726110707,
+  "motion_err_c": 24.95562500119222,
+  "partial_dev_c": 12.920195370216982,
+  "env_db": 1.140531111009475,
+  "gate_viol": null
+ },
+ "synthetic/ks_g200/f5_scales_straight_a.wav": {
+  "lag": -58,
+  "note_err_c": 11.755013431377847,
+  "motion_err_c": 21.535628629887494,
+  "partial_dev_c": 14.847129907450668,
+  "env_db": 0.6014096572071018,
+  "gate_viol": null
+ },
+ "synthetic/ks_g60/f5_scales_straight_a.wav": {
+  "lag": -9,
+  "note_err_c": 12.475284862171875,
+  "motion_err_c": 20.23023799677617,
+  "partial_dev_c": 14.08617521792083,
+  "env_db": 0.7007693334532921,
+  "gate_viol": null
+ },
+ "natural/input/f5_scales_vocal_fry_a.wav": {
+  "note_err_c": 30.206894239142713,
+  "partial_dev_c": 6.83047600419441
+ },
+ "natural/ks_g0/f5_scales_vocal_fry_a.wav": {
+  "lag": -13,
+  "note_err_c": 8.153912440003637,
+  "motion_err_c": 32.96847364640488,
+  "partial_dev_c": 12.121858367297818,
+  "env_db": 1.7156801605830556,
+  "gate_viol": 0.4950045413260672
+ },
+ "natural/ks_g200/f5_scales_vocal_fry_a.wav": {
+  "lag": 0,
+  "note_err_c": 15.098416498744939,
+  "motion_err_c": 32.51437166451644,
+  "partial_dev_c": 20.18859004911741,
+  "env_db": 1.544639555439118,
+  "gate_viol": 0.6394187102633969
+ },
+ "natural/ks_g60/f5_scales_vocal_fry_a.wav": {
+  "lag": -18,
+  "note_err_c": 12.568103624257901,
+  "motion_err_c": 31.821473192921395,
+  "partial_dev_c": 18.043102864909315,
+  "env_db": 1.7050825834425642,
+  "gate_viol": 0.6920980926430518
+ },
+ "natural/pass/f5_scales_vocal_fry_a.wav": {
+  "lag": 0,
+  "note_err_c": 30.206894239142713,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 6.83047600419441,
+  "env_db": 0.0,
+  "gate_viol": 0.0
+ },
+ "natural/sp_dn4/f5_scales_vocal_fry_a.wav": {
+  "lag": -9,
+  "note_err_c": 26.356228254180053,
+  "motion_err_c": 26.358215520791717,
+  "partial_dev_c": 9.089049198269825,
+  "env_db": 5.055547388855903,
+  "gate_viol": 1.0
+ },
+ "natural/sp_up4/f5_scales_vocal_fry_a.wav": {
+  "lag": -5,
+  "note_err_c": 23.20773774185875,
+  "motion_err_c": 17.977130951568125,
+  "partial_dev_c": 8.077631072354864,
+  "env_db": 6.604205406663066,
+  "gate_viol": 1.0
+ },
+ "natural/td_dn4/f5_scales_vocal_fry_a.wav": {
+  "lag": 3029,
+  "note_err_c": 34.532131308989335,
+  "motion_err_c": 35.963901523844235,
+  "partial_dev_c": 5.969516993187136,
+  "env_db": 5.198859564956768,
+  "gate_viol": 1.0
+ },
+ "natural/td_up4/f5_scales_vocal_fry_a.wav": {
+  "lag": 1004,
+  "note_err_c": 30.90302888818084,
+  "motion_err_c": 31.56100615667758,
+  "partial_dev_c": 8.288185489202355,
+  "env_db": 5.247076474104943,
+  "gate_viol": 1.0
+ },
+ "synthetic/input/f5_scales_vocal_fry_a.wav": {
+  "note_err_c": 24.135710362127554,
+  "partial_dev_c": 7.059922308970764
+ },
+ "synthetic/ks_g0/f5_scales_vocal_fry_a.wav": {
+  "lag": -61,
+  "note_err_c": 4.348274781341523,
+  "motion_err_c": 34.10146960481715,
+  "partial_dev_c": 14.777836966394688,
+  "env_db": 2.0084863005122484,
+  "gate_viol": 0.5162488393686165
+ },
+ "synthetic/ks_g200/f5_scales_vocal_fry_a.wav": {
+  "lag": 38,
+  "note_err_c": 15.606000641792832,
+  "motion_err_c": 33.26045513454218,
+  "partial_dev_c": 21.00939932632481,
+  "env_db": 1.6508582716623843,
+  "gate_viol": 0.5942432683379758
+ },
+ "synthetic/ks_g60/f5_scales_vocal_fry_a.wav": {
+  "lag": 21,
+  "note_err_c": 15.348639048907927,
+  "motion_err_c": 33.93972973867563,
+  "partial_dev_c": 19.548836081723024,
+  "env_db": 1.6537144949187124,
+  "gate_viol": 0.5636025998142989
+ },
+ "natural/input/m1_caro_straight.wav": {
+  "note_err_c": 18.57923474310678,
+  "partial_dev_c": 0.6682511335846643
+ },
+ "natural/ks_g0/m1_caro_straight.wav": {
+  "lag": 35,
+  "note_err_c": 2.7352736894430336,
+  "motion_err_c": 23.41589102650163,
+  "partial_dev_c": 12.5910168681721,
+  "env_db": 0.5168655036846965,
+  "gate_viol": 1.0
+ },
+ "natural/ks_g200/m1_caro_straight.wav": {
+  "lag": 11,
+  "note_err_c": 15.092956005542248,
+  "motion_err_c": 17.60261282292565,
+  "partial_dev_c": 13.075489027551276,
+  "env_db": 0.4986616447776545,
+  "gate_viol": 1.0
+ },
+ "natural/ks_g60/m1_caro_straight.wav": {
+  "lag": 47,
+  "note_err_c": 7.7178407422946975,
+  "motion_err_c": 21.772449888338638,
+  "partial_dev_c": 14.174673038519003,
+  "env_db": 0.49965613218476634,
+  "gate_viol": 1.0
+ },
+ "natural/pass/m1_caro_straight.wav": {
+  "lag": 0,
+  "note_err_c": 18.57923474310678,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 0.6682511335846643,
+  "env_db": 0.0,
+  "gate_viol": 0.0
+ },
+ "natural/sp_dn4/m1_caro_straight.wav": {
+  "lag": -41,
+  "note_err_c": 24.219382607487773,
+  "motion_err_c": 9.073100573545918,
+  "partial_dev_c": 0.9737852771281936,
+  "env_db": 4.696027707573498,
+  "gate_viol": 1.0
+ },
+ "natural/sp_up4/m1_caro_straight.wav": {
+  "lag": -11,
+  "note_err_c": 24.4976359228113,
+  "motion_err_c": 9.120942259034873,
+  "partial_dev_c": 0.931952472697449,
+  "env_db": 6.943077455555767,
+  "gate_viol": 1.0
+ },
+ "natural/td_dn4/m1_caro_straight.wav": {
+  "lag": 2813,
+  "note_err_c": 20.203943341234776,
+  "motion_err_c": 17.481003789773347,
+  "partial_dev_c": 0.7696778453865795,
+  "env_db": 4.673900367566954,
+  "gate_viol": 1.0
+ },
+ "natural/td_up4/m1_caro_straight.wav": {
+  "lag": 899,
+  "note_err_c": 19.620941115426263,
+  "motion_err_c": 29.455180638127754,
+  "partial_dev_c": 0.6347015240799501,
+  "env_db": 5.925395088537488,
+  "gate_viol": 1.0
+ },
+ "synthetic/input/m1_caro_straight.wav": {
+  "note_err_c": 25.851207352042593,
+  "partial_dev_c": 0.6745229631245275
+ },
+ "synthetic/ks_g0/m1_caro_straight.wav": {
+  "lag": 7,
+  "note_err_c": 2.551306291252331,
+  "motion_err_c": 19.035899656495573,
+  "partial_dev_c": 10.283816701761731,
+  "env_db": 0.6481262557226587,
+  "gate_viol": 1.0
+ },
+ "synthetic/ks_g200/m1_caro_straight.wav": {
+  "lag": -55,
+  "note_err_c": 7.626651555230069,
+  "motion_err_c": 14.345782324635804,
+  "partial_dev_c": 10.607441750440122,
+  "env_db": 0.7017771298391163,
+  "gate_viol": 1.0
+ },
+ "synthetic/ks_g60/m1_caro_straight.wav": {
+  "lag": 38,
+  "note_err_c": 4.6704655199592935,
+  "motion_err_c": 16.450264324390435,
+  "partial_dev_c": 11.046268567956123,
+  "env_db": 0.9737441608799432,
+  "gate_viol": 1.0
+ },
+ "natural/input/m1_caro_vibrato.wav": {
+  "note_err_c": 25.20756086951633,
+  "partial_dev_c": 4.665393214884639
+ },
+ "natural/ks_g0/m1_caro_vibrato.wav": {
+  "lag": -9,
+  "note_err_c": 6.119241903268971,
+  "motion_err_c": 26.06283729718384,
+  "partial_dev_c": 13.53869366295342,
+  "env_db": 1.7930659631229178,
+  "gate_viol": 0.3617021276595745,
+  "vib_ratio": 0.9529745940072314
+ },
+ "natural/ks_g200/m1_caro_vibrato.wav": {
+  "lag": 3,
+  "note_err_c": 24.806949734839066,
+  "motion_err_c": 26.584772136116978,
+  "partial_dev_c": 18.55387646946548,
+  "env_db": 2.3810994011517925,
+  "gate_viol": 0.5319148936170213,
+  "vib_ratio": 1.1006272333185005
+ },
+ "natural/ks_g60/m1_caro_vibrato.wav": {
+  "lag": -12,
+  "note_err_c": 17.45417827275469,
+  "motion_err_c": 25.756340731537097,
+  "partial_dev_c": 17.734505368750987,
+  "env_db": 0.8974279405535854,
+  "gate_viol": 0.6382978723404256,
+  "vib_ratio": 1.0828634349419215
+ },
+ "natural/pass/m1_caro_vibrato.wav": {
+  "lag": 0,
+  "note_err_c": 25.20756086951633,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 4.665393214884639,
+  "env_db": 0.0,
+  "gate_viol": 0.0,
+  "vib_ratio": 1.0
+ },
+ "natural/sp_dn4/m1_caro_vibrato.wav": {
+  "lag": -52,
+  "note_err_c": 30.672680831940397,
+  "motion_err_c": 16.218206778030844,
+  "partial_dev_c": 8.658973102740333,
+  "env_db": 4.156837960821498,
+  "gate_viol": 1.0,
+  "vib_ratio": 1.0414665539439272
+ },
+ "natural/sp_up4/m1_caro_vibrato.wav": {
+  "lag": -5,
+  "note_err_c": 31.5993706442207,
+  "motion_err_c": 14.728228429675617,
+  "partial_dev_c": 8.213570430227838,
+  "env_db": 7.421359998633376,
+  "gate_viol": 1.0,
+  "vib_ratio": 1.0182888048939904
+ },
+ "natural/td_dn4/m1_caro_vibrato.wav": {
+  "lag": 2904,
+  "note_err_c": 31.07529291576759,
+  "motion_err_c": 38.248211038954786,
+  "partial_dev_c": 4.123295978648547,
+  "env_db": 3.2167108527106736,
+  "gate_viol": 1.0,
+  "vib_ratio": 0.8180164794146407
+ },
+ "natural/td_up4/m1_caro_vibrato.wav": {
+  "lag": 724,
+  "note_err_c": 25.881316388767118,
+  "motion_err_c": 52.10337183964405,
+  "partial_dev_c": 6.009370848722813,
+  "env_db": 6.1687729961161715,
+  "gate_viol": 1.0,
+  "vib_ratio": 0.8890996381054451
+ },
+ "synthetic/input/m1_caro_vibrato.wav": {
+  "note_err_c": 16.160028498103657,
+  "partial_dev_c": 4.832405125800708
+ },
+ "synthetic/ks_g0/m1_caro_vibrato.wav": {
+  "lag": 15,
+  "note_err_c": 2.980016769218196,
+  "motion_err_c": 24.80253807550442,
+  "partial_dev_c": 12.756163842171658,
+  "env_db": 2.894023022420278,
+  "gate_viol": 0.5789473684210527,
+  "vib_ratio": 0.9873325250719475
+ },
+ "synthetic/ks_g200/m1_caro_vibrato.wav": {
+  "lag": -31,
+  "note_err_c": 11.569560602500701,
+  "motion_err_c": 25.47928205791526,
+  "partial_dev_c": 17.988636452439874,
+  "env_db": 1.932282110825136,
+  "gate_viol": 0.7894736842105263,
+  "vib_ratio": 1.1143358479452101
+ },
+ "synthetic/ks_g60/m1_caro_vibrato.wav": {
+  "lag": -26,
+  "note_err_c": 14.200583329974506,
+  "motion_err_c": 25.272342165939186,
+  "partial_dev_c": 17.236520870524174,
+  "env_db": 2.1723985528741743,
+  "gate_viol": 0.7368421052631579,
+  "vib_ratio": 1.0752305708457615
+ },
+ "natural/input/m1_scales_straight_a.wav": {
+  "note_err_c": 40.603342564176046,
+  "partial_dev_c": 0.5729449153081003
+ },
+ "natural/ks_g0/m1_scales_straight_a.wav": {
+  "lag": 13,
+  "note_err_c": 6.497589527978562,
+  "motion_err_c": 21.268820588816318,
+  "partial_dev_c": 13.134872133401268,
+  "env_db": 0.6884341040448344,
+  "gate_viol": null
+ },
+ "natural/ks_g200/m1_scales_straight_a.wav": {
+  "lag": 56,
+  "note_err_c": 28.028509472994074,
+  "motion_err_c": 13.953286682964562,
+  "partial_dev_c": 12.600002183951403,
+  "env_db": 0.5187126365021449,
+  "gate_viol": null
+ },
+ "natural/ks_g60/m1_scales_straight_a.wav": {
+  "lag": -54,
+  "note_err_c": 18.797419569251815,
+  "motion_err_c": 16.907045706360954,
+  "partial_dev_c": 14.24471941004476,
+  "env_db": 0.5898329237588555,
+  "gate_viol": null
+ },
+ "natural/pass/m1_scales_straight_a.wav": {
+  "lag": 0,
+  "note_err_c": 40.603342564176046,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 0.5729449153081003,
+  "env_db": 0.0,
+  "gate_viol": null
+ },
+ "natural/sp_dn4/m1_scales_straight_a.wav": {
+  "lag": 44,
+  "note_err_c": 40.41239106878902,
+  "motion_err_c": 10.503603633409554,
+  "partial_dev_c": 0.76396804667682,
+  "env_db": 4.557580591128734,
+  "gate_viol": null
+ },
+ "natural/sp_up4/m1_scales_straight_a.wav": {
+  "lag": 35,
+  "note_err_c": 40.70269383654278,
+  "motion_err_c": 7.168740959136436,
+  "partial_dev_c": 0.6918806542099796,
+  "env_db": 4.299298478650931,
+  "gate_viol": null
+ },
+ "natural/td_dn4/m1_scales_straight_a.wav": {
+  "lag": 43,
+  "note_err_c": 39.341900524737866,
+  "motion_err_c": 37.72261415766029,
+  "partial_dev_c": 0.6818984541850431,
+  "env_db": 4.4934816434423475,
+  "gate_viol": null
+ },
+ "natural/td_up4/m1_scales_straight_a.wav": {
+  "lag": -117,
+  "note_err_c": 36.18932296005619,
+  "motion_err_c": 26.44024233947223,
+  "partial_dev_c": 0.5038675708815035,
+  "env_db": 4.173577927373144,
+  "gate_viol": null
+ },
+ "synthetic/input/m1_scales_straight_a.wav": {
+  "note_err_c": 27.32857586987211,
+  "partial_dev_c": 0.5702565938633634
+ },
+ "synthetic/ks_g0/m1_scales_straight_a.wav": {
+  "lag": 44,
+  "note_err_c": 2.864402860987923,
+  "motion_err_c": 22.2544091256975,
+  "partial_dev_c": 12.488377631802027,
+  "env_db": 0.4825159412975798,
+  "gate_viol": null
+ },
+ "synthetic/ks_g200/m1_scales_straight_a.wav": {
+  "lag": -38,
+  "note_err_c": 5.71140380823681,
+  "motion_err_c": 15.662532709404202,
+  "partial_dev_c": 12.923452252978475,
+  "env_db": 0.4563709920526917,
+  "gate_viol": null
+ },
+ "synthetic/ks_g60/m1_scales_straight_a.wav": {
+  "lag": 57,
+  "note_err_c": 10.96839748983075,
+  "motion_err_c": 19.063757704064386,
+  "partial_dev_c": 13.224982534757151,
+  "env_db": 0.47683400305859,
+  "gate_viol": null
+ },
+ "natural/input/m1_scales_vocal_fry_e.wav": {
+  "note_err_c": 29.19957642620193,
+  "partial_dev_c": 1.6464415780250476
+ },
+ "natural/ks_g0/m1_scales_vocal_fry_e.wav": {
+  "lag": -37,
+  "note_err_c": 3.151498263468966,
+  "motion_err_c": 26.243938009525692,
+  "partial_dev_c": 11.865774930242576,
+  "env_db": 1.0253429540485002,
+  "gate_viol": 0.40337146297411197
+ },
+ "natural/ks_g200/m1_scales_vocal_fry_e.wav": {
+  "lag": 22,
+  "note_err_c": 22.637949094806118,
+  "motion_err_c": 18.33085943730909,
+  "partial_dev_c": 14.456365665291555,
+  "env_db": 0.6328997356781353,
+  "gate_viol": 0.4406983744732089
+ },
+ "natural/ks_g60/m1_scales_vocal_fry_e.wav": {
+  "lag": 9,
+  "note_err_c": 12.616702590850991,
+  "motion_err_c": 19.69294716702819,
+  "partial_dev_c": 14.203356397273485,
+  "env_db": 0.6997944714273164,
+  "gate_viol": 0.4136062612883805
+ },
+ "natural/pass/m1_scales_vocal_fry_e.wav": {
+  "lag": 0,
+  "note_err_c": 29.19957642620193,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 1.6464415780250476,
+  "env_db": 0.0,
+  "gate_viol": 0.0
+ },
+ "natural/sp_dn4/m1_scales_vocal_fry_e.wav": {
+  "lag": -64,
+  "note_err_c": 27.738829522797232,
+  "motion_err_c": 7.5881122350193495,
+  "partial_dev_c": 2.49958198862761,
+  "env_db": 5.9528953444200825,
+  "gate_viol": 1.0
+ },
+ "natural/sp_up4/m1_scales_vocal_fry_e.wav": {
+  "lag": 57,
+  "note_err_c": 30.507335362618278,
+  "motion_err_c": 10.279404080796736,
+  "partial_dev_c": 2.444346105119116,
+  "env_db": 5.697575582949598,
+  "gate_viol": 1.0
+ },
+ "natural/td_dn4/m1_scales_vocal_fry_e.wav": {
+  "lag": -7,
+  "note_err_c": 26.594591459920252,
+  "motion_err_c": 115.50834544364993,
+  "partial_dev_c": 1.709845257555042,
+  "env_db": 6.0920847113839,
+  "gate_viol": 1.0
+ },
+ "natural/td_up4/m1_scales_vocal_fry_e.wav": {
+  "lag": -64,
+  "note_err_c": 27.66382869931408,
+  "motion_err_c": 46.2162289235808,
+  "partial_dev_c": 1.7579918221026145,
+  "env_db": 5.6621785648823275,
+  "gate_viol": 1.0
+ },
+ "synthetic/input/m1_scales_vocal_fry_e.wav": {
+  "note_err_c": 23.314204514395442,
+  "partial_dev_c": 1.6110948296109195
+ },
+ "synthetic/ks_g0/m1_scales_vocal_fry_e.wav": {
+  "lag": -60,
+  "note_err_c": 4.196857509025676,
+  "motion_err_c": 25.255026858886083,
+  "partial_dev_c": 11.304997805858136,
+  "env_db": 0.8532500733951004,
+  "gate_viol": 0.40294840294840295
+ },
+ "synthetic/ks_g200/m1_scales_vocal_fry_e.wav": {
+  "lag": 29,
+  "note_err_c": 13.966140414885217,
+  "motion_err_c": 16.538606697807342,
+  "partial_dev_c": 13.84966702298664,
+  "env_db": 0.6798688120860017,
+  "gate_viol": 0.41707616707616707
+ },
+ "synthetic/ks_g60/m1_scales_vocal_fry_e.wav": {
+  "lag": -36,
+  "note_err_c": 12.008604740298097,
+  "motion_err_c": 19.29990628812978,
+  "partial_dev_c": 14.605102934593155,
+  "env_db": 0.6368482924130847,
+  "gate_viol": 0.4090909090909091
+ },
+ "natural/input/m2_caro_straight.wav": {
+  "note_err_c": 19.715103720843672,
+  "partial_dev_c": 2.2520673249186736
+ },
+ "natural/ks_g0/m2_caro_straight.wav": {
+  "lag": -30,
+  "note_err_c": 3.2454156879772427,
+  "motion_err_c": 205.1421173950368,
+  "partial_dev_c": 12.097707756456956,
+  "env_db": 1.0071359977751284,
+  "gate_viol": 0.7142857142857143
+ },
+ "natural/ks_g200/m2_caro_straight.wav": {
+  "lag": -25,
+  "note_err_c": 14.46329148215159,
+  "motion_err_c": 33.78756608947218,
+  "partial_dev_c": 15.355968333373736,
+  "env_db": 0.35221500142710943,
+  "gate_viol": 0.9523809523809523
+ },
+ "natural/ks_g60/m2_caro_straight.wav": {
+  "lag": 51,
+  "note_err_c": 7.5159030375079965,
+  "motion_err_c": 29.38766323445905,
+  "partial_dev_c": 14.763078738598503,
+  "env_db": 0.4907230226025433,
+  "gate_viol": 0.7619047619047619
+ },
+ "natural/pass/m2_caro_straight.wav": {
+  "lag": 0,
+  "note_err_c": 19.715103720843672,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 2.2520673249186736,
+  "env_db": 0.0,
+  "gate_viol": 0.0
+ },
+ "natural/sp_dn4/m2_caro_straight.wav": {
+  "lag": 46,
+  "note_err_c": 21.817630080727326,
+  "motion_err_c": 15.227576877869717,
+  "partial_dev_c": 5.832393302370069,
+  "env_db": 4.1790757816410125,
+  "gate_viol": 1.0
+ },
+ "natural/sp_up4/m2_caro_straight.wav": {
+  "lag": 9,
+  "note_err_c": 17.996997928764586,
+  "motion_err_c": 15.560476933461809,
+  "partial_dev_c": 5.508136359539988,
+  "env_db": 4.189266910077476,
+  "gate_viol": 1.0
+ },
+ "natural/td_dn4/m2_caro_straight.wav": {
+  "lag": 3444,
+  "note_err_c": 23.579744868438524,
+  "motion_err_c": 39.38168076322221,
+  "partial_dev_c": 2.052969401387257,
+  "env_db": 4.073113151136191,
+  "gate_viol": 1.0
+ },
+ "natural/td_up4/m2_caro_straight.wav": {
+  "lag": 1143,
+  "note_err_c": 19.548252269405452,
+  "motion_err_c": 27.005160832952186,
+  "partial_dev_c": 3.0049967278867165,
+  "env_db": 4.344261267675915,
+  "gate_viol": 1.0
+ },
+ "synthetic/input/m2_caro_straight.wav": {
+  "note_err_c": 23.16901204871158,
+  "partial_dev_c": 2.3070079780900725
+ },
+ "synthetic/ks_g0/m2_caro_straight.wav": {
+  "lag": 57,
+  "note_err_c": 3.915215045319428,
+  "motion_err_c": 179.82852956331521,
+  "partial_dev_c": 11.211947224973443,
+  "env_db": 1.017595011449956,
+  "gate_viol": 0.68
+ },
+ "synthetic/ks_g200/m2_caro_straight.wav": {
+  "lag": 59,
+  "note_err_c": 17.759703264091513,
+  "motion_err_c": 184.5443108872484,
+  "partial_dev_c": 14.545765840652148,
+  "env_db": 1.07221657135141,
+  "gate_viol": 0.96
+ },
+ "synthetic/ks_g60/m2_caro_straight.wav": {
+  "lag": 42,
+  "note_err_c": 9.577302516366899,
+  "motion_err_c": 160.60578607657465,
+  "partial_dev_c": 15.016835066268182,
+  "env_db": 0.681539388685611,
+  "gate_viol": 0.88
+ },
+ "natural/input/m2_caro_vibrato.wav": {
+  "note_err_c": 18.957119367138034,
+  "partial_dev_c": 3.684592526094579
+ },
+ "natural/ks_g0/m2_caro_vibrato.wav": {
+  "lag": 9,
+  "note_err_c": 6.796276065988309,
+  "motion_err_c": 169.5132578240961,
+  "partial_dev_c": 11.777336237697142,
+  "env_db": 1.3592323171237797,
+  "gate_viol": 0.7391304347826086,
+  "vib_ratio": 1.004794842520734
+ },
+ "natural/ks_g200/m2_caro_vibrato.wav": {
+  "lag": -46,
+  "note_err_c": 22.35175192814313,
+  "motion_err_c": 20.395909777774914,
+  "partial_dev_c": 16.349170076175277,
+  "env_db": 1.1983015814469147,
+  "gate_viol": 0.8695652173913043,
+  "vib_ratio": 1.1775440838526805
+ },
+ "natural/ks_g60/m2_caro_vibrato.wav": {
+  "lag": -54,
+  "note_err_c": 13.427266801264238,
+  "motion_err_c": 24.22540260883889,
+  "partial_dev_c": 15.983785049759629,
+  "env_db": 0.788305904548035,
+  "gate_viol": 0.927536231884058,
+  "vib_ratio": 1.1536659591664358
+ },
+ "natural/pass/m2_caro_vibrato.wav": {
+  "lag": 0,
+  "note_err_c": 18.957119367138034,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 3.684592526094579,
+  "env_db": 0.0,
+  "gate_viol": 0.0,
+  "vib_ratio": 1.0
+ },
+ "natural/sp_dn4/m2_caro_vibrato.wav": {
+  "lag": -37,
+  "note_err_c": 18.72738398886031,
+  "motion_err_c": 11.222831142974139,
+  "partial_dev_c": 7.9998134631280955,
+  "env_db": 4.935436222968081,
+  "gate_viol": 1.0,
+  "vib_ratio": 1.0515733055739818
+ },
+ "natural/sp_up4/m2_caro_vibrato.wav": {
+  "lag": 110,
+  "note_err_c": 19.100058790474804,
+  "motion_err_c": 11.225234771453799,
+  "partial_dev_c": 7.726892958397166,
+  "env_db": 4.482953299900324,
+  "gate_viol": 1.0,
+  "vib_ratio": 1.0000028951840585
+ },
+ "natural/td_dn4/m2_caro_vibrato.wav": {
+  "lag": 2726,
+  "note_err_c": 25.48918073920845,
+  "motion_err_c": 37.8509131707503,
+  "partial_dev_c": 3.525530505627498,
+  "env_db": 4.572184503321963,
+  "gate_viol": 1.0,
+  "vib_ratio": 0.9075125493039258
+ },
+ "natural/td_up4/m2_caro_vibrato.wav": {
+  "lag": 839,
+  "note_err_c": 21.29558057888471,
+  "motion_err_c": 42.500295508963724,
+  "partial_dev_c": 4.826453993862733,
+  "env_db": 4.4293203378109665,
+  "gate_viol": 1.0,
+  "vib_ratio": 0.8196973350803243
+ },
+ "synthetic/input/m2_caro_vibrato.wav": {
+  "note_err_c": 19.276100018851253,
+  "partial_dev_c": 3.747899057637507
+ },
+ "synthetic/ks_g0/m2_caro_vibrato.wav": {
+  "lag": -34,
+  "note_err_c": 8.260216005542134,
+  "motion_err_c": 85.05970978293293,
+  "partial_dev_c": 12.048883652723363,
+  "env_db": 1.6297968073865314,
+  "gate_viol": 0.7910447761194029,
+  "vib_ratio": 1.0422179223357069
+ },
+ "synthetic/ks_g200/m2_caro_vibrato.wav": {
+  "lag": 54,
+  "note_err_c": 14.390521199797377,
+  "motion_err_c": 90.05673911063339,
+  "partial_dev_c": 16.850081694837797,
+  "env_db": 0.47376688154280644,
+  "gate_viol": 0.9402985074626866,
+  "vib_ratio": 1.0180311903639014
+ },
+ "synthetic/ks_g60/m2_caro_vibrato.wav": {
+  "lag": -17,
+  "note_err_c": 12.782003054394863,
+  "motion_err_c": 94.83642318928614,
+  "partial_dev_c": 16.494155656924665,
+  "env_db": 0.41639222688739186,
+  "gate_viol": 0.9104477611940298,
+  "vib_ratio": 1.0675657041749456
+ },
+ "natural/input/m2_scales_straight_a.wav": {
+  "note_err_c": 19.16474324892414,
+  "partial_dev_c": 0.8707156086126797
+ },
+ "natural/ks_g0/m2_scales_straight_a.wav": {
+  "lag": 23,
+  "note_err_c": 2.902366312435106,
+  "motion_err_c": 20.412810519843195,
+  "partial_dev_c": 10.191393386656433,
+  "env_db": 0.5388506151177094,
+  "gate_viol": null
+ },
+ "natural/ks_g200/m2_scales_straight_a.wav": {
+  "lag": -25,
+  "note_err_c": 11.356914191982128,
+  "motion_err_c": 13.579299077994314,
+  "partial_dev_c": 9.449817845292763,
+  "env_db": 0.5648430359432786,
+  "gate_viol": null
+ },
+ "natural/ks_g60/m2_scales_straight_a.wav": {
+  "lag": -21,
+  "note_err_c": 6.858230978025404,
+  "motion_err_c": 16.240491739502904,
+  "partial_dev_c": 10.794575235747214,
+  "env_db": 0.4880815380316034,
+  "gate_viol": null
+ },
+ "natural/pass/m2_scales_straight_a.wav": {
+  "lag": 0,
+  "note_err_c": 19.16474324892414,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 0.8707156086126797,
+  "env_db": 0.0,
+  "gate_viol": null
+ },
+ "natural/sp_dn4/m2_scales_straight_a.wav": {
+  "lag": -46,
+  "note_err_c": 20.270462802866064,
+  "motion_err_c": 8.16385226004633,
+  "partial_dev_c": 1.7203410881616832,
+  "env_db": 6.943051886461747,
+  "gate_viol": null
+ },
+ "natural/sp_up4/m2_scales_straight_a.wav": {
+  "lag": 37,
+  "note_err_c": 16.935180115288404,
+  "motion_err_c": 5.500500239706251,
+  "partial_dev_c": 1.4601108174722208,
+  "env_db": 6.85297940252951,
+  "gate_viol": null
+ },
+ "natural/td_dn4/m2_scales_straight_a.wav": {
+  "lag": 53,
+  "note_err_c": 23.17369367698143,
+  "motion_err_c": 45.284385520086964,
+  "partial_dev_c": 1.0264404442344794,
+  "env_db": 7.00444835134103,
+  "gate_viol": null
+ },
+ "natural/td_up4/m2_scales_straight_a.wav": {
+  "lag": 0,
+  "note_err_c": 21.653450128262307,
+  "motion_err_c": 30.70940681786809,
+  "partial_dev_c": 0.9002904967811106,
+  "env_db": 6.708131891443869,
+  "gate_viol": null
+ },
+ "synthetic/input/m2_scales_straight_a.wav": {
+  "note_err_c": 30.538476145158256,
+  "partial_dev_c": 0.872830015617201
+ },
+ "synthetic/ks_g0/m2_scales_straight_a.wav": {
+  "lag": 15,
+  "note_err_c": 3.2095692650182173,
+  "motion_err_c": 24.604362583011792,
+  "partial_dev_c": 12.562130988163673,
+  "env_db": 0.8333445946526798,
+  "gate_viol": null
+ },
+ "synthetic/ks_g200/m2_scales_straight_a.wav": {
+  "lag": 124,
+  "note_err_c": 19.99804321223553,
+  "motion_err_c": 15.78155865111509,
+  "partial_dev_c": 11.047702871131875,
+  "env_db": 0.3902227317335305,
+  "gate_viol": null
+ },
+ "synthetic/ks_g60/m2_scales_straight_a.wav": {
+  "lag": -31,
+  "note_err_c": 11.472634449106408,
+  "motion_err_c": 19.76129424109623,
+  "partial_dev_c": 12.976202745125853,
+  "env_db": 0.32794914040932777,
+  "gate_viol": null
+ },
+ "natural/input/m2_scales_vocal_fry_a.wav": {
+  "note_err_c": 25.765549700584984,
+  "partial_dev_c": 2.008210973933149
+ },
+ "natural/ks_g0/m2_scales_vocal_fry_a.wav": {
+  "lag": -50,
+  "note_err_c": 3.097018144617266,
+  "motion_err_c": 144.49372201362814,
+  "partial_dev_c": 12.006555218388417,
+  "env_db": 1.1454329013825553,
+  "gate_viol": 0.49523331660812847
+ },
+ "natural/ks_g200/m2_scales_vocal_fry_a.wav": {
+  "lag": -30,
+  "note_err_c": 15.338300424472209,
+  "motion_err_c": 16.996782846593195,
+  "partial_dev_c": 13.602122734096005,
+  "env_db": 0.8378409366195874,
+  "gate_viol": 0.5669844455594582
+ },
+ "natural/ks_g60/m2_scales_vocal_fry_a.wav": {
+  "lag": -61,
+  "note_err_c": 11.191848821875453,
+  "motion_err_c": 19.64855122800356,
+  "partial_dev_c": 14.077999838986301,
+  "env_db": 0.6290146589894371,
+  "gate_viol": 0.604114400401405
+ },
+ "natural/pass/m2_scales_vocal_fry_a.wav": {
+  "lag": 0,
+  "note_err_c": 25.765549700584984,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 2.008210973933149,
+  "env_db": 0.0,
+  "gate_viol": 0.0
+ },
+ "natural/sp_dn4/m2_scales_vocal_fry_a.wav": {
+  "lag": 21,
+  "note_err_c": 24.926566247071378,
+  "motion_err_c": 7.975539449425256,
+  "partial_dev_c": 5.6277914111913825,
+  "env_db": 5.610687182344034,
+  "gate_viol": 1.0
+ },
+ "natural/sp_up4/m2_scales_vocal_fry_a.wav": {
+  "lag": 27,
+  "note_err_c": 24.13096479110868,
+  "motion_err_c": 5.541098299349544,
+  "partial_dev_c": 4.210919140257242,
+  "env_db": 5.379671169780279,
+  "gate_viol": 1.0
+ },
+ "natural/td_dn4/m2_scales_vocal_fry_a.wav": {
+  "lag": 168,
+  "note_err_c": 17.948706398680088,
+  "motion_err_c": 71.61536737211485,
+  "partial_dev_c": 1.9270451774202146,
+  "env_db": 5.652621666644089,
+  "gate_viol": 1.0
+ },
+ "natural/td_up4/m2_scales_vocal_fry_a.wav": {
+  "lag": -36,
+  "note_err_c": 21.86542479698528,
+  "motion_err_c": 45.279711560161225,
+  "partial_dev_c": 2.479125346169861,
+  "env_db": 5.319343388733477,
+  "gate_viol": 1.0
+ },
+ "synthetic/input/m2_scales_vocal_fry_a.wav": {
+  "note_err_c": 20.491604298350694,
+  "partial_dev_c": 2.0195925535712576
+ },
+ "synthetic/ks_g0/m2_scales_vocal_fry_a.wav": {
+  "lag": -16,
+  "note_err_c": 3.1077202505889545,
+  "motion_err_c": 42.26972926567571,
+  "partial_dev_c": 11.866853266254704,
+  "env_db": 0.9338500624111108,
+  "gate_viol": 0.5732581967213115
+ },
+ "synthetic/ks_g200/m2_scales_vocal_fry_a.wav": {
+  "lag": -62,
+  "note_err_c": 14.010052450882881,
+  "motion_err_c": 17.85787536014207,
+  "partial_dev_c": 13.971606107607716,
+  "env_db": 0.9442510840867299,
+  "gate_viol": 0.6521516393442623
+ },
+ "synthetic/ks_g60/m2_scales_vocal_fry_a.wav": {
+  "lag": -64,
+  "note_err_c": 11.865596066950275,
+  "motion_err_c": 19.137581438200037,
+  "partial_dev_c": 13.850447336406027,
+  "env_db": 0.8722628914752706,
+  "gate_viol": 0.6608606557377049
+ },
+ "natural/input/m3_caro_straight.wav": {
+  "note_err_c": 32.600359987381125,
+  "partial_dev_c": 1.413046509107438
+ },
+ "natural/ks_g0/m3_caro_straight.wav": {
+  "lag": -157,
+  "note_err_c": 4.2219563850708255,
+  "motion_err_c": 28.172589686923963,
+  "partial_dev_c": 12.247112960589519,
+  "env_db": 0.764315369051667,
+  "gate_viol": 0.6119402985074627
+ },
+ "natural/ks_g200/m3_caro_straight.wav": {
+  "lag": -56,
+  "note_err_c": 21.593326734449192,
+  "motion_err_c": 19.6070108208324,
+  "partial_dev_c": 15.127491778774548,
+  "env_db": 1.2963545412593827,
+  "gate_viol": 0.746268656716418
+ },
+ "natural/ks_g60/m3_caro_straight.wav": {
+  "lag": -10,
+  "note_err_c": 16.249024540686037,
+  "motion_err_c": 22.884170072732076,
+  "partial_dev_c": 14.225827548576182,
+  "env_db": 1.1559537245967384,
+  "gate_viol": 0.7611940298507462
+ },
+ "natural/pass/m3_caro_straight.wav": {
+  "lag": 0,
+  "note_err_c": 32.600359987381125,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 1.413046509107438,
+  "env_db": 0.0,
+  "gate_viol": 0.0
+ },
+ "natural/sp_dn4/m3_caro_straight.wav": {
+  "lag": -60,
+  "note_err_c": 33.22932697546548,
+  "motion_err_c": 13.808748366820009,
+  "partial_dev_c": 2.291908823256741,
+  "env_db": 3.791016439362372,
+  "gate_viol": 1.0
+ },
+ "natural/sp_up4/m3_caro_straight.wav": {
+  "lag": -53,
+  "note_err_c": 31.89266636432501,
+  "motion_err_c": 12.1892644542612,
+  "partial_dev_c": 2.439383079301332,
+  "env_db": 3.8186662187757117,
+  "gate_viol": 1.0
+ },
+ "natural/td_dn4/m3_caro_straight.wav": {
+  "lag": 2963,
+  "note_err_c": 34.835211558629226,
+  "motion_err_c": 29.912097641145575,
+  "partial_dev_c": 1.4736346213895022,
+  "env_db": 3.7112945103998696,
+  "gate_viol": 1.0
+ },
+ "natural/td_up4/m3_caro_straight.wav": {
+  "lag": 1158,
+  "note_err_c": 28.43560553043494,
+  "motion_err_c": 21.85731718579418,
+  "partial_dev_c": 1.5589488986407214,
+  "env_db": 3.632348779924562,
+  "gate_viol": 1.0
+ },
+ "synthetic/input/m3_caro_straight.wav": {
+  "note_err_c": 32.03229216070508,
+  "partial_dev_c": 1.4341740166926973
+ },
+ "synthetic/ks_g0/m3_caro_straight.wav": {
+  "lag": -50,
+  "note_err_c": 2.948593966395947,
+  "motion_err_c": 26.32901225439742,
+  "partial_dev_c": 12.82860496993865,
+  "env_db": 2.0982594837247595,
+  "gate_viol": 0.47692307692307695
+ },
+ "synthetic/ks_g200/m3_caro_straight.wav": {
+  "lag": 3,
+  "note_err_c": 20.706282722574088,
+  "motion_err_c": 19.10272660110815,
+  "partial_dev_c": 14.968802649670062,
+  "env_db": 2.0627568930449645,
+  "gate_viol": 0.6615384615384615
+ },
+ "synthetic/ks_g60/m3_caro_straight.wav": {
+  "lag": -35,
+  "note_err_c": 14.565742227426426,
+  "motion_err_c": 20.71814379198913,
+  "partial_dev_c": 15.686427768016003,
+  "env_db": 2.007339190636754,
+  "gate_viol": 0.6307692307692307
+ },
+ "natural/input/m3_caro_vibrato.wav": {
+  "note_err_c": 18.298005545841647,
+  "partial_dev_c": 2.5515916566207704
+ },
+ "natural/ks_g0/m3_caro_vibrato.wav": {
+  "lag": -102,
+  "note_err_c": 3.8933261802760626,
+  "motion_err_c": 26.702897807741657,
+  "partial_dev_c": 11.987685936164585,
+  "env_db": 0.645746759854741,
+  "gate_viol": 0.6343283582089553,
+  "vib_ratio": 0.982094437644867
+ },
+ "natural/ks_g200/m3_caro_vibrato.wav": {
+  "lag": -64,
+  "note_err_c": 12.490489256574165,
+  "motion_err_c": 24.294126836562242,
+  "partial_dev_c": 15.231836291956412,
+  "env_db": 0.8552127854935884,
+  "gate_viol": 0.8059701492537313,
+  "vib_ratio": 1.146745186718343
+ },
+ "natural/ks_g60/m3_caro_vibrato.wav": {
+  "lag": -73,
+  "note_err_c": 9.236953777848612,
+  "motion_err_c": 23.927121888763978,
+  "partial_dev_c": 14.714832749451556,
+  "env_db": 0.5578160294597886,
+  "gate_viol": 0.7835820895522388,
+  "vib_ratio": 1.0812831266134997
+ },
+ "natural/pass/m3_caro_vibrato.wav": {
+  "lag": 0,
+  "note_err_c": 18.298005545841647,
+  "motion_err_c": 0.00032409013777076075,
+  "partial_dev_c": 2.5515916566207704,
+  "env_db": 0.00010553692066310989,
+  "gate_viol": 0.0,
+  "vib_ratio": 1.0
+ },
+ "natural/sp_dn4/m3_caro_vibrato.wav": {
+  "lag": 37,
+  "note_err_c": 21.76982588526903,
+  "motion_err_c": 11.462966955753204,
+  "partial_dev_c": 6.13456040829509,
+  "env_db": 4.125019425001151,
+  "gate_viol": 1.0,
+  "vib_ratio": 1.0513487505943007
+ },
+ "natural/sp_up4/m3_caro_vibrato.wav": {
+  "lag": -47,
+  "note_err_c": 18.144309801716133,
+  "motion_err_c": 10.170258867728526,
+  "partial_dev_c": 5.71103969637822,
+  "env_db": 5.428508255434023,
+  "gate_viol": 1.0,
+  "vib_ratio": 1.0332978079332744
+ },
+ "natural/td_dn4/m3_caro_vibrato.wav": {
+  "lag": 3381,
+  "note_err_c": 17.09168055133364,
+  "motion_err_c": 32.22862248563506,
+  "partial_dev_c": 2.3971833641585367,
+  "env_db": 3.8602698013427394,
+  "gate_viol": 1.0,
+  "vib_ratio": 0.8514160646343253
+ },
+ "natural/td_up4/m3_caro_vibrato.wav": {
+  "lag": 992,
+  "note_err_c": 14.883493497565155,
+  "motion_err_c": 32.774066512145545,
+  "partial_dev_c": 3.2969565735881536,
+  "env_db": 4.171706248447836,
+  "gate_viol": 1.0,
+  "vib_ratio": 0.8775916398030907
+ },
+ "synthetic/input/m3_caro_vibrato.wav": {
+  "note_err_c": 35.95470165343022,
+  "partial_dev_c": 2.629382135116257
+ },
+ "synthetic/ks_g0/m3_caro_vibrato.wav": {
+  "lag": 34,
+  "note_err_c": 5.617516587030991,
+  "motion_err_c": 22.872185039270377,
+  "partial_dev_c": 11.739615544840541,
+  "env_db": 1.7107659111940714,
+  "gate_viol": 0.584070796460177,
+  "vib_ratio": 0.975303937576939
+ },
+ "synthetic/ks_g200/m3_caro_vibrato.wav": {
+  "lag": -64,
+  "note_err_c": 28.345311192864074,
+  "motion_err_c": 27.55606097598616,
+  "partial_dev_c": 16.564143371898478,
+  "env_db": 1.497825695750002,
+  "gate_viol": 0.8141592920353983,
+  "vib_ratio": 1.180382385119802
+ },
+ "synthetic/ks_g60/m3_caro_vibrato.wav": {
+  "lag": 15,
+  "note_err_c": 25.790640783724257,
+  "motion_err_c": 25.608065497242,
+  "partial_dev_c": 15.887783266840577,
+  "env_db": 1.750345793369317,
+  "gate_viol": 0.7433628318584071,
+  "vib_ratio": 1.1011113099566188
+ },
+ "natural/input/m3_scales_straight_a.wav": {
+  "note_err_c": 37.0283253347003,
+  "partial_dev_c": 0.4599615911749492
+ },
+ "natural/ks_g0/m3_scales_straight_a.wav": {
+  "lag": -128,
+  "note_err_c": 4.012317405576823,
+  "motion_err_c": 25.01504024474887,
+  "partial_dev_c": 11.198427330558806,
+  "env_db": 0.5998149477636576,
+  "gate_viol": 1.0
+ },
+ "natural/ks_g200/m3_scales_straight_a.wav": {
+  "lag": 14,
+  "note_err_c": 21.055064910484248,
+  "motion_err_c": 17.03800374470858,
+  "partial_dev_c": 11.847869167299052,
+  "env_db": 1.2705135116326793,
+  "gate_viol": 1.0
+ },
+ "natural/ks_g60/m3_scales_straight_a.wav": {
+  "lag": -66,
+  "note_err_c": 11.705879751577072,
+  "motion_err_c": 19.68644403271059,
+  "partial_dev_c": 12.242597599360598,
+  "env_db": 1.0421096088611028,
+  "gate_viol": 1.0
+ },
+ "natural/pass/m3_scales_straight_a.wav": {
+  "lag": 0,
+  "note_err_c": 37.0283253347003,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 0.4599615911749492,
+  "env_db": 0.0,
+  "gate_viol": 0.0
+ },
+ "natural/sp_dn4/m3_scales_straight_a.wav": {
+  "lag": 60,
+  "note_err_c": 39.31750423582639,
+  "motion_err_c": 7.952393339306286,
+  "partial_dev_c": 0.7134079029776393,
+  "env_db": 5.400399883397618,
+  "gate_viol": 1.0
+ },
+ "natural/sp_up4/m3_scales_straight_a.wav": {
+  "lag": -42,
+  "note_err_c": 37.85930498795949,
+  "motion_err_c": 7.1436828924101405,
+  "partial_dev_c": 0.6171494501674474,
+  "env_db": 5.247703094022947,
+  "gate_viol": 1.0
+ },
+ "natural/td_dn4/m3_scales_straight_a.wav": {
+  "lag": 2650,
+  "note_err_c": 35.94159310678856,
+  "motion_err_c": 13.716435961755705,
+  "partial_dev_c": 0.5571232684198789,
+  "env_db": 5.425258524909851,
+  "gate_viol": 1.0
+ },
+ "natural/td_up4/m3_scales_straight_a.wav": {
+  "lag": 983,
+  "note_err_c": 36.69816105797099,
+  "motion_err_c": 13.118273694306371,
+  "partial_dev_c": 0.41463823552303075,
+  "env_db": 5.219593475526421,
+  "gate_viol": 1.0
+ },
+ "synthetic/input/m3_scales_straight_a.wav": {
+  "note_err_c": 26.89837236080598,
+  "partial_dev_c": 0.4654291268631408
+ },
+ "synthetic/ks_g0/m3_scales_straight_a.wav": {
+  "lag": 27,
+  "note_err_c": 2.760720626695047,
+  "motion_err_c": 18.19868903690543,
+  "partial_dev_c": 12.596323733493946,
+  "env_db": 0.42508955123255576,
+  "gate_viol": 1.0
+ },
+ "synthetic/ks_g200/m3_scales_straight_a.wav": {
+  "lag": -25,
+  "note_err_c": 12.965833353351854,
+  "motion_err_c": 12.5280908288766,
+  "partial_dev_c": 12.848596848738506,
+  "env_db": 0.48833804596562885,
+  "gate_viol": 1.0
+ },
+ "synthetic/ks_g60/m3_scales_straight_a.wav": {
+  "lag": -9,
+  "note_err_c": 4.549436377862321,
+  "motion_err_c": 15.189493207736751,
+  "partial_dev_c": 13.77810579870201,
+  "env_db": 0.47725667980549313,
+  "gate_viol": 1.0
+ },
+ "natural/input/m3_scales_vocal_fry_a.wav": {
+  "note_err_c": 28.304842946871304,
+  "partial_dev_c": 1.055225752588501
+ },
+ "natural/ks_g0/m3_scales_vocal_fry_a.wav": {
+  "lag": 56,
+  "note_err_c": 7.275562964340935,
+  "motion_err_c": 440.91725258157703,
+  "partial_dev_c": 13.364318805038234,
+  "env_db": 2.4753986963542864,
+  "gate_viol": 0.19318181818181818
+ },
+ "natural/ks_g200/m3_scales_vocal_fry_a.wav": {
+  "lag": 48,
+  "note_err_c": 29.851252784329517,
+  "motion_err_c": 122.09312848950435,
+  "partial_dev_c": 10.995871024089734,
+  "env_db": 2.256391759342241,
+  "gate_viol": 0.23214285714285715
+ },
+ "natural/ks_g60/m3_scales_vocal_fry_a.wav": {
+  "lag": 38,
+  "note_err_c": 19.36294149936947,
+  "motion_err_c": 34.91011331946013,
+  "partial_dev_c": 16.093107733164178,
+  "env_db": 2.9022756717861418,
+  "gate_viol": 0.25811688311688313
+ },
+ "natural/pass/m3_scales_vocal_fry_a.wav": {
+  "lag": 0,
+  "note_err_c": 28.304842946871304,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 1.055225752588501,
+  "env_db": 0.0,
+  "gate_viol": 0.0
+ },
+ "natural/sp_dn4/m3_scales_vocal_fry_a.wav": {
+  "lag": 38,
+  "note_err_c": 30.6370585006307,
+  "motion_err_c": 366.43956971785207,
+  "partial_dev_c": 1.4076489010558215,
+  "env_db": 6.31298174641936,
+  "gate_viol": 1.0
+ },
+ "natural/sp_up4/m3_scales_vocal_fry_a.wav": {
+  "lag": -14,
+  "note_err_c": 27.705601507340816,
+  "motion_err_c": 8.411013196567904,
+  "partial_dev_c": 1.2586883473073578,
+  "env_db": 6.4074087626775755,
+  "gate_viol": 1.0
+ },
+ "natural/td_dn4/m3_scales_vocal_fry_a.wav": {
+  "lag": 3170,
+  "note_err_c": 29.1642120227159,
+  "motion_err_c": 15.298576608648386,
+  "partial_dev_c": 1.3065403453825586,
+  "env_db": 6.985108141823883,
+  "gate_viol": 1.0
+ },
+ "natural/td_up4/m3_scales_vocal_fry_a.wav": {
+  "lag": 800,
+  "note_err_c": 28.357945741040112,
+  "motion_err_c": 17.50506187947874,
+  "partial_dev_c": 0.8991765567295249,
+  "env_db": 6.532236498872223,
+  "gate_viol": 1.0
+ },
+ "synthetic/input/m3_scales_vocal_fry_a.wav": {
+  "note_err_c": 15.417643646039323,
+  "partial_dev_c": 1.063695265339964
+ },
+ "synthetic/ks_g0/m3_scales_vocal_fry_a.wav": {
+  "lag": -121,
+  "note_err_c": 3.12625989665662,
+  "motion_err_c": 30.66365022432883,
+  "partial_dev_c": 11.964070124378676,
+  "env_db": 2.0239625656927895,
+  "gate_viol": 0.15066225165562913
+ },
+ "synthetic/ks_g200/m3_scales_vocal_fry_a.wav": {
+  "lag": -26,
+  "note_err_c": 11.121539826207567,
+  "motion_err_c": 196.24523960621815,
+  "partial_dev_c": 10.18050972580173,
+  "env_db": 1.7185608786657105,
+  "gate_viol": 0.24172185430463577
+ },
+ "synthetic/ks_g60/m3_scales_vocal_fry_a.wav": {
+  "lag": 48,
+  "note_err_c": 7.7536144502410025,
+  "motion_err_c": 27.721776383282368,
+  "partial_dev_c": 11.612085147210578,
+  "env_db": 1.9019242867004,
+  "gate_viol": 0.2488962472406181
+ },
+ "natural/input/m4_caro_straight.wav": {
+  "note_err_c": 15.28308507557108,
+  "partial_dev_c": 0.5508412320428208
+ },
+ "natural/ks_g0/m4_caro_straight.wav": {
+  "lag": -96,
+  "note_err_c": 2.513537479966999,
+  "motion_err_c": 266.93912281779245,
+  "partial_dev_c": 10.185525701810857,
+  "env_db": 0.32037464196708526,
+  "gate_viol": 0.8333333333333334
+ },
+ "natural/ks_g200/m4_caro_straight.wav": {
+  "lag": -7,
+  "note_err_c": 10.15697738956078,
+  "motion_err_c": 330.085967564132,
+  "partial_dev_c": 10.919170743461521,
+  "env_db": 0.4817315405335739,
+  "gate_viol": 0.5416666666666666
+ },
+ "natural/ks_g60/m4_caro_straight.wav": {
+  "lag": 62,
+  "note_err_c": 3.469273351590516,
+  "motion_err_c": 254.25896944494642,
+  "partial_dev_c": 10.584366529665898,
+  "env_db": 0.2656042294384262,
+  "gate_viol": 0.7083333333333334
+ },
+ "natural/pass/m4_caro_straight.wav": {
+  "lag": 0,
+  "note_err_c": 15.28308507557108,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 0.5508412320428208,
+  "env_db": 0.0,
+  "gate_viol": 0.0
+ },
+ "natural/sp_dn4/m4_caro_straight.wav": {
+  "lag": 52,
+  "note_err_c": 16.664501750793534,
+  "motion_err_c": 11.591276946548007,
+  "partial_dev_c": 0.6913031359935603,
+  "env_db": 3.330154240740714,
+  "gate_viol": 1.0
+ },
+ "natural/sp_up4/m4_caro_straight.wav": {
+  "lag": -3,
+  "note_err_c": 14.252968232620788,
+  "motion_err_c": 7.279610972748189,
+  "partial_dev_c": 0.6225357040712642,
+  "env_db": 3.2383600857038415,
+  "gate_viol": 1.0
+ },
+ "natural/td_dn4/m4_caro_straight.wav": {
+  "lag": 2880,
+  "note_err_c": 13.766241196654391,
+  "motion_err_c": 21.00125471316261,
+  "partial_dev_c": 0.6102704276751124,
+  "env_db": 3.347868651047172,
+  "gate_viol": 1.0
+ },
+ "natural/td_up4/m4_caro_straight.wav": {
+  "lag": 768,
+  "note_err_c": 15.326236927205855,
+  "motion_err_c": 22.487307458344578,
+  "partial_dev_c": 0.44066406792474055,
+  "env_db": 3.216303469378406,
+  "gate_viol": 1.0
+ },
+ "synthetic/input/m4_caro_straight.wav": {
+  "note_err_c": 26.473323609574663,
+  "partial_dev_c": 0.535380253901799
+ },
+ "synthetic/ks_g0/m4_caro_straight.wav": {
+  "lag": -33,
+  "note_err_c": 2.896901131926711,
+  "motion_err_c": 220.8037047620338,
+  "partial_dev_c": 10.125023289631587,
+  "env_db": 0.3719817454601871,
+  "gate_viol": 0.36363636363636365
+ },
+ "synthetic/ks_g200/m4_caro_straight.wav": {
+  "lag": -29,
+  "note_err_c": 5.91334039099047,
+  "motion_err_c": 271.798200357235,
+  "partial_dev_c": 10.809399071591638,
+  "env_db": 0.5786529860675568,
+  "gate_viol": 0.5909090909090909
+ },
+ "synthetic/ks_g60/m4_caro_straight.wav": {
+  "lag": 27,
+  "note_err_c": 4.7531746579985,
+  "motion_err_c": 237.38842194355652,
+  "partial_dev_c": 10.900986861890901,
+  "env_db": 0.4314611282232285,
+  "gate_viol": 0.5909090909090909
+ },
+ "natural/input/m4_caro_vibrato.wav": {
+  "note_err_c": 16.773335051904496,
+  "partial_dev_c": 3.784175698361992
+ },
+ "natural/ks_g0/m4_caro_vibrato.wav": {
+  "lag": -11,
+  "note_err_c": 2.757497185023226,
+  "motion_err_c": 27.616308806816534,
+  "partial_dev_c": 12.456701327769776,
+  "env_db": 1.0582941905657188,
+  "gate_viol": 0.7204301075268817,
+  "vib_ratio": 0.9936202646000489
+ },
+ "natural/ks_g200/m4_caro_vibrato.wav": {
+  "lag": -32,
+  "note_err_c": 22.080615531978538,
+  "motion_err_c": 23.057439115757187,
+  "partial_dev_c": 16.594277039008677,
+  "env_db": 0.6058531682388015,
+  "gate_viol": 0.9408602150537635,
+  "vib_ratio": 0.6642611701771632
+ },
+ "natural/ks_g60/m4_caro_vibrato.wav": {
+  "lag": 52,
+  "note_err_c": 17.62003365434998,
+  "motion_err_c": 21.718405646243614,
+  "partial_dev_c": 15.932933154322871,
+  "env_db": 0.5293187978900235,
+  "gate_viol": 0.8763440860215054,
+  "vib_ratio": 1.2119568110385182
+ },
+ "natural/pass/m4_caro_vibrato.wav": {
+  "lag": 0,
+  "note_err_c": 16.773335051904496,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 3.784175698361992,
+  "env_db": 0.0,
+  "gate_viol": 0.0,
+  "vib_ratio": 1.0
+ },
+ "natural/sp_dn4/m4_caro_vibrato.wav": {
+  "lag": 12,
+  "note_err_c": 20.012123430691645,
+  "motion_err_c": 12.522112247049957,
+  "partial_dev_c": 8.537583453289088,
+  "env_db": 4.710070014539284,
+  "gate_viol": 1.0,
+  "vib_ratio": 1.0266744594910686
+ },
+ "natural/sp_up4/m4_caro_vibrato.wav": {
+  "lag": 11,
+  "note_err_c": 18.727058060985996,
+  "motion_err_c": 10.526120215880212,
+  "partial_dev_c": 7.126911944137364,
+  "env_db": 3.9072161913597716,
+  "gate_viol": 1.0,
+  "vib_ratio": 0.9948047676717953
+ },
+ "natural/td_dn4/m4_caro_vibrato.wav": {
+  "lag": 3074,
+  "note_err_c": 23.168254152064492,
+  "motion_err_c": 39.42768121126553,
+  "partial_dev_c": 3.4127426268092362,
+  "env_db": 4.389076423375862,
+  "gate_viol": 1.0,
+  "vib_ratio": 0.8705949909602918
+ },
+ "natural/td_up4/m4_caro_vibrato.wav": {
+  "lag": 879,
+  "note_err_c": 13.627716176599847,
+  "motion_err_c": 41.258311476416715,
+  "partial_dev_c": 4.4580733910952945,
+  "env_db": 4.189616823408086,
+  "gate_viol": 1.0,
+  "vib_ratio": 0.9000762705479755
+ },
+ "synthetic/input/m4_caro_vibrato.wav": {
+  "note_err_c": 20.376077839290588,
+  "partial_dev_c": 3.909120984993799
+ },
+ "synthetic/ks_g0/m4_caro_vibrato.wav": {
+  "lag": -52,
+  "note_err_c": 3.658248488663503,
+  "motion_err_c": 76.18445198513281,
+  "partial_dev_c": 12.651292545000453,
+  "env_db": 1.1095828510411627,
+  "gate_viol": 0.8255813953488372,
+  "vib_ratio": 1.059868685924829
+ },
+ "synthetic/ks_g200/m4_caro_vibrato.wav": {
+  "lag": -49,
+  "note_err_c": 21.561909368458885,
+  "motion_err_c": 25.338841757964822,
+  "partial_dev_c": 17.147296293585434,
+  "env_db": 0.5849373243857842,
+  "gate_viol": 0.9476744186046512,
+  "vib_ratio": 0.9805391559452512
+ },
+ "synthetic/ks_g60/m4_caro_vibrato.wav": {
+  "lag": 26,
+  "note_err_c": 15.945533081926555,
+  "motion_err_c": 21.613717681928396,
+  "partial_dev_c": 16.70613265214321,
+  "env_db": 0.7246328271631961,
+  "gate_viol": 0.936046511627907,
+  "vib_ratio": 0.6977514145278055
+ },
+ "natural/input/m4_scales_straight_a.wav": {
+  "note_err_c": 21.468687635938522,
+  "partial_dev_c": 0.9443154820349555
+ },
+ "natural/ks_g0/m4_scales_straight_a.wav": {
+  "lag": 11,
+  "note_err_c": 2.692308420642348,
+  "motion_err_c": 19.88626150887964,
+  "partial_dev_c": 11.019904103207825,
+  "env_db": 0.5960063115159114,
+  "gate_viol": null
+ },
+ "natural/ks_g200/m4_scales_straight_a.wav": {
+  "lag": 45,
+  "note_err_c": 15.557305662905833,
+  "motion_err_c": 11.949281362514219,
+  "partial_dev_c": 10.29941141129301,
+  "env_db": 0.6852923713472038,
+  "gate_viol": null
+ },
+ "natural/ks_g60/m4_scales_straight_a.wav": {
+  "lag": 57,
+  "note_err_c": 9.796926377650266,
+  "motion_err_c": 14.36598924055766,
+  "partial_dev_c": 11.230223596806383,
+  "env_db": 0.5506728912243746,
+  "gate_viol": null
+ },
+ "natural/pass/m4_scales_straight_a.wav": {
+  "lag": 0,
+  "note_err_c": 21.468687635938522,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 0.9443154820349555,
+  "env_db": 0.0,
+  "gate_viol": null
+ },
+ "natural/sp_dn4/m4_scales_straight_a.wav": {
+  "lag": -11,
+  "note_err_c": 22.394106205020762,
+  "motion_err_c": 5.916782677854345,
+  "partial_dev_c": 1.9314592025584847,
+  "env_db": 4.7448077117749135,
+  "gate_viol": null
+ },
+ "natural/sp_up4/m4_scales_straight_a.wav": {
+  "lag": 9,
+  "note_err_c": 22.09539781937451,
+  "motion_err_c": 4.53197918972074,
+  "partial_dev_c": 1.682475714935452,
+  "env_db": 4.622938994190539,
+  "gate_viol": null
+ },
+ "natural/td_dn4/m4_scales_straight_a.wav": {
+  "lag": 181,
+  "note_err_c": 16.812130052199336,
+  "motion_err_c": 47.82723063584643,
+  "partial_dev_c": 1.0616625660030425,
+  "env_db": 4.739236517950546,
+  "gate_viol": null
+ },
+ "natural/td_up4/m4_scales_straight_a.wav": {
+  "lag": -26,
+  "note_err_c": 21.757205320569483,
+  "motion_err_c": 25.402851970956036,
+  "partial_dev_c": 0.982097778882443,
+  "env_db": 4.662509662582533,
+  "gate_viol": null
+ },
+ "synthetic/input/m4_scales_straight_a.wav": {
+  "note_err_c": 26.049637847450413,
+  "partial_dev_c": 0.9556063881409493
+ },
+ "synthetic/ks_g0/m4_scales_straight_a.wav": {
+  "lag": 34,
+  "note_err_c": 2.8255291748280342,
+  "motion_err_c": 23.72996941271533,
+  "partial_dev_c": 11.042007989508264,
+  "env_db": 0.7135860043917999,
+  "gate_viol": null
+ },
+ "synthetic/ks_g200/m4_scales_straight_a.wav": {
+  "lag": 54,
+  "note_err_c": 19.116123000130756,
+  "motion_err_c": 11.78209294684777,
+  "partial_dev_c": 9.408730508041838,
+  "env_db": 0.9009126250047538,
+  "gate_viol": null
+ },
+ "synthetic/ks_g60/m4_scales_straight_a.wav": {
+  "lag": 42,
+  "note_err_c": 12.656875758063507,
+  "motion_err_c": 15.470563068187763,
+  "partial_dev_c": 11.155693727037555,
+  "env_db": 0.45947190477409466,
+  "gate_viol": null
+ },
+ "natural/input/m4_scales_vocal_fry_a.wav": {
+  "note_err_c": 17.774230134423306,
+  "partial_dev_c": 7.754937024260482
+ },
+ "natural/ks_g0/m4_scales_vocal_fry_a.wav": {
+  "lag": -56,
+  "note_err_c": 3.66400429051572,
+  "motion_err_c": 44.88977796279317,
+  "partial_dev_c": 17.38879446436928,
+  "env_db": 2.0016255337199267,
+  "gate_viol": 0.2634730538922156
+ },
+ "natural/ks_g200/m4_scales_vocal_fry_a.wav": {
+  "lag": 7,
+  "note_err_c": 25.731003755725624,
+  "motion_err_c": 544.6202488217106,
+  "partial_dev_c": 20.283296751224405,
+  "env_db": 1.236471525518798,
+  "gate_viol": 0.3532934131736527
+ },
+ "natural/ks_g60/m4_scales_vocal_fry_a.wav": {
+  "lag": -36,
+  "note_err_c": 19.795256399665277,
+  "motion_err_c": 78.33782748927581,
+  "partial_dev_c": 24.23549270806702,
+  "env_db": 1.5321254425074127,
+  "gate_viol": 0.3413173652694611
+ },
+ "natural/pass/m4_scales_vocal_fry_a.wav": {
+  "lag": 0,
+  "note_err_c": 17.774230134423306,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 7.754937024260482,
+  "env_db": 0.0,
+  "gate_viol": 0.0
+ },
+ "natural/sp_dn4/m4_scales_vocal_fry_a.wav": {
+  "lag": -37,
+  "note_err_c": 22.242226614985725,
+  "motion_err_c": 35.24085128286929,
+  "partial_dev_c": 9.625658078488115,
+  "env_db": 5.190052828588721,
+  "gate_viol": 1.0
+ },
+ "natural/sp_up4/m4_scales_vocal_fry_a.wav": {
+  "lag": 2,
+  "note_err_c": 17.295890510493813,
+  "motion_err_c": 32.58938418995258,
+  "partial_dev_c": 8.538703600914133,
+  "env_db": 5.374445068029849,
+  "gate_viol": 1.0
+ },
+ "natural/td_dn4/m4_scales_vocal_fry_a.wav": {
+  "lag": 3072,
+  "note_err_c": 16.355871187551656,
+  "motion_err_c": 104.3682857766161,
+  "partial_dev_c": 5.205277643373392,
+  "env_db": 5.3884002588220845,
+  "gate_viol": 1.0
+ },
+ "natural/td_up4/m4_scales_vocal_fry_a.wav": {
+  "lag": 301,
+  "note_err_c": 22.90726862365159,
+  "motion_err_c": 43.37301462393107,
+  "partial_dev_c": 9.66526870305379,
+  "env_db": 5.160267648339563,
+  "gate_viol": 1.0
+ },
+ "synthetic/input/m4_scales_vocal_fry_a.wav": {
+  "note_err_c": 19.848275822791493,
+  "partial_dev_c": 7.967326648752355
+ },
+ "synthetic/ks_g0/m4_scales_vocal_fry_a.wav": {
+  "lag": 24,
+  "note_err_c": 7.098156745327287,
+  "motion_err_c": 29.222583934803573,
+  "partial_dev_c": 12.0049865805433,
+  "env_db": 1.0336134234694994,
+  "gate_viol": 0.18292682926829268
+ },
+ "synthetic/ks_g200/m4_scales_vocal_fry_a.wav": {
+  "lag": 1,
+  "note_err_c": 9.557812896254745,
+  "motion_err_c": 155.87607064046426,
+  "partial_dev_c": 18.550181636601934,
+  "env_db": 1.3279258815159907,
+  "gate_viol": 0.3231707317073171
+ },
+ "synthetic/ks_g60/m4_scales_vocal_fry_a.wav": {
+  "lag": 8,
+  "note_err_c": 26.370580579633582,
+  "motion_err_c": 230.72724637474985,
+  "partial_dev_c": 23.790541420400622,
+  "env_db": 1.4334680162229836,
+  "gate_viol": 0.3719512195121951
+ },
+ "natural/input/m5_caro_straight.wav": {
+  "note_err_c": 32.860256017162214,
+  "partial_dev_c": 0.9908870321043852
+ },
+ "natural/ks_g0/m5_caro_straight.wav": {
+  "lag": 42,
+  "note_err_c": 2.825777909316912,
+  "motion_err_c": 24.42924273570931,
+  "partial_dev_c": 13.334412912599994,
+  "env_db": 0.5324848565452324,
+  "gate_viol": 0.29545454545454547
+ },
+ "natural/ks_g200/m5_caro_straight.wav": {
+  "lag": 27,
+  "note_err_c": 18.401386036125814,
+  "motion_err_c": 19.552143095824476,
+  "partial_dev_c": 14.829390491030356,
+  "env_db": 0.5376599635976861,
+  "gate_viol": 0.6363636363636364
+ },
+ "natural/ks_g60/m5_caro_straight.wav": {
+  "lag": 64,
+  "note_err_c": 17.739613712214805,
+  "motion_err_c": 21.32614840696267,
+  "partial_dev_c": 15.369972817517732,
+  "env_db": 0.6427768829166721,
+  "gate_viol": 0.6136363636363636
+ },
+ "natural/pass/m5_caro_straight.wav": {
+  "lag": 0,
+  "note_err_c": 32.860256017162214,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 0.9908870321043852,
+  "env_db": 0.0,
+  "gate_viol": 0.0
+ },
+ "natural/sp_dn4/m5_caro_straight.wav": {
+  "lag": 42,
+  "note_err_c": 33.23853989234931,
+  "motion_err_c": 12.66039659615625,
+  "partial_dev_c": 1.5130766448926647,
+  "env_db": 4.318842045229387,
+  "gate_viol": 1.0
+ },
+ "natural/sp_up4/m5_caro_straight.wav": {
+  "lag": -45,
+  "note_err_c": 32.900957949349475,
+  "motion_err_c": 9.524783474082811,
+  "partial_dev_c": 1.472096575475685,
+  "env_db": 4.437124274516019,
+  "gate_viol": 1.0
+ },
+ "natural/td_dn4/m5_caro_straight.wav": {
+  "lag": 3362,
+  "note_err_c": 30.351126569454436,
+  "motion_err_c": 26.53140368005172,
+  "partial_dev_c": 1.1816033339270957,
+  "env_db": 4.3011569170791715,
+  "gate_viol": 1.0
+ },
+ "natural/td_up4/m5_caro_straight.wav": {
+  "lag": 838,
+  "note_err_c": 35.27313612768194,
+  "motion_err_c": 23.542784338041017,
+  "partial_dev_c": 0.9501465572220804,
+  "env_db": 4.255170673450581,
+  "gate_viol": 1.0
+ },
+ "synthetic/input/m5_caro_straight.wav": {
+  "note_err_c": 16.488275489285456,
+  "partial_dev_c": 1.0166526628848258
+ },
+ "synthetic/ks_g0/m5_caro_straight.wav": {
+  "lag": -59,
+  "note_err_c": 2.81197436616867,
+  "motion_err_c": 20.18952973394347,
+  "partial_dev_c": 10.57318223545537,
+  "env_db": 0.3167346818719919,
+  "gate_viol": 0.42105263157894735
+ },
+ "synthetic/ks_g200/m5_caro_straight.wav": {
+  "lag": 64,
+  "note_err_c": 5.902218757480341,
+  "motion_err_c": 15.380920921781355,
+  "partial_dev_c": 11.57671950764613,
+  "env_db": 0.5376464895524159,
+  "gate_viol": 0.3684210526315789
+ },
+ "synthetic/ks_g60/m5_caro_straight.wav": {
+  "lag": 17,
+  "note_err_c": 6.506394098908913,
+  "motion_err_c": 16.936438578134585,
+  "partial_dev_c": 11.553944619070467,
+  "env_db": 0.6129834021795038,
+  "gate_viol": 0.4473684210526316
+ },
+ "natural/input/m5_caro_vibrato.wav": {
+  "note_err_c": 32.68307017835525,
+  "partial_dev_c": 3.0614830592836664
+ },
+ "natural/ks_g0/m5_caro_vibrato.wav": {
+  "lag": -28,
+  "note_err_c": 3.565642238576231,
+  "motion_err_c": 26.165980554082076,
+  "partial_dev_c": 11.469051981471736,
+  "env_db": 0.8272667156627256,
+  "gate_viol": 0.6756756756756757,
+  "vib_ratio": 1.0864235670776967
+ },
+ "natural/ks_g200/m5_caro_vibrato.wav": {
+  "lag": 21,
+  "note_err_c": 19.766516403701644,
+  "motion_err_c": 18.558639133618435,
+  "partial_dev_c": 15.692276109744338,
+  "env_db": 0.5281159771579698,
+  "gate_viol": 0.8378378378378378,
+  "vib_ratio": 1.0615430249560687
+ },
+ "natural/ks_g60/m5_caro_vibrato.wav": {
+  "lag": 43,
+  "note_err_c": 14.141856126145967,
+  "motion_err_c": 19.950360389336094,
+  "partial_dev_c": 14.896784421726323,
+  "env_db": 0.39703271033505255,
+  "gate_viol": 0.8108108108108109,
+  "vib_ratio": 1.1615473788185398
+ },
+ "natural/pass/m5_caro_vibrato.wav": {
+  "lag": 0,
+  "note_err_c": 32.68307017835525,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 3.0614830592836664,
+  "env_db": 0.0,
+  "gate_viol": 0.0,
+  "vib_ratio": 1.0
+ },
+ "natural/sp_dn4/m5_caro_vibrato.wav": {
+  "lag": -37,
+  "note_err_c": 37.38199108987658,
+  "motion_err_c": 12.794390217808548,
+  "partial_dev_c": 6.522024917115882,
+  "env_db": 4.63542823724022,
+  "gate_viol": 1.0,
+  "vib_ratio": 1.0670464369774768
+ },
+ "natural/sp_up4/m5_caro_vibrato.wav": {
+  "lag": -52,
+  "note_err_c": 28.600474824801523,
+  "motion_err_c": 8.547128601966158,
+  "partial_dev_c": 6.2396732536662025,
+  "env_db": 4.698987660882322,
+  "gate_viol": 1.0,
+  "vib_ratio": 1.0053070169871419
+ },
+ "natural/td_dn4/m5_caro_vibrato.wav": {
+  "lag": 3111,
+  "note_err_c": 30.19430622035327,
+  "motion_err_c": 27.29130302678609,
+  "partial_dev_c": 2.9007050487230437,
+  "env_db": 4.532763273517044,
+  "gate_viol": 1.0,
+  "vib_ratio": 0.8064254355900319
+ },
+ "natural/td_up4/m5_caro_vibrato.wav": {
+  "lag": 572,
+  "note_err_c": 29.91154574895026,
+  "motion_err_c": 33.53495488397032,
+  "partial_dev_c": 4.306297225011706,
+  "env_db": 4.318915449013547,
+  "gate_viol": 1.0,
+  "vib_ratio": 0.7897590646752551
+ },
+ "synthetic/input/m5_caro_vibrato.wav": {
+  "note_err_c": 9.488006272817302,
+  "partial_dev_c": 3.13066753257273
+ },
+ "synthetic/ks_g0/m5_caro_vibrato.wav": {
+  "lag": -7,
+  "note_err_c": 2.7723569730125064,
+  "motion_err_c": 109.50019985892789,
+  "partial_dev_c": 11.299739352611734,
+  "env_db": 0.894291910345044,
+  "gate_viol": 0.4714285714285714,
+  "vib_ratio": 0.9039114241990154
+ },
+ "synthetic/ks_g200/m5_caro_vibrato.wav": {
+  "lag": 37,
+  "note_err_c": 8.548656981960221,
+  "motion_err_c": 19.617980116520734,
+  "partial_dev_c": 14.989798900590785,
+  "env_db": 0.5919703126918732,
+  "gate_viol": 0.7285714285714285,
+  "vib_ratio": 1.1753610910132974
+ },
+ "synthetic/ks_g60/m5_caro_vibrato.wav": {
+  "lag": 6,
+  "note_err_c": 3.8044120458919224,
+  "motion_err_c": 20.429329753251125,
+  "partial_dev_c": 14.769049533873332,
+  "env_db": 0.4173902832404491,
+  "gate_viol": 0.7428571428571429,
+  "vib_ratio": 1.071841754320629
+ },
+ "natural/input/m5_scales_straight_a.wav": {
+  "note_err_c": 18.27762891206055,
+  "partial_dev_c": 1.2306258030836625
+ },
+ "natural/ks_g0/m5_scales_straight_a.wav": {
+  "lag": 24,
+  "note_err_c": 2.955877469822724,
+  "motion_err_c": 20.307875976876822,
+  "partial_dev_c": 12.87115915465208,
+  "env_db": 1.0454588982355848,
+  "gate_viol": null
+ },
+ "natural/ks_g200/m5_scales_straight_a.wav": {
+  "lag": 15,
+  "note_err_c": 13.00329270470138,
+  "motion_err_c": 15.649313500384691,
+  "partial_dev_c": 11.74296709438837,
+  "env_db": 0.9203897348771775,
+  "gate_viol": null
+ },
+ "natural/ks_g60/m5_scales_straight_a.wav": {
+  "lag": 4,
+  "note_err_c": 9.277990421576988,
+  "motion_err_c": 17.441023078530364,
+  "partial_dev_c": 12.808503035715159,
+  "env_db": 0.49088060317288473,
+  "gate_viol": null
+ },
+ "natural/pass/m5_scales_straight_a.wav": {
+  "lag": 0,
+  "note_err_c": 18.27762891206055,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 1.2306258030836625,
+  "env_db": 0.0,
+  "gate_viol": null
+ },
+ "natural/sp_dn4/m5_scales_straight_a.wav": {
+  "lag": 36,
+  "note_err_c": 21.095223376159538,
+  "motion_err_c": 8.010361433194571,
+  "partial_dev_c": 2.158550739632406,
+  "env_db": 5.489128301988086,
+  "gate_viol": null
+ },
+ "natural/sp_up4/m5_scales_straight_a.wav": {
+  "lag": 11,
+  "note_err_c": 22.934134942360743,
+  "motion_err_c": 8.01389749321293,
+  "partial_dev_c": 2.111467413610915,
+  "env_db": 5.248637661448438,
+  "gate_viol": null
+ },
+ "natural/td_dn4/m5_scales_straight_a.wav": {
+  "lag": -40,
+  "note_err_c": 23.29087448656537,
+  "motion_err_c": 64.61236558313665,
+  "partial_dev_c": 1.4148369711016895,
+  "env_db": 5.39219645674268,
+  "gate_viol": null
+ },
+ "natural/td_up4/m5_scales_straight_a.wav": {
+  "lag": 316,
+  "note_err_c": 22.12085991869921,
+  "motion_err_c": 22.574234568865055,
+  "partial_dev_c": 1.2721542952688025,
+  "env_db": 5.120600600498731,
+  "gate_viol": null
+ },
+ "synthetic/input/m5_scales_straight_a.wav": {
+  "note_err_c": 17.821349475595298,
+  "partial_dev_c": 1.218533729366813
+ },
+ "synthetic/ks_g0/m5_scales_straight_a.wav": {
+  "lag": 18,
+  "note_err_c": 3.0508757996743725,
+  "motion_err_c": 20.012514278234445,
+  "partial_dev_c": 11.268354779930277,
+  "env_db": 0.6178876452345136,
+  "gate_viol": 0.0
+ },
+ "synthetic/ks_g200/m5_scales_straight_a.wav": {
+  "lag": -27,
+  "note_err_c": 11.624912485368895,
+  "motion_err_c": 16.69162324714806,
+  "partial_dev_c": 10.994799275087873,
+  "env_db": 0.6682299699704685,
+  "gate_viol": 1.0
+ },
+ "synthetic/ks_g60/m5_scales_straight_a.wav": {
+  "lag": -18,
+  "note_err_c": 8.514512348036533,
+  "motion_err_c": 17.503165834178102,
+  "partial_dev_c": 12.031259101299405,
+  "env_db": 0.599354159796996,
+  "gate_viol": 1.0
+ },
+ "natural/input/m5_scales_vocal_fry_a.wav": {
+  "note_err_c": 31.1660208069668,
+  "partial_dev_c": 0.9102505982570902
+ },
+ "natural/ks_g0/m5_scales_vocal_fry_a.wav": {
+  "lag": -9,
+  "note_err_c": 6.00881349418114,
+  "motion_err_c": 23.657855300794093,
+  "partial_dev_c": 11.69436818434492,
+  "env_db": 0.9872069095881537,
+  "gate_viol": 0.28222811671087533
+ },
+ "natural/ks_g200/m5_scales_vocal_fry_a.wav": {
+  "lag": 1,
+  "note_err_c": 24.93630949996532,
+  "motion_err_c": 15.701153968968896,
+  "partial_dev_c": 10.896998724865618,
+  "env_db": 0.6489484876798614,
+  "gate_viol": 0.34641909814323607
+ },
+ "natural/ks_g60/m5_scales_vocal_fry_a.wav": {
+  "lag": 9,
+  "note_err_c": 17.73726392898675,
+  "motion_err_c": 19.84416498376299,
+  "partial_dev_c": 11.676724246149474,
+  "env_db": 0.655395284981397,
+  "gate_viol": 0.36657824933687
+ },
+ "natural/pass/m5_scales_vocal_fry_a.wav": {
+  "lag": 0,
+  "note_err_c": 31.1660208069668,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 0.9102505982570902,
+  "env_db": 0.0,
+  "gate_viol": 0.0
+ },
+ "natural/sp_dn4/m5_scales_vocal_fry_a.wav": {
+  "lag": 57,
+  "note_err_c": 28.68734626736341,
+  "motion_err_c": 19.33056055092477,
+  "partial_dev_c": 1.092239606481568,
+  "env_db": 5.128345609876818,
+  "gate_viol": 1.0
+ },
+ "natural/sp_up4/m5_scales_vocal_fry_a.wav": {
+  "lag": -40,
+  "note_err_c": 30.72441082718933,
+  "motion_err_c": 7.751575160578195,
+  "partial_dev_c": 1.201186529786273,
+  "env_db": 4.9414251044587525,
+  "gate_viol": 1.0
+ },
+ "natural/td_dn4/m5_scales_vocal_fry_a.wav": {
+  "lag": 1716,
+  "note_err_c": 28.931535512720757,
+  "motion_err_c": 44.06352087995969,
+  "partial_dev_c": 0.9348390393577934,
+  "env_db": 5.289591297467136,
+  "gate_viol": 1.0
+ },
+ "natural/td_up4/m5_scales_vocal_fry_a.wav": {
+  "lag": 48,
+  "note_err_c": 27.02334858790107,
+  "motion_err_c": 27.63425918701202,
+  "partial_dev_c": 0.8176434865419937,
+  "env_db": 4.649958517249801,
+  "gate_viol": 1.0
+ },
+ "synthetic/input/m5_scales_vocal_fry_a.wav": {
+  "note_err_c": 18.976184839192,
+  "partial_dev_c": 0.9117392328105345
+ },
+ "synthetic/ks_g0/m5_scales_vocal_fry_a.wav": {
+  "lag": -19,
+  "note_err_c": 3.842640935666168,
+  "motion_err_c": 23.748487365308748,
+  "partial_dev_c": 10.221728654498213,
+  "env_db": 0.6851083380940369,
+  "gate_viol": 0.3273809523809524
+ },
+ "synthetic/ks_g200/m5_scales_vocal_fry_a.wav": {
+  "lag": 7,
+  "note_err_c": 14.680331892068807,
+  "motion_err_c": 18.079913191702673,
+  "partial_dev_c": 11.305446522942722,
+  "env_db": 0.526128283096352,
+  "gate_viol": 0.3241341991341991
+ },
+ "synthetic/ks_g60/m5_scales_vocal_fry_a.wav": {
+  "lag": 21,
+  "note_err_c": 8.375644959341628,
+  "motion_err_c": 18.363349373964308,
+  "partial_dev_c": 10.815120907052583,
+  "env_db": 0.4977042190503655,
+  "gate_viol": 0.3804112554112554
+ },
+ "natural/input/scales_straight_a.wav": {
+  "note_err_c": 14.225085186071794,
+  "partial_dev_c": 0.8203088721547896
+ },
+ "natural/ks_g0/scales_straight_a.wav": {
+  "lag": 55,
+  "note_err_c": 3.1461521003217543,
+  "motion_err_c": 17.345717991620358,
+  "partial_dev_c": 11.052203724017737,
+  "env_db": 0.725944277544474,
+  "gate_viol": null
+ },
+ "natural/ks_g200/scales_straight_a.wav": {
+  "lag": 30,
+  "note_err_c": 11.869530431273574,
+  "motion_err_c": 14.497435483982107,
+  "partial_dev_c": 11.217898388271248,
+  "env_db": 0.7660425485967473,
+  "gate_viol": null
+ },
+ "natural/ks_g60/scales_straight_a.wav": {
+  "lag": 51,
+  "note_err_c": 8.785508013820632,
+  "motion_err_c": 13.980213146536684,
+  "partial_dev_c": 12.111976697859522,
+  "env_db": 0.6913974986329564,
+  "gate_viol": null
+ },
+ "natural/pass/scales_straight_a.wav": {
+  "lag": 0,
+  "note_err_c": 14.225085186071794,
+  "motion_err_c": 0.0,
+  "partial_dev_c": 0.8203088721547896,
+  "env_db": 0.0,
+  "gate_viol": null
+ },
+ "natural/sp_dn4/scales_straight_a.wav": {
+  "lag": -43,
+  "note_err_c": 16.238975519775494,
+  "motion_err_c": 4.491377274187698,
+  "partial_dev_c": 1.9934301758842086,
+  "env_db": 5.966658663811111,
+  "gate_viol": null
+ },
+ "natural/sp_up4/scales_straight_a.wav": {
+  "lag": -17,
+  "note_err_c": 15.05451584776975,
+  "motion_err_c": 4.650079963269894,
+  "partial_dev_c": 1.6135588859357541,
+  "env_db": 6.283093438038796,
+  "gate_viol": null
+ },
+ "natural/td_dn4/scales_straight_a.wav": {
+  "lag": 1812,
+  "note_err_c": 17.900601566041367,
+  "motion_err_c": 36.91850781660467,
+  "partial_dev_c": 0.8060539040932874,
+  "env_db": 6.017325654274586,
+  "gate_viol": null
+ },
+ "natural/td_up4/scales_straight_a.wav": {
+  "lag": 61,
+  "note_err_c": 14.686366948014552,
+  "motion_err_c": 38.93610061289665,
+  "partial_dev_c": 1.0685979545023376,
+  "env_db": 6.041885894259222,
+  "gate_viol": null
+ },
+ "synthetic/input/scales_straight_a.wav": {
+  "note_err_c": 38.869806370452466,
+  "partial_dev_c": 0.8479024075237139
+ },
+ "synthetic/ks_g0/scales_straight_a.wav": {
+  "lag": 12,
+  "note_err_c": 4.222039199531977,
+  "motion_err_c": 23.027588916590915,
+  "partial_dev_c": 12.38855094301453,
+  "env_db": 1.791669045643404,
+  "gate_viol": null
+ },
+ "synthetic/ks_g200/scales_straight_a.wav": {
+  "lag": -51,
+  "note_err_c": 17.502582840786367,
+  "motion_err_c": 19.49016068661238,
+  "partial_dev_c": 16.03913660988423,
+  "env_db": 0.914236179913472,
+  "gate_viol": null
+ },
+ "synthetic/ks_g60/scales_straight_a.wav": {
+  "lag": -39,
+  "note_err_c": 12.70597092082653,
+  "motion_err_c": 20.672168959211636,
+  "partial_dev_c": 14.929112502711536,
+  "env_db": 0.640957055808125,
+  "gate_viol": null
+ }
+}
