@@ -856,6 +856,14 @@ jobs:
           export RTSAN_OPTIONS="halt_on_error=false:print_stats_on_exit=true:log_path=$PWD/rtsan-logs/rtsan"
           echo "instrumented entry points in the binary: $(nm -C build-rtsan/Infinite | grep -c '__rtsan_realtime_enter')"
           ./.github/scripts/headless-tests.sh build-rtsan/Infinite > selftests.log 2>&1 || true
+          # The self-tests mostly call DSP kernels directly, so also render every shipped patch that
+          # reaches an Audio Out through the engine: --audio-summary runs AudioEngine::ProcessOffline.
+          sudo apt-get install -y -qq xvfb > /dev/null
+          for p in $(grep -l "Audio Out" $(find assets -name '*.inf')); do
+            echo "== render $p"
+            xvfb-run -a -s "-screen 0 1280x720x24" build-rtsan/Infinite --audio-summary "$p" /tmp/rtsan-render.json \
+              --duration 4 --timeout 120 2>&1 | tail -1 | cut -c1-160 || true
+          done >> selftests.log
           echo "processes that wrote an RTSan log: $(ls rtsan-logs | wc -l)"
           cat selftests.log rtsan-logs/* > rtsan.log 2>/dev/null || true
           python3 tools/bughunt/rtsan_summary.py rtsan.log | tee rtsan-summary.txt
