@@ -1474,6 +1474,21 @@ static bool RunDrumSequencerFixture()
          printf("DRUMSEQTEST cond 1st/!1st %s (1st=%zu !1st=%zu)\n", good ? "OK" : "FAIL", first.size(), notFirst.size());
          ok &= good;
       }
+      // C3b) Play started mid-pattern: that partial pass is loop 0, so step 1 of the next pass is
+      // already loop 1 and 1st never fires. Counting loops from the start step instead (bench B09)
+      // called that next pass loop 0 and fired it. Every case above starts at step 1, where both agree.
+      {
+         resetTransport();
+         auto node = makeNode(shortClickPath);
+         node->numSteps = 4;
+         node->stepVel[0][0] = 0.8f;
+         node->stepCond[0][0] = 3;
+         transport.Seek(2.0 * 0.125 + 0.01); // just past step 3 of 4 (0.125 s per 16th)
+         const auto h = onsets(Render(*node, 3 * pass, blockSize, sampleRate));
+         const bool good = h.empty();
+         printf("DRUMSEQTEST cond 1st from mid-pattern %s (hits=%zu, want 0)\n", good ? "OK" : "FAIL", h.size());
+         ok &= good;
+      }
       // C4) Fill steps play only while FILL is held; !Fill only while it is not.
       {
          const auto fillOff = oneStep([](DrumSequencerNode& n) { n.stepCond[0][0] = 1; }, 2);

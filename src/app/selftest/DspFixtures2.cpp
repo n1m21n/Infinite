@@ -2939,6 +2939,22 @@ bool RunMolderFixture()
          ok = false;
       }
 
+      // B-K-029: every render replays one Mutate per generation on the main thread, so a saved (or OSC/RPC)
+      // generation of 2^31 froze the UI for minutes. Loading it must hold it to kMaxGeneration.
+      {
+         std::vector<std::pair<std::string, std::string>> huge;
+         Patch::SaveParams(&node, huge);
+         for (auto& kv : huge)
+            if (kv.first == "i generation")
+               kv.second = "2147483647";
+         MolderNode capped;
+         Patch::LoadParams(&capped, huge);
+         const bool capOk = capped.Generation() >= 0 && capped.Generation() <= MolderNode::kMaxGeneration;
+         printf("MOLDERTEST huge saved generation capped: %d (max %d) %s\n", capped.Generation(),
+                MolderNode::kMaxGeneration, capOk ? "OK" : "FAIL");
+         ok = ok && capOk;
+      }
+
       // Patch load, paste and undo/redo all go LoadParams -> ReloadFromPath().
       // The reload must keep the saved seed + generation (it used to re-roll a
       // random seed and reset to generation 0, so every reopen changed the

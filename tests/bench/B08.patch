@@ -1,0 +1,37 @@
+diff --git a/src/app/bodies/ParamBodies1.cpp b/src/app/bodies/ParamBodies1.cpp
+index a951bbfa..92c90bd2 100644
+--- a/src/app/bodies/ParamBodies1.cpp
++++ b/src/app/bodies/ParamBodies1.cpp
+@@ -403,9 +403,9 @@ namespace app
+          ShapeRow::Slider<&ShapeNode::height>("height", params::Shape::height_lo, params::Shape::height_hi).Fmt("%.0f"),
+          ShapeRow::Slider<&ShapeNode::sizeX>("size x", params::Shape::size_x_lo, params::Shape::size_x_hi),
+          ShapeRow::Slider<&ShapeNode::sizeY>("size y", params::Shape::size_y_lo, params::Shape::size_y_hi),
+-         ShapeRow::Slider<&ShapeNode::cornerRadius>("corner/thick", params::Shape::corner_radius_lo, params::Shape::corner_radius_hi).At(11).If(ShapeUsesCorner),
+-         ShapeRow::SliderInt<&ShapeNode::sides>("sides", params::Shape::sides_lo, params::Shape::sides_hi).At(12).If(ShapeUsesSides),
+-         ShapeRow::Slider<&ShapeNode::innerRatio>("inner ratio", params::Shape::inner_ratio_lo, params::Shape::inner_ratio_hi).At(13).If(ShapeUsesInner),
++         ShapeRow::Slider<&ShapeNode::cornerRadius>("corner/thick", params::Shape::corner_radius_lo, params::Shape::corner_radius_hi).If(ShapeUsesCorner),
++         ShapeRow::SliderInt<&ShapeNode::sides>("sides", params::Shape::sides_lo, params::Shape::sides_hi).If(ShapeUsesSides),
++         ShapeRow::Slider<&ShapeNode::innerRatio>("inner ratio", params::Shape::inner_ratio_lo, params::Shape::inner_ratio_hi).If(ShapeUsesInner),
+          ShapeRow::Slider<&ShapeNode::rotation>("rotation", params::Shape::rotation_lo, params::Shape::rotation_hi).Fmt("%.1f\xC2\xB0"),
+          ShapeRow::Slider<&ShapeNode::posX>("pos x", 0.0f, 1.0f),
+          ShapeRow::Slider<&ShapeNode::posY>("pos y", 0.0f, 1.0f),
+diff --git a/src/app/graph/PatchFiles.cpp b/src/app/graph/PatchFiles.cpp
+index adc3e5b7..6db4c93f 100644
+--- a/src/app/graph/PatchFiles.cpp
++++ b/src/app/graph/PatchFiles.cpp
+@@ -498,15 +498,6 @@ namespace app
+ 
+    int ParamIndexOfKeyOnNode(const GraphNode& gn, const std::string& key)
+    {
+-      if (gn.node != nullptr)
+-      {
+-         KeyAddrFinder f(key);
+-         gn.node->VisitParams(f);
+-         if (f.addr != nullptr)
+-            for (const ParamRef& r : Modulation::Instance().FrameParams())
+-               if (r.nodeIndex == gn.index && r.srcAddr == f.addr)
+-                  return r.paramIndex;
+-      }
+       auto j = gParamJoin.find(gn.typeName);
+       if (j == gParamJoin.end())
+          return -1;

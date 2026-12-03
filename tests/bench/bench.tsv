@@ -1,0 +1,21 @@
+# Bug benchmark, frozen 2026-12-03 (internal plan test-scale, section 6; S3 and S4).
+# Each row is a past fix. tools/hunt/bench.py puts the bug back into today's main from
+# tests/bench/<id>.patch, then asks which tier finds it.
+# id	sha	files (production hunks reverted; * = every src/ file the fix touched; hand:F,G = the 3-way revert
+#   conflicts with today's code or misses the bug, so the patch is the smallest hand edit of F,G that puts it back)
+#   kind	expect (TEST[:frames][+KEY=VAL][@text]: +KEY=VAL sets INFINITE_KEY=VAL for the run; with @text the verdict reads only the log lines holding text, a catch is
+#   one of them saying FAIL or FLAG)	build (plain | asan)	note
+#
+# Race: no fix in history has both a race and a guard CI can run (the race fixes 0141df20 and
+# 2d138b51 were caught by TSan on the Mac, a lane CI does not run). B06 is the nearest class:
+# audio-thread state left wrong across a re-prepare.
+B01	bc2143ad	hand:src/app/graph/Rpc.cpp,src/app/selftest/Headless.cpp	crash	headless_smoke@edit: wrong-typed	plain	wrong-typed JSON in an agent edit call aborted the app (hand: the fix guarded twice, in HandleRpcCommand and in --edit; reverting only the first left the second catching it)
+B02	a5328b08	hand:src/app/panels/View3DPanel.cpp	crash	VIEW3DTEST	asan	first Add to 3D View crashed (hand: View3DAddNode reads gn after the 3D View spawn moved gNodes; a use-after-free, so ASan)
+B03	f81a13d9	hand:src/nodes/Scene3DNode.cpp,src/app/panels/View3DPanel.cpp	ui-click	MENUALIVETEST:9000+MENUALIVE_MENU=3D View empty space	plain	3D View drew a scene before its first sync and crashed when local view carried into a new patch (hand: RenderView loses its not-synced guard and a new scene keeps the old local view; the fix had both). 2026-12-03 runs missed it: the patch kept the second guard, and the walk of every 3D View menu ran out of frames before its verdict, so the check is now the empty-space menu (it holds Local view) with 9000 frames
+B04	67348000	hand:src/platform/common/MediaDecodePortable.cpp,src/platform/Platform.mm	nan	DSPTEST	plain	decoded audio files kept NaN/inf samples (hand: the decoders stop calling ZeroNonFiniteSamples; the 3-way revert also dropped <cmath>, which today's Platform.h needs)
+B05	b8e94bfa	hand:src/nodes/MolderNode.cpp	hang	MOLDERTEST@MOLDERTEST huge saved generation	plain	Molder with a huge saved generation froze the UI (B-K-029) (hand: the three clamps go, kMaxGeneration stays). The fix added no test, and MOLDERTEST was in no driver tier; both added (bench gap)
+B06	dd417676	hand:src/audio/AudioNode.h	stuck-note	NOTEAUDIT	plain	a note source re-prepared mid-note left the consumer holding it (hand: NoteOutboxesRestarted does nothing; NOTEAUDIT RESTART calls it the way the engine does)
+B07	dd417676	src/app/graph/PatchLoad.cpp	data-loss	OPFUZZ	plain	undo/redo renumbered every node under its cables and modulation (found by op-fuzz)
+B08	6ca0c949	hand:src/app/graph/PatchFiles.cpp,src/app/bodies/ParamBodies1.cpp	data-loss	KEYEDSTARTEST	plain	keyed mod/expr lines resolved to the first node of a type, not their own instance (hand: both halves of the fix go, the live-instance lookup and Shape's fixed ordinals 11-13; either alone keeps Star right)
+B09	3eb7bcc3	*	logic	DSPTEST@DRUMSEQTEST cond	plain	Drum Sequencer condition steps counted loops wrong (needs a start mid-pattern; DRUMSEQTEST C3b added 2026-12-03, the fix's own cases all started on step 1)
+B10	8a00dfd2	hand:src/core/CurveShape.cpp	diff	COMPAUDIT@CURVES	plain	Curves default was not identity (hand: the fix's Catmull-Rom branch is no longer Curves' path; exactLine Hermite gets duplicated-end half slopes. @CURVES: the audit's own Fluid flags fail it on clean main)

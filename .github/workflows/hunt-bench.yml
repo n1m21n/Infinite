@@ -1,0 +1,115 @@
+name: Hunt bench
+
+# Bug benchmark (internal plan test-scale, section 6; S4). Each job puts one past bug back
+# into this commit (tests/bench/<id>.patch, tools/hunt/bench.py), builds on Linux and runs
+# the test that fix added. "control" (and "control-asan" for the ASan rows) runs the same
+# checks on the unpatched tree: a bug only counts as caught when its check fails on the bug
+# and passes on the control.
+#
+# Weekly, not nightly: it is eleven Linux builds. Never gates anything.
+on:
+  schedule:
+    - cron: '41 3 * * 0'
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "comma-separated bench ids (empty = all)"
+        default: ""
+
+concurrency:
+  group: hunt-bench
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-24.04
+    outputs:
+      ids: ${{ steps.m.outputs.ids }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patches still apply
+        run: python3 tools/hunt/bench.py check
+      - id: m
+        name: Matrix
+        env:
+          ONLY: ${{ github.event.inputs.only }}
+        run: |
+          ids=$(python3 - <<'EOF'
+          import json, os, subprocess
+          ids = json.loads(subprocess.check_output(["python3", "tools/hunt/bench.py", "matrix"]))
+          only = [x for x in os.environ.get("ONLY", "").split(",") if x]
+          print(json.dumps([i for i in ids if i.startswith("control") or not only or i in only]))
+          EOF
+          )
+          echo "ids=$ids" >> "$GITHUB_OUTPUT"
+
+  bug:
+    name: ${{ matrix.id }}
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        id: ${{ fromJson(needs.plan.outputs.ids) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install dependencies
+        run: sudo tools/linux/deps-apt.sh
+
+      - name: Setup ccache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: hunt-bench-${{ matrix.id }}
+          restore-keys: |
+            hunt-bench-
+            linux-clang-
+
+      - name: Put the bug back
+        if: ${{ !startsWith(matrix.id, 'control') }}
+        run: python3 tools/hunt/bench.py apply ${{ matrix.id }} && git diff --stat
+
+      # TEST_HOOKS: the UI audits (MENUALIVETEST) need the ImGui test engine hooks, which only Debug has by default.
+      # A row whose bug is a use-after-free (bench.tsv build=asan) and its control build with ASan.
+      - name: Build
+        env:
+          ID: ${{ matrix.id }}
+        run: |
+          if [ "$(python3 tools/hunt/bench.py build "$ID")" = asan ]; then
+            export SANITIZE=address,undefined BUILD_DIR=build-san
+          fi
+          TEST_HOOKS=1 CC_FAMILY=clang tools/linux/build.sh
+
+      # bench.py ci runs each expected test under a hard time limit (a hang, B05, is a catch, not a stuck job),
+      # keeps the test's own log next to the driver's, and always exits 0: the Summary score is the result.
+      - name: Expected test(s)
+        run: python3 tools/hunt/bench.py ci ${{ matrix.id }} bench-out
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hunt-bench-${{ matrix.id }}
+          path: bench-out/
+          if-no-files-found: warn
+
+  summary:
+    name: Summary
+    needs: bug
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: hunt-bench-*
+          path: rows
+      - name: Score
+        run: python3 tools/hunt/bench.py score rows | tee -a "$GITHUB_STEP_SUMMARY"

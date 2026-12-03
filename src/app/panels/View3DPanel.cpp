@@ -16,6 +16,7 @@
 #include "app/ui/design/components/PanelKit.h"
 #include <set>
 #include <functional>
+#include <cfloat>
 #include <climits>
 #include <sstream>
 #include <tuple>
@@ -386,8 +387,13 @@ namespace
       ed::EditorContext* prev = ed::GetCurrentEditor();
       ed::SetCurrentEditor(gEditor);
       // A node off the canvas has never been placed, only given a spot.
-      const ImVec2 at = gn.hiddenFromCanvas ? ImVec2(gn.spawnX, gn.spawnY) : ed::GetNodePosition(gn.NodeId());
+      ImVec2 at = gn.hiddenFromCanvas ? ImVec2(gn.spawnX, gn.spawnY) : ed::GetNodePosition(gn.NodeId());
       ed::SetCurrentEditor(prev);
+      // A node spawned this frame is unknown to the editor until it is drawn, and the editor answers
+      // (FLT_MAX, FLT_MAX) for it: a node placed "next to" it would land at infinity (UBSan: float->int in
+      // FloorRect). Until the editor knows it, it is where it was spawned.
+      if (!std::isfinite(at.x) || !std::isfinite(at.y) || at.x >= FLT_MAX || at.y >= FLT_MAX)
+         at = ImVec2(gn.spawnX, gn.spawnY);
       return at;
    }
 
@@ -2612,10 +2618,23 @@ namespace
       if (MenuParts::Item(T("Select Random"))) SelectRandom(scene, 0.5f);
       if (MenuParts::Item(T("Checker Deselect"), nullptr, false, SelectedUnits(scene) > 1)) SelectChecker(scene);
       MenuParts::Separator();
-      if (MenuParts::Item(T("Select More"), MODKEY "+=", false, any)) SelectMore(scene);
-      if (MenuParts::Item(T("Select Less"), MODKEY "+-", false, any)) SelectLess(scene);
-      if (MenuParts::Item(T("Select Parent"), "[", false, any)) SelectHierarchy(scene, true, false);
-      if (MenuParts::Item(T("Select Child"), "]", false, any)) SelectHierarchy(scene, false, false);
+      // These four only edit the selection, and in a flat scene (nothing linked, no Follow) they change nothing:
+      // a row that does nothing is greyed (MENUALIVETEST). Dry-run each on the selection and put it back.
+      auto changes = [&](auto&& op) {
+         if (!any)
+            return false;
+         const std::vector<int> kept = sSel;
+         op();
+         const bool changed = sSel != kept;
+         sSel = kept;
+         return changed;
+      };
+      if (MenuParts::Item(T("Select More"), MODKEY "+=", false, changes([&] { SelectMore(scene); }))) SelectMore(scene);
+      if (MenuParts::Item(T("Select Less"), MODKEY "+-", false, changes([&] { SelectLess(scene); }))) SelectLess(scene);
+      if (MenuParts::Item(T("Select Parent"), "[", false, changes([&] { SelectHierarchy(scene, true, false); })))
+         SelectHierarchy(scene, true, false);
+      if (MenuParts::Item(T("Select Child"), "]", false, changes([&] { SelectHierarchy(scene, false, false); })))
+         SelectHierarchy(scene, false, false);
       if (MenuParts::Item(T("Select Linked"), nullptr, false, any)) SelectLinked(scene);
       if (MenuParts::Item(T("Select Same Type"), nullptr, false, any)) SelectSameType(scene);
       if (MenuParts::Item(T("Active Camera"), nullptr, false, scene->activeCamera != 0)) SelectActiveCamera(scene);

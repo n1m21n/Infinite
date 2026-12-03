@@ -1,5 +1,14 @@
 [
  {
+  "slug": "dual-engine-pitch-shifting-wsola-vs-phase-vocoder-dsp",
+  "title": "Dual-engine pitch shifting: WSOLA vs phase vocoder DSP",
+  "description": "How Infinite's Pitch Shifter pairs correlation-steered WSOLA (1-sample latency) with a 4096-point phase-locked STFT vocoder and live PDC switching.",
+  "date": "2026-12-03",
+  "updated": "2026-12-03",
+  "category": "product",
+  "url": "https://infinitedevices.org/blog/dual-engine-pitch-shifting-wsola-vs-phase-vocoder-dsp.html"
+ },
+ {
   "slug": "patch-a-lush-synth-pad-with-analog-and-reverb",
   "title": "Patch a lush synth pad with Analog and Reverb in Infinite",
   "description": "Learn how to patch a warm, evolving synth pad in Infinite using Analog, Chorus, Delay, Reverb, and a slow LFO with zero code.",

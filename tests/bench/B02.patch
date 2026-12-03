@@ -1,0 +1,20 @@
+diff --git a/src/app/panels/View3DPanel.cpp b/src/app/panels/View3DPanel.cpp
+index e7d21fba..615464c6 100644
+--- a/src/app/panels/View3DPanel.cpp
++++ b/src/app/panels/View3DPanel.cpp
+@@ -10732,13 +10732,12 @@ void View3DAddNode(GraphNode& gn)
+       View3DSetWorld(gn);
+       return;
+    }
+-   // SpawnNode can move gNodes, so read what's needed from gn first.
+-   INode* node = gn.node.get();
+-   const uint64_t uid = gn.uid;
+    PushUndoCheckpoint("Add to 3D View");
+    Scene3DNode* scene = EnsureScene(gn);
+    if (scene == nullptr)
+       return;
++   INode* node = gn.node.get();
++   const uint64_t uid = gn.uid;
+    gView3DOpen = true;
+ 
+    auto addCamera = [&](uint64_t cam)
