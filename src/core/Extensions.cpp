@@ -518,11 +518,7 @@ bool InstallZipFile(const std::string& path, const std::string& expectedSha256,
    outId.clear();
    err.clear();
    // Streamed: a model pack is ~2 GB and must not be held in memory.
-#if defined(_WIN32)
-   FILE* f = _wfopen(AppPaths::FsPath(path).c_str(), L"rb");
-#else
-   FILE* f = fopen(path.c_str(), "rb");
-#endif
+   FILE* f = AppPaths::OpenFile(path, "rb");
    if (!f)
    {
       err = "cannot read the pack file";
