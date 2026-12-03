@@ -1,7 +1,7 @@
 ---
 title: "Natural vocal pitch correction"
 slug: "natural-pitch"
-status: "baseline-recorded"
+status: "method-recorded"
 owner: "namansoni"
 date: "2026-12-03"
 prior_art: "docs/prior-art/2026-12-03-natural-pitch.md"
@@ -11,7 +11,7 @@ commit_sha: "2cd746ae"
 # Natural vocal pitch correction
 
 **Signed off by the owner on 2026-12-03, as written. Sections 1-7 are locked by this commit.**
-Sections 8-12 are filled after sign-off. Candidate study C5 from `docs/research/stable-modulation`
+Sections 8-12 are filled after sign-off; method recorded 2026-12-03, owner listening pending. Candidate study C5 from `docs/research/stable-modulation`
 section 12.
 
 ## 1. Goal
@@ -143,9 +143,53 @@ $PY $S/fetch_vocalset.py get $D/subset.txt $D/audio
 $PY $S/prep.py $D/audio $D/bench
 $PY $S/render.py /Applications/Infinite.app/Contents/MacOS/Infinite $D/bench $D/renders
 $PY $S/metrics.py $D/bench $D/renders $D/metrics.json && $PY $S/summarize.py $D/metrics.json
+# method (section 9-10): renders into the same tree, then the same metrics
+$PY $S/method.py batch $D/bench $D/renders && $PY $S/metrics.py $D/bench $D/renders $D/metrics.json
+$PY $S/summarize.py $D/metrics.json $D/method.md && $PY $S/f0_check.py $D/bench
+$PY $S/listening.py $D/renders $D/bench $D/listening
 ```
 
 ## 9. Solution trajectories
+
+Everything is in `scripts/method.py`, a Python reference of the method (no C++ yet). It renders the same
+40 clips x 2 versions as the baseline and is measured by the same `metrics.py`.
+
+### The method as it stands
+
+| Part | What it does |
+|---|---|
+| Detector | YIN (CMNDF threshold 0.15, 2048 frame, hop 256). Studio: centred frames, log F0 median-filtered to remove octave slips. Live: causal frames (window ends at the hop) |
+| Gate | Correct a frame only if aperiodicity < 0.25, level > -50 dBFS, F0 75-1100 Hz and steady (< 60 cents off a 5-frame median; live uses the past 2 frames). Open runs shorter than 40 ms are closed |
+| Notes (studio) | Centre curve = 0.2 s moving mean of the cents. A new note starts when the centre leaves the current note's median by 70 cents for 40 ms; the boundary goes at the steepest change |
+| Correction (studio DPW) | One constant correction per whole note: note median to the nearest semitone. Notes under 80 ms take the correction interpolated from their neighbours. Corrections are crossfaded over about 40 ms at note boundaries |
+| Correction (live DPW) | Running mean of the current note; the target note is held with 65 cents of hysteresis; the correction slews over 30 ms |
+| Reference | A440, or per take (`--tuning take`): the circular mean of all voiced cents mod 100 |
+| Shifter | TD-PSOLA: two-period Hann grains at pitch marks, window-sum normalised. Unvoiced and gate-closed audio passes through untouched, with 10 ms crossfades at the edges |
+
+Because every note moves by one constant ratio, the singer's vibrato, scoops and drift inside the note
+stay exactly as sung; only the note's centre moves.
+
+### What was tried and dropped
+
+The first version picked a target per frame with hysteresis. On notes sung near a quarter tone, the target
+flipped inside one held note (a semitone jump mid-note), so it was replaced by notes-first segmentation.
+The settings below were then tried on 8 natural clips (both sexes, straight and vibrato; medians,
+cents; input note error 23.17):
+
+| Setting | Studio note_err | Studio motion_err | Live note_err | Live motion_err |
+|---|---|---|---|---|
+| **Jump 70 cents, window 0.2 s (kept)** | 9.81 | 10.21 | 16.41 | 18.37 |
+| Jump 50 cents | 11.15 | 10.67 | 15.68 | 18.78 |
+| Jump 40 cents | 11.20 | 10.79 | 14.38 | 19.16 |
+| Window 0.1 s | 7.50 | 12.26 | 14.77 | 20.50 |
+| Window 0.06 s | 9.10 | 15.96 | 14.26 | 22.11 |
+| Vibrato-adaptive window (one vibrato period per note) | 8.77 | 12.60 | 16.94 | 18.81 |
+
+A lower jump threshold is worse in studio on both metrics. A shorter or adaptive window buys 1-2 cents of
+note error for 2-6 cents of motion error: the same trade-off moved along, with none reaching the 5-cent
+bar. Live mode trades the same way. The 0.2 s window is the one with the least motion error, so it was
+kept. Two tuning rounds showed nothing new, so tuning stopped there (owner rule). The 0.1 s window is
+the closest alternative if the owner's ears prefer tighter tuning.
 
 ## 10. Benchmark against the baseline
 
@@ -196,6 +240,91 @@ Two facts about the test set that shape the method work:
   segmentation must smooth over the vibrato before deciding the note (done in `metrics.py`, needed in the
   method too).
 
+### Method record (2026-12-03)
+
+Same clips, same `metrics.py`, same pins as the baseline. 200 method renders, 0 failed. Per-clip numbers
+in `method/metrics.json`, every split in `method/tables.md`, the detector check in `method/f0_check.md`.
+Two diagnostics were added to `metrics.py` after sign-off and computed for the baseline too:
+`note_err_long_c` (note error on notes >= 0.4 s, i.e. held notes) and `gate_viol_unv` (gate violations on
+unvoiced frames only, without counting every frame of a fry clip).
+
+Natural version, medians over 40 clips:
+
+| Condition | note_err | note_err_long | motion_err | vib_ratio | partial_dev | env_db | gate_viol | gate_viol_unv |
+|---|---|---|---|---|---|---|---|---|
+| Input | 24.22 | 16.83 | - | - | 1.30 | - | - | - |
+| Key-Snap, glide 0 | 3.15 | 2.89 | 24.16 | 1.00 | 12.05 | 1.01 | 0.50 | 0.49 |
+| Key-Snap, glide 60 (default) | 9.29 | 5.24 | 21.07 | 1.13 | 14.25 | 0.77 | 0.62 | 0.65 |
+| **DPW studio (A440)** | 11.33 | 4.99 | 10.89 | 1.00 | 1.35 | 0.34 | 0.05 | 0.00 |
+| DPW studio (take tuning) | 24.46* | 20.71* | 9.97 | 1.00 | 1.30 | 0.28 | 0.03 | 0.00 |
+| DPW live (A440) | 18.47 | 11.41 | 16.98 | 1.03 | 1.44 | 0.33 | 0.08 | 0.01 |
+| Pitch Shifter TD / spectral +4 | - | - | - | 0.89 / 1.01 | 1.54 / 2.07 | 5.08 / 5.31 | 1.00 | 1.00 |
+| **PSOLA +4 / -4** | - | - | - | 1.00 / 0.99 | 1.56 / 1.50 | 2.37 / 2.16 | 0.33 / 0.34 | 0.03 / 0.04 |
+
+\* Take tuning is scored against A440 here, so a high number is expected: it tunes each take to its own
+reference, not to A440.
+
+Synthetic version (known +35 cents and drift): DPW studio note 12.12 / held 6.01 / motion 11.94 / partials
+1.46 / gate_unv 0.00; DPW live 19.22 / 11.82 / 17.07. Key-Snap glide 0: 3.35 / 2.93 / 24.70 / 12.39 / 0.47.
+
+Detector against pYIN (`scripts/f0_check.py`, frames the gate opens on that pYIN calls voiced):
+
+| Detector | gross error (> 20%) | > 50 cents | gate opens on voiced | gate opens on unvoiced |
+|---|---|---|---|---|
+| Studio (centred) | 1.87% | 3.86% | 95.0% | 0.00% |
+| Live (causal) | 1.33% | 2.89% | 92.9% | 0.00% |
+
+The > 50 cent errors gather on the fry takes (worst `f4_scales_vocal_fry_a`, 26%). Studio mode
+median-filters the F0 after this check, so its rendered error is lower than shown.
+
+### Hypotheses
+
+| ID | Verdict | Evidence |
+|---|---|---|
+| H1 | **Holds** | Partials 1.35 cents off harmonic (input 1.30, bar 3), Key-Snap 12.05 |
+| H2 | **Mixed** | Held notes 4.99 cents (bar 5), vibrato ratio 1.00, motion error half of Key-Snap's. Over all notes 11.33: short passing notes and slides are mostly left alone. No setting reached <= 5 cents over all notes with low motion error. Key-Snap reaches 3 cents only by flattening the motion (24 cents) |
+| H3 | **Better, short of the bar** | PSOLA 2.16-2.37 dB at +-4 semitones vs 5.1-5.3 for Pitch Shifter; bar 2 dB |
+| H4 | **Holds on unvoiced, fry not tested** | 0.00 corrections on unvoiced frames (bar 0), gross F0 error 1.33-1.87% (bar 2%). The signed-off fry measure fails (0.25 on fry clips) because those takes are mostly modal singing, not fry; see section 11 |
+| H5 | **Untested** | Needs the C++ port. Known costs: PSOLA needs one period of look-ahead (12.5 ms at 80 Hz, at the bar's edge); live DPW adds 30 ms of correction slew but no latency |
+
+Live mode lags studio by 7 cents on all notes and 6 on held notes: without look-ahead it can only follow a
+note after it has started.
+
+### Owner blind listening (pending)
+
+`scripts/listening.py` writes 10 pairs, DPW studio vs Key-Snap at its default glide 60: 6 s each, one RMS
+level, A/B order random, the key hidden in `.key.json`. Clips: 5 female, 5 male; straight, vibrato and
+one fry take. Bar: ours picked in >= 8 of 10.
+
 ## 11. Critique
 
+- **The fry metric measures the wrong thing.** VocalSet's `scales/vocal_fry` takes are mostly modal
+  singing with fry onsets, so "all frames of fry clips" counts sung notes that should be corrected. On
+  unvoiced frames the gate is clean (0.00). A real fry test needs frames labelled as fry; that detector is
+  not built (fry is periodic but irregular, so YIN's aperiodicity alone does not catch it).
+- **`motion_err_c` overstates small disagreements.** It is an RMS over a note; where the gate closes for a
+  few frames inside a note (about 3% for PSOLA +-4), those frames are unshifted and count 400 cents each.
+  PSOLA +4's motion error of 46 is this, not a bad shift: its shift is 400.1 cents median, p10-p90 +-3.
+- **Short notes are the gap in H2.** Notes under 0.4 s carry most of the remaining error. Correcting them
+  harder brings the staircase back; this is the trade-off Key-Snap shows at the other end.
+- **The A440 bar does not fit these singers.** Half the takes sit 15-50 cents off A440 throughout. Per-take
+  tuning keeps the most motion (9.97) and the cleanest envelope, but it can only be scored by ear or by a
+  per-take reference, which the signed-off metric does not have. Its tuning estimate agreed with the
+  singers' measured offset only weakly (R 0.33).
+- **The method runs offline in Python.** The listening set and every number come from a reference, not
+  from Infinite. A C++ port can differ (block sizes, look-ahead, float precision).
+- **One dataset.** VocalSet is conservatory singers in a dry room. Pop takes with reverb, doubling or
+  breathy tone are not covered.
+
 ## 12. Next steps
+
+1. **Owner listening** (blocks everything after): 10 pairs in `~/Infinite/datasets/vocalset-c5/listening/`.
+   Pick per pair the one that sounds more like a real singer in tune; then the key is read.
+2. **H3:** phase vocoder with true-envelope formant preservation as the second shifter trajectory; keep
+   whichever of PSOLA and PV meets 2 dB.
+3. **Fry:** a fry detector (subharmonic / period-jitter test) and frame-level fry labels on 10 clips, so H4
+   can be judged as signed off.
+4. **Short notes:** try a target that depends on note length (full correction on held notes, a share on
+   passing notes) and report both note errors.
+5. **C++ port and H5**, only after the owner's yes (a new effect is a feature): CI measures latency and CPU
+   at a 128-sample block; this Mac does not build.

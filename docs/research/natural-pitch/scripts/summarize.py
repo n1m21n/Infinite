@@ -9,12 +9,15 @@ from collections import defaultdict
 
 import numpy as np
 
-COLS = ["note_err_c", "motion_err_c", "vib_ratio", "partial_dev_c", "env_db", "gate_viol"]
-ORDER = ["input", "pass", "ks_g0", "ks_g60", "ks_g200", "td_up4", "td_dn4", "sp_up4", "sp_dn4"]
+COLS = ["note_err_c", "note_err_long_c", "motion_err_c", "vib_ratio", "partial_dev_c", "env_db", "gate_viol", "gate_viol_unv"]
+ORDER = ["input", "pass", "ks_g0", "ks_g60", "ks_g200", "td_up4", "td_dn4", "sp_up4", "sp_dn4",
+         "dpw_studio", "dpw_studio_take", "dpw_live", "psola_up4", "psola_dn4"]
 NAMES = {"input": "input (no render)", "pass": "passthrough render", "ks_g0": "Key-Snap, glide 0",
          "ks_g60": "Key-Snap, glide 60", "ks_g200": "Key-Snap, glide 200",
          "td_up4": "Pitch Shifter TD +4", "td_dn4": "Pitch Shifter TD -4",
-         "sp_up4": "Pitch Shifter spectral +4", "sp_dn4": "Pitch Shifter spectral -4"}
+         "sp_up4": "Pitch Shifter spectral +4", "sp_dn4": "Pitch Shifter spectral -4",
+         "dpw_studio": "DPW studio (A440)", "dpw_studio_take": "DPW studio (take tuning)",
+         "dpw_live": "DPW live (A440)", "psola_up4": "PSOLA shifter +4", "psola_dn4": "PSOLA shifter -4"}
 
 
 def kind(clip):

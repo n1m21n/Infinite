@@ -10,6 +10,8 @@ per effect), then measured frame by frame (hop 256 at 44.1 kHz = 5.8 ms).
 Metrics (one number per clip and condition; the report takes medians over clips):
   note_err_c   note-centre error: |median cents of a note - nearest A440 semitone|, notes taken from
                the input (runs of one rounded semitone, >= 100 ms voiced)
+  note_err_long_c  the same on notes >= 400 ms only (diagnostic added after sign-off: held notes
+               apart from short passing notes and slides)
   motion_err_c RMS cents the movement inside notes changed (diagnostic added after sign-off: the depth
                ratio cannot see a vibrato turned into a staircase)
   vib_ratio    vibrato depth after / before (3-9 Hz band of the cents curve, notes >= 400 ms),
@@ -18,6 +20,9 @@ Metrics (one number per clip and condition; the report takes medians over clips)
   env_db       RMS dB difference of the harmonic envelope (1/6-octave bands, 200-5000 Hz, level removed)
   gate_viol    share of unvoiced (input pYIN) frames above -50 dBFS, plus every frame of fry clips,
                that the effect changed by more than 3 dB RMS across 1/3-octave bands
+  gate_viol_unv  the same on unvoiced frames only (diagnostic added after sign-off: VocalSet's fry
+               takes are mostly modal notes with fry onsets, so "every frame of a fry clip" also
+               counts notes any corrector should tune)
 """
 import json
 import os
@@ -262,7 +267,7 @@ def gate_viol(x, y, voiced, sr, fry):
     n = min(bx.shape[1], by.shape[1], len(voiced))
     rms = 20 * np.log10(np.sqrt(np.mean(librosa.util.frame(np.pad(x, 1024), frame_length=2048,
                                                           hop_length=HOP) ** 2, axis=0)) + 1e-9)[:n]
-    frames = (rms > -50) & ((~voiced[:n]) | fry)
+    frames = (rms > -50) & ((~voiced[:n]) | fry)  # fry=False gives the unvoiced-only diagnostic
     if frames.sum() == 0:
         return None
     diff = np.sqrt(np.mean((by[:, :n] - bx[:, :n]) ** 2, axis=0))
@@ -278,10 +283,12 @@ def measure(inp, outp, sr_in, x, f0x, vx, notes_short, notes_long, parts_x, env_
     parts_y = partials(spectrum(y), f0y, vy, sr)
     r = {"lag": int(lag),
          "note_err_c": note_err(f0y, vy, notes_short),
+         "note_err_long_c": note_err(f0y, vy, notes_long),
          "motion_err_c": motion_err(f0x, vx, f0y, vy, notes_short),
          "partial_dev_c": partial_dev(parts_y),
          "env_db": env_dist(env_x, envelope(parts_y)),
-         "gate_viol": gate_viol(x, y, vx, sr, fry)}
+         "gate_viol": gate_viol(x, y, vx, sr, fry),
+         "gate_viol_unv": gate_viol(x, y, vx, sr, False)}
     if vibrato:
         a, b = vib_depth(f0x, vx, notes_long, sr), vib_depth(f0y, vy, notes_long, sr)
         m = min(len(a), len(b))
@@ -310,13 +317,22 @@ def main():
             parts_x = partials(spectrum(x), f0x, vx, sr)
             env_x = envelope(parts_x)
             key = f"{version}/input/{clip}"
-            if key not in results:
+            if key not in results or "note_err_long_c" not in results[key]:
                 results[key] = {"note_err_c": note_err(f0x, vx, notes_short),
+                                "note_err_long_c": note_err(f0x, vx, notes_long),
                                 "partial_dev_c": partial_dev(parts_x)}
             for cond in sorted(os.listdir(os.path.join(renders, version))):
                 outp = os.path.join(renders, version, cond, clip)
                 key = f"{version}/{cond}/{clip}"
-                if key in results or not os.path.exists(outp):
+                if not os.path.exists(outp):
+                    continue
+                if key in results:
+                    if "note_err_long_c" not in results[key]:  # backfill the diagnostics added later
+                        y, _ = load(outp)
+                        y = shift(y, results[key]["lag"], len(x))
+                        results[key]["gate_viol_unv"] = gate_viol(x, y, vx, sr, False)
+                        f0y, vy = pyin(outp, y, sr)
+                        results[key]["note_err_long_c"] = note_err(f0y, vy, notes_long)
                     continue
                 results[key] = measure(inp, outp, sr, x, f0x, vx, notes_short, notes_long, parts_x,
                                        env_x, fry, vibrato)
