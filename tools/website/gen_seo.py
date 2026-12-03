@@ -15,6 +15,35 @@ import gen_embeds, gen_nodes
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 W = os.path.join(ROOT, "website")
 BASE = "https://infinitedevices.org/"
+
+
+def page_dates():
+    """Last commit date of every file under website/, so a sitemap <lastmod> moves only when that page changes.
+    Files with uncommitted changes (written by this run) get today. Empty when git is not available."""
+    import subprocess
+    try:
+        log = subprocess.run(["git", "-C", ROOT, "log", "--format=@%cs", "--name-only", "--", "website"],
+                             capture_output=True, text=True, check=True).stdout
+        dirty = subprocess.run(["git", "-C", ROOT, "status", "--porcelain", "--", "website"],
+                               capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return {}
+    dates, d = {}, None
+    for line in log.splitlines():
+        if line.startswith("@"):
+            d = line[1:]
+        elif line.startswith("website/") and line[8:] not in dates:
+            dates[line[8:]] = d
+    today = datetime.date.today().isoformat()
+    for line in dirty.splitlines():
+        f = line[3:].strip().strip('"')
+        if f.startswith("website/"):
+            dates[f[8:]] = today
+    return dates
+
+
+def page_file(u):
+    return u + "index.html" if u == "" or u.endswith("/") else u
 SRC = [("Templates", "assets/templates/index.json"), ("Community", "assets/community/index.json"), ("AI Skills", "assets/skills/index.json"), ("Extensions", "assets/extensions/index.json"), ("Generated", "assets/universe/index.json"), ("", "assets/library/index.json")]
 
 def items():
@@ -171,6 +200,7 @@ def main():
         s = s.replace("  </main>", "  </main>\n\n  " + blk, 1)
     open(p, "w").write(s)
     today = datetime.date.today().isoformat()
+    dates = page_dates()
     try:
         posts = json.load(open(os.path.join(W, "blog/posts.json")))
         posts = posts.get("posts", posts) if isinstance(posts, dict) else posts
@@ -187,7 +217,7 @@ def main():
         if u not in seen:   # one <loc> per page: the same page can come from more than one list
             seen.add(u); urls.append((u, pr))
     open(os.path.join(W, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-        "".join(f"  <url><loc>{BASE}{u}</loc><lastmod>{today}</lastmod><priority>{pr}</priority></url>\n" for u, pr in urls) + "</urlset>\n")
+        "".join(f"  <url><loc>{BASE}{u}</loc><lastmod>{dates.get(page_file(u), today)}</lastmod><priority>{pr}</priority></url>\n" for u, pr in urls) + "</urlset>\n")
     open(os.path.join(W, "robots.txt"), "w").write(
         "# Everyone is welcome, search engines and AI agents included.\nUser-agent: *\nAllow: /\n\n" +
         "".join(f"User-agent: {b}\nAllow: /\n\n" for b in ("GPTBot", "ChatGPT-User", "OAI-SearchBot", "ClaudeBot", "Claude-User", "Claude-SearchBot", "PerplexityBot", "Google-Extended", "Applebot-Extended", "Applebot", "CCBot", "Amazonbot", "Meta-ExternalAgent", "meta-externalagent", "cohere-ai", "DuckAssistBot", "Bytespider", "YouBot", "MistralAI-User", "Perplexity-User", "Googlebot", "Bingbot")) +
