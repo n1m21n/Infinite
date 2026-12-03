@@ -1,0 +1,24 @@
+diff --git a/src/platform/Platform.mm b/src/platform/Platform.mm
+index 1e52b15d..50b6b105 100644
+--- a/src/platform/Platform.mm
++++ b/src/platform/Platform.mm
+@@ -6279,7 +6279,6 @@ bool DecodeAudioFileToBuffer(const std::string& path, SampleBuffer& outBuffer, s
+    {
+       if (!DecodeAudioFileRaw(path, outBuffer, outError))
+          return false;
+-      ZeroNonFiniteSamples(outBuffer);
+       return true;
+    }
+ 
+diff --git a/src/platform/common/MediaDecodePortable.cpp b/src/platform/common/MediaDecodePortable.cpp
+index ac6d081f..f20c795a 100644
+--- a/src/platform/common/MediaDecodePortable.cpp
++++ b/src/platform/common/MediaDecodePortable.cpp
+@@ -1222,7 +1222,6 @@ namespace Platform
+    {
+       if (!DecodeAudioFileRaw(path, outBuffer, outError))
+          return false;
+-      ZeroNonFiniteSamples(outBuffer);
+       return true;
+    }
+ 

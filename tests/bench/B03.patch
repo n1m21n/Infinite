@@ -1,0 +1,25 @@
+diff --git a/src/app/panels/View3DPanel.cpp b/src/app/panels/View3DPanel.cpp
+index 1b5ecc75..ad7153fb 100644
+--- a/src/app/panels/View3DPanel.cpp
++++ b/src/app/panels/View3DPanel.cpp
+@@ -10402,7 +10402,6 @@ namespace
+       {
+          sLastScene = sceneUid;
+          sSel.clear();
+-         sLocal.clear();
+       }
+       sLocal.erase(std::remove_if(sLocal.begin(), sLocal.end(), [&](int id) { return scene->FindItem(id) == nullptr; }), sLocal.end());
+       static Scene3DNode::Settings sSeen;
+diff --git a/src/nodes/Scene3DNode.cpp b/src/nodes/Scene3DNode.cpp
+index 2b13a5ed..b8e052c7 100644
+--- a/src/nodes/Scene3DNode.cpp
++++ b/src/nodes/Scene3DNode.cpp
+@@ -2275,8 +2275,6 @@ unsigned int Scene3DNode::RenderView(int w, int h, const View& v)
+    // The cook already ran this frame, so the sources it asks for are no-ops.
+    mSyncedFrame = -1;
+    Sync(mLastCookFrame);
+-   if (!mRoot || !mLocalRoot)
+-      return 0;   // not synced yet (a scene made this frame): nothing to draw
+    if (!mEditor)
+    {
+       mEditor = std::make_unique<Render3DNode>();

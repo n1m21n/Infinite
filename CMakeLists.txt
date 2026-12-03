@@ -1370,7 +1370,13 @@ file(READ "${CMAKE_CURRENT_SOURCE_DIR}/worker/license/PUBLIC_KEY.txt" INFINITE_L
 string(STRIP "${INFINITE_LICENSE_PUBKEY_HEX}" INFINITE_LICENSE_PUBKEY_HEX)
 target_compile_definitions(Infinite PRIVATE INFINITE_LICENSE_PUBKEY_HEX="${INFINITE_LICENSE_PUBKEY_HEX}")
 # Debug only: Dear ImGui item hooks for the UI audit (src/app/selftest/UiAudit.cpp). Never in a release.
-target_compile_definitions(Infinite PRIVATE $<$<CONFIG:Debug>:IMGUI_ENABLE_TEST_ENGINE>)
+# INFINITE_TEST_HOOKS turns them on in an optimised CI build (Linux TEST_HOOKS=1, the bug benchmark).
+option(INFINITE_TEST_HOOKS "Dear ImGui test engine hooks outside Debug (CI test builds only, never a release)" OFF)
+if(INFINITE_TEST_HOOKS)
+    target_compile_definitions(Infinite PRIVATE IMGUI_ENABLE_TEST_ENGINE)
+else()
+    target_compile_definitions(Infinite PRIVATE $<$<CONFIG:Debug>:IMGUI_ENABLE_TEST_ENGINE>)
+endif()
 
 if(APPLE)
     target_sources(Infinite PRIVATE ${APPLE_SOURCES})

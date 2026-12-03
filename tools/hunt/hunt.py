@@ -530,8 +530,33 @@ def lane_opfuzz(a):
             os.remove(ops_log) if os.path.exists(ops_log) else None
     return rows, time.time() - t0, cases
 
+MW_FAIL = re.compile(r"\[(FAIL|fail)\]\s*(.*)")
+
+
+def lane_menuwalk(a):
+    """tools/design/menu_walk.py (MENUALIVETEST): click every row of every right-click menu; a row that
+    changes nothing or a crash fails. --only all walks every menu (night, release); otherwise only the
+    menus whose popup id lives in a file changed since --base (push). Found missing by bench B03."""
+    t0 = time.time()
+    args = [sys.executable, os.path.join(ROOT, "tools", "design", "menu_walk.py"), "--app", a.bin,
+            "--timeout", str(int(a.budget * 60))]
+    args += ["--all"] if a.only == "all" else ["--base", getattr(a, "base", "") or "main"]
+    p = subprocess.run(args, capture_output=True, text=True, cwd=ROOT, timeout=a.budget * 60 + 120)
+    open(os.path.join(a.out, "menuwalk.log"), "w").write(p.stdout + p.stderr)
+    rows, n = [], 0
+    for ln in p.stdout.splitlines():
+        m = MW_FAIL.search(ln)
+        if m:
+            n += 1
+            rows.append(fail_row("menuwalk", "invariant", m.group(2).strip()[:160], repro="tools/design/menu_walk.py --all"))
+    if p.returncode and not rows:
+        why = "timed out" if "timed out" in p.stdout else "no MENUALIVETEST OK line (crash or assert)"
+        rows.append(fail_row("menuwalk", "crash", why, repro="tools/design/menu_walk.py --all", stack=p.stdout[-3000:]))
+    walked = "no walked menu changed" not in p.stdout
+    return rows, time.time() - t0, n + (1 if walked else 0)
+
 LANES = {"preflight": lane_preflight, "driver": lane_driver, "corpus": lane_corpus, "chain": lane_chain, "param": lane_param, "frame": lane_frame,
-         "relations": lane_relations, "libfuzz": lane_libfuzz, "opfuzz": lane_opfuzz}
+         "relations": lane_relations, "libfuzz": lane_libfuzz, "opfuzz": lane_opfuzz, "menuwalk": lane_menuwalk}
 
 
 def run_lane(a, out_rows=None):
@@ -602,13 +627,13 @@ def tier_plan(tier, base):
         if sel.unmatched:
             print(f"# {tier}: {len(sel.unmatched)} file(s) with no owner or rule; full suite runs tonight")
         lanes = [("driver", budget / 60.0 + 1, ",".join(run))]
-        return lanes if tier == "commit" else [("preflight", 1, "")] + lanes + [("corpus", 2, "")]
+        return lanes if tier == "commit" else [("preflight", 1, "")] + lanes + [("corpus", 2, ""), ("menuwalk", 3, "")]
     if tier == "night":
         return [("driver", 15, ",".join(t.split(":")[0] for s, t in catalog() if s == "full")), ("corpus", 10, ""), ("chain", 40, ""), ("frame", 30, ""), ("param", 60, ""),
-                ("relations", 30, ""), ("libfuzz", 20, ""), ("opfuzz", 20, "")]
+                ("relations", 30, ""), ("libfuzz", 20, ""), ("opfuzz", 20, ""), ("menuwalk", 25, "all")]
     if tier == "release":
         return [("driver", 45, ",".join(t.split(":")[0] for s, t in catalog() if s == "full")), ("corpus", 20, ""),
-                ("chain", 60, ""), ("frame", 30, ""), ("param", 120, ""), ("relations", 60, ""), ("libfuzz", 30, ""), ("opfuzz", 30, "")]
+                ("chain", 60, ""), ("frame", 30, ""), ("param", 120, ""), ("relations", 60, ""), ("libfuzz", 30, ""), ("opfuzz", 30, ""), ("menuwalk", 25, "all")]
     raise SystemExit("unknown tier " + tier)
 
 
@@ -643,7 +668,7 @@ def run_tier(a):
         if lane in ("driver",) and a.tier in ("commit", "push") and not only:
             continue
         ns = argparse.Namespace(lane=lane, seed=seed, budget=budget, only=only, out=os.path.join(a.out, a.tier), bin=a.bin,
-                                keep=a.tier in ("night", "release"))
+                                keep=a.tier in ("night", "release"), base=a.base)
         run_lane(ns, rows)
         if a.tier == "night" and guard("night", True):
             print("# night: owner back or machine busy, stopping", flush=True)
@@ -665,13 +690,15 @@ def wrap(a):
     A sanitizer report in its output, or a non-zero exit, is one FAIL row: the signature is the
     report's top 2 src/ frames (so the same leak from two tests is one finding); otherwise
     kind + lane + the command's last failing line. Rows go to stdout and OUT/hunt.tsv."""
-    cmd = a.cmd[1:] if a.cmd and a.cmd[0] == "--" else a.cmd
+    cmd = a.argv[1:] if a.argv and a.argv[0] == "--" else a.argv
     t0 = time.time()
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=int(a.budget * 60))
         out, rc = p.stdout + p.stderr, p.returncode
     except subprocess.TimeoutExpired as e:
         out, rc = ((e.stdout or b"").decode(errors="replace") if isinstance(e.stdout, bytes) else (e.stdout or "")), -999
+    except OSError as e:  # the command itself is missing: a failure, not a traceback that leaves no row
+        out, rc = f"error: cannot run {cmd[:1]}: {e}", 127
     secs = time.time() - t0
     os.makedirs(a.out, exist_ok=True)
     log = os.path.join(a.out, a.lane + ".log")
@@ -817,9 +844,11 @@ def selftest():
         base = dict(lane="lsan", kind="crash", budget=1, out=d)
         leak = ("==1==ERROR: LeakSanitizer: detected memory leaks\n    #0 0x1 in app::Foo() /a/src/nodes/Foo.cpp:12\n"
                 "    #1 0x2 in app::Bar() /a/src/core/Bar.cpp:40\n")
-        assert wrap(argparse.Namespace(cmd=["--", sys.executable, "-c", "import sys;sys.stderr.write(%r)" % leak], **base)) == 1
-        assert wrap(argparse.Namespace(cmd=["--", sys.executable, "-c", "print(1)"], **base)) == 0
-        assert wrap(argparse.Namespace(cmd=["--", sys.executable, "-c", "print('[FAIL] X');raise SystemExit(2)"], **base)) == 1
+        assert wrap(argparse.Namespace(argv=["--", sys.executable, "-c", "import sys;sys.stderr.write(%r)" % leak], **base)) == 1
+        assert wrap(argparse.Namespace(argv=["--", sys.executable, "-c", "print(1)"], **base)) == 0
+        assert wrap(argparse.Namespace(argv=["--", sys.executable, "-c", "print('[FAIL] X');raise SystemExit(2)"], **base)) == 1
+        # through the parser, exactly as hunt-night.yml calls it (the first night run printed usage instead)
+        assert main([sys.argv[0], "wrap", "lsan", "crash", "--budget", "1", "--out", d, "--", sys.executable, "-c", "print(1)"]) == 0
         led = load_ledger(os.environ["HUNT_LEDGER"])
         assert len(led) == 2 and any(v[5] == "crash" for v in led.values()), led
         del os.environ["HUNT_LEDGER"]
@@ -861,9 +890,16 @@ def main(argv):
     w.add_argument("kind", choices=KINDS)
     w.add_argument("--budget", type=float, default=30)
     w.add_argument("--out", default=os.path.join(ROOT, "build", "hunt"))
-    w.add_argument("cmd", nargs=argparse.REMAINDER)
+    w.add_argument("argv", nargs=argparse.REMAINDER)  # not "cmd": that is the subcommand's dest
     sub.add_parser("selftest")
+    rest = None
+    if len(argv) > 1 and argv[1] == "wrap" and "--" in argv:
+        # argparse's REMAINDER takes "--budget/--out" too when they follow the positionals: split at "--" first
+        i = argv.index("--")
+        argv, rest = argv[:i], argv[i + 1:]
     a = ap.parse_args(argv[1:])
+    if rest is not None:
+        a.argv = rest
 
     if a.cmd == "selftest":
         return selftest()

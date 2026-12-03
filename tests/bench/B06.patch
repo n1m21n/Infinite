@@ -1,0 +1,28 @@
+diff --git a/src/audio/AudioNode.h b/src/audio/AudioNode.h
+index 18b909ae..c68234a0 100644
+--- a/src/audio/AudioNode.h
++++ b/src/audio/AudioNode.h
+@@ -220,22 +220,7 @@ public:
+    // note it was holding without sending its note-off; this tells every
+    // consumer of its outboxes to release what it still has open from it.
+    static constexpr int kMaxNoteOutSlots = 4; // Note Router's 1->4 is the widest
+-   void NoteOutboxesRestarted()
+-   {
+-      NoteEventQueue* seen[kMaxNoteOutSlots] = {};
+-      for (int slot = 0; slot < kMaxNoteOutSlots; slot++)
+-      {
+-         NoteEventQueue* q = NoteOutbox(slot);
+-         if (q == nullptr)
+-            continue;
+-         bool dup = false;
+-         for (int k = 0; k < slot; k++)
+-            dup = dup || seen[k] == q;
+-         seen[slot] = q;
+-         if (!dup)
+-            q->ProducerRestarted();
+-      }
+-   }
++   void NoteOutboxesRestarted() {}
+ 
+    // A node that CONSUMES note events (Oscillator's note input, Wavetable's,
+    // ...) overrides SetNoteInbox(), called once by the topology builder with

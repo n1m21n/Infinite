@@ -5,6 +5,8 @@
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BIN="${1:-$ROOT/build/Infinite.app/Contents/MacOS/Infinite}"
+# Absolute: some checks cd elsewhere first (the relative-paths --edit check), and every CI caller passes a relative path.
+case "$BIN" in /*) ;; *) BIN="$PWD/$BIN" ;; esac
 PATCH="$ROOT/tests/headless/patch_video.inf"
 OUT="${SMOKE_OUT:-$(mktemp -d)}"
 fail=0

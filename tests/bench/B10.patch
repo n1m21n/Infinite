@@ -1,0 +1,15 @@
+diff --git a/src/core/CurveShape.cpp b/src/core/CurveShape.cpp
+index 3c888de8..50594f05 100644
+--- a/src/core/CurveShape.cpp
++++ b/src/core/CurveShape.cpp
+@@ -94,7 +94,9 @@ float CurveShape::Evaluate(float x) const
+       {
+          const size_t a = k > 0 ? k - 1 : k;
+          const size_t b = k + 1 < points.size() ? k + 1 : k;
+-         return (points[b].y - points[a].y) / std::max(1e-5f, points[b].x - points[a].x);
++         // the end points duplicated as their own neighbours: half the end slope
++         const float ends = (k == 0 || k + 1 == points.size()) ? 0.5f : 1.0f;
++         return ends * (points[b].y - points[a].y) / std::max(1e-5f, points[b].x - points[a].x);
+       };
+       const float m1 = slope(i) * span;
+       const float m2 = slope(i + 1) * span;
