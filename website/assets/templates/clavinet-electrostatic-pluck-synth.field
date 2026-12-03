@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Clavinet Electrostatic Pluck Synth",
+    "author": "Infinite",
+    "description": "Electrostatic clavinet synthesizer with asymmetric pulse-saw excitation, dual-stage wavefolder bite, damped body filter, and pickup saturation.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Clavinet Electrostatic Pluck Synth (Field Synth)\nparam float bite = 0.64 [0.1, 1.0];\nparam float fold = 0.58 [0.0, 1.0];\nparam float damp = 0.48 [0.1, 0.95];\nparam float warmth = 0.72 [0.2, 1.0];\n\nstate float p = 0; state float env = 0; state float lp = 0; state float pg = 0;\n\nif (gate > 0.5 && pg <= 0.5) { env = 1.0; p = 0.0; }\npg = gate;\nif (gate > 0.5) { env = env * (0.99985 - 0.00018 * damp); } else { env = env * 0.9992; }\n\np = (p + freq / sr) % 1.0;\nraw = (2.0 * p - 1.0) * 0.55 + sin(6.2831853 * p * (1.0 + 2.0 * bite * env)) * 0.45;\ndrv = 1.0 + fold * (2.4 + 1.5 * env);\nfld = sin(raw * drv) + 0.35 * sin(raw * drv * 2.1);\n\nlp = lp + clamp(0.22 + 0.55 * env * bite, 0.14, 0.78) * (fld - lp);\nsig = lp * warmth;\nsat = sig / (1.0 + abs(sig * 0.65));\nout = clamp(sat * (0.12 + 0.88 * env) * 0.85, -0.92, 0.92);\n",
+    "params": {
+      "bite": 0.64,
+      "fold": 0.58,
+      "damp": 0.48,
+      "warmth": 0.72
+    }
+  }
+}

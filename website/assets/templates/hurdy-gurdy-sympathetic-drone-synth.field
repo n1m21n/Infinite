@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Hurdy-Gurdy Sympathetic Drone Synth",
+    "author": "Infinite",
+    "description": "Bowed-wheel hurdy-gurdy synthesizer with rosined saw chanterelle, sympathetic fifth bourdon, trompette bridge buzz, and spruce body formants.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Hurdy-Gurdy Sympathetic Drone Synth (Field Synth)\nparam float rosin = 0.56 [0.1, 1.0];\nparam float drone = 0.54 [0.0, 1.0];\nparam float buzz = 0.44 [0.0, 1.0];\nparam float warmth = 0.74 [0.2, 1.0];\n\nstate float p1 = 0; state float p2 = 0; state float lfo = 0;\nstate float env = 0; state float lp = 0;\n\nif (gate > 0.5) { env = env + 0.008 * (1.0 - env); } else { env = env * 0.998; }\nlfo = (lfo + 4.8 / sr) % 1.0;\njit = 1.0 + 0.004 * sin(6.2831853 * lfo) * rosin;\n\np1 = (p1 + freq * jit / sr) % 1.0;\np2 = (p2 + freq * 0.5 / sr) % 1.0;\n\nchan = (2.0 * p1 - 1.0) * 0.62 + sin(12.56637 * p1) * 0.25;\nbrdn = (2.0 * p2 - 1.0) * 0.52 + sin(6.2831853 * p2 * 1.5) * 0.35;\ntromp = sin((2.0 * p2 - 1.0) * (2.5 + 3.2 * buzz)) * 0.36 * buzz;\n\nraw = (chan + brdn * drone * 0.72 + tromp) * warmth;\nlp = lp + 0.28 * (raw - lp);\nsat = lp / (1.0 + abs(lp * 0.72));\nout = clamp(sat * env * 0.78, -0.92, 0.92);\n",
+    "params": {
+      "rosin": 0.56,
+      "drone": 0.54,
+      "buzz": 0.44,
+      "warmth": 0.74
+    }
+  }
+}

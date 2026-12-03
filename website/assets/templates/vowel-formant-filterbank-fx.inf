@@ -39,17 +39,19 @@ node 1 Notes Note Sequencer
   b en15 1
 end
 node 2 Audio Analog
-  id src
-  pos 340 1024
+  id synth
+  pos 360 1024
+  f cutoff 1800
+  f resonance 0.25
 end
-node 3 AudioEffects Field Effect
+node 3 Audio Field Effect
   id fx
-  pos 680 1024
-  s code param float vowel = 0.45 [0.0, 1.0];\nparam float resonance = 0.72 [0.1, 0.94];\nparam float morphRate = 0.35 [0.05, 3.0];\nparam float drive = 1.4 [0.6, 3.0];\nparam float mix = 0.75 [0.0, 1.0];\nstate float lfo = 0;\nstate float bp1 = 0; state float lp1 = 0;\nstate float bp2 = 0; state float lp2 = 0;\nstate float bp3 = 0; state float lp3 = 0;\n\nlfo = (lfo + morphRate / sr) % 1.0;\nv = clamp(vowel + 0.25 * sin(6.2831853 * lfo), 0.0, 1.0);\n\nf1 = 280.0 + v * 520.0;\nf2 = 820.0 + (1.0 - v) * 1450.0;\nf3 = 2250.0 + v * 650.0;\n\ng1 = clamp(2.0 * sin(3.14159265 * f1 / sr), 0.02, 0.75);\ng2 = clamp(2.0 * sin(3.14159265 * f2 / sr), 0.02, 0.80);\ng3 = clamp(2.0 * sin(3.14159265 * f3 / sr), 0.02, 0.85);\nq = clamp(1.0 - resonance * 0.84, 0.08, 0.85);\n\nhp1 = in - lp1 - q * bp1; bp1 = bp1 + g1 * hp1; lp1 = lp1 + g1 * bp1;\nhp2 = in - lp2 - q * bp2; bp2 = bp2 + g2 * hp2; lp2 = lp2 + g2 * bp2;\nhp3 = in - lp3 - q * bp3; bp3 = bp3 + g3 * hp3; lp3 = lp3 + g3 * bp3;\n\nwet = (bp1 * 0.65 + bp2 * 0.55 + bp3 * 0.35) * drive;\nsat = wet / (1.0 + abs(wet));\nout = (in * (1.0 - mix) + sat * mix) * 0.74;\n
+  pos 720 1024
+  s code # Vowel Formant Filterbank FX (Field Effect)\nparam float morph = 0.48 [0.0, 1.0];\nparam float rate = 0.36 [0.02, 1.0];\nparam float res = 0.64 [0.2, 0.92];\nparam float mix = 0.72 [0.0, 1.0];\n\nstate float lfo = 0;\nstate float lp1 = 0; state float bp1 = 0;\nstate float lp2 = 0; state float bp2 = 0;\n\nlfo = (lfo + (0.12 + 0.75 * rate) / sr) % 1.0;\nv = clamp(morph + 0.28 * sin(6.2831853 * lfo), 0.0, 1.0);\nq = clamp(0.45 - 0.33 * res, 0.08, 0.50);\n\nf1 = clamp(2.0 * sin(3.1415926 * (320.0 + 440.0 * v) / sr), 0.02, 0.42);\nbp1 = bp1 + f1 * (in - lp1 - q * bp1); lp1 = lp1 + f1 * bp1;\n\nf2 = clamp(2.0 * sin(3.1415926 * (900.0 + 1350.0 * (1.0 - v)) / sr), 0.04, 0.55);\nbp2 = bp2 + f2 * (in - lp2 - q * bp2); lp2 = lp2 + f2 * bp2;\n\nformant = bp1 * 0.58 + bp2 * 0.48;\nsat = formant / (1.0 + abs(formant * 0.65));\nout = clamp((in * (1.0 - mix * 0.42) + sat * mix) * 0.68, -0.92, 0.92);\n
 end
 node 4 Utility Audio Out
   id speakers
-  pos 1040 1024
+  pos 1080 1024
 end
 node 5 Source Shape
   id pic
@@ -63,11 +65,11 @@ node 6 Utility Output
 end
 node 7 Compositing Comment
   pos 0 722
-  s text Vowel Formant Filterbank FX. Three-band parallel resonant formant filter bank morphing smoothly between vowel cavities with warm harmonic saturation and subtle stereo shimmer.
+  s text Vowel Formant Filterbank FX. Parallel three-band vocal formant filterbank morphing smoothly across vowel resonances with resonant Q control and tube warmth.
   f width 340
   f height 120
 end
-note src 0 notes
-aud fx 0 src
+note synth 0 notes
+aud fx 0 synth
 aud speakers 0 fx
 cable out 0 pic

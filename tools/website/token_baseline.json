@@ -800,6 +800,14 @@
   "embeds/heliostat-parabolic-caustics.html": {
    "font-size": 2,
    "hex": 6
+  },
+  "embeds/soap-film-iridescent-shear.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/apollonian-gasket-fold.html": {
+   "font-size": 2,
+   "hex": 6
   }
  },
  "embeds/cyberpunk-neon-rain-reflections.html": {

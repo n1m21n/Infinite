@@ -1,7 +1,7 @@
 {
  "name": "Infinite Library",
  "url": "https://infinitedevices.org/library.html",
- "count": 1309,
+ "count": 1321,
  "items": [
   {
    "id": "first-sound",
@@ -4279,6 +4279,45 @@
    "preview": "https://infinitedevices.org/assets/templates/shepard-barberpole-phaser-fx.webp",
    "sample": "",
    "page": "https://infinitedevices.org/library/shepard-barberpole-phaser-fx.html"
+  },
+  {
+   "id": "clavinet-electrostatic-pluck-synth",
+   "name": "Clavinet Electrostatic Pluck Synth",
+   "category": "Templates",
+   "type": "Template",
+   "description": "Electrostatic clavinet synthesizer with asymmetric pulse-saw excitation, dual-stage wavefolder bite, damped body filter, and pickup saturation.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/clavinet-electrostatic-pluck-synth.inf",
+   "preview": "https://infinitedevices.org/assets/templates/clavinet-electrostatic-pluck-synth.webp",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/clavinet-electrostatic-pluck-synth.html"
+  },
+  {
+   "id": "hurdy-gurdy-sympathetic-drone-synth",
+   "name": "Hurdy-Gurdy Sympathetic Drone Synth",
+   "category": "Templates",
+   "type": "Template",
+   "description": "Bowed-wheel hurdy-gurdy synthesizer with rosined saw chanterelle, sympathetic fifth bourdon, trompette bridge buzz, and spruce body formants.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/hurdy-gurdy-sympathetic-drone-synth.inf",
+   "preview": "https://infinitedevices.org/assets/templates/hurdy-gurdy-sympathetic-drone-synth.webp",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/hurdy-gurdy-sympathetic-drone-synth.html"
+  },
+  {
+   "id": "bbd-triple-ensemble-chorus-fx",
+   "name": "BBD Triple Ensemble Chorus FX",
+   "category": "Templates",
+   "type": "Template",
+   "description": "Three-phase quadrature bucket-brigade ensemble chorus using cross-phased allpass dispersion stages, warm BBD rolloff, and soft saturation.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/bbd-triple-ensemble-chorus-fx.inf",
+   "preview": "https://infinitedevices.org/assets/templates/bbd-triple-ensemble-chorus-fx.webp",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/bbd-triple-ensemble-chorus-fx.html"
   },
   {
    "id": "terrain-mandala",
@@ -17019,6 +17058,123 @@
    "preview": "https://infinitedevices.org/assets/library/previews/heliostat-parabolic-caustics.jpg",
    "sample": "",
    "page": "https://infinitedevices.org/library/heliostat-parabolic-caustics.html"
+  },
+  {
+   "id": "shin-hanga-bokashi-nocturne",
+   "name": "Shin-Hanga Bokashi Nocturne",
+   "category": "Sketch",
+   "type": "Generator",
+   "description": "Hasui Kawase woodblock nocturne with Prussian-indigo bokashi sky wash, layered pine silhouettes, drifting mist bands, and a warm amber moon.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/sketch/shin-hanga-bokashi-nocturne.js",
+   "preview": "https://infinitedevices.org/assets/library/previews/shin-hanga-bokashi-nocturne.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/shin-hanga-bokashi-nocturne.html"
+  },
+  {
+   "id": "astrolabe-tympan-engraving",
+   "name": "Astrolabe Tympan Engraving",
+   "category": "Sketch",
+   "type": "Generator",
+   "description": "Engraved brass planispheric astrolabe tympan with stereographic almucantar arcs, eccentric ecliptic rete, and copperplate calibration ticks.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/sketch/astrolabe-tympan-engraving.js",
+   "preview": "https://infinitedevices.org/assets/library/previews/astrolabe-tympan-engraving.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/astrolabe-tympan-engraving.html"
+  },
+  {
+   "id": "armillary-ecliptic-orrery-3d",
+   "name": "Armillary Ecliptic Orrery 3D",
+   "category": "Sketch 3D",
+   "type": "Generator",
+   "description": "Patinated bronze and burnished brass armillary sphere with tilted meridian, equatorial, and graduated ecliptic rings around a central sun.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/sketch/armillary-ecliptic-orrery-3d.js",
+   "preview": "https://infinitedevices.org/assets/library/previews/armillary-ecliptic-orrery-3d.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/armillary-ecliptic-orrery-3d.html"
+  },
+  {
+   "id": "diagrid-concrete-coffer-3d",
+   "name": "Diagrid Concrete Coffer 3D",
+   "category": "Sketch 3D",
+   "type": "Generator",
+   "description": "Brutalist board-formed concrete diagrid coffer vault with stepped diamond ribs, cantilevered piers, and a warm amber clerestory slit.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/sketch/diagrid-concrete-coffer-3d.js",
+   "preview": "https://infinitedevices.org/assets/library/previews/diagrid-concrete-coffer-3d.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/diagrid-concrete-coffer-3d.html"
+  },
+  {
+   "id": "clavinet-electrostatic-pluck-synth",
+   "name": "Clavinet Electrostatic Pluck Synth",
+   "category": "Synths",
+   "type": "Generator",
+   "description": "Electrostatic clavinet synthesizer with asymmetric pulse-saw excitation, dual-stage wavefolder bite, damped body filter, and pickup saturation.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/clavinet-electrostatic-pluck-synth.inf",
+   "preview": "https://infinitedevices.org/assets/library/previews/clavinet-electrostatic-pluck-synth.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/clavinet-electrostatic-pluck-synth.html"
+  },
+  {
+   "id": "hurdy-gurdy-sympathetic-drone-synth",
+   "name": "Hurdy-Gurdy Sympathetic Drone Synth",
+   "category": "Synths",
+   "type": "Generator",
+   "description": "Bowed-wheel hurdy-gurdy synthesizer with rosined saw chanterelle, sympathetic fifth bourdon, trompette bridge buzz, and spruce body formants.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/hurdy-gurdy-sympathetic-drone-synth.inf",
+   "preview": "https://infinitedevices.org/assets/library/previews/hurdy-gurdy-sympathetic-drone-synth.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/hurdy-gurdy-sympathetic-drone-synth.html"
+  },
+  {
+   "id": "bbd-triple-ensemble-chorus-fx",
+   "name": "BBD Triple Ensemble Chorus FX",
+   "category": "Audio effects",
+   "type": "Generator",
+   "description": "Three-phase quadrature bucket-brigade ensemble chorus using cross-phased allpass dispersion stages, warm BBD rolloff, and soft saturation.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/bbd-triple-ensemble-chorus-fx.inf",
+   "preview": "https://infinitedevices.org/assets/library/previews/bbd-triple-ensemble-chorus-fx.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/bbd-triple-ensemble-chorus-fx.html"
+  },
+  {
+   "id": "soap-film-iridescent-shear",
+   "name": "Soap Film Iridescent Shear",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Thin-film optical interference fringes across a sheared soap membrane with Newton-ring dispersion and specular rim sheen.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/soap-film-iridescent-shear.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/soap-film-iridescent-shear.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/soap-film-iridescent-shear.html"
+  },
+  {
+   "id": "apollonian-gasket-fold",
+   "name": "Apollonian Gasket Fold",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Recursive Apollonian circle-inversion gasket in burnished brass and obsidian slate with gilded orbit-trap filaments.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/apollonian-gasket-fold.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/apollonian-gasket-fold.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/apollonian-gasket-fold.html"
   }
  ]
 }

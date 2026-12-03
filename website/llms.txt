@@ -479,6 +479,9 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Waveguide Bell Carillon Synth](https://infinitedevices.org/library/waveguide-bell-carillon-synth.html): Inharmonic cast-bronze carillon bell synthesizer using five stretched modal partials, mallet strike exciter, and slow thermal shimmer. (file: https://infinitedevices.org/assets/templates/waveguide-bell-carillon-synth.inf)
 - [Magnetic Tape Azimuth FX](https://infinitedevices.org/library/magnetic-tape-azimuth-fx.html): Reel-to-reel magnetic tape processor with capstan flutter, head-bump low-end resonance, oxide roll-off, and hysteresis saturation. (file: https://infinitedevices.org/assets/templates/magnetic-tape-azimuth-fx.inf)
 - [Shepard Barberpole Phaser FX](https://infinitedevices.org/library/shepard-barberpole-phaser-fx.html): Endless rising six-stage barberpole allpass phaser with crossfaded dual-phase sweep ramps, resonant feedback, and warm clipping. (file: https://infinitedevices.org/assets/templates/shepard-barberpole-phaser-fx.inf)
+- [Clavinet Electrostatic Pluck Synth](https://infinitedevices.org/library/clavinet-electrostatic-pluck-synth.html): Electrostatic clavinet synthesizer with asymmetric pulse-saw excitation, dual-stage wavefolder bite, damped body filter, and pickup saturation. (file: https://infinitedevices.org/assets/templates/clavinet-electrostatic-pluck-synth.inf)
+- [Hurdy-Gurdy Sympathetic Drone Synth](https://infinitedevices.org/library/hurdy-gurdy-sympathetic-drone-synth.html): Bowed-wheel hurdy-gurdy synthesizer with rosined saw chanterelle, sympathetic fifth bourdon, trompette bridge buzz, and spruce body formants. (file: https://infinitedevices.org/assets/templates/hurdy-gurdy-sympathetic-drone-synth.inf)
+- [BBD Triple Ensemble Chorus FX](https://infinitedevices.org/library/bbd-triple-ensemble-chorus-fx.html): Three-phase quadrature bucket-brigade ensemble chorus using cross-phased allpass dispersion stages, warm BBD rolloff, and soft saturation. (file: https://infinitedevices.org/assets/templates/bbd-triple-ensemble-chorus-fx.inf)
 
 ## Library: Community
 
@@ -902,7 +905,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 
 ## Audio-Reactive Visual Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 195 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 197 live audio-reactive WebGL visuals, each with a copy-paste iframe
 
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Iridescent Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
@@ -919,4 +922,4 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Kaleidoscope Mirror](https://infinitedevices.org/embeds/kaleidoscope-mirror.html): An eight-fold mirrored crystal. Bass spins it, highs sharpen the facets.
 - [Neon Matrix](https://infinitedevices.org/embeds/neon-matrix.html): A synthwave perspective floor under a low sun. The sun swells with the bass.
 - [Audio Waveform](https://infinitedevices.org/embeds/audio-waveform.html): A circular oscilloscope ribbon ringed by spectrum bars.
-- ... and 180 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).
+- ... and 182 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).

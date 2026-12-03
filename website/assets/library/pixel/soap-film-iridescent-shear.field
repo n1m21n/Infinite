@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Soap Film Iridescent Shear",
+    "author": "Infinite",
+    "description": "Thin-film optical interference fringes across a sheared soap membrane with Newton-ring dispersion and specular rim sheen.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Soap Film Iridescent Shear (Field Pixel)\nparam float shear = 2.4 [0.8, 5.0];\nparam float thickness = 5.2 [2.0, 10.0];\nparam float dispersion = 0.72 [0.2, 1.0];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5) * shear;\nr = length(p);\n\nw1 = sin(p.x * 2.3 + sin(p.y * 1.9 + t * 0.45) * 1.4);\nw2 = cos(p.y * 2.7 - sin(p.x * 2.1 - t * 0.38) * 1.3);\nq = p + vec2(w1, w2) * 0.48;\n\nfilm = thickness * (0.55 + 0.45 * sin(q.x * 1.8 + q.y * 1.4 + t * 0.35)) + r * 2.2;\ngrad = abs(sin(q.x * 3.1 - q.y * 2.6 + t * 0.25));\n\nirid = 0.5 + 0.5 * cos(film * 1.35 + vec3(0.0, 2.094, 4.188));\nobsidian = vec3(0.055, 0.068, 0.095);\nsheen = vec3(0.92, 0.95, 0.98) * pow(grad, 3.0) * 0.45;\n\nmask = smoothstep(1.35, 0.15, r * 0.52);\nrgb = mix(obsidian, irid * (0.45 + 0.55 * dispersion) + sheen, mask * 0.88 + 0.12);\ncol = clamp(rgb, 0.0, 1.0);\n",
+    "params": {
+      "shear": 2.4,
+      "thickness": 5.2,
+      "dispersion": 0.72
+    }
+  }
+}

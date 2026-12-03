@@ -18149,7 +18149,205 @@
       "file": "assets/library/pixel/heliostat-parabolic-caustics.field",
       "preview": "assets/library/previews/heliostat-parabolic-caustics.jpg",
       "bytes": 1674
+    },
+    {
+      "id": "shin-hanga-bokashi-nocturne",
+      "name": "Shin-Hanga Bokashi Nocturne",
+      "kind": "Generator",
+      "tags": [
+        "shinhanga",
+        "ukiyoe",
+        "woodblock",
+        "bokashi",
+        "nocturne",
+        "japanese",
+        "sketch"
+      ],
+      "description": "Hasui Kawase woodblock nocturne with Prussian-indigo bokashi sky wash, layered pine silhouettes, drifting mist bands, and a warm amber moon.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/shin-hanga-bokashi-nocturne.js",
+      "preview": "assets/library/previews/shin-hanga-bokashi-nocturne.jpg",
+      "bytes": 4773
+    },
+    {
+      "id": "astrolabe-tympan-engraving",
+      "name": "Astrolabe Tympan Engraving",
+      "kind": "Generator",
+      "tags": [
+        "astrolabe",
+        "cartography",
+        "engraving",
+        "brass",
+        "astronomy",
+        "geometry",
+        "sketch"
+      ],
+      "description": "Engraved brass planispheric astrolabe tympan with stereographic almucantar arcs, eccentric ecliptic rete, and copperplate calibration ticks.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/astrolabe-tympan-engraving.js",
+      "preview": "assets/library/previews/astrolabe-tympan-engraving.jpg",
+      "bytes": 4008
+    },
+    {
+      "id": "armillary-ecliptic-orrery-3d",
+      "name": "Armillary Ecliptic Orrery 3D",
+      "kind": "Generator",
+      "tags": [
+        "armillary",
+        "orrery",
+        "brass",
+        "astronomy",
+        "kinetic",
+        "3d",
+        "sketch3d"
+      ],
+      "description": "Patinated bronze and burnished brass armillary sphere with tilted meridian, equatorial, and graduated ecliptic rings around a central sun.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/armillary-ecliptic-orrery-3d.js",
+      "preview": "assets/library/previews/armillary-ecliptic-orrery-3d.jpg",
+      "bytes": 2158
+    },
+    {
+      "id": "diagrid-concrete-coffer-3d",
+      "name": "Diagrid Concrete Coffer 3D",
+      "kind": "Generator",
+      "tags": [
+        "brutalist",
+        "concrete",
+        "diagrid",
+        "coffer",
+        "architecture",
+        "3d",
+        "sketch3d"
+      ],
+      "description": "Brutalist board-formed concrete diagrid coffer vault with stepped diamond ribs, cantilevered piers, and a warm amber clerestory slit.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/diagrid-concrete-coffer-3d.js",
+      "preview": "assets/library/previews/diagrid-concrete-coffer-3d.jpg",
+      "bytes": 1632
+    },
+    {
+      "id": "clavinet-electrostatic-pluck-synth",
+      "name": "Clavinet Electrostatic Pluck Synth",
+      "kind": "Generator",
+      "tags": [
+        "clavinet",
+        "electrostatic",
+        "funk",
+        "wavefolder",
+        "pluck",
+        "synth",
+        "field"
+      ],
+      "description": "Electrostatic clavinet synthesizer with asymmetric pulse-saw excitation, dual-stage wavefolder bite, damped body filter, and pickup saturation.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/clavinet-electrostatic-pluck-synth.inf",
+      "preview": "assets/library/previews/clavinet-electrostatic-pluck-synth.jpg",
+      "bytes": 1938
+    },
+    {
+      "id": "hurdy-gurdy-sympathetic-drone-synth",
+      "name": "Hurdy-Gurdy Sympathetic Drone Synth",
+      "kind": "Generator",
+      "tags": [
+        "hurdy-gurdy",
+        "drone",
+        "bowed",
+        "sympathetic",
+        "folk",
+        "synth",
+        "field"
+      ],
+      "description": "Bowed-wheel hurdy-gurdy synthesizer with rosined saw chanterelle, sympathetic fifth bourdon, trompette bridge buzz, and spruce body formants.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/hurdy-gurdy-sympathetic-drone-synth.inf",
+      "preview": "assets/library/previews/hurdy-gurdy-sympathetic-drone-synth.jpg",
+      "bytes": 2012
+    },
+    {
+      "id": "bbd-triple-ensemble-chorus-fx",
+      "name": "BBD Triple Ensemble Chorus FX",
+      "kind": "Generator",
+      "tags": [
+        "bbd",
+        "chorus",
+        "ensemble",
+        "quadrature",
+        "analog",
+        "effect",
+        "field"
+      ],
+      "description": "Three-phase quadrature bucket-brigade ensemble chorus using cross-phased allpass dispersion stages, warm BBD rolloff, and soft saturation.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/bbd-triple-ensemble-chorus-fx.inf",
+      "preview": "assets/library/previews/bbd-triple-ensemble-chorus-fx.jpg",
+      "bytes": 2074
+    },
+    {
+      "id": "soap-film-iridescent-shear",
+      "name": "Soap Film Iridescent Shear",
+      "kind": "Generator",
+      "tags": [
+        "soapfilm",
+        "iridescent",
+        "interference",
+        "optics",
+        "fluid",
+        "pixel",
+        "shader"
+      ],
+      "description": "Thin-film optical interference fringes across a sheared soap membrane with Newton-ring dispersion and specular rim sheen.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/soap-film-iridescent-shear.field",
+      "preview": "assets/library/previews/soap-film-iridescent-shear.jpg",
+      "bytes": 1257
+    },
+    {
+      "id": "apollonian-gasket-fold",
+      "name": "Apollonian Gasket Fold",
+      "kind": "Generator",
+      "tags": [
+        "apollonian",
+        "gasket",
+        "inversion",
+        "brass",
+        "fractal",
+        "pixel",
+        "shader"
+      ],
+      "description": "Recursive Apollonian circle-inversion gasket in burnished brass and obsidian slate with gilded orbit-trap filaments.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/apollonian-gasket-fold.field",
+      "preview": "assets/library/previews/apollonian-gasket-fold.jpg",
+      "bytes": 2244
     }
   ],
-  "count": 866
+  "count": 875
 }
