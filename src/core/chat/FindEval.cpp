@@ -40,12 +40,32 @@ int main(int argc, char** argv)
          size_t b = want.find('|', a);
          if (b == std::string::npos)
             b = want.size();
-         const std::string w = norm(want.substr(a, b - a));
+         const std::string raw = want.substr(a, b - a);
+         const std::string w = norm(raw);
          a = b + 1;
          if (w.empty())
             continue;
          if (w == norm(h.name) || w == norm(h.type))
             return true;
+         // The hit is a node the wanted card covers: "twirl" for "Twirl, Pinch/Punch & Ripple".
+         {
+            std::vector<std::string> wantParts;
+            std::string cur;
+            for (char c : raw + " ")
+               if (isalnum((unsigned char)c))
+                  cur += (char)tolower((unsigned char)c);
+               else if (!cur.empty())
+                  wantParts.push_back(cur), cur.clear();
+            const std::string hn = norm(h.name), ht = norm(h.type);
+            if (wantParts.size() > 1)
+               for (size_t i = 0; i < wantParts.size(); i++)
+               {
+                  std::string run;
+                  for (size_t j = i; j < wantParts.size(); j++)
+                     if ((run += wantParts[j]) == hn || (!ht.empty() && run == ht))
+                        return true;
+               }
+         }
          std::vector<std::string> parts;
          std::string cur;
          for (char c : h.name + " ")
