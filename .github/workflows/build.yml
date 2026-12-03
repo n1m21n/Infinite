@@ -849,10 +849,15 @@ jobs:
           tools/linux/build.sh
 
       - name: Headless self-tests under RTSan
-        env:
-          RTSAN_OPTIONS: halt_on_error=false:print_stats_on_exit=true
         run: |
-          ./.github/scripts/headless-tests.sh build-rtsan/Infinite > rtsan.log 2>&1 || true
+          # headless-tests.sh keeps a test's output only when it fails, and halt_on_error=false never
+          # fails one, so each process writes its reports to its own file through log_path instead.
+          mkdir -p rtsan-logs
+          export RTSAN_OPTIONS="halt_on_error=false:print_stats_on_exit=true:log_path=$PWD/rtsan-logs/rtsan"
+          echo "instrumented entry points in the binary: $(nm -C build-rtsan/Infinite | grep -c '__rtsan_realtime_enter')"
+          ./.github/scripts/headless-tests.sh build-rtsan/Infinite > selftests.log 2>&1 || true
+          echo "processes that wrote an RTSan log: $(ls rtsan-logs | wc -l)"
+          cat selftests.log rtsan-logs/* > rtsan.log 2>/dev/null || true
           python3 tools/bughunt/rtsan_summary.py rtsan.log | tee rtsan-summary.txt
 
       - name: Upload RTSan log
