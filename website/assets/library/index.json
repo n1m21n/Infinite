@@ -18347,7 +18347,227 @@
       "file": "assets/library/pixel/apollonian-gasket-fold.field",
       "preview": "assets/library/previews/apollonian-gasket-fold.jpg",
       "bytes": 2244
+    },
+    {
+      "id": "itajime-shibori-indigo",
+      "name": "Itajime Shibori Indigo",
+      "kind": "Generator",
+      "tags": [
+        "shibori",
+        "itajime",
+        "indigo",
+        "textile",
+        "japanese",
+        "resist",
+        "sketch"
+      ],
+      "description": "Japanese Itajime Shibori clamped-fold indigo resist-dyed linen geometry with rhythmic aizome diamond symmetries, capillary dye bleed, and woven ecru grain.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/itajime-shibori-indigo.js",
+      "preview": "assets/library/previews/itajime-shibori-indigo.jpg",
+      "bytes": 2813
+    },
+    {
+      "id": "azulejo-cobalt-tin",
+      "name": "Azulejo Cobalt Tin",
+      "kind": "Generator",
+      "tags": [
+        "azulejo",
+        "portuguese",
+        "ceramic",
+        "cobalt",
+        "tilework",
+        "geometric",
+        "sketch"
+      ],
+      "description": "Portuguese Azulejo tin-glazed cobalt-blue architectural ceramic tilework with quarter-circle rosettes, diamond medallions, and warm terracotta mortar joints.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/azulejo-cobalt-tin.js",
+      "preview": "assets/library/previews/azulejo-cobalt-tin.jpg",
+      "bytes": 3282
+    },
+    {
+      "id": "cidori-timber-lattice-3d",
+      "name": "Cidori Timber Lattice 3D",
+      "kind": "Generator",
+      "tags": [
+        "cidori",
+        "kuma",
+        "joinery",
+        "hinoki",
+        "timber",
+        "lattice",
+        "3d"
+      ],
+      "description": "Kengo Kuma Cidori interlocking Japanese cypress wood-joint lattice pavilion with stepped orthogonal timber bays, charred cedar accents, and basalt plinth.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/cidori-timber-lattice-3d.js",
+      "preview": "assets/library/previews/cidori-timber-lattice-3d.jpg",
+      "bytes": 1681
+    },
+    {
+      "id": "zumthor-vals-quartzite-3d",
+      "name": "Zumthor Vals Quartzite 3D",
+      "kind": "Generator",
+      "tags": [
+        "zumthor",
+        "vals",
+        "quartzite",
+        "monolith",
+        "architecture",
+        "brutalist",
+        "3d"
+      ],
+      "description": "Peter Zumthor Therme Vals monolithic stacked Valser quartzite stone bathhouse chambers with cantilevered roof slabs, clerestory light slits, and water basin.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/zumthor-vals-quartzite-3d.js",
+      "preview": "assets/library/previews/zumthor-vals-quartzite-3d.jpg",
+      "bytes": 1842
+    },
+    {
+      "id": "waterphone-bowed-bronze-synth",
+      "name": "Waterphone Bowed Bronze Synth",
+      "kind": "Generator",
+      "tags": [
+        "waterphone",
+        "bowed",
+        "bronze",
+        "cinematic",
+        "inharmonic",
+        "synth",
+        "field"
+      ],
+      "description": "Bowed acoustic waterphone synthesizer with resonant spun-bronze bowl body, water-tilt pitch glide, and inharmonic stainless-steel rod modal partials.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/waterphone-bowed-bronze-synth.inf",
+      "preview": "assets/library/previews/waterphone-bowed-bronze-synth.jpg",
+      "bytes": 2103
+    },
+    {
+      "id": "handpan-nitride-steel-synth",
+      "name": "Handpan Nitride Steel Synth",
+      "kind": "Generator",
+      "tags": [
+        "handpan",
+        "hang",
+        "steel",
+        "idiophone",
+        "percussion",
+        "synth",
+        "field"
+      ],
+      "description": "Nitrided-steel Swiss handpan idiophone synthesizer with tuned Helmholtz cavity fundamental, octave and compound-fifth harmonics, and felt-thumb transient.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/handpan-nitride-steel-synth.inf",
+      "preview": "assets/library/previews/handpan-nitride-steel-synth.jpg",
+      "bytes": 2160
+    },
+    {
+      "id": "tel-ray-oil-can-delay-fx",
+      "name": "Tel-Ray Oil Can Delay FX",
+      "kind": "Generator",
+      "tags": [
+        "telray",
+        "oilcan",
+        "delay",
+        "wobble",
+        "vintage",
+        "effect",
+        "field"
+      ],
+      "description": "Tel-Ray electrostatic rotating oil-can delay processor with eccentric wheel pitch wobble, dielectric fluid mid-warmth, and soft-clipped feedback.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/tel-ray-oil-can-delay-fx.inf",
+      "preview": "assets/library/previews/tel-ray-oil-can-delay-fx.jpg",
+      "bytes": 2031
+    },
+    {
+      "id": "dattorro-figure8-hall-fx",
+      "name": "Dattorro Figure-8 Hall FX",
+      "kind": "Generator",
+      "tags": [
+        "dattorro",
+        "reverb",
+        "hall",
+        "allpass",
+        "diffusion",
+        "effect",
+        "field"
+      ],
+      "description": "Jon Dattorro figure-eight studio hall reverberator using four-stage input allpass diffusion, cross-coupled modulated tank loops, and air absorption damping.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/dattorro-figure8-hall-fx.inf",
+      "preview": "assets/library/previews/dattorro-figure8-hall-fx.jpg",
+      "bytes": 2320
+    },
+    {
+      "id": "radiolarian-silica-lattice",
+      "name": "Radiolarian Silica Lattice",
+      "kind": "Generator",
+      "tags": [
+        "radiolarian",
+        "haeckel",
+        "silica",
+        "bioluminescent",
+        "geodesic",
+        "pixel",
+        "shader"
+      ],
+      "description": "Ernst Haeckel polycystine silica radiolarian skeleton with hexagonal pore cavities, radial spicules, and abyssal bioluminescent rim.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/radiolarian-silica-lattice.field",
+      "preview": "assets/library/previews/radiolarian-silica-lattice.jpg",
+      "bytes": 1415
+    },
+    {
+      "id": "abalone-nacre-iridescence",
+      "name": "Abalone Nacre Iridescence",
+      "kind": "Generator",
+      "tags": [
+        "abalone",
+        "nacre",
+        "iridescence",
+        "bragg",
+        "pearl",
+        "pixel",
+        "shader"
+      ],
+      "description": "Biological abalone nacre aragonite platelet thin-film Bragg diffraction with concentric growth ridges, seafoam-teal and violet-rose shimmer.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/abalone-nacre-iridescence.field",
+      "preview": "assets/library/previews/abalone-nacre-iridescence.jpg",
+      "bytes": 1254
     }
   ],
-  "count": 875
+  "count": 885
 }

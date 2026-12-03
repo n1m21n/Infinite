@@ -5452,7 +5452,73 @@
         "Field Effect",
         "Audio Out"
       ]
+    },
+    {
+      "id": "waterphone-bowed-bronze-synth",
+      "name": "Waterphone Bowed Bronze Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Bowed acoustic waterphone synthesizer with resonant spun-bronze bowl body, water-tilt pitch glide, and inharmonic stainless-steel rod modal partials.",
+      "price": 0,
+      "preview": "assets/templates/waterphone-bowed-bronze-synth.webp",
+      "file": "assets/templates/waterphone-bowed-bronze-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "handpan-nitride-steel-synth",
+      "name": "Handpan Nitride Steel Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Nitrided-steel Swiss handpan idiophone synthesizer with tuned Helmholtz cavity fundamental, octave and compound-fifth harmonics, and felt-thumb transient.",
+      "price": 0,
+      "preview": "assets/templates/handpan-nitride-steel-synth.webp",
+      "file": "assets/templates/handpan-nitride-steel-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "tel-ray-oil-can-delay-fx",
+      "name": "Tel-Ray Oil Can Delay FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Tel-Ray electrostatic rotating oil-can delay processor with eccentric wheel pitch wobble, dielectric fluid mid-warmth, and soft-clipped feedback.",
+      "price": 0,
+      "preview": "assets/templates/tel-ray-oil-can-delay-fx.webp",
+      "file": "assets/templates/tel-ray-oil-can-delay-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "dattorro-figure8-hall-fx",
+      "name": "Dattorro Figure-8 Hall FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Jon Dattorro figure-eight studio hall reverberator using four-stage input allpass diffusion, cross-coupled modulated tank loops, and air absorption damping.",
+      "price": 0,
+      "preview": "assets/templates/dattorro-figure8-hall-fx.webp",
+      "file": "assets/templates/dattorro-figure8-hall-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
     }
   ],
-  "count": 332
+  "count": 336
 }

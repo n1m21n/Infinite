@@ -5170,6 +5170,180 @@
       "refs": [
         "Recursive Apollonian circle-inversion gasket in burnished brass and obsidian slate"
       ]
+    },
+    {
+      "id": "itajime_shibori_indigo",
+      "taxonomy": "new",
+      "name": "Itajime Shibori Indigo",
+      "palette": [
+        "#14213D",
+        "#233B6E",
+        "#4F6D9A",
+        "#E7DFCE",
+        "#F4EFE4"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.25,
+      "pairs": [
+        "handpan_nitride_steel"
+      ],
+      "refs": [
+        "Japanese Itajime Shibori clamped-fold indigo resist-dyed linen geometry on warm ecru washi"
+      ]
+    },
+    {
+      "id": "azulejo_cobalt_tin",
+      "taxonomy": "new",
+      "name": "Azulejo Cobalt Tin Glaze",
+      "palette": [
+        "#133368",
+        "#29579C",
+        "#6FA1D6",
+        "#F2EDE1",
+        "#B8724B"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.2,
+      "pairs": [
+        "tel_ray_oil_can_delay"
+      ],
+      "refs": [
+        "Portuguese Azulejo tin-glazed cobalt-blue architectural ceramic tilework with quarter-circle rosettes"
+      ]
+    },
+    {
+      "id": "cidori_timber_lattice",
+      "taxonomy": "new",
+      "name": "Cidori Timber Lattice",
+      "palette": [
+        "#181614",
+        "#6E5338",
+        "#B89266",
+        "#DFC5A0",
+        "#E8D8BE"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.28,
+      "pairs": [
+        "handpan_nitride_steel"
+      ],
+      "refs": [
+        "Kengo Kuma Cidori interlocking Japanese cypress wood-joint lattice pavilion without nails"
+      ]
+    },
+    {
+      "id": "zumthor_vals_quartzite",
+      "taxonomy": "new",
+      "name": "Zumthor Vals Quartzite",
+      "palette": [
+        "#14181C",
+        "#3A434A",
+        "#6B7780",
+        "#9EA9B0",
+        "#DCE6E8"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.22,
+      "pairs": [
+        "dattorro_figure8_hall"
+      ],
+      "refs": [
+        "Peter Zumthor Therme Vals monolithic stacked Valser quartzite stone chambers and water reflections"
+      ]
+    },
+    {
+      "id": "radiolarian_silica_lattice",
+      "taxonomy": "new",
+      "name": "Radiolarian Silica Lattice",
+      "palette": [
+        "#060B10",
+        "#163547",
+        "#4B8EA6",
+        "#BCE3ED",
+        "#F0F6F8"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.45,
+      "pairs": [
+        "waterphone_bowed_bronze"
+      ],
+      "refs": [
+        "Ernst Haeckel Polycystine silica radiolarian skeleton with hexagonal pore cavities and radial spicules"
+      ]
+    },
+    {
+      "id": "abalone_nacre_iridescence",
+      "taxonomy": "new",
+      "name": "Abalone Nacre Iridescence",
+      "palette": [
+        "#121418",
+        "#2CA89A",
+        "#8AE6D0",
+        "#D98FD0",
+        "#F2F5F2"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.5,
+      "pairs": [
+        "tel_ray_oil_can_delay"
+      ],
+      "refs": [
+        "Biological abalone nacre aragonite platelet thin-film Bragg diffraction and concentric growth ridges"
+      ]
     }
   ]
 }

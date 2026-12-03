@@ -1,0 +1,75 @@
+infinite-patch 1
+# Dattorro Figure-8 Hall FX
+node 1 Notes Note Sequencer
+  id notes
+  pos 0 1024
+  f rateBeats 0.5
+  i steps 16
+  i note0 48
+  i note1 51
+  i note2 55
+  i note3 58
+  i note4 60
+  i note5 58
+  i note6 55
+  i note7 51
+  i note8 48
+  i note9 55
+  i note10 58
+  i note11 63
+  i note12 58
+  i note13 55
+  i note14 51
+  i note15 48
+  b en0 1
+  b en1 1
+  b en2 1
+  b en3 1
+  b en4 1
+  b en5 1
+  b en6 1
+  b en7 1
+  b en8 1
+  b en9 1
+  b en10 1
+  b en11 1
+  b en12 1
+  b en13 1
+  b en14 1
+  b en15 1
+end
+node 2 Audio Analog
+  id synth
+  pos 360 1024
+  f cutoff 1800
+  f resonance 0.25
+end
+node 3 Audio Field Effect
+  id fx
+  pos 720 1024
+  s code # Dattorro Figure-8 Hall FX (Field Effect)\nparam float decay = 0.66 [0.1, 0.92];\nparam float mod = 0.48 [0.0, 1.0];\nparam float damp = 0.52 [0.1, 0.95];\nparam float mix = 0.64 [0.0, 1.0];\n\nstate float lfo = 0;\nstate float d1 = 0; state float d2 = 0; state float d3 = 0; state float d4 = 0;\nstate float tA = 0; state float tB = 0;\nstate float lpA = 0; state float lpB = 0;\n\nlfo = (lfo + 0.45 / sr) % 1.0;\nm = 0.14 * mod * sin(6.2831853 * lfo);\n\ng1 = 0.75; g2 = 0.625;\ny1 = -g1 * in + d1; d1 = in + g1 * y1;\ny2 = -g1 * y1 + d2; d2 = y1 + g1 * y2;\ny3 = -g2 * y2 + d3; d3 = y2 + g2 * y3;\ny4 = -g2 * y3 + d4; d4 = y3 + g2 * y4;\n\nkA = clamp(0.50 + m, -0.82, 0.82);\nkB = clamp(0.50 - m, -0.82, 0.82);\n\ninA = y4 + lpB * (0.35 + 0.42 * decay);\ninB = y4 + lpA * (0.35 + 0.42 * decay);\n\noA = -kA * inA + tA; tA = inA + kA * oA;\noB = -kB * inB + tB; tB = inB + kB * oB;\n\ndc = clamp(0.68 - 0.45 * damp, 0.12, 0.78);\nlpA = lpA + dc * (oA - lpA);\nlpB = lpB + dc * (oB - lpB);\n\nwet = (lpA + lpB) * 0.46;\nsat = wet / (1.0 + abs(wet * 0.65));\nout = clamp((in * (1.0 - mix * 0.45) + sat * mix) * 0.76, -0.92, 0.92);\n
+end
+node 4 Utility Audio Out
+  id speakers
+  pos 1080 1024
+end
+node 5 Source Shape
+  id pic
+  pos 0 162
+  c fillColor 0.24 0.30 0.36
+  f size 0.24
+end
+node 6 Utility Output
+  id out
+  pos 460 0
+end
+node 7 Compositing Comment
+  pos 0 722
+  s text Dattorro Figure-8 Hall FX. Jon Dattorro figure-eight studio hall reverberator using four-stage input allpass diffusion, cross-coupled modulated tank loops, and air absorption damping.
+  f width 340
+  f height 120
+end
+note synth 0 notes
+aud fx 0 synth
+aud speakers 0 fx
+cable out 0 pic

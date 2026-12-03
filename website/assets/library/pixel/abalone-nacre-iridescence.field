@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Abalone Nacre Iridescence",
+    "author": "Infinite",
+    "description": "Biological abalone nacre aragonite platelet thin-film Bragg diffraction with concentric growth ridges, seafoam-teal and violet-rose shimmer.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Abalone Nacre Iridescence (Field Pixel)\nparam float ridges = 12.0 [4.0, 24.0];\nparam float warp = 0.55 [0.1, 1.2];\nparam float sheen = 0.8 [0.2, 1.0];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5) * 2.0;\nq = p + vec2(0.35, -0.25);\n\nw1 = sin(q.x * 2.6 + cos(q.y * 2.1 + t * 0.35)) * warp;\nw2 = cos(q.y * 2.9 - sin(q.x * 2.4 - t * 0.28)) * warp;\nd = length(q + vec2(w1, w2) * 0.32);\n\nphase = d * ridges + sin(q.x * 4.5 - q.y * 3.8 + t * 0.4) * 1.6;\nbragg = 0.5 + 0.5 * cos(phase + vec3(0.4, 2.2, 4.1));\ngroove = 0.5 + 0.5 * sin(phase * 1.5);\n\numbral = vec3(0.075, 0.078, 0.094);\npearl = vec3(0.92, 0.96, 0.94);\n\ntint = mix(vec3(0.17, 0.66, 0.60), vec3(0.85, 0.56, 0.82), bragg.r);\nrgb = mix(umbral, tint * (0.55 + 0.45 * groove) + pearl * pow(groove, 4.0) * 0.35 * sheen, 0.86);\ncol = clamp(rgb, 0.0, 1.0);\n",
+    "params": {
+      "ridges": 12.0,
+      "warp": 0.55,
+      "sheen": 0.8
+    }
+  }
+}

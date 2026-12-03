@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Dattorro Figure-8 Hall FX",
+    "author": "Infinite",
+    "description": "Jon Dattorro figure-eight studio hall reverberator using four-stage input allpass diffusion, cross-coupled modulated tank loops, and air absorption damping.",
+    "domain": "effect"
+  },
+  "device": {
+    "code": "# Dattorro Figure-8 Hall FX (Field Effect)\nparam float decay = 0.66 [0.1, 0.92];\nparam float mod = 0.48 [0.0, 1.0];\nparam float damp = 0.52 [0.1, 0.95];\nparam float mix = 0.64 [0.0, 1.0];\n\nstate float lfo = 0;\nstate float d1 = 0; state float d2 = 0; state float d3 = 0; state float d4 = 0;\nstate float tA = 0; state float tB = 0;\nstate float lpA = 0; state float lpB = 0;\n\nlfo = (lfo + 0.45 / sr) % 1.0;\nm = 0.14 * mod * sin(6.2831853 * lfo);\n\ng1 = 0.75; g2 = 0.625;\ny1 = -g1 * in + d1; d1 = in + g1 * y1;\ny2 = -g1 * y1 + d2; d2 = y1 + g1 * y2;\ny3 = -g2 * y2 + d3; d3 = y2 + g2 * y3;\ny4 = -g2 * y3 + d4; d4 = y3 + g2 * y4;\n\nkA = clamp(0.50 + m, -0.82, 0.82);\nkB = clamp(0.50 - m, -0.82, 0.82);\n\ninA = y4 + lpB * (0.35 + 0.42 * decay);\ninB = y4 + lpA * (0.35 + 0.42 * decay);\n\noA = -kA * inA + tA; tA = inA + kA * oA;\noB = -kB * inB + tB; tB = inB + kB * oB;\n\ndc = clamp(0.68 - 0.45 * damp, 0.12, 0.78);\nlpA = lpA + dc * (oA - lpA);\nlpB = lpB + dc * (oB - lpB);\n\nwet = (lpA + lpB) * 0.46;\nsat = wet / (1.0 + abs(wet * 0.65));\nout = clamp((in * (1.0 - mix * 0.45) + sat * mix) * 0.76, -0.92, 0.92);\n",
+    "params": {
+      "decay": 0.66,
+      "mod": 0.48,
+      "damp": 0.52,
+      "mix": 0.64
+    }
+  }
+}

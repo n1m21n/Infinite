@@ -484,6 +484,10 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Clavinet Electrostatic Pluck Synth](https://infinitedevices.org/library/clavinet-electrostatic-pluck-synth.html): Electrostatic clavinet synthesizer with asymmetric pulse-saw excitation, dual-stage wavefolder bite, damped body filter, and pickup saturation. (file: https://infinitedevices.org/assets/templates/clavinet-electrostatic-pluck-synth.inf)
 - [Hurdy-Gurdy Sympathetic Drone Synth](https://infinitedevices.org/library/hurdy-gurdy-sympathetic-drone-synth.html): Bowed-wheel hurdy-gurdy synthesizer with rosined saw chanterelle, sympathetic fifth bourdon, trompette bridge buzz, and spruce body formants. (file: https://infinitedevices.org/assets/templates/hurdy-gurdy-sympathetic-drone-synth.inf)
 - [BBD Triple Ensemble Chorus FX](https://infinitedevices.org/library/bbd-triple-ensemble-chorus-fx.html): Three-phase quadrature bucket-brigade ensemble chorus using cross-phased allpass dispersion stages, warm BBD rolloff, and soft saturation. (file: https://infinitedevices.org/assets/templates/bbd-triple-ensemble-chorus-fx.inf)
+- [Waterphone Bowed Bronze Synth](https://infinitedevices.org/library/waterphone-bowed-bronze-synth.html): Bowed acoustic waterphone synthesizer with resonant spun-bronze bowl body, water-tilt pitch glide, and inharmonic stainless-steel rod modal partials. (file: https://infinitedevices.org/assets/templates/waterphone-bowed-bronze-synth.inf)
+- [Handpan Nitride Steel Synth](https://infinitedevices.org/library/handpan-nitride-steel-synth.html): Nitrided-steel Swiss handpan idiophone synthesizer with tuned Helmholtz cavity fundamental, octave and compound-fifth harmonics, and felt-thumb transient. (file: https://infinitedevices.org/assets/templates/handpan-nitride-steel-synth.inf)
+- [Tel-Ray Oil Can Delay FX](https://infinitedevices.org/library/tel-ray-oil-can-delay-fx.html): Tel-Ray electrostatic rotating oil-can delay processor with eccentric wheel pitch wobble, dielectric fluid mid-warmth, and soft-clipped feedback. (file: https://infinitedevices.org/assets/templates/tel-ray-oil-can-delay-fx.inf)
+- [Dattorro Figure-8 Hall FX](https://infinitedevices.org/library/dattorro-figure8-hall-fx.html): Jon Dattorro figure-eight studio hall reverberator using four-stage input allpass diffusion, cross-coupled modulated tank loops, and air absorption damping. (file: https://infinitedevices.org/assets/templates/dattorro-figure8-hall-fx.inf)
 
 ## Library: Community
 
@@ -913,7 +917,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 
 ## Audio-Reactive Visual Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 197 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 199 live audio-reactive WebGL visuals, each with a copy-paste iframe
 
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Iridescent Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
@@ -930,4 +934,4 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Kaleidoscope Mirror](https://infinitedevices.org/embeds/kaleidoscope-mirror.html): An eight-fold mirrored crystal. Bass spins it, highs sharpen the facets.
 - [Neon Matrix](https://infinitedevices.org/embeds/neon-matrix.html): A synthwave perspective floor under a low sun. The sun swells with the bass.
 - [Audio Waveform](https://infinitedevices.org/embeds/audio-waveform.html): A circular oscilloscope ribbon ringed by spectrum bars.
-- ... and 182 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).
+- ... and 184 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).

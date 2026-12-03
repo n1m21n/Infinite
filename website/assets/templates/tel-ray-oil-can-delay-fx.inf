@@ -1,0 +1,75 @@
+infinite-patch 1
+# Tel-Ray Oil Can Delay FX
+node 1 Notes Note Sequencer
+  id notes
+  pos 0 1024
+  f rateBeats 0.5
+  i steps 16
+  i note0 48
+  i note1 51
+  i note2 55
+  i note3 58
+  i note4 60
+  i note5 58
+  i note6 55
+  i note7 51
+  i note8 48
+  i note9 55
+  i note10 58
+  i note11 63
+  i note12 58
+  i note13 55
+  i note14 51
+  i note15 48
+  b en0 1
+  b en1 1
+  b en2 1
+  b en3 1
+  b en4 1
+  b en5 1
+  b en6 1
+  b en7 1
+  b en8 1
+  b en9 1
+  b en10 1
+  b en11 1
+  b en12 1
+  b en13 1
+  b en14 1
+  b en15 1
+end
+node 2 Audio Analog
+  id synth
+  pos 360 1024
+  f cutoff 1800
+  f resonance 0.25
+end
+node 3 Audio Field Effect
+  id fx
+  pos 720 1024
+  s code # Tel-Ray Oil Can Delay FX (Field Effect)\nparam float wobble = 0.58 [0.05, 1.0];\nparam float rate = 0.42 [0.05, 1.0];\nparam float tone = 0.54 [0.1, 1.0];\nparam float mix = 0.68 [0.0, 1.0];\n\nstate float lfo = 0;\nstate float ap1 = 0; state float ap2 = 0; state float ap3 = 0; state float ap4 = 0;\nstate float fb = 0; state float lp = 0;\n\nlfo = (lfo + (0.35 + 1.65 * rate) / sr) % 1.0;\necc = sin(6.2831853 * lfo) + 0.28 * sin(12.56637 * lfo);\ng = clamp(0.42 + 0.34 * wobble * ecc, -0.84, 0.84);\n\nx = in + fb * 0.46;\ny1 = -g * x + ap1; ap1 = x + g * y1;\ny2 = -g * y1 + ap2; ap2 = y1 + g * y2;\ny3 = -g * y2 + ap3; ap3 = y2 + g * y3;\ny4 = -g * y3 + ap4; ap4 = y3 + g * y4;\n\nlp = lp + clamp(0.14 + 0.48 * tone, 0.08, 0.72) * (y4 - lp);\nfb = lp / (1.0 + abs(lp * 0.82));\nout = clamp((in * (1.0 - mix * 0.45) + fb * mix) * 0.78, -0.92, 0.92);\n
+end
+node 4 Utility Audio Out
+  id speakers
+  pos 1080 1024
+end
+node 5 Source Shape
+  id pic
+  pos 0 162
+  c fillColor 0.24 0.30 0.36
+  f size 0.24
+end
+node 6 Utility Output
+  id out
+  pos 460 0
+end
+node 7 Compositing Comment
+  pos 0 722
+  s text Tel-Ray Oil Can Delay FX. Tel-Ray electrostatic rotating oil-can delay processor with eccentric wheel pitch wobble, dielectric fluid mid-warmth, and soft-clipped feedback.
+  f width 340
+  f height 120
+end
+note synth 0 notes
+aud fx 0 synth
+aud speakers 0 fx
+cable out 0 pic

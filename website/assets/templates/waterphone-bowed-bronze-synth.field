@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Waterphone Bowed Bronze Synth",
+    "author": "Infinite",
+    "description": "Bowed acoustic waterphone synthesizer with resonant spun-bronze bowl body, water-tilt pitch glide, and inharmonic stainless-steel rod modal partials.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Waterphone Bowed Bronze Synth (Field Synth)\nparam float bow = 0.68 [0.1, 1.0];\nparam float tilt = 0.45 [0.0, 1.0];\nparam float shimmer = 0.72 [0.1, 1.0];\nparam float warmth = 0.64 [0.2, 1.0];\n\nstate float p1 = 0; state float p2 = 0; state float lfo = 0;\nstate float env = 0; state float pg = 0; state float lp = 0;\n\nif (gate > 0.5 && pg <= 0.5) { env = 0.2; p1 = 0; p2 = 0; }\npg = gate;\nif (gate > 0.5) { env = env + (1.0 - env) * 0.0012; } else { env = env * 0.9994; }\n\nlfo = (lfo + (0.35 + 1.1 * tilt) / sr) % 1.0;\nf0 = freq * (1.0 + 0.028 * tilt * sin(6.2831853 * lfo));\n\np1 = (p1 + f0 / sr) % 1.0;\np2 = (p2 + (f0 * 2.714) / sr) % 1.0;\n\nbowl = sin(6.2831853 * p1 + 0.65 * bow * sin(12.56637 * p1));\nrod = (sin(6.2831853 * p2) + 0.45 * sin(12.56637 * p2)) * 0.42 * shimmer;\n\nraw = (bowl * 0.7 + rod) * (0.45 + 0.75 * bow);\nlp = lp + clamp(0.18 + 0.42 * warmth, 0.1, 0.75) * (raw - lp);\nsat = lp / (1.0 + abs(lp * 0.58));\nout = clamp(sat * (0.15 + 0.85 * env) * 0.85, -0.92, 0.92);\n",
+    "params": {
+      "bow": 0.68,
+      "tilt": 0.45,
+      "shimmer": 0.72,
+      "warmth": 0.64
+    }
+  }
+}
