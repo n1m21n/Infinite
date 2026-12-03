@@ -1,19 +1,15 @@
 diff --git a/src/core/CurveShape.cpp b/src/core/CurveShape.cpp
-index 3c888de8..8448bb9f 100644
+index 3c888de8..50594f05 100644
 --- a/src/core/CurveShape.cpp
 +++ b/src/core/CurveShape.cpp
-@@ -106,11 +106,9 @@ float CurveShape::Evaluate(float x) const
-    }
- 
-    // Catmull-Rom through the neighbours, so the curve is smooth rather than
--   // faceted. The end neighbours are reflected (not duplicated): duplicating
--   // them bent the two-point default (0,0)-(1,1) into an S, so a fresh Curves
--   // node was not identity. Any overshoot is clamped below.
--   const Point p0 = (i > 0) ? points[i - 1] : Point{ 2.0f * p1.x - p2.x, 2.0f * p1.y - p2.y };
--   const Point p3 = (i + 2 < points.size()) ? points[i + 2] : Point{ 2.0f * p2.x - p1.x, 2.0f * p2.y - p1.y };
-+   // faceted, with the ends duplicated to avoid overshoot at the edges.
-+   const Point& p0 = (i > 0) ? points[i - 1] : p1;
-+   const Point& p3 = (i + 2 < points.size()) ? points[i + 2] : p2;
- 
-    const float t2 = t * t;
-    const float t3 = t2 * t;
+@@ -94,7 +94,9 @@ float CurveShape::Evaluate(float x) const
+       {
+          const size_t a = k > 0 ? k - 1 : k;
+          const size_t b = k + 1 < points.size() ? k + 1 : k;
+-         return (points[b].y - points[a].y) / std::max(1e-5f, points[b].x - points[a].x);
++         // the end points duplicated as their own neighbours: half the end slope
++         const float ends = (k == 0 || k + 1 == points.size()) ? 0.5f : 1.0f;
++         return ends * (points[b].y - points[a].y) / std::max(1e-5f, points[b].x - points[a].x);
+       };
+       const float m1 = slope(i) * span;
+       const float m2 = slope(i + 1) * span;

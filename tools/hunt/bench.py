@@ -72,19 +72,28 @@ def row(rid):
 
 
 def test_of(spec):
-    """The driver test (or headless_smoke) an expect runs: TEST of TEST[:frames][@text]."""
-    return spec.split("@")[0].split(":")[0]
+    """The driver test (or headless_smoke) an expect runs: TEST of TEST[:frames][+KEY=VAL][@text]."""
+    return spec.split("@")[0].split("+")[0].split(":")[0]
 
 
 def run_of(spec):
     """What the driver is asked to run: TEST[:frames]."""
-    return spec.split("@")[0]
+    return spec.split("@")[0].split("+")[0]
+
+
+def env_of(spec):
+    """+KEY=VAL sets INFINITE_KEY=VAL for the run (e.g. +MENUALIVE_MENU=3D View walks only those menus)."""
+    _, _, kv = spec.split("@")[0].partition("+")
+    k, _, v = kv.partition("=")
+    return {"INFINITE_" + k: v} if k else {}
 
 
 def key_of(spec):
     """A HUNT-safe name for an expect (no spaces)."""
     t, _, text = spec.partition("@")
-    return test_of(t) + ("@" + re.sub(r"[^A-Za-z0-9]+", "-", text).strip("-") if text else "")
+    _, _, kv = t.partition("+")
+    slug = lambda x: re.sub(r"[^A-Za-z0-9]+", "-", x).strip("-")
+    return test_of(t) + ("+" + slug(kv) if kv else "") + ("@" + slug(text) if text else "")
 
 
 def control_ids():
@@ -239,24 +248,31 @@ def cmd_ci(rid, out="bench-out"):
         env.setdefault("UBSAN_OPTIONS", "print_stacktrace=1:halt_on_error=1")
     rows_out, done = [], {}
     for spec in specs:
-        run = run_of(spec)
+        run = spec.split("@")[0]   # test, frames and env: two expects that differ only in @text share one run
         if run not in done:
             t = test_of(spec)
             cmd = (["xvfb-run", "-a", "scripts/headless_smoke.sh", binp] if t == "headless_smoke"
-                   else ["tools/linux/xvfb-harness.sh", "--tests", run])
-            limit = 3600 if t == "headless_smoke" else 1200
+                   else ["tools/linux/xvfb-harness.sh", "--tests", run_of(spec)])
+            # The harness spends minutes after the driver (shots): 1200 s cut a full-length walk off mid-way.
+            limit = 3600 if t == "headless_smoke" else 2400
             log = os.path.join(out, f"{rid}-{t}.log")
             t0 = time.time()
             with open(log, "w") as f:
                 try:
-                    rc = subprocess.run(cmd, cwd=ROOT, env=env, stdout=f, stderr=subprocess.STDOUT, timeout=limit).returncode
+                    rc = subprocess.run(cmd, cwd=ROOT, env=dict(env, **env_of(spec)), stdout=f, stderr=subprocess.STDOUT, timeout=limit).returncode
                 except subprocess.TimeoutExpired:
                     rc = 124
             secs = int(time.time() - t0)
             # The driver keeps a test's own output in its log, not on stdout: a @text verdict needs it.
-            own = os.path.join(ROOT, os.environ.get("ARTIFACTS_DIR", "artifacts-linux"), "test-logs", f"infinite_test_{t}.log")
+            # Read where the driver writes it: the harness copies it to artifacts only at its very end, which a time
+            # limit can cut off.
+            own = f"/tmp/infinite_test_{t}.log"
+            if not os.path.exists(own):
+                own = os.path.join(ROOT, os.environ.get("ARTIFACTS_DIR", "artifacts-linux"), "test-logs", f"infinite_test_{t}.log")
+            if t != "headless_smoke" and os.path.exists(own) and os.path.getmtime(own) < t0:
+                own = ""   # a previous run's log, not this one's
             with open(log, "a") as f:
-                if os.path.exists(own):
+                if own and os.path.exists(own):
                     f.write(f"\n==> {own}\n" + open(own, errors="replace").read())
                 f.write(f"\nexit={rc}\n")
                 if rc == 124:
