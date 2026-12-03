@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render every baseline condition through the installed Infinite app, headless.
 
-    render.py INFINITE_BIN DATA_DIR OUT_DIR
+    render.py INFINITE_BIN DATA_DIR OUT_DIR [--only pass,ks_g0,ks_g60]
 
 Each condition is one patch: Audio File -> effect -> Audio Out, rendered with
 `--audio-summary ... --wav` at the clip's own rate and length (+ 0.2 s tail).
@@ -45,15 +45,21 @@ def patch_text(wav, fx):
 
 
 def main():
-    if len(sys.argv) != 4:
+    a = sys.argv[1:]
+    only = set(a[a.index("--only") + 1].split(",")) if "--only" in a else None  # e.g. pass,ks_g0,ks_g60
+    if only:
+        a = a[:a.index("--only")]
+    if len(a) != 3:
         print(__doc__)
         return 1
-    app, data, out = sys.argv[1:]
+    app, data, out = a
     os.makedirs(os.path.join(out, "patches"), exist_ok=True)
     clips = sorted(f for f in os.listdir(os.path.join(data, "natural")) if f.endswith(".wav"))
     failed = 0
     for clip in clips:
         for cond, version, fx in CONDITIONS:
+            if only and cond not in only:
+                continue
             dst_dir = os.path.join(out, version, cond)
             os.makedirs(dst_dir, exist_ok=True)
             dst = os.path.join(dst_dir, clip)

@@ -1,7 +1,7 @@
 ---
 title: "Natural vocal pitch correction"
 slug: "natural-pitch"
-status: "method-recorded"
+status: "validated"
 owner: "namansoni"
 date: "2026-12-03"
 prior_art: "docs/prior-art/2026-12-03-natural-pitch.md"
@@ -11,7 +11,9 @@ commit_sha: "2cd746ae"
 # Natural vocal pitch correction
 
 **Signed off by the owner on 2026-12-03, as written. Sections 1-7 are locked by this commit.**
-Sections 8-12 are filled after sign-off; method recorded 2026-12-03, owner listening pending. Candidate study C5 from `docs/research/stable-modulation`
+Sections 8-12 are filled after sign-off. Closed 2026-12-03 as **validated** (measured, then checked once on
+held-out singers): H1 holds, H2 holds on held notes only, H3 and the F0 part of H4 miss their bars, H5
+untested. The owner closed the study without the blind listening test. Candidate study C5 from `docs/research/stable-modulation`
 section 12.
 
 ## 1. Goal
@@ -141,7 +143,7 @@ S=docs/research/natural-pitch/scripts; D=~/Infinite/datasets/vocalset-c5; PY=~/I
 $PY $S/fetch_vocalset.py list $D/members.txt && $PY $S/select_subset.py $D/members.txt > $D/subset.txt
 $PY $S/fetch_vocalset.py get $D/subset.txt $D/audio
 $PY $S/prep.py $D/audio $D/bench
-$PY $S/render.py /Applications/Infinite.app/Contents/MacOS/Infinite $D/bench $D/renders
+$PY $S/render.py ~/Desktop/Infinite.app/Contents/MacOS/Infinite $D/bench $D/renders
 $PY $S/metrics.py $D/bench $D/renders $D/metrics.json && $PY $S/summarize.py $D/metrics.json
 # method (section 9-10): renders into the same tree, then the same metrics
 $PY $S/method.py batch $D/bench $D/renders && $PY $S/metrics.py $D/bench $D/renders $D/metrics.json
@@ -290,13 +292,46 @@ median-filters the F0 after this check, so its rendered error is lower than show
 Live mode lags studio by 7 cents on all notes and 6 on held notes: without look-ahead it can only follow a
 note after it has started.
 
-### Owner blind listening (pending)
+### Held-out validation (2026-12-03, run once)
+
+The method was frozen at commit 7fd0b993, then run once on 40 clips from singers it never saw: female6-9
+and male6-11, same four kinds, same prep, same metrics (`scripts/select_subset.py --held-out`). Nothing was
+tuned after. Raw: `data/heldout-metrics.json`, `data/heldout-tables.md`, `data/heldout-f0_check.md`.
+
+Natural takes, medians over 40 clips:
+
+| Condition | note_err_c | note_err_long_c | motion_err_c | vib_ratio | partial_dev_c | env_db | gate_viol_unv |
+|---|---|---|---|---|---|---|---|
+| Input | 21.89 | 15.84 | - | - | 1.39 | - | - |
+| Key-Snap, glide 0 | 2.93 | 2.78 | 23.88 | 1.02 | 11.86 | 0.86 | 0.50 |
+| Key-Snap, glide 60 | 9.51 | 5.80 | 19.87 | 1.13 | 13.75 | 0.68 | 0.69 |
+| DPW studio (A440) | 10.27 | 4.17 | 9.90 | 1.00 | 1.58 | 0.36 | 0.00 |
+| DPW live (A440) | 15.15 | 11.72 | 17.27 | 1.04 | 1.70 | 0.29 | 0.01 |
+| PSOLA +4 | - | - | - | 1.00 | 1.57 | 2.17 | 0.02 |
+| PSOLA -4 | - | - | - | 0.98 | 1.64 | 2.12 | 0.07 |
+
+Synthetic takes (+35 cents and drift): DPW studio 11.20 / 4.74 / 11.79 (note / held / motion), partials
+1.53; Key-Snap glide 0 3.30 / 2.85 / 23.89, partials 11.43.
+
+Detector on held-out: gross F0 error 2.93% studio, 2.15% live (bar 2%); recall 95.8% / 93.3%; false
+opens 0.00%. Worst clip `m6_scales_vocal_fry_a` (44% of frames > 50 cents off).
+
+| ID | Tuning set | Held-out | Final |
+|---|---|---|---|
+| H1 | 1.35 | 1.58 (input 1.39) | **Holds** |
+| H2 | held 4.99, all 11.33 | held 4.17, all 10.27 | **Mixed**: holds on held notes, not over all notes |
+| H3 | 2.16-2.37 dB | 2.12-2.17 dB | **Fails narrowly** (bar 2 dB); 2.5x better than Pitch Shifter |
+| H4 | unvoiced 0.00, F0 1.33-1.87% | unvoiced 0.00-0.07, F0 2.15-2.93% | **Fails on F0**: the gate holds, the detector does not generalise to the fry takes |
+| H5 | untested | untested | **Untested** (needs the C++ port) |
+
+### Owner blind listening (not run)
 
 `scripts/listening.py` writes 10 pairs, DPW studio vs Key-Snap at its default glide 60: 6 s each, one RMS
 level, A/B order random, the key hidden in `.key.json`. Clips: 5 female, 5 male; straight, vibrato and
-one fry take. Bar: ours picked in >= 8 of 10.
+one fry take. Bar: ours picked in >= 8 of 10. The owner closed the study on 2026-12-03 without listening,
+so no perceptual claim is made; the set stays in `~/Infinite/datasets/vocalset-c5/listening/`.
 
-## 11. Critique
+## 11. Critique and threats to validity
 
 - **The fry metric measures the wrong thing.** VocalSet's `scales/vocal_fry` takes are mostly modal
   singing with fry onsets, so "all frames of fry clips" counts sung notes that should be corrected. On
@@ -313,12 +348,16 @@ one fry take. Bar: ours picked in >= 8 of 10.
   singers' measured offset only weakly (R 0.33).
 - **The method runs offline in Python.** The listening set and every number come from a reference, not
   from Infinite. A C++ port can differ (block sizes, look-ahead, float precision).
+- **The F0 bar was met on the tuning singers only.** On held-out singers gross F0 error rose to 2.15-2.93%,
+  driven by fry takes. The tuning-set pass was partly luck of which singers were in it.
+- **No listening test.** Every result is a metric; whether DPW sounds more natural than Key-Snap was not
+  judged by ear.
 - **One dataset.** VocalSet is conservatory singers in a dry room. Pop takes with reverb, doubling or
   breathy tone are not covered.
 
 ## 12. Next steps
 
-1. **Owner listening** (blocks everything after): 10 pairs in `~/Infinite/datasets/vocalset-c5/listening/`.
+1. **Owner listening** (optional, any time): 10 pairs in `~/Infinite/datasets/vocalset-c5/listening/`.
    Pick per pair the one that sounds more like a real singer in tune; then the key is read.
 2. **H3:** phase vocoder with true-envelope formant preservation as the second shifter trajectory; keep
    whichever of PSOLA and PV meets 2 dB.
