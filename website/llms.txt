@@ -90,7 +90,7 @@ When an agent builds a page that needs an audio-reactive visual, use this snippe
 - [Free online music visualizer](https://infinitedevices.org/visualizer/): turn any MP3/WAV or built-in synth loop into audio-reactive WebGL art in 16:9, 9:16, or 1:1, with a Generate button and video + .inf export
 - [Free 3D text & logo loop maker](https://infinitedevices.org/3d/): type text or drop an SVG logo, pick Chrome, Glass, Neon, Matte, or Gold materials, and export 3D loops, PNGs, or .inf patches in the browser
 - [Free SFX & ambient soundscape maker](https://infinitedevices.org/sfx/): generate game sound effects (laser, coin, jump, explosion, click) and ambient soundscapes (rain, cyber hum, lo-fi pad) in the browser and download .wav and .inf
-- [Extensions](https://infinitedevices.org/library.html#extensions): optional packs (hand, face and pose tracking), installed live from Settings, Extensions
+- [Extensions](https://infinitedevices.org/library.html#extensions): optional packs (Field Coder local coding model; tracking; 2D View AI select, text, upscale, line art and inpaint), installed live from Settings, Extensions
 - [Library catalog (JSON)](https://infinitedevices.org/assets/library/catalog.json): every library item with description, category and file URL
 - [Benchmarks](https://infinitedevices.org/benchmarks.html): measured CPU, latency, memory and video quality for Infinite against Ableton Live, Bitwig, Logic, Vital, VCV Rack, Blender, TouchDesigner and more, with method and limits stated
 - [Benchmark Report (PDF)](https://infinitedevices.org/assets/Infinite_Benchmark_Report.pdf): the same report as a branded PDF
@@ -527,6 +527,12 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 ## Library: Extensions
 
 - [Tracking pack](https://infinitedevices.org/library/ext-tracking.html): Turn a camera or a picture into controls: hands, face and body landmarks become modulators. (file: https://infinitedevices.org/library.html#extensions)
+- [Line Art and Colorize pack](https://infinitedevices.org/library/ext-art.html): 2D View photo to line art, and automatic colour for black and white pictures. (file: https://infinitedevices.org/library.html#extensions)
+- [Inpaint (MI-GAN) pack](https://infinitedevices.org/library/ext-inpaint.html): MI-GAN fill for the 2D View Remove tool: paint over something and it fills in the background. (file: https://infinitedevices.org/library.html#extensions)
+- [Text (PP-OCRv4) pack](https://infinitedevices.org/library/ext-ocr.html): 2D View Extract Text and Select Text: find and copy the words in a picture. (file: https://infinitedevices.org/library.html#extensions)
+- [Select (SAM 2.1, Depth) pack](https://infinitedevices.org/library/ext-select.html): 2D View Object Selection with SAM 2.1 (click for an object, drag for a box), Depth Select and Lens Blur. (file: https://infinitedevices.org/library.html#extensions)
+- [Upscale 2x pack](https://infinitedevices.org/library/ext-upscale.html): 2D View Layer > Upscale 2x with a neural upscaler instead of plain resampling. (file: https://infinitedevices.org/library.html#extensions)
+- [Field Coder pack](https://infinitedevices.org/library/ext-field-coder.html): A local 3B coding model the chat hands small sound, picture, 3D and node-graph edits to. Runs offline; Infinite checks every edit. Installs its model (Qwen2.5-Coder-3B, about 2 GB) with it. Built with Qwen: research and evaluation use only. (file: https://infinitedevices.org/library.html#extensions)
 
 ## Generated & Procedural Library
 

@@ -24,12 +24,22 @@ CATALOG_URL = "https://github.com/n1m21n/Infinite/releases/download/extensions/e
 
 # Hand-kept per pack: what it adds and the first app version that can install it.
 # A pack missing here still gets a card from the catalog alone.
+# "app" is the first Infinite version; the catalog's own "requires" lists packs a pack installs with it.
 PACKS = {
     "tracking": {
         "nodes": ["Hand Track", "Face Track", "Pose Track"],
         "blurb": "Turn a camera or a picture into controls: hands, face and body landmarks become modulators.",
-        "requires": "0.5.0",
+        "app": "0.5.0",
     },
+    "field-coder": {
+        "blurb": "A local 3B coding model the chat hands small sound, picture, 3D and node-graph edits to. Runs offline; Infinite checks every edit. Installs its model (Qwen2.5-Coder-3B, about 2 GB) with it. Built with Qwen: research and evaluation use only.",
+        "app": "2.2.0",
+    },
+    "select": {"blurb": "2D View Object Selection with SAM 2.1 (click for an object, drag for a box), Depth Select and Lens Blur.", "app": "2.2.0"},
+    "ocr": {"blurb": "2D View Extract Text and Select Text: find and copy the words in a picture.", "app": "2.2.0"},
+    "upscale": {"blurb": "2D View Layer > Upscale 2x with a neural upscaler instead of plain resampling.", "app": "2.2.0"},
+    "art": {"blurb": "2D View photo to line art, and automatic colour for black and white pictures.", "app": "2.2.0"},
+    "inpaint": {"blurb": "MI-GAN fill for the 2D View Remove tool: paint over something and it fills in the background.", "app": "2.2.0"},
 }
 PLATFORMS = [("macos", "macOS"), ("windows-x64", "Windows x64"), ("windows-arm64", "Windows ARM64"), ("linux-x64", "Linux x86_64")]
 
@@ -43,7 +53,7 @@ def card(p):
     links = "".join(f'<a class="ext-file" href="{e(p["files"][k]["url"])}">{label}</a>'
                     for k, label in PLATFORMS if k in p.get("files", {}))
     specs = [("version", p["version"])] + ([("size", mb)] if mb else []) + \
-            ([("requires", "Infinite " + meta["requires"] + "+")] if meta.get("requires") else []) + [("price", "free")]
+            ([("requires", "Infinite " + meta["app"] + "+")] if meta.get("app") else []) + [("price", "free")]
     return f'''        <article class="ext-card" id="{e(p["id"])}" aria-labelledby="{e(p["id"])}-title">
           <div class="ext-head">
             <h2 id="{e(p["id"])}-title">{e(p["name"])}</h2>
@@ -131,7 +141,9 @@ def main():
     raw = open(a.catalog).read() if a.catalog else urllib.request.urlopen(CATALOG_URL, timeout=30).read().decode()
     cat = json.loads(raw)
     assert cat.get("schema") in (1, None) or "packs" in cat, "catalog schema"
-    packs = cat["packs"]
+    # A pack another pack installs with it (Field Coder's model) gets no card of its own.
+    needed = {r for p in cat["packs"] for r in (p.get("requires") or [])}
+    packs = [p for p in cat["packs"] if p["id"] not in needed]
     os.makedirs(os.path.join(W, "assets/extensions"), exist_ok=True)
     tracked = {"name": "Infinite Extensions", "source": CATALOG_URL,
                "packs": [dict(p, **{k: v for k, v in PACKS.get(p["id"], {}).items()}) for p in packs]}

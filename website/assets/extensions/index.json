@@ -11,6 +11,72 @@
    "price": 0,
    "preview": "assets/extensions/tracking.webp",
    "file": "library.html#extensions"
+  },
+  {
+   "id": "ext-art",
+   "name": "Line Art and Colorize pack",
+   "category": "Extensions",
+   "kind": "Extension",
+   "author": "n1m21n",
+   "description": "2D View photo to line art, and automatic colour for black and white pictures.",
+   "price": 0,
+   "preview": "assets/extensions/art.webp",
+   "file": "library.html#extensions"
+  },
+  {
+   "id": "ext-inpaint",
+   "name": "Inpaint (MI-GAN) pack",
+   "category": "Extensions",
+   "kind": "Extension",
+   "author": "n1m21n",
+   "description": "MI-GAN fill for the 2D View Remove tool: paint over something and it fills in the background.",
+   "price": 0,
+   "preview": "assets/extensions/inpaint.webp",
+   "file": "library.html#extensions"
+  },
+  {
+   "id": "ext-ocr",
+   "name": "Text (PP-OCRv4) pack",
+   "category": "Extensions",
+   "kind": "Extension",
+   "author": "n1m21n",
+   "description": "2D View Extract Text and Select Text: find and copy the words in a picture.",
+   "price": 0,
+   "preview": "assets/extensions/ocr.webp",
+   "file": "library.html#extensions"
+  },
+  {
+   "id": "ext-select",
+   "name": "Select (SAM 2.1, Depth) pack",
+   "category": "Extensions",
+   "kind": "Extension",
+   "author": "n1m21n",
+   "description": "2D View Object Selection with SAM 2.1 (click for an object, drag for a box), Depth Select and Lens Blur.",
+   "price": 0,
+   "preview": "assets/extensions/select.webp",
+   "file": "library.html#extensions"
+  },
+  {
+   "id": "ext-upscale",
+   "name": "Upscale 2x pack",
+   "category": "Extensions",
+   "kind": "Extension",
+   "author": "n1m21n",
+   "description": "2D View Layer > Upscale 2x with a neural upscaler instead of plain resampling.",
+   "price": 0,
+   "preview": "assets/extensions/upscale.webp",
+   "file": "library.html#extensions"
+  },
+  {
+   "id": "ext-field-coder",
+   "name": "Field Coder pack",
+   "category": "Extensions",
+   "kind": "Extension",
+   "author": "n1m21n",
+   "description": "A local 3B coding model the chat hands small sound, picture, 3D and node-graph edits to. Runs offline; Infinite checks every edit. Installs its model (Qwen2.5-Coder-3B, about 2 GB) with it. Built with Qwen: research and evaluation use only.",
+   "price": 0,
+   "preview": "assets/extensions/field-coder.webp",
+   "file": "library.html#extensions"
   }
  ]
 }

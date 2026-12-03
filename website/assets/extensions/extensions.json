@@ -32,7 +32,172 @@
     "Pose Track"
    ],
    "blurb": "Turn a camera or a picture into controls: hands, face and body landmarks become modulators.",
-   "requires": "0.5.0"
+   "app": "0.5.0"
+  },
+  {
+   "id": "art",
+   "name": "Line Art and Colorize",
+   "purpose": "2D View photo to line art, and auto-colour for black and white pictures",
+   "version": "1.0.0",
+   "size": 25044838,
+   "files": {
+    "linux-x64": {
+     "url": "https://github.com/n1m21n/Infinite/releases/download/extensions/art-1.0.0-linux-x64.zip",
+     "sha256": "b6498d4f3598575402950d7817c36f78874a2452ff1b2153fa4e9af1a264abe3"
+    },
+    "macos": {
+     "url": "https://github.com/n1m21n/Infinite/releases/download/extensions/art-1.0.0-macos.zip",
+     "sha256": "49af5fc61235237add2ed5c054a46a5e0ce0b84ba78a08f697a57b15ad16a8b9"
+    },
+    "windows-arm64": {
+     "url": "https://github.com/n1m21n/Infinite/releases/download/extensions/art-1.0.0-windows-arm64.zip",
+     "sha256": "385b99e9bd9e2648edaea2cbcd0805d89bede9c94c6ec324d34bc8b3851e9b70"
+    },
+    "windows-x64": {
+     "url": "https://github.com/n1m21n/Infinite/releases/download/extensions/art-1.0.0-windows-x64.zip",
+     "sha256": "890d59e383f5544712b6c046ecbc813b861be92f51d4dd5e904e8d16f808d503"
+    }
+   },
+   "blurb": "2D View photo to line art, and automatic colour for black and white pictures.",
+   "app": "2.2.0"
+  },
+  {
+   "id": "inpaint",
+   "name": "Inpaint (MI-GAN)",
+   "purpose": "AI fill for the 2D Remove tool",
+   "version": "0.1.1",
+   "size": 39237812,
+   "files": {
+    "linux-x64": {
+     "url": "https://github.com/n1m21n/Infinite/releases/download/extensions/inpaint-0.1.1-linux-x64.zip",
+     "sha256": "55dc7025d8f14abd8ce1a7fe8ced7c0154bd0bd73c5fd45bf6b4959128bde0b1"
+    },
+    "macos": {
+     "url": "https://github.com/n1m21n/Infinite/releases/download/extensions/inpaint-0.1.1-macos.zip",
+     "sha256": "7a5e1e173e960f54ce0c750590ae5a3f5bca4dc6bacd764abd2815546118d88d"
+    },
+    "windows-arm64": {
+     "url": "https://github.com/n1m21n/Infinite/releases/download/extensions/inpaint-0.1.1-windows-arm64.zip",
+     "sha256": "cb498169e04ce50d28dd5da235d290db7ae8790194dcfbc74ab4b1e1d20af58f"
+    },
+    "windows-x64": {
+     "url": "https://github.com/n1m21n/Infinite/releases/download/extensions/inpaint-0.1.1-windows-x64.zip",
+     "sha256": "c4d3fb8e21094c0370ce97f795ecbaf7e859543ea23a33511931084b3fbd02c9"
+    }
+   },
+   "blurb": "MI-GAN fill for the 2D View Remove tool: paint over something and it fills in the background.",
+   "app": "2.2.0"
+  },
+  {
+   "id": "ocr",
+   "name": "Text (PP-OCRv4)",
+   "purpose": "2D View Extract Text and Select Text",
+   "version": "1.0.0",
+   "size": 29088315,
+   "files": {
+    "linux-x64": {
+     "url": "https://github.com/n1m21n/Infinite/releases/download/extensions/ocr-1.0.0-linux-x64.zip",
+     "sha256": "ebddce4fcfb5a3f5162a37c054edb9081dbfb36de5d5a07b4971d2aac302ac82"
+    },
+    "macos": {
+     "url": "https://github.com/n1m21n/Infinite/releases/download/extensions/ocr-1.0.0-macos.zip",
+     "sha256": "3f297e97689a14fe51e119d4f1e4c6ef270973bccfcdf492382e05e660f59824"
+    },
+    "windows-arm64": {
+     "url": "https://github.com/n1m21n/Infinite/releases/download/extensions/ocr-1.0.0-windows-arm64.zip",
+     "sha256": "0e358adc2e1144f6b1334d03e76ceaa4b5c8a2f7fba0cab093290c5ea84be100"
+    },
+    "windows-x64": {
+     "url": "https://github.com/n1m21n/Infinite/releases/download/extensions/ocr-1.0.0-windows-x64.zip",
+     "sha256": "a859bf9a3acab613e623c7b80be8eeb8f27231d38f5c416ce704ce73862bea85"
+    }
+   },
+   "blurb": "2D View Extract Text and Select Text: find and copy the words in a picture.",
+   "app": "2.2.0"
+  },
+  {
+   "id": "select",
+   "name": "Select (SAM 2.1, Depth)",
+   "purpose": "2D View Object Selection, Depth Select and Lens Blur",
+   "version": "1.0.0",
+   "size": 289485734,
+   "files": {
+    "linux-x64": {
+     "url": "https://github.com/n1m21n/Infinite/releases/download/extensions/select-1.0.0-linux-x64.zip",
+     "sha256": "72f20be033e49601f6cec57f651b58ae7dd836ab29ed5bb654e0d695c3d637ff"
+    },
+    "macos": {
+     "url": "https://github.com/n1m21n/Infinite/releases/download/extensions/select-1.0.0-macos.zip",
+     "sha256": "029f4e7f499cd2e267ffc67c764c656c1d9a87685b7f9330d6561ea4283002b6"
+    },
+    "windows-arm64": {
+     "url": "https://github.com/n1m21n/Infinite/releases/download/extensions/select-1.0.0-windows-arm64.zip",
+     "sha256": "240dcfd56d0a60cd6cfb1ba64a177d2144c9800ce96a1247e23e9ad3cd2c0ae6"
+    },
+    "windows-x64": {
+     "url": "https://github.com/n1m21n/Infinite/releases/download/extensions/select-1.0.0-windows-x64.zip",
+     "sha256": "a69599ef047470161af4f95a24b6b984f5aa84a86b6e4204ba50aa7e399fd22e"
+    }
+   },
+   "blurb": "2D View Object Selection with SAM 2.1 (click for an object, drag for a box), Depth Select and Lens Blur.",
+   "app": "2.2.0"
+  },
+  {
+   "id": "upscale",
+   "name": "Upscale 2x",
+   "purpose": "2D View Layer > Upscale 2x",
+   "version": "1.0.0",
+   "size": 16188257,
+   "files": {
+    "linux-x64": {
+     "url": "https://github.com/n1m21n/Infinite/releases/download/extensions/upscale-1.0.0-linux-x64.zip",
+     "sha256": "be571598a12f4855c26b07e60e9b2eef716e27c979ca227408d4e0a0d78db2c4"
+    },
+    "macos": {
+     "url": "https://github.com/n1m21n/Infinite/releases/download/extensions/upscale-1.0.0-macos.zip",
+     "sha256": "8a1b2ee8daa1411946af43273058acc00766b3fe3377cec14260fce1fba51a77"
+    },
+    "windows-arm64": {
+     "url": "https://github.com/n1m21n/Infinite/releases/download/extensions/upscale-1.0.0-windows-arm64.zip",
+     "sha256": "409368f761b5a8e6ce34065c2704165e1d8775ca2c1aa2d663ec6f8cd596a1a7"
+    },
+    "windows-x64": {
+     "url": "https://github.com/n1m21n/Infinite/releases/download/extensions/upscale-1.0.0-windows-x64.zip",
+     "sha256": "0ff55e257ea0b2a4d281239f05bad810e101191a92d55d671cb0ac1cb36a06b0"
+    }
+   },
+   "blurb": "2D View Layer > Upscale 2x with a neural upscaler instead of plain resampling.",
+   "app": "2.2.0"
+  },
+  {
+   "id": "field-coder",
+   "name": "Field Coder",
+   "purpose": "Local coding model the chat hands small sound, picture, 3D and patch edits to (3B, runs offline). Built with Qwen; Qwen Research License, research and evaluation use only",
+   "version": "1.0.1",
+   "size": 605367547,
+   "files": {
+    "linux-x64": {
+     "url": "https://github.com/n1m21n/Infinite/releases/download/extensions/field-coder-1.0.1-linux-x64.zip",
+     "sha256": "24a5bf46ccb8589505cadfd87b4bef28dfe5a944c87c612739ad7fd402d050f1"
+    },
+    "macos": {
+     "url": "https://github.com/n1m21n/Infinite/releases/download/extensions/field-coder-1.0.1-macos.zip",
+     "sha256": "9f9ebd45381bc83320b2967bb55857196e62d0d8d7ab5177fa2c379f9f19f495"
+    },
+    "windows-arm64": {
+     "url": "https://github.com/n1m21n/Infinite/releases/download/extensions/field-coder-1.0.1-windows-arm64.zip",
+     "sha256": "1f32d5fc0a29a211daea01c7fdc7d3a5182b1487e41cf982d1767dc679972a20"
+    },
+    "windows-x64": {
+     "url": "https://github.com/n1m21n/Infinite/releases/download/extensions/field-coder-1.0.1-windows-x64.zip",
+     "sha256": "3e637afc6bd5feeb2a1a75ec96aa655462b78c41a7bc8a91046ab08a4a363f5a"
+    }
+   },
+   "requires": [
+    "field-coder-model"
+   ],
+   "blurb": "A local 3B coding model the chat hands small sound, picture, 3D and node-graph edits to. Runs offline; Infinite checks every edit. Installs its model (Qwen2.5-Coder-3B, about 2 GB) with it. Built with Qwen: research and evaluation use only.",
+   "app": "2.2.0"
   }
  ]
 }

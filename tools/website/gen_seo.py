@@ -327,7 +327,7 @@ def main():
         f"- [Free online music visualizer]({BASE}visualizer/): turn any MP3/WAV or built-in synth loop into audio-reactive WebGL art in 16:9, 9:16, or 1:1, with a Generate button and video + .inf export",
         f"- [Free 3D text & logo loop maker]({BASE}3d/): type text or drop an SVG logo, pick Chrome, Glass, Neon, Matte, or Gold materials, and export 3D loops, PNGs, or .inf patches in the browser",
         f"- [Free SFX & ambient soundscape maker]({BASE}sfx/): generate game sound effects (laser, coin, jump, explosion, click) and ambient soundscapes (rain, cyber hum, lo-fi pad) in the browser and download .wav and .inf",
-        f"- [Extensions]({BASE}library.html#extensions): optional packs (hand, face and pose tracking), installed live from Settings, Extensions",
+        f"- [Extensions]({BASE}library.html#extensions): optional packs (Field Coder local coding model; tracking; 2D View AI select, text, upscale, line art and inpaint), installed live from Settings, Extensions",
         f"- [Library catalog (JSON)]({BASE}assets/library/catalog.json): every library item with description, category and file URL",
         f"- [Benchmarks]({BASE}benchmarks.html): measured CPU, latency, memory and video quality for Infinite against Ableton Live, Bitwig, Logic, Vital, VCV Rack, Blender, TouchDesigner and more, with method and limits stated",
         f"- [Benchmark Report (PDF)]({BASE}assets/Infinite_Benchmark_Report.pdf): the same report as a branded PDF",

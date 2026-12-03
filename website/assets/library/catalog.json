@@ -1,7 +1,7 @@
 {
  "name": "Infinite Library",
  "url": "https://infinitedevices.org/library.html",
- "count": 1321,
+ "count": 1327,
  "items": [
   {
    "id": "first-sound",
@@ -4760,6 +4760,84 @@
    "preview": "https://infinitedevices.org/assets/extensions/tracking.webp",
    "sample": "",
    "page": "https://infinitedevices.org/library/ext-tracking.html"
+  },
+  {
+   "id": "ext-art",
+   "name": "Line Art and Colorize pack",
+   "category": "Extensions",
+   "type": "Extension",
+   "description": "2D View photo to line art, and automatic colour for black and white pictures.",
+   "author": "n1m21n",
+   "price": 0,
+   "file": "https://infinitedevices.org/library.html#extensions",
+   "preview": "https://infinitedevices.org/assets/extensions/art.webp",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/ext-art.html"
+  },
+  {
+   "id": "ext-inpaint",
+   "name": "Inpaint (MI-GAN) pack",
+   "category": "Extensions",
+   "type": "Extension",
+   "description": "MI-GAN fill for the 2D View Remove tool: paint over something and it fills in the background.",
+   "author": "n1m21n",
+   "price": 0,
+   "file": "https://infinitedevices.org/library.html#extensions",
+   "preview": "https://infinitedevices.org/assets/extensions/inpaint.webp",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/ext-inpaint.html"
+  },
+  {
+   "id": "ext-ocr",
+   "name": "Text (PP-OCRv4) pack",
+   "category": "Extensions",
+   "type": "Extension",
+   "description": "2D View Extract Text and Select Text: find and copy the words in a picture.",
+   "author": "n1m21n",
+   "price": 0,
+   "file": "https://infinitedevices.org/library.html#extensions",
+   "preview": "https://infinitedevices.org/assets/extensions/ocr.webp",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/ext-ocr.html"
+  },
+  {
+   "id": "ext-select",
+   "name": "Select (SAM 2.1, Depth) pack",
+   "category": "Extensions",
+   "type": "Extension",
+   "description": "2D View Object Selection with SAM 2.1 (click for an object, drag for a box), Depth Select and Lens Blur.",
+   "author": "n1m21n",
+   "price": 0,
+   "file": "https://infinitedevices.org/library.html#extensions",
+   "preview": "https://infinitedevices.org/assets/extensions/select.webp",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/ext-select.html"
+  },
+  {
+   "id": "ext-upscale",
+   "name": "Upscale 2x pack",
+   "category": "Extensions",
+   "type": "Extension",
+   "description": "2D View Layer > Upscale 2x with a neural upscaler instead of plain resampling.",
+   "author": "n1m21n",
+   "price": 0,
+   "file": "https://infinitedevices.org/library.html#extensions",
+   "preview": "https://infinitedevices.org/assets/extensions/upscale.webp",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/ext-upscale.html"
+  },
+  {
+   "id": "ext-field-coder",
+   "name": "Field Coder pack",
+   "category": "Extensions",
+   "type": "Extension",
+   "description": "A local 3B coding model the chat hands small sound, picture, 3D and node-graph edits to. Runs offline; Infinite checks every edit. Installs its model (Qwen2.5-Coder-3B, about 2 GB) with it. Built with Qwen: research and evaluation use only.",
+   "author": "n1m21n",
+   "price": 0,
+   "file": "https://infinitedevices.org/library.html#extensions",
+   "preview": "https://infinitedevices.org/assets/extensions/field-coder.webp",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/ext-field-coder.html"
   },
   {
    "id": "gen-audio-58314001",
