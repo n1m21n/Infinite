@@ -1,5 +1,14 @@
 [
  {
+  "slug": "live-looping-guitar-vocals-and-synths-in-infinite",
+  "title": "Live looping guitar, vocals, and synths in Infinite",
+  "description": "Learn how to set up tempo-synced live looping in Infinite using Audio In, Looper, Delay, Reverb, and foot-switch or pad triggers with zero code.",
+  "date": "2026-12-04",
+  "updated": "2026-12-04",
+  "category": "creative",
+  "url": "https://infinitedevices.org/blog/live-looping-guitar-vocals-and-synths-in-infinite.html"
+ },
+ {
   "slug": "dual-engine-pitch-shifting-wsola-vs-phase-vocoder-dsp",
   "title": "Dual-engine pitch shifting: WSOLA vs phase vocoder DSP",
   "description": "How Infinite's Pitch Shifter pairs correlation-steered WSOLA (1-sample latency) with a 4096-point phase-locked STFT vocoder and live PDC switching.",
