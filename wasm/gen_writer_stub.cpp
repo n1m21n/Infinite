@@ -29,8 +29,20 @@ namespace AudioRecordings
 }
 
 #include "core/BenchReport.h"
+#include <vector>
 
 namespace Bench::GpuMem
 {
    void RecordBuffer(unsigned int, GpuMemCategory, size_t, const char*) {}
+}
+
+namespace Bci
+{
+   float ReadBrainGlobal(int) { return 0.0f; }
+   int FindBrainGlobalId(const std::string&) { return -1; }
+}
+
+namespace TileStore
+{
+   void PutEncoded(const std::string&, std::vector<unsigned char>) {}
 }

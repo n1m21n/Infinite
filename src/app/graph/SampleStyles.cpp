@@ -1,6 +1,7 @@
 // Music style cards compiled into a patch. See SampleStyles.h; the card format
 // is documented in tools/catalog/styles_music.json's _doc.
 #include "app/graph/SampleStyles.h"
+#include "app/graph/NeuralSampleGen.h"
 
 #include "app/graph/UserStyle.h"
 #include "audio/MusicTime.h"
@@ -1245,6 +1246,54 @@ namespace
       }
       return k;
    }
+
+   // Convert Brain 2's Neural Synth CVAE + Link Layer output into Wavetable DSP Params (dual-engine layering).
+   Params NeuralVoiceParams(const NeuralSampleGen::SynthVoiceOutput& nv)
+   {
+      Params k;
+      k["volume"] = { 'f', "0.9" };
+      k["frequency"] = { 'f', "440" };
+      k["glide"] = { 'f', "0" };
+      k["pitchBend"] = { 'f', "0" };
+      k["fmDepth"] = { 'f', "0" };
+      k["fmMode"] = { 'i', "0" };
+      Engine(k, 'a', nv.aTable, nv.aPos, nv.aUnison, nv.aDetune, nv.aOctave, nv.aLevel);
+      if (nv.bOn)
+      {
+         Engine(k, 'b', nv.bTable, nv.bPos, nv.bUnison, nv.bDetune, nv.bOctave, nv.bMix);
+         k["b.semi"] = { 'i', std::to_string(nv.bSemi) };
+      }
+      else
+      {
+         Engine(k, 'b', 0, kSaw, 1, 0.0, 0, 0.0);
+         k["b.on"] = { 'b', "0" };
+      }
+      k["mix"] = { 'f', nv.bOn ? Num(nv.bMix) : "0" };
+      for (char e : { 'a', 'b' })
+      {
+         EngineFilter(k, e, nv.filterType, nv.cutoff, nv.resonance, nv.filterEnvAmt, nv.fAttack, nv.fDecay, nv.fSustain, nv.fRelease);
+         EngineAmp(k, e, nv.aAttack, nv.aDecay, nv.aSustain, nv.aRelease);
+      }
+      NotePick("neural:synth:c" + std::to_string(nv.clusterA) + "_" + std::to_string(nv.clusterB));
+      return k;
+   }
+
+   NeuralSampleGen::Context MakeNeuralCtx(const GenStyle& st, const SampleStyles::Recipe& recipe, float bpm, int scale, int role, uint64_t salt, bool isPluck = false)
+   {
+      NeuralSampleGen::Context c;
+      c.seed = ((uint64_t)recipe.seed * 6364136223846793005ull + 1442695040888963407ull) ^ salt;
+      c.familyIndex = NeuralSampleGen::FamilyIndex(st.family);
+      c.role = role;
+      c.minor = !(scale == MusicTime::kMajor || scale == MusicTime::kLydian || scale == MusicTime::kMixolydian || scale == MusicTime::kMajorPentatonic);
+      c.bpm = bpm;
+      c.tone = recipe.tone;
+      c.energy = recipe.energy;
+      c.space = recipe.space;
+      c.mood = recipe.mood;
+      c.variation = recipe.variation;
+      c.isPluck = isPluck;
+      return c;
+   }
    // The note bank (tools/universe/note_bank.py): progressions and one-bar lines the owner's note library plays, as
    // degrees of the family the scale belongs to (a degree is a different chord in the other family).
    bool MinorFamily(int scale)
@@ -2128,11 +2177,23 @@ Compiled Compile(const Recipe& recipe)
    Rng criticRng(std::string("critic:") + st.id + ":" + std::to_string(recipe.seed));
    std::string propLanes[8];
    float drumNov = 0.0f, drumSync = 0.0f, melNov = 0.0f;
+   float neuralKickDensity = 0.25f, neuralSwing = -1.0f;
+   bool hasNeuralFx = false;
+   NeuralSampleGen::SynthVoiceOutput lastNeuralFx;
    if (hasDrums && !subPart && part != Part::Percussion && std::string(st.family) != "ambient")
    {
-      ProposeGroove(criticRng, st, mine, lanes, propLanes, drumNov, drumSync);
+      // Brain 1B: Neural Drum Groove + Expression CVAE (replaces deterministic hat-mutating ProposeGroove).
+      const auto gCtx = MakeNeuralCtx(st, recipe, out.bpm, out.scale, 5, 0x67007E11ull);
+      const auto ng = NeuralSampleGen::GenerateGroove(gCtx, lanes);
       for (int i = 0; i < 8; i++)
+      {
+         propLanes[i] = ng.lanes[i];
          lanes[i] = propLanes[i].c_str();
+      }
+      drumSync = ng.syncopation;
+      neuralKickDensity = ng.kickDensity;
+      neuralSwing = ng.swing;
+      drumNov = 0.7f;
       if (part == Part::Drums)
          lanes[4] = lanes[5] = lanes[6] = lanes[7] = "";
    }
@@ -2168,8 +2229,8 @@ Compiled Compile(const Recipe& recipe)
    {
       // A swung card plays a real machine's swing (MPC 3000 / SP 1200 16ths, item 17): one within 0.12 of the card's,
       // else the nearest. Its own stream.
-      float swing = st.swing;
-      if (st.swing > 0.02f)
+      float swing = neuralSwing >= 0.0f ? (0.65f * neuralSwing + 0.35f * st.swing) : st.swing;
+      if (neuralSwing < 0.0f && st.swing > 0.02f)
       {
          std::vector<float> near;
          float best = kSwing909[0];
@@ -2696,30 +2757,32 @@ Compiled Compile(const Recipe& recipe)
       layers++;
    }
 
-   // Bass: the card's 16-step figure as scale degrees, one octave up from the bottom.
+   // Bass: Brain 1C (Neural Note/MIDI GRU + velocity/gate expressions) -> Link Layer -> Brain 2 (Clustered Synth CVAE).
    std::string bass = std::string(st.bass) + std::string(16, '.');
    bass.resize(16);
    if (bass.find_first_not_of('.') != std::string::npos)
-      bass = ProposeBass(criticRng, mine, bass, lanes[0]);
-   if (bass.find_first_not_of('.') != std::string::npos)
    {
-      Params p = F({ { "rateBeats", 0.25 }, { "gatePercent", myGate(55.0, 0.25) } });
+      const auto bCtx = MakeNeuralCtx(st, recipe, out.bpm, out.scale, 0, 0xBA550001ull);
+      const auto bSeq = NeuralSampleGen::GenerateNoteSeq(bCtx, true, MaskOfLane(lanes[0] ? lanes[0] : ""), 7);
+      const auto bNoteCtx = NeuralSampleGen::BuildNoteContext(bSeq, true, false, false, neuralKickDensity, drumSync, 0.25f);
+      const double avgGate = std::clamp((double)bNoteCtx.gateMean * 100.0, 28.0, 92.0);
+      Params p = F({ { "rateBeats", 0.25 }, { "gatePercent", myGate(avgGate, 0.25) } });
       p["steps"] = { 'i', "16" };
       p["rateMode"] = { 'i', "0" };
       for (int k = 0; k < 16; k++)
       {
-         p["note" + std::to_string(k)] = { 'i', std::to_string(degreeNote(bass[k] != '.' ? Degree(bass[k]) : 0, 1)) };
-         p["en" + std::to_string(k)] = { 'b', bass[k] != '.' ? "1" : "0" };
-         p["vel" + std::to_string(k)] = { 'f', "0.9" };
+         const bool on = bSeq.degree[k] >= 0;
+         p["note" + std::to_string(k)] = { 'i', std::to_string(degreeNote(on ? bSeq.degree[k] : 0, 1)) };
+         p["en" + std::to_string(k)] = { 'b', on ? "1" : "0" };
+         p["vel" + std::to_string(k)] = { 'f', Num(std::round(std::clamp((double)bSeq.vel[k], 0.35, 1.0) * 100.0) / 100.0) };
       }
       const int sq = g.Add("Note Sequencer", seed(), p);
       const std::string picked = pickVoice(st.synth);
       if (!picked.empty())
       {
-         // A designed bass from its own stream (the card's pick is still drawn, so the parts after it keep their draws).
-         Rng dv(std::string("voice:bass:") + std::to_string(recipe.seed));
-         const double bp = dv.Uniform();
-         const int sy = g.Add("Wavetable", seed(), bp < 0.5 ? BankVoice(BankRole::Bass, dv) : DesignVoice(bp < 0.85 ? Voice::SynthBass : Voice::ReeseBass, dv));
+         // Brain 2: Clustered Conditional Synth CVAE conditioned on Brain 1's NoteContext (Link Layer).
+         const auto nv = NeuralSampleGen::GenerateSynthVoice(bCtx, bNoteCtx);
+         const int sy = g.Add("Wavetable", seed(), NeuralVoiceParams(nv));
          g.Connect(sq, sy, true);
          const int fxChoices[] = { 0, 1, 1, 2 };
          int end = chain(sy, fxChoices[rng.Range(4)], true);
@@ -2783,16 +2846,15 @@ Compiled Compile(const Recipe& recipe)
          }
       }
       p["progSteps"] = { 'i', std::to_string(st.chordSteps) };
-      if (plucks) // a progression from the note bank, on its own stream: pads and the card's draws stay put
+      if (plucks || pads) // Brain 1A: Neural Chord Progression GRU (replaces static BankProg lookup)
       {
-         Rng nb(std::string("notes:plucks:") + st.id + ":" + std::to_string(recipe.seed));
-         if (nb.Uniform() < 0.6)
-         {
-            const int* pg = BankProg(out.scale, nb);
-            p["progSteps"] = { 'i', "4" };
-            for (int i = 0; i < 4; i++)
-               p["progDeg" + std::to_string(i)] = { 'i', std::to_string(pg[i]) };
-         }
+         const auto cCtx = MakeNeuralCtx(st, recipe, out.bpm, out.scale, pads ? 3 : 4, plucks ? 0xC407D001ull : 0xC407D002ull, plucks);
+         const auto nc = NeuralSampleGen::GenerateChords(cCtx);
+         p["progSteps"] = { 'i', "4" };
+         for (int i = 0; i < 4; i++)
+            p["progDeg" + std::to_string(i)] = { 'i', std::to_string(nc.degrees[i]) };
+         if (nc.quality[0] == 1 || nc.quality[1] == 1)
+            p["chordSize"] = { 'i', "4" }; // 7th voicing chosen by ChordNet
       }
       const int ch = g.Add("Chorder", seed(), p);
       int notes = noteChain(ch, st.notefx);
@@ -2812,25 +2874,47 @@ Compiled Compile(const Recipe& recipe)
       if (!picked.empty())
       {
          g.melodic = true;
-         const int sy = (pads || plucks) ? g.Add(shapedVoice, shapedVoice == "String" ? (seed(), 0) : seed(), shapedEnv) : g.Add(picked, seed());
+         int sy = 0;
+         if ((pads || plucks) && std::string(shapedVoice) == "Wavetable")
+         {
+            // Brain 2: Clustered Conditional Synth CVAE for Pads (role=3) & Plucks (role=4, isPluck=true) + Link Layer.
+            const auto ppCtx = MakeNeuralCtx(st, recipe, out.bpm, out.scale, pads ? 3 : 4, pads ? 0x9AD50001ull : 0x910C0001ull, plucks);
+            NeuralSampleGen::NoteContext ppNoteCtx;
+            ppNoteCtx.noteDensity = pads ? 0.14f : 0.72f;
+            ppNoteCtx.medianPitchNorm = 0.56f;
+            ppNoteCtx.pitchSpanNorm = pads ? 0.45f : 0.65f;
+            ppNoteCtx.velMean = pads ? 0.65f : 0.82f;
+            ppNoteCtx.gateMean = pads ? 0.90f : 0.32f;
+            ppNoteCtx.syncopation = drumSync;
+            ppNoteCtx.kickDensity = neuralKickDensity;
+            ppNoteCtx.harmonicDensity = pads ? 0.85f : 0.60f;
+            ppNoteCtx.isPluckHint = plucks ? 1.0f : 0.0f;
+            const auto ppVoice = NeuralSampleGen::GenerateSynthVoice(ppCtx, ppNoteCtx);
+            lastNeuralFx = ppVoice;
+            hasNeuralFx = true;
+            sy = g.Add("Wavetable", seed(), NeuralVoiceParams(ppVoice));
+            if (pads)
+            {
+               app::OfflineGraph::Motion m;
+               m.node = sy;
+               m.key = "a.position";
+               const float span = 0.12f + 0.35f * ppVoice.lfoDepth;
+               const float mid = std::clamp(ppVoice.aPos, 0.25f, 0.75f);
+               m.lo = std::max(0.02f, mid - span * 0.5f);
+               m.hi = std::min(0.98f, mid + span * 0.5f);
+               m.periodBeats = 32.0f - 20.0f * ppVoice.lfoRate;
+               m.phase = 0.0f;
+               out.motions.push_back(m);
+            }
+         }
+         else
+         {
+            sy = (pads || plucks) ? g.Add(shapedVoice, shapedVoice == "String" ? (seed(), 0) : seed(), shapedEnv) : g.Add(picked, seed());
+         }
          g.melodic = false;
          g.Connect(notes, sy, true);
          if (wantChords)
             synths.push_back(sy);
-         if (pads && std::string(shapedVoice) == "Wavetable")
-         {
-            Rng drift(std::string("drift:") + std::to_string(recipe.seed));
-            app::OfflineGraph::Motion m;
-            m.node = sy;
-            m.key = "a.position";
-            const double mid = drift.Uniform(0.25, 0.75), span = drift.Uniform(0.1, 0.35);
-            m.lo = (float)(mid - span * 0.5);
-            m.hi = (float)(mid + span * 0.5);
-            const double periods[] = { 16.0, 24.0, 32.0 };
-            m.periodBeats = periods[drift.Range(3)];
-            m.phase = drift.Uniform();
-            out.motions.push_back(m);
-         }
          int pad = chain(sy, 1 + rng.Range(2), !pads);
          if (st.sidechain && drums != 0)
          {
@@ -2883,34 +2967,25 @@ Compiled Compile(const Recipe& recipe)
          answer.push_back({ deg, rng.Uniform() < 0.85 });
       }
       seq.insert(seq.end(), answer.begin(), answer.end());
-      ProposeMotif(criticRng, st, mine, root, out.scale, seq, melNov);
-      Rng nb(std::string("notes:motif:") + st.id + ":" + std::to_string(recipe.seed)); // its own stream: the card's draws stay put
-      if (!mine && nb.Uniform() < 0.5) // a bar from the note library, folded into the motif's range
-      {
-         const auto line = BankLine(out.scale, false, nb);
-         for (int k = 0; k < 16; k++)
-         {
-            int d = line[(size_t)k].first;
-            while (d > std::max(4, st.motifRange + 2))
-               d -= 7;
-            seq[(size_t)k] = { d, line[(size_t)k].second > 0.0 };
-         }
-      }
-      Params p = F({ { "rateBeats", st.motifRate }, { "gatePercent", myGate(st.motifGate, st.motifRate) } });
+      // Brain 1C: Neural Melody + Note Expressions GRU (replaces hardcoded random walk & BankLine).
+      const auto mCtx = MakeNeuralCtx(st, recipe, out.bpm, out.scale, 4, 0xAE10D001ull, false);
+      const auto mSeq = NeuralSampleGen::GenerateNoteSeq(mCtx, false, MaskOfLane(lanes[0] ? lanes[0] : ""), std::max(5, st.motifRange + 2));
+      const auto mNoteCtx = NeuralSampleGen::BuildNoteContext(mSeq, false, false, false, neuralKickDensity, drumSync, 0.35f);
+      const double mAvgGate = std::clamp((double)mNoteCtx.gateMean * 100.0, 28.0, 92.0);
+      Params p = F({ { "rateBeats", st.motifRate }, { "gatePercent", myGate(mAvgGate, st.motifRate) } });
       p["steps"] = { 'i', "16" };
       p["rateMode"] = { 'i', "0" };
-      // The card's motif octave sits over its bass in the full mix; played alone as the synths part it would be the
-      // bass (owner's review, 2026-10-29: synths "not dark or muddy"), so it rises to octave 3: low share 0.22 -> 0.08, the
-      // library's median (item 15). The synths gate's low floor was refitted with it, as it held the old dark sound.
+      // The card's motif octave sits over its bass in the full mix; played alone as the synths part it rises to octave 3.
       const int motifOct = part == Part::Synths ? std::max(st.motifOctave, 3) : st.motifOctave;
       for (int k = 0; k < 16; k++)
       {
-         p["note" + std::to_string(k)] = { 'i', std::to_string(degreeNote(seq[k].first, motifOct)) };
-         p["en" + std::to_string(k)] = { 'b', seq[k].second ? "1" : "0" };
-         double v = 0.65 + 0.2 * rng.Uniform();
+         const bool on = mSeq.degree[k] >= 0;
+         p["note" + std::to_string(k)] = { 'i', std::to_string(degreeNote(on ? mSeq.degree[k] : 0, motifOct)) };
+         p["en" + std::to_string(k)] = { 'b', on ? "1" : "0" };
+         double v = on ? (double)mSeq.vel[k] : 0.7;
          if (mine && user.hasVelocity)
-            v += (user.vel[(size_t)rng.Range((int)user.vel.size())] - v) * user.velW; // a velocity they have played
-         p["vel" + std::to_string(k)] = { 'f', k % 4 == 0 ? "1" : Num(std::round(std::clamp(v, 0.2, 1.0) * 100.0) / 100.0) };
+            v += (user.vel[(size_t)rng.Range((int)user.vel.size())] - v) * user.velW;
+         p["vel" + std::to_string(k)] = { 'f', Num(std::round(std::clamp(v, 0.25, 1.0) * 100.0) / 100.0) };
       }
       const int ms = g.Add("Note Sequencer", seed(), p);
       const int mn = noteChain(ms, st.motifNotefx);
@@ -2919,12 +2994,13 @@ Compiled Compile(const Recipe& recipe)
          synth = Split(st.motifSynth).empty() ? "" : Split(st.motifSynth)[0];
       if (!synth.empty() && TypeOf(synth) != nullptr)
       {
-         Rng dv(std::string("voice:motif:") + std::to_string(recipe.seed));
-         static const Voice kMotifVoice[] = { Voice::SynthPluck, Voice::SynthPluck, Voice::SawStack, Voice::SquareLead, Voice::FmStack, Voice::Supersaw };
          g.melodic = true;
-         const int mv = dv.Range(10); // 0-5 a designed voice, 6-9 a Vital preset's
          const int motifSeed = seed();
-         const Params k = mv < 6 ? DesignVoice(kMotifVoice[mv], dv) : BankVoice(mv < 8 ? BankRole::Synth : BankRole::Pluck, dv);
+         // Brain 2: Clustered Conditional Synth CVAE conditioned on Brain 1's NoteContext (Link Layer).
+         const auto nv = NeuralSampleGen::GenerateSynthVoice(mCtx, mNoteCtx);
+         lastNeuralFx = nv;
+         hasNeuralFx = true;
+         const Params k = NeuralVoiceParams(nv);
          // The full mix's motif plays a real instrument, one a take (its own stream: no other draw moves).
          Params real;
          const char* realType = nullptr;
@@ -3029,13 +3105,11 @@ Compiled Compile(const Recipe& recipe)
          int role = kRoles[kind][sp.Range(4)];
          if (recipe.bassRole >= 0)
             role = std::clamp(recipe.bassRole, (int)kLong, (int)kAcid);
-         // Progressions as scale degrees, one chord each: I-vi-IV-V, I-V-vi-IV, i-VII-VI-VII, i-iv-v-i, I-IV, i-VI ...
-         static const int kProg[][4] = { { 0, 5, 3, 4 }, { 0, 4, 5, 3 }, { 0, 6, 5, 6 }, { 0, 3, 4, 0 },
-                                         { 0, 0, 3, 4 }, { 0, 5, 0, 4 }, { 0, 3, 0, 3 }, { 0, 5, 6, 4 } };
-         const int* prog = kProg[sp.Range(8)];
-         Rng nb(std::string("notes:bass:") + st.id + ":" + std::to_string(recipe.seed)); // its own stream: every other draw stays put
-         if (nb.Uniform() < 0.6)
-            prog = BankProg(out.scale, nb);
+         // Brain 1A: Neural Chord Progression GRU for solo bass part
+         const auto bpCtx = MakeNeuralCtx(st, recipe, out.bpm, out.scale, 0, 0xC407DBA5ull);
+         const auto bpNeural = NeuralSampleGen::GenerateChords(bpCtx);
+         const int* prog = bpNeural.degrees;
+         Rng nb(std::string("notes:bass:") + st.id + ":" + std::to_string(recipe.seed));
          const int chords = loopBeats >= 8 ? 4 : 2;
          std::vector<double> vel(16, 0.0);
          std::vector<int> note(16, 0);
@@ -3135,76 +3209,45 @@ Compiled Compile(const Recipe& recipe)
                   hit(i, i == lastHit && sp.Uniform() < 0.5 ? (sp.Range(2) ? 7 : 4) : (i >= 8 ? prog[1] : 0), 0, i == 0 ? 1.0 : 0.9);
             break;
          }
-         default: // acid: a busy 303 line, accents and slides, octave jumps
+         default: // acid: Brain 1C Neural Note/MIDI GRU for expressive 303 bassline
          {
-            std::string raw(16, '.');
-            const double density = sp.Uniform(0.55, 0.85);
-            static const int kDeg[] = { 0, 0, 0, 0, 2, 3, 4, 6, 7 };
+            const auto aCtx = MakeNeuralCtx(st, recipe, out.bpm, out.scale, 0, 0xAC1D0001ull);
+            const auto aSeq = NeuralSampleGen::GenerateNoteSeq(aCtx, true, MaskOfLane(lanes[0] ? lanes[0] : ""), 7);
+            gate = std::clamp((double)NeuralSampleGen::BuildNoteContext(aSeq, true, false, false, neuralKickDensity, drumSync, 0.25f).gateMean * 105.0, 65.0, 98.0);
             for (int i = 0; i < 16; i++)
-               if (i == 0 || sp.Uniform() < density)
-                  raw[(size_t)i] = (char)('0' + std::clamp(kDeg[sp.Range(9)], 0, 7));
-            raw = ProposeBass(criticRng, mine, raw, lanes[0]);
-            gate = sp.Uniform(80.0, 100.0); // long gates are what lets a step slide into the next
-            for (int i = 0; i < 16; i++)
-               if (raw[(size_t)i] != '.')
-                  hit(i, Degree(raw[(size_t)i]), sp.Uniform() < 0.3 ? 2 : 1, sp.Uniform() < 0.3 || i == 0 ? 1.0 : sp.Uniform(0.45, 0.65));
+               if (aSeq.degree[i] >= 0)
+                  hit(i, aSeq.degree[i], sp.Uniform() < 0.3 ? 2 : 1, aSeq.vel[i]);
             break;
          }
          }
 
-         // The sound. Cutoffs sit where the note's harmonics speak on a laptop (a bass that is only sub vanishes there),
-         // and a filter envelope gives each note its bite.
-         Params k;
-         CleanWavetable(k);
-         k["volume"] = { 'f', "0.9" };
-         k["b.on"] = { 'b', "0" };
-         int filter = 2; // LP24
-         double cut = 1000.0, res = 0.1, amt = 1.0, fd = 250.0, fs = 0.3, aa = 1.0, ad = 400.0, as = 0.85, ar = 80.0;
-         switch (kind)
+         // Brain 2: Clustered Conditional Synth CVAE (role=0 Bass) + Link Layer for Solo Bass part.
+         NeuralSampleGen::NoteSeqOutput soloBassSeq;
+         for (int i = 0; i < 16; i++)
          {
-         case 0: // sub: a sine with a quiet triangle on top, so the note is heard and not only felt
-            Engine(k, 'a', 0, kSine, 1, 0.0, 0, 1.0);
-            Engine(k, 'b', 0, 0.333, 1, 0.0, 0, 0.35);
-            k["mix"] = { 'f', "0.35" };
-            cut = sp.Uniform(900.0, 1400.0), amt = 0.0, as = sp.Uniform(0.8, 1.0), ar = sp.Uniform(60.0, 160.0);
-            break;
-         case 1: // 808: a pitch-dropped boom that rings
-            Engine(k, 'a', 0, sp.Uniform() < 0.5 ? kSine : 0.2, 1, 0.0, 0, 1.0);
+            soloBassSeq.degree[i] = vel[(size_t)i] > 0.0 ? (note[(size_t)i] % 12) : -1;
+            soloBassSeq.vel[i] = (float)vel[(size_t)i];
+            soloBassSeq.gate[i] = (float)(gate / 100.0);
+         }
+         const auto sbCtx = MakeNeuralCtx(st, recipe, out.bpm, out.scale, 0, 0xBA555010ull);
+         const auto sbNoteCtx = NeuralSampleGen::BuildNoteContext(soloBassSeq, true, false, kind == 3, neuralKickDensity, drumSync, 0.20f);
+         const auto sbVoice = NeuralSampleGen::GenerateSynthVoice(sbCtx, sbNoteCtx);
+         lastNeuralFx = sbVoice;
+         hasNeuralFx = true;
+         Params k = NeuralVoiceParams(sbVoice);
+         int filter = sbVoice.filterType;
+         double cut = sbVoice.cutoff, res = sbVoice.resonance, amt = sbVoice.filterEnvAmt;
+         double fd = sbVoice.fDecay, fs = sbVoice.fSustain, aa = sbVoice.aAttack, ad = sbVoice.aDecay, as = sbVoice.aSustain, ar = sbVoice.aRelease;
+         if (kind == 1) // 808 pitch-drop envelope
+         {
             k["a.pitchAmount"] = { 'f', num(sp.Uniform(7.0, 14.0)) };
             k["a.pitchDecay"] = { 'f', num(sp.Uniform(30.0, 80.0)) };
             k["glide"] = { 'f', num(sp.Uniform(0.06, 0.12)) };
-            cut = 2500.0, amt = 0.0, ad = sp.Uniform(600.0, 1400.0), as = 0.0, ar = 90.0;
-            break;
-         case 2: // reese: saws beating against each other over a clean sine on the note
-            Engine(k, 'a', sp.Range(2) ? 24 : 0, sp.Uniform(0.55, 0.75), sp.Range(2) ? 2 : 3, sp.Uniform(16.0, 32.0), 0, 1.0);
-            if (k["a.table"].second == "0")
-               k["a.position"] = { 'f', num(kSaw) };
-            k["a.stereoWidth"] = { 'f', "0.4" };
-            Engine(k, 'b', 0, kSine, 1, 0.0, 0, 0.85); // an octave under a bass note is under 40 Hz
-            k["mix"] = { 'f', "0.55" };
-            cut = sp.Uniform(500.0, 1000.0), res = sp.Uniform(0.1, 0.25), amt = 1.0, fd = 400.0, fs = 0.4, ar = 120.0;
-            break;
-         case 3: // plucked or slap: the string's frames and a filter that snaps shut
-            Engine(k, 'a', sp.Range(2) ? 54 : 50, sp.Uniform(0.1, 0.6), 1, 0.0, 0, 1.0);
-            Engine(k, 'b', 0, kSine, 1, 0.0, 0, 0.8); // the body under the snap: bass loops are mostly fundamental
-            k["mix"] = { 'f', "0.5" };
-            cut = sp.Uniform(500.0, 900.0), amt = sp.Uniform(2.5, 3.5), fd = sp.Uniform(120.0, 260.0), fs = 0.0;
-            ad = sp.Uniform(250.0, 500.0), as = 0.0, ar = 90.0;
-            break;
-         case 4: // fm: a bright, hollow growl that closes
-            Engine(k, 'a', sp.Range(2) ? 12 : 32, sp.Uniform(0.1, 0.5), 1, 0.0, 0, 1.0);
-            Engine(k, 'b', 0, kSine, 1, 0.0, 0, 0.8);
-            k["mix"] = { 'f', "0.5" };
-            cut = sp.Uniform(700.0, 1400.0), amt = 1.5, fd = 200.0, fs = 0.3, ad = sp.Uniform(250.0, 500.0), as = sp.Uniform(0.3, 0.6), ar = 100.0;
-            break;
-         default: // acid: a saw or square into a resonant ladder-like low-pass with a fast, deep sweep
-            Engine(k, 'a', 0, sp.Uniform() < 0.6 ? kSaw : kSquare, 1, 0.0, 0, 1.0);
-            Engine(k, 'b', 0, kSine, 1, 0.0, 0, 0.6);
-            k["mix"] = { 'f', "0.4" };
-            cut = sp.Uniform(300.0, 700.0), res = sp.Uniform(0.5, 0.75), amt = sp.Uniform(3.0, 4.5), fd = sp.Uniform(110.0, 240.0), fs = 0.05;
-            ad = 300.0, as = 0.6, ar = 70.0;
-            k["glide"] = { 'f', num(sp.Uniform(0.05, 0.07)) }; // the 303's slide is about 60 ms
-            break;
+         }
+         else if (kind == 5) // acid 303 glide
+         {
+            k["glide"] = { 'f', num(sp.Uniform(0.04, 0.07)) };
+            res = std::max(res, 0.42);
          }
          if (k["b.on"].second == "0")
             k["mix"] = { 'f', "0" };
@@ -3530,14 +3573,10 @@ Compiled Compile(const Recipe& recipe)
                play = kComp;
             if (recipe.keysPlay >= 0)
                play = std::clamp(recipe.keysPlay, (int)kHeld, (int)kTopLine);
-            // Degrees per chord: I-V-vi-IV, I-vi-IV-V, ii-V-I-I, I-IV-V-IV, vi-IV-I-V, i-VII-VI-v, I-iii-IV-V, IV-V-I-vi.
-            static const int kKeysProg[][4] = { { 0, 4, 5, 3 }, { 0, 5, 3, 4 }, { 1, 4, 0, 0 }, { 0, 3, 4, 3 },
-                                                { 5, 3, 0, 4 }, { 0, 6, 5, 4 }, { 0, 2, 3, 4 }, { 3, 4, 0, 5 } };
-            const int pi = sp.Range(8);
-            const int* pk = kKeysProg[pi];
-            Rng nb(std::string("notes:keys:") + st.id + ":" + std::to_string(recipe.seed)); // its own stream: every other draw stays put
-            if (nb.Uniform() < 0.6)
-               pk = BankProg(out.scale, nb);
+            // Brain 1A: Neural Chord Progression GRU for keys part
+            const auto kpCtx = MakeNeuralCtx(st, recipe, out.bpm, out.scale, 1, 0xC407D4E7ull);
+            const auto kpNeural = NeuralSampleGen::GenerateChords(kpCtx);
+            const int* pk = kpNeural.degrees;
             const int nChords = loopBeats >= 8 ? 4 : 2;
             std::vector<int> cells;
             if (play == kComp)
@@ -3559,7 +3598,7 @@ Compiled Compile(const Recipe& recipe)
             Params p = F({ { "rateBeats", rate }, { "strumMs", strum }, { "humanizeTimingMs", sp.Uniform(3.0, 14.0) }, { "humanizeVelocity", sp.Uniform(5.0, 20.0) } });
             p["root"] = { 'i', std::to_string(root) };
             p["scale"] = { 'i', std::to_string(out.scale) };
-            p["chordSize"] = { 'i', pi == 2 ? "4" : std::to_string(3 + sp.Range(2)) }; // the ii-V-I wants its sevenths
+            p["chordSize"] = { 'i', kpNeural.quality[0] == 1 ? "4" : std::to_string(3 + sp.Range(2)) }; // ChordNet voicing quality
             if (recipe.chordSize > 0)
                p["chordSize"] = { 'i', std::to_string(std::clamp(recipe.chordSize, 2, 6)) };
             p["mode"] = { 'i', "1" };
@@ -3627,13 +3666,15 @@ Compiled Compile(const Recipe& recipe)
          }
          else
          {
-            // One massive voice playing a line: stacked unison engines (owner: "leads should sound massive").
+            // Brain 1C: Neural Lead Melody + Note Expressions GRU -> Link Layer -> Brain 2: Clustered Synth CVAE.
             const int kind = PickDirectiveKind(sp, dir.leadW);
-            static const Voice kLeadVoice[] = { Voice::BrassStack, Voice::SawStack, Voice::Supersaw, Voice::SquareLead, Voice::Supersaw, Voice::FmStack };
-            Rng bv(std::string("vital:lead:") + std::to_string(recipe.seed)); // its own stream: the line's draws stay put
-            k = DesignVoice(kLeadVoice[std::clamp(kind, 0, 5)], sp);
-            if (kind != 4 && bv.Uniform() < 0.5)
-               k = BankVoice(BankRole::Lead, bv);
+            const auto lCtx = MakeNeuralCtx(st, recipe, out.bpm, out.scale, 2, 0x1EAD5001ull, false);
+            const auto lSeq = NeuralSampleGen::GenerateNoteSeq(lCtx, false, MaskOfLane(lanes[0] ? lanes[0] : ""), 7);
+            const auto lNoteCtx = NeuralSampleGen::BuildNoteContext(lSeq, false, false, false, neuralKickDensity, drumSync, 0.30f);
+            const auto lVoice = NeuralSampleGen::GenerateSynthVoice(lCtx, lNoteCtx);
+            lastNeuralFx = lVoice;
+            hasNeuralFx = true;
+            k = NeuralVoiceParams(lVoice);
             // A horn or reed in place of the stacks: a brass kind always leans to brass.
             Rng rv(std::string("real:lead:") + std::to_string(recipe.seed));
             Params real;
@@ -3660,20 +3701,10 @@ Compiled Compile(const Recipe& recipe)
             k["glide"] = { 'f', num(sp.Uniform(0.0, 0.06)) };
             std::vector<double> vel(16, 0.0);
             std::vector<int> note(16, 0);
-            // Energy fills or thins the line (the draw stays, so the line is the same one, busier or sparser).
-            const double density = std::clamp(sp.Uniform(0.35, 0.7) * (1.0 + 0.6 * recipe.energy), 0.12, 0.95);
-            static const int kMove[] = { -2, -1, -1, 0, 1, 1, 2, 3 };
-            int d = sp.Range(4);
             std::vector<std::pair<int, bool>> leadSeq;
             leadSeq.reserve(16);
             for (int i = 0; i < 16; i++)
-            {
-               const bool on = (i == 0 || sp.Uniform() < density * (i % 4 == 0 ? 1.4 : 0.8));
-               if (on)
-                  d = std::clamp(d + kMove[sp.Range(8)], -2, 7);
-               leadSeq.push_back({ d, on });
-            }
-            ProposeMotif(criticRng, st, mine, root, out.scale, leadSeq, melNov);
+               leadSeq.push_back({ lSeq.degree[i] >= 0 ? lSeq.degree[i] : 0, lSeq.degree[i] >= 0 });
             // Call and response: the second half opens like the first and then lands somewhere new, on the root or fifth.
             for (int i = 8; i < 13; i++)
                leadSeq[(size_t)i] = leadSeq[(size_t)i - 8];
@@ -4142,19 +4173,28 @@ Compiled Compile(const Recipe& recipe)
       if (pads)
       {
          Rng cr(std::string("padchorus:") + std::to_string(recipe.seed));
-         const int ch = g.Add("Chorus", seed(), F({ { "mix", cr.Uniform(0.25, 0.5) }, { "delay", cr.Uniform(8.0, 18.0) }, { "depth", cr.Uniform(3.0, 8.0) },
+         const double chMix = hasNeuralFx ? std::clamp((double)lastNeuralFx.chorusMix * 1.15, 0.15, 0.60) : cr.Uniform(0.25, 0.5);
+         const int ch = g.Add("Chorus", seed(), F({ { "mix", chMix }, { "delay", cr.Uniform(8.0, 18.0) }, { "depth", cr.Uniform(3.0, 8.0) },
                                                     { "rate", cr.Uniform(0.15, 0.6) }, { "spread", cr.Uniform(0.5, 1.0) } }));
          g.Connect(end, ch, false);
          end = ch;
       }
       if (pads && padDelay)
       {
-         const int dl = g.Add("Delay", seed(), F({ { "mix", padDelayMix }, { "timeMs", padDelayBeats * 60000.0 / out.bpm }, { "feedback", padDelayFb },
+         const double dlMix = hasNeuralFx ? std::clamp((double)lastNeuralFx.delayMix, 0.08, 0.45) : padDelayMix;
+         const int dl = g.Add("Delay", seed(), F({ { "mix", dlMix }, { "timeMs", padDelayBeats * 60000.0 / out.bpm }, { "feedback", padDelayFb },
                                                    { "tone", -0.4 } }));
          g.Connect(end, dl, false);
          end = dl;
       }
-      const int rv = g.Add("Reverb", seed(), F({ { "mix", pads ? padWet : ownSpace ? specialWet : wide ? 0.45 : drumPart ? 0.05 : 0.15 }, { "decay", pads ? padDecay : ownSpace ? specialDecay : wide ? 3.0 : drumPart ? 0.5 : 1.2 } }));
+      double rvMix = pads ? padWet : ownSpace ? specialWet : wide ? 0.45 : drumPart ? 0.05 : 0.15;
+      double rvDec = pads ? padDecay : ownSpace ? specialDecay : wide ? 3.0 : drumPart ? 0.5 : 1.2;
+      if (hasNeuralFx && !drumPart)
+      {
+         rvMix = std::clamp(0.65 * (double)lastNeuralFx.reverbMix + 0.35 * rvMix, 0.05, pads ? 0.65 : 0.45);
+         rvDec = std::clamp(0.65 * (0.4 + 4.5 * (double)lastNeuralFx.reverbDecay) + 0.35 * rvDec, 0.35, pads ? 6.0 : 3.2);
+      }
+      const int rv = g.Add("Reverb", seed(), F({ { "mix", rvMix }, { "decay", rvDec } }));
       g.Connect(end, rv, false);
       end = rv;
    }
