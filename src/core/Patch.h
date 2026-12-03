@@ -177,8 +177,9 @@ namespace Patch
       int line = 0;
       std::vector<int> paramLines; // parallel to params
       // Authoring name from an `id <word>` line (docs/reference/patch-format.md).
-      // Only ever read from a hand-written file: the GUI never sets it, so its
-      // saves are unchanged. PatchSchema::Resolve turns cable/mod/expr/pal
+      // Set by a hand-written file or an agent's `add` with an id; the GUI never
+      // sets it, so nodes made by hand save as before. A loaded id is written
+      // back on save. PatchSchema::Resolve turns cable/mod/expr/pal
       // references to it back into indices; the writer emits it only when set.
       std::string id;
       int idLine = 0;

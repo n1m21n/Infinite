@@ -2,7 +2,10 @@
 #include "core/CookProbe.h"
 #include "app/ui/design/Tokens.gen.h"
 #include "core/PatchReach.h"
+#include <algorithm>
+#include <cctype>
 #include <chrono>
+#include <initializer_list>
 #include <cmath>
 #include "app/AppShared.h"
 #include "imgui_internal.h"
@@ -128,6 +131,46 @@ namespace app
 
       bool Has(const json& p, const char* k) { return p.contains(k) && !p[k].is_null(); }
 
+      // A pin number as agents write it: 0 or "0", under any name the docs, the chat and the training data use
+      // (slot / dstSlot / dst_slot). `fallback` when none is given or the value is not a whole number.
+      int PinParam(const json& p, std::initializer_list<const char*> keys, int fallback)
+      {
+         for (const char* k : keys)
+         {
+            if (!Has(p, k))
+               continue;
+            const json& v = p[k];
+            if (v.is_number())
+               return (int)v.get<double>();
+            if (v.is_string())
+            {
+               const std::string t = v.get<std::string>();
+               if (!t.empty() && std::all_of(t.begin(), t.end(), [](char c) { return c >= '0' && c <= '9'; }))
+                  return atoi(t.c_str());
+            }
+            return fallback;
+         }
+         return fallback;
+      }
+
+      // An agent's `add` with a plain one-word id names the node for later calls and keeps that name in the saved
+      // patch, as an `id` line in a hand-written file does. Skipped when another node already has it.
+      void NameAddedNode(int index, const json& p)
+      {
+         if (!p.contains("id") || !p["id"].is_string())
+            return;
+         const std::string id = p["id"].get<std::string>();
+         // PatchSchema's rule for an `id` line: a letter or _ first, then letters, digits and _.
+         if (id.empty() || std::isdigit((unsigned char)id[0]) ||
+             !std::all_of(id.begin(), id.end(), [](char c) { return std::isalnum((unsigned char)c) || c == '_'; }))
+            return;
+         for (GraphNode& other : gNodes)
+            if (other.patchId == id)
+               return;
+         if (GraphNode* gn = FindNodeByIndex(index))
+            gn->patchId = id;
+      }
+
       // A node type as an agent writes it: "Gaussian Blur", "gaussianblur", "Effects Gaussian Blur". Exact name first,
       // then ignoring case, spaces and the category word in front.
       bool ResolveType(const std::string& text, std::string& type, std::string& category)
@@ -194,7 +237,9 @@ namespace app
          if (!p.is_object())
             return false;
          if (m == "connect" || m == "disconnect")
-            return Has(p, "src") || Has(p, "dst") || Has(p, "slot") || Has(p, "output");
+            return Has(p, "src") || Has(p, "dst") || Has(p, "slot") || Has(p, "output") || Has(p, "dst_slot") || Has(p, "src_output") ||
+                   (p.contains("dstSlot") && p["dstSlot"].is_string()) || (p.contains("srcOutput") && p["srcOutput"].is_string()) ||
+                   (m == "connect" && !Has(p, "dstSlot"));
          if (m == "set_expr" || m == "bind_mod" || m == "unbind_mod")
          {
             for (const char* k : { "src", "dst", "node", "index" })
@@ -213,7 +258,10 @@ namespace app
       {
          if (m == "connect" || m == "disconnect")
          {
-            int srcPin = p.value("output", p.value("srcOutput", 0)), dstPin = p.value("slot", p.value("dstSlot", -1));
+            // A connect with no slot lands on slot 0, as the Python patch engine and every doc example assume;
+            // a disconnect still has to say which cable it means.
+            int srcPin = PinParam(p, { "output", "srcOutput", "src_output" }, 0);
+            int dstPin = PinParam(p, { "slot", "dstSlot", "dst_slot" }, m == "connect" ? 0 : -1);
             if (Has(p, "src") && !Has(p, "srcIndex"))
             {
                const int i = Resolve(SplitPin(p["src"], srcPin), err);
@@ -323,6 +371,7 @@ namespace app
                outResult = outResult["results"][0];
                if (p.contains("id") && p["id"].is_string())
                   agentargs::BatchIds()[p["id"].get<std::string>()] = outResult.value("index", -1);
+               agentargs::NameAddedNode(outResult.value("index", -1), p);
                return true;
             }
             if (!HandleRpcCommand(real, p, outResult, outError))
@@ -343,6 +392,7 @@ namespace app
                }
             if (p.contains("id") && p["id"].is_string())
                agentargs::BatchIds()[p["id"].get<std::string>()] = index;
+            agentargs::NameAddedNode(index, p);
             return true;
          }
          if (method == "bypass" && !p.contains("bypassed"))

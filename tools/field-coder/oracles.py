@@ -343,6 +343,9 @@ def _last_json_line(text: str) -> Dict[str, Any]:
 
 
 def _run_cmd(args: List[str], timeout: float = 30.0) -> Tuple[int, str, str]:
+    # A slow software renderer (CI's llvmpipe) can need longer than the default for one render; that is
+    # not the answer's fault. INFINITE_ORACLE_TIMEOUT_SCALE stretches every limit without changing local runs.
+    timeout *= float(os.environ.get("INFINITE_ORACLE_TIMEOUT_SCALE", "1") or 1)
     try:
         proc = subprocess.run(
             args,

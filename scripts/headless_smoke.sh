@@ -670,6 +670,22 @@ printf 'infinite-patch 1\nnode 1 Source Shape\n  id shp\nend\nnode 2 Utility Out
 printf '[{"method":"disconnect","params":{"dst":"out","slot":0}}]' > "$OUT/editid.json"
 r=$("$BIN" --edit "$OUT/withid.inf" "$OUT/editid.json" "$OUT/withid_out.inf"); rc=$?
 [ "$rc" = 0 ] && [ "$(echo "$r" | json "d['ok']")" = "True" ]; check "edit: disconnect resolves authored .inf id on loaded patch" $?
+# The bench's and Field Coder's spelling: "dst_slot" as a string, and a connect with no slot means slot 0 (C1 bench, 2026-12-03).
+printf 'infinite-patch 1\nnode 1 Source Shape\n  id shp\nend\nnode 2 Utility Output\n  id out\nend\ncable out 0 shp\n' > "$OUT/slotspell.inf"
+printf '[{"method":"add","params":{"type":"gaussianblur","id":"blur"}},{"method":"connect","params":{"src":"shp","dst":"blur","dst_slot":"0"}},{"method":"connect","params":{"src":"blur","dst":"out"}}]' > "$OUT/slotspell.json"
+r=$("$BIN" --edit "$OUT/slotspell.inf" "$OUT/slotspell.json" "$OUT/slotspell_out.inf"); rc=$?
+[ "$rc" = 0 ] && python3 - "$OUT/slotspell_out.inf" <<'PY'
+import sys
+idx, cur, cables = {}, None, set()
+for line in open(sys.argv[1]):
+    w = line.split()
+    if w[:1] == ["node"]: cur = w[1]
+    elif w[:1] == ["id"] and cur: idx[w[1]] = cur
+    elif w[:1] == ["cable"]: cables.add((w[1], w[2], w[3]))
+sys.exit(0 if {(idx["blur"], "0", idx["shp"]), (idx["out"], "0", idx["blur"])} <= cables else 1)
+PY
+check "edit: dst_slot \"0\" and a slot-less connect both wire slot 0" $?
+grep -q '^  id shp$' "$OUT/slotspell_out.inf" && grep -q '^  id blur$' "$OUT/slotspell_out.inf"; check "edit: the saved patch keeps loaded and added node ids" $?
 # Wrong-typed JSON from an agent is an E_EDIT refusal, never an abort (tools/ai-engine/edit_fuzz.py found 7 of 120 random cases aborting).
 for bad in '[[]]' '[{"method":"disconnect","params":2147483648}]' '[{"method":"add","params":{"type":7,"id":"inf"}}]' '[{"method":7}]' '[{"method":"set","params":{"node":"x","key":3,"value":{}}}]'; do
    printf '%s' "$bad" > "$OUT/editwrongtype.json"

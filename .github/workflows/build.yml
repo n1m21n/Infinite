@@ -677,6 +677,7 @@ jobs:
         if: matrix.compiler == 'clang'
         env:
           INFINITE_BIN: build-linux/Infinite
+          INFINITE_ORACLE_TIMEOUT_SCALE: "4"  # llvmpipe renders a 3D Field Modifier in ~30 s; a timeout there is not a wrong answer
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends python3-pil python3-numpy
