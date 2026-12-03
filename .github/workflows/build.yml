@@ -850,29 +850,33 @@ jobs:
 
       - name: Headless self-tests under RTSan
         run: |
-          # headless-tests.sh keeps a test's output only when it fails, and halt_on_error=false never
-          # fails one, so each process writes its reports to its own file through log_path instead.
+          # RTSan prints its reports on stderr (log_path does not reach them). headless-tests.sh keeps a
+          # test's output only when it fails and halt_on_error=false never fails one, so every run goes
+          # through a wrapper that copies the binary's stderr into rtsan-logs/<pid>.err. The wrapper
+          # sits next to the binary so paths the tests derive from it stay the same.
           mkdir -p rtsan-logs
-          export RTSAN_OPTIONS="halt_on_error=false:print_stats_on_exit=true:log_path=$PWD/rtsan-logs/rtsan"
+          export RTSAN_OPTIONS="halt_on_error=false:print_stats_on_exit=true"
+          export RTSAN_ERR_DIR="$PWD/rtsan-logs"
+          printf '%s\n' '#!/bin/bash' \
+            'exec "$(dirname "$0")/Infinite" "$@" 2> >(tee -a "$RTSAN_ERR_DIR/$$.err" >&2)' > build-rtsan/Infinite-rtsan
+          chmod +x build-rtsan/Infinite-rtsan
           echo "instrumented entry points in the binary: $(nm -C build-rtsan/Infinite | grep -c '__rtsan_realtime_enter')"
-          ./.github/scripts/headless-tests.sh build-rtsan/Infinite > selftests.log 2>&1 || true
+          ./.github/scripts/headless-tests.sh build-rtsan/Infinite-rtsan > selftests.log 2>&1 || true
           # The self-tests mostly call DSP kernels directly, so also render every shipped patch that
           # reaches an Audio Out through the engine: --audio-summary runs AudioEngine::ProcessOffline.
           sudo apt-get install -y -qq xvfb > /dev/null
           for p in $(grep -l "Audio Out" $(find assets -name '*.inf')); do
             echo "== render $p"
-            xvfb-run -a -s "-screen 0 1280x720x24" build-rtsan/Infinite --audio-summary "$p" /tmp/rtsan-render.json \
-              --duration 4 --timeout 120 2>&1 | tail -1 | cut -c1-160 || true
+            xvfb-run -a -s "-screen 0 1280x720x24" build-rtsan/Infinite-rtsan --audio-summary "$p" /tmp/rtsan-render.json \
+              --duration 4 --timeout 120 2>/dev/null | tail -1 | cut -c1-160 || true
           done >> selftests.log
-          echo "processes that wrote an RTSan log: $(ls rtsan-logs | wc -l)"
-          cat selftests.log rtsan-logs/* > rtsan.log 2>/dev/null || true
+          echo "processes that wrote stderr: $(ls rtsan-logs | wc -l)"
+          cat rtsan-logs/* > rtsan.log 2>/dev/null || true
           python3 tools/bughunt/rtsan_summary.py rtsan.log | tee rtsan-summary.txt
-          # Positive control: the same header and options must report a malloc in the scope. The app
-          # exits with _Exit, so it writes no exit stats; only reports prove the pipe works.
+          # Positive control: the same header and options must report a malloc in the scope, or a clean
+          # result from the app means nothing.
           clang++-20 -std=c++17 -fsanitize=realtime -Isrc/audio tools/bughunt/rtsan/control.cpp -o rtsan-control
-          mkdir -p rtsan-control-logs
-          RTSAN_OPTIONS="halt_on_error=false:log_path=$PWD/rtsan-control-logs/rtsan" ./rtsan-control
-          cat rtsan-control-logs/* > rtsan-control.log 2>/dev/null || true
+          RTSAN_OPTIONS="halt_on_error=false" ./rtsan-control 2> rtsan-control.log || true
           python3 tools/bughunt/rtsan_summary.py rtsan-control.log | tee -a rtsan-summary.txt
           python3 tools/bughunt/rtsan_summary.py rtsan-control.log | grep -q "RTSan reports: [1-9]" || \
             { echo "::error::RTSan control produced no report: the job cannot see violations"; exit 1; }
