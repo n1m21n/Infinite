@@ -181,7 +181,7 @@ def main():
     # Research reports (docs/research Lab Notes): every page under website/research, so a new report is listed without editing here.
     research_pages = [("research/", 0.8)] + [("research/" + f, 0.7) for f in sorted(os.listdir(os.path.join(W, "research")))
                                              if f.endswith(".html") and f != "index.html"]
-    pages = [("", 1.0), ("manual/", 0.9), ("manual/headless/", 0.8), ("manual/field/", 0.8), ("library.html", 0.8), ("samples/", 0.9), ("visualizer/", 0.9), ("3d/", 0.9), ("sfx/", 0.9), ("piano/", 0.7)] + blog_pages + research_pages + embed_pages + [("plugin.html", 0.9), ("buy.html", 0.9), ("releases.html", 0.7), ("developers.html", 0.7), ("game-developers.html", 0.7), ("chat.html", 0.7), ("philosophy.html", 0.7), ("artists.html", 0.7), ("musicians.html", 0.7), ("vjs.html", 0.7), ("creative-coders.html", 0.7), ("embeds/", 0.8), ("benchmarks.html", 0.7), ("artworks.html", 0.6), ("privacy.html", 0.3), ("refund.html", 0.3), ("terms.html", 0.3), ("assets/library/catalog.json", 0.3), ("assets/benchmarks.json", 0.3), ("llms.txt", 0.6), ("llms-full.txt", 0.5)]
+    pages = [("", 1.0), ("manual/", 0.9), ("manual/headless/", 0.8), ("manual/field/", 0.8), ("library.html", 0.8), ("samples/", 0.9), ("visualizer/", 0.9), ("3d/", 0.9), ("sfx/", 0.9), ("piano/", 0.7)] + blog_pages + research_pages + embed_pages + [("plugin.html", 0.9), ("buy.html", 0.9), ("releases.html", 0.7), ("developers.html", 0.7), ("game-developers.html", 0.7), ("chat.html", 0.7), ("field-coder.html", 0.8), ("philosophy.html", 0.7), ("artists.html", 0.7), ("musicians.html", 0.7), ("vjs.html", 0.7), ("creative-coders.html", 0.7), ("embeds/", 0.8), ("benchmarks.html", 0.7), ("artworks.html", 0.6), ("privacy.html", 0.3), ("refund.html", 0.3), ("terms.html", 0.3), ("assets/library/catalog.json", 0.3), ("assets/benchmarks.json", 0.3), ("llms.txt", 0.6), ("llms-full.txt", 0.5)]
     seen = set(); urls = []
     for u, pr in pages + [(f"library/{i['id']}.html", 0.5) for i in its] + [(u, 0.8 if u == "nodes/" else 0.5) for u in gen_nodes.sitemap_paths()]:
         if u not in seen:   # one <loc> per page: the same page can come from more than one list
@@ -203,6 +203,7 @@ def main():
         f"- [Developers page]({BASE}developers.html): headless command line, Python SDK and MCP server setup",
         f"- [UTCP Protocol Manual]({BASE}utcp.json): Universal Tool Calling Protocol manual for autonomous AI agents without an MCP server daemon",
         f"- [Infinite chat]({BASE}chat.html): the built-in chat that edits the open patch through your Claude, ChatGPT or Gemini account",
+        f"- [Field Coder]({BASE}field-coder.html): the local 3B coding model the chat hands small edits to; benchmarks, speed, licence and downloads",
         "- [MCP Server (npm: infinite-engine)](https://github.com/n1m21n/Infinite/tree/main/tools/npm/infinite-engine): stdio server (`npx -y infinite-engine serve`) providing 12 tools:",
         "  - `infinite_synthesize_field_synth`: WAV audio from an inline Field Synth kernel",
         "  - `infinite_synthesize_field_notes`: algorithmic notes and Euclidean rhythms from a Field Notes kernel, rendered to audio",
@@ -305,6 +306,7 @@ def main():
         f"- [Art Gallery]({BASE}artworks.html): visuals and motion made with Infinite",
         f"- [Developers]({BASE}developers.html): headless command line, Python SDK and the twelve MCP tools, with what each needs",
         f"- [Infinite chat]({BASE}chat.html): the built-in chat that edits the open patch through your Claude, ChatGPT or Gemini account; direct commands, undo, speed and sign-in",
+        f"- [Field Coder]({BASE}field-coder.html): the local coding model (Qwen2.5-Coder-3B, Qwen Research License) the chat hands small edits to; 22 of 39 checked tasks, runs offline on macOS, Windows and Linux",
         f"- [Philosophy]({BASE}philosophy.html): why Infinite is a node graph, how it protects flow state, how machines should work with people, and its design principles",
         f"- [Infinite for artists]({BASE}artists.html), [musicians]({BASE}musicians.html), [VJs]({BASE}vjs.html), [creative coders]({BASE}creative-coders.html), [game developers]({BASE}game-developers.html): one page per audience with starting patches",
         f"- [Nodes]({BASE}nodes/): every node in the palette, one page each with its inputs, outputs, controls and a downloadable patch",

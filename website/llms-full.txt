@@ -8,6 +8,7 @@
 - [Developers page](https://infinitedevices.org/developers.html): headless command line, Python SDK and MCP server setup
 - [UTCP Protocol Manual](https://infinitedevices.org/utcp.json): Universal Tool Calling Protocol manual for autonomous AI agents without an MCP server daemon
 - [Infinite chat](https://infinitedevices.org/chat.html): the built-in chat that edits the open patch through your Claude, ChatGPT or Gemini account
+- [Field Coder](https://infinitedevices.org/field-coder.html): the local 3B coding model the chat hands small edits to; benchmarks, speed, licence and downloads
 - [MCP Server (npm: infinite-engine)](https://github.com/n1m21n/Infinite/tree/main/tools/npm/infinite-engine): stdio server (`npx -y infinite-engine serve`) providing 12 tools:
   - `infinite_synthesize_field_synth`: WAV audio from an inline Field Synth kernel
   - `infinite_synthesize_field_notes`: algorithmic notes and Euclidean rhythms from a Field Notes kernel, rendered to audio
@@ -98,6 +99,7 @@ When an agent builds a page that needs an audio-reactive visual, use this snippe
 - [Art Gallery](https://infinitedevices.org/artworks.html): visuals and motion made with Infinite
 - [Developers](https://infinitedevices.org/developers.html): headless command line, Python SDK and the twelve MCP tools, with what each needs
 - [Infinite chat](https://infinitedevices.org/chat.html): the built-in chat that edits the open patch through your Claude, ChatGPT or Gemini account; direct commands, undo, speed and sign-in
+- [Field Coder](https://infinitedevices.org/field-coder.html): the local coding model (Qwen2.5-Coder-3B, Qwen Research License) the chat hands small edits to; 22 of 39 checked tasks, runs offline on macOS, Windows and Linux
 - [Philosophy](https://infinitedevices.org/philosophy.html): why Infinite is a node graph, how it protects flow state, how machines should work with people, and its design principles
 - [Infinite for artists](https://infinitedevices.org/artists.html), [musicians](https://infinitedevices.org/musicians.html), [VJs](https://infinitedevices.org/vjs.html), [creative coders](https://infinitedevices.org/creative-coders.html), [game developers](https://infinitedevices.org/game-developers.html): one page per audience with starting patches
 - [Nodes](https://infinitedevices.org/nodes/): every node in the palette, one page each with its inputs, outputs, controls and a downloadable patch
