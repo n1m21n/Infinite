@@ -5,7 +5,7 @@ status: "validated"
 owner: "namansoni"
 date: "2026-12-03"
 prior_art: "docs/prior-art/2026-12-03-natural-pitch.md"
-commit_sha: "2cd746ae"
+commit_sha: "be767fc5e248f6536fa33d93e01f369d1ed300b5"
 ---
 
 # Natural vocal pitch correction
