@@ -30,6 +30,7 @@ namespace Extensions
       uint64_t size = 0;      // download size in bytes, 0 = unknown
       std::string url;        // for this platform
       std::string sha256;     // lowercase hex, for this platform
+      std::vector<std::string> requiredIds; // pack ids installed first (catalog "requires")
    };
 
    // "macos", "windows-x64", "windows-arm64", "linux-x64" for this build.
@@ -58,6 +59,9 @@ namespace Extensions
    // Replacing an installed pack keeps the old one if anything fails.
    bool InstallZip(const std::string& zipBytes, const std::string& expectedSha256,
                    const std::string& expectId, std::string& outId, std::string& err);
+   // Same, streaming from a zip on disk (no copy in memory; packs can be ~2 GB).
+   bool InstallZipFile(const std::string& path, const std::string& expectedSha256,
+                       const std::string& expectId, std::string& outId, std::string& err);
    bool Remove(const std::string& id);
 
    // ---- async, UI-facing ---------------------------------------------------

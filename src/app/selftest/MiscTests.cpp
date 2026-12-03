@@ -4909,6 +4909,15 @@ int RunExtensionsTest()
       check(!Extensions::ParseManifest("{\"schema\":2,\"packs\":[]}", "macos", packs, err), "catalog rejects unknown schema");
       check(!Extensions::ParseManifest("not json", "macos", packs, err), "catalog rejects garbage");
    }
+   {
+      std::vector<Extensions::Pack> packs;
+      std::string err;
+      const std::string sha(64, 'b');
+      const std::string req = "{\"schema\":1,\"packs\":[{\"id\":\"field-coder\",\"version\":\"1\",\"requires\":[\"field-coder-model\",\"bad id\",\"field-coder\"],"
+         "\"files\":{\"macos\":{\"url\":\"https://x/y.zip\",\"sha256\":\"" + sha + "\"}}}]}";
+      check(Extensions::ParseManifest(req, "macos", packs, err) && packs.size() == 1 && packs[0].requiredIds.size() == 1 &&
+            packs[0].requiredIds[0] == "field-coder-model", "catalog requires keeps valid ids, drops bad ids and itself");
+   }
 
    const std::string zip1 = makeZip({ { "pack.json", "{\"id\":\"demo\",\"version\":\"1\"}" }, { "models/a.bin", "hello" } });
    std::string id, err;
@@ -4934,6 +4943,40 @@ int RunExtensionsTest()
    check(!Extensions::InstallZip(makeZip({ { "a.txt", "x" } }), "", "", id, err), "zip without pack.json is rejected");
    check(!Extensions::InstallZip("garbage", "", "", id, err), "non-zip is rejected");
    check(Extensions::InstalledVersion("demo") == "2", "failed installs leave the installed pack alone");
+
+   // From a file on disk (the Settings download path), with an executable entry: its mode comes back on POSIX.
+   {
+      std::string zf = makeZip({ { "pack.json", "{\"id\":\"demo-file\",\"version\":\"3\"}" }, { "bin/tool", "#!/bin/sh\n" } });
+      // miniz writes no unix mode, so set bin/tool's external attributes (central directory, offset 38) to 0100755.
+      for (size_t i = 0; i + 46 < zf.size(); ++i)
+         if (zf.compare(i, 4, "PK\x01\x02") == 0)
+         {
+            const size_t nameLen = (uint8_t)zf[i + 28] | ((size_t)(uint8_t)zf[i + 29] << 8);
+            if (zf.compare(i + 46, nameLen, "bin/tool") == 0 && nameLen == 8)
+            {
+               const uint32_t attr = 0100755u << 16;
+               for (int b = 0; b < 4; ++b)
+                  zf[i + 38 + b] = (char)((attr >> (8 * b)) & 0xff);
+            }
+         }
+      const std::string zpath = root + "/demo-file.zip";
+      {
+         std::ofstream o(AppPaths::FsPath(zpath), std::ios::binary);
+         o.write(zf.data(), (std::streamsize)zf.size());
+      }
+      check(!Extensions::InstallZipFile(zpath, std::string(64, '0'), "demo-file", id, err), "file install: wrong checksum is rejected");
+      check(Extensions::InstallZipFile(zpath, Extensions::Sha256Hex(zf.data(), zf.size()), "demo-file", id, err) &&
+            id == "demo-file" && Extensions::InstalledVersion("demo-file") == "3", "file install with streamed checksum");
+#ifndef _WIN32
+      std::error_code pec;
+      const auto perms = std::filesystem::status(AppPaths::FsPath(Extensions::PackDir("demo-file") + "/bin/tool"), pec).permissions();
+      check(!pec && (perms & std::filesystem::perms::owner_exec) != std::filesystem::perms::none, "file install keeps the exec bit");
+#endif
+      check(!Extensions::InstallZipFile(root + "/missing.zip", "", "", id, err), "file install: missing file is rejected");
+      std::error_code rec;
+      std::filesystem::remove(AppPaths::FsPath(zpath), rec);
+      check(Extensions::Remove("demo-file"), "file install removed");
+   }
 
    check(Extensions::Remove("demo") && Extensions::PackDir("demo").empty(), "remove");
    check(!Extensions::Remove("../x"), "remove refuses a bad id");

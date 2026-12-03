@@ -85,6 +85,7 @@ def main() -> int:
         eng.switch_model(adapter_path=None)
         eng.generate_raw([{"role": "user", "content": "u"}])
         check("no adapter -> all loras off", all(x["scale"] == 0.0 for x in SEEN[-1]["lora"]))
+        check("default budget 4000 without budget_ms", eng.default_budget_ms == 4000.0)
         check("FieldCoderEngine methods delegate", callable(eng.route_for_task) and callable(eng.generate_verified))
         srv.shutdown()
 

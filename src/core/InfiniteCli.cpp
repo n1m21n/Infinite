@@ -2,6 +2,7 @@
 
 #include "AISkillContent.h"
 #include "AgentDocs.h"
+#include "Extensions.h"
 #include "core/chat/FileFinder.h"
 #include "core/chat/NodeFinder.h"
 #include "core/NodeFactory.h"
@@ -152,11 +153,10 @@ namespace
       return exe;
    }
 
-   // Runs this binary with `args`. capture false lets its output through.
-   Run RunSelf(const Args& args, bool capture)
+   // Runs `exe` with `args`. capture false lets its output through.
+   Run RunProgram(const std::string& exe, const Args& args, bool capture)
    {
       Run result;
-      const std::string exe = SelfPath();
       fflush(stdout);
 #if defined(_WIN32)
       std::string line = "\"" + exe + "\"";
@@ -217,6 +217,12 @@ namespace
       result.code = WIFEXITED(status) ? WEXITSTATUS(status) : kExitFail;
 #endif
       return result;
+   }
+
+   // Runs this binary with `args`. capture false lets its output through.
+   Run RunSelf(const Args& args, bool capture)
+   {
+      return RunProgram(SelfPath(), args, capture);
    }
 
    int PassThrough(const Args& args)
@@ -694,28 +700,60 @@ namespace
 
    // ---- Field Coder task cards (docs/plans/field-coder Block 3) ----------------------------------
 
-   // The local executor's launcher: INFINITE_FIELD_CODER, else `field-coder` on PATH, else the
-   // tools/field-coder/field-coder of a source tree this binary was built in. Empty when none exists.
-   std::string FieldCoderPath()
+   void SetEnvVar(const char* name, const std::string& value)
+   {
+#if defined(_WIN32)
+      _putenv_s(name, value.c_str());
+#else
+      setenv(name, value.c_str(), 1);
+#endif
+   }
+
+   // How to start the local executor, as a command line. In order: INFINITE_FIELD_CODER; the Field Coder
+   // extension pack (Settings > Extensions: its own Python and llama-server, runtime.json says where); then,
+   // for development, `field-coder` on PATH or the tools/field-coder/field-coder of the source tree this binary
+   // was built in. Empty when none exists. A pack run also gets FIELD_CODER_HOME and INFINITE_BIN.
+   std::vector<std::string> FieldCoderCommand()
    {
       std::error_code ec;
       if (const char* env = getenv("INFINITE_FIELD_CODER"); env != nullptr && *env != 0)
-         return std::filesystem::exists(AppPaths::FsPath(env), ec) ? std::string(env) : std::string();
+         return std::filesystem::exists(AppPaths::FsPath(env), ec) ? std::vector<std::string> { env } : std::vector<std::string>();
+      if (const std::string pack = Extensions::PackDir("field-coder"); !pack.empty())
+      {
+         std::ifstream in(AppPaths::FsPath(pack + "/runtime.json"), std::ios::binary);
+         std::stringstream text;
+         text << in.rdbuf();
+         const json runtime = json::parse(text.str(), nullptr, false);
+         if (runtime.is_object())
+         {
+            const std::string python = pack + "/" + runtime.value("python", std::string());
+            const std::string entry = pack + "/" + runtime.value("entry", std::string());
+            if (std::filesystem::is_regular_file(AppPaths::FsPath(python), ec) &&
+                std::filesystem::is_regular_file(AppPaths::FsPath(entry), ec))
+            {
+               SetEnvVar("FIELD_CODER_HOME", pack);
+               SetEnvVar("INFINITE_BIN", SelfPath());
+               return { python, "-I", entry }; // -I: the user's PYTHONHOME/PYTHONPATH must not reach the pack's Python
+            }
+         }
+      }
+#if !defined(_WIN32)
       if (const char* path = getenv("PATH"))
       {
          std::stringstream dirs(path);
          std::string dir;
          while (std::getline(dirs, dir, ':'))
             if (!dir.empty() && std::filesystem::exists(AppPaths::FsPath(dir + "/field-coder"), ec))
-               return dir + "/field-coder";
+               return { dir + "/field-coder" };
       }
       for (std::filesystem::path at = AppPaths::FsPath(SelfPath()).parent_path(); !at.empty() && at != at.root_path(); at = at.parent_path())
       {
          const std::filesystem::path launcher = at / "tools" / "field-coder" / "field-coder";
          if (std::filesystem::exists(launcher, ec))
-            return launcher.u8string();
+            return { launcher.u8string() };
       }
-      return std::string();
+#endif
+      return {};
    }
 
    // A typed hand-back from this side of the card call, in the shape field-coder prints.
@@ -774,45 +812,19 @@ namespace
       if (apply && index < 0)
          Fail("--apply needs target.node, the node to put the code in", kExitUsage);
 
-      const std::string launcher = FieldCoderPath();
-      if (launcher.empty())
+      std::vector<std::string> command = FieldCoderCommand();
+      if (command.empty())
       {
-         Print(CardHandback("E_UNAVAILABLE", "Field Coder is not installed here; set INFINITE_FIELD_CODER or put field-coder on PATH"));
+         Print(CardHandback("E_UNAVAILABLE", "Field Coder is not installed; add it in Settings > Extensions"));
          return 4;
       }
-#if defined(_WIN32)
-      Print(CardHandback("E_UNAVAILABLE", "the local model runs on Apple Silicon only"));
-      return 4;
-#else
       const std::string cardFile = TempPath("card.json");
       WriteFile(cardFile, card.dump());
-      Run run;
-      {
-         int fds[2] = { -1, -1 };
-         if (pipe(fds) != 0)
-            Fail("cannot open a pipe");
-         fflush(stdout);
-         const pid_t child = fork();
-         if (child < 0)
-            Fail("cannot start " + launcher);
-         if (child == 0)
-         {
-            dup2(fds[1], 1);
-            close(fds[0]);
-            close(fds[1]);
-            execl(launcher.c_str(), launcher.c_str(), "card", cardFile.c_str(), (char*)nullptr);
-            _exit(127);
-         }
-         close(fds[1]);
-         char chunk[4096];
-         ssize_t got;
-         while ((got = read(fds[0], chunk, sizeof chunk)) > 0)
-            run.out.append(chunk, (size_t)got);
-         close(fds[0]);
-         int status = 0;
-         waitpid(child, &status, 0);
-         run.code = WIFEXITED(status) ? WEXITSTATUS(status) : kExitFail;
-      }
+      const std::string exe = command[0];
+      Args launchArgs(command.begin() + 1, command.end());
+      launchArgs.push_back("card");
+      launchArgs.push_back(cardFile);
+      const Run run = RunProgram(exe, launchArgs, true);
       std::error_code ec;
       std::filesystem::remove(AppPaths::FsPath(cardFile), ec);
       json result = LastJson(run.out);
@@ -828,7 +840,6 @@ namespace
       }
       Print(result);
       return result.value("ok", false) ? 0 : (result.value("handback", std::string()) == "E_CARD" ? 2 : 4);
-#endif
    }
 
    int CodeVerb(Args args)

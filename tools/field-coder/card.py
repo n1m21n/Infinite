@@ -19,7 +19,7 @@ Result: {"ok": true, "kind", "output", "checks", "ms", "model", "adapter"}      
 
 Hand-back codes:
   E_CARD         the card is malformed (fix the card, do not retry as is)
-  E_UNAVAILABLE  no local model on this machine (MLX missing, not Apple Silicon)
+  E_UNAVAILABLE  no local model on this machine (no Field Coder pack and no MLX)
   E_COMPILE      nothing it wrote compiled or validated
   E_ACCEPT       it compiled but failed the card's own checks
   E_BUDGET       it compiled, but the time budget ran out before an edit passed
@@ -205,7 +205,6 @@ def run_card(card: Any, engine: Any = None, bin_path: Optional[str] = None) -> D
         return handback("E_CARD", "; ".join(problems), ms=ms())
 
     kind = card["kind"]
-    budget = float(card.get("budget_ms", DEFAULT_BUDGET_MS))
     try:
         from engine import make_engine, resolve_best_adapter, DEFAULT_CODER_MODEL  # noqa: PLC0415
         if engine is None:
@@ -214,6 +213,8 @@ def run_card(card: Any, engine: Any = None, bin_path: Optional[str] = None) -> D
             engine.ensure_ready()
     except Exception as exc:  # MLX missing and no pack, model files missing, the server would not start
         return handback("E_UNAVAILABLE", f"no local model here: {exc}", ms=ms())
+    # A pack running on the CPU (Windows, Linux) sets a longer default in runtime.json than Metal or MLX.
+    budget = float(card.get("budget_ms", getattr(engine, "default_budget_ms", DEFAULT_BUDGET_MS)))
 
     prompt, context, start_patch = card_prompt(card)
     preds, want_render, want_audio = loop_checks(kind, card.get("accept") or {})

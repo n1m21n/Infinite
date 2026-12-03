@@ -1,5 +1,7 @@
 #include "ChatGuide.h"
 
+#include "core/Extensions.h"
+
 #include <algorithm>
 #include <cctype>
 
@@ -137,6 +139,18 @@ namespace chat
              "[Explain this patch](say:/explain) [All commands](say:/help)";
    }
 
+   // Only when the Field Coder extension is installed (Settings > Extensions): the local model takes small code edits.
+   static std::string FieldCoderBrief()
+   {
+      if (Extensions::PackDir("field-coder").empty())
+         return std::string();
+      return "- Field Coder, a small local model, is installed. Hand it a small edit to the code of one node "
+             "(Field Pixel, Field Synth, Field Effect, Field Notes, Field Primitive, Field Modifier, Sketch, Sketch 3D, Shadertoy, Formula, Equation): "
+             "pipe a card to `infinite code card - --apply`, e.g. {\"target\":{\"node\":\"3\"},\"intent\":\"make it bluer and slower\"}. "
+             "Exit 0: the edit passed its checks and is in the node. Exit 4: it handed the card back; make the edit yourself. "
+             "Exit 2: fix the card. Write bigger changes, new patches and anything across several nodes yourself.\n";
+   }
+
    std::string Briefing()
    {
       return std::string("You are working inside Infinite (") + kSite + ", " + kRepo + "), a free open-source workstation for visuals, music and code. "
@@ -156,6 +170,7 @@ namespace chat
              "- Reply in short plain sentences. Name nodes as @title#index, controls as @title#index.key, a change as old → new. "
              "Put a file you made on its own line as an absolute path. Offer a button as [label](add:Type), [label](set:@title#i.key=value), "
              "[label](go:@title#i), [label](undo:now), [label](open:panel), [label](open:settings/midi) (any place in `infinite docs panels`), [label](reveal:/path/file.wav) or [label](web:https://...).\n"
-             "- When asked about shortcuts, the website, the repository, or code languages, point to the matching command or page above.\n\n";
+             "- When asked about shortcuts, the website, the repository, or code languages, point to the matching command or page above.\n" +
+             FieldCoderBrief() + "\n";
    }
 }

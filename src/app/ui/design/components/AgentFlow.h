@@ -33,6 +33,7 @@ namespace AgentFlow
       double elapsed = 0.0;  // seconds, while working
       int steps = 0;
       int edits = 0;
+      bool delegate = false; // works only through another agent (Field Coder): shown, never @mentioned
    };
 
    struct Summary
@@ -141,10 +142,15 @@ namespace AgentFlow
          if (x + w > right)
             break;
          ImGui::SetCursorScreenPos(ImVec2(x, y));
-         if (ChipButton::Draw((a.name + "##flowchip_" + a.id).c_str(), a.working, tok::control_h, w, !a.working))
+         if (ChipButton::Draw((a.name + "##flowchip_" + a.id).c_str(), a.working, tok::control_h, w, !a.working) && !a.delegate)
             act.mention = i;
          if (ImGui::IsItemHovered())
-            Tip::Show(I18n::T("Talk to @%s"), a.id.c_str());
+         {
+            if (a.delegate)
+               Tip::Show("%s", I18n::T("Edits the chat hands to the local model"));
+            else
+               Tip::Show(I18n::T("Talk to @%s"), a.id.c_str());
+         }
          x += w + tok::space_1;
       }
       ImGui::SetCursorScreenPos(ImVec2(o.x, o.y + h));
@@ -306,10 +312,15 @@ namespace AgentFlow
          }
          Line(dl, mn.x + pad, metaRight, y + cardH - pad - (tok::control_h + ImGui::GetFontSize()) * 0.5f,
               a.edits > 0 ? tok::TextTint(tok::alpha_text_soft) : Dim(), meta);
-         if (clicked)
+         if (clicked && !a.delegate)
             act.mention = i;
          if (hovered)
-            Tip::Show(I18n::T("Talk to @%s"), a.id.c_str());
+         {
+            if (a.delegate)
+               Tip::Show("%s", I18n::T("Edits the chat hands to the local model"));
+            else
+               Tip::Show(I18n::T("Talk to @%s"), a.id.c_str());
+         }
          PinDot::Cable(dl, ImVec2(agentX, y + cardH * 0.5f), false, isLight, true);
          if (showPatch)
             PinDot::Cable(dl, ImVec2(agentX + agentW, y + cardH * 0.5f), false, isLight, true);

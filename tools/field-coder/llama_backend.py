@@ -236,6 +236,7 @@ class LlamaEngine:
         self.model_id = str(manifest.get("model_id", "field-coder-3B"))
         self.adapter_path: Optional[str] = None
         self.mock = False
+        self.default_budget_ms = float(manifest.get("budget_ms", 4000))
         self._port: Optional[int] = None
         self._lock = threading.Lock()
         # route dir (as resolve_best_adapter returns it) -> LoRA index in the server's --lora order

@@ -151,6 +151,8 @@ def build_runtime(a: argparse.Namespace) -> int:
             "server": f"llama/llama-server{plat['exe']}",
             "model_pack": MODEL_PACK, "model": MODEL_FILE,
             "ctx": 8192, "gpu_layers": 99 if a.platform == "macos" else 0,
+            # A card's default time budget: Metal matches MLX's 4 s; a CPU needs longer for one edit plus a repair.
+            "budget_ms": 4000 if a.platform == "macos" else 30000,
             "loras": {route: f"loras/{name}" for route, name in loras.items()},
             "llama_cpp": LLAMA_TAG, "python_build": f"{PY_VERSION}+{PY_RELEASE}",
         }

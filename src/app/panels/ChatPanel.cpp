@@ -5392,6 +5392,25 @@ namespace app
                   a.line = FlowLine(e.text);
             }
          }
+         // Field Coder: the local model the chat hands small edits to (`infinite code card`). It gets its own
+         // card from the steps that called it, and is working while a live run's latest step is that call.
+         auto isCard = [](const std::string& l) { return l.find("code card") != std::string::npos; };
+         auto coder = [&]() -> AgentFlow::Agent&
+         {
+            AgentFlow::Agent& c = at("field-coder");
+            c.name = "Field Coder";
+            c.delegate = true;
+            return c;
+         };
+         for (const Entry& e : sThread.entries)
+            if (e.kind == Entry::Kind::Steps)
+               for (const std::string& l : e.lines)
+                  if (isCard(l))
+                  {
+                     AgentFlow::Agent& c = coder();
+                     c.steps += 1;
+                     c.line = FlowLine(l);
+                  }
          // The live runs on top: working, for how long, its latest step.
          const double now = ImGui::GetTime();
          for (int i = 0; i < (int)sRuns.size(); ++i)
@@ -5406,7 +5425,17 @@ namespace app
             a.elapsed = r.startAt > 0.0 ? std::max(0.0, now - r.startAt) : 0.0;
             runOf[(size_t)(&a - agents.data())] = i;
             if (r.steps >= 0 && r.steps < (int)sThread.entries.size() && !sThread.entries[(size_t)r.steps].lines.empty())
+            {
                a.line = FlowLine(sThread.entries[(size_t)r.steps].lines.back());
+               if (isCard(sThread.entries[(size_t)r.steps].lines.back()))
+               {
+                  const size_t ai = (size_t)(&a - agents.data());
+                  AgentFlow::Agent& c = coder(); // may grow `agents`: index, not reference, from here
+                  c.working = true;
+                  c.error = false;
+                  c.elapsed = agents[ai].elapsed;
+               }
+            }
             else if (!r.prompt.empty())
                a.line = FlowLine(r.prompt);
          }
