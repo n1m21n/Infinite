@@ -1,4 +1,4 @@
-# Publishes infinite-engine (npm) and infinite-daw (PyPI). Manual only: run it from the Actions tab.
+# Publishes infinite-engine (npm), its MCP registry entry, and infinite-daw (PyPI). Manual only: run it from the Actions tab.
 # One-time setup by the owner (never put tokens in chat or in the repo):
 #   npm:  repo secret NPM_TOKEN (an npm "automation" token for the account that will own infinite-engine)
 #   PyPI: add this repo and workflow as a trusted publisher at pypi.org (project infinite-daw), environment "pypi"
@@ -9,12 +9,12 @@ on:
       target:
         description: "What to publish"
         type: choice
-        options: [dry-run-both, npm, pypi, both]
+        options: [dry-run-both, npm, pypi, both, mcp-registry]
         default: dry-run-both
 
 jobs:
   npm:
-    if: inputs.target != 'pypi'
+    if: inputs.target != 'pypi' && inputs.target != 'mcp-registry'
     runs-on: ubuntu-latest
     permissions: { contents: read, id-token: write }
     defaults: { run: { working-directory: tools/npm/infinite-engine } }
@@ -29,7 +29,7 @@ jobs:
         env: { NODE_AUTH_TOKEN: "${{ secrets.NPM_TOKEN }}" }
 
   pypi-build:
-    if: inputs.target != 'npm'
+    if: inputs.target != 'npm' && inputs.target != 'mcp-registry'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -51,3 +51,21 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: dist, path: dist }
       - uses: pypa/gh-action-pypi-publish@release/v1
+
+  # The MCP registry entry (tools/npm/infinite-engine/server.json). Signs in with this workflow's GitHub
+  # identity, which owns the io.github.n1m21n namespace; the npm version it names must already be published.
+  mcp-registry:
+    if: inputs.target == 'mcp-registry'
+    runs-on: ubuntu-latest
+    permissions: { contents: read, id-token: write }
+    defaults: { run: { working-directory: tools/npm/infinite-engine } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          V=$(jq -r .version server.json)
+          [ "$(jq -r '.packages[0].version' server.json)" = "$V" ] || { echo "server.json versions differ"; exit 1; }
+          [ "$(npm view infinite-engine@$V mcpName)" = "$(jq -r .name server.json)" ] || { echo "infinite-engine@$V on npm lacks this mcpName"; exit 1; }
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
