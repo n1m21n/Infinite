@@ -25,6 +25,12 @@ if [ -n "${SANITIZE:-}" ]; then
   CMAKE_FLAGS+=(-DINFINITE_SANITIZE="$SANITIZE" -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_EXPORT_COMPILE_COMMANDS=ON)
 fi
 
+# TEST_HOOKS=1 compiles the Dear ImGui test engine hooks (UI audits such as MENUALIVETEST) into this optimised
+# build. CI test builds only: never ship one.
+if [ -n "${TEST_HOOKS:-}" ]; then
+  CMAKE_FLAGS+=(-DINFINITE_TEST_HOOKS=ON)
+fi
+
 # VULKAN=1 builds the engine's Vulkan backend (INFINITE_RHI=vulkan; lavapipe in this container).
 if [ -n "${VULKAN:-}" ]; then
   CMAKE_FLAGS+=(-DINFINITE_VULKAN=ON)

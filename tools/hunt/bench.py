@@ -6,9 +6,15 @@
   bench.py check               every frozen patch still applies to HEAD (HUNT rows; exit 1 if not)
   bench.py apply ID            re-introduce one bug in the working tree (CI, throwaway checkout)
   bench.py select [ID ...]     S3: does impact selection pick the expected test for that bug's diff?
-  bench.py matrix              JSON ids for a CI job matrix
-  bench.py verdict ID LOG [T]  S4: HUNT row from a CI log (ID 'control' + test T: the unpatched tree)
+  bench.py matrix              JSON ids for a CI job matrix (bugs, plus one control per build)
+  bench.py build ID            the build a job needs: plain or asan
+  bench.py ci ID [OUT]         CI: run the expected test(s) for a bug or control, write OUT/hunt.tsv (never fails)
   bench.py score DIR           S4 table from downloaded CI artifacts (a catch needs a passing control)
+
+An expect is TEST[:frames][@text]. With @text the verdict reads only the log lines that
+hold text: a catch is one of them saying FAIL or FLAG, and none of them means the check
+never ran. Without it the verdict is the test's exit code. A control is 'control' (plain
+build) or 'control-asan'; it runs every expect of its build's rows on the unpatched tree.
 
 Bugs go back into today's main, not built at their old commit: the benchmark measures
 today's test system. A patch is the reverse of the fix's production hunks (src/ minus
@@ -50,7 +56,7 @@ def rows():
         if ln.startswith("#") or not ln.strip():
             continue
         f = ln.rstrip("\n").split("\t")
-        r = dict(zip(["id", "sha", "files", "kind", "expect", "note"], f))
+        r = dict(zip(["id", "sha", "files", "kind", "expect", "build", "note"], f))
         r["hand"] = r["files"].startswith("hand:")
         spec = r["files"][5:] if r["hand"] else r["files"]
         r["files"] = prod_files(r["sha"]) if spec == "*" else spec.split(",")
@@ -63,6 +69,32 @@ def row(rid):
         if r["id"] == rid:
             return r
     raise SystemExit(f"no bench row {rid}")
+
+
+def test_of(spec):
+    """The driver test (or headless_smoke) an expect runs: TEST of TEST[:frames][@text]."""
+    return spec.split("@")[0].split(":")[0]
+
+
+def run_of(spec):
+    """What the driver is asked to run: TEST[:frames]."""
+    return spec.split("@")[0]
+
+
+def key_of(spec):
+    """A HUNT-safe name for an expect (no spaces)."""
+    t, _, text = spec.partition("@")
+    return test_of(t) + ("@" + re.sub(r"[^A-Za-z0-9]+", "-", text).strip("-") if text else "")
+
+
+def control_ids():
+    return ["control"] + (["control-asan"] if any(r["build"] == "asan" for r in rows()) else [])
+
+
+def build_of(rid):
+    if rid.startswith("control"):
+        return "asan" if rid == "control-asan" else "plain"
+    return row(rid)["build"]
 
 
 def patch_path(rid):
@@ -145,7 +177,7 @@ def cmd_select(ids):
         sel = select(files=r["files"])
         commit, _ = sel.budgeted("commit", 60, hot=hot_tests())
         push, later = sel.budgeted("push", 420, hot=hot_tests())
-        exp = r["expect"].split(":")[0]
+        exp = test_of(r["expect"])
         if exp == "headless_smoke":
             v = "CI push (scripts/headless_smoke.sh in Build on every push)"
         elif exp == "MENUALIVETEST":
@@ -167,48 +199,107 @@ def cmd_select(ids):
     return 0
 
 
-def cmd_verdict(rid, log, test=None):
-    """One HUNT row from a CI log. For a bug, PASS = the test caught it; for the control, PASS = the test passed."""
-    text = open(log, errors="replace").read() if os.path.exists(log) else ""
-    ex = re.search(r"^exit=(\d+)$", text, re.M)  # the CI step writes the test's exit code; grep only without one
-    failed = (ex.group(1) != "0") if ex else (bool(FAIL_MARK.search(text)) or "HANG:" in text)
-    if rid == "control":
-        print(f"HUNT lane=bench status={'FAIL' if failed else 'PASS'} sig=bench-control-{test} kind=invariant "
-              f"repro=- seed=0 secs=0 test={test}")
-        return 0
-    r = row(rid)
-    kind = "hang" if "HANG:" in text else r["kind"]
-    print(f"HUNT lane=bench status={'PASS' if failed else 'FAIL'} sig=bench-{rid}-{r['expect'].split(':')[0]} kind={kind} "
-          f"repro=tests/bench/{rid}.patch seed=0 secs=0 test={r['expect'].split(':')[0]}")
+def failed_in(text, spec):
+    """(ran, failed) for one expect read from a CI log."""
+    _, _, want = spec.partition("@")
+    if want:
+        lines = [ln for ln in text.splitlines() if want in ln]
+        return bool(lines), any(re.search(r"\bFAIL\b|\bFLAG\b", ln) for ln in lines)
+    ex = re.search(r"^exit=(\d+)$", text, re.M)  # the runner writes the test's exit code; grep only without one
+    return True, (ex.group(1) != "0") if ex else (bool(FAIL_MARK.search(text)) or "HANG:" in text)
+
+
+def verdict_row(rid, spec, text, secs):
+    """One HUNT row. For a bug, PASS = the test caught it; for a control, PASS = the check passed."""
+    ran, failed = failed_in(text, spec)
+    hang = "HANG:" in text
+    if rid.startswith("control"):
+        status = "PASS" if ran and not failed else "FAIL"
+        kind, repro = "invariant", "-"
+    else:
+        r = row(rid)
+        # A check that never ran is no catch, even if the run died first: the bug has to fail its own check.
+        caught = ran and failed
+        status = "PASS" if caught else "FAIL"
+        kind, repro = ("hang" if hang else r["kind"]), f"tests/bench/{rid}.patch"
+    return (f"HUNT lane=bench status={status} sig=bench-{rid}-{key_of(spec)} kind={kind} repro={repro} seed=0 "
+            f"secs={secs} who={rid} build={build_of(rid)} spec={key_of(spec)} ran={int(ran)}")
+
+
+def cmd_ci(rid, out="bench-out"):
+    """Run a job's expected tests (the build is already made) and write out/hunt.tsv. Exit 0: the score is the result."""
+    import time
+    os.makedirs(out, exist_ok=True)
+    build = build_of(rid)
+    specs = sorted({r["expect"] for r in rows() if r["build"] == build}) if rid.startswith("control") else [row(rid)["expect"]]
+    binp = "build-san/Infinite" if build == "asan" else "build-linux/Infinite"
+    env = dict(os.environ, BIN=binp)
+    if build == "asan":
+        env.setdefault("ASAN_OPTIONS", "detect_leaks=0:abort_on_error=0:halt_on_error=1")
+        env.setdefault("UBSAN_OPTIONS", "print_stacktrace=1:halt_on_error=1")
+    rows_out, done = [], {}
+    for spec in specs:
+        run = run_of(spec)
+        if run not in done:
+            t = test_of(spec)
+            cmd = (["xvfb-run", "-a", "scripts/headless_smoke.sh", binp] if t == "headless_smoke"
+                   else ["tools/linux/xvfb-harness.sh", "--tests", run])
+            limit = 3600 if t == "headless_smoke" else 1200
+            log = os.path.join(out, f"{rid}-{t}.log")
+            t0 = time.time()
+            with open(log, "w") as f:
+                try:
+                    rc = subprocess.run(cmd, cwd=ROOT, env=env, stdout=f, stderr=subprocess.STDOUT, timeout=limit).returncode
+                except subprocess.TimeoutExpired:
+                    rc = 124
+            secs = int(time.time() - t0)
+            # The driver keeps a test's own output in its log, not on stdout: a @text verdict needs it.
+            own = os.path.join(ROOT, os.environ.get("ARTIFACTS_DIR", "artifacts-linux"), "test-logs", f"infinite_test_{t}.log")
+            with open(log, "a") as f:
+                if os.path.exists(own):
+                    f.write(f"\n==> {own}\n" + open(own, errors="replace").read())
+                f.write(f"\nexit={rc}\n")
+                if rc == 124:
+                    f.write(f"HANG: no verdict in {limit} s\n")
+            done[run] = (open(log, errors="replace").read(), secs)
+        text, secs = done[run]
+        rows_out.append(verdict_row(rid, spec, text, secs))
+        print(rows_out[-1], flush=True)
+    with open(os.path.join(out, "hunt.tsv"), "a") as f:
+        f.write("\n".join(rows_out) + "\n")
     return 0
 
 
 def cmd_score(root):
-    """S4 table from the downloaded CI artifacts: a bug counts only if its test passed on the control."""
+    """S4 table from the downloaded CI artifacts: a bug counts only if its check passed on its build's control."""
     import glob
-    hunt = re.compile(r"^HUNT lane=bench status=(\w+) sig=bench-(\S+?)-(\S+) kind=(\S+).*test=(\S+)")
     control, bugs = {}, {}
     for f in glob.glob(os.path.join(root, "**", "hunt.tsv"), recursive=True):
         for ln in open(f):
-            m = hunt.match(ln.strip())
-            if not m:
+            if not ln.startswith("HUNT lane=bench "):
                 continue
-            status, who, _, kind, test = m.groups()
-            if who == "control":
-                control[test] = status == "PASS"
-            else:
-                bugs[who] = (status == "PASS", kind, test)
-    print("| bug | kind | test | control passes | caught |")
-    print("|---|---|---|---|---|")
+            kv = dict(p.split("=", 1) for p in ln.split()[1:] if "=" in p)
+            if kv.get("who", "").startswith("control"):
+                control[(kv["build"], kv["spec"])] = kv["status"] == "PASS"
+            elif "who" in kv:
+                bugs[kv["who"]] = (kv["status"] == "PASS", kv["kind"], kv.get("ran") == "1")
+    print("| bug | kind | build | check | control passes | caught |")
+    print("|---|---|---|---|---|---|")
     caught = 0
     for r in rows():
         got = bugs.get(r["id"])
-        test = r["expect"].split(":")[0]
-        ok_ctl = control.get(test)
+        spec = key_of(r["expect"])
+        ok_ctl = control.get((r["build"], spec))
         hit = bool(got and got[0] and ok_ctl)
         caught += hit
-        print(f"| {r['id']} | {got[1] if got else r['kind']} | {test} | {ok_ctl if ok_ctl is not None else 'no run'} | "
-              f"{'yes' if hit else 'no run' if not got else 'no (control fails)' if got[0] else 'NO'} |")
+        if not got:
+            state = "no run"
+        elif not got[0]:
+            state = "NO" if got[2] else "NO (check never ran)"
+        else:
+            state = "yes" if ok_ctl else "no (control fails)" if ok_ctl is False else "no (no control)"
+        print(f"| {r['id']} | {got[1] if got else r['kind']} | {r['build']} | {spec} | "
+              f"{'no run' if ok_ctl is None else 'yes' if ok_ctl else 'NO'} | {state} |")
     print(f"\n**S4: {caught} / {len(rows())} caught** (target 8)")
     return 0
 
@@ -224,8 +315,9 @@ def main(argv):
         "check": cmd_check,
         "apply": lambda: cmd_apply(rest[0]),
         "select": lambda: cmd_select(rest),
-        "matrix": lambda: print(json.dumps([r["id"] for r in rows()])) or 0,
-        "verdict": lambda: cmd_verdict(*rest[:3]),
+        "matrix": lambda: print(json.dumps(control_ids() + [r["id"] for r in rows()])) or 0,
+        "build": lambda: print(build_of(rest[0])) or 0,
+        "ci": lambda: cmd_ci(*rest[:2]),
         "score": lambda: cmd_score(rest[0] if rest else "rows"),
     }
     if c not in cmds:
