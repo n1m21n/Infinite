@@ -443,6 +443,25 @@ namespace GltfImport
          return nullptr;
       }
 
+      // An embedded (base64 data URI) buffer is allocated at its declared byteLength
+      // before a single character is decoded, so a file that claims more bytes than
+      // its text holds would allocate that much (fuzz: 2^63, or gigabytes on a
+      // small Mac) and then fail anyway. Every 4 base64 characters hold 3 bytes.
+      for (cgltf_size b = 0; b < data->buffers_count; b++)
+      {
+         const char* uri = data->buffers[b].uri;
+         if (!uri || std::strncmp(uri, "data:", 5) != 0)
+            continue;
+         const char* comma = std::strchr(uri, ',');
+         const size_t chars = comma ? std::strlen(comma + 1) : 0;
+         if (data->buffers[b].size > chars / 4 * 3 + 3)
+         {
+            cgltf_free(data);
+            outError = "glTF file is damaged (an embedded buffer is shorter than its stated length)";
+            return nullptr;
+         }
+      }
+
       result = cgltf_load_buffers(&options, data, path.c_str());
       if (result != cgltf_result_success)
       {
