@@ -26,6 +26,12 @@ import llama_backend as lb  # noqa: E402
 
 
 def main() -> int:
+    try:
+        import numpy  # noqa: F401  the picture checks (oracles.image_attrs) need both
+        from PIL import Image  # noqa: F401
+    except Exception as e:  # noqa: BLE001
+        print(f"FAIL picture checks cannot load: {e}")
+        return 1
     m = lb.runtime_manifest(HOME)
     if m is None:
         print("FAIL no runtime.json")

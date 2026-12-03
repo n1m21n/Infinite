@@ -22,6 +22,7 @@ import argparse
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tarfile
 import tempfile
@@ -38,11 +39,18 @@ MODEL_PACK = "field-coder-model"
 GH_LIMIT = 2 * 1024 ** 3                 # GitHub release asset limit
 
 PLATFORMS: Dict[str, Dict[str, str]] = {
-    "macos":         {"llama": "macos-arm64.tar.gz",  "py": "aarch64-apple-darwin",     "exe": ""},
-    "windows-x64":   {"llama": "win-cpu-x64.zip",     "py": "x86_64-pc-windows-msvc",   "exe": ".exe"},
-    "windows-arm64": {"llama": "win-cpu-arm64.zip",   "py": "aarch64-pc-windows-msvc",  "exe": ".exe"},
-    "linux-x64":     {"llama": "ubuntu-x64.tar.gz",   "py": "x86_64-unknown-linux-gnu", "exe": ""},
+    "macos":         {"llama": "macos-arm64.tar.gz",  "py": "aarch64-apple-darwin",     "exe": "",
+                      "wheel": "macosx_11_0_arm64"},
+    "windows-x64":   {"llama": "win-cpu-x64.zip",     "py": "x86_64-pc-windows-msvc",   "exe": ".exe",
+                      "wheel": "win_amd64"},
+    "windows-arm64": {"llama": "win-cpu-arm64.zip",   "py": "aarch64-pc-windows-msvc",  "exe": ".exe",
+                      "wheel": "win_arm64"},
+    "linux-x64":     {"llama": "ubuntu-x64.tar.gz",   "py": "x86_64-unknown-linux-gnu", "exe": "",
+                      "wheel": "manylinux_2_28_x86_64"},
 }
+# The checks that measure a rendered picture (oracles.image_attrs, verify_patch) need these; without them every
+# visual and 3D check sees "no picture to measure". Binary wheels for the pack's own platform and Python.
+WHEELS = ["numpy>=2.1,<3", "pillow>=11,<14"]
 
 # The card path and what it imports lazily. Training, notebooks and the bench stay in the repo.
 CODE = ["fc.py", "card.py", "engine.py", "llama_backend.py", "oracles.py", "context.py", "prompts.py",
@@ -119,6 +127,10 @@ def build_runtime(a: argparse.Namespace) -> int:
                      "lib/python3.12/tkinter", "Lib/tkinter", "lib/python3.12/ensurepip", "Lib/ensurepip"):
             shutil.rmtree(root / "python" / junk, ignore_errors=True)
         python = "python/python.exe" if plat["exe"] else "python/bin/python3"
+        site = root / "python" / ("Lib/site-packages" if plat["exe"] else "lib/python3.12/site-packages")
+        cmd = [sys.executable, "-m", "pip", "install", "--quiet", "--no-deps", "--only-binary=:all:",
+               "--python-version", "3.12", "--implementation", "cp", "--platform", plat["wheel"], "--target", str(site)]
+        subprocess.run(cmd + WHEELS, check=True)
         # llama.cpp: llama-server and the shared libraries next to it
         ll = fetch(f"https://github.com/ggml-org/llama.cpp/releases/download/{LLAMA_TAG}/"
                    f"llama-{LLAMA_TAG}-bin-{plat['llama']}", cache)
