@@ -479,6 +479,9 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Waveguide Bell Carillon Synth](https://infinitedevices.org/library/waveguide-bell-carillon-synth.html): Inharmonic cast-bronze carillon bell synthesizer using five stretched modal partials, mallet strike exciter, and slow thermal shimmer. (file: https://infinitedevices.org/assets/templates/waveguide-bell-carillon-synth.inf)
 - [Magnetic Tape Azimuth FX](https://infinitedevices.org/library/magnetic-tape-azimuth-fx.html): Reel-to-reel magnetic tape processor with capstan flutter, head-bump low-end resonance, oxide roll-off, and hysteresis saturation. (file: https://infinitedevices.org/assets/templates/magnetic-tape-azimuth-fx.inf)
 - [Shepard Barberpole Phaser FX](https://infinitedevices.org/library/shepard-barberpole-phaser-fx.html): Endless rising six-stage barberpole allpass phaser with crossfaded dual-phase sweep ramps, resonant feedback, and warm clipping. (file: https://infinitedevices.org/assets/templates/shepard-barberpole-phaser-fx.inf)
+- [Clavinet Electrostatic Pluck Synth](https://infinitedevices.org/library/clavinet-electrostatic-pluck-synth.html): Electrostatic clavinet synthesizer with asymmetric pulse-saw excitation, dual-stage wavefolder bite, damped body filter, and pickup saturation. (file: https://infinitedevices.org/assets/templates/clavinet-electrostatic-pluck-synth.inf)
+- [Hurdy-Gurdy Sympathetic Drone Synth](https://infinitedevices.org/library/hurdy-gurdy-sympathetic-drone-synth.html): Bowed-wheel hurdy-gurdy synthesizer with rosined saw chanterelle, sympathetic fifth bourdon, trompette bridge buzz, and spruce body formants. (file: https://infinitedevices.org/assets/templates/hurdy-gurdy-sympathetic-drone-synth.inf)
+- [BBD Triple Ensemble Chorus FX](https://infinitedevices.org/library/bbd-triple-ensemble-chorus-fx.html): Three-phase quadrature bucket-brigade ensemble chorus using cross-phased allpass dispersion stages, warm BBD rolloff, and soft saturation. (file: https://infinitedevices.org/assets/templates/bbd-triple-ensemble-chorus-fx.inf)
 
 ## Library: Community
 
@@ -789,6 +792,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Opus Sectile Travertine](https://infinitedevices.org/library/opus-sectile-travertine.html): Roman inlaid travertine, porphyry, and slate geometric marble tessellation with mineral veining, bevel seams, and warm specular sheen. (file: https://infinitedevices.org/assets/library/pixel/opus-sectile-travertine.field)
 - [Birefringent Calcite Lattice](https://infinitedevices.org/library/birefringent-calcite-lattice.html): Polarized optical crystallography showing dual-ray calcite birefringence, interference fringes, and stress-tensor rotation. (file: https://infinitedevices.org/assets/library/pixel/birefringent-calcite-lattice.field)
 - [Heliostat Parabolic Caustics](https://infinitedevices.org/library/heliostat-parabolic-caustics.html): Concentrating solar heliostat mirror array casting crisp parabolic caustic beams across obsidian, cobalt, and warm gold. (file: https://infinitedevices.org/assets/library/pixel/heliostat-parabolic-caustics.field)
+- [Soap Film Iridescent Shear](https://infinitedevices.org/library/soap-film-iridescent-shear.html): Thin-film optical interference fringes across a sheared soap membrane with Newton-ring dispersion and specular rim sheen. (file: https://infinitedevices.org/assets/library/pixel/soap-film-iridescent-shear.field)
+- [Apollonian Gasket Fold](https://infinitedevices.org/library/apollonian-gasket-fold.html): Recursive Apollonian circle-inversion gasket in burnished brass and obsidian slate with gilded orbit-trap filaments. (file: https://infinitedevices.org/assets/library/pixel/apollonian-gasket-fold.field)
 
 ## Library: Sketch
 
@@ -968,6 +973,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Anni Albers Warp Grid](https://infinitedevices.org/library/anni-albers-warp-grid.html): Bauhaus Jacquard loom weaving composition with interlocking indigo-slate and terracotta weft blocks, stepped twill diagonals, and taut warp threads. (file: https://infinitedevices.org/assets/library/sketch/anni-albers-warp-grid.js)
 - [Lissitzky Proun Axonometry](https://infinitedevices.org/library/lissitzky-proun-axonometry.html): Constructivist Proun axonometric study balancing a cantilevered vermilion beam, cerulean slab, carbon flywheel, and archival drafting marks. (file: https://infinitedevices.org/assets/library/sketch/lissitzky-proun-axonometry.js)
 - [Kirigami Radial Pleats](https://infinitedevices.org/library/kirigami-radial-pleats.html): Cut-and-folded radial kirigami paper relief with alternating sunlit ivory blades, slate shadow creases, and a deep terracotta core. (file: https://infinitedevices.org/assets/library/sketch/kirigami-radial-pleats.js)
+- [Shin-Hanga Bokashi Nocturne](https://infinitedevices.org/library/shin-hanga-bokashi-nocturne.html): Hasui Kawase woodblock nocturne with Prussian-indigo bokashi sky wash, layered pine silhouettes, drifting mist bands, and a warm amber moon. (file: https://infinitedevices.org/assets/library/sketch/shin-hanga-bokashi-nocturne.js)
+- [Astrolabe Tympan Engraving](https://infinitedevices.org/library/astrolabe-tympan-engraving.html): Engraved brass planispheric astrolabe tympan with stereographic almucantar arcs, eccentric ecliptic rete, and copperplate calibration ticks. (file: https://infinitedevices.org/assets/library/sketch/astrolabe-tympan-engraving.js)
 
 ## Library: Sketch 3D
 
@@ -1140,6 +1147,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Penrose Rhombus Vault 3D](https://infinitedevices.org/library/penrose-rhombus-vault-3d.html): Aperiodic five-fold quasi-crystalline vaulted pavilion of faceted rhombic ribs, brass structural nodes, and concentric floor rings. (file: https://infinitedevices.org/assets/library/sketch/penrose-rhombus-vault-3d.js)
 - [Bauhaus Cantilever Stage 3D](https://infinitedevices.org/library/bauhaus-cantilever-stage-3d.html): Dessau Bauhaus architectural stage combining a stepped slate plinth, cantilevered concrete beams, brass tension struts, and primary counterweights. (file: https://infinitedevices.org/assets/library/sketch/bauhaus-cantilever-stage-3d.js)
 - [Dieste Gaussian Vault 3D](https://infinitedevices.org/library/dieste-gaussian-vault-3d.html): Reinforced-brick undulating Gaussian masonry vault inspired by Eladio Dieste, with rhythmic terracotta ribs and limestone piers. (file: https://infinitedevices.org/assets/library/sketch/dieste-gaussian-vault-3d.js)
+- [Armillary Ecliptic Orrery 3D](https://infinitedevices.org/library/armillary-ecliptic-orrery-3d.html): Patinated bronze and burnished brass armillary sphere with tilted meridian, equatorial, and graduated ecliptic rings around a central sun. (file: https://infinitedevices.org/assets/library/sketch/armillary-ecliptic-orrery-3d.js)
+- [Diagrid Concrete Coffer 3D](https://infinitedevices.org/library/diagrid-concrete-coffer-3d.html): Brutalist board-formed concrete diagrid coffer vault with stepped diamond ribs, cantilevered piers, and a warm amber clerestory slit. (file: https://infinitedevices.org/assets/library/sketch/diagrid-concrete-coffer-3d.js)
 
 ## Library: Synths
 
@@ -1310,6 +1319,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Chua Chaotic Attractor Synth](https://infinitedevices.org/library/chua-chaotic-attractor-synth.html): Cross-coupled nonlinear FM/PM oscillator with soft-clipped feedback self-modulation, sub-harmonic anchor, and resonant lowpass damping. (file: https://infinitedevices.org/assets/templates/chua-chaotic-attractor-synth.inf)
 - [Pipe Organ Flue Synth](https://infinitedevices.org/library/pipe-organ-flue-synth.html): Monumental additive flue-pipe organ combining six harmonic drawbar stops, initial windchest chiff noise, and gentle pipe detune beating. (file: https://infinitedevices.org/assets/templates/pipe-organ-flue-synth.inf)
 - [Waveguide Bell Carillon Synth](https://infinitedevices.org/library/waveguide-bell-carillon-synth.html): Inharmonic cast-bronze carillon bell synthesizer using five stretched modal partials, mallet strike exciter, and slow thermal shimmer. (file: https://infinitedevices.org/assets/templates/waveguide-bell-carillon-synth.inf)
+- [Clavinet Electrostatic Pluck Synth](https://infinitedevices.org/library/clavinet-electrostatic-pluck-synth.html): Electrostatic clavinet synthesizer with asymmetric pulse-saw excitation, dual-stage wavefolder bite, damped body filter, and pickup saturation. (file: https://infinitedevices.org/assets/templates/clavinet-electrostatic-pluck-synth.inf)
+- [Hurdy-Gurdy Sympathetic Drone Synth](https://infinitedevices.org/library/hurdy-gurdy-sympathetic-drone-synth.html): Bowed-wheel hurdy-gurdy synthesizer with rosined saw chanterelle, sympathetic fifth bourdon, trompette bridge buzz, and spruce body formants. (file: https://infinitedevices.org/assets/templates/hurdy-gurdy-sympathetic-drone-synth.inf)
 
 ## Library: Audio Effects
 
@@ -1483,6 +1494,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Schroeder Allpass Diffusion FX](https://infinitedevices.org/library/schroeder-allpass-diffusion-fx.html): Four-stage cascaded allpass dispersion network with damped high-frequency air absorption and shimmering feedback tail. (file: https://infinitedevices.org/assets/templates/schroeder-allpass-diffusion-fx.inf)
 - [Magnetic Tape Azimuth FX](https://infinitedevices.org/library/magnetic-tape-azimuth-fx.html): Reel-to-reel magnetic tape processor with capstan flutter, head-bump low-end resonance, oxide roll-off, and hysteresis saturation. (file: https://infinitedevices.org/assets/templates/magnetic-tape-azimuth-fx.inf)
 - [Shepard Barberpole Phaser FX](https://infinitedevices.org/library/shepard-barberpole-phaser-fx.html): Endless rising six-stage barberpole allpass phaser with crossfaded dual-phase sweep ramps, resonant feedback, and warm clipping. (file: https://infinitedevices.org/assets/templates/shepard-barberpole-phaser-fx.inf)
+- [BBD Triple Ensemble Chorus FX](https://infinitedevices.org/library/bbd-triple-ensemble-chorus-fx.html): Three-phase quadrature bucket-brigade ensemble chorus using cross-phased allpass dispersion stages, warm BBD rolloff, and soft saturation. (file: https://infinitedevices.org/assets/templates/bbd-triple-ensemble-chorus-fx.inf)
 
 ## Library: 3D
 
@@ -1874,7 +1886,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 
 ## Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 195 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 197 live audio-reactive WebGL visuals, each with a copy-paste iframe
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Iridescent Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
 - [Hyperspace Tunnel](https://infinitedevices.org/embeds/hyperspace-tunnel.html): Radial stars and light streaks. The warp speeds up on the beat.
@@ -2070,3 +2082,5 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Opus Sectile Travertine](https://infinitedevices.org/embeds/opus-sectile-travertine.html): Audio-reactive Roman Opus Sectile travertine and porphyry marble shader.
 - [Birefringent Calcite Lattice](https://infinitedevices.org/embeds/birefringent-calcite-lattice.html): Audio-reactive polarized calcite birefringence and optical interference shader. Free to embed, made in Infinite by Naman Soni.
 - [Heliostat Parabolic Caustics](https://infinitedevices.org/embeds/heliostat-parabolic-caustics.html): Audio-reactive concentrating solar heliostat caustic beams shader. Free to embed, made in Infinite by Naman Soni.
+- [Soap Film Iridescent Shear](https://infinitedevices.org/embeds/soap-film-iridescent-shear.html): Audio-reactive thin-film soap-bubble optical interference shader. Free to embed, made in Infinite by Naman Soni.
+- [Apollonian Gasket Fold](https://infinitedevices.org/embeds/apollonian-gasket-fold.html): Audio-reactive Apollonian circle-inversion gasket in burnished brass and obsidian slate. Free to embed, made in Infinite by Naman Soni.

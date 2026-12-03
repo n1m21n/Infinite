@@ -5403,7 +5403,56 @@
         "Field Effect",
         "Audio Out"
       ]
+    },
+    {
+      "id": "clavinet-electrostatic-pluck-synth",
+      "name": "Clavinet Electrostatic Pluck Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Electrostatic clavinet synthesizer with asymmetric pulse-saw excitation, dual-stage wavefolder bite, damped body filter, and pickup saturation.",
+      "price": 0,
+      "preview": "assets/templates/clavinet-electrostatic-pluck-synth.webp",
+      "file": "assets/templates/clavinet-electrostatic-pluck-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "hurdy-gurdy-sympathetic-drone-synth",
+      "name": "Hurdy-Gurdy Sympathetic Drone Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Bowed-wheel hurdy-gurdy synthesizer with rosined saw chanterelle, sympathetic fifth bourdon, trompette bridge buzz, and spruce body formants.",
+      "price": 0,
+      "preview": "assets/templates/hurdy-gurdy-sympathetic-drone-synth.webp",
+      "file": "assets/templates/hurdy-gurdy-sympathetic-drone-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "bbd-triple-ensemble-chorus-fx",
+      "name": "BBD Triple Ensemble Chorus FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Three-phase quadrature bucket-brigade ensemble chorus using cross-phased allpass dispersion stages, warm BBD rolloff, and soft saturation.",
+      "price": 0,
+      "preview": "assets/templates/bbd-triple-ensemble-chorus-fx.webp",
+      "file": "assets/templates/bbd-triple-ensemble-chorus-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
     }
   ],
-  "count": 329
+  "count": 332
 }

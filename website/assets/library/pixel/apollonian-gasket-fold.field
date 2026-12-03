@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Apollonian Gasket Fold",
+    "author": "Infinite",
+    "description": "Recursive Apollonian circle-inversion gasket in burnished brass and obsidian slate with gilded orbit-trap filaments.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Apollonian Gasket Fold (Field Pixel)\nparam float scale = 1.65 [0.8, 3.0];\nparam float fold = 1.15 [0.7, 1.6];\nparam float glow = 0.68 [0.2, 1.0];\n\npx = (uv.x - 0.5) * aspect * scale;\npy = (uv.y - 0.5) * scale;\nshift = 0.12 * sin(t * 0.35);\ntrap = 100.0;\n\npx = 2.0 * clamp(px, -fold, fold) - px; py = 2.0 * clamp(py, -fold, fold) - py;\ninv = (1.32 + shift) / max(px * px + py * py, 0.18);\npx = px * inv; py = py * inv; k = inv;\ntrap = min(trap, abs(sqrt(px * px + py * py) - 1.0));\n\npx = 2.0 * clamp(px, -fold, fold) - px; py = 2.0 * clamp(py, -fold, fold) - py;\ninv = (1.32 + shift) / max(px * px + py * py, 0.18);\npx = px * inv; py = py * inv; k = k * inv;\ntrap = min(trap, abs(sqrt(px * px + py * py) - 1.0));\n\npx = 2.0 * clamp(px, -fold, fold) - px; py = 2.0 * clamp(py, -fold, fold) - py;\ninv = (1.32 + shift) / max(px * px + py * py, 0.18);\npx = px * inv; py = py * inv; k = k * inv;\ntrap = min(trap, abs(sqrt(px * px + py * py) - 1.0));\n\npx = 2.0 * clamp(px, -fold, fold) - px; py = 2.0 * clamp(py, -fold, fold) - py;\ninv = (1.32 + shift) / max(px * px + py * py, 0.18);\npx = px * inv; py = py * inv; k = k * inv;\ntrap = min(trap, abs(sqrt(px * px + py * py) - 1.0));\n\npx = 2.0 * clamp(px, -fold, fold) - px; py = 2.0 * clamp(py, -fold, fold) - py;\ninv = (1.32 + shift) / max(px * px + py * py, 0.18);\npx = px * inv; py = py * inv; k = k * inv;\ntrap = min(trap, abs(sqrt(px * px + py * py) - 1.0));\n\nedge = exp(-trap * 7.5) * glow;\nbody = clamp(k * 0.045, 0.0, 1.0);\n\nobsidian = vec3(0.067, 0.071, 0.086);\nslate = vec3(0.227, 0.294, 0.361);\nbrass = vec3(0.831, 0.647, 0.282);\nivory = vec3(0.949, 0.929, 0.886);\n\nrgb = mix(obsidian, slate, body * 0.85);\nrgb = mix(rgb, brass, clamp(edge * 1.15 + body * 0.42, 0.0, 1.0));\nrgb = rgb + ivory * pow(edge, 2.2) * 0.65;\ncol = clamp(rgb, 0.0, 1.0);\n",
+    "params": {
+      "scale": 1.65,
+      "fold": 1.15,
+      "glow": 0.68
+    }
+  }
+}

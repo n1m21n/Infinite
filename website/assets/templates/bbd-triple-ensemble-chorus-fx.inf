@@ -1,0 +1,75 @@
+infinite-patch 1
+# BBD Triple Ensemble Chorus FX
+node 1 Notes Note Sequencer
+  id notes
+  pos 0 1024
+  f rateBeats 0.5
+  i steps 16
+  i note0 48
+  i note1 51
+  i note2 55
+  i note3 58
+  i note4 60
+  i note5 58
+  i note6 55
+  i note7 51
+  i note8 48
+  i note9 55
+  i note10 58
+  i note11 63
+  i note12 58
+  i note13 55
+  i note14 51
+  i note15 48
+  b en0 1
+  b en1 1
+  b en2 1
+  b en3 1
+  b en4 1
+  b en5 1
+  b en6 1
+  b en7 1
+  b en8 1
+  b en9 1
+  b en10 1
+  b en11 1
+  b en12 1
+  b en13 1
+  b en14 1
+  b en15 1
+end
+node 2 Audio Analog
+  id synth
+  pos 360 1024
+  f cutoff 1800
+  f resonance 0.25
+end
+node 3 Audio Field Effect
+  id fx
+  pos 720 1024
+  s code # BBD Triple Ensemble Chorus FX (Field Effect)\nparam float rate = 0.44 [0.05, 1.0];\nparam float depth = 0.68 [0.1, 1.0];\nparam float tone = 0.62 [0.1, 1.0];\nparam float mix = 0.66 [0.0, 1.0];\n\nstate float lfo = 0;\nstate float a1 = 0; state float b1 = 0; state float c1 = 0;\nstate float lp = 0;\n\nlfo = (lfo + (0.25 + 1.45 * rate) / sr) % 1.0;\nph = 6.2831853 * lfo;\n\ngA = clamp(0.35 + 0.42 * depth * sin(ph), -0.86, 0.86);\ngB = clamp(0.35 + 0.42 * depth * sin(ph + 2.094395), -0.86, 0.86);\ngC = clamp(0.35 + 0.42 * depth * sin(ph + 4.188790), -0.86, 0.86);\n\nyA = -gA * in + a1; a1 = in + gA * yA;\nyB = -gB * in + b1; b1 = in + gB * yB;\nyC = -gC * in + c1; c1 = in + gC * yC;\n\nens = (yA + yB + yC) * 0.42;\nlp = lp + clamp(0.18 + 0.58 * tone, 0.10, 0.82) * (ens - lp);\nsat = lp / (1.0 + abs(lp * 0.72));\nout = clamp((in * (1.0 - mix * 0.45) + sat * mix) * 0.74, -0.92, 0.92);\n
+end
+node 4 Utility Audio Out
+  id speakers
+  pos 1080 1024
+end
+node 5 Source Shape
+  id pic
+  pos 0 162
+  c fillColor 0.24 0.30 0.36
+  f size 0.24
+end
+node 6 Utility Output
+  id out
+  pos 460 0
+end
+node 7 Compositing Comment
+  pos 0 722
+  s text BBD Triple Ensemble Chorus FX. Three-phase quadrature bucket-brigade ensemble chorus using cross-phased allpass dispersion stages, warm BBD rolloff, and soft saturation.
+  f width 340
+  f height 120
+end
+note synth 0 notes
+aud fx 0 synth
+aud speakers 0 fx
+cable out 0 pic

@@ -975,6 +975,16 @@
       "slug": "heliostat-parabolic-caustics",
       "title": "Heliostat Parabolic Caustics",
       "description": "Audio-reactive concentrating solar heliostat caustic beams shader. Free to embed, made in Infinite by Naman Soni."
+    },
+    {
+      "slug": "soap-film-iridescent-shear",
+      "title": "Soap Film Iridescent Shear",
+      "description": "Audio-reactive thin-film soap-bubble optical interference shader. Free to embed, made in Infinite by Naman Soni."
+    },
+    {
+      "slug": "apollonian-gasket-fold",
+      "title": "Apollonian Gasket Fold",
+      "description": "Audio-reactive Apollonian circle-inversion gasket in burnished brass and obsidian slate. Free to embed, made in Infinite by Naman Soni."
     }
   ]
 }

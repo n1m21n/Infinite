@@ -4996,6 +4996,180 @@
       "refs": [
         "Concentrating solar heliostat mirror array casting crisp parabolic caustic beams"
       ]
+    },
+    {
+      "id": "shin_hanga_bokashi_nocturne",
+      "taxonomy": "new",
+      "name": "Shin-Hanga Bokashi Nocturne",
+      "palette": [
+        "#0A3D5C",
+        "#2E748A",
+        "#0E292E",
+        "#F2B84B",
+        "#EFE6D5"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.35,
+      "pairs": [
+        "clavinet_electrostatic_pluck"
+      ],
+      "refs": [
+        "Hasui Kawase woodblock print with Prussian indigo bokashi sky, pine silhouette, and warm amber moon"
+      ]
+    },
+    {
+      "id": "astrolabe_tympan_engraving",
+      "taxonomy": "new",
+      "name": "Astrolabe Tympan Engraving",
+      "palette": [
+        "#E8DEC5",
+        "#231F1B",
+        "#B8893A",
+        "#7E2B25",
+        "#3B5266"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.3,
+      "pairs": [
+        "hurdy_gurdy_sympathetic_drone"
+      ],
+      "refs": [
+        "Engraved brass planispheric astrolabe tympan with stereographic almucantar arcs and ecliptic rete"
+      ]
+    },
+    {
+      "id": "armillary_ecliptic_orrery",
+      "taxonomy": "new",
+      "name": "Armillary Ecliptic Orrery",
+      "palette": [
+        "#142033",
+        "#C99A3B",
+        "#3E3224",
+        "#8A6B32",
+        "#E8DFC8"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.45,
+      "pairs": [
+        "bbd_triple_ensemble_chorus"
+      ],
+      "refs": [
+        "Patinated bronze and gilded brass armillary sphere with tilted meridian, equator, and ecliptic rings"
+      ]
+    },
+    {
+      "id": "diagrid_concrete_coffer",
+      "taxonomy": "new",
+      "name": "Diagrid Concrete Coffer",
+      "palette": [
+        "#2C2620",
+        "#7A6D5D",
+        "#B4A48E",
+        "#D47B38",
+        "#EFE6D8"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.3,
+      "pairs": [
+        "vowel_formant_filterbank"
+      ],
+      "refs": [
+        "Brutalist board-formed concrete diagrid coffered vault with raking sunlight and warm clerestory slit"
+      ]
+    },
+    {
+      "id": "soap_film_iridescent_shear",
+      "taxonomy": "new",
+      "name": "Soap Film Iridescent Shear",
+      "palette": [
+        "#0F1219",
+        "#E6B85C",
+        "#4EC4B8",
+        "#D95B86",
+        "#EBF2F7"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.65,
+      "pairs": [
+        "bbd_triple_ensemble_chorus"
+      ],
+      "refs": [
+        "Thin-film optical interference fringes across a sheared soap membrane with Newton-ring dispersion"
+      ]
+    },
+    {
+      "id": "apollonian_gasket_fold",
+      "taxonomy": "new",
+      "name": "Apollonian Gasket Fold",
+      "palette": [
+        "#111216",
+        "#D4A548",
+        "#8C6429",
+        "#3A4B5C",
+        "#F2EDE2"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.55,
+      "pairs": [
+        "clavinet_electrostatic_pluck"
+      ],
+      "refs": [
+        "Recursive Apollonian circle-inversion gasket in burnished brass and obsidian slate"
+      ]
     }
   ]
 }
