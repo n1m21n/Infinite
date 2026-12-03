@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Birefringent Calcite Lattice",
+    "author": "Infinite",
+    "description": "Polarized optical crystallography showing dual-ray calcite birefringence, interference fringes, and stress-tensor rotation.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Birefringent Calcite Lattice (Field Pixel)\nparam float scale = 4.2 [2.0, 8.0];\nparam float split = 0.55 [0.1, 1.0];\nparam float fringes = 7.5 [3.0, 14.0];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5) * scale;\nang = t * 0.18;\nca = cos(ang); sa = sin(ang);\nq = vec2(p.x * ca - p.y * sa, p.x * sa + p.y * ca);\n\n# Dual ordinary & extraordinary ray displacement\nd = split * (0.14 + 0.05 * sin(t * 0.7));\nr1 = length(fract(q + vec2(d, 0.0)) - 0.5);\nr2 = length(fract(q - vec2(d, d * 0.5)) - 0.5);\n\n# Rhombohedral lattice lines & optical path difference\ngrid = min(abs(fract(q.x + q.y * 0.35) - 0.5), abs(fract(q.y - q.x * 0.35) - 0.5));\nedge = smoothstep(0.035, 0.008, grid);\nopd = (r1 - r2) * fringes + sin(q.x * 2.1 - q.y * 1.7 + t * 0.9) * 1.6;\n\nf1 = 0.5 + 0.5 * cos(opd);\nf2 = 0.5 + 0.5 * cos(opd + 2.094);\nf3 = 0.5 + 0.5 * cos(opd + 4.188);\n\nobsidian = vec3(0.078, 0.094, 0.141);\ncobalt = vec3(0.310, 0.498, 0.659);\namber = vec3(0.847, 0.608, 0.235);\nivory = vec3(0.902, 0.871, 0.784);\ngarnet = vec3(0.545, 0.243, 0.212);\n\nrgb = mix(obsidian, cobalt, f1 * 0.75);\nrgb = mix(rgb, amber, f2 * 0.68);\nrgb = mix(rgb, garnet, f3 * 0.45);\nrgb = mix(rgb, ivory, edge * 0.85);\nvig = 1.0 - 0.30 * dot(uv - 0.5, uv - 0.5);\ncol = clamp(rgb * vig, 0.0, 1.0);\n",
+    "params": {
+      "scale": 4.2,
+      "split": 0.55,
+      "fringes": 7.5
+    }
+  }
+}

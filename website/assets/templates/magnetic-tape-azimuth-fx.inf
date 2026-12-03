@@ -1,0 +1,73 @@
+infinite-patch 1
+# Magnetic Tape Azimuth FX
+node 1 Notes Note Sequencer
+  id notes
+  pos 0 1024
+  f rateBeats 0.5
+  i steps 16
+  i note0 48
+  i note1 51
+  i note2 55
+  i note3 58
+  i note4 60
+  i note5 58
+  i note6 55
+  i note7 51
+  i note8 48
+  i note9 55
+  i note10 58
+  i note11 63
+  i note12 58
+  i note13 55
+  i note14 51
+  i note15 48
+  b en0 1
+  b en1 1
+  b en2 1
+  b en3 1
+  b en4 1
+  b en5 1
+  b en6 1
+  b en7 1
+  b en8 1
+  b en9 1
+  b en10 1
+  b en11 1
+  b en12 1
+  b en13 1
+  b en14 1
+  b en15 1
+end
+node 2 Audio Analog
+  id src
+  pos 340 1024
+end
+node 3 AudioEffects Field Effect
+  id fx
+  pos 680 1024
+  s code # Magnetic Tape Azimuth FX (Field Effect)\nparam float flutter = 0.48 [0.0, 1.0];\nparam float headBump = 0.56 [0.0, 1.0];\nparam float oxide = 0.62 [0.1, 1.0];\nparam float bias = 0.44 [0.0, 0.85];\nparam float mix = 0.68 [0.0, 1.0];\n\nstate float a1 = 0; state float a2 = 0; state float a3 = 0; state float a4 = 0;\nstate float lp = 0; state float bump = 0; state float fb = 0;\nstate float lfo1 = 0; state float lfo2 = 0;\n\nlfo1 = (lfo1 + 0.42 / sr) % 1.0;\nlfo2 = (lfo2 + 3.70 / sr) % 1.0;\nwob = (0.06 * sin(6.2831853 * lfo1) + 0.025 * sin(6.2831853 * lfo2)) * flutter;\n\ng1 = clamp(0.45 + wob, -0.88, 0.88);\ng2 = clamp(0.62 - wob, -0.88, 0.88);\n\nsrc = in + fb * bias * 0.52;\ny1 = -g1 * src + a1; a1 = src + g1 * y1;\ny2 = -g2 * y1 + a2; a2 = y1 + g2 * y2;\ny3 = -g1 * y2 + a3; a3 = y2 + g1 * y3;\ny4 = -g2 * y3 + a4; a4 = y3 + g2 * y4;\n\n# Oxide HF rolloff + magnetic head-bump low shelf\ngOx = clamp(0.16 + 0.55 * (1.0 - oxide * 0.7), 0.10, 0.78);\nlp = lp + gOx * (y4 - lp);\nbump = bump + 0.022 * (lp - bump);\ntape = lp + bump * headBump * 0.55;\n\n# Asymmetric magnetic hysteresis saturation\nsat = (tape + 0.14 * tape * tape) / (1.0 + abs(tape * 0.82));\nfb = sat;\nout = clamp((in * (1.0 - mix * 0.45) + sat * mix) * 0.76, -0.92, 0.92);\n
+end
+node 4 Utility Audio Out
+  id speakers
+  pos 1040 1024
+end
+node 5 Source Shape
+  id pic
+  pos 0 162
+  c fillColor 0.24 0.30 0.36
+  f size 0.24
+end
+node 6 Utility Output
+  id out
+  pos 460 0
+end
+node 7 Compositing Comment
+  pos 0 722
+  s text Magnetic Tape Azimuth FX. Reel-to-reel magnetic tape processor with capstan flutter, head-bump low-end resonance, oxide roll-off, and hysteresis saturation.
+  f width 340
+  f height 120
+end
+note src 0 notes
+aud fx 0 src
+aud speakers 0 fx
+cable out 0 pic

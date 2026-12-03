@@ -17929,7 +17929,227 @@
       "file": "assets/library/pixel/opus-sectile-travertine.field",
       "preview": "assets/library/previews/opus-sectile-travertine.jpg",
       "bytes": 1487
+    },
+    {
+      "id": "lissitzky-proun-axonometry",
+      "name": "Lissitzky Proun Axonometry",
+      "kind": "Generator",
+      "tags": [
+        "constructivist",
+        "proun",
+        "lissitzky",
+        "axonometric",
+        "bauhaus",
+        "geometric",
+        "sketch"
+      ],
+      "description": "Constructivist Proun axonometric study balancing a cantilevered vermilion beam, cerulean slab, carbon flywheel, and archival drafting marks.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/lissitzky-proun-axonometry.js",
+      "preview": "assets/library/previews/lissitzky-proun-axonometry.jpg",
+      "bytes": 3742
+    },
+    {
+      "id": "kirigami-radial-pleats",
+      "name": "Kirigami Radial Pleats",
+      "kind": "Generator",
+      "tags": [
+        "kirigami",
+        "origami",
+        "paper",
+        "pleats",
+        "radial",
+        "relief",
+        "sketch"
+      ],
+      "description": "Cut-and-folded radial kirigami paper relief with alternating sunlit ivory blades, slate shadow creases, and a deep terracotta core.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/kirigami-radial-pleats.js",
+      "preview": "assets/library/previews/kirigami-radial-pleats.jpg",
+      "bytes": 2591
+    },
+    {
+      "id": "bauhaus-cantilever-stage-3d",
+      "name": "Bauhaus Cantilever Stage 3D",
+      "kind": "Generator",
+      "tags": [
+        "bauhaus",
+        "cantilever",
+        "architecture",
+        "brutalist",
+        "3d",
+        "procedural",
+        "sketch-3d"
+      ],
+      "description": "Dessau Bauhaus architectural stage combining a stepped slate plinth, cantilevered concrete beams, brass tension struts, and primary counterweights.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/bauhaus-cantilever-stage-3d.js",
+      "preview": "assets/library/previews/bauhaus-cantilever-stage-3d.jpg",
+      "bytes": 1651
+    },
+    {
+      "id": "dieste-gaussian-vault-3d",
+      "name": "Dieste Gaussian Vault 3D",
+      "kind": "Generator",
+      "tags": [
+        "dieste",
+        "brick",
+        "vault",
+        "gaussian",
+        "architecture",
+        "3d",
+        "sketch-3d"
+      ],
+      "description": "Reinforced-brick undulating Gaussian masonry vault inspired by Eladio Dieste, with rhythmic terracotta ribs and limestone piers.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/dieste-gaussian-vault-3d.js",
+      "preview": "assets/library/previews/dieste-gaussian-vault-3d.jpg",
+      "bytes": 1552
+    },
+    {
+      "id": "pipe-organ-flue-synth",
+      "name": "Pipe Organ Flue Synth",
+      "kind": "Generator",
+      "tags": [
+        "organ",
+        "pipe",
+        "additive",
+        "flue",
+        "chiff",
+        "synth",
+        "field"
+      ],
+      "description": "Monumental additive flue-pipe organ combining six harmonic drawbar stops, initial windchest chiff noise, and gentle pipe detune beating.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 5,
+      "file": "assets/templates/pipe-organ-flue-synth.inf",
+      "preview": "assets/library/previews/pipe-organ-flue-synth.jpg",
+      "bytes": 2147
+    },
+    {
+      "id": "waveguide-bell-carillon-synth",
+      "name": "Waveguide Bell Carillon Synth",
+      "kind": "Generator",
+      "tags": [
+        "bell",
+        "carillon",
+        "modal",
+        "bronze",
+        "percussive",
+        "synth",
+        "field"
+      ],
+      "description": "Inharmonic cast-bronze carillon bell synthesizer using five stretched modal partials, mallet strike exciter, and slow thermal shimmer.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 5,
+      "file": "assets/templates/waveguide-bell-carillon-synth.inf",
+      "preview": "assets/library/previews/waveguide-bell-carillon-synth.jpg",
+      "bytes": 2189
+    },
+    {
+      "id": "magnetic-tape-azimuth-fx",
+      "name": "Magnetic Tape Azimuth FX",
+      "kind": "Generator",
+      "tags": [
+        "tape",
+        "azimuth",
+        "flutter",
+        "saturation",
+        "analog",
+        "effect",
+        "field"
+      ],
+      "description": "Reel-to-reel magnetic tape processor with capstan flutter, head-bump low-end resonance, oxide roll-off, and hysteresis saturation.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 5,
+      "file": "assets/templates/magnetic-tape-azimuth-fx.inf",
+      "preview": "assets/library/previews/magnetic-tape-azimuth-fx.jpg",
+      "bytes": 2384
+    },
+    {
+      "id": "shepard-barberpole-phaser-fx",
+      "name": "Shepard Barberpole Phaser FX",
+      "kind": "Generator",
+      "tags": [
+        "phaser",
+        "barberpole",
+        "shepard",
+        "allpass",
+        "modulation",
+        "effect",
+        "field"
+      ],
+      "description": "Endless rising six-stage barberpole allpass phaser with crossfaded dual-phase sweep ramps, resonant feedback, and warm clipping.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 5,
+      "file": "assets/templates/shepard-barberpole-phaser-fx.inf",
+      "preview": "assets/library/previews/shepard-barberpole-phaser-fx.jpg",
+      "bytes": 2335
+    },
+    {
+      "id": "birefringent-calcite-lattice",
+      "name": "Birefringent Calcite Lattice",
+      "kind": "Generator",
+      "tags": [
+        "calcite",
+        "birefringence",
+        "optics",
+        "crystal",
+        "interference",
+        "pixel",
+        "shader"
+      ],
+      "description": "Polarized optical crystallography showing dual-ray calcite birefringence, interference fringes, and stress-tensor rotation.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/birefringent-calcite-lattice.field",
+      "preview": "assets/library/previews/birefringent-calcite-lattice.jpg",
+      "bytes": 1696
+    },
+    {
+      "id": "heliostat-parabolic-caustics",
+      "name": "Heliostat Parabolic Caustics",
+      "kind": "Generator",
+      "tags": [
+        "heliostat",
+        "caustics",
+        "parabolic",
+        "solar",
+        "optics",
+        "pixel",
+        "shader"
+      ],
+      "description": "Concentrating solar heliostat mirror array casting crisp parabolic caustic beams across obsidian, cobalt, and warm gold.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/heliostat-parabolic-caustics.field",
+      "preview": "assets/library/previews/heliostat-parabolic-caustics.jpg",
+      "bytes": 1674
     }
   ],
-  "count": 846
+  "count": 866
 }

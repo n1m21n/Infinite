@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Shepard Barberpole Phaser FX",
+    "author": "Infinite",
+    "description": "Endless rising six-stage barberpole allpass phaser with crossfaded dual-phase sweep ramps, resonant feedback, and warm clipping.",
+    "domain": "effect"
+  },
+  "device": {
+    "code": "# Shepard Barberpole Phaser FX (Field Effect)\nparam float rate = 0.42 [0.05, 1.0];\nparam float depth = 0.74 [0.1, 1.0];\nparam float feedback = 0.58 [0.0, 0.84];\nparam float warmth = 0.50 [0.0, 1.0];\nparam float mix = 0.65 [0.0, 1.0];\n\nstate float p1 = 0; state float p2 = 0.5;\nstate float a1 = 0; state float a2 = 0; state float a3 = 0;\nstate float b1 = 0; state float b2 = 0; state float b3 = 0;\nstate float fb = 0;\n\ninc = (0.08 + 0.65 * rate) / sr;\np1 = (p1 + inc) % 1.0;\np2 = (p2 + inc) % 1.0;\n\n# Hann crossfade windows for seamless endless sweep\nw1 = 0.5 - 0.5 * cos(6.2831853 * p1);\nw2 = 1.0 - w1;\n\ncA = clamp(-0.78 + 1.56 * p1 * depth, -0.88, 0.88);\ncB = clamp(-0.78 + 1.56 * p2 * depth, -0.88, 0.88);\n\nsrc = in + fb * feedback;\nxa1 = -cA * src + a1; a1 = src + cA * xa1;\nxa2 = -cA * xa1 + a2; a2 = xa1 + cA * xa2;\nxa3 = -cA * xa2 + a3; a3 = xa2 + cA * xa3;\n\nxb1 = -cB * src + b1; b1 = src + cB * xb1;\nxb2 = -cB * xb1 + b2; b2 = xb1 + cB * xb2;\nxb3 = -cB * xb2 + b3; b3 = xb2 + cB * xb3;\n\nphased = xa3 * w1 + xb3 * w2;\nsat = phased / (1.0 + abs(phased * (0.45 + 0.55 * warmth)));\nfb = sat;\nout = clamp((in * (1.0 - mix * 0.42) + sat * mix) * 0.56, -0.92, 0.92);\n",
+    "params": {
+      "rate": 0.42,
+      "depth": 0.74,
+      "feedback": 0.58,
+      "warmth": 0.5,
+      "mix": 0.65
+    }
+  }
+}

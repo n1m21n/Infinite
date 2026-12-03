@@ -4821,6 +4821,181 @@
       "refs": [
         "Roman Opus Sectile inlaid travertine, porphyry, and slate geometric marble floor"
       ]
+    },
+    {
+      "id": "constructivist_proun_stage",
+      "taxonomy": "new",
+      "name": "Constructivist Proun Axonometry",
+      "palette": [
+        "#F2ECE0",
+        "#E1251B",
+        "#4D8BC6",
+        "#1C1D1F",
+        "#D9AF3D"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "bloom"
+      ],
+      "motion": 0.35,
+      "pairs": [
+        "pipe_organ_additive_flue"
+      ],
+      "refs": [
+        "El Lissitzky Proun architectural axonometry in vermilion, cerulean, carbon black, and archival cream"
+      ]
+    },
+    {
+      "id": "kirigami_pleated_relief",
+      "taxonomy": "new",
+      "name": "Kirigami Radial Pleat Relief",
+      "palette": [
+        "#EAE5DC",
+        "#C93B25",
+        "#E6E2DC",
+        "#4B4A48",
+        "#222428"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "bloom"
+      ],
+      "motion": 0.3,
+      "pairs": [
+        "magnetic_tape_loop_delay"
+      ],
+      "refs": [
+        "Radial cut-and-folded kirigami paper relief with terracotta core and directional crease shadows"
+      ]
+    },
+    {
+      "id": "bauhaus_cantilever_stage",
+      "taxonomy": "new",
+      "name": "Bauhaus Cantilever Stage",
+      "palette": [
+        "#242730",
+        "#D9D2C5",
+        "#C8A24B",
+        "#3E6B9C",
+        "#B83A2D"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "bloom"
+      ],
+      "motion": 0.4,
+      "pairs": [
+        "pipe_organ_additive_flue"
+      ],
+      "refs": [
+        "Dessau Bauhaus architectural stage with cantilevered concrete slabs, brass tension struts, and primary counterweights"
+      ]
+    },
+    {
+      "id": "dieste_gaussian_masonry",
+      "taxonomy": "new",
+      "name": "Dieste Gaussian Brick Vault",
+      "palette": [
+        "#EFE6D5",
+        "#B95335",
+        "#7C3221",
+        "#382B26",
+        "#D4A872"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "bloom"
+      ],
+      "motion": 0.3,
+      "pairs": [
+        "waveguide_carillon_bronze"
+      ],
+      "refs": [
+        "Eladio Dieste reinforced-brick undulating Gaussian masonry vault with clerestory shadow ribs"
+      ]
+    },
+    {
+      "id": "birefringent_calcite_lattice",
+      "taxonomy": "new",
+      "name": "Birefringent Calcite Lattice",
+      "palette": [
+        "#141824",
+        "#E6DEC8",
+        "#4F7FA8",
+        "#D89B3C",
+        "#8B3E36"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "bloom"
+      ],
+      "motion": 0.45,
+      "pairs": [
+        "barberpole_shepard_phaser"
+      ],
+      "refs": [
+        "Polarized optical crystallography showing dual-ray calcite birefringence and interference fringes"
+      ]
+    },
+    {
+      "id": "heliostat_parabolic_caustics",
+      "taxonomy": "new",
+      "name": "Heliostat Parabolic Caustics",
+      "palette": [
+        "#12151E",
+        "#F2C97D",
+        "#D97B38",
+        "#4E6B8A",
+        "#EAE6DC"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.5,
+      "pairs": [
+        "waveguide_carillon_bronze"
+      ],
+      "refs": [
+        "Concentrating solar heliostat mirror array casting crisp parabolic caustic beams"
+      ]
     }
   ]
 }

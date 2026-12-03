@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Magnetic Tape Azimuth FX",
+    "author": "Infinite",
+    "description": "Reel-to-reel magnetic tape processor with capstan flutter, head-bump low-end resonance, oxide roll-off, and hysteresis saturation.",
+    "domain": "effect"
+  },
+  "device": {
+    "code": "# Magnetic Tape Azimuth FX (Field Effect)\nparam float flutter = 0.48 [0.0, 1.0];\nparam float headBump = 0.56 [0.0, 1.0];\nparam float oxide = 0.62 [0.1, 1.0];\nparam float bias = 0.44 [0.0, 0.85];\nparam float mix = 0.68 [0.0, 1.0];\n\nstate float a1 = 0; state float a2 = 0; state float a3 = 0; state float a4 = 0;\nstate float lp = 0; state float bump = 0; state float fb = 0;\nstate float lfo1 = 0; state float lfo2 = 0;\n\nlfo1 = (lfo1 + 0.42 / sr) % 1.0;\nlfo2 = (lfo2 + 3.70 / sr) % 1.0;\nwob = (0.06 * sin(6.2831853 * lfo1) + 0.025 * sin(6.2831853 * lfo2)) * flutter;\n\ng1 = clamp(0.45 + wob, -0.88, 0.88);\ng2 = clamp(0.62 - wob, -0.88, 0.88);\n\nsrc = in + fb * bias * 0.52;\ny1 = -g1 * src + a1; a1 = src + g1 * y1;\ny2 = -g2 * y1 + a2; a2 = y1 + g2 * y2;\ny3 = -g1 * y2 + a3; a3 = y2 + g1 * y3;\ny4 = -g2 * y3 + a4; a4 = y3 + g2 * y4;\n\n# Oxide HF rolloff + magnetic head-bump low shelf\ngOx = clamp(0.16 + 0.55 * (1.0 - oxide * 0.7), 0.10, 0.78);\nlp = lp + gOx * (y4 - lp);\nbump = bump + 0.022 * (lp - bump);\ntape = lp + bump * headBump * 0.55;\n\n# Asymmetric magnetic hysteresis saturation\nsat = (tape + 0.14 * tape * tape) / (1.0 + abs(tape * 0.82));\nfb = sat;\nout = clamp((in * (1.0 - mix * 0.45) + sat * mix) * 0.76, -0.92, 0.92);\n",
+    "params": {
+      "flutter": 0.48,
+      "headBump": 0.56,
+      "oxide": 0.62,
+      "bias": 0.44,
+      "mix": 0.68
+    }
+  }
+}

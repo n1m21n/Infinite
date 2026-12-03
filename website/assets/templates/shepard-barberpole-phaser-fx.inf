@@ -1,0 +1,73 @@
+infinite-patch 1
+# Shepard Barberpole Phaser FX
+node 1 Notes Note Sequencer
+  id notes
+  pos 0 1024
+  f rateBeats 0.5
+  i steps 16
+  i note0 48
+  i note1 51
+  i note2 55
+  i note3 58
+  i note4 60
+  i note5 58
+  i note6 55
+  i note7 51
+  i note8 48
+  i note9 55
+  i note10 58
+  i note11 63
+  i note12 58
+  i note13 55
+  i note14 51
+  i note15 48
+  b en0 1
+  b en1 1
+  b en2 1
+  b en3 1
+  b en4 1
+  b en5 1
+  b en6 1
+  b en7 1
+  b en8 1
+  b en9 1
+  b en10 1
+  b en11 1
+  b en12 1
+  b en13 1
+  b en14 1
+  b en15 1
+end
+node 2 Audio Analog
+  id src
+  pos 340 1024
+end
+node 3 AudioEffects Field Effect
+  id fx
+  pos 680 1024
+  s code # Shepard Barberpole Phaser FX (Field Effect)\nparam float rate = 0.42 [0.05, 1.0];\nparam float depth = 0.74 [0.1, 1.0];\nparam float feedback = 0.58 [0.0, 0.84];\nparam float warmth = 0.50 [0.0, 1.0];\nparam float mix = 0.65 [0.0, 1.0];\n\nstate float p1 = 0; state float p2 = 0.5;\nstate float a1 = 0; state float a2 = 0; state float a3 = 0;\nstate float b1 = 0; state float b2 = 0; state float b3 = 0;\nstate float fb = 0;\n\ninc = (0.08 + 0.65 * rate) / sr;\np1 = (p1 + inc) % 1.0;\np2 = (p2 + inc) % 1.0;\n\n# Hann crossfade windows for seamless endless sweep\nw1 = 0.5 - 0.5 * cos(6.2831853 * p1);\nw2 = 1.0 - w1;\n\ncA = clamp(-0.78 + 1.56 * p1 * depth, -0.88, 0.88);\ncB = clamp(-0.78 + 1.56 * p2 * depth, -0.88, 0.88);\n\nsrc = in + fb * feedback;\nxa1 = -cA * src + a1; a1 = src + cA * xa1;\nxa2 = -cA * xa1 + a2; a2 = xa1 + cA * xa2;\nxa3 = -cA * xa2 + a3; a3 = xa2 + cA * xa3;\n\nxb1 = -cB * src + b1; b1 = src + cB * xb1;\nxb2 = -cB * xb1 + b2; b2 = xb1 + cB * xb2;\nxb3 = -cB * xb2 + b3; b3 = xb2 + cB * xb3;\n\nphased = xa3 * w1 + xb3 * w2;\nsat = phased / (1.0 + abs(phased * (0.45 + 0.55 * warmth)));\nfb = sat;\nout = clamp((in * (1.0 - mix * 0.42) + sat * mix) * 0.56, -0.92, 0.92);\n
+end
+node 4 Utility Audio Out
+  id speakers
+  pos 1040 1024
+end
+node 5 Source Shape
+  id pic
+  pos 0 162
+  c fillColor 0.24 0.30 0.36
+  f size 0.24
+end
+node 6 Utility Output
+  id out
+  pos 460 0
+end
+node 7 Compositing Comment
+  pos 0 722
+  s text Shepard Barberpole Phaser FX. Endless rising six-stage barberpole allpass phaser with crossfaded dual-phase sweep ramps, resonant feedback, and warm clipping.
+  f width 340
+  f height 120
+end
+note src 0 notes
+aud fx 0 src
+aud speakers 0 fx
+cable out 0 pic

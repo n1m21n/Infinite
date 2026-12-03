@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Waveguide Bell Carillon Synth",
+    "author": "Infinite",
+    "description": "Inharmonic cast-bronze carillon bell synthesizer using five stretched modal partials, mallet strike exciter, and slow thermal shimmer.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Waveguide Bell Carillon Synth (Field Synth)\nparam float inharmonic = 0.65 [0.1, 1.0];\nparam float strike = 0.78 [0.2, 1.0];\nparam float decay = 0.68 [0.2, 1.0];\nparam float shimmer = 0.42 [0.0, 1.0];\nparam float warmth = 1.35 [0.8, 2.2];\n\nstate float p1 = 0; state float p2 = 0; state float p3 = 0;\nstate float lfo = 0; state float env = 0; state float lp = 0;\n\nf0 = clamp(freq, 55.0, 2400.0);\nlfo = (lfo + 0.85 / sr) % 1.0;\nshimmerMod = 1.0 + 0.0025 * shimmer * sin(6.2831853 * lfo);\n\np1 = (p1 + f0 / sr) % 1.0;\np2 = (p2 + (f0 * (2.0 + 0.756 * inharmonic) * shimmerMod) / sr) % 1.0;\np3 = (p3 + (f0 * (3.0 + 2.404 * inharmonic)) / sr) % 1.0;\n\ndec = clamp(0.9985 + 0.0012 * decay, 0.998, 0.9997);\nenv = if(gate > 0.5, env + (1.0 - env) * 0.025, env * dec);\n\nph1 = 6.2831853 * p1;\nph2 = 6.2831853 * p2;\nph3 = 6.2831853 * p3;\nraw = (sin(ph1) * 0.55 + sin(ph2) * 0.35 + sin(ph3) * 0.25 + sin(ph2 * 2.0 + sin(ph3) * strike) * 0.18) * warmth;\n\nlp = lp + clamp(0.18 + 0.45 * strike, 0.12, 0.72) * (raw - lp);\nsat = lp / (1.0 + abs(lp * 0.70));\nout = clamp(sat * env * 0.80, -0.92, 0.92);\n",
+    "params": {
+      "inharmonic": 0.65,
+      "strike": 0.78,
+      "decay": 0.68,
+      "shimmer": 0.42,
+      "warmth": 1.35
+    }
+  }
+}
