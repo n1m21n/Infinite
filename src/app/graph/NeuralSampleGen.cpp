@@ -244,6 +244,38 @@ GrooveOutput GenerateGroove(const Context& ctx, const char* cardLanes[8])
    }
    res.kickDensity = (float)kickCount / 16.0f;
    res.syncopation = totalHits > 0 ? (float)offHits / (float)totalHits : 0.25f;
+
+   // Bar 2 neural continuation + turnaround fill (32-step phrasing):
+   // Perturb latent z smoothly for Bar 2 and decode a second pass for natural musical variation & beat-4 fill.
+   float inp2[28];
+   std::memcpy(inp2, inp, sizeof(inp2));
+   for (int i = 0; i < 12; i++)
+      inp2[i] += rng.Normal() * (0.35f + 0.35f * std::clamp(ctx.variation, 0.0f, 1.0f));
+   inp2[25] = std::clamp(inp2[25] + 0.25f, -1.0f, 1.0f); // slight turnaround energy lift
+   float h1b[96], h2b[128], outRaw2[257];
+   Linear(inp2, 28, kGroove_dec1_weight, kGroove_dec1_bias, h1b, 96);
+   for (float& v : h1b) v = Silu(v);
+   Linear(h1b, 96, kGroove_dec2_weight, kGroove_dec2_bias, h2b, 128);
+   for (float& v : h2b) v = Silu(v);
+   Linear(h2b, 128, kGroove_dec_out_weight, kGroove_dec_out_bias, outRaw2, 257);
+
+   for (int l = 0; l < 8; l++)
+   {
+      std::string bar2 = res.lanes[l];
+      for (int s = 8; s < 16; s++) // keep beats 1-2 locked to Bar 1 pocket; evolve beats 3-4 into turnaround/fill
+      {
+         const int idx = l * 16 + s;
+         const bool fillZone = (s >= 12);
+         const float fillBoost = fillZone && (l == 1 || l == 5 || l == 6) ? 0.65f : 0.0f;
+         const float p = Sigmoid(outRaw2[idx] + energyBias * (l >= 2 ? 1.0f : 0.35f) + fillBoost);
+         const float v = Sigmoid(outRaw2[128 + idx]);
+         if ((p > 0.76f) || (p > 0.16f && rng.Uniform() < p))
+            bar2[(size_t)s] = (l >= 1 && v < 0.56f) ? 'o' : 'x';
+         else if (fillZone && l == 0 && p < 0.25f)
+            bar2[(size_t)s] = '.'; // open space for snare/tom fill on beat 4
+      }
+      res.lanes32[l] = res.lanes[l] + bar2;
+   }
    return res;
 }
 
@@ -472,6 +504,35 @@ SynthVoiceOutput GenerateSynthVoice(const Context& ctx, const NoteContext& noteC
    const bool isBass = (role == 0);
    const bool isPad = (role == 3);
    const bool isPluck = ctx.isPluck || (noteCtx.isPluckHint > 0.5f);
+
+   // Multi-Engine Studio Synth Router (driven by latent cluster + role + emotion + variation):
+   // Routes across Wavetable, Analog, FM, and Partials so Infinite sounds like a whole studio, not one synth.
+   const float rEng = rng.Uniform();
+   if (isPad)
+   {
+      if (rEng < 0.26f) v.engine = SynthEngine::Analog;
+      else if (rEng < 0.44f) v.engine = SynthEngine::Partials;
+      else v.engine = SynthEngine::Wavetable;
+   }
+   else if (isPluck)
+   {
+      if (rEng < 0.36f) v.engine = SynthEngine::FM;
+      else if (rEng < 0.54f) v.engine = SynthEngine::Analog;
+      else v.engine = SynthEngine::Wavetable;
+   }
+   else if (isBass)
+   {
+      if (rEng < 0.34f) v.engine = SynthEngine::Analog;
+      else if (rEng < 0.52f) v.engine = SynthEngine::FM;
+      else v.engine = SynthEngine::Wavetable;
+   }
+   else // Leads, Synths, Keys
+   {
+      if (rEng < 0.28f) v.engine = SynthEngine::Analog;
+      else if (rEng < 0.48f) v.engine = SynthEngine::FM;
+      else if (rEng < 0.58f && ctx.variation > 0.45f) v.engine = SynthEngine::Partials;
+      else v.engine = SynthEngine::Wavetable;
+   }
 
    // Engine A (Primary Instrument) — rich wavetable manifold across 9 tables for experimental diversity
    static const int kRichTables[9] = { 0, 12, 24, 32, 36, 47, 50, 53, 54 };

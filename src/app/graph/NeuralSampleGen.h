@@ -33,10 +33,11 @@ namespace NeuralSampleGen
       int quality[4] = { 0, 0, 0, 0 }; // 0 triad, 1 7th, 2 sus/add9, 3 open inversion
    };
 
-   // Brain 1 output B: 8-lane x 16-step drum groove with velocity/ghost expressions + swing.
+   // Brain 1 output B: 8-lane x 32-step (2-bar) drum groove with turnaround fill, velocity/ghost expressions + swing.
    struct GrooveOutput
    {
-      std::string lanes[8]; // 16-char strings ('x', 'o', '.')
+      std::string lanes[8];   // 16-char Bar 1 strings ('x', 'o', '.')
+      std::string lanes32[8]; // 32-char 2-bar strings (Bar 1 + neural Bar 2 turnaround/fill)
       float vel[8][16] = {};
       float swing = 0.0f;
       float kickDensity = 0.25f;
@@ -66,9 +67,19 @@ namespace NeuralSampleGen
       float isPluckHint = 0.0f;
    };
 
-   // Brain 2 output: continuous synth DSP parameters (Engine A + Engine B layering + Filter + Envelopes + FX).
+   // Multi-engine studio synth routing target chosen by Brain 2.
+   enum class SynthEngine
+   {
+      Wavetable = 0,
+      Analog = 1,
+      FM = 2,
+      Partials = 3,
+   };
+
+   // Brain 2 output: continuous synth DSP parameters (Multi-engine + Layering + Filter + Envelopes + FX + Modulation).
    struct SynthVoiceOutput
    {
+      SynthEngine engine = SynthEngine::Wavetable;
       int clusterA = 0;
       int clusterB = 0;
 

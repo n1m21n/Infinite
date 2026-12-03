@@ -39,6 +39,7 @@ namespace
    bool gReady = false;
    // The studio panel's dots and edits, set before a run; all zero is the plain generator.
    float gTone = 0.0f, gEnergy = 0.0f, gSpace = 0.0f, gMood = 0.0f, gVariation = 0.5f, gBpmSet = 0.0f;
+   uint32_t gNoteSeed = 0, gSoundSeed = 0;
    std::string gWhy, gLastPatch; // tools: why the last run's attempts were dropped, and the last attempt's compiled patch
    bool gPinned = false; // the seed is the one a first take landed on: no redraw to another seed
 
@@ -127,6 +128,13 @@ extern "C"
       gTone = tone, gEnergy = energy, gSpace = space, gMood = mood, gVariation = variation, gBpmSet = bpm, gPinned = pinned != 0;
    }
 
+   // Optional independent latent seeds (0 = follow main seed): lets UI lock notes/grooves or sound timbre separately.
+   EMSCRIPTEN_KEEPALIVE void gen_set_seeds(int noteSeed, int soundSeed)
+   {
+      gNoteSeed = noteSeed > 0 ? (uint32_t)noteSeed : 0u;
+      gSoundSeed = soundSeed > 0 ? (uint32_t)soundSeed : 0u;
+   }
+
    EMSCRIPTEN_KEEPALIVE int gen_scale_count() { return (int)MusicTime::ScaleTypeList().size(); }
    EMSCRIPTEN_KEEPALIVE const char* gen_scale_name(int i) { return MusicTime::ScaleTable(i).name; }
 
@@ -156,6 +164,8 @@ extern "C"
       SampleStyles::Recipe rec;
       rec.style = SampleStyles::At(styleIdx % SampleStyles::Count()).id;
       rec.seed = (uint32_t)std::max(0, seed);
+      rec.noteSeed = gNoteSeed;
+      rec.soundSeed = gSoundSeed;
       rec.bars = bars <= 1 ? 1 : bars <= 2 ? 2 : bars <= 4 ? 4 : 8;
       rec.key = key;
       rec.scale = scale;

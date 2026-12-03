@@ -1247,10 +1247,91 @@ namespace
       return k;
    }
 
-   // Convert Brain 2's Neural Synth CVAE + Link Layer output into Wavetable DSP Params (dual-engine layering).
+   const char* NeuralEngineName(NeuralSampleGen::SynthEngine e)
+   {
+      using E = NeuralSampleGen::SynthEngine;
+      switch (e)
+      {
+      case E::Analog:   return "Analog";
+      case E::FM:       return "FM";
+      case E::Partials: return "Partials";
+      default:          return "Wavetable";
+      }
+   }
+
+   // Convert Brain 2's Multi-Engine Neural Synth CVAE + Link Layer output into exact native DSP Params.
    Params NeuralVoiceParams(const NeuralSampleGen::SynthVoiceOutput& nv)
    {
+      using E = NeuralSampleGen::SynthEngine;
       Params k;
+      if (nv.engine == E::Analog)
+      {
+         k["volume"]    = { 'f', "0.88" };
+         k["glide"]     = { 'f', "0" };
+         k["pitchBend"] = { 'f', "0" };
+         k["voices"]    = { 'f', Num(std::clamp((double)nv.aUnison, 1.0, 7.0)) };
+         k["spread"]    = { 'f', Num(std::clamp(0.25 + 0.65 * (double)nv.chorusMix, 0.0, 1.0)) };
+         k["detune"]    = { 'f', Num(std::clamp((double)nv.aDetune * 1.1, 0.0, 65.0)) };
+         k["osc1Vol"]   = { 'f', "0.95" };
+         k["osc2Vol"]   = { 'f', nv.bOn ? Num(std::clamp((double)nv.bMix * 1.4, 0.2, 0.95)) : "0.0" };
+         k["oscMix"]    = { 'f', nv.bOn ? Num(std::clamp((double)nv.bMix, 0.15, 0.65)) : "0.0" };
+         k["oct1"]      = { 'f', Num((double)nv.aOctave) };
+         k["oct2"]      = { 'f', Num((double)nv.bOctave) };
+         k["semi2"]     = { 'f', Num((double)nv.bSemi) };
+         k["pw1"]       = { 'f', Num(std::clamp(0.15 + 0.70 * (double)nv.aPos, 0.05, 0.95)) };
+         k["sub"]       = { 'f', Num(std::clamp(0.10 + 0.45 * (double)nv.bMix, 0.0, 0.7)) };
+         k["noise"]     = { 'f', Num(std::clamp(0.02 + 0.08 * (double)nv.drive, 0.0, 0.15)) };
+         k["cutoff"]    = { 'f', Num(std::clamp((double)nv.cutoff, 220.0, 16000.0)) };
+         k["resonance"] = { 'f', Num(std::clamp((double)nv.resonance, 0.0, 0.65)) };
+         k["drive"]     = { 'f', Num(std::clamp((double)nv.drive * 0.55, 0.0, 0.65)) };
+         k["keyTrack"]  = { 'f', "0.5" };
+         k["attack"]    = { 'f', Num(std::clamp((double)nv.aAttack, 1.0, 1500.0)) };
+         k["decay"]     = { 'f', Num(std::clamp((double)nv.aDecay, 40.0, 3000.0)) };
+         k["sustain"]   = { 'f', Num(std::clamp((double)nv.aSustain, 0.0, 1.0)) };
+         k["release"]   = { 'f', Num(std::clamp((double)nv.aRelease, 30.0, 2200.0)) };
+         NotePick("neural:analog:c" + std::to_string(nv.clusterA));
+         return k;
+      }
+      if (nv.engine == E::FM)
+      {
+         static const double kModRatios[6] = { 1.0, 2.0, 3.0, 4.0, 1.5, 2.5 };
+         const double modR = kModRatios[(nv.clusterA + nv.clusterB) % 6];
+         const double modIdx = std::clamp(0.18 + 0.55 * (double)(nv.cutoff / 14000.0f) + 0.20 * (double)nv.drive, 0.12, 0.85);
+         k["algorithm"] = { 'i', std::to_string(nv.clusterA % 4) };
+         k["feedback"]  = { 'f', Num(std::clamp(0.05 + 0.35 * (double)nv.resonance, 0.0, 0.55)) };
+         k["volume"]    = { 'f', "0.88" };
+         // Op 1 = carrier, Op 2..4 = harmonic modulators shaped by Brain 2's filter/amp envelopes
+         const double ratios[4] = { 1.0, modR, (double)(1 + (nv.clusterB % 3)), 0.5 };
+         const double levels[4] = { 0.95, modIdx, nv.bOn ? modIdx * 0.6 : 0.0, nv.bOn ? 0.25 : 0.0 };
+         for (int o = 0; o < 4; o++)
+         {
+            const std::string idx = std::to_string(o + 1);
+            k["ratio" + idx]   = { 'f', Num(ratios[o]) };
+            k["fixed" + idx]   = { 'b', "0" };
+            k["level" + idx]   = { 'f', Num(levels[o]) };
+            k["attack" + idx]  = { 'f', Num(std::clamp((double)(o == 0 ? nv.aAttack : nv.fAttack), 1.0, 800.0)) };
+            k["decay" + idx]   = { 'f', Num(std::clamp((double)(o == 0 ? nv.aDecay : nv.fDecay), 40.0, 2400.0)) };
+            k["sustain" + idx] = { 'f', Num(std::clamp((double)(o == 0 ? nv.aSustain : nv.fSustain), 0.0, 1.0)) };
+            k["release" + idx] = { 'f', Num(std::clamp((double)(o == 0 ? nv.aRelease : nv.fRelease), 30.0, 1800.0)) };
+         }
+         NotePick("neural:fm:c" + std::to_string(nv.clusterA));
+         return k;
+      }
+      if (nv.engine == E::Partials)
+      {
+         k["volume"]   = { 'f', "0.88" };
+         k["pitch"]    = { 'f', "0.0" };
+         k["formant"]  = { 'f', Num(std::clamp((double)nv.aPos * 2.0 - 1.0, -0.8, 0.8)) };
+         k["partials"] = { 'f', Num(std::clamp(0.30 + 0.65 * (double)(nv.cutoff / 14000.0f), 0.25, 1.0)) };
+         k["morph"]    = { 'f', Num(std::clamp((double)nv.bPos, 0.0, 1.0)) };
+         k["speed"]    = { 'f', Num(std::clamp(0.15 + 0.65 * (double)nv.lfoRate, 0.1, 0.85)) };
+         k["noise"]    = { 'f', Num(std::clamp(0.03 + 0.18 * (double)nv.drive, 0.0, 0.25)) };
+         k["release"]  = { 'f', Num(std::clamp((double)nv.aRelease, 80.0, 2200.0)) };
+         k["loop"]     = { 'b', "1" };
+         NotePick("neural:partials:c" + std::to_string(nv.clusterA));
+         return k;
+      }
+      // Wavetable (default dual-engine layered synth)
       k["volume"] = { 'f', "0.9" };
       k["frequency"] = { 'f', "440" };
       k["glide"] = { 'f', "0" };
@@ -1274,14 +1355,54 @@ namespace
          EngineFilter(k, e, nv.filterType, nv.cutoff, nv.resonance, nv.filterEnvAmt, nv.fAttack, nv.fDecay, nv.fSustain, nv.fRelease);
          EngineAmp(k, e, nv.aAttack, nv.aDecay, nv.aSustain, nv.aRelease);
       }
-      NotePick("neural:synth:c" + std::to_string(nv.clusterA) + "_" + std::to_string(nv.clusterB));
+      NotePick("neural:wavetable:c" + std::to_string(nv.clusterA) + "_" + std::to_string(nv.clusterB));
       return k;
    }
 
-   NeuralSampleGen::Context MakeNeuralCtx(const GenStyle& st, const SampleStyles::Recipe& recipe, float bpm, int scale, int role, uint64_t salt, bool isPluck = false)
+   // Attach rhythmic time-varying modulation (OfflineGraph::Motion) driven by Brain 2's LFO head.
+   void AddNeuralMotion(std::vector<app::OfflineGraph::Motion>& motions, int nodeId, const NeuralSampleGen::SynthVoiceOutput& nv, bool isPad)
+   {
+      using E = NeuralSampleGen::SynthEngine;
+      if (nv.lfoDepth < 0.14f && !isPad)
+         return;
+      app::OfflineGraph::Motion m;
+      m.node = nodeId;
+      m.periodBeats = isPad ? (32.0f - 20.0f * nv.lfoRate) : (16.0f - 10.0f * nv.lfoRate);
+      m.phase = 0.0f;
+      if (nv.engine == E::Wavetable)
+      {
+         m.key = "a.position";
+         const float span = 0.12f + 0.38f * nv.lfoDepth;
+         const float mid = std::clamp(nv.aPos, 0.22f, 0.78f);
+         m.lo = std::max(0.02f, mid - span * 0.5f);
+         m.hi = std::min(0.98f, mid + span * 0.5f);
+         motions.push_back(m);
+      }
+      else if (nv.engine == E::Analog)
+      {
+         m.key = "cutoff";
+         const float spread = 1.0f + 0.55f * nv.lfoDepth;
+         m.lo = std::max(260.0f, nv.cutoff / spread);
+         m.hi = std::min(15000.0f, nv.cutoff * spread);
+         motions.push_back(m);
+      }
+      else if (nv.engine == E::Partials)
+      {
+         m.key = "morph";
+         const float span = 0.15f + 0.40f * nv.lfoDepth;
+         const float mid = std::clamp(nv.bPos, 0.25f, 0.75f);
+         m.lo = std::max(0.02f, mid - span * 0.5f);
+         m.hi = std::min(0.98f, mid + span * 0.5f);
+         motions.push_back(m);
+      }
+   }
+
+   NeuralSampleGen::Context MakeNeuralCtx(const GenStyle& st, const SampleStyles::Recipe& recipe, float bpm, int scale, int role, uint64_t salt, bool isPluck = false, bool isSound = false)
    {
       NeuralSampleGen::Context c;
-      c.seed = ((uint64_t)recipe.seed * 6364136223846793005ull + 1442695040888963407ull) ^ salt;
+      const uint32_t effSeed = isSound ? (recipe.soundSeed > 0 ? recipe.soundSeed : recipe.seed)
+                                       : (recipe.noteSeed > 0 ? recipe.noteSeed : recipe.seed);
+      c.seed = ((uint64_t)effSeed * 6364136223846793005ull + 1442695040888963407ull) ^ salt;
       c.familyIndex = NeuralSampleGen::FamilyIndex(st.family);
       c.role = role;
       c.minor = !(scale == MusicTime::kMajor || scale == MusicTime::kLydian || scale == MusicTime::kMixolydian || scale == MusicTime::kMajorPentatonic);
@@ -2187,7 +2308,7 @@ Compiled Compile(const Recipe& recipe)
       const auto ng = NeuralSampleGen::GenerateGroove(gCtx, lanes);
       for (int i = 0; i < 8; i++)
       {
-         propLanes[i] = ng.lanes[i];
+         propLanes[i] = ng.lanes32[i];
          lanes[i] = propLanes[i].c_str();
       }
       drumSync = ng.syncopation;
@@ -2277,7 +2398,7 @@ Compiled Compile(const Recipe& recipe)
          const bool ghostLane = i == 1 || i == 2 || i == 3 || i == 4;
          auto stepVel = [&](const std::string& p, int k, Rng& r)
          {
-            const char c = p.empty() ? '.' : p[(size_t)(k % 16)];
+            const char c = p.empty() ? '.' : p[(size_t)(k % (int)p.size())];
             double v = c == 'x' ? 1.0 : c == 'o' ? 0.45 : 0.0;
             if (v > 0.0)
             {
@@ -2780,9 +2901,11 @@ Compiled Compile(const Recipe& recipe)
       const std::string picked = pickVoice(st.synth);
       if (!picked.empty())
       {
-         // Brain 2: Clustered Conditional Synth CVAE conditioned on Brain 1's NoteContext (Link Layer).
-         const auto nv = NeuralSampleGen::GenerateSynthVoice(bCtx, bNoteCtx);
-         const int sy = g.Add("Wavetable", seed(), NeuralVoiceParams(nv));
+         // Brain 2: Multi-Engine Clustered Synth CVAE conditioned on Brain 1's NoteContext (Link Layer).
+         const auto bsCtx = MakeNeuralCtx(st, recipe, out.bpm, out.scale, 0, 0xBA550001ull, false, true);
+         const auto nv = NeuralSampleGen::GenerateSynthVoice(bsCtx, bNoteCtx);
+         const int sy = g.Add(NeuralEngineName(nv.engine), seed(), NeuralVoiceParams(nv));
+         AddNeuralMotion(out.motions, sy, nv, false);
          g.Connect(sq, sy, true);
          const int fxChoices[] = { 0, 1, 1, 2 };
          int end = chain(sy, fxChoices[rng.Range(4)], true);
@@ -2877,8 +3000,8 @@ Compiled Compile(const Recipe& recipe)
          int sy = 0;
          if ((pads || plucks) && std::string(shapedVoice) == "Wavetable")
          {
-            // Brain 2: Clustered Conditional Synth CVAE for Pads (role=3) & Plucks (role=4, isPluck=true) + Link Layer.
-            const auto ppCtx = MakeNeuralCtx(st, recipe, out.bpm, out.scale, pads ? 3 : 4, pads ? 0x9AD50001ull : 0x910C0001ull, plucks);
+            // Brain 2: Multi-Engine Clustered Synth CVAE for Pads (role=3) & Plucks (role=4, isPluck=true) + Link Layer.
+            const auto ppCtx = MakeNeuralCtx(st, recipe, out.bpm, out.scale, pads ? 3 : 4, pads ? 0x9AD50001ull : 0x910C0001ull, plucks, true);
             NeuralSampleGen::NoteContext ppNoteCtx;
             ppNoteCtx.noteDensity = pads ? 0.14f : 0.72f;
             ppNoteCtx.medianPitchNorm = 0.56f;
@@ -2892,20 +3015,8 @@ Compiled Compile(const Recipe& recipe)
             const auto ppVoice = NeuralSampleGen::GenerateSynthVoice(ppCtx, ppNoteCtx);
             lastNeuralFx = ppVoice;
             hasNeuralFx = true;
-            sy = g.Add("Wavetable", seed(), NeuralVoiceParams(ppVoice));
-            if (pads)
-            {
-               app::OfflineGraph::Motion m;
-               m.node = sy;
-               m.key = "a.position";
-               const float span = 0.12f + 0.35f * ppVoice.lfoDepth;
-               const float mid = std::clamp(ppVoice.aPos, 0.25f, 0.75f);
-               m.lo = std::max(0.02f, mid - span * 0.5f);
-               m.hi = std::min(0.98f, mid + span * 0.5f);
-               m.periodBeats = 32.0f - 20.0f * ppVoice.lfoRate;
-               m.phase = 0.0f;
-               out.motions.push_back(m);
-            }
+            sy = g.Add(NeuralEngineName(ppVoice.engine), seed(), NeuralVoiceParams(ppVoice));
+            AddNeuralMotion(out.motions, sy, ppVoice, pads);
          }
          else
          {
@@ -2988,7 +3099,16 @@ Compiled Compile(const Recipe& recipe)
          p["vel" + std::to_string(k)] = { 'f', Num(std::round(std::clamp(v, 0.25, 1.0) * 100.0) / 100.0) };
       }
       const int ms = g.Add("Note Sequencer", seed(), p);
-      const int mn = noteChain(ms, st.motifNotefx);
+      // Human pocket: neural micro-timing & velocity humanization driven by GrooveNet swing + NoteSeqNet velocity spread.
+      int mn = noteChain(ms, st.motifNotefx);
+      if (recipe.energy < 0.85f)
+      {
+         const double hMs = std::clamp(3.0 + 18.0 * (double)(neuralSwing >= 0.0f ? neuralSwing : st.swing), 2.0, 14.0);
+         const double hVel = std::clamp(6.0 + 35.0 * (double)mNoteCtx.velStd, 4.0, 18.0);
+         const int hm = g.Add("Humanizer", seed(), F({ { "timingMs", hMs }, { "velocityPct", hVel } }));
+         g.Connect(mn, hm, true);
+         mn = hm;
+      }
       std::string synth = pick(st.motifSynth);
       if (synth.empty())
          synth = Split(st.motifSynth).empty() ? "" : Split(st.motifSynth)[0];
@@ -2996,11 +3116,13 @@ Compiled Compile(const Recipe& recipe)
       {
          g.melodic = true;
          const int motifSeed = seed();
-         // Brain 2: Clustered Conditional Synth CVAE conditioned on Brain 1's NoteContext (Link Layer).
-         const auto nv = NeuralSampleGen::GenerateSynthVoice(mCtx, mNoteCtx);
+         // Brain 2: Multi-Engine Clustered Synth CVAE conditioned on Brain 1's NoteContext (Link Layer).
+         const auto msCtx = MakeNeuralCtx(st, recipe, out.bpm, out.scale, 4, 0xAE10D001ull, false, true);
+         const auto nv = NeuralSampleGen::GenerateSynthVoice(msCtx, mNoteCtx);
          lastNeuralFx = nv;
          hasNeuralFx = true;
          const Params k = NeuralVoiceParams(nv);
+         const char* synthType = NeuralEngineName(nv.engine);
          // The full mix's motif plays a real instrument, one a take (its own stream: no other draw moves).
          Params real;
          const char* realType = nullptr;
@@ -3013,7 +3135,9 @@ Compiled Compile(const Recipe& recipe)
                  : which == 1 ? RealVoice("String", { "Nylon Guitar", "Steel Guitar", "Concert Harp", "Violin Pizzicato", "Struck Dulcimer" }, rv)
                               : RealVoice("Wind", { "Tenor Sax", "Clarinet", "Breathy Flute", "Solo Trumpet", "Soft Horn" }, rv);
          }
-         const int sy = real.empty() ? g.Add("Wavetable", motifSeed, k) : g.Add(realType, 0, real);
+         const int sy = real.empty() ? g.Add(synthType, motifSeed, k) : g.Add(realType, 0, real);
+         if (real.empty())
+            AddNeuralMotion(out.motions, sy, nv, false);
          g.melodic = false;
          g.Connect(mn, sy, true);
          synths.push_back(sy);
@@ -4167,6 +4291,32 @@ Compiled Compile(const Recipe& recipe)
    for (const auto& ch : chans)
       g.Connect(ch.first, mx, false);
    end = mx;
+   if (hasNeuralFx && !drumPart)
+   {
+      // Neural Studio FX Chain (Brain 2 FX Head): analog tube saturation, lush stereo phaser, subtle lo-fi texture.
+      if (lastNeuralFx.drive > 0.36f && !ban.count("Saturator"))
+      {
+         const double amt = std::clamp((double)(lastNeuralFx.drive - 0.25f) * 0.75, 0.12, 0.55);
+         const int sat = g.Add("Saturator", seed(), F({ { "model1", 1.0 }, { "amount1", amt }, { "mix", 0.55 } }));
+         g.Connect(end, sat, false);
+         end = sat;
+      }
+      if (lastNeuralFx.chorusMix > 0.36f && !bassPart && !pads && !ban.count("Phaser"))
+      {
+         const double pMix = std::clamp((double)(lastNeuralFx.chorusMix - 0.20f) * 0.8, 0.12, 0.42);
+         const int ph = g.Add("Phaser", seed(), F({ { "cutoff", 700.0 + 1200.0 * (double)lastNeuralFx.aPos }, { "depth", 0.55 },
+                                                    { "order", 4.0 }, { "spread", 0.65 }, { "rate", 0.18 + 0.65 * (double)lastNeuralFx.lfoRate },
+                                                    { "mix", pMix } }));
+         g.Connect(end, ph, false);
+         end = ph;
+      }
+      if (recipe.variation > 0.78f && recipe.tone < 0.15f && !bassPart && !pads && !ban.count("Bitcrush"))
+      {
+         const int bc = g.Add("Bitcrush", seed(), F({ { "rate", 14000.0 }, { "bits", 10.0 }, { "dither", 1.0 }, { "mix", 0.22 } }));
+         g.Connect(end, bc, false);
+         end = bc;
+      }
+   }
    if (reverbOn)
    {
       const bool wide = std::string(st.family) == "ambient" || pads || fxPart || texPart;
