@@ -7,9 +7,11 @@ of pack zips into the catalog (SHA-256, size, URLs) and, with --publish, uploads
 Why: the catalog used to ride on whichever app release was "latest"; cutting a new app release without it left
 every user's Extensions tab empty.
 
-Input: a folder of  <id>-<platform>.zip  (platform = macos | windows-x64 | windows-arm64 | linux-x64), each zip
-with a pack.json {"id","version"} at its root. Name and purpose per pack come from tools/release/packs.json.
-Files are uploaded as <id>-<version>-<platform>.zip, so an older catalog's SHA-256 never meets a newer zip.
+Input: a folder of  <id>-<platform>.zip  (platform = macos | windows-x64 | windows-arm64 | linux-x64, or `any`
+for one zip every platform uses), each zip with a pack.json {"id","version"[,"requires"]} at its root. Ids may
+contain '-'. Name and purpose per pack come from tools/release/packs.json. Files are uploaded as
+<id>-<version>-<platform>.zip, so an older catalog's SHA-256 never meets a newer zip. The live catalog's other
+packs are kept: publishing one pack never drops the rest (--replace builds the catalog from PACKDIR alone).
 
 Usage:
     python3 tools/release/publish_extensions.py PACKDIR                 # build ./extensions.json, print what would upload
@@ -43,20 +45,23 @@ def build(packdir):
         if not fn.endswith(".zip"):
             continue
         stem = fn[:-4]
-        pid, _, plat = stem.partition("-")
-        # ids may not contain '-'; platform keys do ("windows-x64")
-        if plat not in PLATFORMS:
-            sys.exit(f"{fn}: expected <id>-<platform>.zip with platform one of {', '.join(PLATFORMS)}")
+        plat = next((k for k in PLATFORMS + ("any",) if stem.endswith("-" + k)), None)
+        if plat is None:
+            sys.exit(f"{fn}: expected <id>-<platform>.zip with platform one of {', '.join(PLATFORMS)} or any")
+        pid = stem[:-len(plat) - 1]
         path = os.path.join(packdir, fn)
         with zipfile.ZipFile(path) as z:
             pj = json.loads(z.read("pack.json"))
         if pj.get("id") != pid:
             sys.exit(f"{fn}: pack.json id {pj.get('id')!r} does not match the file name")
-        p = packs.setdefault(pid, {"id": pid, "version": pj["version"], "size": 0, "files": {}})
+        p = packs.setdefault(pid, {"id": pid, "version": pj["version"], "size": 0, "files": {},
+                                   "requires": list(pj.get("requires", []))})
         if p["version"] != pj["version"]:
             sys.exit(f"{pid}: platform zips disagree on version ({p['version']} vs {pj['version']})")
         up = f"{pid}-{pj['version']}-{plat}.zip"
-        p["files"][plat] = {"url": f"{BASE}/{up}", "sha256": sha256(path)}
+        entry = {"url": f"{BASE}/{up}", "sha256": sha256(path)}
+        for k in (PLATFORMS if plat == "any" else (plat,)):
+            p["files"][k] = entry
         p["size"] = max(p["size"], os.path.getsize(path))
         uploads.append((path, up))
     if not packs:
@@ -66,9 +71,27 @@ def build(packdir):
         m = meta.get(pid)
         if not m:
             sys.exit(f"{pid}: add name and purpose to tools/release/packs.json")
-        out.append({"id": pid, "name": m["name"], "purpose": m["purpose"], "version": p["version"],
-                    "size": p["size"], "files": p["files"]})
+        e = {"id": pid, "name": m["name"], "purpose": m["purpose"], "version": p["version"],
+             "size": p["size"], "files": p["files"]}
+        if p["requires"]:
+            e["requires"] = p["requires"]
+        out.append(e)
     return {"schema": 1, "packs": out}, uploads
+
+
+def merge_live(catalog):
+    """Keep every live pack this publish does not replace."""
+    try:
+        with urllib.request.urlopen(f"{BASE}/extensions.json", timeout=30) as r:
+            live = json.load(r)
+    except Exception as e:  # first publish, or offline: nothing to keep
+        print(f"no live catalog to merge ({e})")
+        return catalog
+    mine = {p["id"] for p in catalog["packs"]}
+    kept = [p for p in live.get("packs", []) if p.get("id") not in mine]
+    for p in kept:
+        print(f"  keeping live pack {p['id']} {p.get('version')}")
+    return {"schema": 1, "packs": kept + catalog["packs"]}
 
 
 def gh(*args):
@@ -99,8 +122,12 @@ def verify():
     with urllib.request.urlopen(f"{BASE}/extensions.json") as r:
         cat = json.load(r)
     bad = 0
+    seen = set()
     for p in cat["packs"]:
         for plat, f in p["files"].items():
+            if f["url"] in seen:  # an `any` zip is listed under every platform
+                continue
+            seen.add(f["url"])
             h = hashlib.sha256()
             with urllib.request.urlopen(f["url"]) as r:
                 for chunk in iter(lambda: r.read(1 << 20), b""):
@@ -117,12 +144,15 @@ def main():
     ap.add_argument("--publish", action="store_true")
     ap.add_argument("--also-latest", action="store_true")
     ap.add_argument("--verify", action="store_true")
+    ap.add_argument("--replace", action="store_true", help="catalog = PACKDIR only (drop live packs not in it)")
     a = ap.parse_args()
     if a.verify:
         verify()
     if not a.packdir:
         ap.error("PACKDIR required unless --verify")
     catalog, uploads = build(a.packdir)
+    if not a.replace:
+        catalog = merge_live(catalog)
     out = os.path.join(os.getcwd(), "extensions.json")
     json.dump(catalog, open(out, "w"), indent=1)
     print(f"wrote {out}")

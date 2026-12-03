@@ -86,16 +86,27 @@ def _healthy(port: int) -> bool:
     return isinstance(h, dict) and h.get("status") == "ok"
 
 
+def model_file(home: Path, manifest: Dict[str, Any]) -> Path:
+    """The base GGUF. It ships in its own pack (manifest "model_pack", a sibling folder) because base + LoRAs
+    together pass GitHub's 2 GiB per-file limit; FIELD_CODER_MODEL_FILE overrides for tests and dev."""
+    if os.environ.get("FIELD_CODER_MODEL_FILE"):
+        return Path(os.environ["FIELD_CODER_MODEL_FILE"])
+    if manifest.get("model_pack"):
+        return home.parent / str(manifest["model_pack"]) / str(manifest["model"])
+    return home / str(manifest["model"])
+
+
 def server_command(home: Path, manifest: Dict[str, Any], port: int) -> List[str]:
     """llama-server with the base model and every route's LoRA, all off until a request turns one on."""
     exe = str(home / manifest["server"])
-    cmd = [exe, "-m", str(home / manifest["model"]), "--host", "127.0.0.1", "--port", str(port),
+    cmd = [exe, "-m", str(model_file(home, manifest)), "--host", "127.0.0.1", "--port", str(port),
            "-c", str(int(manifest.get("ctx", 8192))), "--lora-init-without-apply", "--no-webui"]
     threads = manifest.get("threads")
     if threads:
         cmd += ["-t", str(int(threads))]
-    if manifest.get("gpu_layers") is not None:
-        cmd += ["-ngl", str(int(manifest["gpu_layers"]))]
+    gpu = os.environ.get("FIELD_CODER_GPU_LAYERS", manifest.get("gpu_layers"))  # 0 = CPU only, for a GPU that fails
+    if gpu is not None and str(gpu) != "":
+        cmd += ["-ngl", str(int(gpu))]
     for _route, rel in sorted(manifest.get("loras", {}).items()):
         cmd += ["--lora", str(home / rel)]
     return cmd
@@ -157,6 +168,9 @@ def _start_keeper(home: Path) -> None:
 
 def ensure_server(home: Path, timeout_s: float = START_TIMEOUT_S) -> int:
     """The port of a healthy resident server, starting one when none answers."""
+    manifest = runtime_manifest(home) or {}
+    if manifest and not model_file(home, manifest).is_file():
+        raise RuntimeError(f"the {manifest.get('model_pack', 'Field Coder model')} extension is not installed")
     state = _state_dir(home)
     sj = state / "server.json"
 

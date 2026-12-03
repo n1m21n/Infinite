@@ -29,7 +29,19 @@ _CANDIDATE_BINS = (
     "/Users/namansoni/Infinite/repo/build-dev/Infinite.app/Contents/MacOS/Infinite",
 )
 DEFAULT_BIN = next((p for p in _CANDIDATE_BINS if p and os.path.exists(p)), _CANDIDATE_BINS[-1])
-DESCRIBE_JSON = REPO_ROOT / "build" / "field-coder" / "describe.json"
+def _describe_json() -> Path:
+    """Node registry dump: next to an installed pack (one per Infinite build), else the dev build folder."""
+    if os.environ.get("FIELD_CODER_DESCRIBE"):
+        return Path(os.environ["FIELD_CODER_DESCRIBE"])
+    home = os.environ.get("FIELD_CODER_HOME")
+    if home:
+        b = os.environ.get("INFINITE_BIN", "")
+        tag = int(os.path.getmtime(b)) if b and os.path.exists(b) else 0
+        return Path(home) / f"describe-{tag}.json"
+    return REPO_ROOT / "build" / "field-coder" / "describe.json"
+
+
+DESCRIBE_JSON = _describe_json()
 
 KIND_META: Dict[str, Dict[str, str]] = {
     "field-pixel": {"category": "Source", "type": "FieldPixel", "key": "code", "ext": ".field", "domain": "visual"},

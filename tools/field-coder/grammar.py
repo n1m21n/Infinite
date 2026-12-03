@@ -11,13 +11,26 @@ from __future__ import annotations
 
 import difflib
 import json
+import os
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 TOOL_DIR = Path(__file__).resolve().parent
 REPO_ROOT = TOOL_DIR.parent.parent
-DESCRIBE_JSON = REPO_ROOT / "build" / "field-coder" / "describe.json"
+def _describe_json() -> Path:
+    """Node registry dump: next to an installed pack (one per Infinite build), else the dev build folder."""
+    if os.environ.get("FIELD_CODER_DESCRIBE"):
+        return Path(os.environ["FIELD_CODER_DESCRIBE"])
+    home = os.environ.get("FIELD_CODER_HOME")
+    if home:
+        b = os.environ.get("INFINITE_BIN", "")
+        tag = int(os.path.getmtime(b)) if b and os.path.exists(b) else 0
+        return Path(home) / f"describe-{tag}.json"
+    return REPO_ROOT / "build" / "field-coder" / "describe.json"
+
+
+DESCRIBE_JSON = _describe_json()
 
 _REGISTRY_CACHE: Optional[Dict[str, Any]] = None
 

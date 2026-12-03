@@ -288,7 +288,13 @@ def evaluate_arm(
         raise ValueError(f"Unknown arm '{arm}'. Expected one of: {', '.join(ARM_CONFIGS)}")
     cfg = ARM_CONFIGS[arm]
     model_id = model_override or cfg["model"]
-    engine = FieldCoderEngine(model_id=model_id, adapter_path=None, mock=mock)
+    # An installed llama pack (FIELD_CODER_HOME with runtime.json) is benched as shipped: the gate in
+    # .github/workflows/field-coder-pack.yml compares it against the MLX numbers before publishing.
+    from engine import make_engine  # noqa: PLC0415
+    engine = make_engine(model_id=model_id, mock=mock)
+    if not mock and engine.__class__.__name__ == "LlamaEngine":
+        model_id = engine.model_id
+    no_budget = os.environ.get("FIELD_CODER_BENCH_NO_BUDGET") == "1"
     oracles_mod = None
     if is_bench_v2:
         try:
@@ -347,7 +353,7 @@ def evaluate_arm(
             want_render=loop_render,
             want_audio=loop_audio,
             predicates=loop_preds,
-            budget_ms=cfg.get("budget_ms"),
+            budget_ms=None if no_budget else cfg.get("budget_ms"),
             fast_check=bool(cfg.get("fast_check")),
             start_patch=start_patch,
             use_rag_docs=bool(cfg["rag"]),

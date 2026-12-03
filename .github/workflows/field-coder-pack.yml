@@ -1,0 +1,229 @@
+name: Field Coder pack
+
+# Builds the Field Coder extension packs from the field-coder-v3.1 MLX adapters (plan docs/plans/field-coder
+# Block 5): MLX LoRA -> GGUF LoRA, one runtime pack per OS (Python + llama-server + code + LoRAs) and one model
+# pack (Qwen2.5-Coder-3B-Instruct Q4_K_M) for every OS. Gate: bench_v3 dev on the shipped llama path must pass
+# at least MIN_PASS of 39 (MLX scored 22). Smoke: each OS starts the server from the unpacked pack and gets a
+# completion. Publish (manual, publish=true) only after both: uploads to the fixed `extensions` release.
+# Nothing here runs on the owner's Mac.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Pack version"
+        default: "1.0.0"
+      publish:
+        description: "Upload to the extensions release after the gate and smokes pass"
+        type: boolean
+        default: false
+      min_pass:
+        description: "Gate: bench_v3 dev tasks that must pass (MLX 3B v3.1 = 22/39)"
+        default: "21"
+  push:
+    branches: ["feature/field-coder-**"]
+    paths:
+      - ".github/workflows/field-coder-pack.yml"
+      - "tools/field-coder/**"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: field-coder-pack-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ADAPTERS_TAG: field-coder-v3.1
+  ADAPTERS_FILE: field-coder-mlx-3b-v3.1.tar.gz
+  LLAMA_TAG: b12774
+  BASE_REPO: Qwen/Qwen2.5-Coder-3B-Instruct-GGUF
+  BASE_FILE: qwen2.5-coder-3b-instruct-q4_k_m.gguf
+  # graph is left out: unified_sft serves graph/fix/iterate (resolve_best_adapter), so graph would never load.
+  ROUTES: "3b/sound 3b/3d 3b/visual 3b/unified_sft"
+
+jobs:
+  convert:
+    name: Convert LoRAs and build packs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Adapters
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/adapters"
+          gh release download "$ADAPTERS_TAG" -p "$ADAPTERS_FILE" -p SHA256SUMS.txt -D "$RUNNER_TEMP/dl"
+          (cd "$RUNNER_TEMP/dl" && grep " $ADAPTERS_FILE\$" SHA256SUMS.txt | sha256sum -c -)
+          tar xzf "$RUNNER_TEMP/dl/$ADAPTERS_FILE" -C "$RUNNER_TEMP/adapters"
+          rm -rf "$RUNNER_TEMP/dl"
+      - name: llama.cpp converter
+        run: |
+          git clone --depth 1 --branch "$LLAMA_TAG" https://github.com/ggml-org/llama.cpp "$RUNNER_TEMP/llama.cpp"
+          python -m pip install --upgrade pip
+          python -m pip install --extra-index-url https://download.pytorch.org/whl/cpu \
+            -r "$RUNNER_TEMP/llama.cpp/requirements/requirements-convert_lora_to_gguf.txt"
+          python -m pip install safetensors
+      - name: MLX LoRA -> GGUF
+        run: |
+          python tools/field-coder/convert_gguf.py --adapters "$RUNNER_TEMP/adapters" \
+            --llama "$RUNNER_TEMP/llama.cpp" --out "$RUNNER_TEMP/loras" --only $ROUTES
+          ls -la "$RUNNER_TEMP/loras"
+      - name: Base model
+        run: |
+          curl -fL --retry 3 -o "$RUNNER_TEMP/$BASE_FILE" \
+            "https://huggingface.co/$BASE_REPO/resolve/main/$BASE_FILE"
+          ls -la "$RUNNER_TEMP/$BASE_FILE"
+      - name: Packs
+        run: |
+          v="${{ inputs.version || '0.0.0-dev' }}"
+          for p in macos windows-x64 windows-arm64 linux-x64; do
+            python tools/field-coder/build_pack.py runtime --platform $p --loras "$RUNNER_TEMP/loras" \
+              --version "$v" --out packs --cache "$RUNNER_TEMP/cache"
+          done
+          python tools/field-coder/build_pack.py model --gguf "$RUNNER_TEMP/$BASE_FILE" --version "$v" --out model
+          ls -la packs model
+      - uses: actions/upload-artifact@v4
+        with:
+          name: field-coder-packs
+          path: packs/*.zip
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: field-coder-model
+          path: model/*.zip
+          compression-level: 0
+          retention-days: 7
+
+  gate:
+    name: Gate (bench_v3 dev on Linux, llama path)
+    needs: convert
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install dependencies
+        run: sudo tools/linux/deps-apt.sh
+      - name: Setup ccache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: field-coder-pack-${{ github.ref }}
+          restore-keys: |
+            agent-bench-
+            linux-clang-
+      - name: Build Infinite
+        run: |
+          export CC_FAMILY=clang
+          tools/linux/build.sh
+      - uses: actions/download-artifact@v4
+        with:
+          name: field-coder-packs
+          path: packs
+      - uses: actions/download-artifact@v4
+        with:
+          name: field-coder-model
+          path: model
+      - name: Install packs
+        run: |
+          ext="$RUNNER_TEMP/ext"
+          mkdir -p "$ext/field-coder" "$ext/field-coder-model"
+          unzip -q packs/field-coder-linux-x64.zip -d "$ext/field-coder"
+          unzip -q model/field-coder-model-any.zip -d "$ext/field-coder-model"
+          echo "EXT=$ext" >> "$GITHUB_ENV"
+      - name: Smoke (Linux)
+        run: |
+          "$EXT/field-coder/python/bin/python3" -I "$EXT/field-coder/fc/pack_smoke.py"
+      - name: Bench
+        env:
+          INFINITE_NO_UPDATE_CHECK: "1"
+          FIELD_CODER_BENCH_NO_BUDGET: "1"
+        run: |
+          export FIELD_CODER_HOME="$EXT/field-coder" INFINITE_BIN="$PWD/build-linux/Infinite"
+          mkdir -p build/fc-gate
+          xvfb-run -a -s "-screen 0 1280x720x24" "$EXT/field-coder/python/bin/python3" tools/field-coder/bench.py \
+            --arm FC-Exec-fast --model field-coder-3B --bench docs/research/field-coder/data/bench_v3.json \
+            --split dev --bin "$INFINITE_BIN" --out-dir build/fc-gate | tee build/fc-gate/bench.txt
+      - name: Gate
+        run: |
+          python3 - <<'PY'
+          import json, glob, os
+          f = glob.glob("build/fc-gate/*FC-Exec-fast*.json")[0]
+          items = json.load(open(f))["items"]
+          n, ok = len(items), sum(1 for i in items if i.get("oracle_ok"))
+          comp = sum(1 for i in items if i.get("compiled"))
+          by = {}
+          for i in items:
+              d = by.setdefault(i["domain"], [0, 0]); d[0] += bool(i.get("oracle_ok")); d[1] += 1
+          need = int("${{ inputs.min_pass || '21' }}")
+          line = f"llama pack bench_v3 dev: {ok}/{n} pass, {comp}/{n} compiled (MLX 22/39); gate >= {need}"
+          print(line)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as s:
+              s.write("### Field Coder pack gate\n\n" + line + "\n\n")
+              for k, (a, b) in sorted(by.items()):
+                  s.write(f"- {k}: {a}/{b}\n")
+          raise SystemExit(0 if ok >= need else 1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: field-coder-gate
+          path: build/fc-gate
+          if-no-files-found: ignore
+
+  smoke:
+    name: Smoke (${{ matrix.platform }})
+    needs: convert
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: macos, os: macos-14, py: python/bin/python3 }
+          - { platform: windows-x64, os: windows-latest, py: python/python.exe }
+          - { platform: windows-arm64, os: windows-11-arm, py: python/python.exe }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: field-coder-packs
+          path: packs
+      - uses: actions/download-artifact@v4
+        with:
+          name: field-coder-model
+          path: model
+      - name: Unpack and run
+        shell: bash
+        run: |
+          ext="$RUNNER_TEMP/ext"
+          mkdir -p "$ext/field-coder" "$ext/field-coder-model"
+          unzip -q "packs/field-coder-${{ matrix.platform }}.zip" -d "$ext/field-coder"
+          unzip -q model/field-coder-model-any.zip -d "$ext/field-coder-model"
+          "$ext/field-coder/${{ matrix.py }}" -I "$ext/field-coder/fc/pack_smoke.py"
+
+  publish:
+    name: Publish to the extensions release
+    needs: [gate, smoke]
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: field-coder-packs
+          path: out
+      - uses: actions/download-artifact@v4
+        with:
+          name: field-coder-model
+          path: out
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/release/publish_extensions.py out --publish
+          python3 tools/release/publish_extensions.py --verify
