@@ -14,5 +14,21 @@
   "field-coder-model": {
     "name": "Field Coder model",
     "purpose": "The 3B base model Field Coder runs on (installed with Field Coder)"
+  },
+  "select": {
+    "name": "Select (SAM 2.1, Depth)",
+    "purpose": "2D View Object Selection, Depth Select and Lens Blur"
+  },
+  "ocr": {
+    "name": "Text (PP-OCRv4)",
+    "purpose": "2D View Extract Text and Select Text"
+  },
+  "upscale": {
+    "name": "Upscale 2x",
+    "purpose": "2D View Layer > Upscale 2x"
+  },
+  "art": {
+    "name": "Line Art and Colorize",
+    "purpose": "2D View photo to line art, and auto-colour for black and white pictures"
   }
 }
