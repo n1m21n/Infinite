@@ -17,8 +17,19 @@
 #endif
 
 #if defined(INFINITE_HAS_RTSAN)
-#include <sanitizer/rtsan_interface.h>
-#define INFINITE_RT_SCOPE() __rtsan::ScopedSanitizeRealtime infiniteRtScope_
+// The runtime's own entry points: what clang emits around a [[clang::nonblocking]] function. The
+// public header has no scoped guard in clang 20, and the attribute would also turn on compile-time
+// effect checks for every callee, so the scope calls them directly.
+extern "C" void __rtsan_realtime_enter();
+extern "C" void __rtsan_realtime_exit();
+struct InfiniteRtScope
+{
+   InfiniteRtScope() { __rtsan_realtime_enter(); }
+   ~InfiniteRtScope() { __rtsan_realtime_exit(); }
+   InfiniteRtScope(const InfiniteRtScope&) = delete;
+   InfiniteRtScope& operator=(const InfiniteRtScope&) = delete;
+};
+#define INFINITE_RT_SCOPE() InfiniteRtScope infiniteRtScope_
 #else
 #define INFINITE_RT_SCOPE() ((void)0)
 #endif
