@@ -289,6 +289,10 @@ the tagline in `README.md`'s first paragraph and `website/index.html`'s
 
 ## Gotchas
 
+- **Only app releases may be "Latest".** Every site download button and the in-app update check read
+  `releases/latest`. A model, adapter or pack release (`field-coder-*`, `extensions`) created without
+  `--latest=false` takes Latest and 404s every download (happened 2026-12-03 with `field-coder-v3.1`; fixed with
+  `gh release edit v2.1.0 --latest`). Create non-app releases with `gh release create <tag> --latest=false ...`.
 - `website/index.html` hardcodes the version string as plain text in the
   download card (`<span class="spec-val">v0.2.X</span>`, in the specs-grid
   next to the Version label) — nothing in `driver.sh` updates this, so it
