@@ -812,6 +812,58 @@ jobs:
           name: clang-tidy-log
           path: clang-tidy.log
 
+  # RealtimeSanitizer (clang 20+, Linux only). INFINITE_RT_SCOPE() in
+  # src/audio/AudioEngine.cpp marks every audio block (device callback,
+  # offline block, worker share) as real-time, so any malloc/free, lock,
+  # sleep or file call a node makes inside one is reported with its stack.
+  # Informational for now: prints a count and the top offenders, uploads the
+  # full log, never fails the run. Ratchet it to a gate once the baseline is 0.
+  linux-rtsan:
+    name: Linux RealtimeSanitizer (audio thread)
+    needs: detect
+    if: needs.detect.outputs.has_linux == 'true'
+    runs-on: ubuntu-24.04
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install dependencies + clang 20
+        run: |
+          sudo tools/linux/deps-apt.sh
+          wget -q https://apt.llvm.org/llvm.sh
+          sudo bash llvm.sh 20
+          sudo apt-get install -y libclang-rt-20-dev
+
+      - name: Setup ccache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: linux-rtsan-${{ github.ref }}
+          restore-keys: |
+            linux-rtsan-
+
+      - name: Build (instrumented)
+        run: |
+          export CC=clang-20 CXX=clang++-20 SANITIZE=realtime BUILD_DIR=build-rtsan
+          tools/linux/build.sh
+
+      - name: Headless self-tests under RTSan
+        env:
+          RTSAN_OPTIONS: halt_on_error=false:print_stats_on_exit=true
+        run: |
+          ./.github/scripts/headless-tests.sh build-rtsan/Infinite > rtsan.log 2>&1 || true
+          python3 tools/bughunt/rtsan_summary.py rtsan.log | tee rtsan-summary.txt
+
+      - name: Upload RTSan log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rtsan-log
+          path: |
+            rtsan.log
+            rtsan-summary.txt
+
   # Phase 5 task 5.1/5.2: the real release artifact. Runs on ubuntu-22.04
   # directly (equivalent to building inside tools/linux/Dockerfile.release -
   # same glibc-2.35 floor, same deps-apt.sh) rather than in a nested

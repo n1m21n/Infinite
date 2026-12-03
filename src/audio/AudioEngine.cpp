@@ -1,4 +1,5 @@
 #include "AudioEngine.h"
+#include "RtScope.h"
 #include <cstdlib>
 #include <thread>
 #include <unordered_map>
@@ -745,6 +746,7 @@ void AudioEngine::ApplyMonitor(AudioBuffer& buffer)
 
 void AudioEngine::ProcessOffline(AudioBuffer& buffer)
 {
+   INFINITE_RT_SCOPE();
    Transport::Instance().BeginOfflineAudioBlock(buffer.numFrames);
    ProcessList* list = mCurrent.load(std::memory_order_acquire);
    BeginCaptureSum(buffer.numFrames);
@@ -1443,6 +1445,7 @@ void AudioEngine::RunClaims(uint32_t seq, int worker)
 
 void AudioEngine::WorkerThunk(void* ctx, int worker)
 {
+   INFINITE_RT_SCOPE();
    AudioEngine* self = static_cast<AudioEngine*>(ctx);
    self->RunClaims((uint32_t)(self->mClaim.load(std::memory_order_acquire) >> 32), worker);
 }
@@ -1454,6 +1457,7 @@ void AudioEngine::RenderThunk(float** buffers, int numChannels, int numFrames, v
 
 void AudioEngine::Process(float** buffers, int numChannels, int numFrames)
 {
+   INFINITE_RT_SCOPE();
 #if defined(__x86_64__)
    _mm_setcsr(_mm_getcsr() | 0x8040); // FTZ (bit 15) | DAZ (bit 6)
 #elif defined(__aarch64__)

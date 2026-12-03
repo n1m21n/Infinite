@@ -26,11 +26,12 @@ The bug-hunt kit. Each tool targets a bug class that earlier sprees found by han
 | ASan+UBSan | `-DINFINITE_SANITIZE=address,undefined` | memory errors, UB; hardened stdlib is on by default |
 | TSan | `-DINFINITE_SANITIZE=thread` | data races (audio thread vs main thread) |
 | Hardened only | `-DINFINITE_HARDEN=ON` | `v[i]` past `size()`, empty `front()` — traps even inside capacity, where ASan sees valid memory |
+| RTSan (Linux CI, clang 20) | `-DINFINITE_SANITIZE=realtime` | malloc/free, locks, sleeps, file calls inside an audio block (`INFINITE_RT_SCOPE()` in `src/audio/RtScope.h`); CI job `linux-rtsan`, log read by `rtsan_summary.py` |
 | Coverage | `-DINFINITE_COVERAGE=ON` | nothing; measures what ran. `src/core/CoverageFlush.h` writes the profile before every `std::_Exit` |
 
 The following don't exist on Apple clang (macOS), so they would need Linux CI or Homebrew LLVM:
 - LeakSanitizer (`-fsanitize=leak`)
-- RealtimeSanitizer (`-fsanitize=realtime`)
+- RealtimeSanitizer (`-fsanitize=realtime`): runs in Linux CI, see the RTSan row above
 - libFuzzer
 
 ## param_fuzz.py — every node, headless
