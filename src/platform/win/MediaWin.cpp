@@ -404,10 +404,45 @@ namespace
       return true;
    }
 
+   // The decoder renegotiated its output mid-stream (a hardware decoder MFT
+   // can do this after its first frames). Re-read the row pitch; the frame
+   // size is published to other threads and sizes every buffer, so a change
+   // there is reported as an error rather than followed.
+   bool RefreshVideoOutputType(VideoHandleMf* video, std::string& outError)
+   {
+      IMFMediaType* actual = nullptr;
+      HRESULT hr = video->reader->GetCurrentMediaType(MF_SOURCE_READER_FIRST_VIDEO_STREAM, &actual);
+      if (FAILED(hr))
+      {
+         outError = WinCommon::HrToString("reading renegotiated video format", hr);
+         return false;
+      }
+      UINT64 size64 = 0;
+      actual->GetUINT64(MF_MT_FRAME_SIZE, &size64);
+      UINT32 w = 0, h = 0;
+      UnpackFrameSize(size64, w, h);
+      UINT32 strideU32 = 0;
+      const bool haveStride = SUCCEEDED(actual->GetUINT32(MF_MT_DEFAULT_STRIDE, &strideU32));
+      SafeRelease(&actual);
+      if ((int)w != video->width || (int)h != video->height)
+      {
+         outError = "video frame size changed mid-stream";
+         return false;
+      }
+      video->stride = haveStride ? (LONG)strideU32 : (LONG)video->width * 4;
+      return true;
+   }
+
    // Pulls the next sample through the reader. Returns:
    //   1 -> frame delivered into outPixels/outTimeHns
+   //   2 -> no picture this call but the stream goes on (a stream tick, or
+   //        the output type changed) - just read again
    //   0 -> clean end of stream
    //  -1 -> error, outError filled
+   //
+   // ReadSample hands back a null sample for a gap or a format change as well
+   // as at the end. Treating every null as the end used to park the decoder
+   // part-way through a clip, which then stalled offline renders.
    //
    // outPixels is a recycled buffer owned by the handle, so Rgb32ToRgbaFlipped's
    // resize is a no-op after the first frame. A fresh vector here meant a
@@ -424,11 +459,21 @@ namespace
          outError = WinCommon::HrToString("video decode", hr);
          return -1;
       }
-      if (flags & MF_SOURCE_READERF_ENDOFSTREAM || sample == nullptr)
+      if (flags & MF_SOURCE_READERF_ENDOFSTREAM)
       {
          SafeRelease(&sample);
          return 0;
       }
+      if (flags & MF_SOURCE_READERF_CURRENTMEDIATYPECHANGED)
+      {
+         if (!RefreshVideoOutputType(video, outError))
+         {
+            SafeRelease(&sample);
+            return -1;
+         }
+      }
+      if (sample == nullptr)
+         return 2;
 
       LONGLONG timeHns = 0;
       sample->GetSampleTime(&timeHns);
@@ -576,6 +621,8 @@ namespace
             {
                LONGLONG t = 0;
                const int got = ReadNextVideoFrame(video, scratch, t, probeError);
+               if (got == 2)
+                  continue;
                if (got <= 0)
                   break;
                lastTimeHns = t;
@@ -601,6 +648,10 @@ namespace
 
       video->running.store(true, std::memory_order_release);
 
+      // Where the reader was last told to go. A seek lands on the keyframe
+      // before it, so the frames that follow are behind this position until
+      // the decoder has worked forward to it.
+      LONGLONG lastSeekHns = 0;
 
       while (!video->stop.load(std::memory_order_acquire))
       {
@@ -610,10 +661,14 @@ namespace
          // A jump far enough forward that decoding every intervening frame
          // would take longer than seeking to the nearest keyframe. Small gaps
          // stay on the sequential path, which is both exact and cheaper.
-         const LONGLONG decodeHead =
+         // Measured from the seek position as well as the decode head: right
+         // after a seek the head sits back at the keyframe, and judging the
+         // gap from there alone re-seeked to the same keyframe forever
+         // whenever keyframes were over a second apart.
+         LONGLONG decodeHead =
             (LONGLONG)video->decodeHeadHns.load(std::memory_order_acquire);
          const bool jumpedForward =
-            decodeHead >= 0 && target > decodeHead + kVideoForwardSeekHns;
+            decodeHead >= 0 && target > std::max(decodeHead, lastSeekHns) + kVideoForwardSeekHns;
 
          bool needSeek = false;
          size_t queued = 0;
@@ -651,6 +706,10 @@ namespace
             seek.hVal.QuadPart = target;
             if (FAILED(video->reader->SetCurrentPosition(GUID_NULL, seek)))
                break;
+            lastSeekHns = target;
+            // The local copy too: the old head would make the ordering guard
+            // below throw away the first frame after a backwards seek.
+            decodeHead = -1;
             video->decodeHeadHns.store(-1, std::memory_order_release);
             video->endOfStream.store(false, std::memory_order_release);
             if (video->bench)
@@ -697,6 +756,12 @@ namespace
                video->bench->loopDecodeMs.Push(endMs - video->bench->restartStartMs);
                video->bench->restartStartMs = -1.0;
             }
+         }
+         if (got == 2)
+         {
+            std::lock_guard<std::mutex> lock(video->mutex);
+            video->recycle.push_back(std::move(frame));
+            continue;
          }
          if (got <= 0)
          {
