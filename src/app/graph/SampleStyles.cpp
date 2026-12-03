@@ -680,7 +680,7 @@ namespace
       return 5;
    }
 
-   void ProposeGroove(Rng& cr, const GenStyle& st, bool mine, const char* inLanes[8], std::string outLanes[8], float& outNov, float& outSync)
+   [[maybe_unused]] void ProposeGroove(Rng& cr, const GenStyle& st, bool mine, const char* inLanes[8], std::string outLanes[8], float& outNov, float& outSync)
    {
       const SampleCriticData::StyleDirective& dir = StyleDirectiveFor(st.id);
       const float emoGroove = dir.pocket;     // groove pocket
@@ -822,7 +822,7 @@ namespace
       return true;
    }
 
-   std::string ProposeBass(Rng& cr, bool mine, const std::string& cardBass, const std::string& kickLane)
+   [[maybe_unused]] std::string ProposeBass(Rng& cr, bool mine, const std::string& cardBass, const std::string& kickLane)
    {
       if (cardBass.find_first_not_of('.') == std::string::npos)
          return cardBass;
@@ -948,7 +948,7 @@ namespace
       return true;
    }
 
-   void ProposeMotif(Rng& cr, const GenStyle& st, bool mine, int root, int scaleId, std::vector<std::pair<int, bool>>& seq, float& outNov)
+   [[maybe_unused]] void ProposeMotif(Rng& cr, const GenStyle& st, bool mine, int root, int scaleId, std::vector<std::pair<int, bool>>& seq, float& outNov)
    {
       const SampleCriticData::StyleDirective& dir = StyleDirectiveFor(st.id);
       const float emoHappy = dir.affect[0];        // valence
@@ -1095,7 +1095,7 @@ namespace
    constexpr double kSine = 0.0, kSaw = 0.667, kSquare = 1.0;
 
    // A whole voice: both engines, the A/B balance (equal power), one filter and one amp shape on both.
-   Params DesignVoice(Voice v, Rng& r)
+   [[maybe_unused]] Params DesignVoice(Voice v, Rng& r)
    {
       NotePick("voice:designed:" + std::to_string((int)v));
       Params k;
@@ -1171,7 +1171,7 @@ namespace
    // nothing resonates past 0.6, releases stay short enough for a loop, and the louder engine plays the note itself
    // (the part's own register logic places it), the other keeping its interval to it.
    enum class BankRole { Bass, Lead, Synth, Pluck };
-   Params BankVoice(BankRole role, Rng& r)
+   [[maybe_unused]] Params BankVoice(BankRole role, Rng& r)
    {
       static const int kStyles[][2] = { { 0, 0 }, { 2, 2 }, { 1, 4 }, { 4, 1 } }; // Bass; Lead; Keys, Sequence; Sequence, Keys
       std::vector<const BankRow*> pool;
@@ -1443,7 +1443,7 @@ namespace
       return pool.back();
    }
    // A progression as real songs use them: common ones often, the rest now and then, leaning further with a taste profile.
-   const int* BankProg(int scale, Rng& r)
+   [[maybe_unused]] const int* BankProg(int scale, Rng& r)
    {
       const int minor = MinorFamily(scale) ? 1 : 0;
       std::vector<double> w;
