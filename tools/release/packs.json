@@ -9,11 +9,11 @@
   },
   "field-coder": {
     "name": "Field Coder",
-    "purpose": "Local coding model the chat hands small sound, picture, 3D and patch edits to (3B, runs offline)"
+    "purpose": "Local coding model the chat hands small sound, picture, 3D and patch edits to (3B, runs offline). Built with Qwen; Qwen Research License, research and evaluation use only"
   },
   "field-coder-model": {
     "name": "Field Coder model",
-    "purpose": "The 3B base model Field Coder runs on (installed with Field Coder)"
+    "purpose": "Qwen2.5-Coder-3B, the base model Field Coder runs on (installed with Field Coder). Qwen Research License, research and evaluation use only"
   },
   "select": {
     "name": "Select (SAM 2.1, Depth)",

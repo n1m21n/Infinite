@@ -175,9 +175,18 @@ def build_runtime(a: argparse.Namespace) -> int:
             "Field Coder, by Naman Soni (n1m21n), https://infinitedevices.org\n"
             f"llama.cpp {LLAMA_TAG} (MIT), https://github.com/ggml-org/llama.cpp\n"
             f"CPython {PY_VERSION} (PSF), python-build-standalone {PY_RELEASE} (MIT/BSD)\n"
-            "LoRAs trained on Qwen2.5-Coder-3B-Instruct (Apache 2.0)\n")
+            "LoRAs (in loras/) built with Qwen: trained on Qwen2.5-Coder-3B-Instruct, a derivative of Qwen.\n"
+            + QWEN_NOTICE)
+        shutil.copy2(QWEN_LICENSE, root / "LICENSE-Qwen-Research.txt")
         zip_dir(root, out / f"field-coder-{a.platform}.zip")
     return 0
+
+
+# Qwen2.5-Coder-3B is under the Qwen Research License (research and evaluation only, not Apache 2.0 like the
+# other Qwen2.5-Coder sizes). Section 3 asks for the licence text and this exact notice in every copy.
+QWEN_LICENSE = Path(__file__).with_name("LICENSE-Qwen-Research.txt")
+QWEN_NOTICE = ("Qwen is licensed under the Qwen RESEARCH LICENSE AGREEMENT, Copyright (c) Alibaba Cloud. "
+               "All Rights Reserved.\nLicence: LICENSE-Qwen-Research.txt (research and evaluation use only).\n")
 
 
 def build_model(a: argparse.Namespace) -> int:
@@ -191,8 +200,10 @@ def build_model(a: argparse.Namespace) -> int:
         except OSError:
             shutil.copy2(a.gguf, root / MODEL_FILE)
         (root / "pack.json").write_text(json.dumps({"id": MODEL_PACK, "version": a.version}, indent=1))
-        (root / "NOTICE.txt").write_text("Qwen2.5-Coder-3B-Instruct, Q4_K_M GGUF (Apache 2.0), by the Qwen team.\n"
-                                         "The base model for Infinite's Field Coder extension.\n")
+        (root / "NOTICE.txt").write_text("Qwen2.5-Coder-3B-Instruct, Q4_K_M GGUF, by the Qwen team (Alibaba Cloud).\n"
+                                         "The base model for Infinite's Field Coder extension. Built with Qwen.\n"
+                                         + QWEN_NOTICE)
+        shutil.copy2(QWEN_LICENSE, root / "LICENSE-Qwen-Research.txt")
         zip_dir(root, out / f"{MODEL_PACK}-any.zip", store=True)
     return 0
 
