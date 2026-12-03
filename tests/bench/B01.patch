@@ -39,3 +39,40 @@ index 90cc76c0..1519c65e 100644
 -      }
 -   }
  }
+diff --git a/src/app/selftest/Headless.cpp b/src/app/selftest/Headless.cpp
+index dd53158b..0c91cfe1 100644
+--- a/src/app/selftest/Headless.cpp
++++ b/src/app/selftest/Headless.cpp
+@@ -1584,23 +1584,15 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
+             return fail("E_EDIT", "the calls must be a JSON array of {method, params}", -1);
+          nlohmann::json result;
+          std::string error;
+-         // A call with a wrongly typed field must come back as E_EDIT, not abort the process (edit_fuzz.py).
+-         try
+-         {
+-            if (!HandleRpcCommand("batch", { { "calls", calls } }, result, error))
+-               return fail("E_EDIT", error, -1);
+-            nlohmann::json checked;
+-            std::string checkError;
+-            // Text a call echoed back may not be valid UTF-8; replace it instead of throwing.
+-            auto dumpSafe = [](const nlohmann::json& j) { return j.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace); };
+-            if (HandleRpcCommand("check", nlohmann::json::object(), checked, checkError))
+-               sStatus.extraJson.push_back("\"check\":" + dumpSafe(checked));
+-            sStatus.extraJson.push_back("\"results\":" + dumpSafe(result.contains("results") ? result["results"] : result));
+-         }
+-         catch (const std::exception& e)
+-         {
+-            return fail("E_EDIT", std::string("a call has a value of the wrong type: ") + e.what(), -1);
+-         }
++         if (!HandleRpcCommand("batch", { { "calls", calls } }, result, error))
++            return fail("E_EDIT", error, -1);
++         nlohmann::json checked;
++         std::string checkError;
++         // Text a call echoed back may not be valid UTF-8; replace it instead of throwing.
++         auto dumpSafe = [](const nlohmann::json& j) { return j.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace); };
++         if (HandleRpcCommand("check", nlohmann::json::object(), checked, checkError))
++            sStatus.extraJson.push_back("\"check\":" + dumpSafe(checked));
++         sStatus.extraJson.push_back("\"results\":" + dumpSafe(result.contains("results") ? result["results"] : result));
+          std::string text;
+          if (!Patch::WriteText(BuildPatchData(), text))
+             return fail("E_EDIT", "can't write the edited patch", -1);

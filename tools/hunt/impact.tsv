@@ -18,3 +18,4 @@ src/nodes/Blend|Curves|Feedback|Filter	compositing	driver.sh --auto
 ^src/app/panels/View3D|^src/nodes/Scene3D	VIEW3DTEST,3d	bench B02 (tests/bench): the 3D View panel had only the broad 3d/ui groups, so its own test fell out of the push budget
 ^src/audio/(AudioNode\.h|NoteEventQueue|AudioEngine)|^src/app/graph/(AudioTopology|OfflineGraph)	NOTEAUDIT,BLOCKSIZETEST,audio	bench B06 (tests/bench): the prepare and note-queue path had only the broad audio group, so the stuck-note guard fell out of the push budget
 ^src/app/bodies/|^src/app/graph/ParamDesc	KEYEDSTARTEST,FIELDPARAMTEST,modulation	bench B08 (tests/bench): param ordinals are drawn in the bodies; a moved ordinal moves every keyed mod line
+^src/nodes/(Grain)?Molder|MolderDsp	MOLDERTEST,audio	bench B05 (tests/bench): Molder had no rule and MOLDERTEST was in no driver tier, so the generation cap had no guard anywhere

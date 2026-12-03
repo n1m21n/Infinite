@@ -16,6 +16,7 @@
 #include "app/ui/design/components/PanelKit.h"
 #include <set>
 #include <functional>
+#include <cfloat>
 #include <climits>
 #include <sstream>
 #include <tuple>
@@ -386,8 +387,13 @@ namespace
       ed::EditorContext* prev = ed::GetCurrentEditor();
       ed::SetCurrentEditor(gEditor);
       // A node off the canvas has never been placed, only given a spot.
-      const ImVec2 at = gn.hiddenFromCanvas ? ImVec2(gn.spawnX, gn.spawnY) : ed::GetNodePosition(gn.NodeId());
+      ImVec2 at = gn.hiddenFromCanvas ? ImVec2(gn.spawnX, gn.spawnY) : ed::GetNodePosition(gn.NodeId());
       ed::SetCurrentEditor(prev);
+      // A node spawned this frame is unknown to the editor until it is drawn, and the editor answers
+      // (FLT_MAX, FLT_MAX) for it: a node placed "next to" it would land at infinity (UBSan: float->int in
+      // FloorRect). Until the editor knows it, it is where it was spawned.
+      if (!std::isfinite(at.x) || !std::isfinite(at.y) || at.x >= FLT_MAX || at.y >= FLT_MAX)
+         at = ImVec2(gn.spawnX, gn.spawnY);
       return at;
    }
 
