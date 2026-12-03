@@ -867,6 +867,15 @@ jobs:
           echo "processes that wrote an RTSan log: $(ls rtsan-logs | wc -l)"
           cat selftests.log rtsan-logs/* > rtsan.log 2>/dev/null || true
           python3 tools/bughunt/rtsan_summary.py rtsan.log | tee rtsan-summary.txt
+          # Positive control: the same header and options must report a malloc in the scope. The app
+          # exits with _Exit, so it writes no exit stats; only reports prove the pipe works.
+          clang++-20 -std=c++17 -fsanitize=realtime -Isrc/audio tools/bughunt/rtsan/control.cpp -o rtsan-control
+          mkdir -p rtsan-control-logs
+          RTSAN_OPTIONS="halt_on_error=false:log_path=$PWD/rtsan-control-logs/rtsan" ./rtsan-control
+          cat rtsan-control-logs/* > rtsan-control.log 2>/dev/null || true
+          python3 tools/bughunt/rtsan_summary.py rtsan-control.log | tee -a rtsan-summary.txt
+          python3 tools/bughunt/rtsan_summary.py rtsan-control.log | grep -q "RTSan reports: [1-9]" || \
+            { echo "::error::RTSan control produced no report: the job cannot see violations"; exit 1; }
 
       - name: Upload RTSan log
         if: always()
@@ -876,6 +885,7 @@ jobs:
           path: |
             rtsan.log
             rtsan-summary.txt
+            rtsan-control.log
 
   # Phase 5 task 5.1/5.2: the real release artifact. Runs on ubuntu-22.04
   # directly (equivalent to building inside tools/linux/Dockerfile.release -
