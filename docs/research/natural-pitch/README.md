@@ -82,7 +82,68 @@ Recorded once, before any method work, pinned to the commit in the front matter.
 
 ## 8. Methodology
 
-*(after sign-off)*
+### Test audio
+
+- `scripts/fetch_vocalset.py` pulls single members out of VocalSet's 2 GB zip on Zenodo with HTTP range
+  requests (66 MB fetched for the 40 clips). `scripts/select_subset.py` picks, for female1-5 and male1-5,
+  the first clip of `excerpts/straight`, `excerpts/vibrato`, `scales/straight` and `scales/vocal_fry`.
+- `scripts/prep.py` crops each clip to its first 12 s (**natural**) and makes a **synthetic** copy detuned
+  by +35 cents plus a 15-cent, 3 s drift. The detune is varispeed (resampling), so it adds no shifter
+  artefacts; the curve is saved next to the clip.
+
+### Renders
+
+- `scripts/render.py` builds one patch per clip and condition (Audio File -> effect -> Audio Out) and
+  renders it with the installed app: `Infinite --audio-summary p.inf p.json --wav out.wav --sample-rate
+  44100 --duration <clip + 0.2 s>`. No build; the app is the shipped binary.
+- A passthrough patch is rendered for every clip as the bench check: it matched the input bit for bit
+  (lag 0, gain 1.0) on the first clip checked.
+- Conditions: Key-Snap (chromatic, snap 1, mix 1) at glide 0, 60 (default) and 200 ms, on both versions;
+  Pitch Shifter time-domain and spectral at +4 and -4 semitones on the natural version.
+
+### Metrics (`scripts/metrics.py`)
+
+- **F0 ground truth:** librosa pYIN (60-1100 Hz, hop 256 = 5.8 ms) for voicing and coarse F0. pYIN's
+  F0 sits on a 10-cent grid, so each voiced frame is refined to the least-squares F0 of its measured
+  partials (N=2048 STFT, parabolic peak interpolation). Infinite's own detectors are never used.
+- **Alignment:** every output is lined up with its input by cross-correlating log-RMS envelopes, then
+  refined to the sample on the waveform. The app compensates effect latency in offline renders (Key-Snap
+  lags measured within +-60 samples).
+- **Notes:** runs of one rounded semitone on the cents curve smoothed over 0.35 s (two vibrato periods,
+  so a wide vibrato does not split its own note), taken from the input.
+
+| Metric | How |
+|---|---|
+| `note_err_c` | per note, \|median cents - nearest A440 semitone\| (notes >= 100 ms, >= 80% voiced); clip median |
+| `motion_err_c` | per note, RMS of (out - in cents) minus its median: how much the movement inside the note changed. Added after sign-off as a diagnostic (see below) |
+| `vib_ratio` | vibrato clips: 3-9 Hz band of the cents curve, depth = 2*sqrt(2)*std, out / in, notes >= 0.4 s |
+| `partial_dev_c` | partials 2-8 found near k x F0 (N=4096, within 40 dB of the frame peak), least-squares F0 from them, median \|cents\| off k x F0 |
+| `env_db` | harmonic-peak envelope averaged over voiced frames in 1/6-octave bands, 200-5000 Hz; RMS dB difference out vs in, level removed |
+| `gate_viol` | share of unvoiced frames above -50 dBFS (all frames on fry clips) that the effect changed by more than 3 dB RMS over 1/3-octave bands |
+
+`motion_err_c` was added because the signed-off vibrato depth ratio cannot see one failure: on
+`f1_caro_vibrato` (a vibrato about 220 cents wide) Key-Snap keeps the depth (ratio 1.00) but turns the
+smooth sweep into a staircase of semitone steps (cents 397, 451, 507, 507, 508, 432, 303 where the input
+glides 349, 361, 461, 520, 541, 490, 390). The signed-off metrics stay as written; this one is reported
+beside them.
+
+### Measurement floor
+
+On the passthrough render: partial deviation 1.0 cent on straight singing and about 5 cents on wide
+vibrato (the pitch moves inside the 93 ms analysis window), envelope 0.0 dB, gate violations 0. A method
+result is only read against the floor of the same clip type.
+
+### Reproduce
+
+```
+python3 -m venv ~/Infinite/datasets/.c5venv && ~/Infinite/datasets/.c5venv/bin/pip install numpy scipy librosa soundfile
+S=docs/research/natural-pitch/scripts; D=~/Infinite/datasets/vocalset-c5; PY=~/Infinite/datasets/.c5venv/bin/python
+$PY $S/fetch_vocalset.py list $D/members.txt && $PY $S/select_subset.py $D/members.txt > $D/subset.txt
+$PY $S/fetch_vocalset.py get $D/subset.txt $D/audio
+$PY $S/prep.py $D/audio $D/bench
+$PY $S/render.py /Applications/Infinite.app/Contents/MacOS/Infinite $D/bench $D/renders
+$PY $S/metrics.py $D/bench $D/renders $D/metrics.json && $PY $S/summarize.py $D/metrics.json
+```
 
 ## 9. Solution trajectories
 
