@@ -505,7 +505,8 @@ bool RunGenSampleTest()
    auto runs = [&](const char* section) { return only.empty() || only == section; };
    if (runs("picks"))
    {
-      // A full mix's motif plays a real instrument (a card with no motif has none to play), and a taste profile leans a personal take's progressions, nobody else's.
+      // A full mix's motif plays a real instrument (a card with no motif has none to play), and a taste profile leans a personal take's
+      // note-library lines, nobody else's. (v4's neural chords replaced the progression bank, so lines are what a taste still leans.)
       int real = 0;
       for (uint32_t s = 1; s <= 12; s++)
       {
@@ -520,7 +521,7 @@ bool RunGenSampleTest()
          for (uint32_t s = 1; s <= 200; s++)
          {
             SampleStyles::Recipe rec;
-            rec.part = SampleStyles::Part::Keys;
+            rec.part = SampleStyles::Part::Leads;
             rec.seed = s;
             rec.personal = personal;
             const SampleStyles::Compiled c = SampleStyles::Compile(rec);
@@ -532,15 +533,18 @@ bool RunGenSampleTest()
       std::string pick;
       {
          SampleStyles::Recipe rec;
-         rec.part = SampleStyles::Part::Keys;
-         rec.seed = 1;
-         for (const std::string& p : SampleStyles::Compile(rec).picks)
-            if (p.rfind("prog:", 0) == 0)
-               pick = p;
+         rec.part = SampleStyles::Part::Leads;
+         for (uint32_t s = 1; s <= 200 && pick.empty(); s++)
+         {
+            rec.seed = s;
+            for (const std::string& p : SampleStyles::Compile(rec).picks)
+               if (p.rfind("line:", 0) == 0)
+                  pick = p;
+         }
       }
       const int plain = picked(false, pick), base = picked(true, pick);
       auto lean = std::make_shared<std::map<std::string, double>>();
-      (*lean)["keys|" + pick] = 8.0;
+      (*lean)["leads|" + pick] = 8.0;
       SampleStyles::SetPickWeights(lean);
       const int leaned = picked(true, pick), other = picked(false, pick);
       SampleStyles::SetPickWeights(nullptr);
