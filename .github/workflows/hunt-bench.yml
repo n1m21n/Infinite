@@ -7,6 +7,8 @@ name: Hunt bench
 #
 # Weekly, not nightly: it is eleven Linux builds. Never gates anything.
 on:
+  push:            # TEMP: first proof run from the branch; drop this commit before merging
+    branches: [feature/hunt-bench]
   schedule:
     - cron: '41 3 * * 0'
   workflow_dispatch:
