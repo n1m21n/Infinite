@@ -678,6 +678,7 @@ jobs:
         env:
           INFINITE_BIN: build-linux/Infinite
         run: |
+          sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends python3-pil python3-numpy
           xvfb-run -a python3 tools/ai-engine/c1_bench.py --arm reference --engine app --min-pass 39 --out /tmp/c1-ref.json
           xvfb-run -a python3 tools/ai-engine/c1_bench.py --replay c1-haiku-dev.json --engine app --min-pass 28 --out /tmp/c1-replay.json

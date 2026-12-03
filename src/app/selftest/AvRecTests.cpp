@@ -697,23 +697,20 @@ void RunRecExportTest(int width, int height, bool starved, const char* label)
       std::vector<unsigned char> px;
       bool bright = false;
       const double stepSeconds = 1.0 / ((double)kFps * 4.0);
+      // A dead decoder must fail this test, not hang it past the job timeout:
+      // VideoFrameAtExact caps each wait at 2 s of real time, and the whole
+      // scan gets 60 s. (The old hand-rolled wait counted 1 ms sleeps, which
+      // are ~15.6 ms each on Windows, so its "2 s" cap was really ~31 s.)
+      const auto scanGiveUp = std::chrono::steady_clock::now() + std::chrono::seconds(60);
       for (double t = 0.0; t < kTakeSeconds; t += stepSeconds)
       {
-         // This stepper runs as fast as the CPU allows, which on Windows is far
-         // faster than the decode thread - so it has to wait for the decoder
-         // rather than sample one early frame 720 times and report no flashes.
-         // VideoDecodeIsCatchingUp is what distinguishes "not decoded yet" from
-         // "there is nothing more"; it is constant false on macOS, where
-         // VideoFrameAt already decoded synchronously, so this loop never
-         // executes there and macOS timing is unchanged.
-         bool gotFrame = Platform::VideoFrameAt(vid, t, px);
-         for (int waitedMs = 0;
-              !gotFrame && waitedMs < 2000 && Platform::VideoDecodeIsCatchingUp(vid);
-              waitedMs++)
+         if (std::chrono::steady_clock::now() > scanGiveUp)
          {
-            std::this_thread::sleep_for(std::chrono::milliseconds(1));
-            gotFrame = Platform::VideoFrameAt(vid, t, px);
+            printf("  [FAIL] video decode stalled: 60 s spent scanning, stopped at %.2fs of %.2fs\n", t, (double)kTakeSeconds);
+            failures++;
+            break;
          }
+         const bool gotFrame = Platform::VideoFrameAtExact(vid, t, px);
          if (!gotFrame && px.empty())
             continue;
          if ((int)px.size() < vw * vh * 4)
