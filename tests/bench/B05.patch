@@ -1,13 +1,31 @@
-diff --git a/src/nodes/MolderNode.h b/src/nodes/MolderNode.h
-index 1eff67b4..06596214 100644
---- a/src/nodes/MolderNode.h
-+++ b/src/nodes/MolderNode.h
-@@ -132,7 +132,7 @@ public:
-    // minutes on every re-render. Each Mutate pulls the genome 10% back toward
-    // the baseline, so nothing from before the last few hundred rolls survives
-    // anyway; no one reaches 10000 by clicking Roll.
--   static constexpr int kMaxGeneration = 10000;
-+   static constexpr int kMaxGeneration = 2147483647;
+diff --git a/src/nodes/MolderNode.cpp b/src/nodes/MolderNode.cpp
+index 32d70717..8e390e36 100644
+--- a/src/nodes/MolderNode.cpp
++++ b/src/nodes/MolderNode.cpp
+@@ -296,8 +296,7 @@ MolderDsp::Genome MolderNode::BuildDesiredGenome() const
+    MolderDsp::Genome g;
+    {
+       MolderDsp::Rng rng((uint32_t)mSeed);
+-      const int generations = std::clamp(mGeneration, 0, kMaxGeneration);
+-      for (int i = 0; i < generations; ++i)
++      for (int i = 0; i < mGeneration; ++i)
+          MolderDsp::Mutate(g, chaos, rng);
+    }
  
-    // ---- the eight exposed controls (Tier 1 - see SKILL.md) --------------
-    float chaos = 0.4f;              // 0..1, mutation strength for the next roll
+@@ -528,7 +527,6 @@ void MolderNode::VisitParams(ParamVisitor& v)
+    v.Bool("pingpong", pingpong);
+    v.Int("seed", mSeed);
+    v.Int("generation", mGeneration);
+-   mGeneration = std::clamp(mGeneration, 0, kMaxGeneration);
+    // A patch, OSC or RPC set stores any finite float; hold these to the knob
+    // ranges (B-K-036: volume 1e9 played ~5e8 loud, pitch or speed 1e9 overflowed
+    // the read position).
+@@ -695,7 +693,7 @@ void MolderNode::Iterate()
+ 
+ void MolderNode::Roll()
+ {
+-   mGeneration = std::min(mGeneration, kMaxGeneration - 1) + 1;
++   ++mGeneration;
+    if (mAnalysis.valid && !mWorking.load(std::memory_order_relaxed))
+       LaunchJob(Job::RenderOnly);
+ }

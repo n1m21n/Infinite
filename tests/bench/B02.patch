@@ -1,16 +1,20 @@
 diff --git a/src/app/panels/View3DPanel.cpp b/src/app/panels/View3DPanel.cpp
-index e7d21fba..ef085033 100644
+index e7d21fba..615464c6 100644
 --- a/src/app/panels/View3DPanel.cpp
 +++ b/src/app/panels/View3DPanel.cpp
-@@ -383,11 +383,8 @@ namespace
-    // Panels draw outside the canvas, where no node editor is current.
-    ImVec2 NodePos(const GraphNode& gn)
-    {
--      ed::EditorContext* prev = ed::GetCurrentEditor();
--      ed::SetCurrentEditor(gEditor);
-       // A node off the canvas has never been placed, only given a spot.
-       const ImVec2 at = gn.hiddenFromCanvas ? ImVec2(gn.spawnX, gn.spawnY) : ed::GetNodePosition(gn.NodeId());
--      ed::SetCurrentEditor(prev);
-       return at;
+@@ -10732,13 +10732,12 @@ void View3DAddNode(GraphNode& gn)
+       View3DSetWorld(gn);
+       return;
     }
+-   // SpawnNode can move gNodes, so read what's needed from gn first.
+-   INode* node = gn.node.get();
+-   const uint64_t uid = gn.uid;
+    PushUndoCheckpoint("Add to 3D View");
+    Scene3DNode* scene = EnsureScene(gn);
+    if (scene == nullptr)
+       return;
++   INode* node = gn.node.get();
++   const uint64_t uid = gn.uid;
+    gView3DOpen = true;
  
+    auto addCamera = [&](uint64_t cam)

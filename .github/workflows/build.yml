@@ -665,8 +665,11 @@ jobs:
 
       # The headless CLI end to end (--frame/--render/--audio-summary/--validate
       # ...), including the E_NO_DISPLAY message when no display is set.
+      # !cancelled(): a red step above skipped this one in all of the last 100 main runs (2026-11-06 to 2026-12-03),
+      # so the CLI checks, the only guard for agent edit calls, never ran on Linux (bug benchmark B01, 2026-12-03).
       - name: Headless CLI smoke (Xvfb)
-        if: matrix.compiler == 'clang'
+        if: ${{ !cancelled() && matrix.compiler == 'clang' }}
+        timeout-minutes: 45
         run: |
           xvfb-run -a scripts/headless_smoke.sh build-linux/Infinite
 
