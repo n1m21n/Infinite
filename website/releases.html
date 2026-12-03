@@ -6,20 +6,20 @@
   <meta name="theme-color" content="#151930">
   <script>window.INFINITE_DEFAULT_MODE = 'midnight';</script>
   <script src="theme.js?v=2"></script>
-  <title>Infinite Release Notes: v0.1 to v2.0.0 | Infinite</title>
-  <meta name="description" content="Complete Infinite release notes from v0.1 to v2.0.0: 2D and 3D views, Timeline, Session, Field, audio DSP, plugins, headless CLI, and MCP.">
+  <title>Infinite Release Notes: v0.1 to v2.2.0 | Infinite</title>
+  <meta name="description" content="Complete Infinite release notes from v0.1 to v2.2.0: 2D and 3D views, Timeline, Session, Field, audio DSP, plugins, headless CLI, and MCP.">
   <link rel="canonical" href="https://infinitedevices.org/releases.html">
-  <meta property="og:title" content="Infinite Release Notes: v0.1 to v2.0.0 | Infinite">
-  <meta property="og:description" content="Complete Infinite release notes from v0.1 to v2.0.0: 2D and 3D views, Timeline, Session, Field, audio DSP, plugins, headless CLI, and MCP.">
+  <meta property="og:title" content="Infinite Release Notes: v0.1 to v2.2.0 | Infinite">
+  <meta property="og:description" content="Complete Infinite release notes from v0.1 to v2.2.0: 2D and 3D views, Timeline, Session, Field, audio DSP, plugins, headless CLI, and MCP.">
   <meta property="og:image" content="https://infinitedevices.org/assets/og/home.jpg">
   <meta property="og:url" content="https://infinitedevices.org/releases.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Infinite">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Infinite Release Notes: v0.1 to v2.0.0 | Infinite">
-  <meta name="twitter:description" content="Complete Infinite release notes from v0.1 to v2.0.0: 2D and 3D views, Timeline, Session, Field, audio DSP, plugins, headless CLI, and MCP.">
+  <meta name="twitter:title" content="Infinite Release Notes: v0.1 to v2.2.0 | Infinite">
+  <meta name="twitter:description" content="Complete Infinite release notes from v0.1 to v2.2.0: 2D and 3D views, Timeline, Session, Field, audio DSP, plugins, headless CLI, and MCP.">
   <meta name="twitter:image" content="https://infinitedevices.org/assets/og/home.jpg">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Infinite Release Notes", "url": "https://infinitedevices.org/releases.html", "description": "Complete Infinite release notes from v0.1 to v2.0.0: 2D and 3D views, Timeline, Session, Field, audio DSP, plugins, headless CLI, and MCP.", "author": {"@type": "Person", "name": "Naman Soni", "alternateName": "n1m21n"}, "about": {"@type": "SoftwareApplication", "name": "Infinite", "softwareVersion": "2.0.0"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Infinite Release Notes", "url": "https://infinitedevices.org/releases.html", "description": "Complete Infinite release notes from v0.1 to v2.2.0: 2D and 3D views, Timeline, Session, Field, audio DSP, plugins, headless CLI, and MCP.", "author": {"@type": "Person", "name": "Naman Soni", "alternateName": "n1m21n"}, "about": {"@type": "SoftwareApplication", "name": "Infinite", "softwareVersion": "2.2.0"}}</script>
   <link rel="alternate" type="text/plain" href="llms.txt" title="Plain-text summary for language models">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/favicon-32.png" sizes="32x32">
@@ -59,7 +59,7 @@
     .rel-entry-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--web-stack-s) var(--web-stack-m); min-width: 0; }
     .rel-sum h2 { margin: 0; font: 650 var(--size-h3)/1.2 var(--font-sans); letter-spacing: var(--track-h3); }
     .rel-badge .dot { background: var(--accent); }
-    .rel-date { font: 500 var(--size-micro-mono)/1.35 var(--font-sans, 'Geist', system-ui, sans-serif); letter-spacing: 0; color: var(--ink-3); }
+    .rel-date { font: 500 var(--size-micro-mono)/1.35 var(--font-mono); letter-spacing: var(--track-micro-mono); color: var(--ink-3); }
     .rel-chev { grid-column: 2; grid-row: 1; width: var(--web-icon); height: var(--web-icon); color: var(--ink-3); transition: transform var(--dur-small) var(--ease-out); }
     .rel-entry[open] .rel-chev { transform: rotate(180deg); }
     .rel-tease { grid-column: 1 / -1; margin: 0; max-width: var(--web-measure); color: var(--ink-2); font-size: var(--size-caption); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -86,7 +86,7 @@
       .rel-rail-group { display: grid; gap: 2px; }
       .rel-rail-era { margin: 0 0 var(--web-stack-s) 12px; text-decoration: none; }
       .rel-rail-era:hover { color: var(--ink); }
-      .rel-rail a.rel-ver { padding: 5px 12px; border-radius: var(--r-pill); color: var(--ink-2); text-decoration: none; font: 500 var(--size-caption)/1.3 var(--font-sans, 'Geist', system-ui, sans-serif); transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out); }
+      .rel-rail a.rel-ver { padding: 5px 12px; border-radius: var(--r-pill); color: var(--ink-2); text-decoration: none; font: 500 var(--size-caption)/1.3 var(--font-mono); transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out); }
       .rel-rail a.rel-ver:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }
       .rel-rail a.rel-ver[aria-current="true"] { background: var(--ink); color: var(--ground); }
     }
@@ -175,9 +175,9 @@
     <div class="rel-wrap container">
       <header class="rel-head">
         <h1 class="perch">Release <em>notes</em></h1>
-        <p class="rel-lead">34 versions since v0.1, from the first standalone build to the plugin, Timeline, Field and 3D.</p>
+        <p class="rel-lead">36 versions since v0.1, from the first standalone build to the plugin, Timeline, Field and 3D.</p>
         <div class="rel-actions">
-          <a href="index.html#download" class="btn btn-primary btn-sm">Download v2.0.0</a>
+          <a href="index.html#download" class="btn btn-primary btn-sm">Download v2.2.0</a>
           <a href="plugin.html" class="btn btn-ghost btn-sm">VST3 &amp; AU plugin</a>
           <a href="https://github.com/n1m21n/Infinite/releases" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">GitHub Releases</a>
         </div>
@@ -186,19 +186,253 @@
       <div class="rel-layout">
         <aside class="rel-rail" aria-label="Jump to version">
           <div class="rel-rail-top"><span class="folio">Versions</span><button type="button" class="sys-ctl" data-toggle>Expand all</button></div>
-          <div class="rel-rail-group"><a class="rel-rail-era folio" href="#era-v2">v2.0</a><a class="rel-ver" href="#v2.0.0">v2.0.0</a></div><div class="rel-rail-group"><a class="rel-rail-era folio" href="#era-v1">v1.x</a><a class="rel-ver" href="#v1.2.0">v1.2.0</a><a class="rel-ver" href="#v1.1.0">v1.1.0</a><a class="rel-ver" href="#v1.0.0">v1.0.0</a></div><div class="rel-rail-group"><a class="rel-rail-era folio" href="#era-v0.6">v0.6.x</a><a class="rel-ver" href="#v0.6.6">v0.6.6</a><a class="rel-ver" href="#v0.6.5">v0.6.5</a><a class="rel-ver" href="#v0.6.0">v0.6.0</a></div><div class="rel-rail-group"><a class="rel-rail-era folio" href="#era-v0.5">v0.5</a><a class="rel-ver" href="#v0.5.0">v0.5.0</a></div><div class="rel-rail-group"><a class="rel-rail-era folio" href="#era-v0.4">v0.4.x</a><a class="rel-ver" href="#v0.4.7">v0.4.7</a><a class="rel-ver" href="#v0.4.6">v0.4.6</a><a class="rel-ver" href="#v0.4.5">v0.4.5</a><a class="rel-ver" href="#v0.4.4">v0.4.4</a><a class="rel-ver" href="#v0.4.3">v0.4.3</a><a class="rel-ver" href="#v0.4.25">v0.4.25</a><a class="rel-ver" href="#v0.4.2">v0.4.2</a><a class="rel-ver" href="#v0.4.1">v0.4.1</a><a class="rel-ver" href="#v0.4.0">v0.4.0</a></div><div class="rel-rail-group"><a class="rel-rail-era folio" href="#era-v0.3">v0.3.x</a><a class="rel-ver" href="#v0.3.5">v0.3.5</a><a class="rel-ver" href="#v0.3.4">v0.3.4</a><a class="rel-ver" href="#v0.3.3">v0.3.3</a><a class="rel-ver" href="#v0.3.2">v0.3.2</a><a class="rel-ver" href="#v0.3.1">v0.3.1</a><a class="rel-ver" href="#v0.3.0">v0.3.0</a></div><div class="rel-rail-group"><a class="rel-rail-era folio" href="#era-v0.1-v0.2">v0.1 – v0.2</a><a class="rel-ver" href="#v0.2.76">v0.2.76</a><a class="rel-ver" href="#v0.2.75">v0.2.75</a><a class="rel-ver" href="#v0.2.7">v0.2.7</a><a class="rel-ver" href="#v0.2.6">v0.2.6</a><a class="rel-ver" href="#v0.2.5">v0.2.5</a><a class="rel-ver" href="#v0.2.4">v0.2.4</a><a class="rel-ver" href="#v0.2.3">v0.2.3</a><a class="rel-ver" href="#v0.2.2">v0.2.2</a><a class="rel-ver" href="#v0.2.1">v0.2.1</a><a class="rel-ver" href="#v0.2-preview">v0.2-preview</a><a class="rel-ver" href="#v0.1">v0.1</a></div>
+          <div class="rel-rail-group"><a class="rel-rail-era folio" href="#era-v2">v2.0</a><a class="rel-ver" href="#v2.2.0">v2.2.0</a><a class="rel-ver" href="#v2.1.0">v2.1.0</a><a class="rel-ver" href="#v2.0.0">v2.0.0</a></div><div class="rel-rail-group"><a class="rel-rail-era folio" href="#era-v1">v1.x</a><a class="rel-ver" href="#v1.2.0">v1.2.0</a><a class="rel-ver" href="#v1.1.0">v1.1.0</a><a class="rel-ver" href="#v1.0.0">v1.0.0</a></div><div class="rel-rail-group"><a class="rel-rail-era folio" href="#era-v0.6">v0.6.x</a><a class="rel-ver" href="#v0.6.6">v0.6.6</a><a class="rel-ver" href="#v0.6.5">v0.6.5</a><a class="rel-ver" href="#v0.6.0">v0.6.0</a></div><div class="rel-rail-group"><a class="rel-rail-era folio" href="#era-v0.5">v0.5</a><a class="rel-ver" href="#v0.5.0">v0.5.0</a></div><div class="rel-rail-group"><a class="rel-rail-era folio" href="#era-v0.4">v0.4.x</a><a class="rel-ver" href="#v0.4.7">v0.4.7</a><a class="rel-ver" href="#v0.4.6">v0.4.6</a><a class="rel-ver" href="#v0.4.5">v0.4.5</a><a class="rel-ver" href="#v0.4.4">v0.4.4</a><a class="rel-ver" href="#v0.4.3">v0.4.3</a><a class="rel-ver" href="#v0.4.25">v0.4.25</a><a class="rel-ver" href="#v0.4.2">v0.4.2</a><a class="rel-ver" href="#v0.4.1">v0.4.1</a><a class="rel-ver" href="#v0.4.0">v0.4.0</a></div><div class="rel-rail-group"><a class="rel-rail-era folio" href="#era-v0.3">v0.3.x</a><a class="rel-ver" href="#v0.3.5">v0.3.5</a><a class="rel-ver" href="#v0.3.4">v0.3.4</a><a class="rel-ver" href="#v0.3.3">v0.3.3</a><a class="rel-ver" href="#v0.3.2">v0.3.2</a><a class="rel-ver" href="#v0.3.1">v0.3.1</a><a class="rel-ver" href="#v0.3.0">v0.3.0</a></div><div class="rel-rail-group"><a class="rel-rail-era folio" href="#era-v0.1-v0.2">v0.1 – v0.2</a><a class="rel-ver" href="#v0.2.76">v0.2.76</a><a class="rel-ver" href="#v0.2.75">v0.2.75</a><a class="rel-ver" href="#v0.2.7">v0.2.7</a><a class="rel-ver" href="#v0.2.6">v0.2.6</a><a class="rel-ver" href="#v0.2.5">v0.2.5</a><a class="rel-ver" href="#v0.2.4">v0.2.4</a><a class="rel-ver" href="#v0.2.3">v0.2.3</a><a class="rel-ver" href="#v0.2.2">v0.2.2</a><a class="rel-ver" href="#v0.2.1">v0.2.1</a><a class="rel-ver" href="#v0.2-preview">v0.2-preview</a><a class="rel-ver" href="#v0.1">v0.1</a></div>
         </aside>
         <div class="rel-mobilebar">
-          <select class="rel-select" aria-label="Jump to version"><option value="">Jump to version&hellip;</option><optgroup label="v2.0"><option value="v2.0.0">v2.0.0</option></optgroup><optgroup label="v1.x"><option value="v1.2.0">v1.2.0</option><option value="v1.1.0">v1.1.0</option><option value="v1.0.0">v1.0.0</option></optgroup><optgroup label="v0.6.x"><option value="v0.6.6">v0.6.6</option><option value="v0.6.5">v0.6.5</option><option value="v0.6.0">v0.6.0</option></optgroup><optgroup label="v0.5"><option value="v0.5.0">v0.5.0</option></optgroup><optgroup label="v0.4.x"><option value="v0.4.7">v0.4.7</option><option value="v0.4.6">v0.4.6</option><option value="v0.4.5">v0.4.5</option><option value="v0.4.4">v0.4.4</option><option value="v0.4.3">v0.4.3</option><option value="v0.4.25">v0.4.25</option><option value="v0.4.2">v0.4.2</option><option value="v0.4.1">v0.4.1</option><option value="v0.4.0">v0.4.0</option></optgroup><optgroup label="v0.3.x"><option value="v0.3.5">v0.3.5</option><option value="v0.3.4">v0.3.4</option><option value="v0.3.3">v0.3.3</option><option value="v0.3.2">v0.3.2</option><option value="v0.3.1">v0.3.1</option><option value="v0.3.0">v0.3.0</option></optgroup><optgroup label="v0.1 – v0.2"><option value="v0.2.76">v0.2.76</option><option value="v0.2.75">v0.2.75</option><option value="v0.2.7">v0.2.7</option><option value="v0.2.6">v0.2.6</option><option value="v0.2.5">v0.2.5</option><option value="v0.2.4">v0.2.4</option><option value="v0.2.3">v0.2.3</option><option value="v0.2.2">v0.2.2</option><option value="v0.2.1">v0.2.1</option><option value="v0.2-preview">v0.2-preview</option><option value="v0.1">v0.1</option></optgroup></select>
+          <select class="rel-select" aria-label="Jump to version"><option value="">Jump to version&hellip;</option><optgroup label="v2.0"><option value="v2.2.0">v2.2.0</option><option value="v2.1.0">v2.1.0</option><option value="v2.0.0">v2.0.0</option></optgroup><optgroup label="v1.x"><option value="v1.2.0">v1.2.0</option><option value="v1.1.0">v1.1.0</option><option value="v1.0.0">v1.0.0</option></optgroup><optgroup label="v0.6.x"><option value="v0.6.6">v0.6.6</option><option value="v0.6.5">v0.6.5</option><option value="v0.6.0">v0.6.0</option></optgroup><optgroup label="v0.5"><option value="v0.5.0">v0.5.0</option></optgroup><optgroup label="v0.4.x"><option value="v0.4.7">v0.4.7</option><option value="v0.4.6">v0.4.6</option><option value="v0.4.5">v0.4.5</option><option value="v0.4.4">v0.4.4</option><option value="v0.4.3">v0.4.3</option><option value="v0.4.25">v0.4.25</option><option value="v0.4.2">v0.4.2</option><option value="v0.4.1">v0.4.1</option><option value="v0.4.0">v0.4.0</option></optgroup><optgroup label="v0.3.x"><option value="v0.3.5">v0.3.5</option><option value="v0.3.4">v0.3.4</option><option value="v0.3.3">v0.3.3</option><option value="v0.3.2">v0.3.2</option><option value="v0.3.1">v0.3.1</option><option value="v0.3.0">v0.3.0</option></optgroup><optgroup label="v0.1 – v0.2"><option value="v0.2.76">v0.2.76</option><option value="v0.2.75">v0.2.75</option><option value="v0.2.7">v0.2.7</option><option value="v0.2.6">v0.2.6</option><option value="v0.2.5">v0.2.5</option><option value="v0.2.4">v0.2.4</option><option value="v0.2.3">v0.2.3</option><option value="v0.2.2">v0.2.2</option><option value="v0.2.1">v0.2.1</option><option value="v0.2-preview">v0.2-preview</option><option value="v0.1">v0.1</option></optgroup></select>
           <button type="button" class="sys-ctl" data-toggle>Expand all</button>
         </div>
         <section class="rel-list" aria-label="All releases">
-      <div class="rel-era-title folio" id="era-v2">v2.0 &middot; 1 release</div>
-      <details class="rel-entry is-latest" id="v2.0.0" data-era="v2" open>
+      <div class="rel-era-title folio" id="era-v2">v2.0 &middot; 3 releases</div>
+      <details class="rel-entry is-latest" id="v2.2.0" data-era="v2" open>
+        <summary class="rel-sum">
+          <div class="rel-entry-title-row">
+            <h2 id="v2.2.0-h">Infinite v2.2.0</h2>
+            <span class="rel-badge sys-chip"><span class="dot"></span>Latest</span>
+            <time class="rel-date" datetime="2026-12-03">3 December 2026</time>
+          </div>
+          <svg class="rel-chev" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l5 5 5-5"/></svg>
+          <p class="rel-tease">Infinite 2.2 brings Field Coder, a small local model that the chat can hand node edits to. It runs on your own machine, on macOS, Windows and Linux, and you install it from Settings &gt; Extensions. The 2D View gets type…</p>
+        </summary>
+        <div class="rel-body">
+          <div class="rel-links"><a class="sys-ctl" href="https://github.com/n1m21n/Infinite/releases/tag/v2.2.0" target="_blank" rel="noopener">GitHub release</a><a class="sys-ctl" href="#v2.2.0">Permalink</a></div>
+<p>Infinite 2.2 brings Field Coder, a small local model that the chat can hand node edits to. It runs on your own machine, on macOS, Windows and Linux, and you install it from Settings &gt; Extensions. The 2D View gets type on a path, Paths, Perspective Crop, Pattern Stamp, History snapshots, 66 more menu commands and 24 filters, plus AI selection, depth, text, upscale and line-art tools you can add as packs. The 3D View closes its Blender parity list. Plugin automation is now heard with the editor closed, and Save As on Linux no longer freezes.</p>
+<h3>Field Coder and the chat</h3>
+<ul>
+<li>Field Coder is an optional extension, installed from Settings &gt; Extensions on macOS, Windows (x64 and ARM64) and Linux. It installs a 3B coding model (Qwen2.5-Coder-3B, about 2 GB) together with its runtime, and runs fully offline.
+</li>
+<li>When Field Coder is installed, the chat can pass it a task card and have it write the edit. Infinite checks the edit before applying it. If Field Coder can&#x27;t do the edit, it hands the task back and the chat does it itself.
+</li>
+<li>Field Coder shows on the chat&#x27;s Agent Flow canvas like any other agent, and it is marked as working while it runs a card.
+</li>
+<li>On our 39-task check set, the published pack passes 22 of 39, the same as the Mac development build. Each pack has to pass at least 21 before it is published.
+</li>
+<li>Extension packs can now require other packs (Field Coder pulls in its model), are checksummed while they download, and keep their executables runnable on macOS and Linux.
+</li>
+<li>The chat has a fullscreen mode and a live Agent Flow canvas showing who is working on what.
+</li>
+</ul>
+<h3>2D View</h3>
+<ul>
+<li>Type: type on a path, area type, vertical type, Warp Text, Anti-Alias modes, and Character and Paragraph Styles.
+</li>
+<li>Paths: Make Work Path from a selection or a vector layer (holes kept), Save Path and clipping paths. Simplify Path, and Shape Snap at the end of a brush stroke.
+</li>
+<li>Combine Shapes across vector layers (Unite, Subtract Front, Intersect, Exclude), and a Triangle shape.
+</li>
+<li>Crop at an angle, Straighten, and Perspective Crop.
+</li>
+<li>Pattern Stamp, bucket fill with a pattern, wrap-around painting and Offset Half Wrapped.
+</li>
+<li>History: snapshots, a History source, Fill from History, Erase to History, an Art History brush, and Clear History.
+</li>
+<li>Saved brush presets with previous/next brush keys. The Eyedropper samples up to 101 by 101.
+</li>
+<li>Selection: Select and Mask, Color Range, Grow and Similar, Focus Area, Quick Select edges mode, off-canvas selection, and a mask view overlay (backslash).
+</li>
+<li>Content-aware Move, Extend and Scale. Mesh Warp grid splits. Align To and Distribute.
+</li>
+<li>66 more menu commands and 24 more filters on the effect stack, including Proof Colours, Gamut Warning, Define Brush Preset and Define Custom Shape, and Image Size &gt; Preserve Details.
+</li>
+<li>AI tools, each an optional pack in Settings &gt; Extensions on macOS, Windows and Linux:
+<ul>
+<li>Select pack: Object Selection with SAM 2.1 (click for a whole object, drag for a box), Depth Select and Lens Blur.
+</li>
+<li>Text pack: Extract Text.
+</li>
+<li>Upscale pack: Upscale 2x.
+</li>
+<li>Line Art and Colorize pack.
+</li>
+<li>Inpaint pack: MI-GAN fill for the Remove tool, now on Windows and Linux too.
+</li>
+<li>Without its pack, Object Selection uses the classic tool and Upscale 2x uses plain resampling.
+</li>
+</ul>
+</li>
+<li>Agents can paint in the 2D View: look, brush, gradient, paths, selections, masks and the Look stack.
+</li>
+<li>Heavy documents composite faster, and the final pass reads the canvas pixel for pixel at full size.
+</li>
+</ul>
+<h3>3D View</h3>
+<ul>
+<li>Snapping to surfaces, Aim at Surface, dropping an HDR onto a surface, motion paths, and fading inactive objects.
+</li>
+<li>Edit Mode deforms: Shrink/Fatten, To Sphere, Push/Pull, Shear, Bend and Vertex Slide.
+</li>
+<li>Adjust Last Operation card and Repeat History.
+</li>
+<li>Rigid body simulation range with a scrub cache, ray visibility for the path tracer, and a fullscreen area.
+</li>
+<li>Render output: video codec, rate, keyframes and B-frames, audio codec, rate, channels and volume, and image formats. A polynomial fisheye lens, and material and vector passes.
+</li>
+<li>Shade Flat, Smooth and by Angle. Apply transforms, and Set and Clear Origin.
+</li>
+<li>Navigation preferences (trackball, zoom drag, dolly, depth navigate, walk gravity), Alt+B clipping region, viewport display options, select more/less/hierarchy, empties and reference images.
+</li>
+<li>Faster live 3D: CPU and GPU work on overlapping frames, and moving scattered copies no longer rebuild every cluster each frame.
+</li>
+</ul>
+<h3>Audio, plugins and video</h3>
+<ul>
+<li>Plugin automation from the host is heard while the plugin&#x27;s editor is closed.
+</li>
+<li>Generate Samples has a new neural note and sound engine, trained on a larger preset and MIDI library.
+</li>
+<li>Fixed: stuck notes after a re-prepare, and undo renumbering nodes.
+</li>
+<li>Windows video: a gap in the stream or a format change no longer ends the clip, and seeking forward works.
+</li>
+</ul>
+<h3>Headless, command line and agents</h3>
+<ul>
+<li><code>--edit</code> runs agent calls headless with no window: build from an empty patch, disconnect live, and look up loaded nodes by id.
+</li>
+<li>Agents get the task context (node map, live state, an example per node kind), and agent edits keep node ids when saving.
+</li>
+<li>Wrong-typed JSON in an agent call returns E_EDIT instead of stopping the app.
+</li>
+</ul>
+<h3>Linux</h3>
+<ul>
+<li>File &gt; Save As no longer freezes the app.
+</li>
+</ul>
+        </div>
+      </details>
+      <details class="rel-entry" id="v2.1.0" data-era="v2" open>
+        <summary class="rel-sum">
+          <div class="rel-entry-title-row">
+            <h2 id="v2.1.0-h">Infinite v2.1.0</h2>
+            
+            <time class="rel-date" datetime="2026-11-24">24 November 2026</time>
+          </div>
+          <svg class="rel-chev" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l5 5 5-5"/></svg>
+          <p class="rel-tease">Infinite 2.1 adds fog, shaped lights, IES profiles, light and shadow linking, caustics and skin to Render 3D. The 2D View gets one Look stack for effects, styles and adjustments. Plugins use much less CPU while their…</p>
+        </summary>
+        <div class="rel-body">
+          <div class="rel-links"><a class="sys-ctl" href="https://github.com/n1m21n/Infinite/releases/tag/v2.1.0" target="_blank" rel="noopener">GitHub release</a><a class="sys-ctl" href="#v2.1.0">Permalink</a></div>
+<p>Infinite 2.1 adds fog, shaped lights, IES profiles, light and shadow linking, caustics and skin to Render 3D. The 2D View gets one Look stack for effects, styles and adjustments. Plugins use much less CPU while their editors are closed, live Audio In latency is lower, and the whole UI now runs on one design system: one shortcut table, one tooltip, one knob and one set of units.</p>
+<h3>Render 3D and the 3D View</h3>
+<ul>
+<li>Fog: a shaped puff with falloff, light shafts through shadow maps, sky light scattering into the fog, and lights inside the fog that scatter and fill the surfaces around them. Fog stops at the first surface, so objects in fog keep their contact shadows.
+</li>
+<li>Lights: Disc and Ellipse area lights, a Spread control, and IES profiles for point and spot lights.
+</li>
+<li>Light linking and shadow linking: a light or a shadow can be limited to a list of objects.
+</li>
+<li>Caustics through glass and water in the final (settle) render.
+</li>
+<li>Skin: subsurface scattering that enters through the surface the way Cycles&#x27; Random Walk does.
+</li>
+<li>Weathering recipes: Rust and Wet, beside Edge Wear, Dirt and Dust.
+</li>
+<li>City block preset, and a GPU memory readout on Render 3D.
+</li>
+<li>Group 3D moves, rotates and scales the whole group about a pivot.
+</li>
+<li>Curve takes hand-placed control points; Sweep takes a list of tapers.
+</li>
+<li>Instance on Points takes a point cloud; Material maps repeat by default, so Mapping tiles them.
+</li>
+<li>Shade nodes: Checker, Noise, Voronoi, Brick, Bump and Normal Map knobs get pins, and a wired pin overrides its knob.
+</li>
+<li>Add Mesh primitives in the 3D View, on a rail you can drag.
+</li>
+<li>The 3D View keeps your view habits in your preferences and no longer writes them into the scene.
+</li>
+<li>Fixed: a crash on an empty mesh on Metal, and fur bounds.
+</li>
+</ul>
+<h3>2D View</h3>
+<ul>
+<li>One Look stack: Add covers effects, styles and adjustments, with one Presets menu and styles below effects.
+</li>
+<li>Look cards are just a header; every setting opens in a floating settings window that resizes both ways.
+</li>
+<li>Effect, style and adjustment cards share one header layout. Effects have named parameters, dropdowns for choices, angles in degrees, a More fold and a Mix line.
+</li>
+<li>The rail has four stops: Layers, Layer, Look and Document.
+</li>
+<li>Cards reorder live as you drag, without the layout jumping.
+</li>
+<li>Copy and cut take the layer you picked.
+</li>
+<li>A link that would feed a 2D Document back into itself is refused.
+</li>
+<li>Fixed: a crash when dropping a card.
+</li>
+</ul>
+<h3>Audio and plugins</h3>
+<ul>
+<li>A plugin whose editor is closed no longer keeps a core busy (main thread about 100% down to about 2.5%).
+</li>
+<li>Several plugin instances: closed editors idle, a smaller launch window, and fonts and the sample scanner load only when first needed.
+</li>
+<li>Audio In on macOS captures every audio cycle: 16 to 20 ms less latency.
+</li>
+<li>Live Audio In latency stays flat under clock drift, and recorders never skip.
+</li>
+<li>Faster Chorus and Phaser, and less work per frame for parameters, links and shaders.
+</li>
+<li>Sample Studio: a slice click no longer clicks audibly, a playhead, Space to play, Shift+D, paste at the playhead, Shift-drag to stretch.
+</li>
+<li>Picking a Field preset starts its knobs at that preset&#x27;s own defaults.
+</li>
+</ul>
+<h3>Interface</h3>
+<ul>
+<li>One shortcut table: every panel reads the same keys, and Esc, Enter, the arrows and Tab behave the same everywhere.
+</li>
+<li>One tooltip style, one knob, one fold header and one set of on/off rows (box first, label on the right).
+</li>
+<li>Units on screen come from one formatter, and translated languages get their own unit words.
+</li>
+<li>Context menus share one order.
+</li>
+<li>The Minimap no longer disappears.
+</li>
+<li>Wide Shade nodes draw correctly, and a new patch starts with a 4-bar loop.
+</li>
+<li>The Field Patcher, when maximised, fills the canvas row below the top bar.
+</li>
+<li>Redrawn icons for check, trash, download, dock, Terminal, Chat and the update badge.
+</li>
+</ul>
+<h3>Headless, command line and agents</h3>
+<ul>
+<li><code>--serve</code> keeps a warm headless session running.
+</li>
+<li>A crash in headless mode prints an E_CRASH line with the stage and a backtrace, then ends the process.
+</li>
+<li>Render lint checks 3D View scenes, hints at rotation units and reports GPU command failures (E_GPU).
+</li>
+<li>The agent check now says whether an edit worked, not only whether it was valid.
+</li>
+</ul>
+<h3>Linux</h3>
+<ul>
+<li>File dialogs start in a real folder and remember the last one (#78).
+</li>
+</ul>
+        </div>
+      </details>
+      <details class="rel-entry" id="v2.0.0" data-era="v2">
         <summary class="rel-sum">
           <div class="rel-entry-title-row">
             <h2 id="v2.0.0-h">Infinite v2.0.0</h2>
-            <span class="rel-badge sys-chip"><span class="dot"></span>Latest</span>
+            
             <time class="rel-date" datetime="2026-11-18">18 November 2026</time>
           </div>
           <svg class="rel-chev" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l5 5 5-5"/></svg>
@@ -562,7 +796,7 @@
         </div>
       </details>
       <div class="rel-era-title folio" id="era-v1">v1.x &middot; 3 releases</div>
-      <details class="rel-entry" id="v1.2.0" data-era="v1" open>
+      <details class="rel-entry" id="v1.2.0" data-era="v1">
         <summary class="rel-sum">
           <div class="rel-entry-title-row">
             <h2 id="v1.2.0-h">Infinite v1.2.0</h2>

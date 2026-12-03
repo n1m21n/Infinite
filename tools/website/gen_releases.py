@@ -25,8 +25,9 @@ DATA_PATH = os.path.join(HERE, "releases.json")
 OUT_PATH = os.path.join(chrome.W, "releases.html")
 REPO = "n1m21n/Infinite"
 
-TITLE = "Infinite Release Notes: v0.1 to v2.0.0 | Infinite"
-DESC = "Complete Infinite release notes from v0.1 to v2.0.0: 2D and 3D views, Timeline, Session, Field, audio DSP, plugins, headless CLI, and MCP."
+TITLE = "Infinite Release Notes: v0.1 to {latest} | Infinite"
+DESC = ("Complete Infinite release notes from v0.1 to {latest}: 2D and 3D views, Timeline, Session, Field, audio DSP, "
+        "plugins, headless CLI, and MCP.")
 
 PAGE_CSS = """
   <style>
@@ -98,7 +99,8 @@ def fetch_releases():
     items = json.loads(raw)
     out = []
     for r in items:
-        if r.get("tag_name") == "extensions" or r.get("draft"):
+        # App releases only: model and extension uploads (extensions, field-coder-v3.1) have their own tags.
+        if not re.match(r"v\d", r.get("tag_name", "")) or r.get("draft"):
             continue
         out.append({
             "tag": r["tag_name"],
@@ -357,12 +359,14 @@ def build_html() -> str:
         </div>
       </details>""")
 
+    TITLE_ = TITLE.format(latest=releases[0]["tag"])
+    DESC_ = DESC.format(latest=releases[0]["tag"])
     json_ld = json.dumps({
         "@context": "https://schema.org",
         "@type": "CollectionPage",
         "name": "Infinite Release Notes",
         "url": "https://infinitedevices.org/releases.html",
-        "description": DESC,
+        "description": DESC_,
         "author": {"@type": "Person", "name": "Naman Soni", "alternateName": "n1m21n"},
         "about": {"@type": "SoftwareApplication", "name": "Infinite", "softwareVersion": releases[0]["tag"].lstrip("v")},
     }, ensure_ascii=False)
@@ -375,18 +379,18 @@ def build_html() -> str:
   <meta name="theme-color" content="#151930">
   <script>window.INFINITE_DEFAULT_MODE = 'midnight';</script>
   <script src="theme.js?v=2"></script>
-  <title>{html.escape(TITLE)}</title>
-  <meta name="description" content="{html.escape(DESC)}">
+  <title>{html.escape(TITLE_)}</title>
+  <meta name="description" content="{html.escape(DESC_)}">
   <link rel="canonical" href="https://infinitedevices.org/releases.html">
-  <meta property="og:title" content="{html.escape(TITLE)}">
-  <meta property="og:description" content="{html.escape(DESC)}">
+  <meta property="og:title" content="{html.escape(TITLE_)}">
+  <meta property="og:description" content="{html.escape(DESC_)}">
   <meta property="og:image" content="https://infinitedevices.org/assets/og/home.jpg">
   <meta property="og:url" content="https://infinitedevices.org/releases.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Infinite">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="{html.escape(TITLE)}">
-  <meta name="twitter:description" content="{html.escape(DESC)}">
+  <meta name="twitter:title" content="{html.escape(TITLE_)}">
+  <meta name="twitter:description" content="{html.escape(DESC_)}">
   <meta name="twitter:image" content="https://infinitedevices.org/assets/og/home.jpg">
   <script type="application/ld+json">{json_ld}</script>
   <link rel="alternate" type="text/plain" href="llms.txt" title="Plain-text summary for language models">
