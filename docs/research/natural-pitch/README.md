@@ -1,7 +1,7 @@
 ---
 title: "Natural vocal pitch correction"
 slug: "natural-pitch"
-status: "phase-0-framing"
+status: "baseline-recorded"
 owner: "namansoni"
 date: "2026-12-03"
 prior_art: "docs/prior-art/2026-12-03-natural-pitch.md"
@@ -148,6 +148,53 @@ $PY $S/metrics.py $D/bench $D/renders $D/metrics.json && $PY $S/summarize.py $D/
 ## 9. Solution trajectories
 
 ## 10. Benchmark against the baseline
+
+### Baseline record (2026-12-03, recorded once)
+
+Pinned to: Infinite 2.1.0 as installed (binary sha256 `baadb6e51dbcd33e...`), repo at `2cd746ae`, librosa
+0.11.0, numpy 2.0.2, scipy 1.13.1. 40 clips x 11 conditions = 440 renders, 0 failed. Per-clip numbers are in
+`baseline/metrics.json`; every table (split by straight / vibrato / fry) is in `baseline/tables.md`.
+Medians over the 40 clips:
+
+| Condition | note_err_c | motion_err_c | vib_ratio | partial_dev_c | env_db | gate_viol |
+|---|---|---|---|---|---|---|
+| Input / passthrough render | 24.22 | 0.00 | 1.00 | 1.30 | 0.00 | 0.00 |
+| Key-Snap, glide 0 | 3.15 | 24.16 | 1.00 | 12.05 | 1.01 | 0.50 |
+| Key-Snap, glide 60 (default) | 9.29 | 21.07 | 1.13 | 14.25 | 0.77 | 0.62 |
+| Key-Snap, glide 200 | 14.78 | 20.00 | 1.12 | 14.59 | 0.85 | 0.59 |
+| Pitch Shifter TD +-4 | 23.0 / 23.6 | 34.8 / 39.4 | 0.89 / 0.87 | 1.54 / 1.36 | 5.08 / 5.08 | 1.00 |
+| Pitch Shifter spectral +-4 | 24.3 / 23.6 | 9.3 / 11.0 | 1.01 / 1.02 | 2.07 / 2.36 | 5.31 / 5.10 | 1.00 |
+
+Synthetic (detuned) version, Key-Snap glide 0 / 60 / 200: note error 3.35 / 11.59 / 13.99 cents, partial
+deviation 12.39 / 14.83 / 14.98 cents, gate violations 0.48 / 0.59 / 0.59: the same picture as natural.
+
+What the baseline says, hypothesis by hypothesis:
+
+- **H1 (partials):** Key-Snap spreads the partials 12-15 cents off harmonic (input floor 1.3), on every clip
+  type. Both Pitch Shifter modes keep them within 1.4-2.4 cents. One-ratio shifting already meets <= 3 cents;
+  Key-Snap's per-peak snapping is what breaks it.
+- **H2 (natural correction):** Key-Snap reaches the note-centre bar only at glide 0 (3.15 cents), and there
+  it rewrites the movement inside notes by 24 cents RMS (vibrato becomes a staircase). Slower glides keep
+  neither: centres drift to 9-15 cents while the motion error stays at 20-21. No glide setting meets both.
+  The depth ratio (1.00-1.13) passes throughout and misses the failure, which is why `motion_err_c` is
+  reported beside it.
+- **H3 (formants):** plain shifting at +-4 semitones moves the envelope 5.1-5.3 dB (bar 2 dB). Key-Snap's
+  0.8-1.0 dB comes from shifting by under a semitone, not from formant handling.
+- **H4 (gate):** Key-Snap changes 50-62% of unvoiced and fry frames by more than 3 dB (bar 0). It has no
+  voicing gate; breath and consonants go through the same per-peak snapping. Gross F0 error is not
+  measurable for the baseline: none of these effects has an F0 tracker.
+- **H5 (live cost):** not measured here; it needs the method's code (Key-Snap's latency is 2048 samples,
+  46 ms, already over the 12 ms bar).
+
+Two facts about the test set that shape the method work:
+
+- **The singers are not tuned to A440.** Input note-centre error is a median 24 cents on both versions,
+  which is what a random offset gives. A corrector that snaps to A440 moves every note of such a take by up
+  to 50 cents. The method needs a per-take reference (estimate the singer's own tuning, or follow the
+  transport key), and the note-centre metric should be read against that reference as well as A440.
+- **The pitch movement is wide.** Several vibrato takes swing about 200 cents peak to peak, so a note-level
+  segmentation must smooth over the vibrato before deciding the note (done in `metrics.py`, needed in the
+  method too).
 
 ## 11. Critique
 
