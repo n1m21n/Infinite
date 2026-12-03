@@ -26,7 +26,7 @@
   var worker = null, jobs = {}, jobId = 0;
   function ask(msg) {
     if (!worker) {
-      worker = new Worker('../gen/gen-worker.js?v=10');
+      worker = new Worker('../gen/gen-worker.js?v=11');
       worker.onmessage = function (e) { var j = jobs[e.data.id]; delete jobs[e.data.id]; if (j) (e.data.error ? j[1](new Error(e.data.error)) : j[0](e.data)); };
       worker.onerror = function () { Object.keys(jobs).forEach(function (k) { jobs[k][1](new Error('worker')); delete jobs[k]; }); worker = null; };
     }

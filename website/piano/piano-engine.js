@@ -1351,9 +1351,9 @@
       if (this.worker || typeof Worker === 'undefined') return;
 
       const workerPaths = [
-        '../gen/gen-worker.js?v=10',
-        './gen/gen-worker.js?v=10',
-        '/gen/gen-worker.js?v=10'
+        '../gen/gen-worker.js?v=11',
+        './gen/gen-worker.js?v=11',
+        '/gen/gen-worker.js?v=11'
       ];
 
       const trySpawn = (idx) => {
