@@ -1,5 +1,14 @@
 [
  {
+  "slug": "phase-locked-cycle-shaping-quintic-tracking-dsp",
+  "title": "Phase-locked cycle shaping with quintic tracking and mipmapped tables",
+  "description": "How Infinite's Cycle Shaper uses 6-point quintic tracking, phase-locked synthesis, and 10-mip band-limited tables for aliasing-free cycle shaping DSP.",
+  "date": "2026-12-06",
+  "updated": "2026-12-06",
+  "category": "product",
+  "url": "https://infinitedevices.org/blog/phase-locked-cycle-shaping-quintic-tracking-dsp.html"
+ },
+ {
   "slug": "live-looping-guitar-vocals-and-synths-in-infinite",
   "title": "Live looping guitar, vocals, and synths in Infinite",
   "description": "Learn how to set up tempo-synced live looping in Infinite using Audio In, Looper, Delay, Reverb, and foot-switch or pad triggers with zero code.",
