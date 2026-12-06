@@ -4,7 +4,7 @@
   <url><loc>https://infinitedevices.org/manual/</loc><lastmod>2026-11-24</lastmod><priority>0.9</priority></url>
   <url><loc>https://infinitedevices.org/manual/headless/</loc><lastmod>2026-11-24</lastmod><priority>0.8</priority></url>
   <url><loc>https://infinitedevices.org/manual/field/</loc><lastmod>2026-11-24</lastmod><priority>0.8</priority></url>
-  <url><loc>https://infinitedevices.org/library.html</loc><lastmod>2026-12-04</lastmod><priority>0.8</priority></url>
+  <url><loc>https://infinitedevices.org/library.html</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
   <url><loc>https://infinitedevices.org/samples/</loc><lastmod>2026-11-24</lastmod><priority>0.9</priority></url>
   <url><loc>https://infinitedevices.org/visualizer/</loc><lastmod>2026-11-24</lastmod><priority>0.9</priority></url>
   <url><loc>https://infinitedevices.org/3d/</loc><lastmod>2026-11-24</lastmod><priority>0.9</priority></url>
@@ -288,6 +288,8 @@
   <url><loc>https://infinitedevices.org/embeds/apollonian-gasket-fold.html</loc><lastmod>2026-12-03</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/embeds/radiolarian-silica-lattice.html</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/embeds/abalone-nacre-iridescence.html</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/embeds/newtons-rings-lens-gap.html</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/embeds/talbot-carpet-diffraction.html</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/plugin.html</loc><lastmod>2026-11-24</lastmod><priority>0.9</priority></url>
   <url><loc>https://infinitedevices.org/buy.html</loc><lastmod>2026-11-24</lastmod><priority>0.9</priority></url>
   <url><loc>https://infinitedevices.org/releases.html</loc><lastmod>2026-12-03</lastmod><priority>0.7</priority></url>
@@ -300,13 +302,13 @@
   <url><loc>https://infinitedevices.org/musicians.html</loc><lastmod>2026-11-24</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/vjs.html</loc><lastmod>2026-11-24</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/creative-coders.html</loc><lastmod>2026-11-24</lastmod><priority>0.7</priority></url>
-  <url><loc>https://infinitedevices.org/embeds/</loc><lastmod>2026-12-04</lastmod><priority>0.8</priority></url>
+  <url><loc>https://infinitedevices.org/embeds/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
   <url><loc>https://infinitedevices.org/benchmarks.html</loc><lastmod>2026-11-24</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/artworks.html</loc><lastmod>2026-11-18</lastmod><priority>0.6</priority></url>
   <url><loc>https://infinitedevices.org/privacy.html</loc><lastmod>2026-11-24</lastmod><priority>0.3</priority></url>
   <url><loc>https://infinitedevices.org/refund.html</loc><lastmod>2026-11-24</lastmod><priority>0.3</priority></url>
   <url><loc>https://infinitedevices.org/terms.html</loc><lastmod>2026-11-24</lastmod><priority>0.3</priority></url>
-  <url><loc>https://infinitedevices.org/assets/library/catalog.json</loc><lastmod>2026-12-04</lastmod><priority>0.3</priority></url>
+  <url><loc>https://infinitedevices.org/assets/library/catalog.json</loc><lastmod>2026-12-06</lastmod><priority>0.3</priority></url>
   <url><loc>https://infinitedevices.org/assets/benchmarks.json</loc><lastmod>2026-11-22</lastmod><priority>0.3</priority></url>
   <url><loc>https://infinitedevices.org/llms.txt</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
   <url><loc>https://infinitedevices.org/llms-full.txt</loc><lastmod>2026-12-04</lastmod><priority>0.5</priority></url>
@@ -646,6 +648,10 @@
   <url><loc>https://infinitedevices.org/library/handpan-nitride-steel-synth.html</loc><lastmod>2026-12-04</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/tel-ray-oil-can-delay-fx.html</loc><lastmod>2026-12-04</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/dattorro-figure8-hall-fx.html</loc><lastmod>2026-12-04</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/marimba-rosewood-resonator-synth.html</loc><lastmod>2026-12-06</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/theremin-heterodyne-glide-synth.html</loc><lastmod>2026-12-06</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/lexicon-224-bloom-tank-fx.html</loc><lastmod>2026-12-06</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/dimension-d-spatial-chorus-fx.html</loc><lastmod>2026-12-06</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/terrain-mandala.html</loc><lastmod>2026-11-18</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/glitch-feedback.html</loc><lastmod>2026-11-18</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/shifted-blend.html</loc><lastmod>2026-11-18</lastmod><priority>0.5</priority></url>
@@ -1330,6 +1336,11 @@
   <url><loc>https://infinitedevices.org/library/zumthor-vals-quartzite-3d.html</loc><lastmod>2026-12-04</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/radiolarian-silica-lattice.html</loc><lastmod>2026-12-04</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/abalone-nacre-iridescence.html</loc><lastmod>2026-12-04</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/swiss-musica-viva-grid.html</loc><lastmod>2026-12-06</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/guilloche-rose-engine-dial.html</loc><lastmod>2026-12-06</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/candela-hypar-groin-vault-3d.html</loc><lastmod>2026-12-06</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/newtons-rings-lens-gap.html</loc><lastmod>2026-12-06</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/talbot-carpet-diffraction.html</loc><lastmod>2026-12-06</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/nodes/</loc><lastmod>2026-11-24</lastmod><priority>0.8</priority></url>
   <url><loc>https://infinitedevices.org/nodes/3d-view.html</loc><lastmod>2026-11-24</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/nodes/add-noise.html</loc><lastmod>2026-11-24</lastmod><priority>0.5</priority></url>

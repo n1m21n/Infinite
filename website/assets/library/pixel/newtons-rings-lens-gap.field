@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Newtons Rings Lens Gap",
+    "author": "Infinite",
+    "description": "Plano-convex optical glass lens resting on a quartz flat, rendering multi-wavelength RGB thin-film Newton's rings air-gap interference and specular rim highlights.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Newtons Rings Lens Gap (Field Pixel)\nparam float curvature = 16.0 [6.0, 28.0];\nparam float tilt = 0.28 [0.0, 0.8];\nparam float rim = 0.75 [0.1, 1.0];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5) * 2.0;\nc = vec2(sin(t * 0.32) * tilt * 0.25, cos(t * 0.27) * tilt * 0.20);\nq = p - c;\nr = length(p);\nrq = length(q);\n\n# Air-gap thickness d(r) ~ r^2 / (2R)\ngap = rq * rq * curvature + 0.08 * sin(p.x * 4.5 + t * 0.4) * tilt;\n# Multi-wavelength RGB optical phase (650nm, 532nm, 460nm)\nwlen = vec3(1.0, 1.22, 1.41);\nfringes = 0.5 + 0.5 * cos(gap * wlen * 6.2831853 + t * 0.6);\n\nlensMask = smoothstep(0.92, 0.86, r);\nrimGlow = exp(-abs(r - 0.86) * 28.0) * rim;\n\nbase = vec3(0.05, 0.06, 0.08);\nspec = mix(vec3(0.24, 0.66, 0.62), vec3(0.79, 0.44, 0.57), fringes.r) * (0.45 + 0.55 * fringes.g);\nspec = mix(spec, vec3(0.85, 0.75, 0.41), pow(fringes.b, 2.0) * 0.45);\n\nrgb = mix(base, spec * (0.35 + 0.65 * lensMask), 0.85 * lensMask) + vec3(0.85, 0.90, 0.95) * rimGlow * 0.65;\ncol = clamp(rgb, 0.0, 1.0);\n",
+    "params": {
+      "curvature": 16.0,
+      "tilt": 0.28,
+      "rim": 0.75
+    }
+  }
+}

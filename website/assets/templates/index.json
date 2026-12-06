@@ -5518,7 +5518,73 @@
         "Field Effect",
         "Audio Out"
       ]
+    },
+    {
+      "id": "marimba-rosewood-resonator-synth",
+      "name": "Marimba Rosewood Resonator Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Honduran rosewood concert marimba synthesizer modeling 1:3.98:9.24 tuned bar modes, felt mallet transient, and quarter-wave brass resonator warmth.",
+      "price": 0,
+      "preview": "assets/templates/marimba-rosewood-resonator-synth.webp",
+      "file": "assets/templates/marimba-rosewood-resonator-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "theremin-heterodyne-glide-synth",
+      "name": "Theremin Heterodyne Glide Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "RCA heterodyne beating-oscillator theremin voice with smooth pitch portamento glide, hand-vibrato modulation, triode even-harmonic warmth, and vocal formant shaping.",
+      "price": 0,
+      "preview": "assets/templates/theremin-heterodyne-glide-synth.webp",
+      "file": "assets/templates/theremin-heterodyne-glide-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "lexicon-224-bloom-tank-fx",
+      "name": "Lexicon 224 Bloom Tank FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Lexicon 224 concert-hall tank processor with 4-stage allpass diffusion, pitch-wander delay modulation, high-frequency air damping, and 12-bit converter saturation.",
+      "price": 0,
+      "preview": "assets/templates/lexicon-224-bloom-tank-fx.webp",
+      "file": "assets/templates/lexicon-224-bloom-tank-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "dimension-d-spatial-chorus-fx",
+      "name": "Dimension D Spatial Chorus FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Roland SDD-320 Dimension D style quadrature triangle-LFO spatial chorus with dual phase-shifted allpass combs, BBD mid warmth, and lush stereo width.",
+      "price": 0,
+      "preview": "assets/templates/dimension-d-spatial-chorus-fx.webp",
+      "file": "assets/templates/dimension-d-spatial-chorus-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
     }
   ],
-  "count": 336
+  "count": 340
 }

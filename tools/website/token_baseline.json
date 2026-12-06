@@ -816,6 +816,14 @@
   "embeds/abalone-nacre-iridescence.html": {
    "font-size": 2,
    "hex": 6
+  },
+  "embeds/newtons-rings-lens-gap.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/talbot-carpet-diffraction.html": {
+   "font-size": 2,
+   "hex": 6
   }
  },
  "embeds/cyberpunk-neon-rain-reflections.html": {

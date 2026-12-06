@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Dimension D Spatial Chorus FX",
+    "author": "Infinite",
+    "description": "Roland SDD-320 Dimension D style quadrature triangle-LFO spatial chorus with dual phase-shifted allpass combs, BBD mid warmth, and lush stereo width.",
+    "domain": "effect"
+  },
+  "device": {
+    "code": "# Dimension D Spatial Chorus FX (Field Effect)\nparam float depth = 0.58 [0.05, 1.0];\nparam float rate = 0.36 [0.05, 1.0];\nparam float warmth = 0.62 [0.1, 1.0];\nparam float mix = 0.64 [0.0, 1.0];\n\nstate float lfo1 = 0; state float lfo2 = 0.25;\nstate float ap1 = 0; state float ap2 = 0; state float ap3 = 0;\nstate float lp = 0;\n\ninc = (0.25 + 1.25 * rate) / sr;\nlfo1 = (lfo1 + inc) % 1.0;\nlfo2 = (lfo2 + inc) % 1.0;\n\ntri1 = 1.0 - 4.0 * abs(lfo1 - 0.5);\ntri2 = 1.0 - 4.0 * abs(lfo2 - 0.5);\n\ng1 = clamp(0.45 + 0.32 * depth * tri1, -0.84, 0.84);\ng2 = clamp(0.45 + 0.32 * depth * tri2, -0.84, 0.84);\n\ny1 = -g1 * in + ap1; ap1 = in + g1 * y1;\ny2 = -g2 * y1 + ap2; ap2 = y1 + g2 * y2;\ny3 = -g1 * y2 + ap3; ap3 = y2 + g1 * y3;\n\nlp = lp + clamp(0.18 + 0.48 * warmth, 0.12, 0.78) * (y3 - lp);\nwet = lp / (1.0 + abs(lp * 0.45));\nout = clamp((in * (1.0 - mix * 0.42) + wet * mix) * 0.78, -0.92, 0.92);\n",
+    "params": {
+      "depth": 0.58,
+      "rate": 0.36,
+      "warmth": 0.62,
+      "mix": 0.64
+    }
+  }
+}

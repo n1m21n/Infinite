@@ -18567,7 +18567,205 @@
       "file": "assets/library/pixel/abalone-nacre-iridescence.field",
       "preview": "assets/library/previews/abalone-nacre-iridescence.jpg",
       "bytes": 1254
+    },
+    {
+      "id": "swiss-musica-viva-grid",
+      "name": "Swiss Musica Viva Grid",
+      "kind": "Generator",
+      "tags": [
+        "swiss",
+        "modernist",
+        "grid",
+        "typography",
+        "arcs",
+        "bauhaus",
+        "sketch"
+      ],
+      "description": "Josef Muller-Brockmann inspired Swiss modernist poster system combining eccentric concentric ink arcs, a 12-column typographic grid, and diagonal primary-color harmonic intervals.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/swiss-musica-viva-grid.js",
+      "preview": "assets/library/previews/swiss-musica-viva-grid.jpg",
+      "bytes": 2868
+    },
+    {
+      "id": "guilloche-rose-engine-dial",
+      "name": "Guilloche Rose Engine Dial",
+      "kind": "Generator",
+      "tags": [
+        "guilloche",
+        "horology",
+        "watch",
+        "lathe",
+        "moire",
+        "engraving",
+        "sketch"
+      ],
+      "description": "Horological Breguet rose-engine guilloche dial with Prussian-slate plate, nested epitrochoid silver-platinum rosettes, and an off-center brass sub-seconds chapter ring.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/guilloche-rose-engine-dial.js",
+      "preview": "assets/library/previews/guilloche-rose-engine-dial.jpg",
+      "bytes": 3064
+    },
+    {
+      "id": "candela-hypar-groin-vault-3d",
+      "name": "Candela Hypar Groin Vault 3D",
+      "kind": "Generator",
+      "tags": [
+        "candela",
+        "hypar",
+        "concrete",
+        "vault",
+        "architecture",
+        "shell",
+        "3d"
+      ],
+      "description": "Felix Candela Los Manantiales eight-petal intersecting thin-shell concrete hyperbolic paraboloid groined vault over dark steel glazing mullions.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/candela-hypar-groin-vault-3d.js",
+      "preview": "assets/library/previews/candela-hypar-groin-vault-3d.jpg",
+      "bytes": 2044
+    },
+    {
+      "id": "marimba-rosewood-resonator-synth",
+      "name": "Marimba Rosewood Resonator Synth",
+      "kind": "Generator",
+      "tags": [
+        "marimba",
+        "rosewood",
+        "mallet",
+        "resonator",
+        "idiophone",
+        "acoustic",
+        "synth"
+      ],
+      "description": "Honduran rosewood concert marimba synthesizer modeling 1:3.98:9.24 tuned bar modes, felt mallet transient, and quarter-wave brass resonator warmth.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/marimba-rosewood-resonator-synth.inf",
+      "preview": "assets/library/previews/marimba-rosewood-resonator-synth.jpg",
+      "bytes": 2181
+    },
+    {
+      "id": "theremin-heterodyne-glide-synth",
+      "name": "Theremin Heterodyne Glide Synth",
+      "kind": "Generator",
+      "tags": [
+        "theremin",
+        "heterodyne",
+        "glide",
+        "vibrato",
+        "triode",
+        "electronic",
+        "synth"
+      ],
+      "description": "RCA heterodyne beating-oscillator theremin voice with smooth pitch portamento glide, hand-vibrato modulation, triode even-harmonic warmth, and vocal formant shaping.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/theremin-heterodyne-glide-synth.inf",
+      "preview": "assets/library/previews/theremin-heterodyne-glide-synth.jpg",
+      "bytes": 2175
+    },
+    {
+      "id": "lexicon-224-bloom-tank-fx",
+      "name": "Lexicon 224 Bloom Tank FX",
+      "kind": "Generator",
+      "tags": [
+        "lexicon",
+        "reverb",
+        "hall",
+        "allpass",
+        "diffusion",
+        "vintage",
+        "effect"
+      ],
+      "description": "Lexicon 224 concert-hall tank processor with 4-stage allpass diffusion, pitch-wander delay modulation, high-frequency air damping, and 12-bit converter saturation.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/lexicon-224-bloom-tank-fx.inf",
+      "preview": "assets/library/previews/lexicon-224-bloom-tank-fx.jpg",
+      "bytes": 2086
+    },
+    {
+      "id": "dimension-d-spatial-chorus-fx",
+      "name": "Dimension D Spatial Chorus FX",
+      "kind": "Generator",
+      "tags": [
+        "dimension-d",
+        "chorus",
+        "bbd",
+        "spatial",
+        "quadrature",
+        "analog",
+        "effect"
+      ],
+      "description": "Roland SDD-320 Dimension D style quadrature triangle-LFO spatial chorus with dual phase-shifted allpass combs, BBD mid warmth, and lush stereo width.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/dimension-d-spatial-chorus-fx.inf",
+      "preview": "assets/library/previews/dimension-d-spatial-chorus-fx.jpg",
+      "bytes": 2104
+    },
+    {
+      "id": "newtons-rings-lens-gap",
+      "name": "Newtons Rings Lens Gap",
+      "kind": "Generator",
+      "tags": [
+        "newtons-rings",
+        "optics",
+        "interference",
+        "thin-film",
+        "lens",
+        "physics",
+        "pixel"
+      ],
+      "description": "Plano-convex optical glass lens resting on a quartz flat, rendering multi-wavelength RGB thin-film Newton's rings air-gap interference and specular rim highlights.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/newtons-rings-lens-gap.field",
+      "preview": "assets/library/previews/newtons-rings-lens-gap.jpg",
+      "bytes": 1467
+    },
+    {
+      "id": "talbot-carpet-diffraction",
+      "name": "Talbot Carpet Diffraction",
+      "kind": "Generator",
+      "tags": [
+        "talbot",
+        "diffraction",
+        "fresnel",
+        "optics",
+        "grating",
+        "interference",
+        "pixel"
+      ],
+      "description": "Near-field Fresnel Talbot carpet self-imaging diffraction pattern behind a periodic Ronchi optical grating, rendered in deep indigo, cyan-slate, and warm gold.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/talbot-carpet-diffraction.field",
+      "preview": "assets/library/previews/talbot-carpet-diffraction.jpg",
+      "bytes": 1395
     }
   ],
-  "count": 885
+  "count": 894
 }

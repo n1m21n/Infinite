@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Talbot Carpet Diffraction",
+    "author": "Infinite",
+    "description": "Near-field Fresnel Talbot carpet self-imaging diffraction pattern behind a periodic Ronchi optical grating, rendered in deep indigo, cyan-slate, and warm gold.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Talbot Carpet Diffraction (Field Pixel)\nparam float grating = 10.0 [4.0, 20.0];\nparam float depth = 3.2 [1.0, 6.0];\nparam float contrast = 0.85 [0.2, 1.0];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5) * 2.0;\nx = p.x * grating;\nz = (p.y + 1.0) * depth + t * 0.35;\n\n# Sum first 4 spatial harmonics with quadratic Talbot phase k^2 * z\nre = 0.5 + 0.45 * cos(x) * cos(z) + 0.28 * cos(2.0 * x) * cos(4.0 * z) + 0.18 * cos(3.0 * x) * cos(9.0 * z) + 0.12 * cos(4.0 * x) * cos(16.0 * z);\nim = -0.45 * cos(x) * sin(z) - 0.28 * cos(2.0 * x) * sin(4.0 * z) - 0.18 * cos(3.0 * x) * sin(9.0 * z) - 0.12 * cos(4.0 * x) * sin(16.0 * z);\n\namp = clamp((re * re + im * im) * 0.72 * contrast, 0.0, 1.0);\nindigo = vec3(0.055, 0.085, 0.145);\ncyan = vec3(0.282, 0.710, 0.769);\ngold = vec3(0.925, 0.790, 0.460);\n\nrgb = mix(indigo, cyan, smoothstep(0.08, 0.55, amp));\nrgb = mix(rgb, gold, smoothstep(0.52, 0.92, amp));\ncol = clamp(rgb, 0.0, 1.0);\n",
+    "params": {
+      "grating": 10.0,
+      "depth": 3.2,
+      "contrast": 0.85
+    }
+  }
+}

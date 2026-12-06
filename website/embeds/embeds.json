@@ -995,6 +995,16 @@
       "slug": "abalone-nacre-iridescence",
       "title": "Abalone Nacre Iridescence",
       "description": "Audio-reactive abalone nacre mother-of-pearl Bragg thin-film interference shader. Free to embed, made in Infinite."
+    },
+    {
+      "slug": "newtons-rings-lens-gap",
+      "title": "Newtons Rings Lens Gap",
+      "description": "Audio-reactive WebGL thin-film optical interference of Newton's rings between a curved glass lens and flat quartz."
+    },
+    {
+      "slug": "talbot-carpet-diffraction",
+      "title": "Talbot Carpet Diffraction",
+      "description": "Audio-reactive WebGL near-field Fresnel Talbot carpet diffraction lattice."
     }
   ]
 }

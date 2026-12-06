@@ -1,0 +1,68 @@
+infinite-patch 1
+# Theremin Heterodyne Glide Synth
+node 1 Notes Note Sequencer
+  id notes
+  pos 0 1024
+  f rateBeats 0.5
+  i steps 16
+  i note0 48
+  i note1 51
+  i note2 55
+  i note3 58
+  i note4 60
+  i note5 58
+  i note6 55
+  i note7 51
+  i note8 48
+  i note9 55
+  i note10 58
+  i note11 63
+  i note12 58
+  i note13 55
+  i note14 51
+  i note15 48
+  b en0 1
+  b en1 1
+  b en2 1
+  b en3 1
+  b en4 1
+  b en5 1
+  b en6 1
+  b en7 1
+  b en8 1
+  b en9 1
+  b en10 1
+  b en11 1
+  b en12 1
+  b en13 1
+  b en14 1
+  b en15 1
+end
+node 2 Audio Field Synth
+  id synth
+  pos 360 1024
+  s code # Theremin Heterodyne Glide Synth (Field Synth)\nparam float glide = 0.48 [0.05, 1.0];\nparam float vibrato = 0.54 [0.0, 1.0];\nparam float warmth = 0.66 [0.1, 1.0];\nparam float detune = 0.35 [0.0, 1.0];\n\nstate float gf = 261.6;\nstate float p1 = 0; state float p2 = 0; state float lfo = 0;\nstate float env = 0; state float lp1 = 0; state float lp2 = 0;\n\nslew = 0.00018 + 0.0012 * (1.0 - glide);\ngf = gf + slew * (freq - gf);\n\nlfo = (lfo + 5.6 / sr) % 1.0;\nvib = sin(6.2831853 * lfo) * (0.008 * vibrato);\nfinst = gf * (1.0 + vib);\n\np1 = (p1 + finst / sr) % 1.0;\np2 = (p2 + (finst * (1.0015 + 0.003 * detune)) / sr) % 1.0;\n\nif (gate > 0.5) { env = env + 0.0035 * (1.0 - env); } else { env = env * 0.9992; }\n\ns1 = sin(6.2831853 * p1);\ns2 = sin(6.2831853 * p2);\nmixs = s1 * 0.68 + s2 * 0.32;\n\n# Asymmetric triode tube warmth\ntube = mixs + 0.24 * warmth * (mixs * mixs - 0.5);\nlp1 = lp1 + 0.22 * (tube - lp1);\nlp2 = lp2 + 0.14 * (lp1 - lp2);\nsat = lp2 / (1.0 + abs(lp2 * 0.52));\nout = clamp(sat * (0.14 + 0.86 * env) * 0.84, -0.92, 0.92);\n
+end
+node 3 Utility Audio Out
+  id speakers
+  pos 760 1024
+end
+node 4 Source Shape
+  id pic
+  pos 0 162
+  c fillColor 0.24 0.30 0.36
+  f size 0.24
+end
+node 5 Utility Output
+  id out
+  pos 460 0
+end
+node 6 Compositing Comment
+  pos 0 722
+  s text Theremin Heterodyne Glide Synth. RCA heterodyne beating-oscillator theremin voice with smooth pitch portamento glide, hand-vibrato modulation, triode even-harmonic warmth, and vocal formant shaping.
+  f width 340
+  f height 120
+end
+note synth 0 notes
+aud speakers 0 synth
+cable out 0 pic

@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Theremin Heterodyne Glide Synth",
+    "author": "Infinite",
+    "description": "RCA heterodyne beating-oscillator theremin voice with smooth pitch portamento glide, hand-vibrato modulation, triode even-harmonic warmth, and vocal formant shaping.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Theremin Heterodyne Glide Synth (Field Synth)\nparam float glide = 0.48 [0.05, 1.0];\nparam float vibrato = 0.54 [0.0, 1.0];\nparam float warmth = 0.66 [0.1, 1.0];\nparam float detune = 0.35 [0.0, 1.0];\n\nstate float gf = 261.6;\nstate float p1 = 0; state float p2 = 0; state float lfo = 0;\nstate float env = 0; state float lp1 = 0; state float lp2 = 0;\n\nslew = 0.00018 + 0.0012 * (1.0 - glide);\ngf = gf + slew * (freq - gf);\n\nlfo = (lfo + 5.6 / sr) % 1.0;\nvib = sin(6.2831853 * lfo) * (0.008 * vibrato);\nfinst = gf * (1.0 + vib);\n\np1 = (p1 + finst / sr) % 1.0;\np2 = (p2 + (finst * (1.0015 + 0.003 * detune)) / sr) % 1.0;\n\nif (gate > 0.5) { env = env + 0.0035 * (1.0 - env); } else { env = env * 0.9992; }\n\ns1 = sin(6.2831853 * p1);\ns2 = sin(6.2831853 * p2);\nmixs = s1 * 0.68 + s2 * 0.32;\n\n# Asymmetric triode tube warmth\ntube = mixs + 0.24 * warmth * (mixs * mixs - 0.5);\nlp1 = lp1 + 0.22 * (tube - lp1);\nlp2 = lp2 + 0.14 * (lp1 - lp2);\nsat = lp2 / (1.0 + abs(lp2 * 0.52));\nout = clamp(sat * (0.14 + 0.86 * env) * 0.84, -0.92, 0.92);\n",
+    "params": {
+      "glide": 0.48,
+      "vibrato": 0.54,
+      "warmth": 0.66,
+      "detune": 0.35
+    }
+  }
+}

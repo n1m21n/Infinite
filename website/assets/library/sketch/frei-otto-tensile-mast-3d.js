@@ -1,83 +1,97 @@
 // Frei Otto Tensile Mast 3D - Infinite Library (Sketch 3D)
-param("gridN", 14, 8, 22);
-param("span", 2.5, 1.6, 3.2);
-param("sag", 0.55, 0.2, 0.9);
+param("grid", 9, 5, 13);
 param("spin", 0.18, 0.0, 0.6);
+param("pitch", 0.62, 0.25, 0.95);
 
 function draw(t) {
-  rotateY(t * spin + 0.55);
-  rotateX(0.26);
+  rotateX(pitch);
+  rotateZ(t * spin + 0.55);
 
-  // Anodized slate plaza deck
+  // Dark slate site plinth
   push();
-  translate(0, -0.88, 0);
-  fill(0.11, 0.13, 0.16);
-  box(span * 1.18, 0.08, span * 1.18);
+  translate(0, 0, -0.78);
+  fill(0.14, 0.17, 0.20);
+  box(2.7, 2.7, 0.08);
   pop();
 
-  // Four outward-tilted perimeter steel masts with ember tension collars
-  const corners = [
-    [-1, -1], [1, -1], [1, 1], [-1, 1]
-  ];
-  for (let c = 0; c < 4; c++) {
-    const sx = corners[c][0];
-    const sz = corners[c][1];
+  // Four concrete anchor abutments at corners
+  const anchors = [[-1.05, -1.05], [1.05, -1.05], [-1.05, 1.05], [1.05, 1.05]];
+  for (let i = 0; i < anchors.length; i++) {
     push();
-    translate(sx * span * 0.44, -0.05, sz * span * 0.44);
-    rotateZ(-sx * 0.22);
-    rotateX(sz * 0.22);
-    fill(0.20, 0.24, 0.29);
-    cylinder(0.045, 1.78, 12);
-
-    // Ember anchor collar at masthead
-    translate(0, 0.82, 0);
-    fill(0.878, 0.353, 0.212);
-    cylinder(0.075, 0.10, 12);
+    translate(anchors[i][0], anchors[i][1], -0.66);
+    fill(0.55, 0.58, 0.60);
+    box(0.22, 0.22, 0.18);
     pop();
   }
 
-  // Hyperbolic-paraboloid cable-net ribs (y = sag * (u^2 - v^2))
-  const n = floor(gridN);
-  for (let i = 0; i < n; i++) {
-    const u = (i / (n - 1)) * 2.0 - 1.0;
-    for (let j = 0; j < n - 1; j++) {
-      const v0 = (j / (n - 1)) * 2.0 - 1.0;
-      const v1 = ((j + 1) / (n - 1)) * 2.0 - 1.0;
-      const vm = (v0 + v1) * 0.5;
-      const y = 0.28 + sag * (u * u - vm * vm);
-      const dy = sag * (-(v1 * v1 - v0 * v0));
-      const dz = (v1 - v0) * span * 0.44;
-      const segLen = sqrt(dz * dz + dy * dy);
-      const tilt = atan2(dy, dz);
-
-      push();
-      translate(u * span * 0.44, y, vm * span * 0.44);
-      rotateX(-tilt);
-      fill(i % 2 === 0 ? 0.85 : 0.62, i % 2 === 0 ? 0.88 : 0.68, i % 2 === 0 ? 0.91 : 0.74);
-      box(0.028, 0.028, segLen * 1.04);
-      pop();
-    }
+  // Twin tilted tubular steel masts
+  const mastPos = [[-0.58, 0.0], [0.58, 0.0]];
+  for (let m = 0; m < 2; m++) {
+    push();
+    translate(mastPos[m][0], mastPos[m][1], 0.08);
+    rotateY(m === 0 ? -0.18 : 0.18);
+    fill(0.76, 0.80, 0.84);
+    cylinder(0.042, 1.65);
+    // Cast steel crown collar
+    translate(0, 0, 0.82);
+    fill(0.28, 0.32, 0.36);
+    sphere(0.075);
+    pop();
   }
 
-  // Cross-tension ribs along X
-  for (let j = 0; j < n; j += 2) {
-    const v = (j / (n - 1)) * 2.0 - 1.0;
-    for (let i = 0; i < n - 1; i++) {
-      const u0 = (i / (n - 1)) * 2.0 - 1.0;
-      const u1 = ((i + 1) / (n - 1)) * 2.0 - 1.0;
-      const um = (u0 + u1) * 0.5;
-      const y = 0.28 + sag * (um * um - v * v);
-      const dy = sag * (u1 * u1 - u0 * u0);
-      const dx = (u1 - u0) * span * 0.44;
-      const segLen = sqrt(dx * dx + dy * dy);
-      const tilt = atan2(dy, dx);
+  // Hyperbolic paraboloid cable-net membrane: z = 0.28 * (x^2 - y^2) + 0.12
+  const n = Math.floor(grid);
+  const span = 1.85;
+  const step = span / (n - 1);
 
+  for (let i = 0; i < n; i++) {
+    const x = -span * 0.5 + i * step;
+    for (let j = 0; j < n; j++) {
+      const y = -span * 0.5 + j * step;
+      const z = 0.26 * (x * x - y * y) + 0.10;
+
+      // Cast steel clamp node & translucent acrylic panel dot
       push();
-      translate(um * span * 0.44, y, v * span * 0.44);
-      rotateZ(tilt);
-      fill(0.75, 0.79, 0.84);
-      box(segLen * 1.04, 0.022, 0.022);
+      translate(x, y, z);
+      fill(0.72, 0.84, 0.94);
+      sphere(0.028);
       pop();
+
+      // X-direction cable rib
+      if (i < n - 1) {
+        const nx = x + step;
+        const nz = 0.26 * (nx * nx - y * y) + 0.10;
+        const mx = (x + nx) * 0.5;
+        const mz = (z + nz) * 0.5;
+        const dx = nx - x;
+        const dz = nz - z;
+        const segLen = Math.sqrt(dx * dx + dz * dz);
+        const tiltY = Math.atan2(dz, dx);
+        push();
+        translate(mx, y, mz);
+        rotateY(-tiltY);
+        fill(0.22, 0.26, 0.30);
+        box(segLen, 0.014, 0.014);
+        pop();
+      }
+
+      // Y-direction cable rib
+      if (j < n - 1) {
+        const ny = y + step;
+        const nz = 0.26 * (x * x - ny * ny) + 0.10;
+        const my = (y + ny) * 0.5;
+        const mz = (z + nz) * 0.5;
+        const dy = ny - y;
+        const dz = nz - z;
+        const segLen = Math.sqrt(dy * dy + dz * dz);
+        const tiltX = Math.atan2(dz, dy);
+        push();
+        translate(x, my, mz);
+        rotateX(tiltX);
+        fill(0.45, 0.54, 0.62);
+        box(0.014, segLen, 0.014);
+        pop();
+      }
     }
   }
 }

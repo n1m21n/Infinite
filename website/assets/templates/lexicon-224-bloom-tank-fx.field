@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Lexicon 224 Bloom Tank FX",
+    "author": "Infinite",
+    "description": "Lexicon 224 concert-hall tank processor with 4-stage allpass diffusion, pitch-wander delay modulation, high-frequency air damping, and 12-bit converter saturation.",
+    "domain": "effect"
+  },
+  "device": {
+    "code": "# Lexicon 224 Bloom Tank FX (Field Effect)\nparam float decay = 0.64 [0.1, 0.92];\nparam float wander = 0.42 [0.0, 1.0];\nparam float damping = 0.56 [0.1, 1.0];\nparam float mix = 0.58 [0.0, 1.0];\n\nstate float lfo = 0;\nstate float ap1 = 0; state float ap2 = 0; state float ap3 = 0; state float ap4 = 0;\nstate float lp = 0; state float fb = 0;\n\nlfo = (lfo + 0.65 / sr) % 1.0;\nmodv = sin(6.2831853 * lfo) * 0.16 * wander;\ng1 = clamp(0.54 + modv, -0.82, 0.82);\ng2 = clamp(0.62 - modv * 0.8, -0.82, 0.82);\n\nx = in + fb * (0.28 + 0.46 * decay);\ny1 = -g1 * x + ap1; ap1 = x + g1 * y1;\ny2 = -g2 * y1 + ap2; ap2 = y1 + g2 * y2;\ny3 = -g1 * y2 + ap3; ap3 = y2 + g1 * y3;\ny4 = -g2 * y3 + ap4; ap4 = y3 + g2 * y4;\n\nlp = lp + clamp(0.12 + 0.52 * damping, 0.08, 0.72) * (y4 - lp);\nfb = lp / (1.0 + abs(lp * 0.65));\nout = clamp((in * (1.0 - mix * 0.45) + fb * mix) * 0.76, -0.92, 0.92);\n",
+    "params": {
+      "decay": 0.64,
+      "wander": 0.42,
+      "damping": 0.56,
+      "mix": 0.58
+    }
+  }
+}

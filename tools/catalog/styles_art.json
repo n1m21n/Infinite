@@ -5344,6 +5344,180 @@
       "refs": [
         "Biological abalone nacre aragonite platelet thin-film Bragg diffraction and concentric growth ridges"
       ]
+    },
+    {
+      "id": "swiss_musica_viva_grid",
+      "taxonomy": "new",
+      "name": "Swiss Musica Viva Grid",
+      "palette": [
+        "#F5F3EC",
+        "#111214",
+        "#D9291C",
+        "#1D82D8",
+        "#F2DC24"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "bloom"
+      ],
+      "motion": 0.28,
+      "pairs": [
+        "marimba_rosewood_resonator"
+      ],
+      "refs": [
+        "Josef Muller-Brockmann Beethoven 1955 and Musica Viva 1959 asymmetric grid, eccentric circular arcs, and primary intervals"
+      ]
+    },
+    {
+      "id": "guilloche_rose_engine_dial",
+      "taxonomy": "new",
+      "name": "Guilloche Rose Engine Dial",
+      "palette": [
+        "#182028",
+        "#2B3642",
+        "#D4DCE3",
+        "#C8A258",
+        "#0E1318"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "bloom"
+      ],
+      "motion": 0.22,
+      "pairs": [
+        "dimension_d_spatial_chorus"
+      ],
+      "refs": [
+        "Breguet rose-engine lathe guilloche clous de Paris watch dial with off-center sub-seconds chapter ring and epitrochoid moire"
+      ]
+    },
+    {
+      "id": "frei_otto_tensile_mast",
+      "taxonomy": "new",
+      "name": "Frei Otto Tensile Mast",
+      "palette": [
+        "#19222B",
+        "#B8C2CC",
+        "#DCE8F2",
+        "#2B323A",
+        "#78A9E6"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.3,
+      "pairs": [
+        "theremin_heterodyne_glide"
+      ],
+      "refs": [
+        "Frei Otto Munich Olympic Stadium tensioned cable-net hyperbolic saddle membrane, steel masts, and clamp nodes"
+      ]
+    },
+    {
+      "id": "candela_hypar_groin_vault",
+      "taxonomy": "new",
+      "name": "Candela Hypar Groin Vault",
+      "palette": [
+        "#1B2024",
+        "#E8E4DC",
+        "#B8B2A6",
+        "#5B615F",
+        "#242A2E"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.24,
+      "pairs": [
+        "lexicon_224_bloom_tank"
+      ],
+      "refs": [
+        "Felix Candela Los Manantiales octagonal intersecting thin-shell concrete hyperbolic paraboloid groined vault"
+      ]
+    },
+    {
+      "id": "newtons_rings_lens_gap",
+      "taxonomy": "new",
+      "name": "Newtons Rings Lens Gap",
+      "palette": [
+        "#0D0F12",
+        "#6B4C9A",
+        "#3DA89D",
+        "#D9C068",
+        "#C97092"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.42,
+      "pairs": [
+        "theremin_heterodyne_glide"
+      ],
+      "refs": [
+        "Plano-convex glass lens on flat quartz air-gap thin-film Newton rings optical interference fringes"
+      ]
+    },
+    {
+      "id": "talbot_carpet_diffraction",
+      "taxonomy": "new",
+      "name": "Talbot Carpet Diffraction",
+      "palette": [
+        "#0B101B",
+        "#1F3B6E",
+        "#48B5C4",
+        "#E6C775",
+        "#F4F6F9"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.45,
+      "pairs": [
+        "dimension_d_spatial_chorus"
+      ],
+      "refs": [
+        "Near-field Fresnel Talbot carpet self-imaging diffraction lattice behind a periodic Ronchi optical grating"
+      ]
     }
   ]
 }
