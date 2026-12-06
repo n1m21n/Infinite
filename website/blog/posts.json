@@ -1,5 +1,14 @@
 [
  {
+  "slug": "dub-delay-and-tape-echo-effect-in-infinite",
+  "title": "Build a dub delay and tape echo effect in Infinite",
+  "description": "Learn how to patch a warm dub delay and tape echo effect in Infinite using Analog, Delay with tape mode, Audio Filter, Reverb, and LFO modulation.",
+  "date": "2026-12-07",
+  "updated": "2026-12-07",
+  "category": "creative",
+  "url": "https://infinitedevices.org/blog/dub-delay-and-tape-echo-effect-in-infinite.html"
+ },
+ {
   "slug": "phase-locked-cycle-shaping-quintic-tracking-dsp",
   "title": "Phase-locked cycle shaping with quintic tracking and mipmapped tables",
   "description": "How Infinite's Cycle Shaper uses 6-point quintic tracking, phase-locked synthesis, and 10-mip band-limited tables for aliasing-free cycle shaping DSP.",
