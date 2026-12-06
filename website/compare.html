@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="midnight">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-P855CS2V');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#151930">
+  <script>window.INFINITE_DEFAULT_MODE = 'midnight';</script>
+  <script src="theme.js?v=2"></script>
+  <title>Infinite vs VCV Rack, TouchDesigner, Ableton Live &amp; Bitwig: Comparison &amp; FAQ</title>
+  <meta name="description" content="Honest side-by-side comparison of Infinite against VCV Rack, TouchDesigner, Ableton Live (Max for Live), and Bitwig Studio—covering pricing, DSP, 2D/3D visuals, VST3/AU plugin, and headless AI/Python workflows.">
+  <link rel="canonical" href="https://infinitedevices.org/compare.html">
+  <meta property="og:title" content="Infinite vs VCV Rack, TouchDesigner, Ableton Live &amp; Bitwig">
+  <meta property="og:description" content="Side-by-side comparison and FAQ for Infinite: free open-source modular DAW, 2D/3D visual synthesizer, VST3/AU plugin, and headless engine.">
+  <meta property="og:image" content="https://infinitedevices.org/assets/og-image.jpg">
+  <meta property="og:url" content="https://infinitedevices.org/compare.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Infinite">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="text/plain" href="llms.txt" title="Plain-text summary for language models">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="brand.css?v=7b069b32">
+  <link rel="stylesheet" href="style.css?v=97debe1a">
+  <link rel="stylesheet" href="glass.css?v=c25dae44">
+  <link rel="stylesheet" href="blog.css?v=823c9183">
+  <link rel="stylesheet" href="benchmarks.css?v=a2d56c8f">
+  <link rel="stylesheet" href="system.css?v=39106d58">
+  <link rel="stylesheet" href="scale.css?v=0fc401be">
+  <link rel="stylesheet" href="neumo.css?v=2d967bf3">
+  <link rel="stylesheet" href="search.css?v=1130a535">
+  <script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-ZC4TYX1WCL';document.head.appendChild(s)},2500)})</script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-ZC4TYX1WCL');
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": ["WebPage", "TechArticle"],
+      "name": "Infinite vs VCV Rack, TouchDesigner, Ableton Live & Bitwig: Comparison & FAQ",
+      "url": "https://infinitedevices.org/compare.html",
+      "description": "Side-by-side comparison of Infinite against VCV Rack, TouchDesigner, Ableton Live (Max for Live), and Bitwig Studio.",
+      "inLanguage": "en",
+      "isAccessibleForFree": true,
+      "author": { "@type": "Person", "name": "Naman Soni", "url": "https://github.com/n1m21n" },
+      "publisher": { "@type": "Organization", "name": "Infinite Devices", "url": "https://infinitedevices.org/" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Infinite", "item": "https://infinitedevices.org/" },
+        { "@type": "ListItem", "position": 2, "name": "Compare & FAQ", "item": "https://infinitedevices.org/compare.html" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How does Infinite compare to VCV Rack?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "VCV Rack excels at Eurorack hardware-emulated modules (3,000+ third-party modules) and costs $149 for VCV Rack Pro VST. Infinite is free and open source for standalone use on macOS, Windows, and Linux, and combines modular audio synthesis with real-time 2D compositing, 3D PBR/path-traced rendering, GLSL shaders, custom per-sample DSP (Field language), and headless CLI/Python/MCP rendering in one canvas. Infinite also offers a $149 ($99 launch) perpetual VST3/AU plugin."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does Infinite compare to TouchDesigner?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "TouchDesigner is a commercial node-based visual environment ($600+ Commercial/Pro) with no Linux build and limited built-in audio synthesis. Infinite is free and open source on macOS, Windows, and Linux, includes a full polyphonic modular DAW (wavetable, FM, physical modelling, mixer, sequencer, VST3 hosting), 2D/3D rendering, GLSL shaders, and headless deterministic MP4/WAV export from plain-text .inf patches."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does Infinite compare to Ableton Live and Max for Live?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ableton Live Suite ($749) is the industry standard for linear multi-track recording, arrangement, and live clip launching. Infinite is free, unified around a node graph where audio, MIDI, 2D layers, 3D geometry, and shaders patch freely together. If you already produce in Ableton Live, Logic Pro, FL Studio, or Reaper, you can run the Infinite VST3/AU plugin ($149 perpetual, $99 launch) directly inside your DAW."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does Infinite compare to Bitwig Studio?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Bitwig Studio ($399) has The Grid for modular audio synthesis and modulation, but does not include 2D compositing, 3D scene rendering, GLSL shaders, or headless CLI/MCP video export. Infinite combines modular DSP, 2D/3D visuals, Field code kernels, and headless automation in a free open-source standalone app, plus a VST3/AU plugin that runs inside Bitwig."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can AI agents or Python scripts control Infinite headlessly?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Infinite patches (.inf) are plain-text DAGs. You can validate patches, synthesize WAV audio, and render MP4 videos headlessly via the Infinite CLI, the infinite-daw Python SDK, the 12-tool MCP server (npx -y infinite-engine init), or the UTCP protocol manual."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <style>
+    .cmp-wrap { max-width: 1080px; margin: 0 auto; padding: 110px 24px 72px; }
+    .cmp-kicker { font-family: 'Geist Mono', monospace; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; opacity: .72; margin-bottom: 10px; }
+    .cmp-h1 { font-size: clamp(2rem, 4.4vw, 3.3rem); line-height: 1.08; margin: 0 0 16px; }
+    .cmp-lead { font-size: 1.12rem; line-height: 1.6; max-width: 72ch; opacity: .88; margin-bottom: 28px; }
+    .cmp-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 42px; }
+    .cmp-card { background: var(--surface, rgba(255,255,255,.04)); border: 1px solid var(--border, rgba(255,255,255,.1)); border-radius: 16px; padding: 24px; margin-bottom: 28px; }
+    .cmp-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 14px; border: 1px solid var(--border, rgba(255,255,255,.12)); margin: 20px 0 36px; }
+    table.cmp-table { width: 100%; border-collapse: collapse; font-size: .94rem; min-width: 760px; }
+    table.cmp-table th, table.cmp-table td { padding: 13px 14px; text-align: left; border-bottom: 1px solid var(--border, rgba(255,255,255,.08)); vertical-align: top; }
+    table.cmp-table thead th { font-weight: 600; background: rgba(255,255,255,.04); }
+    table.cmp-table td:nth-child(2), table.cmp-table th:nth-child(2) { background: rgba(245, 127, 102, 0.07); }
+    .cmp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; margin: 24px 0 40px; }
+    .cmp-faq details { border: 1px solid var(--border, rgba(255,255,255,.1)); border-radius: 12px; padding: 14px 18px; margin-bottom: 12px; background: rgba(255,255,255,.02); }
+    .cmp-faq summary { cursor: pointer; font-weight: 600; font-size: 1.02rem; }
+    .cmp-faq details p { margin: 10px 0 0; opacity: .86; line-height: 1.6; }
+  </style>
+</head>
+<body class="blog-page">
+  <header class="site-header" id="site-header">
+    <div class="container nav-container">
+      <button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span>
+      </button>
+      <a href="index.html" class="brand" aria-label="Infinite home">
+        <img src="assets/icon-96.png" alt="" class="brand-icon" width="30" height="30">
+        <span class="brand-name">Infinite</span>
+      </a>
+      <button type="button" class="search-btn" id="search-btn" aria-label="Search the site" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="search-label">Search</span></button>
+      <nav class="nav-links" id="nav-links" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="benchmarks.html">Benchmarks</a>
+        <a href="compare.html" aria-current="page">Compare</a>
+        <a href="plugin.html">Plugin</a>
+        <a href="developers.html">Developers</a>
+        <a class="btn btn-primary btn-sm" href="index.html#download">Download</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="cmp-wrap">
+    <p class="cmp-kicker">Comparison &amp; FAQ</p>
+    <h1 class="cmp-h1">How Infinite compares to VCV Rack, TouchDesigner, Ableton Live &amp; Bitwig</h1>
+    <p class="cmp-lead">
+      Infinite is a free, open-source modular DAW, 2D compositor, and 3D shader playground in one node graph (plus a $149 / $99 launch perpetual VST3/AU plugin). Here is an honest breakdown of where Infinite fits, where it is faster or broader, and where other tools are still the better choice.
+    </p>
+    <div class="cmp-actions">
+      <a class="btn btn-primary" href="index.html#download">Download Infinite (Free)</a>
+      <a class="btn" href="plugin.html">Infinite VST3/AU Plugin</a>
+      <a class="btn" href="benchmarks.html">View Reproducible Benchmarks</a>
+    </div>
+
+    <h2>Side-by-Side Feature Matrix</h2>
+    <div class="cmp-table-wrap">
+      <table class="cmp-table">
+        <thead>
+          <tr>
+            <th>Capability</th>
+            <th>Infinite</th>
+            <th>VCV Rack</th>
+            <th>TouchDesigner</th>
+            <th>Ableton Live + Max for Live</th>
+            <th>Bitwig Studio</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Standalone Price</strong></td>
+            <td>Free &amp; open source (MIT source / GPLv3 binary)</td>
+            <td>Free (Pro VST is $149)</td>
+            <td>Free Non-Commercial; $600–$2,200+ Commercial/Pro</td>
+            <td>$749 (Suite)</td>
+            <td>$399</td>
+          </tr>
+          <tr>
+            <td><strong>Operating Systems</strong></td>
+            <td>macOS, Windows, Linux</td>
+            <td>macOS, Windows, Linux</td>
+            <td>macOS, Windows (no Linux)</td>
+            <td>macOS, Windows (no Linux)</td>
+            <td>macOS, Windows, Linux</td>
+          </tr>
+          <tr>
+            <td><strong>Modular Audio &amp; DSP</strong></td>
+            <td>Built-in wavetable, FM, physical modelling, Field per-sample DSP, VST3 hosting</td>
+            <td>Eurorack modular (3,000+ community modules)</td>
+            <td>Basic audio CHOPs; not a full DAW</td>
+            <td>Full DAW + Max/MSP Gen~</td>
+            <td>Full DAW + The Grid</td>
+          </tr>
+          <tr>
+            <td><strong>Real-Time 2D &amp; 3D Visuals</strong></td>
+            <td>2D compositor (39 tools, 36 blends) + 3D PBR / Path Trace + GLSL in same graph</td>
+            <td>No native 2D/3D visual engine</td>
+            <td>Industry-leading 2D/3D/TOP/SOP/GLSL node engine</td>
+            <td>Max/Jitter only</td>
+            <td>No native visual engine</td>
+          </tr>
+          <tr>
+            <td><strong>Runs Inside Other DAWs</strong></td>
+            <td>Yes — VST3 &amp; AU plugin ($149 perpetual / $99 launch, offline key)</td>
+            <td>Yes — VCV Rack Pro ($149)</td>
+            <td>No</td>
+            <td>No (is the host DAW)</td>
+            <td>No (is the host DAW)</td>
+          </tr>
+          <tr>
+            <td><strong>Headless CLI / Python / AI</strong></td>
+            <td>Yes — plain-text <code>.inf</code> patches, CLI render, Python SDK, 12 MCP tools, UTCP</td>
+            <td>No native headless video/MCP pipeline</td>
+            <td>Python inside GUI; no open-source headless CLI</td>
+            <td>No headless CLI/MCP rendering</td>
+            <td>No headless CLI/MCP rendering</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Honest Trade-Offs: When to Use What</h2>
+    <div class="cmp-grid">
+      <div class="cmp-card">
+        <h3>Choose Infinite when…</h3>
+        <p>You want sound, 2D compositing, 3D PBR/shaders, and modulation in one unified graph; you want a free cross-platform standalone tool (including Linux); or you want plain-text patches you can render headlessly via CLI, Python, or AI agents.</p>
+      </div>
+      <div class="cmp-card">
+        <h3>Choose VCV Rack when…</h3>
+        <p>You specifically want hardware-cloned Eurorack modules (Mutable Instruments, Make Noise, etc.) and the massive 3,000+ third-party Eurorack module ecosystem.</p>
+      </div>
+      <div class="cmp-card">
+        <h3>Choose TouchDesigner when…</h3>
+        <p>You are building large-scale multi-projector installations, DMX/laser show control, or Kinect/sensor museum rigs on Windows/macOS.</p>
+      </div>
+      <div class="cmp-card">
+        <h3>Choose Ableton / Bitwig / Logic when…</h3>
+        <p>You are recording bands, editing 64+ linear audio stems, or mixing full commercial albums—and if you want Infinite's modular synths and visuals inside them, load the <a href="plugin.html">Infinite VST3/AU plugin</a> on a track.</p>
+      </div>
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+    <div class="cmp-faq">
+      <details open>
+        <summary>How does Infinite compare to VCV Rack?</summary>
+        <p>VCV Rack focuses on Eurorack hardware emulation with 3,000+ third-party modules. Infinite is free and open source on macOS, Windows, and Linux, and unifies modular audio synthesis with real-time 2D compositing, 3D rendering, GLSL shaders, custom per-sample DSP (Field language), and headless CLI/Python/MCP rendering in one canvas.</p>
+      </details>
+      <details>
+        <summary>How does Infinite compare to TouchDesigner?</summary>
+        <p>TouchDesigner is a commercial visual node environment ($600+ for commercial use, no Linux build) with limited built-in audio synthesis. Infinite is free and open source across macOS, Windows, and Linux, and combines a full polyphonic modular DAW with 2D/3D GPU visuals and deterministic headless MP4/WAV export.</p>
+      </details>
+      <details>
+        <summary>Can I run Infinite inside Ableton Live, Logic Pro, FL Studio, or Reaper?</summary>
+        <p>Yes. The <a href="plugin.html">Infinite VST3 &amp; AU plugin</a> ($149 perpetual, $99 launch price, offline Ed25519 licence key for 2 machines) bridges Infinite's modular synth graph, Field DSP kernels, and GPU visuals directly into external DAWs, with 100% patch compatibility with the free standalone app.</p>
+      </details>
+      <details>
+        <summary>Can AI agents or Python scripts control Infinite headlessly?</summary>
+        <p>Yes. Infinite patches (<code>.inf</code>) are plain-text DAGs. You can validate patches, synthesize WAV audio, and render MP4 videos headlessly via the Infinite CLI, the <code>infinite-daw</code> Python SDK, or the 12-tool MCP server (<code>npx -y infinite-engine init</code>). See <a href="developers.html">Developers</a> or <a href="llms.txt">llms.txt</a>.</p>
+      </details>
+      <details>
+        <summary>Where can I see real CPU and render speed numbers?</summary>
+        <p>See the <a href="benchmarks.html">Benchmarks page</a> (and <a href="assets/benchmarks.json">benchmarks.json</a>) for reproducible measurements against Vital, Serum 2, Blender, Ableton Live, and TouchDesigner on a base MacBook Air M2—including tests where Infinite is slower.</p>
+      </details>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="footer-line perch">A DAW for <em class="hand">you</em><span class="dot-accent">.</span></p>
+      <p class="footer-bottom">© 2026 Infinite, made by <a href="https://github.com/n1m21n" target="_blank" rel="noopener">Naman Soni (n1m21n)</a>. <a href="benchmarks.html">Benchmarks</a> · <a href="philosophy.html">Philosophy</a> · <a href="llms.txt">llms.txt</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></p>
+    </div>
+  </footer>
+  <script src="site.js?v=21" defer></script>
+  <script src="search.js?v=d89de447" defer></script>
+  <script src="share.js?v=ad5e5392" defer></script>
+  <script src="bird.js?v=a4ec7f42" defer></script>
+</body>
+</html>
