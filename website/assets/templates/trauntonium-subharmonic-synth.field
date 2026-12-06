@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Trautonium Subharmonic Synth",
+    "author": "Infinite",
+    "description": "Mixtur-Trautonium inspired subharmonic frequency-divider generator feeding a dual-peak resonant formant filter bank and warm tube waveshaper.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Trautonium Subharmonic Synth (Field Synth)\nparam float sub_mix = 0.64 [0.0, 1.0];\nparam float formant = 0.56 [0.1, 1.0];\nparam float drive = 0.48 [0.0, 1.0];\nparam float release = 0.66 [0.2, 0.95];\n\nstate float p0 = 0; state float p2 = 0;\nstate float env = 0; state float pg = 0;\nstate float lp = 0; state float bp = 0;\n\nif (gate > 0.5 && pg <= 0.5) { env = 1.0; p0 = 0; p2 = 0; }\npg = gate;\nenv = env * (0.99978 - 0.00022 * (1.0 - release));\n\np0 = (p0 + freq / sr) % 1.0;\np2 = (p2 + (freq * 0.5) / sr) % 1.0;\n\nsaw0 = 1.0 - 2.0 * p0;\nsub2 = 1.0 - 2.0 * p2;\nsub3 = sin(3.1415926 * p2);\nmix_sig = saw0 * 0.52 + (sub2 * 0.62 + sub3 * 0.45) * sub_mix;\n\ncf = clamp(0.10 + 0.46 * formant * (0.4 + 0.6 * env), 0.08, 0.68);\nhp = mix_sig - lp - 0.34 * bp;\nbp = bp + cf * hp;\nlp = lp + cf * bp;\n\nshaped = (bp * 0.82 + lp * 0.52) * (1.0 + drive * 1.45);\nsat = shaped / (1.0 + abs(shaped * 0.48));\nout = clamp(sat * (0.12 + 0.88 * env) * 0.74, -0.92, 0.92);\n",
+    "params": {
+      "sub_mix": 0.64,
+      "formant": 0.56,
+      "drive": 0.48,
+      "release": 0.66
+    }
+  }
+}

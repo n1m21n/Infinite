@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Bessel Nodal Eigenmodes",
+    "author": "Infinite",
+    "description": "Circular drumhead Bessel standing-wave eigenmode interference revealing glowing copper-amber nodal crests against deep indigo acoustic troughs.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Bessel Nodal Eigenmodes (Field Pixel)\nparam float radial_m = 6.5 [2.0, 14.0];\nparam float angular_n = 4.0 [1.0, 9.0];\nparam float sharpness = 0.88 [0.3, 1.0];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5) * 2.0;\nr = length(p);\na = atan2(p.y, p.x);\n\n# Standing circular membrane Bessel-like approximation\nkr = r * radial_m * 3.14159;\nj_env = cos(kr - 0.7854) / sqrt(max(0.22, kr));\nmode1 = j_env * cos(angular_n * a + t * 0.35);\nmode2 = (cos(kr * 1.38 - 1.2) / sqrt(max(0.25, kr))) * sin((angular_n + 2.0) * a - t * 0.25);\namp = abs(mode1 * 0.68 + mode2 * 0.48);\n\nnodal = exp(-amp * 14.0 * sharpness);\ncrest = smoothstep(0.18, 0.72, amp);\nmask = smoothstep(0.98, 0.90, r);\n\nindigo = vec3(0.039, 0.051, 0.078);\nslate = vec3(0.141, 0.188, 0.267);\namber = vec3(0.902, 0.541, 0.180);\ngold = vec3(0.965, 0.847, 0.612);\n\nbody = mix(indigo, slate, crest);\nbody = mix(body, amber, smoothstep(0.25, 0.78, nodal));\nbody = mix(body, gold, smoothstep(0.75, 0.98, nodal));\ncol = clamp(mix(indigo * 0.6, body, mask), 0.0, 1.0);\n",
+    "params": {
+      "radial_m": 6.5,
+      "angular_n": 4.0,
+      "sharpness": 0.88
+    }
+  }
+}

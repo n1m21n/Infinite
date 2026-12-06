@@ -5650,7 +5650,73 @@
         "Field Effect",
         "Audio Out"
       ]
+    },
+    {
+      "id": "gamelan-pelog-metallophone-synth",
+      "name": "Gamelan Pelog Metallophone Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Paired Indonesian bronze metallophone and ageng gong resonator with mallet strike transient, ombak beating partials, and warm nonlinear saturation.",
+      "price": 0,
+      "preview": "assets/templates/gamelan-pelog-metallophone-synth.webp",
+      "file": "assets/templates/gamelan-pelog-metallophone-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "trauntonium-subharmonic-synth",
+      "name": "Trautonium Subharmonic Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Mixtur-Trautonium inspired subharmonic frequency-divider generator feeding a dual-peak resonant formant filter bank and warm tube waveshaper.",
+      "price": 0,
+      "preview": "assets/templates/trauntonium-subharmonic-synth.webp",
+      "file": "assets/templates/trauntonium-subharmonic-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "schroeder-qrd-dispersion-fx",
+      "name": "Schroeder QRD Dispersion FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Quadratic-residue acoustic diffuser built from a 4-stage nested Schroeder allpass dispersion lattice with prime-ratio phase scattering and air damping.",
+      "price": 0,
+      "preview": "assets/templates/schroeder-qrd-dispersion-fx.webp",
+      "file": "assets/templates/schroeder-qrd-dispersion-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "nagra-tape-dispersion-fx",
+      "name": "Nagra Tape Dispersion FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Precision portable reel-to-reel tape processor with dual-frequency capstan flutter, head-bump low-mid resonance, and magnetic hysteresis saturation.",
+      "price": 0,
+      "preview": "assets/templates/nagra-tape-dispersion-fx.webp",
+      "file": "assets/templates/nagra-tape-dispersion-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
     }
   ],
-  "count": 344
+  "count": 348
 }

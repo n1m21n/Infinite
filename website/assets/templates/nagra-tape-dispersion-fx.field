@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Nagra Tape Dispersion FX",
+    "author": "Infinite",
+    "description": "Precision portable reel-to-reel tape processor with dual-frequency capstan flutter, head-bump low-mid resonance, and magnetic hysteresis saturation.",
+    "domain": "effect"
+  },
+  "device": {
+    "code": "# Nagra Tape Dispersion FX (Field Effect)\nparam float drive = 0.58 [0.0, 1.0];\nparam float flutter = 0.44 [0.0, 1.0];\nparam float head_bump = 0.52 [0.0, 1.0];\nparam float mix = 0.68 [0.0, 1.0];\n\nstate float lfo1 = 0; state float lfo2 = 0;\nstate float ap1 = 0; state float ap2 = 0;\nstate float bump_lp = 0; state float bump_bp = 0;\nstate float ox_lp = 0; state float fb = 0;\n\nlfo1 = (lfo1 + 0.85 / sr) % 1.0;\nlfo2 = (lfo2 + 5.70 / sr) % 1.0;\nmod = (sin(6.2831853 * lfo1) * 0.7 + sin(6.2831853 * lfo2) * 0.3) * 0.16 * flutter;\n\ng1 = clamp(0.54 + mod, -0.82, 0.82);\ng2 = clamp(-0.49 + mod * 0.8, -0.82, 0.82);\n\nx = in * (1.0 + drive * 0.95) + fb * 0.22;\ny1 = -g1 * x + ap1; ap1 = x + g1 * y1;\ny2 = -g2 * y1 + ap2; ap2 = y1 + g2 * y2;\n\n# Head-bump low-mid resonance + oxide high rolloff\nhp = y2 - bump_lp - 0.55 * bump_bp;\nbump_bp = bump_bp + 0.045 * hp;\nbump_lp = bump_lp + 0.045 * bump_bp;\n\nwarm = y2 + bump_bp * (0.45 * head_bump);\nox_lp = ox_lp + 0.38 * (warm - ox_lp);\nsat = ox_lp / (1.0 + abs(ox_lp * (0.38 + 0.42 * drive)));\nfb = sat;\nout = clamp((in * (1.0 - mix * 0.45) + sat * mix) * 0.82, -0.92, 0.92);\n",
+    "params": {
+      "drive": 0.58,
+      "flutter": 0.44,
+      "head_bump": 0.52,
+      "mix": 0.68
+    }
+  }
+}

@@ -18965,7 +18965,219 @@
       "file": "assets/library/pixel/bragg-acousto-optic-cell.field",
       "preview": "assets/library/previews/bragg-acousto-optic-cell.jpg",
       "bytes": 1552
+    },
+    {
+      "id": "cyanotype-botanical-photogram",
+      "name": "Cyanotype Botanical Photogram",
+      "kind": "Generator",
+      "tags": [
+        "cyanotype",
+        "photogram",
+        "prussian-blue",
+        "botanical",
+        "printmaking",
+        "sketch"
+      ],
+      "description": "Anna Atkins inspired Prussian-blue ferric ferrocyanide contact print layering translucent umbel stems, botanical specimen fronds, and hand-coated border registration.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/cyanotype-botanical-photogram.js",
+      "preview": "assets/library/previews/cyanotype-botanical-photogram.jpg",
+      "bytes": 3277
+    },
+    {
+      "id": "mezzotint-copperplate-etching",
+      "name": "Mezzotint Copperplate Etching",
+      "kind": "Generator",
+      "tags": [
+        "mezzotint",
+        "etching",
+        "copperplate",
+        "chiaroscuro",
+        "engraving",
+        "sketch"
+      ],
+      "description": "Dark-ground copperplate rocker mezzotint blending dense hatched burin grids, burnished sepia chiaroscuro globes, and fine archival plate-mark framing.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/mezzotint-copperplate-etching.js",
+      "preview": "assets/library/previews/mezzotint-copperplate-etching.jpg",
+      "bytes": 2217
+    },
+    {
+      "id": "karesansui-zen-contours-3d",
+      "name": "Karesansui Zen Contours 3D",
+      "kind": "Generator",
+      "tags": [
+        "karesansui",
+        "zen",
+        "garden",
+        "contours",
+        "basalt",
+        "3d",
+        "sketch-3d"
+      ],
+      "description": "Dry landscape stone garden combining a dark cedar veranda deck, stepped raked granite gravel contour rings, and asymmetric mossy basalt boulders.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/karesansui-zen-contours-3d.js",
+      "preview": "assets/library/previews/karesansui-zen-contours-3d.jpg",
+      "bytes": 1953
+    },
+    {
+      "id": "albi-pipe-organ-ranks-3d",
+      "name": "Albi Pipe Organ Ranks 3D",
+      "kind": "Generator",
+      "tags": [
+        "organ",
+        "pipes",
+        "cathedral",
+        "acoustics",
+        "brass",
+        "3d",
+        "sketch-3d"
+      ],
+      "description": "Cathedral pipe organ facade arranged in tiered tin-alloy flue ranks, horizontal brass chamade reeds, and a carved dark oak windchest case.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/albi-pipe-organ-ranks-3d.js",
+      "preview": "assets/library/previews/albi-pipe-organ-ranks-3d.jpg",
+      "bytes": 1910
+    },
+    {
+      "id": "gamelan-pelog-metallophone-synth",
+      "name": "Gamelan Pelog Metallophone Synth",
+      "kind": "Generator",
+      "tags": [
+        "gamelan",
+        "pelog",
+        "metallophone",
+        "bronze",
+        "fm",
+        "synth"
+      ],
+      "description": "Paired Indonesian bronze metallophone and ageng gong resonator with mallet strike transient, ombak beating partials, and warm nonlinear saturation.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/gamelan-pelog-metallophone-synth.inf",
+      "preview": "assets/library/previews/gamelan-pelog-metallophone-synth.jpg",
+      "bytes": 2235
+    },
+    {
+      "id": "trauntonium-subharmonic-synth",
+      "name": "Trautonium Subharmonic Synth",
+      "kind": "Generator",
+      "tags": [
+        "trautonium",
+        "subharmonic",
+        "formant",
+        "berlin",
+        "monophonic",
+        "synth"
+      ],
+      "description": "Mixtur-Trautonium inspired subharmonic frequency-divider generator feeding a dual-peak resonant formant filter bank and warm tube waveshaper.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/trauntonium-subharmonic-synth.inf",
+      "preview": "assets/library/previews/trauntonium-subharmonic-synth.jpg",
+      "bytes": 2029
+    },
+    {
+      "id": "schroeder-qrd-dispersion-fx",
+      "name": "Schroeder QRD Dispersion FX",
+      "kind": "Generator",
+      "tags": [
+        "schroeder",
+        "qrd",
+        "diffuser",
+        "allpass",
+        "acoustics",
+        "effect"
+      ],
+      "description": "Quadratic-residue acoustic diffuser built from a 4-stage nested Schroeder allpass dispersion lattice with prime-ratio phase scattering and air damping.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/schroeder-qrd-dispersion-fx.inf",
+      "preview": "assets/library/previews/schroeder-qrd-dispersion-fx.jpg",
+      "bytes": 2219
+    },
+    {
+      "id": "nagra-tape-dispersion-fx",
+      "name": "Nagra Tape Dispersion FX",
+      "kind": "Generator",
+      "tags": [
+        "nagra",
+        "tape",
+        "flutter",
+        "saturation",
+        "analog",
+        "effect"
+      ],
+      "description": "Precision portable reel-to-reel tape processor with dual-frequency capstan flutter, head-bump low-mid resonance, and magnetic hysteresis saturation.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/nagra-tape-dispersion-fx.inf",
+      "preview": "assets/library/previews/nagra-tape-dispersion-fx.jpg",
+      "bytes": 2292
+    },
+    {
+      "id": "kelvin-helmholtz-vortex",
+      "name": "Kelvin-Helmholtz Vortex",
+      "kind": "Generator",
+      "tags": [
+        "kelvin-helmholtz",
+        "fluid",
+        "vortex",
+        "shear",
+        "atmospheric",
+        "shader"
+      ],
+      "description": "Stratified fluid shear instability billows curling into Kelvin-Helmholtz cat's-eye vortices between slate indigo and warm cloud-crest ivory.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/kelvin-helmholtz-vortex.field",
+      "preview": "assets/library/previews/kelvin-helmholtz-vortex.jpg",
+      "bytes": 1406
+    },
+    {
+      "id": "bessel-nodal-eigenmodes",
+      "name": "Bessel Nodal Eigenmodes",
+      "kind": "Generator",
+      "tags": [
+        "bessel",
+        "eigenmodes",
+        "cymatics",
+        "standing-wave",
+        "acoustics",
+        "shader"
+      ],
+      "description": "Circular drumhead Bessel standing-wave eigenmode interference revealing glowing copper-amber nodal crests against deep indigo acoustic troughs.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/bessel-nodal-eigenmodes.field",
+      "preview": "assets/library/previews/bessel-nodal-eigenmodes.jpg",
+      "bytes": 1480
     }
   ],
-  "count": 904
+  "count": 914
 }

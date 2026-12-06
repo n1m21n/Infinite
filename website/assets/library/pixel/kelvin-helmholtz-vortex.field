@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Kelvin-Helmholtz Vortex",
+    "author": "Infinite",
+    "description": "Stratified fluid shear instability billows curling into Kelvin-Helmholtz cat's-eye vortices between slate indigo and warm cloud-crest ivory.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Kelvin-Helmholtz Vortex (Field Pixel)\nparam float shear = 2.4 [0.8, 5.0];\nparam float billows = 5.0 [2.0, 10.0];\nparam float contrast = 0.92 [0.3, 1.0];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5) * 2.0;\nflow = p.x * billows * 0.65 - t * 0.45;\ncurl = sin(flow) * exp(-abs(p.y) * 2.2) * shear * 0.35;\nq = vec2(p.x + curl * 0.85, p.y - cos(flow + curl * 2.4) * 0.28 * exp(-abs(p.y) * 1.6));\n\nw1 = sin(q.x * 3.4 + sin(q.y * 5.2 + t * 0.5) * 1.4);\nw2 = cos(q.y * 6.8 - q.x * 2.1 + w1 * 1.2);\nband = smoothstep(-0.65, 0.75, q.y * 1.6 + 0.34 * w1 + 0.18 * w2);\n\ndeep_sky = vec3(0.059, 0.090, 0.133);\nmid_slate = vec3(0.208, 0.325, 0.431);\ncloud_ice = vec3(0.620, 0.769, 0.859);\ncrest_ivory = vec3(0.910, 0.886, 0.835);\n\nc1 = mix(deep_sky, mid_slate, smoothstep(0.0, 0.45, band));\nc2 = mix(c1, cloud_ice, smoothstep(0.40, 0.76, band));\nc3 = mix(c2, crest_ivory, smoothstep(0.72, 0.98, band));\ncol = clamp(mix(vec3(0.10, 0.14, 0.20), c3, contrast), 0.0, 1.0);\n",
+    "params": {
+      "shear": 2.4,
+      "billows": 5.0,
+      "contrast": 0.92
+    }
+  }
+}

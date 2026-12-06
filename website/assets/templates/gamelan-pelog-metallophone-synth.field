@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Gamelan Pelog Metallophone Synth",
+    "author": "Infinite",
+    "description": "Paired Indonesian bronze metallophone and ageng gong resonator with mallet strike transient, ombak beating partials, and warm nonlinear saturation.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Gamelan Pelog Metallophone Synth (Field Synth)\nparam float ombak = 1.65 [0.2, 4.5];\nparam float mallet = 0.68 [0.1, 1.0];\nparam float decay = 0.72 [0.2, 0.96];\nparam float bronze = 0.58 [0.1, 1.0];\n\nstate float p1 = 0; state float p2 = 0; state float p3 = 0;\nstate float env = 0; state float menv = 0; state float pg = 0;\nstate float lp = 0;\n\nif (gate > 0.5 && pg <= 0.5) { env = 1.0; menv = 1.0; p1 = 0; p2 = 0; p3 = 0; }\npg = gate;\n\nenv = env * (0.99982 - 0.00016 * (1.0 - decay));\nmenv = menv * 0.9965;\n\n# Paired Pengumbang/Pengisep detuned bronze bars for ombak shimmer\np1 = (p1 + freq / sr) % 1.0;\np2 = (p2 + (freq + ombak) / sr) % 1.0;\n# Inharmonic bronze overtone partial (2.756x)\np3 = (p3 + (freq * 2.756) / sr) % 1.0;\n\nmod = sin(6.2831853 * p3) * (0.28 + 1.15 * menv * mallet);\nbar1 = sin(6.2831853 * p1 + mod);\nbar2 = sin(6.2831853 * p2 + mod * 0.85);\nclang = sin(6.2831853 * p3) * menv * bronze * 0.42;\n\nraw = (bar1 + bar2) * 0.5 + clang;\ncut = clamp(0.18 + 0.58 * env * bronze + 0.22 * menv, 0.12, 0.82);\nlp = lp + cut * (raw - lp);\nsat = lp / (1.0 + abs(lp * 0.35));\nout = clamp(sat * (0.10 + 0.90 * env) * 0.74, -0.92, 0.92);\n",
+    "params": {
+      "ombak": 1.65,
+      "mallet": 0.68,
+      "decay": 0.72,
+      "bronze": 0.58
+    }
+  }
+}

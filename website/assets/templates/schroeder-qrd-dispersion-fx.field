@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Schroeder QRD Dispersion FX",
+    "author": "Infinite",
+    "description": "Quadratic-residue acoustic diffuser built from a 4-stage nested Schroeder allpass dispersion lattice with prime-ratio phase scattering and air damping.",
+    "domain": "effect"
+  },
+  "device": {
+    "code": "# Schroeder QRD Dispersion FX (Field Effect)\nparam float scatter = 0.66 [0.1, 0.95];\nparam float density = 0.72 [0.1, 0.95];\nparam float damping = 0.48 [0.05, 0.95];\nparam float mix = 0.62 [0.0, 1.0];\n\nstate float ap1 = 0; state float ap2 = 0; state float ap3 = 0; state float ap4 = 0;\nstate float lfo = 0; state float lp = 0; state float fb = 0;\n\nlfo = (lfo + 0.42 / sr) % 1.0;\ndrift = sin(6.2831853 * lfo) * 0.09 * scatter;\n\ng1 = clamp(0.45 + 0.32 * density + drift, -0.84, 0.84);\ng2 = clamp(-0.48 - 0.28 * scatter + drift * 0.7, -0.84, 0.84);\ng3 = clamp(0.52 + 0.24 * density - drift * 0.6, -0.84, 0.84);\ng4 = clamp(-0.56 + 0.20 * scatter, -0.84, 0.84);\n\nx = in + fb * (0.28 + 0.36 * scatter);\ny1 = -g1 * x + ap1; ap1 = x + g1 * y1;\ny2 = -g2 * y1 + ap2; ap2 = y1 + g2 * y2;\ny3 = -g3 * y2 + ap3; ap3 = y2 + g3 * y3;\ny4 = -g4 * y3 + ap4; ap4 = y3 + g4 * y4;\n\nlp = lp + clamp(0.18 + 0.55 * (1.0 - damping), 0.10, 0.78) * (y4 - lp);\nfb = lp / (1.0 + abs(lp * 0.45));\nout = clamp((in * (1.0 - mix * 0.38) + fb * mix) * 0.80, -0.92, 0.92);\n",
+    "params": {
+      "scatter": 0.66,
+      "density": 0.72,
+      "damping": 0.48,
+      "mix": 0.62
+    }
+  }
+}

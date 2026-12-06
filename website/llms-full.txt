@@ -496,6 +496,10 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Karplus Bowed Cymbal Synth](https://infinitedevices.org/library/karplus-bowed-cymbal-synth.html): Inharmonic bronze cymbal modal synthesizer with bowed friction excitation, 5 plate partials, and soft shimmer saturation. (file: https://infinitedevices.org/assets/templates/karplus-bowed-cymbal-synth.inf)
 - [RE-201 Space Echo Tape FX](https://infinitedevices.org/library/re201-space-echo-tape-fx.html): Roland RE-201 inspired magnetic tape echo with capstan wow-and-flutter modulation, oxide rolloff, and spring-tank dispersion. (file: https://infinitedevices.org/assets/templates/re201-space-echo-tape-fx.inf)
 - [Mu-Tron Bi-Phase Optical FX](https://infinitedevices.org/library/mutron-biphase-optical-fx.html): Dual optical photocell phaser with quadrature swept allpass stages, resonant feedback, and warm JFET saturation. (file: https://infinitedevices.org/assets/templates/mutron-biphase-optical-fx.inf)
+- [Gamelan Pelog Metallophone Synth](https://infinitedevices.org/library/gamelan-pelog-metallophone-synth.html): Paired Indonesian bronze metallophone and ageng gong resonator with mallet strike transient, ombak beating partials, and warm nonlinear saturation. (file: https://infinitedevices.org/assets/templates/gamelan-pelog-metallophone-synth.inf)
+- [Trautonium Subharmonic Synth](https://infinitedevices.org/library/trauntonium-subharmonic-synth.html): Mixtur-Trautonium inspired subharmonic frequency-divider generator feeding a dual-peak resonant formant filter bank and warm tube waveshaper. (file: https://infinitedevices.org/assets/templates/trauntonium-subharmonic-synth.inf)
+- [Schroeder QRD Dispersion FX](https://infinitedevices.org/library/schroeder-qrd-dispersion-fx.html): Quadratic-residue acoustic diffuser built from a 4-stage nested Schroeder allpass dispersion lattice with prime-ratio phase scattering and air damping. (file: https://infinitedevices.org/assets/templates/schroeder-qrd-dispersion-fx.inf)
+- [Nagra Tape Dispersion FX](https://infinitedevices.org/library/nagra-tape-dispersion-fx.html): Precision portable reel-to-reel tape processor with dual-frequency capstan flutter, head-bump low-mid resonance, and magnetic hysteresis saturation. (file: https://infinitedevices.org/assets/templates/nagra-tape-dispersion-fx.inf)
 
 ## Library: Community
 
@@ -820,6 +824,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Talbot Carpet Diffraction](https://infinitedevices.org/library/talbot-carpet-diffraction.html): Near-field Fresnel Talbot carpet self-imaging diffraction pattern behind a periodic Ronchi optical grating, rendered in deep indigo, cyan-slate, and warm gold. (file: https://infinitedevices.org/assets/library/pixel/talbot-carpet-diffraction.field)
 - [Dichroic Oxide Stack](https://infinitedevices.org/library/dichroic-oxide-stack.html): Stepped thin-film metal-oxide dichroic glass ridges shifting between burnt copper, magenta, cobalt, and chartreuse via optical interference. (file: https://infinitedevices.org/assets/library/pixel/dichroic-oxide-stack.field)
 - [Bragg Acousto-Optic Cell](https://infinitedevices.org/library/bragg-acousto-optic-cell.html): Ultrasonic standing-wave Bragg cell splitting an incident coherent beam into interfering spectral diffraction orders inside a crystal slab. (file: https://infinitedevices.org/assets/library/pixel/bragg-acousto-optic-cell.field)
+- [Kelvin-Helmholtz Vortex](https://infinitedevices.org/library/kelvin-helmholtz-vortex.html): Stratified fluid shear instability billows curling into Kelvin-Helmholtz cat's-eye vortices between slate indigo and warm cloud-crest ivory. (file: https://infinitedevices.org/assets/library/pixel/kelvin-helmholtz-vortex.field)
+- [Bessel Nodal Eigenmodes](https://infinitedevices.org/library/bessel-nodal-eigenmodes.html): Circular drumhead Bessel standing-wave eigenmode interference revealing glowing copper-amber nodal crests against deep indigo acoustic troughs. (file: https://infinitedevices.org/assets/library/pixel/bessel-nodal-eigenmodes.field)
 
 ## Library: Sketch
 
@@ -1007,6 +1013,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Guilloche Rose Engine Dial](https://infinitedevices.org/library/guilloche-rose-engine-dial.html): Horological Breguet rose-engine guilloche dial with Prussian-slate plate, nested epitrochoid silver-platinum rosettes, and an off-center brass sub-seconds chapter ring. (file: https://infinitedevices.org/assets/library/sketch/guilloche-rose-engine-dial.js)
 - [Photoelastic Polariscope Stress](https://infinitedevices.org/library/photoelastic-polariscope-stress.html): Cross-polarized photoelastic stress fringes radiating from four pin-load singularities across a tilted acrylic plate. (file: https://infinitedevices.org/assets/library/sketch/photoelastic-polariscope-stress.js)
 - [Al Bahar Mashrabiya Fold](https://infinitedevices.org/library/al-bahar-mashrabiya-fold.html): Kinetic origami mashrabiya shading lattice of hexagonal triangular cells folding across a desert-twilight solar azimuth. (file: https://infinitedevices.org/assets/library/sketch/al-bahar-mashrabiya-fold.js)
+- [Cyanotype Botanical Photogram](https://infinitedevices.org/library/cyanotype-botanical-photogram.html): Anna Atkins inspired Prussian-blue ferric ferrocyanide contact print layering translucent umbel stems, botanical specimen fronds, and hand-coated border registration. (file: https://infinitedevices.org/assets/library/sketch/cyanotype-botanical-photogram.js)
+- [Mezzotint Copperplate Etching](https://infinitedevices.org/library/mezzotint-copperplate-etching.html): Dark-ground copperplate rocker mezzotint blending dense hatched burin grids, burnished sepia chiaroscuro globes, and fine archival plate-mark framing. (file: https://infinitedevices.org/assets/library/sketch/mezzotint-copperplate-etching.js)
 
 ## Library: Sketch 3D
 
@@ -1186,6 +1194,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Candela Hypar Groin Vault 3D](https://infinitedevices.org/library/candela-hypar-groin-vault-3d.html): Felix Candela Los Manantiales eight-petal intersecting thin-shell concrete hyperbolic paraboloid groined vault over dark steel glazing mullions. (file: https://infinitedevices.org/assets/library/sketch/candela-hypar-groin-vault-3d.js)
 - [Calatrava Brise Soleil Fins 3D](https://infinitedevices.org/library/calatrava-brise-soleil-fins-3d.html): Fanned kinetic steel-and-concrete brise-soleil wing louvers rising along a tilted central spine mast above a slate plaza. (file: https://infinitedevices.org/assets/library/sketch/calatrava-brise-soleil-fins-3d.js)
 - [Miura-Ori Folded Vault 3D](https://infinitedevices.org/library/miura-ori-folded-vault-3d.html): Rigid-foldable Miura-ori herringbone origami canopy arching over a dark basalt plinth with bronze hinge pins. (file: https://infinitedevices.org/assets/library/sketch/miura-ori-folded-vault-3d.js)
+- [Karesansui Zen Contours 3D](https://infinitedevices.org/library/karesansui-zen-contours-3d.html): Dry landscape stone garden combining a dark cedar veranda deck, stepped raked granite gravel contour rings, and asymmetric mossy basalt boulders. (file: https://infinitedevices.org/assets/library/sketch/karesansui-zen-contours-3d.js)
+- [Albi Pipe Organ Ranks 3D](https://infinitedevices.org/library/albi-pipe-organ-ranks-3d.html): Cathedral pipe organ facade arranged in tiered tin-alloy flue ranks, horizontal brass chamade reeds, and a carved dark oak windchest case. (file: https://infinitedevices.org/assets/library/sketch/albi-pipe-organ-ranks-3d.js)
 
 ## Library: Synths
 
@@ -1364,6 +1374,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Theremin Heterodyne Glide Synth](https://infinitedevices.org/library/theremin-heterodyne-glide-synth.html): RCA heterodyne beating-oscillator theremin voice with smooth pitch portamento glide, hand-vibrato modulation, triode even-harmonic warmth, and vocal formant shaping. (file: https://infinitedevices.org/assets/templates/theremin-heterodyne-glide-synth.inf)
 - [Buchla West-Coast Wavefolder Synth](https://infinitedevices.org/library/buchla-westcoast-wavefolder-synth.html): West-Coast complex oscillator feeding linear FM into a 4-stage trigonometric wavefolder and vactrol low-pass gate. (file: https://infinitedevices.org/assets/templates/buchla-westcoast-wavefolder-synth.inf)
 - [Karplus Bowed Cymbal Synth](https://infinitedevices.org/library/karplus-bowed-cymbal-synth.html): Inharmonic bronze cymbal modal synthesizer with bowed friction excitation, 5 plate partials, and soft shimmer saturation. (file: https://infinitedevices.org/assets/templates/karplus-bowed-cymbal-synth.inf)
+- [Gamelan Pelog Metallophone Synth](https://infinitedevices.org/library/gamelan-pelog-metallophone-synth.html): Paired Indonesian bronze metallophone and ageng gong resonator with mallet strike transient, ombak beating partials, and warm nonlinear saturation. (file: https://infinitedevices.org/assets/templates/gamelan-pelog-metallophone-synth.inf)
+- [Trautonium Subharmonic Synth](https://infinitedevices.org/library/trauntonium-subharmonic-synth.html): Mixtur-Trautonium inspired subharmonic frequency-divider generator feeding a dual-peak resonant formant filter bank and warm tube waveshaper. (file: https://infinitedevices.org/assets/templates/trauntonium-subharmonic-synth.inf)
 
 ## Library: Audio Effects
 
@@ -1544,6 +1556,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Dimension D Spatial Chorus FX](https://infinitedevices.org/library/dimension-d-spatial-chorus-fx.html): Roland SDD-320 Dimension D style quadrature triangle-LFO spatial chorus with dual phase-shifted allpass combs, BBD mid warmth, and lush stereo width. (file: https://infinitedevices.org/assets/templates/dimension-d-spatial-chorus-fx.inf)
 - [RE-201 Space Echo Tape FX](https://infinitedevices.org/library/re201-space-echo-tape-fx.html): Roland RE-201 inspired magnetic tape echo with capstan wow-and-flutter modulation, oxide rolloff, and spring-tank dispersion. (file: https://infinitedevices.org/assets/templates/re201-space-echo-tape-fx.inf)
 - [Mu-Tron Bi-Phase Optical FX](https://infinitedevices.org/library/mutron-biphase-optical-fx.html): Dual optical photocell phaser with quadrature swept allpass stages, resonant feedback, and warm JFET saturation. (file: https://infinitedevices.org/assets/templates/mutron-biphase-optical-fx.inf)
+- [Schroeder QRD Dispersion FX](https://infinitedevices.org/library/schroeder-qrd-dispersion-fx.html): Quadratic-residue acoustic diffuser built from a 4-stage nested Schroeder allpass dispersion lattice with prime-ratio phase scattering and air damping. (file: https://infinitedevices.org/assets/templates/schroeder-qrd-dispersion-fx.inf)
+- [Nagra Tape Dispersion FX](https://infinitedevices.org/library/nagra-tape-dispersion-fx.html): Precision portable reel-to-reel tape processor with dual-frequency capstan flutter, head-bump low-mid resonance, and magnetic hysteresis saturation. (file: https://infinitedevices.org/assets/templates/nagra-tape-dispersion-fx.inf)
 
 ## Library: 3D
 
@@ -1935,7 +1949,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 
 ## Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 203 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 205 live audio-reactive WebGL visuals, each with a copy-paste iframe
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Iridescent Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
 - [Hyperspace Tunnel](https://infinitedevices.org/embeds/hyperspace-tunnel.html): Radial stars and light streaks. The warp speeds up on the beat.
@@ -2139,3 +2153,5 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Talbot Carpet Diffraction](https://infinitedevices.org/embeds/talbot-carpet-diffraction.html): Audio-reactive WebGL near-field Fresnel Talbot carpet diffraction lattice.
 - [Dichroic Oxide Stack](https://infinitedevices.org/embeds/dichroic-oxide-stack.html): Stepped thin-film metal-oxide dichroic glass ridges with audio-reactive optical interference.
 - [Bragg Acousto-Optic Cell](https://infinitedevices.org/embeds/bragg-acousto-optic-cell.html): Ultrasonic standing-wave Bragg diffraction cell with audio-reactive spectral beam splitting.
+- [Kelvin-Helmholtz Vortex](https://infinitedevices.org/embeds/kelvin-helmholtz-vortex.html): Stratified fluid shear billows curling into Kelvin-Helmholtz vortices with audio-reactive shear velocity.
+- [Bessel Nodal Eigenmodes](https://infinitedevices.org/embeds/bessel-nodal-eigenmodes.html): Circular drumhead Bessel standing-wave eigenmodes with audio-reactive modal interference.

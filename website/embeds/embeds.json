@@ -1015,6 +1015,16 @@
       "slug": "bragg-acousto-optic-cell",
       "title": "Bragg Acousto-Optic Cell",
       "description": "Ultrasonic standing-wave Bragg diffraction cell with audio-reactive spectral beam splitting."
+    },
+    {
+      "slug": "kelvin-helmholtz-vortex",
+      "title": "Kelvin-Helmholtz Vortex",
+      "description": "Stratified fluid shear billows curling into Kelvin-Helmholtz vortices with audio-reactive shear velocity."
+    },
+    {
+      "slug": "bessel-nodal-eigenmodes",
+      "title": "Bessel Nodal Eigenmodes",
+      "description": "Circular drumhead Bessel standing-wave eigenmodes with audio-reactive modal interference."
     }
   ]
 }

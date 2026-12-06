@@ -496,6 +496,10 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Karplus Bowed Cymbal Synth](https://infinitedevices.org/library/karplus-bowed-cymbal-synth.html): Inharmonic bronze cymbal modal synthesizer with bowed friction excitation, 5 plate partials, and soft shimmer saturation. (file: https://infinitedevices.org/assets/templates/karplus-bowed-cymbal-synth.inf)
 - [RE-201 Space Echo Tape FX](https://infinitedevices.org/library/re201-space-echo-tape-fx.html): Roland RE-201 inspired magnetic tape echo with capstan wow-and-flutter modulation, oxide rolloff, and spring-tank dispersion. (file: https://infinitedevices.org/assets/templates/re201-space-echo-tape-fx.inf)
 - [Mu-Tron Bi-Phase Optical FX](https://infinitedevices.org/library/mutron-biphase-optical-fx.html): Dual optical photocell phaser with quadrature swept allpass stages, resonant feedback, and warm JFET saturation. (file: https://infinitedevices.org/assets/templates/mutron-biphase-optical-fx.inf)
+- [Gamelan Pelog Metallophone Synth](https://infinitedevices.org/library/gamelan-pelog-metallophone-synth.html): Paired Indonesian bronze metallophone and ageng gong resonator with mallet strike transient, ombak beating partials, and warm nonlinear saturation. (file: https://infinitedevices.org/assets/templates/gamelan-pelog-metallophone-synth.inf)
+- [Trautonium Subharmonic Synth](https://infinitedevices.org/library/trauntonium-subharmonic-synth.html): Mixtur-Trautonium inspired subharmonic frequency-divider generator feeding a dual-peak resonant formant filter bank and warm tube waveshaper. (file: https://infinitedevices.org/assets/templates/trauntonium-subharmonic-synth.inf)
+- [Schroeder QRD Dispersion FX](https://infinitedevices.org/library/schroeder-qrd-dispersion-fx.html): Quadratic-residue acoustic diffuser built from a 4-stage nested Schroeder allpass dispersion lattice with prime-ratio phase scattering and air damping. (file: https://infinitedevices.org/assets/templates/schroeder-qrd-dispersion-fx.inf)
+- [Nagra Tape Dispersion FX](https://infinitedevices.org/library/nagra-tape-dispersion-fx.html): Precision portable reel-to-reel tape processor with dual-frequency capstan flutter, head-bump low-mid resonance, and magnetic hysteresis saturation. (file: https://infinitedevices.org/assets/templates/nagra-tape-dispersion-fx.inf)
 
 ## Library: Community
 
@@ -925,7 +929,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 
 ## Audio-Reactive Visual Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 203 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 205 live audio-reactive WebGL visuals, each with a copy-paste iframe
 
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Iridescent Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
@@ -942,4 +946,4 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Kaleidoscope Mirror](https://infinitedevices.org/embeds/kaleidoscope-mirror.html): An eight-fold mirrored crystal. Bass spins it, highs sharpen the facets.
 - [Neon Matrix](https://infinitedevices.org/embeds/neon-matrix.html): A synthwave perspective floor under a low sun. The sun swells with the bass.
 - [Audio Waveform](https://infinitedevices.org/embeds/audio-waveform.html): A circular oscilloscope ribbon ringed by spectrum bars.
-- ... and 188 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).
+- ... and 190 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).
