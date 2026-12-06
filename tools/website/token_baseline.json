@@ -824,6 +824,14 @@
   "embeds/talbot-carpet-diffraction.html": {
    "font-size": 2,
    "hex": 6
+  },
+  "embeds/dichroic-oxide-stack.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/bragg-acousto-optic-cell.html": {
+   "font-size": 2,
+   "hex": 6
   }
  },
  "embeds/cyberpunk-neon-rain-reflections.html": {

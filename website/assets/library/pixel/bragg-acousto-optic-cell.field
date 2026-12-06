@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Bragg Acousto-Optic Cell",
+    "author": "Infinite",
+    "description": "Ultrasonic standing-wave Bragg cell splitting an incident coherent beam into interfering spectral diffraction orders inside a crystal slab.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Bragg Acousto-Optic Cell (Field Pixel)\nparam float acoustic_freq = 22.0 [8.0, 40.0];\nparam float beam_width = 0.22 [0.10, 0.5];\nparam float gain = 0.92 [0.3, 1.0];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5) * 2.0;\n\n# Ultrasonic standing-wave index grating inside fused-silica crystal slab\nin_slab = smoothstep(0.62, 0.58, abs(p.x)) * smoothstep(0.76, 0.72, abs(p.y));\ngrating = 0.5 + 0.5 * cos(p.y * acoustic_freq + cos(p.x * 4.0 + t * 0.5) * 0.4) * cos(p.x * 3.0 - t * 0.8);\nslab_edge = smoothstep(0.018, 0.004, abs(abs(p.x) - 0.60)) * step(abs(p.y), 0.74) + smoothstep(0.018, 0.004, abs(abs(p.y) - 0.74)) * step(abs(p.x), 0.60);\n\n# Diffracted beam orders (0, +1, -1, +2, -2) emerging from crystal exit face\nexit_x = max(0.0, p.x + 0.2);\nb0 = exp(-pow(p.y / (beam_width * 0.28), 2.0));\nbp1 = exp(-pow((p.y - 0.36 * exit_x) / (beam_width * 0.24), 2.0));\nbm1 = exp(-pow((p.y + 0.36 * exit_x) / (beam_width * 0.24), 2.0));\nbp2 = exp(-pow((p.y - 0.72 * exit_x) / (beam_width * 0.20), 2.0)) * 0.65;\nbm2 = exp(-pow((p.y + 0.72 * exit_x) / (beam_width * 0.20), 2.0)) * 0.65;\n\nbeams = (b0 * 0.75 + (bp1 + bm1 + bp2 + bm2) * (0.45 + 0.55 * grating)) * gain;\ncrystal_glow = in_slab * (0.14 + 0.38 * pow(grating, 2.0));\n\nindigo = vec3(0.031, 0.051, 0.094);\ncyan = vec3(0.220, 0.741, 0.973);\namber = vec3(0.957, 0.635, 0.380);\nice = vec3(0.880, 0.945, 0.990);\n\nrgb = mix(indigo, cyan, clamp(crystal_glow + beams * 0.75, 0.0, 1.0));\nrgb = mix(rgb, amber, smoothstep(0.45, 0.95, beams * (0.5 + 0.5 * grating)));\nrgb = mix(rgb, ice, clamp(slab_edge * 0.75, 0.0, 1.0));\ncol = clamp(rgb, 0.0, 1.0);\n",
+    "params": {
+      "acoustic_freq": 12.0,
+      "beam_width": 0.45,
+      "gain": 0.9
+    }
+  }
+}

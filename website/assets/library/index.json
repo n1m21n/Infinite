@@ -18765,7 +18765,207 @@
       "file": "assets/library/pixel/talbot-carpet-diffraction.field",
       "preview": "assets/library/previews/talbot-carpet-diffraction.jpg",
       "bytes": 1395
+    },
+    {
+      "id": "photoelastic-polariscope-stress",
+      "name": "Photoelastic Polariscope Stress",
+      "kind": "Generator",
+      "tags": [
+        "optics",
+        "photoelasticity",
+        "interference",
+        "polariscope",
+        "generative"
+      ],
+      "description": "Cross-polarized photoelastic stress fringes radiating from four pin-load singularities across a tilted acrylic plate.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/photoelastic-polariscope-stress.js",
+      "preview": "assets/library/previews/photoelastic-polariscope-stress.jpg",
+      "bytes": 3378
+    },
+    {
+      "id": "al-bahar-mashrabiya-fold",
+      "name": "Al Bahar Mashrabiya Fold",
+      "kind": "Generator",
+      "tags": [
+        "architecture",
+        "origami",
+        "mashrabiya",
+        "kinetic",
+        "geometry"
+      ],
+      "description": "Kinetic origami mashrabiya shading lattice of hexagonal triangular cells folding across a desert-twilight solar azimuth.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/al-bahar-mashrabiya-fold.js",
+      "preview": "assets/library/previews/al-bahar-mashrabiya-fold.jpg",
+      "bytes": 2712
+    },
+    {
+      "id": "calatrava-brise-soleil-fins-3d",
+      "name": "Calatrava Brise Soleil Fins 3D",
+      "kind": "Generator",
+      "tags": [
+        "architecture",
+        "kinetic",
+        "brise-soleil",
+        "louvers",
+        "3d"
+      ],
+      "description": "Fanned kinetic steel-and-concrete brise-soleil wing louvers rising along a tilted central spine mast above a slate plaza.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/calatrava-brise-soleil-fins-3d.js",
+      "preview": "assets/library/previews/calatrava-brise-soleil-fins-3d.jpg",
+      "bytes": 1707
+    },
+    {
+      "id": "miura-ori-folded-vault-3d",
+      "name": "Miura-Ori Folded Vault 3D",
+      "kind": "Generator",
+      "tags": [
+        "origami",
+        "miura-ori",
+        "tessellation",
+        "architecture",
+        "3d"
+      ],
+      "description": "Rigid-foldable Miura-ori herringbone origami canopy arching over a dark basalt plinth with bronze hinge pins.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/miura-ori-folded-vault-3d.js",
+      "preview": "assets/library/previews/miura-ori-folded-vault-3d.jpg",
+      "bytes": 1525
+    },
+    {
+      "id": "buchla-westcoast-wavefolder-synth",
+      "name": "Buchla West-Coast Wavefolder Synth",
+      "kind": "Generator",
+      "tags": [
+        "west-coast",
+        "wavefolder",
+        "fm",
+        "lpg",
+        "synth"
+      ],
+      "description": "West-Coast complex oscillator feeding linear FM into a 4-stage trigonometric wavefolder and vactrol low-pass gate.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/buchla-westcoast-wavefolder-synth.inf",
+      "preview": "assets/library/previews/buchla-westcoast-wavefolder-synth.jpg",
+      "bytes": 2101
+    },
+    {
+      "id": "karplus-bowed-cymbal-synth",
+      "name": "Karplus Bowed Cymbal Synth",
+      "kind": "Generator",
+      "tags": [
+        "physical-modeling",
+        "cymbal",
+        "metallic",
+        "bowed",
+        "synth"
+      ],
+      "description": "Inharmonic bronze cymbal modal synthesizer with bowed friction excitation, 5 plate partials, and soft shimmer saturation.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/karplus-bowed-cymbal-synth.inf",
+      "preview": "assets/library/previews/karplus-bowed-cymbal-synth.jpg",
+      "bytes": 2037
+    },
+    {
+      "id": "re201-space-echo-tape-fx",
+      "name": "RE-201 Space Echo Tape FX",
+      "kind": "Generator",
+      "tags": [
+        "tape-echo",
+        "space-echo",
+        "wow-flutter",
+        "spring",
+        "effect"
+      ],
+      "description": "Roland RE-201 inspired magnetic tape echo with capstan wow-and-flutter modulation, oxide rolloff, and spring-tank dispersion.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/re201-space-echo-tape-fx.inf",
+      "preview": "assets/library/previews/re201-space-echo-tape-fx.jpg",
+      "bytes": 2048
+    },
+    {
+      "id": "mutron-biphase-optical-fx",
+      "name": "Mu-Tron Bi-Phase Optical FX",
+      "kind": "Generator",
+      "tags": [
+        "phaser",
+        "optical",
+        "biphase",
+        "analog",
+        "effect"
+      ],
+      "description": "Dual optical photocell phaser with quadrature swept allpass stages, resonant feedback, and warm JFET saturation.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/mutron-biphase-optical-fx.inf",
+      "preview": "assets/library/previews/mutron-biphase-optical-fx.jpg",
+      "bytes": 2052
+    },
+    {
+      "id": "dichroic-oxide-stack",
+      "name": "Dichroic Oxide Stack",
+      "kind": "Generator",
+      "tags": [
+        "dichroic",
+        "optics",
+        "thin-film",
+        "interference",
+        "shader"
+      ],
+      "description": "Stepped thin-film metal-oxide dichroic glass ridges shifting between burnt copper, magenta, cobalt, and chartreuse via optical interference.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/dichroic-oxide-stack.field",
+      "preview": "assets/library/previews/dichroic-oxide-stack.jpg",
+      "bytes": 1356
+    },
+    {
+      "id": "bragg-acousto-optic-cell",
+      "name": "Bragg Acousto-Optic Cell",
+      "kind": "Generator",
+      "tags": [
+        "acousto-optic",
+        "bragg",
+        "diffraction",
+        "ultrasonic",
+        "shader"
+      ],
+      "description": "Ultrasonic standing-wave Bragg cell splitting an incident coherent beam into interfering spectral diffraction orders inside a crystal slab.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/bragg-acousto-optic-cell.field",
+      "preview": "assets/library/previews/bragg-acousto-optic-cell.jpg",
+      "bytes": 1552
     }
   ],
-  "count": 894
+  "count": 904
 }

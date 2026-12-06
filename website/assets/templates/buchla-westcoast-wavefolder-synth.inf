@@ -1,0 +1,68 @@
+infinite-patch 1
+# Buchla West-Coast Wavefolder Synth
+node 1 Notes Note Sequencer
+  id notes
+  pos 0 1024
+  f rateBeats 0.5
+  i steps 16
+  i note0 48
+  i note1 51
+  i note2 55
+  i note3 58
+  i note4 60
+  i note5 58
+  i note6 55
+  i note7 51
+  i note8 48
+  i note9 55
+  i note10 58
+  i note11 63
+  i note12 58
+  i note13 55
+  i note14 51
+  i note15 48
+  b en0 1
+  b en1 1
+  b en2 1
+  b en3 1
+  b en4 1
+  b en5 1
+  b en6 1
+  b en7 1
+  b en8 1
+  b en9 1
+  b en10 1
+  b en11 1
+  b en12 1
+  b en13 1
+  b en14 1
+  b en15 1
+end
+node 2 Audio Field Synth
+  id synth
+  pos 360 1024
+  s code # Buchla West-Coast Wavefolder Synth (Field Synth)\nparam float fold = 2.6 [1.0, 5.5];\nparam float fm_index = 0.48 [0.0, 1.5];\nparam float lpg_decay = 0.62 [0.15, 0.95];\nparam float warmth = 0.72 [0.2, 1.0];\n\nstate float pc = 0; state float pm = 0;\nstate float env = 0; state float pg = 0;\nstate float lp = 0;\n\nif (gate > 0.5 && pg <= 0.5) { env = 1.0; pc = 0; pm = 0; }\npg = gate;\nif (gate > 0.5) { env = env * (0.99985 - 0.00018 * (1.0 - lpg_decay)); } else { env = env * 0.9991; }\n\npm = (pm + (freq * 1.5) / sr) % 1.0;\nmod_sig = sin(6.2831853 * pm) * fm_index * env;\npc = (pc + freq / sr) % 1.0;\ncar = sin(6.2831853 * pc + mod_sig * 2.2);\n\n# 4-stage trigonometric wavefolder\ndrive = car * (1.0 + fold * env);\nfolded = sin(drive) + 0.35 * sin(2.4 * drive) + 0.16 * sin(4.1 * drive);\n\n# Vactrol low-pass gate tracking envelope\ncut = clamp(0.06 + 0.62 * env * warmth, 0.05, 0.80);\nlp = lp + cut * (folded - lp);\nsat = lp / (1.0 + abs(lp * 0.45));\nout = clamp(sat * (0.08 + 0.92 * env) * 0.72, -0.92, 0.92);\n
+end
+node 3 Utility Audio Out
+  id speakers
+  pos 760 1024
+end
+node 4 Source Shape
+  id pic
+  pos 0 162
+  c fillColor 0.24 0.30 0.36
+  f size 0.24
+end
+node 5 Utility Output
+  id out
+  pos 460 0
+end
+node 6 Compositing Comment
+  pos 0 722
+  s text Buchla West-Coast Wavefolder Synth. West-Coast complex oscillator feeding linear FM into a 4-stage trigonometric wavefolder and vactrol low-pass gate.
+  f width 340
+  f height 120
+end
+note synth 0 notes
+aud speakers 0 synth
+cable out 0 pic

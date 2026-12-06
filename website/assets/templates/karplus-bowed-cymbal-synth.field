@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Karplus Bowed Cymbal Synth",
+    "author": "Infinite",
+    "description": "Inharmonic bronze cymbal modal synthesizer with bowed friction excitation, 5 plate partials, and soft shimmer saturation.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Karplus Bowed Cymbal Synth (Field Synth)\nparam float bow = 0.65 [0.1, 1.0];\nparam float shimmer = 0.74 [0.1, 1.0];\nparam float decay = 0.68 [0.2, 0.95];\nparam float bronze = 0.62 [0.2, 1.0];\n\nstate float p1 = 0; state float p2 = 0; state float p3 = 0;\nstate float env = 0; state float pg = 0;\nstate float lp = 0;\n\nif (gate > 0.5 && pg <= 0.5) { env = 1.0; p1 = 0; p2 = 0; p3 = 0; }\npg = gate;\nif (gate > 0.5) { env = env * (0.99990 - 0.00014 * (1.0 - decay)); } else { env = env * 0.9993; }\n\np1 = (p1 + freq / sr) % 1.0;\np2 = (p2 + (freq * 1.59) / sr) % 1.0;\np3 = (p3 + (freq * 2.76) / sr) % 1.0;\n\nm1 = sin(6.2831853 * p1);\nm2 = sin(6.2831853 * p2 + 0.45 * bow * m1);\nm3 = sin(6.2831853 * p3 + 0.35 * shimmer * m2);\n\nraw = (m1 * 0.54 + m2 * 0.34 + m3 * 0.26 * shimmer) * (0.72 + 0.42 * bow);\nlp = lp + clamp(0.14 + 0.52 * bronze, 0.10, 0.78) * (raw - lp);\nsat = lp / (1.0 + abs(lp * 0.48));\nout = clamp(sat * (0.09 + 0.91 * env) * 0.78, -0.92, 0.92);\n",
+    "params": {
+      "bow": 0.65,
+      "shimmer": 0.74,
+      "decay": 0.68,
+      "bronze": 0.62
+    }
+  }
+}

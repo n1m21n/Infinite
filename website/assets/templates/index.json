@@ -5584,7 +5584,73 @@
         "Field Effect",
         "Audio Out"
       ]
+    },
+    {
+      "id": "buchla-westcoast-wavefolder-synth",
+      "name": "Buchla West-Coast Wavefolder Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "West-Coast complex oscillator feeding linear FM into a 4-stage trigonometric wavefolder and vactrol low-pass gate.",
+      "price": 0,
+      "preview": "assets/templates/buchla-westcoast-wavefolder-synth.webp",
+      "file": "assets/templates/buchla-westcoast-wavefolder-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "karplus-bowed-cymbal-synth",
+      "name": "Karplus Bowed Cymbal Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Inharmonic bronze cymbal modal synthesizer with bowed friction excitation, 5 plate partials, and soft shimmer saturation.",
+      "price": 0,
+      "preview": "assets/templates/karplus-bowed-cymbal-synth.webp",
+      "file": "assets/templates/karplus-bowed-cymbal-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "re201-space-echo-tape-fx",
+      "name": "RE-201 Space Echo Tape FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Roland RE-201 inspired magnetic tape echo with capstan wow-and-flutter modulation, oxide rolloff, and spring-tank dispersion.",
+      "price": 0,
+      "preview": "assets/templates/re201-space-echo-tape-fx.webp",
+      "file": "assets/templates/re201-space-echo-tape-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "mutron-biphase-optical-fx",
+      "name": "Mu-Tron Bi-Phase Optical FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Dual optical photocell phaser with quadrature swept allpass stages, resonant feedback, and warm JFET saturation.",
+      "price": 0,
+      "preview": "assets/templates/mutron-biphase-optical-fx.webp",
+      "file": "assets/templates/mutron-biphase-optical-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
     }
   ],
-  "count": 340
+  "count": 344
 }

@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Buchla West-Coast Wavefolder Synth",
+    "author": "Infinite",
+    "description": "West-Coast complex oscillator feeding linear FM into a 4-stage trigonometric wavefolder and vactrol low-pass gate.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Buchla West-Coast Wavefolder Synth (Field Synth)\nparam float fold = 2.6 [1.0, 5.5];\nparam float fm_index = 0.48 [0.0, 1.5];\nparam float lpg_decay = 0.62 [0.15, 0.95];\nparam float warmth = 0.72 [0.2, 1.0];\n\nstate float pc = 0; state float pm = 0;\nstate float env = 0; state float pg = 0;\nstate float lp = 0;\n\nif (gate > 0.5 && pg <= 0.5) { env = 1.0; pc = 0; pm = 0; }\npg = gate;\nif (gate > 0.5) { env = env * (0.99985 - 0.00018 * (1.0 - lpg_decay)); } else { env = env * 0.9991; }\n\npm = (pm + (freq * 1.5) / sr) % 1.0;\nmod_sig = sin(6.2831853 * pm) * fm_index * env;\npc = (pc + freq / sr) % 1.0;\ncar = sin(6.2831853 * pc + mod_sig * 2.2);\n\n# 4-stage trigonometric wavefolder\ndrive = car * (1.0 + fold * env);\nfolded = sin(drive) + 0.35 * sin(2.4 * drive) + 0.16 * sin(4.1 * drive);\n\n# Vactrol low-pass gate tracking envelope\ncut = clamp(0.06 + 0.62 * env * warmth, 0.05, 0.80);\nlp = lp + cut * (folded - lp);\nsat = lp / (1.0 + abs(lp * 0.45));\nout = clamp(sat * (0.08 + 0.92 * env) * 0.72, -0.92, 0.92);\n",
+    "params": {
+      "fold": 2.6,
+      "fm_index": 0.48,
+      "lpg_decay": 0.62,
+      "warmth": 0.72
+    }
+  }
+}

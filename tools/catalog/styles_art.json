@@ -5518,6 +5518,180 @@
       "refs": [
         "Near-field Fresnel Talbot carpet self-imaging diffraction lattice behind a periodic Ronchi optical grating"
       ]
+    },
+    {
+      "id": "photoelastic_polariscope_stress",
+      "taxonomy": "new",
+      "name": "Photoelastic Polariscope Stress",
+      "palette": [
+        "#05060A",
+        "#3B28CC",
+        "#22D3EE",
+        "#FACC15",
+        "#EC4899"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.4,
+      "pairs": [
+        "buchla_westcoast_wavefolder"
+      ],
+      "refs": [
+        "Cross-polarized photoelastic stress fringes in a notched acrylic plate"
+      ]
+    },
+    {
+      "id": "al_bahar_mashrabiya_fold",
+      "taxonomy": "new",
+      "name": "Al Bahar Mashrabiya Fold",
+      "palette": [
+        "#111C2D",
+        "#254E7A",
+        "#E5D3B3",
+        "#C89B54",
+        "#F5EFE6"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.35,
+      "pairs": [
+        "re201_space_echo_tape"
+      ],
+      "refs": [
+        "Kinetic origami mashrabiya solar-responsive hexagonal shading lattice"
+      ]
+    },
+    {
+      "id": "calatrava_brise_soleil_fins",
+      "taxonomy": "new",
+      "name": "Calatrava Brise Soleil Fins",
+      "palette": [
+        "#161C24",
+        "#475569",
+        "#CBD5E1",
+        "#F1F5F9",
+        "#94A3B8"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.3,
+      "pairs": [
+        "karplus_bowed_cymbal"
+      ],
+      "refs": [
+        "Fanned kinetic steel-and-concrete brise-soleil wing louvers on a tilted spine mast"
+      ]
+    },
+    {
+      "id": "miura_ori_folded_vault",
+      "taxonomy": "new",
+      "name": "Miura-Ori Folded Vault",
+      "palette": [
+        "#121417",
+        "#2B303A",
+        "#B8864B",
+        "#E2E6EC",
+        "#7A828E"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.35,
+      "pairs": [
+        "mutron_biphase_optical"
+      ],
+      "refs": [
+        "Rigid-foldable Miura-ori herringbone origami vault with articulated bronze hinge pins"
+      ]
+    },
+    {
+      "id": "dichroic_oxide_stack",
+      "taxonomy": "new",
+      "name": "Dichroic Oxide Stack",
+      "palette": [
+        "#0B0D14",
+        "#D95D24",
+        "#B8298A",
+        "#2248B8",
+        "#C8E038"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.5,
+      "pairs": [
+        "buchla_westcoast_wavefolder"
+      ],
+      "refs": [
+        "Stepped thin-film metal-oxide dichroic glass ridges with angle-dependent optical interference"
+      ]
+    },
+    {
+      "id": "bragg_acousto_optic_cell",
+      "taxonomy": "new",
+      "name": "Bragg Acousto-Optic Cell",
+      "palette": [
+        "#080D18",
+        "#183868",
+        "#38BDF8",
+        "#F4A261",
+        "#F8FAFC"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.55,
+      "pairs": [
+        "mutron_biphase_optical"
+      ],
+      "refs": [
+        "Ultrasonic standing-wave Bragg diffraction grating splitting coherent beams into spectral orders"
+      ]
     }
   ]
 }

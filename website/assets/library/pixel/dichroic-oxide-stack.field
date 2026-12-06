@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Dichroic Oxide Stack",
+    "author": "Infinite",
+    "description": "Stepped thin-film metal-oxide dichroic glass ridges shifting between burnt copper, magenta, cobalt, and chartreuse via optical interference.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Dichroic Oxide Stack (Field Pixel)\nparam float ridges = 7.5 [3.0, 14.0];\nparam float thickness = 2.4 [0.8, 5.0];\nparam float contrast = 0.90 [0.3, 1.0];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5) * 2.0;\nwarp = sin(p.y * 3.1 + t * 0.45) * 0.28 + cos(p.x * 2.3 - t * 0.32) * 0.22;\nstep_coord = (p.x + warp) * ridges + sin(p.y * 5.0 + t * 0.25) * 0.85;\nterrace = floor(step_coord) * 0.42 + smoothstep(0.0, 1.0, fract(step_coord)) * 0.58;\nopd = (terrace * 0.45 + length(p) * 1.15) * thickness + t * 0.4;\n\n# Thin-film RGB spectral interference\nr = 0.5 + 0.5 * cos(6.28318 * (opd * 0.65 + 0.00));\ng = 0.5 + 0.5 * cos(6.28318 * (opd * 0.78 + 0.33));\nb = 0.5 + 0.5 * cos(6.28318 * (opd * 0.94 + 0.67));\n\nridge_edge = smoothstep(0.02, 0.22, abs(fract(step_coord) - 0.5));\nbase = vec3(0.043, 0.051, 0.078);\nspec = vec3(r, g, b) * (0.45 + 0.55 * ridge_edge);\ncol = clamp(mix(base, spec, 0.82 * contrast), 0.0, 1.0);\n",
+    "params": {
+      "ridges": 7.5,
+      "thickness": 2.4,
+      "contrast": 0.9
+    }
+  }
+}

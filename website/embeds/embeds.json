@@ -1005,6 +1005,16 @@
       "slug": "talbot-carpet-diffraction",
       "title": "Talbot Carpet Diffraction",
       "description": "Audio-reactive WebGL near-field Fresnel Talbot carpet diffraction lattice."
+    },
+    {
+      "slug": "dichroic-oxide-stack",
+      "title": "Dichroic Oxide Stack",
+      "description": "Stepped thin-film metal-oxide dichroic glass ridges with audio-reactive optical interference."
+    },
+    {
+      "slug": "bragg-acousto-optic-cell",
+      "title": "Bragg Acousto-Optic Cell",
+      "description": "Ultrasonic standing-wave Bragg diffraction cell with audio-reactive spectral beam splitting."
     }
   ]
 }
