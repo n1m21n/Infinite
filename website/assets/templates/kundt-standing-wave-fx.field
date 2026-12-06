@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Kundt Standing Wave FX",
+    "author": "Infinite",
+    "description": "Glass-tube acoustic standing-wave resonator combining nodal comb interference, 2-stage allpass dispersion, and warm air-absorption damping.",
+    "domain": "effect"
+  },
+  "device": {
+    "code": "# Kundt Standing Wave FX (Field Effect)\nparam float nodes = 0.62 [0.1, 1.0];\nparam float dispersion = 0.55 [0.0, 0.95];\nparam float damping = 0.48 [0.1, 0.95];\nparam float mix = 0.68 [0.0, 1.0];\n\nstate float lfo = 0;\nstate float ap1 = 0; state float ap2 = 0;\nstate float d1 = 0; state float d2 = 0; state float d3 = 0; state float d4 = 0;\nstate float d5 = 0; state float d6 = 0;\nstate float lp = 0;\n\nlfo = (lfo + 0.32 / sr) % 1.0;\nmodv = sin(lfo * 6.2831853);\n\n# Allpass acoustic tube dispersion\ng = clamp(0.35 + 0.42 * dispersion + 0.08 * modv, -0.82, 0.82);\ny1 = -g * in + ap1; ap1 = in + g * y1;\ny2 = -g * y1 + ap2; ap2 = y1 + g * y2;\n\n# 6-tap nodal standing-wave comb cascade\nfb = clamp(0.28 + 0.48 * nodes, 0.1, 0.80);\nt_in = y2 + fb * d6;\nd6 = d5; d5 = d4; d4 = d3; d3 = d2; d2 = d1; d1 = clamp(t_in, -1.4, 1.4);\n\ncomb = (d2 - d4 * 0.65 + d6 * 0.45) * 0.65;\nlp = lp + clamp(0.20 + 0.58 * (1.0 - damping), 0.12, 0.82) * (comb - lp);\n\nwet = lp / (1.0 + abs(lp * 0.45));\nout = clamp((in * (1.0 - mix * 0.42) + wet * mix) * 0.78, -0.92, 0.92);\n",
+    "params": {
+      "nodes": 0.62,
+      "dispersion": 0.55,
+      "damping": 0.48,
+      "mix": 0.68
+    }
+  }
+}

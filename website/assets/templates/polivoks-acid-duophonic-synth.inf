@@ -1,0 +1,68 @@
+infinite-patch 1
+# Polivoks Acid Duophonic Synth
+node 1 Notes Note Sequencer
+  id notes
+  pos 0 1024
+  f rateBeats 0.5
+  i steps 16
+  i note0 48
+  i note1 51
+  i note2 55
+  i note3 58
+  i note4 60
+  i note5 58
+  i note6 55
+  i note7 51
+  i note8 48
+  i note9 55
+  i note10 58
+  i note11 63
+  i note12 58
+  i note13 55
+  i note14 51
+  i note15 48
+  b en0 1
+  b en1 1
+  b en2 1
+  b en3 1
+  b en4 1
+  b en5 1
+  b en6 1
+  b en7 1
+  b en8 1
+  b en9 1
+  b en10 1
+  b en11 1
+  b en12 1
+  b en13 1
+  b en14 1
+  b en15 1
+end
+node 2 Audio Field Synth
+  id synth
+  pos 360 1024
+  s code # Polivoks Acid Duophonic Synth (Field Synth)\nparam float cutoff = 0.48 [0.1, 1.0];\nparam float res = 0.62 [0.1, 0.92];\nparam float drive = 0.65 [0.1, 1.0];\nparam float detune = 0.35 [0.0, 1.0];\n\nstate float ph1 = 0; state float ph2 = 0;\nstate float env = 0; state float pg = 0;\nstate float lp = 0; state float bp = 0;\n\ntrig = (gate > 0.5) * (pg <= 0.5);\npg = gate;\nenv = (env + trig * (1.0 - env)) * (1.0 - 0.00055 * (1.0 - 0.78 * gate));\n\nph1 = (ph1 + freq / sr) % 1.0;\nph2 = (ph2 + freq * (1.0 + 0.012 * detune) / sr) % 1.0;\n\nraw = (ph1 * 2.0 - 1.0) * 0.55 + (ph2 * 2.0 - 1.0) * 0.42;\npre = raw * (1.0 + drive * 2.0) / (1.0 + abs(raw * (0.85 + drive * 1.6)));\n\nfc = clamp(0.06 + cutoff * 0.42 + env * 0.34, 0.04, 0.78);\nbp = clamp(bp + fc * (pre - lp - (1.22 - res * 0.98) * bp), -1.5, 1.5);\nlp = clamp(lp + fc * bp, -1.5, 1.5);\n\nout = clamp((lp * 0.78 + bp * 0.32) * env * 0.55, -0.90, 0.90);\n
+end
+node 3 Utility Audio Out
+  id speakers
+  pos 760 1024
+end
+node 4 Source Shape
+  id pic
+  pos 0 162
+  c fillColor 0.24 0.30 0.36
+  f size 0.24
+end
+node 5 Utility Output
+  id out
+  pos 460 0
+end
+node 6 Compositing Comment
+  pos 0 722
+  s text Polivoks Acid Duophonic Synth. Dual-oscillator Soviet analog synthesizer with asymmetric diode waveshaping, sub-octave weight, and resonant state-variable op-amp filter sweep.
+  f width 340
+  f height 120
+end
+note synth 0 notes
+aud speakers 0 synth
+cable out 0 pic

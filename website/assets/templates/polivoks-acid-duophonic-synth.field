@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Polivoks Acid Duophonic Synth",
+    "author": "Infinite",
+    "description": "Dual-oscillator Soviet analog synthesizer with asymmetric diode waveshaping, sub-octave weight, and resonant state-variable op-amp filter sweep.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Polivoks Acid Duophonic Synth (Field Synth)\nparam float cutoff = 0.48 [0.1, 1.0];\nparam float res = 0.62 [0.1, 0.92];\nparam float drive = 0.65 [0.1, 1.0];\nparam float detune = 0.35 [0.0, 1.0];\n\nstate float ph1 = 0; state float ph2 = 0;\nstate float env = 0; state float pg = 0;\nstate float lp = 0; state float bp = 0;\n\ntrig = (gate > 0.5) * (pg <= 0.5);\npg = gate;\nenv = (env + trig * (1.0 - env)) * (1.0 - 0.00055 * (1.0 - 0.78 * gate));\n\nph1 = (ph1 + freq / sr) % 1.0;\nph2 = (ph2 + freq * (1.0 + 0.012 * detune) / sr) % 1.0;\n\nraw = (ph1 * 2.0 - 1.0) * 0.55 + (ph2 * 2.0 - 1.0) * 0.42;\npre = raw * (1.0 + drive * 2.0) / (1.0 + abs(raw * (0.85 + drive * 1.6)));\n\nfc = clamp(0.06 + cutoff * 0.42 + env * 0.34, 0.04, 0.78);\nbp = clamp(bp + fc * (pre - lp - (1.22 - res * 0.98) * bp), -1.5, 1.5);\nlp = clamp(lp + fc * bp, -1.5, 1.5);\n\nout = clamp((lp * 0.78 + bp * 0.32) * env * 0.55, -0.90, 0.90);\n",
+    "params": {
+      "cutoff": 0.48,
+      "res": 0.62,
+      "drive": 0.65,
+      "detune": 0.35
+    }
+  }
+}

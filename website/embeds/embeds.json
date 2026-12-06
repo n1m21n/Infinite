@@ -1025,6 +1025,16 @@
       "slug": "bessel-nodal-eigenmodes",
       "title": "Bessel Nodal Eigenmodes",
       "description": "Circular drumhead Bessel standing-wave eigenmodes with audio-reactive modal interference."
+    },
+    {
+      "slug": "hyperbolic-poincare-tiling",
+      "title": "Hyperbolic Poincare Tiling",
+      "description": "Audio-reactive WebGL Poincare disk hyperbolic tessellation with Mobius geodesic reflections."
+    },
+    {
+      "slug": "fraunhofer-slit-diffraction",
+      "title": "Fraunhofer Slit Diffraction",
+      "description": "Audio-reactive WebGL Fraunhofer multi-slit optical diffraction and spectral dispersion."
     }
   ]
 }

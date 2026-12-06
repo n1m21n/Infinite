@@ -5692,6 +5692,176 @@
       "refs": [
         "Ultrasonic standing-wave Bragg diffraction grating splitting coherent beams into spectral orders"
       ]
+    },
+    {
+      "id": "bruel_kjaer_oscillator_dial",
+      "taxonomy": "new",
+      "name": "Bruel & Kjaer Oscillator Dial",
+      "palette": [
+        "#A7B0AA",
+        "#1A1D1F",
+        "#F2DEC0",
+        "#D97724",
+        "#E6E8E5"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.25,
+      "pairs": [
+        "kundt_standing_wave_fx"
+      ],
+      "refs": [
+        "Sage-grey anodized acoustic analyzer faceplate with backlit amber logarithmic vernier dial and bakelite pointers"
+      ]
+    },
+    {
+      "id": "anni_albers_jacquard_weave",
+      "taxonomy": "new",
+      "name": "Anni Albers Jacquard Weave",
+      "palette": [
+        "#EAE3D2",
+        "#232220",
+        "#B84A2E",
+        "#2C4B6E",
+        "#C89B3C"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.2,
+      "pairs": [
+        "tanpura_jawari_drone"
+      ],
+      "refs": [
+        "Bauhaus Jacquard textile draft on raw linen with interlocking terracotta, cobalt, and charcoal warp-weft blocks"
+      ]
+    },
+    {
+      "id": "brutalist_waffle_slab",
+      "taxonomy": "new",
+      "name": "Brutalist Waffle Slab",
+      "palette": [
+        "#181A1D",
+        "#4A4E54",
+        "#8B8F94",
+        "#D0CEC7",
+        "#E6C79C"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.3,
+      "pairs": [
+        "ems_synthi_spring_tank"
+      ],
+      "refs": [
+        "Walter Netsch Regenstein concrete coffered waffle-slab ceiling with octagonal piers and raking architectural light"
+      ]
+    },
+    {
+      "id": "physichromie_chromatic_fins",
+      "taxonomy": "new",
+      "name": "Physichromie Chromatic Fins",
+      "palette": [
+        "#141518",
+        "#D93829",
+        "#1E5BB8",
+        "#EAB308",
+        "#E5E7EB"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.45,
+      "pairs": [
+        "polivoks_acid_duophonic"
+      ],
+      "refs": [
+        "Carlos Cruz-Diez vertical chromatic louver relief shifting spectral interference across viewing angles"
+      ]
+    },
+    {
+      "id": "hyperbolic_poincare_tiling",
+      "taxonomy": "new",
+      "name": "Hyperbolic Poincare Tiling",
+      "palette": [
+        "#090B0F",
+        "#1C385C",
+        "#2E213D",
+        "#EBBD70",
+        "#47BFCC"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.4,
+      "pairs": [
+        "ems_synthi_spring_tank"
+      ],
+      "refs": [
+        "Poincare disk hyperbolic tessellation via iterated Mobius geodesic reflections in gold and cyan-slate"
+      ]
+    },
+    {
+      "id": "fraunhofer_slit_diffraction",
+      "taxonomy": "new",
+      "name": "Fraunhofer Slit Diffraction",
+      "palette": [
+        "#07090F",
+        "#3B28CC",
+        "#1EA896",
+        "#F2A65A",
+        "#F7EDE2"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.5,
+      "pairs": [
+        "kundt_standing_wave_fx"
+      ],
+      "refs": [
+        "Coherent multi-slit Fraunhofer optical diffraction fringes with spectral wavelength dispersion"
+      ]
     }
   ]
 }

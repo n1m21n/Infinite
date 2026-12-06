@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Tanpura Jawari Drone Synth",
+    "author": "Infinite",
+    "description": "Curved-bridge jawari grazing-string physical model with asymmetric bridge-buzz overtone bloom, sympathetic modal comb resonances, and warm wooden body saturation.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Tanpura Jawari Drone Synth (Field Synth)\nparam float jawari = 0.62 [0.1, 1.0];\nparam float sympathy = 0.58 [0.0, 1.0];\nparam float shimmer = 0.52 [0.0, 1.0];\nparam float warmth = 0.74 [0.2, 1.0];\n\nstate float ph1 = 0; state float ph2 = 0.25;\nstate float env = 0; state float pg = 0;\nstate float z1 = 0; state float z2 = 0; state float lp = 0;\n\ntrig = (gate > 0.5) * (pg <= 0.5);\npg = gate;\nenv = (env + trig * (1.0 - env)) * (1.0 - 0.00025 * (1.0 - 0.75 * gate));\n\nph1 = (ph1 + freq / sr) % 1.0;\nph2 = (ph2 + (freq * 1.498) / sr) % 1.0;\n\ngraz = sin(ph1 * 6.2831853) + 0.48 * sin(ph2 * 6.2831853) + 0.32 * shimmer * sin(ph1 * 12.56637);\nbuzz = max(0.0, graz + 0.18 * jawari);\nshaped = graz + jawari * 1.35 * buzz * buzz;\n\nz1 = z1 + clamp(0.30 + 0.40 * sympathy, 0.1, 0.75) * (shaped - z1);\nz2 = z2 + 0.44 * (z1 - z2);\nbody = shaped * 0.45 + (z1 - z2) * (0.75 + 0.55 * sympathy);\n\nlp = lp + clamp(0.18 + 0.45 * warmth, 0.12, 0.72) * (body - lp);\nsig = lp * env * 0.64;\nout = clamp(sig / (1.0 + abs(sig * 0.55)), -0.90, 0.90);\n",
+    "params": {
+      "jawari": 0.62,
+      "sympathy": 0.58,
+      "shimmer": 0.52,
+      "warmth": 0.74
+    }
+  }
+}

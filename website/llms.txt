@@ -500,6 +500,10 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Trautonium Subharmonic Synth](https://infinitedevices.org/library/trauntonium-subharmonic-synth.html): Mixtur-Trautonium inspired subharmonic frequency-divider generator feeding a dual-peak resonant formant filter bank and warm tube waveshaper. (file: https://infinitedevices.org/assets/templates/trauntonium-subharmonic-synth.inf)
 - [Schroeder QRD Dispersion FX](https://infinitedevices.org/library/schroeder-qrd-dispersion-fx.html): Quadratic-residue acoustic diffuser built from a 4-stage nested Schroeder allpass dispersion lattice with prime-ratio phase scattering and air damping. (file: https://infinitedevices.org/assets/templates/schroeder-qrd-dispersion-fx.inf)
 - [Nagra Tape Dispersion FX](https://infinitedevices.org/library/nagra-tape-dispersion-fx.html): Precision portable reel-to-reel tape processor with dual-frequency capstan flutter, head-bump low-mid resonance, and magnetic hysteresis saturation. (file: https://infinitedevices.org/assets/templates/nagra-tape-dispersion-fx.inf)
+- [Tanpura Jawari Drone Synth](https://infinitedevices.org/library/tanpura-jawari-drone-synth.html): Curved-bridge jawari grazing-string physical model with asymmetric bridge-buzz overtone bloom, sympathetic modal comb resonances, and warm wooden body saturation. (file: https://infinitedevices.org/assets/templates/tanpura-jawari-drone-synth.inf)
+- [Polivoks Acid Duophonic Synth](https://infinitedevices.org/library/polivoks-acid-duophonic-synth.html): Dual-oscillator Soviet analog synthesizer with asymmetric diode waveshaping, sub-octave weight, and resonant state-variable op-amp filter sweep. (file: https://infinitedevices.org/assets/templates/polivoks-acid-duophonic-synth.inf)
+- [Kundt Standing Wave FX](https://infinitedevices.org/library/kundt-standing-wave-fx.html): Glass-tube acoustic standing-wave resonator combining nodal comb interference, 2-stage allpass dispersion, and warm air-absorption damping. (file: https://infinitedevices.org/assets/templates/kundt-standing-wave-fx.inf)
+- [EMS Synthi Spring Tank FX](https://infinitedevices.org/library/ems-synthi-spring-tank-fx.html): Triple-spring mechanical reverb tank modeling Schroeder allpass chirp dispersion, modulated tension feedback, and warm JFET tank saturation. (file: https://infinitedevices.org/assets/templates/ems-synthi-spring-tank-fx.inf)
 
 ## Library: Community
 
@@ -929,7 +933,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 
 ## Audio-Reactive Visual Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 205 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 207 live audio-reactive WebGL visuals, each with a copy-paste iframe
 
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Iridescent Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
@@ -946,4 +950,4 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Kaleidoscope Mirror](https://infinitedevices.org/embeds/kaleidoscope-mirror.html): An eight-fold mirrored crystal. Bass spins it, highs sharpen the facets.
 - [Neon Matrix](https://infinitedevices.org/embeds/neon-matrix.html): A synthwave perspective floor under a low sun. The sun swells with the bass.
 - [Audio Waveform](https://infinitedevices.org/embeds/audio-waveform.html): A circular oscilloscope ribbon ringed by spectrum bars.
-- ... and 190 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).
+- ... and 192 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).

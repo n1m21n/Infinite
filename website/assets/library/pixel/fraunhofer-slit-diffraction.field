@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Fraunhofer Slit Diffraction",
+    "author": "Infinite",
+    "description": "Coherent multi-slit Fraunhofer optical diffraction grating rendering sinc-squared aperture envelopes and spectral wavelength dispersion fringes.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Fraunhofer Slit Diffraction (Field Pixel)\nparam float slits = 5.0 [2.0, 9.0];\nparam float spacing = 6.5 [3.0, 12.0];\nparam float dispersion = 0.24 [0.05, 0.5];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5) * 2.0;\nr = length(p);\ntheta = p.x * spacing + 0.25 * sin(p.y * 3.2 + t * 0.45);\nphi = p.y * 4.5 + t * 0.3;\n\n# Spectral wavelength offsets (R, G, B)\nb_r = theta * (1.0 + dispersion) + 0.0001;\nb_g = theta + 0.0001;\nb_b = theta * (1.0 - dispersion) + 0.0001;\n\n# Single-slit sinc^2 envelope * multi-slit interference\nenv_r = sin(b_r * 0.35) / (b_r * 0.35);\nenv_g = sin(b_g * 0.35) / (b_g * 0.35);\nenv_b = sin(b_b * 0.35) / (b_b * 0.35);\n\nint_r = (0.5 + 0.5 * cos(b_r * slits + phi * 0.4)) * env_r * env_r;\nint_g = (0.5 + 0.5 * cos(b_g * slits + phi * 0.4)) * env_g * env_g;\nint_b = (0.5 + 0.5 * cos(b_b * slits + phi * 0.4)) * env_b * env_b;\n\n# Secondary vertical coherent wavefront ripples\nwave = 0.55 + 0.45 * cos(r * 14.0 - t * 1.4);\nspec = vec3(pow(int_r, 0.65), pow(int_g, 0.65), pow(int_b, 0.65)) * wave;\n\nbg = vec3(0.028, 0.035, 0.060);\nrgb = bg + spec * vec3(0.95, 0.72, 0.45) + vec3(0.23, 0.16, 0.80) * int_b * 0.55 + vec3(0.12, 0.66, 0.59) * int_g * 0.45;\ncol = clamp(rgb, 0.0, 1.0);\n",
+    "params": {
+      "slits": 5.0,
+      "spacing": 6.5,
+      "dispersion": 0.24
+    }
+  }
+}

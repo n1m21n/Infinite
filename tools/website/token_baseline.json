@@ -840,6 +840,14 @@
   "embeds/bessel-nodal-eigenmodes.html": {
    "font-size": 2,
    "hex": 6
+  },
+  "embeds/hyperbolic-poincare-tiling.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/fraunhofer-slit-diffraction.html": {
+   "font-size": 2,
+   "hex": 6
   }
  },
  "embeds/cyberpunk-neon-rain-reflections.html": {

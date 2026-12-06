@@ -19177,7 +19177,225 @@
       "file": "assets/library/pixel/bessel-nodal-eigenmodes.field",
       "preview": "assets/library/previews/bessel-nodal-eigenmodes.jpg",
       "bytes": 1480
+    },
+    {
+      "id": "bruel-kjaer-oscillator-dial",
+      "name": "Bruel & Kjaer Oscillator Dial",
+      "kind": "Generator",
+      "tags": [
+        "instrument",
+        "oscillator",
+        "dial",
+        "acoustics",
+        "technical",
+        "vernier",
+        "sketch"
+      ],
+      "description": "Anodized sage-grey acoustic frequency analyzer faceplate with backlit amber logarithmic vernier dial, radial calibration ticks, and dual bakelite pointers.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/bruel-kjaer-oscillator-dial.js",
+      "preview": "assets/library/previews/bruel-kjaer-oscillator-dial.jpg",
+      "bytes": 4900
+    },
+    {
+      "id": "anni-albers-jacquard-weave",
+      "name": "Anni Albers Jacquard Weave",
+      "kind": "Generator",
+      "tags": [
+        "bauhaus",
+        "jacquard",
+        "textile",
+        "weaving",
+        "grid",
+        "modernist",
+        "sketch"
+      ],
+      "description": "Bauhaus Jacquard textile draft on unbleached linen ground with interlocking terracotta, cobalt, ochre, and charcoal warp-and-weft architectural blocks.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/anni-albers-jacquard-weave.js",
+      "preview": "assets/library/previews/anni-albers-jacquard-weave.jpg",
+      "bytes": 2523
+    },
+    {
+      "id": "brutalist-waffle-slab-3d",
+      "name": "Brutalist Waffle Slab 3D",
+      "kind": "Generator",
+      "tags": [
+        "brutalist",
+        "concrete",
+        "waffle-slab",
+        "architecture",
+        "monumental",
+        "3d"
+      ],
+      "description": "Monumental brutalist concrete coffered waffle-slab ceiling supported by octagonal piers with raking architectural light and deep acoustic recesses.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/brutalist-waffle-slab-3d.js",
+      "preview": "assets/library/previews/brutalist-waffle-slab-3d.jpg",
+      "bytes": 2165
+    },
+    {
+      "id": "physichromie-chromatic-fins-3d",
+      "name": "Physichromie Chromatic Fins 3D",
+      "kind": "Generator",
+      "tags": [
+        "kinetic",
+        "physichromie",
+        "cruz-diez",
+        "louvers",
+        "optical",
+        "3d"
+      ],
+      "description": "Carlos Cruz-Diez inspired kinetic louver relief of vertical vermilion, cobalt, cadmium yellow, and brushed aluminum fins shifting color with perspective.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/physichromie-chromatic-fins-3d.js",
+      "preview": "assets/library/previews/physichromie-chromatic-fins-3d.jpg",
+      "bytes": 1405
+    },
+    {
+      "id": "tanpura-jawari-drone-synth",
+      "name": "Tanpura Jawari Drone Synth",
+      "kind": "Generator",
+      "tags": [
+        "tanpura",
+        "jawari",
+        "drone",
+        "physical-modeling",
+        "string",
+        "overtone",
+        "synth"
+      ],
+      "description": "Curved-bridge jawari grazing-string physical model with asymmetric bridge-buzz overtone bloom, sympathetic modal comb resonances, and warm wooden body saturation.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/tanpura-jawari-drone-synth.inf",
+      "preview": "assets/library/previews/tanpura-jawari-drone-synth.jpg",
+      "bytes": 2153
+    },
+    {
+      "id": "polivoks-acid-duophonic-synth",
+      "name": "Polivoks Acid Duophonic Synth",
+      "kind": "Generator",
+      "tags": [
+        "polivoks",
+        "analog",
+        "acid",
+        "duophonic",
+        "waveshaper",
+        "filter",
+        "synth"
+      ],
+      "description": "Dual-oscillator Soviet analog synthesizer with asymmetric diode waveshaping, sub-octave weight, and resonant state-variable op-amp filter sweep.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/polivoks-acid-duophonic-synth.inf",
+      "preview": "assets/library/previews/polivoks-acid-duophonic-synth.jpg",
+      "bytes": 2009
+    },
+    {
+      "id": "kundt-standing-wave-fx",
+      "name": "Kundt Standing Wave FX",
+      "kind": "Generator",
+      "tags": [
+        "kundt",
+        "standing-wave",
+        "comb",
+        "resonator",
+        "dispersion",
+        "acoustics",
+        "fx"
+      ],
+      "description": "Glass-tube acoustic standing-wave resonator combining nodal comb interference, 2-stage allpass dispersion, and warm air-absorption damping.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/kundt-standing-wave-fx.inf",
+      "preview": "assets/library/previews/kundt-standing-wave-fx.jpg",
+      "bytes": 2240
+    },
+    {
+      "id": "ems-synthi-spring-tank-fx",
+      "name": "EMS Synthi Spring Tank FX",
+      "kind": "Generator",
+      "tags": [
+        "spring",
+        "reverb",
+        "ems",
+        "synthi",
+        "allpass",
+        "dispersion",
+        "fx"
+      ],
+      "description": "Triple-spring mechanical reverb tank modeling Schroeder allpass chirp dispersion, modulated tension feedback, and warm JFET tank saturation.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/ems-synthi-spring-tank-fx.inf",
+      "preview": "assets/library/previews/ems-synthi-spring-tank-fx.jpg",
+      "bytes": 2218
+    },
+    {
+      "id": "hyperbolic-poincare-tiling",
+      "name": "Hyperbolic Poincare Tiling",
+      "kind": "Generator",
+      "tags": [
+        "hyperbolic",
+        "poincare",
+        "tessellation",
+        "mobius",
+        "geodesic",
+        "geometry",
+        "pixel"
+      ],
+      "description": "Poincare disk hyperbolic tessellation via iterated Mobius geodesic reflections, rendering warm gold and cyan-slate non-Euclidean vault ribs.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/hyperbolic-poincare-tiling.field",
+      "preview": "assets/library/previews/hyperbolic-poincare-tiling.jpg",
+      "bytes": 4263
+    },
+    {
+      "id": "fraunhofer-slit-diffraction",
+      "name": "Fraunhofer Slit Diffraction",
+      "kind": "Generator",
+      "tags": [
+        "fraunhofer",
+        "diffraction",
+        "optics",
+        "interference",
+        "spectral",
+        "physics",
+        "pixel"
+      ],
+      "description": "Coherent multi-slit Fraunhofer optical diffraction grating rendering sinc-squared aperture envelopes and spectral wavelength dispersion fringes.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/fraunhofer-slit-diffraction.field",
+      "preview": "assets/library/previews/fraunhofer-slit-diffraction.jpg",
+      "bytes": 1666
     }
   ],
-  "count": 914
+  "count": 924
 }

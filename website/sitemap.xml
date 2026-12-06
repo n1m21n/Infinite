@@ -4,7 +4,7 @@
   <url><loc>https://infinitedevices.org/manual/</loc><lastmod>2026-11-24</lastmod><priority>0.9</priority></url>
   <url><loc>https://infinitedevices.org/manual/headless/</loc><lastmod>2026-11-24</lastmod><priority>0.8</priority></url>
   <url><loc>https://infinitedevices.org/manual/field/</loc><lastmod>2026-11-24</lastmod><priority>0.8</priority></url>
-  <url><loc>https://infinitedevices.org/library.html</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://infinitedevices.org/library.html</loc><lastmod>2026-12-07</lastmod><priority>0.8</priority></url>
   <url><loc>https://infinitedevices.org/samples/</loc><lastmod>2026-11-24</lastmod><priority>0.9</priority></url>
   <url><loc>https://infinitedevices.org/visualizer/</loc><lastmod>2026-11-24</lastmod><priority>0.9</priority></url>
   <url><loc>https://infinitedevices.org/3d/</loc><lastmod>2026-11-24</lastmod><priority>0.9</priority></url>
@@ -294,6 +294,8 @@
   <url><loc>https://infinitedevices.org/embeds/bragg-acousto-optic-cell.html</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/embeds/kelvin-helmholtz-vortex.html</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/embeds/bessel-nodal-eigenmodes.html</loc><lastmod>2026-12-06</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/embeds/hyperbolic-poincare-tiling.html</loc><lastmod>2026-12-07</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/embeds/fraunhofer-slit-diffraction.html</loc><lastmod>2026-12-07</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/plugin.html</loc><lastmod>2026-11-24</lastmod><priority>0.9</priority></url>
   <url><loc>https://infinitedevices.org/buy.html</loc><lastmod>2026-11-24</lastmod><priority>0.9</priority></url>
   <url><loc>https://infinitedevices.org/releases.html</loc><lastmod>2026-12-03</lastmod><priority>0.7</priority></url>
@@ -306,13 +308,13 @@
   <url><loc>https://infinitedevices.org/musicians.html</loc><lastmod>2026-11-24</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/vjs.html</loc><lastmod>2026-11-24</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/creative-coders.html</loc><lastmod>2026-11-24</lastmod><priority>0.7</priority></url>
-  <url><loc>https://infinitedevices.org/embeds/</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
+  <url><loc>https://infinitedevices.org/embeds/</loc><lastmod>2026-12-07</lastmod><priority>0.8</priority></url>
   <url><loc>https://infinitedevices.org/benchmarks.html</loc><lastmod>2026-11-24</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/artworks.html</loc><lastmod>2026-11-18</lastmod><priority>0.6</priority></url>
   <url><loc>https://infinitedevices.org/privacy.html</loc><lastmod>2026-11-24</lastmod><priority>0.3</priority></url>
   <url><loc>https://infinitedevices.org/refund.html</loc><lastmod>2026-11-24</lastmod><priority>0.3</priority></url>
   <url><loc>https://infinitedevices.org/terms.html</loc><lastmod>2026-11-24</lastmod><priority>0.3</priority></url>
-  <url><loc>https://infinitedevices.org/assets/library/catalog.json</loc><lastmod>2026-12-06</lastmod><priority>0.3</priority></url>
+  <url><loc>https://infinitedevices.org/assets/library/catalog.json</loc><lastmod>2026-12-07</lastmod><priority>0.3</priority></url>
   <url><loc>https://infinitedevices.org/assets/benchmarks.json</loc><lastmod>2026-11-22</lastmod><priority>0.3</priority></url>
   <url><loc>https://infinitedevices.org/llms.txt</loc><lastmod>2026-12-06</lastmod><priority>0.6</priority></url>
   <url><loc>https://infinitedevices.org/llms-full.txt</loc><lastmod>2026-12-06</lastmod><priority>0.5</priority></url>
@@ -664,6 +666,10 @@
   <url><loc>https://infinitedevices.org/library/trauntonium-subharmonic-synth.html</loc><lastmod>2026-12-06</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/schroeder-qrd-dispersion-fx.html</loc><lastmod>2026-12-06</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/nagra-tape-dispersion-fx.html</loc><lastmod>2026-12-06</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/tanpura-jawari-drone-synth.html</loc><lastmod>2026-12-07</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/polivoks-acid-duophonic-synth.html</loc><lastmod>2026-12-07</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/kundt-standing-wave-fx.html</loc><lastmod>2026-12-07</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/ems-synthi-spring-tank-fx.html</loc><lastmod>2026-12-07</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/terrain-mandala.html</loc><lastmod>2026-11-18</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/glitch-feedback.html</loc><lastmod>2026-11-18</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/shifted-blend.html</loc><lastmod>2026-11-18</lastmod><priority>0.5</priority></url>
@@ -1365,6 +1371,12 @@
   <url><loc>https://infinitedevices.org/library/albi-pipe-organ-ranks-3d.html</loc><lastmod>2026-12-06</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/kelvin-helmholtz-vortex.html</loc><lastmod>2026-12-06</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/bessel-nodal-eigenmodes.html</loc><lastmod>2026-12-06</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/bruel-kjaer-oscillator-dial.html</loc><lastmod>2026-12-07</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/anni-albers-jacquard-weave.html</loc><lastmod>2026-12-07</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/brutalist-waffle-slab-3d.html</loc><lastmod>2026-12-07</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/physichromie-chromatic-fins-3d.html</loc><lastmod>2026-12-07</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/hyperbolic-poincare-tiling.html</loc><lastmod>2026-12-07</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/fraunhofer-slit-diffraction.html</loc><lastmod>2026-12-07</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/nodes/</loc><lastmod>2026-11-24</lastmod><priority>0.8</priority></url>
   <url><loc>https://infinitedevices.org/nodes/3d-view.html</loc><lastmod>2026-11-24</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/nodes/add-noise.html</loc><lastmod>2026-11-24</lastmod><priority>0.5</priority></url>
