@@ -5862,6 +5862,174 @@
       "refs": [
         "Coherent multi-slit Fraunhofer optical diffraction fringes with spectral wavelength dispersion"
       ]
+    },
+    {
+      "id": "yakisugi_charred_fissures",
+      "taxonomy": "new",
+      "name": "Yakisugi Charred Fissures",
+      "palette": [
+        "#0C0B0A",
+        "#262422",
+        "#6E6962",
+        "#B5ADA2",
+        "#C97B36"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "bloom"
+      ],
+      "motion": 0.25,
+      "pairs": [
+        "formant_vowel_waveguide"
+      ],
+      "refs": [
+        "Carbonized Japanese cedar siding with alligator-skin thermal fissures and silvered charcoal ridges"
+      ]
+    },
+    {
+      "id": "chladni_brass_nodal_plates",
+      "taxonomy": "new",
+      "name": "Chladni Brass Nodal Plates",
+      "palette": [
+        "#070606",
+        "#3A2312",
+        "#9C7834",
+        "#DFBE6F",
+        "#F5E4B3"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.45,
+      "pairs": [
+        "chebyshev_polynomial"
+      ],
+      "refs": [
+        "Four-plate brass cymatic apparatus (square, octagram, pentagon, octagon) with quartz sand eigenmodes"
+      ]
+    },
+    {
+      "id": "salford_diffuser_arc_3d",
+      "taxonomy": "new",
+      "name": "Salford Diffuser Arc 3D",
+      "palette": [
+        "#14110C",
+        "#6B4E24",
+        "#C49A45",
+        "#E8C87A",
+        "#FBF3DA"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.4,
+      "pairs": [
+        "fdn_cathedral_allpass"
+      ],
+      "refs": [
+        "Anechoic acoustic wedge chamber with semicircular microphone calibration arc and wire-mesh floor"
+      ]
+    },
+    {
+      "id": "nervi_parabolic_vault_3d",
+      "taxonomy": "new",
+      "name": "Nervi Parabolic Vault 3D",
+      "palette": [
+        "#17191A",
+        "#565957",
+        "#94938C",
+        "#C4BEB0",
+        "#F7D08A"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.35,
+      "pairs": [
+        "fdn_cathedral_allpass"
+      ],
+      "refs": [
+        "Board-formed concrete parabolic rib vaulting with recessed coffer bays and warm uplight sconces"
+      ]
+    },
+    {
+      "id": "voronoi_basalt_columns",
+      "taxonomy": "new",
+      "name": "Voronoi Basalt Columns",
+      "palette": [
+        "#0B0D10",
+        "#232B33",
+        "#495866",
+        "#8BA0B2",
+        "#E86A2B"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.55,
+      "pairs": [
+        "freq_shifter_ssb_delay"
+      ],
+      "refs": [
+        "Hexagonal columnar basalt cooling fractures with geothermal fissure glow and crisp specular rims"
+      ]
+    },
+    {
+      "id": "raymarched_menger_archway",
+      "taxonomy": "new",
+      "name": "Raymarched Menger Archway",
+      "palette": [
+        "#0D0E11",
+        "#2B303A",
+        "#6A717D",
+        "#B6BCC4",
+        "#F4C983"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.5,
+      "pairs": [
+        "fdn_cathedral_allpass"
+      ],
+      "refs": [
+        "Recursive Menger-sponge brutalist architectural colonnade with volumetric light shafts"
+      ]
     }
   ]
 }

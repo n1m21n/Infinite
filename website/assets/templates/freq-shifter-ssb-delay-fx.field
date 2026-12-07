@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Freq Shifter SSB Delay FX",
+    "author": "Infinite",
+    "description": "Bode-style Single-Sideband quadrature frequency shifter with Hilbert allpass phase-splitter, feedback delay, and warm tape saturation.",
+    "domain": "effect"
+  },
+  "device": {
+    "code": "# Freq Shifter SSB Delay FX (Field Effect)\nparam float shift = 0.52 [0.0, 1.0];\nparam float feedback = 0.48 [0.0, 0.85];\nparam float tone = 0.62 [0.1, 1.0];\nparam float mix = 0.66 [0.0, 1.0];\n\nstate float ph = 0;\nstate float apA1 = 0; state float apA2 = 0;\nstate float apB1 = 0; state float apB2 = 0;\nstate float d1 = 0; state float d2 = 0; state float d3 = 0; state float d4 = 0;\nstate float lp = 0;\n\nhz = (shift - 0.5) * 28.0;\nph = (ph + hz / sr) % 1.0;\nc = cos(ph * 6.2831853);\ns = sin(ph * 6.2831853);\n\nfb = clamp(feedback, 0.0, 0.78);\nsrc = in + fb * d4;\n\n# 2-pole quadrature allpass pair (approx 90 deg Hilbert splitter)\ngA1 = 0.692387; gA2 = 0.936065;\ngB1 = 0.402192; gB2 = 0.856171;\n\nya1 = -gA1 * src + apA1; apA1 = src + gA1 * ya1;\nya2 = -gA2 * ya1 + apA2; apA2 = ya1 + gA2 * ya2;\n\nyb1 = -gB1 * src + apB1; apB1 = src + gB1 * yb1;\nyb2 = -gB2 * yb1 + apB2; apB2 = yb1 + gB2 * yb2;\n\nssb = ya2 * c - yb2 * s;\nd4 = d3; d3 = d2; d2 = d1; d1 = clamp(ssb, -1.4, 1.4);\n\nlp = lp + clamp(0.18 + 0.65 * tone, 0.12, 0.85) * (ssb - lp);\nwet = lp / (1.0 + abs(lp * 0.45));\nout = clamp((in * (1.0 - mix * 0.40) + wet * mix) * 0.80, -0.92, 0.92);\n",
+    "params": {
+      "shift": 0.52,
+      "feedback": 0.48,
+      "tone": 0.62,
+      "mix": 0.66
+    }
+  }
+}

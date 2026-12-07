@@ -19395,7 +19395,221 @@
       "file": "assets/library/pixel/fraunhofer-slit-diffraction.field",
       "preview": "assets/library/previews/fraunhofer-slit-diffraction.jpg",
       "bytes": 1666
+    },
+    {
+      "id": "yakisugi-charred-fissures",
+      "name": "Yakisugi Charred Fissures",
+      "kind": "Generator",
+      "tags": [
+        "yakisugi",
+        "japanese",
+        "texture",
+        "woodgrain",
+        "charcoal",
+        "craft",
+        "sketch"
+      ],
+      "description": "Carbonized Japanese cedar siding rendered with vertical woodgrain ridges, alligator-skin thermal check-cracks, ash-silver drybrush highlights, and subtle ember heartwood flecks.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/yakisugi-charred-fissures.js",
+      "preview": "assets/library/previews/yakisugi-charred-fissures.jpg",
+      "bytes": 2957
+    },
+    {
+      "id": "chladni-brass-nodal-plates",
+      "name": "Chladni Brass Nodal Plates",
+      "kind": "Generator",
+      "tags": [
+        "chladni",
+        "cymatics",
+        "brass",
+        "acoustic",
+        "nodal",
+        "geometry",
+        "sketch"
+      ],
+      "description": "Four-plate acoustic Chladni apparatus (square, octagram, pentagon, octagon) displaying golden quartz-sand nodal eigenmode contours on turned brass plates.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/chladni-brass-nodal-plates.js",
+      "preview": "assets/library/previews/chladni-brass-nodal-plates.jpg",
+      "bytes": 2923
+    },
+    {
+      "id": "salford-diffuser-arc-3d",
+      "name": "Salford Diffuser Arc 3D",
+      "kind": "Generator",
+      "tags": [
+        "anechoic",
+        "acoustics",
+        "diffuser",
+        "chamber",
+        "architecture",
+        "3d",
+        "sketch-3d"
+      ],
+      "description": "Anechoic acoustic measurement chamber featuring alternating orthogonal fiberglass wedge clusters, a tensioned wire-mesh floor, and a semicircular microphone calibration arc.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/salford-diffuser-arc-3d.js",
+      "preview": "assets/library/previews/salford-diffuser-arc-3d.jpg",
+      "bytes": 2781
+    },
+    {
+      "id": "nervi-parabolic-vault-3d",
+      "name": "Nervi Parabolic Vault 3D",
+      "kind": "Generator",
+      "tags": [
+        "nervi",
+        "ferrocement",
+        "vault",
+        "brutalist",
+        "concrete",
+        "architecture",
+        "3d",
+        "sketch-3d"
+      ],
+      "description": "Pier Luigi Nervi inspired board-formed concrete parabolic rib vaulting with recessed coffer bays, warm sconce uplights, and stepped octagonal piers.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/nervi-parabolic-vault-3d.js",
+      "preview": "assets/library/previews/nervi-parabolic-vault-3d.jpg",
+      "bytes": 1986
+    },
+    {
+      "id": "chebyshev-polynomial-synth",
+      "name": "Chebyshev Polynomial Synth",
+      "kind": "Generator",
+      "tags": [
+        "chebyshev",
+        "waveshaping",
+        "harmonic",
+        "fm",
+        "synth"
+      ],
+      "description": "Chebyshev polynomial harmonic waveshaping synthesizer with dynamic polynomial order morphing, FM sideband index, and warm body saturation.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/chebyshev-polynomial-synth.inf",
+      "preview": "assets/library/previews/chebyshev-polynomial-synth.jpg",
+      "bytes": 2041
+    },
+    {
+      "id": "formant-vowel-waveguide-synth",
+      "name": "Formant Vowel Waveguide Synth",
+      "kind": "Generator",
+      "tags": [
+        "formant",
+        "waveguide",
+        "vocal",
+        "physical-modeling",
+        "synth"
+      ],
+      "description": "Physical-modeled reed waveguide exciter feeding a 2-band parallel vocal formant resonator bank with nonlinear saturation and subtle vibrato.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/formant-vowel-waveguide-synth.inf",
+      "preview": "assets/library/previews/formant-vowel-waveguide-synth.jpg",
+      "bytes": 2033
+    },
+    {
+      "id": "fdn-cathedral-allpass-fx",
+      "name": "FDN Cathedral Allpass FX",
+      "kind": "Generator",
+      "tags": [
+        "fdn",
+        "reverb",
+        "allpass",
+        "hadamard",
+        "spatial",
+        "effect"
+      ],
+      "description": "Four-channel Hadamard Feedback Delay Network with cascaded allpass dispersion diffusers and high-frequency air-absorption damping.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/fdn-cathedral-allpass-fx.inf",
+      "preview": "assets/library/previews/fdn-cathedral-allpass-fx.jpg",
+      "bytes": 2199
+    },
+    {
+      "id": "freq-shifter-ssb-delay-fx",
+      "name": "Freq Shifter SSB Delay FX",
+      "kind": "Generator",
+      "tags": [
+        "frequency-shifter",
+        "ssb",
+        "hilbert",
+        "bode",
+        "delay",
+        "effect"
+      ],
+      "description": "Bode-style Single-Sideband quadrature frequency shifter with Hilbert allpass phase-splitter, feedback delay, and warm tape saturation.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/freq-shifter-ssb-delay-fx.inf",
+      "preview": "assets/library/previews/freq-shifter-ssb-delay-fx.jpg",
+      "bytes": 2341
+    },
+    {
+      "id": "voronoi-basalt-columns",
+      "name": "Voronoi Basalt Columns",
+      "kind": "Generator",
+      "tags": [
+        "voronoi",
+        "basalt",
+        "geology",
+        "fracture",
+        "pixel",
+        "audioreactive"
+      ],
+      "description": "Columnar hexagonal basalt fracture heightfield with geothermal fissure glow, directional bevel shading, and specular rim highlights.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/voronoi-basalt-columns.field",
+      "preview": "assets/library/previews/voronoi-basalt-columns.jpg",
+      "bytes": 1596
+    },
+    {
+      "id": "raymarched-menger-archway",
+      "name": "Raymarched Menger Archway",
+      "kind": "Generator",
+      "tags": [
+        "raymarching",
+        "sdf",
+        "menger",
+        "brutalist",
+        "architecture",
+        "pixel",
+        "audioreactive"
+      ],
+      "description": "SDF raymarched recursive Menger-sponge brutalist architectural colonnade with volumetric light shafts and concrete rim shading.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/raymarched-menger-archway.field",
+      "preview": "assets/library/previews/raymarched-menger-archway.jpg",
+      "bytes": 1897
     }
   ],
-  "count": 924
+  "count": 934
 }

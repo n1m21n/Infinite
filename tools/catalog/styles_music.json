@@ -10091,6 +10091,266 @@
       "groove": 0.4,
       "fill": 0.15,
       "gain": -6.0
+    },
+    {
+      "id": "chebyshev_polynomial",
+      "family": "experimental",
+      "bpm": [
+        94,
+        112
+      ],
+      "swing": 0.04,
+      "scale": [
+        0,
+        2,
+        4,
+        7,
+        9
+      ],
+      "drums": {
+        "kick": "",
+        "snare": "",
+        "chat": "",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0.4.7.9.7.4.2.0.",
+      "fx": [
+        "Field Effect"
+      ],
+      "synth": [
+        "Field Synth"
+      ],
+      "ban": [
+        "Bitcrush"
+      ],
+      "glitch": 0.0,
+      "mod": 0.5,
+      "refs": [
+        "Chebyshev polynomial harmonic waveshaping synthesis with dynamic order morphing and FM sidebands"
+      ],
+      "sidechain": false,
+      "chords": {
+        "size": [
+          3
+        ],
+        "beats": 2.0,
+        "strum": 14,
+        "human": 6
+      },
+      "notefx": [
+        "Humanizer"
+      ],
+      "motif": {
+        "synth": [
+          "Field Synth"
+        ],
+        "density": 0.55,
+        "octave": 3,
+        "gate": 70,
+        "gain": -6.0,
+        "rate": 0.5,
+        "range": 12
+      },
+      "groove": 0.4,
+      "fill": 0.15,
+      "gain": -6.0
+    },
+    {
+      "id": "formant_vowel_waveguide",
+      "family": "experimental",
+      "bpm": [
+        82,
+        98
+      ],
+      "swing": 0.06,
+      "scale": [
+        4,
+        1
+      ],
+      "drums": {
+        "kick": "",
+        "snare": "",
+        "chat": "",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0..3.5.7.5.3.2.0",
+      "fx": [
+        "Field Effect"
+      ],
+      "synth": [
+        "Field Synth"
+      ],
+      "ban": [
+        "Bitcrush"
+      ],
+      "glitch": 0.0,
+      "mod": 0.55,
+      "refs": [
+        "Physical-modeled reed/breath waveguide exciter feeding a 3-band parallel vocal formant resonator bank"
+      ],
+      "sidechain": false,
+      "chords": {
+        "size": [
+          3
+        ],
+        "beats": 2.0,
+        "strum": 18,
+        "human": 8
+      },
+      "notefx": [
+        "Humanizer"
+      ],
+      "motif": {
+        "synth": [
+          "Field Synth"
+        ],
+        "density": 0.5,
+        "octave": 3,
+        "gate": 75,
+        "gain": -6.0,
+        "rate": 0.5,
+        "range": 12
+      },
+      "groove": 0.45,
+      "fill": 0.1,
+      "gain": -6.0
+    },
+    {
+      "id": "fdn_cathedral_allpass",
+      "family": "ambient",
+      "bpm": [
+        76,
+        92
+      ],
+      "swing": 0.02,
+      "scale": [
+        6,
+        0
+      ],
+      "drums": {
+        "kick": "",
+        "snare": "",
+        "chat": "",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0...4...7...2...",
+      "fx": [
+        "Field Effect"
+      ],
+      "synth": [
+        "Analog"
+      ],
+      "ban": [
+        "Bitcrush",
+        "Distortion"
+      ],
+      "glitch": 0.0,
+      "mod": 0.4,
+      "refs": [
+        "4-channel Hadamard Feedback Delay Network with prime-length modulated delays and allpass dispersion"
+      ],
+      "sidechain": false,
+      "chords": {
+        "size": [
+          4
+        ],
+        "beats": 4.0,
+        "strum": 24,
+        "human": 10
+      },
+      "notefx": [
+        "Humanizer"
+      ],
+      "motif": {
+        "synth": [
+          "Analog"
+        ],
+        "density": 0.4,
+        "octave": 3,
+        "gate": 80,
+        "gain": -7.0,
+        "rate": 1.0,
+        "range": 12
+      },
+      "groove": 0.35,
+      "fill": 0.05,
+      "gain": -7.0
+    },
+    {
+      "id": "freq_shifter_ssb_delay",
+      "family": "experimental",
+      "bpm": [
+        108,
+        124
+      ],
+      "swing": 0.05,
+      "scale": [
+        5,
+        10
+      ],
+      "drums": {
+        "kick": "",
+        "snare": "",
+        "chat": "",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0.0.5.7.0.3.5.8.",
+      "fx": [
+        "Field Effect"
+      ],
+      "synth": [
+        "Analog"
+      ],
+      "ban": [
+        "Bitcrush"
+      ],
+      "glitch": 0.0,
+      "mod": 0.6,
+      "refs": [
+        "Bode-style Single-Sideband Hilbert frequency shifter in a stereo feedback delay loop with tape drive"
+      ],
+      "sidechain": false,
+      "chords": {
+        "size": [
+          3
+        ],
+        "beats": 2.0,
+        "strum": 10,
+        "human": 5
+      },
+      "notefx": [
+        "Humanizer"
+      ],
+      "motif": {
+        "synth": [
+          "Analog"
+        ],
+        "density": 0.6,
+        "octave": 3,
+        "gate": 60,
+        "gain": -6.0,
+        "rate": 0.5,
+        "range": 12
+      },
+      "groove": 0.5,
+      "fill": 0.2,
+      "gain": -6.0
     }
   ]
 }

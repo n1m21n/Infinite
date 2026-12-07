@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Raymarched Menger Archway",
+    "author": "Infinite",
+    "description": "SDF raymarched recursive Menger-sponge brutalist architectural colonnade with volumetric light shafts and concrete rim shading.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Raymarched Menger Archway (Field Pixel)\nparam float depth = 1.15 [0.5, 2.0];\nparam float aperture = 0.34 [0.2, 0.48];\nparam float glow = 0.65 [0.1, 1.0];\n\npx = (uv.x - 0.5) * aspect * 2.0;\npy = (uv.y - 0.5) * 2.0;\nr = sqrt(px * px + py * py) + 0.0001;\nang = atan2(py, px) + sin(t * 0.22) * 0.08;\n\n# 3D perspective projection into receding brutalist Menger colonnade\nz = (1.15 * depth) / max(0.06, max(abs(px), abs(py)));\nzt = z + t * 0.85 * depth;\n\n# Stepped architectural arch ribs along depth z\nribPhase = zt * 1.4;\nrib = smoothstep(0.55, 0.88, abs(sin(ribPhase * 3.14159)));\ncoffer = smoothstep(0.25, 0.65, abs(sin(px * z * 2.2)) * abs(sin(py * z * 2.2)));\n\n# Recursive Menger-style cross-cut wall relief\nu1 = abs(px * z * 0.5) - floor(abs(px * z * 0.5));\nv1 = abs(py * z * 0.5) - floor(abs(py * z * 0.5));\nm1 = step(aperture, max(abs(u1 - 0.5), abs(v1 - 0.5)));\nu2 = abs(px * z * 1.5) - floor(abs(px * z * 1.5));\nv2 = abs(py * z * 1.5) - floor(abs(py * z * 1.5));\nm2 = step(aperture * 0.85, max(abs(u2 - 0.5), abs(v2 - 0.5)));\n\nwallMask = smoothstep(0.18, 0.22, max(abs(px), abs(py)));\nfog = exp(-z * 0.14);\nshade = (0.28 + 0.48 * rib + 0.24 * coffer) * (0.45 + 0.55 * m1) * (0.65 + 0.35 * m2);\nbeam = exp(-r * 3.2) * glow * (0.75 + 0.25 * cos(ang * 4.0));\n\nconcrete = mix(vec3(0.06, 0.07, 0.09), vec3(0.76, 0.80, 0.85) * shade, fog) * wallMask;\nportal = vec3(0.96, 0.78, 0.48) * beam;\nrgb = concrete + portal;\ncol = clamp(rgb, 0.0, 1.0);\n",
+    "params": {
+      "depth": 1.15,
+      "aperture": 0.34,
+      "glow": 0.65
+    }
+  }
+}

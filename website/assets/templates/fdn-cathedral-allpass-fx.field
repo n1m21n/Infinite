@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "FDN Cathedral Allpass FX",
+    "author": "Infinite",
+    "description": "Four-channel Hadamard Feedback Delay Network with cascaded allpass dispersion diffusers and high-frequency air-absorption damping.",
+    "domain": "effect"
+  },
+  "device": {
+    "code": "# FDN Cathedral Allpass FX (Field Effect)\nparam float decay = 0.68 [0.1, 0.92];\nparam float diffusion = 0.62 [0.0, 0.92];\nparam float damping = 0.45 [0.1, 0.92];\nparam float mix = 0.64 [0.0, 1.0];\n\nstate float lfo = 0;\nstate float ap1 = 0; state float ap2 = 0;\nstate float d0 = 0; state float d1 = 0; state float d2 = 0; state float d3 = 0;\nstate float lp = 0;\n\nlfo = (lfo + 0.28 / sr) % 1.0;\ng = clamp(0.25 + 0.50 * diffusion + 0.06 * sin(lfo * 6.2831853), -0.80, 0.80);\n\ny1 = -g * in + ap1; ap1 = in + g * y1;\ny2 = -g * y1 + ap2; ap2 = y1 + g * y2;\n\nfb = clamp(0.22 + 0.54 * decay, 0.1, 0.80);\nsum = 0.5 * (d0 + d1 + d2 + d3);\nd0 = clamp(y2 + fb * (sum - d0), -1.4, 1.4);\nd1 = clamp(y2 + fb * (sum - d1), -1.4, 1.4);\nd2 = clamp(y2 + fb * (sum - d2), -1.4, 1.4);\nd3 = clamp(y2 + fb * (sum - d3), -1.4, 1.4);\n\nlp = lp + clamp(0.22 + 0.62 * (1.0 - damping), 0.12, 0.85) * ((d0 - d1 + d2 - d3) * 0.45 - lp);\nwet = lp / (1.0 + abs(lp * 0.45));\nout = clamp((in * (1.0 - mix * 0.38) + wet * mix) * 0.82, -0.92, 0.92);\n",
+    "params": {
+      "decay": 0.68,
+      "diffusion": 0.62,
+      "damping": 0.45,
+      "mix": 0.64
+    }
+  }
+}

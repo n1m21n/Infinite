@@ -5782,7 +5782,73 @@
         "Field Effect",
         "Audio Out"
       ]
+    },
+    {
+      "id": "chebyshev-polynomial-synth",
+      "name": "Chebyshev Polynomial Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Chebyshev polynomial harmonic waveshaping synthesizer with dynamic polynomial order morphing, FM sideband index, and warm body saturation.",
+      "price": 0,
+      "preview": "assets/templates/chebyshev-polynomial-synth.webp",
+      "file": "assets/templates/chebyshev-polynomial-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "formant-vowel-waveguide-synth",
+      "name": "Formant Vowel Waveguide Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Physical-modeled reed waveguide exciter feeding a 2-band parallel vocal formant resonator bank with nonlinear saturation and subtle vibrato.",
+      "price": 0,
+      "preview": "assets/templates/formant-vowel-waveguide-synth.webp",
+      "file": "assets/templates/formant-vowel-waveguide-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "fdn-cathedral-allpass-fx",
+      "name": "FDN Cathedral Allpass FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Four-channel Hadamard Feedback Delay Network with cascaded allpass dispersion diffusers and high-frequency air-absorption damping.",
+      "price": 0,
+      "preview": "assets/templates/fdn-cathedral-allpass-fx.webp",
+      "file": "assets/templates/fdn-cathedral-allpass-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "freq-shifter-ssb-delay-fx",
+      "name": "Freq Shifter SSB Delay FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Bode-style Single-Sideband quadrature frequency shifter with Hilbert allpass phase-splitter, feedback delay, and warm tape saturation.",
+      "price": 0,
+      "preview": "assets/templates/freq-shifter-ssb-delay-fx.webp",
+      "file": "assets/templates/freq-shifter-ssb-delay-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
     }
   ],
-  "count": 352
+  "count": 356
 }

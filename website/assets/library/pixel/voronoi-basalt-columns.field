@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Voronoi Basalt Columns",
+    "author": "Infinite",
+    "description": "Columnar hexagonal basalt fracture heightfield with geothermal fissure glow, directional bevel shading, and specular rim highlights.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Voronoi Basalt Columns (Field Pixel)\nparam float scale = 5.5 [3.0, 10.0];\nparam float bevel = 0.16 [0.04, 0.35];\nparam float ember = 0.75 [0.1, 1.0];\n\np = vec2(uv.x * aspect, uv.y) * scale + vec2(12.0, 12.0);\nr = vec2(1.0, 1.7320508);\nh = r * 0.5;\na = p - r * floor(p / r) - h;\npb = p - h;\nb = pb - r * floor(pb / r) - h;\nuseA = step(dot(a, a), dot(b, b));\ngv = mix(b, a, useA);\nid = p - gv;\n\nedge = 0.5 - max(abs(gv.x), dot(abs(gv), normalize(vec2(1.0, 1.7320508))));\nch = fract(sin(dot(floor(id * 2.0 + 0.5), vec2(12.9898, 78.233))) * 43758.5453);\nelev = 0.25 + 0.75 * (0.5 + 0.5 * sin(ch * 6.2831853 + t * 0.55));\nplateau = smoothstep(0.015, bevel, edge);\n\nslope = clamp(dot(normalize(gv + vec2(0.0001, 0.0001)), normalize(vec2(-0.7, 0.7))) * 0.5 + 0.5, 0.0, 1.0);\nrim = smoothstep(bevel * 1.1, bevel * 0.2, edge) * plateau * (0.35 + 0.65 * slope);\n\nstone = mix(vec3(0.06, 0.08, 0.10), vec3(0.34, 0.42, 0.50), elev) * (0.38 + 0.62 * plateau);\nfissure = exp(-max(0.0, edge) * 22.0) * ember * (0.60 + 0.40 * sin(t * 1.5 + ch * 14.0));\n\nrgb = stone + vec3(0.68, 0.78, 0.88) * rim * 0.65 + vec3(0.98, 0.36, 0.10) * fissure;\ncol = clamp(rgb, 0.0, 1.0);\n",
+    "params": {
+      "scale": 5.5,
+      "bevel": 0.24,
+      "ember": 0.68
+    }
+  }
+}

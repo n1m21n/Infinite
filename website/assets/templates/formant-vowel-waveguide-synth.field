@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Formant Vowel Waveguide Synth",
+    "author": "Infinite",
+    "description": "Physical-modeled reed waveguide exciter feeding a 2-band parallel vocal formant resonator bank with nonlinear saturation and subtle vibrato.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Formant Vowel Waveguide Synth (Field Synth)\nparam float vowel = 0.45 [0.0, 1.0];\nparam float reed = 0.58 [0.1, 1.0];\nparam float resonance = 0.65 [0.1, 0.95];\nparam float vibrato = 0.35 [0.0, 1.0];\n\nstate float ph = 0; state float env = 0; state float pg = 0;\nstate float bp = 0; state float lp = 0;\n\ntrig = (gate > 0.5) * (pg <= 0.5);\npg = gate;\nenv = (env + trig * (1.0 - env)) * (1.0 - 0.00024 * (1.0 - 0.78 * gate));\n\nph = (ph + (freq * (1.0 + 0.006 * vibrato * sin(n * 0.00068))) / sr) % 1.0;\n\nraw = 2.0 * ph - 1.0;\nexc = (raw / (1.0 + abs(raw * (0.4 + 1.4 * reed)))) * (0.6 + 0.4 * env);\n\nq = clamp(0.18 + 0.58 * (1.0 - resonance), 0.12, 0.78);\nf1 = clamp((320.0 + 680.0 * vowel) * 6.2831853 / sr, 0.02, 0.50);\nbp = clamp(bp + f1 * (exc - lp - q * bp), -2.0, 2.0);\nlp = clamp(lp + f1 * bp, -2.0, 2.0);\n\nsig = (exc * 0.30 + bp * 0.92 + lp * 0.35) * env * 0.66;\nout = clamp(sig / (1.0 + abs(sig * 0.52)), -0.90, 0.90);\n",
+    "params": {
+      "vowel": 0.45,
+      "reed": 0.58,
+      "resonance": 0.65,
+      "vibrato": 0.35
+    }
+  }
+}

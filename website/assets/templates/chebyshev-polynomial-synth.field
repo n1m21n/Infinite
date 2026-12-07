@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Chebyshev Polynomial Synth",
+    "author": "Infinite",
+    "description": "Chebyshev polynomial harmonic waveshaping synthesizer with dynamic polynomial order morphing, FM sideband index, and warm body saturation.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Chebyshev Polynomial Synth (Field Synth)\nparam float order = 0.64 [0.0, 1.0];\nparam float fmIndex = 0.42 [0.0, 1.0];\nparam float cutoff = 0.68 [0.1, 1.0];\nparam float drive = 0.48 [0.1, 1.0];\n\nstate float ph = 0; state float mph = 0;\nstate float env = 0; state float pg = 0;\nstate float lp = 0;\n\ntrig = (gate > 0.5) * (pg <= 0.5);\npg = gate;\nenv = (env + trig * (1.0 - env)) * (1.0 - 0.00022 * (1.0 - 0.76 * gate));\n\nph = (ph + freq / sr) % 1.0;\nmph = (mph + (freq * 2.003) / sr) % 1.0;\n\nx = clamp(sin(ph * 6.2831853 + sin(mph * 6.2831853) * fmIndex * 0.55 * env) * (0.65 + 0.35 * env), -1.0, 1.0);\nt2 = 2.0 * x * x - 1.0;\nt3 = 2.0 * x * t2 - x;\nt4 = 2.0 * x * t3 - t2;\n\nw = order * env;\nshaped = x * 0.55 + t2 * (0.30 * w) + t3 * (0.26 * w) + t4 * (0.20 * w * w);\n\nlp = lp + clamp(0.14 + 0.62 * cutoff * env, 0.08, 0.88) * (shaped - lp);\nsig = lp * env * (0.62 + 0.35 * drive);\nout = clamp(sig / (1.0 + abs(sig * 0.55)), -0.90, 0.90);\n",
+    "params": {
+      "order": 0.64,
+      "fmIndex": 0.42,
+      "cutoff": 0.68,
+      "drive": 0.48
+    }
+  }
+}
