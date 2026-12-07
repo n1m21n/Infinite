@@ -1055,6 +1055,16 @@
       "slug": "dioptric-fresnel-caustics",
       "title": "Dioptric Fresnel Caustics",
       "description": "Audio-reactive WebGL stepped Fresnel dioptric glass prism caustics with chromatic dispersion."
+    },
+    {
+      "slug": "girih-interlaced-strapwork",
+      "title": "Girih Interlaced Strapwork",
+      "description": "Audio-reactive ten-pointed Islamic girih strapwork tessellation in WebGL."
+    },
+    {
+      "slug": "turrell-ganzfeld-skyspace",
+      "title": "Turrell Ganzfeld Skyspace",
+      "description": "Audio-reactive architectural Ganzfeld light chamber in WebGL."
     }
   ]
 }

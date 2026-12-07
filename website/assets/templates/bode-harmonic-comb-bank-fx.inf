@@ -1,0 +1,75 @@
+infinite-patch 1
+# Bode Harmonic Comb Bank FX
+node 1 Notes Note Sequencer
+  id notes
+  pos 0 1024
+  f rateBeats 0.5
+  i steps 16
+  i note0 48
+  i note1 51
+  i note2 55
+  i note3 58
+  i note4 60
+  i note5 58
+  i note6 55
+  i note7 51
+  i note8 48
+  i note9 55
+  i note10 58
+  i note11 63
+  i note12 58
+  i note13 55
+  i note14 51
+  i note15 48
+  b en0 1
+  b en1 1
+  b en2 1
+  b en3 1
+  b en4 1
+  b en5 1
+  b en6 1
+  b en7 1
+  b en8 1
+  b en9 1
+  b en10 1
+  b en11 1
+  b en12 1
+  b en13 1
+  b en14 1
+  b en15 1
+end
+node 2 Audio Analog
+  id synth
+  pos 360 1024
+  f cutoff 1800
+  f resonance 0.25
+end
+node 3 Audio Field Effect
+  id fx
+  pos 720 1024
+  s code # Bode Harmonic Comb Bank FX (Field Effect)\nparam float tune = 0.52 [0.05, 1.0];\nparam float dispersion = 0.68 [0.0, 1.0];\nparam float feedback = 0.46 [0.0, 0.85];\nparam float mix = 0.60 [0.0, 1.0];\n\nstate float lfo = 0;\nstate float a1 = 0; state float a2 = 0; state float a3 = 0; state float a4 = 0;\nstate float a5 = 0; state float a6 = 0;\nstate float fb = 0; state float lp = 0;\n\nlfo = (lfo + 0.38 / sr) % 1.0;\nc1 = clamp(0.18 + tune * 0.54 + sin(lfo * 6.2831853) * 0.14 * dispersion, -0.84, 0.84);\nc2 = clamp(0.24 + tune * 0.48 + cos(lfo * 6.2831853) * 0.14 * dispersion, -0.84, 0.84);\n\ndrv = in + fb * feedback * 0.52;\nsat = drv / (1.0 + abs(drv * 0.32));\n\ny1 = -c1 * sat + a1; a1 = sat + c1 * y1;\ny2 = -c2 * y1 + a2; a2 = y1 + c2 * y2;\ny3 = -c1 * y2 + a3; a3 = y2 + c1 * y3;\ny4 = -c2 * y3 + a4; a4 = y3 + c2 * y4;\ny5 = -c1 * y4 + a5; a5 = y4 + c1 * y5;\ny6 = -c2 * y5 + a6; a6 = y5 + c2 * y6;\n\nlp = lp + 0.44 * (y6 - lp);\nfb = clamp(lp, -1.1, 1.1);\nwet = y3 * 0.42 + lp * 0.62;\nout = clamp((in * (1.0 - mix * 0.35) + wet * mix) * 0.82, -0.92, 0.92);\n
+end
+node 4 Utility Audio Out
+  id speakers
+  pos 1080 1024
+end
+node 5 Source Shape
+  id pic
+  pos 0 162
+  c fillColor 0.24 0.30 0.36
+  f size 0.24
+end
+node 6 Utility Output
+  id out
+  pos 460 0
+end
+node 7 Compositing Comment
+  pos 0 722
+  s text Bode Harmonic Comb Bank FX. Harald Bode inspired dispersive allpass and tuned comb resonator bank with quadrature phase-shift shimmer and warm limiter feedback.
+  f width 340
+  f height 120
+end
+note synth 0 notes
+aud fx 0 synth
+aud speakers 0 fx
+cable out 0 pic

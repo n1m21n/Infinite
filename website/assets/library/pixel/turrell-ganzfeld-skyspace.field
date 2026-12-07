@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Turrell Ganzfeld Skyspace",
+    "author": "Infinite",
+    "description": "James Turrell Aten Reign architectural oculus light chamber with concentric Ganzfeld perceptual colour drift and luminous diffraction edges.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Turrell Ganzfeld Skyspace (Field Pixel)\nparam float rings = 5.0 [3.0, 8.0];\nparam float warmth = 0.62 [0.0, 1.0];\nparam float breath = 0.45 [0.0, 1.0];\n\np = vec2((uv.x - 0.5) * aspect * 0.88, uv.y - 0.5);\nr = length(p);\na = atan2(p.y, p.x);\n\nband = r * rings - t * 0.14 * breath;\nstepIdx = floor(band);\nlocal = fract(band);\n\nedge = smoothstep(0.0, 0.14, local) * smoothstep(1.0, 0.84, local);\nhalo = exp(-abs(local - 0.04) * 26.0);\n\nphase = stepIdx * 0.55 + t * 0.18 + warmth * 1.4;\ncA = vec3(0.84, 0.22, 0.20);\ncB = vec3(0.96, 0.72, 0.36);\ncC = vec3(0.30, 0.24, 0.64);\n\ntierCol = mix(cA, cB, 0.5 + 0.5 * sin(phase));\ntierCol = mix(tierCol, cC, 0.35 + 0.35 * cos(phase * 0.7 + 1.2));\n\noculus = exp(-r * r * 14.0) * vec3(1.0, 0.94, 0.80);\nchamber = tierCol * (0.38 + 0.62 * edge) + halo * vec3(0.98, 0.86, 0.68) * 0.42;\n\ncol = clamp(chamber + oculus * 0.65, 0.0, 1.0);\n",
+    "params": {
+      "rings": 5.0,
+      "warmth": 0.62,
+      "breath": 0.45
+    }
+  }
+}

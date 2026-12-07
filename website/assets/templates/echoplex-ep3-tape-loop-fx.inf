@@ -1,0 +1,75 @@
+infinite-patch 1
+# Echoplex EP-3 Tape Loop FX
+node 1 Notes Note Sequencer
+  id notes
+  pos 0 1024
+  f rateBeats 0.5
+  i steps 16
+  i note0 48
+  i note1 51
+  i note2 55
+  i note3 58
+  i note4 60
+  i note5 58
+  i note6 55
+  i note7 51
+  i note8 48
+  i note9 55
+  i note10 58
+  i note11 63
+  i note12 58
+  i note13 55
+  i note14 51
+  i note15 48
+  b en0 1
+  b en1 1
+  b en2 1
+  b en3 1
+  b en4 1
+  b en5 1
+  b en6 1
+  b en7 1
+  b en8 1
+  b en9 1
+  b en10 1
+  b en11 1
+  b en12 1
+  b en13 1
+  b en14 1
+  b en15 1
+end
+node 2 Audio Analog
+  id synth
+  pos 360 1024
+  f cutoff 1800
+  f resonance 0.25
+end
+node 3 Audio Field Effect
+  id fx
+  pos 720 1024
+  s code # Echoplex EP-3 Tape Loop FX (Field Effect)\nparam float time = 0.48 [0.05, 1.0];\nparam float wow = 0.42 [0.0, 1.0];\nparam float feedback = 0.52 [0.0, 0.85];\nparam float mix = 0.62 [0.0, 1.0];\n\nstate float lfo1 = 0; state float lfo2 = 0;\nstate float ap1 = 0; state float ap2 = 0; state float ap3 = 0; state float ap4 = 0;\nstate float fb = 0; state float lp = 0; state float hp = 0;\n\nlfo1 = (lfo1 + 0.65 / sr) % 1.0;\nlfo2 = (lfo2 + 4.30 / sr) % 1.0;\nmod = sin(lfo1 * 6.2831853) * 0.18 * wow + sin(lfo2 * 6.2831853) * 0.08 * wow;\nc = clamp(0.28 + time * 0.46 + mod, -0.82, 0.82);\n\ndrv = in * 1.15 + fb * feedback * 0.58;\nsat = drv / (1.0 + abs(drv * 0.42));\n\ny1 = -c * sat + ap1; ap1 = sat + c * y1;\ny2 = -c * y1 + ap2; ap2 = y1 + c * y2;\ny3 = -c * y2 + ap3; ap3 = y2 + c * y3;\ny4 = -c * y3 + ap4; ap4 = y3 + c * y4;\n\nlp = lp + 0.28 * (y4 - lp);\nhp = hp + 0.012 * (lp - hp);\ntape = lp - hp;\nfb = clamp(tape, -1.1, 1.1);\nout = clamp((in * (1.0 - mix * 0.35) + tape * mix) * 0.82, -0.92, 0.92);\n
+end
+node 4 Utility Audio Out
+  id speakers
+  pos 1080 1024
+end
+node 5 Source Shape
+  id pic
+  pos 0 162
+  c fillColor 0.24 0.30 0.36
+  f size 0.24
+end
+node 6 Utility Output
+  id out
+  pos 460 0
+end
+node 7 Compositing Comment
+  pos 0 722
+  s text Echoplex EP-3 Tape Loop FX. Vintage Echoplex EP-3 FET preamp and magnetic tape-loop delay with capstan wow-and-flutter modulation, oxide saturation, and head-gap high-frequency rolloff.
+  f width 340
+  f height 120
+end
+note synth 0 notes
+aud fx 0 synth
+aud speakers 0 fx
+cable out 0 pic

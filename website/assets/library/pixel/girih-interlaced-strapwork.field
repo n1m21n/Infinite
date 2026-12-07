@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Girih Interlaced Strapwork",
+    "author": "Infinite",
+    "description": "Ten-pointed Islamic girih star polygon tessellation with interlaced ivory strapwork bands, cobalt-teal glaze, and audio-reactive harmonic weave.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Girih Interlaced Strapwork (Field Pixel)\nparam float scale = 3.4 [1.5, 7.0];\nparam float weave = 0.55 [0.0, 1.0];\nparam float glow = 0.72 [0.1, 1.0];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5) * scale;\ncell = fract(p) - 0.5;\nid = floor(p);\nr = length(cell);\na = atan2(cell.y, cell.x) + 3.14159265;\n\nfold = abs(mod(a, 0.62831853) - 0.31415926);\nstar1 = abs(r * cos(fold - 0.22) - (0.34 + 0.03 * sin(t * 0.8 + id.x + id.y)));\nstar2 = abs(r * cos(fold) - (0.24 + 0.025 * cos(t * 0.6 - id.x)));\n\nband1 = smoothstep(0.052, 0.022, star1);\nband2 = smoothstep(0.046, 0.018, star2);\nedge1 = smoothstep(0.068, 0.048, star1) - band1;\n\nparity = step(0.0, sin(a * 5.0 + t * weave * 0.9));\nstrap = mix(band1 * 0.95 + band2 * 0.65, band2 * 0.95 + band1 * 0.65, parity);\n\nground = mix(vec3(0.045, 0.24, 0.36), vec3(0.075, 0.37, 0.50), 0.5 + 0.5 * cos(r * 6.0 - t * 0.4));\nochre = vec3(0.88, 0.65, 0.26) * smoothstep(0.16, 0.06, r) * glow;\nterracotta = vec3(0.82, 0.34, 0.36) * edge1 * 0.75;\nivory = vec3(0.92, 0.88, 0.78) * strap;\n\ncol = clamp(ground + ochre + terracotta + ivory, 0.0, 1.0);\n",
+    "params": {
+      "scale": 3.4,
+      "weave": 0.55,
+      "glow": 0.72
+    }
+  }
+}

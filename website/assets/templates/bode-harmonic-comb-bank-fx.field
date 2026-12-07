@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Bode Harmonic Comb Bank FX",
+    "author": "Infinite",
+    "description": "Harald Bode inspired dispersive allpass and tuned comb resonator bank with quadrature phase-shift shimmer and warm limiter feedback.",
+    "domain": "effect"
+  },
+  "device": {
+    "code": "# Bode Harmonic Comb Bank FX (Field Effect)\nparam float tune = 0.52 [0.05, 1.0];\nparam float dispersion = 0.68 [0.0, 1.0];\nparam float feedback = 0.46 [0.0, 0.85];\nparam float mix = 0.60 [0.0, 1.0];\n\nstate float lfo = 0;\nstate float a1 = 0; state float a2 = 0; state float a3 = 0; state float a4 = 0;\nstate float a5 = 0; state float a6 = 0;\nstate float fb = 0; state float lp = 0;\n\nlfo = (lfo + 0.38 / sr) % 1.0;\nc1 = clamp(0.18 + tune * 0.54 + sin(lfo * 6.2831853) * 0.14 * dispersion, -0.84, 0.84);\nc2 = clamp(0.24 + tune * 0.48 + cos(lfo * 6.2831853) * 0.14 * dispersion, -0.84, 0.84);\n\ndrv = in + fb * feedback * 0.52;\nsat = drv / (1.0 + abs(drv * 0.32));\n\ny1 = -c1 * sat + a1; a1 = sat + c1 * y1;\ny2 = -c2 * y1 + a2; a2 = y1 + c2 * y2;\ny3 = -c1 * y2 + a3; a3 = y2 + c1 * y3;\ny4 = -c2 * y3 + a4; a4 = y3 + c2 * y4;\ny5 = -c1 * y4 + a5; a5 = y4 + c1 * y5;\ny6 = -c2 * y5 + a6; a6 = y5 + c2 * y6;\n\nlp = lp + 0.44 * (y6 - lp);\nfb = clamp(lp, -1.1, 1.1);\nwet = y3 * 0.42 + lp * 0.62;\nout = clamp((in * (1.0 - mix * 0.35) + wet * mix) * 0.82, -0.92, 0.92);\n",
+    "params": {
+      "tune": 0.52,
+      "dispersion": 0.68,
+      "feedback": 0.46,
+      "mix": 0.6
+    }
+  }
+}

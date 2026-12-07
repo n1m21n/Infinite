@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Echoplex EP-3 Tape Loop FX",
+    "author": "Infinite",
+    "description": "Vintage Echoplex EP-3 FET preamp and magnetic tape-loop delay with capstan wow-and-flutter modulation, oxide saturation, and head-gap high-frequency rolloff.",
+    "domain": "effect"
+  },
+  "device": {
+    "code": "# Echoplex EP-3 Tape Loop FX (Field Effect)\nparam float time = 0.48 [0.05, 1.0];\nparam float wow = 0.42 [0.0, 1.0];\nparam float feedback = 0.52 [0.0, 0.85];\nparam float mix = 0.62 [0.0, 1.0];\n\nstate float lfo1 = 0; state float lfo2 = 0;\nstate float ap1 = 0; state float ap2 = 0; state float ap3 = 0; state float ap4 = 0;\nstate float fb = 0; state float lp = 0; state float hp = 0;\n\nlfo1 = (lfo1 + 0.65 / sr) % 1.0;\nlfo2 = (lfo2 + 4.30 / sr) % 1.0;\nmod = sin(lfo1 * 6.2831853) * 0.18 * wow + sin(lfo2 * 6.2831853) * 0.08 * wow;\nc = clamp(0.28 + time * 0.46 + mod, -0.82, 0.82);\n\ndrv = in * 1.15 + fb * feedback * 0.58;\nsat = drv / (1.0 + abs(drv * 0.42));\n\ny1 = -c * sat + ap1; ap1 = sat + c * y1;\ny2 = -c * y1 + ap2; ap2 = y1 + c * y2;\ny3 = -c * y2 + ap3; ap3 = y2 + c * y3;\ny4 = -c * y3 + ap4; ap4 = y3 + c * y4;\n\nlp = lp + 0.28 * (y4 - lp);\nhp = hp + 0.012 * (lp - hp);\ntape = lp - hp;\nfb = clamp(tape, -1.1, 1.1);\nout = clamp((in * (1.0 - mix * 0.35) + tape * mix) * 0.82, -0.92, 0.92);\n",
+    "params": {
+      "time": 0.48,
+      "wow": 0.42,
+      "feedback": 0.52,
+      "mix": 0.62
+    }
+  }
+}

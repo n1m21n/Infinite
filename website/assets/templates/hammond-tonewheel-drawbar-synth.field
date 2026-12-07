@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Hammond Tonewheel Drawbar Synth",
+    "author": "Infinite",
+    "description": "Nine-drawbar electromagnetic tonewheel additive organ with key-click percussion transient, scanner vibrato modulation, and warm triode preamp saturation.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Hammond Tonewheel Drawbar Synth (Field Synth)\nparam float drawbar8 = 0.82 [0.0, 1.0];\nparam float upper = 0.64 [0.0, 1.0];\nparam float click = 0.48 [0.0, 1.0];\nparam float drive = 0.42 [0.0, 1.0];\n\nstate float ph = 0; state float lfo = 0;\nstate float env = 0; state float cenv = 0; state float pg = 0;\nstate float lp = 0;\n\ntrig = (gate > 0.5) * (pg <= 0.5);\npg = gate;\nenv = env + (gate - env) * (0.008 * gate + 0.0005 * (1.0 - gate));\ncenv = (cenv + trig * (1.0 - cenv)) * 0.992;\n\nlfo = (lfo + 6.4 / sr) % 1.0;\nph = (ph + freq * (1.0 + sin(lfo * 6.2831853) * 0.0028) / sr) % 1.0;\n\nw = ph * 6.2831853;\nharm = sin(w) * (0.58 * drawbar8) + sin(w * 2.0) * (0.38 * upper) + sin(w * 3.0) * (0.28 * upper + cenv * click * 0.42) + sin(w * 4.0) * (0.18 * upper);\nraw = harm * env * (1.0 + drive * 1.8);\nsat = raw / (1.0 + abs(raw * 0.52));\nlp = lp + 0.48 * (sat - lp);\nout = clamp(lp * 0.80, -0.90, 0.90);\n",
+    "params": {
+      "drawbar8": 0.82,
+      "upper": 0.64,
+      "click": 0.48,
+      "drive": 0.42
+    }
+  }
+}

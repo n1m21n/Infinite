@@ -5914,7 +5914,57 @@
         "Field Effect",
         "Audio Out"
       ]
+    },
+    {
+      "id": "hammond-tonewheel-drawbar-synth",
+      "name": "Hammond Tonewheel Drawbar Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Nine-drawbar electromagnetic tonewheel additive organ with key-click percussion transient, scanner vibrato modulation, and warm triode preamp saturation.",
+      "price": 0,
+      "preview": "assets/templates/hammond-tonewheel-drawbar-synth.webp",
+      "file": "assets/templates/hammond-tonewheel-drawbar-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "echoplex-ep3-tape-loop-fx",
+      "name": "Echoplex EP-3 Tape Loop FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Vintage Echoplex EP-3 FET preamp and magnetic tape-loop delay with capstan wow-and-flutter modulation, oxide saturation, and head-gap high-frequency rolloff.",
+      "price": 0,
+      "preview": "assets/templates/echoplex-ep3-tape-loop-fx.webp",
+      "file": "assets/templates/echoplex-ep3-tape-loop-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "bode-harmonic-comb-bank-fx",
+      "name": "Bode Harmonic Comb Bank FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Harald Bode inspired dispersive allpass and tuned comb resonator bank with quadrature phase-shift shimmer and warm limiter feedback.",
+      "price": 0,
+      "preview": "assets/templates/bode-harmonic-comb-bank-fx.webp",
+      "file": "assets/templates/bode-harmonic-comb-bank-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
     }
   ],
-  "count": 360
+  "count": 363
 }

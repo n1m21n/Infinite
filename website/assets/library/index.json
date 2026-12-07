@@ -19824,7 +19824,205 @@
       "file": "assets/library/pixel/dioptric-fresnel-caustics.field",
       "preview": "assets/library/previews/dioptric-fresnel-caustics.jpg",
       "bytes": 1558
+    },
+    {
+      "id": "hilma-altarpiece-prism",
+      "name": "Hilma Altarpiece Prism",
+      "kind": "Generator",
+      "tags": [
+        "hilma",
+        "diagrammatic",
+        "prism",
+        "gold",
+        "geometric",
+        "altarpiece",
+        "sketch"
+      ],
+      "description": "Hilma af Klint inspired spiritual-geometric altar diagram with a burnished gold solar disc, radiating spectral prism rays, and a stepped chromatic pyramid.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/hilma-altarpiece-prism.js",
+      "preview": "assets/library/previews/hilma-altarpiece-prism.jpg",
+      "bytes": 3710
+    },
+    {
+      "id": "max-bill-quinze-variations",
+      "name": "Max Bill Quinze Variations",
+      "kind": "Generator",
+      "tags": [
+        "max-bill",
+        "swiss",
+        "concrete-art",
+        "bauhaus",
+        "polygons",
+        "minimal",
+        "sketch"
+      ],
+      "description": "Max Bill Swiss Concrete Art mathematical polygon progression rotating nested geometric chromatic planes with construction hairlines on warm rag paper.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/max-bill-quinze-variations.js",
+      "preview": "assets/library/previews/max-bill-quinze-variations.jpg",
+      "bytes": 2489
+    },
+    {
+      "id": "scarpa-brion-vesica-3d",
+      "name": "Scarpa Brion Vesica 3D",
+      "kind": "Generator",
+      "tags": [
+        "scarpa",
+        "brion",
+        "concrete",
+        "architecture",
+        "stepped",
+        "brutalist",
+        "3d"
+      ],
+      "description": "Carlo Scarpa Tomba Brion architectural study featuring board-formed stepped gradoni concrete walls, interlocking vesica rings, and a recessed water court.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/scarpa-brion-vesica-3d.js",
+      "preview": "assets/library/previews/scarpa-brion-vesica-3d.jpg",
+      "bytes": 2262
+    },
+    {
+      "id": "candela-hypar-groin-3d",
+      "name": "Candela Hypar Groin 3D",
+      "kind": "Generator",
+      "tags": [
+        "candela",
+        "hypar",
+        "vault",
+        "concrete",
+        "shell",
+        "architecture",
+        "3d"
+      ],
+      "description": "Felix Candela Los Manantiales thin-shell hyperbolic paraboloid concrete groin vault with radial folded cantilevers and deep-cobalt clerestory fins.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/candela-hypar-groin-3d.js",
+      "preview": "assets/library/previews/candela-hypar-groin-3d.jpg",
+      "bytes": 1903
+    },
+    {
+      "id": "hammond-tonewheel-drawbar-synth",
+      "name": "Hammond Tonewheel Drawbar Synth",
+      "kind": "Generator",
+      "tags": [
+        "hammond",
+        "tonewheel",
+        "organ",
+        "additive",
+        "drawbar",
+        "vintage",
+        "synth"
+      ],
+      "description": "Nine-drawbar electromagnetic tonewheel additive organ with key-click percussion transient, scanner vibrato modulation, and warm triode preamp saturation.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/hammond-tonewheel-drawbar-synth.inf",
+      "preview": "assets/library/previews/hammond-tonewheel-drawbar-synth.jpg",
+      "bytes": 2024
+    },
+    {
+      "id": "echoplex-ep3-tape-loop-fx",
+      "name": "Echoplex EP-3 Tape Loop FX",
+      "kind": "Generator",
+      "tags": [
+        "echoplex",
+        "tape",
+        "delay",
+        "wow",
+        "saturation",
+        "vintage",
+        "effect"
+      ],
+      "description": "Vintage Echoplex EP-3 FET preamp and magnetic tape-loop delay with capstan wow-and-flutter modulation, oxide saturation, and head-gap high-frequency rolloff.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/echoplex-ep3-tape-loop-fx.inf",
+      "preview": "assets/library/previews/echoplex-ep3-tape-loop-fx.jpg",
+      "bytes": 2208
+    },
+    {
+      "id": "bode-harmonic-comb-bank-fx",
+      "name": "Bode Harmonic Comb Bank FX",
+      "kind": "Generator",
+      "tags": [
+        "bode",
+        "comb",
+        "resonator",
+        "allpass",
+        "dispersion",
+        "metallic",
+        "effect"
+      ],
+      "description": "Harald Bode inspired dispersive allpass and tuned comb resonator bank with quadrature phase-shift shimmer and warm limiter feedback.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/bode-harmonic-comb-bank-fx.inf",
+      "preview": "assets/library/previews/bode-harmonic-comb-bank-fx.jpg",
+      "bytes": 2248
+    },
+    {
+      "id": "girih-interlaced-strapwork",
+      "name": "Girih Interlaced Strapwork",
+      "kind": "Generator",
+      "tags": [
+        "girih",
+        "zellij",
+        "tessellation",
+        "islamic",
+        "star",
+        "geometric",
+        "pixel"
+      ],
+      "description": "Ten-pointed Islamic girih star polygon tessellation with interlaced ivory strapwork bands, cobalt-teal glaze, and audio-reactive harmonic weave.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/girih-interlaced-strapwork.field",
+      "preview": "assets/library/previews/girih-interlaced-strapwork.jpg",
+      "bytes": 1538
+    },
+    {
+      "id": "turrell-ganzfeld-skyspace",
+      "name": "Turrell Ganzfeld Skyspace",
+      "kind": "Generator",
+      "tags": [
+        "turrell",
+        "ganzfeld",
+        "light",
+        "oculus",
+        "minimal",
+        "architecture",
+        "pixel"
+      ],
+      "description": "James Turrell Aten Reign architectural oculus light chamber with concentric Ganzfeld perceptual colour drift and luminous diffraction edges.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/turrell-ganzfeld-skyspace.field",
+      "preview": "assets/library/previews/turrell-ganzfeld-skyspace.jpg",
+      "bytes": 1326
     }
   ],
-  "count": 944
+  "count": 953
 }

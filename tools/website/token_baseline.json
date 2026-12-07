@@ -864,6 +864,14 @@
   "embeds/dioptric-fresnel-caustics.html": {
    "font-size": 2,
    "hex": 6
+  },
+  "embeds/girih-interlaced-strapwork.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/turrell-ganzfeld-skyspace.html": {
+   "font-size": 2,
+   "hex": 6
   }
  },
  "embeds/cyberpunk-neon-rain-reflections.html": {

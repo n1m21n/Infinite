@@ -1,7 +1,7 @@
 {
  "name": "Infinite Library",
  "url": "https://infinitedevices.org/library.html",
- "count": 1424,
+ "count": 1436,
  "items": [
   {
    "id": "first-sound",
@@ -4682,6 +4682,45 @@
    "preview": "https://infinitedevices.org/assets/templates/schumann-resonant-phaser-fx.webp",
    "sample": "",
    "page": "https://infinitedevices.org/library/schumann-resonant-phaser-fx.html"
+  },
+  {
+   "id": "hammond-tonewheel-drawbar-synth",
+   "name": "Hammond Tonewheel Drawbar Synth",
+   "category": "Templates",
+   "type": "Template",
+   "description": "Nine-drawbar electromagnetic tonewheel additive organ with key-click percussion transient, scanner vibrato modulation, and warm triode preamp saturation.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/hammond-tonewheel-drawbar-synth.inf",
+   "preview": "https://infinitedevices.org/assets/templates/hammond-tonewheel-drawbar-synth.webp",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/hammond-tonewheel-drawbar-synth.html"
+  },
+  {
+   "id": "echoplex-ep3-tape-loop-fx",
+   "name": "Echoplex EP-3 Tape Loop FX",
+   "category": "Templates",
+   "type": "Template",
+   "description": "Vintage Echoplex EP-3 FET preamp and magnetic tape-loop delay with capstan wow-and-flutter modulation, oxide saturation, and head-gap high-frequency rolloff.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/echoplex-ep3-tape-loop-fx.inf",
+   "preview": "https://infinitedevices.org/assets/templates/echoplex-ep3-tape-loop-fx.webp",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/echoplex-ep3-tape-loop-fx.html"
+  },
+  {
+   "id": "bode-harmonic-comb-bank-fx",
+   "name": "Bode Harmonic Comb Bank FX",
+   "category": "Templates",
+   "type": "Template",
+   "description": "Harald Bode inspired dispersive allpass and tuned comb resonator bank with quadrature phase-shift shimmer and warm limiter feedback.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/bode-harmonic-comb-bank-fx.inf",
+   "preview": "https://infinitedevices.org/assets/templates/bode-harmonic-comb-bank-fx.webp",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/bode-harmonic-comb-bank-fx.html"
   },
   {
    "id": "terrain-mandala",
@@ -18514,6 +18553,123 @@
    "preview": "https://infinitedevices.org/assets/library/previews/dioptric-fresnel-caustics.jpg",
    "sample": "",
    "page": "https://infinitedevices.org/library/dioptric-fresnel-caustics.html"
+  },
+  {
+   "id": "hilma-altarpiece-prism",
+   "name": "Hilma Altarpiece Prism",
+   "category": "Sketch",
+   "type": "Generator",
+   "description": "Hilma af Klint inspired spiritual-geometric altar diagram with a burnished gold solar disc, radiating spectral prism rays, and a stepped chromatic pyramid.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/sketch/hilma-altarpiece-prism.js",
+   "preview": "https://infinitedevices.org/assets/library/previews/hilma-altarpiece-prism.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/hilma-altarpiece-prism.html"
+  },
+  {
+   "id": "max-bill-quinze-variations",
+   "name": "Max Bill Quinze Variations",
+   "category": "Sketch",
+   "type": "Generator",
+   "description": "Max Bill Swiss Concrete Art mathematical polygon progression rotating nested geometric chromatic planes with construction hairlines on warm rag paper.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/sketch/max-bill-quinze-variations.js",
+   "preview": "https://infinitedevices.org/assets/library/previews/max-bill-quinze-variations.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/max-bill-quinze-variations.html"
+  },
+  {
+   "id": "scarpa-brion-vesica-3d",
+   "name": "Scarpa Brion Vesica 3D",
+   "category": "Sketch 3D",
+   "type": "Generator",
+   "description": "Carlo Scarpa Tomba Brion architectural study featuring board-formed stepped gradoni concrete walls, interlocking vesica rings, and a recessed water court.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/sketch/scarpa-brion-vesica-3d.js",
+   "preview": "https://infinitedevices.org/assets/library/previews/scarpa-brion-vesica-3d.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/scarpa-brion-vesica-3d.html"
+  },
+  {
+   "id": "candela-hypar-groin-3d",
+   "name": "Candela Hypar Groin 3D",
+   "category": "Sketch 3D",
+   "type": "Generator",
+   "description": "Felix Candela Los Manantiales thin-shell hyperbolic paraboloid concrete groin vault with radial folded cantilevers and deep-cobalt clerestory fins.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/sketch/candela-hypar-groin-3d.js",
+   "preview": "https://infinitedevices.org/assets/library/previews/candela-hypar-groin-3d.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/candela-hypar-groin-3d.html"
+  },
+  {
+   "id": "hammond-tonewheel-drawbar-synth",
+   "name": "Hammond Tonewheel Drawbar Synth",
+   "category": "Synths",
+   "type": "Generator",
+   "description": "Nine-drawbar electromagnetic tonewheel additive organ with key-click percussion transient, scanner vibrato modulation, and warm triode preamp saturation.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/hammond-tonewheel-drawbar-synth.inf",
+   "preview": "https://infinitedevices.org/assets/library/previews/hammond-tonewheel-drawbar-synth.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/hammond-tonewheel-drawbar-synth.html"
+  },
+  {
+   "id": "echoplex-ep3-tape-loop-fx",
+   "name": "Echoplex EP-3 Tape Loop FX",
+   "category": "Audio effects",
+   "type": "Generator",
+   "description": "Vintage Echoplex EP-3 FET preamp and magnetic tape-loop delay with capstan wow-and-flutter modulation, oxide saturation, and head-gap high-frequency rolloff.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/echoplex-ep3-tape-loop-fx.inf",
+   "preview": "https://infinitedevices.org/assets/library/previews/echoplex-ep3-tape-loop-fx.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/echoplex-ep3-tape-loop-fx.html"
+  },
+  {
+   "id": "bode-harmonic-comb-bank-fx",
+   "name": "Bode Harmonic Comb Bank FX",
+   "category": "Audio effects",
+   "type": "Generator",
+   "description": "Harald Bode inspired dispersive allpass and tuned comb resonator bank with quadrature phase-shift shimmer and warm limiter feedback.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/bode-harmonic-comb-bank-fx.inf",
+   "preview": "https://infinitedevices.org/assets/library/previews/bode-harmonic-comb-bank-fx.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/bode-harmonic-comb-bank-fx.html"
+  },
+  {
+   "id": "girih-interlaced-strapwork",
+   "name": "Girih Interlaced Strapwork",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Ten-pointed Islamic girih star polygon tessellation with interlaced ivory strapwork bands, cobalt-teal glaze, and audio-reactive harmonic weave.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/girih-interlaced-strapwork.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/girih-interlaced-strapwork.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/girih-interlaced-strapwork.html"
+  },
+  {
+   "id": "turrell-ganzfeld-skyspace",
+   "name": "Turrell Ganzfeld Skyspace",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "James Turrell Aten Reign architectural oculus light chamber with concentric Ganzfeld perceptual colour drift and luminous diffraction edges.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/turrell-ganzfeld-skyspace.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/turrell-ganzfeld-skyspace.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/turrell-ganzfeld-skyspace.html"
   }
  ]
 }
