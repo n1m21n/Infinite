@@ -1,5 +1,14 @@
 [
  {
+  "slug": "animate-3d-shapes-to-music-in-infinite",
+  "title": "Animate 3D shapes to music in Infinite",
+  "description": "Learn how to animate 3D shapes to live music in Infinite using Geometry, Audio Displacement, Light, Render 3D, and Bloom with zero coding.",
+  "date": "2026-12-08",
+  "updated": "2026-12-08",
+  "category": "creative",
+  "url": "https://infinitedevices.org/blog/animate-3d-shapes-to-music-in-infinite.html"
+ },
+ {
   "slug": "band-limited-wavetable-synthesis-mipmaps-phase-warping-dsp",
   "title": "Band-limited wavetable synthesis: spectral mipmaps and phase warping",
   "description": "How Infinite's Wavetable node builds 10-mip spectral wavetables and tracks local phase-warp derivatives and BLEP breakpoints for aliasing-free synthesis.",
