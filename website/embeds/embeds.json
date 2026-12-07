@@ -1045,6 +1045,16 @@
       "slug": "raymarched-menger-archway",
       "title": "Raymarched Menger Archway",
       "description": "Audio-reactive WebGL raymarched Menger-sponge brutalist colonnade with volumetric light shafts."
+    },
+    {
+      "slug": "gray-scott-coral-meander",
+      "title": "Gray-Scott Coral Meander",
+      "description": "Audio-reactive WebGL Turing reaction-diffusion coral meander with domain-warped contour shading."
+    },
+    {
+      "slug": "dioptric-fresnel-caustics",
+      "title": "Dioptric Fresnel Caustics",
+      "description": "Audio-reactive WebGL stepped Fresnel dioptric glass prism caustics with chromatic dispersion."
     }
   ]
 }

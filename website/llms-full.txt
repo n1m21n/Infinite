@@ -508,6 +508,10 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Formant Vowel Waveguide Synth](https://infinitedevices.org/library/formant-vowel-waveguide-synth.html): Physical-modeled reed waveguide exciter feeding a 2-band parallel vocal formant resonator bank with nonlinear saturation and subtle vibrato. (file: https://infinitedevices.org/assets/templates/formant-vowel-waveguide-synth.inf)
 - [FDN Cathedral Allpass FX](https://infinitedevices.org/library/fdn-cathedral-allpass-fx.html): Four-channel Hadamard Feedback Delay Network with cascaded allpass dispersion diffusers and high-frequency air-absorption damping. (file: https://infinitedevices.org/assets/templates/fdn-cathedral-allpass-fx.inf)
 - [Freq Shifter SSB Delay FX](https://infinitedevices.org/library/freq-shifter-ssb-delay-fx.html): Bode-style Single-Sideband quadrature frequency shifter with Hilbert allpass phase-splitter, feedback delay, and warm tape saturation. (file: https://infinitedevices.org/assets/templates/freq-shifter-ssb-delay-fx.inf)
+- [Serge Wavefolder Buchla Synth](https://infinitedevices.org/library/serge-wavefolder-buchla-synth.html): West-Coast dual-oscillator through-zero FM synthesizer with multi-stage asymmetric wavefolding, vactrol low-pass gate decay, and sub-octave blend. (file: https://infinitedevices.org/assets/templates/serge-wavefolder-buchla-synth.inf)
+- [Karplus Bowed Harp Synth](https://infinitedevices.org/library/karplus-bowed-harp-synth.html): Physical-modeled waveguide harp synthesizer combining noise-burst string excitation, damped harmonic resonator bank, and warm wood-body saturation. (file: https://infinitedevices.org/assets/templates/karplus-bowed-harp-synth.inf)
+- [Binaural BBD Chorus FX](https://infinitedevices.org/library/binaural-bbd-chorus-fx.html): Dual-channel Bucket Brigade analog ensemble chorus and dispersive delay with quadrature LFO clock modulation and compander saturation. (file: https://infinitedevices.org/assets/templates/binaural-bbd-chorus-fx.inf)
+- [Schumann Resonant Phaser FX](https://infinitedevices.org/library/schumann-resonant-phaser-fx.html): Six-stage allpass phaser network tuned to harmonic Earth-ionosphere ratios with asymmetric resonant feedback and triode warmth. (file: https://infinitedevices.org/assets/templates/schumann-resonant-phaser-fx.inf)
 
 ## Library: Community
 
@@ -838,6 +842,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Fraunhofer Slit Diffraction](https://infinitedevices.org/library/fraunhofer-slit-diffraction.html): Coherent multi-slit Fraunhofer optical diffraction grating rendering sinc-squared aperture envelopes and spectral wavelength dispersion fringes. (file: https://infinitedevices.org/assets/library/pixel/fraunhofer-slit-diffraction.field)
 - [Voronoi Basalt Columns](https://infinitedevices.org/library/voronoi-basalt-columns.html): Columnar hexagonal basalt fracture heightfield with geothermal fissure glow, directional bevel shading, and specular rim highlights. (file: https://infinitedevices.org/assets/library/pixel/voronoi-basalt-columns.field)
 - [Raymarched Menger Archway](https://infinitedevices.org/library/raymarched-menger-archway.html): SDF raymarched recursive Menger-sponge brutalist architectural colonnade with volumetric light shafts and concrete rim shading. (file: https://infinitedevices.org/assets/library/pixel/raymarched-menger-archway.field)
+- [Gray-Scott Coral Meander](https://infinitedevices.org/library/gray-scott-coral-meander.html): Turing reaction-diffusion labyrinth stripes with domain-warped contour shading, terracotta-limestone mineral palette, and ridge highlights. (file: https://infinitedevices.org/assets/library/pixel/gray-scott-coral-meander.field)
+- [Dioptric Fresnel Caustics](https://infinitedevices.org/library/dioptric-fresnel-caustics.html): Stepped Fresnel dioptric glass prism rings with chromatic spectral dispersion, specular caustic filaments, and deep oceanic glass shading. (file: https://infinitedevices.org/assets/library/pixel/dioptric-fresnel-caustics.field)
 
 ## Library: Sketch
 
@@ -1031,6 +1037,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Anni Albers Jacquard Weave](https://infinitedevices.org/library/anni-albers-jacquard-weave.html): Bauhaus Jacquard textile draft on unbleached linen ground with interlocking terracotta, cobalt, ochre, and charcoal warp-and-weft architectural blocks. (file: https://infinitedevices.org/assets/library/sketch/anni-albers-jacquard-weave.js)
 - [Yakisugi Charred Fissures](https://infinitedevices.org/library/yakisugi-charred-fissures.html): Carbonized Japanese cedar siding rendered with vertical woodgrain ridges, alligator-skin thermal check-cracks, ash-silver drybrush highlights, and subtle ember heartwood flecks. (file: https://infinitedevices.org/assets/library/sketch/yakisugi-charred-fissures.js)
 - [Chladni Brass Nodal Plates](https://infinitedevices.org/library/chladni-brass-nodal-plates.html): Four-plate acoustic Chladni apparatus (square, octagram, pentagon, octagon) displaying golden quartz-sand nodal eigenmode contours on turned brass plates. (file: https://infinitedevices.org/assets/library/sketch/chladni-brass-nodal-plates.js)
+- [Dieste Catenary Masonry](https://infinitedevices.org/library/dieste-catenary-masonry.html): Eladio Dieste inspired ruled-surface catenary brick vaults with undulating terracotta masonry courses, mortar shadow joints, and clerestory light shafts. (file: https://infinitedevices.org/assets/library/sketch/dieste-catenary-masonry.js)
+- [Armillary Ecliptic Astrolabe](https://infinitedevices.org/library/armillary-ecliptic-astrolabe.html): Copperplate astronomical projection of graduated brass meridian rings, tilted ecliptic bands, stereographic coordinate arcs, and Vernier degree ticks. (file: https://infinitedevices.org/assets/library/sketch/armillary-ecliptic-astrolabe.js)
 
 ## Library: Sketch 3D
 
@@ -1216,6 +1224,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Physichromie Chromatic Fins 3D](https://infinitedevices.org/library/physichromie-chromatic-fins-3d.html): Carlos Cruz-Diez inspired kinetic louver relief of vertical vermilion, cobalt, cadmium yellow, and brushed aluminum fins shifting color with perspective. (file: https://infinitedevices.org/assets/library/sketch/physichromie-chromatic-fins-3d.js)
 - [Salford Diffuser Arc 3D](https://infinitedevices.org/library/salford-diffuser-arc-3d.html): Anechoic acoustic measurement chamber featuring alternating orthogonal fiberglass wedge clusters, a tensioned wire-mesh floor, and a semicircular microphone calibration arc. (file: https://infinitedevices.org/assets/library/sketch/salford-diffuser-arc-3d.js)
 - [Nervi Parabolic Vault 3D](https://infinitedevices.org/library/nervi-parabolic-vault-3d.html): Pier Luigi Nervi inspired board-formed concrete parabolic rib vaulting with recessed coffer bays, warm sconce uplights, and stepped octagonal piers. (file: https://infinitedevices.org/assets/library/sketch/nervi-parabolic-vault-3d.js)
+- [Sashimono Tsugite Joinery 3D](https://infinitedevices.org/library/sashimono-tsugite-joinery-3d.html): Interlocking Japanese cedar mortise-and-tenon timber joinery with stepped scarf notches, walnut dowel pins, and charred frame lattice. (file: https://infinitedevices.org/assets/library/sketch/sashimono-tsugite-joinery-3d.js)
+- [Brass Armillary Orrery 3D](https://infinitedevices.org/library/brass-armillary-orrery-3d.html): Concentric patinated brass celestial rings, verdigris meridian cradle, and turned astronomical pedestal rotating in harmonic ratios. (file: https://infinitedevices.org/assets/library/sketch/brass-armillary-orrery-3d.js)
 
 ## Library: Synths
 
@@ -1400,6 +1410,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Polivoks Acid Duophonic Synth](https://infinitedevices.org/library/polivoks-acid-duophonic-synth.html): Dual-oscillator Soviet analog synthesizer with asymmetric diode waveshaping, sub-octave weight, and resonant state-variable op-amp filter sweep. (file: https://infinitedevices.org/assets/templates/polivoks-acid-duophonic-synth.inf)
 - [Chebyshev Polynomial Synth](https://infinitedevices.org/library/chebyshev-polynomial-synth.html): Chebyshev polynomial harmonic waveshaping synthesizer with dynamic polynomial order morphing, FM sideband index, and warm body saturation. (file: https://infinitedevices.org/assets/templates/chebyshev-polynomial-synth.inf)
 - [Formant Vowel Waveguide Synth](https://infinitedevices.org/library/formant-vowel-waveguide-synth.html): Physical-modeled reed waveguide exciter feeding a 2-band parallel vocal formant resonator bank with nonlinear saturation and subtle vibrato. (file: https://infinitedevices.org/assets/templates/formant-vowel-waveguide-synth.inf)
+- [Serge Wavefolder Buchla Synth](https://infinitedevices.org/library/serge-wavefolder-buchla-synth.html): West-Coast dual-oscillator through-zero FM synthesizer with multi-stage asymmetric wavefolding, vactrol low-pass gate decay, and sub-octave blend. (file: https://infinitedevices.org/assets/templates/serge-wavefolder-buchla-synth.inf)
+- [Karplus Bowed Harp Synth](https://infinitedevices.org/library/karplus-bowed-harp-synth.html): Physical-modeled waveguide harp synthesizer combining noise-burst string excitation, damped harmonic resonator bank, and warm wood-body saturation. (file: https://infinitedevices.org/assets/templates/karplus-bowed-harp-synth.inf)
 
 ## Library: Audio Effects
 
@@ -1586,6 +1598,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [EMS Synthi Spring Tank FX](https://infinitedevices.org/library/ems-synthi-spring-tank-fx.html): Triple-spring mechanical reverb tank modeling Schroeder allpass chirp dispersion, modulated tension feedback, and warm JFET tank saturation. (file: https://infinitedevices.org/assets/templates/ems-synthi-spring-tank-fx.inf)
 - [FDN Cathedral Allpass FX](https://infinitedevices.org/library/fdn-cathedral-allpass-fx.html): Four-channel Hadamard Feedback Delay Network with cascaded allpass dispersion diffusers and high-frequency air-absorption damping. (file: https://infinitedevices.org/assets/templates/fdn-cathedral-allpass-fx.inf)
 - [Freq Shifter SSB Delay FX](https://infinitedevices.org/library/freq-shifter-ssb-delay-fx.html): Bode-style Single-Sideband quadrature frequency shifter with Hilbert allpass phase-splitter, feedback delay, and warm tape saturation. (file: https://infinitedevices.org/assets/templates/freq-shifter-ssb-delay-fx.inf)
+- [Binaural BBD Chorus FX](https://infinitedevices.org/library/binaural-bbd-chorus-fx.html): Dual-channel Bucket Brigade analog ensemble chorus and dispersive delay with quadrature LFO clock modulation and compander saturation. (file: https://infinitedevices.org/assets/templates/binaural-bbd-chorus-fx.inf)
+- [Schumann Resonant Phaser FX](https://infinitedevices.org/library/schumann-resonant-phaser-fx.html): Six-stage allpass phaser network tuned to harmonic Earth-ionosphere ratios with asymmetric resonant feedback and triode warmth. (file: https://infinitedevices.org/assets/templates/schumann-resonant-phaser-fx.inf)
 
 ## Library: 3D
 
@@ -1977,7 +1991,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 
 ## Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 209 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 211 live audio-reactive WebGL visuals, each with a copy-paste iframe
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Iridescent Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
 - [Hyperspace Tunnel](https://infinitedevices.org/embeds/hyperspace-tunnel.html): Radial stars and light streaks. The warp speeds up on the beat.
@@ -2187,3 +2201,5 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Fraunhofer Slit Diffraction](https://infinitedevices.org/embeds/fraunhofer-slit-diffraction.html): Audio-reactive WebGL Fraunhofer multi-slit optical diffraction and spectral dispersion.
 - [Voronoi Basalt Columns](https://infinitedevices.org/embeds/voronoi-basalt-columns.html): Audio-reactive WebGL columnar basalt Voronoi fracture heightfield with geothermal fissure glow.
 - [Raymarched Menger Archway](https://infinitedevices.org/embeds/raymarched-menger-archway.html): Audio-reactive WebGL raymarched Menger-sponge brutalist colonnade with volumetric light shafts.
+- [Gray-Scott Coral Meander](https://infinitedevices.org/embeds/gray-scott-coral-meander.html): Audio-reactive WebGL Turing reaction-diffusion coral meander with domain-warped contour shading.
+- [Dioptric Fresnel Caustics](https://infinitedevices.org/embeds/dioptric-fresnel-caustics.html): Audio-reactive WebGL stepped Fresnel dioptric glass prism caustics with chromatic dispersion.

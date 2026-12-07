@@ -1,0 +1,75 @@
+infinite-patch 1
+# Schumann Resonant Phaser FX
+node 1 Notes Note Sequencer
+  id notes
+  pos 0 1024
+  f rateBeats 0.5
+  i steps 16
+  i note0 48
+  i note1 51
+  i note2 55
+  i note3 58
+  i note4 60
+  i note5 58
+  i note6 55
+  i note7 51
+  i note8 48
+  i note9 55
+  i note10 58
+  i note11 63
+  i note12 58
+  i note13 55
+  i note14 51
+  i note15 48
+  b en0 1
+  b en1 1
+  b en2 1
+  b en3 1
+  b en4 1
+  b en5 1
+  b en6 1
+  b en7 1
+  b en8 1
+  b en9 1
+  b en10 1
+  b en11 1
+  b en12 1
+  b en13 1
+  b en14 1
+  b en15 1
+end
+node 2 Audio Analog
+  id synth
+  pos 360 1024
+  f cutoff 1800
+  f resonance 0.25
+end
+node 3 Audio Field Effect
+  id fx
+  pos 720 1024
+  s code # Schumann Resonant Phaser FX (Field Effect)\nparam float rate = 0.36 [0.05, 1.0];\nparam float resonance = 0.58 [0.0, 0.90];\nparam float spread = 0.62 [0.1, 1.0];\nparam float mix = 0.68 [0.0, 1.0];\n\nstate float lfo1 = 0; state float lfo2 = 0;\nstate float a1 = 0; state float a2 = 0; state float a3 = 0;\nstate float a4 = 0; state float a5 = 0; state float a6 = 0;\nstate float fb = 0;\n\nlfo1 = (lfo1 + (0.12 + rate * 0.95) / sr) % 1.0;\nlfo2 = (lfo2 + (0.22 + rate * 1.73) / sr) % 1.0;\n\ng1 = clamp(0.30 + 0.48 * spread * sin(lfo1 * 6.2831853), -0.84, 0.84);\ng2 = clamp(0.24 + 0.44 * spread * cos(lfo2 * 6.2831853), -0.84, 0.84);\n\nx = in + fb * resonance * 0.58;\nx = x / (1.0 + abs(x * 0.30));\n\ny1 = -g1 * x + a1; a1 = x + g1 * y1;\ny2 = -g2 * y1 + a2; a2 = y1 + g2 * y2;\ny3 = -g1 * y2 + a3; a3 = y2 + g1 * y3;\ny4 = -g2 * y3 + a4; a4 = y3 + g2 * y4;\ny5 = -g1 * y4 + a5; a5 = y4 + g1 * y5;\ny6 = -g2 * y5 + a6; a6 = y5 + g2 * y6;\n\nfb = clamp(y6, -1.2, 1.2);\nwet = (y6 * 0.72 + y3 * 0.32);\nout = clamp((in * (1.0 - mix * 0.32) + wet * mix) * 0.82, -0.92, 0.92);\n
+end
+node 4 Utility Audio Out
+  id speakers
+  pos 1080 1024
+end
+node 5 Source Shape
+  id pic
+  pos 0 162
+  c fillColor 0.24 0.30 0.36
+  f size 0.24
+end
+node 6 Utility Output
+  id out
+  pos 460 0
+end
+node 7 Compositing Comment
+  pos 0 722
+  s text Schumann Resonant Phaser FX. Six-stage allpass phaser network tuned to harmonic Earth-ionosphere ratios with asymmetric resonant feedback and triode warmth.
+  f width 340
+  f height 120
+end
+note synth 0 notes
+aud fx 0 synth
+aud speakers 0 fx
+cable out 0 pic

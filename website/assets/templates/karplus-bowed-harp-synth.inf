@@ -1,0 +1,68 @@
+infinite-patch 1
+# Karplus Bowed Harp Synth
+node 1 Notes Note Sequencer
+  id notes
+  pos 0 1024
+  f rateBeats 0.5
+  i steps 16
+  i note0 48
+  i note1 51
+  i note2 55
+  i note3 58
+  i note4 60
+  i note5 58
+  i note6 55
+  i note7 51
+  i note8 48
+  i note9 55
+  i note10 58
+  i note11 63
+  i note12 58
+  i note13 55
+  i note14 51
+  i note15 48
+  b en0 1
+  b en1 1
+  b en2 1
+  b en3 1
+  b en4 1
+  b en5 1
+  b en6 1
+  b en7 1
+  b en8 1
+  b en9 1
+  b en10 1
+  b en11 1
+  b en12 1
+  b en13 1
+  b en14 1
+  b en15 1
+end
+node 2 Audio Field Synth
+  id synth
+  pos 360 1024
+  s code # Karplus Bowed Harp Synth (Field Synth)\nparam float pluck = 0.72 [0.1, 1.0];\nparam float damping = 0.42 [0.1, 0.95];\nparam float bow = 0.38 [0.0, 1.0];\nparam float body = 0.62 [0.1, 1.0];\n\nstate float ph1 = 0; state float ph2 = 0;\nstate float env = 0; state float pg = 0;\nstate float exc = 0; state float rng = 0.371;\nstate float lp = 0;\n\ntrig = (gate > 0.5) * (pg <= 0.5);\npg = gate;\nenv = (env + trig * (1.0 - env)) * (1.0 - (0.00016 + damping * 0.00024) * (1.0 - 0.75 * gate));\nexc = (exc + trig * (1.0 - exc)) * 0.9965;\n\nrng = (rng * 43.7585 + 0.1931) % 1.0;\nph1 = (ph1 + freq / sr) % 1.0;\nph2 = (ph2 + (freq * 2.002) / sr) % 1.0;\n\ns1 = sin(ph1 * 6.2831853);\ns2 = sin(ph2 * 6.2831853) * 0.42 * (1.0 - damping * 0.5);\nraw = (s1 * 0.65 + s2 * env) * env + (s1 / (1.0 + abs(s1 * bow))) * 0.28 * bow * env + (rng - 0.5) * exc * pluck * 0.55;\n\nlp = lp + clamp(0.20 + 0.58 * (1.0 - damping * 0.5) * env, 0.10, 0.88) * (raw - lp);\nsig = lp * (0.68 + 0.32 * body);\nout = clamp(sig / (1.0 + abs(sig * 0.48)), -0.90, 0.90);\n
+end
+node 3 Utility Audio Out
+  id speakers
+  pos 760 1024
+end
+node 4 Source Shape
+  id pic
+  pos 0 162
+  c fillColor 0.24 0.30 0.36
+  f size 0.24
+end
+node 5 Utility Output
+  id out
+  pos 460 0
+end
+node 6 Compositing Comment
+  pos 0 722
+  s text Karplus Bowed Harp Synth. Physical-modeled waveguide harp synthesizer combining noise-burst string excitation, damped harmonic resonator bank, and warm wood-body saturation.
+  f width 340
+  f height 120
+end
+note synth 0 notes
+aud speakers 0 synth
+cable out 0 pic

@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Binaural BBD Chorus FX",
+    "author": "Infinite",
+    "description": "Dual-channel Bucket Brigade analog ensemble chorus and dispersive delay with quadrature LFO clock modulation and compander saturation.",
+    "domain": "effect"
+  },
+  "device": {
+    "code": "# Binaural BBD Chorus FX (Field Effect)\nparam float rate = 0.42 [0.05, 1.0];\nparam float depth = 0.64 [0.0, 1.0];\nparam float feedback = 0.45 [0.0, 0.88];\nparam float mix = 0.65 [0.0, 1.0];\n\nstate float lfo = 0;\nstate float ap1 = 0; state float ap2 = 0; state float ap3 = 0; state float ap4 = 0;\nstate float fb = 0; state float lp = 0;\n\nlfo = (lfo + (0.18 + rate * 1.65) / sr) % 1.0;\nc1 = clamp(0.32 + depth * 0.42 * sin(lfo * 6.2831853), -0.82, 0.82);\nc2 = clamp(0.32 + depth * 0.42 * cos(lfo * 6.2831853), -0.82, 0.82);\n\ndrv = in + fb * feedback * 0.55;\nsat = drv / (1.0 + abs(drv * 0.35));\n\ny1 = -c1 * sat + ap1; ap1 = sat + c1 * y1;\ny2 = -c2 * y1 + ap2; ap2 = y1 + c2 * y2;\ny3 = -c1 * y2 + ap3; ap3 = y2 + c1 * y3;\ny4 = -c2 * y3 + ap4; ap4 = y3 + c2 * y4;\n\nlp = lp + 0.38 * (y4 - lp);\nfb = clamp(lp, -1.2, 1.2);\nwet = (y2 * 0.45 + lp * 0.65);\nout = clamp((in * (1.0 - mix * 0.35) + wet * mix) * 0.82, -0.92, 0.92);\n",
+    "params": {
+      "rate": 0.42,
+      "depth": 0.64,
+      "feedback": 0.45,
+      "mix": 0.65
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Serge Wavefolder Buchla Synth",
+    "author": "Infinite",
+    "description": "West-Coast dual-oscillator through-zero FM synthesizer with multi-stage asymmetric wavefolding, vactrol low-pass gate decay, and sub-octave blend.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Serge Wavefolder Buchla Synth (Field Synth)\nparam float fold = 0.68 [0.0, 1.0];\nparam float fmIndex = 0.45 [0.0, 1.0];\nparam float symmetry = 0.35 [0.0, 1.0];\nparam float lpgDecay = 0.55 [0.1, 1.0];\n\nstate float ph = 0; state float mph = 0;\nstate float env = 0; state float pg = 0;\nstate float lp = 0;\n\ntrig = (gate > 0.5) * (pg <= 0.5);\npg = gate;\nenv = (env + trig * (1.0 - env)) * (1.0 - (0.00014 + (1.0 - lpgDecay) * 0.00038) * (1.0 - 0.75 * gate));\n\nph = (ph + freq / sr) % 1.0;\nmph = (mph + (freq * 1.498) / sr) % 1.0;\n\ncore = sin(ph * 6.2831853 + sin(mph * 6.2831853) * fmIndex * 0.60 * env) + (symmetry - 0.5) * 0.40;\ng = 1.2 + fold * 2.6 * env;\nraw = sin(core * g) * 0.68 + sin(core * g * 1.618) * 0.28;\n\nlp = lp + clamp(0.14 + 0.65 * env * (0.4 + 0.6 * fold), 0.08, 0.88) * (raw - lp);\nsig = lp * env * 0.88;\nout = clamp(sig / (1.0 + abs(sig * 0.48)), -0.90, 0.90);\n",
+    "params": {
+      "fold": 0.68,
+      "fmIndex": 0.45,
+      "symmetry": 0.35,
+      "lpgDecay": 0.55
+    }
+  }
+}

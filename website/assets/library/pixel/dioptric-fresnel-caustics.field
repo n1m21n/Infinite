@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Dioptric Fresnel Caustics",
+    "author": "Infinite",
+    "description": "Stepped Fresnel dioptric glass prism rings with chromatic spectral dispersion, specular caustic filaments, and deep oceanic glass shading.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Dioptric Fresnel Caustics (Field Pixel)\nparam float rings = 9.0 [4.0, 16.0];\nparam float dispersion = 0.45 [0.05, 1.0];\nparam float caustic = 0.78 [0.2, 1.0];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nr = length(p);\na = atan2(p.y, p.x);\n\nzone = fract(r * rings - t * 0.18);\nstepSlope = (zone - 0.5) * 2.0;\nripple = sin(a * 6.0 + r * 14.0 - t * 1.1) * 0.14;\n\nrR = r + stepSlope * 0.03 * dispersion + ripple;\nrG = r + stepSlope * 0.01 * dispersion + ripple * 0.9;\nrB = r - stepSlope * 0.02 * dispersion + ripple * 0.8;\n\ncR = pow(max(0.0, cos(rR * 22.0 + sin(a * 4.0 + t * 0.5) * 2.2)), 4.0);\ncG = pow(max(0.0, cos(rG * 22.0 + sin(a * 4.0 + t * 0.5) * 2.2)), 4.0);\ncB = pow(max(0.0, cos(rB * 22.0 + sin(a * 4.0 + t * 0.5) * 2.2)), 4.0);\n\nbevel = smoothstep(0.02, 0.12, zone) * smoothstep(0.98, 0.88, zone);\nglass = mix(vec3(0.03, 0.05, 0.09), vec3(0.12, 0.28, 0.42), bevel * (0.5 + 0.5 * cos(a * 2.0 - 0.6)));\nspec = vec3(cR * 1.05, cG * 0.88, cB * 0.72) * caustic;\nrim = exp(-abs(zone - 0.5) * 14.0) * vec3(0.92, 0.74, 0.44) * 0.42;\n\nrgb = glass + spec * 0.85 + rim;\ncol = clamp(rgb, 0.0, 1.0);\n",
+    "params": {
+      "rings": 9.0,
+      "dispersion": 0.45,
+      "caustic": 0.78
+    }
+  }
+}

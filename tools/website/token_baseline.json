@@ -856,6 +856,14 @@
   "embeds/raymarched-menger-archway.html": {
    "font-size": 2,
    "hex": 6
+  },
+  "embeds/gray-scott-coral-meander.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/dioptric-fresnel-caustics.html": {
+   "font-size": 2,
+   "hex": 6
   }
  },
  "embeds/cyberpunk-neon-rain-reflections.html": {

@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Schumann Resonant Phaser FX",
+    "author": "Infinite",
+    "description": "Six-stage allpass phaser network tuned to harmonic Earth-ionosphere ratios with asymmetric resonant feedback and triode warmth.",
+    "domain": "effect"
+  },
+  "device": {
+    "code": "# Schumann Resonant Phaser FX (Field Effect)\nparam float rate = 0.36 [0.05, 1.0];\nparam float resonance = 0.58 [0.0, 0.90];\nparam float spread = 0.62 [0.1, 1.0];\nparam float mix = 0.68 [0.0, 1.0];\n\nstate float lfo1 = 0; state float lfo2 = 0;\nstate float a1 = 0; state float a2 = 0; state float a3 = 0;\nstate float a4 = 0; state float a5 = 0; state float a6 = 0;\nstate float fb = 0;\n\nlfo1 = (lfo1 + (0.12 + rate * 0.95) / sr) % 1.0;\nlfo2 = (lfo2 + (0.22 + rate * 1.73) / sr) % 1.0;\n\ng1 = clamp(0.30 + 0.48 * spread * sin(lfo1 * 6.2831853), -0.84, 0.84);\ng2 = clamp(0.24 + 0.44 * spread * cos(lfo2 * 6.2831853), -0.84, 0.84);\n\nx = in + fb * resonance * 0.58;\nx = x / (1.0 + abs(x * 0.30));\n\ny1 = -g1 * x + a1; a1 = x + g1 * y1;\ny2 = -g2 * y1 + a2; a2 = y1 + g2 * y2;\ny3 = -g1 * y2 + a3; a3 = y2 + g1 * y3;\ny4 = -g2 * y3 + a4; a4 = y3 + g2 * y4;\ny5 = -g1 * y4 + a5; a5 = y4 + g1 * y5;\ny6 = -g2 * y5 + a6; a6 = y5 + g2 * y6;\n\nfb = clamp(y6, -1.2, 1.2);\nwet = (y6 * 0.72 + y3 * 0.32);\nout = clamp((in * (1.0 - mix * 0.32) + wet * mix) * 0.82, -0.92, 0.92);\n",
+    "params": {
+      "rate": 0.36,
+      "resonance": 0.58,
+      "spread": 0.62,
+      "mix": 0.68
+    }
+  }
+}

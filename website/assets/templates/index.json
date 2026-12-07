@@ -5848,7 +5848,73 @@
         "Field Effect",
         "Audio Out"
       ]
+    },
+    {
+      "id": "serge-wavefolder-buchla-synth",
+      "name": "Serge Wavefolder Buchla Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "West-Coast dual-oscillator through-zero FM synthesizer with multi-stage asymmetric wavefolding, vactrol low-pass gate decay, and sub-octave blend.",
+      "price": 0,
+      "preview": "assets/templates/serge-wavefolder-buchla-synth.webp",
+      "file": "assets/templates/serge-wavefolder-buchla-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "karplus-bowed-harp-synth",
+      "name": "Karplus Bowed Harp Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Physical-modeled waveguide harp synthesizer combining noise-burst string excitation, damped harmonic resonator bank, and warm wood-body saturation.",
+      "price": 0,
+      "preview": "assets/templates/karplus-bowed-harp-synth.webp",
+      "file": "assets/templates/karplus-bowed-harp-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "binaural-bbd-chorus-fx",
+      "name": "Binaural BBD Chorus FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Dual-channel Bucket Brigade analog ensemble chorus and dispersive delay with quadrature LFO clock modulation and compander saturation.",
+      "price": 0,
+      "preview": "assets/templates/binaural-bbd-chorus-fx.webp",
+      "file": "assets/templates/binaural-bbd-chorus-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "schumann-resonant-phaser-fx",
+      "name": "Schumann Resonant Phaser FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Six-stage allpass phaser network tuned to harmonic Earth-ionosphere ratios with asymmetric resonant feedback and triode warmth.",
+      "price": 0,
+      "preview": "assets/templates/schumann-resonant-phaser-fx.webp",
+      "file": "assets/templates/schumann-resonant-phaser-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
     }
   ],
-  "count": 356
+  "count": 360
 }

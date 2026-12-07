@@ -6030,6 +6030,180 @@
       "refs": [
         "Recursive Menger-sponge brutalist architectural colonnade with volumetric light shafts"
       ]
+    },
+    {
+      "id": "dieste_catenary_masonry",
+      "taxonomy": "new",
+      "name": "Dieste Catenary Masonry",
+      "palette": [
+        "#1A120E",
+        "#5E2414",
+        "#B84A27",
+        "#D9723C",
+        "#E8DFD3"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.35,
+      "pairs": [
+        "serge_wavefolder_buchla"
+      ],
+      "refs": [
+        "Eladio Dieste ruled-surface catenary brick vaults and undulating terracotta masonry"
+      ]
+    },
+    {
+      "id": "armillary_ecliptic_astrolabe",
+      "taxonomy": "new",
+      "name": "Armillary Ecliptic Astrolabe",
+      "palette": [
+        "#0C0F14",
+        "#2A3342",
+        "#8B7344",
+        "#D4B26A",
+        "#F4EFE4"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.4,
+      "pairs": [
+        "schumann_resonant_phaser"
+      ],
+      "refs": [
+        "Copperplate astronomical engraving of graduated celestial meridian rings and ecliptic projections"
+      ]
+    },
+    {
+      "id": "sashimono_tsugite_joinery_3d",
+      "taxonomy": "new",
+      "name": "Sashimono Tsugite Joinery 3D",
+      "palette": [
+        "#1E120A",
+        "#6E3F1E",
+        "#B06E3A",
+        "#D89C60",
+        "#F0DEC8"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.35,
+      "pairs": [
+        "karplus_bowed_harp"
+      ],
+      "refs": [
+        "Interlocking Japanese cedar mortise-and-tenon joinery without nails"
+      ]
+    },
+    {
+      "id": "brass_armillary_orrery_3d",
+      "taxonomy": "new",
+      "name": "Brass Armillary Orrery 3D",
+      "palette": [
+        "#0E1115",
+        "#3A4E3C",
+        "#8C6D32",
+        "#D4A84F",
+        "#EFE6D2"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.45,
+      "pairs": [
+        "binaural_bbd_chorus"
+      ],
+      "refs": [
+        "Concentric patinated brass celestial rings and turned astronomical meridian cradle"
+      ]
+    },
+    {
+      "id": "gray_scott_coral_meander",
+      "taxonomy": "new",
+      "name": "Gray-Scott Coral Meander",
+      "palette": [
+        "#140E0C",
+        "#5C2C1D",
+        "#C45B38",
+        "#E09F67",
+        "#F2E7D5"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.55,
+      "pairs": [
+        "serge_wavefolder_buchla"
+      ],
+      "refs": [
+        "Turing reaction-diffusion labyrinth stripes with mineral terracotta contour shading"
+      ]
+    },
+    {
+      "id": "dioptric_fresnel_caustics",
+      "taxonomy": "new",
+      "name": "Dioptric Fresnel Caustics",
+      "palette": [
+        "#080C14",
+        "#16324F",
+        "#3C8DAD",
+        "#E8B86D",
+        "#F8F4EC"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.55,
+      "pairs": [
+        "binaural_bbd_chorus"
+      ],
+      "refs": [
+        "Stepped Fresnel dioptric glass prism refraction and spectral caustic filaments"
+      ]
     }
   ]
 }

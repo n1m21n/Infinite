@@ -19609,7 +19609,222 @@
       "file": "assets/library/pixel/raymarched-menger-archway.field",
       "preview": "assets/library/previews/raymarched-menger-archway.jpg",
       "bytes": 1897
+    },
+    {
+      "id": "dieste-catenary-masonry",
+      "name": "Dieste Catenary Masonry",
+      "kind": "Generator",
+      "tags": [
+        "architecture",
+        "brick",
+        "catenary",
+        "dieste",
+        "masonry",
+        "vault",
+        "sketch"
+      ],
+      "description": "Eladio Dieste inspired ruled-surface catenary brick vaults with undulating terracotta masonry courses, mortar shadow joints, and clerestory light shafts.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/dieste-catenary-masonry.js",
+      "preview": "assets/library/previews/dieste-catenary-masonry.jpg",
+      "bytes": 4112
+    },
+    {
+      "id": "armillary-ecliptic-astrolabe",
+      "name": "Armillary Ecliptic Astrolabe",
+      "kind": "Generator",
+      "tags": [
+        "astrolabe",
+        "armillary",
+        "astronomy",
+        "brass",
+        "engraving",
+        "geometry",
+        "sketch"
+      ],
+      "description": "Copperplate astronomical projection of graduated brass meridian rings, tilted ecliptic bands, stereographic coordinate arcs, and Vernier degree ticks.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/armillary-ecliptic-astrolabe.js",
+      "preview": "assets/library/previews/armillary-ecliptic-astrolabe.jpg",
+      "bytes": 3309
+    },
+    {
+      "id": "sashimono-tsugite-joinery-3d",
+      "name": "Sashimono Tsugite Joinery 3D",
+      "kind": "Generator",
+      "tags": [
+        "sashimono",
+        "tsugite",
+        "joinery",
+        "woodcraft",
+        "japanese",
+        "3d",
+        "sketch3d"
+      ],
+      "description": "Interlocking Japanese cedar mortise-and-tenon timber joinery with stepped scarf notches, walnut dowel pins, and charred frame lattice.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/sashimono-tsugite-joinery-3d.js",
+      "preview": "assets/library/previews/sashimono-tsugite-joinery-3d.jpg",
+      "bytes": 2253
+    },
+    {
+      "id": "brass-armillary-orrery-3d",
+      "name": "Brass Armillary Orrery 3D",
+      "kind": "Generator",
+      "tags": [
+        "armillary",
+        "orrery",
+        "brass",
+        "astronomy",
+        "sculpture",
+        "3d",
+        "sketch3d"
+      ],
+      "description": "Concentric patinated brass celestial rings, verdigris meridian cradle, and turned astronomical pedestal rotating in harmonic ratios.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/brass-armillary-orrery-3d.js",
+      "preview": "assets/library/previews/brass-armillary-orrery-3d.jpg",
+      "bytes": 2089
+    },
+    {
+      "id": "serge-wavefolder-buchla-synth",
+      "name": "Serge Wavefolder Buchla Synth",
+      "kind": "Generator",
+      "tags": [
+        "west-coast",
+        "wavefolder",
+        "serge",
+        "buchla",
+        "fm",
+        "synth"
+      ],
+      "description": "West-Coast dual-oscillator through-zero FM synthesizer with multi-stage asymmetric wavefolding, vactrol low-pass gate decay, and sub-octave blend.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/serge-wavefolder-buchla-synth.inf",
+      "preview": "assets/library/previews/serge-wavefolder-buchla-synth.jpg",
+      "bytes": 1991
+    },
+    {
+      "id": "karplus-bowed-harp-synth",
+      "name": "Karplus Bowed Harp Synth",
+      "kind": "Generator",
+      "tags": [
+        "karplus",
+        "waveguide",
+        "harp",
+        "physical-modeling",
+        "plucked",
+        "synth"
+      ],
+      "description": "Physical-modeled waveguide harp synthesizer combining noise-burst string excitation, damped harmonic resonator bank, and warm wood-body saturation.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/karplus-bowed-harp-synth.inf",
+      "preview": "assets/library/previews/karplus-bowed-harp-synth.jpg",
+      "bytes": 2126
+    },
+    {
+      "id": "binaural-bbd-chorus-fx",
+      "name": "Binaural BBD Chorus FX",
+      "kind": "Generator",
+      "tags": [
+        "bbd",
+        "chorus",
+        "analog",
+        "binaural",
+        "delay",
+        "fx"
+      ],
+      "description": "Dual-channel Bucket Brigade analog ensemble chorus and dispersive delay with quadrature LFO clock modulation and compander saturation.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/binaural-bbd-chorus-fx.inf",
+      "preview": "assets/library/previews/binaural-bbd-chorus-fx.jpg",
+      "bytes": 2104
+    },
+    {
+      "id": "schumann-resonant-phaser-fx",
+      "name": "Schumann Resonant Phaser FX",
+      "kind": "Generator",
+      "tags": [
+        "phaser",
+        "allpass",
+        "schumann",
+        "resonance",
+        "modulation",
+        "fx"
+      ],
+      "description": "Six-stage allpass phaser network tuned to harmonic Earth-ionosphere ratios with asymmetric resonant feedback and triode warmth.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/schumann-resonant-phaser-fx.inf",
+      "preview": "assets/library/previews/schumann-resonant-phaser-fx.jpg",
+      "bytes": 2244
+    },
+    {
+      "id": "gray-scott-coral-meander",
+      "name": "Gray-Scott Coral Meander",
+      "kind": "Generator",
+      "tags": [
+        "reaction-diffusion",
+        "gray-scott",
+        "turing",
+        "coral",
+        "pixel",
+        "audioreactive"
+      ],
+      "description": "Turing reaction-diffusion labyrinth stripes with domain-warped contour shading, terracotta-limestone mineral palette, and ridge highlights.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/gray-scott-coral-meander.field",
+      "preview": "assets/library/previews/gray-scott-coral-meander.jpg",
+      "bytes": 1492
+    },
+    {
+      "id": "dioptric-fresnel-caustics",
+      "name": "Dioptric Fresnel Caustics",
+      "kind": "Generator",
+      "tags": [
+        "fresnel",
+        "caustics",
+        "optics",
+        "refraction",
+        "prism",
+        "pixel",
+        "audioreactive"
+      ],
+      "description": "Stepped Fresnel dioptric glass prism rings with chromatic spectral dispersion, specular caustic filaments, and deep oceanic glass shading.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/dioptric-fresnel-caustics.field",
+      "preview": "assets/library/previews/dioptric-fresnel-caustics.jpg",
+      "bytes": 1558
     }
   ],
-  "count": 934
+  "count": 944
 }

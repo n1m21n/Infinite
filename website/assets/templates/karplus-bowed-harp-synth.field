@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Karplus Bowed Harp Synth",
+    "author": "Infinite",
+    "description": "Physical-modeled waveguide harp synthesizer combining noise-burst string excitation, damped harmonic resonator bank, and warm wood-body saturation.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Karplus Bowed Harp Synth (Field Synth)\nparam float pluck = 0.72 [0.1, 1.0];\nparam float damping = 0.42 [0.1, 0.95];\nparam float bow = 0.38 [0.0, 1.0];\nparam float body = 0.62 [0.1, 1.0];\n\nstate float ph1 = 0; state float ph2 = 0;\nstate float env = 0; state float pg = 0;\nstate float exc = 0; state float rng = 0.371;\nstate float lp = 0;\n\ntrig = (gate > 0.5) * (pg <= 0.5);\npg = gate;\nenv = (env + trig * (1.0 - env)) * (1.0 - (0.00016 + damping * 0.00024) * (1.0 - 0.75 * gate));\nexc = (exc + trig * (1.0 - exc)) * 0.9965;\n\nrng = (rng * 43.7585 + 0.1931) % 1.0;\nph1 = (ph1 + freq / sr) % 1.0;\nph2 = (ph2 + (freq * 2.002) / sr) % 1.0;\n\ns1 = sin(ph1 * 6.2831853);\ns2 = sin(ph2 * 6.2831853) * 0.42 * (1.0 - damping * 0.5);\nraw = (s1 * 0.65 + s2 * env) * env + (s1 / (1.0 + abs(s1 * bow))) * 0.28 * bow * env + (rng - 0.5) * exc * pluck * 0.55;\n\nlp = lp + clamp(0.20 + 0.58 * (1.0 - damping * 0.5) * env, 0.10, 0.88) * (raw - lp);\nsig = lp * (0.68 + 0.32 * body);\nout = clamp(sig / (1.0 + abs(sig * 0.48)), -0.90, 0.90);\n",
+    "params": {
+      "pluck": 0.72,
+      "damping": 0.42,
+      "bow": 0.38,
+      "body": 0.62
+    }
+  }
+}
