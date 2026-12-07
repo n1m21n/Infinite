@@ -1,0 +1,68 @@
+infinite-patch 1
+# Bandoneon Free Reed Synth
+node 1 Notes Note Sequencer
+  id notes
+  pos 0 1024
+  f rateBeats 0.5
+  i steps 16
+  i note0 48
+  i note1 52
+  i note2 55
+  i note3 59
+  i note4 57
+  i note5 55
+  i note6 52
+  i note7 50
+  i note8 48
+  i note9 55
+  i note10 59
+  i note11 60
+  i note12 59
+  i note13 55
+  i note14 52
+  i note15 48
+  b en0 1
+  b en1 1
+  b en2 1
+  b en3 1
+  b en4 1
+  b en5 1
+  b en6 1
+  b en7 1
+  b en8 1
+  b en9 1
+  b en10 1
+  b en11 1
+  b en12 1
+  b en13 1
+  b en14 1
+  b en15 1
+end
+node 2 Audio Field Synth
+  id synth
+  pos 360 1024
+  s code # Bandoneon Free Reed Synth (Field Synth)\nparam float bellows = 0.72 [0.1, 1.0];\nparam float musette = 0.35 [0.0, 1.0];\nparam float bite = 0.58 [0.0, 1.0];\nparam float cavity = 0.48 [0.1, 0.9];\n\nstate float ph1 = 0; state float ph2 = 0;\nstate float env = 0; state float lp1 = 0; state float lp2 = 0;\n\nenv = env + (gate - env) * (0.012 * gate + 0.0007 * (1.0 - gate));\nph1 = (ph1 + freq / sr) % 1.0;\nph2 = (ph2 + freq * (1.0 + musette * 0.0042) / sr) % 1.0;\n\nr1 = sin(ph1 * 6.2831853) + 0.42 * sin(ph1 * 12.5663706) + 0.22 * sin(ph1 * 18.8495559);\nr2 = sin(ph2 * 6.2831853) + 0.38 * sin(ph2 * 12.5663706);\n\ndrv = (r1 + r2 * 0.65) * env * (0.8 + bite * 1.4) * bellows;\nreed = drv / (1.0 + abs(drv * 0.55));\nlp1 = lp1 + (0.28 + cavity * 0.35) * (reed - lp1);\nlp2 = lp2 + (0.18 + cavity * 0.25) * (lp1 - lp2);\nout = clamp(lp2 * 0.42, -0.90, 0.90);\n
+end
+node 3 Utility Audio Out
+  id speakers
+  pos 760 1024
+end
+node 4 Source Shape
+  id pic
+  pos 0 162
+  c fillColor 0.24 0.30 0.36
+  f size 0.24
+end
+node 5 Utility Output
+  id out
+  pos 460 0
+end
+node 6 Compositing Comment
+  pos 0 722
+  s text Bandoneon Free Reed Synth. Bellows-driven brass free-reed bandoneon synthesizer with asymmetric slit nonlinearity, chest-cavity formant damping, and dual-reed musette detune.
+  f width 340
+  f height 120
+end
+note synth 0 notes
+aud speakers 0 synth
+cable out 0 pic

@@ -1,0 +1,75 @@
+infinite-patch 1
+# Studer B67 Tape Saturation FX
+node 1 Notes Note Sequencer
+  id notes
+  pos 0 1024
+  f rateBeats 0.5
+  i steps 16
+  i note0 48
+  i note1 51
+  i note2 55
+  i note3 58
+  i note4 60
+  i note5 58
+  i note6 55
+  i note7 51
+  i note8 48
+  i note9 55
+  i note10 58
+  i note11 63
+  i note12 58
+  i note13 55
+  i note14 51
+  i note15 48
+  b en0 1
+  b en1 1
+  b en2 1
+  b en3 1
+  b en4 1
+  b en5 1
+  b en6 1
+  b en7 1
+  b en8 1
+  b en9 1
+  b en10 1
+  b en11 1
+  b en12 1
+  b en13 1
+  b en14 1
+  b en15 1
+end
+node 2 Audio Analog
+  id synth
+  pos 360 1024
+  f cutoff 1800
+  f resonance 0.25
+end
+node 3 Audio Field Effect
+  id fx
+  pos 720 1024
+  s code # Studer B67 Tape Saturation FX (Field Effect)\nparam float drive = 0.58 [0.0, 1.0];\nparam float bias = 0.34 [0.0, 1.0];\nparam float headBump = 0.48 [0.0, 1.0];\nparam float flutter = 0.22 [0.0, 1.0];\n\nstate float lfo = 0; state float bump = 0; state float lp = 0;\nstate float dc = 0; state float prev = 0;\n\nlfo = (lfo + 1.85 / sr) % 1.0;\nbump = bump + 0.012 * (in - bump);\nlowLift = in + bump * (headBump * 0.42);\n\ngain = 1.0 + drive * 2.4;\nx = lowLift * gain + bias * 0.14;\nhyst = x / (1.0 + abs(x * 0.62)) - bias * 0.12 / (1.0 + abs(bias * 0.12));\n\ndc = dc + 0.002 * (hyst - dc);\nclean = hyst - dc;\n\nerasure = 0.68 - drive * 0.26 + sin(lfo * 6.2831853) * (0.06 * flutter);\nlp = lp + clamp(erasure, 0.15, 0.88) * (clean - lp);\nprev = lp;\nout = clamp(lp * 0.38, -0.92, 0.92);\n
+end
+node 4 Utility Audio Out
+  id speakers
+  pos 1080 1024
+end
+node 5 Source Shape
+  id pic
+  pos 0 162
+  c fillColor 0.24 0.30 0.36
+  f size 0.24
+end
+node 6 Utility Output
+  id out
+  pos 460 0
+end
+node 7 Compositing Comment
+  pos 0 722
+  s text Studer B67 Tape Saturation FX. Swiss precision 15 ips magnetic tape machine modeling head-bump low-end resonance, asymmetric hysteresis saturation, self-erasure rolloff, and capstan flutter.
+  f width 340
+  f height 120
+end
+note synth 0 notes
+aud fx 0 synth
+aud speakers 0 fx
+cable out 0 pic

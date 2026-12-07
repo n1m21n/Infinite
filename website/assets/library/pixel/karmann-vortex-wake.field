@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Karman Vortex Wake",
+    "author": "Infinite",
+    "description": "Fluid-dynamics Von Karman alternating vortex street shedding behind a cylinder with Schlieren refractive streamline contours.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Karman Vortex Wake (Field Pixel)\nparam float strouhal = 3.6 [1.5, 6.0];\nparam float curl = 0.68 [0.2, 1.2];\nparam float contours = 14.0 [6.0, 24.0];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\ncylX = -0.34;\ncylR = 0.09;\ndCyl = length(p - vec2(cylX, 0.0));\n\nwakeX = max(0.0, p.x - cylX);\nenvelope = exp(-abs(p.y) * (3.2 - 1.2 * min(1.0, wakeX * 1.1))) * smoothstep(0.0, 0.18, wakeX);\nphase = wakeX * strouhal * 3.14159 - t * 2.2;\nvortexA = sin(phase) * cos(p.y * 9.5 + sin(phase) * 0.8);\nvortexB = cos(phase * 2.0 + p.y * 6.0) * 0.35;\n\nstream = p.y * 5.0 + (vortexA + vortexB) * curl * envelope;\nbands = 0.5 + 0.5 * cos(stream * contours);\nschlieren = pow(bands, 2.2);\n\ndeepSea = vec3(0.047, 0.075, 0.110);\nslateBlue = vec3(0.153, 0.286, 0.427);\nskyFoam = vec3(0.471, 0.635, 0.800);\nivory = vec3(0.910, 0.871, 0.784);\n\nflowCol = mix(deepSea, slateBlue, 0.35 + 0.65 * envelope);\nflowCol = mix(flowCol, skyFoam, schlieren * (0.45 + 0.55 * envelope));\nflowCol = mix(flowCol, ivory, smoothstep(0.86, 0.98, schlieren) * envelope);\n\ncylMask = smoothstep(cylR - 0.006, cylR + 0.006, dCyl);\nrim = exp(-abs(dCyl - cylR) * 65.0) * 0.55;\ncol = clamp(flowCol * cylMask + vec3(0.12, 0.16, 0.22) * (1.0 - cylMask) + ivory * rim, 0.0, 1.0);\n",
+    "params": {
+      "strouhal": 3.6,
+      "curl": 0.68,
+      "contours": 14.0
+    }
+  }
+}

@@ -515,6 +515,10 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Hammond Tonewheel Drawbar Synth](https://infinitedevices.org/library/hammond-tonewheel-drawbar-synth.html): Nine-drawbar electromagnetic tonewheel additive organ with key-click percussion transient, scanner vibrato modulation, and warm triode preamp saturation. (file: https://infinitedevices.org/assets/templates/hammond-tonewheel-drawbar-synth.inf)
 - [Echoplex EP-3 Tape Loop FX](https://infinitedevices.org/library/echoplex-ep3-tape-loop-fx.html): Vintage Echoplex EP-3 FET preamp and magnetic tape-loop delay with capstan wow-and-flutter modulation, oxide saturation, and head-gap high-frequency rolloff. (file: https://infinitedevices.org/assets/templates/echoplex-ep3-tape-loop-fx.inf)
 - [Bode Harmonic Comb Bank FX](https://infinitedevices.org/library/bode-harmonic-comb-bank-fx.html): Harald Bode inspired dispersive allpass and tuned comb resonator bank with quadrature phase-shift shimmer and warm limiter feedback. (file: https://infinitedevices.org/assets/templates/bode-harmonic-comb-bank-fx.inf)
+- [Ondes Martenot Diffuseur Synth](https://infinitedevices.org/library/ondes-martenot-diffuseur-synth.html): Heterodyning vacuum-tube wave with expressive vibrato, metallic gong diffuseur resonator bank, and warm triode saturation. (file: https://infinitedevices.org/assets/templates/ondes-martenot-diffuseur-synth.inf)
+- [EMT 140 Steel Plate FX](https://infinitedevices.org/library/emt140-steel-plate-fx.html): Tensioned steel reverberation plate with dispersive allpass flexural wave scatter, mechanical damper tilt, and transformer warmth. (file: https://infinitedevices.org/assets/templates/emt140-steel-plate-fx.inf)
+- [Studer B67 Tape Saturation FX](https://infinitedevices.org/library/studer-b67-tape-saturation-fx.html): Precision 15 ips magnetic tape machine modeling head-bump resonance, asymmetric hysteresis saturation, and capstan flutter. (file: https://infinitedevices.org/assets/templates/studer-b67-tape-saturation-fx.inf)
+- [Bandoneon Free Reed Synth](https://infinitedevices.org/library/bandoneon-free-reed-synth.html): Bellows-driven brass free-reed bandoneon synthesizer with asymmetric slit nonlinearity, chest-cavity formant damping, and dual-reed musette detune. (file: https://infinitedevices.org/assets/templates/bandoneon-free-reed-synth.inf)
 
 ## Library: Community
 
@@ -944,7 +948,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 
 ## Audio-Reactive Visual Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 213 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 215 live audio-reactive WebGL visuals, each with a copy-paste iframe
 
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Iridescent Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
@@ -961,4 +965,4 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Kaleidoscope Mirror](https://infinitedevices.org/embeds/kaleidoscope-mirror.html): An eight-fold mirrored crystal. Bass spins it, highs sharpen the facets.
 - [Neon Matrix](https://infinitedevices.org/embeds/neon-matrix.html): A synthwave perspective floor under a low sun. The sun swells with the bass.
 - [Audio Waveform](https://infinitedevices.org/embeds/audio-waveform.html): A circular oscilloscope ribbon ringed by spectrum bars.
-- ... and 198 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).
+- ... and 200 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).

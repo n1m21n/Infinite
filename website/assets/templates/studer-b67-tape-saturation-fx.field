@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Studer B67 Tape Saturation FX",
+    "author": "Infinite",
+    "description": "Swiss precision 15 ips magnetic tape machine modeling head-bump low-end resonance, asymmetric hysteresis saturation, self-erasure rolloff, and capstan flutter.",
+    "domain": "effect"
+  },
+  "device": {
+    "code": "# Studer B67 Tape Saturation FX (Field Effect)\nparam float drive = 0.58 [0.0, 1.0];\nparam float bias = 0.34 [0.0, 1.0];\nparam float headBump = 0.48 [0.0, 1.0];\nparam float flutter = 0.22 [0.0, 1.0];\n\nstate float lfo = 0; state float bump = 0; state float lp = 0;\nstate float dc = 0; state float prev = 0;\n\nlfo = (lfo + 1.85 / sr) % 1.0;\nbump = bump + 0.012 * (in - bump);\nlowLift = in + bump * (headBump * 0.42);\n\ngain = 1.0 + drive * 2.4;\nx = lowLift * gain + bias * 0.14;\nhyst = x / (1.0 + abs(x * 0.62)) - bias * 0.12 / (1.0 + abs(bias * 0.12));\n\ndc = dc + 0.002 * (hyst - dc);\nclean = hyst - dc;\n\nerasure = 0.68 - drive * 0.26 + sin(lfo * 6.2831853) * (0.06 * flutter);\nlp = lp + clamp(erasure, 0.15, 0.88) * (clean - lp);\nprev = lp;\nout = clamp(lp * 0.38, -0.92, 0.92);\n",
+    "params": {
+      "drive": 0.58,
+      "bias": 0.34,
+      "headBump": 0.48,
+      "flutter": 0.22
+    }
+  }
+}

@@ -5964,6 +5964,72 @@
         "Field Effect",
         "Audio Out"
       ]
+    },
+    {
+      "id": "ondes-martenot-diffuseur-synth",
+      "name": "Ondes Martenot Diffuseur Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Heterodyning vacuum-tube wave with expressive vibrato, metallic gong diffuseur resonator bank, and warm triode saturation.",
+      "price": 0,
+      "preview": "assets/templates/ondes-martenot-diffuseur-synth.webp",
+      "file": "assets/templates/ondes-martenot-diffuseur-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "emt140-steel-plate-fx",
+      "name": "EMT 140 Steel Plate FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Tensioned steel reverberation plate with dispersive allpass flexural wave scatter, mechanical damper tilt, and transformer warmth.",
+      "price": 0,
+      "preview": "assets/templates/emt140-steel-plate-fx.webp",
+      "file": "assets/templates/emt140-steel-plate-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "studer-b67-tape-saturation-fx",
+      "name": "Studer B67 Tape Saturation FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Precision 15 ips magnetic tape machine modeling head-bump resonance, asymmetric hysteresis saturation, and capstan flutter.",
+      "price": 0,
+      "preview": "assets/templates/studer-b67-tape-saturation-fx.webp",
+      "file": "assets/templates/studer-b67-tape-saturation-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "bandoneon-free-reed-synth",
+      "name": "Bandoneon Free Reed Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Bellows-driven brass free-reed bandoneon synthesizer with asymmetric slit nonlinearity, chest-cavity formant damping, and dual-reed musette detune.",
+      "price": 0,
+      "preview": "assets/templates/bandoneon-free-reed-synth.webp",
+      "file": "assets/templates/bandoneon-free-reed-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
     }
   ],
   "count": 363

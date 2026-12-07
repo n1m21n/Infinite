@@ -1065,6 +1065,16 @@
       "slug": "turrell-ganzfeld-skyspace",
       "title": "Turrell Ganzfeld Skyspace",
       "description": "Audio-reactive architectural Ganzfeld light chamber in WebGL."
+    },
+    {
+      "slug": "cruz-diez-physichromie",
+      "title": "Cruz-Diez Physichromie",
+      "description": "Vertical charcoal louvers over angled chromatic interference bands. Bass tilts the optical parallax, mids shift the colour phase, highs glint on the fin edges."
+    },
+    {
+      "slug": "karmann-vortex-wake",
+      "title": "Karman Vortex Wake",
+      "description": "Alternating fluid vortex street shedding behind a cylinder in laminar flow. Bass drives shedding rate, mids curl the eddies, highs sharpen Schlieren contours."
     }
   ]
 }

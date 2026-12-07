@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Ondes Martenot Diffuseur Synth",
+    "author": "Infinite",
+    "description": "Maurice Martenot heterodyning vacuum-tube wave with expressive vibrato, metallic gong diffuseur resonator bank, and warm triode saturation.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Ondes Martenot Diffuseur Synth (Field Synth)\nparam float vibrato = 0.42 [0.0, 1.0];\nparam float metallic = 0.62 [0.0, 1.0];\nparam float warmth = 0.54 [0.0, 1.0];\nparam float decay = 0.58 [0.1, 0.95];\n\nstate float ph = 0; state float lfo = 0; state float env = 0;\nstate float fFreq = 220; state float a1 = 0; state float a2 = 0; state float lp = 0;\n\nfFreq = fFreq + 0.012 * (freq - fFreq);\nenv = env + (gate - env) * (0.008 * gate + 0.0005 * (1.0 - gate));\nlfo = (lfo + 5.6 / sr) % 1.0;\n\nph = (ph + fFreq * (1.0 + sin(lfo * 6.2831853) * 0.0045 * vibrato) / sr) % 1.0;\nw = ph * 6.2831853;\nexc = (sin(w) * 0.68 + sin(w * 2.005) * 0.30 + sin(w * 3.0) * 0.14) * env;\n\nc1 = 0.35 + metallic * 0.42;\ny1 = -c1 * exc + a1; a1 = exc + c1 * y1;\ny2 = c1 * y1 + a2; a2 = y1 - c1 * y2 * decay;\n\ndrv = (exc * 0.58 + y2 * (0.52 * metallic)) * (1.0 + warmth * 1.4);\nsat = drv / (1.0 + abs(drv * 0.45));\nlp = lp + 0.44 * (sat - lp);\nout = clamp(lp * 0.48, -0.90, 0.90);\n",
+    "params": {
+      "vibrato": 0.42,
+      "metallic": 0.62,
+      "warmth": 0.54,
+      "decay": 0.58
+    }
+  }
+}

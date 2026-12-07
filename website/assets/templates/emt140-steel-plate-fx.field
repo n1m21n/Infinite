@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "EMT 140 Steel Plate FX",
+    "author": "Infinite",
+    "description": "Classic 2m tensioned steel reverberation plate with dispersive allpass flexural wave scatter, mechanical damper tilt, and transformer warmth.",
+    "domain": "effect"
+  },
+  "device": {
+    "code": "# EMT 140 Steel Plate FX (Field Effect)\nparam float decay = 0.68 [0.1, 0.92];\nparam float damper = 0.44 [0.05, 0.95];\nparam float dispersion = 0.72 [0.0, 1.0];\nparam float mix = 0.58 [0.0, 1.0];\n\nstate float lfo = 0;\nstate float a1 = 0; state float a2 = 0; state float a3 = 0;\nstate float a4 = 0; state float a5 = 0; state float a6 = 0;\nstate float fb = 0; state float lp = 0;\n\nlfo = (lfo + 0.42 / sr) % 1.0;\nmod = sin(lfo * 6.2831853) * 0.08 * dispersion;\ng1 = clamp(0.42 + dispersion * 0.34 + mod, -0.84, 0.84);\ng2 = clamp(-0.38 - dispersion * 0.32 - mod, -0.84, 0.84);\n\ndrv = in + fb * decay * 0.62;\nsat = drv / (1.0 + abs(drv * 0.28));\n\ny1 = -g1 * sat + a1; a1 = sat + g1 * y1;\ny2 = -g2 * y1 + a2; a2 = y1 + g2 * y2;\ny3 = -g1 * y2 + a3; a3 = y2 + g1 * y3;\ny4 = -g2 * y3 + a4; a4 = y3 + g2 * y4;\ny5 = -g1 * y4 + a5; a5 = y4 + g1 * y5;\ny6 = -g2 * y5 + a6; a6 = y5 + g2 * y6;\n\ncut = 0.16 + (1.0 - damper) * 0.64;\nlp = lp + cut * (y6 - lp);\nfb = clamp(lp, -1.0, 1.0);\nwet = y3 * 0.38 + lp * 0.68;\nout = clamp((in * (1.0 - mix * 0.35) + wet * mix) * 0.84, -0.92, 0.92);\n",
+    "params": {
+      "decay": 0.68,
+      "damper": 0.44,
+      "dispersion": 0.72,
+      "mix": 0.58
+    }
+  }
+}

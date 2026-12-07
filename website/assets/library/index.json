@@ -20022,6 +20022,211 @@
       "file": "assets/library/pixel/turrell-ganzfeld-skyspace.field",
       "preview": "assets/library/previews/turrell-ganzfeld-skyspace.jpg",
       "bytes": 1326
+    },
+    {
+      "id": "molnar-slit-interruptions",
+      "name": "Molnar Slit Interruptions",
+      "kind": "Generator",
+      "tags": [
+        "molnar",
+        "plotter",
+        "minimal",
+        "geometric",
+        "moire",
+        "sketch"
+      ],
+      "description": "Algorithmic plotter grid of parallel strokes with stochastic gap interruptions and vermilion calibration ticks.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/molnar-slit-interruptions.js",
+      "preview": "assets/library/previews/molnar-slit-interruptions.jpg",
+      "bytes": 2393
+    },
+    {
+      "id": "sashiko-asanoha-stitch",
+      "name": "Sashiko Asanoha Stitch",
+      "kind": "Generator",
+      "tags": [
+        "sashiko",
+        "textile",
+        "lattice",
+        "indigo",
+        "craft",
+        "sketch"
+      ],
+      "description": "Japanese indigo-dyed running-stitch hemp-leaf lattice with ecru thread geometry and madder-red tension knots.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 3,
+      "file": "assets/library/sketch/sashiko-asanoha-stitch.js",
+      "preview": "assets/library/previews/sashiko-asanoha-stitch.jpg",
+      "bytes": 2932
+    },
+    {
+      "id": "fuller-geodesic-icosasphere-3d",
+      "name": "Fuller Geodesic Icosasphere",
+      "kind": "Generator",
+      "tags": [
+        "geodesic",
+        "fuller",
+        "architecture",
+        "spaceframe",
+        "3d"
+      ],
+      "description": "Triangulated geodesic space-frame sphere with machined aluminum struts, vertex hubs, and suspended brass tension ring.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/fuller-geodesic-icosasphere-3d.js",
+      "preview": "assets/library/previews/fuller-geodesic-icosasphere-3d.jpg",
+      "bytes": 3227
+    },
+    {
+      "id": "otto-tensile-canopy-3d",
+      "name": "Otto Tensile Canopy",
+      "kind": "Generator",
+      "tags": [
+        "tensile",
+        "architecture",
+        "membrane",
+        "catenary",
+        "3d"
+      ],
+      "description": "Frei Otto prestressed hyperbolic tensile membrane canopy with steel compression masts and catenary edge cables.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/otto-tensile-canopy-3d.js",
+      "preview": "assets/library/previews/otto-tensile-canopy-3d.jpg",
+      "bytes": 2515
+    },
+    {
+      "id": "ondes-martenot-diffuseur-synth",
+      "name": "Ondes Martenot Diffuseur Synth",
+      "kind": "Generator",
+      "tags": [
+        "ondes-martenot",
+        "physical",
+        "resonator",
+        "expressive",
+        "synth"
+      ],
+      "description": "Heterodyning vacuum-tube wave with expressive vibrato, metallic gong diffuseur resonator bank, and warm triode saturation.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/ondes-martenot-diffuseur-synth.inf",
+      "preview": "assets/library/previews/ondes-martenot-diffuseur-synth.jpg",
+      "bytes": 2062
+    },
+    {
+      "id": "emt140-steel-plate-fx",
+      "name": "EMT 140 Steel Plate FX",
+      "kind": "Generator",
+      "tags": [
+        "emt140",
+        "plate",
+        "reverb",
+        "dispersion",
+        "effect"
+      ],
+      "description": "Tensioned steel reverberation plate with dispersive allpass flexural wave scatter, mechanical damper tilt, and transformer warmth.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/emt140-steel-plate-fx.inf",
+      "preview": "assets/library/previews/emt140-steel-plate-fx.jpg",
+      "bytes": 2266
+    },
+    {
+      "id": "studer-b67-tape-saturation-fx",
+      "name": "Studer B67 Tape Saturation FX",
+      "kind": "Generator",
+      "tags": [
+        "studer",
+        "tape",
+        "saturation",
+        "analog",
+        "warmth",
+        "effect"
+      ],
+      "description": "Precision 15 ips magnetic tape machine modeling head-bump resonance, asymmetric hysteresis saturation, and capstan flutter.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/studer-b67-tape-saturation-fx.inf",
+      "preview": "assets/library/previews/studer-b67-tape-saturation-fx.jpg",
+      "bytes": 1997
+    },
+    {
+      "id": "cruz-diez-physichromie",
+      "name": "Cruz-Diez Physichromie",
+      "kind": "Generator",
+      "tags": [
+        "physichromie",
+        "cruz-diez",
+        "kinetic",
+        "moire",
+        "optical",
+        "pixel"
+      ],
+      "description": "Kinetic optical louver wall with rhythmic vertical charcoal fins and parallax-shifted chromatic interference bands.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/cruz-diez-physichromie.field",
+      "preview": "assets/library/previews/cruz-diez-physichromie.jpg",
+      "bytes": 1484
+    },
+    {
+      "id": "karmann-vortex-wake",
+      "name": "Karman Vortex Wake",
+      "kind": "Generator",
+      "tags": [
+        "vortex",
+        "fluid",
+        "karman",
+        "schlieren",
+        "streamlines",
+        "pixel"
+      ],
+      "description": "Alternating Von Karman vortex street shedding behind a cylinder with Schlieren refractive streamline contours.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/karmann-vortex-wake.field",
+      "preview": "assets/library/previews/karmann-vortex-wake.jpg",
+      "bytes": 1670
+    },
+    {
+      "id": "bandoneon-free-reed-synth",
+      "name": "Bandoneon Free Reed Synth",
+      "kind": "Generator",
+      "tags": [
+        "bandoneon",
+        "free-reed",
+        "bellows",
+        "physical",
+        "synth"
+      ],
+      "description": "Bellows-driven brass free-reed bandoneon synthesizer with asymmetric slit nonlinearity, chest-cavity formant damping, and dual-reed musette detune.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/bandoneon-free-reed-synth.inf",
+      "preview": "assets/library/previews/bandoneon-free-reed-synth.jpg",
+      "bytes": 1947
     }
   ],
   "count": 953

@@ -6204,6 +6204,141 @@
       "refs": [
         "Stepped Fresnel dioptric glass prism refraction and spectral caustic filaments"
       ]
+    },
+    {
+      "id": "molnar_slit_interruptions",
+      "taxonomy": "new",
+      "name": "Molnar Slit Interruptions",
+      "palette": [
+        "#F2EFE9",
+        "#1A1C22",
+        "#6A6F7A",
+        "#D94A2B"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.25,
+      "pairs": [
+        "casio_cz_phase_distortion"
+      ],
+      "refs": [
+        "Vera Molnar Interruptions & Pompidou laser-cut steel grille moire"
+      ]
+    },
+    {
+      "id": "sashiko_asanoha_stitch",
+      "taxonomy": "new",
+      "name": "Sashiko Asanoha Stitch",
+      "palette": [
+        "#141E36",
+        "#EFECE6",
+        "#C94B38",
+        "#4D648D"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [],
+      "comp": [],
+      "ban": [
+        "glitch",
+        "bloom"
+      ],
+      "motion": 0.2,
+      "pairs": [
+        "ondes_martenot_diffuseur"
+      ],
+      "refs": [
+        "Japanese Sashiko running-stitch hemp-leaf lattice on indigo cloth"
+      ]
+    },
+    {
+      "id": "fuller_geodesic_icosasphere",
+      "taxonomy": "new",
+      "name": "Fuller Geodesic Icosasphere",
+      "palette": [
+        "#181E24",
+        "#D8DEE6",
+        "#9AA6B2",
+        "#C9963B"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.35,
+      "pairs": [
+        "emt140_steel_plate"
+      ],
+      "refs": [
+        "Buckminster Fuller frequency-3 triangulated aluminum geodesic space-frame"
+      ]
+    },
+    {
+      "id": "otto_tensile_canopy",
+      "taxonomy": "new",
+      "name": "Otto Tensile Canopy",
+      "palette": [
+        "#1C222B",
+        "#F2EDE4",
+        "#C8BFB0",
+        "#4A607A"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.3,
+      "pairs": [
+        "studer_b67_tape_saturation"
+      ],
+      "refs": [
+        "Frei Otto prestressed minimal-surface hyperbolic tensile membrane canopy"
+      ]
+    },
+    {
+      "id": "karmann_vortex_wake",
+      "taxonomy": "new",
+      "name": "Karman Vortex Wake",
+      "palette": [
+        "#0C131C",
+        "#27496D",
+        "#78A2CC",
+        "#E8DEC8"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.65,
+      "pairs": [
+        "emt140_steel_plate"
+      ],
+      "refs": [
+        "Von Karman alternating vortex street shedding behind cylinder in laminar flow"
+      ]
     }
   ]
 }

@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Cruz-Diez Physichromie",
+    "author": "Infinite",
+    "description": "Carlos Cruz-Diez kinetic optical louver wall with rhythmic vertical charcoal fins and parallax-shifted chromatic interference bands.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Cruz-Diez Physichromie (Field Pixel)\nparam float louvers = 44.0 [18.0, 80.0];\nparam float shift = 0.55 [0.0, 1.0];\nparam float contrast = 0.72 [0.2, 1.0];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nxScaled = p.x * louvers;\ncell = floor(xScaled);\nlocalX = fract(xScaled);\n\nwave = sin(p.y * 5.2 + cell * 0.18 - t * 0.85) * 0.5 + 0.5;\nbandAngle = p.y * 2.4 + p.x * 1.8 + shift * 2.5 + t * 0.4;\n\nvermilion = vec3(0.88, 0.24, 0.16);\namber = vec3(0.95, 0.68, 0.20);\nemerald = vec3(0.14, 0.62, 0.44);\ncobalt = vec3(0.15, 0.34, 0.78);\n\nc1 = mix(vermilion, amber, 0.5 + 0.5 * sin(bandAngle * 2.1));\nc2 = mix(emerald, cobalt, 0.5 + 0.5 * cos(bandAngle * 1.7 + 1.1));\nchroma = mix(c1, c2, wave);\n\nfinMask = smoothstep(0.18, 0.28, localX) * smoothstep(0.82, 0.72, localX);\nfinShade = mix(vec3(0.08, 0.09, 0.11), vec3(0.28, 0.30, 0.34), localX);\nslitGlow = chroma * (0.65 + 0.35 * sin(cell * 0.42 + t));\n\nedgeGlint = exp(-abs(localX - 0.24) * 28.0) * 0.35;\ncol = clamp(mix(slitGlow, finShade, finMask * contrast) + vec3(edgeGlint), 0.0, 1.0);\n",
+    "params": {
+      "louvers": 44.0,
+      "shift": 0.55,
+      "contrast": 0.72
+    }
+  }
+}

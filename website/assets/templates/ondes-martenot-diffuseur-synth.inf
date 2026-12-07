@@ -1,0 +1,68 @@
+infinite-patch 1
+# Ondes Martenot Diffuseur Synth
+node 1 Notes Note Sequencer
+  id notes
+  pos 0 1024
+  f rateBeats 0.5
+  i steps 16
+  i note0 60
+  i note1 62
+  i note2 63
+  i note3 67
+  i note4 65
+  i note5 63
+  i note6 60
+  i note7 58
+  i note8 60
+  i note9 67
+  i note10 70
+  i note11 67
+  i note12 63
+  i note13 62
+  i note14 60
+  i note15 55
+  b en0 1
+  b en1 1
+  b en2 1
+  b en3 1
+  b en4 1
+  b en5 1
+  b en6 1
+  b en7 1
+  b en8 1
+  b en9 1
+  b en10 1
+  b en11 1
+  b en12 1
+  b en13 1
+  b en14 1
+  b en15 1
+end
+node 2 Audio Field Synth
+  id synth
+  pos 360 1024
+  s code # Ondes Martenot Diffuseur Synth (Field Synth)\nparam float vibrato = 0.42 [0.0, 1.0];\nparam float metallic = 0.62 [0.0, 1.0];\nparam float warmth = 0.54 [0.0, 1.0];\nparam float decay = 0.58 [0.1, 0.95];\n\nstate float ph = 0; state float lfo = 0; state float env = 0;\nstate float fFreq = 220; state float a1 = 0; state float a2 = 0; state float lp = 0;\n\nfFreq = fFreq + 0.012 * (freq - fFreq);\nenv = env + (gate - env) * (0.008 * gate + 0.0005 * (1.0 - gate));\nlfo = (lfo + 5.6 / sr) % 1.0;\n\nph = (ph + fFreq * (1.0 + sin(lfo * 6.2831853) * 0.0045 * vibrato) / sr) % 1.0;\nw = ph * 6.2831853;\nexc = (sin(w) * 0.68 + sin(w * 2.005) * 0.30 + sin(w * 3.0) * 0.14) * env;\n\nc1 = 0.35 + metallic * 0.42;\ny1 = -c1 * exc + a1; a1 = exc + c1 * y1;\ny2 = c1 * y1 + a2; a2 = y1 - c1 * y2 * decay;\n\ndrv = (exc * 0.58 + y2 * (0.52 * metallic)) * (1.0 + warmth * 1.4);\nsat = drv / (1.0 + abs(drv * 0.45));\nlp = lp + 0.44 * (sat - lp);\nout = clamp(lp * 0.48, -0.90, 0.90);\n
+end
+node 3 Utility Audio Out
+  id speakers
+  pos 760 1024
+end
+node 4 Source Shape
+  id pic
+  pos 0 162
+  c fillColor 0.24 0.30 0.36
+  f size 0.24
+end
+node 5 Utility Output
+  id out
+  pos 460 0
+end
+node 6 Compositing Comment
+  pos 0 722
+  s text Ondes Martenot Diffuseur Synth. Maurice Martenot heterodyning vacuum-tube wave with expressive vibrato, metallic gong diffuseur resonator bank, and warm triode saturation.
+  f width 340
+  f height 120
+end
+note synth 0 notes
+aud speakers 0 synth
+cable out 0 pic
