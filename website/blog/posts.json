@@ -1,5 +1,14 @@
 [
  {
+  "slug": "band-limited-wavetable-synthesis-mipmaps-phase-warping-dsp",
+  "title": "Band-limited wavetable synthesis: spectral mipmaps and phase warping",
+  "description": "How Infinite's Wavetable node builds 10-mip spectral wavetables and tracks local phase-warp derivatives and BLEP breakpoints for aliasing-free synthesis.",
+  "date": "2026-12-07",
+  "updated": "2026-12-07",
+  "category": "product",
+  "url": "https://infinitedevices.org/blog/band-limited-wavetable-synthesis-mipmaps-phase-warping-dsp.html"
+ },
+ {
   "slug": "dub-delay-and-tape-echo-effect-in-infinite",
   "title": "Build a dub delay and tape echo effect in Infinite",
   "description": "Learn how to patch a warm dub delay and tape echo effect in Infinite using Analog, Delay with tape mode, Audio Filter, Reverb, and LFO modulation.",
