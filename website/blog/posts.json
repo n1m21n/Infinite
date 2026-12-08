@@ -1,5 +1,14 @@
 [
  {
+  "slug": "adaa-waveshaping-and-multi-stage-saturation-dsp",
+  "title": "Antiderivative antialiasing and multi-stage saturation in C++",
+  "description": "How Saturator in Infinite pairs closed-form ADAA waveshaping with 8x minimum-phase oversampling, Linkwitz-Riley 3-band crossovers, and feedback.",
+  "date": "2026-12-08",
+  "updated": "2026-12-08",
+  "category": "product",
+  "url": "https://infinitedevices.org/blog/adaa-waveshaping-and-multi-stage-saturation-dsp.html"
+ },
+ {
   "slug": "animate-3d-shapes-to-music-in-infinite",
   "title": "Animate 3D shapes to music in Infinite",
   "description": "Learn how to animate 3D shapes to live music in Infinite using Geometry, Audio Displacement, Light, Render 3D, and Bloom with zero coding.",
