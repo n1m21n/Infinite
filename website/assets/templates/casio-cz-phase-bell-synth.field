@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Casio CZ Phase Bell Synth",
+    "author": "Infinite",
+    "description": "Dual-line phase-distortion synthesizer with resonant harmonic windowing, metallic partial clang, and velocity-tracked timbre decay.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Casio CZ Phase Bell Synth (Field Synth)\nparam float dcw = 0.68 [0.1, 1.0];\nparam float clang = 0.45 [0.0, 1.0];\nparam float detune = 0.28 [0.0, 1.0];\nparam float decay = 0.42 [0.1, 0.9];\n\nstate float ph1 = 0; state float ph2 = 0;\nstate float env = 0; state float lp = 0;\n\nenv = env + (gate - env) * (0.025 * gate + (0.0003 + (1.0 - decay) * 0.0009) * (1.0 - gate));\nph1 = (ph1 + freq / sr) % 1.0;\nph2 = (ph2 + freq * (1.0 + detune * 0.0045) / sr) % 1.0;\n\nidx = 0.15 + dcw * env * env * 0.85;\npd1 = ph1 - idx * 0.1591549 * sin(ph1 * 6.2831853);\npd2 = ph2 - idx * 0.1114084 * sin(ph2 * 6.2831853);\n\ncar = (sin(pd1 * 6.2831853) + clang * 0.45 * sin(ph1 * 19.7292019)) * 0.62 + (sin(pd2 * 6.2831853) + clang * 0.30 * sin(ph2 * 12.5663706)) * 0.48;\nlp = lp + (0.35 + env * 0.45) * (car * env * 0.72 - lp);\nout = clamp(lp / (1.0 + abs(lp * 0.25)) * 0.58, -0.90, 0.90);\n",
+    "params": {
+      "dcw": 0.68,
+      "clang": 0.45,
+      "detune": 0.28,
+      "decay": 0.42
+    }
+  }
+}

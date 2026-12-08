@@ -519,6 +519,10 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [EMT 140 Steel Plate FX](https://infinitedevices.org/library/emt140-steel-plate-fx.html): Tensioned steel reverberation plate with dispersive allpass flexural wave scatter, mechanical damper tilt, and transformer warmth. (file: https://infinitedevices.org/assets/templates/emt140-steel-plate-fx.inf)
 - [Studer B67 Tape Saturation FX](https://infinitedevices.org/library/studer-b67-tape-saturation-fx.html): Precision 15 ips magnetic tape machine modeling head-bump resonance, asymmetric hysteresis saturation, and capstan flutter. (file: https://infinitedevices.org/assets/templates/studer-b67-tape-saturation-fx.inf)
 - [Bandoneon Free Reed Synth](https://infinitedevices.org/library/bandoneon-free-reed-synth.html): Bellows-driven brass free-reed bandoneon synthesizer with asymmetric slit nonlinearity, chest-cavity formant damping, and dual-reed musette detune. (file: https://infinitedevices.org/assets/templates/bandoneon-free-reed-synth.inf)
+- [Casio CZ Phase Bell Synth](https://infinitedevices.org/library/casio-cz-phase-bell-synth.html): Dual-line phase-distortion synthesizer with resonant harmonic windowing, metallic partial clang, and velocity-tracked timbre decay. (file: https://infinitedevices.org/assets/templates/casio-cz-phase-bell-synth.inf)
+- [Kalimba Lamella Tine Synth](https://infinitedevices.org/library/kalimba-lamella-tine-synth.html): Struck spring-steel lamella tine physical model combining inharmonic bending modes, thumb-pluck transient, and hollow gourd body resonance. (file: https://infinitedevices.org/assets/templates/kalimba-lamella-tine-synth.inf)
+- [Solina Triple Chorus FX](https://infinitedevices.org/library/solina-triple-chorus-fx.html): Three-phase BBD ensemble chorus driven by dual slow-and-fast LFOs at 120-degree phase offsets with warm analog string-machine sheen. (file: https://infinitedevices.org/assets/templates/solina-triple-chorus-fx.inf)
+- [Leslie Rotary Horn FX](https://infinitedevices.org/library/leslie-rotary-horn-fx.html): Dual-band rotating horn and drum speaker cabinet with Doppler allpass phase sweep, amplitude horn modulation, and warm tube preamp drive. (file: https://infinitedevices.org/assets/templates/leslie-rotary-horn-fx.inf)
 
 ## Library: Community
 
@@ -855,6 +859,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Turrell Ganzfeld Skyspace](https://infinitedevices.org/library/turrell-ganzfeld-skyspace.html): James Turrell Aten Reign architectural oculus light chamber with concentric Ganzfeld perceptual colour drift and luminous diffraction edges. (file: https://infinitedevices.org/assets/library/pixel/turrell-ganzfeld-skyspace.field)
 - [Cruz-Diez Physichromie](https://infinitedevices.org/library/cruz-diez-physichromie.html): Kinetic optical louver wall with rhythmic vertical charcoal fins and parallax-shifted chromatic interference bands. (file: https://infinitedevices.org/assets/library/pixel/cruz-diez-physichromie.field)
 - [Karman Vortex Wake](https://infinitedevices.org/library/karmann-vortex-wake.html): Alternating Von Karman vortex street shedding behind a cylinder with Schlieren refractive streamline contours. (file: https://infinitedevices.org/assets/library/pixel/karmann-vortex-wake.field)
+- [Thin-Film Soap Drainage](https://infinitedevices.org/library/thin-film-soap-drainage.html): Surfactant soap film drainage domains bordered by razor-sharp Newton thin-film optical interference fringes. (file: https://infinitedevices.org/assets/library/pixel/thin-film-soap-drainage.field)
+- [Birefringent Photoelastic Arc](https://infinitedevices.org/library/birefringent-photoelastic-arc.html): Polarized photoelastic stress-optic isochromatic fringes and dark isoclinic brushes across twin loaded structural arches. (file: https://infinitedevices.org/assets/library/pixel/birefringent-photoelastic-arc.field)
 
 ## Library: Sketch
 
@@ -1054,6 +1060,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Max Bill Quinze Variations](https://infinitedevices.org/library/max-bill-quinze-variations.html): Max Bill Swiss Concrete Art mathematical polygon progression rotating nested geometric chromatic planes with construction hairlines on warm rag paper. (file: https://infinitedevices.org/assets/library/sketch/max-bill-quinze-variations.js)
 - [Molnar Slit Interruptions](https://infinitedevices.org/library/molnar-slit-interruptions.html): Algorithmic plotter grid of parallel strokes with stochastic gap interruptions and vermilion calibration ticks. (file: https://infinitedevices.org/assets/library/sketch/molnar-slit-interruptions.js)
 - [Sashiko Asanoha Stitch](https://infinitedevices.org/library/sashiko-asanoha-stitch.html): Japanese indigo-dyed running-stitch hemp-leaf lattice with ecru thread geometry and madder-red tension knots. (file: https://infinitedevices.org/assets/library/sketch/sashiko-asanoha-stitch.js)
+- [Hakone Yosegi Marquetry](https://infinitedevices.org/library/yosegi-hakone-marquetry.html): Diagonal Hakone Yosegi-zaiku wood marquetry bands combining asa-no-ha stars, nested diamonds, and woven cedar-hinoki blocks. (file: https://infinitedevices.org/assets/library/sketch/yosegi-hakone-marquetry.js)
+- [Solari Split-Flap Matrix](https://infinitedevices.org/library/solari-splitflap-matrix.html): Mechanical split-flap departure board grid with hinged matte-slate tiles, geometric glyphs, and burnt-orange status flaps. (file: https://infinitedevices.org/assets/library/sketch/solari-splitflap-matrix.js)
 
 ## Library: Sketch 3D
 
@@ -1245,6 +1253,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Candela Hypar Groin 3D](https://infinitedevices.org/library/candela-hypar-groin-3d.html): Felix Candela Los Manantiales thin-shell hyperbolic paraboloid concrete groin vault with radial folded cantilevers and deep-cobalt clerestory fins. (file: https://infinitedevices.org/assets/library/sketch/candela-hypar-groin-3d.js)
 - [Fuller Geodesic Icosasphere](https://infinitedevices.org/library/fuller-geodesic-icosasphere-3d.html): Triangulated geodesic space-frame sphere with machined aluminum struts, vertex hubs, and suspended brass tension ring. (file: https://infinitedevices.org/assets/library/sketch/fuller-geodesic-icosasphere-3d.js)
 - [Otto Tensile Canopy](https://infinitedevices.org/library/otto-tensile-canopy-3d.html): Frei Otto prestressed hyperbolic tensile membrane canopy with steel compression masts and catenary edge cables. (file: https://infinitedevices.org/assets/library/sketch/otto-tensile-canopy-3d.js)
+- [Ando Formwork Coffers](https://infinitedevices.org/library/ando-formwork-coffers-3d.html): Monumental fair-faced concrete formwork wall with recessed tie-rod grid, cantilevered roof baffles, and a grazing light slit. (file: https://infinitedevices.org/assets/library/sketch/ando-formwork-coffers-3d.js)
+- [Kengo Chidori Lattice](https://infinitedevices.org/library/kengo-chidori-lattice-3d.html): Interlocking cypress Chidori timber joinery lattice with brass dowel pins cantilevered above a charred cedar plinth. (file: https://infinitedevices.org/assets/library/sketch/kengo-chidori-lattice-3d.js)
 
 ## Library: Synths
 
@@ -1434,6 +1444,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Hammond Tonewheel Drawbar Synth](https://infinitedevices.org/library/hammond-tonewheel-drawbar-synth.html): Nine-drawbar electromagnetic tonewheel additive organ with key-click percussion transient, scanner vibrato modulation, and warm triode preamp saturation. (file: https://infinitedevices.org/assets/templates/hammond-tonewheel-drawbar-synth.inf)
 - [Ondes Martenot Diffuseur Synth](https://infinitedevices.org/library/ondes-martenot-diffuseur-synth.html): Heterodyning vacuum-tube wave with expressive vibrato, metallic gong diffuseur resonator bank, and warm triode saturation. (file: https://infinitedevices.org/assets/templates/ondes-martenot-diffuseur-synth.inf)
 - [Bandoneon Free Reed Synth](https://infinitedevices.org/library/bandoneon-free-reed-synth.html): Bellows-driven brass free-reed bandoneon synthesizer with asymmetric slit nonlinearity, chest-cavity formant damping, and dual-reed musette detune. (file: https://infinitedevices.org/assets/templates/bandoneon-free-reed-synth.inf)
+- [Casio CZ Phase Bell Synth](https://infinitedevices.org/library/casio-cz-phase-bell-synth.html): Dual-line phase-distortion synthesizer with resonant harmonic windowing, metallic partial clang, and velocity-tracked timbre decay. (file: https://infinitedevices.org/assets/templates/casio-cz-phase-bell-synth.inf)
+- [Kalimba Lamella Tine Synth](https://infinitedevices.org/library/kalimba-lamella-tine-synth.html): Struck spring-steel lamella tine physical model combining inharmonic bending modes, thumb-pluck transient, and hollow gourd body resonance. (file: https://infinitedevices.org/assets/templates/kalimba-lamella-tine-synth.inf)
 
 ## Library: Audio Effects
 
@@ -1626,6 +1638,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Bode Harmonic Comb Bank FX](https://infinitedevices.org/library/bode-harmonic-comb-bank-fx.html): Harald Bode inspired dispersive allpass and tuned comb resonator bank with quadrature phase-shift shimmer and warm limiter feedback. (file: https://infinitedevices.org/assets/templates/bode-harmonic-comb-bank-fx.inf)
 - [EMT 140 Steel Plate FX](https://infinitedevices.org/library/emt140-steel-plate-fx.html): Tensioned steel reverberation plate with dispersive allpass flexural wave scatter, mechanical damper tilt, and transformer warmth. (file: https://infinitedevices.org/assets/templates/emt140-steel-plate-fx.inf)
 - [Studer B67 Tape Saturation FX](https://infinitedevices.org/library/studer-b67-tape-saturation-fx.html): Precision 15 ips magnetic tape machine modeling head-bump resonance, asymmetric hysteresis saturation, and capstan flutter. (file: https://infinitedevices.org/assets/templates/studer-b67-tape-saturation-fx.inf)
+- [Solina Triple Chorus FX](https://infinitedevices.org/library/solina-triple-chorus-fx.html): Three-phase BBD ensemble chorus driven by dual slow-and-fast LFOs at 120-degree phase offsets with warm analog string-machine sheen. (file: https://infinitedevices.org/assets/templates/solina-triple-chorus-fx.inf)
+- [Leslie Rotary Horn FX](https://infinitedevices.org/library/leslie-rotary-horn-fx.html): Dual-band rotating horn and drum speaker cabinet with Doppler allpass phase sweep, amplitude horn modulation, and warm tube preamp drive. (file: https://infinitedevices.org/assets/templates/leslie-rotary-horn-fx.inf)
 
 ## Library: 3D
 
@@ -2017,7 +2031,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 
 ## Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 215 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 217 live audio-reactive WebGL visuals, each with a copy-paste iframe
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Iridescent Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
 - [Hyperspace Tunnel](https://infinitedevices.org/embeds/hyperspace-tunnel.html): Radial stars and light streaks. The warp speeds up on the beat.
@@ -2233,3 +2247,5 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Turrell Ganzfeld Skyspace](https://infinitedevices.org/embeds/turrell-ganzfeld-skyspace.html): Audio-reactive architectural Ganzfeld light chamber in WebGL.
 - [Cruz-Diez Physichromie](https://infinitedevices.org/embeds/cruz-diez-physichromie.html): Vertical charcoal louvers over angled chromatic interference bands. Bass tilts the optical parallax, mids shift the colour phase, highs glint on the fin edges.
 - [Karman Vortex Wake](https://infinitedevices.org/embeds/karmann-vortex-wake.html): Alternating fluid vortex street shedding behind a cylinder in laminar flow. Bass drives shedding rate, mids curl the eddies, highs sharpen Schlieren contours.
+- [Thin-Film Soap Drainage](https://infinitedevices.org/embeds/thin-film-soap-drainage.html): Surfactant soap film drainage domains bordered by razor-sharp Newton interference fringes. Bass shears the membrane, mids shift dispersion, highs brighten the rims.
+- [Birefringent Photoelastic Arc](https://infinitedevices.org/embeds/birefringent-photoelastic-arc.html): Polarized photoelastic stress-optic interference fringes across twin loaded structural arches. Bass modulates mechanical stress, mids rotate the analyzer.

@@ -1,0 +1,68 @@
+infinite-patch 1
+# Kalimba Lamella Tine Synth
+node 1 Notes Note Sequencer
+  id notes
+  pos 0 1024
+  f rateBeats 0.5
+  i steps 16
+  i note0 57
+  i note1 60
+  i note2 64
+  i note3 69
+  i note4 72
+  i note5 69
+  i note6 64
+  i note7 60
+  i note8 57
+  i note9 62
+  i note10 67
+  i note11 71
+  i note12 74
+  i note13 71
+  i note14 67
+  i note15 62
+  b en0 1
+  b en1 1
+  b en2 1
+  b en3 1
+  b en4 1
+  b en5 1
+  b en6 1
+  b en7 1
+  b en8 1
+  b en9 1
+  b en10 1
+  b en11 1
+  b en12 1
+  b en13 1
+  b en14 1
+  b en15 1
+end
+node 2 Audio Field Synth
+  id synth
+  pos 360 1024
+  s code # Kalimba Lamella Tine Synth (Field Synth)\nparam float pluck = 0.65 [0.1, 1.0];\nparam float tine = 0.52 [0.0, 1.0];\nparam float gourd = 0.58 [0.1, 0.9];\nparam float decay = 0.48 [0.1, 0.9];\n\nstate float ph1 = 0; state float ph2 = 0; state float ph3 = 0;\nstate float env = 0; state float penv = 0;\nstate float bp1 = 0; state float bp2 = 0;\n\nenv = env + (gate - env) * (0.045 * gate + (0.00025 + (1.0 - decay) * 0.0008) * (1.0 - gate));\npenv = penv + (gate - penv) * (0.09 * gate + 0.0045 * (1.0 - gate));\n\nph1 = (ph1 + freq / sr) % 1.0;\nph2 = (ph2 + freq * 2.756 / sr) % 1.0;\nph3 = (ph3 + freq * 5.404 / sr) % 1.0;\n\nf0 = sin(ph1 * 6.2831853);\nm1 = sin(ph2 * 6.2831853) * penv * (0.28 + tine * 0.42);\nm2 = sin(ph3 * 6.2831853) * penv * penv * tine * 0.24;\n\nlam = (f0 + m1 + m2) * env * (0.65 + pluck * 0.45);\nbody_cut = 0.08 + gourd * 0.22;\nbp1 = bp1 + body_cut * (lam - bp1);\nbp2 = bp2 + (body_cut * 0.45) * (bp1 - bp2);\nres = lam * 0.62 + (bp1 - bp2) * (0.65 + gourd * 0.75);\nout = clamp(res / (1.0 + abs(res * 0.30)) * 0.68, -0.90, 0.90);\n
+end
+node 3 Utility Audio Out
+  id speakers
+  pos 760 1024
+end
+node 4 Source Shape
+  id pic
+  pos 0 162
+  c fillColor 0.24 0.30 0.36
+  f size 0.24
+end
+node 5 Utility Output
+  id out
+  pos 460 0
+end
+node 6 Compositing Comment
+  pos 0 722
+  s text Kalimba Lamella Tine Synth. Struck spring-steel lamella tine physical model combining inharmonic bending modes, thumb-pluck transient, and hollow gourd body resonance.
+  f width 340
+  f height 120
+end
+note synth 0 notes
+aud speakers 0 synth
+cable out 0 pic

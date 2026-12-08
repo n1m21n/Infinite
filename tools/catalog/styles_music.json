@@ -10800,6 +10800,264 @@
       "groove": 0.55,
       "fill": 0.2,
       "gain": -6.0
+    },
+    {
+      "id": "casio_cz_phase_bell",
+      "family": "experimental",
+      "bpm": [
+        104,
+        122
+      ],
+      "swing": 0.04,
+      "scale": [
+        0,
+        9
+      ],
+      "drums": {
+        "kick": "",
+        "snare": "",
+        "chat": "",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0...4...5...7...",
+      "fx": [
+        "Field Effect"
+      ],
+      "synth": [
+        "Field Synth"
+      ],
+      "ban": [
+        "Bitcrush"
+      ],
+      "glitch": 0.0,
+      "mod": 0.5,
+      "refs": [
+        "Casio CZ-101 dual-line phase distortion resonant harmonic bell"
+      ],
+      "sidechain": false,
+      "chords": {
+        "size": [
+          3,
+          4
+        ],
+        "beats": 2.0,
+        "strum": 18,
+        "human": 6
+      },
+      "notefx": [
+        "Humanizer"
+      ],
+      "motif": {
+        "synth": [
+          "Field Synth"
+        ],
+        "density": 0.6,
+        "octave": 4,
+        "gate": 65,
+        "gain": -5.0,
+        "rate": 0.5,
+        "range": 14
+      },
+      "groove": 0.5,
+      "fill": 0.25,
+      "gain": -6.0
+    },
+    {
+      "id": "kalimba_lamella_tine",
+      "family": "ambient",
+      "bpm": [
+        94,
+        114
+      ],
+      "swing": 0.08,
+      "scale": [
+        9,
+        10
+      ],
+      "drums": {
+        "kick": "",
+        "snare": "",
+        "chat": "",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0..2.4..0..5.4..",
+      "fx": [
+        "Field Effect"
+      ],
+      "synth": [
+        "Field Synth"
+      ],
+      "ban": [
+        "Bitcrush"
+      ],
+      "glitch": 0.0,
+      "mod": 0.4,
+      "refs": [
+        "Mbira and kalimba spring-steel lamella tine with hollow gourd body resonance"
+      ],
+      "sidechain": false,
+      "chords": {
+        "size": [
+          3
+        ],
+        "beats": 2.0,
+        "strum": 22,
+        "human": 9
+      },
+      "notefx": [
+        "Humanizer"
+      ],
+      "motif": {
+        "synth": [
+          "Field Synth"
+        ],
+        "density": 0.65,
+        "octave": 4,
+        "gate": 55,
+        "gain": -5.0,
+        "rate": 0.25,
+        "range": 12
+      },
+      "groove": 0.6,
+      "fill": 0.2,
+      "gain": -6.0
+    },
+    {
+      "id": "solina_triple_chorus",
+      "family": "ambient",
+      "bpm": [
+        86,
+        108
+      ],
+      "swing": 0.05,
+      "scale": [
+        0,
+        4
+      ],
+      "drums": {
+        "kick": "",
+        "snare": "",
+        "chat": "",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0...0...3...5...",
+      "fx": [
+        "Field Effect"
+      ],
+      "synth": [
+        "Analog"
+      ],
+      "ban": [
+        "Bitcrush"
+      ],
+      "glitch": 0.0,
+      "mod": 0.55,
+      "refs": [
+        "ARP Solina 3-phase BBD ensemble chorus with 120-degree LFO modulation"
+      ],
+      "sidechain": false,
+      "chords": {
+        "size": [
+          4
+        ],
+        "beats": 4.0,
+        "strum": 14,
+        "human": 6
+      },
+      "notefx": [
+        "Humanizer"
+      ],
+      "motif": {
+        "synth": [
+          "Analog"
+        ],
+        "density": 0.5,
+        "octave": 3,
+        "gate": 75,
+        "gain": -6.0,
+        "rate": 0.5,
+        "range": 12
+      },
+      "groove": 0.5,
+      "fill": 0.15,
+      "gain": -6.0
+    },
+    {
+      "id": "leslie_rotary_horn",
+      "family": "experimental",
+      "bpm": [
+        96,
+        118
+      ],
+      "swing": 0.07,
+      "scale": [
+        4,
+        7
+      ],
+      "drums": {
+        "kick": "",
+        "snare": "",
+        "chat": "",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0.0.3.5.0.0.4.3.",
+      "fx": [
+        "Field Effect"
+      ],
+      "synth": [
+        "Analog"
+      ],
+      "ban": [
+        "Bitcrush"
+      ],
+      "glitch": 0.0,
+      "mod": 0.6,
+      "refs": [
+        "Leslie 122 dual-band rotating horn and woofer cabinet with Doppler phase sweep"
+      ],
+      "sidechain": false,
+      "chords": {
+        "size": [
+          3,
+          4
+        ],
+        "beats": 2.0,
+        "strum": 12,
+        "human": 7
+      },
+      "notefx": [
+        "Humanizer"
+      ],
+      "motif": {
+        "synth": [
+          "Analog"
+        ],
+        "density": 0.55,
+        "octave": 3,
+        "gate": 65,
+        "gain": -6.0,
+        "rate": 0.5,
+        "range": 12
+      },
+      "groove": 0.55,
+      "fill": 0.2,
+      "gain": -6.0
     }
   ]
 }

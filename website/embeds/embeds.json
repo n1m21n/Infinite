@@ -1075,6 +1075,16 @@
       "slug": "karmann-vortex-wake",
       "title": "Karman Vortex Wake",
       "description": "Alternating fluid vortex street shedding behind a cylinder in laminar flow. Bass drives shedding rate, mids curl the eddies, highs sharpen Schlieren contours."
+    },
+    {
+      "slug": "thin-film-soap-drainage",
+      "title": "Thin-Film Soap Drainage",
+      "description": "Surfactant soap film drainage domains bordered by razor-sharp Newton interference fringes. Bass shears the membrane, mids shift dispersion, highs brighten the rims."
+    },
+    {
+      "slug": "birefringent-photoelastic-arc",
+      "title": "Birefringent Photoelastic Arc",
+      "description": "Polarized photoelastic stress-optic interference fringes across twin loaded structural arches. Bass modulates mechanical stress, mids rotate the analyzer."
     }
   ]
 }

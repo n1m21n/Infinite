@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Birefringent Photoelastic Arc",
+    "author": "Infinite",
+    "description": "Polarized photoelastic stress-optic isochromatic fringes and dark isoclinic brushes across twin loaded structural arches.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Birefringent Photoelastic Arc (Field Pixel)\nparam float stress = 18.0 [6.0, 36.0];\nparam float analyzer = 0.45 [0.0, 3.14159];\nparam float arch = 0.32 [0.15, 0.48];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nf1 = vec2(-arch, -0.14);\nf2 = vec2(arch, -0.14);\nf3 = vec2(0.0, arch * 0.85);\n\nd1 = length(p - f1) + 0.035;\nd2 = length(p - f2) + 0.035;\nd3 = length(p - f3) + 0.045;\n\nsig = (0.14 / d1 + 0.14 / d2 + 0.11 / d3) * (1.0 + 0.14 * sin(t * 0.7));\na1 = atan2(p.y - f1.y, p.x - f1.x);\na2 = atan2(p.y - f2.y, p.x - f2.x);\nisoclinic = pow(sin(2.0 * (a1 - a2) + analyzer + t * 0.25), 2.0);\n\nfringe = 0.5 + 0.5 * cos(sig * stress + vec3(0.0, 2.09439, 4.18879));\nringMask = smoothstep(0.46, 0.42, abs(length(p) - 0.04));\narchMask = smoothstep(0.49, 0.45, length(p * vec2(0.95, 1.08)));\nbg = vec3(0.055, 0.062, 0.082);\n\noptic = fringe * (0.35 + 0.65 * (1.0 - isoclinic * 0.75)) * (0.75 + 0.25 * sin(sig * stress * 0.5));\ncol = clamp(mix(bg, optic, archMask * (0.85 + 0.15 * ringMask)), 0.0, 1.0);\n",
+    "params": {
+      "stress": 18.0,
+      "analyzer": 0.45,
+      "arch": 0.32
+    }
+  }
+}

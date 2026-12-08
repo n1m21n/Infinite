@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Thin-Film Soap Drainage",
+    "author": "Infinite",
+    "description": "Surfactant soap film drainage domains bordered by razor-sharp Newton thin-film optical interference fringes.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Thin-Film Soap Drainage (Field Pixel)\nparam float scale = 3.2 [1.2, 7.0];\nparam float dispersion = 14.0 [4.0, 28.0];\nparam float drainage = 0.52 [0.1, 0.9];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5) * scale;\nq = p + 0.38 * vec2(sin(p.y * 1.9 + t * 0.45), cos(p.x * 1.7 - t * 0.38));\nr = q + 0.24 * vec2(cos(q.y * 3.1 - t * 0.6), sin(q.x * 2.9 + t * 0.52));\n\nh1 = sin(r.x * 2.3 + cos(r.y * 2.1 + t * 0.3));\nh2 = cos(r.y * 2.7 - sin(r.x * 2.4 - t * 0.35));\ndistEdge = abs(h1 + h2 * 0.65);\n\nthick = smoothstep(0.0, 0.95, distEdge) * drainage + 0.08 * (0.5 + 0.5 * sin(length(r) * 3.4 - t * 0.4));\nrim = exp(-distEdge * 5.2);\nphase = thick * dispersion + rim * 4.2;\n\nnewton = 0.5 + 0.5 * cos(phase + vec3(0.0, 2.09439, 4.18879));\ndarkFilm = vec3(0.16, 0.18, 0.22) + vec3(0.06, 0.07, 0.09) * smoothstep(0.15, 0.75, distEdge);\nbright = mix(0.28, 1.0, clamp(rim * 1.25 + (1.0 - smoothstep(0.0, 0.45, distEdge)) * 0.45, 0.0, 1.0));\ncol = clamp(mix(darkFilm, newton * 1.08, bright), 0.0, 1.0);\n",
+    "params": {
+      "scale": 3.2,
+      "dispersion": 14.0,
+      "drainage": 0.52
+    }
+  }
+}

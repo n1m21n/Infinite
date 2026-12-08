@@ -6030,6 +6030,72 @@
         "Field Synth",
         "Audio Out"
       ]
+    },
+    {
+      "id": "casio-cz-phase-bell-synth",
+      "name": "Casio CZ Phase Bell Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Dual-line phase-distortion synthesizer with resonant harmonic windowing, metallic partial clang, and velocity-tracked timbre decay.",
+      "price": 0,
+      "preview": "assets/templates/casio-cz-phase-bell-synth.webp",
+      "file": "assets/templates/casio-cz-phase-bell-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "kalimba-lamella-tine-synth",
+      "name": "Kalimba Lamella Tine Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Struck spring-steel lamella tine physical model combining inharmonic bending modes, thumb-pluck transient, and hollow gourd body resonance.",
+      "price": 0,
+      "preview": "assets/templates/kalimba-lamella-tine-synth.webp",
+      "file": "assets/templates/kalimba-lamella-tine-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "solina-triple-chorus-fx",
+      "name": "Solina Triple Chorus FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Three-phase BBD ensemble chorus driven by dual slow-and-fast LFOs at 120-degree phase offsets with warm analog string-machine sheen.",
+      "price": 0,
+      "preview": "assets/templates/solina-triple-chorus-fx.webp",
+      "file": "assets/templates/solina-triple-chorus-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "leslie-rotary-horn-fx",
+      "name": "Leslie Rotary Horn FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Dual-band rotating horn and drum speaker cabinet with Doppler allpass phase sweep, amplitude horn modulation, and warm tube preamp drive.",
+      "price": 0,
+      "preview": "assets/templates/leslie-rotary-horn-fx.webp",
+      "file": "assets/templates/leslie-rotary-horn-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
     }
   ],
   "count": 363

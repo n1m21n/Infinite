@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Kalimba Lamella Tine Synth",
+    "author": "Infinite",
+    "description": "Struck spring-steel lamella tine physical model combining inharmonic bending modes, thumb-pluck transient, and hollow gourd body resonance.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Kalimba Lamella Tine Synth (Field Synth)\nparam float pluck = 0.65 [0.1, 1.0];\nparam float tine = 0.52 [0.0, 1.0];\nparam float gourd = 0.58 [0.1, 0.9];\nparam float decay = 0.48 [0.1, 0.9];\n\nstate float ph1 = 0; state float ph2 = 0; state float ph3 = 0;\nstate float env = 0; state float penv = 0;\nstate float bp1 = 0; state float bp2 = 0;\n\nenv = env + (gate - env) * (0.045 * gate + (0.00025 + (1.0 - decay) * 0.0008) * (1.0 - gate));\npenv = penv + (gate - penv) * (0.09 * gate + 0.0045 * (1.0 - gate));\n\nph1 = (ph1 + freq / sr) % 1.0;\nph2 = (ph2 + freq * 2.756 / sr) % 1.0;\nph3 = (ph3 + freq * 5.404 / sr) % 1.0;\n\nf0 = sin(ph1 * 6.2831853);\nm1 = sin(ph2 * 6.2831853) * penv * (0.28 + tine * 0.42);\nm2 = sin(ph3 * 6.2831853) * penv * penv * tine * 0.24;\n\nlam = (f0 + m1 + m2) * env * (0.65 + pluck * 0.45);\nbody_cut = 0.08 + gourd * 0.22;\nbp1 = bp1 + body_cut * (lam - bp1);\nbp2 = bp2 + (body_cut * 0.45) * (bp1 - bp2);\nres = lam * 0.62 + (bp1 - bp2) * (0.65 + gourd * 0.75);\nout = clamp(res / (1.0 + abs(res * 0.30)) * 0.68, -0.90, 0.90);\n",
+    "params": {
+      "pluck": 0.65,
+      "tine": 0.52,
+      "gourd": 0.58,
+      "decay": 0.48
+    }
+  }
+}

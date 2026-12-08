@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Leslie Rotary Horn FX",
+    "author": "Infinite",
+    "description": "Dual-band rotating horn and drum speaker cabinet with Doppler allpass phase sweep, amplitude horn modulation, and warm tube preamp drive.",
+    "domain": "effect"
+  },
+  "device": {
+    "code": "# Leslie Rotary Horn FX (Field Effect)\nparam float speed = 0.54 [0.1, 1.0];\nparam float doppler = 0.66 [0.0, 1.0];\nparam float drive = 0.42 [0.0, 1.0];\nparam float mix = 0.68 [0.0, 1.0];\n\nstate float ph_h = 0; state float ph_d = 0;\nstate float xover = 0;\nstate float h1 = 0; state float h2 = 0;\nstate float d1 = 0; state float d2 = 0;\n\nph_h = (ph_h + (0.8 + speed * 5.8) / sr) % 1.0;\nph_d = (ph_d + (0.6 + speed * 4.2) / sr) % 1.0;\n\ndrv = in * (1.0 + drive * 1.35);\ntube = drv / (1.0 + abs(drv * 0.45));\nxover = xover + 0.14 * (tube - xover);\nlo = xover;\nhi = tube - xover;\n\ngh = clamp(0.42 + sin(ph_h * 6.2831853) * 0.38 * doppler, -0.84, 0.84);\ngd = clamp(0.32 + sin(ph_d * 6.2831853) * 0.28 * doppler, -0.84, 0.84);\n\nhx = -gh * hi + h1; h1 = hi + gh * hx;\nhy = -gh * hx + h2; h2 = hx + gh * hy;\ndx = -gd * lo + d1; d1 = lo + gd * dx;\ndy = -gd * dx + d2; d2 = dx + gd * dy;\n\nam_h = 0.72 + 0.28 * cos(ph_h * 6.2831853);\nam_d = 0.82 + 0.18 * cos(ph_d * 6.2831853);\nwet = hy * am_h + dy * am_d;\nout = clamp((in * (1.0 - mix * 0.35) + wet * mix) * 0.54, -0.90, 0.90);\n",
+    "params": {
+      "speed": 0.54,
+      "doppler": 0.66,
+      "drive": 0.42,
+      "mix": 0.68
+    }
+  }
+}

@@ -1,0 +1,68 @@
+infinite-patch 1
+# Casio CZ Phase Bell Synth
+node 1 Notes Note Sequencer
+  id notes
+  pos 0 1024
+  f rateBeats 0.5
+  i steps 16
+  i note0 55
+  i note1 62
+  i note2 67
+  i note3 70
+  i note4 74
+  i note5 70
+  i note6 67
+  i note7 62
+  i note8 55
+  i note9 60
+  i note10 63
+  i note11 67
+  i note12 72
+  i note13 67
+  i note14 63
+  i note15 60
+  b en0 1
+  b en1 1
+  b en2 1
+  b en3 1
+  b en4 1
+  b en5 1
+  b en6 1
+  b en7 1
+  b en8 1
+  b en9 1
+  b en10 1
+  b en11 1
+  b en12 1
+  b en13 1
+  b en14 1
+  b en15 1
+end
+node 2 Audio Field Synth
+  id synth
+  pos 360 1024
+  s code # Casio CZ Phase Bell Synth (Field Synth)\nparam float dcw = 0.68 [0.1, 1.0];\nparam float clang = 0.45 [0.0, 1.0];\nparam float detune = 0.28 [0.0, 1.0];\nparam float decay = 0.42 [0.1, 0.9];\n\nstate float ph1 = 0; state float ph2 = 0;\nstate float env = 0; state float lp = 0;\n\nenv = env + (gate - env) * (0.025 * gate + (0.0003 + (1.0 - decay) * 0.0009) * (1.0 - gate));\nph1 = (ph1 + freq / sr) % 1.0;\nph2 = (ph2 + freq * (1.0 + detune * 0.0045) / sr) % 1.0;\n\nidx = 0.15 + dcw * env * env * 0.85;\npd1 = ph1 - idx * 0.1591549 * sin(ph1 * 6.2831853);\npd2 = ph2 - idx * 0.1114084 * sin(ph2 * 6.2831853);\n\ncar = (sin(pd1 * 6.2831853) + clang * 0.45 * sin(ph1 * 19.7292019)) * 0.62 + (sin(pd2 * 6.2831853) + clang * 0.30 * sin(ph2 * 12.5663706)) * 0.48;\nlp = lp + (0.35 + env * 0.45) * (car * env * 0.72 - lp);\nout = clamp(lp / (1.0 + abs(lp * 0.25)) * 0.58, -0.90, 0.90);\n
+end
+node 3 Utility Audio Out
+  id speakers
+  pos 760 1024
+end
+node 4 Source Shape
+  id pic
+  pos 0 162
+  c fillColor 0.24 0.30 0.36
+  f size 0.24
+end
+node 5 Utility Output
+  id out
+  pos 460 0
+end
+node 6 Compositing Comment
+  pos 0 722
+  s text Casio CZ Phase Bell Synth. Dual-line phase-distortion synthesizer with resonant harmonic windowing, metallic partial clang, and velocity-tracked timbre decay.
+  f width 340
+  f height 120
+end
+note synth 0 notes
+aud speakers 0 synth
+cable out 0 pic

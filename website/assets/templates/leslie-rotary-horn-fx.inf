@@ -1,0 +1,75 @@
+infinite-patch 1
+# Leslie Rotary Horn FX
+node 1 Notes Note Sequencer
+  id notes
+  pos 0 1024
+  f rateBeats 0.5
+  i steps 16
+  i note0 48
+  i note1 51
+  i note2 55
+  i note3 58
+  i note4 60
+  i note5 58
+  i note6 55
+  i note7 51
+  i note8 48
+  i note9 53
+  i note10 55
+  i note11 60
+  i note12 63
+  i note13 60
+  i note14 55
+  i note15 53
+  b en0 1
+  b en1 1
+  b en2 1
+  b en3 1
+  b en4 1
+  b en5 1
+  b en6 1
+  b en7 1
+  b en8 1
+  b en9 1
+  b en10 1
+  b en11 1
+  b en12 1
+  b en13 1
+  b en14 1
+  b en15 1
+end
+node 2 Audio Analog
+  id synth
+  pos 360 1024
+  f cutoff 1800
+  f resonance 0.25
+end
+node 3 Audio Field Effect
+  id fx
+  pos 720 1024
+  s code # Leslie Rotary Horn FX (Field Effect)\nparam float speed = 0.54 [0.1, 1.0];\nparam float doppler = 0.66 [0.0, 1.0];\nparam float drive = 0.42 [0.0, 1.0];\nparam float mix = 0.68 [0.0, 1.0];\n\nstate float ph_h = 0; state float ph_d = 0;\nstate float xover = 0;\nstate float h1 = 0; state float h2 = 0;\nstate float d1 = 0; state float d2 = 0;\n\nph_h = (ph_h + (0.8 + speed * 5.8) / sr) % 1.0;\nph_d = (ph_d + (0.6 + speed * 4.2) / sr) % 1.0;\n\ndrv = in * (1.0 + drive * 1.35);\ntube = drv / (1.0 + abs(drv * 0.45));\nxover = xover + 0.14 * (tube - xover);\nlo = xover;\nhi = tube - xover;\n\ngh = clamp(0.42 + sin(ph_h * 6.2831853) * 0.38 * doppler, -0.84, 0.84);\ngd = clamp(0.32 + sin(ph_d * 6.2831853) * 0.28 * doppler, -0.84, 0.84);\n\nhx = -gh * hi + h1; h1 = hi + gh * hx;\nhy = -gh * hx + h2; h2 = hx + gh * hy;\ndx = -gd * lo + d1; d1 = lo + gd * dx;\ndy = -gd * dx + d2; d2 = dx + gd * dy;\n\nam_h = 0.72 + 0.28 * cos(ph_h * 6.2831853);\nam_d = 0.82 + 0.18 * cos(ph_d * 6.2831853);\nwet = hy * am_h + dy * am_d;\nout = clamp((in * (1.0 - mix * 0.35) + wet * mix) * 0.54, -0.90, 0.90);\n
+end
+node 4 Utility Audio Out
+  id speakers
+  pos 1080 1024
+end
+node 5 Source Shape
+  id pic
+  pos 0 162
+  c fillColor 0.24 0.30 0.36
+  f size 0.24
+end
+node 6 Utility Output
+  id out
+  pos 460 0
+end
+node 7 Compositing Comment
+  pos 0 722
+  s text Leslie Rotary Horn FX. Dual-band rotating horn and drum speaker cabinet with Doppler allpass phase sweep, amplitude horn modulation, and warm tube preamp drive.
+  f width 340
+  f height 120
+end
+note synth 0 notes
+aud fx 0 synth
+aud speakers 0 fx
+cable out 0 pic

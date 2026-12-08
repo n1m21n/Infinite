@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Solina Triple Chorus FX",
+    "author": "Infinite",
+    "description": "Three-phase BBD ensemble chorus driven by dual slow-and-fast LFOs at 120-degree phase offsets with warm analog string-machine sheen.",
+    "domain": "effect"
+  },
+  "device": {
+    "code": "# Solina Triple Chorus FX (Field Effect)\nparam float rate = 0.48 [0.1, 1.0];\nparam float depth = 0.68 [0.0, 1.0];\nparam float ensemble = 0.74 [0.0, 1.0];\nparam float mix = 0.64 [0.0, 1.0];\n\nstate float lfo = 0;\nstate float a1 = 0; state float b1 = 0; state float c1 = 0; state float lp = 0;\n\nlfo = (lfo + (0.35 + rate * 0.55) / sr) % 1.0;\nfmod = sin(lfo * 43.9822971) * 0.25;\ns = sin(lfo * 6.2831853) * 0.65;\nc = cos(lfo * 6.2831853) * 0.5629;\ng1 = clamp(0.45 + (s + fmod) * 0.36 * depth, -0.84, 0.84);\ng2 = clamp(0.45 + (-0.5 * s + c - fmod * 0.5) * 0.36 * depth, -0.84, 0.84);\ng3 = clamp(0.45 + (-0.5 * s - c - fmod * 0.5) * 0.36 * depth, -0.84, 0.84);\n\ndrv = in / (1.0 + abs(in * 0.22));\nya = -g1 * drv + a1; a1 = drv + g1 * ya;\nyb = -g2 * drv + b1; b1 = drv + g2 * yb;\nyc = -g3 * drv + c1; c1 = drv + g3 * yc;\n\nlp = lp + 0.42 * ((ya + (yb + yc) * ensemble) / (1.0 + 1.4 * ensemble) - lp);\nout = clamp((in * (1.0 - mix * 0.35) + lp * mix) * 0.56, -0.90, 0.90);\n",
+    "params": {
+      "rate": 0.48,
+      "depth": 0.68,
+      "ensemble": 0.74,
+      "mix": 0.64
+    }
+  }
+}

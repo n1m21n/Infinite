@@ -6339,6 +6339,174 @@
       "refs": [
         "Von Karman alternating vortex street shedding behind cylinder in laminar flow"
       ]
+    },
+    {
+      "id": "yosegi_hakone_marquetry",
+      "taxonomy": "new",
+      "name": "Hakone Yosegi Marquetry",
+      "palette": [
+        "#1F140C",
+        "#593319",
+        "#B87B3A",
+        "#E8D5A8"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.35,
+      "pairs": [
+        "kalimba_lamella_tine"
+      ],
+      "refs": [
+        "Hakone Yosegi-zaiku wood marquetry bands of asanoha, sayagata, and nested diamonds"
+      ]
+    },
+    {
+      "id": "solari_splitflap_matrix",
+      "taxonomy": "new",
+      "name": "Solari Split-Flap Matrix",
+      "palette": [
+        "#141619",
+        "#252930",
+        "#E8E4D9",
+        "#E25822"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.45,
+      "pairs": [
+        "casio_cz_phase_bell"
+      ],
+      "refs": [
+        "Solari Udine Cifra split-flap departure board tiles with hinge shadows and staggered flip cadence"
+      ]
+    },
+    {
+      "id": "ando_formwork_coffers_3d",
+      "taxonomy": "new",
+      "name": "Ando Formwork Coffers 3D",
+      "palette": [
+        "#1C1E21",
+        "#5D605C",
+        "#A8A59E",
+        "#E6E2D8"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.3,
+      "pairs": [
+        "solina_triple_chorus"
+      ],
+      "refs": [
+        "Tadao Ando fair-faced concrete formwork wall with tie-rod grid and stepped light slit"
+      ]
+    },
+    {
+      "id": "kengo_chidori_lattice_3d",
+      "taxonomy": "new",
+      "name": "Kengo Chidori Lattice 3D",
+      "palette": [
+        "#1A130D",
+        "#6E4A29",
+        "#B88954",
+        "#EDE0CC"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.4,
+      "pairs": [
+        "kalimba_lamella_tine"
+      ],
+      "refs": [
+        "Kengo Kuma Chidori interlocking cypress timber joinery lattice in grazing light"
+      ]
+    },
+    {
+      "id": "thin_film_soap_drainage",
+      "taxonomy": "new",
+      "name": "Thin-Film Soap Drainage",
+      "palette": [
+        "#14171C",
+        "#3A424E",
+        "#38D9C0",
+        "#F4A261"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.6,
+      "pairs": [
+        "solina_triple_chorus"
+      ],
+      "refs": [
+        "Soap film Newton interference fringes bordering coalescing dark surfactant drainage domains"
+      ]
+    },
+    {
+      "id": "birefringent_photoelastic_arc",
+      "taxonomy": "new",
+      "name": "Birefringent Photoelastic Arc",
+      "palette": [
+        "#0E1015",
+        "#2B3A67",
+        "#F2C14E",
+        "#E85D75"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.55,
+      "pairs": [
+        "leslie_rotary_horn"
+      ],
+      "refs": [
+        "Polarized photoelastic stress-optic isochromatic fringes across loaded structural arches"
+      ]
     }
   ]
 }

@@ -20227,6 +20227,216 @@
       "file": "assets/templates/bandoneon-free-reed-synth.inf",
       "preview": "assets/library/previews/bandoneon-free-reed-synth.jpg",
       "bytes": 1947
+    },
+    {
+      "id": "yosegi-hakone-marquetry",
+      "name": "Hakone Yosegi Marquetry",
+      "kind": "Generator",
+      "tags": [
+        "yosegi",
+        "marquetry",
+        "parquetry",
+        "woodcraft",
+        "geometric",
+        "sketch"
+      ],
+      "description": "Diagonal Hakone Yosegi-zaiku wood marquetry bands combining asa-no-ha stars, nested diamonds, and woven cedar-hinoki blocks.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 3,
+      "file": "assets/library/sketch/yosegi-hakone-marquetry.js",
+      "preview": "assets/library/previews/yosegi-hakone-marquetry.jpg",
+      "bytes": 4132
+    },
+    {
+      "id": "solari-splitflap-matrix",
+      "name": "Solari Split-Flap Matrix",
+      "kind": "Generator",
+      "tags": [
+        "solari",
+        "split-flap",
+        "swiss",
+        "typography",
+        "kinetic",
+        "sketch"
+      ],
+      "description": "Mechanical split-flap departure board grid with hinged matte-slate tiles, geometric glyphs, and burnt-orange status flaps.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 3,
+      "file": "assets/library/sketch/solari-splitflap-matrix.js",
+      "preview": "assets/library/previews/solari-splitflap-matrix.jpg",
+      "bytes": 3397
+    },
+    {
+      "id": "ando-formwork-coffers-3d",
+      "name": "Ando Formwork Coffers",
+      "kind": "Generator",
+      "tags": [
+        "ando",
+        "concrete",
+        "brutalist",
+        "architecture",
+        "light-slit",
+        "3d"
+      ],
+      "description": "Monumental fair-faced concrete formwork wall with recessed tie-rod grid, cantilevered roof baffles, and a grazing light slit.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/ando-formwork-coffers-3d.js",
+      "preview": "assets/library/previews/ando-formwork-coffers-3d.jpg",
+      "bytes": 2037
+    },
+    {
+      "id": "kengo-chidori-lattice-3d",
+      "name": "Kengo Chidori Lattice",
+      "kind": "Generator",
+      "tags": [
+        "chidori",
+        "joinery",
+        "timber",
+        "lattice",
+        "architecture",
+        "3d"
+      ],
+      "description": "Interlocking cypress Chidori timber joinery lattice with brass dowel pins cantilevered above a charred cedar plinth.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/kengo-chidori-lattice-3d.js",
+      "preview": "assets/library/previews/kengo-chidori-lattice-3d.jpg",
+      "bytes": 2078
+    },
+    {
+      "id": "casio-cz-phase-bell-synth",
+      "name": "Casio CZ Phase Bell Synth",
+      "kind": "Generator",
+      "tags": [
+        "casio",
+        "phase-distortion",
+        "bell",
+        "fm",
+        "metallic",
+        "synth"
+      ],
+      "description": "Dual-line phase-distortion synthesizer with resonant harmonic windowing, metallic partial clang, and velocity-tracked timbre decay.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/casio-cz-phase-bell-synth.inf",
+      "preview": "assets/library/previews/casio-cz-phase-bell-synth.jpg",
+      "bytes": 1951
+    },
+    {
+      "id": "kalimba-lamella-tine-synth",
+      "name": "Kalimba Lamella Tine Synth",
+      "kind": "Generator",
+      "tags": [
+        "kalimba",
+        "mbira",
+        "physical",
+        "lamella",
+        "acoustic",
+        "synth"
+      ],
+      "description": "Struck spring-steel lamella tine physical model combining inharmonic bending modes, thumb-pluck transient, and hollow gourd body resonance.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/kalimba-lamella-tine-synth.inf",
+      "preview": "assets/library/previews/kalimba-lamella-tine-synth.jpg",
+      "bytes": 2143
+    },
+    {
+      "id": "solina-triple-chorus-fx",
+      "name": "Solina Triple Chorus FX",
+      "kind": "Generator",
+      "tags": [
+        "solina",
+        "chorus",
+        "ensemble",
+        "bbd",
+        "analog",
+        "effect"
+      ],
+      "description": "Three-phase BBD ensemble chorus driven by dual slow-and-fast LFOs at 120-degree phase offsets with warm analog string-machine sheen.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/solina-triple-chorus-fx.inf",
+      "preview": "assets/library/previews/solina-triple-chorus-fx.jpg",
+      "bytes": 2147
+    },
+    {
+      "id": "leslie-rotary-horn-fx",
+      "name": "Leslie Rotary Horn FX",
+      "kind": "Generator",
+      "tags": [
+        "leslie",
+        "rotary",
+        "doppler",
+        "speaker",
+        "organ",
+        "effect"
+      ],
+      "description": "Dual-band rotating horn and drum speaker cabinet with Doppler allpass phase sweep, amplitude horn modulation, and warm tube preamp drive.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/leslie-rotary-horn-fx.inf",
+      "preview": "assets/library/previews/leslie-rotary-horn-fx.jpg",
+      "bytes": 2258
+    },
+    {
+      "id": "thin-film-soap-drainage",
+      "name": "Thin-Film Soap Drainage",
+      "kind": "Generator",
+      "tags": [
+        "thin-film",
+        "interference",
+        "newton",
+        "soap-film",
+        "optics",
+        "pixel"
+      ],
+      "description": "Surfactant soap film drainage domains bordered by razor-sharp Newton thin-film optical interference fringes.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/thin-film-soap-drainage.field",
+      "preview": "assets/library/previews/thin-film-soap-drainage.jpg",
+      "bytes": 1412
+    },
+    {
+      "id": "birefringent-photoelastic-arc",
+      "name": "Birefringent Photoelastic Arc",
+      "kind": "Generator",
+      "tags": [
+        "birefringence",
+        "photoelastic",
+        "stress",
+        "optics",
+        "interference",
+        "pixel"
+      ],
+      "description": "Polarized photoelastic stress-optic isochromatic fringes and dark isoclinic brushes across twin loaded structural arches.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/birefringent-photoelastic-arc.field",
+      "preview": "assets/library/previews/birefringent-photoelastic-arc.jpg",
+      "bytes": 1437
     }
   ],
   "count": 953

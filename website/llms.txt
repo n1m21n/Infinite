@@ -519,6 +519,10 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [EMT 140 Steel Plate FX](https://infinitedevices.org/library/emt140-steel-plate-fx.html): Tensioned steel reverberation plate with dispersive allpass flexural wave scatter, mechanical damper tilt, and transformer warmth. (file: https://infinitedevices.org/assets/templates/emt140-steel-plate-fx.inf)
 - [Studer B67 Tape Saturation FX](https://infinitedevices.org/library/studer-b67-tape-saturation-fx.html): Precision 15 ips magnetic tape machine modeling head-bump resonance, asymmetric hysteresis saturation, and capstan flutter. (file: https://infinitedevices.org/assets/templates/studer-b67-tape-saturation-fx.inf)
 - [Bandoneon Free Reed Synth](https://infinitedevices.org/library/bandoneon-free-reed-synth.html): Bellows-driven brass free-reed bandoneon synthesizer with asymmetric slit nonlinearity, chest-cavity formant damping, and dual-reed musette detune. (file: https://infinitedevices.org/assets/templates/bandoneon-free-reed-synth.inf)
+- [Casio CZ Phase Bell Synth](https://infinitedevices.org/library/casio-cz-phase-bell-synth.html): Dual-line phase-distortion synthesizer with resonant harmonic windowing, metallic partial clang, and velocity-tracked timbre decay. (file: https://infinitedevices.org/assets/templates/casio-cz-phase-bell-synth.inf)
+- [Kalimba Lamella Tine Synth](https://infinitedevices.org/library/kalimba-lamella-tine-synth.html): Struck spring-steel lamella tine physical model combining inharmonic bending modes, thumb-pluck transient, and hollow gourd body resonance. (file: https://infinitedevices.org/assets/templates/kalimba-lamella-tine-synth.inf)
+- [Solina Triple Chorus FX](https://infinitedevices.org/library/solina-triple-chorus-fx.html): Three-phase BBD ensemble chorus driven by dual slow-and-fast LFOs at 120-degree phase offsets with warm analog string-machine sheen. (file: https://infinitedevices.org/assets/templates/solina-triple-chorus-fx.inf)
+- [Leslie Rotary Horn FX](https://infinitedevices.org/library/leslie-rotary-horn-fx.html): Dual-band rotating horn and drum speaker cabinet with Doppler allpass phase sweep, amplitude horn modulation, and warm tube preamp drive. (file: https://infinitedevices.org/assets/templates/leslie-rotary-horn-fx.inf)
 
 ## Library: Community
 
@@ -948,7 +952,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 
 ## Audio-Reactive Visual Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 215 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 217 live audio-reactive WebGL visuals, each with a copy-paste iframe
 
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Iridescent Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
@@ -965,4 +969,4 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Kaleidoscope Mirror](https://infinitedevices.org/embeds/kaleidoscope-mirror.html): An eight-fold mirrored crystal. Bass spins it, highs sharpen the facets.
 - [Neon Matrix](https://infinitedevices.org/embeds/neon-matrix.html): A synthwave perspective floor under a low sun. The sun swells with the bass.
 - [Audio Waveform](https://infinitedevices.org/embeds/audio-waveform.html): A circular oscilloscope ribbon ringed by spectrum bars.
-- ... and 200 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).
+- ... and 202 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).
