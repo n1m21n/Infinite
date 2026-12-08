@@ -526,6 +526,10 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Clavichord Tangent Synth](https://infinitedevices.org/library/clavichord-tangent-synth.html): Brass-tangent struck clavichord synthesizer with bebung pitch-vibrato modulation, dispersive string partials, tangent impact transient, and warm spruce soundboard resonance. (file: https://infinitedevices.org/assets/templates/clavichord-tangent-synth.inf)
 - [Balafon Gourd Resonator Synth](https://infinitedevices.org/library/balafon-gourd-resonator-synth.html): West African balafon rosewood slat struck with a rubber mallet, coupled to a tuned calabash gourd Helmholtz resonator and mirliton membrane buzz. (file: https://infinitedevices.org/assets/templates/balafon-gourd-resonator-synth.inf)
 - [Morley Oil-Can Delay FX](https://infinitedevices.org/library/morley-oilcan-delay-fx.html): Tel-Ray Morley rotating oil-can electrostatic delay modeled with eccentric platter pitch wobble, asymmetric dielectric saturation, and damped repeats. (file: https://infinitedevices.org/assets/templates/morley-oilcan-delay-fx.inf)
+- [PPG Wave Sweep Synth](https://infinitedevices.org/library/ppg-wave-sweep-synth.html): PPG Wave 2.2 stepped wavetable synthesizer with dual phase-modulated harmonic banks, wave-scan index sweep, and resonant lowpass filter. (file: https://infinitedevices.org/assets/templates/ppg-wave-sweep-synth.inf)
+- [Cimbalom Hammered Synth](https://infinitedevices.org/library/cimbalom-hammered-synth.html): Hungarian cimbalom hammered dulcimer physical model with felt-mallet transient, dual detuned string banks, and resonant spruce soundboard comb. (file: https://infinitedevices.org/assets/templates/cimbalom-hammered-synth.inf)
+- [H910 Harmonizer Delay FX](https://infinitedevices.org/library/h910-harmonizer-delay-fx.html): Eventide H910 style pitch-shifting studio delay with dual cross-coupled feedback paths, subtle harmonic detune, and transformer saturation. (file: https://infinitedevices.org/assets/templates/h910-harmonizer-delay-fx.inf)
+- [Watkins Copicat Multihead FX](https://infinitedevices.org/library/watkins-copicat-multihead-fx.html): Watkins Copicat three-head magnetic tape loop echo with capstan wow-and-flutter, oxide high-frequency rolloff, and warm tube preamp saturation. (file: https://infinitedevices.org/assets/templates/watkins-copicat-multihead-fx.inf)
 
 ## Library: Community
 
@@ -955,7 +959,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 
 ## Audio-Reactive Visual Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 219 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 221 live audio-reactive WebGL visuals, each with a copy-paste iframe
 
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Iridescent Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
@@ -972,4 +976,4 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Kaleidoscope Mirror](https://infinitedevices.org/embeds/kaleidoscope-mirror.html): An eight-fold mirrored crystal. Bass spins it, highs sharpen the facets.
 - [Neon Matrix](https://infinitedevices.org/embeds/neon-matrix.html): A synthwave perspective floor under a low sun. The sun swells with the bass.
 - [Audio Waveform](https://infinitedevices.org/embeds/audio-waveform.html): A circular oscilloscope ribbon ringed by spectrum bars.
-- ... and 204 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).
+- ... and 206 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).

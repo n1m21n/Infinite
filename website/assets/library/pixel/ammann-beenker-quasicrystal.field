@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Ammann-Beenker Quasicrystal",
+    "author": "Infinite",
+    "description": "Ammann-Beenker 8-fold octagonal quasicrystal cut-and-project interference field with warm amber-gold ridges over deep obsidian.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Ammann-Beenker Quasicrystal (Field Pixel)\nparam float freq = 26.0 [10.0, 48.0];\nparam float sharpness = 4.2 [1.5, 8.0];\nparam float drift = 0.45 [0.0, 1.0];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5) * freq;\nph = t * drift * 0.55;\n\n# 4-wave 8-fold octagonal superposition (0, 45, 90, 135 deg)\nw0 = cos(p.x + ph);\nw1 = cos((p.x + p.y) * 0.70710678 - ph * 0.7);\nw2 = cos(p.y + ph * 0.5);\nw3 = cos((-p.x + p.y) * 0.70710678 + ph * 0.8);\n\nfield = (w0 + w1 + w2 + w3) * 0.25;\nridge = exp(-abs(field) * sharpness);\ncell = 0.5 + 0.5 * field;\n\nobsidian = vec3(0.051, 0.063, 0.090);\nslate = vec3(0.137, 0.169, 0.220);\namber = vec3(0.910, 0.659, 0.220);\nivory = vec3(0.957, 0.875, 0.714);\n\nrgb = mix(obsidian, slate, smoothstep(0.25, 0.85, cell));\nrgb = mix(rgb, amber, smoothstep(0.25, 0.88, ridge));\nrgb += ivory * pow(ridge, 3.0) * 0.55;\ncol = clamp(rgb, 0.0, 1.0);\n",
+    "params": {
+      "freq": 26.0,
+      "sharpness": 4.2,
+      "drift": 0.45
+    }
+  }
+}

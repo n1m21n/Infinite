@@ -1095,6 +1095,16 @@
       "slug": "kuramoto-phase-waves",
       "title": "Kuramoto Phase Waves",
       "description": "Kuramoto coupled-oscillator phase turbulence and spiral chimera defects mapped across cobalt-amber wavefronts. Bass drives coupling synchronization, mids shift spiral frequency, and highs brighten defect cores."
+    },
+    {
+      "slug": "cherenkov-phase-cone",
+      "title": "Cherenkov Phase Cone",
+      "description": "Audio-reactive WebGL Cherenkov radiation Mach cone in deep reactor water."
+    },
+    {
+      "slug": "ammann-beenker-quasicrystal",
+      "title": "Ammann-Beenker Quasicrystal",
+      "description": "Audio-reactive WebGL Ammann-Beenker 8-fold octagonal quasicrystal lattice."
     }
   ]
 }

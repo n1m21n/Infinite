@@ -6675,6 +6675,174 @@
       "refs": [
         "Kuramoto coupled-oscillator phase turbulence and spiral chimera defects"
       ]
+    },
+    {
+      "id": "ise_katagami_stencil",
+      "taxonomy": "new",
+      "name": "Ise Katagami Stencil",
+      "palette": [
+        "#1E1916",
+        "#EAE4D7",
+        "#D44B32",
+        "#7A5236"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.35,
+      "pairs": [
+        "cimbalom_hammered_dulcimer"
+      ],
+      "refs": [
+        "Ise Katagami persimmon-tanned washi stencil perforations and kiribori dot grids"
+      ]
+    },
+    {
+      "id": "dodecagonal_quasicrystal",
+      "taxonomy": "new",
+      "name": "Dodecagonal Quasicrystal",
+      "palette": [
+        "#F6F4EE",
+        "#141518",
+        "#D92323",
+        "#8E8A80"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.4,
+      "pairs": [
+        "ppg_wave_stepped"
+      ],
+      "refs": [
+        "12-fold Stampfli quasicrystal rotational lattice and moire phason drift"
+      ]
+    },
+    {
+      "id": "weaire_phelan_foam",
+      "taxonomy": "new",
+      "name": "Weaire-Phelan Polyhedral Foam",
+      "palette": [
+        "#1C2026",
+        "#DCE2E8",
+        "#B5AEA2",
+        "#4A525D"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.45,
+      "pairs": [
+        "h910_harmonizer_delay"
+      ],
+      "refs": [
+        "Weaire-Phelan minimal-surface foam polyhedra in brushed stainless steel"
+      ]
+    },
+    {
+      "id": "prouve_folded_portal",
+      "taxonomy": "new",
+      "name": "Jean Prouve Folded Portal",
+      "palette": [
+        "#23282E",
+        "#8B959C",
+        "#D9E0E6",
+        "#A6523E"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.4,
+      "pairs": [
+        "watkins_copicat_multihead"
+      ],
+      "refs": [
+        "Jean Prouve Maison du Peuple Clichy folded sheet-metal portal frames and sawtooth roof"
+      ]
+    },
+    {
+      "id": "cherenkov_phase_cone",
+      "taxonomy": "new",
+      "name": "Cherenkov Phase Cone",
+      "palette": [
+        "#040A12",
+        "#082F5E",
+        "#00A8FF",
+        "#38E8FF"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.65,
+      "pairs": [
+        "ppg_wave_stepped"
+      ],
+      "refs": [
+        "Cherenkov radiation Mach shockwave cone in deep reactor water"
+      ]
+    },
+    {
+      "id": "ammann_beenker_quasicrystal",
+      "taxonomy": "new",
+      "name": "Ammann-Beenker Octagonal Quasicrystal",
+      "palette": [
+        "#0D1017",
+        "#232B38",
+        "#E8A838",
+        "#F4DFB6"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.55,
+      "pairs": [
+        "cimbalom_hammered_dulcimer"
+      ],
+      "refs": [
+        "Ammann-Beenker 8-fold aperiodic rhombic-square quasicrystal cut-and-project field"
+      ]
     }
   ]
 }

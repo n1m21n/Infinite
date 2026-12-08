@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "PPG Wave Sweep Synth",
+    "author": "Infinite",
+    "description": "PPG Wave 2.2 stepped wavetable synthesizer with dual phase-modulated harmonic banks, wave-scan index sweep, and resonant lowpass filter.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# PPG Wave Sweep Synth (Field Synth)\nparam float wave = 0.55 [0.0, 1.0];\nparam float scan = 0.62 [0.0, 1.0];\nparam float cutoff = 0.68 [0.1, 1.0];\nparam float detune = 0.38 [0.0, 1.0];\n\nstate float p1 = 0; state float p2 = 0; state float lfo = 0;\nstate float env = 0; state float pg = 0; state float lp = 0;\n\nif (gate > 0.5 && pg <= 0.5) { env = 1.0; p1 = 0; p2 = 0; }\npg = gate;\nif (gate > 0.5) { env = env * 0.99978; } else { env = env * 0.9990; }\n\nlfo = (lfo + 0.35 / sr) % 1.0;\np1 = (p1 + freq / sr) % 1.0;\np2 = (p2 + freq * (1.003 + 0.005 * detune) / sr) % 1.0;\n\nidx = floor(clamp(wave + 0.35 * scan * sin(6.2831853 * lfo), 0.0, 0.99) * 8.0) * 0.28;\nw1 = sin(6.2831853 * p1 + (0.4 + idx) * sin(12.5663706 * p1));\nw2 = sin(6.2831853 * p2 + 0.5 * sin(18.8495559 * p2));\nlp = lp + clamp(0.12 + 0.58 * cutoff * env, 0.08, 0.80) * ((w1 + w2) * 0.45 - lp);\nsat = lp / (1.0 + abs(lp * 0.45));\nout = clamp(sat * (0.08 + 0.92 * env) * 0.85, -0.92, 0.92);\n",
+    "params": {
+      "wave": 0.55,
+      "scan": 0.62,
+      "cutoff": 0.68,
+      "detune": 0.38
+    }
+  }
+}

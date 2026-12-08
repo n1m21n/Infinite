@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "H910 Harmonizer Delay FX",
+    "author": "Infinite",
+    "description": "Eventide H910 style pitch-shifting studio delay with dual cross-coupled feedback paths, subtle harmonic detune, and transformer saturation.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# H910 Harmonizer Delay FX (Field Effect)\nparam float mix = 0.52 [0.0, 1.0];\nparam float shift = 0.35 [0.0, 1.0];\nparam float feedback = 0.48 [0.0, 0.85];\nparam float tone = 0.65 [0.1, 1.0];\n\nstate float buf = 0; state float lp = 0; state float lfo = 0;\nstate float d1 = 0; state float d2 = 0; state float d3 = 0; state float d4 = 0;\n\nlfo = (lfo + (0.6 + 1.8 * shift) / sr) % 1.0;\nmod = sin(6.2831853 * lfo);\n\n# 4-stage cascaded allpass + cross-coupled delay dispersion\nx = in + buf * clamp(feedback * 0.65, 0.0, 0.78);\ng = 0.45 + 0.25 * shift * mod;\ny1 = -g * x + d1; d1 = x + g * y1;\ny2 = -g * y1 + d2; d2 = y1 + g * y2;\ny3 = -g * y2 + d3; d3 = y2 + g * y3;\ny4 = -g * y3 + d4; d4 = y3 + g * y4;\n\n# Transformer saturation & tone damping\nlp = lp + clamp(0.15 + 0.70 * tone, 0.1, 0.9) * (y4 - lp);\nbuf = lp / (1.0 + abs(lp * 0.35));\nwet = buf * 0.90;\nout = clamp((in * (1.0 - 0.5 * mix) + wet * mix) * 0.55, -0.92, 0.92);\n",
+    "params": {
+      "mix": 0.52,
+      "shift": 0.35,
+      "feedback": 0.48,
+      "tone": 0.65
+    }
+  }
+}

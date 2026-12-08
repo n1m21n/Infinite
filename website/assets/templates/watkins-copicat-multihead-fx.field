@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Watkins Copicat Multihead FX",
+    "author": "Infinite",
+    "description": "Watkins Copicat three-head magnetic tape loop echo with capstan wow-and-flutter, oxide high-frequency rolloff, and warm tube preamp saturation.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Watkins Copicat Multihead FX (Field Effect)\nparam float mix = 0.55 [0.0, 1.0];\nparam float flutter = 0.42 [0.0, 1.0];\nparam float feedback = 0.52 [0.0, 0.85];\nparam float oxide = 0.60 [0.1, 1.0];\n\nstate float tap1 = 0; state float tap2 = 0; state float tap3 = 0;\nstate float lp = 0; state float lfo1 = 0; state float lfo2 = 0;\n\nlfo1 = (lfo1 + 1.45 / sr) % 1.0;\nlfo2 = (lfo2 + 4.10 / sr) % 1.0;\nwob = 0.08 * flutter * (sin(6.2831853 * lfo1) + 0.4 * sin(6.2831853 * lfo2));\n\n# 3 staggered tape head taps with oxide damping\nfb = tap3 * clamp(feedback * 0.68, 0.0, 0.80);\ndrive = (in + fb) / (1.0 + abs((in + fb) * 0.45));\nc1 = clamp(0.28 + wob, 0.10, 0.65);\nc2 = clamp(0.22 - wob, 0.10, 0.65);\ntap1 = tap1 + c1 * (drive - tap1);\ntap2 = tap2 + c2 * (tap1 - tap2);\ntap3 = tap3 + 0.25 * (tap2 - tap3);\n\n# Oxide high-frequency rolloff\nrawWet = (tap1 * 0.45 + tap2 * 0.35 + tap3 * 0.30);\nlp = lp + clamp(0.16 + 0.65 * oxide, 0.12, 0.85) * (rawWet - lp);\nout = clamp((in * (1.0 - 0.45 * mix) + lp * mix) * 0.52, -0.92, 0.92);\n",
+    "params": {
+      "mix": 0.55,
+      "flutter": 0.42,
+      "feedback": 0.52,
+      "oxide": 0.6
+    }
+  }
+}

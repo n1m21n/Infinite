@@ -312,6 +312,8 @@
   <url><loc>https://infinitedevices.org/embeds/birefringent-photoelastic-arc.html</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/embeds/cahn-hilliard-spinodal.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/embeds/kuramoto-phase-waves.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/embeds/cherenkov-phase-cone.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/embeds/ammann-beenker-quasicrystal.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/plugin.html</loc><lastmod>2026-11-24</lastmod><priority>0.9</priority></url>
   <url><loc>https://infinitedevices.org/buy.html</loc><lastmod>2026-11-24</lastmod><priority>0.9</priority></url>
   <url><loc>https://infinitedevices.org/releases.html</loc><lastmod>2026-12-03</lastmod><priority>0.7</priority></url>
@@ -332,8 +334,8 @@
   <url><loc>https://infinitedevices.org/terms.html</loc><lastmod>2026-11-24</lastmod><priority>0.3</priority></url>
   <url><loc>https://infinitedevices.org/assets/library/catalog.json</loc><lastmod>2026-12-09</lastmod><priority>0.3</priority></url>
   <url><loc>https://infinitedevices.org/assets/benchmarks.json</loc><lastmod>2026-11-22</lastmod><priority>0.3</priority></url>
-  <url><loc>https://infinitedevices.org/llms.txt</loc><lastmod>2026-12-08</lastmod><priority>0.6</priority></url>
-  <url><loc>https://infinitedevices.org/llms-full.txt</loc><lastmod>2026-12-08</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/llms.txt</loc><lastmod>2026-12-09</lastmod><priority>0.6</priority></url>
+  <url><loc>https://infinitedevices.org/llms-full.txt</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/first-sound.html</loc><lastmod>2026-11-18</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/first-image.html</loc><lastmod>2026-11-18</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/first-music-image.html</loc><lastmod>2026-11-18</lastmod><priority>0.5</priority></url>
@@ -708,6 +710,10 @@
   <url><loc>https://infinitedevices.org/library/clavichord-tangent-synth.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/balafon-gourd-resonator-synth.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/morley-oilcan-delay-fx.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/ppg-wave-sweep-synth.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/cimbalom-hammered-synth.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/h910-harmonizer-delay-fx.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/watkins-copicat-multihead-fx.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/terrain-mandala.html</loc><lastmod>2026-11-18</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/glitch-feedback.html</loc><lastmod>2026-11-18</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/shifted-blend.html</loc><lastmod>2026-11-18</lastmod><priority>0.5</priority></url>
@@ -1451,6 +1457,12 @@
   <url><loc>https://infinitedevices.org/library/trabeculae-bone-lattice-3d.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/cahn-hilliard-spinodal.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/kuramoto-phase-waves.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/ise-katagami-stencil.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/dodecagonal-quasicrystal-grid.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/weaire-phelan-foam-3d.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/prouve-folded-portal-3d.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/cherenkov-phase-cone.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/ammann-beenker-quasicrystal.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/nodes/</loc><lastmod>2026-11-24</lastmod><priority>0.8</priority></url>
   <url><loc>https://infinitedevices.org/nodes/3d-view.html</loc><lastmod>2026-11-24</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/nodes/add-noise.html</loc><lastmod>2026-11-24</lastmod><priority>0.5</priority></url>

@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Cimbalom Hammered Synth",
+    "author": "Infinite",
+    "description": "Hungarian cimbalom hammered dulcimer physical model with felt-mallet transient, dual detuned string banks, and resonant spruce soundboard comb.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Cimbalom Hammered Synth (Field Synth)\nparam float mallet = 0.64 [0.1, 1.0];\nparam float bright = 0.60 [0.1, 1.0];\nparam float decay = 0.72 [0.2, 0.96];\nparam float body = 0.55 [0.1, 1.0];\n\nstate float p1 = 0; state float p2 = 0;\nstate float env = 0; state float tr = 0; state float pg = 0; state float lp = 0;\n\nif (gate > 0.5 && pg <= 0.5) { env = 1.0; tr = 1.0; p1 = 0; p2 = 0; }\npg = gate;\nif (gate > 0.5) { env = env * (0.99985 - 0.00018 * (1.0 - decay)); } else { env = env * 0.9991; }\ntr = tr * 0.986;\n\np1 = (p1 + freq / sr) % 1.0;\np2 = (p2 + freq * 1.0024 / sr) % 1.0;\n\ns1 = sin(6.2831853 * p1) * 0.75 + sin(6.2831853 * p2) * 0.45 * body;\ns2 = sin(12.5663706 * p1) * 0.42 * bright * env + sin(18.8495559 * p1 + 0.3 * tr * mallet) * 0.25 * mallet * tr;\nlp = lp + clamp(0.20 + 0.50 * bright * env, 0.14, 0.78) * ((s1 + s2) - lp);\nsat = lp / (1.0 + abs(lp * 0.42));\nout = clamp(sat * (0.08 + 0.92 * env) * 0.86, -0.92, 0.92);\n",
+    "params": {
+      "mallet": 0.64,
+      "bright": 0.6,
+      "decay": 0.72,
+      "body": 0.55
+    }
+  }
+}

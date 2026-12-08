@@ -20630,7 +20630,226 @@
       "file": "assets/library/pixel/kuramoto-phase-waves.field",
       "preview": "assets/library/previews/kuramoto-phase-waves.jpg",
       "bytes": 1382
+    },
+    {
+      "id": "ise-katagami-stencil",
+      "name": "Ise Katagami Stencil",
+      "kind": "Generator",
+      "tags": [
+        "katagami",
+        "stencil",
+        "japanese",
+        "perforation",
+        "textile",
+        "pattern",
+        "sketch"
+      ],
+      "description": "Traditional Ise Katagami persimmon-tanned washi resist stencil with radial chrysanthemum perforations, silk-thread reinforcement grid, and kiribori stipple rings.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/ise-katagami-stencil.js",
+      "preview": "assets/library/previews/ise-katagami-stencil.jpg",
+      "bytes": 2941
+    },
+    {
+      "id": "dodecagonal-quasicrystal-grid",
+      "name": "Dodecagonal Quasicrystal Grid",
+      "kind": "Generator",
+      "tags": [
+        "quasicrystal",
+        "dodecagonal",
+        "aperiodic",
+        "lattice",
+        "moire",
+        "plotter",
+        "sketch"
+      ],
+      "description": "12-fold Stampfli dodecagonal quasicrystal lattice interleaving vermilion and carbon ink point sets with aperiodic concentric modulation rings on archival paper.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/dodecagonal-quasicrystal-grid.js",
+      "preview": "assets/library/previews/dodecagonal-quasicrystal-grid.jpg",
+      "bytes": 2485
+    },
+    {
+      "id": "weaire-phelan-foam-3d",
+      "name": "Weaire-Phelan Foam 3D",
+      "kind": "Generator",
+      "tags": [
+        "weaire-phelan",
+        "foam",
+        "polyhedra",
+        "minimal-surface",
+        "architecture",
+        "3d"
+      ],
+      "description": "Weaire-Phelan minimal-surface foam cluster combining irregular dodecahedral and tetrakaidecahedral steel cells against a dark concrete plinth.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/weaire-phelan-foam-3d.js",
+      "preview": "assets/library/previews/weaire-phelan-foam-3d.jpg",
+      "bytes": 1753
+    },
+    {
+      "id": "prouve-folded-portal-3d",
+      "name": "Prouve Folded Portal 3D",
+      "kind": "Generator",
+      "tags": [
+        "prouve",
+        "folded-steel",
+        "portal",
+        "truss",
+        "architecture",
+        "modernist",
+        "3d"
+      ],
+      "description": "Jean Prouve Maison du Peuple inspired rhythmic folded sheet-metal portal frames, sawtooth clerestory trusses, and terracotta-oxide spandrel ribs.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/prouve-folded-portal-3d.js",
+      "preview": "assets/library/previews/prouve-folded-portal-3d.jpg",
+      "bytes": 1830
+    },
+    {
+      "id": "ppg-wave-sweep-synth",
+      "name": "PPG Wave Sweep Synth",
+      "kind": "Generator",
+      "tags": [
+        "ppg",
+        "wavetable",
+        "pm",
+        "filter",
+        "electronic",
+        "stepped",
+        "synth"
+      ],
+      "description": "PPG Wave 2.2 stepped wavetable synthesizer with dual phase-modulated harmonic banks, wave-scan index sweep, and resonant lowpass filter.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/ppg-wave-sweep-synth.inf",
+      "preview": "assets/library/previews/ppg-wave-sweep-synth.jpg",
+      "bytes": 1808
+    },
+    {
+      "id": "cimbalom-hammered-synth",
+      "name": "Cimbalom Hammered Synth",
+      "kind": "Generator",
+      "tags": [
+        "cimbalom",
+        "dulcimer",
+        "hammered",
+        "strings",
+        "physical",
+        "acoustic",
+        "synth"
+      ],
+      "description": "Hungarian cimbalom hammered dulcimer physical model with felt-mallet transient, dual detuned string banks, and resonant spruce soundboard comb.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/cimbalom-hammered-synth.inf",
+      "preview": "assets/library/previews/cimbalom-hammered-synth.jpg",
+      "bytes": 1790
+    },
+    {
+      "id": "h910-harmonizer-delay-fx",
+      "name": "H910 Harmonizer Delay FX",
+      "kind": "Generator",
+      "tags": [
+        "h910",
+        "harmonizer",
+        "pitch",
+        "delay",
+        "studio",
+        "shimmer",
+        "effect"
+      ],
+      "description": "Eventide H910 style pitch-shifting studio delay with dual cross-coupled feedback paths, subtle harmonic detune, and transformer saturation.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/h910-harmonizer-delay-fx.inf",
+      "preview": "assets/library/previews/h910-harmonizer-delay-fx.jpg",
+      "bytes": 1842
+    },
+    {
+      "id": "watkins-copicat-multihead-fx",
+      "name": "Watkins Copicat Multihead FX",
+      "kind": "Generator",
+      "tags": [
+        "copicat",
+        "tape",
+        "echo",
+        "multihead",
+        "flutter",
+        "vintage",
+        "effect"
+      ],
+      "description": "Watkins Copicat three-head magnetic tape loop echo with capstan wow-and-flutter, oxide high-frequency rolloff, and warm tube preamp saturation.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/watkins-copicat-multihead-fx.inf",
+      "preview": "assets/library/previews/watkins-copicat-multihead-fx.jpg",
+      "bytes": 1945
+    },
+    {
+      "id": "cherenkov-phase-cone",
+      "name": "Cherenkov Phase Cone",
+      "kind": "Generator",
+      "tags": [
+        "cherenkov",
+        "shockwave",
+        "optics",
+        "cobalt",
+        "radiation",
+        "physics",
+        "pixel"
+      ],
+      "description": "Cherenkov radiation Mach shockwave cone in deep reactor water with electric cobalt-cyan phase rings and dispersive harmonic ripples.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/cherenkov-phase-cone.field",
+      "preview": "assets/library/previews/cherenkov-phase-cone.jpg",
+      "bytes": 1620
+    },
+    {
+      "id": "ammann-beenker-quasicrystal",
+      "name": "Ammann-Beenker Quasicrystal",
+      "kind": "Generator",
+      "tags": [
+        "ammann-beenker",
+        "quasicrystal",
+        "octagonal",
+        "aperiodic",
+        "amber",
+        "lattice",
+        "pixel"
+      ],
+      "description": "Ammann-Beenker 8-fold octagonal quasicrystal cut-and-project interference field with warm amber-gold ridges over deep obsidian.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/ammann-beenker-quasicrystal.field",
+      "preview": "assets/library/previews/ammann-beenker-quasicrystal.jpg",
+      "bytes": 1307
     }
   ],
-  "count": 982
+  "count": 992
 }

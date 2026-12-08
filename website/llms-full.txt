@@ -526,6 +526,10 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Clavichord Tangent Synth](https://infinitedevices.org/library/clavichord-tangent-synth.html): Brass-tangent struck clavichord synthesizer with bebung pitch-vibrato modulation, dispersive string partials, tangent impact transient, and warm spruce soundboard resonance. (file: https://infinitedevices.org/assets/templates/clavichord-tangent-synth.inf)
 - [Balafon Gourd Resonator Synth](https://infinitedevices.org/library/balafon-gourd-resonator-synth.html): West African balafon rosewood slat struck with a rubber mallet, coupled to a tuned calabash gourd Helmholtz resonator and mirliton membrane buzz. (file: https://infinitedevices.org/assets/templates/balafon-gourd-resonator-synth.inf)
 - [Morley Oil-Can Delay FX](https://infinitedevices.org/library/morley-oilcan-delay-fx.html): Tel-Ray Morley rotating oil-can electrostatic delay modeled with eccentric platter pitch wobble, asymmetric dielectric saturation, and damped repeats. (file: https://infinitedevices.org/assets/templates/morley-oilcan-delay-fx.inf)
+- [PPG Wave Sweep Synth](https://infinitedevices.org/library/ppg-wave-sweep-synth.html): PPG Wave 2.2 stepped wavetable synthesizer with dual phase-modulated harmonic banks, wave-scan index sweep, and resonant lowpass filter. (file: https://infinitedevices.org/assets/templates/ppg-wave-sweep-synth.inf)
+- [Cimbalom Hammered Synth](https://infinitedevices.org/library/cimbalom-hammered-synth.html): Hungarian cimbalom hammered dulcimer physical model with felt-mallet transient, dual detuned string banks, and resonant spruce soundboard comb. (file: https://infinitedevices.org/assets/templates/cimbalom-hammered-synth.inf)
+- [H910 Harmonizer Delay FX](https://infinitedevices.org/library/h910-harmonizer-delay-fx.html): Eventide H910 style pitch-shifting studio delay with dual cross-coupled feedback paths, subtle harmonic detune, and transformer saturation. (file: https://infinitedevices.org/assets/templates/h910-harmonizer-delay-fx.inf)
+- [Watkins Copicat Multihead FX](https://infinitedevices.org/library/watkins-copicat-multihead-fx.html): Watkins Copicat three-head magnetic tape loop echo with capstan wow-and-flutter, oxide high-frequency rolloff, and warm tube preamp saturation. (file: https://infinitedevices.org/assets/templates/watkins-copicat-multihead-fx.inf)
 
 ## Library: Community
 
@@ -866,6 +870,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Birefringent Photoelastic Arc](https://infinitedevices.org/library/birefringent-photoelastic-arc.html): Polarized photoelastic stress-optic isochromatic fringes and dark isoclinic brushes across twin loaded structural arches. (file: https://infinitedevices.org/assets/library/pixel/birefringent-photoelastic-arc.field)
 - [Cahn-Hilliard Spinodal](https://infinitedevices.org/library/cahn-hilliard-spinodal.html): Cahn-Hilliard spinodal decomposition bicontinuous phase-separation domains with sharp interfacial tension ridges. (file: https://infinitedevices.org/assets/library/pixel/cahn-hilliard-spinodal.field)
 - [Kuramoto Phase Waves](https://infinitedevices.org/library/kuramoto-phase-waves.html): Kuramoto coupled-oscillator phase turbulence and spiral chimera defects mapped across cobalt-amber wavefronts. (file: https://infinitedevices.org/assets/library/pixel/kuramoto-phase-waves.field)
+- [Cherenkov Phase Cone](https://infinitedevices.org/library/cherenkov-phase-cone.html): Cherenkov radiation Mach shockwave cone in deep reactor water with electric cobalt-cyan phase rings and dispersive harmonic ripples. (file: https://infinitedevices.org/assets/library/pixel/cherenkov-phase-cone.field)
+- [Ammann-Beenker Quasicrystal](https://infinitedevices.org/library/ammann-beenker-quasicrystal.html): Ammann-Beenker 8-fold octagonal quasicrystal cut-and-project interference field with warm amber-gold ridges over deep obsidian. (file: https://infinitedevices.org/assets/library/pixel/ammann-beenker-quasicrystal.field)
 
 ## Library: Sketch
 
@@ -1069,6 +1075,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Solari Split-Flap Matrix](https://infinitedevices.org/library/solari-splitflap-matrix.html): Mechanical split-flap departure board grid with hinged matte-slate tiles, geometric glyphs, and burnt-orange status flaps. (file: https://infinitedevices.org/assets/library/sketch/solari-splitflap-matrix.js)
 - [Zellige Star Mosaic](https://infinitedevices.org/library/zellige-star-mosaic.html): Moroccan hand-chiseled glazed terracotta zellige tessellation with 8-fold Khatam star rosettes, interlocking saft petals, and recessed limestone mortar seams. (file: https://infinitedevices.org/assets/library/sketch/zellige-star-mosaic.js)
 - [Sundial Analemma Chart](https://infinitedevices.org/library/sundial-analemma-chart.html): Astronomical brass gnomonic sundial projection plotting hyperbolic declination curves, radial hour lines, and the seasonal figure-eight solar analemma. (file: https://infinitedevices.org/assets/library/sketch/sundial-analemma-chart.js)
+- [Ise Katagami Stencil](https://infinitedevices.org/library/ise-katagami-stencil.html): Traditional Ise Katagami persimmon-tanned washi resist stencil with radial chrysanthemum perforations, silk-thread reinforcement grid, and kiribori stipple rings. (file: https://infinitedevices.org/assets/library/sketch/ise-katagami-stencil.js)
+- [Dodecagonal Quasicrystal Grid](https://infinitedevices.org/library/dodecagonal-quasicrystal-grid.html): 12-fold Stampfli dodecagonal quasicrystal lattice interleaving vermilion and carbon ink point sets with aperiodic concentric modulation rings on archival paper. (file: https://infinitedevices.org/assets/library/sketch/dodecagonal-quasicrystal-grid.js)
 
 ## Library: Sketch 3D
 
@@ -1264,6 +1272,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Kengo Chidori Lattice](https://infinitedevices.org/library/kengo-chidori-lattice-3d.html): Interlocking cypress Chidori timber joinery lattice with brass dowel pins cantilevered above a charred cedar plinth. (file: https://infinitedevices.org/assets/library/sketch/kengo-chidori-lattice-3d.js)
 - [Schwarz P Minimal Shell 3D](https://infinitedevices.org/library/schwarz-p-minimal-shell-3d.html): Triply periodic Schwarz P minimal surface architectural pavilion rendered as saddle-curved porcelain-limestone arches with warm brass interior ribs. (file: https://infinitedevices.org/assets/library/sketch/schwarz-p-minimal-shell-3d.js)
 - [Trabeculae Bone Lattice 3D](https://infinitedevices.org/library/trabeculae-bone-lattice-3d.html): Cancellous bone trabecular strut architecture with load-aligned branching cylinders, porous organic nodes, and warm marrow-amber core accents. (file: https://infinitedevices.org/assets/library/sketch/trabeculae-bone-lattice-3d.js)
+- [Weaire-Phelan Foam 3D](https://infinitedevices.org/library/weaire-phelan-foam-3d.html): Weaire-Phelan minimal-surface foam cluster combining irregular dodecahedral and tetrakaidecahedral steel cells against a dark concrete plinth. (file: https://infinitedevices.org/assets/library/sketch/weaire-phelan-foam-3d.js)
+- [Prouve Folded Portal 3D](https://infinitedevices.org/library/prouve-folded-portal-3d.html): Jean Prouve Maison du Peuple inspired rhythmic folded sheet-metal portal frames, sawtooth clerestory trusses, and terracotta-oxide spandrel ribs. (file: https://infinitedevices.org/assets/library/sketch/prouve-folded-portal-3d.js)
 
 ## Library: Synths
 
@@ -1457,6 +1467,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Kalimba Lamella Tine Synth](https://infinitedevices.org/library/kalimba-lamella-tine-synth.html): Struck spring-steel lamella tine physical model combining inharmonic bending modes, thumb-pluck transient, and hollow gourd body resonance. (file: https://infinitedevices.org/assets/templates/kalimba-lamella-tine-synth.inf)
 - [Clavichord Tangent Synth](https://infinitedevices.org/library/clavichord-tangent-synth.html): Brass-tangent struck clavichord synthesizer with bebung pitch-vibrato modulation, dispersive string partials, tangent impact transient, and warm spruce soundboard resonance. (file: https://infinitedevices.org/assets/templates/clavichord-tangent-synth.inf)
 - [Balafon Gourd Resonator Synth](https://infinitedevices.org/library/balafon-gourd-resonator-synth.html): West African balafon rosewood slat struck with a rubber mallet, coupled to a tuned calabash gourd Helmholtz resonator and mirliton membrane buzz. (file: https://infinitedevices.org/assets/templates/balafon-gourd-resonator-synth.inf)
+- [PPG Wave Sweep Synth](https://infinitedevices.org/library/ppg-wave-sweep-synth.html): PPG Wave 2.2 stepped wavetable synthesizer with dual phase-modulated harmonic banks, wave-scan index sweep, and resonant lowpass filter. (file: https://infinitedevices.org/assets/templates/ppg-wave-sweep-synth.inf)
+- [Cimbalom Hammered Synth](https://infinitedevices.org/library/cimbalom-hammered-synth.html): Hungarian cimbalom hammered dulcimer physical model with felt-mallet transient, dual detuned string banks, and resonant spruce soundboard comb. (file: https://infinitedevices.org/assets/templates/cimbalom-hammered-synth.inf)
 
 ## Library: Audio Effects
 
@@ -1652,6 +1664,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Solina Triple Chorus FX](https://infinitedevices.org/library/solina-triple-chorus-fx.html): Three-phase BBD ensemble chorus driven by dual slow-and-fast LFOs at 120-degree phase offsets with warm analog string-machine sheen. (file: https://infinitedevices.org/assets/templates/solina-triple-chorus-fx.inf)
 - [Leslie Rotary Horn FX](https://infinitedevices.org/library/leslie-rotary-horn-fx.html): Dual-band rotating horn and drum speaker cabinet with Doppler allpass phase sweep, amplitude horn modulation, and warm tube preamp drive. (file: https://infinitedevices.org/assets/templates/leslie-rotary-horn-fx.inf)
 - [Morley Oil-Can Delay FX](https://infinitedevices.org/library/morley-oilcan-delay-fx.html): Tel-Ray Morley rotating oil-can electrostatic delay modeled with eccentric platter pitch wobble, asymmetric dielectric saturation, and damped repeats. (file: https://infinitedevices.org/assets/templates/morley-oilcan-delay-fx.inf)
+- [H910 Harmonizer Delay FX](https://infinitedevices.org/library/h910-harmonizer-delay-fx.html): Eventide H910 style pitch-shifting studio delay with dual cross-coupled feedback paths, subtle harmonic detune, and transformer saturation. (file: https://infinitedevices.org/assets/templates/h910-harmonizer-delay-fx.inf)
+- [Watkins Copicat Multihead FX](https://infinitedevices.org/library/watkins-copicat-multihead-fx.html): Watkins Copicat three-head magnetic tape loop echo with capstan wow-and-flutter, oxide high-frequency rolloff, and warm tube preamp saturation. (file: https://infinitedevices.org/assets/templates/watkins-copicat-multihead-fx.inf)
 
 ## Library: 3D
 
@@ -2043,7 +2057,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 
 ## Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 219 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 221 live audio-reactive WebGL visuals, each with a copy-paste iframe
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Iridescent Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
 - [Hyperspace Tunnel](https://infinitedevices.org/embeds/hyperspace-tunnel.html): Radial stars and light streaks. The warp speeds up on the beat.
@@ -2263,3 +2277,5 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Birefringent Photoelastic Arc](https://infinitedevices.org/embeds/birefringent-photoelastic-arc.html): Polarized photoelastic stress-optic interference fringes across twin loaded structural arches. Bass modulates mechanical stress, mids rotate the analyzer.
 - [Cahn-Hilliard Spinodal](https://infinitedevices.org/embeds/cahn-hilliard-spinodal.html): Cahn-Hilliard spinodal decomposition bicontinuous phase-separation domains with sharp interfacial tension ridges. Bass shears the phase field, mids tune domain coarseness, and highs illuminate interfacial boundaries.
 - [Kuramoto Phase Waves](https://infinitedevices.org/embeds/kuramoto-phase-waves.html): Kuramoto coupled-oscillator phase turbulence and spiral chimera defects mapped across cobalt-amber wavefronts. Bass drives coupling synchronization, mids shift spiral frequency, and highs brighten defect cores.
+- [Cherenkov Phase Cone](https://infinitedevices.org/embeds/cherenkov-phase-cone.html): Audio-reactive WebGL Cherenkov radiation Mach cone in deep reactor water.
+- [Ammann-Beenker Quasicrystal](https://infinitedevices.org/embeds/ammann-beenker-quasicrystal.html): Audio-reactive WebGL Ammann-Beenker 8-fold octagonal quasicrystal lattice.

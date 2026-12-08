@@ -6145,7 +6145,73 @@
         "Field Effect",
         "Audio Out"
       ]
+    },
+    {
+      "id": "ppg-wave-sweep-synth",
+      "name": "PPG Wave Sweep Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "PPG Wave 2.2 stepped wavetable synthesizer with dual phase-modulated harmonic banks, wave-scan index sweep, and resonant lowpass filter.",
+      "price": 0,
+      "preview": "assets/templates/ppg-wave-sweep-synth.webp",
+      "file": "assets/templates/ppg-wave-sweep-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "cimbalom-hammered-synth",
+      "name": "Cimbalom Hammered Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Hungarian cimbalom hammered dulcimer physical model with felt-mallet transient, dual detuned string banks, and resonant spruce soundboard comb.",
+      "price": 0,
+      "preview": "assets/templates/cimbalom-hammered-synth.webp",
+      "file": "assets/templates/cimbalom-hammered-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "h910-harmonizer-delay-fx",
+      "name": "H910 Harmonizer Delay FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Eventide H910 style pitch-shifting studio delay with dual cross-coupled feedback paths, subtle harmonic detune, and transformer saturation.",
+      "price": 0,
+      "preview": "assets/templates/h910-harmonizer-delay-fx.webp",
+      "file": "assets/templates/h910-harmonizer-delay-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "watkins-copicat-multihead-fx",
+      "name": "Watkins Copicat Multihead FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Watkins Copicat three-head magnetic tape loop echo with capstan wow-and-flutter, oxide high-frequency rolloff, and warm tube preamp saturation.",
+      "price": 0,
+      "preview": "assets/templates/watkins-copicat-multihead-fx.webp",
+      "file": "assets/templates/watkins-copicat-multihead-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
     }
   ],
-  "count": 374
+  "count": 378
 }

@@ -880,6 +880,14 @@
   "embeds/kuramoto-phase-waves.html": {
    "font-size": 2,
    "hex": 6
+  },
+  "embeds/cherenkov-phase-cone.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/ammann-beenker-quasicrystal.html": {
+   "font-size": 2,
+   "hex": 6
   }
  },
  "embeds/cyberpunk-neon-rain-reflections.html": {
