@@ -872,6 +872,14 @@
   "embeds/turrell-ganzfeld-skyspace.html": {
    "font-size": 2,
    "hex": 6
+  },
+  "embeds/cahn-hilliard-spinodal.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/kuramoto-phase-waves.html": {
+   "font-size": 2,
+   "hex": 6
   }
  },
  "embeds/cyberpunk-neon-rain-reflections.html": {

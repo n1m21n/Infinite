@@ -523,6 +523,9 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Kalimba Lamella Tine Synth](https://infinitedevices.org/library/kalimba-lamella-tine-synth.html): Struck spring-steel lamella tine physical model combining inharmonic bending modes, thumb-pluck transient, and hollow gourd body resonance. (file: https://infinitedevices.org/assets/templates/kalimba-lamella-tine-synth.inf)
 - [Solina Triple Chorus FX](https://infinitedevices.org/library/solina-triple-chorus-fx.html): Three-phase BBD ensemble chorus driven by dual slow-and-fast LFOs at 120-degree phase offsets with warm analog string-machine sheen. (file: https://infinitedevices.org/assets/templates/solina-triple-chorus-fx.inf)
 - [Leslie Rotary Horn FX](https://infinitedevices.org/library/leslie-rotary-horn-fx.html): Dual-band rotating horn and drum speaker cabinet with Doppler allpass phase sweep, amplitude horn modulation, and warm tube preamp drive. (file: https://infinitedevices.org/assets/templates/leslie-rotary-horn-fx.inf)
+- [Clavichord Tangent Synth](https://infinitedevices.org/library/clavichord-tangent-synth.html): Brass-tangent struck clavichord synthesizer with bebung pitch-vibrato modulation, dispersive string partials, tangent impact transient, and warm spruce soundboard resonance. (file: https://infinitedevices.org/assets/templates/clavichord-tangent-synth.inf)
+- [Balafon Gourd Resonator Synth](https://infinitedevices.org/library/balafon-gourd-resonator-synth.html): West African balafon rosewood slat struck with a rubber mallet, coupled to a tuned calabash gourd Helmholtz resonator and mirliton membrane buzz. (file: https://infinitedevices.org/assets/templates/balafon-gourd-resonator-synth.inf)
+- [Morley Oil-Can Delay FX](https://infinitedevices.org/library/morley-oilcan-delay-fx.html): Tel-Ray Morley rotating oil-can electrostatic delay modeled with eccentric platter pitch wobble, asymmetric dielectric saturation, and damped repeats. (file: https://infinitedevices.org/assets/templates/morley-oilcan-delay-fx.inf)
 
 ## Library: Community
 
@@ -861,6 +864,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Karman Vortex Wake](https://infinitedevices.org/library/karmann-vortex-wake.html): Alternating Von Karman vortex street shedding behind a cylinder with Schlieren refractive streamline contours. (file: https://infinitedevices.org/assets/library/pixel/karmann-vortex-wake.field)
 - [Thin-Film Soap Drainage](https://infinitedevices.org/library/thin-film-soap-drainage.html): Surfactant soap film drainage domains bordered by razor-sharp Newton thin-film optical interference fringes. (file: https://infinitedevices.org/assets/library/pixel/thin-film-soap-drainage.field)
 - [Birefringent Photoelastic Arc](https://infinitedevices.org/library/birefringent-photoelastic-arc.html): Polarized photoelastic stress-optic isochromatic fringes and dark isoclinic brushes across twin loaded structural arches. (file: https://infinitedevices.org/assets/library/pixel/birefringent-photoelastic-arc.field)
+- [Cahn-Hilliard Spinodal](https://infinitedevices.org/library/cahn-hilliard-spinodal.html): Cahn-Hilliard spinodal decomposition bicontinuous phase-separation domains with sharp interfacial tension ridges. (file: https://infinitedevices.org/assets/library/pixel/cahn-hilliard-spinodal.field)
+- [Kuramoto Phase Waves](https://infinitedevices.org/library/kuramoto-phase-waves.html): Kuramoto coupled-oscillator phase turbulence and spiral chimera defects mapped across cobalt-amber wavefronts. (file: https://infinitedevices.org/assets/library/pixel/kuramoto-phase-waves.field)
 
 ## Library: Sketch
 
@@ -1062,6 +1067,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Sashiko Asanoha Stitch](https://infinitedevices.org/library/sashiko-asanoha-stitch.html): Japanese indigo-dyed running-stitch hemp-leaf lattice with ecru thread geometry and madder-red tension knots. (file: https://infinitedevices.org/assets/library/sketch/sashiko-asanoha-stitch.js)
 - [Hakone Yosegi Marquetry](https://infinitedevices.org/library/yosegi-hakone-marquetry.html): Diagonal Hakone Yosegi-zaiku wood marquetry bands combining asa-no-ha stars, nested diamonds, and woven cedar-hinoki blocks. (file: https://infinitedevices.org/assets/library/sketch/yosegi-hakone-marquetry.js)
 - [Solari Split-Flap Matrix](https://infinitedevices.org/library/solari-splitflap-matrix.html): Mechanical split-flap departure board grid with hinged matte-slate tiles, geometric glyphs, and burnt-orange status flaps. (file: https://infinitedevices.org/assets/library/sketch/solari-splitflap-matrix.js)
+- [Zellige Star Mosaic](https://infinitedevices.org/library/zellige-star-mosaic.html): Moroccan hand-chiseled glazed terracotta zellige tessellation with 8-fold Khatam star rosettes, interlocking saft petals, and recessed limestone mortar seams. (file: https://infinitedevices.org/assets/library/sketch/zellige-star-mosaic.js)
+- [Sundial Analemma Chart](https://infinitedevices.org/library/sundial-analemma-chart.html): Astronomical brass gnomonic sundial projection plotting hyperbolic declination curves, radial hour lines, and the seasonal figure-eight solar analemma. (file: https://infinitedevices.org/assets/library/sketch/sundial-analemma-chart.js)
 
 ## Library: Sketch 3D
 
@@ -1255,6 +1262,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Otto Tensile Canopy](https://infinitedevices.org/library/otto-tensile-canopy-3d.html): Frei Otto prestressed hyperbolic tensile membrane canopy with steel compression masts and catenary edge cables. (file: https://infinitedevices.org/assets/library/sketch/otto-tensile-canopy-3d.js)
 - [Ando Formwork Coffers](https://infinitedevices.org/library/ando-formwork-coffers-3d.html): Monumental fair-faced concrete formwork wall with recessed tie-rod grid, cantilevered roof baffles, and a grazing light slit. (file: https://infinitedevices.org/assets/library/sketch/ando-formwork-coffers-3d.js)
 - [Kengo Chidori Lattice](https://infinitedevices.org/library/kengo-chidori-lattice-3d.html): Interlocking cypress Chidori timber joinery lattice with brass dowel pins cantilevered above a charred cedar plinth. (file: https://infinitedevices.org/assets/library/sketch/kengo-chidori-lattice-3d.js)
+- [Schwarz P Minimal Shell 3D](https://infinitedevices.org/library/schwarz-p-minimal-shell-3d.html): Triply periodic Schwarz P minimal surface architectural pavilion rendered as saddle-curved porcelain-limestone arches with warm brass interior ribs. (file: https://infinitedevices.org/assets/library/sketch/schwarz-p-minimal-shell-3d.js)
+- [Trabeculae Bone Lattice 3D](https://infinitedevices.org/library/trabeculae-bone-lattice-3d.html): Cancellous bone trabecular strut architecture with load-aligned branching cylinders, porous organic nodes, and warm marrow-amber core accents. (file: https://infinitedevices.org/assets/library/sketch/trabeculae-bone-lattice-3d.js)
 
 ## Library: Synths
 
@@ -1446,6 +1455,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Bandoneon Free Reed Synth](https://infinitedevices.org/library/bandoneon-free-reed-synth.html): Bellows-driven brass free-reed bandoneon synthesizer with asymmetric slit nonlinearity, chest-cavity formant damping, and dual-reed musette detune. (file: https://infinitedevices.org/assets/templates/bandoneon-free-reed-synth.inf)
 - [Casio CZ Phase Bell Synth](https://infinitedevices.org/library/casio-cz-phase-bell-synth.html): Dual-line phase-distortion synthesizer with resonant harmonic windowing, metallic partial clang, and velocity-tracked timbre decay. (file: https://infinitedevices.org/assets/templates/casio-cz-phase-bell-synth.inf)
 - [Kalimba Lamella Tine Synth](https://infinitedevices.org/library/kalimba-lamella-tine-synth.html): Struck spring-steel lamella tine physical model combining inharmonic bending modes, thumb-pluck transient, and hollow gourd body resonance. (file: https://infinitedevices.org/assets/templates/kalimba-lamella-tine-synth.inf)
+- [Clavichord Tangent Synth](https://infinitedevices.org/library/clavichord-tangent-synth.html): Brass-tangent struck clavichord synthesizer with bebung pitch-vibrato modulation, dispersive string partials, tangent impact transient, and warm spruce soundboard resonance. (file: https://infinitedevices.org/assets/templates/clavichord-tangent-synth.inf)
+- [Balafon Gourd Resonator Synth](https://infinitedevices.org/library/balafon-gourd-resonator-synth.html): West African balafon rosewood slat struck with a rubber mallet, coupled to a tuned calabash gourd Helmholtz resonator and mirliton membrane buzz. (file: https://infinitedevices.org/assets/templates/balafon-gourd-resonator-synth.inf)
 
 ## Library: Audio Effects
 
@@ -1640,6 +1651,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Studer B67 Tape Saturation FX](https://infinitedevices.org/library/studer-b67-tape-saturation-fx.html): Precision 15 ips magnetic tape machine modeling head-bump resonance, asymmetric hysteresis saturation, and capstan flutter. (file: https://infinitedevices.org/assets/templates/studer-b67-tape-saturation-fx.inf)
 - [Solina Triple Chorus FX](https://infinitedevices.org/library/solina-triple-chorus-fx.html): Three-phase BBD ensemble chorus driven by dual slow-and-fast LFOs at 120-degree phase offsets with warm analog string-machine sheen. (file: https://infinitedevices.org/assets/templates/solina-triple-chorus-fx.inf)
 - [Leslie Rotary Horn FX](https://infinitedevices.org/library/leslie-rotary-horn-fx.html): Dual-band rotating horn and drum speaker cabinet with Doppler allpass phase sweep, amplitude horn modulation, and warm tube preamp drive. (file: https://infinitedevices.org/assets/templates/leslie-rotary-horn-fx.inf)
+- [Morley Oil-Can Delay FX](https://infinitedevices.org/library/morley-oilcan-delay-fx.html): Tel-Ray Morley rotating oil-can electrostatic delay modeled with eccentric platter pitch wobble, asymmetric dielectric saturation, and damped repeats. (file: https://infinitedevices.org/assets/templates/morley-oilcan-delay-fx.inf)
 
 ## Library: 3D
 
@@ -2031,7 +2043,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 
 ## Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 217 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 219 live audio-reactive WebGL visuals, each with a copy-paste iframe
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Iridescent Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
 - [Hyperspace Tunnel](https://infinitedevices.org/embeds/hyperspace-tunnel.html): Radial stars and light streaks. The warp speeds up on the beat.
@@ -2249,3 +2261,5 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Karman Vortex Wake](https://infinitedevices.org/embeds/karmann-vortex-wake.html): Alternating fluid vortex street shedding behind a cylinder in laminar flow. Bass drives shedding rate, mids curl the eddies, highs sharpen Schlieren contours.
 - [Thin-Film Soap Drainage](https://infinitedevices.org/embeds/thin-film-soap-drainage.html): Surfactant soap film drainage domains bordered by razor-sharp Newton interference fringes. Bass shears the membrane, mids shift dispersion, highs brighten the rims.
 - [Birefringent Photoelastic Arc](https://infinitedevices.org/embeds/birefringent-photoelastic-arc.html): Polarized photoelastic stress-optic interference fringes across twin loaded structural arches. Bass modulates mechanical stress, mids rotate the analyzer.
+- [Cahn-Hilliard Spinodal](https://infinitedevices.org/embeds/cahn-hilliard-spinodal.html): Cahn-Hilliard spinodal decomposition bicontinuous phase-separation domains with sharp interfacial tension ridges. Bass shears the phase field, mids tune domain coarseness, and highs illuminate interfacial boundaries.
+- [Kuramoto Phase Waves](https://infinitedevices.org/embeds/kuramoto-phase-waves.html): Kuramoto coupled-oscillator phase turbulence and spiral chimera defects mapped across cobalt-amber wavefronts. Bass drives coupling synchronization, mids shift spiral frequency, and highs brighten defect cores.

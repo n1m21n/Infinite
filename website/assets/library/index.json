@@ -20437,7 +20437,200 @@
       "file": "assets/library/pixel/birefringent-photoelastic-arc.field",
       "preview": "assets/library/previews/birefringent-photoelastic-arc.jpg",
       "bytes": 1437
+    },
+    {
+      "id": "zellige-star-mosaic",
+      "name": "Zellige Star Mosaic",
+      "kind": "Generator",
+      "tags": [
+        "zellige",
+        "moroccan",
+        "mosaic",
+        "tessellation",
+        "ceramic",
+        "geometric",
+        "sketch"
+      ],
+      "description": "Moroccan hand-chiseled glazed terracotta zellige tessellation with 8-fold Khatam star rosettes, interlocking saft petals, and recessed limestone mortar seams.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/zellige-star-mosaic.js",
+      "preview": "assets/library/previews/zellige-star-mosaic.jpg",
+      "bytes": 3580
+    },
+    {
+      "id": "sundial-analemma-chart",
+      "name": "Sundial Analemma Chart",
+      "kind": "Generator",
+      "tags": [
+        "sundial",
+        "analemma",
+        "astronomy",
+        "brass",
+        "engraving",
+        "gnomonic",
+        "sketch"
+      ],
+      "description": "Astronomical brass gnomonic sundial projection plotting hyperbolic declination curves, radial hour lines, and the seasonal figure-eight solar analemma.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/sundial-analemma-chart.js",
+      "preview": "assets/library/previews/sundial-analemma-chart.jpg",
+      "bytes": 3609
+    },
+    {
+      "id": "schwarz-p-minimal-shell-3d",
+      "name": "Schwarz P Minimal Shell 3D",
+      "kind": "Generator",
+      "tags": [
+        "schwarz-p",
+        "minimal-surface",
+        "architecture",
+        "sculpture",
+        "3d",
+        "sketch-3d"
+      ],
+      "description": "Triply periodic Schwarz P minimal surface architectural pavilion rendered as saddle-curved porcelain-limestone arches with warm brass interior ribs.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/schwarz-p-minimal-shell-3d.js",
+      "preview": "assets/library/previews/schwarz-p-minimal-shell-3d.jpg",
+      "bytes": 2123
+    },
+    {
+      "id": "trabeculae-bone-lattice-3d",
+      "name": "Trabeculae Bone Lattice 3D",
+      "kind": "Generator",
+      "tags": [
+        "trabeculae",
+        "lattice",
+        "biomimetic",
+        "organic",
+        "architecture",
+        "3d",
+        "sketch-3d"
+      ],
+      "description": "Cancellous bone trabecular strut architecture with load-aligned branching cylinders, porous organic nodes, and warm marrow-amber core accents.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/trabeculae-bone-lattice-3d.js",
+      "preview": "assets/library/previews/trabeculae-bone-lattice-3d.jpg",
+      "bytes": 2313
+    },
+    {
+      "id": "clavichord-tangent-synth",
+      "name": "Clavichord Tangent Synth",
+      "kind": "Generator",
+      "tags": [
+        "clavichord",
+        "tangent",
+        "bebung",
+        "acoustic",
+        "baroque",
+        "synth"
+      ],
+      "description": "Brass-tangent struck clavichord synthesizer with bebung pitch-vibrato modulation, dispersive string partials, tangent impact transient, and warm spruce soundboard resonance.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/clavichord-tangent-synth.inf",
+      "preview": "assets/library/previews/clavichord-tangent-synth.jpg",
+      "bytes": 2041
+    },
+    {
+      "id": "balafon-gourd-resonator-synth",
+      "name": "Balafon Gourd Resonator Synth",
+      "kind": "Generator",
+      "tags": [
+        "balafon",
+        "marimba",
+        "helmholtz",
+        "gourd",
+        "percussion",
+        "synth"
+      ],
+      "description": "West African balafon rosewood slat struck with a rubber mallet, coupled to a tuned calabash gourd Helmholtz resonator and mirliton membrane buzz.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/balafon-gourd-resonator-synth.inf",
+      "preview": "assets/library/previews/balafon-gourd-resonator-synth.jpg",
+      "bytes": 2035
+    },
+    {
+      "id": "morley-oilcan-delay-fx",
+      "name": "Morley Oil-Can Delay FX",
+      "kind": "Generator",
+      "tags": [
+        "morley",
+        "oil-can",
+        "tel-ray",
+        "delay",
+        "vibrato",
+        "analog",
+        "effect"
+      ],
+      "description": "Tel-Ray Morley rotating oil-can electrostatic delay modeled with eccentric platter pitch wobble, asymmetric dielectric saturation, and damped repeats.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/morley-oilcan-delay-fx.inf",
+      "preview": "assets/library/previews/morley-oilcan-delay-fx.jpg",
+      "bytes": 2163
+    },
+    {
+      "id": "cahn-hilliard-spinodal",
+      "name": "Cahn-Hilliard Spinodal",
+      "kind": "Generator",
+      "tags": [
+        "cahn-hilliard",
+        "spinodal",
+        "phase-separation",
+        "fluid",
+        "shader",
+        "pixel"
+      ],
+      "description": "Cahn-Hilliard spinodal decomposition bicontinuous phase-separation domains with sharp interfacial tension ridges.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/cahn-hilliard-spinodal.field",
+      "preview": "assets/library/previews/cahn-hilliard-spinodal.jpg",
+      "bytes": 1283
+    },
+    {
+      "id": "kuramoto-phase-waves",
+      "name": "Kuramoto Phase Waves",
+      "kind": "Generator",
+      "tags": [
+        "kuramoto",
+        "oscillators",
+        "synchronization",
+        "spiral",
+        "waves",
+        "pixel"
+      ],
+      "description": "Kuramoto coupled-oscillator phase turbulence and spiral chimera defects mapped across cobalt-amber wavefronts.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/kuramoto-phase-waves.field",
+      "preview": "assets/library/previews/kuramoto-phase-waves.jpg",
+      "bytes": 1382
     }
   ],
-  "count": 953
+  "count": 982
 }

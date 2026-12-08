@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Morley Oil-Can Delay FX",
+    "author": "Infinite",
+    "description": "Tel-Ray Morley rotating oil-can electrostatic delay modeled with eccentric platter pitch wobble, asymmetric dielectric saturation, and damped repeats.",
+    "domain": "effect"
+  },
+  "device": {
+    "code": "# Morley Oil-Can Delay FX (Field Effect)\nparam float speed = 0.48 [0.1, 1.0];\nparam float wobble = 0.62 [0.0, 1.0];\nparam float regen = 0.54 [0.0, 0.85];\nparam float mix = 0.65 [0.0, 1.0];\n\nstate float lfo = 0;\nstate float ap1 = 0; state float ap2 = 0; state float ap3 = 0; state float ap4 = 0;\nstate float lp = 0; state float fb = 0;\n\nlfo = (lfo + (0.6 + speed * 2.8) / sr) % 1.0;\n# Eccentric platter wobble + secondary motor flutter\nmod = sin(lfo * 6.2831853) * 0.75 + sin(lfo * 18.8495559) * 0.25;\ng = clamp(0.55 + mod * 0.28 * wobble, -0.86, 0.86);\n\n# Asymmetric dielectric oil-can saturation\nsig = in + fb * regen * 0.68;\nsat = sig / (1.0 + abs(sig * 0.35 + 0.08));\n\ny1 = -g * sat + ap1; ap1 = sat + g * y1;\ny2 = -g * y1 + ap2; ap2 = y1 + g * y2;\ny3 = -g * y2 + ap3; ap3 = y2 + g * y3;\ny4 = -g * y3 + ap4; ap4 = y3 + g * y4;\n\nlp = lp + 0.32 * (y4 - lp);\nfb = clamp(lp, -0.95, 0.95);\nout = clamp((in * (1.0 - mix * 0.38) + lp * mix) * 0.72, -0.90, 0.90);\n",
+    "params": {
+      "speed": 0.48,
+      "wobble": 0.62,
+      "regen": 0.54,
+      "mix": 0.65
+    }
+  }
+}

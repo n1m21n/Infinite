@@ -11058,6 +11058,199 @@
       "groove": 0.55,
       "fill": 0.2,
       "gain": -6.0
+    },
+    {
+      "id": "clavichord_tangent",
+      "family": "experimental",
+      "bpm": [
+        82,
+        108
+      ],
+      "swing": 0.04,
+      "scale": [
+        0,
+        3
+      ],
+      "drums": {
+        "kick": "",
+        "snare": "",
+        "chat": "",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0..4..2..0..5..4.",
+      "fx": [
+        "Field Effect"
+      ],
+      "synth": [
+        "Field Synth"
+      ],
+      "ban": [
+        "Bitcrush"
+      ],
+      "glitch": 0.0,
+      "mod": 0.5,
+      "refs": [
+        "Clavichord brass-tangent struck string with bebung vibrato and spruce soundboard"
+      ],
+      "sidechain": false,
+      "chords": {
+        "size": [
+          3
+        ],
+        "beats": 4.0,
+        "strum": 18,
+        "human": 9
+      },
+      "notefx": [
+        "Humanizer"
+      ],
+      "motif": {
+        "synth": [
+          "Field Synth"
+        ],
+        "density": 0.55,
+        "octave": 4,
+        "gate": 70,
+        "gain": -6.0,
+        "rate": 0.5,
+        "range": 12
+      },
+      "groove": 0.5,
+      "fill": 0.15,
+      "gain": -6.0
+    },
+    {
+      "id": "balafon_gourd_resonator",
+      "family": "experimental",
+      "bpm": [
+        98,
+        124
+      ],
+      "swing": 0.12,
+      "scale": [
+        9,
+        10
+      ],
+      "drums": {
+        "kick": "",
+        "snare": "",
+        "chat": "",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0.2.4.0.2.5.4.2.",
+      "fx": [
+        "Field Effect"
+      ],
+      "synth": [
+        "Field Synth"
+      ],
+      "ban": [
+        "Bitcrush"
+      ],
+      "glitch": 0.0,
+      "mod": 0.55,
+      "refs": [
+        "West African balafon rosewood slat with calabash gourd Helmholtz resonator and mirliton buzz"
+      ],
+      "sidechain": false,
+      "chords": {
+        "size": [
+          3
+        ],
+        "beats": 2.0,
+        "strum": 14,
+        "human": 10
+      },
+      "notefx": [
+        "Humanizer"
+      ],
+      "motif": {
+        "synth": [
+          "Field Synth"
+        ],
+        "density": 0.65,
+        "octave": 4,
+        "gate": 55,
+        "gain": -6.0,
+        "rate": 0.25,
+        "range": 12
+      },
+      "groove": 0.65,
+      "fill": 0.25,
+      "gain": -6.0
+    },
+    {
+      "id": "morley_oilcan_delay",
+      "family": "experimental",
+      "bpm": [
+        88,
+        112
+      ],
+      "swing": 0.08,
+      "scale": [
+        1,
+        7
+      ],
+      "drums": {
+        "kick": "",
+        "snare": "",
+        "chat": "",
+        "ohat": "",
+        "clap": "",
+        "tom": "",
+        "htom": "",
+        "bell": ""
+      },
+      "bass": "0..0.3.5.0..4.2.",
+      "fx": [
+        "Field Effect"
+      ],
+      "synth": [
+        "Analog"
+      ],
+      "ban": [
+        "Bitcrush"
+      ],
+      "glitch": 0.0,
+      "mod": 0.6,
+      "refs": [
+        "Tel-Ray Morley rotating oil-can electrostatic delay with eccentric pitch wobble and dielectric saturation"
+      ],
+      "sidechain": false,
+      "chords": {
+        "size": [
+          3,
+          4
+        ],
+        "beats": 4.0,
+        "strum": 15,
+        "human": 8
+      },
+      "notefx": [
+        "Humanizer"
+      ],
+      "motif": {
+        "synth": [
+          "Analog"
+        ],
+        "density": 0.5,
+        "octave": 3,
+        "gate": 65,
+        "gain": -6.0,
+        "rate": 0.5,
+        "range": 12
+      },
+      "groove": 0.55,
+      "fill": 0.2,
+      "gain": -6.0
     }
   ]
 }

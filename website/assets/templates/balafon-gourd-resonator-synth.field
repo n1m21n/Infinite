@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Balafon Gourd Resonator Synth",
+    "author": "Infinite",
+    "description": "West African balafon rosewood slat struck with a rubber mallet, coupled to a tuned calabash gourd Helmholtz resonator and mirliton membrane buzz.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Balafon Gourd Resonator Synth (Field Synth)\nparam float mallet = 0.58 [0.1, 1.0];\nparam float gourd = 0.72 [0.0, 1.0];\nparam float buzz = 0.36 [0.0, 1.0];\nparam float decay = 0.44 [0.1, 0.9];\n\nstate float ph1 = 0; state float ph2 = 0;\nstate float env = 0; state float res1 = 0; state float res2 = 0;\n\nenv = env + (gate - env) * (0.08 * gate + (0.0005 + (1.0 - decay) * 0.0012) * (1.0 - gate));\nph1 = (ph1 + freq / sr) % 1.0;\nph2 = (ph2 + freq * 3.98 / sr) % 1.0;\n\nslat = sin(ph1 * 6.2831853) * 0.76 + sin(ph2 * 6.2831853) * mallet * 0.38 * env;\nmirliton = slat + buzz * 0.32 * slat * slat * slat;\n\nw0 = clamp(6.2831853 * min(freq, sr * 0.22) / sr, 0.01, 0.85);\nres1 = clamp(res1 + w0 * (mirliton - res2 - (0.28 - gourd * 0.16) * res1), -2.0, 2.0);\nres2 = clamp(res2 + w0 * res1, -2.0, 2.0);\n\nmixSig = (slat * 0.45 + res1 * (0.35 + gourd * 0.55)) * env;\nout = clamp(mixSig / (1.0 + abs(mixSig * 0.25)) * 0.28, -0.90, 0.90);\n",
+    "params": {
+      "mallet": 0.58,
+      "gourd": 0.72,
+      "buzz": 0.36,
+      "decay": 0.44
+    }
+  }
+}

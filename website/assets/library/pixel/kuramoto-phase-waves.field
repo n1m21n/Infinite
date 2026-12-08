@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Kuramoto Phase Waves",
+    "author": "Infinite",
+    "description": "Kuramoto coupled-oscillator phase turbulence and spiral chimera defects mapped across cobalt-amber wavefronts.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Kuramoto Phase Waves (Field Pixel)\nparam float coupling = 3.8 [1.5, 7.0];\nparam float chirality = 2.4 [0.5, 5.0];\nparam float speed = 0.55 [0.1, 1.0];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5) * coupling;\nc1 = vec2(-0.55, 0.32);\nc2 = vec2(0.58, -0.36);\n\na1 = atan2(p.y - c1.y, p.x - c1.x);\na2 = atan2(p.y - c2.y, p.x - c2.x);\nr1 = length(p - c1);\nr2 = length(p - c2);\n\ntheta = a1 * 2.0 - a2 * 2.0 + chirality * (r1 - r2) - t * 2.2 * speed + 0.9 * sin(p.x * 1.8 + cos(p.y * 1.7 + t * 0.6));\nsync = 0.5 + 0.5 * sin(theta);\ncontour = exp(-abs(sin(theta * 2.0)) * 5.0);\ncore = exp(-r1 * 2.4) + exp(-r2 * 2.4);\n\ncolDeep = vec3(0.043, 0.055, 0.098);\ncolCobalt = vec3(0.180, 0.369, 0.667);\ncolAmber = vec3(0.949, 0.639, 0.349);\ncolIvory = vec3(0.910, 0.894, 0.851);\n\nwave = mix(colDeep, colCobalt, smoothstep(0.15, 0.75, sync));\nwave = mix(wave, colAmber, smoothstep(0.65, 0.98, sync));\ncol = clamp(wave + colIvory * (contour * 0.38 + core * 0.55), 0.0, 1.0);\n",
+    "params": {
+      "coupling": 3.8,
+      "chirality": 2.4,
+      "speed": 0.55
+    }
+  }
+}

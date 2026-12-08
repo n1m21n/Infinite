@@ -1,0 +1,68 @@
+infinite-patch 1
+# Clavichord Tangent Synth
+node 1 Notes Note Sequencer
+  id notes
+  pos 0 1024
+  f rateBeats 0.5
+  i steps 16
+  i note0 48
+  i note1 55
+  i note2 60
+  i note3 62
+  i note4 64
+  i note5 62
+  i note6 60
+  i note7 55
+  i note8 50
+  i note9 57
+  i note10 62
+  i note11 65
+  i note12 64
+  i note13 60
+  i note14 57
+  i note15 55
+  b en0 1
+  b en1 1
+  b en2 1
+  b en3 1
+  b en4 1
+  b en5 1
+  b en6 1
+  b en7 1
+  b en8 1
+  b en9 1
+  b en10 1
+  b en11 1
+  b en12 1
+  b en13 1
+  b en14 1
+  b en15 1
+end
+node 2 Audio Field Synth
+  id synth
+  pos 360 1024
+  s code # Clavichord Tangent Synth (Field Synth)\nparam float bebung = 0.45 [0.0, 1.0];\nparam float tangent = 0.62 [0.1, 1.0];\nparam float dispersion = 0.38 [0.0, 1.0];\nparam float decay = 0.52 [0.1, 0.9];\n\nstate float ph1 = 0; state float ph2 = 0; state float vib = 0;\nstate float env = 0; state float lp = 0;\n\nenv = env + (gate - env) * (0.045 * gate + (0.00035 + (1.0 - decay) * 0.00085) * (1.0 - gate));\nvib = (vib + 5.6 / sr) % 1.0;\n\nf1 = freq * (1.0 + bebung * 0.0065 * sin(vib * 6.2831853) * env);\nph1 = (ph1 + f1 / sr) % 1.0;\nph2 = (ph2 + f1 * (2.0 + dispersion * 0.0042) / sr) % 1.0;\n\ns1 = sin(ph1 * 6.2831853 + tangent * 1.15 * env * sin(ph1 * 12.5663706));\ns2 = sin(ph2 * 6.2831853) * (0.45 + 0.35 * tangent);\nraw = (s1 * 0.68 + s2 * 0.42 + sin(ph1 * 18.8495559) * 0.22 * env * tangent) * env;\nlp = lp + (0.24 + tangent * 0.42 * env) * (raw - lp);\n\nout = clamp(lp / (1.0 + abs(lp * 0.28)) * 0.74, -0.90, 0.90);\n
+end
+node 3 Utility Audio Out
+  id speakers
+  pos 760 1024
+end
+node 4 Source Shape
+  id pic
+  pos 0 162
+  c fillColor 0.24 0.30 0.36
+  f size 0.24
+end
+node 5 Utility Output
+  id out
+  pos 460 0
+end
+node 6 Compositing Comment
+  pos 0 722
+  s text Clavichord Tangent Synth. Brass-tangent struck clavichord synthesizer with bebung pitch-vibrato modulation, dispersive string partials, tangent impact transient, and warm spruce soundboard resonance.
+  f width 340
+  f height 120
+end
+note synth 0 notes
+aud speakers 0 synth
+cable out 0 pic

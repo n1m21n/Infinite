@@ -6507,6 +6507,174 @@
       "refs": [
         "Polarized photoelastic stress-optic isochromatic fringes across loaded structural arches"
       ]
+    },
+    {
+      "id": "zellige_star_mosaic",
+      "taxonomy": "new",
+      "name": "Zellige Star Mosaic",
+      "palette": [
+        "#0B2C6B",
+        "#B3781F",
+        "#1C5D4A",
+        "#DFDBD2"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.25,
+      "pairs": [
+        "clavichord_tangent"
+      ],
+      "refs": [
+        "Moroccan hand-chiseled glazed terracotta zellige 8-fold star and petal tessellation"
+      ]
+    },
+    {
+      "id": "sundial_analemma_chart",
+      "taxonomy": "new",
+      "name": "Sundial Analemma Chart",
+      "palette": [
+        "#141311",
+        "#C9A45C",
+        "#E8DFC8",
+        "#7A5230"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.3,
+      "pairs": [
+        "clavichord_tangent"
+      ],
+      "refs": [
+        "Astronomical brass gnomonic hour-line projection and seasonal figure-eight solar analemma"
+      ]
+    },
+    {
+      "id": "schwarz_p_minimal_shell",
+      "taxonomy": "new",
+      "name": "Schwarz P Minimal Shell",
+      "palette": [
+        "#181A1F",
+        "#E3E1DB",
+        "#C5C216",
+        "#6D727A"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.35,
+      "pairs": [
+        "barberpole_shepard_phaser"
+      ],
+      "refs": [
+        "Triply periodic Schwarz P minimal surface architectural pavilion with saddle curvature"
+      ]
+    },
+    {
+      "id": "trabeculae_bone_lattice",
+      "taxonomy": "new",
+      "name": "Trabeculae Bone Lattice",
+      "palette": [
+        "#121316",
+        "#DFD8CC",
+        "#B88C5A",
+        "#4A525E"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.35,
+      "pairs": [
+        "balafon_gourd_resonator"
+      ],
+      "refs": [
+        "Cancellous bone trabecular load-aligned porous strut lattice and organic nodes"
+      ]
+    },
+    {
+      "id": "cahn_hilliard_spinodal",
+      "taxonomy": "new",
+      "name": "Cahn-Hilliard Spinodal",
+      "palette": [
+        "#0E1117",
+        "#E6B89C",
+        "#4281A4",
+        "#FE938C"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.55,
+      "pairs": [
+        "morley_oilcan_delay"
+      ],
+      "refs": [
+        "Cahn-Hilliard spinodal decomposition bicontinuous phase-separation domains"
+      ]
+    },
+    {
+      "id": "kuramoto_phase_waves",
+      "taxonomy": "new",
+      "name": "Kuramoto Phase Waves",
+      "palette": [
+        "#0B0D14",
+        "#2E5EAA",
+        "#F2A359",
+        "#E8E4D9"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.6,
+      "pairs": [
+        "barberpole_shepard_phaser"
+      ],
+      "refs": [
+        "Kuramoto coupled-oscillator phase turbulence and spiral chimera defects"
+      ]
     }
   ]
 }

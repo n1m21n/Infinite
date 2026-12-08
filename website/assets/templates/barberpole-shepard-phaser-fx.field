@@ -4,16 +4,16 @@
   "meta": {
     "name": "Barberpole Shepard Phaser FX",
     "author": "Infinite",
-    "description": "Endless-rising Shepard-style quadrature allpass phaser with two 180-degree offset sweep ramps, resonant feedback, and smooth crossfaded gain windows.",
+    "description": "Continuous rising Shepard-Risset barberpole allpass phaser with three octave-spaced crossfading sweep stages and resonant feedback.",
     "domain": "effect"
   },
   "device": {
-    "code": "param float rateHz = 0.32 [0.05, 3.0];\nparam float depth = 0.78 [0.1, 1.0];\nparam float feedback = 0.42 [0.0, 0.78];\nparam float mix = 0.72 [0.0, 1.0];\nstate float r1 = 0; state float fb = 0;\nstate float a1 = 0; state float a2 = 0; state float a3 = 0; state float a4 = 0;\nstate float b1 = 0; state float b2 = 0; state float b3 = 0; state float b4 = 0;\n\nr1 = (r1 + rateHz / sr) % 1.0;\nr2 = (r1 + 0.5) % 1.0;\nw1 = sin(3.14159265 * r1);\nw2 = sin(3.14159265 * r2);\n\nc1 = clamp(0.12 + 0.74 * r1 * depth, -0.88, 0.88);\nc2 = clamp(0.12 + 0.74 * r2 * depth, -0.88, 0.88);\n\nsrc = in + fb * feedback;\n\nx1 = -c1 * src + a1; a1 = src + c1 * x1;\nx2 = -c1 * x1 + a2; a2 = x1 + c1 * x2;\nx3 = -c1 * x2 + a3; a3 = x2 + c1 * x3;\nx4 = -c1 * x3 + a4; a4 = x3 + c1 * x4;\n\ny1 = -c2 * src + b1; b1 = src + c2 * y1;\ny2 = -c2 * y1 + b2; b2 = y1 + c2 * y2;\ny3 = -c2 * y2 + b3; b3 = y2 + c2 * y3;\ny4 = -c2 * y3 + b4; b4 = y3 + c2 * y4;\n\nwet = x4 * (w1 * w1) + y4 * (w2 * w2);\nfb = wet / (1.0 + abs(wet * 0.8));\nout = (in * (1.0 - mix) + (in * 0.5 + wet * 0.7) * mix) * 0.78;\n",
+    "code": "# Barberpole Shepard Phaser FX (Field Effect)\nparam float rate = 0.42 [0.05, 1.0];\nparam float depth = 0.78 [0.0, 1.0];\nparam float feedback = 0.48 [0.0, 0.85];\nparam float mix = 0.68 [0.0, 1.0];\n\nstate float ph = 0;\nstate float a1 = 0; state float a2 = 0;\nstate float b1 = 0; state float b2 = 0;\nstate float fb = 0;\n\nph = (ph + (0.08 + rate * 0.45) / sr) % 1.0;\npB = (ph + 0.5) % 1.0;\n\nwA = 0.5 - 0.5 * cos(ph * 6.2831853);\nwB = 1.0 - wA;\n\ngA = clamp(0.15 + ph * 0.72 * depth, -0.88, 0.88);\ngB = clamp(0.15 + pB * 0.72 * depth, -0.88, 0.88);\n\ndrv = (in + fb * feedback * 0.55);\ndrv = drv / (1.0 + abs(drv * 0.25));\n\nya1 = -gA * drv + a1; a1 = drv + gA * ya1;\nya2 = -gA * ya1 + a2; a2 = ya1 + gA * ya2;\n\nyb1 = -gB * drv + b1; b1 = drv + gB * yb1;\nyb2 = -gB * yb1 + b2; b2 = yb1 + gB * yb2;\n\nwet = ya2 * wA + yb2 * wB;\nfb = clamp(wet, -0.95, 0.95);\nout = clamp((in * (1.0 - mix * 0.42) + wet * mix) * 0.72, -0.90, 0.90);\n",
     "params": {
-      "rateHz": 0.32,
+      "rate": 0.42,
       "depth": 0.78,
-      "feedback": 0.42,
-      "mix": 0.72
+      "feedback": 0.48,
+      "mix": 0.68
     }
   }
 }

@@ -1,7 +1,7 @@
 {
  "name": "Infinite Library",
  "url": "https://infinitedevices.org/library.html",
- "count": 1464,
+ "count": 1476,
  "items": [
   {
    "id": "first-sound",
@@ -4825,6 +4825,45 @@
    "preview": "https://infinitedevices.org/assets/templates/leslie-rotary-horn-fx.webp",
    "sample": "",
    "page": "https://infinitedevices.org/library/leslie-rotary-horn-fx.html"
+  },
+  {
+   "id": "clavichord-tangent-synth",
+   "name": "Clavichord Tangent Synth",
+   "category": "Templates",
+   "type": "Template",
+   "description": "Brass-tangent struck clavichord synthesizer with bebung pitch-vibrato modulation, dispersive string partials, tangent impact transient, and warm spruce soundboard resonance.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/clavichord-tangent-synth.inf",
+   "preview": "https://infinitedevices.org/assets/templates/clavichord-tangent-synth.webp",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/clavichord-tangent-synth.html"
+  },
+  {
+   "id": "balafon-gourd-resonator-synth",
+   "name": "Balafon Gourd Resonator Synth",
+   "category": "Templates",
+   "type": "Template",
+   "description": "West African balafon rosewood slat struck with a rubber mallet, coupled to a tuned calabash gourd Helmholtz resonator and mirliton membrane buzz.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/balafon-gourd-resonator-synth.inf",
+   "preview": "https://infinitedevices.org/assets/templates/balafon-gourd-resonator-synth.webp",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/balafon-gourd-resonator-synth.html"
+  },
+  {
+   "id": "morley-oilcan-delay-fx",
+   "name": "Morley Oil-Can Delay FX",
+   "category": "Templates",
+   "type": "Template",
+   "description": "Tel-Ray Morley rotating oil-can electrostatic delay modeled with eccentric platter pitch wobble, asymmetric dielectric saturation, and damped repeats.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/morley-oilcan-delay-fx.inf",
+   "preview": "https://infinitedevices.org/assets/templates/morley-oilcan-delay-fx.webp",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/morley-oilcan-delay-fx.html"
   },
   {
    "id": "terrain-mandala",
@@ -19034,6 +19073,123 @@
    "preview": "https://infinitedevices.org/assets/library/previews/birefringent-photoelastic-arc.jpg",
    "sample": "",
    "page": "https://infinitedevices.org/library/birefringent-photoelastic-arc.html"
+  },
+  {
+   "id": "zellige-star-mosaic",
+   "name": "Zellige Star Mosaic",
+   "category": "Sketch",
+   "type": "Generator",
+   "description": "Moroccan hand-chiseled glazed terracotta zellige tessellation with 8-fold Khatam star rosettes, interlocking saft petals, and recessed limestone mortar seams.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/sketch/zellige-star-mosaic.js",
+   "preview": "https://infinitedevices.org/assets/library/previews/zellige-star-mosaic.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/zellige-star-mosaic.html"
+  },
+  {
+   "id": "sundial-analemma-chart",
+   "name": "Sundial Analemma Chart",
+   "category": "Sketch",
+   "type": "Generator",
+   "description": "Astronomical brass gnomonic sundial projection plotting hyperbolic declination curves, radial hour lines, and the seasonal figure-eight solar analemma.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/sketch/sundial-analemma-chart.js",
+   "preview": "https://infinitedevices.org/assets/library/previews/sundial-analemma-chart.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/sundial-analemma-chart.html"
+  },
+  {
+   "id": "schwarz-p-minimal-shell-3d",
+   "name": "Schwarz P Minimal Shell 3D",
+   "category": "Sketch 3D",
+   "type": "Generator",
+   "description": "Triply periodic Schwarz P minimal surface architectural pavilion rendered as saddle-curved porcelain-limestone arches with warm brass interior ribs.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/sketch/schwarz-p-minimal-shell-3d.js",
+   "preview": "https://infinitedevices.org/assets/library/previews/schwarz-p-minimal-shell-3d.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/schwarz-p-minimal-shell-3d.html"
+  },
+  {
+   "id": "trabeculae-bone-lattice-3d",
+   "name": "Trabeculae Bone Lattice 3D",
+   "category": "Sketch 3D",
+   "type": "Generator",
+   "description": "Cancellous bone trabecular strut architecture with load-aligned branching cylinders, porous organic nodes, and warm marrow-amber core accents.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/sketch/trabeculae-bone-lattice-3d.js",
+   "preview": "https://infinitedevices.org/assets/library/previews/trabeculae-bone-lattice-3d.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/trabeculae-bone-lattice-3d.html"
+  },
+  {
+   "id": "clavichord-tangent-synth",
+   "name": "Clavichord Tangent Synth",
+   "category": "Synths",
+   "type": "Generator",
+   "description": "Brass-tangent struck clavichord synthesizer with bebung pitch-vibrato modulation, dispersive string partials, tangent impact transient, and warm spruce soundboard resonance.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/clavichord-tangent-synth.inf",
+   "preview": "https://infinitedevices.org/assets/library/previews/clavichord-tangent-synth.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/clavichord-tangent-synth.html"
+  },
+  {
+   "id": "balafon-gourd-resonator-synth",
+   "name": "Balafon Gourd Resonator Synth",
+   "category": "Synths",
+   "type": "Generator",
+   "description": "West African balafon rosewood slat struck with a rubber mallet, coupled to a tuned calabash gourd Helmholtz resonator and mirliton membrane buzz.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/balafon-gourd-resonator-synth.inf",
+   "preview": "https://infinitedevices.org/assets/library/previews/balafon-gourd-resonator-synth.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/balafon-gourd-resonator-synth.html"
+  },
+  {
+   "id": "morley-oilcan-delay-fx",
+   "name": "Morley Oil-Can Delay FX",
+   "category": "Audio effects",
+   "type": "Generator",
+   "description": "Tel-Ray Morley rotating oil-can electrostatic delay modeled with eccentric platter pitch wobble, asymmetric dielectric saturation, and damped repeats.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/morley-oilcan-delay-fx.inf",
+   "preview": "https://infinitedevices.org/assets/library/previews/morley-oilcan-delay-fx.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/morley-oilcan-delay-fx.html"
+  },
+  {
+   "id": "cahn-hilliard-spinodal",
+   "name": "Cahn-Hilliard Spinodal",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Cahn-Hilliard spinodal decomposition bicontinuous phase-separation domains with sharp interfacial tension ridges.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/cahn-hilliard-spinodal.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/cahn-hilliard-spinodal.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/cahn-hilliard-spinodal.html"
+  },
+  {
+   "id": "kuramoto-phase-waves",
+   "name": "Kuramoto Phase Waves",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Kuramoto coupled-oscillator phase turbulence and spiral chimera defects mapped across cobalt-amber wavefronts.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/kuramoto-phase-waves.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/kuramoto-phase-waves.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/kuramoto-phase-waves.html"
   }
  ]
 }

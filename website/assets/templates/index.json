@@ -6096,7 +6096,56 @@
         "Field Effect",
         "Audio Out"
       ]
+    },
+    {
+      "id": "clavichord-tangent-synth",
+      "name": "Clavichord Tangent Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Brass-tangent struck clavichord synthesizer with bebung pitch-vibrato modulation, dispersive string partials, tangent impact transient, and warm spruce soundboard resonance.",
+      "price": 0,
+      "preview": "assets/templates/clavichord-tangent-synth.webp",
+      "file": "assets/templates/clavichord-tangent-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "balafon-gourd-resonator-synth",
+      "name": "Balafon Gourd Resonator Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "West African balafon rosewood slat struck with a rubber mallet, coupled to a tuned calabash gourd Helmholtz resonator and mirliton membrane buzz.",
+      "price": 0,
+      "preview": "assets/templates/balafon-gourd-resonator-synth.webp",
+      "file": "assets/templates/balafon-gourd-resonator-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "morley-oilcan-delay-fx",
+      "name": "Morley Oil-Can Delay FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Tel-Ray Morley rotating oil-can electrostatic delay modeled with eccentric platter pitch wobble, asymmetric dielectric saturation, and damped repeats.",
+      "price": 0,
+      "preview": "assets/templates/morley-oilcan-delay-fx.webp",
+      "file": "assets/templates/morley-oilcan-delay-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
     }
   ],
-  "count": 363
+  "count": 374
 }
