@@ -201,3 +201,59 @@ a.card:hover, .card:has(a.card-link:hover) { transform: translateY(-2px); box-sh
 
 /* ---------------------------------------------------------------- focus */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+
+/* ----------------------------------------------------- article download CTA */
+.article-dl-cta {
+  margin: 2.5rem 0 1.5rem;
+  padding: 24px;
+  border-radius: var(--radius-card, 16px);
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-1) 82%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.article-dl-kicker {
+  margin: 0 0 4px;
+  font: 600 0.75rem/1.2 var(--font-mono, ui-monospace, monospace);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+.article-dl-copy h3 { margin: 0 0 6px !important; font-size: 1.25rem !important; }
+.article-dl-copy p:last-child { margin: 0; color: var(--ink-2); font-size: 0.9375rem; }
+.article-dl-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+.article-sticky-cta {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 10px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-1) 92%, transparent);
+  backdrop-filter: blur(16px);
+  box-shadow: var(--shadow-2, 0 12px 32px rgba(0, 0, 0, 0.28));
+}
+.article-sticky-cta[hidden] { display: none; }
+.article-sticky-label { font-size: 0.875rem; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.article-sticky-label small { font-weight: 400; color: var(--ink-2); }
+.article-sticky-close {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-3);
+  font-size: 1.125rem;
+  line-height: 1;
+  padding: 4px 6px;
+  cursor: pointer;
+  border-radius: 50%;
+}
+.article-sticky-close:hover { color: var(--ink); }
+@media (max-width: 720px) {
+  .article-sticky-cta { display: none; }
+}

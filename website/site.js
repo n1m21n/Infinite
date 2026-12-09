@@ -51,6 +51,16 @@
   }
   const OS = detectOS();
   const OS_NAME = { mac: 'macOS', win: 'Windows', linux: 'Linux' };
+  const isArm = /arm|aarch/i.test(navigator.userAgent || '');
+  const DL_URLS = {
+    mac: 'https://github.com/n1m21n/Infinite/releases/latest/download/Infinite.dmg',
+    win: isArm
+      ? 'https://github.com/n1m21n/Infinite/releases/latest/download/Infinite-windows-ARM64.zip'
+      : 'https://github.com/n1m21n/Infinite/releases/latest/download/Infinite-windows-x64.zip',
+    linux: isArm
+      ? 'https://github.com/n1m21n/Infinite/releases/latest/download/Infinite-aarch64.AppImage'
+      : 'https://github.com/n1m21n/Infinite/releases/latest/download/Infinite-x86_64.AppImage'
+  };
 
   function initDownloads() {
     const primary = $(`.btn-dl[data-os="${OS}"]`);
@@ -58,27 +68,72 @@
       primary.classList.add('primary');
       primary.parentNode.prepend(primary);
     }
+    const dlUrl = (primary && primary.href) || DL_URLS[OS];
     $$('[data-download-link]').forEach((a) => {
       const label = $('[data-download-label]', a);
-      if (primary) {
-        a.href = primary.href;
+      if (dlUrl) {
+        a.href = dlUrl;
         if (OS === 'mac') a.setAttribute('download', 'Infinite.dmg');
         if (label) label.textContent = `Download for ${OS_NAME[OS]}`;
         a.addEventListener('click', () => {
-          if (typeof window.gtag === 'function') window.gtag('event', 'download_click', { os: OS_NAME[OS], from: a.id || 'nav' });
+          if (typeof window.gtag === 'function') window.gtag('event', 'download_click', { os: OS_NAME[OS], from: a.id || a.getAttribute('data-dl-from') || 'nav' });
         });
       } else {
-        a.href = '#download';
+        a.href = a.getAttribute('data-fallback-href') || '../download.html';
         if (OS === 'mobile') {
-          a.style.display = 'none'; // a phone cannot install desktop binary
+          if (a.classList.contains('nav-download')) a.style.display = 'none';
           const mobHero = document.getElementById('hero-mobile-cta');
           if (mobHero) mobHero.hidden = false;
           const mobDl = document.getElementById('download-mobile-note');
           if (mobDl) mobDl.hidden = false;
+          if (label) label.textContent = 'Desktop Download (Win / Mac / Linux)';
         }
         else if (label) label.textContent = 'Download Infinite';
       }
     });
+  }
+
+  function initArticleCTA() {
+    const bodyEl = $('article.post .prose') || $('body.research-paper .rp-body');
+    if (!bodyEl || $('.article-dl-cta', bodyEl)) return;
+    const isSub = /\/(blog|research)\//.test(location.pathname);
+    const root = isSub ? '../' : '';
+
+    const inline = document.createElement('aside');
+    inline.className = 'article-dl-cta';
+    inline.setAttribute('aria-label', 'Download Infinite');
+    inline.innerHTML =
+      '<div class="article-dl-copy">' +
+        '<p class="article-dl-kicker">Open this in Infinite</p>' +
+        '<h3>Run the patch &amp; nodes on your machine</h3>' +
+        '<p>Free, open-source C++ audio &amp; visual synthesis for Windows, macOS, and Linux.</p>' +
+      '</div>' +
+      '<div class="article-dl-actions">' +
+        `<a class="btn btn-primary" href="${root}download.html" data-download-link data-dl-from="article-inline" data-fallback-href="${root}download.html"><span data-download-label>Download Infinite</span></a>` +
+        `<a class="btn btn-ghost" href="${root}download.html">All platforms</a>` +
+        `<a class="btn btn-ghost" href="${root}library.html">Patch library</a>` +
+      '</div>';
+    bodyEl.appendChild(inline);
+
+    if (OS === 'mobile' || sessionStorage.getItem('inf_sticky_dl_dismissed') === '1') return;
+    const sticky = document.createElement('div');
+    sticky.className = 'article-sticky-cta';
+    sticky.setAttribute('role', 'region');
+    sticky.setAttribute('aria-label', 'Quick download');
+    sticky.hidden = true;
+    sticky.innerHTML =
+      `<span class="article-sticky-label">Open in Infinite <small>(Free)</small></span>` +
+      `<a class="btn btn-primary btn-sm" href="${root}download.html" data-download-link data-dl-from="article-sticky" data-fallback-href="${root}download.html"><span data-download-label>Download</span></a>` +
+      `<button type="button" class="article-sticky-close" aria-label="Dismiss">&times;</button>`;
+    document.body.appendChild(sticky);
+
+    $('.article-sticky-close', sticky).addEventListener('click', () => {
+      sticky.remove();
+      sessionStorage.setItem('inf_sticky_dl_dismissed', '1');
+    });
+    const toggle = () => { sticky.hidden = window.scrollY < 280; };
+    window.addEventListener('scroll', toggle, { passive: true });
+    toggle();
   }
 
   /* Learn / Create / Build groups: click or hover opens a panel on desktop; Esc and outside click close it.
@@ -901,6 +956,7 @@
 
   /* ------------------------------------------------------------ boot */
   const boot = () => {
+    initArticleCTA();
     initDownloads();
     initHeader();
     initDock();

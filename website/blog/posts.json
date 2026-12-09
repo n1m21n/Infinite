@@ -1,5 +1,23 @@
 [
  {
+  "slug": "free-audio-reactive-visuals-templates",
+  "title": "Free Audio-Reactive Visuals Templates (Download Pack)",
+  "description": "Download free audio-reactive visuals templates (.field shader pack) for Infinite. Includes CRT, kaleido, dither, and fluid visuals ready for 8-band FFT input.",
+  "date": "2026-12-09",
+  "updated": "2026-12-09",
+  "category": "creative",
+  "url": "https://infinitedevices.org/blog/free-audio-reactive-visuals-templates.html"
+ },
+ {
+  "slug": "infinite-vs-touchdesigner-max-msp-vcv-rack-resolume",
+  "title": "Infinite vs TouchDesigner, Max/MSP, VCV Rack, and Resolume",
+  "description": "Compare Infinite against TouchDesigner, Max/MSP, VCV Rack, and Resolume for audio-reactive visuals, modular synthesis, VST3 hosting, and live VJ performance.",
+  "date": "2026-12-09",
+  "updated": "2026-12-09",
+  "category": "creative",
+  "url": "https://infinitedevices.org/blog/infinite-vs-touchdesigner-max-msp-vcv-rack-resolume.html"
+ },
+ {
   "slug": "send-visuals-to-a-projector-or-obs-in-infinite",
   "title": "Send visuals to a projector, OBS, or VJ app in Infinite",
   "description": "Learn how to send live visuals from Infinite to a projector, second screen, OBS, or Resolume using Output, Projection, Syphon Out, and NDI Out.",
