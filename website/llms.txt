@@ -534,6 +534,10 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Oberheim SEM StateVar Synth](https://infinitedevices.org/library/oberheim-sem-statevar-synth.html): Oberheim SEM discrete 12 dB/oct state-variable synthesizer with dual detuned saw/pulse VCOs, continuous LP-Notch-HP filter morph, and soft OTA saturation. (file: https://infinitedevices.org/assets/templates/oberheim-sem-statevar-synth.inf)
 - [Quantec QRS Room FX](https://infinitedevices.org/library/quantec-qrs-room-fx.html): Quantec QRS Yardstick Room Simulator with prime-ratio non-uniform allpass diffusion network, early-reflection cluster, and air-absorption damping. (file: https://infinitedevices.org/assets/templates/quantec-qrs-room-fx.inf)
 - [Boss CE-1 Ensemble FX](https://infinitedevices.org/library/boss-ce1-ensemble-fx.html): Boss CE-1 MN3002 BBD analog chorus ensemble with pre-emphasis shelving, dual-rate triangle modulation, and warm JFET preamp saturation. (file: https://infinitedevices.org/assets/templates/boss-ce1-ensemble-fx.inf)
+- [Buchla Easel Wavefold Synth](https://infinitedevices.org/library/buchla-easel-wavefold-synth.html): West-Coast complex oscillator with linear through-zero FM modulation, 5-stage Buchla wavefolder, and vactrol lowpass gate decay. (file: https://infinitedevices.org/assets/templates/buchla-easel-wavefold-synth.inf)
+- [Casio CZ Phase Dist Synth](https://infinitedevices.org/library/casio-cz-phase-dist-synth.html): Phase-distortion resonant synthesizer using a piecewise-kinked phase transfer function and decaying harmonic resonance envelope. (file: https://infinitedevices.org/assets/templates/casio-cz-phase-dist-synth.inf)
+- [Barberpole Dispersion FX](https://infinitedevices.org/library/barberpole-dispersion-fx.html): Six-stage allpass dispersion phaser with continuous upward sweep, warm feedback saturation, and resonant harmonic notches. (file: https://infinitedevices.org/assets/templates/barberpole-dispersion-fx.inf)
+- [Solari Relay Clockwork FX](https://infinitedevices.org/library/solari-relay-clockwork-fx.html): Mechanical split-flap relay-switched rhythmic tapped delay with clockwork flutter, soft-clipped feedback, and bandpass coloration. (file: https://infinitedevices.org/assets/templates/solari-relay-clockwork-fx.inf)
 
 ## Library: Community
 
@@ -963,7 +967,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 
 ## Audio-Reactive Visual Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 223 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 224 live audio-reactive WebGL visuals, each with a copy-paste iframe
 
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Iridescent Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
@@ -980,4 +984,4 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Kaleidoscope Mirror](https://infinitedevices.org/embeds/kaleidoscope-mirror.html): An eight-fold mirrored crystal. Bass spins it, highs sharpen the facets.
 - [Neon Matrix](https://infinitedevices.org/embeds/neon-matrix.html): A synthwave perspective floor under a low sun. The sun swells with the bass.
 - [Audio Waveform](https://infinitedevices.org/embeds/audio-waveform.html): A circular oscilloscope ribbon ringed by spectrum bars.
-- ... and 208 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).
+- ... and 209 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).

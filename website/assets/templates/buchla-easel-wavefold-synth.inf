@@ -1,0 +1,56 @@
+infinite-patch 1
+# Buchla Easel Wavefold Synth
+node 1 Notes Note Sequencer
+  id notes
+  pos 0 1024
+  f rateBeats 0.5
+  i steps 16
+  i note0 48
+  i note1 51
+  i note2 55
+  i note3 58
+  i note4 60
+  i note5 58
+  i note6 55
+  i note7 51
+  i note8 48
+  i note9 55
+  i note10 58
+  i note11 63
+  i note12 58
+  i note13 55
+  i note14 51
+  i note15 48
+end
+node 2 Synths Field Synth
+  id osc
+  pos 320 1024
+  s code # Buchla Easel Wavefold Synth (Field Synth)\nparam float fold = 0.68 [0.0, 1.0];\nparam float fm = 0.42 [0.0, 1.0];\nparam float timbre = 0.60 [0.1, 1.0];\nparam float decay = 0.55 [0.1, 1.0];\n\nstate float p1 = 0; state float p2 = 0;\nstate float env = 0; state float pg = 0; state float lp = 0;\n\nif (gate > 0.5 && pg <= 0.5) { env = 1.0; }\npg = gate;\n# Vactrol-style fast-attack, organic exponential decay\nenv = env * (0.9988 + 0.0010 * decay);\nif (gate > 0.5 && env < 0.25) { env = env + (0.35 - env) * 0.002; }\n\n# Linear FM modulator at 1.5x harmonic ratio\np2 = (p2 + freq * 1.5 / sr) % 1.0;\nmodsig = sin(6.2831853 * p2) * fm * 1.8 * (0.3 + 0.7 * env);\n\n# Carrier phase + West-Coast 5-stage sine wavefolder\np1 = (p1 + freq / sr) % 1.0;\ncar = sin(6.2831853 * p1 + modsig);\ndrive = 1.0 + fold * 4.5 * (0.25 + 0.75 * env);\nfolded = sin(car * drive * 1.5707963) + 0.35 * sin(car * drive * 3.1415926);\n\n# Vactrol lowpass gate couples amplitude & brightness\ncut = clamp(0.08 + 0.68 * timbre * env, 0.05, 0.85);\nlp = lp + cut * (folded - lp);\nshaped = lp / (1.0 + abs(lp * 0.4));\nout = clamp(shaped * (0.14 + 0.86 * env) * 0.62, -0.92, 0.92);\n
+end
+node 3 Utility Audio Out
+  id audout
+  pos 640 1024
+end
+node 4 Source Shape
+  id vis
+  pos 0 0
+  f width 1080
+  f height 1080
+  i shapeType 1
+  f sizeX 0.35
+  f sizeY 0.35
+end
+node 5 Utility Audio Analyze
+  id analyze
+  pos 360 0
+end
+node 6 Utility Output
+  id out
+  pos 720 0
+end
+note osc 0 notes
+aud audout 0 osc
+aud analyze 0 osc
+mod vis sizeX analyze 0 0 0.28 0.35
+mod vis sizeY analyze 0 0 0.28 0.35
+cable out 0 vis

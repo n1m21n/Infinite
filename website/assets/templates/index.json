@@ -6277,7 +6277,73 @@
         "Field Effect",
         "Audio Out"
       ]
+    },
+    {
+      "id": "buchla-easel-wavefold-synth",
+      "name": "Buchla Easel Wavefold Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "West-Coast complex oscillator with linear through-zero FM modulation, 5-stage Buchla wavefolder, and vactrol lowpass gate decay.",
+      "price": 0,
+      "preview": "assets/templates/buchla-easel-wavefold-synth.webp",
+      "file": "assets/templates/buchla-easel-wavefold-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "casio-cz-phase-dist-synth",
+      "name": "Casio CZ Phase Dist Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Phase-distortion resonant synthesizer using a piecewise-kinked phase transfer function and decaying harmonic resonance envelope.",
+      "price": 0,
+      "preview": "assets/templates/casio-cz-phase-dist-synth.webp",
+      "file": "assets/templates/casio-cz-phase-dist-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "barberpole-dispersion-fx",
+      "name": "Barberpole Dispersion FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Six-stage allpass dispersion phaser with continuous upward sweep, warm feedback saturation, and resonant harmonic notches.",
+      "price": 0,
+      "preview": "assets/templates/barberpole-dispersion-fx.webp",
+      "file": "assets/templates/barberpole-dispersion-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "solari-relay-clockwork-fx",
+      "name": "Solari Relay Clockwork FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Mechanical split-flap relay-switched rhythmic tapped delay with clockwork flutter, soft-clipped feedback, and bandpass coloration.",
+      "price": 0,
+      "preview": "assets/templates/solari-relay-clockwork-fx.webp",
+      "file": "assets/templates/solari-relay-clockwork-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
     }
   ],
-  "count": 382
+  "count": 386
 }

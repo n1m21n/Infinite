@@ -7011,6 +7011,34 @@
       "refs": [
         "2D Ising ferromagnet spin-domain coarsening and Curie-point critical fluctuations"
       ]
+    },
+    {
+      "id": "rayleigh_benard_convection",
+      "taxonomy": "new",
+      "name": "Rayleigh-Benard Convection",
+      "palette": [
+        "#161412",
+        "#4A3A2C",
+        "#C87D32",
+        "#F4EAD5"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.45,
+      "pairs": [
+        "casio_phase_distortion"
+      ],
+      "refs": [
+        "Rayleigh-Benard hexagonal thermal convection cells and ascending fluid plume rolls"
+      ]
     }
   ]
 }

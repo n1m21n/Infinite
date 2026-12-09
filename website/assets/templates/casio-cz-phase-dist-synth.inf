@@ -1,0 +1,56 @@
+infinite-patch 1
+# Casio CZ Phase Dist Synth
+node 1 Notes Note Sequencer
+  id notes
+  pos 0 1024
+  f rateBeats 0.5
+  i steps 16
+  i note0 48
+  i note1 51
+  i note2 55
+  i note3 58
+  i note4 60
+  i note5 58
+  i note6 55
+  i note7 51
+  i note8 48
+  i note9 55
+  i note10 58
+  i note11 63
+  i note12 58
+  i note13 55
+  i note14 51
+  i note15 48
+end
+node 2 Synths Field Synth
+  id osc
+  pos 320 1024
+  s code # Casio CZ Phase Dist Synth (Field Synth)\nparam float distort = 0.72 [0.0, 1.0];\nparam float res = 0.58 [0.0, 1.0];\nparam float detune = 0.35 [0.0, 1.0];\nparam float decay = 0.60 [0.1, 1.0];\n\nstate float p1 = 0; state float p2 = 0;\nstate float env = 0; state float pg = 0; state float lp = 0;\n\nif (gate > 0.5 && pg <= 0.5) { env = 1.0; }\npg = gate;\nenv = env * (0.9990 + 0.0007 * decay);\nif (gate > 0.5 && env < 0.25) { env = env + (0.32 - env) * 0.002; }\n\np1 = (p1 + freq / sr) % 1.0;\np2 = (p2 + freq * (1.0 + 0.004 * detune) / sr) % 1.0;\n\n# Phase-distortion warp + resonant window carrier\namt = distort * (0.35 + 0.65 * env) * 0.38;\nw1 = p1 + amt * sin(6.2831853 * p1);\nw2 = p2 + amt * sin(6.2831853 * p2);\nwin = (1.0 - p1) * sin(6.2831853 * w1 * (1.0 + 2.0 * res * env));\nsig = 0.55 * cos(6.2831853 * w1) + 0.40 * cos(6.2831853 * w2) + 0.45 * win;\n\nlp = lp + 0.48 * (sig - lp);\nshaped = lp / (1.0 + abs(lp * 0.35));\nout = clamp(shaped * (0.14 + 0.86 * env) * 0.58, -0.92, 0.92);\n
+end
+node 3 Utility Audio Out
+  id audout
+  pos 640 1024
+end
+node 4 Source Shape
+  id vis
+  pos 0 0
+  f width 1080
+  f height 1080
+  i shapeType 1
+  f sizeX 0.35
+  f sizeY 0.35
+end
+node 5 Utility Audio Analyze
+  id analyze
+  pos 360 0
+end
+node 6 Utility Output
+  id out
+  pos 720 0
+end
+note osc 0 notes
+aud audout 0 osc
+aud analyze 0 osc
+mod vis sizeX analyze 0 0 0.28 0.35
+mod vis sizeY analyze 0 0 0.28 0.35
+cable out 0 vis

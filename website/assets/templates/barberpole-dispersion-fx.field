@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Barberpole Dispersion FX",
+    "author": "Infinite",
+    "description": "Six-stage allpass dispersion phaser with continuous upward sweep, warm feedback saturation, and resonant harmonic notches.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Barberpole Dispersion FX (Field Effect)\nparam float mix = 0.58 [0.0, 1.0];\nparam float rate = 0.45 [0.05, 1.0];\nparam float feedback = 0.62 [0.0, 0.9];\nparam float spread = 0.70 [0.1, 1.0];\n\nstate float p1 = 0; state float p2 = 0;\nstate float s1 = 0; state float s2 = 0; state float s3 = 0;\nstate float s4 = 0; state float s5 = 0; state float s6 = 0;\nstate float fb = 0;\n\np1 = (p1 + (0.18 + 1.1 * rate) / sr) % 1.0;\np2 = (p1 + 0.5) % 1.0;\n\n# Dual-phase coefficients for continuous Shepard-like sweep\nc1 = -0.35 - 0.52 * sin(3.1415926 * p1) * spread;\nc2 = -0.35 - 0.52 * sin(3.1415926 * p2) * spread;\n\nx = in + fb * clamp(feedback * 0.68, 0.0, 0.78);\n\ny1 = c1 * x + s1; s1 = x - c1 * y1;\ny2 = c1 * y1 + s2; s2 = y1 - c1 * y2;\ny3 = c1 * y2 + s3; s3 = y2 - c1 * y3;\ny4 = c2 * y3 + s4; s4 = y3 - c2 * y4;\ny5 = c2 * y4 + s5; s5 = y4 - c2 * y5;\ny6 = c2 * y5 + s6; s6 = y5 - c2 * y6;\n\nfb = y6 / (1.0 + abs(y6 * 0.45));\nwet = y6 * 0.65 + y3 * 0.35;\nout = clamp((in * (1.0 - mix * 0.4) + wet * mix * 0.85) * 0.58, -0.92, 0.92);\n",
+    "params": {
+      "mix": 0.58,
+      "rate": 0.45,
+      "feedback": 0.62,
+      "spread": 0.7
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Solari Relay Clockwork FX",
+    "author": "Infinite",
+    "description": "Mechanical split-flap relay-switched rhythmic tapped delay with clockwork flutter, soft-clipped feedback, and bandpass coloration.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Solari Relay Clockwork FX (Field Effect)\nparam float mix = 0.52 [0.0, 1.0];\nparam float feedback = 0.58 [0.0, 0.9];\nparam float flutter = 0.45 [0.0, 1.0];\nparam float tone = 0.60 [0.1, 1.0];\n\nstate float lfo = 0; state float step = 0;\nstate float d1 = 0; state float d2 = 0; state float d3 = 0; state float d4 = 0;\nstate float lp = 0; state float hp = 0; state float fb = 0;\n\n# Clockwork relay pulse & mechanical wow/flutter\nlfo = (lfo + 3.4 / sr) % 1.0;\nstep = (step + 0.85 / sr) % 1.0;\nrelay = 0.54;\nif (step < 0.5) { relay = 0.82; }\nflut = sin(6.2831853 * lfo) * flutter * 0.14;\n\nx = in + fb * clamp(feedback * 0.68, 0.0, 0.78);\n\n# Cascaded allpass + micro-tap delay dispersion\na1 = 0.65 + flut;\ny1 = -a1 * x + d1; d1 = x + a1 * y1;\ny2 = -0.58 * y1 + d2; d2 = y1 + 0.58 * y2;\ny3 = -0.62 * y2 + d3; d3 = y2 + 0.62 * y3;\ny4 = -0.51 * y3 + d4; d4 = y3 + 0.51 * y4;\n\n# Mechanical bandpass coloration & tape saturation\nlp = lp + clamp(0.18 + 0.55 * tone, 0.1, 0.85) * (y4 - lp);\nhp = hp + 0.025 * (lp - hp);\ncolored = (lp - hp) * relay;\nfb = colored / (1.0 + abs(colored * 0.4));\nout = clamp((in * (1.0 - mix * 0.4) + fb * mix * 0.92) * 0.56, -0.92, 0.92);\n",
+    "params": {
+      "mix": 0.52,
+      "feedback": 0.58,
+      "flutter": 0.45,
+      "tone": 0.6
+    }
+  }
+}

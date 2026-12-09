@@ -57,98 +57,99 @@
   </main>
 
   <script>
-    const canvas = document.getElementById("gl");
+    const canvas = document.getElementById("gl") || document.getElementById("c");
     const gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
-    if (!gl) {
-      document.body.innerHTML = '<p class="fallback">This visual needs WebGL, which this browser does not offer.</p>';
-      throw new Error("WebGL not supported");
+    const vsSource = `attribute vec2 position; varying vec2 v_uv; void main() { v_uv = position * 0.5 + 0.5; gl_Position = vec4(position, 0.0, 1.0); }`;
+    const fsSource = `precision highp float;
+varying vec2 v_uv;
+uniform float t;
+uniform vec2 u_res;
+uniform float audio_bass;
+uniform float audio_mid;
+uniform float audio_high;
+
+void main() {
+  float aspect = u_res.x / max(1.0, u_res.y);
+  vec2 p = vec2((v_uv.x - 0.5) * aspect, v_uv.y - 0.5);
+  float ph = t * 0.4 + audio_bass * 0.5;
+
+  float cells = 8.0 + audio_mid * 2.0;
+  float plume = 1.35 + audio_bass * 0.65;
+  float roll = 0.45 + audio_high * 0.55;
+
+  vec2 k1 = vec2(1.0, 0.0);
+  vec2 k2 = vec2(-0.5, 0.8660254);
+  vec2 k3 = vec2(-0.5, -0.8660254);
+
+  vec2 adv = vec2(sin(p.y * 6.5 + ph), cos(p.x * 6.2 - ph * 0.8)) * 0.14 * roll;
+  vec2 q = (p + adv) * cells;
+
+  float m1 = cos(dot(q, k1) * 3.1415926 + ph * 0.3);
+  float m2 = cos(dot(q, k2) * 3.1415926 - ph * 0.25);
+  float m3 = cos(dot(q, k3) * 3.1415926 + ph * 0.2);
+
+  float hexField = (m1 + m2 + m3) / 3.0;
+  float subHarmonic = cos(dot(q * 2.0, k1 + k2) * 3.1415926 + hexField * 2.2) * 0.25;
+  float temp = clamp((hexField + subHarmonic) * 0.5 * plume + 0.5, 0.0, 1.0);
+
+  float wall = exp(-abs(hexField + 0.15) * 6.0);
+  float crest = smoothstep(0.55, 0.96, temp);
+
+  vec3 charcoal = vec3(0.086, 0.078, 0.071);
+  vec3 umber = vec3(0.290, 0.227, 0.173);
+  vec3 amber = vec3(0.784, 0.490, 0.196);
+  vec3 ivory = vec3(0.957, 0.918, 0.835);
+
+  vec3 rgb = mix(charcoal, umber, smoothstep(0.10, 0.52, temp));
+  rgb = mix(rgb, amber, smoothstep(0.45, 0.82, temp));
+  rgb = mix(rgb, ivory, crest * (0.90 + audio_high * 0.2));
+  rgb = mix(rgb, charcoal * 0.7, wall * 0.55);
+  gl_FragColor = vec4(clamp(rgb, 0.0, 1.0), 1.0);
+}`;
+    function compile(type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return s;
     }
-
-    const vsSource = `
-      attribute vec2 position;
-      void main() {
-        gl_Position = vec4(position, 0.0, 1.0);
-      }
-    `;
-
-    const fsSource = `
-    precision highp float;
-    uniform vec2 res;
-    uniform float t;
-    uniform float aspect;
-    uniform float audio_bass;
-    uniform float audio_mid;
-    uniform float audio_high;
-
-    void main() {
-      vec2 uv = gl_FragCoord.xy / res;
-      vec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5) * 5.5;
-
-      float buoy = 0.55 + audio_bass * 0.45;
-      vec2 q1 = vec2(sin(p.y * 1.3 + t * 0.45), cos(p.x * 1.3 - t * 0.38)) * buoy;
-      vec2 p1 = p + q1;
-      vec2 q2 = vec2(cos(p1.y * 2.1 - t * 0.62), sin(p1.x * 2.1 + t * 0.54)) * (buoy * 0.65);
-      vec2 p2 = p1 + q2;
-
-      float cellA = sin(p2.x * 1.8) * cos(p2.y * 1.8);
-      float cellB = sin((p2.x + p2.y) * 1.35 + t * 0.3 + audio_mid * 0.8) * cos((p2.x - p2.y) * 1.35);
-      float contrast = 1.25 + audio_high * 0.55;
-      float temp = clamp((cellA * 0.6 + cellB * 0.4) * 0.5 * contrast + 0.5, 0.0, 1.0);
-
-      vec3 cCool = vec3(0.055, 0.135, 0.245);
-      vec3 cMid = vec3(0.140, 0.460, 0.490);
-      vec3 cWarm = vec3(0.890, 0.580, 0.140);
-      vec3 cHot = vec3(0.950, 0.290, 0.120);
-
-      vec3 c0 = mix(cCool, cMid, smoothstep(0.05, 0.42, temp));
-      vec3 c1 = mix(c0, cWarm, smoothstep(0.42, 0.74, temp));
-      vec3 col = mix(c1, cHot, smoothstep(0.74, 0.96, temp));
-      gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSource));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSource));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, "position");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    let actx = null, analyser = null, freqData = null, audioOn = false;
+    const btn = document.getElementById("btn-audio");
+    if (btn) {
+      btn.addEventListener("click", async () => {
+        if (!audioOn) {
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            actx = new (window.AudioContext || window.webkitAudioContext)();
+            const src = actx.createMediaStreamSource(stream);
+            analyser = actx.createAnalyser();
+            analyser.fftSize = 256;
+            src.connect(analyser);
+            freqData = new Uint8Array(analyser.frequencyBinCount);
+            audioOn = true;
+            btn.classList.add("on");
+          } catch (e) {}
+        } else {
+          audioOn = false;
+          btn.classList.remove("on");
+        }
+      });
     }
-`;
-
-    function createShader(gl, type, source) {
-      const shader = gl.createShader(type);
-      gl.shaderSource(shader, source);
-      gl.compileShader(shader);
-      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-        console.error(gl.getShaderInfoLog(shader));
-        gl.deleteShader(shader);
-        return null;
-      }
-      return shader;
-    }
-
-    const program = gl.createProgram();
-    gl.attachShader(program, createShader(gl, gl.VERTEX_SHADER, vsSource));
-    gl.attachShader(program, createShader(gl, gl.FRAGMENT_SHADER, fsSource));
-    gl.linkProgram(program);
-    gl.useProgram(program);
-
-    const buffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-
-    const positionLoc = gl.getAttribLocation(program, "position");
-    gl.enableVertexAttribArray(positionLoc);
-    gl.vertexAttribPointer(positionLoc, 2, gl.FLOAT, false, 0, 0);
-
-    const resLoc = gl.getUniformLocation(program, "res");
-    const tLoc = gl.getUniformLocation(program, "t");
-    const aspectLoc = gl.getUniformLocation(program, "aspect");
-    const bassLoc = gl.getUniformLocation(program, "audio_bass");
-    const midLoc = gl.getUniformLocation(program, "audio_mid");
-    const highLoc = gl.getUniformLocation(program, "audio_high");
-
-    let audioBass = 0.0, audioMid = 0.0, audioHigh = 0.0;
-    window.addEventListener("message", (e) => {
-      if (e.data && e.data.type === "infinite_audio") {
-        audioBass = e.data.bass || 0.0;
-        audioMid = e.data.mid || 0.0;
-        audioHigh = e.data.high || 0.0;
-      }
-    });
-
+    const uT = gl.getUniformLocation(prog, "t");
+    const uRes = gl.getUniformLocation(prog, "u_res");
+    const uBass = gl.getUniformLocation(prog, "audio_bass");
+    const uMid = gl.getUniformLocation(prog, "audio_mid");
+    const uHigh = gl.getUniformLocation(prog, "audio_high");
     function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.floor(window.innerWidth * dpr);
@@ -157,20 +158,26 @@
     }
     window.addEventListener("resize", resize);
     resize();
-
-    const start = performance.now();
-    function render(now) {
-      const t = (now - start) * 0.001;
-      gl.uniform2f(resLoc, canvas.width, canvas.height);
-      gl.uniform1f(tLoc, t);
-      gl.uniform1f(aspectLoc, canvas.width / Math.max(1.0, canvas.height));
-      gl.uniform1f(bassLoc, audioBass);
-      gl.uniform1f(midLoc, audioMid);
-      gl.uniform1f(highLoc, audioHigh);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      requestAnimationFrame(render);
+    const t0 = performance.now();
+    function frame() {
+      const t = (performance.now() - t0) * 0.001;
+      let b = 0, m = 0, h = 0;
+      if (audioOn && analyser) {
+        analyser.getByteFrequencyData(freqData);
+        for (let i = 0; i < 6; i++) b += freqData[i];
+        for (let i = 6; i < 28; i++) m += freqData[i];
+        for (let i = 28; i < 64; i++) h += freqData[i];
+        b /= 6 * 255; m /= 22 * 255; h /= 36 * 255;
+      }
+      gl.uniform1f(uT, t);
+      gl.uniform2f(uRes, canvas.width, canvas.height);
+      gl.uniform1f(uBass, b);
+      gl.uniform1f(uMid, m);
+      gl.uniform1f(uHigh, h);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      requestAnimationFrame(frame);
     }
-    requestAnimationFrame(render);
+    requestAnimationFrame(frame);
   </script>
 <!--share--><script>
 (function () {

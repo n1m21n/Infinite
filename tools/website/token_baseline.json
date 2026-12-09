@@ -896,6 +896,10 @@
   "embeds/ising-spin-coarsening.html": {
    "font-size": 2,
    "hex": 6
+  },
+  "embeds/lichtenberg-corona-discharge.html": {
+   "font-size": 2,
+   "hex": 6
   }
  },
  "embeds/cyberpunk-neon-rain-reflections.html": {

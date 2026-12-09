@@ -1,7 +1,7 @@
 {
  "name": "Infinite Library",
  "url": "https://infinitedevices.org/library.html",
- "count": 1504,
+ "count": 1517,
  "items": [
   {
    "id": "first-sound",
@@ -4968,6 +4968,58 @@
    "preview": "https://infinitedevices.org/assets/templates/boss-ce1-ensemble-fx.webp",
    "sample": "",
    "page": "https://infinitedevices.org/library/boss-ce1-ensemble-fx.html"
+  },
+  {
+   "id": "buchla-easel-wavefold-synth",
+   "name": "Buchla Easel Wavefold Synth",
+   "category": "Templates",
+   "type": "Template",
+   "description": "West-Coast complex oscillator with linear through-zero FM modulation, 5-stage Buchla wavefolder, and vactrol lowpass gate decay.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/buchla-easel-wavefold-synth.inf",
+   "preview": "https://infinitedevices.org/assets/templates/buchla-easel-wavefold-synth.webp",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/buchla-easel-wavefold-synth.html"
+  },
+  {
+   "id": "casio-cz-phase-dist-synth",
+   "name": "Casio CZ Phase Dist Synth",
+   "category": "Templates",
+   "type": "Template",
+   "description": "Phase-distortion resonant synthesizer using a piecewise-kinked phase transfer function and decaying harmonic resonance envelope.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/casio-cz-phase-dist-synth.inf",
+   "preview": "https://infinitedevices.org/assets/templates/casio-cz-phase-dist-synth.webp",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/casio-cz-phase-dist-synth.html"
+  },
+  {
+   "id": "barberpole-dispersion-fx",
+   "name": "Barberpole Dispersion FX",
+   "category": "Templates",
+   "type": "Template",
+   "description": "Six-stage allpass dispersion phaser with continuous upward sweep, warm feedback saturation, and resonant harmonic notches.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/barberpole-dispersion-fx.inf",
+   "preview": "https://infinitedevices.org/assets/templates/barberpole-dispersion-fx.webp",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/barberpole-dispersion-fx.html"
+  },
+  {
+   "id": "solari-relay-clockwork-fx",
+   "name": "Solari Relay Clockwork FX",
+   "category": "Templates",
+   "type": "Template",
+   "description": "Mechanical split-flap relay-switched rhythmic tapped delay with clockwork flutter, soft-clipped feedback, and bandpass coloration.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/solari-relay-clockwork-fx.inf",
+   "preview": "https://infinitedevices.org/assets/templates/solari-relay-clockwork-fx.webp",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/solari-relay-clockwork-fx.html"
   },
   {
    "id": "terrain-mandala",
@@ -19554,6 +19606,123 @@
    "preview": "https://infinitedevices.org/assets/library/previews/ising-spin-coarsening.jpg",
    "sample": "",
    "page": "https://infinitedevices.org/library/ising-spin-coarsening.html"
+  },
+  {
+   "id": "lissitzky-proun-construct",
+   "name": "Lissitzky Proun Construct",
+   "category": "Sketch",
+   "type": "Generator",
+   "description": "Constructivist Proun axonometric study with oxblood planetary arcs, floating charcoal-slate prisms, vermilion diagonal tension bars, and drafting crosshairs.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/sketch/lissitzky-proun-construct.js",
+   "preview": "https://infinitedevices.org/assets/library/previews/lissitzky-proun-construct.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/lissitzky-proun-construct.html"
+  },
+  {
+   "id": "penrose-kite-dart",
+   "name": "Penrose Kite Dart",
+   "category": "Sketch",
+   "type": "Generator",
+   "description": "Aperiodic five-fold Penrose P2 kite-and-dart stone tessellation with slate granite facets and inlaid limestone Ammann matching arcs.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/sketch/penrose-kite-dart.js",
+   "preview": "https://infinitedevices.org/assets/library/previews/penrose-kite-dart.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/penrose-kite-dart.html"
+  },
+  {
+   "id": "nervi-ferrocement-vault-3d",
+   "name": "Nervi Ferrocement Vault 3D",
+   "category": "Sketch 3D",
+   "type": "Generator",
+   "description": "Pier Luigi Nervi ribbed ferrocement concrete dome with intersecting spiral lamella ribs, perimeter buttress piers, and central oculus ring.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/sketch/nervi-ferrocement-vault-3d.js",
+   "preview": "https://infinitedevices.org/assets/library/previews/nervi-ferrocement-vault-3d.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/nervi-ferrocement-vault-3d.html"
+  },
+  {
+   "id": "frei-otto-tensile-net-3d",
+   "name": "Frei Otto Tensile Net 3D",
+   "category": "Sketch 3D",
+   "type": "Generator",
+   "description": "Frei Otto anticlastic hyperbolic saddle cable-net pavilion with inclined steel masts, tensioned perimeter cables, and suspended membrane grid.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/sketch/frei-otto-tensile-net-3d.js",
+   "preview": "https://infinitedevices.org/assets/library/previews/frei-otto-tensile-net-3d.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/frei-otto-tensile-net-3d.html"
+  },
+  {
+   "id": "buchla-easel-wavefold-synth",
+   "name": "Buchla Easel Wavefold Synth",
+   "category": "Synths",
+   "type": "Generator",
+   "description": "West-Coast complex oscillator with linear through-zero FM modulation, 5-stage Buchla wavefolder, and vactrol lowpass gate decay.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/buchla-easel-wavefold-synth.inf",
+   "preview": "https://infinitedevices.org/assets/library/previews/buchla-easel-wavefold-synth.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/buchla-easel-wavefold-synth.html"
+  },
+  {
+   "id": "casio-cz-phase-dist-synth",
+   "name": "Casio CZ Phase Dist Synth",
+   "category": "Synths",
+   "type": "Generator",
+   "description": "Phase-distortion resonant synthesizer using a piecewise-kinked phase transfer function and decaying harmonic resonance envelope.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/casio-cz-phase-dist-synth.inf",
+   "preview": "https://infinitedevices.org/assets/library/previews/casio-cz-phase-dist-synth.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/casio-cz-phase-dist-synth.html"
+  },
+  {
+   "id": "barberpole-dispersion-fx",
+   "name": "Barberpole Dispersion FX",
+   "category": "Audio effects",
+   "type": "Generator",
+   "description": "Six-stage allpass dispersion phaser with continuous upward sweep, warm feedback saturation, and resonant harmonic notches.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/barberpole-dispersion-fx.inf",
+   "preview": "https://infinitedevices.org/assets/library/previews/barberpole-dispersion-fx.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/barberpole-dispersion-fx.html"
+  },
+  {
+   "id": "solari-relay-clockwork-fx",
+   "name": "Solari Relay Clockwork FX",
+   "category": "Audio effects",
+   "type": "Generator",
+   "description": "Mechanical split-flap relay-switched rhythmic tapped delay with clockwork flutter, soft-clipped feedback, and bandpass coloration.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/templates/solari-relay-clockwork-fx.inf",
+   "preview": "https://infinitedevices.org/assets/library/previews/solari-relay-clockwork-fx.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/solari-relay-clockwork-fx.html"
+  },
+  {
+   "id": "lichtenberg-corona-discharge",
+   "name": "Lichtenberg Corona Discharge",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "High-voltage Lichtenberg dielectric breakdown filaments with multi-octave ridge lightning, deep midnight acrylic, and ice-cyan corona tips.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/lichtenberg-corona-discharge.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/lichtenberg-corona-discharge.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/lichtenberg-corona-discharge.html"
   }
  ]
 }

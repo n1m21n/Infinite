@@ -2,17 +2,17 @@
   "format": "field",
   "version": 1,
   "meta": {
-    "name": "Rayleigh Benard Convection",
+    "name": "Rayleigh-Benard Convection",
     "author": "Infinite",
-    "description": "Thermal Rayleigh-Benard fluid convection cells with domain-warped buoyancy plumes, rolling thermal vortices, and indigo-to-amber heat mapping.",
+    "description": "Hexagonal Rayleigh-Benard thermal convection cells and ascending fluid plume rolls in warm charcoal, umber, amber, and ivory.",
     "domain": "pixel"
   },
   "device": {
-    "code": "# Rayleigh Benard Convection (Field Pixel)\nparam float cell_scale = 5.5 [2.0, 12.0];\nparam float buoyancy = 0.55 [0.1, 1.2];\nparam float heat_contrast = 1.25 [0.6, 2.0];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5) * cell_scale;\n\n# Multi-stage domain-warped thermal convection rolls\nq1 = vec2(sin(p.y * 1.3 + t * 0.45), cos(p.x * 1.3 - t * 0.38)) * buoyancy;\np1 = p + q1;\nq2 = vec2(cos(p1.y * 2.1 - t * 0.62), sin(p1.x * 2.1 + t * 0.54)) * (buoyancy * 0.65);\np2 = p1 + q2;\n\n# Cellular convection potential & ridge boundaries\ncellA = sin(p2.x * 1.8) * cos(p2.y * 1.8);\ncellB = sin((p2.x + p2.y) * 1.35 + t * 0.3) * cos((p2.x - p2.y) * 1.35);\ntemp = clamp((cellA * 0.6 + cellB * 0.4) * 0.5 * heat_contrast + 0.5, 0.0, 1.0);\n\n# Thermal palette: deep indigo-teal sink -> warm ochre -> incandescent sienna\ncCool = vec3(0.055, 0.135, 0.245);\ncMid = vec3(0.140, 0.460, 0.490);\ncWarm = vec3(0.890, 0.580, 0.140);\ncHot = vec3(0.950, 0.290, 0.120);\n\nc0 = mix(cCool, cMid, smoothstep(0.05, 0.42, temp));\nc1 = mix(c0, cWarm, smoothstep(0.42, 0.74, temp));\ncol = clamp(mix(c1, cHot, smoothstep(0.74, 0.96, temp)), 0.0, 1.0);\n",
+    "code": "# Rayleigh-Benard Convection (Field Pixel)\nparam float cells = 8.0 [4.0, 16.0];\nparam float plume = 1.35 [0.5, 2.5];\nparam float roll = 0.45 [0.0, 1.0];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nph = t * 0.4;\n\n# 3-wave hexagonal lattice interference (Rayleigh-Benard stability modes)\nk1 = vec2(1.0, 0.0);\nk2 = vec2(-0.5, 0.8660254);\nk3 = vec2(-0.5, -0.8660254);\n\n# Slow convective roll advection\nadv = vec2(sin(p.y * 6.5 + ph), cos(p.x * 6.2 - ph * 0.8)) * 0.14 * roll;\nq = (p + adv) * cells;\n\nm1 = cos(dot(q, k1) * 3.1415926 + ph * 0.3);\nm2 = cos(dot(q, k2) * 3.1415926 - ph * 0.25);\nm3 = cos(dot(q, k3) * 3.1415926 + ph * 0.2);\n\n# Hexagonal cell core vs descending cooled cell walls\nhexField = (m1 + m2 + m3) / 3.0;\nsubHarmonic = cos(dot(q * 2.0, k1 + k2) * 3.1415926 + hexField * 2.2) * 0.25;\ntemp = clamp((hexField + subHarmonic) * 0.5 * plume + 0.5, 0.0, 1.0);\n\nwall = exp(-abs(hexField + 0.15) * 6.0);\ncrest = smoothstep(0.55, 0.96, temp);\n\n# Thermal schlieren palette: charcoal (#161412), umber (#4A3A2C), amber (#C87D32), ivory (#F4EAD5)\ncharcoal = vec3(0.086, 0.078, 0.071);\number = vec3(0.290, 0.227, 0.173);\namber = vec3(0.784, 0.490, 0.196);\nivory = vec3(0.957, 0.918, 0.835);\n\nrgb = mix(charcoal, umber, smoothstep(0.10, 0.52, temp));\nrgb = mix(rgb, amber, smoothstep(0.45, 0.82, temp));\nrgb = mix(rgb, ivory, crest * 0.90);\nrgb = mix(rgb, charcoal * 0.7, wall * 0.55);\ncol = clamp(rgb, 0.0, 1.0);\n",
     "params": {
-      "cell_scale": 5.5,
-      "buoyancy": 0.55,
-      "heat_contrast": 1.25
+      "cells": 8.0,
+      "plume": 1.35,
+      "roll": 0.45
     }
   }
 }

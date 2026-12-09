@@ -21067,7 +21067,196 @@
       "file": "assets/library/pixel/ising-spin-coarsening.field",
       "preview": "assets/library/previews/ising-spin-coarsening.jpg",
       "bytes": 1505
+    },
+    {
+      "id": "lissitzky-proun-construct",
+      "name": "Lissitzky Proun Construct",
+      "kind": "Generator",
+      "tags": [
+        "constructivism",
+        "proun",
+        "lissitzky",
+        "axonometric",
+        "geometric",
+        "sketch"
+      ],
+      "description": "Constructivist Proun axonometric study with oxblood planetary arcs, floating charcoal-slate prisms, vermilion diagonal tension bars, and drafting crosshairs.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/lissitzky-proun-construct.js",
+      "preview": "assets/library/previews/lissitzky-proun-construct.jpg",
+      "bytes": 5317
+    },
+    {
+      "id": "penrose-kite-dart",
+      "name": "Penrose Kite Dart",
+      "kind": "Generator",
+      "tags": [
+        "penrose",
+        "aperiodic",
+        "tiling",
+        "geometry",
+        "stone",
+        "sketch"
+      ],
+      "description": "Aperiodic five-fold Penrose P2 kite-and-dart stone tessellation with slate granite facets and inlaid limestone Ammann matching arcs.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/penrose-kite-dart.js",
+      "preview": "assets/library/previews/penrose-kite-dart.jpg",
+      "bytes": 3437
+    },
+    {
+      "id": "nervi-ferrocement-vault-3d",
+      "name": "Nervi Ferrocement Vault 3D",
+      "kind": "Generator",
+      "tags": [
+        "nervi",
+        "ferrocement",
+        "vault",
+        "architecture",
+        "brutalist",
+        "3d"
+      ],
+      "description": "Pier Luigi Nervi ribbed ferrocement concrete dome with intersecting spiral lamella ribs, perimeter buttress piers, and central oculus ring.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/nervi-ferrocement-vault-3d.js",
+      "preview": "assets/library/previews/nervi-ferrocement-vault-3d.jpg",
+      "bytes": 2380
+    },
+    {
+      "id": "frei-otto-tensile-net-3d",
+      "name": "Frei Otto Tensile Net 3D",
+      "kind": "Generator",
+      "tags": [
+        "frei-otto",
+        "tensile",
+        "saddle",
+        "architecture",
+        "minimal-surface",
+        "3d"
+      ],
+      "description": "Frei Otto anticlastic hyperbolic saddle cable-net pavilion with inclined steel masts, tensioned perimeter cables, and suspended membrane grid.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/frei-otto-tensile-net-3d.js",
+      "preview": "assets/library/previews/frei-otto-tensile-net-3d.jpg",
+      "bytes": 2356
+    },
+    {
+      "id": "buchla-easel-wavefold-synth",
+      "name": "Buchla Easel Wavefold Synth",
+      "kind": "Generator",
+      "tags": [
+        "buchla",
+        "west-coast",
+        "wavefolder",
+        "fm",
+        "lpg",
+        "synth"
+      ],
+      "description": "West-Coast complex oscillator with linear through-zero FM modulation, 5-stage Buchla wavefolder, and vactrol lowpass gate decay.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/buchla-easel-wavefold-synth.inf",
+      "preview": "assets/library/previews/buchla-easel-wavefold-synth.jpg",
+      "bytes": 1997
+    },
+    {
+      "id": "casio-cz-phase-dist-synth",
+      "name": "Casio CZ Phase Dist Synth",
+      "kind": "Generator",
+      "tags": [
+        "casio",
+        "phase-distortion",
+        "cz",
+        "digital",
+        "resonant",
+        "synth"
+      ],
+      "description": "Phase-distortion resonant synthesizer using a piecewise-kinked phase transfer function and decaying harmonic resonance envelope.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/casio-cz-phase-dist-synth.inf",
+      "preview": "assets/library/previews/casio-cz-phase-dist-synth.jpg",
+      "bytes": 1840
+    },
+    {
+      "id": "barberpole-dispersion-fx",
+      "name": "Barberpole Dispersion FX",
+      "kind": "Generator",
+      "tags": [
+        "phaser",
+        "allpass",
+        "barberpole",
+        "dispersion",
+        "modulation",
+        "fx"
+      ],
+      "description": "Six-stage allpass dispersion phaser with continuous upward sweep, warm feedback saturation, and resonant harmonic notches.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/barberpole-dispersion-fx.inf",
+      "preview": "assets/library/previews/barberpole-dispersion-fx.jpg",
+      "bytes": 1947
+    },
+    {
+      "id": "solari-relay-clockwork-fx",
+      "name": "Solari Relay Clockwork FX",
+      "kind": "Generator",
+      "tags": [
+        "solari",
+        "relay",
+        "delay",
+        "clockwork",
+        "mechanical",
+        "fx"
+      ],
+      "description": "Mechanical split-flap relay-switched rhythmic tapped delay with clockwork flutter, soft-clipped feedback, and bandpass coloration.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/solari-relay-clockwork-fx.inf",
+      "preview": "assets/library/previews/solari-relay-clockwork-fx.jpg",
+      "bytes": 2086
+    },
+    {
+      "id": "lichtenberg-corona-discharge",
+      "name": "Lichtenberg Corona Discharge",
+      "kind": "Generator",
+      "tags": [
+        "lichtenberg",
+        "dielectric",
+        "plasma",
+        "fractal",
+        "filament",
+        "pixel"
+      ],
+      "description": "High-voltage Lichtenberg dielectric breakdown filaments with multi-octave ridge lightning, deep midnight acrylic, and ice-cyan corona tips.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/lichtenberg-corona-discharge.field",
+      "preview": "assets/library/previews/lichtenberg-corona-discharge.jpg",
+      "bytes": 2007
     }
   ],
-  "count": 1002
+  "count": 1011
 }

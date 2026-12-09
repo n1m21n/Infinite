@@ -1115,6 +1115,11 @@
       "slug": "ising-spin-coarsening",
       "title": "Ising Spin Coarsening",
       "description": "Audio-reactive WebGL 2D Ising ferromagnet spin-domain coarsening."
+    },
+    {
+      "slug": "lichtenberg-corona-discharge",
+      "title": "Lichtenberg Corona Discharge",
+      "description": "Branching high-voltage Lichtenberg dielectric breakdown filaments with audio-reactive cobalt arcs and ice-cyan corona tips."
     }
   ]
 }

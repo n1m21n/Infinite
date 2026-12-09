@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Casio CZ Phase Dist Synth",
+    "author": "Infinite",
+    "description": "Phase-distortion resonant synthesizer using a piecewise-kinked phase transfer function and decaying harmonic resonance envelope.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Casio CZ Phase Dist Synth (Field Synth)\nparam float distort = 0.72 [0.0, 1.0];\nparam float res = 0.58 [0.0, 1.0];\nparam float detune = 0.35 [0.0, 1.0];\nparam float decay = 0.60 [0.1, 1.0];\n\nstate float p1 = 0; state float p2 = 0;\nstate float env = 0; state float pg = 0; state float lp = 0;\n\nif (gate > 0.5 && pg <= 0.5) { env = 1.0; }\npg = gate;\nenv = env * (0.9990 + 0.0007 * decay);\nif (gate > 0.5 && env < 0.25) { env = env + (0.32 - env) * 0.002; }\n\np1 = (p1 + freq / sr) % 1.0;\np2 = (p2 + freq * (1.0 + 0.004 * detune) / sr) % 1.0;\n\n# Phase-distortion warp + resonant window carrier\namt = distort * (0.35 + 0.65 * env) * 0.38;\nw1 = p1 + amt * sin(6.2831853 * p1);\nw2 = p2 + amt * sin(6.2831853 * p2);\nwin = (1.0 - p1) * sin(6.2831853 * w1 * (1.0 + 2.0 * res * env));\nsig = 0.55 * cos(6.2831853 * w1) + 0.40 * cos(6.2831853 * w2) + 0.45 * win;\n\nlp = lp + 0.48 * (sig - lp);\nshaped = lp / (1.0 + abs(lp * 0.35));\nout = clamp(shaped * (0.14 + 0.86 * env) * 0.58, -0.92, 0.92);\n",
+    "params": {
+      "distort": 0.72,
+      "res": 0.58,
+      "detune": 0.35,
+      "decay": 0.6
+    }
+  }
+}

@@ -534,6 +534,10 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Oberheim SEM StateVar Synth](https://infinitedevices.org/library/oberheim-sem-statevar-synth.html): Oberheim SEM discrete 12 dB/oct state-variable synthesizer with dual detuned saw/pulse VCOs, continuous LP-Notch-HP filter morph, and soft OTA saturation. (file: https://infinitedevices.org/assets/templates/oberheim-sem-statevar-synth.inf)
 - [Quantec QRS Room FX](https://infinitedevices.org/library/quantec-qrs-room-fx.html): Quantec QRS Yardstick Room Simulator with prime-ratio non-uniform allpass diffusion network, early-reflection cluster, and air-absorption damping. (file: https://infinitedevices.org/assets/templates/quantec-qrs-room-fx.inf)
 - [Boss CE-1 Ensemble FX](https://infinitedevices.org/library/boss-ce1-ensemble-fx.html): Boss CE-1 MN3002 BBD analog chorus ensemble with pre-emphasis shelving, dual-rate triangle modulation, and warm JFET preamp saturation. (file: https://infinitedevices.org/assets/templates/boss-ce1-ensemble-fx.inf)
+- [Buchla Easel Wavefold Synth](https://infinitedevices.org/library/buchla-easel-wavefold-synth.html): West-Coast complex oscillator with linear through-zero FM modulation, 5-stage Buchla wavefolder, and vactrol lowpass gate decay. (file: https://infinitedevices.org/assets/templates/buchla-easel-wavefold-synth.inf)
+- [Casio CZ Phase Dist Synth](https://infinitedevices.org/library/casio-cz-phase-dist-synth.html): Phase-distortion resonant synthesizer using a piecewise-kinked phase transfer function and decaying harmonic resonance envelope. (file: https://infinitedevices.org/assets/templates/casio-cz-phase-dist-synth.inf)
+- [Barberpole Dispersion FX](https://infinitedevices.org/library/barberpole-dispersion-fx.html): Six-stage allpass dispersion phaser with continuous upward sweep, warm feedback saturation, and resonant harmonic notches. (file: https://infinitedevices.org/assets/templates/barberpole-dispersion-fx.inf)
+- [Solari Relay Clockwork FX](https://infinitedevices.org/library/solari-relay-clockwork-fx.html): Mechanical split-flap relay-switched rhythmic tapped delay with clockwork flutter, soft-clipped feedback, and bandpass coloration. (file: https://infinitedevices.org/assets/templates/solari-relay-clockwork-fx.inf)
 
 ## Library: Community
 
@@ -878,6 +882,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Ammann-Beenker Quasicrystal](https://infinitedevices.org/library/ammann-beenker-quasicrystal.html): Ammann-Beenker 8-fold octagonal quasicrystal cut-and-project interference field with warm amber-gold ridges over deep obsidian. (file: https://infinitedevices.org/assets/library/pixel/ammann-beenker-quasicrystal.field)
 - [Cholesteric Liquid Crystal](https://infinitedevices.org/library/cholesteric-liquid-crystal.html): Cholesteric chiral-nematic fingerprint lamellar bands with topological disclination loops, focal-conic amber bursts, and polarized birefringent interference. (file: https://infinitedevices.org/assets/library/pixel/cholesteric-liquid-crystal.field)
 - [Ising Spin Coarsening](https://infinitedevices.org/library/ising-spin-coarsening.html): 2D Ising ferromagnet spin-domain coarsening field with sharp up-down magnetic domain walls, Curie-point critical opalescence, and slate-ivory contrast. (file: https://infinitedevices.org/assets/library/pixel/ising-spin-coarsening.field)
+- [Lichtenberg Corona Discharge](https://infinitedevices.org/library/lichtenberg-corona-discharge.html): High-voltage Lichtenberg dielectric breakdown filaments with multi-octave ridge lightning, deep midnight acrylic, and ice-cyan corona tips. (file: https://infinitedevices.org/assets/library/pixel/lichtenberg-corona-discharge.field)
 
 ## Library: Sketch
 
@@ -1085,6 +1090,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Dodecagonal Quasicrystal Grid](https://infinitedevices.org/library/dodecagonal-quasicrystal-grid.html): 12-fold Stampfli dodecagonal quasicrystal lattice interleaving vermilion and carbon ink point sets with aperiodic concentric modulation rings on archival paper. (file: https://infinitedevices.org/assets/library/sketch/dodecagonal-quasicrystal-grid.js)
 - [Kuba Raffia Velvet](https://infinitedevices.org/library/kuba-raffia-velvet.html): Kuba Shoowa cut-pile raffia geometric textile with interlocking diamond lozenges, stepped herringbone bands, woven warp-weft threads, and frayed selvedge fringe. (file: https://infinitedevices.org/assets/library/sketch/kuba-raffia-velvet.js)
 - [Niello Silver Arabesque](https://infinitedevices.org/library/niello-silver-arabesque.html): Tula and Byzantine niello silver-inlay engraving with obsidian sulfide ground, 8-fold interlaced medallion scrollwork, burin cross-hatching, and gilded brass border. (file: https://infinitedevices.org/assets/library/sketch/niello-silver-arabesque.js)
+- [Lissitzky Proun Construct](https://infinitedevices.org/library/lissitzky-proun-construct.html): Constructivist Proun axonometric study with oxblood planetary arcs, floating charcoal-slate prisms, vermilion diagonal tension bars, and drafting crosshairs. (file: https://infinitedevices.org/assets/library/sketch/lissitzky-proun-construct.js)
+- [Penrose Kite Dart](https://infinitedevices.org/library/penrose-kite-dart.html): Aperiodic five-fold Penrose P2 kite-and-dart stone tessellation with slate granite facets and inlaid limestone Ammann matching arcs. (file: https://infinitedevices.org/assets/library/sketch/penrose-kite-dart.js)
 
 ## Library: Sketch 3D
 
@@ -1284,6 +1291,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Prouve Folded Portal 3D](https://infinitedevices.org/library/prouve-folded-portal-3d.html): Jean Prouve Maison du Peuple inspired rhythmic folded sheet-metal portal frames, sawtooth clerestory trusses, and terracotta-oxide spandrel ribs. (file: https://infinitedevices.org/assets/library/sketch/prouve-folded-portal-3d.js)
 - [Utzon Spherical Vault 3D](https://infinitedevices.org/library/utzon-spherical-vault-3d.html): Jorn Utzon Sydney Opera House precast concrete spherical shell ribs with radiating fan arches, coffered soffits, bronze anchor lugs, and harbor light contrast. (file: https://infinitedevices.org/assets/library/sketch/utzon-spherical-vault-3d.js)
 - [Toyo Ito Tube Lattice 3D](https://infinitedevices.org/library/toyo-ito-tube-lattice-3d.html): Sendai Mediatheque steel-tube diagrid columns piercing cantilevered floor plates with bundled helical struts and crisp architectural mullions. (file: https://infinitedevices.org/assets/library/sketch/toyo-ito-tube-lattice-3d.js)
+- [Nervi Ferrocement Vault 3D](https://infinitedevices.org/library/nervi-ferrocement-vault-3d.html): Pier Luigi Nervi ribbed ferrocement concrete dome with intersecting spiral lamella ribs, perimeter buttress piers, and central oculus ring. (file: https://infinitedevices.org/assets/library/sketch/nervi-ferrocement-vault-3d.js)
+- [Frei Otto Tensile Net 3D](https://infinitedevices.org/library/frei-otto-tensile-net-3d.html): Frei Otto anticlastic hyperbolic saddle cable-net pavilion with inclined steel masts, tensioned perimeter cables, and suspended membrane grid. (file: https://infinitedevices.org/assets/library/sketch/frei-otto-tensile-net-3d.js)
 
 ## Library: Synths
 
@@ -1481,6 +1490,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Cimbalom Hammered Synth](https://infinitedevices.org/library/cimbalom-hammered-synth.html): Hungarian cimbalom hammered dulcimer physical model with felt-mallet transient, dual detuned string banks, and resonant spruce soundboard comb. (file: https://infinitedevices.org/assets/templates/cimbalom-hammered-synth.inf)
 - [Sarangi Bowed Sympathetic Synth](https://infinitedevices.org/library/sarangi-bowed-sympathetic-synth.html): North Indian Sarangi bowed gut string synthesizer with stick-slip Helmholtz excitation, microtonal meend glide, sympathetic taraf resonators, and skin-bridge formant. (file: https://infinitedevices.org/assets/templates/sarangi-bowed-sympathetic-synth.inf)
 - [Oberheim SEM StateVar Synth](https://infinitedevices.org/library/oberheim-sem-statevar-synth.html): Oberheim SEM discrete 12 dB/oct state-variable synthesizer with dual detuned saw/pulse VCOs, continuous LP-Notch-HP filter morph, and soft OTA saturation. (file: https://infinitedevices.org/assets/templates/oberheim-sem-statevar-synth.inf)
+- [Buchla Easel Wavefold Synth](https://infinitedevices.org/library/buchla-easel-wavefold-synth.html): West-Coast complex oscillator with linear through-zero FM modulation, 5-stage Buchla wavefolder, and vactrol lowpass gate decay. (file: https://infinitedevices.org/assets/templates/buchla-easel-wavefold-synth.inf)
+- [Casio CZ Phase Dist Synth](https://infinitedevices.org/library/casio-cz-phase-dist-synth.html): Phase-distortion resonant synthesizer using a piecewise-kinked phase transfer function and decaying harmonic resonance envelope. (file: https://infinitedevices.org/assets/templates/casio-cz-phase-dist-synth.inf)
 
 ## Library: Audio Effects
 
@@ -1680,6 +1691,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Watkins Copicat Multihead FX](https://infinitedevices.org/library/watkins-copicat-multihead-fx.html): Watkins Copicat three-head magnetic tape loop echo with capstan wow-and-flutter, oxide high-frequency rolloff, and warm tube preamp saturation. (file: https://infinitedevices.org/assets/templates/watkins-copicat-multihead-fx.inf)
 - [Quantec QRS Room FX](https://infinitedevices.org/library/quantec-qrs-room-fx.html): Quantec QRS Yardstick Room Simulator with prime-ratio non-uniform allpass diffusion network, early-reflection cluster, and air-absorption damping. (file: https://infinitedevices.org/assets/templates/quantec-qrs-room-fx.inf)
 - [Boss CE-1 Ensemble FX](https://infinitedevices.org/library/boss-ce1-ensemble-fx.html): Boss CE-1 MN3002 BBD analog chorus ensemble with pre-emphasis shelving, dual-rate triangle modulation, and warm JFET preamp saturation. (file: https://infinitedevices.org/assets/templates/boss-ce1-ensemble-fx.inf)
+- [Barberpole Dispersion FX](https://infinitedevices.org/library/barberpole-dispersion-fx.html): Six-stage allpass dispersion phaser with continuous upward sweep, warm feedback saturation, and resonant harmonic notches. (file: https://infinitedevices.org/assets/templates/barberpole-dispersion-fx.inf)
+- [Solari Relay Clockwork FX](https://infinitedevices.org/library/solari-relay-clockwork-fx.html): Mechanical split-flap relay-switched rhythmic tapped delay with clockwork flutter, soft-clipped feedback, and bandpass coloration. (file: https://infinitedevices.org/assets/templates/solari-relay-clockwork-fx.inf)
 
 ## Library: 3D
 
@@ -2071,7 +2084,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 
 ## Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 223 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 224 live audio-reactive WebGL visuals, each with a copy-paste iframe
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Iridescent Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
 - [Hyperspace Tunnel](https://infinitedevices.org/embeds/hyperspace-tunnel.html): Radial stars and light streaks. The warp speeds up on the beat.
@@ -2295,3 +2308,4 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Ammann-Beenker Quasicrystal](https://infinitedevices.org/embeds/ammann-beenker-quasicrystal.html): Audio-reactive WebGL Ammann-Beenker 8-fold octagonal quasicrystal lattice.
 - [Cholesteric Liquid Crystal](https://infinitedevices.org/embeds/cholesteric-liquid-crystal.html): Audio-reactive WebGL cholesteric liquid crystal fingerprint texture.
 - [Ising Spin Coarsening](https://infinitedevices.org/embeds/ising-spin-coarsening.html): Audio-reactive WebGL 2D Ising ferromagnet spin-domain coarsening.
+- [Lichtenberg Corona Discharge](https://infinitedevices.org/embeds/lichtenberg-corona-discharge.html): Branching high-voltage Lichtenberg dielectric breakdown filaments with audio-reactive cobalt arcs and ice-cyan corona tips.
