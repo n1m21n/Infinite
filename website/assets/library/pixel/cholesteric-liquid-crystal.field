@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Cholesteric Liquid Crystal",
+    "author": "Infinite",
+    "description": "Cholesteric chiral-nematic fingerprint lamellar bands with topological disclination loops, focal-conic amber bursts, and polarized birefringent interference.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Cholesteric Liquid Crystal (Field Pixel)\nparam float pitch = 18.0 [8.0, 36.0];\nparam float twist = 1.6 [0.4, 3.0];\nparam float shear = 0.45 [0.0, 1.0];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nph = t * 0.35;\n\n# Topological disclination vortices warping the helical director field\nang1 = atan2(p.y - 0.18, p.x + 0.22);\nang2 = atan2(p.y + 0.21, p.x - 0.19);\nwarp = vec2(sin(p.y * 5.2 + ph) * 0.18 + cos(ang1) * 0.09 * twist, cos(p.x * 4.8 - ph * 0.8) * 0.18 + sin(ang2) * 0.09 * twist);\nq = p + warp * (0.7 + shear * 0.5);\n\n# Chiral-nematic fingerprint lamellar phase\nphase = (q.x * 0.85 + q.y * 0.52) * pitch + sin(length(q) * 11.0 - ph * 1.4) * 2.2 * twist + (ang1 - ang2) * 2.0;\nband = cos(phase);\nridge = smoothstep(-0.2, 0.85, band);\ncrest = exp(-abs(band - 0.65) * 6.5);\nfocal = exp(-abs(sin(phase * 0.5)) * 4.5) * smoothstep(0.35, 0.0, length(p - vec2(0.18, 0.16)));\n\nviolet = vec3(0.145, 0.137, 0.180);\nolive = vec3(0.365, 0.400, 0.267);\ngold = vec3(0.722, 0.663, 0.290);\namber = vec3(0.953, 0.831, 0.471);\n\nrgb = mix(violet, olive, ridge * 0.9);\nrgb = mix(rgb, gold, smoothstep(0.25, 0.88, crest));\nrgb += amber * (focal * 0.85 + pow(crest, 2.5) * 0.35);\ncol = clamp(rgb, 0.0, 1.0);\n",
+    "params": {
+      "pitch": 18.0,
+      "twist": 1.6,
+      "shear": 0.45
+    }
+  }
+}

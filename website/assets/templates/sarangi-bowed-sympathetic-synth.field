@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Sarangi Bowed Sympathetic Synth",
+    "author": "Infinite",
+    "description": "North Indian Sarangi bowed gut string synthesizer with stick-slip Helmholtz excitation, microtonal meend glide, sympathetic taraf resonators, and skin-bridge formant.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Sarangi Bowed Sympathetic Synth (Field Synth)\nparam float bow = 0.62 [0.1, 1.0];\nparam float taraf = 0.58 [0.0, 1.0];\nparam float glide = 0.45 [0.0, 1.0];\nparam float body = 0.65 [0.1, 1.0];\n\nstate float p1 = 0; state float p2 = 0;\nstate float fcur = 220; state float vib = 0;\nstate float env = 0; state float pg = 0; state float lp = 0;\n\nif (gate > 0.5 && pg <= 0.5) { env = 0.25; }\npg = gate;\nif (gate > 0.5) { env = env + (1.0 - env) * 0.0045; } else { env = env * 0.9992; }\n\n# Microtonal meend portamento & slow bow vibrato\nfcur = fcur + (freq - fcur) * (0.002 + 0.025 * (1.0 - glide));\nvib = (vib + 5.2 / sr) % 1.0;\nfvib = fcur * (1.0 + 0.008 * sin(6.2831853 * vib) * env);\n\np1 = (p1 + fvib / sr) % 1.0;\np2 = (p2 + fvib * 1.501 / sr) % 1.0;\n\n# Helmholtz stick-slip bowed gut waveform + sympathetic fifth resonance\nraw = (2.0 * p1 - 1.0) * 0.55 + sin(6.2831853 * p1 + bow * 1.2 * sin(6.2831853 * p1)) * 0.45;\nsymp = sin(6.2831853 * p2) * 0.35 * taraf;\n\n# Skin-bridge lowpass & warm saturation\nlp = lp + clamp(0.18 + 0.35 * body, 0.1, 0.72) * ((raw + symp) - lp);\nshaped = lp / (1.0 + abs(lp * 0.45));\nout = clamp(shaped * (0.12 + 0.88 * env) * 0.78, -0.92, 0.92);\n",
+    "params": {
+      "bow": 0.62,
+      "taraf": 0.58,
+      "glide": 0.45,
+      "body": 0.65
+    }
+  }
+}

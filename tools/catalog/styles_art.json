@@ -6843,6 +6843,174 @@
       "refs": [
         "Ammann-Beenker 8-fold aperiodic rhombic-square quasicrystal cut-and-project field"
       ]
+    },
+    {
+      "id": "kuba_raffia_velvet",
+      "taxonomy": "new",
+      "name": "Kuba Raffia Velvet",
+      "palette": [
+        "#241C16",
+        "#6E452B",
+        "#D9AA68",
+        "#EFE2C6"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.25,
+      "pairs": [
+        "sarangi_bowed_sympathetic"
+      ],
+      "refs": [
+        "Kuba Shoowa cut-pile raffia geometric cloth with stepped herringbone and warp-weft fringe"
+      ]
+    },
+    {
+      "id": "niello_silver_arabesque",
+      "taxonomy": "new",
+      "name": "Niello Silver Arabesque",
+      "palette": [
+        "#121214",
+        "#5A5E64",
+        "#C8CCD0",
+        "#B8933B"
+      ],
+      "sources": [
+        "Sketch"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.2,
+      "pairs": [
+        "oberheim_sem_statevar"
+      ],
+      "refs": [
+        "Obsidian sulfide niello inlay on burnished silver with burin cross-hatching and medallion scrollwork"
+      ]
+    },
+    {
+      "id": "utzon_spherical_vault",
+      "taxonomy": "new",
+      "name": "Utzon Spherical Vault",
+      "palette": [
+        "#1C2229",
+        "#4A463E",
+        "#6E8296",
+        "#D5D2CB"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.35,
+      "pairs": [
+        "quantec_qrs_room"
+      ],
+      "refs": [
+        "Jorn Utzon precast concrete spherical shell fan ribs with coffered pockets and harbor grazing light"
+      ]
+    },
+    {
+      "id": "toyo_ito_tube_lattice",
+      "taxonomy": "new",
+      "name": "Toyo Ito Tube Lattice",
+      "palette": [
+        "#14191F",
+        "#5E727D",
+        "#A6B4BC",
+        "#E2E6E8"
+      ],
+      "sources": [
+        "Sketch 3D"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.4,
+      "pairs": [
+        "boss_ce1_ensemble"
+      ],
+      "refs": [
+        "Sendai Mediatheque steel-tube diagrid columns piercing cantilevered floor plates"
+      ]
+    },
+    {
+      "id": "cholesteric_liquid_crystal",
+      "taxonomy": "new",
+      "name": "Cholesteric Liquid Crystal",
+      "palette": [
+        "#25232E",
+        "#5D6644",
+        "#B8A94A",
+        "#F3D478"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.5,
+      "pairs": [
+        "sarangi_bowed_sympathetic"
+      ],
+      "refs": [
+        "Cholesteric chiral-nematic fingerprint lamellar bands with disclination loops and focal-conic birefringence"
+      ]
+    },
+    {
+      "id": "ising_spin_coarsening",
+      "taxonomy": "new",
+      "name": "Ising Spin Coarsening",
+      "palette": [
+        "#0F131A",
+        "#2E435A",
+        "#88A9C3",
+        "#F2E8D5"
+      ],
+      "sources": [
+        "Field Pixel"
+      ],
+      "fx": [
+        "vignette"
+      ],
+      "comp": [],
+      "ban": [
+        "glitch"
+      ],
+      "motion": 0.48,
+      "pairs": [
+        "oberheim_sem_statevar"
+      ],
+      "refs": [
+        "2D Ising ferromagnet spin-domain coarsening and Curie-point critical fluctuations"
+      ]
     }
   ]
 }

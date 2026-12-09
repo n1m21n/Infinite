@@ -1105,6 +1105,16 @@
       "slug": "ammann-beenker-quasicrystal",
       "title": "Ammann-Beenker Quasicrystal",
       "description": "Audio-reactive WebGL Ammann-Beenker 8-fold octagonal quasicrystal lattice."
+    },
+    {
+      "slug": "cholesteric-liquid-crystal",
+      "title": "Cholesteric Liquid Crystal",
+      "description": "Audio-reactive WebGL cholesteric liquid crystal fingerprint texture."
+    },
+    {
+      "slug": "ising-spin-coarsening",
+      "title": "Ising Spin Coarsening",
+      "description": "Audio-reactive WebGL 2D Ising ferromagnet spin-domain coarsening."
     }
   ]
 }

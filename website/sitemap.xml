@@ -315,6 +315,8 @@
   <url><loc>https://infinitedevices.org/embeds/kuramoto-phase-waves.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/embeds/cherenkov-phase-cone.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/embeds/ammann-beenker-quasicrystal.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/embeds/cholesteric-liquid-crystal.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/embeds/ising-spin-coarsening.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/plugin.html</loc><lastmod>2026-11-24</lastmod><priority>0.9</priority></url>
   <url><loc>https://infinitedevices.org/buy.html</loc><lastmod>2026-11-24</lastmod><priority>0.9</priority></url>
   <url><loc>https://infinitedevices.org/releases.html</loc><lastmod>2026-12-03</lastmod><priority>0.7</priority></url>
@@ -715,6 +717,10 @@
   <url><loc>https://infinitedevices.org/library/cimbalom-hammered-synth.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/h910-harmonizer-delay-fx.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/watkins-copicat-multihead-fx.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/sarangi-bowed-sympathetic-synth.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/oberheim-sem-statevar-synth.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/quantec-qrs-room-fx.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/boss-ce1-ensemble-fx.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/terrain-mandala.html</loc><lastmod>2026-11-18</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/glitch-feedback.html</loc><lastmod>2026-11-18</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/shifted-blend.html</loc><lastmod>2026-11-18</lastmod><priority>0.5</priority></url>
@@ -1464,6 +1470,12 @@
   <url><loc>https://infinitedevices.org/library/prouve-folded-portal-3d.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/cherenkov-phase-cone.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/ammann-beenker-quasicrystal.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/kuba-raffia-velvet.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/niello-silver-arabesque.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/utzon-spherical-vault-3d.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/toyo-ito-tube-lattice-3d.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/cholesteric-liquid-crystal.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/ising-spin-coarsening.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/nodes/</loc><lastmod>2026-11-24</lastmod><priority>0.8</priority></url>
   <url><loc>https://infinitedevices.org/nodes/3d-view.html</loc><lastmod>2026-11-24</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/nodes/add-noise.html</loc><lastmod>2026-11-24</lastmod><priority>0.5</priority></url>

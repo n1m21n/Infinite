@@ -1,0 +1,61 @@
+infinite-patch 1
+# Boss CE-1 Ensemble FX
+node 1 Notes Note Sequencer
+  id notes
+  pos 0 1024
+  f rateBeats 0.5
+  i steps 16
+  i note0 45
+  i note1 48
+  i note2 52
+  i note3 55
+  i note4 57
+  i note5 55
+  i note6 52
+  i note7 48
+  i note8 45
+  i note9 52
+  i note10 55
+  i note11 60
+  i note12 55
+  i note13 52
+  i note14 48
+  i note15 45
+end
+node 2 Synths Analog
+  id osc
+  pos 300 1024
+end
+node 3 AudioEffects Field Effect
+  id fx
+  pos 600 1024
+  s code # Boss CE-1 Ensemble FX (Field Effect)\nparam float mix = 0.55 [0.0, 1.0];\nparam float rate = 0.42 [0.05, 1.0];\nparam float depth = 0.64 [0.0, 1.0];\nparam float warmth = 0.58 [0.1, 1.0];\n\nstate float lfo1 = 0; state float lfo2 = 0;\nstate float d1 = 0; state float d2 = 0; state float d3 = 0;\nstate float pre = 0; state float deemp = 0;\n\nlfo1 = (lfo1 + (0.35 + 2.2 * rate) / sr) % 1.0;\nlfo2 = (lfo2 + (0.19 + 0.8 * rate) / sr) % 1.0;\ntri1 = 1.0 - 4.0 * abs(lfo1 - 0.5);\ntri2 = sin(6.2831853 * lfo2);\n\n# Analog JFET preamp soft saturation + pre-emphasis\ndrv = in / (1.0 + abs(in * 0.35));\npre = pre + 0.35 * (drv - pre);\nemph = drv + 0.25 * (drv - pre);\n\n# Dual-modulated BBD allpass ensemble network\ng1 = clamp(0.35 + 0.42 * depth * tri1, -0.82, 0.82);\ng2 = clamp(-0.32 + 0.38 * depth * tri2, -0.82, 0.82);\ny1 = -g1 * emph + d1; d1 = emph + g1 * y1;\ny2 = -g2 * y1 + d2; d2 = y1 + g2 * y2;\ny3 = -g1 * y2 + d3; d3 = y2 + g1 * y3;\n\n# De-emphasis warmth\ndeemp = deemp + clamp(0.22 + 0.55 * warmth, 0.12, 0.85) * (y3 - deemp);\nout = clamp(drv * (1.0 - mix * 0.45) + deemp * mix * 0.90, -0.94, 0.94);\n
+end
+node 4 Utility Audio Out
+  id audout
+  pos 900 1024
+end
+node 5 Source Shape
+  id vis
+  pos 0 0
+  f width 1080
+  f height 1080
+  i shapeType 2
+  f sizeX 0.35
+  f sizeY 0.35
+end
+node 6 Utility Audio Analyze
+  id analyze
+  pos 360 0
+end
+node 7 Utility Output
+  id out
+  pos 720 0
+end
+note osc 0 notes
+aud fx 0 osc
+aud audout 0 fx
+aud analyze 0 fx
+mod vis sizeX analyze 0 0 0.28 0.35
+mod vis sizeY analyze 0 0 0.28 0.35
+cable out 0 vis

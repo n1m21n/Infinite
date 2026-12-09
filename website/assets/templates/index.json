@@ -6211,7 +6211,73 @@
         "Field Effect",
         "Audio Out"
       ]
+    },
+    {
+      "id": "sarangi-bowed-sympathetic-synth",
+      "name": "Sarangi Bowed Sympathetic Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "North Indian Sarangi bowed gut string synthesizer with stick-slip Helmholtz excitation, microtonal meend glide, sympathetic taraf resonators, and skin-bridge formant.",
+      "price": 0,
+      "preview": "assets/templates/sarangi-bowed-sympathetic-synth.webp",
+      "file": "assets/templates/sarangi-bowed-sympathetic-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "oberheim-sem-statevar-synth",
+      "name": "Oberheim SEM StateVar Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Oberheim SEM discrete 12 dB/oct state-variable synthesizer with dual detuned saw/pulse VCOs, continuous LP-Notch-HP filter morph, and soft OTA saturation.",
+      "price": 0,
+      "preview": "assets/templates/oberheim-sem-statevar-synth.webp",
+      "file": "assets/templates/oberheim-sem-statevar-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "quantec-qrs-room-fx",
+      "name": "Quantec QRS Room FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Quantec QRS Yardstick Room Simulator with prime-ratio non-uniform allpass diffusion network, early-reflection cluster, and air-absorption damping.",
+      "price": 0,
+      "preview": "assets/templates/quantec-qrs-room-fx.webp",
+      "file": "assets/templates/quantec-qrs-room-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "boss-ce1-ensemble-fx",
+      "name": "Boss CE-1 Ensemble FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Boss CE-1 MN3002 BBD analog chorus ensemble with pre-emphasis shelving, dual-rate triangle modulation, and warm JFET preamp saturation.",
+      "price": 0,
+      "preview": "assets/templates/boss-ce1-ensemble-fx.webp",
+      "file": "assets/templates/boss-ce1-ensemble-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
     }
   ],
-  "count": 378
+  "count": 382
 }

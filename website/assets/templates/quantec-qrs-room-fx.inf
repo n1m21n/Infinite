@@ -1,0 +1,61 @@
+infinite-patch 1
+# Quantec QRS Room FX
+node 1 Notes Note Sequencer
+  id notes
+  pos 0 1024
+  f rateBeats 0.5
+  i steps 16
+  i note0 45
+  i note1 48
+  i note2 52
+  i note3 55
+  i note4 57
+  i note5 55
+  i note6 52
+  i note7 48
+  i note8 45
+  i note9 52
+  i note10 55
+  i note11 60
+  i note12 55
+  i note13 52
+  i note14 48
+  i note15 45
+end
+node 2 Synths Analog
+  id osc
+  pos 300 1024
+end
+node 3 AudioEffects Field Effect
+  id fx
+  pos 600 1024
+  s code # Quantec QRS Room FX (Field Effect)\nparam float mix = 0.48 [0.0, 1.0];\nparam float decay = 0.65 [0.1, 0.9];\nparam float damping = 0.60 [0.1, 1.0];\nparam float width = 0.55 [0.0, 1.0];\n\nstate float buf = 0; state float lp1 = 0; state float lp2 = 0;\nstate float a1 = 0; state float a2 = 0; state float a3 = 0; state float a4 = 0;\nstate float lfo = 0;\n\nlfo = (lfo + 0.28 / sr) % 1.0;\nmod = sin(6.2831853 * lfo);\n\n# 4-stage prime-ratio allpass room diffusion with air-absorption damping\nx = in + buf * clamp(decay * 0.72, 0.0, 0.80);\ng1 = 0.52 + 0.08 * width * mod;\ng2 = -0.47;\ng3 = 0.58 - 0.06 * width * mod;\ng4 = -0.41;\n\ny1 = -g1 * x + a1; a1 = x + g1 * y1;\ny2 = -g2 * y1 + a2; a2 = y1 + g2 * y2;\nlp1 = lp1 + clamp(0.18 + 0.65 * damping, 0.1, 0.9) * (y2 - lp1);\ny3 = -g3 * lp1 + a3; a3 = lp1 + g3 * y3;\ny4 = -g4 * y3 + a4; a4 = y3 + g4 * y4;\nlp2 = lp2 + clamp(0.15 + 0.60 * damping, 0.1, 0.88) * (y4 - lp2);\n\nbuf = lp2 / (1.0 + abs(lp2 * 0.25));\nout = clamp((in * (1.0 - mix * 0.45) + buf * mix * 0.90) * 0.52, -0.92, 0.92);\n
+end
+node 4 Utility Audio Out
+  id audout
+  pos 900 1024
+end
+node 5 Source Shape
+  id vis
+  pos 0 0
+  f width 1080
+  f height 1080
+  i shapeType 2
+  f sizeX 0.35
+  f sizeY 0.35
+end
+node 6 Utility Audio Analyze
+  id analyze
+  pos 360 0
+end
+node 7 Utility Output
+  id out
+  pos 720 0
+end
+note osc 0 notes
+aud fx 0 osc
+aud audout 0 fx
+aud analyze 0 fx
+mod vis sizeX analyze 0 0 0.28 0.35
+mod vis sizeY analyze 0 0 0.28 0.35
+cable out 0 vis

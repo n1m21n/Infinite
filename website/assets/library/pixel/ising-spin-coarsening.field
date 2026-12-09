@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Ising Spin Coarsening",
+    "author": "Infinite",
+    "description": "2D Ising ferromagnet spin-domain coarsening field with sharp up-down magnetic domain walls, Curie-point critical opalescence, and slate-ivory contrast.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Ising Spin Coarsening (Field Pixel)\nparam float scale = 7.5 [3.0, 14.0];\nparam float quench = 5.5 [2.0, 10.0];\nparam float drift = 0.40 [0.0, 1.0];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5) * scale;\nph = t * drift * 0.6;\n\n# Multi-octave spin magnetization field\nm1 = sin(p.x * 1.1 + cos(p.y * 0.9 + ph)) * cos(p.y * 1.2 - sin(p.x * 0.8 - ph));\nm2 = sin((p.x + p.y) * 2.1 - ph * 1.3) * cos((p.x - p.y) * 2.3 + ph * 0.9) * 0.55;\nm3 = sin(p.x * 4.7 + p.y * 3.1 + ph * 2.1) * cos(p.y * 4.3 - p.x * 2.9) * 0.25;\n\nmag = m1 + m2 + m3;\nspin_raw = mag * quench * 0.45;\nspin = 0.5 + 0.5 * (spin_raw / (1.0 + abs(spin_raw)));\nwall = exp(-abs(mag) * (3.5 + quench * 0.6));\ncrit = 0.5 + 0.5 * sin(p.x * 14.0 + p.y * 11.0 + ph * 4.0);\n\nabyss = vec3(0.059, 0.075, 0.102);\ncobalt = vec3(0.180, 0.263, 0.353);\nice = vec3(0.533, 0.663, 0.765);\nivory = vec3(0.949, 0.910, 0.835);\n\nrgb = mix(abyss, cobalt, smoothstep(0.1, 0.65, spin));\nrgb = mix(rgb, ice, smoothstep(0.60, 0.96, spin));\nrgb += ivory * wall * (0.72 + 0.28 * crit);\ncol = clamp(rgb, 0.0, 1.0);\n",
+    "params": {
+      "scale": 7.5,
+      "quench": 5.5,
+      "drift": 0.4
+    }
+  }
+}

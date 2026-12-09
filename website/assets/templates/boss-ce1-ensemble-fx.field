@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Boss CE-1 Ensemble FX",
+    "author": "Infinite",
+    "description": "Boss CE-1 MN3002 BBD analog chorus ensemble with pre-emphasis shelving, dual-rate triangle modulation, and warm JFET preamp saturation.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Boss CE-1 Ensemble FX (Field Effect)\nparam float mix = 0.55 [0.0, 1.0];\nparam float rate = 0.42 [0.05, 1.0];\nparam float depth = 0.64 [0.0, 1.0];\nparam float warmth = 0.58 [0.1, 1.0];\n\nstate float lfo1 = 0; state float lfo2 = 0;\nstate float d1 = 0; state float d2 = 0; state float d3 = 0;\nstate float pre = 0; state float deemp = 0;\n\nlfo1 = (lfo1 + (0.35 + 2.2 * rate) / sr) % 1.0;\nlfo2 = (lfo2 + (0.19 + 0.8 * rate) / sr) % 1.0;\ntri1 = 1.0 - 4.0 * abs(lfo1 - 0.5);\ntri2 = sin(6.2831853 * lfo2);\n\n# Analog JFET preamp soft saturation + pre-emphasis\ndrv = in / (1.0 + abs(in * 0.35));\npre = pre + 0.35 * (drv - pre);\nemph = drv + 0.25 * (drv - pre);\n\n# Dual-modulated BBD allpass ensemble network\ng1 = clamp(0.35 + 0.42 * depth * tri1, -0.82, 0.82);\ng2 = clamp(-0.32 + 0.38 * depth * tri2, -0.82, 0.82);\ny1 = -g1 * emph + d1; d1 = emph + g1 * y1;\ny2 = -g2 * y1 + d2; d2 = y1 + g2 * y2;\ny3 = -g1 * y2 + d3; d3 = y2 + g1 * y3;\n\n# De-emphasis warmth\ndeemp = deemp + clamp(0.22 + 0.55 * warmth, 0.12, 0.85) * (y3 - deemp);\nout = clamp(drv * (1.0 - mix * 0.45) + deemp * mix * 0.90, -0.94, 0.94);\n",
+    "params": {
+      "mix": 0.55,
+      "rate": 0.42,
+      "depth": 0.64,
+      "warmth": 0.58
+    }
+  }
+}

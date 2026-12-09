@@ -20849,7 +20849,225 @@
       "file": "assets/library/pixel/ammann-beenker-quasicrystal.field",
       "preview": "assets/library/previews/ammann-beenker-quasicrystal.jpg",
       "bytes": 1307
+    },
+    {
+      "id": "kuba-raffia-velvet",
+      "name": "Kuba Raffia Velvet",
+      "kind": "Generator",
+      "tags": [
+        "kuba",
+        "shoowa",
+        "raffia",
+        "textile",
+        "geometric",
+        "weaving",
+        "sketch"
+      ],
+      "description": "Kuba Shoowa cut-pile raffia geometric textile with interlocking diamond lozenges, stepped herringbone bands, woven warp-weft threads, and frayed selvedge fringe.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/kuba-raffia-velvet.js",
+      "preview": "assets/library/previews/kuba-raffia-velvet.jpg",
+      "bytes": 4009
+    },
+    {
+      "id": "niello-silver-arabesque",
+      "name": "Niello Silver Arabesque",
+      "kind": "Generator",
+      "tags": [
+        "niello",
+        "silver",
+        "engraving",
+        "arabesque",
+        "medallion",
+        "filigree",
+        "sketch"
+      ],
+      "description": "Tula and Byzantine niello silver-inlay engraving with obsidian sulfide ground, 8-fold interlaced medallion scrollwork, burin cross-hatching, and gilded brass border.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/niello-silver-arabesque.js",
+      "preview": "assets/library/previews/niello-silver-arabesque.jpg",
+      "bytes": 3479
+    },
+    {
+      "id": "utzon-spherical-vault-3d",
+      "name": "Utzon Spherical Vault 3D",
+      "kind": "Generator",
+      "tags": [
+        "utzon",
+        "sydney",
+        "concrete",
+        "ribs",
+        "shell",
+        "architecture",
+        "3d"
+      ],
+      "description": "Jorn Utzon Sydney Opera House precast concrete spherical shell ribs with radiating fan arches, coffered soffits, bronze anchor lugs, and harbor light contrast.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/utzon-spherical-vault-3d.js",
+      "preview": "assets/library/previews/utzon-spherical-vault-3d.jpg",
+      "bytes": 2089
+    },
+    {
+      "id": "toyo-ito-tube-lattice-3d",
+      "name": "Toyo Ito Tube Lattice 3D",
+      "kind": "Generator",
+      "tags": [
+        "toyo-ito",
+        "sendai",
+        "mediatheque",
+        "lattice",
+        "tubes",
+        "architecture",
+        "3d"
+      ],
+      "description": "Sendai Mediatheque steel-tube diagrid columns piercing cantilevered floor plates with bundled helical struts and crisp architectural mullions.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/toyo-ito-tube-lattice-3d.js",
+      "preview": "assets/library/previews/toyo-ito-tube-lattice-3d.jpg",
+      "bytes": 1641
+    },
+    {
+      "id": "sarangi-bowed-sympathetic-synth",
+      "name": "Sarangi Bowed Sympathetic Synth",
+      "kind": "Generator",
+      "tags": [
+        "sarangi",
+        "bowed",
+        "sympathetic",
+        "string",
+        "physical",
+        "indian",
+        "synth"
+      ],
+      "description": "North Indian Sarangi bowed gut string synthesizer with stick-slip Helmholtz excitation, microtonal meend glide, sympathetic taraf resonators, and skin-bridge formant.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/sarangi-bowed-sympathetic-synth.inf",
+      "preview": "assets/library/previews/sarangi-bowed-sympathetic-synth.jpg",
+      "bytes": 2037
+    },
+    {
+      "id": "oberheim-sem-statevar-synth",
+      "name": "Oberheim SEM StateVar Synth",
+      "kind": "Generator",
+      "tags": [
+        "oberheim",
+        "sem",
+        "state-variable",
+        "analog",
+        "brass",
+        "filter",
+        "synth"
+      ],
+      "description": "Oberheim SEM discrete 12 dB/oct state-variable synthesizer with dual detuned saw/pulse VCOs, continuous LP-Notch-HP filter morph, and soft OTA saturation.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/oberheim-sem-statevar-synth.inf",
+      "preview": "assets/library/previews/oberheim-sem-statevar-synth.jpg",
+      "bytes": 1810
+    },
+    {
+      "id": "quantec-qrs-room-fx",
+      "name": "Quantec QRS Room FX",
+      "kind": "Generator",
+      "tags": [
+        "quantec",
+        "qrs",
+        "reverb",
+        "room",
+        "acoustic",
+        "diffusion",
+        "effect"
+      ],
+      "description": "Quantec QRS Yardstick Room Simulator with prime-ratio non-uniform allpass diffusion network, early-reflection cluster, and air-absorption damping.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/quantec-qrs-room-fx.inf",
+      "preview": "assets/library/previews/quantec-qrs-room-fx.jpg",
+      "bytes": 1944
+    },
+    {
+      "id": "boss-ce1-ensemble-fx",
+      "name": "Boss CE-1 Ensemble FX",
+      "kind": "Generator",
+      "tags": [
+        "ce1",
+        "chorus",
+        "bbd",
+        "analog",
+        "ensemble",
+        "vintage",
+        "effect"
+      ],
+      "description": "Boss CE-1 MN3002 BBD analog chorus ensemble with pre-emphasis shelving, dual-rate triangle modulation, and warm JFET preamp saturation.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/boss-ce1-ensemble-fx.inf",
+      "preview": "assets/library/previews/boss-ce1-ensemble-fx.jpg",
+      "bytes": 2016
+    },
+    {
+      "id": "cholesteric-liquid-crystal",
+      "name": "Cholesteric Liquid Crystal",
+      "kind": "Generator",
+      "tags": [
+        "cholesteric",
+        "liquid-crystal",
+        "birefringence",
+        "lamellar",
+        "optics",
+        "pixel"
+      ],
+      "description": "Cholesteric chiral-nematic fingerprint lamellar bands with topological disclination loops, focal-conic amber bursts, and polarized birefringent interference.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/cholesteric-liquid-crystal.field",
+      "preview": "assets/library/previews/cholesteric-liquid-crystal.jpg",
+      "bytes": 1671
+    },
+    {
+      "id": "ising-spin-coarsening",
+      "name": "Ising Spin Coarsening",
+      "kind": "Generator",
+      "tags": [
+        "ising",
+        "ferromagnet",
+        "phase-transition",
+        "domains",
+        "physics",
+        "pixel"
+      ],
+      "description": "2D Ising ferromagnet spin-domain coarsening field with sharp up-down magnetic domain walls, Curie-point critical opalescence, and slate-ivory contrast.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/ising-spin-coarsening.field",
+      "preview": "assets/library/previews/ising-spin-coarsening.jpg",
+      "bytes": 1505
     }
   ],
-  "count": 992
+  "count": 1002
 }

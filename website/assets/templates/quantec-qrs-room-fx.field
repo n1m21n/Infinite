@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Quantec QRS Room FX",
+    "author": "Infinite",
+    "description": "Quantec QRS Yardstick Room Simulator with prime-ratio non-uniform allpass diffusion network, early-reflection cluster, and air-absorption damping.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Quantec QRS Room FX (Field Effect)\nparam float mix = 0.48 [0.0, 1.0];\nparam float decay = 0.65 [0.1, 0.9];\nparam float damping = 0.60 [0.1, 1.0];\nparam float width = 0.55 [0.0, 1.0];\n\nstate float buf = 0; state float lp1 = 0; state float lp2 = 0;\nstate float a1 = 0; state float a2 = 0; state float a3 = 0; state float a4 = 0;\nstate float lfo = 0;\n\nlfo = (lfo + 0.28 / sr) % 1.0;\nmod = sin(6.2831853 * lfo);\n\n# 4-stage prime-ratio allpass room diffusion with air-absorption damping\nx = in + buf * clamp(decay * 0.72, 0.0, 0.80);\ng1 = 0.52 + 0.08 * width * mod;\ng2 = -0.47;\ng3 = 0.58 - 0.06 * width * mod;\ng4 = -0.41;\n\ny1 = -g1 * x + a1; a1 = x + g1 * y1;\ny2 = -g2 * y1 + a2; a2 = y1 + g2 * y2;\nlp1 = lp1 + clamp(0.18 + 0.65 * damping, 0.1, 0.9) * (y2 - lp1);\ny3 = -g3 * lp1 + a3; a3 = lp1 + g3 * y3;\ny4 = -g4 * y3 + a4; a4 = y3 + g4 * y4;\nlp2 = lp2 + clamp(0.15 + 0.60 * damping, 0.1, 0.88) * (y4 - lp2);\n\nbuf = lp2 / (1.0 + abs(lp2 * 0.25));\nout = clamp((in * (1.0 - mix * 0.45) + buf * mix * 0.90) * 0.52, -0.92, 0.92);\n",
+    "params": {
+      "mix": 0.48,
+      "decay": 0.65,
+      "damping": 0.6,
+      "width": 0.55
+    }
+  }
+}

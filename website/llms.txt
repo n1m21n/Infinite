@@ -530,6 +530,10 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Cimbalom Hammered Synth](https://infinitedevices.org/library/cimbalom-hammered-synth.html): Hungarian cimbalom hammered dulcimer physical model with felt-mallet transient, dual detuned string banks, and resonant spruce soundboard comb. (file: https://infinitedevices.org/assets/templates/cimbalom-hammered-synth.inf)
 - [H910 Harmonizer Delay FX](https://infinitedevices.org/library/h910-harmonizer-delay-fx.html): Eventide H910 style pitch-shifting studio delay with dual cross-coupled feedback paths, subtle harmonic detune, and transformer saturation. (file: https://infinitedevices.org/assets/templates/h910-harmonizer-delay-fx.inf)
 - [Watkins Copicat Multihead FX](https://infinitedevices.org/library/watkins-copicat-multihead-fx.html): Watkins Copicat three-head magnetic tape loop echo with capstan wow-and-flutter, oxide high-frequency rolloff, and warm tube preamp saturation. (file: https://infinitedevices.org/assets/templates/watkins-copicat-multihead-fx.inf)
+- [Sarangi Bowed Sympathetic Synth](https://infinitedevices.org/library/sarangi-bowed-sympathetic-synth.html): North Indian Sarangi bowed gut string synthesizer with stick-slip Helmholtz excitation, microtonal meend glide, sympathetic taraf resonators, and skin-bridge formant. (file: https://infinitedevices.org/assets/templates/sarangi-bowed-sympathetic-synth.inf)
+- [Oberheim SEM StateVar Synth](https://infinitedevices.org/library/oberheim-sem-statevar-synth.html): Oberheim SEM discrete 12 dB/oct state-variable synthesizer with dual detuned saw/pulse VCOs, continuous LP-Notch-HP filter morph, and soft OTA saturation. (file: https://infinitedevices.org/assets/templates/oberheim-sem-statevar-synth.inf)
+- [Quantec QRS Room FX](https://infinitedevices.org/library/quantec-qrs-room-fx.html): Quantec QRS Yardstick Room Simulator with prime-ratio non-uniform allpass diffusion network, early-reflection cluster, and air-absorption damping. (file: https://infinitedevices.org/assets/templates/quantec-qrs-room-fx.inf)
+- [Boss CE-1 Ensemble FX](https://infinitedevices.org/library/boss-ce1-ensemble-fx.html): Boss CE-1 MN3002 BBD analog chorus ensemble with pre-emphasis shelving, dual-rate triangle modulation, and warm JFET preamp saturation. (file: https://infinitedevices.org/assets/templates/boss-ce1-ensemble-fx.inf)
 
 ## Library: Community
 
@@ -959,7 +963,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 
 ## Audio-Reactive Visual Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 221 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 223 live audio-reactive WebGL visuals, each with a copy-paste iframe
 
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Iridescent Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
@@ -976,4 +980,4 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Kaleidoscope Mirror](https://infinitedevices.org/embeds/kaleidoscope-mirror.html): An eight-fold mirrored crystal. Bass spins it, highs sharpen the facets.
 - [Neon Matrix](https://infinitedevices.org/embeds/neon-matrix.html): A synthwave perspective floor under a low sun. The sun swells with the bass.
 - [Audio Waveform](https://infinitedevices.org/embeds/audio-waveform.html): A circular oscilloscope ribbon ringed by spectrum bars.
-- ... and 206 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).
+- ... and 208 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).

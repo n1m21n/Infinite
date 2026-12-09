@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Oberheim SEM StateVar Synth",
+    "author": "Infinite",
+    "description": "Oberheim SEM discrete 12 dB/oct state-variable synthesizer with dual detuned saw/pulse VCOs, continuous LP-Notch-HP filter morph, and soft OTA saturation.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Oberheim SEM StateVar Synth (Field Synth)\nparam float cutoff = 0.64 [0.1, 1.0];\nparam float reso = 0.48 [0.0, 0.9];\nparam float morph = 0.25 [0.0, 1.0];\nparam float detune = 0.42 [0.0, 1.0];\n\nstate float p1 = 0; state float p2 = 0; state float lfo = 0;\nstate float env = 0; state float pg = 0; state float lp = 0; state float bp = 0;\n\nif (gate > 0.5 && pg <= 0.5) { env = 1.0; p1 = 0; p2 = 0; }\npg = gate;\nif (gate > 0.5) { env = env * 0.99982; } else { env = env * 0.9990; }\n\nlfo = (lfo + 0.45 / sr) % 1.0;\np1 = (p1 + freq / sr) % 1.0;\np2 = (p2 + freq * (1.004 + 0.008 * detune) / sr) % 1.0;\n\nsig = ((2.0 * p1 - 1.0) + sin(6.2831853 * p2 + 0.5 * sin(6.2831853 * lfo))) * 0.40;\nfc = clamp(0.08 + 0.48 * cutoff * env, 0.05, 0.58);\nhp = sig - lp - (1.1 - 0.7 * reso) * bp;\nbp = bp + fc * hp;\nlp = lp + fc * bp;\n\nfilt = lp * (1.0 - morph) + hp * morph;\nsat = filt / (1.0 + abs(filt * 0.45));\nout = clamp(sat * (0.10 + 0.90 * env) * 0.80, -0.92, 0.92);\n",
+    "params": {
+      "cutoff": 0.64,
+      "reso": 0.48,
+      "morph": 0.25,
+      "detune": 0.42
+    }
+  }
+}
