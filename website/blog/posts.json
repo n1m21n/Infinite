@@ -1,5 +1,14 @@
 [
  {
+  "slug": "acid-303-bassline-patch-in-infinite",
+  "title": "Build a squelchy 303 acid bassline in Infinite",
+  "description": "Learn how to patch a classic 303-style acid bassline in Infinite using Note Sequencer, Analog with diode lp filter, Envelope, Saturator, and Delay.",
+  "date": "2026-12-10",
+  "updated": "2026-12-10",
+  "category": "creative",
+  "url": "https://infinitedevices.org/blog/acid-303-bassline-patch-in-infinite.html"
+ },
+ {
   "slug": "free-audio-reactive-visuals-templates",
   "title": "Free Audio-Reactive Visuals Templates (Download Pack)",
   "description": "Download free audio-reactive visuals templates (.field shader pack) for Infinite. Includes CRT, kaleido, dither, and fluid visuals ready for 8-band FFT input.",
