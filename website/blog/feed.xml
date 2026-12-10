@@ -46,6 +46,61 @@
 <p><em>Originally published at <a href="https://infinitedevices.org/blog/acid-303-bassline-patch-in-infinite.html">https://infinitedevices.org/blog/acid-303-bassline-patch-in-infinite.html</a>. Infinite is a free, open-source DAW for visuals, music and code: <a href="https://infinitedevices.org">infinitedevices.org</a>.</em></p>]]></content:encoded>
   </item>
   <item>
+    <title>Feed-forward, bus, opto, and FET compressor topologies in C++</title>
+    <link>https://infinitedevices.org/blog/feed-forward-bus-opto-fet-compressor-dsp.html</link>
+    <guid isPermaLink="true">https://infinitedevices.org/blog/feed-forward-bus-opto-fet-compressor-dsp.html</guid>
+    <pubDate>Thu, 10 Dec 2026 09:00:00 +0000</pubDate>
+    <dc:creator>Naman Soni</dc:creator>
+    <category>product</category>
+    <description>How Infinite&#x27;s Dynamics node implements clean, VCA bus, opto, and feedback FET compressor topologies in C++ with quadratic soft-knee gain reduction.</description>
+    <content:encoded><![CDATA[<p><img src="https://infinitedevices.org/assets/blog_feed-forward-bus-opto-fet-compressor-dsp.png" alt="Block diagram of Infinite&#x27;s Dynamics compressor topologies: clean feed-forward, decoupled VCA bus, dual-stage opto memory, and feedback FET with 90 Hz sidechain high-pass" /></p>
+<p>A digital compressor's character rarely comes from its static ratio alone. Two compressors set to the same <code>4:1</code> ratio, <code>10 ms</code> attack, and <code>100 ms</code> release will groove, pump, or grab transients in completely different ways depending on three architectural choices: where the detector taps the signal, how the attack and release smoothers are coupled, and how the knee transitions into gain reduction.</p>
+<p>In <a href="https://infinitedevices.org/">Infinite</a>, the <strong>Dynamics</strong> audio effect node (<code>DynamicsKernel</code> in <code>src/audio/dsp/DynamicsKernel.h</code>) implements four distinct compressor topologies behind a unified control surface: <code>clean</code>, <code>bus</code>, <code>opto</code>, and <code>FET</code>. Every style shares the same six continuous controls (<code>threshold</code>, <code>ratio</code>, <code>attack</code>, <code>release</code>, <code>makeup</code>, and <code>mix</code>) plus switches for Peak vs <code>20 ms</code> RMS detection, external sidechain routing, a <code>90 Hz</code> detector high-pass filter, and an optional <code>analog</code> transformer-saturation stage.</p>
+<figure><img src="https://infinitedevices.org/assets/blog_feed-forward-bus-opto-fet-compressor-dsp.png" alt="Block diagram of Infinite&#x27;s Dynamics compressor topologies: clean feed-forward, decoupled VCA bus, dual-stage opto memory, and feedback FET with 90 Hz sidechain high-pass" width="1200" height="675" loading="lazy" decoding="async"><figcaption>Block diagram of Infinite&#x27;s Dynamics compressor topologies: clean feed-forward, decoupled VCA bus, dual-stage opto memory, and feedback FET with 90 Hz sidechain high-pass</figcaption></figure>
+<h2 id="quadratic-soft-knee-gain-computation">Quadratic soft-knee gain computation</h2>
+<p>Rather than exposing a separate knee knob, each style in <code>DynamicsDsp</code> carries a fixed knee width tuned to its hardware counterpart: <code>6.0 dB</code> for <code>clean</code>, <code>10.0 dB</code> for <code>bus</code>, <code>18.0 dB</code> for <code>opto</code>, and <code>2.0 dB</code> for <code>FET</code>.</p>
+<p>The static gain computer follows Giannoulis, Massberg, and Reiss (JAES 2012, equation 4), computing the effective overshoot <code>OverDb</code> through a quadratic spline across <code>[-W/2, +W/2]</code> around <code>thresholdDb</code>:</p>
+<pre><code class="language-cpp">inline float OverDb(float delta, float W)
+{
+   if (2.0f * delta &lt; -W)
+      return 0.0f;
+   if (2.0f * delta &gt; W)
+      return delta;
+   const float t = delta + W * 0.5f;
+   return (t * t) / (2.0f * W);
+}</code></pre>
+<p>Because <code>OverDb</code> is C1-continuous at both ends of the knee, the derivative of the gain curve never jumps as the input level crosses the threshold. That keeps harmonic distortion low even when modulating <code>threshold</code> or <code>ratio</code> at audio rate through Infinite's lock-free <code>ParamMailbox</code>.</p>
+<h2 id="clean-and-decoupled-vca-bus-smoothing">Clean and decoupled VCA bus smoothing</h2>
+<p>Both <code>clean</code> and <code>bus</code> are feed-forward topologies, but they smooth the target gain reduction differently:</p>
+<div class="table-wrap"><table><thead><tr><th>Style</th><th>Topology</th><th>Knee width</th><th>Detector smoothing</th><th>Release behaviour</th></tr></thead><tbody><tr><td><code>clean</code></td><td>Feed-forward</td><td><code>6.0 dB</code></td><td>Branching first-order</td><td>Single exponential stage</td></tr><tr><td><code>bus</code></td><td>Feed-forward</td><td><code>10.0 dB</code></td><td>Smooth decoupled</td><td>Release hold feeds attack stage</td></tr><tr><td><code>opto</code></td><td>Feed-forward</td><td><code>18.0 dB</code></td><td>Level-weighted attack</td><td>Dual-stage (<code>40 ms</code> + <code>400-1500 ms</code>)</td></tr><tr><td><code>FET</code></td><td>Feedback</td><td><code>2.0 dB</code></td><td>Branching with loop floor</td><td>Scaled output slope <code>(R - 1)</code></td></tr></tbody></table></div>
+<p>In <code>clean</code> mode, <code>DynamicsKernel::ProcessBlock</code> uses a standard branching ballistics filter: if <code>targetReductionDb &amp;gt; mSmoothedReductionDb</code>, it tracks upward with <code>attackCoeff</code>; otherwise it relaxes with <code>releaseCoeff</code>.</p>
+<p>In <code>bus</code> mode, the detector uses the <strong>smooth decoupled</strong> topology from Giannoulis, Massberg, and Reiss (§III). A release-only peak-hold envelope <code>mDecoupledDb</code> catches every peak above the current envelope and decays at <code>releaseCoeff</code>, while a second first-order filter smooths <code>mSmoothedReductionDb</code> toward <code>mDecoupledDb</code> at <code>attackCoeff</code>:</p>
+<pre><code class="language-cpp">mDecoupledDb = std::max(
+   targetReductionDb,
+   releaseCoeff * mDecoupledDb + (1.0f - releaseCoeff) * targetReductionDb);
+mSmoothedReductionDb =
+   mDecoupledDb + (mSmoothedReductionDb - mDecoupledDb) * attackCoeff;</code></pre>
+<p>Decoupling the two time constants prevents the attack and release stages from fighting each other on dense bus material. Even with a slow <code>30 ms</code> attack designed to let snare transients punch through, the release envelope begins recovering immediately after the peak passes, producing steady VCA bus glue without pumping.</p>
+<h2 id="dual-stage-optical-cell-memory">Dual-stage optical cell memory</h2>
+<p>Real electro-optical compressors rely on a light-emitting element driving a cadmium-sulphide photocell. When the cell has barely been illuminated, its resistance drops slowly; when it has been hit hard for several bars, charge carriers linger and the tail stretches out.</p>
+<p>In <code>opto</code> mode, <code>DynamicsKernel</code> models both effects without expensive lookup tables:</p>
+<ol><li><strong>Program-dependent attack</strong>: When <code>targetReductionDb &amp;gt; mSmoothedReductionDb</code>, the attack time is scaled by <code>1.0f + 1.5f * expf(-mSmoothedReductionDb / 6.0f)</code>. Light compression near the <code>18.0 dB</code> knee enters gently, while deeper peaks speed up toward the dialled attack time.</li><li><strong>Weighted dual-stage release</strong>: An internal memory state <code>mOptoMemoryDb</code> integrates recent gain reduction slowly (<code>0.005f</code> during attack, <code>0.0002f</code> during release). On release, <code>DynamicsKernel</code> blends a fast <code>40 ms</code> transient recovery (<code>fastRelCoeff</code>) with a slow cell tail clamped between <code>400 ms</code> and <code>1500 ms</code> (<code>slowRelCoeff</code>), weighted by <code>clamp(mOptoMemoryDb / 12.0f, 0.2f, 0.85f)</code>.</li></ol>
+<p>Short vocal plosives recover quickly through the <code>40 ms</code> stage so the next syllable stays open, whereas sustained bass notes build <code>mOptoMemoryDb</code> and glide back smoothly.</p>
+<h2 id="feedback-fet-topology-and-loop-stability">Feedback FET topology and loop stability</h2>
+<p>Classic FET compressors place the sidechain detector after the gain-reduction element rather than before it. In <code>FET</code> mode (when external sidechain is off), <code>DynamicsKernel</code> multiplies the linked peak level by the previous sample's linear gain <code>mLastGain</code> before converting to decibels.</p>
+<p>Because the detector sees the already-compressed output <code>x_out = x_in * G</code>, achieving the same steady-state <code>R:1</code> transfer curve requires scaling the overshoot by <code>(ratio - 1.0f)</code> instead of <code>(1.0f - 1.0f / ratio)</code>:</p>
+<pre><code class="language-cpp">targetReductionDb = overDb * (ratio - 1.0f);
+attackCoeff = std::max(attackCoeff, 1.0f - 1.0f / ratio);</code></pre>
+<p>That second line is critical for stability. With a one-sample feedback path around a high-ratio gain computer, letting <code>attackCoeff</code> drop toward zero causes the loop gain to exceed unity at Nyquist and ring on sharp transients. Clamping <code>attackCoeff &amp;gt;= 1.0f - 1.0f / ratio</code> bounds the closed-loop step response while preserving the fast, aggressive grab that makes FET compression work on drums and parallel buses.</p>
+<h2 id="sidechain-high-pass-and-transformer-warmth">Sidechain high-pass and transformer warmth</h2>
+<p>Two optional stages wrap the core detector and audio path:</p>
+<ul><li><strong>Detector-only 90 Hz high-pass (<code>scHpf</code>)</strong>: A <code>12 dB/oct</code> trapezoidal state-variable filter (<code>DspMath::TptSvf</code>, Q <code>0.707</code>) filters the detector channels at <code>90 Hz</code> while leaving the audio path untouched. Kick-drum sub energy stops modulating the whole mix.</li><li><strong>Analog transformer stage (<code>analog</code>)</strong>: Enabling <code>analog</code> inserts asymmetric <code>tanh</code> saturation before (<code>0.08f</code>) and after (<code>0.05f</code>) the VCA gain stage, paired with a dynamic one-pole low-pass filter whose cutoff drops from <code>20 kHz</code> down to <code>8 kHz</code> (<code>800 Hz</code> per dB past <code>6 dB</code> of reduction).</li></ul>
+<p>Because <code>DynamicsKernel</code> runs with zero sample latency (<code>LatencySamples() == 0</code>), it drops cleanly into parallel drum chains alongside Infinite's <a href="https://infinitedevices.org/blog/zero-overshoot-true-peak-limiter-lookahead-dsp.html">zero-overshoot true-peak limiter</a> or <a href="https://infinitedevices.org/blog/adaa-waveshaping-and-multi-stage-saturation-dsp.html">ADAA multi-stage saturator</a> without extra delay compensation.</p>
+<p>To hear all four topologies on your own stems or inspect the <strong>Dynamics</strong> node inside a live patch, <a href="https://infinitedevices.org/download.html">download Infinite</a> for macOS, Windows, or Linux, or browse ready-to-run audio chains in the <a href="https://infinitedevices.org/library.html">patch library</a>.</p>
+<hr />
+<p><em>Originally published at <a href="https://infinitedevices.org/blog/feed-forward-bus-opto-fet-compressor-dsp.html">https://infinitedevices.org/blog/feed-forward-bus-opto-fet-compressor-dsp.html</a>. Infinite is a free, open-source DAW for visuals, music and code: <a href="https://infinitedevices.org">infinitedevices.org</a>.</em></p>]]></content:encoded>
+  </item>
+  <item>
     <title>Free Audio-Reactive Visuals Templates (Download Pack)</title>
     <link>https://infinitedevices.org/blog/free-audio-reactive-visuals-templates.html</link>
     <guid isPermaLink="true">https://infinitedevices.org/blog/free-audio-reactive-visuals-templates.html</guid>

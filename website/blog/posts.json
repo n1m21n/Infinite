@@ -9,6 +9,15 @@
   "url": "https://infinitedevices.org/blog/acid-303-bassline-patch-in-infinite.html"
  },
  {
+  "slug": "feed-forward-bus-opto-fet-compressor-dsp",
+  "title": "Feed-forward, bus, opto, and FET compressor topologies in C++",
+  "description": "How Infinite's Dynamics node implements clean, VCA bus, opto, and feedback FET compressor topologies in C++ with quadratic soft-knee gain reduction.",
+  "date": "2026-12-10",
+  "updated": "2026-12-10",
+  "category": "product",
+  "url": "https://infinitedevices.org/blog/feed-forward-bus-opto-fet-compressor-dsp.html"
+ },
+ {
   "slug": "free-audio-reactive-visuals-templates",
   "title": "Free Audio-Reactive Visuals Templates (Download Pack)",
   "description": "Download free audio-reactive visuals templates (.field shader pack) for Infinite. Includes CRT, kaleido, dither, and fluid visuals ready for 8-band FFT input.",
