@@ -51,6 +51,64 @@
 <p><em>Originally published at <a href="https://infinitedevices.org/blog/lofi-hip-hop-beat-and-tape-piano-in-infinite.html">https://infinitedevices.org/blog/lofi-hip-hop-beat-and-tape-piano-in-infinite.html</a>. Infinite is a free, open-source DAW for visuals, music and code: <a href="https://infinitedevices.org">infinitedevices.org</a>.</em></p>]]></content:encoded>
   </item>
   <item>
+    <title>Single-sideband frequency shifting with IIR Hilbert networks in C++</title>
+    <link>https://infinitedevices.org/blog/single-sideband-frequency-shifting-hilbert-allpass-dsp.html</link>
+    <guid isPermaLink="true">https://infinitedevices.org/blog/single-sideband-frequency-shifting-hilbert-allpass-dsp.html</guid>
+    <pubDate>Fri, 11 Dec 2026 09:00:00 +0000</pubDate>
+    <dc:creator>Naman Soni</dc:creator>
+    <category>product</category>
+    <description>How Infinite&#x27;s Frequency Shifter node uses an 8th-order IIR allpass Hilbert transform pair, SSB modulation, and analog feedback saturation in C++.</description>
+    <content:encoded><![CDATA[<p><img src="https://infinitedevices.org/assets/blog_single-sideband-frequency-shifting-hilbert-allpass-dsp.png" alt="Signal-flow diagram of Infinite&#x27;s Frequency Shifter kernel showing feedback saturation, dual 4-stage 2nd-order allpass Hilbert paths, and single-sideband quadrature modulation" /></p>
+<p>A pitch shifter multiplies every partial in a signal by a constant ratio: shifting a harmonic stack of <code>200 Hz</code>, <code>400 Hz</code>, and <code>600 Hz</code> up an octave yields <code>400 Hz</code>, <code>800 Hz</code>, and <code>1200 Hz</code>, preserving the integer ratios that our ears hear as pitch. A frequency shifter adds a constant offset in hertz instead. Shift that same stack by <code>+75 Hz</code> and the partials land at <code>275 Hz</code>, <code>475 Hz</code>, and <code>675 Hz</code>. The harmonic series breaks apart into bell-like, metallic, and clangorous spectra, while small offsets (<code>0.1 Hz</code> to <code>5 Hz</code>) produce continuous barber-pole phase motion.</p>
+<p>In <a href="https://infinitedevices.org/">Infinite</a>, the <strong>Frequency Shifter</strong> node (<code>FrequencyShifterKernel</code>) implements true single-sideband (SSB) frequency shifting in real time using an 8th-order IIR allpass Hilbert transform pair, a quadrature carrier oscillator, stereo channel offset, and an optional analog feedback path.</p>
+<figure><img src="https://infinitedevices.org/assets/blog_single-sideband-frequency-shifting-hilbert-allpass-dsp.png" alt="Signal-flow diagram of Infinite&#x27;s Frequency Shifter kernel showing feedback saturation, dual 4-stage 2nd-order allpass Hilbert paths, and single-sideband quadrature modulation" width="1200" height="675" loading="lazy" decoding="async"><figcaption>Signal-flow diagram of Infinite&#x27;s Frequency Shifter kernel showing feedback saturation, dual 4-stage 2nd-order allpass Hilbert paths, and single-sideband quadrature modulation</figcaption></figure>
+<h2 id="why-ring-modulation-is-not-enough">Why ring modulation is not enough</h2>
+<p>Multiplying an input signal $x(t)$ by a real cosine carrier $\cos(\omega_s t)$ produces <strong>Ring Mod</strong> behaviour: two sidebands appear at $f \pm f_s$. For a <code>1000 Hz</code> sine wave shifted by <code>100 Hz</code>, ring modulation outputs both <code>1100 Hz</code> (upper sideband) and <code>900 Hz</code> (lower sideband).</p>
+<p>To isolate only one sideband without using an FFT overlap-add frame, we construct the analytic signal $\tilde{x}(t) = x_B(t) + j x_A(t)$, where $x_A(t)$ and $x_B(t)$ share the same magnitude response across the audio band while maintaining a $90^\circ$ phase difference:</p>
+<p>$$y(t) = x_B(t)\cos(\omega_s t) - x_A(t)\sin(\omega_s t)$$</p>
+<p>By Euler's identity, the negative-frequency mirror cancels out. A <code>+100 Hz</code> shift on a <code>1000 Hz</code> sine produces <code>1100 Hz</code> only, with the <code>900 Hz</code> image suppressed. Setting <code>shift</code> to <code>-100 Hz</code> flips the sign of $\sin(\omega_s t)$ and selects the lower <code>900 Hz</code> sideband instead.</p>
+<h2 id="the-8th-order-iir-allpass-hilbert-network">The 8th-order IIR allpass Hilbert network</h2>
+<p>Infinite uses Olli Niemitalo's classic 8th-order IIR allpass Hilbert transformer pair. Instead of computing a direct $90^\circ$ phase shift relative to the raw input (which is non-causal), the network splits the signal into two parallel allpass branches whose phase <em>difference</em> stays close to $90^\circ$ across the audible spectrum.</p>
+<p>Each branch cascades four 2nd-order allpass sections whose transfer functions contain only even powers of $z^{-1}$:</p>
+<p>$$H_k(z) = \frac{a_k^2 + z^{-2}}{1 + a_k^2 z^{-2}}$$</p>
+<p>Because the odd $z^{-1}$ terms are absent, each stage needs only two input delays and two output delays, and runs in two multiplications per sample:</p>
+<pre><code class="language-cpp">struct Allpass2ndOrder
+{
+   float x1 = 0.0f, x2 = 0.0f;
+   float y1 = 0.0f, y2 = 0.0f;
+
+   inline float Process(float x, float aSq)
+   {
+      const float y = aSq * (x + y2) - x2;
+      x2 = x1;
+      x1 = x;
+      y2 = y1;
+      y1 = y;
+      return y;
+   }
+};</code></pre>
+<p>Path A passes through four sections with squared pole radii <code>kCoeffsASq = { 0.47940083f, 0.87621849f, 0.97659759f, 0.99749926f }</code>. Path B passes through a 1-sample delay <code>mDelayB[ch]</code> first, followed by four sections with <code>kCoeffsBSq = { 0.16175850f, 0.73302893f, 0.94534970f, 0.99059916f }</code>.</p>
+<p>That 1-sample pre-delay on Path B aligns the two branches' phase slopes across the midband and explains why <code>FrequencyShifterKernel::LatencySamples()</code> reports <code>1</code> sample to Infinite's <a href="https://infinitedevices.org/blog/lock-free-audio-graph-pdc-and-parameter-mailboxes.html">plugin delay compensation</a> graph. Near DC (below roughly <code>20 Hz</code>) and right at Nyquist, the finite-order IIR phase error widens, which is an inherent trade-off of zero-FFT, 1-sample-latency allpass networks.</p>
+<h2 id="quadrature-modulation-and-stereo-spread">Quadrature modulation and stereo spread</h2>
+<p>Once <code>xA</code> and <code>xB</code> are ready, the kernel modulates them against a per-channel phase accumulator <code>mPhase[ch]</code> driven by <code>shift</code> (<code>-10000 Hz</code> to <code>+10000 Hz</code>, with a <code>range</code> UI toggle between fine and wide sweeps). On the right channel (<code>ch == 1</code>), <code>spread</code> (<code>0</code> to <code>100 Hz</code>) offsets the carrier frequency:</p>
+<pre><code class="language-cpp">const float freqHz = (ch == 1) ? (baseShiftHz + spreadHz) : baseShiftHz;
+
+const float phaseCycles = (float)(mPhase[ch] * (1.0 / (2.0 * M_PI)));
+const float carrierCos = DspMath::FastSinCycles(phaseCycles + 0.25f);
+const float carrierSin = DspMath::FastSinCycles(phaseCycles);
+float shifted = xB * carrierCos - xA * carrierSin;</code></pre>
+<p>All three continuous parameters (<code>shift</code>, <code>feedback</code>, and <code>spread</code>) arrive on the audio thread through a lock-free <code>ParamMailbox</code>, so modulating <code>shift</code> from an LFO or envelope follower sweeps smoothly per sample without allocations or mutexes. Setting <code>spread</code> to a few hertz creates stereo binaural beating and wide rotary motion across headphones or studio monitors.</p>
+<h2 id="feedback-spirals-and-analog-mode">Feedback spirals and analog mode</h2>
+<p>Feeding the shifted output back into the input turns each pass through the loop into another <code>+shift</code> Hz step. With <code>feedback</code> clamped to <code>[0.0, 0.95]</code> and soft-clipped through <code>DspMath::FastTanh(fb)</code>, a single transient climbs or descends indefinitely like a Shepard tone.</p>
+<p>Enabling the <code>analog</code> toggle models the quirks of vintage hardware Bode shifters in three places:</p>
+<ol><li><strong>Feedback damping and crossover</strong>: Inside the loop, <code>mFbLp[ch]</code> applies a <code>6000 Hz</code> one-pole low-pass (<code>mFbLp[ch].SetCutoff(6000.0f, sampleRate)</code>) so repeated shifts darken naturally, followed by <code>AnalogDsp::DiodeDeadZone(fb, 0.08f)</code> for subtle zero-crossing nonlinearity.</li><li><strong>Envelope-tracked carrier bleed</strong>: A fast envelope follower (<code>0.005f</code> coefficient on peak input magnitude) leaks a tiny <code>0.008f</code> fraction of <code>carrierCos</code> into the output only when audio is present, avoiding idle carrier hum during silence.</li><li><strong>Asymmetric output saturation</strong>: The final sample passes through <code>AnalogDsp::AsymTanh(shifted + carrierBleed, 0.06f)</code> before writing <code>out.channels[ch][i]</code>, adding even-harmonic warmth similar to our <a href="https://infinitedevices.org/blog/adaa-waveshaping-and-multi-stage-saturation-dsp.html">ADAA waveshaping stages</a>.</li></ol>
+<h2 id="honest-limits-and-next-steps">Honest limits and next steps</h2>
+<p>Infinite is a young project (desktop macOS, Windows, and Linux; no AAX plugin format), and <strong>Frequency Shifter</strong>'s IIR Hilbert network trades sub-<code>20 Hz</code> sideband rejection for <code>1</code>-sample latency and low CPU cost across up to <code>8</code> channels.</p>
+<p>To hear it in action, <a href="https://infinitedevices.org/download.html">download Infinite</a> or browse the <a href="https://infinitedevices.org/library.html">patch library</a>, drop <strong>Analog</strong> into <strong>Frequency Shifter</strong>, switch <code>range</code> to fine, and set <code>shift</code> to <code>2 Hz</code> with <code>feedback</code> around <code>0.65</code> and <code>analog</code> enabled.</p>
+<hr />
+<p><em>Originally published at <a href="https://infinitedevices.org/blog/single-sideband-frequency-shifting-hilbert-allpass-dsp.html">https://infinitedevices.org/blog/single-sideband-frequency-shifting-hilbert-allpass-dsp.html</a>. Infinite is a free, open-source DAW for visuals, music and code: <a href="https://infinitedevices.org">infinitedevices.org</a>.</em></p>]]></content:encoded>
+  </item>
+  <item>
     <title>Build a squelchy 303 acid bassline in Infinite</title>
     <link>https://infinitedevices.org/blog/acid-303-bassline-patch-in-infinite.html</link>
     <guid isPermaLink="true">https://infinitedevices.org/blog/acid-303-bassline-patch-in-infinite.html</guid>

@@ -9,6 +9,15 @@
   "url": "https://infinitedevices.org/blog/lofi-hip-hop-beat-and-tape-piano-in-infinite.html"
  },
  {
+  "slug": "single-sideband-frequency-shifting-hilbert-allpass-dsp",
+  "title": "Single-sideband frequency shifting with IIR Hilbert networks in C++",
+  "description": "How Infinite's Frequency Shifter node uses an 8th-order IIR allpass Hilbert transform pair, SSB modulation, and analog feedback saturation in C++.",
+  "date": "2026-12-11",
+  "updated": "2026-12-11",
+  "category": "product",
+  "url": "https://infinitedevices.org/blog/single-sideband-frequency-shifting-hilbert-allpass-dsp.html"
+ },
+ {
   "slug": "acid-303-bassline-patch-in-infinite",
   "title": "Build a squelchy 303 acid bassline in Infinite",
   "description": "Learn how to patch a classic 303-style acid bassline in Infinite using Note Sequencer, Analog with diode lp filter, Envelope, Saturator, and Delay.",
