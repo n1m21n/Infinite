@@ -516,8 +516,13 @@ bool RunGenSampleTest()
          const std::string patch = SampleStyles::Compile(rec).patch;
          real += patch.find("Piano") != std::string::npos || patch.find("String") != std::string::npos || patch.find("Wind") != std::string::npos;
       }
-      auto picked = [](bool personal, const std::string& pick) {
-         int n = 0;
+      // The lean goes on a fifth of the note library (every line whose index is a multiple of 5), not on one line: the
+      // library holds hundreds of lead lines per scale family, so one line leaned 8x is still drawn about once in 200 takes,
+      // and a count that small says nothing (Dec 3 on: plain 1, personal 1, leaned 0). A fifth leaned 8x moves its share
+      // from about 20% to about two thirds, so a working lean clears 2x with room and a broken one cannot pass by chance.
+      auto leanedSet = [](const std::string& p) { return p.rfind("line:", 0) == 0 && std::atoi(p.c_str() + 5) % 5 == 0; };
+      auto picked = [&](bool personal) {
+         int n = 0, lines = 0;
          for (uint32_t s = 1; s <= 200; s++)
          {
             SampleStyles::Recipe rec;
@@ -525,31 +530,25 @@ bool RunGenSampleTest()
             rec.seed = s;
             rec.personal = personal;
             const SampleStyles::Compiled c = SampleStyles::Compile(rec);
-            n += (int)std::count(c.picks.begin(), c.picks.end(), pick);
+            for (const std::string& p : c.picks)
+            {
+               lines += p.rfind("line:", 0) == 0;
+               n += leanedSet(p);
+            }
          }
-         return n;
+         return std::make_pair(n, lines);
       };
       SampleStyles::SetPickWeights(nullptr);
-      std::string pick;
-      {
-         SampleStyles::Recipe rec;
-         rec.part = SampleStyles::Part::Leads;
-         for (uint32_t s = 1; s <= 200 && pick.empty(); s++)
-         {
-            rec.seed = s;
-            for (const std::string& p : SampleStyles::Compile(rec).picks)
-               if (p.rfind("line:", 0) == 0)
-                  pick = p;
-         }
-      }
-      const int plain = picked(false, pick), base = picked(true, pick);
+      const auto plain = picked(false), base = picked(true);
       auto lean = std::make_shared<std::map<std::string, double>>();
-      (*lean)["leads|" + pick] = 8.0;
+      for (int i = 0; i < 4000; i += 5) // past the end of the library: a key for a line that does not exist is never looked up
+         (*lean)["leads|line:" + std::to_string(i)] = 8.0;
       SampleStyles::SetPickWeights(lean);
-      const int leaned = picked(true, pick), other = picked(false, pick);
+      const auto leaned = picked(true), other = picked(false);
       SampleStyles::SetPickWeights(nullptr);
-      printf("GENSAMPLE picks real %d/12 %s plain %d personal %d leaned %d other %d\n", real, pick.c_str(), plain, base, leaned, other);
-      if (real < 8 || pick.empty() || leaned <= base || other != plain)
+      printf("GENSAMPLE picks real %d/12, leaned fifth of the lines: plain %d/%d personal %d/%d leaned %d/%d other %d/%d\n", real,
+             plain.first, plain.second, base.first, base.second, leaned.first, leaned.second, other.first, other.second);
+      if (real < 8 || plain.second < 50 || leaned.first < 2 * std::max(1, base.first) || other != plain)
       {
          printf("GENSAMPLE picks FAIL\n");
          return false;

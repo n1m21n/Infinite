@@ -748,6 +748,9 @@ for spec in "${SELECTED_TESTS[@]}"; do
       XFAIL_NAMES+=("$name")
     else
       echo "  [CRASH] $name — exited $rc, see $out"
+      # The log stays on the runner (an artifact at best), so show its end here: that is where a test prints its FAIL line.
+      { grep -E 'FAIL|ERROR|Assertion|terminate' "$out" | head -n 20; echo '...'; tail -n 15 "$out"; } \
+        | grep -v -e 'xkbcomp' -e '^> Warning:' | sed 's/^/      | /'
       FAIL=$((FAIL+1)); FAILED_NAMES+=("$name (crash)")
     fi
     continue
@@ -808,6 +811,8 @@ for spec in "${SELECTED_TESTS[@]}"; do
     else
       echo "  [FAIL]  $name — see $out"
       grep -E "$FAIL_MARK" "$out" | sed 's/^/          /'
+      # The log stays on the runner, so show the lines the fixture printed before its verdict.
+      grep -vE "$FAIL_MARK|xkbcomp|^> |Could not resolve|ALSA lib|Jack|jack server|Cannot connect" "$out" | tail -n 25 | sed 's/^/          | /'
       FAIL=$((FAIL+1)); FAILED_NAMES+=("$name")
     fi
   elif ! grep -qE "$PASS_MARK" "$out"; then

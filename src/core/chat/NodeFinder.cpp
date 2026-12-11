@@ -124,6 +124,8 @@ namespace chat
             { "box", { "rectangle", "cube" } }, { "floor", { "plane" } }, { "ground", { "plane" } }, { "lettering", { "text" } },
             { "words", { "text" } }, { "round", { "circle", "sphere" } }, { "pill", { "capsule" } }, { "square", { "rectangle" } },
             { "reactive", { "analyze" } }, { "spectrum", { "analyze", "spectral" } }, { "waveform", { "meter", "ribbon", "scope" } },
+            // A 3D artist's environment is the sky that lights the scene; a bass line is a synth playing a note pattern.
+            { "environment", { "hdri", "sky" } }, { "bassline", { "analog", "sequencer", "oscillator" } },
          };
          return kBridges;
       }
@@ -243,9 +245,18 @@ namespace chat
    {
       const std::vector<std::string> raw = Split(ask);
       std::vector<std::string> words;
-      for (const std::string& w : raw)
-         if (!Stop(w))
-            words.push_back(w);
+      for (size_t i = 0; i < raw.size(); i++)
+      {
+         // "bass line" is one thing, not a bass and a line: read it as one word so Line and Glide don't win on "line".
+         if (raw[i] == "bass" && i + 1 < raw.size() && (raw[i + 1] == "line" || raw[i + 1] == "lines"))
+         {
+            words.push_back("bassline");
+            i++;
+            continue;
+         }
+         if (!Stop(raw[i]))
+            words.push_back(raw[i]);
+      }
       std::vector<NodeHit> hits;
       if (words.empty())
          return hits;

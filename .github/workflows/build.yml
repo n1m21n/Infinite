@@ -413,7 +413,9 @@ jobs:
             cmake --build build-plugin --config Release --target $t -- /maxcpucount:2
           done
           curl -fsSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip
-          mkdir -p pluginval && unzip -o -q pluginval.zip -d pluginval
+          # The windows-2022 image stopped shipping unzip in Git Bash (Dec 2026); 7-Zip is on the image.
+          mkdir -p pluginval
+          if command -v unzip >/dev/null; then unzip -o -q pluginval.zip -d pluginval; else 7z x -y -bso0 -opluginval pluginval.zip; fi
           PLUGINVAL="$PWD/pluginval/pluginval.exe" INFINITE_PLUGIN_ENGINE="$PWD/build/Release/Infinite.exe" \
             LOGDIR="$PWD/plugin-logs" tools/plugin/validate.sh --build build-plugin --strictness 10 --licensed
 
@@ -501,7 +503,9 @@ jobs:
         shell: bash
         run: |
           if compgen -G "dist-signed/*.zip" > /dev/null; then
-            unzip -o dist-signed/*.zip -d dist/Infinite
+            for z in dist-signed/*.zip; do
+              if command -v unzip >/dev/null; then unzip -o "$z" -d dist/Infinite; else 7z x -y -bso0 -odist/Infinite "$z"; fi
+            done
           else
             cp -r dist-signed/* dist/Infinite/
           fi

@@ -317,7 +317,23 @@ namespace app
    std::string WorkspaceSettingsPath()
    {
       std::string dir = AppPaths::SettingsDir();
-      return dir.empty() ? std::string() : dir + "/Infinite.workspace-settings";
+      if (dir.empty())
+         return std::string();
+      // Headless self-test runs get their own file, emptied once per launch, like the graph file in Startup:
+      // a test that opens the 2D View (or moves a dock) and saves would otherwise leave it open for every
+      // later run, which spawns a Scene 2D node and covers the canvas the next test clicks on.
+      if (getenv("INFINITE_EXITAFTER") != nullptr && getenv("IMAGERESYNTH_SCREENSHOT") == nullptr)
+      {
+         static const std::string testPath = [&dir]()
+         {
+            std::string path = dir + "/Infinite.selftest.workspace-settings";
+            std::error_code ec;
+            std::filesystem::remove(AppPaths::FsPath(path), ec);
+            return path;
+         }();
+         return testPath;
+      }
+      return dir + "/Infinite.workspace-settings";
    }
 
 
