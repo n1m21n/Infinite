@@ -230,8 +230,17 @@ namespace Platform
    // see the host environment, and the worker must not change it). No-op elsewhere.
 #if defined(__linux__)
    void HoldHostEnvironment(bool hold);
+   // The window SavePatchDialog's picker belongs to, as an xdg-desktop-portal parent handle
+   // ("x11:<hex window id>"), or "" for none. Set on the main thread before the dialog runs; the
+   // desktop then opens the picker attached to Infinite instead of behind it.
+   void SetDialogParentWindow(const std::string& handle);
+   // True when the last SavePatchDialog returned "" because no dialog could be shown at all
+   // (no portal and no zenity/kdialog/...), not because the user cancelled.
+   bool SavePatchDialogUnavailable();
 #else
    inline void HoldHostEnvironment(bool) {}
+   inline void SetDialogParentWindow(const std::string&) {}
+   inline bool SavePatchDialogUnavailable() { return false; }
 #endif
 
    // .field device files (and legacy .infdev). Same contract as the patch
