@@ -6,6 +6,8 @@
 
 namespace app
 {
+// FrameTests5.cpp: prints the nodes, the hovered window and open popups, so a CI log says why a click missed.
+void PrintCanvasStateForTest(const char* tag);
 
 void FrameTest_ARRANGEMARKERTEST(int frameId, GLFWwindow* window)
 {

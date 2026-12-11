@@ -1339,8 +1339,6 @@ extern ImVec2 gViewCenterCanvas;
 extern ImVec2 gGraphScreenTL;
 
 extern ImVec2 gGraphScreenSize;
-// Canvas fixtures (frame/FrameTests5.cpp): print the nodes, the hovered window and open popups, so a CI log says why a click missed.
-void PrintCanvasStateForTest(const char* tag);
 
 extern bool gMinimapEnabled;
 
