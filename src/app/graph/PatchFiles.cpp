@@ -1,6 +1,8 @@
 // Patch file watching, unsaved-changes guard (moved verbatim from main.cpp).
 #include <array>
 #include <atomic>
+#include <chrono>
+#include <cstdio>
 #include <memory>
 #include <thread>
 #include "app/AppShared.h"
@@ -9,6 +11,12 @@
 #include "core/Notices.h"
 #include "platform/AppPaths.h"
 #include "plugin/engine/PluginView.h"
+
+#if defined(__linux__)
+// From GLFW's glfw3native.h (X11 Window is an XID, an unsigned long), declared here so this file
+// does not pull in Xlib's macros. Built in: CMakeLists.txt sets GLFW_BUILD_X11 on Linux.
+extern "C" unsigned long glfwGetX11Window(GLFWwindow* window);
+#endif
 
 namespace app
 {
@@ -125,10 +133,44 @@ namespace app
       struct SaveDialogJob
       {
          std::atomic<bool> done { false };
-         std::string path; // written by the worker before `done`
+         std::string path;         // written by the worker before `done`
+         bool unavailable = false; // written by the worker before `done`: no dialog could open at all
+         std::chrono::steady_clock::time_point started = std::chrono::steady_clock::now(); // main thread only
+         bool hinted = false;      // main thread only
       };
       // Shared with a detached worker: quitting while the picker is open must not wait on it.
       std::shared_ptr<SaveDialogJob> gSaveDialogJob;
+
+      constexpr const char* kSaveDialogNoticeKey = "patch.savedialog";
+
+      // The picker opens attached to this window (xdg-desktop-portal parent handle). Infinite runs
+      // on X11 (XWayland on a Wayland desktop) unless INFINITE_WAYLAND is set; a Wayland window
+      // has no handle we can hand over without xdg-foreign, so it gets none.
+      void NoteSaveDialogParent()
+      {
+#if defined(__linux__)
+         std::string handle;
+         GLFWwindow* window = glfwGetCurrentContext(); // the main window on the main thread
+         if (window && glfwGetPlatform() == GLFW_PLATFORM_X11)
+         {
+            if (const unsigned long xid = glfwGetX11Window(window))
+            {
+               char buf[32];
+               std::snprintf(buf, sizeof buf, "x11:%lx", xid);
+               handle = buf;
+            }
+         }
+         Platform::SetDialogParentWindow(handle);
+#endif
+      }
+
+      void ReportSaveDialogUnavailable()
+      {
+         gPatchStatus = std::string(T("Save failed: ")) + "no file dialog could open";
+         Notices::Post(Notices::Level::Error, "patch.save", "Couldn't open the save window",
+                       "Nothing was saved and your patch is still open. Infinite needs the desktop's file chooser portal, "
+                       "or zenity or kdialog installed, to ask where to save.");
+      }
 
       std::string SuggestedPatchName()
       {
@@ -158,13 +200,31 @@ namespace app
    // Once a frame: a Save dialog answered on the worker is written here, on the main thread.
    void PollSaveDialog()
    {
-      if (!gSaveDialogJob || !gSaveDialogJob->done.load(std::memory_order_acquire))
+      if (!gSaveDialogJob)
          return;
+      if (!gSaveDialogJob->done.load(std::memory_order_acquire))
+      {
+         // The fallback helpers (zenity / kdialog) can still open behind this window on some
+         // desktops. Once the picker has been up a while, say where it is rather than leave
+         // the user wondering why nothing happened.
+         if (!gSaveDialogJob->hinted && std::chrono::steady_clock::now() - gSaveDialogJob->started > std::chrono::seconds(4))
+         {
+            gSaveDialogJob->hinted = true;
+            Notices::Post(Notices::Level::Info, kSaveDialogNoticeKey, "The save window is open",
+                          "Choose where to save in it. If you can't see it, it may be behind the Infinite window.");
+         }
+         return;
+      }
       const std::string path = gSaveDialogJob->path;
+      const bool unavailable = gSaveDialogJob->unavailable;
       gSaveDialogJob.reset();
       Platform::HoldHostEnvironment(false);
-      if (!path.empty()) // "" = cancelled
+      Notices::Dismiss(kSaveDialogNoticeKey);
+      if (!path.empty())
          SavePatchTo(WithPatchExtension(path));
+      else if (unavailable)
+         ReportSaveDialogUnavailable();
+      // else: cancelled
    }
 
    void SavePatchInteractive(bool forceDialog)
@@ -178,16 +238,22 @@ namespace app
          {
             auto job = std::make_shared<SaveDialogJob>();
             gSaveDialogJob = job;
+            NoteSaveDialogParent();
             Platform::HoldHostEnvironment(true);
             std::thread([job, suggested = SuggestedPatchName()]() {
                job->path = Platform::SavePatchDialog(suggested);
+               job->unavailable = job->path.empty() && Platform::SavePatchDialogUnavailable();
                job->done.store(true, std::memory_order_release);
             }).detach();
             return; // PollSaveDialog writes the patch when the user answers
          }
          path = Platform::SavePatchDialog(SuggestedPatchName());
          if (path.empty())
+         {
+            if (Platform::SavePatchDialogUnavailable())
+               ReportSaveDialogUnavailable();
             return; // cancelled
+         }
          path = WithPatchExtension(path);
       }
       SavePatchTo(path);
@@ -267,9 +333,14 @@ namespace app
          const size_t slash = gPatchPath.find_last_of("/\\");
          suggested = (slash == std::string::npos) ? gPatchPath : gPatchPath.substr(slash + 1);
       }
+      NoteSaveDialogParent();
       std::string path = Platform::SavePatchDialog(suggested);
       if (path.empty())
+      {
+         if (Platform::SavePatchDialogUnavailable())
+            ReportSaveDialogUnavailable();
          return; // cancelled
+      }
       if (!HasExtension(path, std::vector<std::string> { "inf", "infinite" }))
          path += kPatchExtension;
       std::string report;

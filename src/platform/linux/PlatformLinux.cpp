@@ -3,10 +3,13 @@
 #include "platform/common/SingleInstance.h"
 #include "platform/common/SubjectMaskOnnx.h"
 #include "platform/linux/HostEnvironmentLinux.h"
+#include "platform/linux/PortalFileChooserLinux.h"
 #include "tinyfiledialogs.h"
 
+#include <atomic>
 #include <chrono>
 #include <memory>
+#include <mutex>
 #include <thread>
 #include <cctype>
 #include <cstdio>
@@ -144,6 +147,19 @@ namespace
       if (!name.empty() && name[0] == '/') return name;
       return DialogStartDir() + "/" + name;
    }
+
+   // Platform::SetDialogParentWindow: set on the main thread, read by the dialog's worker.
+   std::mutex& DialogParentMutex()
+   {
+      static std::mutex m;
+      return m;
+   }
+   std::string& DialogParentHandle()
+   {
+      static std::string handle;
+      return handle;
+   }
+   std::atomic<bool> sSavePatchDialogUnavailable { false };
 }
 
 namespace Platform
@@ -459,17 +475,69 @@ namespace Platform
          sHeld.reset();
    }
 
+   void SetDialogParentWindow(const std::string& handle)
+   {
+      std::lock_guard<std::mutex> lock(DialogParentMutex());
+      DialogParentHandle() = handle;
+   }
+
+   bool SavePatchDialogUnavailable() { return sSavePatchDialogUnavailable.load(); }
+
    std::string SavePatchDialog(const std::string& suggestedName)
    {
+      sSavePatchDialogUnavailable = false;
       if (IsHeadlessOrExitAfter()) return "";
       ScopedHostEnvironment hostEnv;
-      EnsureDialogBackendChecked();
       const char* const filterPatterns[] = {
          "*.inf"
       };
       std::string defaultPath = suggestedName.empty() ? "Untitled.inf" : suggestedName;
       defaultPath = AppendExtensionIfMissing(defaultPath, ".inf");
 
+      // The desktop's own picker first, through the file chooser portal: it opens attached to
+      // Infinite's window. zenity / kdialog get no activation token, so GNOME stacks them just
+      // behind the focused window (Infinite) and nobody sees them: 2.1.0 "Save As freezes",
+      // 2.2.0 "Save As does not save".
+      {
+         Portal::SaveRequest req;
+         {
+            std::lock_guard<std::mutex> lock(DialogParentMutex());
+            req.parentWindow = DialogParentHandle();
+         }
+         req.title = "Save Patch";
+         const std::string start = SaveStart(defaultPath);
+         const size_t slash = start.find_last_of('/');
+         if (slash == std::string::npos)
+            req.name = start;
+         else
+         {
+            req.folder = slash == 0 ? std::string("/") : start.substr(0, slash);
+            req.name = start.substr(slash + 1);
+         }
+         req.filterName = "Infinite patch (*.inf)";
+         req.patterns = { "*.inf" };
+         std::string chosen, why;
+         switch (Portal::SaveFile(req, chosen, why))
+         {
+            case Portal::Outcome::Chosen:
+               RememberDialogDir(chosen);
+               return AppendExtensionIfMissing(chosen, ".inf");
+            case Portal::Outcome::Cancelled:
+               return "";
+            case Portal::Outcome::Unavailable:
+               AppendLogLine("[INFO] Save dialog: no file chooser portal (" + why + "), using zenity/kdialog.");
+               break;
+         }
+      }
+
+      EnsureDialogBackendChecked();
+      if (!sDialogBackendPresent)
+      {
+         // tinyfd would fall back to a console prompt nobody sees and return nothing, which
+         // reads as a cancel. Let the caller say that no dialog could open.
+         sSavePatchDialogUnavailable = true;
+         return "";
+      }
       const char* res = tinyfd_saveFileDialog(
          "Save Patch",
          SaveStart(defaultPath).c_str(),
