@@ -6,8 +6,6 @@
 
 namespace app
 {
-// FrameTests5.cpp: prints the nodes, the hovered window and open popups, so a CI log says why a click missed.
-void PrintCanvasStateForTest(const char* tag);
 
 void FrameTest_ARRANGEMARKERTEST(int frameId, GLFWwindow* window)
 {
@@ -1911,13 +1909,9 @@ void FrameTest_DROPSOUNDTEST(int frameId, GLFWwindow* window)
       gDropPos = ImVec2(gGraphScreenTL.x + gGraphScreenSize.x * 0.5f, gGraphScreenTL.y + gGraphScreenSize.y * 0.5f);
       gDroppedFiles.push_back(wav);
    }
-   if (frameId == 4 || frameId == 5)
-      PrintCanvasStateForTest(frameId == 4 ? "DROPSOUND after new patch" : "DROPSOUND after drop");
    if (frameId == 6)
    {
       AudioEngine::Instance().Stop();
-      if (!wired("Audio File"))
-         PrintCanvasStateForTest("DROPSOUND");
       check(wired("Audio File"), "the dropped file is an Audio File cabled into an Audio Out");
       check(gAudioDropPicker.autoNodes.size() == 2 && !gAudioDropPicker.paths.empty(), "the list is open and knows both nodes");
       // What a click on "Sampler" in that list does.

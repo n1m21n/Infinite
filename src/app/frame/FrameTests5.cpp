@@ -9,7 +9,6 @@
 #include "app/ui/design/components/TextButton.h"
 #include "app/ui/design/Glyphs.gen.h"
 #include "app/AppShared.h"
-#include "imgui_internal.h"
 
 #include <map>
 #include <algorithm>
@@ -19,22 +18,6 @@
 
 namespace app
 {
-void PrintCanvasStateForTest(const char* tag)
-{
-   ImGuiContext& g = *GImGui;
-   printf("[%s] %zu node(s):", tag, gNodes.size());
-   for (const GraphNode& gn : gNodes)
-      printf(" #%d %s @(%.0f,%.0f)", gn.index, gn.typeName.c_str(), gn.liveX, gn.liveY);
-   printf("\n[%s] display %.0fx%.0f graph tl (%.0f,%.0f) size %.0fx%.0f mouse (%.0f,%.0f)\n", tag, g.IO.DisplaySize.x, g.IO.DisplaySize.y,
-          gGraphScreenTL.x, gGraphScreenTL.y, gGraphScreenSize.x, gGraphScreenSize.y, g.IO.MousePos.x, g.IO.MousePos.y);
-   printf("[%s] hovered window '%s' active id %08x hovered id %08x popups %d nav window '%s'\n", tag,
-          g.HoveredWindow ? g.HoveredWindow->Name : "-", g.ActiveId, g.HoveredIdPreviousFrame, g.OpenPopupStack.Size,
-          g.NavWindow ? g.NavWindow->Name : "-");
-   for (int i = 0; i < g.OpenPopupStack.Size; i++)
-      printf("[%s]   popup %d '%s'\n", tag, i, g.OpenPopupStack[i].Window ? g.OpenPopupStack[i].Window->Name : "?");
-   fflush(stdout);
-}
-
 
 void FrameTest_SHAPERESGRAPHTEST_3(int frameId, GLFWwindow* window)
 {
@@ -2009,7 +1992,6 @@ void FrameTest_UISCALETEST(int frameId, GLFWwindow* window)
             if (sRef.size() != 4)
             {
                printf("UISCALETEST FAIL: measured %zu nodes, expected 4\n", sRef.size());
-               PrintCanvasStateForTest("UISCALETEST");
                sFailures++;
             }
             if (sFailures == 0)
@@ -2367,10 +2349,7 @@ void FrameTest_DRAGTEST(int frameId, GLFWwindow* window)
             printf("start   node canvas pos = (%.0f, %.0f) viewAnchor=(%.0f,%.0f)\n",
                    gDragTestNodePos.x, gDragTestNodePos.y,
                    gDragTestViewAnchor.x, gDragTestViewAnchor.y);
-            PrintCanvasStateForTest("DRAGTEST start");
          }
-         if (frameId == 5 || frameId == 7)
-            PrintCanvasStateForTest(frameId == 5 ? "DRAGTEST pressed" : "DRAGTEST dragging");
          if (frameId == 9)
          {
             ImVec2 now = ed::GetNodePosition(gNodes[0].NodeId());
