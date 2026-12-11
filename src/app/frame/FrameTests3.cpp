@@ -3814,11 +3814,21 @@ void FrameTest_CANVASLINKTEST(int frameId, GLFWwindow* window)
       }
    }
    if (frameId == 70)
+   {
+      ImVec2 at;
+      int param = -1;
+      const bool pinned = osc != nullptr && CanvasLink::ParamScreenPosForTest(osc->index, at, param);
+      printf("CANVASLINK knob target: pinned %d at (%.0f,%.0f) param %d armed %d\n", (int)pinned, at.x, at.y, param,
+             (int)CanvasLink::Armed("test.knob.1"));
+      PrintCanvasStateForTest("CANVASLINK knob press");
       io.AddMouseButtonEvent(0, true);
+   }
    if (frameId == 71)
       io.AddMouseButtonEvent(0, false);
    if (frameId == 76)
    {
+      printf("CANVASLINK knob pick: node %d param %d (osc %d, wanted param %d) want %d\n", sPickedNode, sPickedParam,
+             osc ? osc->index : -1, sWantParam, (int)sWant);
       check("a click on a knob picks that control", osc != nullptr && sPickedNode == osc->index && sPickedParam == sWantParam && sWantParam >= 0);
       check("the knob pick disarms and stays off", !CanvasLink::Armed() && !sWant);
       sWant = true;

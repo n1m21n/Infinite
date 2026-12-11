@@ -811,6 +811,8 @@ for spec in "${SELECTED_TESTS[@]}"; do
     else
       echo "  [FAIL]  $name — see $out"
       grep -E "$FAIL_MARK" "$out" | sed 's/^/          /'
+      # The log stays on the runner, so show the lines the fixture printed before its verdict.
+      grep -vE "$FAIL_MARK|xkbcomp|^> |Could not resolve|ALSA lib|Jack|jack server|Cannot connect" "$out" | tail -n 25 | sed 's/^/          | /'
       FAIL=$((FAIL+1)); FAILED_NAMES+=("$name")
     fi
   elif ! grep -qE "$PASS_MARK" "$out"; then
