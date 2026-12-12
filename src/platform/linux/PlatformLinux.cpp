@@ -3,6 +3,7 @@
 #include "platform/common/SingleInstance.h"
 #include "platform/common/SubjectMaskOnnx.h"
 #include "platform/linux/HostEnvironmentLinux.h"
+#include "platform/linux/FileDialogLinux.h"
 #include "platform/linux/PortalFileChooserLinux.h"
 #include "tinyfiledialogs.h"
 
@@ -70,24 +71,17 @@ namespace
    bool sDialogBackendChecked = false;
    bool sDialogBackendPresent = false;
 
+   // A graphical helper, by tinyfiledialogs' own choice. Checking PATH ourselves disagreed with it:
+   // yad counted here but tinyfiledialogs cannot drive yad, so it opened a terminal dialog instead.
    void EnsureDialogBackendChecked()
    {
       if (sDialogBackendChecked) return;
       sDialogBackendChecked = true;
-      const char* const candidates[] = {
-         "zenity", "kdialog", "yad", "qarma", "matedialog"
-      };
-      for (const char* c : candidates)
-      {
-         if (CheckExecutableOnPath(c))
-         {
-            sDialogBackendPresent = true;
-            break;
-         }
-      }
+      sDialogBackendPresent = Platform::LinuxDialog::HelperIsGraphical();
       if (!sDialogBackendPresent)
       {
-         Platform::AppendLogLine("[WARNING] No GUI dialog helper (zenity, kdialog, yad, qarma, matedialog) found on PATH. Native file dialogs may fail silently.");
+         Platform::AppendLogLine("[WARNING] No graphical dialog helper (zenity, kdialog, qarma, matedialog) found; file dialogs "
+                                 "rely on the desktop's file chooser portal (helper: " + Platform::LinuxDialog::HelperName() + ").");
       }
    }
 
@@ -138,9 +132,6 @@ namespace
          LastDialogDir() = dir.string();
    }
 
-   // Open dialogs: trailing slash marks a folder, not a file name.
-   std::string OpenStart() { return DialogStartDir() + "/"; }
-
    // Save dialogs: absolute path = start folder + suggested file name.
    std::string SaveStart(const std::string& name)
    {
@@ -160,6 +151,187 @@ namespace
       return handle;
    }
    std::atomic<bool> sSavePatchDialogUnavailable { false };
+}
+
+namespace Platform
+{
+   namespace LinuxDialog
+   {
+      namespace
+      {
+         thread_local bool tUnavailable = false;
+
+         // tinyfiledialogs' backends that open a real window. Anything else ("dialog" and
+         // "whiptail" in a terminal window, "basicinput" on stdin) is a text dialog.
+         bool IsGraphicalHelper(const std::string& name)
+         {
+            for (const char* ok : { "zenity", "zenity3", "kdialog", "qarma", "matedialog", "xdialog", "tkinter" })
+               if (name == ok)
+                  return true;
+            return false;
+         }
+
+         std::string QueryHelper(Kind kind)
+         {
+            ScopedHostEnvironment hostEnv;
+            tinyfd_response[0] = '\0';
+            const char* const any[] = { "*" };
+            switch (kind)
+            {
+               case Kind::Save:
+                  tinyfd_saveFileDialog("tinyfd_query", "", 0, any, nullptr);
+                  break;
+               case Kind::Folder:
+                  tinyfd_selectFolderDialog("tinyfd_query", nullptr);
+                  break;
+               default:
+                  tinyfd_openFileDialog("tinyfd_query", "", 0, any, nullptr, kind == Kind::OpenMany ? 1 : 0);
+                  break;
+            }
+            return std::string(tinyfd_response);
+         }
+
+         const char* KindName(Kind kind)
+         {
+            switch (kind)
+            {
+               case Kind::Save: return "save";
+               case Kind::Folder: return "folder";
+               case Kind::OpenMany: return "open (several)";
+               default: return "open";
+            }
+         }
+
+         // "a|b|c" from tinyfiledialogs' multiple-selection answer.
+         std::vector<std::string> SplitBars(const std::string& all)
+         {
+            std::vector<std::string> out;
+            for (size_t at = 0; at <= all.size();)
+            {
+               const size_t bar = all.find('|', at);
+               const std::string one = all.substr(at, bar == std::string::npos ? std::string::npos : bar - at);
+               if (!one.empty())
+                  out.push_back(one);
+               if (bar == std::string::npos)
+                  break;
+               at = bar + 1;
+            }
+            return out;
+         }
+      }
+
+      std::string HelperName() { return QueryHelper(Kind::Save); }
+
+      bool HelperIsGraphical() { return IsGraphicalHelper(HelperName()); }
+
+      bool Unavailable() { return tUnavailable; }
+
+      std::vector<std::string> Run(const Spec& spec)
+      {
+         tUnavailable = false;
+         std::vector<std::string> out;
+         if (IsHeadlessOrExitAfter())
+            return out;
+         ScopedHostEnvironment hostEnv;
+         namespace fs = std::filesystem;
+         std::error_code ec;
+
+         // Where the dialog starts: a folder, plus a file name for saves.
+         std::string folder, name;
+         if (spec.kind == Kind::Save)
+         {
+            const std::string full = SaveStart(spec.start);
+            const size_t slash = full.find_last_of('/');
+            folder = slash == std::string::npos ? DialogStartDir() : (slash == 0 ? std::string("/") : full.substr(0, slash));
+            name = slash == std::string::npos ? full : full.substr(slash + 1);
+         }
+         else
+         {
+            folder = (!spec.start.empty() && fs::is_directory(spec.start, ec)) ? spec.start : DialogStartDir();
+            while (folder.size() > 1 && folder.back() == '/')
+               folder.pop_back();
+         }
+
+         // 1. The desktop's picker, attached to Infinite's window.
+         {
+            Portal::Request req;
+            {
+               std::lock_guard<std::mutex> lock(DialogParentMutex());
+               req.parentWindow = DialogParentHandle();
+            }
+            req.mode = spec.kind == Kind::Save ? Portal::Mode::Save
+                     : spec.kind == Kind::OpenMany ? Portal::Mode::OpenMany
+                     : spec.kind == Kind::Folder ? Portal::Mode::Folder
+                     : Portal::Mode::Open;
+            req.title = spec.title;
+            req.folder = folder;
+            req.name = name;
+            req.filterName = spec.filterName;
+            req.patterns = spec.patterns;
+            std::string why;
+            switch (Portal::Choose(req, out, why))
+            {
+               case Portal::Outcome::Chosen:
+                  if (spec.kind == Kind::Folder && !out.empty() && !fs::is_directory(out[0], ec))
+                     out[0] = fs::path(out[0]).parent_path().string(); // a portal without directory mode
+                  if (!out.empty())
+                     RememberDialogDir(out[0]);
+                  return out;
+               case Portal::Outcome::Cancelled:
+                  out.clear();
+                  return out;
+               case Portal::Outcome::Unavailable:
+                  out.clear();
+                  AppendLogLine(std::string("[INFO] ") + KindName(spec.kind) + " dialog: no file chooser portal (" + why + ").");
+                  break;
+            }
+         }
+
+         // 2. A graphical helper, only when tinyfiledialogs will really use one.
+         const std::string helper = QueryHelper(spec.kind);
+         if (!IsGraphicalHelper(helper))
+         {
+            AppendLogLine(std::string("[WARNING] ") + KindName(spec.kind) + " dialog: no graphical helper (tinyfiledialogs would use '" +
+                          (helper.empty() ? std::string("nothing") : helper) + "'), so no dialog opened.");
+            tUnavailable = true;
+            return out;
+         }
+         std::vector<const char*> pats;
+         for (const std::string& p : spec.patterns)
+            pats.push_back(p.c_str());
+         const char* filterName = spec.filterName.empty() ? nullptr : spec.filterName.c_str();
+         const char* res = nullptr;
+         switch (spec.kind)
+         {
+            case Kind::Save:
+               res = tinyfd_saveFileDialog(spec.title.c_str(), (folder == "/" ? folder + name : folder + "/" + name).c_str(),
+                                           (int)pats.size(), pats.empty() ? nullptr : pats.data(), filterName);
+               break;
+            case Kind::Folder:
+               res = tinyfd_selectFolderDialog(spec.title.c_str(), folder.c_str());
+               break;
+            default:
+               res = tinyfd_openFileDialog(spec.title.c_str(), (folder == "/" ? folder : folder + "/").c_str(), (int)pats.size(),
+                                           pats.empty() ? nullptr : pats.data(), filterName, spec.kind == Kind::OpenMany ? 1 : 0);
+               break;
+         }
+         if (res == nullptr || res[0] == '\0')
+            return out;
+         if (spec.kind == Kind::OpenMany)
+            out = SplitBars(res);
+         else
+            out.push_back(res);
+         if (!out.empty())
+            RememberDialogDir(out[0]);
+         return out;
+      }
+
+      std::string RunOne(const Spec& spec)
+      {
+         const std::vector<std::string> paths = Run(spec);
+         return paths.empty() ? std::string() : paths[0];
+      }
+   }
 }
 
 namespace Platform
@@ -377,93 +549,29 @@ namespace Platform
 
    std::string OpenImageDialog()
    {
-      if (IsHeadlessOrExitAfter()) return "";
-      ScopedHostEnvironment hostEnv;
-      EnsureDialogBackendChecked();
-      const char* const filterPatterns[] = {
-         "*.png", "*.jpg", "*.jpeg", "*.gif", "*.bmp", "*.tif", "*.tiff",
-         "*.tga", "*.webp", "*.hdr", "*.pic", "*.ppm", "*.pgm"
-      };
-      const char* res = tinyfd_openFileDialog(
-         "Choose Image",
-         OpenStart().c_str(),
-         (int)(sizeof(filterPatterns) / sizeof(filterPatterns[0])),
-         filterPatterns,
-         "Image files",
-         0
-      );
-      if (res) RememberDialogDir(res);
-      return res ? std::string(res) : std::string();
+      return LinuxDialog::RunOne({ LinuxDialog::Kind::Open, "Choose Image", "", "Image files",
+                                   { "*.png", "*.jpg", "*.jpeg", "*.gif", "*.bmp", "*.tif", "*.tiff",
+                                     "*.tga", "*.webp", "*.hdr", "*.pic", "*.ppm", "*.pgm" } });
    }
 
    std::string OpenHdrDialog()
    {
-      if (IsHeadlessOrExitAfter()) return "";
-      ScopedHostEnvironment hostEnv;
-      EnsureDialogBackendChecked();
-      const char* const filterPatterns[] = {
-         "*.hdr", "*.exr"
-      };
-      const char* res = tinyfd_openFileDialog(
-         "Choose HDR Environment",
-         OpenStart().c_str(),
-         (int)(sizeof(filterPatterns) / sizeof(filterPatterns[0])),
-         filterPatterns,
-         "HDR images (*.hdr, *.exr)",
-         0
-      );
-      if (res) RememberDialogDir(res);
-      return res ? std::string(res) : std::string();
+      return LinuxDialog::RunOne({ LinuxDialog::Kind::Open, "Choose HDR Environment", "", "HDR images (*.hdr, *.exr)", { "*.hdr", "*.exr" } });
    }
 
    std::string OpenIesDialog()
    {
-      if (IsHeadlessOrExitAfter()) return "";
-      ScopedHostEnvironment hostEnv;
-      EnsureDialogBackendChecked();
-      const char* const filterPatterns[] = { "*.ies" };
-      const char* res = tinyfd_openFileDialog("Choose IES profile", OpenStart().c_str(), 1, filterPatterns, "IES profiles (*.ies)", 0);
-      return res ? std::string(res) : std::string();
+      return LinuxDialog::RunOne({ LinuxDialog::Kind::Open, "Choose IES profile", "", "IES profiles (*.ies)", { "*.ies" } });
    }
 
    std::string OpenModelDialog()
    {
-      if (IsHeadlessOrExitAfter()) return "";
-      ScopedHostEnvironment hostEnv;
-      EnsureDialogBackendChecked();
-      const char* const filterPatterns[] = {
-         "*.obj", "*.ply", "*.stl"
-      };
-      const char* res = tinyfd_openFileDialog(
-         "Choose Model",
-         OpenStart().c_str(),
-         (int)(sizeof(filterPatterns) / sizeof(filterPatterns[0])),
-         filterPatterns,
-         "3D models (*.obj, *.ply, *.stl)",
-         0
-      );
-      if (res) RememberDialogDir(res);
-      return res ? std::string(res) : std::string();
+      return LinuxDialog::RunOne({ LinuxDialog::Kind::Open, "Choose Model", "", "3D models (*.obj, *.ply, *.stl)", { "*.obj", "*.ply", "*.stl" } });
    }
 
    std::string OpenPatchDialog()
    {
-      if (IsHeadlessOrExitAfter()) return "";
-      ScopedHostEnvironment hostEnv;
-      EnsureDialogBackendChecked();
-      const char* const filterPatterns[] = {
-         "*.inf", "*.infinite"
-      };
-      const char* res = tinyfd_openFileDialog(
-         "Open Patch",
-         OpenStart().c_str(),
-         (int)(sizeof(filterPatterns) / sizeof(filterPatterns[0])),
-         filterPatterns,
-         "Infinite patches (*.inf, *.infinite)",
-         0
-      );
-      if (res) RememberDialogDir(res);
-      return res ? std::string(res) : std::string();
+      return LinuxDialog::RunOne({ LinuxDialog::Kind::Open, "Open Patch", "", "Infinite patches (*.inf, *.infinite)", { "*.inf", "*.infinite" } });
    }
 
    void HoldHostEnvironment(bool hold)
@@ -487,174 +595,67 @@ namespace Platform
    {
       sSavePatchDialogUnavailable = false;
       if (IsHeadlessOrExitAfter()) return "";
-      ScopedHostEnvironment hostEnv;
-      const char* const filterPatterns[] = {
-         "*.inf"
-      };
       std::string defaultPath = suggestedName.empty() ? "Untitled.inf" : suggestedName;
       defaultPath = AppendExtensionIfMissing(defaultPath, ".inf");
-
-      // The desktop's own picker first, through the file chooser portal: it opens attached to
-      // Infinite's window. zenity / kdialog get no activation token, so GNOME stacks them just
-      // behind the focused window (Infinite) and nobody sees them: 2.1.0 "Save As freezes",
-      // 2.2.0 "Save As does not save".
+      // The desktop's picker comes first, attached to Infinite's window: zenity / kdialog get no
+      // activation token, so GNOME stacks them just behind the focused window (Infinite) and nobody
+      // sees them: 2.1.0 "Save As freezes", 2.2.0 "Save As does not save".
+      const std::string res = LinuxDialog::RunOne({ LinuxDialog::Kind::Save, "Save Patch", defaultPath, "Infinite patch (*.inf)", { "*.inf" } });
+      if (res.empty())
       {
-         Portal::SaveRequest req;
-         {
-            std::lock_guard<std::mutex> lock(DialogParentMutex());
-            req.parentWindow = DialogParentHandle();
-         }
-         req.title = "Save Patch";
-         const std::string start = SaveStart(defaultPath);
-         const size_t slash = start.find_last_of('/');
-         if (slash == std::string::npos)
-            req.name = start;
-         else
-         {
-            req.folder = slash == 0 ? std::string("/") : start.substr(0, slash);
-            req.name = start.substr(slash + 1);
-         }
-         req.filterName = "Infinite patch (*.inf)";
-         req.patterns = { "*.inf" };
-         std::string chosen, why;
-         switch (Portal::SaveFile(req, chosen, why))
-         {
-            case Portal::Outcome::Chosen:
-               RememberDialogDir(chosen);
-               return AppendExtensionIfMissing(chosen, ".inf");
-            case Portal::Outcome::Cancelled:
-               return "";
-            case Portal::Outcome::Unavailable:
-               AppendLogLine("[INFO] Save dialog: no file chooser portal (" + why + "), using zenity/kdialog.");
-               break;
-         }
-      }
-
-      EnsureDialogBackendChecked();
-      if (!sDialogBackendPresent)
-      {
-         // tinyfd would fall back to a console prompt nobody sees and return nothing, which
-         // reads as a cancel. Let the caller say that no dialog could open.
-         sSavePatchDialogUnavailable = true;
+         sSavePatchDialogUnavailable = LinuxDialog::Unavailable();
          return "";
       }
-      const char* res = tinyfd_saveFileDialog(
-         "Save Patch",
-         SaveStart(defaultPath).c_str(),
-         1,
-         filterPatterns,
-         "Infinite patch (*.inf)"
-      );
-      if (!res) return "";
-      RememberDialogDir(res);
-      return AppendExtensionIfMissing(std::string(res), ".inf");
+      return AppendExtensionIfMissing(res, ".inf");
    }
 
    std::string OpenDeviceDialog()
    {
-      if (IsHeadlessOrExitAfter()) return "";
-      ScopedHostEnvironment hostEnv;
-      EnsureDialogBackendChecked();
-      const char* const filterPatterns[] = {
-         "*.field", "*.infdev"
-      };
-      const char* res = tinyfd_openFileDialog(
-         "Open Device",
-         OpenStart().c_str(),
-         (int)(sizeof(filterPatterns) / sizeof(filterPatterns[0])),
-         filterPatterns,
-         "Field device (*.field, *.infdev)",
-         0
-      );
-      if (res) RememberDialogDir(res);
-      return res ? std::string(res) : std::string();
+      return LinuxDialog::RunOne({ LinuxDialog::Kind::Open, "Open Device", "", "Field device (*.field, *.infdev)", { "*.field", "*.infdev" } });
    }
 
    std::string OpenExtensionPackDialog()
    {
-      if (IsHeadlessOrExitAfter()) return "";
-      ScopedHostEnvironment hostEnv;
-      EnsureDialogBackendChecked();
-      const char* const filterPatterns[] = { "*.infpack", "*.zip" };
-      const char* res = tinyfd_openFileDialog(
-         "Install Extension Pack",
-         OpenStart().c_str(),
-         (int)(sizeof(filterPatterns) / sizeof(filterPatterns[0])),
-         filterPatterns,
-         "Extension pack (*.infpack, *.zip)",
-         0
-      );
-      if (res) RememberDialogDir(res);
-      return res ? std::string(res) : std::string();
+      return LinuxDialog::RunOne({ LinuxDialog::Kind::Open, "Install Extension Pack", "", "Extension pack (*.infpack, *.zip)", { "*.infpack", "*.zip" } });
    }
 
    std::string OpenShowSetDialog()
    {
-      if (IsHeadlessOrExitAfter()) return "";
-      ScopedHostEnvironment hostEnv;
-      EnsureDialogBackendChecked();
-      const char* const filterPatterns[] = { "*.infshow" };
-      const char* res = tinyfd_openFileDialog("Open Show Set", OpenStart().c_str(), 1, filterPatterns, "Show set (*.infshow)", 0);
-      if (res) RememberDialogDir(res);
-      return res ? std::string(res) : std::string();
+      return LinuxDialog::RunOne({ LinuxDialog::Kind::Open, "Open Show Set", "", "Show set (*.infshow)", { "*.infshow" } });
    }
 
    std::string SaveShowSetDialog(const std::string& suggestedName)
    {
-      if (IsHeadlessOrExitAfter()) return "";
-      ScopedHostEnvironment hostEnv;
-      EnsureDialogBackendChecked();
-      const char* const filterPatterns[] = { "*.infshow" };
       std::string defaultPath = suggestedName.empty() ? "Untitled.infshow" : suggestedName;
       defaultPath = AppendExtensionIfMissing(defaultPath, ".infshow");
-      const char* res = tinyfd_saveFileDialog("Save Show Set", SaveStart(defaultPath).c_str(), 1, filterPatterns, "Show set (*.infshow)");
-      if (!res) return "";
-      RememberDialogDir(res);
-      return AppendExtensionIfMissing(std::string(res), ".infshow");
+      const std::string res = LinuxDialog::RunOne({ LinuxDialog::Kind::Save, "Save Show Set", defaultPath, "Show set (*.infshow)", { "*.infshow" } });
+      return res.empty() ? res : AppendExtensionIfMissing(res, ".infshow");
    }
 
    std::string SaveWavDialog(const std::string& suggestedName)
    {
-      if (IsHeadlessOrExitAfter()) return "";
-      ScopedHostEnvironment hostEnv;
-      EnsureDialogBackendChecked();
-      const char* const filterPatterns[] = { "*.wav" };
-      std::string defaultPath = AppendExtensionIfMissing(suggestedName.empty() ? "sample.wav" : suggestedName, ".wav");
-      const char* res = tinyfd_saveFileDialog("Export wav", SaveStart(defaultPath).c_str(), 1, filterPatterns, "Wave file (*.wav)");
-      if (!res) return "";
-      RememberDialogDir(res);
-      return AppendExtensionIfMissing(std::string(res), ".wav");
+      const std::string defaultPath = AppendExtensionIfMissing(suggestedName.empty() ? "sample.wav" : suggestedName, ".wav");
+      const std::string res = LinuxDialog::RunOne({ LinuxDialog::Kind::Save, "Export wav", defaultPath, "Wave file (*.wav)", { "*.wav" } });
+      return res.empty() ? res : AppendExtensionIfMissing(res, ".wav");
    }
 
    std::string SaveLayeredDialog(const std::string& suggestedName, const std::string& ext)
    {
-      if (IsHeadlessOrExitAfter()) return "";
-      ScopedHostEnvironment hostEnv;
-      EnsureDialogBackendChecked();
       const bool ora = ext == "ora";
-      const char* const patterns[] = { ora ? "*.ora" : "*.psd" };
       const std::string dotExt = "." + ext;
       const std::string defaultPath = AppendExtensionIfMissing(suggestedName, dotExt.c_str());
-      const char* res = tinyfd_saveFileDialog(ora ? "Export ORA" : "Export PSD", SaveStart(defaultPath).c_str(), 1, patterns,
-                                              ora ? "OpenRaster (*.ora)" : "Photoshop (*.psd)");
-      if (!res) return "";
-      RememberDialogDir(res);
-      return AppendExtensionIfMissing(std::string(res), dotExt.c_str());
+      const std::string res = LinuxDialog::RunOne({ LinuxDialog::Kind::Save, ora ? "Export ORA" : "Export PSD", defaultPath,
+                                                    ora ? "OpenRaster (*.ora)" : "Photoshop (*.psd)", { ora ? "*.ora" : "*.psd" } });
+      return res.empty() ? res : AppendExtensionIfMissing(res, dotExt.c_str());
    }
 
    std::string SaveRenderDialog(const std::string& suggestedName, bool video)
    {
-      if (IsHeadlessOrExitAfter()) return "";
-      ScopedHostEnvironment hostEnv;
-      EnsureDialogBackendChecked();
-      const char* const videoPatterns[] = { "*.mp4", "*.mov" };
-      const char* const imagePatterns[] = { "*.png", "*.jpg" };
-      const char* res = tinyfd_saveFileDialog(video ? "Render Animation" : "Render Image", SaveStart(suggestedName).c_str(), 2,
-                                              video ? videoPatterns : imagePatterns,
-                                              video ? "Video (*.mp4, *.mov)" : "Image (*.png, *.jpg)");
-      if (!res) return "";
-      RememberDialogDir(res);
-      std::string path(res);
+      const std::string path = LinuxDialog::RunOne({ LinuxDialog::Kind::Save, video ? "Render Animation" : "Render Image", suggestedName,
+                                                     video ? "Video (*.mp4, *.mov)" : "Image (*.png, *.jpg)",
+                                                     video ? std::vector<std::string> { "*.mp4", "*.mov" } : std::vector<std::string> { "*.png", "*.jpg" } });
+      if (path.empty())
+         return path;
       const size_t dot = path.rfind('.');
       const std::string ext = dot == std::string::npos ? std::string() : path.substr(dot);
       const bool known = video ? (ext == ".mp4" || ext == ".mov") : (ext == ".png" || ext == ".jpg" || ext == ".jpeg");
@@ -663,38 +664,15 @@ namespace Platform
 
    std::string SaveDeviceDialog(const std::string& suggestedName)
    {
-      if (IsHeadlessOrExitAfter()) return "";
-      ScopedHostEnvironment hostEnv;
-      EnsureDialogBackendChecked();
-      const char* const filterPatterns[] = {
-         "*.field"
-      };
       std::string defaultPath = suggestedName.empty() ? "Untitled.field" : suggestedName;
       defaultPath = AppendExtensionIfMissing(defaultPath, ".field");
-
-      const char* res = tinyfd_saveFileDialog(
-         "Save Device",
-         SaveStart(defaultPath).c_str(),
-         1,
-         filterPatterns,
-         "Field device (*.field)"
-      );
-      if (!res) return "";
-      RememberDialogDir(res);
-      return AppendExtensionIfMissing(std::string(res), ".field");
+      const std::string res = LinuxDialog::RunOne({ LinuxDialog::Kind::Save, "Save Device", defaultPath, "Field device (*.field)", { "*.field" } });
+      return res.empty() ? res : AppendExtensionIfMissing(res, ".field");
    }
 
    std::string OpenFolderDialog(const char* title, const std::string& initialDir)
    {
-      if (IsHeadlessOrExitAfter()) return "";
-      ScopedHostEnvironment hostEnv;
-      EnsureDialogBackendChecked();
-      const char* res = tinyfd_selectFolderDialog(
-         title ? title : "Select Folder",
-         initialDir.empty() ? nullptr : initialDir.c_str()
-      );
-      if (res) RememberDialogDir(res);
-      return res ? std::string(res) : std::string();
+      return LinuxDialog::RunOne({ LinuxDialog::Kind::Folder, title ? title : "Select Folder", initialDir, "", {} });
    }
 
    void OpenExternalUrl(const std::string& url)

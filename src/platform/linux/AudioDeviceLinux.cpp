@@ -900,99 +900,32 @@ namespace Platform
 }
 
 // ---------------------------------------------------------------------------
-// Unchanged from the pre-Phase-2 stub: file dialog, the P0 audio-synthesis
+// File dialogs (through FileDialogLinux.h, like every Linux picker), the P0 audio-synthesis
 // spike (never wired into product UI on any platform - PlatformWin.cpp:662
 // and Platform.mm decline it the same way), and sleep/wake (Linux has no
 // such notification concept, same as Windows).
 // ---------------------------------------------------------------------------
-#include "platform/linux/HostEnvironmentLinux.h"
-#include "tinyfiledialogs.h"
-
-namespace
-{
-   // A real folder for the dialog to open in (empty default breaks zenity, #78).
-   std::string HomeStart()
-   {
-      const char* home = std::getenv("HOME");
-      return (home && home[0] != '\0') ? std::string(home) + "/" : std::string("/");
-   }
-}
+#include "platform/linux/FileDialogLinux.h"
 
 namespace Platform
 {
    std::string OpenAudioDialog()
    {
-      if (std::getenv("INFINITE_EXITAFTER") != nullptr) return "";
-      const char* disp = std::getenv("DISPLAY");
-      const char* wayland = std::getenv("WAYLAND_DISPLAY");
-      if ((!disp || disp[0] == '\0') && (!wayland || wayland[0] == '\0')) return "";
-
-      ScopedHostEnvironment hostEnv;
-      const char* const filterPatterns[] = {
-         "*.wav", "*.aif", "*.aiff", "*.mp3", "*.flac"
-      };
-      const char* res = tinyfd_openFileDialog(
-         "Choose Audio File",
-         HomeStart().c_str(),
-         (int)(sizeof(filterPatterns) / sizeof(filterPatterns[0])),
-         filterPatterns,
-         "Audio files (*.wav, *.aif, *.aiff, *.mp3, *.flac)",
-         0
-      );
-      return res ? std::string(res) : std::string();
+      return LinuxDialog::RunOne({ LinuxDialog::Kind::Open, "Choose Audio File", "", "Audio files (*.wav, *.aif, *.aiff, *.mp3, *.flac)",
+                                   { "*.wav", "*.aif", "*.aiff", "*.mp3", "*.flac" } });
    }
 
    std::vector<std::string> OpenFilesDialog(const char* title, const std::vector<std::string>& exts)
    {
-      std::vector<std::string> out;
-      if (std::getenv("INFINITE_EXITAFTER") != nullptr) return out;
-      const char* disp = std::getenv("DISPLAY");
-      const char* wayland = std::getenv("WAYLAND_DISPLAY");
-      if ((!disp || disp[0] == '\0') && (!wayland || wayland[0] == '\0')) return out;
-
-      ScopedHostEnvironment hostEnv;
-      std::vector<std::string> patterns;
+      LinuxDialog::Spec spec { LinuxDialog::Kind::OpenMany, title != nullptr ? title : "Attach files", "", "Files Infinite opens", {} };
       for (const std::string& e : exts)
-         patterns.push_back("*." + e);
-      std::vector<const char*> ptrs;
-      for (const std::string& p : patterns)
-         ptrs.push_back(p.c_str());
-      // Several files come back joined by '|'.
-      const char* res = tinyfd_openFileDialog(title != nullptr ? title : "Attach files", HomeStart().c_str(), (int)ptrs.size(), ptrs.data(), "Files Infinite opens", 1);
-      if (res == nullptr)
-         return out;
-      std::string all = res;
-      for (size_t at = 0; at <= all.size();)
-      {
-         const size_t bar = all.find('|', at);
-         const std::string one = all.substr(at, bar == std::string::npos ? std::string::npos : bar - at);
-         if (!one.empty())
-            out.push_back(one);
-         if (bar == std::string::npos)
-            break;
-         at = bar + 1;
-      }
-      return out;
+         spec.patterns.push_back("*." + e);
+      return LinuxDialog::Run(spec);
    }
 
    std::string OpenMidiDialog()
    {
-      if (std::getenv("INFINITE_EXITAFTER") != nullptr) return "";
-      const char* disp = std::getenv("DISPLAY");
-      const char* wayland = std::getenv("WAYLAND_DISPLAY");
-      if ((!disp || disp[0] == '\0') && (!wayland || wayland[0] == '\0')) return "";
-
-      ScopedHostEnvironment hostEnv;
-      const char* const filterPatterns[] = { "*.mid", "*.midi" };
-      const char* res = tinyfd_openFileDialog(
-         "Choose MIDI File",
-         "",
-         (int)(sizeof(filterPatterns) / sizeof(filterPatterns[0])),
-         filterPatterns,
-         "MIDI files (*.mid, *.midi)",
-         0
-      );
-      return res ? std::string(res) : std::string();
+      return LinuxDialog::RunOne({ LinuxDialog::Kind::Open, "Choose MIDI File", "", "MIDI files (*.mid, *.midi)", { "*.mid", "*.midi" } });
    }
 
    bool AudioSpikeStart(std::string& outError)

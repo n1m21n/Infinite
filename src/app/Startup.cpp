@@ -7,7 +7,7 @@
 #include "app/panels/CurveEditorPanel.h"
 #include "app/panels/FieldPatcherPanel.h"
 #include "platform/PluginCrashGuard.h"
-namespace app { void LoadUserFonts(); }
+namespace app { void LoadUserFonts(); void NoteDialogParentWindow(); }
 #include "core/CliSetup.h"
 #include "app/graph/NoteGen.h"
 #include "app/ui/design/UiType.h"
@@ -1320,6 +1320,9 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
    }
 
    glfwMakeContextCurrent(window);
+#if defined(__linux__)
+   app::NoteDialogParentWindow(); // file pickers open attached to this window, not behind it
+#endif
 #if !defined(__APPLE__)
    // On Windows core/gl3.h resolves to the glad2 loader; every GL entry point
    // is a function pointer until it's populated. All other windows share this
