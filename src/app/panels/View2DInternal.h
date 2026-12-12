@@ -484,6 +484,7 @@ constexpr float kWellS = tok::view2d_well_s, kWellM = tok::view2d_well_m, kWellL
 inline float sFieldW = tok::view2d_field_w;
 constexpr float kLabelW = tok::label_w;
 inline float sLabelW = kLabelW;   // the More.. forms widen it for their longer names
+inline float sSideX = -1.0f;       // the side panel's left edge while it draws (WinAt opens windows left of it), else -1
 void FieldLabel(const char* text, float rowH = 0.0f);
 // A row's control slot: in a grid, one cell (label goes in the well, fmt rewritten); else label column + well.
 inline std::string sCellFmt;

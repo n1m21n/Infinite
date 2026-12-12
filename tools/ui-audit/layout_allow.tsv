@@ -1,1 +1,3 @@
 check	window	label	reason
+overlap	##view2d_bottom	##view2dgrip	A settings window that has to move up to stay on screen floats over the docked 2D View's top edge; floating windows sit above the panels by design and move by their title.
+overlap	Infinite	##miniviewportcanvas	A node's mini viewport on the graph canvas passing under the 2D View docked on top; the docked panel covers that part of the canvas and takes its clicks.

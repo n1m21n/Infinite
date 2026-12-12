@@ -62,6 +62,7 @@ namespace
       bool disabled = false;
       bool overlapOk = false;  // SetNextItemAllowOverlap: built to sit over or under another item
       bool scrollsX = false;   // its window scrolls sideways: a part past the edge is reached by scrolling, not cut
+      bool userScrollsX = false;   // and the user can scroll it there (a bar, or the wheel): the layout gate's test
       bool scrollsY = false;   // its window, or one it sits in, scrolls up and down: a cut row is reached by scrolling
       bool layered = false;    // in a popup, menu, tooltip or modal: built to float over the rest
       bool checkable = false;  // ImGui's own checkbox/radio (the label sits inside the item's rect)
@@ -127,6 +128,12 @@ void ImGuiTestEngineHook_ItemAdd(ImGuiContext* ctx, ImGuiID id, const ImRect& bb
    r.bb = bb;
    r.clip = ctx->CurrentWindow->ClipRect;
    r.scrollsX = ctx->CurrentWindow->ScrollMax.x > 0.0f;
+   {
+      // Content past the edge sets ScrollMax even in a window that can never be scrolled there (no bar, no wheel).
+      const ImGuiWindowFlags f = ctx->CurrentWindow->Flags;
+      r.userScrollsX = r.scrollsX && ((f & ImGuiWindowFlags_NoScrollWithMouse) == 0 ||
+                                      ((f & ImGuiWindowFlags_HorizontalScrollbar) != 0 && (f & ImGuiWindowFlags_NoScrollbar) == 0));
+   }
    for (ImGuiWindow* w = ctx->CurrentWindow; w != nullptr; w = w->ParentWindow)
    {
       const bool userScrolls = (w->Flags & ImGuiWindowFlags_NoScrollWithMouse) == 0 || (w->Flags & ImGuiWindowFlags_NoScrollbar) == 0;
@@ -588,7 +595,7 @@ namespace
             if (std::fabs(o.bb.Min.x - r.bb.Min.x) > 0.5f || std::fabs(o.bb.Min.y - r.bb.Min.y) > 0.5f)
                Add("duplicate id", state, r, "also at %.0f,%.0f", o.bb.Min.x, o.bb.Min.y);
          }
-         if (!r.scrollsX && (r.bb.Min.x < r.clip.Min.x - 0.5f || r.bb.Max.x > r.clip.Max.x + 0.5f))
+         if (!(sLayoutGate ? r.userScrollsX : r.scrollsX) && (r.bb.Min.x < r.clip.Min.x - 0.5f || r.bb.Max.x > r.clip.Max.x + 0.5f))
             Add("clipped", state, r, "%.0f px of %.0f cut", std::max(0.0f, r.clip.Min.x - r.bb.Min.x) +
                 std::max(0.0f, r.bb.Max.x - r.clip.Max.x), r.bb.GetWidth());
          else if (sLayoutGate && !r.scrollsY && (r.bb.Min.y < r.clip.Min.y - 0.5f || r.bb.Max.y > r.clip.Max.y + 0.5f))

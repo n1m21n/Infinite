@@ -7703,8 +7703,13 @@ namespace
          ImGui::PushID(it.id);
          const ImVec2 p = ImGui::GetCursorScreenPos();
          rowTops.push_back({ p.y, it.id });
+         // A selectable's box grows by half the item gap on each side; start it that far in, that much narrower, so
+         // the row's box is the list's width and nothing of it runs past the list (layout gate, 2026-12-12).
+         const float padL = std::floor(ImGui::GetStyle().ItemSpacing.x * 0.5f);
+         ImGui::SetCursorScreenPos(ImVec2(p.x + padL, p.y));
          ImGui::SetNextItemAllowOverlap();
-         if (ListRow::Selectable("##row", Selected(it.id), ImGuiSelectableFlags_None, ImVec2(availW, rowH)))
+         if (ListRow::Selectable("##row", Selected(it.id), ImGuiSelectableFlags_None,
+                                 ImVec2(std::max(1.0f, availW - ImGui::GetStyle().ItemSpacing.x), rowH)))
          {
             const bool toggle = io.KeyCtrl || io.KeySuper;
             auto anchor = sSel.empty() ? items.end() : std::find_if(items.begin(), items.end(), [](const Item& x) { return x.id == sSel.back(); });

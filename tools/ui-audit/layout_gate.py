@@ -21,15 +21,17 @@ the run fails: a gate that finds nothing because it is not looking is worse than
 Needs a build with the ImGui test engine hooks: Debug, or Linux TEST_HOOKS=1 tools/linux/build.sh. On Linux run it
 under a display (xvfb-run). Exit 0 clean, 1 a finding not allowed or a canary missed, 2 the run did not finish.
 """
-import argparse, os, subprocess, sys, tempfile, time
+import argparse, os, re, subprocess, sys, tempfile, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PATCH = os.path.join(ROOT, "tests/render3d/shadows.inf")   # a 3D scene, so the 3D View's tabs and overlays have items
 ALLOW = os.path.join(ROOT, "tools/ui-audit/layout_allow.tsv")
 GATED = ("overlap", "clipped")
-# The canary's four faults: (check, label, detail must hold).
-CANARY = [("overlap", "Over B", ""), ("overlap", "Cross##canary", " in "), ("clipped", "Cut off", ""),
+# The canary's four faults: (check, label holds, detail holds). The two windows' overlap is reported on whichever of
+# its pair the run lists second, so it is "Cross##canary" or "Same##canary", always with " in " for the other window.
+CANARY = [("overlap", "Over B", ""), ("overlap", "##canary", " in "), ("clipped", "Cut off", ""),
           ("clipped", "Cut below", "tall")]
+PAIR = re.compile(r"^with (.+) in (\S+), ")
 DEFAULT_APP = {"linux": "build-linux/Infinite", "darwin": "build-dev/Infinite.app/Contents/MacOS/Infinite"}
 
 
@@ -54,8 +56,15 @@ def read_allow():
 
 
 def allowed_by(f, allow):
+    """A row allows a finding on its control, or an overlap across windows whose other side is its control (that
+    overlap is reported on whichever of the two the run lists second)."""
+    m = PAIR.match(f.get("detail", "")) if f["check"] == "overlap" else None
     for a in allow:
-        if a["check"] == f["check"] and a["window"] in f["window"] and (a["label"] == "*" or a["label"] in f["label"]):
+        if a["check"] != f["check"]:
+            continue
+        if a["window"] in f["window"] and (a["label"] == "*" or a["label"] in f["label"]):
+            return a
+        if m and a["window"] in m.group(2) and a["label"] != "*" and a["label"] in m.group(1):
             return a
     return None
 
@@ -112,7 +121,7 @@ def main():
     rows = read_tsv(os.path.join(a.out, "report.tsv"))
     canary = [r for r in rows if "UI audit canary" in r["window"]]
     found = [r for r in rows if r["check"] in GATED and "UI audit canary" not in r["window"]]
-    missed = [c for c in CANARY if not any(r["check"] == c[0] and r["label"] == c[1] and c[2] in r["detail"] for r in canary)]
+    missed = [c for c in CANARY if not any(r["check"] == c[0] and c[1] in r["label"] and c[2] in r["detail"] for r in canary)]
     allow = read_allow()
     used = set()
     bad, ok = [], []
