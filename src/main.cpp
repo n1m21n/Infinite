@@ -5,6 +5,10 @@
 #include "core/SelfUpdate.h"
 #include "core/CoverageFlush.h"
 #include "core/InfiniteCli.h"
+#include "app/FilePickerProcess.h"
+#if defined(__linux__)
+#include "platform/linux/FileDialogLinux.h"
+#endif
 #include "plugin/engine/HostAudio.h"
 #include "plugin/engine/PluginView.h"
 
@@ -76,9 +80,16 @@ int main(int argc, char** argv)
    }
 #endif
    ApplyIsolated(argc, argv);
+#if defined(__linux__)
+   // File dialogs may start this executable as Infinite's own file browser (FileDialogLinux.h).
+   Platform::LinuxDialog::EnableOwnPicker();
+#endif
    // The Terminal's `infinite` command: answers before any window or GPU work.
    if (argc >= 2 && std::strcmp(argv[1], "--cli") == 0)
       return InfiniteCli::Run(argc - 2, argv + 2);
+   // Infinite's own file browser, started by a Linux file dialog when the desktop has no other picker.
+   if (argc >= 2 && std::strcmp(argv[1], "--file-picker") == 0)
+      return app::RunFilePickerProcess(argc - 2, argv + 2);
    // Line-buffered stdout: a self-test that leaves the app open (INFINITE_NOTEFANOUTTEST, ...)
    // and is stopped by a timeout used to lose its whole report in the pipe buffer.
 #if defined(_WIN32)

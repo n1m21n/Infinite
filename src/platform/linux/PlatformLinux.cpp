@@ -13,6 +13,7 @@
 #include <mutex>
 #include <thread>
 #include <cctype>
+#include <cerrno>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -80,8 +81,10 @@ namespace
       sDialogBackendPresent = Platform::LinuxDialog::HelperIsGraphical();
       if (!sDialogBackendPresent)
       {
-         Platform::AppendLogLine("[WARNING] No graphical dialog helper (zenity, kdialog, qarma, matedialog) found; file dialogs "
-                                 "rely on the desktop's file chooser portal (helper: " + Platform::LinuxDialog::HelperName() + ").");
+         Platform::AppendLogLine(std::string("[WARNING] No graphical dialog helper (zenity, kdialog, qarma, matedialog) found; file dialogs "
+                                 "rely on the desktop's file chooser portal") +
+                                 (Platform::LinuxDialog::OwnPickerEnabled() ? ", then Infinite's own file browser" : "") +
+                                 " (helper: " + Platform::LinuxDialog::HelperName() + ").");
       }
    }
 
@@ -202,6 +205,126 @@ namespace Platform
             }
          }
 
+         // Infinite's own file browser (FileDialogLinux.h, step 3).
+         struct OwnPicker
+         {
+            std::atomic<bool> enabled { false };
+            std::string exe;
+            bool hadLibPath = false;
+            std::string libPath;
+         };
+         OwnPicker& Own()
+         {
+            static OwnPicker own;
+            return own;
+         }
+
+         enum class OwnResult
+         {
+            Chosen,
+            Cancelled,
+            Failed
+         };
+
+         // Starts `<exe> --file-picker <kind> <title> <start> <filter name> [patterns] --parent <handle>`
+         // and reads the chosen paths from its stdout. Blocks until it exits, like zenity.
+         OwnResult RunOwnPicker(const Spec& spec, const std::string& start, const std::string& parent, std::vector<std::string>& out,
+                                std::string& why)
+         {
+            const OwnPicker& own = Own();
+            std::vector<std::string> args { own.exe, "--file-picker" };
+            args.push_back(spec.kind == Kind::Save ? "save" : spec.kind == Kind::OpenMany ? "many" : spec.kind == Kind::Folder ? "folder" : "open");
+            args.push_back(spec.title);
+            args.push_back(start);
+            args.push_back(spec.filterName);
+            for (const std::string& p : spec.patterns)
+               args.push_back(p);
+            if (!parent.empty())
+            {
+               args.push_back("--parent");
+               args.push_back(parent);
+            }
+            std::vector<char*> argv;
+            for (std::string& a : args)
+               argv.push_back(const_cast<char*>(a.c_str()));
+            argv.push_back(nullptr);
+
+            // The caller's environment, except the library path: the dialog guard has swapped an
+            // AppImage's bundled libraries out of it for host tools, and this is not a host tool.
+            std::vector<std::string> env;
+            for (char** e = environ; e != nullptr && *e != nullptr; ++e)
+               if (std::strncmp(*e, "LD_LIBRARY_PATH=", 16) != 0)
+                  env.emplace_back(*e);
+            if (own.hadLibPath)
+               env.push_back("LD_LIBRARY_PATH=" + own.libPath);
+            std::vector<char*> envp;
+            for (std::string& e : env)
+               envp.push_back(const_cast<char*>(e.c_str()));
+            envp.push_back(nullptr);
+
+            int pipeFd[2] = { -1, -1 };
+            if (pipe(pipeFd) != 0)
+            {
+               why = "no pipe";
+               return OwnResult::Failed;
+            }
+            posix_spawn_file_actions_t actions;
+            posix_spawn_file_actions_init(&actions);
+            posix_spawn_file_actions_adddup2(&actions, pipeFd[1], STDOUT_FILENO);
+            posix_spawn_file_actions_addclose(&actions, pipeFd[0]);
+            posix_spawn_file_actions_addclose(&actions, pipeFd[1]);
+            pid_t pid = 0;
+            const int err = posix_spawn(&pid, own.exe.c_str(), &actions, nullptr, argv.data(), envp.data());
+            posix_spawn_file_actions_destroy(&actions);
+            close(pipeFd[1]);
+            std::string text;
+            if (err == 0)
+            {
+               char buf[4096];
+               ssize_t n;
+               while ((n = read(pipeFd[0], buf, sizeof buf)) > 0 || (n < 0 && errno == EINTR))
+                  if (n > 0)
+                     text.append(buf, (size_t)n);
+            }
+            close(pipeFd[0]);
+            if (err != 0)
+            {
+               why = std::string("couldn't start ") + own.exe + ": " + std::strerror(err);
+               return OwnResult::Failed;
+            }
+            int status = 0;
+            while (waitpid(pid, &status, 0) < 0 && errno == EINTR)
+            {
+            }
+            if (!WIFEXITED(status))
+            {
+               why = "the file browser stopped unexpectedly";
+               return OwnResult::Failed;
+            }
+            if (WEXITSTATUS(status) == 1)
+               return OwnResult::Cancelled;
+            if (WEXITSTATUS(status) != 0)
+            {
+               why = "the file browser couldn't open a window";
+               return OwnResult::Failed;
+            }
+            for (size_t at = 0; at < text.size();)
+            {
+               const size_t nl = text.find('\n', at);
+               const std::string line = text.substr(at, nl == std::string::npos ? std::string::npos : nl - at);
+               if (!line.empty() && line[0] == '/')
+                  out.push_back(line);
+               if (nl == std::string::npos)
+                  break;
+               at = nl + 1;
+            }
+            if (out.empty())
+               return OwnResult::Cancelled;
+            if (spec.kind != Kind::OpenMany)
+               out.resize(1);
+            return OwnResult::Chosen;
+         }
+
          // "a|b|c" from tinyfiledialogs' multiple-selection answer.
          std::vector<std::string> SplitBars(const std::string& all)
          {
@@ -225,6 +348,22 @@ namespace Platform
       bool HelperIsGraphical() { return IsGraphicalHelper(HelperName()); }
 
       bool Unavailable() { return tUnavailable; }
+
+      void EnableOwnPicker()
+      {
+         OwnPicker& own = Own();
+         if (own.enabled.load())
+            return;
+         own.exe = ExecutablePath();
+         if (const char* lib = std::getenv("LD_LIBRARY_PATH"))
+         {
+            own.hadLibPath = true;
+            own.libPath = lib;
+         }
+         own.enabled.store(!own.exe.empty());
+      }
+
+      bool OwnPickerEnabled() { return Own().enabled.load(); }
 
       std::vector<std::string> Run(const Spec& spec)
       {
@@ -252,13 +391,19 @@ namespace Platform
                folder.pop_back();
          }
 
+         std::string parent;
+         {
+            std::lock_guard<std::mutex> lock(DialogParentMutex());
+            parent = DialogParentHandle();
+         }
+         const char* forced = std::getenv("INFINITE_FILE_DIALOG");
+         const bool ownOnly = forced != nullptr && std::strcmp(forced, "infinite") == 0 && OwnPickerEnabled();
+
          // 1. The desktop's picker, attached to Infinite's window.
+         if (!ownOnly)
          {
             Portal::Request req;
-            {
-               std::lock_guard<std::mutex> lock(DialogParentMutex());
-               req.parentWindow = DialogParentHandle();
-            }
+            req.parentWindow = parent;
             req.mode = spec.kind == Kind::Save ? Portal::Mode::Save
                      : spec.kind == Kind::OpenMany ? Portal::Mode::OpenMany
                      : spec.kind == Kind::Folder ? Portal::Mode::Folder
@@ -288,11 +433,34 @@ namespace Platform
          }
 
          // 2. A graphical helper, only when tinyfiledialogs will really use one.
-         const std::string helper = QueryHelper(spec.kind);
+         const std::string helper = ownOnly ? std::string() : QueryHelper(spec.kind);
          if (!IsGraphicalHelper(helper))
          {
-            AppendLogLine(std::string("[WARNING] ") + KindName(spec.kind) + " dialog: no graphical helper (tinyfiledialogs would use '" +
-                          (helper.empty() ? std::string("nothing") : helper) + "'), so no dialog opened.");
+            // 3. Infinite's own file browser.
+            if (OwnPickerEnabled())
+            {
+               if (!ownOnly)
+                  AppendLogLine(std::string("[INFO] ") + KindName(spec.kind) + " dialog: no graphical helper (tinyfiledialogs would use '" +
+                                (helper.empty() ? std::string("nothing") : helper) + "'), so Infinite's own file browser opens.");
+               const std::string start = spec.kind == Kind::Save ? (folder == "/" ? folder + name : folder + "/" + name) : folder;
+               std::string why;
+               switch (RunOwnPicker(spec, start, parent, out, why))
+               {
+                  case OwnResult::Chosen:
+                     RememberDialogDir(out[0]);
+                     return out;
+                  case OwnResult::Cancelled:
+                     out.clear();
+                     return out;
+                  case OwnResult::Failed:
+                     out.clear();
+                     AppendLogLine(std::string("[WARNING] ") + KindName(spec.kind) + " dialog: Infinite's file browser didn't open (" + why + ").");
+                     break;
+               }
+            }
+            else
+               AppendLogLine(std::string("[WARNING] ") + KindName(spec.kind) + " dialog: no graphical helper (tinyfiledialogs would use '" +
+                             (helper.empty() ? std::string("nothing") : helper) + "'), so no dialog opened.");
             tUnavailable = true;
             return out;
          }

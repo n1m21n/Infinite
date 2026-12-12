@@ -396,6 +396,7 @@
   "panels/ArrangeSessionGrid.cpp:Rename": "session sceneset <row> name="
  },
  "skip": {
+  "FilePickerProcess.cpp": "the Linux file browser, shown only when no desktop picker can open; terminal verbs take file paths directly",
   "frame/StagePopupsA.cpp:Reference in chat": "puts the node in the chat box as an @ reference; an agent already names nodes with @",
   "panels/PerfPanel.cpp:Floating Window": "window placement of a panel, a choice about the person's screen",
   "panels/TerminalPanel.cpp:Floating Window": "window placement of a panel, a choice about the person's screen",

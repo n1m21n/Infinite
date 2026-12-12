@@ -168,8 +168,8 @@ namespace app
       {
          gPatchStatus = std::string(T("Save failed: ")) + "no file dialog could open";
          Notices::Post(Notices::Level::Error, "patch.save", "Couldn't open the save window",
-                       "Nothing was saved and your patch is still open. Infinite needs the desktop's file chooser portal, "
-                       "or zenity or kdialog installed, to ask where to save.");
+                       "Nothing was saved and your patch is still open. Infinite tried the desktop's file chooser, zenity or "
+                       "kdialog, and its own file browser, and none of them could open. The log file says why.");
       }
 
       std::string SuggestedPatchName()

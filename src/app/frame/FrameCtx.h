@@ -211,6 +211,8 @@ extern bool offlineClockDone;
 extern double sTailProjIntervalMs;
 
 void ApplyUiScale(GLFWwindow* window, bool rendererReady);
+void RequestInterfaceLanguage();   // the saved or OS language, applied by the next ApplyUiScale
+void ApplyBaseStyle();             // the ImGui style metrics every Infinite window shares
 int InitApp(FrameCtx& fc, int argc, char** argv);
 void DrawFramePump(FrameCtx& fc);
 void DrawMenuBar(FrameCtx& fc);

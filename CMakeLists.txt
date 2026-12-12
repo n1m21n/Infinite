@@ -452,6 +452,8 @@ endif()
 
 set(COMMON_SOURCES
     src/main.cpp
+    src/app/FilePickerProcess.cpp
+    src/app/FilePickerModel.cpp
     # Plugin engine mode (docs/plans/vst-au/README.md 8.1): host-driven audio for one plugin instance
     src/plugin/engine/HostAudio.cpp
     src/plugin/engine/PluginView.cpp

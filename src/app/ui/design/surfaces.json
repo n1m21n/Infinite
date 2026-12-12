@@ -896,6 +896,11 @@
     "grab_min": 1.0
    }
   },
+  "file_picker": {
+   "own_size": {
+    "places_w": 176.0
+   }
+  },
   "filter_bar": {
    "dir_button_stroke": "{stroke.medium}",
    "cross_gap": "{gap.item}",

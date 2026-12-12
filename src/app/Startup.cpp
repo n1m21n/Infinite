@@ -274,6 +274,49 @@ void ApplyUiScale(GLFWwindow* window, bool rendererReady)
    TerminalLoadFonts(bakedPx);
 }
 
+// Interface language: an explicit choice wins, otherwise the first OS preference that is one of
+// our six, otherwise English. The next ApplyUiScale() applies it before the font bake.
+void RequestInterfaceLanguage()
+{
+   I18n::SetResourceDir(BundledResourcePath("lang"));
+   std::string lang = CategoryColors::GetLanguage();
+   if (!I18n::IsSupported(lang))
+      lang = I18n::MatchSupported(Platform::PreferredLanguages());
+   // Test hook: run any self-test under a chosen language (locale-leak checks use "de").
+   if (const char* forced = getenv("INFINITE_LANG"); forced && I18n::IsSupported(forced))
+      lang = forced;
+   I18n::RequestLanguage(lang);
+}
+
+// The ImGui style every Infinite window shares (the main window and the Linux file browser process).
+void ApplyBaseStyle()
+{
+   ImGuiStyle& style = ImGui::GetStyle();
+   style.FrameRounding = tok::radius_control;   // UI system sheet 2f: every control (tok::control_h)
+   style.SelectableRounding = style.FrameRounding; // was a vendored ImGui patch before 1.92
+   style.GrabRounding = tok::radius_control;
+   style.WindowRounding = tok::radius_control;
+   style.ItemSpacing = ImVec2(tok::startup_init_app_x, tok::row_gap);   // owner 2026-11-16: row gap 3 (Block 4b shot 1)
+#ifndef NDEBUG
+   // Block 4b row-pitch shots: the same panels at another row gap, without a rebuild per value.
+   if (const char* rg = getenv("INFINITE_ROW_GAP"))
+      style.ItemSpacing.y = (float)atof(rg);
+#endif
+   // UI system sheet: every frame (button, field, slider, dropdown, check row) is one control tall (tok::control_h).
+   style.FramePadding.y = (tok::control_h - UiScale::kBaseFontSize) * 0.5f;
+   // Popups/context menus and scrollbars are chrome, not node bodies - they
+   // don't share WindowRounding/FrameRounding's blast radius (node-ui-pillars
+   // P1-P9 grid math), so they can read softer without touching a single
+   // knob row. Left unset before this, which meant they inherited 0.
+   style.PopupRounding = tok::radius_container;   // containers: popover, menu, card, dialog
+   style.ScrollbarRounding = 10.0f;
+   // 12 pt track with a 3 pt inset: a 6 pt pill with an even gutter on both sides.
+   style.ScrollbarSize = tok::startup_scrollbar_size;
+   style.ScrollbarPadding = 3.0f;
+   // No ScaleAllSizes: style metrics are in points, and the point scale (ApplyUiScale above)
+   // grows them together with every other size on screen.
+}
+
 int InitApp(FrameCtx& fc, int argc, char** argv)
 {
    auto& sMainRssStartMb = fc.sMainRssStartMb;
@@ -1571,21 +1614,10 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
    // the font atlas - loading it after the atlas already exists is too late.
    CategoryColors::LoadPreference();
 
-   // Interface language: an explicit choice wins, otherwise the first OS preference that is one of
-   // our six, otherwise English. The first ApplyUiScale() below applies it before the font bake.
-   I18n::SetResourceDir(BundledResourcePath("lang"));
    // Review hook: INFINITE_UISCALE=1.5 forces the UI scale for this run only (nothing is saved).
    if (const char* us = getenv("INFINITE_UISCALE"); us != nullptr && atof(us) > 0.0)
       CategoryColors::SetUiScale((float)atof(us), false);
-   {
-      std::string lang = CategoryColors::GetLanguage();
-      if (!I18n::IsSupported(lang))
-         lang = I18n::MatchSupported(Platform::PreferredLanguages());
-      // Test hook: run any self-test under a chosen language (locale-leak checks use "de").
-      if (const char* forced = getenv("INFINITE_LANG"); forced && I18n::IsSupported(forced))
-         lang = forced;
-      I18n::RequestLanguage(lang);
-   }
+   RequestInterfaceLanguage();   // applied by the first ApplyUiScale() below, before the font bake
 
    // A proper UI typeface instead of ImGui's bitmap default, baked sharp for the display.
    //
@@ -1604,30 +1636,7 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
    ApplyUiScale(window, false);
    glfwSetWindowContentScaleCallback(window, [](GLFWwindow*, float, float) { UiScale::RequestRescale(); });
 
-   ImGuiStyle& style = ImGui::GetStyle();
-   style.FrameRounding = tok::radius_control;   // UI system sheet 2f: every control (tok::control_h)
-   style.SelectableRounding = style.FrameRounding; // was a vendored ImGui patch before 1.92
-   style.GrabRounding = tok::radius_control;
-   style.WindowRounding = tok::radius_control;
-   style.ItemSpacing = ImVec2(tok::startup_init_app_x, tok::row_gap);   // owner 2026-11-16: row gap 3 (Block 4b shot 1)
-#ifndef NDEBUG
-   // Block 4b row-pitch shots: the same panels at another row gap, without a rebuild per value.
-   if (const char* rg = getenv("INFINITE_ROW_GAP"))
-      style.ItemSpacing.y = (float)atof(rg);
-#endif
-   // UI system sheet: every frame (button, field, slider, dropdown, check row) is one control tall (tok::control_h).
-   style.FramePadding.y = (tok::control_h - UiScale::kBaseFontSize) * 0.5f;
-   // Popups/context menus and scrollbars are chrome, not node bodies - they
-   // don't share WindowRounding/FrameRounding's blast radius (node-ui-pillars
-   // P1-P9 grid math), so they can read softer without touching a single
-   // knob row. Left unset before this, which meant they inherited 0.
-   style.PopupRounding = tok::radius_container;   // containers: popover, menu, card, dialog
-   style.ScrollbarRounding = 10.0f;
-   // 12 pt track with a 3 pt inset: a 6 pt pill with an even gutter on both sides.
-   style.ScrollbarSize = tok::startup_scrollbar_size;
-   style.ScrollbarPadding = 3.0f;
-   // No ScaleAllSizes: style metrics are in points, and the point scale (ApplyUiScale above)
-   // grows them together with every other size on screen.
+   ApplyBaseStyle();
 
    ImGui_ImplGlfw_InitForOpenGL(window, true);
    // Installed after the backend so it chains rather than replacing ImGui's.
