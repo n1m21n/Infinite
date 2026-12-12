@@ -239,7 +239,7 @@ namespace BrushEngine
    {
       const char* name;
       Brush brush;
-      const char* group = nullptr;   // "Basic", "Creative", "Texture", "Eraser": the preset menu's headers
+      const char* group = nullptr;   // "Basic", "Creative", "Texture", "Eraser", ... "Glitch": the preset menu's headers, in order
    };
    const std::vector<Preset>& Presets();
 

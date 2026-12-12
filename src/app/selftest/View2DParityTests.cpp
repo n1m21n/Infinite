@@ -3,9 +3,13 @@
 // Expected numbers are PhotoCraft's Photoshop measurements (MIT/Apache-2.0), cited per check.
 #include <array>
 #include <algorithm>
+#include <cctype>
+#include <cstdint>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <string>
 #include <vector>
 #include "app/AppShared.h"
@@ -13,6 +17,7 @@
 #include "core/BrushEngine.h"
 #include "core/GLUtil.h"
 #include "gl3.h"
+#include "stb_image_write.h"
 
 namespace app
 {
@@ -744,6 +749,133 @@ namespace
          s.Check("parity: a bucket on opaque pixels keeps the neighbouring transparency", ok && read && inside == 576 && outside == 0);
       }
    }
+
+   // The fifty presets added on 2026-12-12 (BrushEngine::Presets, groups Sketch .. Glitch): every one loads, paints a
+   // stroke on a clear surface, and leaves a picture no other one leaves. The strokes are also laid out as one contact
+   // sheet, brush-presets.png in $ARTIFACTS_DIR (CI uploads it) or the temp folder, rows in the presets' order.
+   void ExtraPresets(Section& s)
+   {
+      static const char* kGroups[] = { "Sketch", "Inks and pens", "Paint", "Wet media", "Airbrush",
+                                       "Dry media", "Grunge", "Scatter", "FX", "Glitch" };
+      // One colour per group for the sheet: saturated, so hue jitter shows.
+      static const float kInk[10][3] = { { 0.18f, 0.18f, 0.2f }, { 0.08f, 0.1f, 0.3f }, { 0.75f, 0.25f, 0.12f },
+                                         { 0.1f, 0.4f, 0.7f },   { 0.85f, 0.2f, 0.5f }, { 0.25f, 0.2f, 0.18f },
+                                         { 0.45f, 0.3f, 0.15f }, { 0.9f, 0.55f, 0.1f }, { 0.1f, 0.65f, 0.8f },
+                                         { 0.4f, 0.15f, 0.8f } };
+      auto groupOf = [](const char* g) {
+         for (int k = 0; k < 10; k++)
+            if (g != nullptr && std::strcmp(g, kGroups[k]) == 0)
+               return k;
+         return -1;
+      };
+      std::vector<std::string> lower;
+      for (const BrushEngine::Preset& p : BrushEngine::Presets())
+      {
+         std::string n = p.name;
+         std::transform(n.begin(), n.end(), n.begin(), [](unsigned char c) { return (char)std::tolower(c); });
+         lower.push_back(n);
+      }
+      std::vector<std::string> sorted = lower;
+      std::sort(sorted.begin(), sorted.end());
+      s.Check("presets: no two built-in presets share a name, ignoring case",
+              std::adjacent_find(sorted.begin(), sorted.end()) == sorted.end());
+
+      const int TW = 320, TH = 110, cols = 5;
+      GLUtil::Fbo surf;
+      if (!GLUtil::EnsureFbo(surf, TW, TH, GL_RGBA8, "ParityExtraPresets"))
+      {
+         s.Check("presets: the test surface is made", false);
+         return;
+      }
+      std::vector<int> picked;
+      int perGroup[10] = {};
+      const auto& all = BrushEngine::Presets();
+      for (int i = 0; i < (int)all.size(); i++)
+         if (const int g = groupOf(all[(size_t)i].group); g >= 0)
+         {
+            picked.push_back(i);
+            perGroup[g]++;
+         }
+      bool everyGroup = true;
+      for (int k = 0; k < 10; k++)
+         everyGroup = everyGroup && perGroup[k] >= 4;
+      printf("  presets: %d extra presets in 10 groups\n", (int)picked.size());
+      s.Check("presets: fifty extra presets, at least four in each of the ten groups", picked.size() == 50 && everyGroup);
+
+      const int rows = ((int)picked.size() + cols - 1) / cols;
+      std::vector<uint8_t> sheet((size_t)TW * cols * TH * std::max(rows, 1) * 3);
+      for (size_t k = 0; k < sheet.size(); k += 3)
+      {
+         sheet[k] = 245;
+         sheet[k + 1] = 242;
+         sheet[k + 2] = 235;
+      }
+      std::vector<uint64_t> seen;
+      std::string blank, twins;
+      for (size_t n = 0; n < picked.size(); n++)
+      {
+         const BrushEngine::Preset& p = all[(size_t)picked[n]];
+         BrushEngine::Brush b = p.brush;
+         const int g = groupOf(p.group);
+         std::copy(kInk[g], kInk[g] + 3, b.color);
+         GLUtil::ClearFbo(surf);
+         BrushEngine::Stroke st;
+         int dirty[4];
+         // A wave across the tile, the pen pressing harder toward the middle.
+         auto at = [&](float u, float& x, float& y, float& pr) {
+            x = 40.0f + u * (TW - 80.0f);
+            y = TH * 0.5f + std::sin(u * 6.2832f) * TH * 0.18f;
+            pr = 0.35f + 0.65f * std::sin(u * 3.14159f);
+         };
+         float x = 0, y = 0, pr = 0;
+         at(0.0f, x, y, pr);
+         st.Begin(surf, b, x, y, pr);
+         for (int k = 1; k <= 60; k++)
+         {
+            at((float)k / 60.0f, x, y, pr);
+            st.MoveTo(x, y, pr);
+         }
+         st.Flush();
+         st.End(surf, dirty);
+         const std::vector<uint8_t> px = ReadSurface(surf);
+         int covered = 0;
+         uint64_t hash = 1469598103934665603ull;
+         for (size_t k = 0; k < px.size(); k += 4)
+         {
+            covered += px[k + 3] > 8 ? 1 : 0;
+            for (int c = 0; c < 4; c++)
+               hash = (hash ^ px[k + (size_t)c]) * 1099511628211ull;
+         }
+         if (covered < 40 && blank.empty())
+            blank = p.name;
+         if (std::find(seen.begin(), seen.end(), hash) != seen.end() && twins.empty())
+            twins = p.name;
+         seen.push_back(hash);
+         // Onto the sheet, straight alpha over the paper; the surface's rows run bottom up.
+         const int ox = (int)(n % cols) * TW, oy = (int)(n / cols) * TH, SW = TW * cols;
+         for (int yy = 0; yy < TH; yy++)
+            for (int xx = 0; xx < TW; xx++)
+            {
+               const uint8_t* q = &px[((size_t)(TH - 1 - yy) * TW + xx) * 4];
+               uint8_t* d = &sheet[((size_t)(oy + yy) * SW + ox + xx) * 3];
+               const float a = q[3] / 255.0f;
+               for (int c = 0; c < 3; c++)
+                  d[c] = (uint8_t)std::lround(d[c] * (1.0f - a) + q[c] * a);
+            }
+      }
+      GLUtil::DestroyFbo(surf);
+      printf("  presets: first blank '%s', first twin '%s'\n", blank.c_str(), twins.c_str());
+      s.Check("presets: every extra preset paints a stroke", !picked.empty() && blank.empty());
+      s.Check("presets: no two extra presets paint the same picture", !picked.empty() && twins.empty());
+      if (!picked.empty())
+      {
+         const char* dir = getenv("ARTIFACTS_DIR");
+         const std::string path = ((dir != nullptr && *dir != '\0' ? std::filesystem::path(dir) : std::filesystem::temp_directory_path()) /
+                                   "brush-presets.png").string();
+         const bool wrote = stbi_write_png(path.c_str(), TW * cols, TH * rows, 3, sheet.data(), TW * cols * 3) != 0;
+         printf("  presets: contact sheet %s %s\n", path.c_str(), wrote ? "written" : "not written");
+      }
+   }
 }
 
 int View2DPanelParityTests(Scene2DNode* doc, const char* only);   // View2DPanel.cpp
@@ -767,6 +899,8 @@ int RunView2DParitySection(Scene2DNode* doc, const char* only)
       PreserveDetails(s);
    if (s.Want("parity.cover"))
       CodeOnlyCover(s);
+   if (s.Want("parity.presets"))
+      ExtraPresets(s);
    return s.fails + View2DPanelParityTests(doc, s.only);
 }
 }
