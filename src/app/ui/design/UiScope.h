@@ -18,6 +18,7 @@
 //   { Ui::FormGrid grid; Ui::FormRow(L("Gain")); control(); }   // label column + control (in FormParts.h)
 #pragma once
 #include "imgui.h"
+#include "imgui_internal.h"
 #include "app/ui/design/Tokens.gen.h"
 #include <cstdint>
 
@@ -185,6 +186,43 @@ namespace Ui
       const float cx = ImGui::GetCursorPosX();
       ImGui::SetCursorPosX(cx > x ? cx : x);
    }
+
+   // A part placed by hand over the one before it (a card floating at the foot of a viewport). When the scope ends the
+   // cursor and the row state are as they were before it, so a SameRow after it lines up with the part it floats over,
+   // not with the float (the 3D View's Properties panel sat beside the Adjust Last card, 2026-12-12).
+   struct Floating
+   {
+      explicit Floating(const ImVec2& at)
+      {
+         const ImGuiWindowTempData& dc = ImGui::GetCurrentWindow()->DC;
+         cursor = dc.CursorPos;
+         prevLine = dc.CursorPosPrevLine;
+         currSize = dc.CurrLineSize;
+         prevSize = dc.PrevLineSize;
+         currBase = dc.CurrLineTextBaseOffset;
+         prevBase = dc.PrevLineTextBaseOffset;
+         sameLine = dc.IsSameLine;
+         setPos = dc.IsSetPos;
+         ImGui::SetCursorScreenPos(at);
+      }
+      ~Floating()
+      {
+         ImGuiWindowTempData& dc = ImGui::GetCurrentWindow()->DC;
+         dc.CursorPos = cursor;
+         dc.CursorPosPrevLine = prevLine;
+         dc.CurrLineSize = currSize;
+         dc.PrevLineSize = prevSize;
+         dc.CurrLineTextBaseOffset = currBase;
+         dc.PrevLineTextBaseOffset = prevBase;
+         dc.IsSameLine = sameLine;
+         dc.IsSetPos = setPos;
+      }
+      Floating(const Floating&) = delete;
+      Floating& operator=(const Floating&) = delete;
+      ImVec2 cursor, prevLine, currSize, prevSize;
+      float currBase = 0.0f, prevBase = 0.0f;
+      bool sameLine = false, setPos = false;
+   };
 
    // Lines under a row's label column: everything in the scope starts `by` further right (a list row's purpose and
    // status lines under its name, past the check box).
