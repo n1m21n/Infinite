@@ -1634,14 +1634,13 @@ namespace app
    }
 
 
-   // Node types worth suggesting first in the search popup when a cable was
-   // dragged out of `srcNode`'s output and dropped on empty canvas: every
-   // registered, user-spawnable type that has at least one input slot
-   // IsInputSlotCompatible would accept from this source. Only input-pin
-   // compatibility drives this (not param/colour pins, which nearly every
-   // node accepts and so wouldn't narrow anything down) - a plain image
-   // source correctly yields no geometry/camera/light/audio matches here,
-   // since those pins still show unfiltered below the suggestions. Builds a
+   // The node types the search popup lists when a cable was dragged out of
+   // `srcNode`'s output and dropped on empty canvas: every registered,
+   // user-spawnable type that has at least one input slot
+   // IsInputSlotCompatible would accept from this source. The popup shows
+   // only these (modulator cables excepted), since a drop wires input slots
+   // only - a plain image source correctly yields no
+   // geometry/camera/light/audio matches here. Builds a
    // throwaway, unregistered GraphNode per candidate type to probe its input
    // slots; this runs once per drag-to-empty-space, not per frame.
    std::vector<std::pair<std::string, std::string>> RecommendedNodeTypesForOutput(GraphNode* srcNode,
