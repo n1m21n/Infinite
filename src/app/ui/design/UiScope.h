@@ -178,6 +178,9 @@ namespace Ui
    // The next item sits right under the last one, without the style's item gap / with one more item gap.
    inline void JoinBelow() { ImGui::SetCursorPosY(ImGui::GetCursorPosY() - ImGui::GetStyle().ItemSpacing.y); }
    inline void ExtraItemGap() { ImGui::SetCursorPosY(ImGui::GetCursorPosY() + ImGui::GetStyle().ItemSpacing.y); }
+   // Half an item gap down (whole px): a list's first row then starts where its box, which reaches half the gap
+   // above it, stays inside the list.
+   inline void HalfItemGap() { ImGui::SetCursorPosY(ImGui::GetCursorPosY() + (float)(int)(ImGui::GetStyle().ItemSpacing.y * 0.5f)); }
 
    // The next item starts at window-local `x` (a right column), or right after what is before it if that reaches
    // further, so a long name pushes the column instead of running under it.
