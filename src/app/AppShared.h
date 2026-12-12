@@ -6376,6 +6376,8 @@ void SavePatchInteractive(bool forceDialog);
 // Linux: the Save dialog runs on a worker; true while it is open. PollSaveDialog (once a frame)
 // writes the patch when it answers. Always false on macOS and Windows.
 bool SaveDialogPending();
+// The window a desktop-portal dialog or picker belongs to (Linux: "x11:<id>"), noted for the next one. No-op elsewhere.
+void NoteDialogParentWindow();
 void PollSaveDialog();
 // FILE > Save with media: copies the files the patch reads next to it (MediaCollect).
 bool SavePatchWithMediaTo(const std::string& path, std::string& report);

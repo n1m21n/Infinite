@@ -217,6 +217,7 @@ namespace UiFmt
    inline Str Hex8(unsigned long long n) { return detail::Hex(n, 8, false); }
    inline Str Hex12(unsigned long long n) { return detail::Hex(n, 12, false); }
    inline Str HexU2(unsigned long long n) { return detail::Hex(n, 2, true); }
+   inline Str HexU6(unsigned long long n) { return detail::Hex(n, 6, true); }   // an RGB colour code without the #
    // The seconds field of an m:ss clock with places: "05.25" (two), "07.5" (one).
    inline Str SecField2(double s) { Str o; std::snprintf(o.c, sizeof o.c, "%05.2f", s); return o; }
    inline Str SecField1(double s) { Str o; std::snprintf(o.c, sizeof o.c, "%04.1f", s); return o; }

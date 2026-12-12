@@ -22,6 +22,8 @@ void DrawFrameTestsA(FrameCtx& fc)
 
       FrameTest_COLORTEST_2(frameId, window);
 
+      FrameTest_DROPPERTEST_2(frameId, window);
+
       FrameTest_RECTEST(frameId, window);
 
       FrameTest_RECTEARDOWNTEST(frameId, window);

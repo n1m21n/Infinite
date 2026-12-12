@@ -201,6 +201,8 @@ namespace app
 
    bool SaveDialogPending() { return gSaveDialogJob != nullptr; }
 
+   void NoteDialogParentWindow() { NoteSaveDialogParent(); }
+
    // Once a frame: a Save dialog answered on the worker is written here, on the main thread.
    void PollSaveDialog()
    {

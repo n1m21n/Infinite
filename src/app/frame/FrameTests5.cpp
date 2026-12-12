@@ -2,6 +2,7 @@
 #include "app/ui/design/UiType.h"
 #include "app/ui/design/UiLayout.h"
 #include "app/ui/design/UiInteract.h"
+#include "app/ui/design/ColourDropper.h"
 #include "app/ui/design/UiGallery.h"
 #include "app/ui/design/components/Divider.h"
 #include "app/ui/design/components/PillGroup.h"
@@ -2611,7 +2612,7 @@ void FrameTest_INPUTTEST_2(int frameId, GLFWwindow* window)
 
 void FrameTest_COLORTEST_3(int frameId, GLFWwindow* window)
 {
-   if (getenv("INFINITE_COLORTEST") != nullptr && frameId == 6)
+   if ((getenv("INFINITE_COLORTEST") != nullptr || getenv("INFINITE_DROPPERTEST") != nullptr) && frameId == 6)
       {
          auto* sh = static_cast<ShapeNode*>(gNodes[0].node.get());
          sh->fillColor[0] = 0.9f; sh->fillColor[1] = 0.35f; sh->fillColor[2] = 0.2f;
@@ -2620,6 +2621,79 @@ void FrameTest_COLORTEST_3(int frameId, GLFWwindow* window)
          gColor.label = "fill";
          gColor.justOpened = true;
       }
+}
+
+// The colour picker's eyedropper, driven as a person would (window mode: a headless run has no system sampler).
+// Input half, before ImGui::NewFrame: click the eyedropper, Esc out, click it again, then pick the white corner of
+// the picker's own SV square. The checks are in FrameTest_DROPPERTEST_2.
+void FrameTest_DROPPERTEST(int frameId, GLFWwindow* window)
+{
+   if (getenv("INFINITE_DROPPERTEST") == nullptr)
+      return;
+   ImGuiIO& tio = ImGui::GetIO();
+   tio.ConfigInputTrickleEventQueue = false;
+   tio.AddFocusEvent(true);   // headless runs are never OS-focused; ImGui drops input otherwise
+   if (frameId == 1)
+      ColourDropper::SetSystemSampler(false);
+   const ImVec4 b = ColourDropper::ButtonRect();
+   const ImVec2 button(b.x + b.z * 0.5f, b.y + b.w * 0.5f);
+   if ((frameId == 9 || frameId == 16) && b.z > 0.0f)
+      tio.AddMousePosEvent(button.x, button.y);
+   if (frameId == 10 || frameId == 17)
+      tio.AddMouseButtonEvent(0, true);
+   if (frameId == 11 || frameId == 18)
+      tio.AddMouseButtonEvent(0, false);
+   if (frameId == 13)
+      tio.AddKeyEvent(ImGuiKey_Escape, true);
+   if (frameId == 14)
+      tio.AddKeyEvent(ImGuiKey_Escape, false);
+   if (frameId == 20 && gColorPickerRect.z > 0.0f)   // just inside the SV square's top-left corner: white
+      tio.AddMousePosEvent(gColorPickerRect.x + 4.0f, gColorPickerRect.y + 4.0f);
+   if (frameId == 21)
+      tio.AddMouseButtonEvent(0, true);
+   if (frameId == 22)
+      tio.AddMouseButtonEvent(0, false);
+}
+
+// Check half, inside the frame. One verdict line at frame 24.
+void FrameTest_DROPPERTEST_2(int frameId, GLFWwindow* window)
+{
+   if (getenv("INFINITE_DROPPERTEST") == nullptr || gNodes.empty())
+      return;
+   static std::string sBad;
+   auto* sh = static_cast<ShapeNode*>(gNodes[0].node.get());
+   auto note = [](const char* why) { sBad += sBad.empty() ? why : std::string("; ") + why; };
+   const bool startColour = std::fabs(sh->fillColor[0] - 0.9f) < 0.02f && std::fabs(sh->fillColor[1] - 0.35f) < 0.02f &&
+                            std::fabs(sh->fillColor[2] - 0.2f) < 0.02f;
+   if (frameId == 12 && !ColourDropper::Active())
+      note("clicking the eyedropper did not start a pick");
+   if (frameId == 15)
+   {
+      if (ColourDropper::Active())
+         note("Esc did not cancel the pick");
+      if (gColor.target == nullptr)
+         note("Esc closed the colour popup instead of only cancelling the pick");
+      if (!startColour)
+         note("a cancelled pick changed the colour");
+   }
+   if (frameId == 19 && !ColourDropper::Active())
+      note("the second click on the eyedropper did not start a pick");
+   if ((frameId == 21 || frameId == 22) && ImGui::IsMouseDown(ImGuiMouseButton_Left))
+      note("the app saw the pick's click");
+   if (frameId == 24)
+   {
+      if (ColourDropper::Active())
+         note("the pick did not end after the click");
+      if (sh->fillColor[0] < 0.85f || sh->fillColor[1] < 0.85f || sh->fillColor[2] < 0.85f)
+         note("the picked colour is not the white corner of the SV square");
+      if (!ImGui::IsMousePosValid())
+         note("the pointer was not handed back after the pick");
+      printf("dropper picked fill=(%.2f, %.2f, %.2f)\n", sh->fillColor[0], sh->fillColor[1], sh->fillColor[2]);
+      if (sBad.empty())
+         printf("DROPPERTEST OK\n");
+      else
+         printf("DROPPERTEST FAIL: %s\n", sBad.c_str());
+   }
 }
 
 void FrameTest_AUDIOUITEST_2(int frameId, GLFWwindow* window)

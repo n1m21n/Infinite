@@ -848,6 +848,11 @@ namespace tok
    constexpr float colour_chip_dots_lg = 0.46f;
    constexpr float colour_chip_dots_sm = 0.42f;
    constexpr float colour_chip_tint_dots_limit = 0.01f;
+   constexpr float colour_dropper_rim_stroke = stroke_medium;
+   constexpr float colour_dropper_centre_stroke = stroke_rule;
+   constexpr float colour_dropper_readout_gap = gap_group;
+   constexpr float colour_dropper_cell = 9.0f;
+   constexpr float colour_dropper_swatch = 12.0f;
    constexpr float cook_overlay_pill_bg_y = 0.92f;
    constexpr float curve_editor_graph_stroke = stroke_rule;
    constexpr float curve_editor_line_stroke = stroke_emphasis;
@@ -3094,6 +3099,9 @@ namespace tok
    constexpr float vmpc_v = 100.0f;
    constexpr float vmpc_body_ratio = 4.0f;
    constexpr float vmpc_third_w_ratio = 3.0f;
+   constexpr int colour_dropper_grid = 11;
+   constexpr int colour_dropper_result_frames = 30;
+   constexpr int colour_dropper_commit_frames = 4;
    constexpr int alpha_opaque = 255;
    constexpr int app_window_restore_h = 720;
    constexpr int app_window_restore_w = 1280;
@@ -4179,6 +4187,8 @@ namespace tok
    constexpr unsigned view3d_text_shade = 0xFFFFFFu;
    constexpr unsigned view3d_toolpad_shade = 0xFFFFFFu;
    constexpr unsigned reorder_drag_item_alpha = 0x60000000u;
+   constexpr Rgba8 colour_dropper_centre_outer = fixed_black;
+   constexpr Rgba8 colour_dropper_centre_inner = fixed_white;
    constexpr Rgba8 arrange_grid_col_shade_lg = fixed_white;
    constexpr Rgba8 arrange_grid_col_shade_sm = fixed_black;
    constexpr Rgba8 arrange_outline_shade_lg = fixed_white;

@@ -3,7 +3,10 @@
 #pragma once
 #include "app/AppShared.h"
 #include "app/ui/design/UiAnim.h"
+#include "app/ui/design/ColourDropper.h"
 #include "app/ui/design/components/FieldWell.h"
+#include "app/ui/design/components/IconTile.h"
+#include "app/ui/design/components/Tip.h"
 #include <cmath>
 
 namespace ColourChip
@@ -23,12 +26,28 @@ namespace ColourChip
    }
 
    // The one colour picker every popup uses. `full` adds the hue bar and the RGB / HSV / hex readouts (the
-   // global colour popup); the compact form is the swatch-popup picker. True when edited.
+   // global colour popup); the compact form is the swatch-popup picker. Both carry the eyedropper on a row of its
+   // own above the picker: it picks a colour from anywhere on screen (ColourDropper). True when edited, by hand or
+   // by a pick.
    inline bool PickColour(float* rgb, bool full = false)
    {
+      const ImGuiID owner = ImGui::GetID("##dropper");
+      bool changed = ColourDropper::Take(owner, rgb);
+      const bool picking = ColourDropper::ActiveFor(owner);
+      if (IconTile::Draw("##dropper", IconsInfinite::Eyedropper, IconsInfinite::Eyedropper, picking))
+      {
+         if (picking)
+            ColourDropper::Cancel();
+         else
+            ColourDropper::Begin(owner);
+      }
+      ColourDropper::NoteButtonRect(ImGui::GetItemRectMin(), ImGui::GetItemRectMax());
+      if (ImGui::IsItemHovered())
+         Tip::Show("%s", app::T("Pick a colour from the screen. Esc cancels"));
       const ImGuiColorEditFlags fl = full ? (ImGuiColorEditFlags_PickerHueBar | ImGuiColorEditFlags_DisplayRGB | ImGuiColorEditFlags_DisplayHSV | ImGuiColorEditFlags_DisplayHex)
                                           : (ImGuiColorEditFlags_NoSidePreview | ImGuiColorEditFlags_NoSmallPreview);
-      return ImGui::ColorPicker3("##pick", rgb, fl);
+      changed |= ImGui::ColorPicker3("##pick", rgb, fl);
+      return changed;
    }
 
    // An inline colour field with alpha (swatch + RGBA readout + alpha bar), for colours that carry opacity, such as

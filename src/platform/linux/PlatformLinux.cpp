@@ -5,6 +5,7 @@
 #include "platform/linux/HostEnvironmentLinux.h"
 #include "platform/linux/FileDialogLinux.h"
 #include "platform/linux/PortalFileChooserLinux.h"
+#include "platform/linux/PortalColorPickerLinux.h"
 #include "tinyfiledialogs.h"
 
 #include <atomic>
@@ -815,6 +816,70 @@ namespace Platform
       const std::string res = LinuxDialog::RunOne({ LinuxDialog::Kind::Save, ora ? "Export ORA" : "Export PSD", defaultPath,
                                                     ora ? "OpenRaster (*.ora)" : "Photoshop (*.psd)", { ora ? "*.ora" : "*.psd" } });
       return res.empty() ? res : AppendExtensionIfMissing(res, dotExt.c_str());
+   }
+
+   // The colour picker's eyedropper: the desktop's own picker through the Screenshot portal, on a worker because the
+   // call blocks until the person picks. The job is shared with the worker so a quit mid-pick never waits on it.
+   namespace
+   {
+      struct ScreenPickJob
+      {
+         std::atomic<bool> done { false };
+         std::atomic<bool> cancel { false };
+         Portal::Outcome outcome = Portal::Outcome::Unavailable; // written by the worker before `done`
+         float rgb[3] = { 0.0f, 0.0f, 0.0f };                   // written by the worker before `done`
+         std::string why;                                        // written by the worker before `done`
+      };
+      std::shared_ptr<ScreenPickJob> gScreenPickJob; // main thread only
+   }
+
+   bool ScreenPickBegin()
+   {
+      if (gScreenPickJob)
+         return true;
+      if (IsHeadlessOrExitAfter())
+         return false;
+      std::string parent;
+      {
+         std::lock_guard<std::mutex> lock(DialogParentMutex());
+         parent = DialogParentHandle();
+      }
+      auto job = std::make_shared<ScreenPickJob>();
+      gScreenPickJob = job;
+      std::thread([job, parent]() {
+         job->outcome = Portal::PickColor(parent, job->cancel, job->rgb, job->why);
+         job->done.store(true);
+      }).detach();
+      return true;
+   }
+
+   ScreenPick ScreenPickPoll(float rgb[3])
+   {
+      if (!gScreenPickJob)
+         return ScreenPick::Idle;
+      if (!gScreenPickJob->done.load())
+         return ScreenPick::Picking;
+      const std::shared_ptr<ScreenPickJob> job = std::move(gScreenPickJob);
+      gScreenPickJob.reset();
+      switch (job->outcome)
+      {
+         case Portal::Outcome::Chosen:
+            std::copy(job->rgb, job->rgb + 3, rgb);
+            return ScreenPick::Picked;
+         case Portal::Outcome::Cancelled:
+            return ScreenPick::Cancelled;
+         default:
+            AppendLogLine("[INFO] Eyedropper: no screen colour portal (" + job->why + "), picking inside the window.");
+            return ScreenPick::Unavailable;
+      }
+   }
+
+   void ScreenPickCancel()
+   {
+      if (!gScreenPickJob)
+         return;
+      gScreenPickJob->cancel.store(true);
+      gScreenPickJob.reset(); // the worker holds its own reference and closes the desktop's picker
    }
 
    std::string SaveRenderDialog(const std::string& suggestedName, bool video)
