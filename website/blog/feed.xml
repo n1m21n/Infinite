@@ -8,6 +8,66 @@
   <lastBuildDate>Sat, 12 Dec 2026 09:00:00 +0000</lastBuildDate>
   <atom:link href="https://infinitedevices.org/blog/feed.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>Parallel resonator banks and formant filters with TPT SVFs in C++</title>
+    <link>https://infinitedevices.org/blog/parallel-resonator-banks-and-formant-filters-dsp.html</link>
+    <guid isPermaLink="true">https://infinitedevices.org/blog/parallel-resonator-banks-and-formant-filters-dsp.html</guid>
+    <pubDate>Sat, 12 Dec 2026 09:00:00 +0000</pubDate>
+    <dc:creator>Naman Soni</dc:creator>
+    <category>product</category>
+    <description>How Infinite&#x27;s Resonator Bank and Formant Filter nodes use parallel TPT state-variable filters, white-noise gain staging, and seqlock parameter snapshots in C++.</description>
+    <content:encoded><![CDATA[<p><img src="https://infinitedevices.org/assets/blog_parallel-resonator-banks-and-formant-filters-dsp.png" alt="Signal-flow diagram of Infinite&#x27;s Resonator Bank and Formant Filter kernels showing parallel TPT SVF bandpass poles, white-noise gain staging, and seqlock ramping" /></p>
+<p>A single bandpass filter isolates one narrow slice of a spectrum. Wire several bandpass filters in parallel and sum their outputs, and the circuit turns into a resonant body: a struck wooden bar, a metallic plate, a chordal drone, or a human vocal tract. In <a href="https://infinitedevices.org/">Infinite</a>, two real-time audio effect nodes share this parallel resonator bank architecture: <strong>Resonator Bank</strong> (<code>ResonatorBankKernel</code>) and <strong>Formant Filter</strong> (<code>FormantFilterKernel</code>).</p>
+<p>Both kernels are built from the same zero-delay-feedback Topology-Preserving Transform state-variable filter (<code>DspMath::TptSvf</code>), yet they solve different musical problems. <strong>Resonator Bank</strong> runs up to 16 stereo-panned bandpass poles with selectable tuning structures, frequency-dependent damping, and lock-free seqlock parameter updates. <strong>Formant Filter</strong> runs three parallel poles per channel tuned to adult vowel formant tables (<code>F1</code>, <code>F2</code>, <code>F3</code>) with continuous <code>A-E-I-O-U</code> interpolation.</p>
+<figure><img src="https://infinitedevices.org/assets/blog_parallel-resonator-banks-and-formant-filters-dsp.png" alt="Signal-flow diagram of Infinite&#x27;s Resonator Bank and Formant Filter kernels showing parallel TPT SVF bandpass poles, white-noise gain staging, and seqlock ramping" width="1200" height="675" loading="lazy" decoding="async"><figcaption>Signal-flow diagram of Infinite&#x27;s Resonator Bank and Formant Filter kernels showing parallel TPT SVF bandpass poles, white-noise gain staging, and seqlock ramping</figcaption></figure>
+<h2 id="why-tpt-state-variable-filters-suit-parallel-banks">Why TPT state-variable filters suit parallel banks</h2>
+<p>Traditional direct-form biquads can become unstable or produce zipper artefacts when their centre frequency or <code>Q</code> is modulated rapidly. A Topology-Preserving Transform state-variable filter (<code>TptSvf</code>), derived from Vadim Zavalishin's trapezoidal integration framework (covered alongside our ladder and diode topologies in <a href="https://infinitedevices.org/blog/zero-delay-feedback-ladder-ms20-diode-filters-dsp.html">zero-delay-feedback filters</a>), keeps its integrator states decoupled from coefficient updates:</p>
+<pre><code class="language-cpp">INFINITE_NO_FMA
+const float a1 = 1.0f / (1.0f + g * (g + k));
+const float a2 = g * a1;
+const float band = a1 * s1 + a2 * (in - s2);
+const float low = s2 + g * band;
+const float high = in - low - k * band;
+
+s1 = 2.0f * band - s1;
+s2 = 2.0f * low - s2;</code></pre>
+<p>Here $g = \tan(\pi f / f_s)$ is the pre-warped cutoff coefficient and $k = 1 / Q$ is the damping factor. Because <code>s1</code> and <code>s2</code> store physical integrator energy rather than delayed input/output samples, sweeping <code>g</code> or <code>k</code> per sample does not inject spurious energy bursts.</p>
+<h2 id="the-gain-staging-trap-in-bandpass-resonator-banks">The gain-staging trap in bandpass resonator banks</h2>
+<p>In <code>DspMath::TptSvf</code>, the raw <code>band</code> output is not unity-gain at resonance. Its peak magnitude at the centre frequency $f$ equals $Q$, whereas <code>k * band</code> is unity-peak.</p>
+<p>If you sum <code>band</code> outputs across a bank without correcting for $Q$ and $f$, two things go wrong immediately:</p>
+<ol><li><strong>Broadband signals explode with high <code>Q</code></strong>. The white-noise power gain of a second-order bandpass resonator whose peak gain is $Q$ scales proportionally to $\pi f Q / f_s$. Adding an ad-hoc <code>Q * 0.3</code> makeup term on top pushes peak gain to $0.3 Q^2$ (+30 dB at <code>Q = 10</code>, +49 dB at <code>Q = 30</code>).</li><li><strong>Upper partials overpower the root</strong>. In a resonator bank where $Q_i \propto f_i \cdot \text{decay}_i$, high-frequency poles end up hundreds of times louder than the fundamental, and if stereo <code>spread</code> pans higher poles toward one side, a mono input leans hard right.</li></ol>
+<p>Both Infinite kernels solve this using the white-noise power law referenced to a <code>48000 Hz</code> nominal sample rate, so a real signal with fixed spectral density outputs the same level whether the audio device runs at <code>44.1 kHz</code>, <code>48 kHz</code>, or <code>96 kHz</code>.</p>
+<h3 id="formant-filter-klatt-parallel-vowel-bank">Formant Filter: Klatt parallel vowel bank</h3>
+<p><code>FormantFilterKernel</code> implements Klatt's parallel three-resonator vocal-tract branch. A lookup table stores Peterson and Barney (1952)-style average adult <code>[F1, F2, F3]</code> frequencies in hertz for five vowels (<code>A</code>, <code>E</code>, <code>I</code>, <code>O</code>, <code>U</code>):</p>
+<pre><code class="language-cpp">static const Formants kTable[5] = {
+   { 730.0f, 1090.0f, 2440.0f }, // A
+   { 530.0f, 1840.0f, 2480.0f }, // E
+   { 270.0f, 2290.0f, 3010.0f }, // I
+   { 570.0f,  840.0f, 2410.0f }, // O
+   { 300.0f,  870.0f, 2240.0f }, // U
+};</code></pre>
+<p>Sweeping <code>vowel</code> across <code>[0.0, 4.0]</code> linearly interpolates all three formant frequencies between adjacent vowels, allowing a single <strong>LFO</strong> or envelope to morph smoothly through vowel space. Instead of summing the three bands equally (which sounds thin and buzzy), the kernel weights them perceptually as <code>b1 * 1.0f + b2 * 0.7f + b3 * 0.5f</code> and applies <code>makeup = 2.9f / std::sqrt(q)</code>. That <code>2.9f</code> constant comes from $\sqrt{48000 / (\pi \cdot 1790)}$, where <code>1790 Hz</code> is the mean weighted bandwidth sum across the five vowels. Narrowing <code>q</code> (from <code>2.0</code> to <code>30.0</code>) sharpens the vowel peaks without turning the node up.</p>
+<h2 id="resonator-bank-16-stereo-poles-and-rt60-damping">Resonator Bank: 16 stereo poles and RT60 damping</h2>
+<p><code>ResonatorBankKernel</code> expands the same SVF core to up to 16 parallel poles (<code>poles</code> in <code>[1, 16]</code>) driven by a mono sum of the stereo input. Four <code>structure</code> modes place the pole frequencies $f_i$ relative to <code>rootFreq</code> (<code>20 Hz</code> to <code>2000 Hz</code>):</p>
+<ul><li><strong>Harmonic (<code>0</code>)</strong>: integer series $f_i = f_0 (i + 1)$.</li><li><strong>Odd (<code>1</code>)</strong>: hollow, clarinet-like odd series $f_i = f_0 (2i + 1)$.</li><li><strong>Chord (<code>2</code>)</strong>: stacked major-ninth intervals <code>[0, 7, 12, 16, 19, 24]</code> semitones across octaves.</li><li><strong>Metallic (<code>3</code>)</strong>: stiff-bar dispersion $f_i = f_0 (i + 1)\sqrt{1 + 0.001(i + 1)^2}$.</li></ul>
+<p>A deterministic xorshift32 PRNG pre-computes <code>mScatterOffsets[16]</code> during <code>PrepareToPlay</code>, nudging each pole by up to $\pm 5\%$ via <code>scatter</code> without touching the random state on the audio thread. Equal-power panning distributes the poles across the stereo field according to <code>spread</code>.</p>
+<h3 id="frequency-dependent-decay-and-per-pole-normalisation">Frequency-dependent decay and per-pole normalisation</h3>
+<p>Real struck bars and strings lose high-frequency partials faster than the fundamental. Infinite models this with <code>damp</code> (<code>0.0</code> to <code>1.0</code>), scaling each pole's decay time by its frequency ratio to the root:</p>
+<pre><code class="language-cpp">const float freqRatio = std::min(rootFreq / f_i, 1.0f);
+const float decay_i = std::clamp(decay * powf(freqRatio, damp), 0.05f, decay);
+const float q_i = std::clamp(0.4547f * f_i * decay_i, 0.5f, 500.0f);
+const float norm_i = sqrtf(48000.0f / ((float)M_PI * f_i * q_i));</code></pre>
+<p>The factor <code>0.4547f</code> converts a 60 dB decay time (<code>decay_i</code>, in seconds) into the equivalent second-order resonator quality factor $Q_i \approx \pi f_i \cdot \text{RT60} / \ln(1000)$. Each pole is normalised by <code>norm_i</code>, and the summed stereo output is scaled by $1 / \sqrt{N}$ because uncorrelated per-pole energies add in quadrature.</p>
+<p>At the end of the signal chain, <code>analog</code> switches between <code>DspMath::SoftCeiling</code> (bit-identical below the <code>0.8</code> knee, catching runaway resonant peaks on sustained tones) and <code>AnalogDsp::AsymTanh</code> (an asymmetric Padé <code>tanh</code> with a <code>0.15</code> bias that adds even harmonics when driven hard).</p>
+<h2 id="lock-free-seqlock-updates-and-per-sample-ramping">Lock-free seqlock updates and per-sample ramping</h2>
+<p>Computing 16 <code>tanf</code>, <code>powf</code>, and <code>sqrtf</code> calls per sample on the audio thread would waste CPU cycles. Instead, <code>ResonatorBankKernel::PushParams</code> computes the target <code>PoleData</code> array (<code>g</code>, <code>k</code>, <code>panL</code>, <code>panR</code>) on the control side and publishes it through a lock-free seqlock (<code>mSeq</code>) alongside a bitmask <code>mResetMask</code> for newly enabled poles:</p>
+<ol><li>If <code>poles</code> increases from <code>8</code> to <code>12</code>, bits <code>8..11</code> are set in <code>mResetMask</code>.</li><li>On the audio thread, <code>ProcessBlock</code> reads <code>mSeq</code> with acquire semantics; if an odd sequence number indicates a concurrent write, it falls back to <code>mLastSnapshot</code> without blocking or allocating.</li><li>Newly activated poles reset their SVF integrators (<code>mSvf[p].Reset()</code>) and snap directly to their target coefficients so stale energy never pops into the mix, while active poles linearly ramp <code>g</code>, <code>k</code>, <code>panL</code>, <code>panR</code>, and <code>gainScale</code> across the block.</li></ol>
+<p>This mirrors the lock-free discipline used across Infinite's <a href="https://infinitedevices.org/blog/lock-free-audio-graph-pdc-and-parameter-mailboxes.html">audio graph and parameter mailboxes</a>, keeping both <code>Resonator Bank</code> and <code>Formant Filter</code> strictly zero-latency (<code>LatencySamples() == 0</code>) and real-time safe.</p>
+<h2 id="try-it-in-infinite">Try it in Infinite</h2>
+<p>You can hear both topologies in action by patching <strong>Noise</strong> or <strong>Drum Sequencer</strong> into <strong>Resonator Bank</strong> (try <code>structure</code> set to Metallic or Chord with <code>damp</code> around <code>0.5</code>), or routing a sawtooth from <strong>Analog</strong> through <strong>Formant Filter</strong> with an <strong>LFO</strong> sweeping <code>vowel</code>. <a href="https://infinitedevices.org/download.html">Download Infinite</a> or explore ready-made patches in the <a href="https://infinitedevices.org/library.html">patch library</a>.</p>
+<hr />
+<p><em>Originally published at <a href="https://infinitedevices.org/blog/parallel-resonator-banks-and-formant-filters-dsp.html">https://infinitedevices.org/blog/parallel-resonator-banks-and-formant-filters-dsp.html</a>. Infinite is a free, open-source DAW for visuals, music and code: <a href="https://infinitedevices.org">infinitedevices.org</a>.</em></p>]]></content:encoded>
+  </item>
+  <item>
     <title>Remove your webcam background for audio-reactive visuals</title>
     <link>https://infinitedevices.org/blog/remove-webcam-background-for-audio-reactive-visuals.html</link>
     <guid isPermaLink="true">https://infinitedevices.org/blog/remove-webcam-background-for-audio-reactive-visuals.html</guid>

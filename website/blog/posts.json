@@ -1,5 +1,14 @@
 [
  {
+  "slug": "parallel-resonator-banks-and-formant-filters-dsp",
+  "title": "Parallel resonator banks and formant filters with TPT SVFs in C++",
+  "description": "How Infinite's Resonator Bank and Formant Filter nodes use parallel TPT state-variable filters, white-noise gain staging, and seqlock parameter snapshots in C++.",
+  "date": "2026-12-12",
+  "updated": "2026-12-12",
+  "category": "product",
+  "url": "https://infinitedevices.org/blog/parallel-resonator-banks-and-formant-filters-dsp.html"
+ },
+ {
   "slug": "remove-webcam-background-for-audio-reactive-visuals",
   "title": "Remove your webcam background for audio-reactive visuals",
   "description": "Remove webcam background clutter with no green screen in Infinite using Video In, Remove Background, Noise, Trails, Audio Analyze, and Layer Stack.",
