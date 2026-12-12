@@ -20,6 +20,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Install Pillow (gen_seo imports the manual builder)
+        run: python3 -m pip install pillow
       - name: Rebuild blog, sitemap and llms.txt
         run: |
           python3 tools/seo/build_blog.py
