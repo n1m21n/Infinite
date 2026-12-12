@@ -548,6 +548,9 @@ namespace app
       // happens later, after the menu bar) - set/restore it explicitly
       // rather than relying on caller state, since the startup call and the
       // menu-bar call have different current-editor state at the time.
+      // The Linux file browser process (FilePickerProcess.cpp) themes ImGui alone and has no canvas.
+      if (gEditor == nullptr)
+         return;
       ed::EditorContext* prevEditor = ed::GetCurrentEditor();
       ed::SetCurrentEditor(gEditor);
       ed::Style& edStyle = ed::GetStyle();

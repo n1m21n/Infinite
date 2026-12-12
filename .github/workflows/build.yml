@@ -141,6 +141,10 @@ jobs:
         run: |
           g++ -std=c++17 -I src tests/platform/single_instance_test.cpp -o "$RUNNER_TEMP/si_test"
           "$RUNNER_TEMP/si_test"
+      - name: Linux file browser rules (tests/platform)
+        run: |
+          g++ -std=c++17 -Wall -Werror -I src tests/platform/file_picker_model_test.cpp src/app/FilePickerModel.cpp -o "$RUNNER_TEMP/fp_test"
+          "$RUNNER_TEMP/fp_test"
 
   macos:
     name: macOS (arm64)
@@ -676,6 +680,13 @@ jobs:
         timeout-minutes: 45
         run: |
           xvfb-run -a scripts/headless_smoke.sh build-linux/Infinite
+
+      # Infinite's own file browser, the last picker on Linux desktops with no portal and no zenity / kdialog.
+      - name: Linux file browser smoke (Xvfb)
+        if: ${{ !cancelled() && matrix.compiler == 'clang' }}
+        timeout-minutes: 5
+        run: |
+          xvfb-run -a -s "-screen 0 1280x720x24" scripts/file_picker_smoke.sh build-linux/Infinite
 
       # AI-engine benchmark (docs/plans/ai-engine, C3), fully headless: edit calls run through the app itself
       # (Infinite --edit), never the Python stand-in. Reference answers must all pass; the stored Haiku answers

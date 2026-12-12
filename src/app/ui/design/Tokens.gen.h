@@ -1090,6 +1090,7 @@ namespace tok
    constexpr float field_well_swatch_row_im_vec4_alpha = opacity_90;
    constexpr float field_well_swatch_row_stroke = stroke_medium;
    constexpr float field_well_grab_min = 1.0f;
+   constexpr float file_picker_places_w = 176.0f;
    constexpr float filter_bar_dir_button_stroke = stroke_medium;
    constexpr float filter_bar_cross_gap = gap_item;
    constexpr float filter_bar_dir_button_im_vec4_scale = 0.3f;
