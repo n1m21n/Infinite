@@ -1766,10 +1766,11 @@ void Scene2DNode::PlatformTypeRaster(const Layer& l, const std::vector<TextRun>&
                tb.w = fw;
                tb.h = fh;
             }
-            else if (typeK <= 0.0f)
+            else if (typeK <= 0.0f && boxW <= 0.0f)
             {
                // Set a few percent larger than k times the base (FreeType snaps the small base's heights to the pixel
-               // grid): draw it once more just small enough to fit, so it still maps pixel for pixel.
+               // grid): draw it once more just small enough to fit, so it still maps pixel for pixel. Point type only:
+               // area type set smaller would break its lines in other places, so it keeps the squeeze.
                const float fit = std::min((float)fw / (float)tb.w, (float)fh / (float)tb.h) * 0.99f;
                PlatformTypeRaster(l, runs, styled, runMax, tb, k, base, tk * fit);
                return;
