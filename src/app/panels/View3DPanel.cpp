@@ -10593,6 +10593,8 @@ bool View3DAuditState(int tab)
    Scene3DNode* scene = FindScene();
    if (scene == nullptr)
       return false;
+   if (sEdit.on)
+      ToggleEdit(scene);   // a layout-gate overlay state before this one left Edit Mode on
    const Kind want = tab == 3 || tab == kMaterialTab ? Kind::Geometry : tab == 4 ? Kind::Light : Kind::Missing;
    sSel.clear();
    if (want != Kind::Missing)
@@ -10608,6 +10610,40 @@ bool View3DAuditState(int tab)
    sSideOpen = true;
    sShading = Shading::Solid;
    return want == Kind::Missing || !sSel.empty();
+}
+
+// Layout gate (tools/ui-audit/layout_gate.py): the 3D View with an overlay up, on the Scene tab. 0: Object Mode just
+// after a move of the first object (the Adjust Last card shows); 1: the same move, then Edit Mode on that object (its
+// Points / Edges / Faces bar shows, and a card left over from the move would sit on it).
+bool View3DAuditOverlay(int k)
+{
+   Scene3DNode* scene = FindScene();
+   if (scene == nullptr)
+      return false;
+   if (sEdit.on)
+      ToggleEdit(scene);
+   sSel.clear();
+   for (Item& it : scene->Items())
+      if (scene->ItemKind(it) == Kind::Geometry)
+      {
+         sSel = { it.id };
+         break;
+      }
+   sTab = kSceneTab;
+   sSideOpen = true;
+   sShading = Shading::Solid;
+   if (sSel.empty())
+      return false;
+   BeginOp('g', scene, ImVec2(0, 0));
+   if (sOp.mode == 0)
+      return false;
+   sOp.fixed = true;
+   sOp.fMove[0] = 0.5f;
+   ApplyOp(scene, ImVec2(0, 0));
+   ConfirmOp(scene);
+   if (k == 1)
+      ToggleEdit(scene);
+   return true;
 }
 
 // Journeys (internal/plans/ui-system/journey-tests.md): "3d cube" adds a one-segment Cube node to a fresh scene and selects it;

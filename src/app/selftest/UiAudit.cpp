@@ -33,6 +33,7 @@
 namespace app
 {
    bool View3DAuditState(int tab);
+   bool View3DAuditOverlay(int k);
    extern std::string gShotNowPath;
    extern int gShotNowRect[4];
    int View2DAuditStateCount();
@@ -61,6 +62,8 @@ namespace
       bool disabled = false;
       bool overlapOk = false;  // SetNextItemAllowOverlap: built to sit over or under another item
       bool scrollsX = false;   // its window scrolls sideways: a part past the edge is reached by scrolling, not cut
+      bool scrollsY = false;   // its window, or one it sits in, scrolls up and down: a cut row is reached by scrolling
+      bool layered = false;    // in a popup, menu, tooltip or modal: built to float over the rest
       bool checkable = false;  // ImGui's own checkbox/radio (the label sits inside the item's rect)
       bool inputable = false;  // takes typed text (drags and sliders after a double-click, input fields)
       float labelW = 0;        // visible label text
@@ -124,6 +127,16 @@ void ImGuiTestEngineHook_ItemAdd(ImGuiContext* ctx, ImGuiID id, const ImRect& bb
    r.bb = bb;
    r.clip = ctx->CurrentWindow->ClipRect;
    r.scrollsX = ctx->CurrentWindow->ScrollMax.x > 0.0f;
+   for (ImGuiWindow* w = ctx->CurrentWindow; w != nullptr; w = w->ParentWindow)
+   {
+      const bool userScrolls = (w->Flags & ImGuiWindowFlags_NoScrollWithMouse) == 0 || (w->Flags & ImGuiWindowFlags_NoScrollbar) == 0;
+      if (w->ScrollMax.y > 0.0f && userScrolls)
+         r.scrollsY = true;
+      if ((w->Flags & (ImGuiWindowFlags_Popup | ImGuiWindowFlags_Tooltip | ImGuiWindowFlags_ChildMenu | ImGuiWindowFlags_Modal)) != 0)
+         r.layered = true;
+      if ((w->Flags & ImGuiWindowFlags_ChildWindow) == 0)
+         break;
+   }
    r.window = BaseName(ctx->CurrentWindow->Name);
    r.disabled = (item->ItemFlags & ImGuiItemFlags_Disabled) != 0;
    r.overlapOk = (item->ItemFlags & ImGuiItemFlags_AllowOverlap) != 0;
@@ -297,6 +310,10 @@ namespace
    // again under every surface's name.
    std::set<std::string> sChrome;
    bool sChromeOn = false;
+   // Layout gate (INFINITE_CRAWL_LAYOUT, tools/ui-audit/layout_gate.py): two more layout checks, on every surface. A
+   // control cut top or bottom by a window that cannot scroll to it, and a control covered by a control of another
+   // window (a card or panel drawn over a bar). Off in the full audit and crawl so their stored baselines hold.
+   bool sLayoutGate = false;
    void Add(const char* check, const std::string& state, const Rec& r, const char* fmt, ...)
    {
       if (sChromeOn && sChrome.count(r.window + "|" + r.label) != 0)
@@ -574,6 +591,9 @@ namespace
          if (!r.scrollsX && (r.bb.Min.x < r.clip.Min.x - 0.5f || r.bb.Max.x > r.clip.Max.x + 0.5f))
             Add("clipped", state, r, "%.0f px of %.0f cut", std::max(0.0f, r.clip.Min.x - r.bb.Min.x) +
                 std::max(0.0f, r.bb.Max.x - r.clip.Max.x), r.bb.GetWidth());
+         else if (sLayoutGate && !r.scrollsY && (r.bb.Min.y < r.clip.Min.y - 0.5f || r.bb.Max.y > r.clip.Max.y + 0.5f))
+            Add("clipped", state, r, "%.0f px of %.0f tall cut", std::max(0.0f, r.clip.Min.y - r.bb.Min.y) +
+                std::max(0.0f, r.bb.Max.y - r.clip.Max.y), r.bb.GetHeight());
          // A splitter grip is long and thin by design: hit along its length, so only its short side is small.
          const bool grip = std::max(r.bb.GetWidth(), r.bb.GetHeight()) >= 100.0f && std::min(r.bb.GetWidth(), r.bb.GetHeight()) >= 6.0f;
          if (!r.disabled && !grip && (r.bb.GetWidth() < 12.0f || r.bb.GetHeight() < 12.0f))
@@ -662,6 +682,29 @@ namespace
                    !items[i]->overlapOk && !items[j]->overlapOk)
                   Add("overlap", state, *items[j], "with %s, %.0f x %.0f", items[i]->label.c_str(), ox, oy);
             }
+      // Layout gate: across windows. A popup, menu, tooltip or modal floats over the rest by design; a control that
+      // holds the other whole is a backdrop (the 3D viewport under its overlay cards), as within one window.
+      if (sLayoutGate)
+      {
+         std::vector<const Rec*> all;
+         for (auto& [w, items] : byWindow)
+            for (const Rec* r : items)
+               if (!r->layered && !r->overlapOk)
+                  all.push_back(r);
+         for (size_t i = 0; i < all.size(); i++)
+            for (size_t j = i + 1; j < all.size(); j++)
+            {
+               if (all[i]->window == all[j]->window)
+                  continue;
+               ImRect a = all[i]->bb, b = all[j]->bb;
+               a.ClipWithFull(all[i]->clip);
+               b.ClipWithFull(all[j]->clip);
+               const float ox = std::min(a.Max.x, b.Max.x) - std::max(a.Min.x, b.Min.x);
+               const float oy = std::min(a.Max.y, b.Max.y) - std::max(a.Min.y, b.Min.y);
+               if (ox > 2.0f && oy > 2.0f && !a.Contains(b) && !b.Contains(a))
+                  Add("overlap", state, *all[j], "with %s in %s, %.0f x %.0f", all[i]->label.c_str(), ShortWin(all[i]->window).c_str(), ox, oy);
+            }
+      }
       WindowRules(state, byWindow);
    }
 
@@ -941,6 +984,33 @@ namespace
       ImGui::PopStyleColor();
       ImGui::SetCursorPosX(ImGui::GetWindowWidth() - 30);
       ImGui::Button("Cut off", ImVec2(80, 0));
+      ImGui::End();
+   }
+
+   // The layout gate's canary: one of each fault its checks look for, so a run that finds none of them is not looking.
+   // Over A / Over B overlap in one window; Cross (another window) sits on Same; Cut off runs past the right edge;
+   // Cut below runs past the bottom of a window that cannot scroll to it.
+   void DrawLayoutCanary()
+   {
+      const ImGuiWindowFlags fixed = ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse;
+      ImGui::SetNextWindowPos(ImVec2(60, 120));
+      ImGui::SetNextWindowSize(ImVec2(220, 160));
+      ImGui::Begin("UI audit canary", nullptr, fixed);
+      ImGui::Button("Same##canary");
+      const ImVec2 same = ImGui::GetItemRectMin();
+      const ImVec2 p = ImGui::GetCursorPos();
+      ImGui::Button("Over A", ImVec2(70, 20));
+      ImGui::SetCursorPos(ImVec2(p.x + 30, p.y + 6));
+      ImGui::Button("Over B", ImVec2(70, 20));
+      ImGui::SetCursorPosX(ImGui::GetWindowWidth() - 30);
+      ImGui::Button("Cut off", ImVec2(80, 0));
+      ImGui::SetCursorPosY(ImGui::GetWindowHeight() - 10);
+      ImGui::Button("Cut below", ImVec2(80, 30));
+      ImGui::End();
+      ImGui::SetNextWindowPos(ImVec2(same.x + 15, same.y + 6));
+      ImGui::Begin("UI audit canary 2", nullptr, fixed | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoBackground |
+                   ImGuiWindowFlags_AlwaysAutoResize);
+      ImGui::Button("Cross##canary", ImVec2(40, 20));
       ImGui::End();
    }
 
@@ -2504,12 +2574,15 @@ void FrameTest_JOURNEYS(int frameId, GLFWwindow* window)
 //   INFINITE_CRAWL_PATCH=<inf>   the patch the panels open over
 //   INFINITE_CRAWL_WALK=N INFINITE_CRAWL_SEED=S [INFINITE_CRAWL_UPTO=K]   N random actions instead; a replay
 //                                stops at step K with a shot
+//   INFINITE_CRAWL_LAYOUT=1      layout gate (tools/ui-audit/layout_gate.py): no pokes, dark only, the layout checks
+//                                at each window size in INFINITE_CRAWL_SIZES (default 1600x1000,1280x800,1024x700),
+//                                plus the 3D View with its overlays up; node bodies at the first size only
 namespace
 {
    struct Surface
    {
       std::string name;       // "panel-Mixer", "v3d-Scene", "v2d-12", "node-Blur"
-      int kind = 0;           // 0 panel, 1 3D View tab, 2 2D View state, 3 node
+      int kind = 0;           // 0 panel, 1 3D View tab (100+: an overlay state), 2 2D View state, 3 node, 5 the layout canary
       bool* flag = nullptr;
       int index = 0;
       std::string cat, type;
@@ -2676,6 +2749,9 @@ void FrameTest_CRAWL(int frameId, GLFWwindow* window)
    static int wait = 0, theme = 0, round = 0, page = 0, lastQueued = 0;
    static bool done = false;
    static std::string patch;
+   static const bool layout = getenv("INFINITE_CRAWL_LAYOUT") != nullptr;
+   static std::vector<std::pair<int, int>> sizes;   // layout gate: window sizes, one pass each
+   static size_t sizeAt = 0;
    if (done || frameId < 3)
       return;
    const auto t0 = std::chrono::steady_clock::now();
@@ -2734,12 +2810,18 @@ void FrameTest_CRAWL(int frameId, GLFWwindow* window)
          return false;
       };
       std::vector<Surface> all;
+      if (layout)
+         all.push_back({ "canary", 5 });
       for (auto& [n, f] : CrawlPanels())
          all.push_back({ std::string("panel-") + n, 0, f });
       static const int kTabs[] = { 6, 0, 1, 2, 3, 4, 7, 5 };
       static const char* kTabNames[] = { "Scene", "Render", "Output", "World", "Object", "Light", "Material", "Viewport" };
       for (int i = 0; i < 8; i++)
          all.push_back({ std::string("v3d-") + kTabNames[i], 1, nullptr, kTabs[i] });
+      // The 3D View with an overlay up: the Adjust Last card after a move, then Edit Mode's bar after one.
+      static const char* kOverlayNames[] = { "v3d-AdjustLast", "v3d-EditMode" };
+      for (int i = 0; i < 2; i++)
+         all.push_back({ kOverlayNames[i], 1, nullptr, 100 + i });
       for (int i = 0; i < app::View2DAuditStateCount(); i++)
       {
          char b[16];
@@ -2766,6 +2848,21 @@ void FrameTest_CRAWL(int frameId, GLFWwindow* window)
          walkSeed = (unsigned)strtoul(w, nullptr, 10);
       if (const char* w = getenv("INFINITE_CRAWL_UPTO"))
          walkUpto = atoi(w);
+      if (layout)
+      {
+         sLayoutGate = true;
+         const char* sz = getenv("INFINITE_CRAWL_SIZES");
+         std::stringstream ss(sz != nullptr ? sz : "1600x1000,1280x800,1024x700");
+         for (std::string w; std::getline(ss, w, ',');)
+         {
+            int sw = 0, sh = 0;
+            if (sscanf(w.c_str(), "%dx%d", &sw, &sh) == 2 && sw > 0 && sh > 0)
+               sizes.emplace_back(sw, sh);
+         }
+         if (sizes.empty())
+            sizes.emplace_back(1600, 1000);
+         glfwSetWindowSize(window, sizes[0].first, sizes[0].second);
+      }
       printf("CRAWL %zu surfaces, walk %d seed %u -> %s\n", sSurf.size(), walkN, walkSeed, out);
       CrawlCloseAll();
       wait = 40;
@@ -2777,6 +2874,8 @@ void FrameTest_CRAWL(int frameId, GLFWwindow* window)
    const std::string surfName = si < sSurf.size() ? sSurf[si].name : std::string("walk");
    static const char* kPh[] = { "init", "home", "open", "settle", "scan", "poking", "page", "esc", "esc", "esc", "close", "walk", "finish" };
    FrameChecks(ph == Ph::Walk ? "walk" : surfName, sPoking ? sPoke.label.c_str() : kPh[(int)ph]);
+   if (layout && si < sSurf.size() && sSurf[si].kind == 5 && (ph == Ph::Settle || ph == Ph::Scan || ph == Ph::Page))
+      DrawLayoutCanary();
 
    if (ph == Ph::Poking || ph == Ph::Scan)
    {
@@ -2811,7 +2910,9 @@ void FrameTest_CRAWL(int frameId, GLFWwindow* window)
       return;
    }
 
-   const std::string tn = ThemeName(theme);
+   std::string tn = ThemeName(theme);
+   if (layout && sizeAt < sizes.size())
+      tn += " " + std::to_string(sizes[sizeAt].first) + "x" + std::to_string(sizes[sizeAt].second);
    switch (ph)
    {
    case Ph::Home:
@@ -2871,7 +2972,12 @@ void FrameTest_CRAWL(int frameId, GLFWwindow* window)
       const Surface& s = sSurf[si];
       for (const Notices::Notice& n : Notices::Active())
          Notices::DismissId(n.id);
-      if (s.kind == 1)
+      if (s.kind == 1 && s.index >= 100)
+      {
+         if (!View3DAuditOverlay(s.index - 100))
+            Progress("  " + s.name + ": no geometry to move");
+      }
+      else if (s.kind == 1)
          View3DAuditState(s.index);
       else if (s.kind == 2)
          app::View2DAuditState(s.index);
@@ -2897,15 +3003,25 @@ void FrameTest_CRAWL(int frameId, GLFWwindow* window)
       if (round > 0)
          state += " r" + std::to_string(round + 1);
       const std::string node = s.kind == 3 ? s.type : std::string();
+      const size_t had = sFindings.size();
       Snapshot(state, node);
-      if (round == 0)
+      // Layout gate: a picture of the window for each state that showed a new overlap or cut, for the report.
+      if (layout && s.kind != 5 && sShots < 60)
+         for (size_t i = had; i < sFindings.size(); i++)
+            if (sFindings[i].check == "overlap" || sFindings[i].check == "clipped")
+            {
+               ShotWhole(FileSafe(state));
+               sShots++;
+               break;
+            }
+      if (round == 0 && !layout)
       {
          sLayoutAll = true;   // symmetry: centring, one row height and centre line, even gaps, label and field edges
          V2DLayout(state);
          sLayoutAll = false;
       }
       lastQueued = 0;
-      if (theme == 0)
+      if (theme == 0 && !layout)
       {
          auto scope = [&](const Rec& r) { return s.kind == 3 || sChrome.count(r.window + "|" + r.label) == 0; };
          lastQueued = RegisterAndPoke(state, scope, node);
@@ -2921,7 +3037,7 @@ void FrameTest_CRAWL(int frameId, GLFWwindow* window)
       ImGuiWindow* best = nullptr;
       if (s.kind == 1)
          best = PropsScroller();
-      else if (s.kind != 3)
+      else if (s.kind != 3 && s.kind != 5)
       {
          std::set<std::string> wins;
          for (const Rec& r : sLast)
@@ -2941,7 +3057,7 @@ void FrameTest_CRAWL(int frameId, GLFWwindow* window)
          ph = Ph::Scan;
          return;
       }
-      ph = theme == 0 ? Ph::EscDown : Ph::Close;
+      ph = theme == 0 && !layout ? Ph::EscDown : Ph::Close;
       sMouse = ImVec2(-10000.0f, -10000.0f);
       return;
    }
@@ -2985,7 +3101,24 @@ void FrameTest_CRAWL(int frameId, GLFWwindow* window)
          wait = 2;
          return;
       }
-      if (theme == 0 && getenv("INFINITE_CRAWL_DARK_ONLY") == nullptr)
+      if (layout && sizeAt + 1 < sizes.size())
+      {
+         // The next window size: chrome is checked again at it (Home), node bodies do not change with it.
+         sizeAt++;
+         glfwSetWindowSize(window, sizes[sizeAt].first, sizes[sizeAt].second);
+         std::vector<Surface> keep;
+         for (Surface& x : sSurf)
+            if (x.kind != 3 && x.kind != 5)
+               keep.push_back(x);
+         sSurf.swap(keep);
+         sChrome.clear();
+         if (!patch.empty())
+            LoadPatchFrom(patch);
+         ph = Ph::Home;
+         wait = 30;
+         return;
+      }
+      if (theme == 0 && !layout && getenv("INFINITE_CRAWL_DARK_ONLY") == nullptr)
       {
          theme = 1;
          SetTheme(1);
