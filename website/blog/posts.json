@@ -281,7 +281,7 @@
  {
   "slug": "aliasing-free-virtual-analog-dsp-blep-zdf-oversampling",
   "title": "Aliasing-free virtual analog DSP: BLEP, 4x oversampling, and ZDF",
-  "description": "How Infinite's Analog synth combines 24-tap BLEP/BLAMP oscillators, 4x half-band oversampling, ADAA drive, and 4-lane SIMD ZDF filters below -80 dB aliasing.",
+  "description": "How Infinite Analog synth combines 24-tap BLEP/BLAMP oscillators, 4x oversampling, ADAA drive, and SIMD ZDF filters below -80 dB aliasing.",
   "date": "2026-11-24",
   "updated": "2026-11-24",
   "category": "product",
@@ -326,7 +326,7 @@
  {
   "slug": "digital-waveguide-wind-and-piano-physical-modelling",
   "title": "Digital waveguide physical modelling for wind and piano",
-  "description": "How Infinite's Wind and Piano nodes model clarinet reeds, brass lips, Chaigne felt hammers, dispersion allpasses, and a 224-mode soundboard in real-time C++ DSP.",
+  "description": "How Infinite Wind and Piano nodes model clarinet reeds, brass lips, felt hammers, dispersion allpasses, and a 224-mode soundboard in C++ DSP.",
   "date": "2026-11-22",
   "updated": "2026-11-22",
   "category": "product",
@@ -344,7 +344,7 @@
  {
   "slug": "3d-view-blender-keymap-scene-composition-in-infinite",
   "title": "Blender keymap 3D scene composition in Infinite's 3D View",
-  "description": "Use the Blender keymap 3D scene composition workflow in Infinite's 3D View with 6 light types, Principled BSDF materials, HDRI worlds, and Metal path tracing.",
+  "description": "Use the Blender keymap 3D scene composition workflow in Infinite 3D View with 6 light types, Principled BSDF materials, HDRI, and path tracing.",
   "date": "2026-11-17",
   "updated": "2026-11-17",
   "category": "product",
@@ -371,7 +371,7 @@
  {
   "slug": "binaural-hrtf-spatial-audio-mixer-dsp",
   "title": "Binaural HRTF spatial audio and head tracking in real-time DSP",
-  "description": "How Infinite's Spatial Mixer renders 12 3D audio objects on the audio thread with MIT KEMAR HRTF convolution, Woodworth ITD, head tracking, and BS.1770-4 metering.",
+  "description": "How Infinite Spatial Mixer renders 12 3D audio objects on the audio thread with KEMAR HRTF convolution, Woodworth ITD, and BS.1770-4 metering.",
   "date": "2026-11-16",
   "updated": "2026-11-16",
   "category": "product",
@@ -425,7 +425,7 @@
  {
   "slug": "delaunay-triangulation-and-voronoi-geometry-in-real-time",
   "title": "Delaunay triangulation and Voronoi geometry in real time",
-  "description": "How real-time Delaunay triangulation and dual Voronoi cells work in creative coding: empty circumcircles, Bowyer-Watson, polygon insetting, and audio-reactive 3D.",
+  "description": "How real-time Delaunay triangulation and dual Voronoi cells work in creative coding: empty circumcircles, Bowyer-Watson, and audio-reactive 3D.",
   "date": "2026-11-10",
   "updated": "2026-11-10",
   "category": "creative",
@@ -461,7 +461,7 @@
  {
   "slug": "drum-and-bass-reese-bass-sound-design",
   "title": "Drum and bass Reese bass sound design in modular synthesisers",
-  "description": "Master drum and bass Reese bass sound design in modular synthesisers: detuned saw phase movement, multi-band filter splits, distortion, and audio-reactive visuals.",
+  "description": "Master drum and bass Reese bass sound design in modular synthesisers: detuned saw phase movement, multi-band splits, distortion, and live visuals.",
   "date": "2026-11-07",
   "updated": "2026-11-07",
   "category": "creative",
@@ -533,7 +533,7 @@
  {
   "slug": "node-based-daw-modular-audio-routing",
   "title": "Node-Based DAW: Free Modular Audio & Visual Patching | Infinite",
-  "description": "Patch synths, VST3 plugins, generative MIDI sequencers, and live GLSL visuals on one infinite node canvas. Free native desktop app for macOS, Windows & Linux.",
+  "description": "Patch synths, VST3 plugins, generative MIDI sequencers, and live GLSL visuals on one infinite node canvas. Free native app for macOS, Windows, Linux.",
   "date": "2026-10-25",
   "updated": "2026-10-25",
   "category": "creative",
@@ -541,7 +541,7 @@
  },
  {
   "slug": "every-note-node-in-infinite-generative-sequencing-guide",
-  "title": "Every note node in Infinite: generative arpeggiators and algorithmic sequencing",
+  "title": "Every note node in Infinite: generative MIDI nodes and sequencing",
   "description": "Explore all 24 note nodes in Infinite: algorithmic arpeggiators, scale quantizers, Markov chains, chord generators, humanizers, and generative note logic.",
   "date": "2026-10-24",
   "updated": "2026-10-24",
@@ -551,7 +551,7 @@
  {
   "slug": "every-synthesizer-node-in-infinite-sound-design-guide",
   "title": "Every synthesizer node in Infinite: the complete sound design guide",
-  "description": "The complete guide to all 20 synthesizer nodes in Infinite: subtractive, wavetable, FM, physical modeling, granular, spectral resynthesis, and DSP kernels.",
+  "description": "The complete guide to all 20 Infinite synth nodes: subtractive, wavetable, FM, physical modelling, granular, spectral resynthesis, and DSP kernels.",
   "date": "2026-10-24",
   "updated": "2026-10-24",
   "category": "creative",
@@ -641,7 +641,7 @@
  {
   "slug": "ai-agent-mcp-audio-visual-engine-guide",
   "title": "AI agent MCP guide for audio and visual synthesis",
-  "description": "Connect AI coding agents to Infinite via MCP and Python SDK for headless audio synthesis, 3D meshes, and video rendering.",
+  "description": "Connect AI coding agents to Infinite via Model Context Protocol audio tools (MCP) and Python SDK for headless synthesis, 3D meshes, and video rendering.",
   "date": "2026-10-19",
   "updated": "2026-10-19",
   "category": "product",
@@ -677,7 +677,7 @@
  {
   "slug": "hardware-midi-and-controller-mapping-in-infinite",
   "title": "Hardware MIDI and controller mapping in Infinite",
-  "description": "Connect hardware synthesizers, MIDI controllers, and DMX lighting to Infinite with low latency routing and parameter modulation.",
+  "description": "Use Infinite as a MIDI controller DAW: connect hardware synthesizers, MIDI controllers, and DMX lighting with low-latency routing and parameter modulation.",
   "date": "2026-10-19",
   "updated": "2026-10-19",
   "category": "product",
@@ -695,7 +695,7 @@
  {
   "slug": "per-sample-dsp-audio-kernels-in-field-language",
   "title": "Writing 48kHz audio DSP kernels in Field language",
-  "description": "Breakdown of Infinite register machine for Field Synth and Effect nodes, compiling per-sample audio DSP kernels at 48kHz.",
+  "description": "Write audio DSP C++ kernels in Infinite Field language: breakdown of the register machine for Field Synth and Effect nodes at 48kHz.",
   "date": "2026-10-19",
   "updated": "2026-10-19",
   "category": "product",
@@ -713,7 +713,7 @@
  {
   "slug": "shadertoy-to-infinite-audio-reactive-glsl",
   "title": "Make Shadertoy GLSL Shaders Audio-Reactive (Free Desktop App)",
-  "description": "Paste any Shadertoy GLSL fragment shader, drive uniforms with real-time FFT audio bands and MIDI, and export 4K video with no boilerplate or coding setup.",
+  "description": "Make Shadertoy audio reactive: paste any GLSL fragment shader, drive uniforms with real-time FFT audio bands and MIDI, and export 4K video with no boilerplate.",
   "date": "2026-10-19",
   "updated": "2026-10-19",
   "category": "creative",

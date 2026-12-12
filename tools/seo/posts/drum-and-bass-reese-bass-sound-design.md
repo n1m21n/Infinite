@@ -1,7 +1,7 @@
 ---
 title: Drum and bass Reese bass sound design in modular synthesisers
 seo_title: Reese bass sound design: modular drum and bass guide
-description: Master drum and bass Reese bass sound design in modular synthesisers: detuned saw phase movement, multi-band filter splits, distortion, and audio-reactive visuals.
+description: Master drum and bass Reese bass sound design in modular synthesisers: detuned saw phase movement, multi-band splits, distortion, and live visuals.
 date: 2026-11-07
 category: creative
 tags: [drum and bass, sound design, reese bass, modular synth, dsp]

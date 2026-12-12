@@ -1,10 +1,10 @@
 ---
 title: Every synthesizer node in Infinite: the complete sound design guide
 seo_title: Every Synthesizer in Infinite: 20 Audio Nodes Explained
-description: The complete guide to all 20 synthesizer nodes in Infinite: subtractive, wavetable, FM, physical modeling, granular, spectral resynthesis, and DSP kernels.
+description: The complete guide to all 20 Infinite synth nodes: subtractive, wavetable, FM, physical modelling, granular, spectral resynthesis, and DSP kernels.
 date: 2026-10-24
 category: creative
-tags: [synthesizers, sound design, modular synth, dsp, wavetable, physical modeling]
+tags: [synthesizers, sound design, modular synth, dsp, wavetable]
 image: assets/blog_every-synthesizer-node-in-infinite-sound-design-guide.png
 image_alt: modular synthesizer nodes and sound design instruments in Infinite DAW
 keywords: infinite synth nodes, wavetable synthesizer, modular dsp synthesizer, physical modeling synth, granular synthesis daw
@@ -464,4 +464,4 @@ Because Infinite shares a single execution graph across audio, 2D compositing, a
 
 You can drive a Wavetable position from a particle system's average kinetic energy, strike a Metallic resonator whenever a 3D bouncing sphere collides with a floor plane, or scan a generative reaction-diffusion texture through Wave Terrain at 48kHz.
 
-Drop any synthesizer onto the canvas, wire it up, and explore sound design unconstrained by plugin windows.
+Drop any synthesizer onto the canvas, wire it up, and explore sound design unconstrained by plugin windows. Download [Infinite](https://infinitedevices.org/), browse pre-built patches in the [Patch Library](https://infinitedevices.org/library.html), or grab stems and presets from [Samples](https://infinitedevices.org/samples/).

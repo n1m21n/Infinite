@@ -1,6 +1,6 @@
 ---
 title: Hardware MIDI and controller mapping in Infinite
-description: Connect hardware synthesizers, MIDI controllers, and DMX lighting to Infinite with low latency routing and parameter modulation.
+description: Use Infinite as a MIDI controller DAW: connect hardware synthesizers, MIDI controllers, and DMX lighting with low-latency routing and parameter modulation.
 date: 2026-10-19
 category: product
 tags: [hardware, midi, controller mapping, live performance, dsp]
@@ -49,4 +49,4 @@ infinite does not stop at audio and visuals; it also outputs dmx lighting frames
 - map the kick drum audio transient from **audio analyze** to dmx channel 1 (strobe intensity).
 - map the root note pitch from **midi in** to dmx rgb fixtures across your stage.
 
-with infinite, your entire live performance (audio synthesis, visual projection, hardware sequencing and lighting) runs inside a single memory space, running rock solid at 60 fps without dropping a single audio buffer.
+with infinite, your entire live performance (audio synthesis, visual projection, hardware sequencing and lighting) runs inside a single memory space, running rock solid at 60 fps without dropping a single audio buffer. download [infinite](https://infinitedevices.org/) or browse hardware-ready patches in the [patch library](https://infinitedevices.org/library.html).

@@ -1,7 +1,7 @@
 ---
 title: Blender keymap 3D scene composition in Infinite's 3D View
 seo_title: Blender keymap 3D scene composition | Infinite
-description: Use the Blender keymap 3D scene composition workflow in Infinite's 3D View with 6 light types, Principled BSDF materials, HDRI worlds, and Metal path tracing.
+description: Use the Blender keymap 3D scene composition workflow in Infinite 3D View with 6 light types, Principled BSDF materials, HDRI, and path tracing.
 date: 2026-11-17
 category: product
 tags: [3d view, blender keymap, scene composition, pbr, path tracing]

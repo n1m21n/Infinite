@@ -1,7 +1,7 @@
 ---
 title: Delaunay triangulation and Voronoi geometry in real time
 seo_title: Delaunay Triangulation & Voronoi in Real Time | Infinite
-description: How real-time Delaunay triangulation and dual Voronoi cells work in creative coding: empty circumcircles, Bowyer-Watson, polygon insetting, and audio-reactive 3D.
+description: How real-time Delaunay triangulation and dual Voronoi cells work in creative coding: empty circumcircles, Bowyer-Watson, and audio-reactive 3D.
 date: 2026-11-10
 category: creative
 tags: [delaunay triangulation, voronoi cells, generative 3d, creative coding, computational geometry]

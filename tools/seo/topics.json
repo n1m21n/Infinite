@@ -25,7 +25,11 @@
     {"q": "drum and bass reese bass sound design", "track": "B", "persona": "sound_design", "match": ["reese", "bass", "sound design"]},
     {"q": "modular synth sub bass patch", "track": "B", "persona": "sound_design", "match": ["sub bass", "synth", "modular"]},
     {"q": "delaunay triangulation real time 3d", "track": "B", "persona": "creative_coding", "match": ["delaunay", "triangulation", "voronoi"]},
-    {"q": "modal synthesis metallic percussion", "track": "B", "persona": "sound_design", "match": ["modal", "synthesis", "metallic", "percussion"]}
+    {"q": "modal synthesis metallic percussion", "track": "B", "persona": "sound_design", "match": ["modal", "synthesis", "metallic", "percussion"]},
+    {"q": "vst3 visual modulation audio reactive", "track": "A", "persona": "electronic_musicians", "match": ["vst3", "visual", "modulation"]},
+    {"q": "free modular daw windows mac linux", "track": "A", "persona": "electronic_musicians", "match": ["modular", "daw", "free"]},
+    {"q": "wave terrain synthesis sound design", "track": "B", "persona": "sound_design", "match": ["wave terrain", "synthesis"]},
+    {"q": "audio reactive glsl shadertoy export", "track": "A", "persona": "creative_coding", "match": ["shadertoy", "glsl", "audio reactive"]}
   ]
 }
 

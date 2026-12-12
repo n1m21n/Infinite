@@ -90,15 +90,15 @@ unlike 2d flat oscilloscope lines, the audio ribbon is a true procedural polygon
 
 ---
 
-## 6. audio color ramp: sound-driven color palettes
+## 6. audio color ramp: sound-driven colour palettes
 
-the **audio color ramp** node analyses live frequency spectrums and dynamically drives gradient color ramps used across 2d visuals, 3d materials, and shader backgrounds.
+the **audio color ramp** node analyses live frequency spectrums and dynamically drives gradient colour ramps used across 2d visuals, 3d materials, and shader backgrounds.
 
 ![audio color ramp node: modulating colour stops and gradients from live audio](../assets/nodes/audio-color-ramp.webp)
 
 ### operating modes
 - **intensity mode**: low frequencies cause deep colour glow while high-frequency percussion triggers bright highlights.
-- **expansion mode**: frequency band energies dynamically expand and contract the spatial boundaries of each color stop.
+- **expansion mode**: frequency band energies dynamically expand and contract the spatial boundaries of each colour stop.
 - **spectrum mode**: maps the continuous real-time fft spectrum directly onto the custom palette.
 
 ---

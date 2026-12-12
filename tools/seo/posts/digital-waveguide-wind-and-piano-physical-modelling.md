@@ -1,7 +1,7 @@
 ---
 title: Digital waveguide physical modelling for wind and piano
 seo_title: Digital Waveguide Wind and Piano DSP | Infinite
-description: How Infinite's Wind and Piano nodes model clarinet reeds, brass lips, Chaigne felt hammers, dispersion allpasses, and a 224-mode soundboard in real-time C++ DSP.
+description: How Infinite Wind and Piano nodes model clarinet reeds, brass lips, felt hammers, dispersion allpasses, and a 224-mode soundboard in C++ DSP.
 date: 2026-11-22
 category: product
 tags: [physical modelling, digital waveguide, audio dsp, wind synthesis, piano synthesis]

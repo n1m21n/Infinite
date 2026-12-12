@@ -1235,7 +1235,7 @@ else
     <pubDate>Tue, 24 Nov 2026 09:00:00 +0000</pubDate>
     <dc:creator>Naman Soni</dc:creator>
     <category>product</category>
-    <description>How Infinite&#x27;s Analog synth combines 24-tap BLEP/BLAMP oscillators, 4x half-band oversampling, ADAA drive, and 4-lane SIMD ZDF filters below -80 dB aliasing.</description>
+    <description>How Infinite Analog synth combines 24-tap BLEP/BLAMP oscillators, 4x oversampling, ADAA drive, and SIMD ZDF filters below -80 dB aliasing.</description>
     <content:encoded><![CDATA[<p><img src="https://infinitedevices.org/assets/blog_aliasing-free-virtual-analog-dsp-blep-zdf-oversampling.png" alt="Technical DSP pipeline diagram of Infinite&#x27;s Analog synth showing 24-tap narrow-band BLEP/BLAMP oscillators, ADAA tanh drive, 4x half-band oversampling, and 4-lane SIMD ZDF filter" /></p>
 <p>Open-source audio engines and header-only C++20 synthesis libraries are drawing renewed focus to virtual analog DSP. Projects such as <code>DSPark</code> and modular DAW proposals like <code>suhina-daw</code> highlight a recurring engineering trade-off: building oscillators, saturators, and resonant filters from clean mathematical blocks is straightforward at low frequencies, yet high MIDI notes and driven filters expose harsh non-harmonic foldover that ruins mix clarity.</p>
 <p>In <a href="https://infinitedevices.org/">Infinite</a>, the <strong>Analog</strong> node (<code>AnalogNode</code> backed by <code>AnalogSynthCore</code>) solves that chain end to end on the audio thread. Rather than relying on a single anti-aliasing trick, it pairs narrow-band 24-tap windowed-sinc BLEP/BLAMP oscillators (<code>BlepOsc</code>), a <code>4x</code> linear-phase half-band oversampler (<code>Oversampler</code>), antiderivative-antialiased (<code>FastTanhAdaa</code>) pre-filter drive, and 4-lane SIMD zero-delay feedback (ZDF) filters (<code>FilterModels</code>), keeping non-harmonic aliasing below <code>-80 dB</code> across <code>C4</code>, <code>C7</code>, and <code>C8</code> saw waves.</p>
@@ -1409,7 +1409,7 @@ infinite.synthesize_audio("impact_sfx.inf", out_wav="impact_01.wav", duration=2.
     <pubDate>Sun, 22 Nov 2026 09:00:00 +0000</pubDate>
     <dc:creator>Naman Soni</dc:creator>
     <category>product</category>
-    <description>How Infinite&#x27;s Wind and Piano nodes model clarinet reeds, brass lips, Chaigne felt hammers, dispersion allpasses, and a 224-mode soundboard in real-time C++ DSP.</description>
+    <description>How Infinite Wind and Piano nodes model clarinet reeds, brass lips, felt hammers, dispersion allpasses, and a 224-mode soundboard in C++ DSP.</description>
     <content:encoded><![CDATA[<p><img src="https://infinitedevices.org/assets/blog_digital-waveguide-wind-and-piano-physical-modelling.png" alt="Technical DSP diagram of Infinite&#x27;s Wind and Piano physical modelling nodes showing reed, jet, and lip bore waveguides alongside felt hammer, dispersion allpass, and 224-mode soundboard stages" /></p>
 <p>Physical modelling synthesis is having a visible moment across open-source audio engineering. Recent repositories such as <code>pmlib</code> for Python and SuperCollider and <code>mesh2audio</code> for striking 3D meshes as resonant bodies sit alongside a wave of browser-based WebAudio and WebAssembly synthesisers. Yet acoustic wind bores and struck piano strings remain awkward to implement cleanly in general-purpose block graphs, because their core equations depend on tight, single-sample feedback loops whose phase delay and stability cannot be split across arbitrary buffer boundaries without breaking pitch or blowing up.</p>
 <p>In <a href="https://infinitedevices.org/">Infinite</a>, two dedicated note-driven source nodes, <strong>Wind</strong> (<code>WindNode</code>) and <strong>Piano</strong> (<code>PianoNode</code>), run those single-sample waveguide loops natively on the audio thread alongside the <a href="https://infinitedevices.org/blog/physical-modelling-string-synthesis-in-real-time.html">String</a> and <a href="https://infinitedevices.org/blog/modal-synthesis-and-physical-modelling-of-metallic-percussion.html">Metallic</a> physical models. Instead of sampling a recording or stacking static oscillators, each voice solves a closed acoustic loop per sample while keeping parameter updates lock-free through a main-to-audio mailbox.</p>
@@ -1478,7 +1478,7 @@ infinite.synthesize_audio("impact_sfx.inf", out_wav="impact_01.wav", duration=2.
     <pubDate>Tue, 17 Nov 2026 09:00:00 +0000</pubDate>
     <dc:creator>Naman Soni</dc:creator>
     <category>product</category>
-    <description>Use the Blender keymap 3D scene composition workflow in Infinite&#x27;s 3D View with 6 light types, Principled BSDF materials, HDRI worlds, and Metal path tracing.</description>
+    <description>Use the Blender keymap 3D scene composition workflow in Infinite 3D View with 6 light types, Principled BSDF materials, HDRI, and path tracing.</description>
     <content:encoded><![CDATA[<p><img src="https://infinitedevices.org/assets/blog_3d-view-blender-keymap-scene-composition-in-infinite.png" alt="Infinite 3D View workspace showing a 3D scene with ring meshes, particle sparks, lights, camera, the Scene outliner tab on the right, and a node graph below" /></p>
 <p>Setting up a real-time 3D scene inside an audio-visual graph often means learning an unfamiliar viewport control scheme just to move a camera or place a rim light. In <a href="https://infinitedevices.org/">Infinite</a>, <strong>3D View</strong> (<code>Shift+3</code>, backed by <code>Scene3DNode</code>) brings a familiar <strong>Blender keymap 3D scene composition</strong> workflow straight into the modular node workspace, so artists who already know Blender shortcuts can lay out meshes, lights, cameras, and materials without switching applications.</p>
 <p>Instead of isolating 3D layout behind an offline export step, <code>3D View</code> sits directly alongside the patch canvas and modulation curves. Any node parameter in the scene can stay wired to LFOs, audio analysers, or procedural generators in the <a href="https://infinitedevices.org/library.html">Infinite node library</a> while you compose shots interactively in the viewport.</p>
@@ -1588,7 +1588,7 @@ out = x / (1 + abs(x))</code></pre>
     <pubDate>Mon, 16 Nov 2026 09:00:00 +0000</pubDate>
     <dc:creator>Naman Soni</dc:creator>
     <category>product</category>
-    <description>How Infinite&#x27;s Spatial Mixer renders 12 3D audio objects on the audio thread with MIT KEMAR HRTF convolution, Woodworth ITD, head tracking, and BS.1770-4 metering.</description>
+    <description>How Infinite Spatial Mixer renders 12 3D audio objects on the audio thread with KEMAR HRTF convolution, Woodworth ITD, and BS.1770-4 metering.</description>
     <content:encoded><![CDATA[<p><img src="https://infinitedevices.org/assets/blog_binaural-hrtf-spatial-audio-mixer-dsp.png" alt="Technical diagram of Infinite Spatial Mixer showing 12 3D audio objects routed through MIT KEMAR HRTF convolution or Woodworth ITD parametric model, Schroeder room, and BS.1770-4 metering" /></p>
 <p>Spatial audio tools usually force a trade-off between offline film-post suites and fixed browser nodes such as WebAudio's <code>PannerNode</code>. Recent open-source audio projects on Linux and in DAW plugins, from PipeWire spatial effects chains to cross-platform CLAP and VST3 instruments, show growing interest in object-based mixing that runs cleanly inside a normal modular patch without proprietary hardware or external render servers.</p>
 <p>In <a href="https://infinitedevices.org/">Infinite</a>, the <strong>Spatial Mixer</strong> node (<code>SpatialMixerNode</code> in the Utility palette) mixes up to 12 mono or stereo audio objects in 3D space on a lock-free audio thread. Each object carries azimuth, elevation, distance, stereo width, and a head-lock toggle, and can be rendered through either a measured MIT KEMAR HRTF dataset or a parametric spherical-head model before hitting a shared Schroeder room, bass-mono crossover, lookahead true-peak limiter, and ITU-R BS.1770-4 loudness meter.</p>
@@ -1913,7 +1913,7 @@ p(t) = 0                                       for t &gt; T_c</code></pre>
     <pubDate>Tue, 10 Nov 2026 09:00:00 +0000</pubDate>
     <dc:creator>Naman Soni</dc:creator>
     <category>creative</category>
-    <description>How real-time Delaunay triangulation and dual Voronoi cells work in creative coding: empty circumcircles, Bowyer-Watson, polygon insetting, and audio-reactive 3D.</description>
+    <description>How real-time Delaunay triangulation and dual Voronoi cells work in creative coding: empty circumcircles, Bowyer-Watson, and audio-reactive 3D.</description>
     <content:encoded><![CDATA[<p><img src="https://infinitedevices.org/assets/blog_delaunay-triangulation-and-voronoi-geometry-in-real-time.png" alt="Technical architecture diagram of real-time Delaunay triangulation and Voronoi cells showing circumcircle test, Bowyer-Watson cavity insertion, cell insetting, and 3D audio-reactive mesh lifting" /></p>
 <p>In computational geometry and procedural graphics, <strong>delaunay triangulation real time</strong> algorithms provide a method to generate clean, dynamic 3D meshes directly from shifting point clouds. While static meshes rely on pre-baked vertex index buffers that remain rigid during performance, dynamic triangulation reconstructs the topological connectivity between vertices on every frame. When combined with its mathematical dual, the Voronoi diagram, artists can transform particle clouds, audio waveforms, and spatial simulations into fluid geometric surfaces, faceted crystalline shells, and organic cellular tessellations.</p>
 <p>In real-time audiovisual environments like <a href="https://infinitedevices.org/">Infinite</a>, dynamic triangulation links sound synthesis with procedural 3D form. Because audio signals can displace spatial coordinates at frame rates, recalculating Delaunay triangles and Voronoi cells on the fly allows the topology of a mesh to split, merge, and reform in direct response to acoustic energy.</p>
@@ -2458,7 +2458,7 @@ cable out_screen 0 color_grade 0</code></pre>
     <pubDate>Sat, 07 Nov 2026 09:00:00 +0000</pubDate>
     <dc:creator>Naman Soni</dc:creator>
     <category>creative</category>
-    <description>Master drum and bass Reese bass sound design in modular synthesisers: detuned saw phase movement, multi-band filter splits, distortion, and audio-reactive visuals.</description>
+    <description>Master drum and bass Reese bass sound design in modular synthesisers: detuned saw phase movement, multi-band splits, distortion, and live visuals.</description>
     <content:encoded><![CDATA[<p><img src="https://infinitedevices.org/assets/blog_drum-and-bass-reese-bass-sound-design.png" alt="Technical diagram of modular drum and bass Reese bass sound design featuring band splitting, detuned oscillators, distortion, and audio-reactive visuals" /></p>
 <p>Few sounds define underground electronic music as completely as the Reese bass. Originating on the Casio CZ-1 synthesiser under Kevin Saunderson's Reese moniker in 1988, the patch became the sonic cornerstone of jungle, drum and bass, techstep, and neurofunk. Producers from Renegade Soundwave to Ed Rush, Optical, Dillinja, and Noisia transformed what began as a simple pair of detuned oscillators into an evolving, multi-band instrument of pressure and texture.</p>
 <p>Achieving authentic drum and bass Reese bass sound design requires understanding the acoustic physics of phase cancellation, harmonic saturation, and multi-band routing. In conventional digital audio workstations, setting up this architecture requires dozens of plugin windows, complex auxiliary buses, and clunky phase-alignment utilities.</p>
@@ -3301,7 +3301,7 @@ col = mix(base_col, pulse_col, tunnel * ridges + core * energy);</code></pre>
     <pubDate>Sun, 25 Oct 2026 09:00:00 +0000</pubDate>
     <dc:creator>Naman Soni</dc:creator>
     <category>creative</category>
-    <description>Patch synths, VST3 plugins, generative MIDI sequencers, and live GLSL visuals on one infinite node canvas. Free native desktop app for macOS, Windows &amp; Linux.</description>
+    <description>Patch synths, VST3 plugins, generative MIDI sequencers, and live GLSL visuals on one infinite node canvas. Free native app for macOS, Windows, Linux.</description>
     <content:encoded><![CDATA[<p><img src="https://infinitedevices.org/assets/blog_node-based-daw-modular-audio-routing.png" alt="Technical diagram of node-based DAW routing connecting sequencers, synthesisers, modulators, and visuals on one canvas" /></p>
 <figure><img src="https://infinitedevices.org/assets/blog_node-based-daw-modular-audio-routing.png" alt="Technical diagram of node-based DAW routing connecting sequencers, synthesisers, modulators, and visuals on one canvas" width="1200" height="675" loading="lazy" decoding="async"><figcaption>Technical diagram of node-based DAW routing connecting sequencers, synthesisers, modulators, and visuals on one canvas</figcaption></figure>
 <p>Conventional digital audio workstations structure musical composition around a rigid metaphor: horizontal timeline tracks flowing into vertical mixer channel strips. This architecture has powered music production for decades, yet it imposes artificial boundaries when working with complex generative systems, non-linear modulation, or multi-sensory performances. Routing a synthesiser output into an effects send, tapping intermediate filter states, or modulating an external parameter requires creating auxiliary buses, sidechain configurations, and hidden routing matrices.</p>
@@ -3362,7 +3362,7 @@ col = mix(base_col, pulse_col, tunnel * ridges + core * energy);</code></pre>
 <p><em>Originally published at <a href="https://infinitedevices.org/blog/node-based-daw-modular-audio-routing.html">https://infinitedevices.org/blog/node-based-daw-modular-audio-routing.html</a>. Infinite is a free, open-source DAW for visuals, music and code: <a href="https://infinitedevices.org">infinitedevices.org</a>.</em></p>]]></content:encoded>
   </item>
   <item>
-    <title>Every note node in Infinite: generative arpeggiators and algorithmic sequencing</title>
+    <title>Every note node in Infinite: generative MIDI nodes and sequencing</title>
     <link>https://infinitedevices.org/blog/every-note-node-in-infinite-generative-sequencing-guide.html</link>
     <guid isPermaLink="true">https://infinitedevices.org/blog/every-note-node-in-infinite-generative-sequencing-guide.html</guid>
     <pubDate>Sat, 24 Oct 2026 09:00:00 +0000</pubDate>
@@ -3613,8 +3613,8 @@ emit_note(note_out, 90, 120) // pitch, velocity, duration_ms</code></pre>
 <hr>
 <h2 id="modular-note-architecture">Modular note architecture</h2>
 <p>Because Infinite unifies note processing, audio synthesis, and visual rendering onto a single real-time execution graph, these note nodes can drive both sound and visual form simultaneously.</p>
-<p>An Arpeggiator can trigger a synth lead while stepping through colors in an Audio Color Ramp, and the physical collisions of a Bouncing Balls node can displace 3D geometry meshes at the exact microsecond an acoustic chime rings out.</p>
-<p>Drop any note node onto the canvas, cable it into an instrument, and build generative musical systems unconstrained by linear timelines.</p>
+<p>An Arpeggiator can trigger a synth lead while stepping through colours in an Audio Color Ramp, and the physical collisions of a Bouncing Balls node can displace 3D geometry meshes at the exact microsecond an acoustic chime rings out.</p>
+<p>Drop any note node onto the canvas, cable it into an instrument, and build generative musical systems unconstrained by linear timelines. Try <a href="https://infinitedevices.org/">Infinite</a>, explore ready-made patches in the <a href="https://infinitedevices.org/library.html">Patch Library</a>, or pair these sequencers with the <a href="https://infinitedevices.org/blog/every-synthesizer-node-in-infinite-sound-design-guide.html">synthesizer node guide</a>.</p>
 <hr />
 <p><em>Originally published at <a href="https://infinitedevices.org/blog/every-note-node-in-infinite-generative-sequencing-guide.html">https://infinitedevices.org/blog/every-note-node-in-infinite-generative-sequencing-guide.html</a>. Infinite is a free, open-source DAW for visuals, music and code: <a href="https://infinitedevices.org">infinitedevices.org</a>.</em></p>]]></content:encoded>
   </item>
@@ -3625,7 +3625,7 @@ emit_note(note_out, 90, 120) // pitch, velocity, duration_ms</code></pre>
     <pubDate>Sat, 24 Oct 2026 09:00:00 +0000</pubDate>
     <dc:creator>Naman Soni</dc:creator>
     <category>creative</category>
-    <description>The complete guide to all 20 synthesizer nodes in Infinite: subtractive, wavetable, FM, physical modeling, granular, spectral resynthesis, and DSP kernels.</description>
+    <description>The complete guide to all 20 Infinite synth nodes: subtractive, wavetable, FM, physical modelling, granular, spectral resynthesis, and DSP kernels.</description>
     <content:encoded><![CDATA[<p><img src="https://infinitedevices.org/assets/blog_every-synthesizer-node-in-infinite-sound-design-guide.png" alt="modular synthesizer nodes and sound design instruments in Infinite DAW" /></p>
 <p>Most digital audio workstations isolate sound generation inside third-party plugins. You purchase an instrument, load a floating window, navigate vendor-specific preset systems, and route stereo audio into a rigid mixer channel.</p>
 <p>Infinite approaches synthesis from a different foundation. Every synthesizer lives directly on the open canvas as a modular node. Notes, audio streams, modulation voltages, and visual textures share the same graph and memory space. A single LFO can sweep a wavetable position while warping a 3D geometry mesh, and a reaction-diffusion simulation can directly generate polyphonic audio timbre.</p>
@@ -3831,7 +3831,7 @@ out = tanh(raw * 1.5) * gate</code></pre>
 <h2 id="synthesis-on-a-unified-graph">Synthesis on a unified graph</h2>
 <p>Because Infinite shares a single execution graph across audio, 2D compositing, and 3D geometry, these twenty synthesizers are not confined to traditional DAW audio tracks.</p>
 <p>You can drive a Wavetable position from a particle system's average kinetic energy, strike a Metallic resonator whenever a 3D bouncing sphere collides with a floor plane, or scan a generative reaction-diffusion texture through Wave Terrain at 48kHz.</p>
-<p>Drop any synthesizer onto the canvas, wire it up, and explore sound design unconstrained by plugin windows.</p>
+<p>Drop any synthesizer onto the canvas, wire it up, and explore sound design unconstrained by plugin windows. Download <a href="https://infinitedevices.org/">Infinite</a>, browse pre-built patches in the <a href="https://infinitedevices.org/library.html">Patch Library</a>, or grab stems and presets from <a href="https://infinitedevices.org/samples/">Samples</a>.</p>
 <hr />
 <p><em>Originally published at <a href="https://infinitedevices.org/blog/every-synthesizer-node-in-infinite-sound-design-guide.html">https://infinitedevices.org/blog/every-synthesizer-node-in-infinite-sound-design-guide.html</a>. Infinite is a free, open-source DAW for visuals, music and code: <a href="https://infinitedevices.org">infinitedevices.org</a>.</em></p>]]></content:encoded>
   </item>
@@ -4685,7 +4685,7 @@ if (tick(1/16) &gt; 0.5) {
     <category>creative</category>
     <description>How to embed responsive, microphone-reactive 3D WebGL visualisers into portfolios, documentation, and blogs using self-contained HTML iframes.</description>
     <content:encoded><![CDATA[<p><img src="https://infinitedevices.org/assets/blog_interactive-audio-reactive-webgl-embeds-for-websites.png" alt="interactive webgl audio reactive visual running inside an iframe embed" /></p>
-<p>Adding an interactive audio visualizer embed to a technical portfolio, documentation page, or creative release announcement often sounds simpler than it turns out to be. In practice, embedding real-time generative computer graphics on the web usually means pulling in large third-party runtime bundles, wrangling WebAudio permission policies, managing asset loading cascades, and debugging WebGL canvas resize glitches across mobile viewports.</p>
+<p>Adding an interactive audio visualiser embed to a technical portfolio, documentation page, or creative release announcement often sounds simpler than it turns out to be. In practice, embedding real-time generative computer graphics on the web usually means pulling in large third-party runtime bundles, wrangling WebAudio permission policies, managing asset loading cascades, and debugging WebGL canvas resize glitches across mobile viewports.</p>
 <p>Infinite approaches web graphics from a different perspective. Because Infinite compiles procedural fragment shaders, JavaScript sketches, and per-sample audio DSP nodes into self-contained formats, its web export pipeline generates standalone HTML widgets that require zero external dependencies, zero CDN requests, and zero script frameworks.</p>
 <p>Here is how these embeds are structured, how the microphone reactivity works, and how you can place one on any page with a standard iframe.</p>
 <h2 id="the-problem-with-traditional-web-audio-visualisers">The problem with traditional web audio visualisers</h2>
@@ -4822,11 +4822,11 @@ document.getElementById("btn-audio").addEventListener("click", async () =&gt; {
 <figure><img src="https://infinitedevices.org/assets/nodes/audio-ribbon.webp" alt="audio ribbon node: extruded 3d waveform mesh with physical pbr materials" width="147" height="658" loading="lazy" decoding="async"><figcaption>audio ribbon node: extruded 3d waveform mesh with physical pbr materials</figcaption></figure>
 <p>unlike 2d flat oscilloscope lines, the audio ribbon is a true procedural polygonal mesh that can be lit with directional lights, cast shadows, and rendered with physically based metallic and emission materials.</p>
 <hr>
-<h2 id="6-audio-color-ramp-sound-driven-color-palettes">6. audio color ramp: sound-driven color palettes</h2>
-<p>the <strong>audio color ramp</strong> node analyses live frequency spectrums and dynamically drives gradient color ramps used across 2d visuals, 3d materials, and shader backgrounds.</p>
+<h2 id="6-audio-color-ramp-sound-driven-colour-palettes">6. audio color ramp: sound-driven colour palettes</h2>
+<p>the <strong>audio color ramp</strong> node analyses live frequency spectrums and dynamically drives gradient colour ramps used across 2d visuals, 3d materials, and shader backgrounds.</p>
 <figure><img src="https://infinitedevices.org/assets/nodes/audio-color-ramp.webp" alt="audio color ramp node: modulating colour stops and gradients from live audio" width="221" height="658" loading="lazy" decoding="async"><figcaption>audio color ramp node: modulating colour stops and gradients from live audio</figcaption></figure>
 <h3 id="operating-modes">operating modes</h3>
-<ul><li><strong>intensity mode</strong>: low frequencies cause deep colour glow while high-frequency percussion triggers bright highlights.</li><li><strong>expansion mode</strong>: frequency band energies dynamically expand and contract the spatial boundaries of each color stop.</li><li><strong>spectrum mode</strong>: maps the continuous real-time fft spectrum directly onto the custom palette.</li></ul>
+<ul><li><strong>intensity mode</strong>: low frequencies cause deep colour glow while high-frequency percussion triggers bright highlights.</li><li><strong>expansion mode</strong>: frequency band energies dynamically expand and contract the spatial boundaries of each colour stop.</li><li><strong>spectrum mode</strong>: maps the continuous real-time fft spectrum directly onto the custom palette.</li></ul>
 <hr>
 <h2 id="7-audio-texture-audio-rate-gpu-textures">7. audio texture: audio-rate gpu textures</h2>
 <p>the <strong>audio texture</strong> node converts audio streams directly into a 2d gpu texture at 60 fps.</p>
@@ -4847,7 +4847,7 @@ document.getElementById("btn-audio").addEventListener("click", async () =&gt; {
     <pubDate>Mon, 19 Oct 2026 09:00:00 +0000</pubDate>
     <dc:creator>Naman Soni</dc:creator>
     <category>product</category>
-    <description>Connect AI coding agents to Infinite via MCP and Python SDK for headless audio synthesis, 3D meshes, and video rendering.</description>
+    <description>Connect AI coding agents to Infinite via Model Context Protocol audio tools (MCP) and Python SDK for headless synthesis, 3D meshes, and video rendering.</description>
     <content:encoded><![CDATA[<p><img src="https://infinitedevices.org/assets/blog_ai-agent-mcp-audio-visual-engine-guide.png" alt="headless mcp audio-visual synthesis matrix in infinite" /></p>
 <p>AI coding assistants (Claude Desktop, Cursor, Antigravity, Devin) are exceptionally good at writing code, but historically poor at producing interactive music and real-time 3D visuals. Desktop DAWs and visual engines require manual mouse interactions, proprietary project files, and heavy graphical interfaces that agents cannot operate.</p>
 <p>Infinite bridges this gap by exposing its entire C++20 engine through the <strong>Model Context Protocol (MCP)</strong> and a dedicated <strong>Python SDK</strong>.</p>
@@ -4880,7 +4880,7 @@ document.getElementById("btn-audio").addEventListener("click", async () =&gt; {
 <p>Now your assistant has nine tools (ask the server for <code>tools/list</code> to see their exact schemas):</p>
 <ul><li><code>infinite_render_video</code>: renders a patch to MP4.</li><li><code>infinite_render_field_pixel</code>: renders a still frame from a Field Pixel preset.</li><li><code>infinite_synthesize_field_synth</code>: renders a synth voice to audio.</li><li><code>infinite_synthesize_field_notes</code>: builds an algorithmic note sequence.</li><li><code>infinite_process_field_effect</code>: runs audio through a Field effect.</li><li><code>infinite_render_sketch3d</code>: renders a 3D sketch written in JavaScript.</li><li><code>infinite_render_field_primitive</code>: maps a formula to a 3D surface.</li><li><code>infinite_render_field_modifier</code>: deforms a mesh with a Field modifier.</li><li><code>infinite_validate_patch</code>: checks a patch for errors.</li></ul>
 <p>The Python SDK also ships an MCP server (<code>server.py</code> in the <a href="https://github.com/n1m21n/infinite-claude-plugin" rel="noopener">Infinite Claude plugin</a>) with its own tool names.</p>
-<h2 id="using-the-python-sdk">Using the Python SDK</h2>
+<h2 id="using-the-python-sdk">Using the Python sdk</h2>
 <p>If you are building your own autonomous agent, pipeline, or game dev tool, install the Python SDK (<code>pip install infinite-daw</code>) and use it directly:</p>
 <pre><code class="language-python">import infinite
 
@@ -4917,7 +4917,7 @@ function draw(t) {
     powered by &lt;a href="https://infinitedevices.org" target="_blank" rel="noopener" style="color:#ff6b35;text-decoration:none;"&gt;infinite by naman soni&lt;/a&gt;
   &lt;/figcaption&gt;
 &lt;/figure&gt;</code></pre>
-<p>Browse all 14 live widgets in the <a href="https://infinitedevices.org/embeds/">Interactive Embeds Directory</a>.</p>
+<p>Browse all 14 live widgets in the <a href="https://infinitedevices.org/embeds/">Interactive Embeds Directory</a> or download <a href="https://infinitedevices.org/">Infinite</a> to run the MCP server locally.</p>
 <hr />
 <p><em>Originally published at <a href="https://infinitedevices.org/blog/ai-agent-mcp-audio-visual-engine-guide.html">https://infinitedevices.org/blog/ai-agent-mcp-audio-visual-engine-guide.html</a>. Infinite is a free, open-source DAW for visuals, music and code: <a href="https://infinitedevices.org">infinitedevices.org</a>.</em></p>]]></content:encoded>
   </item>
@@ -5121,7 +5121,7 @@ out = new_sample</code></pre>
     <pubDate>Mon, 19 Oct 2026 09:00:00 +0000</pubDate>
     <dc:creator>Naman Soni</dc:creator>
     <category>product</category>
-    <description>Connect hardware synthesizers, MIDI controllers, and DMX lighting to Infinite with low latency routing and parameter modulation.</description>
+    <description>Use Infinite as a MIDI controller DAW: connect hardware synthesizers, MIDI controllers, and DMX lighting with low-latency routing and parameter modulation.</description>
     <content:encoded><![CDATA[<p><img src="https://infinitedevices.org/assets/blog_hardware-midi-and-controller-mapping-in-infinite.png" alt="hardware midi routing and modulation matrix in infinite" /></p>
 <p>performing electronic music live with hardware should feel direct and immediate. yet most traditional setups require juggling multiple applications: one daw for sequencing, another utility for midi cc routing, a visual package like touchdesigner for projections, and external software for dmx stage lighting.</p>
 <p>infinite unifies this entire live performance rig into a single real-time engine. with sub-millisecond midi scheduling and direct parameter binding, any hardware knob, fader, or pad can modulate synths, audio filters, 3d geometry, and stage lights simultaneously.</p>
@@ -5141,7 +5141,7 @@ out = new_sample</code></pre>
 <h2 id="4-stage-lighting-dmx-and-art-net-integration">4. stage lighting: dmx and art-net integration</h2>
 <p>infinite does not stop at audio and visuals; it also outputs dmx lighting frames over open protocols:</p>
 <ul><li>map the kick drum audio transient from <strong>audio analyze</strong> to dmx channel 1 (strobe intensity).</li><li>map the root note pitch from <strong>midi in</strong> to dmx rgb fixtures across your stage.</li></ul>
-<p>with infinite, your entire live performance (audio synthesis, visual projection, hardware sequencing and lighting) runs inside a single memory space, running rock solid at 60 fps without dropping a single audio buffer.</p>
+<p>with infinite, your entire live performance (audio synthesis, visual projection, hardware sequencing and lighting) runs inside a single memory space, running rock solid at 60 fps without dropping a single audio buffer. download <a href="https://infinitedevices.org/">infinite</a> or browse hardware-ready patches in the <a href="https://infinitedevices.org/library.html">patch library</a>.</p>
 <hr />
 <p><em>Originally published at <a href="https://infinitedevices.org/blog/hardware-midi-and-controller-mapping-in-infinite.html">https://infinitedevices.org/blog/hardware-midi-and-controller-mapping-in-infinite.html</a>. Infinite is a free, open-source DAW for visuals, music and code: <a href="https://infinitedevices.org">infinitedevices.org</a>.</em></p>]]></content:encoded>
   </item>
@@ -5205,7 +5205,7 @@ function draw(t) {
     <pubDate>Mon, 19 Oct 2026 09:00:00 +0000</pubDate>
     <dc:creator>Naman Soni</dc:creator>
     <category>product</category>
-    <description>Breakdown of Infinite register machine for Field Synth and Effect nodes, compiling per-sample audio DSP kernels at 48kHz.</description>
+    <description>Write audio DSP C++ kernels in Infinite Field language: breakdown of the register machine for Field Synth and Effect nodes at 48kHz.</description>
     <content:encoded><![CDATA[<p><img src="https://infinitedevices.org/assets/blog_per-sample-dsp-audio-kernels-in-field-language.png" alt="real-time 48khz audio dsp register waveform visualization in infinite" /></p>
 <p>Most modern digital audio workstations treat audio synthesis as a black box: you write a C++ plugin, compile a VST3 or AU bundle with JUCE or Dplug, restart your host, and attach a debugger.</p>
 <p>In Infinite, you can write audio DSP at the sample level directly inside the canvas using <strong>Field language</strong>. Your code runs on the audio thread once per sample (48,000 times per second), compiled to a register machine that executes with zero memory allocations.</p>
@@ -5260,7 +5260,7 @@ state float phase = 0
 phase = (phase + freq / sr) % 1.0
 out = (phase * 2.0 - 1.0) * 0.3 * gate
 """, out_wav="saw.wav", duration=3)</code></pre>
-<p>The CLI synthesizes the audio, measures integrated LUFS, checks for clipped frames, and writes the output file with zero GUI dependencies.</p>
+<p>The CLI synthesizes the audio, measures integrated LUFS, checks for clipped frames, and writes the output file with zero GUI dependencies. Download <a href="https://infinitedevices.org/">Infinite</a> or explore the <a href="https://infinitedevices.org/blog/every-synthesizer-node-in-infinite-sound-design-guide.html">synthesizer node guide</a>.</p>
 <hr />
 <p><em>Originally published at <a href="https://infinitedevices.org/blog/per-sample-dsp-audio-kernels-in-field-language.html">https://infinitedevices.org/blog/per-sample-dsp-audio-kernels-in-field-language.html</a>. Infinite is a free, open-source DAW for visuals, music and code: <a href="https://infinitedevices.org">infinitedevices.org</a>.</em></p>]]></content:encoded>
   </item>
@@ -5297,12 +5297,12 @@ out.color = vec4(0.2 + 0.8 * bass, 0.4, 1.0 - wave, 1.0)</code></pre>
 <h2 id="3-connecting-the-audio-reactive-graph">3. connecting the audio-reactive graph</h2>
 <p>wiring this up in infinite takes under thirty seconds:</p>
 <ol><li>drop an <strong>audio file</strong> or <strong>synth</strong> node into the canvas.</li><li>wire its output to an <strong>audio analyze</strong> node.</li><li>wire the <code>bass</code> pin of <strong>audio analyze</strong> to the <code>bass</code> input of your <strong>field modifier</strong>.</li><li>feed the deformed mesh output into a <strong>render 3d</strong> node equipped with a camera, ambient occlusion, and directional light.</li></ol>
-<p>you now have a living, breathing 3d visualizer completely locked to your rhythm.</p>
+<p>you now have a living, breathing 3d visualiser completely locked to your rhythm.</p>
 <h2 id="4-headless-command-line-rendering">4. headless command-line rendering</h2>
 <p>because infinite features a complete headless engine, you do not even need to open the graphical user interface to render 3d animations. you can execute high-resolution 4k video renders straight from your shell or an automated script:</p>
 <pre><code class="language-bash"># render 10 seconds of 3d audio-reactive visuals to an mp4 file at 60 fps
 infinite export-video --graph project.json --audio track.wav --out visual.mp4 --fps 60 --width 1920 --height 1080</code></pre>
-<p>this makes infinite ideal for generative nft pipelines, music video automation, and automated social visual teasers.</p>
+<p>this makes infinite ideal for generative nft pipelines, music video automation, and automated social visual teasers. try <a href="https://infinitedevices.org/">infinite</a> or browse 3d patches in the <a href="https://infinitedevices.org/library.html">patch library</a>.</p>
 <hr />
 <p><em>Originally published at <a href="https://infinitedevices.org/blog/procedural-3d-geometry-nodes-and-audio-deformation.html">https://infinitedevices.org/blog/procedural-3d-geometry-nodes-and-audio-deformation.html</a>. Infinite is a free, open-source DAW for visuals, music and code: <a href="https://infinitedevices.org">infinitedevices.org</a>.</em></p>]]></content:encoded>
   </item>
@@ -5313,7 +5313,7 @@ infinite export-video --graph project.json --audio track.wav --out visual.mp4 --
     <pubDate>Mon, 19 Oct 2026 09:00:00 +0000</pubDate>
     <dc:creator>Naman Soni</dc:creator>
     <category>creative</category>
-    <description>Paste any Shadertoy GLSL fragment shader, drive uniforms with real-time FFT audio bands and MIDI, and export 4K video with no boilerplate or coding setup.</description>
+    <description>Make Shadertoy audio reactive: paste any GLSL fragment shader, drive uniforms with real-time FFT audio bands and MIDI, and export 4K video with no boilerplate.</description>
     <content:encoded><![CDATA[<p><img src="https://infinitedevices.org/assets/blog_shadertoy-to-infinite-audio-reactive-glsl.png" alt="audio reactive glsl shader visual running in infinite" /></p>
 <p>Shadertoy is the world's greatest sketchbook for pixel shaders. But getting a Shadertoy shader to respond dynamically to your music, sync with MIDI, or render out to high-resolution MP4 video often involves clumsy workarounds, browser recording extensions, or complex OSC bridges.</p>
 <p>In Infinite, shaders are native first-class nodes that sit directly alongside polyphonic synthesizers, audio effects, and sequencers on one infinite canvas.</p>
@@ -5344,7 +5344,7 @@ wire = vec3(lines) * vec3(0.1, 0.85, 1.0) * (0.8 + 0.6 * mid);
 center = vec3(0.95, 0.2, 0.6) * (1.0 - smoothstep(0.0, 0.6, r)) * (0.8 + 0.8 * bass);
 col = (wire + center) * (0.7 + 0.5 * bass);</code></pre>
 <h2 id="live-interactive-webgl-widget">Live interactive WebGL widget</h2>
-<p>You can test this exact visualizer running live in WebGL below:</p>
+<p>You can test this exact visualiser running live in WebGL below:</p>
 <figure class="post-embed">
   <iframe src="https://infinitedevices.org/embeds/cyber-tunnel.html" title="Cyber Tunnel: Audio-Reactive Visualizer by Naman Soni (Infinite)" width="100%" height="400" frameborder="0" allow="microphone"></iframe>
   <figcaption>
@@ -5357,7 +5357,7 @@ col = (wire + center) * (0.7 + 0.5 * bass);</code></pre>
 ./Infinite --render /path/to/shader_patch.inf output.mp4 --duration 10 --fps 60</code></pre>
 <p>Every frame is rendered offscreen using OpenGL 3.2 framebuffers, guaranteeing zero dropped frames even on complex raymarchers.</p>
 <h2 id="explore-more-embeds">Explore more embeds</h2>
-<p>Check out the full <a href="https://infinitedevices.org/embeds/">Interactive Embeds Gallery</a> to view 14 live shaders with one-click iframe embedding for your own website or portfolio.</p>
+<p>Check out the full <a href="https://infinitedevices.org/embeds/">Interactive Embeds Gallery</a> to view 14 live shaders with one-click iframe embedding for your own website or portfolio, or download <a href="https://infinitedevices.org/">Infinite</a> to render 4K audio-reactive shaders locally.</p>
 <hr />
 <p><em>Originally published at <a href="https://infinitedevices.org/blog/shadertoy-to-infinite-audio-reactive-glsl.html">https://infinitedevices.org/blog/shadertoy-to-infinite-audio-reactive-glsl.html</a>. Infinite is a free, open-source DAW for visuals, music and code: <a href="https://infinitedevices.org">infinitedevices.org</a>.</em></p>]]></content:encoded>
   </item>

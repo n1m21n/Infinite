@@ -3,6 +3,7 @@
 
   report            lint, build, audit, ledger state, outreach queue and what to do next (default)
   build             rebuild the blog, then run gen_seo.py so sitemap and llms.txt include it
+  ga4 [days]        show top GA4 blog pages and conversion sources for infinitedevices.org
   new <slug> A|B    create a draft post from the template (A = product, B = creative)
   ship <slug>       gate check + dev.to draft + Hashnode draft + pack files (never goes live by itself)
 Other tools: lint_post.py, build_blog.py, publish.py, check.py, radar_queue.py (each has --help in its docstring).
@@ -30,6 +31,40 @@ def new(slug, track):
     print("created", os.path.relpath(p, ROOT), "- read RULES.md and FACTS.md first")
 
 
+def ga4(days=28):
+    creds = os.path.expanduser("~/.config/ga4-reader/service-account.json")
+    if not os.path.exists(creds):
+        print("GA4 skipped: missing", creds)
+        return 0
+    os.environ["GOOGLE_APPLICATION_CREDENTIALS"] = creds
+    try:
+        from google.analytics.data_v1beta import BetaAnalyticsDataClient
+        from google.analytics.data_v1beta.types import (
+            DateRange, Dimension, Filter, FilterExpression, Metric, OrderBy, RunReportRequest
+        )
+    except ImportError:
+        print("GA4 skipped: google-analytics-data not installed for", sys.executable)
+        return 0
+    client = BetaAnalyticsDataClient()
+    host_filter = FilterExpression(filter=Filter(field_name="hostName", string_filter=Filter.StringFilter(value="infinitedevices.org")))
+    req = RunReportRequest(
+        property="properties/556148687",
+        dimensions=[Dimension(name="pagePath")],
+        metrics=[Metric(name="screenPageViews"), Metric(name="activeUsers"), Metric(name="engagementRate")],
+        date_ranges=[DateRange(start_date=f"{days}daysAgo", end_date="today")],
+        dimension_filter=host_filter,
+        order_bys=[OrderBy(metric=OrderBy.MetricOrderBy(metric_name="screenPageViews"), desc=True)],
+        limit=40,
+    )
+    rows = [r for r in client.run_report(req).rows if r.dimension_values[0].value.startswith("/blog/")]
+    print(f"Top /blog/ pages ({days}d):")
+    for r in rows[:10]:
+        p = r.dimension_values[0].value
+        v, u, eng = r.metric_values[0].value, r.metric_values[1].value, float(r.metric_values[2].value) * 100
+        print(f"  {int(v):>4} views  {int(u):>3} users  {eng:5.1f}% eng  {p}")
+    return 0
+
+
 def ship(slug):
     for t in ("devto", "hashnode", "pack"):
         if run("tools/seo/publish.py", t, slug): sys.exit("stopped at " + t)
@@ -45,6 +80,7 @@ def report():
     print("\n== outreach ==\n%d open, %d posted, %d skipped" % (len(open_), sum(v["status"] == "posted" for v in q.values()), sum(v["status"] == "skipped" for v in q.values())))
     print("backlinks logged:", len(d.get("backlinks", {})))
     pub = [p for p in posts if p["status"] == "published"]
+    print("\n== ga4 (28d) =="); ga4(28)
     print("\n== next ==")
     if any(not d["posts"].get(p["slug"], {}).get("live_since") for p in pub): print("- deploy the site, then: check.py live")
     print("- ship ready posts: seo.py ship <slug> (48 h after live)")
@@ -54,4 +90,4 @@ def report():
 
 if __name__ == "__main__":
     a = sys.argv[1:] or ["report"]
-    {"report": lambda: report(), "build": lambda: build(), "new": lambda: new(a[1], a[2]), "ship": lambda: ship(a[1])}.get(a[0], lambda: sys.exit(__doc__))()
+    {"report": lambda: report(), "build": lambda: build(), "ga4": lambda: ga4(int(a[1]) if len(a) > 1 else 28), "new": lambda: new(a[1], a[2]), "ship": lambda: ship(a[1])}.get(a[0], lambda: sys.exit(__doc__))()

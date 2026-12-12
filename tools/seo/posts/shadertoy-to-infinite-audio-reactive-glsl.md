@@ -1,7 +1,7 @@
 ---
 title: Make Shadertoy GLSL Shaders Audio-Reactive (Free Desktop App)
 seo_title: Shadertoy GLSL shaders in Infinite, made audio-reactive
-description: Paste any Shadertoy GLSL fragment shader, drive uniforms with real-time FFT audio bands and MIDI, and export 4K video with no boilerplate or coding setup.
+description: Make Shadertoy audio reactive: paste any GLSL fragment shader, drive uniforms with real-time FFT audio bands and MIDI, and export 4K video with no boilerplate.
 date: 2026-10-19
 category: creative
 tags: [shadertoy, glsl, audio reactive, shaders, creative coding]
@@ -58,7 +58,7 @@ col = (wire + center) * (0.7 + 0.5 * bass);
 
 ## Live interactive WebGL widget
 
-You can test this exact visualizer running live in WebGL below:
+You can test this exact visualiser running live in WebGL below:
 
 <figure class="post-embed">
   <iframe src="https://infinitedevices.org/embeds/cyber-tunnel.html" title="Cyber Tunnel: Audio-Reactive Visualizer by Naman Soni (Infinite)" width="100%" height="400" frameborder="0" allow="microphone"></iframe>
@@ -80,4 +80,4 @@ Every frame is rendered offscreen using OpenGL 3.2 framebuffers, guaranteeing ze
 
 ## Explore more embeds
 
-Check out the full [Interactive Embeds Gallery](https://infinitedevices.org/embeds/) to view 14 live shaders with one-click iframe embedding for your own website or portfolio.
+Check out the full [Interactive Embeds Gallery](https://infinitedevices.org/embeds/) to view 14 live shaders with one-click iframe embedding for your own website or portfolio, or download [Infinite](https://infinitedevices.org/) to render 4K audio-reactive shaders locally.

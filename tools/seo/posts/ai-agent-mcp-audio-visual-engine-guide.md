@@ -1,6 +1,6 @@
 ---
 title: AI agent MCP guide for audio and visual synthesis
-description: Connect AI coding agents to Infinite via MCP and Python SDK for headless audio synthesis, 3D meshes, and video rendering.
+description: Connect AI coding agents to Infinite via Model Context Protocol audio tools (MCP) and Python SDK for headless synthesis, 3D meshes, and video rendering.
 date: 2026-10-19
 category: product
 tags: [ai agents, mcp, python sdk, automation, headless engine]
@@ -72,7 +72,7 @@ Now your assistant has nine tools (ask the server for `tools/list` to see their 
 
 The Python SDK also ships an MCP server (`server.py` in the [Infinite Claude plugin](https://github.com/n1m21n/infinite-claude-plugin)) with its own tool names.
 
-## Using the Python SDK
+## Using the Python sdk
 
 If you are building your own autonomous agent, pipeline, or game dev tool, install the Python SDK (`pip install infinite-daw`) and use it directly:
 
@@ -122,4 +122,4 @@ When agents generate web pages, portfolios, or documentation, they can embed Inf
 </figure>
 ```
 
-Browse all 14 live widgets in the [Interactive Embeds Directory](https://infinitedevices.org/embeds/).
+Browse all 14 live widgets in the [Interactive Embeds Directory](https://infinitedevices.org/embeds/) or download [Infinite](https://infinitedevices.org/) to run the MCP server locally.

@@ -1,6 +1,6 @@
 ---
 title: Writing 48kHz audio DSP kernels in Field language
-description: Breakdown of Infinite register machine for Field Synth and Effect nodes, compiling per-sample audio DSP kernels at 48kHz.
+description: Write audio DSP C++ kernels in Infinite Field language: breakdown of the register machine for Field Synth and Effect nodes at 48kHz.
 date: 2026-10-19
 category: product
 tags: [dsp, c++, field language, synthesis, audio engineering]
@@ -98,4 +98,4 @@ out = (phase * 2.0 - 1.0) * 0.3 * gate
 """, out_wav="saw.wav", duration=3)
 ```
 
-The CLI synthesizes the audio, measures integrated LUFS, checks for clipped frames, and writes the output file with zero GUI dependencies.
+The CLI synthesizes the audio, measures integrated LUFS, checks for clipped frames, and writes the output file with zero GUI dependencies. Download [Infinite](https://infinitedevices.org/) or explore the [synthesizer node guide](https://infinitedevices.org/blog/every-synthesizer-node-in-infinite-sound-design-guide.html).

@@ -1,5 +1,5 @@
 ---
-title: Every note node in Infinite: generative arpeggiators and algorithmic sequencing
+title: Every note node in Infinite: generative MIDI nodes and sequencing
 seo_title: Every Note Node in Infinite: 24 Generative MIDI Nodes
 description: Explore all 24 note nodes in Infinite: algorithmic arpeggiators, scale quantizers, Markov chains, chord generators, humanizers, and generative note logic.
 date: 2026-10-24
@@ -533,6 +533,6 @@ Clock -> Field Notes -> FM -> Delay -> Audio Out
 
 Because Infinite unifies note processing, audio synthesis, and visual rendering onto a single real-time execution graph, these note nodes can drive both sound and visual form simultaneously. 
 
-An Arpeggiator can trigger a synth lead while stepping through colors in an Audio Color Ramp, and the physical collisions of a Bouncing Balls node can displace 3D geometry meshes at the exact microsecond an acoustic chime rings out.
+An Arpeggiator can trigger a synth lead while stepping through colours in an Audio Color Ramp, and the physical collisions of a Bouncing Balls node can displace 3D geometry meshes at the exact microsecond an acoustic chime rings out.
 
-Drop any note node onto the canvas, cable it into an instrument, and build generative musical systems unconstrained by linear timelines.
+Drop any note node onto the canvas, cable it into an instrument, and build generative musical systems unconstrained by linear timelines. Try [Infinite](https://infinitedevices.org/), explore ready-made patches in the [Patch Library](https://infinitedevices.org/library.html), or pair these sequencers with the [synthesizer node guide](https://infinitedevices.org/blog/every-synthesizer-node-in-infinite-sound-design-guide.html).

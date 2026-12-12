@@ -1,7 +1,7 @@
 ---
 title: Binaural HRTF spatial audio and head tracking in real-time DSP
 seo_title: Binaural HRTF Spatial Audio DSP | Infinite
-description: How Infinite's Spatial Mixer renders 12 3D audio objects on the audio thread with MIT KEMAR HRTF convolution, Woodworth ITD, head tracking, and BS.1770-4 metering.
+description: How Infinite Spatial Mixer renders 12 3D audio objects on the audio thread with KEMAR HRTF convolution, Woodworth ITD, and BS.1770-4 metering.
 date: 2026-11-16
 category: product
 tags: [spatial audio, hrtf, binaural, dsp, head tracking]

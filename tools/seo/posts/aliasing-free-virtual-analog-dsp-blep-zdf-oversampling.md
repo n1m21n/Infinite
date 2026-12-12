@@ -1,7 +1,7 @@
 ---
 title: Aliasing-free virtual analog DSP: BLEP, 4x oversampling, and ZDF
 seo_title: Aliasing-Free Virtual Analog DSP | Infinite
-description: How Infinite's Analog synth combines 24-tap BLEP/BLAMP oscillators, 4x half-band oversampling, ADAA drive, and 4-lane SIMD ZDF filters below -80 dB aliasing.
+description: How Infinite Analog synth combines 24-tap BLEP/BLAMP oscillators, 4x oversampling, ADAA drive, and SIMD ZDF filters below -80 dB aliasing.
 date: 2026-11-24
 category: product
 tags: [virtual analog, audio dsp, blep oscillator, zdf filter, oversampling]

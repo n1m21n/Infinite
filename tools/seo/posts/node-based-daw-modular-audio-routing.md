@@ -1,7 +1,7 @@
 ---
 title: Node-Based DAW: Free Modular Audio & Visual Patching | Infinite
 seo_title: Node-based DAW workflows | Infinite
-description: Patch synths, VST3 plugins, generative MIDI sequencers, and live GLSL visuals on one infinite node canvas. Free native desktop app for macOS, Windows & Linux.
+description: Patch synths, VST3 plugins, generative MIDI sequencers, and live GLSL visuals on one infinite node canvas. Free native app for macOS, Windows, Linux.
 date: 2026-10-25
 category: creative
 tags: [node based daw, modular audio, music production, synthesiser, creative coding]

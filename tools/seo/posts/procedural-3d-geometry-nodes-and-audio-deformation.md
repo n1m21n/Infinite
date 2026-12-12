@@ -58,7 +58,7 @@ wiring this up in infinite takes under thirty seconds:
 3. wire the `bass` pin of **audio analyze** to the `bass` input of your **field modifier**.
 4. feed the deformed mesh output into a **render 3d** node equipped with a camera, ambient occlusion, and directional light.
 
-you now have a living, breathing 3d visualizer completely locked to your rhythm.
+you now have a living, breathing 3d visualiser completely locked to your rhythm.
 
 ## 4. headless command-line rendering
 
@@ -69,4 +69,4 @@ because infinite features a complete headless engine, you do not even need to op
 infinite export-video --graph project.json --audio track.wav --out visual.mp4 --fps 60 --width 1920 --height 1080
 ```
 
-this makes infinite ideal for generative nft pipelines, music video automation, and automated social visual teasers.
+this makes infinite ideal for generative nft pipelines, music video automation, and automated social visual teasers. try [infinite](https://infinitedevices.org/) or browse 3d patches in the [patch library](https://infinitedevices.org/library.html).
