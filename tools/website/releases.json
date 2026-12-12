@@ -1,5 +1,12 @@
 [
   {
+    "tag": "v2.3.0",
+    "name": "Infinite v2.3.0",
+    "published_at": "2026-12-12T13:38:01Z",
+    "url": "https://github.com/n1m21n/Infinite/releases/tag/v2.3.0",
+    "body": "## What's new in v2.3.0\n\nInfinite 2.3 is a small fix release. On Linux, saving a new patch now works: the save window opens in front of Infinite instead of hidden behind it. If you are on 2.2.0 on macOS or Windows, nothing you rely on has changed.\n\n### Linux\n- File > Save and Save As on a new patch ask through your desktop's own file window, attached to Infinite, so it opens on top on GNOME and KDE. Before, it could open behind the app and nothing was saved.\n- Where the desktop has no file chooser portal, Infinite still uses zenity or kdialog, and after a few seconds tells you the save window may be behind it.\n- If no save window can open at all, Infinite now says so instead of doing nothing.\n\n### Chat\n- Asking for a \"bass line\" or an \"environment\" finds the matching synth, sequencer and HDRI nodes."
+  },
+  {
     "tag": "v2.2.0",
     "name": "Infinite v2.2.0",
     "published_at": "2026-12-03T15:14:57Z",
