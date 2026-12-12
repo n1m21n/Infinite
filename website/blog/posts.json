@@ -1,14 +1,5 @@
 [
  {
-  "slug": "load-and-play-vst3-and-au-plugins-in-infinite",
-  "title": "Load and play VST3 and AU plugins in Infinite",
-  "description": "Learn how to scan, load, play, and automate third-party VST3 and Audio Unit instruments and effects in Infinite using the Plugins panel and Plugin node.",
-  "date": "2026-12-13",
-  "updated": "2026-12-13",
-  "category": "creative",
-  "url": "https://infinitedevices.org/blog/load-and-play-vst3-and-au-plugins-in-infinite.html"
- },
- {
   "slug": "parallel-resonator-banks-and-formant-filters-dsp",
   "title": "Parallel resonator banks and formant filters with TPT SVFs in C++",
   "description": "How Infinite's Resonator Bank and Formant Filter nodes use parallel TPT state-variable filters, white-noise gain staging, and seqlock parameter snapshots in C++.",
