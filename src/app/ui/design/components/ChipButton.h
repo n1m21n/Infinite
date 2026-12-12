@@ -13,6 +13,13 @@ namespace ChipButton
 {
    inline float Height() { return UiDensity::M().row; }   // one control tall at the current density
 
+   // The width Draw gives a chip that hugs `label`: the shown text (no "##"/"###" suffix, so an L() label measures
+   // what it shows) plus the chip's inset on both sides. Lay out a row of chips with this, not CalcTextSize.
+   inline float Width(const char* label)
+   {
+      return ImGui::CalcTextSize(label, nullptr, true).x + tok::chip_button_min * (UiDensity::IsCompact() ? tok::compact_frame_pad_x : tok::space_2);
+   }
+
    // Returns true when clicked. `onCol` overrides the accent used when on (e.g. solo amber).
    //  `h` is the chip height (0 = one control tall), `minW` an optional width floor (0 = hug the label).
    inline bool Draw(const char* label, bool on, float h = 0.0f, float minW = 0.0f, bool soft = false, const ImVec4* onCol = nullptr)
@@ -22,7 +29,7 @@ namespace ChipButton
       const char* key = std::strstr(label, "##");
       const std::string shown = key != nullptr ? std::string(label, key) : std::string(label);
       const ImVec2 ts = ImGui::CalcTextSize(shown.c_str());
-      const ImVec2 sz(std::max(minW, ts.x + tok::chip_button_min * (UiDensity::IsCompact() ? tok::compact_frame_pad_x : tok::space_2)), h);
+      const ImVec2 sz(std::max(minW, Width(label)), h);
       const ImVec2 p = ImGui::GetCursorScreenPos();
       const bool clicked = ImGui::InvisibleButton(label, sz);
       const float hv = UiAnim::Hover(ImGui::GetItemID(), ImGui::IsItemHovered(), tok::motion_hover_in, tok::motion_hover_out);

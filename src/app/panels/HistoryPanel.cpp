@@ -128,24 +128,44 @@ namespace
    {
       const size_t nUndo = gUndoStack.size();
       const size_t nRedo = gRedoStack.size();
-      ImGui::TextUnformatted(T("History"));
-      // Clear History: one step that sets the rest aside (undo it to get them back). Hidden when it is all there is.
+      // Header: the title, then Clear History and Options right-aligned on the same row. Clear History sets the
+      // rest aside as one step (undo it to get them back) and is hidden when it is all there is. When the panel is
+      // too narrow for all three, the chips move to their own row under the title, so neither is ever cut off.
       {
          const bool canClear = nRedo > 0 || nUndo > 1 || (nUndo == 1 && !gUndoStack.back().cleared);
+         const char* title = T("History");
          const char* clearText = L("Clear History");
          const char* optText = L("Options");
-         const float pad = tok::space_2 + tok::space_2;
-         const float wOpt = ImGui::CalcTextSize(optText).x + pad;
-         const float wClear = canClear ? ImGui::CalcTextSize(clearText).x + pad + ImGui::GetStyle().ItemSpacing.x : 0.0f;
-         Ui::SameRow();
-         Ui::ColumnAt(ImGui::GetCursorPosX() + std::max(0.0f, Ui::AvailW() - wOpt - wClear));
+         const float gap = Ui::Px(Ui::Space::S2);
+         const float chipH = ChipButton::Height();
+         const float wOpt = ChipButton::Width(optText);
+         const float wClear = canClear ? ChipButton::Width(clearText) : 0.0f;
+         const float chipsW = wOpt + (canClear ? wClear + gap : 0.0f);
+         const float titleW = ImGui::CalcTextSize(title).x;
+         const bool oneRow = titleW + gap + chipsW <= Ui::AvailW();
+
+         // Every item starts on the row's top; on one row the title is centred on the chips' line.
+         const Ui::Row row(Ui::Space::S2, Ui::RowAlign::Top);
+         if (oneRow)
+         {
+            {
+               const Ui::CentreInRow centred(chipH, ImGui::GetTextLineHeight());
+               ImGui::TextUnformatted(title);
+            }
+            row.Next();
+            Ui::ColumnAt(ImGui::GetCursorPosX() + std::max(0.0f, Ui::AvailW() - chipsW));
+         }
+         else
+         {
+            ImGui::TextUnformatted(title);
+         }
          if (canClear)
          {
-            if (ChipButton::Draw(clearText, false, 0.0f, wClear - ImGui::GetStyle().ItemSpacing.x, true))
+            if (ChipButton::Draw(clearText, false, chipH, wClear, true))
                ClearHistory();
-            Ui::SameRow();
+            Ui::SameRow(Ui::Space::S2);
          }
-         if (ChipButton::Draw(optText, false, 0.0f, wOpt, true))
+         if (ChipButton::Draw(optText, false, chipH, wOpt, true))
             ImGui::OpenPopup("##historyoptions");
          DrawOptionsMenu();
       }
