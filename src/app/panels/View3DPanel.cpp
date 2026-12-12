@@ -1744,6 +1744,10 @@ namespace
    // Adjust Last Operation: the last move, turn or scale taken back and run again with these numbers, same undo step.
    bool AdjustLastOpen(Scene3DNode* scene)
    {
+      // Object Mode only: Edit, Sculpt and Pose Mode own the bottom-left strip (their bar and readout) and their own
+      // ops; an object move left over from before the mode would sit on that bar (2026-12-12) and is not their last op.
+      if (sEdit.on || sSculpt.on || sPose.on)
+         return false;
       if (!sLast.have || sLast.before.empty() || sLast.sel != sSel || sOp.mode != 0)
          return false;
       if (gUndoStack.empty() || (const void*)&gUndoStack.back() != sLast.undoTop)
@@ -3336,6 +3340,9 @@ namespace
 
    // For the self-test: what the last drawn viewport saw.
    struct NavProbe { bool hovered = false; ImGuiID active = 0; float scrollY = 0.0f; ImVec2 mid = ImVec2(0, 0); int frame = -1; } sNavProbe;
+   // Self-test read-out of where the Properties panel and the Adjust Last card were drawn, last frame.
+   float sAdjustH = 0.0f;   // the Adjust Last card's height at the viewport's foot, last frame (0: not shown)
+   struct LayoutProbe { ImVec2 sideMn = ImVec2(0, 0), sideMx = ImVec2(0, 0); int sideFrame = -1, adjustFrame = -1; } sLayoutProbe;
 
    int Pick(Scene3DNode* scene, ImVec2 mouse, bool cycle = false);
    ImVec2 sZoomDragStart(0, 0);
@@ -6336,18 +6343,26 @@ namespace
    }
    // ui-content-end
 
+   // Centre of the toolpad's i-th button (0 leftmost), along the viewport's bottom edge.
+   ImVec2 ToolpadCentre(ImVec2 mx, int i)
+   {
+      const float r = tok::view3d_r;
+      return ImVec2(mx.x - r - tok::space_3 - (float)(tok::view3d_toolpad_inset_i - i) * (r * tok::view3d_toolpad_ratio + tok::view3d_toolpad_inset),
+                    mx.y - r - tok::space_3);
+   }
+
    // Along the bottom edge: drag to zoom, drag to pan, camera view, then the lock or the projection.
    void DrawToolpad(ImDrawList* dl, Scene3DNode* scene, ImVec2 mn, ImVec2 mx, ImVec2 mouse, bool hovered, bool& onPad)
    {
       const ImGuiIO& io = ImGui::GetIO();
-      const float r = tok::view3d_r, y = mx.y - r - tok::space_3;
+      const float r = tok::view3d_r;
       const char* icons[4] = { IconsInfinite::Zoom, IconsInfinite::Hand, IconsInfinite::ViewCamera,
                                sCameraView ? IconsInfinite::Lock : sOrtho ? IconsInfinite::ViewOrtho : IconsInfinite::ViewPersp };
       const char* tips[4] = { T("Zoom: drag"), T("Pan: drag"), T("Camera view (0)"),
                               sCameraView ? T("Lock camera to view") : sOrtho ? T("Orthographic: click for perspective (5)") : T("Perspective: click for orthographic (5)") };
       for (int i = 0; i < 4; i++)
       {
-         const ImVec2 c(mx.x - r - tok::space_3 - (float)(tok::view3d_toolpad_inset_i - i) * (r * tok::view3d_toolpad_ratio + tok::view3d_toolpad_inset), y);
+         const ImVec2 c = ToolpadCentre(mx, i);
          const bool hot = hovered && std::hypot(mouse.x - c.x, mouse.y - c.y) <= r;
          const bool on = (i == 2 && sCameraView) || (i == 3 && sCameraView && sLockCam) || sPadDrag == i + 1;
          Surface::Dot(dl, c, r, Hex(on ? kSelected : 0x000000, hot || on ? tok::view3d_dot_alpha_md : tok::view3d_dot_alpha_sm));
@@ -6474,7 +6489,7 @@ namespace
    }
 
    // ui-content-begin: 3D viewport: scene guides, gizmos and handles drawn in the scene
-   void DrawAdjustLast(Scene3DNode* scene, ImVec2 mn, ImVec2 mx);
+   float DrawAdjustLast(Scene3DNode* scene, ImVec2 mn, ImVec2 mx);
 
    void DrawViewport(Scene3DNode* scene, ImVec2 size)
    {
@@ -7004,7 +7019,7 @@ namespace
          dl->AddText(ImVec2(mn.x + tok::space_3, mx.y - tok::space_5), Hex(tok::view3d_text_shade, tok::view3d_text_alpha_lg), line);
       }
       else if (sZoomArmed || sClipArmed)
-         dl->AddText(ImVec2(mn.x + tok::space_3, mx.y - tok::space_5), Hex(tok::view3d_text_shade, tok::view3d_text_alpha_lg),
+         dl->AddText(ImVec2(mn.x + tok::space_3, mx.y - tok::space_5 - sAdjustH), Hex(tok::view3d_text_shade, tok::view3d_text_alpha_lg),
                      sZoomArmed ? T("Drag a box to zoom into") : T("Drag a box to clip the view to"));
       if (scene->Items().empty())
       {
@@ -7016,8 +7031,9 @@ namespace
          dl->AddText(ImVec2((mn.x + mx.x - ts.x) * 0.5f, midY + tok::space_1), Hex(tok::view3d_text_shade, tok::view3d_text_alpha_sm), hint);
       }
       dl->PopClipRect();
-      if (sSet->adjustLast && AdjustLastOpen(scene))
-         DrawAdjustLast(scene, mn, mx);
+      sAdjustH = sSet->adjustLast && AdjustLastOpen(scene) ? DrawAdjustLast(scene, mn, mx) : 0.0f;
+      if (sAdjustH > 0.0f)
+         sLayoutProbe.adjustFrame = ImGui::GetFrameCount();
    }
    // ui-content-end
 
@@ -7248,59 +7264,66 @@ namespace
 
    // Blender's Adjust Last Operation panel: the numbers of the move, turn or scale just made, live until the
    // next undo step; a change takes it back and runs it again with them, in the same undo step.
-   void DrawAdjustLast(Scene3DNode* scene, ImVec2 mn, ImVec2 mx)
+   // Returns the card's height (0 when it is not drawn), so the strip's other lines can sit above it.
+   float DrawAdjustLast(Scene3DNode* scene, ImVec2 mn, ImVec2 mx)
    {
       static bool sFold = false;
       const int rows = sFold ? 0 : sLast.mode == 's' ? 1 : 2;
       const ImGuiStyle& st = ImGui::GetStyle();
       const float pad = st.WindowPadding.y + PanelFrame::kGap;   // card padding + inset, above and below
-      const ImVec2 size(kSideW, ImGui::GetFrameHeightWithSpacing() * (float)(rows + 1) + pad + pad);
-      const ImVec2 keep = ImGui::GetCursorScreenPos();
-      ImGui::SetCursorScreenPos(ImVec2(mn.x, mx.y - size.y));
-      PanelFrame::BeginCard("##v3dadjust", size, {}, ImGuiWindowFlags_NoScrollbar);
-      ImGui::AlignTextToFramePadding();
-      ImGui::TextUnformatted(sLast.mode == 'g' ? T("Move") : sLast.mode == 'r' ? T("Rotate") : T("Scale"));
-      if (ImGui::IsItemClicked())
-         sFold = !sFold;
+      // Clear of the toolpad on the right of the same strip; a viewport too narrow for half a card shows none.
+      const float room = (sSet->gizmoMove && !sBare ? ToolpadCentre(mx, 0).x - tok::view3d_r - tok::space_2 : mx.x) - mn.x;
+      if (room < kSideW * 0.5f)
+         return 0.0f;
+      const ImVec2 size(std::min(kSideW, room), ImGui::GetFrameHeightWithSpacing() * (float)(rows + 1) + pad + pad);
       bool changed = false;
-      if (!sFold)
       {
-         FieldWell::PushStyle();
-         if (sLast.mode == 'g' || sLast.mode == 'r')
+         // Floating: the card must not become the row's last item, or the Properties panel lines up beside it.
+         Ui::Floating at(ImVec2(mn.x, mx.y - size.y));
+         PanelFrame::BeginCard("##v3dadjust", size, {}, ImGuiWindowFlags_NoScrollbar);
+         ImGui::AlignTextToFramePadding();
+         ImGui::TextUnformatted(sLast.mode == 'g' ? T("Move") : sLast.mode == 'r' ? T("Rotate") : T("Scale"));
+         if (ImGui::IsItemClicked())
+            sFold = !sFold;
+         if (!sFold)
          {
-            float* src = sLast.mode == 'g' ? sLast.move : sLast.ax;
-            float disp[3] = { src[0], -src[2], src[1] };   // shown Z up, as the Transform card
-            FieldLabel(sLast.mode == 'g' ? T("Move") : T("Axis"));
-            ImGui::SetNextItemWidth(-1.0f);
-            if (Drag3("##v3dadjv", disp, sLast.mode == 'g' ? 0.01f : 0.01f))
+            FieldWell::PushStyle();
+            if (sLast.mode == 'g' || sLast.mode == 'r')
             {
-               src[0] = disp[0]; src[2] = -disp[1]; src[1] = disp[2];
-               changed = true;
+               float* src = sLast.mode == 'g' ? sLast.move : sLast.ax;
+               float disp[3] = { src[0], -src[2], src[1] };   // shown Z up, as the Transform card
+               FieldLabel(sLast.mode == 'g' ? T("Move") : T("Axis"));
+               ImGui::SetNextItemWidth(-1.0f);
+               if (Drag3("##v3dadjv", disp, sLast.mode == 'g' ? 0.01f : 0.01f))
+               {
+                  src[0] = disp[0]; src[2] = -disp[1]; src[1] = disp[2];
+                  changed = true;
+               }
             }
-         }
-         if (sLast.mode == 'r')
-         {
-            float deg = sLast.angle * 180.0f / kPi;
-            FieldLabel(T("Angle"));
-            ImGui::SetNextItemWidth(-1.0f);
-            if (FieldWell::Slider("##v3dadja", &deg, params::Render3D::adjust_angle_lo, params::Render3D::adjust_angle_hi, "%.1f"))
+            if (sLast.mode == 'r')
             {
-               sLast.angle = deg * kPi / 180.0f;
-               changed = true;
+               float deg = sLast.angle * 180.0f / kPi;
+               FieldLabel(T("Angle"));
+               ImGui::SetNextItemWidth(-1.0f);
+               if (FieldWell::Slider("##v3dadja", &deg, params::Render3D::adjust_angle_lo, params::Render3D::adjust_angle_hi, "%.1f"))
+               {
+                  sLast.angle = deg * kPi / 180.0f;
+                  changed = true;
+               }
             }
+            if (sLast.mode == 's')
+            {
+               FieldLabel(T("Factor"));
+               ImGui::SetNextItemWidth(-1.0f);
+               changed |= FieldWell::Slider("##v3dadjf", &sLast.factor, params::Render3D::adjust_factor_lo, params::Render3D::adjust_factor_hi, "%.3f");
+            }
+            FieldWell::PopStyle();
          }
-         if (sLast.mode == 's')
-         {
-            FieldLabel(T("Factor"));
-            ImGui::SetNextItemWidth(-1.0f);
-            changed |= FieldWell::Slider("##v3dadjf", &sLast.factor, params::Render3D::adjust_factor_lo, params::Render3D::adjust_factor_hi, "%.3f");
-         }
-         FieldWell::PopStyle();
+         PanelFrame::EndCard();
       }
-      PanelFrame::EndCard();
-      ImGui::SetCursorScreenPos(keep);
       if (changed)
          AdjustLast(scene);
+      return size.y;
    }
 
    bool IntInputRow(const char* label, int* v)
@@ -9753,6 +9776,9 @@ namespace
                         ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
       ImGui::GetStyle().WindowPadding = savedPad;
       PopDockedPanelStyle();
+      sLayoutProbe.sideMn = ImGui::GetWindowPos();
+      sLayoutProbe.sideMx = ImVec2(sLayoutProbe.sideMn.x + ImGui::GetWindowWidth(), sLayoutProbe.sideMn.y + ImGui::GetWindowHeight());
+      sLayoutProbe.sideFrame = ImGui::GetFrameCount();
       UiDensity::Compact compact;   // the settings are a compact strip (Photoshop / Affinity Properties size)
       float availW = Ui::AvailW();
       // The title names the tab that is open (Render, Object, Material...), as Blender's Properties header does.
@@ -10459,6 +10485,18 @@ bool View3DEditProbe(std::string* readout, int* axis, bool* plane)
    *axis = sEdit.axis;
    *plane = sEdit.plane;
    return sEdit.op != 0;
+}
+
+// Self-test read-out of the layout, last frame. out: viewport min xy, max xy, Properties panel min xy, max xy,
+// Properties panel drawn (1/0), Adjust Last card drawn (1/0).
+bool View3DLayoutProbe(float out[10])
+{
+   const int last = ImGui::GetFrameCount() - 1;
+   const float v[10] = { sViewMn.x, sViewMn.y, sViewMx.x, sViewMx.y, sLayoutProbe.sideMn.x, sLayoutProbe.sideMn.y,
+                         sLayoutProbe.sideMx.x, sLayoutProbe.sideMx.y, sLayoutProbe.sideFrame >= last ? 1.0f : 0.0f,
+                         sLayoutProbe.adjustFrame >= last ? 1.0f : 0.0f };
+   std::copy(v, v + 10, out);
+   return sNavProbe.frame >= 0;
 }
 
 // Self-test read-out of the view and of what the viewport last saw. out: az, el, dist, target xyz, right xyz, up xyz,

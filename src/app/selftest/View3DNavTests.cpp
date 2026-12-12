@@ -1,6 +1,7 @@
 // 3D View navigation self-test (INFINITE_VIEW3DNAVTEST): synthetic wheel and key events through ImGui, so the real
 // viewport (hover, active id, scroll) is in the loop. Orbit, Shift (no pan), Ctrl zoom, in an empty scene and after an
-// object was added and selected.
+// object was added and selected. Then the bottom-left strip: after a scale the Adjust Last card leaves the Properties
+// panel right of the viewport, and Edit Mode hides the card off its mode bar.
 #include "app/AppShared.h"
 #include "nodes/Scene3DNode.h"
 
@@ -16,6 +17,7 @@
 namespace app
 {
 bool View3DNavProbe(float out[18]);
+bool View3DLayoutProbe(float out[10]);
 void View3DAddNode(GraphNode& gn);
 void View3DTestEdit(bool on);
 bool View3DEditProbe(std::string* readout, int* axis, bool* plane);
@@ -149,7 +151,43 @@ void RunView3DNavTest(int f)
       Check("Ctrl + scroll zooms", zoomed(before, Read()));
       io.AddKeyEvent(ImGuiMod_Ctrl, false);
       break;
+   // A scale confirmed with Enter opens the Adjust Last card at the viewport's foot. The Properties panel must stay
+   // right of the viewport, full height, not beside the card (it sat there squashed, 2026-12-12).
    case 39:
+      before = Read();
+      io.AddMousePosEvent(before.v[12], before.v[13]);
+      break;
+   case 41: io.AddKeyEvent(ImGuiKey_S, true); break;
+   case 42: io.AddKeyEvent(ImGuiKey_S, false); break;
+   case 44: io.AddMousePosEvent(before.v[12] + 60.0f, before.v[13]); break;
+   case 46: io.AddKeyEvent(ImGuiKey_Enter, true); break;
+   case 47: io.AddKeyEvent(ImGuiKey_Enter, false); break;
+   case 50:
+   {
+      float l[10] = {};
+      const bool ok = View3DLayoutProbe(l);
+      printf("  viewport %.0f,%.0f - %.0f,%.0f  properties %.0f,%.0f - %.0f,%.0f  drawn %.0f  adjust card %.0f\n", l[0], l[1], l[2],
+             l[3], l[4], l[5], l[6], l[7], l[8], l[9]);
+      Check("a confirmed scale opens the Adjust Last card", ok && l[9] > 0.5f);
+      Check("the Properties panel is drawn", l[8] > 0.5f);
+      Check("the Properties panel sits right of the viewport", l[4] >= l[2] - 0.5f);
+      Check("the Properties panel starts at the viewport's top", std::abs(l[5] - l[1]) < 1.0f);
+      Check("the Properties panel runs the viewport's height", l[7] - l[5] >= (l[3] - l[1]) - 1.0f);
+      break;
+   }
+   // Edit Mode owns the bottom-left strip (Points / Edges / Faces and its readout): the object's card steps aside.
+   case 51:
+      View3DTestEdit(true);
+      break;
+   case 54:
+   {
+      float l[10] = {};
+      View3DLayoutProbe(l);
+      Check("Edit Mode: the Adjust Last card is not over the mode bar", l[9] < 0.5f);
+      View3DTestEdit(false);
+      break;
+   }
+   case 57:
       printf("VIEW3DNAVTEST %s\n", sOk ? "OK" : "FAIL");
       break;
    default:
