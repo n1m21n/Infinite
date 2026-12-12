@@ -1493,6 +1493,11 @@ Scene2DNode::~Scene2DNode()
       GLUtil::DestroyFbo(f);
    for (GLUtil::Fbo* f : { &mEff[0], &mEff[1], &mShBlur[0], &mShBlur[1] })
       GLUtil::DestroyFbo(*f);
+   for (auto& kv : mEffCache)
+   {
+      GLUtil::DestroyFbo(kv.second.done);
+      GLUtil::DestroyFbo(kv.second.pivot);
+   }
    if (mLutTex != 0)
       glDeleteTextures(1, &mLutTex);
    for (auto& kv : mLensDepth)
@@ -5332,13 +5337,18 @@ namespace
 
 // One stamp per top-level entry (the layer and everything inside it): its saved lines, what its sources hand back,
 // and the shared state it reads. `global` takes the lines that touch every layer.
-void Scene2DNode::TopHashes(const std::vector<const Layer*>& kids, std::vector<unsigned long long>& out, unsigned long long& global)
+// Per-layer line hashes of mText (and the document's own lines), redone only when the text or the layer count
+// changes. mTopHashLinesNoFx leaves out a layer's effect-stack lines, so the effect cache can tell the layer's own
+// picture from its effects; mEffLineHash is each effect's own lines, by layer id and stack index.
+void Scene2DNode::RefreshLineHashes()
 {
-   if (mTopHashLayerCount != mLayers.size() || mTopHashText != mText)
-   {
+   if (mTopHashLayerCount == mLayers.size() && mTopHashText == mText)
+      return;
    std::unordered_map<int, unsigned long long>& lines = mTopHashLines;
    lines.clear();
-   global = 1469598103934665603ull;
+   mTopHashLinesNoFx.clear();
+   mEffLineHash.clear();
+   unsigned long long global = 1469598103934665603ull;
    size_t pos = 0;
    while (pos < mText.size())
    {
@@ -5353,16 +5363,81 @@ void Scene2DNode::TopHashes(const std::vector<const Layer*>& kids, std::vector<u
       if (key != "next" && key != "guidesx" && key != "guidesy")
       {
          unsigned long long& h = perLayer ? lines[id] : global;
+         unsigned long long line = 1469598103934665603ull;
          for (size_t k = pos; k < eol; k++)
+         {
             h = Mix(h, (unsigned char)mText[k]);
+            line = Mix(line, (unsigned char)mText[k]);
+         }
          h = Mix(h, '\n');
+         if (perLayer)
+         {
+            int idx = -1;
+            const bool fxLine = (key == "eff" || key == "effentry" || key == "efffile" || key == "effstops") &&
+                                std::sscanf(mText.c_str() + sp + 1, "%*d %d", &idx) == 1 && idx >= 0;
+            if (fxLine)
+            {
+               unsigned long long& e = mEffLineHash[((unsigned long long)(unsigned)id << 8) | (unsigned long long)(idx & 255)];
+               e = Mix(e == 0 ? 1469598103934665603ull : e, line);
+            }
+            else
+            {
+               auto it = mTopHashLinesNoFx.try_emplace(id, 1469598103934665603ull).first;
+               it->second = Mix(Mix(it->second, line), '\n');
+            }
+         }
       }
       pos = eol + 1;
    }
    mTopHashDoc = global;
    mTopHashText = mText;
    mTopHashLayerCount = mLayers.size();
-   }
+}
+
+// What one layer (not its children) shows, as TopHashes counts it: its text, its sources' revisions, paint edits,
+// a stroke on it, the drives (adjustment layers) and the comp camera (3D). `lines` is the per-layer line table to use;
+// withEffects adds its effect stack's runtime state (node params, masks).
+unsigned long long Scene2DNode::LayerOwnHash(const Layer& l, const std::unordered_map<int, unsigned long long>& lines,
+                                             bool withEffects, const CompCam& cam)
+{
+   unsigned long long h = 1469598103934665603ull;
+   const auto lineIt = lines.find(l.id);
+   h = Mix(Mix(h, (unsigned long long)l.id), lineIt == lines.end() ? 0ull : lineIt->second);
+   if (withEffects)
+      h = Mix(h, EffectsHash(l, -1));
+   for (INode* n : { Source(l), l.maskOn ? MaskSource(l) : nullptr })
+      if (n != nullptr)
+      {
+         h = Mix(h, (unsigned long long)(uintptr_t)n);
+         if (auto* geo = dynamic_cast<IGeometrySource*>(n))
+            h = Mix(Mix(h, geo->MeshRevision()), geo->MaterialRevision());
+         h = Mix(h, n->TextureRevision());
+         h = Mix(h, (unsigned long long)n->GetOutputWidth() * 65536ull + (unsigned long long)n->GetOutputHeight());
+      }
+   if (l.kind == Kind::Paint || l.kind == Kind::Vector || l.kind == Kind::Text || l.HasPixelMask() || l.HasFilterMask() || l.HasSkin())
+      h = Mix(h, mPaintEdits);
+   if (mStroke.Active() && mPaintId == l.id)
+      h = Mix(h, (unsigned long long)mStroke.DabCount() + 1ull);
+   if (l.kind == Kind::Adjust)
+      for (float v : drive)
+      {
+         unsigned bits = 0;
+         std::memcpy(&bits, &v, sizeof bits);
+         h = Mix(h, bits);
+      }
+   if (l.is3d || dynamic_cast<IGeometrySource*>(Source(l)) != nullptr)
+      for (float v : { cam.zoom, cam.pos[0], cam.pos[1], cam.pos[2], cam.rot[0], cam.rot[1], cam.rot[2], cam.rot[4], cam.rot[8] })
+      {
+         unsigned bits = 0;
+         std::memcpy(&bits, &v, sizeof bits);
+         h = Mix(h, bits);
+      }
+   return h;
+}
+
+void Scene2DNode::TopHashes(const std::vector<const Layer*>& kids, std::vector<unsigned long long>& out, unsigned long long& global)
+{
+   RefreshLineHashes();
    global = mTopHashDoc;
    global = Mix(global, (unsigned long long)soloLayer);
    const CompCam cam = Camera();
@@ -5374,36 +5449,8 @@ void Scene2DNode::TopHashes(const std::vector<const Layer*>& kids, std::vector<u
       {
          if (!IsInside(l.id, kids[i]->id))
             continue;
-         const auto lineIt = mTopHashLines.find(l.id);
-         h = Mix(Mix(h, (unsigned long long)l.id), lineIt == mTopHashLines.end() ? 0ull : lineIt->second);
-         h = Mix(h, EffectsHash(l, -1));
-         for (INode* n : { Source(l), l.maskOn ? MaskSource(l) : nullptr })
-            if (n != nullptr)
-            {
-               h = Mix(h, (unsigned long long)(uintptr_t)n);
-               if (auto* geo = dynamic_cast<IGeometrySource*>(n))
-                  h = Mix(Mix(h, geo->MeshRevision()), geo->MaterialRevision());
-               h = Mix(h, n->TextureRevision());
-               h = Mix(h, (unsigned long long)n->GetOutputWidth() * 65536ull + (unsigned long long)n->GetOutputHeight());
-            }
-         if (l.kind == Kind::Paint || l.kind == Kind::Vector || l.kind == Kind::Text || l.HasPixelMask() || l.HasFilterMask() || l.HasSkin())
-            h = Mix(h, mPaintEdits);
-         if (mStroke.Active() && mPaintId == l.id)
-            h = Mix(h, (unsigned long long)mStroke.DabCount() + 1ull);
-         if (l.kind == Kind::Adjust)
-            for (float v : drive)
-            {
-               unsigned bits = 0;
-               std::memcpy(&bits, &v, sizeof bits);
-               h = Mix(h, bits);
-            }
-         if (l.is3d || dynamic_cast<IGeometrySource*>(Source(l)) != nullptr)
-            for (float v : { cam.zoom, cam.pos[0], cam.pos[1], cam.pos[2], cam.rot[0], cam.rot[1], cam.rot[2], cam.rot[4], cam.rot[8] })
-            {
-               unsigned bits = 0;
-               std::memcpy(&bits, &v, sizeof bits);
-               h = Mix(h, bits);
-            }
+         // Same fold as before the split: the layer's id and line, then the rest of its own hash.
+         h = Mix(h, LayerOwnHash(l, mTopHashLines, true, cam));
       }
       out[i] = h;
    }
@@ -5695,6 +5742,7 @@ void Scene2DNode::CookIfNeeded(int frameId)
    if (stamp == mStamp && mOut.tex != 0 && mOut.w == mDoc.w && mOut.h == mDoc.h)
       return;
    mStamp = stamp;
+   PruneEffCache();   // layers gone or without effects give their kept pictures back
 
    if (!EnsureShaders())
       return;

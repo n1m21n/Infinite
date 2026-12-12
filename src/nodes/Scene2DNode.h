@@ -686,6 +686,7 @@ public:
    static bool ParseStyle(const std::string& text, Layer& l);
    static bool ParseEffectLine(const std::string& key, std::istream& s, Layer& l);
    unsigned long long mEffDraws = 0;   // effect stacks drawn (tests: an unchanged stack is not redrawn)
+   unsigned long long mEffRuns = 0;    // single effects run (the effect cache skips the unchanged ones)
    unsigned long long mBatched = 0, mPasses = 0;   // layers drawn in a batch / single passes (tests)
    // Colour Lookup: a .cube or .3dl file's size and RGB table (size^3 rows, red fastest); false when it cannot be read.
    static bool ReadCube(const std::string& path, int& size, std::vector<float>& rgb);
@@ -1947,6 +1948,23 @@ private:
    void DrawEffects(const Layer& l, int depth, int frameId, float opacityMul, bool clipMode);
    bool EffMix(int ping, unsigned base, unsigned fx, unsigned mask, float opacity, int blend, bool toMask);
    unsigned long long EffectsHash(const Layer& l, int frameId);
+   // Effect stack cache, by layer id. The effects run on the layer drawn alone, so their result depends only on the
+   // layer and the stack, never on what is under it: `done` is the stack's finished picture, reused while neither
+   // changes (another layer animating, the transport playing, a layer above being moved), and `pivot` is the picture
+   // going into effect `pivotAt` (the one being edited), so dragging one effect's control reruns that effect and the
+   // ones after it instead of the whole stack. `prefix` is the last run's key going into each effect, then the end.
+   struct EffCache
+   {
+      GLUtil::Fbo done, pivot;
+      unsigned long long doneKey = 0, pivotKey = 0;
+      int pivotAt = -1;
+      std::vector<unsigned long long> prefix;
+   };
+   std::map<int, EffCache> mEffCache;
+   // One effect's key: its lines in the text plus what lives on its node; volatile when it changes by itself
+   // (animated, time-driven, waiting on a model) and must rerun every frame.
+   unsigned long long EffectKey(const Layer& l, size_t index, bool& isVolatile);
+   void PruneEffCache();
    unsigned mLumaBlurProgram = 0;
    bool BindLookup(const std::string& path);
    unsigned BlurLuma(unsigned src, float radius);
@@ -2030,16 +2048,22 @@ private:
    unsigned long long mGlobalHash = 0;
    std::vector<unsigned long long> mKidHash;
    void TopHashes(const std::vector<const Layer*>& kids, std::vector<unsigned long long>& out, unsigned long long& global);
+   void RefreshLineHashes();
+   unsigned long long LayerOwnHash(const Layer& l, const std::unordered_map<int, unsigned long long>& lines, bool withEffects,
+                                   const CompCam& cam);
    // TopHashes' parse of mText (per-layer line hashes + the document hash), reused until mText
    // or the layer count changes: the text is re-scanned only on an edit, not every composite frame.
    std::string mTopHashText;
    size_t mTopHashLayerCount = (size_t)-1;
    std::unordered_map<int, unsigned long long> mTopHashLines;
+   std::unordered_map<int, unsigned long long> mTopHashLinesNoFx;    // the same without effect-stack lines
+   std::unordered_map<unsigned long long, unsigned long long> mEffLineHash;   // (layer id << 8 | index) -> that effect's lines
    unsigned long long mTopHashDoc = 0;
    unsigned long long BelowKey(const std::vector<const Layer*>& kids, const std::vector<unsigned long long>& hashes, size_t at,
                                unsigned long long global);
 public:
    static bool sBelowCache;          // tests turn it off to compare pictures
+   static bool sEffCache;            // effect stack cache (tests and the bench turn it off to compare pictures)
    static bool sLensDepthAuto;       // Lens Blur asks the depth model on its own (tests turn it off: even blur)
    static bool sBatch;               // batched layer passes (tests turn it off to compare pictures)
    static bool sExport;              // drawing for an export: layers marked noExport stay out

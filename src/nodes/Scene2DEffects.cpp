@@ -5,6 +5,8 @@
 #include "Scene2DNode.h"
 #include "GLUtil.h"
 #include "RemoveBgNode.h"
+#include "FilterNode.h"
+#include "Transport.h"
 
 #include "gl3.h"
 #include <algorithm>
@@ -393,72 +395,275 @@ bool Scene2DNode::EffMix(int ping, unsigned base, unsigned fx, unsigned mask, fl
    return true;
 }
 
-void Scene2DNode::DrawEffects(const Layer& l, int depth, int frameId, float opacityMul, bool clipMode)
+bool Scene2DNode::sEffCache = true;
+
+namespace
 {
-   mEffDraws++;
-   // The layer alone (its filters already on it), at full strength, in document space.
-   Layer plain = l;
-   plain.effects.clear();
-   plain.effMaskUid = 0;
-   plain.blend = 0;
-   plain.opacity = 1.0f;
-   plain.fill = 1.0f;
-   plain.clip = false;
-   const Layer fresh;
-   std::copy(fresh.bifT, fresh.bifT + 4, plain.bifT);
-   std::copy(fresh.bifU, fresh.bifU + 4, plain.bifU);
-   const float clear[4] = { 0, 0, 0, 0 };
-   Clear(PairAt(depth + 1), clear);
-   DrawLayer(plain, depth + 1, frameId, 1.0f, false);
-   const unsigned orig = PairAt(depth + 1).Tex();
-   unsigned cur = orig;
-   int ping = 0;
-   for (const Effect& e : l.effects)
+   // A texture's picture into `dst` at document size (both are our own framebuffers).
+   void CopyInto(unsigned srcFbo, GLUtil::Fbo& dst, int w, int h)
    {
-      if (!e.on)
-         continue;
-      unsigned out = 0;
-      if (e.uid == 0)
-      {
-         if (RunAdjust(AdjLayerOf(e), cur))
-            out = mAdjFbo.tex;
-      }
-      else
-      {
-         INode* n = ResolveUid ? ResolveUid(e.uid) : nullptr;
-         if (n == nullptr || n->bypassed)
-            continue;
-         Layer tmp;
-         tmp.kind = Kind::Node;
-         tmp.uid = e.uid;
-         if (CookOnBelow(tmp, n, cur))
-            out = n->GetOutputTexture();
-      }
-      if (out == 0 || !EffMix(ping, cur, out, 0, e.opacity, e.blend, e.toMask))
-         continue;
-      cur = mEff[ping].tex;
-      ping ^= 1;
+      GLint prevR = 0, prevD = 0;
+      glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &prevR);
+      glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &prevD);
+      glBindFramebuffer(GL_READ_FRAMEBUFFER, srcFbo);
+      glBindFramebuffer(GL_DRAW_FRAMEBUFFER, dst.fbo);
+      glBlitFramebuffer(0, 0, w, h, 0, 0, w, h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+      glBindFramebuffer(GL_READ_FRAMEBUFFER, prevR);
+      glBindFramebuffer(GL_DRAW_FRAMEBUFFER, prevD);
    }
-   if (INode* m = NodeThrough(l.effMaskUid))
+}
+
+unsigned long long Scene2DNode::EffectKey(const Layer& l, size_t index, bool& isVolatile)
+{
+   const Effect& e = l.effects[index];
+   unsigned long long h = 1469598103934665603ull;
+   const auto it = mEffLineHash.find(((unsigned long long)(unsigned)l.id << 8) | (unsigned long long)(index & 255));
+   h = EMix(h, it != mEffLineHash.end() ? it->second : 0ull);
+   // The struct itself too, in case it was changed without a commit: on/opacity/blend decide whether it runs at all.
+   h = EMix(EMix(EMix(EMix(h, e.on ? 3ull : 5ull), FloatBits(e.opacity)), (unsigned long long)e.blend), e.toMask ? 7ull : 11ull);
+   h = EMix(EMix(h, e.uid), (unsigned long long)e.adjType);
+   if (!e.on)
+      return h;
+   if (e.uid == 0)
    {
-      m->CookIfNeeded(frameId);
-      if (const unsigned mt = m->GetOutputTexture())
-         if (cur != orig && EffMix(ping, orig, cur, mt, 1.0f, 0, false))
+      // Lens Blur waits on a depth model and shows unblurred until it lands: never kept.
+      if (e.adjType == kAdjLensBlur)
+         isVolatile = true;
+      return isVolatile ? EMix(h, NextTextureRevision()) : h;
+   }
+   INode* n = ResolveUid ? ResolveUid(e.uid) : nullptr;
+   h = EMix(h, (unsigned long long)(uintptr_t)n);
+   if (n == nullptr)
+      return h;
+   h = EMix(h, n->bypassed ? 1ull : 2ull);
+   ParamSnapshot snap;
+   n->VisitParams(snap);
+   for (float v : snap.values)
+      h = EMix(h, FloatBits(v));
+   for (const std::string& t : snap.texts)
+      for (char c : t)
+         h = EMix(h, (unsigned char)c);
+   if (e.animated || n->IsLiveInput())
+      isVolatile = true;
+   if (auto* f = dynamic_cast<FilterNode*>(n))
+   {
+      if (f->UsesTime())
+         h = EMix(h, FloatBits((float)Transport::Instance().Seconds()));
+      // A second input (a helper such as a palette): its picture is part of the result.
+      if (f->Def().inputs > 1)
+         if (INode* src2 = f->Input2().Resolved())
          {
-            cur = mEff[ping].tex;
-            ping ^= 1;
+            h = EMix(EMix(h, (unsigned long long)(uintptr_t)src2), src2->TextureRevision());
+            h = EMix(h, (unsigned long long)src2->GetOutputWidth() * 65536ull + (unsigned long long)src2->GetOutputHeight());
          }
    }
-   // The painted filter mask: black brings the layer back as it was, white keeps the effects (live while painted).
-   if (l.HasFilterMask() && cur != orig)
+   if (auto* rbg = dynamic_cast<RemoveBgNode*>(n))
    {
-      auto it = mFxMasks.find(l.id);
-      if (it != mFxMasks.end() && it->second.fbo.tex != 0)
+      h = EMix(h, n->TextureRevision());
+      for (char c : rbg->Status())
+         h = EMix(h, (unsigned char)c);
+      if (rbg->NeedsMask() || rbg->autoRefresh || (!rbg->HasMask() && rbg->maskActive))
+         isVolatile = true;
+   }
+   return isVolatile ? EMix(h, NextTextureRevision()) : h;
+}
+
+void Scene2DNode::PruneEffCache()
+{
+   for (auto it = mEffCache.begin(); it != mEffCache.end();)
+   {
+      const Layer* l = FindConst(it->first);
+      if (l == nullptr || !l->HasEffects() || !sEffCache)
       {
-         const bool live = mStroke.Active() && mPaintId == l.id && mPaintTarget == 3;
-         const unsigned mt = live ? mStroke.DisplayTexture(it->second.fbo) : it->second.fbo.tex;
-         if (EffMix(ping, orig, cur, mt, 1.0f, 0, false))
-            cur = mEff[ping].tex;
+         GLUtil::RetireFbo(it->second.done);
+         GLUtil::RetireFbo(it->second.pivot);
+         it = mEffCache.erase(it);
+      }
+      else
+         ++it;
+   }
+}
+
+void Scene2DNode::DrawEffects(const Layer& l, int depth, int frameId, float opacityMul, bool clipMode)
+{
+   const size_t n = l.effects.size();
+   // Keys: the layer's own picture, then one more per effect, so pk[i] says what goes into effect i and pk[n] what
+   // comes out of the stack. A group (its children, solo, export flags) or a layer cooked on the picture under it, or
+   // one being painted, is drawn the old way: every effect, every time.
+   const bool painting = mStroke.Active() && mPaintId == l.id;
+   EffCache* cache = nullptr;
+   std::vector<unsigned long long> pk;
+   size_t volatileAt = n;   // first effect that changes by itself
+   unsigned long long doneKey = 0;
+   if (sEffCache && l.kind != Kind::Group && !l.below && !painting && n < 256)
+   {
+      RefreshLineHashes();
+      const CompCam cam = Camera();
+      unsigned long long base = LayerOwnHash(l, mTopHashLinesNoFx, false, cam);
+      base = EMix(EMix(EMix(base, mTopHashDoc), (unsigned long long)mDoc.w * 65536ull + (unsigned long long)mDoc.h),
+                  sExport ? 13ull : 17ull);
+      for (float v : drive)
+         base = EMix(base, FloatBits(v));
+      // Bound layer numbers: a modulator writes them straight into the layer, not the text.
+      for (const ModSlot& m : mDoc.slots)
+         if (m.layer == l.id)
+            if (Layer* ml = FindLayer(m.layer))
+               if (const float* v = LayerFieldPtr(*ml, m.field))
+                  base = EMix(EMix(base, (unsigned long long)m.field), FloatBits(*v));
+      pk.resize(n + 1);
+      pk[0] = base;
+      for (size_t i = 0; i < n; i++)
+      {
+         bool vol = false;
+         pk[i + 1] = EMix(pk[i], EffectKey(l, i, vol));
+         if (vol && volatileAt == n)
+            volatileAt = i;
+      }
+      doneKey = EMix(pk[n], (unsigned long long)l.effMaskUid);
+      if (INode* m = NodeThrough(l.effMaskUid))
+      {
+         m->CookIfNeeded(frameId);
+         doneKey = EMix(EMix(doneKey, (unsigned long long)(uintptr_t)m), m->TextureRevision());
+      }
+      cache = &mEffCache[l.id];
+   }
+   const bool sized = cache != nullptr && cache->done.w == mDoc.w && cache->done.h == mDoc.h;
+   unsigned cur = 0;
+   if (cache != nullptr && sized && volatileAt == n && cache->done.tex != 0 && cache->doneKey == doneKey)
+      cur = cache->done.tex;   // nothing the stack reads changed: its last picture as it was
+   else
+   {
+      mEffDraws++;
+      // Where to start: the picture kept going into the edited effect, when everything before it is unchanged.
+      size_t start = 0;
+      unsigned curFbo = 0;
+      if (cache != nullptr && cache->pivotAt > 0 && (size_t)cache->pivotAt <= n && cache->pivot.tex != 0 &&
+          cache->pivot.w == mDoc.w && cache->pivot.h == mDoc.h && cache->pivotKey == pk[(size_t)cache->pivotAt])
+      {
+         start = (size_t)cache->pivotAt;
+         cur = cache->pivot.tex;
+         curFbo = cache->pivot.fbo;
+      }
+      // The effect being edited: the first whose key moved since the last run while the layer itself held still.
+      size_t edit = n;
+      if (cache != nullptr && cache->prefix.size() >= 1 && cache->prefix[0] == pk[0])
+         for (size_t i = 0; i < n; i++)
+            if (i + 1 >= cache->prefix.size() || cache->prefix[i + 1] != pk[i + 1])
+            {
+               edit = i;
+               break;
+            }
+      // The layer alone (its filters already on it), at full strength, in document space; also needed by the masks.
+      unsigned orig = 0;
+      const bool masked = l.effMaskUid != 0 || l.HasFilterMask();
+      if (start == 0 || masked)
+      {
+         Layer plain = l;
+         plain.effects.clear();
+         plain.effMaskUid = 0;
+         plain.blend = 0;
+         plain.opacity = 1.0f;
+         plain.fill = 1.0f;
+         plain.clip = false;
+         const Layer fresh;
+         std::copy(fresh.bifT, fresh.bifT + 4, plain.bifT);
+         std::copy(fresh.bifU, fresh.bifU + 4, plain.bifU);
+         const float clear[4] = { 0, 0, 0, 0 };
+         Clear(PairAt(depth + 1), clear);
+         DrawLayer(plain, depth + 1, frameId, 1.0f, false);
+         Pair& p = PairAt(depth + 1);
+         orig = p.Tex();
+         if (start == 0)
+         {
+            cur = orig;
+            curFbo = p.f[p.cur].fbo;
+         }
+      }
+      bool clean = true;   // every effect so far ran: a picture from here on may be kept
+      int ping = 0;
+      for (size_t i = start; i < n; i++)
+      {
+         const Effect& e = l.effects[i];
+         if (cache != nullptr && i == edit && i > start && i > 0 && clean && curFbo != 0 &&
+             GLUtil::EnsureFbo(cache->pivot, mDoc.w, mDoc.h, GLUtil::ImageWorkingFormat(), "Scene2DEff pivot"))
+         {
+            CopyInto(curFbo, cache->pivot, mDoc.w, mDoc.h);
+            cache->pivotAt = (int)i;
+            cache->pivotKey = pk[i];
+         }
+         if (!e.on)
+            continue;
+         unsigned out = 0;
+         bool skipped = false;   // a node effect with no node, or a bypassed one: not run, and that is settled
+         if (e.uid == 0)
+         {
+            if (RunAdjust(AdjLayerOf(e), cur))
+               out = mAdjFbo.tex;
+         }
+         else
+         {
+            INode* node = ResolveUid ? ResolveUid(e.uid) : nullptr;
+            if (node == nullptr || node->bypassed)
+               skipped = true;
+            else
+            {
+               Layer tmp;
+               tmp.kind = Kind::Node;
+               tmp.uid = e.uid;
+               if (CookOnBelow(tmp, node, cur))
+                  out = node->GetOutputTexture();
+            }
+         }
+         if (skipped)
+            continue;
+         mEffRuns++;
+         if (out == 0 || !EffMix(ping, cur, out, 0, e.opacity, e.blend, e.toMask))
+         {
+            clean = false;
+            continue;
+         }
+         cur = mEff[ping].tex;
+         curFbo = mEff[ping].fbo;
+         ping ^= 1;
+      }
+      if (INode* m = NodeThrough(l.effMaskUid))
+      {
+         m->CookIfNeeded(frameId);
+         if (const unsigned mt = m->GetOutputTexture())
+            if (orig != 0 && cur != orig && EffMix(ping, orig, cur, mt, 1.0f, 0, false))
+            {
+               cur = mEff[ping].tex;
+               curFbo = mEff[ping].fbo;
+               ping ^= 1;
+            }
+      }
+      // The painted filter mask: black brings the layer back as it was, white keeps the effects (live while painted).
+      if (l.HasFilterMask() && orig != 0 && cur != orig)
+      {
+         auto it = mFxMasks.find(l.id);
+         if (it != mFxMasks.end() && it->second.fbo.tex != 0)
+         {
+            const bool live = mStroke.Active() && mPaintId == l.id && mPaintTarget == 3;
+            const unsigned mt = live ? mStroke.DisplayTexture(it->second.fbo) : it->second.fbo.tex;
+            if (EffMix(ping, orig, cur, mt, 1.0f, 0, false))
+            {
+               cur = mEff[ping].tex;
+               curFbo = mEff[ping].fbo;
+            }
+         }
+      }
+      if (cache != nullptr)
+      {
+         cache->prefix = pk;
+         if (clean && volatileAt == n && curFbo != 0 &&
+             GLUtil::EnsureFbo(cache->done, mDoc.w, mDoc.h, GLUtil::ImageWorkingFormat(), "Scene2DEff done"))
+         {
+            CopyInto(curFbo, cache->done, mDoc.w, mDoc.h);
+            cache->doneKey = doneKey;
+            cur = cache->done.tex;
+         }
+         else
+            cache->doneKey = 0;
       }
    }
    PassArgs a;

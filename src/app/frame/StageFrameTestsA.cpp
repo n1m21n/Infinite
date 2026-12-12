@@ -2012,6 +2012,11 @@ void DrawFrameTestsA(FrameCtx& fc)
          const int rc = RunView2DBench(getenv("INFINITE_VIEW2DBENCH"));
          std::_Exit(rc);
       }
+      if (getenv("INFINITE_VIEW2DFXBENCH") != nullptr && frameId == 4)
+      {
+         const int rc = RunView2DFxBench(getenv("INFINITE_VIEW2DFXBENCH"));
+         std::_Exit(rc);
+      }
       if (getenv("INFINITE_AB2D") != nullptr && frameId == 4)
       {
          const int abFails = View2DAffinityAb(getenv("INFINITE_AB2D"));
