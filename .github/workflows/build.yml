@@ -43,9 +43,9 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: "Run only one platform (a manual run; a push always runs everything)"
+        description: "Run only one platform, or only the layout gate (a manual run; a push always runs everything)"
         type: choice
-        options: [all, windows, linux, macos]
+        options: [all, windows, linux, macos, layout]
         default: all
 
 # On branches, a force-push mid-run should cancel the superseded run, not
@@ -775,7 +775,8 @@ jobs:
   linux-ui-layout:
     name: Linux UI layout gate (Xvfb)
     needs: detect
-    if: needs.detect.outputs.has_linux == 'true'
+    # only=layout: a manual run of this job alone, to iterate on layout fixes without the full matrix.
+    if: needs.detect.outputs.has_linux == 'true' || inputs.only == 'layout'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
