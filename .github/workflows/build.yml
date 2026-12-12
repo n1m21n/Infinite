@@ -52,8 +52,11 @@ on:
 # queue behind it. On main every run is allowed to finish: cancelling there
 # meant a burst of pushes left main with no finished build for days. A newer
 # push still waits as the one pending run behind the running one.
+# The group is keyed by branch name (head_ref for a PR), so a push to a PR's
+# branch and the PR's own run share one group: a branch with an open PR runs
+# the 13-job matrix once per push, not twice.
 concurrency:
-  group: build-${{ github.ref }}
+  group: build-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
