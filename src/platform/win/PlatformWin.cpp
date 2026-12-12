@@ -718,7 +718,7 @@ namespace Platform
          switch (msg)
          {
             case WM_SETCURSOR:
-               SetCursor(LoadCursorW(nullptr, IDC_CROSS));
+               SetCursor(LoadCursorW(nullptr, MAKEINTRESOURCEW(32515) /* IDC_CROSS */));
                return TRUE;
             case WM_MOUSEMOVE:
             case WM_TIMER:
@@ -835,13 +835,13 @@ namespace Platform
          cover.cbSize = sizeof(cover);
          cover.lpfnWndProc = PickCoverProc;
          cover.hInstance = inst;
-         cover.hCursor = LoadCursorW(nullptr, IDC_CROSS);
+         cover.hCursor = LoadCursorW(nullptr, MAKEINTRESOURCEW(32515) /* IDC_CROSS */);
          cover.lpszClassName = L"InfiniteColourPickCover";
          WNDCLASSEXW loupe = {};
          loupe.cbSize = sizeof(loupe);
          loupe.lpfnWndProc = PickLoupeProc;
          loupe.hInstance = inst;
-         loupe.hCursor = LoadCursorW(nullptr, IDC_CROSS);
+         loupe.hCursor = LoadCursorW(nullptr, MAKEINTRESOURCEW(32515) /* IDC_CROSS */);
          loupe.lpszClassName = L"InfiniteColourPickLoupe";
          sOk = RegisterClassExW(&cover) != 0 && RegisterClassExW(&loupe) != 0;
          return sOk;
