@@ -195,6 +195,10 @@ namespace app
       }
    }
 
+   // Startup: every file dialog (not only Save) opens attached to the main window. Call on the main
+   // thread with the main window's context current.
+   void NoteDialogParentWindow() { NoteSaveDialogParent(); }
+
    bool SaveDialogPending() { return gSaveDialogJob != nullptr; }
 
    // Once a frame: a Save dialog answered on the worker is written here, on the main thread.

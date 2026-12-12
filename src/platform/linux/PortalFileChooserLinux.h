@@ -1,6 +1,7 @@
 #pragma once
 
-// Save dialog through the desktop's file chooser portal (org.freedesktop.portal.FileChooser),
+// File dialogs through the desktop's file chooser portal (org.freedesktop.portal.FileChooser):
+// SaveFile for saves, OpenFile for opening one or several files or a folder,
 // spoken over libdbus loaded at run time, the same way Ipc.cpp reaches rtkit: no build
 // dependency, and a machine without libdbus or without a portal just reports Unavailable.
 //
@@ -38,15 +39,25 @@ namespace Platform
          Unavailable // no libdbus, no session bus, no portal, or the portal failed: use another dialog
       };
 
-      struct SaveRequest
+      enum class Mode
       {
+         Save,     // FileChooser.SaveFile
+         Open,     // FileChooser.OpenFile, one file
+         OpenMany, // FileChooser.OpenFile, multiple=true
+         Folder    // FileChooser.OpenFile, directory=true
+      };
+
+      struct Request
+      {
+         Mode mode = Mode::Save;
          std::string parentWindow; // "x11:<hex id>" or "" (no parent)
          std::string title;
          std::string folder;       // start folder, absolute
-         std::string name;         // suggested file name, no folder
+         std::string name;         // suggested file name, no folder (Save only)
          std::string filterName;   // "Infinite patch (*.inf)"
          std::vector<std::string> patterns; // { "*.inf" }
       };
+      using SaveRequest = Request;
 
       namespace detail
       {
@@ -251,7 +262,7 @@ namespace Platform
             a.iterCloseContainer(into, &filter);
          }
 
-         inline void AppendFilterOptions(const Api& a, DBusMessageIter* dict, const SaveRequest& req)
+         inline void AppendFilterOptions(const Api& a, DBusMessageIter* dict, const Request& req)
          {
             if (req.patterns.empty())
                return;
@@ -281,8 +292,8 @@ namespace Platform
             }
          }
 
-         // Request.Response(u response, a{sv} results): the code, and the first of results["uris"].
-         inline bool ReadResponse(const Api& a, void* msg, uint32_t& code, std::string& uri)
+         // Request.Response(u response, a{sv} results): the code, and every entry of results["uris"].
+         inline bool ReadResponse(const Api& a, void* msg, uint32_t& code, std::vector<std::string>& uris)
          {
             DBusMessageIter args;
             if (!a.iterInit(msg, &args) || a.iterGetArgType(&args) != kUint32)
@@ -306,12 +317,14 @@ namespace Platform
                   if (a.iterGetArgType(&var) == kArray)
                   {
                      a.iterRecurse(&var, &list);
-                     if (a.iterGetArgType(&list) == kString)
+                     while (a.iterGetArgType(&list) == kString)
                      {
                         const char* s = nullptr;
                         a.iterGetBasic(&list, &s);
                         if (s)
-                           uri = s;
+                           uris.push_back(s);
+                        if (!a.iterNext(&list))
+                           break;
                      }
                   }
                }
@@ -322,12 +335,12 @@ namespace Platform
          }
       }
 
-      // Blocks until the user answers (call it off the main thread). `why` gets a short reason
-      // for the log when the result is Unavailable.
-      inline Outcome SaveFile(const SaveRequest& req, std::string& outPath, std::string& why)
+      // Blocks until the user answers. `why` gets a short reason for the log when the result is
+      // Unavailable. outPaths holds one path (Save, Open, Folder) or one or more (OpenMany).
+      inline Outcome Choose(const Request& req, std::vector<std::string>& outPaths, std::string& why)
       {
          using namespace detail;
-         outPath.clear();
+         outPaths.clear();
          if (const char* off = std::getenv("INFINITE_NO_PORTAL"); off && off[0] != '\0' && off[0] != '0')
          {
             why = "INFINITE_NO_PORTAL is set";
@@ -363,7 +376,7 @@ namespace Platform
          // the call means a fast answer cannot be missed.
          static std::atomic<unsigned> sCounter { 0 };
          char token[64];
-         std::snprintf(token, sizeof token, "infinite_save_%d_%u", (int)getpid(), sCounter.fetch_add(1));
+         std::snprintf(token, sizeof token, "infinite_file_%d_%u", (int)getpid(), sCounter.fetch_add(1));
          std::string sender = a.busGetUniqueName(conn) ? a.busGetUniqueName(conn) : "";
          if (!sender.empty() && sender[0] == ':')
             sender.erase(0, 1);
@@ -379,7 +392,7 @@ namespace Platform
          }
 
          void* call = a.newMethodCall("org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop",
-                                      "org.freedesktop.portal.FileChooser", "SaveFile");
+                                      "org.freedesktop.portal.FileChooser", req.mode == Mode::Save ? "SaveFile" : "OpenFile");
          if (!call)
          {
             why = "out of memory";
@@ -395,11 +408,18 @@ namespace Platform
             a.iterOpenContainer(&args, kArray, "{sv}", &dict);
             AppendStringOption(a, &dict, "handle_token", token);
             AppendBoolOption(a, &dict, "modal", true);
-            if (!req.name.empty())
+            if (req.mode == Mode::Save && !req.name.empty())
                AppendStringOption(a, &dict, "current_name", req.name);
+            if (req.mode == Mode::OpenMany)
+               AppendBoolOption(a, &dict, "multiple", true);
+            // Portals before version 3 ignore "directory" and show a file picker: Folder then
+            // takes the picked file's folder (see the end of this function).
+            if (req.mode == Mode::Folder)
+               AppendBoolOption(a, &dict, "directory", true);
             if (!req.folder.empty())
                AppendBytesOption(a, &dict, "current_folder", req.folder);
-            AppendFilterOptions(a, &dict, req);
+            if (req.mode != Mode::Folder)
+               AppendFilterOptions(a, &dict, req);
             a.iterCloseContainer(&args, &dict);
          }
          // The portal may be D-Bus activated on first use; a few seconds covers that, and a
@@ -408,7 +428,7 @@ namespace Platform
          a.messageUnref(call);
          if (!reply)
          {
-            why = std::string("SaveFile failed: ") + (err.name ? err.name : "") + (err.message ? std::string(" ") + err.message : "");
+            why = std::string(req.mode == Mode::Save ? "SaveFile" : "OpenFile") + " failed: " + (err.name ? err.name : "") + (err.message ? std::string(" ") + err.message : "");
             return finish(Outcome::Unavailable);
          }
          {
@@ -435,20 +455,32 @@ namespace Platform
             while (void* msg = a.popMessage(conn))
             {
                uint32_t code = 2;
-               std::string uri;
+               std::vector<std::string> uris;
                const bool ours = a.isSignal(msg, "org.freedesktop.portal.Request", "Response") && a.getPath(msg) &&
-                                 handle == a.getPath(msg) && ReadResponse(a, msg, code, uri);
+                                 handle == a.getPath(msg) && ReadResponse(a, msg, code, uris);
                a.messageUnref(msg);
                if (!ours)
                   continue;
                if (code == 0)
                {
-                  outPath = PathFromFileUri(uri);
-                  if (outPath.empty())
+                  for (const std::string& uri : uris)
                   {
-                     why = "portal returned no local file (" + uri + ")";
+                     std::string path = PathFromFileUri(uri);
+                     if (path.empty())
+                     {
+                        why = "portal returned no local file (" + uri + ")";
+                        outPaths.clear();
+                        return finish(Outcome::Unavailable);
+                     }
+                     outPaths.push_back(path);
+                  }
+                  if (outPaths.empty())
+                  {
+                     why = "portal returned no file";
                      return finish(Outcome::Unavailable);
                   }
+                  if (req.mode != Mode::OpenMany)
+                     outPaths.resize(1);
                   return finish(Outcome::Chosen);
                }
                if (code == 1)
@@ -463,6 +495,17 @@ namespace Platform
                return finish(Outcome::Cancelled);
             }
          }
+      }
+
+      // One saved file: the original entry point.
+      inline Outcome SaveFile(const Request& req, std::string& outPath, std::string& why)
+      {
+         Request save = req;
+         save.mode = Mode::Save;
+         std::vector<std::string> paths;
+         const Outcome o = Choose(save, paths, why);
+         outPath = paths.empty() ? std::string() : paths[0];
+         return o;
       }
    }
 }

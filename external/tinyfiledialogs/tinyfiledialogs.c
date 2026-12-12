@@ -2899,27 +2899,37 @@ static int dirExists ( char const * const aDirPath )
 
 static int detectPresence ( char const * const aExecutable )
 {
-	char lBuff [MAX_PATH_OR_CMD] ;
-	char lTestedString [MAX_PATH_OR_CMD] = "which " ;
-	FILE * lIn ;
+	/* Infinite: search PATH directly. Upstream ran `which`, which some systems do not install
+	   (Arch without the which package, minimal images): there zenity was on PATH but reported
+	   missing, and the dialog fell back to a console prompt. */
+	char lCandidate [MAX_PATH_OR_CMD] ;
+	char const * lPath = getenv ( "PATH" ) ;
+	char const * lStart ;
+	char const * lEnd ;
+	size_t lLen ;
+	size_t lExeLen = strlen ( aExecutable ) ;
 
-    strcat ( lTestedString , aExecutable ) ;
-	strcat( lTestedString, " 2>/dev/null ");
-    lIn = popen ( lTestedString , "r" ) ;
-    if ( ( fgets ( lBuff , sizeof ( lBuff ) , lIn ) != NULL )
-		&& ( ! strchr ( lBuff , ':' ) )
-		&& ( strncmp(lBuff, "no ", 3) ) )
-    {	/* present */
-    	pclose ( lIn ) ;
-	if (tinyfd_verbose) printf("detectPresence %s %d\n", aExecutable, 1);
-    	return 1 ;
-    }
-    else
-    {
-    	pclose ( lIn ) ;
+	if ( ! lPath || ! lPath[0] ) lPath = "/usr/local/bin:/usr/bin:/bin" ;
+	for ( lStart = lPath ; ; lStart = lEnd + 1 )
+	{
+		lEnd = strchr ( lStart , ':' ) ;
+		lLen = lEnd ? (size_t) ( lEnd - lStart ) : strlen ( lStart ) ;
+		if ( lLen == 0 ) { lCandidate[0] = '.' ; lLen = 1 ; }
+		else if ( lLen < sizeof ( lCandidate ) ) memcpy ( lCandidate , lStart , lLen ) ;
+		if ( lLen + 1 + lExeLen < sizeof ( lCandidate ) )
+		{
+			lCandidate[lLen] = '/' ;
+			memcpy ( lCandidate + lLen + 1 , aExecutable , lExeLen + 1 ) ;
+			if ( access ( lCandidate , X_OK ) == 0 )
+			{
+				if (tinyfd_verbose) printf("detectPresence %s %d\n", aExecutable, 1);
+				return 1 ;
+			}
+		}
+		if ( ! lEnd ) break ;
+	}
 	if (tinyfd_verbose) printf("detectPresence %s %d\n", aExecutable, 0);
-    	return 0 ;
-    }
+	return 0 ;
 }
 
 
