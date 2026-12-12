@@ -1816,13 +1816,34 @@ private:
    Raster* SyncRaster(std::map<int, Raster>& in, const Layer& l, bool mask);
    void SyncRasters();
    std::map<int, Raster> mVec, mVMasks;
-   // gw, gh: the size before Warp Text (the box the warp maps from).
-   struct TextBox { unsigned long long key = 0; int w = 0, h = 0, gw = 0, gh = 0; std::vector<uint8_t> rgba; };
-   void GlyphTypeRaster(const Layer& l, TextBox& tb);
+   // gw, gh: the size before Warp Text (the box the warp maps from). cw, ch: the OS text's canvas (a sharper copy lays
+   // out in k times it); blank: nothing was drawn.
+   struct TextBox
+   {
+      unsigned long long key = 0;
+      int w = 0, h = 0, gw = 0, gh = 0;
+      int cw = 0, ch = 0;
+      bool blank = false;
+      std::vector<uint8_t> rgba;
+   };
+   void GlyphTypeRaster(const Layer& l, TextBox& tb, float k = 1.0f, const TextBox* base = nullptr);
    void WarpTypeRaster(const Layer& l, TextBox& tb);
+   void PlatformTypeRaster(const Layer& l, const std::vector<TextRun>& runs, bool styled, float runMax, TextBox& tb, float k = 1.0f,
+                           const TextBox* base = nullptr);
+   // Live type (Photoshop's type layer): a text layer scaled up is drawn again from the font at its shown size, not
+   // its 1x picture stretched. The 1x raster (mTextBoxes) stays the layer's box for picking, masks and layout; this
+   // copy, k px per box px, is what the compositor shows. Null when the layer is at 1x or smaller.
+   const TextBox* SharpTextBox(const Layer& l, float& k);
+   std::map<int, TextBox> mTextSharp;
 public:
    enum TypeAA { kTypeAASmooth = 0, kTypeAANone, kTypeAASharp, kTypeAACrisp, kTypeAAStrong, kTypeAACount };
    static const char* TypeAALabel(int mode);
+   // Live type: how much finer than its box a text layer is drawn (1 at 1x or smaller; its scale rounded up to a
+   // quarter octave, at most kSharpTypeMax). The raster's own size bounds can lower it further.
+   static constexpr float kSharpTypeMax = 16.0f;
+   static float SharpTypeScale(const Layer& l);
+   // The size of the texture a text layer shows (its sharper copy when scaled up, else its box); false when none.
+   bool TextShownSize(int id, int& w, int& h);
    // Shapes a type raster's edge coverage by the anti-alias mode (straight RGBA; opacity is the text's own alpha).
    static void ShapeTypeEdges(int mode, float opacity, std::vector<uint8_t>& rgba);
 private:

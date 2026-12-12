@@ -1476,8 +1476,110 @@ bool Scene2DNode::TextSize(const Layer& l, int& w, int& h)
       if (UsesGlyphType(l))
          GlyphTypeRaster(l, tb);
       else
+         PlatformTypeRaster(l, runs, styled, runMax, tb);
+      tb.gw = tb.w;
+      tb.gh = tb.h;
+      if (l.warpStyle != 0)
+         WarpTypeRaster(l, tb);
+      ShapeTypeEdges(l.typeAA, l.textC[3], tb.rgba);
+   }
+   w = tb.w;
+   h = tb.h;
+   return !l.text.empty();
+}
+
+float Scene2DNode::SharpTypeScale(const Layer& l)
+{
+   // Quarter-octave steps, rounded up: a drag redraws the type a few times, not every frame, and the copy is never
+   // coarser than the screen needs (the compositor's area filter takes it down the rest of the way).
+   const float s = std::max(std::fabs(l.sx), std::fabs(l.sy));
+   if (!(s > 1.001f))
+      return 1.0f;
+   const float q = std::ceil(std::log2(std::min(s, kSharpTypeMax)) * 4.0f - 1e-3f) / 4.0f;
+   return std::min(kSharpTypeMax, std::exp2(q));
+}
+
+const Scene2DNode::TextBox* Scene2DNode::SharpTextBox(const Layer& l, float& k)
+{
+   k = 1.0f;
+   int w = 0, h = 0;
+   float want = SharpTypeScale(l);
+   if (l.kind != Kind::Text || l.text.empty() || want <= 1.0f || !TextSize(l, w, h))
+   {
+      mTextSharp.erase(l.id);
+      return nullptr;
+   }
+   const TextBox& base = mTextBoxes[l.id];
+   const bool glyph = UsesGlyphType(l);
+   const int bw = glyph ? base.gw : base.cw, bh = glyph ? base.gh : base.ch;
+   if (base.blank || bw <= 0 || bh <= 0)
+   {
+      mTextSharp.erase(l.id);
+      return nullptr;
+   }
+   // Bounded like any raster here: no side past 8192 px and no more than a 4096 px square of pixels (or the base's own
+   // size, when that is already larger).
+   const double area = (double)bw * (double)bh;
+   want = std::min({ want, 8192.0f / (float)std::max(bw, bh), (float)std::sqrt(std::max(area, 4096.0 * 4096.0) / area) });
+   if (want < 1.01f)
+   {
+      mTextSharp.erase(l.id);
+      return nullptr;
+   }
+   TextBox& tb = mTextSharp[l.id];
+   const unsigned long long key = H(base.key, (unsigned)std::lround(want * 4096.0f));
+   if (tb.key != key || tb.rgba.empty())
+   {
+      tb.key = key;
+      if (glyph)
+         GlyphTypeRaster(l, tb, want, &base);
+      else
       {
-      // Lay out in a canvas wide enough for the longest line (or the box), then trim to the ink.
+         const std::vector<TextRun> runs = CharRuns(l);
+         float runMax = l.fontSize;
+         const bool styled = runs.size() > 1 || (runs.size() == 1 && !runs[0].st.Plain());
+         if (styled)
+            for (const TextRun& r : runs)
+               runMax = std::max(runMax, r.st.size);
+         PlatformTypeRaster(l, runs, styled, runMax, tb, want, &base);
+      }
+      tb.gw = tb.w;
+      tb.gh = tb.h;
+      if (l.warpStyle != 0)
+         WarpTypeRaster(l, tb);
+      ShapeTypeEdges(l.typeAA, l.textC[3], tb.rgba);
+   }
+   k = want;
+   return &tb;
+}
+
+bool Scene2DNode::TextShownSize(int id, int& w, int& h)
+{
+   w = h = 0;
+   Layers();
+   const Layer* l = FindConst(id);
+   if (l == nullptr || l->kind != Kind::Text)
+      return false;
+   Raster* r = SyncRaster(mVec, *l, false);
+   if (r == nullptr || r->tex == 0)
+      return false;
+   w = r->w;
+   h = r->h;
+   return true;
+}
+
+// The text drawn by the OS into a canvas wide enough for the longest line (or the box), then trimmed to the ink.
+// k > 1 with `base` (the same layer's 1x raster): every length is k times larger and the canvas is the base canvas
+// times k, so the larger picture covers the base's box at about k px per box px.
+void Scene2DNode::PlatformTypeRaster(const Layer& l, const std::vector<TextRun>& runs, bool styled, float runMax, TextBox& tb, float k,
+                                     const TextBox* base)
+{
+      if (base == nullptr)
+         k = 1.0f;
+      // Lengths in px, k times larger for a sharper copy (leading and kerning are shares of the size).
+      const float indentL = l.indentL * k, indentR = l.indentR * k, indentFirst = l.indentFirst * k;
+      const float spaceBefore = l.spaceBefore * k, spaceAfter = l.spaceAfter * k, offsetX = l.offsetX * k, outlineW = l.outlineW * k;
+      {
       int lines = 1, longest = 0, cur = 0;
       for (char c : l.text)
       {
@@ -1491,19 +1593,19 @@ bool Scene2DNode::TextSize(const Layer& l, int& w, int& h)
             longest = std::max(longest, ++cur);
       }
       // Super/subscript: the letters at 58%, raised by a third or dropped by a seventh of the full size.
-      const float full = std::clamp(l.fontSize, 1.0f, 2000.0f);
+      const float full1 = std::clamp(l.fontSize, 1.0f, 2000.0f), full = full1 * k;
       const float size = l.script != 0 ? full * 0.58f : full;
       // The canvas fits the largest run (a run bigger than the first one needs the room).
-      const float roomScale = std::clamp(runMax, 1.0f, 2000.0f) / full;
-      const float shift = l.baseShift + (l.script == 1 ? full * 0.33f : l.script == 2 ? -full * 0.14f : 0.0f);
+      const float roomScale = std::clamp(runMax, 1.0f, 2000.0f) / full1;
+      const float shift = (l.baseShift + (l.script == 1 ? full1 * 0.33f : l.script == 2 ? -full1 * 0.14f : 0.0f)) * k;
       const float tsx = std::clamp(l.textSX, 0.01f, 100.0f), tsy = std::clamp(l.textSY, 0.01f, 100.0f);
       const int pad = (int)std::ceil(size * roomScale * 0.5f + std::fabs(shift)) + 4;
       // No break: the box never wraps (laid out as point text).
-      const float boxW = l.noBreak ? 0.0f : l.boxW;
+      const float boxW = (l.noBreak ? 0.0f : l.boxW) * k;
       int cw = boxW > 0.0f ? (int)std::ceil(boxW) + pad * 2
-                             : (int)std::ceil((longest * size * roomScale * (0.9f + std::max(0.0f, l.tracking) * 0.01f) + l.indentL + l.indentFirst) * tsx) +
+                             : (int)std::ceil((longest * size * roomScale * (0.9f + std::max(0.0f, l.tracking) * 0.01f) + indentL + indentFirst) * tsx) +
                                   pad * 2 + (int)(size * roomScale);
-      int ch = (int)std::ceil((lines * size * roomScale * std::max(0.5f, l.leading) * 1.4f + lines * (l.spaceBefore + l.spaceAfter)) * tsy) + pad * 2;
+      int ch = (int)std::ceil((lines * size * roomScale * std::max(0.5f, l.leading) * 1.4f + lines * (spaceBefore + spaceAfter)) * tsy) + pad * 2;
       if (boxW > 0.0f)
       {
          // Wrapped lines at the leading asked for: a loose leading must not clip the lower lines off the canvas.
@@ -1511,12 +1613,20 @@ bool Scene2DNode::TextSize(const Layer& l, int& w, int& h)
          for (char c : l.text)
             glyphs += (c & 0xC0) != 0x80 && c != '\n' ? 1 : 0;
          const float wrapped = (float)lines + (float)glyphs * size * 0.6f / std::max(1.0f, boxW);
-         const float pitch = size * roomScale * std::max(1.07f, std::max(0.5f, l.leading) * 1.4f) + l.spaceBefore + l.spaceAfter;
+         const float pitch = size * roomScale * std::max(1.07f, std::max(0.5f, l.leading) * 1.4f) + spaceBefore + spaceAfter;
          ch = std::max(ch, (int)std::ceil(size * 1.5f * (1 + longest * size * 0.6f / std::max(1.0f, boxW))) + pad * 2);
          ch = std::max(ch, (int)std::ceil(wrapped * pitch * tsy) + pad * 2);
       }
       cw = std::clamp(cw, 8, 8192);
       ch = std::clamp(ch, 8, 8192);
+      if (base != nullptr)
+      {
+         // The base canvas, k times: the OS centres the text in it, so the text lands at k times its base place.
+         cw = std::clamp((int)std::lround(base->cw * k), 8, 8192);
+         ch = std::clamp((int)std::lround(base->ch * k), 8, 8192);
+      }
+      tb.cw = cw;
+      tb.ch = ch;
       std::vector<uint8_t> px((size_t)cw * ch * 4, 0);
       if (!l.text.empty())
       {
@@ -1546,7 +1656,7 @@ bool Scene2DNode::TextSize(const Layer& l, int& w, int& h)
          req.color[0] = l.textC[0];
          req.color[1] = l.textC[1];
          req.color[2] = l.textC[2];
-         req.tracking = l.tracking;
+         req.tracking = l.tracking * k;   // px, like every length here
          req.align = l.align;
          req.wordWrap = true;
          req.wrapWidth = boxW > 0.0f ? std::clamp(boxW / (float)cw, 0.05f, 1.0f) : 1.0f;
@@ -1563,17 +1673,17 @@ bool Scene2DNode::TextSize(const Layer& l, int& w, int& h)
          std::copy(l.stC, l.stC + 4, req.strikeColor);
          req.language = l.lang;
          // Outline: centred on the letter edge, px -> percent of the size.
-         if (l.outline && l.outlineW > 0.0f)
+         if (l.outline && outlineW > 0.0f)
          {
-            req.outlineWidth = l.outlineW / size * 100.0f;
+            req.outlineWidth = outlineW / size * 100.0f;
             std::copy(l.outlineC, l.outlineC + 3, req.outlineColor);
          }
          std::copy(l.highlightC, l.highlightC + 4, req.highlightColor);
-         req.indentL = l.indentL;
-         req.indentR = l.indentR;
-         req.indentFirst = l.indentFirst;
-         req.spaceBefore = l.spaceBefore;
-         req.spaceAfter = l.spaceAfter;
+         req.indentL = indentL;
+         req.indentR = indentR;
+         req.indentFirst = indentFirst;
+         req.spaceBefore = spaceBefore;
+         req.spaceAfter = spaceAfter;
          // Width / height scale: the letters stretch about the box centre; a box keeps its width.
          req.scaleX = tsx;
          req.scaleY = tsy;
@@ -1588,8 +1698,8 @@ bool Scene2DNode::TextSize(const Layer& l, int& w, int& h)
                sp.start = at;
                sp.len = r.len;
                sp.font = r.st.font;
-               sp.size = (l.script != 0 ? 0.58f : 1.0f) * std::clamp(r.st.size, 1.0f, 2000.0f);
-               sp.tracking = r.st.tracking;
+               sp.size = (l.script != 0 ? 0.58f : 1.0f) * std::clamp(r.st.size, 1.0f, 2000.0f) * k;
+               sp.tracking = r.st.tracking * k;
                std::copy(r.st.c, r.st.c + 3, sp.color);
                sp.color[3] = std::clamp(r.st.c[3] / alpha, 0.0f, 1.0f);
                sp.bold = r.st.bold;
@@ -1609,7 +1719,9 @@ bool Scene2DNode::TextSize(const Layer& l, int& w, int& h)
          float fitted = size;
          Platform::RasterizeText(req, cw, ch, px.data(), fitted);
       }
-      // Trim to the ink (rows always; columns only for point text, so a box keeps its width).
+      // Trim to the ink (rows always; columns only for point text, so a box keeps its width). A sharper copy trims to
+      // its own ink too: the OS rounds glyph advances at each size, so its letters can sit a few px off k times the
+      // base's, and a cut taken from the base could clip them. Its ink box is mapped onto the base's.
       int x0 = cw, y0 = ch, x1 = -1, y1 = -1;
       for (int y = 0; y < ch; y++)
          for (int x = 0; x < cw; x++)
@@ -1620,6 +1732,7 @@ bool Scene2DNode::TextSize(const Layer& l, int& w, int& h)
                y0 = std::min(y0, y);
                y1 = std::max(y1, y);
             }
+      tb.blank = x1 < 0;
       if (x1 < 0)
       {
          // Nothing drawn: a small empty box at the text's size so it can still be picked.
@@ -1645,7 +1758,7 @@ bool Scene2DNode::TextSize(const Layer& l, int& w, int& h)
             for (size_t i = 3; i < tb.rgba.size(); i += 4)
                tb.rgba[i] = (uint8_t)std::lround(tb.rgba[i] * a);         // Offset X, and optical alignment (a leading quote, dash or bracket hangs into the margin):
          // the ink moves by padding the side away from it, twice over (the box stays centred on the layer).
-         float shiftX = l.offsetX;
+         float shiftX = offsetX;
          if (l.optical && !l.text.empty() && std::strchr("\"'([{-.,", l.text[0]) != nullptr)
             shiftX -= size * 0.25f;
          else if (l.optical && l.text.size() >= 3 && (unsigned char)l.text[0] == 0xE2 && (unsigned char)l.text[1] == 0x80)
@@ -1662,15 +1775,6 @@ bool Scene2DNode::TextSize(const Layer& l, int& w, int& h)
          }
       }
       }
-      tb.gw = tb.w;
-      tb.gh = tb.h;
-      if (l.warpStyle != 0)
-         WarpTypeRaster(l, tb);
-      ShapeTypeEdges(l.typeAA, l.textC[3], tb.rgba);
-   }
-   w = tb.w;
-   h = tb.h;
-   return !l.text.empty();
 }
 
 // ---- rasters ----------------------------------------------------------------
@@ -1682,11 +1786,24 @@ Scene2DNode::Raster* Scene2DNode::SyncRaster(std::map<int, Raster>& in, const La
    unsigned long long prefix = 0;
    bool fixedStroke = false;
    float strokeK = 1.0f;
+   const TextBox* sharp = nullptr;
    if (l.kind == Kind::Text && !mask)
    {
       if (!TextSize(l, w, h) && l.text.empty())
          return nullptr;
       key = mTextBoxes[l.id].key;
+      // Scaled up: the type drawn again at its shown size (the texture is larger than the box; the compositor maps the
+      // whole texture onto the box).
+      float k = 1.0f;
+      sharp = SharpTextBox(l, k);
+      if (sharp != nullptr && sharp->w > 0 && sharp->h > 0 && sharp->rgba.size() == (size_t)sharp->w * sharp->h * 4)
+      {
+         key = sharp->key;
+         w = sharp->w;
+         h = sharp->h;
+      }
+      else
+         sharp = nullptr;
    }
    else
    {
@@ -1743,14 +1860,15 @@ Scene2DNode::Raster* Scene2DNode::SyncRaster(std::map<int, Raster>& in, const La
    };
    if (l.kind == Kind::Text && !mask)
    {
+      const std::vector<uint8_t>& src = sharp != nullptr ? sharp->rgba : mTextBoxes[l.id].rgba;
       if (l.aaMode == 2)
       {
-         std::vector<uint8_t> px = mTextBoxes[l.id].rgba;
+         std::vector<uint8_t> px = src;
          hard(px);
          Upload(r.tex, r.w, r.h, w, h, px);
       }
       else
-         Upload(r.tex, r.w, r.h, w, h, mTextBoxes[l.id].rgba);
+         Upload(r.tex, r.w, r.h, w, h, src);
    }
    else
    {
@@ -1867,11 +1985,12 @@ void Scene2DNode::SyncRasters()
          else
             ++it;
       }
-   for (auto it = mTextBoxes.begin(); it != mTextBoxes.end();)
-   {
-      const Layer* l = FindConst(it->first);
-      it = (l == nullptr || l->kind != Kind::Text) ? mTextBoxes.erase(it) : std::next(it);
-   }
+   for (auto* m : { &mTextBoxes, &mTextSharp })
+      for (auto it = m->begin(); it != m->end();)
+      {
+         const Layer* l = FindConst(it->first);
+         it = (l == nullptr || l->kind != Kind::Text) ? m->erase(it) : std::next(it);
+      }
 }
 
 bool Scene2DNode::RasterizeLayer(int id)
@@ -1908,6 +2027,22 @@ bool Scene2DNode::RasterizeLayer(int id)
    }
    if (l->name.empty())
       l->name = l->kind == Kind::Text ? TextName(l->text, 24) : std::string();
+   // Scaled-up type is drawn at its shown size (Photoshop's Rasterize Type): the pixels keep that sharpness, and the
+   // layer's scale, crop and vector mask (box px) shrink by the same share, so it shows where and how big it was.
+   float bw = (float)w, bh = (float)h;
+   if (l->kind == Kind::Text && LayerBox(*l, bw, bh) && (std::fabs(bw - (float)w) > 0.5f || std::fabs(bh - (float)h) > 0.5f))
+   {
+      const float gx = (float)w / std::max(1.0f, bw), gy = (float)h / std::max(1.0f, bh);
+      l->sx /= gx;
+      l->sy /= gy;
+      l->crop[0] *= gx;
+      l->crop[2] *= gx;
+      l->crop[1] *= gy;
+      l->crop[3] *= gy;
+      const float m[6] = { gx, 0.0f, 0.0f, 0.0f, gy, 0.0f };
+      for (Shape& s : l->vmask)
+         TransformShape(s, m);
+   }
    l->kind = Kind::Paint;
    l->pw = w;
    l->ph = h;

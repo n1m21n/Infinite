@@ -2506,6 +2506,84 @@ void RunView2DTest()
                h1 < h0 && w1 > w0 && w2 >= w1 + 59 && w3 > w2 && h3 > h1);
       }
 
+      // Live type (Photoshop's type layer): a text layer scaled 4x is drawn again from the font at its shown size, so
+      // its edges are as sharp as the same text set 4x larger, not its 40 px picture stretched; repeated transforms
+      // never degrade it, and Rasterize keeps that sharpness.
+      {
+         // White type on black: the share of inked pixels that are edge ramp (between 10% and 90%). A 4x stretch of a
+         // small raster has a ramp about 4 px wide; drawn at size it is about 1 px.
+         auto ramp = [](const std::vector<uint8_t>& px, int& inked) {
+            int edge = 0;
+            inked = 0;
+            for (size_t i = 0; i + 3 < px.size(); i += 4)
+            {
+               const int v = px[i];
+               inked += v > 25 ? 1 : 0;
+               edge += v > 25 && v < 230 ? 1 : 0;
+            }
+            return inked > 0 ? (float)edge / (float)inked : 1.0f;
+         };
+         auto typePic = [&](Scene2DNode& pic, float size, float scale) {
+            NewPic(pic, 900, 400);
+            pic.Doc().background = 1;   // black
+            const int t = pic.AddTextLayer("Sharp", 450.0f, 200.0f, 0.0f);
+            Layer* l = pic.FindLayer(t);
+            l->fontSize = size;
+            l->textC[0] = l->textC[1] = l->textC[2] = 1.0f;
+            l->sx = l->sy = scale;
+            pic.Commit();
+            Cook(&pic);
+            return t;
+         };
+         Scene2DNode big, scaled;
+         typePic(big, 160.0f, 1.0f);
+         const int st = typePic(scaled, 40.0f, 4.0f);
+         std::vector<uint8_t> pb, ps;
+         int w = 0, h = 0, inkB = 0, inkS = 0;
+         big.ReadOutput(pb, w, h);
+         scaled.ReadOutput(ps, w, h);
+         const float rb = ramp(pb, inkB), rs = ramp(ps, inkS);
+         int bw = 0, bh = 0, tw = 0, th = 0;
+         scaled.TextSize(*scaled.FindLayer(st), bw, bh);
+         scaled.TextShownSize(st, tw, th);
+         std::printf("VIEW2DTEST live type ramp 160px %.3f (%d inked) 40px x4 %.3f (%d inked) box %dx%d shown %dx%d k %.2f\n", rb, inkB, rs,
+                     inkS, bw, bh, tw, th, Scene2DNode::SharpTypeScale(*scaled.FindLayer(st)));
+         // Within 3%: the OS rounds glyph advances at each size, so the larger ink box is not exactly 4 times.
+         Check("Live type: a 4x scaled text layer is drawn at 4x (texture 4x its box)",
+               bw > 0 && bh > 0 && std::abs(tw - bw * 4) <= bw * 4 * 3 / 100 + 2 && std::abs(th - bh * 4) <= bh * 4 * 3 / 100 + 2);
+         Check("Live type: 40 px text scaled 4x is as sharp as 160 px text (edge ramp share)",
+               inkB > 500 && inkS > inkB / 2 && rs <= rb * 1.25f + 0.02f);
+         // Repeated transforms: 4x, then 2x, 0.5x, 3x and back to 4x gives the same pixels as the first 4x.
+         Layer* sl = scaled.FindLayer(st);
+         for (float k : { 2.0f, 0.5f, 3.0f, 4.0f })
+         {
+            sl = scaled.FindLayer(st);
+            sl->sx = sl->sy = k;
+            scaled.Commit();
+            Cook(&scaled);
+         }
+         std::vector<uint8_t> again;
+         scaled.ReadOutput(again, w, h);
+         Check("Live type: scaling down and up again does not degrade the text", again == ps);
+         // Rasterize Type at 4x: pixels at the shown size, same place and size (scale moved into the pixels).
+         const bool ras = scaled.RasterizeLayer(st);
+         Cook(&scaled);
+         std::vector<uint8_t> after;
+         scaled.ReadOutput(after, w, h);
+         const Layer* rl = scaled.FindLayer(st);
+         double diff = 0.0;
+         for (size_t i = 0; i < after.size() && i < ps.size(); i += 4)
+            diff += std::abs((int)after[i] - (int)ps[i]);
+         diff /= std::max<size_t>(1, ps.size() / 4);
+         int inkR = 0;
+         const float rr = ramp(after, inkR);
+         std::printf("VIEW2DTEST live type rasterized %dx%d scale %.3f mean diff %.3f ramp %.3f\n", rl ? rl->pw : 0, rl ? rl->ph : 0,
+                     rl ? rl->sx : 0.0f, diff, rr);
+         Check("Live type: Rasterize keeps the 4x sharpness in place", ras && rl != nullptr && rl->kind == Kind::Paint &&
+                                                                          std::abs(rl->pw - tw) <= 1 && Near(rl->sx, 1.0f, 0.05f) &&
+                                                                          diff < 2.0 && rr <= rs * 1.15f + 0.02f);
+      }
+
       // M3: 20 layers at 1080p (10 node, 6 paint, 4 vector/text) composite in under 4 ms.
       {
          Scene2DNode pic;
