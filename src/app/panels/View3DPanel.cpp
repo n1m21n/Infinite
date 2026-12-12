@@ -7591,7 +7591,12 @@ namespace
       const int shown = std::min(count, std::max(2, (int)((roomH - tok::view3d_outliner_span) / step)));
       const bool scrolls = count > shown;
       if (count > 0)
+      {
          ImGui::BeginChild("##v3dlist", ImVec2(availW, step * (float)shown));
+         // A row's box reaches half the row gap above it: start the first that far down, so the boxes tile the list
+         // exactly and the top row is not cut (layout gate, 2026-12-12).
+         ImGui::SetCursorPosY(ImGui::GetCursorPosY() + std::floor(ImGui::GetStyle().ItemSpacing.y * 0.5f));
+      }
       if (scrolls)
          availW -= ImGui::GetStyle().ScrollbarSize;
       std::vector<Item>& items = scene->Items();
