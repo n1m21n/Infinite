@@ -4,6 +4,7 @@
 #include "app/ui/design/UiFmt.h"
 #include "app/ui/design/components/MenuParts.h"
 #include "app/ui/design/UiInteract.h"
+#include "app/ui/design/ColourDropper.h"
 #include "app/frame/FrameCtx.h"
 #include "plugin/engine/PluginView.h"
 
@@ -508,6 +509,7 @@ void DrawFramePump(FrameCtx& fc)
 
       // dev-only: click inside the colour picker to prove it is interactive now
       FrameTest_COLORTEST(frameId, window);
+      FrameTest_DROPPERTEST(frameId, window);   // dev-only: the colour picker's eyedropper
 
       // dev-only: the whole "/" flow with nothing else touched - press slash on
       // an empty canvas and type. This is the path that has to stay one
@@ -651,7 +653,9 @@ void DrawFramePump(FrameCtx& fc)
          if (gKbOwnTab || gTerminalFocus || (!navOn && !nio.WantTextInput))
             ImGui::SetKeyOwner(ImGuiKey_Tab, kKbTabOwner, ImGuiInputFlags_LockUntilRelease);
       }
+      ColourDropper::BeforeNewFrame();   // a colour pick in progress keeps the pointer, its click and Esc to itself
       ImGui::NewFrame();
+      ColourDropper::AfterNewFrame();
       // The shell's keys are text to every canvas and panel shortcut. Set here: EndFrame overwrites WantTextInputNextFrame.
       if (gTerminalFocus)
          ImGui::GetIO().WantTextInput = true;

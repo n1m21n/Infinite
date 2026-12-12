@@ -3,6 +3,7 @@
 #include "app/ui/design/components/Thumb.h"
 #include <string>
 #include "app/ui/design/TokenColors.h"
+#include "app/ui/design/ColourDropper.h"
 #include "app/ui/design/components/PanelFrame.h"
 #include "app/frame/FrameCtx.h"
 #include "app/ui/design/components/Surface.h"
@@ -765,6 +766,7 @@ int DrawTestsB(FrameCtx& fc)
       {
          ConditionalStageTimer timerImGuiRender(benchStagesCpuSample ? &sStageImGuiRender : nullptr, Bench::FrameTail::kImGuiRender);
          Bench::ConditionalGpuStageTimer timerImGuiRenderGpu(benchStagesSample ? &sGpuTimerRing : nullptr, "imgui_render", frameId);
+         ColourDropper::BeforeRender();   // the colour pick's loupe, over everything else
          if (pluginHiddenClosed)
          {
             ImGui::EndFrame();

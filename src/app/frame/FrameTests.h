@@ -156,6 +156,8 @@ void FrameTest_KBCURSORTEST(int frameId, GLFWwindow* window);
 void FrameTest_KBDISCRETETEST(int frameId, GLFWwindow* window);
 void FrameTest_INPUTTEST_2(int frameId, GLFWwindow* window);
 void FrameTest_COLORTEST_3(int frameId, GLFWwindow* window);
+void FrameTest_DROPPERTEST(int frameId, GLFWwindow* window);
+void FrameTest_DROPPERTEST_2(int frameId, GLFWwindow* window);
 void FrameTest_AUDIOUITEST_2(int frameId, GLFWwindow* window);
 void FrameTest_MIXEDSTRESSTEST_2(int frameId, GLFWwindow* window);
 void FrameTest_HIDETEST_2(int frameId, GLFWwindow* window);

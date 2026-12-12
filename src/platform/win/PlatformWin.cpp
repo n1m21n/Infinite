@@ -583,6 +583,332 @@ namespace Platform
       return path;
    }
 
+   // ---- screen colour pick (the colour picker's eyedropper) ------------------
+   // Windows has no system sampler, so this is one: a cover window over every monitor (alpha 1/255, so it is
+   // invisible but takes the click that would otherwise land in another app), a crosshair pointer, and a small
+   // loupe window beside the pointer showing the magnified pixels and the colour's hex. Pixels come from the
+   // live screen (BitBlt without CAPTUREBLT, which leaves layered windows out; both windows are also excluded
+   // from capture where Windows 10 2004+ allows), so animated content picks as it is now. Both windows belong to
+   // the main thread and get their messages from glfwPollEvents; the app keeps running while the pick is up.
+   namespace
+   {
+      constexpr int kPickGrid = 11;           // magnified pixels across the loupe (odd: one centre pixel)
+      constexpr int kPickCell = 9;            // one magnified pixel, at 96 dpi
+      constexpr int kPickOffset = 22;         // the loupe's corner from the pointer, at 96 dpi
+      constexpr int kPickReadoutH = 22;       // the swatch and hex strip under the cells, at 96 dpi
+      constexpr UINT kPickTickMs = 33;        // resample under a still pointer (animated content)
+      constexpr UINT_PTR kPickTimer = 1;
+#ifndef WDA_EXCLUDEFROMCAPTURE
+      constexpr DWORD WDA_EXCLUDEFROMCAPTURE = 0x11;
+#endif
+
+      struct WinScreenPick
+      {
+         HWND cover = nullptr;
+         HWND loupe = nullptr;
+         HWND restore = nullptr;     // the window that had the keyboard before the pick (Infinite's)
+         ScreenPick state = ScreenPick::Idle;
+         bool pressed = false;       // left button went down: the colour is taken, the cover closes on release
+         float rgb[3] = { 0.0f, 0.0f, 0.0f };
+         COLORREF cells[kPickGrid * kPickGrid] = {};
+         POINT at = { 0, 0 };
+      };
+      WinScreenPick gPick;
+
+      UINT PickDpi(HWND hwnd)
+      {
+         using GetDpiForWindowProc = UINT(WINAPI*)(HWND);
+         static const GetDpiForWindowProc fn = [] {
+            const HMODULE user32 = GetModuleHandleW(L"user32.dll");
+            return user32 != nullptr ? (GetDpiForWindowProc)GetProcAddress(user32, "GetDpiForWindow") : nullptr;
+         }();
+         const UINT dpi = (fn != nullptr && hwnd != nullptr) ? fn(hwnd) : 0;
+         return dpi != 0 ? dpi : 96;
+      }
+
+      int PickPx(int px96, UINT dpi) { return MulDiv(px96, (int)dpi, 96); }
+
+      // The kPickGrid x kPickGrid screen pixels around `at`, as COLORREFs. Off-screen pixels read black.
+      void PickSample()
+      {
+         const int r = kPickGrid / 2;
+         HDC screen = GetDC(nullptr);
+         HDC mem = CreateCompatibleDC(screen);
+         BITMAPINFO bi = {};
+         bi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+         bi.bmiHeader.biWidth = kPickGrid;
+         bi.bmiHeader.biHeight = -kPickGrid; // top-down rows
+         bi.bmiHeader.biPlanes = 1;
+         bi.bmiHeader.biBitCount = 32;
+         bi.bmiHeader.biCompression = BI_RGB;
+         void* bits = nullptr;
+         HBITMAP dib = CreateDIBSection(mem, &bi, DIB_RGB_COLORS, &bits, nullptr, 0);
+         if (dib != nullptr && bits != nullptr)
+         {
+            HGDIOBJ old = SelectObject(mem, dib);
+            BitBlt(mem, 0, 0, kPickGrid, kPickGrid, screen, gPick.at.x - r, gPick.at.y - r, SRCCOPY);
+            GdiFlush();
+            const unsigned char* p = static_cast<const unsigned char*>(bits);
+            for (int i = 0; i < kPickGrid * kPickGrid; i++)
+               gPick.cells[i] = RGB(p[i * 4 + 2], p[i * 4 + 1], p[i * 4 + 0]); // BGRA
+            SelectObject(mem, old);
+         }
+         if (dib != nullptr)
+            DeleteObject(dib);
+         DeleteDC(mem);
+         ReleaseDC(nullptr, screen);
+      }
+
+      // Beside the pointer, below and to the right, flipped to stay on the pointer's monitor.
+      void PickPlaceLoupe()
+      {
+         if (gPick.loupe == nullptr)
+            return;
+         const UINT dpi = PickDpi(gPick.loupe);
+         const int w = kPickGrid * PickPx(kPickCell, dpi);
+         const int h = w + PickPx(kPickReadoutH, dpi);
+         const int off = PickPx(kPickOffset, dpi);
+         int x = gPick.at.x + off, y = gPick.at.y + off;
+         MONITORINFO mi = {};
+         mi.cbSize = sizeof(mi);
+         if (GetMonitorInfoW(MonitorFromPoint(gPick.at, MONITOR_DEFAULTTONEAREST), &mi))
+         {
+            if (x + w > mi.rcMonitor.right)
+               x = gPick.at.x - off - w;
+            if (y + h > mi.rcMonitor.bottom)
+               y = gPick.at.y - off - h;
+         }
+         SetWindowPos(gPick.loupe, HWND_TOPMOST, x, y, w, h, SWP_NOACTIVATE | SWP_SHOWWINDOW);
+         InvalidateRect(gPick.loupe, nullptr, FALSE);
+      }
+
+      void PickUpdate()
+      {
+         POINT p;
+         if (!GetCursorPos(&p))
+            return;
+         gPick.at = p;
+         PickSample();
+         PickPlaceLoupe();
+      }
+
+      void PickEnd(ScreenPick how)
+      {
+         if (gPick.state != ScreenPick::Picking)
+            return;
+         gPick.state = how; // first, so the messages DestroyWindow and ReleaseCapture send find the pick over
+         HWND cover = gPick.cover, loupe = gPick.loupe;
+         gPick.cover = gPick.loupe = nullptr;
+         if (cover != nullptr)
+         {
+            KillTimer(cover, kPickTimer);
+            if (GetCapture() == cover)
+               ReleaseCapture();
+            DestroyWindow(cover);
+         }
+         if (loupe != nullptr)
+            DestroyWindow(loupe);
+         if (gPick.restore != nullptr && IsWindow(gPick.restore))
+            SetForegroundWindow(gPick.restore);
+         gPick.restore = nullptr;
+      }
+
+      LRESULT CALLBACK PickCoverProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
+      {
+         switch (msg)
+         {
+            case WM_SETCURSOR:
+               SetCursor(LoadCursorW(nullptr, IDC_CROSS));
+               return TRUE;
+            case WM_MOUSEMOVE:
+            case WM_TIMER:
+               if (gPick.state == ScreenPick::Picking && !gPick.pressed)
+                  PickUpdate();
+               return 0;
+            case WM_LBUTTONDOWN:
+               if (gPick.state == ScreenPick::Picking)
+               {
+                  PickUpdate();
+                  const COLORREF c = gPick.cells[(kPickGrid / 2) * kPickGrid + kPickGrid / 2];
+                  gPick.rgb[0] = GetRValue(c) / 255.0f;
+                  gPick.rgb[1] = GetGValue(c) / 255.0f;
+                  gPick.rgb[2] = GetBValue(c) / 255.0f;
+                  gPick.pressed = true; // the cover stays until the release, so the release lands nowhere
+               }
+               return 0;
+            case WM_LBUTTONUP:
+               if (gPick.pressed)
+                  PickEnd(ScreenPick::Picked);
+               return 0;
+            case WM_RBUTTONDOWN:
+            case WM_MBUTTONDOWN:
+               PickEnd(ScreenPick::Cancelled);
+               return 0;
+            case WM_KEYDOWN:
+               if (wp == VK_ESCAPE)
+                  PickEnd(ScreenPick::Cancelled);
+               return 0;
+            case WM_ACTIVATEAPP:
+               if (wp == FALSE) // Alt+Tab or another app took over: the pick is off
+                  PickEnd(ScreenPick::Cancelled);
+               return 0;
+            case WM_CAPTURECHANGED:
+               if ((HWND)lp != hwnd)
+                  PickEnd(gPick.pressed ? ScreenPick::Picked : ScreenPick::Cancelled);
+               return 0;
+            default:
+               break;
+         }
+         return DefWindowProcW(hwnd, msg, wp, lp);
+      }
+
+      LRESULT CALLBACK PickLoupeProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
+      {
+         switch (msg)
+         {
+            case WM_NCHITTEST:
+               return HTTRANSPARENT;
+            case WM_ERASEBKGND:
+               return 1;
+            case WM_PAINT:
+            {
+               PAINTSTRUCT ps;
+               HDC dc = BeginPaint(hwnd, &ps);
+               RECT rc;
+               GetClientRect(hwnd, &rc);
+               const UINT dpi = PickDpi(hwnd);
+               const int cell = PickPx(kPickCell, dpi);
+               const int side = kPickGrid * cell;
+               for (int y = 0; y < kPickGrid; y++)
+                  for (int x = 0; x < kPickGrid; x++)
+                  {
+                     HBRUSH b = CreateSolidBrush(gPick.cells[y * kPickGrid + x]);
+                     const RECT c = { x * cell, y * cell, (x + 1) * cell, (y + 1) * cell };
+                     FillRect(dc, &c, b);
+                     DeleteObject(b);
+                  }
+               // The centre pixel, framed black then white so it reads on any colour.
+               const int c0 = (kPickGrid / 2) * cell;
+               RECT outer = { c0 - 1, c0 - 1, c0 + cell + 1, c0 + cell + 1 };
+               RECT inner = { c0, c0, c0 + cell, c0 + cell };
+               FrameRect(dc, &outer, (HBRUSH)GetStockObject(BLACK_BRUSH));
+               FrameRect(dc, &inner, (HBRUSH)GetStockObject(WHITE_BRUSH));
+               // Readout: the centre colour's swatch and its hex.
+               const COLORREF centre = gPick.cells[(kPickGrid / 2) * kPickGrid + kPickGrid / 2];
+               RECT strip = { 0, side, rc.right, rc.bottom };
+               FillRect(dc, &strip, (HBRUSH)GetStockObject(BLACK_BRUSH));
+               const int pad = PickPx(4, dpi);
+               RECT sw = { pad, side + pad, pad + (rc.bottom - side - 2 * pad), rc.bottom - pad };
+               HBRUSH sb = CreateSolidBrush(centre);
+               FillRect(dc, &sw, sb);
+               DeleteObject(sb);
+               FrameRect(dc, &sw, (HBRUSH)GetStockObject(WHITE_BRUSH));
+               wchar_t hex[16];
+               swprintf(hex, 16, L"#%02X%02X%02X", GetRValue(centre), GetGValue(centre), GetBValue(centre));
+               SetBkMode(dc, TRANSPARENT);
+               SetTextColor(dc, RGB(255, 255, 255));
+               HFONT font = CreateFontW(-PickPx(12, dpi), 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET,
+                                        OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH, L"Segoe UI");
+               HGDIOBJ oldFont = SelectObject(dc, font);
+               RECT tr = { sw.right + pad, side, rc.right - pad, rc.bottom };
+               DrawTextW(dc, hex, -1, &tr, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+               SelectObject(dc, oldFont);
+               DeleteObject(font);
+               FrameRect(dc, &rc, (HBRUSH)GetStockObject(GRAY_BRUSH));
+               EndPaint(hwnd, &ps);
+               return 0;
+            }
+            default:
+               break;
+         }
+         return DefWindowProcW(hwnd, msg, wp, lp);
+      }
+
+      bool PickRegisterClasses()
+      {
+         static bool sDone = false, sOk = false;
+         if (sDone)
+            return sOk;
+         sDone = true;
+         const HINSTANCE inst = GetModuleHandleW(nullptr);
+         WNDCLASSEXW cover = {};
+         cover.cbSize = sizeof(cover);
+         cover.lpfnWndProc = PickCoverProc;
+         cover.hInstance = inst;
+         cover.hCursor = LoadCursorW(nullptr, IDC_CROSS);
+         cover.lpszClassName = L"InfiniteColourPickCover";
+         WNDCLASSEXW loupe = {};
+         loupe.cbSize = sizeof(loupe);
+         loupe.lpfnWndProc = PickLoupeProc;
+         loupe.hInstance = inst;
+         loupe.hCursor = LoadCursorW(nullptr, IDC_CROSS);
+         loupe.lpszClassName = L"InfiniteColourPickLoupe";
+         sOk = RegisterClassExW(&cover) != 0 && RegisterClassExW(&loupe) != 0;
+         return sOk;
+      }
+   }
+
+   bool ScreenPickBegin()
+   {
+      if (gPick.state == ScreenPick::Picking)
+         return true;
+      if (!PickRegisterClasses())
+      {
+         gPick.state = ScreenPick::Unavailable;
+         return false;
+      }
+      const HINSTANCE inst = GetModuleHandleW(nullptr);
+      const int vx = GetSystemMetrics(SM_XVIRTUALSCREEN), vy = GetSystemMetrics(SM_YVIRTUALSCREEN);
+      const int vw = GetSystemMetrics(SM_CXVIRTUALSCREEN), vh = GetSystemMetrics(SM_CYVIRTUALSCREEN);
+      gPick.restore = GetForegroundWindow();
+      gPick.cover = CreateWindowExW(WS_EX_LAYERED | WS_EX_TOPMOST | WS_EX_TOOLWINDOW, L"InfiniteColourPickCover", L"",
+                                    WS_POPUP, vx, vy, vw, vh, nullptr, nullptr, inst, nullptr);
+      gPick.loupe = CreateWindowExW(WS_EX_LAYERED | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE,
+                                    L"InfiniteColourPickLoupe", L"", WS_POPUP, 0, 0, 1, 1, nullptr, nullptr, inst, nullptr);
+      if (gPick.cover == nullptr || gPick.loupe == nullptr)
+      {
+         if (gPick.cover != nullptr)
+            DestroyWindow(gPick.cover);
+         if (gPick.loupe != nullptr)
+            DestroyWindow(gPick.loupe);
+         gPick.cover = gPick.loupe = nullptr;
+         gPick.restore = nullptr;
+         gPick.state = ScreenPick::Unavailable;
+         return false;
+      }
+      SetLayeredWindowAttributes(gPick.cover, 0, 1, LWA_ALPHA);
+      SetLayeredWindowAttributes(gPick.loupe, 0, 255, LWA_ALPHA);
+      SetWindowDisplayAffinity(gPick.cover, WDA_EXCLUDEFROMCAPTURE); // Windows 10 2004+; older keeps the 1/255 cover
+      SetWindowDisplayAffinity(gPick.loupe, WDA_EXCLUDEFROMCAPTURE);
+      gPick.pressed = false;
+      gPick.state = ScreenPick::Picking;
+      ShowWindow(gPick.cover, SW_SHOW);
+      SetForegroundWindow(gPick.cover);
+      SetFocus(gPick.cover);
+      SetCapture(gPick.cover);
+      SetTimer(gPick.cover, kPickTimer, kPickTickMs, nullptr);
+      PickUpdate();
+      return true;
+   }
+
+   ScreenPick ScreenPickPoll(float rgb[3])
+   {
+      const ScreenPick s = gPick.state;
+      if (s == ScreenPick::Picked)
+         for (int i = 0; i < 3; i++)
+            rgb[i] = gPick.rgb[i];
+      if (s == ScreenPick::Picked || s == ScreenPick::Cancelled || s == ScreenPick::Unavailable)
+         gPick.state = ScreenPick::Idle;
+      return s;
+   }
+
+   void ScreenPickCancel()
+   {
+      PickEnd(ScreenPick::Cancelled);
+      if (gPick.state == ScreenPick::Cancelled)
+         gPick.state = ScreenPick::Idle;
+   }
+
    std::string SaveDeviceDialog(const std::string& suggestedName)
    {
       std::string err;

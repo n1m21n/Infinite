@@ -1682,6 +1682,78 @@ namespace Platform
       }
    }
 
+   // The colour picker's eyedropper: NSColorSampler is the system loupe the Colors panel uses. It picks anywhere on
+   // any screen, Infinite's own window included, and needs no screen-recording permission. Its handler runs on the
+   // main thread with the colour, or nil when the person pressed Escape.
+   namespace
+   {
+      ScreenPick sScreenPickState = ScreenPick::Idle;
+      float sScreenPickRgb[3] = { 0.0f, 0.0f, 0.0f };
+      NSColorSampler* sScreenSampler = nil;   // held until its handler has run (ARC)
+      unsigned sScreenSamplerGen = 0;
+   }
+
+   bool ScreenPickBegin()
+   {
+      if (sScreenPickState == ScreenPick::Picking)
+         return true;
+      @autoreleasepool
+      {
+         NSColorSampler* sampler = [[NSColorSampler alloc] init];
+         sScreenSampler = sampler;
+         sScreenSamplerGen++;
+         if (sampler == nil)
+         {
+            sScreenPickState = ScreenPick::Unavailable;
+            return false;
+         }
+         sScreenPickState = ScreenPick::Picking;
+         [sampler showSamplerWithSelectionHandler:^(NSColor* picked) {
+            // After ScreenPickCancel the late answer is not wanted.
+            if (sScreenPickState == ScreenPick::Picking)
+            {
+               NSColor* srgb = picked != nil ? [picked colorUsingColorSpace:[NSColorSpace sRGBColorSpace]] : nil;
+               if (srgb != nil)
+               {
+                  CGFloat r = 0, g = 0, b = 0, a = 0;
+                  [srgb getRed:&r green:&g blue:&b alpha:&a];
+                  sScreenPickRgb[0] = std::clamp((float)r, 0.0f, 1.0f);
+                  sScreenPickRgb[1] = std::clamp((float)g, 0.0f, 1.0f);
+                  sScreenPickRgb[2] = std::clamp((float)b, 0.0f, 1.0f);
+                  sScreenPickState = ScreenPick::Picked;
+               }
+               else
+                  sScreenPickState = ScreenPick::Cancelled;
+            }
+            // Let go of it after the handler returns, never from inside the sampler's own callback. The block names
+            // no sampler (capturing the receiver in its own handler is a retain cycle); a newer pick has a newer number.
+            const unsigned gen = sScreenSamplerGen;
+            dispatch_async(dispatch_get_main_queue(), ^{
+               if (sScreenSamplerGen == gen)
+                  sScreenSampler = nil;
+            });
+         }];
+      }
+      return true;
+   }
+
+   ScreenPick ScreenPickPoll(float rgb[3])
+   {
+      const ScreenPick s = sScreenPickState;
+      if (s == ScreenPick::Picked)
+         std::copy(sScreenPickRgb, sScreenPickRgb + 3, rgb);
+      if (s == ScreenPick::Picked || s == ScreenPick::Cancelled || s == ScreenPick::Unavailable)
+         sScreenPickState = ScreenPick::Idle;
+      return s;
+   }
+
+   // NSColorSampler has no call to close it; the person ends it with a click or Escape, and that answer is dropped.
+   void ScreenPickCancel()
+   {
+      if (sScreenPickState == ScreenPick::Picking)
+         sScreenPickState = ScreenPick::Idle;
+   }
+
    std::string OpenModelDialog()
    {
       @autoreleasepool

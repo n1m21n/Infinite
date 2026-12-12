@@ -264,6 +264,18 @@ namespace Platform
    // A layered picture (.psd or .ora, `ext` without the dot). Returns the chosen path with the extension, or "" if cancelled.
    std::string SaveLayeredDialog(const std::string& suggestedName, const std::string& ext);
 
+   // ---- screen colour pick (the colour picker's eyedropper) ---------------
+   // The system's own sampler: it picks a colour anywhere on screen, Infinite's window included, shows its own
+   // loupe and takes the click and Escape. macOS: NSColorSampler. Windows: a click-catching cover over every
+   // monitor with a magnifier beside the pointer. Linux: xdg-desktop-portal Screenshot.PickColor.
+   // Main thread. ScreenPickBegin returns false when this system has no sampler; Poll can also say Unavailable
+   // later (Linux: no portal), and the caller then picks inside its own window instead. Poll reports Picked
+   // (rgb set, 0..1 sRGB) or Cancelled once, then Idle. ScreenPickCancel ends a pick the caller no longer wants.
+   enum class ScreenPick { Idle, Picking, Picked, Cancelled, Unavailable };
+   bool ScreenPickBegin();
+   ScreenPick ScreenPickPoll(float rgb[3]);
+   void ScreenPickCancel();
+
    // ---- text outlines -----------------------------------------------------
    // Glyph outlines for a laid-out string, flattened to polygons in font units
    // normalised so cap height is roughly 1. Curves are subdivided here because

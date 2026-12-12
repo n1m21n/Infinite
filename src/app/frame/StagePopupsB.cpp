@@ -238,11 +238,10 @@ void DrawPopupsB(FrameCtx& fc)
          if (gColor.target != nullptr)
          {
             ImGui::TextDisabled("%s", gColor.label.c_str());
-            gColorPickerRect = ImVec4(ImGui::GetCursorScreenPos().x, ImGui::GetCursorScreenPos().y,
-                                      0.0f, 0.0f);
             ColourChip::PickColour(gColor.target, true);
-            gColorPickerRect.z = ImGui::GetItemRectSize().x;
-            gColorPickerRect.w = ImGui::GetItemRectSize().y;
+            // The picker itself (the eyedropper row sits above it): tests click inside this rect.
+            gColorPickerRect = ImVec4(ImGui::GetItemRectMin().x, ImGui::GetItemRectMin().y,
+                                      ImGui::GetItemRectSize().x, ImGui::GetItemRectSize().y);
          }
          else
          {

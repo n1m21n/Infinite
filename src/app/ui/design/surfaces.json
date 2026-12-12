@@ -586,6 +586,15 @@
     "tint_dots_limit": 0.01
    }
   },
+  "colour_dropper": {
+   "rim_stroke": "{stroke.medium}",
+   "centre_stroke": "{stroke.rule}",
+   "readout_gap": "{gap.group}",
+   "own_size": {
+    "cell": 9.0,
+    "swatch": 12.0
+   }
+  },
   "cook_overlay": {
    "ratio": {
     "pill_bg_y": 0.92
@@ -3343,6 +3352,15 @@
   }
  },
  "surface_i": {
+  "colour_dropper": {
+   "own_size": {
+    "grid": 11
+   },
+   "limit": {
+    "result_frames": 30,
+    "commit_frames": 4
+   }
+  },
   "alpha": {
    "own_size": {
     "opaque": 255
@@ -4710,6 +4728,10 @@
   }
  },
  "surface_rgba8": {
+  "colour_dropper": {
+   "centre_outer": "{fixed.black}",
+   "centre_inner": "{fixed.white}"
+  },
   "arrange": {
    "grid_col_shade_lg": "{fixed.white}",
    "grid_col_shade_sm": "{fixed.black}",
