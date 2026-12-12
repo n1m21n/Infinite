@@ -650,10 +650,17 @@ void Scene2DNode::ShapeTypeEdges(int mode, float opacity, std::vector<uint8_t>& 
       rgba[i] = lut[rgba[i]];
 }
 
-void Scene2DNode::GlyphTypeRaster(const Layer& l, TextBox& tb)
+// k > 1 with `base` (the same layer's 1x raster): the glyphs k times larger in a canvas k times the base's, so the
+// sharper copy covers exactly the base's box (the box is symmetric about the anchor, so the centres line up).
+void Scene2DNode::GlyphTypeRaster(const Layer& l, TextBox& tb, float k, const TextBox* base)
 {
    std::vector<std::vector<float>> glyphs;
-   const float size = std::clamp(l.fontSize, 1.0f, 2000.0f);
+   if (base == nullptr || base->gw <= 0 || base->gh <= 0)
+   {
+      k = 1.0f;
+      base = nullptr;
+   }
+   const float size = std::clamp(l.fontSize, 1.0f, 2000.0f) * k;
    if (!TypeGlyphAnchors(l, glyphs) || glyphs.empty())
    {
       tb.w = tb.h = std::max(8, (int)size);
@@ -671,6 +678,18 @@ void Scene2DNode::GlyphTypeRaster(const Layer& l, TextBox& tb)
    const float pad = 2.0f + (l.outline ? l.outlineW : 0.0f);
    tb.w = std::clamp(2 * (int)std::ceil(mx + pad), 8, 8192);
    tb.h = std::clamp(2 * (int)std::ceil(my + pad), 8, 8192);
+   if (base != nullptr)
+   {
+      tb.w = std::clamp((int)std::lround(base->gw * k), 8, 8192);
+      tb.h = std::clamp((int)std::lround(base->gh * k), 8, 8192);
+      const float gx = (float)tb.w / (float)base->gw, gy = (float)tb.h / (float)base->gh;
+      for (auto& a : glyphs)
+         for (size_t i = 0; i + 1 < a.size(); i += 2)
+         {
+            a[i] *= gx;
+            a[i + 1] *= gy;
+         }
+   }
    std::vector<uint8_t> argb((size_t)tb.w * tb.h * 4, 0);
    plutovg_surface_t* sf = plutovg_surface_create_for_data(argb.data(), tb.w, tb.h, tb.w * 4);
    plutovg_canvas_t* cv = plutovg_canvas_create(sf);
@@ -683,7 +702,7 @@ void Scene2DNode::GlyphTypeRaster(const Layer& l, TextBox& tb)
    {
       plutovg_canvas_fill_preserve(cv);
       plutovg_canvas_set_rgba(cv, l.outlineC[0], l.outlineC[1], l.outlineC[2], std::clamp(l.outlineC[3], 0.0f, 1.0f));
-      plutovg_canvas_set_line_width(cv, l.outlineW);
+      plutovg_canvas_set_line_width(cv, l.outlineW * k);
       plutovg_canvas_stroke(cv);
    }
    else
