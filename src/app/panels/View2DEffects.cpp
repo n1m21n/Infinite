@@ -280,7 +280,9 @@ void WinSection(const char* text)
 
 // Where a card's settings window first appears: left of the panel, level with the card's header.
 
-ImVec2 WinAt(float headerY) { return ImVec2(ImGui::GetWindowPos().x - tok::space_2, headerY); }
+// The whole side panel's edge, tab column included: a card sits in ##v2dprops, right of the tabs, and a window
+// opened from its own edge covered the tab column (layout gate, 2026-12-12).
+ImVec2 WinAt(float headerY) { return ImVec2((sSideX >= 0.0f ? sSideX : ImGui::GetWindowPos().x) - tok::space_2, headerY); }
 
 // The card title: click opens the settings window, drag (where the caller adds a source) reorders.
 
@@ -1819,6 +1821,7 @@ void DrawSide(Scene2DNode* doc, float panelW)
                      ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
    ImGui::GetStyle().WindowPadding = savedPad;
    PopDockedPanelStyle();
+   sSideX = ImGui::GetWindowPos().x;
    UiDensity::Compact compact;   // the side panel is a compact strip (Photoshop / Affinity Properties size)
    sLabelW = SectionCard::LabelW();
 
@@ -1904,5 +1907,6 @@ void DrawSide(Scene2DNode* doc, float panelW)
    EndChildSafe();
    sChip = tok::control_h;   // the compact scope is still alive here: back to the regular chip explicitly
    sLabelW = kLabelW;
+   sSideX = -1.0f;
 }
 } // namespace app::v2d

@@ -43,9 +43,9 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: "Run only one platform (a manual run; a push always runs everything)"
+        description: "Run only one platform, or only the layout gate (a manual run; a push always runs everything)"
         type: choice
-        options: [all, windows, linux, macos]
+        options: [all, windows, linux, macos, layout]
         default: all
 
 # On branches, a force-push mid-run should cancel the superseded run, not
@@ -787,6 +787,51 @@ jobs:
           name: Infinite-linux-x86_64-bin
           path: build-linux/Infinite
           if-no-files-found: error
+
+  # Layout gate (tools/ui-audit/layout_gate.py): every panel, 3D View tab and overlay, 2D View state and node body,
+  # at three window sizes, fails when one control sits on another or is cut by a window that cannot scroll to it.
+  # Its own job: the check needs the ImGui test engine hooks (TEST_HOOKS), and the Linux (clang) job's binary is the
+  # uploaded artifact, which must never carry them.
+  linux-ui-layout:
+    name: Linux UI layout gate (Xvfb)
+    needs: detect
+    # only=layout: a manual run of this job alone, to iterate on layout fixes without the full matrix.
+    if: needs.detect.outputs.has_linux == 'true' || inputs.only == 'layout'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install dependencies
+        run: sudo tools/linux/deps-apt.sh
+
+      - name: Setup ccache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: linux-hooks-${{ github.ref }}
+          restore-keys: |
+            linux-hooks-
+            hunt-bench-
+            linux-clang-
+
+      - name: Build (test hooks)
+        run: TEST_HOOKS=1 CC_FAMILY=clang BUILD_DIR=build-hooks TARGET=Infinite tools/linux/build.sh
+
+      - name: Layout gate (no overlaps, no cut controls)
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          GALLIUM_DRIVER: llvmpipe
+        run: xvfb-run -a -s "-screen 0 1920x1080x24" python3 tools/ui-audit/layout_gate.py --app build-hooks/Infinite --out artifacts-layout
+
+      - name: Upload layout gate report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-layout-gate
+          path: artifacts-layout
+          if-no-files-found: ignore
 
   # Headless self-tests under ASan+UBSan (clang). A finding here is a real
   # memory/UB bug in code the normal Release build runs silently, so this job
