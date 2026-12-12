@@ -1253,6 +1253,52 @@ void RunView2DTest()
          const std::vector<float> grey = Pixel(&pic, 150, 100);
          printf("  black & white: %.2f %.2f %.2f\n", grey[0], grey[1], grey[2]);
          Check("B7: Black & White in the stack makes the red grey", std::fabs(grey[0] - grey[1]) < 0.04f && std::fabs(grey[1] - grey[2]) < 0.04f && grey[0] > 0.05f);
+         // The effect cache: a layer under the stack changing (playback, an animated layer) reruns no effect and the
+         // picture matches one drawn without the cache; dragging the second effect's control reruns that effect alone.
+         {
+            Layer& under = pic.AddLayer(Kind::Fill, 0);
+            const int U = under.id;
+            under.colorA[0] = 0.2f; under.colorA[1] = 0.3f; under.colorA[2] = 0.9f; under.colorA[3] = 1.0f;
+            under.opacity = 0.5f;
+            pic.MoveLayer(U, L, true);
+            pic.Commit();
+            Cook(&pic);
+            const unsigned long long r0 = pic.mEffRuns;
+            pic.FindLayer(U)->opacity = 0.7f;
+            pic.Commit();
+            Cook(&pic);
+            const unsigned long long r1 = pic.mEffRuns;
+            std::vector<uint8_t> kept, fresh;
+            int kw = 0, kh = 0, fw = 0, fh = 0;
+            pic.ReadOutput(kept, kw, kh);
+            Scene2DNode::sEffCache = false;
+            pic.FindLayer(U)->opacity = 0.71f;
+            pic.Commit();
+            Cook(&pic);
+            pic.FindLayer(U)->opacity = 0.7f;
+            pic.Commit();
+            Cook(&pic);
+            pic.ReadOutput(fresh, fw, fh);
+            Scene2DNode::sEffCache = true;
+            int worst = kept.size() == fresh.size() && !kept.empty() ? 0 : 255;
+            for (size_t i = 0; worst < 255 && i < kept.size(); i++)
+               worst = std::max(worst, std::abs((int)kept[i] - (int)fresh[i]));
+            std::vector<unsigned long long> runs;
+            for (float amt : { 0.8f, 0.9f, 0.85f })
+            {
+               pic.FindLayer(L)->effects[1].adjAmt = amt;
+               pic.Commit();
+               Cook(&pic);
+               runs.push_back(pic.mEffRuns);
+            }
+            printf("  effect cache: runs under a changing layer %llu, kept vs fresh %d, edit runs %llu %llu\n", r1 - r0, worst,
+                   runs[1] - runs[0], runs[2] - runs[1]);
+            Check("B7: a layer under the stack changing reruns no effect", r1 == r0);
+            Check("B7: the kept stack looks the same as one drawn fresh", worst <= 1);
+            Check("B7: dragging the second effect reruns it alone", runs[2] - runs[1] == 1);
+            pic.RemoveLayer(U);
+            pic.Commit();
+         }
          {
             Scene2DNode copy;
             copy.SetDocText(pic.DocText());

@@ -711,6 +711,12 @@ jobs:
         if: matrix.compiler == 'clang'
         run: xvfb-run -a python3 scripts/bench/b2d_gate.py --binary build-linux/Infinite
 
+      # B2DFX: a layer's effect stack (1/3/5/8 effects at 1080p), cache off vs on. Timings informational
+      # (software GL); fails only when the cached picture differs from a fresh one.
+      - name: 2D effect stack bench (Xvfb)
+        if: matrix.compiler == 'clang'
+        run: xvfb-run -a python3 scripts/bench/b2dfx.py --binary build-linux/Infinite
+
       - name: UI gallery goldens (Xvfb)
         if: matrix.compiler == 'clang'
         run: xvfb-run -a python3 tools/design/golden.py --binary build-linux/Infinite --render-out artifacts-linux/ui-golden

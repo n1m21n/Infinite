@@ -18,6 +18,9 @@
 // The RAM budget gate lives in scripts/bench/b2d_gate.py; timings are reported,
 // gated only off CI (CI's software GL makes wall clock meaningless).
 #include <algorithm>
+#include <cmath>
+#include <cstring>
+#include <functional>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -26,6 +29,7 @@
 #include "app/AppShared.h"
 #include "core/BenchReport.h"
 #include "nodes/Scene2DNode.h"
+#include "core/INode.h"
 #include "gl3.h"
 #include "json.hpp"
 
@@ -159,6 +163,236 @@ int RunView2DBench(const char* spec)
                 { "footprint_cooked_mb", footCooked }, { "gpu_cooked_mb", gpuCooked }, { "gpu_cooked_breakdown", gpuBreak },
                 { "footprint_mb", footEnd }, { "gpu_est_mb", gpuMb } };
    j["doc_text_kb"] = (double)saved.size() / 1024.0;
+   j["ok"] = ok;
+   printf("BENCH_JSON %s\n", j.dump().c_str());
+   fflush(stdout);
+   return ok ? 0 : 1;
+}
+}   // namespace app
+
+// ---- Effect-stack bench (INFINITE_VIEW2DFXBENCH=<W>x<H>, default 1920x1080) ------------------------------------
+// A layer carrying a stack of 1, 3, 5 and 8 effects (Naman's stack first: Gaussian Blur, White Balance, Dither,
+// Oil Paint, Crystallize; then Hue/Saturation, Facet, Vibrance) over a background layer, each count timed with the
+// effect cache off (how it was) and on. Median ms of one composite, GPU finished, for:
+//   other       a layer under it changes every frame (playback, an animated node layer)
+//   drag_last   the last effect's control dragged
+//   drag_first  the first effect's control dragged
+//   move        the layer with the effects moved (its stack has to rerun either way)
+// Also checks the picture with the cache on matches the one drawn with it off (max channel difference).
+// Prints one BENCH_JSON row (bench "B2DFX"); exits 1 when the pictures differ or nothing drew.
+namespace
+{
+   struct NudgeFirstFloat : ParamVisitor
+   {
+      float scale = 1.0f;
+      bool done = false;
+      void Float(const char* name, float& v) override
+      {
+         if (done || std::strcmp(name, "linear") == 0)
+            return;
+         v *= scale;
+         done = true;
+      }
+      void Int(const char*, int&) override {}
+      void Bool(const char*, bool&) override {}
+      void Text(const char*, std::string&) override {}
+      void Color(const char*, float*) override {}
+   };
+
+   double MaxDiff(const std::vector<float>& a, const std::vector<float>& b)
+   {
+      if (a.size() != b.size() || a.empty())
+         return 1e9;
+      double m = 0.0;
+      for (size_t i = 0; i < a.size(); i++)
+         m = std::max(m, (double)std::fabs(a[i] - b[i]));
+      return m;
+   }
+
+   std::vector<float> ReadOut(Scene2DNode& n)
+   {
+      const int w = n.GetOutputWidth(), h = n.GetOutputHeight();
+      std::vector<float> px((size_t)w * h * 4);
+      glBindTexture(GL_TEXTURE_2D, n.GetOutputTexture());
+      glGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_FLOAT, px.data());
+      glBindTexture(GL_TEXTURE_2D, 0);
+      return px;
+   }
+}
+
+namespace app
+{
+int RunView2DFxBench(const char* spec)
+{
+   int W = 1920, H = 1080;
+   if (spec != nullptr && spec[0] != '\0' && spec[0] != '1')
+      if (sscanf(spec, "%dx%d", &W, &H) != 2)
+         printf("B2DFX: spec \"%s\" is not WxH; using what parsed\n", spec);
+   W = std::clamp(W, 64, 8192);
+   H = std::clamp(H, 64, 8192);
+   int frame = 0;
+   bool ok = true;
+
+   // The eight effects, in stack order: node filters by factory name, native adjustments by type.
+   struct Spec { const char* node; int native; const char* label; };
+   const Spec kSpecs[8] = {
+      { "gaussianblur", -1, "Gaussian Blur" },  { nullptr, Scene2DNode::kAdjWhiteBalance, "White Balance" },
+      { nullptr, Scene2DNode::kAdjDither, "Dither" }, { "oil paint", -1, "Oil Paint" },
+      { "crystallize", -1, "Crystallize" },     { nullptr, Scene2DNode::kAdjHue, "Hue/Saturation" },
+      { "facet", -1, "Facet" },                 { nullptr, Scene2DNode::kAdjVibrance, "Vibrance" } };
+
+   Scene2DNode pic;
+   pic.Layers();
+   pic.Doc().w = W;
+   pic.Doc().h = H;
+   pic.Doc().background = 0;
+   pic.Commit();
+   const int below = pic.AddFileLayer(0, "below", 0, 0, W, H, LayerPixels(3, W, H));
+   const int fx = pic.AddFileLayer(0, "effects", W / 8, H / 8, W * 3 / 4, H * 3 / 4, LayerPixels(11, W * 3 / 4, H * 3 / 4));
+   pic.Commit();
+
+   std::vector<int> spawned;
+   std::vector<INode*> nodes(8, nullptr);
+   std::vector<Scene2DNode::Effect> effects;
+   for (int i = 0; i < 8; i++)
+   {
+      Scene2DNode::Effect e;
+      e.entry = kSpecs[i].label;
+      if (kSpecs[i].node != nullptr)
+      {
+         GraphNode* gn = SpawnNode(kSpecs[i].node, "Effects", 0.0f, 1400.0f + 120.0f * (float)i);
+         if (gn == nullptr)
+         {
+            printf("B2DFX: could not spawn %s\n", kSpecs[i].node);
+            ok = false;
+            continue;
+         }
+         e.uid = gn->uid;
+         nodes[(size_t)i] = gn->node.get();
+         spawned.push_back(gn->index);
+      }
+      else
+      {
+         e.adjType = kSpecs[i].native;
+         e.adjAmt = Scene2DNode::AdjDefault(e.adjType);
+         e.adjP = Scene2DNode::AdjParamDefault(e.adjType);
+         if (e.adjType == Scene2DNode::kAdjWhiteBalance && !e.adjP.empty())
+            e.adjP[0] = 0.3f;   // warmer, so it does something
+      }
+      effects.push_back(e);
+   }
+
+   // One scenario's median composite time over `runs` frames, `change(k)` applied before each.
+   auto timeIt = [&](const std::function<void(int)>& change, int runs = 9) -> double
+   {
+      std::vector<double> ms;
+      for (int k = 0; k < runs + 2; k++)
+      {
+         change(k);
+         auto t = Clock::now();
+         Cook(pic, frame);
+         const double d = MsSince(t);
+         if (k >= 2)
+            ms.push_back(d);   // two warm-up frames: shaders built, caches filled
+      }
+      std::sort(ms.begin(), ms.end());
+      return ms[ms.size() / 2];
+   };
+   auto nudge = [&](size_t i, int k)
+   {
+      Scene2DNode::Layer* l = pic.FindLayer(fx);
+      if (l == nullptr || i >= l->effects.size())
+         return;
+      Scene2DNode::Effect& e = l->effects[i];
+      if (e.uid != 0)
+      {
+         if (INode* node = nodes[i])
+         {
+            NudgeFirstFloat v;
+            v.scale = k % 2 == 0 ? 1.15f : 1.0f / 1.15f;
+            node->VisitParams(v);
+         }
+      }
+      else
+      {
+         e.adjAmt += k % 2 == 0 ? 0.05f : -0.05f;
+         pic.Commit();
+      }
+   };
+
+   nlohmann::json counts = nlohmann::json::object();
+   double worstDiff = 0.0;
+   for (int count : { 1, 3, 5, 8 })
+   {
+      if (Scene2DNode::Layer* l = pic.FindLayer(fx))
+         l->effects.assign(effects.begin(), effects.begin() + std::min<size_t>((size_t)count, effects.size()));
+      pic.Commit();
+      HideEffectNodes(pic);
+      nlohmann::json arms = nlohmann::json::object();
+      for (bool cacheOn : { false, true })
+      {
+         Scene2DNode::sEffCache = cacheOn;
+         Cook(pic, frame);
+         const unsigned long long runs0 = pic.mEffRuns;
+         nlohmann::json row;
+         row["other"] = timeIt([&](int k)
+         {
+            if (Scene2DNode::Layer* b = pic.FindLayer(below))
+               b->opacity = k % 2 == 0 ? 0.9f : 1.0f;
+            pic.Commit();
+         });
+         row["drag_last"] = timeIt([&](int k) { nudge((size_t)count - 1, k); });
+         row["drag_first"] = timeIt([&](int k) { nudge(0, k); });
+         row["move"] = timeIt([&](int k)
+         {
+            if (Scene2DNode::Layer* l = pic.FindLayer(fx))
+               l->x += k % 2 == 0 ? 4.0f : -4.0f;
+            pic.Commit();
+         });
+         row["effects_run"] = (double)(pic.mEffRuns - runs0);
+         arms[cacheOn ? "cache_on" : "cache_off"] = row;
+      }
+      // Same state, drawn fresh with the cache off and kept with it on (after a drag, so the pivot path is used).
+      nudge((size_t)count - 1, 0);
+      Scene2DNode::sEffCache = true;
+      Cook(pic, frame);
+      if (Scene2DNode::Layer* b = pic.FindLayer(below))
+         b->opacity = 0.8f;
+      pic.Commit();
+      Cook(pic, frame);
+      const std::vector<float> kept = ReadOut(pic);
+      Scene2DNode::sEffCache = false;
+      if (Scene2DNode::Layer* b = pic.FindLayer(below))
+         b->opacity = 0.81f;
+      pic.Commit();
+      Cook(pic, frame);
+      if (Scene2DNode::Layer* b = pic.FindLayer(below))
+         b->opacity = 0.8f;
+      pic.Commit();
+      Cook(pic, frame);
+      const std::vector<float> fresh = ReadOut(pic);
+      const double diff = MaxDiff(kept, fresh);
+      worstDiff = std::max(worstDiff, diff);
+      arms["max_diff"] = diff;
+      counts[std::to_string(count)] = arms;
+      printf("B2DFX %d effects: other %.1f -> %.1f ms, drag_last %.1f -> %.1f ms, drag_first %.1f -> %.1f ms, move %.1f -> %.1f ms, diff %.5f\n",
+             count, (double)arms["cache_off"]["other"], (double)arms["cache_on"]["other"],
+             (double)arms["cache_off"]["drag_last"], (double)arms["cache_on"]["drag_last"],
+             (double)arms["cache_off"]["drag_first"], (double)arms["cache_on"]["drag_first"],
+             (double)arms["cache_off"]["move"], (double)arms["cache_on"]["move"], diff);
+   }
+   Scene2DNode::sEffCache = true;
+   ok = ok && pic.GetOutputTexture() != 0 && worstDiff <= 1.0 / 255.0;
+
+   std::sort(spawned.begin(), spawned.end(), std::greater<int>());
+   for (int idx : spawned)
+      RemoveNodeByIndex(idx);
+
+   nlohmann::json j;
+   j["bench"] = "B2DFX";
+   j["variant"] = "w=" + std::to_string(W) + ",h=" + std::to_string(H);
+   j["counts"] = counts;
+   j["max_diff"] = worstDiff;
    j["ok"] = ok;
    printf("BENCH_JSON %s\n", j.dump().c_str());
    fflush(stdout);

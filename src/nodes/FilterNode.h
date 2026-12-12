@@ -37,6 +37,8 @@ public:
    INode* BypassSource() override { return mInput.GetSource(); }
    ImageCable& Input2() { return mInput2; }
    const FilterDef& Def() const { return mDef; }
+   // The shader reads the transport's time (its picture moves while playing).
+   bool UsesTime() const { return mUsesTime; }
 
    // component in [0,2] for Color params, 0 for Float/Int/Bool.
    float GetParamValue(size_t paramIndex, int component = 0) const { return mParamValues[paramIndex][component]; }
