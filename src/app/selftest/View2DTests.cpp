@@ -2551,8 +2551,11 @@ void RunView2DTest()
          // Within 3%: the OS rounds glyph advances at each size, so the larger ink box is not exactly 4 times.
          Check("Live type: a 4x scaled text layer is drawn at 4x (texture 4x its box)",
                bw > 0 && bh > 0 && std::abs(tw - bw * 4) <= bw * 4 * 3 / 100 + 2 && std::abs(th - bh * 4) <= bh * 4 * 3 / 100 + 2);
-         Check("Live type: 40 px text scaled 4x is as sharp as 160 px text (edge ramp share)",
-               inkB > 500 && inkS > inkB / 2 && rs <= rb * 1.25f + 0.02f);
+         const bool sharpOk = inkB > 500 && inkS > inkB / 2 && rs <= rb * 1.25f + 0.02f;
+         Check("Live type: 40 px text scaled 4x is as sharp as 160 px text (edge ramp share)", sharpOk);
+         if (!sharpOk)   // the numbers, on a line the hygiene driver shows with a failure
+            std::printf("  [FAIL] live type detail: ramp 160px %.3f (%d inked), 40px x4 %.3f (%d inked), box %dx%d, shown %dx%d\n", rb, inkB,
+                        rs, inkS, bw, bh, tw, th);
          // Repeated transforms: 4x, then 2x, 0.5x, 3x and back to 4x gives the same pixels as the first 4x.
          Layer* sl = scaled.FindLayer(st);
          for (float k : { 2.0f, 0.5f, 3.0f, 4.0f })
