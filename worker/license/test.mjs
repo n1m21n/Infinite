@@ -47,7 +47,7 @@ assert.equal((await send({ ...txn, data: { ...txn.data, items: [{ price: { id: "
 let r = await (await send(txn)).json(); assert.match(r.issued, /^INF-[A-Z0-9]{4}-[A-Z0-9]{4}$/);
 assert.equal(rows.size, 1); assert.equal(mails.length, 1);
 const lic = rows.get("txn_1");
-assert.equal(lic.email, "Buyer@Example.com"); assert.match(mails[0].subject, /pre-order/); assert.match(mails[0].text, /still being finished/); assert.doesNotMatch(mails[0].text, /Settings > License/); assert.match(mails[0].html, /<!doctype html>/); assert.doesNotMatch(mails[0].html, /releases\/latest\/download/); assert.match(mails[0].text, /Open Anyway/); assert.match(mails[0].html, /Run anyway/); assert.match(mails[0].text, /Play a few notes/);
+assert.equal(lic.email, "Buyer@Example.com"); assert.match(mails[0].subject, /purchase is complete/); assert.doesNotMatch(mails[0].subject + mails[0].text + mails[0].html, /pre-order|still being finished|day it ships/i, "no pre-order wording, whatever RELEASED says"); assert.match(mails[0].text, /Your licence key is below/); assert.match(mails[0].text, /paste the key to activate/); assert.match(mails[0].text, /Infinite\.pkg/); assert.doesNotMatch(mails[0].text, /Settings > License/); assert.match(mails[0].html, /<!doctype html>/); assert.match(mails[0].html, /releases\/latest\/download\/Infinite\.pkg/); assert.match(mails[0].text, /Open Anyway/); assert.match(mails[0].html, /Run anyway/); assert.match(mails[0].text, /Play a few notes/);
 assert.equal(Buffer.from(mails[0].attachments[0].content, "base64").toString(), lic.token, "attachment is the key");
 
 const [tag, body, sig] = lic.token.split(".");   // the plugin's offline check, done here with node's own crypto

@@ -49,24 +49,22 @@ const SITE = "https://infinitedevices.org";
 
 // Builds the key email: Midnight brand card (docs/brand/BRAND.md), table layout and inline styles for mail clients.
 export function keyEmail(env, lic, shipped = false) {
-  const released = env.RELEASED === "1";
   const first = lic.name ? lic.name.split(" ")[0] : "";
-  const hello = shipped ? `The Infinite plugin is out${first ? ", " + first : ""}.` : `Thank you for buying Infinite${first ? ", " + first : ""}.`;
-  const sub = shipped ? "Thank you for pre-ordering. Here is your download." : released ? "Your key is below. Install, then paste it in." : "The plugin is still being finished. Your key is saved and works; we email the download the day it ships.";
+  const hello = shipped ? `The Infinite plugin is out${first ? ", " + first : ""}.` : `Your purchase is complete${first ? ", " + first : ""}.`;
+  const sub = shipped ? "Thank you for pre-ordering. Here is your download." : "Thank you for buying Infinite. Your licence key is below. Install the plugin (it is in the Infinite installer), open it in your DAW and paste the key to activate.";
   const page = env.DOWNLOAD_URL || `${SITE}/download.html`;
   const md = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`(.+?)`/g, `<span style="font-family:'Geist Mono',ui-monospace,Menlo,Consolas,monospace;font-size:13px;">$1</span>`);
   const plain = (t) => t.replace(/\*\*(.+?)\*\*|`(.+?)`/g, (_, a, b) => a || b);
   const OS = [["macOS", STEPS.mac], ["Windows", STEPS.windows], ["Linux", STEPS.linux]];
-  const subject = shipped ? "Infinite is ready to download" : released ? "Your Infinite licence" : "Your Infinite licence (pre-order)";
+  const subject = shipped ? "Infinite is ready to download" : "Your Infinite purchase is complete: licence key inside";
   const text = [
     hello, sub, "",
-    ...(released ? ["1. Download", `  macOS    ${ASSET}Infinite.pkg`, `  Windows  ${ASSET}Infinite-Setup-windows-x64.exe`, `  Linux    ${ASSET}Infinite-linux-x86_64.tar.gz`, ""]
-      : ["1. Download", "  We email the link the day it ships.", ""]),
+    "1. Download", `  macOS    ${ASSET}Infinite.pkg`, `  Windows  ${ASSET}Infinite-Setup-windows-x64.exe`, `  Linux    ${ASSET}Infinite-linux-x86_64.tar.gz`, "",
     "2. Open the installer (not code-signed yet, so your computer asks once)",
     ...OS.flatMap(([n, st]) => [`  ${n}`, ...st.map((t) => `   - ${plain(t)}`)]),
     `  Step by step: ${page}`, "",
     "3. Your key", "", lic.token, "", "  Also attached as license.inflic.", "",
-    "4. Play",
+    "4. Activate and play",
     ...STEPS.play.map((t, i) => `  ${i + 1}. ${plain(t)}`), "",
     `Licence ${lic.id} · ${lic.seats} computers · every update for life`,
     `Lost this email? ${SITE}/buy.html#resend`, "Questions: reply to this email.",
@@ -85,12 +83,12 @@ export function keyEmail(env, lic, shipped = false) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:${C.card};border:1px solid ${C.line};border-radius:24px;">
 ${row(`<img src="${SITE}/assets/icon-96.png" width="40" height="40" alt="Infinite" style="display:block;border:0;border-radius:10px;">`, "32px 32px 16px")}
 ${row(`<h1 style="${font}margin:0 0 8px;font-size:26px;line-height:1.2;font-weight:700;letter-spacing:-0.02em;color:${C.ink};">${esc(hello)}</h1><p style="${font}margin:0;font-size:15px;line-height:1.5;color:${C.ink2};">${esc(sub)}</p>`)}
-${row(`${label("1 · Download")}${released ? `${btn(ASSET + "Infinite.pkg", "macOS", true)}${btn(ASSET + "Infinite-Setup-windows-x64.exe", "Windows", false)}${btn(ASSET + "Infinite-linux-x86_64.tar.gz", "Linux", false)}` : `<p style="${font}margin:0;font-size:15px;line-height:1.5;color:${C.ink};">We email the download link the day it ships.</p>`}`)}
+${row(`${label("1 · Download")}${btn(ASSET + "Infinite.pkg", "macOS", true)}${btn(ASSET + "Infinite-Setup-windows-x64.exe", "Windows", false)}${btn(ASSET + "Infinite-linux-x86_64.tar.gz", "Linux", false)}`)}
 ${row(`${label("2 · Open the installer")}<p style="${font}margin:0 0 12px;font-size:13px;line-height:1.5;color:${C.ink3};">Not code-signed yet, so your computer asks once. <a href="${page}" style="color:${C.signal};">Step by step</a></p>${OS.map(([n, st]) => `<p style="${font}margin:0 0 6px;font-size:13px;font-weight:600;color:${C.ink2};">${n}</p>${list(st, "•")}`).join("")}`)}
 ${row(`${label("3 · Your key")}
 <div style="${mono}padding:14px 16px;border-radius:16px;background:${C.ground};border:1px solid ${C.line};font-size:12px;line-height:1.5;color:${C.ink};word-break:break-all;">${esc(lic.token)}</div>
 <p style="${font}margin:8px 0 0;font-size:13px;line-height:1.5;color:${C.ink3};">Also attached as license.inflic.</p>`)}
-${row(`${label("4 · Play")}${list(STEPS.play)}`)}
+${row(`${label("4 · Activate and play")}${list(STEPS.play)}`)}
 ${row(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ${C.line};"><tr><td style="${font}padding-top:16px;font-size:13px;line-height:1.6;color:${C.ink3};">Licence <span style="${mono}color:${C.ink2};">${esc(lic.id)}</span> · ${esc(lic.seats)} computers · every update for life<br><a href="${SITE}/buy.html#resend" style="color:${C.signal};">Lost this email?</a> · Questions: reply to this email.</td></tr></table>`, "0 32px 32px")}
 </table></td></tr></table></body></html>`;
   return { subject, text, html };
