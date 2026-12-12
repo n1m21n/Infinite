@@ -1721,7 +1721,7 @@ void Scene2DNode::PlatformTypeRaster(const Layer& l, const std::vector<TextRun>&
       }
       // Trim to the ink (rows always; columns only for point text, so a box keeps its width). A sharper copy trims to
       // its own ink too: the OS rounds glyph advances at each size, so its letters can sit a few px off k times the
-      // base's, and a cut taken from the base could clip them. Its ink box is mapped onto the base's.
+      // base's, and a cut taken from the base could clip them (see below for how it still maps pixel for pixel).
       int x0 = cw, y0 = ch, x1 = -1, y1 = -1;
       for (int y = 0; y < ch; y++)
          for (int x = 0; x < cw; x++)
@@ -1749,9 +1749,34 @@ void Scene2DNode::PlatformTypeRaster(const Layer& l, const std::vector<TextRun>&
          }
          tb.w = x1 - x0 + 1;
          tb.h = y1 - y0 + 1;
-         tb.rgba.resize((size_t)tb.w * tb.h * 4);
+         // A sharper copy whose ink fits in k times the base's ink is cut at exactly that size, centred on its own ink:
+         // the compositor then maps it onto the box pixel for pixel. Mapping an ink box a few px off k times the base's
+         // resamples every edge (FreeType hints advances at each size, so on Linux they rarely match) and softens the
+         // type the copy was drawn to sharpen. Ink larger than that (letters set wider at this size) keeps its own cut,
+         // squeezed onto the box, so nothing is ever clipped.
+         if (base != nullptr && !base->blank && base->iw > 0 && base->ih > 0)
+         {
+            const int fw = std::clamp((int)std::lround(base->iw * k), 1, 8192), fh = std::clamp((int)std::lround(base->ih * k), 1, 8192);
+            if (tb.w <= fw && tb.h <= fh)
+            {
+               x0 -= (fw - tb.w) / 2;
+               y0 -= (fh - tb.h) / 2;
+               tb.w = fw;
+               tb.h = fh;
+            }
+         }
+         tb.iw = tb.w;
+         tb.ih = tb.h;
+         tb.rgba.assign((size_t)tb.w * tb.h * 4, 0);
          for (int y = 0; y < tb.h; y++)
-            std::memcpy(&tb.rgba[(size_t)y * tb.w * 4], &px[((size_t)(y0 + y) * cw + x0) * 4], (size_t)tb.w * 4);
+         {
+            const int sy = y0 + y;
+            if (sy < 0 || sy >= ch)
+               continue;
+            const int sx0 = std::max(0, x0), sx1 = std::min(cw, x0 + tb.w);
+            if (sx1 > sx0)
+               std::memcpy(&tb.rgba[((size_t)y * tb.w + (sx0 - x0)) * 4], &px[((size_t)sy * cw + sx0) * 4], (size_t)(sx1 - sx0) * 4);
+         }
          // The text's own alpha.
          const float a = std::clamp(l.textC[3], 0.0f, 1.0f);
          if (a < 0.999f)
@@ -1763,7 +1788,10 @@ void Scene2DNode::PlatformTypeRaster(const Layer& l, const std::vector<TextRun>&
             shiftX -= size * 0.25f;
          else if (l.optical && l.text.size() >= 3 && (unsigned char)l.text[0] == 0xE2 && (unsigned char)l.text[1] == 0x80)
             shiftX -= size * 0.25f;   // curly quotes, en/em dash
-         const int padX = std::min(4096, (int)std::lround(std::fabs(shiftX) * 2.0f));
+         int padX = std::min(4096, (int)std::lround(std::fabs(shiftX) * 2.0f));
+         // A sharper copy pads k times the base's padding, so its width stays k times the base's.
+         if (base != nullptr && !base->blank && base->iw > 0 && base->w >= base->iw)
+            padX = std::min(4096, (int)std::lround((base->w - base->iw) * k));
          if (padX > 0)
          {
             const int nw = tb.w + padX, off = shiftX > 0.0f ? padX : 0;

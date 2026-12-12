@@ -1823,6 +1823,8 @@ private:
       unsigned long long key = 0;
       int w = 0, h = 0, gw = 0, gh = 0;
       int cw = 0, ch = 0;
+      // iw, ih: the ink cut from the canvas, before Offset X / optical padding (a sharper copy matches k times it).
+      int iw = 0, ih = 0;
       bool blank = false;
       std::vector<uint8_t> rgba;
    };
