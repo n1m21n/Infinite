@@ -49,55 +49,117 @@ int MergedLayer(Scene2DNode* doc, const std::vector<int>& set, bool cutToSelecti
    return nid;
 }
 
-// A pixel layer's picture onto the system clipboard as a PNG cropped to what shows, so other apps paste it.
+bool OsClipImage(std::vector<unsigned char>& png, std::vector<unsigned char>& rgba, int& w, int& h)
+{
+   png.clear(), rgba.clear(), w = h = 0;
+   if (sFakeOsClip.on)
+   {
+      png = sFakeOsClip.png;
+      return !png.empty();
+   }
+   return !OsClipboardOff() && Platform::ClipboardImage(png, rgba, w, h);
+}
 
-// Never during self-tests (the user's clipboard is not ours to change).
+static bool OsClipSetImage(const std::vector<unsigned char>& png, const std::vector<unsigned char>& rgba, int w, int h)
+{
+   if (sFakeOsClip.on)
+   {
+      if (sFakeOsClip.refuse)
+         return false;
+      sFakeOsClip.png = png;
+      sFakeOsClip.count++;
+      return true;
+   }
+   return !OsClipboardOff() && Platform::SetClipboardImage(png, rgba, w, h);
+}
+
+uint64_t OsClipCount()
+{
+   if (sFakeOsClip.on)
+      return sFakeOsClip.noCount ? 0 : sFakeOsClip.count;
+   return OsClipboardOff() ? 0 : Platform::ClipboardChangeCount();
+}
+
+size_t OsClipHash(const std::vector<unsigned char>& png, const std::vector<unsigned char>& rgba)
+{
+   const std::vector<unsigned char>& b = png.empty() ? rgba : png;
+   return b.empty() ? 0 : std::hash<std::string>()(std::string(b.begin(), b.end()));
+}
+
+// True when the picture on the system clipboard came after this view's last copy, so Paste takes it.
+// With a change count (macOS, Windows): it changed since the copy, unless the picture is the very one the copy
+// wrote (a clipboard manager putting it back). Without one (Linux): the picture differs from the one there after
+// the copy. A picture that was already there when the layers were copied is older, never newer.
+bool OsPictureIsNewer(const std::vector<unsigned char>& png, const std::vector<unsigned char>& rgba)
+{
+   const size_t hash = OsClipHash(png, rgba);
+   const uint64_t count = OsClipCount();
+   if (count != 0 && sOsClipCount != 0)
+      return count != sOsClipCount && (sOsOwnHash == 0 || hash != sOsOwnHash);
+   return hash != sOsClipHash;
+}
+
+// Every copy (layers, a pixel selection, Copy Merged) puts what it copied on the system clipboard as a PNG cropped
+// to what shows, so other apps paste it, and notes what the clipboard holds afterwards so Paste knows the copy is
+// newer than any picture that was there before. Call it before the copied layers are removed or cut.
+// Self-tests never write the person's clipboard (only the stand-in).
 
 void ClipToOs(Scene2DNode* doc, const std::vector<int>& set)
 {
-   if (std::getenv("INFINITE_VIEW2DTEST") != nullptr || std::getenv("INFINITE_SELFTEST") != nullptr)
-      return;
-   static int sClipFrame = 1 << 26;
-   std::vector<uint8_t> rgba;
-   const int W = doc->Doc().w, H = doc->Doc().h;
-   if (!doc->RenderSet(set, ++sClipFrame, rgba) || rgba.size() < (size_t)W * H * 4)  // ui-audit-ok: bytes (byte / buffer arithmetic, not a screen quantity)
-      return;
-   int x0 = W, y0 = H, x1 = -1, y1 = -1;
-   for (int y = 0; y < H; y++)
-      for (int x = 0; x < W; x++)
-         if (rgba[((size_t)y * W + x) * 4 + 3] != 0)
-            x0 = std::min(x0, x), y0 = std::min(y0, y), x1 = std::max(x1, x), y1 = std::max(y1, y);
-   if (x1 < x0)
-      return;
-   const int w = x1 - x0 + 1, h = y1 - y0 + 1;
-   std::vector<uint8_t> crop((size_t)w * h * 4);  // ui-audit-ok: bytes (byte / buffer arithmetic, not a screen quantity)
-   for (int y = 0; y < h; y++)
-      std::memcpy(&crop[(size_t)y * w * 4], &rgba[((size_t)(y0 + y) * W + x0) * 4], (size_t)w * 4);
-   std::vector<uint8_t> png;
-   stbi_write_png_to_func([](void* ctx, void* data, int size) {
-      auto* out = static_cast<std::vector<uint8_t>*>(ctx);
-      out->insert(out->end(), (uint8_t*)data, (uint8_t*)data + size);
-   }, &png, w, h, 4, crop.data(), w * 4);
-   if (Platform::SetClipboardImage(png, crop, w, h))
-      sOsClipHash = std::hash<std::string>()(std::string(png.begin(), png.end()));
+   sOsOwnHash = 0;
+   if (!OsClipboardOff() || sFakeOsClip.on)
+   {
+      static int sClipFrame = 1 << 26;
+      std::vector<uint8_t> rgba;
+      const int W = doc->Doc().w, H = doc->Doc().h;
+      int x0 = W, y0 = H, x1 = -1, y1 = -1;
+      if (!set.empty() && doc->RenderSet(set, ++sClipFrame, rgba) && rgba.size() >= (size_t)W * H * 4)  // ui-audit-ok: bytes (byte / buffer arithmetic, not a screen quantity)
+         for (int y = 0; y < H; y++)
+            for (int x = 0; x < W; x++)
+               if (rgba[((size_t)y * W + x) * 4 + 3] != 0)
+                  x0 = std::min(x0, x), y0 = std::min(y0, y), x1 = std::max(x1, x), y1 = std::max(y1, y);
+      if (x1 >= x0)
+      {
+         const int w = x1 - x0 + 1, h = y1 - y0 + 1;
+         std::vector<uint8_t> crop((size_t)w * h * 4);  // ui-audit-ok: bytes (byte / buffer arithmetic, not a screen quantity)
+         for (int y = 0; y < h; y++)
+            std::memcpy(&crop[(size_t)y * w * 4], &rgba[((size_t)(y0 + y) * W + x0) * 4], (size_t)w * 4);
+         std::vector<uint8_t> png;
+         stbi_write_png_to_func([](void* ctx, void* data, int size) {
+            auto* out = static_cast<std::vector<uint8_t>*>(ctx);
+            out->insert(out->end(), (uint8_t*)data, (uint8_t*)data + size);
+         }, &png, w, h, 4, crop.data(), w * 4);
+         if (OsClipSetImage(png, crop, w, h))
+            sOsOwnHash = OsClipHash(png, {});
+      }
+   }
+   // Nothing written (an empty or hidden layer, an adjustment alone, no clipboard tool): the picture still there is
+   // older than this copy, so its bytes are noted and Paste keeps to the layers.
+   if (sOsOwnHash != 0)
+      sOsClipHash = sOsOwnHash;
+   else
+   {
+      std::vector<unsigned char> png, rgba;
+      int w = 0, h = 0;
+      sOsClipHash = OsClipImage(png, rgba, w, h) ? OsClipHash(png, rgba) : 0;
+   }
+   sOsClipCount = OsClipCount();
 }
 
-// A picture another app copied pastes as a new pixel layer, centred (Photoshop). False when the clipboard holds
-
-// no picture, or holds the one this view put there (then the layer clip pastes, in place).
+// A picture another app copied after this view's last copy pastes as a new pixel layer, centred (Photoshop). False
+// when the clipboard holds no picture, or the layers copied here are newer (then they paste, as layers of their own
+// kind: a vector stays vector, text stays live text).
 
 bool PasteFromOs(Scene2DNode* doc)
 {
-   if (OsClipboardOff())
-      return false;
    std::vector<unsigned char> png, rgba;
    int w = 0, h = 0;
-   if (!Platform::ClipboardImage(png, rgba, w, h))
+   if (!OsClipImage(png, rgba, w, h))
+      return false;
+   if (!sClip.empty() && !OsPictureIsNewer(png, rgba))
       return false;
    if (!png.empty())
    {
-      if (std::hash<std::string>()(std::string(png.begin(), png.end())) == sOsClipHash && !sClip.empty())
-         return false;
       int ch = 0;
       unsigned char* img = stbi_load_from_memory(png.data(), (int)png.size(), &w, &h, &ch, 4);
       if (img == nullptr)

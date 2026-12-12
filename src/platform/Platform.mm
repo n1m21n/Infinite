@@ -9449,6 +9449,15 @@ namespace Platform
       }
    }
 
+   uint64_t ClipboardChangeCount()
+   {
+      @autoreleasepool
+      {
+         // changeCount starts at 0 in a new login session; +1 keeps 0 meaning "not known".
+         return (uint64_t)[[NSPasteboard generalPasteboard] changeCount] + 1;
+      }
+   }
+
    void RevealInFileManager(const std::string& path)
    {
       if (path.empty() || getenv("INFINITE_NO_DIALOGS") != nullptr)

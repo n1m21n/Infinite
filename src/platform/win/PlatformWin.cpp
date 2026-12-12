@@ -1193,6 +1193,12 @@ namespace Platform
       return any;
    }
 
+   uint64_t ClipboardChangeCount()
+   {
+      // 0 means the call failed (no window station access); +1 would hide that, so 0 stays "not known".
+      return (uint64_t)GetClipboardSequenceNumber();
+   }
+
    bool ClipboardImage(std::vector<unsigned char>& outPng, std::vector<unsigned char>& outRgba, int& outW, int& outH)
    {
       outPng.clear(), outRgba.clear(), outW = outH = 0;

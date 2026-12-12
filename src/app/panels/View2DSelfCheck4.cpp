@@ -1299,6 +1299,187 @@ bool View2DPanelSelfCheckPart4(Scene2DNode*& doc, int& fails)
          doc->Commit();
       }
    }
+   // Layer clipboard (bug 2026-12-12: copying a vector or text layer and pasting brought back an old picture copied
+   // in another app, every time). Copy puts the layers on the system clipboard too and Paste takes whichever came
+   // last: a copy here pastes as the same kind of layer, a picture copied elsewhere after it pastes as a picture.
+   // The system clipboard is the stand-in (sFakeOsClip); the person's own is never touched.
+   {
+      auto pngOf = [](uint8_t r, uint8_t g, uint8_t b) {
+         std::vector<uint8_t> px(8 * 8 * 4), png;
+         for (size_t i = 0; i < px.size(); i += 4)
+            px[i] = r, px[i + 1] = g, px[i + 2] = b, px[i + 3] = 255;
+         stbi_write_png_to_func([](void* ctx, void* data, int size) {
+            auto* out = static_cast<std::vector<uint8_t>*>(ctx);
+            out->insert(out->end(), (uint8_t*)data, (uint8_t*)data + size);
+         }, &png, 8, 8, 4, px.data(), 8 * 4);
+         return png;
+      };
+      const std::vector<uint8_t> painting = pngOf(200, 120, 60), later = pngOf(20, 60, 200);
+      sFakeOsClip = FakeOsClip();
+      sFakeOsClip.on = true;
+      sFakeOsClip.png = painting;   // a picture copied in another app before anything here
+      sFakeOsClip.count++;
+      sClip.clear();
+      doc->Deselect();
+      // One layer of each kind.
+      const int pl = doc->AddPaintLayer();
+      stroke(pl, W * 0.1f, H * 0.1f, W * 0.3f, H * 0.3f);
+      const int vl = doc->AddVectorLayer();
+      if (Layer* v = doc->FindLayer(vl))
+      {
+         Scene2DNode::Shape sh;
+         sh.type = Scene2DNode::Shape::kRect;
+         sh.x0 = W * 0.4f, sh.y0 = H * 0.1f, sh.x1 = W * 0.6f, sh.y1 = H * 0.3f;
+         v->shapes.push_back(sh);
+      }
+      const int tl = doc->AddTextLayer("Copy me", W * 0.5f, H * 0.6f, 0.0f);
+      int al = 0;
+      {
+         Layer& a = doc->AddLayer(Kind::Adjust, 0);
+         a.adjType = Scene2DNode::kAdjInvert;
+         al = a.id;
+      }
+      const int ga = doc->AddPaintLayer(), gb = doc->AddPaintLayer();
+      stroke(ga, W * 0.7f, H * 0.7f, W * 0.8f, H * 0.8f);
+      const int gl = doc->GroupLayers({ ga, gb });
+      const int ml = doc->AddPaintLayer();
+      stroke(ml, W * 0.2f, H * 0.7f, W * 0.3f, H * 0.8f);
+      doc->AddPixelMask(ml);
+      if (Layer* m = doc->FindLayer(ml))
+         m->effects.push_back(NewNativeEffect(Scene2DNode::kAdjInvert));
+      doc->Commit();
+      auto childCount = [&](int id) {
+         int n = 0;
+         for (const Layer& l : doc->Layers())
+            n += l.parent == id ? 1 : 0;
+         return n;
+      };
+      auto copyPaste = [&](int id) {
+         SelectOnly(id);
+         sPending.what = Pending::Copy;
+         RunPending(doc);
+         sPending.what = Pending::Paste;
+         RunPending(doc);
+         doc->Commit();
+         const Layer* p = Active(doc);
+         return p != nullptr && p->id != id ? p->id : 0;
+      };
+      std::vector<int> made;
+      struct Case { const char* what; int id; bool shows; };
+      const Case cases[] = { { "pixel", pl, true }, { "vector", vl, true }, { "text", tl, true }, { "adjustment", al, false },
+                             { "group", gl, true }, { "masked pixel with effects", ml, true } };
+      for (const Case& c : cases)
+      {
+         sFakeOsClip.png = painting;   // the reported case: an older picture sits on the clipboard at each copy
+         sFakeOsClip.count++;
+         const int nid = copyPaste(c.id);
+         const Layer* src = doc->FindLayer(c.id);   // found after the paste: it grows the layer list
+         const Layer* dst = doc->FindLayer(nid);
+         bool same = src != nullptr && dst != nullptr && dst->kind == src->kind && dst->name != "Pasted";
+         if (same && src->kind == Kind::Vector)
+            same = dst->shapes.size() == src->shapes.size();
+         if (same && src->kind == Kind::Text)
+            same = dst->text == src->text;
+         if (same && src->kind == Kind::Adjust)
+            same = dst->adjType == src->adjType;
+         if (same && src->kind == Kind::Group)
+            same = childCount(nid) == childCount(c.id);
+         if (same && src->HasPixelMask())
+            same = dst->HasPixelMask() && dst->effects.size() == src->effects.size();
+         const bool others = !c.shows || (sFakeOsClip.png != painting && !sFakeOsClip.png.empty());
+         std::fprintf(stderr, "PROBE layer clipboard %s: kind %d -> %d, other apps get a picture %d\n", c.what,
+                      src != nullptr ? (int)src->kind : -1, dst != nullptr ? (int)dst->kind : -1, (int)others);
+         expect((std::string("clipboard: copying a ") + c.what + " layer pastes the same layer, not an older picture").c_str(),
+                same && others);
+         if (nid != 0)
+            made.push_back(nid);
+      }
+      // A picture copied in another app after the copy here is newer: it pastes as a picture.
+      SelectOnly(vl);
+      sPending.what = Pending::Copy;
+      RunPending(doc);
+      sFakeOsClip.png = later;
+      sFakeOsClip.count++;
+      sPending.what = Pending::Paste;
+      RunPending(doc);
+      const Layer* pic = Active(doc);
+      expect("clipboard: a picture copied elsewhere after a layer copy pastes as a picture",
+             pic != nullptr && pic->kind == Kind::Paint && pic->name == "Pasted");
+      if (pic != nullptr && pic->id != vl)
+         made.push_back(pic->id);
+      // ...and the next copy here wins again over that picture.
+      const int again = copyPaste(tl);
+      const Layer* againL = doc->FindLayer(again);
+      expect("clipboard: copying a layer after that takes over from the picture again",
+             againL != nullptr && againL->kind == Kind::Text);
+      if (again != 0)
+         made.push_back(again);
+      // A clipboard manager writing our own picture back changes the count but not the picture: still our layers.
+      sFakeOsClip.count++;
+      const int back = copyPaste(vl);
+      sFakeOsClip.count++;
+      sPending.what = Pending::Paste;
+      RunPending(doc);
+      const Layer* backL = Active(doc);
+      expect("clipboard: our own picture put back on the clipboard still pastes our layers",
+             back != 0 && backL != nullptr && backL->kind == Kind::Vector);
+      if (back != 0)
+         made.push_back(back);
+      if (backL != nullptr && backL->id != back && backL->id != vl)
+         made.push_back(backL->id);
+      // The copy could not write (no clipboard tool): the older picture still there is not newer than the copy.
+      sFakeOsClip.png = painting;
+      sFakeOsClip.count++;
+      sFakeOsClip.refuse = true;
+      const int stale = copyPaste(vl);
+      expect("clipboard: an older picture left on the clipboard never wins over a newer layer copy",
+             doc->FindLayer(stale) != nullptr && doc->FindLayer(stale)->kind == Kind::Vector);
+      if (stale != 0)
+         made.push_back(stale);
+      sFakeOsClip.refuse = false;
+      // No change count (Linux): the picture's bytes decide, both ways.
+      sFakeOsClip.noCount = true;
+      sFakeOsClip.png = painting;
+      const int lin = copyPaste(tl);
+      const bool linOurs = doc->FindLayer(lin) != nullptr && doc->FindLayer(lin)->kind == Kind::Text;
+      if (lin != 0)
+         made.push_back(lin);
+      sFakeOsClip.png = later;
+      sPending.what = Pending::Paste;
+      RunPending(doc);
+      const Layer* linPic = Active(doc);
+      expect("clipboard: without a change count the newer of the copy and the picture still wins",
+             linOurs && linPic != nullptr && linPic->name == "Pasted");
+      if (linPic != nullptr && linPic->name == "Pasted")
+         made.push_back(linPic->id);
+      sFakeOsClip.noCount = false;
+      // A pixel selection copies its pixels, as before, and pastes them in place on a pixel layer.
+      doc->SelectRect(W * 0.1f, H * 0.1f, W * 0.3f, H * 0.3f, Scene2DNode::kSelNew, 0, false);
+      SelectOnly(pl);
+      sPending.what = Pending::Copy;
+      RunPending(doc);
+      const bool pixClip = sClip.size() == 1 && sClip[0].kind == Kind::Paint;
+      doc->Deselect();
+      sPending.what = Pending::Paste;
+      RunPending(doc);
+      const Layer* pixL = Active(doc);
+      expect("clipboard: copying a pixel selection still pastes those pixels as a layer",
+             pixClip && pixL != nullptr && pixL->id != pl && pixL->kind == Kind::Paint && pixL->name != "Pasted");
+      if (pixL != nullptr && pixL->id != pl)
+         made.push_back(pixL->id);
+      for (int id : made)
+         if (doc->FindLayer(id) != nullptr)
+            doc->RemoveLayer(id);
+      for (int id : { pl, vl, tl, al, gl, ml })
+         if (doc->FindLayer(id) != nullptr)
+            doc->RemoveLayer(id);
+      doc->Deselect();
+      doc->Commit();
+      sClip.clear();
+      sFakeOsClip = FakeOsClip();
+      sOsClipHash = sOsOwnHash = 0;
+      sOsClipCount = 0;
+   }
    return false;
    return true;
 }

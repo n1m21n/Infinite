@@ -67,7 +67,7 @@ bool CanPaste()
    {
       std::vector<unsigned char> png, rgba;
       int w = 0, h = 0;
-      sOsPicture = !OsClipboardOff() && Platform::ClipboardImage(png, rgba, w, h);
+      sOsPicture = OsClipImage(png, rgba, w, h);
    }
    sAsked = ImGui::GetFrameCount();
    return !sClip.empty() || sOsPicture;
