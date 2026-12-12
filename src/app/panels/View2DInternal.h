@@ -2051,8 +2051,26 @@ inline struct EffAdd { int layer = 0; int native = -1; int node = -1; uint64_t d
 inline struct EffOp { int layer = 0; int index = -1; int op = 0; uint64_t doc = 0; int to = -1; } sEffOp;
 std::vector<int> VisibleTop(Scene2DNode* doc);
 int MergedLayer(Scene2DNode* doc, const std::vector<int>& set, bool cutToSelection, int above);
-// What this view last put on the system clipboard, so a paste of our own copy keeps its place and layers.
-inline size_t sOsClipHash = 0;
+// Paste takes whichever was copied last: the layers this view copied (sClip), or a picture another app put on the
+// system clipboard after that. Every Copy, Cut and Copy Merged goes through ClipToOs, which writes the copy as a PNG
+// for other apps and notes what the system clipboard holds right after it.
+inline size_t sOsClipHash = 0;     // the picture on the system clipboard after the last copy (ours, or an older one)
+inline size_t sOsOwnHash = 0;      // the picture that copy wrote (0: it wrote none, e.g. nothing showing)
+inline uint64_t sOsClipCount = 0;  // the system clipboard's change count after that copy (0: not known)
+// The system clipboard as the 2D View reads and writes it. Self-tests never touch the person's own clipboard
+// (OsClipboardOff); they switch this stand-in on to test the copy and paste order.
+inline struct FakeOsClip
+{
+   bool on = false;
+   std::vector<unsigned char> png;
+   uint64_t count = 1;
+   bool refuse = false;   // a write fails (no clipboard tool on Linux), so the older picture stays
+   bool noCount = false;  // the system keeps no change count (Linux): Paste compares the picture's bytes
+} sFakeOsClip;
+bool OsClipImage(std::vector<unsigned char>& png, std::vector<unsigned char>& rgba, int& w, int& h);
+uint64_t OsClipCount();
+size_t OsClipHash(const std::vector<unsigned char>& png, const std::vector<unsigned char>& rgba);
+bool OsPictureIsNewer(const std::vector<unsigned char>& png, const std::vector<unsigned char>& rgba);
 void ClipToOs(Scene2DNode* doc, const std::vector<int>& set);
 bool PasteFromOs(Scene2DNode* doc);
 uint64_t SpawnEffectNode(const NodeEffectEntry& ne, float x, float y);

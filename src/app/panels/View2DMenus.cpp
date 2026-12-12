@@ -476,6 +476,9 @@ void RunPending(Scene2DNode* doc)
       }
       else if (!sSel.empty())
       {
+         // Whole layers: they go on the system clipboard too, or an older picture copied in another app stays
+         // there and every Paste brings that picture back instead of these layers.
+         ClipToOs(doc, sSel);
          ClipLayers(doc, sSel);
          sPasteCount = 0;
          if (todo.what == Pending::Cut)

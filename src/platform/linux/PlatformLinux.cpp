@@ -1017,6 +1017,9 @@ namespace Platform
       return !outPng.empty();
    }
 
+   // wl-paste and xclip have no change counter; the 2D View compares the picture's bytes instead.
+   uint64_t ClipboardChangeCount() { return 0; }
+
    bool SetClipboardImage(const std::vector<unsigned char>& png, const std::vector<unsigned char>& rgba, int w, int h)
    {
       (void)rgba, (void)w, (void)h;

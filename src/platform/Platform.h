@@ -1815,6 +1815,10 @@ namespace Platform
    // Puts a picture on the system clipboard (PNG bytes; Windows also gets a CF_DIB from the RGBA8 top-down rows), so
    // other apps paste it. False when the clipboard refused it.
    bool SetClipboardImage(const std::vector<unsigned char>& png, const std::vector<unsigned char>& rgba, int w, int h);
+   // A number that changes whenever any app changes the system clipboard (macOS NSPasteboard changeCount, Windows
+   // clipboard sequence number), so a paste can tell whether something newer than its own copy is there. 0 when the
+   // system has no such number (Linux: wl-paste and xclip expose none); callers then compare the clipboard's bytes.
+   uint64_t ClipboardChangeCount();
 
    // Which app double-clicking a patch launches, against this running copy. Several copies of Infinite on one
    // machine (an old download, a build folder) share one identity, and the OS picks among them by version number
