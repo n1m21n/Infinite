@@ -1831,7 +1831,7 @@ private:
    void GlyphTypeRaster(const Layer& l, TextBox& tb, float k = 1.0f, const TextBox* base = nullptr);
    void WarpTypeRaster(const Layer& l, TextBox& tb);
    void PlatformTypeRaster(const Layer& l, const std::vector<TextRun>& runs, bool styled, float runMax, TextBox& tb, float k = 1.0f,
-                           const TextBox* base = nullptr);
+                           const TextBox* base = nullptr, float typeK = 0.0f);
    // Live type (Photoshop's type layer): a text layer scaled up is drawn again from the font at its shown size, not
    // its 1x picture stretched. The 1x raster (mTextBoxes) stays the layer's box for picking, masks and layout; this
    // copy, k px per box px, is what the compositor shows. Null when the layer is at 1x or smaller.

@@ -1572,13 +1572,15 @@ bool Scene2DNode::TextShownSize(int id, int& w, int& h)
 // k > 1 with `base` (the same layer's 1x raster): every length is k times larger and the canvas is the base canvas
 // times k, so the larger picture covers the base's box at about k px per box px.
 void Scene2DNode::PlatformTypeRaster(const Layer& l, const std::vector<TextRun>& runs, bool styled, float runMax, TextBox& tb, float k,
-                                     const TextBox* base)
+                                     const TextBox* base, float typeK)
 {
       if (base == nullptr)
          k = 1.0f;
-      // Lengths in px, k times larger for a sharper copy (leading and kerning are shares of the size).
-      const float indentL = l.indentL * k, indentR = l.indentR * k, indentFirst = l.indentFirst * k;
-      const float spaceBefore = l.spaceBefore * k, spaceAfter = l.spaceAfter * k, offsetX = l.offsetX * k, outlineW = l.outlineW * k;
+      // tk: the type's own scale. k, except on a second pass that sets it a little smaller so the ink fits (below).
+      const float tk = base != nullptr && typeK > 0.0f ? typeK : k;
+      // Lengths in px, tk times larger for a sharper copy (leading and kerning are shares of the size).
+      const float indentL = l.indentL * tk, indentR = l.indentR * tk, indentFirst = l.indentFirst * tk;
+      const float spaceBefore = l.spaceBefore * tk, spaceAfter = l.spaceAfter * tk, offsetX = l.offsetX * tk, outlineW = l.outlineW * tk;
       {
       int lines = 1, longest = 0, cur = 0;
       for (char c : l.text)
@@ -1593,15 +1595,15 @@ void Scene2DNode::PlatformTypeRaster(const Layer& l, const std::vector<TextRun>&
             longest = std::max(longest, ++cur);
       }
       // Super/subscript: the letters at 58%, raised by a third or dropped by a seventh of the full size.
-      const float full1 = std::clamp(l.fontSize, 1.0f, 2000.0f), full = full1 * k;
+      const float full1 = std::clamp(l.fontSize, 1.0f, 2000.0f), full = full1 * tk;
       const float size = l.script != 0 ? full * 0.58f : full;
       // The canvas fits the largest run (a run bigger than the first one needs the room).
       const float roomScale = std::clamp(runMax, 1.0f, 2000.0f) / full1;
-      const float shift = (l.baseShift + (l.script == 1 ? full1 * 0.33f : l.script == 2 ? -full1 * 0.14f : 0.0f)) * k;
+      const float shift = (l.baseShift + (l.script == 1 ? full1 * 0.33f : l.script == 2 ? -full1 * 0.14f : 0.0f)) * tk;
       const float tsx = std::clamp(l.textSX, 0.01f, 100.0f), tsy = std::clamp(l.textSY, 0.01f, 100.0f);
       const int pad = (int)std::ceil(size * roomScale * 0.5f + std::fabs(shift)) + 4;
       // No break: the box never wraps (laid out as point text).
-      const float boxW = (l.noBreak ? 0.0f : l.boxW) * k;
+      const float boxW = (l.noBreak ? 0.0f : l.boxW) * tk;
       int cw = boxW > 0.0f ? (int)std::ceil(boxW) + pad * 2
                              : (int)std::ceil((longest * size * roomScale * (0.9f + std::max(0.0f, l.tracking) * 0.01f) + indentL + indentFirst) * tsx) +
                                   pad * 2 + (int)(size * roomScale);
@@ -1656,7 +1658,7 @@ void Scene2DNode::PlatformTypeRaster(const Layer& l, const std::vector<TextRun>&
          req.color[0] = l.textC[0];
          req.color[1] = l.textC[1];
          req.color[2] = l.textC[2];
-         req.tracking = l.tracking * k;   // px, like every length here
+         req.tracking = l.tracking * tk;   // px, like every length here
          req.align = l.align;
          req.wordWrap = true;
          req.wrapWidth = boxW > 0.0f ? std::clamp(boxW / (float)cw, 0.05f, 1.0f) : 1.0f;
@@ -1698,8 +1700,8 @@ void Scene2DNode::PlatformTypeRaster(const Layer& l, const std::vector<TextRun>&
                sp.start = at;
                sp.len = r.len;
                sp.font = r.st.font;
-               sp.size = (l.script != 0 ? 0.58f : 1.0f) * std::clamp(r.st.size, 1.0f, 2000.0f) * k;
-               sp.tracking = r.st.tracking * k;
+               sp.size = (l.script != 0 ? 0.58f : 1.0f) * std::clamp(r.st.size, 1.0f, 2000.0f) * tk;
+               sp.tracking = r.st.tracking * tk;
                std::copy(r.st.c, r.st.c + 3, sp.color);
                sp.color[3] = std::clamp(r.st.c[3] / alpha, 0.0f, 1.0f);
                sp.bold = r.st.bold;
@@ -1763,6 +1765,14 @@ void Scene2DNode::PlatformTypeRaster(const Layer& l, const std::vector<TextRun>&
                y0 -= (fh - tb.h) / 2;
                tb.w = fw;
                tb.h = fh;
+            }
+            else if (typeK <= 0.0f)
+            {
+               // Set a few percent larger than k times the base (FreeType snaps the small base's heights to the pixel
+               // grid): draw it once more just small enough to fit, so it still maps pixel for pixel.
+               const float fit = std::min((float)fw / (float)tb.w, (float)fh / (float)tb.h) * 0.99f;
+               PlatformTypeRaster(l, runs, styled, runMax, tb, k, base, tk * fit);
+               return;
             }
          }
          tb.iw = tb.w;
