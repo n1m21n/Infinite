@@ -1,4 +1,8 @@
 #include "app/FilePickerModel.h"
+
+// Only the Linux file browser process uses these rules (fnmatch is POSIX).
+#if defined(__linux__)
+
 #include "core/I18n.h"
 
 #include <algorithm>
@@ -281,3 +285,5 @@ namespace app
       }
    }
 }
+
+#endif
