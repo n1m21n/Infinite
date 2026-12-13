@@ -237,10 +237,13 @@ namespace Platform
    // True when the last SavePatchDialog returned "" because no dialog could be shown at all
    // (no portal and no zenity/kdialog/...), not because the user cancelled.
    bool SavePatchDialogUnavailable();
+   // The same for the last file dialog of any kind run on the calling thread.
+   bool LastDialogUnavailable();
 #else
    inline void HoldHostEnvironment(bool) {}
    inline void SetDialogParentWindow(const std::string&) {}
    inline bool SavePatchDialogUnavailable() { return false; }
+   inline bool LastDialogUnavailable() { return false; }
 #endif
 
    // .field device files (and legacy .infdev). Same contract as the patch

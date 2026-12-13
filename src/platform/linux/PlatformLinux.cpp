@@ -760,6 +760,8 @@ namespace Platform
 
    bool SavePatchDialogUnavailable() { return sSavePatchDialogUnavailable.load(); }
 
+   bool LastDialogUnavailable() { return LinuxDialog::Unavailable(); }
+
    std::string SavePatchDialog(const std::string& suggestedName)
    {
       sSavePatchDialogUnavailable = false;

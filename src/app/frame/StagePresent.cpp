@@ -52,11 +52,7 @@ void DrawPresent(FrameCtx& fc)
          else if (Keymap::KeyPressed(Keymap::Act::Save))
             SavePatchInteractive(ImGui::GetIO().KeyShift);
          else if (Keymap::KeyPressed(Keymap::Act::Open))
-         {
-            const std::string path = Platform::OpenPatchDialog();
-            if (!path.empty())
-               GuardUnsavedChanges([path]() { LoadPatchFrom(path); });
-         }
+            OpenPatchInteractive();
          else if (Keymap::KeyPressed(Keymap::Act::New))
          {
             if (ImGui::GetIO().KeyShift)

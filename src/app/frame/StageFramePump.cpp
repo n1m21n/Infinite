@@ -377,7 +377,7 @@ void DrawFramePump(FrameCtx& fc)
       PollOscListeners();
       ShowSetTick(frameId, window);
       ShowSafetyTick(frameId, window);
-      PollSaveDialog();   // a Save dialog answered on its worker thread is written now
+      PollPatchDialog();  // a patch dialog answered on its worker thread is acted on now
       PollPendingKeyed(); // before ClearFrameParams: last frame's registered controls are still here
 
       std::string pendingOpenPatch;

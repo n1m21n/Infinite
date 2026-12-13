@@ -6373,12 +6373,19 @@ std::string BundledResourcePath(const char* relPath);
 void SetWindowIcon(GLFWwindow* window);
 
 void SavePatchInteractive(bool forceDialog);
-// Linux: the Save dialog runs on a worker; true while it is open. PollSaveDialog (once a frame)
-// writes the patch when it answers. Always false on macOS and Windows.
+// File > Open: asks for a patch, then opens it (after the unsaved-changes question).
+void OpenPatchInteractive();
+// Asks for a patch file and hands its path to `chosen` (not called on a cancel).
+void ChoosePatchFile(std::function<void(const std::string& path)> chosen);
+// Linux: the patch dialogs (Save, Save with media, Open, ChoosePatchFile) run on a worker so the
+// window stays live while the picker is up. SaveDialogPending is true while a Save one is open,
+// PatchDialogPending while any is. PollPatchDialog (once a frame) acts on the answer. Both always
+// false on macOS and Windows, where the dialogs keep the event loop running themselves.
 bool SaveDialogPending();
+bool PatchDialogPending();
 // The window a desktop-portal dialog or picker belongs to (Linux: "x11:<id>"), noted for the next one. No-op elsewhere.
 void NoteDialogParentWindow();
-void PollSaveDialog();
+void PollPatchDialog();
 // FILE > Save with media: copies the files the patch reads next to it (MediaCollect).
 bool SavePatchWithMediaTo(const std::string& path, std::string& report);
 void SavePatchWithMediaInteractive();
