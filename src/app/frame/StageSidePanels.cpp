@@ -945,11 +945,7 @@ void DrawSidePanels(FrameCtx& fc)
                Tip::Show("%s", T("Save the patch before adding it to the show set"));
             FormParts::Inline();
             if (rowBtn(L("Add file..."), IconsInfinite::Folder, 1))
-            {
-               const std::string path = Platform::OpenPatchDialog();
-               if (!path.empty())
-                  ShowSetAddFile(path);
-            }
+               ChoosePatchFile([](const std::string& path) { ShowSetAddFile(path); });
             const bool haveSel = sSelected >= 0 && sSelected < count;
             Ui::BeginDisabled(!haveSel);
             if (rowBtn(L("Remove"), IconsInfinite::Close, 4))

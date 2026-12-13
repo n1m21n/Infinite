@@ -3,6 +3,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstdio>
+#include <functional>
 #include <memory>
 #include <thread>
 #include "app/AppShared.h"
@@ -120,28 +121,50 @@ namespace app
 
    namespace
    {
-      // Linux runs the save dialog (zenity / kdialog via tinyfd) on a worker thread. The helper
-      // blocks until the user answers, and on the main thread that stalled the whole window:
-      // GNOME then offers "Force Quit" (Ubuntu 26.04, 2.1.0: "freezes when saving"), and a
-      // picker that opened behind the window looked like a hang. macOS and Windows dialogs
-      // keep the app's event loop running themselves, so they stay synchronous.
+      // Linux runs the patch dialogs (Save, Save with media, Open, and a patch picked for the show
+      // set) on a worker thread. The picker blocks until the user answers, and on the main thread
+      // that stalled the whole window: GNOME then offers "Force Quit" (Ubuntu 26.04, 2.1.0: "freezes
+      // when saving"), and a picker that opened behind the window looked like a hang. macOS and
+      // Windows dialogs keep the app's event loop running themselves, so they stay synchronous.
 #if defined(__linux__)
-      constexpr bool kSaveDialogOnWorker = true;
+      constexpr bool kPatchDialogOnWorker = true;
 #else
-      constexpr bool kSaveDialogOnWorker = false;
+      constexpr bool kPatchDialogOnWorker = false;
 #endif
-      struct SaveDialogJob
+      enum class PatchDialogKind
       {
+         Save, // Save / Save As / Save with media
+         Open  // Open, and any other "pick a patch file"
+      };
+
+      struct PatchDialogJob
+      {
+         PatchDialogKind kind = PatchDialogKind::Save;
          std::atomic<bool> done { false };
          std::string path;         // written by the worker before `done`
          bool unavailable = false; // written by the worker before `done`: no dialog could open at all
          std::chrono::steady_clock::time_point started = std::chrono::steady_clock::now(); // main thread only
          bool hinted = false;      // main thread only
+         std::function<void(const std::string& path, bool unavailable)> answered; // main thread only
       };
       // Shared with a detached worker: quitting while the picker is open must not wait on it.
-      std::shared_ptr<SaveDialogJob> gSaveDialogJob;
+      std::shared_ptr<PatchDialogJob> gPatchDialogJob;
 
       constexpr const char* kSaveDialogNoticeKey = "patch.savedialog";
+
+      // The fallback helpers (zenity / kdialog) can still open behind this window on some desktops.
+      // Once the picker has been up a while, or when the user asks for it again, say where it is
+      // rather than leave them wondering why nothing happened.
+      void HintPatchDialogOpen(PatchDialogJob& job)
+      {
+         job.hinted = true;
+         if (job.kind == PatchDialogKind::Save)
+            Notices::Post(Notices::Level::Info, kSaveDialogNoticeKey, "The save window is open",
+                          "Choose where to save in it. If you can't see it, it may be behind the Infinite window.");
+         else
+            Notices::Post(Notices::Level::Info, kSaveDialogNoticeKey, "The open window is open",
+                          "Choose a patch in it. If you can't see it, it may be behind the Infinite window.");
+      }
 
       // The picker opens attached to this window (xdg-desktop-portal parent handle). Infinite runs
       // on X11 (XWayland on a Wayland desktop) unless INFINITE_WAYLAND is set; a Wayland window
@@ -172,6 +195,14 @@ namespace app
                        "kdialog, and its own file browser, and none of them could open. The log file says why.");
       }
 
+      void ReportOpenDialogUnavailable()
+      {
+         gPatchStatus = std::string(T("Open failed: ")) + "no file dialog could open";
+         Notices::Post(Notices::Level::Error, "patch.open", "Couldn't open the file window",
+                       "Nothing was opened and your patch is unchanged. Infinite tried the desktop's file chooser, zenity or "
+                       "kdialog, and its own file browser, and none of them could open. The log file says why.");
+      }
+
       std::string SuggestedPatchName()
       {
          std::string suggested = std::string("Untitled") + kPatchExtension;
@@ -199,68 +230,117 @@ namespace app
    // thread with the main window's context current.
    void NoteDialogParentWindow() { NoteSaveDialogParent(); }
 
-   bool SaveDialogPending() { return gSaveDialogJob != nullptr; }
-
-   // Once a frame: a Save dialog answered on the worker is written here, on the main thread.
-   void PollSaveDialog()
+   namespace
    {
-      if (!gSaveDialogJob)
-         return;
-      if (!gSaveDialogJob->done.load(std::memory_order_acquire))
+      // Asks with `ask` (a blocking dialog): on Linux on a worker, so the window stays live while the
+      // picker is up, elsewhere right here. `answered` then runs on the main thread (from
+      // PollPatchDialog on Linux) with the chosen path, or "" for a cancel; `unavailable` is true when
+      // no dialog could open at all. One patch dialog at a time: asking again while one is open
+      // says where it is instead of opening a second.
+      void RunPatchDialog(PatchDialogKind kind, std::function<std::string(bool& unavailable)> ask,
+                          std::function<void(const std::string& path, bool unavailable)> answered)
       {
-         // The fallback helpers (zenity / kdialog) can still open behind this window on some
-         // desktops. Once the picker has been up a while, say where it is rather than leave
-         // the user wondering why nothing happened.
-         if (!gSaveDialogJob->hinted && std::chrono::steady_clock::now() - gSaveDialogJob->started > std::chrono::seconds(4))
+         if (gPatchDialogJob)
          {
-            gSaveDialogJob->hinted = true;
-            Notices::Post(Notices::Level::Info, kSaveDialogNoticeKey, "The save window is open",
-                          "Choose where to save in it. If you can't see it, it may be behind the Infinite window.");
+            HintPatchDialogOpen(*gPatchDialogJob);
+            return;
          }
+         NoteSaveDialogParent();
+         if (!kPatchDialogOnWorker)
+         {
+            bool unavailable = false;
+            const std::string path = ask(unavailable);
+            answered(path, path.empty() && unavailable);
+            return;
+         }
+         auto job = std::make_shared<PatchDialogJob>();
+         job->kind = kind;
+         job->answered = std::move(answered);
+         gPatchDialogJob = job;
+         Platform::HoldHostEnvironment(true);
+         std::thread([job, ask = std::move(ask)]() {
+            bool unavailable = false;
+            job->path = ask(unavailable);
+            job->unavailable = job->path.empty() && unavailable;
+            job->done.store(true, std::memory_order_release);
+         }).detach();
+      }
+
+      std::string AskSavePatch(const std::string& suggested, bool& unavailable)
+      {
+         std::string path = Platform::SavePatchDialog(suggested);
+         unavailable = path.empty() && Platform::SavePatchDialogUnavailable();
+         return path;
+      }
+
+      std::string AskOpenPatch(bool& unavailable)
+      {
+         std::string path = Platform::OpenPatchDialog();
+         unavailable = path.empty() && Platform::LastDialogUnavailable(); // same thread as the dialog
+         return path;
+      }
+   }
+
+   bool SaveDialogPending() { return gPatchDialogJob != nullptr && gPatchDialogJob->kind == PatchDialogKind::Save; }
+
+   bool PatchDialogPending() { return gPatchDialogJob != nullptr; }
+
+   // Once a frame: a patch dialog answered on the worker is acted on here, on the main thread.
+   void PollPatchDialog()
+   {
+      if (!gPatchDialogJob)
+         return;
+      if (!gPatchDialogJob->done.load(std::memory_order_acquire))
+      {
+         if (!gPatchDialogJob->hinted && std::chrono::steady_clock::now() - gPatchDialogJob->started > std::chrono::seconds(4))
+            HintPatchDialogOpen(*gPatchDialogJob);
          return;
       }
-      const std::string path = gSaveDialogJob->path;
-      const bool unavailable = gSaveDialogJob->unavailable;
-      gSaveDialogJob.reset();
+      const std::shared_ptr<PatchDialogJob> job = std::move(gPatchDialogJob);
+      gPatchDialogJob.reset();
       Platform::HoldHostEnvironment(false);
       Notices::Dismiss(kSaveDialogNoticeKey);
-      if (!path.empty())
-         SavePatchTo(WithPatchExtension(path));
-      else if (unavailable)
-         ReportSaveDialogUnavailable();
-      // else: cancelled
+      if (job->answered)
+         job->answered(job->path, job->unavailable);
    }
 
    void SavePatchInteractive(bool forceDialog)
    {
-      if (SaveDialogPending())
-         return; // the picker is already open
-      std::string path = gPatchPath;
-      if (path.empty() || forceDialog)
+      if (!gPatchPath.empty() && !forceDialog)
       {
-         if (kSaveDialogOnWorker)
-         {
-            auto job = std::make_shared<SaveDialogJob>();
-            gSaveDialogJob = job;
-            NoteSaveDialogParent();
-            Platform::HoldHostEnvironment(true);
-            std::thread([job, suggested = SuggestedPatchName()]() {
-               job->path = Platform::SavePatchDialog(suggested);
-               job->unavailable = job->path.empty() && Platform::SavePatchDialogUnavailable();
-               job->done.store(true, std::memory_order_release);
-            }).detach();
-            return; // PollSaveDialog writes the patch when the user answers
-         }
-         path = Platform::SavePatchDialog(SuggestedPatchName());
-         if (path.empty())
-         {
-            if (Platform::SavePatchDialogUnavailable())
-               ReportSaveDialogUnavailable();
-            return; // cancelled
-         }
-         path = WithPatchExtension(path);
+         if (!PatchDialogPending())
+            SavePatchTo(gPatchPath);
+         return;
       }
-      SavePatchTo(path);
+      RunPatchDialog(
+         PatchDialogKind::Save, [suggested = SuggestedPatchName()](bool& unavailable) { return AskSavePatch(suggested, unavailable); },
+         [](const std::string& path, bool unavailable) {
+            if (!path.empty())
+               SavePatchTo(WithPatchExtension(path));
+            else if (unavailable)
+               ReportSaveDialogUnavailable();
+            // else: cancelled
+         });
+   }
+
+   void OpenPatchInteractive()
+   {
+      RunPatchDialog(PatchDialogKind::Open, AskOpenPatch, [](const std::string& path, bool unavailable) {
+         if (!path.empty())
+            GuardUnsavedChanges([path]() { LoadPatchFrom(path); });
+         else if (unavailable)
+            ReportOpenDialogUnavailable();
+      });
+   }
+
+   void ChoosePatchFile(std::function<void(const std::string& path)> chosen)
+   {
+      RunPatchDialog(PatchDialogKind::Open, AskOpenPatch, [chosen = std::move(chosen)](const std::string& path, bool unavailable) {
+         if (!path.empty())
+            chosen(path);
+         else if (unavailable)
+            ReportOpenDialogUnavailable();
+      });
    }
 
    // Save with media: asks where, copies every file the patch reads into "<name> media"
@@ -331,33 +411,28 @@ namespace app
 
    void SavePatchWithMediaInteractive()
    {
-      std::string suggested = std::string("Untitled") + kPatchExtension;
-      if (!gPatchPath.empty())
-      {
-         const size_t slash = gPatchPath.find_last_of("/\\");
-         suggested = (slash == std::string::npos) ? gPatchPath : gPatchPath.substr(slash + 1);
-      }
-      NoteSaveDialogParent();
-      std::string path = Platform::SavePatchDialog(suggested);
-      if (path.empty())
-      {
-         if (Platform::SavePatchDialogUnavailable())
-            ReportSaveDialogUnavailable();
-         return; // cancelled
-      }
-      if (!HasExtension(path, std::vector<std::string> { "inf", "infinite" }))
-         path += kPatchExtension;
-      std::string report;
-      if (!SavePatchWithMediaTo(path, report))
-      {
-         gPatchStatus = std::string(T("Save failed: ")) + report;
-         Notices::Post(Notices::Level::Error, "patch.savemedia", "Couldn't save with media",
-                       report + ". Your patch is still open and unchanged.");
-         return;
-      }
-      gPatchStatus = "Saved with media: " + report;
-      Notices::Post(Notices::Level::Info, "patch.savemedia", "Saved with media", report + ".", "Reveal",
-                    [path]() { Platform::RevealInFileManager(path); });
+      RunPatchDialog(
+         PatchDialogKind::Save, [suggested = SuggestedPatchName()](bool& unavailable) { return AskSavePatch(suggested, unavailable); },
+         [](const std::string& chosen, bool unavailable) {
+            if (chosen.empty())
+            {
+               if (unavailable)
+                  ReportSaveDialogUnavailable();
+               return; // cancelled
+            }
+            const std::string path = WithPatchExtension(chosen);
+            std::string report;
+            if (!SavePatchWithMediaTo(path, report))
+            {
+               gPatchStatus = std::string(T("Save failed: ")) + report;
+               Notices::Post(Notices::Level::Error, "patch.savemedia", "Couldn't save with media",
+                             report + ". Your patch is still open and unchanged.");
+               return;
+            }
+            gPatchStatus = "Saved with media: " + report;
+            Notices::Post(Notices::Level::Info, "patch.savemedia", "Saved with media", report + ".", "Reveal",
+                          [path]() { Platform::RevealInFileManager(path); });
+         });
    }
  // banner is up: the file changed while the canvas had unsaved edits
 

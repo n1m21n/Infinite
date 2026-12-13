@@ -276,11 +276,7 @@ void DrawMenuBar(FrameCtx& fc)
             if (MenuParts::Item(L("Template library...")))
                gTemplatesOpen = true;
             if (MenuParts::Item(L("Open..."), MODKEY "+O"))
-            {
-               const std::string path = Platform::OpenPatchDialog();
-               if (!path.empty())
-                  GuardUnsavedChanges([path]() { LoadPatchFrom(path); });
-            }
+               OpenPatchInteractive();
 
             if (MenuParts::SubMenu(L("Open Recent"), !Patch::Recents().empty()))
             {
