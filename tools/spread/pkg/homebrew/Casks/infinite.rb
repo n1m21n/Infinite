@@ -1,6 +1,6 @@
 cask "infinite" do
   version "2.3.1"
-  sha256 "60dfc09f117bd93aea9400cf7ab03043ddcde0e4d690fceddd697cc3e67b10da" # PLACEHOLDER: release fills this (update-package-managers.yml homebrew job, or tools/spread/pkg/bump.py v2.0.0)
+  sha256 "60dfc09f117bd93aea9400cf7ab03043ddcde0e4d690fceddd697cc3e67b10da"
 
   url "https://github.com/n1m21n/Infinite/releases/download/v#{version}/Infinite.dmg",
       verified: "github.com/n1m21n/Infinite/"
