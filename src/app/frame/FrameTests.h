@@ -76,6 +76,7 @@ void FrameTest_CURVEM1TEST(int frameId, GLFWwindow* window);
 void FrameTest_CURVEMOTIONTEST(int frameId, GLFWwindow* window);
 void FrameTest_FIELDPATCHERTEST(int frameId, GLFWwindow* window);
 void FrameTest_CANVASLINKTEST(int frameId, GLFWwindow* window);
+void FrameTest_LINKDROPTEST(int frameId, GLFWwindow* window);
 void FrameTest_TIMELINEEXPORTTEST(int frameId, GLFWwindow* window);
 
 void FrameTest_KEYEDSTARTEST(int frameId, GLFWwindow* window);

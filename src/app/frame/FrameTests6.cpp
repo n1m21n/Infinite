@@ -1264,4 +1264,73 @@ void FrameTest_FRAMEFUZZTEST(int frameId, GLFWwindow* window)
       }
    }
 }
+// Cable drop from a control's own pin (LINKDROPTEST). Dragging a cable off a knob's pin and letting go on empty canvas
+// opens the node picker. Only a modulator can drive a knob, so the picker lists just the types that fit and the one
+// picked is bound to that knob. It used to list every node type, and picking anything but a modulator gave a node
+// with no cable. A modulator's own output still lists everything; an image output lists only what fits.
+void FrameTest_LINKDROPTEST(int frameId, GLFWwindow* window)
+{
+   if (getenv("INFINITE_LINKDROPTEST") == nullptr || frameId != 4)
+      return;
+   (void)window;
+   bool ok = true;
+   auto check = [&](bool cond, const char* what) {
+      printf("LINKDROPTEST %s  %s\n", what, cond ? "OK" : "FAIL");
+      if (!cond)
+         ok = false;
+   };
+   // gNodes holds GraphNodes by value, so keep indices and look each node up again after a spawn.
+   GraphNode* made = SpawnNode("Shape", "Source", 40.0f, 40.0f);
+   const int shapeIndex = made != nullptr ? made->index : -1;
+   made = SpawnNode("LFO", "Modulators", 40.0f, 400.0f);
+   const int lfoIndex = made != nullptr ? made->index : -1;
+   GraphNode* shape = FindNodeByIndex(shapeIndex);
+   GraphNode* lfo = FindNodeByIndex(lfoIndex);
+   check(shape != nullptr && lfo != nullptr, "Shape and LFO spawned");
+   if (shape == nullptr || lfo == nullptr)
+   {
+      printf("LINKDROPTEST FAIL\n");
+      return;
+   }
+   const int kKnob = 1;  // Shape's "width" (VisitParams order)
+   const int knobPin = shape->ParamPinId(kKnob);
+   const int shapeOut = shape->OutputPinId(0);
+   const int lfoOut = lfo->OutputPinId(0);
+
+   check(LinkDropListsEveryType(-1), "no cable: the picker lists every type");
+   check(!LinkDropListsEveryType(knobPin), "knob pin: the picker lists only what fits");
+   check(LinkDropListsEveryType(lfoOut), "LFO output: the picker lists every type");
+   check(!LinkDropListsEveryType(shapeOut), "image output: the picker lists only what fits");
+
+   const std::vector<std::pair<std::string, std::string>> fits = RecommendedNodeTypesForPin(knobPin);
+   bool hasLfo = false, allModulators = !fits.empty();
+   for (const auto& t : fits)
+   {
+      hasLfo = hasLfo || (t.first == "LFO" && t.second == "Modulators");
+      std::unique_ptr<INode> probe(NodeFactory::Instance().MakeNode(t.first));
+      bool isMod = probe && dynamic_cast<IModulator*>(probe.get()) != nullptr;
+      for (int o = 0; probe && !isMod && o < std::max(1, probe->OutputCount()); o++)
+         isMod = ModulatorForOutput(probe.get(), o) != nullptr;
+      if (!isMod)
+      {
+         printf("LINKDROPTEST not a modulator in the knob list: %s (%s)\n", t.first.c_str(), t.second.c_str());
+         allModulators = false;
+      }
+   }
+   printf("LINKDROPTEST knob list: %zu types\n", fits.size());
+   check(hasLfo, "knob list has LFO");
+   check(allModulators, "knob list holds modulators only");
+
+   // Picking from that list binds the new modulator to the knob.
+   made = SpawnNode("LFO", "Modulators", 40.0f, 700.0f);
+   const int pickedIndex = made != nullptr ? made->index : -1;
+   GraphNode* picked = FindNodeByIndex(pickedIndex);
+   const bool wired = picked != nullptr && WireSpawnedNodeToPin(*picked, knobPin);
+   check(wired && Modulation::Instance().IsModulated(shapeIndex, kKnob) &&
+            Modulation::Instance().ModulatorFor(shapeIndex, kKnob).nodeIndex == pickedIndex,
+         "picked LFO drives the knob");
+
+   printf("LINKDROPTEST %s\n", ok ? "ALL OK" : "FAIL");
+   fflush(stdout);
+}
 }

@@ -2860,6 +2860,12 @@ std::vector<std::pair<std::string, std::string>> RecommendedNodeTypesForPin(int 
 
 bool WireSpawnedNodeToPin(GraphNode& spawned, int dragPin);
 
+// Whether the node picker that opens when a cable from `dragPin` is dropped on empty canvas lists every node type,
+// rather than only the types the cable fits. True with no cable (dragPin < 0) and for a modulator's output, which
+// can be bound to any node's controls. False for every other pin, a control's own pin included: it takes only a
+// modulator, so offering any other type would spawn a node that stays unconnected.
+bool LinkDropListsEveryType(int dragPin);
+
 ImVec2 FindFreeSpawnPosition(const ImVec2& center);
 
 int HearNode(int srcIndex);

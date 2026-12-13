@@ -2539,6 +2539,9 @@ void DrawFrameTestsA(FrameCtx& fc)
       // Canvas Link: arm, a real canvas click picks (ineligible ignored), Esc cancels, one pick at a time.
       FrameTest_CANVASLINKTEST(frameId, window);
 
+      // Cable drop from a knob's pin: the picker lists only modulators, and the pick is bound to the knob.
+      FrameTest_LINKDROPTEST(frameId, window);
+
       // The Timeline export in the app, for comparing with --render --timeline (H2).
       FrameTest_TIMELINEEXPORTTEST(frameId, window);
 

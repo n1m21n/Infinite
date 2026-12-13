@@ -80,6 +80,19 @@ std::vector<std::pair<std::string, std::string>> RecommendedNodeTypesForPin(int 
    return result;
 }
 
+bool LinkDropListsEveryType(int dragPin)
+{
+   if (dragPin < 0)
+      return true;
+   if (!GraphNode::IsOutputPin(dragPin))
+      return false;  // input, control (param) and colour pins: only what fits
+   GraphNode* src = FindNodeByIndex(GraphNode::NodeIndexFromPin(dragPin));
+   if (src == nullptr)
+      return false;
+   INode* n = src->node.get();
+   return dynamic_cast<IModulator*>(n) != nullptr || ModulatorForOutput(n, GraphNode::OutputIndexFromPin(dragPin)) != nullptr;
+}
+
 bool WireSpawnedNodeToPin(GraphNode& spawned, int dragPin)
 {
    GraphNode* dst = FindNodeByIndex(GraphNode::NodeIndexFromPin(dragPin));

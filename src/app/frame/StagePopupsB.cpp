@@ -290,26 +290,12 @@ void DrawPopupsB(FrameCtx& fc)
          std::string spawnName, spawnCategory;
          int shown = 0;
 
-         // Cable drop (except modulator cables, which can bind to any node): list only the node types the cable can
-         // actually connect to, so nothing in the picker is a dead end. Fold gLinkDragSuggestions into a set once per frame.
-         bool isModulatorCable = false;
-         if (gLinkDragSourcePin >= 0)
-         {
-            if (GraphNode::IsParamPin(gLinkDragSourcePin))
-               isModulatorCable = true;
-            else if (GraphNode::IsOutputPin(gLinkDragSourcePin))
-            {
-               if (GraphNode* dragSrc = FindNodeByIndex(GraphNode::NodeIndexFromPin(gLinkDragSourcePin)))
-               {
-                  const int outSlot = GraphNode::OutputIndexFromPin(gLinkDragSourcePin);
-                  isModulatorCable = (dynamic_cast<IModulator*>(dragSrc->node.get()) != nullptr ||
-                                      ModulatorForOutput(dragSrc->node.get(), outSlot) != nullptr);
-               }
-            }
-         }
+         // Cable drop (except a modulator's output, which can bind to any node): list only the node types the cable
+         // can actually connect to, so nothing in the picker is a dead end. A control's own pin counts as a cable
+         // that fits only modulators (LinkDropListsEveryType). Fold gLinkDragSuggestions into a set once per frame.
          const std::set<std::pair<std::string, std::string>> suggestedSet(
             gLinkDragSuggestions.begin(), gLinkDragSuggestions.end());
-         const bool onlyValid = gLinkDragSourcePin >= 0 && !isModulatorCable;
+         const bool onlyValid = !LinkDropListsEveryType(gLinkDragSourcePin);
          auto isValid = [&](const std::pair<std::string, std::string>& t) {
             return !onlyValid || suggestedSet.find(t) != suggestedSet.end();
          };
