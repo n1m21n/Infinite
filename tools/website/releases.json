@@ -1,5 +1,12 @@
 [
   {
+    "tag": "v2.3.1",
+    "name": "Infinite v2.3.1",
+    "published_at": "2026-12-13T02:03:28Z",
+    "url": "https://github.com/n1m21n/Infinite/releases/tag/v2.3.1",
+    "body": "## What's new in v2.3.1\n\nInfinite 2.3.1 adds a screen colour picker and fifty brush presets to the 2D View, keeps scaled text sharp, and fixes file dialogs on Linux.\n\n### 2D View\n- Every colour picker has an eyedropper that picks a colour from anywhere on screen. On Linux without the desktop's colour portal, it picks from Infinite's own window.\n- Fifty more brush presets in ten new groups, from sketch and ink to grunge and glitch.\n- Text you scale up stays sharp.\n- Paste takes the layer you just copied, not an older picture from another app. Copied layers can also be pasted into other apps as a picture.\n- Layers with effects redraw only what changed, so stacks of effects stay responsive.\n\n### Canvas and panels\n- Dragging a cable onto empty canvas now lists only the modules it can connect to.\n- The History panel's Clear History and Options buttons fit the header again.\n- In the 3D View, cards no longer overlap at the bottom of the viewport, and settings windows no longer cover the side tabs.\n\n### Linux\n- Every file dialog asks your desktop's own file chooser first and never opens a text dialog in a terminal.\n- If the desktop has no file chooser, Infinite opens its own file browser."
+  },
+  {
     "tag": "v2.3.0",
     "name": "Infinite v2.3.0",
     "published_at": "2026-12-12T13:38:01Z",
