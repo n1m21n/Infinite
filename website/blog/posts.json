@@ -1,14 +1,5 @@
 [
  {
-  "slug": "mix-your-track-with-mixer-eq-and-dynamics",
-  "title": "Mix your track with Mixer, EQ, and Dynamics in Infinite",
-  "description": "Learn how to mix a track in Infinite by balancing drums, bass, and synths with Mixer, EQ, Dynamics, Reverb, and Limiter for clear, punchy sound.",
-  "date": "2026-12-14",
-  "updated": "2026-12-14",
-  "category": "creative",
-  "url": "https://infinitedevices.org/blog/mix-your-track-with-mixer-eq-and-dynamics.html"
- },
- {
   "slug": "delay-free-allpass-phasers-bbd-chorus-flanger-dsp",
   "title": "Delay-free allpass phasers and BBD chorus/flanger DSP in C++",
   "description": "How Infinite's Phaser, Chorus, and Flanger nodes avoid sample-rate peak drift, tame comb-filter gain, and model BBD saturation in C++ without JUCE.",
