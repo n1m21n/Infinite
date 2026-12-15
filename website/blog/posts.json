@@ -1,5 +1,14 @@
 [
  {
+  "slug": "animate-any-knob-with-lfo-random-and-pattern",
+  "title": "Animate any knob with LFO, Random, and Pattern in Infinite",
+  "description": "Learn how to automate synth filters, effects, and visuals in Infinite using LFO, Random, Pattern, and Smoothing nodes without writing any code.",
+  "date": "2026-12-16",
+  "updated": "2026-12-16",
+  "category": "creative",
+  "url": "https://infinitedevices.org/blog/animate-any-knob-with-lfo-random-and-pattern.html"
+ },
+ {
   "slug": "gpu-pyramidal-lucas-kanade-optical-flow-glsl",
   "title": "GPU pyramidal Lucas-Kanade optical flow in GLSL 150",
   "description": "How Infinite's Optical Flow node computes dense 16-bit motion vectors on the GPU with pyramidal Lucas-Kanade, separable box filters, and regularised 2x2 solves.",
