@@ -62,3 +62,20 @@ New wins for 5 of 6 people (person 04 again worse).
 | Imagining a feeling vs relaxing, on unseen blocks | 52% | 61% (best person 84%) | 50% |
 
 The best person's signal is mostly 30 to 45 Hz at the forehead, which points to face muscle tension during strong feeling, not only brain activity.
+
+## Round 3 (Dec 15, 2026): offbeat ideas
+
+**Frequency tagging** (`ssvep.py`, `ssvep_aux.py`, `ssaep.py`). Each art layer or instrument pulses at its own rate and the brain echoes it. Real Muse recordings from NeuroTechX eeg-notebooks (BSD-3).
+
+| Test | Sensors | No training | 5 taught trials | People |
+| --- | --- | --- | --- | --- |
+| Which flicker is on screen (20 vs 30 Hz), 1 s | Muse's own 4 | 52% | 56% (67% best) | 3 |
+| Same, 1 s | 1 extra back-of-head sensor (AUX) | 79% | 89% | 1 (others had no AUX signal) |
+| Which tone is playing (40 vs 45 Hz wobble), 2 s | Muse's own 4 | 84% | 84% | 1 |
+| Same, 2 s | TP9 alone | 86% | | 1 |
+
+Caveats: one person for the strong results; the tone result could partly be electrical leak from earphones near TP9/TP10; these test which stimulus is on, not which of two the person chooses to attend to (untested).
+
+**Quick re-teach at the start of a day** (`adapt.py`): adding 1 fresh moment per state to day 1's teaching moves day 2 from 75% to 75% (eyes) and 55% to 59% (3 states). Day 1's teaching already carries over.
+
+Heartbeat idea dropped: Brain Source already reads the Muse pulse sensor (heart_pulse pin).
