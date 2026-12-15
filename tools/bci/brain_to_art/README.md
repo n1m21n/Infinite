@@ -94,3 +94,19 @@ Heartbeat idea dropped: Brain Source already reads the Muse pulse sensor (heart_
 
 Reading: on a 4-sensor Muse the "that one" reaction works well for some people after teaching and not at all for
 others. Signal sits at the ear sensors (TP9/TP10), which is where earbud EEG would sit.
+
+## Round 5: 50 people, lab sensors read only at the Muse spots (OpenNeuro ds003490, CC0)
+
+Wet-gel lab recordings of a 3-sound task (plain tone, rare target tone, rare striking sound), cut down to TP9 AF7 AF8
+TP10 against a forehead reference like a Muse. Scripts: fetch_ds003490.py, odd_lab.py, odd_chan.py, odd_habit.py.
+
+| Test | Result |
+|---|---|
+| Striking sound vs plain tone, no teaching (model from other people), after 8 sounds | 79% on average over 38 people; half above 80% |
+| Same with own teaching | 80%; 61% of people above 80% |
+| Which spots carry it (no teaching) | ears TP9+TP10 74%, forehead AF7+AF8 63%, all four 78%: mostly not eye blinks |
+| Rare target tone vs plain tone | 62% at the Muse spots, and only 60-65% at the classic lab spot (Pz) too: weak in this task |
+| Reaction fades as striking sounds repeat (boredom) | yes for the group (23 of 32 people, p = 0.03), too small to read per person |
+
+Caveats: gel sensors, not a dry Muse; the striking sounds are physically different from the tone, so part of the
+reaction may be the ear hearing a different sound rather than surprise.
