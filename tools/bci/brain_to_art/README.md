@@ -79,3 +79,18 @@ Caveats: one person for the strong results; the tone result could partly be elec
 **Quick re-teach at the start of a day** (`adapt.py`): adding 1 fresh moment per state to day 1's teaching moves day 2 from 75% to 75% (eyes) and 55% to 59% (3 states). Day 1's teaching already carries over.
 
 Heartbeat idea dropped: Brain Source already reads the Muse pulse sensor (heart_pulse pin).
+
+## Round 4: choose with your brain's "that one" reaction (real Muse data, NeuroTechX eeg-notebooks, BSD-3)
+
+| Test | Script | Result |
+|---|---|---|
+| Odd note reaction (auditory P300), 1 person, own teaching | p300.py | choice right 63% after 1 note, 76% after 5, 80% after 8 |
+| Odd picture reaction (visual P300), 4 people, own teaching | erp.py visual | person 1: 76% / 93% / 96% after 1 / 5 / 8; people 2, 3, 5: 50-57% |
+| Same, no teaching (model from other people) | erp.py visual | about chance for everyone; reaction shape differs between people |
+| Brain search: find an imagined target among 256 candidates (4 rounds of 4) | search.py | person 1 visual: found 80% of the time in about 96 s; others near 0 |
+| Zero-teaching "odd one out" (pick the candidate whose response stands out) | oddone.py | near chance (25%) for all; does not work |
+| Attend left or right without moving (cueing, 49 people, two sessions) | cueing.py | 50% own teaching, 49% across people; does not work on Muse |
+| Sound echo: brain or earphone leak? | leak.py | inconclusive; no phase lock to the markers in this data, so a speaker test is needed |
+
+Reading: on a 4-sensor Muse the "that one" reaction works well for some people after teaching and not at all for
+others. Signal sits at the ear sensors (TP9/TP10), which is where earbud EEG would sit.

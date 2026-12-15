@@ -1,0 +1,74 @@
+{
+ "subject1": {
+  "2x": {
+   "found_target_pct": 22.0,
+   "seconds": 19
+  },
+  "4x": {
+   "found_target_pct": 43.4,
+   "seconds": 38
+  },
+  "6x": {
+   "found_target_pct": 61.0,
+   "seconds": 58
+  },
+  "10x": {
+   "found_target_pct": 79.8,
+   "seconds": 96
+  }
+ },
+ "subject2": {
+  "2x": {
+   "found_target_pct": 0.4,
+   "seconds": 19
+  },
+  "4x": {
+   "found_target_pct": 0.4,
+   "seconds": 38
+  },
+  "6x": {
+   "found_target_pct": 0.2,
+   "seconds": 58
+  },
+  "10x": {
+   "found_target_pct": 0.1,
+   "seconds": 96
+  }
+ },
+ "subject3": {
+  "2x": {
+   "found_target_pct": 0.3,
+   "seconds": 19
+  },
+  "4x": {
+   "found_target_pct": 0.1,
+   "seconds": 38
+  },
+  "6x": {
+   "found_target_pct": 0.2,
+   "seconds": 58
+  },
+  "10x": {
+   "found_target_pct": 0.4,
+   "seconds": 96
+  }
+ },
+ "subject5": {
+  "2x": {
+   "found_target_pct": 0.5,
+   "seconds": 19
+  },
+  "4x": {
+   "found_target_pct": 0.3,
+   "seconds": 38
+  },
+  "6x": {
+   "found_target_pct": 0.8,
+   "seconds": 58
+  },
+  "10x": {
+   "found_target_pct": 0.8,
+   "seconds": 96
+  }
+ }
+}
