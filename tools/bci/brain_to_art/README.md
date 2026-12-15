@@ -42,3 +42,23 @@ python3 real.py    # real people
 python3 exp.py     # simulated moods (expects A/B/E .bin and *_bm.npy, see script)
 python3 render.py  # 56 s visual driven by the brain
 ```
+
+## Round 2 (Dec 15, 2026)
+
+**Catch check, different day** (`cross.py`): teach on day 1's recordings, test on day 2's recordings of the same 6 people (ds004148 session 2). Different recordings, so telling recordings apart cannot help.
+
+| Examples per state | Today: eyes | New: eyes | Today: 3 states | New: 3 states |
+| --- | --- | --- | --- | --- |
+| 3 | 59% | 74% | 44% | 56% |
+| 10 | 58% | 77% | 47% | 59% |
+
+New wins for 5 of 6 people (person 04 again worse).
+
+**Imagined emotions** (`emo.py`, OpenNeuro ds003004 "Imagined Emotion Study", CC0, eyes closed throughout, 15 emotions and relaxing breaks inside one 75 min recording; channels nearest AF7 AF8 TP9 TP10 within 2 to 16 degrees, re-referenced to a forehead channel at Fpz). Taught 3 moments per block, tested on blocks never taught, 6 people:
+
+| Test | Today | New | Chance |
+| --- | --- | --- | --- |
+| Positive vs negative feeling, on unseen emotions | 54% | 55% | 50% |
+| Imagining a feeling vs relaxing, on unseen blocks | 52% | 61% (best person 84%) | 50% |
+
+The best person's signal is mostly 30 to 45 Hz at the forehead, which points to face muscle tension during strong feeling, not only brain activity.
