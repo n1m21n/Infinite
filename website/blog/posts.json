@@ -1,5 +1,14 @@
 [
  {
+  "slug": "gpu-pyramidal-lucas-kanade-optical-flow-glsl",
+  "title": "GPU pyramidal Lucas-Kanade optical flow in GLSL 150",
+  "description": "How Infinite's Optical Flow node computes dense 16-bit motion vectors on the GPU with pyramidal Lucas-Kanade, separable box filters, and regularised 2x2 solves.",
+  "date": "2026-12-15",
+  "updated": "2026-12-15",
+  "category": "product",
+  "url": "https://infinitedevices.org/blog/gpu-pyramidal-lucas-kanade-optical-flow-glsl.html"
+ },
+ {
   "slug": "mix-your-track-with-mixer-eq-and-dynamics",
   "title": "Mix your track with Mixer, EQ, and Dynamics in Infinite",
   "description": "Learn how to mix a track in Infinite by balancing drums, bass, and synths with Mixer, EQ, Dynamics, Reverb, and Limiter for clear, punchy sound.",

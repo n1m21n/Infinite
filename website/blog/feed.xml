@@ -5,8 +5,56 @@
   <link>https://infinitedevices.org/blog/</link>
   <description>Notes on building and using Infinite, the free open-source DAW for visuals, music and code.</description>
   <language>en-gb</language>
-  <lastBuildDate>Mon, 14 Dec 2026 09:00:00 +0000</lastBuildDate>
+  <lastBuildDate>Tue, 15 Dec 2026 09:00:00 +0000</lastBuildDate>
   <atom:link href="https://infinitedevices.org/blog/feed.xml" rel="self" type="application/rss+xml"/>
+  <item>
+    <title>GPU pyramidal Lucas-Kanade optical flow in GLSL 150</title>
+    <link>https://infinitedevices.org/blog/gpu-pyramidal-lucas-kanade-optical-flow-glsl.html</link>
+    <guid isPermaLink="true">https://infinitedevices.org/blog/gpu-pyramidal-lucas-kanade-optical-flow-glsl.html</guid>
+    <pubDate>Tue, 15 Dec 2026 09:00:00 +0000</pubDate>
+    <dc:creator>Naman Soni</dc:creator>
+    <category>product</category>
+    <description>How Infinite&#x27;s Optical Flow node computes dense 16-bit motion vectors on the GPU with pyramidal Lucas-Kanade, separable box filters, and regularised 2x2 solves.</description>
+    <content:encoded><![CDATA[<p><img src="https://infinitedevices.org/assets/blog_gpu-pyramidal-lucas-kanade-optical-flow-glsl.png" alt="Pipeline diagram of Infinite&#x27;s Optical Flow node showing luma pyramid downsampling, separable box-filtered structure tensor, iterative residual warp, and GL_RGBA16F vector output" /></p>
+<p>Real-time video effects often need to know not just what colour a pixel is, but where it is moving. Without dense motion vectors, a fluid simulation cannot follow a dancer across a camera feed, a feedback loop cannot advect ink along a drummer's hands, and a displacement map has to fall back on static noise. Recent open-source engine discussions on GitHub around soundtrack analysis channels, signal-graph node meters, and offscreen GPU present modes highlight the same constraint: analysis passes must run inside a tight per-frame budget without stalling the render loop or allocating textures on every tick.</p>
+<p>In <a href="https://infinitedevices.org/">Infinite</a>, the <strong>Optical Flow</strong> node (<code>OpticalFlowNode</code> in the Compositing palette) solves this directly on the GPU using Bouguet's pyramidal Lucas-Kanade algorithm in OpenGL GLSL 150. It outputs dense 16-bit floating-point motion vectors (<code>GL_RGBA16F</code>) ready to drive <strong>Fluid</strong>, <strong>Displace</strong>, or custom shaders in <a href="https://infinitedevices.org/blog/field-language-write-what-a-node-does.html">Field</a>, with quarter-resolution 1080p execution budgeted under <code>2 ms</code> per cook.</p>
+<figure><img src="https://infinitedevices.org/assets/blog_gpu-pyramidal-lucas-kanade-optical-flow-glsl.png" alt="Pipeline diagram of Infinite&#x27;s Optical Flow node showing luma pyramid downsampling, separable box-filtered structure tensor, iterative residual warp, and GL_RGBA16F vector output" width="1200" height="675" loading="lazy" decoding="async"><figcaption>Pipeline diagram of Infinite&#x27;s Optical Flow node showing luma pyramid downsampling, separable box-filtered structure tensor, iterative residual warp, and GL_RGBA16F vector output</figcaption></figure>
+<h2 id="luma-pyramids-and-half-float-dynamic-range">Luma pyramids and half-float dynamic range</h2>
+<p><code>OpticalFlowNode</code> divides the input dimensions by <code>1</code> (<code>full</code>), <code>2</code> (<code>half</code>), or <code>4</code> (<code>quarter</code>, the default), clamping the working size to at least <code>16 x 16</code>. Before building the pyramid, <code>kLumaFrag</code> converts the incoming RGB texture to scalar luma and scales it by <code>16.0</code>:</p>
+<pre><code class="language-glsl">vec4 c = texture(uSrc, vUv);
+float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+fragColor = vec4(l * 16.0, 0.0, 0.0, 1.0);</code></pre>
+<p>That <code>16.0</code> multiplier is a deliberate half-float safeguard. Spatial gradients on smooth video are often small (<code>0.01</code> or less in <code>[0, 1]</code> luma), and squaring them for the structure tensor would push <code>Ix * Ix</code> toward <code>1e-4</code>, where 16-bit half-float (<code>GL_RGBA16F</code>) precision begins to quantise. Scaling luma by <code>16.0</code> lifts squared gradients by <code>256x</code>, keeping the tensor comfortably inside half-float mantissa range without overflowing.</p>
+<p>From level <code>0</code>, <code>kDownFrag</code> builds up to <code>kMaxLevels = 6</code> mip levels (<code>levels</code> parameter from <code>1</code> to <code>6</code>) using bilinear sampling at each <code>2 x 2</code> block centre. Pyramid construction stops early if <code>min(width, height)</code> drops below <code>32</code> pixels, ensuring the coarsest level retains enough spatial support for a stable gradient window.</p>
+<h2 id="separable-structure-tensors-in-o-r">Separable structure tensors in O(R)</h2>
+<p>Lucas-Kanade assumes brightness constancy over a local <code>(2R + 1) x (2R + 1)</code> neighbourhood of radius <code>R</code> (<code>window</code> from <code>1</code> to <code>6</code>). At each pyramid level, <code>kGradFrag</code> computes central-difference spatial gradients <code>Ix</code> and <code>Iy</code> on the previous frame's luma texture and stores the outer-product terms <code>(Ix * Ix, Ix * Iy, Iy * Iy)</code>.</p>
+<p>Because the previous frame's spatial gradients do not depend on the current flow estimate, <code>OpticalFlowNode</code> computes and sums the structure tensor only once per level, outside the iteration loop. Instead of sampling <code>(2R + 1)^2</code> texels in a single 2D shader, <code>kBoxFrag</code> runs two separable 1D passes (<code>uStep = (1, 0)</code> into <code>mWorkY[l]</code>, then <code>uStep = (0, 1)</code> into <code>mTensor[l]</code>):</p>
+<pre><code class="language-glsl">for (int i = -uR; i &lt;= uR; i++)
+   s += texelFetch(uSrc, clamp(p + uStep * i, ivec2(0), sz - 1), 0);</code></pre>
+<p>Separating the box filter drops texture fetches per pixel from <code>169</code> to <code>26</code> at <code>window = 6</code>, keeping cost linear in <code>R</code>.</p>
+<h2 id="coarse-to-fine-residual-warping-and-regularisation">Coarse-to-fine residual warping and regularisation</h2>
+<p>Processing proceeds from the coarsest level <code>used - 1</code> down to <code>0</code>. On the first iteration of a level below the top, <code>kResidFrag</code> samples the coarser level's flow field and scales it by <code>lw[l] / lw[l + 1]</code> (roughly <code>2.0</code>) to form an initial guess <code>g</code>. On subsequent iterations (<code>iterations</code> from <code>1</code> to <code>6</code>, default <code>2</code>), it samples this level's own ping-ponged flow buffer <code>mFlow[l][cur]</code>.</p>
+<p><code>kResidFrag</code> warps the current frame's luma by <code>g * uTexel</code>, takes the temporal residual <code>it = texture(uCur, vUv + g * uTexel).r - i0</code>, and outputs <code>(Ix * it, Iy * it)</code>. That vector passes through the same separable <code>kBoxFrag</code> sum before <code>kSolveFrag</code> solves the <code>2 x 2</code> normal equations:</p>
+<pre><code class="language-glsl">float a = t.x + uEps, c = t.z + uEps, m = t.y;
+float det = a * c - m * m;
+vec2 d = vec2(0.0);
+if (det &gt; 1e-12)
+   d = -vec2(c * b.x - m * b.y, a * b.y - m * b.x) / det;
+float len = length(d);
+if (len &gt; 1.5) d *= 1.5 / len;
+fragColor = vec4(g + d, 0.0, 1.0);</code></pre>
+<p>Two details prevent blow-ups on real footage:</p>
+<ol><li><strong>Tikhonov regularisation (<code>uEps</code>)</strong>: Adding <code>epsPerTap * (2R + 1)^2</code> with <code>epsPerTap = 0.5</code> to the diagonal entries <code>a</code> and <code>c</code> pulls un-textured or noisy flat regions smoothly toward zero instead of amplifying camera sensor grain.</li><li><strong>Per-step clamp (<code>1.5</code> px)</strong>: Restricting each Newton-Raphson update <code>d</code> to at most <code>1.5</code> level pixels stops steep local linearisations from overshooting across edges.</li></ol>
+<h2 id="half-float-vector-output-and-downstream-patching">Half-float vector output and downstream patching</h2>
+<p>In the final pass (<code>kOutFrag</code>), the finest flow field is scaled by <code>(inW / workW) * gain</code> so the output always reports motion in <strong>input pixels per frame</strong>, regardless of whether <code>resolution</code> is <code>full</code>, <code>half</code>, or <code>quarter</code>.</p>
+<ul><li><strong>Raw (<code>vectors</code>) view</strong>: Writes <code>R = dx</code>, <code>G = dy</code>, <code>B = speed</code>, <code>A = 1.0</code> to <code>GL_RGBA16F</code>. This is the format expected by <strong>Fluid</strong>'s <code>force</code> input (described in our <a href="https://infinitedevices.org/blog/real-time-fluid-simulation-in-glsl.html">real-time GLSL fluid simulation post</a>) and <strong>Displace</strong>.</li><li><strong>Colour view</strong>: Maps vector angle <code>atan(f.y, f.x) / 2pi</code> to HSV hue and <code>1.0 - exp(-speed * 0.5)</code> to brightness for quick visual inspection.</li></ul>
+<p>There are clear boundaries to keep in mind. On the very first frame, or immediately after a resolution or level-count change, <code>Optical Flow</code> outputs zero because no previous frame exists. Static sources and paused patches also output zero, and because Lucas-Kanade relies on local brightness constancy, sudden global exposure jumps or blank areas without texture are damped toward zero by <code>uEps</code>.</p>
+<h2 id="accuracy-and-frame-time-gates">Accuracy and frame-time gates</h2>
+<p>Infinite's compositing self-test suite (<code>CompAudit.cpp</code>) verifies <code>OpticalFlowNode</code> on every build by shifting a known test pattern by sub-pixel and multi-pixel offsets (<code>0.5</code> to <code>7</code> px) across <code>full</code>, <code>half</code>, and <code>quarter</code> resolutions. Raising <code>epsPerTap</code> from <code>2.6e-4</code> to <code>0.5</code> reduced mean endpoint error on a <code>3.2 px</code> shift from <code>0.6 px</code> to <code>0.29 px</code>, and the suite gates every resolution at under <code>0.5 px</code> mean endpoint error while benchmarking 1080p cook times against a <code>2 ms</code> budget.</p>
+<p>To try it yourself, patch <strong>Video</strong> or <strong>Video In</strong> into <strong>Optical Flow</strong> (<code>view = vectors</code>) and connect the output into <strong>Fluid</strong>'s <code>force</code> pin with the same video feeding <code>image</code>. You can <a href="https://infinitedevices.org/download.html">download Infinite</a> or explore ready-made motion and compositing patches in the <a href="https://infinitedevices.org/library.html">patch library</a>.</p>
+<hr />
+<p><em>Originally published at <a href="https://infinitedevices.org/blog/gpu-pyramidal-lucas-kanade-optical-flow-glsl.html">https://infinitedevices.org/blog/gpu-pyramidal-lucas-kanade-optical-flow-glsl.html</a>. Infinite is a free, open-source DAW for visuals, music and code: <a href="https://infinitedevices.org">infinitedevices.org</a>.</em></p>]]></content:encoded>
+  </item>
   <item>
     <title>Mix your track with Mixer, EQ, and Dynamics in Infinite</title>
     <link>https://infinitedevices.org/blog/mix-your-track-with-mixer-eq-and-dynamics.html</link>
