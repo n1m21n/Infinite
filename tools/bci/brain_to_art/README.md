@@ -110,3 +110,19 @@ TP10 against a forehead reference like a Muse. Scripts: fetch_ds003490.py, odd_l
 
 Caveats: gel sensors, not a dry Muse; the striking sounds are physically different from the tone, so part of the
 reaction may be the ear hearing a different sound rather than surprise.
+
+## Round 6: no headset. Do body signals follow feelings? (OpenNeuro ds004892 + ds004872 Emo-FilM, CC0)
+
+30 people watched 14 short films with a finger pulse sensor (like a phone camera or watch), a breathing belt (like
+Wi-Fi or radar sensing) and skin sweat sensors (like some watches). Feelings come from separate raters, second by
+second. Scripts: fetch_film.py, film.py (argument picks the signals). Physio shifted 5 s, both sides detrended.
+
+| Signals | One person, no teaching: intense vs calm moments | Fear | Happy vs not |
+|---|---|---|---|
+| Pulse + breathing (phone, Wi-Fi) | 56% | 53% | 51% |
+| Skin sweat only (some watches) | 59% | 60% | n/a |
+| All | 60% | 61% | 54% |
+
+Crowd level (average of 30 people per film): sweat level vs fear r = 0.34, vs calm r = -0.33; breathing rate vs
+intensity r = 0.23. Chance is 50%. Caveat: people lay still in an MRI scanner.
+For comparison, the Muse spots read imagined happy vs sad at 55% (round 2).
