@@ -1,0 +1,44 @@
+# Brain to art: first no-headset experiment (Dec 15, 2026)
+
+Experiment only. Nothing here is wired into the app.
+
+Two pieces from the plan "Brain to art nodes for Infinite":
+
+- **Brain Model (classic)** `bm.py`: relative log band power (delta, theta, alpha, beta, gamma) per sensor over the last 2 s, from the raw 4-sensor stream. 20 numbers, updated at the engine's frame rate (every 12 samples).
+- **Translator** `exp.py` `Translator`: Brain Sculpt's own rule (Gaussian blend of taught examples with a ridge pull), on any embedding, driving 4 picture settings (hue, softness, speed, density).
+
+Compared against today's Brain Sculpt input (6 values: arousal, valence, entropy, coherence, brow, jaw).
+
+## Results
+
+Simulated brain (SyntheticCortex, 4 moods, teach on one session, test on another seed and order):
+
+| Examples per mood | Today (6 values) | New Brain Model | Time to follow a switch (today / new) |
+| --- | --- | --- | --- |
+| 1 | 61% | 92% | 6.5 s / 1.3 s |
+| 3 | 78% | 98% | 3.4 s / 1.3 s |
+| 10 | 86% | 99% | 1.2 s / 1.2 s |
+
+Real people: OpenNeuro ds004148 (CC0), 6 people, the exact Muse positions AF7 AF8 TP9 TP10 re-referenced to Fpz, eyes open / eyes closed / mental maths, 5 min each. Teach on the first half, test on the second half, same person:
+
+| Examples per state | Today: eyes | New: eyes | Today: 3 states | New: 3 states |
+| --- | --- | --- | --- | --- |
+| 3 | 61% | 70% | 49% | 61% |
+| 10 | 61% | 71% | 51% | 63% |
+
+Chance is 50% (eyes) and 33% (3 states). New wins for 5 of 6 people; person 04 is worse. Each state is a separate recording, so part of the gain may come from telling recordings apart rather than states.
+
+UCI eye-state (Emotiv, 1 person, 117 s): no method beats chance with few examples; even fully trained, the best held-out AUC is 0.63.
+
+Image pin as an embedding (adaptive z) fails (about chance): its running normalisation recentres after each switch.
+
+## Run
+
+```
+I=<repo>; g++ -std=c++20 -O2 -w -I$I/src -o dump dump.cpp $I/src/core/bci/{BciDspEngine,BciTypes,SyntheticCortex}.cpp
+./dump syn 1 A.bin 0:45 1:45 2:45 3:45; ./dump syn 7 B.bin 1:45 0:45 3:45 2:45
+python3 -I fetch_ds004148.py ../ds 01 02 03 04 05 06   # ~13 MB kept, 660 MB streamed
+python3 real.py    # real people
+python3 exp.py     # simulated moods (expects A/B/E .bin and *_bm.npy, see script)
+python3 render.py  # 56 s visual driven by the brain
+```
