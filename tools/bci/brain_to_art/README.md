@@ -126,3 +126,41 @@ second. Scripts: fetch_film.py, film.py (argument picks the signals). Physio shi
 Crowd level (average of 30 people per film): sweat level vs fear r = 0.34, vs calm r = -0.33; breathing rate vs
 intensity r = 0.23. Chance is 50%. Caveat: people lay still in an MRI scanner.
 For comparison, the Muse spots read imagined happy vs sad at 55% (round 2).
+
+## Round 7: two sounds at once, and is the tagged-sound echo brain or earphone? (OpenNeuro ds003516 + ds003800, both CC0)
+
+**Choose between two sounds playing together** (`fetch_ds003516.py`, `aad516.py`). 21 people heard two audiobooks at
+once (left and right ear) and listened to one; the question is which one, from the brain's tracking of that book's loudness
+rhythm. Same decoder, same windows, sensors cut down to the nearest spots to a Muse (AF7 AF8 TP9 TP10) against the
+whole 45-sensor lab cap. Equal-loudness blocks, after teaching on the person's own other blocks:
+
+| Window | Muse spots | Whole cap | Chance |
+|---|---|---|---|
+| 10 s | 53% | 59% | 50% |
+| 30 s | 55% | 67% (95% of people above 50%) | 50% |
+
+With no teaching (decoder from other people): Muse spots 52%, whole cap 61% at 30 s. That is about 0.01 bits per minute at
+the Muse spots: dead. Even the full lab cap needs 30 s per choice. Audiobook loudness tracking does not survive going down
+to 4 sensors. (Found on the way: the audio starts about 0.5 s after the file's trigger, and people told "right"
+decode book 2 about 3 times better than book 1, so book 1 is the left ear.)
+
+**Earphone leak, answered with loudspeakers** (`speaker40.py`, `speaker40_coherent.py`). Free data where the 40 times a
+second sound comes from two speakers 50 cm away (no earphone wires near the head), 13 older adults, 19 sensors, 6 x 40 s
+of sound with 20 s of silence between.
+
+| | Result |
+|---|---|
+| Echo locked to the sound's 40 Hz beat (phase lock; 0.08 is pure chance, silence reads 0.14) | 5 of 13 people clearly (0.31 to 0.57), 1 more weakly; the rest nothing |
+| Control frequencies next door (36, 38, 42, 44 Hz) | at chance (0.08) |
+| Where it sits | strongest middle and back (Fz 0.30, back of head 0.29 to 0.31); weakest at the temples T7 and T8 (0.15, 0.13), the nearest to the ears |
+| Sound on vs silence in 2 s, Muse-like spots | 53% by power, 57% with a taught phase (whole cap: 56%, 61%) |
+
+Reading: the 40 Hz echo of a speaker sound is real brain activity (and is not an earphone leak), but it is
+patchy between people, and it is weakest exactly where a Muse sits. So the earlier 84% on real Muse recordings, where the ear
+sensor TP9 alone gave 86%, was most likely helped by earphone leak. Do not build on tagged sounds read at the ears. Caveats:
+older adults, low volume, 6 trials each, 19-sensor average reference; speakers do not rule out all electrical pickup, but
+the head map and the silence control both point to brain.
+
+**Dropped without running** (no free data exists in the open mirrors): pupil size to surprising music notes (the only
+pupil sets are rest, digit span and a reaction-time task, no music), and silent humming in jaw muscle (no free jaw-muscle
+recording during humming). A phone-grade pupil reading would also be far noisier than the eye trackers in those sets.
