@@ -164,3 +164,20 @@ the head map and the silence control both point to brain.
 **Dropped without running** (no free data exists in the open mirrors): pupil size to surprising music notes (the only
 pupil sets are rest, digit span and a reaction-time task, no music), and silent humming in jaw muscle (no free jaw-muscle
 recording during humming). A phone-grade pupil reading would also be far noisier than the eye trackers in those sets.
+
+## Round 8: surprise jolt with the sound matched (ds005429, CC0, 14 people, 64-ch cap, Muse spots AF7 AF8 TP9 TP10)
+
+Test: the same five-tone pattern (11111 or 22222) is common (80%) in one block and rare (20%) in another, so the sound is identical and only
+expectation differs. Read rare vs common with no teaching (trained on other people only, leave-one-person-out), 0.6-1.8 s after the first tone.
+Files: `fetch_ds005429.py`, `lg_global.py`, `results/lg_global_results.json`. Person 5 skipped (3 runs). People were counting the rare patterns (active task).
+
+| Spots | Single event AUC | People above chance | Right after 4 events | Right after 8 events |
+|---|---|---|---|---|
+| 4 Muse spots | 0.58 | 13 of 14 | 66% | 69% |
+| forehead only (AF7 AF8) | 0.57 | 12 of 14 | 65% | 66% |
+| ears only (TP9 TP10) | 0.55 | 11 of 14 | 59% | 60% |
+| Cz + Pz (centre cap) | 0.55 | 11 of 14 | 59% | 62% |
+
+Control: trained on 11111/22222, tested on 11112/22221 (rare in the opposite blocks): AUC 0.505. So the read does not carry over to a different
+pattern; some of it may be block-specific. Verdict: with the sound matched, the jolt is far weaker than the 79% in round 5 (which compared a
+different, striking sound). Real but small, needs the person to be paying attention, and not a base for a product on its own.
