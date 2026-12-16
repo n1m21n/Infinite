@@ -1,5 +1,6 @@
 // Split out of main(): see docs/plans/main-split/README.md (Block C)
 #include "app/frame/FrameCtx.h"
+#include "app/ui/CanvasMouse.h"
 #include "app/ui/design/Tokens.gen.h"
 #include "app/ui/design/components/MenuParts.h"
 #include "app/panels/CurveEditorPanel.h"
@@ -50,10 +51,10 @@ void DrawLayout(FrameCtx& fc)
       ApplyTheme();
       ed::SetCurrentEditor(gEditor);
 
-      // Dragging empty canvas should pan, but dragging a node should move it.
-      // NavigateAction claims any drag on its configured button regardless of
+      // Dragging empty canvas should pan on a trackpad (Mac) or box-select with a mouse, but dragging a node should
+      // move it. NavigateAction claims any drag on its configured button regardless of
       // what is underneath, so flip the button per-gesture using last frame's
-      // hover state. Shift+drag still gives a rubber-band selection.
+      // hover state. On Mac, Shift+drag still gives a rubber-band selection.
       //
       // Any floating top-level window (Settings, a Field editor dialog,
       // Offline Render, the shortcuts/help windows, ...) drawn on top of the
@@ -88,12 +89,17 @@ void DrawLayout(FrameCtx& fc)
 
       {
          ed::Config& liveCfg = const_cast<ed::Config&>(ed::GetConfig(gEditor));
-         if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !gHoveringItem &&
-             !overFieldEditorWindow && !io.KeyShift)
-            gPanWithLeft = true;
-         if (!ImGui::IsMouseDown(ImGuiMouseButton_Left))
-            gPanWithLeft = false;
-         liveCfg.NavigateButtonIndex = gPanWithLeft ? 0 : 1;
+         // Mac keeps left-drag-pans; on a mouse (Windows, Linux) left drag on empty canvas is a selection box and
+         // the middle button pans (right drag pans too). See ui/CanvasMouse.h.
+         CanvasMouse::Input in;
+         in.leftPressedOnEmpty = ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !gHoveringItem &&
+                                 !overFieldEditorWindow && !io.KeyShift;
+         in.leftDown = ImGui::IsMouseDown(ImGuiMouseButton_Left);
+         in.middlePressedOnCanvas = ImGui::IsMouseClicked(ImGuiMouseButton_Middle) && !overFieldEditorWindow;
+         in.middleDown = ImGui::IsMouseDown(ImGuiMouseButton_Middle);
+         static CanvasMouse::State sPan;
+         liveCfg.NavigateButtonIndex = CanvasMouse::NavigateButton(sPan, in, CanvasMouse::kLeftDragPans);
+         gPanWithLeft = sPan.panLeft;
       }
 
       kNodePanelWidth = tok::stage_layout_node_panel_width;

@@ -1,4 +1,5 @@
 // Split out of main(): see docs/plans/main-split/README.md (Block C)
+#include "app/ui/CanvasMouse.h"
 #include "app/ui/design/UiAnim.h"
 #include "app/ui/design/Tokens.gen.h"
 #include "app/ui/design/UiFmt.h"
@@ -560,6 +561,8 @@ void DrawFramePump(FrameCtx& fc)
          const float cy = (rmin.y + rmax.y) * 0.5f;
          const float x30 = rmin.x + (rmax.x - rmin.x) * 0.3f, x45 = rmin.x + (rmax.x - rmin.x) * 0.45f, x70 = rmin.x + (rmax.x - rmin.x) * 0.7f;
          auto btn = [&tio](bool down) { tio.AddMouseButtonEvent(0, down); };
+         // Phase 1 pans with the platform's pan button: left on Mac, middle on a mouse (left there draws a selection box).
+         auto panBtn = [&tio](bool down) { tio.AddMouseButtonEvent(CanvasMouse::kLeftDragPans ? 0 : 2, down); };
          switch (frameId)
          {
             case 60: gTestMouse = ImVec2(x30, cy); break;
@@ -609,11 +612,11 @@ void DrawFramePump(FrameCtx& fc)
          {
             // --- phase 1: drag empty canvas (should pan, not move nodes) ---
             case 3: gTestMouse = dragBase; break;
-            case 4: btn(true); break;
+            case 4: panBtn(true); break;
             case 5: gTestMouse = ImVec2(dragBase.x + 40.0f, dragBase.y + 30.0f); break;
             case 6: gTestMouse = ImVec2(dragBase.x + 100.0f, dragBase.y + 80.0f); break;
             case 7: gTestMouse = ImVec2(dragBase.x + 160.0f, dragBase.y + 120.0f); break;
-            case 8: btn(false); break;
+            case 8: panBtn(false); break;
             // --- phase 2: drag the node's title row (should move the node) ---
             case 12: gTestMouse = gDragTestNodeScreen; break;
             case 13: btn(true); break;

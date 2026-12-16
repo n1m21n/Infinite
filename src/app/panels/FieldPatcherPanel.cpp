@@ -4,6 +4,7 @@
 // `# @boxes v1` header that keeps positions), sets the node's code, compiles it and is one patch undo step. A
 // failed compile leaves the node on its last good program; the footer names the error.
 #include "app/ui/design/components/Wire.h"
+#include "app/ui/CanvasMouse.h"
 #include "app/graph/NodeParams.h"
 #include "app/ui/design/UiFmt.h"
 #include "app/ui/design/UiInteract.h"
@@ -182,7 +183,8 @@ namespace
       float fitW = 0.0f, fitH = 0.0f;
          // the tab's name when the user renamed it (node pages: a label, the node keeps its own)
       bool hoverItem = false;    // last frame: the pointer was over a box, pin or wire (so a left drag is not a pan)
-      bool panLeft = false;      // a left drag that began on empty canvas pans it
+      bool panLeft = false;      // a left drag that began on empty canvas pans it (Mac; a mouse selects instead)
+      CanvasMouse::State pan;    // which button the canvas navigates with this gesture (ui/CanvasMouse.h)
       ImVec2 canvasMin {}, canvasMax {}; // last frame's canvas rectangle on screen (key test)
    };
 
@@ -971,12 +973,15 @@ namespace
          // A left drag that begins on empty canvas pans it (the main canvas does the same); a box, pin or wire keeps
          // its own drag, and Shift drags a selection box.
          ed::Config& live = const_cast<ed::Config&>(ed::GetConfig(p.ctx));
-         if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && ImGui::IsWindowHovered() && !p.hoverItem && !ImGui::GetIO().KeyShift &&
-             !ImGui::GetIO().KeyCtrl && !ImGui::GetIO().KeySuper)
-            p.panLeft = true;
-         if (!ImGui::IsMouseDown(ImGuiMouseButton_Left))
-            p.panLeft = false;
-         live.NavigateButtonIndex = p.panLeft ? 0 : 1;
+         // Same split as the main canvas (ui/CanvasMouse.h): Mac left-drag pans; a mouse left-drag selects, middle pans.
+         CanvasMouse::Input in;
+         in.leftPressedOnEmpty = ImGui::IsMouseClicked(ImGuiMouseButton_Left) && ImGui::IsWindowHovered() && !p.hoverItem &&
+                                 !ImGui::GetIO().KeyShift && !ImGui::GetIO().KeyCtrl && !ImGui::GetIO().KeySuper;
+         in.leftDown = ImGui::IsMouseDown(ImGuiMouseButton_Left);
+         in.middlePressedOnCanvas = ImGui::IsMouseClicked(ImGuiMouseButton_Middle) && ImGui::IsWindowHovered();
+         in.middleDown = ImGui::IsMouseDown(ImGuiMouseButton_Middle);
+         live.NavigateButtonIndex = CanvasMouse::NavigateButton(p.pan, in, CanvasMouse::kLeftDragPans);
+         p.panLeft = p.pan.panLeft;
       }
       p.canvasMin = ImGui::GetCursorScreenPos();
       p.canvasMax = ImVec2(p.canvasMin.x + size.x, p.canvasMin.y + size.y);
