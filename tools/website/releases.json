@@ -1,5 +1,12 @@
 [
   {
+    "tag": "v2.3.2",
+    "name": "Infinite v2.3.2",
+    "published_at": "2026-12-16T00:00:00Z",
+    "url": "https://github.com/n1m21n/Infinite/releases/tag/v2.3.2",
+    "body": "## What's new in v2.3.2\n\nInfinite 2.3.2 gives mouse users on Windows and Linux real box select, fixes videos that froze when they looped on Linux, and fixes two smaller problems.\n\n### Canvas\n- On a mouse (Windows and Linux), dragging on empty canvas now draws a selection box. Hold Shift or Ctrl to add to the selection. Middle-drag or right-drag pans. Mac trackpad gestures are unchanged.\n- The same applies in the Field patcher.\n- A cable dropped from a knob's pin now lists only the modules that can modulate it.\n\n### Video\n- Linux: a video no longer freezes when it loops. The decoder kept restarting at the start instead of playing on.\n- Linux: clips that do not start at zero (for example .ts files) loop without a pause.\n\n### Linux\n- The window stays live while the Open file picker is up."
+  },
+  {
     "tag": "v2.3.1",
     "name": "Infinite v2.3.1",
     "published_at": "2026-12-13T02:03:28Z",

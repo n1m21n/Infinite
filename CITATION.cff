@@ -9,8 +9,8 @@ authors:
     alias: "n1m21n"
 repository-code: "https://github.com/n1m21n/Infinite"
 url: "https://infinitedevices.org/"
-version: 2.3.1
-date-released: 2026-12-12
+version: 2.3.2
+date-released: 2026-12-16
 license: MIT
 keywords:
   - audiovisual
