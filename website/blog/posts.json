@@ -9,6 +9,15 @@
   "url": "https://infinitedevices.org/blog/animate-any-knob-with-lfo-random-and-pattern.html"
  },
  {
+  "slug": "polyphonic-peak-locked-pitch-quantisation-phase-vocoder-dsp",
+  "title": "Polyphonic peak-locked pitch quantisation in a phase vocoder",
+  "description": "How Infinite's Key-Snap node quantises polyphonic audio to a musical scale in real time using peak-locked STFT phase-vocoder regions and stereo-linked phase rotation.",
+  "date": "2026-12-16",
+  "updated": "2026-12-16",
+  "category": "product",
+  "url": "https://infinitedevices.org/blog/polyphonic-peak-locked-pitch-quantisation-phase-vocoder-dsp.html"
+ },
+ {
   "slug": "gpu-pyramidal-lucas-kanade-optical-flow-glsl",
   "title": "GPU pyramidal Lucas-Kanade optical flow in GLSL 150",
   "description": "How Infinite's Optical Flow node computes dense 16-bit motion vectors on the GPU with pyramidal Lucas-Kanade, separable box filters, and regularised 2x2 solves.",
