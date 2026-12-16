@@ -150,6 +150,11 @@ namespace Platform
       // forcing a seek-to-keyframe on nearly every iteration. See
       // RunRecExportTest's video onset count (was 35-54 instead of 5).
       std::atomic<double> deliveredSeconds{ -1.0 };
+      // Bumped (under `mutex`) by every frame VideoFrameAt hands back, from the
+      // queue or the cache. The decode thread uses it to tell that the caller
+      // has picked up a frame from the seek it just made - see the seek state
+      // in VideoThreadMain.
+      std::atomic<uint64_t> deliveryCount{ 0 };
 
       // Reverse-playback cache: every frame the decode thread produces while
       // recovering from a backward seek is kept here (FIFO by pts, capped by
@@ -371,8 +376,12 @@ namespace Platform
             h->bench->nominalFps = av_q2d(stream->avg_frame_rate);
          h->running.store(true);
 
+         const int64_t streamStart = stream->start_time != AV_NOPTS_VALUE ? stream->start_time : 0;
          auto ptsToSeconds = [&](int64_t pts) -> double {
-            return (double)pts * av_q2d(stream->time_base);
+            // Seconds from the start of the stream, not from the container's
+            // zero: MPEG-TS and some MKVs start at e.g. 1.47 s, and callers
+            // (loops, scrubbing) always address the clip from 0.
+            return (double)(pts - streamStart) * av_q2d(stream->time_base);
          };
 
          // Decodes the next frame and fills `out`. Returns false when no
@@ -438,15 +447,41 @@ namespace Platform
             }
          };
 
+         // The seek this thread last made, and whether its caller has caught up
+         // with it yet. Without this a loop wrap froze playback: the caller's
+         // position jumps from the end back to 0, the thread seeks and decodes
+         // frame 0, but `deliveredSeconds` still reads "end of clip" until the
+         // caller's next VideoFrameAt takes that frame. The next pass of this
+         // loop saw the same backward jump, seeked again and cleared `ready`,
+         // and since the caller polls far less often than this thread loops it
+         // almost never found a frame in the queue. The same goes for a
+         // forward jump onto a long-GOP clip: the seek lands on a keyframe more
+         // than a second before the target, which re-read as another jump.
+         bool seekOpen = false;         // a seek was made and the caller has not taken a frame from it yet
+         bool decodingThrough = false;  // the decoder is still on its way from that seek's keyframe to its target
+         double seekedFor = 0.0;        // the caller position that seek answered
+         uint64_t seekMark = 0;         // deliveryCount when the queue was cleared for it
+
          while (!h->stop.load())
          {
             const double target = h->targetSeconds.load();
+            if (seekOpen && h->deliveryCount.load(std::memory_order_relaxed) != seekMark)
+               seekOpen = false;   // the caller took a frame from the new position: deliveredSeconds is true again
+            if (decodingThrough && lastDeliveredSeconds >= target - kVideoEpsilonSeconds)
+               decodingThrough = false;
             // Backward jump is judged against what has actually been
             // DELIVERED to the caller (h->deliveredSeconds), not against how
             // far the decode thread has buffered ahead (lastDeliveredSeconds)
-            // - see the comment on deliveredSeconds's declaration above.
-            const bool jumpedBackward = target < h->deliveredSeconds.load() - kVideoEpsilonSeconds;
-            const bool jumpedForward = target > lastDeliveredSeconds + kVideoForwardSeekSeconds;
+            // - see the comment on deliveredSeconds's declaration above. A
+            // jump this thread has already answered with a seek is not
+            // answered again until the caller moves back past it.
+            bool jumpedBackward = target < h->deliveredSeconds.load() - kVideoEpsilonSeconds;
+            if (jumpedBackward && seekOpen && target >= seekedFor - kVideoEpsilonSeconds)
+               jumpedBackward = false;
+            // While decoding through from a seek's keyframe, the distance the
+            // decoder still has to cover is the keyframe's, not a new jump.
+            const double forwardFrom = decodingThrough ? seekedFor : lastDeliveredSeconds;
+            const bool jumpedForward = target > forwardFrom + kVideoForwardSeekSeconds;
 
             bool coveredByCache = false;
             {
@@ -480,7 +515,7 @@ namespace Platform
                const double seekSeconds = jumpedBackward
                   ? std::max(0.0, target - kReverseLookbackSeconds)
                   : target;
-               const int64_t seekTarget = (int64_t)(seekSeconds / av_q2d(stream->time_base));
+               const int64_t seekTarget = streamStart + (int64_t)(seekSeconds / av_q2d(stream->time_base));
                if (h->bench)
                {
                   h->bench->readerRestarts.fetch_add(1, std::memory_order_relaxed);
@@ -492,6 +527,7 @@ namespace Platform
                h->endOfStream.store(false);
                {
                   std::lock_guard<std::mutex> lock(h->mutex);
+                  seekMark = h->deliveryCount.load(std::memory_order_relaxed);
                   h->ready.clear();
                   // The cache no longer has a contiguous, correctly-ordered
                   // relationship to what's about to be decoded - rebuild it
@@ -501,6 +537,9 @@ namespace Platform
                   h->frameCacheBytes = 0;
                }
                lastDeliveredSeconds = -1.0;
+               seekOpen = true;
+               decodingThrough = true;
+               seekedFor = target;
             }
 
             DecodedVideoFrame slot;
@@ -638,6 +677,7 @@ namespace Platform
             handle->ready.pop_front();
             outPixels.swap(frame.rgba);
             handle->deliveredSeconds = frame.pts;
+            handle->deliveryCount.fetch_add(1, std::memory_order_relaxed);
             // Cache what's being delivered (a copy - `frame.rgba` now holds
             // whatever outPixels previously held, and is about to be reused
             // via recycle) so a subsequent single-frame reverse step can be
@@ -662,6 +702,7 @@ namespace Platform
             if (TryUseCacheLocked(handle, seconds, outPixels, cachedPts))
             {
                handle->deliveredSeconds = cachedPts;
+               handle->deliveryCount.fetch_add(1, std::memory_order_relaxed);
                produced = true;
                if (bench)
                {
