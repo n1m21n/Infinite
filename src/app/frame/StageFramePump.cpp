@@ -561,8 +561,6 @@ void DrawFramePump(FrameCtx& fc)
          const float cy = (rmin.y + rmax.y) * 0.5f;
          const float x30 = rmin.x + (rmax.x - rmin.x) * 0.3f, x45 = rmin.x + (rmax.x - rmin.x) * 0.45f, x70 = rmin.x + (rmax.x - rmin.x) * 0.7f;
          auto btn = [&tio](bool down) { tio.AddMouseButtonEvent(0, down); };
-         // Phase 1 pans with the platform's pan button: left on Mac, middle on a mouse (left there draws a selection box).
-         auto panBtn = [&tio](bool down) { tio.AddMouseButtonEvent(CanvasMouse::kLeftDragPans ? 0 : 2, down); };
          switch (frameId)
          {
             case 60: gTestMouse = ImVec2(x30, cy); break;
@@ -600,6 +598,8 @@ void DrawFramePump(FrameCtx& fc)
          // positions; that splits a synthetic gesture apart, so disable it here.
          tio.ConfigInputTrickleEventQueue = false;
          auto btn = [&tio](bool down) { tio.AddMouseButtonEvent(0, down); };
+         // Phase 1 pans with the platform's pan button: left on Mac, middle on a mouse (left there draws a selection box).
+         auto panBtn = [&tio](bool down) { tio.AddMouseButtonEvent(CanvasMouse::kLeftDragPans ? 0 : 2, down); };
          // Hardcoded absolute pixels (e.g. 1400,800) assumed the requested
          // 1600x1000 window; the actual window can come up smaller than
          // requested (display-clamped), which put the drag start and later
