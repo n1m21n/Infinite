@@ -1,5 +1,14 @@
 [
  {
+  "slug": "layer-and-blend-videos-images-and-text-in-infinite",
+  "title": "Layer and blend videos, images, and text in Infinite",
+  "description": "Learn how to layer videos, images, and text in Infinite using Blend, Layer Stack, Fit, Switcher, and Output nodes with no code required.",
+  "date": "2026-12-17",
+  "updated": "2026-12-17",
+  "category": "creative",
+  "url": "https://infinitedevices.org/blog/layer-and-blend-videos-images-and-text-in-infinite.html"
+ },
+ {
   "slug": "animate-any-knob-with-lfo-random-and-pattern",
   "title": "Animate any knob with LFO, Random, and Pattern in Infinite",
   "description": "Learn how to automate synth filters, effects, and visuals in Infinite using LFO, Random, Pattern, and Smoothing nodes without writing any code.",
