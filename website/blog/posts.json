@@ -1,5 +1,14 @@
 [
  {
+  "slug": "optimal-transport-spectral-morphing-phase-vocoder-dsp",
+  "title": "Optimal transport spectral morphing in a real-time phase vocoder",
+  "description": "How Infinite's Spectrum Slide node morphs audio spectra via 1-D Wasserstein barycenters, 4096-quantile transport, identity phase locking, and stereo linking.",
+  "date": "2026-12-18",
+  "updated": "2026-12-18",
+  "category": "product",
+  "url": "https://infinitedevices.org/blog/optimal-transport-spectral-morphing-phase-vocoder-dsp.html"
+ },
+ {
   "slug": "layer-and-blend-videos-images-and-text-in-infinite",
   "title": "Layer and blend videos, images, and text in Infinite",
   "description": "Learn how to layer videos, images, and text in Infinite using Blend, Layer Stack, Fit, Switcher, and Output nodes with no code required.",
