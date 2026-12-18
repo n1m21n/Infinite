@@ -121,6 +121,13 @@ POST_SPECS: dict[str, dict] = {
         "spec": "Sub / Mid / High split · live sync",
         "visual": "dj_bands",
     },
+    "build-a-live-performance-page-and-trigger-scenes-in-infinite": {
+        "kicker": "CREATIVE · LIVE",
+        "headline": "Trigger live scenes",
+        "hand": None,
+        "spec": "Session · Performance · XY Pad",
+        "visual": "midi_encoders",
+    },
     "delaunay-triangulation-and-voronoi-geometry-in-real-time": {
         "kicker": "CREATIVE · GEOMETRY",
         "headline": "Delaunay & Voronoi",
