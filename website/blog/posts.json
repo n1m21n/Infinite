@@ -1,5 +1,14 @@
 [
  {
+  "slug": "build-a-live-performance-page-and-trigger-scenes-in-infinite",
+  "title": "Build a live performance page and trigger scenes in Infinite",
+  "description": "Learn how to build a custom Performance page with knobs, faders, and XY pads and trigger live scenes in Session view with no code required.",
+  "date": "2026-12-18",
+  "updated": "2026-12-18",
+  "category": "creative",
+  "url": "https://infinitedevices.org/blog/build-a-live-performance-page-and-trigger-scenes-in-infinite.html"
+ },
+ {
   "slug": "optimal-transport-spectral-morphing-phase-vocoder-dsp",
   "title": "Optimal transport spectral morphing in a real-time phase vocoder",
   "description": "How Infinite's Spectrum Slide node morphs audio spectra via 1-D Wasserstein barycenters, 4096-quantile transport, identity phase locking, and stereo linking.",

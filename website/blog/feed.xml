@@ -8,6 +8,38 @@
   <lastBuildDate>Fri, 18 Dec 2026 09:00:00 +0000</lastBuildDate>
   <atom:link href="https://infinitedevices.org/blog/feed.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>Build a live performance page and trigger scenes in Infinite</title>
+    <link>https://infinitedevices.org/blog/build-a-live-performance-page-and-trigger-scenes-in-infinite.html</link>
+    <guid isPermaLink="true">https://infinitedevices.org/blog/build-a-live-performance-page-and-trigger-scenes-in-infinite.html</guid>
+    <pubDate>Fri, 18 Dec 2026 09:00:00 +0000</pubDate>
+    <dc:creator>Naman Soni</dc:creator>
+    <category>creative</category>
+    <description>Learn how to build a custom Performance page with knobs, faders, and XY pads and trigger live scenes in Session view with no code required.</description>
+    <content:encoded><![CDATA[<p><img src="https://infinitedevices.org/assets/blog_build-a-live-performance-page-and-trigger-scenes-in-infinite.png" alt="Diagram showing Session scenes triggering audio and visual nodes alongside a custom Performance page with knobs, faders, and an XY pad in Infinite" /></p>
+<p>Once you have built a patch you love, playing it live is a very different experience from editing it at your desk. Searching across a busy node canvas for one filter cutoff knob or clicking individual clips while a crowd is watching slows everything down.</p>
+<p>In <a href="https://infinitedevices.org/">Infinite</a>, you can keep your node graph tidy in the background and build a clean control surface on top of it. By combining <strong>Session</strong> (<code>Shift + S</code>) for launching scenes and <strong>Performance</strong> (<code>Shift + P</code>) for hands-on controls, you get a stage-ready layout for both sound and visuals without writing a line of code.</p>
+<figure><img src="https://infinitedevices.org/assets/blog_build-a-live-performance-page-and-trigger-scenes-in-infinite.png" alt="Diagram showing Session scenes triggering audio and visual nodes alongside a custom Performance page with knobs, faders, and an XY pad in Infinite" width="1200" height="675" loading="lazy" decoding="async"><figcaption>Diagram showing Session scenes triggering audio and visual nodes alongside a custom Performance page with knobs, faders, and an XY pad in Infinite</figcaption></figure>
+<h2 id="1-start-with-a-patch-and-a-free-starter-preset">1. Start with a patch and a free starter preset</h2>
+<p>You only need a simple synth and visual chain to try this workflow. If you want a ready-made sound to test right away, download the free <a href="https://infinitedevices.org/library/deep-house-rhodes-electric-synth.html">Deep House Rhodes Electric Synth</a> patch from the <a href="https://infinitedevices.org/library.html">Infinite patch library</a>, or wire an <strong>Analog</strong> synth through a <strong>Filter</strong> and <strong>Reverb</strong> into <strong>Audio Out</strong>.</p>
+<p>For visuals, connect a <strong>Shape</strong> or <strong>Shader</strong> node into a <strong>Switcher</strong> and then into <strong>Output</strong>. Keeping both audio and visuals inside one patch means a single scene change or slider move can shift your music and your screen together.</p>
+<h2 id="2-organise-song-sections-in-session-view">2. Organise song sections in Session view</h2>
+<p>Press <code>Shift + S</code> to open <strong>Session</strong>. Think of Session as a grid of musical and visual moments arranged into rows called scenes:</p>
+<ol><li><strong>Build your rows.</strong> Put your intro chords and subtle background visual in Scene 1, your main groove in Scene 2, and a stripped-back breakdown in Scene 3.</li><li><strong>Choose a launch mode.</strong> Set each clip's launch behaviour to <strong>Trigger</strong> when you want one tap to start a loop and keep it running, or <strong>Gate</strong> when you want a clip or visual hit to play only while you hold the pad down.</li><li><strong>Automate transitions with follow actions.</strong> If you want hands-free progression between sections, enable <strong>Then Play Next Scene</strong> so Infinite moves smoothly from one row to the next on the beat.</li></ol>
+<h2 id="3-lay-out-a-custom-performance-page">3. Lay out a custom Performance page</h2>
+<p>Press <code>Shift + P</code> to open <strong>Performance</strong>. Switch into <strong>Edit</strong> mode so you can design a control panel tailored to your set:</p>
+<ul><li><strong>Add knobs and faders</strong> for parameters you reach for constantly, such as filter cutoff, reverb mix, delay feedback, or visual opacity.</li><li><strong>Drop an XY pad</strong> to sweep two parameters at once with one finger or mouse drag, such as pairing filter resonance on the vertical axis with brightness or distortion on the horizontal axis.</li><li><strong>Place step gates</strong> for quick rhythmic mutes, snare fills, or strobe-style visual flashes.</li></ul>
+<p>Every control on the canvas with a parameter dot beside it can be mapped here, including synth knobs, shader controls, and hosted VST3 or AU plugin parameters. You can browse all available modules on the <a href="https://infinitedevices.org/nodes/">nodes reference page</a>.</p>
+<h2 id="4-connect-hardware-with-midi-learn-and-response-curves">4. Connect hardware with MIDI learn and response curves</h2>
+<p>If you have a MIDI controller, right-click any knob, fader, or pad in <strong>Performance</strong> Edit mode and choose <strong>MIDI learn</strong>, then twist a dial or press a pad on your hardware.</p>
+<p>You can also adjust the <strong>response curve</strong> on each control so a small turn gives you fine control around your favourite sweet spot instead of jumping too fast. Once your layout feels natural, switch from <strong>Edit</strong> mode to <strong>Perform</strong> mode so you cannot accidentally drag or delete a control mid-set.</p>
+<h2 id="5-record-your-live-set-straight-to-the-timeline">5. Record your live set straight to the Timeline</h2>
+<p>When you are ready to capture a take, hit record and play through your Session scenes and Performance controls. Infinite records your live clip launches and knob movements directly into the <strong>Timeline</strong> (<code>Shift + T</code>), where you can tighten any transitions or export a finished audio or video file later.</p>
+<h2 id="next-step">Next step</h2>
+<p>Download the free <a href="https://infinitedevices.org/library/deep-house-rhodes-electric-synth.html">Deep House Rhodes Electric Synth</a> patch or open the <strong>Showcase</strong> template in Infinite, press <code>Shift + P</code> to inspect how its Performance page is wired, and build a four-control stage layout for your next set.</p>
+<hr />
+<p><em>Originally published at <a href="https://infinitedevices.org/blog/build-a-live-performance-page-and-trigger-scenes-in-infinite.html">https://infinitedevices.org/blog/build-a-live-performance-page-and-trigger-scenes-in-infinite.html</a>. Infinite is a free, open-source DAW for visuals, music and code: <a href="https://infinitedevices.org">infinitedevices.org</a>.</em></p>]]></content:encoded>
+  </item>
+  <item>
     <title>Optimal transport spectral morphing in a real-time phase vocoder</title>
     <link>https://infinitedevices.org/blog/optimal-transport-spectral-morphing-phase-vocoder-dsp.html</link>
     <guid isPermaLink="true">https://infinitedevices.org/blog/optimal-transport-spectral-morphing-phase-vocoder-dsp.html</guid>
