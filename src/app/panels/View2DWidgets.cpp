@@ -216,30 +216,13 @@ bool DragRow(const char* label, float* v, float speed, const char* fmt, float lo
    const ImGuiID gid = ImGui::GetID(wid.c_str());
    // Hover the box and just type a digit: the number field opens with that first character in it.
    {
-      static ImGuiID sTypeId = 0;
-      static ImWchar sTypeCh = 0;
+      static FieldWell::HoverType sType;
       const ImVec2 mn = ImGui::GetCursorScreenPos(), mx(mn.x + ImGui::CalcItemWidth(), mn.y + ImGui::GetFrameHeight());
-      const bool editing = ImGui::TempInputIsActive(gid);
-      if (editing && sTypeId == gid && sTypeCh != 0)
-      {
-         ImGui::GetIO().AddInputCharacter(sTypeCh);
-         sTypeId = 0;
-         sTypeCh = 0;
-      }
-      else if (!editing && ImGui::GetCurrentContext()->ActiveId == 0 && ImGui::IsMouseHoveringRect(mn, mx) &&
+      if (ImGui::TempInputIsActive(gid))
+         sType.Replay(gid);
+      else if (ImGui::GetCurrentContext()->ActiveId == 0 && ImGui::IsMouseHoveringRect(mn, mx) &&
                ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows))
-      {
-         for (const ImWchar c : ImGui::GetIO().InputQueueCharacters)
-            if ((c >= '0' && c <= '9') || c == '-' || c == '.')
-            {
-               sTypeId = gid;
-               sTypeCh = c;
-               ImGuiContext& g = *ImGui::GetCurrentContext();
-               g.NavNextActivateId = gid;
-               g.NavNextActivateFlags = ImGuiActivateFlags_PreferInput;
-               break;
-            }
-      }
+         sType.Catch(gid);
    }
    ModBegin();
    // AlwaysClamp: a typed number obeys the range too, not only a drag (Shear 99999 stayed in the layer otherwise).

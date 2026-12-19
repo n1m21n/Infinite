@@ -4,6 +4,7 @@
 #include "app/ui/design/TokenColors.h"
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include "app/ui/design/UiAnim.h"
 #include <type_traits>
 #include "imgui_internal.h"
@@ -86,6 +87,60 @@ namespace FieldWell
       ImGui::PopStyleColor(4);
    }
 
+   // Hover + type on a drag/slider well (FieldWell::Slider, View2D number rows): the well opens its own text field
+   // (ImGui's temp input) a frame later, and that field skips keys on the frame it opens. Catch() holds the
+   // number characters typed while it is opening; Replay() feeds them all to it once it is open.
+   struct HoverType
+   {
+      ImGuiID id = 0;
+      int frame = 0;
+      char text[16] = {};
+
+      // Opening takes a frame or two; a catch older than that never opened (the pointer left, say) and is dropped.
+      bool Pending(ImGuiID which) const { return id == which && text[0] != '\0' && ImGui::GetFrameCount() - frame <= 3; }
+
+      void Catch(ImGuiID which)
+      {
+         const bool more = Pending(which); // still opening: keep adding
+         size_t n = more ? strlen(text) : 0;
+         for (const ImWchar c : ImGui::GetIO().InputQueueCharacters)
+         {
+            if (!((c >= '0' && c <= '9') || c == '-' || c == '.'))
+               continue;
+            if (n == 0)
+            {
+               ImGuiContext& g = *ImGui::GetCurrentContext();
+               g.NavNextActivateId = which;
+               g.NavNextActivateFlags = ImGuiActivateFlags_PreferInput;
+            }
+            if (n + 1 < sizeof(text))
+            {
+               text[n++] = (char)c;
+               text[n] = '\0';
+            }
+            id = which;
+            frame = ImGui::GetFrameCount();
+         }
+      }
+
+      // Call once the field is open, before it is drawn: the held characters go to the front of this frame's
+      // typed characters, so the field reads them first, in the order they were typed.
+      void Replay(ImGuiID which)
+      {
+         if (Pending(which))
+         {
+            ImVector<ImWchar>& q = ImGui::GetIO().InputQueueCharacters;
+            for (size_t i = strlen(text); i-- > 0;)
+               q.insert(q.begin(), (ImWchar)text[i]);
+         }
+         if (id == which)
+         {
+            id = 0;
+            text[0] = '\0';
+         }
+      }
+   };
+
    // Slider in the well: accent fill drawn behind the value text; double-click or Ctrl+click types a number.
    // The first click of a double-click would otherwise snap the value to the click position, so it is undone
    // when the second click opens the text field (Esc then leaves the original value).
@@ -105,29 +160,14 @@ namespace FieldWell
          if (ImGui::GetIO().MouseClickedCount[0] == 1) { sId = id; sPrev = *v; }
          else if (sId == id && *v != sPrev) { *v = sPrev; restored = true; }
       }
-      // Hover + start typing a number: opens the field next frame; the first character is replayed into it.
-      static ImGuiID sTypeId = 0;
-      static ImWchar sTypeCh = 0;
-      if (editing && sTypeId == id && sTypeCh != 0)
-      {
-         ImGui::GetIO().AddInputCharacter(sTypeCh);
-         sTypeId = 0;
-         sTypeCh = 0;
-      }
-      else if (!editing && ImGui::GetCurrentContext()->ActiveId == 0 && ImGui::IsMouseHoveringRect(mn, mx) &&
+      // Hover + start typing a number: opens the field next frame; the characters typed before it opened are
+      // replayed into it (all of them, so a quick "120" never loses its "1").
+      static HoverType sType;
+      if (editing)
+         sType.Replay(id);
+      else if (ImGui::GetCurrentContext()->ActiveId == 0 && ImGui::IsMouseHoveringRect(mn, mx) &&
                ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows))
-      {
-         for (const ImWchar c : ImGui::GetIO().InputQueueCharacters)
-            if ((c >= '0' && c <= '9') || c == '-' || c == '.')
-            {
-               sTypeId = id;
-               sTypeCh = c;
-               ImGuiContext& g = *ImGui::GetCurrentContext();
-               g.NavNextActivateId = id;
-               g.NavNextActivateFlags = ImGuiActivateFlags_PreferInput;
-               break;
-            }
-      }
+         sType.Catch(id);
       if (!editing && hi != lo)
          Fill(ImGui::GetWindowDrawList(), mn, mx, mn.x + w * std::clamp((float)(*v - lo) / (float)(hi - lo), 0.0f, 1.0f));
       PushStyle(id ^ 0x9e3779b9u);
@@ -137,7 +177,7 @@ namespace FieldWell
       // a press lands where the fill will end, even in a narrow well (ImGui otherwise maps over well minus grab).
       ImGui::PushStyleVar(ImGuiStyleVar_GrabMinSize, tok::field_well_grab_min);
       // The text field gets a quiet accent edge instead of ImGui's bright blue nav ring.
-      const bool typing = editing || sTypeId == id;
+      const bool typing = editing || sType.Pending(id);
       if (typing)
       {
          ImVec4 ac = app::AccentEmphasisSelected();
@@ -190,6 +230,71 @@ namespace FieldWell
       const bool r = ImGui::InputFloat(label, v, 0.0f, 0.0f, fmt, flags);
       PopStyle();
       return r;
+   }
+
+   // Opening a typed-entry field: the value swaps for a text field that takes focus through UiInteract::FocusHere().
+   // That focus lands a frame or two later, through ImGui's nav activation, which (whatever the flags say) selects
+   // the whole text and ignores keys on the frame it lands. Left alone, hover + "120" opened the field with "1",
+   // selected it, and the "2" replaced it. So selection is driven here instead, the same way for every field:
+   //   TypedOpenCarry(label, buf, size, selectAll)   just before the InputText, while the open is pending
+   //   if (TypedOpenSettle(selectAll)) pending = false;   just after it
+   // `selectAll` is true for a double-click open (typing replaces the whole value) and false for hover + type
+   // (the caret goes after the seeded character and every later keystroke adds to it).
+
+   // The characters typed on the same frame as the one that opened a hover + type field, after it (a quick "12"
+   // can land in one frame when the app is busy): the opener seeds them too, so only the first is not lost.
+   inline std::string TypedSeedTail(int openerIndex)
+   {
+      std::string tail;
+      const ImVector<ImWchar>& q = ImGui::GetIO().InputQueueCharacters;
+      for (int i = openerIndex + 1; i < q.Size; ++i)
+         if (q[i] >= 32 && q[i] <= 126)
+            tail += (char)q[i];
+      return tail;
+   }
+
+   // Keys typed after the open but before the field took them are added to the text here, so none is lost; for a
+   // double-click open they replace the value, as they would once it is selected.
+   inline void TypedOpenCarry(const char* label, char* buf, size_t size, bool& selectAll)
+   {
+      ImGuiContext& g = *GImGui;
+      if (size == 0 || g.ActiveId == ImGui::GetID(label))
+         return; // already active: the field reads its own keys
+      for (const ImWchar c : g.IO.InputQueueCharacters)
+      {
+         if (c < 32 || c > 126)
+            continue; // numbers and formulas: plain printable characters only
+         if (selectAll)
+         {
+            buf[0] = '\0';
+            selectAll = false;
+         }
+         const size_t n = strlen(buf);
+         if (n + 1 < size)
+         {
+            buf[n] = (char)c;
+            buf[n + 1] = '\0';
+         }
+      }
+   }
+
+   // Call right after the InputText. Once the field is active, sets the selection the open asked for and returns
+   // true (the open has settled); before that, returns false and changes nothing.
+   inline bool TypedOpenSettle(bool selectAll)
+   {
+      if (!ImGui::IsItemActive())
+         return false;
+      if (ImGuiInputTextState* st = ImGui::GetInputTextState(ImGui::GetItemID()))
+      {
+         if (selectAll)
+            st->SelectAll();
+         else
+         {
+            st->ReloadUserBufAndMoveToEnd();
+            st->ClearSelection();
+         }
+      }
+      return true;
    }
 
    // Text input in the same well (rename fields).
