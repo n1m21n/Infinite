@@ -5,8 +5,64 @@
   <link>https://infinitedevices.org/blog/</link>
   <description>Notes on building and using Infinite, the free open-source DAW for visuals, music and code.</description>
   <language>en-gb</language>
-  <lastBuildDate>Fri, 18 Dec 2026 09:00:00 +0000</lastBuildDate>
+  <lastBuildDate>Sun, 20 Dec 2026 09:00:00 +0000</lastBuildDate>
   <atom:link href="https://infinitedevices.org/blog/feed.xml" rel="self" type="application/rss+xml"/>
+  <item>
+    <title>Phase distortion synthesis and windowed resonance in Field Synth</title>
+    <link>https://infinitedevices.org/blog/phase-distortion-synthesis-dcw-field-synth.html</link>
+    <guid isPermaLink="true">https://infinitedevices.org/blog/phase-distortion-synthesis-dcw-field-synth.html</guid>
+    <pubDate>Sun, 20 Dec 2026 09:00:00 +0000</pubDate>
+    <dc:creator>Naman Soni</dc:creator>
+    <category>product</category>
+    <description>Build a Casio CZ-style dual-line phase distortion synth in Infinite using Field Synth, envelope-swept DCW warping, windowed resonance, and a free .inf patch.</description>
+    <content:encoded><![CDATA[<p><img src="https://infinitedevices.org/assets/blog_phase-distortion-synthesis-dcw-field-synth.png" alt="Midnight-blue diagram showing a linear phase ramp warped by a DCW curve into a sharp cosine waveform alongside a windowed resonant pulse in Infinite." /></p>
+<p>Phase distortion synthesis was Casio's practical answer to FM synthesis in the mid-1980s. Instead of modulating one oscillator's frequency with another at audio rate, phase distortion takes a standard linear phase ramp and bends it nonlinearly before feeding it into a cosine lookup table. Because a single knob, traditionally called DCW (digitally controlled waveform), smoothly bends the phase from a straight line into a sharp kink, you get the bright harmonic sweep of a resonant low-pass filter without needing a separate filter block.</p>
+<p>In this guide we break down how dual-line phase distortion and windowed resonance work sample by sample inside Infinite's <code>Field Synth</code> node, using the free <a href="https://infinitedevices.org/library/casio-cz-phase-distortion-synth.html">Casio CZ Phase Distortion Synth patch</a> from the <a href="https://infinitedevices.org/library.html">Infinite Library</a>.</p>
+<h2 id="patch-architecture">Patch architecture</h2>
+<p>The patch fits in six nodes and runs natively in Infinite on macOS, Windows, and Linux:</p>
+<ul><li><code>Note Sequencer</code> (<code>notes</code>): 16-step sequence running at <code>rateBeats 0.5</code> across a C minor arpeggio (MIDI notes 48, 51, 55, 58, 60, and 63).</li><li><code>Field Synth</code> (<code>synth</code>): holds the entire dual-line phase distortion engine, envelope generator, windowed resonant oscillator, one-pole smoother, and soft saturator in 17 lines of Field code.</li><li><code>Audio Out</code> (<code>speakers</code>): sends the stereo output directly to your audio interface.</li><li><code>Shape</code> (<code>pic</code>) and <code>Output</code> (<code>out</code>): provide a minimal visual canvas output paired to the patch.</li></ul>
+<p>To test the patch right away, download <a href="https://infinitedevices.org/assets/templates/casio-cz-phase-distortion-synth.inf">casio-cz-phase-distortion-synth.inf</a> and open it via File, Open in Infinite. If you are new to the app, you can download the free standalone build from the <a href="https://infinitedevices.org/">Infinite homepage</a>.</p>
+<h2 id="inside-the-field-synth-kernel">Inside the Field Synth kernel</h2>
+<p><code>Field Synth</code> exposes four modulatable parameters with explicit bounds:</p>
+<pre><code class="language-text">param float dcw = 0.72 [0.05, 1.0];
+param float resonance = 0.58 [0.0, 1.0];
+param float detune = 0.28 [0.0, 1.0];
+param float decay = 0.62 [0.1, 1.0];</code></pre>
+<p>Five <code>state</code> cells persist across samples: two phase accumulators (<code>p1</code> and <code>p2</code>), the envelope value (<code>env</code>), the previous gate state (<code>pg</code>), and a one-pole low-pass register (<code>lp</code>).</p>
+<h3 id="gate-edge-detection-and-exponential-envelope">Gate edge detection and exponential envelope</h3>
+<p>Rather than instantiating a separate ADSR node, the patch derives a single-sample trigger directly from the incoming <code>gate</code> signal:</p>
+<pre><code class="language-text">trig = (gate &gt; 0.5) * (pg &lt;= 0.5);
+pg = gate;
+env = (env + trig * (1.0 - env)) * (1.0 - (0.00012 + (1.0 - decay) * 0.00032) * (1.0 - 0.80 * gate));</code></pre>
+<p>On the rising edge of <code>gate</code>, <code>env</code> jumps to <code>1.0</code>. While <code>gate</code> stays high, the decay multiplier is scaled by <code>0.20</code> (<code>1.0 - 0.80 * gate</code>), giving a slow sustain droop. Once the gate drops, the full decay coefficient pulls <code>env</code> back toward zero at a rate controlled by <code>decay</code>.</p>
+<h3 id="dual-line-phase-accumulators-and-dcw-warping">Dual-line phase accumulators and DCW warping</h3>
+<p>Two oscillators run in parallel, with the second line slightly detuned upward by up to 0.6 percent (<code>detune * 0.006</code>):</p>
+<pre><code class="language-text">p1 = (p1 + freq / sr) % 1.0;
+p2 = (p2 + (freq * (1.0 + detune * 0.006)) / sr) % 1.0;
+
+warp = dcw * env * 2.4;
+s1 = cos(p1 * 6.2831853 + warp * sin(p1 * 6.2831853));
+s2 = cos(p2 * 6.2831853 + warp * 0.8 * sin(p2 * 6.2831853));</code></pre>
+<p>Instead of a piecewise-linear knee (like the original CZ-101 ROM tables), this patch uses a smooth sinusoidal phase warp: adding <code>warp * sin(2 * pi * p)</code> to the linear phase ramp compresses one half of the cosine cycle and stretches the other. When <code>warp</code> is close to zero, the output is a pure cosine wave. As <code>dcw * env</code> rises toward <code>2.4</code>, the waveform leans forward into a bright, saw-like ramp with rich upper harmonics. Giving the detuned line <code>0.8</code> times the warp depth creates subtle harmonic beating as the note decays.</p>
+<h3 id="windowed-resonant-harmonic-inflection">Windowed resonant harmonic inflection</h3>
+<p>Classic CZ patches also emulate resonant filter sweeps without an actual filter by multiplying the phase of a secondary sine wave by a harmonic ratio and multiplying it by a falling window so it decays cleanly to zero at the end of each cycle (preventing a step discontinuity when the phase wraps):</p>
+<pre><code class="language-text">res1 = sin(p1 * 6.2831853 * (1.0 + resonance * 3.2 * env)) * (1.0 - p1);</code></pre>
+<p>Here the harmonic multiplier sweeps from <code>1.0</code> up to <code>4.2</code> times the fundamental as <code>env</code> rises and <code>resonance</code> approaches <code>1.0</code>. The <code>(1.0 - p1)</code> ramp window tapers the burst down to zero just before <code>p1</code> wraps from <code>1.0</code> back to <code>0.0</code>. Because this pulse is locked to <code>p1</code>'s phase, it stays pitched to the note and produces the nasal, brassy bite associated with 1980s digital synthesisers.</p>
+<h3 id="mixing-smoothing-and-soft-saturation">Mixing, smoothing, and soft saturation</h3>
+<p>The final stage blends both phase-distorted lines with the windowed resonance, applies a gentle one-pole low-pass filter to tame extreme digital edges, and shapes peaks with an algebraic soft clipper:</p>
+<pre><code class="language-text">mixSig = (s1 * 0.56 + s2 * 0.46 + res1 * resonance * 0.34) * env * 0.65;
+lp = lp + 0.52 * (mixSig - lp);
+out = clamp(lp / (1.0 + abs(lp * 0.40)), -0.90, 0.90);</code></pre>
+<p>The <code>lp / (1.0 + abs(lp * 0.40))</code> curve gently compresses loud resonant peaks without hard digital clipping, and the final <code>clamp</code> guarantees the output stays within <code>[-0.90, 0.90]</code>.</p>
+<h2 id="honest-limits-and-trade-offs">Honest limits and trade-offs</h2>
+<ul><li><strong>No anti-aliasing on high notes:</strong> Smooth sinusoidal phase warping avoids the sharp corner discontinuities of piecewise-linear CZ tables, so aliasing is mild at low and mid frequencies. At high MIDI notes with <code>dcw</code> near <code>1.0</code> and high <code>resonance</code>, upper harmonics can still fold past Nyquist because this compact <code>Field Synth</code> patch does not use oversampling or PolyBLEP correction.</li><li><strong>Simple smoothing filter:</strong> The one-pole filter (<code>lp + 0.52 * (mixSig - lp)</code>) has a fixed coefficient rather than a sample-rate-independent cutoff frequency. For true analogue-style resonant filtering, pair the oscillator with Infinite's <a href="https://infinitedevices.org/blog/zero-delay-feedback-ladder-ms20-diode-filters-dsp.html">zero-delay feedback filters</a>.</li><li><strong>Monophonic voice state:</strong> This starter patch holds a single set of <code>state</code> variables. For polyphonic chords you can duplicate <code>Field Synth</code> or explore <a href="https://infinitedevices.org/blog/per-sample-dsp-audio-kernels-in-field-language.html">per-sample DSP audio kernels in Field</a>.</li><li><strong>Platform notes:</strong> Infinite is a young, actively developed project. The standalone app is free and open source on macOS, Windows, and Linux; there is no AAX plugin format for Pro Tools.</li></ul>
+<h2 id="try-the-patch-and-tweak-it">Try the patch and tweak it</h2>
+<p>Download the free <a href="https://infinitedevices.org/library/casio-cz-phase-distortion-synth.html">Casio CZ Phase Distortion Synth patch</a> and try these quick edits in Infinite:</p>
+<ol><li>Lower <code>dcw</code> to <code>0.25</code> and raise <code>decay</code> to <code>0.85</code> for a warm, glassy electric-piano pluck.</li><li>Patch an <code>LFO</code> or <code>Audio Analyze</code> modulator into <code>resonance</code> to animate the windowed harmonic sweep across the sequence.</li><li>Add a <code>Delay</code> or <code>Reverb</code> node between <code>synth</code> and <code>speakers</code> for a wide 1980s synthwave tail.</li><li>Wire the <code>synth</code> audio output into <code>Audio Analyze</code> to drive the <code>Shape</code> node's <code>size</code> parameter for a minimal audio-reactive visual.</li></ol>
+<p>If you prefer exploring other classic synthesis topologies, browse our guides on <a href="https://infinitedevices.org/blog/phase-wrapped-wavefolding-and-vactrol-lpg-dsp.html">phase-wrapped wavefolding and vactrol LPGs</a> and <a href="https://infinitedevices.org/blog/every-synthesizer-node-in-infinite-sound-design-guide.html">every synthesiser node in Infinite</a>.</p>
+<hr />
+<p><em>Originally published at <a href="https://infinitedevices.org/blog/phase-distortion-synthesis-dcw-field-synth.html">https://infinitedevices.org/blog/phase-distortion-synthesis-dcw-field-synth.html</a>. Infinite is a free, open-source DAW for visuals, music and code: <a href="https://infinitedevices.org">infinitedevices.org</a>.</em></p>]]></content:encoded>
+  </item>
   <item>
     <title>Build a live performance page and trigger scenes in Infinite</title>
     <link>https://infinitedevices.org/blog/build-a-live-performance-page-and-trigger-scenes-in-infinite.html</link>

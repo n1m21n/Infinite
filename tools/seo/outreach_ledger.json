@@ -1,3 +1,14 @@
 {
-  "contacts": []
+  "contacts": [
+    {
+      "email": "editors@musictech.com",
+      "outlet": "MusicTech",
+      "subject": "Open-source modular audio and visual DAW (Infinite v2.3)",
+      "message_id": "1a294173a5119712",
+      "thread_id": "1a294173a5119712",
+      "sent_at": "2026-12-20T21:05:00+05:30",
+      "nudge_after": "2026-12-27",
+      "status": "sent"
+    }
+  ]
 }

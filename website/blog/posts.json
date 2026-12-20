@@ -1,5 +1,14 @@
 [
  {
+  "slug": "phase-distortion-synthesis-dcw-field-synth",
+  "title": "Phase distortion synthesis and windowed resonance in Field Synth",
+  "description": "Build a Casio CZ-style dual-line phase distortion synth in Infinite using Field Synth, envelope-swept DCW warping, windowed resonance, and a free .inf patch.",
+  "date": "2026-12-20",
+  "updated": "2026-12-20",
+  "category": "product",
+  "url": "https://infinitedevices.org/blog/phase-distortion-synthesis-dcw-field-synth.html"
+ },
+ {
   "slug": "build-a-live-performance-page-and-trigger-scenes-in-infinite",
   "title": "Build a live performance page and trigger scenes in Infinite",
   "description": "Learn how to build a custom Performance page with knobs, faders, and XY pads and trigger live scenes in Session view with no code required.",

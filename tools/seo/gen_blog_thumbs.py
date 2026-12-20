@@ -395,6 +395,13 @@ POST_SPECS: dict[str, dict] = {
         "spec": "3D surface · orbital trajectory",
         "visual": "wave_terrain",
     },
+    "phase-distortion-synthesis-dcw-field-synth": {
+        "kicker": "PRODUCT · AUDIO DSP",
+        "headline": "Phase distortion",
+        "hand": None,
+        "spec": "DCW warp · windowed resonance · .inf",
+        "visual": "phase_distortion",
+    },
 }
 
 
@@ -1226,6 +1233,84 @@ function renderVisual(vis, spec) {
       a === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
     }
     ctx.strokeStyle = C.ember; ctx.lineWidth = 3; ctx.stroke();
+  }
+
+  else if (vis === 'phase_distortion') {
+    graticule(ctx, W, H, 46);
+    // Left stage: DCW phase warp curve (linear ramp -> sinusoidal warped phase)
+    pill(ctx, 24, 34, 246, 316, 20, C.s1);
+    ctx.font = '500 10px "Geist Mono", monospace';
+    ctx.fillStyle = C.ink3;
+    ctx.fillText('DCW PHASE WARP', 42, 62);
+    // Reference grid lines
+    ctx.strokeStyle = 'rgba(167,177,255,0.18)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(46, 290); ctx.lineTo(246, 290); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(46, 90); ctx.lineTo(46, 290); ctx.stroke();
+    // Dashed linear phase ramp
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = 'rgba(163,170,203,0.40)'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(46, 290); ctx.lineTo(246, 90); ctx.stroke();
+    ctx.setLineDash([]);
+    // Warped phase curves (mild + strong DCW)
+    [0.9, 2.0].forEach((warp, idx) => {
+      ctx.beginPath();
+      for (let i = 0; i <= 140; i++) {
+        const p = i / 140;
+        const wp = Math.max(0, Math.min(1, p + (warp / (Math.PI * 2)) * Math.sin(p * Math.PI * 2)));
+        const px = 46 + p * 200;
+        const py = 290 - wp * 200;
+        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = idx === 1 ? C.signal : 'rgba(167,177,255,0.42)';
+      ctx.lineWidth = idx === 1 ? 2.8 : 1.5;
+      ctx.stroke();
+    });
+    // Single Ember focal dot on peak warp knee
+    const ep = 0.25;
+    const ewp = Math.max(0, Math.min(1, ep + (2.0 / (Math.PI * 2)) * Math.sin(ep * Math.PI * 2)));
+    ctx.beginPath(); ctx.arc(46 + ep * 200, 290 - ewp * 200, 6.5, 0, Math.PI * 2);
+    ctx.fillStyle = C.ember; ctx.fill();
+    ctx.font = '500 10px "Geist Mono", monospace';
+    ctx.fillStyle = C.ink2;
+    ctx.fillText('p + warp · sin(2πp)', 42, 330);
+
+    // Right stage: warped cosine output + windowed resonance pulse
+    pill(ctx, 290, 34, 266, 316, 20, C.s1);
+    ctx.font = '500 10px "Geist Mono", monospace';
+    ctx.fillStyle = C.ink3;
+    ctx.fillText('COSINE + WINDOWED RES', 308, 62);
+    const wy1 = 152, wy2 = 256;
+    // Upper trace: phase-distorted cosine
+    ctx.beginPath();
+    for (let i = 0; i <= 220; i++) {
+      const p = i / 220;
+      const yv = Math.cos(p * Math.PI * 2 + 2.2 * Math.sin(p * Math.PI * 2));
+      const px = 312 + i;
+      const py = wy1 - yv * 44;
+      i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = C.moon; ctx.lineWidth = 2.2; ctx.stroke();
+    // Lower trace: windowed resonant burst sin(2πp*(1+3.2))*(1-p)
+    ctx.beginPath();
+    for (let i = 0; i <= 220; i++) {
+      const p = i / 220;
+      const win = 1 - p;
+      const yv = Math.sin(p * Math.PI * 2 * 4.0) * win;
+      const px = 312 + i;
+      const py = wy2 - yv * 40;
+      i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = C.signal; ctx.lineWidth = 2.0; ctx.stroke();
+    // Falling window envelope dashed line
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = 'rgba(238,241,250,0.38)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(312, wy2 - 40); ctx.lineTo(532, wy2); ctx.stroke();
+    ctx.setLineDash([]);
+    // Spec pill
+    pill(ctx, 308, 310, 152, 26, 999, C.s2);
+    ctx.font = '500 10px "Geist Mono", monospace';
+    ctx.fillStyle = C.signal;
+    ctx.fillText('2 LINES · 17 LOC', 324, 327);
   }
 }
 """
