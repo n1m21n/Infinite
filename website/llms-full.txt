@@ -886,6 +886,12 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Night Sky Tide](https://infinitedevices.org/library/night-sky-tide.html): Soft glowing waves drifting under a starry dusk sky, inspired by Creative Studio calm loop references and the yahi-rose-indigo palette. (file: https://infinitedevices.org/assets/library/pixel/night-sky-tide.field)
 - [Swaying Lighthouse Beam](https://infinitedevices.org/library/swaying-lighthouse-beam.html): A warm sweeping light beam cutting across quiet night ink and teal water, inspired by Creative Studio loop references and the khatam-night-ink palette. (file: https://infinitedevices.org/assets/library/pixel/swaying-lighthouse-beam.field)
 - [Drifting Petal Rings](https://infinitedevices.org/library/drifting-petal-rings.html): Soft turning rings of paper petals on warm cream dusk tones, inspired by Creative Studio loop references and the teri-dusk palette. (file: https://infinitedevices.org/assets/library/pixel/drifting-petal-rings.field)
+- [Warm Prism Beam](https://infinitedevices.org/library/warm-prism-beam.html): A bright cream beam splitting into bold cobalt, yellow, and red ribbons, inspired by Creative Studio loop references and the cobalt-yolk palette. (file: https://infinitedevices.org/assets/library/pixel/warm-prism-beam.field)
+- [Spinning Groove Print](https://infinitedevices.org/library/spinning-groove-print.html): Bold spinning record grooves printed in shifted red, blue, and teal ink on warm cream paper, inspired by Creative Studio loop references and the riso-pop palette. (file: https://infinitedevices.org/assets/library/pixel/spinning-groove-print.field)
+- [Pulsing Moon Jelly](https://infinitedevices.org/library/pulsing-moon-jelly.html): A soft glowing moon jelly breathing slowly with trailing pink and sage ribbons in deep violet water, inspired by Creative Studio loop references and the violet-orb palette. (file: https://infinitedevices.org/assets/library/pixel/pulsing-moon-jelly.field)
+- [Circling Koi Pond](https://infinitedevices.org/library/circling-koi-pond.html): Gentle pond ripples spreading around two bright orange koi circling a white blossom in calm teal water, inspired by Creative Studio loop references and the flower-teal palette. (file: https://infinitedevices.org/assets/library/pixel/circling-koi-pond.field)
+- [Turning Sun Rings](https://infinitedevices.org/library/turning-sun-rings.html): Warm turning golden rings orbiting a bright cream sun over magenta and burnt orange waves, inspired by Creative Studio loop references and the psych-heat palette. (file: https://infinitedevices.org/assets/library/pixel/turning-sun-rings.field)
+- [Night Rain Ripples](https://infinitedevices.org/library/night-rain-ripples.html): Bright lime, pink, and sky-blue rain circles blooming across quiet dark water to the beat, inspired by Creative Studio loop references and the neon-hit palette. (file: https://infinitedevices.org/assets/library/pixel/night-rain-ripples.field)
 
 ## Library: Sketch
 
@@ -2087,7 +2093,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 
 ## Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 227 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 233 live audio-reactive WebGL visuals, each with a copy-paste iframe
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Pearl Glow Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
 - [Hyperspace Tunnel](https://infinitedevices.org/embeds/hyperspace-tunnel.html): Radial stars and light streaks. The warp speeds up on the beat.
@@ -2315,3 +2321,9 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Night Sky Tide](https://infinitedevices.org/embeds/night-sky-tide.html): Soft glowing waves drifting under a starry dusk sky, inspired by Creative Studio calm loop references and the yahi-rose-indigo palette.
 - [Swaying Lighthouse Beam](https://infinitedevices.org/embeds/swaying-lighthouse-beam.html): A warm sweeping light beam cutting across quiet night ink and teal water, inspired by Creative Studio loop references and the khatam-night-ink palette.
 - [Drifting Petal Rings](https://infinitedevices.org/embeds/drifting-petal-rings.html): Soft turning rings of paper petals on warm cream dusk tones, inspired by Creative Studio loop references and the teri-dusk palette.
+- [Warm Prism Beam](https://infinitedevices.org/embeds/warm-prism-beam.html): A bright cream beam splitting into bold cobalt, yellow, and red ribbons, inspired by Creative Studio loop references and the cobalt-yolk palette.
+- [Spinning Groove Print](https://infinitedevices.org/embeds/spinning-groove-print.html): Bold spinning record grooves printed in shifted red, blue, and teal ink on warm cream paper, inspired by Creative Studio loop references and the riso-pop palette.
+- [Pulsing Moon Jelly](https://infinitedevices.org/embeds/pulsing-moon-jelly.html): A soft glowing moon jelly breathing slowly with trailing pink and sage ribbons in deep violet water, inspired by Creative Studio loop references and the violet-orb palette.
+- [Circling Koi Pond](https://infinitedevices.org/embeds/circling-koi-pond.html): Gentle pond ripples spreading around two bright orange koi circling a white blossom in calm teal water, inspired by Creative Studio loop references and the flower-teal palette.
+- [Turning Sun Rings](https://infinitedevices.org/embeds/turning-sun-rings.html): Warm turning golden rings orbiting a bright cream sun over magenta and burnt orange waves, inspired by Creative Studio loop references and the psych-heat palette.
+- [Night Rain Ripples](https://infinitedevices.org/embeds/night-rain-ripples.html): Bright lime, pink, and sky-blue rain circles blooming across quiet dark water to the beat, inspired by Creative Studio loop references and the neon-hit palette.

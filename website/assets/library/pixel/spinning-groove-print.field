@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Spinning Groove Print",
+    "author": "Infinite",
+    "description": "Bold spinning record grooves printed in shifted red, blue, and teal ink on warm cream paper, inspired by Creative Studio loop references and the riso-pop palette.",
+    "domain": "pixel",
+    "palette": "riso-pop",
+    "reference_loop": "taste-cracked-vinyl-disc-spins-a-hypnoti"
+  },
+  "device": {
+    "code": "# Spinning Groove Print (Field Pixel)\n# Palette: Creative Studio \"riso-pop\"\n# Reference mood: spinning vinyl disc with two-ink offset print\nparam float spin = 0.9 [0.1, 2.0];\nparam float offset = 0.022 [0.0, 0.06];\nparam float grooves = 78.0 [30.0, 120.0];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\npaper = vec3(0.965, 0.918, 0.824);\nred = vec3(0.949, 0.224, 0.231);\nblue = vec3(0.153, 0.200, 0.820);\nteal = vec3(0.118, 0.800, 0.725);\nyellow = vec3(0.945, 0.871, 0.129);\nink = vec3(0.114, 0.071, 0.086);\n\npr = p - vec2(cos(t * 0.6), sin(t * 0.6)) * offset;\npb = p + vec2(cos(t * 0.6), sin(t * 0.6)) * offset;\nrb = length(pb);\nrr = length(pr);\nangb = atan2(pb.y, pb.x) + t * spin;\nangr = atan2(pr.y, pr.x) + t * spin;\n\ngb = smoothstep(0.58, 0.92, 0.5 + 0.5 * sin((rb + 0.008 * sin(angb * 5.0)) * grooves)) * smoothstep(0.41, 0.40, rb) * smoothstep(0.11, 0.12, rb);\ngr = smoothstep(0.58, 0.92, 0.5 + 0.5 * sin((rr + 0.008 * sin(angr * 5.0 + 1.2)) * grooves)) * smoothstep(0.41, 0.40, rr) * smoothstep(0.11, 0.12, rr);\n\ncol = mix(paper, blue, gb * 0.82);\ncol = mix(col, red, gr * 0.78);\nr0 = length(p);\ncol = mix(col, teal, smoothstep(0.135, 0.128, r0));\ncol = mix(col, ink, smoothstep(0.028, 0.022, r0));\n",
+    "params": {
+      "spin": 0.9,
+      "offset": 0.022,
+      "grooves": 78.0
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Pulsing Moon Jelly",
+    "author": "Infinite",
+    "description": "A soft glowing moon jelly breathing slowly with trailing pink and sage ribbons in deep violet water, inspired by Creative Studio loop references and the violet-orb palette.",
+    "domain": "pixel",
+    "palette": "violet-orb",
+    "reference_loop": "taste-moon-jelly-pulsing-in-the-dark"
+  },
+  "device": {
+    "code": "# Pulsing Moon Jelly (Field Pixel)\n# Palette: Creative Studio \"violet-orb\"\n# Reference mood: moon jelly breathing slowly in deep dark water\nparam float pulseRate = 2.0 [0.4, 4.0];\nparam float glow = 1.0 [0.4, 1.8];\nparam float sway = 0.038 [0.01, 0.09];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nbg = vec3(0.035, 0.016, 0.063);\nviolet = vec3(0.212, 0.114, 0.416);\npink = vec3(0.820, 0.357, 0.541);\nsage = vec3(0.631, 0.729, 0.427);\nwhite = vec3(0.976, 0.973, 0.961);\n\ncol = mix(violet * 0.85, bg, smoothstep(0.05, 0.95, length(p)));\nbob = 0.06 + 0.03 * sin(t * 1.1);\npulse = 1.0 + 0.1 * sin(t * pulseRate);\nb = vec2(p.x / (0.21 * pulse), (p.y - bob) / (0.17 / pulse));\nbr = length(b);\nbell = smoothstep(1.02, 0.72, br) * smoothstep(-0.38, -0.02, b.y);\nrim = exp(-abs(br - 0.86) * 7.0) * smoothstep(-0.4, 0.1, b.y);\ncol = mix(col, mix(pink, violet, 0.35), clamp(bell * 0.82, 0.0, 1.0));\ncol = clamp(col + white * rim * 0.55 * glow + sage * exp(-length(p) * 3.0) * 0.08, 0.0, 1.0);\n",
+    "params": {
+      "pulseRate": 2.0,
+      "glow": 1.0,
+      "sway": 0.038
+    }
+  }
+}

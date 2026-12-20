@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Night Rain Ripples",
+    "author": "Infinite",
+    "description": "Bright lime, pink, and sky-blue rain circles blooming across quiet dark water to the beat, inspired by Creative Studio loop references and the neon-hit palette.",
+    "domain": "pixel",
+    "palette": "neon-hit",
+    "reference_loop": "taste-rain-rings-between-the-lily-pads"
+  },
+  "device": {
+    "code": "# Night Rain Ripples (Field Pixel)\n# Palette: Creative Studio \"neon-hit\"\n# Reference mood: expanding rain rings meeting on dark pond water\nparam float pace = 0.38 [0.1, 1.0];\nparam float ringWidth = 85.0 [35.0, 140.0];\nparam float brightness = 0.95 [0.4, 1.6];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nink = vec3(0.078, 0.059, 0.086);\nlime = vec3(0.722, 1.000, 0.235);\npink = vec3(1.000, 0.561, 0.847);\nsky = vec3(0.220, 0.910, 1.000);\n\npt1 = fract(t * pace);\npt2 = fract(t * pace + 0.33);\npt3 = fract(t * pace + 0.61);\n\nr1 = exp(-abs(length(p - vec2(-0.34, 0.12)) - pt1 * 0.38) * ringWidth) * (1.0 - pt1);\nr2 = exp(-abs(length(p - vec2(0.28, -0.10)) - pt2 * 0.38) * ringWidth) * (1.0 - pt2);\nr3 = exp(-abs(length(p - vec2(0.02, 0.16)) - pt3 * 0.38) * ringWidth) * (1.0 - pt3);\n\ncol = clamp(ink + (lime * r1 + pink * r2 + sky * r3) * brightness, 0.0, 1.0);\n",
+    "params": {
+      "pace": 0.38,
+      "ringWidth": 85.0,
+      "brightness": 0.95
+    }
+  }
+}

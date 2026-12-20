@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Turning Sun Rings",
+    "author": "Infinite",
+    "description": "Warm turning golden rings orbiting a bright cream sun over magenta and burnt orange waves, inspired by Creative Studio loop references and the psych-heat palette.",
+    "domain": "pixel",
+    "palette": "psych-heat",
+    "reference_loop": "taste-celestial-astrolabe-rings-orbit-a-"
+  },
+  "device": {
+    "code": "# Turning Sun Rings (Field Pixel)\n# Palette: Creative Studio \"psych-heat\"\n# Reference mood: turning golden rings orbiting a warm sun\nparam float spin = 0.6 [0.1, 1.8];\nparam float glow = 0.75 [0.3, 1.5];\nparam float wave = 6.5 [2.0, 14.0];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nespresso = vec3(0.149, 0.094, 0.067);\nmagenta = vec3(0.965, 0.114, 0.467);\norange = vec3(0.949, 0.404, 0.137);\ngold = vec3(0.890, 0.839, 0.463);\ncream = vec3(0.965, 0.918, 0.824);\n\nr = length(p);\nang = atan2(p.y, p.x);\nbgWave = 0.5 + 0.5 * sin(p.x * wave + sin(p.y * 5.0 + t * 0.9) * 1.4 - t * 0.8);\ncol = mix(espresso, magenta * 0.55 + espresso * 0.45, bgWave * 0.72);\ncol = clamp(col + orange * exp(-r * 3.8) * glow, 0.0, 1.0);\nring1 = smoothstep(0.014, 0.004, abs(r - 0.26));\nring2 = smoothstep(0.011, 0.003, abs(r - 0.37));\ncol = mix(col, gold, ring1 * 0.9);\ncol = mix(col, cream, smoothstep(0.105, 0.09, r) + ring2 * 0.35);\n",
+    "params": {
+      "spin": 0.6,
+      "glow": 0.75,
+      "wave": 6.5
+    }
+  }
+}

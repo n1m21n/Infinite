@@ -1135,6 +1135,36 @@
       "slug": "drifting-petal-rings",
       "title": "Drifting Petal Rings",
       "description": "Soft turning rings of paper petals on warm cream dusk tones, inspired by Creative Studio loop references and the teri-dusk palette."
+    },
+    {
+      "slug": "warm-prism-beam",
+      "title": "Warm Prism Beam",
+      "description": "A bright cream beam splitting into bold cobalt, yellow, and red ribbons, inspired by Creative Studio loop references and the cobalt-yolk palette."
+    },
+    {
+      "slug": "spinning-groove-print",
+      "title": "Spinning Groove Print",
+      "description": "Bold spinning record grooves printed in shifted red, blue, and teal ink on warm cream paper, inspired by Creative Studio loop references and the riso-pop palette."
+    },
+    {
+      "slug": "pulsing-moon-jelly",
+      "title": "Pulsing Moon Jelly",
+      "description": "A soft glowing moon jelly breathing slowly with trailing pink and sage ribbons in deep violet water, inspired by Creative Studio loop references and the violet-orb palette."
+    },
+    {
+      "slug": "circling-koi-pond",
+      "title": "Circling Koi Pond",
+      "description": "Gentle pond ripples spreading around two bright orange koi circling a white blossom in calm teal water, inspired by Creative Studio loop references and the flower-teal palette."
+    },
+    {
+      "slug": "turning-sun-rings",
+      "title": "Turning Sun Rings",
+      "description": "Warm turning golden rings orbiting a bright cream sun over magenta and burnt orange waves, inspired by Creative Studio loop references and the psych-heat palette."
+    },
+    {
+      "slug": "night-rain-ripples",
+      "title": "Night Rain Ripples",
+      "description": "Bright lime, pink, and sky-blue rain circles blooming across quiet dark water to the beat, inspired by Creative Studio loop references and the neon-hit palette."
     }
   ]
 }

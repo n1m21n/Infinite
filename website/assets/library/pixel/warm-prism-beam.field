@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Warm Prism Beam",
+    "author": "Infinite",
+    "description": "A bright cream beam splitting into bold cobalt, yellow, and red ribbons, inspired by Creative Studio loop references and the cobalt-yolk palette.",
+    "domain": "pixel",
+    "palette": "cobalt-yolk",
+    "reference_loop": "taste-floating-prism-splits-one-beam-int"
+  },
+  "device": {
+    "code": "# Warm Prism Beam (Field Pixel)\n# Palette: Creative Studio \"cobalt-yolk\"\n# Reference mood: crisp light beam splitting into warm colour bands\nparam float spread = 0.22 [0.08, 0.45];\nparam float glow = 1.0 [0.4, 1.8];\nparam float drift = 0.9 [0.1, 2.0];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nq = vec2(p.x + 0.14, p.y + 0.02);\ncobalt = vec3(0.263, 0.204, 0.871);\nyolk = vec3(0.973, 0.863, 0.380);\nred = vec3(0.949, 0.224, 0.231);\ncream = vec3(0.965, 0.918, 0.824);\nink = vec3(0.078, 0.059, 0.082);\n\nbeamIn = exp(-abs(q.y + q.x * 0.12) * 32.0) * smoothstep(0.02, -0.05, q.x);\ncol = mix(ink, cream, clamp(beamIn * glow, 0.0, 1.0));\n\ndx = max(q.x, 0.0);\ngate = smoothstep(-0.02, 0.04, q.x);\nc1 = -spread * 1.15 * dx * 2.1 + 0.025 * sin(dx * 9.0 - t * drift * 2.2);\nc2 = 0.02 * sin(t * drift * 1.3) * dx * 2.1 + 0.025 * sin(dx * 9.0 - t * drift * 2.2 + 1.8);\nc3 = spread * 1.1 * dx * 2.1 + 0.025 * sin(dx * 9.0 - t * drift * 2.2 + 3.6);\nbw = 0.045 * (0.6 + dx * 1.45);\ncol = clamp(col + cobalt * exp(-pow((q.y - c1) / max(bw, 0.01), 2.0)) * gate * 0.92, 0.0, 1.0);\ncol = clamp(col + yolk * exp(-pow((q.y - c2) / max(bw * 1.15, 0.01), 2.0)) * gate * 0.92, 0.0, 1.0);\ncol = clamp(col + red * exp(-pow((q.y - c3) / max(bw, 0.01), 2.0)) * gate * 0.92, 0.0, 1.0);\n",
+    "params": {
+      "spread": 0.22,
+      "glow": 1.0,
+      "drift": 0.9
+    }
+  }
+}

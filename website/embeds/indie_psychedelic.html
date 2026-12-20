@@ -90,19 +90,18 @@
         float alpha = 1.0;
 
         // Palette: Creative Studio "psych-heat" (#261811, #F61D77, #F26723, #E3D676, #F6EAD2)
-        vec2 q = p * (2.6 + audio_bass * 0.35);
-        float w1 = sin(q.y * 2.2 + t * 0.9 + sin(q.x * 1.8 - t * 0.6) * 1.1);
-        float w2 = cos(q.x * 2.5 - t * 0.7 + sin(q.y * 2.1 + w1) * 1.2);
-        float band = 0.5 + 0.5 * sin((w1 + w2) * 2.4 + length(q) * (1.8 + audio_mid * 0.8) - t * 1.2);
-        vec3 dark = vec3(0.149, 0.094, 0.067);
-        vec3 pink = vec3(0.965, 0.114, 0.467);
-        vec3 orange = vec3(0.949, 0.404, 0.137);
-        vec3 butter = vec3(0.890, 0.839, 0.463);
-        vec3 cream = vec3(0.965, 0.918, 0.824);
-        col = mix(dark, pink, smoothstep(0.05, 0.42, band));
-        col = mix(col, orange, smoothstep(0.38, 0.72, band));
-        col = mix(col, butter, smoothstep(0.68, 0.92, band));
-        col = mix(col, cream, smoothstep(0.9, 1.0, band) * (0.45 + 0.4 * audio_high));
+        vec3 cEspresso = vec3(0.149, 0.094, 0.067);
+        vec3 cMagenta = vec3(0.965, 0.114, 0.467);
+        vec3 cOrange = vec3(0.949, 0.404, 0.137);
+        vec3 cGold = vec3(0.890, 0.839, 0.463);
+        vec3 cCream = vec3(0.965, 0.918, 0.824);
+        float melt = sin(p.y * (10.0 + audio_bass * 3.0) + t * 1.4) * (0.16 + 0.06 * audio_mid);
+        float swirl = sin(p.x * 8.0 + melt * 6.0 + sin(p.y * 5.0 - t * 0.9));
+        float wave = 0.5 + 0.5 * sin(swirl * 2.4 + length(p) * 7.0 - t * 1.1);
+        col = mix(cEspresso, cMagenta, smoothstep(0.08, 0.55, wave));
+        col = mix(col, cOrange, smoothstep(0.45, 0.82, wave));
+        col = mix(col, cGold, smoothstep(0.75, 0.96, wave) * (0.7 + 0.3 * audio_high));
+        col = clamp(col + cCream * pow(wave, 6.0) * 0.45, 0.0, 1.0);
 
         gl_FragColor = vec4(col, alpha);
       }
@@ -167,11 +166,9 @@
 
     function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(1, Math.round((canvas.clientWidth || window.innerWidth) * dpr));
-      const h = Math.max(1, Math.round((canvas.clientHeight || window.innerHeight) * dpr));
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
+      if (canvas.width !== window.innerWidth * dpr || canvas.height !== window.innerHeight * dpr) {
+        canvas.width = window.innerWidth * dpr;
+        canvas.height = window.innerHeight * dpr;
         gl.viewport(0, 0, canvas.width, canvas.height);
       }
     }

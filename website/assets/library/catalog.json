@@ -1,7 +1,7 @@
 {
  "name": "Infinite Library",
  "url": "https://infinitedevices.org/library.html",
- "count": 1520,
+ "count": 1526,
  "items": [
   {
    "id": "first-sound",
@@ -19762,6 +19762,84 @@
    "preview": "https://infinitedevices.org/assets/library/previews/drifting-petal-rings.jpg",
    "sample": "",
    "page": "https://infinitedevices.org/library/drifting-petal-rings.html"
+  },
+  {
+   "id": "warm-prism-beam",
+   "name": "Warm Prism Beam",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "A bright cream beam splitting into bold cobalt, yellow, and red ribbons, inspired by Creative Studio loop references and the cobalt-yolk palette.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/warm-prism-beam.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/warm-prism-beam.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/warm-prism-beam.html"
+  },
+  {
+   "id": "spinning-groove-print",
+   "name": "Spinning Groove Print",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Bold spinning record grooves printed in shifted red, blue, and teal ink on warm cream paper, inspired by Creative Studio loop references and the riso-pop palette.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/spinning-groove-print.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/spinning-groove-print.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/spinning-groove-print.html"
+  },
+  {
+   "id": "pulsing-moon-jelly",
+   "name": "Pulsing Moon Jelly",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "A soft glowing moon jelly breathing slowly with trailing pink and sage ribbons in deep violet water, inspired by Creative Studio loop references and the violet-orb palette.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/pulsing-moon-jelly.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/pulsing-moon-jelly.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/pulsing-moon-jelly.html"
+  },
+  {
+   "id": "circling-koi-pond",
+   "name": "Circling Koi Pond",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Gentle pond ripples spreading around two bright orange koi circling a white blossom in calm teal water, inspired by Creative Studio loop references and the flower-teal palette.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/circling-koi-pond.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/circling-koi-pond.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/circling-koi-pond.html"
+  },
+  {
+   "id": "turning-sun-rings",
+   "name": "Turning Sun Rings",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Warm turning golden rings orbiting a bright cream sun over magenta and burnt orange waves, inspired by Creative Studio loop references and the psych-heat palette.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/turning-sun-rings.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/turning-sun-rings.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/turning-sun-rings.html"
+  },
+  {
+   "id": "night-rain-ripples",
+   "name": "Night Rain Ripples",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Bright lime, pink, and sky-blue rain circles blooming across quiet dark water to the beat, inspired by Creative Studio loop references and the neon-hit palette.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/night-rain-ripples.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/night-rain-ripples.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/night-rain-ripples.html"
   }
  ]
 }

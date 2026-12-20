@@ -21319,7 +21319,133 @@
       "file": "assets/library/pixel/drifting-petal-rings.field",
       "preview": "assets/library/previews/drifting-petal-rings.jpg",
       "bytes": 1554
+    },
+    {
+      "id": "warm-prism-beam",
+      "name": "Warm Prism Beam",
+      "kind": "Generator",
+      "tags": [
+        "prism",
+        "light",
+        "beam",
+        "bold",
+        "music",
+        "pixel"
+      ],
+      "description": "A bright cream beam splitting into bold cobalt, yellow, and red ribbons, inspired by Creative Studio loop references and the cobalt-yolk palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/warm-prism-beam.field",
+      "preview": "assets/library/previews/warm-prism-beam.jpg",
+      "bytes": 1806
+    },
+    {
+      "id": "spinning-groove-print",
+      "name": "Spinning Groove Print",
+      "kind": "Generator",
+      "tags": [
+        "vinyl",
+        "print",
+        "dots",
+        "groovy",
+        "retro",
+        "pixel"
+      ],
+      "description": "Bold spinning record grooves printed in shifted red, blue, and teal ink on warm cream paper, inspired by Creative Studio loop references and the riso-pop palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/spinning-groove-print.field",
+      "preview": "assets/library/previews/spinning-groove-print.jpg",
+      "bytes": 1780
+    },
+    {
+      "id": "pulsing-moon-jelly",
+      "name": "Pulsing Moon Jelly",
+      "kind": "Generator",
+      "tags": [
+        "ambient",
+        "calm",
+        "glow",
+        "sea",
+        "night",
+        "pixel"
+      ],
+      "description": "A soft glowing moon jelly breathing slowly with trailing pink and sage ribbons in deep violet water, inspired by Creative Studio loop references and the violet-orb palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/pulsing-moon-jelly.field",
+      "preview": "assets/library/previews/pulsing-moon-jelly.jpg",
+      "bytes": 1554
+    },
+    {
+      "id": "circling-koi-pond",
+      "name": "Circling Koi Pond",
+      "kind": "Generator",
+      "tags": [
+        "ambient",
+        "water",
+        "ripples",
+        "calm",
+        "nature",
+        "pixel"
+      ],
+      "description": "Gentle pond ripples spreading around two bright orange koi circling a white blossom in calm teal water, inspired by Creative Studio loop references and the flower-teal palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/circling-koi-pond.field",
+      "preview": "assets/library/previews/circling-koi-pond.jpg",
+      "bytes": 1461
+    },
+    {
+      "id": "turning-sun-rings",
+      "name": "Turning Sun Rings",
+      "kind": "Generator",
+      "tags": [
+        "warm",
+        "sun",
+        "rings",
+        "psychedelic",
+        "glow",
+        "pixel"
+      ],
+      "description": "Warm turning golden rings orbiting a bright cream sun over magenta and burnt orange waves, inspired by Creative Studio loop references and the psych-heat palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/turning-sun-rings.field",
+      "preview": "assets/library/previews/turning-sun-rings.jpg",
+      "bytes": 1472
+    },
+    {
+      "id": "night-rain-ripples",
+      "name": "Night Rain Ripples",
+      "kind": "Generator",
+      "tags": [
+        "rain",
+        "ripples",
+        "neon",
+        "beat",
+        "night",
+        "pixel"
+      ],
+      "description": "Bright lime, pink, and sky-blue rain circles blooming across quiet dark water to the beat, inspired by Creative Studio loop references and the neon-hit palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/night-rain-ripples.field",
+      "preview": "assets/library/previews/night-rain-ripples.jpg",
+      "bytes": 1426
     }
   ],
-  "count": 1014
+  "count": 1020
 }

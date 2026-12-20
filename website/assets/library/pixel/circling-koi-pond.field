@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Circling Koi Pond",
+    "author": "Infinite",
+    "description": "Gentle pond ripples spreading around two bright orange koi circling a white blossom in calm teal water, inspired by Creative Studio loop references and the flower-teal palette.",
+    "domain": "pixel",
+    "palette": "flower-teal",
+    "reference_loop": "taste-two-koi-circling-a-fallen-blossom"
+  },
+  "device": {
+    "code": "# Circling Koi Pond (Field Pixel)\n# Palette: Creative Studio \"flower-teal\"\n# Reference mood: two koi circling a white blossom in calm water\nparam float speed = 0.68 [0.1, 1.8];\nparam float ripples = 34.0 [12.0, 60.0];\nparam float orbit = 0.25 [0.14, 0.38];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nteal = vec3(0.204, 0.478, 0.514);\norange = vec3(0.918, 0.357, 0.204);\naqua = vec3(0.196, 0.686, 0.761);\nwhite = vec3(1.0, 1.0, 1.0);\ndark = vec3(0.012, 0.012, 0.012);\n\nr = length(p);\ncol = mix(teal, dark * 0.5 + teal * 0.45, smoothstep(0.05, 0.85, r));\nrip = smoothstep(0.62, 0.96, 0.5 + 0.5 * sin(r * ripples - t * 2.4)) * exp(-r * 1.45);\ncol = mix(col, aqua, rip * 0.48);\n\nang = atan2(p.y, p.x) - t * 0.25;\npetals = 0.072 + 0.026 * cos(ang * 6.0);\ncol = mix(col, white, smoothstep(petals + 0.008, petals - 0.005, r) * 0.96);\ncol = mix(col, orange, smoothstep(0.026, 0.015, r));\n",
+    "params": {
+      "speed": 0.68,
+      "ripples": 34.0,
+      "orbit": 0.25
+    }
+  }
+}
