@@ -591,7 +591,7 @@ namespace app
          StateRing::Draw(ImGui::GetWindowDrawList(), ImGui::GetItemRectMin(), ImGui::GetItemRectMax(), StateRing::Kind::Learn, isLight, tok::radius_control);
       changed = KbParamHook(nodeIndex, paramIndex, value, minV, maxV, step, fmt, ImGui::GetItemRectMin(),
                           ImVec2(std::min(ImGui::GetItemRectMax().x, ImGui::GetItemRectMin().x + (width - box - tok::space_1)), ImGui::GetItemRectMax().y),
-                          false) || changed;
+                          false, label) || changed;
       ImGui::PopID();
       return changed;
    }
@@ -1559,7 +1559,7 @@ namespace app
             else
                StateRing::Draw(ImGui::GetWindowDrawList(), kmin, kmax, StateRing::Kind::Learn, IsThemeLight(), tok::radius_control);
          }
-         changed = KbParamHook(nodeIndex, paramIndex, value, minV, maxV, step, fmt, kmin, kmax, kbCircle) || changed;
+         changed = KbParamHook(nodeIndex, paramIndex, value, minV, maxV, step, fmt, kmin, kmax, kbCircle, label) || changed;
       }
       ImGui::PopID();
       return changed;

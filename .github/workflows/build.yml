@@ -152,6 +152,10 @@ jobs:
         run: |
           g++ -std=c++17 -Wall -Werror -I src tests/platform/canvas_mouse_test.cpp -o "$RUNNER_TEMP/cm_test"
           "$RUNNER_TEMP/cm_test"
+      - name: Knob help text (tests/platform)
+        run: |
+          g++ -std=c++17 -Wall -Werror -I src tests/platform/param_help_test.cpp src/app/ui/ParamHelp.cpp -o "$RUNNER_TEMP/ph_test"
+          "$RUNNER_TEMP/ph_test"
 
   macos:
     name: macOS (arm64)

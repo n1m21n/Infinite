@@ -676,7 +676,7 @@ namespace app
       // Canvas & View
       { I18N_KEY("Canvas & View"), I18N_KEY("Pan Canvas"), "Drag Canvas", I18N_KEY("Pan graph view") },
       { I18N_KEY("Canvas & View"), I18N_KEY("Zoom"), "Scroll Wheel", I18N_KEY("Zoom in and out") },
-      { I18N_KEY("Canvas & View"), I18N_KEY("Zoom (keys)"), "= / Shift+= / - / Keypad + / Keypad -", I18N_KEY("With the pointer over the canvas, + or = zooms in and - zooms out, about the pointer. Not while a hovered Keyboard node uses - and = for its octave") },
+      { I18N_KEY("Canvas & View"), I18N_KEY("Zoom (keys)"), "= / Shift+= / - / Keypad + / Keypad -", I18N_KEY("With the pointer over the canvas, + or = zooms in and - zooms out, about the pointer. Not while the pointer is on a Keyboard module, which uses - and = for its octave") },
       { I18N_KEY("Canvas & View"), I18N_KEY("Zoom (drag)"), "Ctrl + Middle Drag", I18N_KEY("Drag up or right to zoom in, down or left to zoom out, about where the drag began. For a mouse with no wheel, or a pen whose button sends the middle click") },
       { I18N_KEY("Canvas & View"), I18N_KEY("Rubber-band Select"), "Shift + Drag", I18N_KEY("Select multiple nodes in box") },
       { I18N_KEY("Canvas & View"), I18N_KEY("Toggle Params"), "Shift+H", I18N_KEY("Show / hide parameter knobs & sliders") },

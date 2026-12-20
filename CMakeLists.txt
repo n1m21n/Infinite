@@ -652,6 +652,7 @@ set(COMMON_SOURCES
     src/app/ui/BrowserUi.cpp
     src/app/ui/ModWidgets.cpp
     src/app/ui/ParamWidgets.cpp
+    src/app/ui/ParamHelp.cpp
     src/app/ui/Theme.cpp
     src/app/ui/design/UiAnim.cpp
     src/app/ui/design/UiType.cpp

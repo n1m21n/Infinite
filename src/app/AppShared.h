@@ -2038,7 +2038,7 @@ void BeginTypedEditFromCurrent(const std::pair<int, int>& editKey, int nodeIndex
 void HandleParamTypeHotkeys(const std::pair<int, int>& editKey, float* value);
 
 bool KbParamHook(int nodeIndex, int paramIndex, float* value, float minV, float maxV, float step,
-                    const char* fmt, ImVec2 rmin, ImVec2 rmax, bool circle);
+                    const char* fmt, ImVec2 rmin, ImVec2 rmax, bool circle, const char* label = nullptr);
 
 extern std::map<int, std::string> gAudioReadout;
 

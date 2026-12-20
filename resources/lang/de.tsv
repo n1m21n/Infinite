@@ -4632,3 +4632,215 @@ Replace the existing file?	Die vorhandene Datei ersetzen?
 That folder doesn't exist.	Diesen Ordner gibt es nicht.
 This folder can't be opened.	Dieser Ordner lässt sich nicht öffnen.
 Pick a colour from the screen. Esc cancels	Eine Farbe vom Bildschirm aufnehmen. Esc bricht ab
+How loud this module plays.	Wie laut dieses Modul spielt.
+Moves the sound to the left or right.	Verschiebt den Klang nach links oder rechts.
+How much of the effect you hear: 0 is the dry sound, 1 is only the effect.	Wie viel Effekt zu hören ist: 0 ist der trockene Klang, 1 nur der Effekt.
+Output level of this module.	Ausgangspegel dieses Moduls.
+Changes the random pattern. The same seed always gives the same result.	Ändert das Zufallsmuster. Derselbe Seed ergibt immer dasselbe Ergebnis.
+How many copies of the sound play together. More copies sound thicker and wider.	Wie viele Kopien des Klangs zusammen spielen. Mehr Kopien klingen dicker und breiter.
+Pulls the copies slightly out of tune with each other for a thicker sound. Does nothing with one copy.	Verstimmt die Kopien leicht gegeneinander für einen dickeren Klang. Bei einer Kopie ohne Wirkung.
+Fine tuning in cents (100 cents is one semitone).	Feinstimmung in Cent (100 Cent sind ein Halbton).
+Moves the pitch up or down in semitones.	Verschiebt die Tonhöhe in Halbtönen nach oben oder unten.
+The pitch it plays when no note cable is connected, in Hz.	Die Tonhöhe ohne angeschlossenes Notenkabel, in Hz.
+How long each note takes to slide to its pitch from the last note. 0 jumps straight there.	Wie lange jede Note von der vorigen zu ihrer Tonhöhe gleitet. 0 springt sofort.
+How far pitch bend moves the pitch, in semitones.	Wie weit Pitch Bend die Tonhöhe verschiebt, in Halbtönen.
+Filter cutoff. Lower values remove more of the high end, so the sound gets darker.	Filter-Cutoff. Niedrigere Werte nehmen mehr Höhen weg, der Klang wird dunkler.
+Resonance boosts the sound right at the filter cutoff, for a sharper, ringing tone.	Resonanz hebt den Klang genau am Filter-Cutoff an, für einen schärferen, klingelnden Ton.
+Pushes the sound into soft distortion for more grit.	Treibt den Klang in eine weiche Verzerrung für mehr Biss.
+Where in its wave each note starts.	An welcher Stelle der Welle jede Note beginnt.
+How strongly the FM input bends this sound's pitch.	Wie stark der FM-Eingang die Tonhöhe dieses Klangs verbiegt.
+How fast the sound rises when a note starts.	Wie schnell der Klang ansteigt, wenn eine Note beginnt.
+How long the sound takes to fall away after it starts.	Wie lange der Klang nach dem Anschlag braucht, um abzuklingen.
+The level the sound holds while the note is held down.	Der Pegel, den der Klang hält, solange die Note gedrückt ist.
+How long the sound fades after you let go of the note.	Wie lange der Klang nach dem Loslassen der Note ausklingt.
+How strongly the envelope moves what it controls.	Wie stark die Hüllkurve das bewegt, was sie steuert.
+Where playback starts in the sample.	Wo die Wiedergabe im Sample beginnt.
+Where playback ends in the sample.	Wo die Wiedergabe im Sample endet.
+Hard sync restarts the wave early, adding bright, tearing overtones. 1 is off.	Hard Sync startet die Welle früher neu und fügt helle, reißende Obertöne hinzu. 1 ist aus.
+Moves through the frames of the wavetable to change the tone.	Fährt durch die Frames der Wavetable und ändert so den Klang.
+How strongly the chosen warp mode bends the waveform.	Wie stark der gewählte Warp-Modus die Wellenform verbiegt.
+Pitch ratio of the second wave used by the sync and cross-modulation warp modes.	Tonhöhenverhältnis der zweiten Welle für die Warp-Modi Sync und Kreuzmodulation.
+Spreads the unison copies across left and right.	Verteilt die Unisono-Kopien auf links und rechts.
+Starts each unison copy at a random point in its wave, for a looser sound.	Startet jede Unisono-Kopie an einer zufälligen Stelle ihrer Welle, für einen lockereren Klang.
+Crossfades between engine A and engine B.	Blendet zwischen Engine A und Engine B über.
+Level of oscillator 1.	Pegel von Oszillator 1.
+Level of oscillator 2.	Pegel von Oszillator 2.
+Pulse width of oscillator 1: turns a square wave from hollow to thin and nasal.	Pulsbreite von Oszillator 1: macht eine Rechteckwelle von hohl zu dünn und näselnd.
+How many copies of oscillator 1 stack together. More copies sound thicker.	Wie viele Kopien von Oszillator 1 übereinanderliegen. Mehr Kopien klingen dicker.
+Balance between oscillator 1 and oscillator 2.	Balance zwischen Oszillator 1 und Oszillator 2.
+Level of the sub oscillator, one octave below.	Pegel des Suboszillators, eine Oktave tiefer.
+Adds white noise to the sound.	Fügt dem Klang weißes Rauschen hinzu.
+How much the filter follows the note: higher notes open it more.	Wie stark das Filter der Note folgt: höhere Noten öffnen es weiter.
+Splits the stacked copies between left and right for a wider sound.	Verteilt die gestapelten Kopien auf links und rechts für einen breiteren Klang.
+How strongly oscillator 2 bends the pitch of oscillator 1 (FM).	Wie stark Oszillator 2 die Tonhöhe von Oszillator 1 verbiegt (FM).
+How hard the metal is struck.	Wie hart das Metall angeschlagen wird.
+How long the metal keeps ringing.	Wie lange das Metall nachklingt.
+Low sounds more like a string, high more like a bell.	Niedrig klingt eher wie eine Saite, hoch eher wie eine Glocke.
+Stereo width of the sound.	Stereobreite des Klangs.
+How hard the pick or hammer is: soft and dull up to hard and bright.	Wie hart Plektrum oder Hammer sind: von weich und dumpf bis hart und hell.
+Where along the string it is played. Changes which overtones ring.	Wo auf der Saite gespielt wird. Ändert, welche Obertöne klingen.
+How bright the string stays as it rings.	Wie hell die Saite beim Ausklingen bleibt.
+How long a held note keeps ringing.	Wie lange eine gehaltene Note nachklingt.
+Stretches the upper overtones sharp, like a piano or a metal string.	Zieht die oberen Obertöne nach oben, wie bei einem Klavier oder einer Metallsaite.
+Blends from the bare string into the resonance of its body.	Blendet von der bloßen Saite in die Resonanz ihres Korpus über.
+How hard the bow presses on the string.	Wie stark der Bogen auf die Saite drückt.
+How hard you blow: soft and dark up to loud and bright.	Wie stark geblasen wird: von leise und dunkel bis laut und hell.
+How bright the instrument sounds.	Wie hell das Instrument klingt.
+How much air you hear in the breath.	Wie viel Luft im Atem zu hören ist.
+A gentle wobble in the breath.	Ein sanftes Schwanken im Atem.
+How fast the breath comes in.	Wie schnell der Atem einsetzt.
+How fast the breath fades out.	Wie schnell der Atem ausklingt.
+How hard the hammer felt is: soft and round up to hard and bright.	Wie hart der Hammerfilz ist: von weich und rund bis hart und hell.
+How long a held note sings.	Wie lange eine gehaltene Note klingt.
+On the electric pianos, a wobble in volume or stereo position.	Bei den E-Pianos ein Schwanken in Lautstärke oder Stereoposition.
+This operator's pitch as a multiple of the note's pitch.	Die Tonhöhe dieses Operators als Vielfaches der Notenhöhe.
+This operator's frequency in Hz while fixed is on.	Die Frequenz dieses Operators in Hz, solange fixed an ist.
+For a carrier, how loud it is. For a modulator, how much it changes the sound it feeds.	Bei einem Träger seine Lautstärke. Bei einem Modulator, wie stark er den gespeisten Klang verändert.
+Lets operator 4 modulate itself, from a brighter sine to a buzz.	Lässt Operator 4 sich selbst modulieren, von einem helleren Sinus bis zum Brummen.
+Moves the vocal character up or down without changing the pitch.	Verschiebt den Stimmcharakter nach oben oder unten, ohne die Tonhöhe zu ändern.
+Thins the sound from the top. Fewer partials sound simpler.	Dünnt den Klang von oben aus. Weniger Teiltöne klingen einfacher.
+Crossfades, partial by partial, into the second sample.	Blendet Teilton für Teilton in das zweite Sample über.
+How fast it moves through the sample, without changing the pitch.	Wie schnell es durch das Sample läuft, ohne die Tonhöhe zu ändern.
+Level of the noisy part that is left over after the analysis.	Pegel des rauschhaften Rests, der nach der Analyse übrig bleibt.
+How far the next roll jumps from the last one.	Wie weit der nächste Wurf vom letzten springt.
+Balance between the pitched part and the noisy part.	Balance zwischen tonalem und rauschhaftem Anteil.
+Level of the steady hiss in the noisy part.	Pegel des gleichmäßigen Rauschens im rauschhaften Anteil.
+Level of the attack clicks in the noisy part.	Pegel der Anschlagsklicks im rauschhaften Anteil.
+Spreads the overtones further apart or closer together.	Zieht die Obertöne auseinander oder näher zusammen.
+Warps the timing of the attacks and decays.	Verzieht das Timing von Anschlägen und Ausklang.
+0 keeps the grains in their original order. 1 sorts them fully.	0 lässt die Grains in ihrer ursprünglichen Reihenfolge. 1 sortiert sie vollständig.
+Playback speed. The pitch moves with it, and below 0 plays backwards.	Wiedergabegeschwindigkeit. Die Tonhöhe ändert sich mit, unter 0 läuft es rückwärts.
+Playback speed. The pitch moves with it.	Wiedergabegeschwindigkeit. Die Tonhöhe ändert sich mit.
+Where in the sample each note starts, inside the start and end range.	Wo im Sample jede Note beginnt, innerhalb des Bereichs von Start bis Ende.
+How long the sound takes to fade in.	Wie lange der Klang zum Einblenden braucht.
+How long the sound takes to fade out.	Wie lange der Klang zum Ausblenden braucht.
+How easily a new slice is found. Higher finds more slices.	Wie leicht ein neuer Slice erkannt wird. Höher findet mehr Slices.
+How many slices to keep.	Wie viele Slices behalten werden.
+Where in the sample the grains are taken from.	Aus welcher Stelle des Samples die Grains genommen werden.
+Moves the grain position through the sample by itself. Below 0 goes backwards.	Bewegt die Grain-Position selbstständig durch das Sample. Unter 0 rückwärts.
+Length of each grain.	Länge jedes Grains.
+How many grains play each second.	Wie viele Grains pro Sekunde spielen.
+Random jitter in where each grain starts.	Zufälliges Streuen der Startstelle jedes Grains.
+Random variation in each grain's length.	Zufällige Schwankung der Länge jedes Grains.
+Random variation in each grain's pitch.	Zufällige Schwankung der Tonhöhe jedes Grains.
+Chance that a grain plays backwards.	Wahrscheinlichkeit, dass ein Grain rückwärts spielt.
+Scatters the grains between left and right.	Verteilt die Grains zwischen links und rechts.
+Stereo width of the grain cloud.	Stereobreite der Grain-Wolke.
+Blends from the live input (0) to the grains (1).	Blendet vom Live-Eingang (0) zu den Grains (1).
+How many times longer the sound becomes.	Wie viel Mal länger der Klang wird.
+1 gives a smooth texture. Lower values keep more of the original attacks.	1 ergibt eine glatte Textur. Niedrigere Werte behalten mehr von den Originalanschlägen.
+Shifts every frequency by the same amount in Hz, which sounds metallic.	Verschiebt jede Frequenz um denselben Betrag in Hz, das klingt metallisch.
+Below 0 softens the start of each hit, above 0 makes it punchier.	Unter 0 wird der Anfang jedes Schlags weicher, über 0 knackiger.
+Delays every second step for a shuffled groove.	Verzögert jeden zweiten Schritt für einen geshuffelten Groove.
+How many steps loop.	Wie viele Schritte sich wiederholen.
+Feeds this value straight into the equation, so turning it reshapes the wave.	Speist diesen Wert direkt in die Gleichung, also formt Drehen die Welle um.
+Moves the center of the path across the image, which changes the tone.	Verschiebt die Mitte der Bahn über das Bild und ändert so den Klang.
+Size of the path across the image, which changes the tone.	Größe der Bahn über das Bild, das ändert den Klang.
+Turns the path across the image.	Dreht die Bahn über dem Bild.
+Frequency of the bottom row of the image.	Frequenz der untersten Bildzeile.
+Frequency of the top row of the image.	Frequenz der obersten Bildzeile.
+Parts of the image darker than this stay silent.	Bildteile, die dunkler sind, bleiben stumm.
+Pushes bright and dark parts of the image further apart.	Verstärkt den Unterschied zwischen hellen und dunklen Bildteilen.
+Moves the read position across the image by hand.	Bewegt die Leseposition von Hand über das Bild.
+Shifts every note up or down in semitones.	Verschiebt jede Note in Halbtönen nach oben oder unten.
+Changes how hard every note is played.	Ändert, wie stark jede Note gespielt wird.
+How hard the notes you play here are played.	Wie stark die hier gespielten Noten gespielt werden.
+Moves the keyboard up or down by octaves.	Verschiebt die Tastatur um Oktaven nach oben oder unten.
+How much of each step the note sounds for.	Wie viel von jedem Schritt die Note klingt.
+How many octaves the pattern climbs through.	Über wie viele Oktaven das Muster läuft.
+Chance that each note gets through.	Wahrscheinlichkeit, dass jede Note durchkommt.
+Lowest note that gets through.	Tiefste Note, die durchkommt.
+Highest note that gets through.	Höchste Note, die durchkommt.
+Lowest note it can play.	Tiefste Note, die es spielen kann.
+Highest note it can play.	Höchste Note, die es spielen kann.
+Largest step in semitones from one note to the next.	Größter Schritt in Halbtönen von einer Note zur nächsten.
+Spaces out the notes of a chord so they start one after another.	Verteilt die Noten eines Akkords, sodass sie nacheinander beginnen.
+Random timing change for each note, for a human feel.	Zufällige Timing-Änderung pro Note, für ein menschliches Gefühl.
+Random change in how hard each note is played, for a human feel.	Zufällige Änderung der Anschlagstärke pro Note, für ein menschliches Gefühl.
+Chance that a chord gets an extra note an octave up.	Wahrscheinlichkeit, dass ein Akkord eine zusätzliche Note eine Oktave höher bekommt.
+How many notes stack into each chord.	Wie viele Noten jeder Akkord hat.
+How many chords play before the progression loops.	Wie viele Akkorde spielen, bevor die Folge von vorn beginnt.
+How much quieter each repeat gets.	Wie viel leiser jede Wiederholung wird.
+How many times each note repeats.	Wie oft jede Note wiederholt wird.
+How long the effect keeps ringing after the sound stops.	Wie lange der Effekt nachklingt, nachdem der Klang aufhört.
+Sends the output back into the effect for a stronger result.	Schickt den Ausgang zurück in den Effekt für ein stärkeres Ergebnis.
+How strong the movement is.	Wie stark die Bewegung ist.
+Difference between left and right, for a wider sound.	Unterschied zwischen links und rechts, für einen breiteren Klang.
+Stereo width of the effect.	Stereobreite des Effekts.
+How big the space sounds.	Wie groß der Raum klingt.
+How fast the high end fades in the tail. Higher sounds darker.	Wie schnell die Höhen im Nachhall verschwinden. Höher klingt dunkler.
+A short gap before the reverb starts.	Eine kurze Pause, bevor der Hall einsetzt.
+Time between the repeats.	Zeit zwischen den Wiederholungen.
+How many repeats you hear. Past 100 it builds up on purpose.	Wie viele Wiederholungen zu hören sind. Über 100 schaukelt es sich absichtlich auf.
+Tilts the sound darker (left) or brighter (right).	Kippt den Klang dunkler (links) oder heller (rechts).
+Slow pitch drift, like old tape.	Langsames Tonhöhenschwanken, wie altes Band.
+Fast pitch wobble, like old tape.	Schnelles Tonhöhenflattern, wie altes Band.
+Each repeat gets rounder and a little quieter, like hot tape.	Jede Wiederholung wird runder und etwas leiser, wie heißes Band.
+Smears the repeats into a wash without changing their timing.	Verwischt die Wiederholungen zu einer Fläche, ohne ihr Timing zu ändern.
+Turns the repeats down while you play, so they don't cover the dry sound.	Senkt die Wiederholungen, während du spielst, damit sie den trockenen Klang nicht verdecken.
+Level where the sound starts being turned down.	Pegel, ab dem der Klang leiser gemacht wird.
+How strongly sound above the threshold is turned down.	Wie stark Klang über dem Threshold leiser gemacht wird.
+How fast it reacts to loud sounds.	Wie schnell es auf laute Klänge reagiert.
+How fast it lets go after the sound gets quieter.	Wie schnell es loslässt, wenn der Klang leiser wird.
+Gain added after compression to bring the level back up.	Verstärkung nach der Kompression, um den Pegel wieder anzuheben.
+Level going into the limiter.	Pegel, der in den Limiter geht.
+Level coming out of the limiter.	Pegel, der aus dem Limiter kommt.
+How hard the sound is pushed into distortion.	Wie stark der Klang in die Verzerrung getrieben wird.
+Makes the distortion lopsided, which adds warmer overtones.	Macht die Verzerrung schief, das fügt wärmere Obertöne hinzu.
+0 is warm and soft, 1 is harder and edgier.	0 ist warm und weich, 1 härter und kantiger.
+Loop gain in feedback routing. It colours the sound and never howls.	Schleifenverstärkung im Feedback-Routing. Färbt den Klang und heult nie.
+Cutoff frequency of the filter.	Cutoff-Frequenz des Filters.
+How sharp the filter is. Higher rings more around its frequency.	Wie scharf das Filter ist. Höher klingelt stärker um seine Frequenz.
+Boost or cut for the shelf and peak types.	Anhebung oder Absenkung für die Typen Shelf und Peak.
+Sweeps the cutoff up and down on its own, in octaves.	Bewegt den Cutoff selbstständig auf und ab, in Oktaven.
+0 is mono, 1 leaves it as it is, 2 is extra wide.	0 ist mono, 1 lässt es, wie es ist, 2 ist extra breit.
+Below this frequency the sound is made mono, which keeps the bass solid.	Unterhalb dieser Frequenz wird der Klang mono, das hält den Bass fest.
+Shifts the pitch in semitones.	Verschiebt die Tonhöhe in Halbtönen.
+Length of the pieces it shifts. Longer is smoother, shorter is tighter.	Länge der verschobenen Stücke. Länger ist weicher, kürzer ist straffer.
+Base delay time of the effect.	Grundverzögerung des Effekts.
+Where the sweep is centred.	Wo der Sweep zentriert ist.
+Lowers the sample rate for a gritty, aliased sound.	Senkt die Abtastrate für einen körnigen Klang mit Aliasing.
+Fewer bits sound noisier and harsher.	Weniger Bits klingen rauschiger und härter.
+Boosts or softens the start of each hit.	Verstärkt oder dämpft den Anfang jedes Schlags.
+Boosts or softens the tail of each hit.	Verstärkt oder dämpft das Ende jedes Schlags.
+Length of the slice that repeats.	Länge des wiederholten Stücks.
+How many times it repeats.	Wie oft es wiederholt wird.
+Frequency of the wave the sound is multiplied by. Gives bell-like tones.	Frequenz der Welle, mit der der Klang multipliziert wird. Ergibt glockenartige Töne.
+How far the volume dips.	Wie tief die Lautstärke absinkt.
+Offset between left and right. 180 moves the sound from side to side.	Versatz zwischen links und rechts. 180 bewegt den Klang von Seite zu Seite.
+Picks which shaping curve in the table is used.	Wählt, welche Formkurve der Tabelle verwendet wird.
+How hard the sound is pushed into the curve.	Wie stark der Klang in die Kurve getrieben wird.
+Left and right read different curves.	Links und rechts lesen unterschiedliche Kurven.
+Softens the curve for a darker sound.	Glättet die Kurve für einen dunkleren Klang.
+Moves the resonators away from their even spacing.	Verschiebt die Resonatoren aus ihrem gleichmäßigen Abstand.
+Makes the higher resonators die away faster.	Lässt die höheren Resonatoren schneller verklingen.
+Quieter cycles fade back to the dry sound.	Leisere Zyklen blenden zum trockenen Klang zurück.
+Length of the edges. Only for the square and triangle shapes.	Länge der Kanten. Nur für die Formen Rechteck und Dreieck.
+How long each frequency is smeared out, in ms.	Wie lange jede Frequenz verschmiert wird, in ms.
+Blurs one end of the spectrum longer than the other.	Verschmiert ein Ende des Spektrums länger als das andere.
+Scrambles the phases for a softer, washier sound.	Verwirbelt die Phasen für einen weicheren, verwascheneren Klang.
+How strongly pitches are pulled to the scale.	Wie stark Tonhöhen zur Skala gezogen werden.
+How smoothly pitches slide to their new note.	Wie weich Tonhöhen zu ihrer neuen Note gleiten.
+Shifts the whole spectrum up or down.	Verschiebt das ganze Spektrum nach oben oder unten.
+How far away the sound seems.	Wie weit entfernt der Klang wirkt.
+Turns the sound up or down.	Macht den Klang lauter oder leiser.
+Level of the incoming sound.	Pegel des eingehenden Klangs.
+Crossfades from input A to input B.	Blendet von Eingang A zu Eingang B über.
+Lowest value the output reaches.	Niedrigster Wert, den der Ausgang erreicht.
+Highest value the output reaches.	Höchster Wert, den der Ausgang erreicht.
+How fast it runs, in cycles per second.	Wie schnell es läuft, in Zyklen pro Sekunde.
+Shifts where in its cycle the wave is.	Verschiebt, wo im Zyklus die Welle steht.
+Smooths the jumps between one value and the next.	Glättet die Sprünge von einem Wert zum nächsten.
+Value used while nothing is plugged into this input.	Wert, der gilt, solange an diesem Eingang nichts steckt.
+Input value that maps to out low.	Eingangswert, der auf out low abgebildet wird.
+Input value that maps to out high.	Eingangswert, der auf out high abgebildet wird.
+Output value when the input is at in low.	Ausgangswert, wenn der Eingang bei in low ist.
+Output value when the input is at in high.	Ausgangswert, wenn der Eingang bei in high ist.
+Multiplies the result.	Multipliziert das Ergebnis.
+Adds to the result.	Wird zum Ergebnis addiert.
+How long the output takes to slide to a new value, in ms.	Wie lange der Ausgang zu einem neuen Wert gleitet, in ms.
+Zoom (keys)	Zoom (Tasten)
+With the pointer over the canvas, + or = zooms in and - zooms out, about the pointer. Not while the pointer is on a Keyboard module, which uses - and = for its octave	Mit dem Zeiger über dem Canvas zoomt + oder = hinein und - heraus, um den Zeiger herum. Nicht, solange der Zeiger auf einem Keyboard-Modul ist, das - und = für seine Oktave nutzt
+Zoom (drag)	Zoom (Ziehen)
+Drag up or right to zoom in, down or left to zoom out, about where the drag began. For a mouse with no wheel, or a pen whose button sends the middle click	Nach oben oder rechts ziehen zoomt hinein, nach unten oder links heraus, um die Stelle, an der das Ziehen begann. Für eine Maus ohne Rad oder einen Stift, dessen Taste den Mittelklick sendet
+Zoom in or out; the bare keys zoom at the pointer, and so do {mod} or Alt with the wheel, or Ctrl + middle drag (up or right zooms in)	Hinein- oder herauszoomen; die Tasten allein zoomen am Zeiger, ebenso {mod} oder Alt mit dem Rad oder Strg + Mittelziehen (nach oben oder rechts zoomt hinein)

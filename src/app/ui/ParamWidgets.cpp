@@ -12,6 +12,7 @@
 #include "app/ui/design/components/StateRing.h"
 #include "app/ui/design/UiScope.h"
 #include "app/AppShared.h"
+#include "app/ui/ParamHelp.h"
 #include "imgui_internal.h"
 
 #include <cmath>
@@ -180,7 +181,7 @@ namespace app
    // and lets digits start typed entry as if it were hovered. Returns true
    // when the value changed so the caller reports it like a mouse edit.
    bool KbParamHook(int nodeIndex, int paramIndex, float* value, float minV, float maxV, float step,
-                    const char* fmt, ImVec2 rmin, ImVec2 rmax, bool circle)
+                    const char* fmt, ImVec2 rmin, ImVec2 rmax, bool circle, const char* label)
    {
       bool seen = false;
       for (const KbParamEntry& e : gKbParams)
@@ -192,7 +193,18 @@ namespace app
          char lo[48], hi[48];
          snprintf(lo, sizeof(lo), fmt, minV);
          snprintf(hi, sizeof(hi), fmt, maxV);
-         HelpTip(T("Range %s to %s\nDouble-click, or hover and type, to enter a value"), lo, hi);
+         // What the knob does, in plain words (ParamHelp's table), above its range. One tip, drawn
+         // where the range tip always was, so it never lands on top of another item.
+         const GraphNode* owner = label != nullptr ? FindNodeByIndex(nodeIndex) : nullptr;
+         const char* help = owner != nullptr ? ParamHelp::Find(owner->typeName, label) : nullptr;
+         if (help != nullptr)
+         {
+            char range[256];
+            snprintf(range, sizeof(range), T("Range %s to %s\nDouble-click, or hover and type, to enter a value"), lo, hi);
+            HelpTip("%s\n%s", T(help), range);
+         }
+         else
+            HelpTip(T("Range %s to %s\nDouble-click, or hover and type, to enter a value"), lo, hi);
       }
       if (nodeIndex != gKbFocusNode || paramIndex != gKbFocusParam)
          return false;

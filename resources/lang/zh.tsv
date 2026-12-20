@@ -4633,3 +4633,215 @@ Replace the existing file?	替换现有文件？
 That folder doesn't exist.	该文件夹不存在。
 This folder can't be opened.	无法打开此文件夹。
 Pick a colour from the screen. Esc cancels	从屏幕上拾取颜色。按 Esc 取消
+How loud this module plays.	这个模块的音量。
+Moves the sound to the left or right.	把声音移到左边或右边。
+How much of the effect you hear: 0 is the dry sound, 1 is only the effect.	能听到多少效果：0 是原声，1 只有效果。
+Output level of this module.	这个模块的输出电平。
+Changes the random pattern. The same seed always gives the same result.	改变随机图案。相同的 seed 总是得到相同的结果。
+How many copies of the sound play together. More copies sound thicker and wider.	同时播放多少份声音副本。副本越多，声音越厚越宽。
+Pulls the copies slightly out of tune with each other for a thicker sound. Does nothing with one copy.	让各个副本彼此略微走音，声音更厚。只有一份副本时不起作用。
+Fine tuning in cents (100 cents is one semitone).	以音分为单位的微调（100 音分等于一个半音）。
+Moves the pitch up or down in semitones.	以半音为单位升高或降低音高。
+The pitch it plays when no note cable is connected, in Hz.	没有连接音符连线时演奏的音高，单位 Hz。
+How long each note takes to slide to its pitch from the last note. 0 jumps straight there.	每个音从上一个音滑到自己的音高要多久。0 表示直接跳过去。
+How far pitch bend moves the pitch, in semitones.	弯音能把音高移动多少，单位为半音。
+Filter cutoff. Lower values remove more of the high end, so the sound gets darker.	滤波器截止频率。数值越低，去掉的高频越多，声音越暗。
+Resonance boosts the sound right at the filter cutoff, for a sharper, ringing tone.	共振会提升滤波器截止频率附近的声音，音色更尖锐、带鸣响。
+Pushes the sound into soft distortion for more grit.	把声音推入柔和的失真，更有颗粒感。
+Where in its wave each note starts.	每个音从波形的哪个位置开始。
+How strongly the FM input bends this sound's pitch.	FM 输入对这个声音音高的影响强度。
+How fast the sound rises when a note starts.	音符开始时声音升起的快慢。
+How long the sound takes to fall away after it starts.	声音开始后衰减下去需要多久。
+The level the sound holds while the note is held down.	按住音符时声音保持的电平。
+How long the sound fades after you let go of the note.	松开音符后声音淡出要多久。
+How strongly the envelope moves what it controls.	包络对所控制对象的影响强度。
+Where playback starts in the sample.	在采样中从哪里开始播放。
+Where playback ends in the sample.	在采样中播放到哪里结束。
+Hard sync restarts the wave early, adding bright, tearing overtones. 1 is off.	硬同步让波形提前重新开始，加入明亮、撕裂感的泛音。1 为关闭。
+Moves through the frames of the wavetable to change the tone.	在波表的各帧之间移动，改变音色。
+How strongly the chosen warp mode bends the waveform.	所选扭曲模式对波形的改变程度。
+Pitch ratio of the second wave used by the sync and cross-modulation warp modes.	同步和交叉调制扭曲模式所用第二个波形的音高比。
+Spreads the unison copies across left and right.	把齐奏副本分散到左右两边。
+Starts each unison copy at a random point in its wave, for a looser sound.	让每个齐奏副本从波形的随机位置开始，声音更松散。
+Crossfades between engine A and engine B.	在引擎 A 和引擎 B 之间交叉淡变。
+Level of oscillator 1.	振荡器 1 的电平。
+Level of oscillator 2.	振荡器 2 的电平。
+Pulse width of oscillator 1: turns a square wave from hollow to thin and nasal.	振荡器 1 的脉宽：让方波从空洞变得细薄、尖锐。
+How many copies of oscillator 1 stack together. More copies sound thicker.	振荡器 1 叠加多少份副本。副本越多声音越厚。
+Balance between oscillator 1 and oscillator 2.	振荡器 1 和振荡器 2 之间的平衡。
+Level of the sub oscillator, one octave below.	低一个八度的副振荡器的电平。
+Adds white noise to the sound.	给声音加入白噪声。
+How much the filter follows the note: higher notes open it more.	滤波器跟随音高的程度：音越高，滤波器开得越大。
+Splits the stacked copies between left and right for a wider sound.	把叠加的副本分到左右两边，声音更宽。
+How strongly oscillator 2 bends the pitch of oscillator 1 (FM).	振荡器 2 对振荡器 1 音高的调制强度（FM）。
+How hard the metal is struck.	敲击金属的力度。
+How long the metal keeps ringing.	金属鸣响持续多久。
+Low sounds more like a string, high more like a bell.	低值更像琴弦，高值更像钟。
+Stereo width of the sound.	声音的立体声宽度。
+How hard the pick or hammer is: soft and dull up to hard and bright.	拨片或琴槌的软硬：从柔和发闷到坚硬明亮。
+Where along the string it is played. Changes which overtones ring.	在琴弦的哪个位置演奏，会改变哪些泛音发声。
+How bright the string stays as it rings.	琴弦鸣响时保持多明亮。
+How long a held note keeps ringing.	按住的音持续鸣响多久。
+Stretches the upper overtones sharp, like a piano or a metal string.	把高次泛音拉高，像钢琴或金属弦一样。
+Blends from the bare string into the resonance of its body.	从单纯的琴弦声过渡到琴身的共鸣。
+How hard the bow presses on the string.	琴弓压在弦上的力度。
+How hard you blow: soft and dark up to loud and bright.	吹气的力度：从轻柔暗淡到响亮明亮。
+How bright the instrument sounds.	乐器听起来有多明亮。
+How much air you hear in the breath.	气息中能听到多少空气声。
+A gentle wobble in the breath.	气息中轻柔的波动。
+How fast the breath comes in.	气息进入的快慢。
+How fast the breath fades out.	气息消失的快慢。
+How hard the hammer felt is: soft and round up to hard and bright.	琴槌毛毡的软硬：从柔和圆润到坚硬明亮。
+How long a held note sings.	按住的音能持续多久。
+On the electric pianos, a wobble in volume or stereo position.	在电钢琴上，让音量或立体声位置来回波动。
+This operator's pitch as a multiple of the note's pitch.	这个算子的音高，是音符音高的倍数。
+This operator's frequency in Hz while fixed is on.	开启 fixed 时这个算子的频率，单位 Hz。
+For a carrier, how loud it is. For a modulator, how much it changes the sound it feeds.	对载波来说是音量；对调制器来说是它改变所连接声音的程度。
+Lets operator 4 modulate itself, from a brighter sine to a buzz.	让算子 4 调制自己，从更明亮的正弦波变成嗡嗡声。
+Moves the vocal character up or down without changing the pitch.	在不改变音高的情况下升高或降低声音特征。
+Thins the sound from the top. Fewer partials sound simpler.	从高处削减声音。分音越少，声音越简单。
+Crossfades, partial by partial, into the second sample.	逐个分音地淡变到第二个采样。
+How fast it moves through the sample, without changing the pitch.	在采样中前进的速度，不改变音高。
+Level of the noisy part that is left over after the analysis.	分析后剩下的噪声部分的电平。
+How far the next roll jumps from the last one.	下一次 Roll 离上一次跳多远。
+Balance between the pitched part and the noisy part.	有音高部分与噪声部分之间的平衡。
+Level of the steady hiss in the noisy part.	噪声部分中持续嘶嘶声的电平。
+Level of the attack clicks in the noisy part.	噪声部分中起音咔嗒声的电平。
+Spreads the overtones further apart or closer together.	让泛音分得更开或靠得更近。
+Warps the timing of the attacks and decays.	改变起音和衰减的时间。
+0 keeps the grains in their original order. 1 sorts them fully.	0 保持颗粒的原始顺序，1 完全重新排序。
+Playback speed. The pitch moves with it, and below 0 plays backwards.	播放速度。音高会随之改变，低于 0 时倒放。
+Playback speed. The pitch moves with it.	播放速度。音高会随之改变。
+Where in the sample each note starts, inside the start and end range.	每个音在采样中的起始位置，位于 start 与 end 之间。
+How long the sound takes to fade in.	声音淡入需要多久。
+How long the sound takes to fade out.	声音淡出需要多久。
+How easily a new slice is found. Higher finds more slices.	多容易找到新的切片。越高找到的切片越多。
+How many slices to keep.	保留多少个切片。
+Where in the sample the grains are taken from.	从采样的哪个位置取颗粒。
+Moves the grain position through the sample by itself. Below 0 goes backwards.	让颗粒位置自动在采样中移动。低于 0 时向后移动。
+Length of each grain.	每个颗粒的长度。
+How many grains play each second.	每秒播放多少个颗粒。
+Random jitter in where each grain starts.	每个颗粒起点的随机抖动。
+Random variation in each grain's length.	每个颗粒长度的随机变化。
+Random variation in each grain's pitch.	每个颗粒音高的随机变化。
+Chance that a grain plays backwards.	颗粒倒放的概率。
+Scatters the grains between left and right.	把颗粒随机分散到左右。
+Stereo width of the grain cloud.	颗粒云的立体声宽度。
+Blends from the live input (0) to the grains (1).	从实时输入（0）混合到颗粒（1）。
+How many times longer the sound becomes.	声音被拉长多少倍。
+1 gives a smooth texture. Lower values keep more of the original attacks.	1 得到平滑的质感，较低的数值保留更多原始起音。
+Shifts every frequency by the same amount in Hz, which sounds metallic.	把每个频率都移动相同的 Hz 数，听起来有金属感。
+Below 0 softens the start of each hit, above 0 makes it punchier.	低于 0 让每次敲击的开头更柔和，高于 0 更有冲击力。
+Delays every second step for a shuffled groove.	延后每隔一步的音，形成摇摆律动。
+How many steps loop.	循环多少步。
+Feeds this value straight into the equation, so turning it reshapes the wave.	把这个值直接送入方程，转动它就会改变波形。
+Moves the center of the path across the image, which changes the tone.	在图像上移动路径的中心，改变音色。
+Size of the path across the image, which changes the tone.	图像上路径的大小，会改变音色。
+Turns the path across the image.	旋转图像上的路径。
+Frequency of the bottom row of the image.	图像最下面一行的频率。
+Frequency of the top row of the image.	图像最上面一行的频率。
+Parts of the image darker than this stay silent.	比这个更暗的图像部分保持无声。
+Pushes bright and dark parts of the image further apart.	拉大图像亮部与暗部的差别。
+Moves the read position across the image by hand.	手动在图像上移动读取位置。
+Shifts every note up or down in semitones.	以半音为单位升高或降低每个音。
+Changes how hard every note is played.	改变每个音的演奏力度。
+How hard the notes you play here are played.	在这里演奏的音的力度。
+Moves the keyboard up or down by octaves.	以八度为单位升高或降低键盘。
+How much of each step the note sounds for.	每一步中音符发声的比例。
+How many octaves the pattern climbs through.	琶音图案跨越多少个八度。
+Chance that each note gets through.	每个音通过的概率。
+Lowest note that gets through.	能通过的最低音。
+Highest note that gets through.	能通过的最高音。
+Lowest note it can play.	能演奏的最低音。
+Highest note it can play.	能演奏的最高音。
+Largest step in semitones from one note to the next.	从一个音到下一个音的最大跨度，单位为半音。
+Spaces out the notes of a chord so they start one after another.	把和弦中的音错开，让它们一个接一个开始。
+Random timing change for each note, for a human feel.	给每个音加入随机的时间变化，更有人味。
+Random change in how hard each note is played, for a human feel.	给每个音的力度加入随机变化，更有人味。
+Chance that a chord gets an extra note an octave up.	和弦多加一个高八度音的概率。
+How many notes stack into each chord.	每个和弦叠加多少个音。
+How many chords play before the progression loops.	和弦进行循环前演奏多少个和弦。
+How much quieter each repeat gets.	每次重复变弱多少。
+How many times each note repeats.	每个音重复多少次。
+How long the effect keeps ringing after the sound stops.	声音停止后效果还能鸣响多久。
+Sends the output back into the effect for a stronger result.	把输出送回效果中，效果更强。
+How strong the movement is.	运动的强度。
+Difference between left and right, for a wider sound.	左右之间的差异，让声音更宽。
+Stereo width of the effect.	效果的立体声宽度。
+How big the space sounds.	空间听起来有多大。
+How fast the high end fades in the tail. Higher sounds darker.	尾音中高频衰减的快慢。越高越暗。
+A short gap before the reverb starts.	混响开始前的一小段间隔。
+Time between the repeats.	重复之间的时间。
+How many repeats you hear. Past 100 it builds up on purpose.	能听到多少次重复。超过 100 时会刻意越来越强。
+Tilts the sound darker (left) or brighter (right).	让声音偏暗（左）或偏亮（右）。
+Slow pitch drift, like old tape.	缓慢的音高漂移，像旧磁带。
+Fast pitch wobble, like old tape.	快速的音高抖动，像旧磁带。
+Each repeat gets rounder and a little quieter, like hot tape.	每次重复都更圆润、略微变小，像过载的磁带。
+Smears the repeats into a wash without changing their timing.	把重复抹成一片，不改变它们的时间。
+Turns the repeats down while you play, so they don't cover the dry sound.	演奏时压低重复声，不盖住原声。
+Level where the sound starts being turned down.	声音开始被压低的电平。
+How strongly sound above the threshold is turned down.	超过阈值的声音被压低的程度。
+How fast it reacts to loud sounds.	对大声反应的快慢。
+How fast it lets go after the sound gets quieter.	声音变小后恢复的快慢。
+Gain added after compression to bring the level back up.	压缩后加回的增益，把电平拉回来。
+Level going into the limiter.	进入限幅器的电平。
+Level coming out of the limiter.	限幅器输出的电平。
+How hard the sound is pushed into distortion.	把声音推入失真的力度。
+Makes the distortion lopsided, which adds warmer overtones.	让失真不对称，加入更温暖的泛音。
+0 is warm and soft, 1 is harder and edgier.	0 温暖柔和，1 更硬更尖锐。
+Loop gain in feedback routing. It colours the sound and never howls.	反馈路由中的环路增益。它会给声音染色，但不会啸叫。
+Cutoff frequency of the filter.	滤波器的截止频率。
+How sharp the filter is. Higher rings more around its frequency.	滤波器有多尖锐。越高在其频率附近鸣响越强。
+Boost or cut for the shelf and peak types.	用于 shelf 和 peak 类型的提升或衰减。
+Sweeps the cutoff up and down on its own, in octaves.	自动上下扫动截止频率，单位为八度。
+0 is mono, 1 leaves it as it is, 2 is extra wide.	0 为单声道，1 保持原样，2 特别宽。
+Below this frequency the sound is made mono, which keeps the bass solid.	低于这个频率的声音变为单声道，让低音更稳。
+Shifts the pitch in semitones.	以半音为单位移动音高。
+Length of the pieces it shifts. Longer is smoother, shorter is tighter.	被移调的片段长度。越长越平滑，越短越紧凑。
+Base delay time of the effect.	效果的基础延迟时间。
+Where the sweep is centred.	扫频的中心位置。
+Lowers the sample rate for a gritty, aliased sound.	降低采样率，得到粗糙、带混叠的声音。
+Fewer bits sound noisier and harsher.	位数越少，噪声越多、声音越刺耳。
+Boosts or softens the start of each hit.	加强或柔化每次敲击的开头。
+Boosts or softens the tail of each hit.	加强或柔化每次敲击的尾音。
+Length of the slice that repeats.	被重复的片段长度。
+How many times it repeats.	重复多少次。
+Frequency of the wave the sound is multiplied by. Gives bell-like tones.	与声音相乘的波形的频率，会产生钟声般的音色。
+How far the volume dips.	音量下降的幅度。
+Offset between left and right. 180 moves the sound from side to side.	左右之间的相位差。180 会让声音左右摆动。
+Picks which shaping curve in the table is used.	选择使用表中的哪条塑形曲线。
+How hard the sound is pushed into the curve.	把声音推入曲线的力度。
+Left and right read different curves.	左右读取不同的曲线。
+Softens the curve for a darker sound.	让曲线更平滑，声音更暗。
+Moves the resonators away from their even spacing.	让各共振器偏离均匀的间隔。
+Makes the higher resonators die away faster.	让较高的共振器衰减得更快。
+Quieter cycles fade back to the dry sound.	较弱的周期会淡回原声。
+Length of the edges. Only for the square and triangle shapes.	边沿的长度，只对方波和三角波有效。
+How long each frequency is smeared out, in ms.	每个频率被抹开多长时间，单位为毫秒。
+Blurs one end of the spectrum longer than the other.	让频谱一端比另一端抹得更久。
+Scrambles the phases for a softer, washier sound.	打乱相位，让声音更柔和、更模糊。
+How strongly pitches are pulled to the scale.	把音高拉向音阶的强度。
+How smoothly pitches slide to their new note.	音高滑向新音的平滑程度。
+Shifts the whole spectrum up or down.	把整个频谱上移或下移。
+How far away the sound seems.	声音听起来有多远。
+Turns the sound up or down.	调高或调低声音。
+Level of the incoming sound.	输入声音的电平。
+Crossfades from input A to input B.	从输入 A 交叉淡变到输入 B。
+Lowest value the output reaches.	输出能到达的最低值。
+Highest value the output reaches.	输出能到达的最高值。
+How fast it runs, in cycles per second.	运行速度，单位为每秒周期数。
+Shifts where in its cycle the wave is.	移动波形在其周期中的位置。
+Smooths the jumps between one value and the next.	让一个值到下一个值的跳变更平滑。
+Value used while nothing is plugged into this input.	这个输入没有连接时使用的值。
+Input value that maps to out low.	对应到 out low 的输入值。
+Input value that maps to out high.	对应到 out high 的输入值。
+Output value when the input is at in low.	输入为 in low 时的输出值。
+Output value when the input is at in high.	输入为 in high 时的输出值。
+Multiplies the result.	把结果相乘放大。
+Adds to the result.	加到结果上。
+How long the output takes to slide to a new value, in ms.	输出滑到新值需要多久，单位为毫秒。
+Zoom (keys)	缩放（按键）
+With the pointer over the canvas, + or = zooms in and - zooms out, about the pointer. Not while the pointer is on a Keyboard module, which uses - and = for its octave	指针在画布上时，+ 或 = 放大，- 缩小，以指针为中心。指针在 Keyboard 模块上时除外，它用 - 和 = 切换八度
+Zoom (drag)	缩放（拖动）
+Drag up or right to zoom in, down or left to zoom out, about where the drag began. For a mouse with no wheel, or a pen whose button sends the middle click	向上或向右拖动放大，向下或向左拖动缩小，以拖动起点为中心。适用于没有滚轮的鼠标，或按钮发送中键点击的数位笔
+Zoom in or out; the bare keys zoom at the pointer, and so do {mod} or Alt with the wheel, or Ctrl + middle drag (up or right zooms in)	放大或缩小；单独按键会以指针为中心缩放，{mod} 或 Alt 加滚轮、Ctrl + 中键拖动也一样（向上或向右放大）

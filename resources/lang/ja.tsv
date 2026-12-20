@@ -4633,3 +4633,215 @@ Replace the existing file?	既存のファイルを置き換えますか？
 That folder doesn't exist.	そのフォルダーは存在しません。
 This folder can't be opened.	このフォルダーを開けません。
 Pick a colour from the screen. Esc cancels	画面から色を取得します。Esc でキャンセル
+How loud this module plays.	このモジュールの音量です。
+Moves the sound to the left or right.	音を左右に動かします。
+How much of the effect you hear: 0 is the dry sound, 1 is only the effect.	エフェクトの量です。0 は元の音、1 はエフェクトだけです。
+Output level of this module.	このモジュールの出力レベルです。
+Changes the random pattern. The same seed always gives the same result.	ランダムなパターンを変えます。同じ seed なら毎回同じ結果になります。
+How many copies of the sound play together. More copies sound thicker and wider.	同時に鳴らす音のコピーの数です。多いほど厚く広がった音になります。
+Pulls the copies slightly out of tune with each other for a thicker sound. Does nothing with one copy.	コピー同士の音程を少しずらして厚みを出します。コピーが 1 つなら効果はありません。
+Fine tuning in cents (100 cents is one semitone).	セント単位の微調整です（100 セントで半音 1 つ）。
+Moves the pitch up or down in semitones.	音程を半音単位で上下させます。
+The pitch it plays when no note cable is connected, in Hz.	ノートのケーブルがつながっていないときに鳴る音程です（Hz）。
+How long each note takes to slide to its pitch from the last note. 0 jumps straight there.	前の音から次の音程へすべる時間です。0 ならすぐに切り替わります。
+How far pitch bend moves the pitch, in semitones.	ピッチベンドで音程が動く幅です（半音単位）。
+Filter cutoff. Lower values remove more of the high end, so the sound gets darker.	フィルターのカットオフです。下げるほど高音が削られ、暗い音になります。
+Resonance boosts the sound right at the filter cutoff, for a sharper, ringing tone.	レゾナンスはカットオフ付近を強調し、鋭く響く音にします。
+Pushes the sound into soft distortion for more grit.	音を柔らかく歪ませて、ざらつきを加えます。
+Where in its wave each note starts.	各ノートが波形のどこから始まるかです。
+How strongly the FM input bends this sound's pitch.	FM 入力がこの音の音程をどれだけ揺らすかです。
+How fast the sound rises when a note starts.	ノートが始まったときに音が立ち上がる速さです。
+How long the sound takes to fall away after it starts.	鳴り始めてから音が減衰するまでの時間です。
+The level the sound holds while the note is held down.	ノートを押している間に保たれる音量です。
+How long the sound fades after you let go of the note.	ノートを離してから音が消えるまでの時間です。
+How strongly the envelope moves what it controls.	エンベロープが対象をどれだけ動かすかです。
+Where playback starts in the sample.	サンプルの再生を始める位置です。
+Where playback ends in the sample.	サンプルの再生を終える位置です。
+Hard sync restarts the wave early, adding bright, tearing overtones. 1 is off.	ハードシンクは波形を早めにリセットし、明るく裂けるような倍音を加えます。1 でオフです。
+Moves through the frames of the wavetable to change the tone.	ウェーブテーブルのフレームを移動して音色を変えます。
+How strongly the chosen warp mode bends the waveform.	選んだワープモードが波形をどれだけ曲げるかです。
+Pitch ratio of the second wave used by the sync and cross-modulation warp modes.	シンクやクロスモジュレーションのワープで使う 2 つ目の波の音程比です。
+Spreads the unison copies across left and right.	ユニゾンのコピーを左右に広げます。
+Starts each unison copy at a random point in its wave, for a looser sound.	ユニゾンの各コピーを波形のランダムな位置から始め、ゆるい響きにします。
+Crossfades between engine A and engine B.	エンジン A と B をクロスフェードします。
+Level of oscillator 1.	オシレーター 1 の音量です。
+Level of oscillator 2.	オシレーター 2 の音量です。
+Pulse width of oscillator 1: turns a square wave from hollow to thin and nasal.	オシレーター 1 のパルス幅です。矩形波が中空な音から細くとがった音に変わります。
+How many copies of oscillator 1 stack together. More copies sound thicker.	オシレーター 1 を何個重ねるかです。多いほど厚い音になります。
+Balance between oscillator 1 and oscillator 2.	オシレーター 1 と 2 のバランスです。
+Level of the sub oscillator, one octave below.	1 オクターブ下のサブオシレーターの音量です。
+Adds white noise to the sound.	音にホワイトノイズを加えます。
+How much the filter follows the note: higher notes open it more.	フィルターがノートにどれだけ追従するかです。高い音ほど開きます。
+Splits the stacked copies between left and right for a wider sound.	重ねたコピーを左右に分けて、広がりのある音にします。
+How strongly oscillator 2 bends the pitch of oscillator 1 (FM).	オシレーター 2 がオシレーター 1 の音程をどれだけ揺らすかです（FM）。
+How hard the metal is struck.	金属を叩く強さです。
+How long the metal keeps ringing.	金属が鳴り続ける長さです。
+Low sounds more like a string, high more like a bell.	低いと弦、高いとベルのような響きになります。
+Stereo width of the sound.	音のステレオの広がりです。
+How hard the pick or hammer is: soft and dull up to hard and bright.	ピックやハンマーの硬さです。柔らかくこもった音から硬く明るい音まで。
+Where along the string it is played. Changes which overtones ring.	弦のどこを弾くかです。鳴る倍音が変わります。
+How bright the string stays as it rings.	鳴っている間に弦がどれだけ明るさを保つかです。
+How long a held note keeps ringing.	押さえたノートが鳴り続ける長さです。
+Stretches the upper overtones sharp, like a piano or a metal string.	ピアノや金属弦のように、高い倍音を高めにずらします。
+Blends from the bare string into the resonance of its body.	弦だけの音から、胴の響きへと混ぜていきます。
+How hard the bow presses on the string.	弓が弦を押す強さです。
+How hard you blow: soft and dark up to loud and bright.	息の強さです。弱く暗い音から強く明るい音まで。
+How bright the instrument sounds.	楽器の音の明るさです。
+How much air you hear in the breath.	息に含まれる空気の音の量です。
+A gentle wobble in the breath.	息にかかる穏やかな揺れです。
+How fast the breath comes in.	息が入る速さです。
+How fast the breath fades out.	息が消える速さです。
+How hard the hammer felt is: soft and round up to hard and bright.	ハンマーのフェルトの硬さです。柔らかく丸い音から硬く明るい音まで。
+How long a held note sings.	押さえたノートが響き続ける長さです。
+On the electric pianos, a wobble in volume or stereo position.	エレクトリックピアノで、音量や左右の位置を揺らします。
+This operator's pitch as a multiple of the note's pitch.	このオペレーターの音程を、ノートの音程の倍数で表します。
+This operator's frequency in Hz while fixed is on.	fixed がオンのときのこのオペレーターの周波数（Hz）です。
+For a carrier, how loud it is. For a modulator, how much it changes the sound it feeds.	キャリアなら音量、モジュレーターなら送り先の音をどれだけ変えるかです。
+Lets operator 4 modulate itself, from a brighter sine to a buzz.	オペレーター 4 が自分自身を変調します。明るいサインからバズ音まで。
+Moves the vocal character up or down without changing the pitch.	音程を変えずに声の質感を上下させます。
+Thins the sound from the top. Fewer partials sound simpler.	上から音を間引きます。パーシャルが少ないほど単純な音になります。
+Crossfades, partial by partial, into the second sample.	パーシャルごとに 2 つ目のサンプルへクロスフェードします。
+How fast it moves through the sample, without changing the pitch.	音程を変えずにサンプルを進む速さです。
+Level of the noisy part that is left over after the analysis.	解析後に残るノイズ成分の音量です。
+How far the next roll jumps from the last one.	次の Roll が前回からどれだけ離れるかです。
+Balance between the pitched part and the noisy part.	音程のある成分とノイズ成分のバランスです。
+Level of the steady hiss in the noisy part.	ノイズ成分のうち、一定のヒス音の量です。
+Level of the attack clicks in the noisy part.	ノイズ成分のうち、アタックのクリックの量です。
+Spreads the overtones further apart or closer together.	倍音の間隔を広げたり狭めたりします。
+Warps the timing of the attacks and decays.	アタックと減衰のタイミングを変えます。
+0 keeps the grains in their original order. 1 sorts them fully.	0 ではグレインは元の順番のまま、1 で完全に並べ替えます。
+Playback speed. The pitch moves with it, and below 0 plays backwards.	再生速度です。音程も一緒に変わり、0 未満では逆再生になります。
+Playback speed. The pitch moves with it.	再生速度です。音程も一緒に変わります。
+Where in the sample each note starts, inside the start and end range.	start と end の範囲内で、各ノートがサンプルのどこから始まるかです。
+How long the sound takes to fade in.	音がフェードインする時間です。
+How long the sound takes to fade out.	音がフェードアウトする時間です。
+How easily a new slice is found. Higher finds more slices.	新しいスライスの見つけやすさです。高いほど多く見つかります。
+How many slices to keep.	残すスライスの数です。
+Where in the sample the grains are taken from.	サンプルのどこからグレインを取るかです。
+Moves the grain position through the sample by itself. Below 0 goes backwards.	グレインの位置を自動でサンプル内に進めます。0 未満では逆方向です。
+Length of each grain.	各グレインの長さです。
+How many grains play each second.	1 秒あたりに鳴るグレインの数です。
+Random jitter in where each grain starts.	各グレインの開始位置のランダムなばらつきです。
+Random variation in each grain's length.	各グレインの長さのランダムなばらつきです。
+Random variation in each grain's pitch.	各グレインの音程のランダムなばらつきです。
+Chance that a grain plays backwards.	グレインが逆再生される確率です。
+Scatters the grains between left and right.	グレインを左右に散らします。
+Stereo width of the grain cloud.	グレインの雲のステレオの広がりです。
+Blends from the live input (0) to the grains (1).	ライブ入力（0）からグレイン（1）へ混ぜます。
+How many times longer the sound becomes.	音を何倍の長さに引き伸ばすかです。
+1 gives a smooth texture. Lower values keep more of the original attacks.	1 で滑らかな質感になり、下げると元のアタックが残ります。
+Shifts every frequency by the same amount in Hz, which sounds metallic.	すべての周波数を同じ Hz だけずらします。金属的な響きになります。
+Below 0 softens the start of each hit, above 0 makes it punchier.	0 未満で各ヒットの立ち上がりを柔らかく、0 より上でパンチを強くします。
+Delays every second step for a shuffled groove.	2 つ目ごとのステップを遅らせて、跳ねたグルーヴにします。
+How many steps loop.	ループするステップの数です。
+Feeds this value straight into the equation, so turning it reshapes the wave.	この値を式に直接入れるので、回すと波形そのものが変わります。
+Moves the center of the path across the image, which changes the tone.	画像上で軌道の中心を動かし、音色を変えます。
+Size of the path across the image, which changes the tone.	画像上の軌道の大きさです。音色が変わります。
+Turns the path across the image.	画像上の軌道を回転させます。
+Frequency of the bottom row of the image.	画像のいちばん下の行の周波数です。
+Frequency of the top row of the image.	画像のいちばん上の行の周波数です。
+Parts of the image darker than this stay silent.	これより暗い部分は音を出しません。
+Pushes bright and dark parts of the image further apart.	画像の明るい部分と暗い部分の差を広げます。
+Moves the read position across the image by hand.	画像を読む位置を手で動かします。
+Shifts every note up or down in semitones.	すべてのノートを半音単位で上下させます。
+Changes how hard every note is played.	すべてのノートの強さを変えます。
+How hard the notes you play here are played.	ここで弾くノートの強さです。
+Moves the keyboard up or down by octaves.	キーボードをオクターブ単位で上下させます。
+How much of each step the note sounds for.	各ステップのうちノートが鳴っている割合です。
+How many octaves the pattern climbs through.	パターンが何オクターブにわたるかです。
+Chance that each note gets through.	各ノートが通過する確率です。
+Lowest note that gets through.	通過する最も低いノートです。
+Highest note that gets through.	通過する最も高いノートです。
+Lowest note it can play.	鳴らせる最も低いノートです。
+Highest note it can play.	鳴らせる最も高いノートです。
+Largest step in semitones from one note to the next.	ある音から次の音への最大の幅です（半音単位）。
+Spaces out the notes of a chord so they start one after another.	和音の音をずらして、1 つずつ順に鳴らします。
+Random timing change for each note, for a human feel.	ノートごとにタイミングをランダムにずらし、人間らしくします。
+Random change in how hard each note is played, for a human feel.	ノートごとに強さをランダムに変え、人間らしくします。
+Chance that a chord gets an extra note an octave up.	和音に 1 オクターブ上の音が 1 つ加わる確率です。
+How many notes stack into each chord.	各和音に重ねる音の数です。
+How many chords play before the progression loops.	進行がループするまでに鳴る和音の数です。
+How much quieter each repeat gets.	繰り返すたびにどれだけ弱くなるかです。
+How many times each note repeats.	各ノートを繰り返す回数です。
+How long the effect keeps ringing after the sound stops.	音が止まってからエフェクトが響き続ける長さです。
+Sends the output back into the effect for a stronger result.	出力をエフェクトに戻して、効果を強めます。
+How strong the movement is.	揺れの強さです。
+Difference between left and right, for a wider sound.	左右の違いを大きくし、広がりのある音にします。
+Stereo width of the effect.	エフェクトのステレオの広がりです。
+How big the space sounds.	空間の大きさです。
+How fast the high end fades in the tail. Higher sounds darker.	残響の中で高音が消える速さです。高いほど暗くなります。
+A short gap before the reverb starts.	リバーブが始まるまでの短い間です。
+Time between the repeats.	繰り返しの間隔です。
+How many repeats you hear. Past 100 it builds up on purpose.	聞こえる繰り返しの数です。100 を超えると意図的に膨らみます。
+Tilts the sound darker (left) or brighter (right).	音を暗め（左）または明るめ（右）に傾けます。
+Slow pitch drift, like old tape.	古いテープのような、ゆっくりとした音程の揺れです。
+Fast pitch wobble, like old tape.	古いテープのような、速い音程の揺れです。
+Each repeat gets rounder and a little quieter, like hot tape.	繰り返すたびに丸く少し小さくなります。飽和したテープのようです。
+Smears the repeats into a wash without changing their timing.	タイミングを変えずに、繰り返しをにじませて広げます。
+Turns the repeats down while you play, so they don't cover the dry sound.	演奏中は繰り返しを下げ、元の音を隠さないようにします。
+Level where the sound starts being turned down.	音を下げ始めるレベルです。
+How strongly sound above the threshold is turned down.	スレッショルドを超えた音をどれだけ下げるかです。
+How fast it reacts to loud sounds.	大きな音に反応する速さです。
+How fast it lets go after the sound gets quieter.	音が小さくなってから戻る速さです。
+Gain added after compression to bring the level back up.	圧縮後にレベルを戻すために足すゲインです。
+Level going into the limiter.	リミッターに入るレベルです。
+Level coming out of the limiter.	リミッターから出るレベルです。
+How hard the sound is pushed into distortion.	音をどれだけ強く歪ませるかです。
+Makes the distortion lopsided, which adds warmer overtones.	歪みを非対称にして、暖かい倍音を加えます。
+0 is warm and soft, 1 is harder and edgier.	0 は暖かく柔らか、1 は硬くとがった音です。
+Loop gain in feedback routing. It colours the sound and never howls.	フィードバック接続でのループのゲインです。音に色を付け、発振はしません。
+Cutoff frequency of the filter.	フィルターのカットオフ周波数です。
+How sharp the filter is. Higher rings more around its frequency.	フィルターの鋭さです。高いほど周波数のまわりで強く響きます。
+Boost or cut for the shelf and peak types.	シェルフとピークのタイプでの持ち上げ量や削り量です。
+Sweeps the cutoff up and down on its own, in octaves.	カットオフを自動で上下に動かします（オクターブ単位）。
+0 is mono, 1 leaves it as it is, 2 is extra wide.	0 でモノラル、1 でそのまま、2 でとても広くなります。
+Below this frequency the sound is made mono, which keeps the bass solid.	この周波数より下をモノラルにして、低音を安定させます。
+Shifts the pitch in semitones.	音程を半音単位でずらします。
+Length of the pieces it shifts. Longer is smoother, shorter is tighter.	ずらす断片の長さです。長いほど滑らか、短いほどタイトです。
+Base delay time of the effect.	エフェクトの基本のディレイタイムです。
+Where the sweep is centred.	スイープの中心の位置です。
+Lowers the sample rate for a gritty, aliased sound.	サンプルレートを下げて、ざらついたエイリアスのある音にします。
+Fewer bits sound noisier and harsher.	ビット数が少ないほどノイズが多く荒い音になります。
+Boosts or softens the start of each hit.	各ヒットの立ち上がりを強めたり弱めたりします。
+Boosts or softens the tail of each hit.	各ヒットの余韻を強めたり弱めたりします。
+Length of the slice that repeats.	繰り返す断片の長さです。
+How many times it repeats.	繰り返す回数です。
+Frequency of the wave the sound is multiplied by. Gives bell-like tones.	音に掛け合わせる波の周波数です。ベルのような音になります。
+How far the volume dips.	音量が下がる深さです。
+Offset between left and right. 180 moves the sound from side to side.	左右のずれです。180 で音が左右に行き来します。
+Picks which shaping curve in the table is used.	テーブルのどの整形カーブを使うかを選びます。
+How hard the sound is pushed into the curve.	音をカーブにどれだけ強く通すかです。
+Left and right read different curves.	左右で別のカーブを読みます。
+Softens the curve for a darker sound.	カーブを滑らかにして、暗めの音にします。
+Moves the resonators away from their even spacing.	レゾネーターを均等な間隔からずらします。
+Makes the higher resonators die away faster.	高いレゾネーターほど早く消えるようにします。
+Quieter cycles fade back to the dry sound.	小さいサイクルは元の音に戻ります。
+Length of the edges. Only for the square and triangle shapes.	エッジの長さです。矩形と三角の形だけで効きます。
+How long each frequency is smeared out, in ms.	各周波数をにじませる長さです（ms）。
+Blurs one end of the spectrum longer than the other.	スペクトルの片側をもう片側より長くにじませます。
+Scrambles the phases for a softer, washier sound.	位相をかき混ぜて、柔らかくにじんだ音にします。
+How strongly pitches are pulled to the scale.	音程をスケールにどれだけ引き寄せるかです。
+How smoothly pitches slide to their new note.	音程が新しい音へどれだけ滑らかにすべるかです。
+Shifts the whole spectrum up or down.	スペクトル全体を上下にずらします。
+How far away the sound seems.	音がどれだけ遠くに聞こえるかです。
+Turns the sound up or down.	音を大きくしたり小さくしたりします。
+Level of the incoming sound.	入ってくる音のレベルです。
+Crossfades from input A to input B.	入力 A から入力 B へクロスフェードします。
+Lowest value the output reaches.	出力が届く最も低い値です。
+Highest value the output reaches.	出力が届く最も高い値です。
+How fast it runs, in cycles per second.	動く速さです（1 秒あたりのサイクル数）。
+Shifts where in its cycle the wave is.	波が周期のどこにあるかをずらします。
+Smooths the jumps between one value and the next.	値から次の値への飛びを滑らかにします。
+Value used while nothing is plugged into this input.	この入力に何もつながっていないときに使う値です。
+Input value that maps to out low.	out low に対応する入力の値です。
+Input value that maps to out high.	out high に対応する入力の値です。
+Output value when the input is at in low.	入力が in low のときの出力の値です。
+Output value when the input is at in high.	入力が in high のときの出力の値です。
+Multiplies the result.	結果に掛ける値です。
+Adds to the result.	結果に足す値です。
+How long the output takes to slide to a new value, in ms.	出力が新しい値へすべる時間です（ms）。
+Zoom (keys)	ズーム（キー）
+With the pointer over the canvas, + or = zooms in and - zooms out, about the pointer. Not while the pointer is on a Keyboard module, which uses - and = for its octave	ポインターがキャンバス上にあるとき、+ または = で拡大、- で縮小します（ポインターが中心）。ポインターが Keyboard モジュール上にあるときは除きます。そこでは - と = でオクターブを変えます
+Zoom (drag)	ズーム（ドラッグ）
+Drag up or right to zoom in, down or left to zoom out, about where the drag began. For a mouse with no wheel, or a pen whose button sends the middle click	上か右へドラッグで拡大、下か左へドラッグで縮小します（ドラッグを始めた位置が中心）。ホイールのないマウスや、ボタンが中クリックを送るペン向けです
+Zoom in or out; the bare keys zoom at the pointer, and so do {mod} or Alt with the wheel, or Ctrl + middle drag (up or right zooms in)	拡大または縮小します。キーだけでもポインターを中心にズームし、{mod} か Alt とホイール、または Ctrl + 中ボタンドラッグでも同じです（上か右で拡大）
