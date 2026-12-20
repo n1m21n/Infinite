@@ -1232,6 +1232,17 @@ void DrawCanvas(Scene2DNode* doc, ImVec2 size)
       BeginOp(doc, 22, mouse, nullptr);
       sOp.angle0 = sViewAngle;
    }
+   else if (hovered && io.KeyCtrl && ImGui::IsMouseClicked(ImGuiMouseButton_Middle))
+   {
+      // Ctrl + middle drag zooms about where it began (a mouse with no wheel, or a pen's barrel button), as on the
+      // node canvas: up or right zooms in, down or left zooms out.
+      sOp = Op();
+      sOp.kind = 19;
+      sOp.zoomByMiddle = true;
+      sOp.start = mouse;
+      sOp.zoom0 = sZoom;
+      sOp.pan0 = sPan;
+   }
    else if (hovered && (ImGui::IsMouseClicked(ImGuiMouseButton_Middle) || (panTool && ImGui::IsMouseClicked(ImGuiMouseButton_Left))))
       BeginOp(doc, 4, mouse, nullptr);
    else if (hovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && sAdjPick.key != 0 && sAdjPick.doc == sDocUid &&
@@ -1642,7 +1653,8 @@ void DrawCanvas(Scene2DNode* doc, ImVec2 size)
    }
    if (sOp.kind != 0)
    {
-      const bool held = ImGui::IsMouseDown(ImGuiMouseButton_Left) || (sOp.kind == 4 && ImGui::IsMouseDown(ImGuiMouseButton_Middle));
+      const bool held = ImGui::IsMouseDown(ImGuiMouseButton_Left) ||
+                        ((sOp.kind == 4 || (sOp.kind == 19 && sOp.zoomByMiddle)) && ImGui::IsMouseDown(ImGuiMouseButton_Middle));
       if (sOp.kind == 1)
          MoveSelection(doc, mouse);
       else if (sOp.kind == 2)
@@ -1685,6 +1697,12 @@ void DrawCanvas(Scene2DNode* doc, ImVec2 size)
       }
       else if (sOp.kind == 5)
          DragCrop(doc, mouse);
+      else if (sOp.kind == 19 && sOp.zoomByMiddle)
+      {
+         sZoom = sOp.zoom0;
+         sPan = sOp.pan0;
+         ZoomAt(doc, std::exp(((mouse.x - sOp.start.x) - (mouse.y - sOp.start.y)) * tok::view2d_exp_reach), sOp.start);
+      }
       else if (sOp.kind == 19)
       {
          if (std::fabs(mouse.x - sOp.start.x) >= tok::view2d_canvas_limit_sm)
@@ -1812,7 +1830,7 @@ void DrawCanvas(Scene2DNode* doc, ImVec2 size)
             LivePreview(doc);   // the brush's edge shows once the stroke ends
             Touch();
          }
-         else if (sOp.kind == 19 && std::fabs(mouse.x - sOp.start.x) < tok::view2d_canvas_limit_sm)
+         else if (sOp.kind == 19 && !sOp.zoomByMiddle && std::fabs(mouse.x - sOp.start.x) < tok::view2d_canvas_limit_sm)
             ZoomAt(doc, io.KeyAlt ? 0.5f : tok::view2d_zoom_at_ratio, mouse);
          else if (sOp.kind == 5 && sOp.cropHandle == kCropStraightenDrag)
          {

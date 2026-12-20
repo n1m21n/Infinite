@@ -947,6 +947,20 @@ void DrawLinks(FrameCtx& fc)
             }
          }
 
+         // ---- + / - zoom the canvas (= and the keypad keys too), about the pointer ----
+         // Not with Cmd/Ctrl (that is UI Scale), and not while a hovered Keyboard node uses - and = for its octave.
+         // Hovering a knob and pressing - or = starts typing a value instead (kbFree is off once that opens).
+         if (kbFree && !io.KeyAlt && !gComputerKeyboardHot)
+         {
+            if (Keymap::Pressed(Keymap::Act::ZoomIn, true) || Keymap::Pressed(Keymap::Act::ZoomInPlus, true) ||
+                Keymap::Pressed(Keymap::Act::ZoomInPad, true))
+               ++gKbZoomSteps;
+            if (Keymap::Pressed(Keymap::Act::ZoomOut, true) || Keymap::Pressed(Keymap::Act::ZoomOutPad, true))
+               --gKbZoomSteps;
+            if (gKbZoomSteps != 0)
+               gKbZoomed = false; // the saved view no longer matches what is on screen
+         }
+
          // A canvas click puts the mouse back in charge of param focus.
          if (gKbFocusNode >= 0 && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !ImGui::IsAnyItemActive())
          {

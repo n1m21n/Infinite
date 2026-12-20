@@ -737,6 +737,8 @@ extern bool gKbViewRestore;
 
 extern ImVec2 gKbPan;
 
+extern int gKbZoomSteps;
+
 extern bool gComputerKeyboardHot;
 
 extern bool gRequestAddNode;
