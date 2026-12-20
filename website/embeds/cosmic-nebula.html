@@ -19,6 +19,7 @@
     :root { --ground: #151930; --glass: rgba(32, 38, 63, 0.78); --ink: #EEF1FA; --ember: #FF6B35; --signal: #A7B1FF; --shadow: rgba(4, 5, 14, 0.45); }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { width: 100%; height: 100%; overflow: hidden; background: var(--ground); font-family: Geist, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { position: relative; width: 100%; height: 100%; overflow: hidden; }
     canvas { width: 100%; height: 100%; display: block; }
     .badge, .btn {
       position: absolute; bottom: 14px; z-index: 10; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px;
@@ -76,6 +77,10 @@
       uniform float audio_bass;
       uniform float audio_mid;
       uniform float audio_high;
+
+      float atan2(float y, float x) {
+        return atan(y, x);
+      }
 
       void main() {
         vec2 uv = gl_FragCoord.xy / res.xy;

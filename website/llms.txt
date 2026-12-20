@@ -967,21 +967,21 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 
 ## Audio-Reactive Visual Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 224 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 227 live audio-reactive WebGL visuals, each with a copy-paste iframe
 
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
-- [Iridescent Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
+- [Pearl Glow Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
 - [Hyperspace Tunnel](https://infinitedevices.org/embeds/hyperspace-tunnel.html): Radial stars and light streaks. The warp speeds up on the beat.
 - [Liquid Glass](https://infinitedevices.org/embeds/liquid-glass.html): A frosted glass panel with chromatic dispersion. Sound pulses the refraction.
-- [Hex Lattice](https://infinitedevices.org/embeds/hex-lattice.html): An isometric honeycomb grid, warm at the centre. Ripples run out across the hexagons.
-- [Phyllotaxis Bloom](https://infinitedevices.org/embeds/phyllotaxis-bloom.html): Seeds on a golden-angle spiral. Sound pushes the orbits outward.
-- [Metaball Lens](https://infinitedevices.org/embeds/metaball-lens.html): Three liquid blobs with a specular rim. Their radii breathe with the sound.
+- [Hex Weave](https://infinitedevices.org/embeds/hex-lattice.html): An isometric honeycomb grid, warm at the centre. Ripples run out across the hexagons.
+- [Sunflower Spiral Bloom](https://infinitedevices.org/embeds/phyllotaxis-bloom.html): Seeds on a golden-angle spiral. Sound pushes the orbits outward.
+- [Liquid Blob Lens](https://infinitedevices.org/embeds/metaball-lens.html): Three liquid blobs with a specular rim. Their radii breathe with the sound.
 - [Ordered Dither](https://infinitedevices.org/embeds/ordered-dither.html): A 4x4 Bayer halftone in one colour. Sound ripples the threshold.
 - [Pixel Plate](https://infinitedevices.org/embeds/pixel-plate.html): Stepped mosaic tiles. Sound steps the tile colours.
 - [Harmonic Warp](https://infinitedevices.org/embeds/harmonic-warp.html): Interfering sine ripples that displace one another with the harmonics.
 - [Hyper Torus](https://infinitedevices.org/embeds/hyper-torus.html): A wireframe slice of a rotating 4D torus. Ring frequency follows the sound.
 - [Spectrum Bars](https://infinitedevices.org/embeds/spectrum-bars.html): Perspective equaliser bars with a floor reflection. Each bar follows a band of the sound.
 - [Kaleidoscope Mirror](https://infinitedevices.org/embeds/kaleidoscope-mirror.html): An eight-fold mirrored crystal. Bass spins it, highs sharpen the facets.
-- [Neon Matrix](https://infinitedevices.org/embeds/neon-matrix.html): A synthwave perspective floor under a low sun. The sun swells with the bass.
+- [Neon Grid](https://infinitedevices.org/embeds/neon-matrix.html): A synthwave perspective floor under a low sun. The sun swells with the bass.
 - [Audio Waveform](https://infinitedevices.org/embeds/audio-waveform.html): A circular oscilloscope ribbon ringed by spectrum bars.
-- ... and 209 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).
+- ... and 212 more in [Embed gallery](https://infinitedevices.org/embeds/) and [Full LLM Documentation](https://infinitedevices.org/llms-full.txt).

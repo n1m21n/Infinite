@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Night Sky Tide",
+    "author": "Infinite",
+    "description": "Soft glowing waves drifting under a starry dusk sky, inspired by Creative Studio calm loop references and the yahi-rose-indigo palette.",
+    "domain": "pixel",
+    "palette": "yahi-rose-indigo",
+    "reference_loop": "taste-plankton-glow-riding-the-night-swe"
+  },
+  "device": {
+    "code": "# Night Sky Tide (Field Pixel)\n# Palette: Creative Studio \"yahi-rose-indigo\"\n# Reference mood: calm night tide & glowing swell\nparam float tide = 0.5 [0.0, 1.0];\nparam float shimmer = 1.0 [0.2, 2.0];\nparam float drift = 0.35 [0.05, 1.0];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nhorizon = -0.02 + sin(t * drift * 0.5) * 0.015;\ndeep = vec3(0.067, 0.086, 0.169);\nindigo = vec3(0.302, 0.302, 0.643);\nrose = vec3(0.800, 0.278, 0.392);\ngold = vec3(0.839, 0.804, 0.224);\nmist = vec3(0.886, 0.878, 0.882);\n\nsky = mix(indigo, deep, smoothstep(horizon, 0.55, p.y));\nglowBand = exp(-abs(p.y - horizon) * 6.5) * (0.45 + 0.35 * tide);\nsky = mix(sky, rose, glowBand * 0.85);\n\nstarCell = floor(uv * vec2(48.0, 28.0));\nstarHash = fract(sin(dot(starCell, vec2(12.9898, 78.233))) * 43758.5453);\nstarDot = step(0.985, starHash) * smoothstep(horizon + 0.04, 0.45, p.y);\nsky = sky + mist * starDot * (0.55 + 0.45 * sin(t * 1.4 + starHash * 20.0));\n\nwy = horizon - p.y;\nwave1 = sin(p.x * 9.0 + wy * 26.0 - t * drift * 3.0);\nwave2 = sin(p.x * 16.0 - wy * 18.0 + t * drift * 2.1);\nfoam = smoothstep(0.55, 0.98, 0.5 + 0.5 * (wave1 * 0.6 + wave2 * 0.4)) * exp(-max(wy, 0.0) * 3.2);\nsea = mix(deep, indigo * 0.85, exp(-max(wy, 0.0) * 4.5));\nsea = mix(sea, rose, foam * 0.45 * shimmer);\nsea = mix(sea, gold, pow(foam, 2.5) * 0.65 * shimmer);\n\ncol = clamp(mix(sky, sea, smoothstep(-0.004, 0.004, wy)), 0.0, 1.0);\n",
+    "params": {
+      "tide": 0.5,
+      "shimmer": 1.0,
+      "drift": 0.35
+    }
+  }
+}

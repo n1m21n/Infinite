@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Drifting Petal Rings",
+    "author": "Infinite",
+    "description": "Soft turning rings of paper petals on warm cream dusk tones, inspired by Creative Studio loop references and the teri-dusk palette.",
+    "domain": "pixel",
+    "palette": "teri-dusk",
+    "reference_loop": "taste-petal-galaxy-turning-around-one-bl"
+  },
+  "device": {
+    "code": "# Drifting Petal Rings (Field Pixel)\n# Palette: Creative Studio \"teri-dusk\"\n# Reference mood: turning flower petals around a soft center\nparam float petals = 7.0 [3.0, 12.0];\nparam float bloom = 1.0 [0.4, 1.8];\nparam float spin = 0.35 [0.05, 1.0];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nr = length(p);\nang = atan2(p.y, p.x);\n\ncream = vec3(0.929, 0.910, 0.859);\nviolet = vec3(0.361, 0.255, 0.753);\nplum = vec3(0.251, 0.157, 0.298);\nrose = vec3(0.906, 0.271, 0.384);\nnight = vec3(0.086, 0.047, 0.094);\n\nring1 = smoothstep(0.06, 0.0, abs(r - (0.16 + 0.03 * sin(ang * petals + t * spin))));\nring2 = smoothstep(0.065, 0.0, abs(r - (0.31 + 0.045 * sin(ang * (petals + 2.0) - t * spin * 0.7))));\nring3 = smoothstep(0.07, 0.0, abs(r - (0.46 + 0.05 * cos(ang * (petals - 1.0) + t * spin * 0.45))));\ncore = exp(-r * 8.0) * bloom;\n\ncol = mix(night, plum, smoothstep(0.85, 0.05, r));\ncol = mix(col, violet, ring3 * 0.85);\ncol = mix(col, rose, ring2 * 0.88);\ncol = mix(col, cream, clamp(ring1 * 0.9 + core * 0.75, 0.0, 1.0));\n",
+    "params": {
+      "petals": 7.0,
+      "bloom": 1.0,
+      "spin": 0.35
+    }
+  }
+}

@@ -8,7 +8,7 @@
     },
     {
       "slug": "iridescent-orb",
-      "title": "Iridescent Orb",
+      "title": "Pearl Glow Orb",
       "description": "A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble."
     },
     {
@@ -23,17 +23,17 @@
     },
     {
       "slug": "hex-lattice",
-      "title": "Hex Lattice",
+      "title": "Hex Weave",
       "description": "An isometric honeycomb grid, warm at the centre. Ripples run out across the hexagons."
     },
     {
       "slug": "phyllotaxis-bloom",
-      "title": "Phyllotaxis Bloom",
+      "title": "Sunflower Spiral Bloom",
       "description": "Seeds on a golden-angle spiral. Sound pushes the orbits outward."
     },
     {
       "slug": "metaball-lens",
-      "title": "Metaball Lens",
+      "title": "Liquid Blob Lens",
       "description": "Three liquid blobs with a specular rim. Their radii breathe with the sound."
     },
     {
@@ -68,7 +68,7 @@
     },
     {
       "slug": "neon-matrix",
-      "title": "Neon Matrix",
+      "title": "Neon Grid",
       "description": "A synthwave perspective floor under a low sun. The sun swells with the bass."
     },
     {
@@ -83,7 +83,7 @@
     },
     {
       "slug": "chladni-cymatics",
-      "title": "Chladni Cymatics",
+      "title": "Sand Ring Ripples",
       "description": "Resonant 2D standing wave nodal lines on a circular plate. Sound shifts the modal geometry."
     },
     {
@@ -113,7 +113,7 @@
     },
     {
       "slug": "spectral-caustics",
-      "title": "Spectral Caustics",
+      "title": "Shimmer Water Light",
       "description": "Deep aquatic light caustics with audio-reactive chromatic dispersion, fluid wave refraction and incandescent focal flare."
     },
     {
@@ -138,8 +138,8 @@
     },
     {
       "slug": "hyperbolic-kaleidoscope",
-      "title": "Hyperbolic Kaleidoscope",
-      "description": "Non-Euclidean Poincar\u00e9 disk hyperbolic reflection group with audio-reactive conformal inversion and infinite geodesic tiling."
+      "title": "Curved Kaleidoscope",
+      "description": "Non-Euclidean Poincaré disk hyperbolic reflection group with audio-reactive conformal inversion and infinite geodesic tiling."
     },
     {
       "slug": "bioluminescent-abyss",
@@ -148,17 +148,17 @@
     },
     {
       "slug": "quantum-field-lattice",
-      "title": "Quantum Field Lattice",
+      "title": "Quantum Field Weave",
       "description": "Relativistic quantum vacuum fluctuation lattice with warped spacetime curvature, vibrating node packets and audio-reactive phase interference."
     },
     {
       "slug": "reaction-diffusion-core",
-      "title": "Reaction Diffusion Core",
+      "title": "Growing Pattern Core",
       "description": "Gray-Scott chemical reaction-diffusion morphogenesis with audio-reactive feed rates, cellular Turing patterns and iridescent color mapping."
     },
     {
       "slug": "cymatic-liquid-matrix",
-      "title": "Cymatic Liquid Matrix",
+      "title": "Cymatic Liquid Grid",
       "description": "Faraday liquid surface standing wave resonance under acoustic multi-tone excitation with specular fluid reflections and audio-reactive modal lattice interference."
     },
     {
@@ -168,12 +168,12 @@
     },
     {
       "slug": "voronoi-bioluminescence",
-      "title": "Voronoi Bioluminescence",
+      "title": "Cell Bioluminescence",
       "description": "Living Voronoi cellular foam tissue with audio-reactive cytoplasmic currents, phosphorescent organelle cores and iridescent membrane tension."
     },
     {
       "slug": "ferrofluid-spikes",
-      "title": "Ferrofluid Spikes",
+      "title": "Liquid Spike Spikes",
       "description": "Magnetic liquid ferrofluid simulation with audio-reactive Rosensweig hedgehog spikes, surface meniscus tension and specular obsidian iridescence."
     },
     {
@@ -188,8 +188,8 @@
     },
     {
       "slug": "hyperbolic-tessellation",
-      "title": "Hyperbolic Tessellation",
-      "description": "Poincar\u00e9 disk hyperbolic tessellation with infinite quasicrystal reflection symmetry, audio-reactive conformal metric warping, and iridescent spectral fringes."
+      "title": "Curved Tile Pattern",
+      "description": "Poincaré disk hyperbolic tessellation with infinite quasicrystal reflection symmetry, audio-reactive conformal metric warping, and iridescent spectral fringes."
     },
     {
       "slug": "accretion-disk",
@@ -198,13 +198,13 @@
     },
     {
       "slug": "chromatic-quasicrystal",
-      "title": "Chromatic Quasicrystal",
+      "title": "Color Split Star Tile",
       "description": "Aperiodic eight-fold quasicrystalline plane wave interference with iridescent diffraction vertices and audio-reactive phase resonance."
     },
     {
       "slug": "hyperbolic-disk-fractal",
-      "title": "Hyperbolic Disk Fractal",
-      "description": "Conformal hyperbolic Poincar\u00e9 disk with infinite Apollonian circle inversions, audio-reactive conformal metric warping, and iridescent chromatic diffraction vertices."
+      "title": "Curved Disk Fractal",
+      "description": "Conformal hyperbolic Poincaré disk with infinite Apollonian circle inversions, audio-reactive conformal metric warping, and iridescent chromatic diffraction vertices."
     },
     {
       "slug": "magnetar-quantum-flux",
@@ -218,7 +218,7 @@
     },
     {
       "slug": "quantum-chromodynamic-lattice",
-      "title": "Quantum Chromodynamic Lattice",
+      "title": "Quantum Chromodynamic Weave",
       "description": "4D spacetime SU(3) gluon flux tubes and topological instanton vortex lines. Bass pulses the color gauge potential, mids twist topological winding, highs shimmer quantum fluctuations."
     },
     {
@@ -228,7 +228,7 @@
     },
     {
       "slug": "gravitational-caustic-microlens",
-      "title": "Gravitational Caustic Microlens",
+      "title": "Gravitational Water Light Microlens",
       "description": "Binary gravitational lens caustic curves with astroid critical folds, relativistic photon deflection, and intense chromatic caustic flare singularities. Bass contracts the Einstein ring radius, mids warp the fold and cusp caustic topology, highs explode micro-caustic relativistic amplification."
     },
     {
@@ -243,12 +243,12 @@
     },
     {
       "slug": "ditherpunk-terminal-matrix",
-      "title": "Ditherpunk Terminal Matrix",
+      "title": "Dot Print Terminal Grid",
       "description": "1-bit cybernetic ditherpunk terminal raster with 4x4 Bayer ordered dithering matrix, vintage amber/emerald phosphor bloom, and audio-reactive scanline glitch. Bass expands the central telemetry orb, mids shift the threshold dither lattice, highs inject phosphor burst noise."
     },
     {
       "slug": "liminal-void-haze",
-      "title": "Liminal Void Haze",
+      "title": "Quiet Dusk Void Haze",
       "description": "Hypnagogic brutalist infinite corridor with volumetric atmospheric haze, stark rectangular portal lightframes, and dark spatial perspective. Bass contracts the corridor perspective depth, mids sweep portal illumination gradients, highs scatter atmospheric fog caustics."
     },
     {
@@ -258,12 +258,12 @@
     },
     {
       "slug": "neo-brutalist-concrete-monolith",
-      "title": "Neo-Brutalist Concrete Monolith",
+      "title": "Neo-Bold Concrete Tall Block",
       "description": "Stark Swiss architectural concrete facade with rhythmic modular window slots, dramatic directional shadow casting, and audio-reactive structural illumination. Bass displaces the monolithic architectural slabs, mids illuminate recessed neon light slots, highs project directional casting shadows."
     },
     {
       "slug": "analog-crt-phosphor-bloom",
-      "title": "Analog CRT Phosphor Bloom",
+      "title": "Analog CRT Glow Bloom",
       "description": "Cathode ray oscilloscope vector bloom with curved CRT barrel distortion, dual Lissajous electron beam traces, phosphor decay persistence, and scanline raster glow. Bass expands the screen curvature and beam diameter, mids modulate harmonic Lissajous ratios, highs flare phosphor halo bloom."
     },
     {
@@ -273,12 +273,12 @@
     },
     {
       "slug": "cymatics-sine-chladni-resonance",
-      "title": "Cymatics Sine Chladni Resonance",
+      "title": "Sound Ripples Sine Sand Ring Resonance",
       "description": "2D acoustic Chladni plate resonance showing nodal vibration geometry where sand grains collect into harmonic standing wave figures. Bass drives vibrational energy and plate rim pulsation, mids shift modal integer ratios, highs scatter micro-grain sand particles."
     },
     {
       "slug": "cymatics-sine-harmonic-ripples",
-      "title": "Cymatics Sine Harmonic Ripples",
+      "title": "Sound Ripples Sine Harmonic Ripples",
       "description": "Intersecting circular acoustic Bessel standing wave rings with audio-reactive nodal interference clusters and metallic plate highlights. Bass deepens the central wavefront displacement, mids modulate multi-focus ripple frequencies, highs ignite luminous amber nodal boundaries."
     },
     {
@@ -293,7 +293,7 @@
     },
     {
       "slug": "demoscene-plasma-sine-matrix",
-      "title": "Demoscene Plasma Sine Matrix",
+      "title": "Demoscene Plasma Sine Grid",
       "description": "Classic demoscene trigonometric sine-plasma shader with multi-frequency wave summing, fire orange palette cycling, and electric cyan edge glows. Bass accelerates plasma turbulence and central pulsation, mids cycle interference harmonics, highs illuminate electric cyan coronal flares."
     },
     {
@@ -303,7 +303,7 @@
     },
     {
       "slug": "pixel-art-8bit-dither-matrix",
-      "title": "Pixel Art 8-Bit Dither Matrix",
+      "title": "Pixel Art 8-Bit Dither Grid",
       "description": "Classic four-tone green Game Boy shader with Bayer ordered matrix dithering, block quantization, and CRT pixel grid scanlines. Bass drives pixel grid stepping and wave ripple, mids expand dynamic dither threshold patterns, highs illuminate brightest phosphor greens."
     },
     {
@@ -313,12 +313,12 @@
     },
     {
       "slug": "holographic-iridescent-thin-film",
-      "title": "Holographic Iridescent Thin Film",
+      "title": "Holographic Pearl Glow Thin Film",
       "description": "Optical thin-film interference shader with refractive spectral dispersion, pearlescent fluid ripples, and dynamic chromatic caustic sheen. Bass modulates refractive index depth, mids warp iridescent wave curves, highs trigger shimmering caustic highlights."
     },
     {
       "slug": "holographic-iridescent-prismatic-flux",
-      "title": "Holographic Iridescent Prismatic Flux",
+      "title": "Holographic Pearl Glow Prismatic Flux",
       "description": "Multi-layered prismatic crystal dispersion with rotating Fresnel polarization angles, liquid metallic sheen, and spectral caustic flares. Bass drives crystal facet breathing, mids rotate refractive polarization angles, highs illuminate shimmering spectral caustic dispersion."
     },
     {
@@ -348,42 +348,42 @@
     },
     {
       "slug": "technical-blueprint-specimen-matrix",
-      "title": "Technical Blueprint Specimen Matrix",
+      "title": "Technical Blueprint Specimen Grid",
       "description": "Speculative biological schematic blueprint shader with sectional specimen contour rings, radial coordinate calipers, and technical drafting callouts. Bass modulates sectional contour breathing, mids sweep drafting alignment arcs, highs trigger luminous chalk-white specimen flares."
     },
     {
       "slug": "ditherpunk",
-      "title": "Ditherpunk 1-Bit",
+      "title": "Dot Print Ripple",
       "description": "High-contrast duo-tone stippling and 1-bit Bayer matrices with audio-reactive cyber-glyphs."
     },
     {
       "slug": "indie_psychedelic",
-      "title": "Indie Psychedelia",
+      "title": "Warm Melt Swirls",
       "description": "Dreamy interior perspectives, organic vines sprouting into fractals, and fluid domain warp."
     },
     {
       "slug": "lilliputian_surreal",
-      "title": "Lilliputian Surreal",
+      "title": "Giant Moon & Tiny Horizon",
       "description": "Miniature figures traversing titanic anatomical objects inside uncanny domestic landscapes."
     },
     {
       "slug": "liminal_void",
-      "title": "Liminal Void",
+      "title": "Quiet Dusk Water",
       "description": "Desolate concrete architecture, infinite reflective water plane, and solitary silhouettes at dusk."
     },
     {
       "slug": "riso_manga_zine",
-      "title": "Risograph Manga",
+      "title": "Two-Ink Dot Print",
       "description": "Halftone Ben-Day dots, CMYK screen misregistration, and fluorescent spot inks in real time."
     },
     {
       "slug": "thundr_brutalist",
-      "title": "Thundr Brutalism",
+      "title": "Stacked Poster Bars",
       "description": "Utilitarian barcodes, receipt monospace typography, and distressed vector textures."
     },
     {
       "slug": "ukiyoe_cartography",
-      "title": "Ukiyo-e Cartography",
+      "title": "Wave Map Lines",
       "description": "Edo-period antique mapmaking, topographical contour ripples, and indigo rice paper."
     },
     {
@@ -393,32 +393,32 @@
     },
     {
       "slug": "y2k-acid-liquid-matrix",
-      "title": "Y2K Acid Liquid Matrix",
+      "title": "Y2K Acid Liquid Grid",
       "description": "Fluid molten chrome displacement matrix with undulating iridescent ripples, vivid acid magenta caustics, and audio-reactive specular contours. Bass deepens the chrome fluid displacement, mids accelerate the liquid wave matrix, and highs shimmer metallic cyan reflection highlights."
     },
     {
       "slug": "ditherpunk-bayer-matrix-threshold",
-      "title": "1-Bit Ditherpunk Bayer Matrix Threshold",
+      "title": "1-Bit Dot Print Bayer Grid Threshold",
       "description": "High-contrast 1-bit Bayer ordered dither shader with audio-reactive threshold modulation, sacred cyber-glyph lattices, and duo-tone Klein blue and ivory palette. Bass drives radial shockwave distortion, mids rotate the Bayer dither matrix, and highs scatter binary grain."
     },
     {
       "slug": "ditherpunk-cyber-glyph-lattice",
-      "title": "1-Bit Ditherpunk Cyber Glyph Lattice",
+      "title": "1-Bit Dot Print Cyber Glyph Weave",
       "description": "Esoteric cyber-glyph grid shader with 1-bit procedural blue noise dithering, audio-reactive interference waves, and duo-tone stippling. Bass pulses the geometric glyph scale, mids shift the horizontal scanline frequency, and highs ignite stippled dither sparks."
     },
     {
       "slug": "suprematist-forms-kinetic-red-wedge",
-      "title": "Suprematist Forms Kinetic Red Wedge",
+      "title": "Shape Forms Kinetic Red Wedge",
       "description": "Dynamic Suprematist composition featuring a sharp vermilion wedge cleaving through geometric tension fields, floating carbon black quadrilaterals, and raw linen canvas ground. Bass drives the red wedge penetration depth, mids rotate intersecting rectangular planes, and highs ignite constructivist point markers."
     },
     {
       "slug": "suprematist-forms-floating-black-quadrilateral",
-      "title": "Suprematist Forms Floating Black Quadrilateral",
+      "title": "Shape Forms Floating Black Quadrilateral",
       "description": "Zero-degree Suprematist spatial study featuring monumental floating carbon black quadrilaterals, tensioned diagonal intersecting bars, and revolutionary vermilion disk accents on raw textured linen canvas. Bass pulses geometric quadrilateral scale, mids shift the diagonal balance axis, and highs modulate edge tension fields."
     },
     {
       "slug": "data-landscape-topographic-frequency-contour",
-      "title": "Data Landscape Topographic Frequency Contour",
+      "title": "Data Landscape Map Frequency Contour",
       "description": "Audio-reactive topological data landscape featuring stacked horizontal elevation contours that warp and crest to the sound. Bass drives the monumental central ridge peaks, mids displace lateral frequency modulations, and highs trigger glowing cyan contour scanlines across a deep oceanic abyssal ground."
     },
     {
@@ -428,12 +428,12 @@
     },
     {
       "slug": "cymatics-sine-nodal-frequency-matrix",
-      "title": "Cymatics Sine Nodal Frequency Matrix",
+      "title": "Sound Ripples Sine Nodal Frequency Grid",
       "description": "Audio-reactive Chladni cymatics visualization modeling two-dimensional acoustic plate vibrations. Bass frequencies flex modal vibration antinodes, mid frequencies modulate secondary harmonic nodal geometry, and high frequencies ignite luminous white standing-wave grain boundaries over deep oceanic obsidian."
     },
     {
       "slug": "cymatics-sine-harmonic-quadrupole-field",
-      "title": "Cymatics Sine Harmonic Quadrupole Field",
+      "title": "Sound Ripples Sine Harmonic Quadrupole Field",
       "description": "Audio-reactive acoustic quadrupole field simulation featuring rotating quadrupolar wave interference lobes and concentric acoustic trap nodes. Bass pulses quadrupole amplitude and radial antinodes, mids modulate multipole harmonic deformation, and highs spark electric cyan phase boundaries."
     },
     {
@@ -448,7 +448,7 @@
     },
     {
       "slug": "acid-graphics-iridescent-liquid-twirl",
-      "title": "Acid Graphics Iridescent Liquid Twirl",
+      "title": "Acid Graphics Pearl Glow Liquid Twirl",
       "description": "Audio-reactive acid graphics liquid simulation featuring a logarithmic spiral chrome vortex. Bass pulses expand and contract the central vortex aperture, mid frequencies modulate concentric liquid interference ripples, and high frequencies trigger vibrant chromatic aberration flares across electric lime and ultraviolet gradients."
     },
     {
@@ -468,8 +468,8 @@
     },
     {
       "slug": "op-art-concentric-moire-interference",
-      "title": "Op-Art Concentric Moir\u00e9 Interference",
-      "description": "Audio-reactive kinetic Op-Art visualizer featuring dual interfering circular wavefields that generate pulsating moir\u00e9 interference bands. Bass frequencies swell wave amplitude and radial spacing, mid frequencies modulate optical interference frequency, and high frequencies ignite vibrant electric crimson edge fringes."
+      "title": "Op-Art Concentric Cross Wave Ripples",
+      "description": "Audio-reactive kinetic Op-Art visualizer featuring dual interfering circular wavefields that generate pulsating moiré interference bands. Bass frequencies swell wave amplitude and radial spacing, mid frequencies modulate optical interference frequency, and high frequencies ignite vibrant electric crimson edge fringes."
     },
     {
       "slug": "op-art-hypnotic-checkerboard-warp",
@@ -488,27 +488,27 @@
     },
     {
       "slug": "retro-surreal-celestial-portal-matrix",
-      "title": "Retro-Surreal Celestial Portal Matrix",
+      "title": "Retro-Dream Celestial Portal Grid",
       "description": "Audio-reactive retro-surrealist visualizer featuring antique celestial engraving rings inside terracotta and vintage teal portals. Bass pulses the central astral orb and cosmic ring radius, mids warp concentric engraving contour lines, and highs illuminate celestial starburst flares."
     },
     {
       "slug": "retro-surreal-astronomical-clockwork-horizon",
-      "title": "Retro-Surreal Astronomical Clockwork Horizon",
+      "title": "Retro-Dream Astronomical Clockwork Horizon",
       "description": "Audio-reactive metaphysical collage visualizer featuring intersecting astronomical astrolabe rings and antique lunar disc geometry. Bass drives the gravitational warp, mids modulate fine copperplate engraving hatching density, and highs sweep ethereal atmospheric twilight gradients."
     },
     {
       "slug": "bauhaus-geometry-constructivist-orbital-harmony",
-      "title": "Bauhaus Geometry Constructivist Orbital Harmony",
+      "title": "Bauhaus Geometry Poster Orbital Harmony",
       "description": "Audio-reactive Bauhaus constructivist visualizer featuring kinetic primary color quadrant disks, intersecting constructivist diagonal axes, and concentric orbital rings. Bass pulses the central crimson disk and geometric quadrant scale, mids rotate interlocking navy circular segments, and highs trigger cadmium yellow diagonal flares."
     },
     {
       "slug": "bauhaus-geometry-kinetic-quadrant-tessellation",
-      "title": "Bauhaus Geometry Kinetic Quadrant Tessellation",
+      "title": "Bauhaus Geometry Kinetic Quadrant Tile Pattern",
       "description": "Audio-reactive Bauhaus geometric tessellation visualizer featuring rhythmic primary color concentric arcs, kinetic quadrant dividers, and constructivist diagonal bars. Bass modulates the central geometric core and quadrant expansion, mids drive concentric circular arc rotation, and highs activate crisp constructivist cross-hatch stippling."
     },
     {
       "slug": "vector-wireframe-phosphor-tesseract-hypercube",
-      "title": "Vector Wireframe Phosphor Tesseract Hypercube",
+      "title": "Vector Wireframe Glow Tesseract Hypercube",
       "description": "Audio-reactive 1980s vector CRT visualizer rendering a rotating 4D tesseract wireframe with luminous phosphor glow. Bass pulses the outer hypercube scale and beam intensity, mids rotate inner 4D perspective axes, and highs trigger intense vector CRT electron bloom."
     },
     {
@@ -518,17 +518,17 @@
     },
     {
       "slug": "riso-manga-zine-halftone-dot-matrix",
-      "title": "Riso Manga Zine Halftone Dot Matrix",
+      "title": "Riso Manga Zine Dot Print Dot Grid",
       "description": "Interactive audio-reactive risograph print shader rendering screen halftone dot matrices in fluorescent spot inks. Bass pulses halftone dot scale and ink spread, mids rotate print angle separation, and highs modulate fluorescent ink misregistration."
     },
     {
       "slug": "riso-manga-zine-chromatic-ink-misregistration",
-      "title": "Riso Manga Zine Chromatic Ink Misregistration",
+      "title": "Riso Manga Zine Color Split Ink Misregistration",
       "description": "Audio-reactive risograph manga shader featuring speedline dynamics and spot-color ink misregistration. Bass commands ink saturation depth, mids pulse dynamic speedline convergence, and highs trigger physical riso print plate misregistration."
     },
     {
       "slug": "minimal-signal-datamatics-barcode-matrix",
-      "title": "Minimal Signal Datamatics Barcode Matrix",
+      "title": "Minimal Signal Datamatics Barcode Grid",
       "description": "Audio-reactive binary data matrix and barcode visualizer inspired by Ryoji Ikeda. Bass pulses the high-density bitstream, mids shift vertical scanlines, and highs ignite vermilion signal impulses."
     },
     {
@@ -548,82 +548,82 @@
     },
     {
       "slug": "cymatics-sine-chladni-plate-resonance",
-      "title": "Cymatics Sine Chladni Plate Resonance",
+      "title": "Sound Ripples Sine Sand Ring Plate Resonance",
       "description": "Audio-reactive Chladni plate cymatics visualizer. Bass shifts modal standing-wave frequencies, mids warp geometric nodal lines, and highs vibrate granular sand dispersion."
     },
     {
       "slug": "cymatics-sine-harmonic-modal-interference",
-      "title": "Cymatics Sine Harmonic Modal Interference",
+      "title": "Sound Ripples Sine Harmonic Modal Ripples",
       "description": "Audio-reactive circular modal cymatics visualizer. Bass drives radial Bessel diaphragm oscillation, mids modulate harmonic interference sectors, and highs disperse resonant nodal ripples."
     },
     {
       "slug": "analog-crt-aperture-grille-phosphor-bloom",
-      "title": "Analog CRT Aperture Grille Phosphor Bloom",
+      "title": "Analog CRT Glow Bloom",
       "description": "Audio-reactive Trinitron CRT visualizer. Bass modulates magnetic deflection and spherical tube barrel distortion, mids ignite RGB phosphor triad bloom, and highs vibrate raster scanline luminescence."
     },
     {
       "slug": "analog-crt-electron-beam-raster-deflection",
-      "title": "Analog CRT Electron Beam Raster Deflection",
+      "title": "Analog CRT Electron Beam Scan Drift",
       "description": "Audio-reactive CRT electron beam oscilloscope. Bass drives magnetic deflection coil amplitude, mids shape Lissajous beam trajectories, and highs energize phosphor trace bloom."
     },
     {
       "slug": "suprematist-blocks-kinetic-red-wedge",
-      "title": "Suprematist Blocks Kinetic Red Wedge",
+      "title": "Shape Blocks Kinetic Red Wedge",
       "description": "Audio-reactive Suprematist composition inspired by El Lissitzky. Bass drives the vermilion wedge thrust, mids rotate the constructivist beams, and highs pulse the geometric accents."
     },
     {
       "slug": "suprematist-blocks-malevich-floating-plane",
-      "title": "Suprematist Blocks Malevich Floating Plane",
+      "title": "Shape Blocks Malevich Floating Plane",
       "description": "Audio-reactive Malevich-inspired Suprematist planes. Bass pulses the central black quadrilateral, mids drift the vermilion satellite bars, and highs sharpen the edge tension."
     },
     {
       "slug": "brutalist-architecture-monolith-facade",
-      "title": "Brutalist Architecture Monolith Facade",
+      "title": "Bold Architecture Tall Block Facade",
       "description": "Audio-reactive Brutalist concrete facade inspired by Le Corbusier and Soviet modernism. Bass shifts the monumental cantilevers, mids sweep the shadow angle, and highs sharpen the concrete relief."
     },
     {
       "slug": "brutalist-architecture-spomenik-rib-vault",
-      "title": "Brutalist Architecture Spomenik Rib Vault",
+      "title": "Bold Architecture Spomenik Rib Vault",
       "description": "Audio-reactive Spomenik concrete monument. Bass pulses the brutalist oculus and ribs, mids rotate the directional sun relief, and highs illuminate the raw concrete edges."
     },
     {
       "slug": "ukiyoe-cartography-archipelago-contours",
-      "title": "Ukiyoe Cartography Archipelago Contours",
+      "title": "Ukiyoe Map Art Archipelago Contours",
       "description": "Audio-reactive Ukiyo-e woodblock cartography map. Bass swells the island elevation contours, mids drift the sea currents, and highs illuminate the rhumb lines and hanko seal."
     },
     {
       "slug": "ukiyoe-cartography-compass-tide-chart",
-      "title": "Ukiyoe Cartography Compass Tide Chart",
+      "title": "Ukiyoe Map Art Compass Tide Chart",
       "description": "Audio-reactive Ukiyo-e nautical tide chart. Bass pulses the compass rose, mids roll the Great Wave arc bands, and highs sharpen the woodblock degree ticks."
     },
     {
       "slug": "reaction-diffusion-belousov-spiral-waves",
-      "title": "Reaction Diffusion Belousov Spiral Waves",
+      "title": "Slow Spiral Waves",
       "description": "Audio-reactive Belousov-Zhabotinsky chemical wave visualizer. Bass expands the spiral wavefronts, mids advect the domain warp, and highs ignite the cinnabar reaction fronts."
     },
     {
       "slug": "reaction-diffusion-belousov-turing-coral",
-      "title": "Reaction Diffusion Belousov Turing Coral",
+      "title": "Growing Coral Spots",
       "description": "Audio-reactive Turing morphogenesis visualizer. Bass swells the coral-spot cells, mids bend the anisotropic lattice, and highs sharpen the cinnabar ridge contours."
     },
     {
       "slug": "ferrofluid-thinfilm-magnetic-spikes",
-      "title": "Ferrofluid Thinfilm Magnetic Spikes",
+      "title": "Liquid Spike Thinfilm Magnetic Spikes",
       "description": "Audio-reactive ferrofluid spike visualizer. Bass drives the magnetic spike amplitude, mids shift the thin-film interference spectrum, and highs sharpen the studio rim reflections."
     },
     {
       "slug": "ferrofluid-thinfilm-bismuth-corona",
-      "title": "Ferrofluid Thinfilm Bismuth Corona",
+      "title": "Liquid Spike Thinfilm Bismuth Corona",
       "description": "Audio-reactive bismuth thin-film interference visualizer. Bass pulses the dipole field lines, mids sweep the iridescent oil fringes, and highs ignite the corona ridges."
     },
     {
       "slug": "schlieren-caustics-refraction-cusps",
-      "title": "Schlieren Caustics Refraction Cusps",
+      "title": "Schlieren Water Light Refraction Cusps",
       "description": "Audio-reactive optical schlieren caustic visualizer. Bass focuses the nephroid caustic envelope, mids shift refractive dispersion, and highs sharpen the focal cusps."
     },
     {
       "slug": "schlieren-caustics-thermal-plume",
-      "title": "Schlieren Caustics Thermal Plume",
+      "title": "Schlieren Water Light Thermal Plume",
       "description": "Audio-reactive convective schlieren plume visualizer. Bass drives thermal turbulence, mids sweep refractive fringe density, and highs ignite the ivory filaments."
     },
     {
@@ -633,7 +633,7 @@
     },
     {
       "slug": "dichroic-fresnel-prismatic-caustics",
-      "title": "Dichroic Fresnel Prismatic Caustics",
+      "title": "Dichroic Fresnel Prismatic Water Light",
       "description": "Audio-reactive dichroic beam-splitter prism. Bass pulses beam aperture, mids rotate the optical cube, and highs ignite prismatic caustic filaments."
     },
     {
@@ -648,17 +648,17 @@
     },
     {
       "slug": "soap-film-newton-interference",
-      "title": "Soap Film Newton Interference",
+      "title": "Soap Film Newton Ripples",
       "description": "Audio-reactive thin-film soap membrane optical interference with swirling Newton rings."
     },
     {
       "slug": "mineral-birefringence-thin-section",
-      "title": "Mineral Birefringence Thin Section",
+      "title": "Mineral Rainbow Glass Thin Section",
       "description": "Audio-reactive cross-polarized mineral thin-section birefringence and Michel-Levy interference."
     },
     {
       "slug": "haeckel-radiolaria-discoidea-lattice",
-      "title": "Haeckel Radiolaria Discoidea Lattice",
+      "title": "Haeckel Radiolaria Discoidea Weave",
       "description": "Audio-reactive Haeckel Radiolaria lithograph visualizer. Bass pulses the cruciform silica skeleton, mids breathe through the honeycomb pore rings, and highs shimmer along the marginal spicules."
     },
     {
@@ -668,17 +668,17 @@
     },
     {
       "slug": "lichtenberg-acrylic-tree-breakdown",
-      "title": "Lichtenberg Acrylic Tree Breakdown",
+      "title": "Lightning Acrylic Tree Breakdown",
       "description": "High-voltage Lichtenberg dendritic breakdown tree frozen in cast obsidian acrylic with audio-reactive plasma filaments."
     },
     {
       "slug": "lichtenberg-corona-arc-lattice",
-      "title": "Lichtenberg Corona Arc Lattice",
+      "title": "Lightning Corona Arc Weave",
       "description": "Radial dielectric corona discharge and fractured quartz insulator arcs pulsing with audio-reactive high-voltage shimmer."
     },
     {
       "slug": "kelvin-helmholtz-shear-billows",
-      "title": "Kelvin-Helmholtz Shear Billows",
+      "title": "Cloud Wave-Air Ring Shear Billows",
       "description": "Stratified fluid shear layer curling into breaking Kelvin-Helmholtz vortex billows with audio-reactive crest curl."
     },
     {
@@ -698,32 +698,32 @@
     },
     {
       "slug": "ando-concrete-light-slit",
-      "title": "Ando Concrete Light Slit",
+      "title": "Sunbeam Wall",
       "description": "Audio-reactive Tadao Ando brutalist concrete light-slit visualizer. Bass pulses the blinding cruciform daylight aperture, mids breathe through volumetric shadow shafts, and highs graze the poured-concrete formwork grid."
     },
     {
       "slug": "cathedral-rose-caustic-prism",
-      "title": "Cathedral Rose Caustic Prism",
+      "title": "Cathedral Rose Water Light Prism",
       "description": "Audio-reactive Cathedral Rose Caustic Prism visualizer. Bass opens the radial stone tracery, mids sweep the prismatic caustic shafts, and highs shimmer across the stained-glass bevels."
     },
     {
       "slug": "kumiko-asanoha-shoji-lantern",
-      "title": "Kumiko Asanoha Shoji Lantern",
+      "title": "Wood Weave Asanoha Shoji Lantern",
       "description": "Audio-reactive Kumiko Asanoha Shoji Lantern visualizer. Bass pulses the warm amber lantern behind fibrous washi paper, mids breathe through the hexagonal timber lattice, and highs glint along the beveled hinoki cypress ribs."
     },
     {
       "slug": "kumiko-seigaiha-timber-screen",
-      "title": "Kumiko Seigaiha Timber Screen",
+      "title": "Wood Weave Seigaiha Timber Screen",
       "description": "Audio-reactive Kumiko Seigaiha Timber Screen visualizer. Bass expands the concentric cedar wave-arc glow, mids ripple across the backlit shoji paper, and highs catch the mortised hinoki wood grain."
     },
     {
       "slug": "belousov-zhabotinsky-spirals",
-      "title": "Belousov-Zhabotinsky Spirals",
+      "title": "Slow Ink Spirals",
       "description": "Audio-reactive Belousov-Zhabotinsky Spirals visualizer. Bass accelerates the chemical wavefronts, mids warp the convection currents, and highs illuminate the oxidized silver crests."
     },
     {
       "slug": "cruz-diez-chromosaturation-moire",
-      "title": "Cruz-Diez Chromosaturation Moire",
+      "title": "Cruz-Diez Chromosaturation Cross Wave",
       "description": "Audio-reactive Cruz-Diez Chromosaturation Moire visualizer. Bass bends the interference wave, mids shift louver density, and highs brighten the ivory chromatic slats."
     },
     {
@@ -748,27 +748,27 @@
     },
     {
       "slug": "phosphor-lissajous-scope",
-      "title": "Phosphor Lissajous Scope",
+      "title": "Glow Loop Curve Scope",
       "description": "Tektronix P31 phosphor CRT oscilloscope Lissajous trace. Bass drives harmonic knot scale, mids modulate phase ratio, highs sharpen phosphor beam bloom."
     },
     {
       "slug": "voronoi-basalt-fracture",
-      "title": "Voronoi Basalt Fracture",
+      "title": "Cell Basalt Fracture",
       "description": "Polygonal Voronoi columnar basalt fracture field. Bass pulses tectonic elevation, mids shift mineral lighting angle, highs ignite ember fissure seams."
     },
     {
       "slug": "faraday-standing-waves",
-      "title": "Faraday Standing Waves",
+      "title": "Standing Wave Standing Waves",
       "description": "Audio-reactive Faraday standing-wave fluid lattice. Bass drives harmonic wave amplitude, mids shift symmetry, highs sharpen meniscus speculars."
     },
     {
       "slug": "voronoi-basalt-caustics",
-      "title": "Voronoi Basalt Caustics",
+      "title": "Cell Basalt Water Light",
       "description": "Audio-reactive columnar basalt fracture cells with refracted water caustics. Bass pulses cell relief, mids warp caustics, highs brighten edge glint."
     },
     {
       "slug": "moire-optical-fringes",
-      "title": "Moire Optical Fringes",
+      "title": "Cross Wave Optical Fringes",
       "description": "Audio-reactive concentric Moire optical interference fringes with silver-halide grain."
     },
     {
@@ -778,12 +778,12 @@
     },
     {
       "slug": "poincare-hyperbolic-tessellation",
-      "title": "Poincare Hyperbolic Tessellation",
+      "title": "Poincare Curved Tile Pattern",
       "description": "Conformal Poincare disk hyperbolic tessellation. Bass pulses the hyperbolic curvature, mids drift the conformal fold, highs sharpen the ink borders."
     },
     {
       "slug": "max-bill-mobius-raymarch",
-      "title": "Max Bill Mobius Raymarch",
+      "title": "Max Bill Mobius 3D Light",
       "description": "Raymarched Max Bill Endless Loop granite sculpture. Bass pulses the ribbon thickness, mids twist the torsion, highs catch the bronze rim."
     },
     {
@@ -793,7 +793,7 @@
     },
     {
       "slug": "soto-kinetic-penetrable-moire",
-      "title": "Soto Kinetic Penetrable Moire",
+      "title": "Soto Kinetic Penetrable Cross Wave",
       "description": "Audio-reactive kinetic rod-array moire interference inspired by Jesus Rafael Soto."
     },
     {
@@ -803,7 +803,7 @@
     },
     {
       "slug": "urushi-raden-iridescence",
-      "title": "Urushi Raden Iridescence",
+      "title": "Urushi Raden Pearl Glow",
       "description": "Obsidian urushi lacquer with domain-warped gold maki-e stream contours and audio-reactive iridescent raden mother-of-pearl arcs."
     },
     {
@@ -813,12 +813,12 @@
     },
     {
       "slug": "vals-clerestory-caustics",
-      "title": "Vals Clerestory Caustics",
+      "title": "Vals Clerestory Water Light",
       "description": "Layered Valser quartzite strata cut by narrow clerestory light slits over audio-reactive thermal water caustics."
     },
     {
       "slug": "chladni-nodal-sand",
-      "title": "Chladni Nodal Sand",
+      "title": "Sand Ring Nodal Sand",
       "description": "Analytical Chladni plate standing-wave eigenmodes with audio-reactive quartz sand accumulating along zero-crossing nodal lines."
     },
     {
@@ -828,12 +828,12 @@
     },
     {
       "slug": "soap-film-lipid-interference",
-      "title": "Soap Film Lipid Interference",
+      "title": "Soap Film Lipid Ripples",
       "description": "Audio-reactive thin-film soap bubble optical interference across drifting lipid islands."
     },
     {
       "slug": "fresnel-lighthouse-caustics",
-      "title": "Fresnel Lighthouse Caustics",
+      "title": "Fresnel Lighthouse Water Light",
       "description": "Audio-reactive stepped Fresnel dioptric lighthouse optics and amber-indigo caustics."
     },
     {
@@ -843,7 +843,7 @@
     },
     {
       "slug": "dichroic-lattice-caustics",
-      "title": "Dichroic Lattice Caustics",
+      "title": "Dichroic Weave Water Light",
       "description": "Audio-reactive dichroic glass lattice with thin-film spectral interference and domain-warped caustic ribbons."
     },
     {
@@ -853,7 +853,7 @@
     },
     {
       "slug": "rayleigh-benard-convection",
-      "title": "Rayleigh Benard Convection",
+      "title": "Warm Rising Currents",
       "description": "Audio-reactive Rayleigh-Benard thermal convection cells with domain-warped buoyancy plumes and heat-flux gradients."
     },
     {
@@ -873,17 +873,17 @@
     },
     {
       "slug": "liesegang-precipitation-rings",
-      "title": "Liesegang Precipitation Rings",
+      "title": "Layered Ink Rings",
       "description": "Ostwald supersaturation Liesegang chemical precipitation rings in mineral ochre and cobalt with audio-reactive diffusion waves. Free to embed."
     },
     {
       "slug": "bayer-ditherpunk-wave",
-      "title": "Bayer Ditherpunk Wave",
+      "title": "Bayer Dot Print Wave",
       "description": "1-bit ordered 4x4 Bayer matrix halftone dithering over audio-reactive interference waves in bone ivory, obsidian, and vermilion edge quantization."
     },
     {
       "slug": "cathedral-stained-caustics",
-      "title": "Cathedral Stained Caustics",
+      "title": "Cathedral Stained Water Light",
       "description": "Audio-reactive leaded stained-glass mosaic with jewel-tone refractive cells, dark lead came mullions, and caustic light shimmer."
     },
     {
@@ -893,7 +893,7 @@
     },
     {
       "slug": "pinched-torus-caustics",
-      "title": "Pinched Torus Caustics",
+      "title": "Pinched Torus Water Light",
       "description": "Topological pinched-torus light field with audio-reactive meridian ribs, spectral violet-teal-copper dispersion, and luminous cusp caustics."
     },
     {
@@ -903,7 +903,7 @@
     },
     {
       "slug": "gyroid-caustic-lattice",
-      "title": "Gyroid Caustic Lattice",
+      "title": "Gyroid Water Light Weave",
       "description": "Audio-reactive 3D raymarched triply periodic gyroid minimal surface with Gaussian curvature shading and internal caustic glow."
     },
     {
@@ -918,7 +918,7 @@
     },
     {
       "slug": "ferrofluid-rosensweig-spikes",
-      "title": "Ferrofluid Rosensweig Spikes",
+      "title": "Liquid Spike Rosensweig Spikes",
       "description": "Audio-reactive hexagonal Rosensweig ferrofluid spike lattice with obsidian specular highlights and warm brass-amber reflections. Free to embed, made in Infinite."
     },
     {
@@ -928,7 +928,7 @@
     },
     {
       "slug": "petri-meniscus-caustics",
-      "title": "Petri Meniscus Caustics",
+      "title": "Petri Meniscus Water Light",
       "description": "Standing-wave Faraday interference lattice inside a circular glass Petri meniscus with emerald-phosphor specular crests."
     },
     {
@@ -943,22 +943,22 @@
     },
     {
       "slug": "bessel-drumhead-interference",
-      "title": "Bessel Drumhead Interference",
+      "title": "Drumhead Ripples",
       "description": "Audio-reactive Bessel drumhead nodal eigenmode interference shader."
     },
     {
       "slug": "liesegang-sandstone-rings",
-      "title": "Liesegang Sandstone Rings",
+      "title": "Ink Ring Sandstone Rings",
       "description": "Audio-reactive Liesegang sandstone precipitation bands shader."
     },
     {
       "slug": "belousov-turing-morphogenesis",
-      "title": "Belousov Turing Morphogenesis",
+      "title": "Growing Spot Pattern",
       "description": "Audio-reactive Belousov-Turing chemical wave morphogenesis shader."
     },
     {
       "slug": "fresnel-zone-diffraction",
-      "title": "Fresnel Zone Diffraction",
+      "title": "Fresnel Zone Light Split",
       "description": "Audio-reactive Fresnel zone plate wave interference shader."
     },
     {
@@ -968,32 +968,32 @@
     },
     {
       "slug": "birefringent-calcite-lattice",
-      "title": "Birefringent Calcite Lattice",
+      "title": "Birefringent Calcite Weave",
       "description": "Audio-reactive polarized calcite birefringence and optical interference shader. Free to embed, made in Infinite by Naman Soni."
     },
     {
       "slug": "heliostat-parabolic-caustics",
-      "title": "Heliostat Parabolic Caustics",
+      "title": "Heliostat Parabolic Water Light",
       "description": "Audio-reactive concentrating solar heliostat caustic beams shader. Free to embed, made in Infinite by Naman Soni."
     },
     {
       "slug": "soap-film-iridescent-shear",
-      "title": "Soap Film Iridescent Shear",
+      "title": "Soap Film Pearl Glow Shear",
       "description": "Audio-reactive thin-film soap-bubble optical interference shader. Free to embed, made in Infinite by Naman Soni."
     },
     {
       "slug": "apollonian-gasket-fold",
-      "title": "Apollonian Gasket Fold",
+      "title": "Nested Circle Art",
       "description": "Audio-reactive Apollonian circle-inversion gasket in burnished brass and obsidian slate. Free to embed, made in Infinite by Naman Soni."
     },
     {
       "slug": "radiolarian-silica-lattice",
-      "title": "Radiolarian Silica Lattice",
+      "title": "Radiolarian Silica Weave",
       "description": "Audio-reactive Haeckel polycystine silica radiolarian skeleton shader with hexagonal pore cavities and abyssal rim glow. Free to embed, made in Infinite."
     },
     {
       "slug": "abalone-nacre-iridescence",
-      "title": "Abalone Nacre Iridescence",
+      "title": "Pearl Shell Shimmer",
       "description": "Audio-reactive abalone nacre mother-of-pearl Bragg thin-film interference shader. Free to embed, made in Infinite."
     },
     {
@@ -1003,7 +1003,7 @@
     },
     {
       "slug": "talbot-carpet-diffraction",
-      "title": "Talbot Carpet Diffraction",
+      "title": "Talbot Carpet Light Split",
       "description": "Audio-reactive WebGL near-field Fresnel Talbot carpet diffraction lattice."
     },
     {
@@ -1018,27 +1018,27 @@
     },
     {
       "slug": "kelvin-helmholtz-vortex",
-      "title": "Kelvin-Helmholtz Vortex",
+      "title": "Cloud Wave-Air Ring Vortex",
       "description": "Stratified fluid shear billows curling into Kelvin-Helmholtz vortices with audio-reactive shear velocity."
     },
     {
       "slug": "bessel-nodal-eigenmodes",
-      "title": "Bessel Nodal Eigenmodes",
+      "title": "Drum Ring Nodal Eigenmodes",
       "description": "Circular drumhead Bessel standing-wave eigenmodes with audio-reactive modal interference."
     },
     {
       "slug": "hyperbolic-poincare-tiling",
-      "title": "Hyperbolic Poincare Tiling",
+      "title": "Curved Poincare Tiling",
       "description": "Audio-reactive WebGL Poincare disk hyperbolic tessellation with Mobius geodesic reflections."
     },
     {
       "slug": "fraunhofer-slit-diffraction",
-      "title": "Fraunhofer Slit Diffraction",
+      "title": "Fraunhofer Slit Light Split",
       "description": "Audio-reactive WebGL Fraunhofer multi-slit optical diffraction and spectral dispersion."
     },
     {
       "slug": "voronoi-basalt-columns",
-      "title": "Voronoi Basalt Columns",
+      "title": "Cell Basalt Columns",
       "description": "Audio-reactive WebGL columnar basalt Voronoi fracture heightfield with geothermal fissure glow."
     },
     {
@@ -1053,7 +1053,7 @@
     },
     {
       "slug": "dioptric-fresnel-caustics",
-      "title": "Dioptric Fresnel Caustics",
+      "title": "Dioptric Fresnel Water Light",
       "description": "Audio-reactive WebGL stepped Fresnel dioptric glass prism caustics with chromatic dispersion."
     },
     {
@@ -1093,33 +1093,48 @@
     },
     {
       "slug": "kuramoto-phase-waves",
-      "title": "Kuramoto Phase Waves",
+      "title": "Pulse Phase Waves",
       "description": "Kuramoto coupled-oscillator phase turbulence and spiral chimera defects mapped across cobalt-amber wavefronts. Bass drives coupling synchronization, mids shift spiral frequency, and highs brighten defect cores."
     },
     {
       "slug": "cherenkov-phase-cone",
-      "title": "Cherenkov Phase Cone",
+      "title": "Glowing Blue Wake",
       "description": "Audio-reactive WebGL Cherenkov radiation Mach cone in deep reactor water."
     },
     {
       "slug": "ammann-beenker-quasicrystal",
-      "title": "Ammann-Beenker Quasicrystal",
+      "title": "Eight-Point Star Tile",
       "description": "Audio-reactive WebGL Ammann-Beenker 8-fold octagonal quasicrystal lattice."
     },
     {
       "slug": "cholesteric-liquid-crystal",
-      "title": "Cholesteric Liquid Crystal",
+      "title": "Oil Slick Swirls",
       "description": "Audio-reactive WebGL cholesteric liquid crystal fingerprint texture."
     },
     {
       "slug": "ising-spin-coarsening",
-      "title": "Ising Spin Coarsening",
+      "title": "Shifting Ink Islands",
       "description": "Audio-reactive WebGL 2D Ising ferromagnet spin-domain coarsening."
     },
     {
       "slug": "lichtenberg-corona-discharge",
-      "title": "Lichtenberg Corona Discharge",
+      "title": "Blue Lightning Branches",
       "description": "Branching high-voltage Lichtenberg dielectric breakdown filaments with audio-reactive cobalt arcs and ice-cyan corona tips."
+    },
+    {
+      "slug": "night-sky-tide",
+      "title": "Night Sky Tide",
+      "description": "Soft glowing waves drifting under a starry dusk sky, inspired by Creative Studio calm loop references and the yahi-rose-indigo palette."
+    },
+    {
+      "slug": "swaying-lighthouse-beam",
+      "title": "Swaying Lighthouse Beam",
+      "description": "A warm sweeping light beam cutting across quiet night ink and teal water, inspired by Creative Studio loop references and the khatam-night-ink palette."
+    },
+    {
+      "slug": "drifting-petal-rings",
+      "title": "Drifting Petal Rings",
+      "description": "Soft turning rings of paper petals on warm cream dusk tones, inspired by Creative Studio loop references and the teri-dusk palette."
     }
   ]
 }

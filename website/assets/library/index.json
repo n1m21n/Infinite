@@ -40,7 +40,7 @@
     },
     {
       "id": "metaball-lens",
-      "name": "Metaball Lens",
+      "name": "Liquid Blob Lens",
       "kind": "Filter",
       "tags": [
         "Glass",
@@ -76,7 +76,7 @@
     },
     {
       "id": "iridescent-orb",
-      "name": "Iridescent Orb",
+      "name": "Pearl Glow Orb",
       "kind": "Generator",
       "tags": [
         "Glass",
@@ -94,7 +94,7 @@
     },
     {
       "id": "phyllotaxis-bloom",
-      "name": "Phyllotaxis Bloom",
+      "name": "Sunflower Spiral Bloom",
       "kind": "Generator",
       "tags": [
         "Nature",
@@ -112,7 +112,7 @@
     },
     {
       "id": "lorenz-attractor",
-      "name": "Lorenz Attractor",
+      "name": "Butterfly Orbit",
       "kind": "Generator",
       "tags": [
         "chaos",
@@ -184,7 +184,7 @@
     },
     {
       "id": "clifford-attractor",
-      "name": "Clifford Attractor",
+      "name": "Clifford Orbit",
       "kind": "Generator",
       "tags": [
         "chaos",
@@ -202,7 +202,7 @@
     },
     {
       "id": "chladni-cymatics",
-      "name": "Chladni Cymatics",
+      "name": "Sand Ring Ripples",
       "kind": "Generator",
       "tags": [
         "physics",
@@ -220,7 +220,7 @@
     },
     {
       "id": "rossler-attractor",
-      "name": "R\u00f6ssler Attractor",
+      "name": "Rössler Orbit",
       "kind": "Generator",
       "tags": [
         "chaos",
@@ -275,7 +275,7 @@
     },
     {
       "id": "space-tape-fx",
-      "name": "Space Tape FX",
+      "name": "Space Tape Effect",
       "kind": "Filter",
       "tags": [
         "effects",
@@ -313,7 +313,7 @@
     },
     {
       "id": "de-jong-attractor",
-      "name": "De Jong Attractor",
+      "name": "De Jong Orbit",
       "kind": "Generator",
       "tags": [
         "math",
@@ -332,7 +332,7 @@
     },
     {
       "id": "mobius-strip-3d",
-      "name": "M\u00f6bius Strip 3D",
+      "name": "Möbius Strip 3D",
       "kind": "Generator",
       "tags": [
         "geometry",
@@ -340,7 +340,7 @@
         "topology",
         "parametric"
       ],
-      "description": "Parametric non-orientable M\u00f6bius ribbon with transverse tubular rungs, edge rails and orbiting satellites.",
+      "description": "Parametric non-orientable Möbius ribbon with transverse tubular rungs, edge rails and orbiting satellites.",
       "price": 0,
       "domain": "sketch",
       "category": "Sketch 3D",
@@ -370,7 +370,7 @@
     },
     {
       "id": "tape-phaser-fx",
-      "name": "Tape Phaser FX",
+      "name": "Tape Phaser Effect",
       "kind": "Filter",
       "tags": [
         "effects",
@@ -408,7 +408,7 @@
     },
     {
       "id": "hopalong-attractor",
-      "name": "Hopalong Attractor",
+      "name": "Hopalong Orbit",
       "kind": "Generator",
       "tags": [
         "math",
@@ -465,7 +465,7 @@
     },
     {
       "id": "shimmer-delay-fx",
-      "name": "Shimmer Delay FX",
+      "name": "Shimmer Delay Effect",
       "kind": "Filter",
       "tags": [
         "effects",
@@ -560,7 +560,7 @@
     },
     {
       "id": "formant-filter-fx",
-      "name": "Formant Filter FX",
+      "name": "Vowel Filter Effect",
       "kind": "Filter",
       "tags": [
         "effects",
@@ -598,7 +598,7 @@
     },
     {
       "id": "ikeda-attractor",
-      "name": "Ikeda Attractor",
+      "name": "Ikeda Orbit",
       "kind": "Generator",
       "tags": [
         "math",
@@ -655,7 +655,7 @@
     },
     {
       "id": "wavefolder-drive-fx",
-      "name": "Wavefolder Drive FX",
+      "name": "Warm Fold Drive Effect",
       "kind": "Filter",
       "tags": [
         "effects",
@@ -693,7 +693,7 @@
     },
     {
       "id": "svensson-attractor",
-      "name": "Svensson Attractor",
+      "name": "Svensson Orbit",
       "kind": "Generator",
       "tags": [
         "chaos",
@@ -748,7 +748,7 @@
     },
     {
       "id": "comb-resonator-fx",
-      "name": "Comb Resonator FX",
+      "name": "Comb Ring Effect",
       "kind": "Filter",
       "tags": [
         "effects",
@@ -767,7 +767,7 @@
     },
     {
       "id": "spectral-caustics",
-      "name": "Spectral Caustics",
+      "name": "Shimmer Water Light",
       "kind": "Generator",
       "tags": [
         "caustics",
@@ -841,7 +841,7 @@
     },
     {
       "id": "ring-modulator-fx",
-      "name": "Ring Modulator FX",
+      "name": "Ring Modulator Effect",
       "kind": "Filter",
       "tags": [
         "effects",
@@ -879,7 +879,7 @@
     },
     {
       "id": "halvorsen-attractor",
-      "name": "Halvorsen Attractor",
+      "name": "Halvorsen Orbit",
       "kind": "Generator",
       "tags": [
         "chaos",
@@ -934,7 +934,7 @@
     },
     {
       "id": "bitcrush-degrader-fx",
-      "name": "Bitcrush Degrader FX",
+      "name": "Bitcrush Degrader Effect",
       "kind": "Filter",
       "tags": [
         "effects",
@@ -972,7 +972,7 @@
     },
     {
       "id": "dejong-attractor",
-      "name": "De Jong Attractor",
+      "name": "De Jong Orbit",
       "kind": "Generator",
       "tags": [
         "chaos",
@@ -1010,7 +1010,7 @@
     },
     {
       "id": "karplus-strong-synth",
-      "name": "Karplus-Strong Synth",
+      "name": "Plucked Synth",
       "kind": "Generator",
       "tags": [
         "synth",
@@ -1029,7 +1029,7 @@
     },
     {
       "id": "frequency-shifter-fx",
-      "name": "Frequency Shifter FX",
+      "name": "Frequency Shifter Effect",
       "kind": "Filter",
       "tags": [
         "effects",
@@ -1124,7 +1124,7 @@
     },
     {
       "id": "hyperbolic-helicoid-3d",
-      "name": "Hyperbolic Helicoid 3D",
+      "name": "Curved Helicoid 3D",
       "kind": "Generator",
       "tags": [
         "geometry",
@@ -1143,7 +1143,7 @@
     },
     {
       "id": "granular-cloud-synth",
-      "name": "Granular Cloud Synth",
+      "name": "Cloud Synth",
       "kind": "Generator",
       "tags": [
         "synth",
@@ -1181,7 +1181,7 @@
     },
     {
       "id": "spectral-diffuser-fx",
-      "name": "Spectral Diffuser FX",
+      "name": "Shimmer Diffuser Effect",
       "kind": "Filter",
       "tags": [
         "effects",
@@ -1200,7 +1200,7 @@
     },
     {
       "id": "vowel-resonator-fx",
-      "name": "Vowel Resonator FX",
+      "name": "Vowel Ring Effect",
       "kind": "Filter",
       "tags": [
         "effects",
@@ -1238,7 +1238,7 @@
     },
     {
       "id": "hyperbolic-kaleidoscope",
-      "name": "Hyperbolic Kaleidoscope",
+      "name": "Curved Kaleidoscope",
       "kind": "Generator",
       "tags": [
         "hyperbolic",
@@ -1246,7 +1246,7 @@
         "kaleidoscope",
         "visuals"
       ],
-      "description": "Non-Euclidean Poincar\u00e9 disk hyperbolic reflection group with audio-reactive conformal inversion and infinite geodesic tiling.",
+      "description": "Non-Euclidean Poincaré disk hyperbolic reflection group with audio-reactive conformal inversion and infinite geodesic tiling.",
       "price": 0,
       "domain": "pixel",
       "category": "Pixel",
@@ -1276,7 +1276,7 @@
     },
     {
       "id": "hex-lattice",
-      "name": "Hex Lattice",
+      "name": "Hex Weave",
       "kind": "Generator",
       "tags": [
         "hexagon",
@@ -1314,7 +1314,7 @@
     },
     {
       "id": "aizawa-attractor",
-      "name": "Aizawa Attractor",
+      "name": "Aizawa Orbit",
       "kind": "Generator",
       "tags": [
         "chaos",
@@ -1332,7 +1332,7 @@
     },
     {
       "id": "thomas-attractor",
-      "name": "Thomas Attractor",
+      "name": "Thomas Orbit",
       "kind": "Generator",
       "tags": [
         "chaos",
@@ -1386,7 +1386,7 @@
     },
     {
       "id": "wave-terrain-synth",
-      "name": "Wave Terrain Synth",
+      "name": "Wave Landscape Synth",
       "kind": "Generator",
       "tags": [
         "synth",
@@ -1405,7 +1405,7 @@
     },
     {
       "id": "formant-vocal-synth",
-      "name": "Formant Vocal Synth",
+      "name": "Vowel Vocal Synth",
       "kind": "Generator",
       "tags": [
         "synth",
@@ -1424,7 +1424,7 @@
     },
     {
       "id": "pitch-shifter-delay-fx",
-      "name": "Pitch Shifter Delay FX",
+      "name": "Pitch Shifter Delay Effect",
       "kind": "Filter",
       "tags": [
         "effects",
@@ -1443,7 +1443,7 @@
     },
     {
       "id": "envelope-follower-wah-fx",
-      "name": "Envelope Follower Wah FX",
+      "name": "Envelope Follower Wah Effect",
       "kind": "Filter",
       "tags": [
         "effects",
@@ -1480,7 +1480,7 @@
     },
     {
       "id": "quantum-field-lattice",
-      "name": "Quantum Field Lattice",
+      "name": "Quantum Field Weave",
       "kind": "Generator",
       "tags": [
         "Pattern",
@@ -1498,7 +1498,7 @@
     },
     {
       "id": "chen-attractor",
-      "name": "Chen Attractor",
+      "name": "Chen Orbit",
       "kind": "Generator",
       "tags": [
         "chaos",
@@ -1589,7 +1589,7 @@
     },
     {
       "id": "resonant-drone-synth",
-      "name": "Resonant Drone Synth",
+      "name": "Warm Drone Synth",
       "kind": "Generator",
       "tags": [
         "synth",
@@ -1608,7 +1608,7 @@
     },
     {
       "id": "granular-freeze-reverb-fx",
-      "name": "Granular Freeze Reverb FX",
+      "name": "Cloud Freeze Reverb Effect",
       "kind": "Filter",
       "tags": [
         "effects",
@@ -1627,7 +1627,7 @@
     },
     {
       "id": "analog-chorus-flanger-fx",
-      "name": "Analog Chorus Flanger FX",
+      "name": "Analog Chorus Flanger Effect",
       "kind": "Filter",
       "tags": [
         "effects",
@@ -1646,7 +1646,7 @@
     },
     {
       "id": "reaction-diffusion-core",
-      "name": "Reaction Diffusion Core",
+      "name": "Growing Pattern Core",
       "kind": "Generator",
       "tags": [
         "Pattern",
@@ -1664,7 +1664,7 @@
     },
     {
       "id": "cymatic-liquid-matrix",
-      "name": "Cymatic Liquid Matrix",
+      "name": "Cymatic Liquid Grid",
       "kind": "Generator",
       "tags": [
         "Water",
@@ -1682,7 +1682,7 @@
     },
     {
       "id": "dadras-attractor",
-      "name": "Dadras Attractor",
+      "name": "Dadras Orbit",
       "kind": "Generator",
       "tags": [
         "chaos",
@@ -1725,7 +1725,7 @@
         "3d",
         "parametric"
       ],
-      "description": "3D cross-section projection of the 6D Calabi-Yau quintic threefold K\u00e4hler manifold with interlocking compactified sheets.",
+      "description": "3D cross-section projection of the 6D Calabi-Yau quintic threefold Kähler manifold with interlocking compactified sheets.",
       "price": 0,
       "domain": "sketch",
       "category": "Sketch 3D",
@@ -1792,7 +1792,7 @@
     },
     {
       "id": "rotary-speaker-doppler-fx",
-      "name": "Rotary Speaker Doppler FX",
+      "name": "Rotary Speaker Doppler Effect",
       "kind": "Filter",
       "tags": [
         "effects",
@@ -1811,7 +1811,7 @@
     },
     {
       "id": "spectral-gate-stutter-fx",
-      "name": "Spectral Gate Stutter FX",
+      "name": "Shimmer Gate Stutter Effect",
       "kind": "Filter",
       "tags": [
         "effects",
@@ -1848,7 +1848,7 @@
     },
     {
       "id": "voronoi-bioluminescence",
-      "name": "Voronoi Bioluminescence",
+      "name": "Cell Bioluminescence",
       "kind": "Generator",
       "tags": [
         "Organic",
@@ -1884,7 +1884,7 @@
     },
     {
       "id": "penrose-tiling",
-      "name": "Penrose Tiling",
+      "name": "Star Tiling",
       "kind": "Generator",
       "tags": [
         "geometry",
@@ -1928,7 +1928,7 @@
         "3d",
         "ruled-surface"
       ],
-      "description": "Eug\u00e8ne Charles Catalan's cycloidal ruled minimal surface (1842) featuring undulating helical ribbons.",
+      "description": "Eugène Charles Catalan's cycloidal ruled minimal surface (1842) featuring undulating helical ribbons.",
       "price": 0,
       "domain": "sketch",
       "category": "Sketch 3D",
@@ -1979,7 +1979,7 @@
     },
     {
       "id": "bbd-bucket-brigade-fx",
-      "name": "BBD Bucket Brigade FX",
+      "name": "BBD Bucket Brigade Effect",
       "kind": "Filter",
       "tags": [
         "effects",
@@ -1999,7 +1999,7 @@
     },
     {
       "id": "dynamic-transient-shaper-fx",
-      "name": "Dynamic Transient Shaper FX",
+      "name": "Dynamic Transient Shaper Effect",
       "kind": "Filter",
       "tags": [
         "effects",
@@ -2018,7 +2018,7 @@
     },
     {
       "id": "ferrofluid-spikes",
-      "name": "Ferrofluid Spikes",
+      "name": "Liquid Spike Spikes",
       "kind": "Generator",
       "tags": [
         "Physics",
@@ -2100,7 +2100,7 @@
         "minimal-surface",
         "topology"
       ],
-      "description": "Ernst Lebrecht Henneberg's non-orientable minimal surface (1875) with self-intersecting M\u00f6bius band topology and Neil's parabola boundary.",
+      "description": "Ernst Lebrecht Henneberg's non-orientable minimal surface (1875) with self-intersecting Möbius band topology and Neil's parabola boundary.",
       "price": 0,
       "domain": "sketch",
       "category": "Sketch 3D",
@@ -2170,7 +2170,7 @@
     },
     {
       "id": "schroeder-fdn-reverb-fx",
-      "name": "Schroeder FDN Reverb FX",
+      "name": "Schroeder FDN Reverb Effect",
       "kind": "Filter",
       "tags": [
         "effects",
@@ -2190,7 +2190,7 @@
     },
     {
       "id": "barberpole-flanger-fx",
-      "name": "Barberpole Flanger FX",
+      "name": "Endless Rising Flanger Effect",
       "kind": "Filter",
       "tags": [
         "effects",
@@ -2228,14 +2228,14 @@
     },
     {
       "id": "hyperbolic-tessellation",
-      "name": "Hyperbolic Tessellation",
+      "name": "Curved Tile Pattern",
       "kind": "Generator",
       "tags": [
         "Geometry",
         "Audio-Reactive",
         "Tessellation"
       ],
-      "description": "Poincar\u00e9 disk hyperbolic tessellation with infinite quasicrystal reflection symmetry, audio-reactive conformal metric warping, and iridescent spectral fringes.",
+      "description": "Poincaré disk hyperbolic tessellation with infinite quasicrystal reflection symmetry, audio-reactive conformal metric warping, and iridescent spectral fringes.",
       "price": 0,
       "domain": "pixel",
       "category": "Pixel",
@@ -2246,7 +2246,7 @@
     },
     {
       "id": "sprott-attractor",
-      "name": "Sprott Attractor",
+      "name": "Sprott Orbit",
       "kind": "Generator",
       "tags": [
         "chaos",
@@ -2265,7 +2265,7 @@
     },
     {
       "id": "apollonian-gasket",
-      "name": "Apollonian Gasket",
+      "name": "Nested Circles",
       "kind": "Generator",
       "tags": [
         "fractal",
@@ -2284,7 +2284,7 @@
     },
     {
       "id": "plucker-conoid-3d",
-      "name": "Pl\u00fccker's Conoid 3D",
+      "name": "Plücker's Conoid 3D",
       "kind": "Generator",
       "tags": [
         "geometry",
@@ -2341,7 +2341,7 @@
     },
     {
       "id": "spectral-additive-organ-synth",
-      "name": "Spectral Additive Organ Synth",
+      "name": "Shimmer Additive Organ Synth",
       "kind": "Generator",
       "tags": [
         "synth",
@@ -2361,7 +2361,7 @@
     },
     {
       "id": "stereo-pingpong-delay-fx",
-      "name": "Stereo Ping-Pong Delay FX",
+      "name": "Stereo Ping-Pong Delay Effect",
       "kind": "Filter",
       "tags": [
         "effects",
@@ -2380,7 +2380,7 @@
     },
     {
       "id": "tube-preamp-overdrive-fx",
-      "name": "Tube Preamp Overdrive FX",
+      "name": "Tube Preamp Overdrive Effect",
       "kind": "Filter",
       "tags": [
         "effects",
@@ -2419,7 +2419,7 @@
     },
     {
       "id": "chromatic-quasicrystal",
-      "name": "Chromatic Quasicrystal",
+      "name": "Color Split Star Tile",
       "kind": "Generator",
       "tags": [
         "Pattern",
@@ -2438,7 +2438,7 @@
     },
     {
       "id": "hyperbolic-poincare-disk",
-      "name": "Hyperbolic Poincar\u00e9 Disk",
+      "name": "Curved Poincaré Disk",
       "kind": "Generator",
       "tags": [
         "hyperbolic",
@@ -2446,7 +2446,7 @@
         "geometry",
         "poincare"
       ],
-      "description": "Conformal Poincar\u00e9 disk model with regular hyperbolic tiling, geodesic circular arcs and breathing non-Euclidean metric.",
+      "description": "Conformal Poincaré disk model with regular hyperbolic tiling, geodesic circular arcs and breathing non-Euclidean metric.",
       "domain": "sketch",
       "category": "Sketch",
       "params": 7,
@@ -2457,7 +2457,7 @@
     },
     {
       "id": "chladni-plate-harmonics",
-      "name": "Chladni Plate Harmonics",
+      "name": "Sand Ring Plate Harmonics",
       "kind": "Generator",
       "tags": [
         "acoustics",
@@ -2552,7 +2552,7 @@
     },
     {
       "id": "multiband-tape-saturator-fx",
-      "name": "Multiband Tape Saturator FX",
+      "name": "Multiband Tape Saturator Effect",
       "kind": "Filter",
       "tags": [
         "effects",
@@ -2571,7 +2571,7 @@
     },
     {
       "id": "dimension-spatial-chorus-fx",
-      "name": "Dimension Spatial Chorus FX",
+      "name": "Dimension Spatial Chorus Effect",
       "kind": "Filter",
       "tags": [
         "effects",
@@ -2590,7 +2590,7 @@
     },
     {
       "id": "hyperbolic-disk-fractal",
-      "name": "Hyperbolic Disk Fractal",
+      "name": "Curved Disk Fractal",
       "kind": "Generator",
       "tags": [
         "Fractal",
@@ -2598,7 +2598,7 @@
         "Audio-Reactive",
         "Colour"
       ],
-      "description": "Conformal hyperbolic Poincar\u00e9 disk with infinite Apollonian circle inversions, audio-reactive conformal metric warping, and iridescent diffraction vertices.",
+      "description": "Conformal hyperbolic Poincaré disk with infinite Apollonian circle inversions, audio-reactive conformal metric warping, and iridescent diffraction vertices.",
       "domain": "pixel",
       "category": "Pixel",
       "params": 5,
@@ -2647,7 +2647,7 @@
     },
     {
       "id": "cayley-hyperbolic-tree",
-      "name": "Cayley Hyperbolic Tree",
+      "name": "Cayley Curved Tree",
       "kind": "Generator",
       "tags": [
         "fractal",
@@ -2655,7 +2655,7 @@
         "tree",
         "geometry"
       ],
-      "description": "Recursive Bethe lattice and Cayley tree projected onto the hyperbolic Poincar\u00e9 plane with branching nodes and radial breathing.",
+      "description": "Recursive Bethe lattice and Cayley tree projected onto the hyperbolic Poincaré plane with branching nodes and radial breathing.",
       "price": 0,
       "domain": "sketch",
       "category": "Sketch",
@@ -2704,7 +2704,7 @@
     },
     {
       "id": "spectral-drone-synth",
-      "name": "Spectral Drone Synth",
+      "name": "Shimmer Drone Synth",
       "kind": "Generator",
       "tags": [
         "synth",
@@ -2723,7 +2723,7 @@
     },
     {
       "id": "resonant-brass-synth",
-      "name": "Resonant Brass Synth",
+      "name": "Warm Brass Synth",
       "kind": "Generator",
       "tags": [
         "synth",
@@ -2742,7 +2742,7 @@
     },
     {
       "id": "biquad-morph-filter-fx",
-      "name": "Biquad Morph Filter FX",
+      "name": "Biquad Morph Filter Effect",
       "kind": "Filter",
       "tags": [
         "effects",
@@ -2761,7 +2761,7 @@
     },
     {
       "id": "harmonic-tremolo-panner-fx",
-      "name": "Harmonic Tremolo Panner FX",
+      "name": "Harmonic Tremolo Panner Effect",
       "kind": "Filter",
       "tags": [
         "effects",
@@ -2800,7 +2800,7 @@
     },
     {
       "id": "quantum-chromodynamic-lattice",
-      "name": "Quantum Chromodynamic Lattice",
+      "name": "Quantum Chromodynamic Weave",
       "kind": "Generator",
       "tags": [
         "Quantum",
@@ -2914,7 +2914,7 @@
     },
     {
       "id": "string-resonator-modal-synth",
-      "name": "String Resonator Modal Synth",
+      "name": "String Ring Modal Synth",
       "kind": "Generator",
       "tags": [
         "synth",
@@ -2933,7 +2933,7 @@
     },
     {
       "id": "hilbert-frequency-shifter-fx",
-      "name": "Hilbert Frequency Shifter FX",
+      "name": "Maze Frequency Shifter Effect",
       "kind": "Filter",
       "tags": [
         "effects",
@@ -2952,7 +2952,7 @@
     },
     {
       "id": "granular-pitch-shifter-delay-fx",
-      "name": "Granular Pitch Shifter Delay FX",
+      "name": "Cloud Pitch Shifter Delay Effect",
       "kind": "Filter",
       "tags": [
         "effects",
@@ -2991,7 +2991,7 @@
     },
     {
       "id": "gravitational-caustic-microlens",
-      "name": "Gravitational Caustic Microlens",
+      "name": "Gravitational Water Light Microlens",
       "kind": "Generator",
       "tags": [
         "Space",
@@ -3010,7 +3010,7 @@
     },
     {
       "id": "riso-halftone-manga",
-      "name": "Riso Halftone Manga",
+      "name": "Riso Dot Print Manga",
       "kind": "Generator",
       "tags": [
         "manga",
@@ -3048,7 +3048,7 @@
     },
     {
       "id": "swiss-brutalist-monolith-3d",
-      "name": "Swiss Brutalist Monolith 3D",
+      "name": "Swiss Bold Tall Block 3D",
       "kind": "Generator",
       "tags": [
         "brutalism",
@@ -3067,7 +3067,7 @@
     },
     {
       "id": "kinetic-moire-sculpture-3d",
-      "name": "Kinetic Moire Sculpture 3D",
+      "name": "Kinetic Cross Wave Sculpture 3D",
       "kind": "Generator",
       "tags": [
         "op-art",
@@ -3076,7 +3076,7 @@
         "3d",
         "sculpture"
       ],
-      "description": "Concentric nested hyperboloid cages rotating with differential angular velocity, generating optical moir\u00e9 interference lattices and topological phase shifts.",
+      "description": "Concentric nested hyperboloid cages rotating with differential angular velocity, generating optical moiré interference lattices and topological phase shifts.",
       "price": 0,
       "domain": "sketch",
       "category": "Sketch 3D",
@@ -3107,7 +3107,7 @@
     },
     {
       "id": "spectral-resonator-bell-synth",
-      "name": "Spectral Resonator Bell Synth",
+      "name": "Shimmer Ring Bell Synth",
       "kind": "Generator",
       "tags": [
         "bell",
@@ -3127,7 +3127,7 @@
     },
     {
       "id": "analog-tape-warble-fx",
-      "name": "Analog Tape Warble FX",
+      "name": "Analog Tape Warble Effect",
       "kind": "Filter",
       "tags": [
         "tape",
@@ -3147,7 +3147,7 @@
     },
     {
       "id": "spectral-freeze-reverb-fx",
-      "name": "Spectral Freeze Reverb FX",
+      "name": "Shimmer Freeze Reverb Effect",
       "kind": "Filter",
       "tags": [
         "reverb",
@@ -3207,7 +3207,7 @@
     },
     {
       "id": "ditherpunk-halftone-grid",
-      "name": "Ditherpunk Halftone Grid",
+      "name": "Dot Print Dot Print Grid",
       "kind": "Generator",
       "tags": [
         "dither",
@@ -3247,7 +3247,7 @@
     },
     {
       "id": "liminal-void-corridor-3d",
-      "name": "Liminal Void Corridor 3D",
+      "name": "Quiet Dusk Void Corridor 3D",
       "kind": "Generator",
       "tags": [
         "liminal",
@@ -3267,7 +3267,7 @@
     },
     {
       "id": "retro-surreal-monolith-3d",
-      "name": "Retro Surreal Monolith 3D",
+      "name": "Retro Dream Tall Block 3D",
       "kind": "Generator",
       "tags": [
         "surrealism",
@@ -3287,7 +3287,7 @@
     },
     {
       "id": "liminal-drone-pad-synth",
-      "name": "Liminal Drone Pad Synth",
+      "name": "Quiet Dusk Drone Pad Synth",
       "kind": "Generator",
       "tags": [
         "ambient",
@@ -3307,7 +3307,7 @@
     },
     {
       "id": "ditherpunk-chiptune-lead-synth",
-      "name": "Ditherpunk Chiptune Lead Synth",
+      "name": "Dot Print Chiptune Lead Synth",
       "kind": "Generator",
       "tags": [
         "chiptune",
@@ -3327,7 +3327,7 @@
     },
     {
       "id": "chavetta-tape-saturator-fx",
-      "name": "Chavetta Tape Saturator FX",
+      "name": "Chavetta Tape Saturator Effect",
       "kind": "Filter",
       "tags": [
         "tape",
@@ -3347,7 +3347,7 @@
     },
     {
       "id": "op-art-phaser-matrix-fx",
-      "name": "Op Art Phaser Matrix FX",
+      "name": "Op Art Phaser Grid Effect",
       "kind": "Filter",
       "tags": [
         "phaser",
@@ -3367,7 +3367,7 @@
     },
     {
       "id": "ditherpunk-terminal-matrix",
-      "name": "Ditherpunk Terminal Matrix",
+      "name": "Dot Print Terminal Grid",
       "kind": "Generator",
       "tags": [
         "dither",
@@ -3387,7 +3387,7 @@
     },
     {
       "id": "liminal-void-haze",
-      "name": "Liminal Void Haze",
+      "name": "Quiet Dusk Void Haze",
       "kind": "Generator",
       "tags": [
         "liminal",
@@ -3427,7 +3427,7 @@
     },
     {
       "id": "neo-brutalist-grid-matrix",
-      "name": "Neo-Brutalist Grid Matrix",
+      "name": "Neo-Bold Grid",
       "kind": "Generator",
       "tags": [
         "swiss",
@@ -3507,7 +3507,7 @@
     },
     {
       "id": "brutalist-sub-bass-rumble-synth",
-      "name": "Brutalist Sub-Bass Rumble Synth",
+      "name": "Bold Sub-Bass Rumble Synth",
       "kind": "Generator",
       "tags": [
         "brutalist",
@@ -3527,7 +3527,7 @@
     },
     {
       "id": "glitch-bitcrush-buffer-stutter-fx",
-      "name": "Glitch Bitcrush Buffer Stutter FX",
+      "name": "Glitch Bitcrush Buffer Stutter Effect",
       "kind": "Filter",
       "tags": [
         "glitch",
@@ -3547,7 +3547,7 @@
     },
     {
       "id": "liquid-chorus-flanger-matrix-fx",
-      "name": "Liquid Chorus Flanger Matrix FX",
+      "name": "Liquid Chorus Flanger Grid Effect",
       "kind": "Filter",
       "tags": [
         "chorus",
@@ -3587,7 +3587,7 @@
     },
     {
       "id": "neo-brutalist-concrete-monolith",
-      "name": "Neo-Brutalist Concrete Monolith",
+      "name": "Neo-Bold Concrete Tall Block",
       "kind": "Generator",
       "tags": [
         "brutalist",
@@ -3627,7 +3627,7 @@
     },
     {
       "id": "op-art-kinetic-wave-moire",
-      "name": "Op Art Kinetic Wave Moire",
+      "name": "Op Art Kinetic Wave Cross Wave",
       "kind": "Generator",
       "tags": [
         "op-art",
@@ -3668,7 +3668,7 @@
     },
     {
       "id": "op-art-hyperbolic-cage-3d",
-      "name": "Op Art Hyperbolic Cage 3D",
+      "name": "Op Art Curved Cage 3D",
       "kind": "Generator",
       "tags": [
         "op-art",
@@ -3688,7 +3688,7 @@
     },
     {
       "id": "analog-crt-phosphor-beam-synth",
-      "name": "Analog CRT Phosphor Beam Synth",
+      "name": "Analog CRT Glow Beam Synth",
       "kind": "Generator",
       "tags": [
         "crt",
@@ -3708,7 +3708,7 @@
     },
     {
       "id": "op-art-spectral-chime-synth",
-      "name": "Op Art Spectral Chime Synth",
+      "name": "Op Art Shimmer Chime Synth",
       "kind": "Generator",
       "tags": [
         "op-art",
@@ -3728,7 +3728,7 @@
     },
     {
       "id": "analog-crt-tape-flutter-fx",
-      "name": "Analog CRT Tape Flutter FX",
+      "name": "Analog CRT Tape Flutter Effect",
       "kind": "Filter",
       "tags": [
         "crt",
@@ -3748,7 +3748,7 @@
     },
     {
       "id": "op-art-frequency-shifter-fx",
-      "name": "Op Art Frequency Shifter FX",
+      "name": "Op Art Frequency Shifter Effect",
       "kind": "Filter",
       "tags": [
         "op-art",
@@ -3768,7 +3768,7 @@
     },
     {
       "id": "analog-crt-phosphor-bloom",
-      "name": "Analog CRT Phosphor Bloom",
+      "name": "Analog CRT Glow Bloom",
       "kind": "Generator",
       "tags": [
         "crt",
@@ -3828,7 +3828,7 @@
     },
     {
       "id": "generative-plotter-spiral-lattice",
-      "name": "Generative Plotter Spiral Lattice",
+      "name": "Generative Plotter Spiral Weave",
       "kind": "Generator",
       "tags": [
         "plotter",
@@ -3928,7 +3928,7 @@
     },
     {
       "id": "drone-kosmische-space-delay-fx",
-      "name": "Drone Kosmische Space Delay FX",
+      "name": "Drone Kosmische Space Delay Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -3948,7 +3948,7 @@
     },
     {
       "id": "drone-kosmische-resonator-filter-fx",
-      "name": "Drone Kosmische Resonator Filter FX",
+      "name": "Drone Kosmische Ring Filter Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -3968,7 +3968,7 @@
     },
     {
       "id": "cymatics-sine-chladni-resonance",
-      "name": "Cymatics Sine Chladni Resonance",
+      "name": "Sound Ripples Sine Sand Ring Resonance",
       "kind": "Generator",
       "tags": [
         "pixel",
@@ -3988,7 +3988,7 @@
     },
     {
       "id": "cymatics-sine-harmonic-ripples",
-      "name": "Cymatics Sine Harmonic Ripples",
+      "name": "Sound Ripples Sine Harmonic Ripples",
       "kind": "Generator",
       "tags": [
         "pixel",
@@ -4008,7 +4008,7 @@
     },
     {
       "id": "bauhaus-constructivist-grid",
-      "name": "Bauhaus Constructivist Grid",
+      "name": "Bauhaus Poster Grid",
       "kind": "Generator",
       "tags": [
         "bauhaus",
@@ -4048,7 +4048,7 @@
     },
     {
       "id": "suprematist-floating-monolith-3d",
-      "name": "Suprematist Floating Monolith 3D",
+      "name": "Shape Floating Tall Block 3D",
       "kind": "Generator",
       "tags": [
         "suprematist",
@@ -4068,7 +4068,7 @@
     },
     {
       "id": "suprematist-geometric-cantilever-3d",
-      "name": "Suprematist Geometric Cantilever 3D",
+      "name": "Shape Geometric Floating Beam 3D",
       "kind": "Generator",
       "tags": [
         "suprematist",
@@ -4108,7 +4108,7 @@
     },
     {
       "id": "acid-house-resonant-sub-synth",
-      "name": "Acid House Resonant Sub Synth",
+      "name": "Acid House Warm Sub Synth",
       "kind": "Synth",
       "tags": [
         "synth",
@@ -4128,7 +4128,7 @@
     },
     {
       "id": "psytrance-resonant-comb-fx",
-      "name": "Psytrance Resonant Comb FX",
+      "name": "Psytrance Warm Comb Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -4148,7 +4148,7 @@
     },
     {
       "id": "psytrance-spectral-filter-fx",
-      "name": "Psytrance Spectral Filter FX",
+      "name": "Psytrance Shimmer Filter Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -4229,7 +4229,7 @@
     },
     {
       "id": "minimal-signal-binary-matrix",
-      "name": "Minimal Signal Binary Matrix",
+      "name": "Minimal Signal Binary Grid",
       "kind": "Generator",
       "tags": [
         "minimal",
@@ -4336,7 +4336,7 @@
     },
     {
       "id": "french-touch-disco-filter-fx",
-      "name": "French Touch Disco Filter FX",
+      "name": "French Touch Disco Filter Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -4357,7 +4357,7 @@
     },
     {
       "id": "french-touch-phaser-sweep-fx",
-      "name": "French Touch Phaser Sweep FX",
+      "name": "French Touch Phaser Sweep Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -4378,7 +4378,7 @@
     },
     {
       "id": "demoscene-plasma-sine-matrix",
-      "name": "Demoscene Plasma Sine Matrix",
+      "name": "Demoscene Plasma Sine Grid",
       "kind": "Generator",
       "tags": [
         "pixel",
@@ -4462,7 +4462,7 @@
     },
     {
       "id": "lilliputian-surreal-monolith-sphere-3d",
-      "name": "Lilliputian Surreal Monolith Sphere 3D",
+      "name": "Tiny World Dream Tall Block Sphere 3D",
       "kind": "Generator",
       "tags": [
         "surreal",
@@ -4483,7 +4483,7 @@
     },
     {
       "id": "lilliputian-surreal-archway-colonnade-3d",
-      "name": "Lilliputian Surreal Archway Colonnade 3D",
+      "name": "Tiny World Dream Archway Colonnade 3D",
       "kind": "Generator",
       "tags": [
         "surreal",
@@ -4546,7 +4546,7 @@
     },
     {
       "id": "future-garage-ghost-reverb-fx",
-      "name": "Future Garage Ghost Reverb FX",
+      "name": "Future Garage Ghost Reverb Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -4567,7 +4567,7 @@
     },
     {
       "id": "future-garage-pitch-drift-delay-fx",
-      "name": "Future Garage Pitch Drift Delay FX",
+      "name": "Future Garage Pitch Drift Delay Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -4588,7 +4588,7 @@
     },
     {
       "id": "pixel-art-8bit-dither-matrix",
-      "name": "Pixel Art 8-Bit Dither Matrix",
+      "name": "Pixel Art 8-Bit Dither Grid",
       "kind": "Generator",
       "tags": [
         "pixel",
@@ -4672,7 +4672,7 @@
     },
     {
       "id": "brutalist-concrete-cantilever-3d",
-      "name": "Brutalist Concrete Cantilever 3D",
+      "name": "Bold Concrete Floating Beam 3D",
       "kind": "Generator",
       "tags": [
         "brutalist",
@@ -4693,7 +4693,7 @@
     },
     {
       "id": "brutalist-concrete-megastructure-3d",
-      "name": "Brutalist Concrete Megastructure 3D",
+      "name": "Bold Concrete Megastructure 3D",
       "kind": "Generator",
       "tags": [
         "brutalist",
@@ -4756,7 +4756,7 @@
     },
     {
       "id": "uk-garage-sub-drive-saturator-fx",
-      "name": "UK Garage Sub Drive Saturator FX",
+      "name": "UK Garage Sub Drive Saturator Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -4777,7 +4777,7 @@
     },
     {
       "id": "uk-garage-chopped-vocal-delay-fx",
-      "name": "UK Garage Chopped Vocal Delay FX",
+      "name": "UK Garage Chopped Vocal Delay Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -4798,7 +4798,7 @@
     },
     {
       "id": "holographic-iridescent-thin-film",
-      "name": "Holographic Iridescent Thin Film",
+      "name": "Holographic Pearl Glow Thin Film",
       "kind": "Generator",
       "tags": [
         "pixel",
@@ -4819,7 +4819,7 @@
     },
     {
       "id": "holographic-iridescent-prismatic-flux",
-      "name": "Holographic Iridescent Prismatic Flux",
+      "name": "Holographic Pearl Glow Prismatic Flux",
       "kind": "Generator",
       "tags": [
         "pixel",
@@ -4840,7 +4840,7 @@
     },
     {
       "id": "acid-graphics-starburst-lattice",
-      "name": "Acid Graphics Starburst Lattice",
+      "name": "Acid Graphics Starburst Weave",
       "kind": "Generator",
       "tags": [
         "acid",
@@ -4966,7 +4966,7 @@
     },
     {
       "id": "jungle-amen-tape-delay-fx",
-      "name": "Jungle Amen Tape Delay FX",
+      "name": "Jungle Amen Tape Delay Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -4987,7 +4987,7 @@
     },
     {
       "id": "jungle-sub-bass-resonator-fx",
-      "name": "Jungle Sub Bass Resonator FX",
+      "name": "Jungle Sub Bass Ring Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -5050,7 +5050,7 @@
     },
     {
       "id": "thundr-brutalist-hazard-crosshair",
-      "name": "Thundr Brutalist Hazard Crosshair",
+      "name": "Thundr Bold Hazard Crosshair",
       "kind": "Generator",
       "tags": [
         "brutalist",
@@ -5071,7 +5071,7 @@
     },
     {
       "id": "thundr-brutalist-technical-slab",
-      "name": "Thundr Brutalist Technical Slab",
+      "name": "Thundr Bold Technical Slab",
       "kind": "Generator",
       "tags": [
         "brutalist",
@@ -5113,7 +5113,7 @@
     },
     {
       "id": "synthwave-grid-neon-monolith-3d",
-      "name": "Synthwave Grid Neon Monolith 3D",
+      "name": "Synthwave Grid Neon Tall Block 3D",
       "kind": "Generator",
       "tags": [
         "synthwave",
@@ -5176,7 +5176,7 @@
     },
     {
       "id": "classic-trance-euphoric-delay-fx",
-      "name": "Classic Trance Euphoric Delay FX",
+      "name": "Classic Trance Euphoric Delay Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -5197,7 +5197,7 @@
     },
     {
       "id": "classic-trance-resonant-sweep-fx",
-      "name": "Classic Trance Resonant Sweep FX",
+      "name": "Classic Trance Warm Sweep Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -5302,7 +5302,7 @@
     },
     {
       "id": "ukiyoe-cartography-topographic-peak-3d",
-      "name": "Ukiyo-e Cartography Topographic Peak 3D",
+      "name": "Ukiyo-e Map Art Map Peak 3D",
       "kind": "Generator",
       "tags": [
         "ukiyoe",
@@ -5323,7 +5323,7 @@
     },
     {
       "id": "ukiyoe-cartography-compass-archipelago-3d",
-      "name": "Ukiyo-e Cartography Compass Archipelago 3D",
+      "name": "Ukiyo-e Map Art Compass Archipelago 3D",
       "kind": "Generator",
       "tags": [
         "ukiyoe",
@@ -5386,7 +5386,7 @@
     },
     {
       "id": "dubstep-sub-drive-saturator-fx",
-      "name": "Dubstep Sub Drive Saturator FX",
+      "name": "Dubstep Sub Drive Saturator Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -5407,7 +5407,7 @@
     },
     {
       "id": "dubstep-formant-vowel-filter-fx",
-      "name": "Dubstep Formant Vowel Filter FX",
+      "name": "Dubstep Vowel Filter Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -5449,7 +5449,7 @@
     },
     {
       "id": "technical-blueprint-specimen-matrix",
-      "name": "Technical Blueprint Specimen Matrix",
+      "name": "Technical Blueprint Specimen Grid",
       "kind": "Generator",
       "tags": [
         "pixel",
@@ -5470,7 +5470,7 @@
     },
     {
       "id": "retro-surreal-celestial-arch",
-      "name": "Retro-Surreal Celestial Arch",
+      "name": "Retro-Dream Celestial Arch",
       "kind": "Generator",
       "tags": [
         "retro",
@@ -5491,7 +5491,7 @@
     },
     {
       "id": "retro-surreal-botanical-monolith",
-      "name": "Retro-Surreal Botanical Monolith",
+      "name": "Retro-Dream Botanical Tall Block",
       "kind": "Generator",
       "tags": [
         "retro",
@@ -5512,7 +5512,7 @@
     },
     {
       "id": "liminal-void-floating-monolith-3d",
-      "name": "Liminal Void Floating Monolith 3D",
+      "name": "Quiet Dusk Void Floating Tall Block 3D",
       "kind": "Generator",
       "tags": [
         "liminal",
@@ -5533,7 +5533,7 @@
     },
     {
       "id": "liminal-void-dusk-colonnade-3d",
-      "name": "Liminal Void Dusk Colonnade 3D",
+      "name": "Quiet Dusk Void Dusk Colonnade 3D",
       "kind": "Generator",
       "tags": [
         "liminal",
@@ -5596,7 +5596,7 @@
     },
     {
       "id": "dark-ambient-abyssal-drone-reverb-fx",
-      "name": "Dark Ambient Abyssal Drone Reverb FX",
+      "name": "Dark Ambient Abyssal Drone Reverb Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -5617,7 +5617,7 @@
     },
     {
       "id": "dark-ambient-spectral-filter-fx",
-      "name": "Dark Ambient Spectral Filter FX",
+      "name": "Dark Ambient Shimmer Filter Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -5659,7 +5659,7 @@
     },
     {
       "id": "y2k-acid-liquid-matrix",
-      "name": "Y2K Acid Liquid Matrix",
+      "name": "Y2K Acid Liquid Grid",
       "kind": "Generator",
       "tags": [
         "pixel",
@@ -5680,7 +5680,7 @@
     },
     {
       "id": "op-art-undulating-moire-lattice",
-      "name": "Op-Art Undulating Moir\u00e9 Lattice",
+      "name": "Op-Art Undulating Cross Wave Weave",
       "kind": "Generator",
       "tags": [
         "op-art",
@@ -5690,7 +5690,7 @@
         "lattice",
         "drawing"
       ],
-      "description": "Optical illusion kinetic moir\u00e9 lattice with undulating sine-phase contour lines, high-frequency grid interference, and visceral retinal vibration.",
+      "description": "Optical illusion kinetic moiré lattice with undulating sine-phase contour lines, high-frequency grid interference, and visceral retinal vibration.",
       "price": 0,
       "domain": "sketch",
       "category": "Sketch",
@@ -5722,7 +5722,7 @@
     },
     {
       "id": "neo-brutalist-monolithic-pylon-3d",
-      "name": "Neo-Brutalist Monolithic Pylon 3D",
+      "name": "Neo-Bold Monolithic Pylon 3D",
       "kind": "Generator",
       "tags": [
         "neo-brutalist",
@@ -5743,7 +5743,7 @@
     },
     {
       "id": "neo-brutalist-cantilever-plinth-3d",
-      "name": "Neo-Brutalist Cantilever Plinth 3D",
+      "name": "Neo-Bold Floating Beam Plinth 3D",
       "kind": "Generator",
       "tags": [
         "neo-brutalist",
@@ -5806,7 +5806,7 @@
     },
     {
       "id": "idm-algorithmic-comb-resonator-fx",
-      "name": "IDM Algorithmic Comb Resonator FX",
+      "name": "IDM Pattern Comb Ring Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -5827,7 +5827,7 @@
     },
     {
       "id": "idm-pitch-warp-granular-delay-fx",
-      "name": "IDM Pitch Warp Granular Delay FX",
+      "name": "IDM Pitch Warp Cloud Delay Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -5848,7 +5848,7 @@
     },
     {
       "id": "ditherpunk-bayer-matrix-threshold",
-      "name": "1-Bit Ditherpunk Bayer Matrix Threshold",
+      "name": "1-Bit Dot Print Bayer Grid Threshold",
       "kind": "Generator",
       "tags": [
         "pixel",
@@ -5868,7 +5868,7 @@
     },
     {
       "id": "ditherpunk-cyber-glyph-lattice",
-      "name": "1-Bit Ditherpunk Cyber Glyph Lattice",
+      "name": "1-Bit Dot Print Cyber Glyph Weave",
       "kind": "Generator",
       "tags": [
         "pixel",
@@ -5889,7 +5889,7 @@
     },
     {
       "id": "bauhaus-geometry-constructivist-lattice",
-      "name": "Bauhaus Geometry Constructivist Lattice",
+      "name": "Bauhaus Geometry Poster Weave",
       "kind": "Generator",
       "tags": [
         "bauhaus",
@@ -5931,7 +5931,7 @@
     },
     {
       "id": "brutalist-architecture-monolithic-facade-3d",
-      "name": "Brutalist Architecture Monolithic Facade 3D",
+      "name": "Bold Architecture Monolithic Facade 3D",
       "kind": "Generator",
       "tags": [
         "brutalist",
@@ -5952,7 +5952,7 @@
     },
     {
       "id": "brutalist-architecture-stepped-cantilever-monument-3d",
-      "name": "Brutalist Architecture Stepped Cantilever Monument 3D",
+      "name": "Bold Architecture Stepped Floating Beam Monument 3D",
       "kind": "Generator",
       "tags": [
         "brutalist",
@@ -6015,7 +6015,7 @@
     },
     {
       "id": "downtempo-tape-flutter-warm-delay-fx",
-      "name": "Downtempo Tape Flutter Warm Delay FX",
+      "name": "Downtempo Tape Flutter Warm Delay Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -6036,7 +6036,7 @@
     },
     {
       "id": "downtempo-analog-warmth-resonant-filter-fx",
-      "name": "Downtempo Analog Warmth Resonant Filter FX",
+      "name": "Downtempo Analog Warmth Warm Filter Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -6057,7 +6057,7 @@
     },
     {
       "id": "suprematist-forms-kinetic-red-wedge",
-      "name": "Suprematist Forms Kinetic Red Wedge",
+      "name": "Shape Forms Kinetic Red Wedge",
       "kind": "Generator",
       "tags": [
         "pixel",
@@ -6077,7 +6077,7 @@
     },
     {
       "id": "suprematist-forms-floating-black-quadrilateral",
-      "name": "Suprematist Forms Floating Black Quadrilateral",
+      "name": "Shape Forms Floating Black Quadrilateral",
       "kind": "Generator",
       "tags": [
         "pixel",
@@ -6118,7 +6118,7 @@
     },
     {
       "id": "demoscene-plasma-sine-wave-interference",
-      "name": "Demoscene Plasma Sine Wave Interference",
+      "name": "Demoscene Plasma Sine Wave Ripples",
       "kind": "Generator",
       "tags": [
         "demoscene",
@@ -6139,7 +6139,7 @@
     },
     {
       "id": "holographic-iridescent-faceted-polytope-3d",
-      "name": "Holographic Iridescent Faceted Polytope 3D",
+      "name": "Holographic Pearl Glow Faceted Polytope 3D",
       "kind": "Generator",
       "tags": [
         "holographic",
@@ -6160,7 +6160,7 @@
     },
     {
       "id": "holographic-iridescent-prismatic-gem-3d",
-      "name": "Holographic Iridescent Prismatic Gem 3D",
+      "name": "Holographic Pearl Glow Prismatic Gem 3D",
       "kind": "Generator",
       "tags": [
         "holographic",
@@ -6223,7 +6223,7 @@
     },
     {
       "id": "lofi-beats-tape-flutter-cassette-warmth-fx",
-      "name": "Lo-Fi Beats Tape Flutter Cassette Warmth FX",
+      "name": "Lo-Fi Beats Tape Flutter Cassette Warmth Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -6244,7 +6244,7 @@
     },
     {
       "id": "lofi-beats-nostalgic-vinyl-crackle-filter-fx",
-      "name": "Lo-Fi Beats Nostalgic Vinyl Crackle Filter FX",
+      "name": "Lo-Fi Beats Nostalgic Vinyl Crackle Filter Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -6265,7 +6265,7 @@
     },
     {
       "id": "data-landscape-topographic-frequency-contour",
-      "name": "Data Landscape Topographic Frequency Contour",
+      "name": "Data Landscape Map Frequency Contour",
       "kind": "Generator",
       "tags": [
         "pixel",
@@ -6433,7 +6433,7 @@
     },
     {
       "id": "dub-techno-tape-delay-diffusion-fx",
-      "name": "Dub Techno Tape Delay Diffusion FX",
+      "name": "Dub Techno Tape Delay Spread Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -6454,7 +6454,7 @@
     },
     {
       "id": "dub-techno-resonant-space-reverb-fx",
-      "name": "Dub Techno Resonant Space Reverb FX",
+      "name": "Dub Techno Warm Space Reverb Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -6475,7 +6475,7 @@
     },
     {
       "id": "cymatics-sine-nodal-frequency-matrix",
-      "name": "Cymatics Sine Nodal Frequency Matrix",
+      "name": "Sound Ripples Sine Nodal Frequency Grid",
       "kind": "Generator",
       "tags": [
         "pixel",
@@ -6496,7 +6496,7 @@
     },
     {
       "id": "cymatics-sine-harmonic-quadrupole-field",
-      "name": "Cymatics Sine Harmonic Quadrupole Field",
+      "name": "Sound Ripples Sine Harmonic Quadrupole Field",
       "kind": "Generator",
       "tags": [
         "pixel",
@@ -6538,7 +6538,7 @@
     },
     {
       "id": "analog-crt-magnetic-deflection-lattice",
-      "name": "Analog CRT Magnetic Deflection Lattice",
+      "name": "Analog CRT Magnetic Deflection Weave",
       "kind": "Generator",
       "tags": [
         "analog",
@@ -6580,7 +6580,7 @@
     },
     {
       "id": "technical-blueprint-planetary-gear-lattice-3d",
-      "name": "Technical Blueprint Planetary Gear Lattice 3D",
+      "name": "Technical Blueprint Planetary Gear Weave 3D",
       "kind": "Generator",
       "tags": [
         "technical",
@@ -6643,7 +6643,7 @@
     },
     {
       "id": "amapiano-log-drum-warm-saturator-fx",
-      "name": "Amapiano Log Drum Warm Saturator FX",
+      "name": "Amapiano Log Drum Warm Saturator Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -6664,7 +6664,7 @@
     },
     {
       "id": "amapiano-lush-spatial-reverb-diffusion-fx",
-      "name": "Amapiano Lush Spatial Reverb Diffusion FX",
+      "name": "Amapiano Lush Spatial Reverb Spread Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -6727,7 +6727,7 @@
     },
     {
       "id": "suprematist-blocks-kinetic-composition",
-      "name": "Suprematist Blocks Kinetic Composition",
+      "name": "Shape Blocks Kinetic Composition",
       "kind": "Generator",
       "tags": [
         "suprematist",
@@ -6748,7 +6748,7 @@
     },
     {
       "id": "suprematist-blocks-geometric-axis",
-      "name": "Suprematist Blocks Geometric Axis",
+      "name": "Shape Blocks Geometric Axis",
       "kind": "Generator",
       "tags": [
         "suprematist",
@@ -6790,7 +6790,7 @@
     },
     {
       "id": "bauhaus-geometry-cantilever-monument-3d",
-      "name": "Bauhaus Geometry Cantilever Monument 3D",
+      "name": "Bauhaus Geometry Floating Beam Monument 3D",
       "kind": "Generator",
       "tags": [
         "bauhaus",
@@ -6853,7 +6853,7 @@
     },
     {
       "id": "liquid-dnb-rhodes-lush-chorus-fx",
-      "name": "Liquid DnB Rhodes Lush Chorus FX",
+      "name": "Liquid DnB Rhodes Lush Chorus Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -6874,7 +6874,7 @@
     },
     {
       "id": "liquid-dnb-sub-warmth-ladder-filter-fx",
-      "name": "Liquid DnB Sub Warmth Ladder Filter FX",
+      "name": "Liquid DnB Sub Warmth Ladder Filter Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -6895,7 +6895,7 @@
     },
     {
       "id": "acid-graphics-iridescent-liquid-twirl",
-      "name": "Acid Graphics Iridescent Liquid Twirl",
+      "name": "Acid Graphics Pearl Glow Liquid Twirl",
       "kind": "Generator",
       "tags": [
         "pixel",
@@ -6979,7 +6979,7 @@
     },
     {
       "id": "lilliputian-surreal-celestial-monolith-3d",
-      "name": "Lilliputian Surreal Celestial Monolith 3D",
+      "name": "Tiny World Dream Celestial Tall Block 3D",
       "kind": "Generator",
       "tags": [
         "surreal",
@@ -7000,7 +7000,7 @@
     },
     {
       "id": "lilliputian-surreal-orbital-observatory-3d",
-      "name": "Lilliputian Surreal Orbital Observatory 3D",
+      "name": "Tiny World Dream Orbital Observatory 3D",
       "kind": "Generator",
       "tags": [
         "surreal",
@@ -7063,7 +7063,7 @@
     },
     {
       "id": "future-garage-dusk-tape-delay-fx",
-      "name": "Future Garage Dusk Tape Delay FX",
+      "name": "Future Garage Dusk Tape Delay Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -7084,7 +7084,7 @@
     },
     {
       "id": "future-garage-vinyl-dust-reverb-fx",
-      "name": "Future Garage Vinyl Dust Reverb FX",
+      "name": "Future Garage Vinyl Dust Reverb Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -7189,7 +7189,7 @@
     },
     {
       "id": "thundr-brutalist-modular-techwear-pylon-3d",
-      "name": "Thundr Brutalist Modular Techwear Pylon 3D",
+      "name": "Thundr Bold Modular Techwear Pylon 3D",
       "kind": "Generator",
       "tags": [
         "brutalist",
@@ -7210,7 +7210,7 @@
     },
     {
       "id": "thundr-brutalist-hazard-cantilever-tower-3d",
-      "name": "Thundr Brutalist Hazard Cantilever Tower 3D",
+      "name": "Thundr Bold Hazard Floating Beam Tower 3D",
       "kind": "Generator",
       "tags": [
         "brutalist",
@@ -7273,7 +7273,7 @@
     },
     {
       "id": "industrial-techno-warehouse-distortion-reverb-fx",
-      "name": "Industrial Techno Warehouse Distortion Reverb FX",
+      "name": "Industrial Techno Warehouse Distortion Reverb Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -7294,7 +7294,7 @@
     },
     {
       "id": "industrial-techno-grimy-bitcrush-saturator-fx",
-      "name": "Industrial Techno Grimy Bitcrush Saturator FX",
+      "name": "Industrial Techno Grimy Bitcrush Saturator Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -7315,7 +7315,7 @@
     },
     {
       "id": "op-art-concentric-moire-interference",
-      "name": "Op-Art Concentric Moir\u00e9 Interference",
+      "name": "Op-Art Concentric Cross Wave Ripples",
       "kind": "Generator",
       "tags": [
         "pixel",
@@ -7325,7 +7325,7 @@
         "kinetic",
         "shader"
       ],
-      "description": "Hypnotic kinetic op-art simulation generating pulsating moir\u00e9 interference patterns from twin intersecting high-frequency circular wavefields, audio-reactive spatial frequency modulation, and optical edge vibration.",
+      "description": "Hypnotic kinetic op-art simulation generating pulsating moiré interference patterns from twin intersecting high-frequency circular wavefields, audio-reactive spatial frequency modulation, and optical edge vibration.",
       "price": 0,
       "domain": "pixel",
       "category": "Pixel",
@@ -7357,7 +7357,7 @@
     },
     {
       "id": "swiss-typographic-grid-matrix",
-      "name": "Swiss Typographic Grid Matrix",
+      "name": "Swiss Typographic Grid",
       "kind": "Generator",
       "tags": [
         "swiss",
@@ -7399,7 +7399,7 @@
     },
     {
       "id": "brutalist-architecture-monolith-bastion-3d",
-      "name": "Brutalist Architecture Monolith Bastion 3D",
+      "name": "Bold Architecture Tall Block Bastion 3D",
       "kind": "Generator",
       "tags": [
         "brutalist",
@@ -7420,7 +7420,7 @@
     },
     {
       "id": "brutalist-architecture-cantilevered-stele-3d",
-      "name": "Brutalist Architecture Cantilevered Stele 3D",
+      "name": "Bold Architecture Cantilevered Stele 3D",
       "kind": "Generator",
       "tags": [
         "brutalist",
@@ -7483,7 +7483,7 @@
     },
     {
       "id": "glitch-buffer-stutter-repeater-fx",
-      "name": "Glitch Buffer Stutter Repeater FX",
+      "name": "Glitch Buffer Stutter Repeater Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -7504,7 +7504,7 @@
     },
     {
       "id": "glitch-spectral-aliasing-bitcrush-fx",
-      "name": "Glitch Spectral Aliasing Bitcrush FX",
+      "name": "Glitch Shimmer Aliasing Bitcrush Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -7567,7 +7567,7 @@
     },
     {
       "id": "ukiyoe-cartography-archipelago-wave-contour",
-      "name": "Ukiyo-e Cartography Archipelago Wave Contour",
+      "name": "Ukiyo-e Map Art Archipelago Wave Contour",
       "kind": "Generator",
       "tags": [
         "ukiyoe",
@@ -7588,7 +7588,7 @@
     },
     {
       "id": "ukiyoe-cartography-mountain-strata-relief",
-      "name": "Ukiyo-e Cartography Mountain Strata Relief",
+      "name": "Ukiyo-e Map Art Mountain Strata Relief",
       "kind": "Generator",
       "tags": [
         "ukiyoe",
@@ -7609,7 +7609,7 @@
     },
     {
       "id": "chavetta-montage-assemblage-monolith-3d",
-      "name": "Chavetta Montage Assemblage Monolith 3D",
+      "name": "Chavetta Montage Assemblage Tall Block 3D",
       "kind": "Generator",
       "tags": [
         "chavetta",
@@ -7630,7 +7630,7 @@
     },
     {
       "id": "chavetta-montage-cantilever-ephemera-3d",
-      "name": "Chavetta Montage Cantilever Ephemera 3D",
+      "name": "Chavetta Montage Floating Beam Ephemera 3D",
       "kind": "Generator",
       "tags": [
         "chavetta",
@@ -7693,7 +7693,7 @@
     },
     {
       "id": "ambient-piano-cloud-reverb-diffusion-fx",
-      "name": "Ambient Piano Cloud Reverb Diffusion FX",
+      "name": "Ambient Piano Cloud Reverb Spread Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -7714,7 +7714,7 @@
     },
     {
       "id": "ambient-piano-tape-flutter-delay-fx",
-      "name": "Ambient Piano Tape Flutter Delay FX",
+      "name": "Ambient Piano Tape Flutter Delay Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -7735,7 +7735,7 @@
     },
     {
       "id": "retro-surreal-celestial-portal-matrix",
-      "name": "Retro-Surreal Celestial Portal Matrix",
+      "name": "Retro-Dream Celestial Portal Grid",
       "kind": "Generator",
       "tags": [
         "pixel",
@@ -7756,7 +7756,7 @@
     },
     {
       "id": "retro-surreal-astronomical-clockwork-horizon",
-      "name": "Retro-Surreal Astronomical Clockwork Horizon",
+      "name": "Retro-Dream Astronomical Clockwork Horizon",
       "kind": "Generator",
       "tags": [
         "pixel",
@@ -7777,7 +7777,7 @@
     },
     {
       "id": "cymatics-sine-chladni-plate-nodal-resonance",
-      "name": "Cymatics Sine Chladni Plate Nodal Resonance",
+      "name": "Sound Ripples Sine Sand Ring Plate Nodal Resonance",
       "kind": "Generator",
       "tags": [
         "cymatics",
@@ -7798,7 +7798,7 @@
     },
     {
       "id": "cymatics-sine-standing-wave-radial-ripples",
-      "name": "Cymatics Sine Standing Wave Radial Ripples",
+      "name": "Sound Ripples Sine Standing Wave Radial Ripples",
       "kind": "Generator",
       "tags": [
         "cymatics",
@@ -7819,7 +7819,7 @@
     },
     {
       "id": "neo-brutalist-cantilever-monolith-bastion-3d",
-      "name": "Neo-Brutalist Cantilever Monolith Bastion 3D",
+      "name": "Neo-Bold Floating Beam Tall Block Bastion 3D",
       "kind": "Generator",
       "tags": [
         "neobrutalist",
@@ -7840,7 +7840,7 @@
     },
     {
       "id": "neo-brutalist-stepped-colonnade-plinth-3d",
-      "name": "Neo-Brutalist Stepped Colonnade Plinth 3D",
+      "name": "Neo-Bold Stepped Colonnade Plinth 3D",
       "kind": "Generator",
       "tags": [
         "neobrutalist",
@@ -7903,7 +7903,7 @@
     },
     {
       "id": "dark-ambient-subterranean-drone-resonator-fx",
-      "name": "Dark Ambient Subterranean Drone Resonator FX",
+      "name": "Dark Ambient Subterranean Drone Ring Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -7924,7 +7924,7 @@
     },
     {
       "id": "dark-ambient-abyssal-space-diffusion-delay-fx",
-      "name": "Dark Ambient Abyssal Space Diffusion Delay FX",
+      "name": "Dark Ambient Abyssal Space Spread Delay Effect",
       "kind": "Effect",
       "tags": [
         "effect",
@@ -7945,7 +7945,7 @@
     },
     {
       "id": "bauhaus-geometry-constructivist-orbital-harmony",
-      "name": "Bauhaus Geometry Constructivist Orbital Harmony",
+      "name": "Bauhaus Geometry Poster Orbital Harmony",
       "kind": "Generator",
       "tags": [
         "pixel",
@@ -7966,7 +7966,7 @@
     },
     {
       "id": "bauhaus-geometry-kinetic-quadrant-tessellation",
-      "name": "Bauhaus Geometry Kinetic Quadrant Tessellation",
+      "name": "Bauhaus Geometry Kinetic Quadrant Tile Pattern",
       "kind": "Generator",
       "tags": [
         "pixel",
@@ -7987,7 +7987,7 @@
     },
     {
       "id": "liminal-void-infinite-colonnade-water-mirror",
-      "name": "Liminal Void Infinite Colonnade Water Mirror",
+      "name": "Quiet Dusk Void Infinite Colonnade Water Mirror",
       "kind": "Generator",
       "tags": [
         "liminal",
@@ -8008,7 +8008,7 @@
     },
     {
       "id": "liminal-void-submerged-monolith-stairwell",
-      "name": "Liminal Void Submerged Monolith Stairwell",
+      "name": "Quiet Dusk Void Submerged Tall Block Stairwell",
       "kind": "Generator",
       "tags": [
         "liminal",
@@ -8029,7 +8029,7 @@
     },
     {
       "id": "suprematist-blocks-constructivist-proun-monolith-3d",
-      "name": "Suprematist Blocks Constructivist Proun Monolith 3D",
+      "name": "Shape Blocks Poster Tall Block 3D",
       "kind": "Generator",
       "tags": [
         "suprematist",
@@ -8050,7 +8050,7 @@
     },
     {
       "id": "suprematist-blocks-kinetic-intersecting-cuboids-3d",
-      "name": "Suprematist Blocks Kinetic Intersecting Cuboids 3D",
+      "name": "Shape Blocks Kinetic Intersecting Cuboids 3D",
       "kind": "Generator",
       "tags": [
         "suprematist",
@@ -8113,7 +8113,7 @@
     },
     {
       "id": "vaporwave-tape-warble-chorus-diffusion-fx",
-      "name": "Vaporwave Tape Warble Chorus Diffusion FX",
+      "name": "Vaporwave Tape Warble Chorus Spread Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -8134,7 +8134,7 @@
     },
     {
       "id": "vaporwave-hypnagogic-slowdown-reverb-fx",
-      "name": "Vaporwave Hypnagogic Slowdown Reverb FX",
+      "name": "Vaporwave Hypnagogic Slowdown Reverb Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -8155,7 +8155,7 @@
     },
     {
       "id": "vector-wireframe-phosphor-tesseract-hypercube",
-      "name": "Vector Wireframe Phosphor Tesseract Hypercube",
+      "name": "Vector Wireframe Glow Tesseract Hypercube",
       "kind": "Generator",
       "tags": [
         "pixel",
@@ -8239,7 +8239,7 @@
     },
     {
       "id": "pixel-art-8bit-voxel-monolith-citadel-3d",
-      "name": "Pixel Art 8-Bit Voxel Monolith Citadel 3D",
+      "name": "Pixel Art 8-Bit Voxel Tall Block Citadel 3D",
       "kind": "Generator",
       "tags": [
         "pixelart",
@@ -8323,7 +8323,7 @@
     },
     {
       "id": "detroit-techno-motor-city-tape-delay-fx",
-      "name": "Detroit Techno Motor City Tape Delay FX",
+      "name": "Detroit Techno Motor City Tape Delay Effect",
       "kind": "Generator",
       "tags": [
         "detroit",
@@ -8344,7 +8344,7 @@
     },
     {
       "id": "detroit-techno-warehouse-chorus-diffusion-fx",
-      "name": "Detroit Techno Warehouse Chorus Diffusion FX",
+      "name": "Detroit Techno Warehouse Chorus Spread Effect",
       "kind": "Generator",
       "tags": [
         "detroit",
@@ -8365,7 +8365,7 @@
     },
     {
       "id": "riso-manga-zine-halftone-dot-matrix",
-      "name": "Riso Manga Zine Halftone Dot Matrix",
+      "name": "Riso Manga Zine Dot Print Dot Grid",
       "kind": "Generator",
       "tags": [
         "risograph",
@@ -8386,7 +8386,7 @@
     },
     {
       "id": "riso-manga-zine-chromatic-ink-misregistration",
-      "name": "Riso Manga Zine Chromatic Ink Misregistration",
+      "name": "Riso Manga Zine Color Split Ink Misregistration",
       "kind": "Generator",
       "tags": [
         "risograph",
@@ -8535,7 +8535,7 @@
     },
     {
       "id": "electro-robotic-vocoder-comb-fx",
-      "name": "Electro Robotic Vocoder Comb FX",
+      "name": "Electro Robotic Voice Comb Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -8556,7 +8556,7 @@
     },
     {
       "id": "electro-cybernetic-bbd-flanger-delay-fx",
-      "name": "Electro Cybernetic BBD Flanger Delay FX",
+      "name": "Electro Cybernetic BBD Flanger Delay Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -8577,7 +8577,7 @@
     },
     {
       "id": "minimal-signal-datamatics-barcode-matrix",
-      "name": "Minimal Signal Datamatics Barcode Matrix",
+      "name": "Minimal Signal Datamatics Barcode Grid",
       "kind": "Generator",
       "tags": [
         "minimal",
@@ -8621,7 +8621,7 @@
     },
     {
       "id": "ditherpunk-atkinson-cluster-matrix",
-      "name": "Ditherpunk Atkinson Cluster Matrix",
+      "name": "Dot Print Atkinson Cluster Grid",
       "kind": "Generator",
       "tags": [
         "dither",
@@ -8642,7 +8642,7 @@
     },
     {
       "id": "ditherpunk-bayer-crosshatch-monolith",
-      "name": "Ditherpunk Bayer Crosshatch Monolith",
+      "name": "Dot Print Bayer Crosshatch Tall Block",
       "kind": "Generator",
       "tags": [
         "dither",
@@ -8685,7 +8685,7 @@
     },
     {
       "id": "y2k-acid-chrome-metaball-lattice-3d",
-      "name": "Y2K Acid Chrome Metaball Lattice 3D",
+      "name": "Y2K Acid Chrome Liquid Blob Weave 3D",
       "kind": "Generator",
       "tags": [
         "y2k",
@@ -8749,7 +8749,7 @@
     },
     {
       "id": "deep-house-warm-analog-chorus-fx",
-      "name": "Deep House Warm Analog Chorus FX",
+      "name": "Deep House Warm Analog Chorus Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -8770,7 +8770,7 @@
     },
     {
       "id": "deep-house-dusty-tape-space-delay-fx",
-      "name": "Deep House Dusty Tape Space Delay FX",
+      "name": "Deep House Dusty Tape Space Delay Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -8855,7 +8855,7 @@
     },
     {
       "id": "swiss-typographic-geometric-tension-matrix",
-      "name": "Swiss Typographic Geometric Tension Matrix",
+      "name": "Swiss Typographic Geometric Tension Grid",
       "kind": "Generator",
       "tags": [
         "swiss",
@@ -8865,7 +8865,7 @@
         "matrix",
         "geometric"
       ],
-      "description": "Dynamic Josef M\u00fcller-Brockmann inspired composition exploring radial and orthogonal typographic grid tension with vermilion arc sectors, stepped rules, and modernist structural cadence.",
+      "description": "Dynamic Josef Müller-Brockmann inspired composition exploring radial and orthogonal typographic grid tension with vermilion arc sectors, stepped rules, and modernist structural cadence.",
       "price": 0,
       "domain": "sketch",
       "category": "Sketch",
@@ -8876,7 +8876,7 @@
     },
     {
       "id": "holographic-iridescent-prismatic-polytope-3d",
-      "name": "Holographic Iridescent Prismatic Polytope 3D",
+      "name": "Holographic Pearl Glow Prismatic Polytope 3D",
       "kind": "Generator",
       "tags": [
         "holographic",
@@ -8898,7 +8898,7 @@
     },
     {
       "id": "holographic-iridescent-faceted-torus-lattice-3d",
-      "name": "Holographic Iridescent Faceted Torus Lattice 3D",
+      "name": "Holographic Pearl Glow Faceted Torus Weave 3D",
       "kind": "Generator",
       "tags": [
         "holographic",
@@ -8962,7 +8962,7 @@
     },
     {
       "id": "french-filter-house-pumping-disco-sweep-fx",
-      "name": "French Filter House Pumping Disco Sweep FX",
+      "name": "French Filter House Pumping Disco Sweep Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -8984,7 +8984,7 @@
     },
     {
       "id": "french-filter-house-creamy-phaser-drive-fx",
-      "name": "French Filter House Creamy Phaser Drive FX",
+      "name": "French Filter House Creamy Phaser Drive Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -9006,7 +9006,7 @@
     },
     {
       "id": "cymatics-sine-chladni-plate-resonance",
-      "name": "Cymatics Sine Chladni Plate Resonance",
+      "name": "Sound Ripples Sine Sand Ring Plate Resonance",
       "kind": "Generator",
       "tags": [
         "cymatics",
@@ -9029,7 +9029,7 @@
     },
     {
       "id": "cymatics-sine-harmonic-modal-interference",
-      "name": "Cymatics Sine Harmonic Modal Interference",
+      "name": "Sound Ripples Sine Harmonic Modal Ripples",
       "kind": "Generator",
       "tags": [
         "cymatics",
@@ -9052,7 +9052,7 @@
     },
     {
       "id": "op-art-riley-perceptual-moire-grid",
-      "name": "Op Art Riley Perceptual Moir\u00e9 Grid",
+      "name": "Op Art Riley Perceptual Cross Wave Grid",
       "kind": "Generator",
       "tags": [
         "op-art",
@@ -9063,7 +9063,7 @@
         "procedural",
         "contrast"
       ],
-      "description": "Perceptual optical illusion drafting system rendering high-contrast moir\u00e9 interference bands through overlapping sinusoidal lines and mathematical wave displacement.",
+      "description": "Perceptual optical illusion drafting system rendering high-contrast moiré interference bands through overlapping sinusoidal lines and mathematical wave displacement.",
       "price": 0,
       "domain": "sketch",
       "category": "Sketch",
@@ -9074,7 +9074,7 @@
     },
     {
       "id": "op-art-vasarely-hyperbolic-deformation",
-      "name": "Op Art Vasarely Hyperbolic Deformation",
+      "name": "Op Art Vasarely Curved Deformation",
       "kind": "Generator",
       "tags": [
         "op-art",
@@ -9095,7 +9095,7 @@
     },
     {
       "id": "brutalist-architecture-spomenik-monolithic-pylon-3d",
-      "name": "Brutalist Architecture Spomenik Monolithic Pylon 3D",
+      "name": "Bold Architecture Spomenik Monolithic Pylon 3D",
       "kind": "Generator",
       "tags": [
         "brutalist",
@@ -9117,7 +9117,7 @@
     },
     {
       "id": "brutalist-architecture-cantilever-colonnade-citadel-3d",
-      "name": "Brutalist Architecture Cantilever Colonnade Citadel 3D",
+      "name": "Bold Architecture Floating Beam Colonnade Citadel 3D",
       "kind": "Generator",
       "tags": [
         "brutalist",
@@ -9139,7 +9139,7 @@
     },
     {
       "id": "idm-crystalline-granular-bell-synth",
-      "name": "IDM Crystalline Granular Bell Synth",
+      "name": "IDM Crystalline Cloud Bell Synth",
       "kind": "Generator",
       "tags": [
         "synth",
@@ -9161,7 +9161,7 @@
     },
     {
       "id": "idm-algorithmic-drift-reese-synth",
-      "name": "IDM Algorithmic Drift Reese Synth",
+      "name": "IDM Pattern Drift Reese Synth",
       "kind": "Generator",
       "tags": [
         "synth",
@@ -9183,7 +9183,7 @@
     },
     {
       "id": "breakbeat-transient-saturation-drive-fx",
-      "name": "Breakbeat Transient Saturation Drive FX",
+      "name": "Breakbeat Transient Saturation Drive Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -9206,7 +9206,7 @@
     },
     {
       "id": "breakbeat-syncopated-tape-echo-fx",
-      "name": "Breakbeat Syncopated Tape Echo FX",
+      "name": "Breakbeat Syncopated Tape Echo Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -9229,7 +9229,7 @@
     },
     {
       "id": "analog-crt-aperture-grille-phosphor-bloom",
-      "name": "Analog CRT Aperture Grille Phosphor Bloom",
+      "name": "Analog CRT Glow Bloom",
       "kind": "Generator",
       "tags": [
         "analog",
@@ -9253,7 +9253,7 @@
     },
     {
       "id": "analog-crt-electron-beam-raster-deflection",
-      "name": "Analog CRT Electron Beam Raster Deflection",
+      "name": "Analog CRT Electron Beam Scan Drift",
       "kind": "Generator",
       "tags": [
         "analog",
@@ -9277,7 +9277,7 @@
     },
     {
       "id": "lilliputian-surreal-colossal-orb-procession",
-      "name": "Lilliputian Surreal Colossal Orb Procession",
+      "name": "Tiny World Dream Colossal Orb Procession",
       "kind": "Generator",
       "tags": [
         "lilliputian",
@@ -9299,7 +9299,7 @@
     },
     {
       "id": "lilliputian-surreal-titanic-staircase-pilgrims",
-      "name": "Lilliputian Surreal Titanic Staircase Pilgrims",
+      "name": "Tiny World Dream Titanic Staircase Pilgrims",
       "kind": "Generator",
       "tags": [
         "lilliputian",
@@ -9321,7 +9321,7 @@
     },
     {
       "id": "cymatics-sine-chladni-nodal-shell-3d",
-      "name": "Cymatics Sine Chladni Nodal Shell 3D",
+      "name": "Sound Ripples Sine Sand Ring Nodal Shell 3D",
       "kind": "Generator",
       "tags": [
         "cymatics",
@@ -9343,7 +9343,7 @@
     },
     {
       "id": "cymatics-sine-harmonic-toroid-resonator-3d",
-      "name": "Cymatics Sine Harmonic Toroid Resonator 3D",
+      "name": "Sound Ripples Sine Harmonic Toroid Ring 3D",
       "kind": "Generator",
       "tags": [
         "cymatics",
@@ -9409,7 +9409,7 @@
     },
     {
       "id": "minimal-techno-dub-chord-echo-fx",
-      "name": "Minimal Techno Dub Chord Echo FX",
+      "name": "Minimal Techno Dub Chord Echo Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -9431,7 +9431,7 @@
     },
     {
       "id": "minimal-techno-sub-harmonic-shaper-fx",
-      "name": "Minimal Techno Sub Harmonic Shaper FX",
+      "name": "Minimal Techno Sub Harmonic Shaper Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -9453,7 +9453,7 @@
     },
     {
       "id": "suprematist-blocks-kinetic-red-wedge",
-      "name": "Suprematist Blocks Kinetic Red Wedge",
+      "name": "Shape Blocks Kinetic Red Wedge",
       "kind": "Generator",
       "tags": [
         "suprematist",
@@ -9476,7 +9476,7 @@
     },
     {
       "id": "suprematist-blocks-malevich-floating-plane",
-      "name": "Suprematist Blocks Malevich Floating Plane",
+      "name": "Shape Blocks Malevich Floating Plane",
       "kind": "Generator",
       "tags": [
         "suprematist",
@@ -9521,7 +9521,7 @@
     },
     {
       "id": "indie-psychedelic-chromatic-mycelium",
-      "name": "Indie Psychedelic Chromatic Mycelium",
+      "name": "Indie Psychedelic Color Split Root Web",
       "kind": "Generator",
       "tags": [
         "indie-psychedelic",
@@ -9631,7 +9631,7 @@
     },
     {
       "id": "synthwave-ensemble-chorus-wash-fx",
-      "name": "Synthwave Ensemble Chorus Wash FX",
+      "name": "Synthwave Ensemble Chorus Wash Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -9653,7 +9653,7 @@
     },
     {
       "id": "synthwave-gated-analog-delay-fx",
-      "name": "Synthwave Gated Analog Delay FX",
+      "name": "Synthwave Gated Analog Delay Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -9675,7 +9675,7 @@
     },
     {
       "id": "brutalist-architecture-monolith-facade",
-      "name": "Brutalist Architecture Monolith Facade",
+      "name": "Bold Architecture Tall Block Facade",
       "kind": "Generator",
       "tags": [
         "brutalist",
@@ -9698,7 +9698,7 @@
     },
     {
       "id": "brutalist-architecture-spomenik-rib-vault",
-      "name": "Brutalist Architecture Spomenik Rib Vault",
+      "name": "Bold Architecture Spomenik Rib Vault",
       "kind": "Generator",
       "tags": [
         "brutalist",
@@ -9853,7 +9853,7 @@
     },
     {
       "id": "acid-house-303-resonant-squelch-fx",
-      "name": "Acid House 303 Resonant Squelch FX",
+      "name": "Acid House 303 Warm Squelch Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -9875,7 +9875,7 @@
     },
     {
       "id": "acid-house-tape-dub-delay-fx",
-      "name": "Acid House Tape Dub Delay FX",
+      "name": "Acid House Tape Dub Delay Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -9897,7 +9897,7 @@
     },
     {
       "id": "ukiyoe-cartography-archipelago-contours",
-      "name": "Ukiyoe Cartography Archipelago Contours",
+      "name": "Ukiyoe Map Art Archipelago Contours",
       "kind": "Generator",
       "tags": [
         "ukiyoe",
@@ -9920,7 +9920,7 @@
     },
     {
       "id": "ukiyoe-cartography-compass-tide-chart",
-      "name": "Ukiyoe Cartography Compass Tide Chart",
+      "name": "Ukiyoe Map Art Compass Tide Chart",
       "kind": "Generator",
       "tags": [
         "ukiyoe",
@@ -9943,7 +9943,7 @@
     },
     {
       "id": "jacquard-loom-warp-weft-draft",
-      "name": "Jacquard Loom Warp Weft Draft",
+      "name": "Loom Warp Weft Draft",
       "kind": "Generator",
       "tags": [
         "jacquard",
@@ -9965,7 +9965,7 @@
     },
     {
       "id": "jacquard-loom-perforated-tabulature",
-      "name": "Jacquard Loom Perforated Tabulature",
+      "name": "Loom Perforated Tabulature",
       "kind": "Generator",
       "tags": [
         "jacquard",
@@ -9987,7 +9987,7 @@
     },
     {
       "id": "sashimono-joinery-kumiko-lattice-3d",
-      "name": "Sashimono Joinery Kumiko Lattice 3D",
+      "name": "Wood Join Joinery Wood Weave 3D",
       "kind": "Generator",
       "tags": [
         "sashimono",
@@ -10009,7 +10009,7 @@
     },
     {
       "id": "sashimono-joinery-kanawa-tsugi-3d",
-      "name": "Sashimono Joinery Kanawa Tsugi 3D",
+      "name": "Wood Join Joinery Wood Joint 3D",
       "kind": "Generator",
       "tags": [
         "sashimono",
@@ -10031,7 +10031,7 @@
     },
     {
       "id": "west-coast-buchla-complex-wavefold-synth",
-      "name": "West Coast Buchla Complex Wavefold Synth",
+      "name": "West Coast Buchla Complex Warm Fold Synth",
       "kind": "Generator",
       "tags": [
         "synth",
@@ -10075,7 +10075,7 @@
     },
     {
       "id": "tape-loop-polyphony-oxide-dispersion-fx",
-      "name": "Tape Loop Polyphony Oxide Dispersion FX",
+      "name": "Tape Loop Polyphony Oxide Drift Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -10097,7 +10097,7 @@
     },
     {
       "id": "tape-loop-polyphony-frippertronics-echo-fx",
-      "name": "Tape Loop Polyphony Frippertronics Echo FX",
+      "name": "Tape Loop Polyphony Frippertronics Echo Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -10119,7 +10119,7 @@
     },
     {
       "id": "reaction-diffusion-belousov-spiral-waves",
-      "name": "Reaction Diffusion Belousov Spiral Waves",
+      "name": "Slow Spiral Waves",
       "kind": "Generator",
       "tags": [
         "reaction-diffusion",
@@ -10141,7 +10141,7 @@
     },
     {
       "id": "reaction-diffusion-belousov-turing-coral",
-      "name": "Reaction Diffusion Belousov Turing Coral",
+      "name": "Growing Coral Spots",
       "kind": "Generator",
       "tags": [
         "turing",
@@ -10163,7 +10163,7 @@
     },
     {
       "id": "guilloche-intaglio-banknote-rosette",
-      "name": "Guilloche Intaglio Banknote Rosette",
+      "name": "Engraved Intaglio Banknote Rosette",
       "kind": "Generator",
       "tags": [
         "guilloche",
@@ -10185,7 +10185,7 @@
     },
     {
       "id": "guilloche-intaglio-lathe-cartouche",
-      "name": "Guilloche Intaglio Lathe Cartouche",
+      "name": "Engraved Intaglio Lathe Cartouche",
       "kind": "Generator",
       "tags": [
         "guilloche",
@@ -10229,7 +10229,7 @@
     },
     {
       "id": "tensegrity-pavilion-geodesic-cantilever-3d",
-      "name": "Tensegrity Pavilion Geodesic Cantilever 3D",
+      "name": "Tensegrity Pavilion Geodesic Floating Beam 3D",
       "kind": "Generator",
       "tags": [
         "geodesic",
@@ -10251,7 +10251,7 @@
     },
     {
       "id": "karplus-sympathetic-waveguide-harp-synth",
-      "name": "Karplus Sympathetic Waveguide Harp Synth",
+      "name": "Plucked Sympathetic Waveguide Harp Synth",
       "kind": "Generator",
       "tags": [
         "synth",
@@ -10273,7 +10273,7 @@
     },
     {
       "id": "karplus-sympathetic-bowed-monochord-synth",
-      "name": "Karplus Sympathetic Bowed Monochord Synth",
+      "name": "Plucked Sympathetic Bowed Monochord Synth",
       "kind": "Generator",
       "tags": [
         "synth",
@@ -10295,7 +10295,7 @@
     },
     {
       "id": "spring-plate-dispersion-belton-tank-fx",
-      "name": "Spring Plate Dispersion Belton Tank FX",
+      "name": "Spring Plate Drift Belton Tank Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -10317,7 +10317,7 @@
     },
     {
       "id": "spring-plate-dispersion-steel-plate-fx",
-      "name": "Spring Plate Dispersion Steel Plate FX",
+      "name": "Spring Plate Drift Steel Plate Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -10339,7 +10339,7 @@
     },
     {
       "id": "ferrofluid-thinfilm-magnetic-spikes",
-      "name": "Ferrofluid Thinfilm Magnetic Spikes",
+      "name": "Liquid Spike Thinfilm Magnetic Spikes",
       "kind": "Generator",
       "tags": [
         "ferrofluid",
@@ -10362,7 +10362,7 @@
     },
     {
       "id": "ferrofluid-thinfilm-bismuth-corona",
-      "name": "Ferrofluid Thinfilm Bismuth Corona",
+      "name": "Liquid Spike Thinfilm Bismuth Corona",
       "kind": "Generator",
       "tags": [
         "bismuth",
@@ -10473,7 +10473,7 @@
     },
     {
       "id": "gamelan-polyrhythm-pelog-metallophone-synth",
-      "name": "Gamelan Polyrhythm Pelog Metallophone Synth",
+      "name": "Gamelan Cross Beat Pelog Metallophone Synth",
       "kind": "Generator",
       "tags": [
         "synth",
@@ -10495,7 +10495,7 @@
     },
     {
       "id": "gamelan-polyrhythm-gong-ageng-synth",
-      "name": "Gamelan Polyrhythm Gong Ageng Synth",
+      "name": "Gamelan Cross Beat Gong Ageng Synth",
       "kind": "Generator",
       "tags": [
         "synth",
@@ -10517,7 +10517,7 @@
     },
     {
       "id": "broken-beat-rhodes-binaural-phaser-fx",
-      "name": "Broken Beat Rhodes Binaural Phaser FX",
+      "name": "Broken Beat Rhodes Binaural Phaser Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -10539,7 +10539,7 @@
     },
     {
       "id": "broken-beat-rhodes-bbd-ensemble-fx",
-      "name": "Broken Beat Rhodes BBD Ensemble FX",
+      "name": "Broken Beat Rhodes BBD Ensemble Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -10561,7 +10561,7 @@
     },
     {
       "id": "schlieren-caustics-refraction-cusps",
-      "name": "Schlieren Caustics Refraction Cusps",
+      "name": "Schlieren Water Light Refraction Cusps",
       "kind": "Generator",
       "tags": [
         "schlieren",
@@ -10583,7 +10583,7 @@
     },
     {
       "id": "schlieren-caustics-thermal-plume",
-      "name": "Schlieren Caustics Thermal Plume",
+      "name": "Schlieren Water Light Thermal Plume",
       "kind": "Generator",
       "tags": [
         "schlieren",
@@ -10605,7 +10605,7 @@
     },
     {
       "id": "harmonograph-pendulum-damped-lissajous",
-      "name": "Harmonograph Pendulum Damped Lissajous",
+      "name": "Harmonograph Pendulum Damped Loop Curve",
       "kind": "Generator",
       "tags": [
         "harmonograph",
@@ -10649,7 +10649,7 @@
     },
     {
       "id": "nervi-ferrocement-palazzetto-dome-3d",
-      "name": "Nervi Ferrocement Palazzetto Dome 3D",
+      "name": "Nervi Curved Dome Palazzetto Dome 3D",
       "kind": "Generator",
       "tags": [
         "nervi",
@@ -10671,7 +10671,7 @@
     },
     {
       "id": "nervi-ferrocement-hyperbolic-shell-3d",
-      "name": "Nervi Ferrocement Hyperbolic Shell 3D",
+      "name": "Nervi Curved Dome Curved Shell 3D",
       "kind": "Generator",
       "tags": [
         "nervi",
@@ -10714,7 +10714,7 @@
     },
     {
       "id": "trautonium-subharmonic-formant-bow-synth",
-      "name": "Trautonium Subharmonic Formant Bow Synth",
+      "name": "Trautonium Subharmonic Vowel Bow Synth",
       "kind": "Template",
       "tags": [
         "trautonium",
@@ -10735,7 +10735,7 @@
     },
     {
       "id": "barberpole-shepard-allpass-fx",
-      "name": "Barberpole Shepard Allpass FX",
+      "name": "Endless Rising Shepard Swirl Effect",
       "kind": "Template",
       "tags": [
         "barberpole",
@@ -10757,7 +10757,7 @@
     },
     {
       "id": "magnetic-wire-hysteresis-fx",
-      "name": "Magnetic Wire Hysteresis FX",
+      "name": "Magnetic Wire Hysteresis Effect",
       "kind": "Template",
       "tags": [
         "magnetic",
@@ -10802,7 +10802,7 @@
     },
     {
       "id": "dichroic-fresnel-prismatic-caustics",
-      "name": "Dichroic Fresnel Prismatic Caustics",
+      "name": "Dichroic Fresnel Prismatic Water Light",
       "kind": "Generator",
       "tags": [
         "dichroic",
@@ -10956,7 +10956,7 @@
     },
     {
       "id": "doppler-rotary-horn-cabinet-fx",
-      "name": "Doppler Rotary Horn Cabinet FX",
+      "name": "Doppler Rotary Horn Cabinet Effect",
       "kind": "Template",
       "tags": [
         "doppler",
@@ -10979,7 +10979,7 @@
     },
     {
       "id": "doppler-rotary-leslie-chorale-fx",
-      "name": "Doppler Rotary Leslie Chorale FX",
+      "name": "Doppler Rotary Leslie Chorale Effect",
       "kind": "Template",
       "tags": [
         "doppler",
@@ -11173,7 +11173,7 @@
     },
     {
       "id": "shoegaze-chorus-wall-ensemble-fx",
-      "name": "Shoegaze Chorus Wall Ensemble FX",
+      "name": "Shoegaze Chorus Wall Ensemble Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -11194,7 +11194,7 @@
     },
     {
       "id": "uk-dub-steppers-spring-filter-fx",
-      "name": "UK Dub Steppers Spring Filter FX",
+      "name": "UK Dub Steppers Spring Filter Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -11215,7 +11215,7 @@
     },
     {
       "id": "soap-film-newton-interference",
-      "name": "Soap Film Newton Interference",
+      "name": "Soap Film Newton Ripples",
       "kind": "Generator",
       "tags": [
         "pixel",
@@ -11236,7 +11236,7 @@
     },
     {
       "id": "mineral-birefringence-thin-section",
-      "name": "Mineral Birefringence Thin Section",
+      "name": "Mineral Rainbow Glass Thin Section",
       "kind": "Generator",
       "tags": [
         "pixel",
@@ -11257,7 +11257,7 @@
     },
     {
       "id": "jacquard-bauhaus-warp-weft-grid",
-      "name": "Jacquard Bauhaus Warp-Weft Grid",
+      "name": "Loom Bauhaus Warp-Weft Grid",
       "kind": "Generator",
       "tags": [
         "jacquard",
@@ -11279,7 +11279,7 @@
     },
     {
       "id": "jacquard-punchcard-binary-matrix",
-      "name": "Jacquard Punchcard Binary Matrix",
+      "name": "Loom Punchcard Binary Grid",
       "kind": "Generator",
       "tags": [
         "jacquard",
@@ -11301,7 +11301,7 @@
     },
     {
       "id": "sashimono-kumiko-asanoha-screen-3d",
-      "name": "Sashimono Kumiko Asanoha Screen 3D",
+      "name": "Wood Join Wood Weave Asanoha Screen 3D",
       "kind": "Generator",
       "tags": [
         "sashimono",
@@ -11323,7 +11323,7 @@
     },
     {
       "id": "sashimono-kigumi-cantilever-tower-3d",
-      "name": "Sashimono Kigumi Cantilever Tower 3D",
+      "name": "Wood Join Kigumi Floating Beam Tower 3D",
       "kind": "Generator",
       "tags": [
         "kigumi",
@@ -11387,7 +11387,7 @@
     },
     {
       "id": "spectral-dub-binaural-allpass-fx",
-      "name": "Spectral Dub Binaural Allpass FX",
+      "name": "Shimmer Dub Binaural Swirl Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -11409,7 +11409,7 @@
     },
     {
       "id": "spectral-dub-tape-resonator-fx",
-      "name": "Spectral Dub Tape Resonator FX",
+      "name": "Shimmer Dub Tape Ring Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -11431,7 +11431,7 @@
     },
     {
       "id": "haeckel-radiolaria-discoidea-lattice",
-      "name": "Haeckel Radiolaria Discoidea Lattice",
+      "name": "Haeckel Radiolaria Discoidea Weave",
       "kind": "Generator",
       "tags": [
         "haeckel",
@@ -11477,7 +11477,7 @@
     },
     {
       "id": "penrose-rhombus-aperiodic-grid",
-      "name": "Penrose Rhombus Aperiodic Grid",
+      "name": "Star Rhombus Aperiodic Grid",
       "kind": "Generator",
       "tags": [
         "penrose",
@@ -11498,7 +11498,7 @@
     },
     {
       "id": "penrose-sun-star-quasicrystal",
-      "name": "Penrose Sun-Star Quasicrystal",
+      "name": "Star Sun-Star Star Tile",
       "kind": "Generator",
       "tags": [
         "penrose",
@@ -11583,7 +11583,7 @@
     },
     {
       "id": "kora-polyrhythm-kalimba-bell-synth",
-      "name": "Kora Polyrhythm Kalimba Bell Synth",
+      "name": "Kora Cross Beat Kalimba Bell Synth",
       "kind": "Generator",
       "tags": [
         "synth",
@@ -11606,7 +11606,7 @@
     },
     {
       "id": "cumbia-rebajada-tape-slow-fx",
-      "name": "Cumbia Rebajada Tape Slow FX",
+      "name": "Cumbia Rebajada Tape Slow Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -11628,7 +11628,7 @@
     },
     {
       "id": "balearic-dub-phaser-echo-fx",
-      "name": "Balearic Dub Phaser Echo FX",
+      "name": "Balearic Dub Phaser Echo Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -11650,7 +11650,7 @@
     },
     {
       "id": "lichtenberg-acrylic-tree-breakdown",
-      "name": "Lichtenberg Acrylic Tree Breakdown",
+      "name": "Lightning Acrylic Tree Breakdown",
       "kind": "Generator",
       "tags": [
         "lichtenberg",
@@ -11672,7 +11672,7 @@
     },
     {
       "id": "lichtenberg-corona-arc-lattice",
-      "name": "Lichtenberg Corona Arc Lattice",
+      "name": "Lightning Corona Arc Weave",
       "kind": "Generator",
       "tags": [
         "lichtenberg",
@@ -11694,7 +11694,7 @@
     },
     {
       "id": "guilloche-breguet-rosette-dial",
-      "name": "Guilloche Breguet Rosette Dial",
+      "name": "Engraved Breguet Rosette Dial",
       "kind": "Generator",
       "tags": [
         "guilloche",
@@ -11715,7 +11715,7 @@
     },
     {
       "id": "guilloche-panier-basketweave-matrix",
-      "name": "Guilloche Panier Basketweave Matrix",
+      "name": "Engraved Panier Basketweave Grid",
       "kind": "Generator",
       "tags": [
         "guilloche",
@@ -11757,7 +11757,7 @@
     },
     {
       "id": "frei-otto-mannheim-lattice-shell-3d",
-      "name": "Frei Otto Mannheim Lattice Shell 3D",
+      "name": "Frei Otto Mannheim Weave Shell 3D",
       "kind": "Generator",
       "tags": [
         "frei-otto",
@@ -11778,7 +11778,7 @@
     },
     {
       "id": "buchla-wavefolder-lpg-synth",
-      "name": "Buchla Wavefolder LPG Synth",
+      "name": "Buchla Warm Fold LPG Synth",
       "kind": "Generator",
       "tags": [
         "synth",
@@ -11801,7 +11801,7 @@
     },
     {
       "id": "serge-chaotic-resonator-synth",
-      "name": "Serge Chaotic Resonator Synth",
+      "name": "Serge Chaotic Ring Synth",
       "kind": "Generator",
       "tags": [
         "synth",
@@ -11824,7 +11824,7 @@
     },
     {
       "id": "bode-comb-dispersion-fx",
-      "name": "Bode Comb Dispersion FX",
+      "name": "Bode Comb Drift Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -11847,7 +11847,7 @@
     },
     {
       "id": "oliveros-expanded-resonator-fx",
-      "name": "Oliveros Expanded Resonator FX",
+      "name": "Oliveros Expanded Ring Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -11869,7 +11869,7 @@
     },
     {
       "id": "kelvin-helmholtz-shear-billows",
-      "name": "Kelvin-Helmholtz Shear Billows",
+      "name": "Cloud Wave-Air Ring Shear Billows",
       "kind": "Generator",
       "tags": [
         "kelvin-helmholtz",
@@ -12045,7 +12045,7 @@
     },
     {
       "id": "barberpole-shepard-phaser-fx",
-      "name": "Barberpole Shepard Phaser FX",
+      "name": "Endless Rising Shepard Phaser Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -12067,7 +12067,7 @@
     },
     {
       "id": "chowning-formant-vowel-filter-fx",
-      "name": "Chowning Formant Vowel Filter FX",
+      "name": "Chowning Vowel Filter Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -12156,7 +12156,7 @@
     },
     {
       "id": "vasarely-plastic-sphere-lattice",
-      "name": "Vasarely Plastic Sphere Lattice",
+      "name": "Vasarely Plastic Sphere Weave",
       "kind": "Generator",
       "tags": [
         "op-art",
@@ -12264,7 +12264,7 @@
     },
     {
       "id": "nagra-tape-flutter-loop-fx",
-      "name": "Nagra Tape Flutter Loop FX",
+      "name": "Nagra Tape Flutter Loop Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -12286,7 +12286,7 @@
     },
     {
       "id": "schroeder-allpass-prism-fx",
-      "name": "Schroeder Allpass Prism FX",
+      "name": "Schroeder Swirl Prism Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -12308,7 +12308,7 @@
     },
     {
       "id": "ando-concrete-light-slit",
-      "name": "Ando Concrete Light Slit",
+      "name": "Sunbeam Wall",
       "kind": "Generator",
       "tags": [
         "brutalist",
@@ -12332,7 +12332,7 @@
     },
     {
       "id": "cathedral-rose-caustic-prism",
-      "name": "Cathedral Rose Caustic Prism",
+      "name": "Cathedral Rose Water Light Prism",
       "kind": "Generator",
       "tags": [
         "cathedral",
@@ -12355,7 +12355,7 @@
     },
     {
       "id": "chladni-brass-nodal-harmonics",
-      "name": "Chladni Brass Nodal Harmonics",
+      "name": "Sand Ring Brass Nodal Harmonics",
       "kind": "Generator",
       "tags": [
         "chladni",
@@ -12377,7 +12377,7 @@
     },
     {
       "id": "chladni-square-superposition-plate",
-      "name": "Chladni Square Superposition Plate",
+      "name": "Sand Ring Square Superposition Plate",
       "kind": "Generator",
       "tags": [
         "chladni",
@@ -12464,7 +12464,7 @@
     },
     {
       "id": "schroeder-qrd-prime-diffuser-fx",
-      "name": "Schroeder QRD Prime Diffuser FX",
+      "name": "Schroeder QRD Prime Diffuser Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -12486,7 +12486,7 @@
     },
     {
       "id": "frippertronics-dual-reel-loop-fx",
-      "name": "Frippertronics Dual Reel Loop FX",
+      "name": "Frippertronics Dual Reel Loop Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -12508,7 +12508,7 @@
     },
     {
       "id": "kumiko-asanoha-shoji-lantern",
-      "name": "Kumiko Asanoha Shoji Lantern",
+      "name": "Wood Weave Asanoha Shoji Lantern",
       "kind": "Generator",
       "tags": [
         "kumiko",
@@ -12532,7 +12532,7 @@
     },
     {
       "id": "kumiko-seigaiha-timber-screen",
-      "name": "Kumiko Seigaiha Timber Screen",
+      "name": "Wood Weave Seigaiha Timber Screen",
       "kind": "Generator",
       "tags": [
         "kumiko",
@@ -12555,7 +12555,7 @@
     },
     {
       "id": "sala-mixtur-formant-ribbon-synth",
-      "name": "Sala Mixtur Formant Ribbon Synth",
+      "name": "Sala Mixtur Vowel Ribbon Synth",
       "kind": "Generator",
       "tags": [
         "synth",
@@ -12576,7 +12576,7 @@
     },
     {
       "id": "proun-lissitzky-axonometric-beams",
-      "name": "Proun Lissitzky Axonometric Beams",
+      "name": "Poster Axonometric Beams",
       "kind": "Generator",
       "tags": [
         "constructivism",
@@ -12660,7 +12660,7 @@
     },
     {
       "id": "ems-synthi-pin-matrix-synth",
-      "name": "EMS Synthi Pin Matrix Synth",
+      "name": "EMS Synthi Pin Grid Synth",
       "kind": "Generator",
       "tags": [
         "synth",
@@ -12704,7 +12704,7 @@
     },
     {
       "id": "emt-spring-tank-dispersion-fx",
-      "name": "EMT Spring Tank Dispersion FX",
+      "name": "EMT Spring Tank Drift Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -12725,7 +12725,7 @@
     },
     {
       "id": "leslie-baffle-doppler-horn-fx",
-      "name": "Leslie Baffle Doppler Horn FX",
+      "name": "Leslie Baffle Doppler Horn Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -12746,7 +12746,7 @@
     },
     {
       "id": "belousov-zhabotinsky-spirals",
-      "name": "Belousov-Zhabotinsky Spirals",
+      "name": "Slow Ink Spirals",
       "kind": "Generator",
       "tags": [
         "reaction-diffusion",
@@ -12767,7 +12767,7 @@
     },
     {
       "id": "cruz-diez-chromosaturation-moire",
-      "name": "Cruz-Diez Chromosaturation Moire",
+      "name": "Cruz-Diez Chromosaturation Cross Wave",
       "kind": "Generator",
       "tags": [
         "cruz-diez",
@@ -12855,7 +12855,7 @@
     },
     {
       "id": "candela-umbrella-cantilever-3d",
-      "name": "Candela Umbrella Cantilever 3D",
+      "name": "Candela Umbrella Floating Beam 3D",
       "kind": "Generator",
       "tags": [
         "candela",
@@ -12897,7 +12897,7 @@
     },
     {
       "id": "glottal-formant-choir-synth",
-      "name": "Glottal Formant Choir Synth",
+      "name": "Glottal Vowel Choir Synth",
       "kind": "Generator",
       "tags": [
         "synth",
@@ -12917,7 +12917,7 @@
     },
     {
       "id": "six-stage-allpass-phaser-fx",
-      "name": "Six-Stage Allpass Phaser FX",
+      "name": "Six-Stage Swirl Phaser Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -12938,7 +12938,7 @@
     },
     {
       "id": "resonant-vowel-formant-fx",
-      "name": "Resonant Vowel Formant FX",
+      "name": "Warm Vowel Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -13047,7 +13047,7 @@
     },
     {
       "id": "ito-serpentine-lattice-3d",
-      "name": "Ito Serpentine Lattice 3D",
+      "name": "Ito Serpentine Weave 3D",
       "kind": "Generator",
       "tags": [
         "toyo-ito",
@@ -13091,7 +13091,7 @@
     },
     {
       "id": "karplus-plucked-zither-synth",
-      "name": "Karplus Plucked Zither Synth",
+      "name": "Plucked Zither Synth",
       "kind": "Generator",
       "tags": [
         "synth",
@@ -13131,7 +13131,7 @@
     },
     {
       "id": "bbd-analog-ensemble-fx",
-      "name": "BBD Analog Ensemble FX",
+      "name": "BBD Analog Ensemble Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -13152,7 +13152,7 @@
     },
     {
       "id": "shimmer-octave-reverb-fx",
-      "name": "Shimmer Octave Reverb FX",
+      "name": "Shimmer Octave Reverb Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -13283,7 +13283,7 @@
     },
     {
       "id": "brutalist-coffered-oculus-3d",
-      "name": "Brutalist Coffered Oculus 3D",
+      "name": "Bold Coffered Oculus 3D",
       "kind": "Generator",
       "tags": [
         "brutalist",
@@ -13345,7 +13345,7 @@
     },
     {
       "id": "dub-tape-dispersion-fx",
-      "name": "Dub Tape Dispersion FX",
+      "name": "Dub Tape Drift Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -13367,7 +13367,7 @@
     },
     {
       "id": "bode-frequency-shifter-fx",
-      "name": "Bode Frequency Shifter FX",
+      "name": "Bode Frequency Shifter Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -13389,7 +13389,7 @@
     },
     {
       "id": "phosphor-lissajous-scope",
-      "name": "Phosphor Lissajous Scope",
+      "name": "Glow Loop Curve Scope",
       "kind": "Generator",
       "tags": [
         "oscilloscope",
@@ -13411,7 +13411,7 @@
     },
     {
       "id": "voronoi-basalt-fracture",
-      "name": "Voronoi Basalt Fracture",
+      "name": "Cell Basalt Fracture",
       "kind": "Generator",
       "tags": [
         "voronoi",
@@ -13433,7 +13433,7 @@
     },
     {
       "id": "penrose-ammann-rhombi",
-      "name": "Penrose Ammann Rhombi",
+      "name": "Star Ammann Rhombi",
       "kind": "Generator",
       "tags": [
         "penrose",
@@ -13455,7 +13455,7 @@
     },
     {
       "id": "albers-chromatic-nesting",
-      "name": "Albers Chromatic Nesting",
+      "name": "Albers Color Split Nesting",
       "kind": "Generator",
       "tags": [
         "albers",
@@ -13499,7 +13499,7 @@
     },
     {
       "id": "frei-otto-tensile-mast-3d",
-      "name": "Frei Otto Tensile Mast 3D",
+      "name": "Frei Otto Stretched Mast 3D",
       "kind": "Generator",
       "tags": [
         "frei-otto",
@@ -13561,7 +13561,7 @@
     },
     {
       "id": "wavefolder-tape-saturator-fx",
-      "name": "Wavefolder Tape Saturator FX",
+      "name": "Warm Fold Tape Saturator Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -13582,7 +13582,7 @@
     },
     {
       "id": "faraday-standing-waves",
-      "name": "Faraday Standing Waves",
+      "name": "Standing Wave Standing Waves",
       "kind": "Generator",
       "tags": [
         "faraday",
@@ -13604,7 +13604,7 @@
     },
     {
       "id": "voronoi-basalt-caustics",
-      "name": "Voronoi Basalt Caustics",
+      "name": "Cell Basalt Water Light",
       "kind": "Generator",
       "tags": [
         "voronoi",
@@ -13736,7 +13736,7 @@
     },
     {
       "id": "pulsar-train-formant-synth",
-      "name": "Pulsar Train Formant Synth",
+      "name": "Pulsar Train Vowel Synth",
       "kind": "Generator",
       "tags": [
         "synth",
@@ -13757,7 +13757,7 @@
     },
     {
       "id": "diode-ladder-overdrive-fx",
-      "name": "Diode Ladder Overdrive FX",
+      "name": "Diode Ladder Overdrive Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -13779,7 +13779,7 @@
     },
     {
       "id": "envelope-svf-autofilter-fx",
-      "name": "Envelope SVF Autofilter FX",
+      "name": "Envelope SVF Autofilter Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -13801,7 +13801,7 @@
     },
     {
       "id": "moire-optical-fringes",
-      "name": "Moire Optical Fringes",
+      "name": "Cross Wave Optical Fringes",
       "kind": "Generator",
       "tags": [
         "moire",
@@ -13934,7 +13934,7 @@
     },
     {
       "id": "formant-pulsar-grain-synth",
-      "name": "Formant Pulsar Grain Synth",
+      "name": "Vowel Pulsar Grain Synth",
       "kind": "Generator",
       "tags": [
         "synth",
@@ -13974,7 +13974,7 @@
     },
     {
       "id": "studer-tape-head-bump-fx",
-      "name": "Studer Tape Head Bump FX",
+      "name": "Studer Tape Head Bump Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -13994,7 +13994,7 @@
     },
     {
       "id": "granular-pitch-cloud-fx",
-      "name": "Granular Pitch Cloud FX",
+      "name": "Cloud Pitch Cloud Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -14014,7 +14014,7 @@
     },
     {
       "id": "poincare-hyperbolic-tessellation",
-      "name": "Poincare Hyperbolic Tessellation",
+      "name": "Poincare Curved Tile Pattern",
       "kind": "Generator",
       "tags": [
         "poincare",
@@ -14036,7 +14036,7 @@
     },
     {
       "id": "max-bill-mobius-raymarch",
-      "name": "Max Bill Mobius Raymarch",
+      "name": "Max Bill Mobius 3D Light",
       "kind": "Generator",
       "tags": [
         "max-bill",
@@ -14186,7 +14186,7 @@
     },
     {
       "id": "solenoid-spring-resonator-fx",
-      "name": "Solenoid Spring Resonator FX",
+      "name": "Solenoid Spring Ring Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -14208,7 +14208,7 @@
     },
     {
       "id": "binaural-haas-room-slit-fx",
-      "name": "Binaural Haas Room Slit FX",
+      "name": "Binaural Haas Room Slit Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -14252,7 +14252,7 @@
     },
     {
       "id": "soto-kinetic-penetrable-moire",
-      "name": "Soto Kinetic Penetrable Moire",
+      "name": "Soto Kinetic Penetrable Cross Wave",
       "kind": "Generator",
       "tags": [
         "soto",
@@ -14358,7 +14358,7 @@
     },
     {
       "id": "buchla-wavefolder-complex-synth",
-      "name": "Buchla Wavefolder Complex Synth",
+      "name": "Buchla Warm Fold Complex Synth",
       "kind": "Generator",
       "tags": [
         "synth",
@@ -14400,7 +14400,7 @@
     },
     {
       "id": "quadrature-allpass-phaser-fx",
-      "name": "Quadrature Allpass Phaser FX",
+      "name": "Quadrature Swirl Phaser Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -14421,7 +14421,7 @@
     },
     {
       "id": "twin-peak-formant-filter-fx",
-      "name": "Twin Peak Formant Filter FX",
+      "name": "Twin Peak Vowel Filter Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -14464,7 +14464,7 @@
     },
     {
       "id": "urushi-raden-iridescence",
-      "name": "Urushi Raden Iridescence",
+      "name": "Urushi Raden Pearl Glow",
       "kind": "Generator",
       "tags": [
         "urushi",
@@ -14552,7 +14552,7 @@
     },
     {
       "id": "vals-clerestory-monolith-3d",
-      "name": "Vals Clerestory Monolith 3D",
+      "name": "Vals Clerestory Tall Block 3D",
       "kind": "Generator",
       "tags": [
         "vals",
@@ -14574,7 +14574,7 @@
     },
     {
       "id": "serge-slope-wavefolder-synth",
-      "name": "Serge Slope Wavefolder Synth",
+      "name": "Serge Slope Warm Fold Synth",
       "kind": "Template",
       "tags": [
         "serge",
@@ -14596,7 +14596,7 @@
     },
     {
       "id": "grotto-quartzite-resonator-synth",
-      "name": "Grotto Quartzite Resonator Synth",
+      "name": "Grotto Quartzite Ring Synth",
       "kind": "Template",
       "tags": [
         "grotto",
@@ -14618,7 +14618,7 @@
     },
     {
       "id": "vals-stone-grotto-reverb-fx",
-      "name": "Vals Stone Grotto Reverb FX",
+      "name": "Vals Stone Grotto Reverb Effect",
       "kind": "Template",
       "tags": [
         "vals",
@@ -14640,7 +14640,7 @@
     },
     {
       "id": "serge-variable-q-phasor-fx",
-      "name": "Serge Variable-Q Phasor FX",
+      "name": "Serge Variable-Q Phasor Effect",
       "kind": "Template",
       "tags": [
         "serge",
@@ -14684,7 +14684,7 @@
     },
     {
       "id": "vals-clerestory-caustics",
-      "name": "Vals Clerestory Caustics",
+      "name": "Vals Clerestory Water Light",
       "kind": "Generator",
       "tags": [
         "vals",
@@ -14706,7 +14706,7 @@
     },
     {
       "id": "nervi-ferrocement-ribs",
-      "name": "Nervi Ferrocement Ribs",
+      "name": "Nervi Curved Dome Ribs",
       "kind": "Generator",
       "tags": [
         "nervi",
@@ -14750,7 +14750,7 @@
     },
     {
       "id": "gaudi-hyperbolic-vault-3d",
-      "name": "Gaudi Hyperbolic Vault 3D",
+      "name": "Gaudi Curved Vault 3D",
       "kind": "Generator",
       "tags": [
         "gaudi",
@@ -14816,7 +14816,7 @@
     },
     {
       "id": "leslie-doppler-horn-fx",
-      "name": "Leslie Doppler Horn FX",
+      "name": "Leslie Doppler Horn Effect",
       "kind": "Template",
       "tags": [
         "leslie",
@@ -14838,7 +14838,7 @@
     },
     {
       "id": "karplus-sympathetic-bridge-fx",
-      "name": "Karplus Sympathetic Bridge FX",
+      "name": "Plucked Sympathetic Bridge Effect",
       "kind": "Template",
       "tags": [
         "karplus",
@@ -14860,7 +14860,7 @@
     },
     {
       "id": "chladni-nodal-sand",
-      "name": "Chladni Nodal Sand",
+      "name": "Sand Ring Nodal Sand",
       "kind": "Generator",
       "tags": [
         "chladni",
@@ -14968,7 +14968,7 @@
     },
     {
       "id": "candela-xochimilco-hypar-3d",
-      "name": "Candela Xochimilco Hypar 3D",
+      "name": "Candela Xochimilco Saddle 3D",
       "kind": "Generator",
       "tags": [
         "candela",
@@ -15056,7 +15056,7 @@
     },
     {
       "id": "helical-plate-reverb-fx",
-      "name": "Helical Plate Reverb FX",
+      "name": "Helical Plate Reverb Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -15078,7 +15078,7 @@
     },
     {
       "id": "soap-film-lipid-interference",
-      "name": "Soap Film Lipid Interference",
+      "name": "Soap Film Lipid Ripples",
       "kind": "Generator",
       "tags": [
         "soap-film",
@@ -15100,7 +15100,7 @@
     },
     {
       "id": "fresnel-lighthouse-caustics",
-      "name": "Fresnel Lighthouse Caustics",
+      "name": "Fresnel Lighthouse Water Light",
       "kind": "Generator",
       "tags": [
         "fresnel",
@@ -15122,7 +15122,7 @@
     },
     {
       "id": "shepard-allpass-cascade-fx",
-      "name": "Shepard Allpass Cascade FX",
+      "name": "Shepard Swirl Cascade Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -15188,7 +15188,7 @@
     },
     {
       "id": "habitat-cantilever-cluster-3d",
-      "name": "Habitat Cantilever Cluster 3D",
+      "name": "Habitat Floating Beam Cluster 3D",
       "kind": "Generator",
       "tags": [
         "brutalist",
@@ -15275,7 +15275,7 @@
     },
     {
       "id": "leslie-horn-doppler-fx",
-      "name": "Leslie Horn Doppler FX",
+      "name": "Leslie Horn Doppler Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -15297,7 +15297,7 @@
     },
     {
       "id": "resonant-comb-matrix-fx",
-      "name": "Resonant Comb Matrix FX",
+      "name": "Warm Comb Grid Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -15342,7 +15342,7 @@
     },
     {
       "id": "dichroic-lattice-caustics",
-      "name": "Dichroic Lattice Caustics",
+      "name": "Dichroic Weave Water Light",
       "kind": "Generator",
       "tags": [
         "dichroic",
@@ -15364,7 +15364,7 @@
     },
     {
       "id": "suprematist-diagonal-tectonic",
-      "name": "Suprematist Diagonal Tectonic",
+      "name": "Shape Diagonal Tectonic",
       "kind": "Generator",
       "tags": [
         "suprematism",
@@ -15452,7 +15452,7 @@
     },
     {
       "id": "helmholtz-bowed-cello-synth",
-      "name": "Helmholtz Bowed Cello Synth",
+      "name": "Air Ring Bowed Cello Synth",
       "kind": "Generator",
       "tags": [
         "synth",
@@ -15496,7 +15496,7 @@
     },
     {
       "id": "tube-slew-saturator-fx",
-      "name": "Tube Slew Saturator FX",
+      "name": "Tube Slew Saturator Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -15518,7 +15518,7 @@
     },
     {
       "id": "bbd-ensemble-chorus-fx",
-      "name": "BBD Ensemble Chorus FX",
+      "name": "BBD Ensemble Chorus Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -15563,7 +15563,7 @@
     },
     {
       "id": "rayleigh-benard-convection",
-      "name": "Rayleigh Benard Convection",
+      "name": "Warm Rising Currents",
       "kind": "Generator",
       "tags": [
         "convection",
@@ -15586,7 +15586,7 @@
     },
     {
       "id": "riley-undulating-moire",
-      "name": "Riley Undulating Moire",
+      "name": "Riley Undulating Cross Wave",
       "kind": "Generator",
       "tags": [
         "op-art",
@@ -15675,7 +15675,7 @@
     },
     {
       "id": "karplus-cimbalom-synth",
-      "name": "Karplus Cimbalom Synth",
+      "name": "Plucked Cimbalom Synth",
       "kind": "Generator",
       "tags": [
         "synth",
@@ -15698,7 +15698,7 @@
     },
     {
       "id": "formant-vocal-choir-synth",
-      "name": "Formant Vocal Choir Synth",
+      "name": "Vowel Vocal Choir Synth",
       "kind": "Generator",
       "tags": [
         "synth",
@@ -15721,7 +15721,7 @@
     },
     {
       "id": "tape-reel-flutter-fx",
-      "name": "Tape Reel Flutter FX",
+      "name": "Tape Reel Flutter Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -15744,7 +15744,7 @@
     },
     {
       "id": "barberpole-allpass-phaser-fx",
-      "name": "Barberpole Allpass Phaser FX",
+      "name": "Endless Rising Swirl Phaser Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -15942,7 +15942,7 @@
     },
     {
       "id": "spectral-ring-shifter-fx",
-      "name": "Spectral Ring Shifter FX",
+      "name": "Shimmer Ring Shifter Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -15964,7 +15964,7 @@
     },
     {
       "id": "schroeder-diffusion-hall-fx",
-      "name": "Schroeder Diffusion Hall FX",
+      "name": "Schroeder Spread Hall Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -16009,7 +16009,7 @@
     },
     {
       "id": "liesegang-precipitation-rings",
-      "name": "Liesegang Precipitation Rings",
+      "name": "Layered Ink Rings",
       "kind": "Generator",
       "tags": [
         "liesegang",
@@ -16098,7 +16098,7 @@
     },
     {
       "id": "richter-cathedral-lattice-3d",
-      "name": "Richter Cathedral Lattice 3D",
+      "name": "Richter Cathedral Weave 3D",
       "kind": "Generator",
       "tags": [
         "richter",
@@ -16120,7 +16120,7 @@
     },
     {
       "id": "pulsar-formant-train-synth",
-      "name": "Pulsar Formant Train Synth",
+      "name": "Pulsar Vowel Train Synth",
       "kind": "Generator",
       "tags": [
         "synth",
@@ -16142,7 +16142,7 @@
     },
     {
       "id": "mbira-tine-resonator-synth",
-      "name": "Mbira Tine Resonator Synth",
+      "name": "Mbira Tine Ring Synth",
       "kind": "Generator",
       "tags": [
         "synth",
@@ -16165,7 +16165,7 @@
     },
     {
       "id": "haas-binaural-comb-fx",
-      "name": "Haas Binaural Comb FX",
+      "name": "Haas Binaural Comb Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -16187,7 +16187,7 @@
     },
     {
       "id": "bucket-delay-wow-echo-fx",
-      "name": "Bucket Delay Wow Echo FX",
+      "name": "Bucket Delay Wow Echo Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -16210,7 +16210,7 @@
     },
     {
       "id": "bayer-ditherpunk-wave",
-      "name": "Bayer Ditherpunk Wave",
+      "name": "Bayer Dot Print Wave",
       "kind": "Generator",
       "tags": [
         "ditherpunk",
@@ -16233,7 +16233,7 @@
     },
     {
       "id": "cathedral-stained-caustics",
-      "name": "Cathedral Stained Caustics",
+      "name": "Cathedral Stained Water Light",
       "kind": "Generator",
       "tags": [
         "stained-glass",
@@ -16278,7 +16278,7 @@
     },
     {
       "id": "solari-split-flap-matrix",
-      "name": "Solari Split Flap Matrix",
+      "name": "Flip-Clock Split Flap Grid",
       "kind": "Generator",
       "tags": [
         "solari",
@@ -16300,7 +16300,7 @@
     },
     {
       "id": "kumiko-cedar-pavilion-3d",
-      "name": "Kumiko Cedar Pavilion 3D",
+      "name": "Wood Weave Cedar Pavilion 3D",
       "kind": "Generator",
       "tags": [
         "kumiko",
@@ -16390,7 +16390,7 @@
     },
     {
       "id": "solari-relay-comb-fx",
-      "name": "Solari Relay Comb FX",
+      "name": "Flip-Clock Relay Comb Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -16412,7 +16412,7 @@
     },
     {
       "id": "micropolyphony-tape-bloom-fx",
-      "name": "Micropolyphony Tape Bloom FX",
+      "name": "Micropolyphony Tape Bloom Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -16457,7 +16457,7 @@
     },
     {
       "id": "pinched-torus-caustics",
-      "name": "Pinched Torus Caustics",
+      "name": "Pinched Torus Water Light",
       "kind": "Generator",
       "tags": [
         "torus",
@@ -16479,7 +16479,7 @@
     },
     {
       "id": "hypotrochoid-guilloche-rosette",
-      "name": "Hypotrochoid Guilloche Rosette",
+      "name": "Hypotrochoid Engraved Rosette",
       "kind": "Generator",
       "tags": [
         "guilloche",
@@ -16523,7 +16523,7 @@
     },
     {
       "id": "candela-hypar-cascaron-3d",
-      "name": "Candela Hypar Cascaron 3D",
+      "name": "Candela Saddle Cascaron 3D",
       "kind": "Generator",
       "tags": [
         "candela",
@@ -16545,7 +16545,7 @@
     },
     {
       "id": "gyroid-tpms-lattice-3d",
-      "name": "Gyroid TPMS Lattice 3D",
+      "name": "Gyroid TPMS Weave 3D",
       "kind": "Generator",
       "tags": [
         "gyroid",
@@ -16589,7 +16589,7 @@
     },
     {
       "id": "ondes-palme-resonator-synth",
-      "name": "Ondes Palme Resonator Synth",
+      "name": "Ondes Palme Ring Synth",
       "kind": "Generator",
       "tags": [
         "synth",
@@ -16612,7 +16612,7 @@
     },
     {
       "id": "vowel-formant-filterbank-fx",
-      "name": "Vowel Formant Filterbank FX",
+      "name": "Vowel Filterbank Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -16634,7 +16634,7 @@
     },
     {
       "id": "binaural-doppler-chorus-fx",
-      "name": "Binaural Doppler Chorus FX",
+      "name": "Binaural Doppler Chorus Effect",
       "kind": "Generator",
       "tags": [
         "effect",
@@ -16678,7 +16678,7 @@
     },
     {
       "id": "gyroid-caustic-lattice",
-      "name": "Gyroid Caustic Lattice",
+      "name": "Gyroid Water Light Weave",
       "kind": "Generator",
       "tags": [
         "gyroid",
@@ -16701,7 +16701,7 @@
     },
     {
       "id": "martens-overprint-matrix",
-      "name": "Martens Overprint Matrix",
+      "name": "Martens Overprint Grid",
       "kind": "Generator",
       "tags": [
         "letterpress",
@@ -16723,7 +16723,7 @@
     },
     {
       "id": "phyllotaxis-parastichy-lattice",
-      "name": "Phyllotaxis Parastichy Lattice",
+      "name": "Sunflower Spiral Parastichy Weave",
       "kind": "Generator",
       "tags": [
         "phyllotaxis",
@@ -16832,7 +16832,7 @@
     },
     {
       "id": "spring-tank-dispersion-fx",
-      "name": "Spring Tank Dispersion FX",
+      "name": "Spring Tank Drift Effect",
       "kind": "Generator",
       "tags": [
         "spring-reverb",
@@ -16852,7 +16852,7 @@
     },
     {
       "id": "bbd-flanger-jet-fx",
-      "name": "BBD Flanger Jet FX",
+      "name": "BBD Flanger Jet Effect",
       "kind": "Generator",
       "tags": [
         "flanger",
@@ -16915,7 +16915,7 @@
     },
     {
       "id": "riley-chromatic-cadence",
-      "name": "Riley Chromatic Cadence",
+      "name": "Riley Color Split Cadence",
       "kind": "Generator",
       "tags": [
         "op-art",
@@ -17023,7 +17023,7 @@
     },
     {
       "id": "schroeder-qrd-diffuser-fx",
-      "name": "Schroeder QRD Diffuser FX",
+      "name": "Schroeder QRD Diffuser Effect",
       "kind": "Generator",
       "tags": [
         "diffuser",
@@ -17044,7 +17044,7 @@
     },
     {
       "id": "ferrofluid-rosensweig-spikes",
-      "name": "Ferrofluid Rosensweig Spikes",
+      "name": "Liquid Spike Rosensweig Spikes",
       "kind": "Generator",
       "tags": [
         "ferrofluid",
@@ -17086,7 +17086,7 @@
     },
     {
       "id": "jacquard-punchcard-weave",
-      "name": "Jacquard Punchcard Weave",
+      "name": "Loom Punchcard Weave",
       "kind": "Generator",
       "tags": [
         "jacquard",
@@ -17152,7 +17152,7 @@
     },
     {
       "id": "brutalist-coffered-tower-3d",
-      "name": "Brutalist Coffered Tower 3D",
+      "name": "Bold Coffered Tower 3D",
       "kind": "Generator",
       "tags": [
         "brutalist",
@@ -17174,7 +17174,7 @@
     },
     {
       "id": "helmholtz-brass-resonator-synth",
-      "name": "Helmholtz Brass Resonator Synth",
+      "name": "Air Ring Brass Ring Synth",
       "kind": "Generator",
       "tags": [
         "helmholtz",
@@ -17195,7 +17195,7 @@
     },
     {
       "id": "karplus-plucked-koto-synth",
-      "name": "Karplus Plucked Koto Synth",
+      "name": "Plucked Koto Synth",
       "kind": "Generator",
       "tags": [
         "koto",
@@ -17216,7 +17216,7 @@
     },
     {
       "id": "comb-lattice-resonator-fx",
-      "name": "Comb Lattice Resonator FX",
+      "name": "Comb Weave Ring Effect",
       "kind": "Generator",
       "tags": [
         "comb",
@@ -17237,7 +17237,7 @@
     },
     {
       "id": "ring-mod-frequency-shifter-fx",
-      "name": "Ring Mod Frequency Shifter FX",
+      "name": "Ring Mod Frequency Shifter Effect",
       "kind": "Generator",
       "tags": [
         "ringmod",
@@ -17258,7 +17258,7 @@
     },
     {
       "id": "petri-meniscus-caustics",
-      "name": "Petri Meniscus Caustics",
+      "name": "Petri Meniscus Water Light",
       "kind": "Generator",
       "tags": [
         "faraday",
@@ -17322,7 +17322,7 @@
     },
     {
       "id": "risograph-halftone-overprint",
-      "name": "Risograph Halftone Overprint",
+      "name": "Risograph Dot Print Overprint",
       "kind": "Generator",
       "tags": [
         "risograph",
@@ -17409,7 +17409,7 @@
     },
     {
       "id": "leslie-rotary-cabinet-fx",
-      "name": "Leslie Rotary Cabinet FX",
+      "name": "Leslie Rotary Cabinet Effect",
       "kind": "Generator",
       "tags": [
         "leslie",
@@ -17430,7 +17430,7 @@
     },
     {
       "id": "polyrhythmic-dub-matrix-fx",
-      "name": "Polyrhythmic Dub Matrix FX",
+      "name": "Polyrhythmic Dub Grid Effect",
       "kind": "Generator",
       "tags": [
         "dub",
@@ -17473,7 +17473,7 @@
     },
     {
       "id": "bessel-drumhead-interference",
-      "name": "Bessel Drumhead Interference",
+      "name": "Drumhead Ripples",
       "kind": "Generator",
       "tags": [
         "bessel",
@@ -17539,7 +17539,7 @@
     },
     {
       "id": "max-bill-mobius-monolith-3d",
-      "name": "Max Bill Mobius Monolith 3D",
+      "name": "Max Bill Mobius Tall Block 3D",
       "kind": "Generator",
       "tags": [
         "max-bill",
@@ -17561,7 +17561,7 @@
     },
     {
       "id": "penrose-rhombus-vault-3d",
-      "name": "Penrose Rhombus Vault 3D",
+      "name": "Star Rhombus Vault 3D",
       "kind": "Generator",
       "tags": [
         "penrose",
@@ -17604,7 +17604,7 @@
     },
     {
       "id": "chua-chaotic-attractor-synth",
-      "name": "Chua Chaotic Attractor Synth",
+      "name": "Chua Chaotic Orbit Synth",
       "kind": "Generator",
       "tags": [
         "chaotic",
@@ -17625,7 +17625,7 @@
     },
     {
       "id": "cassette-azimuth-wow-fx",
-      "name": "Cassette Azimuth Wow FX",
+      "name": "Cassette Azimuth Wow Effect",
       "kind": "Generator",
       "tags": [
         "cassette",
@@ -17646,7 +17646,7 @@
     },
     {
       "id": "schroeder-allpass-diffusion-fx",
-      "name": "Schroeder Allpass Diffusion FX",
+      "name": "Schroeder Swirl Spread Effect",
       "kind": "Generator",
       "tags": [
         "schroeder",
@@ -17667,7 +17667,7 @@
     },
     {
       "id": "liesegang-sandstone-rings",
-      "name": "Liesegang Sandstone Rings",
+      "name": "Ink Ring Sandstone Rings",
       "kind": "Generator",
       "tags": [
         "liesegang",
@@ -17689,7 +17689,7 @@
     },
     {
       "id": "belousov-turing-morphogenesis",
-      "name": "Belousov Turing Morphogenesis",
+      "name": "Growing Spot Pattern",
       "kind": "Generator",
       "tags": [
         "belousov",
@@ -17843,7 +17843,7 @@
     },
     {
       "id": "emt-140-plate-reverb-fx",
-      "name": "EMT 140 Plate Reverb FX",
+      "name": "EMT 140 Plate Reverb Effect",
       "kind": "Generator",
       "tags": [
         "emt-140",
@@ -17865,7 +17865,7 @@
     },
     {
       "id": "binson-echorec-drum-fx",
-      "name": "Binson Echorec Drum FX",
+      "name": "Binson Echorec Drum Effect",
       "kind": "Generator",
       "tags": [
         "binson",
@@ -17888,7 +17888,7 @@
     },
     {
       "id": "fresnel-zone-diffraction",
-      "name": "Fresnel Zone Diffraction",
+      "name": "Fresnel Zone Light Split",
       "kind": "Generator",
       "tags": [
         "fresnel",
@@ -17932,7 +17932,7 @@
     },
     {
       "id": "lissitzky-proun-axonometry",
-      "name": "Lissitzky Proun Axonometry",
+      "name": "Poster Axonometry",
       "kind": "Generator",
       "tags": [
         "constructivist",
@@ -17976,7 +17976,7 @@
     },
     {
       "id": "bauhaus-cantilever-stage-3d",
-      "name": "Bauhaus Cantilever Stage 3D",
+      "name": "Bauhaus Floating Beam Stage 3D",
       "kind": "Generator",
       "tags": [
         "bauhaus",
@@ -18064,7 +18064,7 @@
     },
     {
       "id": "magnetic-tape-azimuth-fx",
-      "name": "Magnetic Tape Azimuth FX",
+      "name": "Magnetic Tape Azimuth Effect",
       "kind": "Generator",
       "tags": [
         "tape",
@@ -18086,7 +18086,7 @@
     },
     {
       "id": "shepard-barberpole-phaser-fx",
-      "name": "Shepard Barberpole Phaser FX",
+      "name": "Shepard Endless Rising Phaser Effect",
       "kind": "Generator",
       "tags": [
         "phaser",
@@ -18108,7 +18108,7 @@
     },
     {
       "id": "birefringent-calcite-lattice",
-      "name": "Birefringent Calcite Lattice",
+      "name": "Birefringent Calcite Weave",
       "kind": "Generator",
       "tags": [
         "calcite",
@@ -18130,7 +18130,7 @@
     },
     {
       "id": "heliostat-parabolic-caustics",
-      "name": "Heliostat Parabolic Caustics",
+      "name": "Heliostat Parabolic Water Light",
       "kind": "Generator",
       "tags": [
         "heliostat",
@@ -18284,7 +18284,7 @@
     },
     {
       "id": "bbd-triple-ensemble-chorus-fx",
-      "name": "BBD Triple Ensemble Chorus FX",
+      "name": "BBD Triple Ensemble Chorus Effect",
       "kind": "Generator",
       "tags": [
         "bbd",
@@ -18306,7 +18306,7 @@
     },
     {
       "id": "soap-film-iridescent-shear",
-      "name": "Soap Film Iridescent Shear",
+      "name": "Soap Film Pearl Glow Shear",
       "kind": "Generator",
       "tags": [
         "soapfilm",
@@ -18328,7 +18328,7 @@
     },
     {
       "id": "apollonian-gasket-fold",
-      "name": "Apollonian Gasket Fold",
+      "name": "Nested Circle Art",
       "kind": "Generator",
       "tags": [
         "apollonian",
@@ -18394,7 +18394,7 @@
     },
     {
       "id": "cidori-timber-lattice-3d",
-      "name": "Cidori Timber Lattice 3D",
+      "name": "Cidori Timber Weave 3D",
       "kind": "Generator",
       "tags": [
         "cidori",
@@ -18482,7 +18482,7 @@
     },
     {
       "id": "tel-ray-oil-can-delay-fx",
-      "name": "Tel-Ray Oil Can Delay FX",
+      "name": "Tel-Ray Oil Can Delay Effect",
       "kind": "Generator",
       "tags": [
         "telray",
@@ -18504,7 +18504,7 @@
     },
     {
       "id": "dattorro-figure8-hall-fx",
-      "name": "Dattorro Figure-8 Hall FX",
+      "name": "Dattorro Figure-8 Hall Effect",
       "kind": "Generator",
       "tags": [
         "dattorro",
@@ -18526,7 +18526,7 @@
     },
     {
       "id": "radiolarian-silica-lattice",
-      "name": "Radiolarian Silica Lattice",
+      "name": "Radiolarian Silica Weave",
       "kind": "Generator",
       "tags": [
         "radiolarian",
@@ -18548,7 +18548,7 @@
     },
     {
       "id": "abalone-nacre-iridescence",
-      "name": "Abalone Nacre Iridescence",
+      "name": "Pearl Shell Shimmer",
       "kind": "Generator",
       "tags": [
         "abalone",
@@ -18592,7 +18592,7 @@
     },
     {
       "id": "guilloche-rose-engine-dial",
-      "name": "Guilloche Rose Engine Dial",
+      "name": "Engraved Rose Engine Dial",
       "kind": "Generator",
       "tags": [
         "guilloche",
@@ -18614,7 +18614,7 @@
     },
     {
       "id": "candela-hypar-groin-vault-3d",
-      "name": "Candela Hypar Groin Vault 3D",
+      "name": "Candela Saddle Groin Vault 3D",
       "kind": "Generator",
       "tags": [
         "candela",
@@ -18636,7 +18636,7 @@
     },
     {
       "id": "marimba-rosewood-resonator-synth",
-      "name": "Marimba Rosewood Resonator Synth",
+      "name": "Marimba Rosewood Ring Synth",
       "kind": "Generator",
       "tags": [
         "marimba",
@@ -18680,7 +18680,7 @@
     },
     {
       "id": "lexicon-224-bloom-tank-fx",
-      "name": "Lexicon 224 Bloom Tank FX",
+      "name": "Lexicon 224 Bloom Tank Effect",
       "kind": "Generator",
       "tags": [
         "lexicon",
@@ -18702,7 +18702,7 @@
     },
     {
       "id": "dimension-d-spatial-chorus-fx",
-      "name": "Dimension D Spatial Chorus FX",
+      "name": "Dimension D Spatial Chorus Effect",
       "kind": "Generator",
       "tags": [
         "dimension-d",
@@ -18746,7 +18746,7 @@
     },
     {
       "id": "talbot-carpet-diffraction",
-      "name": "Talbot Carpet Diffraction",
+      "name": "Talbot Carpet Light Split",
       "kind": "Generator",
       "tags": [
         "talbot",
@@ -18848,7 +18848,7 @@
     },
     {
       "id": "buchla-westcoast-wavefolder-synth",
-      "name": "Buchla West-Coast Wavefolder Synth",
+      "name": "Buchla West-Coast Warm Fold Synth",
       "kind": "Generator",
       "tags": [
         "west-coast",
@@ -18868,7 +18868,7 @@
     },
     {
       "id": "karplus-bowed-cymbal-synth",
-      "name": "Karplus Bowed Cymbal Synth",
+      "name": "Plucked Bowed Cymbal Synth",
       "kind": "Generator",
       "tags": [
         "physical-modeling",
@@ -18888,7 +18888,7 @@
     },
     {
       "id": "re201-space-echo-tape-fx",
-      "name": "RE-201 Space Echo Tape FX",
+      "name": "RE-201 Space Echo Tape Effect",
       "kind": "Generator",
       "tags": [
         "tape-echo",
@@ -18908,7 +18908,7 @@
     },
     {
       "id": "mutron-biphase-optical-fx",
-      "name": "Mu-Tron Bi-Phase Optical FX",
+      "name": "Mu-Tron Bi-Phase Optical Effect",
       "kind": "Generator",
       "tags": [
         "phaser",
@@ -19096,7 +19096,7 @@
     },
     {
       "id": "schroeder-qrd-dispersion-fx",
-      "name": "Schroeder QRD Dispersion FX",
+      "name": "Schroeder QRD Drift Effect",
       "kind": "Generator",
       "tags": [
         "schroeder",
@@ -19117,7 +19117,7 @@
     },
     {
       "id": "nagra-tape-dispersion-fx",
-      "name": "Nagra Tape Dispersion FX",
+      "name": "Nagra Tape Drift Effect",
       "kind": "Generator",
       "tags": [
         "nagra",
@@ -19138,7 +19138,7 @@
     },
     {
       "id": "kelvin-helmholtz-vortex",
-      "name": "Kelvin-Helmholtz Vortex",
+      "name": "Cloud Wave-Air Ring Vortex",
       "kind": "Generator",
       "tags": [
         "kelvin-helmholtz",
@@ -19159,7 +19159,7 @@
     },
     {
       "id": "bessel-nodal-eigenmodes",
-      "name": "Bessel Nodal Eigenmodes",
+      "name": "Drum Ring Nodal Eigenmodes",
       "kind": "Generator",
       "tags": [
         "bessel",
@@ -19202,7 +19202,7 @@
     },
     {
       "id": "anni-albers-jacquard-weave",
-      "name": "Anni Albers Jacquard Weave",
+      "name": "Anni Albers Loom Weave",
       "kind": "Generator",
       "tags": [
         "bauhaus",
@@ -19224,7 +19224,7 @@
     },
     {
       "id": "brutalist-waffle-slab-3d",
-      "name": "Brutalist Waffle Slab 3D",
+      "name": "Bold Waffle Slab 3D",
       "kind": "Generator",
       "tags": [
         "brutalist",
@@ -19245,7 +19245,7 @@
     },
     {
       "id": "physichromie-chromatic-fins-3d",
-      "name": "Physichromie Chromatic Fins 3D",
+      "name": "Physichromie Color Split Fins 3D",
       "kind": "Generator",
       "tags": [
         "kinetic",
@@ -19310,7 +19310,7 @@
     },
     {
       "id": "kundt-standing-wave-fx",
-      "name": "Kundt Standing Wave FX",
+      "name": "Kundt Standing Wave Effect",
       "kind": "Generator",
       "tags": [
         "kundt",
@@ -19332,7 +19332,7 @@
     },
     {
       "id": "ems-synthi-spring-tank-fx",
-      "name": "EMS Synthi Spring Tank FX",
+      "name": "EMS Synthi Spring Tank Effect",
       "kind": "Generator",
       "tags": [
         "spring",
@@ -19354,7 +19354,7 @@
     },
     {
       "id": "hyperbolic-poincare-tiling",
-      "name": "Hyperbolic Poincare Tiling",
+      "name": "Curved Poincare Tiling",
       "kind": "Generator",
       "tags": [
         "hyperbolic",
@@ -19376,7 +19376,7 @@
     },
     {
       "id": "fraunhofer-slit-diffraction",
-      "name": "Fraunhofer Slit Diffraction",
+      "name": "Fraunhofer Slit Light Split",
       "kind": "Generator",
       "tags": [
         "fraunhofer",
@@ -19420,7 +19420,7 @@
     },
     {
       "id": "chladni-brass-nodal-plates",
-      "name": "Chladni Brass Nodal Plates",
+      "name": "Sand Ring Brass Nodal Plates",
       "kind": "Generator",
       "tags": [
         "chladni",
@@ -19507,7 +19507,7 @@
     },
     {
       "id": "formant-vowel-waveguide-synth",
-      "name": "Formant Vowel Waveguide Synth",
+      "name": "Vowel Waveguide Synth",
       "kind": "Generator",
       "tags": [
         "formant",
@@ -19527,7 +19527,7 @@
     },
     {
       "id": "fdn-cathedral-allpass-fx",
-      "name": "FDN Cathedral Allpass FX",
+      "name": "FDN Cathedral Swirl Effect",
       "kind": "Generator",
       "tags": [
         "fdn",
@@ -19548,7 +19548,7 @@
     },
     {
       "id": "freq-shifter-ssb-delay-fx",
-      "name": "Freq Shifter SSB Delay FX",
+      "name": "Freq Shifter SSB Delay Effect",
       "kind": "Generator",
       "tags": [
         "frequency-shifter",
@@ -19569,7 +19569,7 @@
     },
     {
       "id": "voronoi-basalt-columns",
-      "name": "Voronoi Basalt Columns",
+      "name": "Cell Basalt Columns",
       "kind": "Generator",
       "tags": [
         "voronoi",
@@ -19656,7 +19656,7 @@
     },
     {
       "id": "sashimono-tsugite-joinery-3d",
-      "name": "Sashimono Tsugite Joinery 3D",
+      "name": "Wood Join Tsugite Joinery 3D",
       "kind": "Generator",
       "tags": [
         "sashimono",
@@ -19700,7 +19700,7 @@
     },
     {
       "id": "serge-wavefolder-buchla-synth",
-      "name": "Serge Wavefolder Buchla Synth",
+      "name": "Serge Warm Fold Buchla Synth",
       "kind": "Generator",
       "tags": [
         "west-coast",
@@ -19721,7 +19721,7 @@
     },
     {
       "id": "karplus-bowed-harp-synth",
-      "name": "Karplus Bowed Harp Synth",
+      "name": "Plucked Bowed Harp Synth",
       "kind": "Generator",
       "tags": [
         "karplus",
@@ -19742,7 +19742,7 @@
     },
     {
       "id": "binaural-bbd-chorus-fx",
-      "name": "Binaural BBD Chorus FX",
+      "name": "Binaural BBD Chorus Effect",
       "kind": "Generator",
       "tags": [
         "bbd",
@@ -19763,7 +19763,7 @@
     },
     {
       "id": "schumann-resonant-phaser-fx",
-      "name": "Schumann Resonant Phaser FX",
+      "name": "Schumann Warm Phaser Effect",
       "kind": "Generator",
       "tags": [
         "phaser",
@@ -19805,7 +19805,7 @@
     },
     {
       "id": "dioptric-fresnel-caustics",
-      "name": "Dioptric Fresnel Caustics",
+      "name": "Dioptric Fresnel Water Light",
       "kind": "Generator",
       "tags": [
         "fresnel",
@@ -19893,7 +19893,7 @@
     },
     {
       "id": "candela-hypar-groin-3d",
-      "name": "Candela Hypar Groin 3D",
+      "name": "Candela Saddle Groin 3D",
       "kind": "Generator",
       "tags": [
         "candela",
@@ -19937,7 +19937,7 @@
     },
     {
       "id": "echoplex-ep3-tape-loop-fx",
-      "name": "Echoplex EP-3 Tape Loop FX",
+      "name": "Echoplex EP-3 Tape Loop Effect",
       "kind": "Generator",
       "tags": [
         "echoplex",
@@ -19959,7 +19959,7 @@
     },
     {
       "id": "bode-harmonic-comb-bank-fx",
-      "name": "Bode Harmonic Comb Bank FX",
+      "name": "Bode Harmonic Comb Bank Effect",
       "kind": "Generator",
       "tags": [
         "bode",
@@ -20087,7 +20087,7 @@
     },
     {
       "id": "otto-tensile-canopy-3d",
-      "name": "Otto Tensile Canopy",
+      "name": "Otto Stretched Canopy",
       "kind": "Generator",
       "tags": [
         "tensile",
@@ -20127,7 +20127,7 @@
     },
     {
       "id": "emt140-steel-plate-fx",
-      "name": "EMT 140 Steel Plate FX",
+      "name": "EMT 140 Steel Plate Effect",
       "kind": "Generator",
       "tags": [
         "emt140",
@@ -20147,7 +20147,7 @@
     },
     {
       "id": "studer-b67-tape-saturation-fx",
-      "name": "Studer B67 Tape Saturation FX",
+      "name": "Studer B67 Tape Saturation Effect",
       "kind": "Generator",
       "tags": [
         "studer",
@@ -20251,7 +20251,7 @@
     },
     {
       "id": "solari-splitflap-matrix",
-      "name": "Solari Split-Flap Matrix",
+      "name": "Flip-Clock Split-Flap Grid",
       "kind": "Generator",
       "tags": [
         "solari",
@@ -20293,7 +20293,7 @@
     },
     {
       "id": "kengo-chidori-lattice-3d",
-      "name": "Kengo Chidori Lattice",
+      "name": "Kengo Chidori Weave",
       "kind": "Generator",
       "tags": [
         "chidori",
@@ -20356,7 +20356,7 @@
     },
     {
       "id": "solina-triple-chorus-fx",
-      "name": "Solina Triple Chorus FX",
+      "name": "Solina Triple Chorus Effect",
       "kind": "Generator",
       "tags": [
         "solina",
@@ -20377,7 +20377,7 @@
     },
     {
       "id": "leslie-rotary-horn-fx",
-      "name": "Leslie Rotary Horn FX",
+      "name": "Leslie Rotary Horn Effect",
       "kind": "Generator",
       "tags": [
         "leslie",
@@ -20505,7 +20505,7 @@
     },
     {
       "id": "trabeculae-bone-lattice-3d",
-      "name": "Trabeculae Bone Lattice 3D",
+      "name": "Trabeculae Bone Weave 3D",
       "kind": "Generator",
       "tags": [
         "trabeculae",
@@ -20548,7 +20548,7 @@
     },
     {
       "id": "balafon-gourd-resonator-synth",
-      "name": "Balafon Gourd Resonator Synth",
+      "name": "Balafon Gourd Ring Synth",
       "kind": "Generator",
       "tags": [
         "balafon",
@@ -20569,7 +20569,7 @@
     },
     {
       "id": "morley-oilcan-delay-fx",
-      "name": "Morley Oil-Can Delay FX",
+      "name": "Morley Oil-Can Delay Effect",
       "kind": "Generator",
       "tags": [
         "morley",
@@ -20612,7 +20612,7 @@
     },
     {
       "id": "kuramoto-phase-waves",
-      "name": "Kuramoto Phase Waves",
+      "name": "Pulse Phase Waves",
       "kind": "Generator",
       "tags": [
         "kuramoto",
@@ -20655,7 +20655,7 @@
     },
     {
       "id": "dodecagonal-quasicrystal-grid",
-      "name": "Dodecagonal Quasicrystal Grid",
+      "name": "Dodecagonal Star Tile Grid",
       "kind": "Generator",
       "tags": [
         "quasicrystal",
@@ -20764,7 +20764,7 @@
     },
     {
       "id": "h910-harmonizer-delay-fx",
-      "name": "H910 Harmonizer Delay FX",
+      "name": "H910 Harmony Delay Effect",
       "kind": "Generator",
       "tags": [
         "h910",
@@ -20786,7 +20786,7 @@
     },
     {
       "id": "watkins-copicat-multihead-fx",
-      "name": "Watkins Copicat Multihead FX",
+      "name": "Watkins Copicat Multihead Effect",
       "kind": "Generator",
       "tags": [
         "copicat",
@@ -20808,7 +20808,7 @@
     },
     {
       "id": "cherenkov-phase-cone",
-      "name": "Cherenkov Phase Cone",
+      "name": "Glowing Blue Wake",
       "kind": "Generator",
       "tags": [
         "cherenkov",
@@ -20830,7 +20830,7 @@
     },
     {
       "id": "ammann-beenker-quasicrystal",
-      "name": "Ammann-Beenker Quasicrystal",
+      "name": "Eight-Point Star Tile",
       "kind": "Generator",
       "tags": [
         "ammann-beenker",
@@ -20852,7 +20852,7 @@
     },
     {
       "id": "kuba-raffia-velvet",
-      "name": "Kuba Raffia Velvet",
+      "name": "Woven Earth Cloth",
       "kind": "Generator",
       "tags": [
         "kuba",
@@ -20874,7 +20874,7 @@
     },
     {
       "id": "niello-silver-arabesque",
-      "name": "Niello Silver Arabesque",
+      "name": "Silver Scroll Ink",
       "kind": "Generator",
       "tags": [
         "niello",
@@ -20896,7 +20896,7 @@
     },
     {
       "id": "utzon-spherical-vault-3d",
-      "name": "Utzon Spherical Vault 3D",
+      "name": "Shell Sails 3D",
       "kind": "Generator",
       "tags": [
         "utzon",
@@ -20918,7 +20918,7 @@
     },
     {
       "id": "toyo-ito-tube-lattice-3d",
-      "name": "Toyo Ito Tube Lattice 3D",
+      "name": "Glass Tube Tower 3D",
       "kind": "Generator",
       "tags": [
         "toyo-ito",
@@ -20940,7 +20940,7 @@
     },
     {
       "id": "sarangi-bowed-sympathetic-synth",
-      "name": "Sarangi Bowed Sympathetic Synth",
+      "name": "Warm Bowed Strings",
       "kind": "Generator",
       "tags": [
         "sarangi",
@@ -20962,7 +20962,7 @@
     },
     {
       "id": "oberheim-sem-statevar-synth",
-      "name": "Oberheim SEM StateVar Synth",
+      "name": "Creamy Analog Synth",
       "kind": "Generator",
       "tags": [
         "oberheim",
@@ -20984,7 +20984,7 @@
     },
     {
       "id": "quantec-qrs-room-fx",
-      "name": "Quantec QRS Room FX",
+      "name": "Big Hall Reverb",
       "kind": "Generator",
       "tags": [
         "quantec",
@@ -21006,7 +21006,7 @@
     },
     {
       "id": "boss-ce1-ensemble-fx",
-      "name": "Boss CE-1 Ensemble FX",
+      "name": "Wide Tape Chorus",
       "kind": "Generator",
       "tags": [
         "ce1",
@@ -21028,7 +21028,7 @@
     },
     {
       "id": "cholesteric-liquid-crystal",
-      "name": "Cholesteric Liquid Crystal",
+      "name": "Oil Slick Swirls",
       "kind": "Generator",
       "tags": [
         "cholesteric",
@@ -21049,7 +21049,7 @@
     },
     {
       "id": "ising-spin-coarsening",
-      "name": "Ising Spin Coarsening",
+      "name": "Shifting Ink Islands",
       "kind": "Generator",
       "tags": [
         "ising",
@@ -21070,7 +21070,7 @@
     },
     {
       "id": "lissitzky-proun-construct",
-      "name": "Lissitzky Proun Construct",
+      "name": "Floating Poster Shapes",
       "kind": "Generator",
       "tags": [
         "constructivism",
@@ -21091,7 +21091,7 @@
     },
     {
       "id": "penrose-kite-dart",
-      "name": "Penrose Kite Dart",
+      "name": "Star Tile Pattern",
       "kind": "Generator",
       "tags": [
         "penrose",
@@ -21112,7 +21112,7 @@
     },
     {
       "id": "nervi-ferrocement-vault-3d",
-      "name": "Nervi Ferrocement Vault 3D",
+      "name": "Ribbed Dome 3D",
       "kind": "Generator",
       "tags": [
         "nervi",
@@ -21133,7 +21133,7 @@
     },
     {
       "id": "frei-otto-tensile-net-3d",
-      "name": "Frei Otto Tensile Net 3D",
+      "name": "Stretched Canopy 3D",
       "kind": "Generator",
       "tags": [
         "frei-otto",
@@ -21154,7 +21154,7 @@
     },
     {
       "id": "buchla-easel-wavefold-synth",
-      "name": "Buchla Easel Wavefold Synth",
+      "name": "Warm Folding Synth",
       "kind": "Generator",
       "tags": [
         "buchla",
@@ -21175,7 +21175,7 @@
     },
     {
       "id": "casio-cz-phase-dist-synth",
-      "name": "Casio CZ Phase Dist Synth",
+      "name": "Bright Glass Synth",
       "kind": "Generator",
       "tags": [
         "casio",
@@ -21196,7 +21196,7 @@
     },
     {
       "id": "barberpole-dispersion-fx",
-      "name": "Barberpole Dispersion FX",
+      "name": "Endless Rising Swirl",
       "kind": "Generator",
       "tags": [
         "phaser",
@@ -21217,7 +21217,7 @@
     },
     {
       "id": "solari-relay-clockwork-fx",
-      "name": "Solari Relay Clockwork FX",
+      "name": "Clicking Flip-Clock Echo",
       "kind": "Generator",
       "tags": [
         "solari",
@@ -21238,7 +21238,7 @@
     },
     {
       "id": "lichtenberg-corona-discharge",
-      "name": "Lichtenberg Corona Discharge",
+      "name": "Blue Lightning Branches",
       "kind": "Generator",
       "tags": [
         "lichtenberg",
@@ -21256,7 +21256,70 @@
       "file": "assets/library/pixel/lichtenberg-corona-discharge.field",
       "preview": "assets/library/previews/lichtenberg-corona-discharge.jpg",
       "bytes": 2007
+    },
+    {
+      "id": "night-sky-tide",
+      "name": "Night Sky Tide",
+      "kind": "Generator",
+      "tags": [
+        "ambient",
+        "waves",
+        "stars",
+        "calm",
+        "dusk",
+        "pixel"
+      ],
+      "description": "Soft glowing waves drifting under a starry dusk sky, inspired by Creative Studio calm loop references and the yahi-rose-indigo palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/night-sky-tide.field",
+      "preview": "assets/library/previews/night-sky-tide.jpg",
+      "bytes": 1937
+    },
+    {
+      "id": "swaying-lighthouse-beam",
+      "name": "Swaying Lighthouse Beam",
+      "kind": "Generator",
+      "tags": [
+        "ambient",
+        "light",
+        "beam",
+        "night",
+        "calm",
+        "pixel"
+      ],
+      "description": "A warm sweeping light beam cutting across quiet night ink and teal water, inspired by Creative Studio loop references and the khatam-night-ink palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/swaying-lighthouse-beam.field",
+      "preview": "assets/library/previews/swaying-lighthouse-beam.jpg",
+      "bytes": 1679
+    },
+    {
+      "id": "drifting-petal-rings",
+      "name": "Drifting Petal Rings",
+      "kind": "Generator",
+      "tags": [
+        "ambient",
+        "petals",
+        "rings",
+        "calm",
+        "soft",
+        "pixel"
+      ],
+      "description": "Soft turning rings of paper petals on warm cream dusk tones, inspired by Creative Studio loop references and the teri-dusk palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/drifting-petal-rings.field",
+      "preview": "assets/library/previews/drifting-petal-rings.jpg",
+      "bytes": 1554
     }
   ],
-  "count": 1011
+  "count": 1014
 }

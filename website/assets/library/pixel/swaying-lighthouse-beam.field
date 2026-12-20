@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Swaying Lighthouse Beam",
+    "author": "Infinite",
+    "description": "A warm sweeping light beam cutting across quiet night ink and teal water, inspired by Creative Studio loop references and the khatam-night-ink palette.",
+    "domain": "pixel",
+    "palette": "khatam-night-ink",
+    "reference_loop": "taste-lighthouse-with-a-swaying-beam"
+  },
+  "device": {
+    "code": "# Swaying Lighthouse Beam (Field Pixel)\n# Palette: Creative Studio \"khatam-night-ink\"\n# Reference mood: swaying lighthouse beam over dark water\nparam float sway = 0.6 [0.1, 1.2];\nparam float warmth = 1.0 [0.3, 1.8];\nparam float speed = 0.5 [0.1, 1.5];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nink = vec3(0.078, 0.059, 0.086);\npink = vec3(1.000, 0.180, 0.533);\nteal = vec3(0.071, 0.776, 0.745);\ngold = vec3(1.000, 0.824, 0.122);\ncream = vec3(0.965, 0.941, 0.886);\n\norigin = vec2(-0.35, -0.05);\nd = p - origin;\nang = atan2(d.y, d.x);\nbeamAng = sin(t * speed) * sway;\nspread = exp(-abs(ang - beamAng) * 7.5) * smoothstep(1.3, 0.05, length(d));\n\nwaterLine = -0.20;\ninWater = step(p.y, waterLine);\nripple = sin(p.x * 20.0 + p.y * 40.0 + t * 1.6) * 0.5 + 0.5;\nsky = ink + pink * 0.14 * exp(-abs(p.y - waterLine) * 5.0);\nsky = mix(sky, mix(gold, cream, 0.35), spread * 0.85 * warmth);\nsea = mix(ink, teal * 0.38, exp(-(waterLine - p.y) * 5.0) * (0.5 + 0.5 * ripple));\nsea = sea + gold * spread * ripple * 0.45 * warmth;\nlamp = exp(-length(d) * 18.0);\ncol = clamp(mix(sky, sea, inWater) + cream * lamp * 0.9, 0.0, 1.0);\n",
+    "params": {
+      "sway": 0.6,
+      "warmth": 1.0,
+      "speed": 0.5
+    }
+  }
+}
