@@ -2,6 +2,8 @@
 #include "app/AppShared.h"
 #include "arrange/NoteSchedule.h"
 
+#include <unordered_set>
+
 namespace app
 {
    // Walks backward from `node` through its own audio inputs before adding
@@ -767,12 +769,26 @@ namespace app
       std::vector<NoteOutboxPlan> noteOutboxes;
       std::vector<NoteWire> noteWires;
       {
+         // Only a consumer that runs this generation (one with an `order`
+         // entry) gets a read cursor. A bypassed one - a Strum or Arp that
+         // passes its notes through, or a synth - is left out of `order` but
+         // used to keep its cursor, never read it, and so held the producer's
+         // ring until it filled: past ~128 notes every other consumer of that
+         // producer lost its note-ons, and switching it back on replayed the
+         // whole backlog in one block. Wired to nothing instead, it hands
+         // its open notes their note-offs (NoteHeld::SourceChanged) and comes
+         // back at the producer's tail.
+         std::unordered_set<AudioNode*> runsThisGeneration;
+         runsThisGeneration.reserve(order.size());
+         for (const AudioTopologyEntry& entry : order)
+            runsThisGeneration.insert(entry.node);
          std::unordered_map<NoteEventQueue*, int> consumerCounts;
          for (GraphNode& gn : gNodes)
          {
             AudioNode* consumer = AudioNodeOfAny(gn.node.get());
             if (consumer == nullptr)
                continue;
+            const bool consumerRuns = runsThisGeneration.count(consumer) != 0;
             // Every slot the node actually exposes gets a wire this
             // generation - including unconnected ones, described as
             // nullptr/-1 - so a slot that was wired last generation and got
@@ -785,7 +801,7 @@ namespace app
                   continue;
                NoteEventQueue* inbox = nullptr;
                int cursor = -1;
-               if (cable->IsConnected())
+               if (cable->IsConnected() && consumerRuns)
                {
                   INode* resolved = ResolvedAudioSource(cable->GetSource());
                   if (AudioNode* producer = AudioNodeOfAny(resolved))

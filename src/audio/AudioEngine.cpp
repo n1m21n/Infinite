@@ -1362,9 +1362,12 @@ void AudioEngine::RunEntry(AudioTopologyEntry& entry, ProcessList* list, int num
          outputPtrs[o] = nullptr;
       }
    }
-   // Faded out by a switched-off group: silence, and no work.
+   // Faded out by a switched-off group: silence, and no work. Its note
+   // inputs still keep up (SkipNoteInput), or it would hold its producer's
+   // ring for every other consumer and replay the backlog when switched on.
    if (entry.node->BlockSilent())
    {
+      entry.node->SkipNoteInput();
       for (int o = 0; o < numOuts; o++)
          if (outputPtrs[o] != nullptr)
             for (int ch = 0; ch < outputPtrs[o]->numChannels; ch++)

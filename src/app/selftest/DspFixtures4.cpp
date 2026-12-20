@@ -3,6 +3,7 @@
 // AudioEffectNode -> AudioEffectRuntime -> kernel pipeline, one sample per
 // block, so what is measured is what a patch hears.
 #include "app/AppShared.h"
+#include "audio/NoteEventQueue.h"
 #include "audio/dsp/EquationDsp.h"
 #include "audio/dsp/PeakLimiter.h"
 #include "audio/dsp/SpatialMaster.h"
@@ -1209,6 +1210,95 @@ bool RunMailboxGapFixture()
    t.SetPlaying(false);
    t.Seek(0.0);
    ParamMailbox::PublishFrame(-1.0, 0.0);
+   return all;
+}
+// A note consumer that sleeps (its group switched off, so the engine skips its
+// block) must not hold the producer's ring: the producer's other consumers keep
+// hearing every note, and the sleeper comes back to no backlog. A note it had
+// open when it went to sleep still gets its off on the first block back.
+bool RunNoteSkipFixture()
+{
+   bool all = true;
+   auto check = [&](bool cond, const char* what) {
+      printf("DSPTEST note skip: %s  %s\n", what, cond ? "OK" : "FAIL");
+      all = all && cond;
+   };
+   const double sr = 48000.0;
+   const int block = 512;
+   const double step = sr * 60.0 / 120.0 * 0.25; // 1/16 notes at 120 bpm
+   NoteEventQueue q;
+   NoteHeld awakeHeld, sleeperHeld;
+   const int awake = q.RegisterConsumer();
+   const int sleeper = q.RegisterConsumer();
+   q.SetCursorTracker(awake, &awakeHeld);
+   q.SetCursorTracker(sleeper, &sleeperHeld);
+
+   int voice = 1;
+   auto push = [&](int note, bool on, int id) {
+      NoteEvent e;
+      e.note = note;
+      e.isNoteOn = on;
+      e.velocity = on ? 0.8f : 0.0f;
+      e.voiceId = id;
+      e.source = &q;
+      q.Push(e);
+   };
+
+   // The sleeper hears a held note before its group goes off.
+   const int heldId = 100000;
+   push(48, true, heldId);
+   NoteEvent out[256];
+   int n = q.Pop(awake, out, 256);
+   n = q.Pop(sleeper, out, 256);
+   check(n == 1 && out[0].isNoteOn && out[0].voiceId == heldId, "the sleeper opens a note before it sleeps");
+
+   // 60 s of 1/16 notes while the sleeper sleeps. The held note's off comes
+   // part way through.
+   int pushedOns = 1, awakeOns = 1;
+   double next = 0.0;
+   long long pos = 0;
+   bool heldOffSent = false;
+   for (; pos < (long long)(60.0 * sr); pos += block)
+   {
+      while (next < (double)(pos + block))
+      {
+         push(60, true, voice);
+         push(60, false, voice);
+         voice++;
+         pushedOns++;
+         next += step;
+      }
+      if (!heldOffSent && pos >= (long long)(10.0 * sr))
+      {
+         push(48, false, heldId);
+         heldOffSent = true;
+      }
+      n = q.Pop(awake, out, 256);
+      for (int i = 0; i < n; i++)
+         awakeOns += out[i].isNoteOn ? 1 : 0;
+      q.Skip(sleeper);
+   }
+   printf("DSPTEST note skip: %d note-ons pushed over 60 s, the awake consumer heard %d\n", pushedOns, awakeOns);
+   check(awakeOns == pushedOns, "a sleeping consumer does not starve the awake one");
+
+   // First block back: only the held note's off, no backlog.
+   n = q.Pop(sleeper, out, 256);
+   int ons = 0, offs = 0;
+   bool heldOff = false;
+   for (int i = 0; i < n; i++)
+   {
+      ons += out[i].isNoteOn ? 1 : 0;
+      offs += out[i].isNoteOn ? 0 : 1;
+      heldOff = heldOff || (!out[i].isNoteOn && out[i].voiceId == heldId);
+   }
+   check(ons == 0, "the sleeper wakes to no burst of old notes");
+   check(heldOff && offs == 1, "the note it held gets its off on the first block back");
+
+   // And it hears new notes again.
+   push(62, true, voice);
+   push(62, false, voice);
+   n = q.Pop(sleeper, out, 256);
+   check(n == 2 && out[0].isNoteOn && out[0].note == 62, "the sleeper hears new notes once it is back");
    return all;
 }
 }

@@ -4086,6 +4086,7 @@ static bool RunPlatformLocalTimeFixture()
 
 bool RunEffectMixAndLimiterFixture(); // DspFixtures4.cpp
 bool RunMailboxGapFixture();          // DspFixtures4.cpp
+bool RunNoteSkipFixture();            // DspFixtures4.cpp
 
 int RunDspTest()
 {
@@ -4121,11 +4122,12 @@ int RunDspTest()
    const bool hostSyncOk = RunHostSyncFixture();
    const bool localTimeOk = RunPlatformLocalTimeFixture();
    const bool mailboxGapOk = RunMailboxGapFixture();
+   const bool noteSkipOk = RunNoteSkipFixture();
    const bool all = gainOk && filterOk && oscWaveformOk && noteSchedulingOk && envelopeOk && voiceStealOk &&
                     musicTimeOk && audioFilterOk && dynamicsOk && delayOk && reverbOk && samplerOk && slicerOk &&
                     paulStretchOk && granularOk && drumSeqOk && looperOk && mpcOk && wavetableShaperOk && eqOk && noteStackOk &&
                     freqShifterOk && spectralSynthOk && waveTerrainOk && equationOk && audioDisplacementOk &&
-                    portableFftOk && effectMixLimiterOk && decodeNonFiniteOk && hostSyncOk && localTimeOk && mailboxGapOk;
+                    portableFftOk && effectMixLimiterOk && decodeNonFiniteOk && hostSyncOk && localTimeOk && mailboxGapOk && noteSkipOk;
    printf("%s\n", all ? "DSPTEST OK" : "DSPTEST SUSPECT");
    return all ? 0 : 1;
 }

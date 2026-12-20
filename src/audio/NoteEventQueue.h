@@ -66,6 +66,26 @@ struct NoteHeld
       return lossy || e.voiceId == 0;
    }
 
+   // Read while the slot's node is asleep (NoteEventQueue::Skip): nothing
+   // sounds, so a note-on is forgotten, but a note-off for a note this slot
+   // already has open is kept for the node's first block back - its voice
+   // was left holding when the node stopped running.
+   void Skipped(const NoteEvent& e)
+   {
+      if (e.isNoteOn || e.bendUpdate)
+         return;
+      for (int i = 0; i < numOpen; i++)
+         if (Same(open[i], e))
+         {
+            if (numPending < kMax)
+               pending[numPending++] = open[i];
+            open[i] = open[--numOpen];
+            if (numOpen == 0)
+               lossy = false;
+            return;
+         }
+   }
+
    // The slot now reads another source: everything open gets a note-off.
    void SourceChanged()
    {
@@ -251,28 +271,9 @@ public:
       if (cursor < 0 || cursor >= mNumCursors)
          return 0;
 
-      size_t head = mCursorHeads[cursor].load(std::memory_order_relaxed);
       const size_t tail = mTail.load(std::memory_order_acquire);
       NoteHeld* held = mTrackers[cursor];
-
-      // The producer restarted (re-prepared) since this slot last read: what
-      // it had sounding will never get its note-off from the producer, which
-      // forgot it. Release every note this slot has open, and skip events
-      // pushed before the restart - they belong to the old run. The epoch
-      // lives in the consumer's NoteHeld (stable across rewiring), not per
-      // cursor id (ids are reassigned every topology generation).
-      if (held != nullptr)
-      {
-         const uint32_t epoch = mRestartEpoch.load(std::memory_order_acquire);
-         if (held->restartEpoch != epoch)
-         {
-            held->restartEpoch = epoch;
-            const size_t restartTail = mRestartTail.load(std::memory_order_relaxed);
-            if ((tail + kCapacity - head) % kCapacity > (tail + kCapacity - restartTail) % kCapacity)
-               head = restartTail;
-            held->SourceChanged();
-         }
-      }
+      size_t head = HeadAfterRestart(cursor, tail, held);
 
       int n = 0;
       if (held != nullptr)
@@ -294,6 +295,29 @@ public:
       }
       mCursorHeads[cursor].store(head, std::memory_order_release);
       return n;
+   }
+
+   // Audio thread only (a consumer side, like Pop), for a consumer that is
+   // in the topology but not run this block - a node faded out by its
+   // switched-off group (AudioNode::BlockSilent). Reads everything pending
+   // without delivering it, so the sleeping consumer never holds the ring
+   // for the producer's other consumers, and never wakes up to a backlog
+   // played all at once. Note-offs for notes it has open are kept in its
+   // NoteHeld and handed out by its first Pop back (NoteHeld::Skipped).
+   void Skip(int cursor)
+   {
+      if (cursor < 0 || cursor >= mNumCursors)
+         return;
+      const size_t tail = mTail.load(std::memory_order_acquire);
+      NoteHeld* held = mTrackers[cursor];
+      size_t head = HeadAfterRestart(cursor, tail, held);
+      while (head != tail)
+      {
+         if (held != nullptr)
+            held->Skipped(mEntries[head]);
+         head = (head + 1) % kCapacity;
+      }
+      mCursorHeads[cursor].store(head, std::memory_order_release);
    }
 
    // Main thread only, and only while no audio callback can run (the engine's
@@ -328,6 +352,31 @@ public:
    uint64_t OverflowCount() const { return mOverflowCount.load(std::memory_order_relaxed); }
 
 private:
+   // Pop and Skip: `cursor`'s read position, after catching up with a
+   // producer restart. The producer restarted (re-prepared) since this slot
+   // last read: what it had sounding will never get its note-off from the
+   // producer, which forgot it. Release every note this slot has open, and
+   // skip events pushed before the restart - they belong to the old run. The
+   // epoch lives in the consumer's NoteHeld (stable across rewiring), not per
+   // cursor id (ids are reassigned every topology generation).
+   size_t HeadAfterRestart(int cursor, size_t tail, NoteHeld* held)
+   {
+      size_t head = mCursorHeads[cursor].load(std::memory_order_relaxed);
+      if (held != nullptr)
+      {
+         const uint32_t epoch = mRestartEpoch.load(std::memory_order_acquire);
+         if (held->restartEpoch != epoch)
+         {
+            held->restartEpoch = epoch;
+            const size_t restartTail = mRestartTail.load(std::memory_order_relaxed);
+            if ((tail + kCapacity - head) % kCapacity > (tail + kCapacity - restartTail) % kCapacity)
+               head = restartTail;
+            held->SourceChanged();
+         }
+      }
+      return head;
+   }
+
    // The cursor blocking the ring the most: the one with the largest backlog
    // `(tail + kCapacity - head) % kCapacity`, not the numerically smallest
    // raw ring index. Picking the smallest index used to pick the wrong

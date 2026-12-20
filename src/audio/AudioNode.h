@@ -358,6 +358,18 @@ public:
       }
    }
 
+   // Audio thread, for a block this node is not run (its group is switched
+   // off and faded out, AudioEngine's BlockSilent skip): keep every note
+   // slot caught up with its producer without playing anything - see
+   // NoteEventQueue::Skip. A draining slot reads the node's own empty queue
+   // and is left alone; its owed note-offs wait in NoteHeld.
+   void SkipNoteInput()
+   {
+      for (int slot = 0; slot < kMaxNoteSlots; slot++)
+         if (!noteDraining[slot] && appliedInbox[slot] != nullptr)
+            appliedInbox[slot]->Skip(appliedCursor[slot]);
+   }
+
    // Main thread, from the topology build, before the generation that can
    // first need it is published: the empty queue FinishNoteDrain's slots read.
    // Set once and kept for the node's life.
