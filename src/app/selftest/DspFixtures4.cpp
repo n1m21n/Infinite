@@ -1107,4 +1107,108 @@ bool RunEffectMixAndLimiterFixture()
 
    return all;
 }
+
+// A param that keeps moving while its node is out of the audio topology
+// (Discord report: piano roll -> osc -> Gain <- 12 Hz LFO -> reverb -> out;
+// switch the Gain off and on and the LFO crawls or freezes until playback is
+// paused). While the node is bypassed nothing reads its ParamMailbox and it
+// does not cook, but the engine clock and the UI frames keep going. The ramp
+// it was on when it left kept an end stamp in the past, and every later ramp
+// queued behind that stale stamp, so the param moved once per gap (up to
+// 0.25 s) for good. Real Transport live clock, real LFO node, real mailbox;
+// the frame and block schedule is modelled, as in MODAUDIT ZIPPER.
+bool RunMailboxGapFixture()
+{
+   bool all = true;
+   const double sr = 48000.0;
+   const int block = 512;
+   const double fps = 60.0;
+   const float lo = 0.770f, hi = 0.850f;
+   // Gap lengths, and a start that is not on a frame or block boundary so the
+   // node leaves mid-ramp (what makes the report intermittent).
+   const double gaps[] = { 0.0, 0.1, 0.3, 0.5, 1.0 };
+   const double gapAt = 1.013;
+   Transport& t = Transport::Instance();
+   for (double gap : gaps)
+   {
+      t.NotifyAudioEngineStopped();
+      t.SetOfflineMode(false);
+      t.SetLoop(false, 0.0, 0.0);
+      t.SetPlaying(false);
+      t.SetTempo(150.0f);
+      t.Seek(0.0);
+      t.NotifyAudioEngineStarted(sr);
+      t.SetPlaying(true);
+
+      std::unique_ptr<LFONode> lfo(static_cast<LFONode*>(LFONode::Create()));
+      lfo->shape = 0;
+      lfo->rateMode = LFONode::kRateHz;
+      lfo->rateHz = 12.0f;
+      lfo->low = 0.0f;
+      lfo->high = 1.0f;
+      const auto paramOf = [&](float v01) { return lo + (hi - lo) * std::clamp(v01, 0.0f, 1.0f); };
+
+      ParamMailbox box;
+      box.PrepareToPlay(sr);
+      box.SetImmediate(0, paramOf(lfo->Value01()));
+      ParamMailbox::PublishFrame(-1.0, 0.0);
+
+      const double measureFrom = gapAt + gap + 0.25, measureFor = 3.0;
+      const long long total = (long long)((measureFrom + measureFor) * sr);
+      long long n = 0;
+      int frame = 0;
+      std::vector<float> after;
+      after.reserve((size_t)(measureFor * sr) + block);
+      while (n < total)
+      {
+         const double engineNow = (double)n / sr;
+         const bool out = engineNow >= gapAt && engineNow < gapAt + gap;
+         // The UI frames that landed before this callback: the binding is
+         // read and the frame stamped either way, the node only cooks (and
+         // pushes) while it is in.
+         while (frame / fps <= engineNow)
+         {
+            const float v = paramOf(lfo->Value01());
+            // Stamped in engine time, which runs on across runs (it is never
+            // reset): the start of the block about to be processed.
+            const double stamp = t.EngineBlockStartSeconds() + t.LastBlockSeconds();
+            ParamMailbox::PublishFrame(stamp, std::clamp(1.0 / fps + block / sr, 0.002, 0.25));
+            if (!out)
+               box.Push(0, v);
+            frame++;
+         }
+         t.AdvanceAudioClock(block);
+         for (int i = 0; i < block; i++, n++)
+         {
+            if (out)
+               continue; // bypassed: not in the topology, ProcessBlock does not run
+            const float v = box.SmoothedValue(0);
+            if ((double)n / sr >= measureFrom)
+               after.push_back(v);
+         }
+      }
+
+      const float mid = 0.5f * (lo + hi);
+      int ups = 0;
+      float mn = hi, mx = lo;
+      for (size_t i = 0; i < after.size(); i++)
+      {
+         if (i > 0 && after[i - 1] < mid && after[i] >= mid)
+            ups++;
+         mn = std::min(mn, after[i]);
+         mx = std::max(mx, after[i]);
+      }
+      const double rateHz = ups / measureFor;
+      const bool rateOk = std::fabs(rateHz - 12.0) <= 0.5;
+      const bool rangeOk = (mx - mn) >= 0.8f * (hi - lo);
+      printf("DSPTEST mailbox after a %.1f s bypass: LFO 12 Hz reads %.2f Hz, swing %.3f of %.3f  %s\n",
+             gap, rateHz, mx - mn, hi - lo, (rateOk && rangeOk) ? "OK" : "FAIL");
+      all &= rateOk && rangeOk;
+   }
+   t.NotifyAudioEngineStopped();
+   t.SetPlaying(false);
+   t.Seek(0.0);
+   ParamMailbox::PublishFrame(-1.0, 0.0);
+   return all;
+}
 }

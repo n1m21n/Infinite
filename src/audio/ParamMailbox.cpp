@@ -15,6 +15,8 @@ namespace
    constexpr double kFallbackRampSeconds = 0.005;
    constexpr double kMaxRampSeconds = 0.25;
    constexpr int kMinRampSamples = 16;
+   // Slack on top of one block before a ramp's end stamp counts as stale (OnNewTarget).
+   constexpr double kStaleSlackSeconds = 0.002;
 }
 
 void ParamMailbox::PublishFrame(double stampSeconds, double delaySeconds)
@@ -68,6 +70,24 @@ void ParamMailbox::OnNewTarget(Ramp& r, float value)
       return;
    }
    const double end = stamp + sFrameDelay.load(std::memory_order_relaxed);
+   // A ramp only advances while its node is processed. A node that left the
+   // topology mid-ramp (bypassed, its group switched off, unplugged from its
+   // Audio Out) comes back with that ramp's end stamped in the past, behind
+   // the engine time that kept running meanwhile. Queued behind that stale
+   // end, every later ramp started from it and lasted the whole gap (up to
+   // kMaxRampSeconds), so the param was sampled once per gap for good: an
+   // LFO on a Gain toggled off and on crawled or froze until playback was
+   // paused. Put the end back where the remaining samples actually finish.
+   // A healthy ramp's stamp is off from that by less than one block (ramps
+   // start at the block's start time, not at their sample in it), so only a
+   // larger gap is corrected.
+   if (r.remaining > 0)
+   {
+      const double realEnd = now + (double)r.remaining / mSampleRate;
+      const double tolerance = Transport::Instance().LastBlockSeconds() + kStaleSlackSeconds;
+      if (r.endTime + tolerance < realEnd)
+         r.endTime = realEnd;
+   }
    // Still on the way to the previous frame's value: queue behind it, so
    // that value is actually reached before turning toward this one.
    if (r.remaining > 0 && end > r.endTime + 0.5 / mSampleRate)
