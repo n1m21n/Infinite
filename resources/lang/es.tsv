@@ -4632,3 +4632,15 @@ Replace the existing file?	¿Reemplazar el archivo existente?
 That folder doesn't exist.	Esa carpeta no existe.
 This folder can't be opened.	No se puede abrir esta carpeta.
 Pick a colour from the screen. Esc cancels	Toma un color de la pantalla. Esc cancela
+Context Menu	Menú contextual
+For a trackpad or pen with no scroll. Hold Alt and drag with the right button: up and down zoom and scroll like the wheel (up zooms in), left and right scroll sideways. Ctrl and Shift work as with the wheel.	Para un trackpad o un lápiz sin desplazamiento. Mantén Alt y arrastra con el botón derecho: arriba y abajo hacen zoom y desplazan como la rueda (arriba acerca), izquierda y derecha desplazan en horizontal. Ctrl y Shift funcionan igual que con la rueda.
+Open the right-click menu of whatever is under the pointer, for a trackpad or pen without a right button	Abre el menú del clic derecho de lo que haya bajo el puntero, para un trackpad o un lápiz sin botón derecho
+Pen & trackpad	Lápiz y trackpad
+Scroll (pen or trackpad)	Desplazar (lápiz o trackpad)
+Scroll with Alt + right drag	Desplazar con Alt + arrastre derecho
+The Menu key or Shift+F10 opens the menu under the pointer, with this on or off.	La tecla Menú o Shift+F10 abre el menú bajo el puntero, con esto activado o no.
+With Settings > Canvas & Workspace > Scroll with Alt + right drag on: drag up or down to zoom and scroll like the wheel, left or right to scroll sideways	Con Ajustes > Lienzo y espacio de trabajo > Desplazar con Alt + arrastre derecho activado: arrastra arriba o abajo para hacer zoom y desplazar como la rueda, a izquierda o derecha para desplazar en horizontal
+Zoom Time	Zoom del tiempo
+Zoom the time in or out around the middle of the view; H (Hand) drags to move along it	Acerca o aleja el tiempo alrededor del centro de la vista; H (Mano) arrastra para moverse por él
+Light mode	Modo ligero
+For older laptops: Infinite draws the interface and visuals at 30 frames a second at most, with Vsync on or off, so drawing uses less of the processor and graphics chip.	Para portátiles antiguos: Infinite dibuja la interfaz y los visuales a 30 fotogramas por segundo como máximo, con Vsync activado o no, así el dibujo usa menos procesador y chip gráfico.

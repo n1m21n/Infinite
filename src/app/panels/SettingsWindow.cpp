@@ -467,6 +467,13 @@ namespace app
                SaveWorkspaceSettings();
 
             ImGui::Spacing();
+            FormParts::Section(T("Pen & trackpad"));
+            if (FormParts::Switch(L("Scroll with Alt + right drag"), &gPointerEmulation))
+               SaveWorkspaceSettings();
+            ImGui::TextWrapped("%s", T("For a trackpad or pen with no scroll. Hold Alt and drag with the right button: up and down zoom and scroll like the wheel (up zooms in), left and right scroll sideways. Ctrl and Shift work as with the wheel."));
+            ImGui::TextDisabled("%s", T("The Menu key or Shift+F10 opens the menu under the pointer, with this on or off."));
+
+            ImGui::Spacing();
             FormParts::Section(T("Minimap"));
             if (FormParts::Switch(L("Show minimap"), &gMinimapEnabled))
                SaveWorkspaceSettings();
@@ -912,6 +919,10 @@ namespace app
                SetCanvasSwapInterval(gVsync ? 1 : 0);
                SaveGeneralSettings();
             }
+
+            if (FormParts::Switch(L("Light mode"), &gLightMode))
+               SaveGeneralSettings();
+            ImGui::TextWrapped("%s", T("For older laptops: Infinite draws the interface and visuals at 30 frames a second at most, with Vsync on or off, so drawing uses less of the processor and graphics chip."));
 
             {
                const char* renderer = (const char*)glGetString(GL_RENDERER);

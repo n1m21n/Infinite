@@ -4632,3 +4632,15 @@ Replace the existing file?	Die vorhandene Datei ersetzen?
 That folder doesn't exist.	Diesen Ordner gibt es nicht.
 This folder can't be opened.	Dieser Ordner lässt sich nicht öffnen.
 Pick a colour from the screen. Esc cancels	Eine Farbe vom Bildschirm aufnehmen. Esc bricht ab
+Context Menu	Kontextmenü
+For a trackpad or pen with no scroll. Hold Alt and drag with the right button: up and down zoom and scroll like the wheel (up zooms in), left and right scroll sideways. Ctrl and Shift work as with the wheel.	Für ein Trackpad oder einen Stift ohne Scrollen. Alt halten und mit der rechten Taste ziehen: nach oben und unten zoomt und scrollt wie das Mausrad (nach oben zoomt hinein), nach links und rechts scrollt seitlich. Ctrl und Shift wirken wie beim Mausrad.
+Open the right-click menu of whatever is under the pointer, for a trackpad or pen without a right button	Öffnet das Rechtsklickmenü dessen, was unter dem Zeiger liegt, für ein Trackpad oder einen Stift ohne rechte Taste
+Pen & trackpad	Stift & Trackpad
+Scroll (pen or trackpad)	Scrollen (Stift oder Trackpad)
+Scroll with Alt + right drag	Scrollen mit Alt + Rechtsziehen
+The Menu key or Shift+F10 opens the menu under the pointer, with this on or off.	Die Menütaste oder Shift+F10 öffnet das Menü unter dem Zeiger, egal ob dies an oder aus ist.
+With Settings > Canvas & Workspace > Scroll with Alt + right drag on: drag up or down to zoom and scroll like the wheel, left or right to scroll sideways	Mit Einstellungen > Canvas & Arbeitsbereich > Scrollen mit Alt + Rechtsziehen an: nach oben oder unten ziehen zoomt und scrollt wie das Mausrad, nach links oder rechts scrollt seitlich
+Zoom Time	Zeit zoomen
+Zoom the time in or out around the middle of the view; H (Hand) drags to move along it	Zoomt die Zeit um die Mitte der Ansicht hinein oder heraus; H (Hand) zieht, um sich darin zu bewegen
+Light mode	Leichter Modus
+For older laptops: Infinite draws the interface and visuals at 30 frames a second at most, with Vsync on or off, so drawing uses less of the processor and graphics chip.	Für ältere Laptops: Infinite zeichnet Oberfläche und Visuals mit höchstens 30 Bildern pro Sekunde, mit oder ohne VSync, so braucht das Zeichnen weniger Prozessor und Grafikchip.

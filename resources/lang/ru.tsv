@@ -4639,3 +4639,15 @@ Replace the existing file?	Заменить существующий файл?
 That folder doesn't exist.	Такой папки нет.
 This folder can't be opened.	Эту папку не удаётся открыть.
 Pick a colour from the screen. Esc cancels	Взять цвет с экрана. Esc отменяет
+Context Menu	Контекстное меню
+For a trackpad or pen with no scroll. Hold Alt and drag with the right button: up and down zoom and scroll like the wheel (up zooms in), left and right scroll sideways. Ctrl and Shift work as with the wheel.	Для трекпада или пера без прокрутки. Удерживайте Alt и тяните правой кнопкой: вверх и вниз масштабирует и прокручивает как колесо (вверх приближает), влево и вправо прокручивает по горизонтали. Ctrl и Shift работают так же, как с колесом.
+Open the right-click menu of whatever is under the pointer, for a trackpad or pen without a right button	Открывает меню правого клика для того, что под указателем, для трекпада или пера без правой кнопки
+Pen & trackpad	Перо и трекпад
+Scroll (pen or trackpad)	Прокрутка (перо или трекпад)
+Scroll with Alt + right drag	Прокрутка через Alt + правое перетаскивание
+The Menu key or Shift+F10 opens the menu under the pointer, with this on or off.	Клавиша Menu или Shift+F10 открывает меню под указателем, независимо от этой настройки.
+With Settings > Canvas & Workspace > Scroll with Alt + right drag on: drag up or down to zoom and scroll like the wheel, left or right to scroll sideways	Когда включено Настройки > Холст и рабочее пространство > Прокрутка через Alt + правое перетаскивание: тяните вверх или вниз, чтобы масштабировать и прокручивать как колесом, влево или вправо для горизонтальной прокрутки
+Zoom Time	Масштаб времени
+Zoom the time in or out around the middle of the view; H (Hand) drags to move along it	Приближает или отдаляет время вокруг центра вида; H (Рука) перетаскивает, чтобы двигаться по нему
+Light mode	Облегчённый режим
+For older laptops: Infinite draws the interface and visuals at 30 frames a second at most, with Vsync on or off, so drawing uses less of the processor and graphics chip.	Для старых ноутбуков: Infinite рисует интерфейс и визуалы не чаще 30 кадров в секунду, с вертикальной синхронизацией или без неё, поэтому отрисовка меньше нагружает процессор и видеочип.

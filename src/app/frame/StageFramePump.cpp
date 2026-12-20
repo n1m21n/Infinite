@@ -1,5 +1,7 @@
 // Split out of main(): see docs/plans/main-split/README.md (Block C)
 #include "app/ui/CanvasMouse.h"
+#include "app/ui/PointerEmulation.h"
+#include "app/ui/design/Keymap.h"
 #include "app/ui/design/UiAnim.h"
 #include "app/ui/design/Tokens.gen.h"
 #include "app/ui/design/UiFmt.h"
@@ -655,6 +657,86 @@ void DrawFramePump(FrameCtx& fc)
          // With no active node and no popup/panel owning the keys, Tab does nothing: it must not wander through params.
          if (gKbOwnTab || gTerminalFocus || (!navOn && !nio.WantTextInput))
             ImGui::SetKeyOwner(ImGuiKey_Tab, kKbTabOwner, ImGuiInputFlags_LockUntilRelease);
+      }
+      // Trackpad and pen: the wheel from Alt + right drag (Settings > Canvas & Workspace > Pen & trackpad), and a
+      // right click from the Menu key or Shift+F10. Rewrites only the events queued since the
+      // last frame, before ImGui reads them, so every panel sees ordinary mouse input (PointerEmulation.h).
+      {
+         ImGuiContext& pg = *ImGui::GetCurrentContext();
+         static PointerEmulation::State sPe;
+         static ImU32 sPeSeen = 0;
+         static std::vector<PointerEmulation::Event> sPeIn, sPeOut;
+         static std::vector<ImGuiInputEvent> sPeQueue;
+         ImVector<ImGuiInputEvent>& q = pg.InputEventsQueue;
+         int first = 0;
+         while (first < q.Size && q[first].EventId <= sPeSeen)
+            ++first;
+         if (first < q.Size)
+         {
+            PointerEmulation::Keys keys;
+            Keymap::ModifierKeys(keys.alt, keys.shift);
+            keys.menu = Keymap::Of(Keymap::Act::ContextMenu).key;
+            keys.f10 = Keymap::Of(Keymap::Act::ContextMenuF10).key;
+            PointerEmulation::Config cfg;
+            cfg.emulate = gPointerEmulation;
+            sPeIn.clear();
+            sPeOut.clear();
+            for (int i = first; i < q.Size; ++i)
+            {
+               const ImGuiInputEvent& qe = q[i];
+               PointerEmulation::Event e;
+               e.src = i;
+               switch (qe.Type)
+               {
+                  case ImGuiInputEventType_MousePos:    e.type = PointerEmulation::Type::Pos; e.x = qe.MousePos.PosX; e.y = qe.MousePos.PosY; break;
+                  case ImGuiInputEventType_MouseButton: e.type = PointerEmulation::Type::Button; e.button = qe.MouseButton.Button; e.down = qe.MouseButton.Down; break;
+                  case ImGuiInputEventType_MouseWheel:  e.type = PointerEmulation::Type::Wheel; break;
+                  case ImGuiInputEventType_Key:         e.type = PointerEmulation::Type::Key; e.key = (int)qe.Key.Key; e.down = qe.Key.Down; break;
+                  default:                              e.type = PointerEmulation::Type::Other; break;
+               }
+               sPeIn.push_back(e);
+            }
+            PointerEmulation::Process(sPe, cfg, keys, sPeIn, sPeOut);
+            sPeQueue.assign(q.Data, q.Data + first);
+            for (const PointerEmulation::Event& e : sPeOut)
+            {
+               if (e.src >= 0)
+               {
+                  sPeQueue.push_back(q[e.src]);
+                  continue;
+               }
+               ImGuiInputEvent ne;
+               ne.EventId = pg.InputEventsNextEventId++;
+               switch (e.type)
+               {
+                  case PointerEmulation::Type::Pos:
+                     ne.Type = ImGuiInputEventType_MousePos; ne.Source = ImGuiInputSource_Mouse;
+                     ne.MousePos.PosX = e.x; ne.MousePos.PosY = e.y; ne.MousePos.MouseSource = ImGuiMouseSource_Mouse;
+                     break;
+                  case PointerEmulation::Type::Button:
+                     ne.Type = ImGuiInputEventType_MouseButton; ne.Source = ImGuiInputSource_Mouse;
+                     ne.MouseButton.Button = e.button; ne.MouseButton.Down = e.down; ne.MouseButton.MouseSource = ImGuiMouseSource_Mouse;
+                     break;
+                  case PointerEmulation::Type::Wheel:
+                     ne.Type = ImGuiInputEventType_MouseWheel; ne.Source = ImGuiInputSource_Mouse;
+                     ne.MouseWheel.WheelX = e.wheelX; ne.MouseWheel.WheelY = e.wheelY; ne.MouseWheel.MouseSource = ImGuiMouseSource_Mouse;
+                     break;
+                  case PointerEmulation::Type::Key:
+                     ne.Type = ImGuiInputEventType_Key; ne.Source = ImGuiInputSource_Keyboard;
+                     ne.Key.Key = (ImGuiKey)e.key; ne.Key.Down = e.down; ne.Key.AnalogValue = e.down ? 1.0f : 0.0f;
+                     break;
+                  default:
+                     continue;
+               }
+               sPeQueue.push_back(ne);
+            }
+            q.resize((int)sPeQueue.size());
+            for (int i = 0; i < q.Size; ++i)
+               q[i] = sPeQueue[(size_t)i];
+            for (int i = 0; i < q.Size; ++i)
+               if (q[i].EventId > sPeSeen)
+                  sPeSeen = q[i].EventId;
+         }
       }
       ColourDropper::BeforeNewFrame();   // a colour pick in progress keeps the pointer, its click and Esc to itself
       ImGui::NewFrame();

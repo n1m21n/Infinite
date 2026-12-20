@@ -164,10 +164,14 @@ namespace MenuParts
    }
 
    // Toggle row: the app checkbox at the left edge, label after it; the menu stays open.
-   inline bool Check(const char* label, bool* v)
+   // shortcut (optional): the chord, drawn at the right edge in the same place as Item's, and counted in the row's
+   // width so the label and the chord never overlap.
+   inline bool Check(const char* label, bool* v, const char* shortcut = nullptr)
    {
       const float boxW = CheckBox::Size() + tok::space_2;
-      const float rowW = std::max(ImGui::GetContentRegionAvail().x, ImGui::CalcTextSize(label, nullptr, true).x + boxW + tok::space_4);
+      const bool hasKey = shortcut != nullptr && shortcut[0] != 0;
+      const float keyW = hasKey ? ImGui::CalcTextSize(shortcut).x + tok::space_4 + kTextInset : 0.0f;
+      const float rowW = std::max(ImGui::GetContentRegionAvail().x, ImGui::CalcTextSize(label, nullptr, true).x + boxW + tok::space_4 + keyW);
       const std::string id = std::string("##chk") + label;
       const bool r = ImGui::Selectable(id.c_str(), false, ImGuiSelectableFlags_DontClosePopups, ImVec2(rowW, 0));
       if (r)
@@ -182,6 +186,12 @@ namespace MenuParts
       const char* end = std::strstr(label, "##");
       w->DrawList->AddText(ImVec2(mn.x + boxW, std::floor((mn.y + mx.y - ImGui::GetTextLineHeight()) * 0.5f)),
                            ImGui::GetColorU32(ImGuiCol_Text), label, end);
+      if (hasKey)
+      {
+         const float sw = ImGui::CalcTextSize(shortcut).x;
+         w->DrawList->AddText(ImVec2(std::floor(w->Pos.x + w->Size.x - kInset - kTextInset - sw), std::floor((mn.y + mx.y - ImGui::GetTextLineHeight()) * 0.5f)),
+                              ImGui::GetColorU32(ImGuiCol_TextDisabled), shortcut);
+      }
       return r;
    }
 

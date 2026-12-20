@@ -86,9 +86,12 @@ void DrawPresent(FrameCtx& fc)
          while (glfwGetTime() < deadline && !PluginEngine::ParkPending())
             std::this_thread::sleep_for(std::chrono::milliseconds(1));   // ui-audit-ok: timing (frame pacing)
       }
-      else if (gTargetFps > 0 && !gVsync && !FrameClockActive() && !HeadlessJobActive())
+      else if ((gLightMode || (gTargetFps > 0 && !gVsync)) && !FrameClockActive() && !HeadlessJobActive())
       {
-         const double budget = 1.0 / (double)gTargetFps;
+         // Light mode caps at 30 fps (or the Target FPS if lower) with Vsync on too: 30 divides a 60 Hz refresh evenly,
+         // so the cap lands on every second vsync instead of fighting it.
+         const int fps = !gLightMode ? gTargetFps : (gTargetFps > 0 && !gVsync ? std::min(gTargetFps, 30) : 30);
+         const double budget = 1.0 / (double)fps;
          const double deadline = gFrameStart + budget;
          if (Platform::AnyPluginEditorOpen())
          {

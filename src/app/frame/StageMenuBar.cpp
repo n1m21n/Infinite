@@ -12,6 +12,7 @@
 #include "app/ui/design/components/Readout.h"
 #include "app/ui/design/components/TopBarParts.h"
 #include "app/ui/design/components/MenuParts.h"
+#include "app/ui/design/Keymap.h"
 #include "app/ui/design/components/ChipButton.h"
 #include "app/ui/design/components/Divider.h"
 #include "app/ui/design/components/PanelRail.h"
@@ -331,7 +332,7 @@ void DrawMenuBar(FrameCtx& fc)
                   Undo();
                if (MenuParts::Item(redoText.c_str(), MODKEY "+Shift+Z", false, !gRedoStack.empty()))
                   Redo();
-               MenuParts::Check(L("History"), &gHistoryOpen);
+               MenuParts::Check(L("History"), &gHistoryOpen, Keymap::Text(Keymap::Act::HistoryPanel));
             }
             MenuParts::Separator();
             if (MenuParts::Item(L("Cut"), MODKEY "+X"))
@@ -376,7 +377,7 @@ void DrawMenuBar(FrameCtx& fc)
             {
                if (MenuParts::SubMenu(L("Viewport panel")))
                {
-                  MenuParts::Check(L("Show viewport panel"), &gViewportPanelOpen);
+                  MenuParts::Check(L("Show viewport panel"), &gViewportPanelOpen, Keymap::Text(Keymap::Act::ViewportPanel));
                   if (gViewportPanelOpen)
                   {
                      ImGui::SetNextItemWidth(tok::stage_menu_bar_field_w_lg);
@@ -398,7 +399,7 @@ void DrawMenuBar(FrameCtx& fc)
                   // dark-contrast-budget style meant for controls inside a node.
                   // The two styles side by side in one menu (one purple/clean,
                   // one flat blue) is what read as inconsistent.
-                  MenuParts::Check(L("Show modulation matrix"), &gModMatrixOpen);
+                  MenuParts::Check(L("Show modulation matrix"), &gModMatrixOpen, Keymap::Text(Keymap::Act::ModMatrixPanel));
                   if (gModMatrixOpen)
                   {
                      ImGui::SetNextItemWidth(tok::stage_menu_bar_field_w_lg);
@@ -409,7 +410,7 @@ void DrawMenuBar(FrameCtx& fc)
 
                if (MenuParts::SubMenu(L("Mixer")))
                {
-                  MenuParts::Check(L("Show Mixer"), &gMixerPanelOpen);
+                  MenuParts::Check(L("Show Mixer"), &gMixerPanelOpen, Keymap::Text(Keymap::Act::MixerPanel));
                   if (gMixerPanelOpen)
                   {
                      ImGui::SetNextItemWidth(tok::stage_menu_bar_field_w_lg);
@@ -422,7 +423,7 @@ void DrawMenuBar(FrameCtx& fc)
                {
                   // Same reasoning as "Modulation matrix" above: plain themed
                   // widgets, not the node-body P10 style.
-                  MenuParts::Check(L("Show Performance Matrix"), &gPerfPanelOpen);
+                  MenuParts::Check(L("Show Performance Matrix"), &gPerfPanelOpen, Keymap::Text(Keymap::Act::PerfPanel));
                   if (gPerfPanelOpen)
                   {
                      ImGui::SetNextItemWidth(tok::stage_menu_bar_field_w_lg);
@@ -434,7 +435,7 @@ void DrawMenuBar(FrameCtx& fc)
 
                if (MenuParts::SubMenu(L("Arrangement Timeline")))
                {
-                  MenuParts::Check(L("Show Arrangement Timeline"), &gArrangePanelOpen);
+                  MenuParts::Check(L("Show Arrangement Timeline"), &gArrangePanelOpen, Keymap::Text(Keymap::Act::ArrangePanel));
                   if (gArrangePanelOpen)
                   {
                      // Bottom or top only - a timeline reads left-to-right, so a
@@ -468,7 +469,7 @@ void DrawMenuBar(FrameCtx& fc)
 
                if (MenuParts::SubMenu(L("Session")))
                {
-                  MenuParts::Check(L("Show Session"), &gSessionPanelOpen);
+                  MenuParts::Check(L("Show Session"), &gSessionPanelOpen, Keymap::Text(Keymap::Act::SessionPanel));
                   if (gSessionPanelOpen)
                   {
                   }
@@ -476,10 +477,10 @@ void DrawMenuBar(FrameCtx& fc)
                }
 
                // Sample Studio and Piano Roll dock at the bottom or the top, like the Timeline.
-               auto dockedPanelMenu = [](const char* name, const char* show, bool& open, int& dock, const char* dockId) {
+               auto dockedPanelMenu = [](const char* name, const char* show, bool& open, int& dock, const char* dockId, Keymap::Act act) {
                   if (!MenuParts::SubMenu(name))
                      return;
-                  MenuParts::Check(show, &open);
+                  MenuParts::Check(show, &open, Keymap::Text(act));
                   if (open)
                   {
                      ImGui::SetNextItemWidth(tok::stage_menu_bar_field_w_lg);
@@ -497,12 +498,12 @@ void DrawMenuBar(FrameCtx& fc)
                   }
                   ImGui::EndMenu();
                };
-               dockedPanelMenu(L("Sample Studio"), L("Show Sample Studio"), gSampleStudioOpen, gSampleStudioDock, "##studiodock");
+               dockedPanelMenu(L("Sample Studio"), L("Show Sample Studio"), gSampleStudioOpen, gSampleStudioDock, "##studiodock", Keymap::Act::SampleStudioPanel);
                // The 2D and 3D Views dock on every side, or fill the window in the canvas's place.
-               auto viewPanelMenu = [](const char* name, const char* show, bool& open, int which, const char* dockId) {
+               auto viewPanelMenu = [](const char* name, const char* show, bool& open, int which, const char* dockId, Keymap::Act act) {
                   if (!MenuParts::SubMenu(name))
                      return;
-                  MenuParts::Check(show, &open);
+                  MenuParts::Check(show, &open, Keymap::Text(act));
                   if (open)
                   {
                      static const char* kDockNames[] = { I18N_KEY("Bottom"), I18N_KEY("Right"), I18N_KEY("Left"), I18N_KEY("Top"), I18N_KEY("Fill") };
@@ -520,13 +521,13 @@ void DrawMenuBar(FrameCtx& fc)
                   }
                   ImGui::EndMenu();
                };
-               viewPanelMenu(L("3D View"), L("Show 3D View"), gView3DOpen, 3, "##view3ddock");
-               viewPanelMenu(L("2D View"), L("Show 2D View"), gView2DOpen, 2, "##view2ddock");
-               dockedPanelMenu(L("Piano Roll"), L("Show Piano Roll"), gPianoRollOpen, gPianoRollDock, "##rolldock");
-               dockedPanelMenu(L("Drums"), L("Show Drums"), gDrumPanelOpen, gDrumPanelDock, "##drumsdock");
+               viewPanelMenu(L("3D View"), L("Show 3D View"), gView3DOpen, 3, "##view3ddock", Keymap::Act::View3DPanel);
+               viewPanelMenu(L("2D View"), L("Show 2D View"), gView2DOpen, 2, "##view2ddock", Keymap::Act::View2DPanel);
+               dockedPanelMenu(L("Piano Roll"), L("Show Piano Roll"), gPianoRollOpen, gPianoRollDock, "##rolldock", Keymap::Act::PianoRollPanel);
+               dockedPanelMenu(L("Drums"), L("Show Drums"), gDrumPanelOpen, gDrumPanelDock, "##drumsdock", Keymap::Act::DrumPanel);
                if (!Platform::PluginModeActive() && MenuParts::SubMenu(L("Terminal"))) // no shell inside a DAW
                {
-                  MenuParts::Check(L("Show Terminal"), &gTerminalOpen);
+                  MenuParts::Check(L("Show Terminal"), &gTerminalOpen, Keymap::Text(Keymap::Act::Terminal));
                   if (gTerminalOpen)
                   {
                      static const char* kTerminalDocks[] = { I18N_KEY("Bottom"), I18N_KEY("Right"), I18N_KEY("Left"), I18N_KEY("Top") };
@@ -545,7 +546,7 @@ void DrawMenuBar(FrameCtx& fc)
                }
                if (MenuParts::SubMenu(L("Curve Editor")))
                {
-                  MenuParts::Check(L("Show Curve Editor"), &gCurveEditorOpen);
+                  MenuParts::Check(L("Show Curve Editor"), &gCurveEditorOpen, Keymap::Text(Keymap::Act::CurveEditorPanel));
                   if (gCurveEditorOpen)
                   {
                      static const char* kCurveDocks[] = { I18N_KEY("Bottom"), I18N_KEY("Top") };
@@ -565,7 +566,7 @@ void DrawMenuBar(FrameCtx& fc)
                }
                if (MenuParts::SubMenu(L("Field Patcher")))
                {
-                  MenuParts::Check(L("Show Field Patcher"), &gFieldPatcherOpen);
+                  MenuParts::Check(L("Show Field Patcher"), &gFieldPatcherOpen, Keymap::Text(Keymap::Act::FieldPatcherPanel));
                   if (gFieldPatcherOpen)
                   {
                      static const char* kPatcherDocks[] = { I18N_KEY("Bottom"), I18N_KEY("Top") };

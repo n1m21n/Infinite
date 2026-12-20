@@ -840,6 +840,16 @@ namespace
       }
    }
 
+   // Zoom the time around the middle of the view: the keyboard's = and -, for a trackpad or pen with no scroll.
+   void ZoomCentre(float factor)
+   {
+      State& s = S();
+      const float mid = (s.v0 + s.v1) * 0.5f;
+      const float span = std::clamp((s.v1 - s.v0) * factor, kMinSpan, 1.5f);
+      s.v0 = span >= 1.0f ? 0.5f - span * 0.5f : mid - span * 0.5f;
+      s.v1 = s.v0 + span;
+   }
+
    // Moves the selection by the grabbed point's snapped offset, from the drag's base. Points keep their order:
    // each moves after the neighbour it is heading towards, so it can never pass it. Shift locks to one axis.
    void MoveSelection(MSEGNode& n, const Areas& a)
@@ -1437,6 +1447,10 @@ namespace
             s.v0 = s.y0 = 0.0f, s.v1 = s.y1 = 1.0f;
          if (Keymap::KeyPressed(Keymap::Act::CeQuantise))
             Quantise(n);
+         if (Keymap::KeyPressed(Keymap::Act::ZoomIn, true) || Keymap::KeyPressed(Keymap::Act::ZoomInPad, true))
+            ZoomCentre(0.85f);
+         if (Keymap::KeyPressed(Keymap::Act::ZoomOut, true) || Keymap::KeyPressed(Keymap::Act::ZoomOutPad, true))
+            ZoomCentre(1.0f / 0.85f);
          if (Keymap::KeyPressed(Keymap::Act::CeNext))
          {
             if(s.tool==Tool::Stamp) s.preset=(s.preset+1)%(CurveLibrary::count+ModShapes::kEaseCount);

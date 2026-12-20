@@ -4633,3 +4633,15 @@ Replace the existing file?	既存のファイルを置き換えますか？
 That folder doesn't exist.	そのフォルダーは存在しません。
 This folder can't be opened.	このフォルダーを開けません。
 Pick a colour from the screen. Esc cancels	画面から色を取得します。Esc でキャンセル
+Context Menu	コンテキストメニュー
+For a trackpad or pen with no scroll. Hold Alt and drag with the right button: up and down zoom and scroll like the wheel (up zooms in), left and right scroll sideways. Ctrl and Shift work as with the wheel.	スクロールできないトラックパッドやペン向け。Alt を押しながら右ボタンでドラッグ：上下でホイールと同じようにズームとスクロール（上でズームイン）、左右で横スクロール。Ctrl と Shift はホイールと同じように働きます。
+Open the right-click menu of whatever is under the pointer, for a trackpad or pen without a right button	ポインタの下にあるものの右クリックメニューを開きます。右ボタンのないトラックパッドやペン向け
+Pen & trackpad	ペンとトラックパッド
+Scroll (pen or trackpad)	スクロール（ペンまたはトラックパッド）
+Scroll with Alt + right drag	Alt + 右ドラッグでスクロール
+The Menu key or Shift+F10 opens the menu under the pointer, with this on or off.	この設定のオン・オフにかかわらず、Menu キーまたは Shift+F10 でポインタの下のメニューが開きます。
+With Settings > Canvas & Workspace > Scroll with Alt + right drag on: drag up or down to zoom and scroll like the wheel, left or right to scroll sideways	設定 > キャンバスとワークスペース > Alt + 右ドラッグでスクロール がオンのとき：上下にドラッグするとホイールと同じようにズームとスクロール、左右にドラッグすると横スクロール
+Zoom Time	時間をズーム
+Zoom the time in or out around the middle of the view; H (Hand) drags to move along it	ビューの中央を基準に時間をズームイン／ズームアウトします。H（手のひら）でドラッグすると時間に沿って移動します
+Light mode	軽量モード
+For older laptops: Infinite draws the interface and visuals at 30 frames a second at most, with Vsync on or off, so drawing uses less of the processor and graphics chip.	古いノートパソコン向け：VSync のオンオフにかかわらず、Infinite はインターフェースとビジュアルを最大毎秒 30 フレームで描画し、描画に使うプロセッサとグラフィックチップの負荷を減らします。

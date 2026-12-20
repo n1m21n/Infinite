@@ -315,6 +315,8 @@ bool gHeadlessNeedProbe = false;
    int gTargetFps = 60;
        // 0 = uncapped; otherwise the frame limiter's budget
    bool gVsync = true;
+   // Light mode (Settings > General & Performance): the interface draws at 30 fps at most, Vsync or not, for older laptops.
+   bool gLightMode = false;
 
    bool gRequestFitView = false;
 
@@ -867,6 +869,8 @@ bool gHeadlessNeedProbe = false;
    View3DPrefs gView3DPrefs;
 
    float gZoomSensitivity = 0.5f;
+
+   bool gPointerEmulation = false;
 
    bool gHoveringItem = false;
    // last frame: cursor over a node/pin/link
