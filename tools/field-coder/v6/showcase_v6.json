@@ -1,0 +1,75 @@
+{
+  "description": "10 genuinely complex, artist-grade showcase prompts across Infinite's unified Field domains (NOT simple circles/cubes!). Run against winning v6 model to render real 512x512 PNGs + 48kHz audio telemetry through headless Infinite.app.",
+  "prompts": [
+    {
+      "id": "show_synth_fm_bell",
+      "kind": "field-synth",
+      "domain": "sound",
+      "title": "4-Op Inharmonic FM Glass Bell",
+      "prompt": "Build a 4-operator FM glass bell synth with ratios 1.0, 1.414, 2.756, 5.4, velocity-scaled mod index decaying over 1200 ms, gentle 4200 Hz lowpass, subtle soft drive 1.5, and safe tanh headroom <= -1.5 dBFS."
+    },
+    {
+      "id": "show_synth_buchla_lpg",
+      "kind": "field-synth",
+      "domain": "sound",
+      "title": "West-Coast Buchla Wavefolder + LPG",
+      "prompt": "Design a West-Coast complex oscillator: sine carrier modulated by a 2:1 audio-rate modulator, triangle sub at 25% mix, sinusoidal wavefolder (drive=3.2) driven by an envelope, vactrol lowpass gate decaying over 360 ms, safe tanh output <= -1.5 dBFS."
+    },
+    {
+      "id": "show_fx_tape_sat",
+      "kind": "field-effect",
+      "domain": "sound",
+      "title": "Analog Tape Saturator + Tilt + DC Block",
+      "prompt": "Build a warm analog tape saturator effect with gentle pre-emphasis tilt above 2.5 kHz, asymmetric tanh hysteresis saturation (drive 1.0..6.0), de-emphasis lowpass at 9 kHz, DC blocker, and dry/wet mix."
+    },
+    {
+      "id": "show_spec_comb",
+      "kind": "spectral-field",
+      "domain": "sound",
+      "title": "STFT Harmonic Spectral Comb",
+      "prompt": "Create a spectral harmonic comb resonator in the STFT bin domain: modulate bin mag periodically along freq with param spacing [80, 600] Hz and sharpness [0.5, 6.0], preserving musical phase."
+    },
+    {
+      "id": "show_notes_euclid",
+      "kind": "field-notes",
+      "domain": "sound",
+      "title": "Euclidean E(5,16) D-Minor Bassline",
+      "prompt": "Build a Euclidean E(5,16) polyrhythmic bassline generator in D minor (MIDI root 50), alternating root/b3/5/b7 with velocity accent on step 0 and subtle 16th-note swing."
+    },
+    {
+      "id": "show_px_tunnel",
+      "kind": "field-pixel",
+      "domain": "visual",
+      "title": "Sci-Fi Neon SDF Tunnel (Domain-Warped)",
+      "prompt": "Render an animated 2D SDF sci-fi tunnel using domain-warped fBm noise, concentric cyan (#00E5FF) and deep indigo (#0D0A2E) neon rings, radial glow, and vignette."
+    },
+    {
+      "id": "show_px_caustics",
+      "kind": "field-pixel",
+      "domain": "visual",
+      "title": "Underwater Voronoi Caustic Filaments",
+      "prompt": "Render a glowing cyan-white cellular caustic light field (like underwater sunlight filaments) rippling organically over deep ocean blue, animated over time."
+    },
+    {
+      "id": "show_fm_spiral",
+      "kind": "formula",
+      "domain": "visual",
+      "title": "Polar Interference Spiral Shader",
+      "prompt": "Create a Formula GLSL shader body drawing animated polar spiral arms with vibrant orange-to-teal hue gradient, radial interference ripples, and smooth vignette."
+    },
+    {
+      "id": "show_3d_ribbon",
+      "kind": "field-primitive",
+      "domain": "3d",
+      "title": "Iridescent Twisted Torus Ribbon",
+      "prompt": "Create a Field Primitive parametric twisted mobius-like torus ribbon with clean surface normals N, UV coordinates, and iridescent cyan-to-magenta vertex color Cd."
+    },
+    {
+      "id": "show_3d_orrery",
+      "kind": "sketch3d",
+      "domain": "3d",
+      "title": "Mechanical 3D Solar Orrery",
+      "prompt": "Write a Sketch 3D draw(t) script assembling a rotating mechanical orrery: central glowing amber sun sphere, 3 tilted orbital rings, and 5 orbiting colored planets with tiny moons."
+    }
+  ]
+}

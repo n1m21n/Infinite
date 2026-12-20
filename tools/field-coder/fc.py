@@ -42,7 +42,9 @@ from engine import (  # noqa: E402
     get_oracle_bin,
     make_engine,
     resolve_default_runtime,
+    retrieve_knowledge_context,
     sanitize_output,
+    strip_thinking,
     verify_artifact,
 )
 
@@ -106,7 +108,7 @@ def _emit_result(res: Dict[str, Any], as_json: bool, text_body: Optional[str] = 
 
 def _build_engine(args: argparse.Namespace) -> FieldCoderEngine:
     rt_model, rt_adapter = resolve_default_runtime()
-    return FieldCoderEngine(
+    return make_engine(
         model_id=getattr(args, "model", None) or rt_model,
         adapter_path=getattr(args, "adapter", None) if getattr(args, "adapter", None) is not None else rt_adapter,
         mock=bool(getattr(args, "mock", False)),
@@ -500,6 +502,28 @@ def cmd_bench(args: argparse.Namespace) -> int:
     return bench.main(args.bench_args)
 
 
+def cmd_ask(args: argparse.Namespace) -> int:
+    """Offline zero-hallucination Q&A grounded in `infinite_knowledge.sqlite` (manuals, ai-skills, CLI, nodes)."""
+    q = " ".join(args.question).strip()
+    ctx = retrieve_knowledge_context(q, k=args.top_k)
+    if args.sources_only or not q:
+        return _emit_result({"ok": bool(ctx), "query": q, "context": ctx}, args.json, text_body=ctx or "No matching Infinite documentation found.")
+    eng = _build_engine(args)
+    sys_msg = (
+        "You are Infinite Field Coder, an offline assistant built into Infinite. "
+        "Answer ONLY from the provided Infinite documentation, CLI reference, and node cards. "
+        "Be concise, exact, and never invent flags, nodes, or parameters."
+    )
+    user_msg = f"Reference from Infinite docs/CLI/nodes:\n\n{ctx}\n\nQuestion: {q}" if ctx else q
+    messages = [{"role": "system", "content": sys_msg}, {"role": "user", "content": user_msg}]
+    if eng.mock:
+        answer = ctx or "[mock] No matching Infinite documentation found."
+    else:
+        out_txt, _met = eng.generate_raw(messages, max_tokens=args.max_tokens, temp=0.1)
+        answer = strip_thinking(out_txt).strip()
+    return _emit_result({"ok": True, "query": q, "output": answer, "has_context": bool(ctx)}, args.json, text_body=answer)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="field-coder",
@@ -592,6 +616,13 @@ def build_parser() -> argparse.ArgumentParser:
     # bench
     p_keep = sub.add_parser("keeper", help="Run the pack's resident llama-server until it is idle (internal)")
     p_keep.set_defaults(func=cmd_keeper)
+
+    p_ask = sub.add_parser("ask", help="Offline Q&A grounded in Infinite manuals, ai-skills, CLI, and node cards")
+    p_ask.add_argument("question", nargs="+", help="Question about Infinite, Field language, nodes, or CLI")
+    p_ask.add_argument("--top-k", type=int, default=4, help="Number of knowledge chunks to retrieve")
+    p_ask.add_argument("--sources-only", action="store_true", help="Print retrieved docs without loading the model")
+    add_common(p_ask)
+    p_ask.set_defaults(func=cmd_ask)
 
     p_bench = sub.add_parser("bench", help="Run Field Coder benchmark harness")
     p_bench.add_argument("bench_args", nargs=argparse.REMAINDER)

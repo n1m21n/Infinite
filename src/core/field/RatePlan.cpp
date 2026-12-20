@@ -25,10 +25,12 @@ namespace Field
             case SampleOp::Sin:
             case SampleOp::Cos:
             case SampleOp::Tan:
+            case SampleOp::Tanh:
             case SampleOp::Sqrt:
             case SampleOp::Abs:
             case SampleOp::Floor:
             case SampleOp::Ceil:
+            case SampleOp::Fract:
             case SampleOp::Exp:
             case SampleOp::Log:
                r[0] = i.a;
@@ -115,10 +117,12 @@ namespace Field
             case SampleOp::Sin:
             case SampleOp::Cos:
             case SampleOp::Tan:
+            case SampleOp::Tanh:
             case SampleOp::Sqrt:
             case SampleOp::Abs:
             case SampleOp::Floor:
             case SampleOp::Ceil:
+            case SampleOp::Fract:
             case SampleOp::Exp:
             case SampleOp::Log:
             case SampleOp::Min:
@@ -183,6 +187,7 @@ namespace Field
             case SampleOp::Sin:
             case SampleOp::Cos:
             case SampleOp::Tan:
+            case SampleOp::Tanh:
             case SampleOp::Exp:
             case SampleOp::Log:
             case SampleOp::Pow:
@@ -190,6 +195,7 @@ namespace Field
             case SampleOp::Abs:
             case SampleOp::Floor:
             case SampleOp::Ceil:
+            case SampleOp::Fract:
             case SampleOp::Min:
             case SampleOp::Max:
             case SampleOp::Clamp:

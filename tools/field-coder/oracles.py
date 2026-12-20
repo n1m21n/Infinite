@@ -50,6 +50,8 @@ KIND_META: Dict[str, Dict[str, str]] = {
     "field-notes": {"category": "Notes", "type": "Field Notes", "key": "code", "ext": ".notes.field", "domain": "sound"},
     "field-primitive": {"category": "3D", "type": "Field Primitive", "key": "code", "ext": ".primitive.field", "domain": "3d"},
     "field-modifier": {"category": "3D", "type": "Field Modifier", "key": "code", "ext": ".modifier.field", "domain": "3d"},
+    "spectral-field": {"category": "AudioEffects", "type": "Spectral Field", "key": "code", "ext": ".spectral.field", "domain": "sound"},
+    "field-graph": {"category": "Utility", "type": "Field Graph", "key": "code", "ext": ".graph.field", "domain": "graph"},
     "sketch": {"category": "Source", "type": "Sketch", "key": "code", "ext": ".sketch.js", "domain": "visual"},
     "sketch3d": {"category": "3D", "type": "Sketch 3D", "key": "code", "ext": ".sketch3d.js", "domain": "3d"},
     "shadertoy": {"category": "Source", "type": "Shadertoy", "key": "stImage", "ext": ".glsl", "domain": "visual"},
@@ -233,6 +235,37 @@ def wrap_code_as_patch(code: str, kind: str) -> str:
             "end\n"
             "note synth 0 notes\n"
             "aud spk 0 synth\n"
+        )
+    if kind == "spectral-field":
+        return (
+            "infinite-patch 1\n"
+            "node 1 Notes Chorder\n"
+            "  id notes\n"
+            "  i chordSize 1\n"
+            "  f rateBeats 0.5\n"
+            "end\n"
+            "node 2 Synths Oscillator\n"
+            "  id osc\n"
+            "  f volume 0.65\n"
+            "end\n"
+            "node 3 AudioEffects Spectral Field\n"
+            "  id spec\n"
+            f"  s code {esc}\n"
+            "end\n"
+            "node 4 Utility Audio Out\n"
+            "  id spk\n"
+            "end\n"
+            "note osc 0 notes\n"
+            "aud spec 0 osc\n"
+            "aud spk 0 spec\n"
+        )
+    if kind == "field-graph":
+        return (
+            "infinite-patch 1\n"
+            "node 1 Utility Field Graph\n"
+            "  id fg\n"
+            f"  s code {esc}\n"
+            "end\n"
         )
     if kind == "field-effect":
         return (
@@ -1737,8 +1770,8 @@ def score_completion(task: Dict[str, Any], completion: str, bin_path: str = DEFA
     predicates = task.get("predicates")
     want_render = bool(task.get("want_render") or task.get("want_visual") or domain in ("visual", "3d", "sound"))
 
-    if kind == "propose" or "start_patch" in task:
-        rep = verify_propose(task.get("start_patch", ""), code, predicates=predicates, bin_path=bin_path)
+    if kind == "propose" or task.get("start_patch"):
+        rep = verify_propose(task.get("start_patch") or "", code, predicates=predicates, bin_path=bin_path)
     elif kind in KIND_META:
         rep = verify_code(code, kind=kind, want_render=want_render, predicates=predicates, bin_path=bin_path)
     else:

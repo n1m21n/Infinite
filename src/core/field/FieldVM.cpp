@@ -31,9 +31,11 @@ namespace Field
          if (name == "sin") return numArgs >= 1 ? sin(args[0]) : 0.0;
          if (name == "cos") return numArgs >= 1 ? cos(args[0]) : 0.0;
          if (name == "tan") return numArgs >= 1 ? tan(args[0]) : 0.0;
+         if (name == "tanh") return numArgs >= 1 ? tanh(args[0]) : 0.0;
          if (name == "abs") return numArgs >= 1 ? fabs(args[0]) : 0.0;
          if (name == "floor") return numArgs >= 1 ? floor(args[0]) : 0.0;
          if (name == "ceil") return numArgs >= 1 ? ceil(args[0]) : 0.0;
+         if (name == "fract") return numArgs >= 1 ? args[0] - floor(args[0]) : 0.0;
          if (name == "round") return numArgs >= 1 ? floor(args[0] + 0.5) : 0.0;
          if (name == "sign") return numArgs >= 1 ? (args[0] > 0.0 ? 1.0 : (args[0] < 0.0 ? -1.0 : 0.0)) : 0.0;
          if (name == "exp") return numArgs >= 1 ? exp(args[0]) : 0.0;

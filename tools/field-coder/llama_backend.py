@@ -42,7 +42,7 @@ def runtime_manifest(home: Path) -> Optional[Dict[str, Any]]:
 
 
 def qwen_prompt(messages: List[Dict[str, str]]) -> str:
-    """Qwen2.5 ChatML, the template the adapters were trained with."""
+    """Qwen2.5 / Qwen3 ChatML, the template the adapters were trained with."""
     out = []
     for m in messages:
         out.append(f"<|im_start|>{m.get('role', 'user')}\n{m.get('content', '')}<|im_end|>\n")
@@ -96,24 +96,31 @@ def model_file(home: Path, manifest: Dict[str, Any]) -> Path:
     return home / str(manifest["model"])
 
 
-def server_command(home: Path, manifest: Dict[str, Any], port: int) -> List[str]:
+def server_command(home: Path, manifest: Dict[str, Any], port: int, *, force_cpu: bool = False) -> List[str]:
     """llama-server with the base model and every route's LoRA, all off until a request turns one on."""
     exe = str(home / manifest["server"])
     cmd = [exe, "-m", str(model_file(home, manifest)), "--host", "127.0.0.1", "--port", str(port),
-           "-c", str(int(manifest.get("ctx", 8192))), "--lora-init-without-apply", "--no-webui"]
+           "-c", str(int(manifest.get("ctx", 4096))), "--no-webui"]
     threads = manifest.get("threads")
     if threads:
         cmd += ["-t", str(int(threads))]
-    gpu = os.environ.get("FIELD_CODER_GPU_LAYERS", manifest.get("gpu_layers"))  # 0 = CPU only, for a GPU that fails
+    gpu = "0" if force_cpu else os.environ.get("FIELD_CODER_GPU_LAYERS", manifest.get("gpu_layers"))  # 0 = CPU only
     if gpu is not None and str(gpu) != "":
         cmd += ["-ngl", str(int(gpu))]
-    for _route, rel in sorted(manifest.get("loras", {}).items()):
-        cmd += ["--lora", str(home / rel)]
+    loras = sorted(manifest.get("loras", {}).items())
+    if loras:
+        cmd += ["--lora-init-without-apply"]
+        for _route, rel in loras:
+            cmd += ["--lora", str(home / rel)]
     return cmd
 
 
 def keeper_main(home: Path) -> int:
-    """Run llama-server and stop it once the last request is IDLE_SECONDS old (`fc.py keeper`)."""
+    """Run llama-server and stop it once the last request is IDLE_SECONDS old (`fc.py keeper`).
+
+    If a GPU/Vulkan build fails quickly during startup (e.g., old/missing driver on Windows/Linux),
+    automatically fall back once to CPU (`-ngl 0`).
+    """
     manifest = runtime_manifest(home)
     if manifest is None:
         print("field-coder keeper: no llama runtime.json in " + str(home), file=sys.stderr)
@@ -124,11 +131,30 @@ def keeper_main(home: Path) -> int:
     kw: Dict[str, Any] = {"stdout": log, "stderr": log, "stdin": subprocess.DEVNULL}
     if sys.platform == "win32":
         kw["creationflags"] = 0x08000000  # CREATE_NO_WINDOW
+    want_gpu = str(os.environ.get("FIELD_CODER_GPU_LAYERS", manifest.get("gpu_layers", 0))) not in ("", "0")
+    t_start = time.time()
     proc = subprocess.Popen(server_command(home, manifest, port), **kw)
-    (state / "server.json").write_text(json.dumps({"port": port, "pid": proc.pid, "keeper": os.getpid()}))
+    fell_back_cpu = False
+    (state / "server.json").write_text(json.dumps({"port": port, "pid": proc.pid, "keeper": os.getpid()}), encoding="utf-8")
     touch(home)
     try:
-        while proc.poll() is None:
+        while True:
+            rc = proc.poll()
+            if rc is not None:
+                # Auto-fallback GPU/Vulkan -> CPU once if driver fails during early startup.
+                if want_gpu and not fell_back_cpu and (time.time() - t_start) < 25.0:
+                    fell_back_cpu = True
+                    log.write(f"\n[field-coder keeper] GPU launch exited ({rc}) early; retrying on CPU (-ngl 0)\n".encode("utf-8"))
+                    log.flush()
+                    port = _free_port()
+                    proc = subprocess.Popen(server_command(home, manifest, port, force_cpu=True), **kw)
+                    (state / "server.json").write_text(
+                        json.dumps({"port": port, "pid": proc.pid, "keeper": os.getpid(), "cpu_fallback": True}),
+                        encoding="utf-8",
+                    )
+                    touch(home)
+                    continue
+                break
             time.sleep(5.0)
             try:
                 idle = time.time() - (state / "last_used").stat().st_mtime
@@ -286,8 +312,9 @@ class LlamaEngine:
                 "top_p": float(top_p),
                 "stop": ["<|im_end|>", "<|endoftext|>"],
                 "cache_prompt": True,
-                "lora": self._lora_body(),
             }
+            if self._lora_ids:
+                body["lora"] = self._lora_body()
             if temp > 0.0 or len(messages) > 2:  # the MLX path's mild anti-loop penalty on repair/sampled passes
                 body.update({"repeat_penalty": 1.06, "repeat_last_n": 32})
             req = urllib.request.Request(f"http://127.0.0.1:{self._port}/completion",

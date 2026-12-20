@@ -37,8 +37,13 @@ def main() -> int:
         print("FAIL no runtime.json")
         return 1
     eng = lb.LlamaEngine(HOME, m)
-    route = sorted(m["loras"])[0]
-    eng.switch_model(adapter_path=str(HOME / "adapters" / route))
+    loras = m.get("loras") or {}
+    if loras:
+        route = sorted(loras)[0]
+        eng.switch_model(adapter_path=str(HOME / "adapters" / route))
+    else:
+        route = "merged"
+        eng.switch_model(adapter_path=None)
     t0 = time.time()
     text, t = eng.generate_raw([{"role": "system", "content": "You write Infinite Field code."},
                                 {"role": "user", "content": "A sine oscillator at 220 Hz. Code only."}],

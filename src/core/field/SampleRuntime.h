@@ -298,10 +298,12 @@ namespace Field
             case SampleOp::Sin: regs[ins.dst] = sinf(regs[ins.a]); break;
             case SampleOp::Cos: regs[ins.dst] = cosf(regs[ins.a]); break;
             case SampleOp::Tan: regs[ins.dst] = tanf(regs[ins.a]); break;
+            case SampleOp::Tanh: regs[ins.dst] = tanhf(regs[ins.a]); break;
             case SampleOp::Sqrt: regs[ins.dst] = sqrtf(regs[ins.a] > 0.0f ? regs[ins.a] : 0.0f); break;
             case SampleOp::Abs: regs[ins.dst] = fabsf(regs[ins.a]); break;
             case SampleOp::Floor: regs[ins.dst] = floorf(regs[ins.a]); break;
             case SampleOp::Ceil: regs[ins.dst] = ceilf(regs[ins.a]); break;
+            case SampleOp::Fract: regs[ins.dst] = regs[ins.a] - floorf(regs[ins.a]); break;
             case SampleOp::Exp: regs[ins.dst] = expf(regs[ins.a]); break;
             case SampleOp::Log: regs[ins.dst] = logf(regs[ins.a] > 1e-9f ? regs[ins.a] : 1e-9f); break;
             case SampleOp::Min: regs[ins.dst] = fminf(regs[ins.a], regs[ins.b]); break;

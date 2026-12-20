@@ -28,6 +28,7 @@
 #include "app/ui/design/components/Surface.h"
 #include "core/CategoryColors.h"
 #include "core/CliSetup.h"
+#include "core/Extensions.h"
 #include "core/GraphNode.h"
 #include "core/NodeFactory.h"
 #include "nodes/SamplerNode.h"
@@ -57,6 +58,23 @@
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <fstream>
+#include <thread>
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#include <windows.h>
+#pragma comment(lib, "ws2_32.lib")
+#else
+#include <arpa/inet.h>
+#include <fcntl.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
+#include <unistd.h>
+#endif
 #include <ctime>
 #include <filesystem>
 #include <fstream>
@@ -438,6 +456,8 @@ namespace app
       {
          if (id == "custom")
             return "Custom";
+         if (id == "field-coder")
+            return "Field Coder";
          const CliSetup::Agent* a = CliSetup::FindAgent(id);
          return a != nullptr ? a->name : id.c_str();
       }
@@ -537,6 +557,16 @@ namespace app
       // An agent's mark, bare like every other icon: no disc or ring around it. `r` is half the box it fills.
       void DrawAvatar(ImDrawList* dl, ImVec2 c, float r, const std::string& id)
       {
+         if (id == "field-coder")
+         {
+            const ImVec2 a(std::round(c.x - r), std::round(c.y - r));
+            const ImVec2 b(a.x + std::round(r * tok::chat_thumb_strum_frames), a.y + std::round(r * tok::chat_thumb_strum_frames));
+            const float rad = tok::radius_control;
+            Surface::Well(dl, a, b, Surface::Tone::Row, rad);
+            const ImU32 acc = ImGui::GetColorU32(app::AccentEmphasisSelected());
+            glyph::Draw(dl, c, r, acc, IconsInfinite::Flow);
+            return;
+         }
          const float half = std::round(r * tok::chat_avatar_ratio);
          const float scale = std::max(1.0f, ImGui::GetIO().DisplayFramebufferScale.x);
          const ImTextureID tex = AgentLogoTexture(id, (int)std::lround(half * 2.0f * scale), IsThemeLight());
@@ -563,17 +593,24 @@ namespace app
          return !p.customBaseUrl.empty() && !p.customModel.empty();
       }
 
+      bool FieldCoderReady()
+      {
+         return !Extensions::PackDir("field-coder").empty();
+      }
+
       bool Ready(const std::string& id)
       {
          if (id == "custom")
             return CustomReady();
+         if (id == "field-coder")
+            return FieldCoderReady();
          auto it = sAgents.find(id);
          return it != sAgents.end() && it->second.ready.Ready() && !it->second.authBroken;
       }
 
       bool AnyReady()
       {
-         if (CustomReady())
+         if (CustomReady() || FieldCoderReady())
             return true;
          for (const auto& [id, s] : sAgents)
             if (s.ready.Ready() && !s.authBroken)
@@ -591,6 +628,8 @@ namespace app
          for (const CliSetup::Agent& a : CliSetup::Agents())
             if (Ready(a.id))
                return a.id;
+         if (Ready("field-coder"))
+            return "field-coder";
          return std::string();
       }
 
@@ -1270,6 +1309,111 @@ namespace app
 
       std::vector<chat::Model>& ModelsOf(const std::string& agent);
 
+      void EnsureFieldCoderServer()
+      {
+         const std::string packDir = Extensions::PackDir("field-coder");
+         if (packDir.empty())
+            return;
+         // Quick local TCP probe to skip spawning when already listening on 127.0.0.1:8099.
+#ifdef _WIN32
+         {
+            WSADATA wsa{};
+            if (WSAStartup(MAKEWORD(2, 2), &wsa) == 0)
+            {
+               SOCKET s = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+               if (s != INVALID_SOCKET)
+               {
+                  sockaddr_in addr{};
+                  addr.sin_family = AF_INET;
+                  addr.sin_port = htons(8099);
+                  inet_pton(AF_INET, "127.0.0.1", &addr.sin_addr);
+                  const bool alive = connect(s, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) == 0;
+                  closesocket(s);
+                  WSACleanup();
+                  if (alive)
+                     return;
+               }
+               else
+               {
+                  WSACleanup();
+               }
+            }
+         }
+#else
+         {
+            int fd = socket(AF_INET, SOCK_STREAM, 0);
+            if (fd >= 0)
+            {
+               sockaddr_in addr{};
+               addr.sin_family = AF_INET;
+               addr.sin_port = htons(8099);
+               inet_pton(AF_INET, "127.0.0.1", &addr.sin_addr);
+               const bool alive = connect(fd, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) == 0;
+               close(fd);
+               if (alive)
+                  return;
+            }
+         }
+#endif
+         const std::string manifestPath = packDir + "/runtime.json";
+         std::ifstream in(AppPaths::FsPath(manifestPath));
+         if (!in)
+            return;
+         nlohmann::json rt = nlohmann::json::parse(in, nullptr, false);
+         if (rt.is_discarded() || !rt.contains("python") || !rt.contains("entry"))
+            return;
+         const std::string pyPath = packDir + "/" + rt["python"].get<std::string>();
+         const std::string entryPath = packDir + "/" + rt["entry"].get<std::string>();
+#ifdef _WIN32
+         const std::wstring packW = AppPaths::FsPath(packDir).wstring();
+         std::wstring cmd = L"\"" + AppPaths::FsPath(pyPath).wstring() + L"\" \"" + AppPaths::FsPath(entryPath).wstring() + L"\" serve --port 8099";
+         // Preserve parent process FIELD_CODER_HOME while passing wide Unicode path to child.
+         const DWORD prevLen = GetEnvironmentVariableW(L"FIELD_CODER_HOME", nullptr, 0);
+         std::wstring prevHome;
+         if (prevLen > 0)
+         {
+            prevHome.resize(prevLen);
+            GetEnvironmentVariableW(L"FIELD_CODER_HOME", prevHome.data(), prevLen);
+         }
+         SetEnvironmentVariableW(L"FIELD_CODER_HOME", packW.c_str());
+         STARTUPINFOW si{};
+         si.cb = sizeof(si);
+         PROCESS_INFORMATION pi{};
+         if (CreateProcessW(nullptr, cmd.data(), nullptr, nullptr, FALSE, DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW, nullptr, packW.c_str(), &si, &pi))
+         {
+            CloseHandle(pi.hThread);
+            CloseHandle(pi.hProcess);
+         }
+         SetEnvironmentVariableW(L"FIELD_CODER_HOME", prevLen > 0 ? prevHome.c_str() : nullptr);
+#else
+         const pid_t pid = fork();
+         if (pid == 0)
+         {
+            setsid();
+            const int nullFd = open("/dev/null", O_RDWR);
+            if (nullFd >= 0)
+            {
+               dup2(nullFd, STDIN_FILENO);
+               dup2(nullFd, STDOUT_FILENO);
+               dup2(nullFd, STDERR_FILENO);
+               if (nullFd > 2)
+                  close(nullFd);
+            }
+            setenv("FIELD_CODER_HOME", packDir.c_str(), 1);
+            char* const argv[] = {
+               const_cast<char*>(pyPath.c_str()),
+               const_cast<char*>(entryPath.c_str()),
+               const_cast<char*>("serve"),
+               const_cast<char*>("--port"),
+               const_cast<char*>("8099"),
+               nullptr
+            };
+            execv(pyPath.c_str(), argv);
+            _exit(127);
+         }
+#endif
+      }
+
       void StartRun(const std::string& agent, const std::string& prompt, const std::vector<std::string>& dirs, bool retried = false)
       {
          Run r;
@@ -1277,13 +1421,22 @@ namespace app
          r.prompt = prompt;
          r.dirs = dirs;
          r.retried = retried;
-         if (agent == "custom")
+         if (agent == "custom" || agent == "field-coder")
          {
             const auto& prefs = CliSetup::Prefs();
             chat::OpenAIAgentRun::Options o;
-            o.baseUrl = prefs.customBaseUrl;
-            o.model = prefs.customModel;
-            Platform::SecretLoad("custom_agent_api_key", o.apiKey);
+            if (agent == "field-coder")
+            {
+               EnsureFieldCoderServer();
+               o.baseUrl = "http://127.0.0.1:8099/v1";
+               o.model = "field-coder";
+            }
+            else
+            {
+               o.baseUrl = prefs.customBaseUrl;
+               o.model = prefs.customModel;
+               Platform::SecretLoad("custom_agent_api_key", o.apiKey);
+            }
             o.systemPrompt = chat::Briefing();
             for (const Entry& e : sThread.entries)
             {
@@ -1933,6 +2086,8 @@ namespace app
          }
          if (Ready("custom") && (Score("custom", want) >= 0))
             out.push_back({ "@custom ", "custom", "Custom", "", tok::U32(tok::pin_pred, Light()), false });
+         if (Ready("field-coder") && (Score("field-coder", want) >= 0 || Score("fieldcoder", want) >= 0 || Score("local", want) >= 0))
+            out.push_back({ "@field-coder ", "field-coder", "Field Coder", "Offline local model", tok::U32(tok::pin_pred, Light()), false });
       }
 
       // Rows read key then value; the label is in the tooltip, so nothing wraps or crowds.
@@ -3464,10 +3619,10 @@ namespace app
          const float rowH = std::max(ImGui::GetTextLineHeight(), tok::chat_row_h_min) + tok::space_1;
          const float gutter = tok::chat_gutter;
          ImGui::PushID(id);
-         if (UiInteract::Hit("##steps", ImVec2(width, rowH)) && any && !running)
+         if (UiInteract::Hit("##steps", ImVec2(width, rowH)) && any)
             ui.open = !ui.open;
          ImGui::PopID();
-         const bool hot = ImGui::IsItemHovered() && any && !running;
+         const bool hot = ImGui::IsItemHovered() && any;
          const ImU32 dim = hot ? ImGui::GetColorU32(ImGuiCol_Text) : Dim();
          const float cy = at.y + rowH * 0.5f;
          if (running)
@@ -3488,11 +3643,15 @@ namespace app
             tx += ImGui::CalcTextSize(name).x;
             label = "  ·  ";
          }
-         char count[64];
+         char count[96];
          if (running)
          {
             const int secs = since >= 0.0 ? (int)(ImGui::GetTime() - since) : 0;
-            if (secs >= 3)
+            if (any && secs >= 3)
+               std::snprintf(count, sizeof count, "%s  ·  %d %s  ·  %s", T("Working…"), (int)v.rows.size(), v.rows.size() == 1 ? T("step") : T("steps"), UiFmt::Clock(secs).c);
+            else if (any)
+               std::snprintf(count, sizeof count, "%s  ·  %d %s", T("Working…"), (int)v.rows.size(), v.rows.size() == 1 ? T("step") : T("steps"));
+            else if (secs >= 3)
                std::snprintf(count, sizeof count, "%s  %s", T("Working…"), UiFmt::Clock(secs).c);
             else
                std::snprintf(count, sizeof count, "%s", T("Working…"));
@@ -3514,20 +3673,32 @@ namespace app
          }
          ImGui::SetCursorScreenPos(ImVec2(at.x, at.y + rowH));
          UiType::Scope sub(UiType::Size::Body);
-         // While it runs, the latest line only; unfolded, every line.
-         if ((ui.open && !running) || (running && any))
+         // While running: show up to the last 3 steps (or every step if unfolded); when idle, show every step if unfolded.
+         if (running && !any)
+         {
+            const ImVec2 p = ImGui::GetCursorScreenPos();
+            const float lineH = ImGui::GetFontSize() + tok::space_1;
+            const char* hint = (e.agent == "field-coder") ? T("Starting local model / reading prompt…") : T("Thinking…");
+            Ui::PushTextTone(ImGui::ColorConvertU32ToFloat4(Dim()));
+            ImGui::RenderTextEllipsis(dl, ImVec2(p.x + gutter, p.y + (lineH - ImGui::GetFontSize()) * 0.5f), ImVec2(p.x + width, p.y + lineH), p.x + width, hint, nullptr, nullptr);
+            ImGui::PopStyleColor();
+            Ui::Claim(ImVec2(width, lineH));
+         }
+         else if ((ui.open && any) || (running && any))
          {
             ImFont* mono = TerminalMonoFont();
-            const size_t from = running ? v.rows.size() - 1 : 0;
+            constexpr size_t kLiveSteps = 3;
+            const size_t from = (running && !ui.open && v.rows.size() > kLiveSteps) ? v.rows.size() - kLiveSteps : 0;
             const float lineH = ImGui::GetFontSize() + tok::space_1;
             for (size_t i = from; i < v.rows.size(); i++)
             {
                const chat::StepRow& r = v.rows[i];
                const ImVec2 p = ImGui::GetCursorScreenPos();
                const float x0 = p.x + gutter, x1 = p.x + width;
+               const bool latestRunning = running && (i + 1 == v.rows.size());
                if (r.failed)
                   glyph::Draw(dl, ImVec2(p.x + gutter * 0.5f, p.y + lineH * 0.5f), tok::icon_control, Red(), IconsInfinite::Close);
-               const ImU32 col = r.failed ? Red() : (r.note ? TextTint(tok::chat_steps_shade) : Dim());
+               const ImU32 col = r.failed ? Red() : (latestRunning ? ImGui::GetColorU32(ImGuiCol_Text) : (r.note ? TextTint(tok::chat_steps_shade) : Dim()));
                const bool words = !r.phrase.empty();
                std::string one = words ? r.phrase : r.text.substr(0, r.text.find('\n'));
                if (words && r.times > 1)
@@ -3847,6 +4018,55 @@ namespace app
          const std::string connect = Say("Connect %s", pickAgent != nullptr ? pickAgent->name : "");
          if (CardButtons(c, { { connect.c_str(), true } }) >= 0)
             Choose(o.pick, true);
+         // Zero-friction local option: Field Coder works completely offline with no API key or browser sign-in.
+         Extensions::Poll();
+         const Extensions::State& ext = Extensions::GetState();
+         static bool sWantInstallFieldCoder = false;
+         if (sWantInstallFieldCoder && ext.catalogLoaded && ext.busyId.empty())
+         {
+            for (const Extensions::Pack& pk : ext.catalog)
+               if (pk.id == "field-coder")
+               {
+                  Extensions::InstallAsync(pk);
+                  sWantInstallFieldCoder = false;
+                  break;
+               }
+         }
+         CardText(c, T("Or run locally, free and offline (no account needed):"), Dim());
+         if (FieldCoderReady())
+         {
+            if (CardButtons(c, { { T("Use Field Coder (Offline)"), false } }) == 0)
+            {
+               CliSetup::Prefs().agent = "field-coder";
+               CliSetup::SaveConfig(CliSetup::PathsFor(AppPaths::AppSupportDir(), CliSetup::CurrentOs()).config, CliSetup::Prefs());
+            }
+         }
+         else if (ext.busyId == "field-coder" || ext.busyId == "field-coder-model")
+         {
+            const int pct = ext.progress >= 0.0f ? (int)std::round(ext.progress * 100.0f) : -1;
+            const std::string msg = pct >= 0 ? ext.busyLabel + " Field Coder (" + std::to_string(pct) + "%)..."
+                                             : ext.busyLabel + " Field Coder...";
+            CardText(c, msg, Dim());
+         }
+         else if (CardButtons(c, { { T("Install Field Coder (Offline)"), false } }) == 0)
+         {
+            bool started = false;
+            if (ext.catalogLoaded)
+               for (const Extensions::Pack& pk : ext.catalog)
+                  if (pk.id == "field-coder")
+                  {
+                     Extensions::InstallAsync(pk);
+                     started = true;
+                     break;
+                  }
+            if (!started)
+            {
+               sWantInstallFieldCoder = true;
+               Extensions::RefreshCatalog();
+            }
+         }
+         if (!ext.catalogError.empty() && sWantInstallFieldCoder)
+            CardText(c, ext.catalogError, Red());
          EndCard(c);
       }
 
@@ -4931,6 +5151,19 @@ namespace app
                }
                ImGui::PopID();
             }
+            if (FieldCoderReady())
+            {
+               anyReady = true;
+               ImGui::PushID("field-coder");
+               MenuLabel(T("Field Coder (Offline)"), menuW);
+               if (MenuRow("##fc", menuW, "Field Coder", T("Local"), cur == "field-coder", true, "field-coder"))
+               {
+                  prefs.agent = "field-coder";
+                  SaveCliConfig();
+                  ImGui::CloseCurrentPopup();
+               }
+               ImGui::PopID();
+            }
             if (!anyReady)
                for (const CliSetup::Agent& a : CliSetup::Agents())
                {
@@ -5399,7 +5632,7 @@ namespace app
          {
             AgentFlow::Agent& c = at("field-coder");
             c.name = "Field Coder";
-            c.delegate = true;
+            c.delegate = !FieldCoderReady();
             return c;
          };
          for (const Entry& e : sThread.entries)

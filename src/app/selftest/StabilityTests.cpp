@@ -181,8 +181,8 @@ namespace
             case SampleOp::LoadImm: isConst[ins.dst] = 1; val[ins.dst] = ins.imm; break;
             case SampleOp::LoadState: tainted[ins.dst] = 1; break;
             case SampleOp::LoadIn: case SampleOp::LoadSr: case SampleOp::LoadParam: break;
-            case SampleOp::Move: case SampleOp::Neg: case SampleOp::Sin: case SampleOp::Cos: case SampleOp::Tan:
-            case SampleOp::Sqrt: case SampleOp::Abs: case SampleOp::Floor: case SampleOp::Ceil: case SampleOp::Exp:
+            case SampleOp::Move: case SampleOp::Neg: case SampleOp::Sin: case SampleOp::Cos: case SampleOp::Tan: case SampleOp::Tanh:
+            case SampleOp::Sqrt: case SampleOp::Abs: case SampleOp::Floor: case SampleOp::Ceil: case SampleOp::Fract: case SampleOp::Exp:
             case SampleOp::Log: case SampleOp::LogNot:
                tainted[ins.dst] = tainted[a];
                if (isConst[a] && (ins.op == SampleOp::Neg || ins.op == SampleOp::Move))

@@ -90,7 +90,7 @@ namespace Field
             return true;
          };
 
-         if (name == "sin" || name == "cos" || name == "tan" || name == "abs" ||
+         if (name == "sin" || name == "cos" || name == "tan" || name == "tanh" || name == "abs" ||
              name == "floor" || name == "ceil" || name == "round" || name == "sign" ||
              name == "exp" || name == "sqrt" || name == "log" || name == "fract" ||
              name == "length" || name == "normalize")
@@ -1074,6 +1074,7 @@ namespace Field
                FieldType fnResultType = FieldType(DataType::Float, 1);
 
                if (call->callee == "sin" || call->callee == "cos" || call->callee == "tan" ||
+                   call->callee == "tanh" ||
                    call->callee == "abs" || call->callee == "floor" || call->callee == "ceil" ||
                    call->callee == "round" || call->callee == "sign" || call->callee == "exp" ||
                    call->callee == "sqrt" || call->callee == "log" || call->callee == "fract" ||

@@ -1332,3 +1332,37 @@ class FieldCoderEngine:
             model=self.model_id,
             adapter=self.adapter_path,
         )
+
+
+def find_knowledge_db() -> Optional[Path]:
+    """Locate bundled `infinite_knowledge.sqlite` (extension pack or local build/)."""
+    cands = []
+    home = os.environ.get("FIELD_CODER_HOME")
+    if home:
+        cands.append(Path(home) / "fc" / "infinite_knowledge.sqlite")
+        cands.append(Path(home) / "infinite_knowledge.sqlite")
+    cands.append(Path(__file__).resolve().parent / "infinite_knowledge.sqlite")
+    cands.append(Path(__file__).resolve().parents[2] / "build" / "field-coder" / "infinite_knowledge.sqlite")
+    for p in cands:
+        if p.is_file():
+            return p
+    return None
+
+
+def retrieve_knowledge_context(query: str, k: int = 4) -> str:
+    """Offline BM25 retrieval over manuals, ai-skills, headless CLI, and node cards (<5 ms)."""
+    db = find_knowledge_db()
+    if db is None:
+        return ""
+    try:
+        import build_knowledge_index as bki  # type: ignore
+        hits = bki.query_index(db, query, k=k)
+    except Exception:
+        return ""
+    if not hits:
+        return ""
+    blocks = []
+    for h in hits:
+        blocks.append(f"[{h['source_type']}] {h['path']} — {h['heading']}\n{h['body'][:650]}")
+    return "\n\n".join(blocks)
+

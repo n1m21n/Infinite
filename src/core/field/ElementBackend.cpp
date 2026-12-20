@@ -1097,6 +1097,7 @@ namespace Field
             if (fn == "sin") r = std::sin(lane(0, l));
             else if (fn == "cos") r = std::cos(lane(0, l));
             else if (fn == "tan") r = std::tan(lane(0, l));
+            else if (fn == "tanh") r = std::tanh(lane(0, l));
             else if (fn == "abs") r = std::fabs(lane(0, l));
             else if (fn == "floor") r = std::floor(lane(0, l));
             else if (fn == "ceil") r = std::ceil(lane(0, l));

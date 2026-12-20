@@ -144,11 +144,12 @@ namespace chat
    {
       if (Extensions::PackDir("field-coder").empty())
          return std::string();
-      return "- Field Coder, a small local model, is installed. Hand it a small edit to the code of one node "
-             "(Field Pixel, Field Synth, Field Effect, Field Notes, Field Primitive, Field Modifier, Sketch, Sketch 3D, Shadertoy, Formula, Equation): "
+      return "- Field Coder, a small local model (offline, zero API tokens), is installed. Hand it a small edit to the code of one node "
+             "(Field Pixel, Field Synth, Field Effect, Field Notes, Field Primitive, Field Modifier, Spectral Field, Field Graph, Sketch, Sketch 3D, Shadertoy, Formula, Equation): "
              "pipe a card to `infinite code card - --apply`, e.g. {\"target\":{\"node\":\"3\"},\"intent\":\"make it bluer and slower\"}. "
              "Exit 0: the edit passed its checks and is in the node. Exit 4: it handed the card back; make the edit yourself. "
-             "Exit 2: fix the card. Write bigger changes, new patches and anything across several nodes yourself.\n";
+             "Exit 2: fix the card. Write bigger changes, multi-node patches and full architectural builds yourself. "
+             "Local Field Coder also ships an offline SQLite FTS5 index (`infinite_knowledge.sqlite`) covering all manuals, ai-skills, headless CLI flags, and node cards.\n";
    }
 
    std::string Briefing()

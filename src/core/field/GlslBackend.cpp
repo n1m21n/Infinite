@@ -438,7 +438,7 @@ namespace Field
                 }
                else
                {
-                  // Standard direct built-ins: sin, cos, tan, abs, floor, ceil, fract, min, max, sign, step, sqrt, length, dot, cross, normalize, distance, exp, log
+                  // Standard direct built-ins: sin, cos, tan, tanh, abs, floor, ceil, fract, min, max, sign, step, sqrt, length, dot, cross, normalize, distance, exp, log
                   std::string argStr;
                   for (size_t i = 0; i < args.size(); i++)
                   {

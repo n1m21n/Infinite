@@ -4,6 +4,8 @@
 
 #include <algorithm>
 #include <cctype>
+#include <chrono>
+#include <thread>
 
 namespace chat
 {
@@ -483,15 +485,24 @@ namespace chat
          OpenAIStreamParser parser;
          int status = 0;
          std::string errBody, netErr;
-         const bool ok = Platform::HttpPostStream(
-            base + "/chat/completions", req.dump(), mOptions.apiKey,
-            [&](const std::string& chunk) {
-               if (mStop.load())
-                  return false;
-               parser.Feed(chunk);
-               return true;
-            },
-            status, errBody, netErr, 120);
+         bool ok = false;
+         const bool isLocalFieldCoder = (base == "http://127.0.0.1:8099/v1");
+         const int maxConnRetries = (isLocalFieldCoder && step == 0) ? 30 : 0;
+         for (int attempt = 0; attempt <= maxConnRetries && !mStop.load(); ++attempt)
+         {
+            ok = Platform::HttpPostStream(
+               base + "/chat/completions", req.dump(), mOptions.apiKey,
+               [&](const std::string& chunk) {
+                  if (mStop.load())
+                     return false;
+                  parser.Feed(chunk);
+                  return true;
+               },
+               status, errBody, netErr, 120);
+            if (ok || status != 0 || attempt == maxConnRetries)
+               break;
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
+         }
          parser.Finish();
 
          if (!ok)

@@ -313,6 +313,7 @@ namespace Field
             if (fn == "sin") return unary([](double x){ return std::sin(x); });
             if (fn == "cos") return unary([](double x){ return std::cos(x); });
             if (fn == "tan") return unary([](double x){ return std::tan(x); });
+            if (fn == "tanh") return unary([](double x){ return std::tanh(x); });
             if (fn == "abs") return unary([](double x){ return std::fabs(x); });
             if (fn == "floor") return unary([](double x){ return std::floor(x); });
             if (fn == "ceil") return unary([](double x){ return std::ceil(x); });

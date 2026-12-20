@@ -93,7 +93,7 @@ namespace Field
       Lt, Le, Gt, Ge, Eq, Ne,
       LogAnd, LogOr, LogNot,
       Select,      // dst = (a != 0) ? b : c  (branchless if/else merge - see BackendRegister)
-      Sin, Cos, Tan, Sqrt, Abs, Floor, Ceil, Exp, Log,
+      Sin, Cos, Tan, Tanh, Sqrt, Abs, Floor, Ceil, Fract, Exp, Log,
       Min, Max, Clamp,
       PhaseShape,  // dst = phase shape imm (PhaseShape::Kind) of phase a by amount b
       // Spectral Field host only (SampleRuntimeInput::spec is non-null).

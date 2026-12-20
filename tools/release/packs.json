@@ -9,11 +9,11 @@
   },
   "field-coder": {
     "name": "Field Coder",
-    "purpose": "Local coding model the chat hands small sound, picture, 3D and patch edits to (3B, runs offline). Built with Qwen; Qwen Research License, research and evaluation use only"
+    "purpose": "Offline creative-coding model (Field DSP, shaders, 3D, patches, and docs Q&A). Apache 2.0 (Qwen3-4B); 16 GB RAM recommended (8 GB may swap)"
   },
   "field-coder-model": {
     "name": "Field Coder model",
-    "purpose": "Qwen2.5-Coder-3B, the base model Field Coder runs on (installed with Field Coder). Qwen Research License, research and evaluation use only"
+    "purpose": "Field Coder v7 (Qwen/Qwen3-4B fine-tune, Q4_K_M GGUF, ~2.33 GiB, Apache 2.0). Hosted on Hugging Face; 16 GB RAM recommended"
   },
   "select": {
     "name": "Select (SAM 2.1, Depth)",

@@ -212,10 +212,12 @@ namespace Field
          if (c == "sin") return unary(SampleOp::Sin);
          if (c == "cos") return unary(SampleOp::Cos);
          if (c == "tan") return unary(SampleOp::Tan);
+         if (c == "tanh") return unary(SampleOp::Tanh);
          if (c == "sqrt") return unary(SampleOp::Sqrt);
          if (c == "abs") return unary(SampleOp::Abs);
          if (c == "floor") return unary(SampleOp::Floor);
          if (c == "ceil") return unary(SampleOp::Ceil);
+         if (c == "fract") return unary(SampleOp::Fract);
          if (c == "exp") return unary(SampleOp::Exp);
          if (c == "log") return unary(SampleOp::Log);
          if (c == "min") return binary(SampleOp::Min);

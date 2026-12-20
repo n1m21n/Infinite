@@ -34,19 +34,23 @@ from typing import Dict
 TOOL_DIR = Path(__file__).resolve().parent
 LLAMA_TAG = "b12774"                     # llama.cpp v1.1.0
 PY_RELEASE, PY_VERSION = "20261201", "3.12.16"
-MODEL_FILE = "qwen2.5-coder-3b-instruct-q4_k_m.gguf"
+MODEL_FILE = "field-coder-v7-dpo-q4_k_m.gguf"
 MODEL_PACK = "field-coder-model"
-GH_LIMIT = 2 * 1024 ** 3                 # GitHub release asset limit
+GH_LIMIT = 2 * 1024 ** 3                 # GitHub release asset limit (host >2 GiB GGUF on Hugging Face)
 
 PLATFORMS: Dict[str, Dict[str, str]] = {
-    "macos":         {"llama": "macos-arm64.tar.gz",  "py": "aarch64-apple-darwin",     "exe": "",
-                      "wheel": "macosx_11_0_arm64"},
-    "windows-x64":   {"llama": "win-cpu-x64.zip",     "py": "x86_64-pc-windows-msvc",   "exe": ".exe",
-                      "wheel": "win_amd64"},
-    "windows-arm64": {"llama": "win-cpu-arm64.zip",   "py": "aarch64-pc-windows-msvc",  "exe": ".exe",
-                      "wheel": "win_arm64"},
-    "linux-x64":     {"llama": "ubuntu-x64.tar.gz",   "py": "x86_64-unknown-linux-gnu", "exe": "",
-                      "wheel": "manylinux_2_28_x86_64"},
+    "macos":         {"llama": "macos-arm64.tar.gz",       "py": "aarch64-apple-darwin",     "exe": "",
+                      "wheel": "macosx_11_0_arm64",        "gpu": "99", "budget": "4000"},
+    "macos-x64":     {"llama": "macos-x64.tar.gz",         "py": "x86_64-apple-darwin",      "exe": "",
+                      "wheel": "macosx_11_0_x86_64",       "gpu": "0",  "budget": "30000"},
+    # Vulkan builds (~27-39 MB, no 400 MB CUDA toolkit) accelerate NVIDIA/AMD/Intel/Adreno GPUs
+    # and llama_backend.py automatically falls back to CPU (-ngl 0) if a Vulkan driver fails.
+    "windows-x64":   {"llama": "win-vulkan-x64.zip",       "py": "x86_64-pc-windows-msvc",   "exe": ".exe",
+                      "wheel": "win_amd64",                "gpu": "99", "budget": "4000"},
+    "windows-arm64": {"llama": "win-vulkan-arm64.zip",     "py": "aarch64-pc-windows-msvc",  "exe": ".exe",
+                      "wheel": "win_arm64",                "gpu": "99", "budget": "4000"},
+    "linux-x64":     {"llama": "ubuntu-vulkan-x64.tar.gz", "py": "x86_64-unknown-linux-gnu", "exe": "",
+                      "wheel": "manylinux_2_28_x86_64",    "gpu": "99", "budget": "4000"},
 }
 # The checks that measure a rendered picture (oracles.image_attrs, verify_patch) need these; without them every
 # visual and 3D check sees "no picture to measure". Binary wheels for the pack's own platform and Python.
@@ -54,7 +58,8 @@ WHEELS = ["numpy>=2.1,<3", "pillow>=11,<14"]
 
 # The card path and what it imports lazily. Training, notebooks and the bench stay in the repo.
 CODE = ["fc.py", "card.py", "engine.py", "llama_backend.py", "oracles.py", "context.py", "prompts.py",
-        "grammar.py", "gym.py", "continual.py", "wsp.py", "server.py", "pack_smoke.py", "__init__.py"]
+        "grammar.py", "gym.py", "continual.py", "wsp.py", "server.py", "pack_smoke.py",
+        "build_knowledge_index.py", "__init__.py"]
 SHARED_LIB = (".dll", ".dylib", ".so")
 
 
@@ -113,7 +118,9 @@ def build_runtime(a: argparse.Namespace) -> int:
     plat = PLATFORMS[a.platform]
     cache, out = Path(a.cache), Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    loras = json.loads((Path(a.loras) / "loras.json").read_text())
+    loras: Dict[str, str] = {}
+    if a.loras:
+        loras = json.loads((Path(a.loras) / "loras.json").read_text())
     with tempfile.TemporaryDirectory() as td:
         root = Path(td) / "pack"
         root.mkdir()
@@ -150,61 +157,69 @@ def build_runtime(a: argparse.Namespace) -> int:
         (root / "fc").mkdir()
         for name in CODE:
             shutil.copy2(TOOL_DIR / name, root / "fc" / name)
-        (root / "loras").mkdir()
-        for route, name in loras.items():
-            shutil.copy2(Path(a.loras) / name, root / "loras" / name)
-            # resolve_best_adapter routes by folder; each route's folder marks that its LoRA is installed.
-            d = root / "adapters" / route
-            d.mkdir(parents=True)
-            (d / "README.txt").write_text(f"Field Coder route {route}: weights in loras/{name}\n")
+        # Offline SQLite FTS5 knowledge index (manuals, ai-skills, headless CLI, node cards) for zero-hallucination Q&A.
+        kb_src = TOOL_DIR.parents[1] / "build" / "field-coder" / "infinite_knowledge.sqlite"
+        if kb_src.is_file():
+            shutil.copy2(kb_src, root / "fc" / "infinite_knowledge.sqlite")
+        if loras:
+            (root / "loras").mkdir()
+            for route, name in loras.items():
+                shutil.copy2(Path(a.loras) / name, root / "loras" / name)
+                # resolve_best_adapter routes by folder; each route's folder marks that its LoRA is installed.
+                d = root / "adapters" / route
+                d.mkdir(parents=True)
+                (d / "README.txt").write_text(f"Field Coder route {route}: weights in loras/{name}\n")
         runtime = {
-            "backend": "llama", "model_id": "field-coder-3B",
+            "backend": "llama", "model_id": "field-coder-v7",
             "python": python, "entry": "fc/fc.py",
             "server": f"llama/llama-server{plat['exe']}",
-            "model_pack": MODEL_PACK, "model": MODEL_FILE,
-            "ctx": 8192, "gpu_layers": 99 if a.platform == "macos" else 0,
-            # A card's default time budget: Metal matches MLX's 4 s; a CPU needs longer for one edit plus a repair.
-            "budget_ms": 4000 if a.platform == "macos" else 30000,
+            "model_pack": MODEL_PACK, "model": a.model_file or MODEL_FILE,
+            "ctx": 4096, "gpu_layers": int(plat["gpu"]),
+            # Metal/Vulkan match ~4 s budget; Intel macOS CPU (and auto-fallback CPU) gets longer.
+            "budget_ms": int(plat["budget"]),
             "loras": {route: f"loras/{name}" for route, name in loras.items()},
             "llama_cpp": LLAMA_TAG, "python_build": f"{PY_VERSION}+{PY_RELEASE}",
         }
-        (root / "runtime.json").write_text(json.dumps(runtime, indent=1))
+        (root / "runtime.json").write_text(json.dumps(runtime, indent=1), encoding="utf-8")
         (root / "pack.json").write_text(json.dumps({"id": "field-coder", "version": a.version,
-                                                    "requires": [MODEL_PACK]}, indent=1))
+                                                    "requires": [MODEL_PACK]}, indent=1), encoding="utf-8")
         (root / "NOTICE.txt").write_text(
             "Field Coder, by Naman Soni (n1m21n), https://infinitedevices.org\n"
             f"llama.cpp {LLAMA_TAG} (MIT), https://github.com/ggml-org/llama.cpp\n"
             f"CPython {PY_VERSION} (PSF), python-build-standalone {PY_RELEASE} (MIT/BSD)\n"
-            "LoRAs (in loras/) built with Qwen: trained on Qwen2.5-Coder-3B-Instruct, a derivative of Qwen.\n"
-            + QWEN_NOTICE)
-        shutil.copy2(QWEN_LICENSE, root / "LICENSE-Qwen-Research.txt")
+            "Model built on Qwen/Qwen3-4B (Apache License 2.0, Copyright Alibaba Cloud).\n"
+            + APACHE_NOTICE, encoding="utf-8")
         zip_dir(root, out / f"field-coder-{a.platform}.zip")
     return 0
 
 
-# Qwen2.5-Coder-3B is under the Qwen Research License (research and evaluation only, not Apache 2.0 like the
-# other Qwen2.5-Coder sizes). Section 3 asks for the licence text and this exact notice in every copy.
-QWEN_LICENSE = Path(__file__).with_name("LICENSE-Qwen-Research.txt")
-QWEN_NOTICE = ("Qwen is licensed under the Qwen RESEARCH LICENSE AGREEMENT, Copyright (c) Alibaba Cloud. "
-               "All Rights Reserved.\nLicence: LICENSE-Qwen-Research.txt (research and evaluation use only).\n")
+APACHE_NOTICE = (
+    "Licensed under the Apache License, Version 2.0.\n"
+    "https://www.apache.org/licenses/LICENSE-2.0\n"
+)
 
 
 def build_model(a: argparse.Namespace) -> int:
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
+    name = a.model_file or Path(a.gguf).name or MODEL_FILE
     with tempfile.TemporaryDirectory() as td:
         root = Path(td) / "pack"
         root.mkdir()
         try:
-            os.link(a.gguf, root / MODEL_FILE)  # no 2 GB copy when on the same disk
+            os.link(a.gguf, root / name)  # no 2.5 GB copy when on the same disk
         except OSError:
-            shutil.copy2(a.gguf, root / MODEL_FILE)
-        (root / "pack.json").write_text(json.dumps({"id": MODEL_PACK, "version": a.version}, indent=1))
-        (root / "NOTICE.txt").write_text("Qwen2.5-Coder-3B-Instruct, Q4_K_M GGUF, by the Qwen team (Alibaba Cloud).\n"
-                                         "The base model for Infinite's Field Coder extension. Built with Qwen.\n"
-                                         + QWEN_NOTICE)
-        shutil.copy2(QWEN_LICENSE, root / "LICENSE-Qwen-Research.txt")
-        zip_dir(root, out / f"{MODEL_PACK}-any.zip", store=True)
+            shutil.copy2(a.gguf, root / name)
+        (root / "pack.json").write_text(json.dumps({"id": MODEL_PACK, "version": a.version, "file": name}, indent=1), encoding="utf-8")
+        (root / "NOTICE.txt").write_text(
+            "Field Coder v7 (Qwen/Qwen3-4B fine-tune), Q4_K_M GGUF.\n"
+            "Base model: Qwen/Qwen3-4B (Apache License 2.0, Alibaba Cloud).\n"
+            + APACHE_NOTICE, encoding="utf-8")
+        zip_path = out / f"{MODEL_PACK}-any.zip"
+        try:
+            zip_dir(root, zip_path, store=True)
+        except SystemExit:
+            print(f"NOTE: {zip_path.name} exceeds GitHub's 2 GiB cap — host the GGUF directly on Hugging Face.", flush=True)
     return 0
 
 
@@ -213,12 +228,14 @@ def main() -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("runtime")
     r.add_argument("--platform", required=True, choices=list(PLATFORMS))
-    r.add_argument("--loras", required=True, help="convert_gguf.py output (loras.json + *.gguf)")
+    r.add_argument("--loras", default="", help="Optional convert_gguf.py output (loras.json + *.gguf); omit for merged GGUF")
+    r.add_argument("--model-file", default=MODEL_FILE, help="GGUF filename expected inside field-coder-model")
     r.add_argument("--version", required=True)
     r.add_argument("--out", required=True)
     r.add_argument("--cache", default=str(Path(tempfile.gettempdir()) / "fc-pack-cache"))
     m = sub.add_parser("model")
     m.add_argument("--gguf", required=True)
+    m.add_argument("--model-file", default="", help="Override GGUF filename in pack")
     m.add_argument("--version", required=True)
     m.add_argument("--out", required=True)
     a = ap.parse_args()

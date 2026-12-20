@@ -380,7 +380,7 @@ namespace Field
             }
 
             static const std::unordered_map<std::string, std::string> kSame = {
-               { "sin", "sin" }, { "cos", "cos" }, { "tan", "tan" }, { "abs", "abs" },
+               { "sin", "sin" }, { "cos", "cos" }, { "tan", "tan" }, { "tanh", "tanh" }, { "abs", "abs" },
                { "floor", "floor" }, { "ceil", "ceil" }, { "exp", "exp" }, { "sign", "sign" },
                { "fract", "fract" },
             };
