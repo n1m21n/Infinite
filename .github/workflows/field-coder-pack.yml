@@ -165,7 +165,11 @@ jobs:
         run: |
           ext="$RUNNER_TEMP/ext"
           mkdir -p "$ext/field-coder" "$ext/field-coder-model"
-          unzip -q "packs/field-coder-${{ matrix.platform }}.zip" -d "$ext/field-coder"
+          if command -v unzip >/dev/null 2>&1; then
+            unzip -q "packs/field-coder-${{ matrix.platform }}.zip" -d "$ext/field-coder"
+          else
+            python -m zipfile -e "packs/field-coder-${{ matrix.platform }}.zip" "$ext/field-coder"
+          fi
           curl -fL --retry 3 -o "$ext/field-coder-model/$MODEL_FILE" \
             "https://huggingface.co/$MODEL_REPO/resolve/main/$MODEL_FILE"
           printf '{"id":"field-coder-model","version":"%s","file":"%s"}\n' \
@@ -187,5 +191,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # The app has no Intel Mac platform key yet (Extensions.cpp PlatformKey), so that zip is not published.
+          rm -f out/field-coder-macos-x64.zip
           python3 tools/release/publish_extensions.py out --publish
           python3 tools/release/publish_extensions.py --verify
