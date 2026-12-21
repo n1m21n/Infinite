@@ -120,7 +120,7 @@ AUDIENCES = [
      "hero": {"shader": "sheet", "img": "patch", "alt": "A 3D render of two Infinite nodes joined by a cable", "tall": False},
      "cards": [("Text in, files out", "A patch is plain text. Validate it, print the graph that was built, then render stills, a contact sheet, video or an audio report."),
                ("No window, no display", "The renderer runs from the command line, so it fits a script, a cron job or a CI step. Hardware inputs are refused in headless mode."),
-               ("Built for agents", "Nine MCP tools let an agent write a shader, a synth or a mesh and see the result. Every tool result carries the credit line.")],
+               ("Built for agents", "Twelve MCP tools let an agent write a shader, a synth or a mesh and see the result. Every tool result carries the credit line.")],
      "lab": {"kind": "term", "title": "Three ways in",
              "text": "Pick a way to call the same engine. The sheet on the right shows the idea: a patch rendered to frames, one after another.",
              "tabs": [("Command line", 'Infinite --validate hello.inf\nInfinite --explain hello.inf\nInfinite --frame hello.inf 0,1,2 pics/ --contact-sheet sheet.png\nInfinite --render hello.inf hello.mp4 --duration 4 --fps 30\nInfinite --audio-summary hello.inf hello.json',
