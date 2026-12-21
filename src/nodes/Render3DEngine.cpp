@@ -748,6 +748,7 @@ bool Render3DNode::CookEngine(int frameId)
       fr.fogDensity = std::max(0.0f, fogDensity); fr.fogAnisotropy = std::clamp(fogAnisotropy, -0.95f, 0.95f); fr.fogFalloff = std::clamp(fogFalloff, 0.0f, 1.0f);
       for (int k = 0; k < 3; k++) { fr.fogColor[k] = ColorSpace::SrgbToLinear(std::clamp(fogColor[k], 0.0f, 1.0f)); fr.fogMin[k] = fogMin[k]; fr.fogMax[k] = fogMax[k]; }
       // As Blender's Volume Absorption: density x (1 - colour), so the colour is what the medium lets through.
+      fr.fogPatch = std::clamp(fogPatchiness, 0.0f, 1.0f); fr.fogPatchSize = std::max(0.01f, fogPatchSize);
       for (int k = 0; k < 3; k++) fr.fogAbsorb[k] = std::max(0.0f, fogAbsorption) * (1.0f - ColorSpace::SrgbToLinear(std::clamp(fogAbsorptionColor[k], 0.0f, 1.0f)));
       fr.caustics = caustics;
       fr.bokeh[0] = dofBlades >= 3 ? (float)std::min(dofBlades, 16) : 0.0f;
@@ -924,7 +925,7 @@ bool Render3DNode::CookEngine(int frameId)
    };
    mix(fr.viewProj, 64); mix(&fr.lensRadius, 8); mix(fr.bokeh, 12); mix(&fr.lensCatEye, 12); mix(&fr.bloom, 12); mix(&fr.exposure, 4); mix(fr.ambientSrgb, 12); mix(fr.clearSrgb, 12); mix(&fr.envIntensity, 4);
    mix(&fr.envRev, 8); mix(&fr.envRotationRad, 4); mix(&fr.envBackground, 1);
-   mix(&fr.fogDensity, 12); mix(fr.fogColor, 36); mix(fr.fogAbsorb, 12); mix(&fr.caustics, 1); mix(&aiClean, 1); // density, anisotropy, falloff; colour, box
+   mix(&fr.fogDensity, 12); mix(fr.fogColor, 36); mix(fr.fogAbsorb, 12); mix(&fr.fogPatch, 8); mix(&fr.caustics, 1); mix(&aiClean, 1); // density, anisotropy, falloff; colour, box
    for (size_t ii = 0; ii < fr.instances.size(); ii++)
    {
       const engine::Instance& in = fr.instances[ii];

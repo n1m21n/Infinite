@@ -3739,6 +3739,10 @@ namespace app
       Ui::DrawParam(n, Render3DParamsRow::Slider<&Render3DNode::fogAbsorption>("absorption", params::Render3D::fog_density_lo, params::Render3D::fog_density_hi));
       if (n->fogAbsorption > 0.0f)
          Ui::DrawParam(n, Render3DParamsRow::Colour<&Render3DNode::fogAbsorptionColor>("absorption colour"));
+      if (n->fogDensity > 0.0f)
+         Ui::DrawParam(n, Render3DParamsRow::Slider<&Render3DNode::fogPatchiness>("murk", 0.0f, 1.0f).Fmt("%.2f"));
+      if (n->fogDensity > 0.0f && n->fogPatchiness > 0.0f)
+         Ui::DrawParam(n, Render3DParamsRow::Slider<&Render3DNode::fogPatchSize>("murk size", 0.1f, 20.0f).Fmt("%.1f"));
       if (n->fogDensity > 0.0f || n->fogAbsorption > 0.0f)
       {
          Ui::DrawParams(n, kRender3DParamsRows14, n->fogDensity > 0.0f);

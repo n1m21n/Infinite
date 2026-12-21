@@ -1135,7 +1135,7 @@ void Scene3DNode::VisitParams(ParamVisitor& v)
    v.Color("fogColor", mRender.fogColor);
    v.Float("fogAnisotropy", mRender.fogAnisotropy);
    v.Float("fogFalloff", mRender.fogFalloff);
-   v.Float("fogAbsorption", mRender.fogAbsorption); v.Color("fogAbsorptionColor", mRender.fogAbsorptionColor);
+   v.Float("fogPatchiness", mRender.fogPatchiness); v.Float("fogPatchSize", mRender.fogPatchSize); v.Float("fogAbsorption", mRender.fogAbsorption); v.Color("fogAbsorptionColor", mRender.fogAbsorptionColor);
    v.Bool("caustics", mRender.caustics); v.Bool("aiClean", mRender.aiClean);
    v.Float("fogMinX", mRender.fogMin[0]); v.Float("fogMinY", mRender.fogMin[1]); v.Float("fogMinZ", mRender.fogMin[2]);
    v.Float("fogMaxX", mRender.fogMax[0]); v.Float("fogMaxY", mRender.fogMax[1]); v.Float("fogMaxZ", mRender.fogMax[2]);

@@ -1558,10 +1558,10 @@ static inline float3 offRay(float3 p, float3 n)
                  abs(p.z) < kOrigin ? p.z + kFloat * n.z : pi.z);
 }
 
-struct PtU { float4x4 invVP; float4 info; float4 em; float4 lens; float4 lr; float4 lu; float4 lf; float4 fog; float4 fogC; float4 fogLo; float4 fogHi; }; // info: x prior samples, y max bounces, z frame, w width; em: x emitter triangles, y chance to sample one
+struct PtU { float4x4 invVP; float4 info; float4 em; float4 lens; float4 lr; float4 lu; float4 lf; float4 fog; float4 fogC; float4 fogLo; float4 fogHi; float4 fogN; }; // info: x prior samples, y max bounces, z frame, w width; em: x emitter triangles, y chance to sample one
 // lens: thin-lens radius, focus distance, blades (below 3 round), blade turn; lr/lu/lf: camera right (w = bokeh ratio), up, forward
 // fog (row 5.3): x extinction per unit (0 off), y HG g; fogC the scattered share; fogLo/fogHi the medium's box;
-// absorption per unit r, g, b in fog.w, fogLo.w, fogHi.w
+// absorption per unit r, g, b in fog.w, fogLo.w, fogHi.w; fogN: x patchiness 0..1, y patches per unit
 // One emissive triangle in world space. p0.w: cumulative selection chance (by power); e1.w: selection chance / area.
 struct EmTri { float4 p0; float4 e1; float4 e2; float4 em; };
 // The path tracer's BSDF, ported from Render 3D's GL tracer (evalOpaqueTerms, lobeProbs) so the two agree:
@@ -1785,12 +1785,38 @@ float2 fogSpan(constant PtU& u, float3 o, float3 d, float tmax)
 }
 // Absorption per channel (water takes red first): it never scatters, so it is a plain weight on every stretch.
 float3 fogAbs(constant PtU& u) { return float3(u.fog.w, u.fogLo.w, u.fogHi.w); }
+// Drifting murk: two octaves of value noise, stretched so clear pockets and thick ones both show, scale the haze's
+// density (never above its peak, which the free flight tracks against). Absorption stays even: it is the water itself.
+float fogNoise(float3 p)
+{
+   const float3 i = floor(p), f = p - i, w = f * f * (3.0 - 2.0 * f);
+   const int3 c = int3(i);
+   float v[8];
+   for (int k = 0; k < 8; k++)
+      v[k] = float(pcg(uint(c.x + (k & 1)) + pcg(uint(c.y + ((k >> 1) & 1)) + pcg(uint(c.z + (k >> 2))))) >> 8) / 16777216.0;
+   return mix(mix(mix(v[0], v[1], w.x), mix(v[2], v[3], w.x), w.y), mix(mix(v[4], v[5], w.x), mix(v[6], v[7], w.x), w.y), w.z);
+}
+float fogMurk(constant PtU& u, float3 p)
+{
+   const float s = fogShape(u.fogLo.xyz, u.fogHi.xyz, u.fog.z, p);
+   if (u.fogN.x <= 0.0 || s <= 0.0) return s;
+   const float n = 0.65 * fogNoise(p * u.fogN.y) + 0.35 * fogNoise(p * u.fogN.y * 2.17 + 19.3);
+   return s * mix(1.0, smoothstep(0.25, 0.75, n), u.fogN.x);
+}
+float fogMurkDepth(constant PtU& u, float3 o, float3 d, float2 s)
+{
+   if (u.fogN.x <= 0.0) return fogDepth(u.fogLo.xyz, u.fogHi.xyz, u.fog.z, 1.0, o, d, s);
+   const float len = max(s.y - s.x, 0.0), st = len / 12.0; float acc = 0.0;
+   if (len > 0.0) for (int k = 0; k < 12; k++) acc += fogMurk(u, o + d * (s.x + (float(k) + 0.5) * st));
+   return acc * st;
+}
 float3 fogTr(constant PtU& u, float3 o, float3 d, float tmax)
 {
    const float3 sig = u.fog.x + fogAbs(u);
    if (!any(sig > 0.0)) return float3(1.0);
    const float2 s = fogSpan(u, o, d, tmax);
-   return exp(-sig * fogDepth(u.fogLo.xyz, u.fogHi.xyz, u.fog.z, 1.0, o, d, s));
+   if (u.fogN.x <= 0.0) return exp(-sig * fogDepth(u.fogLo.xyz, u.fogHi.xyz, u.fog.z, 1.0, o, d, s));
+   return exp(-u.fog.x * fogMurkDepth(u, o, d, s) - fogAbs(u) * fogDepth(u.fogLo.xyz, u.fogHi.xyz, u.fog.z, 1.0, o, d, s));
 }
 float3 hgSample(float3 w, float g, float u1, float u2)
 {
@@ -1999,10 +2025,10 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
          float s = u.fog.x > 0.0 ? sp.x - log(max(1.0 - rnd(qs), 1e-12)) / u.fog.x : 1e9;
          // Row 4.1: a shaped medium is delta tracked (Woodcock) against the peak: a tentative collision is real with
          // the chance density / peak, else the flight goes on. An even box keeps the plain free flight.
-         if (u.fog.z > 0.0)
+         if (u.fog.z > 0.0 || u.fogN.x > 0.0)
             for (int g = 0; g < 64 && sp.y > sp.x && s < sp.y; g++)
             {
-               if (rnd(qs) < fogShape(u.fogLo.xyz, u.fogHi.xyz, u.fog.z, o + d * s)) break;
+               if (rnd(qs) < fogMurk(u, o + d * s)) break;
                s -= log(max(1.0 - rnd(qs), 1e-12)) / u.fog.x;
             }
          if (any(fogAbs(u) > 0.0) && sp.y > sp.x)
@@ -4369,9 +4395,10 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          for (int s = 0; s < std::max(1, spp) && ok; s++)
          {
             const int cur = 1 - mPtCur;
-            struct { float invVP[16]; float info[4]; float em[4]; float lens[4], lr[4], lu[4], lf[4], fog[4], fogC[4], fogLo[4], fogHi[4]; } pu;
+            struct { float invVP[16]; float info[4]; float em[4]; float lens[4], lr[4], lu[4], lf[4], fog[4], fogC[4], fogLo[4], fogHi[4], fogN[4]; } pu;
             pu.fog[0] = fr.fogDensity; pu.fog[1] = fr.fogAnisotropy; pu.fog[2] = fr.fogFalloff;
             for (int k = 0; k < 3; k++) { pu.fogC[k] = fr.fogColor[k]; pu.fogLo[k] = fr.fogMin[k]; pu.fogHi[k] = fr.fogMax[k]; }
+            pu.fogN[0] = fr.fogPatch; pu.fogN[1] = 1.0f / std::max(fr.fogPatchSize, 1e-3f); pu.fogN[2] = pu.fogN[3] = 0.0f;
             pu.fog[3] = fr.fogAbsorb[0]; pu.fogLo[3] = fr.fogAbsorb[1]; pu.fogHi[3] = fr.fogAbsorb[2];
             pu.lens[0] = fr.lensRadius; pu.lens[1] = fr.focusDist; pu.lens[2] = fr.bokeh[0]; pu.lens[3] = fr.bokeh[1];
             for (int k = 0; k < 3; k++) { pu.lr[k] = fr.camRight[k]; pu.lu[k] = fr.camUp[k]; pu.lf[k] = fr.camFwd[k]; }

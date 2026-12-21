@@ -186,6 +186,7 @@ namespace engine
       // Row 5.3: one homogeneous medium in the box fogMin..fogMax (settle only): extinction per unit, scattered share, HG g.
       float fogDensity = 0.0f, fogAnisotropy = 0.0f, fogFalloff = 0.0f; // row 4.1: falloff 0 even box .. 1 soft puff
       float fogColor[3] = { 0.9f, 0.9f, 0.9f }, fogMin[3] = { -1000, -1000, -1000 }, fogMax[3] = { 1000, 1000, 1000 };
+      float fogPatch = 0.0f, fogPatchSize = 4.0f; // 0 even haze .. 1 drifting patches of this size (settle)
       float fogAbsorb[3] = { 0, 0, 0 }; // absorption per unit and channel in the same box (water: red first), on top of fogDensity
       bool caustics = true; // settle: light focused through glass and water, by photons
       float dofAperture = 0.0f; // live: Render 3D's depth blur, a circle of dofAperture x 24 px across 1080 rows at |d - focus| / d

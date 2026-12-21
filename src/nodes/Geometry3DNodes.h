@@ -851,6 +851,7 @@ public:
    float fogAnisotropy = 0.0f;
    // Absorption in the same box: light lost per unit, by channel, density x (1 - colour) as Blender's Volume
    // Absorption. Water takes red first, so far things turn blue. 0 is off.
+   float fogPatchiness = 0.0f, fogPatchSize = 4.0f; // drifting murk in the haze: how uneven, and how big a patch is
    float fogAbsorption = 0.0f;
    float fogAbsorptionColor[3] = { 0.35f, 0.8f, 0.92f };
    bool aiClean = false; // settle: finish the picture with Open Image Denoise when it is installed
@@ -936,7 +937,7 @@ public:
       v.Int("dofBlades", dofBlades); v.Float("dofRotation", dofRotation); v.Float("dofRatio", dofRatio);
       v.Float("dofCatEye", dofCatEye); v.Float("lensDistortion", lensDistortion); v.Float("lensCA", lensCA);
       v.Float("fogDensity", fogDensity); v.Color("fogColor", fogColor); v.Float("fogAnisotropy", fogAnisotropy); v.Float("fogFalloff", fogFalloff);
-      v.Float("fogAbsorption", fogAbsorption); v.Color("fogAbsorptionColor", fogAbsorptionColor); v.Bool("caustics", caustics); v.Bool("aiClean", aiClean);
+      v.Float("fogPatchiness", fogPatchiness); v.Float("fogPatchSize", fogPatchSize); v.Float("fogAbsorption", fogAbsorption); v.Color("fogAbsorptionColor", fogAbsorptionColor); v.Bool("caustics", caustics); v.Bool("aiClean", aiClean);
       v.Float("fogMinX", fogMin[0]); v.Float("fogMinY", fogMin[1]); v.Float("fogMinZ", fogMin[2]);
       v.Float("fogMaxX", fogMax[0]); v.Float("fogMaxY", fogMax[1]); v.Float("fogMaxZ", fogMax[2]);
       v.Bool("floatOutput", floatOutput); v.Int("supersample", supersample);
