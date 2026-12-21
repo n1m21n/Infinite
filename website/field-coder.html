@@ -6,18 +6,18 @@
   <meta name="theme-color" content="#151930">
   <script>window.INFINITE_DEFAULT_MODE = 'midnight';</script>
   <script src="theme.js?v=2"></script>
-  <title>Field Coder: a local coding model for Infinite</title>
-  <meta name="description" content="Field Coder: a small coding model that runs on your computer inside Infinite. The chat hands it small edits, Infinite checks them, and it works offline on macOS, Windows and Linux.">
+  <title>Field Coder v7: a local coding model for Infinite</title>
+  <meta name="description" content="Field Coder v7: a 4B-parameter coding model for Infinite, fine-tuned from Qwen3-4B under Apache 2.0. It runs offline on your computer: Apple Silicon Metal, Windows and Linux Vulkan.">
   <link rel="canonical" href="https://infinitedevices.org/field-coder.html">
-  <meta property="og:title" content="Field Coder: a local coding model for Infinite">
-  <meta property="og:description" content="Field Coder: a small coding model that runs on your computer inside Infinite. The chat hands it small edits, Infinite checks them, and it works offline on macOS, Windows and Linux.">
+  <meta property="og:title" content="Field Coder v7: a local coding model for Infinite">
+  <meta property="og:description" content="Field Coder v7: a 4B-parameter coding model for Infinite, fine-tuned from Qwen3-4B under Apache 2.0. It runs offline on your computer: Apple Silicon Metal, Windows and Linux Vulkan.">
   <meta property="og:image" content="https://infinitedevices.org/assets/og/field-coder.jpg">
   <meta property="og:url" content="https://infinitedevices.org/field-coder.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Infinite">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Field Coder: a local coding model for Infinite">
-  <meta name="twitter:description" content="Field Coder: a small coding model that runs on your computer inside Infinite. The chat hands it small edits, Infinite checks them, and it works offline on macOS, Windows and Linux.">
+  <meta name="twitter:title" content="Field Coder v7: a local coding model for Infinite">
+  <meta name="twitter:description" content="Field Coder v7: a 4B-parameter coding model for Infinite, fine-tuned from Qwen3-4B under Apache 2.0. It runs offline on your computer: Apple Silicon Metal, Windows and Linux Vulkan.">
   <meta name="twitter:image" content="https://infinitedevices.org/assets/og/field-coder.jpg">
   <link rel="alternate" type="text/plain" href="llms.txt" title="Plain-text summary for language models">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -54,8 +54,8 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Field Coder",
-  "alternateName": "Field Coder 3B",
-  "description": "A small local coding model inside Infinite. The chat hands it small sound, picture, 3D and node-graph edits; Infinite checks each edit before applying it. Runs offline on an 8 GB Mac, Windows and Linux. Built with Qwen (LoRA add-ons for Qwen2.5-Coder-3B-Instruct).",
+  "alternateName": "Field Coder v7",
+  "description": "A 4B-parameter local coding model for Infinite, fine-tuned from Qwen3-4B and released under Apache 2.0. It writes Field DSP, shaders, 3D, Sketch scripts and patch edits. Q4_K_M GGUF, about 2.5 GB. Runs offline; 16 GB RAM recommended; Apple Silicon Metal, Windows and Linux Vulkan.",
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "macOS, Windows, Linux",
   "isAccessibleForFree": true,
@@ -66,9 +66,9 @@
   },
   "url": "https://infinitedevices.org/field-coder.html",
   "image": "https://infinitedevices.org/assets/og/field-coder.jpg",
-  "license": "https://huggingface.co/namansoniii/field-coder/blob/main/LICENSE",
+  "license": "https://www.apache.org/licenses/LICENSE-2.0",
   "sameAs": [
-    "https://huggingface.co/namansoniii/field-coder"
+    "https://huggingface.co/namansoniii/field-coder-v7"
   ],
   "isPartOf": {
     "@type": "SoftwareApplication",
@@ -166,9 +166,9 @@
   <main>
     <article class="legal prose">
       <h1 class="perch">Field Coder</h1>
-      <p class="when">Version 1.0 &middot; Infinite 2.2 &middot; 3 December 2026</p>
+      <p class="when">Version 7 &middot; Apache 2.0 &middot; 4B parameters</p>
 
-<p class="lead">A small coding model that runs on your own computer. The chat in Infinite hands it small edits. Field Coder writes them, Infinite checks them, and anything it cannot do goes back to the chat.</p>
+<p class="lead">A coding model that runs on your own computer. It writes Field sound and effects, shaders, 3D, Sketch scripts and patch edits for Infinite, offline, with no account and no API key.</p>
 
 <figure>
   <img src="assets/field-coder/agent-flow.webp" width="1600" height="535" alt="Infinite's Agent Flow canvas: the Chat card connects to two agent cards, Gemini and Claude, which both connect to the Patch card showing 6 nodes and 11 changes.">
@@ -177,15 +177,68 @@
 
 <h2>What it does</h2>
 <ul>
-<li>Makes small edits to a patch: sound, picture, 3D and the node graph.</li>
+<li>Writes Field DSP for sound and effects, pixel shaders, 3D shapes and modifiers, Sketch and Sketch 3D scripts, and edits to <code>.inf</code> patches.</li>
 <li>The chat writes a task card (what to change, and how to check it). Field Coder writes the edit.</li>
 <li>Infinite checks every edit before it is applied. If the code does not compile, Field Coder fixes it once.</li>
 <li>If it still fails, or runs out of time, it hands the task back and the chat does it.</li>
 <li>Runs offline. No account, no API key, no cost per edit.</li>
 </ul>
 
+<h2>What is new in v7</h2>
+<ul>
+<li>Bigger model: 4B parameters, fine-tuned from Qwen3-4B. The earlier version was 3B.</li>
+<li>Apache 2.0. The earlier version used a research-only licence.</li>
+<li>One file. v7 is a single Q4_K_M GGUF of about 2.5 GB, with no separate add-on files.</li>
+<li>Trained on permissively licensed audio DSP and shader sources, plus the exact settings of all 405 Infinite nodes.</li>
+<li>It uses the new built-in <code>tanh()</code> in Field for soft saturation.</li>
+</ul>
+
 <h2>Benchmarks</h2>
-<p>39 tasks written from Infinite's node docs, not from the training data. A task passes only when Infinite checks the result: the right sound, picture, shape or node change.</p>
+<p>These are first-try results on Infinite's own benchmark: 152 tasks, each run once with no repair loop. A task passes only when Infinite checks the result: the right sound, picture, shape or node change. It is our own test, not a third-party benchmark, so use it to see where v7 is strong and where it is weak, not to compare it with other models.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>What you ask for</th><th>Passed first try</th><th>Share</th></tr></thead>
+<tbody>
+<tr><td>Everyday requests</td><td>17 of 20</td><td>85%</td></tr>
+<tr><td>3D scenes</td><td>21 of 31</td><td>68%</td></tr>
+<tr><td>Sound and effects (Field DSP)</td><td>23 of 36</td><td>64%</td></tr>
+<tr><td>Visuals and shaders</td><td>21 of 34</td><td>62%</td></tr>
+<tr><td>Full patches</td><td>11 of 31</td><td>35%</td></tr>
+<tr><td><b>All 152 tasks</b></td><td><b>93 of 152</b></td><td><b>61%</b></td></tr>
+</tbody></table></div>
+<ul>
+<li>On the main 120-task test, v7 passes 66.7% (80 of 120), up from 64.2% (77 of 120) before the final tuning step.</li>
+<li>It is strongest on everyday requests, 3D and sound.</li>
+<li>It is weakest on full patches. Writing a whole patch in one go can still invent node names, so give those to the chat.</li>
+<li>Hard shaders with many stages often need Infinite's compile-and-fix loop, which these first-try numbers leave out.</li>
+</ul>
+
+<h2>General information</h2>
+<div class="table-wrap"><table>
+<tbody>
+<tr><th>Model</th><td>Field Coder v7, 4B parameters</td></tr>
+<tr><th>Base model</th><td>Fine-tuned from Qwen3-4B</td></tr>
+<tr><th>Format</th><td>One Q4_K_M GGUF file, about 2.5 GB</td></tr>
+<tr><th>Runs</th><td>Offline, with llama.cpp</td></tr>
+<tr><th>Memory</th><td>16 GB RAM recommended. An 8 GB laptop may swap heavily.</td></tr>
+<tr><th>Systems</th><td>Apple Silicon with Metal, Windows and Linux with Vulkan</td></tr>
+<tr><th>Price</th><td>Free</td></tr>
+<tr><th>Licence</th><td>Apache 2.0</td></tr>
+</tbody></table></div>
+
+<h2>Licence</h2>
+<p>Field Coder v7 is released under the Apache License 2.0. It is fine-tuned from Qwen3-4B, which is also Apache 2.0, Copyright Alibaba Cloud. Infinite and the Field Coder code are MIT.</p>
+
+<h2>Get v7</h2>
+<p>The v7 model is on Hugging Face. The one-click model pack for the Infinite app is not published yet, so Settings &gt; Extensions still installs the earlier version below. v7 will move into the app once its packs are built and checked on Windows, Linux and macOS.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>Size</th></tr></thead>
+<tbody>
+<tr><td><a href="https://huggingface.co/namansoniii/field-coder-v7">Field Coder v7 on Hugging Face (Q4_K_M GGUF)</a></td><td>about 2.5 GB</td></tr>
+</tbody></table></div>
+<p><a href="https://github.com/n1m21n/Infinite/releases/tag/field-coder-v7">Field Coder v7 release notes</a> &middot; <a href="https://github.com/n1m21n/Infinite/tree/main/tools/field-coder">Source code</a> &middot; <a href="download.html">Download Infinite</a></p>
+
+<h2>The earlier version in the app today</h2>
+<p>Infinite 2.2 installs Field Coder 3B (version 1.0.1) from Settings &gt; Extensions &gt; Field Coder. It is built from Qwen2.5-Coder-3B-Instruct as four small add-ons, under the Qwen Research License (research and evaluation use only). Its numbers come from a different, smaller test of 39 tasks, so they do not compare with the v7 table above.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Area</th><th>Tasks</th><th>Passed</th><th>Compiled</th></tr></thead>
 <tbody>
@@ -195,56 +248,7 @@
 <tr><td>Node graph</td><td>15</td><td>12</td><td>12</td></tr>
 <tr><td><b>All</b></td><td><b>39</b></td><td><b>22 (56%)</b></td><td><b>35 (90%)</b></td></tr>
 </tbody></table></div>
-<ul>
-<li>This is the published pack, tested on Linux. The Mac development build scores the same, 22 of 39.</li>
-<li>With 39 tasks the true rate could be anywhere from 41% to 71% (95% interval).</li>
-<li>Every pack must pass at least 21 before it is published.</li>
-<li>It is strongest on sound and the node graph. Picture and 3D edits are weak, so give those to the chat.</li>
-</ul>
-
-<h3>Compared with other models</h3>
-<p>The same 39 tasks, the same checks, run on a Mac with the same task context for every model.</p>
-<div class="table-wrap"><table>
-<thead><tr><th>Model</th><th>Runs</th><th>Passed</th><th>Sound</th><th>Picture</th><th>3D</th><th>Node graph</th></tr></thead>
-<tbody>
-<tr><td>Claude Haiku 5.5</td><td>Cloud, paid</td><td><b>30 (77%)</b></td><td>8/8</td><td>7/8</td><td>7/8</td><td>8/15</td></tr>
-<tr><td><b>Field Coder 3B</b></td><td>Your machine, free</td><td><b>22 (56%)</b></td><td>6/8</td><td>4/8</td><td>2/8</td><td><b>10/15</b></td></tr>
-<tr><td>Field Coder 1.5B (not shipped)</td><td>Your machine, free</td><td>17 (44%)</td><td>5/8</td><td>2/8</td><td>2/8</td><td>8/15</td></tr>
-</tbody></table></div>
-<ul>
-<li>Haiku is ahead overall, most of all on picture and 3D. Field Coder beats it on node-graph edits.</li>
-<li>That is why the chat keeps the hard edits and hands Field Coder the ones it does well.</li>
-<li>We wrote these tasks ourselves; they are not a third-party benchmark. Per-area results on the published pack differ slightly from the Mac run (table above).</li>
-</ul>
-
-<h2>Performance</h2>
-<div class="table-wrap"><table>
-<thead><tr><th>Measure</th><th>Median</th><th>Slowest 10%</th></tr></thead>
-<tbody>
-<tr><td>First word from the model</td><td>2.3 s</td><td>9.9 s</td></tr>
-<tr><td>Checking the edit</td><td>0.5 s</td><td>8.7 s</td></tr>
-<tr><td>Task to checked edit</td><td>19.7 s</td><td>41.5 s</td></tr>
-</tbody></table></div>
-<p>Measured on a GitHub Linux server using the CPU only. On a Mac, Field Coder runs on the GPU and gets 4 seconds per edit before it hands the task back. On Windows and Linux it runs on the CPU and gets 30 seconds.</p>
-
-<h2>General information</h2>
-<div class="table-wrap"><table>
-<tbody>
-<tr><th>Base model</th><td>Qwen2.5-Coder-3B-Instruct, 4-bit (Q4_K_M GGUF)</td></tr>
-<tr><th>Training</th><td>Four small add-ons (LoRAs), one each for sound, picture, 3D and the node graph</td></tr>
-<tr><th>Runtime</th><td>llama.cpp, bundled; nothing else to install</td></tr>
-<tr><th>Systems</th><td>macOS (Apple Silicon), Windows x64 and ARM64, Linux x64</td></tr>
-<tr><th>Download</th><td>2.1 GB model, plus a 0.5&ndash;0.6 GB runtime for your system</td></tr>
-<tr><th>Install</th><td>Infinite &gt; Settings &gt; Extensions &gt; Field Coder (installs the model too)</td></tr>
-<tr><th>Price</th><td>Free</td></tr>
-<tr><th>Licence</th><td>Model and add-ons: Qwen Research License, research and evaluation use only. Infinite and the Field Coder code: MIT.</td></tr>
-</tbody></table></div>
-
-<h2>Licence</h2>
-<p>Field Coder is built with Qwen. Qwen2.5-Coder-3B is licensed under the Qwen RESEARCH LICENSE AGREEMENT, Copyright (c) Alibaba Cloud. All Rights Reserved. It allows research and evaluation, not commercial use; for commercial use, ask Alibaba Cloud for a licence. The full text ships in each pack as <code>LICENSE-Qwen-Research.txt</code> and is <a href="https://huggingface.co/Qwen/Qwen2.5-Coder-3B-Instruct/blob/main/LICENSE">on Hugging Face</a>.</p>
-
-<h2>Download</h2>
-<p>Inside Infinite you do not need these links: Settings &gt; Extensions installs everything. For use outside the app:</p>
+<p>Downloads for the earlier version, for use outside the app:</p>
 <div class="table-wrap"><table>
 <thead><tr><th>File</th><th>Size</th></tr></thead>
 <tbody>
@@ -256,7 +260,7 @@
 <tr><td><a href="https://huggingface.co/namansoniii/field-coder">GGUF add-ons on Hugging Face (llama.cpp)</a></td><td>480 MB</td></tr>
 <tr><td><a href="https://github.com/n1m21n/Infinite/releases/tag/field-coder-v3.1">MLX add-ons for Apple Silicon (developers)</a></td><td>1.1 GB</td></tr>
 </tbody></table></div>
-<p><a href="https://github.com/n1m21n/Infinite/releases/tag/v2.2.0">Infinite 2.2 release notes</a> &middot; <a href="https://github.com/n1m21n/Infinite/tree/main/tools/field-coder">Source code</a> &middot; <a href="download.html">Download Infinite</a></p>
+<p><a href="https://github.com/n1m21n/Infinite/releases/tag/v2.2.0">Infinite 2.2 release notes</a></p>
     </article>
   </main>
 
