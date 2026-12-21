@@ -1,5 +1,12 @@
 [
   {
+    "tag": "v2.3.3",
+    "name": "Infinite v2.3.3",
+    "published_at": "2026-12-21T00:00:00Z",
+    "url": "https://github.com/n1m21n/Infinite/releases/tag/v2.3.3",
+    "body": "## What's new in v2.3.3\n\nInfinite 2.3.3 fixes two audio bugs where a bypassed or switched-off module could stall notes or freeze modulation, and improves the offline Field Coder assistant.\n\n### Audio\n- A bypassed or switched-off module that receives notes no longer stalls the module sending them. Before, once about 128 notes had piled up, every other receiver lost its note-ons, and switching the module back on replayed the whole backlog at once.\n- Modulation stays smooth after a module sits out of the signal path. An LFO on a Gain that was toggled off and on could crawl or freeze until playback was paused or the link was re-made.\n\n### Field Coder\n- The chat waits for the local Field Coder server to come up instead of failing on the first request.\n- Fixes to starting the local server on Windows.\n- Field kernels accept `tanh`.\n- The Field Coder panel text is translated into Spanish, German, Chinese, Japanese and Russian.\n- The Field Coder v7 model (Qwen3-4B, Apache 2.0) is published at https://huggingface.co/namansoniii/field-coder-v7. It is not yet an in-app download."
+  },
+  {
     "tag": "v2.3.2",
     "name": "Infinite v2.3.2",
     "published_at": "2026-12-16T00:00:00Z",
