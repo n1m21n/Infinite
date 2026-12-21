@@ -4552,6 +4552,13 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             for (Oidn::H q : b) if (q) o->ReleaseBuffer(q);
             o->ReleaseDevice(d);
             if (!ok) return false;
+            // INFINITE_ENGINE_LIGHT=file: the cleaned light as float RGBA, so exposure, contrast and sun glare can be set later without a render.
+            if (const char* lp = std::getenv("INFINITE_ENGINE_LIGHT"); lp && *lp)
+               if (FILE* lf = fopen(lp, "wb"))
+               {
+                  const bool all = fwrite(c, row, h, lf) == h;
+                  if (fclose(lf) != 0 || !all) fprintf(stderr, "Infinite: could not write %s\n", lp);
+               }
             MTLTextureDescriptor* td = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA32Float width:w height:h mipmapped:NO];
             td.usage = MTLTextureUsageShaderRead; td.storageMode = MTLStorageModePrivate;
             id<MTLTexture> out = [mDev newTextureWithDescriptor:td];
