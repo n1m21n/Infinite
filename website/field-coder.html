@@ -212,6 +212,24 @@
 <li>Hard shaders with many stages often need Infinite's compile-and-fix loop, which these first-try numbers leave out.</li>
 </ul>
 
+<h3>Every version, side by side</h3>
+<p>The same first-try benchmark, from the v7 model card. The 152 tasks are the 39 dev tasks and 81 test tasks (120 together, called bench_v3) plus 32 hard tasks (bench_v4). "Not tested" means that model was not run on that set.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Model</th><th>Dev (39)</th><th>Test (81)</th><th>Dev and test (120)</th><th>Hard (32)</th><th>All 152</th></tr></thead>
+<tbody>
+<tr><td>Field Coder 1.5B v3 (not shipped)</td><td>not tested</td><td>17/81 (21.0%)</td><td>not tested</td><td>not tested</td><td>not tested</td></tr>
+<tr><td>Field Coder 3B v3.1 (earlier version)</td><td>22/39 (56.4%)</td><td>not tested</td><td>not tested</td><td>not tested</td><td>not tested</td></tr>
+<tr><td>Field Coder v5.1 (earlier tuning attempt)</td><td>23/39 (59.0%)</td><td>42/81 (51.9%)</td><td>65/120 (54.2%)</td><td>not tested</td><td>not tested</td></tr>
+<tr><td>Field Coder v6, before preference tuning</td><td>28/39 (71.8%)</td><td>47/81 (58.0%)</td><td>75/120 (62.5%)</td><td>not tested</td><td>not tested</td></tr>
+<tr><td>Field Coder v7 before final tuning</td><td>28/39 (71.8%)</td><td>49/81 (60.5%)</td><td>77/120 (64.2%)</td><td>14/32 (43.8%)</td><td>91/152 (59.9%)</td></tr>
+<tr><td><b>Field Coder v7 (this release)</b></td><td><b>29/39 (74.4%)</b></td><td><b>51/81 (63.0%)</b></td><td><b>80/120 (66.7%)</b></td><td>13/32 (40.6%)</td><td><b>93/152 (61.2%)</b></td></tr>
+<tr><td>Haiku 5.5 (cloud reference, labelled C4 on the model card)</td><td>30/39 (76.9%)</td><td>not tested</td><td>not tested</td><td>not tested</td><td>not tested</td></tr>
+</tbody></table></div>
+<ul>
+<li>Haiku 5.5, a paid cloud model, was only run on the 39 dev tasks, where it passed 30 and v7 passed 29. There is no Haiku result for the other sets, so there is nothing to compare there.</li>
+<li>The final preference-tuning step lifted v7 on the dev and test sets (77 to 80 of 120) and cost one task on the hard set (14 to 13 of 32).</li>
+</ul>
+
 <h2>General information</h2>
 <div class="table-wrap"><table>
 <tbody>
@@ -248,6 +266,20 @@
 <tr><td>Node graph</td><td>15</td><td>12</td><td>12</td></tr>
 <tr><td><b>All</b></td><td><b>39</b></td><td><b>22 (56%)</b></td><td><b>35 (90%)</b></td></tr>
 </tbody></table></div>
+<h3>Compared with other models (earlier 3B version)</h3>
+<p>The same 39 tasks, the same checks, run on a Mac with the same task context for every model.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Model</th><th>Runs</th><th>Passed</th><th>Sound</th><th>Picture</th><th>3D</th><th>Node graph</th></tr></thead>
+<tbody>
+<tr><td>Claude Haiku 5.5</td><td>Cloud, paid</td><td><b>30 (77%)</b></td><td>8/8</td><td>7/8</td><td>7/8</td><td>8/15</td></tr>
+<tr><td><b>Field Coder 3B (version 1.0.1)</b></td><td>Your machine, free</td><td><b>22 (56%)</b></td><td>6/8</td><td>4/8</td><td>2/8</td><td><b>10/15</b></td></tr>
+<tr><td>Field Coder 1.5B (not shipped)</td><td>Your machine, free</td><td>17 (44%)</td><td>5/8</td><td>2/8</td><td>2/8</td><td>8/15</td></tr>
+</tbody></table></div>
+<ul>
+<li>Haiku is ahead overall, most of all on picture and 3D. Field Coder beats it on node-graph edits.</li>
+<li>That is why the chat keeps the hard edits and hands Field Coder the ones it does well.</li>
+<li>We wrote these tasks ourselves; they are not a third-party benchmark. Per-area results on the published pack differ slightly from the Mac run (table above).</li>
+</ul>
 <p>Downloads for the earlier version, for use outside the app:</p>
 <div class="table-wrap"><table>
 <thead><tr><th>File</th><th>Size</th></tr></thead>
