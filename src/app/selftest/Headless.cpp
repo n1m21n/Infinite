@@ -1,5 +1,6 @@
 // Headless jobs: ExplainLive, ParamKeyJoiner, HeadlessTick (moved verbatim from main.cpp).
 #include "engine/rhi/Rhi.h"
+#include "core/field/MaterialRegistry.h"
 #include "app/AppShared.h"
 #include "core/SpawnSeed.h"
 #include "core/MovementStats.h"
@@ -2367,6 +2368,13 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
                   sStatus.errors.push_back({ "E_GPU", std::string("the GPU failed while drawing the frame at ") + when + " s (" + rhi::gGpuLastError + ")",
                                              0, sOutIndex, "close other GPU-heavy apps or lower the size / samples, then render again" });
                }
+               // A surface program or engine shader that did not build draws something plainer without a word.
+               if (const std::string bad = Field::TakeMaterialProblem(); !bad.empty())
+                  sStatus.warnings.push_back({ "W_MATERIAL_PROGRAM", "a Field Pixel surface did not compile, so its material drew its plain settings: " + bad,
+                                               0, sOutIndex, "fix the Field Pixel code wired into the Material" });
+               static bool sEngineSaid = false;
+               if (!rhi::LastError().empty() && !std::exchange(sEngineSaid, true))
+                  sStatus.warnings.push_back({ "W_ENGINE", "part of the 3D engine did not start: " + rhi::LastError(), 0, sOutIndex, "" });
                if (fs.blackPercent >= 100.0)
                   sStatus.warnings.push_back({ "W_BLACK_FRAME", std::string("the frame at ") + when + " s is entirely black",
                                                0, sOutIndex, "check that something visible reaches the Output at that time" });

@@ -747,6 +747,9 @@ bool Render3DNode::CookEngine(int frameId)
       fr.dofAperture = ortho ? 0.0f : std::max(0.0f, dofAperture);
       fr.fogDensity = std::max(0.0f, fogDensity); fr.fogAnisotropy = std::clamp(fogAnisotropy, -0.95f, 0.95f); fr.fogFalloff = std::clamp(fogFalloff, 0.0f, 1.0f);
       for (int k = 0; k < 3; k++) { fr.fogColor[k] = ColorSpace::SrgbToLinear(std::clamp(fogColor[k], 0.0f, 1.0f)); fr.fogMin[k] = fogMin[k]; fr.fogMax[k] = fogMax[k]; }
+      // As Blender's Volume Absorption: density x (1 - colour), so the colour is what the medium lets through.
+      for (int k = 0; k < 3; k++) fr.fogAbsorb[k] = std::max(0.0f, fogAbsorption) * (1.0f - ColorSpace::SrgbToLinear(std::clamp(fogAbsorptionColor[k], 0.0f, 1.0f)));
+      fr.caustics = caustics;
       fr.bokeh[0] = dofBlades >= 3 ? (float)std::min(dofBlades, 16) : 0.0f;
       fr.bokeh[1] = dofRotation * 3.14159265f / 180.0f;
       fr.bokeh[2] = std::clamp(dofRatio, 0.01f, 2.0f);
@@ -921,7 +924,7 @@ bool Render3DNode::CookEngine(int frameId)
    };
    mix(fr.viewProj, 64); mix(&fr.lensRadius, 8); mix(fr.bokeh, 12); mix(&fr.lensCatEye, 12); mix(&fr.bloom, 12); mix(&fr.exposure, 4); mix(fr.ambientSrgb, 12); mix(fr.clearSrgb, 12); mix(&fr.envIntensity, 4);
    mix(&fr.envRev, 8); mix(&fr.envRotationRad, 4); mix(&fr.envBackground, 1);
-   mix(&fr.fogDensity, 12); mix(fr.fogColor, 36); // density, anisotropy, falloff; colour, box
+   mix(&fr.fogDensity, 12); mix(fr.fogColor, 36); mix(fr.fogAbsorb, 12); mix(&fr.caustics, 1); mix(&aiClean, 1); // density, anisotropy, falloff; colour, box
    for (size_t ii = 0; ii < fr.instances.size(); ii++)
    {
       const engine::Instance& in = fr.instances[ii];
@@ -981,6 +984,16 @@ bool Render3DNode::CookEngine(int frameId)
       std::fprintf(stderr, "ENGINE_PROF scene sources=%.2f meshes=%.2f frame=%.2f total=%.2f\n", ms(tpA, tp0), ms(tp0, tp1),
                    ms(tp1, tpS), ms(tpA, tpS));
    }
+   auto clean = [&] {
+      const auto t0 = std::chrono::steady_clock::now();
+      std::string why;
+      const bool ok = E.raster->PathTraceClean(*E.img, fr, why);
+      static bool sSaid = false;
+      if (!ok && !std::exchange(sSaid, true))
+         std::fprintf(stderr, "Infinite: AI clean skipped, the engine's own cleaner was used: %s\n", why.c_str());
+      if (sProf)
+         std::fprintf(stderr, "ENGINE_PROF aiclean ok=%d ms=%.1f\n", ok ? 1 : 0, std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+   };
    bool traced = false;
    const bool offline = Transport::Instance().IsOfflineMode();
    if (!offline) E.exportWarm = false;
@@ -1034,6 +1047,7 @@ bool Render3DNode::CookEngine(int frameId)
             break;
       }
       E.settled = traced ? target : 0;
+      if (traced && aiClean && !fr.instances.empty()) clean(); // not the first cooks, before the meshes are in
    }
    else if (offline)
    {
@@ -1067,6 +1081,7 @@ bool Render3DNode::CookEngine(int frameId)
          const int step = std::min(4, target - E.settled);
          traced = E.raster->PathTrace(*E.img, fr, step, std::clamp(ptBounces, 1, 16), E.settled == 0, nullptr);
          if (traced) E.settled += step;
+         if (traced && aiClean && E.settled >= target) clean(); // the finished still
       }
    }
    const auto tp2 = std::chrono::steady_clock::now();

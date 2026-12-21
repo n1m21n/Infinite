@@ -1,6 +1,7 @@
 // Metal backend of the engine RHI. See Rhi.h.
 #include "engine/rhi/Rhi.h"
 #include "engine/rhi/RasterRecords.h"
+#include "engine/rhi/Oidn.h"
 #include "nodes/Render3DHair.h"
 #include "nodes/Render3DSheen.h"
 #include "nodes/Render3DThinFilm.h"
@@ -14,6 +15,7 @@
 #include "field/MaterialRegistry.h"
 #include "engine/LightClusters.h"
 
+#include <deque>
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -1558,7 +1560,8 @@ static inline float3 offRay(float3 p, float3 n)
 
 struct PtU { float4x4 invVP; float4 info; float4 em; float4 lens; float4 lr; float4 lu; float4 lf; float4 fog; float4 fogC; float4 fogLo; float4 fogHi; }; // info: x prior samples, y max bounces, z frame, w width; em: x emitter triangles, y chance to sample one
 // lens: thin-lens radius, focus distance, blades (below 3 round), blade turn; lr/lu/lf: camera right (w = bokeh ratio), up, forward
-// fog (row 5.3): x extinction per unit (0 off), y HG g; fogC the scattered share; fogLo/fogHi the medium's box
+// fog (row 5.3): x extinction per unit (0 off), y HG g; fogC the scattered share; fogLo/fogHi the medium's box;
+// absorption per unit r, g, b in fog.w, fogLo.w, fogHi.w
 // One emissive triangle in world space. p0.w: cumulative selection chance (by power); e1.w: selection chance / area.
 struct EmTri { float4 p0; float4 e1; float4 e2; float4 em; };
 // The path tracer's BSDF, ported from Render 3D's GL tracer (evalOpaqueTerms, lobeProbs) so the two agree:
@@ -1780,11 +1783,14 @@ float2 fogSpan(constant PtU& u, float3 o, float3 d, float tmax)
 {
    return boxSpan(u.fogLo.xyz, u.fogHi.xyz, o, d, tmax);
 }
-float fogTr(constant PtU& u, float3 o, float3 d, float tmax)
+// Absorption per channel (water takes red first): it never scatters, so it is a plain weight on every stretch.
+float3 fogAbs(constant PtU& u) { return float3(u.fog.w, u.fogLo.w, u.fogHi.w); }
+float3 fogTr(constant PtU& u, float3 o, float3 d, float tmax)
 {
-   if (u.fog.x <= 0.0) return 1.0;
+   const float3 sig = u.fog.x + fogAbs(u);
+   if (!any(sig > 0.0)) return float3(1.0);
    const float2 s = fogSpan(u, o, d, tmax);
-   return exp(-fogDepth(u.fogLo.xyz, u.fogHi.xyz, u.fog.z, u.fog.x, o, d, s));
+   return exp(-sig * fogDepth(u.fogLo.xyz, u.fogHi.xyz, u.fog.z, 1.0, o, d, s));
 }
 float3 hgSample(float3 w, float g, float u1, float u2)
 {
@@ -1845,7 +1851,7 @@ void causAdd(device atomic_uint* g, uint key, float3 e)
 struct CausU { float4 c; float4 info; };
 fragment float4 caus_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], constant CausU& u [[buffer(0)]],
                         constant RTArgs& rtArgs [[buffer(3)]], constant RInst* inst [[buffer(4)]], constant LightU* LL [[buffer(6)]],
-                        device atomic_uint* grid [[buffer(7)]])
+                        device atomic_uint* grid [[buffer(7)]], constant PtU& pu [[buffer(2)]])
 {
    const uint2 px = uint2(in.pos.xy);
    const uint id = px.x + 256u * px.y;
@@ -1875,6 +1881,7 @@ fragment float4 caus_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]]
       ldsEvent(qs);
       intersection_result<triangle_data, instancing> h = it.intersect(ray(o, d, 0.0, 1e4), rtArgs.tlas, 1);
       if (h.type != intersection_type::triangle) break;
+      T *= fogTr(pu, o, d, h.distance); // the medium dims the photon as it dims the light it stands in for
       constant RInst& I = inst[h.instance_id];
       const device uint* ib = reinterpret_cast<const device uint*>(I.ib);
       const device float* vb = reinterpret_cast<const device float*>(I.vb);
@@ -1913,11 +1920,14 @@ fragment float4 caus_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]]
    }
    return float4(0.0);
 }
-fragment PtOut pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], constant PtU& u [[buffer(0)]],
+// Writes its three pictures as textures, not attachments: a settle pass is cut into many small scissored jobs, and a
+// pass with attachments would load and store the whole picture for each one.
+fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], constant PtU& u [[buffer(0)]],
                       constant RTArgs& rtArgs [[buffer(3)]], constant RInst* inst [[buffer(4)]], const device EmTri* ems [[buffer(5)]],
                       constant LightU* LL [[buffer(6)]], const device uint* caus [[buffer(7)]],
                       texture2d<float> prev [[texture(0)]], texture2d<float> prevAux [[texture(1)]], texture2d<float> prevGd [[texture(2)]],
                       texture2d<float> ecdf [[texture(3)]],
+                      texture2d<float, access::write> oAcc [[texture(4)]], texture2d<float, access::write> oAux [[texture(5)]], texture2d<float, access::write> oGd [[texture(6)]],
                       texture2d<float> eLut [[texture(8)]], texture2d<float> et [[texture(9)]],
                       array<texture2d<float>, 16> maps [[texture(10)]])
 {
@@ -1981,12 +1991,12 @@ fragment PtOut pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], c
       ldsEvent(qs); // every pass through the loop (a bounce, a see-through skip, a fog scatter) reads fresh dimensions
       ray r(o, d, 0.0, 1e4);
       intersection_result<triangle_data, instancing> h = it.intersect(r, rtArgs.tlas);
-      if (u.fog.x > 0.0)
+      if (u.fog.x > 0.0 || any(fogAbs(u) > 0.0))
       {
          // Row 5.3: free flight through the medium (one extinction for all channels, so the weight is the albedo).
          // A scatter takes one light sample with the phase function, then the path goes on along a phase sample.
          const float2 sp = fogSpan(u, o, d, h.type == intersection_type::triangle ? h.distance : 1e4);
-         float s = sp.x - log(max(1.0 - rnd(qs), 1e-12)) / u.fog.x;
+         float s = u.fog.x > 0.0 ? sp.x - log(max(1.0 - rnd(qs), 1e-12)) / u.fog.x : 1e9;
          // Row 4.1: a shaped medium is delta tracked (Woodcock) against the peak: a tentative collision is real with
          // the chance density / peak, else the flight goes on. An even box keeps the plain free flight.
          if (u.fog.z > 0.0)
@@ -1995,6 +2005,8 @@ fragment PtOut pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], c
                if (rnd(qs) < fogShape(u.fogLo.xyz, u.fogHi.xyz, u.fog.z, o + d * s)) break;
                s -= log(max(1.0 - rnd(qs), 1e-12)) / u.fog.x;
             }
+         if (any(fogAbs(u) > 0.0) && sp.y > sp.x)
+            T *= exp(-fogAbs(u) * fogDepth(u.fogLo.xyz, u.fogHi.xyz, u.fog.z, 1.0, o, d, float2(sp.x, min(s, sp.y))));
          if (sp.y > sp.x && s < sp.y)
          {
             const float3 pm = o + d * s;
@@ -2004,9 +2016,10 @@ fragment PtOut pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], c
             ptPickLight(f, LL, ems, nEm, pEm, int(f.fld.y + 0.5), pm, qs, ld, Le, tmax, pL, lterms, 0.0, lix);
             if (any(Le > 0.0))
             {
-               if (pL > -1.5 && occludedAlpha(rtArgs.tlas, inst, maps, pm, ld, tmax, f.shQ.w, seed, lix)) Le *= pL > 0.0 ? 0.0 : 1.0 - f.shP.w;
                const float ph = hgPhase(dot(ld, d), u.fog.y);
-               L += T * ph * Le * lterms.x * fogTr(u, pm, ld, tmax) * (pL > 0.0 ? pL / max(pL * pL + ph * ph, 1e-20) : 1.0);
+               float3 Lf = T * ph * Le * lterms.x * fogTr(u, pm, ld, tmax) * (pL > 0.0 ? pL / max(pL * pL + ph * ph, 1e-20) : 1.0);
+               if (pL > -1.5 && occludedAlpha(rtArgs.tlas, inst, maps, pm, ld, tmax, f.shQ.w, seed, lix)) Lf *= pL > 0.0 ? 0.0 : 1.0 - f.shP.w;
+               L += Lf;
             }
             const float3 nd = hgSample(d, u.fog.y, rnd(qs), rnd(qs));
             lastPdfB = hgPhase(dot(nd, d), u.fog.y); envMis = 0.0; skyK = float3(1.0);
@@ -2025,7 +2038,7 @@ fragment PtOut pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], c
          float wS = 1.0;
          if (envMis > 0.5) { const float pe = envPdf(f, ecdf, d); wS = lastPdfB * lastPdfB / max(lastPdfB * lastPdfB + pe * pe, 1e-20); }
          if (b > 0) L += T * sampleEnv(f, et, d, 0.0) * skyK * wS; // the sky itself; the cosine is in the sampling
-         else if ((int(f.envm.x) & 2) != 0) { L = sampleEnv(f, et, d, 0.0); cov = 1.0; } // the HDRI as the background
+         else if ((int(f.envm.x) & 2) != 0) { L = T * sampleEnv(f, et, d, 0.0); cov = 1.0; } // the HDRI as the background
          break;
       }
       if (b == 0) cov = 1.0;
@@ -2499,7 +2512,7 @@ fragment PtOut pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], c
    out.acc = (add ? prev.read(px) : float4(0.0)) + float4(L, cov);
    out.aux = (add ? prevAux.read(px) : float4(0.0)) + float4(alb0 * cov, cov > 0.0 ? lum * lum : 0.0);
    out.gd = (add ? prevGd.read(px) : float4(0.0)) + float4(n0 * cov, dist0 * cov);
-   return out;
+   oAcc.write(out.acc, px); oAux.write(out.aux, px); oGd.write(out.gd, px);
 }
 struct PtResU { float4 p; float4 clear; }; // p: sample count, tonemap, exposure
 fragment float4 ptres_fs(SkyOut in [[stage_in]], constant PtResU& u [[buffer(0)]], texture2d<float> acc [[texture(0)]],
@@ -2509,7 +2522,8 @@ fragment float4 ptres_fs(SkyOut in [[stage_in]], constant PtResU& u [[buffer(0)]
    const float4 a = acc.read(px);
    const float cov = a.a / u.p.x;
    float3 col = a.rgb / max(a.a, 1e-4); // mean radiance of the samples that hit
-   if (u.p.w > 0.5 && gd.read(px).w > 0.0) // denoised lighting times the first-hit albedo (dn_prep_k's split)
+   if (u.p.w > 1.5) { if (a.a > 0.0) col = max(dn.read(px).rgb, float3(0.0)); } // PathTraceClean: the finished colour
+   else if (u.p.w > 0.5 && gd.read(px).w > 0.0) // denoised lighting times the first-hit albedo (dn_prep_k's split)
       col = dn.read(px).rgb * max(aux.read(px).rgb / max(a.a, 1.0), float3(0.001));
    col *= u.p.z;
    // Blend hits with the background in linear light, as a camera does (a 60x highlight on a third of the lens
@@ -4309,20 +4323,66 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             }
             glass = true;
          }
-         const bool caus = glass && f.fld[1] > 0.5f && CausPipeline();
+         const bool caus = glass && fr.caustics && f.fld[1] > 0.5f && CausPipeline();
          float cU[8] = {};
          if (caus)
          {
             float rad = 0.0f;
             for (int a = 0; a < 3; a++) { cU[a] = 0.5f * (cLo[a] + cHi[a]); rad += (cHi[a] - cLo[a]) * (cHi[a] - cLo[a]); }
             cU[3] = 0.5f * std::sqrt(rad) * 1.02f;
-            cU[4] = cU[3] / 48.0f; cU[5] = (float)(kCausSide * kCausSide); cU[7] = f.fld[1];
+            cU[4] = cU[3] / 48.0f;
+            // Glass bigger than its distance from the eye (a sea overhead) would get metre-wide cells whose 4h bins
+            // reach through a roof to the floor below: there the view sets the size, 2 % of the way to the glass.
+            float gap = 0.0f;
+            for (int a = 0; a < 3; a++) { const float g = std::max({ cLo[a] - fr.eye[a], fr.eye[a] - cHi[a], 0.0f }); gap += g * g; }
+            if (gap > 0.0f) cU[4] = std::max(std::min(cU[4], 0.02f * std::sqrt(gap)), cU[3] / 2048.0f);
+            cU[5] = (float)(kCausSide * kCausSide); cU[7] = f.fld[1];
          }
-         for (int s = 0; s < std::max(1, spp); s++)
+         // The GPU finishes one job before it draws the desktop, so a settle pass goes out in small ones: scissored
+         // tiles sized from the last one's time to stay near kJobMs. Same rays, same picture. A job takes as long as its
+         // slowest path however few pixels it has, so jobs never go below kJobMinPx, and two queues take turns: the next
+         // job starts while the last one's slow tiles finish (one queue runs its passes one after another).
+         // INFINITE_ENGINE_JOBMS sets the target; 0 sends each pass whole.
+         static const double kJobMs = [] { const char* e = getenv("INFINITE_ENGINE_JOBMS"); return e ? std::atof(e) : 25.0; }();
+         static const double kJobMinPx = 8192.0;
+         if (!mPtQueue) mPtQueue = [mDev newCommandQueue];
+         double gpuSum = 0.0, longest = 0.0, lastEnd = 0.0; int jobs = 0; bool ok = true;
+         std::deque<std::pair<id<MTLCommandBuffer>, double>> flight; // and the pixels each one traces (0: no tile)
+         auto finish = [&](size_t left) { // waits for the oldest jobs until only `left` are in flight
+            while (flight.size() > left)
+            {
+               id<MTLCommandBuffer> b = flight.front().first; const double px = flight.front().second;
+               flight.pop_front();
+               WaitChecked(b, "PathTrace");
+               ok = ok && b.status == MTLCommandBufferStatusCompleted;
+               const double ms = std::max(0.0, b.GPUEndTime - std::max(b.GPUStartTime, lastEnd)) * 1000.0;
+               lastEnd = std::max(lastEnd, b.GPUEndTime);
+               gpuSum += ms; longest = std::max(longest, ms); jobs++;
+               if (px > 0.0 && kJobMs > 0.0) // half the old guess, half what this job's own pace suggests
+                  mPtJobPx = std::clamp(0.5 * mPtJobPx + 0.5 * px * std::clamp(kJobMs / std::max(ms, 0.2), 0.4, 4.0), kJobMinPx, 1e9);
+            }
+         };
+         auto send = [&](id<MTLCommandBuffer> b, double px) { [b commit]; flight.push_back({ b, px }); finish(1); };
+         auto run = [&](id<MTLCommandBuffer> b) { [b commit]; flight.push_back({ b, 0.0 }); finish(0); };
+         run(cb); // maps and the scene tree
+         const int W = img.Width(), H = img.Height(), kTile = 32;
+         for (int s = 0; s < std::max(1, spp) && ok; s++)
          {
             const int cur = 1 - mPtCur;
+            struct { float invVP[16]; float info[4]; float em[4]; float lens[4], lr[4], lu[4], lf[4], fog[4], fogC[4], fogLo[4], fogHi[4]; } pu;
+            pu.fog[0] = fr.fogDensity; pu.fog[1] = fr.fogAnisotropy; pu.fog[2] = fr.fogFalloff;
+            for (int k = 0; k < 3; k++) { pu.fogC[k] = fr.fogColor[k]; pu.fogLo[k] = fr.fogMin[k]; pu.fogHi[k] = fr.fogMax[k]; }
+            pu.fog[3] = fr.fogAbsorb[0]; pu.fogLo[3] = fr.fogAbsorb[1]; pu.fogHi[3] = fr.fogAbsorb[2];
+            pu.lens[0] = fr.lensRadius; pu.lens[1] = fr.focusDist; pu.lens[2] = fr.bokeh[0]; pu.lens[3] = fr.bokeh[1];
+            for (int k = 0; k < 3; k++) { pu.lr[k] = fr.camRight[k]; pu.lu[k] = fr.camUp[k]; pu.lf[k] = fr.camFwd[k]; }
+            pu.lr[3] = fr.bokeh[2]; pu.lu[3] = fr.lensCatEye; pu.lf[3] = fr.lensDistortion; pu.fogC[3] = fr.lensCA;
+            std::memcpy(pu.invVP, inv, 64);
+            pu.info[0] = (float)mPtN; pu.info[1] = (float)std::max(1, bounces); pu.info[2] = (float)(mPtFrame++); pu.info[3] = (float)img.Width();
+            const bool envLight = mEnvCdf && mEnvBound == mEnvTex; // the HDRI can be sampled as a light
+            pu.em[0] = (float)ems.size(); pu.em[1] = pEm; pu.em[2] = envLight ? 1.0f : 0.0f; pu.em[3] = caus ? cU[4] : 0.0f;
             if (caus)
             {
+               cb = [mQueue commandBuffer];
                id<MTLBlitCommandEncoder> bl = [cb blitCommandEncoder];
                [bl fillBuffer:mCausBuf range:NSMakeRange(0, mCausBuf.length) value:0];
                [bl endEncoding];
@@ -4335,6 +4395,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                cU[6] = (float)mPtN;
                [ce setFragmentBytes:cU length:sizeof(cU) atIndex:0];
                [ce setFragmentBytes:&f length:sizeof(f) atIndex:1];
+               [ce setFragmentBytes:&pu length:sizeof(pu) atIndex:2];
                [ce setFragmentBuffer:mArgBuf offset:0 atIndex:3];
                [ce setFragmentBuffer:infoBuf offset:0 atIndex:4];
                [ce setFragmentBuffer:mLightBuf offset:0 atIndex:6];
@@ -4346,69 +4407,56 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                UseClusters(ce);
                [ce drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
                [ce endEncoding];
+               run(cb);
             }
-            MTLRenderPassDescriptor* rp = [MTLRenderPassDescriptor renderPassDescriptor];
             id<MTLTexture> outs[3] = { mPtAcc[cur], mPtAux[cur], mPtGd[cur] };
-            for (int k = 0; k < 3; k++)
+            for (int y = 0, x = 0; y < H && ok;)
             {
-               rp.colorAttachments[k].texture = outs[k];
-               rp.colorAttachments[k].loadAction = MTLLoadActionDontCare;
-               rp.colorAttachments[k].storeAction = MTLStoreActionStore;
+               // Whole-width bands once a job holds a row of tiles, else part of one row.
+               const int band = kJobMs > 0.0 ? (int)(mPtJobPx / (double)(W * kTile)) : H / kTile + 1;
+               const int tw = x == 0 && band >= 1 ? W : std::min(W - x, std::max(1, (int)(mPtJobPx / (kTile * kTile))) * kTile);
+               const int th = std::min(H - y, x == 0 && band >= 1 ? band * kTile : kTile);
+               MTLRenderPassDescriptor* rp = [MTLRenderPassDescriptor renderPassDescriptor];
+               rp.renderTargetWidth = W; rp.renderTargetHeight = H; rp.defaultRasterSampleCount = 1;
+               rp.tileWidth = rp.tileHeight = 16; // one core traces one tile: at 32 the last ones take 14 ms with the rest idle
+               cb = [((mPtFlip++ & 1) ? mPtQueue : mQueue) commandBuffer];
+               id<MTLRenderCommandEncoder> e = [cb renderCommandEncoderWithDescriptor:rp];
+               [e setRenderPipelineState:mPtPso];
+               [e setFragmentBytes:&pu length:sizeof(pu) atIndex:0];
+               [e setFragmentBytes:&f length:sizeof(f) atIndex:1];
+               [e setFragmentBuffer:mArgBuf offset:0 atIndex:3];
+               [e setFragmentBuffer:infoBuf offset:0 atIndex:4];
+               [e setFragmentBuffer:mEmBuf offset:0 atIndex:5];
+               [e setFragmentBuffer:mLightBuf offset:0 atIndex:6];
+               [e setFragmentBuffer:caus ? mCausBuf : mEmBuf offset:0 atIndex:7];
+               [e setFragmentTexture:ELut() atIndex:8];
+               [e setFragmentTexture:mEnvBound atIndex:9];
+               [e setFragmentTexture:mPtAcc[mPtCur] atIndex:0];
+               [e setFragmentTexture:mPtAux[mPtCur] atIndex:1];
+               [e setFragmentTexture:mPtGd[mPtCur] atIndex:2];
+               for (int k = 0; k < 3; k++) [e setFragmentTexture:outs[k] atIndex:4 + k];
+               [e setFragmentTexture:envLight ? mEnvCdf : mEnvBound atIndex:3];
+               BindMaps(e);
+               [e useResource:mTlas usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
+               for (const Gpu& g : mMeshes) { [e useResource:g.RV() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; [e useResource:g.RI() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RU()) [e useResource:g.RU() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RW()) [e useResource:g.RW() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; }
+               for (id<MTLAccelerationStructure> b in mBlas) [e useResource:b usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
+               UseClusters(e);
+               [e setScissorRect:MTLScissorRect{ (NSUInteger)x, (NSUInteger)y, (NSUInteger)tw, (NSUInteger)th }];
+               [e drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
+               [e endEncoding];
+               send(cb, (double)tw * th);
+               x += tw;
+               if (x >= W) { x = 0; y += th; }
             }
-            id<MTLRenderCommandEncoder> e = [cb renderCommandEncoderWithDescriptor:rp];
-            [e setRenderPipelineState:mPtPso];
-            struct { float invVP[16]; float info[4]; float em[4]; float lens[4], lr[4], lu[4], lf[4], fog[4], fogC[4], fogLo[4], fogHi[4]; } pu;
-            pu.fog[0] = fr.fogDensity; pu.fog[1] = fr.fogAnisotropy; pu.fog[2] = fr.fogFalloff; pu.fog[3] = 0.0f;
-            for (int k = 0; k < 3; k++) { pu.fogC[k] = fr.fogColor[k]; pu.fogLo[k] = fr.fogMin[k]; pu.fogHi[k] = fr.fogMax[k]; }
-            pu.fogLo[3] = pu.fogHi[3] = 0.0f;
-            pu.lens[0] = fr.lensRadius; pu.lens[1] = fr.focusDist; pu.lens[2] = fr.bokeh[0]; pu.lens[3] = fr.bokeh[1];
-            for (int k = 0; k < 3; k++) { pu.lr[k] = fr.camRight[k]; pu.lu[k] = fr.camUp[k]; pu.lf[k] = fr.camFwd[k]; }
-            pu.lr[3] = fr.bokeh[2]; pu.lu[3] = fr.lensCatEye; pu.lf[3] = fr.lensDistortion; pu.fogC[3] = fr.lensCA;
-            std::memcpy(pu.invVP, inv, 64);
-            pu.info[0] = (float)mPtN; pu.info[1] = (float)std::max(1, bounces); pu.info[2] = (float)(mPtFrame++); pu.info[3] = (float)img.Width();
-            const bool envLight = mEnvCdf && mEnvBound == mEnvTex; // the HDRI can be sampled as a light
-            pu.em[0] = (float)ems.size(); pu.em[1] = pEm; pu.em[2] = envLight ? 1.0f : 0.0f; pu.em[3] = caus ? cU[4] : 0.0f;
-            [e setFragmentBytes:&pu length:sizeof(pu) atIndex:0];
-            [e setFragmentBytes:&f length:sizeof(f) atIndex:1];
-            [e setFragmentBuffer:mArgBuf offset:0 atIndex:3];
-            [e setFragmentBuffer:infoBuf offset:0 atIndex:4];
-            [e setFragmentBuffer:mEmBuf offset:0 atIndex:5];
-            [e setFragmentBuffer:mLightBuf offset:0 atIndex:6];
-            [e setFragmentBuffer:caus ? mCausBuf : mEmBuf offset:0 atIndex:7];
-            [e setFragmentTexture:ELut() atIndex:8];
-            [e setFragmentTexture:mEnvBound atIndex:9];
-            [e setFragmentTexture:mPtAcc[mPtCur] atIndex:0];
-            [e setFragmentTexture:mPtAux[mPtCur] atIndex:1];
-            [e setFragmentTexture:mPtGd[mPtCur] atIndex:2];
-            [e setFragmentTexture:envLight ? mEnvCdf : mEnvBound atIndex:3];
-            BindMaps(e);
-            [e useResource:mTlas usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
-            for (const Gpu& g : mMeshes) { [e useResource:g.RV() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; [e useResource:g.RI() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RU()) [e useResource:g.RU() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RW()) [e useResource:g.RW() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; }
-            for (id<MTLAccelerationStructure> b in mBlas) [e useResource:b usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
-            UseClusters(e);
-            [e drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
-            [e endEncoding];
+            finish(0); // the next pass reads this one
             mPtCur = cur; mPtN++;
          }
+         cb = [mQueue commandBuffer];
          id<MTLTexture> dn = mDenoise ? Denoise(cb, img.Width(), img.Height()) : nil;
-         MTLRenderPassDescriptor* rp = [MTLRenderPassDescriptor renderPassDescriptor];
-         rp.colorAttachments[0].texture = img.Tex();
-         rp.colorAttachments[0].loadAction = MTLLoadActionDontCare;
-         rp.colorAttachments[0].storeAction = MTLStoreActionStore;
-         id<MTLRenderCommandEncoder> e = [cb renderCommandEncoderWithDescriptor:rp];
-         float ru[8] = { (float)mPtN, (float)fr.tonemap, fr.exposure, dn ? 1.0f : 0.0f, fr.clearSrgb[0], fr.clearSrgb[1], fr.clearSrgb[2], 0 };
-         [e setRenderPipelineState:mPtResPso];
-         [e setFragmentBytes:ru length:sizeof(ru) atIndex:0];
-         [e setFragmentTexture:mPtAcc[mPtCur] atIndex:0];
-         [e setFragmentTexture:mPtAux[mPtCur] atIndex:1];
-         [e setFragmentTexture:dn ? dn : mPtAcc[mPtCur] atIndex:2];
-         [e setFragmentTexture:dn ? mDnG : mPtGd[mPtCur] atIndex:3];
-         [e drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
-         [e endEncoding];
-         Bloom(cb, img, fr, img.Tex().pixelFormat);
-         [cb commit];
-         WaitChecked(cb, __func__);
-         if (gpuMs) *gpuMs = (cb.GPUEndTime - cb.GPUStartTime) * 1000.0;
+         PtResolve(cb, img, fr, dn, dn ? 1.0f : 0.0f);
+         run(cb);
+         if (gpuMs) *gpuMs = gpuSum;
+         if (sProf) std::fprintf(stderr, "ENGINE_PROF jobs=%d longest_ms=%.1f\n", jobs, longest);
          mPtNoise = -1.0f;
          if (dn && mDnHist && cb.status == MTLCommandBufferStatusCompleted)
          {
@@ -4421,11 +4469,98 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                if (run * 100 >= total * 95) { mPtNoise = (float)(i + 1) / 400.0f; break; }
             }
          }
-         return cb.status == MTLCommandBufferStatusCompleted;
+         return ok;
       }
       float PathTraceNoise() const override { return mPtNoise; }
+      // The recipe measured best on the reference scenes: normals and colours cleaned first, then the light with them
+      // as exact guides. In place, in tiles (500 MB): full HD in one piece takes 4.5 GB.
+      bool PathTraceClean(SharedImage& target, const engine::Frame& fr, std::string& why) override
+      {
+         @autoreleasepool
+         {
+            NSString* dir = [[NSBundle mainBundle] privateFrameworksPath];
+            const Oidn* o = Oidn::Get(dir ? std::string(dir.UTF8String) + "/libOpenImageDenoise.dylib" : std::string());
+            if (!o) { why = "Open Image Denoise is not installed (or older than 2.0)"; return false; }
+            MetalImage& img = static_cast<MetalImage&>(target);
+            const NSUInteger w = (NSUInteger)img.Width(), h = (NSUInteger)img.Height(), row = w * 16;
+            if (!mPtAcc[mPtCur] || mPtN < 1 || mPtAcc[mPtCur].width != w || mPtAcc[mPtCur].height != h) { why = "no traced picture"; return false; }
+            id<MTLTexture> src[3] = { mPtAcc[mPtCur], mPtAux[mPtCur], mPtGd[mPtCur] };
+            id<MTLBuffer> buf[3];
+            id<MTLCommandBuffer> cb = [mQueue commandBuffer];
+            id<MTLBlitCommandEncoder> bl = [cb blitCommandEncoder];
+            for (int k = 0; k < 3; k++)
+            {
+               buf[k] = [mDev newBufferWithLength:row * h options:MTLResourceStorageModeShared];
+               if (!buf[k]) { [bl endEncoding]; why = "out of memory"; return false; }
+               [bl copyFromTexture:src[k] sourceSlice:0 sourceLevel:0 sourceOrigin:MTLOriginMake(0, 0, 0) sourceSize:MTLSizeMake(w, h, 1)
+                          toBuffer:buf[k] destinationOffset:0 destinationBytesPerRow:row destinationBytesPerImage:row * h];
+            }
+            [bl endEncoding];
+            [cb commit];
+            WaitChecked(cb, "PathTraceClean");
+            float* c = (float*)buf[0].contents; float* a = (float*)buf[1].contents; float* n = (float*)buf[2].contents;
+            for (size_t i = 0; i < w * h * 4; i += 4)
+            {
+               const float k = c[i + 3] > 0.0f ? 1.0f / c[i + 3] : 0.0f; // means over the samples that hit
+               for (int j = 0; j < 3; j++) { c[i + j] *= k; a[i + j] = std::clamp(a[i + j] * k, 0.0f, 1.0f); n[i + j] *= k; }
+            }
+            Oidn::H d = o->NewDevice(5); // Metal
+            if (!d) { why = "no Metal cleaner on this Mac"; return false; }
+            o->CommitDevice(d);
+            Oidn::H b[3] = {};
+            for (int k = 0; k < 3; k++) b[k] = o->NewSharedMetalBuffer(d, (__bridge void*)buf[k]);
+            auto filter = [&](int pic, const char* name, bool guided) {
+               Oidn::H f = o->NewFilter(d, "RT");
+               auto image = [&](const char* as, int k) { o->SetFilterImage(f, as, b[k], 3 /* FLOAT3 */, w, h, 0, 16, row); };
+               image(name, pic); image("output", pic);
+               if (guided) { image("albedo", 1); image("normal", 2); o->SetFilterBool(f, "hdr", true); o->SetFilterBool(f, "cleanAux", true); }
+               o->SetFilterInt(f, "maxMemoryMB", 500);
+               o->CommitFilter(f); o->ExecuteFilter(f); o->ReleaseFilter(f);
+            };
+            if (b[0] && b[1] && b[2]) { filter(1, "albedo", false); filter(2, "normal", false); filter(0, "color", true); }
+            const char* msg = nullptr;
+            const int err = o->GetDeviceError(d, &msg);
+            const bool ok = !err && b[0] && b[1] && b[2];
+            if (!ok) why = msg ? msg : "the cleaner could not start";
+            for (Oidn::H q : b) if (q) o->ReleaseBuffer(q);
+            o->ReleaseDevice(d);
+            if (!ok) return false;
+            MTLTextureDescriptor* td = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA32Float width:w height:h mipmapped:NO];
+            td.usage = MTLTextureUsageShaderRead; td.storageMode = MTLStorageModePrivate;
+            id<MTLTexture> out = [mDev newTextureWithDescriptor:td];
+            if (!out) { why = "out of memory"; return false; }
+            cb = [mQueue commandBuffer];
+            bl = [cb blitCommandEncoder];
+            [bl copyFromBuffer:buf[0] sourceOffset:0 sourceBytesPerRow:row sourceBytesPerImage:row * h sourceSize:MTLSizeMake(w, h, 1)
+                     toTexture:out destinationSlice:0 destinationLevel:0 destinationOrigin:MTLOriginMake(0, 0, 0)];
+            [bl endEncoding];
+            PtResolve(cb, img, fr, out, 2.0f);
+            [cb commit];
+            WaitChecked(cb, "PathTraceClean");
+            return cb.status == MTLCommandBufferStatusCompleted;
+         }
+      }
 
    private:
+      // Accumulated samples to the picture. dnMode 0: as traced; 1: dn is the a-trous light (times albedo); 2: dn is the colour.
+      void PtResolve(id<MTLCommandBuffer> cb, MetalImage& img, const engine::Frame& fr, id<MTLTexture> dn, float dnMode)
+      {
+         MTLRenderPassDescriptor* rp = [MTLRenderPassDescriptor renderPassDescriptor];
+         rp.colorAttachments[0].texture = img.Tex();
+         rp.colorAttachments[0].loadAction = MTLLoadActionDontCare;
+         rp.colorAttachments[0].storeAction = MTLStoreActionStore;
+         id<MTLRenderCommandEncoder> e = [cb renderCommandEncoderWithDescriptor:rp];
+         float ru[8] = { (float)mPtN, (float)fr.tonemap, fr.exposure, dnMode, fr.clearSrgb[0], fr.clearSrgb[1], fr.clearSrgb[2], 0 };
+         [e setRenderPipelineState:mPtResPso];
+         [e setFragmentBytes:ru length:sizeof(ru) atIndex:0];
+         [e setFragmentTexture:mPtAcc[mPtCur] atIndex:0];
+         [e setFragmentTexture:mPtAux[mPtCur] atIndex:1];
+         [e setFragmentTexture:dn ? dn : mPtAcc[mPtCur] atIndex:2];
+         [e setFragmentTexture:dnMode == 1.0f ? mDnG : mPtGd[mPtCur] atIndex:3];
+         [e drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
+         [e endEncoding];
+         Bloom(cb, img, fr, img.Tex().pixelFormat);
+      }
       void CullBatches(id<MTLCommandBuffer> cb, const engine::Frame& fr, int widthPx)
       {
          if (fr.batches.empty() || !mCullPso)
@@ -4502,9 +4637,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          MTLRenderPipelineDescriptor* a = [MTLRenderPipelineDescriptor new];
          a.vertexFunction = [mLib newFunctionWithName:@"sky_vs"];
          a.fragmentFunction = [mLib newFunctionWithName:@"pt_fs"];
-         a.colorAttachments[0].pixelFormat = MTLPixelFormatRGBA32Float;
-         a.colorAttachments[1].pixelFormat = MTLPixelFormatRGBA32Float;
-         a.colorAttachments[2].pixelFormat = MTLPixelFormatRGBA32Float;
+         a.rasterSampleCount = 1; // no attachments: pt_fs writes textures
          mPtPso = [mDev newRenderPipelineStateWithDescriptor:a error:&err];
          if (!mPtPso) EngineFail(@"pt pipeline", err);
          MTLRenderPipelineDescriptor* b = [MTLRenderPipelineDescriptor new];
@@ -4524,8 +4657,9 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          if (mPtAcc[0] && (int)mPtAcc[0].width == w && (int)mPtAcc[0].height == h)
             return true;
          MTLTextureDescriptor* d = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA32Float width:w height:h mipmapped:NO];
-         d.usage = MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead;
+         d.usage = MTLTextureUsageShaderWrite | MTLTextureUsageShaderRead;
          d.storageMode = MTLStorageModePrivate;
+         d.hazardTrackingMode = MTLHazardTrackingModeUntracked; // tiles never overlap, so jobs may; PathTrace waits per pass
          for (int k = 0; k < 2; k++)
          {
             mPtAcc[k] = [mDev newTextureWithDescriptor:d]; mPtAux[k] = [mDev newTextureWithDescriptor:d]; mPtGd[k] = [mDev newTextureWithDescriptor:d];
@@ -4582,6 +4716,9 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       const bool mDenoise = [] { const char* e = getenv("INFINITE_ENGINE_DENOISE"); return !e || atoi(e) > 0; }();
       const int mDnSteps = [] { const char* e = getenv("INFINITE_ENGINE_DNSTEPS"); return e ? atoi(e) : 5; }();
       const float mDnSigL = [] { const char* e = getenv("INFINITE_ENGINE_DNSIGL"); return e ? (float)atof(e) : 4.0f; }();
+      double mPtJobPx = 64 * 64; // pixels in the next settle job
+      id<MTLCommandQueue> mPtQueue = nil; // the second queue for settle jobs
+      unsigned mPtFlip = 0;
       int mPtCur = 0, mPtN = 0, mPtFrame = 0; MTLPixelFormat mPtFmt = MTLPixelFormatInvalid;
    private:
 

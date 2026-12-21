@@ -138,6 +138,8 @@ own render length, else 10 s. The patch needs no Output: an Audio Out is enough.
 | `W_BLACK_FRAME` | 0 | a frame is 100 % black: nothing reached the Output at that time |
 | `W_NONFINITE` | 0 | NaN or infinite samples in the mix (`non_finite_frames`); the other numbers treat them as silence |
 | `W_CLIPPING` | 0 | samples at or over full scale; a file written from this distorts |
+| `W_MATERIAL_PROGRAM` | 0 | a Field Pixel surface did not compile; its material drew its plain settings |
+| `W_ENGINE` | 0 | part of the 3D engine did not start; the message names it |
 | `W_SILENT` | 0 | nothing above -70 LUFS in the whole range |
 | `E_NO_AUDIO` | 3 | no Audio Out and no Output with audio wired in (`--timeline`: no clip on an audio lane) |
 
