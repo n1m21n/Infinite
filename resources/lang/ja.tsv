@@ -4633,3 +4633,10 @@ Replace the existing file?	既存のファイルを置き換えますか？
 That folder doesn't exist.	そのフォルダーは存在しません。
 This folder can't be opened.	このフォルダーを開けません。
 Pick a colour from the screen. Esc cancels	画面から色を取得します。Esc でキャンセル
+Field Coder (Offline)	Field Coder(オフライン)
+Install Field Coder (Offline)	Field Coder(オフライン)をインストール
+Or run locally, free and offline (no account needed):	またはローカルで無料・オフラインで実行(アカウント不要):
+Starting local model / reading prompt…	ローカルモデルを起動中 / プロンプトを読み込み中…
+Thinking…	考え中…
+Use Field Coder (Offline)	Field Coder(オフライン)を使う
+step	ステップ
