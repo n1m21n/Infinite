@@ -1165,6 +1165,36 @@
       "slug": "night-rain-ripples",
       "title": "Night Rain Ripples",
       "description": "Bright lime, pink, and sky-blue rain circles blooming across quiet dark water to the beat, inspired by Creative Studio loop references and the neon-hit palette."
+    },
+    {
+      "slug": "ember-rose-lantern",
+      "title": "Ember Rose Lantern",
+      "description": "Glowing layered pink and gold petals unfolding over deep night ink with soft teal rings and drifting sparks, inspired by Creative Studio loop references and the khatam-night-ink palette."
+    },
+    {
+      "slug": "quiet-room-sunbeam",
+      "title": "Quiet Room Sunbeam",
+      "description": "Soft slanted window light drifting across warm cream paper grain, deep indigo shadows, and floating terracotta dust specks, inspired by Creative Studio mood boards and the room-riso palette."
+    },
+    {
+      "slug": "floating-jelly-bells",
+      "title": "Floating Jelly Bells",
+      "description": "Three glowing rose and indigo bell shapes rising gently through deep night water with gold rims and swaying ribbons, inspired by Creative Studio loop references and the yahi-rose-indigo palette."
+    },
+    {
+      "slug": "drifting-mist-hills",
+      "title": "Drifting Mist Hills",
+      "description": "Soft layered hills drifting beneath a glowing moon with calm mist bands and faded evening clouds, inspired by Creative Studio loop references and the faded-surreal palette."
+    },
+    {
+      "slug": "neon-beat-waves",
+      "title": "Neon Beat Waves",
+      "description": "Bold purple, red, sky-blue, and sand beat rings radiating outward from a swaying pendulum dot on dark navy, inspired by Creative Studio loop references and the crosswalk palette."
+    },
+    {
+      "slug": "firefly-reed-dusk",
+      "title": "Firefly Reed Dusk",
+      "description": "Warm glowing fireflies rising above swaying dark reeds and calm plum water reflecting a rose-and-lavender evening sky, inspired by Creative Studio loop references and the teri-dusk palette."
     }
   ]
 }

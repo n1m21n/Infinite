@@ -21445,7 +21445,133 @@
       "file": "assets/library/pixel/night-rain-ripples.field",
       "preview": "assets/library/previews/night-rain-ripples.jpg",
       "bytes": 1426
+    },
+    {
+      "id": "ember-rose-lantern",
+      "name": "Ember Rose Lantern",
+      "kind": "Generator",
+      "tags": [
+        "rose",
+        "lantern",
+        "glow",
+        "warm",
+        "night",
+        "audio-reactive"
+      ],
+      "description": "Glowing layered pink and gold petals unfolding over deep night ink with soft teal rings and drifting sparks, inspired by Creative Studio loop references and the khatam-night-ink palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/ember-rose-lantern.field",
+      "preview": "assets/library/previews/ember-rose-lantern.jpg",
+      "bytes": 1513
+    },
+    {
+      "id": "quiet-room-sunbeam",
+      "name": "Quiet Room Sunbeam",
+      "kind": "Generator",
+      "tags": [
+        "sunbeam",
+        "paper",
+        "calm",
+        "warm",
+        "print",
+        "ambient"
+      ],
+      "description": "Soft slanted window light drifting across warm cream paper grain, deep indigo shadows, and floating terracotta dust specks, inspired by Creative Studio mood boards and the room-riso palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/quiet-room-sunbeam.field",
+      "preview": "assets/library/previews/quiet-room-sunbeam.jpg",
+      "bytes": 1619
+    },
+    {
+      "id": "floating-jelly-bells",
+      "name": "Floating Jelly Bells",
+      "kind": "Generator",
+      "tags": [
+        "jellyfish",
+        "rose",
+        "indigo",
+        "calm",
+        "water",
+        "audio-reactive"
+      ],
+      "description": "Three glowing rose and indigo bell shapes rising gently through deep night water with gold rims and swaying ribbons, inspired by Creative Studio loop references and the yahi-rose-indigo palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/floating-jelly-bells.field",
+      "preview": "assets/library/previews/floating-jelly-bells.jpg",
+      "bytes": 1688
+    },
+    {
+      "id": "drifting-mist-hills",
+      "name": "Drifting Mist Hills",
+      "kind": "Generator",
+      "tags": [
+        "hills",
+        "mist",
+        "moon",
+        "calm",
+        "dream",
+        "ambient"
+      ],
+      "description": "Soft layered hills drifting beneath a glowing moon with calm mist bands and faded evening clouds, inspired by Creative Studio loop references and the faded-surreal palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/drifting-mist-hills.field",
+      "preview": "assets/library/previews/drifting-mist-hills.jpg",
+      "bytes": 1720
+    },
+    {
+      "id": "neon-beat-waves",
+      "name": "Neon Beat Waves",
+      "kind": "Generator",
+      "tags": [
+        "beat",
+        "waves",
+        "rings",
+        "bright",
+        "music",
+        "audio-reactive"
+      ],
+      "description": "Bold purple, red, sky-blue, and sand beat rings radiating outward from a swaying pendulum dot on dark navy, inspired by Creative Studio loop references and the crosswalk palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/neon-beat-waves.field",
+      "preview": "assets/library/previews/neon-beat-waves.jpg",
+      "bytes": 1631
+    },
+    {
+      "id": "firefly-reed-dusk",
+      "name": "Firefly Reed Dusk",
+      "kind": "Generator",
+      "tags": [
+        "fireflies",
+        "dusk",
+        "reeds",
+        "water",
+        "calm",
+        "night"
+      ],
+      "description": "Warm glowing fireflies rising above swaying dark reeds and calm plum water reflecting a rose-and-lavender evening sky, inspired by Creative Studio loop references and the teri-dusk palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/firefly-reed-dusk.field",
+      "preview": "assets/library/previews/firefly-reed-dusk.jpg",
+      "bytes": 1663
     }
   ],
-  "count": 1020
+  "count": 1026
 }

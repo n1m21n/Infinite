@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Drifting Mist Hills",
+    "author": "Infinite",
+    "description": "Soft layered hills drifting beneath a glowing moon with calm mist bands and faded evening clouds, inspired by Creative Studio loop references and the faded-surreal palette.",
+    "domain": "pixel",
+    "palette": "faded-surreal",
+    "reference_loop": "taste-slow-night-train-through-a-misty-v"
+  },
+  "device": {
+    "code": "# Drifting Mist Hills (Field Pixel)\n# Palette: Creative Studio \"faded-surreal\"\nparam float speed = 0.35 [0.05, 1.5];\nparam float mist = 0.22 [0.0, 0.6];\nparam float moon = 0.11 [0.05, 0.2];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\ncMist = vec3(0.871, 0.886, 0.851);\ncClay = vec3(0.686, 0.373, 0.322);\ncSand = vec3(0.769, 0.682, 0.518);\ncViolet = vec3(0.278, 0.243, 0.765);\ncInk = vec3(0.114, 0.102, 0.137);\n\ncol = mix(cSand * 0.85 + cMist * 0.15, cMist, clamp(uv.y * 1.15 - 0.1, 0.0, 1.0));\nmd = length(p - vec2(0.26, 0.22));\ncol = clamp(col + cMist * exp(-max(md - moon + 0.01, 0.0) * 7.5) * 0.35, 0.0, 1.0);\ncol = mix(col, cMist, smoothstep(moon + 0.005, moon - 0.005, md) * 0.96);\n\nr1 = 0.06 + 0.09 * sin(p.x * 2.2 + t * speed * 0.18);\nr2 = -0.05 + 0.075 * sin(p.x * 2.9 + t * speed * 0.32);\nr3 = -0.17 + 0.065 * sin(p.x * 3.6 + t * speed * 0.52);\ncol = mix(col, cMist, exp(-abs(p.y - r1) * 18.0) * mist);\ncol = mix(col, mix(cViolet, cMist, 0.28), smoothstep(r1 + 0.008, r1 - 0.008, p.y));\ncol = mix(col, mix(cClay, cSand, 0.22), smoothstep(r2 + 0.008, r2 - 0.008, p.y));\ncol = mix(col, cInk, smoothstep(r3 + 0.008, r3 - 0.008, p.y));\n",
+    "params": {
+      "speed": 0.35,
+      "mist": 0.22,
+      "moon": 0.11
+    }
+  }
+}

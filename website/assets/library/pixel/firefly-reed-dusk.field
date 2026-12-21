@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Firefly Reed Dusk",
+    "author": "Infinite",
+    "description": "Warm glowing fireflies rising above swaying dark reeds and calm plum water reflecting a rose-and-lavender evening sky, inspired by Creative Studio loop references and the teri-dusk palette.",
+    "domain": "pixel",
+    "palette": "teri-dusk",
+    "reference_loop": "taste-fireflies-over-reeds-and-dusk-wate"
+  },
+  "device": {
+    "code": "# Firefly Reed Dusk (Field Pixel)\n# Palette: Creative Studio \"teri-dusk\"\nparam float sway = 0.03 [0.0, 0.1];\nparam float shimmer = 0.22 [0.0, 0.6];\nparam float glow = 1.0 [0.4, 1.8];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\ncream = vec3(0.929, 0.910, 0.859);\nlav = vec3(0.361, 0.255, 0.753);\nplum = vec3(0.251, 0.157, 0.298);\nrose = vec3(0.906, 0.271, 0.384);\nink = vec3(0.086, 0.047, 0.094);\n\nhy = 0.42;\nsky = mix(rose * 0.75 + plum * 0.25, lav * 0.65 + plum * 0.35, clamp((uv.y - hy) / (1.0 - hy), 0.0, 1.0));\nsky = mix(sky, cream * 0.65 + rose * 0.35, exp(-abs(uv.y - hy) * 10.0) * 0.45);\nwt = clamp((hy - uv.y) / hy, 0.0, 1.0);\nrip = 0.014 * sin(p.y * 95.0 - t * 2.2 + p.x * 6.0);\nwater = mix(rose * 0.42 + plum * 0.58, ink, clamp(wt * 1.15 + rip, 0.0, 1.0));\nwater = clamp(water + cream * pow(max(0.0, cos((p.x + rip * 2.0) * 18.0)), 6.0) * exp(-wt * 4.5) * shimmer, 0.0, 1.0);\ncol = mix(water, sky, smoothstep(hy - 0.006, hy + 0.006, uv.y));\ncol = clamp(col + cream * exp(-length(p - vec2(0.18 * sin(t * 0.6), 0.08 + 0.06 * cos(t * 0.8))) * 22.0) * glow, 0.0, 1.0);\n",
+    "params": {
+      "sway": 0.03,
+      "shimmer": 0.22,
+      "glow": 1.0
+    }
+  }
+}

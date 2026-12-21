@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Neon Beat Waves",
+    "author": "Infinite",
+    "description": "Bold purple, red, sky-blue, and sand beat rings radiating outward from a swaying pendulum dot on dark navy, inspired by Creative Studio loop references and the crosswalk palette.",
+    "domain": "pixel",
+    "palette": "crosswalk",
+    "reference_loop": "taste-thermal-metronome-beats-out-concen"
+  },
+  "device": {
+    "code": "# Neon Beat Waves (Field Pixel)\n# Palette: Creative Studio \"crosswalk\"\nparam float speed = 1.15 [0.2, 3.0];\nparam float rings = 5.2 [2.0, 10.0];\nparam float sway = 0.14 [0.0, 0.35];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nnavy = vec3(0.133, 0.137, 0.200);\npurple = vec3(0.616, 0.141, 0.890);\nred = vec3(0.867, 0.157, 0.255);\nsky = vec3(0.220, 0.722, 0.910);\nsand = vec3(0.890, 0.710, 0.490);\nwhite = vec3(1.000, 1.000, 1.000);\n\ncx = sway * sin(t * 1.35);\ncy = 0.05 * cos(t * 2.7);\nr = length(p - vec2(cx, cy));\nw = mod(r * rings - t * speed, 4.0);\nfade = exp(-r * 1.15);\ncol = navy;\ncol = clamp(col + purple * smoothstep(0.0, 0.15, w) * smoothstep(1.05, 0.85, w) * fade * 0.85, 0.0, 1.0);\ncol = clamp(col + red * smoothstep(0.95, 1.1, w) * smoothstep(2.05, 1.85, w) * fade * 0.82, 0.0, 1.0);\ncol = clamp(col + sky * smoothstep(1.95, 2.1, w) * smoothstep(3.05, 2.85, w) * fade * 0.85, 0.0, 1.0);\ncol = clamp(col + sand * smoothstep(2.95, 3.1, w) * smoothstep(4.0, 3.82, w) * fade * 0.78, 0.0, 1.0);\ncol = mix(col, white, smoothstep(0.058, 0.044, r));\n",
+    "params": {
+      "speed": 1.15,
+      "rings": 5.2,
+      "sway": 0.14
+    }
+  }
+}

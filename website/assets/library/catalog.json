@@ -1,7 +1,7 @@
 {
  "name": "Infinite Library",
  "url": "https://infinitedevices.org/library.html",
- "count": 1526,
+ "count": 1532,
  "items": [
   {
    "id": "first-sound",
@@ -19840,6 +19840,84 @@
    "preview": "https://infinitedevices.org/assets/library/previews/night-rain-ripples.jpg",
    "sample": "",
    "page": "https://infinitedevices.org/library/night-rain-ripples.html"
+  },
+  {
+   "id": "ember-rose-lantern",
+   "name": "Ember Rose Lantern",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Glowing layered pink and gold petals unfolding over deep night ink with soft teal rings and drifting sparks, inspired by Creative Studio loop references and the khatam-night-ink palette.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/ember-rose-lantern.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/ember-rose-lantern.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/ember-rose-lantern.html"
+  },
+  {
+   "id": "quiet-room-sunbeam",
+   "name": "Quiet Room Sunbeam",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Soft slanted window light drifting across warm cream paper grain, deep indigo shadows, and floating terracotta dust specks, inspired by Creative Studio mood boards and the room-riso palette.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/quiet-room-sunbeam.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/quiet-room-sunbeam.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/quiet-room-sunbeam.html"
+  },
+  {
+   "id": "floating-jelly-bells",
+   "name": "Floating Jelly Bells",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Three glowing rose and indigo bell shapes rising gently through deep night water with gold rims and swaying ribbons, inspired by Creative Studio loop references and the yahi-rose-indigo palette.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/floating-jelly-bells.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/floating-jelly-bells.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/floating-jelly-bells.html"
+  },
+  {
+   "id": "drifting-mist-hills",
+   "name": "Drifting Mist Hills",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Soft layered hills drifting beneath a glowing moon with calm mist bands and faded evening clouds, inspired by Creative Studio loop references and the faded-surreal palette.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/drifting-mist-hills.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/drifting-mist-hills.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/drifting-mist-hills.html"
+  },
+  {
+   "id": "neon-beat-waves",
+   "name": "Neon Beat Waves",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Bold purple, red, sky-blue, and sand beat rings radiating outward from a swaying pendulum dot on dark navy, inspired by Creative Studio loop references and the crosswalk palette.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/neon-beat-waves.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/neon-beat-waves.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/neon-beat-waves.html"
+  },
+  {
+   "id": "firefly-reed-dusk",
+   "name": "Firefly Reed Dusk",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Warm glowing fireflies rising above swaying dark reeds and calm plum water reflecting a rose-and-lavender evening sky, inspired by Creative Studio loop references and the teri-dusk palette.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/firefly-reed-dusk.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/firefly-reed-dusk.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/firefly-reed-dusk.html"
   }
  ]
 }

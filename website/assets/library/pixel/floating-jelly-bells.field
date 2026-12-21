@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Floating Jelly Bells",
+    "author": "Infinite",
+    "description": "Three glowing rose and indigo bell shapes rising gently through deep night water with gold rims and swaying ribbons, inspired by Creative Studio loop references and the yahi-rose-indigo palette.",
+    "domain": "pixel",
+    "palette": "yahi-rose-indigo",
+    "reference_loop": "taste-three-rose-jellies-rising-together"
+  },
+  "device": {
+    "code": "# Floating Jelly Bells (Field Pixel)\n# Palette: Creative Studio \"yahi-rose-indigo\"\nparam float pulse = 0.09 [0.02, 0.22];\nparam float drift = 0.8 [0.2, 2.0];\nparam float glow = 1.0 [0.4, 1.8];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nnight = vec3(0.067, 0.086, 0.169);\nindigo = vec3(0.302, 0.302, 0.643);\nrose = vec3(0.800, 0.278, 0.392);\ngold = vec3(0.839, 0.804, 0.224);\nmist = vec3(0.886, 0.878, 0.882);\n\ncol = mix(night, indigo * 0.65 + night * 0.35, clamp(uv.y * 0.92, 0.0, 1.0));\nrays = pow(max(0.0, cos((p.x - p.y * 0.35) * 9.0 + t * drift * 0.5)), 4.0) * smoothstep(0.0, 1.0, uv.y);\ncol = clamp(col + mist * rays * 0.09, 0.0, 1.0);\n\nsc = 1.0 + pulse * sin(t * drift * 2.4);\nlp = vec2(p.x / sc, p.y - 0.06 * sin(t * drift));\ndd = length(vec2(lp.x, lp.y * 1.18)) - 0.17;\nsk = smoothstep(-0.01, 0.008, lp.y + 0.015 * cos(lp.x * 24.0));\ncol = clamp(col + rose * exp(-max(dd, 0.0) * 14.0) * sk * 0.35 * glow, 0.0, 1.0);\ncol = mix(col, mix(indigo, rose, 0.72), smoothstep(0.012, -0.01, dd) * sk * 0.78);\ncol = clamp(col + gold * exp(-abs(dd) * 75.0) * sk * 0.9 * glow, 0.0, 1.0);\n",
+    "params": {
+      "pulse": 0.09,
+      "drift": 0.8,
+      "glow": 1.0
+    }
+  }
+}

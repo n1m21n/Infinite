@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Ember Rose Lantern",
+    "author": "Infinite",
+    "description": "Glowing layered pink and gold petals unfolding over deep night ink with soft teal rings and drifting sparks, inspired by Creative Studio loop references and the khatam-night-ink palette.",
+    "domain": "pixel",
+    "palette": "khatam-night-ink",
+    "reference_loop": "snap-2026-12-19-alpha-thermal-rose-n"
+  },
+  "device": {
+    "code": "# Ember Rose Lantern (Field Pixel)\n# Palette: Creative Studio \"khatam-night-ink\"\nparam float petals = 8.0 [4.0, 14.0];\nparam float glow = 1.0 [0.4, 1.8];\nparam float drift = 0.7 [0.1, 2.0];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nr = length(p);\nang = atan(p.y, p.x);\nink = vec3(0.078, 0.059, 0.086);\npink = vec3(1.000, 0.180, 0.533);\nteal = vec3(0.071, 0.776, 0.745);\ngold = vec3(1.000, 0.824, 0.122);\ncream = vec3(0.965, 0.941, 0.886);\n\nhalo = exp(-max(r - 0.12, 0.0) * 4.5) * smoothstep(0.08, 0.55, r);\ncol = clamp(ink + teal * (halo * (0.28 + 0.22 * pow(sin(r * 24.0 - t * drift * 2.2) * 0.5 + 0.5, 4.0))), 0.0, 1.0);\nd1 = r - (0.18 + 0.032 * cos(ang * petals + t * drift * 0.4));\ncol = mix(col, pink * 0.46, smoothstep(0.015, -0.012, d1) * 0.6);\ncol = clamp(col + gold * exp(-abs(d1) * 58.0) * 0.85 * glow, 0.0, 1.0);\ncol = clamp(col + gold * exp(-r * r * 140.0) * glow + cream * exp(-r * r * 520.0) * 0.85, 0.0, 1.0);\n",
+    "params": {
+      "petals": 8.0,
+      "glow": 1.0,
+      "drift": 0.7
+    }
+  }
+}
