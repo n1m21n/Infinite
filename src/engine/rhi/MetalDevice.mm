@@ -2232,7 +2232,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
    it.assume_geometry_type(geometry_type::triangle); it.force_opacity(forced_opacity::opaque);
    uint rk = 2u; // which objects this ray sees: RayMask's bit for the kind of bounce that sent it
    int skips = 0; // see-through hits passed this sample
-   const bool lcUse = u.fogN.w >= 1.0 || rnd(seed) < u.fogN.w; // false: in haze and off shiny surfaces this path only teaches the cache
+   const bool lcUse = u.fogN.w >= 1.0 || rnd(seed) < u.fogN.w; // false: off shiny surfaces this path only teaches the cache
    bool gath = false; int lcRec = -1; float3 lcT = float3(1.0), lcL = float3(0.0); // light cache: past a wide bounce; the cell this path fills
    // One shadow ray a bounce: the haze, the lamps and the sky each offer their light sample, one is kept in proportion
    // to the light it would bring, and it is traced once at the foot of the loop, where every pixel of a SIMD group
@@ -2262,18 +2262,20 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
             }
          if (any(fogAbs(u) > 0.0) && sp.y > sp.x)
             T *= exp(-fogAbs(u) * fogDepth(u.fogLo.xyz, u.fogHi.xyz, u.fog.z, 1.0, o, d, float2(sp.x, min(s, sp.y))));
+         // Haze over empty background covers a pixel by the light it stops, known outright: counting the samples that met
+         // it left a speckled alpha, which no cleaner sees.
+         const bool seen = h.type == intersection_type::triangle || (int(f.envm.x) & 2) != 0; // a surface or the HDRI is behind: full cover
+         if (b == 0 && !seen && sp.y > sp.x && u.fog.x > 0.0)
+         {
+            cov = 1.0 - exp(-u.fog.x * fogMurkDepth(u, o, d, sp));
+            alb0 = u.fogC.xyz; n0 = -d; dist0 = 0.5 * (sp.x + sp.y); // the cleaner's guides, the same for every sample
+         }
          if (sp.y > sp.x && s < sp.y)
          {
             const float3 pm = o + d * s;
-            if (b == 0) { cov = 1.0; alb0 = u.fogC.xyz; n0 = -d; dist0 = s; }
+            if (b == 0 && seen) { cov = 1.0; alb0 = u.fogC.xyz; n0 = -d; dist0 = s; }
             T *= u.fogC.xyz;
-            if (gath && u.fogN.z > 0.5)
-            {
-               // Haze past a wide bounce: its light is cached too, in cells of air twice as wide, per direction (haze scatters forward).
-               int lv; const float cell = lcSize(pm, f.eye.xyz, lv) * 2.0; float3 v;
-               if (lcUse && lcRead(lc, pm, d, float3(rnd(seed), rnd(seed), rnd(seed)) - 0.5, cell, lv, 4095u, seed, v)) { L += T * v; break; }
-               if (lcRec < 0 && min(T.x, min(T.y, T.z)) > 1e-5) { lcRec = lcOpen(lc, pm, d, cell, lv, 4095u); lcT = T; lcL = L; }
-            }
+            // No light cache here: it saved a few percent of the time and left an error that more samples kept.
             float3 ld = float3(0.0, 1.0, 0.0), Le = float3(0.0); float tmax = 0.0, pL = -1.0; float2 lterms = float2(1.0); int lix = -1;
             ptPickLight(f, LL, ems, nEm, pEm, int(f.fld.y + 0.5), pm, float3(0.0), qs, ld, Le, tmax, pL, lterms, 0.0, lix);
             if (any(Le > 0.0))
@@ -2817,7 +2819,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
    const float lum = dot(L, float3(0.2126, 0.7152, 0.0722));
    PtOut out;
    out.acc = (add ? prev.read(px) : float4(0.0)) + float4(L, cov);
-   out.aux = (add ? prevAux.read(px) : float4(0.0)) + float4(alb0 * cov, cov > 0.0 ? lum * lum : 0.0);
+   out.aux = (add ? prevAux.read(px) : float4(0.0)) + float4(alb0 * cov, cov > 0.0 ? lum * lum / cov : 0.0); // over cov: a part-covered pixel's light is judged at full cover
    out.gd = (add ? prevGd.read(px) : float4(0.0)) + float4(n0 * cov, dist0 * cov);
    oAcc.write(out.acc, px); oAux.write(out.aux, px); oGd.write(out.gd, px);
 }
@@ -5024,7 +5026,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                if (!mix) continue;
                const float hits = c[i + 3], m = 0.2126f * c[i] + 0.7152f * c[i + 1] + 0.0722f * c[i + 2];
                for (int j = 0; j < 3; j++) raw[i / 4 * 3 + j] = c[i + j];
-               var[i / 4] = hits > 1.5f ? std::max(a[i + 3] * k - m * m, 0.0f) / (hits - 1.0f) : 0.0f;
+               var[i / 4] = hits > 1.5f ? std::max(a[i + 3] * k - m * m, 0.0f) / (hits - 1.0f) : m * m; // hardly covered: its noise is not known, so it is not taken for detail
             }
             if (mCleanWarm.joinable()) mCleanWarm.join();
             if (std::getenv("INFINITE_ENGINE_PROF")) std::fprintf(stderr, "ENGINE_PROF clean gpu_mb=%.0f\n", mDev.currentAllocatedSize / 1048576.0);
@@ -5164,8 +5166,6 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             if (in.castShadow && ((!c && (in.opacity < 1.0f || in.mapOpacity >= 0)) || in.noShadowMask != 0)) plain = false;
          }
          if (@available(macOS 12.0, *)) {} else { plain = plain && !cut; cut = false; }
-         if (R3dAbOn("NOCUT")) { plain = plain && !cut; cut = false; }
-         if (R3dAbOn("NOPLAIN")) plain = false;
          const int kind = (cut ? 1 : 0) | (plain ? 2 : 0);
          if (mPtPso && mPtResPso && mPtFmt == fmt && mPtKind == kind)
             return true;
