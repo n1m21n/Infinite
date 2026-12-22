@@ -2135,6 +2135,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
    it.assume_geometry_type(geometry_type::triangle);
    uint rk = 2u; // which objects this ray sees: RayMask's bit for the kind of bounce that sent it
    int skips = 0; // see-through hits passed this sample
+   const bool lcUse = u.fogN.w >= 1.0 || rnd(seed) < u.fogN.w; // false: in haze and off shiny surfaces this path only teaches the cache
    bool gath = false; int lcRec = -1; float3 lcT = float3(1.0), lcL = float3(0.0); // light cache: past a wide bounce; the cell this path fills
    // One shadow ray a bounce: the haze, the lamps and the sky each offer their light sample, one is kept in proportion
    // to the light it would bring, and it is traced once at the foot of the loop, where every pixel of a SIMD group
@@ -2173,7 +2174,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
             {
                // Haze past a wide bounce: its light is cached too, in cells of air twice as wide, per direction (haze scatters forward).
                int lv; const float cell = lcSize(pm, f.eye.xyz, lv) * 2.0; float3 v;
-               if (lcRead(lc, pm, d, float3(rnd(seed), rnd(seed), rnd(seed)) - 0.5, cell, lv, 4095u, seed, v)) { L += T * v; break; }
+               if (lcUse && lcRead(lc, pm, d, float3(rnd(seed), rnd(seed), rnd(seed)) - 0.5, cell, lv, 4095u, seed, v)) { L += T * v; break; }
                if (lcRec < 0 && min(T.x, min(T.y, T.z)) > 1e-5) { lcRec = lcOpen(lc, pm, d, cell, lv, 4095u); lcT = T; lcL = L; }
             }
             float3 ld = float3(0.0, 1.0, 0.0), Le = float3(0.0); float tmax = 0.0, pL = -1.0; float2 lterms = float2(1.0); int lix = -1;
@@ -2234,13 +2235,15 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
       // The cache answers wherever its cells cannot be seen: past a wide bounce. (Letting it answer after
       // a rough metal too was 10% faster and less true: the metal scene's error rose by a sixth.)
       float lcCell = 0.0; int lcLv = 0; const float3 lcN = hairM ? -d : ns; // hair: by the way it is looked at, as haze
+      // A cell keeps one light for all views: right for matt surfaces and hair, a little off for shiny ones.
+      const bool lcAsk = lcUse || hairM || (metal < 0.3 && rough > 0.35);
       const bool lcCut = I.mat.mapOpacity > 0.5; // a cut-out answers only once the ray is known to meet it (below)
       if (gath && u.em.w >= 0.0 && u.fogN.z > 0.5 && (hairM || I.mat.transmission <= 0.0) && I.mat.clear <= 0.0)
       {
          lcCell = lcSize(p, f.eye.xyz, lcLv);
          float3 v;
          if (h.distance < lcCell * 2.0) lcCell = 0.0; // a tight corner: its cell reaches round it
-         else if (!lcCut && lcRead(lc, p, lcN, float3(rnd(seed), rnd(seed), rnd(seed)) - 0.5, lcCell, lcLv, recOf(inst, h), seed, v)) { L += T * v; break; }
+         else if (lcAsk && !lcCut && lcRead(lc, p, lcN, float3(rnd(seed), rnd(seed), rnd(seed)) - 0.5, lcCell, lcLv, recOf(inst, h), seed, v)) { L += T * v; break; }
       }
       float3 emMap = float3(1.0); float shW = hairM ? 0.0 : I.mat.sheen, ccW = hairM ? 0.0 : I.mat.coat;
 #if FLD_MAT_ANY
@@ -2322,7 +2325,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
             skips++; if (b == 0) cov = 0.0;
             o = offRay(p, d); b--; alive = true; continue;
          }
-         if (lcCut && lcCell > 0.0)
+         if (lcAsk && lcCut && lcCell > 0.0)
          {
             float3 v;
             if (lcRead(lc, p, lcN, float3(rnd(seed), rnd(seed), rnd(seed)) - 0.5, lcCell, lcLv, recOf(inst, h), seed, v)) { L += T * v; break; }
@@ -4673,9 +4676,12 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             struct { float invVP[16]; float info[4]; float em[4]; float lens[4], lr[4], lu[4], lf[4], fog[4], fogC[4], fogLo[4], fogHi[4], fogN[4]; } pu;
             pu.fog[0] = fr.fogDensity; pu.fog[1] = fr.fogAnisotropy; pu.fog[2] = fr.fogFalloff;
             for (int k = 0; k < 3; k++) { pu.fogC[k] = fr.fogColor[k]; pu.fogLo[k] = fr.fogMin[k]; pu.fogHi[k] = fr.fogMax[k]; }
-            pu.fogN[0] = fr.fogPatch; pu.fogN[1] = 1.0f / std::max(fr.fogPatchSize, 1e-3f); pu.fogN[3] = 0.0f;
+            pu.fogN[0] = fr.fogPatch; pu.fogN[1] = 1.0f / std::max(fr.fogPatchSize, 1e-3f);
             static const bool sCache = !R3dAbOn("NOCACHE"); // off: every path runs its full length, for a reference
             pu.fogN[2] = sCache ? 1.0f : 0.0f; // the light cache
+            // In haze and off shiny surfaces its cells are a little off, and more samples do not average that away. There its
+            // share falls as 1/n once the picture is past a quick one: a quick render keeps the speed, a long one settles on the true light.
+            pu.fogN[3] = mPtN < kLcFull ? 1.0f : (float)kLcFull / (float)(mPtN + 1);
             pu.fog[3] = fr.fogAbsorb[0]; pu.fogLo[3] = fr.fogAbsorb[1]; pu.fogHi[3] = fr.fogAbsorb[2];
             pu.lens[0] = fr.lensRadius; pu.lens[1] = fr.focusDist; pu.lens[2] = fr.bokeh[0]; pu.lens[3] = fr.bokeh[1];
             for (int k = 0; k < 3; k++) { pu.lr[k] = fr.camRight[k]; pu.lu[k] = fr.camUp[k]; pu.lf[k] = fr.camFwd[k]; }
@@ -4784,6 +4790,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          return ok;
       }
       float PathTraceNoise() const override { return mPtNoise; }
+      static constexpr int kLcFull = 16; // samples that lean on the light cache fully
       // The recipe measured best on the reference scenes: normals and colours cleaned first, then the light with them
       // as exact guides. In place, in tiles (250 MB): full HD in one piece takes 4.5 GB.
       static const Oidn* CleanLib()
@@ -4818,6 +4825,50 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          for (Oidn::H q : b) if (q) o->ReleaseBuffer(q);
          o->ReleaseDevice(d);
          return ok;
+      }
+      // The cleaner also wipes real detail (fur, grain in a material), and more samples do not bring it back. Where raw and
+      // cleaned differ by more than the measured noise explains, the rest is that lost detail: the two are mixed to the
+      // least expected error, over 7x7 pixels. c: cleaned RGBA; raw: RGB before; var: noise of raw's mean, as luminance squared.
+      static void CleanMix(float* c, const std::vector<float>& raw, const std::vector<float>& var, int w, int h)
+      {
+         constexpr int R = 3;
+         auto lum = [](const float* p) { return 0.2126f * p[0] + 0.7152f * p[1] + 0.0722f * p[2]; };
+         std::vector<float> rowD((size_t)w * (2 * R + 1)), rowV((size_t)w * (2 * R + 1)), sumD(w), sumV(w), mix(w);
+         auto fill = [&](int y, int slot) {
+            for (int x = 0; x < w; x++)
+            {
+               const size_t i = (size_t)y * w + x;
+               const float lc = lum(c + i * 4), d = lum(&raw[i * 3]) - lc, k = 1.0f / (lc * lc + 1e-4f); // relative: a lamp does not outvote its surroundings
+               rowD[(size_t)slot * w + x] = d * d * k; rowV[(size_t)slot * w + x] = 1.3f * var[i] * k; // 1.3: measured, a little doubt keeps grain out
+            }
+         };
+         constexpr int N = 2 * R + 1;
+         std::fill(rowD.begin(), rowD.end(), 0.0f); std::fill(rowV.begin(), rowV.end(), 0.0f);
+         for (int y = 0; y < std::min(R, h); y++) fill(y, y % N);
+         for (int y = 0; y < h; y++)
+         {
+            const int in = y + R;
+            if (in < h) fill(in, in % N);
+            else { std::fill_n(rowD.begin() + (size_t)(in % N) * w, w, 0.0f); std::fill_n(rowV.begin() + (size_t)(in % N) * w, w, 0.0f); }
+            for (int x = 0; x < w; x++)
+            {
+               float a = 0.0f, b = 0.0f;
+               for (int k = 0; k < N; k++) { a += rowD[(size_t)k * w + x]; b += rowV[(size_t)k * w + x]; }
+               sumD[x] = a; sumV[x] = b;
+            }
+            for (int x = 0; x < w; x++)
+            {
+               float D = 0.0f, V = 0.0f;
+               for (int k = std::max(0, x - R); k <= std::min(w - 1, x + R); k++) { D += sumD[k]; V += sumV[k]; }
+               const float lost = std::max(D - V, 0.0f);
+               mix[x] = lost > 0.0f ? lost / (lost + V) : 0.0f;
+            }
+            for (int x = 0; x < w; x++)
+            {
+               const size_t i = (size_t)y * w + x;
+               for (int j = 0; j < 3; j++) c[i * 4 + j] += (raw[i * 3 + j] - c[i * 4 + j]) * mix[x];
+            }
+         }
       }
       // Its first run compiles its Metal programs (about a second): a 64-pixel picture does that while the real one traces.
       void PathTraceCleanWarm() override
@@ -4862,14 +4913,21 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             [cb commit];
             WaitChecked(cb, "PathTraceClean");
             float* c = (float*)buf[0].contents; float* a = (float*)buf[1].contents; float* n = (float*)buf[2].contents;
+            const bool mix = mPtN >= 8; // fewer samples do not know their own noise
+            std::vector<float> raw(mix ? w * h * 3 : 0), var(mix ? w * h : 0);
             for (size_t i = 0; i < w * h * 4; i += 4)
             {
                const float k = c[i + 3] > 0.0f ? 1.0f / c[i + 3] : 0.0f; // means over the samples that hit
                for (int j = 0; j < 3; j++) { c[i + j] *= k; a[i + j] = std::clamp(a[i + j] * k, 0.0f, 1.0f); n[i + j] *= k; }
+               if (!mix) continue;
+               const float hits = c[i + 3], m = 0.2126f * c[i] + 0.7152f * c[i + 1] + 0.0722f * c[i + 2];
+               for (int j = 0; j < 3; j++) raw[i / 4 * 3 + j] = c[i + j];
+               var[i / 4] = hits > 1.5f ? std::max(a[i + 3] * k - m * m, 0.0f) / (hits - 1.0f) : 0.0f;
             }
             if (mCleanWarm.joinable()) mCleanWarm.join();
             if (std::getenv("INFINITE_ENGINE_PROF")) std::fprintf(stderr, "ENGINE_PROF clean gpu_mb=%.0f\n", mDev.currentAllocatedSize / 1048576.0);
             if (!CleanRun(o, buf, w, h, why)) return false;
+            if (mix) CleanMix(c, raw, var, (int)w, (int)h);
             // INFINITE_ENGINE_LIGHT=file: the cleaned light as float RGBA, so exposure, contrast and sun glare can be set later without a render.
             // A '#' in the name becomes the running number of the cleaned picture, so a movie keeps every frame's light.
             if (const char* lp = std::getenv("INFINITE_ENGINE_LIGHT"); lp && *lp)
