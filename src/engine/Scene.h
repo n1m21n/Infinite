@@ -174,6 +174,7 @@ namespace engine
       int giDenoise = 4;          // a-trous passes over the GI (steps 1, 2, 4, 8); 0 = the 3x3 gather alone
       float giStrength = 1.0f;
       float giBlend = 0.15f;      // temporal blend toward the new frame when the camera is still
+      bool giFollow = false;      // the light history follows moving things and lets go where the light changed
       unsigned frameIndex = 0;
       bool keepDepth = false;       // row 8.4: keep the depth target after Render (the upscaler reads it)
       bool deferWait = false;       // C6: commit without waiting (Render and the Upscale after it); the renderer's next call,

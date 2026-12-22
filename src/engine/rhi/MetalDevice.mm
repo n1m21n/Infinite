@@ -17,6 +17,7 @@
 
 #include <deque>
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdio>
@@ -24,6 +25,7 @@
 #include <cstdlib>
 #include <map>
 #include <thread>
+#include <utility>
 #import <Metal/Metal.h>
 #import <IOSurface/IOSurface.h>
 #import <MetalFX/MetalFX.h>
@@ -156,7 +158,7 @@ inline bool unlitBy(float unlit, int i) { return i < 32 && ((as_type<uint>(unlit
 #else
 #define VPOS [[position]]
 #endif
-struct VOut { float4 pos VPOS; float3 wp; float3 n; float2 uv; float3 lp; float3 cw; float orand [[flat]]; }; // cw: curvature, cavity (row 4.4), attr (row 3.3); orand: the copy's random (row 7.2)
+struct VOut { float4 pos VPOS; float3 wp; float3 n; float2 uv; float3 lp; float3 cw; float orand [[flat]]; uint iid [[flat]]; }; // cw: curvature, cavity (row 4.4), attr (row 3.3); orand: the copy's random (row 7.2)
 
 vertex VOut r_vs(uint vid [[vertex_id]], const device float* v [[buffer(0)]], constant FrameU& f [[buffer(1)]],
                  constant InstU& m [[buffer(2)]])
@@ -167,7 +169,7 @@ vertex VOut r_vs(uint vid [[vertex_id]], const device float* v [[buffer(0)]], co
    float4 c = f.viewProj * w;
    c.z = (c.z + c.w) * 0.5; // GL clip depth -1..1 to Metal 0..1
    c.y = -c.y;              // the shared image is read by GL, whose row 0 is the bottom
-   VOut o; o.pos = c; o.wp = w.xyz; o.n = (m.normalM * float4(n, 0.0)).xyz; o.uv = float2(0.0); o.lp = p; o.cw = float3(0.0); o.orand = m.mat.objRand; return o;
+   VOut o; o.pos = c; o.wp = w.xyz; o.n = (m.normalM * float4(n, 0.0)).xyz; o.uv = float2(0.0); o.lp = p; o.cw = float3(0.0); o.orand = m.mat.objRand; o.iid = 0u; return o;
 }
 
 float3 sampleEnv(constant FrameU& f, texture2d<float> et, float3 dir, float rough)
@@ -416,16 +418,17 @@ float3 ggxSampleH(float3 n, float a, float u1, float u2);
 // Screen-space radiance feedback: a hit that is on screen (same distance and facing as the guide there) reads
 // last frame's accumulated GI irradiance at that pixel. alb * it is the hit's indirect light with every bounce,
 // converging frame by frame; off-screen hits fall back to an explicit bounce.
-bool histAt(constant FrameU& f, texture2d<float> nz, texture2d<float> hist, float3 p, float3 n, thread float3& irr)
+struct PrevU { float4x4 vp; float4 eye; }; // the camera the history and its guide were drawn with
+bool histAt(constant PrevU& pv, texture2d<float> nz, texture2d<float> hist, float3 p, float3 n, thread float3& irr)
 {
-   const float4 c = f.viewProj * float4(p, 1.0);
+   const float4 c = pv.vp * float4(p, 1.0);
    if (c.w <= 1e-4) return false;
    const float2 ndc = c.xy / c.w;
    if (abs(ndc.x) >= 1.0 || abs(ndc.y) >= 1.0) return false;
    const float2 sz = float2(nz.get_width(), nz.get_height());
    const uint2 q = uint2(min((ndc * 0.5 + 0.5) * sz, sz - 1.0)); // row 0 is GL's bottom, as in tr_fs
    const float4 g = nz.read(q);
-   const float dist = length(p - f.eye.xyz);
+   const float dist = length(p - pv.eye.xyz);
    if (g.w <= 0.0 || abs(g.w - dist) > 0.02 * dist + 0.01 || dot(g.xyz, n) < 0.8) return false;
    irr = hist.read(q).rgb;
    return true;
@@ -434,14 +437,14 @@ bool histAt(constant FrameU& f, texture2d<float> nz, texture2d<float> hist, floa
 // Noisy per frame; res_fs accumulates reflections over time.
 // A ray that leaves the scene reads the sky prefiltered over the lobe along the mirror direction (its expected value),
 // not along its own jittered direction: one sample of a sun disc in the sky made a speckled blob on the glitter path.
-float3 traceReflection(constant FrameU& f, texture2d<float> et, instance_acceleration_structure tlas, constant RInst* inst, array<texture2d<float>, 16> maps, float3 o, float3 d, float rough, thread uint& seed,
+float3 traceReflection(constant PrevU& pv, constant FrameU& f, texture2d<float> et, instance_acceleration_structure tlas, constant RInst* inst, array<texture2d<float>, 16> maps, float3 o, float3 d, float rough, thread uint& seed,
                        texture2d<float> nz, texture2d<float> hist, bool hv, float3 dMirror = float3(0.0))
 {
    float3 hp, hn, alb, mir;
    const bool bounce = f.gi.x > 0.5;
    float3 L = shadeHit(f, et, tlas, inst, maps, o, d, rough, false, hp, hn, alb, mir, !bounce, -1, true, float2(-1.0), dMirror);
    float3 irr;
-   if (any(alb > 0.0) && bounce && hv && histAt(f, nz, hist, hp, hn, irr))
+   if (any(alb > 0.0) && bounce && hv && histAt(pv, nz, hist, hp, hn, irr))
       L += alb * irr * f.gi.y;
    else if (any(alb > 0.0) && bounce)
    {
@@ -524,7 +527,8 @@ constant bool kCut = is_function_constant_defined(kCutC) ? kCutC : false;
 constant bool kPlainC [[function_constant(7)]]; // settle: whatever a shadow ray meets (past the holes) blocks it whole
 constant bool kPlain = is_function_constant_defined(kPlainC) ? kPlainC : false;
 struct FOut { float4 c0 [[color(0)]]; float4 c1 [[color(1), function_constant(kMrt)]]; float4 c2 [[color(2), function_constant(kMrt)]];
-             float4 c3 [[color(3), function_constant(kMrt)]]; }; // c3: normal, distance to the eye (denoiser guides)
+             float4 c3 [[color(3), function_constant(kMrt)]];
+             uint c4 [[color(4), function_constant(kMrt)]]; }; // c4: instance + 1 (0 = none), so the light history can follow a moving object. c3: normal, distance to the eye (denoiser guides)
 // Tonemaps and sRGB (Render3DTonemap.h, shared with GL), same order as the node: 1 ACES, 2 Reinhard, 3 AgX, 4 Neutral.
 )" R3D_TONEMAP_SRC R3D_SRGB_SRC R"(
 // Material maps as Render 3D's GL path samples them: trilinear, anisotropy 8, the Material's wrap (0 clamp, 1 repeat, 2 mirror).
@@ -1368,17 +1372,18 @@ fragment FOut r_fs(VOut in [[stage_in]], constant FrameU& f [[buffer(1)]], const
    // (fogB): the sky's share is already in vis_fs, and open haze would count it twice.
    if (giOn && visF.get_width() > 1) o.c1.rgb += f.ambient.w * (1.0 - fogT) * fogE.a * fogB * f.gi.y * f.params.x;
    o.c3 = float4(n, length(in.wp - f.eye.xyz));
+   o.c4 = in.iid;
    return o;
 }
 
 // ---- Half-res trace (R3): each half-res texel traces at one full-res pixel 2q + off, off rotating over the 2x2
 // each frame; every lane traces (no idle quad lanes). Position from the eye ray and the guide distance.
-struct TrU { float4x4 invVP; float4 info; float4 hist; }; // info: offset x, y, full width, height; hist.x: GI history valid
+struct TrU { float4x4 invVP; float4 info; float4 hist; PrevU pv; }; // info: offset x, y, full width, height; hist.x: GI history valid
 struct TrOut { float4 g [[color(0)]]; float4 r [[color(1)]]; }; // raw GI irradiance / reflection radiance, a = valid
 fragment TrOut tr_fs(SkyOut in [[stage_in]], constant TrU& u [[buffer(0)]], constant FrameU& f [[buffer(1)]],
                      constant RTArgs& rtArgs [[buffer(3)]], constant RInst* instInfo [[buffer(4)]],
                      texture2d<float> nz [[texture(0)]], texture2d<float> gw [[texture(1)]], texture2d<float> rw [[texture(2)]],
-                     texture2d<float> hist [[texture(3)]], texture2d<float> et [[texture(9)]],
+                     texture2d<float> hist [[texture(3)]], texture2d<float> pnz [[texture(4)]], texture2d<float> et [[texture(9)]],
                      array<texture2d<float>, 16> maps [[texture(10)]])
 {
    const bool hv = u.hist.x > 0.5;
@@ -1405,7 +1410,7 @@ fragment TrOut tr_fs(SkyOut in [[stage_in]], constant TrU& u [[buffer(0)]], cons
          float3 hp, hn, alb, mir;
          float3 L1 = shadeHit(f, et, rtArgs.tlas, instInfo, maps, org, dir, 1.0, true, hp, hn, alb, mir, false, int(rnd(seed) * f.params.w), false);
          float3 irr;
-         if (any(alb > 0.0) && hv && histAt(f, nz, hist, hp, hn, irr))
+         if (any(alb > 0.0) && hv && histAt(u.pv, pnz, hist, hp, hn, irr))
             L1 += alb * irr; // every bounce through last frame's GI at that point
          else if (any(mir > 0.0))
          {
@@ -1413,7 +1418,7 @@ fragment TrOut tr_fs(SkyOut in [[stage_in]], constant TrU& u [[buffer(0)]], cons
             float3 hp2, hn2, alb2, mir2;
             const float3 L2 = shadeHit(f, et, rtArgs.tlas, instInfo, maps, hp + hn * f.shQ.w, reflect(dir, hn), 0.3, false, hp2, hn2, alb2, mir2, true, int(rnd(seed) * f.params.w), true, float2(rnd(seed), rnd(seed)));
             float3 irr2;
-            L1 += mir * (hv && any(alb2 > 0.0) && histAt(f, nz, hist, hp2, hn2, irr2) ? L2 + alb2 * irr2
+            L1 += mir * (hv && any(alb2 > 0.0) && histAt(u.pv, pnz, hist, hp2, hn2, irr2) ? L2 + alb2 * irr2
                                                                                   : L2 / (1.0 - clamp(dot(alb2, float3(0.3333)), 0.0, 0.8)));
          }
          else if (any(alb > 0.0) && ((uint(f.gi.z) >> 2) & 1u) == 0u)
@@ -1439,18 +1444,94 @@ fragment TrOut tr_fs(SkyOut in [[stage_in]], constant TrU& u [[buffer(0)]], cons
          jd = reflect(d, ggxSampleH(n, rough * rough, rnd(rs), rnd(rs))); // the GGX lobe the tracer samples
          if (dot(jd, n) < 0.02) jd = normalize(jd + n * (0.02 - dot(jd, n)));
       }
-      o.r = float4(traceReflection(f, et, rtArgs.tlas, instInfo, maps, org, jd, rough, rs, nz, hist, hv, reflect(d, n)), 1.0);
+      o.r = float4(traceReflection(u.pv, f, et, rtArgs.tlas, instInfo, maps, org, jd, rough, rs, pnz, hist, hv, reflect(d, n)), 1.0);
    }
    return o;
 }
 
+// Light that follows (3d-goals B1, B2). fl: x 1 = on, y the camera moved, z an object moved, w the scene's light changed
+// in the last half second. The history's alpha holds how many frames it has gathered; 64 = settled.
+struct FlU { float4x4 invVP; PrevU pv; float4 eye; float4 fl; };
+constant float kHistFull = 64.0;
+// Where this pixel's surface was in the last frame's picture; its history there, checked tap by tap against that
+// frame's guide. False: nothing usable (just uncovered, or from outside the picture).
+bool histFollow(constant FlU& m, const device float4x4* toPrev, uint id, uint2 px, float4 cz, texture2d<float> pnz,
+                texture2d<float> hist, texture2d<float> rhist, thread float4& h, thread float3& rh, thread int2& shift)
+{
+   const float2 sz = float2(pnz.get_width(), pnz.get_height());
+   const float2 ndc = 2.0 * (float2(px) + 0.5) / sz - 1.0;
+   const float4 pw = m.invVP * float4(ndc, 1.0, 1.0);
+   const float3 d = normalize(pw.xyz / pw.w - m.eye.xyz);
+   float3 p = m.eye.xyz + d * cz.w, n = normalize(cz.xyz);
+   bool still = m.fl.y < 0.5;
+   if (id > 0u && m.fl.z > 0.5)
+   {
+      const float4x4 t = toPrev[id - 1u];
+      const float3 q = (t * float4(p, 1.0)).xyz;
+      if (any(abs(q - p) > 1e-6 * (1.0 + abs(p)))) { still = false; p = q; n = normalize((t * float4(n, 0.0)).xyz); }
+   }
+   const float3 v = p - m.pv.eye.xyz;
+   const float dist = length(v);
+   // The guide's distance changes fast across a surface seen edge-on: allow for the slope.
+   const float tol = 0.01 * dist / clamp(abs(dot(n, v)) / max(dist, 1e-6), 0.1, 1.0) + 1e-3;
+   if (still)
+   {
+      const float4 g = pnz.read(px);
+      if (g.w <= 0.0 || abs(g.w - dist) > tol || dot(g.xyz, n) < 0.9) return false;
+      h = hist.read(px); rh = rhist.read(px).rgb; return true;
+   }
+   const float4 c = m.pv.vp * float4(p, 1.0);
+   if (c.w <= 1e-4) return false;
+   const float2 at = (c.xy / c.w * 0.5 + 0.5) * sz - 0.5, f0 = floor(at), fr = at - f0;
+   shift = int2(floor(at + 0.5)) - int2(px);
+   float4 hs = float4(0.0); float3 rs = float3(0.0); float ws = 0.0;
+   for (int y = 0; y < 2; y++) for (int x = 0; x < 2; x++)
+   {
+      const int2 q = int2(f0) + int2(x, y);
+      if (q.x < 0 || q.y < 0 || q.x >= int(sz.x) || q.y >= int(sz.y)) continue;
+      const float4 g = pnz.read(uint2(q));
+      if (g.w <= 0.0 || abs(g.w - dist) > tol || dot(g.xyz, n) < 0.9) continue;
+      const float w = (x == 0 ? 1.0 - fr.x : fr.x) * (y == 0 ? 1.0 - fr.y : fr.y);
+      hs += hist.read(uint2(q)) * w; rs += rhist.read(uint2(q)).rgb * w; ws += w;
+   }
+   if (ws < 0.02) return false;
+   h = hs / ws; rh = rs / ws; return true;
+}
+// How sure we are that the light around this pixel is no longer what the history says: the mean of this frame's traces
+// over a patch of the same surface against the mean of the history at the very same points, in standard errors of
+// that difference. No old ray is traced again. 0 = noise explains it, 1 = the light changed.
+float lightChanged(int2 px, int2 off, float4 cz, texture2d<float> nz, texture2d<float> tr, texture2d<float> hist, int2 shift)
+{
+   const int W = int(nz.get_width()), H = int(nz.get_height()), HW = int(tr.get_width()), HH = int(tr.get_height());
+   const int2 q0 = (px - off + 1) / 2;
+   const float3 lum = float3(0.2126, 0.7152, 0.0722);
+   float sn = 0.0, so = 0.0, sq = 0.0, k = 0.0;
+   for (int y = -3; y <= 3; y++) for (int x = -3; x <= 3; x++)
+   {
+      const int2 q = q0 + int2(x, y) * 2, s = q * 2 + off;
+      if (q.x < 0 || q.y < 0 || q.x >= HW || q.y >= HH || s.x >= W || s.y >= H) continue;
+      const float4 cs = nz.read(uint2(s));
+      if (cs.w <= 0.0 || dot(cs.xyz, cz.xyz) < 0.9 || abs(cs.w - cz.w) > 0.05 * cz.w) continue;
+      const float4 t = tr.read(uint2(q));
+      const int2 hq = s + shift;
+      if (t.a < 0.5 || hq.x < 0 || hq.y < 0 || hq.x >= W || hq.y >= H) continue;
+      const float a = dot(t.rgb, lum), b = dot(hist.read(uint2(hq)).rgb, lum), e = a - b;
+      sn += a; so += b; sq += e * e; k += 1.0;
+   }
+   if (k < 6.0) return 0.0;
+   const float a = sn / k, b = so / k, e = abs(a - b), big = max(max(a, b), 1e-5);
+   const float se = sqrt(max(sq / k - (a - b) * (a - b), 0.0) / (k - 1.0)) + 0.01 * big;
+   return smoothstep(2.0, 4.0, e / se) * smoothstep(0.04, 0.2, e / big);
+}
 struct ResU { float4 p; float4 clear; float4 q; }; // p: blend alpha, tonemap, history valid, refl blend; q: half-res offset x, y, GI on, HDRI background
 struct ResOut { float4 c0 [[color(0)]]; float4 c1 [[color(1)]]; float4 c2 [[color(2)]]; };
 // Joint-bilateral upsample of the half-res trace (3x3 texels, spatial x normal x distance weights, a small floor so
 // thin features fall back to their spatial neighbours), temporal accumulation, then remodulation by the weights.
 fragment ResOut res_fs(SkyOut in [[stage_in]], constant ResU& u [[buffer(0)]], texture2d<float> hdr [[texture(0)]], texture2d<float> gw [[texture(1)]],
                        texture2d<float> hist [[texture(2)]], texture2d<float> rw [[texture(3)]], texture2d<float> rhist [[texture(4)]],
-                       texture2d<float> trG [[texture(5)]], texture2d<float> trR [[texture(6)]], texture2d<float> nz [[texture(7)]])
+                       texture2d<float> trG [[texture(5)]], texture2d<float> trR [[texture(6)]], texture2d<float> nz [[texture(7)]],
+                       constant FlU& mv [[buffer(1)]], const device float4x4* toPrev [[buffer(2)]],
+                       texture2d<float> pnz [[texture(8)]], texture2d<uint> ids [[texture(9)]])
 {
    const uint2 px = uint2(in.pos.xy);
    const float4 c = hdr.read(px);
@@ -1483,16 +1564,32 @@ fragment ResOut res_fs(SkyOut in [[stage_in]], constant ResU& u [[buffer(0)]], t
    }
    const bool haveG = gs > 0.0, haveR = rsum > 0.0;
    g /= max(gs, 1e-8); r /= max(rsum, 1e-8);
-   const float3 h = hist.read(px).rgb;
-   const bool hv = u.p.z > 0.5;
-   const float3 acc = u.q.z < 0.5 ? float3(0.0) : (haveG ? (hv ? mix(h, g, u.p.x) : g) : (hv ? h : float3(0.0))); // GI off -> no GI, never stale history
-   const float3 rh = rhist.read(px).rgb;
-   const bool rv = u.clear.w > 0.5;
-   const float3 racc = wr.a < 0.5 ? float3(0.0) : (haveR ? (rv ? mix(rh, r, u.p.w) : r) : (rv ? rh : float3(0.0)));
+   float3 h = hist.read(px).rgb;
+   bool hv = u.p.z > 0.5;
+   float3 rh = rhist.read(px).rgb;
+   bool rv = u.clear.w > 0.5;
+   float gb = u.p.x, rb = u.p.w, len = kHistFull;
+   if (mv.fl.x > 0.5 && (hv || rv))
+   {
+      float4 hh = hist.read(px);
+      bool found = true; int2 shift = int2(0);
+      if (mv.fl.y > 0.5 || mv.fl.z > 0.5) found = histFollow(mv, toPrev, ids.read(px).x, px, cz, pnz, hist, rhist, hh, rh, shift);
+      len = found ? clamp(hh.a, 1.0, kHistFull) : 0.0;
+      h = hh.rgb; hv = hv && found; rv = rv && found;
+      if (hv && mv.fl.w > 0.5 && u.q.z > 0.5) len = min(len, mix(kHistFull, 1.0, sqrt(lightChanged(int2(px), off, cz, nz, trG, hist, shift))));
+      len = haveG ? min(len + 1.0, kHistFull) : max(len, 1.0);
+      gb = max(u.p.x, 1.0 / len);
+      // A mirror image does not travel with the surface it is seen in: polished surfaces keep the short memory while
+      // anything moves; rough ones follow like the bounce light.
+      const float quick = (mv.fl.y > 0.5 || mv.fl.z > 0.5 || mv.fl.w > 0.5) ? mix(0.7, 0.2, smoothstep(0.15, 0.5, wg.a)) : u.p.w;
+      rb = max(quick, 1.0 / len);
+   }
+   const float3 acc = u.q.z < 0.5 ? float3(0.0) : (haveG ? (hv ? mix(h, g, gb) : g) : (hv ? h : float3(0.0))); // GI off -> no GI, never stale history
+   const float3 racc = wr.a < 0.5 ? float3(0.0) : (haveR ? (rv ? mix(rh, r, rb) : r) : (rv ? rh : float3(0.0)));
    float3 col = c.rgb + wg.rgb * acc + wr.rgb * racc;
    col = toneMap(col, int(u.p.y));
    o.c0 = float4(toSrgb(col), 1.0);
-   o.c1 = float4(acc, 1.0);
+   o.c1 = float4(acc, len);
    o.c2 = float4(racc, 1.0);
    return o;
 }
@@ -1521,7 +1618,7 @@ fragment float4 at_fs(SkyOut in [[stage_in]], constant AtU& u [[buffer(0)]], tex
       const float w = k[abs(x)] * k[abs(y)] * wn * wz;
       sum += gi.read(uint2(q)).rgb * w; wsum += w;
    }
-   return float4(sum / max(wsum, 1e-6), 1.0);
+   return float4(sum / max(wsum, 1e-6), gi.read(uint2(px)).a); // a: the history's length, kept
 }
 // Live depth of field: Render 3D's post blur (Render3DPost.cpp) on the finished picture. The circle of confusion is
 // aperture px x |d - focus| / d from the depth buffer; taps on a golden-angle spiral turned per pixel, each weighted by
@@ -2938,7 +3035,7 @@ kernel void args_k(device atomic_uint* cnt [[buffer(0)]], device uint* argsMesh 
 }
 // Same varyings as VOut (uv, lp zero) so rp_fs and the MRT fragment link with it; Metal refuses a fragment input the
 // vertex stage does not write.
-struct VOutP { float4 pos [[position]]; float3 wp; float3 n; float2 uv; float3 lp; float ps [[point_size]]; };
+struct VOutP { float4 pos [[position]]; float3 wp; float3 n; float2 uv; float3 lp; float ps [[point_size]]; uint iid [[flat]]; };
 // Points are sub-detail copies: lit by the first light and the ambient only, no PBR, no shadows.
 fragment float4 rp_fs(VOut in [[stage_in]], constant FrameU& f [[buffer(1)]], constant InstU& m [[buffer(2)]])
 {
@@ -2963,7 +3060,7 @@ vertex VOutP rp_vs(uint iid [[instance_id]], constant FrameU& f [[buffer(1)]], c
    float4 c = f.viewProj * w;
    c.z = (c.z + c.w) * 0.5;
    c.y = -c.y;
-   VOutP o; o.pos = c; o.wp = w.xyz; o.n = normalize(f.eye.xyz - w.xyz); o.uv = float2(0.0); o.lp = float3(0.0);
+   VOutP o; o.iid = 0u; o.pos = c; o.wp = w.xyz; o.n = normalize(f.eye.xyz - w.xyz); o.uv = float2(0.0); o.lp = float3(0.0);
    o.ps = clamp(length(m[0].xyz) * pxK / max(c.w, 1e-4), 1.5, 16.0); return o;
 }
 vertex VOut ri_vs(uint vid [[vertex_id]], uint iid [[instance_id]], const device float* v [[buffer(0)]], constant FrameU& f [[buffer(1)]],
@@ -2976,7 +3073,7 @@ vertex VOut ri_vs(uint vid [[vertex_id]], uint iid [[instance_id]], const device
    float4 c = f.viewProj * w;
    c.z = (c.z + c.w) * 0.5;
    c.y = -c.y;
-   VOut o; o.pos = c; o.wp = w.xyz; o.n = (m * float4(n, 0.0)).xyz; o.uv = float2(0.0); o.lp = p; o.cw = float3(0.0); o.orand = 0.0; return o;
+   VOut o; o.pos = c; o.wp = w.xyz; o.n = (m * float4(n, 0.0)).xyz; o.uv = float2(0.0); o.lp = p; o.cw = float3(0.0); o.orand = 0.0; o.iid = 0u; return o;
 }
 vertex VOut ri_vs_old(uint vid [[vertex_id]], uint iid [[instance_id]], const device float* v [[buffer(0)]], constant FrameU& f [[buffer(1)]],
                   const device float4x4* models [[buffer(5)]])
@@ -2988,7 +3085,7 @@ vertex VOut ri_vs_old(uint vid [[vertex_id]], uint iid [[instance_id]], const de
    float4 c = f.viewProj * w;
    c.z = (c.z + c.w) * 0.5;
    c.y = -c.y;
-   VOut o; o.pos = c; o.wp = w.xyz; o.n = (m * float4(n, 0.0)).xyz; o.uv = float2(0.0); o.lp = p; o.cw = float3(0.0); o.orand = 0.0; return o; // uniform scale: the model's 3x3 turns normals
+   VOut o; o.pos = c; o.wp = w.xyz; o.n = (m * float4(n, 0.0)).xyz; o.uv = float2(0.0); o.lp = p; o.cw = float3(0.0); o.orand = 0.0; o.iid = 0u; return o; // uniform scale: the model's 3x3 turns normals
 }
 // Runs: consecutive instances sharing a mesh and material drawn in one instanced call; per-copy data from a buffer.
 vertex VOut rr_vs(uint vid [[vertex_id]], uint iid [[instance_id]], const device float* v [[buffer(0)]], constant FrameU& f [[buffer(1)]],
@@ -3002,7 +3099,7 @@ vertex VOut rr_vs(uint vid [[vertex_id]], uint iid [[instance_id]], const device
    float4 c = f.viewProj * w;
    c.z = (c.z + c.w) * 0.5;
    c.y = -c.y;
-   VOut o; o.pos = c; o.wp = w.xyz; o.n = (m.normalM * float4(n, 0.0)).xyz; o.uv = float2(uvs[vid * 2], uvs[vid * 2 + 1]); o.lp = p; o.cw = float3(wr[vid * 3], wr[vid * 3 + 1], wr[vid * 3 + 2]); o.orand = m.mat.objRand; return o;
+   VOut o; o.pos = c; o.wp = w.xyz; o.n = (m.normalM * float4(n, 0.0)).xyz; o.uv = float2(uvs[vid * 2], uvs[vid * 2 + 1]); o.lp = p; o.cw = float3(wr[vid * 3], wr[vid * 3 + 1], wr[vid * 3 + 2]); o.orand = m.mat.objRand; o.iid = first + iid + 1u; return o;
 }
 struct SOut { float4 pos [[position]]; };
 vertex SOut shr_vs(uint vid [[vertex_id]], uint iid [[instance_id]], const device float* v [[buffer(0)]], constant float4x4& lvp [[buffer(1)]],
@@ -3921,7 +4018,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                }
             if (mBlasDirty.size() != mMeshes.size())
                mBlasDirty.assign(mMeshes.size(), 0);
-            mBlasDirty[(size_t)index] = 1;
+            mBlasDirty[(size_t)index] = 1; mShapeNews = true;
             return true;
          }
          Gpu g;
@@ -4331,6 +4428,14 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          }
          MTLRenderPassDescriptor* pass = [MTLRenderPassDescriptor renderPassDescriptor];
          const bool mrt = giOn || rtRefl;
+         const bool follow = mrt && fr.giFollow;
+         if (follow)
+         {
+            if (!mNzP) mNzP = SameAs(mNz);
+            if (!mNzP) return false;
+            std::swap(mNz, mNzP); // mNzP: the guide of the frame the history belongs to
+         }
+         FollowMotion(fr, follow);
          pass.colorAttachments[0].texture = mrt ? mHdr : img.Tex();
          pass.colorAttachments[0].loadAction = MTLLoadActionClear;
          pass.colorAttachments[0].storeAction = MTLStoreActionStore;
@@ -4350,6 +4455,10 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             pass.colorAttachments[3].loadAction = MTLLoadActionClear;
             pass.colorAttachments[3].storeAction = MTLStoreActionStore;
             pass.colorAttachments[3].clearColor = MTLClearColorMake(0, 0, 0, 0);
+            pass.colorAttachments[4].texture = mId;
+            pass.colorAttachments[4].loadAction = MTLLoadActionClear;
+            pass.colorAttachments[4].storeAction = follow ? MTLStoreActionStore : MTLStoreActionDontCare;
+            pass.colorAttachments[4].clearColor = MTLClearColorMake(0, 0, 0, 0);
          }
          }
          pass.depthAttachment.texture = mDepth;
@@ -4472,11 +4581,16 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             [enc drawPrimitives:MTLPrimitiveTypePoint indirectBuffer:bg.argsPt indirectBufferOffset:0];
          }
          [enc endEncoding];
-         if (!mrt) { mHistValid = false; mRValid = false; }
+         if (!mrt) { mHistValid = false; mRValid = false; mFollowed = false; }
          else
          {
             const bool moved = std::memcmp(mLastVP, fr.viewProj, 64) != 0;
+            struct PrevC { float vp[16]; float eye[4]; } pv = {};
+            const bool camKnown = follow && mFollowed && mHistValid; // else today's look-up: the current camera and guide
+            std::memcpy(pv.vp, camKnown ? mLastVP : fr.viewProj, 64);
+            std::memcpy(pv.eye, camKnown ? mLastEye : f.eye, 16);
             std::memcpy(mLastVP, fr.viewProj, 64);
+            std::memcpy(mLastEye, f.eye, 16);
             const int prev = mHistCur, cur = 1 - mHistCur;
             const float offX = (float)(fr.frameIndex & 1u), offY = (float)((fr.frameIndex >> 1) & 1u);
             float inv[16];
@@ -4491,7 +4605,8 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                   tp.colorAttachments[k].storeAction = MTLStoreActionStore;
                }
                id<MTLRenderCommandEncoder> te = [cb renderCommandEncoderWithDescriptor:tp];
-               struct { float invVP[16]; float info[4]; float hist[4]; } tu = {};
+               struct { float invVP[16]; float info[4]; float hist[4]; PrevC pv; } tu = {};
+               tu.pv = pv;
                std::memcpy(tu.invVP, inv, 64);
                tu.info[0] = offX; tu.info[1] = offY; tu.info[2] = (float)img.Width(); tu.info[3] = (float)img.Height();
                tu.hist[0] = (mHistValid && giOn) ? 1.0f : 0.0f;
@@ -4506,6 +4621,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                [te setFragmentTexture:mGiT atIndex:1];
                [te setFragmentTexture:mRefl atIndex:2];
                [te setFragmentTexture:mHist[prev] atIndex:3];
+               [te setFragmentTexture:camKnown ? mNzP : mNz atIndex:4];
                [te useResource:mTlas usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
                for (const Gpu& g : mMeshes) { [te useResource:g.RV() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; [te useResource:g.RI() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RU()) [te useResource:g.RU() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RW()) [te useResource:g.RW() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; }
                for (id<MTLAccelerationStructure> b in mBlas) [te useResource:b usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
@@ -4524,11 +4640,19 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             rp.colorAttachments[2].loadAction = MTLLoadActionDontCare;
             rp.colorAttachments[2].storeAction = MTLStoreActionStore;
             id<MTLRenderCommandEncoder> re = [cb renderCommandEncoderWithDescriptor:rp];
-            float ru[12] = { moved ? 0.6f : fr.giBlend, (float)fr.tonemap, mHistValid ? 1.0f : 0.0f, moved ? 0.7f : 0.12f, 0, 0, 0, 0, offX, offY, giOn ? 1.0f : 0.0f,
+            float ru[12] = { moved && !camKnown ? 0.6f : fr.giBlend, (float)fr.tonemap, mHistValid ? 1.0f : 0.0f, moved && !camKnown ? 0.7f : 0.12f, 0, 0, 0, 0, offX, offY, giOn ? 1.0f : 0.0f,
                              (int(f.envm[0]) & 2) != 0 ? 1.0f : 0.0f };
             Lin3(fr.clearSrgb, ru + 4); // clear colour is stored sRGB-encoded in the target, so undo Lin3
             for (int i = 0; i < 3; i++) ru[4 + i] = fr.clearSrgb[i];
             ru[7] = mRValid ? 1.0f : 0.0f;
+            struct { float invVP[16]; PrevC pv; float eye[4]; float fl[4]; } mu = {};
+            const bool canFollow = camKnown && Inv4(fr.viewProj, mu.invVP);
+            mu.pv = pv; std::memcpy(mu.eye, f.eye, 16);
+            mu.fl[0] = canFollow ? 1.0f : 0.0f; mu.fl[1] = moved ? 1.0f : 0.0f; mu.fl[2] = mAnyMoved ? 1.0f : 0.0f; mu.fl[3] = mLightNews > 0 ? 1.0f : 0.0f;
+            [re setFragmentBytes:&mu length:sizeof(mu) atIndex:1];
+            [re setFragmentBuffer:mToPrev offset:0 atIndex:2];
+            [re setFragmentTexture:camKnown ? mNzP : mNz atIndex:8];
+            [re setFragmentTexture:mId atIndex:9];
             [re setRenderPipelineState:mResPso];
             [re setFragmentBytes:ru length:sizeof(ru) atIndex:0];
             [re setFragmentTexture:mHdr atIndex:0];
@@ -4584,7 +4708,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                [ce drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
                [ce endEncoding];
             }
-            mHistCur = cur; mHistValid = giOn; mRValid = true;
+            mHistCur = cur; mHistValid = giOn; mRValid = true; mFollowed = follow;
          }
          DepthOfField(cb, img, fr, fmt);
          Bloom(cb, img, fr, fmt);
@@ -5532,6 +5656,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          pd.colorAttachments[1].pixelFormat = MTLPixelFormatRGBA16Float;
          pd.colorAttachments[2].pixelFormat = MTLPixelFormatRGBA16Float;
          pd.colorAttachments[3].pixelFormat = MTLPixelFormatRGBA32Float;
+         pd.colorAttachments[4].pixelFormat = MTLPixelFormatR32Uint;
          pd.depthAttachmentPixelFormat = MTLPixelFormatDepth32Float;
          NSError* err = nil;
          mPso = [mDev newRenderPipelineStateWithDescriptor:pd error:&err];
@@ -5613,6 +5738,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                pp.colorAttachments[1].pixelFormat = MTLPixelFormatRGBA16Float;
                pp.colorAttachments[2].pixelFormat = MTLPixelFormatRGBA16Float;
                pp.colorAttachments[3].pixelFormat = MTLPixelFormatRGBA32Float;
+               pp.colorAttachments[4].pixelFormat = MTLPixelFormatR32Uint;
                mPsoPtMrt = [mDev newRenderPipelineStateWithDescriptor:pp error:&err];
                mCullPso = [mDev newComputePipelineStateWithFunction:[mLib newFunctionWithName:@"cull_k"] error:&err];
                mArgsPso = [mDev newComputePipelineStateWithFunction:[mLib newFunctionWithName:@"args_k"] error:&err];
@@ -5623,6 +5749,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             bd.colorAttachments[1].pixelFormat = MTLPixelFormatRGBA16Float;
             bd.colorAttachments[2].pixelFormat = MTLPixelFormatRGBA16Float;
             bd.colorAttachments[3].pixelFormat = MTLPixelFormatRGBA32Float;
+            bd.colorAttachments[4].pixelFormat = MTLPixelFormatR32Uint;
             mPsoBatchMrt = [mDev newRenderPipelineStateWithDescriptor:bd error:&err];
             if (!mPsoBatch || !mPsoBatchMrt) EngineFail(@"batch pipeline", err);
          }
@@ -5648,7 +5775,8 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             gd.colorAttachments[1].pixelFormat = MTLPixelFormatRGBA16Float;
             gd.colorAttachments[2].pixelFormat = MTLPixelFormatRGBA16Float;
             gd.colorAttachments[3].pixelFormat = MTLPixelFormatRGBA32Float;
-            for (int k = 1; k < 4; k++) gd.colorAttachments[k].writeMask = MTLColorWriteMaskNone;
+            gd.colorAttachments[4].pixelFormat = MTLPixelFormatR32Uint;
+            for (int k = 1; k < 5; k++) gd.colorAttachments[k].writeMask = MTLColorWriteMaskNone;
             mBgPsoMrt = [mDev newRenderPipelineStateWithDescriptor:gd error:&err];
             if (!mBgPsoDir || !mBgPsoMrt) EngineFail(@"background pipeline", err);
             MTLDepthStencilDescriptor* bd = [MTLDepthStencilDescriptor new];
@@ -5710,6 +5838,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          pd.colorAttachments[1].pixelFormat = MTLPixelFormatRGBA16Float;
          pd.colorAttachments[2].pixelFormat = MTLPixelFormatRGBA16Float;
          pd.colorAttachments[3].pixelFormat = MTLPixelFormatRGBA32Float;
+         pd.colorAttachments[4].pixelFormat = MTLPixelFormatR32Uint;
          pd.depthAttachmentPixelFormat = MTLPixelFormatDepth32Float;
          mPsoRunInv = [mDev newRenderPipelineStateWithDescriptor:pd error:&err];
          MTLRenderPipelineDescriptor* dd = [MTLRenderPipelineDescriptor new];
@@ -5787,6 +5916,58 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       id<MTLRenderPipelineState> mAtPso = nil, mCompPso = nil, mTrPso = nil;
       id<MTLTexture> mTr[2] = { nil, nil }; // half-res trace: GI irradiance, reflection radiance
       int mHistCur = 0; bool mHistValid = false, mRValid = false; float mLastVP[16] = {};
+      // B1, B2: what the light history needs to follow the picture.
+      id<MTLTexture> mNzP = nil, mId = nil;
+      id<MTLBuffer> mToPrev = nil;                       // per instance: this frame's place to last frame's
+      std::vector<std::array<float, 16>> mPrevModel; std::vector<int> mPrevMesh;
+      bool mAnyMoved = false, mFollowed = false; float mLastEye[4] = {};
+      uint64_t mLightKey = 0; bool mShapeNews = false; int mLightNews = 0;        // frames left in which the history is questioned
+      id<MTLTexture> SameAs(id<MTLTexture> t)
+      {
+         MTLTextureDescriptor* d = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:t.pixelFormat width:t.width height:t.height mipmapped:NO];
+         d.usage = t.usage; d.storageMode = t.storageMode;
+         return [mDev newTextureWithDescriptor:d];
+      }
+      void FollowMotion(const engine::Frame& fr, bool on)
+      {
+         mAnyMoved = false;
+         const size_t n = fr.instances.size();
+         if (!mToPrev || (on && mToPrev.length < n * 64))
+            mToPrev = [mDev newBufferWithLength:std::max<size_t>(on ? n * 128 : 64, 64) options:MTLResourceStorageModeShared];
+         if (!on) { mPrevModel.clear(); mPrevMesh.clear(); mLightNews = 0; mLightKey = 0; return; }
+         const bool known = mPrevModel.size() == n;
+         uint64_t key = 1469598103934665603ull;
+         float* out = (float*)mToPrev.contents;
+         if (known)
+            for (size_t i = 0; i < n && !mAnyMoved; i++)
+               mAnyMoved = mPrevMesh[i] == fr.instances[i].mesh && std::memcmp(mPrevModel[i].data(), fr.instances[i].model, 64) != 0;
+         static const float kId[16] = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 };
+         for (size_t i = 0; i < n; i++)
+         {
+            const engine::Instance& in = fr.instances[i];
+            HMix(key, in.model, 64); HMix(key, &in.mesh, 4); HMix(key, in.baseSrgb, 12); HMix(key, &in.metallic, 4); HMix(key, in.emission, 12);
+            HMix(key, &in.transmission, 4); HMix(key, &in.opacity, 4);
+            if (!mAnyMoved) continue;
+            float inv[16];
+            float* o = out + i * 16;
+            std::memcpy(o, kId, 64);
+            if (mPrevMesh[i] == in.mesh && std::memcmp(mPrevModel[i].data(), in.model, 64) != 0 && Inv4(in.model, inv))
+               for (int c = 0; c < 4; c++)
+                  for (int k = 0; k < 4; k++)
+                     o[c * 4 + k] = mPrevModel[i][k] * inv[c * 4] + mPrevModel[i][4 + k] * inv[c * 4 + 1] + mPrevModel[i][8 + k] * inv[c * 4 + 2] + mPrevModel[i][12 + k] * inv[c * 4 + 3];
+         }
+         for (const engine::Light& l : fr.lights)
+         {
+            const int ty = (int)l.type;
+            HMix(key, &ty, 4); HMix(key, l.vec, 12); HMix(key, l.aim, 12); HMix(key, l.colorSrgb, 12); HMix(key, &l.intensity, 4); HMix(key, &l.spotAngleDeg, 4);
+         }
+         HMix(key, fr.ambientSrgb, 12); HMix(key, &fr.envIntensity, 4); HMix(key, &fr.envRotationRad, 4); HMix(key, &fr.envRev, 8);
+         if (std::exchange(mShapeNews, false)) HMix(key, &fr.frameIndex, sizeof(fr.frameIndex)); // a mesh changed shape
+         if (known || mLightKey) mLightNews = key != mLightKey ? 30 : std::max(0, mLightNews - 1);
+         mLightKey = key;
+         mPrevModel.resize(n); mPrevMesh.resize(n);
+         for (size_t i = 0; i < n; i++) { std::memcpy(mPrevModel[i].data(), fr.instances[i].model, 64); mPrevMesh[i] = fr.instances[i].mesh; }
+      }
       bool Targets(int w, int h)
       {
          if (mHdr && (int)mHdr.width == w && (int)mHdr.height == h)
@@ -5799,14 +5980,15 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          mRefl = [mDev newTextureWithDescriptor:d]; mRHist[0] = [mDev newTextureWithDescriptor:d]; mRHist[1] = [mDev newTextureWithDescriptor:d];
          mAt[0] = [mDev newTextureWithDescriptor:d]; mAt[1] = [mDev newTextureWithDescriptor:d];
          d.pixelFormat = MTLPixelFormatRGBA32Float; // guides at full float: tr_fs rebuilds the position from the distance
-         mNz = [mDev newTextureWithDescriptor:d];
+         mNz = [mDev newTextureWithDescriptor:d]; mNzP = nil; // the second guide is made when the light first follows
+         d.pixelFormat = MTLPixelFormatR32Uint; mId = [mDev newTextureWithDescriptor:d];
          d.pixelFormat = MTLPixelFormatRGBA16Float; d.width = (w + 1) / 2; d.height = (h + 1) / 2;
          mTr[0] = [mDev newTextureWithDescriptor:d]; mTr[1] = [mDev newTextureWithDescriptor:d];
          d.pixelFormat = MTLPixelFormatRGBA8Unorm; mVis = [mDev newTextureWithDescriptor:d];
          d.pixelFormat = MTLPixelFormatRG32Float; mVisD = [mDev newTextureWithDescriptor:d];
          d.pixelFormat = MTLPixelFormatRGBA16Float; mVisF = [mDev newTextureWithDescriptor:d]; mVisE = [mDev newTextureWithDescriptor:d];
          mHistValid = false; mRValid = false;
-         return mHdr && mGiT && mHist[0] && mHist[1] && mRefl && mRHist[0] && mRHist[1] && mNz && mAt[0] && mAt[1] && mTr[0] && mTr[1] && mVis && mVisD && mVisF && mVisE;
+         return mHdr && mGiT && mHist[0] && mHist[1] && mRefl && mRHist[0] && mRHist[1] && mNz && mId && mAt[0] && mAt[1] && mTr[0] && mTr[1] && mVis && mVisD && mVisF && mVisE;
       }
       MTLPixelFormat mFmt = MTLPixelFormatInvalid;
       std::vector<Gpu> mMeshes;

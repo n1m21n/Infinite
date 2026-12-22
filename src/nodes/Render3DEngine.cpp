@@ -913,6 +913,7 @@ bool Render3DNode::CookEngine(int frameId)
    fr.rtShadows = shadowsEnabled && (liveEngineFeatures & 1) != 0;
    fr.rtReflections = (liveEngineFeatures & 2) != 0;
    fr.gi = (liveEngineFeatures & 4) != 0;
+   fr.giFollow = lightFollows;
    fr.frameIndex = ++E.frame;
 
    // Settle: once nothing has changed since the last frame, refine with the path tracer up to ptSamples.

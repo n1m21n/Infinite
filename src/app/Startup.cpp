@@ -23,6 +23,7 @@ namespace app { void LoadUserFonts(); void NoteDialogParentWindow(); }
 
 namespace app
 {
+bool RunLightMoveTest(const char* folder); // selftest/LightMoveTest.cpp
    DawPlugin::Env DawPluginEnv();   // DawPluginSection.cpp
    void DawPluginLaunchRecopy();
 
@@ -1476,6 +1477,14 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
    if (getenv("INFINITE_BRAINLIGHT_GPUTEST") != nullptr)
    {
       const bool ok = RunBrainLightGpuTest();
+      glfwDestroyWindow(window);
+      glfwTerminate();
+      return ok ? 0 : 1;
+   }
+
+   if (const char* folder = getenv("INFINITE_LIGHTMOVETEST"))
+   {
+      const bool ok = RunLightMoveTest(folder);
       glfwDestroyWindow(window);
       glfwTerminate();
       return ok ? 0 : 1;

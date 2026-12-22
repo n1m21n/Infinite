@@ -3562,6 +3562,7 @@ namespace app
          Render3DParamsRow::SliderInt<&Render3DNode::ptBounces>("bounces", params::Render3D::pt_bounces_lo, params::Render3D::pt_bounces_hi),
          Render3DParamsRow::Toggle<&Render3DNode::caustics>("caustics"),
          Render3DParamsRow::Toggle<&Render3DNode::aiClean>("AI clean"),
+         Render3DParamsRow::Toggle<&Render3DNode::lightFollows>("light follows"),
       };
    }
 
