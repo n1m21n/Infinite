@@ -202,6 +202,19 @@ checkpoint first. The audio thread is never touched directly; changes go through
 **Ratchet so it never slides back:** CI fails if coverage drops, if a command has no schema or test, or if a
 panel changes data without going through a command.
 
+### 3.7 Added on a second look
+
+| Missing piece | Why it matters | What to build | With step |
+|---|---|---|---|
+| An agent cannot hear, and reads stills better than motion | "Good" movement and sound must be turned into things it can read | Film strips, motion paths, foot-slide and jitter numbers, spectrograms, beat-to-picture timing | A8 |
+| Person and agent editing at once | One must not silently overwrite the other | Change events carry who did it; an edit against a changed value is refused with the new value; the window shows what the agent touched; the person's action wins | A2 |
+| Worked examples | Fastest way to learn a small piece | A short tested recipe for each area, returned by `infinite api` next to the commands | A3 |
+| What does what in the code | Helps build new nodes and fix bugs without searching | `infinite api where <command or node>` gives the source files and tests, generated from the registry | A1 |
+| Lessons learned | Stops the next agent repeating a mistake | Notes attached to a command or node (known limit, common error), kept in the repo and shown with its help | A3 |
+| Recovery after a crash | A long job must not be lost | Autosave plus a log of commands that can be replayed; a clear report of the call that failed | A4 |
+| Making new things, not only using them | Better nodes and renders need fast trial | A node written in Field or Sketch can be registered, tested, measured and documented through the API, with no rebuild | A7 |
+| Looking better, not only working | No check can fully judge taste | A review sheet: the agent offers a few variants, the person picks, the pick is saved as a reference to compare against | A8 |
+
 ## 4. What the M2 with 8 GB cannot do
 
 | Limit | How we know | What it means |
