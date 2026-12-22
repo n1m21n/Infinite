@@ -20,7 +20,7 @@ from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
-BLENDER = "/Applications/Blender.app/Contents/MacOS/Blender"
+BLENDER = os.environ.get("BLENDER_BIN", "/Applications/Blender.app/Contents/MacOS/Blender")
 INFINITE = os.environ.get("INFINITE_BIN", os.path.join(REPO, "build-dev/Infinite.app/Contents/MacOS/Infinite"))
 BASELINE = os.path.join(HERE, "baseline_physics.json")
 # A case passes while its error stays within this much (relative) of its baseline.
@@ -116,6 +116,13 @@ def yup(p):
     return (p[0], p[2], -p[1])
 
 
+def extra(kind):
+    """Extra keys for the sim node, to A/B a new mode: AB_EXTRA_RIGID="b sleeping 1",
+    AB_EXTRA_CLOTH="b parallelSolve 1", AB_EXTRA_PARTICLES="b halfVelocity 1" (";" between keys)."""
+    raw = os.environ.get("AB_EXTRA_" + {"rigid": "RIGID", "cloth": "CLOTH"}.get(kind, "PARTICLES"), "")
+    return ["  " + k.strip() for k in raw.split(";") if k.strip()]
+
+
 def patch(scene, case):
     """The scene as an Infinite patch: Model 3D (Blender's geo.glb) into the sim node, or a
     Particle System. Node 1 is always the sim node, the one --geometry reads.
@@ -142,7 +149,7 @@ def patch(scene, case):
                   "  f angularDamping %g" % (-math.log(1 - b["angular_damping"]) / 10),
                   "  f gravityX %g" % gx, "  f gravityY %g" % gy, "  f gravityZ %g" % gz,
                   "  b groundEnabled %d" % (scene.get("ground") is not None),
-                  "  f groundHeight %g" % (scene.get("ground") or 0.0), "end"]
+                  "  f groundHeight %g" % (scene.get("ground") or 0.0)] + extra(kind) + ["end"]
     elif kind == "cloth":
         c = scene["cloth"]
         drag = 0.01 * c.get("air_damping", 1.0) * scene.get("fps", 30) / c.get("vertex_mass", 0.3)
@@ -155,7 +162,7 @@ def patch(scene, case):
                   "  f colliderDistance %g" % (0.015 + 0.02), "  f colliderFriction %g" % c.get("friction", 5.0),
                   "  f gravityX %g" % gx, "  f gravityY %g" % gy, "  f gravityZ %g" % gz,
                   "  b groundEnabled %d" % (scene.get("ground") is not None),
-                  "  f groundHeight %g" % (scene.get("ground") or 0.0), "end"]
+                  "  f groundHeight %g" % (scene.get("ground") or 0.0)] + extra(kind) + ["end"]
     else:
         p = scene["particles"]
         v = yup(p["velocity"])
@@ -166,7 +173,7 @@ def patch(scene, case):
                   "  f initialSpeed %g" % speed, "  f speedRandom 0", "  f spread 0",
                   "  f dirX %g" % (v[0] / speed), "  f dirY %g" % (v[1] / speed), "  f dirZ %g" % (v[2] / speed),
                   "  f gravityX %g" % gx, "  f gravityY %g" % gy, "  f gravityZ %g" % gz,
-                  "  f drag 0", "  f mass 1", "end"]
+                  "  f drag 0", "  f mass 1"] + extra(kind) + ["end"]
         return "\n".join(lines) + "\n"
     lines += ["node 2 3D Model 3D", "  s path %s" % os.path.join(case, "geo.glb"),
               "  b normalize 0", "  b recenter 0", "end", "geo 1 0 2"]

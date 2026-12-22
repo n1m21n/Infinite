@@ -50,6 +50,8 @@ bool RunNoteAudit(); // selftest/NoteAudit.cpp
 bool RunIoAudit(); // selftest/IoAudit.cpp
 bool RunGeoAudit(); // selftest/GeoAudit.cpp
 bool GeoAuditWantsGl(); // selftest/GeoAudit.cpp: the section list names DISP
+void RunSimSpeed(); // selftest/SimSpeed.cpp: simulation speed ruler, CPU cases
+void RunSimSpeedGl(); // selftest/SimSpeed.cpp: GL cases (fluid, particles)
 bool RunCompAudit(); // selftest/CompAudit.cpp
 bool RunBciSelftest(); // selftest/BciTests.cpp
 // Resolves the main window's DPI + the manual slider into UiScale::Current(), hands the point
@@ -1415,6 +1417,16 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
    if (getenv("INFINITE_SYSINFO") != nullptr)
    {
       SysInfo::PrintAndExit(window);
+   }
+
+   // Simulation speed ruler (selftest/SimSpeed.cpp, PLAN_SIM_10X block S0).
+   if (getenv("INFINITE_SIMSPEED") != nullptr)
+   {
+      RunSimSpeed();
+      RunSimSpeedGl();
+      glfwDestroyWindow(window);
+      glfwTerminate();
+      return 0;
    }
 
    if (getenv("INFINITE_GEOAUDIT") != nullptr && GeoAuditWantsGl())

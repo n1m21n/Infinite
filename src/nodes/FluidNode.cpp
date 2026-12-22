@@ -442,16 +442,23 @@ void FluidNode::CookIfNeeded(int frameId)
       mReset = true;
    }
 
+   // Each field gets only the channels it uses (PLAN_SIM_10X D4.1): the
+   // pressure solve reads and writes a quarter of the bytes it used to, with
+   // the same 32-bit numbers in the channels that matter.
+   //   velocity  u, v                      RG32F
+   //   pressure, residual/curl              R32F
+   //   divergence (and the swirl force)     RG32F
+   //   obstacles, exactly 0 or 1            R8
+   // Velocity and pressure stay 32-bit: a warm-started pressure runs into the
+   // hundreds, where a half float steps by 0.5 and the projection cannot be exact.
    bool ok = true;
    for (int i = 0; i < 2 && ok; i++)
-      ok = GLUtil::EnsureFbo(mVel[i], simW, simH, GL_RGBA32F, "Fluid")
-        && GLUtil::EnsureFbo(mPressure[i], simW, simH, GL_RGBA32F, "Fluid")
+      ok = GLUtil::EnsureFbo(mVel[i], simW, simH, GL_RG32F, "Fluid")
+        && GLUtil::EnsureFbo(mPressure[i], simW, simH, GL_R32F, "Fluid")
         && GLUtil::EnsureFbo(mDye[i], dyeW, dyeH, GL_RGBA16F, "Fluid");
-   // Velocity and pressure are 32-bit: a warm-started pressure runs into the
-   // hundreds, where a half float steps by 0.5 and the projection cannot be exact.
-   ok = ok && GLUtil::EnsureFbo(mDiv, simW, simH, GL_RGBA32F, "Fluid")
-           && GLUtil::EnsureFbo(mCurl, simW, simH, GL_RGBA32F, "Fluid")
-           && GLUtil::EnsureFbo(mObs, simW, simH, GL_RGBA16F, "Fluid")
+   ok = ok && GLUtil::EnsureFbo(mDiv, simW, simH, GL_RG32F, "Fluid")
+           && GLUtil::EnsureFbo(mCurl, simW, simH, GL_R32F, "Fluid")
+           && GLUtil::EnsureFbo(mObs, simW, simH, GL_R8, "Fluid")
            && GLUtil::EnsureFbo(mOut, dyeW, dyeH, GL_RGBA16F, "Fluid");
    // Coarser levels for the pressure solve: halve until the grid is small.
    mLevels = 1;
@@ -464,11 +471,11 @@ void FluidNode::CookIfNeeded(int frameId)
       mLevels++;
    }
    for (int l = 1; l < mLevels && ok; l++)
-      ok = GLUtil::EnsureFbo(mLvP[l][0], mLvW[l], mLvH[l], GL_RGBA32F, "Fluid")
-        && GLUtil::EnsureFbo(mLvP[l][1], mLvW[l], mLvH[l], GL_RGBA32F, "Fluid")
-        && GLUtil::EnsureFbo(mLvRhs[l], mLvW[l], mLvH[l], GL_RGBA32F, "Fluid")
-        && GLUtil::EnsureFbo(mLvRes[l], mLvW[l], mLvH[l], GL_RGBA32F, "Fluid")
-        && GLUtil::EnsureFbo(mLvObs[l], mLvW[l], mLvH[l], GL_RGBA16F, "Fluid");
+      ok = GLUtil::EnsureFbo(mLvP[l][0], mLvW[l], mLvH[l], GL_R32F, "Fluid")
+        && GLUtil::EnsureFbo(mLvP[l][1], mLvW[l], mLvH[l], GL_R32F, "Fluid")
+        && GLUtil::EnsureFbo(mLvRhs[l], mLvW[l], mLvH[l], GL_R32F, "Fluid")
+        && GLUtil::EnsureFbo(mLvRes[l], mLvW[l], mLvH[l], GL_R32F, "Fluid")
+        && GLUtil::EnsureFbo(mLvObs[l], mLvW[l], mLvH[l], GL_R8, "Fluid");
    if (!ok)
       return;
 
@@ -486,10 +493,13 @@ void FluidNode::CookIfNeeded(int frameId)
    const bool fresh = mReset;
    mReset = false;
 
-   // Obstacles for this frame.
+   // Obstacles for this frame. With nothing wired the grids are all clear and
+   // stay clear, so they are cleared once rather than every frame (and the
+   // coarse levels, made from them, are not remade either).
+   const bool obsClearNow = obsTex == 0 && mObsClear && !fresh && mObs.fbo == mObsClearFbo;
    if (obsTex != 0)
       GLUtil::RunShaderPass(mObs, mProgObs, [&]() { Bind(mProgObs, 0, obsTex, "uSrc"); });
-   else
+   else if (!obsClearNow)
       GLUtil::RunShaderPass(mObs, mProgZero, []() {});
    const unsigned int obs = GLUtil::FboTexture(mObs);
 
@@ -573,8 +583,11 @@ void FluidNode::CookIfNeeded(int frameId)
          lvObs[l] = &mLvObs[l]; lvRhs[l] = &mLvRhs[l]; lvRes[l] = &mLvRes[l];
          lvP[l][0] = &mLvP[l][0]; lvP[l][1] = &mLvP[l][1];
          const GLUtil::Fbo& fineObs = *lvObs[l - 1];
-         GLUtil::RunShaderPass(mLvObs[l], mProgObsDown, [&]() { Bind(mProgObsDown, 0, GLUtil::FboTexture(fineObs), "uFine"); });
+         if (!obsClearNow)
+            GLUtil::RunShaderPass(mLvObs[l], mProgObsDown, [&]() { Bind(mProgObsDown, 0, GLUtil::FboTexture(fineObs), "uFine"); });
       }
+      mObsClear = obsTex == 0;
+      mObsClearFbo = mObs.fbo;
       auto smooth = [&](int l, int n)
       {
          for (int i = 0; i < n; i++)
@@ -603,8 +616,9 @@ void FluidNode::CookIfNeeded(int frameId)
          {
             Bind(mProgRestrict, 0, GLUtil::FboTexture(*lvRes[l]), "uFine");
          });
+         // The correction starts from zero. Only the first buffer needs it:
+         // the first smoothing pass writes every cell of the other.
          GLUtil::RunShaderPass(*lvP[l + 1][0], mProgZero, []() {});
-         GLUtil::RunShaderPass(*lvP[l + 1][1], mProgZero, []() {});
          cur[l + 1] = 0;
       }
       smooth(mLevels - 1, mLevels > 1 ? 30 : post);

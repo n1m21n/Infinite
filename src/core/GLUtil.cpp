@@ -161,8 +161,19 @@ namespace GLUtil
       DestroyFbo(fbo);
       NoteFboAllocation();
 
+      // A matching upload format for the empty image (nothing is uploaded, but
+      // some drivers check the combination anyway).
       GLenum format = GL_RGBA;
-      GLenum type = (internalFormat == GL_RGBA16F || internalFormat == GL_RGBA32F) ? GL_FLOAT : GL_UNSIGNED_BYTE;
+      GLenum type = GL_UNSIGNED_BYTE;
+      switch (internalFormat)
+      {
+         case GL_RGBA16F: case GL_RGBA32F: type = GL_FLOAT; break;
+         case GL_RG16F: case GL_RG32F: format = GL_RG; type = GL_FLOAT; break;
+         case GL_R16F: case GL_R32F: format = GL_RED; type = GL_FLOAT; break;
+         case GL_RG8: format = GL_RG; break;
+         case GL_R8: format = GL_RED; break;
+         default: break;
+      }
 
       glGenFramebuffers(1, &fbo.fbo);
       glGenTextures(1, &fbo.tex);

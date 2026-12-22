@@ -414,7 +414,9 @@ namespace
          return nul->PassthroughSource() == nullptr ? SubKind::Empty : SubKind::Other;
       if (dynamic_cast<MetaBallNode*>(n) != nullptr)
          return SubKind::Meta;
-      if (auto* src = dynamic_cast<IGeometrySource*>(n); src != nullptr && src->GetPointCloud() != nullptr)
+      // The GPU points first: asking a GPU particle system for its cloud reads every particle back.
+      if (auto* src = dynamic_cast<IGeometrySource*>(n);
+          src != nullptr && (src->GetGpuPoints() != nullptr || src->GetPointCloud() != nullptr))
          return SubKind::Points;
       return SubKind::Other;
    }
