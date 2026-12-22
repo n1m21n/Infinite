@@ -686,6 +686,7 @@ namespace app
    {
       using ClothParamsRow = params::Row<ClothNode>;
       const ClothParamsRow kClothParamsRows1[] = {
+         ClothParamsRow::Choice<&ClothNode::solver>("solver", &ClothNode::SolverNames),
          ClothParamsRow::Choice<&ClothNode::pinMode>("pinned", &ClothNode::PinModeNames),
          ClothParamsRow::Slider<&ClothNode::stiffness>("stiffness", 0.0f, 1.0f),
          ClothParamsRow::SliderInt<&ClothNode::iterations>("iterations", params::Cloth::iterations_lo, params::Cloth::iterations_hi),

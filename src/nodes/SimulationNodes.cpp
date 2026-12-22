@@ -1621,6 +1621,7 @@ const std::vector<std::string>& ClothNode::PinModeNames() { return kPinModeNames
 
 void ClothNode::RebuildFromInput()
 {
+   mFastSheet = false;
    mMesh = Mesh();
    mRest = Mesh();
    mConstraints.clear();
@@ -1946,6 +1947,7 @@ void ClothNode::RefreshCollider()
    mColCellRun.clear();
    mColHintTri.clear();
    mColHintCell.clear();
+   mFastCollider = false;
    mColCellMask = 0;
    mCache.Clear();   // the keys were stepped against the old collider
    if (collider == nullptr)
@@ -2504,6 +2506,21 @@ int ClothNode::Advance(float dt)
    mAccumulator += dt;
    int steps = 0;
    const int maxSteps = (int)(std::max(dt, kMaxCatchUp) / kFixedStep) + 1;
+   mFastNormals = false;
+   if (solver == kSolverFast)
+   {
+      float left = mAccumulator;
+      int want = 0;
+      for (; left >= kFixedStep && want < maxSteps; left -= kFixedStep)
+         want++;
+      if (want == 0)
+         return 0;
+      if (RunFast(want))
+      {
+         mAccumulator = left;
+         return want;
+      }
+   }
    while (mAccumulator >= kFixedStep && steps < maxSteps)
    {
       mElapsed += kFixedStep;
@@ -2512,6 +2529,81 @@ int ClothNode::Advance(float dt)
       steps++;
    }
    return steps;
+}
+
+// The fast solver's share of a frame: every step in one go. False when it
+// cannot run here, and the classic solver takes the frame instead.
+bool ClothNode::RunFast(int steps)
+{
+   if (mPinned.empty())
+      return false;
+   if (!mFast)
+   {
+      mFast = std::make_unique<ClothSolver>();
+      mFastSheet = mFastCollider = false;
+   }
+   if (!mFastSheet)
+   {
+      if (!mColoursBuilt)
+         BuildColours();
+      std::vector<ClothSolver::Link> links[2];
+      std::vector<unsigned int> starts[2];
+      for (int set = 0; set < 2; set++)
+      {
+         const std::vector<Constraint>& from = set == 0 ? mConstraints : mBends;
+         starts[set].push_back(0);
+         for (size_t c = 0; c + 1 < mColourStart[set].size(); c++)
+         {
+            for (unsigned int i = mColourStart[set][c]; i < mColourStart[set][c + 1]; i++)
+            {
+               const Constraint& l = from[mColourOrder[set][i]];
+               if (!l.skip)
+                  links[set].push_back({ l.a, l.b, l.rest, 0.0f });
+            }
+            if (links[set].size() > starts[set].back())
+               starts[set].push_back((unsigned int)links[set].size());
+         }
+      }
+      std::vector<unsigned int> triPoints(mMesh.indices.size());
+      for (size_t i = 0; i < triPoints.size(); i++)
+         triPoints[i] = mWeld[mMesh.indices[i]];
+      mFast->SetSheet(mRestPos, mPinned, links, starts, triPoints, mPointTriStart, mPointTris);
+      mFastSheet = true;
+   }
+   if (!mFastCollider)
+   {
+      mFast->SetCollider(mColTris, mColNormals, mColReach, colliderDistance);
+      mFastCollider = true;
+   }
+   ClothSolver::Settings s;
+   s.substeps = iterations;
+   s.stretch = stiffness;
+   s.bend = std::max(0.0f, std::min(stiffness, 1.0f)) * std::pow(std::max(0.0f, std::min(bending, 1.0f)), 2.0f);
+   s.damping = damping;
+   s.invMass = 1.0f / std::max(0.01f, mass);
+   s.pull = shapeRetention > 0.0f ? std::min(1.0f, shapeRetention) * 0.5f * (float)std::max(1, std::min(iterations, 40)) : 0.0f;
+   s.gravity[0] = gravityX; s.gravity[1] = gravityY; s.gravity[2] = gravityZ;
+   s.wind[0] = windX; s.wind[1] = windY; s.wind[2] = windZ;
+   s.turbulence = std::max(0.0f, windTurbulence);
+   s.ground = groundEnabled;
+   s.groundHeight = groundHeight;
+   s.bounce = bounce;
+   s.friction = friction;
+   s.gap = colliderDistance;
+   s.reach = mColReach;
+   s.colliderFriction = colliderFriction;
+   if (!mFast->Run(mPos, mPrev, mNormalScratch, steps, kFixedStep, mElapsed, s))
+      return false;
+   for (int i = 0; i < steps; i++)
+      mElapsed += kFixedStep;
+   mFastNormals = true;
+   return true;
+}
+
+const std::vector<std::string>& ClothNode::SolverNames()
+{
+   static const std::vector<std::string> kNames = { "Classic", "Fast" };
+   return kNames;
 }
 
 // Write the simulated points back out through the weld map, so split
@@ -2537,42 +2629,45 @@ void ClothNode::WriteMesh()
          mMesh.vertices[i].pz = mPos[p * 3 + 2];
       }
    });
-   const size_t triCount = mMesh.indices.size() / 3;
-   if (mFaceNormals.size() != triCount * 3)
-      mFaceNormals.assign(triCount * 3, 0.0f);
-   SimThreads::ParallelFor(triCount, kClothMinPerSlice * 2, [&](size_t begin, size_t end)
-   {
-      for (size_t t = begin; t < end; t++)
-      {
-         const Vertex& a = mMesh.vertices[mMesh.indices[t * 3]];
-         const Vertex& b = mMesh.vertices[mMesh.indices[t * 3 + 1]];
-         const Vertex& c = mMesh.vertices[mMesh.indices[t * 3 + 2]];
-         const float ux = b.px - a.px, uy = b.py - a.py, uz = b.pz - a.pz;
-         const float vx = c.px - a.px, vy = c.py - a.py, vz = c.pz - a.pz;
-         const float nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
-         mFaceNormals[t * 3 + 0] = nx;
-         mFaceNormals[t * 3 + 1] = ny;
-         mFaceNormals[t * 3 + 2] = nz;
-      }
-   });
-   const size_t pointCount = mPinned.size();
    std::vector<float>& acc = mNormalScratch;
-   acc.resize(pointCount * 3);
-   SimThreads::ParallelFor(pointCount, kClothMinPerSlice * 2, [&](size_t begin, size_t end)
+   if (!mFastNormals)
    {
-      for (size_t p = begin; p < end; p++)
+      const size_t triCount = mMesh.indices.size() / 3;
+      if (mFaceNormals.size() != triCount * 3)
+         mFaceNormals.assign(triCount * 3, 0.0f);
+      SimThreads::ParallelFor(triCount, kClothMinPerSlice * 2, [&](size_t begin, size_t end)
       {
-         float nx = 0.0f, ny = 0.0f, nz = 0.0f;
-         for (unsigned int e = mPointTriStart[p]; e < mPointTriStart[p + 1]; e++)
+         for (size_t t = begin; t < end; t++)
          {
-            const float* fn = &mFaceNormals[(size_t)mPointTris[e] * 3];
-            nx += fn[0]; ny += fn[1]; nz += fn[2];
+            const Vertex& a = mMesh.vertices[mMesh.indices[t * 3]];
+            const Vertex& b = mMesh.vertices[mMesh.indices[t * 3 + 1]];
+            const Vertex& c = mMesh.vertices[mMesh.indices[t * 3 + 2]];
+            const float ux = b.px - a.px, uy = b.py - a.py, uz = b.pz - a.pz;
+            const float vx = c.px - a.px, vy = c.py - a.py, vz = c.pz - a.pz;
+            const float nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+            mFaceNormals[t * 3 + 0] = nx;
+            mFaceNormals[t * 3 + 1] = ny;
+            mFaceNormals[t * 3 + 2] = nz;
          }
-         const float len = std::sqrt(nx*nx + ny*ny + nz*nz);
-         if (len > 1e-8f) { nx /= len; ny /= len; nz /= len; }
-         acc[p * 3 + 0] = nx; acc[p * 3 + 1] = ny; acc[p * 3 + 2] = nz;
-      }
-   });
+      });
+      const size_t pointCount = mPinned.size();
+      acc.resize(pointCount * 3);
+      SimThreads::ParallelFor(pointCount, kClothMinPerSlice * 2, [&](size_t begin, size_t end)
+      {
+         for (size_t p = begin; p < end; p++)
+         {
+            float nx = 0.0f, ny = 0.0f, nz = 0.0f;
+            for (unsigned int e = mPointTriStart[p]; e < mPointTriStart[p + 1]; e++)
+            {
+               const float* fn = &mFaceNormals[(size_t)mPointTris[e] * 3];
+               nx += fn[0]; ny += fn[1]; nz += fn[2];
+            }
+            const float len = std::sqrt(nx*nx + ny*ny + nz*nz);
+            if (len > 1e-8f) { nx /= len; ny /= len; nz /= len; }
+            acc[p * 3 + 0] = nx; acc[p * 3 + 1] = ny; acc[p * 3 + 2] = nz;
+         }
+      });
+   }
    SimThreads::ParallelFor(vertexCount, kClothMinPerSlice * 2, [&](size_t begin, size_t end)
    {
       for (size_t i = begin; i < end; i++)

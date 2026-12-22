@@ -886,6 +886,9 @@ set(COMMON_SOURCES
     src/nodes/OceanNode.cpp
     src/nodes/SimulationNodes.cpp
     src/nodes/SimThreads.cpp
+    src/nodes/SimCompute.cpp
+    src/nodes/SimCollide.cpp
+    src/nodes/ClothSolver.cpp
     src/nodes/RigidBodyNode.cpp
     src/nodes/LSystemNode.cpp
     src/nodes/GenerativeNodes.cpp
@@ -1043,6 +1046,7 @@ file(GLOB INFINITE_NOTO_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/ext
 
 set(APPLE_SOURCES
     src/engine/rhi/MetalDevice.mm
+    src/nodes/SimComputeMetal.mm
     src/platform/Platform.mm
     src/platform/MidiOutMac.mm
     src/platform/HeadTracker.mm
@@ -1976,7 +1980,7 @@ endif()
 
 if(APPLE)
     target_include_directories(Infinite PRIVATE "${ORT_MAC_INCLUDE_DIR}")
-    set_source_files_properties(src/engine/rhi/MetalDevice.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
+    set_source_files_properties(src/engine/rhi/MetalDevice.mm src/nodes/SimComputeMetal.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
     set_source_files_properties(src/platform/Platform.mm src/platform/MidiOutMac.mm src/platform/HeadTracker.mm src/audio/AudioFileWriter.mm
         PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
     set_source_files_properties(${SYPHON_SOURCES}

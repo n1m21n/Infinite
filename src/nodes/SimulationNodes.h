@@ -4,6 +4,7 @@
 #include <unordered_map>
 #include <vector>
 
+#include "nodes/ClothSolver.h"
 #include "Geometry3DNodes.h"
 #include "SimCache.h"
 
@@ -304,6 +305,9 @@ public:
    static INode* Create() { return new ClothNode(); }
    const std::string& CookWarning() const override { return mCookWarning; }
    static const std::vector<std::string>& PinModeNames();
+   // Classic: full steps, many passes. Fast: many small steps, one pass each, on the graphics chip.
+   enum Solver { kSolverClassic = 0, kSolverFast, kSolverCount };
+   static const std::vector<std::string>& SolverNames();
 
    unsigned int GetOutputTexture() override { return 0; }
    int GetOutputWidth() const override { return 0; }
@@ -406,6 +410,8 @@ public:
    // in a different order, so a drape can settle a hair differently: a new
    // mode, off unless turned on.
    bool parallelSolve = false;
+   // Changes how a drape settles a little, so a patch keeps Classic until it is switched.
+   int solver = kSolverClassic;
 
    bool inheritMaterial = true;
    float color[3] = { 0.8f, 0.4f, 0.45f };
@@ -464,6 +470,7 @@ public:
       v.Float("subsurface", subsurface); v.Color("subsurfaceColor", subsurfaceColor);
       v.Float("subsurfaceRadius", subsurfaceRadius);
       v.Bool("useCache", useCache); v.Bool("parallelSolve", parallelSolve);
+      v.Int("solver", solver);
    }
    // Sim cache, for tests and the speed ruler.
    size_t CacheKeys() const { return mCache.Count(); }
@@ -490,6 +497,7 @@ private:
    void WriteMesh();
    void BuildColours();
    void SolveLinks(int set, float k);
+   bool RunFast(int steps);
    void BuildPipeline();
    void SolvePipelined(int passes, const float* k, float pull);
 
@@ -543,6 +551,9 @@ private:
    std::vector<unsigned int> mColourOrder[2];
    std::vector<unsigned int> mColourStart[2];
    bool mColoursBuilt = false;
+   std::unique_ptr<ClothSolver> mFast;
+   bool mFastSheet = false, mFastCollider = false;   // the fast solver has the current sheet / collider
+   bool mFastNormals = false;                        // mNormalScratch came from it
    // The in-order solve, several passes at once. Sets: 0 stretch, 1 bend,
    // 2 shape retention (one item per point). mPipeNeed[x][y][i]: how many items
    // of set y must be done before block i of set x may start, which is every
