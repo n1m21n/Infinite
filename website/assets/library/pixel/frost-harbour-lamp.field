@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Frost Harbour Lamp",
+    "author": "Infinite",
+    "description": "Soft winter fog drifting across steel-blue harbour water with one crimson lamp shining down in rippling reflections, inspired by Creative Studio loop references and the pinjare-ice palette.",
+    "domain": "pixel",
+    "palette": "pinjare-ice",
+    "reference_loop": "taste-foggy-teal-harbour-with-one-lamp"
+  },
+  "device": {
+    "code": "// Frost Harbour Lamp (Creative Studio palette: pinjare-ice)\nparam float fog = 0.65 [0.0, 1.2];\nparam float lamp = 0.85 [0.2, 1.5];\nparam float ripple = 0.6 [0.0, 1.5];\n\nvec2 p = (uv - 0.5) * vec2(1.6, 1.0);\nvec3 ice     = vec3(0.871, 0.875, 0.902);\nvec3 steel   = vec3(0.525, 0.612, 0.773);\nvec3 crimson = vec3(0.784, 0.243, 0.341);\nvec3 cobalt  = vec3(0.227, 0.251, 0.733);\nvec3 ink     = vec3(0.098, 0.086, 0.098);\n\nfloat horizon = -0.04;\nvec3 col = mix(steel, ice, smoothstep(0.0, 0.85, clamp((p.y - horizon) / 0.55, 0.0, 1.0)));\nfloat lampX = 0.18;\nfloat lampY = 0.19;\nfloat water = smoothstep(horizon + 0.006, horizon - 0.006, p.y);\nfloat wDepth = clamp((horizon - p.y) / 0.48, 0.0, 1.0);\nvec3 wCol = mix(steel, cobalt, pow(wDepth, 0.85) * 0.72);\nfloat sway = 0.018 * (0.3 + wDepth * 1.4) * sin(p.y * 62.0 - time * 2.6);\nfloat refGlow = exp(-pow(abs(p.x - lampX - sway) / (0.022 + wDepth * 0.085), 2.0) * 2.4) * exp(-wDepth * 1.6);\nwCol += crimson * refGlow * (0.85 + 0.35 * bass) * lamp;\ncol = mix(col, wCol, water);\nfloat ld = length(p - vec2(lampX, lampY));\ncol += crimson * exp(-ld * 7.5) * (0.48 * lamp);\ncol = mix(col, ice, exp(-ld * ld * 950.0) * 0.9);\noutput = vec4(clamp(col, 0.0, 1.0), 1.0);\n",
+    "params": {
+      "fog": 0.65,
+      "lamp": 0.85,
+      "ripple": 0.6
+    }
+  }
+}

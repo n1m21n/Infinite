@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Lotus Water Bloom",
+    "author": "Infinite",
+    "description": "Soft layered rose and plum petals slowly breathing open over rippling warm butter water, inspired by Creative Studio loop references and the plum-butter palette.",
+    "domain": "pixel",
+    "palette": "plum-butter",
+    "reference_loop": "taste-lotus-breathing-open-on-still-wate"
+  },
+  "device": {
+    "code": "// Lotus Water Bloom (Creative Studio palette: plum-butter)\nparam float open = 0.65 [0.2, 1.2];\nparam float ripple = 0.55 [0.0, 1.5];\nparam float glow = 0.8 [0.0, 1.5];\n\nvec2 p = (uv - 0.5) * vec2(1.6, 1.0);\nfloat r = length(p);\nfloat a = atan(p.y, p.x);\n\nvec3 butter = vec3(0.965, 0.886, 0.478);\nvec3 plum   = vec3(0.294, 0.114, 0.247);\nvec3 rose   = vec3(0.906, 0.271, 0.384);\n\nvec3 col = mix(butter, butter * 0.88 + rose * 0.12, clamp(r * 1.15, 0.0, 1.0));\nfloat rings = pow(max(0.0, cos(r * 28.0 - time * 1.4 - 0.25 * sin(a * 3.0 + time * 0.6))), 6.0);\ncol = mix(col, plum, rings * smoothstep(0.16, 0.42, r) * (0.24 * ripple));\n\nfor (int i = 0; i < 4; i++) {\n    float fi = float(i);\n    float count = 8.0 + mod(fi, 2.0) * 2.0;\n    float spin = fi * 0.38 + time * (0.14 - fi * 0.025) * (mod(fi, 2.0) < 0.5 ? 1.0 : -1.0);\n    float rad = (0.29 - fi * 0.055) * (0.85 + 0.2 * open + 0.06 * bass);\n    float ps = pow(abs(cos((a + spin) * count * 0.5)), 0.75);\n    float d = r - rad * (0.62 + 0.38 * ps);\n    col = mix(col, mod(fi, 2.0) < 0.5 ? mix(plum, rose, fi / 3.0) : mix(rose, butter, 0.22 + fi * 0.12), smoothstep(0.009, -0.007, d) * 0.9);\n}\ncol = mix(col, butter, exp(-r * r * 190.0) * glow);\noutput = vec4(clamp(col, 0.0, 1.0), 1.0);\n",
+    "params": {
+      "open": 0.65,
+      "ripple": 0.55,
+      "glow": 0.8
+    }
+  }
+}

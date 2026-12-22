@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Sky Kite Ribbon",
+    "author": "Infinite",
+    "description": "Joyful drifting cloud bands behind bold curved kite ribbons soaring across a bright afternoon sky, inspired by Creative Studio loop references and the connection-daylight palette.",
+    "domain": "pixel",
+    "palette": "connection-daylight",
+    "reference_loop": "taste-swing-from-a-cloud-over-the-dawn-s"
+  },
+  "device": {
+    "code": "// Sky Kite Ribbon (Creative Studio palette: connection-daylight)\nparam float wind = 1.15 [0.2, 2.5];\nparam float bounce = 0.12 [0.02, 0.25];\nparam float sun = 0.95 [0.2, 1.5];\n\nvec2 p = (uv - 0.5) * vec2(1.6, 1.0);\nvec3 sky    = vec3(0.369, 0.690, 1.000);\nvec3 blush  = vec3(1.000, 0.788, 0.812);\nvec3 orange = vec3(1.000, 0.306, 0.102);\nvec3 pink   = vec3(0.941, 0.090, 0.478);\nvec3 blue   = vec3(0.000, 0.063, 0.949);\nvec3 yellow = vec3(1.000, 0.769, 0.000);\n\nvec3 col = mix(blush, sky, smoothstep(0.08, 0.72, clamp(p.y + 0.5, 0.0, 1.0)));\nfloat sd = length(p - vec2(-0.34, 0.20));\ncol += yellow * exp(-sd * 5.0) * 0.28 * sun;\ncol = mix(col, yellow, smoothstep(0.115 + 0.01 * bass, 0.105 + 0.01 * bass, sd));\nfloat ry1 = 0.10 + bounce * sin(p.x * 3.6 - time * wind);\nfloat ry2 = -0.02 + bounce * 0.85 * sin(p.x * 4.2 - time * wind + 1.2);\nfloat ry3 = -0.14 + bounce * 0.72 * sin(p.x * 3.2 - time * wind + 2.3);\ncol = mix(col, orange, smoothstep(0.043, 0.035, abs(p.y - ry1)) * 0.95);\ncol = mix(col, pink,   smoothstep(0.037, 0.029, abs(p.y - ry2)) * 0.95);\ncol = mix(col, blue,   smoothstep(0.033, 0.025, abs(p.y - ry3)) * 0.95);\noutput = vec4(clamp(col, 0.0, 1.0), 1.0);\n",
+    "params": {
+      "wind": 1.15,
+      "bounce": 0.12,
+      "sun": 0.95
+    }
+  }
+}

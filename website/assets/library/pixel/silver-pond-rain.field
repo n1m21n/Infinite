@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Silver Pond Rain",
+    "author": "Infinite",
+    "description": "Quiet night rain rings expanding smoothly between drifting dark lily pads with a soft crimson shimmer, inspired by Creative Studio loop references and the mar-gaya-night palette.",
+    "domain": "pixel",
+    "palette": "mar-gaya-night",
+    "reference_loop": "taste-rain-rings-between-the-lily-pads"
+  },
+  "device": {
+    "code": "// Silver Pond Rain (Creative Studio palette: mar-gaya-night)\nparam float rate = 0.55 [0.1, 1.5];\nparam float rings = 0.85 [0.2, 1.5];\nparam float pads = 0.9 [0.0, 1.0];\n\nvec2 p = (uv - 0.5) * vec2(1.6, 1.0);\nvec3 night   = vec3(0.102, 0.094, 0.098);\nvec3 slate   = vec3(0.220, 0.212, 0.271);\nvec3 ash     = vec3(0.843, 0.765, 0.733);\nvec3 crimson = vec3(0.714, 0.212, 0.220);\nvec3 bone    = vec3(0.941, 0.933, 0.922);\n\nvec3 col = mix(slate * 0.92, night, clamp(length(p) * 1.15, 0.0, 1.0));\nfor (int i = 0; i < 6; i++) {\n    float fi = float(i);\n    vec2 dp = vec2(sin(fi * 2.1) * 0.42, cos(fi * 1.7) * 0.24);\n    float ph = fract(time * rate + fi * 0.27);\n    float d = length(p - dp);\n    float rg = exp(-abs(d - ph * 0.42) * 95.0) * (1.0 - ph);\n    col += (i == 1 ? crimson : ash) * rg * (0.55 + 0.35 * bass) * rings;\n    col += bone * exp(-d * d * 4200.0) * exp(-ph * 7.0);\n}\noutput = vec4(clamp(col, 0.0, 1.0), 1.0);\n",
+    "params": {
+      "rate": 0.55,
+      "rings": 0.85,
+      "pads": 0.9
+    }
+  }
+}

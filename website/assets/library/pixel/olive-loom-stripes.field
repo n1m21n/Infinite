@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Olive Loom Stripes",
+    "author": "Infinite",
+    "description": "Woven brick-red, violet, and olive ribbon bands sliding softly across warm linen threads with cream stitch glints, inspired by Creative Studio loop references and the khatam-olive-brick palette.",
+    "domain": "pixel",
+    "palette": "khatam-olive-brick",
+    "reference_loop": "taste-five-serpents-braid-a-turning-mand"
+  },
+  "device": {
+    "code": "// Olive Loom Stripes (Creative Studio palette: khatam-olive-brick)\nparam float wave = 0.055 [0.01, 0.15];\nparam float speed = 0.65 [0.1, 2.0];\nparam float stitch = 0.8 [0.0, 1.5];\n\nvec2 p = (uv - 0.5) * vec2(1.6, 1.0);\nvec3 umber  = vec3(0.337, 0.243, 0.173);\nvec3 olive  = vec3(0.443, 0.404, 0.239);\nvec3 brick  = vec3(0.843, 0.259, 0.212);\nvec3 violet = vec3(0.514, 0.361, 0.776);\nvec3 cream  = vec3(0.953, 0.918, 0.816);\n\nvec3 col = mix(umber, olive, (0.20 + 0.14 * (0.5 + 0.5 * sin(p.y * 190.0))) * 0.65);\nfor (int i = 0; i < 6; i++) {\n    float fi = float(i);\n    float y0 = (fi - 2.5) * 0.16;\n    float ph = p.x * (5.2 + 0.35 * mod(fi, 3.0)) + fi * 1.15 + time * speed * (mod(fi, 2.0) < 0.5 ? 1.0 : -1.0);\n    float d = abs(p.y - (y0 + (wave + 0.018 * bass) * sin(ph)));\n    float hw = 0.036 + 0.008 * cos(ph * 2.0);\n    vec3 bcol = mod(fi, 3.0) < 0.5 ? brick : (mod(fi, 3.0) < 1.5 ? violet : olive);\n    col = mix(col, bcol * (0.8 + 0.2 * cos(ph)), smoothstep(hw + 0.006, hw - 0.004, d) * 0.92);\n    float st = smoothstep(0.008, 0.002, d) * smoothstep(0.45, 0.65, sin(p.x * 52.0 + fi * 1.7 + time * 1.2));\n    col = mix(col, cream, st * stitch);\n}\noutput = vec4(clamp(col, 0.0, 1.0), 1.0);\n",
+    "params": {
+      "wave": 0.055,
+      "speed": 0.65,
+      "stitch": 0.8
+    }
+  }
+}

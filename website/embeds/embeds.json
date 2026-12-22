@@ -1195,6 +1195,36 @@
       "slug": "firefly-reed-dusk",
       "title": "Firefly Reed Dusk",
       "description": "Warm glowing fireflies rising above swaying dark reeds and calm plum water reflecting a rose-and-lavender evening sky, inspired by Creative Studio loop references and the teri-dusk palette."
+    },
+    {
+      "slug": "lotus-water-bloom",
+      "title": "Lotus Water Bloom",
+      "description": "Soft layered rose and plum petals slowly breathing open over rippling warm butter water, inspired by Creative Studio loop references and the plum-butter palette."
+    },
+    {
+      "slug": "olive-loom-stripes",
+      "title": "Olive Loom Stripes",
+      "description": "Woven brick-red, violet, and olive ribbon bands sliding softly across warm linen threads with cream stitch glints, inspired by Creative Studio loop references and the khatam-olive-brick palette."
+    },
+    {
+      "slug": "frost-harbour-lamp",
+      "title": "Frost Harbour Lamp",
+      "description": "Soft winter fog drifting across steel-blue harbour water with one crimson lamp shining down in rippling reflections, inspired by Creative Studio loop references and the pinjare-ice palette."
+    },
+    {
+      "slug": "silver-pond-rain",
+      "title": "Silver Pond Rain",
+      "description": "Quiet night rain rings expanding smoothly between drifting dark lily pads with a soft crimson shimmer, inspired by Creative Studio loop references and the mar-gaya-night palette."
+    },
+    {
+      "slug": "desert-dune-lamps",
+      "title": "Desert Dune Lamps",
+      "description": "Rolling rust dune ridges beneath a pale moon and warm glowing lamps along the crest, inspired by Creative Studio loop references and the naraka-bone-rust palette."
+    },
+    {
+      "slug": "sky-kite-ribbon",
+      "title": "Sky Kite Ribbon",
+      "description": "Joyful drifting cloud bands behind bold curved kite ribbons soaring across a bright afternoon sky, inspired by Creative Studio loop references and the connection-daylight palette."
     }
   ]
 }

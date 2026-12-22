@@ -1,7 +1,7 @@
 {
  "name": "Infinite Library",
  "url": "https://infinitedevices.org/library.html",
- "count": 1532,
+ "count": 1538,
  "items": [
   {
    "id": "first-sound",
@@ -19918,6 +19918,84 @@
    "preview": "https://infinitedevices.org/assets/library/previews/firefly-reed-dusk.jpg",
    "sample": "",
    "page": "https://infinitedevices.org/library/firefly-reed-dusk.html"
+  },
+  {
+   "id": "lotus-water-bloom",
+   "name": "Lotus Water Bloom",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Soft layered rose and plum petals slowly breathing open over rippling warm butter water, inspired by Creative Studio loop references and the plum-butter palette.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/lotus-water-bloom.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/lotus-water-bloom.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/lotus-water-bloom.html"
+  },
+  {
+   "id": "olive-loom-stripes",
+   "name": "Olive Loom Stripes",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Woven brick-red, violet, and olive ribbon bands sliding softly across warm linen threads with cream stitch glints, inspired by Creative Studio loop references and the khatam-olive-brick palette.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/olive-loom-stripes.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/olive-loom-stripes.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/olive-loom-stripes.html"
+  },
+  {
+   "id": "frost-harbour-lamp",
+   "name": "Frost Harbour Lamp",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Soft winter fog drifting across steel-blue harbour water with one crimson lamp shining down in rippling reflections, inspired by Creative Studio loop references and the pinjare-ice palette.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/frost-harbour-lamp.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/frost-harbour-lamp.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/frost-harbour-lamp.html"
+  },
+  {
+   "id": "silver-pond-rain",
+   "name": "Silver Pond Rain",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Quiet night rain rings expanding smoothly between drifting dark lily pads with a soft crimson shimmer, inspired by Creative Studio loop references and the mar-gaya-night palette.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/silver-pond-rain.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/silver-pond-rain.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/silver-pond-rain.html"
+  },
+  {
+   "id": "desert-dune-lamps",
+   "name": "Desert Dune Lamps",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Rolling rust dune ridges beneath a pale moon and warm glowing lamps along the crest, inspired by Creative Studio loop references and the naraka-bone-rust palette.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/desert-dune-lamps.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/desert-dune-lamps.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/desert-dune-lamps.html"
+  },
+  {
+   "id": "sky-kite-ribbon",
+   "name": "Sky Kite Ribbon",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Joyful drifting cloud bands behind bold curved kite ribbons soaring across a bright afternoon sky, inspired by Creative Studio loop references and the connection-daylight palette.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/sky-kite-ribbon.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/sky-kite-ribbon.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/sky-kite-ribbon.html"
   }
  ]
 }

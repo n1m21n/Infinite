@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Desert Dune Lamps",
+    "author": "Infinite",
+    "description": "Rolling rust dune ridges beneath a pale moon and warm glowing lamps along the crest, inspired by Creative Studio loop references and the naraka-bone-rust palette.",
+    "domain": "pixel",
+    "palette": "naraka-bone-rust",
+    "reference_loop": "taste-lamps-standing-on-blue-dunes"
+  },
+  "device": {
+    "code": "// Desert Dune Lamps (Creative Studio palette: naraka-bone-rust)\nparam float drift = 0.10 [0.0, 0.5];\nparam float glow = 0.85 [0.2, 1.5];\nparam float moon = 0.9 [0.0, 1.2];\n\nvec2 p = (uv - 0.5) * vec2(1.6, 1.0);\nvec3 sky   = vec3(0.082, 0.078, 0.090);\nvec3 rust  = vec3(0.420, 0.271, 0.231);\nvec3 slate = vec3(0.459, 0.475, 0.506);\nvec3 rose  = vec3(0.855, 0.498, 0.518);\nvec3 bone  = vec3(0.863, 0.847, 0.745);\n\nvec3 col = mix(slate * 0.62 + rose * 0.14, sky, smoothstep(0.0, 0.95, clamp((p.y + 0.05) / 0.55, 0.0, 1.0)));\nfloat md = length(p - vec2(-0.36, 0.24));\ncol += bone * exp(-md * 5.2) * 0.20 * moon;\ncol = mix(col, bone, smoothstep(0.078, 0.068, md) * moon);\n\nfloat r1 = 0.06 + 0.065 * sin(p.x * 2.3 + 0.14 + time * drift);\nfloat r2 = -0.08 + 0.075 * sin(p.x * 2.9 + 1.4 + time * drift);\nfloat r3 = -0.24 + 0.060 * sin(p.x * 3.6 + 2.7 + time * drift);\ncol = mix(col, mix(slate, rust, 0.35), smoothstep(r1 + 0.006, r1 - 0.006, p.y));\ncol = mix(col, mix(rust, slate, 0.22), smoothstep(r2 + 0.006, r2 - 0.006, p.y));\ncol = mix(col, rust * 0.72 + sky * 0.28, smoothstep(r3 + 0.006, r3 - 0.006, p.y));\noutput = vec4(clamp(col, 0.0, 1.0), 1.0);\n",
+    "params": {
+      "drift": 0.1,
+      "glow": 0.85,
+      "moon": 0.9
+    }
+  }
+}

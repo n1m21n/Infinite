@@ -21571,7 +21571,133 @@
       "file": "assets/library/pixel/firefly-reed-dusk.field",
       "preview": "assets/library/previews/firefly-reed-dusk.jpg",
       "bytes": 1663
+    },
+    {
+      "id": "lotus-water-bloom",
+      "name": "Lotus Water Bloom",
+      "kind": "Generator",
+      "tags": [
+        "lotus",
+        "water",
+        "petals",
+        "calm",
+        "bloom",
+        "warm"
+      ],
+      "description": "Soft layered rose and plum petals slowly breathing open over rippling warm butter water, inspired by Creative Studio loop references and the plum-butter palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/lotus-water-bloom.field",
+      "preview": "assets/library/previews/lotus-water-bloom.jpg",
+      "bytes": 1805
+    },
+    {
+      "id": "olive-loom-stripes",
+      "name": "Olive Loom Stripes",
+      "kind": "Generator",
+      "tags": [
+        "weave",
+        "stripes",
+        "folk",
+        "warm",
+        "rhythm",
+        "audio-reactive"
+      ],
+      "description": "Woven brick-red, violet, and olive ribbon bands sliding softly across warm linen threads with cream stitch glints, inspired by Creative Studio loop references and the khatam-olive-brick palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/olive-loom-stripes.field",
+      "preview": "assets/library/previews/olive-loom-stripes.jpg",
+      "bytes": 1801
+    },
+    {
+      "id": "frost-harbour-lamp",
+      "name": "Frost Harbour Lamp",
+      "kind": "Generator",
+      "tags": [
+        "harbour",
+        "lamp",
+        "mist",
+        "calm",
+        "water",
+        "reflection"
+      ],
+      "description": "Soft winter fog drifting across steel-blue harbour water with one crimson lamp shining down in rippling reflections, inspired by Creative Studio loop references and the pinjare-ice palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/frost-harbour-lamp.field",
+      "preview": "assets/library/previews/frost-harbour-lamp.jpg",
+      "bytes": 1796
+    },
+    {
+      "id": "silver-pond-rain",
+      "name": "Silver Pond Rain",
+      "kind": "Generator",
+      "tags": [
+        "rain",
+        "pond",
+        "night",
+        "ripples",
+        "calm",
+        "ambient"
+      ],
+      "description": "Quiet night rain rings expanding smoothly between drifting dark lily pads with a soft crimson shimmer, inspired by Creative Studio loop references and the mar-gaya-night palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/silver-pond-rain.field",
+      "preview": "assets/library/previews/silver-pond-rain.jpg",
+      "bytes": 1497
+    },
+    {
+      "id": "desert-dune-lamps",
+      "name": "Desert Dune Lamps",
+      "kind": "Generator",
+      "tags": [
+        "dunes",
+        "lamps",
+        "night",
+        "desert",
+        "calm",
+        "ambient"
+      ],
+      "description": "Rolling rust dune ridges beneath a pale moon and warm glowing lamps along the crest, inspired by Creative Studio loop references and the naraka-bone-rust palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/desert-dune-lamps.field",
+      "preview": "assets/library/previews/desert-dune-lamps.jpg",
+      "bytes": 1705
+    },
+    {
+      "id": "sky-kite-ribbon",
+      "name": "Sky Kite Ribbon",
+      "kind": "Generator",
+      "tags": [
+        "sky",
+        "clouds",
+        "ribbon",
+        "bright",
+        "daylight",
+        "audio-reactive"
+      ],
+      "description": "Joyful drifting cloud bands behind bold curved kite ribbons soaring across a bright afternoon sky, inspired by Creative Studio loop references and the connection-daylight palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/sky-kite-ribbon.field",
+      "preview": "assets/library/previews/sky-kite-ribbon.jpg",
+      "bytes": 1758
     }
   ],
-  "count": 1026
+  "count": 1032
 }
