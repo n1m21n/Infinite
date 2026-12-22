@@ -6,10 +6,15 @@ that builds it.
 Aim: Infinite's 3D as good as Blender where Blender is strong, and clearly ahead where Blender is slow, baked or
 manual. "Generations ahead" cannot be measured, so each goal below has a number or a visible test instead.
 
+**The point of the whole plan:** Infinite is the owner's own engine with all the parts of 3D. The node canvas is
+the friendly front door for people learning the basics. The same engine must be fully driveable by agents with
+commands, with no window. G0 is therefore the base goal, and G1 to G3 are built on it.
+
 ## 1. Goals
 
 | # | Goal | The test against Blender | Numbers to pass (on the M2, 8 GB) | Where Infinite is today |
 |---|---|---|---|---|
+| G0 | An engine that agents can drive completely: every part of 3D reachable by command, with no window, and easy to discover | The same fixed set of 3D jobs given to one agent twice: with Blender headless and its Python API, and with Infinite | 100 % of commands described in one registry and tested. Agent passes 90 % of the jobs, with fewer calls and less time than with Blender. A warm edit and re-look in 1 s or less | Headless render, an `infinite` command, live RPC and two MCP servers exist. Not one complete surface |
 | G1 | Characters that move by their own muscles. No motion capture, no video, no keyframes | Same ground (flat, 10 degree slope, stairs, one push). Blender: a looped walk cycle on a rig. Infinite: the muscle walker. Show side by side | Walks 30 s without falling on all four. Planted foot slides 1 cm or less per step. Knee and hip angle curves inside published human walking ranges. Control and physics 1 ms or less per character per frame | Armature node, glTF skin, IK. No muscles, no walking |
 | G2 | Landscapes and plants that look grown, not stamped | Same size terrain: Blender noise terrain against Infinite eroded terrain, both rendered in Cycles. Same forest scene rendered live and in Cycles | 1024 x 1024 terrain in 2 s or less. Under 0.1 % of cells are dead pits. Rivers branch (flow map). Forest of 1,600 trees at 33 ms a frame, live, 1080p. Live FLIP 0.15 or less against Cycles | L-System node, Instance on Points, Ocean. No terrain or erosion node. Forest of 1,601 trees: 637 ms a frame live |
 | G3 | Bounce light that changes when the scene changes, with no bake | Switch a lamp off, open a door, move a red wall. EEVEE's light probe volumes keep the old light until baked again. Infinite must follow | 95 % of the settled value within 0.5 s. FLIP 0.15 or less against Cycles after 1 s. No frozen ghost light. 30 fps at 1080p | Live engine has one bounce plus history. Raster has a probe grid that waits for the scene to hold still |
@@ -26,19 +31,99 @@ FLIP is an image difference score (0 = same picture). The engine already uses it
 |---|---|
 | Base | `docs/plans/realtime-engine/` and the engine on branch `feature/engine-10x-main` (not in `main` on 2026-12-22). `feature/sim-10x` is already merged into `main` |
 | Which branch to start from | G3 changes engine code, so start from `main` after the engine branch is merged, or from that branch. Ask the owner which |
-| Repo rules | `AGENTS.md`, `docs/project/DECISIONS.md`, the skill for each area. New nodes, panels and modes need the owner's yes (section 8) |
+| Repo rules | `AGENTS.md`, `docs/project/DECISIONS.md`, the skill for each area. New nodes, panels and modes need the owner's yes (section 9) |
 | Licences | Infinite is MIT. Any open code may be read; copyleft code is never copied or translated. MIT, BSD, Apache 2.0 and zlib code may be ported with its notice |
 | Three platforms | Metal work needs a fallback or a clear "not on this platform" for Windows and Linux |
 | Determinism | The same patch gives the same frames. Sims use a fixed time step and a state cache (`src/nodes/SimCache.h`) |
 | Machine | M2, 8 GB shared memory. One build or one heavy job at a time |
 
-## 3. What the M2 with 8 GB cannot do
+## 3. G0: one engine, two front doors
+
+```
+   PEOPLE                                   AGENTS AND SCRIPTS
+   node canvas, panels, 3D View             `infinite` command, MCP, script library
+            \                                      /
+             \                                    /
+              ONE COMMAND REGISTRY  (name, arguments, result, errors)
+                                |
+              ONE ENGINE (scene, geometry, materials, light, animation,
+                          sims, terrain, plants, characters, render)
+                                |
+                    live app   or   a warm headless session
+```
+
+The rule: **nothing may exist only in the window.** A feature is not finished until it has its commands.
+
+### 3.1 What exists today (read from the repo, not run)
+
+| Piece | State |
+|---|---|
+| One door for agent calls | `HandleRpcCommand` in `src/app/graph/Rpc.cpp`: window RPC, headless `--edit`, batches and the Terminal all go through it. Keep it |
+| Command dispatch | Long if/else chains over `Rpc.cpp`, `RpcApp.cpp`, `RpcTerminal.cpp`, `RpcTimeline.cpp` (about 4,300 lines). No single machine-readable list of commands with argument types was found |
+| Node knowledge | `--describe` lists node types, controls, inputs and outputs. Node controls are already declared as table rows (`params::Row`). This is the pattern to copy for commands |
+| `infinite` command | Many verbs: look, edit, patch, timeline, code, see and hear. Batch is one undo step. Errors carry a code, a hint and fixed exit codes |
+| Headless | `--validate`, `--explain`, `--frame`, `--render`, `--edit`, `--audio-summary`. Needs a graphics driver and a hidden window; Linux needs a virtual display |
+| Warm session | `--frame --batch --serve` only, for still frames. `--edit` reads and writes a file each time |
+| MCP | Two servers with different tools: the npm one (12, mostly render and check) and the Python one (14). Neither is the full command set |
+| Not reachable without the window | Selecting mesh elements by mouse, sculpt strokes, 3D View scene items, gizmos and overlays (`docs/headless/GUIDE.md`) |
+| Addressing | A node is an index, `selected`, or a title or type that only one node has |
+| Tests | `tools/ai-engine/task_bench.py`, `edit_fuzz.py`, the Agent bench workflow, `tools/agent-surface/check_surface.py` |
+
+### 3.2 What to build
+
+| Step | What | Done when | Size |
+|---|---|---|---|
+| A0 | Ruler: list every user action (menus, panels, 3D View, mouse tools) and mark which has a command. Write 20 3D agent jobs (build a scene, light it, rig and pose, scatter a forest, animate, render, fix a broken patch) and run them on Infinite and on Blender headless | A coverage number and a baseline score | S |
+| A1 | **Command registry.** Each command declared once: name, arguments with types and ranges, result shape, error codes, changes the patch or not, needs a window or not. Move the if/else commands into it a group at a time | RPC, `--edit`, CLI verbs, help and docs are all generated from it; old names still work | L |
+| A2 | **Generated front ends.** One MCP server with every command, plus a small script library. Retire the hand-written duplicate tool lists after the new one passes their tests | A new command appears everywhere with no extra code | M |
+| A3 | **One call to learn everything.** `infinite capabilities --json`: commands, nodes, controls, recipes, file formats, limits, and what this machine cannot do (for example no MetalFX denoise) | An agent with only this output passes the jobs, without searching the source | S |
+| A4 | **Warm engine session.** `infinite serve`: a long-running headless process that holds a patch and speaks the same protocol as the live app: edit, look, render, undo. Long jobs return a job id with progress and cancel | Same commands work on the live app and on the server; warm edit and re-look in 1 s or less | M |
+| A5 | **Eyes and measurements.** Picture, render passes, object id and pick by name, world boxes, overlap and floating-object checks, frame statistics, audio summary, difference of two states | An agent can find a wrong object position without a person | M |
+| A6 | **Stable names.** Every node and scene object has a lasting name that survives save, load and delete | A script written yesterday still targets the right thing | M |
+| A7 | **Close the window-only gaps.** 3D View scene items, element selection by rule, sculpt strokes as data | Coverage list from A0 reads 100 %, or each exception is agreed by the owner | M |
+| A8 | **Engine core apart from the window.** A library with no UI code, and offscreen graphics (no hidden window, no virtual display) | The server runs on a machine with no screen session; the app links the same library | L |
+
+Order: A0, A1, A3 and A4 first. A8 is the largest change and can follow, moving one department at a time.
+
+### 3.3 Every part of 3D gets the same treatment
+
+For each row: create, change, read back, measure and render, all by command.
+
+| Department | Comes from |
+|---|---|
+| Scene, objects, transforms, cameras, lights | Exists as nodes; close the 3D View gap (A7) |
+| Geometry, mesh edit, sculpt, scatter, instances | Exists; selection and strokes (A7) |
+| Materials and textures | Exists; layers and masks are engine plan row 3.6 |
+| Rig, pose, IK, animation, timeline | Exists in part; muscle characters are G1 |
+| Simulation | `docs/plans/sim-10x/` |
+| Terrain and plants | G2 |
+| Light and render | Engine plan and G3 |
+| Import and export | glTF import exists. No 3D model export was found by a code search; add glTF export |
+
+### 3.4 Rules for every new feature (G1 to G3 included)
+
+| Rule | Example |
+|---|---|
+| It ships with its commands, schema and one test | The Terrain node is not done until an agent can make, change, measure and render terrain |
+| Every answer says what changed | An edit returns the changed values and any new warnings |
+| Every error says how to fix it | Code, message, hint, nearest valid value |
+| One batch is one undo step, and a failed batch changes nothing | Keep the current behaviour |
+| Same input, same output | Needed for agents to check their own work |
+
+### 3.5 The honest comparison with Blender
+
+Blender already runs headless and has a very deep Python API. That is a strong position, not a weak one. Where
+Infinite can be ahead: one typed list an agent can read in one call, checks before running, errors that teach,
+deterministic renders, a warm session, and built-in ways to judge the result. The A0 jobs decide whether that is
+true.
+
+## 4. What the M2 with 8 GB cannot do
 
 | Limit | How we know | What it means |
 |---|---|---|
 | No MetalFX denoiser. The denoised upscaler needs GPU family Apple9 (M3 or newer). M2 is Apple8 | Apple's Metal Feature Set Tables, dated 2026-10-23 | We keep our own live denoiser. MetalFX temporal upscaling (no denoise) does work on M2 and is already used |
 | No ray tracing hardware. Metal ray tracing runs on M2, but on the shader cores | Same table (ray tracing from Apple6); hardware ray tracing came with M3 | Few rays per pixel, heavy reuse over time |
-| Cannot train large muscle-and-reinforcement-learning models | The published systems use big GPUs. One 2026 paper reports 31 GB of GPU memory for one exact muscle-path batch (arXiv 2611.40448, from a search summary) | No 416-muscle whole-body learning. We use a small model and a small search (section 4) |
+| Cannot train large muscle-and-reinforcement-learning models | The published systems use big GPUs. One 2026 paper reports 31 GB of GPU memory for one exact muscle-path batch (arXiv 2611.40448, from a search summary) | No 416-muscle whole-body learning. We use a small model and a small search (section 5) |
 | Cannot do film-level muscle and skin volume simulation live | Judgment, not measured | Skin bulge is a cheap shape trick driven by muscle activation |
 | A dense live forest may stay below 30 fps | Measured: 637 ms a frame today, so about 19x is needed | Stage gates below; if missed, live shows a lighter forest and the settle shows the full one |
 | Live light will not equal Cycles | 1 ray against thousands | Cycles stays the judge. The settled picture is what should match it |
@@ -51,9 +136,9 @@ FLIP is an image difference score (0 = same picture). The engine already uses it
 | Optimise an 82-number walking controller | Minutes to about an hour | 32 tries x 1,000 rounds of 10 s walks, in our own C++ simulator, assumed 100x faster than real time on each of 4 cores: about 13 minutes |
 | Train the small network by copying the controller | Minutes | Plain supervised learning on recorded states and muscle signals |
 
-## 4. G1: characters that move by muscle
+## 5. G1: characters that move by muscle
 
-### 4.1 How muscles move (what the code must copy)
+### 5.1 How muscles move (what the code must copy)
 
 This is standard physiology, written from general knowledge. Check the constants against a textbook or the
 papers before fixing them in code.
@@ -70,7 +155,7 @@ papers before fixing them in code.
 | Spinal rhythm | The cord can keep a walking beat without the brain | A phase clock; for us it can lock to the music tempo |
 | Muscles work in groups | A few patterns explain most movement | The small network outputs a few group signals plus corrections |
 
-### 4.2 Choice of method
+### 5.2 Choice of method
 
 | Source | What it gives | Licence or code | Use |
 |---|---|---|---|
@@ -86,7 +171,7 @@ Plan: write our own small rigid body and muscle simulator in C++, tune a reflex 
 standard search method), then copy that controller into a micro network so one node can blend speed, slope,
 body size and mood smoothly.
 
-### 4.3 Body
+### 5.3 Body
 
 | Part | Source | Licence | Notes |
 |---|---|---|---|
@@ -101,7 +186,7 @@ Skinning: start with what `src/core/Skinning.h` does (linear blend). Then add a 
 (one search found no patent, which proves nothing). Before shipping it, search Google Patents for Mancewicz,
 Le and Lewis, and the assignees Rhythm and Hues and Electronic Arts.
 
-### 4.4 Turning, getting up, faces, hands
+### 5.4 Turning, getting up, faces, hands
 
 | Skill | Method | Honest note |
 |---|---|---|
@@ -113,7 +198,7 @@ Le and Lewis, and the assignees Rhythm and Hues and Electronic Arts.
 | Face | Face units driven by rules: blink rate, gaze targets, breathing, mouth from the audio level | No true speech lip sync |
 | Skin and muscle bulge | Each muscle's activation swells a capsule that pushes nearby skin | A look, not tissue simulation |
 
-### 4.5 Build order for G1
+### 5.5 Build order for G1
 
 | Step | Build | Done when | Size |
 |---|---|---|---|
@@ -129,9 +214,9 @@ Le and Lewis, and the assignees Rhythm and Hues and Electronic Arts.
 Stop rule: if M2 cannot reach a stable walk after three real attempts, switch to a torque-driven walker (Yu 2018
 rewards) with muscles for looks only, and tell the owner.
 
-## 5. G2: landscape and foliage
+## 6. G2: landscape and foliage
 
-### 5.1 Terrain
+### 6.1 Terrain
 
 | Piece | Method | Source and licence |
 |---|---|---|
@@ -143,7 +228,7 @@ rewards) with muscles for looks only, and tell the owner.
 
 Order: CPU first and correct, then Metal compute if the 2 s target is missed.
 
-### 5.2 Plants
+### 6.2 Plants
 
 | Piece | Method | Source and licence |
 |---|---|---|
@@ -153,7 +238,7 @@ Order: CPU first and correct, then Metal compute if the 2 s target is missed.
 | Leaves and grass | Cards with cut-outs and light passing through; grass as instanced blades | Engine already tests leaf holes inside one ray walk (`feature/engine-10x-main`) |
 | Variety cheaply | 8 to 16 tree meshes per species, then instance with random turn, scale and colour | Instance on Points exists |
 
-### 5.3 Big forests on the M2
+### 6.3 Big forests on the M2
 
 Measured today (engine plan row 5.5): city 55 ms and 448 MB; forest of 1,601 trees and 21 million triangles
 637 ms and 453 MB; mesh levels of detail gave only 6 % and were dropped. The cost is rays passing through many
@@ -170,7 +255,7 @@ overlapping tree boxes, so it grows with pixel count. Memory is not the problem.
 Nanite Foliage (Unreal) uses voxels far away. AMD's tetrahedral cages animate huge foliage, tested on a much
 larger GPU. Both are ideas for later; neither is a drop-in for M2.
 
-### 5.4 Test for G2
+### 6.4 Test for G2
 
 | Check | How |
 |---|---|
@@ -182,7 +267,7 @@ larger GPU. Both are ideas for later; neither is a drop-in for M2.
 Fairness note: Blender has strong add-ons for terrain and trees. The test uses what ships or installs free, and
 says which version was used.
 
-### 5.5 Build order for G2
+### 6.5 Build order for G2
 
 | Step | Build | Done when | Size |
 |---|---|---|---|
@@ -190,12 +275,12 @@ says which version was used.
 | L2 | Multi-scale erosion | Rivers branch at two or more sizes | M |
 | L3 | Tree grower (space colonization), bark, leaf cards | 3 species, each from text or a few knobs | M |
 | L4 | Forest layout from terrain masks | 1,600 trees placed in 1 s or less | S |
-| L5 | Ray cost work (table 5.3) | 33 ms live, or a written number for how far it got | L |
+| L5 | Ray cost work (table 6.3) | 33 ms live, or a written number for how far it got | L |
 | L6 | Strand detail for close-ups | Owner asks for it | M |
 
-## 6. G3: bounce light that follows the scene
+## 7. G3: bounce light that follows the scene
 
-### 6.1 What exists now (read from the code on `feature/engine-10x-main`)
+### 7.1 What exists now (read from the code on `feature/engine-10x-main`)
 
 | Path | Bounce light | When the scene changes | Where |
 |---|---|---|---|
@@ -207,7 +292,7 @@ From the 15 % blend alone, a switched-off lamp takes about 19 frames to fade to 
 screen reuse adds to that. Off-screen hits have only the rough tail. The engine's own review also lists blotchy
 bounce light on interior walls.
 
-### 6.2 What to add
+### 7.2 What to add
 
 | Step | What | Why | Sources and licence |
 |---|---|---|---|
@@ -224,7 +309,7 @@ ReSTIR GI as a goal; the code today only picks lights with a single-slot weighte
 pixels or frames. The NVIDIA probe (DDGI) application US 2021/0012562 showed as abandoned on Google Patents in
 a search; related filings were not checked.
 
-### 6.3 Test for G3
+### 7.3 Test for G3
 
 | Check | Pass |
 |---|---|
@@ -238,7 +323,7 @@ a search; related filings were not checked.
 Blender's Cycles also follows every change, but by starting over and waiting for samples. That is the honest
 comparison: we aim to respond almost at once, not to beat Cycles on final quality.
 
-## 7. Where Blender stands
+## 8. Where Blender stands
 
 | Area | Blender | Our opening | Checked? |
 |---|---|---|---|
@@ -249,17 +334,19 @@ comparison: we aim to respond almost at once, not to beat Cycles on final qualit
 | Final render | Cycles is excellent; use it as the judge | None. Aim to match | Engine plan measurements |
 | Real-time light | EEVEE: screen-space tracing plus probe volumes that need a manual bake | Unbaked light that follows changes | Manual (probe bake) by search |
 
-## 8. Order of all the work, and owner decisions
+## 9. Order of all the work, and owner decisions
 
 | Order | Block | Why here |
 |---|---|---|
-| 1 | B0, B1, B2 (light responds) | Smallest, the base exists, visible at once |
-| 2 | L1, L2 (terrain) | Self-contained; also gives G1 real ground |
-| 3 | M1 to M3 (2D walker) | CPU work, proves the hardest idea early |
-| 4 | B3 to B5 (light memory) | Also helps forests |
-| 5 | L3, L4, L5 (trees and forests) | Needs terrain and lighting |
-| 6 | M4 to M6 (3D body) | Needs the walker |
-| 7 | M7, M8, L6 | Polish and the hardest item |
+| 1 | A0, A1, A3, A4 (registry, discovery, warm session) | Everything after it is built once and reachable by agents at once |
+| 2 | B0, B1, B2 (light responds) | Smallest visible win; the base exists |
+| 3 | A2, A5, A6 (one MCP, eyes, stable names) | Agents can then build and check the later work |
+| 4 | L1, L2 (terrain) | Self-contained; also gives G1 real ground |
+| 5 | M1 to M3 (2D walker) | CPU work, proves the hardest idea early |
+| 6 | B3 to B5 (light memory) | Also helps forests |
+| 7 | L3, L4, L5 (trees and forests) | Needs terrain and lighting |
+| 8 | A7, M4 to M6 (window gaps, 3D body) | Needs the walker |
+| 9 | A8, M7, M8, L6 | Engine split, polish and the hardest item |
 
 **Ask the owner before building (yes or no each):**
 
@@ -271,8 +358,10 @@ comparison: we aim to respond almost at once, not to beat Cycles on final qualit
 | 4 | New node or Model 3D mode: Body (Anny) | Mode of Model 3D |
 | 5 | Body and face data as a downloadable extension, not inside the installer | Yes (same rule as other models) |
 | 6 | Start from `main` after the engine branch merges | Yes |
+| 7 | Split the engine core from the window (A8), department by department | Yes, after A1 to A4 work |
+| 8 | New verbs `serve` and `capabilities`, one merged MCP server, glTF export | Yes |
 
-## 9. Licences in one table
+## 10. Licences in one table
 
 | Item | Licence | Can we ship it? |
 |---|---|---|
@@ -288,7 +377,7 @@ comparison: we aim to respond almost at once, not to beat Cycles on final qualit
 | FreeMusco, Bolt | None found | Ideas only |
 | Papers | Not a code licence | Implement from the paper; patents are a separate check |
 
-## 10. What was not checked
+## 11. What was not checked
 
 | Item | State |
 |---|---|
@@ -297,5 +386,6 @@ comparison: we aim to respond almost at once, not to beat Cycles on final qualit
 | Delta mush patents | No answer either way |
 | ReSTIR, DDGI, temporal gradient patents | Seen in search results, claims not read. This plan is not legal advice |
 | Capsaicin licence, Li 2025 code licence | Not confirmed |
-| All M2 speed estimates in section 3 | Not measured |
+| All M2 speed estimates in section 4 | Not measured |
+| The command surface in section 3.1 | Read from code and docs, not run. "No 3D model export" and "no command list" come from searches, so check again in step A0 |
 | Engine numbers quoted here | From the engine plan files; not re-run |
