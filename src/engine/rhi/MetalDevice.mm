@@ -433,18 +433,91 @@ bool histAt(constant PrevU& pv, texture2d<float> nz, texture2d<float> hist, floa
    irr = hist.read(q).rgb;
    return true;
 }
+// The world's light memory (3d-goals B3): what the picture cannot answer, because the place is off screen or hidden. A
+// hash grid of cells in world space (a size that grows with the distance from the eye, six facings) keeps the bounce
+// light arriving at each. Every bounce ray adds what it learnt, a hit reads it back, so light keeps bouncing from
+// frame to frame; wl_k folds each frame's samples into the means and lets go of cells nobody has asked for in a while.
+// Slot: key, samples this frame, their r g b (fixed point), the mean's r g b, how many samples it stands on, last frame.
+constant uint kWlSlots = 1u << 19;
+constant uint kWlWords = 10u;
+constant float kWlScale = 256.0;
+constant float kWlCell = 0.03;
+uint wlMix(uint h) { h ^= h >> 16; h *= 0x7feb352du; h ^= h >> 15; h *= 0x846ca68bu; return h ^ (h >> 16); }
+float wlSize(float3 p, float3 eye, thread int& lv) { lv = int(ceil(log2(max(distance(p, eye) * kWlCell, 1e-5)))); return exp2(float(lv)); }
+int wlFind(device atomic_uint* wl, float3 p, float3 n, float cell, int lv, bool add)
+{
+   const int3 q = int3(floor(p / cell));
+   const float3 a = abs(n);
+   const uint face = a.x > a.y && a.x > a.z ? (n.x > 0.0 ? 0u : 1u) : a.y > a.z ? (n.y > 0.0 ? 2u : 3u) : (n.z > 0.0 ? 4u : 5u);
+   const uint h = wlMix(uint(q.x) + wlMix(uint(q.y) + wlMix(uint(q.z) + wlMix(face + 8u * uint(lv + 64)))));
+   const uint key = max(wlMix(h ^ 0x9e3779b9u), 1u);
+   for (uint k = 0; k < 8u; k++)
+   {
+      const uint s = ((h + k) & (kWlSlots - 1u)) * kWlWords;
+      uint have = atomic_load_explicit(&wl[s], memory_order_relaxed);
+      if (have == key) return int(s);
+      if (have != 0u) continue;
+      if (!add) return -1;
+      if (atomic_compare_exchange_weak_explicit(&wl[s], &have, key, memory_order_relaxed, memory_order_relaxed) || have == key) return int(s);
+   }
+   return -1;
+}
+// The bounce light at a place, false while too little is known. j jitters the place within the surface (cells blur into
+// each other); from: where the ray came from, as a cell reaches round a corner tighter than itself.
+bool wlRead(device atomic_uint* wl, float3 eye, float3 p, float3 n, float3 from, float3 j, thread float3& irr)
+{
+   int lv; const float cell = wlSize(p, eye, lv);
+   if (distance(p, from) < cell) return false;
+   const int s = wlFind(wl, p + (j - n * dot(j, n)) * cell, n, cell, lv, false);
+   if (s < 0 || atomic_load_explicit(&wl[s + 8], memory_order_relaxed) < 32u) return false; // fewer, and one lucky sample shows as a bright spot
+   irr = float3(as_type<float>(atomic_load_explicit(&wl[s + 5], memory_order_relaxed)), as_type<float>(atomic_load_explicit(&wl[s + 6], memory_order_relaxed)),
+                as_type<float>(atomic_load_explicit(&wl[s + 7], memory_order_relaxed)));
+   return true;
+}
+void wlAdd(device atomic_uint* wl, float3 eye, float3 p, float3 n, float3 v)
+{
+   if (!all(isfinite(v))) return;
+   int lv; const float cell = wlSize(p, eye, lv);
+   const int s = wlFind(wl, p, n, cell, lv, true);
+   if (s < 0 || atomic_load_explicit(&wl[s + 1], memory_order_relaxed) > 4096u) return; // the sums stay in 32 bits
+   const uint3 q = uint3(clamp(v, 0.0, 64.0) * kWlScale + 0.5);
+   atomic_fetch_add_explicit(&wl[s + 1], 1u, memory_order_relaxed);
+   atomic_fetch_add_explicit(&wl[s + 2], q.x, memory_order_relaxed);
+   atomic_fetch_add_explicit(&wl[s + 3], q.y, memory_order_relaxed);
+   atomic_fetch_add_explicit(&wl[s + 4], q.z, memory_order_relaxed);
+}
+// u: this frame, the most samples a mean may stand on (few while the light changes, so it follows), frames kept unasked,
+// 1 on the frame a light changed: what was known is wrong everywhere at once, so it is dropped.
+kernel void wl_k(device uint* wl [[buffer(0)]], constant uint4& u [[buffer(1)]], uint i [[thread_position_in_grid]])
+{
+   device uint* c = wl + i * kWlWords;
+   if (c[0] == 0u) return;
+   if (u.w > 0u) c[8] = 0u;
+   if (c[1] > 0u)
+   {
+      const float k = float(c[1]), n = float(min(c[8], u.y));
+      const float3 sum = float3(float(c[2]), float(c[3]), float(c[4])) / kWlScale;
+      const float3 m = (float3(as_type<float>(c[5]), as_type<float>(c[6]), as_type<float>(c[7])) * n + sum) / (n + k);
+      c[5] = as_type<uint>(m.x); c[6] = as_type<uint>(m.y); c[7] = as_type<uint>(m.z);
+      c[8] = min(uint(n + k), u.y); c[9] = u.x;
+      c[1] = c[2] = c[3] = c[4] = 0u;
+   }
+   else if (u.x - c[9] > u.z) for (uint k = 0; k < kWlWords; k++) c[k] = 0u;
+}
 // Reflection: the hit plus its indirect light (walls lit only by bounce light must not mirror black).
 // Noisy per frame; res_fs accumulates reflections over time.
 // A ray that leaves the scene reads the sky prefiltered over the lobe along the mirror direction (its expected value),
 // not along its own jittered direction: one sample of a sun disc in the sky made a speckled blob on the glitter path.
 float3 traceReflection(constant PrevU& pv, constant FrameU& f, texture2d<float> et, instance_acceleration_structure tlas, constant RInst* inst, array<texture2d<float>, 16> maps, float3 o, float3 d, float rough, thread uint& seed,
-                       texture2d<float> nz, texture2d<float> hist, bool hv, float3 dMirror = float3(0.0))
+                       texture2d<float> nz, texture2d<float> hist, bool hv, float3 dMirror, device atomic_uint* wl, bool wlOn)
 {
    float3 hp, hn, alb, mir;
    const bool bounce = f.gi.x > 0.5;
    float3 L = shadeHit(f, et, tlas, inst, maps, o, d, rough, false, hp, hn, alb, mir, !bounce, -1, true, float2(-1.0), dMirror);
    float3 irr;
    if (any(alb > 0.0) && bounce && hv && histAt(pv, nz, hist, hp, hn, irr))
+      L += alb * irr * f.gi.y;
+   else if (any(alb > 0.0) && bounce && wlOn && wlRead(wl, f.eye.xyz, hp, hn, o, float3(rnd(seed), rnd(seed), rnd(seed)) - 0.5, irr))
       L += alb * irr * f.gi.y;
    else if (any(alb > 0.0) && bounce)
    {
@@ -1382,11 +1455,12 @@ struct TrU { float4x4 invVP; float4 info; float4 hist; PrevU pv; }; // info: off
 struct TrOut { float4 g [[color(0)]]; float4 r [[color(1)]]; }; // raw GI irradiance / reflection radiance, a = valid
 fragment TrOut tr_fs(SkyOut in [[stage_in]], constant TrU& u [[buffer(0)]], constant FrameU& f [[buffer(1)]],
                      constant RTArgs& rtArgs [[buffer(3)]], constant RInst* instInfo [[buffer(4)]],
+                     device atomic_uint* wl [[buffer(2)]], // hist.y: 1 = the world's light memory is on
                      texture2d<float> nz [[texture(0)]], texture2d<float> gw [[texture(1)]], texture2d<float> rw [[texture(2)]],
                      texture2d<float> hist [[texture(3)]], texture2d<float> pnz [[texture(4)]], texture2d<float> et [[texture(9)]],
                      array<texture2d<float>, 16> maps [[texture(10)]])
 {
-   const bool hv = u.hist.x > 0.5;
+   const bool hv = u.hist.x > 0.5, wlOn = u.hist.y > 0.5;
    TrOut o; o.g = float4(0.0); o.r = float4(0.0);
    const uint2 px = uint2(in.pos.xy) * 2u + uint2(u.info.xy);
    if (px.x >= uint(u.info.z) || px.y >= uint(u.info.w)) return o;
@@ -1421,6 +1495,24 @@ fragment TrOut tr_fs(SkyOut in [[stage_in]], constant TrU& u [[buffer(0)]], cons
             L1 += mir * (hv && any(alb2 > 0.0) && histAt(u.pv, pnz, hist, hp2, hn2, irr2) ? L2 + alb2 * irr2
                                                                                   : L2 / (1.0 - clamp(dot(alb2, float3(0.3333)), 0.0, 0.8)));
          }
+         else if (any(alb > 0.0) && wlOn)
+         {
+            const bool known = wlRead(wl, f.eye.xyz, hp, hn, org, float3(rnd(seed), rnd(seed), rnd(seed)) - 0.5, irr);
+            if (known) L1 += alb * irr;
+            if (!known || rnd(seed) < 0.125)
+            {
+               float3 hp2, hn2, alb2, mir2, irr2;
+               const float3 o2 = hp + hn * f.shQ.w;
+               float3 L2 = shadeHit(f, et, rtArgs.tlas, instInfo, maps, o2, cosineDir(hn, rnd(seed), rnd(seed)), 1.0, true, hp2, hn2, alb2, mir2, true, int(rnd(seed) * f.params.w), true, float2(rnd(seed), rnd(seed)));
+               if (any(alb2 > 0.0))
+               {
+                  if ((hv && histAt(u.pv, pnz, hist, hp2, hn2, irr2)) || (u.hist.z < 0.5 && wlRead(wl, f.eye.xyz, hp2, hn2, o2, float3(rnd(seed), rnd(seed), rnd(seed)) - 0.5, irr2))) L2 += alb2 * irr2; // not while a light changes: cells would hand the old light round
+                  else L2 /= 1.0 - clamp(dot(alb2, float3(0.3333)), 0.0, 0.8); // nothing known there yet: the geometric tail
+               }
+               wlAdd(wl, f.eye.xyz, hp, hn, L2);
+               if (!known) L1 += alb * L2;
+            }
+         }
          else if (any(alb > 0.0) && ((uint(f.gi.z) >> 2) & 1u) == 0u)
          {
             // Second bounce every other 4-frame cycle at twice the weight (unbiased; the history blends it);
@@ -1434,6 +1526,7 @@ fragment TrOut tr_fs(SkyOut in [[stage_in]], constant TrU& u [[buffer(0)]], cons
          acc += L1;
       }
       o.g = float4(acc / float(rays), 1.0);
+      if (wlOn) wlAdd(wl, f.eye.xyz, org - n * f.shQ.w, n, o.g.rgb); // what the eye sees is known when it turns away
    }
    if (rw.read(px).w > 0.5)
    {
@@ -1444,7 +1537,7 @@ fragment TrOut tr_fs(SkyOut in [[stage_in]], constant TrU& u [[buffer(0)]], cons
          jd = reflect(d, ggxSampleH(n, rough * rough, rnd(rs), rnd(rs))); // the GGX lobe the tracer samples
          if (dot(jd, n) < 0.02) jd = normalize(jd + n * (0.02 - dot(jd, n)));
       }
-      o.r = float4(traceReflection(u.pv, f, et, rtArgs.tlas, instInfo, maps, org, jd, rough, rs, pnz, hist, hv, reflect(d, n)), 1.0);
+      o.r = float4(traceReflection(u.pv, f, et, rtArgs.tlas, instInfo, maps, org, jd, rough, rs, pnz, hist, hv, reflect(d, n), wl, wlOn), 1.0);
    }
    return o;
 }
@@ -1456,7 +1549,7 @@ constant float kHistFull = 64.0;
 // Where this pixel's surface was in the last frame's picture; its history there, checked tap by tap against that
 // frame's guide. False: nothing usable (just uncovered, or from outside the picture).
 bool histFollow(constant FlU& m, const device float4x4* toPrev, uint id, uint2 px, float4 cz, texture2d<float> pnz,
-                texture2d<float> hist, texture2d<float> rhist, thread float4& h, thread float3& rh, thread int2& shift)
+                texture2d<float> hist, texture2d<float> rhist, thread float4& h, thread float4& rh, thread int2& shift)
 {
    const float2 sz = float2(pnz.get_width(), pnz.get_height());
    const float2 ndc = 2.0 * (float2(px) + 0.5) / sz - 1.0;
@@ -1478,13 +1571,13 @@ bool histFollow(constant FlU& m, const device float4x4* toPrev, uint id, uint2 p
    {
       const float4 g = pnz.read(px);
       if (g.w <= 0.0 || abs(g.w - dist) > tol || dot(g.xyz, n) < 0.9) return false;
-      h = hist.read(px); rh = rhist.read(px).rgb; return true;
+      h = hist.read(px); rh = rhist.read(px); return true;
    }
    const float4 c = m.pv.vp * float4(p, 1.0);
    if (c.w <= 1e-4) return false;
    const float2 at = (c.xy / c.w * 0.5 + 0.5) * sz - 0.5, f0 = floor(at), fr = at - f0;
    shift = int2(floor(at + 0.5)) - int2(px);
-   float4 hs = float4(0.0); float3 rs = float3(0.0); float ws = 0.0;
+   float4 hs = float4(0.0), rs = float4(0.0); float ws = 0.0;
    for (int y = 0; y < 2; y++) for (int x = 0; x < 2; x++)
    {
       const int2 q = int2(f0) + int2(x, y);
@@ -1492,7 +1585,7 @@ bool histFollow(constant FlU& m, const device float4x4* toPrev, uint id, uint2 p
       const float4 g = pnz.read(uint2(q));
       if (g.w <= 0.0 || abs(g.w - dist) > tol || dot(g.xyz, n) < 0.9) continue;
       const float w = (x == 0 ? 1.0 - fr.x : fr.x) * (y == 0 ? 1.0 - fr.y : fr.y);
-      hs += hist.read(uint2(q)) * w; rs += rhist.read(uint2(q)).rgb * w; ws += w;
+      hs += hist.read(uint2(q)) * w; rs += rhist.read(uint2(q)) * w; ws += w;
    }
    if (ws < 0.02) return false;
    h = hs / ws; rh = rs / ws; return true;
@@ -1566,7 +1659,7 @@ fragment ResOut res_fs(SkyOut in [[stage_in]], constant ResU& u [[buffer(0)]], t
    g /= max(gs, 1e-8); r /= max(rsum, 1e-8);
    float3 h = hist.read(px).rgb;
    bool hv = u.p.z > 0.5;
-   float3 rh = rhist.read(px).rgb;
+   float4 rh = rhist.read(px); // a: the mean square of the bounce light's brightness, for the cleaning (B5)
    bool rv = u.clear.w > 0.5;
    float gb = u.p.x, rb = u.p.w, len = kHistFull;
    if (mv.fl.x > 0.5 && (hv || rv))
@@ -1585,20 +1678,23 @@ fragment ResOut res_fs(SkyOut in [[stage_in]], constant ResU& u [[buffer(0)]], t
       rb = max(quick, 1.0 / len);
    }
    const float3 acc = u.q.z < 0.5 ? float3(0.0) : (haveG ? (hv ? mix(h, g, gb) : g) : (hv ? h : float3(0.0))); // GI off -> no GI, never stale history
-   const float3 racc = wr.a < 0.5 ? float3(0.0) : (haveR ? (rv ? mix(rh, r, rb) : r) : (rv ? rh : float3(0.0)));
+   const float3 racc = wr.a < 0.5 ? float3(0.0) : (haveR ? (rv ? mix(rh.rgb, r, rb) : r) : (rv ? rh.rgb : float3(0.0)));
    float3 col = c.rgb + wg.rgb * acc + wr.rgb * racc;
    col = toneMap(col, int(u.p.y));
    o.c0 = float4(toSrgb(col), 1.0);
    o.c1 = float4(acc, len);
-   o.c2 = float4(racc, 1.0);
+   const float lg = dot(g, float3(0.2126, 0.7152, 0.0722));
+   o.c2 = float4(racc, mv.fl.x > 0.5 ? (haveG ? (hv && rv ? mix(rh.a, lg * lg, gb) : lg * lg) : rh.a) : 1.0);
    return o;
 }
 
 
 // ---- GI denoiser (R3): edge-aware a-trous over the temporally accumulated GI, 5x5 B3 kernel at growing steps,
 // weights stopped by normal and distance so light does not bleed across edges; then the composite.
-struct AtU { float4 p; }; // x step
-fragment float4 at_fs(SkyOut in [[stage_in]], constant AtU& u [[buffer(0)]], texture2d<float> gi [[texture(0)]], texture2d<float> nz [[texture(1)]])
+// Light that follows (B5): p.y > 0 also stops the blur at differences larger than the noise that is left there, so
+// settled light keeps its contact shadows and only what is still noisy is smoothed.
+struct AtU { float4 p; }; // x step, y how many standard errors a neighbour may differ by (0: any)
+fragment float4 at_fs(SkyOut in [[stage_in]], constant AtU& u [[buffer(0)]], texture2d<float> gi [[texture(0)]], texture2d<float> nz [[texture(1)]], texture2d<float> sq [[texture(2)]])
 {
    const int2 px = int2(in.pos.xy);
    const float4 c = nz.read(uint2(px));
@@ -1606,6 +1702,28 @@ fragment float4 at_fs(SkyOut in [[stage_in]], constant AtU& u [[buffer(0)]], tex
    const int step = int(u.p.x);
    const float k[3] = { 0.375, 0.25, 0.0625 };
    const int W = int(gi.get_width()), H = int(gi.get_height());
+   const float3 lum = float3(0.2126, 0.7152, 0.0722);
+   const float4 g0 = gi.read(uint2(px));
+   float l0 = 0.0;
+   float may = 0.0; // the largest difference noise explains; 0 = not asked, or too young to tell
+   if (u.p.y > 0.0 && g0.a > 4.0)
+   {
+      // A place is compared by what its neighbourhood shows, not by its own value: a lone bright sample would
+      // otherwise find every neighbour too different and stay as a speck.
+      float var = 0.0, k9 = 0.0;
+      for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++)
+      {
+         const int2 q = clamp(px + int2(x, y) * 3, int2(0), int2(W, H) - 1);
+         const float4 cq = nz.read(uint2(q));
+         if (cq.w <= 0.0) continue;
+         const float w = pow(max(dot(c.xyz, cq.xyz), 0.0), 64.0) * exp(-abs(cq.w - c.w) / (0.04 * c.w + 1e-3)) + 1e-4;
+         const float l = dot(gi.read(uint2(q)).rgb, lum);
+         var += w * max(sq.read(uint2(q)).a - l * l, 0.0); l0 += w * l; k9 += w;
+      }
+      l0 /= k9;
+      // The history has been through this blur, so its samples are no longer independent: count few of them.
+      may = u.p.y * sqrt(var / k9 / min(g0.a, 12.0)) + 0.02 * l0 + 1e-5;
+   }
    float3 sum = float3(0.0); float wsum = 0.0;
    for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++)
    {
@@ -1615,8 +1733,9 @@ fragment float4 at_fs(SkyOut in [[stage_in]], constant AtU& u [[buffer(0)]], tex
       if (cq.w <= 0.0) continue;
       const float wn = pow(max(dot(c.xyz, cq.xyz), 0.0), 64.0);
       const float wz = exp(-abs(cq.w - c.w) / max(0.01 * c.w * float(step) * length(float2(x, y)) + 1e-3, 1e-3));
-      const float w = k[abs(x)] * k[abs(y)] * wn * wz;
-      sum += gi.read(uint2(q)).rgb * w; wsum += w;
+      const float3 gq = gi.read(uint2(q)).rgb;
+      const float w = k[abs(x)] * k[abs(y)] * wn * wz * (may > 0.0 ? exp(-abs(dot(gq, lum) - l0) / may) : 1.0);
+      sum += gq * w; wsum += w;
    }
    return float4(sum / max(wsum, 1e-6), gi.read(uint2(px)).a); // a: the history's length, kept
 }
@@ -4610,6 +4729,10 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                std::memcpy(tu.invVP, inv, 64);
                tu.info[0] = offX; tu.info[1] = offY; tu.info[2] = (float)img.Width(); tu.info[3] = (float)img.Height();
                tu.hist[0] = (mHistValid && giOn) ? 1.0f : 0.0f;
+               const bool remember = follow && giOn && mWlPso;
+               tu.hist[1] = remember ? 1.0f : 0.0f; tu.hist[2] = mLightNews > 0 ? 1.0f : 0.0f;
+               LightMemory(remember);
+               [te setFragmentBuffer:mWlBuf offset:0 atIndex:2];
                [te setRenderPipelineState:mTrPso];
                [te setFragmentTextures:mMapSlot withRange:NSMakeRange(10, engine::kMaxTextures)]; // row 2.4: field images at a traced hit
                [te setFragmentBytes:&tu length:sizeof(tu) atIndex:0];
@@ -4628,6 +4751,16 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                UseMerged(te);
                [te drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
                [te endEncoding];
+               if (remember)
+               {
+                  id<MTLComputeCommandEncoder> we = [cb computeCommandEncoder];
+                  const uint32_t wu[4] = { (uint32_t)fr.frameIndex, mLightNews > 0 || mAnyMoved ? kWlQuick : kWlCalm, kWlKeep, mLightNews == kLightNews ? 1u : 0u };
+                  [we setComputePipelineState:mWlPso];
+                  [we setBuffer:mWlBuf offset:0 atIndex:0];
+                  [we setBytes:wu length:sizeof(wu) atIndex:1];
+                  [we dispatchThreads:MTLSizeMake(kWlSlots, 1, 1) threadsPerThreadgroup:MTLSizeMake(mWlPso.threadExecutionWidth, 1, 1)];
+                  [we endEncoding];
+               }
             }
             MTLRenderPassDescriptor* rp = [MTLRenderPassDescriptor renderPassDescriptor];
             rp.colorAttachments[0].texture = img.Tex();
@@ -4677,11 +4810,12 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                   ap.colorAttachments[0].loadAction = MTLLoadActionDontCare;
                   ap.colorAttachments[0].storeAction = MTLStoreActionStore;
                   id<MTLRenderCommandEncoder> ae = [cb renderCommandEncoderWithDescriptor:ap];
-                  const float au[4] = { (float)(1 << it), 0, 0, 0 };
+                  const float au[4] = { (float)(1 << it), canFollow ? 4.0f / (float)(1 << it) : 0.0f, 0, 0 };
                   [ae setRenderPipelineState:mAtPso];
                   [ae setFragmentBytes:au length:sizeof(au) atIndex:0];
                   [ae setFragmentTexture:src atIndex:0];
                   [ae setFragmentTexture:mNz atIndex:1];
+                  [ae setFragmentTexture:mRHist[cur] atIndex:2];
                   [ae drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
                   [ae endEncoding];
                   if (it == 0)
@@ -5682,6 +5816,8 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             ad.colorAttachments[1].pixelFormat = MTLPixelFormatRGBA16Float;
             mTrPso = [mDev newRenderPipelineStateWithDescriptor:ad error:&err];
             if (!mTrPso) EngineFail(@"trace pipeline", err);
+            mWlPso = [mDev newComputePipelineStateWithFunction:[mLib newFunctionWithName:@"wl_k"] error:&err];
+            if (!mWlPso) EngineFail(@"light memory pipeline", err);
          }
          MTLRenderPipelineDescriptor* dd2 = [MTLRenderPipelineDescriptor new];
          dd2.vertexFunction = pd.vertexFunction;
@@ -5921,12 +6057,22 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       id<MTLBuffer> mToPrev = nil;                       // per instance: this frame's place to last frame's
       std::vector<std::array<float, 16>> mPrevModel; std::vector<int> mPrevMesh;
       bool mAnyMoved = false, mFollowed = false; float mLastEye[4] = {};
+      static constexpr int kLightNews = 30;
       uint64_t mLightKey = 0; bool mShapeNews = false; int mLightNews = 0;        // frames left in which the history is questioned
       id<MTLTexture> SameAs(id<MTLTexture> t)
       {
          MTLTextureDescriptor* d = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:t.pixelFormat width:t.width height:t.height mipmapped:NO];
          d.usage = t.usage; d.storageMode = t.storageMode;
          return [mDev newTextureWithDescriptor:d];
+      }
+      // The world's light memory (B3): 20 MB while light follows, a stub otherwise. A fresh one starts empty.
+      static constexpr uint32_t kWlSlots = 1u << 19, kWlCalm = 512, kWlQuick = 48, kWlKeep = 240;
+      id<MTLBuffer> mWlBuf = nil; id<MTLComputePipelineState> mWlPso = nil;
+      void LightMemory(bool on)
+      {
+         const NSUInteger len = on ? (NSUInteger)kWlSlots * 40 : 64;
+         if (mWlBuf && mWlBuf.length == len) return;
+         mWlBuf = [mDev newBufferWithLength:len options:MTLResourceStorageModeShared]; // new shared memory comes zeroed
       }
       void FollowMotion(const engine::Frame& fr, bool on)
       {
@@ -5963,7 +6109,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          }
          HMix(key, fr.ambientSrgb, 12); HMix(key, &fr.envIntensity, 4); HMix(key, &fr.envRotationRad, 4); HMix(key, &fr.envRev, 8);
          if (std::exchange(mShapeNews, false)) HMix(key, &fr.frameIndex, sizeof(fr.frameIndex)); // a mesh changed shape
-         if (known || mLightKey) mLightNews = key != mLightKey ? 30 : std::max(0, mLightNews - 1);
+         if (known || mLightKey) mLightNews = key != mLightKey ? kLightNews : std::max(0, mLightNews - 1);
          mLightKey = key;
          mPrevModel.resize(n); mPrevMesh.resize(n);
          for (size_t i = 0; i < n; i++) { std::memcpy(mPrevModel[i].data(), fr.instances[i].model, 64); mPrevMesh[i] = fr.instances[i].mesh; }
