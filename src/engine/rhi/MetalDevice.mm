@@ -257,6 +257,9 @@ float sunVis(instance_acceleration_structure tlas, constant RInst* inst, bool th
 }
 struct RInst { ulong vb; ulong ib; ulong uvb; ulong wr; float4x4 normalM; MatRec mat; }; // the rays' view: mesh buffers + the same record (base times the albedo map's mean on GI rays)
 // Row 4.2 shadow linking: li >= 0 only for a light some object lets through (color.w -1); that object's bit li is set.
+// The record of what a ray hit. Copies merged into one structure are its geometries: the first has the structure's own
+// record, the others follow each other from the one its normalM[3][3] names.
+template <typename H> inline uint recOf(constant RInst* inst, H h) { return h.geometry_id == 0u ? uint(h.instance_id) : as_type<uint>(inst[h.instance_id].normalM[3][3]) + h.geometry_id; }
 inline bool noShadowBy(constant RInst* inst, uint id, int li) { return li >= 0 && li < 32 && ((as_type<uint>(inst[id].mat.noShadow) >> uint(li)) & 1u) != 0u; }
 inline int shLink(constant LightU& L, int i) { return L.color.w < -0.5 ? i : -1; }
 // Row 5.2: a shadow ray's visibility. Light reaching a strand passes the other strands by exp(-0.7) each, re-traced
@@ -274,10 +277,10 @@ float shadowT(instance_acceleration_structure tlas, constant RInst* inst, bool t
       ray r(o, d, t0, tmax);
       intersection_result<triangle_data, instancing> h = it.intersect(r, tlas, 1);
       if (h.type != intersection_type::triangle) return T;
-      if (noShadowBy(inst, h.instance_id, li)) { t0 = h.distance + 1e-4; continue; } // this object lets the light through
+      if (noShadowBy(inst, recOf(inst, h), li)) { t0 = h.distance + 1e-4; continue; } // this object lets the light through
       if (!thru) return 0.0;
       k++;
-      constant RInst& I = inst[h.instance_id];
+      constant RInst& I = inst[recOf(inst, h)];
       if (I.mat.strandFrom < 0.5 || float(h.primitive_id) < I.mat.strandFrom - 1.0) return 0.0;
       T *= 0.49658530; // exp(-0.7)
       t0 = h.distance + 1e-4;
@@ -309,7 +312,7 @@ float3 shadeHit(constant FrameU& f, texture2d<float> et, instance_acceleration_s
    ray r(o, d, 0.0, 1e4);
    intersection_result<triangle_data, instancing> h = it.intersect(r, tlas);
    if (h.type != intersection_type::triangle) return giMode ? sampleEnv(f, et, d, 1.0) * f.ambient.xyz * 3.0 : sampleEnv(f, et, any(missDir != 0.0) ? missDir : d, rough);
-   constant RInst& I = inst[h.instance_id];
+   constant RInst& I = inst[recOf(inst, h)];
    const device uint* ib = reinterpret_cast<const device uint*>(I.ib);
    const device float* vb = reinterpret_cast<const device float*>(I.vb);
    const uint3 ix = uint3(ib[h.primitive_id * 3], ib[h.primitive_id * 3 + 1], ib[h.primitive_id * 3 + 2]);
@@ -1293,7 +1296,7 @@ fragment FOut r_fs(VOut in [[stage_in]], constant FrameU& f [[buffer(1)]], const
       intersection_result<triangle_data, instancing> gh = gt.intersect(gr, rtArgs.tlas);
       if (gh.type == intersection_type::triangle)
       {
-         constant RInst& I = instInfo[gh.instance_id];
+         constant RInst& I = instInfo[recOf(instInfo, gh)];
          const device uint* ib = reinterpret_cast<const device uint*>(I.ib);
          const device float* vb = reinterpret_cast<const device float*>(I.vb);
          const uint3 ix = uint3(ib[gh.primitive_id * 3], ib[gh.primitive_id * 3 + 1], ib[gh.primitive_id * 3 + 2]);
@@ -1644,8 +1647,8 @@ bool occludedAlpha(instance_acceleration_structure tlas, constant RInst* inst, a
       ray r(o, d, 0.0, tmax);
       intersection_result<triangle_data, instancing> h = it.intersect(r, tlas, 1);
       if (h.type != intersection_type::triangle) return false;
-      constant RInst& I = inst[h.instance_id];
-      if (noShadowBy(inst, h.instance_id, li)) // row 4.2: shadow linking, this object lets the light through
+      constant RInst& I = inst[recOf(inst, h)];
+      if (noShadowBy(inst, recOf(inst, h), li)) // row 4.2: shadow linking, this object lets the light through
       {
          o += d * (h.distance + eps); tmax -= h.distance + eps;
          if (tmax <= 0.0) return false;
@@ -2027,7 +2030,7 @@ fragment float4 caus_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]]
       intersection_result<triangle_data, instancing> h = it.intersect(ray(o, d, 0.0, 1e4), rtArgs.tlas, 1);
       if (h.type != intersection_type::triangle) break;
       T *= fogTr(pu, o, d, h.distance); // the medium dims the photon as it dims the light it stands in for
-      constant RInst& I = inst[h.instance_id];
+      constant RInst& I = inst[recOf(inst, h)];
       const device uint* ib = reinterpret_cast<const device uint*>(I.ib);
       const device float* vb = reinterpret_cast<const device float*>(I.vb);
       const uint3 ix = uint3(ib[h.primitive_id * 3], ib[h.primitive_id * 3 + 1], ib[h.primitive_id * 3 + 2]);
@@ -2040,7 +2043,7 @@ fragment float4 caus_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]]
       const bool backHit = dot(n, d) > 0.0;
       if (backHit) n = -n;
       const float3 p = o + d * h.distance;
-      if (noShadowBy(inst, h.instance_id, shLink(Lt, li))) { o = offRay(p, -n); continue; } // row 4.2: passes this light
+      if (noShadowBy(inst, recOf(inst, h), shLink(Lt, li))) { o = offRay(p, -n); continue; } // row 4.2: passes this light
       const float glW = clamp(I.mat.transmission, 0.0, 1.0) * (1.0 - clamp(I.mat.metallic, 0.0, 1.0));
       if (glW > 0.0 && rnd(qs) < glW)
       {
@@ -2203,7 +2206,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
       }
       if (b == 0) cov = 1.0;
       envMis = 0.0;
-      constant RInst& I = inst[h.instance_id];
+      constant RInst& I = inst[recOf(inst, h)];
       const device uint* ib = reinterpret_cast<const device uint*>(I.ib);
       const device float* vb = reinterpret_cast<const device float*>(I.vb);
       const uint3 ix = uint3(ib[h.primitive_id * 3], ib[h.primitive_id * 3 + 1], ib[h.primitive_id * 3 + 2]);
@@ -2237,7 +2240,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
          lcCell = lcSize(p, f.eye.xyz, lcLv);
          float3 v;
          if (h.distance < lcCell * 2.0) lcCell = 0.0; // a tight corner: its cell reaches round it
-         else if (!lcCut && lcRead(lc, p, lcN, float3(rnd(seed), rnd(seed), rnd(seed)) - 0.5, lcCell, lcLv, h.instance_id, seed, v)) { L += T * v; break; }
+         else if (!lcCut && lcRead(lc, p, lcN, float3(rnd(seed), rnd(seed), rnd(seed)) - 0.5, lcCell, lcLv, recOf(inst, h), seed, v)) { L += T * v; break; }
       }
       float3 emMap = float3(1.0); float shW = hairM ? 0.0 : I.mat.sheen, ccW = hairM ? 0.0 : I.mat.coat;
 #if FLD_MAT_ANY
@@ -2322,7 +2325,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
          if (lcCut && lcCell > 0.0)
          {
             float3 v;
-            if (lcRead(lc, p, lcN, float3(rnd(seed), rnd(seed), rnd(seed)) - 0.5, lcCell, lcLv, h.instance_id, seed, v)) { L += T * v; break; }
+            if (lcRead(lc, p, lcN, float3(rnd(seed), rnd(seed), rnd(seed)) - 0.5, lcCell, lcLv, recOf(inst, h), seed, v)) { L += T * v; break; }
          }
          if (I.mat.mapNormal > 0.5 && !hairM)
          {
@@ -2448,7 +2451,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
       }
       if (lcCell > 0.0 && lcRec < 0 && !any(float3(I.mat.emission) > 0.0) && rough > 0.2 && min(T.x, min(T.y, T.z)) > 1e-5)
       {
-         lcRec = lcOpen(lc, p, lcN, lcCell, lcLv, h.instance_id);
+         lcRec = lcOpen(lc, p, lcN, lcCell, lcLv, recOf(inst, h));
          lcT = T; lcL = L;
       }
       if (u.em.w > 0.0 && metal < 1.0 && !hairM)
@@ -2591,7 +2594,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
                   const float3 tr = exp(-sg * wh.distance);
                   Tw *= tr / max(dot(cw, tr), 1e-20);
                   q = wp + wd * wh.distance;
-                  constant RInst& J = inst[wh.instance_id];
+                  constant RInst& J = inst[recOf(inst, wh)];
                   const device uint* jb = reinterpret_cast<const device uint*>(J.ib);
                   const device float* jv = reinterpret_cast<const device float*>(J.vb);
                   const uint3 jx = uint3(jb[wh.primitive_id * 3], jb[wh.primitive_id * 3 + 1], jb[wh.primitive_id * 3 + 2]);
@@ -3200,99 +3203,122 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          return 0xE0u | (in.castShadow ? 1u : 0u) | ((h & 16u) ? 0u : 2u) | ((h & 2u) ? 0u : 4u) | ((h & 4u) ? 0u : 8u) | ((h & 8u) ? 0u : 16u);
          // bit 0 shadow rays, 1 the camera, 2 diffuse bounces, 3 glossy, 4 through glass; 5-7 every ray (haze, light cache)
       }
-      bool RayClusterable(const engine::Instance& in) const
+      bool RayMergeable(const engine::Instance& in) const
       {
-         if (in.copyGroup < 0 || in.moving || in.fieldProgram != 0 || in.hairRadial > 0.0f || in.strandFrom >= 0 || in.transmission > 0.0f ||
-             in.opacity < 1.0f || in.alphaCutoff > 0.0f || in.mapSpace != 0 || in.triplanar > 0.0f || in.mapOpacity >= 0 ||
-             in.emission[0] + in.emission[1] + in.emission[2] > 0.0f)
-            return false;
-         return in.mesh >= 0 && in.mesh < (int)mMeshes.size() && !mMeshes[in.mesh].tvb && mMeshes[in.mesh].count >= 3;
+         return !in.moving && in.mesh >= 0 && in.mesh < (int)mMeshes.size() && !mMeshes[in.mesh].tvb && !mBlasRefit[in.mesh] && mMeshes[in.mesh].count >= 3;
       }
-      // Realise each run's copies in world space, Morton-ordered, chunked to about 16 k triangles, one BLAS each.
-      bool BuildClusters(const engine::Frame& fr, const std::vector<std::pair<size_t, size_t>>& runs)
+      // Still copies that overlap (plants, gravel, a street) merged into a few structures of about three million triangles,
+      // each copy one geometry with its own transform: a ray walks one tree instead of entering dozens of copies,
+      // which costs it a change of space every time. The vertices are still stored once; only the tree grows.
+      struct Merged { size_t first, count; };
+      bool BuildMerged(const engine::Frame& fr, const std::vector<int>& pick)
       {
-         mClGpu.clear(); mClProto.clear();
-         mClBlas = [NSMutableArray array];
-         if (runs.empty())
+         mMgList.clear(); mMgSet.clear();
+         mMgBlas = [NSMutableArray array];
+         if (pick.empty())
             return true;
-         id<MTLCommandBuffer> cb = [mQueue commandBuffer];
-         NSMutableArray* keep = [NSMutableArray array];
-         for (const auto& run : runs)
+         if (@available(macOS 13.0, *))
          {
-            const engine::Instance& p0 = fr.instances[run.first];
-            const Gpu& src = mMeshes[p0.mesh];
-            const size_t T = src.count / 3, V = src.vb.length / 24;
-            const float* svb = (const float*)src.vb.contents; const uint32_t* sib = (const uint32_t*)src.ib.contents;
-            const float* suv = (const float*)src.uvb.contents; const float* swr = src.wb ? (const float*)src.wb.contents : nullptr;
             float lo[3] = { 1e30f, 1e30f, 1e30f }, hi[3] = { -1e30f, -1e30f, -1e30f };
-            for (size_t i = run.first; i < run.first + run.second; i++)
-               for (int k = 0; k < 3; k++) { lo[k] = std::min(lo[k], fr.instances[i].model[12 + k]); hi[k] = std::max(hi[k], fr.instances[i].model[12 + k]); }
-            std::vector<std::pair<uint32_t, uint32_t>> order(run.second);
-            for (size_t i = 0; i < run.second; i++)
+            std::vector<std::array<float, 3>> mid(pick.size());
+            for (size_t i = 0; i < pick.size(); i++)
             {
-               uint32_t code = 0;
+               const engine::Instance& in = fr.instances[pick[i]];
+               const Gpu& g = mMeshes[in.mesh];
                for (int k = 0; k < 3; k++)
                {
-                  uint32_t q = (uint32_t)std::min(1023.0f, std::max(0.0f, (fr.instances[run.first + i].model[12 + k] - lo[k]) / std::max(hi[k] - lo[k], 1e-9f) * 1023.0f));
-                  for (int b = 0; b < 10; b++) code |= ((q >> b) & 1u) << (b * 3 + k);
+                  mid[i][k] = in.model[12 + k];
+                  for (int a = 0; a < 3; a++) mid[i][k] += in.model[a * 4 + k] * 0.5f * (g.lo[a] + g.hi[a]);
+                  lo[k] = std::min(lo[k], mid[i][k]); hi[k] = std::max(hi[k], mid[i][k]);
                }
-               order[i] = { code, (uint32_t)(run.first + i) };
+            }
+            // By what rays may see of them, then by place along a Morton curve.
+            std::vector<std::pair<uint64_t, int>> order(pick.size());
+            for (size_t i = 0; i < pick.size(); i++)
+            {
+               uint64_t code = (uint64_t)RayMask(fr.instances[pick[i]]) << 32;
+               for (int k = 0; k < 3; k++)
+               {
+                  const uint32_t q = (uint32_t)std::min(1023.0f, std::max(0.0f, (mid[i][k] - lo[k]) / std::max(hi[k] - lo[k], 1e-9f) * 1023.0f));
+                  for (int b = 0; b < 10; b++) code |= (uint64_t)((q >> b) & 1u) << (b * 3 + k);
+               }
+               order[i] = { code, pick[i] };
             }
             std::sort(order.begin(), order.end());
-            const size_t per = std::max<size_t>(1, 16384 / std::max<size_t>(T, 1));
-            for (size_t c0 = 0; c0 < order.size(); c0 += per)
+            id<MTLBuffer> xf = [mDev newBufferWithLength:order.size() * sizeof(MTLPackedFloat4x3) options:MTLResourceStorageModeShared];
+            if (!xf)
+               return false;
+            for (size_t i = 0; i < order.size(); i++)
             {
-               const size_t cc = std::min(per, order.size() - c0);
-               Gpu g;
-               g.vb = [mDev newBufferWithLength:V * cc * 24 options:MTLResourceStorageModeShared];
-               g.ib = [mDev newBufferWithLength:T * 3 * cc * 4 options:MTLResourceStorageModeShared];
-               g.uvb = [mDev newBufferWithLength:std::max<size_t>(V * cc * 8, 8) options:MTLResourceStorageModeShared];
-               g.wb = [mDev newBufferWithLength:std::max<size_t>(V * cc * 12, 12) options:MTLResourceStorageModeShared];
-               if (!g.vb || !g.ib || !g.uvb || !g.wb)
-                  return false;
-               float* vb = (float*)g.vb.contents; uint32_t* ib = (uint32_t*)g.ib.contents;
-               float* uv = (float*)g.uvb.contents; float* wr = (float*)g.wb.contents;
-               for (size_t j = 0; j < cc; j++)
-               {
-                  const engine::Instance& in = fr.instances[order[c0 + j].second];
-                  const float* m = in.model; const float* nm = in.normalMatrix;
-                  for (size_t v = 0; v < V; v++)
-                  {
-                     const float* a = svb + v * 6; float* o = vb + (j * V + v) * 6;
-                     for (int k = 0; k < 3; k++)
-                     {
-                        o[k] = m[k] * a[0] + m[4 + k] * a[1] + m[8 + k] * a[2] + m[12 + k];
-                        o[3 + k] = nm[k] * a[3] + nm[4 + k] * a[4] + nm[8 + k] * a[5];
-                     }
-                  }
-                  std::memcpy(uv + j * V * 2, suv, V * 8);
-                  if (swr) std::memcpy(wr + j * V * 3, swr, V * 12); else std::memset(wr + j * V * 3, 0, V * 12);
-                  for (size_t t = 0; t < T * 3; t++) ib[j * T * 3 + t] = sib[t] + (uint32_t)(j * V);
-               }
-               g.count = T * 3 * cc;
-               for (int k = 0; k < 3; k++) { g.lo[k] = lo[k]; g.hi[k] = hi[k]; }
-               MTLPrimitiveAccelerationStructureDescriptor* ad = BlasDesc(g, false);
-               const MTLAccelerationStructureSizes sz = [mDev accelerationStructureSizesWithDescriptor:ad];
-               id<MTLAccelerationStructure> as = [mDev newAccelerationStructureWithSize:sz.accelerationStructureSize];
-               id<MTLBuffer> scratch = [mDev newBufferWithLength:std::max<NSUInteger>(sz.buildScratchBufferSize, 16) options:MTLResourceStorageModePrivate];
-               if (!as || !scratch)
-                  return false;
-               id<MTLAccelerationStructureCommandEncoder> ae = [cb accelerationStructureCommandEncoder];
-               [ae buildAccelerationStructure:as descriptor:ad scratchBuffer:scratch scratchBufferOffset:0];
-               [ae endEncoding];
-               [keep addObject:scratch];
-               [mClBlas addObject:as];
-               mClGpu.push_back(g);
-               mClProto.push_back((int)run.first);
+               const float* m = fr.instances[order[i].second].model;
+               for (int c = 0; c < 4; c++) ((MTLPackedFloat4x3*)xf.contents)[i].columns[c] = MTLPackedFloat3Make(m[c * 4], m[c * 4 + 1], m[c * 4 + 2]);
+               mMgList.push_back(order[i].second);
             }
+            NSUInteger total = 0;
+            for (size_t at = 0; at < order.size();)
+            {
+               @autoreleasepool
+               {
+                  NSMutableArray* geo = [NSMutableArray array];
+                  const size_t first = at;
+                  long long tris = 0;
+                  for (; at < order.size() && (order[at].first >> 32) == (order[first].first >> 32); at++)
+                  {
+                     const Gpu& g = mMeshes[fr.instances[order[at].second].mesh];
+                     if (at > first && tris + (long long)g.count / 3 > kMergeChunk) break;
+                     tris += g.count / 3;
+                     MTLAccelerationStructureTriangleGeometryDescriptor* gd = [MTLAccelerationStructureTriangleGeometryDescriptor descriptor];
+                     gd.vertexBuffer = g.vb; gd.vertexStride = 24; gd.indexBuffer = g.ib; gd.indexType = MTLIndexTypeUInt32;
+                     gd.triangleCount = g.count / 3; gd.opaque = YES;
+                     gd.transformationMatrixBuffer = xf; gd.transformationMatrixBufferOffset = at * sizeof(MTLPackedFloat4x3);
+                     [geo addObject:gd];
+                  }
+                  MTLPrimitiveAccelerationStructureDescriptor* ad = [MTLPrimitiveAccelerationStructureDescriptor descriptor];
+                  ad.geometryDescriptors = geo;
+                  const MTLAccelerationStructureSizes sz = [mDev accelerationStructureSizesWithDescriptor:ad];
+                  id<MTLAccelerationStructure> as = [mDev newAccelerationStructureWithSize:sz.accelerationStructureSize];
+                  id<MTLBuffer> scratch = [mDev newBufferWithLength:std::max<NSUInteger>(sz.buildScratchBufferSize, 16) options:MTLResourceStorageModePrivate];
+                  id<MTLBuffer> small = [mDev newBufferWithLength:4 options:MTLResourceStorageModeShared];
+                  if (!as || !scratch || !small)
+                     return false;
+                  id<MTLCommandBuffer> cb = [mQueue commandBuffer];
+                  id<MTLAccelerationStructureCommandEncoder> ae = [cb accelerationStructureCommandEncoder];
+                  [ae buildAccelerationStructure:as descriptor:ad scratchBuffer:scratch scratchBufferOffset:0];
+                  [ae endEncoding];
+                  ae = [cb accelerationStructureCommandEncoder];
+                  [ae writeCompactedAccelerationStructureSize:as toBuffer:small offset:0];
+                  [ae endEncoding];
+                  [cb commit];
+                  WaitChecked(cb, __func__);
+                  if (cb.status != MTLCommandBufferStatusCompleted)
+                     return false;
+                  const NSUInteger want = *(const uint32_t*)small.contents;
+                  id<MTLAccelerationStructure> tight = want > 0 && want < as.size ? [mDev newAccelerationStructureWithSize:want] : nil;
+                  if (tight)
+                  {
+                     cb = [mQueue commandBuffer];
+                     ae = [cb accelerationStructureCommandEncoder];
+                     [ae copyAndCompactAccelerationStructure:as toAccelerationStructure:tight];
+                     [ae endEncoding];
+                     [cb commit];
+                     WaitChecked(cb, __func__);
+                     if (cb.status != MTLCommandBufferStatusCompleted)
+                        return false;
+                  }
+                  [mMgBlas addObject:tight ? tight : as];
+                  total += (tight ? tight : as).size;
+                  mMgSet.push_back({ first, at - first });
+               }
+            }
+            if (std::getenv("INFINITE_ENGINE_PROF"))
+               std::fprintf(stderr, "ENGINE_PROF merged copies=%lu structures=%lu mb=%.0f\n", (unsigned long)mMgList.size(), (unsigned long)mMgSet.size(), total / 1048576.0);
+            return true;
          }
-         [cb commit];
-         WaitChecked(cb, __func__);
-         return cb.status == MTLCommandBufferStatusCompleted;
+         return false;
       }
       // Instances change every frame; the instance structure is rebuilt in the frame's command buffer, only when
       // its key (models, meshes, shadow flags, clusters) changed or a BLAS was refitted.
-      bool BuildTlas(id<MTLCommandBuffer> cb, const engine::Frame& fr)
+      bool BuildTlas(id<MTLCommandBuffer> cb, const engine::Frame& fr, bool mergeNow = false)
       {
          const NSUInteger n = fr.instances.size();
          if (n == 0 || mBlas.count == 0)
@@ -3338,96 +3364,84 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             }
             [re endEncoding];
          }
-         // Plan: runs of consecutive copies of one scatter that the rays may see merged.
-         static const long long kClusterTris = [] { const char* e = std::getenv("INFINITE_ENGINE_CLUSTER_TRIS"); return e ? std::atoll(e) : 4000000LL; }();
-         std::vector<std::pair<size_t, size_t>> runs;
-         long long tris = 0;
-         for (size_t i = 0; i < n && kClusterTris > 0;)
-         {
-            const engine::Instance& a = fr.instances[i];
-            size_t j = i + 1;
-            if (RayClusterable(a))
-               while (j < n && fr.instances[j].copyGroup == a.copyGroup && fr.instances[j].mesh == a.mesh && fr.instances[j].castShadow == a.castShadow && fr.instances[j].rayHide == a.rayHide && fr.instances[j].unlitMask == a.unlitMask && fr.instances[j].noShadowMask == a.noShadowMask &&
-                      RayClusterable(fr.instances[j]) && std::memcmp(fr.instances[j].baseSrgb, a.baseSrgb, sizeof(a.baseSrgb)) == 0 &&
-                      fr.instances[j].metallic == a.metallic && fr.instances[j].roughness == a.roughness)
-                  j++;
-            const long long t = (long long)(mMeshes[std::max(0, std::min(a.mesh, (int)mMeshes.size() - 1))].count / 3) * (long long)(j - i);
-            if (RayClusterable(a) && j - i >= 512 && tris + t <= kClusterTris)
+         // What to merge: still copies, up to kMergeTris triangles in all.
+         std::vector<int> pick;
+         if (kMergeTris > 0 && n > 1)
+            if (@available(macOS 13.0, *))
             {
-               runs.emplace_back(i, j - i);
-               tris += t;
+               for (size_t i = 0; i < n; i++) if (RayMergeable(fr.instances[i])) pick.push_back((int)i);
+               // All of it or, when that is too much to hold, only the big scatters (>= 512 copies): with half a garden
+               // merged a ray still enters every plant of the other half, and nothing is won.
+               auto sum = [&] { long long t = 0; for (int i : pick) t += (long long)mMeshes[fr.instances[i].mesh].count / 3; return t; };
+               if (sum() > kMergeTris)
+               {
+                  std::vector<long long> copies(mMeshes.size(), 0);
+                  for (int i : pick) copies[fr.instances[i].mesh]++;
+                  pick.erase(std::remove_if(pick.begin(), pick.end(), [&](int i) { return copies[fr.instances[i].mesh] < 512; }), pick.end());
+                  if (sum() > kMergeTris) pick.clear();
+               }
+               if (pick.size() < 2) pick.clear();
             }
-            i = j;
-         }
          uint64_t ck = 1469598103934665603ull;
          HMix(ck, &mMeshGen, 8);
-         for (const auto& r : runs)
+         for (int i : pick)
          {
-            HMix(ck, &r, sizeof(r));
-            HMix(ck, &fr.instances[r.first].mesh, 4);
-            for (size_t i = r.first; i < r.first + r.second; i++) HMix(ck, fr.instances[i].model, 64);
+            const uint32_t rm = RayMask(fr.instances[i]);
+            HMix(ck, &i, 4); HMix(ck, &fr.instances[i].mesh, 4); HMix(ck, &rm, 4); HMix(ck, fr.instances[i].model, 64);
          }
-         if (runs.empty()) ck = 0;
-         // Merge only copies that held still since the last frame. A moving scatter (B4's animated shell) would
-         // rebuild every cluster BLAS each frame and wait on it (172 ms a frame at B4 m, 43 ms unmerged); its copies
-         // stay plain TLAS instances, which rebuild in the frame. A still scatter merges from its second frame.
-         const bool clStill = ck == mClCand;
-         mClCand = ck;
-         if (!clStill && ck != mClKey)
+         if (pick.empty()) ck = 0;
+         // Merge only what held still since the last frame. A moving scatter (B4's animated shell) would rebuild every
+         // structure each frame and wait on it (172 ms a frame at B4 m, 43 ms unmerged); its copies stay plain TLAS
+         // instances, which rebuild in the frame. A still scatter merges from its second frame.
+         // A final render (many samples in one go) merges at once: its one frame has no second.
+         const bool still = mergeNow || ck == mMgCand;
+         mMgCand = ck;
+         if (!still && ck != mMgKey) { pick.clear(); ck = 0; }
+         if (ck != mMgKey)
          {
-            runs.clear();
-            ck = 0;
-         }
-         if (ck != mClKey)
-         {
-            if (!BuildClusters(fr, runs))
-            {
-               mClGpu.clear(); mClProto.clear(); mClBlas = [NSMutableArray array]; runs.clear(); ck = 0;
-            }
-            mClKey = ck;
+            if (!BuildMerged(fr, pick)) { mMgList.clear(); mMgSet.clear(); mMgBlas = [NSMutableArray array]; ck = 0; }
+            mMgKey = ck;
          }
          uint64_t tk = ck ^ 0x9e3779b97f4a7c15ull;
          HMix(tk, &mMeshGen, 8);
          HMix(tk, &n, sizeof(n));
-         mTlasSrc.clear();
-         size_t ri = 0;
-         for (size_t i = 0; i < n;)
+         // Entries: the merged structures (each under its first copy's record), then the lone instances; after them the
+         // records of the merged copies that have no entry of their own.
+         mTlasSrc.clear(); mTlasLink.clear();
+         std::vector<char> in1(n, 0);
+         for (int i : mMgList) in1[(size_t)i] = 1;
+         for (const Merged& m : mMgSet) mTlasSrc.push_back(mMgList[m.first]);
+         for (size_t i = 0; i < n; i++)
          {
-            if (ri < runs.size() && runs[ri].first == i) { i += runs[ri].second; ri++; continue; }
+            if (in1[i]) continue;
             const engine::Instance& in = fr.instances[i];
             const uint32_t rm = RayMask(in);
             HMix(tk, in.model, 48); HMix(tk, &in.mesh, 4); HMix(tk, &rm, 4);
             mTlasSrc.push_back((int)i);
-            i++;
          }
-         for (size_t c = 0; c < mClGpu.size(); c++) mTlasSrc.push_back(-(int)c - 1);
+         const NSUInteger ne = mTlasSrc.size();
+         for (const Merged& m : mMgSet)
+         {
+            mTlasLink.push_back((uint32_t)mTlasSrc.size() - 1u); // geometry g >= 1 is record link + g
+            for (size_t k = 1; k < m.count; k++) mTlasSrc.push_back(mMgList[m.first + k]);
+         }
          if (mTlasValid && mTlas && !anyDirty && tk == mTlasKey)
             return true;
-         const NSUInteger ne = mTlasSrc.size();
          std::vector<MTLAccelerationStructureInstanceDescriptor> d(ne);
          for (NSUInteger e = 0; e < ne; e++)
          {
             MTLAccelerationStructureInstanceDescriptor& o = d[e];
             o.options = MTLAccelerationStructureInstanceOptionOpaque;
             o.intersectionFunctionTableOffset = 0;
-            if (mTlasSrc[e] >= 0)
-            {
-               const engine::Instance& in = fr.instances[(size_t)mTlasSrc[e]];
-               for (int c = 0; c < 4; c++)
-                  o.transformationMatrix.columns[c] = MTLPackedFloat3Make(in.model[c * 4 + 0], in.model[c * 4 + 1], in.model[c * 4 + 2]);
-               o.mask = RayMask(in);
-               o.accelerationStructureIndex = (uint32_t)std::max(0, std::min(in.mesh, (int)mBlas.count - 1));
-            }
-            else
-            {
-               const int c = -mTlasSrc[e] - 1;
-               for (int k = 0; k < 4; k++)
-                  o.transformationMatrix.columns[k] = MTLPackedFloat3Make(k == 0 ? 1.0f : 0.0f, k == 1 ? 1.0f : 0.0f, k == 2 ? 1.0f : 0.0f);
-               o.mask = RayMask(fr.instances[(size_t)mClProto[c]]);
-               o.accelerationStructureIndex = (uint32_t)(mBlas.count + c);
-            }
+            const engine::Instance& in = fr.instances[(size_t)mTlasSrc[e]];
+            const bool whole = e < mMgSet.size();
+            for (int c = 0; c < 4; c++)
+               o.transformationMatrix.columns[c] = whole ? MTLPackedFloat3Make(c == 0 ? 1.0f : 0.0f, c == 1 ? 1.0f : 0.0f, c == 2 ? 1.0f : 0.0f)
+                                                         : MTLPackedFloat3Make(in.model[c * 4 + 0], in.model[c * 4 + 1], in.model[c * 4 + 2]);
+            o.mask = RayMask(in);
+            o.accelerationStructureIndex = whole ? (uint32_t)(mBlas.count + e) : (uint32_t)std::max(0, std::min(in.mesh, (int)mBlas.count - 1));
          }
-         NSArray* all = mClBlas.count ? [mBlas arrayByAddingObjectsFromArray:mClBlas] : mBlas;
+         NSArray* all = mMgBlas.count ? [mBlas arrayByAddingObjectsFromArray:mMgBlas] : mBlas;
          id<MTLBuffer> db = [mDev newBufferWithBytes:d.data() length:ne * sizeof(d[0]) options:MTLResourceStorageModeShared];
          MTLInstanceAccelerationStructureDescriptor* td = [MTLInstanceAccelerationStructureDescriptor descriptor];
          td.instanceCount = ne;
@@ -3444,23 +3458,14 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          [ae buildAccelerationStructure:mTlas descriptor:td scratchBuffer:mTlasScratch scratchBufferOffset:0];
          [ae endEncoding];
          mTlasKey = tk; mTlasValid = true;
-         if (std::getenv("INFINITE_ENGINE_PROF") && ck != 0)
-            std::fprintf(stderr, "ENGINE_PROF tlas entries=%lu clusters=%lu clusterTris=%lld\n", (unsigned long)ne, (unsigned long)mClGpu.size(), tris);
          return true;
       }
-      // Residency for the ray passes: the cluster buffers and structures besides the meshes'.
-      void UseClusters(id<MTLRenderCommandEncoder> e)
+      // Residency for the ray passes: the merged structures besides the meshes'.
+      void UseMerged(id<MTLRenderCommandEncoder> e)
       {
-         for (const Gpu& g : mClGpu)
-         {
-            [e useResource:g.vb usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
-            [e useResource:g.ib usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
-            [e useResource:g.uvb usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
-            [e useResource:g.wb usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
-         }
-         for (id<MTLAccelerationStructure> b in mClBlas) [e useResource:b usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
+         for (id<MTLAccelerationStructure> b in mMgBlas) [e useResource:b usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
       }
-      // The rays' per-entry records: an instance's own, or a cluster's (its first copy's material, world-space buffers).
+      // The rays' records: one for each entry, then the merged copies' (see BuildTlas).
       template <typename FillFn>
       std::vector<RInstH> RayInfo(const engine::Frame& fr, bool useSrc, FillFn fill)
       {
@@ -3468,18 +3473,11 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          std::vector<RInstH> info(ne + 1);
          for (size_t e = 0; e < ne; e++)
          {
-            const int s = useSrc ? mTlasSrc[e] : (int)e;
-            const engine::Instance& in = fr.instances[(size_t)(s >= 0 ? s : mClProto[(size_t)(-s - 1)])];
+            const engine::Instance& in = fr.instances[useSrc ? (size_t)mTlasSrc[e] : e];
             RInstH& o = info[e]; o = {};
             fill(in, o.mat);
-            if (s < 0)
-            {
-               const Gpu& g = mClGpu[(size_t)(-s - 1)];
-               for (int k = 0; k < 4; k++) o.normalM[k * 5] = 1.0f;
-               o.vb = g.vb.gpuAddress; o.ib = g.ib.gpuAddress; o.uvb = g.uvb.gpuAddress; o.wr = g.wb.gpuAddress;
-               continue;
-            }
             std::memcpy(o.normalM, in.normalMatrix, 64);
+            if (useSrc && e < mTlasLink.size()) std::memcpy(&o.normalM[15], &mTlasLink[e], 4);
             if (in.mesh >= 0 && in.mesh < (int)mMeshes.size())
             {
                const Gpu& g = mMeshes[in.mesh];
@@ -4068,7 +4066,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             [ve setFragmentTexture:mDepth atIndex:0];
             [ve useResource:mTlas usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
             for (id<MTLAccelerationStructure> b in mBlas) [ve useResource:b usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
-            UseClusters(ve);
+            UseMerged(ve);
             [ve drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
             [ve endEncoding];
          }
@@ -4123,7 +4121,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             }
             for (id<MTLAccelerationStructure> b in mBlas)
                [enc useResource:b usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
-            UseClusters(enc);
+            UseMerged(enc);
          }
          [enc setRenderPipelineState:mrt ? mPso : mPsoDir];
          [enc setDepthStencilState:mDs];
@@ -4252,7 +4250,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                [te useResource:mTlas usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
                for (const Gpu& g : mMeshes) { [te useResource:g.RV() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; [te useResource:g.RI() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RU()) [te useResource:g.RU() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RW()) [te useResource:g.RW() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; }
                for (id<MTLAccelerationStructure> b in mBlas) [te useResource:b usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
-               UseClusters(te);
+               UseMerged(te);
                [te drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
                [te endEncoding];
             }
@@ -4494,7 +4492,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          if (reset) mPtN = 0;
          id<MTLCommandBuffer> cb = [mQueue commandBuffer];
          PrepareMaps(cb, fr);
-         if (!BuildTlas(cb, fr))
+         if (!BuildTlas(cb, fr, spp >= 8))
             return fail("tlas"); // also on --frame's first cooks, before the meshes have loaded
          if (mArgTlas != mTlas)
          {
@@ -4519,7 +4517,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          {
             const engine::Instance& in = fr.instances[i];
             if (entOf[i] < 0)
-               continue; // clustered copies carry no emission
+               continue;
             const float lum = 0.2126f * in.emission[0] + 0.7152f * in.emission[1] + 0.0722f * in.emission[2];
             if (lum <= 0.0f || in.mesh < 0 || in.mesh >= (int)mMeshes.size())
                continue;
@@ -4682,7 +4680,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                [ce useResource:mTlas usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
                for (const Gpu& g : mMeshes) { [ce useResource:g.RV() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; [ce useResource:g.RI() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RU()) [ce useResource:g.RU() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RW()) [ce useResource:g.RW() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; }
                for (id<MTLAccelerationStructure> b in mBlas) [ce useResource:b usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
-               UseClusters(ce);
+               UseMerged(ce);
                [ce drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
                [ce endEncoding];
                run(cb);
@@ -4719,7 +4717,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                [e useResource:mTlas usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
                for (const Gpu& g : mMeshes) { [e useResource:g.RV() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; [e useResource:g.RI() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RU()) [e useResource:g.RU() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RW()) [e useResource:g.RW() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; }
                for (id<MTLAccelerationStructure> b in mBlas) [e useResource:b usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
-               UseClusters(e);
+               UseMerged(e);
                [e setScissorRect:MTLScissorRect{ (NSUInteger)x, (NSUInteger)y, (NSUInteger)tw, (NSUInteger)th }];
                [e drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
                [e endEncoding];
@@ -5370,14 +5368,15 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       id<MTLBuffer> mLcBuf = nil;     // the path tracer's light cache (kLcSlots)
       std::vector<char> mBlasRefit;   // built so that it can be refitted
       std::vector<char> mBlasDirty;   // vertices moved in place; refit before the next instance build
-      // Row 7.2: ray clusters. A big scatter (>= 512 copies of one mesh, plain opaque material) is realised in world
-      // space in chunks of about 16 k triangles, one BLAS each, for the rays only (raster still draws it instanced):
-      // 200 k overlapping instance boxes made every shadow ray walk dozens of instances. mTlasSrc: per TLAS entry,
-      // the instance index, or -(cluster + 1). The TLAS is rebuilt only when its key changes.
-      std::vector<int> mTlasSrc, mClProto;
-      std::vector<Gpu> mClGpu;
-      NSMutableArray<id<MTLAccelerationStructure>>* mClBlas = nil;
-      uint64_t mClKey = 0, mTlasKey = 0, mClCand = 0;
+      // Merged still copies (BuildMerged): mMgList the instances in structure order, mMgSet each structure's stretch of
+      // it. mTlasSrc: the instance behind each ray record; mTlasLink: see recOf. The TLAS is rebuilt only when its key changes.
+      const long long kMergeTris = [] { const char* e = std::getenv("INFINITE_ENGINE_MERGE_TRIS"); return e ? std::atoll(e) : 10000000LL; }();
+      const long long kMergeChunk = [] { const char* e = std::getenv("INFINITE_ENGINE_MERGE_CHUNK"); return e ? std::atoll(e) : 3000000LL; }();
+      std::vector<int> mTlasSrc, mMgList;
+      std::vector<uint32_t> mTlasLink;
+      std::vector<Merged> mMgSet;
+      NSMutableArray<id<MTLAccelerationStructure>>* mMgBlas = nil;
+      uint64_t mMgKey = 0, mTlasKey = 0, mMgCand = 0;
       uint64_t mMeshGen = 1;
       bool mTlasValid = false;
       id<MTLFunction> mFsFn = nil;
