@@ -83,6 +83,7 @@ public:
    const char* InputLabel(int) const override { return "geo"; }
    size_t TriangleCount() const { return mMesh.indices.size() / 3; }
    size_t BodyCount() const { return mBodies.size(); }
+   size_t SleepingCount() const;
    void Reset();
 
    int collider = kBox;
@@ -115,6 +116,15 @@ public:
    // Snapshots every quarter second so scrubbing back resumes from the
    // nearest one instead of restarting at the playhead.
    bool useCache = true;
+   // How many separate pieces become bodies; pieces past it are joined into
+   // the last body (the old fixed limit was 256, which stays the default so
+   // saved patches keep their look). Up to 16000.
+   int maxBodies = 256;
+   // Bodies that have been still for half a second, with everything they
+   // touch, stop being solved until something hits them. A big settled pile
+   // then costs almost nothing. A sleeping body holds exactly still instead of
+   // creeping, so it is a mode, off unless turned on.
+   bool sleeping = false;
 
    void VisitParams(ParamVisitor& v) override
    {
@@ -130,6 +140,7 @@ public:
       v.Float("kickX", kickX); v.Float("kickY", kickY); v.Float("kickZ", kickZ);
       v.Bool("useRange", useRange); v.Float("simStart", simStart); v.Float("simEnd", simEnd);
       v.Bool("useCache", useCache);
+      v.Int("maxBodies", maxBodies); v.Bool("sleeping", sleeping);
    }
 
    // Solver types; public only so the .cpp's helpers can name them.
@@ -149,6 +160,8 @@ public:
       std::vector<unsigned int> verts;   // mesh vertices that belong to this body
       std::vector<Vec3> local;           // those vertices, body space
       std::vector<Vec3> localNormal;
+      float stillFor = 0.0f;             // sleeping: seconds spent slow
+      bool asleep = false;
    };
 
 private:
@@ -158,7 +171,7 @@ private:
    void Advance(float dt);
    bool RestoreBefore(double seconds);
 
-   struct BodyState { Vec3 pos, vel, spin; Quat rot; };
+   struct BodyState { Vec3 pos, vel, spin; Quat rot; float stillFor = 0.0f; bool asleep = false; };
    struct Snapshot
    {
       double seconds = 0.0;      // transport time the snapshot was taken at
@@ -179,6 +192,7 @@ private:
    unsigned long long mBuiltUpstream = 0;
    const void* mBuiltInput = nullptr;
    int mBuiltCollider = -1;
+   int mBuiltMaxBodies = -1;
    size_t mBuiltVertexCount = 0;
    size_t mBuiltIndexCount = 0;
    bool mHasBuilt = false;

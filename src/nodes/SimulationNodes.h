@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "Geometry3DNodes.h"
+#include "SimCache.h"
 
 // Simulations: nodes that carry state forward between frames rather than being
 // a pure function of their parameters.
@@ -131,6 +132,15 @@ public:
    // t^curve, so 1 is linear and both endpoints are always reached.
    float sizeCurve = 1.0f;
    float colorCurve = 1.0f;
+   // Sim cache (PLAN_SIM_10X D0.1): key states every quarter second, so
+   // putting the playhead back resumes from the nearest one instead of
+   // emptying the system. Playback is the same either way; a mode, off
+   // unless turned on.
+   bool useCache = false;
+   // GPU path: velocity and life kept as half floats instead of full ones
+   // (positions stay full), so each step moves a fifth fewer bytes. Close to
+   // the full-float run but not bit for bit, so a mode, off unless turned on.
+   bool halfVelocity = false;
 
    void VisitParams(ParamVisitor& v) override
    {
@@ -150,7 +160,12 @@ public:
       v.Bool("copySourceColor", copySourceColor); v.Float("mass", mass);
       v.Float("timeScale", timeScale);
       v.Float("sizeCurve", sizeCurve); v.Float("colorCurve", colorCurve);
+      v.Bool("useCache", useCache); v.Bool("halfVelocity", halfVelocity);
    }
+
+   // Sim cache, for tests and the speed ruler.
+   size_t CacheKeys() const { return mCache.Count(); }
+   size_t CacheBytes() const { return mCache.Bytes(); }
 
 private:
    // A birth point: world-space position, normal and colour.
@@ -248,6 +263,27 @@ private:
    double mBoundsIssuedAt = 0.0;   // mSimSeconds when the pending reduction ran
    double mBoundsAt = 0.0;         // ... and when the read-back one ran
    unsigned long long mCpuRevision = 0;   // mParticles holds this revision's readback
+   bool mGpuHalfVelocity = false;  // the state textures were made with halfVelocity
+
+   // Sim cache: everything a run carries from step to step. On the GPU path
+   // the three state textures are read back into RAM at full precision.
+   struct ParticleState
+   {
+      std::vector<Particle> particles;          // CPU path
+      std::vector<float> gpu[3];                // GPU path: the state textures as read
+      float accumulator = 0.0f, emitCarry = 0.0f;
+      unsigned int randState = 1;
+      unsigned long long births = 0;
+      double simSeconds = 0.0;
+      long long liveCount = 0;
+      bool onGpu = false;
+      int gpuAlloc = 0, gpuCap = 0;
+   };
+   SimKeyCache<ParticleState> mCache;
+   unsigned long long mCacheParams = 0;
+   int StepFor(float dt);
+   void TakeKey(double seconds);
+   bool RestoreKey(double seconds);
 };
 
 // --- Cloth / Soft Body --------------------------------------------------
@@ -359,6 +395,18 @@ public:
    float posX = 0.0f, posY = 0.0f, posZ = 0.0f;
    float uniformScale = 1.0f;
 
+   // Sim cache (PLAN_SIM_10X D0.1): key states every quarter second, so
+   // putting the playhead back resumes from the nearest one, as the run
+   // played, instead of starting the sheet over at the playhead. Playback and
+   // renders are the same either way; only scrubbing changes, so it is a mode,
+   // off unless turned on (Rigid Bodies has had the same cache, on, for a while).
+   bool useCache = false;
+   // Solves the cloth's links on every CPU core, in colour groups that share
+   // no points. Several times faster on big sheets, but the links are visited
+   // in a different order, so a drape can settle a hair differently: a new
+   // mode, off unless turned on.
+   bool parallelSolve = false;
+
    bool inheritMaterial = true;
    float color[3] = { 0.8f, 0.4f, 0.45f };
    float metallic = 0.0f;
@@ -415,7 +463,11 @@ public:
       v.Float("clearcoat", clearcoat); v.Float("clearcoatRoughness", clearcoatRoughness);
       v.Float("subsurface", subsurface); v.Color("subsurfaceColor", subsurfaceColor);
       v.Float("subsurfaceRadius", subsurfaceRadius);
+      v.Bool("useCache", useCache); v.Bool("parallelSolve", parallelSolve);
    }
+   // Sim cache, for tests and the speed ruler.
+   size_t CacheKeys() const { return mCache.Count(); }
+   size_t CacheBytes() const { return mCache.Bytes(); }
 
 private:
    std::string mCookWarning;
@@ -423,12 +475,21 @@ private:
    {
       unsigned int a = 0, b = 0;
       float rest = 0.0f;
+      // The share of the correction each end takes: 0 when that end is
+      // pinned, all of it when the other end is, half otherwise. Pinning is
+      // fixed when the constraints are built, so it is worked out once.
+      float shareA = 0.5f, shareB = 0.5f;
+      bool skip = false;   // both ends pinned
    };
 
    void RebuildFromInput();
    void RefreshCollider();
-   void Collide();
+   void Collide(size_t begin, size_t end);
    void Step(float dt, float elapsed);
+   int Advance(float dt);
+   void WriteMesh();
+   void BuildColours();
+   void SolveLinks(int set, float k);
 
    Mesh mMesh;               // the deformed mesh handed downstream
    Mesh mRest;               // the input as it arrived, for reset and retention
@@ -439,7 +500,13 @@ private:
    // The collider in the cloth's simulation space: 9 floats per triangle, its
    // unit normal, and a uniform grid of triangle lists for the nearest search.
    std::vector<float> mColTris, mColNormals;
-   std::unordered_map<long long, std::vector<unsigned int>> mColGrid;
+   // The grid as an open-addressed table of cells (key -> a run of mColCellTris),
+   // each cell's triangles in the order they were added, so the nearest search
+   // visits them in the same order the map of lists did.
+   std::vector<long long> mColCellKeys;
+   std::vector<unsigned int> mColCellStart, mColCellCount, mColCellTris;
+   size_t mColCellMask = 0;
+   long long ColCellFind(long long key) const;
    float mColCell = 1.0f;
    float mColReach = 0.0f;   // deepest a point may sit inside and still be pushed out
    const void* mColSource = nullptr;
@@ -453,6 +520,26 @@ private:
    std::vector<unsigned int> mWeld;      // vertex -> simulated point
    std::vector<float> mPos, mPrev, mRestPos;
    std::vector<unsigned char> mPinned;
+   // For the normals: each point's (triangle, corner) entries in triangle
+   // order, so a point gathers its faces in the same order a scatter over the
+   // triangles adds them, and the points can be done in parallel.
+   std::vector<unsigned int> mPointTriStart, mPointTris;
+   std::vector<float> mFaceNormals, mNormalScratch;
+   // parallelSolve: each constraint set split into colours (no two links in a
+   // colour share a point), as runs of indices into the set.
+   std::vector<unsigned int> mColourOrder[2];
+   std::vector<unsigned int> mColourStart[2];
+   bool mColoursBuilt = false;
+
+   struct ClothState
+   {
+      std::vector<float> pos, prev;
+      float elapsed = 0.0f, accumulator = 0.0f;
+   };
+   SimKeyCache<ClothState> mCache;
+   unsigned long long mCacheParams = 0;
+   bool TakeKey(double seconds);
+   bool RestoreKey(double seconds);
 
    unsigned long long mRevision = 0;
    mutable unsigned long long mMaterialRevision = 0;

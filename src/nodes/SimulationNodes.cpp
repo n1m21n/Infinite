@@ -12,6 +12,7 @@
 #include "GeometryOpNodes.h"
 #include "BenchReport.h"
 #include "GLUtil.h"
+#include "SimThreads.h"
 
 namespace
 {
@@ -890,7 +891,8 @@ bool ParticleSystemNode::EnsureGpu(int alloc, int cap)
    for (int s = 0; s < 2; s++)
    {
       mSimTex[s][0] = MakeStateTexture(texW, texH, GL_RGBA32F, "ParticleSystem_State");
-      mSimTex[s][1] = MakeStateTexture(texW, texH, GL_RGBA32F, "ParticleSystem_State");
+      // Velocity and life: full floats, or half with halfVelocity (D3.2).
+      mSimTex[s][1] = MakeStateTexture(texW, texH, halfVelocity ? GL_RGBA16F : GL_RGBA32F, "ParticleSystem_State");
       // Birth colour: half floats are plenty for a colour.
       mSimTex[s][2] = MakeStateTexture(texW, texH, GL_RGBA16F, "ParticleSystem_State");
       mSimFbo[s] = MakeMrtFbo(mSimTex[s], 3, mSimProgram, kSimOutputs);
@@ -933,6 +935,7 @@ bool ParticleSystemNode::EnsureGpu(int alloc, int cap)
    mGpuAlloc = alloc;
    mGpuCap = cap;
    mGpuTexH = texH;
+   mGpuHalfVelocity = halfVelocity;
    mGpuPoints = GpuPoints();
    mGpuPoints.posTex = mOut.posTex;
    mGpuPoints.colorTex = mOut.colorTex;
@@ -1333,7 +1336,8 @@ void ParticleSystemNode::CookIfNeeded(int frameId)
    while (wantAlloc < wantCap && wantAlloc < kGpuMaxParticles)
       wantAlloc *= 2;
    const bool capFits = mGpuActive && mGpuAlloc > 0 && wantCap <= mGpuAlloc &&
-                        (mGpuAlloc == wantAlloc || wantCap * 4 >= mGpuAlloc);
+                        (mGpuAlloc == wantAlloc || wantCap * 4 >= mGpuAlloc) &&
+                        mGpuHalfVelocity == halfVelocity;   // a new state format starts the run over
    if (wantGpu && capFits && wantCap != mGpuCap)
    {
       const bool shrank = wantCap < mGpuCap;
@@ -1348,6 +1352,8 @@ void ParticleSystemNode::CookIfNeeded(int frameId)
    }
    else if (wantGpu != mGpuActive || (wantGpu && !capFits))
    {
+      if (mGpuActive && mGpuHalfVelocity != halfVelocity)
+         mGpuAlloc = 0;   // EnsureGpu remakes the textures
       mGpuActive = wantGpu && EnsureGpu(wantAlloc, wantCap);
       if (wantGpu && !mGpuActive)
       {
@@ -1386,11 +1392,32 @@ void ParticleSystemNode::CookIfNeeded(int frameId)
 
    const double beats = Transport::Instance().Beats();
    const float bpm = std::max(1.0f, Transport::Instance().Tempo());
+   const double now = beats * 60.0 / (double)bpm;
+
+   // Keys stay good while nothing that shapes the run moves.
+   if (useCache)
+   {
+      const unsigned long long params = SimParamHash::Of(*this) ^ (mEmitSamplesStamp * 0x9E3779B97F4A7C15ULL) ^
+                                        (mGpuActive ? 0x5bd1e995ULL : 0ULL);
+      if (params != mCacheParams)
+      {
+         mCache.Clear();
+         mCacheParams = params;
+      }
+   }
+   else if (!mCache.Empty())
+      mCache.Clear();
 
    // Rewinding must put the simulation back to nothing, or a patch's look
-   // depends on how long it was left running before the rewind.
+   // depends on how long it was left running before the rewind. With the
+   // cache on, it goes back to the key at or before the playhead instead.
    if (mLastBeats < 0.0 || beats < mLastBeats)
    {
+      if (useCache && mLastBeats >= 0.0 && RestoreKey(now))
+      {
+         mLastBeats = beats;
+         return;
+      }
       Reset();
       if (mGpuActive)
       {
@@ -1404,15 +1431,32 @@ void ParticleSystemNode::CookIfNeeded(int frameId)
    // Beats to seconds, so tempo changes retime the simulation the same way they
    // retime every other time-based node.
    const double deltaBeats = beats - mLastBeats;
+   const double prevSeconds = mLastBeats * 60.0 / (double)bpm;
    mLastBeats = beats;
    float dt = (float)(deltaBeats * 60.0 / (double)bpm) * std::max(0.0f, timeScale);
    if (dt <= 0.0f && !(mGpuActive && mCountStale && !mCountPending))
       return; // paused (or time scale 0): the clock did not move, so neither does the simulation
+   if (useCache && dt > kMaxCatchUp)
+   {
+      const auto* key = mCache.AtOrBefore(now);
+      if (key != nullptr && key->seconds > prevSeconds && RestoreKey(now))
+         return;
+   }
    dt = std::max(0.0f, std::min(dt, kMaxCatchUp));
 
+   const int steps = StepFor(dt);
+   if (useCache && steps > 0)
+      TakeKey(now);
+}
+
+// Fixed steps for dt seconds of simulation time, then the GPU present and the
+// alive count. A plain frame is capped at kMaxCatchUp before it gets here; a
+// catch-up from a cache key covers up to the key spacing.
+int ParticleSystemNode::StepFor(float dt)
+{
    mAccumulator += dt;
    int steps = 0;
-   const int maxSteps = (int)(kMaxCatchUp / kFixedStep) + 1;
+   const int maxSteps = (int)(std::max(dt, kMaxCatchUp) / kFixedStep) + 1;
    GLboolean prevBlend = GL_FALSE;
    if (mGpuActive)
    {
@@ -1463,6 +1507,106 @@ void ParticleSystemNode::CookIfNeeded(int frameId)
       else
          mCpuRevision = mRevision;
    }
+   return steps;
+}
+
+// A key: the run's clocks and counters, and its particles at full precision
+// (the GPU state textures read back as they are).
+void ParticleSystemNode::TakeKey(double seconds)
+{
+   if (!mCache.Wants(seconds))
+      return;
+   ParticleState st;
+   st.accumulator = mAccumulator;
+   st.emitCarry = mEmitCarry;
+   st.randState = mRandState;
+   st.births = mBirths;
+   st.simSeconds = mSimSeconds;
+   st.liveCount = mLiveCount;
+   st.onGpu = mGpuActive;
+   size_t bytes = sizeof(ParticleState);
+   if (mGpuActive)
+   {
+      st.gpuAlloc = mGpuAlloc;
+      st.gpuCap = mGpuCap;
+      const int texW = mGpuPoints.texW, texH = mGpuTexH;
+      GLint prevFbo = 0;
+      glGetIntegerv(GL_FRAMEBUFFER_BINDING, &prevFbo);
+      glPixelStorei(GL_PACK_ALIGNMENT, 4);
+      glBindFramebuffer(GL_FRAMEBUFFER, mSimFbo[mSimRead]);
+      for (int k = 0; k < 3; k++)
+      {
+         st.gpu[k].resize((size_t)texW * texH * 4);
+         glReadBuffer(GL_COLOR_ATTACHMENT0 + k);
+         glReadPixels(0, 0, texW, texH, GL_RGBA, GL_FLOAT, st.gpu[k].data());
+         bytes += st.gpu[k].size() * sizeof(float);
+      }
+      glReadBuffer(GL_COLOR_ATTACHMENT0);
+      glBindFramebuffer(GL_FRAMEBUFFER, prevFbo);
+      Bench::GpuMem::NoteReadback(bytes);
+   }
+   else
+   {
+      st.particles = mParticles;
+      bytes += st.particles.size() * sizeof(Particle);
+   }
+   mCache.Add(seconds, std::move(st), bytes);
+}
+
+bool ParticleSystemNode::RestoreKey(double seconds)
+{
+   const auto* key = mCache.AtOrBefore(seconds);
+   if (key == nullptr)
+      return false;
+   const ParticleState& st = key->state;
+   if (st.onGpu != mGpuActive || (st.onGpu && (st.gpuAlloc != mGpuAlloc || st.gpuCap != mGpuCap)))
+      return false;
+   if (mGpuActive)
+   {
+      const int texW = mGpuPoints.texW, texH = mGpuTexH;
+      for (int k = 0; k < 3; k++)
+      {
+         if (st.gpu[k].size() != (size_t)texW * texH * 4)
+            return false;
+         glBindTexture(GL_TEXTURE_2D, mSimTex[mSimRead][k]);
+         glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+         glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, texW, texH, GL_RGBA, GL_FLOAT, st.gpu[k].data());
+      }
+      glBindTexture(GL_TEXTURE_2D, 0);
+      // Counts and bounds in flight are from the other timeline.
+      mResets++;
+      mBoundsValid = false;
+      mCountStale = true;
+      mLiveCount = st.liveCount;
+      mGpuPoints.liveCount = (int)std::max(0LL, st.liveCount);
+   }
+   else
+      mParticles = st.particles;
+   mAccumulator = st.accumulator;
+   mEmitCarry = st.emitCarry;
+   mRandState = st.randState;
+   mBirths = st.births;
+   mSimSeconds = st.simSeconds;
+   const float remain = (float)std::max(0.0, seconds - key->seconds) * std::max(0.0f, timeScale);
+   const int steps = StepFor(remain);
+   if (mGpuActive && steps == 0)
+   {
+      // Nothing stepped, but the drawn points must show the restored state.
+      const GLboolean blend = glIsEnabled(GL_BLEND);
+      glDisable(GL_BLEND);
+      GpuPresent();
+      if (blend)
+         glEnable(GL_BLEND);
+   }
+   if (steps == 0)
+   {
+      mRevision = NextMeshRevision();
+      if (mGpuActive)
+         mGpuPoints.revision = mRevision;
+      else
+         mCpuRevision = mRevision;
+   }
+   return true;
 }
 
 // ================================================================== Cloth
@@ -1485,6 +1629,11 @@ void ClothNode::RebuildFromInput()
    mPrev.clear();
    mRestPos.clear();
    mPinned.clear();
+   mPointTriStart.clear();
+   mPointTris.clear();
+   mFaceNormals.clear();
+   mColoursBuilt = false;
+   mCache.Clear();
 
    if (input == nullptr)
       return;
@@ -1636,7 +1785,79 @@ void ClothNode::RebuildFromInput()
       }
    }
 
+   // Each link's share of its correction, fixed now that pinning is.
+   for (std::vector<Constraint>* set : { &mConstraints, &mBends })
+      for (Constraint& c : *set)
+      {
+         const bool aFixed = mPinned[c.a] != 0;
+         const bool bFixed = mPinned[c.b] != 0;
+         c.skip = aFixed && bFixed;
+         c.shareA = aFixed ? 0.0f : (bFixed ? 1.0f : 0.5f);
+         c.shareB = bFixed ? 0.0f : (aFixed ? 1.0f : 0.5f);
+      }
+
+   // Each point's triangles, one entry per corner on it, in triangle order.
+   mPointTriStart.assign(pointCount + 1, 0);
+   for (size_t i = 0; i < src.indices.size() - src.indices.size() % 3; i++)
+      mPointTriStart[mWeld[src.indices[i]] + 1]++;
+   for (size_t p = 0; p < pointCount; p++)
+      mPointTriStart[p + 1] += mPointTriStart[p];
+   mPointTris.assign(mPointTriStart[pointCount], 0);
+   {
+      std::vector<unsigned int> fill(mPointTriStart.begin(), mPointTriStart.end() - 1);
+      for (size_t i = 0; i < src.indices.size() - src.indices.size() % 3; i++)
+         mPointTris[fill[mWeld[src.indices[i]]]++] = (unsigned int)(i / 3);
+   }
+   mFaceNormals.assign((src.indices.size() / 3) * 3, 0.0f);
+
    mRevision = NextMeshRevision();
+}
+
+// parallelSolve: greedy colouring of each constraint set, in its own order, so
+// no two links in a colour touch the same point and a colour can be solved on
+// every core at once.
+void ClothNode::BuildColours()
+{
+   mColoursBuilt = true;
+   const size_t pointCount = mPinned.size();
+   for (int set = 0; set < 2; set++)
+   {
+      const std::vector<Constraint>& links = set == 0 ? mConstraints : mBends;
+      std::vector<unsigned long long> used(pointCount, 0);   // colours 0..63 taken at each point
+      std::vector<std::vector<unsigned int>> colours;
+      std::vector<unsigned int> overflow;                     // a point already in 64 colours
+      for (size_t i = 0; i < links.size(); i++)
+      {
+         const Constraint& c = links[i];
+         const unsigned long long taken = used[c.a] | used[c.b];
+         if (taken == ~0ULL)
+         {
+            overflow.push_back((unsigned int)i);
+            continue;
+         }
+         int colour = 0;
+         while (taken & (1ULL << colour))
+            colour++;
+         used[c.a] |= 1ULL << colour;
+         used[c.b] |= 1ULL << colour;
+         if ((size_t)colour >= colours.size())
+            colours.resize((size_t)colour + 1);
+         colours[(size_t)colour].push_back((unsigned int)i);
+      }
+      mColourOrder[set].clear();
+      mColourStart[set].assign(1, 0);
+      for (const std::vector<unsigned int>& c : colours)
+      {
+         mColourOrder[set].insert(mColourOrder[set].end(), c.begin(), c.end());
+         mColourStart[set].push_back((unsigned int)mColourOrder[set].size());
+      }
+      // Rare overflow links run one at a time, as one-link colours.
+      for (unsigned int i : overflow)
+      {
+         mColourOrder[set].push_back(i);
+         mColourStart[set].push_back((unsigned int)mColourOrder[set].size());
+      }
+   }
 }
 
 void ClothNode::Reset()
@@ -1714,7 +1935,12 @@ void ClothNode::RefreshCollider()
    mColSimModel = simModel;
    mColTris.clear();
    mColNormals.clear();
-   mColGrid.clear();
+   mColCellKeys.clear();
+   mColCellStart.clear();
+   mColCellCount.clear();
+   mColCellTris.clear();
+   mColCellMask = 0;
+   mCache.Clear();   // the keys were stepped against the old collider
    if (collider == nullptr)
       return;
 
@@ -1762,6 +1988,9 @@ void ClothNode::RefreshCollider()
    // that it is more likely across a thin wall than through it.
    mColReach = std::max(diag * 0.1f, std::max(0.0f, colliderDistance) * 4.0f);
    mColCell = std::max(1e-4f, std::max((float)(edgeSum / (double)triCount) * 2.0f, mColReach));
+   // (cell, triangle) pairs in the order the cells were filled, grouped by
+   // cell with each cell's triangles still in that order.
+   std::vector<std::pair<long long, unsigned int>> pairs;
    for (size_t t = 0; t < triCount; t++)
    {
       const float* tri = &mColTris[t * 9];
@@ -1776,33 +2005,81 @@ void ClothNode::RefreshCollider()
       for (int x = c0[0]; x <= c1[0]; x++)
          for (int y = c0[1]; y <= c1[1]; y++)
             for (int z = c0[2]; z <= c1[2]; z++)
-               mColGrid[ColliderCellKey(x, y, z)].push_back((unsigned int)t);
+               pairs.push_back({ ColliderCellKey(x, y, z), (unsigned int)t });
+   }
+   std::stable_sort(pairs.begin(), pairs.end(),
+                    [](const std::pair<long long, unsigned int>& a, const std::pair<long long, unsigned int>& b) { return a.first < b.first; });
+   size_t cells = 0;
+   for (size_t i = 0; i < pairs.size(); i++)
+      if (i == 0 || pairs[i].first != pairs[i - 1].first)
+         cells++;
+   size_t slots = 16;
+   while (slots < cells * 2)
+      slots *= 2;
+   mColCellMask = slots - 1;
+   mColCellKeys.assign(slots, -1);
+   mColCellStart.assign(slots, 0);
+   mColCellCount.assign(slots, 0);
+   mColCellTris.resize(pairs.size());
+   for (size_t i = 0; i < pairs.size(); i++)
+   {
+      mColCellTris[i] = pairs[i].second;
+      if (i > 0 && pairs[i].first == pairs[i - 1].first)
+         continue;
+      size_t slot = (size_t)(((unsigned long long)pairs[i].first * 0x9E3779B97F4A7C15ULL) >> 20) & mColCellMask;
+      while (mColCellKeys[slot] != -1)
+         slot = (slot + 1) & mColCellMask;
+      mColCellKeys[slot] = pairs[i].first;
+      mColCellStart[slot] = (unsigned int)i;
+      size_t n = 1;
+      while (i + n < pairs.size() && pairs[i + n].first == pairs[i].first)
+         n++;
+      mColCellCount[slot] = (unsigned int)n;
+   }
+}
+
+// The table slot holding `key`, or -1.
+long long ClothNode::ColCellFind(long long key) const
+{
+   if (mColCellKeys.empty())
+      return -1;
+   size_t slot = (size_t)(((unsigned long long)key * 0x9E3779B97F4A7C15ULL) >> 20) & mColCellMask;
+   for (;;)
+   {
+      const long long k = mColCellKeys[slot];
+      if (k == key)
+         return (long long)slot;
+      if (k == -1)
+         return -1;
+      slot = (slot + 1) & mColCellMask;
    }
 }
 
 // Each free point nearer the collider than the distance, or just inside it,
 // goes back out along the nearest triangle's side, and the contact's friction
 // holds back its sliding the way the ground's does.
-void ClothNode::Collide()
+void ClothNode::Collide(size_t begin, size_t end)
 {
    if (mColTris.empty())
       return;
    const float gap = std::max(0.0f, colliderDistance);
    const float mu = std::max(0.0f, colliderFriction);
-   const size_t pointCount = mPinned.size();
-   for (size_t p = 0; p < pointCount; p++)
+   for (size_t p = begin; p < end; p++)
    {
       if (mPinned[p])
          continue;
       float* pos = &mPos[p * 3];
-      const auto cell = mColGrid.find(ColliderCellKey((int)std::floor(pos[0] / mColCell), (int)std::floor(pos[1] / mColCell),
-                                                      (int)std::floor(pos[2] / mColCell)));
-      if (cell == mColGrid.end())
+      const long long cell = ColCellFind(ColliderCellKey((int)std::floor(pos[0] / mColCell), (int)std::floor(pos[1] / mColCell),
+                                                         (int)std::floor(pos[2] / mColCell)));
+      if (cell < 0)
          continue;
       float best = 1e30f, bestPoint[3] = { 0, 0, 0 };
       unsigned int bestTri = 0;
-      for (unsigned int t : cell->second)
+      const unsigned int* cellTris = &mColCellTris[mColCellStart[(size_t)cell]];
+      const unsigned int cellCount = mColCellCount[(size_t)cell];
+      for (unsigned int ci = 0; ci < cellCount; ci++)
       {
+         const unsigned int t = cellTris[ci];
          const float* tri = &mColTris[(size_t)t * 9];
          float q[3];
          ClosestOnTriangle(pos, tri, tri + 3, tri + 6, q);
@@ -1848,6 +2125,10 @@ void ClothNode::Collide()
    }
 }
 
+// Below about this many points a loop runs on one core: waking the pool
+// costs more than it saves.
+static constexpr size_t kClothMinPerSlice = 2048;
+
 void ClothNode::Step(float dt, float elapsed)
 {
    const size_t pointCount = mPinned.size();
@@ -1859,42 +2140,47 @@ void ClothNode::Step(float dt, float elapsed)
    // which is what lets a constraint projection double as a velocity change.
    const float retain = std::max(0.0f, 1.0f - damping);
 
-   for (size_t p = 0; p < pointCount; p++)
+   // Every point moves on its own here (wind turbulence reads only that
+   // point's position), so slices run on separate cores with the same result.
+   SimThreads::ParallelFor(pointCount, kClothMinPerSlice, [&](size_t begin, size_t end)
    {
-      if (mPinned[p])
+      for (size_t p = begin; p < end; p++)
       {
-         mPrev[p * 3 + 0] = mPos[p * 3 + 0];
-         mPrev[p * 3 + 1] = mPos[p * 3 + 1];
-         mPrev[p * 3 + 2] = mPos[p * 3 + 2];
-         continue;
-      }
+         if (mPinned[p])
+         {
+            mPrev[p * 3 + 0] = mPos[p * 3 + 0];
+            mPrev[p * 3 + 1] = mPos[p * 3 + 1];
+            mPrev[p * 3 + 2] = mPos[p * 3 + 2];
+            continue;
+         }
 
-      // Wind is a force, so a heavier cloth moves less; gravity is an
-      // acceleration and pulls every mass the same.
-      float ax = windX;
-      float ay = windY;
-      float az = windZ;
+         // Wind is a force, so a heavier cloth moves less; gravity is an
+         // acceleration and pulls every mass the same.
+         float ax = windX;
+         float ay = windY;
+         float az = windZ;
 
-      if (windTurbulence > 0.0f)
-      {
-         const float x = mPos[p * 3 + 0], y = mPos[p * 3 + 1], z = mPos[p * 3 + 2];
-         ax += Noise3(x + elapsed, y, z) * windTurbulence;
-         ay += Noise3(y, z + elapsed, x) * windTurbulence;
-         az += Noise3(z, x, y + elapsed) * windTurbulence;
-      }
-      ax = ax * invMass + gravityX;
-      ay = ay * invMass + gravityY;
-      az = az * invMass + gravityZ;
+         if (windTurbulence > 0.0f)
+         {
+            const float x = mPos[p * 3 + 0], y = mPos[p * 3 + 1], z = mPos[p * 3 + 2];
+            ax += Noise3(x + elapsed, y, z) * windTurbulence;
+            ay += Noise3(y, z + elapsed, x) * windTurbulence;
+            az += Noise3(z, x, y + elapsed) * windTurbulence;
+         }
+         ax = ax * invMass + gravityX;
+         ay = ay * invMass + gravityY;
+         az = az * invMass + gravityZ;
 
-      for (int k = 0; k < 3; k++)
-      {
-         const float accel = (k == 0) ? ax : (k == 1) ? ay : az;
-         const float current = mPos[p * 3 + k];
-         const float velocity = (current - mPrev[p * 3 + k]) * retain;
-         mPrev[p * 3 + k] = current;
-         mPos[p * 3 + k] = current + velocity + accel * dt * dt;
+         for (int k = 0; k < 3; k++)
+         {
+            const float accel = (k == 0) ? ax : (k == 1) ? ay : az;
+            const float current = mPos[p * 3 + k];
+            const float velocity = (current - mPrev[p * 3 + k]) * retain;
+            mPrev[p * 3 + k] = current;
+            mPos[p * 3 + k] = current + velocity + accel * dt * dt;
+         }
       }
-   }
+   });
 
    // Gauss-Seidel constraint projection. More iterations means a stiffer,
    // less stretchy cloth; this is the knob that actually controls stiffness.
@@ -1903,62 +2189,75 @@ void ClothNode::Step(float dt, float elapsed)
    // Bending is far softer than stretch in real fabric; squaring the knob
    // spreads the useful range (silk to felt) across its travel.
    const float bendK = stretchK * std::pow(std::max(0.0f, std::min(bending, 1.0f)), 2.0f);
+   const bool parallel = parallelSolve && pointCount >= kClothMinPerSlice && SimThreads::Threads() > 1;
+   if (parallel && !mColoursBuilt)
+      BuildColours();
    for (int pass = 0; pass < passes; pass++)
    {
-      for (int set = 0; set < 2; set++)
-      for (const Constraint& c : set == 0 ? mConstraints : mBends)
+      if (parallel)
+      {
+         if (stretchK > 0.0f)
+            SolveLinks(0, stretchK);
+         if (bendK > 0.0f)
+            SolveLinks(1, bendK);
+      }
+      for (int set = 0; set < 2 && !parallel; set++)
       {
          const float k = set == 0 ? stretchK : bendK;
          if (k <= 0.0f)
-            break;
-         float dx = mPos[c.b * 3 + 0] - mPos[c.a * 3 + 0];
-         float dy = mPos[c.b * 3 + 1] - mPos[c.a * 3 + 1];
-         float dz = mPos[c.b * 3 + 2] - mPos[c.a * 3 + 2];
-         const float len = std::sqrt(dx*dx + dy*dy + dz*dz);
-         if (len < 1e-6f)
             continue;
+         for (const Constraint& c : set == 0 ? mConstraints : mBends)
+         {
+            if (c.skip)
+               continue;
+            float dx = mPos[c.b * 3 + 0] - mPos[c.a * 3 + 0];
+            float dy = mPos[c.b * 3 + 1] - mPos[c.a * 3 + 1];
+            float dz = mPos[c.b * 3 + 2] - mPos[c.a * 3 + 2];
+            const float len = std::sqrt(dx*dx + dy*dy + dz*dz);
+            if (len < 1e-6f)
+               continue;
 
-         const float correction = (len - c.rest) / len * k;
-         const bool aFixed = mPinned[c.a] != 0;
-         const bool bFixed = mPinned[c.b] != 0;
-         if (aFixed && bFixed)
-            continue;
+            const float correction = (len - c.rest) / len * k;
+            // A pinned endpoint takes none of the correction, so the free end
+            // absorbs all of it rather than dragging the pin.
+            const float shareA = c.shareA;
+            const float shareB = c.shareB;
 
-         // A pinned endpoint takes none of the correction, so the free end
-         // absorbs all of it rather than dragging the pin.
-         const float shareA = aFixed ? 0.0f : (bFixed ? 1.0f : 0.5f);
-         const float shareB = bFixed ? 0.0f : (aFixed ? 1.0f : 0.5f);
-
-         mPos[c.a * 3 + 0] += dx * correction * shareA;
-         mPos[c.a * 3 + 1] += dy * correction * shareA;
-         mPos[c.a * 3 + 2] += dz * correction * shareA;
-         mPos[c.b * 3 + 0] -= dx * correction * shareB;
-         mPos[c.b * 3 + 1] -= dy * correction * shareB;
-         mPos[c.b * 3 + 2] -= dz * correction * shareB;
+            mPos[c.a * 3 + 0] += dx * correction * shareA;
+            mPos[c.a * 3 + 1] += dy * correction * shareA;
+            mPos[c.a * 3 + 2] += dz * correction * shareA;
+            mPos[c.b * 3 + 0] -= dx * correction * shareB;
+            mPos[c.b * 3 + 1] -= dy * correction * shareB;
+            mPos[c.b * 3 + 2] -= dz * correction * shareB;
+         }
       }
 
       if (shapeRetention > 0.0f)
       {
          const float pull = std::min(1.0f, shapeRetention) * 0.5f;
-         for (size_t p = 0; p < pointCount; p++)
+         SimThreads::ParallelFor(pointCount, kClothMinPerSlice * 4, [&](size_t begin, size_t end)
          {
-            if (mPinned[p])
-               continue;
-            for (int c = 0; c < 3; c++)
-               mPos[p * 3 + c] += (mRestPos[p * 3 + c] - mPos[p * 3 + c]) * pull * dt;
-         }
+            for (size_t p = begin; p < end; p++)
+            {
+               if (mPinned[p])
+                  continue;
+               for (int c = 0; c < 3; c++)
+                  mPos[p * 3 + c] += (mRestPos[p * 3 + c] - mPos[p * 3 + c]) * pull * dt;
+            }
+         });
       }
    }
 
-   Collide();
-
-   if (groundEnabled)
+   // The collider, then the ground: each point on its own again.
+   SimThreads::ParallelFor(pointCount, kClothMinPerSlice, [&](size_t begin, size_t end)
    {
-      for (size_t p = 0; p < pointCount; p++)
+      Collide(begin, end);
+      if (!groundEnabled)
+         return;
+      for (size_t p = begin; p < end; p++)
       {
          if (mPinned[p] || mPos[p * 3 + 1] >= groundHeight)
             continue;
-         const float penetration = groundHeight - mPos[p * 3 + 1];
          mPos[p * 3 + 1] = groundHeight;
          // Reflecting the previous position is what turns a position fix into
          // a bounce, since velocity here is just the gap between the two.
@@ -1967,9 +2266,165 @@ void ClothNode::Step(float dt, float elapsed)
          const float slide = std::max(0.0f, 1.0f - friction);
          mPrev[p * 3 + 0] = mPos[p * 3 + 0] - (mPos[p * 3 + 0] - mPrev[p * 3 + 0]) * slide;
          mPrev[p * 3 + 2] = mPos[p * 3 + 2] - (mPos[p * 3 + 2] - mPrev[p * 3 + 2]) * slide;
-         (void)penetration;
       }
+   });
+}
+
+// parallelSolve: one set's colours in turn, each colour's links split across
+// the cores, with a barrier between colours, all in one wake of the pool. The
+// links in a colour share no points, so they never write the same place.
+void ClothNode::SolveLinks(int set, float k)
+{
+   const std::vector<Constraint>& links = set == 0 ? mConstraints : mBends;
+   const std::vector<unsigned int>& order = mColourOrder[set];
+   const std::vector<unsigned int>& start = mColourStart[set];
+   const int phases = (int)start.size() - 1;
+   if (phases <= 0)
+      return;
+   SimThreads::ParallelPhases(phases,
+      [&](int phase) { return (size_t)(start[(size_t)phase + 1] - start[(size_t)phase]); },
+      [&](int phase, size_t begin, size_t end) {
+         const unsigned int* run = &order[start[(size_t)phase]];
+         for (size_t i = begin; i < end; i++)
+         {
+            const Constraint& c = links[run[i]];
+            if (c.skip)
+               continue;
+            const float dx = mPos[c.b * 3 + 0] - mPos[c.a * 3 + 0];
+            const float dy = mPos[c.b * 3 + 1] - mPos[c.a * 3 + 1];
+            const float dz = mPos[c.b * 3 + 2] - mPos[c.a * 3 + 2];
+            const float len = std::sqrt(dx*dx + dy*dy + dz*dz);
+            if (len < 1e-6f)
+               continue;
+            const float correction = (len - c.rest) / len * k;
+            mPos[c.a * 3 + 0] += dx * correction * c.shareA;
+            mPos[c.a * 3 + 1] += dy * correction * c.shareA;
+            mPos[c.a * 3 + 2] += dz * correction * c.shareA;
+            mPos[c.b * 3 + 0] -= dx * correction * c.shareB;
+            mPos[c.b * 3 + 1] -= dy * correction * c.shareB;
+            mPos[c.b * 3 + 2] -= dz * correction * c.shareB;
+         }
+      });
+}
+
+// Fixed steps for `dt` seconds of transport. A plain frame is capped at
+// kMaxCatchUp (a stall drops time); a catch-up from a cache key covers up to
+// the key spacing.
+int ClothNode::Advance(float dt)
+{
+   mAccumulator += dt;
+   int steps = 0;
+   const int maxSteps = (int)(std::max(dt, kMaxCatchUp) / kFixedStep) + 1;
+   while (mAccumulator >= kFixedStep && steps < maxSteps)
+   {
+      mElapsed += kFixedStep;
+      Step(kFixedStep, mElapsed);
+      mAccumulator -= kFixedStep;
+      steps++;
    }
+   return steps;
+}
+
+// Write the simulated points back out through the weld map, so split
+// vertices move together and the seams stay closed, then the smooth normals.
+//
+// The normals are the ones MeshOps::RecalculateNormals gives (each face's
+// area-weighted normal summed onto every corner of a welded point, in
+// triangle order, then normalised), worked out on the welded points the
+// solver already has instead of welding the whole mesh again by position
+// every frame, and without copying the mesh. The one difference: that pass
+// would also weld two separate cloth points that happen to come within
+// 0.00001 of each other, which here keep their own normals.
+void ClothNode::WriteMesh()
+{
+   const size_t vertexCount = mMesh.vertices.size();
+   SimThreads::ParallelFor(vertexCount, kClothMinPerSlice * 2, [&](size_t begin, size_t end)
+   {
+      for (size_t i = begin; i < end; i++)
+      {
+         const unsigned int p = mWeld[i];
+         mMesh.vertices[i].px = mPos[p * 3 + 0];
+         mMesh.vertices[i].py = mPos[p * 3 + 1];
+         mMesh.vertices[i].pz = mPos[p * 3 + 2];
+      }
+   });
+   const size_t triCount = mMesh.indices.size() / 3;
+   if (mFaceNormals.size() != triCount * 3)
+      mFaceNormals.assign(triCount * 3, 0.0f);
+   SimThreads::ParallelFor(triCount, kClothMinPerSlice * 2, [&](size_t begin, size_t end)
+   {
+      for (size_t t = begin; t < end; t++)
+      {
+         const Vertex& a = mMesh.vertices[mMesh.indices[t * 3]];
+         const Vertex& b = mMesh.vertices[mMesh.indices[t * 3 + 1]];
+         const Vertex& c = mMesh.vertices[mMesh.indices[t * 3 + 2]];
+         const float ux = b.px - a.px, uy = b.py - a.py, uz = b.pz - a.pz;
+         const float vx = c.px - a.px, vy = c.py - a.py, vz = c.pz - a.pz;
+         const float nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+         mFaceNormals[t * 3 + 0] = nx;
+         mFaceNormals[t * 3 + 1] = ny;
+         mFaceNormals[t * 3 + 2] = nz;
+      }
+   });
+   const size_t pointCount = mPinned.size();
+   std::vector<float>& acc = mNormalScratch;
+   acc.resize(pointCount * 3);
+   SimThreads::ParallelFor(pointCount, kClothMinPerSlice * 2, [&](size_t begin, size_t end)
+   {
+      for (size_t p = begin; p < end; p++)
+      {
+         float nx = 0.0f, ny = 0.0f, nz = 0.0f;
+         for (unsigned int e = mPointTriStart[p]; e < mPointTriStart[p + 1]; e++)
+         {
+            const float* fn = &mFaceNormals[(size_t)mPointTris[e] * 3];
+            nx += fn[0]; ny += fn[1]; nz += fn[2];
+         }
+         const float len = std::sqrt(nx*nx + ny*ny + nz*nz);
+         if (len > 1e-8f) { nx /= len; ny /= len; nz /= len; }
+         acc[p * 3 + 0] = nx; acc[p * 3 + 1] = ny; acc[p * 3 + 2] = nz;
+      }
+   });
+   SimThreads::ParallelFor(vertexCount, kClothMinPerSlice * 2, [&](size_t begin, size_t end)
+   {
+      for (size_t i = begin; i < end; i++)
+      {
+         const unsigned int p = mWeld[i];
+         mMesh.vertices[i].nx = acc[p * 3 + 0];
+         mMesh.vertices[i].ny = acc[p * 3 + 1];
+         mMesh.vertices[i].nz = acc[p * 3 + 2];
+      }
+   });
+   mRevision = NextMeshRevision();
+}
+
+bool ClothNode::TakeKey(double seconds)
+{
+   if (!mCache.Wants(seconds))
+      return false;
+   ClothState st;
+   st.pos = mPos;
+   st.prev = mPrev;
+   st.elapsed = mElapsed;
+   st.accumulator = mAccumulator;
+   const size_t bytes = (st.pos.size() + st.prev.size()) * sizeof(float) + sizeof(ClothState);
+   mCache.Add(seconds, std::move(st), bytes);
+   return true;
+}
+
+bool ClothNode::RestoreKey(double seconds)
+{
+   const auto* key = mCache.AtOrBefore(seconds);
+   if (key == nullptr || key->state.pos.size() != mPos.size())
+      return false;
+   mPos = key->state.pos;
+   mPrev = key->state.prev;
+   mElapsed = key->state.elapsed;
+   mAccumulator = key->state.accumulator;
+   const double remain = seconds - key->seconds;
+   if (remain > 0.0)
+      Advance((float)remain);
+   WriteMesh();
+   return true;
 }
 
 Mat4 ClothNode::GetModelMatrix() const
@@ -2096,46 +2551,57 @@ void ClothNode::CookIfNeeded(int frameId)
       return;
    RefreshCollider();
 
+   // Keys stay good while nothing that shapes the run moves.
+   if (useCache)
+   {
+      const unsigned long long params = SimParamHash::Of(*this);
+      if (params != mCacheParams)
+      {
+         mCache.Clear();
+         mCacheParams = params;
+      }
+   }
+   else if (!mCache.Empty())
+      mCache.Clear();
+
    const double beats = Transport::Instance().Beats();
    const float bpm = std::max(1.0f, Transport::Instance().Tempo());
+   const double now = beats * 60.0 / (double)bpm;
 
    if (mLastBeats < 0.0 || beats < mLastBeats)
    {
+      // Put back: resume from the nearest key at or before the playhead, as
+      // the run played; with no key, start over from rest at the playhead.
+      if (useCache && mLastBeats >= 0.0 && RestoreKey(now))
+      {
+         mLastBeats = beats;
+         return;
+      }
       Reset();
       mLastBeats = beats;
       return;
    }
 
    const double deltaBeats = beats - mLastBeats;
+   const double prevSeconds = mLastBeats * 60.0 / (double)bpm;
    mLastBeats = beats;
    float dt = (float)(deltaBeats * 60.0 / (double)bpm);
    if (dt <= 0.0f)
       return; // paused
+   // A jump forward past what one frame may catch up lands on a key when the
+   // run has already been there.
+   if (useCache && dt > kMaxCatchUp)
+   {
+      const auto* key = mCache.AtOrBefore(now);
+      if (key != nullptr && key->seconds > prevSeconds && RestoreKey(now))
+         return;
+   }
    dt = std::min(dt, kMaxCatchUp);
 
-   mAccumulator += dt;
-   int steps = 0;
-   const int maxSteps = (int)(kMaxCatchUp / kFixedStep) + 1;
-   while (mAccumulator >= kFixedStep && steps < maxSteps)
-   {
-      mElapsed += kFixedStep;
-      Step(kFixedStep, mElapsed);
-      mAccumulator -= kFixedStep;
-      steps++;
-   }
+   if (Advance(dt) == 0)
+      return;   // no whole step yet
 
-   if (steps == 0)
-      return;
-
-   // Write the simulated points back out through the weld map, so split
-   // vertices move together and the seams stay closed.
-   for (size_t i = 0; i < mMesh.vertices.size(); i++)
-   {
-      const unsigned int p = mWeld[i];
-      mMesh.vertices[i].px = mPos[p * 3 + 0];
-      mMesh.vertices[i].py = mPos[p * 3 + 1];
-      mMesh.vertices[i].pz = mPos[p * 3 + 2];
-   }
-   mMesh = MeshOps::RecalculateNormals(mMesh, false, false);
-   mRevision = NextMeshRevision();
+   WriteMesh();
+   if (useCache)
+      TakeKey(now);
 }

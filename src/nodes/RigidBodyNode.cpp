@@ -18,7 +18,10 @@ namespace
    const double kSnapshotEvery = 0.25;
    const size_t kMaxSnapshots = 4800;   // 20 minutes of quarter seconds
    const double kMaxRestartCatchUp = 30.0;
-   const size_t kMaxBodies = 256;
+   // The body limit's range (maxBodies): ContactKey keeps a body index in 16 bits.
+   const int kBodyLimit = 16000;
+   // sleeping: under these for this long, with everything it touches, a body sleeps.
+   const float kSleepSpeed = 0.05f, kSleepSpin = 0.1f, kSleepAfter = 0.5f;
 
    using Vec3 = RigidBodyNode::Vec3;
    using Quat = RigidBodyNode::Quat;
@@ -179,6 +182,9 @@ namespace
       float jn = 0.0f, jt1 = 0.0f, jt2 = 0.0f;
       unsigned long long key = 0;   // the same body pair and feature next step
       Vec3 t1, t2;
+      // Effective mass along n, t1 and t2: fixed for the step (the poses do
+      // not move while the impulses are solved), so worked out once.
+      float mn = 0.0f, mt1 = 0.0f, mt2 = 0.0f;
    };
 
    // A convex hull as inward-bounded planes, by brute force over the triples
@@ -388,7 +394,58 @@ namespace
    }
 }
 
+namespace
+{
+   // Broad phase: the body pairs whose bounding spheres could touch, in the
+   // order the all-pairs loop visits them (i, then j > i). A sweep along x
+   // over each body's sphere, padded a little so rounding never drops a pair
+   // the exact test in CollidePair would keep; CollidePair still does that
+   // test, so the contacts found are the same, in the same order.
+   void CandidatePairs(const std::vector<Body>& bodies, const std::vector<Pose>& poses,
+                       std::vector<std::pair<unsigned int, unsigned int>>& out)
+   {
+      out.clear();
+      const size_t n = bodies.size();
+      if (n < 2)
+         return;
+      if (n <= 24)
+      {
+         for (size_t i = 0; i < n; i++)
+            for (size_t j = i + 1; j < n; j++)
+               out.push_back({ (unsigned int)i, (unsigned int)j });
+         return;
+      }
+      struct Span { float lo, hi; unsigned int i; };
+      std::vector<Span> spans(n);
+      for (size_t i = 0; i < n; i++)
+      {
+         const float r = bodies[i].boundRadius;
+         const float x = poses[i].pos.x;
+         const float pad = 1e-4f + std::fabs(r) * 1e-4f + std::fabs(x) * 1e-6f;
+         spans[i] = { x - r - pad, x + r + pad, (unsigned int)i };
+      }
+      std::sort(spans.begin(), spans.end(), [](const Span& a, const Span& b) {
+         return a.lo < b.lo || (a.lo == b.lo && a.i < b.i);
+      });
+      for (size_t a = 0; a < n; a++)
+         for (size_t b = a + 1; b < n && spans[b].lo <= spans[a].hi; b++)
+         {
+            const unsigned int i = spans[a].i, j = spans[b].i;
+            out.push_back({ std::min(i, j), std::max(i, j) });
+         }
+      std::sort(out.begin(), out.end());
+   }
+}
+
 const std::vector<std::string>& RigidBodyNode::ColliderNames() { return kColliderNames; }
+
+size_t RigidBodyNode::SleepingCount() const
+{
+   size_t n = 0;
+   for (const Body& b : mBodies)
+      n += b.asleep ? 1 : 0;
+   return n;
+}
 
 void RigidBodyNode::RebuildFromInput()
 {
@@ -440,7 +497,7 @@ void RigidBodyNode::RebuildFromInput()
       size_t index;
       if (it == bodyOf.end())
       {
-         index = std::min(mBodies.size(), kMaxBodies - 1);
+         index = std::min(mBodies.size(), (size_t)std::clamp(maxBodies, 1, kBodyLimit) - 1);
          if (index == mBodies.size())
             mBodies.emplace_back();
          bodyOf[root] = index;
@@ -567,20 +624,54 @@ void RigidBodyNode::Step(float dt)
    {
       mKickDone = true;
       for (Body& b : mBodies)
+      {
          b.vel = b.vel + V(kickX, kickY, kickZ);
+         b.asleep = false;
+         b.stillFor = 0.0f;
+      }
    }
+   const bool sleep = sleeping;
+   if (!sleep)
+      for (Body& b : mBodies)
+         b.asleep = false;
 
    // Velocities first, then contacts from the current positions, then the
    // positions move with the corrected velocities.
    const float ld = 1.0f / (1.0f + linearDamping * dt * 10.0f);
    const float ad = 1.0f / (1.0f + angularDamping * dt * 10.0f);
+   std::vector<Pose> poses(n);
+   std::vector<std::pair<unsigned int, unsigned int>> candidates;
+   std::vector<Contact> pairContacts;
+   if (sleep)
+   {
+      // Sleeping: pairs first, from the poses, so a body hit by an awake one
+      // wakes before this step's gravity and ground contacts are made.
+      for (size_t i = 0; i < n; i++)
+      {
+         poses[i].pos = mBodies[i].pos;
+         poses[i].rot = ToMat(mBodies[i].rot);
+      }
+      CandidatePairs(mBodies, poses, candidates);
+      for (const auto& pr : candidates)
+         if (!(mBodies[pr.first].asleep && mBodies[pr.second].asleep))
+            CollidePair(mBodies, poses, (int)pr.first, (int)pr.second, pairContacts);
+      for (const Contact& c : pairContacts)
+         if (c.b >= 0)
+            for (int idx : { c.a, c.b })
+               if (mBodies[(size_t)idx].asleep)
+               {
+                  mBodies[(size_t)idx].asleep = false;
+                  mBodies[(size_t)idx].stillFor = 0.0f;
+               }
+   }
    for (Body& b : mBodies)
    {
+      if (b.asleep)
+         continue;
       b.vel = (b.vel + g * dt) * ld;
       b.spin = b.spin * ad;
    }
 
-   std::vector<Pose> poses(n);
    std::vector<Vec3> invI(n);
    for (size_t i = 0; i < n; i++)
    {
@@ -612,6 +703,8 @@ void RigidBodyNode::Step(float dt)
    for (size_t i = 0; i < n; i++)
    {
       const Body& b = mBodies[i];
+      if (b.asleep)
+         continue;
       for (size_t hi = 0; hi < world.size(); hi++)
       {
          const HalfSpace& h = world[hi];
@@ -642,9 +735,14 @@ void RigidBodyNode::Step(float dt)
          }
       }
    }
-   for (size_t i = 0; i < n; i++)
-      for (size_t j = i + 1; j < n; j++)
-         CollidePair(mBodies, poses, (int)i, (int)j, contacts);
+   if (sleep)
+      contacts.insert(contacts.end(), pairContacts.begin(), pairContacts.end());
+   else
+   {
+      CandidatePairs(mBodies, poses, candidates);
+      for (const auto& pr : candidates)
+         CollidePair(mBodies, poses, (int)pr.first, (int)pr.second, contacts);
+   }
 
    for (Contact& c : contacts)
    {
@@ -706,6 +804,13 @@ void RigidBodyNode::Step(float dt)
       }
    };
 
+   for (Contact& c : contacts)
+   {
+      c.mt1 = effMass(c, c.t1);
+      c.mt2 = effMass(c, c.t2);
+      c.mn = effMass(c, c.n);
+   }
+
    // Warm start: a contact that was there last step begins with last step's
    // impulses, so a resting stack carries its weight from the first iteration
    // instead of sinking a little and sliding a little every step.
@@ -729,10 +834,11 @@ void RigidBodyNode::Step(float dt)
          // the normal constraint always gets the last word.
          const Vec3 dirs[2] = { c.t1, c.t2 };
          float* acc[2] = { &c.jt1, &c.jt2 };
+         const float mass[2] = { c.mt1, c.mt2 };
          for (int k = 0; k < 2; k++)
          {
             const float vt = Dot(relVel(c), dirs[k]);
-            float j = -vt * effMass(c, dirs[k]);
+            float j = -vt * mass[k];
             const float limit = mu * c.jn;
             const float old = *acc[k];
             *acc[k] = std::max(-limit, std::min(limit, old + j));
@@ -742,7 +848,7 @@ void RigidBodyNode::Step(float dt)
          float target = beta * std::max(0.0f, c.depth - slop);
          if (c.vn0 < -1.0f)
             target = std::max(target, -e * c.vn0);
-         const float j = (target - vn) * effMass(c, c.n);
+         const float j = (target - vn) * c.mn;
          const float old = c.jn;
          c.jn = std::max(0.0f, old + j);
          apply(c, c.n * (c.jn - old));
@@ -755,6 +861,8 @@ void RigidBodyNode::Step(float dt)
    for (size_t i = 0; i < n; i++)
    {
       Body& b = mBodies[i];
+      if (b.asleep)
+         continue;
       b.pos = b.pos + b.vel * dt;
       const Quat q = b.rot;
       const Vec3 w = b.spin;
@@ -788,6 +896,48 @@ void RigidBodyNode::Step(float dt)
       {
          b.vel = b.vel * 0.9f;
          b.spin = b.spin * 0.9f;
+      }
+   }
+
+   if (!sleep)
+      return;
+   // A body slow and touching something counts its still time; a group of
+   // bodies resting on each other sleeps together once every one has been
+   // still long enough, so a pile never sleeps under a body still sliding.
+   for (size_t i = 0; i < n; i++)
+   {
+      Body& b = mBodies[i];
+      if (b.asleep)
+         continue;
+      const bool still = touching[i] && Len(b.vel) < kSleepSpeed && Len(b.spin) < kSleepSpin;
+      b.stillFor = still ? b.stillFor + dt : 0.0f;
+   }
+   std::vector<unsigned int> group(n);
+   std::iota(group.begin(), group.end(), 0u);
+   auto root = [&](unsigned int x)
+   {
+      while (group[x] != x) { group[x] = group[group[x]]; x = group[x]; }
+      return x;
+   };
+   for (const Contact& c : contacts)
+      if (c.b >= 0)
+      {
+         const unsigned int ra = root((unsigned int)c.a), rb = root((unsigned int)c.b);
+         if (ra != rb)
+            group[std::max(ra, rb)] = std::min(ra, rb);
+      }
+   std::vector<char> ready(n, 1);
+   for (size_t i = 0; i < n; i++)
+      if (!mBodies[i].asleep && mBodies[i].stillFor < kSleepAfter)
+         ready[root((unsigned int)i)] = 0;
+   for (size_t i = 0; i < n; i++)
+   {
+      Body& b = mBodies[i];
+      if (!b.asleep && ready[root((unsigned int)i)])
+      {
+         b.asleep = true;
+         b.vel = V(0, 0, 0);
+         b.spin = V(0, 0, 0);
       }
    }
 }
@@ -832,12 +982,13 @@ void RigidBodyNode::CookIfNeeded(int frameId)
    const bool topologyChanged = vertexCount != mBuiltVertexCount || indexCount != mBuiltIndexCount;
    if (!mHasBuilt || mBuiltInput != (const void*)input ||
        (mBuiltUpstream != upstreamRevision && topologyChanged) ||
-       mBuiltCollider != collider || !(mBuiltInputModel == inputModel))
+       mBuiltCollider != collider || mBuiltMaxBodies != maxBodies || !(mBuiltInputModel == inputModel))
    {
       Reset();
       mBuiltInput = input;
       mBuiltUpstream = upstreamRevision;
       mBuiltCollider = collider;
+      mBuiltMaxBodies = maxBodies;
       mBuiltInputModel = inputModel;
       mBuiltVertexCount = vertexCount;
       mBuiltIndexCount = indexCount;
@@ -899,7 +1050,7 @@ void RigidBodyNode::CookIfNeeded(int frameId)
       snap.warm = mWarm;
       snap.bodies.reserve(mBodies.size());
       for (const Body& body : mBodies)
-         snap.bodies.push_back({body.pos, body.vel, body.spin, body.rot});
+         snap.bodies.push_back({body.pos, body.vel, body.spin, body.rot, body.stillFor, body.asleep});
       mSnapshots.push_back(std::move(snap));
    }
    WriteMesh();
@@ -934,6 +1085,8 @@ bool RigidBodyNode::RestoreBefore(double seconds)
       mBodies[i].vel = snap.bodies[i].vel;
       mBodies[i].spin = snap.bodies[i].spin;
       mBodies[i].rot = snap.bodies[i].rot;
+      mBodies[i].stillFor = snap.bodies[i].stillFor;
+      mBodies[i].asleep = snap.bodies[i].asleep;
    }
    mWarm = snap.warm;
    mElapsed = snap.elapsed;

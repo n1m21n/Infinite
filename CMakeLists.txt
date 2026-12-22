@@ -626,6 +626,7 @@ set(COMMON_SOURCES
     src/app/selftest/NoteGenTest.cpp
     src/app/selftest/IoAudit.cpp
     src/app/selftest/GeoAudit.cpp
+    src/app/selftest/SimSpeed.cpp
     src/app/selftest/CompAudit.cpp
     src/app/selftest/PitchTests.cpp
     src/app/selftest/GenSampleTests.cpp
@@ -884,6 +885,7 @@ set(COMMON_SOURCES
     src/nodes/GeometryTableNode.cpp
     src/nodes/OceanNode.cpp
     src/nodes/SimulationNodes.cpp
+    src/nodes/SimThreads.cpp
     src/nodes/RigidBodyNode.cpp
     src/nodes/LSystemNode.cpp
     src/nodes/GenerativeNodes.cpp

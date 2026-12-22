@@ -96,5 +96,9 @@ private:
    unsigned int mProgVortApply = 0, mProgResid = 0, mProgRestrict = 0, mProgProlong = 0, mProgObsDown = 0;
    unsigned int mProgJacobi = 0, mProgGrad = 0, mProgObs = 0, mProgAdvectDye = 0, mProgOut = 0, mProgZero = 0;
    bool mShadersTried = false;
+   // The obstacle grids were cleared with nothing wired, on this FBO, and
+   // nothing has drawn into them since.
+   bool mObsClear = false;
+   unsigned int mObsClearFbo = 0;
    int mLastCookFrame = -1;
 };
