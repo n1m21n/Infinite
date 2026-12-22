@@ -3048,31 +3048,65 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          }
          return BuildBlas();
       }
+      // Built for meshes that hold still: smaller and quicker to trace than a refit-capable structure, then compacted.
+      // In batches of about 64 MB, so the build space of a heavy scene never stands in memory all at once. A mesh whose
+      // vertices later move gets a refit-capable one the first time they do (BuildTlas).
       bool BuildBlas()
       {
          mBlas = [NSMutableArray array];
-         if (mMeshes.empty())
-            return true;
-         id<MTLCommandBuffer> cb = [mQueue commandBuffer];
-         id<MTLAccelerationStructureCommandEncoder> ae = [cb accelerationStructureCommandEncoder];
-         NSMutableArray* keep = [NSMutableArray array];
          mBlasDirty.assign(mMeshes.size(), 0);
-         for (const Gpu& g : mMeshes)
+         mBlasRefit.assign(mMeshes.size(), 0);
+         for (size_t at = 0; at < mMeshes.size();)
          {
-            MTLPrimitiveAccelerationStructureDescriptor* ad = BlasDesc(g);
-            const MTLAccelerationStructureSizes sz = [mDev accelerationStructureSizesWithDescriptor:ad];
-            id<MTLAccelerationStructure> as = [mDev newAccelerationStructureWithSize:sz.accelerationStructureSize];
-            id<MTLBuffer> scratch = [mDev newBufferWithLength:sz.buildScratchBufferSize options:MTLResourceStorageModePrivate];
-            if (!as || !scratch)
-               return false;
-            [ae buildAccelerationStructure:as descriptor:ad scratchBuffer:scratch scratchBufferOffset:0];
-            [mBlas addObject:as];
-            [keep addObject:scratch];
+            @autoreleasepool
+            {
+               NSMutableArray<id<MTLAccelerationStructure>>* full = [NSMutableArray array];
+               id<MTLCommandBuffer> cb = [mQueue commandBuffer];
+               id<MTLAccelerationStructureCommandEncoder> ae = [cb accelerationStructureCommandEncoder];
+               id<MTLBuffer> sizes = [mDev newBufferWithLength:(mMeshes.size() - at) * 4 options:MTLResourceStorageModeShared];
+               NSUInteger bytes = 0;
+               for (; at < mMeshes.size() && bytes < (64u << 20); at++)
+               {
+                  MTLPrimitiveAccelerationStructureDescriptor* ad = BlasDesc(mMeshes[at], false);
+                  const MTLAccelerationStructureSizes sz = [mDev accelerationStructureSizesWithDescriptor:ad];
+                  id<MTLAccelerationStructure> as = [mDev newAccelerationStructureWithSize:sz.accelerationStructureSize];
+                  id<MTLBuffer> scratch = [mDev newBufferWithLength:std::max<NSUInteger>(sz.buildScratchBufferSize, 16) options:MTLResourceStorageModePrivate];
+                  if (!as || !scratch || !sizes)
+                  {
+                     [ae endEncoding];
+                     return false;
+                  }
+                  [ae buildAccelerationStructure:as descriptor:ad scratchBuffer:scratch scratchBufferOffset:0];
+                  [full addObject:as];
+                  bytes += sz.accelerationStructureSize + sz.buildScratchBufferSize;
+               }
+               [ae endEncoding];
+               ae = [cb accelerationStructureCommandEncoder];
+               for (NSUInteger k = 0; k < full.count; k++)
+                  [ae writeCompactedAccelerationStructureSize:full[k] toBuffer:sizes offset:k * 4];
+               [ae endEncoding];
+               [cb commit];
+               WaitChecked(cb, __func__);
+               if (cb.status != MTLCommandBufferStatusCompleted)
+                  return false;
+               cb = [mQueue commandBuffer];
+               ae = [cb accelerationStructureCommandEncoder];
+               for (NSUInteger k = 0; k < full.count; k++)
+               {
+                  const NSUInteger small = ((const uint32_t*)sizes.contents)[k];
+                  id<MTLAccelerationStructure> as = small > 0 && small < full[k].size ? [mDev newAccelerationStructureWithSize:small] : nil;
+                  if (as)
+                     [ae copyAndCompactAccelerationStructure:full[k] toAccelerationStructure:as];
+                  [mBlas addObject:as ? as : full[k]];
+               }
+               [ae endEncoding];
+               [cb commit];
+               WaitChecked(cb, __func__);
+               if (cb.status != MTLCommandBufferStatusCompleted)
+                  return false;
+            }
          }
-         [ae endEncoding];
-         [cb commit];
-         WaitChecked(cb, __func__);
-         return cb.status == MTLCommandBufferStatusCompleted;
+         return true;
       }
       static void HMix(uint64_t& h, const void* p, size_t n)
       {
@@ -3161,8 +3195,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                }
                g.count = T * 3 * cc;
                for (int k = 0; k < 3; k++) { g.lo[k] = lo[k]; g.hi[k] = hi[k]; }
-               MTLPrimitiveAccelerationStructureDescriptor* ad = BlasDesc(g);
-               ad.usage = MTLAccelerationStructureUsageNone;
+               MTLPrimitiveAccelerationStructureDescriptor* ad = BlasDesc(g, false);
                const MTLAccelerationStructureSizes sz = [mDev accelerationStructureSizesWithDescriptor:ad];
                id<MTLAccelerationStructure> as = [mDev newAccelerationStructureWithSize:sz.accelerationStructureSize];
                id<MTLBuffer> scratch = [mDev newBufferWithLength:std::max<NSUInteger>(sz.buildScratchBufferSize, 16) options:MTLResourceStorageModePrivate];
@@ -3196,18 +3229,34 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             std::vector<std::pair<size_t, NSUInteger>> jobs;
             NSUInteger total = 0;
             for (size_t i = 0; i < mBlasDirty.size() && i < mBlas.count; i++)
-               if (mBlasDirty[i])
+               if (mBlasDirty[i] && !mBlasRefit[i])
                {
-                  const MTLAccelerationStructureSizes sz = [mDev accelerationStructureSizesWithDescriptor:BlasDesc(mMeshes[i])];
+                  // The first time this mesh moves: from here on it is refitted, so it needs the structure that can be.
+                  MTLPrimitiveAccelerationStructureDescriptor* ad = BlasDesc(mMeshes[i], true);
+                  const MTLAccelerationStructureSizes sz = [mDev accelerationStructureSizesWithDescriptor:ad];
+                  id<MTLAccelerationStructure> as = [mDev newAccelerationStructureWithSize:sz.accelerationStructureSize];
+                  id<MTLBuffer> scratch = [mDev newBufferWithLength:std::max<NSUInteger>(sz.buildScratchBufferSize, 16) options:MTLResourceStorageModePrivate];
+                  if (!as || !scratch)
+                     return false;
+                  id<MTLAccelerationStructureCommandEncoder> be = [cb accelerationStructureCommandEncoder];
+                  [be buildAccelerationStructure:as descriptor:ad scratchBuffer:scratch scratchBufferOffset:0];
+                  [be endEncoding];
+                  [mBlas replaceObjectAtIndex:i withObject:as];
+                  mBlasRefit[i] = 1;
+                  mBlasDirty[i] = 0;
+               }
+               else if (mBlasDirty[i])
+               {
+                  const MTLAccelerationStructureSizes sz = [mDev accelerationStructureSizesWithDescriptor:BlasDesc(mMeshes[i], true)];
                   jobs.emplace_back(i, total);
                   total += (std::max<NSUInteger>(sz.refitScratchBufferSize, 16) + 255) & ~(NSUInteger)255;
                }
-            if (!mRefitScratch || mRefitScratch.length < total)
+            if (total > 0 && (!mRefitScratch || mRefitScratch.length < total))
                mRefitScratch = [mDev newBufferWithLength:total options:MTLResourceStorageModePrivate];
-            id<MTLAccelerationStructureCommandEncoder> re = [cb accelerationStructureCommandEncoder];
+            id<MTLAccelerationStructureCommandEncoder> re = jobs.empty() ? nil : [cb accelerationStructureCommandEncoder];
             for (const auto& j : jobs)
             {
-               [re refitAccelerationStructure:mBlas[j.first] descriptor:BlasDesc(mMeshes[j.first]) destination:nil
+               [re refitAccelerationStructure:mBlas[j.first] descriptor:BlasDesc(mMeshes[j.first], true) destination:nil
                                 scratchBuffer:mRefitScratch scratchBufferOffset:j.second];
                mBlasDirty[j.first] = 0;
             }
@@ -3554,6 +3603,8 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          [mBlas replaceObjectAtIndex:(NSUInteger)index withObject:as];
          if ((size_t)index < mBlasDirty.size())
             mBlasDirty[(size_t)index] = 0;
+         if ((size_t)index < mBlasRefit.size())
+            mBlasRefit[(size_t)index] = 1;
          return true;
       }
    private:
@@ -3670,9 +3721,9 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             }
          return g.vb && g.ib;
       }
-      // Refit-capable, so a mesh whose vertices move but whose topology holds (an animated ocean) is refitted in
-      // the frame's own command buffer instead of rebuilt and waited on.
-      static MTLPrimitiveAccelerationStructureDescriptor* BlasDesc(const Gpu& g)
+      // refit: a mesh whose vertices move but whose topology holds (an animated ocean) is refitted in the frame's own
+      // command buffer instead of rebuilt and waited on. That costs memory and tracing speed, so still meshes go without.
+      static MTLPrimitiveAccelerationStructureDescriptor* BlasDesc(const Gpu& g, bool refit)
       {
          MTLAccelerationStructureTriangleGeometryDescriptor* gd = [MTLAccelerationStructureTriangleGeometryDescriptor descriptor];
          gd.vertexBuffer = g.RV(); gd.vertexStride = 24;
@@ -3681,12 +3732,12 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          gd.opaque = YES;
          MTLPrimitiveAccelerationStructureDescriptor* ad = [MTLPrimitiveAccelerationStructureDescriptor descriptor];
          ad.geometryDescriptors = @[ gd ];
-         ad.usage = MTLAccelerationStructureUsageRefit;
+         ad.usage = refit ? MTLAccelerationStructureUsageRefit : MTLAccelerationStructureUsageNone;
          return ad;
       }
       id<MTLAccelerationStructure> BuildOneBlas(const Gpu& g)
       {
-         MTLPrimitiveAccelerationStructureDescriptor* ad = BlasDesc(g);
+         MTLPrimitiveAccelerationStructureDescriptor* ad = BlasDesc(g, true);
          const MTLAccelerationStructureSizes sz = [mDev accelerationStructureSizesWithDescriptor:ad];
          id<MTLAccelerationStructure> as = [mDev newAccelerationStructureWithSize:sz.accelerationStructureSize];
          id<MTLBuffer> scratch = [mDev newBufferWithLength:std::max<NSUInteger>(sz.buildScratchBufferSize, 16) options:MTLResourceStorageModePrivate];
@@ -5241,6 +5292,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       id<MTLAccelerationStructure> mTlas = nil;
       id<MTLBuffer> mTlasScratch = nil, mRefitScratch = nil;
       id<MTLBuffer> mLcBuf = nil;     // the path tracer's light cache (kLcSlots)
+      std::vector<char> mBlasRefit;   // built so that it can be refitted
       std::vector<char> mBlasDirty;   // vertices moved in place; refit before the next instance build
       // Row 7.2: ray clusters. A big scatter (>= 512 copies of one mesh, plain opaque material) is realised in world
       // space in chunks of about 16 k triangles, one BLAS each, for the rays only (raster still draws it instanced):
