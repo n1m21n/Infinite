@@ -330,8 +330,14 @@ namespace Bench
          {
             case GL_RGBA32F:
                return 16;
+            case GL_RG32F:
             case GL_RGBA16F:
                return 8;
+            case GL_R32F:
+            case GL_RG16F:
+               return 4;
+            case GL_R16F:
+               return 2;
             case GL_RGB16F:
                return 6;
             case GL_RGBA8:
