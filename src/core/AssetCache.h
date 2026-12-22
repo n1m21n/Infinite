@@ -1,9 +1,26 @@
 #pragma once
 
 #include <filesystem>
+#include <functional>
 #include <list>
 #include <string>
 #include <unordered_map>
+#include <vector>
+
+// Every cache in the process, so a render that opens its files once can hand their decoded copies back (hundreds of MB
+// in a model scene). Main thread, between frames: it drops what Get() returned.
+namespace AssetCaches
+{
+   inline std::vector<std::function<void()>>& All()
+   {
+      static std::vector<std::function<void()>> all;
+      return all;
+   }
+   inline void ClearAll()
+   {
+      for (auto& clear : All()) clear();
+   }
+}
 
 // Process-wide, path-keyed cache for decoded asset data (image pixels, parsed
 // meshes, audio sample buffers). Undo/redo and multi-node delete/spawn
@@ -24,7 +41,20 @@ template <typename T>
 class AssetCache
 {
 public:
-   explicit AssetCache(size_t budgetBytes) : mBudgetBytes(budgetBytes) {}
+   // clearable false: a cache other threads read, which ClearAll() leaves alone.
+   explicit AssetCache(size_t budgetBytes, bool clearable = true) : mBudgetBytes(budgetBytes)
+   {
+      if (clearable) AssetCaches::All().push_back([this] { Clear(); });
+   }
+   AssetCache(const AssetCache&) = delete;
+   AssetCache& operator=(const AssetCache&) = delete;
+
+   void Clear()
+   {
+      mEntries.clear();
+      mLru.clear();
+      mTotalBytes = 0;
+   }
 
    // Returns the cached value for `path` if present and still valid (mtime
    // and size unchanged since it was cached), else nullptr. The returned

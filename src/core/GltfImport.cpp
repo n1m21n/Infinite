@@ -807,7 +807,7 @@ namespace GltfImport
             bytes += img->pixels.size();
       }
 
-      cache.Put(path, pkg, bytes);
+      cache.Put(path, std::move(pkg), bytes);
       return cache.Get(path);
    }
 }

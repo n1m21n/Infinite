@@ -79,6 +79,7 @@ public:
       // Path tracer ray visibility (Blender's Object > Visibility > Ray Visibility): off, the item is
       // invisible to that kind of bounce (diffuse, glossy, transmission); the raster render ignores them.
       bool rayDiffuse = true, rayGlossy = true, rayTrans = true;
+      bool rayCamera = true;        // false: the camera looks through it, but it still lights, shades and reflects
       bool showBounds = false;
       int boundsType = 0;           // 0 box, 1 sphere, 2 cylinder, 3 cone, 4 capsule
       bool showName = false, showAxes = false;

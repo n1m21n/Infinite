@@ -17,6 +17,9 @@ namespace app { void LoadUserFonts(); void NoteDialogParentWindow(); }
 #include "platform/AppPaths.h"
 #include "core/sketch/SketchEngine.h"
 #include "core/DawPluginInstall.h"
+#include <fstream>
+#include <map>
+#include <vector>
 
 namespace app
 {
@@ -56,6 +59,19 @@ bool RunBciSelftest(); // selftest/BciTests.cpp
 // to call again between frames: the atlas is rebuilt from scratch and, when the GL renderer
 // already exists, its font texture is recreated. Style metrics are never rescaled here -
 // they are in points like everything else, so there is nothing to compound.
+static const std::vector<char>& FallbackFontFile(const std::string& path)
+{
+   static std::map<std::string, std::vector<char>> files; // lives as long as the atlases that point into it
+   auto it = files.find(path);
+   if (it == files.end())
+   {
+      std::ifstream in(AppPaths::FsPath(path), std::ios::binary | std::ios::ate);
+      std::vector<char> bytes(in ? (size_t)in.tellg() : 0);
+      if (!in.seekg(0) || !in.read(bytes.data(), (std::streamsize)bytes.size())) bytes.clear();
+      it = files.emplace(path, std::move(bytes)).first;
+   }
+   return it->second;
+}
 // Merges OS symbol and CJK fallback faces into the current ImFont (MergeMode=true) so
 // characters outside Inter and the bundled Noto subset never render as tofu on any OS.
 void MergePlatformFallbackFonts(ImGuiIO& io, float bakedPx, bool ja)
@@ -114,7 +130,10 @@ void MergePlatformFallbackFonts(ImGuiIO& io, float bakedPx, bool ja)
    {
       ImFontConfig cfg;
       cfg.MergeMode = true;
-      io.Fonts->AddFontFromFileTTF(p.c_str(), bakedPx, &cfg);
+      cfg.FontDataOwnedByAtlas = false; // tens of MB each and merged into every UI font: one copy for all of them
+      const std::vector<char>& file = FallbackFontFile(p);
+      if (!file.empty())
+         io.Fonts->AddFontFromMemoryTTF((void*)file.data(), (int)file.size(), bakedPx, &cfg);
    }
 }
 

@@ -48,6 +48,7 @@ struct Render3DNode::EngineState
    unsigned long long sceneHash = 0;
    int settled = 0;   // path-traced samples since the scene last changed
    bool exportWarm = false; // the live history is already converged by an earlier exported frame
+   bool drafted = false;    // a draft has been traced: later unseen cooks trace nothing
    double offlineAt = -1.0; // the transport time of the last offline cook (a repeat cook at it reuses the picture)
    double profWarmGpu = 0.0; // INFINITE_ENGINE_PROF: GPU ms of this frame's warm-up renders
    double profLiveGpu = 0.0; // INFINITE_ENGINE_PROF: GPU ms of the last live frame
@@ -467,9 +468,7 @@ bool Render3DNode::CookEngine(int frameId)
       if (WantsDisplace(src))
          if (auto* m = CacheMap(E, src->GetMaterialTexture(kMapNormal), src->SurfaceTextureRevision()))
          {
-            int wrap = 0;
-            if (auto* mn = dynamic_cast<MaterialNode*>(src)) wrap = mn->wrapMode;
-            Displace(d, *m, src->GetMaterial(), src->GetMappingTransform(), wrap, triCap);
+            Displace(d, *m, src->GetMaterial(), src->GetMappingTransform(), src->MaterialWrap(), triCap);
          }
       return d;
    };
@@ -534,6 +533,7 @@ bool Render3DNode::CookEngine(int frameId)
       engine::Instance in;
       in.mesh = (int)i;
       in.castShadow = src->CastsShadow();
+      in.rayHide = src->RayHide();
       in.unlitMask = (rig != nullptr && rig->hasLights) ? ~src->LightMask() : 0u; // row 4.2: bits in the rig's light order
       in.noShadowMask = (rig != nullptr && rig->hasLights) ? ~src->ShadowMask() : 0u;
       const Material mat = src->GetMaterial();
@@ -551,8 +551,7 @@ bool Render3DNode::CookEngine(int frameId)
       std::memcpy(in.sheenColor, mat.sheenColor, 12);
       in.sheenRoughness = mat.sheenRoughness;
       in.sheenDir = mat.sheenDirection;
-      if (auto* mn = dynamic_cast<MaterialNode*>(src))
-         in.wrap = mn->wrapMode;
+      in.wrap = src->MaterialWrap();
       {
          const int kinds[10] = { kMapAlbedo, kMapRoughness, kMapMetallic, kMapNormal, kMapAmbientOcclusion,
                                  kMapEmission, kMapSheen, kMapOpacity, kMapClearcoat, kMapTransmission };
@@ -747,6 +746,10 @@ bool Render3DNode::CookEngine(int frameId)
       fr.dofAperture = ortho ? 0.0f : std::max(0.0f, dofAperture);
       fr.fogDensity = std::max(0.0f, fogDensity); fr.fogAnisotropy = std::clamp(fogAnisotropy, -0.95f, 0.95f); fr.fogFalloff = std::clamp(fogFalloff, 0.0f, 1.0f);
       for (int k = 0; k < 3; k++) { fr.fogColor[k] = ColorSpace::SrgbToLinear(std::clamp(fogColor[k], 0.0f, 1.0f)); fr.fogMin[k] = fogMin[k]; fr.fogMax[k] = fogMax[k]; }
+      // As Blender's Volume Absorption: density x (1 - colour), so the colour is what the medium lets through.
+      fr.fogPatch = std::clamp(fogPatchiness, 0.0f, 1.0f); fr.fogPatchSize = std::max(0.01f, fogPatchSize);
+      for (int k = 0; k < 3; k++) fr.fogAbsorb[k] = std::max(0.0f, fogAbsorption) * (1.0f - ColorSpace::SrgbToLinear(std::clamp(fogAbsorptionColor[k], 0.0f, 1.0f)));
+      fr.caustics = caustics;
       fr.bokeh[0] = dofBlades >= 3 ? (float)std::min(dofBlades, 16) : 0.0f;
       fr.bokeh[1] = dofRotation * 3.14159265f / 180.0f;
       fr.bokeh[2] = std::clamp(dofRatio, 0.01f, 2.0f);
@@ -921,7 +924,7 @@ bool Render3DNode::CookEngine(int frameId)
    };
    mix(fr.viewProj, 64); mix(&fr.lensRadius, 8); mix(fr.bokeh, 12); mix(&fr.lensCatEye, 12); mix(&fr.bloom, 12); mix(&fr.exposure, 4); mix(fr.ambientSrgb, 12); mix(fr.clearSrgb, 12); mix(&fr.envIntensity, 4);
    mix(&fr.envRev, 8); mix(&fr.envRotationRad, 4); mix(&fr.envBackground, 1);
-   mix(&fr.fogDensity, 12); mix(fr.fogColor, 36); // density, anisotropy, falloff; colour, box
+   mix(&fr.fogDensity, 12); mix(fr.fogColor, 36); mix(fr.fogAbsorb, 12); mix(&fr.fogPatch, 8); mix(&fr.caustics, 1); mix(&aiClean, 1); // density, anisotropy, falloff; colour, box
    for (size_t ii = 0; ii < fr.instances.size(); ii++)
    {
       const engine::Instance& in = fr.instances[ii];
@@ -932,7 +935,7 @@ bool Render3DNode::CookEngine(int frameId)
       mix(&in.sheen, 4); mix(in.sheenColor, 12); mix(&in.sheenRoughness, 4); mix(&in.sheenDir, 4);
       mix(&in.mapAo, 24); mix(&in.clearcoat, 4 * 7); mix(&in.mapSpace, 4); mix(in.mapScale, 4 * 9); mix(&in.triplanar, 8); mix(in.objLo, 24);
       mix(in.hairSigma, 20); mix(&in.hairFrom, 4); mix(&in.strandFrom, 4); mix(&in.subsurface, 20); mix(&in.iridescence, 12);
-      { const int cs = in.castShadow ? 1 : 0; mix(&cs, 4); }
+      { const int cs = (in.castShadow ? 1 : 0) | in.rayHide << 1; mix(&cs, 4); }
       mix(&in.unlitMask, 4); mix(&in.noShadowMask, 4); // row 4.2: light and shadow linking
       mix(&in.fieldProgram, 4); mix(in.fieldParams, 64);
    }
@@ -981,6 +984,16 @@ bool Render3DNode::CookEngine(int frameId)
       std::fprintf(stderr, "ENGINE_PROF scene sources=%.2f meshes=%.2f frame=%.2f total=%.2f\n", ms(tpA, tp0), ms(tp0, tp1),
                    ms(tp1, tpS), ms(tpA, tpS));
    }
+   auto clean = [&] {
+      const auto t0 = std::chrono::steady_clock::now();
+      std::string why;
+      const bool ok = E.raster->PathTraceClean(*E.img, fr, why);
+      static bool sSaid = false;
+      if (!ok && !std::exchange(sSaid, true))
+         std::fprintf(stderr, "Infinite: AI clean skipped, the engine's own cleaner was used: %s\n", why.c_str());
+      if (sProf)
+         std::fprintf(stderr, "ENGINE_PROF aiclean ok=%d ms=%.1f\n", ok ? 1 : 0, std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+   };
    bool traced = false;
    const bool offline = Transport::Instance().IsOfflineMode();
    if (!offline) E.exportWarm = false;
@@ -994,7 +1007,10 @@ bool Render3DNode::CookEngine(int frameId)
    else if (offline && (liveEngineFeatures & 8) != 0)
    {
       // Export / --frame: every frame is the settled picture, traced in full before it is handed on.
-      const int target = std::clamp(ptSamples, 1, 4096), bounces = std::clamp(ptBounces, 1, 16);
+      // A probe cook is never seen: one sample, not cleaned, and not kept as the finished picture.
+      const bool draft = Transport::Instance().IsOfflineDraft();
+      if (aiClean) E.raster->PathTraceCleanWarm();
+      const int target = draft ? (E.drafted ? 0 : 1) : std::clamp(ptSamples, 1, 4096), bounces = std::clamp(ptBounces, 1, 16);
       // Adaptive stop: a frame whose 95th-percentile relative error is already under the limit takes no more
       // samples (the denoiser's own variance says so). Default 0.05: the largest limit whose picture stays under
       // 0.01 FLIP of the full count on the 8 reference cases (0.06 and 0.08 do not). INFINITE_ENGINE_STOP overrides;
@@ -1002,18 +1018,19 @@ bool Render3DNode::CookEngine(int frameId)
       static const float sStop = [] { const char* e = std::getenv("INFINITE_ENGINE_STOP"); return e ? (float)std::atof(e) : 0.05f; }();
       traced = true;
       int done = 0;
-      // Row 6.1, motion blur: the shutter is cut into time slices, two samples each, at radical-inverse times (any
-      // prefix spans the shutter); each slice places the moving instances at its time, and the TLAS follows.
+      // Row 6.1, motion blur: each sample has its own moment in the shutter, at radical-inverse times (any prefix spans
+      // the shutter); the moving instances are placed there and the TLAS follows. Base 3: the pixels' own sample pattern
+      // is base 2, and in the same base a pixel's place and its moment go in step, which no number of samples averages out.
       bool anyMoving = false;
       for (const engine::Instance& in : fr.instances) anyMoving = anyMoving || in.moving;
       unsigned slice = 0;
       while (done < target && traced)
       {
-         const int n = std::min(anyMoving ? 2 : 16, target - done);
+         const int n = std::min(anyMoving ? 1 : 16, target - done);
          if (anyMoving)
          {
-            unsigned b = ++slice; float tau = 0.0f, w = 0.5f;
-            for (; b; b >>= 1, w *= 0.5f) if (b & 1) tau += w;
+            unsigned b = ++slice; float tau = 0.0f, w = 1.0f / 3.0f;
+            for (; b; b /= 3, w /= 3.0f) tau += w * (float)(b % 3);
             for (engine::Instance& in : fr.instances)
                if (in.moving)
                {
@@ -1024,16 +1041,22 @@ bool Render3DNode::CookEngine(int frameId)
          }
          const auto tpP = std::chrono::steady_clock::now();
          double passGpu = 0.0;
+         // Every 16th sample of a moving frame is measured as a still's are, so it stops when clean and its clean parts rest.
+         fr.settleMid = anyMoving && done + n < target && (done + n) % 16 != 0;
+         const bool measured = !fr.settleMid;
          traced = E.raster->PathTrace(*E.img, fr, n, bounces, done == 0, sProf ? &passGpu : nullptr);
+         fr.settleMid = false;
          done += n;
          const float noise = E.raster->PathTraceNoise();
          if (sProf)
             std::fprintf(stderr, "ENGINE_PROF settle spp=%d noise95=%.4f n=%d ms=%.2f gpu=%.2f\n", done, noise, n,
                          std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tpP).count(), passGpu);
-         if (!anyMoving && sStop > 0.0f && noise >= 0.0f && noise < sStop)
+         if (measured && sStop > 0.0f && noise >= 0.0f && noise < sStop)
             break;
       }
-      E.settled = traced ? target : 0;
+      E.settled = traced && !draft ? target : 0;
+      E.drafted = E.drafted || (draft && traced);
+      if (traced && aiClean && !draft && !fr.instances.empty()) clean(); // not the first cooks, before the meshes are in
    }
    else if (offline)
    {
@@ -1067,6 +1090,7 @@ bool Render3DNode::CookEngine(int frameId)
          const int step = std::min(4, target - E.settled);
          traced = E.raster->PathTrace(*E.img, fr, step, std::clamp(ptBounces, 1, 16), E.settled == 0, nullptr);
          if (traced) E.settled += step;
+         if (traced && aiClean && E.settled >= target) clean(); // the finished still
       }
    }
    const auto tp2 = std::chrono::steady_clock::now();
