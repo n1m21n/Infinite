@@ -86,12 +86,15 @@ private:
    std::vector<Owned> mNodes;
    std::vector<Entry> mOrder;
    std::vector<Motion> mMotions;
+   std::vector<uint8_t> mMotionOnAudioThread; // 1 when handled per-sample by AudioMod::Plan
    struct Wire;
    std::vector<Wire> mWires; // every note cable, with the cursor its consumer reads
    std::vector<std::vector<float>> mBuffers; // two per output: L then R
    Patch::TransportRecord mTransportRec;
    Transport mClock;
    INode* mTap = nullptr;
+   int mTapOrderIndex = -1;
+   int mChannelsPerBuffer = 2;
    double mSampleRate = 48000.0;
    int mCookFrame = 0;
    std::string mError;

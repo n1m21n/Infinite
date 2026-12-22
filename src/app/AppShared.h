@@ -3863,6 +3863,7 @@ void DrawImageSpectralSynthBody(GraphNode& gn, ImageSpectralSynthNode* n);
 void DrawAudioMeterBody(GraphNode& gn, AudioMeterNode* n);
 
 void DrawGainBody(GraphNode& gn, GainNode* n);
+void DrawAudioFeedbackBody(GraphNode& gn, AudioFeedbackNode* n);
 void DrawSpatialMixerBody(GraphNode& gn, SpatialMixerNode* n);
 void DrawSpatialExportPanel(SpatialMixerNode* n);
 
@@ -6761,6 +6762,7 @@ bool RunShapeResonatorFixture();
 bool RunConvolutionFixture();
 bool RunMSEGFixture();
 bool RunVoiceModFixture();
+bool RunAudioModFixture();
 bool RunSynthSimdFixture();
 bool RunSaturatorFixture();
 bool RunFMFixture();
@@ -6797,6 +6799,10 @@ int RunFieldStateTest();
 int RunFieldTransferTest();
 
 int RunFieldSampleTest();
+int RunFieldDspTest();
+int RunAudioFeedbackTest();
+int RunAudioDaemonTest();
+int RunAudioDaemon();
 int RunSpectralFieldTest();
 
 int RunFieldPinDeclTest();

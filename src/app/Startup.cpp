@@ -733,6 +733,12 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
    if (getenv("INFINITE_VOICEMODTEST") != nullptr)
       return RunVoiceModFixture() ? 0 : 1;
 
+   if (getenv("INFINITE_AUDIOMODTEST") != nullptr)
+   {
+      RegisterNodes();
+      return RunAudioModFixture() ? 0 : 1;
+   }
+
    if (getenv("INFINITE_SYNTHSIMDTEST") != nullptr)
       return RunSynthSimdFixture() ? 0 : 1;
 
@@ -885,6 +891,21 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
 
    if (getenv("INFINITE_FIELDSAMPLETEST") != nullptr)
       return RunFieldSampleTest();
+
+   if (getenv("INFINITE_FIELDDSPTEST") != nullptr)
+      return RunFieldDspTest();
+
+   if (getenv("INFINITE_AUDIOFEEDBACKTEST") != nullptr)
+   {
+      RegisterNodes();
+      return RunAudioFeedbackTest();
+   }
+
+   if (getenv("INFINITE_AUDIODAEMONTEST") != nullptr)
+   {
+      RegisterNodes();
+      return RunAudioDaemonTest();
+   }
 
    if (getenv("INFINITE_SPECTRALFIELDTEST") != nullptr)
       return RunSpectralFieldTest();
@@ -1042,6 +1063,18 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
                         INFINITE_VERSION_STRING);
             return 0;
          }
+         if (gHeadlessJob.mode == Headless::Mode::AudioDaemon)
+         {
+            HeadTracker::Disable();
+            Platform::AttachConsoleForHeadless();
+#if defined(_WIN32)
+            _putenv_s("INFINITE_NO_UPDATE_CHECK", "1");
+#else
+            setenv("INFINITE_NO_UPDATE_CHECK", "1", 1);
+#endif
+            RegisterNodes();
+            return RunAudioDaemon();
+         }
          if (!usageError.empty())
          {
             Headless::Status st;
@@ -1056,7 +1089,7 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
             gHeadlessJob.cwd = std::filesystem::current_path(cwdEc).string();
          }
          for (std::string* path : { &gHeadlessJob.patch, &gHeadlessJob.out, &gHeadlessJob.jsonPath,
-                                    &gHeadlessJob.wavPath, &gHeadlessJob.contactSheet, &gHeadlessJob.calls,
+                                    &gHeadlessJob.wavPath, &gHeadlessJob.diagnosticPng, &gHeadlessJob.contactSheet, &gHeadlessJob.calls,
                                     &gHeadlessJob.batch, &gHeadlessJob.notes, &gHeadlessJob.noteMap,
                                     &gHeadlessJob.stemsDir, &gHeadlessJob.geometry })
          {

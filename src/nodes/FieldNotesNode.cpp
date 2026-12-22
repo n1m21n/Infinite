@@ -231,6 +231,7 @@ private:
                       tbl.initialValue);
       }
 
+      std::memset(mDspState, 0, sizeof(mDspState));
       mActive = fresh; // pending note-offs and followers are deliberately kept (rule 3)
    }
 
@@ -270,6 +271,7 @@ private:
       rin.delayBuf = mDelayBuffer;
       rin.delayCursors = mDelayCursors;
       rin.tableBuf = mTableBuffer;
+      rin.dspState = mDspState;
 
       mSink.count = 0;
       float regs[Field::kSampleMaxRegs];
@@ -462,6 +464,7 @@ private:
    int mDelaySwapCursors[Field::kSampleMaxDelayLines];
    float mTableBuffer[Field::kSampleMaxTableCells];
    float mTableSwap[Field::kSampleMaxTableCells];
+   alignas(8) float mDspState[Field::kSampleMaxDspFloats] = {};
 
    Field::NoteEmitSink mSink;
    Pending mPending[kMaxPending];

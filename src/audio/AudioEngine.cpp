@@ -972,6 +972,36 @@ void AudioEngine::RunTopology(ProcessList* list, AudioBuffer& deviceBuffer, doub
                outStageMs[st] += mWorkerScratch[w]->stageMs[st];
    }
 
+   // Phase 2 (Audio Feedback): after every node in the block has finished
+   // writing its output buffer (serial or parallel), latch each feedback node's
+   // upstream buffer for playback on the next block. Zero alloc, lock-free.
+   for (int fbIdx : list->topology.feedbackEntries)
+   {
+      if (fbIdx < 0 || fbIdx >= (int)list->topology.order.size())
+         continue;
+      AudioTopologyEntry& entry = list->topology.order[(size_t)fbIdx];
+      if (entry.node == nullptr)
+         continue;
+      if (entry.node->BlockSilent())
+      {
+         entry.node->LatchFeedback(nullptr, numFrames, numChannels);
+         continue;
+      }
+      const int fbBufIdx = entry.feedbackInputBufferIndex;
+      if (fbBufIdx >= 0 && fbBufIdx < list->topology.numBuffers)
+      {
+         const int fbCh = (fbBufIdx < (int)list->topology.bufferChannels.size())
+                             ? std::clamp(list->topology.bufferChannels[(size_t)fbBufIdx], 1, kAudioMaxChannels)
+                             : numChannels;
+         AudioBuffer src = list->buffers[(size_t)fbBufIdx].View(numFrames, fbCh);
+         entry.node->LatchFeedback(&src, numFrames, fbCh);
+      }
+      else
+      {
+         entry.node->LatchFeedback(nullptr, numFrames, numChannels);
+      }
+   }
+
    // Scratch interleave buffer for capture rings, and the terminal-summation
    // PDC scratch (one shared landing spot, reused terminal to terminal since
    // each is summed into deviceBuffer - and captured - immediately, before
@@ -981,7 +1011,10 @@ void AudioEngine::RunTopology(ProcessList* list, AudioBuffer& deviceBuffer, doub
    // once in the constructor - see the PDC scratch comment above.
    for (AudioTerminal& terminal : list->topology.terminalBufferIndices)
    {
-      AudioBuffer src = list->buffers[terminal.bufferIndex].View(numFrames, numChannels);
+      const int srcCh = (terminal.bufferIndex >= 0 && terminal.bufferIndex < (int)list->topology.bufferChannels.size())
+                           ? std::clamp(list->topology.bufferChannels[(size_t)terminal.bufferIndex], 1, kAudioMaxChannels)
+                           : numChannels;
+      AudioBuffer src = list->buffers[terminal.bufferIndex].View(numFrames, srcCh);
       // Prefer the capture ring's own persistent compensation (survives
       // across topology rebuilds) over the terminal's own value, which is
       // rebuilt from scratch every generation - see AudioCaptureRing's and
@@ -995,7 +1028,7 @@ void AudioEngine::RunTopology(ProcessList* list, AudioBuffer& deviceBuffer, doub
       {
          AudioBuffer delayed;
          delayed.channels = mTerminalScratchChannels;
-         delayed.numChannels = numChannels;
+         delayed.numChannels = srcCh;
          delayed.numFrames = numFrames;
          terminalComp.ProcessBlock(src, delayed);
          src = delayed;
@@ -1129,7 +1162,7 @@ void AudioEngine::RunTopology(ProcessList* list, AudioBuffer& deviceBuffer, doub
                terminal.peakMin = 0.0f;
                terminal.peakMax = 0.0f;
             }
-            for (int ch = 0; ch < numChannels; ch++)
+            for (int ch = 0; ch < srcCh; ch++)
             {
                const float v = src.channels[ch][i];
                if (v < terminal.peakMin) terminal.peakMin = v;
@@ -1147,8 +1180,17 @@ void AudioEngine::RunTopology(ProcessList* list, AudioBuffer& deviceBuffer, doub
                   continue;
                const float pL = mPanLScratch[i];
                const float pR = mPanRScratch[i];
-               const float inL = src.channels[0][i];
-               const float inR = src.channels[1][i];
+               float inL = src.channels[0][i];
+               float inR = srcCh > 1 ? src.channels[1][i] : inL;
+               if (srcCh > numChannels)
+               {
+                  // Multichannel polyphonic bus: sum all lanes equally to L/R
+                  // so no voice is dropped or hard-panned.
+                  float sum = 0.0f;
+                  for (int vc = 0; vc < srcCh; vc++)
+                     sum += src.channels[vc][i];
+                  inL = inR = sum;
+               }
 
                float outL = inL * pL;
                float outR = inR * pR;
@@ -1192,9 +1234,26 @@ void AudioEngine::RunTopology(ProcessList* list, AudioBuffer& deviceBuffer, doub
       }
       else if (terminal.mixToDevice)
       {
-         for (int ch = 0; ch < numChannels; ch++)
+         if (srcCh > numChannels)
+         {
+            // Multichannel polyphonic bus -> stereo/mono device: sum all lanes
+            // evenly so every voice reaches the output without drops or bias.
             for (int i = 0; i < numFrames; i++)
-               deviceBuffer.channels[ch][i] += src.channels[ch][i] * gain;
+            {
+               float sum = 0.0f;
+               for (int vc = 0; vc < srcCh; vc++)
+                  sum += src.channels[vc][i];
+               const float v = sum * gain;
+               for (int ch = 0; ch < numChannels; ch++)
+                  deviceBuffer.channels[ch][i] += v;
+            }
+         }
+         else
+         {
+            for (int ch = 0; ch < numChannels; ch++)
+               for (int i = 0; i < numFrames; i++)
+                  deviceBuffer.channels[ch][i] += src.channels[std::min(ch, srcCh - 1)][i] * gain;
+         }
       }
 
       const bool joinsSum = terminal.capture != nullptr && terminal.capture->joinSum.load(std::memory_order_relaxed) &&
@@ -1211,8 +1270,19 @@ void AudioEngine::RunTopology(ProcessList* list, AudioBuffer& deviceBuffer, doub
          for (int i = 0; i < numFrames; i++)
          {
             const float env = isTimelineClip ? mEnvScratch[i] : 1.0f;
-            const float l = src.channels[0][i] * gain * env;
-            const float r = numChannels > 1 ? src.channels[1][i] * gain * env : l;
+            float l, r;
+            if (srcCh > 2)
+            {
+               float sum = 0.0f;
+               for (int vc = 0; vc < srcCh; vc++)
+                  sum += src.channels[vc][i];
+               l = r = sum * gain * env;
+            }
+            else
+            {
+               l = src.channels[0][i] * gain * env;
+               r = srcCh > 1 ? src.channels[1][i] * gain * env : l;
+            }
             mInterleaveScratch[(size_t)i * 2 + 0] = l;
             mInterleaveScratch[(size_t)i * 2 + 1] = r;
          }
@@ -1318,6 +1388,12 @@ void AudioEngine::RunTail(Tail& tail, ProcessList* list, AudioBuffer& deviceBuff
 void AudioEngine::RunEntry(AudioTopologyEntry& entry, ProcessList* list, int numFrames, int numChannels,
                            float* (*compChannels)[kAudioMaxChannels], double* stageMs)
 {
+   const auto& bufChans = list->topology.bufferChannels;
+   auto bufCh = [&](int idx) -> int {
+      if (idx >= 0 && idx < (int)bufChans.size())
+         return std::clamp(bufChans[(size_t)idx], 1, kAudioMaxChannels);
+      return numChannels;
+   };
    AudioBuffer inputViews[kAudioMaxNodeInputs];
    const AudioBuffer* inputPtrs[kAudioMaxNodeInputs];
    for (int i = 0; i < entry.numInputs; i++)
@@ -1329,10 +1405,11 @@ void AudioEngine::RunEntry(AudioTopologyEntry& entry, ProcessList* list, int num
       }
       else if (entry.node->inputCompensation[i].IsActive())
       {
-         AudioBuffer src = list->buffers[idx].View(numFrames, numChannels);
+         const int inCh = bufCh(idx);
+         AudioBuffer src = list->buffers[idx].View(numFrames, inCh);
          AudioBuffer delayed;
          delayed.channels = compChannels[i];
-         delayed.numChannels = numChannels;
+         delayed.numChannels = inCh;
          delayed.numFrames = numFrames;
          entry.node->inputCompensation[i].ProcessBlock(src, delayed);
          inputViews[i] = delayed;
@@ -1340,7 +1417,7 @@ void AudioEngine::RunEntry(AudioTopologyEntry& entry, ProcessList* list, int num
       }
       else
       {
-         inputViews[i] = list->buffers[idx].View(numFrames, numChannels);
+         inputViews[i] = list->buffers[idx].View(numFrames, bufCh(idx));
          inputPtrs[i] = &inputViews[i];
       }
    }
@@ -1354,7 +1431,7 @@ void AudioEngine::RunEntry(AudioTopologyEntry& entry, ProcessList* list, int num
          outIdx = entry.outputBufferIndex;
       if (outIdx >= 0 && outIdx < list->topology.numBuffers)
       {
-         outputViews[o] = list->buffers[outIdx].View(numFrames, numChannels);
+         outputViews[o] = list->buffers[outIdx].View(numFrames, bufCh(outIdx));
          outputPtrs[o] = &outputViews[o];
       }
       else

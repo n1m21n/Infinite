@@ -34,10 +34,12 @@
 //            node's world-space vertices ("v", flat x,y,z), its triangles ("i", first line only) and its point cloud ("p");
 //            a node with no image skips the PNG. Used by tools/blender-ab physics cases to score motion.
 //   Infinite --audio-summary <patch.inf> <out.json> [--start S] [--duration S]
-//            [--wav <out.wav>] [--notes <events.json> --note-map <map.json>]
+//            [--wav <out.wav>] [--diagnostic-png <out.png>] [--notes <events.json> --note-map <map.json>]
 //            [--stems <id>,<id> --stems-dir <dir>] [--output <index>] [--fps N] [--sample-rate HZ]
 //            [--json <file>] [--timeout S] [--lenient]
 //   Infinite --canonicalize <in.inf> <out.inf> [--keep-ids] [--lenient] [--json <file>]
+//   Infinite --audio-daemon
+//            persistent headless NDJSON audio render & optimization daemon on stdin/stdout
 //   Infinite --explain <patch.inf> [--json] [--all] [--lenient]
 //   Infinite --edit <patch.inf> <calls.json> <out.inf> [--lenient] [--json <file>]
 //            loads the patch, runs the calls (a JSON array of {method, params}, or {"calls":[...]}) as one batch
@@ -64,6 +66,7 @@ namespace Headless
       Canonicalize,
       Explain,
       AudioSummary,
+      AudioDaemon,
       Edit,
    };
 
@@ -75,6 +78,7 @@ namespace Headless
       std::string cwd;           // the caller's working directory (Cocoa moves a bundled app, so relative paths are pinned to this)
       std::string out;           // file for --render, file or directory for --frame, .json for --audio-summary
       std::string wavPath;       // --audio-summary --wav: the measured samples, as a file
+      std::string diagnosticPng; // --audio-summary --diagnostic-png: composite perceptual diagnostic PNG
       std::string batch;         // --audio-summary / --frame --batch: more jobs, one "patch\tout[\tout.wav]" per line
       bool serve = false;        // --frame --batch --serve: keep reading the list until a "quit" line
       std::string notes;         // --audio-summary --notes: film events as JSON, injected as note-ons

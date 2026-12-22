@@ -8,6 +8,7 @@
 
 #include <cassert>
 #include <cmath>
+#include <cstring>
 
 // Header-only, allocation-free interpreter for the Field 'sample' domain
 // register machine. Callable from ProcessBlock, on the real-time audio
@@ -149,10 +150,127 @@ namespace Field
       float* delayBuf = nullptr;        // Step 19: storage for delay ring buffers
       int* delayCursors = nullptr;      // Step 19: per-delay-line write cursors
       float* tableBuf = nullptr;        // Step 24: storage for state tables
+      float* dspState = nullptr;        // Per-voice/per-channel DSP intrinsic state pool (kSampleMaxDspFloats, 8-byte aligned)
       // Spectral Field host: frame arrays, and this run's bin index.
       const SpectralBinInput* spec = nullptr;
       int bin = 0;
    };
+
+   // ---------------------------------------------- DSP intrinsic kernels
+   // Audio-thread-safe, allocation-free helpers reusing DspMath.h.
+   inline float RunSvfIntrinsic(float x, float cutoff, float q, float sr, float* s, int mode)
+   {
+      if (!(sr > 0.0f)) sr = 48000.0f;
+      const float maxFc = 0.48f * sr;
+      const float fc = (cutoff == cutoff) ? (cutoff < 20.0f ? 20.0f : (cutoff > maxFc ? maxFc : cutoff)) : 20.0f;
+      const float qv = (q == q) ? (q < 0.1f ? 0.1f : (q > 20.0f ? 20.0f : q)) : 0.707f;
+      const float xin = (x == x) ? x : 0.0f;
+
+      DspMath::TptSvf svf;
+      svf.SetSampleRate((double)sr);
+      svf.SetCutoff(fc, qv);
+      svf.s1 = s[0];
+      svf.s2 = s[1];
+      const DspMath::TptSvf::Outputs o = svf.Process(xin);
+      s[0] = DspMath::FlushDenormal(svf.s1);
+      s[1] = DspMath::FlushDenormal(svf.s2);
+      if (mode == 1) return o.high;
+      if (mode == 2) return o.band;
+      return o.low;
+   }
+
+   inline float RunOnePoleIntrinsic(float x, float cutoff, float sr, float* s)
+   {
+      if (!(sr > 0.0f)) sr = 48000.0f;
+      const float maxFc = 0.48f * sr;
+      const float fc = (cutoff == cutoff) ? (cutoff < 1.0f ? 1.0f : (cutoff > maxFc ? maxFc : cutoff)) : 1.0f;
+      const float xin = (x == x) ? x : 0.0f;
+      const float a = std::exp(-2.0f * (float)M_PI * fc / sr);
+      const float z = xin + (s[0] - xin) * a;
+      s[0] = DspMath::FlushDenormal(z);
+      return s[0];
+   }
+
+   inline float RunDcBlockIntrinsic(float x, float sr, float* s)
+   {
+      if (!(sr > 0.0f)) sr = 48000.0f;
+      const float xin = (x == x) ? x : 0.0f;
+      DspMath::DcBlocker dc;
+      dc.SetSampleRate((double)sr);
+      dc.prevIn = s[0];
+      dc.prevOut = s[1];
+      const float y = dc.Process(xin);
+      s[0] = DspMath::FlushDenormal(dc.prevIn);
+      s[1] = DspMath::FlushDenormal(dc.prevOut);
+      return y;
+   }
+
+   // 1st-order ADAA tanh (Parker/Zavalishin DAFx-16), reusing DspMath::FastTanh
+   // and FastTanhAntiderivative shifted so F(0) == 0 (making a zero-initialized
+   // 16-byte DSP slot immediately valid on Reset/NoteOn without a sentinel).
+   inline float RunAdaaTanhIntrinsic(float x, float* s)
+   {
+      static const double kF0 = DspMath::FastTanhAntiderivative(0.0);
+      double prevU = 0.0;
+      double prevF = 0.0;
+      std::memcpy(&prevU, s, sizeof(double));
+      std::memcpy(&prevF, s + 2, sizeof(double));
+
+      const double u = (x == x) ? (double)x : 0.0;
+      const double f = DspMath::FastTanhAntiderivative(u) - kF0;
+      const double du = u - prevU;
+      const float y = (std::fabs(du) < 1.0e-4)
+         ? DspMath::FastTanh((float)(0.5 * (u + prevU)))
+         : (float)((f - prevF) / du);
+
+      std::memcpy(s, &u, sizeof(double));
+      std::memcpy(s + 2, &f, sizeof(double));
+      return y;
+   }
+
+   // Schroeder allpass filter with linear-interpolated fractional delay using
+   // a dedicated delay-line slot. H(z) = (-g + z^-d) / (1 - g z^-d), |H| == 1
+   // for |g| < 1; g clamped to [-0.95, 0.95] and delay clamped to [1, len-1].
+   inline float RunAllpassIntrinsic(const SampleProgram& prog, const SampleRuntimeInput& in,
+                                    int delayIdx, float x, float delaySamples, float g)
+   {
+      if (delayIdx < 0 || delayIdx >= (int)prog.delays.size() || in.delayBuf == nullptr || in.delayCursors == nullptr)
+         return 0.0f;
+      const SampleDelayLine& dl = prog.delays[delayIdx];
+      const int len = dl.length;
+      if (len < 2)
+         return (x == x) ? x : 0.0f;
+
+      int cur = in.delayCursors[dl.cursorIndex];
+      if (cur < 0 || cur >= len)
+         cur = 0;
+
+      const float maxD = (float)(len - 1);
+      const float d = (delaySamples == delaySamples)
+         ? (delaySamples < 1.0f ? 1.0f : (delaySamples > maxD ? maxD : delaySamples))
+         : 1.0f;
+      const float gf = (g == g)
+         ? (g < -0.95f ? -0.95f : (g > 0.95f ? 0.95f : g))
+         : 0.0f;
+      const float xin = (x == x) ? x : 0.0f;
+
+      float* ring = in.delayBuf + dl.bufferOffset;
+      float rpos = (float)cur - d;
+      if (rpos < 0.0f) rpos += (float)len;
+      int i0 = (int)rpos;
+      if (i0 >= len) i0 -= len;
+      const int i1 = (i0 + 1 == len) ? 0 : (i0 + 1);
+      const float frac = rpos - (float)i0;
+      const float bufOut = ring[i0] + frac * (ring[i1] - ring[i0]);
+
+      const float v = DspMath::FlushDenormal(xin + gf * bufOut);
+      const float y = -gf * v + bufOut;
+      ring[cur] = v;
+      cur++;
+      if (cur >= len) cur = 0;
+      in.delayCursors[dl.cursorIndex] = cur;
+      return y;
+   }
 
    // `regs` must have at least prog.numRegs entries (kSampleMaxRegs is
    // always enough - callers keep a fixed-size scratch array, never
@@ -161,34 +279,70 @@ namespace Field
    // output clamp and the once-per-block NaN sweep.
    inline float RunSampleProgram(const SampleProgram& prog, const SampleRuntimeInput& in, float* regs)
    {
-      for (int i = 0; i < (int)prog.code.size(); i++)
+      const int codeSize = (int)prog.code.size();
+      if (codeSize <= 0)
+         return (prog.outReg >= 0) ? regs[prog.outReg] : 0.0f;
+      const SampleInstr* const code = prog.code.data();
+
+#if defined(__GNUC__) || defined(__clang__)
+      static_assert((int)SampleOp::Count == 71, "Update computed-goto dispatch table when SampleOp changes");
+      static const void* const kDispatch[(int)SampleOp::Count] = {
+         &&L_Nop,
+         &&L_LoadImm, &&L_LoadIn, &&L_LoadSr, &&L_LoadN,
+         &&L_LoadFreq, &&L_LoadGate, &&L_LoadNoteOn, &&L_LoadNotePitch, &&L_LoadNoteVel, &&L_LoadNoteNum,
+         &&L_LoadBeat, &&L_LoadBrain,
+         &&L_Tick, &&L_Deg, &&L_Rand, &&L_EmitNote,
+         &&L_LoadDeclaredIn, &&L_LoadParam, &&L_LoadState, &&L_StoreState,
+         &&L_Delay, &&L_LoadTable, &&L_StoreTable,
+         &&L_Move,
+         &&L_Add, &&L_Sub, &&L_Mul, &&L_Div, &&L_Mod, &&L_Pow, &&L_Neg,
+         &&L_Lt, &&L_Le, &&L_Gt, &&L_Ge, &&L_Eq, &&L_Ne,
+         &&L_LogAnd, &&L_LogOr, &&L_LogNot,
+         &&L_Select,
+         &&L_Sin, &&L_Cos, &&L_Tan, &&L_Tanh, &&L_Sqrt, &&L_Abs, &&L_Floor, &&L_Ceil, &&L_Fract, &&L_Exp, &&L_Log,
+         &&L_Min, &&L_Max, &&L_Clamp,
+         &&L_PhaseShape,
+         &&L_BlepSaw, &&L_BlepPulse, &&L_SvfLp, &&L_SvfHp, &&L_SvfBp, &&L_OnePole, &&L_DcBlock, &&L_AdaaTanh, &&L_Allpass,
+         &&L_LoadBin, &&L_LoadBins, &&L_LoadBinHz, &&L_LoadHop, &&L_BinAt,
+      };
+      const SampleInstr* pc = code;
+      const SampleInstr* const end = code + codeSize;
+      SampleInstr ins = *pc;
+      goto *kDispatch[(uint8_t)ins.op];
+      #define FIELD_OP(name) L_##name:
+      #define FIELD_NEXT() do { if (++pc >= end) goto L_Done; ins = *pc; goto *kDispatch[(uint8_t)ins.op]; } while (0)
+#else
+      for (int i = 0; i < codeSize; i++)
       {
-         const SampleInstr& ins = prog.code[i];
+         const SampleInstr& ins = code[i];
          switch (ins.op)
          {
-            case SampleOp::Nop: break;
-            case SampleOp::LoadImm: regs[ins.dst] = ins.imm; break;
-            case SampleOp::LoadIn: regs[ins.dst] = in.in; break;
-            case SampleOp::LoadSr: regs[ins.dst] = in.sr; break;
-            case SampleOp::LoadN: regs[ins.dst] = in.n; break;
-            case SampleOp::LoadFreq: regs[ins.dst] = in.freq; break;
-            case SampleOp::LoadGate: regs[ins.dst] = in.gate; break;
-            case SampleOp::LoadNoteOn: regs[ins.dst] = in.noteOn; break;
-            case SampleOp::LoadNotePitch: regs[ins.dst] = in.notePitch; break;
-            case SampleOp::LoadNoteVel: regs[ins.dst] = in.noteVel; break;
-            case SampleOp::LoadNoteNum: regs[ins.dst] = in.noteNum; break;
-            case SampleOp::LoadBeat: regs[ins.dst] = (float)in.beat; break;
-            case SampleOp::LoadBrain: regs[ins.dst] = Bci::ReadBrainGlobal((int)ins.imm); break;
-            case SampleOp::Tick:
+      #define FIELD_OP(name) case SampleOp::name:
+      #define FIELD_NEXT() break
+#endif
+            FIELD_OP(Nop) FIELD_NEXT();
+            FIELD_OP(LoadImm) regs[ins.dst] = ins.imm; FIELD_NEXT();
+            FIELD_OP(LoadIn) regs[ins.dst] = in.in; FIELD_NEXT();
+            FIELD_OP(LoadSr) regs[ins.dst] = in.sr; FIELD_NEXT();
+            FIELD_OP(LoadN) regs[ins.dst] = in.n; FIELD_NEXT();
+            FIELD_OP(LoadFreq) regs[ins.dst] = in.freq; FIELD_NEXT();
+            FIELD_OP(LoadGate) regs[ins.dst] = in.gate; FIELD_NEXT();
+            FIELD_OP(LoadNoteOn) regs[ins.dst] = in.noteOn; FIELD_NEXT();
+            FIELD_OP(LoadNotePitch) regs[ins.dst] = in.notePitch; FIELD_NEXT();
+            FIELD_OP(LoadNoteVel) regs[ins.dst] = in.noteVel; FIELD_NEXT();
+            FIELD_OP(LoadNoteNum) regs[ins.dst] = in.noteNum; FIELD_NEXT();
+            FIELD_OP(LoadBeat) regs[ins.dst] = (float)in.beat; FIELD_NEXT();
+            FIELD_OP(LoadBrain) regs[ins.dst] = Bci::ReadBrainGlobal((int)ins.imm); FIELD_NEXT();
+            FIELD_OP(Tick)
             {
                const double div = (double)regs[ins.a];
                float fire = 0.0f;
                if (div > 1e-6 && in.beat > in.beatPrev)
                   fire = (std::floor(in.beat / div) > std::floor(in.beatPrev / div)) ? 1.0f : 0.0f;
                regs[ins.dst] = fire;
-               break;
+               FIELD_NEXT();
             }
-            case SampleOp::Deg:
+            FIELD_OP(Deg)
             {
                // Any float can reach here; the int cast is undefined outside int's range.
                const float x = regs[ins.a];
@@ -196,19 +350,19 @@ namespace Field
                // Octave index 5 puts root C at MIDI 60 (middle C), the same
                // note Field Synth's MidiNoteToHz calls C4.
                regs[ins.dst] = (float)MusicTime::DegreeToNote(d, 5, in.root, in.scale);
-               break;
+               FIELD_NEXT();
             }
-            case SampleOp::Rand:
+            FIELD_OP(Rand)
             {
-               if (in.rng == nullptr) { regs[ins.dst] = 0.5f; break; }
+               if (in.rng == nullptr) { regs[ins.dst] = 0.5f; FIELD_NEXT(); }
                uint32_t x = *in.rng;
                if (x == 0) x = 0x9E3779B9u;
                x ^= x << 13; x ^= x >> 17; x ^= x << 5;
                *in.rng = x;
                regs[ins.dst] = (float)(x >> 8) * (1.0f / 16777216.0f);
-               break;
+               FIELD_NEXT();
             }
-            case SampleOp::EmitNote:
+            FIELD_OP(EmitNote)
             {
                if (in.emit != nullptr && regs[ins.a] != 0.0f)
                {
@@ -217,15 +371,15 @@ namespace Field
                   else
                      in.emit->dropped++;
                }
-               break;
+               FIELD_NEXT();
             }
-            case SampleOp::LoadDeclaredIn:
+            FIELD_OP(LoadDeclaredIn)
                regs[ins.dst] = (in.declaredIns != nullptr) ? in.declaredIns[ins.a] : 0.0f;
-               break;
-            case SampleOp::LoadParam: regs[ins.dst] = in.paramVals[ins.a]; break;
-            case SampleOp::LoadState: regs[ins.dst] = in.stateCur[ins.a]; break;
-            case SampleOp::StoreState: in.stateNext[ins.a] = DspMath::FlushDenormal(regs[ins.b]); break;
-            case SampleOp::Delay:
+               FIELD_NEXT();
+            FIELD_OP(LoadParam) regs[ins.dst] = in.paramVals[ins.a]; FIELD_NEXT();
+            FIELD_OP(LoadState) regs[ins.dst] = in.stateCur[ins.a]; FIELD_NEXT();
+            FIELD_OP(StoreState) in.stateNext[ins.a] = DspMath::FlushDenormal(regs[ins.b]); FIELD_NEXT();
+            FIELD_OP(Delay)
             {
                const int delayIdx = ins.a;
                if (delayIdx >= 0 && delayIdx < (int)prog.delays.size() && in.delayBuf != nullptr && in.delayCursors != nullptr)
@@ -247,9 +401,9 @@ namespace Field
                {
                   regs[ins.dst] = 0.0f;
                }
-               break;
+               FIELD_NEXT();
             }
-            case SampleOp::LoadTable:
+            FIELD_OP(LoadTable)
             {
                const int tableIdx = ins.a;
                if (tableIdx >= 0 && tableIdx < (int)prog.tables.size() && in.tableBuf != nullptr)
@@ -263,9 +417,9 @@ namespace Field
                {
                   regs[ins.dst] = 0.0f;
                }
-               break;
+               FIELD_NEXT();
             }
-            case SampleOp::StoreTable:
+            FIELD_OP(StoreTable)
             {
                const int tableIdx = ins.a;
                if (tableIdx >= 0 && tableIdx < (int)prog.tables.size() && in.tableBuf != nullptr)
@@ -275,56 +429,101 @@ namespace Field
                   const int idx = (fi >= 0.0f) ? (int)std::fmin(fi, (float)(tbl.length - 1)) : 0; // NaN -> 0
                   in.tableBuf[tbl.bufferOffset + idx] = DspMath::FlushDenormal(regs[ins.c]);
                }
-               break;
+               FIELD_NEXT();
             }
-            case SampleOp::Move: regs[ins.dst] = regs[ins.a]; break;
-            case SampleOp::Add: regs[ins.dst] = regs[ins.a] + regs[ins.b]; break;
-            case SampleOp::Sub: regs[ins.dst] = regs[ins.a] - regs[ins.b]; break;
-            case SampleOp::Mul: regs[ins.dst] = regs[ins.a] * regs[ins.b]; break;
-            case SampleOp::Div: regs[ins.dst] = regs[ins.b] != 0.0f ? regs[ins.a] / regs[ins.b] : 0.0f; break;
-            case SampleOp::Mod: regs[ins.dst] = regs[ins.b] != 0.0f ? fmodf(regs[ins.a], regs[ins.b]) : 0.0f; break;
-            case SampleOp::Pow: regs[ins.dst] = powf(regs[ins.a], regs[ins.b]); break;
-            case SampleOp::Neg: regs[ins.dst] = -regs[ins.a]; break;
-            case SampleOp::Lt: regs[ins.dst] = regs[ins.a] < regs[ins.b] ? 1.0f : 0.0f; break;
-            case SampleOp::Le: regs[ins.dst] = regs[ins.a] <= regs[ins.b] ? 1.0f : 0.0f; break;
-            case SampleOp::Gt: regs[ins.dst] = regs[ins.a] > regs[ins.b] ? 1.0f : 0.0f; break;
-            case SampleOp::Ge: regs[ins.dst] = regs[ins.a] >= regs[ins.b] ? 1.0f : 0.0f; break;
-            case SampleOp::Eq: regs[ins.dst] = regs[ins.a] == regs[ins.b] ? 1.0f : 0.0f; break;
-            case SampleOp::Ne: regs[ins.dst] = regs[ins.a] != regs[ins.b] ? 1.0f : 0.0f; break;
-            case SampleOp::LogAnd: regs[ins.dst] = (regs[ins.a] != 0.0f && regs[ins.b] != 0.0f) ? 1.0f : 0.0f; break;
-            case SampleOp::LogOr: regs[ins.dst] = (regs[ins.a] != 0.0f || regs[ins.b] != 0.0f) ? 1.0f : 0.0f; break;
-            case SampleOp::LogNot: regs[ins.dst] = regs[ins.a] == 0.0f ? 1.0f : 0.0f; break;
-            case SampleOp::Select: regs[ins.dst] = regs[ins.a] != 0.0f ? regs[ins.b] : regs[ins.c]; break;
-            case SampleOp::Sin: regs[ins.dst] = sinf(regs[ins.a]); break;
-            case SampleOp::Cos: regs[ins.dst] = cosf(regs[ins.a]); break;
-            case SampleOp::Tan: regs[ins.dst] = tanf(regs[ins.a]); break;
-            case SampleOp::Tanh: regs[ins.dst] = tanhf(regs[ins.a]); break;
-            case SampleOp::Sqrt: regs[ins.dst] = sqrtf(regs[ins.a] > 0.0f ? regs[ins.a] : 0.0f); break;
-            case SampleOp::Abs: regs[ins.dst] = fabsf(regs[ins.a]); break;
-            case SampleOp::Floor: regs[ins.dst] = floorf(regs[ins.a]); break;
-            case SampleOp::Ceil: regs[ins.dst] = ceilf(regs[ins.a]); break;
-            case SampleOp::Fract: regs[ins.dst] = regs[ins.a] - floorf(regs[ins.a]); break;
-            case SampleOp::Exp: regs[ins.dst] = expf(regs[ins.a]); break;
-            case SampleOp::Log: regs[ins.dst] = logf(regs[ins.a] > 1e-9f ? regs[ins.a] : 1e-9f); break;
-            case SampleOp::Min: regs[ins.dst] = fminf(regs[ins.a], regs[ins.b]); break;
-            case SampleOp::Max: regs[ins.dst] = fmaxf(regs[ins.a], regs[ins.b]); break;
-            case SampleOp::Clamp: regs[ins.dst] = fminf(fmaxf(regs[ins.a], regs[ins.b]), regs[ins.c]); break;
-            case SampleOp::PhaseShape:
+            FIELD_OP(Move) regs[ins.dst] = regs[ins.a]; FIELD_NEXT();
+            FIELD_OP(Add) regs[ins.dst] = regs[ins.a] + regs[ins.b]; FIELD_NEXT();
+            FIELD_OP(Sub) regs[ins.dst] = regs[ins.a] - regs[ins.b]; FIELD_NEXT();
+            FIELD_OP(Mul) regs[ins.dst] = regs[ins.a] * regs[ins.b]; FIELD_NEXT();
+            FIELD_OP(Div) regs[ins.dst] = regs[ins.b] != 0.0f ? regs[ins.a] / regs[ins.b] : 0.0f; FIELD_NEXT();
+            FIELD_OP(Mod) regs[ins.dst] = regs[ins.b] != 0.0f ? fmodf(regs[ins.a], regs[ins.b]) : 0.0f; FIELD_NEXT();
+            FIELD_OP(Pow) regs[ins.dst] = powf(regs[ins.a], regs[ins.b]); FIELD_NEXT();
+            FIELD_OP(Neg) regs[ins.dst] = -regs[ins.a]; FIELD_NEXT();
+            FIELD_OP(Lt) regs[ins.dst] = regs[ins.a] < regs[ins.b] ? 1.0f : 0.0f; FIELD_NEXT();
+            FIELD_OP(Le) regs[ins.dst] = regs[ins.a] <= regs[ins.b] ? 1.0f : 0.0f; FIELD_NEXT();
+            FIELD_OP(Gt) regs[ins.dst] = regs[ins.a] > regs[ins.b] ? 1.0f : 0.0f; FIELD_NEXT();
+            FIELD_OP(Ge) regs[ins.dst] = regs[ins.a] >= regs[ins.b] ? 1.0f : 0.0f; FIELD_NEXT();
+            FIELD_OP(Eq) regs[ins.dst] = regs[ins.a] == regs[ins.b] ? 1.0f : 0.0f; FIELD_NEXT();
+            FIELD_OP(Ne) regs[ins.dst] = regs[ins.a] != regs[ins.b] ? 1.0f : 0.0f; FIELD_NEXT();
+            FIELD_OP(LogAnd) regs[ins.dst] = (regs[ins.a] != 0.0f && regs[ins.b] != 0.0f) ? 1.0f : 0.0f; FIELD_NEXT();
+            FIELD_OP(LogOr) regs[ins.dst] = (regs[ins.a] != 0.0f || regs[ins.b] != 0.0f) ? 1.0f : 0.0f; FIELD_NEXT();
+            FIELD_OP(LogNot) regs[ins.dst] = regs[ins.a] == 0.0f ? 1.0f : 0.0f; FIELD_NEXT();
+            FIELD_OP(Select) regs[ins.dst] = regs[ins.a] != 0.0f ? regs[ins.b] : regs[ins.c]; FIELD_NEXT();
+            FIELD_OP(Sin) regs[ins.dst] = sinf(regs[ins.a]); FIELD_NEXT();
+            FIELD_OP(Cos) regs[ins.dst] = cosf(regs[ins.a]); FIELD_NEXT();
+            FIELD_OP(Tan) regs[ins.dst] = tanf(regs[ins.a]); FIELD_NEXT();
+            FIELD_OP(Tanh) regs[ins.dst] = tanhf(regs[ins.a]); FIELD_NEXT();
+            FIELD_OP(Sqrt) regs[ins.dst] = sqrtf(regs[ins.a] > 0.0f ? regs[ins.a] : 0.0f); FIELD_NEXT();
+            FIELD_OP(Abs) regs[ins.dst] = fabsf(regs[ins.a]); FIELD_NEXT();
+            FIELD_OP(Floor) regs[ins.dst] = floorf(regs[ins.a]); FIELD_NEXT();
+            FIELD_OP(Ceil) regs[ins.dst] = ceilf(regs[ins.a]); FIELD_NEXT();
+            FIELD_OP(Fract) regs[ins.dst] = regs[ins.a] - floorf(regs[ins.a]); FIELD_NEXT();
+            FIELD_OP(Exp) regs[ins.dst] = expf(regs[ins.a]); FIELD_NEXT();
+            FIELD_OP(Log) regs[ins.dst] = logf(regs[ins.a] > 1e-9f ? regs[ins.a] : 1e-9f); FIELD_NEXT();
+            FIELD_OP(Min) regs[ins.dst] = fminf(regs[ins.a], regs[ins.b]); FIELD_NEXT();
+            FIELD_OP(Max) regs[ins.dst] = fmaxf(regs[ins.a], regs[ins.b]); FIELD_NEXT();
+            FIELD_OP(Clamp) regs[ins.dst] = fminf(fmaxf(regs[ins.a], regs[ins.b]), regs[ins.c]); FIELD_NEXT();
+            FIELD_OP(PhaseShape)
                regs[ins.dst] = PhaseShape::Apply((PhaseShape::Kind)(int)ins.imm, regs[ins.a], regs[ins.b]);
-               break;
-            case SampleOp::LoadBin: regs[ins.dst] = (float)in.bin; break;
-            case SampleOp::LoadBins: regs[ins.dst] = in.spec ? (float)in.spec->bins : 0.0f; break;
-            case SampleOp::LoadBinHz: regs[ins.dst] = in.spec ? in.spec->binhz : 0.0f; break;
-            case SampleOp::LoadHop: regs[ins.dst] = in.spec ? in.spec->hop : 0.0f; break;
-            case SampleOp::BinAt:
+               FIELD_NEXT();
+            FIELD_OP(BlepSaw)
+               regs[ins.dst] = DspMath::PolyBlepSaw((double)regs[ins.a], (double)regs[ins.b]);
+               FIELD_NEXT();
+            FIELD_OP(BlepPulse)
+               regs[ins.dst] = DspMath::PolyBlepPulse((double)regs[ins.a], (double)regs[ins.b], (double)regs[ins.c]);
+               FIELD_NEXT();
+            FIELD_OP(SvfLp)
+               regs[ins.dst] = (in.dspState != nullptr && ins.slot < kSampleMaxDspSlots)
+                  ? RunSvfIntrinsic(regs[ins.a], regs[ins.b], regs[ins.c], in.sr, in.dspState + (ins.slot * kSampleDspSlotFloats), 0)
+                  : 0.0f;
+               FIELD_NEXT();
+            FIELD_OP(SvfHp)
+               regs[ins.dst] = (in.dspState != nullptr && ins.slot < kSampleMaxDspSlots)
+                  ? RunSvfIntrinsic(regs[ins.a], regs[ins.b], regs[ins.c], in.sr, in.dspState + (ins.slot * kSampleDspSlotFloats), 1)
+                  : 0.0f;
+               FIELD_NEXT();
+            FIELD_OP(SvfBp)
+               regs[ins.dst] = (in.dspState != nullptr && ins.slot < kSampleMaxDspSlots)
+                  ? RunSvfIntrinsic(regs[ins.a], regs[ins.b], regs[ins.c], in.sr, in.dspState + (ins.slot * kSampleDspSlotFloats), 2)
+                  : 0.0f;
+               FIELD_NEXT();
+            FIELD_OP(OnePole)
+               regs[ins.dst] = (in.dspState != nullptr && ins.slot < kSampleMaxDspSlots)
+                  ? RunOnePoleIntrinsic(regs[ins.a], regs[ins.b], in.sr, in.dspState + (ins.slot * kSampleDspSlotFloats))
+                  : 0.0f;
+               FIELD_NEXT();
+            FIELD_OP(DcBlock)
+               regs[ins.dst] = (in.dspState != nullptr && ins.slot < kSampleMaxDspSlots)
+                  ? RunDcBlockIntrinsic(regs[ins.a], in.sr, in.dspState + (ins.slot * kSampleDspSlotFloats))
+                  : 0.0f;
+               FIELD_NEXT();
+            FIELD_OP(AdaaTanh)
+               regs[ins.dst] = (in.dspState != nullptr && ins.slot < kSampleMaxDspSlots)
+                  ? RunAdaaTanhIntrinsic(regs[ins.a], in.dspState + (ins.slot * kSampleDspSlotFloats))
+                  : DspMath::FastTanh(regs[ins.a]);
+               FIELD_NEXT();
+            FIELD_OP(Allpass)
+               regs[ins.dst] = RunAllpassIntrinsic(prog, in, (int)ins.slot, regs[ins.a], regs[ins.b], regs[ins.c]);
+               FIELD_NEXT();
+            FIELD_OP(LoadBin) regs[ins.dst] = (float)in.bin; FIELD_NEXT();
+            FIELD_OP(LoadBins) regs[ins.dst] = in.spec ? (float)in.spec->bins : 0.0f; FIELD_NEXT();
+            FIELD_OP(LoadBinHz) regs[ins.dst] = in.spec ? in.spec->binhz : 0.0f; FIELD_NEXT();
+            FIELD_OP(LoadHop) regs[ins.dst] = in.spec ? in.spec->hop : 0.0f; FIELD_NEXT();
+            FIELD_OP(BinAt)
                regs[ins.dst] = in.spec ? SpectralBinAt(*in.spec, ins.a, regs[ins.b]) : 0.0f;
-               break;
+               FIELD_NEXT();
+#if defined(__GNUC__) || defined(__clang__)
+      L_Done: ;
+#else
             default:
                assert(false && "SampleRuntime: unhandled opcode");
                regs[ins.dst] = 0.0f;
                break;
          }
       }
+#endif
+      #undef FIELD_OP
+      #undef FIELD_NEXT
       return (prog.outReg >= 0) ? regs[prog.outReg] : 0.0f;
    }
 }

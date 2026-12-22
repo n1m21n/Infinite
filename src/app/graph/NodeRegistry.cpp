@@ -311,6 +311,7 @@ namespace app
       // AudioUtility folded into Utility, alongside Output/Projection/Syphon/
       // OSC above - see CategoryColors.h/.cpp.
       REGISTER_NODE(GainNode, Gain, "Utility");
+      REGISTER_NODE(AudioFeedbackNode, Audio Feedback, "Utility");
       REGISTER_NODE(AudioMeterNode, Audio Meter, "Utility");
       REGISTER_NODE(AudioInputNode, Audio In, "Utility");
       REGISTER_NODE(AudioOutputNode, Audio Out, "Utility");

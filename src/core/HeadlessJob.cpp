@@ -107,6 +107,11 @@ namespace Headless
          job.mode = Mode::AudioSummary;
          positional = 2;
       }
+      else if (first == "--audio-daemon")
+      {
+         job.mode = Mode::AudioDaemon;
+         return true;
+      }
       else if (first == "--describe")
       {
          job.mode = Mode::Describe;
@@ -353,6 +358,13 @@ namespace Headless
                return true;
             job.wavPath = v;
          }
+         else if (a == "--diagnostic-png" && job.mode == Mode::AudioSummary)
+         {
+            const char* v = next("--diagnostic-png");
+            if (v == nullptr)
+               return true;
+            job.diagnosticPng = v;
+         }
          else if (a == "--batch" && (job.mode == Mode::AudioSummary || job.mode == Mode::Frame))
          {
             const char* v = next("--batch");
@@ -525,7 +537,7 @@ namespace Headless
                          : job.mode == Mode::Frames
                               ? "usage: Infinite --frames-dir <patch.inf> <out_dir> --duration S [--start S] [--fps N] [--alpha] [--node <index[:output]>] [options]"
                          : job.mode == Mode::AudioSummary
-                              ? "usage: Infinite --audio-summary <patch.inf> <out.json> [--start S] [--duration S] [--wav <out.wav>] [--notes <events.json> --note-map <map.json>] [--stems <id>,<id> --stems-dir <dir>] [options]"
+                              ? "usage: Infinite --audio-summary <patch.inf> <out.json> [--start S] [--duration S] [--wav <out.wav>] [--diagnostic-png <out.png>] [--notes <events.json> --note-map <map.json>] [--stems <id>,<id> --stems-dir <dir>] [options]"
                               : "usage: Infinite --frame <patch.inf> <T[,T...]> <out.png|out_dir/> [--contact-sheet <sheet.png>] [--repeat N] [options]";
          return true;
       }

@@ -514,6 +514,8 @@ set(COMMON_SOURCES
     src/app/graph/PatchShare.cpp
     src/app/graph/PatchIO.cpp
     src/app/graph/OfflineGraph.cpp
+    src/app/AudioDaemon.cpp
+    src/audio/AudioOptimizer.cpp
     src/app/graph/NoteGen.cpp
     src/app/graph/NeuralSampleGen.cpp
     src/app/graph/RoleCritic.cpp
@@ -595,6 +597,8 @@ set(COMMON_SOURCES
     src/app/panels/SettingsWindow.cpp
     src/app/panels/ViewportPanel.cpp
     src/app/selftest/AudioSweepTests.cpp
+    src/app/selftest/AudioFeedbackTests.cpp
+    src/app/selftest/AudioDaemonTests.cpp
     src/app/selftest/AvRecTests.cpp
     src/app/selftest/ImgAudit.cpp
     src/app/selftest/UiAudit.cpp
@@ -941,6 +945,7 @@ set(COMMON_SOURCES
     src/platform/ndi/NdiRuntime.cpp
     src/nodes/ProjectionNode.cpp
     src/nodes/AudioNodes.cpp
+    src/nodes/AudioFeedbackNode.cpp
     src/nodes/SpatialMixerNode.cpp
     src/audio/dsp/HrtfSet.cpp
     src/audio/dsp/HrtfKemarData.cpp

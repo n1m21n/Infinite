@@ -44,7 +44,10 @@ public:
 
    void PushParams(const AudioEffectNode& node, double sampleRate) override;
 
+   bool SupportsAudioRateMod() const override { return true; }
    void ProcessBlock(const AudioBuffer& in, const AudioBuffer* sidechain, AudioBuffer& out) override;
+   void ProcessBlockWithMod(const AudioBuffer& in, const AudioBuffer* sidechain, AudioBuffer& out,
+                            const AudioMod::BlockView& mod) override;
 
    int LatencySamples() const override { return 0; }
 
@@ -78,6 +81,9 @@ private:
    std::atomic<int> mShape { 0 };
    std::atomic<int> mSync { 0 };
    std::atomic<int> mRateDiv { MusicTime::kEighth };
+   std::atomic<int> mRateParam { -1 };
+   std::atomic<int> mDepthParam { -1 };
+   std::atomic<int> mStereoPhaseParam { -1 };
 
    DspMath::PolyBlepOsc mOsc;
 };

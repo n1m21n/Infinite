@@ -1,6 +1,7 @@
 #include "FieldSynthNode.h"
 
 #include "audio/AudioBuffer.h"
+#include "audio/AudioEngine.h"
 #include "audio/AudioNode.h"
 #include "audio/AudioVoice.h"
 #include "audio/DspMath.h"
@@ -46,6 +47,7 @@ public:
       std::memset(mDelaySwapCursors, 0, sizeof(mDelaySwapCursors));
       std::memset(mTableBuffer, 0, sizeof(mTableBuffer));
       std::memset(mTableSwapBuffer, 0, sizeof(mTableSwapBuffer));
+      std::memset(mDspState, 0, sizeof(mDspState));
    }
 
    void PrepareToPlay(double sampleRate, int /*maxBlockSize*/) override
@@ -75,6 +77,11 @@ public:
    {
       mNumVoicesInUse = std::clamp(n, 1, kMaxVoices);
       mVoices.SetActiveLimit(mNumVoicesInUse);
+   }
+   void SetPolyOut(bool on) { mPolyOut.store(on, std::memory_order_relaxed); }
+   int PreferredOutputChannels() const override
+   {
+      return mPolyOut.load(std::memory_order_relaxed) ? kAudioMaxChannels : 2;
    }
 
    uint64_t FaultCount() const { return mFaultCount.load(std::memory_order_relaxed); }
@@ -161,6 +168,9 @@ public:
             }
          }
 
+         for (int v = 0; v < kMaxVoices; v++)
+            std::memset(mDspState[v], 0, sizeof(mDspState[v]));
+
          mActiveProgram = fresh;
       }
 
@@ -238,6 +248,7 @@ public:
                   std::fill(mDelayBuffer[v] + dl.bufferOffset, mDelayBuffer[v] + dl.bufferOffset + dl.length, 0.0f);
                   mDelayCursors[v][dl.cursorIndex] = 0;
                }
+               std::memset(mDspState[v], 0, sizeof(mDspState[v]));
             }
             else
             {
@@ -270,6 +281,9 @@ public:
             paramVals[p] = mMailbox.SmoothedValue(mActiveProgram->params[p].mailboxId);
 
          float sampleAcc = 0.0f;
+         const bool polyOut = mPolyOut.load(std::memory_order_relaxed);
+         const int polyChans = std::min(buffer.numChannels, kAudioMaxChannels);
+         float voiceLanes[kAudioMaxChannels] = {};
          float regs[Field::kSampleMaxRegs];
 
          for (int v = 0; v < mNumVoicesInUse; v++)
@@ -296,32 +310,59 @@ public:
             rin.delayBuf = mDelayBuffer[v];
             rin.delayCursors = mDelayCursors[v];
             rin.tableBuf = mTableBuffer[v];
+            rin.dspState = mDspState[v];
 
             const float kernelOut = Field::RunSampleProgram(*mActiveProgram, rin, regs);
             const float env = mVoices.EnvelopeAt(v).Process();
             const float vel = mVoices.VelocityAt(v);
-            sampleAcc += kernelOut * env * vel;
+            const float voiceSample = kernelOut * env * vel;
+            sampleAcc += voiceSample;
+            if (polyOut && polyChans > 0)
+               voiceLanes[v % polyChans] += voiceSample;
             if (mTailSamples[v] >= 0)
                EndQuietTails(v, kernelOut * vel);
 
             std::memcpy(mStateCur[v], mStateNext[v], sizeof(mStateCur[v]));
          }
 
-         if (std::isnan(sampleAcc) || std::isinf(sampleAcc))
+         if (polyOut)
          {
-            sawFault = true;
-            sampleAcc = 0.0f;
+            float sumCheck = 0.0f;
+            for (int ch = 0; ch < polyChans; ch++)
+            {
+               float lv = voiceLanes[ch];
+               if (std::isnan(lv) || std::isinf(lv))
+               {
+                  sawFault = true;
+                  lv = 0.0f;
+               }
+               lv = std::clamp(lv, -kOutClamp, kOutClamp);
+               buffer.channels[ch][i] = lv;
+               sumCheck += lv;
+            }
+            for (int ch = polyChans; ch < buffer.numChannels; ch++)
+               buffer.channels[ch][i] = 0.0f;
+            sampleAcc = std::clamp(sumCheck, -kOutClamp, kOutClamp);
          }
+         else
+         {
+            if (std::isnan(sampleAcc) || std::isinf(sampleAcc))
+            {
+               sawFault = true;
+               sampleAcc = 0.0f;
+            }
 
-         sampleAcc = std::clamp(sampleAcc, -kOutClamp, kOutClamp);
+            sampleAcc = std::clamp(sampleAcc, -kOutClamp, kOutClamp);
 
-         for (int ch = 0; ch < buffer.numChannels; ch++)
-            buffer.channels[ch][i] = sampleAcc;
+            for (int ch = 0; ch < buffer.numChannels; ch++)
+               buffer.channels[ch][i] = sampleAcc;
+         }
 
          mBlockRmsAcc += sampleAcc * sampleAcc;
          mScopeRing.Write(&sampleAcc, 1);
       }
 
+      const int numDspFloats = mActiveProgram->numDspSlots * Field::kSampleDspSlotFloats;
       for (int v = 0; v < mNumVoicesInUse && !sawFault; v++)
       {
          const int n = (int)mActiveProgram->state.size();
@@ -331,6 +372,17 @@ public:
             {
                sawFault = true;
                break;
+            }
+         }
+         if (!sawFault)
+         {
+            for (int k = 0; k < numDspFloats; k++)
+            {
+               if (std::isnan(mDspState[v][k]) || std::isinf(mDspState[v][k]))
+               {
+                  sawFault = true;
+                  break;
+               }
             }
          }
          if (!sawFault)
@@ -388,6 +440,7 @@ public:
             {
                std::fill(mTableBuffer[v] + tbl.bufferOffset, mTableBuffer[v] + tbl.bufferOffset + tbl.length, tbl.initialValue);
             }
+            std::memset(mDspState[v], 0, sizeof(mDspState[v]));
          }
          mFaultCount.fetch_add(1, std::memory_order_relaxed);
       }
@@ -429,6 +482,7 @@ private:
       }
    }
    int mNumVoicesInUse = 8;
+   std::atomic<bool> mPolyOut { false };
 
    ParamMailbox mMailbox;
    SampleSlotT<Field::SampleProgram> mProgramSlot;
@@ -445,6 +499,9 @@ private:
    // Step 24: Bounded state table storage per voice.
    float mTableBuffer[kMaxVoices][Field::kSampleMaxTableCells];
    float mTableSwapBuffer[Field::kSampleMaxTableCells];
+
+   // Per-voice DSP intrinsic state pool (512 bytes per voice, 8-byte aligned).
+   alignas(8) float mDspState[kMaxVoices][Field::kSampleMaxDspFloats];
 
    NoteEventQueue* mNoteInbox = nullptr;
    int mNoteCursor = -1;
@@ -1247,6 +1304,7 @@ bool FieldSynthNode::Apply()
    mLastCompiled = *newProgram;
 
    mAudioNode->SetMaxVoices(maxVoices);
+   mAudioNode->SetPolyOut(polyOut);
    mAudioNode->PushProgram(newProgram.release());
    mLastError.clear();
    return true;
@@ -1260,6 +1318,7 @@ void FieldSynthNode::CookIfNeeded(int frameId)
 
    mAudioNode->DrainRetired();
    mAudioNode->SetMaxVoices(maxVoices);
+   mAudioNode->SetPolyOut(polyOut);
 
    for (const auto& p : mCompiledParams)
    {
@@ -1273,6 +1332,7 @@ void FieldSynthNode::VisitParams(ParamVisitor& v)
    v.Text("code", code);
    v.Int("maxVoices", maxVoices);
    v.Bool("exposeRmsOutput", exposeRmsOutput);
+   v.Bool("polyOut", polyOut);
    mParamTable.VisitParams(v);
 
    std::string outPins = mOutputPins.SerializePinMap();

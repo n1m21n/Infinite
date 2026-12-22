@@ -5,9 +5,12 @@
 #include "core/CurveRecorder.h"
 #include <sstream>
 #include <fstream>
+#include "audio/AudioMod.h"
+#include "audio/dsp/AudioFilterKernel.h"
 #include "audio/dsp/ConvolutionKernel.h"
 #include "audio/dsp/SimdF4.h"
 #include "audio/MusicTime.h"
+#include "app/graph/OfflineGraph.h"
 
 #include <chrono>
 #include <filesystem>
@@ -5155,6 +5158,556 @@ bool RunVoiceModFixture()
 
    tr.SetTempo(tempoBefore);
    printf("VOICEMODTEST %s\n", all ? "OK" : "FAIL");
+   return all;
+}
+
+// ============================================== INFINITE_AUDIOMODTEST
+// Priority #2: Audio-thread control-buffer modulation runtime for effects.
+// Verifies:
+//   (1) AudioMod::Runtime parity with LFONode/Random/MSEG/Envelope + shaping
+//   (2) AudioFilter cutoff driven by an 80 Hz LFO produces real audio-rate
+//       sidebands on the audio thread with ZERO main-thread re-cooking
+//   (3) All 4 filter families (SVF, Biquad, Analog Ladder, Comb) stay finite
+//       and react to audio-rate cutoff modulation + safe [20 Hz, 0.48*sr] clamp
+//   (4) Unmodulated / settled paths match baseline identically (no regression)
+//   (5) Fast 2 ms Envelope opens filter within first 2 ms (no 60 Hz step)
+//   (6) Drive, Tremolo, Delay, and universal `mix` consume audio-rate mod
+//   (7) OfflineGraph::Motion on AudioEffectNode runs per-sample via AudioMod
+bool RunAudioModFixture()
+{
+   static constexpr double kSr = 48000.0;
+   static constexpr int kBlock = 512;
+   bool all = true;
+   auto check = [&](const char* name, double got, double want, double tol) {
+      const bool ok = std::isfinite(got) && std::fabs(got - want) <= tol;
+      printf("  [%s] %s: got=%.6g want=%.6g (tol=%.3g)\n", ok ? "OK" : "FAIL", name, got, want, tol);
+      all &= ok;
+   };
+   auto checkTrue = [&](const char* name, bool ok, const char* detail = "") {
+      printf("  [%s] %s%s%s\n", ok ? "OK" : "FAIL", name, detail[0] ? ": " : "", detail);
+      all &= ok;
+   };
+
+   const EffectDef* filterDef = nullptr;
+   const EffectDef* driveDef = nullptr;
+   const EffectDef* tremoloDef = nullptr;
+   const EffectDef* delayDef = nullptr;
+   for (const EffectDef& d : GetEffectDefs())
+   {
+      if (d.name == "Audio Filter") filterDef = &d;
+      else if (d.name == "Drive") driveDef = &d;
+      else if (d.name == "Tremolo") tremoloDef = &d;
+      else if (d.name == "Delay") delayDef = &d;
+   }
+   if (!filterDef || !driveDef || !tremoloDef || !delayDef)
+   {
+      printf("  [FAIL] missing EffectDefs\n");
+      printf("AUDIOMODTEST FAIL\n");
+      return false;
+   }
+
+   // Helper: Goertzel magnitude at `freqHz` over `samples`
+   auto dftMag = [](const std::vector<float>& x, int start, int count, double freqHz) -> double {
+      double re = 0.0, im = 0.0;
+      const double w = 2.0 * M_PI * freqHz / kSr;
+      for (int i = 0; i < count; i++)
+      {
+         const double win = 0.5 - 0.5 * std::cos(2.0 * M_PI * i / std::max(1, count - 1));
+         const double v = (double)x[(size_t)(start + i)] * win;
+         re += v * std::cos(w * i);
+         im -= v * std::sin(w * i);
+      }
+      return std::sqrt(re * re + im * im) / std::max(1, count);
+   };
+
+   // Helper: render `numBlocks` of a sine wave through an AudioEffectNode
+   // with CookIfNeeded called ONCE before rendering (never re-cooked per block).
+   auto renderEffect = [&](AudioEffectNode& fx, double toneHz, int numBlocks, const AudioMod::Plan* plan) {
+      AudioNode* audio = fx.GetAudioNode();
+      audio->PrepareToPlay(kSr, kBlock);
+      fx.CookIfNeeded(1);
+      if (plan != nullptr)
+         fx.PublishAudioModPlan(*plan);
+      else
+         fx.PublishAudioModPlan(AudioMod::Plan());
+
+      std::vector<float> inL(kBlock), inR(kBlock), outL(kBlock), outR(kBlock);
+      float* inCh[2] = { inL.data(), inR.data() };
+      float* outCh[2] = { outL.data(), outR.data() };
+      AudioBuffer inBuf{ inCh, 2, kBlock };
+      AudioBuffer outBuf{ outCh, 2, kBlock };
+      const AudioBuffer* ins[1] = { &inBuf };
+
+      std::vector<float> out;
+      out.reserve((size_t)numBlocks * kBlock);
+      const double phaseInc = 2.0 * M_PI * toneHz / kSr;
+      double ph = 0.0;
+      for (int b = 0; b < numBlocks; b++)
+      {
+         for (int i = 0; i < kBlock; i++)
+         {
+            const float s = 0.5f * (float)std::sin(ph);
+            inL[i] = inR[i] = s;
+            ph += phaseInc;
+         }
+         audio->ProcessBlock(ins, 1, outBuf);
+         out.insert(out.end(), outL.begin(), outL.end());
+      }
+      return out;
+   };
+
+   auto allFinite = [](const std::vector<float>& x) {
+      for (float v : x)
+         if (!std::isfinite(v))
+            return false;
+      return true;
+   };
+
+   auto rmsDiff = [](const std::vector<float>& a, const std::vector<float>& b, int start = 0) {
+      const size_t n = std::min(a.size(), b.size());
+      double sum = 0.0;
+      size_t cnt = 0;
+      for (size_t i = (size_t)start; i < n; i++)
+      {
+         const double d = (double)a[i] - (double)b[i];
+         sum += d * d;
+         cnt++;
+      }
+      return cnt > 0 ? std::sqrt(sum / (double)cnt) : 0.0;
+   };
+
+   // --- (1) AudioMod::Runtime parity + shaping + Envelope + MSEG + Random
+   {
+      AudioMod::PlanBox box;
+      AudioMod::Runtime rt;
+      rt.Prepare(kSr);
+      std::vector<float> storage(AudioMod::kMaxRoutes * kBlock, 0.0f);
+      float* ptrs[AudioMod::kMaxRoutes];
+      for (int r = 0; r < AudioMod::kMaxRoutes; r++)
+         ptrs[r] = storage.data() + (size_t)r * kBlock;
+
+      // LFO Hz parity
+      {
+         LFONode lfo;
+         lfo.shape = 1; // triangle
+         lfo.rateMode = LFONode::kRateHz;
+         lfo.rateHz = 4.0f;
+         lfo.phase = 0.1f;
+         lfo.low = 0.2f;
+         lfo.high = 0.9f;
+         lfo.phaseMode = LFONode::kPhaseTransport;
+         AudioMod::Spec sp;
+         checkTrue("LFONode::AudioModSpec succeeds even with voice=false", lfo.AudioModSpec(sp));
+         sp.id = 1;
+         AudioMod::Plan p;
+         p.numSources = 1;
+         p.sources[0] = sp;
+         p.numRoutes = 1;
+         p.routes[0].source = 0;
+         p.routes[0].param = 0;
+         p.routes[0].lo = 0.0f;
+         p.routes[0].hi = 1.0f;
+         p.routes[0].minValue = 0.0f;
+         p.routes[0].maxValue = 1.0f;
+         box.Publish(p);
+         rt.BeginBlock(box, 120.0, 0.0, 0.125, true);
+         auto view = rt.RenderBlock(kBlock, ptrs);
+         const float expected0 = ModShapes::Remap(ModShapes::Lfo(1, 0.125 * 4.0 + 0.1, 1, sp.salt), 0.2f, 0.9f);
+         check("AudioMod LFO t=0.125s matches ModShapes", view.BufferFor(0)[0], expected0, 1e-5);
+         const double tLast = 0.125 + (kBlock - 1) / kSr;
+         const float expectedLast = ModShapes::Remap(ModShapes::Lfo(1, tLast * 4.0 + 0.1, 1, sp.salt), 0.2f, 0.9f);
+         check("AudioMod LFO advances per sample", view.BufferFor(0)[kBlock - 1], expectedLast, 1e-5);
+      }
+
+      // Shaping: curve, lo/hi, step, clamp, smoothMs
+      {
+         MSEGNode m;
+         m.points = { { 0.0f, 0.5f, 0.0f }, { 1.0f, 0.5f, 0.0f } };
+         AudioMod::Spec sp;
+         checkTrue("MSEGNode::AudioModSpec succeeds", m.AudioModSpec(sp));
+         sp.id = 2;
+         AudioMod::Plan p;
+         p.numSources = 1;
+         p.sources[0] = sp;
+         p.numRoutes = 1;
+         AudioMod::Route& r = p.routes[0];
+         r.source = 0;
+         r.param = 1;
+         r.curve = 1.0f / 3.0f; // 0.5^2 = 0.25
+         r.lo = 100.0f;
+         r.hi = 1000.0f;
+         r.step = 50.0f;
+         r.minValue = 0.0f;
+         r.maxValue = 300.0f;
+         box.Publish(p);
+         rt.BeginBlock(box, 120.0, 0.0, 0.0, true);
+         auto view = rt.RenderBlock(8, ptrs);
+         check("AudioMod shaping curve+lo/hi+step+clamp", view.BufferFor(1)[0], 300.0, 1e-3);
+
+         // Empty plan turns Active() off
+         box.Publish(AudioMod::Plan());
+         rt.BeginBlock(box, 120.0, 0.0, 0.0, true);
+         checkTrue("Empty AudioMod plan disables runtime", !rt.Active());
+      }
+
+      // Random stays inside low..high
+      {
+         RandomNode rnd;
+         rnd.rateMode = LFONode::kRateHz;
+         rnd.rateHz = 200.0f;
+         rnd.low = 0.25f;
+         rnd.high = 0.75f;
+         rnd.smooth = 0.0f;
+         AudioMod::Spec sp;
+         checkTrue("RandomNode::AudioModSpec succeeds", rnd.AudioModSpec(sp));
+         sp.id = 3;
+         AudioMod::Plan p;
+         p.numSources = 1;
+         p.sources[0] = sp;
+         p.numRoutes = 1;
+         p.routes[0].param = 0;
+         p.routes[0].lo = 0.0f;
+         p.routes[0].hi = 1.0f;
+         p.routes[0].minValue = 0.0f;
+         p.routes[0].maxValue = 1.0f;
+         box.Publish(p);
+         rt.BeginBlock(box, 120.0, 0.0, 0.0, true);
+         auto view = rt.RenderBlock(kBlock, ptrs);
+         bool inRange = true;
+         float minV = 1.0f, maxV = 0.0f;
+         for (int i = 0; i < kBlock; i++)
+         {
+            const float v = view.BufferFor(0)[i];
+            inRange &= (v >= 0.25f && v <= 0.75f);
+            minV = std::min(minV, v);
+            maxV = std::max(maxV, v);
+         }
+         checkTrue("Random stays in [0.25, 0.75] and steps inside block", inRange && (maxV - minV > 0.05f));
+      }
+
+      // Envelope: 2 ms attack opens per sample inside one 512-frame block (~10.6 ms)
+      {
+         EnvelopeNode env;
+         env.attackMs = 2.0f;
+         env.decayMs = 4.0f;
+         env.sustainLevel = 0.2f;
+         env.releaseMs = 10.0f;
+         env.attackCurve = 0.0f;
+         env.decayCurve = 0.0f;
+         env.constantIn = 1.0f; // gate open
+         env.output = EnvelopeNode::kOutAdsr;
+         AudioMod::Spec sp;
+         checkTrue("EnvelopeNode::AudioModSpec succeeds", env.AudioModSpec(sp));
+         sp.id = 4;
+         AudioMod::Plan p;
+         p.numSources = 1;
+         p.sources[0] = sp;
+         p.numRoutes = 1;
+         p.routes[0].param = 0;
+         p.routes[0].lo = 0.0f;
+         p.routes[0].hi = 1.0f;
+         p.routes[0].minValue = 0.0f;
+         p.routes[0].maxValue = 1.0f;
+         box.Publish(p);
+         rt.BeginBlock(box, 120.0, 0.0, 0.0, true);
+         auto view = rt.RenderBlock(kBlock, ptrs);
+         const float* envBuf = view.BufferFor(0);
+         // At 48kHz, 2 ms = 96 samples (peak), 6 ms = 288 samples (end of decay -> 0.2)
+         check("Envelope hits ~1.0 at 2 ms (sample 96)", envBuf[96], 1.0, 0.03);
+         check("Envelope decays to ~0.2 at 6 ms (sample 288)", envBuf[288], 0.2, 0.03);
+      }
+   }
+
+   // --- (2) AudioFilter: 80 Hz LFO produces real audio-rate sidebands without re-cooking
+   {
+      Transport trLocal;
+      trLocal.SetTempo(120.0f);
+      trLocal.SetPlaying(true);
+      ScopedTransport scoped(trLocal);
+
+      auto makeFilter = [&](int type, float freq, float q) {
+         auto fx = std::make_unique<AudioEffectNode>(*filterDef);
+         *fx->ParamPtr("type") = (float)type;
+         *fx->ParamPtr("freq") = freq;
+         *fx->ParamPtr("q") = q;
+         *fx->ParamPtr("envAmount") = 0.0f;
+         fx->mix = 1.0f;
+         return fx;
+      };
+      auto makeFreqLfoPlan = [&](const AudioEffectNode& fx, float rateHz, float loHz, float hiHz) {
+         AudioMod::Plan p;
+         AudioMod::Spec sp;
+         sp.kind = AudioMod::kLfo;
+         sp.id = 100;
+         sp.hz = true;
+         sp.transportSync = false; // free-running audio-thread phase accumulator
+         sp.rateHz = rateHz;
+         sp.shape = 0; // Sine
+         sp.low = 0.0f;
+         sp.high = 1.0f;
+         p.numSources = 1;
+         p.sources[0] = sp;
+         AudioMod::Route rt;
+         rt.source = 0;
+         rt.param = fx.ParamIndex("freq");
+         rt.lo = loHz;
+         rt.hi = hiHz;
+         rt.minValue = 20.0f;
+         rt.maxValue = 20000.0f;
+         p.numRoutes = 1;
+         p.routes[0] = rt;
+         return p;
+      };
+
+      // SVF LP24: unmodulated baseline vs 80 Hz audio-rate cutoff FM
+      auto fxBase = makeFilter(AudioFilterDsp::kLP24, 1000.0f, 1.2f);
+      auto fxMod = makeFilter(AudioFilterDsp::kLP24, 1000.0f, 1.2f);
+      auto plan80 = makeFreqLfoPlan(*fxMod, 80.0f, 200.0f, 8000.0f);
+      const auto baseOut = renderEffect(*fxBase, 1000.0, 12, nullptr);
+      const auto modOut = renderEffect(*fxMod, 1000.0, 12, &plan80);
+      const int start = 2 * kBlock;
+      const int count = 8 * kBlock;
+      const double sbBase = dftMag(baseOut, start, count, 920.0) + dftMag(baseOut, start, count, 1080.0);
+      const double sbMod = dftMag(modOut, start, count, 920.0) + dftMag(modOut, start, count, 1080.0);
+      printf("    SVF 80 Hz FM sidebands: base=%.6f mod=%.6f (ratio=%.1fx)\n",
+             sbBase, sbMod, sbMod / std::max(1e-9, sbBase));
+      checkTrue("AudioFilter SVF stays finite under 80 Hz FM", allFinite(modOut));
+      checkTrue("AudioFilter SVF 80 Hz FM creates real sidebands (no re-cook)",
+                sbMod > 0.01 && sbMod > sbBase * 50.0);
+
+      // Unmodulated parity: identical two runs with empty plan
+      auto fxBase2 = makeFilter(AudioFilterDsp::kLP24, 1000.0f, 1.2f);
+      const auto baseOut2 = renderEffect(*fxBase2, 1000.0, 12, nullptr);
+      check("Unmodulated AudioFilter matches baseline identically", rmsDiff(baseOut, baseOut2), 0.0, 1e-7);
+
+      // Biquad BP under 80 Hz FM
+      auto fxBq = makeFilter(AudioFilterDsp::kBP, 1000.0f, 2.0f);
+      auto planBq = makeFreqLfoPlan(*fxBq, 80.0f, 300.0f, 5000.0f);
+      const auto bqOut = renderEffect(*fxBq, 1000.0, 12, &planBq);
+      const double sbBq = dftMag(bqOut, start, count, 920.0) + dftMag(bqOut, start, count, 1080.0);
+      checkTrue("AudioFilter Biquad BP stays finite under 80 Hz FM", allFinite(bqOut));
+      checkTrue("AudioFilter Biquad BP 80 Hz FM creates real sidebands", sbBq > 0.005);
+
+      // Analog Ladder under 80 Hz FM
+      auto fxLad = makeFilter(AudioFilterDsp::kLadder, 1000.0f, 2.5f);
+      auto planLad = makeFreqLfoPlan(*fxLad, 80.0f, 200.0f, 6000.0f);
+      const auto ladOut = renderEffect(*fxLad, 1000.0, 12, &planLad);
+      const double sbLad = dftMag(ladOut, start, count, 920.0) + dftMag(ladOut, start, count, 1080.0);
+      checkTrue("AudioFilter Ladder stays finite under 80 Hz FM", allFinite(ladOut));
+      checkTrue("AudioFilter Ladder 80 Hz FM creates real sidebands", sbLad > 0.005);
+
+      // Comb+ under 80 Hz FM
+      auto fxComb = makeFilter(AudioFilterDsp::kCombPos, 1000.0f, 2.0f);
+      auto planComb = makeFreqLfoPlan(*fxComb, 80.0f, 300.0f, 4000.0f);
+      const auto combOut = renderEffect(*fxComb, 1000.0, 12, &planComb);
+      checkTrue("AudioFilter Comb+ stays finite under 80 Hz FM", allFinite(combOut));
+      checkTrue("AudioFilter Comb+ produces audible output under 80 Hz FM",
+                dftMag(combOut, start, count, 920.0) + dftMag(combOut, start, count, 1080.0) > 0.005);
+
+      // Extreme cutoff clamp safety [20 Hz, 0.48 * sr]
+      auto fxClamp = makeFilter(AudioFilterDsp::kLP24, 1000.0f, 1.0f);
+      auto planClamp = makeFreqLfoPlan(*fxClamp, 500.0f, 0.0f, 100000.0f);
+      planClamp.routes[0].minValue = 0.0f;
+      planClamp.routes[0].maxValue = 100000.0f;
+      const auto clampOut = renderEffect(*fxClamp, 1000.0, 6, &planClamp);
+      checkTrue("AudioFilter clamps extreme audio-rate cutoff safely", allFinite(clampOut));
+
+      // Fast 2 ms envelope opening filter from 100 Hz -> 12 kHz inside first 10 ms
+      auto fxEnv = makeFilter(AudioFilterDsp::kLP24, 100.0f, 0.707f);
+      AudioMod::Plan envPlan;
+      envPlan.numSources = 1;
+      envPlan.sources[0].kind = AudioMod::kEnvelope;
+      envPlan.sources[0].id = 101;
+      envPlan.sources[0].gate = true;
+      envPlan.sources[0].env.attackMs = 2.0f;
+      envPlan.sources[0].env.decayMs = 4.0f;
+      envPlan.sources[0].env.sustain = 0.0f;
+      envPlan.sources[0].env.releaseMs = 10.0f;
+      envPlan.sources[0].env.attackCurve = 0.0f;
+      envPlan.sources[0].env.decayCurve = 0.0f;
+      envPlan.numRoutes = 1;
+      envPlan.routes[0].param = fxEnv->ParamIndex("freq");
+      envPlan.routes[0].lo = 100.0f;
+      envPlan.routes[0].hi = 12000.0f;
+      envPlan.routes[0].minValue = 20.0f;
+      envPlan.routes[0].maxValue = 20000.0f;
+      const auto envOut = renderEffect(*fxEnv, 2000.0, 4, &envPlan);
+      float earlyPeak = 0.0f, latePeak = 0.0f;
+      for (int i = 60; i < 200; i++) earlyPeak = std::max(earlyPeak, std::fabs(envOut[(size_t)i]));
+      for (int i = 1000; i < 1500; i++) latePeak = std::max(latePeak, std::fabs(envOut[(size_t)i]));
+      checkTrue("2 ms Envelope opens and closes AudioFilter inside one UI frame (<16 ms)",
+                allFinite(envOut) && earlyPeak > 0.25f && latePeak < 0.05f);
+
+      // Universal `mix` modulated at 80 Hz on AudioFilter (no re-cook)
+      auto fxMix = makeFilter(AudioFilterDsp::kLP24, 150.0f, 0.707f);
+      AudioMod::Plan mixPlan;
+      mixPlan.numSources = 1;
+      mixPlan.sources[0].kind = AudioMod::kLfo;
+      mixPlan.sources[0].id = 102;
+      mixPlan.sources[0].hz = true;
+      mixPlan.sources[0].transportSync = false;
+      mixPlan.sources[0].rateHz = 80.0f;
+      mixPlan.numRoutes = 1;
+      mixPlan.routes[0].param = AudioMod::kMixParam;
+      mixPlan.routes[0].lo = 0.0f;
+      mixPlan.routes[0].hi = 1.0f;
+      mixPlan.routes[0].minValue = 0.0f;
+      mixPlan.routes[0].maxValue = 1.0f;
+      const auto mixOut = renderEffect(*fxMix, 1000.0, 12, &mixPlan);
+      const double sbMix = dftMag(mixOut, start, count, 920.0) + dftMag(mixOut, start, count, 1080.0);
+      checkTrue("Universal mix 80 Hz modulation produces real sidebands", allFinite(mixOut) && sbMix > 0.05);
+   }
+
+   // --- (3) Drive, Tremolo, Delay consume audio-rate modulation (no re-cook)
+   {
+      Transport trLocal;
+      trLocal.SetTempo(120.0f);
+      trLocal.SetPlaying(true);
+      ScopedTransport scoped(trLocal);
+      const int start = 2 * kBlock;
+      const int count = 8 * kBlock;
+
+      // Drive
+      auto drvBase = std::make_unique<AudioEffectNode>(*driveDef);
+      auto drvMod = std::make_unique<AudioEffectNode>(*driveDef);
+      AudioMod::Plan drvPlan;
+      drvPlan.numSources = 1;
+      drvPlan.sources[0].kind = AudioMod::kLfo;
+      drvPlan.sources[0].id = 200;
+      drvPlan.sources[0].hz = true;
+      drvPlan.sources[0].transportSync = false;
+      drvPlan.sources[0].rateHz = 80.0f;
+      drvPlan.numRoutes = 1;
+      drvPlan.routes[0].param = drvMod->ParamIndex("drive");
+      drvPlan.routes[0].lo = 0.0f;
+      drvPlan.routes[0].hi = 36.0f;
+      drvPlan.routes[0].minValue = 0.0f;
+      drvPlan.routes[0].maxValue = 40.0f;
+      const auto dBase = renderEffect(*drvBase, 1000.0, 12, nullptr);
+      const auto dMod = renderEffect(*drvMod, 1000.0, 12, &drvPlan);
+      const double sbDrv = dftMag(dMod, start, count, 920.0) + dftMag(dMod, start, count, 1080.0);
+      checkTrue("Drive 80 Hz drive modulation produces real sidebands", allFinite(dMod) && sbDrv > 0.01);
+      checkTrue("Drive modulated differs from unmodulated", rmsDiff(dBase, dMod, start) > 0.05);
+
+      // Tremolo
+      auto trmBase = std::make_unique<AudioEffectNode>(*tremoloDef);
+      *trmBase->ParamPtr("rate") = 0.05f;
+      *trmBase->ParamPtr("depth") = 0.5f;
+      auto trmMod = std::make_unique<AudioEffectNode>(*tremoloDef);
+      *trmMod->ParamPtr("rate") = 0.05f;
+      *trmMod->ParamPtr("depth") = 0.5f;
+      AudioMod::Plan trmPlan;
+      trmPlan.numSources = 1;
+      trmPlan.sources[0].kind = AudioMod::kLfo;
+      trmPlan.sources[0].id = 201;
+      trmPlan.sources[0].hz = true;
+      trmPlan.sources[0].transportSync = false;
+      trmPlan.sources[0].rateHz = 80.0f;
+      trmPlan.numRoutes = 1;
+      trmPlan.routes[0].param = trmMod->ParamIndex("depth");
+      trmPlan.routes[0].lo = 0.0f;
+      trmPlan.routes[0].hi = 1.0f;
+      trmPlan.routes[0].minValue = 0.0f;
+      trmPlan.routes[0].maxValue = 1.0f;
+      const auto tBase = renderEffect(*trmBase, 1000.0, 12, nullptr);
+      const auto tMod = renderEffect(*trmMod, 1000.0, 12, &trmPlan);
+      const double sbTrm = dftMag(tMod, start, count, 920.0) + dftMag(tMod, start, count, 1080.0);
+      checkTrue("Tremolo 80 Hz depth modulation produces real sidebands", allFinite(tMod) && sbTrm > 0.005);
+      checkTrue("Tremolo modulated differs from unmodulated", rmsDiff(tBase, tMod, start) > 0.02);
+
+      // Delay
+      auto dlyBase = std::make_unique<AudioEffectNode>(*delayDef);
+      *dlyBase->ParamPtr("sync") = 0.0f;
+      *dlyBase->ParamPtr("timeMs") = 10.0f;
+      dlyBase->mix = 1.0f;
+      auto dlyMod = std::make_unique<AudioEffectNode>(*delayDef);
+      *dlyMod->ParamPtr("sync") = 0.0f;
+      *dlyMod->ParamPtr("timeMs") = 10.0f;
+      dlyMod->mix = 1.0f;
+      AudioMod::Plan dlyPlan;
+      dlyPlan.numSources = 1;
+      dlyPlan.sources[0].kind = AudioMod::kLfo;
+      dlyPlan.sources[0].id = 202;
+      dlyPlan.sources[0].hz = true;
+      dlyPlan.sources[0].transportSync = false;
+      dlyPlan.sources[0].rateHz = 80.0f;
+      dlyPlan.numRoutes = 1;
+      dlyPlan.routes[0].param = dlyMod->ParamIndex("timeMs");
+      dlyPlan.routes[0].lo = 4.0f;
+      dlyPlan.routes[0].hi = 16.0f;
+      dlyPlan.routes[0].minValue = 1.0f;
+      dlyPlan.routes[0].maxValue = 2000.0f;
+      const auto yBase = renderEffect(*dlyBase, 1000.0, 12, nullptr);
+      const auto yMod = renderEffect(*dlyMod, 1000.0, 12, &dlyPlan);
+      const double sbDly = dftMag(yMod, start, count, 920.0) + dftMag(yMod, start, count, 1080.0);
+      checkTrue("Delay 80 Hz timeMs modulation stays finite and produces sidebands", allFinite(yMod) && sbDly > 0.01);
+      checkTrue("Delay modulated differs from unmodulated", rmsDiff(yBase, yMod, start) > 0.05);
+   }
+
+   // --- (4) OfflineGraph: Motion targeting AudioEffectNode runs per-sample
+   {
+      Patch::Data data;
+      data.transport.bpm = 120.0f;
+      Patch::NodeRecord osc;
+      osc.index = 1;
+      osc.typeName = "Oscillator";
+      osc.params.push_back({ "frequency", "1000" });
+      osc.params.push_back({ "waveform", "0" });
+      osc.params.push_back({ "volume", "0.5" });
+      Patch::NodeRecord flt;
+      flt.index = 2;
+      flt.typeName = "Audio Filter";
+      flt.params.push_back({ "type", "1" }); // LP24
+      flt.params.push_back({ "freq", "1000" });
+      flt.params.push_back({ "q", "1.2" });
+      flt.params.push_back({ "mix", "1" });
+      data.nodes.push_back(osc);
+      data.nodes.push_back(flt);
+      data.audio.push_back({ 2, 0, 1, 0 }); // dstIndex, dstSlot, srcIndex, srcOutput
+
+      app::OfflineGraph g;
+      const bool built = g.Build(data, 2);
+      checkTrue("OfflineGraph builds Oscillator -> Audio Filter", built, g.Error().c_str());
+      if (built)
+      {
+         app::OfflineGraph::Motion m;
+         m.node = 2;
+         m.key = "freq";
+         m.lo = 200.0f;
+         m.hi = 8000.0f;
+         m.periodBeats = 0.025; // 80 Hz at 120 BPM (2 beats/sec / 0.025)
+         g.AddMotion(m);
+         const bool prep = g.Prepare(kSr);
+         checkTrue("OfflineGraph prepares Audio Filter", prep, g.Error().c_str());
+         if (prep)
+         {
+            std::vector<float> l, r;
+            const int frames = 12 * kBlock;
+            g.Render(frames, l, r);
+            const double sbOff = dftMag(l, 2 * kBlock, 8 * kBlock, 920.0) + dftMag(l, 2 * kBlock, 8 * kBlock, 1080.0);
+
+            app::OfflineGraph gBase;
+            gBase.Build(data, 2);
+            gBase.Prepare(kSr);
+            std::vector<float> lb, rb;
+            gBase.Render(frames, lb, rb);
+            const double sbOffBase = dftMag(lb, 2 * kBlock, 8 * kBlock, 920.0) + dftMag(lb, 2 * kBlock, 8 * kBlock, 1080.0);
+            const double carrierOff = dftMag(l, 2 * kBlock, 8 * kBlock, 1000.0);
+            const double carrierBase = dftMag(lb, 2 * kBlock, 8 * kBlock, 1000.0);
+            float pkL = 0.0f, pkB = 0.0f;
+            for (int i = 2 * kBlock; i < 10 * kBlock; i++) { pkL = std::max(pkL, std::fabs(l[i])); pkB = std::max(pkB, std::fabs(lb[i])); }
+            const bool offFinite = allFinite(l);
+            printf("    OfflineGraph 80 Hz FM: finite=%d pkB=%.4f pkL=%.4f carrierBase=%.6f carrierOff=%.6f base_sb=%.6f mod_sb=%.6f (ratio=%.1fx, sb/carrier=%.1f%%)\n",
+                   offFinite ? 1 : 0, pkB, pkL, carrierBase, carrierOff, sbOffBase, sbOff,
+                   sbOff / std::max(1e-9, sbOffBase),
+                   100.0 * sbOff / std::max(1e-9, carrierOff));
+            checkTrue("OfflineGraph runs Audio Filter motion per-sample (no 4-block step)",
+                      offFinite && pkB > 0.01f && sbOff > 0.001 && sbOff > sbOffBase * 4.0);
+         }
+      }
+   }
+
+   printf("AUDIOMODTEST %s\n", all ? "OK" : "FAIL");
    return all;
 }
 

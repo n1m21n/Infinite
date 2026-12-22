@@ -704,6 +704,8 @@ namespace app
          DrawLooperBody(gn, n);
       else if (auto* n = dynamic_cast<GainNode*>(gn.node.get()))
          DrawGainBody(gn, n);
+      else if (auto* n = dynamic_cast<AudioFeedbackNode*>(gn.node.get()))
+         DrawAudioFeedbackBody(gn, n);
       else if (auto* n = dynamic_cast<AudioMeterNode*>(gn.node.get()))
          DrawAudioMeterBody(gn, n);
       else if (auto* n = dynamic_cast<MixerNode*>(gn.node.get()))

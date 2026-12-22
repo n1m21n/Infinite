@@ -33,6 +33,8 @@ namespace Field
             case SampleOp::Fract:
             case SampleOp::Exp:
             case SampleOp::Log:
+            case SampleOp::DcBlock:
+            case SampleOp::AdaaTanh:
                r[0] = i.a;
                return 1;
             case SampleOp::StoreState:
@@ -68,11 +70,18 @@ namespace Field
             case SampleOp::LogOr:
             case SampleOp::Min:
             case SampleOp::Max:
+            case SampleOp::BlepSaw:
+            case SampleOp::OnePole:
                r[0] = i.a;
                r[1] = i.b;
                return 2;
             case SampleOp::Select:
             case SampleOp::Clamp:
+            case SampleOp::BlepPulse:
+            case SampleOp::SvfLp:
+            case SampleOp::SvfHp:
+            case SampleOp::SvfBp:
+            case SampleOp::Allpass:
                r[0] = i.a;
                r[1] = i.b;
                r[2] = i.c;
@@ -129,6 +138,8 @@ namespace Field
             case SampleOp::Max:
             case SampleOp::Clamp:
             case SampleOp::PhaseShape:
+            case SampleOp::BlepSaw:
+            case SampleOp::BlepPulse:
                return true;
             default:
                return false;
@@ -211,6 +222,9 @@ namespace Field
             case SampleOp::LogOr:
             case SampleOp::LogNot:
             case SampleOp::PhaseShape:
+            case SampleOp::BlepSaw:
+            case SampleOp::BlepPulse:
+            case SampleOp::AdaaTanh:
                return true;
             case SampleOp::Mul:
                return !f.ConstWriter(f.writer[(size_t)i][0]) && !f.ConstWriter(f.writer[(size_t)i][1]);

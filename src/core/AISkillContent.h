@@ -736,9 +736,13 @@ the result back as JSON. Never guess a node's name, keys, slots or ranges: ask t
    is every node you expect reachable from an Output or Audio Out, is any parameter still at a
    default you meant to change? A patch can validate and still be the wrong patch.
 6. **Look and listen** - `Infinite --frame patch.inf 0,1,2 dir/ --contact-sheet sheet.png` for
-   pictures, `Infinite --audio-summary patch.inf out.json` for sound. Read `frame_stats` and
-   `audio_summary` from the status line before you open any file.
-7. **Fix** - change the patch, go back to step 4. Change one thing at a time.
+   pictures, `Infinite --audio-summary patch.inf out.json [--diagnostic-png diag.png]` for sound.
+   Read `frame_stats` and `audio_summary` (including `mix_bands_db`, `low_end_correlation`,
+   `crest_factor_db`, and `diagnostics`) from the status line before you open any file.
+7. **Fix (or customize DSP with Field)** - change the patch, go back to step 4. Change one thing at a time.
+   If built-in synth or audio effect DSP algorithms cannot achieve the exact tone, frequency balance,
+   or effect you need, you can alter the DSP algorithm or sculpt sound frequencies directly in the
+   **Field** programming language (`Field Sample`, `Field Synth`, `Field Spectral`, `Field Notes`).
 8. **Render** - `Infinite --render patch.inf out.mp4 [--start S] [--duration S] [--fps N]`.
 
 A full showcase or template-library patch (two bands, arrangement, Session scenes, media folder) follows the same loop plus extra checks: see `showcase.md` next to this file (repo only).

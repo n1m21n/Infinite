@@ -1729,7 +1729,7 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
          sAudioLatency = -1;
 
          std::error_code ec;
-         for (const std::string* path : { &job.out, &job.wavPath })
+         for (const std::string* path : { &job.out, &job.wavPath, &job.diagnosticPng })
             if (!path->empty() && !std::filesystem::path(*path).parent_path().empty())
                std::filesystem::create_directories(std::filesystem::path(*path).parent_path(), ec);
          if (!job.wavPath.empty() &&
@@ -1838,7 +1838,7 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
          if (!sTaps.empty())
             AudioEngine::Instance().SetOfflineTaps(&sTaps);
 
-         sAnalyzer = std::make_unique<AudioSummary::Analyzer>(gHeadlessAudioRate);
+         sAnalyzer = std::make_unique<AudioSummary::Analyzer>(gHeadlessAudioRate, !job.diagnosticPng.empty());
          // A loaded patch always opens in Canvas mode (the mode is not saved), so arrangement
          // clips only sound when asked for; PrimeOfflineStart's rebuild picks the mode up.
          if (job.timeline)
@@ -2669,6 +2669,14 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
          sSummaryWav.Close();
          sStatus.files.push_back(job.wavPath);
       }
+      if (!job.diagnosticPng.empty())
+      {
+         std::string diagErr;
+         if (!sAnalyzer->WriteDiagnosticPng(job.diagnosticPng, res, diagErr))
+            return fail("E_RENDER", diagErr);
+         sStatus.files.push_back(job.diagnosticPng);
+         sStatus.extraJson.push_back("\"diagnostic_png\":\"" + Headless::JsonEscape(job.diagnosticPng) + "\"");
+      }
       if (!job.batch.empty())
       {
          if (!sBatchRead)
@@ -2685,6 +2693,7 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
             gHeadlessJob.patch = b.patch;
             gHeadlessJob.out = b.out;
             gHeadlessJob.wavPath = b.wav;
+            gHeadlessJob.diagnosticPng.clear();
             Patch::Data data;
             std::string err;
             if (!Patch::Read(b.patch, data, err))

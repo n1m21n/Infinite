@@ -972,6 +972,11 @@ namespace app
    {
       if (src == dst)
          return true;
+      // An Audio Feedback node breaks the cycle with a 1-block delay, so
+      // patching into its input is always legal and the walk does not cross it
+      // (mirroring WouldCreateGeometryCycle for Feedback 3D).
+      if (AudioNode* dstAudio = AudioNodeOfAny(dst); dstAudio != nullptr && dstAudio->IsFeedbackNode())
+         return false;
       std::vector<INode*> stack{ dst };
       std::set<INode*> visited;
       while (!stack.empty())
@@ -982,6 +987,8 @@ namespace app
             continue;
          for (GraphNode& gn : gNodes)
          {
+            if (AudioNode* gnAudio = AudioNodeOfAny(gn.node.get()); gnAudio != nullptr && gnAudio->IsFeedbackNode())
+               continue;
             for (int slot = 0; slot < kMaxAudioSlots; slot++)
             {
                AudioCable* cable = gn.node->AudioInputSlot(slot);

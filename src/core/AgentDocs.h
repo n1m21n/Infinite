@@ -2807,6 +2807,24 @@ if (tick(1/8) > 0.5) {
 
 Presets added since v1 include Gray-Scott reaction-diffusion and a flow and advection pair (Pixel), Verlet Rope and Buckling Ribbon (Element), and the pixel illusion, nature and Field Effect and Synth libraries.
 
+### 13.8 Alias-free DSP intrinsics (sample and synth domains)
+
+Compiled C++ musical DSP intrinsics available in Field Effect (`FieldSample`) and Field Synth (`FieldSynth`). Each stateful intrinsic allocates fixed per-channel (stereo) or per-voice state automatically at compile time (zero allocation on the audio thread; reset cleanly on note-on and hot reload):
+
+| Intrinsic | Description |
+|---|---|
+| `blep_saw(phase, dt)` | PolyBLEP anti-aliased sawtooth in `[-1, 1]` (`phase` wrapped to `[0, 1)`, `dt = freq / sr`) |
+| `blep_pulse(phase, dt, pw)` | PolyBLEP anti-aliased pulse/square in `[-1, 1]` (`pw` clamped to `[0.02, 0.98]`) |
+| `svf_lp(x, cutoff, q)` | Zero-delay-feedback TPT state-variable low-pass filter (`cutoff` in `[20, 0.48*sr]`, `q` in `[0.1, 20]`; stable under audio-rate modulation) |
+| `svf_hp(x, cutoff, q)` | Zero-delay-feedback TPT state-variable high-pass filter |
+| `svf_bp(x, cutoff, q)` | Zero-delay-feedback TPT state-variable band-pass filter |
+| `onepole(x, cutoff)` | 1-pole low-pass filter (`cutoff` clamped to `[1, 0.48*sr]`) |
+| `dcblock(x)` | Sample-rate-scaled 1-pole DC blocker (`8 Hz` corner, matching `DspMath::DcBlocker`) |
+| `adaa_tanh(x)` | 1st-order Anti-Derivative Anti-Aliased `tanh` waveshaper (DAFx-16, ill-conditioning fallback when `|dx| < 1e-4`) |
+| `allpass(x, delaySamples, g)` | Schroeder allpass filter with linear-interpolated fractional delay (`g` clamped to `[-0.95, 0.95]`); literal delays allocate exact capacity, dynamic expressions allocate 4096 samples |
+
+Sample-domain capacity limits: up to `2048` instructions, `128` scalar `state` cells, and `32` stateful DSP intrinsic slots per voice/channel. These intrinsics are unavailable in spectral kernels.
+
 ## 14. Patching Field
 
 The Field Patcher shows a Field program as boxes and wires. The code stays the program: every box you add, wire you
@@ -3026,6 +3044,7 @@ A patch can validate and still be the wrong patch, which is why step 4 exists.
 | `--frames-dir patch.inf out_dir --duration S` | A numbered PNG sequence. Options: `--start S`, `--fps N`, `--alpha`, `--depth 8 or 16` |
 | `--render patch.inf out.mp4 or out.mov` | A video with audio |
 | `--audio-summary patch.inf out.json` | The sound as numbers: loudness, peaks, clipping, silence, spectrum, tempo guess |
+| `--audio-daemon` | Persistent headless NDJSON audio daemon on stdin/stdout (`ping`, `render_summary`, `optimize`, `quit`) with zero cold-start overhead and closed-loop MR-STFT / mix-target optimization |
 | `--canonicalize in.inf out.inf [--keep-ids]` | Rewrite a patch in the numeric form the app saves |
 | `--version` | Print the version |
 
@@ -3345,7 +3364,7 @@ by rule 8 before rules 9-12 are reached.
 
 | Rule | Where | Why |
 |---|---|---|
-| no audio cycles | `WouldCreateAudioCycle` | the audio graph has no delay stage, so a cycle makes the topological sort loop forever |
+| no audio cycles | `WouldCreateAudioCycle` | audio cycles must pass through an `Audio Feedback` node (1-block delay back-edge with damping, DC blocker, and soft limiter) |
 | no note cycles | `WouldCreateNoteCycle` | same walk, same reason |
 | a node cannot connect to itself | `ConnectNodes`, and the `differentNodes` check in the drag handler | — |
 
