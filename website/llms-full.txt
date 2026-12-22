@@ -892,6 +892,12 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Circling Koi Pond](https://infinitedevices.org/library/circling-koi-pond.html): Gentle pond ripples spreading around two bright orange koi circling a white blossom in calm teal water, inspired by Creative Studio loop references and the flower-teal palette. (file: https://infinitedevices.org/assets/library/pixel/circling-koi-pond.field)
 - [Turning Sun Rings](https://infinitedevices.org/library/turning-sun-rings.html): Warm turning golden rings orbiting a bright cream sun over magenta and burnt orange waves, inspired by Creative Studio loop references and the psych-heat palette. (file: https://infinitedevices.org/assets/library/pixel/turning-sun-rings.field)
 - [Night Rain Ripples](https://infinitedevices.org/library/night-rain-ripples.html): Bright lime, pink, and sky-blue rain circles blooming across quiet dark water to the beat, inspired by Creative Studio loop references and the neon-hit palette. (file: https://infinitedevices.org/assets/library/pixel/night-rain-ripples.field)
+- [Ember Lantern Glow](https://infinitedevices.org/library/ember-lantern-glow.html): A warm layered candle flame swaying gently with rising golden sparks, coloured with the Creative Studio psych-heat palette. (file: https://infinitedevices.org/assets/library/pixel/ember-lantern-glow.field)
+- [Dusk Window Arch](https://infinitedevices.org/library/dusk-window-arch.html): An arched twilight window framing layered violet dusk bands, a pale moon, and softly drifting cloud ribbons using the Creative Studio teri-dusk palette. (file: https://infinitedevices.org/assets/library/pixel/dusk-window-arch.field)
+- [Paper Cloud Drift](https://infinitedevices.org/library/paper-cloud-drift.html): Soft layered print clouds drifting past a warm clay sun over textured paper ink using the Creative Studio room-riso palette. (file: https://infinitedevices.org/assets/library/pixel/paper-cloud-drift.field)
+- [Rose Indigo Compass](https://infinitedevices.org/library/rose-indigo-compass.html): Crisp radial dial ticks and a swaying rose-and-gold needle over deep indigo rings, coloured with the Creative Studio yahi-rose-indigo palette. (file: https://infinitedevices.org/assets/library/pixel/rose-indigo-compass.field)
+- [Neon Pulse Rings](https://infinitedevices.org/library/neon-pulse-rings.html): Concentric tempo rings pulsing outward behind a swaying metronome arm in lime, pink, and sky ink from the Creative Studio neon-hit palette. (file: https://infinitedevices.org/assets/library/pixel/neon-pulse-rings.field)
+- [Teal Wave Stripes](https://infinitedevices.org/library/teal-wave-stripes.html): Curved sea-teal ribbons with bright orange floating bubbles bobbing to the beat, built from the Creative Studio flower-teal palette. (file: https://infinitedevices.org/assets/library/pixel/teal-wave-stripes.field)
 
 ## Library: Sketch
 
@@ -2093,7 +2099,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 
 ## Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 233 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 239 live audio-reactive WebGL visuals, each with a copy-paste iframe
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Pearl Glow Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
 - [Hyperspace Tunnel](https://infinitedevices.org/embeds/hyperspace-tunnel.html): Radial stars and light streaks. The warp speeds up on the beat.
@@ -2327,3 +2333,9 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Circling Koi Pond](https://infinitedevices.org/embeds/circling-koi-pond.html): Gentle pond ripples spreading around two bright orange koi circling a white blossom in calm teal water, inspired by Creative Studio loop references and the flower-teal palette.
 - [Turning Sun Rings](https://infinitedevices.org/embeds/turning-sun-rings.html): Warm turning golden rings orbiting a bright cream sun over magenta and burnt orange waves, inspired by Creative Studio loop references and the psych-heat palette.
 - [Night Rain Ripples](https://infinitedevices.org/embeds/night-rain-ripples.html): Bright lime, pink, and sky-blue rain circles blooming across quiet dark water to the beat, inspired by Creative Studio loop references and the neon-hit palette.
+- [Ember Lantern Glow](https://infinitedevices.org/embeds/ember-lantern-glow.html): A warm layered candle flame swaying gently with rising golden sparks, coloured with the Creative Studio psych-heat palette.
+- [Dusk Window Arch](https://infinitedevices.org/embeds/dusk-window-arch.html): An arched twilight window framing layered violet dusk bands, a pale moon, and softly drifting cloud ribbons using the Creative Studio teri-dusk palette.
+- [Paper Cloud Drift](https://infinitedevices.org/embeds/paper-cloud-drift.html): Soft layered print clouds drifting past a warm clay sun over textured paper ink using the Creative Studio room-riso palette.
+- [Rose Indigo Compass](https://infinitedevices.org/embeds/rose-indigo-compass.html): Crisp radial dial ticks and a swaying rose-and-gold needle over deep indigo rings, coloured with the Creative Studio yahi-rose-indigo palette.
+- [Neon Pulse Rings](https://infinitedevices.org/embeds/neon-pulse-rings.html): Concentric tempo rings pulsing outward behind a swaying metronome arm in lime, pink, and sky ink from the Creative Studio neon-hit palette.
+- [Teal Wave Stripes](https://infinitedevices.org/embeds/teal-wave-stripes.html): Curved sea-teal ribbons with bright orange floating bubbles bobbing to the beat, built from the Creative Studio flower-teal palette.

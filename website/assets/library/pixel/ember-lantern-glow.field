@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Ember Lantern Glow",
+    "author": "Infinite",
+    "description": "A warm layered candle flame swaying gently with rising golden sparks, coloured with the Creative Studio psych-heat palette.",
+    "domain": "pixel",
+    "palette": "psych-heat",
+    "reference_loop": "snap-2026-12-19-alpha-ember-flame-n"
+  },
+  "device": {
+    "code": "# Ember Lantern Glow (Field Pixel)\n# Palette: Creative Studio \"psych-heat\"\n# Reference mood: warm swaying flame with drifting golden sparks\nparam float sway = 0.04 [0.0, 0.12];\nparam float glow = 1.0 [0.4, 1.8];\nparam float speed = 1.9 [0.5, 4.0];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nbg = vec3(0.149, 0.094, 0.067);\npink = vec3(0.965, 0.114, 0.467);\norange = vec3(0.949, 0.404, 0.137);\ngold = vec3(0.890, 0.839, 0.463);\ncream = vec3(0.965, 0.918, 0.824);\n\nr = length(p);\ncol = mix(bg, pink, clamp(exp(-r * 3.4) * 0.28 * glow, 0.0, 1.0));\nqx = p.x - sway * sin(t * speed) * smoothstep(-0.22, 0.25, p.y);\nqy = p.y + 0.05;\ntaper = clamp(1.0 - (qy + 0.18) * 2.1, 0.18, 1.45);\ndOuter = length(vec2(qx / (0.18 * taper), qy / 0.28));\ndMid = length(vec2(qx / (0.12 * taper), (qy + 0.04) / 0.20));\ndCore = length(vec2(qx / (0.065 * taper), (qy + 0.09) / 0.12));\n\ncol = mix(col, pink, smoothstep(1.12, 0.85, dOuter) * 0.82);\ncol = mix(col, orange, smoothstep(1.02, 0.68, dMid) * 0.92);\ncol = mix(col, gold, smoothstep(0.95, 0.52, dCore) * 0.95);\ncol = mix(col, cream, exp(-dCore * dCore * 5.0) * 0.92);\n",
+    "params": {
+      "sway": 0.04,
+      "glow": 1.0,
+      "speed": 1.9
+    }
+  }
+}

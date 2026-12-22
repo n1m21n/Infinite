@@ -21445,7 +21445,127 @@
       "file": "assets/library/pixel/night-rain-ripples.field",
       "preview": "assets/library/previews/night-rain-ripples.jpg",
       "bytes": 1426
+    },
+    {
+      "id": "ember-lantern-glow",
+      "name": "Ember Lantern Glow",
+      "kind": "Generator",
+      "tags": [
+        "Pixel",
+        "Warm",
+        "Glow",
+        "Flame",
+        "Audio"
+      ],
+      "description": "A warm layered candle flame swaying gently with rising golden sparks, coloured with the Creative Studio psych-heat palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/ember-lantern-glow.field",
+      "preview": "assets/library/previews/ember-lantern-glow.jpg",
+      "bytes": 1622
+    },
+    {
+      "id": "dusk-window-arch",
+      "name": "Dusk Window Arch",
+      "kind": "Generator",
+      "tags": [
+        "Pixel",
+        "Calm",
+        "Arch",
+        "Dusk",
+        "Audio"
+      ],
+      "description": "An arched twilight window framing layered violet dusk bands, a pale moon, and softly drifting cloud ribbons using the Creative Studio teri-dusk palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/dusk-window-arch.field",
+      "preview": "assets/library/previews/dusk-window-arch.jpg",
+      "bytes": 1514
+    },
+    {
+      "id": "paper-cloud-drift",
+      "name": "Paper Cloud Drift",
+      "kind": "Generator",
+      "tags": [
+        "Pixel",
+        "Print",
+        "Clouds",
+        "Paper",
+        "Audio"
+      ],
+      "description": "Soft layered print clouds drifting past a warm clay sun over textured paper ink using the Creative Studio room-riso palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/paper-cloud-drift.field",
+      "preview": "assets/library/previews/paper-cloud-drift.jpg",
+      "bytes": 1399
+    },
+    {
+      "id": "rose-indigo-compass",
+      "name": "Rose Indigo Compass",
+      "kind": "Generator",
+      "tags": [
+        "Pixel",
+        "Dial",
+        "Motion",
+        "Indigo",
+        "Audio"
+      ],
+      "description": "Crisp radial dial ticks and a swaying rose-and-gold needle over deep indigo rings, coloured with the Creative Studio yahi-rose-indigo palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/rose-indigo-compass.field",
+      "preview": "assets/library/previews/rose-indigo-compass.jpg",
+      "bytes": 1418
+    },
+    {
+      "id": "neon-pulse-rings",
+      "name": "Neon Pulse Rings",
+      "kind": "Generator",
+      "tags": [
+        "Pixel",
+        "Beat",
+        "Rings",
+        "Neon",
+        "Audio"
+      ],
+      "description": "Concentric tempo rings pulsing outward behind a swaying metronome arm in lime, pink, and sky ink from the Creative Studio neon-hit palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/neon-pulse-rings.field",
+      "preview": "assets/library/previews/neon-pulse-rings.jpg",
+      "bytes": 1431
+    },
+    {
+      "id": "teal-wave-stripes",
+      "name": "Teal Wave Stripes",
+      "kind": "Generator",
+      "tags": [
+        "Pixel",
+        "Waves",
+        "Bubbles",
+        "Teal",
+        "Audio"
+      ],
+      "description": "Curved sea-teal ribbons with bright orange floating bubbles bobbing to the beat, built from the Creative Studio flower-teal palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/teal-wave-stripes.field",
+      "preview": "assets/library/previews/teal-wave-stripes.jpg",
+      "bytes": 1503
     }
   ],
-  "count": 1020
+  "count": 1026
 }
