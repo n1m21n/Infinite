@@ -839,6 +839,7 @@ namespace app
          RigidBodyParamsRow::Slider<&RigidBodyNode::kickX>("kick x", params::RigidBody::kick_x_lo, params::RigidBody::kick_x_hi),
          RigidBodyParamsRow::Slider<&RigidBodyNode::kickY>("kick y", params::RigidBody::kick_y_lo, params::RigidBody::kick_y_hi),
          RigidBodyParamsRow::Slider<&RigidBodyNode::kickZ>("kick z", params::RigidBody::kick_z_lo, params::RigidBody::kick_z_hi),
+         RigidBodyParamsRow::SliderInt<&RigidBodyNode::kickBody>("only body (0 = all)", 0, params::RigidBody::kick_body_hi),
       };
    }
 
@@ -855,7 +856,7 @@ namespace app
       Ui::DrawParams(n, kRigidBodyParamsRows2);
 
       bool rbSaved = false;
-      const bool rbOpen = BeginAdvancedFold("showMoreRigid", 10, 0, rbSaved);   // start + kick sliders
+      const bool rbOpen = BeginAdvancedFold("showMoreRigid", 11, 0, rbSaved);   // start + kick sliders
       if (rbOpen)
          NodeSeparator("start");
       Ui::DrawParams(n, kRigidBodyParamsRows3);

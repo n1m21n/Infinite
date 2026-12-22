@@ -754,6 +754,7 @@ set(COMMON_SOURCES
     src/app/graph/ApiField.cpp
     src/app/graph/ApiScene.cpp
     src/app/graph/ApiTree.cpp
+    src/app/graph/ApiScene3D.cpp
     src/app/graph/ApiScript.cpp
     src/app/graph/ApiWhy.cpp
     src/app/graph/ApiLearn.cpp

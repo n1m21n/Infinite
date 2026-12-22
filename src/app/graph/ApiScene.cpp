@@ -19,8 +19,12 @@
 #include "core/Transport.h"
 #include "nodes/EditMeshNode.h"
 #include "nodes/Geometry3DNodes.h"
+#include "nodes/LiquidNode.h"
 #include "nodes/ModulatorNodes.h"
+#include "nodes/RigidBodyNode.h"
 #include "nodes/SceneNodes.h"
+#include "nodes/SimulationNodes.h"
+#include "nodes/SmokeNode.h"
 
 namespace app::api
 {
@@ -697,6 +701,84 @@ namespace app::api
          return true;
       }
 
+      // Back to the first frame: one simulation, or every one in the patch.
+      bool SimRestart(const json& p, json& out, std::string& error)
+      {
+         GraphNode* only = p.contains("node") ? NodeOf(p, error) : nullptr;
+         if (p.contains("node") && only == nullptr)
+            return false;
+         json names = json::array();
+         for (GraphNode& gn : gNodes)
+         {
+            if (only != nullptr && gn.index != only->index)
+               continue;
+            INode* n = gn.node.get();
+            if (auto* rigid = dynamic_cast<RigidBodyNode*>(n))
+               rigid->Reset();
+            else if (auto* cloth = dynamic_cast<ClothNode*>(n))
+               cloth->Reset();
+            else if (auto* particles = dynamic_cast<ParticleSystemNode*>(n))
+               particles->Reset();
+            else if (auto* box = dynamic_cast<SimBoxNode*>(n))
+               box->Restart();
+            else if (auto* smoke = dynamic_cast<SmokeNode*>(n))
+               smoke->Restart();
+            else
+               continue;
+            names.push_back(NameOf(gn));
+         }
+         if (names.empty())
+         {
+            error = only != nullptr ? NameOf(*only) + " is not a simulation" : "there is no simulation in the patch";
+            return false;
+         }
+         out["restarted"] = names;
+         return true;
+      }
+
+      // The node's own kick, aimed at one body: by number, or the one nearest a place.
+      bool SimPush(const json& p, json& out, std::string& error)
+      {
+         GraphNode* gn = NodeOf(p, error);
+         if (gn == nullptr)
+            return false;
+         auto* rigid = dynamic_cast<RigidBodyNode*>(gn->node.get());
+         const json by = p.value("by", json::array());
+         const auto isPlace = [](const json& v) { return v.size() == kCorners && std::all_of(v.begin(), v.end(), [](const json& x) { return x.is_number(); }); };
+         if (rigid == nullptr || !isPlace(by) || (p.contains("near") && !isPlace(p["near"])))
+         {
+            error = rigid == nullptr ? NameOf(*gn) + " is not a Rigid Body" : "by and near are three numbers, x, y and z";
+            return false;
+         }
+         CookNow();
+         int body = p.value("body", 0);
+         if (p.contains("near"))
+         {
+            double best = std::numeric_limits<double>::max();
+            for (size_t i = 0; i < rigid->BodyCount(); i++)
+            {
+               float at[kCorners];
+               rigid->BodyPlace(i, at);
+               double far = 0;
+               for (int k = 0; k < kCorners; k++)
+                  far += std::pow(at[k] - p["near"][k].get<double>(), 2);
+               if (far < best)
+                  best = far, body = (int)i + 1;
+            }
+         }
+         if (body < 0 || (size_t)body > rigid->BodyCount())
+         {
+            error = "there are " + std::to_string(rigid->BodyCount()) + " bodies; 0 is all of them";
+            return false;
+         }
+         rigid->kickBody = body;
+         rigid->kickX = by[0], rigid->kickY = by[1], rigid->kickZ = by[2];
+         rigid->kickTime = p.value("at", 0.0f);
+         rigid->Reset();
+         out = { { "body", body }, { "bodies", rigid->BodyCount() }, { "at", rigid->kickTime } };
+         return true;
+      }
+
       struct Key { double at, value; int interp, easing; };
 
       // Keys live in an MSEG set to seconds, bound to the control; the binding's range carries the values' real units.
@@ -1014,7 +1096,7 @@ namespace app::api
           "node:node! rule:text! {arithmetic over normal.x/y/z, center.x/y/z, world.x/y/z, height, area, u, v, index, faces} list:int[0,10000]=0 {how many face numbers to give back}",
           "count, of, area, selection for mesh.edit", R"j({"node":"a","rule":"normal.y > 0.9"})j", false, Cost::Cook, MeshSelect);
       add("mesh.edit", "mesh", "Change a shape without destroying it: adds an Edit Mesh after the node, or more steps to one, and moves its wires over",
-          "node:node! ops:text! {one step per line: sel, move, rotate, scale, extrude, inset, delete, bend, shear, tosphere} rule:text {faces to select first, as in mesh.select}",
+          "node:node! ops:text! {one step per line: sel, move, rotate, scale, extrude, inset, delete, bend, shear, tosphere, or loopcut ax ay az bx by bz count slide: new edges round the ring the edge a-b is in} rule:text {faces to select first, as in mesh.select}",
           "index of the Edit Mesh, faces before and after, size", R"j({"node":"a","rule":"normal.y > 0.9","ops":"extrude 0.3"})j", true, Cost::Cook, MeshEdit);
       add("mesh.export", "mesh", "Write a shape or a whole scene to a .glb file other 3D apps open",
           "node:node! path:text!", "path, bytes, shapes, faces", R"j({"node":"r","path":"scene.glb"})j", false, Cost::Cook, MeshExport);
@@ -1025,6 +1107,10 @@ namespace app::api
       add("sim.read", "simulation", "Run a simulation from the start to a time and read what happened: speed, size, whether it settled or broke",
           "node:node! at:number[0,120]=1 {seconds} every:int[1,3600] {also give a row every so many frames}",
           "points, max_speed, at_rest, broken_points, track", R"j({"node":"c","at":1.0})j", false, Cost::Cook, SimRead);
+      add("sim.restart", "simulation", "Send a simulation back to its first frame, or all of them", "node:node", "restarted", R"j({"node":"c"})j", false, Cost::Instant, SimRestart);
+      add("sim.push", "simulation", "Push one body of a Rigid Body at a chosen moment, or all of them, then run it from the start",
+          "node:node! by:list! {speed added, x, y, z} at:number[0,20]=0 {seconds} body:int[0,256]=0 {which one, from 1; 0 is all} near:list {or the one nearest this place}",
+          "body, bodies, at", R"j({"node":"rb","by":[0,5,0],"at":0.5,"body":1})j", true, Cost::Cook, SimPush);
       add("keys.set", "animation", "Put a key on any control: at this second it has this value",
           "node:node! key:text! {the control's name} at:number {seconds} value:number ease:linear|smooth|hold=linear keys:list {or many at once: {at, value, ease}}",
           "keys", R"j({"node":"move","key":"offsetX","at":4,"value":2})j", true, Cost::Instant, KeysSet);

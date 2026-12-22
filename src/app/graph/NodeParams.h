@@ -294,6 +294,21 @@ namespace params
       constexpr float spin_y_hi = 2.0f;
    }
 
+   // Agent commands of the 3D View (panels/View3DActions.inl)
+   namespace SceneAgent
+   {
+      constexpr float view_w = 1280.0f;      // the view's size while no window draws it
+      constexpr float view_h = 720.0f;
+      constexpr float middle = 0.5f;
+      constexpr float brush = 0.25f;
+      constexpr float tiny = 1e-6f;
+      constexpr float smallest = 1e-3f;
+      constexpr float fov = 40.0f;
+      constexpr float room = 1.15f;
+      constexpr float behind = 100.0f;
+      constexpr size_t drag_points = 2;
+   }
+
    // Ocean (REGISTER_NODE OceanNode)
    namespace Ocean
    {
@@ -766,6 +781,7 @@ namespace params
       constexpr float spin_y_hi = 20.0f;
       constexpr float spin_z_lo = -20.0f;
       constexpr float spin_z_hi = 20.0f;
+      constexpr int kick_body_hi = 256;
       constexpr float kick_time_hi = 20.0f;
       constexpr float kick_time_lo = 0.0f;
       constexpr float kick_x_lo = -20.0f;

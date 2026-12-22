@@ -204,6 +204,7 @@ namespace app::api
          DeclareCore();
          DeclareField();
          DeclareScene();
+         DeclareScene3D();
          DeclareWhy();
          DeclareTree();
          DeclareScript();
@@ -292,6 +293,8 @@ namespace app::api
          gPatchDirty = true;
       }
       ok = c->run(params, result, error);
+      if (ok && c->edits)
+         gPatchDirty = true;
       if (!ok && error.empty())
          error = c->name + " failed";
       return true;

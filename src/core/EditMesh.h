@@ -25,6 +25,9 @@
 //   delete                        the selected faces; after sel v / sel e, the faces (whole quads or
 //                                 n-gons) that use the points or edges, as Blender's Delete does
 //
+//   loopcut ax ay az bx by bz n s n new edges round the ring of quads that the edge a-b belongs to; s (-1..1)
+//                                 slides them toward b or a. The new points stay selected.
+//
 // Elements are named by where they are, not by index, so the list still means
 // the same thing after an upstream change that keeps the shape roughly in
 // place. A selector with nothing near it is skipped and counted in `missed`.

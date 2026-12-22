@@ -80,6 +80,7 @@ namespace app::api
    void DeclareLearn();
    void DeclareField();
    void DeclareScene();
+   void DeclareScene3D();
    void DeclareWhy();
    void DeclareTree();
    void DeclareScript();

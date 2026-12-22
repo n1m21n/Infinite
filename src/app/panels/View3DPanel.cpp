@@ -134,6 +134,7 @@ namespace
    uint64_t sSceneUid = 0;         // the 3D View node last selected on the canvas
 
    // What the scene remembers. Points at the shown scene's own settings while the panel draws.
+   uint64_t sLastScene = 0;   // the scene sSel and sLocal belong to
    Scene3DNode::Settings sNoScene;
    Scene3DNode::Settings* sSet = &sNoScene;
 
@@ -10433,7 +10434,6 @@ namespace
       }
       sPickedUid = 0;
       // Another scene (a new or opened patch): its item ids are its own, so the old selection and local view go.
-      static uint64_t sLastScene = 0;
       const GraphNode* sceneGn = SceneGraphNode();
       const uint64_t sceneUid = sceneGn != nullptr ? sceneGn->uid : 0;
       if (sceneUid != sLastScene)
@@ -10905,3 +10905,5 @@ void DrawView3DDocked(const char* id, const ImVec2& size)
 }
 
 } // namespace app
+
+#include "app/panels/View3DActions.inl"

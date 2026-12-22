@@ -38,17 +38,17 @@ scene3d | Move, turn and size an object | place
 scene3d | Aim the camera | camera
 scene3d | Set up a light | light
 scene3d | List the objects with size and place | scene.list
-scene3d | Group and parent objects by name |
+scene3d | Group and parent objects by name | scene.group
 scene3d | Measure a distance | scene.measure
-scene3d | Pick what is under a pixel |
-scene3d | Look from any side without moving the camera |
+scene3d | Pick what is under a pixel | scene.pick
+scene3d | Look from any side without moving the camera | scene.look
 mesh | Read points, edges and faces | mesh.read
 mesh | Select by rule (faces that point up) | mesh.select
 mesh | Move chosen points | mesh.edit
 mesh | Extrude chosen faces | add
 mesh | Bevel chosen edges | add
-mesh | Cut a loop |
-mesh | Sculpt a stroke |
+mesh | Cut a loop | mesh.edit
+mesh | Sculpt a stroke | mesh.sculpt
 mesh | Paint a mask on the surface |
 mesh | Check a mesh for holes and flipped faces | mesh.read
 mesh | Save a model file | mesh.export

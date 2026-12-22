@@ -725,8 +725,11 @@ void RigidBodyNode::Step(float dt)
    if (!mKickDone && mElapsed >= kickTime)
    {
       mKickDone = true;
-      for (Body& b : mBodies)
+      for (size_t i = 0; i < mBodies.size(); i++)
       {
+         if (kickBody > 0 && i + 1 != (size_t)kickBody)
+            continue;
+         Body& b = mBodies[i];
          b.vel = b.vel + V(kickX, kickY, kickZ);
          b.asleep = false;
          b.stillFor = 0.0f;

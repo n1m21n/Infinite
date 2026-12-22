@@ -6,6 +6,7 @@
 
 #include "app/AppCommon.h"
 #include "app/AppShared.h"
+#include "app/panels/View3DActions.h"
 #include "nodes/OutputNode.h"
 
 namespace app::api
@@ -106,6 +107,36 @@ namespace app::api
          return out;
       }
 
+      constexpr int kLongest = 768;
+      constexpr float kWide = 16.0f / 9.0f;
+
+      // Pixels, no longer than `size`, as PNG text.
+      bool Pack(std::vector<unsigned char> px, int w, int h, int size, json& out, std::string& error)
+      {
+         const int longest = std::max(w, h);
+         out["full_size"] = { w, h };
+         if (longest > size)
+         {
+            const int tw = std::max(1, (int)((long long)w * size / longest)), th = std::max(1, (int)((long long)h * size / longest));
+            px = Shrink(px, w, h, tw, th);
+            w = tw, h = th;
+         }
+         std::vector<unsigned char> png;
+         stbi_write_png_to_func([](void* to, void* data, int n)
+         {
+            const auto* b = static_cast<unsigned char*>(data);
+            static_cast<std::vector<unsigned char>*>(to)->insert(static_cast<std::vector<unsigned char>*>(to)->end(), b, b + n);
+         }, &png, w, h, kChannels, px.data(), w * kChannels);
+         if (png.empty())
+         {
+            error = "could not pack the picture";
+            return false;
+         }
+         out["size"] = { w, h };
+         out["png"] = Base64(png);
+         return true;
+      }
+
       bool PictureGet(const json& p, json& out, std::string& error)
       {
          int index = -1;
@@ -135,28 +166,34 @@ namespace app::api
             error = NodeTitle(*gn) + " makes no picture: wire it into a Render 3D or look at a node after it; `why` says what is missing";
             return false;
          }
-         const int size = p.value("size", 768), longest = std::max(w, h);
-         out = { { "node", index }, { "title", NodeTitle(*gn) }, { "full_size", { w, h } } };
-         if (longest > size)
-         {
-            const int tw = std::max(1, (int)((long long)w * size / longest)), th = std::max(1, (int)((long long)h * size / longest));
-            px = Shrink(px, w, h, tw, th);
-            w = tw, h = th;
-         }
-         std::vector<unsigned char> png;
-         stbi_write_png_to_func([](void* to, void* data, int n)
-         {
-            const auto* b = static_cast<unsigned char*>(data);
-            static_cast<std::vector<unsigned char>*>(to)->insert(static_cast<std::vector<unsigned char>*>(to)->end(), b, b + n);
-         }, &png, w, h, kChannels, px.data(), w * kChannels);
-         if (png.empty())
-         {
-            error = "could not pack the picture";
+         out = { { "node", index }, { "title", NodeTitle(*gn) } };
+         return Pack(px, w, h, p.value("size", kLongest), out, error);
+      }
+
+      // The scene from any side, drawn beside the window: the owner's view and the camera stay where they are.
+      bool SceneLook(const json& p, json& out, std::string& error)
+      {
+         const int w = p.value("size", kLongest), h = std::max(1, (int)((float)w / p.value("aspect", kWide)));
+         CookNow();
+         const unsigned int tex = View3DLook(p, w, h, error);
+         if (tex == 0)
             return false;
-         }
-         out["size"] = { w, h };
-         out["png"] = Base64(png);
-         return true;
+         std::vector<unsigned char> bottomFirst((size_t)w * h * kChannels), px(bottomFirst.size());
+         GLint before = 0;
+         glGetIntegerv(GL_FRAMEBUFFER_BINDING, &before);
+         GLuint fbo = 0;
+         glGenFramebuffers(1, &fbo);
+         glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex, 0);
+         glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, bottomFirst.data());
+         glBindFramebuffer(GL_FRAMEBUFFER, before);
+         glDeleteFramebuffers(1, &fbo);
+         const size_t row = (size_t)w * kChannels;
+         for (int y = 0; y < h; y++)
+            std::copy_n(&bottomFirst[(size_t)(h - 1 - y) * row], row, &px[(size_t)y * row]);
+         for (size_t i = kChannels - 1; i < px.size(); i += kChannels)
+            px[i] = UINT8_MAX;
+         return Pack(px, w, h, w, out, error);
       }
    }
 
@@ -169,5 +206,8 @@ namespace app::api
       add("undo.back", "patch", "Put the patch back to how it was at undo.mark", "since:int! {what undo.mark gave}", "ok", R"j({"since":0})j", Cost::Instant, Back);
       add("picture.get", "render", "A node's picture as PNG in base64", "node:node {the patch's output unless said} size:int[16,4096]=768 {longest side} output:int=0 opaque:bool=true",
           "png, size, full_size", R"j({"node":"out","size":512})j", Cost::Cook, PictureGet);
+      add("scene.look", "scene3d", "See a 3D scene from any side, without moving the view or the camera",
+          "side:corner|right|left|top|bottom|front|back=corner eye:list target:list items:any {only these} shading:wire|solid|final=solid ortho:bool=false xray:bool=false grid:bool=false size:int[16,4096]=768 {width} aspect:number[0.1,10]=1.7778 scene:node",
+          "png, size", R"j({"side":"front","size":512})j", Cost::Cook, SceneLook);
    }
 }
