@@ -3118,6 +3118,9 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          FlushPending(); // C6: a deferred frame may still read the meshes this replaces
          mMeshGen++;
          mMeshes.clear();
+         // The old ray trees go before the new ones are built, so a movie whose meshes change never holds both.
+         mBlas = [NSMutableArray array];
+         mMgList.clear(); mMgSet.clear(); mMgBlas = [NSMutableArray array]; mMgKey = 0;
          for (const engine::MeshData& m : meshes)
          {
             Gpu g;
@@ -4495,7 +4498,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          auto stage = [&](const char* what) { // where a pass waits before its first ray
             const auto now = std::chrono::steady_clock::now();
             const double ms = std::chrono::duration<double, std::milli>(now - std::exchange(tLast, now)).count();
-            if (sProf && ms > 50.0) std::fprintf(stderr, "ENGINE_PROF stage %s ms=%.0f\n", what, ms);
+            if (sProf && ms > 50.0) std::fprintf(stderr, "ENGINE_PROF stage %s ms=%.0f gpu_mb=%.0f\n", what, ms, mDev.currentAllocatedSize / 1048576.0);
          };
          FieldLib(fr);
          stage("material program");
@@ -4841,6 +4844,10 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             const NSUInteger w = (NSUInteger)img.Width(), h = (NSUInteger)img.Height(), row = w * 16;
             if (!mPtAcc[mPtCur] || mPtN < 1 || mPtAcc[mPtCur].width != w || mPtAcc[mPtCur].height != h) { why = "no traced picture"; return false; }
             id<MTLTexture> src[3] = { mPtAcc[mPtCur], mPtAux[mPtCur], mPtGd[mPtCur] };
+            // The spare half of the sample targets and the simple cleaner's textures are not read again: their room
+            // (about 170 MB at full HD) goes to the cleaner. The next pass makes them anew.
+            mPtAcc[1 - mPtCur] = mPtAux[1 - mPtCur] = mPtGd[1 - mPtCur] = nil;
+            mDnC[0] = mDnC[1] = mDnG = mDnA = nil;
             id<MTLBuffer> buf[3];
             id<MTLCommandBuffer> cb = [mQueue commandBuffer];
             id<MTLBlitCommandEncoder> bl = [cb blitCommandEncoder];
@@ -4861,6 +4868,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                for (int j = 0; j < 3; j++) { c[i + j] *= k; a[i + j] = std::clamp(a[i + j] * k, 0.0f, 1.0f); n[i + j] *= k; }
             }
             if (mCleanWarm.joinable()) mCleanWarm.join();
+            if (std::getenv("INFINITE_ENGINE_PROF")) std::fprintf(stderr, "ENGINE_PROF clean gpu_mb=%.0f\n", mDev.currentAllocatedSize / 1048576.0);
             if (!CleanRun(o, buf, w, h, why)) return false;
             // INFINITE_ENGINE_LIGHT=file: the cleaned light as float RGBA, so exposure, contrast and sun glare can be set later without a render.
             // A '#' in the name becomes the running number of the cleaned picture, so a movie keeps every frame's light.
@@ -5010,7 +5018,8 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       }
       bool PtTargets(int w, int h)
       {
-         if (mPtAcc[0] && (int)mPtAcc[0].width == w && (int)mPtAcc[0].height == h)
+         const bool keep = mPtAcc[mPtCur] && (int)mPtAcc[mPtCur].width == w && (int)mPtAcc[mPtCur].height == h;
+         if (keep && mPtAcc[1 - mPtCur])
             return true;
          MTLTextureDescriptor* d = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA32Float width:w height:h mipmapped:NO];
          d.usage = MTLTextureUsageShaderWrite | MTLTextureUsageShaderRead;
@@ -5018,10 +5027,11 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          d.hazardTrackingMode = MTLHazardTrackingModeUntracked; // tiles never overlap, so jobs may; PathTrace waits per pass
          for (int k = 0; k < 2; k++)
          {
+            if (keep && k == mPtCur) continue; // the cleaner gave back only the other half: the samples so far stay
             mPtAcc[k] = [mDev newTextureWithDescriptor:d]; mPtAux[k] = [mDev newTextureWithDescriptor:d]; mPtGd[k] = [mDev newTextureWithDescriptor:d];
          }
          mDnC[0] = mDnC[1] = mDnG = mDnA = nil; // made on the first denoised resolve at this size
-         mPtN = 0;
+         if (!keep) mPtN = 0;
          return mPtAcc[0] && mPtAcc[1] && mPtAux[0] && mPtAux[1] && mPtGd[0] && mPtGd[1];
       }
       bool DnTargets(int w, int h)
