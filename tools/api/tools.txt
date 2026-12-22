@@ -1,0 +1,14 @@
+# Mouse tools and modes that live in an enum:  header  enum  department
+src/core/Sculpt.h Brush mesh
+src/core/Mesh.h BooleanOp mesh
+src/core/Mesh.h SelectMode mesh
+src/core/Mesh.h UVProjectMode mesh
+src/nodes/GeometryOpNodes.h Op mesh
+src/app/panels/View2DInternal.h Tool view2d
+src/app/panels/View2DInternal.h FreeMode view2d
+src/app/panels/View3DPanel.cpp RailTool scene3d
+src/app/panels/PianoRollPanel.cpp Tool pianoroll
+src/app/panels/CurveEditorPanel.cpp Tool curves
+src/app/AppShared.h ArrangeTool timeline
+src/app/AppShared.h ArrangeDragMode timeline
+src/app/AppShared.h ArrangeLoopDragMode timeline

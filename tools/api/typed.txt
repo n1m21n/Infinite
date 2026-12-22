@@ -1,0 +1,144 @@
+# Things a person does that no key, menu row or saved field names: dragging a wire, typing code, turning a knob.
+# department | what | the command that does it (empty = an agent cannot)
+nodes | Add a node | add
+nodes | Wire two nodes | connect
+nodes | Pull a wire out | disconnect
+nodes | Move a node | set_node_position
+nodes | Set a control | set_param
+nodes | Reset a control | reset_param
+nodes | Swap a node for another type |
+nodes | Insert a node on a wire |
+nodes | Drop a file on the canvas | import
+modulation | Drag a modulator to a control | mod
+modulation | Take a modulator off | unmod
+modulation | Type an expression | expr
+modulation | Record a knob movement |
+modulation | Set a global value | settings:global
+field | Write a kernel into a node | set_param
+field | See compile errors with line and column | code_errors
+field | List a kernel's own controls |
+field | List every built-in function, with types and domains |
+field | Read a value at one point, sample or pixel |
+field | Test a kernel without a patch |
+field | Measure what a kernel costs |
+field | Compare two kernels |
+field | See how a kernel is compiled |
+field | Open an example kernel |
+field | Turn a kernel into a reusable node |
+field | Add a node in the Field Patcher |
+field | Wire two nodes in the Field Patcher |
+field | Read the code the Field Patcher makes |
+field | Add, rename and delete Field Patcher pages |
+view2d | Paint a stroke | view2d:stroke
+view2d | Draw a path | view2d:path
+view2d | Make a selection | view2d:select
+view2d | Move a layer | view2d:move
+scene3d | Add an object | add
+scene3d | Move, turn and size an object | place
+scene3d | Aim the camera | camera
+scene3d | Set up a light | light
+scene3d | List the objects with size and place |
+scene3d | Group and parent objects by name |
+scene3d | Measure a distance |
+scene3d | Pick what is under a pixel |
+scene3d | Look from any side without moving the camera |
+mesh | Read points, edges and faces |
+mesh | Select by rule (faces that point up) |
+mesh | Move chosen points |
+mesh | Extrude chosen faces | add
+mesh | Bevel chosen edges | add
+mesh | Cut a loop |
+mesh | Sculpt a stroke |
+mesh | Paint a mask on the surface |
+mesh | Check a mesh for holes and flipped faces |
+mesh | Save a model file |
+materials | Make a material | add
+materials | Put a material on an object | connect
+materials | Set colour, roughness, metal, glass | set_param
+materials | Use a picture as a texture | connect
+materials | Put a material on chosen faces |
+materials | Paint on the surface |
+materials | Preview a material on a ball |
+materials | Look up a real material by name |
+animation | Set a key at a time |
+animation | List and move keys |
+animation | Pose a bone by name |
+animation | List the bones |
+animation | Make a hand reach a target (IK) |
+animation | Play a walk from an imported file | import
+animation | Blend two movements |
+animation | Animate a control from a curve | mod
+simulation | Add cloth, smoke, liquid, sand, bodies | add
+simulation | Set wind and gravity | set_param
+simulation | Run to a time and look | render_frame
+simulation | Bake to disk |
+simulation | Read positions and speeds |
+simulation | Restart from the first frame |
+simulation | Push one body at a moment |
+pianoroll | Add notes | notes:add
+pianoroll | Change notes | notes:set
+pianoroll | Move notes | notes:move
+pianoroll | Delete notes | notes:delete
+pianoroll | Read notes | notes:get
+pianoroll | Generate a part | notes:generate
+pianoroll | Export MIDI | notes:export
+pianoroll | Import MIDI |
+pianoroll | Draw a controller lane |
+timeline | Move the playhead | transport:seek
+timeline | Play and stop | transport:play
+timeline | Automate a control over time |
+session | Launch a clip | session:launch
+session | Record what is played | session:record
+mixer | Set a level | set_param
+mixer | Set a pan | set_param
+mixer | Mute and solo a strip | set_param
+mixer | Send to a bus | connect
+mixer | Read the meters |
+mixer | Measure loudness of the mix |
+drums | Set a step | set_param
+drums | Load a sample on a lane | set_param
+drums | Generate a loop | studio:generate
+drums | Slice at transients |
+drums | Read a loop's settings | studio
+drums | Edit a slice's level, pitch and fades | studio:set
+instruments | Add a synth and play it | add
+instruments | Pick a preset by name |
+instruments | Save a preset |
+instruments | Load a plugin |
+instruments | Set a plugin's control |
+instruments | Play a note now |
+analysis | Loudness and peaks of a sound |
+analysis | Spectrum of a sound |
+analysis | Find beats and tempo |
+analysis | Find the key and notes |
+analysis | Compare two sounds |
+analysis | Split a song into stems |
+curves | Read a curve's points |
+curves | Set a curve's points |
+curves | Pick a ready shape |
+performance | Add a control | perf:add
+performance | Move a control | perf:set
+render | Save a frame | render_frame
+render | Export a video |
+render | Export the sound |
+render | Set size, rate and quality |
+render | See progress and stop an export |
+render | Render a still with the ray engine |
+render | Export a timeline track | timeline:render
+live | Send the picture to a second screen |
+live | Read MIDI devices | settings:devices
+live | Turn a MIDI input on | settings:midi
+live | Map a MIDI knob | perf:set
+live | Send and receive OSC |
+live | Open the camera |
+live | Stream out |
+files | Open a patch | load_patch
+files | Save a patch | save_patch
+files | Search the library |
+files | Preview a sample |
+files | Use a template |
+files | Change a setting | settings
+files | Install an extension | settings:extension
+files | Share a patch as a link or bundle |
+window | Open and close a panel | panel
+window | Take a picture of the window |

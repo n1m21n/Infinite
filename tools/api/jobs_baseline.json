@@ -1,0 +1,278 @@
+{
+ "infinite": {
+  "2d-shape": {
+   "dept": "nodes",
+   "ok": true,
+   "secs": 1.97
+  },
+  "2d-retarget": {
+   "dept": "nodes",
+   "ok": true,
+   "secs": 0.55
+  },
+  "2d-bypass": {
+   "dept": "nodes",
+   "ok": true,
+   "secs": 1.15
+  },
+  "2d-mod-animates": {
+   "dept": "modulation",
+   "ok": true,
+   "secs": 0.62
+  },
+  "2d-expr-animates": {
+   "dept": "modulation",
+   "ok": true,
+   "secs": 0.54
+  },
+  "2d-text": {
+   "dept": "view2d",
+   "ok": true,
+   "secs": 0.58
+  },
+  "2d-blend-layers": {
+   "dept": "view2d",
+   "ok": true,
+   "secs": 0.57
+  },
+  "2d-layers-doc": {
+   "dept": "view2d",
+   "ok": true,
+   "secs": 0.6
+  },
+  "2d-image-retouch": {
+   "dept": "view2d",
+   "ok": true,
+   "secs": 0.93
+  },
+  "3d-sphere-lit": {
+   "dept": "render",
+   "ok": true,
+   "secs": 1.27
+  },
+  "3d-camera-orbit": {
+   "dept": "scene3d",
+   "ok": true,
+   "secs": 2.62
+  },
+  "3d-place": {
+   "dept": "scene3d",
+   "ok": true,
+   "secs": 2.36
+  },
+  "3d-ground-and-object": {
+   "dept": "scene3d",
+   "ok": true,
+   "secs": 1.12
+  },
+  "3d-material-red": {
+   "dept": "materials",
+   "ok": true,
+   "secs": 1.3
+  },
+  "3d-textured-sphere": {
+   "dept": "materials",
+   "ok": true,
+   "secs": 3.3
+  },
+  "3d-import-model": {
+   "dept": "mesh",
+   "ok": true,
+   "secs": 1.34
+  },
+  "au-sequence-synth": {
+   "dept": "instruments",
+   "ok": true,
+   "secs": 0.83
+  },
+  "au-fx-chain-no-clip": {
+   "dept": "mixer",
+   "ok": true,
+   "secs": 0.86
+  },
+  "au-mixer-two": {
+   "dept": "mixer",
+   "ok": true,
+   "secs": 0.74
+  },
+  "au-timeline-midi": {
+   "dept": "pianoroll",
+   "ok": true,
+   "secs": 0.3
+  },
+  "au-tempo-and-notes": {
+   "dept": "timeline",
+   "ok": true,
+   "secs": 0.82
+  },
+  "au-drum-lane": {
+   "dept": "drums",
+   "ok": false,
+   "secs": 0.8
+  },
+  "au-sampler-kick": {
+   "dept": "instruments",
+   "ok": true,
+   "secs": 0.65
+  },
+  "au-lfo-filter": {
+   "dept": "modulation",
+   "ok": true,
+   "secs": 0.73
+  },
+  "field-check": {
+   "dept": "field",
+   "ok": false,
+   "secs": 0.24
+  },
+  "field-controls": {
+   "dept": "field",
+   "ok": false,
+   "secs": 0.25
+  },
+  "field-probe": {
+   "dept": "field",
+   "ok": false,
+   "secs": 0.25
+  },
+  "field-docs": {
+   "dept": "field",
+   "ok": false,
+   "secs": 0.24
+  },
+  "mesh-read": {
+   "dept": "mesh",
+   "ok": false,
+   "secs": 0.26
+  },
+  "mesh-select-up": {
+   "dept": "mesh",
+   "ok": false,
+   "secs": 0.27
+  },
+  "mesh-export": {
+   "dept": "mesh",
+   "ok": false,
+   "secs": 0.3
+  },
+  "scene-list": {
+   "dept": "scene3d",
+   "ok": false,
+   "secs": 0.46
+  },
+  "key-and-read": {
+   "dept": "animation",
+   "ok": false,
+   "secs": 0.47
+  },
+  "sim-read": {
+   "dept": "simulation",
+   "ok": false,
+   "secs": 0.29
+  },
+  "measure-sound": {
+   "dept": "analysis",
+   "ok": false,
+   "secs": 0.36
+  },
+  "curve-read": {
+   "dept": "curves",
+   "ok": false,
+   "secs": 0.26
+  },
+  "perf-knob": {
+   "dept": "performance",
+   "ok": false,
+   "secs": 0.26
+  },
+  "session-launch": {
+   "dept": "session",
+   "ok": true,
+   "secs": 0.29
+  },
+  "find-sample": {
+   "dept": "files",
+   "ok": false,
+   "secs": 0.26
+  },
+  "api-index": {
+   "dept": "window",
+   "ok": false,
+   "secs": 0.26
+  }
+ },
+ "broken": {
+  "no-input": false,
+  "bypassed-effect": false,
+  "zero-opacity": false,
+  "tiny-shape": false,
+  "off-canvas": false,
+  "missing-image": false,
+  "black-by-brightness": false,
+  "field-error": false,
+  "no-light": false,
+  "camera-away": false,
+  "no-geometry": false,
+  "scale-zero": false,
+  "light-off": false,
+  "missing-model": false,
+  "silent-volume": false,
+  "gain-floor": false,
+  "missing-sample": false,
+  "synth-no-notes": false,
+  "filter-closed": false,
+  "audio-unwired": false
+ },
+ "blender": {
+  "3d-sphere-lit": {
+   "ok": true,
+   "secs": 9.04,
+   "lines": 3
+  },
+  "3d-place": {
+   "ok": true,
+   "secs": 2.53,
+   "lines": 4
+  },
+  "3d-ground-and-object": {
+   "ok": true,
+   "secs": 2.06,
+   "lines": 4
+  },
+  "3d-material-red": {
+   "ok": true,
+   "secs": 1.99,
+   "lines": 7
+  },
+  "mesh-read": {
+   "ok": true,
+   "secs": 0.85,
+   "lines": 3
+  },
+  "mesh-select-up": {
+   "ok": true,
+   "secs": 0.78,
+   "lines": 3
+  },
+  "mesh-export": {
+   "ok": true,
+   "secs": 0.94,
+   "lines": 3
+  },
+  "scene-list": {
+   "ok": true,
+   "secs": 0.8,
+   "lines": 2
+  },
+  "key-and-read": {
+   "ok": true,
+   "secs": 0.81,
+   "lines": 6
+  },
+  "sim-read": {
+   "ok": true,
+   "secs": 0.85,
+   "lines": 6
+  }
+ }
+}
