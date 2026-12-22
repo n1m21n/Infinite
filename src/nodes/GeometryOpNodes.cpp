@@ -1642,8 +1642,18 @@ void InstanceOnPointsNode::ApplyScale()
    }
 }
 
+void InstanceOnPointsNode::SetCopies(std::vector<Mat4> transforms, std::vector<float> colors)
+{
+   mPlacedByOwner = true;
+   mTransforms = std::move(transforms);
+   mColors = std::move(colors);
+   mInstanceRevision = NextMeshRevision();
+}
+
 void InstanceOnPointsNode::CookIfNeeded(int frameId)
 {
+   if (mPlacedByOwner)
+      return;
    if (mLastCookFrame == frameId)
       return;
    mLastCookFrame = frameId;

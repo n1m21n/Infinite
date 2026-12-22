@@ -92,6 +92,9 @@ namespace app
       REGISTER_NODE(Null3DNode, Null 3D, "3D");
       REGISTER_NODE(OceanNode, Ocean, "3D");
       REGISTER_NODE(TerrainNode, Terrain, "3D");
+      REGISTER_NODE(WalkerNode, Walker, "3D");
+      REGISTER_NODE(TreeNode, Tree, "3D");
+      REGISTER_NODE(ForestNode, Forest, "3D");
       REGISTER_NODE(MaterialNode, Material, "3D");
       REGISTER_NODE(DisplacementNode, Displacement, "3D");
       REGISTER_NODE(GeometryFeedbackNode, Feedback 3D, "3D");

@@ -206,6 +206,7 @@ namespace app::api
          DeclareScene();
          DeclareScene3D();
          DeclareWhy();
+         DeclareMeasure();
          DeclareTree();
          DeclareScript();
       DeclareLearn();

@@ -1087,44 +1087,50 @@ namespace app::api
       }
 
       // Runs calls, says what they changed, then puts everything back.
-      bool Try(const json& p, json& out, std::string& error)
+      bool TryIt(const json& calls, const std::function<void(bool, const json&, const std::string&)>& during, std::string& error)
       {
          Moment before;
          before.patch = BuildPatchData();
          before.gestures = GestureRecorder::Instance().Playbacks();
-         const json was = Build(before.patch);
          const std::deque<UndoEntry> undo = gUndoStack, redo = gRedoStack;
          const bool dirty = gPatchDirty;
          json r;
          std::string why;
-         const bool ok = HandleRpcCommand("batch", { { "calls", p["calls"] } }, r, why);
-         json changes = json::array();
-         json looks = json::array();
-         if (ok)
-         {
-            Compare(was, Build(BuildPatchData()), "", changes);
-            for (const json& c : p.value("then", json::array()))
-            {
-               json one;
-               std::string e;
-               const bool good = c.is_object() && HandleRpcCommand(c.value("method", std::string()), c.value("params", json::object()), one, e);
-               looks.push_back(good ? one : json{ { "error", e.empty() ? "each step is {method, params}" : e } });
-            }
-            if (!GoTo(before, "Try", error))
-               return false;
-         }
+         const bool ok = HandleRpcCommand("batch", { { "calls", calls } }, r, why);
+         during(ok, r, why);
+         const bool back = !ok || GoTo(before, "Try", error);
          gUndoStack = undo;
          gRedoStack = redo;
          gPatchDirty = dirty;
-         out = Limited(changes);
-         out["works"] = ok;
-         if (!ok)
-            out["why_not"] = why;
-         else
-            out["results"] = r["results"];
-         if (!looks.empty())
-            out["then"] = looks;
-         return true;
+         return back;
+      }
+
+      bool Try(const json& p, json& out, std::string& error)
+      {
+         const json was = Build(BuildPatchData());
+         return TryIt(p["calls"], [&](bool ok, const json& r, const std::string& why)
+         {
+            json changes = json::array(), looks = json::array();
+            if (ok)
+            {
+               Compare(was, Build(BuildPatchData()), "", changes);
+               for (const json& c : p.value("then", json::array()))
+               {
+                  json one;
+                  std::string e;
+                  const bool good = c.is_object() && HandleRpcCommand(c.value("method", std::string()), c.value("params", json::object()), one, e);
+                  looks.push_back(good ? one : json{ { "error", e.empty() ? "each step is {method, params}" : e } });
+               }
+            }
+            out = Limited(changes);
+            out["works"] = ok;
+            if (!ok)
+               out["why_not"] = why;
+            else
+               out["results"] = r["results"];
+            if (!looks.empty())
+               out["then"] = looks;
+         }, error);
       }
 
       // ---- watching -----------------------------------------------------------------------------------------------
@@ -1188,6 +1194,8 @@ namespace app::api
          return true;
       }
    }
+
+   bool TryCalls(const json& calls, const std::function<void(bool, const json&, const std::string&)>& during, std::string& error) { return TryIt(calls, during, error); }
 
    void DeclareTree()
    {

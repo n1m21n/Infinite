@@ -1,4 +1,5 @@
 // Patch load, auto layout, field graph regenerate, undo/redo, copy/paste (moved verbatim from main.cpp).
+#include "app/graph/ApiRegistry.h"
 #include "app/AppShared.h"
 #include "core/UndoDescribe.h"
 #include "app/panels/FieldPatcherPanel.h"
@@ -63,6 +64,7 @@ namespace app
       gSuppressUndoCheckpoints = true;
       gSkippedNodeTypes.clear();
       NewPatch();
+      api::SavedChecks() = data.checks;
 
       // Saved indices are remapped rather than reused: they only have to be
       // internally consistent, and reusing them would collide with the running

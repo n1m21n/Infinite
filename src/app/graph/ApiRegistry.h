@@ -75,6 +75,19 @@ namespace app::api
       long mSteps = -1;
    };
 
+   // ---- shared by the measuring commands ----
+   // The patch's own checks, one-line JSON each, saved with it.
+   std::vector<std::string>& SavedChecks();
+   // Everything a node is made from, sources first, the node itself last.
+   std::vector<int> ChainTo(int index);
+   // A node heard offline from the start, at 48 kHz. False when it makes no sound.
+   bool HearNode(int index, double seconds, std::vector<float>& l, std::vector<float>& r);
+   // Pixels (RGBA, top row first) into `out` as size, full_size and png, no longer than `size`; and made smaller.
+   bool PackPicture(std::vector<unsigned char> px, int w, int h, int size, json& out, std::string& error);
+   std::vector<unsigned char> ShrinkPicture(const std::vector<unsigned char>& px, int w, int h, int tw, int th);
+   // Runs the calls, then `during` with the change in, then puts everything back. False only when it could not put it back.
+   bool TryCalls(const json& calls, const std::function<void(bool ok, const json& results, const std::string& why)>& during, std::string& error);
+
    // One per family, called once by Commands().
    void DeclareCore();
    void DeclareLearn();
@@ -82,6 +95,7 @@ namespace app::api
    void DeclareScene();
    void DeclareScene3D();
    void DeclareWhy();
+   void DeclareMeasure();
    void DeclareTree();
    void DeclareScript();
 }

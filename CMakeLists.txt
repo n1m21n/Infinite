@@ -757,6 +757,7 @@ set(COMMON_SOURCES
     src/app/graph/ApiScene3D.cpp
     src/app/graph/ApiScript.cpp
     src/app/graph/ApiWhy.cpp
+    src/app/graph/ApiMeasure.cpp
     src/app/graph/ApiLearn.cpp
     src/app/graph/RpcApp.cpp
     src/app/graph/RpcTimeline.cpp
@@ -897,6 +898,12 @@ set(COMMON_SOURCES
     src/nodes/OceanNode.cpp
     src/nodes/TerrainNode.cpp
     src/core/Terrain.cpp
+    src/core/Walker.cpp
+    src/nodes/WalkerNode.cpp
+    src/nodes/TreeNode.cpp
+    src/nodes/ForestNode.cpp
+    src/core/Tree.cpp
+    src/core/Forest.cpp
     src/nodes/SimulationNodes.cpp
     src/nodes/WindFieldNode.cpp
     src/nodes/SimMesh.cpp
@@ -1256,6 +1263,10 @@ endif()
 add_executable(sketch-check src/core/sketch/SketchCheck.cpp src/core/sketch/SketchEngine.cpp)
 target_include_directories(sketch-check PRIVATE src/core/sketch)
 target_link_libraries(sketch-check PRIVATE sketch_deps lunasvg_lib)
+
+# The muscle walker on its own: flat, slopes, stairs, pushes (docs/plans/3d-goals, G1).
+add_executable(walker-check src/core/WalkerCheck.cpp src/core/Walker.cpp)
+target_include_directories(walker-check PRIVATE src)
 
 # Headless checks for the Sample Studio's slice document and render (docs/plans/sample-studio/SLICE-EDITOR.md).
 add_executable(slice-check src/audio/SliceCheck.cpp src/audio/SliceSet.cpp src/audio/SliceRender.cpp)

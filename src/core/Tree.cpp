@@ -1,0 +1,468 @@
+#include "Tree.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+
+namespace
+{
+   constexpr float kPi = 3.14159265f;
+   constexpr float kGolden = 2.39996323f;   // the angle leaves turn by from one to the next
+
+   struct V3 { float x, y, z; };
+   V3 operator+(V3 a, V3 b) { return { a.x + b.x, a.y + b.y, a.z + b.z }; }
+   V3 operator-(V3 a, V3 b) { return { a.x - b.x, a.y - b.y, a.z - b.z }; }
+   V3 operator*(V3 a, float s) { return { a.x * s, a.y * s, a.z * s }; }
+   float Dot(V3 a, V3 b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+   V3 Cross(V3 a, V3 b) { return { a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x }; }
+   V3 Unit(V3 a)
+   {
+      const float l = std::sqrt(Dot(a, a));
+      return l > 1e-9f ? a * (1.0f / l) : V3{ 0.0f, 1.0f, 0.0f };
+   }
+   V3 Beside(V3 d) { return Unit(Cross(d, std::fabs(d.y) < 0.9f ? V3{ 0, 1, 0 } : V3{ 1, 0, 0 })); }
+   V3 Turned(V3 v, V3 axis, float a)
+   {
+      const float c = std::cos(a), s = std::sin(a);
+      return v * c + Cross(axis, v) * s + axis * (Dot(axis, v) * (1.0f - c));
+   }
+
+   struct Dice
+   {
+      uint64_t s;
+      explicit Dice(uint64_t seed) : s(seed * 0x9E3779B97F4A7C15ull + 0x1234567ull) {}
+      float Roll()   // 0..1
+      {
+         uint64_t z = (s += 0x9E3779B97F4A7C15ull);
+         z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+         z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+         return (float)((z ^ (z >> 31)) >> 40) / 16777216.0f;
+      }
+      float Swing() { return Roll() * 2.0f - 1.0f; }
+      V3 Ball()
+      {
+         for (;;)
+         {
+            const V3 v = { Swing(), Swing(), Swing() };
+            if (Dot(v, v) <= 1.0f)
+               return v;
+         }
+      }
+   };
+
+   // What makes a species itself.
+   struct Kind
+   {
+      float width;       // crown radius as a share of the height
+      float leader;      // how far up the trunk runs before it dissolves into limbs
+      float up, sag;     // pull toward the light, and of weight on long limbs
+      float trunk;       // trunk radius as a share of the height
+      float leaf;        // metres
+      float slim;        // leaf width over length
+      int count;         // leaves on a full tree
+      float hang;        // how much leaves droop
+   };
+   constexpr Kind kKinds[Tree::kSpeciesCount] = {
+      { 0.46f, 0.42f, 0.10f, 0.00f, 0.030f, 0.17f, 0.52f, 14000, 0.25f },
+      { 0.21f, 1.00f, 0.00f, 0.00f, 0.014f, 0.13f, 0.045f, 52000, 0.00f },
+      { 0.22f, 0.90f, 0.62f, 0.42f, 0.012f, 0.10f, 0.68f, 17000, 0.65f },
+   };
+
+   V3 At(const Tree::Joint& j) { return { j.p[0], j.p[1], j.p[2] }; }
+
+   int Add(std::vector<Tree::Joint>& joints, V3 p, int parent)
+   {
+      Tree::Joint j;
+      j.p[0] = p.x, j.p[1] = p.y, j.p[2] = p.z;
+      j.parent = parent;
+      joints.push_back(j);
+      return (int)joints.size() - 1;
+   }
+
+   // Crown radius, 0..1, at a share of the crown's own height.
+   float Outline(int species, float t)
+   {
+      if (t <= 0.0f || t >= 1.0f)
+         return 0.0f;
+      if (species == Tree::kBirch)
+         return std::pow(std::sin(kPi * std::pow(t, 0.62f)), 0.8f);
+      return std::pow(std::sin(kPi * std::pow(t, 0.80f)), 0.55f);
+   }
+
+   // Branches grow toward the free space around them; a spot that has been
+   // reached pulls no more.
+   void Reach(const Tree::Settings& s, const Kind& k, Dice& dice, std::vector<Tree::Joint>& joints)
+   {
+      const float h = s.height, base = h * s.bare, wide = h * k.width * s.spread;
+      const float fine = std::clamp(s.density, 0.0f, 1.0f);
+      // Slim crowns need finer wood to look as full.
+      const float step = h * (0.026f - 0.012f * fine) * std::clamp(k.width / 0.40f, 0.62f, 1.0f), reach = step * 7.0f, kill = step * 1.9f;
+      const int wanted = (int)(1400 + 5200 * fine);
+
+      // Lumps in the crown, so that it is not a lathe-turned egg.
+      V3 lump[7];
+      for (V3& l : lump)
+         l = Unit(dice.Ball());
+      std::vector<V3> spots;
+      spots.reserve(wanted);
+      for (int tries = 0; (int)spots.size() < wanted && tries < wanted * 40; tries++)
+      {
+         const float t = dice.Roll(), a = dice.Roll() * 2.0f * kPi, r = std::sqrt(dice.Roll());
+         const V3 dir = Unit({ std::cos(a), (t - 0.5f) * 1.6f, std::sin(a) });
+         float bulge = 0.0f;
+         for (const V3& l : lump)
+            bulge = std::max(bulge, Dot(dir, l));
+         const float edge = Outline(s.species, t) * (0.62f + 0.38f * bulge * bulge * bulge);
+         // Free space is worth more near the light: the shell fills first.
+         if (r > edge || dice.Roll() > 0.25f + 0.75f * r / std::max(edge, 1e-3f))
+            continue;
+         spots.push_back({ std::cos(a) * r * wide, base + t * (h - base), std::sin(a) * r * wide });
+      }
+
+      const float cell = reach;
+      const int nx = (int)(2.0f * wide / cell) + 3, ny = (int)(h / cell) + 3;
+      auto Cell = [&](float v, float from, int n) { return std::clamp((int)std::floor((v - from) / cell) + 1, 0, n - 1); };
+      std::vector<std::vector<int>> grid((size_t)nx * nx * ny);
+      for (int i = 0; i < (int)spots.size(); i++)
+         grid[((size_t)Cell(spots[i].y, 0.0f, ny) * nx + Cell(spots[i].z, -wide, nx)) * nx + Cell(spots[i].x, -wide, nx)].push_back(i);
+      std::vector<int> nearest(spots.size(), -1);
+      std::vector<float> best(spots.size(), reach * reach);
+      std::vector<char> gone(spots.size(), 0);
+      auto Sense = [&](int j) {
+         const V3 p = At(joints[j]);
+         const int cx = Cell(p.x, -wide, nx), cy = Cell(p.y, 0.0f, ny), cz = Cell(p.z, -wide, nx);
+         for (int y = std::max(cy - 1, 0); y <= std::min(cy + 1, ny - 1); y++)
+            for (int z = std::max(cz - 1, 0); z <= std::min(cz + 1, nx - 1); z++)
+               for (int x = std::max(cx - 1, 0); x <= std::min(cx + 1, nx - 1); x++)
+                  for (int i : grid[((size_t)y * nx + z) * nx + x])
+                  {
+                     if (gone[i])
+                        continue;
+                     const V3 d = spots[i] - p;
+                     const float d2 = Dot(d, d);
+                     if (d2 < best[i])
+                        best[i] = d2, nearest[i] = j;
+                     if (d2 < kill * kill)
+                        gone[i] = 1;
+                  }
+      };
+
+      // The trunk, up to where the limbs take over.
+      V3 p = { 0, 0, 0 }, dir = { 0, 1, 0 };
+      int last = Add(joints, p, -1);
+      while (p.y < base + (h - base) * k.leader)
+      {
+         dir = Unit(dir + dice.Ball() * (0.22f * s.gnarl) + V3{ -p.x, 0, -p.z } * (0.25f / h) + V3{ 0, 0.12f, 0 });
+         p = p + dir * step;
+         last = Add(joints, p, last);
+      }
+      for (int j = 0; j < (int)joints.size(); j++)
+         if (joints[j].p[1] > base * 0.9f)
+            Sense(j);
+
+      std::vector<V3> pull(joints.size());
+      std::vector<int> pulls(joints.size()), kids(joints.size(), 1);
+      std::vector<int> busy;
+      for (int round = 0; round < 260; round++)
+      {
+         busy.clear();
+         for (int i = 0; i < (int)spots.size(); i++)
+         {
+            if (gone[i] || nearest[i] < 0)
+               continue;
+            const int j = nearest[i];
+            if (pulls[j]++ == 0)
+               busy.push_back(j), pull[j] = { 0, 0, 0 };
+            pull[j] = pull[j] + Unit(spots[i] - At(joints[j]));
+         }
+         if (busy.empty())
+            break;
+         const int before = (int)joints.size();
+         for (int j : busy)
+         {
+            const V3 from = At(joints[j]);
+            const V3 was = joints[j].parent >= 0 ? Unit(from - At(joints[joints[j].parent])) : V3{ 0, 1, 0 };
+            const float out = std::sqrt(from.x * from.x + from.z * from.z) / std::max(wide, 1e-3f);
+            const V3 go = Unit(Unit(pull[j]) + was * 0.45f + dice.Ball() * (0.9f * s.gnarl) + V3{ 0, k.up - k.sag * 3.0f * out, 0 });
+            pulls[j] = 0;
+            // Two spots pulling opposite ways would hold a tip still for ever.
+            if (kids[j] >= 3)
+            {
+               for (size_t i = 0; i < spots.size(); i++)
+                  if (nearest[i] == j)
+                     gone[i] = 1;
+               continue;
+            }
+            kids[j]++;
+            Add(joints, from + go * step, j);
+         }
+         pull.resize(joints.size()), pulls.resize(joints.size(), 0), kids.resize(joints.size(), 0);
+         for (int j = before; j < (int)joints.size(); j++)
+            Sense(j);
+         if (joints.size() > 60000)
+            break;
+      }
+   }
+
+   // One stem to the top and a ring of branches for every year.
+   void Whorls(const Tree::Settings& s, const Kind& k, Dice& dice, std::vector<Tree::Joint>& joints)
+   {
+      const float h = s.height, fine = std::clamp(s.density, 0.0f, 1.0f);
+      const int rows = 72;
+      std::vector<int> stem;
+      V3 p = { 0, 0, 0 };
+      int last = Add(joints, p, -1);
+      stem.push_back(last);
+      const float leanX = dice.Swing() * 0.02f * s.gnarl * h, leanZ = dice.Swing() * 0.02f * s.gnarl * h;
+      for (int i = 1; i <= rows; i++)
+      {
+         const float t = (float)i / rows;
+         last = Add(joints, { leanX * std::sin(t * 3.0f), t * h, leanZ * std::sin(t * 2.3f) }, last);
+         stem.push_back(last);
+      }
+      const float gap = 0.050f - 0.022f * fine;
+      float turn = dice.Roll() * kPi;
+      for (float t = std::max(s.bare, 0.04f); t < 0.975f; t += gap * (1.0f - 0.45f * t) * (0.8f + 0.4f * dice.Roll()))
+      {
+         const float up = (t - s.bare) / std::max(1.0f - s.bare, 1e-3f);
+         const int around = 4 + (int)(dice.Roll() * 2.99f);
+         turn += 0.6f + dice.Roll();
+         for (int b = 0; b < around; b++)
+         {
+            const float a = turn + 2.0f * kPi * (b + 0.35f * dice.Swing()) / around;
+            const float full = h * k.width * s.spread * (0.012f + std::pow(1.0f - up, 0.95f)) * std::min(1.0f, 0.62f + 2.6f * up);
+            const float length = full * (0.72f + 0.36f * dice.Roll());
+            const float rise = -0.30f + 0.95f * up * up + 0.15f * dice.Swing();
+            V3 dir = Unit({ std::cos(a), rise, std::sin(a) });
+            const int steps = std::max(4, (int)(length / (h * 0.016f)));
+            const float step = length / steps;
+            const float at = std::clamp(t + 0.006f * dice.Swing(), 0.0f, 1.0f) * rows;
+            int on = stem[(int)at];
+            V3 q = At(joints[on]);
+            for (int i = 1; i <= steps; i++)
+            {
+               const float along = (float)i / steps;
+               dir = Unit(dir + V3{ 0, 0.085f * along, 0 } + dice.Ball() * (0.22f * s.gnarl));
+               q = q + dir * step;
+               on = Add(joints, q, on);
+               if (along < 0.18f || i == steps)
+                  continue;
+               const V3 flat = Unit(Cross(dir, { 0, 1, 0 }));
+               for (int side = -1; side <= 1; side += 2)
+               {
+                  if (dice.Roll() > 0.45f + 0.5f * fine)
+                     continue;
+                  const float twig = length * 0.34f * (1.08f - along) * (0.7f + 0.6f * dice.Roll()) + h * 0.008f;
+                  V3 d = Unit(dir * 0.75f + flat * (float)side + V3{ 0, -0.10f + 0.12f * dice.Swing(), 0 });
+                  const int bits = std::max(2, (int)(twig / (h * 0.014f)));
+                  V3 e = q;
+                  int tip = on;
+                  for (int n = 0; n < bits; n++)
+                  {
+                     d = Unit(d + dir * 0.10f + V3{ 0, 0.05f, 0 } + dice.Ball() * (0.2f * s.gnarl));
+                     e = e + d * (twig / bits);
+                     tip = Add(joints, e, tip);
+                  }
+               }
+            }
+         }
+      }
+   }
+
+   // Every branch carries what grows from it: r^n is the sum over its children.
+   void Thicken(std::vector<Tree::Joint>& joints, float trunk, float tip)
+   {
+      constexpr float kPipe = 2.3f;
+      std::vector<float> load(joints.size(), 0.0f);
+      const float least = std::pow(tip, kPipe);
+      for (int j = (int)joints.size() - 1; j >= 0; j--)
+      {
+         load[j] = std::max(load[j], least);
+         const int up = joints[j].parent;
+         if (up < 0)
+            continue;
+         load[up] += load[j];
+         if (joints[up].main < 0 || load[j] >= load[joints[up].main])
+            joints[up].main = j;
+      }
+      // Bent so that the foot comes out as thick as the species has it.
+      const float foot = std::pow(load[0], 1.0f / kPipe);
+      const float bend = foot > tip * 1.01f ? std::log(std::max(trunk / tip, 1.01f)) / std::log(foot / tip) : 1.0f;
+      for (size_t j = 0; j < joints.size(); j++)
+         joints[j].r = tip * std::pow(std::pow(load[j], 1.0f / kPipe) / tip, bend);
+   }
+
+   // A stem that runs to the top narrows evenly on the way.
+   void Taper(std::vector<Tree::Joint>& joints, float height, float tip)
+   {
+      const float foot = joints[0].r;
+      for (int j = 0; j >= 0; j = joints[j].main)
+         joints[j].r = std::min(joints[j].r, std::max(tip, foot * (1.0f - 0.97f * joints[j].p[1] / height)));
+      for (size_t j = 1; j < joints.size(); j++)
+         joints[j].r = std::min(joints[j].r, joints[joints[j].parent].r);
+   }
+
+   void Smooth(std::vector<Tree::Joint>& joints)
+   {
+      std::vector<V3> next(joints.size());
+      for (int pass = 0; pass < 2; pass++)
+      {
+         for (size_t j = 0; j < joints.size(); j++)
+         {
+            const Tree::Joint& me = joints[j];
+            next[j] = me.parent < 0 || me.main < 0 ? At(me) : At(me) * 0.5f + (At(joints[me.parent]) + At(joints[me.main])) * 0.25f;
+         }
+         for (size_t j = 0; j < joints.size(); j++)
+            joints[j].p[0] = next[j].x, joints[j].p[1] = next[j].y, joints[j].p[2] = next[j].z;
+      }
+   }
+
+   void Put(Mesh& m, V3 p, V3 n, float u, float v, float shade)
+   {
+      Vertex a;
+      a.px = p.x, a.py = p.y, a.pz = p.z;
+      a.nx = n.x, a.ny = n.y, a.nz = n.z;
+      a.u = u, a.v = v;
+      m.vertices.push_back(a);
+      for (int c = 0; c < 3; c++)
+         m.vertexColor.push_back(shade);
+   }
+
+   void Skin(const Tree::Settings& s, Dice& dice, const std::vector<Tree::Joint>& joints, Mesh& m)
+   {
+      const float foot = joints[0].r;
+      std::vector<int> run;
+      for (int start = 0; start < (int)joints.size(); start++)
+      {
+         const int up = joints[start].parent;
+         if (up >= 0 && joints[up].main == start)
+            continue;   // part of a branch already
+         run.clear();
+         if (up >= 0)
+            run.push_back(up);
+         for (int j = start; j >= 0; j = joints[j].main)
+            run.push_back(j);
+         if (run.size() < 2)
+            continue;
+         const float own = joints[start].r;
+         const int sides = std::clamp((int)std::lround(s.sides * std::pow(own / foot, 0.45f)), 3, std::max(3, s.sides));
+         const float round = std::max(1.0f, std::round(own / foot * 6.0f));
+         const float shade = 0.92f + 0.16f * dice.Roll();
+         V3 side = {}, was = {};
+         float along = dice.Roll();
+         const unsigned int first = (unsigned int)m.vertices.size();
+         for (size_t i = 0; i < run.size(); i++)
+         {
+            const V3 p = At(joints[run[i]]);
+            const V3 dir = Unit(At(joints[run[std::min(i + 1, run.size() - 1)]]) - At(joints[run[i > 0 ? i - 1 : 0]]));
+            if (i == 0)
+               side = Beside(dir);
+            else
+            {
+               const V3 step = p - was;
+               along += std::sqrt(Dot(step, step)) / (2.0f * kPi * std::max(own, 1e-4f)) * round;
+               side = Unit(side - dir * Dot(side, dir));
+            }
+            was = p;
+            const V3 over = Cross(dir, side);
+            float r = i == 0 && up >= 0 ? own : joints[run[i]].r;
+            const float flare = up < 0 ? std::exp(-p.y / (foot * 2.2f)) : 0.0f;
+            if (i + 1 == run.size())
+               r *= 0.35f;
+            for (int k = 0; k <= sides; k++)
+            {
+               const float a = 2.0f * kPi * k / sides;
+               const V3 n = side * std::cos(a) + over * std::sin(a);
+               const float root = 1.0f + flare * (0.55f + 0.30f * std::sin(a * 5.0f + s.seed));
+               Put(m, p + n * (r * root), n, round * k / sides, along, shade);
+            }
+         }
+         const unsigned int ring = (unsigned int)sides + 1;
+         for (unsigned int i = 0; i + 1 < run.size(); i++)
+            for (unsigned int k = 0; k < (unsigned int)sides; k++)
+            {
+               const unsigned int a = first + i * ring + k, b = a + 1, c = a + ring, d = c + 1;
+               for (unsigned int v : { a, b, c, b, d, c })
+                  m.indices.push_back(v);
+            }
+      }
+   }
+
+   // Leaves have a real outline, folded along the rib. A ray that meets one
+   // needs no picture to know whether it hit.
+   int Leaf(const Tree::Settings& s, const Kind& k, Dice& dice, const std::vector<Tree::Joint>& joints, Mesh& m)
+   {
+      const float thin = joints[0].r * (s.species == Tree::kPine ? 0.16f : 0.13f);
+      std::vector<int> bears;
+      for (int j = 1; j < (int)joints.size(); j++)
+         if (joints[j].r < thin && joints[j].parent >= 0)
+            bears.push_back(j);
+      if (bears.empty() || s.leaves <= 0.0f)
+         return 0;
+      const float scale = s.height / 8.0f, size = k.leaf * s.leafSize * std::pow(scale, 0.35f);
+      const float each = k.count * s.leaves / bears.size();
+      float owed = 0.0f, turn = 0.0f;
+      int count = 0;
+      for (int j : bears)
+      {
+         const V3 b = At(joints[j]), a = At(joints[joints[j].parent]), dir = Unit(b - a), side = Beside(dir);
+         for (owed += each; owed >= 1.0f; owed -= 1.0f, count++)
+         {
+            turn += kGolden + 0.5f * dice.Swing();
+            const V3 out = Turned(side, dir, turn);
+            const V3 at = a + (b - a) * dice.Roll();
+            const float shade = 0.72f + 0.5f * dice.Roll();
+            const unsigned int v = (unsigned int)m.vertices.size();
+            if (s.species == Tree::kPine)
+            {
+               const float l = size * (0.7f + 0.5f * dice.Roll()), w = l * k.slim;
+               const V3 go = Unit(out + dir * 0.85f), across = Unit(Cross(go, dice.Ball() + dir * 0.01f)), n = Unit(Cross(across, go));
+               Put(m, at - across * w, n, 0.0f, 0.0f, shade);
+               Put(m, at + across * w, n, 1.0f, 0.0f, shade);
+               Put(m, at + go * l, n, 0.5f, 1.0f, shade);
+               for (unsigned int i = 0; i < 3; i++)
+                  m.indices.push_back(v + i);
+               continue;
+            }
+            const float l = size * (0.65f + 0.6f * dice.Roll()), w = l * k.slim * 0.5f;
+            const V3 go = Unit(out + dir * 0.55f + dice.Ball() * 0.35f + V3{ 0, -k.hang * 1.6f, 0 });
+            // The blade faces the sky as far as its stalk lets it.
+            const V3 face = Unit(V3{ 0, 1, 0 } + out * 0.35f + dice.Ball() * 0.65f);
+            const V3 across = Unit(Cross(go, face)), n = Unit(Cross(across, go));
+            const V3 stalk = at + go * (l * 0.18f), lift = n * (w * 0.35f), curl = n * (-l * 0.12f);
+            const V3 left = Unit(n - across * 0.33f), right = Unit(n + across * 0.33f);
+            Put(m, stalk, n, 0.5f, 0.0f, shade);
+            Put(m, stalk + go * (l * 0.34f) - across * w + lift, left, 0.0f, 0.34f, shade);
+            Put(m, stalk + go * (l * 0.68f) - across * (w * 0.78f) + lift + curl * 0.4f, left, 0.11f, 0.68f, shade);
+            Put(m, stalk + go * l + curl, n, 0.5f, 1.0f, shade);
+            Put(m, stalk + go * (l * 0.68f) + across * (w * 0.78f) + lift + curl * 0.4f, right, 0.89f, 0.68f, shade);
+            Put(m, stalk + go * (l * 0.34f) + across * w + lift, right, 1.0f, 0.34f, shade);
+            for (unsigned int i : { 0u, 2u, 1u, 0u, 3u, 2u, 0u, 4u, 3u, 0u, 5u, 4u })
+               m.indices.push_back(v + i);
+         }
+      }
+      return count;
+   }
+}
+
+void Tree::Build(const Settings& s, Grown& out)
+{
+   out = Grown();
+   const Kind& k = kKinds[std::clamp(s.species, 0, (int)kSpeciesCount - 1)];
+   Dice dice((uint64_t)(uint32_t)s.seed * kSpeciesCount + s.species);
+   if (s.species == kPine)
+      Whorls(s, k, dice, out.joints);
+   else
+      Reach(s, k, dice, out.joints);
+   Thicken(out.joints, s.height * k.trunk, s.height * 0.00045f);
+   if (k.leader > 0.8f)
+      Taper(out.joints, s.height, s.height * 0.00045f);
+   Smooth(out.joints);
+   Skin(s, dice, out.joints, out.wood);
+   out.leafCount = Leaf(s, k, dice, out.joints, out.foliage);
+   for (const Joint& j : out.joints)
+   {
+      out.tall = std::max(out.tall, j.p[1]);
+      out.crown = std::max(out.crown, std::sqrt(j.p[0] * j.p[0] + j.p[2] * j.p[2]));
+   }
+}

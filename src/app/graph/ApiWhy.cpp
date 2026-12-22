@@ -2,12 +2,14 @@
 // Known faults (a wire, a file, an error in code) are read directly. For the rest the answer is proved, not guessed:
 // find the first node on the way where the signal dies, put its controls back to their defaults, and keep only the
 // ones without which it stays dead.
+#include "audio/ParamMailbox.h"
 #include "app/graph/ApiRegistry.h"
 
 #include <algorithm>
 #include <cmath>
 #include <filesystem>
 #include <functional>
+#include <map>
 #include <memory>
 #include <set>
 
@@ -25,6 +27,7 @@ namespace app::api
       using Params = std::vector<std::pair<std::string, std::string>>;
       constexpr double kRate = 48000.0;
       constexpr double kSilent = 0.0032; // -50 dB
+      constexpr double kPatience = 4.0;  // seconds listened to a control that moves
 
       std::string NameOf(const GraphNode& gn) { return gn.patchId.empty() ? NodeTitle(gn) : gn.patchId; }
       double Round(double v) { return std::isfinite(v) ? std::round(v * 1e4) / 1e4 : v; }
@@ -73,10 +76,54 @@ namespace app::api
          bool ok = false;
       };
 
-      Sound Hear(const Patch::Data& data, int index, double seconds)
+      // Every control an LFO, envelope or expression drives in what `index` is made from, played through once and
+      // written down. Empty when nothing is driven, which costs nothing.
+      std::vector<OfflineGraph::Moves> Driven(const Patch::Data& data, int index, double seconds)
+      {
+         const std::vector<int> chain = ChainTo(index);
+         std::set<int> moving;
+         for (const auto& m : data.modulation)
+            if (std::find(chain.begin(), chain.end(), m.dstIndex) != chain.end())
+               moving.insert(m.dstIndex);
+         for (const auto& e : data.expressions)
+            if (std::find(chain.begin(), chain.end(), e.dstIndex) != chain.end())
+               moving.insert(e.dstIndex);
+         std::vector<OfflineGraph::Moves> out;
+         if (moving.empty())
+            return out;
+         std::map<std::pair<int, std::string>, OfflineGraph::Moves> kept;
+         for (OfflineRun run; run.Seconds() < seconds; run.Step())
+            for (const int i : moving)
+            {
+               GraphNode* gn = FindNodeByIndex(i);
+               Params now;
+               if (gn != nullptr && gn->node != nullptr)
+                  Patch::SaveParams(gn->node.get(), now);
+               for (auto& [key, text] : now)
+               {
+                  OfflineGraph::Moves& m = kept[{ i, key }];
+                  if (m.at.empty() || m.at.back().second != text)
+                     m.at.push_back({ run.Seconds(), text });
+               }
+            }
+         for (auto& [id, m] : kept)
+            if (m.at.size() > 1)
+            {
+               m.node = id.first, m.key = id.second;
+               out.push_back(std::move(m));
+            }
+         return out;
+      }
+
+      Sound Hear(const Patch::Data& data, int index, double seconds, std::vector<OfflineGraph::Moves> moves = {})
       {
          Sound s;
          OfflineGraph g;
+         for (OfflineGraph::Moves& m : moves)
+            g.AddMoves(std::move(m));
+         // The last frame's stamp is on the window's clock, not this one's: without this a moved control glides
+         // towards a moment that never comes. The next frame stamps it again.
+         ParamMailbox::PublishFrame(-1.0, 0.0);
          if (!g.Build(data, index) || !g.Prepare(kRate) || !g.Render((int)(seconds * kRate), s.l, s.r))
             return s;
          double sum = 0;
@@ -359,7 +406,10 @@ namespace app::api
                GraphNode* gn = FindNodeByIndex(i);
                if (gn == nullptr || gn->node->bypassed || dynamic_cast<IAudioSource*>(gn->node.get()) == nullptr)
                   continue;
-               const Sound s = Hear(data, i, 0.5);
+               Sound s = Hear(data, i, 0.5);
+               if (s.peak < kSilent) // at rest: something may be turning it up later
+                  if (auto moves = Driven(data, i, kPatience); !moves.empty())
+                     s = Hear(data, i, kPatience, std::move(moves));
                path.push_back({ { "id", NameOf(*gn) }, { "peak_db", Db(s.peak) } });
                const auto in = InputsOf(i);
                const bool fed = std::any_of(in.begin(), in.end(), [&](int k) { return loud.count(k) != 0; });
@@ -480,7 +530,8 @@ namespace app::api
             }
             index = gn->index;
          }
-         const Sound s = Hear(BuildPatchData(), index, p.value("seconds", 1.0));
+         const Patch::Data data = BuildPatchData();
+         const Sound s = Hear(data, index, p.value("seconds", 1.0), Driven(data, index, p.value("seconds", 1.0)));
          if (!s.ok)
          {
             error = "could not play " + NodeTitle(*gn);
@@ -613,6 +664,23 @@ namespace app::api
             out["note"] = "no folder has been added yet: library add <folder>";
          return true;
       }
+   }
+
+   std::vector<int> ChainTo(int index)
+   {
+      ReadWiring();
+      std::set<int> seen;
+      std::vector<int> order;
+      Upstream(index, seen, order);
+      return order;
+   }
+
+   bool HearNode(int index, double seconds, std::vector<float>& l, std::vector<float>& r)
+   {
+      const Patch::Data data = BuildPatchData();
+      Sound s = Hear(data, index, seconds, Driven(data, index, seconds));
+      l.swap(s.l), r.swap(s.r);
+      return s.ok;
    }
 
    void DeclareWhy()

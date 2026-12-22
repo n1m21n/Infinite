@@ -1173,6 +1173,12 @@ void DrawNodeBodies(FrameCtx& fc)
                   DrawLiquidParams(n);
                else if (auto* n = dynamic_cast<TerrainNode*>(gn.node.get()))
                   DrawTerrainParams(n);
+               else if (auto* n = dynamic_cast<WalkerNode*>(gn.node.get()))
+                  DrawWalkerParams(n);
+               else if (auto* n = dynamic_cast<TreeNode*>(gn.node.get()))
+                  DrawTreeParams(n);
+               else if (auto* n = dynamic_cast<ForestNode*>(gn.node.get()))
+                  DrawForestParams(n);
                else if (auto* n = dynamic_cast<SandNode*>(gn.node.get()))
                   DrawSandParams(n);
                else if (auto* n = dynamic_cast<ReactionDiffusionNode*>(gn.node.get()))

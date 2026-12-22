@@ -583,6 +583,8 @@ namespace Patch
       // Field Patcher scratch pages, pins and tab names, one `fieldpage` line per line of
       // FieldPatcherSaveState (which escapes its own newlines and tabs). Empty: none.
       std::string fieldPages;
+      // What must stay true of this patch, one `check` line each, as one-line JSON (app/graph/ApiMeasure.cpp).
+      std::vector<std::string> checks;
       ArrangeSettingsRecord arrangeSettings;
       ViewportRecord viewport;
       // True when the file used an `id` line or a word where an index goes, so

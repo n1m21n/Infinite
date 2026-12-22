@@ -5,6 +5,16 @@
 #include "nodes/AudioEffectNode.h"
 #include "nodes/DrumSequencerNode.h"
 #include "nodes/FieldSynthNode.h"
+#include "nodes/VmpcNode.h"
+#include "nodes/SpectralFieldNode.h"
+#include "nodes/SlicerNode.h"
+#include "nodes/PaulStretchNode.h"
+#include "nodes/MpcNode.h"
+#include "nodes/MolderNode.h"
+#include "nodes/GrainMolderNode.h"
+#include "nodes/FieldSampleNode.h"
+#include "nodes/FieldNotesNode.h"
+#include "nodes/AnalyzeNodes.h"
 #include "nodes/GranularNode.h"
 #include "nodes/PartialsNode.h"
 #include "nodes/SamplerNode.h"
@@ -45,7 +55,7 @@ namespace
       return node->AudioNodeForNotePorts();
    }
 
-   // File-backed and compiled params load here, as on patch load, for the node types a style card places.
+   // File-backed and compiled params load here, as on patch load, for every node that makes sound (a plugin aside: it loads on its own time).
    void ReloadDerivedState(INode* node)
    {
       if (auto* sampler = dynamic_cast<SamplerNode*>(node))
@@ -58,6 +68,26 @@ namespace
          drum->ReloadFromPaths();
       if (auto* fsn = dynamic_cast<FieldSynthNode*>(node))
          fsn->Apply();
+      if (auto* n = dynamic_cast<FieldSampleNode*>(node))
+         n->Apply();
+      if (auto* n = dynamic_cast<FieldNotesNode*>(node))
+         n->Apply();
+      if (auto* n = dynamic_cast<SpectralFieldNode*>(node))
+         n->Apply();
+      if (auto* n = dynamic_cast<AudioFileNode*>(node))
+         n->ReloadFromPath();
+      if (auto* n = dynamic_cast<SlicerNode*>(node))
+         n->ReloadFromPath();
+      if (auto* n = dynamic_cast<PaulStretchNode*>(node))
+         n->ReloadFromPath();
+      if (auto* n = dynamic_cast<MolderNode*>(node))
+         n->ReloadFromPath();
+      if (auto* n = dynamic_cast<GrainMolderNode*>(node))
+         n->ReloadFromPath();
+      if (auto* n = dynamic_cast<MpcNode*>(node))
+         n->ReloadFromPaths();
+      if (auto* n = dynamic_cast<VmpcNode*>(node))
+         n->ReloadFromPaths();
    }
 
    // True while a node is still making what it plays from, on its own job:
@@ -250,6 +280,7 @@ bool OfflineGraph::Prepare(double sampleRate)
 
    // Cook, prepare, cook: PrepareToPlay seeds each node's smoothers from
    // what the first cook pushed (the DSP fixtures' order, DspFixtures3.cpp).
+   ApplyMoves(0.0); // start from where each control starts, not glide there
    Cook();
    for (Entry& e : mOrder)
    {
@@ -305,6 +336,23 @@ void OfflineGraph::ApplyMotions(double beats)
       snprintf(text, sizeof(text), "%g", v);
       Patch::LoadParams(n, { { m.key, text } });
    }
+}
+
+bool OfflineGraph::ApplyMoves(double seconds)
+{
+   bool any = false;
+   for (Moves& m : mMoves)
+   {
+      const size_t was = m.next;
+      while (m.next < m.at.size() && m.at[m.next].first <= seconds)
+         m.next++;
+      INode* n = m.next > was ? NodeAt(m.node) : nullptr;
+      if (n == nullptr)
+         continue;
+      Patch::LoadParams(n, { { m.key, m.at[m.next - 1].second } });
+      any = true;
+   }
+   return any;
 }
 
 void OfflineGraph::ProcessEntry(Entry& e, int n)
@@ -381,6 +429,8 @@ bool OfflineGraph::Render(int frames, std::vector<float>& left, std::vector<floa
          ApplyMotions(mClock.BlockStartBeats());
          Cook();
       }
+      if (!mMoves.empty() && ApplyMoves(done / mSampleRate))
+         Cook();
       for (Entry& e : mOrder)
          ProcessEntry(e, n);
       const float* l = mBuffers[(size_t)tapEntry.firstOutput * 2].data();

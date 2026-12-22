@@ -1646,7 +1646,10 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
       gHeadlessProbeAll = false;
 
       // E_BAD_PARAM needs drawn nodes, so it is checked here on the loaded
-      // graph rather than in the strict pass before load.
+      // graph rather than in the strict pass before load. A session is checked once, before it
+      // opens: after that its code is being edited, and a half-written kernel must not end it.
+      static bool sServing = false;
+      if (!sServing)
       {
          for (const ParamRef& r : Modulation::Instance().FrameParams())
             if (GraphNode* g = FindNodeByIndex(r.nodeIndex))
@@ -1696,6 +1699,7 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
 
       if (job.mode == Headless::Mode::Edit && job.serve)
       {
+         sServing = true;
          if (ServeSession(job, sStatus))
             return;
          sStatus.ok = sStatus.errors.empty();

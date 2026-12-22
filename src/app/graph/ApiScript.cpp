@@ -197,6 +197,9 @@ namespace app::api
       }
    }
 
+   bool PackPicture(std::vector<unsigned char> px, int w, int h, int size, json& out, std::string& error) { return Pack(std::move(px), w, h, size, out, error); }
+   std::vector<unsigned char> ShrinkPicture(const std::vector<unsigned char>& px, int w, int h, int tw, int th) { return Shrink(px, w, h, tw, th); }
+
    void DeclareScript()
    {
       const auto add = [](const char* name, const char* area, const char* about, const char* args, const char* returns, const char* example, Cost cost, Run run)

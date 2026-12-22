@@ -309,6 +309,53 @@ namespace params
       constexpr size_t drag_points = 2;
    }
 
+   // Walker (REGISTER_NODE WalkerNode): the ranges its gains were tuned for
+   namespace Walker
+   {
+      constexpr float slope_hi = 10.0f;
+      constexpr float stairs_hi = 0.10f;
+      constexpr int count_hi = 40;
+      constexpr float push_hi = 100.0f;
+      constexpr float every_hi = 20.0f;
+      constexpr float speed_hi = 2.0f;
+      constexpr float bulge_hi = 3.0f;
+      constexpr float size_lo = 0.05f;
+      constexpr float size_hi = 10.0f;
+      constexpr float turn_hi = 180.0f;
+      constexpr float pos_hi = 20.0f;
+   }
+
+   // Tree (REGISTER_NODE TreeNode)
+   namespace Tree
+   {
+      constexpr int seed_hi = 1000;
+      constexpr float height_lo = 0.1f;
+      constexpr float height_hi = 30.0f;
+      constexpr float spread_lo = 0.4f;
+      constexpr float spread_hi = 2.0f;
+      constexpr float bare_hi = 0.8f;
+      constexpr float leaf_lo = 0.3f;
+      constexpr float leaf_hi = 3.0f;
+      constexpr int sides_lo = 4;
+      constexpr int sides_hi = 24;
+      constexpr float turn_hi = 180.0f;
+      constexpr float pos_hi = 20.0f;
+   }
+
+   // Forest (REGISTER_NODE ForestNode)
+   namespace Forest
+   {
+      constexpr int seed_hi = 1000;
+      constexpr int count_hi = 20000;
+      constexpr float size_lo = 0.05f;
+      constexpr float size_hi = 10.0f;
+      constexpr float area_lo = 1.0f;
+      constexpr float area_hi = 100.0f;
+      constexpr float steepest_lo = 5.0f;
+      constexpr float steepest_hi = 80.0f;
+      constexpr int shapes_hi = 16;
+   }
+
    // Terrain (REGISTER_NODE TerrainNode)
    namespace Terrain
    {

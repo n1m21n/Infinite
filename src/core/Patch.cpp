@@ -606,6 +606,9 @@ static void WriteBody(std::ostream& file, const Data& data)
          at = nl == std::string::npos ? data.fieldPages.size() : nl + 1;
       }
    }
+   for (const std::string& c : data.checks)
+      if (c.find('\n') == std::string::npos)
+         file << "check " << c << "\n";
    {
       // Painted pixels: a param that names tiles (2D View paint layers) brings them along.
       std::vector<std::string> keys;
@@ -1532,6 +1535,13 @@ bool ReadStream(std::istream& file, Data& outData, std::string& outError)
          if (!rest.empty() && rest[0] == ' ')
             rest.erase(0, 1);
          outData.studio += rest + "\n";
+      }
+      else if (tag == "check")
+      {
+         std::string rest;
+         std::getline(in, rest);
+         if (const size_t from = rest.find_first_not_of(' '); from != std::string::npos)
+            outData.checks.push_back(rest.substr(from));
       }
       else if (tag == "fieldpage")
       {

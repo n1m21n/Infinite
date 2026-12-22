@@ -665,6 +665,124 @@ namespace app
       };
    }
 
+   namespace
+   {
+      using WalkerRow = params::Row<WalkerNode>;
+      const WalkerRow kWalkerGround[] = {
+         WalkerRow::Slider<&WalkerNode::slope>("slope", -params::Walker::slope_hi, params::Walker::slope_hi).Fmt("%.1f"),
+         WalkerRow::Slider<&WalkerNode::stairs>("stair height", 0.0f, params::Walker::stairs_hi),
+         WalkerRow::SliderInt<&WalkerNode::stairCount>("stairs", 1, params::Walker::count_hi),
+         WalkerRow::Slider<&WalkerNode::push>("push", -params::Walker::push_hi, params::Walker::push_hi).Fmt("%.0f"),
+         WalkerRow::Slider<&WalkerNode::pushEvery>("push every", 0.0f, params::Walker::every_hi).Fmt("%.1f s"),
+         WalkerRow::Slider<&WalkerNode::speed>("time", 0.0f, params::Walker::speed_hi),
+         WalkerRow::Toggle<&WalkerNode::stay>("stay in place"),
+      };
+      const WalkerRow kWalkerLook[] = {
+         WalkerRow::Toggle<&WalkerNode::showMuscles>("show muscles"),
+         WalkerRow::Slider<&WalkerNode::bulge>("bulge", 0.0f, params::Walker::bulge_hi),
+         WalkerRow::Colour<&WalkerNode::skin>("skin"),
+         WalkerRow::Colour<&WalkerNode::muscle>("muscle"),
+         WalkerRow::Toggle<&WalkerNode::showGround>("show ground"),
+         WalkerRow::Colour<&WalkerNode::ground>("ground"),
+         WalkerRow::Slider<&WalkerNode::roughness>("roughness", 0.0f, 1.0f),
+      };
+      const WalkerRow kWalkerPlace[] = {
+         WalkerRow::Slider<&WalkerNode::size>("size", params::Walker::size_lo, params::Walker::size_hi),
+         WalkerRow::Slider<&WalkerNode::turn>("turn", -params::Walker::turn_hi, params::Walker::turn_hi).Fmt("%.0f"),
+         WalkerRow::Slider<&WalkerNode::posX>("position x", -params::Walker::pos_hi, params::Walker::pos_hi),
+         WalkerRow::Slider<&WalkerNode::posY>("position y", -params::Walker::pos_hi, params::Walker::pos_hi),
+         WalkerRow::Slider<&WalkerNode::posZ>("position z", -params::Walker::pos_hi, params::Walker::pos_hi),
+      };
+   }
+
+   namespace
+   {
+      using TreeRow = params::Row<TreeNode>;
+      const TreeRow kTreeGrowth[] = {
+         TreeRow::Choice<&TreeNode::species>("species", &TreeNode::SpeciesNames),
+         TreeRow::SliderInt<&TreeNode::seed>("seed", 0, params::Tree::seed_hi),
+         TreeRow::Slider<&TreeNode::height>("height", params::Tree::height_lo, params::Tree::height_hi),
+         TreeRow::Slider<&TreeNode::spread>("spread", params::Tree::spread_lo, params::Tree::spread_hi),
+         TreeRow::Slider<&TreeNode::density>("density", 0.0f, 1.0f),
+         TreeRow::Slider<&TreeNode::gnarl>("gnarl", 0.0f, 1.0f),
+         TreeRow::Slider<&TreeNode::bare>("bare trunk", 0.0f, params::Tree::bare_hi),
+      };
+      const TreeRow kTreeLook[] = {
+         TreeRow::Slider<&TreeNode::leaves>("leaves", 0.0f, 1.0f),
+         TreeRow::Slider<&TreeNode::leafSize>("leaf size", params::Tree::leaf_lo, params::Tree::leaf_hi),
+         TreeRow::Colour<&TreeNode::leaf>("leaf"),
+         TreeRow::Slider<&TreeNode::through>("light through", 0.0f, 1.0f),
+         TreeRow::Colour<&TreeNode::bark>("bark"),
+         TreeRow::Slider<&TreeNode::roughness>("roughness", 0.0f, 1.0f),
+         TreeRow::SliderInt<&TreeNode::sides>("branch sides", params::Tree::sides_lo, params::Tree::sides_hi),
+      };
+      const TreeRow kTreePlace[] = {
+         TreeRow::Slider<&TreeNode::turn>("turn", -params::Tree::turn_hi, params::Tree::turn_hi).Fmt("%.0f"),
+         TreeRow::Slider<&TreeNode::posX>("position x", -params::Tree::pos_hi, params::Tree::pos_hi),
+         TreeRow::Slider<&TreeNode::posY>("position y", -params::Tree::pos_hi, params::Tree::pos_hi),
+         TreeRow::Slider<&TreeNode::posZ>("position z", -params::Tree::pos_hi, params::Tree::pos_hi),
+      };
+
+      using ForestRow = params::Row<ForestNode>;
+      const ForestRow kForestStand[] = {
+         ForestRow::SliderInt<&ForestNode::count>("trees", 0, params::Forest::count_hi),
+         ForestRow::SliderInt<&ForestNode::seed>("seed", 0, params::Forest::seed_hi),
+         ForestRow::Slider<&ForestNode::size>("tree height", params::Forest::size_lo, params::Forest::size_hi),
+         ForestRow::Slider<&ForestNode::age>("age", 0.0f, 1.0f),
+         ForestRow::Slider<&ForestNode::clump>("clearings", 0.0f, 1.0f),
+         ForestRow::Slider<&ForestNode::mix>("mingle", 0.0f, 1.0f),
+         ForestRow::Slider<&ForestNode::steepest>("steepest", params::Forest::steepest_lo, params::Forest::steepest_hi).Fmt("%.0f"),
+         ForestRow::Slider<&ForestNode::treeline>("tree line", 0.0f, 1.0f),
+         ForestRow::Slider<&ForestNode::area>("area", params::Forest::area_lo, params::Forest::area_hi),
+      };
+      const ForestRow kForestTrees[] = {
+         ForestRow::Toggle<&ForestNode::oak>("oak"),
+         ForestRow::Toggle<&ForestNode::pine>("pine"),
+         ForestRow::Toggle<&ForestNode::birch>("birch"),
+         ForestRow::SliderInt<&ForestNode::shapes>("shapes", 1, params::Forest::shapes_hi),
+         ForestRow::Slider<&ForestNode::detail>("detail", 0.0f, 1.0f),
+         ForestRow::Slider<&ForestNode::gnarl>("gnarl", 0.0f, 1.0f),
+      };
+      const ForestRow kForestLook[] = {
+         ForestRow::Colour<&ForestNode::oakLeaf>("oak leaf"),
+         ForestRow::Colour<&ForestNode::pineLeaf>("pine leaf"),
+         ForestRow::Colour<&ForestNode::birchLeaf>("birch leaf"),
+         ForestRow::Slider<&ForestNode::vary>("vary", 0.0f, 1.0f),
+         ForestRow::Slider<&ForestNode::through>("light through", 0.0f, 1.0f),
+         ForestRow::Colour<&ForestNode::bark>("bark"),
+      };
+   }
+
+   void DrawTreeParams(TreeNode* n)
+   {
+      NodeSeparator("growth");
+      Ui::DrawParams(n, kTreeGrowth);
+      NodeSeparator("look");
+      Ui::DrawParams(n, kTreeLook);
+      NodeSeparator("place");
+      Ui::DrawParams(n, kTreePlace);
+   }
+
+   void DrawForestParams(ForestNode* n)
+   {
+      NodeSeparator("stand");
+      Ui::DrawParams(n, kForestStand);
+      NodeSeparator("trees");
+      Ui::DrawParams(n, kForestTrees);
+      NodeSeparator("look");
+      Ui::DrawParams(n, kForestLook);
+   }
+
+   void DrawWalkerParams(WalkerNode* n)
+   {
+      NodeSeparator("walk");
+      Ui::DrawParams(n, kWalkerGround);
+      NodeSeparator("look");
+      Ui::DrawParams(n, kWalkerLook);
+      NodeSeparator("place");
+      Ui::DrawParams(n, kWalkerPlace);
+   }
+
    void DrawTerrainParams(TerrainNode* n)
    {
       NodeSeparator("land");

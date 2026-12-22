@@ -37,6 +37,16 @@ public:
       double phase = 0.0;      // 0..1
    };
 
+   // A control's recorded movement: its saved text at each moment it changed, in seconds from the start.
+   // Replayed once a block, so what drives it (an LFO, an envelope, an expression) is heard as it played.
+   struct Moves
+   {
+      int node = 0;
+      std::string key;
+      std::vector<std::pair<double, std::string>> at;
+      size_t next = 0;
+   };
+
    OfflineGraph();
    ~OfflineGraph();
 
@@ -45,6 +55,7 @@ public:
    // Unknown types, and cables to them, are skipped and listed in Error().
    bool Build(const Patch::Data& data, int tapIndex);
    void AddMotion(const Motion& m) { mMotions.push_back(m); }
+   void AddMoves(Moves m) { mMoves.push_back(std::move(m)); }
 
    // Sets the clock (tempo, key, scale from `data.transport`), prepares and
    // cooks every node. False when the tap is not an audio source.
@@ -81,11 +92,13 @@ private:
    void Collect(INode* node, std::vector<INode*>& visiting);
    void Cook();
    void ApplyMotions(double beats);
+   bool ApplyMoves(double seconds);
    void ProcessEntry(Entry& e, int n);
 
    std::vector<Owned> mNodes;
    std::vector<Entry> mOrder;
    std::vector<Motion> mMotions;
+   std::vector<Moves> mMoves;
    struct Wire;
    std::vector<Wire> mWires; // every note cable, with the cursor its consumer reads
    std::vector<std::vector<float>> mBuffers; // two per output: L then R

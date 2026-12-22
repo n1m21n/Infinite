@@ -723,6 +723,8 @@ namespace app::api
                box->Restart();
             else if (auto* smoke = dynamic_cast<SmokeNode*>(n))
                smoke->Restart();
+            else if (auto* walker = dynamic_cast<WalkerNode*>(n))
+               walker->Restart();
             else
                continue;
             names.push_back(NameOf(gn));
