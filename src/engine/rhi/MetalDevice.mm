@@ -3306,18 +3306,27 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          mBlas = [NSMutableArray array];
          mBlasDirty.assign(mMeshes.size(), 0);
          mBlasRefit.assign(mMeshes.size(), 0);
-         for (size_t at = 0; at < mMeshes.size();)
+         mBlasGone.assign(mMeshes.size(), 0);
+         std::vector<size_t> all(mMeshes.size());
+         for (size_t i = 0; i < all.size(); i++) all[i] = i;
+         return BuildStill(all);
+      }
+      // The still structures of these meshes, in mesh order: put in their place, or added at the end.
+      bool BuildStill(const std::vector<size_t>& which)
+      {
+         for (size_t at = 0; at < which.size();)
          {
+            const size_t from = at;
             @autoreleasepool
             {
                NSMutableArray<id<MTLAccelerationStructure>>* full = [NSMutableArray array];
                id<MTLCommandBuffer> cb = [mQueue commandBuffer];
                id<MTLAccelerationStructureCommandEncoder> ae = [cb accelerationStructureCommandEncoder];
-               id<MTLBuffer> sizes = [mDev newBufferWithLength:(mMeshes.size() - at) * 4 options:MTLResourceStorageModeShared];
+               id<MTLBuffer> sizes = [mDev newBufferWithLength:(which.size() - at) * 4 options:MTLResourceStorageModeShared];
                NSUInteger bytes = 0;
-               for (; at < mMeshes.size() && bytes < (64u << 20); at++)
+               for (; at < which.size() && bytes < (64u << 20); at++)
                {
-                  MTLPrimitiveAccelerationStructureDescriptor* ad = BlasDesc(mMeshes[at], false);
+                  MTLPrimitiveAccelerationStructureDescriptor* ad = BlasDesc(mMeshes[which[at]], false);
                   const MTLAccelerationStructureSizes sz = [mDev accelerationStructureSizesWithDescriptor:ad];
                   id<MTLAccelerationStructure> as = [mDev newAccelerationStructureWithSize:sz.accelerationStructureSize];
                   id<MTLBuffer> scratch = [mDev newBufferWithLength:std::max<NSUInteger>(sz.buildScratchBufferSize, 16) options:MTLResourceStorageModePrivate];
@@ -3347,7 +3356,9 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                   id<MTLAccelerationStructure> as = small > 0 && small < full[k].size ? [mDev newAccelerationStructureWithSize:small] : nil;
                   if (as)
                      [ae copyAndCompactAccelerationStructure:full[k] toAccelerationStructure:as];
-                  [mBlas addObject:as ? as : full[k]];
+                  const size_t m = which[from + k];
+                  if (m < mBlas.count) [mBlas replaceObjectAtIndex:m withObject:as ? as : full[k]];
+                  else [mBlas addObject:as ? as : full[k]];
                }
                [ae endEncoding];
                [cb commit];
@@ -3357,6 +3368,45 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             }
          }
          return true;
+      }
+      // A final render whose copies are all merged never enters those meshes' own structures (a fifth of a garden's
+      // memory): they make way for one triangle until something needs them again.
+      void DropMerged(const engine::Frame& fr, const std::vector<int>& pick)
+      {
+         std::vector<char> in1(fr.instances.size(), 0), lone(mMeshes.size(), 0), used(mMeshes.size(), 0);
+         for (int i : pick) in1[(size_t)i] = 1;
+         for (size_t i = 0; i < fr.instances.size(); i++)
+         {
+            const int m = std::max(0, std::min(fr.instances[i].mesh, (int)mMeshes.size() - 1));
+            (in1[i] ? used : lone)[(size_t)m] = 1;
+         }
+         for (size_t m = 0; m < used.size() && m < mBlas.count && m < mBlasGone.size(); m++)
+         {
+            if (!used[m] || lone[m] || mBlasGone[m] || mBlasRefit[m] || mBlasDirty[m])
+               continue;
+            if (!mBlasNone)
+            {
+               Gpu one = mMeshes[m];
+               one.count = 3;
+               MTLPrimitiveAccelerationStructureDescriptor* ad = BlasDesc(one, false);
+               const MTLAccelerationStructureSizes sz = [mDev accelerationStructureSizesWithDescriptor:ad];
+               id<MTLAccelerationStructure> as = [mDev newAccelerationStructureWithSize:sz.accelerationStructureSize];
+               id<MTLBuffer> scratch = [mDev newBufferWithLength:std::max<NSUInteger>(sz.buildScratchBufferSize, 16) options:MTLResourceStorageModePrivate];
+               if (!as || !scratch)
+                  return;
+               id<MTLCommandBuffer> cb = [mQueue commandBuffer];
+               id<MTLAccelerationStructureCommandEncoder> ae = [cb accelerationStructureCommandEncoder];
+               [ae buildAccelerationStructure:as descriptor:ad scratchBuffer:scratch scratchBufferOffset:0];
+               [ae endEncoding];
+               [cb commit];
+               WaitChecked(cb, __func__);
+               if (cb.status != MTLCommandBufferStatusCompleted)
+                  return;
+               mBlasNone = as;
+            }
+            [mBlas replaceObjectAtIndex:m withObject:mBlasNone];
+            mBlasGone[m] = 1;
+         }
       }
       static void HMix(uint64_t& h, const void* p, size_t n)
       {
@@ -3383,9 +3433,10 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       }
       // Still copies that overlap (plants, gravel, a street) merged into a few structures of about three million triangles,
       // each copy one geometry with its own transform: a ray walks one tree instead of entering dozens of copies,
-      // which costs it a change of space every time. The vertices are still stored once; only the tree grows.
+      // which costs it a change of space every time. A final render puts them all in one (`whole`): the pieces overlap,
+      // and a garden of ten million triangles traced 28 % faster and took 16 % less room as one tree than as four. The vertices are still stored once; only the tree grows.
       struct Merged { size_t first, count; };
-      bool BuildMerged(const engine::Frame& fr, const std::vector<int>& pick)
+      bool BuildMerged(const engine::Frame& fr, const std::vector<int>& pick, bool whole)
       {
          mMgList.clear(); mMgSet.clear();
          mMgBlas = [NSMutableArray array];
@@ -3440,7 +3491,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                   for (; at < order.size() && (order[at].first >> 32) == (order[first].first >> 32); at++)
                   {
                      const Gpu& g = mMeshes[fr.instances[order[at].second].mesh];
-                     if (at > first && tris + (long long)g.count / 3 > kMergeChunk) break;
+                     if (at > first && tris + (long long)g.count / 3 > (whole ? std::max(kMergeChunk, kMergeTris) : kMergeChunk)) break;
                      tris += g.count / 3;
                      MTLAccelerationStructureTriangleGeometryDescriptor* gd = [MTLAccelerationStructureTriangleGeometryDescriptor descriptor];
                      gd.vertexBuffer = g.vb; gd.vertexStride = 24; gd.indexBuffer = g.ib; gd.indexType = MTLIndexTypeUInt32;
@@ -3450,7 +3501,6 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                   }
                   MTLPrimitiveAccelerationStructureDescriptor* ad = [MTLPrimitiveAccelerationStructureDescriptor descriptor];
                   ad.geometryDescriptors = geo;
-                  ad.usage = StillUsage();
                   const MTLAccelerationStructureSizes sz = [mDev accelerationStructureSizesWithDescriptor:ad];
                   id<MTLAccelerationStructure> as = [mDev newAccelerationStructureWithSize:sz.accelerationStructureSize];
                   id<MTLBuffer> scratch = [mDev newBufferWithLength:std::max<NSUInteger>(sz.buildScratchBufferSize, 16) options:MTLResourceStorageModePrivate];
@@ -3523,6 +3573,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                   [mBlas replaceObjectAtIndex:i withObject:as];
                   mBlasRefit[i] = 1;
                   mBlasDirty[i] = 0;
+                  if (i < mBlasGone.size()) mBlasGone[i] = 0;
                }
                else if (mBlasDirty[i])
                {
@@ -3588,7 +3639,8 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          if (!still && ck != mMgKey) { pick.clear(); ck = 0; }
          if (ck != mMgKey)
          {
-            if (!BuildMerged(fr, pick)) { mMgList.clear(); mMgSet.clear(); mMgBlas = [NSMutableArray array]; ck = 0; }
+            if (mergeNow && !pick.empty()) DropMerged(fr, pick);
+            if (!BuildMerged(fr, pick, mergeNow)) { mMgList.clear(); mMgSet.clear(); mMgBlas = [NSMutableArray array]; ck = 0; }
             mMgKey = ck;
          }
          uint64_t tk = ck ^ 0x9e3779b97f4a7c15ull;
@@ -3599,6 +3651,21 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          mTlasSrc.clear(); mTlasLink.clear();
          std::vector<char> in1(n, 0);
          for (int i : mMgList) in1[(size_t)i] = 1;
+         std::vector<size_t> back;
+         for (size_t i = 0; i < n; i++)
+         {
+            const int m = fr.instances[i].mesh;
+            if (!in1[i] && m >= 0 && m < (int)mBlasGone.size() && mBlasGone[(size_t)m]) { mBlasGone[(size_t)m] = 0; back.push_back((size_t)m); }
+         }
+         if (!back.empty())
+         {
+            if (!BuildStill(back))
+            {
+               for (size_t m : back) mBlasGone[m] = 1;
+               return false;
+            }
+            mTlasValid = false;
+         }
          for (const Merged& m : mMgSet) mTlasSrc.push_back(mMgList[m.first]);
          for (size_t i = 0; i < n; i++)
          {
@@ -3869,6 +3936,8 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             mBlasDirty[(size_t)index] = 0;
          if ((size_t)index < mBlasRefit.size())
             mBlasRefit[(size_t)index] = 1;
+         if ((size_t)index < mBlasGone.size())
+            mBlasGone[(size_t)index] = 0;
          return true;
       }
    private:
@@ -3987,17 +4056,6 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       }
       // refit: a mesh whose vertices move but whose topology holds (an animated ocean) is refitted in the frame's own
       // command buffer instead of rebuilt and waited on. That costs memory and tracing speed, so still meshes go without.
-      // Still shapes ask for a tree that is quick to trace rather than quick to build (macOS 26): the same hits, found
-      // in fewer steps. INFINITE_ENGINE_FASTTREE=0 builds the plain one.
-      static MTLAccelerationStructureUsage StillUsage()
-      {
-#if defined(__MAC_26_0) && __MAC_OS_X_VERSION_MAX_ALLOWED >= __MAC_26_0
-         static const bool want = [] { const char* e = std::getenv("INFINITE_ENGINE_FASTTREE"); return !e || std::atoi(e) != 0; }();
-         if (@available(macOS 26.0, *))
-            if (want) return MTLAccelerationStructureUsagePreferFastIntersection;
-#endif
-         return MTLAccelerationStructureUsageNone;
-      }
       static MTLPrimitiveAccelerationStructureDescriptor* BlasDesc(const Gpu& g, bool refit)
       {
          MTLAccelerationStructureTriangleGeometryDescriptor* gd = [MTLAccelerationStructureTriangleGeometryDescriptor descriptor];
@@ -4007,7 +4065,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          gd.opaque = YES;
          MTLPrimitiveAccelerationStructureDescriptor* ad = [MTLPrimitiveAccelerationStructureDescriptor descriptor];
          ad.geometryDescriptors = @[ gd ];
-         ad.usage = refit ? MTLAccelerationStructureUsageRefit : StillUsage();
+         ad.usage = refit ? MTLAccelerationStructureUsageRefit : MTLAccelerationStructureUsageNone;
          return ad;
       }
       id<MTLAccelerationStructure> BuildOneBlas(const Gpu& g)
@@ -5689,6 +5747,8 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       id<MTLAccelerationStructure> mTlas = nil;
       id<MTLBuffer> mTlasScratch = nil, mRefitScratch = nil;
       id<MTLBuffer> mLcBuf = nil;     // the path tracer's light cache (kLcSlots)
+      std::vector<char> mBlasGone;    // all its copies are merged: mBlasNone stands in (DropMerged)
+      id<MTLAccelerationStructure> mBlasNone = nil;
       std::vector<char> mBlasRefit;   // built so that it can be refitted
       std::vector<char> mBlasDirty;   // vertices moved in place; refit before the next instance build
       // Merged still copies (BuildMerged): mMgList the instances in structure order, mMgSet each structure's stretch of

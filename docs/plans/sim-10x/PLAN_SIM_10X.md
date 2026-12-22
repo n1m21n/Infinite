@@ -258,7 +258,32 @@ versions its error is at most 7 % above the normal solve's.
 Scrubbing back with the cache on is not bit-exact: up to 1.0 cm off for cloth and 0.13 cm for rigid
 against playing straight through (ruler `off_by`).
 
-Not started: steps 6 to 16.
+### Status, 2026-12-23: Metal cloth and particles, wind, smoke, fire, liquid, sand and snow
+
+On `feature/sim-gpu`, M2, one run each. Every new solver is one source run on Metal or, without it, on threads.
+
+| Case | Wall ms per simulated second |
+|---|---|
+| cloth_100, solver Fast (off by default) | 125 (classic 811 to 828) |
+| cloth_dense, solver Fast | about 135 (classic 374) |
+| cloth_300, solver Fast | 807 (classic 7,145) |
+| pt_100k with a Wind Field / with ground | 64 / 19 |
+| smoke_96, fire_96 (64 x 96 x 64) | 341, 343 |
+| smoke_160 | 1,374 (slower than real time) |
+| liquid_64 (400,000 particles) | 830 to 985 |
+| liquid_thick (70,560) | 535 |
+| sand_64, snow_64 (70,560) | 669, 676 |
+
+Fast cloth is over the Blender baseline on hammock, swing and drape_stiff, which is why Classic stays the
+default. Classic cloth and smoke hashes did not move. The sand node is called Sand (Granular is an audio node).
+
+Render engine, train garden (10.3 M triangles, 1200 x 1488, 64 samples): 85.9 s to 67.0 s, graphics time
+73.6 s to 56.0 s, RMSE 0.23 of 255. Final renders put merged copies in one ray tree and drop the trees no ray
+enters. 16 samples with the AI cleaner: 25.3 s, RMSE 6.8. `PreferFastIntersection` (macOS 26) changed neither
+size nor time on the M2 and was not kept.
+
+Not built: rigid contact manifolds (11), self-collision, particle against mesh collision, hair and fracture (14),
+neural detail (16).
 
 Steps 2 to 5 touch only existing code, need no new GPU work, and together cover the cases Naman can use today.
 
