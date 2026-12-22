@@ -1628,7 +1628,9 @@ void FrameTest_BYPASSSWEEPTEST(int frameId, GLFWwindow* window)
                   if (const auto* pc = tGeo->GetPointCloud(); pc != nullptr && !pc->empty()) leaks += " points";
                   if (const Polyline* c = tGeo->GetCurve(); c != nullptr && !c->Empty()) leaks += " curve";
                }
-               if ((outKinds & (kKAudio | kKNote)) && ResolvedAudioSource(node) != nullptr)
+               // A module that fades stays in the graph; the engine silences it
+               // (AUDIOSTRESSTEST "bypass passthrough").
+               if ((outKinds & (kKAudio | kKNote)) && !FadesOnBypass(node) && ResolvedAudioSource(node) != nullptr)
                   leaks += " audio";
                if (!leaks.empty())
                   fail("bypassed with nothing to pass, but still outputs:" + leaks);
@@ -1677,7 +1679,8 @@ void FrameTest_BYPASSSWEEPTEST(int frameId, GLFWwindow* window)
                   if (tm != nullptr && sm != nullptr && std::fabs(tm->Value01() - sm->Value01()) > 1e-4f)
                      diffs += " Value01";
                }
-               if ((wired->kind & (kKAudio | kKNote)) && ResolvedAudioSource(node) != src)
+               if ((wired->kind & (kKAudio | kKNote)) &&
+                   ResolvedAudioSource(node) != (FadesOnBypass(node) ? node : src))
                   diffs += " audio-resolve";
                if (!diffs.empty())
                   fail("passes through, but a consumer reading it sees something else:" + diffs);

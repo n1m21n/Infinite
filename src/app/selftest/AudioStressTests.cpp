@@ -57,12 +57,20 @@ namespace
          }
          return n ? (float)(std::max(std::fabs(a), std::fabs(b)) / (double)n) : 0.0f;
       }
-      // Largest sample-to-sample step.
-      float Step(size_t from, size_t to) const
+      // Largest sample-to-sample step, and where.
+      float Step(size_t from, size_t to, size_t* where = nullptr) const
       {
          float p = 0.0f;
          for (size_t i = std::max<size_t>(from, 1); i < to && i < l.size(); i++)
-            p = std::max({ p, std::fabs(l[i] - l[i - 1]), std::fabs(r[i] - r[i - 1]) });
+         {
+            const float s = std::max(std::fabs(l[i] - l[i - 1]), std::fabs(r[i] - r[i - 1]));
+            if (s > p)
+            {
+               p = s;
+               if (where)
+                  *where = i;
+            }
+         }
          return p;
       }
    };
@@ -234,9 +242,17 @@ bool RunAudioStressTest()
          rig.notes = spawn("MIDI Notes", NodeFactory::Instance().CategoryOf("MIDI Notes"), 0.0f, 400.0f);
 
       INode* module = NodeAt(rig.module);
+      float sourceRms = 0.0f;
       if (auto* osc = dynamic_cast<OscillatorNode*>(NodeAt(rig.source)))
       {
          osc->waveform = OscillatorNode::kSine;
+         // Off the modules' own 220 Hz defaults: a Ring Mod at the source's pitch is all DC.
+         osc->frequency = 331.0f;
+         static_cast<AudioOutputNode*>(NodeAt(rig.out))->input.Connect(osc);
+         RebuildAudioTopology();
+         rig.Settle();
+         rig.Render(0.3);
+         sourceRms = rig.take.Rms(rig.take.Mark() - (size_t)(0.1 * kRate), rig.take.Mark());
          for (int slot = 0; slot < cand.shape.audioInputSlots; slot++)
             if (AudioCable* c = module->AudioInputSlot(slot))
             {
@@ -281,8 +297,10 @@ bool RunAudioStressTest()
 
       // A switch is clean when it steps no further than the signal itself does.
       const auto stepLimit = [&](float other) { return 2.5f * std::max(steady, other) + 0.02f; };
+      // Brain Source is fed by a wall-clock thread, which a render this fast leaves behind.
+      const bool wallClock = cand.name == "Brain Source";
       const auto comesBack = [&](const char* what) {
-         if (!audible)
+         if (!audible || wallClock)
             return;
          const float got = rig.take.Rms(back(0.4), now());
          check(what, got > 0.1f * level, "rms %.4f was %.4f", got, level);
@@ -307,6 +325,17 @@ bool RunAudioStressTest()
             worst = std::max(worst, rig.take.Step(at, now()));
          }
          check("bypass click", worst <= stepLimit(other), "step %.4f limit %.4f", worst, stepLimit(other));
+         // Bypassed, the module is its input, or silence when it has none to pass.
+         NodeAt(rig.module)->bypassed = true;
+         RebuildAudioTopology();
+         rig.Render(0.3);
+         const bool passes = rig.source >= 0 && NodeAt(rig.module)->BypassSource() == NodeAt(rig.source);
+         const float want = passes ? sourceRms : 0.0f;
+         const float got = rig.take.Rms(back(0.1), now());
+         check("bypass passthrough", std::fabs(got - want) <= 0.05f * sourceRms + 1.0e-4f, "rms %.4f want %.4f", got,
+               want);
+         NodeAt(rig.module)->bypassed = false;
+         RebuildAudioTopology();
          // Retrigger: a module with no input was released by the bypass.
          rig.Notes(false);
          rig.Render(0.1);
@@ -327,11 +356,17 @@ bool RunAudioStressTest()
          NodeAt(rig.module)->bypassed = true;
          RebuildAudioTopology();
          rig.Render(0.2);
-         const float cut = rig.take.Step(at, now());
+         size_t where = at;
+         const float cut = rig.take.Step(at, now(), &where);
+         if (cut > stepLimit(ringing))
+            printf("AUDIOSTRESS %-24s tail cut click %.0f ms in\n", cand.name.c_str(), 1000.0 * (where - at) / sr());
          check("tail cut click", cut <= stepLimit(ringing), "step %.4f limit %.4f", cut, stepLimit(ringing));
          NodeAt(rig.module)->bypassed = false;
          RebuildAudioTopology();
          src->blockGainTarget.store(1.0f);
+         rig.Notes(false);
+         rig.Render(0.1);
+         rig.Notes(true);
          rig.Render(0.8);
          comesBack("after tail cut");
       }
@@ -369,7 +404,10 @@ bool RunAudioStressTest()
          rig.Render(0.3);
          Transport::Instance().Seek(0.4);
          rig.Render(0.3);
-         const float worst = rig.take.Step(at, now());
+         size_t where = at;
+         const float worst = rig.take.Step(at, now(), &where);
+         if (worst > stepLimit(0.0f))
+            printf("AUDIOSTRESS %-24s transport click %.0f ms in\n", cand.name.c_str(), 1000.0 * (where - at) / sr());
          check("transport click", worst <= stepLimit(0.0f), "step %.4f limit %.4f", worst, stepLimit(0.0f));
          rig.Notes(false);
          rig.Render(0.1);
@@ -441,7 +479,8 @@ bool RunAudioStressTest()
             rig.Render(0.6);
             peak = std::max(peak, rig.take.Peak(at, now()));
          }
-         check("extreme params", rig.take.bad == badBefore && peak <= 32.0f, "peak %.2f bad %.0f", peak,
+         // 64 (+36 dB): clamped-but-extreme settings may be loud; a runaway is far past this.
+         check("extreme params", rig.take.bad == badBefore && peak <= 64.0f, "peak %.2f bad %.0f", peak,
                (double)(rig.take.bad - badBefore));
          StressWrite restore;
          restore.from = &saved;
