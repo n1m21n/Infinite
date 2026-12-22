@@ -87,7 +87,7 @@ namespace
          {
             frame++;
             for (GraphNode& gn : gNodes)
-               if (gn.node && !gn.node->blockOff)
+               if (gn.node && !gn.node->blockOff && !gn.node->bypassed) // as the frame loop cooks
                   gn.node->CookIfNeeded(frame);
             AudioEngine::Instance().ProcessOffline(buf);
             for (int i = 0; i < kBlock; i++)
@@ -112,7 +112,7 @@ namespace
          {
             frame++;
             for (GraphNode& gn : gNodes)
-               if (gn.node)
+               if (gn.node && !gn.node->bypassed)
                   gn.node->CookIfNeeded(frame);
             std::this_thread::sleep_for(std::chrono::milliseconds(4));
          }
