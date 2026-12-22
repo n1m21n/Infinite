@@ -1,7 +1,7 @@
 ---
 title: Zero-latency convolution reverb and parametric room synthesis
 seo_title: Zero-Latency Partitioned Convolution Reverb | Infinite
-description: How Infinite's Convolution Reverb pairs zero-latency non-uniform FFT partitioning with Allen-Berkley room synthesis, pink-noise normalisation, and click-free crossfades.
+description: How Infinite's Convolution Reverb pairs zero-latency FFT partitioning with Allen-Berkley room synthesis and click-free crossfades.
 date: 2026-11-29
 category: product
 tags: [audio dsp, convolution reverb, fft, room acoustics, c++]

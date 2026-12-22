@@ -402,6 +402,13 @@ POST_SPECS: dict[str, dict] = {
         "spec": "DCW warp · windowed resonance · .inf",
         "visual": "phase_distortion",
     },
+    "make-warm-detroit-chord-stabs-in-infinite": {
+        "kicker": "CREATIVE · CHORDS",
+        "headline": "Detroit chord stabs",
+        "hand": None,
+        "spec": "6 nodes · triad voices · free .inf",
+        "visual": "chord_triad",
+    },
 }
 
 
@@ -766,6 +773,56 @@ function renderVisual(vis, spec) {
     ctx.font = '500 12px "Geist Mono", monospace';
     ctx.fillStyle = C.ink3;
     ctx.fillText('48000 HZ · 128-SAMPLE LOCK-FREE BLOCK', 28, 310);
+  }
+
+  else if (vis === 'chord_triad') {
+    graticule(ctx, W, H, 48);
+    const softSaw = (ph) => {
+      const p = ((ph % 1) + 1) % 1;
+      return (p * 2 - 1) * 0.72 + Math.sin(ph * Math.PI * 2) * 0.28;
+    };
+    const rows = [
+      { name: 'ROOT · 1.00× SAW', ratio: 6.0, ember: false },
+      { name: 'MINOR 3RD · 1.19× SAW', ratio: 7.135, ember: false },
+      { name: 'FIFTH · 1.50× SAW', ratio: 8.99, ember: false },
+    ];
+    rows.forEach((r, i) => {
+      const y0 = 32 + i * 96;
+      pill(ctx, 28, y0, 536, 78, 16, C.s1);
+      ctx.font = '500 11px "Geist Mono", monospace';
+      ctx.fillStyle = C.ink2;
+      ctx.fillText(r.name, 48, y0 + 24);
+      ctx.beginPath();
+      for (let x = 0; x <= 496; x++) {
+        const t = x / 496;
+        const env = Math.exp(-t * 2.1);
+        const y = y0 + 48 - softSaw(t * r.ratio) * 18 * env;
+        x === 0 ? ctx.moveTo(48 + x, y) : ctx.lineTo(48 + x, y);
+      }
+      ctx.strokeStyle = C.signal;
+      ctx.lineWidth = 2.1; ctx.stroke();
+    });
+    const ey = 324;
+    pill(ctx, 28, ey, 536, 118, 16, C.s1);
+    ctx.font = '500 11px "Geist Mono", monospace';
+    ctx.fillStyle = C.ember;
+    ctx.fillText('CHORD STAB · FILTER CUTOFF ENVELOPE', 48, ey + 26);
+    ctx.beginPath();
+    ctx.moveTo(48, ey + 96);
+    for (let x = 0; x <= 496; x++) {
+      const t = x / 496;
+      const attack = Math.min(1, t / 0.045);
+      const decay = Math.exp(-Math.max(0, t - 0.045) * 4.2);
+      const env = attack * decay;
+      const y = ey + 96 - env * 56;
+      ctx.lineTo(48 + x, y);
+    }
+    ctx.strokeStyle = C.ember;
+    ctx.lineWidth = 2.8; ctx.stroke();
+    ctx.lineTo(48 + 496, ey + 96);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255,107,53,0.14)';
+    ctx.fill();
   }
 
   else if (vis === 'three_voices') {

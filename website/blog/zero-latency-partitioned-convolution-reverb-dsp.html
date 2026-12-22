@@ -14,17 +14,17 @@
   <script>window.INFINITE_DEFAULT_MODE = 'midnight';</script>
   <script src="../theme.js?v=2"></script>
   <title>Zero-Latency Partitioned Convolution Reverb | Infinite</title>
-  <meta name="description" content="How Infinite&#x27;s Convolution Reverb pairs zero-latency non-uniform FFT partitioning with Allen-Berkley room synthesis, pink-noise normalisation, and click-free crossfades.">
+  <meta name="description" content="How Infinite&#x27;s Convolution Reverb pairs zero-latency FFT partitioning with Allen-Berkley room synthesis and click-free crossfades.">
   <link rel="canonical" href="https://infinitedevices.org/blog/zero-latency-partitioned-convolution-reverb-dsp.html">
   <meta property="og:title" content="Zero-Latency Partitioned Convolution Reverb | Infinite">
-  <meta property="og:description" content="How Infinite&#x27;s Convolution Reverb pairs zero-latency non-uniform FFT partitioning with Allen-Berkley room synthesis, pink-noise normalisation, and click-free crossfades.">
+  <meta property="og:description" content="How Infinite&#x27;s Convolution Reverb pairs zero-latency FFT partitioning with Allen-Berkley room synthesis and click-free crossfades.">
   <meta property="og:image" content="https://infinitedevices.org/assets/blog_zero-latency-partitioned-convolution-reverb-dsp.png">
   <meta property="og:url" content="https://infinitedevices.org/blog/zero-latency-partitioned-convolution-reverb-dsp.html">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Infinite">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Zero-Latency Partitioned Convolution Reverb | Infinite">
-  <meta name="twitter:description" content="How Infinite&#x27;s Convolution Reverb pairs zero-latency non-uniform FFT partitioning with Allen-Berkley room synthesis, pink-noise normalisation, and click-free crossfades.">
+  <meta name="twitter:description" content="How Infinite&#x27;s Convolution Reverb pairs zero-latency FFT partitioning with Allen-Berkley room synthesis and click-free crossfades.">
   <meta name="twitter:image" content="https://infinitedevices.org/assets/blog_zero-latency-partitioned-convolution-reverb-dsp.png">
   <link rel="alternate" type="application/rss+xml" href="https://infinitedevices.org/blog/feed.xml" title="Infinite blog">
   <link rel="alternate" type="text/plain" href="../llms.txt" title="Plain-text summary for language models">
@@ -45,7 +45,7 @@
     gtag('js', new Date());
     gtag('config', 'G-ZC4TYX1WCL');
   </script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": ["Article", "BlogPosting"], "headline": "Zero-latency convolution reverb and parametric room synthesis", "description": "How Infinite's Convolution Reverb pairs zero-latency non-uniform FFT partitioning with Allen-Berkley room synthesis, pink-noise normalisation, and click-free crossfades.", "datePublished": "2026-11-29", "dateModified": "2026-11-29", "mainEntityOfPage": "https://infinitedevices.org/blog/zero-latency-partitioned-convolution-reverb-dsp.html", "url": "https://infinitedevices.org/blog/zero-latency-partitioned-convolution-reverb-dsp.html", "image": ["https://infinitedevices.org/assets/blog_zero-latency-partitioned-convolution-reverb-dsp.png"], "author": {"@type": "Person", "name": "Naman Soni", "alternateName": "n1m21n", "url": "https://github.com/n1m21n"}, "publisher": {"@type": "Organization", "name": "Infinite", "url": "https://infinitedevices.org/", "logo": {"@type": "ImageObject", "url": "https://infinitedevices.org/assets/icon.png"}}, "keywords": "audio dsp, convolution reverb, fft, room acoustics, c++", "wordCount": 1177, "inLanguage": "en-GB", "isPartOf": {"@type": "Blog", "name": "Infinite blog", "url": "https://infinitedevices.org/blog/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": ["Article", "BlogPosting"], "headline": "Zero-latency convolution reverb and parametric room synthesis", "description": "How Infinite's Convolution Reverb pairs zero-latency FFT partitioning with Allen-Berkley room synthesis and click-free crossfades.", "datePublished": "2026-11-29", "dateModified": "2026-11-29", "mainEntityOfPage": "https://infinitedevices.org/blog/zero-latency-partitioned-convolution-reverb-dsp.html", "url": "https://infinitedevices.org/blog/zero-latency-partitioned-convolution-reverb-dsp.html", "image": ["https://infinitedevices.org/assets/blog_zero-latency-partitioned-convolution-reverb-dsp.png"], "author": {"@type": "Person", "name": "Naman Soni", "alternateName": "n1m21n", "url": "https://github.com/n1m21n"}, "publisher": {"@type": "Organization", "name": "Infinite", "url": "https://infinitedevices.org/", "logo": {"@type": "ImageObject", "url": "https://infinitedevices.org/assets/icon.png"}}, "keywords": "audio dsp, convolution reverb, fft, room acoustics, c++", "wordCount": 1177, "inLanguage": "en-GB", "isPartOf": {"@type": "Blog", "name": "Infinite blog", "url": "https://infinitedevices.org/blog/"}}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Infinite", "item": "https://infinitedevices.org/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://infinitedevices.org/blog/"}, {"@type": "ListItem", "position": 3, "name": "Zero-latency convolution reverb and parametric room synthesis", "item": "https://infinitedevices.org/blog/zero-latency-partitioned-convolution-reverb-dsp.html"}]}</script>
   <link rel="stylesheet" href="../system.css?v=15fd25e2">
   <link rel="stylesheet" href="../scale.css?v=0fc401be">
@@ -137,7 +137,7 @@
         <header class="post-head">
           <p class="post-kicker mono">Product</p>
           <h1>Zero-latency convolution reverb and parametric room synthesis</h1>
-          <p class="post-lede">How Infinite&#x27;s Convolution Reverb pairs zero-latency non-uniform FFT partitioning with Allen-Berkley room synthesis, pink-noise normalisation, and click-free crossfades.</p>
+          <p class="post-lede">How Infinite&#x27;s Convolution Reverb pairs zero-latency FFT partitioning with Allen-Berkley room synthesis and click-free crossfades.</p>
           <p class="post-by"><img class="by-av" src="../assets/icon-96.png" alt="" width="40" height="40" decoding="async"><span class="by-text"><a href="https://github.com/n1m21n" rel="noopener">Naman Soni</a><span class="by-meta">29 November 2026 · 5 min read</span></span></p>
         </header>
         <figure class="post-hero"><img src="../assets/blog_zero-latency-partitioned-convolution-reverb-dsp.png" alt="DSP architecture diagram of Infinite&#x27;s Convolution Reverb showing 64-tap direct FIR head, three non-uniform FFT tiers (64, 1024, 4096), amortised big-tier scheduling, and background room synthesis" width="1200" height="675" decoding="async"></figure>

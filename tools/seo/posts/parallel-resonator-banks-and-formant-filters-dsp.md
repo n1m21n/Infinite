@@ -1,7 +1,7 @@
 ---
 title: Parallel resonator banks and formant filters with TPT SVFs in C++
 seo_title: Parallel Resonator Banks & Formant Filters | Infinite
-description: How Infinite's Resonator Bank and Formant Filter nodes use parallel TPT state-variable filters, white-noise gain staging, and seqlock parameter snapshots in C++.
+description: How Infinite's Resonator Bank and Formant Filter nodes use parallel TPT state-variable filters and seqlock parameter snapshots in C++.
 date: 2026-12-12
 category: product
 tags: [audio dsp, resonator bank, formant filter, c++, filters]

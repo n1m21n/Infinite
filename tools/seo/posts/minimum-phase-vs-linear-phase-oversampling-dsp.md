@@ -1,7 +1,7 @@
 ---
 title: Minimum-phase vs linear-phase oversampling for audio DSP
 seo_title: Minimum-Phase vs Linear-Phase Oversampling | Infinite
-description: Comparing Kaiser-windowed FIR and elliptic IIR allpass half-band oversamplers in Infinite: latency, 120 dB stopbands, ADAA saturation, and dry/wet phase alignment.
+description: Comparing Kaiser FIR and elliptic IIR half-band oversamplers in Infinite: latency, stopbands, ADAA saturation, and phase alignment.
 date: 2026-12-01
 category: product
 tags: [audio dsp, oversampling, anti-aliasing, saturation, c++]

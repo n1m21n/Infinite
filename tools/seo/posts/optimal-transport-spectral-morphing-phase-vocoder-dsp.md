@@ -1,7 +1,7 @@
 ---
 title: Optimal transport spectral morphing in a real-time phase vocoder
 seo_title: Optimal Transport Spectral Morphing DSP | Infinite
-description: How Infinite's Spectrum Slide node morphs audio spectra via 1-D Wasserstein barycenters, 4096-quantile transport, identity phase locking, and stereo linking.
+description: How Infinite's Spectrum Slide node morphs audio spectra via 1-D Wasserstein transport, phase locking, and stereo linking.
 date: 2026-12-18
 category: product
 tags: [dsp, optimal transport, phase vocoder, spectral morphing, audio effects]

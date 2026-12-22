@@ -14,17 +14,17 @@
   <script>window.INFINITE_DEFAULT_MODE = 'midnight';</script>
   <script src="../theme.js?v=2"></script>
   <title>Polyphonic Pitch Quantisation DSP | Infinite</title>
-  <meta name="description" content="How Infinite&#x27;s Key-Snap node quantises polyphonic audio to a musical scale in real time using peak-locked STFT phase-vocoder regions and stereo-linked phase rotation.">
+  <meta name="description" content="How Infinite&#x27;s Key-Snap node quantises polyphonic audio to a scale in real time using peak-locked STFT phase-vocoder regions.">
   <link rel="canonical" href="https://infinitedevices.org/blog/polyphonic-peak-locked-pitch-quantisation-phase-vocoder-dsp.html">
   <meta property="og:title" content="Polyphonic Pitch Quantisation DSP | Infinite">
-  <meta property="og:description" content="How Infinite&#x27;s Key-Snap node quantises polyphonic audio to a musical scale in real time using peak-locked STFT phase-vocoder regions and stereo-linked phase rotation.">
+  <meta property="og:description" content="How Infinite&#x27;s Key-Snap node quantises polyphonic audio to a scale in real time using peak-locked STFT phase-vocoder regions.">
   <meta property="og:image" content="https://infinitedevices.org/assets/blog_polyphonic-peak-locked-pitch-quantisation-phase-vocoder-dsp.png">
   <meta property="og:url" content="https://infinitedevices.org/blog/polyphonic-peak-locked-pitch-quantisation-phase-vocoder-dsp.html">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Infinite">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Polyphonic Pitch Quantisation DSP | Infinite">
-  <meta name="twitter:description" content="How Infinite&#x27;s Key-Snap node quantises polyphonic audio to a musical scale in real time using peak-locked STFT phase-vocoder regions and stereo-linked phase rotation.">
+  <meta name="twitter:description" content="How Infinite&#x27;s Key-Snap node quantises polyphonic audio to a scale in real time using peak-locked STFT phase-vocoder regions.">
   <meta name="twitter:image" content="https://infinitedevices.org/assets/blog_polyphonic-peak-locked-pitch-quantisation-phase-vocoder-dsp.png">
   <link rel="alternate" type="application/rss+xml" href="https://infinitedevices.org/blog/feed.xml" title="Infinite blog">
   <link rel="alternate" type="text/plain" href="../llms.txt" title="Plain-text summary for language models">
@@ -45,7 +45,7 @@
     gtag('js', new Date());
     gtag('config', 'G-ZC4TYX1WCL');
   </script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": ["Article", "BlogPosting"], "headline": "Polyphonic peak-locked pitch quantisation in a phase vocoder", "description": "How Infinite's Key-Snap node quantises polyphonic audio to a musical scale in real time using peak-locked STFT phase-vocoder regions and stereo-linked phase rotation.", "datePublished": "2026-12-16", "dateModified": "2026-12-16", "mainEntityOfPage": "https://infinitedevices.org/blog/polyphonic-peak-locked-pitch-quantisation-phase-vocoder-dsp.html", "url": "https://infinitedevices.org/blog/polyphonic-peak-locked-pitch-quantisation-phase-vocoder-dsp.html", "image": ["https://infinitedevices.org/assets/blog_polyphonic-peak-locked-pitch-quantisation-phase-vocoder-dsp.png"], "author": {"@type": "Person", "name": "Naman Soni", "alternateName": "n1m21n", "url": "https://github.com/n1m21n"}, "publisher": {"@type": "Organization", "name": "Infinite", "url": "https://infinitedevices.org/", "logo": {"@type": "ImageObject", "url": "https://infinitedevices.org/assets/icon.png"}}, "keywords": "dsp, phase vocoder, pitch correction, audio effects, stft", "wordCount": 1194, "inLanguage": "en-GB", "isPartOf": {"@type": "Blog", "name": "Infinite blog", "url": "https://infinitedevices.org/blog/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": ["Article", "BlogPosting"], "headline": "Polyphonic peak-locked pitch quantisation in a phase vocoder", "description": "How Infinite's Key-Snap node quantises polyphonic audio to a scale in real time using peak-locked STFT phase-vocoder regions.", "datePublished": "2026-12-16", "dateModified": "2026-12-16", "mainEntityOfPage": "https://infinitedevices.org/blog/polyphonic-peak-locked-pitch-quantisation-phase-vocoder-dsp.html", "url": "https://infinitedevices.org/blog/polyphonic-peak-locked-pitch-quantisation-phase-vocoder-dsp.html", "image": ["https://infinitedevices.org/assets/blog_polyphonic-peak-locked-pitch-quantisation-phase-vocoder-dsp.png"], "author": {"@type": "Person", "name": "Naman Soni", "alternateName": "n1m21n", "url": "https://github.com/n1m21n"}, "publisher": {"@type": "Organization", "name": "Infinite", "url": "https://infinitedevices.org/", "logo": {"@type": "ImageObject", "url": "https://infinitedevices.org/assets/icon.png"}}, "keywords": "dsp, phase vocoder, pitch correction, audio effects, stft", "wordCount": 1194, "inLanguage": "en-GB", "isPartOf": {"@type": "Blog", "name": "Infinite blog", "url": "https://infinitedevices.org/blog/"}}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Infinite", "item": "https://infinitedevices.org/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://infinitedevices.org/blog/"}, {"@type": "ListItem", "position": 3, "name": "Polyphonic peak-locked pitch quantisation in a phase vocoder", "item": "https://infinitedevices.org/blog/polyphonic-peak-locked-pitch-quantisation-phase-vocoder-dsp.html"}]}</script>
   <link rel="stylesheet" href="../system.css?v=15fd25e2">
   <link rel="stylesheet" href="../scale.css?v=0fc401be">
@@ -137,7 +137,7 @@
         <header class="post-head">
           <p class="post-kicker mono">Product</p>
           <h1>Polyphonic peak-locked pitch quantisation in a phase vocoder</h1>
-          <p class="post-lede">How Infinite&#x27;s Key-Snap node quantises polyphonic audio to a musical scale in real time using peak-locked STFT phase-vocoder regions and stereo-linked phase rotation.</p>
+          <p class="post-lede">How Infinite&#x27;s Key-Snap node quantises polyphonic audio to a scale in real time using peak-locked STFT phase-vocoder regions.</p>
           <p class="post-by"><img class="by-av" src="../assets/icon-96.png" alt="" width="40" height="40" decoding="async"><span class="by-text"><a href="https://github.com/n1m21n" rel="noopener">Naman Soni</a><span class="by-meta">16 December 2026 · 5 min read</span></span></p>
         </header>
         <figure class="post-hero"><img src="../assets/blog_polyphonic-peak-locked-pitch-quantisation-phase-vocoder-dsp.png" alt="Diagram of Infinite&#x27;s Key-Snap STFT phase vocoder showing mid-spectrum peak detection, valley-to-valley region segmentation, 12-bit scale mask snapping, and identity phase-locked rotation" width="1200" height="675" decoding="async"></figure>

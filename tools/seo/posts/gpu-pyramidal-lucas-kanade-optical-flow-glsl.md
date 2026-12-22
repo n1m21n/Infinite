@@ -1,7 +1,7 @@
 ---
 title: GPU pyramidal Lucas-Kanade optical flow in GLSL 150
 seo_title: GPU Pyramidal Lucas-Kanade Optical Flow | Infinite
-description: How Infinite's Optical Flow node computes dense 16-bit motion vectors on the GPU with pyramidal Lucas-Kanade, separable box filters, and regularised 2x2 solves.
+description: How Infinite's Optical Flow node computes dense 16-bit GPU motion vectors using pyramidal Lucas-Kanade and separable box filters.
 date: 2026-12-15
 category: product
 tags: [optical flow, glsl, computer vision, compositing, gpu]
