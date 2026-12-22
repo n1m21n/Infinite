@@ -1614,7 +1614,7 @@ bool occludedAlpha(instance_acceleration_structure tlas, constant RInst* inst, a
    for (int k = 0; k < 16; k++)
    {
       ray r(o, d, 0.0, tmax);
-      intersection_result<triangle_data, instancing> h = it.intersect(r, tlas, 1); // bit 0: shadow casters
+      intersection_result<triangle_data, instancing> h = it.intersect(r, tlas, 1);
       if (h.type != intersection_type::triangle) return false;
       constant RInst& I = inst[h.instance_id];
       if (noShadowBy(inst, h.instance_id, li)) // row 4.2: shadow linking, this object lets the light through
@@ -1656,6 +1656,63 @@ bool occludedAlpha(instance_acceleration_structure tlas, constant RInst* inst, a
 }
 // Settle's next-event pick: an emissive triangle (chance pEm, picked by power) or one light, picked uniformly and
 // weighted by the count and the chance of taking this branch. pL > 0: an emitter, its solid-angle pdf.
+// Light the walls already know (row 10x): after the first diffuse or haze bounce a path only has to learn how bright
+// the place it lands on is, and thousands of paths ask that of the same few places. A hash grid of cells (a size that
+// grows with the distance from the eye, one of six facings, one instance) keeps the mean light leaving each; a path
+// that lands on a cell with enough samples takes it and ends, one in 16 goes on so the mean keeps improving.
+// Slot: key, count, r, g, b (fixed point).
+constant uint kLcSlots = 1u << 20;
+constant float kLcScale = 1024.0;
+constant float kLcCell = 0.015;
+uint lcMix(uint h) { h ^= h >> 16; h *= 0x7feb352du; h ^= h >> 15; h *= 0x846ca68bu; return h ^ (h >> 16); }
+int lcFind(device atomic_uint* lc, float3 p, float3 n, float cell, int lv, uint iid, bool add); // below
+float lcSize(float3 p, float3 eye, thread int& lv) { lv = int(ceil(log2(max(distance(p, eye) * kLcCell, 1e-5)))); return exp2(float(lv)); }
+// The mean light leaving a cell, or false when it is not known well yet (or this path is one that keeps learning).
+// The place is jittered (j, in the surface), so the edges of the cells blur into each other.
+bool lcRead(device atomic_uint* lc, float3 p, float3 n, float3 j, float cell, int lv, uint iid, thread uint& seed, thread float3& v)
+{
+   const int s = lcFind(lc, p + (j - n * dot(j, n)) * cell, n, cell, lv, iid, false);
+   if (s < 0) return false;
+   const uint c = atomic_load_explicit(&lc[s + 1], memory_order_relaxed);
+   if (c < 4u || rnd(seed) < 0.0625) return false;
+   v = float3(float(atomic_load_explicit(&lc[s + 2], memory_order_relaxed)), float(atomic_load_explicit(&lc[s + 3], memory_order_relaxed)),
+              float(atomic_load_explicit(&lc[s + 4], memory_order_relaxed))) / (kLcScale * float(c));
+   return true;
+}
+int lcOpen(device atomic_uint* lc, float3 p, float3 n, float cell, int lv, uint iid)
+{
+   const int s = lcFind(lc, p, n, cell, lv, iid, true);
+   return s >= 0 && atomic_load_explicit(&lc[s + 1], memory_order_relaxed) > 60000u ? -1 : s; // the sums stay in 32 bits
+}
+int lcFind(device atomic_uint* lc, float3 p, float3 n, float cell, int lv, uint iid, bool add)
+{
+   const int3 q = int3(floor(p / cell));
+   const float3 a = abs(n);
+   const uint face = a.x > a.y && a.x > a.z ? (n.x > 0.0 ? 0u : 1u) : a.y > a.z ? (n.y > 0.0 ? 2u : 3u) : (n.z > 0.0 ? 4u : 5u);
+   const uint h = lcMix(uint(q.x) + lcMix(uint(q.y) + lcMix(uint(q.z) + lcMix(face + 8u * uint(lv + 64) + 4096u * iid))));
+   const uint key = max(lcMix(h ^ 0x9e3779b9u), 1u);
+   for (uint k = 0; k < 8u; k++)
+   {
+      const uint s = ((h + k) & (kLcSlots - 1u)) * 5u;
+      uint have = atomic_load_explicit(&lc[s], memory_order_relaxed);
+      if (have == key) return int(s);
+      if (have != 0u) continue;
+      if (!add) return -1;
+      if (atomic_compare_exchange_weak_explicit(&lc[s], &have, key, memory_order_relaxed, memory_order_relaxed) || have == key) return int(s);
+   }
+   return -1;
+}
+// A light sample waiting for its shadow ray. Offers are drawn by weight (a one-slot reservoir), so the kept one over its
+// chance is the sum of them all, on average.
+struct ShOffer { float3 o, d, C; float tmax, keep, w; int li; }; // keep: what a blocked ray still lets by (1: no shadow)
+void shOffer(thread ShOffer& s, float3 o, float3 d, float tmax, float3 C, float keep, int li, thread uint& seed)
+{
+   const float w = max(C.x, max(C.y, C.z));
+   if (!(w > 0.0)) return;
+   const bool first = s.w <= 0.0;
+   s.w += w;
+   if (first || rnd(seed) * s.w < w) { s.o = o; s.d = d; s.C = C; s.tmax = tmax; s.keep = keep; s.li = li; }
+}
 void ptPickLight(constant FrameU& f, constant LightU* LL, const device EmTri* ems, int nEm, float pEm, int count, float3 p, thread Lds& seed,
                  thread float3& ld, thread float3& Le, thread float& tmax, thread float& pL, thread float2& lterms, float unlit, thread int& lix)
 {
@@ -1950,7 +2007,7 @@ fragment float4 caus_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]]
 // pass with attachments would load and store the whole picture for each one.
 fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], constant PtU& u [[buffer(0)]],
                       constant RTArgs& rtArgs [[buffer(3)]], constant RInst* inst [[buffer(4)]], const device EmTri* ems [[buffer(5)]],
-                      constant LightU* LL [[buffer(6)]], const device uint* caus [[buffer(7)]],
+                      constant LightU* LL [[buffer(6)]], const device uint* caus [[buffer(7)]], device atomic_uint* lc [[buffer(12)]],
                       texture2d<float> prev [[texture(0)]], texture2d<float> prevAux [[texture(1)]], texture2d<float> prevGd [[texture(2)]],
                       texture2d<float> ecdf [[texture(3)]],
                       texture2d<float, access::write> oAcc [[texture(4)]], texture2d<float, access::write> oAux [[texture(5)]], texture2d<float, access::write> oGd [[texture(6)]],
@@ -2012,8 +2069,16 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
    intersector<triangle_data, instancing> it;
    it.assume_geometry_type(geometry_type::triangle);
    int skips = 0; // see-through hits passed this sample
+   bool gath = false; int lcRec = -1; float3 lcT = float3(1.0), lcL = float3(0.0); // light cache: past a wide bounce; the cell this path fills
+   // One shadow ray a bounce: the haze, the lamps and the sky each offer their light sample, one is kept in proportion
+   // to the light it would bring, and it is traced once at the foot of the loop, where every pixel of a SIMD group
+   // meets (three traces in three branches made the group wait at each). `alive` tells a finished path (break) from
+   // one that goes on (continue).
    for (int b = 0; b < maxB; b++)
    {
+      bool alive = false;
+      ShOffer sh; sh.w = 0.0;
+      do {
       ldsEvent(qs); // every pass through the loop (a bounce, a see-through skip, a fog scatter) reads fresh dimensions
       ray r(o, d, 0.0, 1e4);
       intersection_result<triangle_data, instancing> h = it.intersect(r, rtArgs.tlas);
@@ -2038,17 +2103,23 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
             const float3 pm = o + d * s;
             if (b == 0) { cov = 1.0; alb0 = u.fogC.xyz; n0 = -d; dist0 = s; }
             T *= u.fogC.xyz;
+            if (gath && u.fogN.z > 0.5)
+            {
+               // Haze past a wide bounce: its light is cached too, in cells of air twice as wide, per direction (haze scatters forward).
+               int lv; const float cell = lcSize(pm, f.eye.xyz, lv) * 2.0; float3 v;
+               if (lcRead(lc, pm, d, float3(rnd(seed), rnd(seed), rnd(seed)) - 0.5, cell, lv, 4095u, seed, v)) { L += T * v; break; }
+               if (lcRec < 0 && min(T.x, min(T.y, T.z)) > 1e-5) { lcRec = lcOpen(lc, pm, d, cell, lv, 4095u); lcT = T; lcL = L; }
+            }
             float3 ld = float3(0.0, 1.0, 0.0), Le = float3(0.0); float tmax = 0.0, pL = -1.0; float2 lterms = float2(1.0); int lix = -1;
             ptPickLight(f, LL, ems, nEm, pEm, int(f.fld.y + 0.5), pm, qs, ld, Le, tmax, pL, lterms, 0.0, lix);
             if (any(Le > 0.0))
             {
                const float ph = hgPhase(dot(ld, d), u.fog.y);
-               float3 Lf = T * ph * Le * lterms.x * fogTr(u, pm, ld, tmax) * (pL > 0.0 ? pL / max(pL * pL + ph * ph, 1e-20) : 1.0);
-               if (pL > -1.5 && occludedAlpha(rtArgs.tlas, inst, maps, pm, ld, tmax, f.shQ.w, seed, lix)) Lf *= pL > 0.0 ? 0.0 : 1.0 - f.shP.w;
-               L += Lf;
+               const float3 Lf = T * ph * Le * lterms.x * (pL > 0.0 ? pL / max(pL * pL + ph * ph, 1e-20) : 1.0);
+               shOffer(sh, pm, ld, tmax, Lf, pL > 0.0 ? 0.0 : pL > -1.5 ? 1.0 - f.shP.w : 1.0, lix, seed);
             }
             const float3 nd = hgSample(d, u.fog.y, rnd(qs), rnd(qs));
-            lastPdfB = hgPhase(dot(nd, d), u.fog.y); envMis = 0.0; skyK = float3(1.0);
+            lastPdfB = hgPhase(dot(nd, d), u.fog.y); envMis = 0.0; skyK = float3(1.0); gath = true;
             o = pm; d = nd;
             if (b >= 2)
             {
@@ -2056,7 +2127,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
                if (rnd(qs) > q) break;
                T /= q;
             }
-            continue;
+            { alive = true; continue; }
          }
       }
       if (h.type != intersection_type::triangle)
@@ -2094,6 +2165,14 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
       const float3 p = o + d * h.distance;
       float3 base = hairM ? hairAlbedo(float3(I.mat.hairSigma), -I.mat.hairRadialNeg) : float3(I.mat.base); float metal = hairM ? 0.0 : clamp(I.mat.metallic, 0.0, 1.0); float rough = clamp(I.mat.roughness, 0.045, 1.0);
       const float3 ns = n; // the surface's own side: ray origins and the light / bounce gates use it, not the mapped normal
+      float lcCell = 0.0; int lcLv = 0;
+      if (gath && u.em.w >= 0.0 && u.fogN.z > 0.5 && !hairM && I.mat.transmission <= 0.0 && I.mat.clear <= 0.0 && I.mat.mapOpacity < 0.5)
+      {
+         lcCell = lcSize(p, f.eye.xyz, lcLv);
+         float3 v;
+         if (h.distance < lcCell * 0.5) lcCell = 0.0; // a tight corner: its cell reaches round it
+         else if (lcRead(lc, p, n, float3(rnd(seed), rnd(seed), rnd(seed)) - 0.5, lcCell, lcLv, h.instance_id, seed, v)) { L += T * v; break; }
+      }
       float3 emMap = float3(1.0); float shW = hairM ? 0.0 : I.mat.sheen, ccW = hairM ? 0.0 : I.mat.coat;
 #if FLD_MAT_ANY
       float3 fldEm = float3(0.0); bool fldEmSet = false;
@@ -2172,7 +2251,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
          {
             // Cut out or not covered: the ray goes on through, the same bounce.
             skips++; if (b == 0) cov = 0.0;
-            o = offRay(p, d); b--; continue;
+            o = offRay(p, d); b--; alive = true; continue;
          }
          if (I.mat.mapNormal > 0.5 && !hairM)
          {
@@ -2294,7 +2373,12 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
             T /= q;
          }
          o = offRay(p, thru ? -ns : ns); d = normalize(nd);
-         continue;
+         { alive = true; continue; }
+      }
+      if (lcCell > 0.0 && lcRec < 0 && dm == 0 && !any(float3(I.mat.emission) > 0.0) && rough > 0.2 && min(T.x, min(T.y, T.z)) > 1e-5)
+      {
+         lcRec = lcOpen(lc, p, ns, lcCell, lcLv, h.instance_id);
+         lcT = T; lcL = L;
       }
       if (u.em.w > 0.0 && metal < 1.0 && !hairM)
       {
@@ -2319,8 +2403,6 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
       {
          // Lights keep the live picture's shadow strength, so settling does not darken shadows the user already sees;
          // emitters are surfaces, fully blocked.
-         if (pL > -1.5 && occludedAlpha(rtArgs.tlas, inst, maps, offRay(p, dot(ns, ld) < 0.0 ? -ns : ns), ld, tmax, f.shQ.w, seed, lix)) Le *= pL > 0.0 ? 0.0 : 1.0 - f.shP.w;
-         Le *= fogTr(u, p, ld, tmax);
          float pB = 0.0;
          float3 fe = hairM ? hairBsdf(V, ld, hT, float3(I.mat.hairSigma), hBm, hBn, I.mat.hairShift, I.mat.ior, hH, pB) * lterms.x
                   : dm == 2 ? ptEvalT(n, V, ld, base, metal, rough, f0, lterms, msK, pB)
@@ -2336,7 +2418,8 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
                   + float3(I.mat.sheenColor) * (I.mat.sheenDir != 0.0 ? sheenLtc(max(dot(shN, ld), 0.0), shNV, dot(ld, V), I.mat.sheenRoughness) * max(dot(shN, ld), 0.0) : sheenLtc(nL, nDotV, dot(ld, V), I.mat.sheenRoughness) * nL) * shW * lterms.y;
             if (ccW > 0.0) fe += ccW * coatSpec(nH, nDotV, max(nL, 1e-4), vH, clamp(I.mat.coatRoughness, 0.02, 1.0)) * nL * lterms.y;
          }
-         L += T * fe * Le * (pL > 0.0 ? pL / max(pL * pL + pB * pB, 1e-20) : 1.0); // emitters: power-heuristic MIS
+         shOffer(sh, offRay(p, dot(ns, ld) < 0.0 ? -ns : ns), ld, tmax, T * fe * Le * (pL > 0.0 ? pL / max(pL * pL + pB * pB, 1e-20) : 1.0), // emitters: power-heuristic MIS
+                 pL > 0.0 ? 0.0 : pL > -1.5 ? 1.0 - f.shP.w : 1.0, lix, seed);
       }
       // The HDRI as a light: one direction drawn in proportion to the sky's light, weighted against the bounce
       // (power heuristic), so a small bright sun is found at every hit instead of by a lucky bounce. The sample
@@ -2364,8 +2447,8 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
                fe = fe * (1.0 - cP) + (eL > 0.0 ? float3(ccW * coatSpec(cnH, nDotV, max(eL, 1e-4), cvH, cR) * eL) : float3(0.0));
                pBm = cP * (eL > 0.0 ? distGGX(cnH, cR) * cnH / (4.0 * cvH) : 0.0) + (1.0 - cP) * pB;
             }
-            if (any(fe > 0.0) && !occludedAlpha(rtArgs.tlas, inst, maps, offRay(p, dot(ns, ed) < 0.0 ? -ns : ns), ed, 1e4, f.shQ.w, seed))
-               L += T * fe * sampleEnv(f, et, ed, 0.0) * fogTr(u, p, ed, 1e4) * (pE / max(pE * pE + pBm * pBm, 1e-20));
+            if (any(fe > 0.0))
+               shOffer(sh, offRay(p, dot(ns, ed) < 0.0 ? -ns : ns), ed, 1e4, T * fe * sampleEnv(f, et, ed, 0.0) * (pE / max(pE * pE + pBm * pBm, 1e-20)), 0.0, -1, seed);
          }
       }
       if (hairM)
@@ -2383,7 +2466,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
             T /= q;
          }
          o = offRay(p, dot(ns, nd) < 0.0 ? -ns : ns); d = nd;
-         continue;
+         { alive = true; continue; }
       }
       if (dm == 1)
       {
@@ -2466,9 +2549,8 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
             const float ec = dot(no, eld);
             if (ec > 1e-5 && any(eLe > 0.0))
             {
-               if (epL > -1.5 && occludedAlpha(rtArgs.tlas, inst, maps, offRay(q, no), eld, etm, f.shQ.w, seed, elix)) eLe *= epL > 0.0 ? 0.0 : 1.0 - f.shP.w;
                const float epB = ec / 3.14159265;
-               L += T * (epB * elt.x) * eLe * (epL > 0.0 ? epL / max(epL * epL + epB * epB, 1e-20) : 1.0);
+               shOffer(sh, offRay(q, no), eld, etm, T * (epB * elt.x) * eLe * (epL > 0.0 ? epL / max(epL * epL + epB * epB, 1e-20) : 1.0), epL > 0.0 ? 0.0 : epL > -1.5 ? 1.0 - f.shP.w : 1.0, elix, seed);
             }
             d = cosineDir(no, rnd(qs), rnd(qs)); o = offRay(q, no);
             lastPdfB = max(dot(no, d), 1e-4) / 3.14159265; skyK = f.ambient.xyz * 3.0;
@@ -2479,7 +2561,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
             if (rnd(qs) > q) break;
             T /= q;
          }
-         continue;
+         { alive = true; continue; }
       }
       // next direction: one lobe picked by Render 3D's lobe weights, weighted by the full BSDF over the mixture pdf
       const float2 lp = ptProbs(f0, metal, nDotV);
@@ -2492,7 +2574,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
       float3 nd;
       if (coatB) { nd = reflect(d, ggxSampleH(n, ccR * ccR, rnd(qs), rnd(qs))); skyK = float3(1.0); }
       else if (rnd(qs) < lp.x) { nd = reflect(d, ggxSampleH(n, a, rnd(qs), rnd(qs))); skyK = float3(1.0); }
-      else { nd = cosineDir(dm == 2 ? -n : n, rnd(qs), rnd(qs)); skyK = f.ambient.xyz * 3.0; }
+      else { nd = cosineDir(dm == 2 ? -n : n, rnd(qs), rnd(qs)); skyK = f.ambient.xyz * 3.0; gath = true; }
       float pdfB = 0.0;
       float3 fB = dm == 2 ? ptEvalT(n, V, nd, base, metal, rough, f0, float2(1.0), msK, pdfB) : ptEval(n, V, nd, base, metal, rough, f0, float2(1.0), msK, pdfB);
       float pdfC = 0.0;
@@ -2530,6 +2612,23 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
          T /= q;
       }
       o = offRay(p, dot(ns, nd) < 0.0 ? -ns : ns); d = nd;
+      alive = true;
+      } while (false);
+      if (sh.w > 0.0)
+      {
+         float vis = 1.0;
+         if (sh.keep < 1.0 && occludedAlpha(rtArgs.tlas, inst, maps, sh.o, sh.d, sh.tmax, f.shQ.w, seed, sh.li)) vis = sh.keep;
+         if (vis > 0.0) L += sh.C * (vis * sh.w / max(max(sh.C.x, max(sh.C.y, sh.C.z)), 1e-20)) * fogTr(u, sh.o, sh.d, sh.tmax);
+      }
+      if (!alive) break;
+   }
+   if (lcRec >= 0)
+   {
+      const float3 v = clamp((L - lcL) / lcT, 0.0, 30.0) * kLcScale + float3(rnd(seed), rnd(seed), rnd(seed));
+      atomic_fetch_add_explicit(&lc[lcRec + 2], uint(v.x), memory_order_relaxed);
+      atomic_fetch_add_explicit(&lc[lcRec + 3], uint(v.y), memory_order_relaxed);
+      atomic_fetch_add_explicit(&lc[lcRec + 4], uint(v.z), memory_order_relaxed);
+      atomic_fetch_add_explicit(&lc[lcRec + 1], 1u, memory_order_relaxed);
    }
    L = (min(L, float3(30.0)) + L0) * chan; // firefly guard; chan weights a chromatic-aberration sample's one channel
    const bool add = u.info.x > 0.5;
@@ -2979,6 +3078,13 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          for (; i + 8 <= n; i += 8) { uint64_t w; std::memcpy(&w, b + i, 8); h = (h ^ w) * 1099511628211ull; h ^= h >> 29; }
          for (; i < n; i++) h = (h ^ b[i]) * 1099511628211ull;
       }
+      // What a ray may see of an instance: bit 0 every shadow caster; bit 1 the plain ones, which stop any light that
+      // meets them, so the first hit found ends the ray; bit 2 the ones a shadow ray must look at (see-through,
+      // cut out, or linked to let one light by); the rest every ray but a shadow ray.
+      static uint32_t RayMask(const engine::Instance& in)
+      {
+         return 0xFEu | (in.castShadow ? 1u : 0u); // bit 0: what shadow rays look at
+      }
       bool RayClusterable(const engine::Instance& in) const
       {
          if (in.copyGroup < 0 || in.moving || in.fieldProgram != 0 || in.hairRadial > 0.0f || in.strandFrom >= 0 || in.transmission > 0.0f ||
@@ -3159,7 +3265,8 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          {
             if (ri < runs.size() && runs[ri].first == i) { i += runs[ri].second; ri++; continue; }
             const engine::Instance& in = fr.instances[i];
-            HMix(tk, in.model, 48); HMix(tk, &in.mesh, 4); HMix(tk, &in.castShadow, 1);
+            const uint32_t rm = RayMask(in);
+            HMix(tk, in.model, 48); HMix(tk, &in.mesh, 4); HMix(tk, &rm, 4);
             mTlasSrc.push_back((int)i);
             i++;
          }
@@ -3178,7 +3285,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                const engine::Instance& in = fr.instances[(size_t)mTlasSrc[e]];
                for (int c = 0; c < 4; c++)
                   o.transformationMatrix.columns[c] = MTLPackedFloat3Make(in.model[c * 4 + 0], in.model[c * 4 + 1], in.model[c * 4 + 2]);
-               o.mask = in.castShadow ? 0xFF : 0xFE; // bit 0 is what shadow rays test
+               o.mask = RayMask(in);
                o.accelerationStructureIndex = (uint32_t)std::max(0, std::min(in.mesh, (int)mBlas.count - 1));
             }
             else
@@ -3186,7 +3293,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                const int c = -mTlasSrc[e] - 1;
                for (int k = 0; k < 4; k++)
                   o.transformationMatrix.columns[k] = MTLPackedFloat3Make(k == 0 ? 1.0f : 0.0f, k == 1 ? 1.0f : 0.0f, k == 2 ? 1.0f : 0.0f);
-               o.mask = fr.instances[(size_t)mClProto[c]].castShadow ? 0xFF : 0xFE;
+               o.mask = RayMask(fr.instances[(size_t)mClProto[c]]);
                o.accelerationStructureIndex = (uint32_t)(mBlas.count + c);
             }
          }
@@ -4391,6 +4498,16 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          auto send = [&](id<MTLCommandBuffer> b, double px) { [b commit]; flight.push_back({ b, px }); finish(1); };
          auto run = [&](id<MTLCommandBuffer> b) { [b commit]; flight.push_back({ b, 0.0 }); finish(0); };
          run(cb); // maps and the scene tree
+         const NSUInteger lcLen = ((NSUInteger)1 << 20) * 5 * 4;
+         if (!mLcBuf) mLcBuf = [mDev newBufferWithLength:lcLen options:MTLResourceStorageModePrivate | MTLResourceHazardTrackingModeUntracked];
+         if (mPtN == 0)
+         {
+            cb = [mQueue commandBuffer];
+            id<MTLBlitCommandEncoder> bl = [cb blitCommandEncoder];
+            [bl fillBuffer:mLcBuf range:NSMakeRange(0, lcLen) value:0];
+            [bl endEncoding];
+            run(cb);
+         }
          const int W = img.Width(), H = img.Height(), kTile = 32;
          for (int s = 0; s < std::max(1, spp) && ok; s++)
          {
@@ -4398,7 +4515,9 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             struct { float invVP[16]; float info[4]; float em[4]; float lens[4], lr[4], lu[4], lf[4], fog[4], fogC[4], fogLo[4], fogHi[4], fogN[4]; } pu;
             pu.fog[0] = fr.fogDensity; pu.fog[1] = fr.fogAnisotropy; pu.fog[2] = fr.fogFalloff;
             for (int k = 0; k < 3; k++) { pu.fogC[k] = fr.fogColor[k]; pu.fogLo[k] = fr.fogMin[k]; pu.fogHi[k] = fr.fogMax[k]; }
-            pu.fogN[0] = fr.fogPatch; pu.fogN[1] = 1.0f / std::max(fr.fogPatchSize, 1e-3f); pu.fogN[2] = pu.fogN[3] = 0.0f;
+            pu.fogN[0] = fr.fogPatch; pu.fogN[1] = 1.0f / std::max(fr.fogPatchSize, 1e-3f); pu.fogN[3] = 0.0f;
+            static const bool sCache = !R3dAbOn("NOCACHE"); // off: every path runs its full length, for a reference
+            pu.fogN[2] = sCache ? 1.0f : 0.0f; // the light cache
             pu.fog[3] = fr.fogAbsorb[0]; pu.fogLo[3] = fr.fogAbsorb[1]; pu.fogHi[3] = fr.fogAbsorb[2];
             pu.lens[0] = fr.lensRadius; pu.lens[1] = fr.focusDist; pu.lens[2] = fr.bokeh[0]; pu.lens[3] = fr.bokeh[1];
             for (int k = 0; k < 3; k++) { pu.lr[k] = fr.camRight[k]; pu.lu[k] = fr.camUp[k]; pu.lf[k] = fr.camFwd[k]; }
@@ -4456,6 +4575,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                [e setFragmentBuffer:mEmBuf offset:0 atIndex:5];
                [e setFragmentBuffer:mLightBuf offset:0 atIndex:6];
                [e setFragmentBuffer:caus ? mCausBuf : mEmBuf offset:0 atIndex:7];
+               [e setFragmentBuffer:mLcBuf offset:0 atIndex:12];
                [e setFragmentTexture:ELut() atIndex:8];
                [e setFragmentTexture:mEnvBound atIndex:9];
                [e setFragmentTexture:mPtAcc[mPtCur] atIndex:0];
@@ -5067,6 +5187,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       NSMutableArray<id<MTLAccelerationStructure>>* mBlas = nil;
       id<MTLAccelerationStructure> mTlas = nil;
       id<MTLBuffer> mTlasScratch = nil, mRefitScratch = nil;
+      id<MTLBuffer> mLcBuf = nil;     // the path tracer's light cache (kLcSlots)
       std::vector<char> mBlasDirty;   // vertices moved in place; refit before the next instance build
       // Row 7.2: ray clusters. A big scatter (>= 512 copies of one mesh, plain opaque material) is realised in world
       // space in chunks of about 16 k triangles, one BLAS each, for the rays only (raster still draws it instanced):
