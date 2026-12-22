@@ -189,17 +189,25 @@ namespace app
    }
 
 
+   // An audio module (not a note one) is not hopped over when bypassed: it stays in the
+   // topology and the engine crossfades it to its pass-through, see AudioNode::ApplyBypass.
+   bool FadesOnBypass(INode* node)
+   {
+      return node != nullptr && dynamic_cast<IAudioSource*>(node) != nullptr &&
+             dynamic_cast<INoteSource*>(node) == nullptr && !node->KeepsAudioHalfWhenBypassed();
+   }
+
    INode* ResolvedAudioSource(INode* source, bool* didHop)
    {
       if (didHop)
          *didHop = false;
       INode* node = source;
-      for (int hops = 0; node != nullptr && node->bypassed && hops < 64; hops++)
+      for (int hops = 0; node != nullptr && node->bypassed && !FadesOnBypass(node) && hops < 64; hops++)
       {
          if (didHop)
             *didHop = true;
          node = node->BypassSource();
       }
-      return (node != nullptr && node->bypassed) ? nullptr : node;
+      return (node != nullptr && node->bypassed && !FadesOnBypass(node)) ? nullptr : node;
    }
 }

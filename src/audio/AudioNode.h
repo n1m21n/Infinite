@@ -73,6 +73,78 @@ public:
    std::atomic<bool> blockSnap { false };   // jump straight to the target (a node the patch just made)
    float blockGain = 1.0f;   // audio thread only
 
+   // Bypass switch. An audio module stays in the topology when bypassed and the engine
+   // crossfades its output into its pass-through input (or silence, for a generator) over
+   // kBypassFadeSeconds, so a delay or reverb tail never stops on a step. Once across, the
+   // module is not run and is Reset(), so switching it back on starts clean.
+   // Written by RebuildAudioTopology (main thread).
+   static constexpr double kBypassFadeSeconds = 0.03;
+   std::atomic<bool> bypassTarget { false };
+   float bypassGain = 0.0f;   // audio thread only: 0 = processed, 1 = bypassed
+   int bypassWarmup = 0;      // audio thread only: frames to run unheard before fading back in
+   bool bypassSeen = false;   // audio thread only: a new module starts at its switch
+
+   // A bypassed module passes its input straight through, so it adds no latency.
+   int ActiveLatencySamples() const { return bypassTarget.load(std::memory_order_relaxed) ? 0 : LatencySamples(); }
+
+   // Audio thread, before processing: true once the module is bypassed and faded across.
+   bool BypassSettled()
+   {
+      const bool off = bypassTarget.load(std::memory_order_relaxed);
+      if (!bypassSeen)
+      {
+         bypassSeen = true;
+         bypassGain = off ? 1.0f : 0.0f;
+      }
+      return off && bypassGain >= 1.0f;
+   }
+
+   // Audio thread, after processing (or instead of it, once settled). `dry` is the
+   // pass-through input, null when the module has none.
+   void ApplyBypass(const AudioBuffer* dry, AudioBuffer* const* outputs, int numOutputs, int numFrames, double sampleRate)
+   {
+      const float target = bypassTarget.load(std::memory_order_relaxed) ? 1.0f : 0.0f;
+      if (bypassGain == 0.0f && target == 0.0f)
+      {
+         bypassWarmup = 0;
+         return;
+      }
+      const double sr = sampleRate > 0.0 ? sampleRate : 48000.0;
+      const float step = (float)(1.0 / (kBypassFadeSeconds * sr));
+      // Coming back on: the kernel was reset, so its first LatencySamples() are silent.
+      if (target == 0.0f && bypassGain >= 1.0f && bypassWarmup == 0)
+         bypassWarmup = LatencySamples() + 1;
+      const float before = bypassGain;
+      float g = bypassGain;
+      for (int i = 0; i < numFrames; i++)
+      {
+         if (target > 0.0f)
+            g = g + step < 1.0f ? g + step : 1.0f;
+         else if (bypassWarmup > 1)
+            bypassWarmup--;
+         else
+            g = g - step > 0.0f ? g - step : 0.0f;
+         for (int o = 0; o < numOutputs; o++)
+         {
+            if (outputs[o] == nullptr)
+               continue;
+            for (int ch = 0; ch < outputs[o]->numChannels; ch++)
+            {
+               const float d = (dry != nullptr && dry->numChannels > 0)
+                                  ? dry->channels[ch < dry->numChannels ? ch : 0][i] : 0.0f;
+               float& v = outputs[o]->channels[ch][i];
+               v = g >= 1.0f ? d : v + (d - v) * g;
+            }
+         }
+      }
+      bypassGain = g;
+      if (g >= 1.0f && before < 1.0f)
+      {
+         bypassWarmup = 0;
+         Reset();
+      }
+   }
+
    // Audio thread, before processing: true once the node's block is off and its fade is done.
    bool BlockSilent()
    {

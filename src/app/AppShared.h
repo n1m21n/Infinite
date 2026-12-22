@@ -5104,6 +5104,7 @@ AudioNode* AudioNodeOfAny(INode* node);
 
 int AudioBufferIndexOf(INode* node, int pinOutputSlot, const std::unordered_map<AudioNode*, int>& bufferIndexOf);
 
+bool FadesOnBypass(INode* node);
 INode* ResolvedAudioSource(INode* source, bool* didHop = nullptr);
 
 extern bool gDeferAudioRebuild;
@@ -6834,6 +6835,8 @@ int RunParamFuzzTest();
 
 int RunAudioCostSweepTest();
 int RunBlockSizeRelationTest(); // selftest/AudioSweepTests.cpp, INFINITE_BLOCKSIZETEST
+
+bool RunAudioStressTest(); // selftest/AudioStressTests.cpp, INFINITE_AUDIOSTRESSTEST
 
 bool RunFmModeDebugCheck();
 

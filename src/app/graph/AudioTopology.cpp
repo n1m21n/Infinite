@@ -72,10 +72,26 @@ namespace app
       if (AudioNode* audioNode = AudioNodeOfAny(node))
       {
          const bool keepWhenBypassed = node->bypassed && node->KeepsAudioHalfWhenBypassed();
-         if (keepWhenBypassed || !node->bypassed)
+         const bool fadesOnBypass = FadesOnBypass(node);
+         if (keepWhenBypassed || fadesOnBypass || !node->bypassed)
          {
             if (node->KeepsAudioHalfWhenBypassed())
                audioNode->SetBypassed(node->bypassed);
+            if (fadesOnBypass)
+            {
+               audioNode->bypassTarget.store(node->bypassed, std::memory_order_relaxed);
+               // The pin the module passes through when bypassed, if it has one.
+               INode* through = node->BypassSource();
+               for (int slot = 0; through != nullptr && slot < entry.numInputs; slot++)
+               {
+                  AudioCable* cable = node->AudioInputSlot(slot);
+                  if (cable != nullptr && cable->IsConnected() && cable->GetSource() == through)
+                  {
+                     entry.bypassInput = slot;
+                     break;
+                  }
+               }
+            }
             entry.node = audioNode;
             entry.noteOnly = dynamic_cast<INoteSource*>(node) != nullptr || node->AudioNodeForNotePorts() != nullptr;
             if (auto* aen = dynamic_cast<AudioEffectNode*>(node))
@@ -295,7 +311,7 @@ namespace app
       bool changed = false;
       ForEachGraphAudioNode([&](AudioNode* an) {
          const auto it = gTopologyLatencySnapshot.find(an);
-         if (it != gTopologyLatencySnapshot.end() && it->second != an->LatencySamples())
+         if (it != gTopologyLatencySnapshot.end() && it->second != an->ActiveLatencySamples())
             changed = true;
       });
       if (changed)
@@ -788,7 +804,10 @@ namespace app
             AudioNode* consumer = AudioNodeOfAny(gn.node.get());
             if (consumer == nullptr)
                continue;
-            const bool consumerRuns = runsThisGeneration.count(consumer) != 0;
+            // A bypassed module runs only to fade out: it is read as wired to nothing, so
+            // its open notes get their note-offs.
+            const bool consumerRuns =
+               runsThisGeneration.count(consumer) != 0 && !consumer->bypassTarget.load(std::memory_order_relaxed);
             // Every slot the node actually exposes gets a wire this
             // generation - including unconnected ones, described as
             // nullptr/-1 - so a slot that was wired last generation and got
@@ -883,7 +902,7 @@ namespace app
       for (size_t k = 0; k < order.size(); k++)
       {
          AudioTopologyEntry& entry = order[k];
-         gTopologyLatencySnapshot[entry.node] = entry.node->LatencySamples();
+         gTopologyLatencySnapshot[entry.node] = entry.node->ActiveLatencySamples();
          int maxUpstream = 0;
          for (int i = 0; i < entry.numInputs; i++)
          {
@@ -891,7 +910,7 @@ namespace app
             if (idx >= 0 && idx < (int)cumulativeLatencyByBuffer.size())
                maxUpstream = std::max(maxUpstream, cumulativeLatencyByBuffer[(size_t)idx]);
          }
-         const int entryLatency = entry.node->LatencySamples() + maxUpstream;
+         const int entryLatency = entry.node->ActiveLatencySamples() + maxUpstream;
          for (int o = 0; o < entry.numOutputs; o++)
          {
             const int outIdx = entry.outputBufferIndices[o];

@@ -1374,7 +1374,13 @@ void AudioEngine::RunEntry(AudioTopologyEntry& entry, ProcessList* list, int num
                std::fill(outputPtrs[o]->channels[ch], outputPtrs[o]->channels[ch] + numFrames, 0.0f);
       return;
    }
-   if (stageMs != nullptr)
+   const AudioBuffer* dry = (entry.bypassInput >= 0 && entry.bypassInput < entry.numInputs) ? inputPtrs[entry.bypassInput] : nullptr;
+   if (entry.node->BypassSettled())
+   {
+      // Bypassed and faded across: the module does no work.
+      entry.node->SkipNoteInput();
+   }
+   else if (stageMs != nullptr)
    {
       const double t0 = NowMs();
       entry.node->ProcessBlockMulti(inputPtrs, entry.numInputs, outputPtrs, numOuts);
@@ -1392,6 +1398,7 @@ void AudioEngine::RunEntry(AudioTopologyEntry& entry, ProcessList* list, int num
       entry.node->ProcessBlockMulti(inputPtrs, entry.numInputs, outputPtrs, numOuts);
    }
    entry.node->FinishNoteDrain();
+   entry.node->ApplyBypass(dry, outputPtrs, numOuts, numFrames, mSampleRate.load(std::memory_order_relaxed));
    entry.node->ApplyBlockGain(outputPtrs, numOuts, numFrames, mSampleRate.load(std::memory_order_relaxed));
    if (mOfflineTaps != nullptr)
       for (OfflineTap& tap : *mOfflineTaps)

@@ -82,6 +82,8 @@ struct AudioTopologyEntry
    // just these while no audio device is open.
    bool noteOnly = false;
    int stageId = kAudioStageOther;
+   // The input pin a bypassed module passes through (AudioNode::ApplyBypass), -1 for none.
+   int bypassInput = -1;
 
    // Plugin/effect delay compensation (PDC): per input pin, the pin's source
    // branch needs a CompensationDelay so every pin merging into this node
