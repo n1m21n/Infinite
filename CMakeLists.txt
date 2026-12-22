@@ -594,6 +594,7 @@ set(COMMON_SOURCES
     src/app/panels/PerfPanel.cpp
     src/app/panels/SettingsWindow.cpp
     src/app/panels/ViewportPanel.cpp
+    src/app/selftest/AudioStressTests.cpp
     src/app/selftest/AudioSweepTests.cpp
     src/app/selftest/AvRecTests.cpp
     src/app/selftest/ImgAudit.cpp

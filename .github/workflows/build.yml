@@ -688,6 +688,15 @@ jobs:
         run: |
           xvfb-run -a scripts/headless_smoke.sh build-linux/Infinite
 
+      # Every audio module through play, bypass, group power, transport, sample rate and extreme
+      # params (src/app/selftest/AudioStressTests.cpp).
+      - name: Audio module stress (Xvfb)
+        if: ${{ !cancelled() && matrix.compiler == 'clang' }}
+        timeout-minutes: 30
+        run: |
+          INFINITE_AUDIOSTRESSTEST=1 INFINITE_EXITAFTER=10 xvfb-run -a build-linux/Infinite 2>&1 | tee audiostress.log | grep AUDIO || true
+          grep -q "AUDIO STRESS OK" audiostress.log
+
       # Infinite's own file browser, the last picker on Linux desktops with no portal and no zenity / kdialog.
       - name: Linux file browser smoke (Xvfb)
         if: ${{ !cancelled() && matrix.compiler == 'clang' }}

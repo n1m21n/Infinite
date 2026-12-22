@@ -2794,6 +2794,10 @@ void DrawFrameTestsA(FrameCtx& fc)
       // DELETECRASHTEST's geometry nodes crash on the next cook.
       FrameTest_AUDIOTEARDOWNSWEEPTEST(frameId, window);
 
+      // Every audio module through play, bypass, group power, transport, sample rate and extremes.
+      if (frameId == 4 && getenv("INFINITE_AUDIOSTRESSTEST") != nullptr)
+         RunAudioStressTest();
+
       // NoteEventQueue multi-consumer fanout regression (docs/plans/
       // fm-and-note-fanout-fixes.md item 11): before the fix, a single-cursor
       // queue meant the FIRST consumer to Pop() in topology order drained
