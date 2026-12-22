@@ -534,6 +534,7 @@ bool Render3DNode::CookEngine(int frameId)
       engine::Instance in;
       in.mesh = (int)i;
       in.castShadow = src->CastsShadow();
+      in.rayHide = src->RayHide();
       in.unlitMask = (rig != nullptr && rig->hasLights) ? ~src->LightMask() : 0u; // row 4.2: bits in the rig's light order
       in.noShadowMask = (rig != nullptr && rig->hasLights) ? ~src->ShadowMask() : 0u;
       const Material mat = src->GetMaterial();
@@ -936,7 +937,7 @@ bool Render3DNode::CookEngine(int frameId)
       mix(&in.sheen, 4); mix(in.sheenColor, 12); mix(&in.sheenRoughness, 4); mix(&in.sheenDir, 4);
       mix(&in.mapAo, 24); mix(&in.clearcoat, 4 * 7); mix(&in.mapSpace, 4); mix(in.mapScale, 4 * 9); mix(&in.triplanar, 8); mix(in.objLo, 24);
       mix(in.hairSigma, 20); mix(&in.hairFrom, 4); mix(&in.strandFrom, 4); mix(&in.subsurface, 20); mix(&in.iridescence, 12);
-      { const int cs = in.castShadow ? 1 : 0; mix(&cs, 4); }
+      { const int cs = (in.castShadow ? 1 : 0) | in.rayHide << 1; mix(&cs, 4); }
       mix(&in.unlitMask, 4); mix(&in.noShadowMask, 4); // row 4.2: light and shadow linking
       mix(&in.fieldProgram, 4); mix(in.fieldParams, 64);
    }

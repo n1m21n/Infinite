@@ -2069,6 +2069,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
    float3 skyK = float3(1.0); // sky scale for the bounce that led here: Render 3D's ambient on the diffuse lobe, 1 on the glossy one (as the raster)
    intersector<triangle_data, instancing> it;
    it.assume_geometry_type(geometry_type::triangle);
+   uint rk = 2u; // which objects this ray sees: RayMask's bit for the kind of bounce that sent it
    int skips = 0; // see-through hits passed this sample
    bool gath = false; int lcRec = -1; float3 lcT = float3(1.0), lcL = float3(0.0); // light cache: past a wide bounce; the cell this path fills
    // One shadow ray a bounce: the haze, the lamps and the sky each offer their light sample, one is kept in proportion
@@ -2082,7 +2083,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
       do {
       ldsEvent(qs); // every pass through the loop (a bounce, a see-through skip, a fog scatter) reads fresh dimensions
       ray r(o, d, 0.0, 1e4);
-      intersection_result<triangle_data, instancing> h = it.intersect(r, rtArgs.tlas);
+      intersection_result<triangle_data, instancing> h = it.intersect(r, rtArgs.tlas, rk);
       if (u.fog.x > 0.0 || any(fogAbs(u) > 0.0))
       {
          // Row 5.3: free flight through the medium (one extinction for all channels, so the weight is the albedo).
@@ -2120,7 +2121,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
                shOffer(sh, pm, ld, tmax, Lf, pL > 0.0 ? 0.0 : pL > -1.5 ? 1.0 - f.shP.w : 1.0, lix, seed);
             }
             const float3 nd = hgSample(d, u.fog.y, rnd(qs), rnd(qs));
-            lastPdfB = hgPhase(dot(nd, d), u.fog.y); envMis = 0.0; skyK = float3(1.0); gath = true;
+            lastPdfB = hgPhase(dot(nd, d), u.fog.y); envMis = 0.0; skyK = float3(1.0); gath = true; rk = 32u;
             o = pm; d = nd;
             if (b >= 2)
             {
@@ -2366,7 +2367,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
          else { nd = refract(d, Hm, eta); if (dot(nd, nd) < 1e-6 || dot(ns, nd) >= 0.0) break; T *= base; thru = true; }
          const float gV = max(abs(dot(n, V)), 1e-4), gL = max(abs(dot(n, nd)), 1e-4), gH = max(dot(n, Hm), 1e-4);
          T *= min(cosI * ptG1(gV, ta) * ptG1(gL, ta) / (gV * gH), 4.0);
-         lastPdfB = 1e8; skyK = float3(1.0); // a sharp lobe: an emitter it finds counts in full
+         lastPdfB = 1e8; skyK = float3(1.0); rk = thru ? 16u : 8u; // a sharp lobe: an emitter it finds counts in full
          if (b >= 2)
          {
             const float q = clamp(max(T.x, max(T.y, T.z)), 0.05, 0.95);
@@ -2459,7 +2460,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
          const float3 fH = hairBsdf(V, nd, hT, float3(I.mat.hairSigma), hBm, hBn, I.mat.hairShift, I.mat.ior, hH, pdH);
          if (pdH <= 1e-6) break;
          T *= min(fH / pdH, float3(4.0));
-         lastPdfB = pdH; skyK = float3(1.0);
+         lastPdfB = pdH; skyK = float3(1.0); rk = 8u;
          if (b >= 2)
          {
             const float q = clamp(max(T.x, max(T.y, T.z)), 0.05, 0.95);
@@ -2480,7 +2481,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
             const float3 fs = ptEval(n, V, nd, base, metal, rough, f0, float2(0.0, 1.0), msK, pd);
             const float ps = pd - lq.y * max(dot(n, nd), 0.0) / 3.14159265;
             if (ps <= 1e-6 || dot(ns, nd) <= 0.0) break;
-            T *= fs / ps; lastPdfB = pd; skyK = float3(1.0);
+            T *= fs / ps; lastPdfB = pd; skyK = float3(1.0); rk = 8u;
             o = offRay(p, ns); d = nd;
          }
          else
@@ -2554,7 +2555,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
                shOffer(sh, offRay(q, no), eld, etm, T * (epB * elt.x) * eLe * (epL > 0.0 ? epL / max(epL * epL + epB * epB, 1e-20) : 1.0), epL > 0.0 ? 0.0 : epL > -1.5 ? 1.0 - f.shP.w : 1.0, elix, seed);
             }
             d = cosineDir(no, rnd(qs), rnd(qs)); o = offRay(q, no);
-            lastPdfB = max(dot(no, d), 1e-4) / 3.14159265; skyK = f.ambient.xyz * 3.0;
+            lastPdfB = max(dot(no, d), 1e-4) / 3.14159265; skyK = f.ambient.xyz * 3.0; rk = 4u;
          }
          if (b >= 2)
          {
@@ -2572,10 +2573,10 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
       const float ccR = clamp(I.mat.coatRoughness, 0.02, 1.0);
       const float pC = ccW > 0.0 ? clamp(ccW * (0.04 + 0.96 * pow(1.0 - nDotV, 5.0)), 0.0, 0.95) : 0.0;
       const bool coatB = pC > 0.0 && rnd(qs) < pC;
-      float3 nd;
+      float3 nd; rk = 8u;
       if (coatB) { nd = reflect(d, ggxSampleH(n, ccR * ccR, rnd(qs), rnd(qs))); skyK = float3(1.0); }
       else if (rnd(qs) < lp.x) { nd = reflect(d, ggxSampleH(n, a, rnd(qs), rnd(qs))); skyK = float3(1.0); }
-      else { nd = cosineDir(dm == 2 ? -n : n, rnd(qs), rnd(qs)); skyK = f.ambient.xyz * 3.0; gath = true; }
+      else { nd = cosineDir(dm == 2 ? -n : n, rnd(qs), rnd(qs)); skyK = f.ambient.xyz * 3.0; gath = true; rk = 4u; }
       float pdfB = 0.0;
       float3 fB = dm == 2 ? ptEvalT(n, V, nd, base, metal, rough, f0, float2(1.0), msK, pdfB) : ptEval(n, V, nd, base, metal, rough, f0, float2(1.0), msK, pdfB);
       float pdfC = 0.0;
@@ -3085,7 +3086,9 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       // cut out, or linked to let one light by); the rest every ray but a shadow ray.
       static uint32_t RayMask(const engine::Instance& in)
       {
-         return 0xFEu | (in.castShadow ? 1u : 0u); // bit 0: what shadow rays look at
+         const uint32_t h = (uint32_t)in.rayHide;
+         return 0xE0u | (in.castShadow ? 1u : 0u) | ((h & 16u) ? 0u : 2u) | ((h & 2u) ? 0u : 4u) | ((h & 4u) ? 0u : 8u) | ((h & 8u) ? 0u : 16u);
+         // bit 0 shadow rays, 1 the camera, 2 diffuse bounces, 3 glossy, 4 through glass; 5-7 every ray (haze, light cache)
       }
       bool RayClusterable(const engine::Instance& in) const
       {
@@ -3219,7 +3222,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             const engine::Instance& a = fr.instances[i];
             size_t j = i + 1;
             if (RayClusterable(a))
-               while (j < n && fr.instances[j].copyGroup == a.copyGroup && fr.instances[j].mesh == a.mesh && fr.instances[j].castShadow == a.castShadow && fr.instances[j].unlitMask == a.unlitMask && fr.instances[j].noShadowMask == a.noShadowMask &&
+               while (j < n && fr.instances[j].copyGroup == a.copyGroup && fr.instances[j].mesh == a.mesh && fr.instances[j].castShadow == a.castShadow && fr.instances[j].rayHide == a.rayHide && fr.instances[j].unlitMask == a.unlitMask && fr.instances[j].noShadowMask == a.noShadowMask &&
                       RayClusterable(fr.instances[j]) && std::memcmp(fr.instances[j].baseSrgb, a.baseSrgb, sizeof(a.baseSrgb)) == 0 &&
                       fr.instances[j].metallic == a.metallic && fr.instances[j].roughness == a.roughness)
                   j++;

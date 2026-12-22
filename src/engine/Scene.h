@@ -72,6 +72,7 @@ namespace engine
       float translucency = 0.0f;
       float iridescence = 0.0f, iridescenceIor = 1.3f, iridescenceThickness = 400.0f; // thin film (Render3DThinFilm.h)
       bool castShadow = true; // false: drawn and seen by bounces, but shadow rays and the shadow map pass it by
+      int rayHide = 0; // path tracer: bit 1 hidden from diffuse bounces, 2 glossy, 3 transmission, 4 the camera
       // Field material program (core/field/MaterialRegistry.h): the id the shader switches on, 0 = none. It runs after
       // the maps are read and replaces the outputs it writes. seeThrough: it writes opacity or mask.
       int fieldProgram = 0;

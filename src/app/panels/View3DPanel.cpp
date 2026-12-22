@@ -8556,7 +8556,7 @@ namespace
                                { T("Hide selection"), &item->hideSelect }, { T("Surface pick"), &item->surfacePick } }, 3, "Object visibility"))
             scene->Commit();
          // Ray visibility, read by the path tracer only.
-         if (Checks("##visray", { { T("Diffuse"), &item->rayDiffuse }, { T("Glossy"), &item->rayGlossy },
+         if (Checks("##visray", { { T("Camera"), &item->rayCamera }, { T("Diffuse"), &item->rayDiffuse }, { T("Glossy"), &item->rayGlossy },
                                   { T("Transmission"), &item->rayTrans } }, 3, "Ray visibility"))
             scene->Commit();
             });

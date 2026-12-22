@@ -874,6 +874,8 @@ void Scene3DNode::Serialize()
          o << "shadowoff " << it.id << "\n";
       if (!it.surfacePick)
          o << "nosurface " << it.id << "\n";
+      if (!it.rayCamera)
+         o << "camhide " << it.id << "\n";
       if (!it.rayDiffuse || !it.rayGlossy || !it.rayTrans)
          o << "rayhide " << it.id << " " << (it.rayDiffuse ? 0 : 1) << " " << (it.rayGlossy ? 0 : 1) << " " << (it.rayTrans ? 0 : 1) << "\n";
       if (it.pictureLit)
@@ -978,7 +980,8 @@ void Scene3DNode::Parse()
          });
       else if (key == "label" || key == "itemx" || key == "group" || key == "lock" || key == "look" ||
                key == "delta" || key == "pass" || key == "ocolor" || key == "shadowoff" || key == "backdrop" || key == "lookx" || key == "show" ||
-               key == "motion" || key == "follow" || key == "ik" || key == "picturelit" || key == "shadowx")
+               key == "motion" || key == "follow" || key == "ik" || key == "picturelit" || key == "shadowx" ||
+               key == "nosurface" || key == "rayhide" || key == "camhide")
       {
          int id = 0;
          l >> id;
@@ -1028,6 +1031,8 @@ void Scene3DNode::Parse()
             it->pictureLit = true;
          else if (key == "nosurface")
             it->surfacePick = false;
+         else if (key == "camhide")
+            it->rayCamera = false;
          else if (key == "rayhide")
          {
             int d = 0, g = 0, t = 0;
@@ -1503,7 +1508,7 @@ void Scene3DNode::Sync(int frameId)
       if (!placed)
          placed = std::make_unique<Placed>();
       placed->Update(source, Placement(it), mask, it.passIndex, it.color, it.castShadow, smask);
-      placed->SetRayHide((it.rayDiffuse ? 0 : 2) | (it.rayGlossy ? 0 : 4) | (it.rayTrans ? 0 : 8));
+      placed->SetRayHide((it.rayDiffuse ? 0 : 2) | (it.rayGlossy ? 0 : 4) | (it.rayTrans ? 0 : 8) | (it.rayCamera ? 0 : 16));
       mRoot->draws.push_back(placed.get());
       if (it.render)
          mOutRoot->draws.push_back(placed.get());
