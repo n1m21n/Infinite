@@ -206,6 +206,7 @@ namespace app::api
          DeclareScene();
          DeclareWhy();
          DeclareTree();
+         DeclareScript();
       DeclareLearn();
          return true;
       }();

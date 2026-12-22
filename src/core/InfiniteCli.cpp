@@ -1,5 +1,7 @@
 #include "app/graph/ApiRegistry.h"
 #include "InfiniteCli.h"
+#include "InfiniteMcp.h"
+#include "InfiniteScript.h"
 
 #include "AISkillContent.h"
 #include "AgentDocs.h"
@@ -351,14 +353,14 @@ namespace
          const std::string line = json{ { "jsonrpc", "2.0" }, { "id", ++mNextId }, { "method", method },
                                         { "params", params }, { "token", mToken } }.dump() + "\n";
          if (NetCompat::NetSend(mFd, line.data(), line.size(), 0) < 0)
-            Fail("the app closed the connection");
+            Lost();
          size_t newline;
          char chunk[65536];
          while ((newline = mBuffer.find('\n')) == std::string::npos)
          {
             const NetSsize got = NetCompat::NetRecv(mFd, chunk, sizeof chunk, 0);
             if (got <= 0)
-               Fail("the app closed the connection");
+               Lost();
             mBuffer.append(chunk, (size_t)got);
          }
          const json reply = json::parse(mBuffer.substr(0, newline));
@@ -377,12 +379,115 @@ namespace
       }
 
    private:
+      // The next call starts over with a fresh connection.
+      [[noreturn]] void Lost()
+      {
+         NetCompat::NetClose(mFd);
+         mFd = -1;
+         mBuffer.clear();
+         Fail("the app closed the connection");
+      }
+
       int mFd = -1;
       int mNextId = 0;
       std::string mToken, mBuffer;
    };
 
    Live gLive;
+
+   // One call that answers instead of ending the process: what a script or the tool server needs.
+   bool TryCall(const std::string& method, const json& params, json& result, std::string& error)
+   {
+      try
+      {
+         result = gLive.Call(method, params);
+         return true;
+      }
+      catch (const Failure& f) { error = f.message; }
+      catch (const std::exception& e) { error = e.what(); }
+      return false;
+   }
+
+   // A session of our own (`infinite serve`), for when no window is open or a patch file was named. It ends with this
+   // process. Its input is closed, or it would eat what is meant for us.
+   class OwnSession
+   {
+   public:
+      ~OwnSession()
+      {
+         if (!mStarted)
+            return;
+         json r;
+         std::string e;
+         TryCall("quit", json::object(), r, e);
+      }
+
+      void Start(const std::string& patch)
+      {
+         Args run{ "--edit" };
+         if (!patch.empty())
+            run.push_back(patch);
+         for (const char* a : { "--serve", "--idle", "1440" })
+            run.push_back(a);
+         const std::string exe = SelfPath();
+#if defined(_WIN32)
+         std::string line = "\"" + exe + "\"";
+         for (const std::string& a : run)
+            line += " \"" + a + "\"";
+         FILE* out = _wpopen(AppPaths::FsPath("\"" + line + " <nul\"").c_str(), L"r");
+#else
+         int fds[2] = { -1, -1 };
+         if (pipe(fds) != 0)
+            Fail("cannot open a pipe");
+         const pid_t child = fork();
+         if (child == 0)
+         {
+            if (FILE* none = fopen("/dev/null", "r"))
+               dup2(fileno(none), 0);
+            dup2(fds[1], 1);
+            close(fds[0]);
+            close(fds[1]);
+            std::vector<char*> argv{ const_cast<char*>(exe.c_str()) };
+            for (const std::string& a : run)
+               argv.push_back(const_cast<char*>(a.c_str()));
+            argv.push_back(nullptr);
+            execv(exe.c_str(), argv.data());
+            _exit(127);
+         }
+         close(fds[1]);
+         FILE* out = child < 0 ? nullptr : fdopen(fds[0], "r");
+#endif
+         if (out == nullptr)
+            Fail("cannot start a session");
+         std::string text;
+         for (int c; (c = fgetc(out)) != EOF;)
+         {
+            if (c != '\n')
+            {
+               text += (char)c;
+               continue;
+            }
+            const json hello = json::parse(text, nullptr, false);
+            text.clear();
+            if (!hello.is_object() || !hello.contains("session"))
+               continue;
+            const std::string pid = std::to_string(hello["session"].get<long>());
+#if defined(_WIN32)
+            _putenv_s("INFINITE_SESSION", pid.c_str());
+#else
+            setenv("INFINITE_SESSION", pid.c_str(), 1);
+#endif
+            mStarted = true;
+            // Whatever it prints later is read and dropped, so it never blocks on a full pipe.
+            std::thread([out] { char drop[4096]; while (fread(drop, 1, sizeof drop, out) > 0) {} }).detach();
+            return;
+         }
+         Fail("the session did not start");
+      }
+
+   private:
+      bool mStarted = false;
+   };
 
    // A node by index, `selected`, or its title or type when exactly one node has it.
    int NodeRef(const std::string& ref)
@@ -1255,6 +1360,7 @@ App      panel [name|settings/<place>] [open|close] [bottom|right|left|top]  set
          view fit|params on|off|clearcards|metronome [on|off]  quit
 API      api [area|command|words]  api where <command|node>  api recipes [name]  api --all   (works with no app open)
          <command> [key=value ...|json]  why <node>  capabilities  serve [p.inf] [--idle <minutes>] [--replay <log>]
+         mcp [p.inf]   (the tool server for agents)   script <file.js|-> [--on p.inf [--save out.inf]] [--seconds N] [--dry-run]
 Learn    context  attention  guide  docs [topic [name]]  find <words>  version
 Watch    watch
 Terminal term open|list|read|send|run
@@ -1636,6 +1742,67 @@ map, and the visual, sound and film crafts.
          run.insert(run.end(), args.begin(), args.end());
          run.push_back("--serve");
          return PassThrough(run);
+      }
+      // The tool server for agents, over stdin and stdout.
+      if (verb == "mcp")
+      {
+         OwnSession own;
+         const std::string patch = args.empty() ? std::string() : args[0];
+         bool ready = false;
+         return InfiniteMcp::Run([&](const std::string& method, const json& params, json& result, std::string& error)
+         {
+            // Started by the first call that needs the app, so listing the tools costs nothing.
+            if (!ready)
+            {
+               try
+               {
+                  if (!patch.empty() || !gLive.Connect())
+                     own.Start(patch);
+                  ready = true;
+               }
+               catch (const Failure& f)
+               {
+                  error = f.message;
+                  return false;
+               }
+            }
+            return TryCall(method, params, result, error);
+         });
+      }
+      // JavaScript over every command, as one undo step.
+      if (verb == "script")
+      {
+         const bool dry = TakeFlag(args, "--dry-run");
+         std::string seconds = "60", on, save;
+         TakeOption(args, "--seconds", seconds);
+         TakeOption(args, "--on", on);
+         TakeOption(args, "--save", save);
+         need(1, "script <file.js | -> [--on patch.inf [--save out.inf]] [--seconds N] [--dry-run]");
+         std::string code;
+         if (args[0] == "-")
+            code.assign(std::istreambuf_iterator<char>(std::cin), {});
+         else
+            code = ReadFile(args[0]);
+         OwnSession own;
+         if (!on.empty())
+            own.Start(on);
+         InfiniteScript::Outcome o;
+         std::string note;
+         InfiniteScript::AsOneStep("script", TryCall, [&](const InfiniteScript::Caller& step)
+         {
+            o = InfiniteScript::Run(code, step, std::max(1.0, atof(seconds.c_str())));
+            return o.ok;
+         }, !dry, note);
+         fputs(o.log.c_str(), stdout);
+         if (!note.empty())
+            fprintf(stderr, "%s\n", note.c_str());
+         if (!o.ok)
+            Fail(o.error);
+         if (!o.value.is_null())
+            Print(o.value);
+         if (!save.empty() && !dry)
+            return call("save_patch", { { "path", std::filesystem::absolute(AppPaths::FsPath(save)).string() } });
+         return 0;
       }
       // Any command of the table by its own name: infinite mesh.read node=a what=summary, or with JSON.
       if (verb == "call" || (verb.find('.') != std::string::npos && app::api::Find(verb) != nullptr) || verb == "why" || verb == "capabilities")

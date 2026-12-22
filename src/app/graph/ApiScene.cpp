@@ -806,8 +806,8 @@ namespace app::api
             add(0.0, t.keys.front().value, ModShapes::kInterpConstant, 0, kNotAKey);
          for (const Key& k : t.keys)
             add(k.at, k.value, k.interp, k.easing);
-         if (end <= 0.0)
-            q.back().interp = ModShapes::kInterpConstant, add(length, t.keys.back().value, ModShapes::kInterpConstant, 0, kNotAKey);
+         if (end <= 0.0) // same value at both ends, so the key keeps the ease it was given
+            add(length, t.keys.back().value, ModShapes::kInterpConstant, 0, kNotAKey);
          t.curve->lengthSec = (float)length;
          ModShapes::MsegAutoHandles(q.data(), (int)q.size());
          t.curve->Normalize();

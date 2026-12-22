@@ -82,4 +82,5 @@ namespace app::api
    void DeclareScene();
    void DeclareWhy();
    void DeclareTree();
+   void DeclareScript();
 }

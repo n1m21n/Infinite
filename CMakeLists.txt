@@ -746,11 +746,14 @@ set(COMMON_SOURCES
     src/core/RemoteControl.cpp
     src/platform/common/ProcessTree.cpp
     src/core/InfiniteCli.cpp
+    src/core/InfiniteScript.cpp
+    src/core/InfiniteMcp.cpp
     src/app/graph/RpcTerminal.cpp
     src/app/graph/ApiRegistry.cpp
     src/app/graph/ApiField.cpp
     src/app/graph/ApiScene.cpp
     src/app/graph/ApiTree.cpp
+    src/app/graph/ApiScript.cpp
     src/app/graph/ApiWhy.cpp
     src/app/graph/ApiLearn.cpp
     src/app/graph/RpcApp.cpp
