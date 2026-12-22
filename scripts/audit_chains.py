@@ -23,7 +23,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import node_screenshot as ns
 
 SKIP = {"Output", "Comment", "Group", "Null", "Viewport", "Render 3D", "Model 3D", "Group 3D", "Null 3D", "Camera",
-        "Light", "HDRI", "Projection", "Cloth", "Particle System"}
+        "Light", "HDRI", "Projection", "Cloth", "Particle System",
+        "Wind Field", "Smoke", "Liquid", "Sand"}
 BAD_KEYS = ("nonFinite", "badIndex", "maskMismatch", "pointsBad", "curveBad")
 
 

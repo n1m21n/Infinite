@@ -5,7 +5,7 @@
 
 // Wind for the simulations: a steady push with gusts, drifting swirls, a
 // vortex and a pull, everywhere or inside a radius. Wire it into the "wind"
-// pin of Cloth, Particle System, Smoke, Liquid or Granular. Its own mesh is a
+// pin of Cloth, Particle System, Smoke, Liquid or Sand. Its own mesh is a
 // block of arrows showing which way the air moves.
 class WindFieldNode : public INode, public IGeometrySource, public IWindSource
 {

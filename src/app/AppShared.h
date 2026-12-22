@@ -4283,6 +4283,9 @@ void DrawWrapParams(WrapNode* n);
 
 void DrawClothParams(ClothNode* n);
 void DrawWindFieldParams(WindFieldNode* n);
+void DrawSmokeParams(SmokeNode* n);
+void DrawLiquidParams(LiquidNode* n);
+void DrawSandParams(SandNode* n);
 
 void DrawRigidBodyParams(RigidBodyNode* n);
 void DrawLSystemParams(LSystemNode* n);

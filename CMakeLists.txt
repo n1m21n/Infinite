@@ -886,6 +886,14 @@ set(COMMON_SOURCES
     src/nodes/OceanNode.cpp
     src/nodes/SimulationNodes.cpp
     src/nodes/WindFieldNode.cpp
+    src/nodes/SimMesh.cpp
+    src/nodes/SmokeSolver.cpp
+    src/nodes/SmokeNode.cpp
+    src/nodes/SimParticles.cpp
+    src/nodes/SimSurface.cpp
+    src/nodes/LiquidSolver.cpp
+    src/nodes/GranularSolver.cpp
+    src/nodes/SimBoxNode.cpp
     src/nodes/SimThreads.cpp
     src/nodes/SimCompute.cpp
     src/nodes/SimCollide.cpp

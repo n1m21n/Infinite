@@ -648,6 +648,62 @@ namespace params
       constexpr float seed_hi = 100.0f;
    }
 
+   // Liquid and Sand (REGISTER_NODE LiquidNode, SandNode)
+   namespace SimBox
+   {
+      constexpr int detail_lo = 16;
+      constexpr int detail_hi = 192;
+      constexpr float size_lo = 0.2f;
+      constexpr float size_hi = 20.0f;
+      constexpr float pos_lo = -10.0f;
+      constexpr float pos_hi = 10.0f;
+      constexpr float radius_hi = 3.0f;
+      constexpr int limit_lo = 1000;
+      constexpr int limit_hi = 2000000;
+      constexpr float gravity_lo = -20.0f;
+      constexpr float gravity_hi = 20.0f;
+      constexpr int substeps_lo = 1;
+      constexpr int substeps_hi = 32;
+      constexpr float speed_hi = 4.0f;
+      constexpr int fine_hi = 3;
+      constexpr float skin_lo = 0.3f;
+      constexpr float skin_hi = 2.0f;
+      constexpr int smooth_hi = 20;
+      constexpr float grain_lo = 0.05f;
+      constexpr float grain_hi = 2.0f;
+      constexpr float thickness_hi = 2.0f;
+      constexpr float ior_hi = 2.5f;
+      constexpr float stiffness_lo = 0.5f;
+      constexpr float stiffness_hi = 40.0f;
+      constexpr float friction_lo = 5.0f;
+      constexpr float friction_hi = 60.0f;
+      constexpr float harden_hi = 30.0f;
+   }
+
+   // Smoke (REGISTER_NODE SmokeNode)
+   namespace Smoke
+   {
+      constexpr int detail_lo = 24;
+      constexpr int detail_hi = 256;
+      constexpr float size_lo = 0.2f;
+      constexpr float size_hi = 20.0f;
+      constexpr float pos_lo = -10.0f;
+      constexpr float pos_hi = 10.0f;
+      constexpr float radius_lo = 0.02f;
+      constexpr float radius_hi = 3.0f;
+      constexpr float rate_hi = 20.0f;
+      constexpr float push_lo = -10.0f;
+      constexpr float push_hi = 10.0f;
+      constexpr float unit_hi = 5.0f;
+      constexpr float speed_hi = 4.0f;
+      constexpr float density_hi = 60.0f;
+      constexpr float bright_hi = 20.0f;
+      constexpr int steps_lo = 16;
+      constexpr int steps_hi = 512;
+      constexpr float distance_lo = 0.2f;
+      constexpr float distance_hi = 40.0f;
+   }
+
    // Cloth (REGISTER_NODE ClothNode)
    namespace Cloth
    {
