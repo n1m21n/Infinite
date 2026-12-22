@@ -3245,6 +3245,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                order[i] = { code, pick[i] };
             }
             std::sort(order.begin(), order.end());
+            const auto t0 = std::chrono::steady_clock::now();
             id<MTLBuffer> xf = [mDev newBufferWithLength:order.size() * sizeof(MTLPackedFloat4x3) options:MTLResourceStorageModeShared];
             if (!xf)
                return false;
@@ -3311,7 +3312,8 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                }
             }
             if (std::getenv("INFINITE_ENGINE_PROF"))
-               std::fprintf(stderr, "ENGINE_PROF merged copies=%lu structures=%lu mb=%.0f\n", (unsigned long)mMgList.size(), (unsigned long)mMgSet.size(), total / 1048576.0);
+               std::fprintf(stderr, "ENGINE_PROF merged copies=%lu structures=%lu mb=%.0f ms=%.0f\n", (unsigned long)mMgList.size(), (unsigned long)mMgSet.size(), total / 1048576.0,
+                            std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
             return true;
          }
          return false;
@@ -3370,15 +3372,27 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             if (@available(macOS 13.0, *))
             {
                for (size_t i = 0; i < n; i++) if (RayMergeable(fr.instances[i])) pick.push_back((int)i);
-               // All of it or, when that is too much to hold, only the big scatters (>= 512 copies): with half a garden
-               // merged a ray still enters every plant of the other half, and nothing is won.
-               auto sum = [&] { long long t = 0; for (int i : pick) t += (long long)mMeshes[fr.instances[i].mesh].count / 3; return t; };
-               if (sum() > kMergeTris)
+               // Too much to hold: whole meshes stay out, the ones with the fewest copies first (a lone big object wins
+               // least, a ray enters it once). If over a quarter of the copies would stay out nothing is merged: with
+               // half a garden merged a ray still enters every plant of the other half.
+               std::vector<long long> copies(mMeshes.size(), 0);
+               long long total = 0;
+               for (int i : pick) { copies[fr.instances[i].mesh]++; total += (long long)mMeshes[fr.instances[i].mesh].count / 3; }
+               if (total > kMergeTris)
                {
-                  std::vector<long long> copies(mMeshes.size(), 0);
-                  for (int i : pick) copies[fr.instances[i].mesh]++;
-                  pick.erase(std::remove_if(pick.begin(), pick.end(), [&](int i) { return copies[fr.instances[i].mesh] < 512; }), pick.end());
-                  if (sum() > kMergeTris) pick.clear();
+                  std::vector<int> order;
+                  for (size_t m = 0; m < copies.size(); m++) if (copies[m] > 0) order.push_back((int)m);
+                  std::sort(order.begin(), order.end(), [&](int a, int b) {
+                     return copies[a] != copies[b] ? copies[a] < copies[b] : mMeshes[a].count != mMeshes[b].count ? mMeshes[a].count > mMeshes[b].count : a < b; });
+                  size_t out = 0;
+                  for (int m : order)
+                  {
+                     if (total <= kMergeTris) break;
+                     total -= copies[m] * (long long)(mMeshes[m].count / 3);
+                     out += (size_t)copies[m]; copies[m] = 0;
+                  }
+                  if (out * 4 > pick.size()) pick.clear();
+                  pick.erase(std::remove_if(pick.begin(), pick.end(), [&](int i) { return copies[fr.instances[i].mesh] == 0; }), pick.end());
                }
                if (pick.size() < 2) pick.clear();
             }
@@ -4476,11 +4490,20 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          FlushPending();
          MetalImage& img = static_cast<MetalImage&>(target);
          const MTLPixelFormat fmt = img.Half() ? MTLPixelFormatRGBA16Float : MTLPixelFormatBGRA8Unorm;
-         FieldLib(fr);
          static const bool sProf = getenv("INFINITE_ENGINE_PROF") != nullptr;
+         auto tLast = std::chrono::steady_clock::now();
+         auto stage = [&](const char* what) { // where a pass waits before its first ray
+            const auto now = std::chrono::steady_clock::now();
+            const double ms = std::chrono::duration<double, std::milli>(now - std::exchange(tLast, now)).count();
+            if (sProf && ms > 50.0) std::fprintf(stderr, "ENGINE_PROF stage %s ms=%.0f\n", what, ms);
+         };
+         FieldLib(fr);
+         stage("material program");
          auto fail = [&](const char* why) { if (sProf) std::fprintf(stderr, "ENGINE_PROF pathtrace failed: %s\n", why); return false; };
          if (!Pipeline(fmt)) return fail("pipeline");
+         stage("live shader");
          if (!PtPipeline(fmt)) return fail("pt pipeline");
+         stage("path shader");
          if (!PtTargets(img.Width(), img.Height())) return fail("pt targets");
          FrameU f = {};
          FillFrame(f, fr);
@@ -4494,6 +4517,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          PrepareMaps(cb, fr);
          if (!BuildTlas(cb, fr, spp >= 8))
             return fail("tlas"); // also on --frame's first cooks, before the meshes have loaded
+         stage("ray tree");
          if (mArgTlas != mTlas)
          {
             if (!mArgEnc) mArgEnc = [mFsFn newArgumentEncoderWithBufferIndex:3];
@@ -4628,6 +4652,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          auto send = [&](id<MTLCommandBuffer> b, double px) { [b commit]; flight.push_back({ b, px }); finish(1); };
          auto run = [&](id<MTLCommandBuffer> b) { [b commit]; flight.push_back({ b, 0.0 }); finish(0); };
          run(cb); // maps and the scene tree
+         stage("lights and tables");
          const NSUInteger lcLen = ((NSUInteger)1 << 20) * 5 * 4;
          if (!mLcBuf) mLcBuf = [mDev newBufferWithLength:lcLen options:MTLResourceStorageModePrivate | MTLResourceHazardTrackingModeUntracked];
          if (mPtN == 0)
