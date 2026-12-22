@@ -48,6 +48,12 @@ namespace rhi
          gGpuErrors++;
          std::fprintf(stderr, "Infinite: GPU error in %s\n", gGpuLastError.c_str());
       }
+      // 2.4 (macOS 12) brings the ray query that tests cut-outs mid-walk; before it a ray starts again at each hole.
+      MTLLanguageVersion MslVersion()
+      {
+         if (@available(macOS 12.0, *)) return MTLLanguageVersion2_4;
+         return MTLLanguageVersion2_3;
+      }
       // Compile macros plus the active A/B switches (Render3DAb.h).
       NSDictionary* AbMacros(NSDictionary* base)
       {
@@ -208,7 +214,7 @@ struct RTArgs { instance_acceleration_structure tlas; };
 bool occluded(instance_acceleration_structure tlas, float3 o, float3 d, float tmax)
 {
    intersector<triangle_data, instancing> it;
-   it.assume_geometry_type(geometry_type::triangle);
+   it.assume_geometry_type(geometry_type::triangle); it.force_opacity(forced_opacity::opaque);
    it.accept_any_intersection(true);
    ray r(o, d, 0.0, tmax);
    intersection_result<triangle_data, instancing> h = it.intersect(r, tlas, 1); // bit 0: shadow casters
@@ -218,7 +224,7 @@ bool occluded(instance_acceleration_structure tlas, float3 o, float3 d, float tm
 float hitDist(instance_acceleration_structure tlas, float3 o, float3 d, float tmax)
 {
    intersector<triangle_data, instancing> it;
-   it.assume_geometry_type(geometry_type::triangle);
+   it.assume_geometry_type(geometry_type::triangle); it.force_opacity(forced_opacity::opaque);
    ray r(o, d, 0.0, tmax);
    intersection_result<triangle_data, instancing> h = it.intersect(r, tlas, 1);
    return h.type == intersection_type::triangle ? h.distance : tmax;
@@ -270,7 +276,7 @@ float shadowT(instance_acceleration_structure tlas, constant RInst* inst, bool t
    if (!occluded(tlas, o, d, tmax)) return 1.0;
    if (!thru && li < 0) return 0.0;
    intersector<triangle_data, instancing> it;
-   it.assume_geometry_type(geometry_type::triangle);
+   it.assume_geometry_type(geometry_type::triangle); it.force_opacity(forced_opacity::opaque);
    float T = 1.0, t0 = 0.0;
    for (int k = 0, s = 0; k < 4 && s < 8; s++)
    {
@@ -308,7 +314,7 @@ float3 shadeHit(constant FrameU& f, texture2d<float> et, instance_acceleration_s
 {
    alb = float3(0.0); mir = float3(0.0);
    intersector<triangle_data, instancing> it;
-   it.assume_geometry_type(geometry_type::triangle);
+   it.assume_geometry_type(geometry_type::triangle); it.force_opacity(forced_opacity::opaque);
    ray r(o, d, 0.0, 1e4);
    intersection_result<triangle_data, instancing> h = it.intersect(r, tlas);
    if (h.type != intersection_type::triangle) return giMode ? sampleEnv(f, et, d, 1.0) * f.ambient.xyz * 3.0 : sampleEnv(f, et, any(missDir != 0.0) ? missDir : d, rough);
@@ -513,6 +519,10 @@ constant bool kHairC [[function_constant(4)]];
 constant bool kHair = is_function_constant_defined(kHairC) ? kHairC : true;
 constant bool kLayersC [[function_constant(5)]]; // clearcoat, subsurface, translucency, iridescence
 constant bool kLayers = is_function_constant_defined(kLayersC) ? kLayersC : true;
+constant bool kCutC [[function_constant(6)]]; // settle: some objects have an opacity map, tested inside the ray's one walk
+constant bool kCut = is_function_constant_defined(kCutC) ? kCutC : false;
+constant bool kPlainC [[function_constant(7)]]; // settle: whatever a shadow ray meets (past the holes) blocks it whole
+constant bool kPlain = is_function_constant_defined(kPlainC) ? kPlainC : false;
 struct FOut { float4 c0 [[color(0)]]; float4 c1 [[color(1), function_constant(kMrt)]]; float4 c2 [[color(2), function_constant(kMrt)]];
              float4 c3 [[color(3), function_constant(kMrt)]]; }; // c3: normal, distance to the eye (denoiser guides)
 // Tonemaps and sRGB (Render3DTonemap.h, shared with GL), same order as the node: 1 ACES, 2 Reinhard, 3 AgX, 4 Neutral.
@@ -1291,7 +1301,7 @@ fragment FOut r_fs(VOut in [[stage_in]], constant FrameU& f [[buffer(1)]], const
       if (dot(rd, rd) < 1e-6) rd = reflect(-viewDir, n);
       float3 o2 = in.wp - n * f.shQ.w, d2 = rd;
       intersector<triangle_data, instancing> gt;
-      gt.assume_geometry_type(geometry_type::triangle);
+      gt.assume_geometry_type(geometry_type::triangle); gt.force_opacity(forced_opacity::opaque);
       ray gr(o2, d2, 0.0, 1e4);
       intersection_result<triangle_data, instancing> gh = gt.intersect(gr, rtArgs.tlas);
       if (gh.type == intersection_type::triangle)
@@ -1635,17 +1645,103 @@ float3 ptEval(float3 n, float3 V, float3 L, float3 base, float metal, float roug
    pdf = p.x * D * nH / max(4.0 * vH, 1e-6) + p.y * nL / 3.14159265;
    return fr * nL;
 }
+// What a settle ray met. Holes in an opacity map are passed inside the ray's one walk of the tree: starting over from
+// the root at each hole of a leaf cost two thirds of a foliage picture.
+struct PtHit { intersection_type type; float distance; uint primitive_id, geometry_id, instance_id; float2 triangle_barycentric_coord; };
+inline bool cutBy(constant RInst& I) { return kCut && I.mat.mapOpacity > 0.5 && I.mat.program == 0.0; } // as CutOut() marks them for the tree
+#if __METAL_VERSION__ >= 240
+bool cutOpen(constant RInst& I, array<texture2d<float>, 16> maps, uint prim, float2 bc, uint salt)
+{
+   const device uint* ib = reinterpret_cast<const device uint*>(I.ib);
+   const uint3 ix = uint3(ib[prim * 3], ib[prim * 3 + 1], ib[prim * 3 + 2]);
+   const float3 w3 = float3(1.0 - bc.x - bc.y, bc.x, bc.y);
+   float2 uv = float2(0.0);
+   if (I.uvb != 0)
+   {
+      const device float* uvp = reinterpret_cast<const device float*>(I.uvb);
+      uv = float2(uvp[ix.x * 2], uvp[ix.x * 2 + 1]) * w3.x + float2(uvp[ix.y * 2], uvp[ix.y * 2 + 1]) * w3.y + float2(uvp[ix.z * 2], uvp[ix.z * 2 + 1]) * w3.z;
+   }
+   const float cutAt = I.mat.alphaCutoff, clear = I.mat.clear;
+   float alpha = 1.0 - clear;
+   if (I.mat.mapSpace < 0.5 && I.mat.breakup <= 0.001 && all(float3(I.mat.mapRotate) == 0.0)) // the usual card: no turning to work out
+      alpha *= mapL(maps[int(I.mat.mapOpacity) - 1], int(I.mat.wrapBump + 0.5) & 3, uv * float3(I.mat.mapScale).xy + float3(I.mat.mapTranslate).xy, 0.0).r;
+   else
+   {
+   const MapX mx = mapX(I.mat);
+   float3 lp = float3(0.0), n = float3(0.0, 0.0, 1.0);
+   if (mx.space != 0) // only these mappings need the place and the facing
+   {
+      const device float* vb = reinterpret_cast<const device float*>(I.vb);
+      const device packed_float3* v0 = reinterpret_cast<const device packed_float3*>(vb + ix.x * 6);
+      const device packed_float3* v1 = reinterpret_cast<const device packed_float3*>(vb + ix.y * 6);
+      const device packed_float3* v2 = reinterpret_cast<const device packed_float3*>(vb + ix.z * 6);
+      lp = float3(v0[0]) * w3.x + float3(v1[0]) * w3.y + float3(v2[0]) * w3.z;
+      n = normalize((I.normalM * float4(float3(v0[1]) * w3.x + float3(v1[1]) * w3.y + float3(v2[1]) * w3.z, 0.0)).xyz);
+   }
+   alpha *= mapSample(maps[int(I.mat.mapOpacity) - 1], mx, mapBase(mx, uv, lp), n, float3(0.0), float3(0.0), 0.0).r;
+   }
+   if (alpha >= 1.0) return false;
+   // Part coverage by chance: the same draw however often the walk meets this triangle.
+   return alpha < (cutAt > 0.0 ? cutAt : float(pcg(salt ^ (prim * 0x9e3779b9u)) >> 8) / 16777216.0);
+}
+template <typename Q> bool cutWalk(thread Q& q, constant RInst* inst, array<texture2d<float>, 16> maps, uint salt)
+{
+   while (q.next())
+   {
+      const uint g = q.get_candidate_geometry_id(), e = q.get_candidate_instance_id();
+      const uint id = g == 0u ? e : as_type<uint>(inst[e].normalM[3][3]) + g;
+      if (!cutOpen(inst[id], maps, q.get_candidate_primitive_id(), q.get_candidate_triangle_barycentric_coord(), salt + id)) q.commit_triangle_intersection();
+   }
+   return q.get_committed_intersection_type() == intersection_type::triangle;
+}
+#endif
+PtHit ptTrace(instance_acceleration_structure tlas, constant RInst* inst, array<texture2d<float>, 16> maps, ray r, uint mask, uint salt)
+{
+   PtHit o; o.type = intersection_type::none; o.distance = 0.0; o.primitive_id = 0u; o.geometry_id = 0u; o.instance_id = 0u; o.triangle_barycentric_coord = float2(0.0);
+#if __METAL_VERSION__ >= 240
+   if (kCut)
+   {
+      intersection_params ip; ip.assume_geometry_type(geometry_type::triangle);
+      intersection_query<triangle_data, instancing> q; q.reset(r, tlas, mask, ip);
+      if (cutWalk(q, inst, maps, salt))
+      {
+         o.type = intersection_type::triangle; o.distance = q.get_committed_distance(); o.primitive_id = q.get_committed_primitive_id();
+         o.geometry_id = q.get_committed_geometry_id(); o.instance_id = q.get_committed_instance_id(); o.triangle_barycentric_coord = q.get_committed_triangle_barycentric_coord();
+      }
+      return o;
+   }
+#endif
+   intersector<triangle_data, instancing> it;
+   it.assume_geometry_type(geometry_type::triangle); it.force_opacity(forced_opacity::opaque);
+   const intersection_result<triangle_data, instancing> h = it.intersect(r, tlas, mask);
+   if (h.type == intersection_type::triangle)
+   {
+      o.type = h.type; o.distance = h.distance; o.primitive_id = h.primitive_id; o.geometry_id = h.geometry_id; o.instance_id = h.instance_id;
+      o.triangle_barycentric_coord = h.triangle_barycentric_coord;
+   }
+   return o;
+}
 // Settle's shadow ray: it passes cut-outs and see-through surfaces as the camera ray does (opacity and the opacity
 // map against the cutoff, or by chance below 1), so a leaf's holes let light through as in Cycles.
 bool occludedAlpha(instance_acceleration_structure tlas, constant RInst* inst, array<texture2d<float>, 16> maps,
                    float3 o, float3 d, float tmax, float eps, thread uint& seed, int li = -1)
 {
-   intersector<triangle_data, instancing> it;
-   it.assume_geometry_type(geometry_type::triangle);
+   if (kPlain) // the first thing met settles it
+   {
+#if __METAL_VERSION__ >= 240
+      if (kCut)
+      {
+         intersection_params ip; ip.assume_geometry_type(geometry_type::triangle); ip.accept_any_intersection(true);
+         intersection_query<triangle_data, instancing> q; q.reset(ray(o, d, 0.0, tmax), tlas, 1, ip);
+         return cutWalk(q, inst, maps, pcg(seed));
+      }
+#endif
+      return occluded(tlas, o, d, tmax);
+   }
    for (int k = 0; k < 16; k++)
    {
       ray r(o, d, 0.0, tmax);
-      intersection_result<triangle_data, instancing> h = it.intersect(r, tlas, 1);
+      const PtHit h = ptTrace(tlas, inst, maps, r, 1, pcg(seed) + uint(k));
       if (h.type != intersection_type::triangle) return false;
       constant RInst& I = inst[recOf(inst, h)];
       if (noShadowBy(inst, recOf(inst, h), li)) // row 4.2: shadow linking, this object lets the light through
@@ -1654,6 +1750,7 @@ bool occludedAlpha(instance_acceleration_structure tlas, constant RInst* inst, a
          if (tmax <= 0.0) return false;
          continue;
       }
+      if (cutBy(I)) return true; // its holes were passed on the way
       float alpha = 1.0 - I.mat.clear;
       if (I.mat.mapOpacity > 0.5)
       {
@@ -2023,7 +2120,7 @@ fragment float4 caus_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]]
    float3 o = xd + ld * min(tmax, 100.0), d = -ld;
    bool spec = false;
    intersector<triangle_data, instancing> it;
-   it.assume_geometry_type(geometry_type::triangle);
+   it.assume_geometry_type(geometry_type::triangle); it.force_opacity(forced_opacity::opaque);
    for (int b = 0; b < 8; b++)
    {
       ldsEvent(qs);
@@ -2132,7 +2229,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
    float envMis = 0.0; // 1: the hit that sent this bounce also sampled the HDRI as a light, so a miss is weighted against it
    float3 skyK = float3(1.0); // sky scale for the bounce that led here: Render 3D's ambient on the diffuse lobe, 1 on the glossy one (as the raster)
    intersector<triangle_data, instancing> it;
-   it.assume_geometry_type(geometry_type::triangle);
+   it.assume_geometry_type(geometry_type::triangle); it.force_opacity(forced_opacity::opaque);
    uint rk = 2u; // which objects this ray sees: RayMask's bit for the kind of bounce that sent it
    int skips = 0; // see-through hits passed this sample
    const bool lcUse = u.fogN.w >= 1.0 || rnd(seed) < u.fogN.w; // false: in haze and off shiny surfaces this path only teaches the cache
@@ -2148,7 +2245,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
       do {
       ldsEvent(qs); // every pass through the loop (a bounce, a see-through skip, a fog scatter) reads fresh dimensions
       ray r(o, d, 0.0, 1e4);
-      intersection_result<triangle_data, instancing> h = it.intersect(r, rtArgs.tlas, rk);
+      const PtHit h = ptTrace(rtArgs.tlas, inst, maps, r, rk, pcg(seed) + uint(b));
       if (u.fog.x > 0.0 || any(fogAbs(u) > 0.0))
       {
          // Row 5.3: free flight through the medium (one extinction for all channels, so the weight is the albedo).
@@ -2237,7 +2334,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
       float lcCell = 0.0; int lcLv = 0; const float3 lcN = hairM ? -d : ns; // hair: by the way it is looked at, as haze
       // A cell keeps one light for all views: right for matt surfaces and hair, a little off for shiny ones.
       const bool lcAsk = lcUse || hairM || (metal < 0.3 && rough > 0.35);
-      const bool lcCut = I.mat.mapOpacity > 0.5; // a cut-out answers only once the ray is known to meet it (below)
+      const bool lcCut = I.mat.mapOpacity > 0.5 && !cutBy(I); // a cut-out answers only once the ray is known to meet it (below)
       if (gath && u.em.w >= 0.0 && u.fogN.z > 0.5 && (hairM || I.mat.transmission <= 0.0) && I.mat.clear <= 0.0)
       {
          lcCell = lcSize(p, f.eye.xyz, lcLv);
@@ -2319,11 +2416,12 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
             fldEm = fo.emission; fldEmSet = true; alpha = fo.mask < 0.5 ? 0.0 : fo.opacity; fldNrm = fo.normal;
          }
 #endif
-         if (alpha < 1.0 && skips < 16 && alpha < (I.mat.alphaCutoff > 0.0 ? I.mat.alphaCutoff : rnd(qs)))
+                  if (!cutBy(I) && alpha < 1.0 && skips < 16 && alpha < (I.mat.alphaCutoff > 0.0 ? I.mat.alphaCutoff : rnd(qs)))
          {
             // Cut out or not covered: the ray goes on through, the same bounce.
             skips++; if (b == 0) cov = 0.0;
-            o = offRay(p, d); b--; alive = true; continue;
+            // By the shadow ray's step: the smallest one left a ray that grazes a card on it, met it again 16 times and drew it solid.
+            o = p + d * max(f.shQ.w, 1e-3); b--; alive = true; continue;
          }
          if (lcAsk && lcCut && lcCell > 0.0)
          {
@@ -3026,7 +3124,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       {
          NSError* err = nil;
          MTLCompileOptions* co = [MTLCompileOptions new];
-         co.languageVersion = MTLLanguageVersion2_3;
+         co.languageVersion = MslVersion();
          co.preprocessorMacros = AbMacros(nil);
          mLib = [dev newLibraryWithSource:kRasterShader options:co error:&err];
          if (!mLib)
@@ -3056,7 +3154,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          NSString* src = WithLib(fr.fieldMsl);
          NSError* err = nil;
          MTLCompileOptions* co = [MTLCompileOptions new];
-         co.languageVersion = MTLLanguageVersion2_3;
+         co.languageVersion = MslVersion();
          co.preprocessorMacros = AbMacros(nil);
          id<MTLLibrary> lib = [mDev newLibraryWithSource:src options:co error:&err];
          if (!lib)
@@ -3209,6 +3307,9 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          return 0xE0u | (in.castShadow ? 1u : 0u) | ((h & 16u) ? 0u : 2u) | ((h & 2u) ? 0u : 4u) | ((h & 4u) ? 0u : 8u) | ((h & 8u) ? 0u : 16u);
          // bit 0 shadow rays, 1 the camera, 2 diffuse bounces, 3 glossy, 4 through glass; 5-7 every ray (haze, light cache)
       }
+      // An opacity map with no program over it: the tree marks it so a settle ray tests its holes on the way (cutBy in
+      // the shader). Every other ray forces it solid, as it always was for them.
+      static bool CutOut(const engine::Instance& in) { return in.mapOpacity >= 0 && in.fieldProgram == 0; }
       bool RayMergeable(const engine::Instance& in) const
       {
          return !in.moving && in.mesh >= 0 && in.mesh < (int)mMeshes.size() && !mMeshes[in.mesh].tvb && !mBlasRefit[in.mesh] && mMeshes[in.mesh].count >= 3;
@@ -3276,7 +3377,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                      tris += g.count / 3;
                      MTLAccelerationStructureTriangleGeometryDescriptor* gd = [MTLAccelerationStructureTriangleGeometryDescriptor descriptor];
                      gd.vertexBuffer = g.vb; gd.vertexStride = 24; gd.indexBuffer = g.ib; gd.indexType = MTLIndexTypeUInt32;
-                     gd.triangleCount = g.count / 3; gd.opaque = YES;
+                     gd.triangleCount = g.count / 3; gd.opaque = !CutOut(fr.instances[order[at].second]);
                      gd.transformationMatrixBuffer = xf; gd.transformationMatrixBufferOffset = at * sizeof(MTLPackedFloat4x3);
                      [geo addObject:gd];
                   }
@@ -3406,7 +3507,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          HMix(ck, &mMeshGen, 8);
          for (int i : pick)
          {
-            const uint32_t rm = RayMask(fr.instances[i]);
+            const uint32_t rm = RayMask(fr.instances[i]) | (CutOut(fr.instances[i]) ? 256u : 0u);
             HMix(ck, &i, 4); HMix(ck, &fr.instances[i].mesh, 4); HMix(ck, &rm, 4); HMix(ck, fr.instances[i].model, 64);
          }
          if (pick.empty()) ck = 0;
@@ -3435,7 +3536,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          {
             if (in1[i]) continue;
             const engine::Instance& in = fr.instances[i];
-            const uint32_t rm = RayMask(in);
+            const uint32_t rm = RayMask(in) | (CutOut(in) ? 256u : 0u);
             HMix(tk, in.model, 48); HMix(tk, &in.mesh, 4); HMix(tk, &rm, 4);
             mTlasSrc.push_back((int)i);
          }
@@ -3451,10 +3552,11 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          for (NSUInteger e = 0; e < ne; e++)
          {
             MTLAccelerationStructureInstanceDescriptor& o = d[e];
-            o.options = MTLAccelerationStructureInstanceOptionOpaque;
             o.intersectionFunctionTableOffset = 0;
             const engine::Instance& in = fr.instances[(size_t)mTlasSrc[e]];
             const bool whole = e < mMgSet.size();
+            o.options = whole ? MTLAccelerationStructureInstanceOptionNone // each copy says for itself
+                              : CutOut(in) ? MTLAccelerationStructureInstanceOptionNonOpaque : MTLAccelerationStructureInstanceOptionOpaque;
             for (int c = 0; c < 4; c++)
                o.transformationMatrix.columns[c] = whole ? MTLPackedFloat3Make(c == 0 ? 1.0f : 0.0f, c == 1 ? 1.0f : 0.0f, c == 2 ? 1.0f : 0.0f)
                                                          : MTLPackedFloat3Make(in.model[c * 4 + 0], in.model[c * 4 + 1], in.model[c * 4 + 2]);
@@ -4508,7 +4610,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          auto fail = [&](const char* why) { if (sProf) std::fprintf(stderr, "ENGINE_PROF pathtrace failed: %s\n", why); return false; };
          if (!Pipeline(fmt)) return fail("pipeline");
          stage("live shader");
-         if (!PtPipeline(fmt)) return fail("pt pipeline");
+         if (!PtPipeline(fmt, fr)) return fail("pt pipeline");
          stage("path shader");
          if (!PtTargets(img.Width(), img.Height())) return fail("pt targets");
          FrameU f = {};
@@ -5051,14 +5153,31 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          mCausTgt = [mDev newTextureWithDescriptor:td];
          return mCausBuf && mCausTgt;
       }
-      bool PtPipeline(MTLPixelFormat fmt)
+      int mPtKind = 0;
+      bool PtPipeline(MTLPixelFormat fmt, const engine::Frame& fr)
       {
-         if (mPtPso && mPtResPso && mPtFmt == fmt)
+         bool cut = false, plain = true; // the shader's kCut and kPlain
+         for (const engine::Instance& in : fr.instances)
+         {
+            const bool c = CutOut(in);
+            cut |= c;
+            if (in.castShadow && ((!c && (in.opacity < 1.0f || in.mapOpacity >= 0)) || in.noShadowMask != 0)) plain = false;
+         }
+         if (@available(macOS 12.0, *)) {} else { plain = plain && !cut; cut = false; }
+         if (R3dAbOn("NOCUT")) { plain = plain && !cut; cut = false; }
+         if (R3dAbOn("NOPLAIN")) plain = false;
+         const int kind = (cut ? 1 : 0) | (plain ? 2 : 0);
+         if (mPtPso && mPtResPso && mPtFmt == fmt && mPtKind == kind)
             return true;
+         mPtKind = kind;
          NSError* err = nil;
          MTLRenderPipelineDescriptor* a = [MTLRenderPipelineDescriptor new];
          a.vertexFunction = [mLib newFunctionWithName:@"sky_vs"];
-         a.fragmentFunction = [mLib newFunctionWithName:@"pt_fs"];
+         MTLFunctionConstantValues* cv = [MTLFunctionConstantValues new];
+         [cv setConstantValue:&cut type:MTLDataTypeBool atIndex:6];
+         [cv setConstantValue:&plain type:MTLDataTypeBool atIndex:7];
+         a.fragmentFunction = [mLib newFunctionWithName:@"pt_fs" constantValues:cv error:&err];
+         if (!a.fragmentFunction) { EngineFail(@"pt shader", err); return false; }
          a.rasterSampleCount = 1; // no attachments: pt_fs writes textures
          mPtPso = [mDev newRenderPipelineStateWithDescriptor:a error:&err];
          if (!mPtPso) EngineFail(@"pt pipeline", err);
@@ -5404,7 +5523,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          if (!mInvLib) // kept across feature switches (C6): only its rr_vs is used, and the source compile is slow
          {
             MTLCompileOptions* co = [MTLCompileOptions new];
-            co.languageVersion = MTLLanguageVersion2_3;
+            co.languageVersion = MslVersion();
             co.preserveInvariance = YES;
             co.preprocessorMacros = AbMacros(@{ @"INV_POS" : @1 });
             mInvLib = [mDev newLibraryWithSource:Src() options:co error:&err];
