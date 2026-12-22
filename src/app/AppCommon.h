@@ -234,6 +234,7 @@ inline std::string TmpPath(const std::string& name)
 #include "nodes/CurveNode.h"
 #include "nodes/OceanNode.h"
 #include "nodes/SimulationNodes.h"
+#include "nodes/WindFieldNode.h"
 #include "nodes/RigidBodyNode.h"
 #include "nodes/LSystemNode.h"
 #include "nodes/GenerativeNodes.h"

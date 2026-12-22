@@ -14,6 +14,7 @@
 //
 //   INFINITE_SIMSPEED=1                run every case
 //   INFINITE_SIMSPEED_ONLY=cloth_100,rb_250   just those
+//   INFINITE_SIMSPEED_WIND=1           a gusty Wind Field blows on every cloth and particle case
 //   INFINITE_SIMSPEED_SET=cloth.parallelSolve=1,rigid.sleeping=1   knobs for an A/B
 //
 // GL cases (fluid, particles) run when a GL context is current
@@ -25,6 +26,7 @@
 #include "nodes/SimulationNodes.h"
 #include "nodes/RigidBodyNode.h"
 #include "nodes/FluidNode.h"
+#include "nodes/WindFieldNode.h"
 #include "gl3.h"
 
 #include <chrono>
@@ -103,6 +105,16 @@ namespace
          if (!Set(node, pname.c_str(), v))
             printf("SIMSPEED note: %s has no param %s (this build)\n", kind, pname.c_str());
       }
+   }
+
+   // The Wind Field INFINITE_SIMSPEED_WIND=1 patches into a case, or null.
+   IGeometrySource* TestWind()
+   {
+      if (getenv("INFINITE_SIMSPEED_WIND") == nullptr)
+         return nullptr;
+      static WindFieldNode wind;
+      wind.vortex = 3.0f;
+      return &wind;
    }
 
    bool Wanted(const char* name)
@@ -284,6 +296,7 @@ namespace
          col.mesh = *colliderMesh;
          cloth.collider = &col;
       }
+      cloth.windSource = TestWind();
       ApplyOverrides(cloth, "cloth");
       Transport::Instance().SeekBeats(0.0);
       const double ms = Play(cloth, seconds);
@@ -470,6 +483,7 @@ namespace
       ps.lifetime = 2.5f;
       ps.turbulence = 1.0f;
       ps.initialSpeed = 2.0f;
+      ps.windSource = TestWind();
       ApplyOverrides(ps, "particles");
       Transport& tr = Transport::Instance();
       tr.SeekBeats(0.0);

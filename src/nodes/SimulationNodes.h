@@ -4,6 +4,7 @@
 #include <unordered_map>
 #include <vector>
 
+#include "nodes/SimForces.h"
 #include "nodes/ClothSolver.h"
 #include "Geometry3DNodes.h"
 #include "SimCache.h"
@@ -89,8 +90,9 @@ public:
 
    // Optional geometry to be born on: a mesh's surface, or a cloud's points.
    IGeometrySource* emitSource = nullptr;
-   IGeometrySource** GeometryInputSlot(int slot) override { return slot == 0 ? &emitSource : nullptr; }
-   const char* InputLabel(int) const override { return "emit"; }
+   IGeometrySource** GeometryInputSlot(int slot) override { return slot == 0 ? &emitSource : slot == 1 ? &windSource : nullptr; }
+   const char* InputLabel(int slot) const override { return slot == 1 ? "wind" : "emit"; }
+   IGeometrySource* windSource = nullptr;   // a Wind Field
 
    int maxParticles = 4000;
    float emitRate = 200.0f;      // particles per second
@@ -142,6 +144,11 @@ public:
    // (positions stay full), so each step moves a fifth fewer bytes. Close to
    // the full-float run but not bit for bit, so a mode, off unless turned on.
    bool halfVelocity = false;
+   // A flat floor the particles land on, off unless turned on.
+   bool groundEnabled = false;
+   float groundHeight = -1.0f;
+   float groundBounce = 0.3f;
+   float groundFriction = 0.4f;
 
    void VisitParams(ParamVisitor& v) override
    {
@@ -162,6 +169,8 @@ public:
       v.Float("timeScale", timeScale);
       v.Float("sizeCurve", sizeCurve); v.Float("colorCurve", colorCurve);
       v.Bool("useCache", useCache); v.Bool("halfVelocity", halfVelocity);
+      v.Bool("groundEnabled", groundEnabled); v.Float("groundHeight", groundHeight);
+      v.Float("groundBounce", groundBounce); v.Float("groundFriction", groundFriction);
    }
 
    // Sim cache, for tests and the speed ruler.
@@ -260,6 +269,8 @@ private:
    float mBoundsLo[3] = { 0, 0, 0 };
    float mBoundsHi[3] = { 0, 0, 0 };
    float mBoundsMaxSpeed = 0.0f;
+   unsigned int mSimExtrasProgram = 0;   // the sim pass with wind and the ground
+   std::vector<simshared::WindField> mFields;
    double mSimSeconds = 0.0;       // simulated time since the reset
    double mBoundsIssuedAt = 0.0;   // mSimSeconds when the pending reduction ran
    double mBoundsAt = 0.0;         // ... and when the read-back one ran
@@ -361,9 +372,10 @@ public:
    IGeometrySource* collider = nullptr;
    IGeometrySource** GeometryInputSlot(int slot) override
    {
-      return slot == 0 ? &input : slot == 1 ? &collider : nullptr;
+      return slot == 0 ? &input : slot == 1 ? &collider : slot == 2 ? &windSource : nullptr;
    }
-   const char* InputLabel(int slot) const override { return slot == 1 ? "collider" : "geo"; }
+   const char* InputLabel(int slot) const override { return slot == 2 ? "wind" : slot == 1 ? "collider" : "geo"; }
+   IGeometrySource* windSource = nullptr;   // a Wind Field, on top of the wind sliders
    size_t TriangleCount() const { return mMesh.indices.size() / 3; }
    size_t ConstraintCount() const { return mConstraints.size() + mBends.size(); }
    size_t ColliderTriangleCount() const { return mColTris.size() / 9; }
@@ -477,6 +489,7 @@ public:
    size_t CacheBytes() const { return mCache.Bytes(); }
 
 private:
+   std::vector<simshared::WindField> mFields;
    std::string mCookWarning;
    struct Constraint
    {

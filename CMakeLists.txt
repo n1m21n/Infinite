@@ -885,6 +885,7 @@ set(COMMON_SOURCES
     src/nodes/GeometryTableNode.cpp
     src/nodes/OceanNode.cpp
     src/nodes/SimulationNodes.cpp
+    src/nodes/WindFieldNode.cpp
     src/nodes/SimThreads.cpp
     src/nodes/SimCompute.cpp
     src/nodes/SimCollide.cpp

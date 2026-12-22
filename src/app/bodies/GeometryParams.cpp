@@ -739,6 +739,48 @@ namespace app
    }
 
 
+   namespace
+   {
+      using WindRow = params::Row<WindFieldNode>;
+      const WindRow kWindRows1[] = {
+         WindRow::Slider<&WindFieldNode::strength>("strength", params::WindField::strength_lo, params::WindField::strength_hi),
+         WindRow::Slider<&WindFieldNode::dirX>("direction x", -1.0f, 1.0f),
+         WindRow::Slider<&WindFieldNode::dirY>("direction y", -1.0f, 1.0f),
+         WindRow::Slider<&WindFieldNode::dirZ>("direction z", -1.0f, 1.0f),
+         WindRow::Slider<&WindFieldNode::gusts>("gusts", 0.0f, params::WindField::gusts_hi),
+         WindRow::Slider<&WindFieldNode::gustRate>("gust rate", 0.0f, params::WindField::rate_hi),
+      };
+      const WindRow kWindRows2[] = {
+         WindRow::Slider<&WindFieldNode::turbulence>("turbulence", 0.0f, params::WindField::strength_hi),
+         WindRow::Slider<&WindFieldNode::swirlSize>("swirl size", params::WindField::size_lo, params::WindField::size_hi),
+         WindRow::Slider<&WindFieldNode::drift>("drift", params::WindField::drift_lo, params::WindField::drift_hi),
+         WindRow::Slider<&WindFieldNode::seed>("seed", 0.0f, params::WindField::seed_hi),
+      };
+      const WindRow kWindRows3[] = {
+         WindRow::Slider<&WindFieldNode::vortex>("vortex", params::WindField::strength_lo, params::WindField::strength_hi),
+         WindRow::Choice<&WindFieldNode::vortexAxis>("vortex axis", &WindFieldNode::AxisNames),
+         WindRow::Slider<&WindFieldNode::pull>("pull", params::WindField::strength_lo, params::WindField::strength_hi),
+      };
+      const WindRow kWindRows4[] = {
+         WindRow::Slider<&WindFieldNode::posX>("position x", params::WindField::pos_lo, params::WindField::pos_hi),
+         WindRow::Slider<&WindFieldNode::posY>("position y", params::WindField::pos_lo, params::WindField::pos_hi),
+         WindRow::Slider<&WindFieldNode::posZ>("position z", params::WindField::pos_lo, params::WindField::pos_hi),
+         WindRow::Slider<&WindFieldNode::radius>("radius (0 = everywhere)", 0.0f, params::WindField::pos_hi),
+      };
+   }
+
+   void DrawWindFieldParams(WindFieldNode* n)
+   {
+      Ui::DrawParams(n, kWindRows1);
+      NodeSeparator("turbulence");
+      Ui::DrawParams(n, kWindRows2);
+      NodeSeparator("vortex");
+      Ui::DrawParams(n, kWindRows3);
+      NodeSeparator("where");
+      Ui::DrawParams(n, kWindRows4);
+   }
+
+
    // Shared "show more" fold for long single-column bodies (GraphNode::showAdvancedParams, saved with the patch).
    // Call right before the folded rows with how many float params (ModSlider/ModSliderInt) and colours they
    // register; folded rows are still registered in order (gParamRegisterOnly), so indices, modulation and
@@ -876,6 +918,11 @@ namespace app
          ParticleSystemParamsRow::Colour<&ParticleSystemNode::endColor>("end colour"),
          ParticleSystemParamsRow::Slider<&ParticleSystemNode::seed>("seed", params::ParticleSystem::seed_lo, params::ParticleSystem::seed_hi).Fmt("%.0f").Step(1.0f),
       };
+      const ParticleSystemParamsRow kParticleSystemParamsRows6[] = {
+         ParticleSystemParamsRow::Slider<&ParticleSystemNode::groundHeight>("ground height", params::WindField::pos_lo, params::WindField::pos_hi),
+         ParticleSystemParamsRow::Slider<&ParticleSystemNode::groundBounce>("bounce", 0.0f, 1.0f),
+         ParticleSystemParamsRow::Slider<&ParticleSystemNode::groundFriction>("friction", 0.0f, 1.0f),
+      };
       const ParticleSystemParamsRow kParticleSystemParamsRows5[] = {
          ParticleSystemParamsRow::Toggle<&ParticleSystemNode::emitFromInput>("emit from input"),
          ParticleSystemParamsRow::Slider<&ParticleSystemNode::speedAlongNormal>("speed along normal", params::ParticleSystem::speed_along_normal_lo, params::ParticleSystem::speed_along_normal_hi),
@@ -900,7 +947,7 @@ namespace app
       Ui::DrawParams(n, kParticleSystemParamsRows2);
 
       bool psSaved = false;
-      const bool psOpen = BeginAdvancedFold("showMoreParticles", 14, 2, psSaved);   // forces + over life + emit/time
+      const bool psOpen = BeginAdvancedFold("showMoreParticles", n->groundEnabled ? 17 : 14, 2, psSaved);   // forces + over life + emit/time
       if (psOpen)
          NodeSeparator("forces");
       Ui::DrawParams(n, kParticleSystemParamsRows3);
@@ -913,6 +960,11 @@ namespace app
       if (psOpen)
          NodeSeparator("emit & time");
       Ui::DrawParams(n, kParticleSystemParamsRows5);
+      if (psOpen)
+         NodeSeparator("ground");
+      Ui::DrawParam(n, ParticleSystemParamsRow::Toggle<&ParticleSystemNode::groundEnabled>("collide with ground"));
+      if (n->groundEnabled)
+         Ui::DrawParams(n, kParticleSystemParamsRows6);
       gParamRegisterOnly = psSaved;
 
       if (!n->CookWarning().empty())

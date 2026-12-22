@@ -4282,6 +4282,7 @@ void DrawGroup3DParams(Group3DNode* n);
 void DrawWrapParams(WrapNode* n);
 
 void DrawClothParams(ClothNode* n);
+void DrawWindFieldParams(WindFieldNode* n);
 
 void DrawRigidBodyParams(RigidBodyNode* n);
 void DrawLSystemParams(LSystemNode* n);

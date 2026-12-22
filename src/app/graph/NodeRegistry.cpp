@@ -120,6 +120,7 @@ namespace app
       REGISTER_NODE(ShadeGeometryNode, Shade Geometry, "Shader");
       REGISTER_NODE(ParticleSystemNode, Particle System, "3D");
       REGISTER_NODE(ClothNode, Cloth, "3D");
+      REGISTER_NODE(WindFieldNode, Wind Field, "3D");
       REGISTER_NODE(RigidBodyNode, Rigid Bodies, "3D");
       REGISTER_NODE(LSystemNode, L-System, "3D");
       REGISTER_NODE(JoinGeometryNode, Join Geometry, "3D");

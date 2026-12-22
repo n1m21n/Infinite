@@ -632,6 +632,22 @@ namespace params
       constexpr float color_curve_hi = 10.0f;
    }
 
+   // Wind Field (REGISTER_NODE WindFieldNode)
+   namespace WindField
+   {
+      constexpr float strength_lo = -40.0f;
+      constexpr float strength_hi = 40.0f;
+      constexpr float gusts_hi = 2.0f;
+      constexpr float rate_hi = 8.0f;
+      constexpr float size_lo = 0.05f;
+      constexpr float size_hi = 10.0f;
+      constexpr float drift_lo = -10.0f;
+      constexpr float drift_hi = 10.0f;
+      constexpr float pos_lo = -10.0f;
+      constexpr float pos_hi = 10.0f;
+      constexpr float seed_hi = 100.0f;
+   }
+
    // Cloth (REGISTER_NODE ClothNode)
    namespace Cloth
    {

@@ -427,9 +427,11 @@ namespace app
       if (dynamic_cast<DepthProjectionNode*>(gn.node.get()) != nullptr)
          return 2; // depth and optional color
       if (dynamic_cast<ClothNode*>(gn.node.get()) != nullptr)
-         return 2; // geo, optional collider
+         return 3; // geo, optional collider, optional wind
       if (dynamic_cast<ParticleSystemNode*>(gn.node.get()) != nullptr)
-         return 1; // optional geometry to be born on
+         return 2; // optional geometry to be born on, optional wind
+      if (dynamic_cast<WindFieldNode*>(gn.node.get()) != nullptr)
+         return 1; // another Wind Field
       if (dynamic_cast<RigidBodyNode*>(gn.node.get()) != nullptr)
          return 1;
       if (dynamic_cast<JoinGeometryNode*>(gn.node.get()) != nullptr)
@@ -859,6 +861,8 @@ namespace app
       }
       else if (dstMaterial != nullptr && slot == MaterialNode::kLayerSlot)
          return dynamic_cast<MaterialNode*>(srcGeometry) != nullptr; // row 4.1: a Material only (one on itself is ignored)
+      else if (dstNode->node->GeometryInputSlot(slot) != nullptr && strcmp(dstNode->node->InputLabel(slot), "wind") == 0)
+         return dynamic_cast<IWindSource*>(srcGeometry) != nullptr; // only a Wind Field blows
       else if (dstNode->node->GeometryInputSlot(slot) != nullptr)
          return srcGeometry != nullptr && srcCamera == nullptr && srcLight == nullptr;
       else if (dstMaterial != nullptr)

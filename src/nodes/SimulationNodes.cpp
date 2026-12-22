@@ -254,6 +254,8 @@ void ParticleSystemNode::StepRange(size_t begin, size_t end, float dt)
    const bool keepColor = copySourceColor && EmittingFromInput();
    const float sCurve = std::max(0.05f, sizeCurve);
    const float cCurve = std::max(0.05f, colorCurve);
+   const bool windy = !mFields.empty();
+   const simshared::WindUse use = SimForces::Use(mFields, mSimSeconds);
 
    for (size_t i = begin; i < end; i++)
    {
@@ -272,6 +274,14 @@ void ParticleSystemNode::StepRange(size_t begin, size_t end, float dt)
       p.vy += gravityY * dt;
       p.vz += gravityZ * dt;
 
+      if (windy)
+      {
+         const simshared::float3 w = simshared::windAt(mFields.data(), use, simshared::float3(p.px, p.py, p.pz));
+         p.vx += w.x * invMass * dt;
+         p.vy += w.y * invMass * dt;
+         p.vz += w.z * invMass * dt;
+      }
+
       if (turb > 0.0f)
       {
          const float s = turbulenceScale;
@@ -287,6 +297,20 @@ void ParticleSystemNode::StepRange(size_t begin, size_t end, float dt)
       p.px += p.vx * dt;
       p.py += p.vy * dt;
       p.pz += p.vz * dt;
+
+      if (groundEnabled && p.py < groundHeight)
+      {
+         p.py = groundHeight;
+         if (p.vy < 0.0f)
+         {
+            // What sliding loses is a share of what the ground stopped, so a resting particle slows as on a real floor.
+            const float slide = std::sqrt(p.vx * p.vx + p.vz * p.vz);
+            const float keep = slide > 1e-6f ? std::max(0.0f, 1.0f + groundFriction * p.vy * (1.0f + groundBounce) / slide) : 0.0f;
+            p.vx *= keep;
+            p.vz *= keep;
+            p.vy *= -groundBounce;
+         }
+      }
 
       const float t = (p.life > 0.0f) ? std::min(1.0f, p.age / p.life) : 0.0f;
       const float ts = sCurve == 1.0f ? t : std::pow(t, sCurve);
@@ -561,7 +585,83 @@ namespace
       "   return fract(v) * 2.0 - 1.0;\n"
       "}\n";
 
-   std::string ParticleSimSource()
+   // The Wind Field maths of nodes/SimWind.h, word for word in GLSL, plus the ground.
+   const char* const kParticleExtrasGlsl =
+      "uniform vec4 uWind[40];\n"   // 8 fields, 5 texels each: push, centre, axis, noise, more
+      "uniform int uWindCount;\n"
+      "uniform float uWindTime;\n"
+      "uniform float uInvMass;\n"
+      "uniform int uGround;\n"
+      "uniform vec3 uGroundSet;\n"  // height, bounce, friction
+      "uint windHash(int x, int y, int z, uint seed) {\n"
+      "   uint h = uint(x) * 0x8da6b343u ^ uint(y) * 0xd8163841u ^ uint(z) * 0xcb1ab31fu ^ seed * 0x9e3779b9u;\n"
+      "   h ^= h >> 15; h *= 0x2c1b3c6du;\n"
+      "   h ^= h >> 12; h *= 0x297a2d39u;\n"
+      "   h ^= h >> 15;\n"
+      "   return h;\n"
+      "}\n"
+      "vec3 windCurl(vec3 p, uint seed) {\n"
+      "   vec3 f = floor(p);\n"
+      "   ivec3 c = ivec3(f);\n"
+      "   vec3 u = p - f;\n"
+      "   vec3 s = u * u * u * (u * (u * 6.0 - 15.0) + 10.0);\n"
+      "   vec3 d = 30.0 * u * u * (u * (u - 2.0) + 1.0);\n"
+      "   vec3 gx = vec3(0.0), gy = vec3(0.0), gz = vec3(0.0);\n"
+      "   for (int i = 0; i < 8; i++) {\n"
+      "      int ox = i & 1, oy = (i >> 1) & 1, oz = i >> 2;\n"
+      "      uint h = windHash(c.x + ox, c.y + oy, c.z + oz, seed);\n"
+      "      vec3 v = vec3(float(h & 1023u), float((h >> 10) & 1023u), float((h >> 20) & 1023u)) / 511.5 - 1.0;\n"
+      "      float wx = ox == 1 ? s.x : 1.0 - s.x;\n"
+      "      float wy = oy == 1 ? s.y : 1.0 - s.y;\n"
+      "      float wz = oz == 1 ? s.z : 1.0 - s.z;\n"
+      "      gx += v * ((ox == 1 ? d.x : -d.x) * wy * wz);\n"
+      "      gy += v * (wx * (oy == 1 ? d.y : -d.y) * wz);\n"
+      "      gz += v * (wx * wy * (oz == 1 ? d.z : -d.z));\n"
+      "   }\n"
+      "   return vec3(gy.z - gz.y, gz.x - gx.z, gx.y - gy.x);\n"
+      "}\n"
+      "float windGust(float t, uint seed) {\n"
+      "   float f = floor(t);\n"
+      "   float u = t - f;\n"
+      "   float a = float(windHash(int(f), 0, 0, seed) & 65535u) / 32767.5 - 1.0;\n"
+      "   float b = float(windHash(int(f) + 1, 0, 0, seed) & 65535u) / 32767.5 - 1.0;\n"
+      "   return a + (b - a) * u * u * (3.0 - 2.0 * u);\n"
+      "}\n"
+      "vec3 windOne(int k, vec3 p, float t) {\n"
+      "   vec4 wPush = uWind[k * 5], wCentre = uWind[k * 5 + 1], wAxis = uWind[k * 5 + 2];\n"
+      "   vec4 wNoise = uWind[k * 5 + 3], wMore = uWind[k * 5 + 4];\n"
+      "   vec3 r = p - wCentre.xyz;\n"
+      "   float dist = length(r);\n"
+      "   float fall = 1.0;\n"
+      "   if (wCentre.w > 0.0) {\n"
+      "      float q = dist / wCentre.w;\n"
+      "      if (q >= 1.0) return vec3(0.0);\n"
+      "      fall = (1.0 - q * q) * (1.0 - q * q);\n"
+      "   }\n"
+      "   uint seed = uint(wMore.y);\n"
+      "   vec3 push = wPush.xyz;\n"
+      "   float speed = length(push);\n"
+      "   vec3 a = push;\n"
+      "   if (wPush.w > 0.0 && speed > 0.0) {\n"
+      "      float along = dot(p, push) / speed;\n"
+      "      a = push * max(0.0, 1.0 + wPush.w * windGust(t * wNoise.w - along * 0.35, seed + 7u));\n"
+      "   }\n"
+      "   if (wNoise.x > 0.0) {\n"
+      "      vec3 way = speed > 0.0 ? push / speed : vec3(0.37, 0.74, 0.56);\n"
+      "      vec3 q = (p - way * (wNoise.z * t)) * wNoise.y;\n"
+      "      a += (windCurl(q, seed) + windCurl(q * 2.03 + 17.1, seed + 1u) * 0.4) * (wNoise.x * 0.7);\n"
+      "   }\n"
+      "   if (dist > 1e-5) {\n"
+      "      vec3 side = cross(wAxis.xyz, r);\n"
+      "      float sl = length(side);\n"
+      "      if (wAxis.w != 0.0 && sl > 1e-5) a += side * (wAxis.w * min(1.0, sl * 4.0) / sl);\n"
+      "      a -= r * (wMore.x * min(1.0, dist * 4.0) / dist);\n"
+      "   }\n"
+      "   return a * fall;\n"
+      "}\n";
+
+   // Without extras the text is the one every older patch has always run.
+   std::string ParticleSimSource(bool extras)
    {
       return std::string(
          "#version 150\n"
@@ -600,7 +700,7 @@ namespace
          "out vec4 outA;\n"
          "out vec4 outB;\n"
          "out vec4 outC;\n") +
-         kParticleCommonGlsl +
+         kParticleCommonGlsl + (extras ? kParticleExtrasGlsl : "") +
          "vec4 tableTexel(int j) { return texelFetch(uEmitTable, ivec2(j % uEmitTexW, j / uEmitTexW), 0); }\n"
          "void main() {\n"
          "   ivec2 cell = ivec2(gl_FragCoord.xy);\n"
@@ -667,7 +767,8 @@ namespace
          "      if (a.w >= b.w) {\n"
          "         b.w = 0.0;\n"
          "      } else {\n"
-         "         vec3 vel = b.xyz + uGravity * uDt;\n"
+         "         vec3 vel = b.xyz + uGravity * uDt;\n" +
+         (extras ? "         for (int w = 0; w < uWindCount; w++) vel += windOne(w, a.xyz, uWindTime) * (uInvMass * uDt);\n" : "") +
          "         if (uTurb > 0.0) {\n"
          "            float s = uTurbScale;\n"
          "            vec3 p = a.xyz;\n"
@@ -676,7 +777,15 @@ namespace
          "            vel.z += noise3(p.z * s, p.x * s + 17.1, p.y * s) * uTurb * uDt;\n"
          "         }\n"
          "         vel *= uDragFactor;\n"
-         "         a.xyz += vel * uDt;\n"
+         "         a.xyz += vel * uDt;\n" +
+         (extras ? "         if (uGround == 1 && a.y < uGroundSet.x) {\n"
+                   "            a.y = uGroundSet.x;\n"
+                   "            if (vel.y < 0.0) {\n"
+                   "               float slide = length(vel.xz);\n"
+                   "               vel.xz *= slide > 1e-6 ? max(0.0, 1.0 + uGroundSet.z * vel.y * (1.0 + uGroundSet.y) / slide) : 0.0;\n"
+                   "               vel.y *= -uGroundSet.y;\n"
+                   "            }\n"
+                   "         }\n" : "") +
          "         b.xyz = vel;\n"
          "      }\n"
          "   }\n"
@@ -820,6 +929,8 @@ ParticleSystemNode::~ParticleSystemNode()
    ReleaseGpu();
    if (mSimProgram != 0)
       glDeleteProgram(mSimProgram);
+   if (mSimExtrasProgram != 0)
+      glDeleteProgram(mSimExtrasProgram);
    if (mPresentProgram != 0)
       glDeleteProgram(mPresentProgram);
    if (mBoundsProgram != 0)
@@ -869,7 +980,7 @@ bool ParticleSystemNode::EnsureGpu(int alloc, int cap)
    if (mSimProgram == 0 || mPresentProgram == 0 || mBoundsProgram == 0)
    {
       if (mSimProgram == 0)
-         mSimProgram = GLUtil::CompileProgram(ParticleSimSource().c_str());
+         mSimProgram = GLUtil::CompileProgram(ParticleSimSource(false).c_str());
       if (mPresentProgram == 0)
          mPresentProgram = GLUtil::CompileProgram(kParticlePresentSource);
       if (mBoundsProgram == 0)
@@ -1020,9 +1131,27 @@ void ParticleSystemNode::GpuStep(float dt, int births)
    target.w = mGpuPoints.texW;
    target.h = mGpuTexH;
    target.internalFormat = GL_RGBA32F;
-   const unsigned int prog = mSimProgram;
+   // Wind and the ground live in a second program, built the first time either is used.
+   const bool extras = groundEnabled || !mFields.empty();
+   if (extras && mSimExtrasProgram == 0)
+      mSimExtrasProgram = GLUtil::CompileProgram(ParticleSimSource(true).c_str());
+   const bool useExtras = extras && mSimExtrasProgram != 0;
+   const unsigned int prog = useExtras ? mSimExtrasProgram : mSimProgram;
    GLUtil::RunShaderPass(target, prog, [&]()
    {
+      // The linker numbers each program's outputs, so two programs sharing a target route them again.
+      if (mSimExtrasProgram != 0)
+      {
+         static const char* const kOutputs[3] = { "outA", "outB", "outC" };
+         GLenum bufs[3] = { GL_NONE, GL_NONE, GL_NONE };
+         for (int k = 0; k < 3; k++)
+         {
+            const GLint loc = glGetFragDataLocation(prog, kOutputs[k]);
+            if (loc >= 0 && loc < 3)
+               bufs[loc] = GL_COLOR_ATTACHMENT0 + k;
+         }
+         glDrawBuffers(3, bufs);
+      }
       BindSampler(prog, "uStateA", 0, mSimTex[mSimRead][0]);
       BindSampler(prog, "uStateB", 1, mSimTex[mSimRead][1]);
       BindSampler(prog, "uStateC", 2, mSimTex[mSimRead][2]);
@@ -1056,6 +1185,16 @@ void ParticleSystemNode::GpuStep(float dt, int births)
       glUniform1f(GLUtil::UniformLoc(prog, "uTurb"), turbulence * invMass);
       glUniform1f(GLUtil::UniformLoc(prog, "uTurbScale"), turbulenceScale);
       glUniform1f(GLUtil::UniformLoc(prog, "uDt"), dt);
+      if (useExtras)
+      {
+         glUniform1i(GLUtil::UniformLoc(prog, "uWindCount"), (int)mFields.size());
+         if (!mFields.empty())
+            glUniform4fv(GLUtil::UniformLoc(prog, "uWind"), (GLsizei)(mFields.size() * 5), &mFields[0].push.x);
+         glUniform1f(GLUtil::UniformLoc(prog, "uWindTime"), (float)mSimSeconds);
+         glUniform1f(GLUtil::UniformLoc(prog, "uInvMass"), invMass);
+         glUniform1i(GLUtil::UniformLoc(prog, "uGround"), groundEnabled ? 1 : 0);
+         glUniform3f(GLUtil::UniformLoc(prog, "uGroundSet"), groundHeight, groundBounce, groundFriction);
+      }
    });
    for (int unit = 5; unit >= 0; unit--)
    {
@@ -1209,7 +1348,7 @@ void ParticleSystemNode::UpdateGpuBounds()
       for (int k = 0; k < 3; k++)
       {
          // Turbulence pushes up to turbulence / mass on each axis.
-         const float accel = std::fabs(g[k]) + std::fabs(turbulence) / std::max(0.1f, mass);
+         const float accel = std::fabs(g[k]) + (std::fabs(turbulence) + SimForces::Strongest(mFields)) / std::max(0.1f, mass);
          const float pad = mBoundsMaxSpeed * lag + 0.5f * accel * lag * lag;
          lo[k] = mBoundsLo[k] - pad;
          hi[k] = mBoundsHi[k] + pad;
@@ -1316,6 +1455,7 @@ void ParticleSystemNode::CookIfNeeded(int frameId)
 
    if (auto* upstream = dynamic_cast<INode*>(emitSource))
       upstream->CookIfNeeded(frameId);
+   SimForces::Collect(windSource, frameId, mFields);
 
    // Bypassed: GetPointCloud() reports nothing, so stepping the emitter would
    // just burn CPU on particles nobody reads. mLastBeats is left frozen; the
@@ -1398,7 +1538,7 @@ void ParticleSystemNode::CookIfNeeded(int frameId)
    // Keys stay good while nothing that shapes the run moves.
    if (useCache)
    {
-      const unsigned long long params = SimParamHash::Of(*this) ^ (mEmitSamplesStamp * 0x9E3779B97F4A7C15ULL) ^
+      const unsigned long long params = SimParamHash::Of(*this) ^ (mEmitSamplesStamp * 0x9E3779B97F4A7C15ULL) ^ SimForces::Hash(mFields) ^
                                         (mGpuActive ? 0x5bd1e995ULL : 0ULL);
       if (params != mCacheParams)
       {
@@ -1479,6 +1619,7 @@ int ParticleSystemNode::StepFor(float dt)
          if (toEmit > 0)
             Emit(toEmit);
          Step(kFixedStep);
+         mSimSeconds += kFixedStep;
       }
       mAccumulator -= kFixedStep;
       steps++;
@@ -2332,6 +2473,8 @@ void ClothNode::Step(float dt, float elapsed)
    const float invMass = 1.0f / std::max(0.01f, mass);
    // Verlet: velocity is implied by the gap between this position and the last,
    // which is what lets a constraint projection double as a velocity change.
+   const bool windy = !mFields.empty();
+   const simshared::WindUse use = SimForces::Use(mFields, elapsed, posX, posY, posZ, uniformScale);
    const float retain = std::max(0.0f, 1.0f - damping);
 
    // Every point moves on its own here (wind turbulence reads only that
@@ -2360,6 +2503,13 @@ void ClothNode::Step(float dt, float elapsed)
             ax += Noise3(x + elapsed, y, z) * windTurbulence;
             ay += Noise3(y, z + elapsed, x) * windTurbulence;
             az += Noise3(z, x, y + elapsed) * windTurbulence;
+         }
+         if (windy)
+         {
+            const simshared::float3 w = simshared::windAt(mFields.data(), use, simshared::float3(mPos[p * 3 + 0], mPos[p * 3 + 1], mPos[p * 3 + 2]));
+            ax += w.x;
+            ay += w.y;
+            az += w.z;
          }
          ax = ax * invMass + gravityX;
          ay = ay * invMass + gravityY;
@@ -2585,6 +2735,8 @@ bool ClothNode::RunFast(int steps)
    s.gravity[0] = gravityX; s.gravity[1] = gravityY; s.gravity[2] = gravityZ;
    s.wind[0] = windX; s.wind[1] = windY; s.wind[2] = windZ;
    s.turbulence = std::max(0.0f, windTurbulence);
+   s.fields = mFields.empty() ? nullptr : &mFields;
+   s.place[0] = posX; s.place[1] = posY; s.place[2] = posZ; s.place[3] = uniformScale;
    s.ground = groundEnabled;
    s.groundHeight = groundHeight;
    s.bounce = bounce;
@@ -2770,6 +2922,7 @@ void ClothNode::CookIfNeeded(int frameId)
       upstream->CookIfNeeded(frameId);
    if (auto* upstream = dynamic_cast<INode*>(collider))
       upstream->CookIfNeeded(frameId);
+   SimForces::Collect(windSource, frameId, mFields);
 
    // Bypassed: forward the upstream mesh untouched (see GetMesh()) and do not
    // step the solver - no point spending the CPU on a simulation nothing is
@@ -2838,7 +2991,7 @@ void ClothNode::CookIfNeeded(int frameId)
    // Keys stay good while nothing that shapes the run moves.
    if (useCache)
    {
-      const unsigned long long params = SimParamHash::Of(*this);
+      const unsigned long long params = SimParamHash::Of(*this) ^ SimForces::Hash(mFields);
       if (params != mCacheParams)
       {
          mCache.Clear();
