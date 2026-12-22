@@ -83,6 +83,14 @@ public:
    float bypassGain = 0.0f;   // audio thread only: 0 = processed, 1 = bypassed
    int bypassWarmup = 0;      // audio thread only: frames to run unheard before fading back in
    bool bypassSeen = false;   // audio thread only: a new module starts at its switch
+   // Audio thread only. A module that was just reset gets its inputs ramped in, or a delay
+   // line would echo the hard start back as a click one delay time later.
+   float inputGain = 1.0f;
+   void StartClean()
+   {
+      Reset();
+      inputGain = 0.0f;
+   }
 
    // A bypassed module passes its input straight through, so it adds no latency.
    int ActiveLatencySamples() const { return bypassTarget.load(std::memory_order_relaxed) ? 0 : LatencySamples(); }
@@ -95,6 +103,7 @@ public:
       {
          bypassSeen = true;
          bypassGain = off ? 1.0f : 0.0f;
+         inputGain = off ? 0.0f : 1.0f;
       }
       return off && bypassGain >= 1.0f;
    }
@@ -141,7 +150,7 @@ public:
       if (g >= 1.0f && before < 1.0f)
       {
          bypassWarmup = 0;
-         Reset();
+         StartClean();
       }
    }
 
@@ -174,7 +183,11 @@ public:
                outputs[o]->channels[ch][i] *= g;
          }
       }
+      // Faded out: drop the tail, so switching back on does not splice old audio onto new.
+      const bool wentSilent = blockGain > 0.0f && g <= 0.0f;
       blockGain = g;
+      if (wentSilent)
+         StartClean();
    }
 
    // Must match kAudioMaxNodeInputs (AudioEngine.h) - a static_assert there
@@ -375,7 +388,9 @@ public:
    // same SetNoteInbox(slot, inbox, cursor) callback they always have -
    // ApplyNoteInbox is purely the bookkeeping RebuildAudioTopology's direct
    // mutation used to skip.
-   void ApplyNoteInbox(int slot, NoteEventQueue* inbox, int cursor)
+   // `muted`: the module is bypassed but its note cable is connected. It stays note-driven on
+   // the empty drain queue; with no inbox at all a synth free-runs.
+   void ApplyNoteInbox(int slot, NoteEventQueue* inbox, int cursor, bool muted = false)
    {
       if (slot < 0 || slot >= kMaxNoteSlots)
          return;
@@ -393,12 +408,13 @@ public:
       appliedInbox[slot] = inbox;
       appliedCursor[slot] = cursor;
       noteDraining[slot] = false;
+      noteMuted[slot] = muted;
       // No source left (the producer was deleted or the cable pulled) but
       // note-offs still owed: read them from the empty drain queue for a block,
       // then FinishNoteDrain drops the slot to nullptr, so a synth that free-runs
       // without a note input behaves exactly as before.
       NoteEventQueue* drain = noteDrain.load(std::memory_order_acquire);
-      if (inbox == nullptr && drain != nullptr && noteHeld[slot].numPending > 0)
+      if (inbox == nullptr && drain != nullptr && (muted || noteHeld[slot].numPending > 0))
       {
          drain->SetCursorTracker(slot, &noteHeld[slot]);
          noteDraining[slot] = true;
@@ -418,7 +434,7 @@ public:
       noteDrainingAny = false;
       for (int slot = 0; slot < kMaxNoteSlots; slot++)
       {
-         if (!noteDraining[slot])
+         if (!noteDraining[slot] || noteMuted[slot])
             continue;
          if (noteHeld[slot].numPending > 0)
          {
@@ -458,5 +474,6 @@ public:
 private:
    std::atomic<NoteEventQueue*> noteDrain { nullptr };
    bool noteDraining[kMaxNoteSlots] = {};
+   bool noteMuted[kMaxNoteSlots] = {};
    bool noteDrainingAny = false;
 };

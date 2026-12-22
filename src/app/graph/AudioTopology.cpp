@@ -820,6 +820,9 @@ namespace app
                   continue;
                NoteEventQueue* inbox = nullptr;
                int cursor = -1;
+               const bool muted = !consumerRuns && consumer->bypassTarget.load(std::memory_order_relaxed) &&
+                                  cable->IsConnected() &&
+                                  AudioNodeOfAny(ResolvedAudioSource(cable->GetSource())) != nullptr;
                if (cable->IsConnected() && consumerRuns)
                {
                   INode* resolved = ResolvedAudioSource(cable->GetSource());
@@ -840,7 +843,7 @@ namespace app
                }
                if (inbox == nullptr)
                   consumer->EnsureNoteDrain(); // a source that went away may still owe note-offs
-               noteWires.push_back(NoteWire{ consumer, slot, inbox, cursor });
+               noteWires.push_back(NoteWire{ consumer, slot, inbox, cursor, muted });
             }
          }
          noteOutboxes.reserve(consumerCounts.size());

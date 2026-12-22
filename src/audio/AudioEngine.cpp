@@ -686,7 +686,7 @@ void AudioEngine::ApplyNoteWiringIfNew(ProcessList* list)
    for (const NoteWire& wire : topo.noteWires)
    {
       if (wire.consumer != nullptr)
-         wire.consumer->ApplyNoteInbox(wire.slot, wire.inbox, wire.cursor);
+         wire.consumer->ApplyNoteInbox(wire.slot, wire.inbox, wire.cursor, wire.muted);
    }
 
    mAppliedNoteGeneration.store(list->generation, std::memory_order_relaxed);
@@ -743,8 +743,27 @@ void AudioEngine::ApplyMonitor(AudioBuffer& buffer)
    }
 }
 
+namespace
+{
+   // A decay tail left to go denormal costs ~100x per sample.
+   void FlushDenormalsToZero()
+   {
+#if defined(__x86_64__)
+      _mm_setcsr(_mm_getcsr() | 0x8040); // FTZ (bit 15) | DAZ (bit 6)
+#elif defined(__aarch64__)
+      uint64_t fpcr;
+      __asm__ __volatile__("mrs %0, fpcr" : "=r"(fpcr));
+      fpcr |= (1ULL << 24); // FZ bit
+      __asm__ __volatile__("msr fpcr, %0" : : "r"(fpcr));
+#endif
+   }
+}
+
 void AudioEngine::ProcessOffline(AudioBuffer& buffer)
 {
+   // Render as the device callback does, then give the caller its FP mode back.
+   const uint64_t callerFp = AudioWorkerPool::ReadFpControl();
+   FlushDenormalsToZero();
    Transport::Instance().BeginOfflineAudioBlock(buffer.numFrames);
    ProcessList* list = mCurrent.load(std::memory_order_acquire);
    BeginCaptureSum(buffer.numFrames);
@@ -752,6 +771,7 @@ void AudioEngine::ProcessOffline(AudioBuffer& buffer)
    EndCaptureSum(buffer.numFrames);
    NoteMasterOvers(buffer);
    Transport::Instance().EndOfflineAudioBlock();
+   AudioWorkerPool::WriteFpControl(callerFp);
 }
 
 void AudioEngine::RunTopology(ProcessList* list, AudioBuffer& deviceBuffer, double* outStageMs)
@@ -1344,6 +1364,36 @@ void AudioEngine::RunEntry(AudioTopologyEntry& entry, ProcessList* list, int num
          inputPtrs[i] = &inputViews[i];
       }
    }
+   const AudioBuffer* dry = (entry.bypassInput >= 0 && entry.bypassInput < entry.numInputs) ? inputPtrs[entry.bypassInput] : nullptr;
+   // A just-reset module's inputs ramp in (AudioNode::inputGain). The pass-through stays unscaled.
+   AudioBuffer rampViews[kAudioMaxNodeInputs];
+   if (entry.node->inputGain < 1.0f && !entry.node->BypassSettled() && !entry.node->BlockSilent())
+   {
+      const double sr = mSampleRate.load(std::memory_order_relaxed);
+      const float step = (float)(1.0 / (AudioNode::kBypassFadeSeconds * (sr > 0.0 ? sr : 48000.0)));
+      const float from = entry.node->inputGain;
+      for (int i = 0; i < entry.numInputs; i++)
+      {
+         const AudioBuffer* in = inputPtrs[i];
+         // A delay-compensated pass-through pin already lives in compChannels: leave it.
+         if (in == nullptr || (in == dry && entry.node->inputCompensation[i].IsActive()))
+            continue;
+         rampViews[i].channels = compChannels[i];
+         rampViews[i].numChannels = in->numChannels;
+         rampViews[i].numFrames = numFrames;
+         for (int ch = 0; ch < in->numChannels; ch++)
+         {
+            float g = from;
+            for (int f = 0; f < numFrames; f++)
+            {
+               g = g + step < 1.0f ? g + step : 1.0f;
+               compChannels[i][ch][f] = in->channels[ch][f] * g;
+            }
+         }
+         inputPtrs[i] = &rampViews[i];
+      }
+      entry.node->inputGain = from + step * (float)numFrames < 1.0f ? from + step * (float)numFrames : 1.0f;
+   }
    const int numOuts = std::clamp(entry.numOutputs, 1, kAudioMaxNodeOutputs);
    AudioBuffer outputViews[kAudioMaxNodeOutputs];
    AudioBuffer* outputPtrs[kAudioMaxNodeOutputs];
@@ -1374,7 +1424,6 @@ void AudioEngine::RunEntry(AudioTopologyEntry& entry, ProcessList* list, int num
                std::fill(outputPtrs[o]->channels[ch], outputPtrs[o]->channels[ch] + numFrames, 0.0f);
       return;
    }
-   const AudioBuffer* dry = (entry.bypassInput >= 0 && entry.bypassInput < entry.numInputs) ? inputPtrs[entry.bypassInput] : nullptr;
    if (entry.node->BypassSettled())
    {
       // Bypassed and faded across: the module does no work.
@@ -1464,14 +1513,7 @@ void AudioEngine::RenderThunk(float** buffers, int numChannels, int numFrames, v
 
 void AudioEngine::Process(float** buffers, int numChannels, int numFrames)
 {
-#if defined(__x86_64__)
-   _mm_setcsr(_mm_getcsr() | 0x8040); // FTZ (bit 15) | DAZ (bit 6)
-#elif defined(__aarch64__)
-   uint64_t fpcr;
-   __asm__ __volatile__("mrs %0, fpcr" : "=r"(fpcr));
-   fpcr |= (1ULL << 24); // FZ bit
-   __asm__ __volatile__("msr fpcr, %0" : : "r"(fpcr));
-#endif
+   FlushDenormalsToZero();
 
    const double sampleRate = mSampleRate.load(std::memory_order_relaxed);
    if (sampleRate > 0.0 && mNodeCostOn.load(std::memory_order_relaxed))

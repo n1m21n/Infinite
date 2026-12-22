@@ -314,6 +314,7 @@ struct NoteWire
    int slot = 0;
    NoteEventQueue* inbox = nullptr;
    int cursor = -1;
+   bool muted = false; // bypassed consumer with a connected cable, see ApplyNoteInbox
 };
 
 struct AudioTopology
