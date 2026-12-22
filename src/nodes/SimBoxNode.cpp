@@ -92,6 +92,12 @@ bool SimBoxNode::Skin()
          p.px = lo[0] + pos[i].x * h; p.py = lo[1] + pos[i].y * h; p.pz = lo[2] + pos[i].z * h;
          p.vx = vel[i].x * h; p.vy = vel[i].y * h; p.vz = vel[i].z * h;
          p.scale = 1.0f;   // times PointBaseSize
+         if (mShades > 0.0f)
+         {
+            unsigned int mix = (unsigned int)i * 2654435761u;
+            mix ^= mix >> 15;
+            p.r = p.g = p.b = 1.0f - mShades * (float)(mix & 1023u) / 1023.0f;
+         }
       }
    }
    mRevision = NextMeshRevision();

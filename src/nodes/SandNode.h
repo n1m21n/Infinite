@@ -25,6 +25,7 @@ public:
    {
       substeps = 8;
       show = kPoints;
+      mShades = 0.45f;
       std::copy_n(KindColor(kind), 3, color);
       roughness = 0.9f;
    }

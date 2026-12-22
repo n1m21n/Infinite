@@ -17,6 +17,7 @@ SIM_SHARED(kGranularSource,
       float slope;     /* sand's friction */
       float cohesion;
       float harden;
+      float hold;      /* how far snow gives before it packs */
       float grip;      /* friction on the walls and the collider */
       float limit;     /* fastest a grid point may move */
       int snow;
@@ -108,13 +109,16 @@ SIM_SHARED(kGranularSource,
       float3 s = float3(0.5f * log(max(e.value.x, 1e-6f)), 0.5f * log(max(e.value.y, 1e-6f)), 0.5f * log(max(e.value.z, 1e-6f)));
       const float mu = 0.3846f;
       const float la = 0.5769f;
-      float firm = 1.0f;
       if (c.snow != 0)
       {
          const float3 was = s;
-         s = clamp(s, float3(-0.025f), float3(0.0075f));
-         kept = clamp(kept + (was.x + was.y + was.z) - (s.x + s.y + s.z), -0.6f, 0.3f);
-         firm = clamp(0.12f * exp(-c.harden * kept), 0.004f, 1.0f);
+         /* Packing makes it stronger, loosening weaker; packed to the limit it only pushes back. */
+         const float hold = clamp(c.hold * exp(-c.harden * kept), 0.001f, 0.35f);
+         s = clamp(s, float3(-hold), float3(0.3f * hold));
+         kept = kept + (was.x + was.y + was.z) - (s.x + s.y + s.z);
+         if (kept < -0.5f)
+            s = s + float3((kept + 0.5f) / 3.0f);
+         kept = clamp(kept, -0.5f, 0.3f);
       }
       else
       {
@@ -144,7 +148,7 @@ SIM_SHARED(kGranularSource,
                           a0.z * a0.z * b.x + a1.z * a1.z * b.y + a2.z * a2.z * b.z, kept);
       shapeB[id] = float4(a0.x * a0.y * b.x + a1.x * a1.y * b.y + a2.x * a2.y * b.z, a0.x * a0.z * b.x + a1.x * a1.z * b.y + a2.x * a2.z * b.z,
                           a0.y * a0.z * b.x + a1.y * a1.z * b.y + a2.y * a2.z * b.z, 0.0f);
-      const float3 t = (s * (2.0f * mu) + float3(la * (s.x + s.y + s.z))) * (-4.0f * c.dt * c.stiff * firm);
+      const float3 t = (s * (2.0f * mu) + float3(la * (s.x + s.y + s.z))) * (-4.0f * c.dt * c.stiff);
       const float3 p = xyz(pos[id]) + float3(3.0f);
       const int3 base = int3(floor(p - float3(0.5f)));
       const float3 d = p - float3(base);
@@ -317,8 +321,11 @@ bool GranularSolver::Run(int steps, float dt, float time, const Settings& s, con
    c.pull = float4(s.gravity[0] / mH, s.gravity[1] / mH, s.gravity[2] / mH, 0.0f);
    c.dt = h;
    // A push may cross a third of a cell a small step; stiffer than that would blow up.
-   const float push = std::min(std::max(0.1f, m.stiffness) / mH, 0.3f / h);
+   const float push = std::min(std::max(0.1f, m.stiffness) / mH, 0.45f / h);
    c.stiff = push * push;
+   // Snow yields at a fixed strength (fresh snow holds up about its own weight at a metre), so a softer
+   // one has to give further first.
+   c.hold = std::clamp(8.7f / (push * push * mH * mH), 0.005f, 0.2f);
    const float sine = std::sin(std::clamp(m.friction, 1.0f, 80.0f) * 3.14159265f / 180.0f);
    c.slope = std::sqrt(2.0f / 3.0f) * 2.0f * sine / (3.0f - sine);
    c.cohesion = std::clamp(m.cohesion, 0.0f, 1.0f) * 0.02f;

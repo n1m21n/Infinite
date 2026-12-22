@@ -83,6 +83,7 @@ public:
    }
 
 protected:
+   float mShades = 0.0f;   // how much darker some points are than others
    virtual bool Advance(int count, float dt, float time, const SimParticles::Settings& s) = 0;
 
 private:

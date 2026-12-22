@@ -3450,6 +3450,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                   }
                   MTLPrimitiveAccelerationStructureDescriptor* ad = [MTLPrimitiveAccelerationStructureDescriptor descriptor];
                   ad.geometryDescriptors = geo;
+                  ad.usage = StillUsage();
                   const MTLAccelerationStructureSizes sz = [mDev accelerationStructureSizesWithDescriptor:ad];
                   id<MTLAccelerationStructure> as = [mDev newAccelerationStructureWithSize:sz.accelerationStructureSize];
                   id<MTLBuffer> scratch = [mDev newBufferWithLength:std::max<NSUInteger>(sz.buildScratchBufferSize, 16) options:MTLResourceStorageModePrivate];
@@ -3986,6 +3987,17 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       }
       // refit: a mesh whose vertices move but whose topology holds (an animated ocean) is refitted in the frame's own
       // command buffer instead of rebuilt and waited on. That costs memory and tracing speed, so still meshes go without.
+      // Still shapes ask for a tree that is quick to trace rather than quick to build (macOS 26): the same hits, found
+      // in fewer steps. INFINITE_ENGINE_FASTTREE=0 builds the plain one.
+      static MTLAccelerationStructureUsage StillUsage()
+      {
+#if defined(__MAC_26_0) && __MAC_OS_X_VERSION_MAX_ALLOWED >= __MAC_26_0
+         static const bool want = [] { const char* e = std::getenv("INFINITE_ENGINE_FASTTREE"); return !e || std::atoi(e) != 0; }();
+         if (@available(macOS 26.0, *))
+            if (want) return MTLAccelerationStructureUsagePreferFastIntersection;
+#endif
+         return MTLAccelerationStructureUsageNone;
+      }
       static MTLPrimitiveAccelerationStructureDescriptor* BlasDesc(const Gpu& g, bool refit)
       {
          MTLAccelerationStructureTriangleGeometryDescriptor* gd = [MTLAccelerationStructureTriangleGeometryDescriptor descriptor];
@@ -3995,7 +4007,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          gd.opaque = YES;
          MTLPrimitiveAccelerationStructureDescriptor* ad = [MTLPrimitiveAccelerationStructureDescriptor descriptor];
          ad.geometryDescriptors = @[ gd ];
-         ad.usage = refit ? MTLAccelerationStructureUsageRefit : MTLAccelerationStructureUsageNone;
+         ad.usage = refit ? MTLAccelerationStructureUsageRefit : StillUsage();
          return ad;
       }
       id<MTLAccelerationStructure> BuildOneBlas(const Gpu& g)
