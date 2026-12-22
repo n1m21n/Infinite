@@ -342,12 +342,14 @@ const std::vector<FieldSampleNode::Preset>& FieldSampleNode::Presets()
         "param float tone = 4000.0 [400.0, 12000.0]\n"
         "param float bias = 0.20 [0.0, 0.8]\n"
         "param float mix = 1.0 [0.0, 1.0]\n"
-        "state float lp = 0\n\n"
+        "state float lp = 0\n"
+        "state float dc = 0\n\n"
         "x = in * drive + bias\n"
-        "sat = x / (1.0 + abs(x)) - bias * 0.5\n\n"
+        "sat = x / (1.0 + abs(x)) - bias / (1.0 + bias)\n\n"
         "f = clamp((tone / sr) * 3.14159, 0.001, 0.95)\n"
         "lp = lp + f * (sat - lp)\n\n"
-        "wet = lp\n"
+        "dc = dc + (125.0 / sr) * (lp - dc)\n"
+        "wet = lp - dc\n"
         "out = in * (1.0 - mix) + wet * mix\n" },
       { "Bitcrusher & Decimator",
         "param float bits = 6.0 [2.0, 16.0]\n"

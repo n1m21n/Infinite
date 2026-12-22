@@ -449,7 +449,10 @@ private:
          const float spread = (unison > 1)
             ? detuneCents * 0.5f * (2.0f * (float)u / (float)(unison - 1) - 1.0f)
             : 0.0f;
-         const float voiceFreq = baseFreq * powf(2.0f, spread / 1200.0f);
+         float voiceFreq = baseFreq * powf(2.0f, spread / 1200.0f);
+         // An infinite or NaN pitch would leave the phase NaN, and the voice silent for good.
+         if (!(voiceFreq < 0.5f * (float)mSampleRate))
+            voiceFreq = 0.5f * (float)mSampleRate;
          const double inc = (double)voiceFreq / mSampleRate;
 
          const double randOffset = (double)kVoicePhaseSeed[u] * 0.5;

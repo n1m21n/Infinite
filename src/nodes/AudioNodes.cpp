@@ -1003,8 +1003,8 @@ private:
       float floorHz = 20.0f;
       for (int s = 0; s < kSplits; s++)
       {
-         hz[s] = std::clamp(mHz[s], floorHz, std::max(floorHz, top));
-         floorHz = hz[s] * 1.26f;
+         hz[s] = std::clamp(mHz[s], floorHz, top);
+         floorHz = std::min(hz[s] * 1.26f, top); // never past top: the filters blow up above Nyquist
       }
    }
 
