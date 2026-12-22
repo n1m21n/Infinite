@@ -4632,7 +4632,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       }
       float PathTraceNoise() const override { return mPtNoise; }
       // The recipe measured best on the reference scenes: normals and colours cleaned first, then the light with them
-      // as exact guides. In place, in tiles (500 MB): full HD in one piece takes 4.5 GB.
+      // as exact guides. In place, in tiles (250 MB): full HD in one piece takes 4.5 GB.
       static const Oidn* CleanLib()
       {
          NSString* dir = [[NSBundle mainBundle] privateFrameworksPath];
@@ -4648,12 +4648,14 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          Oidn::H b[3] = {};
          for (int k = 0; k < 3; k++) b[k] = o->NewSharedMetalBuffer(d, (__bridge void*)buf[k]);
          auto filter = [&](int pic, const char* name, bool guided) {
+            @autoreleasepool { // its Metal memory goes back before the next picture is cleaned, not after all three
             Oidn::H f = o->NewFilter(d, "RT");
             auto image = [&](const char* as, int k) { o->SetFilterImage(f, as, b[k], 3 /* FLOAT3 */, w, h, 0, 16, row); };
             image(name, pic); image("output", pic);
             if (guided) { image("albedo", 1); image("normal", 2); o->SetFilterBool(f, "hdr", true); o->SetFilterBool(f, "cleanAux", true); }
-            o->SetFilterInt(f, "maxMemoryMB", 500);
+            o->SetFilterInt(f, "maxMemoryMB", 250);
             o->CommitFilter(f); o->ExecuteFilter(f); o->ReleaseFilter(f);
+            }
          };
          if (b[0] && b[1] && b[2]) { filter(1, "albedo", false); filter(2, "normal", false); filter(0, "color", true); }
          const char* msg = nullptr;
