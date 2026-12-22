@@ -23,6 +23,7 @@
 #include <cstring>
 #include <cstdlib>
 #include <map>
+#include <thread>
 #import <Metal/Metal.h>
 #import <IOSurface/IOSurface.h>
 #import <MetalFX/MetalFX.h>
@@ -2937,6 +2938,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
    class MetalRaster final : public RasterRenderer
    {
    public:
+      ~MetalRaster() override { if (mCleanWarm.joinable()) mCleanWarm.join(); }
       MetalRaster(id<MTLDevice> dev, id<MTLCommandQueue> q) : mDev(dev), mQueue(q)
       {
          NSError* err = nil;
@@ -4598,6 +4600,13 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             finish(0); // the next pass reads this one
             mPtCur = cur; mPtN++;
          }
+         if (fr.settleMid)
+         {
+            if (gpuMs) *gpuMs = gpuSum;
+            if (sProf) std::fprintf(stderr, "ENGINE_PROF jobs=%d longest_ms=%.1f\n", jobs, longest);
+            mPtNoise = -1.0f;
+            return ok;
+         }
          cb = [mQueue commandBuffer];
          id<MTLTexture> dn = mDenoise ? Denoise(cb, img.Width(), img.Height()) : nil;
          PtResolve(cb, img, fr, dn, dn ? 1.0f : 0.0f);
@@ -4621,12 +4630,57 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       float PathTraceNoise() const override { return mPtNoise; }
       // The recipe measured best on the reference scenes: normals and colours cleaned first, then the light with them
       // as exact guides. In place, in tiles (500 MB): full HD in one piece takes 4.5 GB.
+      static const Oidn* CleanLib()
+      {
+         NSString* dir = [[NSBundle mainBundle] privateFrameworksPath];
+         return Oidn::Get(dir ? std::string(dir.UTF8String) + "/libOpenImageDenoise.dylib" : std::string());
+      }
+      // The cleaner over colour, albedo and normal (float RGBA rows), colour cleaned in place.
+      static bool CleanRun(const Oidn* o, id<MTLBuffer> const buf[3], NSUInteger w, NSUInteger h, std::string& why)
+      {
+         const NSUInteger row = w * 16;
+         Oidn::H d = o->NewDevice(5); // Metal
+         if (!d) { why = "no Metal cleaner on this Mac"; return false; }
+         o->CommitDevice(d);
+         Oidn::H b[3] = {};
+         for (int k = 0; k < 3; k++) b[k] = o->NewSharedMetalBuffer(d, (__bridge void*)buf[k]);
+         auto filter = [&](int pic, const char* name, bool guided) {
+            Oidn::H f = o->NewFilter(d, "RT");
+            auto image = [&](const char* as, int k) { o->SetFilterImage(f, as, b[k], 3 /* FLOAT3 */, w, h, 0, 16, row); };
+            image(name, pic); image("output", pic);
+            if (guided) { image("albedo", 1); image("normal", 2); o->SetFilterBool(f, "hdr", true); o->SetFilterBool(f, "cleanAux", true); }
+            o->SetFilterInt(f, "maxMemoryMB", 500);
+            o->CommitFilter(f); o->ExecuteFilter(f); o->ReleaseFilter(f);
+         };
+         if (b[0] && b[1] && b[2]) { filter(1, "albedo", false); filter(2, "normal", false); filter(0, "color", true); }
+         const char* msg = nullptr;
+         const int err = o->GetDeviceError(d, &msg);
+         const bool ok = !err && b[0] && b[1] && b[2];
+         if (!ok) why = msg ? msg : "the cleaner could not start";
+         for (Oidn::H q : b) if (q) o->ReleaseBuffer(q);
+         o->ReleaseDevice(d);
+         return ok;
+      }
+      // Its first run compiles its Metal programs (about a second): a 64-pixel picture does that while the real one traces.
+      void PathTraceCleanWarm() override
+      {
+         if (std::exchange(mCleanWarmed, true)) return;
+         mCleanWarm = std::thread([dev = mDev] {
+            @autoreleasepool
+            {
+               const Oidn* o = CleanLib();
+               if (!o) return;
+               id<MTLBuffer> buf[3]; std::string why;
+               for (id<MTLBuffer> __strong& b : buf) b = [dev newBufferWithLength:64 * 64 * 16 options:MTLResourceStorageModeShared];
+               if (buf[0] && buf[1] && buf[2]) CleanRun(o, buf, 64, 64, why);
+            }
+         });
+      }
       bool PathTraceClean(SharedImage& target, const engine::Frame& fr, std::string& why) override
       {
          @autoreleasepool
          {
-            NSString* dir = [[NSBundle mainBundle] privateFrameworksPath];
-            const Oidn* o = Oidn::Get(dir ? std::string(dir.UTF8String) + "/libOpenImageDenoise.dylib" : std::string());
+            const Oidn* o = CleanLib();
             if (!o) { why = "Open Image Denoise is not installed (or older than 2.0)"; return false; }
             MetalImage& img = static_cast<MetalImage&>(target);
             const NSUInteger w = (NSUInteger)img.Width(), h = (NSUInteger)img.Height(), row = w * 16;
@@ -4651,27 +4705,8 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                const float k = c[i + 3] > 0.0f ? 1.0f / c[i + 3] : 0.0f; // means over the samples that hit
                for (int j = 0; j < 3; j++) { c[i + j] *= k; a[i + j] = std::clamp(a[i + j] * k, 0.0f, 1.0f); n[i + j] *= k; }
             }
-            Oidn::H d = o->NewDevice(5); // Metal
-            if (!d) { why = "no Metal cleaner on this Mac"; return false; }
-            o->CommitDevice(d);
-            Oidn::H b[3] = {};
-            for (int k = 0; k < 3; k++) b[k] = o->NewSharedMetalBuffer(d, (__bridge void*)buf[k]);
-            auto filter = [&](int pic, const char* name, bool guided) {
-               Oidn::H f = o->NewFilter(d, "RT");
-               auto image = [&](const char* as, int k) { o->SetFilterImage(f, as, b[k], 3 /* FLOAT3 */, w, h, 0, 16, row); };
-               image(name, pic); image("output", pic);
-               if (guided) { image("albedo", 1); image("normal", 2); o->SetFilterBool(f, "hdr", true); o->SetFilterBool(f, "cleanAux", true); }
-               o->SetFilterInt(f, "maxMemoryMB", 500);
-               o->CommitFilter(f); o->ExecuteFilter(f); o->ReleaseFilter(f);
-            };
-            if (b[0] && b[1] && b[2]) { filter(1, "albedo", false); filter(2, "normal", false); filter(0, "color", true); }
-            const char* msg = nullptr;
-            const int err = o->GetDeviceError(d, &msg);
-            const bool ok = !err && b[0] && b[1] && b[2];
-            if (!ok) why = msg ? msg : "the cleaner could not start";
-            for (Oidn::H q : b) if (q) o->ReleaseBuffer(q);
-            o->ReleaseDevice(d);
-            if (!ok) return false;
+            if (mCleanWarm.joinable()) mCleanWarm.join();
+            if (!CleanRun(o, buf, w, h, why)) return false;
             // INFINITE_ENGINE_LIGHT=file: the cleaned light as float RGBA, so exposure, contrast and sun glare can be set later without a render.
             if (const char* lp = std::getenv("INFINITE_ENGINE_LIGHT"); lp && *lp)
                if (FILE* lf = fopen(lp, "wb"))
@@ -4864,6 +4899,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       id<MTLComputePipelineState> mDnPrepPso = nil, mDnAtrousPso = nil;
       id<MTLBuffer> mDnHist = nil; // dn_prep_k's 64-bin relative-error histogram
       float mPtNoise = -1.0f;
+      std::thread mCleanWarm; bool mCleanWarmed = false; // joined before the first clean and on the way out
       id<MTLTexture> mPtAcc[2] = { nil, nil }, mPtAux[2] = { nil, nil }, mPtGd[2] = { nil, nil };
       id<MTLTexture> mDnC[2] = { nil, nil }, mDnG = nil, mDnA = nil;
       // On by default; INFINITE_ENGINE_DENOISE=0 turns it off, _DNSTEPS (5) and _DNSIGL (4) are A/B knobs.

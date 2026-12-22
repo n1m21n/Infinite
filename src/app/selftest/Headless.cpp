@@ -1091,6 +1091,7 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
       Transport::Instance().SetOfflineVideoTime(0.0);
    }
 
+   Transport::Instance().SetOfflineDraft(gHeadlessNeedProbe); // the probe draws default nodes, never the patch
    if (gHeadlessNeedProbe)
    {
       // The file names controls (`mod 5 radius ...`) or dropdown options (`i shapeType Star`).
@@ -1191,6 +1192,7 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
          return;
       gHeadlessProbeAll = false;
       gHeadlessNeedProbe = false;
+      Transport::Instance().SetOfflineDraft(false); // the patch is next
       std::vector<Headless::Issue> keyErrors;
       PatchSchema::ResolveKeys(gHeadlessPatch, MakeSchemaEnv(true), keyErrors);
       if (!keyErrors.empty())

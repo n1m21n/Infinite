@@ -1008,7 +1008,10 @@ bool Render3DNode::CookEngine(int frameId)
    else if (offline && (liveEngineFeatures & 8) != 0)
    {
       // Export / --frame: every frame is the settled picture, traced in full before it is handed on.
-      const int target = std::clamp(ptSamples, 1, 4096), bounces = std::clamp(ptBounces, 1, 16);
+      // A probe cook is never seen: one sample, not cleaned, and not kept as the finished picture.
+      const bool draft = Transport::Instance().IsOfflineDraft();
+      if (aiClean) E.raster->PathTraceCleanWarm();
+      const int target = draft ? 1 : std::clamp(ptSamples, 1, 4096), bounces = std::clamp(ptBounces, 1, 16);
       // Adaptive stop: a frame whose 95th-percentile relative error is already under the limit takes no more
       // samples (the denoiser's own variance says so). Default 0.05: the largest limit whose picture stays under
       // 0.01 FLIP of the full count on the 8 reference cases (0.06 and 0.08 do not). INFINITE_ENGINE_STOP overrides;
@@ -1038,7 +1041,9 @@ bool Render3DNode::CookEngine(int frameId)
          }
          const auto tpP = std::chrono::steady_clock::now();
          double passGpu = 0.0;
+         fr.settleMid = anyMoving && done + n < target; // a moving frame runs its full count: nobody looks at the parts
          traced = E.raster->PathTrace(*E.img, fr, n, bounces, done == 0, sProf ? &passGpu : nullptr);
+         fr.settleMid = false;
          done += n;
          const float noise = E.raster->PathTraceNoise();
          if (sProf)
@@ -1047,8 +1052,8 @@ bool Render3DNode::CookEngine(int frameId)
          if (!anyMoving && sStop > 0.0f && noise >= 0.0f && noise < sStop)
             break;
       }
-      E.settled = traced ? target : 0;
-      if (traced && aiClean && !fr.instances.empty()) clean(); // not the first cooks, before the meshes are in
+      E.settled = traced && !draft ? target : 0;
+      if (traced && aiClean && !draft && !fr.instances.empty()) clean(); // not the first cooks, before the meshes are in
    }
    else if (offline)
    {

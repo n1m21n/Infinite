@@ -58,6 +58,7 @@ namespace rhi
       virtual float PathTraceNoise() const { return -1.0f; }
       // After the last PathTrace: writes the picture again through the AI cleaner (Open Image Denoise). False, with
       // the reason in `why`, leaves the engine's own cleaned picture in place.
+      virtual void PathTraceCleanWarm() {} // starts loading the cleaner on its own thread, so the first clean does not wait for it
       virtual bool PathTraceClean(SharedImage&, const engine::Frame&, std::string& why) { why = "not on this device"; return false; }
       // Row 8.4: temporal upscale of the last Render (into `low`, drawn with Frame::keepDepth and a sub-pixel jitter
       // of jx, jy pixels) to `out`. reset = new camera or scene. False when the device has no temporal scaler.

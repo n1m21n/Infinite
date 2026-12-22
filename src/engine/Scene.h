@@ -176,6 +176,7 @@ namespace engine
       unsigned frameIndex = 0;
       bool keepDepth = false;       // row 8.4: keep the depth target after Render (the upscaler reads it)
       bool deferWait = false;       // C6: commit without waiting (Render and the Upscale after it); the renderer's next call,
+      bool settleMid = false; // path trace: more samples follow at once, so this call neither cleans nor shows them
                                     // or Finish, waits. The caller shows the picture a frame later, so encode and GPU overlap.
       bool reuseShadowMask = false; // same camera, scene and lights as the last Render: keep its half-res RT shadow mask
       bool rtReflections = false; // one ray along the reflection vector for glossy surfaces (hit = flat shade, miss = env)

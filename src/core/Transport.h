@@ -216,6 +216,10 @@ public:
    // blocks ahead of the current video frame.
    void SetOfflineMode(bool active, double sampleRate = 0.0);
    bool IsOfflineMode() const { return mOfflineActive.load(std::memory_order_relaxed); }
+   // Main thread only: these offline cooks only draw a headless job's probe nodes, not the patch, and are never handed
+   // on, so a node may answer with a rough picture instead of a finished one.
+   void SetOfflineDraft(bool draft) { mOfflineDraft = draft; }
+   bool IsOfflineDraft() const { return mOfflineDraft; }
    // Plugin offline slot lock (docs/plans/vst-au/README.md 8.2): main thread only. While pinned
    // the audio thread is parked on a grid point, so BeginFrameClock takes the exact engine
    // position (as offline) and the frame's ramps last exactly delaySeconds.
@@ -350,6 +354,7 @@ private:
    void DropFrameClock();
 
    std::atomic<bool> mOfflineActive { false };
+   bool mOfflineDraft = false;      // main thread only
    bool mFramePinned = false;       // main thread only
    double mFramePinnedDelay = 0.0;
    std::atomic<bool> mOfflineInAudioBlock { false };
