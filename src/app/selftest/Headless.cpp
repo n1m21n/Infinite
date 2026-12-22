@@ -1,10 +1,15 @@
 // Headless jobs: ExplainLive, ParamKeyJoiner, HeadlessTick (moved verbatim from main.cpp).
 #include "engine/rhi/Rhi.h"
+#include "core/field/MaterialRegistry.h"
 #include "app/AppShared.h"
+#include "core/AssetCache.h"
 #include "core/SpawnSeed.h"
 #include "core/MovementStats.h"
 #include "core/CoverageFlush.h"
 #include <atomic>
+#if defined(__APPLE__)
+#include <malloc/malloc.h>
+#endif
 #ifndef _WIN32
 #include <csignal>
 #include <cxxabi.h>
@@ -702,6 +707,23 @@ void JoinLiveTier1()
    joiner.Step();
 }
 
+// The files are open: a render never asks for them again, so their decoded copies go back to the Mac before the frames.
+static void DropDecodedFiles()
+{
+   AssetCaches::ClearAll();
+#if defined(__APPLE__)
+   malloc_zone_pressure_relief(nullptr, 0);
+#endif
+}
+
+// The run-up to a later start is cooked frame by frame, and never seen. INFINITE_RUNUP_DRAFT=1 (a resumed movie)
+// lets the path tracer skip those pictures; leave it off when a trail or feedback node reads them.
+static bool RunupDraft()
+{
+   static const bool sOn = std::getenv("INFINITE_RUNUP_DRAFT") != nullptr;
+   return sOn;
+}
+
 // A take's first audio blocks start every node from its last pushed parameters. Those came from
 // the wall-clock frame that cooked before the take (a modulator read at an arbitrary transport time),
 // so two renders began from slightly different values and the smoothers carried the difference for
@@ -1090,6 +1112,9 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
       Transport::Instance().SetOfflineVideoTime(0.0);
    }
 
+   // The probe draws default nodes, never the patch; before a later start, loading cooks moment 0, which is not asked for.
+   const bool loadDraft = videoJob && sPhase == Phase::Warm && RunupDraft() && job.start > 0.0;
+   Transport::Instance().SetOfflineDraft(gHeadlessNeedProbe || loadDraft);
    if (gHeadlessNeedProbe)
    {
       // The file names controls (`mod 5 radius ...`) or dropdown options (`i shapeType Star`).
@@ -1190,6 +1215,7 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
          return;
       gHeadlessProbeAll = false;
       gHeadlessNeedProbe = false;
+      Transport::Instance().SetOfflineDraft(loadDraft); // the patch is next
       std::vector<Headless::Issue> keyErrors;
       PatchSchema::ResolveKeys(gHeadlessPatch, MakeSchemaEnv(true), keyErrors);
       if (!keyErrors.empty())
@@ -1218,6 +1244,7 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
          NewPatch();
       else
          LoadPatchFrom(job.patch); // starts from an empty canvas, so the probes are gone
+      DropDecodedFiles();
       return;
    }
 
@@ -2248,12 +2275,14 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
          if (needStep)
          {
             ++frameId;
+            Transport::Instance().SetOfflineDraft(RunupDraft() && sNextFrame < target);
             Transport::Instance().SetOfflineVideoTime((double)sNextFrame / (double)job.fps);
             ApplyModulationAndPalette(frameId);
             ArrangeSeekVideoSampleSources(Transport::Instance().Beats());
             for (GraphNode& gn : gNodes)
                if (!gn.node->bypassed)
                   gn.node->CookIfNeeded(frameId);
+            Transport::Instance().SetOfflineDraft(false);
          }
          if (sNextFrame == target && !job.geometry.empty())
          {
@@ -2367,6 +2396,13 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
                   sStatus.errors.push_back({ "E_GPU", std::string("the GPU failed while drawing the frame at ") + when + " s (" + rhi::gGpuLastError + ")",
                                              0, sOutIndex, "close other GPU-heavy apps or lower the size / samples, then render again" });
                }
+               // A surface program or engine shader that did not build draws something plainer without a word.
+               if (const std::string bad = Field::TakeMaterialProblem(); !bad.empty())
+                  sStatus.warnings.push_back({ "W_MATERIAL_PROGRAM", "a Field Pixel surface did not compile, so its material drew its plain settings: " + bad,
+                                               0, sOutIndex, "fix the Field Pixel code wired into the Material" });
+               static bool sEngineSaid = false;
+               if (!rhi::LastError().empty() && !std::exchange(sEngineSaid, true))
+                  sStatus.warnings.push_back({ "W_ENGINE", "part of the 3D engine did not start: " + rhi::LastError(), 0, sOutIndex, "" });
                if (fs.blackPercent >= 100.0)
                   sStatus.warnings.push_back({ "W_BLACK_FRAME", std::string("the frame at ") + when + " s is entirely black",
                                                0, sOutIndex, "check that something visible reaches the Output at that time" });

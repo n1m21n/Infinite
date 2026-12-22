@@ -34,8 +34,7 @@ namespace
                                                           kMapEmission, kMapClearcoat, kMapSheen,    kMapTransmission, kMapOpacity };
       for (int k = 0; k < PtMaterial::kMapSlots; k++)
          m.maps[k] = source->GetMaterialTexture(kSlotMap[k]);
-      if (auto* matNode = dynamic_cast<MaterialNode*>(source))
-         m.wrap = matNode->wrapMode;
+      m.wrap = source->MaterialWrap();
       m.normalStrength = mat.normalStrength;
       m.normalBump = mat.normalBump;
       const MappingTransform mapping = source->GetMappingTransform();

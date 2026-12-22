@@ -200,13 +200,10 @@ namespace
    }
 
    // Maps MaterialNode::wrapMode (0=Clamp, 1=Repeat, 2=Mirror) to the GL enum,
-   // falling back to Clamp when source isn't a MaterialNode (no wrap param).
+   // falling back to Clamp when no Material node is upstream.
    GLenum SurfaceWrapMode(IGeometrySource* source)
    {
-      auto* mat = dynamic_cast<MaterialNode*>(source);
-      if (!mat)
-         return GL_CLAMP_TO_EDGE;
-      switch (mat->wrapMode)
+      switch (source->MaterialWrap())
       {
       case 1: return GL_REPEAT;
       case 2: return GL_MIRRORED_REPEAT;

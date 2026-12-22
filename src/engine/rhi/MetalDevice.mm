@@ -1,6 +1,7 @@
 // Metal backend of the engine RHI. See Rhi.h.
 #include "engine/rhi/Rhi.h"
 #include "engine/rhi/RasterRecords.h"
+#include "engine/rhi/Oidn.h"
 #include "nodes/Render3DHair.h"
 #include "nodes/Render3DSheen.h"
 #include "nodes/Render3DThinFilm.h"
@@ -14,6 +15,7 @@
 #include "field/MaterialRegistry.h"
 #include "engine/LightClusters.h"
 
+#include <deque>
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -21,6 +23,7 @@
 #include <cstring>
 #include <cstdlib>
 #include <map>
+#include <thread>
 #import <Metal/Metal.h>
 #import <IOSurface/IOSurface.h>
 #import <MetalFX/MetalFX.h>
@@ -44,6 +47,12 @@ namespace rhi
          gGpuLastError = std::string(where) + ": " + (e != nil ? e.localizedDescription.UTF8String : "command buffer failed");
          gGpuErrors++;
          std::fprintf(stderr, "Infinite: GPU error in %s\n", gGpuLastError.c_str());
+      }
+      // 2.4 (macOS 12) brings the ray query that tests cut-outs mid-walk; before it a ray starts again at each hole.
+      MTLLanguageVersion MslVersion()
+      {
+         if (@available(macOS 12.0, *)) return MTLLanguageVersion2_4;
+         return MTLLanguageVersion2_3;
       }
       // Compile macros plus the active A/B switches (Render3DAb.h).
       NSDictionary* AbMacros(NSDictionary* base)
@@ -205,7 +214,7 @@ struct RTArgs { instance_acceleration_structure tlas; };
 bool occluded(instance_acceleration_structure tlas, float3 o, float3 d, float tmax)
 {
    intersector<triangle_data, instancing> it;
-   it.assume_geometry_type(geometry_type::triangle);
+   it.assume_geometry_type(geometry_type::triangle); it.force_opacity(forced_opacity::opaque);
    it.accept_any_intersection(true);
    ray r(o, d, 0.0, tmax);
    intersection_result<triangle_data, instancing> h = it.intersect(r, tlas, 1); // bit 0: shadow casters
@@ -215,7 +224,7 @@ bool occluded(instance_acceleration_structure tlas, float3 o, float3 d, float tm
 float hitDist(instance_acceleration_structure tlas, float3 o, float3 d, float tmax)
 {
    intersector<triangle_data, instancing> it;
-   it.assume_geometry_type(geometry_type::triangle);
+   it.assume_geometry_type(geometry_type::triangle); it.force_opacity(forced_opacity::opaque);
    ray r(o, d, 0.0, tmax);
    intersection_result<triangle_data, instancing> h = it.intersect(r, tlas, 1);
    return h.type == intersection_type::triangle ? h.distance : tmax;
@@ -254,6 +263,9 @@ float sunVis(instance_acceleration_structure tlas, constant RInst* inst, bool th
 }
 struct RInst { ulong vb; ulong ib; ulong uvb; ulong wr; float4x4 normalM; MatRec mat; }; // the rays' view: mesh buffers + the same record (base times the albedo map's mean on GI rays)
 // Row 4.2 shadow linking: li >= 0 only for a light some object lets through (color.w -1); that object's bit li is set.
+// The record of what a ray hit. Copies merged into one structure are its geometries: the first has the structure's own
+// record, the others follow each other from the one its normalM[3][3] names.
+template <typename H> inline uint recOf(constant RInst* inst, H h) { return h.geometry_id == 0u ? uint(h.instance_id) : as_type<uint>(inst[h.instance_id].normalM[3][3]) + h.geometry_id; }
 inline bool noShadowBy(constant RInst* inst, uint id, int li) { return li >= 0 && li < 32 && ((as_type<uint>(inst[id].mat.noShadow) >> uint(li)) & 1u) != 0u; }
 inline int shLink(constant LightU& L, int i) { return L.color.w < -0.5 ? i : -1; }
 // Row 5.2: a shadow ray's visibility. Light reaching a strand passes the other strands by exp(-0.7) each, re-traced
@@ -264,17 +276,17 @@ float shadowT(instance_acceleration_structure tlas, constant RInst* inst, bool t
    if (!occluded(tlas, o, d, tmax)) return 1.0;
    if (!thru && li < 0) return 0.0;
    intersector<triangle_data, instancing> it;
-   it.assume_geometry_type(geometry_type::triangle);
+   it.assume_geometry_type(geometry_type::triangle); it.force_opacity(forced_opacity::opaque);
    float T = 1.0, t0 = 0.0;
    for (int k = 0, s = 0; k < 4 && s < 8; s++)
    {
       ray r(o, d, t0, tmax);
       intersection_result<triangle_data, instancing> h = it.intersect(r, tlas, 1);
       if (h.type != intersection_type::triangle) return T;
-      if (noShadowBy(inst, h.instance_id, li)) { t0 = h.distance + 1e-4; continue; } // this object lets the light through
+      if (noShadowBy(inst, recOf(inst, h), li)) { t0 = h.distance + 1e-4; continue; } // this object lets the light through
       if (!thru) return 0.0;
       k++;
-      constant RInst& I = inst[h.instance_id];
+      constant RInst& I = inst[recOf(inst, h)];
       if (I.mat.strandFrom < 0.5 || float(h.primitive_id) < I.mat.strandFrom - 1.0) return 0.0;
       T *= 0.49658530; // exp(-0.7)
       t0 = h.distance + 1e-4;
@@ -302,11 +314,11 @@ float3 shadeHit(constant FrameU& f, texture2d<float> et, instance_acceleration_s
 {
    alb = float3(0.0); mir = float3(0.0);
    intersector<triangle_data, instancing> it;
-   it.assume_geometry_type(geometry_type::triangle);
+   it.assume_geometry_type(geometry_type::triangle); it.force_opacity(forced_opacity::opaque);
    ray r(o, d, 0.0, 1e4);
    intersection_result<triangle_data, instancing> h = it.intersect(r, tlas);
    if (h.type != intersection_type::triangle) return giMode ? sampleEnv(f, et, d, 1.0) * f.ambient.xyz * 3.0 : sampleEnv(f, et, any(missDir != 0.0) ? missDir : d, rough);
-   constant RInst& I = inst[h.instance_id];
+   constant RInst& I = inst[recOf(inst, h)];
    const device uint* ib = reinterpret_cast<const device uint*>(I.ib);
    const device float* vb = reinterpret_cast<const device float*>(I.vb);
    const uint3 ix = uint3(ib[h.primitive_id * 3], ib[h.primitive_id * 3 + 1], ib[h.primitive_id * 3 + 2]);
@@ -446,24 +458,51 @@ float rnd(thread uint& s) { s = pcg(s); return float(s) * (1.0 / 4294967296.0); 
 // Scrambling" (JCGT 2020), the kind Cycles uses. Each path event (the camera, then every bounce) gets its own 16
 // dimensions, read in 4D groups: the sample index is shuffled per pixel and group, each dimension scrambled on its
 // own, so pairs (0,1) and (2,3) of a group stay stratified across the pixel's samples. Past 16 in one event: PCG.
-// Direction numbers: dimension 0 the identity, 1..3 from Joe and Kuo's polynomials (s,a,m) (1,0,1) (2,1,1 3) (3,1,1 3 1).
-constant uint kSobolDir[4][32] = {
-   { 0x80000000u, 0x40000000u, 0x20000000u, 0x10000000u, 0x08000000u, 0x04000000u, 0x02000000u, 0x01000000u, 0x00800000u, 0x00400000u, 0x00200000u, 0x00100000u, 0x00080000u, 0x00040000u, 0x00020000u, 0x00010000u, 0x00008000u, 0x00004000u, 0x00002000u, 0x00001000u, 0x00000800u, 0x00000400u, 0x00000200u, 0x00000100u, 0x00000080u, 0x00000040u, 0x00000020u, 0x00000010u, 0x00000008u, 0x00000004u, 0x00000002u, 0x00000001u },
-   { 0x80000000u, 0xc0000000u, 0xa0000000u, 0xf0000000u, 0x88000000u, 0xcc000000u, 0xaa000000u, 0xff000000u, 0x80800000u, 0xc0c00000u, 0xa0a00000u, 0xf0f00000u, 0x88880000u, 0xcccc0000u, 0xaaaa0000u, 0xffff0000u, 0x80008000u, 0xc000c000u, 0xa000a000u, 0xf000f000u, 0x88008800u, 0xcc00cc00u, 0xaa00aa00u, 0xff00ff00u, 0x80808080u, 0xc0c0c0c0u, 0xa0a0a0a0u, 0xf0f0f0f0u, 0x88888888u, 0xccccccccu, 0xaaaaaaaau, 0xffffffffu },
-   { 0x80000000u, 0xc0000000u, 0x60000000u, 0x90000000u, 0xe8000000u, 0x5c000000u, 0x8e000000u, 0xc5000000u, 0x68800000u, 0x9cc00000u, 0xee600000u, 0x55900000u, 0x80680000u, 0xc09c0000u, 0x60ee0000u, 0x90550000u, 0xe8808000u, 0x5cc0c000u, 0x8e606000u, 0xc5909000u, 0x6868e800u, 0x9c9c5c00u, 0xeeee8e00u, 0x5555c500u, 0x8000e880u, 0xc0005cc0u, 0x60008e60u, 0x9000c590u, 0xe8006868u, 0x5c009c9cu, 0x8e00eeeeu, 0xc5005555u },
-   { 0x80000000u, 0xc0000000u, 0x20000000u, 0x50000000u, 0xf8000000u, 0x74000000u, 0xa2000000u, 0x93000000u, 0xd8800000u, 0x25400000u, 0x59e00000u, 0xe6d00000u, 0x78080000u, 0xb40c0000u, 0x82020000u, 0xc3050000u, 0x208f8000u, 0x51474000u, 0xfbea2000u, 0x75d93000u, 0xa0858800u, 0x914e5400u, 0xdbe79e00u, 0x25db6d00u, 0x58800080u, 0xe54000c0u, 0x79e00020u, 0xb6d00050u, 0x800800f8u, 0xc00c0074u, 0x200200a2u, 0x50050093u } };
-struct Lds { uint i; uint px; uint ev; uint k; uint fb; }; // sample index, pixel hash, event, next dimension, fallback
+// Direction numbers: dimension 0 the identity (a bit reversal), 1..3 from Joe and Kuo's polynomials (s,a,m) (1,0,1) (2,1,1 3) (3,1,1 3 1).
+constant uint kSobolNib[3][8][16] = { // each dimension's xor for a hex digit of the index, so 8 steps do the work of 32
+   { { 0x00000000u, 0x80000000u, 0xc0000000u, 0x40000000u, 0xa0000000u, 0x20000000u, 0x60000000u, 0xe0000000u, 0xf0000000u, 0x70000000u, 0x30000000u, 0xb0000000u, 0x50000000u, 0xd0000000u, 0x90000000u, 0x10000000u },
+     { 0x00000000u, 0x88000000u, 0xcc000000u, 0x44000000u, 0xaa000000u, 0x22000000u, 0x66000000u, 0xee000000u, 0xff000000u, 0x77000000u, 0x33000000u, 0xbb000000u, 0x55000000u, 0xdd000000u, 0x99000000u, 0x11000000u },
+     { 0x00000000u, 0x80800000u, 0xc0c00000u, 0x40400000u, 0xa0a00000u, 0x20200000u, 0x60600000u, 0xe0e00000u, 0xf0f00000u, 0x70700000u, 0x30300000u, 0xb0b00000u, 0x50500000u, 0xd0d00000u, 0x90900000u, 0x10100000u },
+     { 0x00000000u, 0x88880000u, 0xcccc0000u, 0x44440000u, 0xaaaa0000u, 0x22220000u, 0x66660000u, 0xeeee0000u, 0xffff0000u, 0x77770000u, 0x33330000u, 0xbbbb0000u, 0x55550000u, 0xdddd0000u, 0x99990000u, 0x11110000u },
+     { 0x00000000u, 0x80008000u, 0xc000c000u, 0x40004000u, 0xa000a000u, 0x20002000u, 0x60006000u, 0xe000e000u, 0xf000f000u, 0x70007000u, 0x30003000u, 0xb000b000u, 0x50005000u, 0xd000d000u, 0x90009000u, 0x10001000u },
+     { 0x00000000u, 0x88008800u, 0xcc00cc00u, 0x44004400u, 0xaa00aa00u, 0x22002200u, 0x66006600u, 0xee00ee00u, 0xff00ff00u, 0x77007700u, 0x33003300u, 0xbb00bb00u, 0x55005500u, 0xdd00dd00u, 0x99009900u, 0x11001100u },
+     { 0x00000000u, 0x80808080u, 0xc0c0c0c0u, 0x40404040u, 0xa0a0a0a0u, 0x20202020u, 0x60606060u, 0xe0e0e0e0u, 0xf0f0f0f0u, 0x70707070u, 0x30303030u, 0xb0b0b0b0u, 0x50505050u, 0xd0d0d0d0u, 0x90909090u, 0x10101010u },
+     { 0x00000000u, 0x88888888u, 0xccccccccu, 0x44444444u, 0xaaaaaaaau, 0x22222222u, 0x66666666u, 0xeeeeeeeeu, 0xffffffffu, 0x77777777u, 0x33333333u, 0xbbbbbbbbu, 0x55555555u, 0xddddddddu, 0x99999999u, 0x11111111u } },
+   { { 0x00000000u, 0x80000000u, 0xc0000000u, 0x40000000u, 0x60000000u, 0xe0000000u, 0xa0000000u, 0x20000000u, 0x90000000u, 0x10000000u, 0x50000000u, 0xd0000000u, 0xf0000000u, 0x70000000u, 0x30000000u, 0xb0000000u },
+     { 0x00000000u, 0xe8000000u, 0x5c000000u, 0xb4000000u, 0x8e000000u, 0x66000000u, 0xd2000000u, 0x3a000000u, 0xc5000000u, 0x2d000000u, 0x99000000u, 0x71000000u, 0x4b000000u, 0xa3000000u, 0x17000000u, 0xff000000u },
+     { 0x00000000u, 0x68800000u, 0x9cc00000u, 0xf4400000u, 0xee600000u, 0x86e00000u, 0x72a00000u, 0x1a200000u, 0x55900000u, 0x3d100000u, 0xc9500000u, 0xa1d00000u, 0xbbf00000u, 0xd3700000u, 0x27300000u, 0x4fb00000u },
+     { 0x00000000u, 0x80680000u, 0xc09c0000u, 0x40f40000u, 0x60ee0000u, 0xe0860000u, 0xa0720000u, 0x201a0000u, 0x90550000u, 0x103d0000u, 0x50c90000u, 0xd0a10000u, 0xf0bb0000u, 0x70d30000u, 0x30270000u, 0xb04f0000u },
+     { 0x00000000u, 0xe8808000u, 0x5cc0c000u, 0xb4404000u, 0x8e606000u, 0x66e0e000u, 0xd2a0a000u, 0x3a202000u, 0xc5909000u, 0x2d101000u, 0x99505000u, 0x71d0d000u, 0x4bf0f000u, 0xa3707000u, 0x17303000u, 0xffb0b000u },
+     { 0x00000000u, 0x6868e800u, 0x9c9c5c00u, 0xf4f4b400u, 0xeeee8e00u, 0x86866600u, 0x7272d200u, 0x1a1a3a00u, 0x5555c500u, 0x3d3d2d00u, 0xc9c99900u, 0xa1a17100u, 0xbbbb4b00u, 0xd3d3a300u, 0x27271700u, 0x4f4fff00u },
+     { 0x00000000u, 0x8000e880u, 0xc0005cc0u, 0x4000b440u, 0x60008e60u, 0xe00066e0u, 0xa000d2a0u, 0x20003a20u, 0x9000c590u, 0x10002d10u, 0x50009950u, 0xd00071d0u, 0xf0004bf0u, 0x7000a370u, 0x30001730u, 0xb000ffb0u },
+     { 0x00000000u, 0xe8006868u, 0x5c009c9cu, 0xb400f4f4u, 0x8e00eeeeu, 0x66008686u, 0xd2007272u, 0x3a001a1au, 0xc5005555u, 0x2d003d3du, 0x9900c9c9u, 0x7100a1a1u, 0x4b00bbbbu, 0xa300d3d3u, 0x17002727u, 0xff004f4fu } },
+   { { 0x00000000u, 0x80000000u, 0xc0000000u, 0x40000000u, 0x20000000u, 0xa0000000u, 0xe0000000u, 0x60000000u, 0x50000000u, 0xd0000000u, 0x90000000u, 0x10000000u, 0x70000000u, 0xf0000000u, 0xb0000000u, 0x30000000u },
+     { 0x00000000u, 0xf8000000u, 0x74000000u, 0x8c000000u, 0xa2000000u, 0x5a000000u, 0xd6000000u, 0x2e000000u, 0x93000000u, 0x6b000000u, 0xe7000000u, 0x1f000000u, 0x31000000u, 0xc9000000u, 0x45000000u, 0xbd000000u },
+     { 0x00000000u, 0xd8800000u, 0x25400000u, 0xfdc00000u, 0x59e00000u, 0x81600000u, 0x7ca00000u, 0xa4200000u, 0xe6d00000u, 0x3e500000u, 0xc3900000u, 0x1b100000u, 0xbf300000u, 0x67b00000u, 0x9a700000u, 0x42f00000u },
+     { 0x00000000u, 0x78080000u, 0xb40c0000u, 0xcc040000u, 0x82020000u, 0xfa0a0000u, 0x360e0000u, 0x4e060000u, 0xc3050000u, 0xbb0d0000u, 0x77090000u, 0x0f010000u, 0x41070000u, 0x390f0000u, 0xf50b0000u, 0x8d030000u },
+     { 0x00000000u, 0x208f8000u, 0x51474000u, 0x71c8c000u, 0xfbea2000u, 0xdb65a000u, 0xaaad6000u, 0x8a22e000u, 0x75d93000u, 0x5556b000u, 0x249e7000u, 0x0411f000u, 0x8e331000u, 0xaebc9000u, 0xdf745000u, 0xfffbd000u },
+     { 0x00000000u, 0xa0858800u, 0x914e5400u, 0x31cbdc00u, 0xdbe79e00u, 0x7b621600u, 0x4aa9ca00u, 0xea2c4200u, 0x25db6d00u, 0x855ee500u, 0xb4953900u, 0x1410b100u, 0xfe3cf300u, 0x5eb97b00u, 0x6f72a700u, 0xcff72f00u },
+     { 0x00000000u, 0x58800080u, 0xe54000c0u, 0xbdc00040u, 0x79e00020u, 0x216000a0u, 0x9ca000e0u, 0xc4200060u, 0xb6d00050u, 0xee5000d0u, 0x53900090u, 0x0b100010u, 0xcf300070u, 0x97b000f0u, 0x2a7000b0u, 0x72f00030u },
+     { 0x00000000u, 0x800800f8u, 0xc00c0074u, 0x4004008cu, 0x200200a2u, 0xa00a005au, 0xe00e00d6u, 0x6006002eu, 0x50050093u, 0xd00d006bu, 0x900900e7u, 0x1001001fu, 0x70070031u, 0xf00f00c9u, 0xb00b0045u, 0x300300bdu } } };
+struct Lds { uint i; uint px; uint ev; uint k; uint fb; uint s, v; }; // sample index, pixel hash, event, next dimension, fallback, the 4D group's hash and shuffled index
 uint lkPermute(uint x, uint s) { x += s; x ^= x * 0x6c50b47cu; x ^= x * 0xb82f1e52u; x ^= x * 0xc7afe638u; x ^= x * 0x8d22f6e6u; return x; }
 uint owenScramble(uint x, uint s) { return reverse_bits(lkPermute(reverse_bits(x), s)); }
 float rnd(thread Lds& q)
 {
    if (q.k >= 16u) return rnd(q.fb);
-   const uint dim = q.ev * 16u + q.k++;
-   const uint g = dim >> 2, c = dim & 3u;
-   const uint s = pcg(q.px ^ pcg(g * 0x9e3779b9u + 1u));
-   uint v = owenScramble(q.i, s), x = 0u;
-   for (uint b = 0u; v != 0u; b++, v >>= 1) if ((v & 1u) != 0u) x ^= kSobolDir[c][b];
-   return float(owenScramble(x, pcg(s + c + 1u)) >> 8) * (1.0 / 16777216.0);
+   const uint c = q.k & 3u;
+   if (c == 0u) { q.s = pcg(q.px ^ pcg((q.ev * 4u + (q.k >> 2)) * 0x9e3779b9u + 1u)); q.v = owenScramble(q.i, q.s); }
+   q.k++;
+   const uint v = q.v;
+   uint x;
+   if (c == 0u) x = reverse_bits(v);
+   else
+   {
+      constant uint (&t)[8][16] = kSobolNib[c - 1u];
+      x = t[0][v & 15u] ^ t[1][(v >> 4) & 15u] ^ t[2][(v >> 8) & 15u] ^ t[3][(v >> 12) & 15u]
+        ^ t[4][(v >> 16) & 15u] ^ t[5][(v >> 20) & 15u] ^ t[6][(v >> 24) & 15u] ^ t[7][v >> 28];
+   }
+   return float(owenScramble(x, pcg(q.s + c + 1u)) >> 8) * (1.0 / 16777216.0);
 }
 void ldsEvent(thread Lds& q) { q.ev++; q.k = 0u; }
 constant bool kMrt [[function_constant(0)]];
@@ -480,6 +519,10 @@ constant bool kHairC [[function_constant(4)]];
 constant bool kHair = is_function_constant_defined(kHairC) ? kHairC : true;
 constant bool kLayersC [[function_constant(5)]]; // clearcoat, subsurface, translucency, iridescence
 constant bool kLayers = is_function_constant_defined(kLayersC) ? kLayersC : true;
+constant bool kCutC [[function_constant(6)]]; // settle: some objects have an opacity map, tested inside the ray's one walk
+constant bool kCut = is_function_constant_defined(kCutC) ? kCutC : false;
+constant bool kPlainC [[function_constant(7)]]; // settle: whatever a shadow ray meets (past the holes) blocks it whole
+constant bool kPlain = is_function_constant_defined(kPlainC) ? kPlainC : false;
 struct FOut { float4 c0 [[color(0)]]; float4 c1 [[color(1), function_constant(kMrt)]]; float4 c2 [[color(2), function_constant(kMrt)]];
              float4 c3 [[color(3), function_constant(kMrt)]]; }; // c3: normal, distance to the eye (denoiser guides)
 // Tonemaps and sRGB (Render3DTonemap.h, shared with GL), same order as the node: 1 ACES, 2 Reinhard, 3 AgX, 4 Neutral.
@@ -1258,12 +1301,12 @@ fragment FOut r_fs(VOut in [[stage_in]], constant FrameU& f [[buffer(1)]], const
       if (dot(rd, rd) < 1e-6) rd = reflect(-viewDir, n);
       float3 o2 = in.wp - n * f.shQ.w, d2 = rd;
       intersector<triangle_data, instancing> gt;
-      gt.assume_geometry_type(geometry_type::triangle);
+      gt.assume_geometry_type(geometry_type::triangle); gt.force_opacity(forced_opacity::opaque);
       ray gr(o2, d2, 0.0, 1e4);
       intersection_result<triangle_data, instancing> gh = gt.intersect(gr, rtArgs.tlas);
       if (gh.type == intersection_type::triangle)
       {
-         constant RInst& I = instInfo[gh.instance_id];
+         constant RInst& I = instInfo[recOf(instInfo, gh)];
          const device uint* ib = reinterpret_cast<const device uint*>(I.ib);
          const device float* vb = reinterpret_cast<const device float*>(I.vb);
          const uint3 ix = uint3(ib[gh.primitive_id * 3], ib[gh.primitive_id * 3 + 1], ib[gh.primitive_id * 3 + 2]);
@@ -1556,9 +1599,10 @@ static inline float3 offRay(float3 p, float3 n)
                  abs(p.z) < kOrigin ? p.z + kFloat * n.z : pi.z);
 }
 
-struct PtU { float4x4 invVP; float4 info; float4 em; float4 lens; float4 lr; float4 lu; float4 lf; float4 fog; float4 fogC; float4 fogLo; float4 fogHi; }; // info: x prior samples, y max bounces, z frame, w width; em: x emitter triangles, y chance to sample one
+struct PtU { float4x4 invVP; float4 info; float4 em; float4 lens; float4 lr; float4 lu; float4 lf; float4 fog; float4 fogC; float4 fogLo; float4 fogHi; float4 fogN; float4 rest; }; // rest.x: noise under which an 8x8 block sits a pass out (0: none does); info: x prior samples, y max bounces, z frame, w width; em: x emitter triangles, y chance to sample one
 // lens: thin-lens radius, focus distance, blades (below 3 round), blade turn; lr/lu/lf: camera right (w = bokeh ratio), up, forward
-// fog (row 5.3): x extinction per unit (0 off), y HG g; fogC the scattered share; fogLo/fogHi the medium's box
+// fog (row 5.3): x extinction per unit (0 off), y HG g; fogC the scattered share; fogLo/fogHi the medium's box;
+// absorption per unit r, g, b in fog.w, fogLo.w, fogHi.w; fogN: x patchiness 0..1, y patches per unit
 // One emissive triangle in world space. p0.w: cumulative selection chance (by power); e1.w: selection chance / area.
 struct EmTri { float4 p0; float4 e1; float4 e2; float4 em; };
 // The path tracer's BSDF, ported from Render 3D's GL tracer (evalOpaqueTerms, lobeProbs) so the two agree:
@@ -1601,25 +1645,112 @@ float3 ptEval(float3 n, float3 V, float3 L, float3 base, float metal, float roug
    pdf = p.x * D * nH / max(4.0 * vH, 1e-6) + p.y * nL / 3.14159265;
    return fr * nL;
 }
+// What a settle ray met. Holes in an opacity map are passed inside the ray's one walk of the tree: starting over from
+// the root at each hole of a leaf cost two thirds of a foliage picture.
+struct PtHit { intersection_type type; float distance; uint primitive_id, geometry_id, instance_id; float2 triangle_barycentric_coord; };
+inline bool cutBy(constant RInst& I) { return kCut && I.mat.mapOpacity > 0.5 && I.mat.program == 0.0; } // as CutOut() marks them for the tree
+#if __METAL_VERSION__ >= 240
+bool cutOpen(constant RInst& I, array<texture2d<float>, 16> maps, uint prim, float2 bc, uint salt)
+{
+   const device uint* ib = reinterpret_cast<const device uint*>(I.ib);
+   const uint3 ix = uint3(ib[prim * 3], ib[prim * 3 + 1], ib[prim * 3 + 2]);
+   const float3 w3 = float3(1.0 - bc.x - bc.y, bc.x, bc.y);
+   float2 uv = float2(0.0);
+   if (I.uvb != 0)
+   {
+      const device float* uvp = reinterpret_cast<const device float*>(I.uvb);
+      uv = float2(uvp[ix.x * 2], uvp[ix.x * 2 + 1]) * w3.x + float2(uvp[ix.y * 2], uvp[ix.y * 2 + 1]) * w3.y + float2(uvp[ix.z * 2], uvp[ix.z * 2 + 1]) * w3.z;
+   }
+   const float cutAt = I.mat.alphaCutoff, clear = I.mat.clear;
+   float alpha = 1.0 - clear;
+   if (I.mat.mapSpace < 0.5 && I.mat.breakup <= 0.001 && all(float3(I.mat.mapRotate) == 0.0)) // the usual card: no turning to work out
+      alpha *= mapL(maps[int(I.mat.mapOpacity) - 1], int(I.mat.wrapBump + 0.5) & 3, uv * float3(I.mat.mapScale).xy + float3(I.mat.mapTranslate).xy, 0.0).r;
+   else
+   {
+   const MapX mx = mapX(I.mat);
+   float3 lp = float3(0.0), n = float3(0.0, 0.0, 1.0);
+   if (mx.space != 0) // only these mappings need the place and the facing
+   {
+      const device float* vb = reinterpret_cast<const device float*>(I.vb);
+      const device packed_float3* v0 = reinterpret_cast<const device packed_float3*>(vb + ix.x * 6);
+      const device packed_float3* v1 = reinterpret_cast<const device packed_float3*>(vb + ix.y * 6);
+      const device packed_float3* v2 = reinterpret_cast<const device packed_float3*>(vb + ix.z * 6);
+      lp = float3(v0[0]) * w3.x + float3(v1[0]) * w3.y + float3(v2[0]) * w3.z;
+      n = normalize((I.normalM * float4(float3(v0[1]) * w3.x + float3(v1[1]) * w3.y + float3(v2[1]) * w3.z, 0.0)).xyz);
+   }
+   alpha *= mapSample(maps[int(I.mat.mapOpacity) - 1], mx, mapBase(mx, uv, lp), n, float3(0.0), float3(0.0), 0.0).r;
+   }
+   if (alpha >= 1.0) return false;
+   // Part coverage by chance: the same draw however often the walk meets this triangle.
+   return alpha < (cutAt > 0.0 ? cutAt : float(pcg(salt ^ (prim * 0x9e3779b9u)) >> 8) / 16777216.0);
+}
+template <typename Q> bool cutWalk(thread Q& q, constant RInst* inst, array<texture2d<float>, 16> maps, uint salt)
+{
+   while (q.next())
+   {
+      const uint g = q.get_candidate_geometry_id(), e = q.get_candidate_instance_id();
+      const uint id = g == 0u ? e : as_type<uint>(inst[e].normalM[3][3]) + g;
+      if (!cutOpen(inst[id], maps, q.get_candidate_primitive_id(), q.get_candidate_triangle_barycentric_coord(), salt + id)) q.commit_triangle_intersection();
+   }
+   return q.get_committed_intersection_type() == intersection_type::triangle;
+}
+#endif
+PtHit ptTrace(instance_acceleration_structure tlas, constant RInst* inst, array<texture2d<float>, 16> maps, ray r, uint mask, uint salt)
+{
+   PtHit o; o.type = intersection_type::none; o.distance = 0.0; o.primitive_id = 0u; o.geometry_id = 0u; o.instance_id = 0u; o.triangle_barycentric_coord = float2(0.0);
+#if __METAL_VERSION__ >= 240
+   if (kCut)
+   {
+      intersection_params ip; ip.assume_geometry_type(geometry_type::triangle);
+      intersection_query<triangle_data, instancing> q; q.reset(r, tlas, mask, ip);
+      if (cutWalk(q, inst, maps, salt))
+      {
+         o.type = intersection_type::triangle; o.distance = q.get_committed_distance(); o.primitive_id = q.get_committed_primitive_id();
+         o.geometry_id = q.get_committed_geometry_id(); o.instance_id = q.get_committed_instance_id(); o.triangle_barycentric_coord = q.get_committed_triangle_barycentric_coord();
+      }
+      return o;
+   }
+#endif
+   intersector<triangle_data, instancing> it;
+   it.assume_geometry_type(geometry_type::triangle); it.force_opacity(forced_opacity::opaque);
+   const intersection_result<triangle_data, instancing> h = it.intersect(r, tlas, mask);
+   if (h.type == intersection_type::triangle)
+   {
+      o.type = h.type; o.distance = h.distance; o.primitive_id = h.primitive_id; o.geometry_id = h.geometry_id; o.instance_id = h.instance_id;
+      o.triangle_barycentric_coord = h.triangle_barycentric_coord;
+   }
+   return o;
+}
 // Settle's shadow ray: it passes cut-outs and see-through surfaces as the camera ray does (opacity and the opacity
 // map against the cutoff, or by chance below 1), so a leaf's holes let light through as in Cycles.
 bool occludedAlpha(instance_acceleration_structure tlas, constant RInst* inst, array<texture2d<float>, 16> maps,
                    float3 o, float3 d, float tmax, float eps, thread uint& seed, int li = -1)
 {
-   intersector<triangle_data, instancing> it;
-   it.assume_geometry_type(geometry_type::triangle);
+   if (kPlain) // the first thing met settles it
+   {
+#if __METAL_VERSION__ >= 240
+      if (kCut)
+      {
+         intersection_params ip; ip.assume_geometry_type(geometry_type::triangle); ip.accept_any_intersection(true);
+         intersection_query<triangle_data, instancing> q; q.reset(ray(o, d, 0.0, tmax), tlas, 1, ip);
+         return cutWalk(q, inst, maps, pcg(seed));
+      }
+#endif
+      return occluded(tlas, o, d, tmax);
+   }
    for (int k = 0; k < 16; k++)
    {
       ray r(o, d, 0.0, tmax);
-      intersection_result<triangle_data, instancing> h = it.intersect(r, tlas, 1); // bit 0: shadow casters
+      const PtHit h = ptTrace(tlas, inst, maps, r, 1, pcg(seed) + uint(k));
       if (h.type != intersection_type::triangle) return false;
-      constant RInst& I = inst[h.instance_id];
-      if (noShadowBy(inst, h.instance_id, li)) // row 4.2: shadow linking, this object lets the light through
+      constant RInst& I = inst[recOf(inst, h)];
+      if (noShadowBy(inst, recOf(inst, h), li)) // row 4.2: shadow linking, this object lets the light through
       {
          o += d * (h.distance + eps); tmax -= h.distance + eps;
          if (tmax <= 0.0) return false;
          continue;
       }
+      if (cutBy(I)) return true; // its holes were passed on the way
       float alpha = 1.0 - I.mat.clear;
       if (I.mat.mapOpacity > 0.5)
       {
@@ -1651,81 +1782,170 @@ bool occludedAlpha(instance_acceleration_structure tlas, constant RInst* inst, a
    }
    return true;
 }
-// Settle's next-event pick: an emissive triangle (chance pEm, picked by power) or one light, picked uniformly and
-// weighted by the count and the chance of taking this branch. pL > 0: an emitter, its solid-angle pdf.
-void ptPickLight(constant FrameU& f, constant LightU* LL, const device EmTri* ems, int nEm, float pEm, int count, float3 p, thread Lds& seed,
-                 thread float3& ld, thread float3& Le, thread float& tmax, thread float& pL, thread float2& lterms, float unlit, thread int& lix)
+// Light the walls already know (row 10x): after the first diffuse or haze bounce a path only has to learn how bright
+// the place it lands on is, and thousands of paths ask that of the same few places. A hash grid of cells (a size that
+// grows with the distance from the eye, one of six facings, one instance) keeps the mean light leaving each; a path
+// that lands on a cell with enough samples takes it and ends, one in 16 goes on so the mean keeps improving.
+// Slot: key, count, r, g, b (fixed point).
+constant uint kLcSlots = 1u << 20;
+constant float kLcScale = 1024.0;
+constant float kLcCell = 0.015;
+uint lcMix(uint h) { h ^= h >> 16; h *= 0x7feb352du; h ^= h >> 15; h *= 0x846ca68bu; return h ^ (h >> 16); }
+int lcFind(device atomic_uint* lc, float3 p, float3 n, float cell, int lv, uint iid, bool add); // below
+float lcSize(float3 p, float3 eye, thread int& lv) { lv = int(ceil(log2(max(distance(p, eye) * kLcCell, 1e-5)))); return exp2(float(lv)); }
+// The mean light leaving a cell, or false when it is not known well yet (or this path is one that keeps learning).
+// The place is jittered (j, in the surface), so the edges of the cells blur into each other.
+bool lcRead(device atomic_uint* lc, float3 p, float3 n, float3 j, float cell, int lv, uint iid, thread uint& seed, thread float3& v)
+{
+   const int s = lcFind(lc, p + (j - n * dot(j, n)) * cell, n, cell, lv, iid, false);
+   if (s < 0) return false;
+   const uint c = atomic_load_explicit(&lc[s + 1], memory_order_relaxed);
+   if (c < 4u || rnd(seed) < 0.0625) return false;
+   v = float3(float(atomic_load_explicit(&lc[s + 2], memory_order_relaxed)), float(atomic_load_explicit(&lc[s + 3], memory_order_relaxed)),
+              float(atomic_load_explicit(&lc[s + 4], memory_order_relaxed))) / (kLcScale * float(c));
+   return true;
+}
+int lcOpen(device atomic_uint* lc, float3 p, float3 n, float cell, int lv, uint iid)
+{
+   const int s = lcFind(lc, p, n, cell, lv, iid, true);
+   return s >= 0 && atomic_load_explicit(&lc[s + 1], memory_order_relaxed) > 60000u ? -1 : s; // the sums stay in 32 bits
+}
+int lcFind(device atomic_uint* lc, float3 p, float3 n, float cell, int lv, uint iid, bool add)
+{
+   const int3 q = int3(floor(p / cell));
+   const float3 a = abs(n);
+   const uint face = a.x > a.y && a.x > a.z ? (n.x > 0.0 ? 0u : 1u) : a.y > a.z ? (n.y > 0.0 ? 2u : 3u) : (n.z > 0.0 ? 4u : 5u);
+   const uint h = lcMix(uint(q.x) + lcMix(uint(q.y) + lcMix(uint(q.z) + lcMix(face + 8u * uint(lv + 64) + 4096u * iid))));
+   const uint key = max(lcMix(h ^ 0x9e3779b9u), 1u);
+   for (uint k = 0; k < 8u; k++)
+   {
+      const uint s = ((h + k) & (kLcSlots - 1u)) * 5u;
+      uint have = atomic_load_explicit(&lc[s], memory_order_relaxed);
+      if (have == key) return int(s);
+      if (have != 0u) continue;
+      if (!add) return -1;
+      if (atomic_compare_exchange_weak_explicit(&lc[s], &have, key, memory_order_relaxed, memory_order_relaxed) || have == key) return int(s);
+   }
+   return -1;
+}
+// A light sample waiting for its shadow ray. Offers are drawn by weight (a one-slot reservoir), so the kept one over its
+// chance is the sum of them all, on average.
+struct ShOffer { float3 o, d, C; float tmax, keep, w; int li; }; // keep: what a blocked ray still lets by (1: no shadow)
+void shOffer(thread ShOffer& s, float3 o, float3 d, float tmax, float3 C, float keep, int li, thread uint& seed)
+{
+   const float w = max(C.x, max(C.y, C.z));
+   if (!(w > 0.0)) return;
+   const bool first = s.w <= 0.0;
+   s.w += w;
+   if (first || rnd(seed) * s.w < w) { s.o = o; s.d = d; s.C = C; s.tmax = tmax; s.keep = keep; s.li = li; }
+}
+// One lamp's light on p, before any shadow: a point on it (uv, for lamps with a size), the way to it and how far.
+float3 ptLamp(constant LightU* LL, int count, int li, float3 p, float2 uv, float unlit, thread float3& ld, thread float& tmax)
+{
+   constant LightU& Lt = LL[li]; // row 5.6: all N lights
+   const int type = int(Lt.vec.w);
+   float atten = (type == 3 || unlitBy(unlit, li)) ? 0.0 : 1.0; // ambient arrives through the bounces; row 4.2: linking
+   tmax = 1e4;
+   if (type == 1 || type == 4 || type == 5)
+   {
+      float3 lp = Lt.vec.xyz;
+      if (type == 5)
+      {
+         // Area: a uniform point on the rectangle (Render 3D's basis), cosine at the light below.
+         float3 rgt = cross(float3(0.0, 1.0, 0.0), Lt.aim.xyz);
+         rgt = dot(rgt, rgt) < 1e-4 ? float3(1.0, 0.0, 0.0) : normalize(rgt);
+         const float3 upv = cross(Lt.aim.xyz, rgt);
+         const float u1 = uv.x, u2 = uv.y;
+         const float3 ao = areaOffset(Lt.spot.x, u1, u2);
+         lp += rgt * (ao.x * Lt.spot.z) + upv * (ao.y * Lt.spot.w);
+      }
+      const float3 tl = lp - p; const float dist = length(tl);
+      ld = tl / max(dist, 1e-4); tmax = max(dist - 0.01, 0.0);
+      atten *= lightFalloff(dist, Lt.terms.z);
+      if (Lt.terms.w > 0.0 && dist > Lt.terms.w) atten = 0.0;
+      if (type == 4)
+      {
+         const float cosCur = spotCos(-ld, Lt.aim.xyz, Lt.spot.x), cosOuter = cos(abs(Lt.spot.x) * 0.017453292);
+         const float smoothW = (1.0 - cosOuter) * Lt.spot.y;
+         float sa = cosCur > cosOuter ? cosCur : 0.0;
+         if (smoothW > 0.0) sa *= smoothstep(0.0, smoothW, cosCur - cosOuter);
+         atten *= sa;
+      }
+      if (type == 5) { const float cl = dot(-ld, Lt.aim.xyz); atten *= max(cl, 0.0) * areaSpreadK(Lt.spot.y, cl); }
+      else atten *= iesK(LL, count, Lt.spot.w, Lt.aim.xyz, -ld);
+   }
+   else
+   {
+      ld = normalize(Lt.vec.xyz);
+      if ((type == 0 || type == 2) && Lt.spot.x > 0.0)
+      {
+         // A sun disc: a uniform direction in its cone (radiance spread so the irradiance stays the light's own).
+         const float cm = cos(Lt.spot.x * 0.5 * 0.017453292);
+         const float ct = 1.0 - uv.x * (1.0 - cm), st = sqrt(max(1.0 - ct * ct, 0.0)), ph = 6.28318530718 * uv.y;
+         const float3 ax = abs(ld.y) < 0.99 ? normalize(cross(ld, float3(0.0, 1.0, 0.0))) : float3(1.0, 0.0, 0.0);
+         ld = normalize(ld * ct + (ax * cos(ph) + cross(ld, ax) * sin(ph)) * st);
+      }
+   }
+   return Lt.color.xyz * atten;
+}
+// Settle's next-event pick. A few candidates, spread evenly over the emissive triangles (by power) and over the lamps, are
+// weighed by the light each would bring here unshadowed, and one is kept in proportion (resampled importance sampling,
+// Talbot 2005): the lamp overhead wins over the hundred far ones, and one shadow ray still serves. nP: the surface's
+// facing, or 0 where light counts from every side (haze, hair, leaves). pL > 0: an emitter, its solid-angle pdf before
+// the choice. V and gw (GGX alpha, diffuse share, specular share, n.V): the shine a lamp would leave counts in its weight,
+// so a polished surface asks the lamp it mirrors. Emitters leave that to the bounce (MIS). Le carries the choice's weight, so the caller's power heuristic (Le pL / (pL^2 + pB^2)) stays as it was.
+constant int kPickEm = 4, kPickLamp = 16;
+void ptPickLight(constant FrameU& f, constant LightU* LL, const device EmTri* ems, int nEm, float pEm, int count, float3 p, float3 nP, thread Lds& seed,
+                 thread float3& ld, thread float3& Le, thread float& tmax, thread float& pL, thread float2& lterms, float unlit, thread int& lix, float3 V = float3(0.0), float4 gw = float4(1.0, 1.0, 0.0, 1.0))
 {
    lix = -1;
-   if (nEm > 0 && rnd(seed) < pEm)
+   if (nEm <= 0 && count <= 0) return;
+   const float r = rnd(seed); float x = rnd(seed); const float u1 = rnd(seed), u2 = rnd(seed), su = sqrt(u1);
+   const bool side = any(nP != 0.0);
+   float wS = 0.0, ph = 0.0;
+   const int mE = min(nEm, kPickEm);
+   for (int k = 0; k < mE; k++)
    {
-      const float r = rnd(seed);
+      const float rk = (r + float(k)) / float(mE);
       int lo = 0, hi = nEm - 1;
-      while (lo < hi) { const int mid = (lo + hi) / 2; if (ems[mid].p0.w < r) lo = mid + 1; else hi = mid; }
+      while (lo < hi) { const int mid = (lo + hi) / 2; if (ems[mid].p0.w < rk) lo = mid + 1; else hi = mid; }
       const EmTri t = ems[lo];
-      const float su = sqrt(rnd(seed)), u2 = rnd(seed);
       const float3 tl = t.p0.xyz + t.e1.xyz * (su * (1.0 - u2)) + t.e2.xyz * (su * u2) - p;
-      const float dist = length(tl); ld = tl / max(dist, 1e-6);
+      const float dist = length(tl); const float3 cd = tl / max(dist, 1e-6);
       const float3 gn = cross(t.e1.xyz, t.e2.xyz);
-      const float cosL = abs(dot(gn, ld)) / max(length(gn), 1e-12);
-      if (cosL > 1e-4 && t.e1.w > 0.0)
-      {
-         pL = pEm * t.e1.w * dist * dist / cosL; // solid-angle pdf of this sample
-         Le = t.em.xyz; tmax = max(dist * (1.0 - 1e-3) - f.shQ.w, 0.0);
-      }
+      const float cosL = abs(dot(gn, cd)) / max(length(gn), 1e-12);
+      const float want = maxc(t.em.xyz) * (side ? max(dot(nP, cd), 0.0) * (gw.y + gw.z) / 3.14159265 : 1.0);
+      if (!(cosL > 1e-4 && t.e1.w > 0.0 && want > 0.0)) continue;
+      const float pA = t.e1.w * dist * dist / cosL, w = want / (pA * float(mE));
+      wS += w; const float q = w / wS;
+      if (x < q) { x /= q; ld = cd; Le = t.em.xyz; tmax = max(dist * (1.0 - 1e-3) - f.shQ.w, 0.0); pL = pEm * pA; ph = want; }
+      else x = (x - q) / max(1.0 - q, 1e-6);
    }
-   else if (count > 0)
+   const int mL = min(count, kPickLamp);
+   for (int k = 0; k < mL; k++)
    {
-      const int li = min(int(rnd(seed) * float(count)), count - 1);
-      constant LightU& Lt = LL[li]; // row 5.6: all N lights
-      const int type = int(Lt.vec.w);
-      float atten = (type == 3 || unlitBy(unlit, li)) ? 0.0 : 1.0; // ambient arrives through the bounces; row 4.2: linking
-      tmax = 1e4;
-      if (type == 1 || type == 4 || type == 5)
+      const int li = mL == count ? k : min(int((r + float(k)) / float(mL) * float(count)), count - 1);
+      float3 cd = float3(0.0, 1.0, 0.0); float ct = 0.0;
+      const float3 c = ptLamp(LL, count, li, p, float2(u1, u2), unlit, cd, ct);
+      float want = maxc(c);
+      if (side)
       {
-         float3 lp = Lt.vec.xyz;
-         if (type == 5)
-         {
-            // Area: a uniform point on the rectangle (Render 3D's basis), cosine at the light below.
-            float3 rgt = cross(float3(0.0, 1.0, 0.0), Lt.aim.xyz);
-            rgt = dot(rgt, rgt) < 1e-4 ? float3(1.0, 0.0, 0.0) : normalize(rgt);
-            const float3 upv = cross(Lt.aim.xyz, rgt);
-            const float u1 = rnd(seed), u2 = rnd(seed);
-            const float3 ao = areaOffset(Lt.spot.x, u1, u2);
-            lp += rgt * (ao.x * Lt.spot.z) + upv * (ao.y * Lt.spot.w);
-         }
-         const float3 tl = lp - p; const float dist = length(tl);
-         ld = tl / max(dist, 1e-4); tmax = max(dist - 0.01, 0.0);
-         atten *= lightFalloff(dist, Lt.terms.z);
-         if (Lt.terms.w > 0.0 && dist > Lt.terms.w) atten = 0.0;
-         if (type == 4)
-         {
-            const float cosCur = spotCos(-ld, Lt.aim.xyz, Lt.spot.x), cosOuter = cos(abs(Lt.spot.x) * 0.017453292);
-            const float smoothW = (1.0 - cosOuter) * Lt.spot.y;
-            float sa = cosCur > cosOuter ? cosCur : 0.0;
-            if (smoothW > 0.0) sa *= smoothstep(0.0, smoothW, cosCur - cosOuter);
-            atten *= sa;
-         }
-         if (type == 5) { const float cl = dot(-ld, Lt.aim.xyz); atten *= max(cl, 0.0) * areaSpreadK(Lt.spot.y, cl); }
-         else atten *= iesK(LL, count, Lt.spot.w, Lt.aim.xyz, -ld);
+         const float nL = max(dot(nP, cd), 0.0);
+         want *= nL * (gw.y / 3.14159265 + (gw.z > 0.0 && nL > 0.0 ? gw.z * (0.02 + ptD(max(dot(nP, normalize(V + cd)), 0.0), gw.x) * ptVis(gw.w, nL, gw.x)) : 0.0));
       }
-      else
+      if (!(want > 0.0)) continue;
+      const float w = want * float(count) / float(mL);
+      wS += w; const float q = w / wS;
+      if (x < q)
       {
-         ld = normalize(Lt.vec.xyz);
-         if ((type == 0 || type == 2) && Lt.spot.x > 0.0)
-         {
-            // A sun disc: a uniform direction in its cone (radiance spread so the irradiance stays the light's own).
-            const float cm = cos(Lt.spot.x * 0.5 * 0.017453292);
-            const float ct = 1.0 - rnd(seed) * (1.0 - cm), st = sqrt(max(1.0 - ct * ct, 0.0)), ph = 6.28318530718 * rnd(seed);
-            const float3 ax = abs(ld.y) < 0.99 ? normalize(cross(ld, float3(0.0, 1.0, 0.0))) : float3(1.0, 0.0, 0.0);
-            ld = normalize(ld * ct + (ax * cos(ph) + cross(ld, ax) * sin(ph)) * st);
-         }
+         x /= q; ld = cd; Le = c; tmax = ct; ph = want;
+         lterms = LL[li].terms.xy;
+         pL = LL[li].color.w > 0.5 ? -2.0 : -1.0; // -2: a light set to cast no shadow
+         lix = LL[li].color.w < -0.5 ? li : -1; // row 4.2: some objects let it through
       }
-      Le = Lt.color.xyz * atten * (float(count) / max(1.0 - pEm, 1e-3));
-      lterms = Lt.terms.xy;
-      if (Lt.color.w > 0.5) pL = -2.0; // a light set to cast no shadow
-      if (Lt.color.w < -0.5) lix = li; // row 4.2: some objects let it through
+      else x = (x - q) / max(1.0 - q, 1e-6);
    }
+   if (wS > 0.0) Le *= wS / ph * (pL > 0.0 ? pL : 1.0);
 }
 // Translucency's lobes: the specular on the lit side, the diffuse share passed through to the far side (cosine there).
 float3 ptEvalT(float3 n, float3 V, float3 L, float3 base, float metal, float rough, float3 f0, float2 w, float3 ms, thread float& pdf)
@@ -1780,11 +2000,48 @@ float2 fogSpan(constant PtU& u, float3 o, float3 d, float tmax)
 {
    return boxSpan(u.fogLo.xyz, u.fogHi.xyz, o, d, tmax);
 }
-float fogTr(constant PtU& u, float3 o, float3 d, float tmax)
+// Absorption per channel (water takes red first): it never scatters, so it is a plain weight on every stretch.
+float3 fogAbs(constant PtU& u) { return float3(u.fog.w, u.fogLo.w, u.fogHi.w); }
+// Drifting murk: two octaves of value noise, stretched so clear pockets and thick ones both show, scale the haze's
+// density (never above its peak, which the free flight tracks against). Absorption stays even: it is the water itself.
+float fogNoise(float3 p)
 {
-   if (u.fog.x <= 0.0) return 1.0;
+   const float3 i = floor(p), f = p - i, w = f * f * (3.0 - 2.0 * f);
+   const int3 c = int3(i);
+   float v[8];
+   for (int z = 0; z < 2; z++) // the inner hashes are shared by the corners: 14 instead of 24
+   {
+      const uint hz = pcg(uint(c.z + z));
+      for (int y = 0; y < 2; y++)
+      {
+         const uint hy = pcg(uint(c.y + y) + hz);
+         v[z * 4 + y * 2] = float(pcg(uint(c.x) + hy) >> 8) / 16777216.0;
+         v[z * 4 + y * 2 + 1] = float(pcg(uint(c.x + 1) + hy) >> 8) / 16777216.0;
+      }
+   }
+   return mix(mix(mix(v[0], v[1], w.x), mix(v[2], v[3], w.x), w.y), mix(mix(v[4], v[5], w.x), mix(v[6], v[7], w.x), w.y), w.z);
+}
+float fogMurk(constant PtU& u, float3 p)
+{
+   const float s = fogShape(u.fogLo.xyz, u.fogHi.xyz, u.fog.z, p);
+   if (u.fogN.x <= 0.0 || s <= 0.0) return s;
+   const float n = 0.65 * fogNoise(p * u.fogN.y) + 0.35 * fogNoise(p * u.fogN.y * 2.17 + 19.3);
+   return s * mix(1.0, smoothstep(0.25, 0.75, n), u.fogN.x);
+}
+float fogMurkDepth(constant PtU& u, float3 o, float3 d, float2 s)
+{
+   if (u.fogN.x <= 0.0) return fogDepth(u.fogLo.xyz, u.fogHi.xyz, u.fog.z, 1.0, o, d, s);
+   const float len = max(s.y - s.x, 0.0), st = len / 12.0; float acc = 0.0;
+   if (len > 0.0) for (int k = 0; k < 12; k++) acc += fogMurk(u, o + d * (s.x + (float(k) + 0.5) * st));
+   return acc * st;
+}
+float3 fogTr(constant PtU& u, float3 o, float3 d, float tmax)
+{
+   const float3 sig = u.fog.x + fogAbs(u);
+   if (!any(sig > 0.0)) return float3(1.0);
    const float2 s = fogSpan(u, o, d, tmax);
-   return exp(-fogDepth(u.fogLo.xyz, u.fogHi.xyz, u.fog.z, u.fog.x, o, d, s));
+   if (u.fogN.x <= 0.0) return exp(-sig * fogDepth(u.fogLo.xyz, u.fogHi.xyz, u.fog.z, 1.0, o, d, s));
+   return exp(-u.fog.x * fogMurkDepth(u, o, d, s) - fogAbs(u) * fogDepth(u.fogLo.xyz, u.fogHi.xyz, u.fog.z, 1.0, o, d, s));
 }
 float3 hgSample(float3 w, float g, float u1, float u2)
 {
@@ -1845,7 +2102,7 @@ void causAdd(device atomic_uint* g, uint key, float3 e)
 struct CausU { float4 c; float4 info; };
 fragment float4 caus_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], constant CausU& u [[buffer(0)]],
                         constant RTArgs& rtArgs [[buffer(3)]], constant RInst* inst [[buffer(4)]], constant LightU* LL [[buffer(6)]],
-                        device atomic_uint* grid [[buffer(7)]])
+                        device atomic_uint* grid [[buffer(7)]], constant PtU& pu [[buffer(2)]])
 {
    const uint2 px = uint2(in.pos.xy);
    const uint id = px.x + 256u * px.y;
@@ -1862,20 +2119,21 @@ fragment float4 caus_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]]
    const float3 xd = u.c.xyz + (ax * cos(ph) + ay * sin(ph)) * rr;
    float3 ld = float3(0.0, 1.0, 0.0), Le = float3(0.0); float tmax = 0.0, pL = -1.0; float2 lterms = float2(1.0); int lix = -1;
    ldsEvent(qs);
-   ptPickLight(f, LL + li, nullptr, 0, 0.0, 1, xd, qs, ld, Le, tmax, pL, lterms, 0.0, lix);
+   ptPickLight(f, LL + li, nullptr, 0, 0.0, 1, xd, float3(0.0), qs, ld, Le, tmax, pL, lterms, 0.0, lix);
    if (!any(Le > 0.0)) return float4(0.0);
    // Flux through this photon's share of the disc: irradiance across the light direction x the disc's slant x area.
    float3 T = Le * lterms.x * max(dot(ld, axis), 0.0) * (3.14159265 * u.c.w * u.c.w) * float(count) / u.info.y;
    float3 o = xd + ld * min(tmax, 100.0), d = -ld;
    bool spec = false;
    intersector<triangle_data, instancing> it;
-   it.assume_geometry_type(geometry_type::triangle);
+   it.assume_geometry_type(geometry_type::triangle); it.force_opacity(forced_opacity::opaque);
    for (int b = 0; b < 8; b++)
    {
       ldsEvent(qs);
       intersection_result<triangle_data, instancing> h = it.intersect(ray(o, d, 0.0, 1e4), rtArgs.tlas, 1);
       if (h.type != intersection_type::triangle) break;
-      constant RInst& I = inst[h.instance_id];
+      T *= fogTr(pu, o, d, h.distance); // the medium dims the photon as it dims the light it stands in for
+      constant RInst& I = inst[recOf(inst, h)];
       const device uint* ib = reinterpret_cast<const device uint*>(I.ib);
       const device float* vb = reinterpret_cast<const device float*>(I.vb);
       const uint3 ix = uint3(ib[h.primitive_id * 3], ib[h.primitive_id * 3 + 1], ib[h.primitive_id * 3 + 2]);
@@ -1888,7 +2146,7 @@ fragment float4 caus_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]]
       const bool backHit = dot(n, d) > 0.0;
       if (backHit) n = -n;
       const float3 p = o + d * h.distance;
-      if (noShadowBy(inst, h.instance_id, shLink(Lt, li))) { o = offRay(p, -n); continue; } // row 4.2: passes this light
+      if (noShadowBy(inst, recOf(inst, h), shLink(Lt, li))) { o = offRay(p, -n); continue; } // row 4.2: passes this light
       const float glW = clamp(I.mat.transmission, 0.0, 1.0) * (1.0 - clamp(I.mat.metallic, 0.0, 1.0));
       if (glW > 0.0 && rnd(qs) < glW)
       {
@@ -1913,17 +2171,52 @@ fragment float4 caus_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]]
    }
    return float4(0.0);
 }
-fragment PtOut pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], constant PtU& u [[buffer(0)]],
+// Writes its three pictures as textures, not attachments: a settle pass is cut into many small scissored jobs, and a
+// pass with attachments would load and store the whole picture for each one.
+fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], constant PtU& u [[buffer(0)]],
                       constant RTArgs& rtArgs [[buffer(3)]], constant RInst* inst [[buffer(4)]], const device EmTri* ems [[buffer(5)]],
-                      constant LightU* LL [[buffer(6)]], const device uint* caus [[buffer(7)]],
+                      constant LightU* LL [[buffer(6)]], const device uint* caus [[buffer(7)]], device atomic_uint* lc [[buffer(12)]],
                       texture2d<float> prev [[texture(0)]], texture2d<float> prevAux [[texture(1)]], texture2d<float> prevGd [[texture(2)]],
                       texture2d<float> ecdf [[texture(3)]],
+                      texture2d<float, access::write> oAcc [[texture(4)]], texture2d<float, access::write> oAux [[texture(5)]], texture2d<float, access::write> oGd [[texture(6)]],
                       texture2d<float> eLut [[texture(8)]], texture2d<float> et [[texture(9)]],
                       array<texture2d<float>, 16> maps [[texture(10)]])
 {
    const uint2 px = uint2(in.pos.xy);
-   uint seed = pcg(px.x + 8192u * px.y) ^ pcg(uint(u.info.z) * 2654435761u + 17u);
-   Lds qs = { uint(u.info.x), pcg(px.x + 8192u * px.y), 0u, 0u, pcg(seed ^ 0x5bd1e995u) }; // u.info.x: samples so far
+   // An 8x8 block whose own noise is already well under the picture's sits this pass out, so the rays go where the grain is.
+   // Its sums grow as if it had taken one more sample like the mean of the others, and its noise is kept as measured:
+   // it rejoins as soon as the rest of the picture has caught up.
+   if (u.rest.x > 0.0)
+   {
+      const uint2 b0 = px & ~7u, lim = uint2(prev.get_width(), prev.get_height()) - 1u;
+      float e2 = 0.0; bool known = true;
+      for (uint k = 0; k < 16u; k++)
+      {
+         const uint2 q = min(b0 + uint2((k & 3u) * 2u + (k >> 2 & 1u), (k >> 2) * 2u + (k & 1u)), lim);
+         const float4 a = prev.read(q);
+         if (a.w <= 0.0) continue;
+         if (a.w < 4.0) { known = false; break; }
+         const float m = dot(a.rgb, float3(0.2126, 0.7152, 0.0722)) / a.w;
+         const float re = max(prevAux.read(q).w / a.w - m * m, 0.0) / (a.w - 1.0) / max(m * m, 0.0025);
+         e2 += re;
+      }
+      if (known && e2 < 16.0 * u.rest.x * u.rest.x)
+      {
+         const float g = (u.info.x + 1.0) / u.info.x;
+         float4 a = prev.read(px), x = prevAux.read(px);
+         if (a.w > 1.5)
+         {
+            const float m = dot(a.rgb, float3(0.2126, 0.7152, 0.0722)) / a.w, v = max(x.w / a.w - m * m, 0.0) / (a.w - 1.0);
+            x.rgb *= g; x.w = a.w * g * (v * (a.w * g - 1.0) + m * m);
+         }
+         else x *= g;
+         oAcc.write(a * g, px); oAux.write(x, px); oGd.write(prevGd.read(px) * g, px);
+         return;
+      }
+   }
+   const uint pxId = px.x + 8192u * px.y;
+   uint seed = pcg(pxId) ^ pcg(uint(u.info.z) * 2654435761u + 17u);
+   Lds qs = { uint(u.info.x), pcg(pxId), 0u, 0u, pcg(seed ^ 0x5bd1e995u) }; // u.info.x: samples so far
    const float H = float(prev.get_height());
    float2 ndc = float2(2.0 * (float(px.x) + rnd(qs)) / u.info.w - 1.0, 2.0 * (float(px.y) + rnd(qs)) / H - 1.0);
    const float2 ndc0 = ndc;
@@ -1968,48 +2261,70 @@ fragment PtOut pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], c
    float3 L = float3(0.0), T = float3(1.0), L0 = float3(0.0);
    float cov = 0.0;
    float3 alb0 = float3(0.0), n0 = float3(0.0); float dist0 = 0.0; // first hit, for the denoiser's guides
+   float3 gT = float3(1.0); bool gOpen = true; // through a mirror or clear glass the guides show what is seen in it, tinted
    const int maxB = int(u.info.y);
    const int nEm = int(u.em.x); const float pEm = u.em.y;
    float lastPdfB = 0.0; // pdf of the bounce that led here (MIS against emitter sampling)
    float envMis = 0.0; // 1: the hit that sent this bounce also sampled the HDRI as a light, so a miss is weighted against it
    float3 skyK = float3(1.0); // sky scale for the bounce that led here: Render 3D's ambient on the diffuse lobe, 1 on the glossy one (as the raster)
    intersector<triangle_data, instancing> it;
-   it.assume_geometry_type(geometry_type::triangle);
+   it.assume_geometry_type(geometry_type::triangle); it.force_opacity(forced_opacity::opaque);
+   uint rk = 2u; // which objects this ray sees: RayMask's bit for the kind of bounce that sent it
    int skips = 0; // see-through hits passed this sample
+   const bool lcUse = u.fogN.w >= 1.0 || rnd(seed) < u.fogN.w; // false: off shiny surfaces this path only teaches the cache
+   bool gath = false; int lcRec = -1; float3 lcT = float3(1.0), lcL = float3(0.0); // light cache: past a wide bounce; the cell this path fills
+   // One shadow ray a bounce: the haze, the lamps and the sky each offer their light sample, one is kept in proportion
+   // to the light it would bring, and it is traced once at the foot of the loop, where every pixel of a SIMD group
+   // meets (three traces in three branches made the group wait at each). `alive` tells a finished path (break) from
+   // one that goes on (continue).
    for (int b = 0; b < maxB; b++)
    {
+      bool alive = false;
+      ShOffer sh; sh.w = 0.0;
+      do {
       ldsEvent(qs); // every pass through the loop (a bounce, a see-through skip, a fog scatter) reads fresh dimensions
       ray r(o, d, 0.0, 1e4);
-      intersection_result<triangle_data, instancing> h = it.intersect(r, rtArgs.tlas);
-      if (u.fog.x > 0.0)
+      const PtHit h = ptTrace(rtArgs.tlas, inst, maps, r, rk, pcg(seed) + uint(b));
+      if (u.fog.x > 0.0 || any(fogAbs(u) > 0.0))
       {
          // Row 5.3: free flight through the medium (one extinction for all channels, so the weight is the albedo).
          // A scatter takes one light sample with the phase function, then the path goes on along a phase sample.
          const float2 sp = fogSpan(u, o, d, h.type == intersection_type::triangle ? h.distance : 1e4);
-         float s = sp.x - log(max(1.0 - rnd(qs), 1e-12)) / u.fog.x;
+         float s = u.fog.x > 0.0 ? sp.x - log(max(1.0 - rnd(qs), 1e-12)) / u.fog.x : 1e9;
          // Row 4.1: a shaped medium is delta tracked (Woodcock) against the peak: a tentative collision is real with
          // the chance density / peak, else the flight goes on. An even box keeps the plain free flight.
-         if (u.fog.z > 0.0)
+         if (u.fog.z > 0.0 || u.fogN.x > 0.0)
             for (int g = 0; g < 64 && sp.y > sp.x && s < sp.y; g++)
             {
-               if (rnd(qs) < fogShape(u.fogLo.xyz, u.fogHi.xyz, u.fog.z, o + d * s)) break;
+               if (rnd(qs) < fogMurk(u, o + d * s)) break;
                s -= log(max(1.0 - rnd(qs), 1e-12)) / u.fog.x;
             }
+         if (any(fogAbs(u) > 0.0) && sp.y > sp.x)
+            T *= exp(-fogAbs(u) * fogDepth(u.fogLo.xyz, u.fogHi.xyz, u.fog.z, 1.0, o, d, float2(sp.x, min(s, sp.y))));
+         // Haze over empty background covers a pixel by the light it stops, known outright: counting the samples that met
+         // it left a speckled alpha, which no cleaner sees.
+         const bool seen = h.type == intersection_type::triangle || (int(f.envm.x) & 2) != 0; // a surface or the HDRI is behind: full cover
+         if (b == 0 && !seen && sp.y > sp.x && u.fog.x > 0.0)
+         {
+            cov = 1.0 - exp(-u.fog.x * fogMurkDepth(u, o, d, sp));
+            alb0 = u.fogC.xyz; n0 = -d; dist0 = 0.5 * (sp.x + sp.y); // the cleaner's guides, the same for every sample
+         }
          if (sp.y > sp.x && s < sp.y)
          {
             const float3 pm = o + d * s;
-            if (b == 0) { cov = 1.0; alb0 = u.fogC.xyz; n0 = -d; dist0 = s; }
+            if (b == 0 && seen) { cov = 1.0; alb0 = u.fogC.xyz; n0 = -d; dist0 = s; }
             T *= u.fogC.xyz;
+            // No light cache here: it saved a few percent of the time and left an error that more samples kept.
             float3 ld = float3(0.0, 1.0, 0.0), Le = float3(0.0); float tmax = 0.0, pL = -1.0; float2 lterms = float2(1.0); int lix = -1;
-            ptPickLight(f, LL, ems, nEm, pEm, int(f.fld.y + 0.5), pm, qs, ld, Le, tmax, pL, lterms, 0.0, lix);
+            ptPickLight(f, LL, ems, nEm, pEm, int(f.fld.y + 0.5), pm, float3(0.0), qs, ld, Le, tmax, pL, lterms, 0.0, lix);
             if (any(Le > 0.0))
             {
-               if (pL > -1.5 && occludedAlpha(rtArgs.tlas, inst, maps, pm, ld, tmax, f.shQ.w, seed, lix)) Le *= pL > 0.0 ? 0.0 : 1.0 - f.shP.w;
                const float ph = hgPhase(dot(ld, d), u.fog.y);
-               L += T * ph * Le * lterms.x * fogTr(u, pm, ld, tmax) * (pL > 0.0 ? pL / max(pL * pL + ph * ph, 1e-20) : 1.0);
+               const float3 Lf = T * ph * Le * lterms.x * (pL > 0.0 ? pL / max(pL * pL + ph * ph, 1e-20) : 1.0);
+               shOffer(sh, pm, ld, tmax, Lf, pL > 0.0 ? 0.0 : pL > -1.5 ? 1.0 - f.shP.w : 1.0, lix, seed);
             }
             const float3 nd = hgSample(d, u.fog.y, rnd(qs), rnd(qs));
-            lastPdfB = hgPhase(dot(nd, d), u.fog.y); envMis = 0.0; skyK = float3(1.0);
+            lastPdfB = hgPhase(dot(nd, d), u.fog.y); envMis = 0.0; skyK = float3(1.0); gath = true; rk = 32u;
             o = pm; d = nd;
             if (b >= 2)
             {
@@ -2017,7 +2332,7 @@ fragment PtOut pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], c
                if (rnd(qs) > q) break;
                T /= q;
             }
-            continue;
+            { alive = true; continue; }
          }
       }
       if (h.type != intersection_type::triangle)
@@ -2025,12 +2340,12 @@ fragment PtOut pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], c
          float wS = 1.0;
          if (envMis > 0.5) { const float pe = envPdf(f, ecdf, d); wS = lastPdfB * lastPdfB / max(lastPdfB * lastPdfB + pe * pe, 1e-20); }
          if (b > 0) L += T * sampleEnv(f, et, d, 0.0) * skyK * wS; // the sky itself; the cosine is in the sampling
-         else if ((int(f.envm.x) & 2) != 0) { L = sampleEnv(f, et, d, 0.0); cov = 1.0; } // the HDRI as the background
+         else if ((int(f.envm.x) & 2) != 0) { L = T * sampleEnv(f, et, d, 0.0); cov = 1.0; } // the HDRI as the background
          break;
       }
       if (b == 0) cov = 1.0;
       envMis = 0.0;
-      constant RInst& I = inst[h.instance_id];
+      constant RInst& I = inst[recOf(inst, h)];
       const device uint* ib = reinterpret_cast<const device uint*>(I.ib);
       const device float* vb = reinterpret_cast<const device float*>(I.vb);
       const uint3 ix = uint3(ib[h.primitive_id * 3], ib[h.primitive_id * 3 + 1], ib[h.primitive_id * 3 + 2]);
@@ -2055,6 +2370,19 @@ fragment PtOut pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], c
       const float3 p = o + d * h.distance;
       float3 base = hairM ? hairAlbedo(float3(I.mat.hairSigma), -I.mat.hairRadialNeg) : float3(I.mat.base); float metal = hairM ? 0.0 : clamp(I.mat.metallic, 0.0, 1.0); float rough = clamp(I.mat.roughness, 0.045, 1.0);
       const float3 ns = n; // the surface's own side: ray origins and the light / bounce gates use it, not the mapped normal
+      // The cache answers wherever its cells cannot be seen: past a wide bounce. (Letting it answer after
+      // a rough metal too was 10% faster and less true: the metal scene's error rose by a sixth.)
+      float lcCell = 0.0; int lcLv = 0; const float3 lcN = hairM ? -d : ns; // hair: by the way it is looked at, as haze
+      // A cell keeps one light for all views: right for matt surfaces and hair, a little off for shiny ones.
+      const bool lcAsk = lcUse || hairM || (metal < 0.3 && rough > 0.35);
+      const bool lcCut = I.mat.mapOpacity > 0.5 && !cutBy(I); // a cut-out answers only once the ray is known to meet it (below)
+      if (gath && u.em.w >= 0.0 && u.fogN.z > 0.5 && (hairM || I.mat.transmission <= 0.0) && I.mat.clear <= 0.0)
+      {
+         lcCell = lcSize(p, f.eye.xyz, lcLv);
+         float3 v;
+         if (h.distance < lcCell * 2.0) lcCell = 0.0; // a tight corner: its cell reaches round it
+         else if (lcAsk && !lcCut && lcRead(lc, p, lcN, float3(rnd(seed), rnd(seed), rnd(seed)) - 0.5, lcCell, lcLv, recOf(inst, h), seed, v)) { L += T * v; break; }
+      }
       float3 emMap = float3(1.0); float shW = hairM ? 0.0 : I.mat.sheen, ccW = hairM ? 0.0 : I.mat.coat;
 #if FLD_MAT_ANY
       float3 fldEm = float3(0.0); bool fldEmSet = false;
@@ -2129,11 +2457,17 @@ fragment PtOut pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], c
             fldEm = fo.emission; fldEmSet = true; alpha = fo.mask < 0.5 ? 0.0 : fo.opacity; fldNrm = fo.normal;
          }
 #endif
-         if (alpha < 1.0 && skips < 16 && alpha < (I.mat.alphaCutoff > 0.0 ? I.mat.alphaCutoff : rnd(qs)))
+                  if (!cutBy(I) && alpha < 1.0 && skips < 16 && alpha < (I.mat.alphaCutoff > 0.0 ? I.mat.alphaCutoff : rnd(qs)))
          {
             // Cut out or not covered: the ray goes on through, the same bounce.
             skips++; if (b == 0) cov = 0.0;
-            o = offRay(p, d); b--; continue;
+            // By the shadow ray's step: the smallest one left a ray that grazes a card on it, met it again 16 times and drew it solid.
+            o = p + d * max(f.shQ.w, 1e-3); b--; alive = true; continue;
+         }
+         if (lcAsk && lcCut && lcCell > 0.0)
+         {
+            float3 v;
+            if (lcRead(lc, p, lcN, float3(rnd(seed), rnd(seed), rnd(seed)) - 0.5, lcCell, lcLv, recOf(inst, h), seed, v)) { L += T * v; break; }
          }
          if (I.mat.mapNormal > 0.5 && !hairM)
          {
@@ -2182,7 +2516,14 @@ fragment PtOut pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], c
          }
 #endif
       }
-      if (b == 0) { alb0 = base; n0 = n; dist0 = h.distance; }
+      if (b == 0) dist0 = h.distance;
+      if (gOpen)
+      {
+         alb0 = gT * base; n0 = n;
+         const float gl = clamp(I.mat.transmission, 0.0, 1.0);
+         gOpen = !hairM && rough < 0.15 && ccW <= 0.0 && max(metal, gl) > 0.9;
+         gT = alb0;
+      }
 #if FLD_MAT_ANY
       if (!fldEmSet) fldEm = float3(I.mat.emission) * emMap;
       if (any(fldEm > 0.0))
@@ -2247,7 +2588,7 @@ fragment PtOut pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], c
          else { nd = refract(d, Hm, eta); if (dot(nd, nd) < 1e-6 || dot(ns, nd) >= 0.0) break; T *= base; thru = true; }
          const float gV = max(abs(dot(n, V)), 1e-4), gL = max(abs(dot(n, nd)), 1e-4), gH = max(dot(n, Hm), 1e-4);
          T *= min(cosI * ptG1(gV, ta) * ptG1(gL, ta) / (gV * gH), 4.0);
-         lastPdfB = 1e8; skyK = float3(1.0); // a sharp lobe: an emitter it finds counts in full
+         lastPdfB = 1e8; skyK = float3(1.0); rk = thru ? 16u : 8u; // a sharp lobe: an emitter it finds counts in full
          if (b >= 2)
          {
             const float q = clamp(max(T.x, max(T.y, T.z)), 0.05, 0.95);
@@ -2255,7 +2596,12 @@ fragment PtOut pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], c
             T /= q;
          }
          o = offRay(p, thru ? -ns : ns); d = normalize(nd);
-         continue;
+         { alive = true; continue; }
+      }
+      if (lcCell > 0.0 && lcRec < 0 && !any(float3(I.mat.emission) > 0.0) && rough > 0.2 && min(T.x, min(T.y, T.z)) > 1e-5)
+      {
+         lcRec = lcOpen(lc, p, lcN, lcCell, lcLv, recOf(inst, h));
+         lcT = T; lcL = L;
       }
       if (u.em.w > 0.0 && metal < 1.0 && !hairM)
       {
@@ -2272,7 +2618,8 @@ fragment PtOut pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], c
       // weighted by the count and the chance of taking this branch (unbiased). Both branches only set up the sample;
       // one shadow ray and one BSDF evaluation below serve either (keeps the kernel small).
       float3 ld = float3(0.0, 1.0, 0.0), Le = float3(0.0); float tmax = 0.0, pL = -1.0; float2 lterms = float2(1.0); int lix = -1;
-      ptPickLight(f, LL, ems, nEm, pEm, count, p, qs, ld, Le, tmax, pL, lterms, I.mat.unlit, lix);
+      ptPickLight(f, LL, ems, nEm, pEm, count, p, hairM || dm == 2 ? float3(0.0) : n, qs, ld, Le, tmax, pL, lterms, I.mat.unlit, lix, V,
+                  float4(max(0.002, rough * rough), (1.0 - metal) * maxc(base) + 1e-3, maxc(f0), nDotV));
       // Hair: one place across the fibre per hit (the paper's integral over h), the same for the light and the bounce.
       const float hH = hairM ? rnd(qs) * 2.0 - 1.0 : 0.0;
       const float hBm = clamp(I.mat.roughness, 0.02, 1.0), hBn = -I.mat.hairRadialNeg;
@@ -2280,8 +2627,6 @@ fragment PtOut pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], c
       {
          // Lights keep the live picture's shadow strength, so settling does not darken shadows the user already sees;
          // emitters are surfaces, fully blocked.
-         if (pL > -1.5 && occludedAlpha(rtArgs.tlas, inst, maps, offRay(p, dot(ns, ld) < 0.0 ? -ns : ns), ld, tmax, f.shQ.w, seed, lix)) Le *= pL > 0.0 ? 0.0 : 1.0 - f.shP.w;
-         Le *= fogTr(u, p, ld, tmax);
          float pB = 0.0;
          float3 fe = hairM ? hairBsdf(V, ld, hT, float3(I.mat.hairSigma), hBm, hBn, I.mat.hairShift, I.mat.ior, hH, pB) * lterms.x
                   : dm == 2 ? ptEvalT(n, V, ld, base, metal, rough, f0, lterms, msK, pB)
@@ -2297,7 +2642,8 @@ fragment PtOut pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], c
                   + float3(I.mat.sheenColor) * (I.mat.sheenDir != 0.0 ? sheenLtc(max(dot(shN, ld), 0.0), shNV, dot(ld, V), I.mat.sheenRoughness) * max(dot(shN, ld), 0.0) : sheenLtc(nL, nDotV, dot(ld, V), I.mat.sheenRoughness) * nL) * shW * lterms.y;
             if (ccW > 0.0) fe += ccW * coatSpec(nH, nDotV, max(nL, 1e-4), vH, clamp(I.mat.coatRoughness, 0.02, 1.0)) * nL * lterms.y;
          }
-         L += T * fe * Le * (pL > 0.0 ? pL / max(pL * pL + pB * pB, 1e-20) : 1.0); // emitters: power-heuristic MIS
+         shOffer(sh, offRay(p, dot(ns, ld) < 0.0 ? -ns : ns), ld, tmax, T * fe * Le * (pL > 0.0 ? pL / max(pL * pL + pB * pB, 1e-20) : 1.0), // emitters: power-heuristic MIS
+                 pL > 0.0 ? 0.0 : pL > -1.5 ? 1.0 - f.shP.w : 1.0, lix, seed);
       }
       // The HDRI as a light: one direction drawn in proportion to the sky's light, weighted against the bounce
       // (power heuristic), so a small bright sun is found at every hit instead of by a lucky bounce. The sample
@@ -2306,7 +2652,25 @@ fragment PtOut pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], c
       {
          envMis = 1.0;
          float pE = 0.0;
-         const float3 ed = envPick(f, ecdf, float2(rnd(qs), rnd(qs)), pE);
+         // Four places in the sky, one kept by the light it would bring here (as ptPickLight): half a sky is below
+         // any wall's horizon, and a sample spent there taught nothing.
+         float3 ed = float3(0.0, 1.0, 0.0); float eW = 0.0, eP = 0.0;
+         {
+            const float a1 = rnd(qs), a2 = rnd(qs); float x = rnd(qs);
+            const int mS = 4;
+            for (int k = 0; k < mS; k++)
+            {
+               float pk = 0.0;
+               const float3 dk = envPick(f, ecdf, float2(fract(a1 + float(k) * 0.618034), (a2 + float(k)) / float(mS)), pk);
+               const float cs = dm == 2 ? abs(dot(n, dk)) : max(dot(n, dk), 0.0);
+               if (!(pk > 0.0 && cs > 1e-5)) continue;
+               const float want = maxc(sampleEnv(f, et, dk, 0.0)) * cs + 1e-8, w = want / (pk * float(mS));
+               eW += w; const float q = w / eW;
+               if (x < q) { x /= q; ed = dk; pE = pk; eP = want; }
+               else x = (x - q) / max(1.0 - q, 1e-6);
+            }
+         }
+         const float eK = eP > 0.0 ? eW * pE / eP : 0.0; // the choice's weight; 1 for a lone candidate
          const float eL = dot(n, ed);
          const bool under = dm == 2 && eL < 0.0;
          if (pE > 0.0 && abs(eL) > 1e-5 && (dot(ns, ed) > 0.0) != under)
@@ -2325,8 +2689,8 @@ fragment PtOut pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], c
                fe = fe * (1.0 - cP) + (eL > 0.0 ? float3(ccW * coatSpec(cnH, nDotV, max(eL, 1e-4), cvH, cR) * eL) : float3(0.0));
                pBm = cP * (eL > 0.0 ? distGGX(cnH, cR) * cnH / (4.0 * cvH) : 0.0) + (1.0 - cP) * pB;
             }
-            if (any(fe > 0.0) && !occludedAlpha(rtArgs.tlas, inst, maps, offRay(p, dot(ns, ed) < 0.0 ? -ns : ns), ed, 1e4, f.shQ.w, seed))
-               L += T * fe * sampleEnv(f, et, ed, 0.0) * fogTr(u, p, ed, 1e4) * (pE / max(pE * pE + pBm * pBm, 1e-20));
+            if (any(fe > 0.0))
+               shOffer(sh, offRay(p, dot(ns, ed) < 0.0 ? -ns : ns), ed, 1e4, T * fe * sampleEnv(f, et, ed, 0.0) * (eK * pE / max(pE * pE + pBm * pBm, 1e-20)), 0.0, -1, seed);
          }
       }
       if (hairM)
@@ -2336,7 +2700,7 @@ fragment PtOut pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], c
          const float3 fH = hairBsdf(V, nd, hT, float3(I.mat.hairSigma), hBm, hBn, I.mat.hairShift, I.mat.ior, hH, pdH);
          if (pdH <= 1e-6) break;
          T *= min(fH / pdH, float3(4.0));
-         lastPdfB = pdH; skyK = float3(1.0);
+         lastPdfB = pdH; skyK = float3(1.0); rk = 8u;
          if (b >= 2)
          {
             const float q = clamp(max(T.x, max(T.y, T.z)), 0.05, 0.95);
@@ -2344,7 +2708,7 @@ fragment PtOut pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], c
             T /= q;
          }
          o = offRay(p, dot(ns, nd) < 0.0 ? -ns : ns); d = nd;
-         continue;
+         { alive = true; continue; }
       }
       if (dm == 1)
       {
@@ -2357,7 +2721,7 @@ fragment PtOut pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], c
             const float3 fs = ptEval(n, V, nd, base, metal, rough, f0, float2(0.0, 1.0), msK, pd);
             const float ps = pd - lq.y * max(dot(n, nd), 0.0) / 3.14159265;
             if (ps <= 1e-6 || dot(ns, nd) <= 0.0) break;
-            T *= fs / ps; lastPdfB = pd; skyK = float3(1.0);
+            T *= fs / ps; lastPdfB = pd; skyK = float3(1.0); rk = 8u;
             o = offRay(p, ns); d = nd;
          }
          else
@@ -2398,7 +2762,7 @@ fragment PtOut pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], c
                   const float3 tr = exp(-sg * wh.distance);
                   Tw *= tr / max(dot(cw, tr), 1e-20);
                   q = wp + wd * wh.distance;
-                  constant RInst& J = inst[wh.instance_id];
+                  constant RInst& J = inst[recOf(inst, wh)];
                   const device uint* jb = reinterpret_cast<const device uint*>(J.ib);
                   const device float* jv = reinterpret_cast<const device float*>(J.vb);
                   const uint3 jx = uint3(jb[wh.primitive_id * 3], jb[wh.primitive_id * 3 + 1], jb[wh.primitive_id * 3 + 2]);
@@ -2418,21 +2782,27 @@ fragment PtOut pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], c
                   wp += wd * tt;
                   const float cz = 1.0 - 2.0 * rnd(qs), ph = 6.28318530718 * rnd(qs), sz = sqrt(max(1.0 - cz * cz, 0.0));
                   wd = float3(sz * cos(ph), sz * sin(ph), cz);
+                  const float left = maxc(Tw);
+                  if (s >= 7 && left < 0.5) // a long walk that carries little ends by chance (unbiased): its group stops waiting
+                  {
+                     const float keep = max(left * 2.0, 0.1);
+                     if (rnd(seed) > keep) break;
+                     Tw /= keep;
+                  }
                }
             }
             if (!out) break;
             T *= min(Tw, float3(8.0));
             float3 eld = float3(0.0, 1.0, 0.0), eLe = float3(0.0); float etm = 0.0, epL = -1.0; float2 elt = float2(1.0); int elix = -1;
-            ptPickLight(f, LL, ems, nEm, pEm, count, q, qs, eld, eLe, etm, epL, elt, I.mat.unlit, elix);
+            ptPickLight(f, LL, ems, nEm, pEm, count, q, no, qs, eld, eLe, etm, epL, elt, I.mat.unlit, elix);
             const float ec = dot(no, eld);
             if (ec > 1e-5 && any(eLe > 0.0))
             {
-               if (epL > -1.5 && occludedAlpha(rtArgs.tlas, inst, maps, offRay(q, no), eld, etm, f.shQ.w, seed, elix)) eLe *= epL > 0.0 ? 0.0 : 1.0 - f.shP.w;
                const float epB = ec / 3.14159265;
-               L += T * (epB * elt.x) * eLe * (epL > 0.0 ? epL / max(epL * epL + epB * epB, 1e-20) : 1.0);
+               shOffer(sh, offRay(q, no), eld, etm, T * (epB * elt.x) * eLe * (epL > 0.0 ? epL / max(epL * epL + epB * epB, 1e-20) : 1.0), epL > 0.0 ? 0.0 : epL > -1.5 ? 1.0 - f.shP.w : 1.0, elix, seed);
             }
             d = cosineDir(no, rnd(qs), rnd(qs)); o = offRay(q, no);
-            lastPdfB = max(dot(no, d), 1e-4) / 3.14159265; skyK = f.ambient.xyz * 3.0;
+            lastPdfB = max(dot(no, d), 1e-4) / 3.14159265; skyK = f.ambient.xyz * 3.0; rk = 4u; gath = true;
          }
          if (b >= 2)
          {
@@ -2440,7 +2810,7 @@ fragment PtOut pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], c
             if (rnd(qs) > q) break;
             T /= q;
          }
-         continue;
+         { alive = true; continue; }
       }
       // next direction: one lobe picked by Render 3D's lobe weights, weighted by the full BSDF over the mixture pdf
       const float2 lp = ptProbs(f0, metal, nDotV);
@@ -2450,10 +2820,10 @@ fragment PtOut pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], c
       const float ccR = clamp(I.mat.coatRoughness, 0.02, 1.0);
       const float pC = ccW > 0.0 ? clamp(ccW * (0.04 + 0.96 * pow(1.0 - nDotV, 5.0)), 0.0, 0.95) : 0.0;
       const bool coatB = pC > 0.0 && rnd(qs) < pC;
-      float3 nd;
+      float3 nd; rk = 8u;
       if (coatB) { nd = reflect(d, ggxSampleH(n, ccR * ccR, rnd(qs), rnd(qs))); skyK = float3(1.0); }
       else if (rnd(qs) < lp.x) { nd = reflect(d, ggxSampleH(n, a, rnd(qs), rnd(qs))); skyK = float3(1.0); }
-      else { nd = cosineDir(dm == 2 ? -n : n, rnd(qs), rnd(qs)); skyK = f.ambient.xyz * 3.0; }
+      else { nd = cosineDir(dm == 2 ? -n : n, rnd(qs), rnd(qs)); skyK = f.ambient.xyz * 3.0; gath = true; rk = 4u; }
       float pdfB = 0.0;
       float3 fB = dm == 2 ? ptEvalT(n, V, nd, base, metal, rough, f0, float2(1.0), msK, pdfB) : ptEval(n, V, nd, base, metal, rough, f0, float2(1.0), msK, pdfB);
       float pdfC = 0.0;
@@ -2491,15 +2861,32 @@ fragment PtOut pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], c
          T /= q;
       }
       o = offRay(p, dot(ns, nd) < 0.0 ? -ns : ns); d = nd;
+      alive = true;
+      } while (false);
+      if (sh.w > 0.0)
+      {
+         float vis = 1.0;
+         if (sh.keep < 1.0 && occludedAlpha(rtArgs.tlas, inst, maps, sh.o, sh.d, sh.tmax, f.shQ.w, seed, sh.li)) vis = sh.keep;
+         if (vis > 0.0) L += sh.C * (vis * sh.w / max(max(sh.C.x, max(sh.C.y, sh.C.z)), 1e-20)) * fogTr(u, sh.o, sh.d, sh.tmax);
+      }
+      if (!alive) break;
+   }
+   if (lcRec >= 0)
+   {
+      const float3 v = clamp((L - lcL) / lcT, 0.0, 30.0) * kLcScale + float3(rnd(seed), rnd(seed), rnd(seed));
+      atomic_fetch_add_explicit(&lc[lcRec + 2], uint(v.x), memory_order_relaxed);
+      atomic_fetch_add_explicit(&lc[lcRec + 3], uint(v.y), memory_order_relaxed);
+      atomic_fetch_add_explicit(&lc[lcRec + 4], uint(v.z), memory_order_relaxed);
+      atomic_fetch_add_explicit(&lc[lcRec + 1], 1u, memory_order_relaxed);
    }
    L = (min(L, float3(30.0)) + L0) * chan; // firefly guard; chan weights a chromatic-aberration sample's one channel
    const bool add = u.info.x > 0.5;
    const float lum = dot(L, float3(0.2126, 0.7152, 0.0722));
    PtOut out;
    out.acc = (add ? prev.read(px) : float4(0.0)) + float4(L, cov);
-   out.aux = (add ? prevAux.read(px) : float4(0.0)) + float4(alb0 * cov, cov > 0.0 ? lum * lum : 0.0);
+   out.aux = (add ? prevAux.read(px) : float4(0.0)) + float4(alb0 * cov, cov > 0.0 ? lum * lum / cov : 0.0); // over cov: a part-covered pixel's light is judged at full cover
    out.gd = (add ? prevGd.read(px) : float4(0.0)) + float4(n0 * cov, dist0 * cov);
-   return out;
+   oAcc.write(out.acc, px); oAux.write(out.aux, px); oGd.write(out.gd, px);
 }
 struct PtResU { float4 p; float4 clear; }; // p: sample count, tonemap, exposure
 fragment float4 ptres_fs(SkyOut in [[stage_in]], constant PtResU& u [[buffer(0)]], texture2d<float> acc [[texture(0)]],
@@ -2509,7 +2896,8 @@ fragment float4 ptres_fs(SkyOut in [[stage_in]], constant PtResU& u [[buffer(0)]
    const float4 a = acc.read(px);
    const float cov = a.a / u.p.x;
    float3 col = a.rgb / max(a.a, 1e-4); // mean radiance of the samples that hit
-   if (u.p.w > 0.5 && gd.read(px).w > 0.0) // denoised lighting times the first-hit albedo (dn_prep_k's split)
+   if (u.p.w > 1.5) { if (a.a > 0.0) col = max(dn.read(px).rgb, float3(0.0)); } // PathTraceClean: the finished colour
+   else if (u.p.w > 0.5 && gd.read(px).w > 0.0) // denoised lighting times the first-hit albedo (dn_prep_k's split)
       col = dn.read(px).rgb * max(aux.read(px).rgb / max(a.a, 1.0), float3(0.001));
    col *= u.p.z;
    // Blend hits with the background in linear light, as a camera does (a 60x highlight on a third of the lens
@@ -2798,11 +3186,12 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
    class MetalRaster final : public RasterRenderer
    {
    public:
+      ~MetalRaster() override { if (mCleanWarm.joinable()) mCleanWarm.join(); }
       MetalRaster(id<MTLDevice> dev, id<MTLCommandQueue> q) : mDev(dev), mQueue(q)
       {
          NSError* err = nil;
          MTLCompileOptions* co = [MTLCompileOptions new];
-         co.languageVersion = MTLLanguageVersion2_3;
+         co.languageVersion = MslVersion();
          co.preprocessorMacros = AbMacros(nil);
          mLib = [dev newLibraryWithSource:kRasterShader options:co error:&err];
          if (!mLib)
@@ -2832,7 +3221,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          NSString* src = WithLib(fr.fieldMsl);
          NSError* err = nil;
          MTLCompileOptions* co = [MTLCompileOptions new];
-         co.languageVersion = MTLLanguageVersion2_3;
+         co.languageVersion = MslVersion();
          co.preprocessorMacros = AbMacros(nil);
          id<MTLLibrary> lib = [mDev newLibraryWithSource:src options:co error:&err];
          if (!lib)
@@ -2897,6 +3286,9 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          FlushPending(); // C6: a deferred frame may still read the meshes this replaces
          mMeshGen++;
          mMeshes.clear();
+         // The old ray trees go before the new ones are built, so a movie whose meshes change never holds both.
+         mBlas = [NSMutableArray array];
+         mMgList.clear(); mMgSet.clear(); mMgBlas = [NSMutableArray array]; mMgKey = 0;
          for (const engine::MeshData& m : meshes)
          {
             Gpu g;
@@ -2906,31 +3298,65 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          }
          return BuildBlas();
       }
+      // Built for meshes that hold still: smaller and quicker to trace than a refit-capable structure, then compacted.
+      // In batches of about 64 MB, so the build space of a heavy scene never stands in memory all at once. A mesh whose
+      // vertices later move gets a refit-capable one the first time they do (BuildTlas).
       bool BuildBlas()
       {
          mBlas = [NSMutableArray array];
-         if (mMeshes.empty())
-            return true;
-         id<MTLCommandBuffer> cb = [mQueue commandBuffer];
-         id<MTLAccelerationStructureCommandEncoder> ae = [cb accelerationStructureCommandEncoder];
-         NSMutableArray* keep = [NSMutableArray array];
          mBlasDirty.assign(mMeshes.size(), 0);
-         for (const Gpu& g : mMeshes)
+         mBlasRefit.assign(mMeshes.size(), 0);
+         for (size_t at = 0; at < mMeshes.size();)
          {
-            MTLPrimitiveAccelerationStructureDescriptor* ad = BlasDesc(g);
-            const MTLAccelerationStructureSizes sz = [mDev accelerationStructureSizesWithDescriptor:ad];
-            id<MTLAccelerationStructure> as = [mDev newAccelerationStructureWithSize:sz.accelerationStructureSize];
-            id<MTLBuffer> scratch = [mDev newBufferWithLength:sz.buildScratchBufferSize options:MTLResourceStorageModePrivate];
-            if (!as || !scratch)
-               return false;
-            [ae buildAccelerationStructure:as descriptor:ad scratchBuffer:scratch scratchBufferOffset:0];
-            [mBlas addObject:as];
-            [keep addObject:scratch];
+            @autoreleasepool
+            {
+               NSMutableArray<id<MTLAccelerationStructure>>* full = [NSMutableArray array];
+               id<MTLCommandBuffer> cb = [mQueue commandBuffer];
+               id<MTLAccelerationStructureCommandEncoder> ae = [cb accelerationStructureCommandEncoder];
+               id<MTLBuffer> sizes = [mDev newBufferWithLength:(mMeshes.size() - at) * 4 options:MTLResourceStorageModeShared];
+               NSUInteger bytes = 0;
+               for (; at < mMeshes.size() && bytes < (64u << 20); at++)
+               {
+                  MTLPrimitiveAccelerationStructureDescriptor* ad = BlasDesc(mMeshes[at], false);
+                  const MTLAccelerationStructureSizes sz = [mDev accelerationStructureSizesWithDescriptor:ad];
+                  id<MTLAccelerationStructure> as = [mDev newAccelerationStructureWithSize:sz.accelerationStructureSize];
+                  id<MTLBuffer> scratch = [mDev newBufferWithLength:std::max<NSUInteger>(sz.buildScratchBufferSize, 16) options:MTLResourceStorageModePrivate];
+                  if (!as || !scratch || !sizes)
+                  {
+                     [ae endEncoding];
+                     return false;
+                  }
+                  [ae buildAccelerationStructure:as descriptor:ad scratchBuffer:scratch scratchBufferOffset:0];
+                  [full addObject:as];
+                  bytes += sz.accelerationStructureSize + sz.buildScratchBufferSize;
+               }
+               [ae endEncoding];
+               ae = [cb accelerationStructureCommandEncoder];
+               for (NSUInteger k = 0; k < full.count; k++)
+                  [ae writeCompactedAccelerationStructureSize:full[k] toBuffer:sizes offset:k * 4];
+               [ae endEncoding];
+               [cb commit];
+               WaitChecked(cb, __func__);
+               if (cb.status != MTLCommandBufferStatusCompleted)
+                  return false;
+               cb = [mQueue commandBuffer];
+               ae = [cb accelerationStructureCommandEncoder];
+               for (NSUInteger k = 0; k < full.count; k++)
+               {
+                  const NSUInteger small = ((const uint32_t*)sizes.contents)[k];
+                  id<MTLAccelerationStructure> as = small > 0 && small < full[k].size ? [mDev newAccelerationStructureWithSize:small] : nil;
+                  if (as)
+                     [ae copyAndCompactAccelerationStructure:full[k] toAccelerationStructure:as];
+                  [mBlas addObject:as ? as : full[k]];
+               }
+               [ae endEncoding];
+               [cb commit];
+               WaitChecked(cb, __func__);
+               if (cb.status != MTLCommandBufferStatusCompleted)
+                  return false;
+            }
          }
-         [ae endEncoding];
-         [cb commit];
-         WaitChecked(cb, __func__);
-         return cb.status == MTLCommandBufferStatusCompleted;
+         return true;
       }
       static void HMix(uint64_t& h, const void* p, size_t n)
       {
@@ -2939,100 +3365,136 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          for (; i + 8 <= n; i += 8) { uint64_t w; std::memcpy(&w, b + i, 8); h = (h ^ w) * 1099511628211ull; h ^= h >> 29; }
          for (; i < n; i++) h = (h ^ b[i]) * 1099511628211ull;
       }
-      bool RayClusterable(const engine::Instance& in) const
+      // What a ray may see of an instance: bit 0 every shadow caster; bit 1 the plain ones, which stop any light that
+      // meets them, so the first hit found ends the ray; bit 2 the ones a shadow ray must look at (see-through,
+      // cut out, or linked to let one light by); the rest every ray but a shadow ray.
+      static uint32_t RayMask(const engine::Instance& in)
       {
-         if (in.copyGroup < 0 || in.moving || in.fieldProgram != 0 || in.hairRadial > 0.0f || in.strandFrom >= 0 || in.transmission > 0.0f ||
-             in.opacity < 1.0f || in.alphaCutoff > 0.0f || in.mapSpace != 0 || in.triplanar > 0.0f || in.mapOpacity >= 0 ||
-             in.emission[0] + in.emission[1] + in.emission[2] > 0.0f)
-            return false;
-         return in.mesh >= 0 && in.mesh < (int)mMeshes.size() && !mMeshes[in.mesh].tvb && mMeshes[in.mesh].count >= 3;
+         const uint32_t h = (uint32_t)in.rayHide;
+         return 0xE0u | (in.castShadow ? 1u : 0u) | ((h & 16u) ? 0u : 2u) | ((h & 2u) ? 0u : 4u) | ((h & 4u) ? 0u : 8u) | ((h & 8u) ? 0u : 16u);
+         // bit 0 shadow rays, 1 the camera, 2 diffuse bounces, 3 glossy, 4 through glass; 5-7 every ray (haze, light cache)
       }
-      // Realise each run's copies in world space, Morton-ordered, chunked to about 16 k triangles, one BLAS each.
-      bool BuildClusters(const engine::Frame& fr, const std::vector<std::pair<size_t, size_t>>& runs)
+      // An opacity map with no program over it: the tree marks it so a settle ray tests its holes on the way (cutBy in
+      // the shader). Every other ray forces it solid, as it always was for them.
+      static bool CutOut(const engine::Instance& in) { return in.mapOpacity >= 0 && in.fieldProgram == 0; }
+      bool RayMergeable(const engine::Instance& in) const
       {
-         mClGpu.clear(); mClProto.clear();
-         mClBlas = [NSMutableArray array];
-         if (runs.empty())
+         return !in.moving && in.mesh >= 0 && in.mesh < (int)mMeshes.size() && !mMeshes[in.mesh].tvb && !mBlasRefit[in.mesh] && mMeshes[in.mesh].count >= 3;
+      }
+      // Still copies that overlap (plants, gravel, a street) merged into a few structures of about three million triangles,
+      // each copy one geometry with its own transform: a ray walks one tree instead of entering dozens of copies,
+      // which costs it a change of space every time. The vertices are still stored once; only the tree grows.
+      struct Merged { size_t first, count; };
+      bool BuildMerged(const engine::Frame& fr, const std::vector<int>& pick)
+      {
+         mMgList.clear(); mMgSet.clear();
+         mMgBlas = [NSMutableArray array];
+         if (pick.empty())
             return true;
-         id<MTLCommandBuffer> cb = [mQueue commandBuffer];
-         NSMutableArray* keep = [NSMutableArray array];
-         for (const auto& run : runs)
+         if (@available(macOS 13.0, *))
          {
-            const engine::Instance& p0 = fr.instances[run.first];
-            const Gpu& src = mMeshes[p0.mesh];
-            const size_t T = src.count / 3, V = src.vb.length / 24;
-            const float* svb = (const float*)src.vb.contents; const uint32_t* sib = (const uint32_t*)src.ib.contents;
-            const float* suv = (const float*)src.uvb.contents; const float* swr = src.wb ? (const float*)src.wb.contents : nullptr;
             float lo[3] = { 1e30f, 1e30f, 1e30f }, hi[3] = { -1e30f, -1e30f, -1e30f };
-            for (size_t i = run.first; i < run.first + run.second; i++)
-               for (int k = 0; k < 3; k++) { lo[k] = std::min(lo[k], fr.instances[i].model[12 + k]); hi[k] = std::max(hi[k], fr.instances[i].model[12 + k]); }
-            std::vector<std::pair<uint32_t, uint32_t>> order(run.second);
-            for (size_t i = 0; i < run.second; i++)
+            std::vector<std::array<float, 3>> mid(pick.size());
+            for (size_t i = 0; i < pick.size(); i++)
             {
-               uint32_t code = 0;
+               const engine::Instance& in = fr.instances[pick[i]];
+               const Gpu& g = mMeshes[in.mesh];
                for (int k = 0; k < 3; k++)
                {
-                  uint32_t q = (uint32_t)std::min(1023.0f, std::max(0.0f, (fr.instances[run.first + i].model[12 + k] - lo[k]) / std::max(hi[k] - lo[k], 1e-9f) * 1023.0f));
-                  for (int b = 0; b < 10; b++) code |= ((q >> b) & 1u) << (b * 3 + k);
+                  mid[i][k] = in.model[12 + k];
+                  for (int a = 0; a < 3; a++) mid[i][k] += in.model[a * 4 + k] * 0.5f * (g.lo[a] + g.hi[a]);
+                  lo[k] = std::min(lo[k], mid[i][k]); hi[k] = std::max(hi[k], mid[i][k]);
                }
-               order[i] = { code, (uint32_t)(run.first + i) };
+            }
+            // By what rays may see of them, then by place along a Morton curve.
+            std::vector<std::pair<uint64_t, int>> order(pick.size());
+            for (size_t i = 0; i < pick.size(); i++)
+            {
+               uint64_t code = (uint64_t)RayMask(fr.instances[pick[i]]) << 32;
+               for (int k = 0; k < 3; k++)
+               {
+                  const uint32_t q = (uint32_t)std::min(1023.0f, std::max(0.0f, (mid[i][k] - lo[k]) / std::max(hi[k] - lo[k], 1e-9f) * 1023.0f));
+                  for (int b = 0; b < 10; b++) code |= (uint64_t)((q >> b) & 1u) << (b * 3 + k);
+               }
+               order[i] = { code, pick[i] };
             }
             std::sort(order.begin(), order.end());
-            const size_t per = std::max<size_t>(1, 16384 / std::max<size_t>(T, 1));
-            for (size_t c0 = 0; c0 < order.size(); c0 += per)
+            const auto t0 = std::chrono::steady_clock::now();
+            id<MTLBuffer> xf = [mDev newBufferWithLength:order.size() * sizeof(MTLPackedFloat4x3) options:MTLResourceStorageModeShared];
+            if (!xf)
+               return false;
+            for (size_t i = 0; i < order.size(); i++)
             {
-               const size_t cc = std::min(per, order.size() - c0);
-               Gpu g;
-               g.vb = [mDev newBufferWithLength:V * cc * 24 options:MTLResourceStorageModeShared];
-               g.ib = [mDev newBufferWithLength:T * 3 * cc * 4 options:MTLResourceStorageModeShared];
-               g.uvb = [mDev newBufferWithLength:std::max<size_t>(V * cc * 8, 8) options:MTLResourceStorageModeShared];
-               g.wb = [mDev newBufferWithLength:std::max<size_t>(V * cc * 12, 12) options:MTLResourceStorageModeShared];
-               if (!g.vb || !g.ib || !g.uvb || !g.wb)
-                  return false;
-               float* vb = (float*)g.vb.contents; uint32_t* ib = (uint32_t*)g.ib.contents;
-               float* uv = (float*)g.uvb.contents; float* wr = (float*)g.wb.contents;
-               for (size_t j = 0; j < cc; j++)
-               {
-                  const engine::Instance& in = fr.instances[order[c0 + j].second];
-                  const float* m = in.model; const float* nm = in.normalMatrix;
-                  for (size_t v = 0; v < V; v++)
-                  {
-                     const float* a = svb + v * 6; float* o = vb + (j * V + v) * 6;
-                     for (int k = 0; k < 3; k++)
-                     {
-                        o[k] = m[k] * a[0] + m[4 + k] * a[1] + m[8 + k] * a[2] + m[12 + k];
-                        o[3 + k] = nm[k] * a[3] + nm[4 + k] * a[4] + nm[8 + k] * a[5];
-                     }
-                  }
-                  std::memcpy(uv + j * V * 2, suv, V * 8);
-                  if (swr) std::memcpy(wr + j * V * 3, swr, V * 12); else std::memset(wr + j * V * 3, 0, V * 12);
-                  for (size_t t = 0; t < T * 3; t++) ib[j * T * 3 + t] = sib[t] + (uint32_t)(j * V);
-               }
-               g.count = T * 3 * cc;
-               for (int k = 0; k < 3; k++) { g.lo[k] = lo[k]; g.hi[k] = hi[k]; }
-               MTLPrimitiveAccelerationStructureDescriptor* ad = BlasDesc(g);
-               ad.usage = MTLAccelerationStructureUsageNone;
-               const MTLAccelerationStructureSizes sz = [mDev accelerationStructureSizesWithDescriptor:ad];
-               id<MTLAccelerationStructure> as = [mDev newAccelerationStructureWithSize:sz.accelerationStructureSize];
-               id<MTLBuffer> scratch = [mDev newBufferWithLength:std::max<NSUInteger>(sz.buildScratchBufferSize, 16) options:MTLResourceStorageModePrivate];
-               if (!as || !scratch)
-                  return false;
-               id<MTLAccelerationStructureCommandEncoder> ae = [cb accelerationStructureCommandEncoder];
-               [ae buildAccelerationStructure:as descriptor:ad scratchBuffer:scratch scratchBufferOffset:0];
-               [ae endEncoding];
-               [keep addObject:scratch];
-               [mClBlas addObject:as];
-               mClGpu.push_back(g);
-               mClProto.push_back((int)run.first);
+               const float* m = fr.instances[order[i].second].model;
+               for (int c = 0; c < 4; c++) ((MTLPackedFloat4x3*)xf.contents)[i].columns[c] = MTLPackedFloat3Make(m[c * 4], m[c * 4 + 1], m[c * 4 + 2]);
+               mMgList.push_back(order[i].second);
             }
+            NSUInteger total = 0;
+            for (size_t at = 0; at < order.size();)
+            {
+               @autoreleasepool
+               {
+                  NSMutableArray* geo = [NSMutableArray array];
+                  const size_t first = at;
+                  long long tris = 0;
+                  for (; at < order.size() && (order[at].first >> 32) == (order[first].first >> 32); at++)
+                  {
+                     const Gpu& g = mMeshes[fr.instances[order[at].second].mesh];
+                     if (at > first && tris + (long long)g.count / 3 > kMergeChunk) break;
+                     tris += g.count / 3;
+                     MTLAccelerationStructureTriangleGeometryDescriptor* gd = [MTLAccelerationStructureTriangleGeometryDescriptor descriptor];
+                     gd.vertexBuffer = g.vb; gd.vertexStride = 24; gd.indexBuffer = g.ib; gd.indexType = MTLIndexTypeUInt32;
+                     gd.triangleCount = g.count / 3; gd.opaque = !CutOut(fr.instances[order[at].second]);
+                     gd.transformationMatrixBuffer = xf; gd.transformationMatrixBufferOffset = at * sizeof(MTLPackedFloat4x3);
+                     [geo addObject:gd];
+                  }
+                  MTLPrimitiveAccelerationStructureDescriptor* ad = [MTLPrimitiveAccelerationStructureDescriptor descriptor];
+                  ad.geometryDescriptors = geo;
+                  const MTLAccelerationStructureSizes sz = [mDev accelerationStructureSizesWithDescriptor:ad];
+                  id<MTLAccelerationStructure> as = [mDev newAccelerationStructureWithSize:sz.accelerationStructureSize];
+                  id<MTLBuffer> scratch = [mDev newBufferWithLength:std::max<NSUInteger>(sz.buildScratchBufferSize, 16) options:MTLResourceStorageModePrivate];
+                  id<MTLBuffer> small = [mDev newBufferWithLength:4 options:MTLResourceStorageModeShared];
+                  if (!as || !scratch || !small)
+                     return false;
+                  id<MTLCommandBuffer> cb = [mQueue commandBuffer];
+                  id<MTLAccelerationStructureCommandEncoder> ae = [cb accelerationStructureCommandEncoder];
+                  [ae buildAccelerationStructure:as descriptor:ad scratchBuffer:scratch scratchBufferOffset:0];
+                  [ae endEncoding];
+                  ae = [cb accelerationStructureCommandEncoder];
+                  [ae writeCompactedAccelerationStructureSize:as toBuffer:small offset:0];
+                  [ae endEncoding];
+                  [cb commit];
+                  WaitChecked(cb, __func__);
+                  if (cb.status != MTLCommandBufferStatusCompleted)
+                     return false;
+                  const NSUInteger want = *(const uint32_t*)small.contents;
+                  id<MTLAccelerationStructure> tight = want > 0 && want < as.size ? [mDev newAccelerationStructureWithSize:want] : nil;
+                  if (tight)
+                  {
+                     cb = [mQueue commandBuffer];
+                     ae = [cb accelerationStructureCommandEncoder];
+                     [ae copyAndCompactAccelerationStructure:as toAccelerationStructure:tight];
+                     [ae endEncoding];
+                     [cb commit];
+                     WaitChecked(cb, __func__);
+                     if (cb.status != MTLCommandBufferStatusCompleted)
+                        return false;
+                  }
+                  [mMgBlas addObject:tight ? tight : as];
+                  total += (tight ? tight : as).size;
+                  mMgSet.push_back({ first, at - first });
+               }
+            }
+            if (std::getenv("INFINITE_ENGINE_PROF"))
+               std::fprintf(stderr, "ENGINE_PROF merged copies=%lu structures=%lu mb=%.0f ms=%.0f\n", (unsigned long)mMgList.size(), (unsigned long)mMgSet.size(), total / 1048576.0,
+                            std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+            return true;
          }
-         [cb commit];
-         WaitChecked(cb, __func__);
-         return cb.status == MTLCommandBufferStatusCompleted;
+         return false;
       }
       // Instances change every frame; the instance structure is rebuilt in the frame's command buffer, only when
       // its key (models, meshes, shadow flags, clusters) changed or a BLAS was refitted.
-      bool BuildTlas(id<MTLCommandBuffer> cb, const engine::Frame& fr)
+      bool BuildTlas(id<MTLCommandBuffer> cb, const engine::Frame& fr, bool mergeNow = false)
       {
          const NSUInteger n = fr.instances.size();
          if (n == 0 || mBlas.count == 0)
@@ -3045,112 +3507,130 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             std::vector<std::pair<size_t, NSUInteger>> jobs;
             NSUInteger total = 0;
             for (size_t i = 0; i < mBlasDirty.size() && i < mBlas.count; i++)
-               if (mBlasDirty[i])
+               if (mBlasDirty[i] && !mBlasRefit[i])
                {
-                  const MTLAccelerationStructureSizes sz = [mDev accelerationStructureSizesWithDescriptor:BlasDesc(mMeshes[i])];
+                  // The first time this mesh moves: from here on it is refitted, so it needs the structure that can be.
+                  MTLPrimitiveAccelerationStructureDescriptor* ad = BlasDesc(mMeshes[i], true);
+                  const MTLAccelerationStructureSizes sz = [mDev accelerationStructureSizesWithDescriptor:ad];
+                  id<MTLAccelerationStructure> as = [mDev newAccelerationStructureWithSize:sz.accelerationStructureSize];
+                  id<MTLBuffer> scratch = [mDev newBufferWithLength:std::max<NSUInteger>(sz.buildScratchBufferSize, 16) options:MTLResourceStorageModePrivate];
+                  if (!as || !scratch)
+                     return false;
+                  id<MTLAccelerationStructureCommandEncoder> be = [cb accelerationStructureCommandEncoder];
+                  [be buildAccelerationStructure:as descriptor:ad scratchBuffer:scratch scratchBufferOffset:0];
+                  [be endEncoding];
+                  [mBlas replaceObjectAtIndex:i withObject:as];
+                  mBlasRefit[i] = 1;
+                  mBlasDirty[i] = 0;
+               }
+               else if (mBlasDirty[i])
+               {
+                  const MTLAccelerationStructureSizes sz = [mDev accelerationStructureSizesWithDescriptor:BlasDesc(mMeshes[i], true)];
                   jobs.emplace_back(i, total);
                   total += (std::max<NSUInteger>(sz.refitScratchBufferSize, 16) + 255) & ~(NSUInteger)255;
                }
-            if (!mRefitScratch || mRefitScratch.length < total)
+            if (total > 0 && (!mRefitScratch || mRefitScratch.length < total))
                mRefitScratch = [mDev newBufferWithLength:total options:MTLResourceStorageModePrivate];
-            id<MTLAccelerationStructureCommandEncoder> re = [cb accelerationStructureCommandEncoder];
+            id<MTLAccelerationStructureCommandEncoder> re = jobs.empty() ? nil : [cb accelerationStructureCommandEncoder];
             for (const auto& j : jobs)
             {
-               [re refitAccelerationStructure:mBlas[j.first] descriptor:BlasDesc(mMeshes[j.first]) destination:nil
+               [re refitAccelerationStructure:mBlas[j.first] descriptor:BlasDesc(mMeshes[j.first], true) destination:nil
                                 scratchBuffer:mRefitScratch scratchBufferOffset:j.second];
                mBlasDirty[j.first] = 0;
             }
             [re endEncoding];
          }
-         // Plan: runs of consecutive copies of one scatter that the rays may see merged.
-         static const long long kClusterTris = [] { const char* e = std::getenv("INFINITE_ENGINE_CLUSTER_TRIS"); return e ? std::atoll(e) : 4000000LL; }();
-         std::vector<std::pair<size_t, size_t>> runs;
-         long long tris = 0;
-         for (size_t i = 0; i < n && kClusterTris > 0;)
-         {
-            const engine::Instance& a = fr.instances[i];
-            size_t j = i + 1;
-            if (RayClusterable(a))
-               while (j < n && fr.instances[j].copyGroup == a.copyGroup && fr.instances[j].mesh == a.mesh && fr.instances[j].castShadow == a.castShadow && fr.instances[j].unlitMask == a.unlitMask && fr.instances[j].noShadowMask == a.noShadowMask &&
-                      RayClusterable(fr.instances[j]) && std::memcmp(fr.instances[j].baseSrgb, a.baseSrgb, sizeof(a.baseSrgb)) == 0 &&
-                      fr.instances[j].metallic == a.metallic && fr.instances[j].roughness == a.roughness)
-                  j++;
-            const long long t = (long long)(mMeshes[std::max(0, std::min(a.mesh, (int)mMeshes.size() - 1))].count / 3) * (long long)(j - i);
-            if (RayClusterable(a) && j - i >= 512 && tris + t <= kClusterTris)
+         // What to merge: still copies, up to kMergeTris triangles in all.
+         std::vector<int> pick;
+         if (kMergeTris > 0 && n > 1)
+            if (@available(macOS 13.0, *))
             {
-               runs.emplace_back(i, j - i);
-               tris += t;
+               for (size_t i = 0; i < n; i++) if (RayMergeable(fr.instances[i])) pick.push_back((int)i);
+               // Too much to hold: whole meshes stay out, the ones with the fewest copies first (a lone big object wins
+               // least, a ray enters it once). If over a quarter of the copies would stay out nothing is merged: with
+               // half a garden merged a ray still enters every plant of the other half.
+               std::vector<long long> copies(mMeshes.size(), 0);
+               long long total = 0;
+               for (int i : pick) { copies[fr.instances[i].mesh]++; total += (long long)mMeshes[fr.instances[i].mesh].count / 3; }
+               if (total > kMergeTris)
+               {
+                  std::vector<int> order;
+                  for (size_t m = 0; m < copies.size(); m++) if (copies[m] > 0) order.push_back((int)m);
+                  std::sort(order.begin(), order.end(), [&](int a, int b) {
+                     return copies[a] != copies[b] ? copies[a] < copies[b] : mMeshes[a].count != mMeshes[b].count ? mMeshes[a].count > mMeshes[b].count : a < b; });
+                  size_t out = 0;
+                  for (int m : order)
+                  {
+                     if (total <= kMergeTris) break;
+                     total -= copies[m] * (long long)(mMeshes[m].count / 3);
+                     out += (size_t)copies[m]; copies[m] = 0;
+                  }
+                  if (out * 4 > pick.size()) pick.clear();
+                  pick.erase(std::remove_if(pick.begin(), pick.end(), [&](int i) { return copies[fr.instances[i].mesh] == 0; }), pick.end());
+               }
+               if (pick.size() < 2) pick.clear();
             }
-            i = j;
-         }
          uint64_t ck = 1469598103934665603ull;
          HMix(ck, &mMeshGen, 8);
-         for (const auto& r : runs)
+         for (int i : pick)
          {
-            HMix(ck, &r, sizeof(r));
-            HMix(ck, &fr.instances[r.first].mesh, 4);
-            for (size_t i = r.first; i < r.first + r.second; i++) HMix(ck, fr.instances[i].model, 64);
+            const uint32_t rm = RayMask(fr.instances[i]) | (CutOut(fr.instances[i]) ? 256u : 0u);
+            HMix(ck, &i, 4); HMix(ck, &fr.instances[i].mesh, 4); HMix(ck, &rm, 4); HMix(ck, fr.instances[i].model, 64);
          }
-         if (runs.empty()) ck = 0;
-         // Merge only copies that held still since the last frame. A moving scatter (B4's animated shell) would
-         // rebuild every cluster BLAS each frame and wait on it (172 ms a frame at B4 m, 43 ms unmerged); its copies
-         // stay plain TLAS instances, which rebuild in the frame. A still scatter merges from its second frame.
-         const bool clStill = ck == mClCand;
-         mClCand = ck;
-         if (!clStill && ck != mClKey)
+         if (pick.empty()) ck = 0;
+         // Merge only what held still since the last frame. A moving scatter (B4's animated shell) would rebuild every
+         // structure each frame and wait on it (172 ms a frame at B4 m, 43 ms unmerged); its copies stay plain TLAS
+         // instances, which rebuild in the frame. A still scatter merges from its second frame.
+         // A final render (many samples in one go) merges at once: its one frame has no second.
+         const bool still = mergeNow || ck == mMgCand;
+         mMgCand = ck;
+         if (!still && ck != mMgKey) { pick.clear(); ck = 0; }
+         if (ck != mMgKey)
          {
-            runs.clear();
-            ck = 0;
-         }
-         if (ck != mClKey)
-         {
-            if (!BuildClusters(fr, runs))
-            {
-               mClGpu.clear(); mClProto.clear(); mClBlas = [NSMutableArray array]; runs.clear(); ck = 0;
-            }
-            mClKey = ck;
+            if (!BuildMerged(fr, pick)) { mMgList.clear(); mMgSet.clear(); mMgBlas = [NSMutableArray array]; ck = 0; }
+            mMgKey = ck;
          }
          uint64_t tk = ck ^ 0x9e3779b97f4a7c15ull;
          HMix(tk, &mMeshGen, 8);
          HMix(tk, &n, sizeof(n));
-         mTlasSrc.clear();
-         size_t ri = 0;
-         for (size_t i = 0; i < n;)
+         // Entries: the merged structures (each under its first copy's record), then the lone instances; after them the
+         // records of the merged copies that have no entry of their own.
+         mTlasSrc.clear(); mTlasLink.clear();
+         std::vector<char> in1(n, 0);
+         for (int i : mMgList) in1[(size_t)i] = 1;
+         for (const Merged& m : mMgSet) mTlasSrc.push_back(mMgList[m.first]);
+         for (size_t i = 0; i < n; i++)
          {
-            if (ri < runs.size() && runs[ri].first == i) { i += runs[ri].second; ri++; continue; }
+            if (in1[i]) continue;
             const engine::Instance& in = fr.instances[i];
-            HMix(tk, in.model, 48); HMix(tk, &in.mesh, 4); HMix(tk, &in.castShadow, 1);
+            const uint32_t rm = RayMask(in) | (CutOut(in) ? 256u : 0u);
+            HMix(tk, in.model, 64); HMix(tk, &in.mesh, 4); HMix(tk, &rm, 4);
             mTlasSrc.push_back((int)i);
-            i++;
          }
-         for (size_t c = 0; c < mClGpu.size(); c++) mTlasSrc.push_back(-(int)c - 1);
+         const NSUInteger ne = mTlasSrc.size();
+         for (const Merged& m : mMgSet)
+         {
+            mTlasLink.push_back((uint32_t)mTlasSrc.size() - 1u); // geometry g >= 1 is record link + g
+            for (size_t k = 1; k < m.count; k++) mTlasSrc.push_back(mMgList[m.first + k]);
+         }
          if (mTlasValid && mTlas && !anyDirty && tk == mTlasKey)
             return true;
-         const NSUInteger ne = mTlasSrc.size();
          std::vector<MTLAccelerationStructureInstanceDescriptor> d(ne);
          for (NSUInteger e = 0; e < ne; e++)
          {
             MTLAccelerationStructureInstanceDescriptor& o = d[e];
-            o.options = MTLAccelerationStructureInstanceOptionOpaque;
             o.intersectionFunctionTableOffset = 0;
-            if (mTlasSrc[e] >= 0)
-            {
-               const engine::Instance& in = fr.instances[(size_t)mTlasSrc[e]];
-               for (int c = 0; c < 4; c++)
-                  o.transformationMatrix.columns[c] = MTLPackedFloat3Make(in.model[c * 4 + 0], in.model[c * 4 + 1], in.model[c * 4 + 2]);
-               o.mask = in.castShadow ? 0xFF : 0xFE; // bit 0 is what shadow rays test
-               o.accelerationStructureIndex = (uint32_t)std::max(0, std::min(in.mesh, (int)mBlas.count - 1));
-            }
-            else
-            {
-               const int c = -mTlasSrc[e] - 1;
-               for (int k = 0; k < 4; k++)
-                  o.transformationMatrix.columns[k] = MTLPackedFloat3Make(k == 0 ? 1.0f : 0.0f, k == 1 ? 1.0f : 0.0f, k == 2 ? 1.0f : 0.0f);
-               o.mask = fr.instances[(size_t)mClProto[c]].castShadow ? 0xFF : 0xFE;
-               o.accelerationStructureIndex = (uint32_t)(mBlas.count + c);
-            }
+            const engine::Instance& in = fr.instances[(size_t)mTlasSrc[e]];
+            const bool whole = e < mMgSet.size();
+            o.options = whole ? MTLAccelerationStructureInstanceOptionNone // each copy says for itself
+                              : CutOut(in) ? MTLAccelerationStructureInstanceOptionNonOpaque : MTLAccelerationStructureInstanceOptionOpaque;
+            for (int c = 0; c < 4; c++)
+               o.transformationMatrix.columns[c] = whole ? MTLPackedFloat3Make(c == 0 ? 1.0f : 0.0f, c == 1 ? 1.0f : 0.0f, c == 2 ? 1.0f : 0.0f)
+                                                         : MTLPackedFloat3Make(in.model[c * 4 + 0], in.model[c * 4 + 1], in.model[c * 4 + 2]);
+            o.mask = RayMask(in);
+            o.accelerationStructureIndex = whole ? (uint32_t)(mBlas.count + e) : (uint32_t)std::max(0, std::min(in.mesh, (int)mBlas.count - 1));
          }
-         NSArray* all = mClBlas.count ? [mBlas arrayByAddingObjectsFromArray:mClBlas] : mBlas;
+         NSArray* all = mMgBlas.count ? [mBlas arrayByAddingObjectsFromArray:mMgBlas] : mBlas;
          id<MTLBuffer> db = [mDev newBufferWithBytes:d.data() length:ne * sizeof(d[0]) options:MTLResourceStorageModeShared];
          MTLInstanceAccelerationStructureDescriptor* td = [MTLInstanceAccelerationStructureDescriptor descriptor];
          td.instanceCount = ne;
@@ -3167,23 +3647,14 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          [ae buildAccelerationStructure:mTlas descriptor:td scratchBuffer:mTlasScratch scratchBufferOffset:0];
          [ae endEncoding];
          mTlasKey = tk; mTlasValid = true;
-         if (std::getenv("INFINITE_ENGINE_PROF") && ck != 0)
-            std::fprintf(stderr, "ENGINE_PROF tlas entries=%lu clusters=%lu clusterTris=%lld\n", (unsigned long)ne, (unsigned long)mClGpu.size(), tris);
          return true;
       }
-      // Residency for the ray passes: the cluster buffers and structures besides the meshes'.
-      void UseClusters(id<MTLRenderCommandEncoder> e)
+      // Residency for the ray passes: the merged structures besides the meshes'.
+      void UseMerged(id<MTLRenderCommandEncoder> e)
       {
-         for (const Gpu& g : mClGpu)
-         {
-            [e useResource:g.vb usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
-            [e useResource:g.ib usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
-            [e useResource:g.uvb usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
-            [e useResource:g.wb usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
-         }
-         for (id<MTLAccelerationStructure> b in mClBlas) [e useResource:b usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
+         for (id<MTLAccelerationStructure> b in mMgBlas) [e useResource:b usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
       }
-      // The rays' per-entry records: an instance's own, or a cluster's (its first copy's material, world-space buffers).
+      // The rays' records: one for each entry, then the merged copies' (see BuildTlas).
       template <typename FillFn>
       std::vector<RInstH> RayInfo(const engine::Frame& fr, bool useSrc, FillFn fill)
       {
@@ -3191,18 +3662,11 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          std::vector<RInstH> info(ne + 1);
          for (size_t e = 0; e < ne; e++)
          {
-            const int s = useSrc ? mTlasSrc[e] : (int)e;
-            const engine::Instance& in = fr.instances[(size_t)(s >= 0 ? s : mClProto[(size_t)(-s - 1)])];
+            const engine::Instance& in = fr.instances[useSrc ? (size_t)mTlasSrc[e] : e];
             RInstH& o = info[e]; o = {};
             fill(in, o.mat);
-            if (s < 0)
-            {
-               const Gpu& g = mClGpu[(size_t)(-s - 1)];
-               for (int k = 0; k < 4; k++) o.normalM[k * 5] = 1.0f;
-               o.vb = g.vb.gpuAddress; o.ib = g.ib.gpuAddress; o.uvb = g.uvb.gpuAddress; o.wr = g.wb.gpuAddress;
-               continue;
-            }
             std::memcpy(o.normalM, in.normalMatrix, 64);
+            if (useSrc && e < mTlasLink.size()) std::memcpy(&o.normalM[15], &mTlasLink[e], 4);
             if (in.mesh >= 0 && in.mesh < (int)mMeshes.size())
             {
                const Gpu& g = mMeshes[in.mesh];
@@ -3402,6 +3866,8 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          [mBlas replaceObjectAtIndex:(NSUInteger)index withObject:as];
          if ((size_t)index < mBlasDirty.size())
             mBlasDirty[(size_t)index] = 0;
+         if ((size_t)index < mBlasRefit.size())
+            mBlasRefit[(size_t)index] = 1;
          return true;
       }
    private:
@@ -3518,9 +3984,9 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             }
          return g.vb && g.ib;
       }
-      // Refit-capable, so a mesh whose vertices move but whose topology holds (an animated ocean) is refitted in
-      // the frame's own command buffer instead of rebuilt and waited on.
-      static MTLPrimitiveAccelerationStructureDescriptor* BlasDesc(const Gpu& g)
+      // refit: a mesh whose vertices move but whose topology holds (an animated ocean) is refitted in the frame's own
+      // command buffer instead of rebuilt and waited on. That costs memory and tracing speed, so still meshes go without.
+      static MTLPrimitiveAccelerationStructureDescriptor* BlasDesc(const Gpu& g, bool refit)
       {
          MTLAccelerationStructureTriangleGeometryDescriptor* gd = [MTLAccelerationStructureTriangleGeometryDescriptor descriptor];
          gd.vertexBuffer = g.RV(); gd.vertexStride = 24;
@@ -3529,12 +3995,12 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          gd.opaque = YES;
          MTLPrimitiveAccelerationStructureDescriptor* ad = [MTLPrimitiveAccelerationStructureDescriptor descriptor];
          ad.geometryDescriptors = @[ gd ];
-         ad.usage = MTLAccelerationStructureUsageRefit;
+         ad.usage = refit ? MTLAccelerationStructureUsageRefit : MTLAccelerationStructureUsageNone;
          return ad;
       }
       id<MTLAccelerationStructure> BuildOneBlas(const Gpu& g)
       {
-         MTLPrimitiveAccelerationStructureDescriptor* ad = BlasDesc(g);
+         MTLPrimitiveAccelerationStructureDescriptor* ad = BlasDesc(g, true);
          const MTLAccelerationStructureSizes sz = [mDev accelerationStructureSizesWithDescriptor:ad];
          id<MTLAccelerationStructure> as = [mDev newAccelerationStructureWithSize:sz.accelerationStructureSize];
          id<MTLBuffer> scratch = [mDev newBufferWithLength:std::max<NSUInteger>(sz.buildScratchBufferSize, 16) options:MTLResourceStorageModePrivate];
@@ -3789,7 +4255,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             [ve setFragmentTexture:mDepth atIndex:0];
             [ve useResource:mTlas usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
             for (id<MTLAccelerationStructure> b in mBlas) [ve useResource:b usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
-            UseClusters(ve);
+            UseMerged(ve);
             [ve drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
             [ve endEncoding];
          }
@@ -3844,7 +4310,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             }
             for (id<MTLAccelerationStructure> b in mBlas)
                [enc useResource:b usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
-            UseClusters(enc);
+            UseMerged(enc);
          }
          [enc setRenderPipelineState:mrt ? mPso : mPsoDir];
          [enc setDepthStencilState:mDs];
@@ -3973,7 +4439,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                [te useResource:mTlas usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
                for (const Gpu& g : mMeshes) { [te useResource:g.RV() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; [te useResource:g.RI() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RU()) [te useResource:g.RU() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RW()) [te useResource:g.RW() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; }
                for (id<MTLAccelerationStructure> b in mBlas) [te useResource:b usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
-               UseClusters(te);
+               UseMerged(te);
                [te drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
                [te endEncoding];
             }
@@ -4199,11 +4665,20 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          FlushPending();
          MetalImage& img = static_cast<MetalImage&>(target);
          const MTLPixelFormat fmt = img.Half() ? MTLPixelFormatRGBA16Float : MTLPixelFormatBGRA8Unorm;
-         FieldLib(fr);
          static const bool sProf = getenv("INFINITE_ENGINE_PROF") != nullptr;
+         auto tLast = std::chrono::steady_clock::now();
+         auto stage = [&](const char* what) { // where a pass waits before its first ray
+            const auto now = std::chrono::steady_clock::now();
+            const double ms = std::chrono::duration<double, std::milli>(now - std::exchange(tLast, now)).count();
+            if (sProf && ms > 50.0) std::fprintf(stderr, "ENGINE_PROF stage %s ms=%.0f gpu_mb=%.0f\n", what, ms, mDev.currentAllocatedSize / 1048576.0);
+         };
+         FieldLib(fr);
+         stage("material program");
          auto fail = [&](const char* why) { if (sProf) std::fprintf(stderr, "ENGINE_PROF pathtrace failed: %s\n", why); return false; };
          if (!Pipeline(fmt)) return fail("pipeline");
-         if (!PtPipeline(fmt)) return fail("pt pipeline");
+         stage("live shader");
+         if (!PtPipeline(fmt, fr)) return fail("pt pipeline");
+         stage("path shader");
          if (!PtTargets(img.Width(), img.Height())) return fail("pt targets");
          FrameU f = {};
          FillFrame(f, fr);
@@ -4212,11 +4687,12 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          float inv[16];
          if (!Inv4(fr.viewProj, inv))
             return fail("camera");
-         if (reset) mPtN = 0;
+         if (reset) { mPtN = 0; mPtNoise = -1.0f; }
          id<MTLCommandBuffer> cb = [mQueue commandBuffer];
          PrepareMaps(cb, fr);
-         if (!BuildTlas(cb, fr))
+         if (!BuildTlas(cb, fr, spp >= 8 || fr.settleMid))
             return fail("tlas"); // also on --frame's first cooks, before the meshes have loaded
+         stage("ray tree");
          if (mArgTlas != mTlas)
          {
             if (!mArgEnc) mArgEnc = [mFsFn newArgumentEncoderWithBufferIndex:3];
@@ -4240,7 +4716,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          {
             const engine::Instance& in = fr.instances[i];
             if (entOf[i] < 0)
-               continue; // clustered copies carry no emission
+               continue;
             const float lum = 0.2126f * in.emission[0] + 0.7152f * in.emission[1] + 0.0722f * in.emission[2];
             if (lum <= 0.0f || in.mesh < 0 || in.mesh >= (int)mMeshes.size())
                continue;
@@ -4309,20 +4785,85 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             }
             glass = true;
          }
-         const bool caus = glass && f.fld[1] > 0.5f && CausPipeline();
+         const bool caus = glass && fr.caustics && f.fld[1] > 0.5f && CausPipeline();
          float cU[8] = {};
          if (caus)
          {
             float rad = 0.0f;
             for (int a = 0; a < 3; a++) { cU[a] = 0.5f * (cLo[a] + cHi[a]); rad += (cHi[a] - cLo[a]) * (cHi[a] - cLo[a]); }
             cU[3] = 0.5f * std::sqrt(rad) * 1.02f;
-            cU[4] = cU[3] / 48.0f; cU[5] = (float)(kCausSide * kCausSide); cU[7] = f.fld[1];
+            cU[4] = cU[3] / 48.0f;
+            // Glass bigger than its distance from the eye (a sea overhead) would get metre-wide cells whose 4h bins
+            // reach through a roof to the floor below: there the view sets the size, 2 % of the way to the glass.
+            float gap = 0.0f;
+            for (int a = 0; a < 3; a++) { const float g = std::max({ cLo[a] - fr.eye[a], fr.eye[a] - cHi[a], 0.0f }); gap += g * g; }
+            if (gap > 0.0f) cU[4] = std::max(std::min(cU[4], 0.02f * std::sqrt(gap)), cU[3] / 2048.0f);
+            cU[5] = (float)(kCausSide * kCausSide); cU[7] = f.fld[1];
          }
-         for (int s = 0; s < std::max(1, spp); s++)
+         // The GPU finishes one job before it draws the desktop, so a settle pass goes out in small ones: scissored
+         // tiles sized from the last one's time to stay near kJobMs. Same rays, same picture. A job takes as long as its
+         // slowest path however few pixels it has, so jobs never go below kJobMinPx, and two queues take turns: the next
+         // job starts while the last one's slow tiles finish (one queue runs its passes one after another).
+         // INFINITE_ENGINE_JOBMS sets the target; 0 sends each pass whole.
+         static const double kJobMs = [] { const char* e = getenv("INFINITE_ENGINE_JOBMS"); return e ? std::atof(e) : 25.0; }();
+         static const double kJobMinPx = 8192.0;
+         if (!mPtQueue) mPtQueue = [mDev newCommandQueue];
+         double gpuSum = 0.0, longest = 0.0, lastEnd = 0.0; int jobs = 0; bool ok = true;
+         std::deque<std::pair<id<MTLCommandBuffer>, double>> flight; // and the pixels each one traces (0: no tile)
+         auto finish = [&](size_t left) { // waits for the oldest jobs until only `left` are in flight
+            while (flight.size() > left)
+            {
+               id<MTLCommandBuffer> b = flight.front().first; const double px = flight.front().second;
+               flight.pop_front();
+               WaitChecked(b, "PathTrace");
+               ok = ok && b.status == MTLCommandBufferStatusCompleted;
+               const double ms = std::max(0.0, b.GPUEndTime - std::max(b.GPUStartTime, lastEnd)) * 1000.0;
+               lastEnd = std::max(lastEnd, b.GPUEndTime);
+               gpuSum += ms; longest = std::max(longest, ms); jobs++;
+               if (px > 0.0 && kJobMs > 0.0) // half the old guess, half what this job's own pace suggests
+                  mPtJobPx = std::clamp(0.5 * mPtJobPx + 0.5 * px * std::clamp(kJobMs / std::max(ms, 0.2), 0.4, 4.0), kJobMinPx, 1e9);
+            }
+         };
+         auto send = [&](id<MTLCommandBuffer> b, double px) { [b commit]; flight.push_back({ b, px }); finish(1); };
+         auto run = [&](id<MTLCommandBuffer> b) { [b commit]; flight.push_back({ b, 0.0 }); finish(0); };
+         run(cb); // maps and the scene tree
+         stage("lights and tables");
+         const NSUInteger lcLen = ((NSUInteger)1 << 20) * 5 * 4;
+         if (!mLcBuf) mLcBuf = [mDev newBufferWithLength:lcLen options:MTLResourceStorageModePrivate | MTLResourceHazardTrackingModeUntracked];
+         if (mPtN == 0)
+         {
+            cb = [mQueue commandBuffer];
+            id<MTLBlitCommandEncoder> bl = [cb blitCommandEncoder];
+            [bl fillBuffer:mLcBuf range:NSMakeRange(0, lcLen) value:0];
+            [bl endEncoding];
+            run(cb);
+         }
+         const int W = img.Width(), H = img.Height(), kTile = 32;
+         for (int s = 0; s < std::max(1, spp) && ok; s++)
          {
             const int cur = 1 - mPtCur;
+            struct { float invVP[16]; float info[4]; float em[4]; float lens[4], lr[4], lu[4], lf[4], fog[4], fogC[4], fogLo[4], fogHi[4], fogN[4], rest[4]; } pu;
+            constexpr float kRest = 0.5f;
+            pu.rest[0] = mPtN >= 16 && mPtNoise > 0.0f ? kRest * mPtNoise : 0.0f; pu.rest[1] = pu.rest[2] = pu.rest[3] = 0.0f;
+            pu.fog[0] = fr.fogDensity; pu.fog[1] = fr.fogAnisotropy; pu.fog[2] = fr.fogFalloff;
+            for (int k = 0; k < 3; k++) { pu.fogC[k] = fr.fogColor[k]; pu.fogLo[k] = fr.fogMin[k]; pu.fogHi[k] = fr.fogMax[k]; }
+            pu.fogN[0] = fr.fogPatch; pu.fogN[1] = 1.0f / std::max(fr.fogPatchSize, 1e-3f);
+            static const bool sCache = !R3dAbOn("NOCACHE"); // off: every path runs its full length, for a reference
+            pu.fogN[2] = sCache ? 1.0f : 0.0f; // the light cache
+            // In haze and off shiny surfaces its cells are a little off, and more samples do not average that away. There its
+            // share falls as 1/n once the picture is past a quick one: a quick render keeps the speed, a long one settles on the true light.
+            pu.fogN[3] = mPtN < kLcFull ? 1.0f : (float)kLcFull / (float)(mPtN + 1);
+            pu.fog[3] = fr.fogAbsorb[0]; pu.fogLo[3] = fr.fogAbsorb[1]; pu.fogHi[3] = fr.fogAbsorb[2];
+            pu.lens[0] = fr.lensRadius; pu.lens[1] = fr.focusDist; pu.lens[2] = fr.bokeh[0]; pu.lens[3] = fr.bokeh[1];
+            for (int k = 0; k < 3; k++) { pu.lr[k] = fr.camRight[k]; pu.lu[k] = fr.camUp[k]; pu.lf[k] = fr.camFwd[k]; }
+            pu.lr[3] = fr.bokeh[2]; pu.lu[3] = fr.lensCatEye; pu.lf[3] = fr.lensDistortion; pu.fogC[3] = fr.lensCA;
+            std::memcpy(pu.invVP, inv, 64);
+            pu.info[0] = (float)mPtN; pu.info[1] = (float)std::max(1, bounces); pu.info[2] = (float)(mPtFrame++); pu.info[3] = (float)img.Width();
+            const bool envLight = mEnvCdf && mEnvBound == mEnvTex; // the HDRI can be sampled as a light
+            pu.em[0] = (float)ems.size(); pu.em[1] = pEm; pu.em[2] = envLight ? 1.0f : 0.0f; pu.em[3] = caus ? cU[4] : 0.0f;
             if (caus)
             {
+               cb = [mQueue commandBuffer];
                id<MTLBlitCommandEncoder> bl = [cb blitCommandEncoder];
                [bl fillBuffer:mCausBuf range:NSMakeRange(0, mCausBuf.length) value:0];
                [bl endEncoding];
@@ -4335,6 +4876,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                cU[6] = (float)mPtN;
                [ce setFragmentBytes:cU length:sizeof(cU) atIndex:0];
                [ce setFragmentBytes:&f length:sizeof(f) atIndex:1];
+               [ce setFragmentBytes:&pu length:sizeof(pu) atIndex:2];
                [ce setFragmentBuffer:mArgBuf offset:0 atIndex:3];
                [ce setFragmentBuffer:infoBuf offset:0 atIndex:4];
                [ce setFragmentBuffer:mLightBuf offset:0 atIndex:6];
@@ -4343,72 +4885,66 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                [ce useResource:mTlas usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
                for (const Gpu& g : mMeshes) { [ce useResource:g.RV() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; [ce useResource:g.RI() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RU()) [ce useResource:g.RU() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RW()) [ce useResource:g.RW() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; }
                for (id<MTLAccelerationStructure> b in mBlas) [ce useResource:b usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
-               UseClusters(ce);
+               UseMerged(ce);
                [ce drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
                [ce endEncoding];
+               run(cb);
             }
-            MTLRenderPassDescriptor* rp = [MTLRenderPassDescriptor renderPassDescriptor];
             id<MTLTexture> outs[3] = { mPtAcc[cur], mPtAux[cur], mPtGd[cur] };
-            for (int k = 0; k < 3; k++)
+            for (int y = 0, x = 0; y < H && ok;)
             {
-               rp.colorAttachments[k].texture = outs[k];
-               rp.colorAttachments[k].loadAction = MTLLoadActionDontCare;
-               rp.colorAttachments[k].storeAction = MTLStoreActionStore;
+               // Whole-width bands once a job holds a row of tiles, else part of one row.
+               const int band = kJobMs > 0.0 ? (int)(mPtJobPx / (double)(W * kTile)) : H / kTile + 1;
+               const int tw = x == 0 && band >= 1 ? W : std::min(W - x, std::max(1, (int)(mPtJobPx / (kTile * kTile))) * kTile);
+               const int th = std::min(H - y, x == 0 && band >= 1 ? band * kTile : kTile);
+               MTLRenderPassDescriptor* rp = [MTLRenderPassDescriptor renderPassDescriptor];
+               rp.renderTargetWidth = W; rp.renderTargetHeight = H; rp.defaultRasterSampleCount = 1;
+               rp.tileWidth = rp.tileHeight = 16; // one core traces one tile: at 32 the last ones take 14 ms with the rest idle
+               cb = [((mPtFlip++ & 1) ? mPtQueue : mQueue) commandBuffer];
+               id<MTLRenderCommandEncoder> e = [cb renderCommandEncoderWithDescriptor:rp];
+               [e setRenderPipelineState:mPtPso];
+               [e setFragmentBytes:&pu length:sizeof(pu) atIndex:0];
+               [e setFragmentBytes:&f length:sizeof(f) atIndex:1];
+               [e setFragmentBuffer:mArgBuf offset:0 atIndex:3];
+               [e setFragmentBuffer:infoBuf offset:0 atIndex:4];
+               [e setFragmentBuffer:mEmBuf offset:0 atIndex:5];
+               [e setFragmentBuffer:mLightBuf offset:0 atIndex:6];
+               [e setFragmentBuffer:caus ? mCausBuf : mEmBuf offset:0 atIndex:7];
+               [e setFragmentBuffer:mLcBuf offset:0 atIndex:12];
+               [e setFragmentTexture:ELut() atIndex:8];
+               [e setFragmentTexture:mEnvBound atIndex:9];
+               [e setFragmentTexture:mPtAcc[mPtCur] atIndex:0];
+               [e setFragmentTexture:mPtAux[mPtCur] atIndex:1];
+               [e setFragmentTexture:mPtGd[mPtCur] atIndex:2];
+               for (int k = 0; k < 3; k++) [e setFragmentTexture:outs[k] atIndex:4 + k];
+               [e setFragmentTexture:envLight ? mEnvCdf : mEnvBound atIndex:3];
+               BindMaps(e);
+               [e useResource:mTlas usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
+               for (const Gpu& g : mMeshes) { [e useResource:g.RV() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; [e useResource:g.RI() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RU()) [e useResource:g.RU() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RW()) [e useResource:g.RW() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; }
+               for (id<MTLAccelerationStructure> b in mBlas) [e useResource:b usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
+               UseMerged(e);
+               [e setScissorRect:MTLScissorRect{ (NSUInteger)x, (NSUInteger)y, (NSUInteger)tw, (NSUInteger)th }];
+               [e drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
+               [e endEncoding];
+               send(cb, (double)tw * th);
+               x += tw;
+               if (x >= W) { x = 0; y += th; }
             }
-            id<MTLRenderCommandEncoder> e = [cb renderCommandEncoderWithDescriptor:rp];
-            [e setRenderPipelineState:mPtPso];
-            struct { float invVP[16]; float info[4]; float em[4]; float lens[4], lr[4], lu[4], lf[4], fog[4], fogC[4], fogLo[4], fogHi[4]; } pu;
-            pu.fog[0] = fr.fogDensity; pu.fog[1] = fr.fogAnisotropy; pu.fog[2] = fr.fogFalloff; pu.fog[3] = 0.0f;
-            for (int k = 0; k < 3; k++) { pu.fogC[k] = fr.fogColor[k]; pu.fogLo[k] = fr.fogMin[k]; pu.fogHi[k] = fr.fogMax[k]; }
-            pu.fogLo[3] = pu.fogHi[3] = 0.0f;
-            pu.lens[0] = fr.lensRadius; pu.lens[1] = fr.focusDist; pu.lens[2] = fr.bokeh[0]; pu.lens[3] = fr.bokeh[1];
-            for (int k = 0; k < 3; k++) { pu.lr[k] = fr.camRight[k]; pu.lu[k] = fr.camUp[k]; pu.lf[k] = fr.camFwd[k]; }
-            pu.lr[3] = fr.bokeh[2]; pu.lu[3] = fr.lensCatEye; pu.lf[3] = fr.lensDistortion; pu.fogC[3] = fr.lensCA;
-            std::memcpy(pu.invVP, inv, 64);
-            pu.info[0] = (float)mPtN; pu.info[1] = (float)std::max(1, bounces); pu.info[2] = (float)(mPtFrame++); pu.info[3] = (float)img.Width();
-            const bool envLight = mEnvCdf && mEnvBound == mEnvTex; // the HDRI can be sampled as a light
-            pu.em[0] = (float)ems.size(); pu.em[1] = pEm; pu.em[2] = envLight ? 1.0f : 0.0f; pu.em[3] = caus ? cU[4] : 0.0f;
-            [e setFragmentBytes:&pu length:sizeof(pu) atIndex:0];
-            [e setFragmentBytes:&f length:sizeof(f) atIndex:1];
-            [e setFragmentBuffer:mArgBuf offset:0 atIndex:3];
-            [e setFragmentBuffer:infoBuf offset:0 atIndex:4];
-            [e setFragmentBuffer:mEmBuf offset:0 atIndex:5];
-            [e setFragmentBuffer:mLightBuf offset:0 atIndex:6];
-            [e setFragmentBuffer:caus ? mCausBuf : mEmBuf offset:0 atIndex:7];
-            [e setFragmentTexture:ELut() atIndex:8];
-            [e setFragmentTexture:mEnvBound atIndex:9];
-            [e setFragmentTexture:mPtAcc[mPtCur] atIndex:0];
-            [e setFragmentTexture:mPtAux[mPtCur] atIndex:1];
-            [e setFragmentTexture:mPtGd[mPtCur] atIndex:2];
-            [e setFragmentTexture:envLight ? mEnvCdf : mEnvBound atIndex:3];
-            BindMaps(e);
-            [e useResource:mTlas usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
-            for (const Gpu& g : mMeshes) { [e useResource:g.RV() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; [e useResource:g.RI() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RU()) [e useResource:g.RU() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RW()) [e useResource:g.RW() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; }
-            for (id<MTLAccelerationStructure> b in mBlas) [e useResource:b usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
-            UseClusters(e);
-            [e drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
-            [e endEncoding];
+            finish(0); // the next pass reads this one
             mPtCur = cur; mPtN++;
          }
+         if (fr.settleMid)
+         {
+            if (gpuMs) *gpuMs = gpuSum;
+            if (sProf) std::fprintf(stderr, "ENGINE_PROF jobs=%d longest_ms=%.1f\n", jobs, longest);
+            return ok; // the last measured noise stands for the samples between
+         }
+         cb = [mQueue commandBuffer];
          id<MTLTexture> dn = mDenoise ? Denoise(cb, img.Width(), img.Height()) : nil;
-         MTLRenderPassDescriptor* rp = [MTLRenderPassDescriptor renderPassDescriptor];
-         rp.colorAttachments[0].texture = img.Tex();
-         rp.colorAttachments[0].loadAction = MTLLoadActionDontCare;
-         rp.colorAttachments[0].storeAction = MTLStoreActionStore;
-         id<MTLRenderCommandEncoder> e = [cb renderCommandEncoderWithDescriptor:rp];
-         float ru[8] = { (float)mPtN, (float)fr.tonemap, fr.exposure, dn ? 1.0f : 0.0f, fr.clearSrgb[0], fr.clearSrgb[1], fr.clearSrgb[2], 0 };
-         [e setRenderPipelineState:mPtResPso];
-         [e setFragmentBytes:ru length:sizeof(ru) atIndex:0];
-         [e setFragmentTexture:mPtAcc[mPtCur] atIndex:0];
-         [e setFragmentTexture:mPtAux[mPtCur] atIndex:1];
-         [e setFragmentTexture:dn ? dn : mPtAcc[mPtCur] atIndex:2];
-         [e setFragmentTexture:dn ? mDnG : mPtGd[mPtCur] atIndex:3];
-         [e drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
-         [e endEncoding];
-         Bloom(cb, img, fr, img.Tex().pixelFormat);
-         [cb commit];
-         WaitChecked(cb, __func__);
-         if (gpuMs) *gpuMs = (cb.GPUEndTime - cb.GPUStartTime) * 1000.0;
+         PtResolve(cb, img, fr, dn, dn ? 1.0f : 0.0f);
+         run(cb);
+         if (gpuMs) *gpuMs = gpuSum;
+         if (sProf) std::fprintf(stderr, "ENGINE_PROF jobs=%d longest_ms=%.1f\n", jobs, longest);
          mPtNoise = -1.0f;
          if (dn && mDnHist && cb.status == MTLCommandBufferStatusCompleted)
          {
@@ -4421,11 +4957,235 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                if (run * 100 >= total * 95) { mPtNoise = (float)(i + 1) / 400.0f; break; }
             }
          }
-         return cb.status == MTLCommandBufferStatusCompleted;
+         return ok;
       }
       float PathTraceNoise() const override { return mPtNoise; }
+      static constexpr int kLcFull = 16; // samples that lean on the light cache fully
+      // The recipe measured best on the reference scenes: normals and colours cleaned first, then the light with them
+      // as exact guides. In place, in tiles (250 MB): full HD in one piece takes 4.5 GB.
+      static const Oidn* CleanLib()
+      {
+         NSString* dir = [[NSBundle mainBundle] privateFrameworksPath];
+         return Oidn::Get(dir ? std::string(dir.UTF8String) + "/libOpenImageDenoise.dylib" : std::string());
+      }
+      // The cleaner over colour, albedo and normal (float RGBA rows), colour cleaned in place.
+      static bool CleanRun(const Oidn* o, id<MTLBuffer> const buf[3], NSUInteger w, NSUInteger h, std::string& why)
+      {
+         const NSUInteger row = w * 16;
+         Oidn::H d = o->NewDevice(5); // Metal
+         if (!d) { why = "no Metal cleaner on this Mac"; return false; }
+         o->CommitDevice(d);
+         Oidn::H b[3] = {};
+         for (int k = 0; k < 3; k++) b[k] = o->NewSharedMetalBuffer(d, (__bridge void*)buf[k]);
+         auto filter = [&](int pic, const char* name, bool guided) {
+            @autoreleasepool { // its Metal memory goes back before the next picture is cleaned, not after all three
+            Oidn::H f = o->NewFilter(d, "RT");
+            auto image = [&](const char* as, int k) { o->SetFilterImage(f, as, b[k], 3 /* FLOAT3 */, w, h, 0, 16, row); };
+            image(name, pic); image("output", pic);
+            if (guided) { image("albedo", 1); image("normal", 2); o->SetFilterBool(f, "hdr", true); o->SetFilterBool(f, "cleanAux", true); }
+            o->SetFilterInt(f, "maxMemoryMB", 250);
+            o->CommitFilter(f); o->ExecuteFilter(f); o->ReleaseFilter(f);
+            }
+         };
+         if (b[0] && b[1] && b[2]) { filter(1, "albedo", false); filter(2, "normal", false); filter(0, "color", true); }
+         const char* msg = nullptr;
+         const int err = o->GetDeviceError(d, &msg);
+         const bool ok = !err && b[0] && b[1] && b[2];
+         if (!ok) why = msg ? msg : "the cleaner could not start";
+         for (Oidn::H q : b) if (q) o->ReleaseBuffer(q);
+         o->ReleaseDevice(d);
+         return ok;
+      }
+      // One lucky path can leave a lone bright pixel that CleanMix would take for detail. A channel brighter than all but one
+      // of its eight neighbours is brought down to them, if the pixel's own noise can explain it; a hair or an edge has two.
+      static void DropSpecks(std::vector<float>& raw, std::vector<float>& var, int w, int h)
+      {
+         struct Fix { size_t i; float c[3]; };
+         std::vector<Fix> fix;
+         for (int y = 1; y < h - 1; y++)
+            for (int x = 1; x < w - 1; x++)
+            {
+               const size_t i = (size_t)y * w + x;
+               const float* p = &raw[i * 3];
+               Fix f{ i, { p[0], p[1], p[2] } };
+               bool cut = false;
+               for (int j = 0; j < 3; j++)
+               {
+                  float a = 0.0f, b = 0.0f; // the brightest neighbour and the next
+                  for (int dy = -1; dy <= 1; dy++)
+                     for (int dx = -1; dx <= 1; dx++)
+                     {
+                        if (!dx && !dy) continue;
+                        const float v = raw[(size_t)((ptrdiff_t)i + dy * w + dx) * 3 + j];
+                        if (v > a) { b = a; a = v; } else if (v > b) b = v;
+                     }
+                  if (p[j] > b) { f.c[j] = b; cut = true; }
+               }
+               if (!cut) continue;
+               const float d = 0.2126f * (p[0] - f.c[0]) + 0.7152f * (p[1] - f.c[1]) + 0.0722f * (p[2] - f.c[2]);
+               if (d * d < 9.0f * var[i]) fix.push_back(f);
+            }
+         for (const Fix& f : fix)
+            for (int j = 0; j < 3; j++) raw[f.i * 3 + j] = f.c[j];
+      }
+      // The cleaner also wipes real detail (fur, grain in a material), and more samples do not bring it back. Where raw and
+      // cleaned differ by more than the measured noise explains, the rest is that lost detail: the two are mixed to the
+      // least expected error, over 7x7 pixels. c: cleaned RGBA; raw: RGB before; var: noise of raw's mean, as luminance squared.
+      static void CleanMix(float* c, const std::vector<float>& raw, const std::vector<float>& var, int w, int h)
+      {
+         constexpr int R = 3;
+         auto lum = [](const float* p) { return 0.2126f * p[0] + 0.7152f * p[1] + 0.0722f * p[2]; };
+         std::vector<float> rowD((size_t)w * (2 * R + 1)), rowV((size_t)w * (2 * R + 1)), sumD(w), sumV(w), mix(w);
+         auto fill = [&](int y, int slot) {
+            for (int x = 0; x < w; x++)
+            {
+               const size_t i = (size_t)y * w + x;
+               const float lc = lum(c + i * 4), d = lum(&raw[i * 3]) - lc, k = 1.0f / (lc * lc + 1e-4f); // relative: a lamp does not outvote its surroundings
+               rowD[(size_t)slot * w + x] = d * d * k; rowV[(size_t)slot * w + x] = 1.3f * var[i] * k; // 1.3: measured, a little doubt keeps grain out
+            }
+         };
+         constexpr int N = 2 * R + 1;
+         std::fill(rowD.begin(), rowD.end(), 0.0f); std::fill(rowV.begin(), rowV.end(), 0.0f);
+         for (int y = 0; y < std::min(R, h); y++) fill(y, y % N);
+         for (int y = 0; y < h; y++)
+         {
+            const int in = y + R;
+            if (in < h) fill(in, in % N);
+            else { std::fill_n(rowD.begin() + (size_t)(in % N) * w, w, 0.0f); std::fill_n(rowV.begin() + (size_t)(in % N) * w, w, 0.0f); }
+            for (int x = 0; x < w; x++)
+            {
+               float a = 0.0f, b = 0.0f;
+               for (int k = 0; k < N; k++) { a += rowD[(size_t)k * w + x]; b += rowV[(size_t)k * w + x]; }
+               sumD[x] = a; sumV[x] = b;
+            }
+            for (int x = 0; x < w; x++)
+            {
+               float D = 0.0f, V = 0.0f;
+               for (int k = std::max(0, x - R); k <= std::min(w - 1, x + R); k++) { D += sumD[k]; V += sumV[k]; }
+               const float lost = std::max(D - V, 0.0f);
+               mix[x] = lost > 0.0f ? lost / (lost + V) : 0.0f;
+            }
+            for (int x = 0; x < w; x++)
+            {
+               const size_t i = (size_t)y * w + x;
+               for (int j = 0; j < 3; j++) c[i * 4 + j] += (raw[i * 3 + j] - c[i * 4 + j]) * mix[x];
+            }
+         }
+      }
+      // Its first run compiles its Metal programs (about a second): a 64-pixel picture does that while the real one traces.
+      void PathTraceCleanWarm() override
+      {
+         if (std::exchange(mCleanWarmed, true)) return;
+         mCleanWarm = std::thread([dev = mDev] {
+            @autoreleasepool
+            {
+               const Oidn* o = CleanLib();
+               if (!o) return;
+               id<MTLBuffer> buf[3]; std::string why;
+               for (id<MTLBuffer> __strong& b : buf) b = [dev newBufferWithLength:64 * 64 * 16 options:MTLResourceStorageModeShared];
+               if (buf[0] && buf[1] && buf[2]) CleanRun(o, buf, 64, 64, why);
+            }
+         });
+      }
+      bool PathTraceClean(SharedImage& target, const engine::Frame& fr, std::string& why) override
+      {
+         @autoreleasepool
+         {
+            const Oidn* o = CleanLib();
+            if (!o) { why = "Open Image Denoise is not installed (or older than 2.0)"; return false; }
+            MetalImage& img = static_cast<MetalImage&>(target);
+            const NSUInteger w = (NSUInteger)img.Width(), h = (NSUInteger)img.Height(), row = w * 16;
+            if (!mPtAcc[mPtCur] || mPtN < 1 || mPtAcc[mPtCur].width != w || mPtAcc[mPtCur].height != h) { why = "no traced picture"; return false; }
+            id<MTLTexture> src[3] = { mPtAcc[mPtCur], mPtAux[mPtCur], mPtGd[mPtCur] };
+            // The spare half of the sample targets and the simple cleaner's textures are not read again: their room
+            // (about 170 MB at full HD) goes to the cleaner. The next pass makes them anew.
+            mPtAcc[1 - mPtCur] = mPtAux[1 - mPtCur] = mPtGd[1 - mPtCur] = nil;
+            mDnC[0] = mDnC[1] = mDnG = mDnA = nil;
+            id<MTLBuffer> buf[3];
+            id<MTLCommandBuffer> cb = [mQueue commandBuffer];
+            id<MTLBlitCommandEncoder> bl = [cb blitCommandEncoder];
+            for (int k = 0; k < 3; k++)
+            {
+               buf[k] = [mDev newBufferWithLength:row * h options:MTLResourceStorageModeShared];
+               if (!buf[k]) { [bl endEncoding]; why = "out of memory"; return false; }
+               [bl copyFromTexture:src[k] sourceSlice:0 sourceLevel:0 sourceOrigin:MTLOriginMake(0, 0, 0) sourceSize:MTLSizeMake(w, h, 1)
+                          toBuffer:buf[k] destinationOffset:0 destinationBytesPerRow:row destinationBytesPerImage:row * h];
+            }
+            [bl endEncoding];
+            [cb commit];
+            WaitChecked(cb, "PathTraceClean");
+            float* c = (float*)buf[0].contents; float* a = (float*)buf[1].contents; float* n = (float*)buf[2].contents;
+            const bool mix = mPtN >= 8; // fewer samples do not know their own noise
+            std::vector<float> raw(mix ? w * h * 3 : 0), var(mix ? w * h : 0);
+            for (size_t i = 0; i < w * h * 4; i += 4)
+            {
+               const float k = c[i + 3] > 0.0f ? 1.0f / c[i + 3] : 0.0f; // means over the samples that hit
+               for (int j = 0; j < 3; j++) { c[i + j] *= k; a[i + j] = std::clamp(a[i + j] * k, 0.0f, 1.0f); n[i + j] *= k; }
+               if (!mix) continue;
+               const float hits = c[i + 3], m = 0.2126f * c[i] + 0.7152f * c[i + 1] + 0.0722f * c[i + 2];
+               for (int j = 0; j < 3; j++) raw[i / 4 * 3 + j] = c[i + j];
+               var[i / 4] = hits > 1.5f ? std::max(a[i + 3] * k - m * m, 0.0f) / (hits - 1.0f) : m * m; // hardly covered: its noise is not known, so it is not taken for detail
+            }
+            if (mCleanWarm.joinable()) mCleanWarm.join();
+            if (std::getenv("INFINITE_ENGINE_PROF")) std::fprintf(stderr, "ENGINE_PROF clean gpu_mb=%.0f\n", mDev.currentAllocatedSize / 1048576.0);
+            if (!CleanRun(o, buf, w, h, why)) return false;
+            if (mix) DropSpecks(raw, var, (int)w, (int)h);
+            if (mix) CleanMix(c, raw, var, (int)w, (int)h);
+            // INFINITE_ENGINE_LIGHT=file: the cleaned light as float RGBA, so exposure, contrast and sun glare can be set later without a render.
+            // A '#' in the name becomes the running number of the cleaned picture, so a movie keeps every frame's light.
+            if (const char* lp = std::getenv("INFINITE_ENGINE_LIGHT"); lp && *lp)
+            {
+               std::string name = lp;
+               if (const size_t at = name.find('#'); at != std::string::npos)
+               {
+                  char num[16]; std::snprintf(num, sizeof num, "%06d", mLightCount++);
+                  name.replace(at, 1, num);
+               }
+               const std::string part = name + ".part"; // renamed when whole: a reader never sees half a picture
+               bool all = false;
+               if (FILE* lf = fopen(part.c_str(), "wb"))
+               {
+                  all = fwrite(c, row, h, lf) == h;
+                  all = fclose(lf) == 0 && all && std::rename(part.c_str(), name.c_str()) == 0;
+               }
+               if (!all) fprintf(stderr, "Infinite: could not write %s\n", name.c_str());
+            }
+            MTLTextureDescriptor* td = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA32Float width:w height:h mipmapped:NO];
+            td.usage = MTLTextureUsageShaderRead; td.storageMode = MTLStorageModePrivate;
+            id<MTLTexture> out = [mDev newTextureWithDescriptor:td];
+            if (!out) { why = "out of memory"; return false; }
+            cb = [mQueue commandBuffer];
+            bl = [cb blitCommandEncoder];
+            [bl copyFromBuffer:buf[0] sourceOffset:0 sourceBytesPerRow:row sourceBytesPerImage:row * h sourceSize:MTLSizeMake(w, h, 1)
+                     toTexture:out destinationSlice:0 destinationLevel:0 destinationOrigin:MTLOriginMake(0, 0, 0)];
+            [bl endEncoding];
+            PtResolve(cb, img, fr, out, 2.0f);
+            [cb commit];
+            WaitChecked(cb, "PathTraceClean");
+            return cb.status == MTLCommandBufferStatusCompleted;
+         }
+      }
 
    private:
+      // Accumulated samples to the picture. dnMode 0: as traced; 1: dn is the a-trous light (times albedo); 2: dn is the colour.
+      void PtResolve(id<MTLCommandBuffer> cb, MetalImage& img, const engine::Frame& fr, id<MTLTexture> dn, float dnMode)
+      {
+         MTLRenderPassDescriptor* rp = [MTLRenderPassDescriptor renderPassDescriptor];
+         rp.colorAttachments[0].texture = img.Tex();
+         rp.colorAttachments[0].loadAction = MTLLoadActionDontCare;
+         rp.colorAttachments[0].storeAction = MTLStoreActionStore;
+         id<MTLRenderCommandEncoder> e = [cb renderCommandEncoderWithDescriptor:rp];
+         float ru[8] = { (float)mPtN, (float)fr.tonemap, fr.exposure, dnMode, fr.clearSrgb[0], fr.clearSrgb[1], fr.clearSrgb[2], 0 };
+         [e setRenderPipelineState:mPtResPso];
+         [e setFragmentBytes:ru length:sizeof(ru) atIndex:0];
+         [e setFragmentTexture:mPtAcc[mPtCur] atIndex:0];
+         [e setFragmentTexture:mPtAux[mPtCur] atIndex:1];
+         [e setFragmentTexture:dn ? dn : mPtAcc[mPtCur] atIndex:2];
+         [e setFragmentTexture:dnMode == 1.0f ? mDnG : mPtGd[mPtCur] atIndex:3];
+         [e drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
+         [e endEncoding];
+         Bloom(cb, img, fr, img.Tex().pixelFormat);
+      }
       void CullBatches(id<MTLCommandBuffer> cb, const engine::Frame& fr, int widthPx)
       {
          if (fr.batches.empty() || !mCullPso)
@@ -4494,17 +5254,30 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          mCausTgt = [mDev newTextureWithDescriptor:td];
          return mCausBuf && mCausTgt;
       }
-      bool PtPipeline(MTLPixelFormat fmt)
+      int mPtKind = 0;
+      bool PtPipeline(MTLPixelFormat fmt, const engine::Frame& fr)
       {
-         if (mPtPso && mPtResPso && mPtFmt == fmt)
+         bool cut = false, plain = true; // the shader's kCut and kPlain
+         for (const engine::Instance& in : fr.instances)
+         {
+            const bool c = CutOut(in);
+            cut |= c;
+            if (in.castShadow && ((!c && (in.opacity < 1.0f || in.mapOpacity >= 0)) || in.noShadowMask != 0)) plain = false;
+         }
+         if (@available(macOS 12.0, *)) {} else { plain = plain && !cut; cut = false; }
+         const int kind = (cut ? 1 : 0) | (plain ? 2 : 0);
+         if (mPtPso && mPtResPso && mPtFmt == fmt && mPtKind == kind)
             return true;
+         mPtKind = kind;
          NSError* err = nil;
          MTLRenderPipelineDescriptor* a = [MTLRenderPipelineDescriptor new];
          a.vertexFunction = [mLib newFunctionWithName:@"sky_vs"];
-         a.fragmentFunction = [mLib newFunctionWithName:@"pt_fs"];
-         a.colorAttachments[0].pixelFormat = MTLPixelFormatRGBA32Float;
-         a.colorAttachments[1].pixelFormat = MTLPixelFormatRGBA32Float;
-         a.colorAttachments[2].pixelFormat = MTLPixelFormatRGBA32Float;
+         MTLFunctionConstantValues* cv = [MTLFunctionConstantValues new];
+         [cv setConstantValue:&cut type:MTLDataTypeBool atIndex:6];
+         [cv setConstantValue:&plain type:MTLDataTypeBool atIndex:7];
+         a.fragmentFunction = [mLib newFunctionWithName:@"pt_fs" constantValues:cv error:&err];
+         if (!a.fragmentFunction) { EngineFail(@"pt shader", err); return false; }
+         a.rasterSampleCount = 1; // no attachments: pt_fs writes textures
          mPtPso = [mDev newRenderPipelineStateWithDescriptor:a error:&err];
          if (!mPtPso) EngineFail(@"pt pipeline", err);
          MTLRenderPipelineDescriptor* b = [MTLRenderPipelineDescriptor new];
@@ -4521,17 +5294,20 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       }
       bool PtTargets(int w, int h)
       {
-         if (mPtAcc[0] && (int)mPtAcc[0].width == w && (int)mPtAcc[0].height == h)
+         const bool keep = mPtAcc[mPtCur] && (int)mPtAcc[mPtCur].width == w && (int)mPtAcc[mPtCur].height == h;
+         if (keep && mPtAcc[1 - mPtCur])
             return true;
          MTLTextureDescriptor* d = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA32Float width:w height:h mipmapped:NO];
-         d.usage = MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead;
+         d.usage = MTLTextureUsageShaderWrite | MTLTextureUsageShaderRead;
          d.storageMode = MTLStorageModePrivate;
+         d.hazardTrackingMode = MTLHazardTrackingModeUntracked; // tiles never overlap, so jobs may; PathTrace waits per pass
          for (int k = 0; k < 2; k++)
          {
+            if (keep && k == mPtCur) continue; // the cleaner gave back only the other half: the samples so far stay
             mPtAcc[k] = [mDev newTextureWithDescriptor:d]; mPtAux[k] = [mDev newTextureWithDescriptor:d]; mPtGd[k] = [mDev newTextureWithDescriptor:d];
          }
          mDnC[0] = mDnC[1] = mDnG = mDnA = nil; // made on the first denoised resolve at this size
-         mPtN = 0;
+         if (!keep) mPtN = 0;
          return mPtAcc[0] && mPtAcc[1] && mPtAux[0] && mPtAux[1] && mPtGd[0] && mPtGd[1];
       }
       bool DnTargets(int w, int h)
@@ -4576,13 +5352,17 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       id<MTLComputePipelineState> mDnPrepPso = nil, mDnAtrousPso = nil;
       id<MTLBuffer> mDnHist = nil; // dn_prep_k's 64-bin relative-error histogram
       float mPtNoise = -1.0f;
+      std::thread mCleanWarm; bool mCleanWarmed = false; // joined before the first clean and on the way out
       id<MTLTexture> mPtAcc[2] = { nil, nil }, mPtAux[2] = { nil, nil }, mPtGd[2] = { nil, nil };
       id<MTLTexture> mDnC[2] = { nil, nil }, mDnG = nil, mDnA = nil;
       // On by default; INFINITE_ENGINE_DENOISE=0 turns it off, _DNSTEPS (5) and _DNSIGL (4) are A/B knobs.
       const bool mDenoise = [] { const char* e = getenv("INFINITE_ENGINE_DENOISE"); return !e || atoi(e) > 0; }();
       const int mDnSteps = [] { const char* e = getenv("INFINITE_ENGINE_DNSTEPS"); return e ? atoi(e) : 5; }();
       const float mDnSigL = [] { const char* e = getenv("INFINITE_ENGINE_DNSIGL"); return e ? (float)atof(e) : 4.0f; }();
-      int mPtCur = 0, mPtN = 0, mPtFrame = 0; MTLPixelFormat mPtFmt = MTLPixelFormatInvalid;
+      double mPtJobPx = 64 * 64; // pixels in the next settle job
+      id<MTLCommandQueue> mPtQueue = nil; // the second queue for settle jobs
+      unsigned mPtFlip = 0;
+      int mPtCur = 0, mPtN = 0, mPtFrame = 0, mLightCount = 0; MTLPixelFormat mPtFmt = MTLPixelFormatInvalid;
    private:
 
       bool EnsureShadowTex(int size)
@@ -4842,7 +5622,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          if (!mInvLib) // kept across feature switches (C6): only its rr_vs is used, and the source compile is slow
          {
             MTLCompileOptions* co = [MTLCompileOptions new];
-            co.languageVersion = MTLLanguageVersion2_3;
+            co.languageVersion = MslVersion();
             co.preserveInvariance = YES;
             co.preprocessorMacros = AbMacros(@{ @"INV_POS" : @1 });
             mInvLib = [mDev newLibraryWithSource:Src() options:co error:&err];
@@ -4896,15 +5676,18 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       NSMutableArray<id<MTLAccelerationStructure>>* mBlas = nil;
       id<MTLAccelerationStructure> mTlas = nil;
       id<MTLBuffer> mTlasScratch = nil, mRefitScratch = nil;
+      id<MTLBuffer> mLcBuf = nil;     // the path tracer's light cache (kLcSlots)
+      std::vector<char> mBlasRefit;   // built so that it can be refitted
       std::vector<char> mBlasDirty;   // vertices moved in place; refit before the next instance build
-      // Row 7.2: ray clusters. A big scatter (>= 512 copies of one mesh, plain opaque material) is realised in world
-      // space in chunks of about 16 k triangles, one BLAS each, for the rays only (raster still draws it instanced):
-      // 200 k overlapping instance boxes made every shadow ray walk dozens of instances. mTlasSrc: per TLAS entry,
-      // the instance index, or -(cluster + 1). The TLAS is rebuilt only when its key changes.
-      std::vector<int> mTlasSrc, mClProto;
-      std::vector<Gpu> mClGpu;
-      NSMutableArray<id<MTLAccelerationStructure>>* mClBlas = nil;
-      uint64_t mClKey = 0, mTlasKey = 0, mClCand = 0;
+      // Merged still copies (BuildMerged): mMgList the instances in structure order, mMgSet each structure's stretch of
+      // it. mTlasSrc: the instance behind each ray record; mTlasLink: see recOf. The TLAS is rebuilt only when its key changes.
+      const long long kMergeTris = [] { const char* e = std::getenv("INFINITE_ENGINE_MERGE_TRIS"); return e ? std::atoll(e) : 10000000LL; }();
+      const long long kMergeChunk = [] { const char* e = std::getenv("INFINITE_ENGINE_MERGE_CHUNK"); return e ? std::atoll(e) : 3000000LL; }();
+      std::vector<int> mTlasSrc, mMgList;
+      std::vector<uint32_t> mTlasLink;
+      std::vector<Merged> mMgSet;
+      NSMutableArray<id<MTLAccelerationStructure>>* mMgBlas = nil;
+      uint64_t mMgKey = 0, mTlasKey = 0, mMgCand = 0;
       uint64_t mMeshGen = 1;
       bool mTlasValid = false;
       id<MTLFunction> mFsFn = nil;

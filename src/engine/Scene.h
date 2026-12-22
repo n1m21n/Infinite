@@ -72,6 +72,7 @@ namespace engine
       float translucency = 0.0f;
       float iridescence = 0.0f, iridescenceIor = 1.3f, iridescenceThickness = 400.0f; // thin film (Render3DThinFilm.h)
       bool castShadow = true; // false: drawn and seen by bounces, but shadow rays and the shadow map pass it by
+      int rayHide = 0; // path tracer: bit 1 hidden from diffuse bounces, 2 glossy, 3 transmission, 4 the camera
       // Field material program (core/field/MaterialRegistry.h): the id the shader switches on, 0 = none. It runs after
       // the maps are read and replaces the outputs it writes. seeThrough: it writes opacity or mask.
       int fieldProgram = 0;
@@ -176,6 +177,7 @@ namespace engine
       unsigned frameIndex = 0;
       bool keepDepth = false;       // row 8.4: keep the depth target after Render (the upscaler reads it)
       bool deferWait = false;       // C6: commit without waiting (Render and the Upscale after it); the renderer's next call,
+      bool settleMid = false; // path trace: more samples follow at once, so this call neither cleans nor shows them
                                     // or Finish, waits. The caller shows the picture a frame later, so encode and GPU overlap.
       bool reuseShadowMask = false; // same camera, scene and lights as the last Render: keep its half-res RT shadow mask
       bool rtReflections = false; // one ray along the reflection vector for glossy surfaces (hit = flat shade, miss = env)
@@ -186,6 +188,9 @@ namespace engine
       // Row 5.3: one homogeneous medium in the box fogMin..fogMax (settle only): extinction per unit, scattered share, HG g.
       float fogDensity = 0.0f, fogAnisotropy = 0.0f, fogFalloff = 0.0f; // row 4.1: falloff 0 even box .. 1 soft puff
       float fogColor[3] = { 0.9f, 0.9f, 0.9f }, fogMin[3] = { -1000, -1000, -1000 }, fogMax[3] = { 1000, 1000, 1000 };
+      float fogPatch = 0.0f, fogPatchSize = 4.0f; // 0 even haze .. 1 drifting patches of this size (settle)
+      float fogAbsorb[3] = { 0, 0, 0 }; // absorption per unit and channel in the same box (water: red first), on top of fogDensity
+      bool caustics = true; // settle: light focused through glass and water, by photons
       float dofAperture = 0.0f; // live: Render 3D's depth blur, a circle of dofAperture x 24 px across 1080 rows at |d - focus| / d
       float bokeh[3] = { 0.0f, 0.0f, 1.0f };
       // Row 6.2, settle only: cat-eye 0..1 (aperture clipped toward the edges), radial distortion k (r^2, + pincushion, - barrel; on the

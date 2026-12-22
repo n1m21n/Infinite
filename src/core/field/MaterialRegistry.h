@@ -49,6 +49,9 @@ namespace Field
    int IsolateFailingPrograms(const std::vector<int>& ids, MaterialLang lang,
                               const std::function<std::string(const std::string&)>& compile);
    std::string MaterialProgramError(int id);
+   // The first material program that did not compile since the last call, "" when all did: a render without a window
+   // reports it, where no Field Pixel node is there to show it. Such a material draws its plain settings.
+   std::string TakeMaterialProblem();
    // Test hook: both sources of id stop compiling in any backend.
    void BreakMaterialProgramForTest(int id);
 }

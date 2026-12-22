@@ -3507,6 +3507,8 @@ namespace app
       const Render3DParamsRow kRender3DParamsRows19[] = {
          Render3DParamsRow::SliderInt<&Render3DNode::ptSamples>("samples", params::Render3D::pt_samples_lo, params::Render3D::pt_samples_hi),
          Render3DParamsRow::SliderInt<&Render3DNode::ptBounces>("bounces", params::Render3D::pt_bounces_lo, params::Render3D::pt_bounces_hi),
+         Render3DParamsRow::Toggle<&Render3DNode::caustics>("caustics"),
+         Render3DParamsRow::Toggle<&Render3DNode::aiClean>("AI clean"),
       };
    }
 
@@ -3734,9 +3736,16 @@ namespace app
       Ui::DrawParams(n, kRender3DParamsRows13, n->cavity);
       hideEnd();
       Ui::DrawParam(n, Render3DParamsRow::Slider<&Render3DNode::fogDensity>("fog", params::Render3D::fog_density_lo, params::Render3D::fog_density_hi));
+      Ui::DrawParam(n, Render3DParamsRow::Slider<&Render3DNode::fogAbsorption>("absorption", params::Render3D::fog_density_lo, params::Render3D::fog_density_hi));
+      if (n->fogAbsorption > 0.0f)
+         Ui::DrawParam(n, Render3DParamsRow::Colour<&Render3DNode::fogAbsorptionColor>("absorption colour"));
       if (n->fogDensity > 0.0f)
+         Ui::DrawParam(n, Render3DParamsRow::Slider<&Render3DNode::fogPatchiness>("murk", 0.0f, 1.0f).Fmt("%.2f"));
+      if (n->fogDensity > 0.0f && n->fogPatchiness > 0.0f)
+         Ui::DrawParam(n, Render3DParamsRow::Slider<&Render3DNode::fogPatchSize>("murk size", 0.1f, 20.0f).Fmt("%.1f"));
+      if (n->fogDensity > 0.0f || n->fogAbsorption > 0.0f)
       {
-         Ui::DrawParams(n, kRender3DParamsRows14);
+         Ui::DrawParams(n, kRender3DParamsRows14, n->fogDensity > 0.0f);
          ImGui::SetNextItemWidth(colW); FieldWell::DragN("fog min", n->fogMin, 3, params::geometry_params::fog_min_speed, params::geometry_params::fog_min_lo, params::geometry_params::fog_min_hi, "%.2f");
          ImGui::SetNextItemWidth(colW); FieldWell::DragN("fog max", n->fogMax, 3, params::geometry_params::fog_max_speed, params::geometry_params::fog_max_lo, params::geometry_params::fog_max_hi, "%.2f");
       }

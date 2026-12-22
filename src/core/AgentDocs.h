@@ -574,9 +574,9 @@ Chain: Cube -> Sphere -> 3D View -> Output
 Where sound is born. These nodes turn silence, or notes coming in from an arpeggiator or MIDI controller, into audio you can hear and process.
 
 ### Wavetable Synth
-SYNTHS · AUDIO OUT. A two-engine wavetable synth. Each engine (A and B) reads one of about 60 named tables (Basic Shapes, Harmonics, Formant, Vocal, Bell, Choir, Vibraphone, Plucked String and more), and Mix (A to B) blends them. Per engine: Position through the table, Volume, Pan, Unison (1 to 8 voices) with Detune, Stereo Width, Octave, Semitone and Fine tune, Phase, a Warp menu (FM, AM, ring mod, hard sync, bend, mirror, quantize, and more) with Warp and Warp Ratio, and a filter (low-pass, high-pass or band-pass at 12, 24 or 36 dB per octave, notch or comb) with Cutoff and Resonance. Pitch, filter and amp envelopes (Attack, Decay, Sustain, Release in ms) shape each note. With no note cable it free-runs at Frequency (220 Hz by default) with a Glide time; wire in notes and it becomes polyphonic. An FM in input takes audio, with FM Depth (0 to 2) and FM Mode (PM or FM) setting how it modulates. Everyday use: a digital synth pad, lead, bass or bell sound. Also called a wavetable synth or a digital oscillator.
-Try: set Mix to halfway, A to Vocal and B to Bell, then wire a note cable in for a chord pad.
-Chain: Piano Roll -> Wavetable -> Audio Out
+SYNTHS · AUDIO OUT. The flagship synthesizer: 64 wavetables you can morph smoothly between across 8 frames, up to 8-voice unison for thickness, a resonant filter, and three independent ADSR envelopes shaping amplitude, filter, and pitch over time.
+Try: modulate the table-morph position with an LFO for a synth patch that never quite settles.
+Chain: Arpeggiator -> Wavetable Synth -> Reverb
 
 ### Oscillator
 SYNTHS · AUDIO OUT. A single-voice synth on the wavetable engine, offering four waveforms (Sine, Triangle, Saw, Square) with pitch, glide, pitch bend, and an audio-rate FM/PM input whose depth and mode you control directly.
@@ -638,6 +638,11 @@ Chain: Audio Loop -> Grain Molder (Amount) -> Reverb
 SYNTHS · AUDIO OUT. An 8-track, 8-step sequencer for your own samples, complete with swing groove, mutes, and solos, build a full beat without leaving the canvas, and tap any lane's trigger to drive visuals too.
 Try: send the kick lane's trigger into a Glitch node so the picture stutters with the beat.
 Chain: Drum Sequencer -> Audio Out
+
+### Wavetable
+SYNTHS · AUDIO OUT. A two-engine wavetable synth. Each engine (A and B) reads one of about 60 named tables (Basic Shapes, Harmonics, Formant, Vocal, Bell, Choir, Vibraphone, Plucked String and more), and Mix (A to B) blends them. Per engine: Position through the table, Volume, Pan, Unison (1 to 8 voices) with Detune, Stereo Width, Octave, Semitone and Fine tune, Phase, a Warp menu (FM, AM, ring mod, hard sync, bend, mirror, quantize, and more) with Warp and Warp Ratio, and a filter (low-pass, high-pass or band-pass at 12, 24 or 36 dB per octave, notch or comb) with Cutoff and Resonance. Pitch, filter and amp envelopes (Attack, Decay, Sustain, Release in ms) shape each note. With no note cable it free-runs at Frequency (220 Hz by default) with a Glide time; wire in notes and it becomes polyphonic. An FM in input takes audio, with FM Depth (0 to 2) and FM Mode (PM or FM) setting how it modulates. Everyday use: a digital synth pad, lead, bass or bell sound. Also called a wavetable synth or a digital oscillator.
+Try: set Mix to halfway, A to Vocal and B to Bell, then wire a note cable in for a chord pad.
+Chain: Piano Roll -> Wavetable -> Audio Out
 
 ### Generate Samples
 SYNTHS · AUDIO OUT. Makes a sample instead of loading one. Pick a music style (deep house, dub techno, lofi beats and about 30 more), a seed, a length of 1, 2, 4 or 8 bars, and press generate. A private patch built from that style renders a seamless loop on a background thread while the canvas keeps running. Part picks the whole mix or one layer of it from the same seed: synths, pads, plucks, percussion or drums. Variation (0 to 1, default 0.5) sets how far each part strays, the dice picks a new seed, and Follow Transport and Follow Scale take the patch's tempo and key. Every loop is normalised to -14 LUFS with a -1 dB true-peak ceiling. Pitch, Speed, Start, End, Loop, Reverse and Ping-pong then play it like any sample player. Keep as file writes the loop to a WAV. The patch saves the recipe, not the audio. Everyday use: a royalty-free loop or beat made on demand. Also called a loop maker or a beat generator.
@@ -3022,11 +3027,13 @@ A patch can validate and still be the wrong patch, which is why step 4 exists.
 | `--validate patch.inf [--for-render] [--lenient] [--json file]` | Check the file loads; report every problem |
 | `--explain patch.inf [--json] [--all] [--lenient]` | Print the built graph: nodes, non-default controls, wires, modulation ranges, world bounding boxes of geometry. `--all` lists every control |
 | `--frame patch.inf T[,T...] out.png or dir/` | Still images at the given times in seconds. Several times need a folder |
-| `--frame --batch jobs.json` | Run multiple frame renders in one process (`[{patch, t, out, size, node, ...}]`) |
+| `--frame patch.inf T out/ --batch list.txt` | More frame renders in one process: one `patch<TAB>out/` line per job (absolute paths); each job also writes `<out>.json` |
+| `--frame ... --batch queue.txt --serve` | A warm session: keeps reading lines appended to the queue and renders each in the same process; a `quit` line ends it, 10 idle minutes too. `tools/warm.py` drives it |
 | `--frames-dir patch.inf out_dir --duration S` | A numbered PNG sequence. Options: `--start S`, `--fps N`, `--alpha`, `--depth 8 or 16` |
 | `--render patch.inf out.mp4 or out.mov` | A video with audio |
 | `--audio-summary patch.inf out.json` | The sound as numbers: loudness, peaks, clipping, silence, spectrum, tempo guess |
 | `--canonicalize in.inf out.inf [--keep-ids]` | Rewrite a patch in the numeric form the app saves |
+| `--edit patch.inf calls.json out.inf [--lenient]` | Run agent edit calls on the patch with no window and write the result. `calls.json` is a JSON array of `{method, params}`, the same calls as section 4.6 (`add`, `set`, `connect`, `mod`, `place`, `camera`, `light` ...). They run as one batch: if one fails, nothing is written and the exit is 3 with `E_EDIT`. The result adds `results` (one per call) and `check` |
 | `--version` | Print the version |
 
 ### 4.2 Options
@@ -3051,12 +3058,13 @@ A patch can validate and still be the wrong patch, which is why step 4 exists.
 | `--timeline` | render, audio-summary | Render or measure the Timeline arrangement instead of the canvas graph alone |
 | `--plugin-params` | render, audio-summary | List every loaded plugin's parameters (address, name, real range, default) in the `plugins` block of the result |
 | `--plugin-state` | render, audio-summary | Include plugin state blobs in the result |
-| `--batch jobs.json` | frame, audio-summary | Run a JSON array of frame or audio-summary jobs in one process |
+| `--batch list.txt` | frame, audio-summary | More jobs in one process, one tab-separated `patch<TAB>out[<TAB>out.wav]` line each |
+| `--serve` | frame with --batch | Keep the process up and render lines appended to the list; `--timeout` applies to each job |
 | `--repeat 1-8` | frame | Repeat the frame render N times (determinism / warmup check) |
 | `--contact-sheet sheet.png` | frame | One image holding every requested frame |
 | `--png-level 0-9` | frame, frames-dir | PNG compression |
 | `--lenient` | all | Treat unknown keys and removed nodes as warnings, not errors |
-| `--json file` | describe, validate, canonicalize | Write the result as JSON to a file |
+| `--json file` | describe, validate, canonicalize, edit | Write the result as JSON to a file |
 | `--timeout S` | all | Stop with exit code 6 after this many seconds |
 
 ### 4.3 Reading the result
@@ -3069,7 +3077,7 @@ The **last line printed** is always one JSON object with these fields: `ok`, `mo
 |---|---|
 | 0 | Success |
 | 2 | Bad command line |
-| 3 | The patch does not load or validate. Read `errors[0]` |
+| 3 | The patch does not load or validate, or an `--edit` call failed. Read `errors[0]` |
 | 4 | Refused: the patch needs a camera, microphone or MIDI device |
 | 5 | Rendering failed |
 | 6 | Timeout. Raise `--timeout` |
@@ -3082,8 +3090,8 @@ prints the open patch, the selection and any code errors in one answer.
 
 | Group | Verbs |
 |---|---|
-| Look | `graph`, `explain`, `params`, `selection`, `status`, `nodes`, `describe` |
-| Edit | `add`, `remove`, `connect`, `disconnect`, `set`, `reset`, `mod`, `mod clear`, `mod curve`, `expr`, `bypass`, `batch`, `undo`, `redo`, `select`, `focus`, `copy`, `paste`, `duplicate`, `group`, `ungroup`, `view3d-add`, `view2d-add`, `view2d` |
+| Look | `look`, `graph`, `explain`, `params`, `selection`, `status`, `nodes`, `describe` |
+| Edit | `place`, `camera`, `light`, `add`, `remove`, `connect`, `disconnect`, `set`, `reset`, `mod`, `mod clear`, `mod curve`, `expr`, `bypass`, `batch`, `undo`, `redo`, `select`, `focus`, `copy`, `paste`, `duplicate`, `group`, `ungroup`, `view3d-add`, `view2d-add`, `view2d` |
 | Patch | `new`, `recent`, `open`, `save`, `import`, `files`, `reveal`, `validate`, `canonicalize`, `apply` |
 | Play | `play`, `stop`, `rewind`, `seek`, `tempo` |
 | Timeline | `timeline` prints it all; `timeline track`, `clip` (`copy`, `paste`, `duplicate ... selection=true`, `split <id> playhead`, `inspect`), `marker` (`color <id> RRGGBB`), `group`, `loop`, `snap`, `render`. Times are in beats; `key=value` words set fields |
@@ -3092,7 +3100,8 @@ prints the open patch, the selection and any code errors in one answer.
 | Performance Matrix | `perf get`, `add <kind> [label]`, `remove`, `assign`, `clear`, `unmidi`, `set`, `edit`, `page add|go|rename|delete|duplicate` |
 | Make | `studio generate <part> [bars=n]`, `studio status|export|node <type>|get|set` |
 | Nodes and files | `node <node> rename|params|viewport|panel|window|timeline|session|preset|drum|mixer`, `library list|add|remove|refresh` (`drum open|close|dock|lanes|fill|grooves|groove|folder`) |
-| See and hear | `shot`, `frame`, `render`, `audio` |
+)AGENTDOC"
+R"AGENTDOC(| See and hear | `shot`, `frame`, `render`, `audio` |
 | Code | `code kinds`, `new`, `check`, `push`, `pull`, `watch`, `errors`, `docs`, `examples` |
 | Generate | `patch recipes`, `new`, `check`, `layout`, `apply` |
 | App | `panel [name|settings/<place>] [open|close] [bottom|right|left|top|fill]`, `settings [key [value]]`, `settings devices\|midi\|apply\|updates\|reset\|logs\|gpu [n]\|global [name [expr]]\|extension <file>`, `show list\|next\|prev\|go <n>\|lock\|panic\|check\|add\|remove <n>\|clear\|open\|save\|fade <ms>\|quantize <n>\|launch <n>`, `view fit\|params on\|off\|clearcards\|metronome [on\|off]`, `quit` |
@@ -3100,9 +3109,36 @@ prints the open patch, the selection and any code errors in one answer.
 | Watch | `watch` prints a JSON line for each change |
 | Terminal | `term open`, `list`, `read`, `send`, `run` |
 
-)AGENTDOC"
-R"AGENTDOC(A `<node>` is an index, `selected`, or a title or type only one node has. Exit codes match 4.4, plus 7: no
+A `<node>` is an index, `selected`, or a title or type only one node has. Exit codes match 4.4, plus 7: no
 running app answered. Each terminal is tied to its own app, so two running apps do not cross.
+
+`batch` (and a `propose` card) takes a JSON array of the same edit verbs, one undo step for all of them:
+
+```json
+[{"method": "add", "params": {"type": "Gaussian Blur", "id": "blur", "params": {"radius": 4}}},
+ {"method": "connect", "params": {"src": 2, "dst": "blur", "slot": 0}},
+ {"method": "set", "params": {"node": "blur", "key": "radius", "value": 6}},
+ {"method": "mod", "params": {"src": 5, "dst": "blur", "key": "radius", "depth": 0.5}},
+ {"method": "expr", "params": {"node": 3, "key": "hue", "expr": "t*0.1"}},
+ {"method": "bypass", "params": {"node": 3, "on": true}},
+ {"method": "disconnect", "params": {"dst": 4, "slot": 0}},
+ {"method": "remove", "params": {"node": 6}}]
+```
+
+The target is always `node` (or `src` / `dst` for a wire or modulation) and the setting is always `key`. An `id`
+given to `add` names that node for the rest of the batch. The older names (`index`, `name`, `srcIndex`, `dstSlot`,
+`create_node`, `set_param` ...) still work.
+
+The same six verbs work on the graph, the 2D View and a 3D scene:
+
+| Verb | Graph and Field | 2D View | 3D |
+|---|---|---|---|
+| `look` | `look` the graph, `look {node}` one node (its code error too) | `look {layer}` or `{"view": "2d"}` | `look {node}` adds the geometry stats |
+| `place` | `{node, x, y}` on the canvas | `view2d` move ops | `{node, at: [x,y,z], rotate, scale}` |
+| `camera` | does not apply (says so) | does not apply | sets the Camera wired into Render 3D, or adds and wires one: `{azimuth, elevation, distance, fov, target: [x,y,z]}` |
+| `light` | does not apply | does not apply | adds a Light in the next free slot, or `{node}` changes one: `{type, azimuth, elevation, intensity, color}` |
+| `check` | does it reach an output, sound, compile | the same | the same |
+| `undo` | the agent's last step only; `undo any` also takes back one made by hand | `view2d undo` (agent steps only) | the same as the graph |
 
 `code check` runs the real compiler and answers `{ok, errors: [{code, message, line, col, hint}]}`, with
 `E_FIELD_COMPILE`, `E_SKETCH_COMPILE`, `E_GLSL_COMPILE` or `E_FORMULA_COMPILE`. Add `--look` for one frame and
@@ -3226,7 +3262,8 @@ Three ways, from simplest to most flexible.
 | Render 3D | `i engine` Raster, Path trace, Live or Live + settle (Live: macOS) | `ptSamples`, `ptBounces` for the path tracer; `renderPass` and cavity, AO, depth of field controls for passes |
 | Light, HDRI, Camera | `geo r3 5 light`, `geo r3 4 camera`, `cable r3 8 hdri` | An HDRI is an environment: it uses a `cable` line, not `geo`. Light `useTemperature`, `useCutoff`; Camera `shiftX`, `sensorFit` |
 
-Write each control with its real tag; `--describe "<type>"` shows it, and `--validate` warns `W_TYPE_MISMATCH` when you guess wrong.
+)AGENTDOC"
+R"AGENTDOC(Write each control with its real tag; `--describe "<type>"` shows it, and `--validate` warns `W_TYPE_MISMATCH` when you guess wrong.
 
 Rotations come in two units: primitives (Plane, Cube, ...) take radians (`f rotX -1.5708`), Transform and Camera take degrees (`f rotX -90`). `--validate` says which when a value is out of range, and warns `W_ROTATION_UNITS` for a radian-looking value on a degrees control.
 
@@ -3251,8 +3288,7 @@ Not reachable from the CLI: selecting elements with the mouse in Edit Mode, draw
 | `E_NO_DISPLAY` (Linux) | Run under `xvfb-run -a` |
 | It validates but looks wrong | Run `--explain` and compare to what you meant |
 | Something moves too far or too little | A `mod` range is absolute. Check `lo` and `hi` |
-)AGENTDOC"
-R"AGENTDOC(| A Prediction node (Drift, Moves, Predictive Notes, Rhythm, Quantize, Coloring, Velocity) sounds plainer than in the app | Headless runs do not load learned profiles; `--describe` marks these nodes `profile_dependent` |
+| A Prediction node (Drift, Moves, Predictive Notes, Rhythm, Quantize, Coloring, Velocity) sounds plainer than in the app | Headless runs do not load learned profiles; `--describe` marks these nodes `profile_dependent` |
 
 ## 9. Good practice
 
@@ -3405,6 +3441,7 @@ with zoom and pan.
 | a cable that would close an audio loop | `Cannot connect: this would create an audio feedback loop` |
 | a cable that would close a note loop | `Cannot connect: this would create a note feedback loop` |
 | a geometry cable that would close a loop | `Cannot connect: this would loop geometry - close it through Feedback 3D's loop pin` |
+| a cable that would feed a 2D Document back into itself | `Cannot connect: this would feed a 2D Document back into itself` |
 | a non-audio source into Audio Analyze | `Audio Analyze accepts any audio source - Audio In, Audio File, an effect, a Mixer` |
 
 ### Render 3D
@@ -3608,6 +3645,8 @@ own render length, else 10 s. The patch needs no Output: an Audio Out is enough.
 | `W_BLACK_FRAME` | 0 | a frame is 100 % black: nothing reached the Output at that time |
 | `W_NONFINITE` | 0 | NaN or infinite samples in the mix (`non_finite_frames`); the other numbers treat them as silence |
 | `W_CLIPPING` | 0 | samples at or over full scale; a file written from this distorts |
+| `W_MATERIAL_PROGRAM` | 0 | a Field Pixel surface did not compile; its material drew its plain settings |
+| `W_ENGINE` | 0 | part of the 3D engine did not start; the message names it |
 | `W_SILENT` | 0 | nothing above -70 LUFS in the whole range |
 | `E_NO_AUDIO` | 3 | no Audio Out and no Output with audio wired in (`--timeline`: no clip on an audio lane) |
 

@@ -671,6 +671,7 @@ namespace
       void ObjectColor(float c[3]) const override { base->ObjectColor(c); }
       bool CastsShadow() const override { return base->CastsShadow(); }
       int RayHide() const override { return base->RayHide(); }
+      int MaterialWrap() const override { return base->MaterialWrap(); }
       unsigned int LightMask() const override { return base->LightMask(); }
       unsigned int ShadowMask() const override { return base->ShadowMask(); }
    };

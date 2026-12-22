@@ -6,6 +6,7 @@
 #include "GlslBackend.h"
 #include "MslBackend.h"
 
+#include <utility>
 #include <algorithm>
 #include <cctype>
 #include <cstring>
@@ -32,6 +33,23 @@ namespace Field
       }
    }
 
+   namespace
+   {
+      std::string gProblem; // under gMu
+      int Problem(const std::string& what)
+      {
+         std::lock_guard<std::mutex> lk(gMu);
+         if (gProblem.empty()) gProblem = what;
+         return 0;
+      }
+   }
+
+   std::string TakeMaterialProblem()
+   {
+      std::lock_guard<std::mutex> lk(gMu);
+      return std::exchange(gProblem, std::string());
+   }
+
    int RegisterMaterialProgram(const std::string& source, const std::vector<float>& paramValues, std::string& err)
    {
       err.clear();
@@ -46,11 +64,11 @@ namespace Field
       }
       std::vector<Token> tokens;
       FieldError fe;
-      if (!Lex(source, tokens, fe)) { err = At(fe); return 0; }
+      if (!Lex(source, tokens, fe)) { err = At(fe); return Problem(err); }
       AstNodePtr ast;
-      if (!ParseProgram(tokens, ast, fe)) { err = At(fe); return 0; }
+      if (!ParseProgram(tokens, ast, fe)) { err = At(fe); return Problem(err); }
       PixelIRProgram ir;
-      if (!LowerPixelProgramToIR(ast, ir, fe, PixelProgramKind::Material)) { err = At(fe); return 0; }
+      if (!LowerPixelProgramToIR(ast, ir, fe, PixelProgramKind::Material)) { err = At(fe); return Problem(err); }
 
       std::lock_guard<std::mutex> lk(gMu);
       for (const MaterialProgramEntry& e : gEntries) // another thread may have registered it meanwhile
@@ -61,9 +79,9 @@ namespace Field
       e.written = ir.materialWritten;
       const std::string fn = "fldmat_" + std::to_string(e.id);
       MaterialFnResult g = EmitGlslMaterialFn(ir, fn, paramValues);
-      if (!g.error.empty()) { err = g.error; return 0; }
+      if (!g.error.empty()) { err = g.error; if (gProblem.empty()) gProblem = err; return 0; }
       MaterialFnResult m = EmitMslMaterialFn(ir, fn, paramValues);
-      if (!m.error.empty()) { err = m.error; return 0; }
+      if (!m.error.empty()) { err = m.error; if (gProblem.empty()) gProblem = err; return 0; }
       {
          // the signature names fld_t once; any further whole-word use is a read of t
          int uses = 0;
@@ -160,6 +178,7 @@ namespace Field
          std::string e = compile(lib);
          if (e.empty()) continue;
          std::lock_guard<std::mutex> lk(gMu);
+         if (gProblem.empty()) gProblem = e;
          if (gEntries[id - 1].error.empty()) gEntries[id - 1].error = std::move(e);
          marked++;
       }
