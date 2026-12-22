@@ -9,6 +9,15 @@
   "url": "https://infinitedevices.org/blog/make-warm-detroit-chord-stabs-in-infinite.html"
  },
  {
+  "slug": "three-phase-barberpole-allpass-phaser-field-dsp",
+  "title": "Three-phase barberpole allpass phaser in Field DSP",
+  "description": "Build a continuous-sweep 6-stage allpass barberpole phaser in Infinite Field Effect with 120-degree modulation, multi-tap notches, and a free .inf patch.",
+  "date": "2026-12-22",
+  "updated": "2026-12-22",
+  "category": "product",
+  "url": "https://infinitedevices.org/blog/three-phase-barberpole-allpass-phaser-field-dsp.html"
+ },
+ {
   "slug": "phase-distortion-synthesis-dcw-field-synth",
   "title": "Phase distortion synthesis and windowed resonance in Field Synth",
   "description": "Build a Casio CZ-style dual-line phase distortion synth in Infinite using Field Synth, envelope-swept DCW warping, windowed resonance, and a free .inf patch.",

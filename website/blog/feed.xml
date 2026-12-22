@@ -43,6 +43,74 @@
 <p><em>Originally published at <a href="https://infinitedevices.org/blog/make-warm-detroit-chord-stabs-in-infinite.html">https://infinitedevices.org/blog/make-warm-detroit-chord-stabs-in-infinite.html</a>. Infinite is a free, open-source DAW for visuals, music and code: <a href="https://infinitedevices.org">infinitedevices.org</a>.</em></p>]]></content:encoded>
   </item>
   <item>
+    <title>Three-phase barberpole allpass phaser in Field DSP</title>
+    <link>https://infinitedevices.org/blog/three-phase-barberpole-allpass-phaser-field-dsp.html</link>
+    <guid isPermaLink="true">https://infinitedevices.org/blog/three-phase-barberpole-allpass-phaser-field-dsp.html</guid>
+    <pubDate>Tue, 22 Dec 2026 09:00:00 +0000</pubDate>
+    <dc:creator>Naman Soni</dc:creator>
+    <category>product</category>
+    <description>Build a continuous-sweep 6-stage allpass barberpole phaser in Infinite Field Effect with 120-degree modulation, multi-tap notches, and a free .inf patch.</description>
+    <content:encoded><![CDATA[<p><img src="https://infinitedevices.org/assets/blog_three-phase-barberpole-allpass-phaser-field-dsp.png" alt="Diagram of a 6-stage cascaded allpass barberpole phaser driven by three 120-degree offset LFO phases in Infinite" /></p>
+<p>A standard phaser sweeps its notches up and down with a single low-frequency oscillator, so you always hear the turnaround point at the top and bottom of the cycle. A barberpole phaser dsp approach breaks that symmetry by feeding parallel or staggered allpass stages from phase-offset modulators, creating the impression of continuous spectral motion rather than a simple pendulum.</p>
+<p>This guide walks through the real Field Effect kernel inside Infinite's free <a href="https://infinitedevices.org/library/barberpole-allpass-phaser-fx.html">Endless Rising Swirl Phaser Effect</a> patch. Every parameter, coefficient, and line of code below comes straight from the downloadable <code>.inf</code> file, so you can open it in Infinite, tweak the modulation law, and hear each stage immediately.</p>
+<h2 id="patch-signal-path">Patch signal path</h2>
+<p>The template contains seven nodes wired in a straight audio chain alongside a minimal visual placeholder:</p>
+<ul><li><strong>Note Sequencer</strong> (<code>notes</code>): 16 enabled steps running at <code>rateBeats 0.5</code>, cycling through a C minor pattern (<code>48, 51, 55, 58, 60, 58, 55, 51, 48, 55, 58, 63, 58, 55, 51, 48</code>).</li><li><strong>Analog</strong> (<code>src</code>): the polyphonic subtractive source feeding the effect.</li><li><strong>Field Effect</strong> (<code>fx</code>): the 6-stage cascaded allpass barberpole phaser kernel.</li><li><strong>Audio Out</strong> (<code>speakers</code>): stereo output monitoring.</li><li><strong>Shape</strong> (<code>pic</code>) wired into <strong>Output</strong> (<code>out</code>): a quiet visual placeholder with a neutral fill colour (<code>0.24 0.30 0.36</code>, <code>size 0.24</code>), plus a <strong>Comment</strong> node documenting the patch.</li></ul>
+<p>If you want to drop the phaser onto drums, pads, or a hosted VST3 synth instead of the built-in <strong>Analog</strong> voice, delete the <strong>Note Sequencer</strong> and patch your own audio source into the <strong>Field Effect</strong> input pin.</p>
+<h2 id="the-field-effect-kernel">The Field Effect kernel</h2>
+<p>In Infinite's <a href="https://infinitedevices.org/blog/field-language-write-what-a-node-does.html">Field language</a>, a per-sample audio effect declares <code>param</code> controls (exposed automatically as knobs), <code>state</code> variables (persistent across samples), and reads <code>in</code>, <code>sr</code>, and writes <code>out</code>. Here is the exact kernel from <code>barberpole-allpass-phaser-fx.inf</code>:</p>
+<pre><code class="language-field">param float rateHz = 0.38 [0.05, 3.0];
+param float depth = 0.74 [0.1, 0.95];
+param float feedback = 0.46 [0.0, 0.82];
+param float mix = 0.72 [0.0, 1.0];
+state float lfo = 0; state float fb = 0;
+state float a1 = 0; state float a2 = 0; state float a3 = 0;
+state float a4 = 0; state float a5 = 0; state float a6 = 0;
+
+lfo = (lfo + rateHz / sr) % 1.0;
+ph = 6.2831853 * lfo;
+
+# Three-phase (120-degree offset) allpass coefficients for continuous sweep
+c1 = clamp(0.15 + 0.68 * depth * (0.5 + 0.5 * sin(ph)), -0.92, 0.92);
+c2 = clamp(0.15 + 0.68 * depth * (0.5 + 0.5 * sin(ph + 2.094395)), -0.92, 0.92);
+c3 = clamp(0.15 + 0.68 * depth * (0.5 + 0.5 * sin(ph + 4.188790)), -0.92, 0.92);
+
+src = in + fb * feedback;
+y1 = -c1 * src + a1; a1 = src + c1 * y1;
+y2 = -c1 * y1 + a2; a2 = y1 + c1 * y2;
+y3 = -c2 * y2 + a3; a3 = y2 + c2 * y3;
+y4 = -c2 * y3 + a4; a4 = y3 + c2 * y4;
+y5 = -c3 * y4 + a5; a5 = y4 + c3 * y5;
+y6 = -c3 * y5 + a6; a6 = y5 + c3 * y6;
+
+wet = (y6 + y4 * 0.45 + y2 * 0.25) * 0.65;
+fb = wet / (1.0 + abs(wet * 0.8));
+
+out = (in * (1.0 - mix) + fb * mix) * 0.58;</code></pre>
+<h2 id="how-the-three-phase-modulation-works">How the three-phase modulation works</h2>
+<p>The phase accumulator <code>lfo</code> wraps in <code>[0, 1)</code> at <code>rateHz / sr</code> per sample and scales to radians (<code>ph = 6.2831853 * lfo</code>). Rather than sweeping all six allpass stages with the same coefficient, the kernel computes three unipolar sine modulators separated by <code>2.094395</code> radians (<code>2 * pi / 3</code>, or 120 degrees) and <code>4.188790</code> radians (<code>4 * pi / 3</code>, or 240 degrees).</p>
+<p>Each coefficient is mapped into <code>[0.15, 0.15 + 0.68 * depth]</code> and hard-clamped to <code>[-0.92, 0.92]</code> so the pole never reaches the unit circle and cannot explode into silence or NaN at extreme <code>depth</code> settings.</p>
+<p>Pairs of stages share each coefficient:</p>
+<ol><li>Stages 1 and 2 (<code>a1</code>, <code>a2</code>) share <code>c1</code>.</li><li>Stages 3 and 4 (<code>a3</code>, <code>a4</code>) share <code>c2</code>.</li><li>Stages 5 and 6 (<code>a5</code>, <code>a6</code>) share <code>c3</code>.</li></ol>
+<p>Because one pair is always rising while another falls and the third crosses mid-band, the combined phase response never pauses at a single global turnaround frequency. (Note that the library card summary calls this quadrature phase modulation; strictly speaking, <code>2 * pi / 3</code> offsets form a three-phase triad rather than 90-degree quadrature.)</p>
+<h2 id="first-order-allpass-topology-and-multi-tap-blend">First-order allpass topology and multi-tap blend</h2>
+<p>Each stage implements a direct-form transposed first-order allpass filter using one state register:</p>
+<pre><code class="language-field">y = -c * x + a;
+a = x + c * y;</code></pre>
+<p>With unit magnitude across the spectrum and a phase shift that moves from 0 to pi radians as frequency crosses the corner determined by <code>c</code>, a cascade of six stages builds three phase-inversion regions. Instead of taking only the final stage <code>y6</code>, the kernel taps after each pair:</p>
+<ul><li><code>y6</code> at weight <code>1.0</code> (6 stages of phase shift)</li><li><code>y4</code> at weight <code>0.45</code> (4 stages of phase shift)</li><li><code>y2</code> at weight <code>0.25</code> (2 stages of phase shift)</li></ul>
+<p>Summing those three taps creates asymmetric spectral notches with varied depth and spacing. The combined signal scales by <code>0.65</code>, then passes through a cheap algebraic soft clipper: <code>wet / (1.0 + abs(wet * 0.8))</code>. That saturator keeps high <code>feedback</code> settings (up to <code>0.82</code>) musical and bounded without needing <code>tanh</code>, which matches the real-time constraints we use across our <a href="https://infinitedevices.org/blog/per-sample-dsp-audio-kernels-in-field-language.html">Field DSP audio kernels</a>.</p>
+<p>Finally, the output blends the dry input and the soft-clipped wet feedback signal (<code>in * (1.0 - mix) + fb * mix</code>), scaled by <code>0.58</code> for comfortable headroom on the <strong>Analog</strong> synth.</p>
+<h2 id="honest-limits-of-this-patch">Honest limits of this patch</h2>
+<p>Keeping the entire effect in 28 lines of Field code makes it easy to inspect and modify, with clear trade-offs compared to Infinite's built-in <strong>Phaser</strong> node or a dedicated <a href="https://infinitedevices.org/blog/delay-free-allpass-phasers-bbd-chorus-flanger-dsp.html">delay-free allpass phaser</a>:</p>
+<ul><li><strong>One-sample feedback delay</strong>: <code>fb</code> is updated at the end of the block and read at the start of the next sample. That introduces a one-sample delay inside the global feedback loop, which slightly shifts the upper resonance peaks compared to a zero-delay feedback (ZDF) solver.</li><li><strong>Mono processing</strong>: the kernel runs on a single scalar signal (<code>in</code> and <code>out</code>), so it does not offset left and right modulation phases for stereo width. Duplicating the allpass cascade with a phase offset between channels is a straightforward next step.</li><li><strong>No oversampling</strong>: the algebraic soft clipper <code>wet / (1.0 + abs(wet * 0.8))</code> can produce mild aliasing harmonics at very high <code>feedback</code> and bright input signals.</li><li><strong>Not a true Shepard-Risset barberpole</strong>: because the three sine modulators still move smoothly up and down inside <code>[0.15, 0.83]</code>, careful listening still hears cyclic ebb and flow rather than an infinite unidirectional glide built from windowed ramp oscillators and crossfades.</li></ul>
+<h2 id="download-and-open-the-patch">Download and open the patch</h2>
+<p>Download the free <a href="https://infinitedevices.org/library/barberpole-allpass-phaser-fx.html">Endless Rising Swirl Phaser Effect (.inf)</a> from the Infinite library, open it via <strong>File &gt; Open</strong> in Infinite (macOS, Windows, or Linux), and press play. Start by pushing <code>feedback</code> toward <code>0.72</code> and sweeping <code>rateHz</code> between <code>0.15</code> and <code>1.4</code> Hz, then try replacing the <code>sin(ph + ...)</code> offsets with sawtooth ramps inside a custom Field kernel to hear how the illusion shifts from cyclical swirl to directional rise.</p>
+<p>To explore more free synthesis and effect templates, browse the <a href="https://infinitedevices.org/library.html">Infinite Library</a> or grab the latest desktop release from the <a href="https://infinitedevices.org/">Infinite homepage</a>.</p>
+<hr />
+<p><em>Originally published at <a href="https://infinitedevices.org/blog/three-phase-barberpole-allpass-phaser-field-dsp.html">https://infinitedevices.org/blog/three-phase-barberpole-allpass-phaser-field-dsp.html</a>. Infinite is a free, open-source DAW for visuals, music and code: <a href="https://infinitedevices.org">infinitedevices.org</a>.</em></p>]]></content:encoded>
+  </item>
+  <item>
     <title>Phase distortion synthesis and windowed resonance in Field Synth</title>
     <link>https://infinitedevices.org/blog/phase-distortion-synthesis-dcw-field-synth.html</link>
     <guid isPermaLink="true">https://infinitedevices.org/blog/phase-distortion-synthesis-dcw-field-synth.html</guid>

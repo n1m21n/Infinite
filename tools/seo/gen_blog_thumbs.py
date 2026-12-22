@@ -409,6 +409,13 @@ POST_SPECS: dict[str, dict] = {
         "spec": "6 nodes · triad voices · free .inf",
         "visual": "chord_triad",
     },
+    "three-phase-barberpole-allpass-phaser-field-dsp": {
+        "kicker": "PRODUCT · AUDIO DSP",
+        "headline": "Barberpole phaser",
+        "hand": None,
+        "spec": "6 allpass · 120° triad · free .inf",
+        "visual": "barberpole_phaser",
+    },
 }
 
 
@@ -1368,6 +1375,89 @@ function renderVisual(vis, spec) {
     ctx.font = '500 10px "Geist Mono", monospace';
     ctx.fillStyle = C.signal;
     ctx.fillText('2 LINES · 17 LOC', 324, 327);
+  }
+
+  else if (vis === 'barberpole_phaser') {
+    graticule(ctx, W, H, 46);
+    // Top card: 3-phase 120-degree offset sine modulators (c1, c2, c3)
+    pill(ctx, 24, 28, 520, 186, 20, C.s1);
+    ctx.font = '500 10px "Geist Mono", monospace';
+    ctx.fillStyle = C.ink3;
+    ctx.fillText('THREE-PHASE ALLPASS MODULATION · 120° OFFSET', 44, 54);
+    const waveX0 = 44, waveW = 480, waveMid = 132, waveAmp = 48;
+    // Reference axis
+    ctx.strokeStyle = 'rgba(167,177,255,0.16)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(waveX0, waveMid); ctx.lineTo(waveX0 + waveW, waveMid); ctx.stroke();
+    const phases = [
+      {off: 0, color: C.signal, width: 2.6, label: 'c1 (0°)'},
+      {off: 2.094395, color: C.moon, width: 2.0, label: 'c2 (120°)'},
+      {off: 4.188790, color: 'rgba(167,177,255,0.45)', width: 1.8, label: 'c3 (240°)'},
+    ];
+    phases.forEach(p => {
+      ctx.beginPath();
+      for (let i = 0; i <= 180; i++) {
+        const t = i / 180;
+        const y = waveMid - Math.sin(t * Math.PI * 2 + p.off) * waveAmp;
+        const x = waveX0 + t * waveW;
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = p.color; ctx.lineWidth = p.width; ctx.stroke();
+    });
+    // Single Ember focal dot at peak of c1
+    ctx.beginPath(); ctx.arc(waveX0 + 0.25 * waveW, waveMid - waveAmp, 6.5, 0, Math.PI * 2);
+    ctx.fillStyle = C.ember; ctx.fill();
+    // Phase legend pills
+    ctx.font = '500 10px "Geist Mono", monospace';
+    ctx.fillStyle = C.signal; ctx.fillText('c1 · 0°', 44, 198);
+    ctx.fillStyle = C.moon; ctx.fillText('c2 · 120°', 112, 198);
+    ctx.fillStyle = C.ink3; ctx.fillText('c3 · 240°', 194, 198);
+    ctx.fillStyle = C.ink3; ctx.fillText('CLAMP [-0.92, +0.92]', 392, 198);
+
+    // Bottom card: 6-stage allpass cascade with multi-tap sum (y2, y4, y6)
+    pill(ctx, 24, 232, 520, 124, 20, C.s1);
+    ctx.font = '500 10px "Geist Mono", monospace';
+    ctx.fillStyle = C.ink3;
+    ctx.fillText('6-STAGE CASCADE · MULTI-TAP FEEDBACK', 44, 256);
+    const sx = 46, sy = 274, bw = 54, bh = 38, gap = 16;
+    const labels = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'];
+    const ctag = ['c1', 'c1', 'c2', 'c2', 'c3', 'c3'];
+    labels.forEach((lbl, idx) => {
+      const bx = sx + idx * (bw + gap);
+      pill(ctx, bx, sy, bw, bh, 10, C.s2);
+      ctx.font = '600 12px "Geist Mono", monospace';
+      ctx.fillStyle = C.moon;
+      ctx.fillText(lbl, bx + 18, sy + 20);
+      ctx.font = '500 9px "Geist Mono", monospace';
+      ctx.fillStyle = idx < 2 ? C.signal : (idx < 4 ? C.moon : C.ink3);
+      ctx.fillText(ctag[idx], bx + 20, sy + 32);
+      if (idx < 5) {
+        ctx.strokeStyle = 'rgba(167,177,255,0.45)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(bx + bw, sy + bh / 2); ctx.lineTo(bx + bw + gap, sy + bh / 2); ctx.stroke();
+      }
+    });
+    // Multi-tap rail underneath y2 (0.25), y4 (0.45), y6 (1.0)
+    const tapInfo = [
+      {idx: 1, w: 'y2 ×0.25'},
+      {idx: 3, w: 'y4 ×0.45'},
+      {idx: 5, w: 'y6 ×1.0'},
+    ];
+    ctx.strokeStyle = 'rgba(167,177,255,0.5)'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(sx + 1 * (bw + gap) + bw / 2, 336); ctx.lineTo(sx + 5 * (bw + gap) + bw / 2, 336); ctx.stroke();
+    tapInfo.forEach(t => {
+      const cx = sx + t.idx * (bw + gap) + bw / 2;
+      ctx.strokeStyle = 'rgba(167,177,255,0.5)'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(cx, sy + bh); ctx.lineTo(cx, 336); ctx.stroke();
+      ctx.font = '500 9px "Geist Mono", monospace';
+      ctx.fillStyle = C.signal;
+      ctx.fillText(t.w, cx - 20, 349);
+    });
+    // Soft clip badge on far right
+    pill(ctx, 468, 274, 58, 38, 10, C.s2);
+    ctx.font = '600 10px "Geist Mono", monospace';
+    ctx.fillStyle = C.moon;
+    ctx.fillText('CLIP', 483, 297);
+    ctx.strokeStyle = 'rgba(167,177,255,0.5)'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(sx + 5 * (bw + gap) + bw, sy + bh / 2); ctx.lineTo(468, sy + bh / 2); ctx.stroke();
   }
 }
 """
