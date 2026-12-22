@@ -1599,7 +1599,7 @@ static inline float3 offRay(float3 p, float3 n)
                  abs(p.z) < kOrigin ? p.z + kFloat * n.z : pi.z);
 }
 
-struct PtU { float4x4 invVP; float4 info; float4 em; float4 lens; float4 lr; float4 lu; float4 lf; float4 fog; float4 fogC; float4 fogLo; float4 fogHi; float4 fogN; }; // info: x prior samples, y max bounces, z frame, w width; em: x emitter triangles, y chance to sample one
+struct PtU { float4x4 invVP; float4 info; float4 em; float4 lens; float4 lr; float4 lu; float4 lf; float4 fog; float4 fogC; float4 fogLo; float4 fogHi; float4 fogN; float4 rest; }; // rest.x: noise under which an 8x8 block sits a pass out (0: none does); info: x prior samples, y max bounces, z frame, w width; em: x emitter triangles, y chance to sample one
 // lens: thin-lens radius, focus distance, blades (below 3 round), blade turn; lr/lu/lf: camera right (w = bokeh ratio), up, forward
 // fog (row 5.3): x extinction per unit (0 off), y HG g; fogC the scattered share; fogLo/fogHi the medium's box;
 // absorption per unit r, g, b in fog.w, fogLo.w, fogHi.w; fogN: x patchiness 0..1, y patches per unit
@@ -1892,10 +1892,11 @@ float3 ptLamp(constant LightU* LL, int count, int li, float3 p, float2 uv, float
 // weighed by the light each would bring here unshadowed, and one is kept in proportion (resampled importance sampling,
 // Talbot 2005): the lamp overhead wins over the hundred far ones, and one shadow ray still serves. nP: the surface's
 // facing, or 0 where light counts from every side (haze, hair, leaves). pL > 0: an emitter, its solid-angle pdf before
-// the choice; Le carries the choice's weight, so the caller's power heuristic (Le pL / (pL^2 + pB^2)) stays as it was.
+// the choice. V and gw (GGX alpha, diffuse share, specular share, n.V): the shine a lamp would leave counts in its weight,
+// so a polished surface asks the lamp it mirrors. Emitters leave that to the bounce (MIS). Le carries the choice's weight, so the caller's power heuristic (Le pL / (pL^2 + pB^2)) stays as it was.
 constant int kPickEm = 4, kPickLamp = 16;
 void ptPickLight(constant FrameU& f, constant LightU* LL, const device EmTri* ems, int nEm, float pEm, int count, float3 p, float3 nP, thread Lds& seed,
-                 thread float3& ld, thread float3& Le, thread float& tmax, thread float& pL, thread float2& lterms, float unlit, thread int& lix)
+                 thread float3& ld, thread float3& Le, thread float& tmax, thread float& pL, thread float2& lterms, float unlit, thread int& lix, float3 V = float3(0.0), float4 gw = float4(1.0, 1.0, 0.0, 1.0))
 {
    lix = -1;
    if (nEm <= 0 && count <= 0) return;
@@ -1913,7 +1914,7 @@ void ptPickLight(constant FrameU& f, constant LightU* LL, const device EmTri* em
       const float dist = length(tl); const float3 cd = tl / max(dist, 1e-6);
       const float3 gn = cross(t.e1.xyz, t.e2.xyz);
       const float cosL = abs(dot(gn, cd)) / max(length(gn), 1e-12);
-      const float want = maxc(t.em.xyz) * (side ? max(dot(nP, cd), 0.0) : 1.0);
+      const float want = maxc(t.em.xyz) * (side ? max(dot(nP, cd), 0.0) * (gw.y + gw.z) / 3.14159265 : 1.0);
       if (!(cosL > 1e-4 && t.e1.w > 0.0 && want > 0.0)) continue;
       const float pA = t.e1.w * dist * dist / cosL, w = want / (pA * float(mE));
       wS += w; const float q = w / wS;
@@ -1926,7 +1927,12 @@ void ptPickLight(constant FrameU& f, constant LightU* LL, const device EmTri* em
       const int li = mL == count ? k : min(int((r + float(k)) / float(mL) * float(count)), count - 1);
       float3 cd = float3(0.0, 1.0, 0.0); float ct = 0.0;
       const float3 c = ptLamp(LL, count, li, p, float2(u1, u2), unlit, cd, ct);
-      const float want = maxc(c) * (side ? max(dot(nP, cd), 0.0) : 1.0);
+      float want = maxc(c);
+      if (side)
+      {
+         const float nL = max(dot(nP, cd), 0.0);
+         want *= nL * (gw.y / 3.14159265 + (gw.z > 0.0 && nL > 0.0 ? gw.z * (0.02 + ptD(max(dot(nP, normalize(V + cd)), 0.0), gw.x) * ptVis(gw.w, nL, gw.x)) : 0.0));
+      }
       if (!(want > 0.0)) continue;
       const float w = want * float(count) / float(mL);
       wS += w; const float q = w / wS;
@@ -2177,8 +2183,40 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
                       array<texture2d<float>, 16> maps [[texture(10)]])
 {
    const uint2 px = uint2(in.pos.xy);
-   uint seed = pcg(px.x + 8192u * px.y) ^ pcg(uint(u.info.z) * 2654435761u + 17u);
-   Lds qs = { uint(u.info.x), pcg(px.x + 8192u * px.y), 0u, 0u, pcg(seed ^ 0x5bd1e995u) }; // u.info.x: samples so far
+   // An 8x8 block whose own noise is already well under the picture's sits this pass out, so the rays go where the grain is.
+   // Its sums grow as if it had taken one more sample like the mean of the others, and its noise is kept as measured:
+   // it rejoins as soon as the rest of the picture has caught up.
+   if (u.rest.x > 0.0)
+   {
+      const uint2 b0 = px & ~7u, lim = uint2(prev.get_width(), prev.get_height()) - 1u;
+      float e2 = 0.0; bool known = true;
+      for (uint k = 0; k < 16u; k++)
+      {
+         const uint2 q = min(b0 + uint2((k & 3u) * 2u + (k >> 2 & 1u), (k >> 2) * 2u + (k & 1u)), lim);
+         const float4 a = prev.read(q);
+         if (a.w <= 0.0) continue;
+         if (a.w < 4.0) { known = false; break; }
+         const float m = dot(a.rgb, float3(0.2126, 0.7152, 0.0722)) / a.w;
+         const float re = max(prevAux.read(q).w / a.w - m * m, 0.0) / (a.w - 1.0) / max(m * m, 0.0025);
+         e2 += re;
+      }
+      if (known && e2 < 16.0 * u.rest.x * u.rest.x)
+      {
+         const float g = (u.info.x + 1.0) / u.info.x;
+         float4 a = prev.read(px), x = prevAux.read(px);
+         if (a.w > 1.5)
+         {
+            const float m = dot(a.rgb, float3(0.2126, 0.7152, 0.0722)) / a.w, v = max(x.w / a.w - m * m, 0.0) / (a.w - 1.0);
+            x.rgb *= g; x.w = a.w * g * (v * (a.w * g - 1.0) + m * m);
+         }
+         else x *= g;
+         oAcc.write(a * g, px); oAux.write(x, px); oGd.write(prevGd.read(px) * g, px);
+         return;
+      }
+   }
+   const uint pxId = px.x + 8192u * px.y;
+   uint seed = pcg(pxId) ^ pcg(uint(u.info.z) * 2654435761u + 17u);
+   Lds qs = { uint(u.info.x), pcg(pxId), 0u, 0u, pcg(seed ^ 0x5bd1e995u) }; // u.info.x: samples so far
    const float H = float(prev.get_height());
    float2 ndc = float2(2.0 * (float(px.x) + rnd(qs)) / u.info.w - 1.0, 2.0 * (float(px.y) + rnd(qs)) / H - 1.0);
    const float2 ndc0 = ndc;
@@ -2223,6 +2261,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
    float3 L = float3(0.0), T = float3(1.0), L0 = float3(0.0);
    float cov = 0.0;
    float3 alb0 = float3(0.0), n0 = float3(0.0); float dist0 = 0.0; // first hit, for the denoiser's guides
+   float3 gT = float3(1.0); bool gOpen = true; // through a mirror or clear glass the guides show what is seen in it, tinted
    const int maxB = int(u.info.y);
    const int nEm = int(u.em.x); const float pEm = u.em.y;
    float lastPdfB = 0.0; // pdf of the bounce that led here (MIS against emitter sampling)
@@ -2477,7 +2516,14 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
          }
 #endif
       }
-      if (b == 0) { alb0 = base; n0 = n; dist0 = h.distance; }
+      if (b == 0) dist0 = h.distance;
+      if (gOpen)
+      {
+         alb0 = gT * base; n0 = n;
+         const float gl = clamp(I.mat.transmission, 0.0, 1.0);
+         gOpen = !hairM && rough < 0.15 && ccW <= 0.0 && max(metal, gl) > 0.9;
+         gT = alb0;
+      }
 #if FLD_MAT_ANY
       if (!fldEmSet) fldEm = float3(I.mat.emission) * emMap;
       if (any(fldEm > 0.0))
@@ -2572,7 +2618,8 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
       // weighted by the count and the chance of taking this branch (unbiased). Both branches only set up the sample;
       // one shadow ray and one BSDF evaluation below serve either (keeps the kernel small).
       float3 ld = float3(0.0, 1.0, 0.0), Le = float3(0.0); float tmax = 0.0, pL = -1.0; float2 lterms = float2(1.0); int lix = -1;
-      ptPickLight(f, LL, ems, nEm, pEm, count, p, hairM || dm == 2 ? float3(0.0) : n, qs, ld, Le, tmax, pL, lterms, I.mat.unlit, lix);
+      ptPickLight(f, LL, ems, nEm, pEm, count, p, hairM || dm == 2 ? float3(0.0) : n, qs, ld, Le, tmax, pL, lterms, I.mat.unlit, lix, V,
+                  float4(max(0.002, rough * rough), (1.0 - metal) * maxc(base) + 1e-3, maxc(f0), nDotV));
       // Hair: one place across the fibre per hit (the paper's integral over h), the same for the light and the bounce.
       const float hH = hairM ? rnd(qs) * 2.0 - 1.0 : 0.0;
       const float hBm = clamp(I.mat.roughness, 0.02, 1.0), hBn = -I.mat.hairRadialNeg;
@@ -2605,7 +2652,25 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
       {
          envMis = 1.0;
          float pE = 0.0;
-         const float3 ed = envPick(f, ecdf, float2(rnd(qs), rnd(qs)), pE);
+         // Four places in the sky, one kept by the light it would bring here (as ptPickLight): half a sky is below
+         // any wall's horizon, and a sample spent there taught nothing.
+         float3 ed = float3(0.0, 1.0, 0.0); float eW = 0.0, eP = 0.0;
+         {
+            const float a1 = rnd(qs), a2 = rnd(qs); float x = rnd(qs);
+            const int mS = 4;
+            for (int k = 0; k < mS; k++)
+            {
+               float pk = 0.0;
+               const float3 dk = envPick(f, ecdf, float2(fract(a1 + float(k) * 0.618034), (a2 + float(k)) / float(mS)), pk);
+               const float cs = dm == 2 ? abs(dot(n, dk)) : max(dot(n, dk), 0.0);
+               if (!(pk > 0.0 && cs > 1e-5)) continue;
+               const float want = maxc(sampleEnv(f, et, dk, 0.0)) * cs + 1e-8, w = want / (pk * float(mS));
+               eW += w; const float q = w / eW;
+               if (x < q) { x /= q; ed = dk; pE = pk; eP = want; }
+               else x = (x - q) / max(1.0 - q, 1e-6);
+            }
+         }
+         const float eK = eP > 0.0 ? eW * pE / eP : 0.0; // the choice's weight; 1 for a lone candidate
          const float eL = dot(n, ed);
          const bool under = dm == 2 && eL < 0.0;
          if (pE > 0.0 && abs(eL) > 1e-5 && (dot(ns, ed) > 0.0) != under)
@@ -2625,7 +2690,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
                pBm = cP * (eL > 0.0 ? distGGX(cnH, cR) * cnH / (4.0 * cvH) : 0.0) + (1.0 - cP) * pB;
             }
             if (any(fe > 0.0))
-               shOffer(sh, offRay(p, dot(ns, ed) < 0.0 ? -ns : ns), ed, 1e4, T * fe * sampleEnv(f, et, ed, 0.0) * (pE / max(pE * pE + pBm * pBm, 1e-20)), 0.0, -1, seed);
+               shOffer(sh, offRay(p, dot(ns, ed) < 0.0 ? -ns : ns), ed, 1e4, T * fe * sampleEnv(f, et, ed, 0.0) * (eK * pE / max(pE * pE + pBm * pBm, 1e-20)), 0.0, -1, seed);
          }
       }
       if (hairM)
@@ -3539,7 +3604,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             if (in1[i]) continue;
             const engine::Instance& in = fr.instances[i];
             const uint32_t rm = RayMask(in) | (CutOut(in) ? 256u : 0u);
-            HMix(tk, in.model, 48); HMix(tk, &in.mesh, 4); HMix(tk, &rm, 4);
+            HMix(tk, in.model, 64); HMix(tk, &in.mesh, 4); HMix(tk, &rm, 4);
             mTlasSrc.push_back((int)i);
          }
          const NSUInteger ne = mTlasSrc.size();
@@ -4622,10 +4687,10 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          float inv[16];
          if (!Inv4(fr.viewProj, inv))
             return fail("camera");
-         if (reset) mPtN = 0;
+         if (reset) { mPtN = 0; mPtNoise = -1.0f; }
          id<MTLCommandBuffer> cb = [mQueue commandBuffer];
          PrepareMaps(cb, fr);
-         if (!BuildTlas(cb, fr, spp >= 8))
+         if (!BuildTlas(cb, fr, spp >= 8 || fr.settleMid))
             return fail("tlas"); // also on --frame's first cooks, before the meshes have loaded
          stage("ray tree");
          if (mArgTlas != mTlas)
@@ -4777,7 +4842,9 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          for (int s = 0; s < std::max(1, spp) && ok; s++)
          {
             const int cur = 1 - mPtCur;
-            struct { float invVP[16]; float info[4]; float em[4]; float lens[4], lr[4], lu[4], lf[4], fog[4], fogC[4], fogLo[4], fogHi[4], fogN[4]; } pu;
+            struct { float invVP[16]; float info[4]; float em[4]; float lens[4], lr[4], lu[4], lf[4], fog[4], fogC[4], fogLo[4], fogHi[4], fogN[4], rest[4]; } pu;
+            constexpr float kRest = 0.5f;
+            pu.rest[0] = mPtN >= 16 && mPtNoise > 0.0f ? kRest * mPtNoise : 0.0f; pu.rest[1] = pu.rest[2] = pu.rest[3] = 0.0f;
             pu.fog[0] = fr.fogDensity; pu.fog[1] = fr.fogAnisotropy; pu.fog[2] = fr.fogFalloff;
             for (int k = 0; k < 3; k++) { pu.fogC[k] = fr.fogColor[k]; pu.fogLo[k] = fr.fogMin[k]; pu.fogHi[k] = fr.fogMax[k]; }
             pu.fogN[0] = fr.fogPatch; pu.fogN[1] = 1.0f / std::max(fr.fogPatchSize, 1e-3f);
@@ -4870,8 +4937,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          {
             if (gpuMs) *gpuMs = gpuSum;
             if (sProf) std::fprintf(stderr, "ENGINE_PROF jobs=%d longest_ms=%.1f\n", jobs, longest);
-            mPtNoise = -1.0f;
-            return ok;
+            return ok; // the last measured noise stands for the samples between
          }
          cb = [mQueue commandBuffer];
          id<MTLTexture> dn = mDenoise ? Denoise(cb, img.Width(), img.Height()) : nil;
@@ -4929,6 +4995,38 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          for (Oidn::H q : b) if (q) o->ReleaseBuffer(q);
          o->ReleaseDevice(d);
          return ok;
+      }
+      // One lucky path can leave a lone bright pixel that CleanMix would take for detail. A channel brighter than all but one
+      // of its eight neighbours is brought down to them, if the pixel's own noise can explain it; a hair or an edge has two.
+      static void DropSpecks(std::vector<float>& raw, std::vector<float>& var, int w, int h)
+      {
+         struct Fix { size_t i; float c[3]; };
+         std::vector<Fix> fix;
+         for (int y = 1; y < h - 1; y++)
+            for (int x = 1; x < w - 1; x++)
+            {
+               const size_t i = (size_t)y * w + x;
+               const float* p = &raw[i * 3];
+               Fix f{ i, { p[0], p[1], p[2] } };
+               bool cut = false;
+               for (int j = 0; j < 3; j++)
+               {
+                  float a = 0.0f, b = 0.0f; // the brightest neighbour and the next
+                  for (int dy = -1; dy <= 1; dy++)
+                     for (int dx = -1; dx <= 1; dx++)
+                     {
+                        if (!dx && !dy) continue;
+                        const float v = raw[(size_t)((ptrdiff_t)i + dy * w + dx) * 3 + j];
+                        if (v > a) { b = a; a = v; } else if (v > b) b = v;
+                     }
+                  if (p[j] > b) { f.c[j] = b; cut = true; }
+               }
+               if (!cut) continue;
+               const float d = 0.2126f * (p[0] - f.c[0]) + 0.7152f * (p[1] - f.c[1]) + 0.0722f * (p[2] - f.c[2]);
+               if (d * d < 9.0f * var[i]) fix.push_back(f);
+            }
+         for (const Fix& f : fix)
+            for (int j = 0; j < 3; j++) raw[f.i * 3 + j] = f.c[j];
       }
       // The cleaner also wipes real detail (fur, grain in a material), and more samples do not bring it back. Where raw and
       // cleaned differ by more than the measured noise explains, the rest is that lost detail: the two are mixed to the
@@ -5031,6 +5129,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             if (mCleanWarm.joinable()) mCleanWarm.join();
             if (std::getenv("INFINITE_ENGINE_PROF")) std::fprintf(stderr, "ENGINE_PROF clean gpu_mb=%.0f\n", mDev.currentAllocatedSize / 1048576.0);
             if (!CleanRun(o, buf, w, h, why)) return false;
+            if (mix) DropSpecks(raw, var, (int)w, (int)h);
             if (mix) CleanMix(c, raw, var, (int)w, (int)h);
             // INFINITE_ENGINE_LIGHT=file: the cleaned light as float RGBA, so exposure, contrast and sun glare can be set later without a render.
             // A '#' in the name becomes the running number of the cleaned picture, so a movie keeps every frame's light.

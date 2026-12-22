@@ -1018,18 +1018,19 @@ bool Render3DNode::CookEngine(int frameId)
       static const float sStop = [] { const char* e = std::getenv("INFINITE_ENGINE_STOP"); return e ? (float)std::atof(e) : 0.05f; }();
       traced = true;
       int done = 0;
-      // Row 6.1, motion blur: the shutter is cut into time slices, two samples each, at radical-inverse times (any
-      // prefix spans the shutter); each slice places the moving instances at its time, and the TLAS follows.
+      // Row 6.1, motion blur: each sample has its own moment in the shutter, at radical-inverse times (any prefix spans
+      // the shutter); the moving instances are placed there and the TLAS follows. Base 3: the pixels' own sample pattern
+      // is base 2, and in the same base a pixel's place and its moment go in step, which no number of samples averages out.
       bool anyMoving = false;
       for (const engine::Instance& in : fr.instances) anyMoving = anyMoving || in.moving;
       unsigned slice = 0;
       while (done < target && traced)
       {
-         const int n = std::min(anyMoving ? 2 : 16, target - done);
+         const int n = std::min(anyMoving ? 1 : 16, target - done);
          if (anyMoving)
          {
-            unsigned b = ++slice; float tau = 0.0f, w = 0.5f;
-            for (; b; b >>= 1, w *= 0.5f) if (b & 1) tau += w;
+            unsigned b = ++slice; float tau = 0.0f, w = 1.0f / 3.0f;
+            for (; b; b /= 3, w /= 3.0f) tau += w * (float)(b % 3);
             for (engine::Instance& in : fr.instances)
                if (in.moving)
                {
@@ -1040,7 +1041,9 @@ bool Render3DNode::CookEngine(int frameId)
          }
          const auto tpP = std::chrono::steady_clock::now();
          double passGpu = 0.0;
-         fr.settleMid = anyMoving && done + n < target; // a moving frame runs its full count: nobody looks at the parts
+         // Every 16th sample of a moving frame is measured as a still's are, so it stops when clean and its clean parts rest.
+         fr.settleMid = anyMoving && done + n < target && (done + n) % 16 != 0;
+         const bool measured = !fr.settleMid;
          traced = E.raster->PathTrace(*E.img, fr, n, bounces, done == 0, sProf ? &passGpu : nullptr);
          fr.settleMid = false;
          done += n;
@@ -1048,7 +1051,7 @@ bool Render3DNode::CookEngine(int frameId)
          if (sProf)
             std::fprintf(stderr, "ENGINE_PROF settle spp=%d noise95=%.4f n=%d ms=%.2f gpu=%.2f\n", done, noise, n,
                          std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tpP).count(), passGpu);
-         if (!anyMoving && sStop > 0.0f && noise >= 0.0f && noise < sStop)
+         if (measured && sStop > 0.0f && noise >= 0.0f && noise < sStop)
             break;
       }
       E.settled = traced && !draft ? target : 0;
