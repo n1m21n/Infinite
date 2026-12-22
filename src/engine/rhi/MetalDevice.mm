@@ -4713,12 +4713,24 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             if (mCleanWarm.joinable()) mCleanWarm.join();
             if (!CleanRun(o, buf, w, h, why)) return false;
             // INFINITE_ENGINE_LIGHT=file: the cleaned light as float RGBA, so exposure, contrast and sun glare can be set later without a render.
+            // A '#' in the name becomes the running number of the cleaned picture, so a movie keeps every frame's light.
             if (const char* lp = std::getenv("INFINITE_ENGINE_LIGHT"); lp && *lp)
-               if (FILE* lf = fopen(lp, "wb"))
+            {
+               std::string name = lp;
+               if (const size_t at = name.find('#'); at != std::string::npos)
                {
-                  const bool all = fwrite(c, row, h, lf) == h;
-                  if (fclose(lf) != 0 || !all) fprintf(stderr, "Infinite: could not write %s\n", lp);
+                  char num[16]; std::snprintf(num, sizeof num, "%06d", mLightCount++);
+                  name.replace(at, 1, num);
                }
+               const std::string part = name + ".part"; // renamed when whole: a reader never sees half a picture
+               bool all = false;
+               if (FILE* lf = fopen(part.c_str(), "wb"))
+               {
+                  all = fwrite(c, row, h, lf) == h;
+                  all = fclose(lf) == 0 && all && std::rename(part.c_str(), name.c_str()) == 0;
+               }
+               if (!all) fprintf(stderr, "Infinite: could not write %s\n", name.c_str());
+            }
             MTLTextureDescriptor* td = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA32Float width:w height:h mipmapped:NO];
             td.usage = MTLTextureUsageShaderRead; td.storageMode = MTLStorageModePrivate;
             id<MTLTexture> out = [mDev newTextureWithDescriptor:td];
@@ -4914,7 +4926,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       double mPtJobPx = 64 * 64; // pixels in the next settle job
       id<MTLCommandQueue> mPtQueue = nil; // the second queue for settle jobs
       unsigned mPtFlip = 0;
-      int mPtCur = 0, mPtN = 0, mPtFrame = 0; MTLPixelFormat mPtFmt = MTLPixelFormatInvalid;
+      int mPtCur = 0, mPtN = 0, mPtFrame = 0, mLightCount = 0; MTLPixelFormat mPtFmt = MTLPixelFormatInvalid;
    private:
 
       bool EnsureShadowTex(int size)

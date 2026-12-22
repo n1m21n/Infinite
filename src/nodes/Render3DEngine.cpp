@@ -467,9 +467,7 @@ bool Render3DNode::CookEngine(int frameId)
       if (WantsDisplace(src))
          if (auto* m = CacheMap(E, src->GetMaterialTexture(kMapNormal), src->SurfaceTextureRevision()))
          {
-            int wrap = 0;
-            if (auto* mn = dynamic_cast<MaterialNode*>(src)) wrap = mn->wrapMode;
-            Displace(d, *m, src->GetMaterial(), src->GetMappingTransform(), wrap, triCap);
+            Displace(d, *m, src->GetMaterial(), src->GetMappingTransform(), src->MaterialWrap(), triCap);
          }
       return d;
    };
@@ -552,8 +550,7 @@ bool Render3DNode::CookEngine(int frameId)
       std::memcpy(in.sheenColor, mat.sheenColor, 12);
       in.sheenRoughness = mat.sheenRoughness;
       in.sheenDir = mat.sheenDirection;
-      if (auto* mn = dynamic_cast<MaterialNode*>(src))
-         in.wrap = mn->wrapMode;
+      in.wrap = src->MaterialWrap();
       {
          const int kinds[10] = { kMapAlbedo, kMapRoughness, kMapMetallic, kMapNormal, kMapAmbientOcclusion,
                                  kMapEmission, kMapSheen, kMapOpacity, kMapClearcoat, kMapTransmission };

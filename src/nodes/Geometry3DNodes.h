@@ -281,6 +281,14 @@ public:
    // where the mesh actually comes from".
    virtual IGeometrySource* PassthroughSource() const { return nullptr; }
 
+   // How the material's maps sample outside 0..1 UV: 0 clamp, 1 repeat, 2 mirror. The Material node sets it; anything
+   // placed after it (Transform, Group 3D, 3D View) passes it on, so moving an object never changes its tiling.
+   virtual int MaterialWrap() const
+   {
+      IGeometrySource* up = PassthroughSource();
+      return up != nullptr ? up->MaterialWrap() : 0;
+   }
+
    // A container (Group 3D) that hands Render 3D several sources through one
    // pin. Render 3D draws each child as if it were patched into its own slot,
    // so a scene is not capped at its four geometry pins. 0 by default: an

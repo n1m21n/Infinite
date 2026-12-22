@@ -398,6 +398,7 @@ public:
    // Repeat by default, as Blender's image textures: a Mapping scale > 1 tiles the map instead of
    // smearing its edge pixel over the rest of the surface.
    int wrapMode = 1;
+   int MaterialWrap() const override { return wrapMode; }
    static const std::vector<std::string>& WrapModeNames()
    {
       static const std::vector<std::string> kNames = { "clamp", "repeat", "mirror" };
