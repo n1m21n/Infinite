@@ -1682,8 +1682,6 @@ bool occludedAlpha(instance_acceleration_structure tlas, constant RInst* inst, a
    }
    return true;
 }
-// Settle's next-event pick: an emissive triangle (chance pEm, picked by power) or one light, picked uniformly and
-// weighted by the count and the chance of taking this branch. pL > 0: an emitter, its solid-angle pdf.
 // Light the walls already know (row 10x): after the first diffuse or haze bounce a path only has to learn how bright
 // the place it lands on is, and thousands of paths ask that of the same few places. A hash grid of cells (a size that
 // grows with the distance from the eye, one of six facings, one instance) keeps the mean light leaving each; a path
@@ -1741,79 +1739,107 @@ void shOffer(thread ShOffer& s, float3 o, float3 d, float tmax, float3 C, float 
    s.w += w;
    if (first || rnd(seed) * s.w < w) { s.o = o; s.d = d; s.C = C; s.tmax = tmax; s.keep = keep; s.li = li; }
 }
-void ptPickLight(constant FrameU& f, constant LightU* LL, const device EmTri* ems, int nEm, float pEm, int count, float3 p, thread Lds& seed,
+// One lamp's light on p, before any shadow: a point on it (uv, for lamps with a size), the way to it and how far.
+float3 ptLamp(constant LightU* LL, int count, int li, float3 p, float2 uv, float unlit, thread float3& ld, thread float& tmax)
+{
+   constant LightU& Lt = LL[li]; // row 5.6: all N lights
+   const int type = int(Lt.vec.w);
+   float atten = (type == 3 || unlitBy(unlit, li)) ? 0.0 : 1.0; // ambient arrives through the bounces; row 4.2: linking
+   tmax = 1e4;
+   if (type == 1 || type == 4 || type == 5)
+   {
+      float3 lp = Lt.vec.xyz;
+      if (type == 5)
+      {
+         // Area: a uniform point on the rectangle (Render 3D's basis), cosine at the light below.
+         float3 rgt = cross(float3(0.0, 1.0, 0.0), Lt.aim.xyz);
+         rgt = dot(rgt, rgt) < 1e-4 ? float3(1.0, 0.0, 0.0) : normalize(rgt);
+         const float3 upv = cross(Lt.aim.xyz, rgt);
+         const float u1 = uv.x, u2 = uv.y;
+         const float3 ao = areaOffset(Lt.spot.x, u1, u2);
+         lp += rgt * (ao.x * Lt.spot.z) + upv * (ao.y * Lt.spot.w);
+      }
+      const float3 tl = lp - p; const float dist = length(tl);
+      ld = tl / max(dist, 1e-4); tmax = max(dist - 0.01, 0.0);
+      atten *= lightFalloff(dist, Lt.terms.z);
+      if (Lt.terms.w > 0.0 && dist > Lt.terms.w) atten = 0.0;
+      if (type == 4)
+      {
+         const float cosCur = spotCos(-ld, Lt.aim.xyz, Lt.spot.x), cosOuter = cos(abs(Lt.spot.x) * 0.017453292);
+         const float smoothW = (1.0 - cosOuter) * Lt.spot.y;
+         float sa = cosCur > cosOuter ? cosCur : 0.0;
+         if (smoothW > 0.0) sa *= smoothstep(0.0, smoothW, cosCur - cosOuter);
+         atten *= sa;
+      }
+      if (type == 5) { const float cl = dot(-ld, Lt.aim.xyz); atten *= max(cl, 0.0) * areaSpreadK(Lt.spot.y, cl); }
+      else atten *= iesK(LL, count, Lt.spot.w, Lt.aim.xyz, -ld);
+   }
+   else
+   {
+      ld = normalize(Lt.vec.xyz);
+      if ((type == 0 || type == 2) && Lt.spot.x > 0.0)
+      {
+         // A sun disc: a uniform direction in its cone (radiance spread so the irradiance stays the light's own).
+         const float cm = cos(Lt.spot.x * 0.5 * 0.017453292);
+         const float ct = 1.0 - uv.x * (1.0 - cm), st = sqrt(max(1.0 - ct * ct, 0.0)), ph = 6.28318530718 * uv.y;
+         const float3 ax = abs(ld.y) < 0.99 ? normalize(cross(ld, float3(0.0, 1.0, 0.0))) : float3(1.0, 0.0, 0.0);
+         ld = normalize(ld * ct + (ax * cos(ph) + cross(ld, ax) * sin(ph)) * st);
+      }
+   }
+   return Lt.color.xyz * atten;
+}
+// Settle's next-event pick. A few candidates, spread evenly over the emissive triangles (by power) and over the lamps, are
+// weighed by the light each would bring here unshadowed, and one is kept in proportion (resampled importance sampling,
+// Talbot 2005): the lamp overhead wins over the hundred far ones, and one shadow ray still serves. nP: the surface's
+// facing, or 0 where light counts from every side (haze, hair, leaves). pL > 0: an emitter, its solid-angle pdf before
+// the choice; Le carries the choice's weight, so the caller's power heuristic (Le pL / (pL^2 + pB^2)) stays as it was.
+constant int kPickEm = 4, kPickLamp = 16;
+void ptPickLight(constant FrameU& f, constant LightU* LL, const device EmTri* ems, int nEm, float pEm, int count, float3 p, float3 nP, thread Lds& seed,
                  thread float3& ld, thread float3& Le, thread float& tmax, thread float& pL, thread float2& lterms, float unlit, thread int& lix)
 {
    lix = -1;
-   if (nEm > 0 && rnd(seed) < pEm)
+   if (nEm <= 0 && count <= 0) return;
+   const float r = rnd(seed); float x = rnd(seed); const float u1 = rnd(seed), u2 = rnd(seed), su = sqrt(u1);
+   const bool side = any(nP != 0.0);
+   float wS = 0.0, ph = 0.0;
+   const int mE = min(nEm, kPickEm);
+   for (int k = 0; k < mE; k++)
    {
-      const float r = rnd(seed);
+      const float rk = (r + float(k)) / float(mE);
       int lo = 0, hi = nEm - 1;
-      while (lo < hi) { const int mid = (lo + hi) / 2; if (ems[mid].p0.w < r) lo = mid + 1; else hi = mid; }
+      while (lo < hi) { const int mid = (lo + hi) / 2; if (ems[mid].p0.w < rk) lo = mid + 1; else hi = mid; }
       const EmTri t = ems[lo];
-      const float su = sqrt(rnd(seed)), u2 = rnd(seed);
       const float3 tl = t.p0.xyz + t.e1.xyz * (su * (1.0 - u2)) + t.e2.xyz * (su * u2) - p;
-      const float dist = length(tl); ld = tl / max(dist, 1e-6);
+      const float dist = length(tl); const float3 cd = tl / max(dist, 1e-6);
       const float3 gn = cross(t.e1.xyz, t.e2.xyz);
-      const float cosL = abs(dot(gn, ld)) / max(length(gn), 1e-12);
-      if (cosL > 1e-4 && t.e1.w > 0.0)
-      {
-         pL = pEm * t.e1.w * dist * dist / cosL; // solid-angle pdf of this sample
-         Le = t.em.xyz; tmax = max(dist * (1.0 - 1e-3) - f.shQ.w, 0.0);
-      }
+      const float cosL = abs(dot(gn, cd)) / max(length(gn), 1e-12);
+      const float want = maxc(t.em.xyz) * (side ? max(dot(nP, cd), 0.0) : 1.0);
+      if (!(cosL > 1e-4 && t.e1.w > 0.0 && want > 0.0)) continue;
+      const float pA = t.e1.w * dist * dist / cosL, w = want / (pA * float(mE));
+      wS += w; const float q = w / wS;
+      if (x < q) { x /= q; ld = cd; Le = t.em.xyz; tmax = max(dist * (1.0 - 1e-3) - f.shQ.w, 0.0); pL = pEm * pA; ph = want; }
+      else x = (x - q) / max(1.0 - q, 1e-6);
    }
-   else if (count > 0)
+   const int mL = min(count, kPickLamp);
+   for (int k = 0; k < mL; k++)
    {
-      const int li = min(int(rnd(seed) * float(count)), count - 1);
-      constant LightU& Lt = LL[li]; // row 5.6: all N lights
-      const int type = int(Lt.vec.w);
-      float atten = (type == 3 || unlitBy(unlit, li)) ? 0.0 : 1.0; // ambient arrives through the bounces; row 4.2: linking
-      tmax = 1e4;
-      if (type == 1 || type == 4 || type == 5)
+      const int li = mL == count ? k : min(int((r + float(k)) / float(mL) * float(count)), count - 1);
+      float3 cd = float3(0.0, 1.0, 0.0); float ct = 0.0;
+      const float3 c = ptLamp(LL, count, li, p, float2(u1, u2), unlit, cd, ct);
+      const float want = maxc(c) * (side ? max(dot(nP, cd), 0.0) : 1.0);
+      if (!(want > 0.0)) continue;
+      const float w = want * float(count) / float(mL);
+      wS += w; const float q = w / wS;
+      if (x < q)
       {
-         float3 lp = Lt.vec.xyz;
-         if (type == 5)
-         {
-            // Area: a uniform point on the rectangle (Render 3D's basis), cosine at the light below.
-            float3 rgt = cross(float3(0.0, 1.0, 0.0), Lt.aim.xyz);
-            rgt = dot(rgt, rgt) < 1e-4 ? float3(1.0, 0.0, 0.0) : normalize(rgt);
-            const float3 upv = cross(Lt.aim.xyz, rgt);
-            const float u1 = rnd(seed), u2 = rnd(seed);
-            const float3 ao = areaOffset(Lt.spot.x, u1, u2);
-            lp += rgt * (ao.x * Lt.spot.z) + upv * (ao.y * Lt.spot.w);
-         }
-         const float3 tl = lp - p; const float dist = length(tl);
-         ld = tl / max(dist, 1e-4); tmax = max(dist - 0.01, 0.0);
-         atten *= lightFalloff(dist, Lt.terms.z);
-         if (Lt.terms.w > 0.0 && dist > Lt.terms.w) atten = 0.0;
-         if (type == 4)
-         {
-            const float cosCur = spotCos(-ld, Lt.aim.xyz, Lt.spot.x), cosOuter = cos(abs(Lt.spot.x) * 0.017453292);
-            const float smoothW = (1.0 - cosOuter) * Lt.spot.y;
-            float sa = cosCur > cosOuter ? cosCur : 0.0;
-            if (smoothW > 0.0) sa *= smoothstep(0.0, smoothW, cosCur - cosOuter);
-            atten *= sa;
-         }
-         if (type == 5) { const float cl = dot(-ld, Lt.aim.xyz); atten *= max(cl, 0.0) * areaSpreadK(Lt.spot.y, cl); }
-         else atten *= iesK(LL, count, Lt.spot.w, Lt.aim.xyz, -ld);
+         x /= q; ld = cd; Le = c; tmax = ct; ph = want;
+         lterms = LL[li].terms.xy;
+         pL = LL[li].color.w > 0.5 ? -2.0 : -1.0; // -2: a light set to cast no shadow
+         lix = LL[li].color.w < -0.5 ? li : -1; // row 4.2: some objects let it through
       }
-      else
-      {
-         ld = normalize(Lt.vec.xyz);
-         if ((type == 0 || type == 2) && Lt.spot.x > 0.0)
-         {
-            // A sun disc: a uniform direction in its cone (radiance spread so the irradiance stays the light's own).
-            const float cm = cos(Lt.spot.x * 0.5 * 0.017453292);
-            const float ct = 1.0 - rnd(seed) * (1.0 - cm), st = sqrt(max(1.0 - ct * ct, 0.0)), ph = 6.28318530718 * rnd(seed);
-            const float3 ax = abs(ld.y) < 0.99 ? normalize(cross(ld, float3(0.0, 1.0, 0.0))) : float3(1.0, 0.0, 0.0);
-            ld = normalize(ld * ct + (ax * cos(ph) + cross(ld, ax) * sin(ph)) * st);
-         }
-      }
-      Le = Lt.color.xyz * atten * (float(count) / max(1.0 - pEm, 1e-3));
-      lterms = Lt.terms.xy;
-      if (Lt.color.w > 0.5) pL = -2.0; // a light set to cast no shadow
-      if (Lt.color.w < -0.5) lix = li; // row 4.2: some objects let it through
+      else x = (x - q) / max(1.0 - q, 1e-6);
    }
+   if (wS > 0.0) Le *= wS / ph * (pL > 0.0 ? pL : 1.0);
 }
 // Translucency's lobes: the specular on the lit side, the diffuse share passed through to the far side (cosine there).
 float3 ptEvalT(float3 n, float3 V, float3 L, float3 base, float metal, float rough, float3 f0, float2 w, float3 ms, thread float& pdf)
@@ -1877,8 +1903,16 @@ float fogNoise(float3 p)
    const float3 i = floor(p), f = p - i, w = f * f * (3.0 - 2.0 * f);
    const int3 c = int3(i);
    float v[8];
-   for (int k = 0; k < 8; k++)
-      v[k] = float(pcg(uint(c.x + (k & 1)) + pcg(uint(c.y + ((k >> 1) & 1)) + pcg(uint(c.z + (k >> 2))))) >> 8) / 16777216.0;
+   for (int z = 0; z < 2; z++) // the inner hashes are shared by the corners: 14 instead of 24
+   {
+      const uint hz = pcg(uint(c.z + z));
+      for (int y = 0; y < 2; y++)
+      {
+         const uint hy = pcg(uint(c.y + y) + hz);
+         v[z * 4 + y * 2] = float(pcg(uint(c.x) + hy) >> 8) / 16777216.0;
+         v[z * 4 + y * 2 + 1] = float(pcg(uint(c.x + 1) + hy) >> 8) / 16777216.0;
+      }
+   }
    return mix(mix(mix(v[0], v[1], w.x), mix(v[2], v[3], w.x), w.y), mix(mix(v[4], v[5], w.x), mix(v[6], v[7], w.x), w.y), w.z);
 }
 float fogMurk(constant PtU& u, float3 p)
@@ -1979,7 +2013,7 @@ fragment float4 caus_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]]
    const float3 xd = u.c.xyz + (ax * cos(ph) + ay * sin(ph)) * rr;
    float3 ld = float3(0.0, 1.0, 0.0), Le = float3(0.0); float tmax = 0.0, pL = -1.0; float2 lterms = float2(1.0); int lix = -1;
    ldsEvent(qs);
-   ptPickLight(f, LL + li, nullptr, 0, 0.0, 1, xd, qs, ld, Le, tmax, pL, lterms, 0.0, lix);
+   ptPickLight(f, LL + li, nullptr, 0, 0.0, 1, xd, float3(0.0), qs, ld, Le, tmax, pL, lterms, 0.0, lix);
    if (!any(Le > 0.0)) return float4(0.0);
    // Flux through this photon's share of the disc: irradiance across the light direction x the disc's slant x area.
    float3 T = Le * lterms.x * max(dot(ld, axis), 0.0) * (3.14159265 * u.c.w * u.c.w) * float(count) / u.info.y;
@@ -2140,7 +2174,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
                if (lcRec < 0 && min(T.x, min(T.y, T.z)) > 1e-5) { lcRec = lcOpen(lc, pm, d, cell, lv, 4095u); lcT = T; lcL = L; }
             }
             float3 ld = float3(0.0, 1.0, 0.0), Le = float3(0.0); float tmax = 0.0, pL = -1.0; float2 lterms = float2(1.0); int lix = -1;
-            ptPickLight(f, LL, ems, nEm, pEm, int(f.fld.y + 0.5), pm, qs, ld, Le, tmax, pL, lterms, 0.0, lix);
+            ptPickLight(f, LL, ems, nEm, pEm, int(f.fld.y + 0.5), pm, float3(0.0), qs, ld, Le, tmax, pL, lterms, 0.0, lix);
             if (any(Le > 0.0))
             {
                const float ph = hgPhase(dot(ld, d), u.fog.y);
@@ -2194,13 +2228,16 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
       const float3 p = o + d * h.distance;
       float3 base = hairM ? hairAlbedo(float3(I.mat.hairSigma), -I.mat.hairRadialNeg) : float3(I.mat.base); float metal = hairM ? 0.0 : clamp(I.mat.metallic, 0.0, 1.0); float rough = clamp(I.mat.roughness, 0.045, 1.0);
       const float3 ns = n; // the surface's own side: ray origins and the light / bounce gates use it, not the mapped normal
-      float lcCell = 0.0; int lcLv = 0;
-      if (gath && u.em.w >= 0.0 && u.fogN.z > 0.5 && !hairM && I.mat.transmission <= 0.0 && I.mat.clear <= 0.0 && I.mat.mapOpacity < 0.5)
+      // The cache answers wherever its cells cannot be seen: past a wide bounce. (Letting it answer after
+      // a rough metal too was 10% faster and less true: the metal scene's error rose by a sixth.)
+      float lcCell = 0.0; int lcLv = 0; const float3 lcN = hairM ? -d : ns; // hair: by the way it is looked at, as haze
+      const bool lcCut = I.mat.mapOpacity > 0.5; // a cut-out answers only once the ray is known to meet it (below)
+      if (gath && u.em.w >= 0.0 && u.fogN.z > 0.5 && (hairM || I.mat.transmission <= 0.0) && I.mat.clear <= 0.0)
       {
          lcCell = lcSize(p, f.eye.xyz, lcLv);
          float3 v;
-         if (h.distance < lcCell * 0.5) lcCell = 0.0; // a tight corner: its cell reaches round it
-         else if (lcRead(lc, p, n, float3(rnd(seed), rnd(seed), rnd(seed)) - 0.5, lcCell, lcLv, h.instance_id, seed, v)) { L += T * v; break; }
+         if (h.distance < lcCell * 2.0) lcCell = 0.0; // a tight corner: its cell reaches round it
+         else if (!lcCut && lcRead(lc, p, lcN, float3(rnd(seed), rnd(seed), rnd(seed)) - 0.5, lcCell, lcLv, h.instance_id, seed, v)) { L += T * v; break; }
       }
       float3 emMap = float3(1.0); float shW = hairM ? 0.0 : I.mat.sheen, ccW = hairM ? 0.0 : I.mat.coat;
 #if FLD_MAT_ANY
@@ -2281,6 +2318,11 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
             // Cut out or not covered: the ray goes on through, the same bounce.
             skips++; if (b == 0) cov = 0.0;
             o = offRay(p, d); b--; alive = true; continue;
+         }
+         if (lcCut && lcCell > 0.0)
+         {
+            float3 v;
+            if (lcRead(lc, p, lcN, float3(rnd(seed), rnd(seed), rnd(seed)) - 0.5, lcCell, lcLv, h.instance_id, seed, v)) { L += T * v; break; }
          }
          if (I.mat.mapNormal > 0.5 && !hairM)
          {
@@ -2404,9 +2446,9 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
          o = offRay(p, thru ? -ns : ns); d = normalize(nd);
          { alive = true; continue; }
       }
-      if (lcCell > 0.0 && lcRec < 0 && dm == 0 && !any(float3(I.mat.emission) > 0.0) && rough > 0.2 && min(T.x, min(T.y, T.z)) > 1e-5)
+      if (lcCell > 0.0 && lcRec < 0 && !any(float3(I.mat.emission) > 0.0) && rough > 0.2 && min(T.x, min(T.y, T.z)) > 1e-5)
       {
-         lcRec = lcOpen(lc, p, ns, lcCell, lcLv, h.instance_id);
+         lcRec = lcOpen(lc, p, lcN, lcCell, lcLv, h.instance_id);
          lcT = T; lcL = L;
       }
       if (u.em.w > 0.0 && metal < 1.0 && !hairM)
@@ -2424,7 +2466,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
       // weighted by the count and the chance of taking this branch (unbiased). Both branches only set up the sample;
       // one shadow ray and one BSDF evaluation below serve either (keeps the kernel small).
       float3 ld = float3(0.0, 1.0, 0.0), Le = float3(0.0); float tmax = 0.0, pL = -1.0; float2 lterms = float2(1.0); int lix = -1;
-      ptPickLight(f, LL, ems, nEm, pEm, count, p, qs, ld, Le, tmax, pL, lterms, I.mat.unlit, lix);
+      ptPickLight(f, LL, ems, nEm, pEm, count, p, hairM || dm == 2 ? float3(0.0) : n, qs, ld, Le, tmax, pL, lterms, I.mat.unlit, lix);
       // Hair: one place across the fibre per hit (the paper's integral over h), the same for the light and the bounce.
       const float hH = hairM ? rnd(qs) * 2.0 - 1.0 : 0.0;
       const float hBm = clamp(I.mat.roughness, 0.02, 1.0), hBn = -I.mat.hairRadialNeg;
@@ -2569,12 +2611,19 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
                   wp += wd * tt;
                   const float cz = 1.0 - 2.0 * rnd(qs), ph = 6.28318530718 * rnd(qs), sz = sqrt(max(1.0 - cz * cz, 0.0));
                   wd = float3(sz * cos(ph), sz * sin(ph), cz);
+                  const float left = maxc(Tw);
+                  if (s >= 7 && left < 0.5) // a long walk that carries little ends by chance (unbiased): its group stops waiting
+                  {
+                     const float keep = max(left * 2.0, 0.1);
+                     if (rnd(seed) > keep) break;
+                     Tw /= keep;
+                  }
                }
             }
             if (!out) break;
             T *= min(Tw, float3(8.0));
             float3 eld = float3(0.0, 1.0, 0.0), eLe = float3(0.0); float etm = 0.0, epL = -1.0; float2 elt = float2(1.0); int elix = -1;
-            ptPickLight(f, LL, ems, nEm, pEm, count, q, qs, eld, eLe, etm, epL, elt, I.mat.unlit, elix);
+            ptPickLight(f, LL, ems, nEm, pEm, count, q, no, qs, eld, eLe, etm, epL, elt, I.mat.unlit, elix);
             const float ec = dot(no, eld);
             if (ec > 1e-5 && any(eLe > 0.0))
             {
@@ -2582,7 +2631,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
                shOffer(sh, offRay(q, no), eld, etm, T * (epB * elt.x) * eLe * (epL > 0.0 ? epL / max(epL * epL + epB * epB, 1e-20) : 1.0), epL > 0.0 ? 0.0 : epL > -1.5 ? 1.0 - f.shP.w : 1.0, elix, seed);
             }
             d = cosineDir(no, rnd(qs), rnd(qs)); o = offRay(q, no);
-            lastPdfB = max(dot(no, d), 1e-4) / 3.14159265; skyK = f.ambient.xyz * 3.0; rk = 4u;
+            lastPdfB = max(dot(no, d), 1e-4) / 3.14159265; skyK = f.ambient.xyz * 3.0; rk = 4u; gath = true;
          }
          if (b >= 2)
          {
