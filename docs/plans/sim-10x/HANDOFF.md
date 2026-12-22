@@ -1,5 +1,7 @@
 # Sim 10x: handoff from the cloud session to the Mac session (2026-12-22)
 
+**Done on the Mac 2026-12-22.** Results: section 6 of PLAN_SIM_10X.md. What follows is the state before that.
+
 Naman asked to pause the cloud work and finish on the Mac. This is where it stopped.
 
 ## Branch

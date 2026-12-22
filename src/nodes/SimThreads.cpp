@@ -7,6 +7,10 @@
 #include <mutex>
 #include <thread>
 #include <vector>
+#if defined(__APPLE__)
+#include <pthread.h>
+#include <sys/sysctl.h>
+#endif
 
 namespace SimThreads
 {
@@ -52,9 +56,11 @@ namespace
          }
          mWake.notify_all();
          Work();
-         // Wait for every slice, not just ours.
+         // Wait for every slice, not just ours, and for every worker let into
+         // this job to have left it: one still on its way out would otherwise
+         // read the next job's counters while they are being set.
          std::unique_lock<std::mutex> lock(mMutex);
-         mFinished.wait(lock, [&]() { return mDone.load() == mSlices; });
+         mFinished.wait(lock, [&]() { return mDone.load() == mSlices && mInside == 0; });
          mFn = nullptr;
       }
 
@@ -107,7 +113,7 @@ namespace
          mWake.notify_all();
          Work();
          std::unique_lock<std::mutex> lock(mMutex);
-         mFinished.wait(lock, [&]() { return mDone.load() == mSlices; });
+         mFinished.wait(lock, [&]() { return mDone.load() == mSlices && mInside == 0; });
          mFn = nullptr;
       }
 
@@ -142,6 +148,10 @@ namespace
 
       void Loop(size_t index)
       {
+#if defined(__APPLE__)
+         // The step waits on the slowest slice, so ask for the fast cores.
+         pthread_set_qos_class_self_np(QOS_CLASS_USER_INITIATED, 0);
+#endif
          unsigned long long seen = 0;
          for (;;)
          {
@@ -153,8 +163,14 @@ namespace
                   return;
                if (index >= mActive || mFn == nullptr)
                   continue;
+               mInside++;
             }
             Work();
+            {
+               std::lock_guard<std::mutex> lock(mMutex);
+               if (--mInside == 0)
+                  mFinished.notify_all();
+            }
          }
       }
 
@@ -165,9 +181,26 @@ namespace
       const std::function<void(size_t, size_t)>* mFn = nullptr;
       size_t mN = 0, mSlices = 0, mActive = 0;
       std::atomic<size_t> mNext{ 0 }, mDone{ 0 };
+      size_t mInside = 0;   // workers inside the current job; under mMutex
       unsigned long long mGeneration = 0;
       bool mQuit = false;
    };
+
+   // Cores of the fastest kind. A phase ends when its last slice does, so
+   // equal slices on a mix of fast and slow cores run at the slow ones' pace.
+   int FastCores()
+   {
+      static const int cores = []() {
+         int n = 0;
+#if defined(__APPLE__)
+         size_t len = sizeof n;
+         if (sysctlbyname("hw.perflevel0.logicalcpu", &n, &len, nullptr, 0) != 0)
+            n = 0;
+#endif
+         return n > 0 ? n : 8;
+      }();
+      return cores;
+   }
 
    Pool& ThePool()
    {
@@ -196,7 +229,64 @@ void SetMaxThreads(int threads) { sMaxThreads.store(std::max(0, threads)); }
 void ParallelPhases(int phases, const std::function<size_t(int)>& size,
                     const std::function<void(int, size_t, size_t)>& fn)
 {
-   ThePool().RunPhases(phases, size, fn, Threads());
+   ThePool().RunPhases(phases, size, fn, FastTeam());
+}
+
+int FastTeam() { return std::min(Threads(), FastCores()); }
+
+void Team(const std::function<void()>& fn)
+{
+   const int threads = FastTeam();
+   if (threads < 2)
+   {
+      fn();
+      return;
+   }
+   ThePool().Run((size_t)threads, (size_t)threads, [&](size_t, size_t) { fn(); }, threads);
+}
+
+void Pipeline(int passes, int kinds, const size_t* count, size_t block,
+              const std::function<size_t(int, int, size_t)>& need,
+              const std::function<void(int, size_t, size_t)>& work)
+{
+   const int stages = passes * kinds;
+   if (stages <= 0)
+      return;
+   struct alignas(128) Progress { std::atomic<size_t> done{ 0 }; };
+   std::vector<Progress> progress((size_t)stages);
+   std::atomic<int> next{ 0 };
+   // A thread takes the next stage (one list of one pass) and walks it,
+   // staying behind the stages before it. One full round back is enough: a
+   // stage only passes the one a round before it by waiting for it, and so on.
+   Team([&]()
+   {
+      std::vector<size_t> seen((size_t)kinds);
+      for (;;)
+      {
+         const int stage = next.fetch_add(1);
+         if (stage >= stages)
+            return;
+         const int x = stage % kinds;
+         std::fill(seen.begin(), seen.end(), (size_t)0);
+         for (size_t b = 0, i = 0; i < count[x]; b++, i += block)
+         {
+            for (int back = 1; back <= kinds && back <= stage; back++)
+            {
+               const size_t want = need(x, (stage - back) % kinds, b);
+               size_t& have = seen[(size_t)back - 1];
+               for (int spins = 0; have < want; spins++)
+               {
+                  have = progress[(size_t)(stage - back)].done.load(std::memory_order_acquire);
+                  if (spins > 200)
+                     std::this_thread::yield();
+               }
+            }
+            const size_t end = std::min(count[x], i + block);
+            work(x, i, end);
+            progress[(size_t)stage].done.store(end, std::memory_order_release);
+         }
+      }
+   });
 }
 
 void ParallelFor(size_t n, size_t minPerSlice, const std::function<void(size_t, size_t)>& fn)

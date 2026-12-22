@@ -292,6 +292,21 @@ namespace
       Report(name, seconds, ms, HashMesh(cloth.GetMesh()), extra);
    }
 
+   // Furthest any vertex of one mesh is from the same vertex of the other.
+   float Furthest(const Mesh& a, const Mesh& b)
+   {
+      if (a.vertices.size() != b.vertices.size())
+         return INFINITY;
+      float most = 0.0f;
+      for (size_t i = 0; i < a.vertices.size(); i++)
+      {
+         const Vertex& p = a.vertices[i];
+         const Vertex& q = b.vertices[i];
+         most = std::max(most, std::hypot(p.px - q.px, p.py - q.py, p.pz - q.pz));
+      }
+      return most;
+   }
+
    // Scrub: play to 2 s, then put the playhead back to 1 s. A cache resumes from
    // a key state near 1 s; without one the sheet starts over at the playhead.
    void ClothScrubCase()
@@ -323,7 +338,7 @@ namespace
       const double ms = c.Ms();
       const bool same = HashMesh(straight.GetMesh()) == HashMesh(scrub.GetMesh());
       char extra[96];
-      snprintf(extra, sizeof extra, "scrub_matches_straight=%d", same ? 1 : 0);
+      snprintf(extra, sizeof extra, "scrub_matches_straight=%d off_by=%g", same ? 1 : 0, Furthest(straight.GetMesh(), scrub.GetMesh()));
       Report(name, 1.0, ms, HashMesh(scrub.GetMesh()), extra);
    }
 
@@ -374,7 +389,8 @@ namespace
       scrub.CookIfNeeded(gSpeedFrame++);
       const double ms = c.Ms();
       char extra[64];
-      snprintf(extra, sizeof extra, "scrub_matches_straight=%d", HashMesh(straight.GetMesh()) == HashMesh(scrub.GetMesh()) ? 1 : 0);
+      snprintf(extra, sizeof extra, "scrub_matches_straight=%d off_by=%g", HashMesh(straight.GetMesh()) == HashMesh(scrub.GetMesh()) ? 1 : 0,
+               Furthest(straight.GetMesh(), scrub.GetMesh()));
       Report(name, 1.0, ms, HashMesh(scrub.GetMesh()), extra);
    }
 }

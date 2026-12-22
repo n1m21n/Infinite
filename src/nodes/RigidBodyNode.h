@@ -155,6 +155,7 @@ public:
       float radius = 0.0f;       // sphere collider radius
       bool sphere = false;
       float boundRadius = 0.0f;
+      float pointRadius = 0.0f;  // farthest collision sample point from the centre
       std::vector<Vec3> points;  // collision sample points, body space
       std::vector<Plane> planes; // convex shape, body space (empty for a sphere)
       std::vector<unsigned int> verts;   // mesh vertices that belong to this body

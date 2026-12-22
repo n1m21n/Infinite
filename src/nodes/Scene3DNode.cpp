@@ -2311,7 +2311,8 @@ unsigned int Scene3DNode::RenderView(int w, int h, const View& v)
       if (!settings.showMetas && dynamic_cast<MetaBallNode*>(n) != nullptr)
          return true;
       auto* src = dynamic_cast<IGeometrySource*>(n);
-      return !settings.showPoints && src != nullptr && dynamic_cast<Null3DNode*>(n) == nullptr && src->GetPointCloud() != nullptr;
+      return !settings.showPoints && src != nullptr && dynamic_cast<Null3DNode*>(n) == nullptr &&
+             (src->GetGpuPoints() != nullptr || src->GetPointCloud() != nullptr);
    };
    const bool filtering = !settings.showMetas || !settings.showPoints;
    if (!wire && std::any_of(mItems.begin(), mItems.end(), [&](const Item& it) { return it.displayAs >= 2 || it.showWire || it.inFront || picView(it) || (filtering && typeHidden(it)); }))

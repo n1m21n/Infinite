@@ -7,6 +7,7 @@
 
 #include "Transport.h"
 #include "GeometryOpNodes.h"
+#include "SimThreads.h"
 
 namespace
 {
@@ -182,6 +183,7 @@ namespace
       float jn = 0.0f, jt1 = 0.0f, jt2 = 0.0f;
       unsigned long long key = 0;   // the same body pair and feature next step
       Vec3 t1, t2;
+      Vec3 ra, rb;              // from each body's centre to p
       // Effective mass along n, t1 and t2: fixed for the step (the poses do
       // not move while the impulses are solved), so worked out once.
       float mn = 0.0f, mt1 = 0.0f, mt2 = 0.0f;
@@ -301,13 +303,28 @@ namespace
       for (size_t i = 0; i < b.planes.size(); i++)
       {
          const float d = Dot(b.planes[i].n, l) - b.planes[i].d;
+         if (d > 0.0f)
+            return false;   // outside one face is outside the body
          if (d > best) { best = d; bestPlane = (int)i; }
       }
-      if (bestPlane < 0 || best > 0.0f)
+      if (bestPlane < 0)
          return false;
       outN = Mul(pose.rot, b.planes[(size_t)bestPlane].n);
       depth = -best;
       return true;
+   }
+
+   // Is all of P's sample ball clear of one of Q's faces? Then none of P's
+   // points can be inside Q. The slack is well past the rounding in where a
+   // point lands, so this only skips tests that would all say no.
+   bool PointsClear(const Body& P, const Pose& pp, const Body& Q, const Pose& pq)
+   {
+      const Vec3 l = MulT(pq.rot, pp.pos - pq.pos);
+      const float clear = P.pointRadius + 1e-5f * (Len(pp.pos) + Len(pq.pos) + P.pointRadius + Q.boundRadius);
+      for (const Plane& q : Q.planes)
+         if (Dot(q.n, l) - q.d > clear)
+            return true;
+      return false;
    }
 
    // Body a, body b (-1 the world, with the plane in the feature's high bits)
@@ -377,14 +394,15 @@ namespace
       if (A.sphere) { sphereVsPoly(ia, A, pa, ib, B, pb); return; }
       if (B.sphere) { sphereVsPoly(ib, B, pb, ia, A, pa); return; }
 
-      for (size_t k = 0; k < A.points.size(); k++)
+      const bool skipA = PointsClear(A, pa, B, pb), skipB = PointsClear(B, pb, A, pa);
+      for (size_t k = 0; !skipA && k < A.points.size(); k++)
       {
          const Vec3 w = pa.pos + Mul(pa.rot, A.points[k]);
          Vec3 n; float depth;
          if (PointInside(B, pb, w, n, depth))
             add(ia, ib, w, n, depth, (unsigned int)k);
       }
-      for (size_t k = 0; k < B.points.size(); k++)
+      for (size_t k = 0; !skipB && k < B.points.size(); k++)
       {
          const Vec3 w = pb.pos + Mul(pb.rot, B.points[k]);
          Vec3 n; float depth;
@@ -430,10 +448,91 @@ namespace
       for (size_t a = 0; a < n; a++)
          for (size_t b = a + 1; b < n && spans[b].lo <= spans[a].hi; b++)
          {
-            const unsigned int i = spans[a].i, j = spans[b].i;
-            out.push_back({ std::min(i, j), std::max(i, j) });
+            const unsigned int i = std::min(spans[a].i, spans[b].i), j = std::max(spans[a].i, spans[b].i);
+            // CollidePair's own first test: most x neighbours fail it, and a
+            // failed pair is one less to sort.
+            if (Len(poses[i].pos - poses[j].pos) > bodies[i].boundRadius + bodies[j].boundRadius)
+               continue;
+            out.push_back({ i, j });
          }
       std::sort(out.begin(), out.end());
+   }
+
+   // CollidePair over every candidate, split across threads, with the
+   // contacts joined back in candidate order.
+   void CollidePairs(const std::vector<Body>& bodies, const std::vector<Pose>& poses,
+                     const std::vector<std::pair<unsigned int, unsigned int>>& pairs, std::vector<Contact>& out)
+   {
+      constexpr size_t kChunk = 128;
+      const size_t chunks = (pairs.size() + kChunk - 1) / kChunk;
+      if (chunks < 2)
+      {
+         for (const auto& pr : pairs)
+            CollidePair(bodies, poses, (int)pr.first, (int)pr.second, out);
+         return;
+      }
+      std::vector<std::vector<Contact>> found(chunks);
+      SimThreads::ParallelFor(chunks, 1, [&](size_t begin, size_t end)
+      {
+         for (size_t c = begin; c < end; c++)
+            for (size_t k = c * kChunk; k < std::min(pairs.size(), (c + 1) * kChunk); k++)
+               CollidePair(bodies, poses, (int)pairs[k].first, (int)pairs[k].second, found[c]);
+      });
+      for (const auto& f : found)
+         out.insert(out.end(), f.begin(), f.end());
+   }
+
+   // The contact iterations with later ones started before earlier ones end,
+   // wherever they touch different bodies: the same impulses, to the bit.
+   // World contacts come first in the list, then body pairs, so those are the
+   // two lists of a pass. False when it is not worth it (few contacts, or
+   // pairs in an order where each pass would wait for most of the last).
+   template <typename Solve>
+   bool SolveOverlapped(const std::vector<Contact>& contacts, size_t bodies, int iters, const Solve& solve)
+   {
+      if (contacts.size() < 256 || iters < 2 || SimThreads::FastTeam() < 2)
+         return false;
+      size_t split = 0;
+      while (split < contacts.size() && contacts[split].b < 0)
+         split++;
+      const size_t first[2] = { 0, split };
+      const size_t count[2] = { split, contacts.size() - split };
+      constexpr size_t kBlock = 32;
+      std::vector<size_t> last[2], need[2][2];
+      for (int y = 0; y < 2; y++)
+      {
+         last[y].assign(bodies, 0);
+         for (size_t i = 0; i < count[y]; i++)
+         {
+            const Contact& c = contacts[first[y] + i];
+            last[y][(size_t)c.a] = i + 1;
+            if (c.b >= 0)
+               last[y][(size_t)c.b] = i + 1;
+         }
+      }
+      for (int x = 0; x < 2; x++)
+         for (int y = 0; y < 2; y++)
+         {
+            need[x][y].assign((count[x] + kBlock - 1) / kBlock, 0);
+            size_t most = 0;
+            for (size_t i = 0; i < count[x]; i++)
+            {
+               const Contact& c = contacts[first[x] + i];
+               most = std::max(most, last[y][(size_t)c.a]);
+               if (c.b >= 0)
+                  most = std::max(most, last[y][(size_t)c.b]);
+               need[x][y][i / kBlock] = most;
+            }
+         }
+      double trail = 0.0;
+      for (size_t b = 0; b < need[1][1].size(); b++)
+         trail += (double)need[1][1][b] - (double)(b * kBlock);
+      if (!need[1][1].empty() && trail / (double)need[1][1].size() > 0.6 * (double)count[1])
+         return false;
+      SimThreads::Pipeline(iters, 2, count, kBlock,
+         [&](int x, int y, size_t b) { return need[x][y][b]; },
+         [&](int x, size_t begin, size_t end) { solve(first[x] + begin, first[x] + end); });
+      return true;
    }
 }
 
@@ -588,6 +687,9 @@ void RigidBodyNode::RebuildFromInput()
       b.boundRadius = 0.0f;
       for (const Vec3& p : b.local)
          b.boundRadius = std::max(b.boundRadius, Len(p));
+      b.pointRadius = 0.0f;
+      for (const Vec3& p : b.points)
+         b.pointRadius = std::max(b.pointRadius, Len(p));
    }
 }
 
@@ -740,13 +842,15 @@ void RigidBodyNode::Step(float dt)
    else
    {
       CandidatePairs(mBodies, poses, candidates);
-      for (const auto& pr : candidates)
-         CollidePair(mBodies, poses, (int)pr.first, (int)pr.second, contacts);
+      CollidePairs(mBodies, poses, candidates, contacts);
    }
 
    for (Contact& c : contacts)
    {
       const Body& a = mBodies[(size_t)c.a];
+      c.ra = c.p - a.pos;
+      if (c.b >= 0)
+         c.rb = c.p - mBodies[(size_t)c.b].pos;
       Vec3 va = a.vel + Cross(a.spin, c.p - a.pos);
       if (c.b >= 0)
       {
@@ -783,11 +887,11 @@ void RigidBodyNode::Step(float dt)
    auto relVel = [&](const Contact& c)
    {
       const Body& a = mBodies[(size_t)c.a];
-      Vec3 v = a.vel + Cross(a.spin, c.p - a.pos);
+      Vec3 v = a.vel + Cross(a.spin, c.ra);
       if (c.b >= 0)
       {
          const Body& b = mBodies[(size_t)c.b];
-         v = v - (b.vel + Cross(b.spin, c.p - b.pos));
+         v = v - (b.vel + Cross(b.spin, c.rb));
       }
       return v;
    };
@@ -795,12 +899,12 @@ void RigidBodyNode::Step(float dt)
    {
       Body& a = mBodies[(size_t)c.a];
       a.vel = a.vel + impulse * invMass;
-      a.spin = a.spin + applyInvI((size_t)c.a, Cross(c.p - a.pos, impulse));
+      a.spin = a.spin + applyInvI((size_t)c.a, Cross(c.ra, impulse));
       if (c.b >= 0)
       {
          Body& b = mBodies[(size_t)c.b];
          b.vel = b.vel - impulse * invMass;
-         b.spin = b.spin - applyInvI((size_t)c.b, Cross(c.p - b.pos, impulse));
+         b.spin = b.spin - applyInvI((size_t)c.b, Cross(c.rb, impulse));
       }
    };
 
@@ -826,10 +930,11 @@ void RigidBodyNode::Step(float dt)
       apply(c, c.n * c.jn + c.t1 * c.jt1 + c.t2 * c.jt2);
    }
 
-   for (int it = 0; it < iters; it++)
+   auto solve = [&](size_t begin, size_t end)
    {
-      for (Contact& c : contacts)
+      for (size_t ci = begin; ci < end; ci++)
       {
+         Contact& c = contacts[ci];
          // Friction first, limited by the normal impulse built up so far, so
          // the normal constraint always gets the last word.
          const Vec3 dirs[2] = { c.t1, c.t2 };
@@ -853,7 +958,10 @@ void RigidBodyNode::Step(float dt)
          c.jn = std::max(0.0f, old + j);
          apply(c, c.n * (c.jn - old));
       }
-   }
+   };
+   if (!SolveOverlapped(contacts, n, iters, solve))
+      for (int it = 0; it < iters; it++)
+         solve(0, contacts.size());
    mWarm.clear();
    for (const Contact& c : contacts)
       mWarm[c.key] = V(c.jn, c.jt1, c.jt2);

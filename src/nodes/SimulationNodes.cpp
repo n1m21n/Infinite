@@ -3,6 +3,7 @@
 #include "gl3.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <map>
 #include <set>
@@ -1633,6 +1634,7 @@ void ClothNode::RebuildFromInput()
    mPointTris.clear();
    mFaceNormals.clear();
    mColoursBuilt = false;
+   mPipeBuilt = false;
    mCache.Clear();
 
    if (input == nullptr)
@@ -1939,6 +1941,11 @@ void ClothNode::RefreshCollider()
    mColCellStart.clear();
    mColCellCount.clear();
    mColCellTris.clear();
+   mColTriBox.clear();
+   mColRunBox.clear();
+   mColCellRun.clear();
+   mColHintTri.clear();
+   mColHintCell.clear();
    mColCellMask = 0;
    mCache.Clear();   // the keys were stepped against the old collider
    if (collider == nullptr)
@@ -2036,6 +2043,43 @@ void ClothNode::RefreshCollider()
          n++;
       mColCellCount[slot] = (unsigned int)n;
    }
+
+   mColTriBox.resize(triCount * 6);
+   for (size_t t = 0; t < triCount; t++)
+   {
+      const float* tri = &mColTris[t * 9];
+      for (int k = 0; k < 3; k++)
+      {
+         mColTriBox[t * 6 + k] = std::min(tri[k], std::min(tri[3 + k], tri[6 + k]));
+         mColTriBox[t * 6 + 3 + k] = std::max(tri[k], std::max(tri[3 + k], tri[6 + k]));
+      }
+   }
+   mColCellRun.assign(slots, 0);
+   for (size_t slot = 0; slot < slots; slot++)
+   {
+      const unsigned int n = mColCellCount[slot];
+      mColCellRun[slot] = (unsigned int)(mColRunBox.size() / 6);
+      for (unsigned int i = 0; i < n; i += kColRun)
+      {
+         float box[6] = { 1e30f, 1e30f, 1e30f, -1e30f, -1e30f, -1e30f };
+         for (unsigned int j = i; j < std::min(n, i + kColRun); j++)
+         {
+            const float* b = &mColTriBox[(size_t)mColCellTris[mColCellStart[slot] + j] * 6];
+            for (int k = 0; k < 3; k++)
+            {
+               box[k] = std::min(box[k], b[k]);
+               box[3 + k] = std::max(box[3 + k], b[3 + k]);
+            }
+         }
+         mColRunBox.insert(mColRunBox.end(), box, box + 6);
+      }
+   }
+   // Coordinates near the collider reach this far from the origin; a distance
+   // worked out from them is off by a few float steps of that size.
+   float far = mColReach + mColCell;
+   for (int k = 0; k < 3; k++)
+      far = std::max(far, std::max(std::fabs(lo[k]), std::fabs(hi[k])) + mColReach + mColCell);
+   mColSlack = far * 2e-5f;
 }
 
 // The table slot holding `key`, or -1.
@@ -2064,6 +2108,7 @@ void ClothNode::Collide(size_t begin, size_t end)
       return;
    const float gap = std::max(0.0f, colliderDistance);
    const float mu = std::max(0.0f, colliderFriction);
+   const float farthest = std::max(mColReach, gap);
    for (size_t p = begin; p < end; p++)
    {
       if (mPinned[p])
@@ -2077,22 +2122,56 @@ void ClothNode::Collide(size_t begin, size_t end)
       unsigned int bestTri = 0;
       const unsigned int* cellTris = &mColCellTris[mColCellStart[(size_t)cell]];
       const unsigned int cellCount = mColCellCount[(size_t)cell];
-      for (unsigned int ci = 0; ci < cellCount; ci++)
+      auto nearest = [&](unsigned int t, float* q)
       {
-         const unsigned int t = cellTris[ci];
          const float* tri = &mColTris[(size_t)t * 9];
-         float q[3];
          ClosestOnTriangle(pos, tri, tri + 3, tri + 6, q);
-         const float d2 = (pos[0] - q[0]) * (pos[0] - q[0]) + (pos[1] - q[1]) * (pos[1] - q[1]) + (pos[2] - q[2]) * (pos[2] - q[2]);
-         if (d2 < best)
+         return (pos[0] - q[0]) * (pos[0] - q[0]) + (pos[1] - q[1]) * (pos[1] - q[1]) + (pos[2] - q[2]) * (pos[2] - q[2]);
+      };
+      auto boxDist2 = [&](const float* b)
+      {
+         const float x = std::max(0.0f, std::max(b[0] - pos[0], pos[0] - b[3]));
+         const float y = std::max(0.0f, std::max(b[1] - pos[1], pos[1] - b[4]));
+         const float z = std::max(0.0f, std::max(b[2] - pos[2], pos[2] - b[5]));
+         return x * x + y * y + z * z;
+      };
+      auto widen = [&](float d) { return (d + mColSlack) * (d + mColSlack); };
+      // Nothing past the reach or the gap has any effect (see below), and the
+      // answer is no farther than the triangle that won last time. Boxes
+      // beyond that are skipped; the rest are walked in the list's order, so
+      // a tie still goes to the first.
+      float limit = widen(farthest);
+      if (mColHintCell[p] == (unsigned int)cell)
+      {
+         float q[3];
+         limit = std::min(limit, widen(std::sqrt(nearest(mColHintTri[p], q))));
+      }
+      const float* runBox = &mColRunBox[(size_t)mColCellRun[(size_t)cell] * 6];
+      for (unsigned int first = 0; first < cellCount; first += kColRun, runBox += 6)
+      {
+         if (boxDist2(runBox) > limit)
+            continue;
+         const unsigned int last = std::min(cellCount, first + kColRun);
+         for (unsigned int ci = first; ci < last; ci++)
          {
-            best = d2;
-            bestTri = t;
-            bestPoint[0] = q[0]; bestPoint[1] = q[1]; bestPoint[2] = q[2];
+            const unsigned int t = cellTris[ci];
+            if (boxDist2(&mColTriBox[(size_t)t * 6]) > limit)
+               continue;
+            float q[3];
+            const float d2 = nearest(t, q);
+            if (d2 < best)
+            {
+               best = d2;
+               bestTri = t;
+               bestPoint[0] = q[0]; bestPoint[1] = q[1]; bestPoint[2] = q[2];
+               limit = std::min(limit, widen(std::sqrt(d2)));
+            }
          }
       }
       if (best >= 1e30f)
          continue;
+      mColHintTri[p] = bestTri;
+      mColHintCell[p] = (unsigned int)cell;
       const float* n = &mColNormals[(size_t)bestTri * 3];
       const float side = (pos[0] - bestPoint[0]) * n[0] + (pos[1] - bestPoint[1]) * n[1] + (pos[2] - bestPoint[2]) * n[2];
       const float dist = std::sqrt(best);
@@ -2128,6 +2207,119 @@ void ClothNode::Collide(size_t begin, size_t end)
 // Below about this many points a loop runs on one core: waking the pool
 // costs more than it saves.
 static constexpr size_t kClothMinPerSlice = 2048;
+
+// One pass over a run of distance links, in order: each moves its two ends
+// toward its rest length. A pinned endpoint takes none of the correction, so
+// the free end absorbs all of it rather than dragging the pin.
+template <typename Link>
+static void ProjectLinks(const Link* links, size_t count, float* pos, float k)
+{
+   for (size_t i = 0; i < count; i++)
+   {
+      const Link& c = links[i];
+      if (c.skip)
+         continue;
+      float* a = pos + (size_t)c.a * 3;
+      float* b = pos + (size_t)c.b * 3;
+      const float dx = b[0] - a[0];
+      const float dy = b[1] - a[1];
+      const float dz = b[2] - a[2];
+      const float len = std::sqrt(dx*dx + dy*dy + dz*dz);
+      if (len < 1e-6f)
+         continue;
+      const float correction = (len - c.rest) / len * k;
+      a[0] += dx * correction * c.shareA;
+      a[1] += dy * correction * c.shareA;
+      a[2] += dz * correction * c.shareA;
+      b[0] -= dx * correction * c.shareB;
+      b[1] -= dy * correction * c.shareB;
+      b[2] -= dz * correction * c.shareB;
+   }
+}
+
+// Works out, for each block of each set, how far every other set must have got
+// before the block can run: past the last item that shares a point with this
+// block or any before it.
+void ClothNode::BuildPipeline()
+{
+   mPipeBuilt = true;
+   const size_t points = mPos.size() / 3;
+   const size_t count[3] = { mConstraints.size(), mBends.size(), points };
+   auto ends = [&](int set, size_t i, unsigned int& a, unsigned int& b)
+   {
+      if (set == 2) { a = b = (unsigned int)i; return; }
+      const Constraint& c = set == 0 ? mConstraints[i] : mBends[i];
+      a = c.a;
+      b = c.b;
+   };
+   std::vector<size_t> last[3];   // per point: one past the last item of the set touching it
+   for (int y = 0; y < 3; y++)
+   {
+      last[y].assign(points, 0);
+      for (size_t i = 0; i < count[y]; i++)
+      {
+         unsigned int a, b;
+         ends(y, i, a, b);
+         last[y][a] = last[y][b] = i + 1;
+      }
+   }
+   for (int x = 0; x < 3; x++)
+      for (int y = 0; y < 3; y++)
+      {
+         std::vector<size_t>& need = mPipeNeed[x][y];
+         need.assign((count[x] + kPipeBlock - 1) / kPipeBlock, 0);
+         size_t most = 0;
+         for (size_t i = 0; i < count[x]; i++)
+         {
+            unsigned int a, b;
+            ends(x, i, a, b);
+            most = std::max(most, std::max(last[y][a], last[y][b]));
+            need[i / kPipeBlock] = most;
+         }
+      }
+   // How far a pass trails the one before it, on average, as a share of the
+   // list. Links in a scattered order touch points all over, so each pass
+   // would wait for nearly all of the last one.
+   const std::vector<size_t>& own = mPipeNeed[0][0];
+   double trail = 0.0;
+   for (size_t i = 0; i < own.size(); i++)
+      trail += (double)own[i] - (double)(i * kPipeBlock);
+   mPipeWorth = !own.empty() && trail / (double)own.size() < 0.2 * (double)count[0];
+}
+
+// Gauss-Seidel in the usual order, bit for bit, with passes overlapping.
+void ClothNode::SolvePipelined(int passes, const float* k, float pull)
+{
+   int kinds[3], kindCount = 0;
+   if (k[0] > 0.0f && !mConstraints.empty()) kinds[kindCount++] = 0;
+   if (k[1] > 0.0f && !mBends.empty()) kinds[kindCount++] = 1;
+   if (pull > 0.0f) kinds[kindCount++] = 2;
+   if (kindCount == 0)
+      return;
+   const float dt = kFixedStep;
+   const size_t sizes[3] = { mConstraints.size(), mBends.size(), mPos.size() / 3 };
+   size_t count[3];
+   for (int x = 0; x < kindCount; x++)
+      count[x] = sizes[kinds[x]];
+   SimThreads::Pipeline(passes, kindCount, count, kPipeBlock,
+      [&](int x, int y, size_t block) { return mPipeNeed[kinds[x]][kinds[y]][block]; },
+      [&](int x, size_t begin, size_t end)
+      {
+         const int set = kinds[x];
+         if (set < 2)
+         {
+            ProjectLinks((set == 0 ? mConstraints.data() : mBends.data()) + begin, end - begin, mPos.data(), k[set]);
+            return;
+         }
+         for (size_t p = begin; p < end; p++)
+         {
+            if (mPinned[p])
+               continue;
+            for (int c = 0; c < 3; c++)
+               mPos[p * 3 + c] += (mRestPos[p * 3 + c] - mPos[p * 3 + c]) * pull * dt;
+         }
+      });
+}
 
 void ClothNode::Step(float dt, float elapsed)
 {
@@ -2189,10 +2381,24 @@ void ClothNode::Step(float dt, float elapsed)
    // Bending is far softer than stretch in real fabric; squaring the knob
    // spreads the useful range (silk to felt) across its travel.
    const float bendK = stretchK * std::pow(std::max(0.0f, std::min(bending, 1.0f)), 2.0f);
-   const bool parallel = parallelSolve && pointCount >= kClothMinPerSlice && SimThreads::Threads() > 1;
+   const bool parallel = parallelSolve && pointCount >= kClothMinPerSlice;
    if (parallel && !mColoursBuilt)
       BuildColours();
-   for (int pass = 0; pass < passes; pass++)
+   // The same solve in the same order, with later passes started before
+   // earlier ones have finished wherever they touch different points.
+   bool pipelined = false;
+   if (!parallel && passes > 1 && pointCount >= 1024 && SimThreads::FastTeam() > 1)
+   {
+      if (!mPipeBuilt)
+         BuildPipeline();
+      if (mPipeWorth)
+      {
+         const float k[2] = { stretchK, bendK };
+         SolvePipelined(passes, k, shapeRetention > 0.0f ? std::min(1.0f, shapeRetention) * 0.5f : 0.0f);
+         pipelined = true;
+      }
+   }
+   for (int pass = 0; pass < passes && !pipelined; pass++)
    {
       if (parallel)
       {
@@ -2206,30 +2412,8 @@ void ClothNode::Step(float dt, float elapsed)
          const float k = set == 0 ? stretchK : bendK;
          if (k <= 0.0f)
             continue;
-         for (const Constraint& c : set == 0 ? mConstraints : mBends)
-         {
-            if (c.skip)
-               continue;
-            float dx = mPos[c.b * 3 + 0] - mPos[c.a * 3 + 0];
-            float dy = mPos[c.b * 3 + 1] - mPos[c.a * 3 + 1];
-            float dz = mPos[c.b * 3 + 2] - mPos[c.a * 3 + 2];
-            const float len = std::sqrt(dx*dx + dy*dy + dz*dz);
-            if (len < 1e-6f)
-               continue;
-
-            const float correction = (len - c.rest) / len * k;
-            // A pinned endpoint takes none of the correction, so the free end
-            // absorbs all of it rather than dragging the pin.
-            const float shareA = c.shareA;
-            const float shareB = c.shareB;
-
-            mPos[c.a * 3 + 0] += dx * correction * shareA;
-            mPos[c.a * 3 + 1] += dy * correction * shareA;
-            mPos[c.a * 3 + 2] += dz * correction * shareA;
-            mPos[c.b * 3 + 0] -= dx * correction * shareB;
-            mPos[c.b * 3 + 1] -= dy * correction * shareB;
-            mPos[c.b * 3 + 2] -= dz * correction * shareB;
-         }
+         const std::vector<Constraint>& links = set == 0 ? mConstraints : mBends;
+         ProjectLinks(links.data(), links.size(), mPos.data(), k);
       }
 
       if (shapeRetention > 0.0f)
@@ -2249,7 +2433,12 @@ void ClothNode::Step(float dt, float elapsed)
    }
 
    // The collider, then the ground: each point on its own again.
-   SimThreads::ParallelFor(pointCount, kClothMinPerSlice, [&](size_t begin, size_t end)
+   if (!mColTris.empty() && mColHintTri.size() != pointCount)
+   {
+      mColHintTri.assign(pointCount, 0);
+      mColHintCell.assign(pointCount, 0xFFFFFFFFu);
+   }
+   SimThreads::ParallelFor(pointCount, kClothMinPerSlice / 4, [&](size_t begin, size_t end)
    {
       Collide(begin, end);
       if (!groundEnabled)

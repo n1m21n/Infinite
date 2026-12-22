@@ -490,6 +490,8 @@ private:
    void WriteMesh();
    void BuildColours();
    void SolveLinks(int set, float k);
+   void BuildPipeline();
+   void SolvePipelined(int passes, const float* k, float pull);
 
    Mesh mMesh;               // the deformed mesh handed downstream
    Mesh mRest;               // the input as it arrived, for reset and retention
@@ -505,6 +507,17 @@ private:
    // visits them in the same order the map of lists did.
    std::vector<long long> mColCellKeys;
    std::vector<unsigned int> mColCellStart, mColCellCount, mColCellTris;
+   // Boxes (lo xyz, hi xyz) that let the nearest search skip triangles that
+   // cannot win: one per triangle, and one per run of kColRun entries of a
+   // cell's list. mColCellRun is where each cell's runs begin. They only ever
+   // skip work, so the triangle found is the one a full walk would find.
+   static constexpr unsigned int kColRun = 8;
+   std::vector<float> mColTriBox, mColRunBox;
+   std::vector<unsigned int> mColCellRun;
+   float mColSlack = 0.0f;   // rounding allowance on a box distance
+   // Each point's last nearest triangle and the cell it was found in: a bound
+   // to start the next search from, never the answer.
+   std::vector<unsigned int> mColHintTri, mColHintCell;
    size_t mColCellMask = 0;
    long long ColCellFind(long long key) const;
    float mColCell = 1.0f;
@@ -530,6 +543,14 @@ private:
    std::vector<unsigned int> mColourOrder[2];
    std::vector<unsigned int> mColourStart[2];
    bool mColoursBuilt = false;
+   // The in-order solve, several passes at once. Sets: 0 stretch, 1 bend,
+   // 2 shape retention (one item per point). mPipeNeed[x][y][i]: how many items
+   // of set y must be done before block i of set x may start, which is every
+   // item of y that shares a point with x's items up to there.
+   static constexpr size_t kPipeBlock = 128;
+   std::vector<size_t> mPipeNeed[3][3];
+   bool mPipeBuilt = false;
+   bool mPipeWorth = false;   // the links are in an order that lets passes overlap
 
    struct ClothState
    {

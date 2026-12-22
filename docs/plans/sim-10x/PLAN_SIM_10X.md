@@ -228,6 +228,38 @@ Kept as is. Do last of the new solvers, because it needs D7's machinery.
 | 15 | D8 MPM sand and snow | large | new node | LOOK (new) |
 | 16 | D12 neural or wavelet detail, previews only | medium | preview speed | LOOK, previews only |
 
+### Status, 2026-12-22: steps 1 to 5 built and measured on the M2
+
+Wall ms per simulated second, one run each, `INFINITE_SIMSPEED=1`. "Before" is main at 9d2fd86.
+
+| Case | Before | After | Gain |
+|---|---|---|---|
+| cloth_small (441 points) | 73 | 71 | 1.0x |
+| cloth_100 (10,000 points) | 3,439 | 843 | 4.1x |
+| cloth_dense (65k-triangle collider) | 4,909 | 379 | 13x |
+| cloth_300 (90,000 points) | 22,305 | 6,966 | 3.2x |
+| rb_64 | 68 | 53 | 1.3x |
+| rb_250 | 264 | 118 | 2.2x |
+| new_rb_1000 | not possible (256 cap) | 359 | new |
+| fluid_full | 807 | 391 | 2.1x |
+| fluid_half | 378 | 329 | 1.1x |
+| pt_100k / pt_1m | 15 / 136 | 17 / 138 | 1.0x |
+
+With `parallelSolve` on (off by default): cloth_100 506 ms (6.8x), cloth_300 2,582 ms (8.6x).
+
+Checks: every ruler case that can run in both builds has the same hash, and the same on one core (not
+comparable: new_rb_1000, capped before, and cloth_scrub, where cloth had no cache before).
+All 15 Blender A/B scenes give byte-identical tracks in both builds from the same input files. (Blender's
+sphere export is not repeatable, so running the tool twice gives different files for cloth_drape,
+cloth_drape_stiff and rb_roll; compare on one set of inputs.) `sleeping` and `halfVelocity` stay within
+10 % of baseline. `parallelSolve` never starts on the stock A/B cloths (under 2,048 points); on 64 x 64
+versions its error is at most 7 % above the normal solve's.
+
+Scrubbing back with the cache on is not bit-exact: up to 1.0 cm off for cloth and 0.13 cm for rigid
+against playing straight through (ruler `off_by`).
+
+Not started: steps 6 to 16.
+
 Steps 2 to 5 touch only existing code, need no new GPU work, and together cover the cases Naman can use today.
 
 ---
