@@ -1,4 +1,4 @@
-# PLAN 3D GOALS: moving characters, living landscapes, light that follows
+# PLAN: a deep API for all of Infinite, and three 3D goals
 
 Written 2026-12-22. Plan only: no engine code was changed. It is meant to be read on its own by the session
 that builds it.
@@ -6,15 +6,15 @@ that builds it.
 Aim: Infinite's 3D as good as Blender where Blender is strong, and clearly ahead where Blender is slow, baked or
 manual. "Generations ahead" cannot be measured, so each goal below has a number or a visible test instead.
 
-**The point of the whole plan:** Infinite is the owner's own engine with all the parts of 3D. The node canvas is
-the friendly front door for people learning the basics. The same engine must be fully driveable by agents with
-commands, with no window. G0 is therefore the base goal, and G1 to G3 are built on it.
+**The point of the whole plan:** Infinite is the owner's own engine for 2D, 3D, sound and time. The node canvas
+and panels are the friendly front door for people. Agents get a second door into the same engine that reaches
+everything, with no window. G0 is therefore the base goal, and G1 to G3 are built on it.
 
 ## 1. Goals
 
 | # | Goal | The test against Blender | Numbers to pass (on the M2, 8 GB) | Where Infinite is today |
 |---|---|---|---|---|
-| G0 | An engine that agents can drive completely: every part of 3D reachable by command, with no window, and easy to discover | The same fixed set of 3D jobs given to one agent twice: with Blender headless and its Python API, and with Infinite | 100 % of commands described in one registry and tested. Agent passes 90 % of the jobs, with fewer calls and less time than with Blender. A warm edit and re-look in 1 s or less | Headless render, an `infinite` command, live RPC and two MCP servers exist. Not one complete surface |
+| G0 | A deep API for the whole of Infinite: every part reachable, readable, testable and explainable by an agent, with no window | The same jobs given to one agent twice: Blender headless with Python, and Infinite | Coverage 100 % of user actions. Agent passes 90 % of jobs, with fewer calls and less time than with Blender. Warm edit and re-look 1 s or less. Finds the cause of 16 of 20 broken patches | Headless render, an `infinite` command, live RPC and two MCP servers exist. Not one complete surface |
 | G1 | Characters that move by their own muscles. No motion capture, no video, no keyframes | Same ground (flat, 10 degree slope, stairs, one push). Blender: a looped walk cycle on a rig. Infinite: the muscle walker. Show side by side | Walks 30 s without falling on all four. Planted foot slides 1 cm or less per step. Knee and hip angle curves inside published human walking ranges. Control and physics 1 ms or less per character per frame | Armature node, glTF skin, IK. No muscles, no walking |
 | G2 | Landscapes and plants that look grown, not stamped | Same size terrain: Blender noise terrain against Infinite eroded terrain, both rendered in Cycles. Same forest scene rendered live and in Cycles | 1024 x 1024 terrain in 2 s or less. Under 0.1 % of cells are dead pits. Rivers branch (flow map). Forest of 1,600 trees at 33 ms a frame, live, 1080p. Live FLIP 0.15 or less against Cycles | L-System node, Instance on Points, Ocean. No terrain or erosion node. Forest of 1,601 trees: 637 ms a frame live |
 | G3 | Bounce light that changes when the scene changes, with no bake | Switch a lamp off, open a door, move a red wall. EEVEE's light probe volumes keep the old light until baked again. Infinite must follow | 95 % of the settled value within 0.5 s. FLIP 0.15 or less against Cycles after 1 s. No frozen ghost light. 30 fps at 1080p | Live engine has one bounce plus history. Raster has a probe grid that waits for the scene to hold still |
@@ -31,91 +31,176 @@ FLIP is an image difference score (0 = same picture). The engine already uses it
 |---|---|
 | Base | `docs/plans/realtime-engine/` and the engine on branch `feature/engine-10x-main` (not in `main` on 2026-12-22). `feature/sim-10x` is already merged into `main` |
 | Which branch to start from | G3 changes engine code, so start from `main` after the engine branch is merged, or from that branch. Ask the owner which |
-| Repo rules | `AGENTS.md`, `docs/project/DECISIONS.md`, the skill for each area. New nodes, panels and modes need the owner's yes (section 9) |
+| Repo rules | `AGENTS.md`, `docs/project/DECISIONS.md`, the skill for each area. New nodes, panels and modes need the owner's yes. The ones named here are decided (section 9) |
 | Licences | Infinite is MIT. Any open code may be read; copyleft code is never copied or translated. MIT, BSD, Apache 2.0 and zlib code may be ported with its notice |
 | Three platforms | Metal work needs a fallback or a clear "not on this platform" for Windows and Linux |
 | Determinism | The same patch gives the same frames. Sims use a fixed time step and a state cache (`src/nodes/SimCache.h`) |
 | Machine | M2, 8 GB shared memory. One build or one heavy job at a time |
 
-## 3. G0: one engine, two front doors
+## 3. G0: the deep API for the whole of Infinite
+
+Owner, 2026-12-22: every part of Infinite gets a deep API, much deeper than Blender's: 2D, 3D, nodes, piano
+roll, Session, Timeline, edit mode, compositing and everything else. The design choices below were delegated to
+the agent writing this plan.
 
 ```
-   PEOPLE                                   AGENTS AND SCRIPTS
-   node canvas, panels, 3D View             `infinite` command, MCP, script library
-            \                                      /
-             \                                    /
-              ONE COMMAND REGISTRY  (name, arguments, result, errors)
-                                |
-              ONE ENGINE (scene, geometry, materials, light, animation,
-                          sims, terrain, plants, characters, render)
-                                |
-                    live app   or   a warm headless session
+   PEOPLE                                      AGENTS AND SCRIPTS
+   canvas, panels, views, keys                 CLI, MCP, script host, Python client
+             \                                        /
+              ONE COMMAND LAYER   (every action, declared once)
+                              |
+              ONE OBJECT TREE     (every thing has a path, a type and a lasting id)
+                              |
+              ONE ENGINE          (graph, 2D, 3D, sound, time, render)
+                              |
+                  the app   or   a warm session with no window
 ```
 
-The rule: **nothing may exist only in the window.** A feature is not finished until it has its commands.
+**The one rule:** the window has no private powers. A button, a key, a drag and an agent all run the same
+command. A feature is not finished until it is in the tree, has its commands and has a test.
 
-### 3.1 What exists today (read from the repo, not run)
+### 3.1 What an agent actually needs
+
+Written from the side of the thing that will use it. These are working needs, and each one is a requirement.
+
+| Need | Why it matters to an agent | Requirement |
+|---|---|---|
+| Learn in small pieces | Reading everything costs memory that the task needs | A short index first, then ask for one area or one command. Search by plain words |
+| Never guess | A wrong guess costs a whole round trip | Every argument typed, with range, unit, default and an example |
+| Small answers | Big dumps hide the one fact that matters | Ask for only the fields wanted; lists come in pages; "what changed since" |
+| Try safely | Fear of breaking the patch makes an agent timid and slow | Dry run, checkpoint, branch, undo of any one change |
+| See the result | "It ran" is not "it works" | Pictures, sound numbers, measurements and checks in the same call |
+| Ask why | Most time goes into finding the cause | `why` commands that trace black, silent, frozen, slow or wrong |
+| Fewer round trips | A loop of 500 calls is slow and fragile | Run a small script inside the engine |
+| Same answer twice | Without it, an agent cannot check its own work | Deterministic results; say clearly where something is not |
+| Honest limits | A silent no-op is the worst answer | "Cannot do that here, because..." with what to do instead |
+
+### 3.2 Where Infinite is today (read from the repo, not run)
 
 | Piece | State |
 |---|---|
-| One door for agent calls | `HandleRpcCommand` in `src/app/graph/Rpc.cpp`: window RPC, headless `--edit`, batches and the Terminal all go through it. Keep it |
-| Command dispatch | Long if/else chains over `Rpc.cpp`, `RpcApp.cpp`, `RpcTerminal.cpp`, `RpcTimeline.cpp` (about 4,300 lines). No single machine-readable list of commands with argument types was found |
-| Node knowledge | `--describe` lists node types, controls, inputs and outputs. Node controls are already declared as table rows (`params::Row`). This is the pattern to copy for commands |
-| `infinite` command | Many verbs: look, edit, patch, timeline, code, see and hear. Batch is one undo step. Errors carry a code, a hint and fixed exit codes |
+| One door for agent calls | `HandleRpcCommand` in `src/app/graph/Rpc.cpp`: window RPC, headless `--edit`, batches and the Terminal go through it. Keep it |
+| Command dispatch | If/else chains over `Rpc.cpp`, `RpcApp.cpp`, `RpcTerminal.cpp`, `RpcTimeline.cpp` (about 4,300 lines). No single machine-readable list of commands with argument types was found |
+| Node knowledge | `--describe` lists node types, controls, inputs, outputs. Controls are declared as table rows (`params::Row`): the pattern to copy for commands |
+| `infinite` command | Verbs for graph, patch, Timeline, Session, notes, Performance Matrix, code, panels, settings. Batch is one undo step. Coded errors and exit codes |
+| 2D View | A `view2d` call with operations for layers, masks, selection, brush, fill, gradient, path, style, effects, undo. Much of that logic sits in panel files |
+| Script engine | QuickJS (quickjs-ng) is already built in for Sketch, without file or network access |
+| Named keyboard actions | About 160 in `src/app/ui/design/Keymap.h`: a ready checklist of things that must have commands |
+| UI code | About 90,000 lines under `src/app/panels/`. Behaviour that lives only there is the main obstacle |
 | Headless | `--validate`, `--explain`, `--frame`, `--render`, `--edit`, `--audio-summary`. Needs a graphics driver and a hidden window; Linux needs a virtual display |
-| Warm session | `--frame --batch --serve` only, for still frames. `--edit` reads and writes a file each time |
-| MCP | Two servers with different tools: the npm one (12, mostly render and check) and the Python one (14). Neither is the full command set |
-| Not reachable without the window | Selecting mesh elements by mouse, sculpt strokes, 3D View scene items, gizmos and overlays (`docs/headless/GUIDE.md`) |
-| Addressing | A node is an index, `selected`, or a title or type that only one node has |
+| Warm session | `--frame --batch --serve` only, for stills |
+| MCP | An npm server (12 tools, mostly render and check) and a Python one (14). Neither is the whole app |
+| Not reachable with no window | Mouse selection of mesh elements, sculpt strokes, 3D View scene items and gizmos |
 | Tests | `tools/ai-engine/task_bench.py`, `edit_fuzz.py`, the Agent bench workflow, `tools/agent-surface/check_surface.py` |
 
-### 3.2 What to build
+### 3.3 Five levels, so "five generations ahead" can be tested
+
+| Level | Name | What it means | Passes when |
+|---|---|---|---|
+| 1 | Commands | Every user action is a command | Coverage 100 % of the action list, both ways: every button has a command, every command works headless or says why not |
+| 2 | Typed | One registry generates CLI, RPC, MCP, help, docs and client libraries | A new command appears everywhere with no extra code; every command has a schema and a test |
+| 3 | Object tree | Everything can be read and written by path, with lasting ids, in transactions, with change events | Any saved value in a patch can be read, set and watched; save and reload keeps every id |
+| 4 | Explains itself | `why`, measurements, checks, cost estimates | 20 broken patches: the agent finds the cause in 3 calls or fewer on 16 of them |
+| 5 | Goals | State what must be true; try variants, compare, keep the best, prove it | "Make the kick hit with the flash", "no object floating": pass or fail with evidence |
+
+Blender's `bpy` already gives a deep object model, operators and headless runs. Unreal has Python editor
+scripting and remote control. (Both from general knowledge; A0 checks the Blender side by running it.) Levels 1
+to 3 are about matching them with a cleaner design. Levels 4 and 5 are where Infinite can be clearly ahead.
+
+### 3.4 The shape of the API
+
+**Object tree.** One address form for everything, for example:
+
+```
+/graph/nodes/<id>/controls/radius
+/timeline/tracks/<id>/clips/<id>/notes/<id>/pitch
+/session/scenes/<id>/slots/<id>
+/view2d/docs/<id>/layers/<id>/mask
+/scene3d/objects/<id>/transform
+/geometry/<id>/faces?where=normal.y>0.9
+/mixer/strips/<id>/sends/<id>
+```
+
+**The same few verbs everywhere:** `find`, `get`, `set`, `add`, `remove`, `move`, `copy`, `link`, `watch`,
+`diff`. Special actions (split a clip, inset a face, quantize, merge layers) are named commands on the type that
+owns them.
+
+**Every command declares:** name, arguments with types, units and ranges, result shape, errors, whether it
+changes anything, undo behaviour, whether it needs hardware or a window, rough cost, and one example that is run
+as a test.
+
+**Every answer carries:** `ok`, the data, what changed, warnings, and on failure a code, message, hint and
+nearest valid value.
+
+**Around the verbs:**
+
+| Feature | What it does |
+|---|---|
+| Transaction | Many commands, one undo step, all or nothing |
+| Dry run | Shows what would change and what it would cost |
+| Checkpoint and branch | Save a state by name, try two ideas, compare, keep one |
+| Variants | Render or measure N settings in one call and rank them |
+| Events | Subscribe to changes, errors, job progress, transport position |
+| Jobs | Long renders and bakes return an id, progress, cancel, and resume |
+| Script | QuickJS with the same API as `api.*`, sandboxed, with time and memory limits. A thin Python client outside |
+| Record | Anything done by hand in the window can be shown as the commands that did it |
+| Selectors | `find` by type, name, tag, value or relation: "lights brighter than 2", "notes above C4" |
+| Why | `why.black`, `why.silent`, `why.not_moving`, `why.slow`, `why.this_pixel`, `why.this_sound` |
+| Verify | Assertions on picture, sound, geometry and timing that can be saved with the patch |
+| Plugins of our own | A new node or command written against the API, without touching the core |
+
+**Safety.** Keep the token on the local socket. A session is read-only, edit, or full. Scripts have no file or
+network access unless the person grants a folder. Anything that deletes many things or overwrites a file makes a
+checkpoint first. The audio thread is never touched directly; changes go through the existing mailboxes.
+
+### 3.5 Every department, and what "deep" means there
+
+"Today" is a first reading; step A0 measures it.
+
+| Department | Deep means: create, read, change, measure and ask why for | Today |
+|---|---|---|
+| Nodes and compositing | Every node, control, cable, group; intermediate picture of any node; per-node cost | Strong |
+| Modulation, expressions, Field, code | Sources, targets, curves, compile errors, live values over time | Good |
+| 2D View | Documents, layers, masks, selections, strokes as data, paths, text runs, effect stack, history steps | Partial |
+| 3D scene | Objects, hierarchy, cameras, lights, world, motion paths, picking by name, bounds, contact checks | Weak without the window |
+| Edit mode and sculpt | Select elements by rule, every mesh operation, strokes as data, mesh checks | Text ops only; strokes not reachable |
+| Materials and textures | Layers, masks, procedural programs, swatch renders | Through nodes |
+| Animation, rig, characters | Bones, weights, poses, IK, walker controls, curves | Part |
+| Simulation, terrain, plants | Settings, state at any time, caches, measurements | Through nodes |
+| Piano roll and notes | Every note with expression, scales, chords, transforms, generators, MIDI in and out | Good |
+| Timeline | Tracks, clips, fades, stretch, markers, loop, automation, render any range | Good |
+| Session | Scenes, slots, launch rules, quantize, record to Timeline | Good |
+| Mixer and routing | Strips, sends, inserts, meters over time, solo, latency | Part |
+| Drums and Sample Studio | Kits, lanes, patterns, slices and every per-slice setting | Part |
+| Instruments and plugins | Load, parameters with real ranges, presets, state | Part |
+| Sound analysis | Loudness, spectrum, onsets, tempo, key, per node or stem | Good start |
+| Curve editor, Field patcher | Points, tangents, patch graph | Not checked |
+| Performance Matrix, Show Set | Pads, pages, mappings, setlist | Good |
+| Render and export | Stills, movies, passes, stems, 3D model export | No 3D model export found |
+| Live in and out | OSC, MIDI, Syphon or Spout, NDI, projection mapping | Part |
+| Library, files, extensions, settings | Search, import, collect, install, every setting | Good |
+| The window itself | Panels, layout, focus, screenshot, what the person has selected | Good |
+
+### 3.6 Build order for G0
 
 | Step | What | Done when | Size |
 |---|---|---|---|
-| A0 | Ruler: list every user action (menus, panels, 3D View, mouse tools) and mark which has a command. Write 20 3D agent jobs (build a scene, light it, rig and pose, scatter a forest, animate, render, fix a broken patch) and run them on Infinite and on Blender headless | A coverage number and a baseline score | S |
-| A1 | **Command registry.** Each command declared once: name, arguments with types and ranges, result shape, error codes, changes the patch or not, needs a window or not. Move the if/else commands into it a group at a time | RPC, `--edit`, CLI verbs, help and docs are all generated from it; old names still work | L |
-| A2 | **Generated front ends.** One MCP server with every command, plus a small script library. Retire the hand-written duplicate tool lists after the new one passes their tests | A new command appears everywhere with no extra code | M |
-| A3 | **One call to learn everything.** `infinite capabilities --json`: commands, nodes, controls, recipes, file formats, limits, and what this machine cannot do (for example no MetalFX denoise) | An agent with only this output passes the jobs, without searching the source | S |
-| A4 | **Warm engine session.** `infinite serve`: a long-running headless process that holds a patch and speaks the same protocol as the live app: edit, look, render, undo. Long jobs return a job id with progress and cancel | Same commands work on the live app and on the server; warm edit and re-look in 1 s or less | M |
-| A5 | **Eyes and measurements.** Picture, render passes, object id and pick by name, world boxes, overlap and floating-object checks, frame statistics, audio summary, difference of two states | An agent can find a wrong object position without a person | M |
-| A6 | **Stable names.** Every node and scene object has a lasting name that survives save, load and delete | A script written yesterday still targets the right thing | M |
-| A7 | **Close the window-only gaps.** 3D View scene items, element selection by rule, sculpt strokes as data | Coverage list from A0 reads 100 %, or each exception is agreed by the owner | M |
-| A8 | **Engine core apart from the window.** A library with no UI code, and offscreen graphics (no hidden window, no virtual display) | The server runs on a machine with no screen session; the app links the same library | L |
+| A0 | **Ruler.** Build the full action list from menus, keys (`Keymap.h`), panels, mouse tools and saved fields. Mark coverage. Write 40 jobs across all departments, plus 20 broken patches; run them on Infinite, and the 3D ones on Blender headless | `tools/api/coverage` prints a number per department; baseline scores stored | S |
+| A1 | **Registry.** Declare commands once; move the if/else handlers in, one family at a time; old names keep working | RPC, `--edit`, CLI and help are generated | L |
+| A2 | **Object tree and ids.** Paths, lasting ids, get, set, find, diff, transactions, events. Saved in the patch without breaking old patches | Level 3 test passes for nodes, then Timeline | L |
+| A3 | **Discovery.** `infinite api` index, per-area help, search by plain words, `capabilities` with this machine's limits | An agent given only this finishes the jobs without reading source | S |
+| A4 | **Warm session.** `infinite serve`, same protocol as the app, jobs with progress | Warm edit and re-look 1 s or less | M |
+| A5 | **One MCP server** with few tools: discover, read, change, run script, see, verify. Not one tool per command, which floods the agent. Python client. Retire the old lists after their tests pass | Both old test sets pass | M |
+| A6 | **Move behaviour out of panels**, department by department, so UI and agent call the same function. Start where A0 shows the biggest gap: 3D scene, edit mode, 2D View, Sample Studio | Coverage 100 % for that department; its UI goldens unchanged | L, repeated |
+| A7 | **Script host** on QuickJS | A 500-item edit is one call | M |
+| A8 | **Why, measure, verify, variants** | Level 4 and 5 tests pass | L |
+| A9 | **Engine core apart from the window**, offscreen graphics | A server runs with no screen session; app and server link one library | L |
+| A10 | **Stable contract.** Version number, deprecation notes, generated reference, fuzz every command | Fuzzing finds no crash; an old script still runs after a release | M |
 
-Order: A0, A1, A3 and A4 first. A8 is the largest change and can follow, moving one department at a time.
+**Order:** A0, A1, A3, A4 first; then A2, A5; then A6 and A7 together; then A8, A9, A10.
 
-### 3.3 Every part of 3D gets the same treatment
-
-For each row: create, change, read back, measure and render, all by command.
-
-| Department | Comes from |
-|---|---|
-| Scene, objects, transforms, cameras, lights | Exists as nodes; close the 3D View gap (A7) |
-| Geometry, mesh edit, sculpt, scatter, instances | Exists; selection and strokes (A7) |
-| Materials and textures | Exists; layers and masks are engine plan row 3.6 |
-| Rig, pose, IK, animation, timeline | Exists in part; muscle characters are G1 |
-| Simulation | `docs/plans/sim-10x/` |
-| Terrain and plants | G2 |
-| Light and render | Engine plan and G3 |
-| Import and export | glTF import exists. No 3D model export was found by a code search; add glTF export |
-
-### 3.4 Rules for every new feature (G1 to G3 included)
-
-| Rule | Example |
-|---|---|
-| It ships with its commands, schema and one test | The Terrain node is not done until an agent can make, change, measure and render terrain |
-| Every answer says what changed | An edit returns the changed values and any new warnings |
-| Every error says how to fix it | Code, message, hint, nearest valid value |
-| One batch is one undo step, and a failed batch changes nothing | Keep the current behaviour |
-| Same input, same output | Needed for agents to check their own work |
-
-### 3.5 The honest comparison with Blender
-
-Blender already runs headless and has a very deep Python API. That is a strong position, not a weak one. Where
-Infinite can be ahead: one typed list an agent can read in one call, checks before running, errors that teach,
-deterministic renders, a warm session, and built-in ways to judge the result. The A0 jobs decide whether that is
-true.
+**Ratchet so it never slides back:** CI fails if coverage drops, if a command has no schema or test, or if a
+panel changes data without going through a command.
 
 ## 4. What the M2 with 8 GB cannot do
 
@@ -334,32 +419,39 @@ comparison: we aim to respond almost at once, not to beat Cycles on final qualit
 | Final render | Cycles is excellent; use it as the judge | None. Aim to match | Engine plan measurements |
 | Real-time light | EEVEE: screen-space tracing plus probe volumes that need a manual bake | Unbaked light that follows changes | Manual (probe bake) by search |
 
-## 9. Order of all the work, and owner decisions
+## 9. Order of all the work, and decisions taken
 
 | Order | Block | Why here |
 |---|---|---|
-| 1 | A0, A1, A3, A4 (registry, discovery, warm session) | Everything after it is built once and reachable by agents at once |
+| 1 | A0, A1, A3, A4 (ruler, registry, discovery, warm session) | Everything after it is built once and is reachable by agents at once |
 | 2 | B0, B1, B2 (light responds) | Smallest visible win; the base exists |
-| 3 | A2, A5, A6 (one MCP, eyes, stable names) | Agents can then build and check the later work |
-| 4 | L1, L2 (terrain) | Self-contained; also gives G1 real ground |
-| 5 | M1 to M3 (2D walker) | CPU work, proves the hardest idea early |
-| 6 | B3 to B5 (light memory) | Also helps forests |
-| 7 | L3, L4, L5 (trees and forests) | Needs terrain and lighting |
-| 8 | A7, M4 to M6 (window gaps, 3D body) | Needs the walker |
-| 9 | A8, M7, M8, L6 | Engine split, polish and the hardest item |
+| 3 | A2, A5 (object tree, one MCP) | Agents can then build and check the later work |
+| 4 | A6, A7 (behaviour out of panels, script host), starting with 3D scene and edit mode | Deep reach, department by department |
+| 5 | L1, L2 (terrain) | Self-contained; also gives G1 real ground |
+| 6 | M1 to M3 (2D walker) | CPU work, proves the hardest idea early |
+| 7 | A8 (why, measure, verify, variants) | The part no other tool does well |
+| 8 | B3 to B5, L3, L4, L5 (light memory, trees, forests) | Needs terrain and lighting |
+| 9 | M4 to M6 (3D body), A9 (engine apart from window) | Needs the walker and a settled command layer |
+| 10 | M7, M8, L6, A10 | Polish, the hardest item, the stable contract |
 
-**Ask the owner before building (yes or no each):**
+This is a long programme, not one session. Finish a step, meet its "done when", commit, take the next. G0 and
+the 3D blocks can interleave, but one build at a time.
 
-| # | Question | Suggested answer |
-|---|---|---|
-| 1 | New node: Terrain | Yes |
-| 2 | New node: Tree (or a new mode of L-System) | New node |
-| 3 | New node: Walker (muscle character) | Yes |
-| 4 | New node or Model 3D mode: Body (Anny) | Mode of Model 3D |
-| 5 | Body and face data as a downloadable extension, not inside the installer | Yes (same rule as other models) |
-| 6 | Start from `main` after the engine branch merges | Yes |
-| 7 | Split the engine core from the window (A8), department by department | Yes, after A1 to A4 work |
-| 8 | New verbs `serve` and `capabilities`, one merged MCP server, glTF export | Yes |
+**Decisions** (owner delegated them on 2026-12-22: "take your decisions". Record them in
+`docs/project/DECISIONS.md` when building starts):
+
+| # | Decision |
+|---|---|
+| 1 | Add three nodes: Terrain, Tree (separate from L-System) and Walker |
+| 2 | The human body is a mode of Model 3D, not a new node |
+| 3 | Body and face data ship as a downloadable extension, not in the installer |
+| 4 | Add `infinite api`, `infinite capabilities`, `infinite serve`, one MCP server and glTF export |
+| 5 | Split the engine core from the window, one department at a time, after the command layer works |
+| 6 | Scripts run in the built-in QuickJS; Python is a client outside, not an embedded runtime |
+| 7 | Start from `main` once the engine branch is in it. Until then, do the G0 steps, which can start from `main`, and do engine light work on the engine branch |
+
+**Not decided by this plan:** merging to `main`, releasing, spending, and any legal question (patents, unclear
+licences). Those stay with the owner.
 
 ## 10. Licences in one table
 
@@ -387,5 +479,5 @@ comparison: we aim to respond almost at once, not to beat Cycles on final qualit
 | ReSTIR, DDGI, temporal gradient patents | Seen in search results, claims not read. This plan is not legal advice |
 | Capsaicin licence, Li 2025 code licence | Not confirmed |
 | All M2 speed estimates in section 4 | Not measured |
-| The command surface in section 3.1 | Read from code and docs, not run. "No 3D model export" and "no command list" come from searches, so check again in step A0 |
+| The command surface in section 3.2 | Read from code and docs, not run. "No 3D model export" and "no command list" come from searches, so check again in step A0. The "Today" column in section 3.5 is a first reading, not a measurement |
 | Engine numbers quoted here | From the engine plan files; not re-run |
