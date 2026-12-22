@@ -316,6 +316,7 @@ namespace
             return true;
          int port = 0;
          std::string token;
+         bool guessed = false; // nothing said an Infinite listens there
          const char* envPort = getenv("INFINITE_CONTROL_PORT");
          const char* envToken = getenv("INFINITE_CONTROL_TOKEN");
          if (FindInstance(port, token, true))
@@ -327,6 +328,8 @@ namespace
          }
          else if (!FindInstance(port, token))
             return false;
+         else
+            guessed = port == kDefaultPort;
          if (token.empty() || port <= 0)
             return false;
          const int fd = (int)socket(AF_INET, SOCK_STREAM, 0);
@@ -337,6 +340,11 @@ namespace
          addr.sin_port = htons((uint16_t)port);
          addr.sin_addr.s_addr = inet_addr("127.0.0.1");
          if (connect(fd, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) != 0)
+         {
+            NetCompat::NetClose(fd);
+            return false;
+         }
+         if (guessed && !SpeaksOurs(fd))
          {
             NetCompat::NetClose(fd);
             return false;
@@ -379,6 +387,32 @@ namespace
       }
 
    private:
+      // Other programs use the default port too. A line of JSON gets a line of JSON back from Infinite;
+      // a web server answers with something else. No token is sent until that is known.
+      static bool SpeaksOurs(int fd)
+      {
+#if defined(_WIN32)
+         const DWORD wait = 1500;
+#else
+         const timeval wait{ 1, 500000 };
+#endif
+         setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, reinterpret_cast<const char*>(&wait), sizeof wait);
+         const std::string line = "{\"jsonrpc\":\"2.0\",\"id\":0,\"method\":\"ping\",\"params\":{}}\n";
+         if (NetCompat::NetSend(fd, line.data(), line.size(), 0) < 0)
+            return false;
+         std::string answer;
+         char c;
+         while (answer.size() < 65536 && NetCompat::NetRecv(fd, &c, 1, 0) == 1 && c != '\n')
+            answer += c;
+#if defined(_WIN32)
+         const DWORD forever = 0;
+#else
+         const timeval forever{ 0, 0 };
+#endif
+         setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, reinterpret_cast<const char*>(&forever), sizeof forever);
+         return json::parse(answer, nullptr, false).is_object();
+      }
+
       // The next call starts over with a fresh connection.
       [[noreturn]] void Lost()
       {
@@ -1784,7 +1818,8 @@ map, and the visual, sound and film crafts.
          else
             code = ReadFile(args[0]);
          OwnSession own;
-         if (!on.empty())
+         // With no window open it runs on an empty patch of its own.
+         if (!on.empty() || !gLive.Connect())
             own.Start(on);
          InfiniteScript::Outcome o;
          std::string note;

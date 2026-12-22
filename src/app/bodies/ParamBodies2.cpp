@@ -627,6 +627,57 @@ namespace app
       }
    }
 
+   namespace
+   {
+      using TerrainRow = params::Row<TerrainNode>;
+      const TerrainRow kTerrainLand[] = {
+         TerrainRow::Choice<&TerrainNode::shape>("shape", &TerrainNode::ShapeNames),
+         TerrainRow::SliderInt<&TerrainNode::seed>("seed", 0, params::Terrain::seed_hi),
+         TerrainRow::SliderInt<&TerrainNode::detail>("detail", params::Terrain::detail_lo, params::Terrain::detail_hi),
+         TerrainRow::Slider<&TerrainNode::size>("size", params::Terrain::size_lo, params::Terrain::size_hi),
+         TerrainRow::Slider<&TerrainNode::height>("height", params::Terrain::height_lo, params::Terrain::height_hi),
+         TerrainRow::Slider<&TerrainNode::scale>("scale", params::Terrain::scale_lo, params::Terrain::scale_hi),
+         TerrainRow::Slider<&TerrainNode::rough>("fine detail", params::Terrain::rough_lo, params::Terrain::rough_hi),
+         TerrainRow::Slider<&TerrainNode::warp>("warp", 0.0f, 1.0f),
+      };
+      const TerrainRow kTerrainWater[] = {
+         TerrainRow::Slider<&TerrainNode::erosion>("erosion", 0.0f, 1.0f),
+         TerrainRow::Slider<&TerrainNode::steepest>("steepest", params::Terrain::steepest_lo, params::Terrain::steepest_hi).Fmt("%.0f"),
+         TerrainRow::Slider<&TerrainNode::settle>("settle", 0.0f, 1.0f),
+         TerrainRow::Slider<&TerrainNode::gullies>("gullies", 0.0f, 1.0f),
+      };
+      const TerrainRow kTerrainGround[] = {
+         TerrainRow::Toggle<&TerrainNode::paint>("paint ground"),
+         TerrainRow::Colour<&TerrainNode::grass>("grass"),
+         TerrainRow::Colour<&TerrainNode::soil>("soil"),
+         TerrainRow::Colour<&TerrainNode::rock>("rock"),
+         TerrainRow::Colour<&TerrainNode::snow>("snow"),
+         TerrainRow::Slider<&TerrainNode::rockFrom>("rock from", 0.0f, params::Terrain::slope_hi).Fmt("%.0f"),
+         TerrainRow::Slider<&TerrainNode::snowFrom>("snow from", 0.0f, 1.0f),
+         TerrainRow::Slider<&TerrainNode::roughness>("roughness", 0.0f, 1.0f),
+      };
+      const TerrainRow kTerrainMesh[] = {
+         TerrainRow::Choice<&TerrainNode::mask>("mask", &TerrainNode::MaskNames),
+         TerrainRow::SliderInt<&TerrainNode::simplify>("simplify", 1, params::Terrain::simplify_hi),
+         TerrainRow::Slider<&TerrainNode::posX>("position x", params::Terrain::pos_lo, params::Terrain::pos_hi),
+         TerrainRow::Slider<&TerrainNode::posY>("position y", params::Terrain::pos_lo, params::Terrain::pos_hi),
+         TerrainRow::Slider<&TerrainNode::posZ>("position z", params::Terrain::pos_lo, params::Terrain::pos_hi),
+      };
+   }
+
+   void DrawTerrainParams(TerrainNode* n)
+   {
+      NodeSeparator("land");
+      Ui::DrawParams(n, kTerrainLand);
+      NodeSeparator("water");
+      Ui::DrawParams(n, kTerrainWater);
+      NodeSeparator("ground");
+      Ui::DrawParams(n, kTerrainGround);
+      NodeSeparator("mesh");
+      Ui::DrawParams(n, kTerrainMesh);
+      n->dragging = ImGui::IsMouseDown(ImGuiMouseButton_Left) && ImGui::IsAnyItemActive();
+   }
+
    void DrawLiquidParams(LiquidNode* n)
    {
       Ui::DrawParams(n, kLiquid);

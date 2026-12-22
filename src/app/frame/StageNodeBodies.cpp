@@ -1171,6 +1171,8 @@ void DrawNodeBodies(FrameCtx& fc)
                   DrawSmokeParams(n);
                else if (auto* n = dynamic_cast<LiquidNode*>(gn.node.get()))
                   DrawLiquidParams(n);
+               else if (auto* n = dynamic_cast<TerrainNode*>(gn.node.get()))
+                  DrawTerrainParams(n);
                else if (auto* n = dynamic_cast<SandNode*>(gn.node.get()))
                   DrawSandParams(n);
                else if (auto* n = dynamic_cast<ReactionDiffusionNode*>(gn.node.get()))

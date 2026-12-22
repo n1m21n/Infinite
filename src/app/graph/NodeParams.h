@@ -309,6 +309,28 @@ namespace params
       constexpr size_t drag_points = 2;
    }
 
+   // Terrain (REGISTER_NODE TerrainNode)
+   namespace Terrain
+   {
+      constexpr int seed_hi = 1000;
+      constexpr int detail_lo = 64;
+      constexpr int detail_hi = 2048;
+      constexpr float size_lo = 1.0f;
+      constexpr float size_hi = 100.0f;
+      constexpr float height_lo = 0.05f;
+      constexpr float height_hi = 30.0f;
+      constexpr float scale_lo = 0.5f;
+      constexpr float scale_hi = 12.0f;
+      constexpr float rough_lo = 0.2f;
+      constexpr float rough_hi = 0.8f;
+      constexpr float steepest_lo = 15.0f;
+      constexpr float steepest_hi = 80.0f;
+      constexpr int simplify_hi = 16;
+      constexpr float slope_hi = 90.0f;
+      constexpr float pos_lo = -20.0f;
+      constexpr float pos_hi = 20.0f;
+   }
+
    // Ocean (REGISTER_NODE OceanNode)
    namespace Ocean
    {

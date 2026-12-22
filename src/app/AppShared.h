@@ -4269,6 +4269,7 @@ void DrawPathParams(PathNode* n);
 void DrawGeometryTableParams(GeometryTableNode* n);
 
 void DrawOceanParams(OceanNode* n);
+void DrawTerrainParams(TerrainNode* n);
 
 void DrawCurveParams(CurveNode* n);
 
