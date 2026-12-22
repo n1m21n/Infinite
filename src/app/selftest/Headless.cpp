@@ -703,6 +703,14 @@ void JoinLiveTier1()
    joiner.Step();
 }
 
+// The run-up to a later start is cooked frame by frame, and never seen. INFINITE_RUNUP_DRAFT=1 (a resumed movie)
+// lets the path tracer skip those pictures; leave it off when a trail or feedback node reads them.
+static bool RunupDraft()
+{
+   static const bool sOn = std::getenv("INFINITE_RUNUP_DRAFT") != nullptr;
+   return sOn;
+}
+
 // A take's first audio blocks start every node from its last pushed parameters. Those came from
 // the wall-clock frame that cooked before the take (a modulator read at an arbitrary transport time),
 // so two renders began from slightly different values and the smoothers carried the difference for
@@ -1091,7 +1099,9 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
       Transport::Instance().SetOfflineVideoTime(0.0);
    }
 
-   Transport::Instance().SetOfflineDraft(gHeadlessNeedProbe); // the probe draws default nodes, never the patch
+   // The probe draws default nodes, never the patch; before a later start, loading cooks moment 0, which is not asked for.
+   const bool loadDraft = videoJob && sPhase == Phase::Warm && RunupDraft() && job.start > 0.0;
+   Transport::Instance().SetOfflineDraft(gHeadlessNeedProbe || loadDraft);
    if (gHeadlessNeedProbe)
    {
       // The file names controls (`mod 5 radius ...`) or dropdown options (`i shapeType Star`).
@@ -1192,7 +1202,7 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
          return;
       gHeadlessProbeAll = false;
       gHeadlessNeedProbe = false;
-      Transport::Instance().SetOfflineDraft(false); // the patch is next
+      Transport::Instance().SetOfflineDraft(loadDraft); // the patch is next
       std::vector<Headless::Issue> keyErrors;
       PatchSchema::ResolveKeys(gHeadlessPatch, MakeSchemaEnv(true), keyErrors);
       if (!keyErrors.empty())
@@ -2251,12 +2261,14 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
          if (needStep)
          {
             ++frameId;
+            Transport::Instance().SetOfflineDraft(RunupDraft() && sNextFrame < target);
             Transport::Instance().SetOfflineVideoTime((double)sNextFrame / (double)job.fps);
             ApplyModulationAndPalette(frameId);
             ArrangeSeekVideoSampleSources(Transport::Instance().Beats());
             for (GraphNode& gn : gNodes)
                if (!gn.node->bypassed)
                   gn.node->CookIfNeeded(frameId);
+            Transport::Instance().SetOfflineDraft(false);
          }
          if (sNextFrame == target && !job.geometry.empty())
          {

@@ -48,6 +48,7 @@ struct Render3DNode::EngineState
    unsigned long long sceneHash = 0;
    int settled = 0;   // path-traced samples since the scene last changed
    bool exportWarm = false; // the live history is already converged by an earlier exported frame
+   bool drafted = false;    // a draft has been traced: later unseen cooks trace nothing
    double offlineAt = -1.0; // the transport time of the last offline cook (a repeat cook at it reuses the picture)
    double profWarmGpu = 0.0; // INFINITE_ENGINE_PROF: GPU ms of this frame's warm-up renders
    double profLiveGpu = 0.0; // INFINITE_ENGINE_PROF: GPU ms of the last live frame
@@ -1009,7 +1010,7 @@ bool Render3DNode::CookEngine(int frameId)
       // A probe cook is never seen: one sample, not cleaned, and not kept as the finished picture.
       const bool draft = Transport::Instance().IsOfflineDraft();
       if (aiClean) E.raster->PathTraceCleanWarm();
-      const int target = draft ? 1 : std::clamp(ptSamples, 1, 4096), bounces = std::clamp(ptBounces, 1, 16);
+      const int target = draft ? (E.drafted ? 0 : 1) : std::clamp(ptSamples, 1, 4096), bounces = std::clamp(ptBounces, 1, 16);
       // Adaptive stop: a frame whose 95th-percentile relative error is already under the limit takes no more
       // samples (the denoiser's own variance says so). Default 0.05: the largest limit whose picture stays under
       // 0.01 FLIP of the full count on the 8 reference cases (0.06 and 0.08 do not). INFINITE_ENGINE_STOP overrides;
@@ -1051,6 +1052,7 @@ bool Render3DNode::CookEngine(int frameId)
             break;
       }
       E.settled = traced && !draft ? target : 0;
+      E.drafted = E.drafted || (draft && traced);
       if (traced && aiClean && !draft && !fr.instances.empty()) clean(); // not the first cooks, before the meshes are in
    }
    else if (offline)
