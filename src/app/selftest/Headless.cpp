@@ -2,10 +2,14 @@
 #include "engine/rhi/Rhi.h"
 #include "core/field/MaterialRegistry.h"
 #include "app/AppShared.h"
+#include "core/AssetCache.h"
 #include "core/SpawnSeed.h"
 #include "core/MovementStats.h"
 #include "core/CoverageFlush.h"
 #include <atomic>
+#if defined(__APPLE__)
+#include <malloc/malloc.h>
+#endif
 #ifndef _WIN32
 #include <csignal>
 #include <cxxabi.h>
@@ -703,6 +707,15 @@ void JoinLiveTier1()
    joiner.Step();
 }
 
+// The files are open: a render never asks for them again, so their decoded copies go back to the Mac before the frames.
+static void DropDecodedFiles()
+{
+   AssetCaches::ClearAll();
+#if defined(__APPLE__)
+   malloc_zone_pressure_relief(nullptr, 0);
+#endif
+}
+
 // The run-up to a later start is cooked frame by frame, and never seen. INFINITE_RUNUP_DRAFT=1 (a resumed movie)
 // lets the path tracer skip those pictures; leave it off when a trail or feedback node reads them.
 static bool RunupDraft()
@@ -1231,6 +1244,7 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
          NewPatch();
       else
          LoadPatchFrom(job.patch); // starts from an empty canvas, so the probes are gone
+      DropDecodedFiles();
       return;
    }
 
