@@ -1,4 +1,7 @@
 // Headless jobs: ExplainLive, ParamKeyJoiner, HeadlessTick (moved verbatim from main.cpp).
+#include "platform/common/ProcessTree.h"
+#include "core/RemoteControl.h"
+#include "app/graph/ApiRegistry.h"
 #include "engine/rhi/Rhi.h"
 #include "core/field/MaterialRegistry.h"
 #include "app/AppShared.h"
@@ -933,6 +936,104 @@ static void HeadlessCrashHook(int sig)
 }
 #endif
 
+// `infinite serve`: the patch stays open with no window and answers the same calls the window does. Called every
+// frame; false once it is over. Each change is written to a log before it runs, so a crash loses nothing: `--replay`
+// runs the log again and stops at the call that failed.
+static bool ServeSession(const Headless::Job& job, Headless::Status& status)
+{
+   using nlohmann::json;
+   static bool sStarted = false, sQuit = false;
+   static std::string sLogPath;
+   static std::ofstream sLog;
+   static double sLast = 0.0;
+   const auto note = [](const std::string& method, const json& params)
+   {
+      sLog << json{ { "method", method }, { "params", params } }.dump(-1, ' ', false, json::error_handler_t::replace) << "\n";
+      sLog.flush();
+   };
+   const double now = glfwGetTime();
+   if (!sStarted)
+   {
+      sStarted = true;
+      sLast = now;
+      json replayed = nullptr;
+      std::vector<json> calls;
+      if (!job.replay.empty())
+      {
+         std::ifstream in(AppPaths::FsPath(job.replay));
+         for (std::string line; std::getline(in, line);)
+            if (json c = json::parse(line, nullptr, false); c.is_object() && c.contains("method"))
+               calls.push_back(std::move(c));
+      }
+      const std::string dir = AppPaths::AppSupportDir() + "/sessions";
+      std::error_code ec;
+      std::filesystem::create_directories(AppPaths::FsPath(dir), ec);
+      sLogPath = dir + "/" + std::to_string(ProcessTree::Self()) + ".jsonl";
+      sLog.open(AppPaths::FsPath(sLogPath), std::ios::binary | std::ios::trunc);
+      sLog << json{ { "patch", job.patch } }.dump() << "\n";
+      if (!job.replay.empty())
+      {
+         int done = 0;
+         replayed = { { "of", calls.size() } };
+         for (const json& c : calls)
+         {
+            json result;
+            std::string error;
+            bool ok = false;
+            const std::string method = c.value("method", std::string());
+            const json params = c.value("params", json::object());
+            try { ok = HandleRpcCommand(method, params, result, error) && error.empty(); }
+            catch (const std::exception& e) { error = e.what(); }
+            if (!ok)
+            {
+               replayed["stopped_at"] = { { "call", done }, { "method", method }, { "error", error } };
+               break;
+            }
+            note(method, params);
+            done++;
+         }
+         replayed["done"] = done;
+      }
+      RemoteControl::StartSession(job.patch);
+      if (RemoteControl::Port() == 0)
+      {
+         status.errors.push_back({ "E_SERVE", "could not open a local port", 0, -1 });
+         return false;
+      }
+      json hello = { { "ok", true }, { "session", ProcessTree::Self() }, { "port", RemoteControl::Port() }, { "patch", job.patch }, { "log", sLogPath },
+                     { "use", "INFINITE_SESSION=" + std::to_string(ProcessTree::Self()) + " infinite <command>" } };
+      if (!replayed.is_null())
+         hello["replayed"] = replayed;
+      printf("%s\n", hello.dump().c_str());
+      fflush(stdout);
+   }
+   // Nothing to draw between requests: wait for one instead of spinning the graphics chip.
+   const bool busy = gOfflineRender.active || now - sLast < 0.25;
+   RemoteControl::WaitPending(busy ? 1 : 200);
+   RemoteControl::DrainPending([&](const std::string& method, const json& params, json& result, std::string& error)
+   {
+      sLast = glfwGetTime();
+      if (method == "quit")
+      {
+         sQuit = true;
+         result = json::object();
+         return true;
+      }
+      const app::api::Command* c = app::api::Find(method);
+      if (c == nullptr || c->edits)
+         note(method, params);
+      return HandleRpcCommand(method, params, result, error);
+   });
+   if (sQuit)
+   {
+      sLog.close();
+      std::error_code ec;
+      std::filesystem::remove(AppPaths::FsPath(sLogPath), ec);
+      return false;
+   }
+   return glfwGetTime() - sLast < job.idleSec || gOfflineRender.active;
+}
+
 void HeadlessTick(int& frameId, GLFWwindow* window)
 {
    enum class Phase { Warm, Running, Frames, NodeRender, Audio, TimelineRender, Done };
@@ -1588,6 +1689,16 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
          sStatus.stdoutText = ExplainLive(job.explainJson, job.explainAll);
          sStatus.warnings = gHeadlessPreWarnings;
          sStatus.ok = true;
+         sPhase = Phase::Done;
+         HeadlessFinish(window, sStatus, sWall);
+         return;
+      }
+
+      if (job.mode == Headless::Mode::Edit && job.serve)
+      {
+         if (ServeSession(job, sStatus))
+            return;
+         sStatus.ok = sStatus.errors.empty();
          sPhase = Phase::Done;
          HeadlessFinish(window, sStatus, sWall);
          return;

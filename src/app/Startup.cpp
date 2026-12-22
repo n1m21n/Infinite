@@ -4739,7 +4739,7 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
       {
          // describe / validate do their work in HeadlessTick
       }
-      else if (!Patch::Read(gHeadlessJob.patch, probe, readError) &&
+      else if (!(gHeadlessJob.serve && gHeadlessJob.patch.empty()) && !Patch::Read(gHeadlessJob.patch, probe, readError) &&
                !(gHeadlessJob.mode == Headless::Mode::Edit && readError == "patch contains no nodes"))
       {
          st.errors.push_back({ "E_LOAD", readError, 0, -1 });

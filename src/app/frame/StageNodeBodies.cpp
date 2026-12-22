@@ -148,7 +148,7 @@ void DrawNodeBodies(FrameCtx& fc)
          {
             constexpr int kCullRefresh = tok::stage_node_cull_refresh;
             constexpr float kCullMargin = tok::stage_node_cull_margin;
-            const bool mustDraw = gn.IsParamDriven() || gHeadlessProbeAll ||
+            const bool mustDraw = gn.IsParamDriven() || gHeadlessProbeAll || gn.index == gParamProbeNode ||
                                   ImGui::GetCurrentContext()->OpenPopupStack.Size > 0 ||
                                   ((frameId + gn.index) % kCullRefresh) == 0;
             if (!mustDraw && ed::KeepOffscreenNodeAlive(gn.NodeId(), kCullMargin))

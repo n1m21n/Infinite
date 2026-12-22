@@ -76,7 +76,9 @@ namespace Headless
       std::string out;           // file for --render, file or directory for --frame, .json for --audio-summary
       std::string wavPath;       // --audio-summary --wav: the measured samples, as a file
       std::string batch;         // --audio-summary / --frame --batch: more jobs, one "patch\tout[\tout.wav]" per line
-      bool serve = false;        // --frame --batch --serve: keep reading the list until a "quit" line
+      bool serve = false;        // --frame --batch --serve: keep reading the list until a "quit" line; --edit --serve: a warm session
+      std::string replay;        // --edit --serve --replay: a session log whose commands run again first
+      double idleSec = 1800.0;   // --edit --serve --idle: leave after this long without a request
       std::string notes;         // --audio-summary --notes: film events as JSON, injected as note-ons
       std::string noteMap;       // --note-map: event type -> note target (R471 7.5)
       std::string stemsDir;      // --stems-dir: where the per-node WAVs go

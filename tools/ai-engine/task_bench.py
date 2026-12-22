@@ -196,7 +196,7 @@ TASKS = [
       [("not black", not_black)]),
     T("au-sampler-kick", "audio", [add("Sampler", "sa", path=ASSET_KICK), add("Note Sequencer", "sq", steps=4), con("sq", "sa"), con("sa", "aout")],
       [("audible", not_silent), ("has onsets", onsets(2))], kind="audio", bpm=120, dur=6),
-    T("au-drum-lane", "audio", [add("Drum Sequencer", "dr", lane0_path=ASSET_KICK), con("dr", "aout")],
+    T("au-drum-lane", "audio", [add("Drum Sequencer", "dr", lane0_path=ASSET_KICK, **{f"lane0_step{i}": 1 for i in range(0, 32, 4)}), con("dr", "aout")],
       [("audible", not_silent)], kind="audio", bpm=120, dur=6),
     # ---- robustness: what an agent gets wrong ----
     T("rb-clamp-reported", "robust", [add("Noise", "n"), add("gaussianblur", "b", uRadius=9999), con("n", "b"), con("b", "out")],

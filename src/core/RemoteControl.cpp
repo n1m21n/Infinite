@@ -6,6 +6,8 @@
 #include <deque>
 #include <fstream>
 #include <future>
+#include <condition_variable>
+#include <chrono>
 #include <mutex>
 #include <random>
 #include <sstream>
@@ -31,6 +33,7 @@ namespace RemoteControl
       };
 
       std::mutex gQueueMutex;
+      std::condition_variable gQueueSignal;
       std::deque<PendingCommand*> gQueue;
 
       std::string gToken;
@@ -75,7 +78,7 @@ namespace RemoteControl
 
       // One file per running app, so `infinite` can reach the app whose Terminal started it when the
       // port and token in the environment were lost, instead of whichever app holds the default port.
-      void WriteInstanceFile(int port, const std::string& token)
+      void WriteInstanceFile(int port, const std::string& token, const std::string* session = nullptr)
       {
          const std::string dir = InstancesDir();
          if (dir.empty())
@@ -84,7 +87,10 @@ namespace RemoteControl
          std::filesystem::create_directories(AppPaths::FsPath(dir), ec);
          gInstanceFile = dir + "/" + std::to_string(ProcessTree::Self()) + ".json";
          std::ofstream file(AppPaths::FsPath(gInstanceFile));
-         file << json{ { "pid", ProcessTree::Self() }, { "port", port }, { "token", token } }.dump();
+         json j{ { "pid", ProcessTree::Self() }, { "port", port }, { "token", token } };
+         if (session != nullptr)
+            j["session"] = *session;
+         file << j.dump();
          file.close();
          std::atexit(RemoveInstanceFile);
       }
@@ -130,6 +136,7 @@ namespace RemoteControl
                      std::lock_guard<std::mutex> lock(gQueueMutex);
                      gQueue.push_back(cmd);
                   }
+                  gQueueSignal.notify_all();
                   json result = fut.get(); // main thread fulfils this once per frame
 
                   responseEnvelope = { {"jsonrpc", "2.0"}, {"id", id} };
@@ -215,6 +222,28 @@ namespace RemoteControl
       WriteInstanceFile(boundPort, gToken);
 
       std::thread(AcceptLoop, listenFd).detach();
+   }
+
+   void StartSession(const std::string& patch)
+   {
+      if (gStarted)
+         return;
+      gStarted = true;
+      gToken = GenerateToken();
+      const int listenFd = BindListener(0, gPort);
+      if (listenFd < 0)
+      {
+         gPort = 0;
+         return;
+      }
+      WriteInstanceFile(gPort, gToken, &patch);
+      std::thread(AcceptLoop, listenFd).detach();
+   }
+
+   bool WaitPending(int milliseconds)
+   {
+      std::unique_lock<std::mutex> lock(gQueueMutex);
+      return gQueueSignal.wait_for(lock, std::chrono::milliseconds(milliseconds), [] { return !gQueue.empty(); });
    }
 
    std::string InstancesDir()

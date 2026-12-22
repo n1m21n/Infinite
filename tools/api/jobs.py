@@ -60,8 +60,8 @@ NEW = [
         lambda r: r["bytes"] > 500), kind="edit")),
     ("scene3d", T("scene-list", "api", SCENE + [call("scene.list", node="r")], last(
         lambda r: len(r["objects"]) == 1 and len(r["objects"][0]["size"]) == 3), kind="edit")),
-    ("animation", T("key-and-read", "api", SCENE + [call("keys.set", node="a", key="posX", at=0, value=0),
-        call("keys.set", node="a", key="posX", at=4, value=2), call("keys.value", node="a", key="posX", at=2)], last(
+    ("animation", T("key-and-read", "api", SCENE + [add("Transform", "mv"), con("a", "mv", 0), call("keys.set", node="mv", key="offsetX", at=0, value=0),
+        call("keys.set", node="mv", key="offsetX", at=4, value=2), call("keys.value", node="mv", key="offsetX", at=2)], last(
         lambda r: abs(r["value"] - 1) < 0.3), kind="edit")),
     ("simulation", T("sim-read", "api", [add("Cube", "a"), add("Cloth", "c"), con("a", "c", 0),
         call("sim.read", node="c", at=1.0)], last(lambda r: r["points"] > 0 and r["max_speed"] > 0), kind="edit")),
@@ -88,16 +88,16 @@ def broken():
         ("no-input", out, [add("Circle", "c")], "out", "out", "not_connected"),
         ("bypassed-effect", out, [add("Noise", "n"), add("invert", "i"), con("n", "i"), con("i", "out"),
             call("bypass", node="i", on=True)], "out", "i", "bypassed"),
-        ("zero-opacity", out, [add("Circle", "c", fillColor=[1, 0, 0, 0]), con("c", "out")], "out", "c", "transparent"),
+        ("zero-opacity", out, [add("Circle", "c", fillOpacity=0), con("c", "out")], "out", "c", "transparent"),
         ("tiny-shape", out, [add("Circle", "c", sizeX=0, sizeY=0), con("c", "out")], "out", "c", "zero_size"),
         ("off-canvas", out, [add("Circle", "c", posX=5), con("c", "out")], "out", "c", "outside_frame"),
         ("missing-image", out, [add("Image Source", "im", path="/nowhere/a.png"), con("im", "out")], "out", "im", "file_missing"),
-        ("black-by-brightness", out, [add("Noise", "n"), add("color adjustments", "ca", uBrightness=-1), con("n", "ca"),
+        ("black-by-brightness", out, [add("Noise", "n"), add("color adjustments", "ca", uSlopeR=0, uSlopeG=0, uSlopeB=0), con("n", "ca"),
             con("ca", "out")], "out", "ca", "turns_black"),
         ("field-error", out, [add("Field Pixel", "f", code="vec3(uv.x, )"), con("f", "out")], "out", "f", "code_error"),
         ("no-light", out, [add("Cube", "a"), add("Render 3D", "r"), con("a", "r", 0), con("r", "out"),
             setp("r", "envIntensity", 0)], "out", "r", "no_light"),
-        ("camera-away", out, scene + [con("r", "out"), add("Camera", "cam", posZ=5, targetZ=50), con("cam", "r", 4)],
+        ("camera-away", out, scene + [con("r", "out"), add("Camera", "cam", targetX=50), con("cam", "r", 4)],
             "out", "cam", "nothing_in_view"),
         ("no-geometry", out, [add("Render 3D", "r"), con("r", "out")], "out", "r", "not_connected"),
         ("scale-zero", out, SCENE + [setp("a", "scaleX", 0), setp("a", "scaleY", 0), setp("a", "scaleZ", 0)], "out", "a", "zero_size"),
@@ -107,8 +107,8 @@ def broken():
         ("silent-volume", aout, [add("Oscillator", "o", frequency=440, volume=0), con("o", "aout")], "aout", "o", "silent"),
         ("gain-floor", aout, tone + [add("Gain", "g", gainDb=-96), con("o", "g"), con("g", "aout")], "aout", "g", "silent"),
         ("missing-sample", aout, [add("Sampler", "s", path="/nowhere/a.wav"), con("s", "aout")], "aout", "s", "file_missing"),
-        ("synth-no-notes", aout, [add("Analog", "an"), con("an", "aout")], "aout", "an", "no_notes"),
-        ("filter-closed", aout, tone + [add("Audio Filter", "f", type=0, freq=20), con("o", "f"), con("f", "aout")],
+        ("synth-no-notes", aout, [add("Piano", "an"), con("an", "aout")], "aout", "an", "no_notes"),
+        ("filter-closed", aout, tone + [add("Audio Filter", "f", type=2, freq=20), con("o", "f"), con("f", "aout")],
             "aout", "f", "turns_silent"),
         ("audio-unwired", aout, tone, "aout", "aout", "not_connected"),
     ]
@@ -184,6 +184,36 @@ def blender(work):
     return out
 
 
+def warm(binp):
+    """Start `serve`, then time an edit followed by a second look at the picture."""
+    t0 = time.time()
+    p = subprocess.Popen([binp, "--cli", "serve"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    line = ""
+    while not line.startswith('{"') and p.poll() is None:
+        line = p.stdout.readline()
+    if not line.startswith('{"'):
+        return {"error": f"serve ended with {p.returncode}"}
+    out = {"start": round(time.time() - t0, 2)}
+    env = dict(os.environ, INFINITE_SESSION=str(json.loads(line)["session"]))
+
+    def cli(*args):
+        t = time.time()
+        r = subprocess.run([binp, "--cli", *args], env=env, capture_output=True, text=True, timeout=120)
+        if r.returncode:
+            raise SystemExit(f"warm {args[0]}: {r.stdout}{r.stderr}")
+        return time.time() - t, json.loads(r.stdout or "{}")
+    try:
+        cli("call", "batch", json.dumps({"calls": SCENE[:-1] + [add("Output", "out"), con("r", "out")]}))
+        cli("measure.picture", "node=out")
+        t1, _ = cli("call", "set", json.dumps({"node": "a", "key": "posX", "value": 0.5}))
+        t2, look = cli("measure.picture", "node=out")
+        out.update(edit=round(t1, 2), look=round(t2, 2), edit_and_look=round(t1 + t2, 2))
+    finally:
+        subprocess.run([binp, "--cli", "call", "quit"], env=env, capture_output=True, timeout=30)
+        p.wait(timeout=30)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--bin", default=str(ROOT / "build-bench/Infinite.app/Contents/MacOS/Infinite"))
@@ -216,6 +246,22 @@ def main():
                 ok, why, secs = run_job(a.bin, work, t)
                 found[id] = ok
                 print(f"{'PASS' if ok else 'FAIL'} {'why':<12} {id:<22} {why[:110]}", flush=True)
+            # Every recipe an agent is shown has to work as written.
+            shown = json.loads(subprocess.run([a.bin, "--cli", "api", "recipes"], capture_output=True, text=True).stdout or "{}")
+            recipes = {}
+            for r in shown.get("recipes", []):
+                if only and "recipe-" + r["name"] not in only:
+                    continue
+                full = json.loads(subprocess.run([a.bin, "--cli", "api", "recipes", r["name"]], capture_output=True, text=True).stdout)
+                ok, why, secs = run_job(a.bin, work, T("recipe-" + r["name"], "api", full["calls"], last(lambda _: True), kind="edit", base="# empty\n"))
+                recipes[r["name"]] = ok
+                print(f"{'PASS' if ok else 'FAIL'} {'recipe':<12} {r['name']:<22} {why[:110]}", flush=True)
+            if recipes:
+                print(f"# recipes {sum(recipes.values())} of {len(recipes)}")
+            if not only:
+                stored["recipes"] = recipes
+                stored["warm"] = warm(a.bin)
+                print("# warm session", stored["warm"])
             print(f"# jobs {sum(r['ok'] for r in res.values())} of {len(res)}, broken patches {sum(found.values())} of {len(found)}")
             stored["infinite"], stored["broken"] = res, found
         if a.write:

@@ -648,6 +648,8 @@ namespace app
             AddPerfElementToCurrentPage((int)(it - kKinds.begin()));
             if (args.size() > 1)
                gPerfElements.back().label = args[1];
+            else if (fields.is_object())
+               gPerfElements.back().label = fields.value("name", fields.value("label", gPerfElements.back().label));
             outResult = { { "control", gPerfElements.size() - 1 } };
          }
          else if (action == "remove")

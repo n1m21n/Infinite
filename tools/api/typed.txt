@@ -16,14 +16,14 @@ modulation | Record a knob movement |
 modulation | Set a global value | settings:global
 field | Write a kernel into a node | set_param
 field | See compile errors with line and column | code_errors
-field | List a kernel's own controls |
-field | List every built-in function, with types and domains |
-field | Read a value at one point, sample or pixel |
-field | Test a kernel without a patch |
-field | Measure what a kernel costs |
-field | Compare two kernels |
-field | See how a kernel is compiled |
-field | Open an example kernel |
+field | List a kernel's own controls | field.controls
+field | List every built-in function, with types and domains | field.docs
+field | Read a value at one point, sample or pixel | field.probe
+field | Test a kernel without a patch | field.test
+field | Measure what a kernel costs | field.cost
+field | Compare two kernels | field.compare
+field | See how a kernel is compiled | field.compiled
+field | Open an example kernel | field.examples
 field | Turn a kernel into a reusable node |
 field | Add a node in the Field Patcher |
 field | Wire two nodes in the Field Patcher |
@@ -37,21 +37,21 @@ scene3d | Add an object | add
 scene3d | Move, turn and size an object | place
 scene3d | Aim the camera | camera
 scene3d | Set up a light | light
-scene3d | List the objects with size and place |
+scene3d | List the objects with size and place | scene.list
 scene3d | Group and parent objects by name |
-scene3d | Measure a distance |
+scene3d | Measure a distance | scene.measure
 scene3d | Pick what is under a pixel |
 scene3d | Look from any side without moving the camera |
-mesh | Read points, edges and faces |
-mesh | Select by rule (faces that point up) |
-mesh | Move chosen points |
+mesh | Read points, edges and faces | mesh.read
+mesh | Select by rule (faces that point up) | mesh.select
+mesh | Move chosen points | mesh.edit
 mesh | Extrude chosen faces | add
 mesh | Bevel chosen edges | add
 mesh | Cut a loop |
 mesh | Sculpt a stroke |
 mesh | Paint a mask on the surface |
-mesh | Check a mesh for holes and flipped faces |
-mesh | Save a model file |
+mesh | Check a mesh for holes and flipped faces | mesh.read
+mesh | Save a model file | mesh.export
 materials | Make a material | add
 materials | Put a material on an object | connect
 materials | Set colour, roughness, metal, glass | set_param
@@ -60,8 +60,8 @@ materials | Put a material on chosen faces |
 materials | Paint on the surface |
 materials | Preview a material on a ball |
 materials | Look up a real material by name |
-animation | Set a key at a time |
-animation | List and move keys |
+animation | Set a key at a time | keys.set
+animation | List and move keys | keys.list
 animation | Pose a bone by name |
 animation | List the bones |
 animation | Make a hand reach a target (IK) |
@@ -72,7 +72,7 @@ simulation | Add cloth, smoke, liquid, sand, bodies | add
 simulation | Set wind and gravity | set_param
 simulation | Run to a time and look | render_frame
 simulation | Bake to disk |
-simulation | Read positions and speeds |
+simulation | Read positions and speeds | sim.read
 simulation | Restart from the first frame |
 simulation | Push one body at a moment |
 pianoroll | Add notes | notes:add
@@ -107,14 +107,14 @@ instruments | Save a preset |
 instruments | Load a plugin |
 instruments | Set a plugin's control |
 instruments | Play a note now |
-analysis | Loudness and peaks of a sound |
+analysis | Loudness and peaks of a sound | measure.audio
 analysis | Spectrum of a sound |
 analysis | Find beats and tempo |
 analysis | Find the key and notes |
 analysis | Compare two sounds |
 analysis | Split a song into stems |
-curves | Read a curve's points |
-curves | Set a curve's points |
+curves | Read a curve's points | curve.get
+curves | Set a curve's points | curve.set
 curves | Pick a ready shape |
 performance | Add a control | perf:add
 performance | Move a control | perf:set
@@ -134,7 +134,7 @@ live | Open the camera |
 live | Stream out |
 files | Open a patch | load_patch
 files | Save a patch | save_patch
-files | Search the library |
+files | Search the library | library.search
 files | Preview a sample |
 files | Use a template |
 files | Change a setting | settings

@@ -199,6 +199,12 @@ namespace Headless
                job.jsonPath = argv[++i];
             else if (a == "--lenient")
                job.lenient = true;
+            else if (a == "--serve")
+               job.serve = true;
+            else if (a == "--replay" && i + 1 < argc)
+               job.replay = argv[++i];
+            else if (a == "--idle" && i + 1 < argc)
+               job.idleSec = 60.0 * std::atof(argv[++i]);
             else if (a.rfind("--", 0) == 0)
             {
                usageError = "unknown option " + a;
@@ -206,6 +212,17 @@ namespace Headless
             }
             else
                pos.push_back(a);
+         }
+         if (job.serve)
+         {
+            if (pos.size() > 1)
+            {
+               usageError = "usage: Infinite --edit [patch.inf] --serve [--idle <minutes>] [--replay <log>]";
+               return true;
+            }
+            job.patch = pos.empty() ? std::string() : pos[0];
+            job.timeoutSec = 1e9; // it ends when asked to, or when nobody has asked anything for --idle minutes
+            return true;
          }
          if (pos.size() != 3)
          {

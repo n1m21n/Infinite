@@ -1,3 +1,4 @@
+#include "app/graph/ApiRegistry.h"
 #include "InfiniteCli.h"
 
 #include "AISkillContent.h"
@@ -249,12 +250,13 @@ namespace
       // The app this process belongs to, from the files each running app leaves in InstancesDir:
       // the one INFINITE_SESSION names, else the one whose Terminal is an ancestor of this process,
       // else the only one running. An app too old to leave a file is reached on the default port.
-      bool FindInstance(int& port, std::string& token)
+      bool FindInstance(int& port, std::string& token, bool namedOnly = false)
       {
          struct Instance
          {
             int port = 0;
             std::string token;
+            bool window = true; // false: a warm session with no window (`infinite serve`)
          };
          std::map<long, Instance> live;
          std::error_code ec;
@@ -268,7 +270,7 @@ namespace
                std::filesystem::remove(entry.path(), ec); // left by an app that crashed
                continue;
             }
-            live[pid] = { j.value("port", 0), j.value("token", std::string()) };
+            live[pid] = { j.value("port", 0), j.value("token", std::string()), !j.contains("session") };
          }
          const auto pick = [&](long pid) {
             port = live[pid].port;
@@ -277,6 +279,12 @@ namespace
          };
          if (const char* session = getenv("INFINITE_SESSION"); session != nullptr && live.count(atol(session)) != 0)
             return pick(atol(session));
+         if (namedOnly)
+            return false;
+         // A session is picked by name, or when nothing else is open.
+         if (std::any_of(live.begin(), live.end(), [](const auto& l) { return l.second.window; }))
+            for (auto it = live.begin(); it != live.end();)
+               it = it->second.window ? std::next(it) : live.erase(it);
          for (long pid = ProcessTree::ParentPid(ProcessTree::Self()), depth = 0; pid > 1 && depth < 64; pid = ProcessTree::ParentPid(pid), depth++)
             if (live.count(pid) != 0)
                return pick(pid);
@@ -308,7 +316,9 @@ namespace
          std::string token;
          const char* envPort = getenv("INFINITE_CONTROL_PORT");
          const char* envToken = getenv("INFINITE_CONTROL_TOKEN");
-         if (envPort != nullptr && envToken != nullptr)
+         if (FindInstance(port, token, true))
+            ;
+         else if (envPort != nullptr && envToken != nullptr)
          {
             port = atoi(envPort);
             token = envToken;
@@ -1243,6 +1253,8 @@ Generate patch recipes|new|check|layout|apply
 App      panel [name|settings/<place>] [open|close] [bottom|right|left|top]  settings [key [value]]|devices|midi|apply|updates|reset|logs|gpu [n]|global [name [expr]]|extension <file>
          show list|next|prev|go <n>|lock|panic|check|add|remove <n>|clear|open|save|fade <ms>|quantize <n>|launch <n>
          view fit|params on|off|clearcards|metronome [on|off]  quit
+API      api [area|command|words]  api where <command|node>  api recipes [name]  api --all   (works with no app open)
+         <command> [key=value ...|json]  why <node>  capabilities  serve [p.inf] [--idle <minutes>] [--replay <log>]
 Learn    context  attention  guide  docs [topic [name]]  find <words>  version
 Watch    watch
 Terminal term open|list|read|send|run
@@ -1585,6 +1597,91 @@ map, and the visual, sound and film crafts.
 
       if (verb == "--version" || verb == "version")
          return PassThrough({ "--version" });
+
+      // The command table: read here, so it answers with no app open.
+      if (verb == "api")
+      {
+         json result;
+         std::string error;
+         bool ok = true;
+         const auto ask = [&](const char* name, const json& params) { app::api::Dispatch(name, params, result, error, ok); };
+         std::string words;
+         for (const std::string& a : args)
+            words += (words.empty() ? "" : " ") + a;
+         const std::string first = args.empty() ? std::string() : args[0], rest = args.size() < 2 ? std::string() : words.substr(first.size() + 1);
+         const auto& all = app::api::Commands();
+         if (args.empty())
+            ask("api", json::object());
+         else if (first == "where")
+            ask("api.where", { { "name", rest } });
+         else if (first == "recipes")
+            ask("api.recipes", rest.empty() ? json::object() : json{ { "name", rest } });
+         else if (first == "--all")
+            ask("api", { { "full", true } });
+         else if (args.size() == 1 && app::api::Find(first) != nullptr)
+            ask("api.help", { { "name", first } });
+         else if (args.size() == 1 && std::any_of(all.begin(), all.end(), [&](const app::api::Command& c) { return c.area == first; }))
+            ask("api", { { "area", first } });
+         else
+            ask("api.search", { { "text", words } });
+         if (!ok || !error.empty())
+            Fail(error);
+         Print(result);
+         return 0;
+      }
+      // An Infinite that stays open with no window and answers every command, until `quit` or 30 idle minutes.
+      if (verb == "serve")
+      {
+         Args run{ "--edit" };
+         run.insert(run.end(), args.begin(), args.end());
+         run.push_back("--serve");
+         return PassThrough(run);
+      }
+      // Any command of the table by its own name: infinite mesh.read node=a what=summary, or with JSON.
+      if (verb == "call" || (verb.find('.') != std::string::npos && app::api::Find(verb) != nullptr) || verb == "why" || verb == "capabilities")
+      {
+         std::string method = verb;
+         if (verb == "call")
+         {
+            need(1, "call <command> [json | key=value ...]");
+            method = args[0];
+            args.erase(args.begin());
+         }
+         json p = json::object();
+         if (args.size() == 1 && !args[0].empty() && args[0][0] == '{')
+         {
+            p = json::parse(args[0], nullptr, false);
+            if (!p.is_object())
+               Fail("that is not a JSON object", kExitUsage);
+         }
+         else
+         {
+            const app::api::Command* c = app::api::Find(method);
+            size_t plain = 0;
+            for (const std::string& a : args)
+            {
+               size_t eq = 0;
+               while (eq < a.size() && (std::isalnum((unsigned char)a[eq]) || a[eq] == '_'))
+                  eq++;
+               std::string key = a.substr(0, eq), value = eq < a.size() ? a.substr(eq + 1) : std::string();
+               const app::api::Arg* arg = nullptr;
+               const bool named = eq > 0 && eq < a.size() && a[eq] == '=';
+               if (!named) // a word on its own fills the arguments in order
+               {
+                  if (c == nullptr || plain >= c->parsed.size())
+                     Fail("usage: infinite " + method + " [json | key=value ...]   (infinite api " + method + ")", kExitUsage);
+                  key = c->parsed[plain++].name, value = a;
+               }
+               if (c != nullptr)
+                  for (const auto& known : c->parsed)
+                     if (known.name == key)
+                        arg = &known;
+               const json parsed = json::parse(value, nullptr, false);
+               p[key] = parsed.is_discarded() || (arg != nullptr && arg->type == "text") ? json(value) : parsed;
+            }
+         }
+         return call(method, p);
+      }
 
       // Look
       if (verb == "graph" || verb == "explain")
