@@ -5312,7 +5312,6 @@ public:
          return;
       }
 
-      const double bpm = std::max(1.0, (double)Transport::Instance().BlockTempo());
       const double speed = std::clamp((double)mSpeed.load(std::memory_order_relaxed), 0.05, 8.0);
       // Speed 1 is the project bpm; the file's own tempo never matters, it is just notes on a beat grid.
       // Ends at the transport's loop end, so an event sitting on it is not played.
