@@ -166,7 +166,8 @@ namespace app::api
          for (const auto& [key, value] : p.items())
          {
             (void)value;
-            if (std::any_of(c.parsed.begin(), c.parsed.end(), [&](const Arg& a) { return a.name == key; }))
+            const std::string& argName = key;
+            if (std::any_of(c.parsed.begin(), c.parsed.end(), [&](const Arg& a) { return a.name == argName; }))
                continue;
             error = c.name + " has no '" + key + "'; it takes ";
             for (size_t i = 0; i < c.parsed.size(); i++)

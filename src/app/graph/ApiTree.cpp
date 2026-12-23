@@ -467,19 +467,6 @@ namespace app::api
          return out;
       }
 
-      void Flatten(const json& v, const std::string& path, std::map<std::string, json>& out)
-      {
-         if (!v.is_object())
-         {
-            out[path] = v;
-            return;
-         }
-         if (v.empty())
-            return;
-         for (const auto& [k, x] : v.items())
-            Flatten(x, path + "/" + k, out);
-      }
-
       // What differs. A thing that is new or gone is one line, not one per field.
       void Compare(const json& a, const json& b, const std::string& path, json& out)
       {

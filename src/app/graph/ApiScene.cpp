@@ -763,7 +763,7 @@ namespace app::api
                float at[kCorners];
                rigid->BodyPlace(i, at);
                double far = 0;
-               for (int k = 0; k < kCorners; k++)
+               for (size_t k = 0; k < kCorners; k++)
                   far += std::pow(at[k] - p["near"][k].get<double>(), 2);
                if (far < best)
                   best = far, body = (int)i + 1;

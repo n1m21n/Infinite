@@ -264,7 +264,8 @@ namespace app::api
          if (p.contains("set"))
             for (const auto& [name, v] : p["set"].items())
             {
-               auto it = std::find_if(k.controls.begin(), k.controls.end(), [&](const Control& c) { return c.name == name; });
+               const std::string& controlName = name;
+               auto it = std::find_if(k.controls.begin(), k.controls.end(), [&](const Control& c) { return c.name == controlName; });
                if (it == k.controls.end() || !v.is_number())
                {
                   error = "no control '" + name + "' in this kernel; it has:";
