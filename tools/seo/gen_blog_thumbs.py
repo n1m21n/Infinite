@@ -409,6 +409,13 @@ POST_SPECS: dict[str, dict] = {
         "spec": "6 nodes · triad voices · free .inf",
         "visual": "chord_triad",
     },
+    "make-dreamy-vaporwave-rhodes-pads-in-infinite": {
+        "kicker": "CREATIVE · PADS",
+        "headline": "Vaporwave Rhodes pads",
+        "hand": None,
+        "spec": "5 nodes · tape wobble · free .inf",
+        "visual": "wave_terrain",
+    },
     "three-phase-barberpole-allpass-phaser-field-dsp": {
         "kicker": "PRODUCT · AUDIO DSP",
         "headline": "Barberpole phaser",

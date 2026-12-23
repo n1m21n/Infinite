@@ -49,6 +49,24 @@
       "sent_at": "2026-12-22T21:05:00+05:30",
       "nudge_after": "2026-12-29",
       "status": "sent"
+    },
+    {
+      "email": "matrixsynth@gmail.com",
+      "outlet": "MATRIXSYNTH",
+      "subject": "Infinite v2.3.3: free open-source modular audio and visuals",
+      "draft_id": "r-216094473191458692",
+      "created_at": "2026-12-23T09:04:00+05:30",
+      "status": "drafted",
+      "notes": "Drafted in Gmail for Naman approval per tools/seo/RULES.md."
+    },
+    {
+      "email": "office@remise3.de",
+      "outlet": "Gearnews (Remise 3 Medienservice GmbH)",
+      "subject": "Press note: Infinite v2.3.3 (open-source modular audio & visuals)",
+      "draft_id": "r-3229681595801622203",
+      "created_at": "2026-12-23T09:04:00+05:30",
+      "status": "drafted",
+      "notes": "Drafted in Gmail for Naman approval per tools/seo/RULES.md."
     }
   ]
 }
