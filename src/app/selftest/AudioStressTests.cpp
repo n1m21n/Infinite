@@ -309,6 +309,10 @@ bool RunAudioStressTest()
              audible ? "" : "  SILENT (not checked for stuck silence)");
       check("play dc", rig.take.Dc(back(0.5), now()) <= 0.02f, "dc %.4f (rms %.4f)", rig.take.Dc(back(0.5), now()), level);
 
+      // With nothing wired into its picture input it plays its built-in terrain.
+      if (cand.name == "Wave Terrain")
+         check("plays unwired", audible, "rms %.4f (step %.4f)", level, steady);
+
       // A switch is clean when it steps no further than the signal itself does.
       const auto stepLimit = [&](float other) { return 2.5f * std::max(steady, other) + 0.02f; };
       // Brain Source is fed by a wall-clock thread, which a render this fast leaves behind.
