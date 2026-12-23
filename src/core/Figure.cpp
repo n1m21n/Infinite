@@ -723,7 +723,7 @@ namespace
             for (int i = 0; i < kAround; i++)
             {
                const unsigned int p = base + j * kAround + i, q = base + j * kAround + (i + 1) % kAround;
-               for (const unsigned int k : { p, q, p + kAround, q, q + kAround, p + kAround })
+               for (const unsigned int k : { p, p + kAround, q, q, p + kAround, q + kAround })
                   tri.push_back(k);
             }
       }
