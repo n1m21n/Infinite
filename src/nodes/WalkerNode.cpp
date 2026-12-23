@@ -140,7 +140,7 @@ namespace
 }
 
 static_assert(Walker::SOL == 0 && Walker::TA == 1 && Walker::GAS == 2 && Walker::VAS == 3 && Walker::HAM == 4 && Walker::GLU == 5 && Walker::HFL == 6 &&
-              Walker::HAB == 7 && Walker::HAD == 8 && Walker::RF == 9 && Walker::BFSH == 10 && Walker::kMuscles3 == Figure::kBiceps, "Figure.cpp names the same muscles in the same order");
+              Walker::HAB == 7 && Walker::HAD == 8 && Walker::RF == 9 && Walker::BFSH == 10 && (int)Walker::kMuscles3 == (int)Figure::kBiceps, "Figure.cpp names the same muscles in the same order");
 
 const std::vector<std::string>& WalkerNode::BodyNames()
 {

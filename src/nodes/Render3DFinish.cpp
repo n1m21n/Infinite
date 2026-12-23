@@ -16,7 +16,10 @@
 
 #include "gl3.h"
 #include <algorithm>
+#include <chrono>
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
 
 namespace
 {
@@ -140,6 +143,10 @@ void Render3DNode::RunFinish()
        !GLUtil::EnsureFbo(mFinish, w, h, floatOutput ? GL_RGBA16F : GL_RGBA8, "Render3D_Finish"))
       return;
 
+   static const bool prof = std::getenv("INFINITE_ENGINE_PROF") != nullptr;
+   if (prof)
+      glFinish();
+   const auto began = std::chrono::steady_clock::now();
    const GLboolean wasDepth = glIsEnabled(GL_DEPTH_TEST), wasCull = glIsEnabled(GL_CULL_FACE);
    glDisable(GL_DEPTH_TEST);
    glDisable(GL_CULL_FACE);
@@ -197,6 +204,12 @@ void Render3DNode::RunFinish()
    glActiveTexture(GL_TEXTURE0);
    if (wasDepth) glEnable(GL_DEPTH_TEST);
    if (wasCull) glEnable(GL_CULL_FACE);
+   if (prof)
+   {
+      glFinish();
+      std::fprintf(stderr, "ENGINE_PROF finish %dx%d ms=%.2f\n", w, h,
+                   std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - began).count());
+   }
    mFinished = true;
    mFinishedWith = with;
    mFinishedOf = mRevision = NextTextureRevision();   // a still scene with new grain is a new picture downstream
