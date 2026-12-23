@@ -804,6 +804,7 @@ int RunHeadlessPack(const Headless::Job& job)
    std::filesystem::create_directories(AppPaths::FsPath(folder), ec);
    if (std::filesystem::equivalent(from, to, ec))
       return say("E_USAGE", "the folder is the one the patch is already in: pack into another");
+   const Patch::Data asWritten = data;
    MediaCollect::ResolveRelative(data, from.parent_path().u8string());
    const std::vector<MediaCollect::Item> items = MediaCollect::Plan(data, MediaCollect::MediaDirFor(job.patch));
    std::string files;
@@ -820,8 +821,32 @@ int RunHeadlessPack(const Headless::Job& job)
    int copied = 0;
    if (!MediaCollect::CopyAll(items, folder, copied, err))
       return say("E_RENDER", "could not copy " + err);
-   if (!Patch::Write(to.u8string(), data, err))
-      return say("E_RENDER", err);
+   // The patch's own text with only the file names changed: names, menu words and comments stay as they were typed.
+   std::vector<std::string> lines;
+   {
+      std::ifstream in(from, std::ios::binary);
+      for (std::string line; std::getline(in, line);)
+         lines.push_back(line);
+   }
+   for (size_t n = 0; n < data.nodes.size(); n++)
+      for (size_t p = 0; p < data.nodes[n].params.size(); p++)
+      {
+         const auto& now = data.nodes[n].params[p];
+         if (now.second == asWritten.nodes[n].params[p].second)
+            continue;
+         const int at = p < data.nodes[n].paramLines.size() ? data.nodes[n].paramLines[p] - 1 : -1;
+         if (at < 0 || at >= (int)lines.size())
+            return say("E_LOAD", "cannot find where the patch names " + asWritten.nodes[n].params[p].second);
+         lines[(size_t)at] = "  " + now.first + " " + now.second;
+      }
+   {
+      std::ofstream out(to, std::ios::binary | std::ios::trunc);
+      for (const std::string& line : lines)
+         out << line << "\n";
+      out.close();
+      if (!out)
+         return say("E_RENDER", "could not write " + to.u8string());
+   }
    // What a folder cannot carry: the other machine needs these installed.
    std::set<std::string> needs;
    for (const Patch::NodeRecord& n : data.nodes)
@@ -1481,7 +1506,6 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
          for (const auto& pr : sPr)
             if (gHeadlessDrawn.count(pr.second))
                drawn.push_back(pr);
-         sPrJoin.SkipFinished();
          sPrJoin.Begin(drawn);
          sPrBegun = true;
       }
