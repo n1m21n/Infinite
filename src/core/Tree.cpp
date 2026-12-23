@@ -459,29 +459,55 @@ namespace
       return count;
    }
 
-   // Every `keep`-th leaf, larger so that the leaves together cover as much as
-   // before, and as one fold instead of four.
+   // Keeps every `keep`-th leaf, scaled to preserve the exact summed area of the
+   // `keep` leaves it replaces, with their average shade and a normal blended
+   // toward their mean normal so far crowns match the originals without blotches.
    void Thin(const Mesh& from, bool needles, size_t keep, Mesh& m)
    {
       const size_t per = needles ? 3 : 6, n = from.vertices.size() / per;
-      for (size_t i = keep / 2; i < n; i += keep)
+      auto triArea = [](V3 a, V3 b, V3 c) {
+         const V3 cr = Cross(b - a, c - a);
+         return 0.5f * std::sqrt(Dot(cr, cr));
+      };
+      // Blend harder toward the cluster mean normal at coarser far levels.
+      const float normBlend = std::clamp(0.30f + 0.15f * std::log2((float)std::max<size_t>(keep, 1)), 0.0f, 0.80f);
+      for (size_t base = 0; base < n; base += keep)
       {
+         const size_t end = std::min(base + keep, n);
+         const size_t i = std::min(base + keep / 2, end - 1);
+         float shadeSum = 0.0f, areaSum = 0.0f;
+         V3 nSum = {};
+         for (size_t g = base; g < end; g++)
+         {
+            const Vertex* gv = &from.vertices[g * per];
+            auto gat = [&](size_t k) { return V3{ gv[k].px, gv[k].py, gv[k].pz }; };
+            shadeSum += from.vertexColor[g * per * 3];
+            nSum = nSum + Unit({ gv[0].nx, gv[0].ny, gv[0].nz });
+            if (needles)
+               areaSum += triArea(gat(0), gat(1), gat(2));
+            else
+            {
+               const V3 p0 = gat(0);
+               areaSum += triArea(p0, gat(2), gat(1)) + triArea(p0, gat(3), gat(2)) + triArea(p0, gat(4), gat(3)) + triArea(p0, gat(5), gat(4));
+            }
+         }
+         const float groupCount = (float)(end - base);
+         const float shade = shadeSum / groupCount;
          const Vertex* v = &from.vertices[i * per];
-         const float shade = from.vertexColor[i * per * 3];
          auto at = [&](size_t k) { return V3{ v[k].px, v[k].py, v[k].pz }; };
          V3 c[4] = { at(0), at(1), at(2), {} };
-         float grow = std::sqrt((float)keep);
          if (!needles)
-         {
-            // The fold through the two widest points covers less than the whole outline.
             c[1] = (at(1) + at(2)) * 0.5f, c[2] = at(3), c[3] = (at(4) + at(5)) * 0.5f;
-            grow *= kFoldGrow;
-         }
          const int corners = needles ? 3 : 4;
+         const float keptArea = needles ? triArea(c[0], c[1], c[2]) : (triArea(c[0], c[2], c[1]) + triArea(c[0], c[3], c[2]));
+         const float grow = keptArea > 1e-9f ? std::clamp(std::sqrt(areaSum / keptArea), 1.0f, std::sqrt((float)keep) * kFoldGrow * 1.15f)
+                                             : std::sqrt((float)keep) * (needles ? 1.0f : kFoldGrow);
          V3 mid = {};
          for (int k = 0; k < corners; k++)
             mid = mid + c[k] * (1.0f / corners);
-         const V3 up = Unit({ v[0].nx, v[0].ny, v[0].nz });
+         const V3 leafN = Unit({ v[0].nx, v[0].ny, v[0].nz });
+         const V3 avgN = Unit(nSum);
+         const V3 up = Unit(leafN * (1.0f - normBlend) + avgN * normBlend);
          const float us[4] = { 0.5f, 0.0f, needles ? 1.0f : 0.5f, 1.0f }, vs[4] = { 0.0f, 0.5f, 1.0f, 0.5f };
          const unsigned int first = (unsigned int)m.vertices.size();
          for (int k = 0; k < corners; k++)

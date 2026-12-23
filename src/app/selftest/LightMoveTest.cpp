@@ -140,6 +140,8 @@ bool RunLightMoveTest(const char* folder)
       { "wall_moves", 30, [](float t) { Moment m; m.wall = t; return m; } },
       { "ball_rolls", 45, [](float t) { Moment m; m.ball = t; return m; } },
       { "camera_turns", 45, [](float t) { Moment m; m.turn = t; return m; } },
+      { "fog_lamp_off", 1, [](float t) { Moment m; m.door = 1.0f; m.lampA = t > 0.0f ? 0.0f : 1.0f; return m; } },
+      { "fog_door_open", 15, [](float t) { Moment m; m.lampA = 0.0f; m.door = t; return m; } },
    };
 
    unsigned int scratch = 0;
@@ -194,6 +196,11 @@ bool RunLightMoveTest(const char* folder)
          q.ambientColor[0] = q.ambientColor[1] = q.ambientColor[2] = 0.0f;
          q.rig = &rig;
          q.liveEngine = true; q.liveEngineFeatures = 7;
+         const bool fogCase = std::string(c.name).rfind("fog_", 0) == 0;
+         q.fogDensity = fogCase ? 0.12f : 0.0f;
+         q.fogColor[0] = 0.9f; q.fogColor[1] = 0.9f; q.fogColor[2] = 0.95f;
+         q.fogAnisotropy = 0.4f;
+         q.fogMin[0] = -2.2f; q.fogMax[0] = 5.2f; q.fogMin[1] = -0.2f; q.fogMax[1] = 2.8f; q.fogMin[2] = -2.2f; q.fogMax[2] = 2.2f;
          q.lightFollows = follow;
       };
       double ms = 0.0;

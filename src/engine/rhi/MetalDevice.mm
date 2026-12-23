@@ -811,7 +811,7 @@ float fogDepth(float3 lo, float3 hi, float fall, float sig, float3 o, float3 d, 
    for (int k = 0; k < 16; k++) acc += fogShape(lo, hi, fall, o + d * (s.x + (float(k) + 0.5) * st));
    return sig * acc * st;
 }
-struct VisU { float4x4 invVP; float4 info; float4 fog; float4 fogC; float4 fogLo; float4 fogHi; }; // info: full width, height; fog as PtU's
+struct VisU { float4x4 invVP; float4 info; float4 fog; float4 fogC; float4 fogLo; float4 fogHi; float4x4 prevVP; float4 fogHist; }; // info: full width, height; fog as PtU's; fogHist: valid, blend, camMoved, _
 struct VisOut { float4 v [[color(0)]]; float2 d [[color(1)]]; float4 fg [[color(2)]]; float4 fe [[color(3)]]; }; // fg: fog in-scatter (rgb) and transmittance (a) along the view; fe: the fog's light on the surface (mean radiance over its hemisphere)
 float3 visWp(constant VisU& u, depth2d<float> dt, int2 px)
 {
@@ -923,7 +923,8 @@ float3 fogInScatter(constant VisU& u, constant FrameU& f, constant RTArgs& rtArg
    return In * (sig * st) + Ia;
 }
 fragment VisOut vis_fs(SkyOut in [[stage_in]], constant VisU& u [[buffer(0)]], constant FrameU& f [[buffer(1)]],
-                       constant RTArgs& rtArgs [[buffer(3)]], constant RInst* instInfo [[buffer(4)]], depth2d<float> dt [[texture(0)]])
+                       constant RTArgs& rtArgs [[buffer(3)]], constant RInst* instInfo [[buffer(4)]], depth2d<float> dt [[texture(0)]],
+                       texture2d<float> prevFg [[texture(1)]], texture2d<float> prevFe [[texture(2)]], texture2d<float> prevVd [[texture(3)]])
 {
    VisOut o; o.v = float4(1.0); o.d = float2(-1.0, 0.0); o.fg = float4(0.0, 0.0, 0.0, 1.0); o.fe = float4(0.0);
    const int W = int(u.info.x), H = int(u.info.y);
@@ -947,7 +948,16 @@ fragment VisOut vis_fs(SkyOut in [[stage_in]], constant VisU& u [[buffer(0)]], c
          o.fg = float4(In * u.fogC.xyz, exp(-(u.fog.z > 0.0 ? od : u.fog.x * (sp.y - sp.x))));
       }
    }
-   if (dt.read(uint2(px)) >= 1.0) return o;
+   if (dt.read(uint2(px)) >= 1.0)
+   {
+      if (u.fog.x > 0.0 && u.fogHist.x > 0.5 && u.fogHist.z < 0.5 && prevFg.get_width() > 1)
+      {
+         const uint2 hq = uint2(in.pos.xy);
+         if (prevVd.read(hq).x < 0.0)
+            o.fg = mix(prevFg.read(hq), o.fg, clamp(u.fogHist.y, 0.05, 1.0));
+      }
+      return o;
+   }
    const float3 p = visWp(u, dt, px);
    const int2 ax = int2(min(px.x + 1, W - 1), px.y), bx = int2(max(px.x - 1, 0), px.y);
    const int2 ay = int2(px.x, min(px.y + 1, H - 1)), by = int2(px.x, max(px.y - 1, 0));
@@ -984,6 +994,27 @@ fragment VisOut vis_fs(SkyOut in [[stage_in]], constant VisU& u [[buffer(0)]], c
          Lf += fogInScatter(u, f, rtArgs, instInfo, ro, rd, sp, 4, fract(jit + 0.5 * float(r)), true, od) * u.fogC.xyz;
       }
       o.fe = float4(Lf * 0.25, Ts * 0.25); // a: how much of the sky's and the bounce's light reaches the surface; d.y: the share of rays that met geometry
+   }
+   if (u.fog.x > 0.0 && u.fogHist.x > 0.5 && prevFg.get_width() > 1)
+   {
+      const int2 hsz = int2(prevFg.get_width(), prevFg.get_height());
+      const float curD = o.d.x;
+      const float4 prevC = u.prevVP * float4(p, 1.0);
+      if (prevC.w > 1e-4)
+      {
+         const float2 puv = (prevC.xy / prevC.w) * 0.5 + 0.5;
+         if (puv.x >= 0.0 && puv.x < 1.0 && puv.y >= 0.0 && puv.y < 1.0)
+         {
+            const uint2 pq = uint2(clamp(int2(puv * float2(hsz)), int2(0), hsz - 1));
+            const float prevD = prevVd.read(pq).x;
+            if (prevD >= 0.0 && abs(prevD - curD) <= 0.08 * max(curD, 0.2) + 0.05)
+            {
+               const float a = clamp(u.fogHist.y, 0.05, 1.0);
+               o.fg = mix(prevFg.read(pq), o.fg, a);
+               o.fe = mix(prevFe.read(pq), o.fe, a);
+            }
+         }
+      }
    }
    const int count = int(f.params.w);
    for (int i = 0; i < 8; i++)
@@ -2023,7 +2054,7 @@ bool lcRead(device atomic_uint* lc, float3 p, float3 n, float3 j, float cell, in
    const int s = lcFind(lc, p + (j - n * dot(j, n)) * cell, n, cell, lv, iid, false);
    if (s < 0) return false;
    const uint c = atomic_load_explicit(&lc[s + 1], memory_order_relaxed);
-   if (c < 4u || rnd(seed) < 0.0625) return false;
+   if (c < 4u || rnd(seed) < (c < 32u ? 0.0625 : 0.015625)) return false;
    v = float3(float(atomic_load_explicit(&lc[s + 2], memory_order_relaxed)), float(atomic_load_explicit(&lc[s + 3], memory_order_relaxed)),
               float(atomic_load_explicit(&lc[s + 4], memory_order_relaxed))) / (kLcScale * float(c));
    return true;
@@ -2603,7 +2634,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
       {
          lcCell = lcSize(p, f.eye.xyz, lcLv);
          float3 v;
-         if (h.distance < lcCell * 2.0) lcCell = 0.0; // a tight corner: its cell reaches round it
+         if (h.distance < lcCell * (b >= 2 ? 1.0 : 2.0)) lcCell = 0.0; // a tight corner: its cell reaches round it; deeper bounces in foliage reuse closer cells
          else if (lcAsk && !lcCut && lcRead(lc, p, lcN, float3(rnd(seed), rnd(seed), rnd(seed)) - 0.5, lcCell, lcLv, recOf(inst, h), seed, v)) { L += T * v; break; }
       }
       float3 emMap = float3(1.0); float shW = hairM ? 0.0 : I.mat.sheen, ccW = hairM ? 0.0 : I.mat.coat;
@@ -4518,10 +4549,33 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             }
             [ze endEncoding];
          }
+         const bool mrt = giOn || rtRefl;
+         const bool follow = mrt && fr.giFollow;
+         if (follow)
+         {
+            if (!mNzP) mNzP = SameAs(mNz);
+            if (!mNzP) return false;
+            std::swap(mNz, mNzP); // mNzP: the guide of the frame the history belongs to
+         }
+         FollowMotion(fr, follow);
+         const bool fogFollow = follow && mask && fr.fogDensity > 0.0f && mFollowed && mVisFogValid && mVisW == img.Width() && mVisH == img.Height();
+         if (fogFollow)
+         {
+            if (!mVisFP) mVisFP = SameAs(mVisF);
+            if (!mVisEP) mVisEP = SameAs(mVisE);
+            if (!mVisDP) mVisDP = SameAs(mVisD);
+            if (mVisFP && mVisEP && mVisDP)
+            {
+               std::swap(mVisF, mVisFP);
+               std::swap(mVisE, mVisEP);
+               std::swap(mVisD, mVisDP);
+            }
+         }
          // The same frame again (export warm-ups): the mask pass would trace the same rays to the same answer.
          const bool maskReuse = mask && fr.reuseShadowMask && mVisValid && mVisW == img.Width() && mVisH == img.Height();
          if (mask) f.shQ[2] += 4.0f;
          mVisValid = mask; mVisW = img.Width(); mVisH = img.Height();
+         mVisFogValid = follow && mask && fr.fogDensity > 0.0f;
          if (mask && !maskReuse)
          {
             if (!mArgEnc)
@@ -4547,10 +4601,16 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             vp.colorAttachments[3].loadAction = MTLLoadActionDontCare;
             vp.colorAttachments[3].storeAction = MTLStoreActionStore;
             id<MTLRenderCommandEncoder> ve = [cb renderCommandEncoderWithDescriptor:vp];
-            struct { float invVP[16]; float info[4]; float fog[4], fogC[4], fogLo[4], fogHi[4]; } vu = {};
+            struct { float invVP[16]; float info[4]; float fog[4], fogC[4], fogLo[4], fogHi[4]; float prevVP[16]; float fogHist[4]; } vu = {};
             std::memcpy(vu.invVP, invVP, 64);
+            std::memcpy(vu.prevVP, fogFollow ? mLastVP : fr.viewProj, 64);
             vu.info[0] = (float)img.Width(); vu.info[1] = (float)img.Height();
             vu.fog[0] = fr.fogDensity; vu.fog[1] = fr.fogAnisotropy; vu.fog[2] = fr.fogFalloff;
+            const bool fogCamMoved = std::memcmp(mLastVP, fr.viewProj, 64) != 0;
+            const float fogAlpha = mLightNews == kLightNews ? 0.85f : (mLightNews > 0 || mAnyMoved || fogCamMoved) ? 0.55f : 0.15f;
+            vu.fogHist[0] = (fogFollow && mVisFP && mVisEP && mVisDP) ? 1.0f : 0.0f;
+            vu.fogHist[1] = fogAlpha;
+            vu.fogHist[2] = fogCamMoved ? 1.0f : 0.0f;
             for (int k = 0; k < 3; k++) { vu.fogC[k] = fr.fogColor[k]; vu.fogLo[k] = fr.fogMin[k]; vu.fogHi[k] = fr.fogMax[k]; }
             [ve setRenderPipelineState:mVisPso];
             [ve setFragmentBytes:&vu length:sizeof(vu) atIndex:0];
@@ -4558,6 +4618,9 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             [ve setFragmentBuffer:mArgBuf offset:0 atIndex:3];
             [ve setFragmentBuffer:infoBuf offset:0 atIndex:4]; // row 4.2: shadow linking
             [ve setFragmentTexture:mDepth atIndex:0];
+            [ve setFragmentTexture:(fogFollow && mVisFP) ? mVisFP : FogNone() atIndex:1];
+            [ve setFragmentTexture:(fogFollow && mVisEP) ? mVisEP : FogNone() atIndex:2];
+            [ve setFragmentTexture:(fogFollow && mVisDP) ? mVisDP : mVisD atIndex:3];
             [ve useResource:mTlas usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
             for (id<MTLAccelerationStructure> b in mBlas) [ve useResource:b usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
             UseMerged(ve);
@@ -4565,15 +4628,6 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             [ve endEncoding];
          }
          MTLRenderPassDescriptor* pass = [MTLRenderPassDescriptor renderPassDescriptor];
-         const bool mrt = giOn || rtRefl;
-         const bool follow = mrt && fr.giFollow;
-         if (follow)
-         {
-            if (!mNzP) mNzP = SameAs(mNz);
-            if (!mNzP) return false;
-            std::swap(mNz, mNzP); // mNzP: the guide of the frame the history belongs to
-         }
-         FollowMotion(fr, follow);
          pass.colorAttachments[0].texture = mrt ? mHdr : img.Tex();
          pass.colorAttachments[0].loadAction = MTLLoadActionClear;
          pass.colorAttachments[0].storeAction = MTLStoreActionStore;
@@ -5169,8 +5223,8 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                const double ms = std::max(0.0, b.GPUEndTime - std::max(b.GPUStartTime, lastEnd)) * 1000.0;
                lastEnd = std::max(lastEnd, b.GPUEndTime);
                gpuSum += ms; longest = std::max(longest, ms); jobs++;
-               if (px > 0.0 && kJobMs > 0.0) // half the old guess, half what this job's own pace suggests
-                  mPtJobPx = std::clamp(0.5 * mPtJobPx + 0.5 * px * std::clamp(kJobMs / std::max(ms, 0.2), 0.4, 4.0), kJobMinPx, 1e9);
+               if (px > 0.0 && kJobMs > 0.0) // half the old guess, half what this job's own pace suggests, capped to avoid long single stalls
+                  mPtJobPx = std::clamp(0.5 * mPtJobPx + 0.5 * px * std::clamp(kJobMs / std::max(ms, 0.2), 0.5, 2.0), kJobMinPx, (double)img.Width() * 64.0);
             }
          };
          auto send = [&](id<MTLCommandBuffer> b, double px) { [b commit]; flight.push_back({ b, px }); finish(1); };
@@ -6007,9 +6061,10 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          if (!mPrePso || !mPsoRunInv || !mPsoRunDirInv) EngineFail(@"invariant pipelines", err);
          return mPrePso && mPsoRunInv && mPsoRunDirInv;
       }
-      bool mVisValid = false; int mVisW = 0, mVisH = 0; // mVis holds the last Render's mask at this size
+      bool mVisValid = false; bool mVisFogValid = false; int mVisW = 0, mVisH = 0; // mVis holds the last Render's mask at this size
       id<MTLTexture> mVis = nil, mVisD = nil; // half-res RT shadow mask (4 lights) and its distance guide
       id<MTLTexture> mVisF = nil, mVisE = nil, mFogNone = nil; // mVisE (row 5.6): the fog's fill on surfaces
+      id<MTLTexture> mVisFP = nil, mVisEP = nil, mVisDP = nil; // previous-frame fog history when lightFollows is on
       // row 5.4: half-res fog (in-scatter, transmittance); 1x1 stand-in when off
       id<MTLTexture> FogNone()
       {
@@ -6188,7 +6243,8 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          d.pixelFormat = MTLPixelFormatRGBA8Unorm; mVis = [mDev newTextureWithDescriptor:d];
          d.pixelFormat = MTLPixelFormatRG32Float; mVisD = [mDev newTextureWithDescriptor:d];
          d.pixelFormat = MTLPixelFormatRGBA16Float; mVisF = [mDev newTextureWithDescriptor:d]; mVisE = [mDev newTextureWithDescriptor:d];
-         mHistValid = false; mRValid = false;
+         mHistValid = false; mRValid = false; mVisFogValid = false;
+         mVisFP = nil; mVisEP = nil; mVisDP = nil;
          return mHdr && mGiT && mHist[0] && mHist[1] && mRefl && mRHist[0] && mRHist[1] && mNz && mId && mAt[0] && mAt[1] && mTr[0] && mTr[1] && mVis && mVisD && mVisF && mVisE;
       }
       MTLPixelFormat mFmt = MTLPixelFormatInvalid;
