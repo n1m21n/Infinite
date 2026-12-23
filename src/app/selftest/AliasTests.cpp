@@ -558,6 +558,8 @@ bool RunAliasTest()
    {
       // FM only plays notes: one note, bent onto the FFT bin.
       FMNode fm;
+      for (auto& op : fm.ops)
+         op.sustain = 1.0f; // a still-decaying envelope would read as aliasing
       NoteEventQueue queue;
       fm.GetAudioNode()->SetNoteInbox(&queue, queue.RegisterConsumer());
       const double semis = 69.0 + 12.0 * std::log2(597 * kRate / (double)kN / 440.0);
@@ -569,7 +571,7 @@ bool RunAliasTest()
       queue.Push(on);
       const AliasMeasurement m = MeasureSource(fm, 597);
       printf("ALIASTEST %-36s alias<20k %7.1f dB  harmonics %7.1f dB  (re fundamental)  info\n",
-             "FM default 1.75 kHz", m.aliasDb, m.harmonicDb);
+             "FM default, held, 1.75 kHz", m.aliasDb, m.harmonicDb);
       fm.GetAudioNode()->SetNoteInbox(nullptr, -1);
    }
 
