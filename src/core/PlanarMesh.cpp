@@ -202,9 +202,15 @@ bool PlanarMesh::Constrain(int a, int b)
          return (mP[c].x - mP[a].x) * (mP[b].x - mP[a].x) + (mP[c].y - mP[a].y) * (mP[b].y - mP[a].y) > 0;
       };
       if (sp == 0 && ahead(p))
-         return Constrain(a, p) & Constrain(p, b);
+      {
+         const bool first = Constrain(a, p);   // the second part is wanted even when this one fails
+         return Constrain(p, b) && first;
+      }
       if (sq == 0 && ahead(q))
-         return Constrain(a, q) & Constrain(q, b);
+      {
+         const bool first = Constrain(a, q);   // the second part is wanted even when this one fails
+         return Constrain(q, b) && first;
+      }
       if (sp < 0 && sq > 0)
          break;
       t = mTris[t].n[(i + 1) % 3]; // across the edge q-a
@@ -231,7 +237,10 @@ bool PlanarMesh::Constrain(int a, int b)
          break;
       const long long s = Side(a, b, d);
       if (s == 0)
-         return Constrain(a, d) & Constrain(d, b);
+      {
+         const bool first = Constrain(a, d);   // the second part is wanted even when this one fails
+         return Constrain(d, b) && first;
+      }
       // Leave through the edge whose ends lie on both sides.
       from = o;
       for (int k = 0; k < 3; k++)

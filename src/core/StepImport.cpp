@@ -1322,7 +1322,7 @@ namespace
             {
                const double other = lo[(int)o] + (hi[(int)o] - lo[(int)o]) * k / 8;
                auto at = [&](double t) { return m == 0 ? s.At(t, other) : s.At(other, t); };
-               V3 p = at(lo[m]), dir;
+               V3 p = at(lo[m]);
                for (int i = 0; i < n; i++)
                {
                   const V3 q = at(lo[m] + w * (i + 1)), mid = at(lo[m] + w * (i + 0.5));
