@@ -4640,3 +4640,5 @@ Starting local model / reading prompt…	正在启动本地模型 / 读取提示
 Thinking…	思考中…
 Use Field Coder (Offline)	使用 Field Coder(离线)
 step	步
+Cannot connect: this would create a modulator loop	无法连接：这会形成调制器回路
+A cable that closed a loop was left out.	已略去一条形成回路的连线。

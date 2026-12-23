@@ -4646,3 +4646,5 @@ Starting local model / reading prompt…	Запуск локальной мод�
 Thinking…	Думаю…
 Use Field Coder (Offline)	Использовать Field Coder (офлайн)
 step	шаг
+Cannot connect: this would create a modulator loop	Подключение невозможно: образуется петля модуляторов
+A cable that closed a loop was left out.	Кабель, замыкавший петлю, пропущен.

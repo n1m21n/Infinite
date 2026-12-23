@@ -4639,3 +4639,5 @@ Starting local model / reading prompt…	Lokales Modell startet / Prompt wird ge
 Thinking…	Denkt nach…
 Use Field Coder (Offline)	Field Coder (offline) verwenden
 step	Schritt
+Cannot connect: this would create a modulator loop	Verbindung nicht möglich: Es entstünde eine Modulator-Schleife
+A cable that closed a loop was left out.	Ein Kabel, das eine Schleife schloss, wurde weggelassen.

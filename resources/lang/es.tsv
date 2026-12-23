@@ -4639,3 +4639,5 @@ Starting local model / reading prompt…	Iniciando el modelo local / leyendo la 
 Thinking…	Pensando…
 Use Field Coder (Offline)	Usar Field Coder (sin conexión)
 step	paso
+Cannot connect: this would create a modulator loop	No se puede conectar: esto crearía un bucle de moduladores
+A cable that closed a loop was left out.	Se omitió un cable que cerraba un bucle.

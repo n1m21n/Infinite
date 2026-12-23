@@ -2745,6 +2745,7 @@ bool WouldCreateAudioCycle(INode* src, INode* dst);
 bool WouldCreateNoteCycle(INode* src, INode* dst);
 
 bool WouldCreateGeometryCycle(INode* src, INode* dst, int dstSlot);
+bool WouldCreateModulatorCycle(INode* src, INode* dst);
 
 bool ConnectNodes(int srcIndex, int srcOutputIndex, int dstIndex, int dstSlot, std::string& outError);
 

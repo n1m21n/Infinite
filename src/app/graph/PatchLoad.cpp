@@ -177,8 +177,21 @@ namespace app
       {
          GraphNode* dst = resolve(c.dstIndex);
          GraphNode* src = resolve(c.srcIndex);
-         if (dst != nullptr && src != nullptr && IsValidOutputIndex(c.srcOutput))
-            ConnectGeometrySlot(*dst, c.dstSlot, *src, c.srcOutput);
+         if (dst == nullptr || src == nullptr || !IsValidOutputIndex(c.srcOutput))
+            continue;
+         // A hand-written or damaged file can name a loop the canvas refuses to draw. These two kinds of input are
+         // pulled by the node that reads them, so wiring the loop would recurse until the app crashed.
+         const bool loop =
+            (dst->node->ModulatorInputSlot(c.dstSlot) != nullptr && WouldCreateModulatorCycle(src->node.get(), dst->node.get())) ||
+            (dst->node->GeometryInputSlot(c.dstSlot) != nullptr && dynamic_cast<IGeometrySource*>(src->node.get()) != nullptr &&
+             WouldCreateGeometryCycle(src->node.get(), dst->node.get(), c.dstSlot));
+         if (loop)
+         {
+            Notices::Post(Notices::Level::Warning, "patch.cycle", T("Can't connect"),
+                          T("A cable that closed a loop was left out."));
+            continue;
+         }
+         ConnectGeometrySlot(*dst, c.dstSlot, *src, c.srcOutput);
       }
       for (const Patch::CableRecord& c : data.audio)
       {

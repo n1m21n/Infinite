@@ -743,6 +743,13 @@ namespace app
       if (!gPendingKeyed.active)
          return;
       PendingKeyed& pk = gPendingKeyed;
+      // The controls registered on the frame of the load are the previous patch's: a node with the same
+      // number there would take the binding and lose it. Let the new nodes draw once first.
+      if (pk.waited == 0)
+      {
+         pk.waited = 1;
+         return;
+      }
       auto drawn = [&](int savedIndex)
       {
          auto it = pk.remap.find(savedIndex);

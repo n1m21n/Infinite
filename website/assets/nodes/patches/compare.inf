@@ -22,6 +22,6 @@ node 5 Utility Output
   pos 1640 300
 end
 mod node constantA lfo0 0 0 1 0.5
-mod node constantA lfo1 0 0 1 0.5
+mod node constantB lfo1 0 0 1 0.5
 mod shape sizeX node 0 0 0.6 0.5
 cable out 0 shape

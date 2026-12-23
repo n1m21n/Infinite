@@ -1,0 +1,15 @@
+infinite-patch 1
+# A patch the app saved before rev 2 (flags lines, no rev): keys it does not have mean the old behaviour.
+# expect 1 i rateMode 0
+# expect 1 i maths 0
+# expect 2 i stepTiming 0
+# expect 1 f rateBeats 8
+node 1 Modulators LFO
+  pos 0 0
+  flags 0 0 0 0
+  f rateBeats 8
+end
+node 2 Notes Random Note Generator
+  pos 420 0
+  flags 0 0 0 0
+end

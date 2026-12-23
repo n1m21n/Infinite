@@ -525,6 +525,11 @@ int DrawTestsB(FrameCtx& fc)
       // cursor, animated widgets) regardless of whether the node graph is idle.
       FrameTest_CACHETEST(frameId, window);
       FrameTest_PERFBOUNDSTEST(frameId, window);
+      // Save/load, old-patch and edit/undo checks (FrameTestsPersist.cpp). Here, not in DrawFrameTestsA: they read
+      // the controls the node bodies registered this frame.
+      FrameTest_PERSISTTEST(frameId, window);
+      FrameTest_PATCHFILETEST(frameId, window);
+      FrameTest_EDITOPSTEST(frameId, window);
 
       if (getenv("INFINITE_TEXTFIT") != nullptr && frameId == 4 && !gNodes.empty())
       {

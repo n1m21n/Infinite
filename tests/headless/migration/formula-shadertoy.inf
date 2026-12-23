@@ -1,0 +1,8 @@
+infinite-patch 1
+# Shadertoy used to be mode 1 of Formula.
+# expect-type 1 Shadertoy
+node 1 Source Formula
+  pos 0 0
+  flags 0 0 0 0
+  i mode 1
+end

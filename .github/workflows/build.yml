@@ -820,6 +820,12 @@ jobs:
         run: |
           tools/linux/xvfb-harness.sh --group ui,3d,compositing
 
+      # Save, load, undo and redo: every node type, every graph edit and every patch in the repo.
+      - name: Persistence checks (Xvfb)
+        if: ${{ !cancelled() && matrix.compiler == 'clang' }}
+        timeout-minutes: 90
+        run: .github/scripts/persist-tests.sh build-linux/Infinite
+
       - name: Upload Linux test & visual artifacts
         uses: actions/upload-artifact@v4
         if: always()

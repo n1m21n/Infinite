@@ -900,6 +900,7 @@ void DrawKeyboard(FrameCtx& fc)
          {
             std::string type; std::string category; INode* src; ImVec2 pos;
             int origIndex; int origGroup;
+            bool params, miniViewport, advancedParams;
          };
          std::vector<PasteItem> items;
          for (size_t i = 0; i < clipboard.size(); i++)
@@ -911,7 +912,8 @@ void DrawKeyboard(FrameCtx& fc)
                   ImVec2 p = ed::GetNodePosition(gn.NodeId());
                   items.push_back({ clipboard[i], gn.category, gn.node.get(),
                                     ImVec2(p.x + off.x, p.y + off.y),
-                                    clipboardOrigIndex[i], clipboardOrigGroup[i] });
+                                    clipboardOrigIndex[i], clipboardOrigGroup[i],
+                                    gn.showParams, gn.showMiniViewport, gn.showAdvancedParams });
                   break;
                }
             }
@@ -941,6 +943,9 @@ void DrawKeyboard(FrameCtx& fc)
                   fgn->Ownership() = Field::GraphOwnershipMap();
                   fgn->ownershipText.clear();
                }
+               copy->showParams = item.params; // what Duplicate keeps too
+               copy->showMiniViewport = item.miniViewport;
+               copy->showAdvancedParams = item.advancedParams;
                newByOrig[item.origIndex] = copy;
             }
          }
