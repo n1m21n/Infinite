@@ -2850,7 +2850,7 @@ bool CurveEditorRun(uint64_t uid, const std::string& what, const nlohmann::json&
                   run.push_back({ std::clamp(q[0].get<float>(), 0.0f, 1.0f), std::clamp(q[1].get<float>(), 0.0f, 1.0f) });
          if (what == "draw")
             run = CurveEdit::Simplify(CurveEdit::CleanStroke(run), s.thinning);
-         if (run.size() < 2)
+         if (run.size() <= 1)
          {
             error = what == "draw" ? "draw wants stroke=[[x,y],...] going left to right" : "line wants from=[x,y] and to=[x,y]";
             return false;

@@ -103,7 +103,7 @@ namespace
       uint64_t lane = 0;         // the page on show
       std::string dropMessage;   // why the last dropped file did not land
       uint64_t viewedLane = 0;   // the page the view was last fitted to
-      float rollW = 600.0f;      // the roll's width as last drawn, for the zoom the API does
+      float rollW = 0.0f;        // the roll's width as last drawn, for the zoom the API does
       double pxPerTick = 0.06;
       double viewTick = 0.0;     // tick at the roll's left edge
       float keyH = tok::piano_roll_start_key_h;

@@ -246,7 +246,7 @@ namespace app::api
          gModMatrixOpen = true;
          gModMatrixHighlightNode = gn->index;
          gModMatrixHighlightParam = param;
-         gModMatrixHighlightUntil = ImGui::GetTime() + 4.0;
+         gModMatrixHighlightUntil = ImGui::GetTime() + tok::motion_s_highlight;
          gModMatrixScrollPending = true;
          out = { { "open", true }, { "node", gn->index }, { "param", param } };
          return true;
@@ -410,11 +410,11 @@ namespace app::api
             error = "the preview could not be drawn";
             return false;
          }
-         std::vector<unsigned char> px((size_t)w * h * 4);
+         std::vector<unsigned char> bytes(rgba.size());
          for (int y = 0; y < h; y++)   // GL keeps the bottom row first
             for (int x = 0; x < w * 4; x++)
-               px[(size_t)y * w * 4 + x] = (unsigned char)(std::clamp(rgba[(size_t)(h - 1 - y) * w * 4 + x], 0.0f, 1.0f) * 255.0f + 0.5f);
-         return PackPicture(std::move(px), w, h, p.value("size", 256), out, error);
+               bytes[(size_t)y * w * 4 + x] = (unsigned char)(std::clamp(rgba[(size_t)(h - 1 - y) * w * 4 + x], 0.0f, 1.0f) * 255.0f + 0.5f);
+         return PackPicture(std::move(bytes), w, h, p.value("size", 256), out, error);
       }
 
       bool FieldPages(const json& p, json& out, std::string& error)

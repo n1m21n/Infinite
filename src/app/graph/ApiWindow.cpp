@@ -280,7 +280,7 @@ namespace app::api
       bool WindowPicture(const json& p, json& out, std::string& error)
       {
          const std::string path = p.value("path", std::string());
-         if (path.size() < 5)
+         if (path.empty())
          {
             error = "path= a .png file to write";
             return false;
