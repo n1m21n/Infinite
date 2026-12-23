@@ -4640,3 +4640,5 @@ Starting local model / reading prompt…	ローカルモデルを起動中 / プ
 Thinking…	考え中…
 Use Field Coder (Offline)	Field Coder(オフライン)を使う
 step	ステップ
+Cannot connect: this would create a modulator loop	接続できません: モジュレーターがループします
+A cable that closed a loop was left out.	ループを閉じるケーブルは省かれました。

@@ -1,0 +1,10 @@
+# Losses INFINITE_PATCHFILETEST accepts. "<piece of the loss line>  # why"
+tests/headless/topology/g1_blend_slot2_bad.inf: image cables  # fixture: a cable into a slot that does not exist
+tests/headless/topology/g2_slot_taken.inf: image cables       # fixture: two cables into one slot
+tests/headless/topology/g8_geo_cycle.inf: geometry/modulator  # fixture: a loop, which the load leaves out
+tests/headless/strict/                                        # fixtures: misspelled keys on purpose
+tests/headless/keyed/misspelled.inf: modulation links         # fixture: misspelled key on purpose
+Mixer 'f gain1' changed: 14 -> 12                             # generated samples above the gain range; always clamped
+Chorder 'i mode' changed                                      # generated samples; the number had no meaning when saved
+Oscillator key 'f freq' is not read                           # hand-written templates; Oscillator never had a freq
+tests/headless/persist/mod_cycle.inf: geometry/modulator      # fixture: a modulator loop, which the load leaves out

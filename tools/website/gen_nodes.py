@@ -175,7 +175,8 @@ def build_patch(t, label):
         if k == "modulator":
             # a modulator feeding a modulator: drive the node's own first control
             sid = p.add(cat, typ, 0, y, "lfo%d" % len(srcs))
-            m = t["modulatable"][0]["key"] if t["modulatable"] else None
+            # one control each: two bindings on one control keep only the last
+            m = t["modulatable"][len(srcs)]["key"] if len(srcs) < len(t["modulatable"]) else None
             if m: p.wires.append("mod node %s lfo%d 0 0 1 0.5" % (m, len(srcs)))
         elif k == "palette":
             continue

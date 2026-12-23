@@ -1,0 +1,12 @@
+infinite-patch 1
+# Chorder had no progression mode once; a number left in "mode" then must still play the random walk.
+# expect 1 i mode 0
+# expect 2 i mode 1
+node 1 Notes Chorder
+  pos 0 0
+  i mode 13
+end
+node 2 Notes Chorder
+  pos 420 0
+  i mode 1
+end

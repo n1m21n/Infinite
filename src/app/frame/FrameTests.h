@@ -81,6 +81,9 @@ void FrameTest_TIMELINEEXPORTTEST(int frameId, GLFWwindow* window);
 
 void FrameTest_KEYEDSTARTEST(int frameId, GLFWwindow* window);
 void FrameTest_ROUNDTRIPTEST(int frameId, GLFWwindow* window);
+void FrameTest_PERSISTTEST(int frameId, GLFWwindow* window);
+void FrameTest_PATCHFILETEST(int frameId, GLFWwindow* window);
+void FrameTest_EDITOPSTEST(int frameId, GLFWwindow* window);
 void FrameTest_PHASEFTEST(int frameId, GLFWwindow* window);
 void FrameTest_PHASEETEST(int frameId, GLFWwindow* window);
 void FrameTest_GROUP3DTEST(int frameId, GLFWwindow* window);

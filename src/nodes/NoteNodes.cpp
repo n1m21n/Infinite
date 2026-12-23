@@ -4206,7 +4206,9 @@ void ChorderNode::VisitParams(ParamVisitor& v)
    }
    SanitizeLoadedKey(root, scale);
    chordSize = std::clamp(chordSize, 2, 6);
-   mode = std::clamp(mode, (int)kRandom, (int)kProgression);
+   // Not clamped: patches saved before progression mode can hold other numbers here, and they played the walk.
+   if (mode != kProgression)
+      mode = kRandom;
    progSteps = std::clamp(progSteps, 1, kProgCells);
    for (int c = 0; c < kProgCells; c++)
    {

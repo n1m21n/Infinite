@@ -1,0 +1,12 @@
+infinite-patch 1
+# No flags line: a hand-written patch, so missing keys keep today's defaults.
+# expect 1 i rateMode 1
+# expect 1 i maths 1
+# expect 2 i stepTiming 1
+node 1 Modulators LFO
+  pos 0 0
+  f rateBeats 8
+end
+node 2 Notes Random Note Generator
+  pos 420 0
+end

@@ -1,0 +1,8 @@
+infinite-patch 1
+# Two modulators feeding each other: the load leaves the closing cable out (it used to recurse until it crashed).
+node 1 Modulators Range to Range
+end
+node 2 Modulators Range to Range
+end
+geo 1 0 2
+geo 2 0 1

@@ -1080,6 +1080,39 @@ namespace app
    }
 
 
+   // Modulator inputs are pulled too (GetValue reads its inputs), so a loop of them recurses until the stack runs
+   // out.
+   bool WouldCreateModulatorCycle(INode* src, INode* dst)
+   {
+      if (src == dst)
+         return true;
+      std::vector<INode*> stack{ src };
+      std::set<INode*> visited;
+      while (!stack.empty())
+      {
+         INode* cur = stack.back();
+         stack.pop_back();
+         if (!visited.insert(cur).second)
+            continue;
+         for (int slot = 0; slot < cur->ModulatorInputCount(); slot++)
+         {
+            IModulator** field = cur->ModulatorInputSlot(slot);
+            if (field == nullptr || *field == nullptr)
+               continue;
+            for (GraphNode& gn : gNodes)
+               for (int o = 0; o < std::max(1, gn.node->OutputCount()); o++)
+                  if (ModulatorForOutput(gn.node.get(), o) == *field)
+                  {
+                     if (gn.node.get() == dst)
+                        return true;
+                     stack.push_back(gn.node.get());
+                  }
+         }
+      }
+      return false;
+   }
+
+
    // What a source node's output can be plugged into - the flags
    // IsInputSlotCompatible wants, gathered once so ConnectNodes and the patch
    // validator ask the same rule the same way.
@@ -1248,6 +1281,12 @@ namespace app
           WouldCreateGeometryCycle(srcNode->node.get(), dstNode->node.get(), dstSlot))
       {
          outError = "would create a geometry loop - close it through a Feedback 3D's loop pin";
+         return false;
+      }
+      if (dstNode->node->ModulatorInputSlot(dstSlot) != nullptr &&
+          WouldCreateModulatorCycle(srcNode->node.get(), dstNode->node.get()))
+      {
+         outError = "would create a modulator loop";
          return false;
       }
       if (WouldCreateScene2DCycle(srcNode->node.get(), dstNode->node.get()))

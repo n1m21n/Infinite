@@ -44,6 +44,7 @@ namespace app
       Patch::SaveParams(srcNode, params);
       Patch::LoadParams(dstNode, params);
       ReloadDerivedState(dstNode);
+      dstNode->bypassed = srcNode->bypassed; // not a VisitParams key: the patch file keeps it on the node's flags line
 
       // A copy/duplicate/paste of a Predictive node must not inherit the source's exact learned
       // model verbatim - VisitParams round-trips the learned blob (profile/model/fitData) like
