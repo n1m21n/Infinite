@@ -1349,6 +1349,16 @@ namespace params
       constexpr float height_lo = 64.0f;
       constexpr float height_hi = 8192.0f;
       constexpr float exposure_lo = 0.1f;
+      constexpr float box_azimuth_lo = -180.0f;
+      constexpr float box_azimuth_hi = 180.0f;
+      constexpr float box_elevation_lo = -90.0f;
+      constexpr float box_elevation_hi = 90.0f;
+      constexpr float box_size_lo = 0.5f;
+      constexpr float box_size_hi = 170.0f;
+      constexpr float box_power_lo = 0.0f;
+      constexpr float box_power_hi = 50.0f;
+      constexpr float box_roll_lo = -180.0f;
+      constexpr float box_roll_hi = 180.0f;
       constexpr float exposure_hi = 4.0f;
       constexpr float ortho_height_lo = 0.2f;
       constexpr float ortho_height_hi = 8.0f;

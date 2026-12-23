@@ -908,6 +908,7 @@ set(COMMON_SOURCES
     src/nodes/ModelSourceNode.cpp
     src/nodes/Text3DNode.cpp
     src/nodes/UtilityNodes.cpp
+    src/nodes/EnvironmentBoxes.cpp
     src/nodes/PathNode.cpp
     src/nodes/GeometryTableNode.cpp
     src/nodes/OceanNode.cpp
