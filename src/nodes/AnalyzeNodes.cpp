@@ -982,6 +982,9 @@ public:
       {
          mClipActive = false;
          const bool loop = mLoop.load(std::memory_order_relaxed);
+         // Pause and resume ramp over 5 ms: cutting a waveform mid-cycle clicks.
+         const float playStep = (float)(1.0 / (0.005 * (mSampleRate > 0.0 ? mSampleRate : 48000.0)));
+         double fadePos = mPos; // the fade out reads on from here, without moving the playhead
          for (int i = 0; i < buffer.numFrames; i++)
          {
             const float volume = mMailbox.SmoothedValue(kFileVolumeParam);
@@ -994,9 +997,12 @@ public:
             float left = 0.0f, right = 0.0f;
             if (hasBuffer && mPlaying.load(std::memory_order_relaxed))
             {
-               left = ReadBufferInterp(*mActiveBuffer, 0, mPos);
-               right = ReadBufferInterp(*mActiveBuffer, 1, mPos);
+               // From the top, keep the attack; from mid-file, ramp in.
+               mPlayGain = mPos <= 0.0 ? 1.0f : std::min(1.0f, mPlayGain + playStep);
+               left = ReadBufferInterp(*mActiveBuffer, 0, mPos) * mPlayGain;
+               right = ReadBufferInterp(*mActiveBuffer, 1, mPos) * mPlayGain;
                mPos += mPlaybackRate * pitchRatio;
+               fadePos = mPos;
                if (mPos >= (double)mActiveBuffer->numFrames)
                {
                   if (loop)
@@ -1005,8 +1011,16 @@ public:
                   {
                      mPos = (double)mActiveBuffer->numFrames;
                      mPlaying.store(false, std::memory_order_relaxed);
+                     mPlayGain = 0.0f; // the file ran out: nothing left to fade
                   }
                }
+            }
+            else if (hasBuffer && mPlayGain > 0.0f && fadePos < (double)mActiveBuffer->numFrames)
+            {
+               mPlayGain = std::max(0.0f, mPlayGain - playStep);
+               left = ReadBufferInterp(*mActiveBuffer, 0, fadePos) * mPlayGain;
+               right = ReadBufferInterp(*mActiveBuffer, 1, fadePos) * mPlayGain;
+               fadePos += mPlaybackRate * pitchRatio;
             }
             WriteFrame(buffer, i, left * volume, right * volume, gain, monitor);
          }
@@ -1131,6 +1145,7 @@ private:
    std::atomic<bool> mMonitor { true };
 
    std::atomic<bool> mPlaying { false };
+   float mPlayGain = 0.0f; // audio thread only: the pause/resume ramp
    std::atomic<bool> mRestartRequested { false };
    std::atomic<int64_t> mFramePos { 0 };
    double mPos = 0.0; // audio-thread-only canvas playback cursor, source frames

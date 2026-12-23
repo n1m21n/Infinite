@@ -58,6 +58,7 @@ public:
       // (the closed-hat-stops-the-open-hat case) without the sample
       // discontinuity a hard active=false would leave.
       mChokeCoeff = expf((float)(-1.0 / (0.00015 * sampleRate)));
+      mStealCoeff = expf((float)(-1.0 / (0.001 * sampleRate)));
       mMailbox.PrepareToPlay(sampleRate);
       for (int lane = 0; lane < kNumLanes; lane++)
       {
@@ -82,6 +83,8 @@ public:
    {
       for (auto& v : mVoices)
          v = Voice();
+      for (int lane = 0; lane < kNumLanes; lane++)
+         mStealL[lane] = mStealR[lane] = 0.0f;
       PublishCursors();
       const int rateDiv = mRate.load(std::memory_order_relaxed);
       const double beatsPerStep = std::max(1e-6, MusicTime::BeatsFor((MusicTime::RateDivision)rateDiv));
@@ -436,11 +439,23 @@ public:
             sampleR += vR;
             laneL[lane] += vL;
             laneR[lane] += vR;
+            voice.lastL = vL;
+            voice.lastR = vR;
 
             voice.readPos += voice.rate;
             const bool ended = voice.rate >= 0.0f ? voice.readPos >= voice.endFrame - 1 : voice.readPos <= voice.startFrame;
             if (ended || (voice.decayCoeff < 1.0f && totalAmp < 1e-4f))
                voice.active = false;
+         }
+
+         for (int lane = 0; lane < kNumLanes; lane++)
+         {
+            sampleL += mStealL[lane];
+            sampleR += mStealR[lane];
+            laneL[lane] += mStealL[lane];
+            laneR[lane] += mStealR[lane];
+            mStealL[lane] = std::fabs(mStealL[lane]) > 1.0e-6f ? mStealL[lane] * mStealCoeff : 0.0f;
+            mStealR[lane] = std::fabs(mStealR[lane]) > 1.0e-6f ? mStealR[lane] * mStealCoeff : 0.0f;
          }
 
          // Per-lane filter on the lane's own bus (TR-8S style instrument FX), then back into the mix.
@@ -520,6 +535,7 @@ private:
       float boostEnv = 1.0f;
       float boostDecayCoeff = 0.0f;
       float decayAmp = 1.0f;
+      float lastL = 0.0f, lastR = 0.0f; // last sample out, for a steal
       float decayCoeff = 1.0f;
       bool active = false;
    };
@@ -566,6 +582,13 @@ private:
       const int slot = mLaneVoiceCursor[lane];
       mLaneVoiceCursor[lane] = (slot + 1) % kVoicesPerLane;
       Voice& voice = mVoices[lane * kVoicesPerLane + slot];
+      if (voice.active)
+      {
+         // Stolen while still sounding: let its last value die away instead of stepping to zero.
+         mStealL[lane] += voice.lastL;
+         mStealR[lane] += voice.lastR;
+      }
+      voice.lastL = voice.lastR = 0.0f;
 
       // start/end are already clamped `end > start` by at least one frame at
       // the push site (DrumSequencerNode::PushDirtyParams), not here.
@@ -647,12 +670,15 @@ private:
 
    double mSampleRate = 44100.0;
    float mChokeCoeff = 0.99f;
+   float mStealCoeff = 0.98f;
    ParamMailbox mMailbox;
 
    Voice mVoices[kNumVoices];
    std::atomic<float> mCursorPos[kNumVoices] = {};
    std::atomic<float> mCursorAmp[kNumVoices] = {};
    int mLaneVoiceCursor[kNumLanes] = {};
+   float mStealL[kNumLanes] = {}; // decaying tail of a stolen voice's last value
+   float mStealR[kNumLanes] = {};
    double mPrevRawPos = 0.0;
 
    SampleSlot mSampleSlots[kNumLanes];
