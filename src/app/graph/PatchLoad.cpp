@@ -554,7 +554,8 @@ namespace app
             if (n.typeName != "Render 3D" && n.typeName != "3D View")
                continue;
             const bool view = n.typeName == "3D View";
-            double w = view ? 1920.0 : 1024.0, h = view ? 1080.0 : 1024.0; // a node's own size when the file does not say
+            static constexpr double kOwnSize[2][2] = { { 1024.0, 1024.0 }, { 1920.0, 1080.0 } }; // when the file does not say
+            double w = kOwnSize[view][0], h = kOwnSize[view][1];
             std::string *ws = nullptr, *hs = nullptr;
             for (auto& pr : n.params)
                if (pr.first == "f width") { w = std::strtod(pr.second.c_str(), nullptr); ws = &pr.second; }
