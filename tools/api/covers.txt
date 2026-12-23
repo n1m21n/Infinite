@@ -252,6 +252,8 @@ tool\.FreeMode\.k\w+$ => view2d.tool
 # --- window, files, live (checked live on Linux) ---
 key\.ZoomIn$ => studio:zoom
 key\.ZoomOut$ => studio:zoom
+# Patch canvas zoom and the keyboard way to open a context menu: view and window details.
+key\.(ZoomInPlus|ZoomInPad|ZoomOutPad|ContextMenu|ContextMenuF10)$ => -
 key\.CopyText$ => clipboard
 menu\.StageMenuBar\.Template library\.\.\.$ => template
 menu\.StageMenuBar\.Save with media\.\.\.$ => patch.media
