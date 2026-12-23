@@ -214,6 +214,7 @@ namespace app::api
          DeclareScript();
          DeclareNodes();
          DeclareArrange();
+         DeclareWindow();
          DeclareLearn();
          return true;
       }();

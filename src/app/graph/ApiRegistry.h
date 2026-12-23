@@ -117,4 +117,5 @@ namespace app::api
    void DeclareScript();
    void DeclareNodes();
    void DeclareArrange();
+   void DeclareWindow();
 }

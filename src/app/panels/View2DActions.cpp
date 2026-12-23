@@ -547,6 +547,26 @@ bool View2DTool(const json& p, json& r, std::string& error)
       PushUndoCheckpoint("Paste style");
       return step("Paste style", doc->CopyLayerStyle(from, to, sStyleParts), "that layer has no style to copy");
    }
+   if ((tool == kBrush || tool == kEraser) && a != nullptr && a->kind == Kind::Node && doc->CanSurfacePaint(a->id))
+   {
+      // A 3D object under the brush takes the paint on its surface, as on the canvas.
+      BrushEngine::Brush b = ToolBrush();
+      b.size = p.value("size", b.size);
+      std::copy(sFg, sFg + 3, b.color);
+      if (points.size() < 2 || points.size() % 2 != 0)
+      {
+         error = "points=[x0,y0,x1,y1,...] is the stroke";
+         return false;
+      }
+      PushUndoCheckpoint(tool == kEraser ? "Erase surface" : "Paint surface");
+      if (!doc->BeginSurfacePaint(a->id, b, points[0], points[1], 1.0f, 1024))
+         return step("Paint surface", false, "the stroke has to start on the object");
+      for (size_t i = 2; i + 1 < points.size(); i += 2)
+         doc->SurfacePaintTo(points[i], points[i + 1], 1.0f);
+      doc->EndPaint();
+      r["surface"] = true;
+      return step("Paint surface", true, "");
+   }
    if (!needPixels())
       return false;
    const int id = a->id;

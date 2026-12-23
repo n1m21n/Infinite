@@ -11,6 +11,8 @@
 
 namespace app
 {
+   GLFWwindow* gMainWindow = nullptr;   // for commands that open a window (ApiWindow.cpp)
+
 void DrawFramePump(FrameCtx& fc)
 {
    auto& window = fc.window;
@@ -373,6 +375,7 @@ void DrawFramePump(FrameCtx& fc)
 
       // Apply any RemoteControl RPC requests queued by the network thread
       // since last frame, before any ed:: drawing reads the graph this frame.
+      gMainWindow = window;
       RemoteControl::DrainPending(HandleRpcCommand);
       OscControl::DrainPending(HandleOscRequest);
       PollOscListeners();

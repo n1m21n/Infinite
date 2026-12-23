@@ -39,7 +39,7 @@ def score():
     def put(dept, action, label, command):
         if command == "-":
             return
-        if command and re.split(r"[:.]", command)[0] not in commands and command not in commands:
+        if command and not {re.split(r"[:.]", command)[0], command.split(":")[0]} & commands:
             unknown.add(command)
         table[dept]["done" if command else "missing"].append((action, label, command))
     for action, dept, _, label, _ in actions.every():

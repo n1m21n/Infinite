@@ -1939,7 +1939,17 @@ namespace app
       return false;
    }
 
-   int api::ResolveNode(const json& ref, std::string& error) { return agentargs::Resolve(ref, error); }
+   // The table's commands get a node that is there: a bare number is checked too, so none of them can be handed a gap.
+   int api::ResolveNode(const json& ref, std::string& error)
+   {
+      const int i = agentargs::Resolve(ref, error);
+      if (i >= 0 && FindNodeByIndex(i) == nullptr)
+      {
+         error = "no node " + std::to_string(i) + " (list_nodes names them)";
+         return -1;
+      }
+      return i;
+   }
 
    // The one door every agent call goes through (window RPC, headless --edit, batches, the Terminal). A handler that
    // reads a field with the wrong JSON type (value<int>() on a string, params that is an array, a calls entry that is

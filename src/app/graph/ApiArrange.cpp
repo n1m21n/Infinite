@@ -157,7 +157,7 @@ namespace app::api
       curve.area = "modulation";
       curve.about = "Edit an MSEG curve as the Curve Editor does: draw, line, erase, bend, stamp a ready shape, interpolation, handles, "
                     "reverse, invert, mirror, simplify, smooth, copy, paste, move points";
-      curve.args = "node:node! do:text value:text points:any stroke:list at:any from:any to:any segment:int amount:number dx:number dy:number "
+      curve.args = "node:node! do:tool|view|interp|handles|quantise|copy|paste|delete|draw|line|erase|bend|add|move|stamp|save|get|reverse|invert|mirror|simplify|humanize|fill|normalise|smooth! value:text points:any stroke:list at:any from:any to:any segment:int amount:number dx:number dy:number "
                    "sx:number sy:number on:bool seed:int pulses:int steps:int";
       curve.returns = "points: [x, y, interpolation]";
       curve.example = R"({"node":1,"do":"stamp","value":"Sine"})";

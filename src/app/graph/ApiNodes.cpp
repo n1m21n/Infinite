@@ -331,6 +331,24 @@ namespace app::api
       bool Favorite(const json& p, json& out, std::string& error)
       {
          const std::string type = p.value("type", std::string());
+         const std::string kind = p.value("kind", std::string("node"));
+         if (kind != "node")
+         {
+            // A sample or media file by path, a plugin by identifier, a Field preset by name.
+            BrowserFavorites& f = gBrowserFavorites;
+            const bool is = kind == "sample" ? f.IsFavoriteSample(type) : kind == "media" ? f.IsFavoriteMedia(type)
+                            : kind == "plugin" ? f.IsFavoritePlugin(type) : f.IsFavoriteFieldPreset(type);
+            const bool on = p.value("on", !is);
+            if (on != is)
+            {
+               if (kind == "sample") f.ToggleSample(type);
+               else if (kind == "media") f.ToggleMedia(type);
+               else if (kind == "plugin") f.TogglePlugin(type);
+               else f.ToggleFieldPreset(type);
+            }
+            out = { { "type", type }, { "kind", kind }, { "favorite", on } };
+            return true;
+         }
          json types;
          if (!Old("list_node_types", json::object(), types, error))
             return false;
@@ -497,8 +515,9 @@ namespace app::api
       c = {};
       c.name = "browser.favorite";
       c.area = "nodes";
-      c.about = "Star or unstar a node type in the browser (leave out on to flip it)";
-      c.args = "type:text! on:bool";
+      c.about = "Star or unstar something in the browser: a node type, or with kind= a sample or media path, plugin id or Field preset "
+                "(leave out on to flip it)";
+      c.args = "type:text! on:bool kind:node|sample|media|plugin|field=node";
       c.returns = "type, favorite";
       c.example = R"({"type":"LFO","on":true})";
       c.run = Favorite;

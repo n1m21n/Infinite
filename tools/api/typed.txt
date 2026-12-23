@@ -108,7 +108,7 @@ instruments | Load a plugin |
 instruments | Set a plugin's control |
 instruments | Play a note now | note.play
 analysis | Loudness and peaks of a sound | measure.audio
-analysis | Spectrum of a sound |
+analysis | Spectrum of a sound | picture.sound
 analysis | Find beats and tempo |
 analysis | Find the key and notes |
 analysis | Compare two sounds |

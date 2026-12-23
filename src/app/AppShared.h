@@ -1100,6 +1100,8 @@ struct HostParamBinding
 };
 extern std::vector<HostParamBinding> gHostParams;
 void DrawParamHostAutomationMenuItem(int nodeIndex, int paramIndex);
+// The same binding without the menu (host.automate).
+bool SetHostAutomation(int nodeIndex, int paramIndex, bool on, int& slot, std::string& error);
 
 
    struct PerfMidiRuntimeState
@@ -6435,6 +6437,12 @@ extern bool gShowSaveMediaModal;
 // Templates (TemplatesWindow.cpp): the window, the empty-canvas invitation, and the open-as-untitled-copy.
 void DrawTemplatesWindow(bool* open);
 bool OpenTemplate(const std::string& path);
+// The template library's cards: slug, group, title, blurb.
+struct TemplateInfo
+{
+   std::string slug, group, title, blurb;
+};
+std::vector<TemplateInfo> TemplateList();
 
 
 
