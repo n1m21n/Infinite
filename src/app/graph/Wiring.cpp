@@ -433,7 +433,7 @@ namespace app
       if (dynamic_cast<WindFieldNode*>(gn.node.get()) != nullptr)
          return 1; // another Wind Field
       if (dynamic_cast<WalkerNode*>(gn.node.get()) != nullptr)
-         return 1; // optional ground to walk on
+         return 2; // optional ground to walk on, optional wind field
       if (dynamic_cast<RigidBodyNode*>(gn.node.get()) != nullptr)
          return 2; // the pieces, optional walker that bumps into them
       if (dynamic_cast<JoinGeometryNode*>(gn.node.get()) != nullptr)
@@ -511,7 +511,7 @@ namespace app
       if (dynamic_cast<SmokeNode*>(gn.node.get()) != nullptr)
          return 4; // image behind, emitter, collider, wind
       if (dynamic_cast<SimBoxNode*>(gn.node.get()) != nullptr)
-         return 3; // source, collider, wind (Liquid, Sand)
+         return 4; // source, collider, wind, optional walker (Liquid, Sand)
       if (dynamic_cast<ReactionDiffusionNode*>(gn.node.get()) != nullptr)
          return 1;
       if (dynamic_cast<WaveTerrainNode*>(gn.node.get()) != nullptr)

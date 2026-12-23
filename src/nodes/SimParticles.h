@@ -2,6 +2,7 @@
 
 #include "nodes/SimCollide.h"
 #include "nodes/SimCompute.h"
+#include "nodes/SimLimbs.h"
 #include "nodes/SimWind.h"
 
 #include <vector>
@@ -35,6 +36,8 @@ public:
    void Reset() { mFresh = true; }
    // Fills the box if it is fresh, without moving anything.
    bool Prepare(const Settings& s);
+   // Two-way contact between live particles and a walking figure's limbs (capsule push + optional Archimedes buoyancy/drag).
+   void InteractLimbs(ISimLimbs* figure, float density, bool buoyant, float gravity, float dt);
 
    size_t Count() const { return mCount; }
    const simc::Buffer& Positions() const { return mPos; }    // float4: cells from the corner, w 1

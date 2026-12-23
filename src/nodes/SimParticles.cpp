@@ -165,3 +165,141 @@ WindUse SimParticles::Wind(const Settings& s)
       mFieldBuf.Copy(s.fields->data(), (size_t)use.count * sizeof(WindField));
    return use;
 }
+
+void SimParticles::InteractLimbs(ISimLimbs* figure, float density, bool buoyant, float gravity, float dt)
+{
+   if (figure == nullptr || mCount == 0 || mH <= 0.0f || dt <= 0.0f)
+      return;
+   const std::vector<ISimLimbs::Limb>& limbs = figure->Limbs();
+   if (limbs.empty())
+      return;
+
+   float4* pos = mPos.As<float4>();
+   float4* vel = mSpeed.As<float4>();
+   const float h = mH;
+   const float invH = 1.0f / h;
+   const float partVol = h * h * h * 0.125f;          // 8 particles per full cell
+   const float partMass = density * partVol;
+   const float pad = 0.15f * h;
+   const float shell = 0.5f * h;
+   const float topX = (float)mN[0] - 0.02f, topY = (float)mN[1] - 0.02f, topZ = (float)mN[2] - 0.02f;
+
+   std::vector<float> limbHits(limbs.size(), 0.0f);
+   std::vector<float> limbVx(limbs.size(), 0.0f), limbVy(limbs.size(), 0.0f), limbVz(limbs.size(), 0.0f);
+   float imp[3] = { 0.0f, 0.0f, 0.0f };
+
+   // Compute a tight AABB over all limbs in cell space to skip particles far away cheaply.
+   float boxMin[3] = { 1e30f, 1e30f, 1e30f }, boxMax[3] = { -1e30f, -1e30f, -1e30f };
+   for (const ISimLimbs::Limb& l : limbs)
+   {
+      const float margin = l.r + shell;
+      for (int k = 0; k < 3; k++)
+      {
+         boxMin[k] = std::min({ boxMin[k], (l.a[k] - margin - mLo[k]) * invH, (l.b[k] - margin - mLo[k]) * invH });
+         boxMax[k] = std::max({ boxMax[k], (l.a[k] + margin - mLo[k]) * invH, (l.b[k] + margin - mLo[k]) * invH });
+      }
+   }
+   if (boxMax[0] < 0.0f || boxMax[1] < 0.0f || boxMax[2] < 0.0f || boxMin[0] > topX || boxMin[1] > topY || boxMin[2] > topZ)
+      return;
+
+   for (size_t i = 0; i < mCount; i++)
+   {
+      float4& pc = pos[i];
+      if (!(pc.w > 0.0f))
+         continue;
+      if (pc.x < boxMin[0] || pc.x > boxMax[0] || pc.y < boxMin[1] || pc.y > boxMax[1] || pc.z < boxMin[2] || pc.z > boxMax[2])
+         continue;
+      const float px = mLo[0] + pc.x * h, py = mLo[1] + pc.y * h, pz = mLo[2] + pc.z * h;
+      float4& vc = vel[i];
+      const float vox = vc.x * h, voy = vc.y * h, voz = vc.z * h;
+      float nvx = vox, nvy = voy, nvz = voz;
+      bool moved = false;
+
+      for (size_t li = 0; li < limbs.size(); li++)
+      {
+         const ISimLimbs::Limb& l = limbs[li];
+         const float abx = l.b[0] - l.a[0], aby = l.b[1] - l.a[1], abz = l.b[2] - l.a[2];
+         const float ab2 = abx * abx + aby * aby + abz * abz;
+         float t = ab2 > 1e-8f ? ((px - l.a[0]) * abx + (py - l.a[1]) * aby + (pz - l.a[2]) * abz) / ab2 : 0.0f;
+         t = std::clamp(t, 0.0f, 1.0f);
+         const float cx = l.a[0] + abx * t, cy = l.a[1] + aby * t, cz = l.a[2] + abz * t;
+         const float dx = px - cx, dy = py - cy, dz = pz - cz;
+         const float dist2 = dx * dx + dy * dy + dz * dz;
+         const float reach = l.r + pad;
+         const float outer = l.r + shell;
+         if (dist2 >= outer * outer)
+            continue;
+         if (buoyant)
+         {
+            limbHits[li] += 1.0f;
+            limbVx[li] += vox; limbVy[li] += voy; limbVz[li] += voz;
+         }
+         if (dist2 >= reach * reach)
+            continue;
+         const float dist = std::sqrt(dist2);
+         const float nx = dist > 1e-6f ? dx / dist : 0.0f;
+         const float ny = dist > 1e-6f ? dy / dist : 1.0f;
+         const float nz = dist > 1e-6f ? dz / dist : 0.0f;
+         const float push = reach - dist;
+         pc.x = std::clamp(pc.x + nx * push * invH, 0.02f, topX);
+         pc.y = std::clamp(pc.y + ny * push * invH, 0.02f, topY);
+         pc.z = std::clamp(pc.z + nz * push * invH, 0.02f, topZ);
+         const float lvx = l.va[0] + (l.vb[0] - l.va[0]) * t;
+         const float lvy = l.va[1] + (l.vb[1] - l.va[1]) * t;
+         const float lvz = l.va[2] + (l.vb[2] - l.va[2]) * t;
+         const float rvx = nvx - lvx, rvy = nvy - lvy, rvz = nvz - lvz;
+         const float vn = rvx * nx + rvy * ny + rvz * nz;
+         if (vn < 0.0f)
+         {
+            // Push particle out at limb speed with slight bounce, drag tangential slip a little.
+            const float bounce = buoyant ? 1.15f : 1.0f;
+            const float tx = rvx - nx * vn, ty = rvy - ny * vn, tz = rvz - nz * vn;
+            const float drag = buoyant ? 0.08f : 0.25f;
+            nvx -= nx * (vn * bounce) + tx * drag;
+            nvy -= ny * (vn * bounce) + ty * drag;
+            nvz -= nz * (vn * bounce) + tz * drag;
+            moved = true;
+         }
+      }
+      if (moved)
+      {
+         imp[0] -= partMass * (nvx - vox);
+         imp[1] -= partMass * (nvy - voy);
+         imp[2] -= partMass * (nvz - voz);
+         vc.x = nvx * invH; vc.y = nvy * invH; vc.z = nvz * invH;
+      }
+   }
+
+   if (buoyant)
+   {
+      for (size_t li = 0; li < limbs.size(); li++)
+      {
+         if (limbHits[li] <= 0.0f)
+            continue;
+         const ISimLimbs::Limb& l = limbs[li];
+         const float len = std::sqrt((l.b[0] - l.a[0]) * (l.b[0] - l.a[0]) + (l.b[1] - l.a[1]) * (l.b[1] - l.a[1]) + (l.b[2] - l.a[2]) * (l.b[2] - l.a[2]));
+         const float limbVol = 3.14159265f * l.r * l.r * len;
+         const float subVol = std::min(limbVol, limbHits[li] * partVol);
+         const float frac = limbVol > 1e-6f ? subVol / limbVol : 0.0f;
+         // Archimedes buoyancy: upward force equal to weight of displaced fluid.
+         imp[1] += density * subVol * gravity * dt;
+         // Hydrodynamic drag: 0.5 * rho * Cd * A_sub * |v_rel| * v_rel.
+         const float wvx = limbVx[li] / limbHits[li], wvy = limbVy[li] / limbHits[li], wvz = limbVz[li] / limbHits[li];
+         const float lvx = 0.5f * (l.va[0] + l.vb[0]), lvy = 0.5f * (l.va[1] + l.vb[1]), lvz = 0.5f * (l.va[2] + l.vb[2]);
+         const float rx = wvx - lvx, ry = wvy - lvy, rz = wvz - lvz;
+         const float rlen = std::min(12.0f, std::sqrt(rx * rx + ry * ry + rz * rz));
+         const float projArea = 2.0f * l.r * len * frac;
+         const float dragK = 0.5f * density * 0.9f * projArea * rlen * dt;
+         imp[0] += rx * dragK;
+         imp[1] += ry * dragK;
+         imp[2] += rz * dragK;
+      }
+   }
+
+   // Cap total impulse per cook step so extreme sim settings cannot destabilize the walker.
+   const float maxImp = 400.0f * dt;
+   for (int k = 0; k < 3; k++)
+      imp[k] = std::clamp(imp[k], -maxImp, maxImp);
+   if (imp[0] != 0.0f || imp[1] != 0.0f || imp[2] != 0.0f)
+      figure->Bumped(imp);
+}

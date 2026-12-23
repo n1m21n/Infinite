@@ -678,6 +678,7 @@ namespace app
          WalkerRow::Toggle<&WalkerNode::onBeat>("steps on beat"),
          WalkerRow::Toggle<&WalkerNode::stay>("stay in place"),
          WalkerRow::Toggle<&WalkerNode::sideways>("3D balance"),
+         WalkerRow::Toggle<&WalkerNode::anyGround>("any ground"),
          WalkerRow::Toggle<&WalkerNode::getUp>("gets up"),
          WalkerRow::Slider<&WalkerNode::heading>("heading", -params::Walker::turn_hi, params::Walker::turn_hi).Fmt("%.0f"),
          WalkerRow::Slider<&WalkerNode::pace>("walking speed", params::Walker::pace_lo, params::Walker::pace_hi).Fmt("%.2f m/s"),

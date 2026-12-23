@@ -36,11 +36,15 @@ public:
    IGeometrySource* emitter = nullptr;
    IGeometrySource* collider = nullptr;
    IGeometrySource* windSource = nullptr;
+   IGeometrySource* walker = nullptr;
    IGeometrySource** GeometryInputSlot(int slot) override
    {
-      return slot == 0 ? &emitter : slot == 1 ? &collider : slot == 2 ? &windSource : nullptr;
+      return slot == 0 ? &emitter : slot == 1 ? &collider : slot == 2 ? &windSource : slot == 3 ? &walker : nullptr;
    }
-   const char* InputLabel(int slot) const override { return slot == 0 ? "source" : slot == 1 ? "collider" : "wind"; }
+   const char* InputLabel(int slot) const override
+   {
+      return slot == 0 ? "source" : slot == 1 ? "collider" : slot == 2 ? "wind" : "walker";
+   }
 
    void Restart() { Solver().Reset(); mLastBeats = -1.0; mAccumulator = 0.0; mElapsed = 0.0; }
    // Steps the simulation by whole steps, without the clock (tests).
@@ -84,6 +88,8 @@ public:
 
 protected:
    float mShades = 0.0f;   // how much darker some points are than others
+   virtual float Density() const { return 1000.0f; }
+   virtual bool Buoyant() const { return false; }
    virtual bool Advance(int count, float dt, float time, const SimParticles::Settings& s) = 0;
 
 private:

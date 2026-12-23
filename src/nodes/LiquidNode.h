@@ -39,6 +39,8 @@ public:
    }
 
 protected:
+   float Density() const override { return 1000.0f; }
+   bool Buoyant() const override { return true; }
    bool Advance(int count, float dt, float time, const SimParticles::Settings& s) override
    {
       return mSolver.Run(count, dt, time, s, thickness);

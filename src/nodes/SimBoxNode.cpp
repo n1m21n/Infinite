@@ -111,7 +111,7 @@ void SimBoxNode::CookIfNeeded(int frameId)
    mLastCookFrame = frameId;
    if (bypassed)
       return;
-   for (IGeometrySource* source : { emitter, collider })
+   for (IGeometrySource* source : { emitter, collider, walker })
       if (auto* node = dynamic_cast<INode*>(source))
          node->CookIfNeeded(frameId);
    SimForces::Collect(windSource, frameId, mFields);
@@ -142,7 +142,11 @@ void SimBoxNode::CookIfNeeded(int frameId)
    if (!tr.IsOfflineMode())
       count = std::min(count, kLiveSteps);
    if (count > 0)
+   {
       Step(count);
+      if (auto* figure = dynamic_cast<ISimLimbs*>(walker))
+         sim.InteractLimbs(figure, Density(), Buoyant(), gravity, (float)(count * kStep));
+   }
    std::vector<float> look = { (float)detail, sizeX, sizeY, sizeZ, posX, posY, posZ, (float)walls, (float)limit, (float)show,
                                (float)fine, skin, (float)smooth, grain, (float)mElapsed };
    if (mElapsed == 0.0)   // still at the start: what fills the box can change too

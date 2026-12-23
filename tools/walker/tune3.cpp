@@ -71,6 +71,7 @@ static Ground MakeField(int kind, double scale, int seed, double cx = 1.5, doubl
          }
          else if (kind == 6 && x > 2.0) y = 0.05 * scale * std::min(20.0, std::floor((x - 2.0) / 0.35));
          else if (kind == 7 && x > 2.0) y = 0.10 * scale * std::min(20.0, std::floor((x - 2.0) / 0.35));
+         else if (kind == 8 && x > 2.0) y = -(x - 2.0) * std::tan(Deg(6.0 * scale));
          f->h[(size_t)iz * Field::kSide + (size_t)ix] = (float)y;
       }
    }
@@ -97,9 +98,9 @@ static Report3 RunMixed(const Skill3& g, int kind, double scale, int seed, doubl
 
 static std::vector<Case> MixedCases(double scale = 1.0, int seed = 1)
 {
-   static const char* kNames[8] = { "flat", "up 6 deg", "side 4 deg", "rolling 5cm", "kerbs 8cm", "rubble 6cm", "stairs 5cm", "stairs 10cm" };
+   static const char* kNames[9] = { "flat", "up 6 deg", "side 4 deg", "rolling 5cm", "kerbs 8cm", "rubble 6cm", "stairs 5cm", "stairs 10cm", "down 6 deg" };
    std::vector<Case> c;
-   for (int k = 0; k < 8; k++)
+   for (int k = 0; k < 9; k++)
       c.push_back({ kNames[k], MakeField(k, scale, seed), {}, {}, 12 });
    return c;
 }
@@ -150,9 +151,9 @@ int main(int argc, char** argv)
    if (what == "report_mixed")
    {
       const Skill3 g = std::string(argv[2]) == "builtin" ? Person3() : Load(argv[2]);
-      static const char* kNames[8] = { "flat", "up 6 deg", "side 4 deg", "rolling 5cm", "kerbs 8cm", "rubble 6cm", "stairs 5cm", "stairs 10cm" };
+      static const char* kNames[9] = { "flat", "up 6 deg", "side 4 deg", "rolling 5cm", "kerbs 8cm", "rubble 6cm", "stairs 5cm", "stairs 10cm", "down 6 deg" };
       int okCount = 0;
-      for (int k = 0; k < 8; k++)
+      for (int k = 0; k < 9; k++)
       {
          int stood = 0;
          double lasted = 0.0;
@@ -165,7 +166,7 @@ int main(int argc, char** argv)
          okCount += stood;
          std::printf("%-14s %d/6 stood   mean %.2f s\n", kNames[k], stood, lasted);
       }
-      std::printf("mixed total: %d / 48\n", okCount);
+      std::printf("mixed total: %d / 54\n", okCount);
       return 0;
    }
    if (what == "report")
@@ -261,7 +262,7 @@ int main(int argc, char** argv)
          const Gains3 tuned = gains(x, &over);
          if (goal == "mixed") g = Everywhere3(tuned);
          else g.on[footing] = tuned;
-         const int parts = goal == "upright" ? 1 : goal == "mixed" ? 8 : 6;
+         const int parts = goal == "upright" ? 1 : goal == "mixed" ? 9 : 6;
          int stood = 0;
          for (int part = 0; part < parts; part++)
          {

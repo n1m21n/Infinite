@@ -54,6 +54,7 @@ public:
    }
 
 protected:
+   float Density() const override { return kind == GranularSolver::kSnow ? 400.0f : 1600.0f; }
    bool Advance(int count, float dt, float time, const SimParticles::Settings& s) override
    {
       GranularSolver::Matter m;

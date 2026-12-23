@@ -110,6 +110,14 @@ namespace
 
    Vec3 Down(double angle) { return { std::sin(angle), -std::cos(angle), 0 }; }
 
+   const Walker::Skill3& MixedSkill()
+   {
+      static const Walker::Skill3 kMixed = {{{
+#include "core/Walker3Mixed.gen.h"
+      }}};
+      return kMixed;
+   }
+
    void Normals(Mesh& m)
    {
       for (size_t i = 0; i + 2 < m.indices.size(); i += 3)
@@ -248,10 +256,10 @@ void WalkerNode::Start()
    {
       FindFloor();
       mField = Walker::Field::Cut(mLandTris, 0.0, 0.0, 0.0);
-      mBody3 = std::make_unique<Walker::Body3>(Walker::Person3(), Land(), Walker::Spot3{});
+      mBody3 = std::make_unique<Walker::Body3>(anyGround ? MixedSkill() : Walker::Person3(), Land(), Walker::Spot3{});
    }
    else if (sideways)
-      mBody3 = std::make_unique<Walker::Body3>(Walker::Person3(), Land());
+      mBody3 = std::make_unique<Walker::Body3>(anyGround ? MixedSkill() : Walker::Person3(), Land());
    else
       mBody = std::make_unique<Walker::Body>(Walker::Person(), Land());
    mHeadedFor = 0.0f;
@@ -259,6 +267,7 @@ void WalkerNode::Start()
    mPace = 1.0, mStepTook = 0.0, mLastLanding = -1.0;
    mWasDown[0] = mWasDown[1] = false;
    mStartedOn[0] = slope, mStartedOn[1] = stairs, mStartedOn[2] = (float)stairCount, mStartedOn[3] = Aside() ? 1.0f : 0.0f, mStartedOn[4] = standsOn ? 1.0f : 0.0f;
+   mStartedAny = anyGround;
    mAccumulator = mDownFor = 0.0;
    mNextPush = pushEvery;
 }
@@ -399,6 +408,34 @@ void WalkerNode::MoveLimbs(double seconds)
    mLimbs = std::move(now);
 }
 
+void WalkerNode::Blow(double time)
+{
+   if (!mBody3 || mWindFields.empty())
+      return;
+   using namespace simshared;
+   const Walker::Pose3 p = mBody3->Now();
+   const Walker::Vec3 hips = Stays() ? Walker::Vec3{ 0, p.hips.y, 0 } : p.hips;
+   const Mat4 to = GetModelMatrix();
+   const float wx = to.m[0] * (float)hips.x + to.m[4] * (float)hips.y + to.m[8] * (float)hips.z + to.m[12];
+   const float wy = to.m[1] * (float)hips.x + to.m[5] * (float)hips.y + to.m[9] * (float)hips.z + to.m[13];
+   const float wz = to.m[2] * (float)hips.x + to.m[6] * (float)hips.y + to.m[10] * (float)hips.z + to.m[14];
+   const WindUse use = SimForces::Use(mWindFields, time);
+   const float3 wind = windAt(mWindFields.data(), use, float3(wx, wy + 0.35f * size, wz));
+   const Walker::Vec3 lv = mBody3->Going().speed;
+   const float a = turn * kPi / 180.0f, c = std::cos(a), s = std::sin(a);
+   const float vx = (c * (float)lv.x + s * (float)lv.z) * size;
+   const float vy = (float)lv.y * size;
+   const float vz = (-s * (float)lv.x + c * (float)lv.z) * size;
+   const float rx = wind.x - vx, ry = wind.y - vy, rz = wind.z - vz;
+   const float speed = std::min(40.0f, std::sqrt(rx * rx + ry * ry + rz * rz));
+   if (speed < 1e-3f)
+      return;
+   // Aerodynamic drag on an upright human body: 0.5 * rho_air * Cd * A * |v_rel| * v_rel.
+   const float dragK = 0.5f * 1.225f * 0.7f * size * size * speed * (float)Walker::kStep;
+   const float j[3] = { rx * dragK, ry * dragK, rz * dragK };
+   Bumped(j);
+}
+
 void WalkerNode::CookIfNeeded(int frameId)
 {
    if (mLastCookFrame == frameId)
@@ -409,7 +446,8 @@ void WalkerNode::CookIfNeeded(int frameId)
    Transport& tr = Transport::Instance();
    const double beats = tr.Beats();
    Feel(frameId);
-   if ((!mBody && !mBody3) || mLastBeats < 0.0 || beats < mLastBeats || mStartedOn[0] != slope || mStartedOn[1] != stairs || mStartedOn[2] != (float)stairCount || mStartedOn[3] != (Aside() ? 1.0f : 0.0f) || mStartedOn[4] != (standsOn ? 1.0f : 0.0f))
+   SimForces::Collect(windSource, frameId, mWindFields);
+   if ((!mBody && !mBody3) || mLastBeats < 0.0 || beats < mLastBeats || mStartedOn[0] != slope || mStartedOn[1] != stairs || mStartedOn[2] != (float)stairCount || mStartedOn[3] != (Aside() ? 1.0f : 0.0f) || mStartedOn[4] != (standsOn ? 1.0f : 0.0f) || mStartedAny != anyGround)
       Start();
    else
       mAccumulator += std::min((beats - mLastBeats) * 60.0 / std::max(1.0, (double)tr.Tempo()), kMaxCatchUp) * std::max(0.0f, speed) / Weight() * (onBeat ? mPace : 1.0);
@@ -431,12 +469,12 @@ void WalkerNode::CookIfNeeded(int frameId)
          if (!mRise)
          {
             mBefore += Walked(), mRose = 0.0;
-            mRise = std::make_unique<Walker::Rise3>(*mBody3, Walker::Styled(mStyle[0], mStyle[1]), Land());
+            mRise = std::make_unique<Walker::Rise3>(*mBody3, anyGround ? MixedSkill() : Walker::Styled(mStyle[0], mStyle[1]), Land());
          }
          if ((mRose += Walker::kStep) < mRise->Takes())
             continue;
          const Walker::Spot3 spot = mRise->Next();
-         mBody3 = std::make_unique<Walker::Body3>(Walker::Styled(mStyle[0], mStyle[1]), Land(), spot);
+         mBody3 = std::make_unique<Walker::Body3>(anyGround ? MixedSkill() : Walker::Styled(mStyle[0], mStyle[1]), Land(), spot);
          mBefore += mRise->Takes(), mRose = 0.0;
          mRise.reset();
          mHeadedFor = (float)(spot.heading * 180.0 / kPi);
@@ -463,12 +501,14 @@ void WalkerNode::CookIfNeeded(int frameId)
       }
       if (shove)
          mBody3->Shove(push, pushSide, kShove);
+      if (!mWindFields.empty())
+         Blow(Elapsed());
       if (heading != mHeadedFor)
       {
          mBody3->Head(heading * kPi / 180.0, std::max(0.1, std::fabs(heading - mHeadedFor) / kTurnRate));
          mHeadedFor = heading;
       }
-      if (Elapsed() >= mStyledAt)
+      if (!anyGround && Elapsed() >= mStyledAt)
       {
          mStyledAt = Elapsed() + kStyleStep;
          const double want[2] = { pace, mood }, most = kStyleRate * kStyleStep;

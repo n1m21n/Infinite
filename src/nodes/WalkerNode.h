@@ -8,6 +8,7 @@
 #include "SimMesh.h"
 #include "core/Walker3.h"
 #include "core/WalkerRise.h"
+#include "nodes/SimForces.h"
 #include "nodes/SimLimbs.h"
 
 // A figure that walks because its muscles pull (core/Walker.h). Nothing here is
@@ -24,8 +25,8 @@ public:
    int GetOutputWidth() const override { return 0; }
    int GetOutputHeight() const override { return 0; }
    void CookIfNeeded(int frameId) override;
-   IGeometrySource** GeometryInputSlot(int slot) override { return slot == 0 ? &standsOn : nullptr; }
-   const char* InputLabel(int) const override { return "ground"; }
+   IGeometrySource** GeometryInputSlot(int slot) override { return slot == 0 ? &standsOn : slot == 1 ? &windSource : nullptr; }
+   const char* InputLabel(int slot) const override { return slot == 1 ? "wind" : "ground"; }
 
    const Mesh& GetMesh() override;
    unsigned long long MeshRevision() override { return bypassed ? 0 : mRevision; }
@@ -42,6 +43,7 @@ public:
    double Walked() const { return mBody3 ? mBody3->Time() : mBody ? mBody->Time() : 0.0; }
 
    IGeometrySource* standsOn = nullptr;   // walks on this instead of slope and stairs, always with 3D balance
+   IGeometrySource* windSource = nullptr; // Wind Field that blows on the figure
    float slope = 0.0f;               // degrees, uphill positive
    float stairs = 0.0f;              // rise of a step, metres; 0 is no stairs
    int stairCount = 8;
@@ -50,6 +52,7 @@ public:
    float speed = 1.0f;               // of time
    bool onBeat = false;              // time bends a little so that feet land on the beat
    bool sideways = false;            // balances to the sides too, and can turn
+   bool anyGround = false;           // uses the mixed-ground skill with rise look-ahead (47/54 vs 8/48)
    float heading = 0.0f;             // degrees to the right; needs `sideways`
    float pace = 1.25f;               // metres a second; needs `sideways`
    float mood = 0.0f;                // -1 slumped, 1 proud; needs `sideways`
@@ -81,7 +84,7 @@ public:
    {
       v.Float("slope", slope); v.Float("stairs", stairs); v.Int("stairCount", stairCount);
       v.Float("push", push); v.Float("pushEvery", pushEvery); v.Float("speed", speed); v.Bool("stay", stay);
-      v.Bool("onBeat", onBeat); v.Bool("sideways", sideways); v.Bool("getUp", getUp); v.Float("heading", heading); v.Float("pushSide", pushSide);
+      v.Bool("onBeat", onBeat); v.Bool("sideways", sideways); v.Bool("anyGround", anyGround); v.Bool("getUp", getUp); v.Float("heading", heading); v.Float("pushSide", pushSide);
       v.Int("body", body); v.Float("pace", pace); v.Float("mood", mood);
       v.Float("hands", hands); v.Float("mouth", mouth); v.Float("gazeX", gazeX); v.Float("gazeY", gazeY);
       v.Bool("blink", blink); v.Float("breath", breath); v.Color("iris", iris);
@@ -107,7 +110,10 @@ private:
    double Weight() const;            // how much slower time runs for its size
 
    void MoveLimbs(double seconds);   // where they are now, and how fast they got there
+   void Blow(double time);           // aerodynamic drag from the connected Wind Field
    std::vector<Limb> mLimbs;
+   std::vector<simshared::WindField> mWindFields;
+   bool mStartedAny = false;
 
    SimMesh mLandMesh;
    void FindFloor();
