@@ -14,3 +14,9 @@ website/assets/universe/gen-audio-75467018.inf: modulation links
 website/assets/universe/gen-audio-75467046.inf: modulation links
 website/assets/universe/gen-audio-75467052.inf: modulation links
 website/assets/universe/gen-audio-75656013.inf: modulation links
+website/samples/media/audio-s75467013/patch.inf: modulation links
+website/samples/media/audio-s75467018/patch.inf: modulation links
+website/samples/media/audio-s75467046/patch.inf: modulation links
+website/samples/media/audio-s75467052/patch.inf: modulation links
+website/samples/media/audio-s75656013/patch.inf: modulation links
+website/samples/media/audio-s75656028/patch.inf: modulation links
