@@ -212,6 +212,7 @@ namespace app::api
          DeclareMeasure();
          DeclareTree();
          DeclareScript();
+         DeclareNodes();
          DeclareLearn();
          return true;
       }();
@@ -489,7 +490,7 @@ namespace app::api
       Old("modulation", "mod", "Drive a control with a modulator", "src:node! dst:node! key:text! lo:number hi:number", true);
       Old("modulation", "unmod", "Take the modulator off a control", "dst:node! key:text!", true);
       Old("modulation", "expr", "Drive a control with an expression", "node:node! key:text! text:text!", true);
-      Old("modulation", "mod_curve", "Bend how a modulator maps to its control", "node:node! key:text! curve:number[-1,1]=0", true);
+      Old("modulation", "mod_curve", "Bend how a modulator or a typed expression maps to its control", "node:node! key:text! curve:number[-1,1]=0", true);
       Old("audio", "audio_hash", "Render the sound for a moment: hash, peak and level", "seconds:number[0.05,4]=0.5 notes:list", false, "hash, peak, rms", Cost::Render);
       Old("timeline", "transport", "Play, stop, seek, tempo, loop", "action:text! seconds:number bpm:number", false);
       Old("timeline", "timeline", "Tracks, clips, markers, groups, loop and render range", "noun:text! action:text! args:list fields:object", true);
@@ -499,6 +500,11 @@ namespace app::api
       Old("instruments", "studio", "Sample studio: generate, export", "action:text! args:list fields:object", true);
       Old("performance", "perf", "Performance panel controls", "action:text! args:list fields:object", true);
       Old("view2d", "view2d", "Every 2D View layer, paint and selection command", "action:text! args:list fields:object", true);
+      Old("nodes", "node", "A node's menu: rename, params or viewport on|off, window, panel, timeline or session, drum, mixer, pianoroll, preset", "node:node! action:text! args:list", true);
+      Old("patch", "spawn", "A starter patch: a playable synth, an effect chain or a 3D scene", "what:synth|effect|3d!", true, "index");
+      Old("window", "view", "Show or hide every node's controls, the metronome, clear the viewport cards", "action:params|metronome|clearcards! show:bool on:bool accent:bool volume:number");
+      Old("window", "show", "Show set: step, go to, add, lock and panic", "action:text! index:int path:text on:bool");
+      Old("window", "quit", "Close the app; unsaved work still asks");
       Old("window", "panel", "Open, close or dock a panel", "name:text! open:bool dock:text");
       Old("window", "fit_view", "Fit the canvas to the window");
       Old("window", "fit_view_node", "Fit the canvas to one node", "node:node! zoom:number");

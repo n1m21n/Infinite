@@ -6,6 +6,7 @@
 
 #include <cstdint>
 #include <string>
+#include <vector>
 
 #include "imgui.h"
 
@@ -22,6 +23,19 @@ namespace app
    void DrawFieldPatcherDocked(const char* id, const ImVec2& size);
    void FieldPatcherOpenNode(uint64_t uid); // open the panel on that Field node's page
    void FieldPatcherOpenStarter(int index); // a scratch page with that starter (core/field/FieldPatcherStarters.h)
+
+   // The page strip, for the API: what the tabs show, and the same add, rename and close the strip does. Pages count
+   // from 1. Closing a node's page only takes it off the strip.
+   struct FieldPageInfo
+   {
+      std::string name;
+      std::string code;   // scratch pages only
+      uint64_t node = 0;  // the Field node's uid; 0 = scratch page
+   };
+   std::vector<FieldPageInfo> FieldPatcherPageList();
+   int FieldPatcherPageAdd(const std::string& name, const std::string& code);
+   bool FieldPatcherPageRename(int page, const std::string& name);
+   bool FieldPatcherPageClose(int page);
 
    // Scratch pages and pins, saved with the patch.
    std::string FieldPatcherSaveState();

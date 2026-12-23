@@ -762,6 +762,7 @@ set(COMMON_SOURCES
     src/app/graph/ApiFieldBoxes.cpp
     src/app/graph/ApiStudio.cpp
     src/app/graph/ApiScript.cpp
+    src/app/graph/ApiNodes.cpp
     src/app/graph/ApiWhy.cpp
     src/app/graph/ApiMeasure.cpp
     src/app/graph/ApiLearn.cpp

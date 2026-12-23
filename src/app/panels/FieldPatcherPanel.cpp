@@ -1818,6 +1818,42 @@ void FieldPatcherOpenStarter(int index)
    AddScratch(T(st.name), st.code);
 }
 
+std::vector<FieldPageInfo> FieldPatcherPageList()
+{
+   std::vector<FieldPageInfo> out;
+   for (const auto& p : S().pages)
+      out.push_back({ PageTitle(*p), p->uid == 0 ? p->scratchCode : std::string(), p->uid });
+   return out;
+}
+
+int FieldPatcherPageAdd(const std::string& name, const std::string& code)
+{
+   gFieldPatcherOpen = true;
+   AddScratch(name, code);
+   return (int)S().pages.size();
+}
+
+bool FieldPatcherPageRename(int page, const std::string& name)
+{
+   State& s = S();
+   if (page < 1 || page > (int)s.pages.size() || name.empty())
+      return false;
+   Page& p = *s.pages[page - 1];
+   if (p.uid == 0)
+      p.scratchName = name;
+   else
+      s.nodeNames[p.uid] = name;
+   return true;
+}
+
+bool FieldPatcherPageClose(int page)
+{
+   if (page < 1 || page > (int)S().pages.size())
+      return false;
+   ClosePage(page - 1);
+   return true;
+}
+
 // Saved with the patch: one line per scratch page (name, then the source with \n and \\ escaped), pins, and page colours.
 std::string FieldPatcherSaveState()
 {

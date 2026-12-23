@@ -4,17 +4,17 @@ nodes | Add a node | add
 nodes | Wire two nodes | connect
 nodes | Pull a wire out | disconnect
 nodes | Move a node | set_node_position
-nodes | Set a control | set_param
+nodes | Set a control | set
 nodes | Reset a control | reset_param
-nodes | Swap a node for another type |
-nodes | Insert a node on a wire |
+nodes | Swap a node for another type | node.swap
+nodes | Insert a node on a wire | node.insert
 nodes | Drop a file on the canvas | import
 modulation | Drag a modulator to a control | mod
 modulation | Take a modulator off | unmod
 modulation | Type an expression | expr
 modulation | Record a knob movement |
 modulation | Set a global value | settings:global
-field | Write a kernel into a node | set_param
+field | Write a kernel into a node | set
 field | See compile errors with line and column | code_errors
 field | List a kernel's own controls | field.controls
 field | List every built-in function, with types and domains | field.docs
@@ -28,7 +28,7 @@ field | Turn a kernel into a reusable node |
 field | Add a node in the Field Patcher |
 field | Wire two nodes in the Field Patcher |
 field | Read the code the Field Patcher makes |
-field | Add, rename and delete Field Patcher pages |
+field | Add, rename and delete Field Patcher pages | field.pages
 view2d | Paint a stroke | view2d:stroke
 view2d | Draw a path | view2d:path
 view2d | Make a selection | view2d:select
@@ -54,7 +54,7 @@ mesh | Check a mesh for holes and flipped faces | mesh.read
 mesh | Save a model file | mesh.export
 materials | Make a material | add
 materials | Put a material on an object | connect
-materials | Set colour, roughness, metal, glass | set_param
+materials | Set colour, roughness, metal, glass | set
 materials | Use a picture as a texture | connect
 materials | Put a material on chosen faces |
 materials | Paint on the surface |
@@ -69,7 +69,7 @@ animation | Play a walk from an imported file | import
 animation | Blend two movements |
 animation | Animate a control from a curve | mod
 simulation | Add cloth, smoke, liquid, sand, bodies | add
-simulation | Set wind and gravity | set_param
+simulation | Set wind and gravity | set
 simulation | Run to a time and look | render_frame
 simulation | Bake to disk |
 simulation | Read positions and speeds | sim.read
@@ -89,14 +89,14 @@ timeline | Play and stop | transport:play
 timeline | Automate a control over time |
 session | Launch a clip | session:launch
 session | Record what is played | session:record
-mixer | Set a level | set_param
-mixer | Set a pan | set_param
-mixer | Mute and solo a strip | set_param
+mixer | Set a level | set
+mixer | Set a pan | set
+mixer | Mute and solo a strip | set
 mixer | Send to a bus | connect
 mixer | Read the meters |
 mixer | Measure loudness of the mix |
-drums | Set a step | set_param
-drums | Load a sample on a lane | set_param
+drums | Set a step | set
+drums | Load a sample on a lane | set
 drums | Generate a loop | studio:generate
 drums | Slice at transients |
 drums | Read a loop's settings | studio

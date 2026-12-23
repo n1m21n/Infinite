@@ -90,6 +90,16 @@
 "type": "text"
 }
 },
+"browser.favorite": {
+"on": {
+"required": false,
+"type": "bool"
+},
+"type": {
+"required": true,
+"type": "text"
+}
+},
 "bypass": {
 "node": {
 "required": true,
@@ -107,6 +117,12 @@
 }
 },
 "capabilities": {},
+"chat.reference": {
+"node": {
+"required": true,
+"type": "node"
+}
+},
 "check": {},
 "check.add": {
 "is": {
@@ -780,6 +796,30 @@
 "type": "text"
 }
 },
+"field.pages": {
+"code": {
+"required": false,
+"type": "text"
+},
+"do": {
+"choices": [
+"list",
+"add",
+"rename",
+"close"
+],
+"required": false,
+"type": "choice"
+},
+"name": {
+"required": false,
+"type": "text"
+},
+"page": {
+"required": false,
+"type": "int"
+}
+},
 "field.probe": {
 "at": {
 "required": false,
@@ -954,6 +994,25 @@
 }
 },
 "geometry_stats": {
+"node": {
+"required": true,
+"type": "node"
+}
+},
+"gesture.arm": {
+"do": {
+"choices": [
+"record",
+"cancel",
+"stop"
+],
+"required": false,
+"type": "choice"
+},
+"key": {
+"required": true,
+"type": "text"
+},
 "node": {
 "required": true,
 "type": "node"
@@ -1182,6 +1241,16 @@
 },
 "view": {
 "required": false,
+"type": "text"
+}
+},
+"matrix.show": {
+"dst": {
+"required": true,
+"type": "node"
+},
+"key": {
+"required": true,
 "type": "text"
 }
 },
@@ -1493,6 +1562,52 @@
 },
 "moment.list": {},
 "new_patch": {},
+"node": {
+"action": {
+"required": true,
+"type": "text"
+},
+"args": {
+"required": false,
+"type": "list"
+},
+"node": {
+"required": true,
+"type": "node"
+}
+},
+"node.insert": {
+"dst": {
+"required": true,
+"type": "node"
+},
+"into": {
+"required": false,
+"type": "int"
+},
+"output": {
+"required": false,
+"type": "int"
+},
+"slot": {
+"required": false,
+"type": "int"
+},
+"type": {
+"required": true,
+"type": "text"
+}
+},
+"node.swap": {
+"node": {
+"required": true,
+"type": "node"
+},
+"type": {
+"required": true,
+"type": "text"
+}
+},
 "notes": {
 "action": {
 "required": true,
@@ -1513,6 +1628,24 @@
 "type": "node"
 },
 "output": {
+"required": false,
+"type": "int"
+}
+},
+"palette.bind": {
+"color": {
+"required": false,
+"type": "any"
+},
+"node": {
+"required": true,
+"type": "node"
+},
+"palette": {
+"required": false,
+"type": "node"
+},
+"swatch": {
 "required": false,
 "type": "int"
 }
@@ -1676,6 +1809,7 @@
 "type": "text"
 }
 },
+"quit": {},
 "recent": {},
 "redo": {},
 "remove": {
@@ -2611,6 +2745,24 @@
 }
 },
 "shortcuts": {},
+"show": {
+"action": {
+"required": true,
+"type": "text"
+},
+"index": {
+"required": false,
+"type": "int"
+},
+"on": {
+"required": false,
+"type": "bool"
+},
+"path": {
+"required": false,
+"type": "text"
+}
+},
 "sim.push": {
 "at": {
 "required": false,
@@ -2651,6 +2803,17 @@
 "node": {
 "required": false,
 "type": "node"
+}
+},
+"spawn": {
+"what": {
+"choices": [
+"synth",
+"effect",
+"3d"
+],
+"required": true,
+"type": "choice"
 }
 },
 "status": {},
@@ -2898,6 +3061,33 @@
 "checks": {
 "required": false,
 "type": "list"
+}
+},
+"view": {
+"accent": {
+"required": false,
+"type": "bool"
+},
+"action": {
+"choices": [
+"params",
+"metronome",
+"clearcards"
+],
+"required": true,
+"type": "choice"
+},
+"on": {
+"required": false,
+"type": "bool"
+},
+"show": {
+"required": false,
+"type": "bool"
+},
+"volume": {
+"required": false,
+"type": "number"
 }
 },
 "view2d": {

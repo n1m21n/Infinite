@@ -191,6 +191,8 @@ namespace app
                done(ArrangeEdit([&] { Arrange::DuplicateLane(gArrange, id(0)); }));
             else if (action == "move" && need(2))
                done(ArrangeEdit([&] { Arrange::ReorderLane(gArrange, id(0), atoi(args[1].c_str())); }));
+            else if (action == "link" && need(2) && args[1] == "none")
+               done(ArrangeEdit([&] { Arrange::LinkLane(gArrange, id(0), 0); }));
             else if (action == "link" && need(2))
             {
                const GraphNode* gn = FindNodeByIndex(atoi(args[1].c_str()));
@@ -958,7 +960,11 @@ namespace app
                else
                {
                   PushUndoCheckpoint();
-                  Modulation::Instance().SetCurve(gn->index, param, std::clamp(params.value("curve", 0.0f), -1.0f, 1.0f));
+                  const float bend = std::clamp(params.value("curve", 0.0f), -1.0f, 1.0f);
+                  if (Modulation::Instance().HasExpression(gn->index, param))
+                     Modulation::Instance().SetExpressionCurve(gn->index, param, bend);
+                  else
+                     Modulation::Instance().SetCurve(gn->index, param, bend);
                   gPatchDirty = true;
                }
             }

@@ -227,7 +227,7 @@ namespace app
       {
          static const char* kMethods[] = { "delete_node", "get_params", "param_ui_state", "output_hash", "geometry_stats", "set_param",
                                            "set_node_position", "import", "fit_view_node", "focus", "expand_node", "auto_wire_inputs",
-                                           "screenshot_node", "set_bypass", "node" };
+                                           "screenshot_node", "set_bypass", "node", "mod_curve" };
          for (const char* k : kMethods)
             if (m == k)
                return true;
