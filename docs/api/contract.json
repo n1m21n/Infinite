@@ -91,6 +91,17 @@
 }
 },
 "browser.favorite": {
+"kind": {
+"choices": [
+"node",
+"sample",
+"media",
+"plugin",
+"field"
+],
+"required": false,
+"type": "choice"
+},
 "on": {
 "required": false,
 "type": "bool"
@@ -170,6 +181,12 @@
 "type": "text"
 }
 },
+"clipboard": {
+"text": {
+"required": false,
+"type": "text"
+}
+},
 "code_errors": {},
 "connect": {
 "dst": {
@@ -199,8 +216,35 @@
 "type": "any"
 },
 "do": {
-"required": false,
-"type": "text"
+"choices": [
+"tool",
+"view",
+"interp",
+"handles",
+"quantise",
+"copy",
+"paste",
+"delete",
+"draw",
+"line",
+"erase",
+"bend",
+"add",
+"move",
+"stamp",
+"save",
+"get",
+"reverse",
+"invert",
+"mirror",
+"simplify",
+"humanize",
+"fill",
+"normalise",
+"smooth"
+],
+"required": true,
+"type": "choice"
 },
 "dx": {
 "required": false,
@@ -1159,6 +1203,67 @@
 "type": "node"
 }
 },
+"history": {
+"do": {
+"choices": [
+"list",
+"options",
+"purge",
+"clear",
+"source",
+"newDocument",
+"delete"
+],
+"required": false,
+"type": "choice"
+},
+"firstSnapshot": {
+"required": false,
+"type": "bool"
+},
+"name": {
+"required": false,
+"type": "text"
+},
+"newSnapshotDialog": {
+"required": false,
+"type": "bool"
+},
+"nonLinear": {
+"required": false,
+"type": "bool"
+},
+"redos": {
+"required": false,
+"type": "int"
+},
+"snapshotOnSave": {
+"required": false,
+"type": "bool"
+},
+"undos": {
+"required": false,
+"type": "int"
+},
+"visibilityUndoable": {
+"required": false,
+"type": "bool"
+}
+},
+"host.automate": {
+"key": {
+"required": true,
+"type": "text"
+},
+"node": {
+"required": true,
+"type": "node"
+},
+"on": {
+"required": false,
+"type": "bool"
+}
+},
 "import": {
 "paths": {
 "required": true,
@@ -1776,6 +1881,22 @@
 "type": "node"
 }
 },
+"patch.media": {
+"path": {
+"required": true,
+"type": "text"
+}
+},
+"patch.share": {
+"name": {
+"required": false,
+"type": "text"
+},
+"path": {
+"required": true,
+"type": "text"
+}
+},
 "patch_text": {},
 "perf": {
 "action": {
@@ -1939,6 +2060,24 @@
 "type": "node"
 }
 },
+"projector": {
+"fullscreen": {
+"required": false,
+"type": "bool"
+},
+"node": {
+"required": true,
+"type": "node"
+},
+"open": {
+"required": false,
+"type": "bool"
+},
+"transparent": {
+"required": false,
+"type": "bool"
+}
+},
 "propose": {
 "calls": {
 "required": true,
@@ -1981,6 +2120,12 @@
 "reveal": {
 "path": {
 "required": true,
+"type": "text"
+}
+},
+"sample.preview": {
+"path": {
+"required": false,
 "type": "text"
 }
 },
@@ -2971,6 +3116,12 @@
 "type": "object"
 }
 },
+"template": {
+"name": {
+"required": false,
+"type": "text"
+}
+},
 "timeline": {
 "action": {
 "required": true,
@@ -3386,6 +3537,24 @@
 "type": "text"
 }
 },
+"viewport": {
+"height": {
+"required": false,
+"type": "number"
+},
+"nodes": {
+"required": false,
+"type": "list"
+},
+"open": {
+"required": false,
+"type": "bool"
+},
+"width": {
+"required": false,
+"type": "number"
+}
+},
 "watch": {
 "id": {
 "required": false,
@@ -3444,6 +3613,12 @@
 "seconds": {
 "required": false,
 "type": "number"
+}
+},
+"window.picture": {
+"path": {
+"required": true,
+"type": "text"
 }
 }
 },

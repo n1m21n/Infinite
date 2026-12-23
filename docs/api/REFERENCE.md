@@ -1,8 +1,8 @@
 # Infinite API
 
-Contract 1.0, 200 commands. Written by `tools/api/contract.py --write`; the same text comes from `infinite api.help name=<command>`.
+Contract 1.0, 210 commands. Written by `tools/api/contract.py --write`; the same text comes from `infinite api.help name=<command>`.
 
-[analysis](#analysis) · [animation](#animation) · [audio](#audio) · [curves](#curves) · [field](#field) · [files](#files) · [help](#help) · [instruments](#instruments) · [materials](#materials) · [mesh](#mesh) · [mixer](#mixer) · [modulation](#modulation) · [nodes](#nodes) · [patch](#patch) · [performance](#performance) · [render](#render) · [scene](#scene) · [scene3d](#scene3d) · [simulation](#simulation) · [timeline](#timeline) · [tree](#tree) · [view2d](#view2d) · [window](#window)
+[analysis](#analysis) · [animation](#animation) · [audio](#audio) · [curves](#curves) · [field](#field) · [files](#files) · [help](#help) · [instruments](#instruments) · [live](#live) · [materials](#materials) · [mesh](#mesh) · [mixer](#mixer) · [modulation](#modulation) · [nodes](#nodes) · [patch](#patch) · [performance](#performance) · [render](#render) · [scene](#scene) · [scene3d](#scene3d) · [simulation](#simulation) · [timeline](#timeline) · [tree](#tree) · [view2d](#view2d) · [window](#window)
 
 ## analysis
 
@@ -847,6 +847,35 @@ Open a patch file
 
 Start an empty patch
 
+### patch.media
+
+Save with media: copy every file the patch reads next to it and save the patch pointing there
+
+| argument | type | |
+|---|---|---|
+| `path` | text | needed |
+
+Answers: report
+
+```json
+{"path": "/tmp/show.inf"}
+```
+
+### patch.share
+
+Write a share bundle (.infshare): the patch without file paths, with a preview
+
+| argument | type | |
+|---|---|---|
+| `path` | text | needed |
+| `name` | text |  |
+
+Answers: path and report
+
+```json
+{"path": "/tmp/show.infshare"}
+```
+
 ### recent
 
 Recently opened patches
@@ -859,6 +888,20 @@ Show a file in the Finder
 |---|---|---|
 | `path` | text | needed |
 
+### sample.preview
+
+Play an audio file as the browser's preview button does; no path stops it
+
+| argument | type | |
+|---|---|---|
+| `path` | text |  |
+
+Answers: playing and seconds
+
+```json
+{}
+```
+
 ### save_patch
 
 Save the patch to a file
@@ -866,6 +909,20 @@ Save the patch to a file
 | argument | type | |
 |---|---|---|
 | `path` | text | needed |
+
+### template
+
+The template library: list the starter patches, or open one as an untitled copy
+
+| argument | type | |
+|---|---|---|
+| `name` | text |  |
+
+Answers: templates, or opened
+
+```json
+{}
+```
 
 ## help
 
@@ -1026,6 +1083,41 @@ Sample studio: generate, slice, edit, zoom, record, export. set|generate|status|
 | `action` | text | needed |
 | `args` | list |  |
 | `fields` | object |  |
+
+## live
+
+### host.automate
+
+Give a control a DAW automation slot, or take it away (used when Infinite runs as a plugin) (changes the patch)
+
+| argument | type | |
+|---|---|---|
+| `node` | node | needed |
+| `key` | text | needed |
+| `on` | bool | default true |
+
+Answers: slot
+
+```json
+{"key": "freq", "node": 1}
+```
+
+### projector
+
+Open a node's picture in its own window for a second screen or projector, make it fullscreen, or close it
+
+| argument | type | |
+|---|---|---|
+| `node` | node | needed |
+| `open` | bool | default true |
+| `fullscreen` | bool |  |
+| `transparent` | bool |  |
+
+Answers: open and fullscreen
+
+```json
+{"node": 1}
+```
 
 ## materials
 
@@ -1204,7 +1296,7 @@ Edit an MSEG curve as the Curve Editor does: draw, line, erase, bend, stamp a re
 | argument | type | |
 |---|---|---|
 | `node` | node | needed |
-| `do` | text |  |
+| `do` | tool / view / interp / handles / quantise / copy / paste / delete / draw / line / erase / bend / add / move / stamp / save / get / reverse / invert / mirror / simplify / humanize / fill / normalise / smooth | needed |
 | `value` | text |  |
 | `points` | any |  |
 | `stroke` | list |  |
@@ -1393,12 +1485,13 @@ Wire a node's free inputs from its neighbours (changes the patch)
 
 ### browser.favorite
 
-Star or unstar a node type in the browser (leave out on to flip it)
+Star or unstar something in the browser: a node type, or with kind= a sample or media path, plugin id or Field preset (leave out on to flip it)
 
 | argument | type | |
 |---|---|---|
 | `type` | text | needed |
 | `on` | bool |  |
+| `kind` | node / sample / media / plugin / field | default node |
 
 Answers: type, favorite
 
@@ -2801,6 +2894,20 @@ Answers: tool, and what it did
 
 ## window
 
+### clipboard
+
+Read the clipboard's text, or put text on it
+
+| argument | type | |
+|---|---|---|
+| `text` | text |  |
+
+Answers: text
+
+```json
+{}
+```
+
 ### fit_view
 
 Fit the canvas to the window
@@ -2822,6 +2929,28 @@ Show a node's control to the user
 |---|---|---|
 | `node` | node | needed |
 | `key` | text |  |
+
+### history
+
+The History panel: list its rows, set its options, purge or clear, delete a row, or use a row as the History Brush source or as a new 2D document
+
+| argument | type | |
+|---|---|---|
+| `do` | list / options / purge / clear / source / newDocument / delete | default list |
+| `undos` | int |  |
+| `redos` | int |  |
+| `name` | text |  |
+| `firstSnapshot` | bool |  |
+| `snapshotOnSave` | bool |  |
+| `nonLinear` | bool |  |
+| `newSnapshotDialog` | bool |  |
+| `visibilityUndoable` | bool |  |
+
+Answers: rows and options
+
+```json
+{"do": "list"}
+```
 
 ### panel
 
@@ -2876,3 +3005,34 @@ Show or hide every node's controls, the metronome, clear the viewport cards
 | `on` | bool |  |
 | `accent` | bool |  |
 | `volume` | number |  |
+
+### viewport
+
+The viewport panel: open or close it, size it, choose which nodes it shows
+
+| argument | type | |
+|---|---|---|
+| `open` | bool |  |
+| `width` | number |  |
+| `height` | number |  |
+| `nodes` | list |  |
+
+Answers: open, width, height, nodes
+
+```json
+{"open": true}
+```
+
+### window.picture
+
+Write a picture of the whole app window to a PNG file
+
+| argument | type | |
+|---|---|---|
+| `path` | text | needed |
+
+Answers: path
+
+```json
+{"path": "/tmp/window.png"}
+```
