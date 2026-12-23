@@ -319,6 +319,10 @@ namespace params
       constexpr float every_hi = 20.0f;
       constexpr float speed_hi = 2.0f;
       constexpr float bulge_hi = 3.0f;
+      constexpr float pace_lo = 0.6f;
+      constexpr float pace_hi = 1.65f;
+      constexpr float gaze_hi = 30.0f;
+      constexpr float breath_hi = 3.0f;
       constexpr float size_lo = 0.05f;
       constexpr float size_hi = 10.0f;
       constexpr float turn_hi = 180.0f;

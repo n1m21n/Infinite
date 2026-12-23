@@ -37,6 +37,8 @@ namespace I18n
    void ApplyPending(); // call between frames (and once before the first font bake)
    bool HasPending();
    const std::string& CurrentLanguage();
+   // While on, T() gives back the English key: agents name menu rows the same way in every language.
+   void KeysOnly(bool on);
 
    // Plain text (Text, tooltips, format strings): "Speichern". No ID suffix.
    const char* T(const char* key);

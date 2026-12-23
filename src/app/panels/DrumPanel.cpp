@@ -396,7 +396,7 @@ namespace app
                   gDrumPanelDock = 0;
                if (MenuParts::Item(L("Drums at Top"), nullptr, top) && !top)
                   gDrumPanelDock = 3;
-               ImGui::EndMenu();
+               MenuParts::EndMenu();
             }
             MenuParts::Separator();
             if (MenuParts::Item(L("Close Drums")))
@@ -1177,7 +1177,7 @@ namespace app
                if (std::string(all[i].category) == cats[c])
                   if (MenuParts::Item((std::string(all[i].name) + "##g" + std::to_string(i)).c_str(), nullptr, n->patternName == all[i].name))
                      ApplyDrumGroove(n, i, n->patternPart);
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
          MenuParts::Separator();
          if (MenuParts::SubMenu(L("My grooves")))
@@ -1192,7 +1192,7 @@ namespace app
                MenuParts::Separator();
             if (MenuParts::Item(L("Open grooves folder")))
                RevealDrumGrooveDir();
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
          MenuParts::EndPopup();
       }

@@ -41,6 +41,13 @@ namespace Walker
    struct Skill3 { std::array<Gains3, kFootings> on; };
    Skill3 Everywhere3(const Gains3& gains);
    const Skill3& Person3();
+   // The same person at another speed (metres a second) and in another mood: -1
+   // slumped, 1 proud. Blends walks that were each tuned on level ground; on
+   // slopes and stairs it stays Person3.
+   struct Style { double speed, mood; Gains3 on; };
+   const std::vector<Style>& Styles();
+   constexpr double kOwnSpeed = 1.25;
+   Skill3 Styled(double speed, double mood);
 
    // A turn: the heading moves to `angle` (radians, to the right) between two times.
    struct Turn { double at = 1e9, takes = 3.0, angle = 0.0, from = 0.0; };
@@ -68,14 +75,22 @@ namespace Walker
       double lean = 0;                           // degrees the trunk leans forward by, on average
    };
 
+   // Where a walk begins, radians to the right, and how: its speed as a share of
+   // the usual, both thighs further forward, the front leg further out (radians).
+   struct Spot3 { double x = 0, z = 0, heading = 0, pace = 1, thighs = 0, reach = 0; };
+   struct Motion3 { Vec3 speed; double leanRate = 0; };            // of the hips; radians a second, forward
+
    class Body3
    {
    public:
       Body3(const Skill3& skill, const Ground& ground, const Push3& push = {}, const Turn& turn = {});
+      Body3(const Skill3& skill, const Ground& ground, const Spot3& at);
       void Step();
       void Shove(double forward, double side, double seconds) { mPush = { mTime, seconds, forward, side }; }
+      void Learn(const Skill3& skill) { mSkill = skill; }      // from the next step on
       void Head(double angle, double takes) { mTurn = { mTime, takes, angle, mWant }; }   // radians to the right, from now on
       Pose3 Now() const;
+      Motion3 Going() const { return { { mV[0], mV[1], mV[2] }, mLeanRate }; }
       bool Down(int leg) const { return mDown[leg]; }
       double Time() const { return mTime; }
       bool Fallen() const { return mFallen; }

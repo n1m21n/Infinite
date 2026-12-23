@@ -77,8 +77,12 @@ namespace
       return it == gGen->table.end() ? nullptr : it->second.c_str();
    }
 
+   bool gKeysOnly = false;
+
    const char* Translate(const char* ctx, const char* key)
    {
+      if (gKeysOnly && key != nullptr)
+         return key;
       if (key == nullptr)
          return "";
       if (PseudoOn() && key[0] != '\0')
@@ -313,6 +317,11 @@ void ApplyPending()
    gRetired = std::move(gGen);
    gGen = std::move(next);
    gCurrent = gPending;
+}
+
+void KeysOnly(bool on)
+{
+   gKeysOnly = on;
 }
 
 const std::string& CurrentLanguage()

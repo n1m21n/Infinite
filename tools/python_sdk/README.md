@@ -20,6 +20,25 @@ The SDK needs the Infinite app. It finds it through `$INFINITE_BIN`, `/Applicati
 
 ## Quickstart
 
+### 0. Drive the whole app
+
+Every command of Infinite, in the window you have open or in a session of its own:
+
+```python
+from infinite.app import App
+
+with App() as app:
+    print(app.search("bevel some edges"))          # finds the command
+    ball = app.scene.add(what="Sphere", name="ball")
+    app.see(ball["index"], save="ball.png")
+
+    with app.step("two lights") as s:              # one undo step, all or nothing
+        s.scene.add(what="Light", name="key")
+        s.scene.add(what="Light", name="fill")
+
+    app.run("for (let i = 0; i < 500; i++) api.add({type: 'Cube', x: i * 40, y: 0})")   # fastest for many edits
+```
+
 ### 1. Render an Audio-Reactive Video in 2 Lines
 
 ```python

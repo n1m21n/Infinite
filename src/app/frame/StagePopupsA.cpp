@@ -106,7 +106,7 @@ void DrawPopupsA(FrameCtx& fc)
                AddNodeToArrangeTimeline(gn.index, Arrange::kLaneVideo);
             if (MenuParts::Item(L("Audio")))
                AddNodeToArrangeTimeline(gn.index, Arrange::kLaneAudio);
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
          if (MenuParts::SubMenu(L("Session")))
          {
@@ -114,7 +114,7 @@ void DrawPopupsA(FrameCtx& fc)
                AddNodeToArrangeSession(gn.index, Arrange::kLaneVideo);
             if (MenuParts::Item(L("Audio")))
                AddNodeToArrangeSession(gn.index, Arrange::kLaneAudio);
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
       }
       else
@@ -129,7 +129,7 @@ void DrawPopupsA(FrameCtx& fc)
          view3DAddFrom = gn.index;
       if (MenuParts::Item(L("2D View"), nullptr, false, View2DCanAdd(gn)))
          view2DAddFrom = gn.index;
-      ImGui::EndMenu();
+      MenuParts::EndMenu();
    };
 
       ImGui::SetNextWindowSizeConstraints(ImVec2(0, 0), ImVec2(tok::stage_popups_a_window_w_md, ImMax(tok::stage_popups_a_max_min, ImGui::GetMainViewport()->Size.y - tok::stage_popups_a_span))); // popups: capped width, scroll past the window
@@ -247,7 +247,7 @@ void DrawPopupsA(FrameCtx& fc)
                      gPatchDirty = true;
                   }
                }
-               ImGui::EndMenu();
+               MenuParts::EndMenu();
             }
             if (MenuParts::Item(L("Change Colour...")))
             {
@@ -339,7 +339,7 @@ void DrawPopupsA(FrameCtx& fc)
                      FactoryPresets::Apply(gn->node.get(), gn->typeName, pi);
                      gPatchDirty = true;
                   }
-               ImGui::EndMenu();
+               MenuParts::EndMenu();
             }
             addToMenu(*gn);
 
@@ -394,7 +394,7 @@ void DrawPopupsA(FrameCtx& fc)
                            if (MenuParts::Item(label, nullptr, projector->monitorIndex == i))
                               MoveProjectorToMonitor(*projector, i);
                         }
-                        ImGui::EndMenu();
+                        MenuParts::EndMenu();
                      }
                      // Reopens the window: a framebuffer's alpha is fixed when its window is created.
                      if (MenuParts::Item(L("Transparent window"), nullptr, projector->transparent, !projector->fullscreen))
@@ -407,7 +407,7 @@ void DrawPopupsA(FrameCtx& fc)
                      MenuParts::Separator();
                      if (MenuParts::Item(L("Close window")))
                         CloseProjectorWindowFor(gn->index);
-                     ImGui::EndMenu();
+                     MenuParts::EndMenu();
                   }
                }
                else
@@ -415,7 +415,7 @@ void DrawPopupsA(FrameCtx& fc)
                   if (MenuParts::Item(L("Open in new window"), nullptr, false, canPanel))
                      OpenProjectorWindow(window, *gn);
                }
-               ImGui::EndMenu();
+               MenuParts::EndMenu();
             }
 
             MenuParts::Separator();

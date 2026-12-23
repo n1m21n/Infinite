@@ -136,6 +136,49 @@ namespace Walker
          g[i] = i < kGains ? flat[i] : kMore[i - kGains].start;
       return g;
    }
+   const std::vector<Style>& Styles()
+   {
+      static const std::vector<Style> kStyles = {
+#include "core/Walker3Styles.gen.h"
+      };
+      return kStyles;
+   }
+
+   Skill3 Styled(double speed, double mood)
+   {
+      Skill3 out = Person3();
+      const Style* side = nullptr;
+      bool any = false;
+      for (const Style& s : Styles())
+      {
+         any = any || s.mood == 0.0;
+         if (s.mood * mood > 0.0)
+            side = &s;
+      }
+      if (!any)
+         return out;
+      const auto at = [&](double v, int i) {
+         const Style *a = nullptr, *b = nullptr;
+         for (const Style& s : Styles())
+            if (s.mood == 0.0)
+            {
+               if (s.speed <= v && (!a || s.speed > a->speed)) a = &s;
+               if (s.speed >= v && (!b || s.speed < b->speed)) b = &s;
+            }
+         a = a ? a : b, b = b ? b : a;
+         const double t = b->speed > a->speed ? (v - a->speed) / (b->speed - a->speed) : 0.0;
+         return a->on[i] + (b->on[i] - a->on[i]) * t;
+      };
+      for (int i = 0; i < kGains3; i++)
+      {
+         out.on[kFlat][i] = at(speed, i);
+         // A mood is what tuning it changed, over the same speed without it.
+         if (side)
+            out.on[kFlat][i] += std::min(1.0, std::fabs(mood)) * (side->on[i] - at(side->speed, i));
+      }
+      return out;
+   }
+
    const Skill3& Person3()
    {
       static const Skill3 kPerson = {{{
@@ -200,6 +243,40 @@ namespace Walker
       for (int j = 0; j < 3; j++)
          mReport.jointMin[j] = 1e9, mReport.jointMax[j] = -1e9;
       mReport.print = 1469598103934665603ull;
+   }
+
+   Body3::Body3(const Skill3& skill, const Ground& ground, const Spot3& at)
+      : Body3(skill, ground)
+   {
+      const double c = std::cos(at.heading), s = std::sin(at.heading);
+      const double y = -std::sin(0.5 * at.heading), w = std::cos(0.5 * at.heading), z = mTurned[3], q = mTurned[0];
+      mTurned[0] = w * q, mTurned[1] = y * z, mTurned[2] = y * q, mTurned[3] = w * z;
+      FromQuat(mTurned, mRot);
+      const double ahead = mV[0] * at.pace, side = mV[2];
+      for (int l = 0; l < 2; l++)
+         mJoint[l][1] += at.thighs + (l == 0 ? at.reach : 0.0);
+      mJoint[0][3] -= at.reach;
+      mV[0] = c * ahead - s * side, mV[2] = s * ahead + c * side;
+      mTurn.angle = mTurn.from = mHeading = at.heading;
+      mAt[0] = at.x, mAt[2] = at.z;
+      for (int i = 0; i < (int)(2.0 * kFeelTime / (kFeelEvery * kStep)); i++)
+         Feel();                                 // it knows what it stands on
+      Leg leg[2];
+      Shape(leg);
+      double low = 1e9;
+      for (int l = 0; l < 2; l++)
+         for (const auto& p : kSoleAt)
+         {
+            double d[3];
+            Place(leg[l].turn[2], p[0], -kSole, p[1], d);
+            low = std::min(low, leg[l].ankle[1] + d[1] - mGround.Height(leg[l].ankle[0] + d[0]));
+         }
+      mAt[1] -= low;
+      Shape(leg);
+      for (int l = 0; l < 2; l++)
+         for (int i = 0; i < 3; i++)
+            mAnkle[l][i] = leg[l].ankle[i];
+      Lean();
    }
 
    void Body3::Shape(Leg leg[2]) const

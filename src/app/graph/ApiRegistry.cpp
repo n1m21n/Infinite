@@ -205,6 +205,7 @@ namespace app::api
          DeclareField();
          DeclareScene();
          DeclareScene3D();
+         DeclareView2D();
          DeclareWhy();
          DeclareMeasure();
          DeclareTree();

@@ -542,7 +542,7 @@ namespace
                gPianoRollDock = 0;
             if (MenuParts::Item(L("Piano Roll at Top"), nullptr, top) && !top)
                gPianoRollDock = 3;
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
          MenuParts::Separator();
          if (MenuParts::Item(L("Close Piano Roll")))
@@ -3364,12 +3364,12 @@ namespace
       if (MenuParts::SubMenu(L("Quantise")))
       {
          DrawQuantItems(page, true);
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::SubMenu(L("Fx")))
       {
          DrawFunctionItems(page);
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       MenuParts::Separator();
       if (MenuParts::Item(L("Delete"), Keymap::Text(Keymap::Act::DeleteAlt)))

@@ -94,6 +94,7 @@ namespace app::api
    void DeclareField();
    void DeclareScene();
    void DeclareScene3D();
+   void DeclareView2D();
    void DeclareWhy();
    void DeclareMeasure();
    void DeclareTree();

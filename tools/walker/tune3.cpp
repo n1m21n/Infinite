@@ -111,6 +111,20 @@ int main(int argc, char** argv)
       std::fclose(f);
       return 0;
    }
+   if (what == "styles")             // styles OUT.gen.h FILE SPEED MOOD, FILE SPEED MOOD...
+   {
+      FILE* f = std::fopen(argv[2], "w");
+      std::fprintf(f, "// Written by tools/walker/tune3.cpp (walktune3 styles). Speed, mood, then the level-ground gains.\n");
+      for (int a = 3; a + 2 < argc; a += 3)
+      {
+         const Skill3 g = Load(argv[a]);
+         std::fprintf(f, "{ %s, %s, {{", argv[a + 1], argv[a + 2]);
+         for (int i = 0; i < kGains3; i++) std::fprintf(f, "%s%.9g", i ? ", " : " ", g.on[kFlat][i]);
+         std::fprintf(f, " }} },\n");
+      }
+      std::fclose(f);
+      return 0;
+   }
    if (what == "poses")
    {
       const Case& c = cases[argc > 3 ? std::atoi(argv[3]) : 0];

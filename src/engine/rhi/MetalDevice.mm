@@ -158,7 +158,7 @@ inline bool unlitBy(float unlit, int i) { return i < 32 && ((as_type<uint>(unlit
 #else
 #define VPOS [[position]]
 #endif
-struct VOut { float4 pos VPOS; float3 wp; float3 n; float2 uv; float3 lp; float3 cw; float orand [[flat]]; uint iid [[flat]]; }; // cw: curvature, cavity (row 4.4), attr (row 3.3); orand: the copy's random (row 7.2)
+struct VOut { float4 pos VPOS; float3 wp; float3 n; float2 uv; float3 lp; float3 cw; float3 tint; float orand [[flat]]; uint iid [[flat]]; }; // cw: curvature, cavity (row 4.4), attr (row 3.3); orand: the copy's random (row 7.2)
 
 vertex VOut r_vs(uint vid [[vertex_id]], const device float* v [[buffer(0)]], constant FrameU& f [[buffer(1)]],
                  constant InstU& m [[buffer(2)]])
@@ -169,7 +169,7 @@ vertex VOut r_vs(uint vid [[vertex_id]], const device float* v [[buffer(0)]], co
    float4 c = f.viewProj * w;
    c.z = (c.z + c.w) * 0.5; // GL clip depth -1..1 to Metal 0..1
    c.y = -c.y;              // the shared image is read by GL, whose row 0 is the bottom
-   VOut o; o.pos = c; o.wp = w.xyz; o.n = (m.normalM * float4(n, 0.0)).xyz; o.uv = float2(0.0); o.lp = p; o.cw = float3(0.0); o.orand = m.mat.objRand; o.iid = 0u; return o;
+   VOut o; o.pos = c; o.wp = w.xyz; o.n = (m.normalM * float4(n, 0.0)).xyz; o.uv = float2(0.0); o.lp = p; o.cw = float3(0.0); o.tint = float3(1.0); o.orand = m.mat.objRand; o.iid = 0u; return o;
 }
 
 float3 sampleEnv(constant FrameU& f, texture2d<float> et, float3 dir, float rough)
@@ -263,7 +263,14 @@ float sunVis(instance_acceleration_structure tlas, constant RInst* inst, bool th
    }
    return v / 16.0;
 }
-struct RInst { ulong vb; ulong ib; ulong uvb; ulong wr; float4x4 normalM; MatRec mat; }; // the rays' view: mesh buffers + the same record (base times the albedo map's mean on GI rays)
+struct RInst { ulong vb; ulong ib; ulong uvb; ulong wr; ulong cb; ulong pad; float4x4 normalM; MatRec mat; }; // the rays' view: mesh buffers + the same record (base times the albedo map's mean on GI rays)
+// The colour the mesh itself carries at a hit (white without one).
+inline float3 meshTint(constant RInst& I, uint3 ix, float3 w)
+{
+   if (I.mat.tint < 0.5 || I.cb == 0) return float3(1.0);
+   const device packed_float3* c = reinterpret_cast<const device packed_float3*>(I.cb);
+   return float3(c[ix.x]) * w.x + float3(c[ix.y]) * w.y + float3(c[ix.z]) * w.z;
+}
 // Row 4.2 shadow linking: li >= 0 only for a light some object lets through (color.w -1); that object's bit li is set.
 // The record of what a ray hit. Copies merged into one structure are its geometries: the first has the structure's own
 // record, the others follow each other from the one its normalM[3][3] names.
@@ -333,7 +340,7 @@ float3 shadeHit(constant FrameU& f, texture2d<float> et, instance_acceleration_s
    if (dot(n, d) > 0.0) n = -n;
    const float3 p = o + d * h.distance;
    const bool hairH = I.mat.hairRadialNeg < 0.0 && float(h.primitive_id) >= I.mat.hairFrom;
-   float3 base = hairH ? hairAlbedo(float3(I.mat.hairSigma), -I.mat.hairRadialNeg) : float3(I.mat.base); float metal = hairH ? 0.0 : I.mat.metallic;
+   float3 base = hairH ? hairAlbedo(float3(I.mat.hairSigma), -I.mat.hairRadialNeg) : float3(I.mat.base) * meshTint(I, ix, w); float metal = hairH ? 0.0 : I.mat.metallic;
    float hitRough = I.mat.roughness; float3 hitEm = float3(I.mat.emission);
 #if FLD_MAT_ANY
    // Field material program (row 1.4): reflection and GI rays see what the camera sees. Base, metallic, roughness and
@@ -1076,7 +1083,7 @@ fragment FOut r_fs(VOut in [[stage_in]], constant FrameU& f [[buffer(1)]], const
 {
    float3 n = normalize(in.n);
    if (!frontF) n = -n; // a flat mesh's back side (drawn without culling), as GL's uTwoSided
-   float3 base = float3(m.mat.base);
+   float3 base = float3(m.mat.base) * in.tint;
    float metalIn = m.mat.metallic, roughIn = m.mat.roughness;
    // Hair: from triangle shc.w on (a Fur mesh's strands; the skin keeps the material). The vertex normal is the strand.
    const bool hairM = kHair && m.mat.hairRadialNeg < 0.0 && float(prim) >= m.mat.hairFrom;
@@ -2584,7 +2591,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
          if (dot(gn, gn) > 1e-30) { gn = normalize(gn); n = dot(gn, d) > 0.0 ? -gn : gn; }
       }
       const float3 p = o + d * h.distance;
-      float3 base = hairM ? hairAlbedo(float3(I.mat.hairSigma), -I.mat.hairRadialNeg) : float3(I.mat.base); float metal = hairM ? 0.0 : clamp(I.mat.metallic, 0.0, 1.0); float rough = clamp(I.mat.roughness, 0.045, 1.0);
+      float3 base = hairM ? hairAlbedo(float3(I.mat.hairSigma), -I.mat.hairRadialNeg) : float3(I.mat.base) * meshTint(I, ix, w3); float metal = hairM ? 0.0 : clamp(I.mat.metallic, 0.0, 1.0); float rough = clamp(I.mat.roughness, 0.045, 1.0);
       const float3 ns = n; // the surface's own side: ray origins and the light / bounce gates use it, not the mapped normal
       // The cache answers wherever its cells cannot be seen: past a wide bounce. (Letting it answer after
       // a rough metal too was 10% faster and less true: the metal scene's error rose by a sixth.)
@@ -3154,7 +3161,7 @@ kernel void args_k(device atomic_uint* cnt [[buffer(0)]], device uint* argsMesh 
 }
 // Same varyings as VOut (uv, lp zero) so rp_fs and the MRT fragment link with it; Metal refuses a fragment input the
 // vertex stage does not write.
-struct VOutP { float4 pos [[position]]; float3 wp; float3 n; float2 uv; float3 lp; float ps [[point_size]]; uint iid [[flat]]; };
+struct VOutP { float4 pos [[position]]; float3 wp; float3 n; float2 uv; float3 lp; float3 tint; float ps [[point_size]]; uint iid [[flat]]; };
 // Points are sub-detail copies: lit by the first light and the ambient only, no PBR, no shadows.
 fragment float4 rp_fs(VOut in [[stage_in]], constant FrameU& f [[buffer(1)]], constant InstU& m [[buffer(2)]])
 {
@@ -3179,7 +3186,7 @@ vertex VOutP rp_vs(uint iid [[instance_id]], constant FrameU& f [[buffer(1)]], c
    float4 c = f.viewProj * w;
    c.z = (c.z + c.w) * 0.5;
    c.y = -c.y;
-   VOutP o; o.iid = 0u; o.pos = c; o.wp = w.xyz; o.n = normalize(f.eye.xyz - w.xyz); o.uv = float2(0.0); o.lp = float3(0.0);
+   VOutP o; o.iid = 0u; o.tint = float3(1.0); o.pos = c; o.wp = w.xyz; o.n = normalize(f.eye.xyz - w.xyz); o.uv = float2(0.0); o.lp = float3(0.0);
    o.ps = clamp(length(m[0].xyz) * pxK / max(c.w, 1e-4), 1.5, 16.0); return o;
 }
 vertex VOut ri_vs(uint vid [[vertex_id]], uint iid [[instance_id]], const device float* v [[buffer(0)]], constant FrameU& f [[buffer(1)]],
@@ -3192,7 +3199,7 @@ vertex VOut ri_vs(uint vid [[vertex_id]], uint iid [[instance_id]], const device
    float4 c = f.viewProj * w;
    c.z = (c.z + c.w) * 0.5;
    c.y = -c.y;
-   VOut o; o.pos = c; o.wp = w.xyz; o.n = (m * float4(n, 0.0)).xyz; o.uv = float2(0.0); o.lp = p; o.cw = float3(0.0); o.orand = 0.0; o.iid = 0u; return o;
+   VOut o; o.pos = c; o.wp = w.xyz; o.n = (m * float4(n, 0.0)).xyz; o.uv = float2(0.0); o.lp = p; o.cw = float3(0.0); o.tint = float3(1.0); o.orand = 0.0; o.iid = 0u; return o;
 }
 vertex VOut ri_vs_old(uint vid [[vertex_id]], uint iid [[instance_id]], const device float* v [[buffer(0)]], constant FrameU& f [[buffer(1)]],
                   const device float4x4* models [[buffer(5)]])
@@ -3204,12 +3211,12 @@ vertex VOut ri_vs_old(uint vid [[vertex_id]], uint iid [[instance_id]], const de
    float4 c = f.viewProj * w;
    c.z = (c.z + c.w) * 0.5;
    c.y = -c.y;
-   VOut o; o.pos = c; o.wp = w.xyz; o.n = (m * float4(n, 0.0)).xyz; o.uv = float2(0.0); o.lp = p; o.cw = float3(0.0); o.orand = 0.0; o.iid = 0u; return o; // uniform scale: the model's 3x3 turns normals
+   VOut o; o.pos = c; o.wp = w.xyz; o.n = (m * float4(n, 0.0)).xyz; o.uv = float2(0.0); o.lp = p; o.cw = float3(0.0); o.tint = float3(1.0); o.orand = 0.0; o.iid = 0u; return o; // uniform scale: the model's 3x3 turns normals
 }
 // Runs: consecutive instances sharing a mesh and material drawn in one instanced call; per-copy data from a buffer.
 vertex VOut rr_vs(uint vid [[vertex_id]], uint iid [[instance_id]], const device float* v [[buffer(0)]], constant FrameU& f [[buffer(1)]],
                   const device InstU* ms [[buffer(10)]], constant uint& first [[buffer(11)]], const device float* uvs [[buffer(12)]],
-                  const device float* wr [[buffer(13)]], const device uint* who [[buffer(14)]])
+                  const device float* wr [[buffer(13)]], const device uint* who [[buffer(14)]], const device packed_float3* tints [[buffer(15)]])
 {
    const uint at = who[first + iid];
    const device InstU& m = ms[at];
@@ -3219,7 +3226,7 @@ vertex VOut rr_vs(uint vid [[vertex_id]], uint iid [[instance_id]], const device
    float4 c = f.viewProj * w;
    c.z = (c.z + c.w) * 0.5;
    c.y = -c.y;
-   VOut o; o.pos = c; o.wp = w.xyz; o.n = (m.normalM * float4(n, 0.0)).xyz; o.uv = float2(uvs[vid * 2], uvs[vid * 2 + 1]); o.lp = p; o.cw = float3(wr[vid * 3], wr[vid * 3 + 1], wr[vid * 3 + 2]); o.orand = m.mat.objRand; o.iid = at + 1u; return o;
+   VOut o; o.pos = c; o.wp = w.xyz; o.n = (m.normalM * float4(n, 0.0)).xyz; o.uv = float2(uvs[vid * 2], uvs[vid * 2 + 1]); o.lp = p; o.cw = float3(wr[vid * 3], wr[vid * 3 + 1], wr[vid * 3 + 2]); o.tint = m.mat.tint > 0.5 ? float3(tints[vid]) : float3(1.0); o.orand = m.mat.objRand; o.iid = at + 1u; return o;
 }
 struct SOut { float4 pos [[position]]; };
 vertex SOut shr_vs(uint vid [[vertex_id]], uint iid [[instance_id]], const device float* v [[buffer(0)]], constant float4x4& lvp [[buffer(1)]],
@@ -3397,8 +3404,8 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
 
 
    using namespace rr;
-   struct RInstH { uint64_t vb, ib, uvb, wr; float normalM[16]; R3dMatH mat; };
-   static_assert(sizeof(RInstH) == 480, "RInst layout as the shader's");
+   struct RInstH { uint64_t vb, ib, uvb, wr, cb, pad; float normalM[16]; R3dMatH mat; };
+   static_assert(sizeof(RInstH) == 496, "RInst layout as the shader's");
 
    class MetalRaster final : public RasterRenderer
    {
@@ -3481,6 +3488,8 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          bool Flat() const { const float e[3] = { hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2] }; const float mx = std::max({ e[0], e[1], e[2] }); return mx > 0.0f && std::min({ e[0], e[1], e[2] }) <= mx * 1e-4f; }
          id<MTLBuffer> tvb = nil, tib = nil, tuvb = nil; NSUInteger tcount = 0;
          id<MTLBuffer> wb = nil, twb = nil; // row 4.4: curvature, cavity per vertex (zeros when not baked)
+         id<MTLBuffer> cb = nil, tcb = nil; // a colour per vertex, nil without one
+         id<MTLBuffer> RT() const { return tvb ? tcb : cb; }
          id<MTLBuffer> RW() const { return tvb ? twb : wb; }
          id<MTLBuffer> RV() const { return tvb ? tvb : vb; }
          id<MTLBuffer> RI() const { return tvb ? tib : ib; }
@@ -3955,7 +3964,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             if (in.mesh >= 0 && in.mesh < (int)mMeshes.size())
             {
                const Gpu& g = mMeshes[in.mesh];
-               o.vb = g.RV().gpuAddress; o.ib = g.RI().gpuAddress; o.uvb = g.RU().gpuAddress; o.wr = g.RW() ? g.RW().gpuAddress : 0;
+               o.vb = g.RV().gpuAddress; o.ib = g.RI().gpuAddress; o.uvb = g.RU().gpuAddress; o.wr = g.RW() ? g.RW().gpuAddress : 0; o.cb = g.RT() ? g.RT().gpuAddress : 0;
                if (g.tvb) o.mat.mapNormal = 0.0f; // row 4.3: the relief is geometry now; its bump would count twice
             }
          }
@@ -4129,6 +4138,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             std::memcpy(cur.vb.contents, m.posNormal.data(), m.posNormal.size() * 4);
             cur.uvb = UvBuffer(m);
             cur.wb = WearBuffer(m.wear, m.posNormal.size() / 6);
+            cur.cb = TintBuffer(m.tint, m.posNormal.size() / 6);
             for (int k = 0; k < 3; k++) { cur.lo[k] = 1e30f; cur.hi[k] = -1e30f; }
             for (size_t i = 0; i + 5 < m.posNormal.size(); i += 6)
                for (int k = 0; k < 3; k++)
@@ -4159,6 +4169,10 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       }
    private:
       // Three floats per vertex (curvature, cavity, attr; zeros when the mesh has none), read by rr_vs and the ray hits.
+      id<MTLBuffer> TintBuffer(const std::vector<float>& c, size_t nv)
+      {
+         return c.empty() || c.size() != nv * 3 ? nil : [mDev newBufferWithBytes:c.data() length:c.size() * 4 options:MTLResourceStorageModeShared];
+      }
       id<MTLBuffer> WearBuffer(const std::vector<float>& w, size_t nv)
       {
          const size_t len = std::max<size_t>(nv * 12, 12);
@@ -4251,6 +4265,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                                   length:std::max<size_t>(m.indices.size() * 4, 4) options:MTLResourceStorageModeShared];
          g.uvb = UvBuffer(m);
          g.wb = WearBuffer(m.wear, m.posNormal.size() / 6);
+         g.cb = TintBuffer(m.tint, m.posNormal.size() / 6);
          g.count = (NSUInteger)m.indices.size();
          if (!m.tracePosNormal.empty() && !m.traceIndices.empty())
          {
@@ -4260,6 +4275,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             g.tib = [mDev newBufferWithBytes:m.traceIndices.data() length:m.traceIndices.size() * 4 options:MTLResourceStorageModeShared];
             g.tuvb = UvBuffer(t);
             g.twb = WearBuffer(m.traceWear, m.tracePosNormal.size() / 6);
+            g.tcb = TintBuffer(m.traceTint, m.tracePosNormal.size() / 6);
             g.tcount = (NSUInteger)m.traceIndices.size();
          }
          for (int k = 0; k < 3; k++) { g.lo[k] = 1e30f; g.hi[k] = -1e30f; }
@@ -4495,6 +4511,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                [ze setVertexBuffer:g.vb offset:0 atIndex:0];
                [ze setVertexBuffer:g.uvb offset:0 atIndex:12];
                [ze setVertexBuffer:g.wb offset:0 atIndex:13];
+               [ze setVertexBuffer:(g.cb ? g.cb : g.wb) offset:0 atIndex:15];
                [ze setVertexBytes:&r.at length:4 atIndex:11];
                [ze drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:g.count indexType:MTLIndexTypeUInt32 indexBuffer:g.ib
                            indexBufferOffset:0 instanceCount:r.count];
@@ -4606,7 +4623,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                [enc useResource:g.RV() usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
                [enc useResource:g.RI() usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
                if (g.RU()) [enc useResource:g.RU() usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
-               if (g.RW()) [enc useResource:g.RW() usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
+               if (g.RW()) [enc useResource:g.RW() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RT()) [enc useResource:g.RT() usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
             }
             for (id<MTLAccelerationStructure> b in mBlas)
                [enc useResource:b usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
@@ -4658,6 +4675,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             [enc setVertexBuffer:g.vb offset:0 atIndex:0];
             [enc setVertexBuffer:g.uvb offset:0 atIndex:12];
             [enc setVertexBuffer:g.wb offset:0 atIndex:13];
+               [enc setVertexBuffer:(g.cb ? g.cb : g.wb) offset:0 atIndex:15];
             [enc setVertexBytes:&r.at length:4 atIndex:11];
             [enc drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:g.count indexType:MTLIndexTypeUInt32 indexBuffer:g.ib
                          indexBufferOffset:0 instanceCount:r.count];
@@ -4749,7 +4767,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                [te setFragmentTexture:mHist[prev] atIndex:3];
                [te setFragmentTexture:camKnown ? mNzP : mNz atIndex:4];
                [te useResource:mTlas usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
-               for (const Gpu& g : mMeshes) { [te useResource:g.RV() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; [te useResource:g.RI() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RU()) [te useResource:g.RU() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RW()) [te useResource:g.RW() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; }
+               for (const Gpu& g : mMeshes) { [te useResource:g.RV() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; [te useResource:g.RI() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RU()) [te useResource:g.RU() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RW()) [te useResource:g.RW() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RT()) [te useResource:g.RT() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; }
                for (id<MTLAccelerationStructure> b in mBlas) [te useResource:b usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
                UseMerged(te);
                [te drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
@@ -5214,7 +5232,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                [ce setFragmentBuffer:mCausBuf offset:0 atIndex:7];
                [ce useResource:mCausBuf usage:MTLResourceUsageRead | MTLResourceUsageWrite stages:MTLRenderStageFragment];
                [ce useResource:mTlas usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
-               for (const Gpu& g : mMeshes) { [ce useResource:g.RV() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; [ce useResource:g.RI() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RU()) [ce useResource:g.RU() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RW()) [ce useResource:g.RW() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; }
+               for (const Gpu& g : mMeshes) { [ce useResource:g.RV() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; [ce useResource:g.RI() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RU()) [ce useResource:g.RU() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RW()) [ce useResource:g.RW() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RT()) [ce useResource:g.RT() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; }
                for (id<MTLAccelerationStructure> b in mBlas) [ce useResource:b usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
                UseMerged(ce);
                [ce drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
@@ -5251,7 +5269,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                [e setFragmentTexture:envLight ? mEnvCdf : mEnvBound atIndex:3];
                BindMaps(e);
                [e useResource:mTlas usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
-               for (const Gpu& g : mMeshes) { [e useResource:g.RV() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; [e useResource:g.RI() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RU()) [e useResource:g.RU() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RW()) [e useResource:g.RW() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; }
+               for (const Gpu& g : mMeshes) { [e useResource:g.RV() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; [e useResource:g.RI() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RU()) [e useResource:g.RU() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RW()) [e useResource:g.RW() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; if (g.RT()) [e useResource:g.RT() usage:MTLResourceUsageRead stages:MTLRenderStageFragment]; }
                for (id<MTLAccelerationStructure> b in mBlas) [e useResource:b usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
                UseMerged(e);
                [e setScissorRect:MTLScissorRect{ (NSUInteger)x, (NSUInteger)y, (NSUInteger)tw, (NSUInteger)th }];

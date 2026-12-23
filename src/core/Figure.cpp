@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <functional>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <thread>
@@ -13,9 +14,17 @@ namespace
 {
    constexpr float kSole = -1.08f;
    constexpr float kGrain[3] = { 0.014f, 0.010f, 0.0075f };
-   constexpr float kHeadGrown = 1.7f, kHandGrown = 2.2f;       // drawn larger while the net is laid, for finer points there
-   constexpr int kNear = 12, kHeld = 4;                        // muscles and bones a point listens to
+   constexpr float kHeadGrown = 2.6f, kHandGrown = 2.2f;       // drawn larger while the net is laid, for finer points there
+   constexpr int kNear = 16, kHeld = 4;                        // muscles and bones a point listens to
    constexpr float kEye = 0.0125f;
+   // Rings of an eyeball, degrees off the way it looks; the doubled ones are edges of colour.
+   constexpr float kRing[] = { 0, 10, 10.5f, 19, 27, 27.8f, 34, 41, 48, 55, 62, 70, 80, 92, 120, 150, 180 };
+   constexpr int kRings = sizeof(kRing) / sizeof(kRing[0]), kEyeAround = 32, kPupilRing = 1, kIrisRing = 4;
+   constexpr float kUnderLid = -0.46f;
+   constexpr int kMouthRings = 33, kTeethFrom = 9, kTeethTo = 14;      // the upper teeth: a band just above the cut
+   constexpr float kRed = 0.36f;                                       // how far lip colour reaches
+   constexpr float kLipDeep = 0.012f, kLipRise = 0.002f;               // how far a lip goes back into the mouth, and curls away
+   constexpr float kPart = 0.0035f;                                    // how far a lip goes by itself, the jaw does the rest
 
    Vec operator+(const Vec& a, const Vec& b) { return { a.x + b.x, a.y + b.y, a.z + b.z }; }
    Vec operator-(const Vec& a, const Vec& b) { return { a.x - b.x, a.y - b.y, a.z - b.z }; }
@@ -34,6 +43,24 @@ namespace
       return { m[0] * v.x + m[3] * v.y + m[6] * v.z, m[1] * v.x + m[4] * v.y + m[7] * v.z, m[2] * v.x + m[5] * v.y + m[8] * v.z };
    }
 
+   // The table below was drawn with low shoulders and short arms; this puts them
+   // where they lie on a person with legs this long.
+   Vec Fit(const Vec& v, bool arm)
+   {
+      auto line = [](float y, const float (*k)[2], int n) {
+         int i = 0;
+         while (i + 2 < n && y < k[i + 1][0])
+            i++;
+         return k[i + 1][1] + (y - k[i + 1][0]) * (k[i][1] - k[i + 1][1]) / (k[i][0] - k[i + 1][0]);
+      };
+      static const float kArmAt[4][2] = { { 0.44f, 0.485f }, { 0.17f, 0.152f }, { -0.09f, -0.128f }, { -0.27f, -0.326f } };
+      static const float kTrunkAt[5][2] = { { 0.80f, 0.787f }, { 0.62f, 0.607f }, { 0.46f, 0.508f }, { 0.24f, 0.25f }, { 0.0f, 0.0f } };
+      if (arm)
+         return { v.x * (v.y < -0.09f ? 1.1f : 1.0f), line(v.y, kArmAt, 4), v.z + 0.012f };
+      return v.y > 0.0f ? Vec{ v.x, line(v.y, kTrunkAt, 5), v.z } : v;
+   }
+   bool IsArm(int bone) { return bone >= kMiddle && (bone - kMiddle) % kLimbs >= kArm; }
+
    // ---- the body plan: written for the right side, standing straight
    enum Kind { kAdd, kCut, kFloor };
    struct Rod
@@ -50,20 +77,21 @@ namespace
       Kind kind = kAdd;
    };
    constexpr int L(int limb) { return kMiddle + limb; }
-   enum { HFL, GLU, VAS, HAM, GAS, SOL, TA, HAB, HAD, RF, BFSH };           // as in Walker.h and Walker3.h; checked in WalkerNode.cpp
+   enum { SOL, TA, GAS, VAS, HAM, GLU, HFL, HAB, HAD, RF, BFSH };           // as in Walker.h and Walker3.h; checked in WalkerNode.cpp
 
    std::vector<Rod> Plan()
    {
       std::vector<Rod> r = {
          // trunk
          { kHips, kHips, { -0.012f, -0.015f, -0.06f }, { -0.012f, -0.015f, 0.06f }, 0.092f, 0.092f, 0, 1, 0.05f, kCalm, 0, false },
-         { kHips, kChest, { 0.008f, 0.02f, 0 }, { 0.010f, 0.24f, 0 }, 0.088f, 0.092f, 0, 1.36f, 0.05f, kCalm, 0, false },
-         { kChest, kChest, { 0.0f, 0.24f, 0 }, { -0.018f, 0.40f, 0 }, 0.102f, 0.080f, 0.006f, 1.40f, 0.05f, kCalm, 0, false },
+         { kHips, kChest, { 0.006f, 0.02f, 0 }, { 0.008f, 0.24f, 0 }, 0.092f, 0.095f, 0, 1.46f, 0.05f, kCalm, 0, false },
+         { kChest, kChest, { 0.0f, 0.24f, 0 }, { -0.018f, 0.41f, 0 }, 0.103f, 0.084f, 0.006f, 1.46f, 0.05f, kCalm, 0, false },
          { kHips, kChest, { -0.070f, 0.02f, 0.036f }, { -0.082f, 0.32f, 0.042f }, 0.030f, 0.030f, 0, 1, 0.03f },
          { kChest, kHips, { 0.078f, 0.29f, 0.032f }, { 0.070f, 0.00f, 0.030f }, 0.028f, 0.028f, 0, 1, 0.03f },
-         { kChest, L(kArm), { 0.066f, 0.345f, 0.050f }, { 0.018f, 0.385f, 0.175f }, 0.044f, 0.026f, 0.004f, 1, 0.03f },
-         { kChest, L(kArm), { -0.040f, 0.23f, 0.095f }, { -0.018f, 0.375f, 0.170f }, 0.048f, 0.028f, 0.004f, 1, 0.035f },
-         { kChest, kChest, { -0.030f, 0.455f, 0.03f }, { -0.012f, 0.462f, 0.165f }, 0.036f, 0.030f, 0, 1, 0.04f },
+         { kChest, L(kArm), { 0.062f, 0.350f, 0.050f }, { 0.014f, 0.395f, 0.178f }, 0.046f, 0.034f, 0.004f, 1, 0.045f },
+         { kChest, L(kArm), { -0.040f, 0.23f, 0.095f }, { -0.018f, 0.385f, 0.174f }, 0.050f, 0.034f, 0.004f, 1, 0.045f },
+         { kChest, kChest, { -0.030f, 0.500f, 0.03f }, { -0.012f, 0.446f, 0.165f }, 0.040f, 0.032f, 0, 1, 0.06f },
+         { kChest, kChest, { 0.040f, 0.432f, 0.02f }, { 0.010f, 0.448f, 0.165f }, 0.030f, 0.026f, 0, 1, 0.045f },
          { kChest, kHead, { -0.030f, 0.45f, 0.055f }, { -0.026f, 0.60f, 0.018f }, 0.034f, 0.032f, 0, 1, 0.04f },
          { kChest, kHead, { -0.012f, 0.45f, 0 }, { -0.002f, 0.64f, 0 }, 0.050f, 0.048f, 0, 1, 0.03f, kCalm, 0, false },
          // leg
@@ -85,37 +113,39 @@ namespace
          { L(kShank), L(kShank), { 0.006f, -0.78f, 0.096f }, { -0.002f, -0.985f, 0.095f }, 0.028f, 0.027f, 0, 1.1f, 0.025f },
          // foot
          { L(kFoot), L(kFoot), { -0.044f, -1.043f, 0.095f }, { -0.030f, -1.040f, 0.095f }, 0.034f, 0.034f, 0, 0.95f, 0.03f },
-         { L(kFoot), L(kFoot), { -0.004f, -1.012f, 0.094f }, { 0.120f, -1.058f, 0.090f }, 0.034f, 0.020f, 0, 1.25f, 0.03f },
+         { L(kFoot), L(kFoot), { -0.004f, -1.012f, 0.094f }, { 0.120f, -1.058f, 0.090f }, 0.038f, 0.023f, 0, 1.3f, 0.03f },
          { L(kFoot), L(kFoot), { 0.118f, -1.060f, 0.068f }, { 0.098f, -1.060f, 0.122f }, 0.022f, 0.020f, 0, 1, 0.022f },
-         { L(kFoot), L(kFoot), { 0.130f, -1.063f, 0.070f }, { 0.186f, -1.067f, 0.072f }, 0.017f, 0.0135f, 0, 1, 0.008f },
-         { L(kFoot), L(kFoot), { 0.130f, -1.066f, 0.090f }, { 0.182f, -1.069f, 0.093f }, 0.013f, 0.010f, 0, 1, 0.006f },
-         { L(kFoot), L(kFoot), { 0.124f, -1.066f, 0.105f }, { 0.170f, -1.069f, 0.110f }, 0.012f, 0.0095f, 0, 1, 0.006f },
-         { L(kFoot), L(kFoot), { 0.114f, -1.066f, 0.118f }, { 0.154f, -1.069f, 0.125f }, 0.012f, 0.009f, 0, 1, 0.006f },
-         { L(kFoot), L(kFoot), { 0.100f, -1.066f, 0.129f }, { 0.134f, -1.069f, 0.138f }, 0.012f, 0.009f, 0, 1, 0.006f },
+         { L(kFoot), L(kFoot), { 0.130f, -1.063f, 0.070f }, { 0.186f, -1.067f, 0.072f }, 0.019f, 0.0155f, 0, 1, 0.010f },
+         { L(kFoot), L(kFoot), { 0.130f, -1.066f, 0.090f }, { 0.182f, -1.069f, 0.093f }, 0.0145f, 0.012f, 0, 1, 0.008f },
+         { L(kFoot), L(kFoot), { 0.124f, -1.066f, 0.105f }, { 0.170f, -1.069f, 0.110f }, 0.0140f, 0.0115f, 0, 1, 0.008f },
+         { L(kFoot), L(kFoot), { 0.114f, -1.066f, 0.118f }, { 0.154f, -1.069f, 0.125f }, 0.0135f, 0.011f, 0, 1, 0.008f },
+         { L(kFoot), L(kFoot), { 0.100f, -1.066f, 0.129f }, { 0.134f, -1.069f, 0.138f }, 0.0135f, 0.011f, 0, 1, 0.008f },
          { L(kFoot), L(kFoot), { 0, kSole, 0.095f }, { 0, kSole, 0.095f }, 0, 0, 0, 1, 0.004f, kCalm, 0, true, kFloor },
          // arm
-         { L(kArm), L(kArm), { 0.0f, 0.445f, 0.190f }, { 0.0f, 0.33f, 0.212f }, 0.050f, 0.024f, 0.004f, 1, 0.03f },
-         { L(kArm), L(kFore), { 0.018f, 0.37f, 0.200f }, { 0.008f, 0.145f, 0.200f }, 0.024f, 0.013f, 0.013f, 1, 0.02f, kBiceps, 0.30f },
-         { L(kArm), L(kArm), { -0.018f, 0.40f, 0.204f }, { -0.012f, 0.20f, 0.200f }, 0.029f, 0.024f, 0.007f, 1, 0.02f, kTriceps, 0.22f },
+         { L(kArm), L(kArm), { -0.002f, 0.424f, 0.186f }, { 0.0f, 0.33f, 0.210f }, 0.055f, 0.028f, 0.005f, 1, 0.04f },
+         { L(kArm), L(kFore), { 0.018f, 0.37f, 0.200f }, { 0.008f, 0.145f, 0.200f }, 0.028f, 0.016f, 0.012f, 1, 0.025f, kBiceps, 0.30f },
+         { L(kArm), L(kArm), { -0.018f, 0.40f, 0.204f }, { -0.012f, 0.20f, 0.200f }, 0.033f, 0.027f, 0.006f, 1, 0.025f, kTriceps, 0.22f },
          { L(kElbow), L(kElbow), { -0.004f, 0.172f, 0.187f }, { -0.004f, 0.172f, 0.213f }, 0.027f, 0.027f, 0, 1, 0.02f },
-         { L(kFore), L(kFore), { 0.004f, 0.145f, 0.204f }, { 0.0f, -0.04f, 0.200f }, 0.034f, 0.023f, 0.006f, 1.08f, 0.02f },
+         { L(kFore), L(kFore), { 0.004f, 0.145f, 0.204f }, { 0.0f, -0.04f, 0.200f }, 0.039f, 0.025f, 0.007f, 1.08f, 0.02f },
          { L(kFore), L(kHand), { 0.0f, -0.03f, 0.200f }, { 0.0f, -0.10f, 0.200f }, 0.024f, 0.022f, 0, 0.80f, 0.02f },
          // hand: the palm faces the thigh
-         { L(kHand), L(kHand), { 0.004f, -0.115f, 0.200f }, { 0.002f, -0.165f, 0.200f }, 0.033f, 0.038f, 0, 0.42f, 0.012f },
+         { L(kHand), L(kHand), { 0.004f, -0.115f, 0.200f }, { 0.002f, -0.165f, 0.200f }, 0.037f, 0.043f, 0, 0.42f, 0.014f },
          { L(kHand), L(kFinger), { 0.018f, -0.105f, 0.196f }, { 0.036f, -0.135f, 0.188f }, 0.014f, 0.012f, 0.002f, 1, 0.012f },
          // head
          { kHead, kHead, { -0.018f, 0.758f, 0 }, { 0.012f, 0.765f, 0 }, 0.086f, 0.084f, 0, 0.86f, 0.03f, kCalm, 0, false },
          { kHead, kHead, { 0.030f, 0.725f, 0 }, { 0.038f, 0.660f, 0 }, 0.062f, 0.042f, 0, 0.92f, 0.03f, kCalm, 0, false },
-         { kJaw, kJaw, { 0.058f, 0.628f, 0 }, { 0.040f, 0.640f, 0 }, 0.025f, 0.034f, 0, 1.1f, 0.02f, kCalm, 0, false },
-         { kJaw, kJaw, { -0.004f, 0.668f, 0.046f }, { 0.050f, 0.630f, 0.012f }, 0.018f, 0.020f, 0, 1, 0.02f },
+         { kJaw, kJaw, { 0.062f, 0.630f, 0 }, { 0.040f, 0.642f, 0 }, 0.026f, 0.036f, 0, 1.1f, 0.02f, kCalm, 0, false },
+         { kJaw, kJaw, { -0.002f, 0.668f, 0.044f }, { 0.050f, 0.634f, 0.012f }, 0.016f, 0.020f, 0, 1, 0.035f },
+         { kHead, kHead, { 0.040f, 0.702f, 0.026f }, { 0.036f, 0.660f, 0.026f }, 0.032f, 0.028f, 0, 1, 0.03f },
+         { kHead, kHead, { 0.050f, 0.672f, 0.0f }, { 0.046f, 0.670f, 0.012f }, 0.034f, 0.030f, 0, 1, 0.025f },
          { kHead, kHead, { 0.066f, 0.690f, 0.036f }, { 0.030f, 0.700f, 0.054f }, 0.017f, 0.014f, 0, 1, 0.018f },
          { kHead, kHead, { 0.084f, 0.738f, 0.008f }, { 0.066f, 0.741f, 0.044f }, 0.012f, 0.010f, 0, 1, 0.014f },
          { kHead, kHead, { 0.0905f, 0.716f, 0.031f }, { 0.086f, 0.716f, 0.036f }, 0.0125f, 0.0125f, 0, 1.25f, 0.010f, kCalm, 0, true, kCut },
          { kHead, kHead, { 0.090f, 0.728f, 0 }, { 0.110f, 0.690f, 0 }, 0.0065f, 0.0100f, 0, 1, 0.010f, kCalm, 0, false },
          { kHead, kHead, { 0.101f, 0.685f, 0.010f }, { 0.095f, 0.685f, 0.012f }, 0.0072f, 0.0060f, 0, 1, 0.006f },
-         { kHead, kHead, { 0.0975f, 0.6625f, 0.003f }, { 0.084f, 0.6585f, 0.023f }, 0.0062f, 0.0035f, 0, 1, 0.006f },
-         { kJaw, kJaw, { 0.0955f, 0.6500f, 0.0f }, { 0.083f, 0.6545f, 0.021f }, 0.0072f, 0.0036f, 0, 1, 0.006f },
-         { kHead, kHead, { -0.006f, 0.728f, 0.079f }, { -0.002f, 0.690f, 0.072f }, 0.020f, 0.011f, 0, 0.32f, 0.006f },
+         { kHead, kHead, { 0.0905f, 0.6632f, 0.003f }, { 0.0830f, 0.6586f, 0.024f }, 0.0066f, 0.0040f, 0, 1, 0.005f },
+         { kJaw, kJaw, { 0.0885f, 0.6496f, 0.0f }, { 0.0825f, 0.6550f, 0.023f }, 0.0076f, 0.0040f, 0, 1, 0.006f },
+         { kHead, kHead, { -0.008f, 0.728f, 0.079f }, { -0.002f, 0.702f, 0.074f }, 0.019f, 0.011f, 0, 0.36f, 0.006f },
          { kHead, kHead, { 0.002f, 0.716f, 0.088f }, { 0.002f, 0.706f, 0.086f }, 0.0085f, 0.0065f, 0, 1, 0.005f, kCalm, 0, true, kCut },
       };
       // Fingers: thumb, then first to little.
@@ -129,8 +159,8 @@ namespace
       for (int f = 0; f < 5; f++)
       {
          const int near = L(kFinger + 2 * f), far = near + 1;
-         r.push_back({ near, near, finger[f].root, finger[f].middle, finger[f].thick * 1.08f, finger[f].thick, 0, 1, 0.006f });
-         r.push_back({ far, far, finger[f].middle, finger[f].tip, finger[f].thick, finger[f].thick * 0.80f, 0, 1, 0.004f });
+         r.push_back({ near, near, finger[f].root, finger[f].middle, finger[f].thick * 1.16f, finger[f].thick * 1.08f, 0, 1, 0.008f });
+         r.push_back({ far, far, finger[f].middle, finger[f].tip, finger[f].thick * 1.08f, finger[f].thick * 0.86f, 0, 1, 0.004f });
       }
       // Both sides, each bone by its own number.
       std::vector<Rod> all;
@@ -142,6 +172,8 @@ namespace
                {
                   Rod q = one;
                   q.a = place(one.a, side), q.b = place(one.b, side);
+                  q.from = Fit(q.from, IsArm(q.a));
+                  q.to = Fit(q.to, IsArm(q.b));
                   if (side == kLeft)
                      q.from.z = -q.from.z, q.to.z = -q.to.z;
                   q.muscle += side * kMuscles;
@@ -240,11 +272,128 @@ namespace
    {
       Skin skin;
       struct Held { short bone[kHeld]; float share[kHeld]; Vec local[kHeld]; Vec facing[kHeld]; };
-      struct Near { short rod[kNear]; short count = 0; float off = 0; float loose = 0; float pull[2] = {}; short muscle[2] = {}; };
+      struct Near { short rod[kNear]; short count = 0; float off = 0; float loose = 0; float pull[2] = {}; short muscle[2] = {}; float lip = 0; bool behind = false, red = false; };      // lip: how much a point goes with its lip, below 0 the lower
       std::vector<Held> held;
       std::vector<Near> near;
       std::vector<unsigned int> start, beside;                 // neighbours of each point
    };
+
+   // Who is beside whom.
+   void Beside(Bound& b, int n)
+   {
+      const std::vector<unsigned int>& tri = b.skin.triangles;
+      std::vector<std::vector<unsigned int>> beside(n);
+      for (size_t i = 0; i < tri.size(); i += 3)
+         for (int e = 0; e < 3; e++)
+         {
+            const unsigned int p = tri[i + e], q = tri[i + (e + 1) % 3];
+            if (std::find(beside[p].begin(), beside[p].end(), q) == beside[p].end())
+               beside[p].push_back(q);
+            if (std::find(beside[q].begin(), beside[q].end(), p) == beside[q].end())
+               beside[q].push_back(p);
+         }
+      b.start.assign(1, 0);
+      b.beside.clear();
+      for (const auto& s : beside)
+      {
+         b.beside.insert(b.beside.end(), s.begin(), s.end());
+         b.start.push_back((unsigned int)b.beside.size());
+      }
+   }
+
+   // Where the lips meet: a level cut across the front of the face.
+   struct Mouth
+   {
+      Vec slit, corner;
+      float size;
+      explicit Mouth(const Pose& pose)
+      {
+         slit = At(pose[kHead], kHead, Fit({ 0.095f, 0.6568f, 0.0f }, false));
+         corner = At(pose[kHead], kHead, Fit({ 0.078f, 0.6568f, 0.028f }, false));
+         size = (corner.z - slit.z) / 0.028f;
+      }
+      float Aside(const Vec& p) const { return (p.z - slit.z) / (corner.z - slit.z); }
+      bool Front(const Vec& p) const { return p.x > slit.x - 0.05f * size && std::fabs(Aside(p)) < 1.0f; }
+   };
+
+   // Cuts the skin open along the lips, so they part cleanly. Returns, per point,
+   // which lip it belongs to: 1 upper, -1 lower, 0 neither.
+   std::vector<signed char> CutLips(std::vector<Vec>& pts, std::vector<Vec>& normal, std::vector<unsigned int>& tri, const Mouth& m, float grain, std::vector<unsigned int>& walls)
+   {
+      const float y = m.slit.y;
+      auto side = [&](unsigned int i) { return pts[i].y > y ? 1 : pts[i].y < y ? -1 : 0; };
+      for (Vec& p : pts)
+         if (m.Front(p) && std::fabs(p.y - y) < 0.25f * grain)
+            p.y = y;
+      std::map<std::pair<unsigned int, unsigned int>, unsigned int> cut;      // the upper copy; the lower is next to it
+      std::map<unsigned int, unsigned int> under;
+      auto add = [&](const Vec& p, const Vec& out) { pts.push_back(p), normal.push_back(out); return (unsigned int)pts.size() - 1; };
+      auto lower = [&](unsigned int i) {
+         const auto it = under.find(i);
+         return it != under.end() ? it->second : under[i] = add(Vec(pts[i]), Vec(normal[i]));
+      };
+      auto crossing = [&](unsigned int a, unsigned int c) {
+         const std::pair<unsigned int, unsigned int> key = std::minmax(a, c);
+         const auto it = cut.find(key);
+         if (it != cut.end())
+            return it->second;
+         const float t = (y - pts[key.first].y) / (pts[key.second].y - pts[key.first].y);
+         Vec p = pts[key.first] + (pts[key.second] - pts[key.first]) * t;
+         p.y = y;
+         const Vec out = Unit(normal[key.first] + (normal[key.second] - normal[key.first]) * t);
+         const unsigned int made = add(p, out);
+         add(p, out);
+         return cut[key] = made;
+      };
+      std::vector<unsigned int> kept;
+      kept.reserve(tri.size() + 1024);
+      for (size_t i = 0; i < tri.size(); i += 3)
+      {
+         const unsigned int* q = &tri[i];
+         const int s[3] = { side(q[0]), side(q[1]), side(q[2]) };
+         const bool up = s[0] > 0 || s[1] > 0 || s[2] > 0, down = s[0] < 0 || s[1] < 0 || s[2] < 0;
+         const Vec middle = (pts[q[0]] + pts[q[1]] + pts[q[2]]) * (1.0f / 3.0f);
+         if (!m.Front(middle) || (up != down && s[0] && s[1] && s[2]))
+         {
+            kept.insert(kept.end(), q, q + 3);
+            continue;
+         }
+         const unsigned int o[3] = { q[0], q[1], q[2] };
+         for (const int half : { 1, -1 })
+         {
+            if (half > 0 ? !up : !down)
+               continue;
+            unsigned int ring[5];
+            bool open[5] = {};
+            int count = 0;
+            for (int e = 0; e < 3; e++)
+            {
+               const int n = (e + 1) % 3;
+               if (s[e] == half)
+                  ring[count++] = o[e];
+               else if (s[e] == 0)
+                  open[count] = true, ring[count++] = half > 0 ? o[e] : lower(o[e]);
+               if (s[e] * s[n] < 0)
+                  open[count] = true, ring[count++] = crossing(o[e], o[n]) + (half > 0 ? 0 : 1);
+            }
+            for (int k = 2; k < count; k++)
+               kept.insert(kept.end(), { ring[0], ring[k - 1], ring[k] });
+            for (int k = 0; k < count; k++)
+               if (open[k] && open[(k + 1) % count])
+                  walls.insert(walls.end(), { ring[k], ring[(k + 1) % count] });
+         }
+      }
+      tri.swap(kept);
+      std::vector<signed char> lip(pts.size(), 0);
+      for (size_t i = 0; i < pts.size(); i++)
+         if (m.Front(pts[i]))
+            lip[i] = pts[i].y >= y ? 1 : -1;
+      for (const auto& [a, b] : under)
+         lip[b] = -1;
+      for (const auto& [a, b] : cut)
+         lip[b + 1] = -1;
+      return lip;
+   }
 
    void Slices(int n, const std::function<void(int, int)>& work);
 
@@ -369,26 +518,8 @@ namespace
                   for (const int k : order[here < 0 ? 0 : 1])
                      tri.push_back((unsigned int)q[k]);
                }
-      const int n = (int)pts.size();
-      b.skin.eyes = n;
-
-      // Who is beside whom.
-      std::vector<std::vector<unsigned int>> beside(n);
-      for (size_t i = 0; i < tri.size(); i += 3)
-         for (int e = 0; e < 3; e++)
-         {
-            const unsigned int p = tri[i + e], q = tri[i + (e + 1) % 3];
-            if (std::find(beside[p].begin(), beside[p].end(), q) == beside[p].end())
-               beside[p].push_back(q);
-            if (std::find(beside[q].begin(), beside[q].end(), p) == beside[q].end())
-               beside[q].push_back(p);
-         }
-      b.start.assign(1, 0);
-      for (const auto& s : beside)
-      {
-         b.beside.insert(b.beside.end(), s.begin(), s.end());
-         b.start.push_back((unsigned int)b.beside.size());
-      }
+      int n = (int)pts.size();
+      Beside(b, n);
 
       // Even the net out, then put every point back on the shape.
       auto field = [&](const Vec& p) {
@@ -423,6 +554,32 @@ namespace
          });
          pts.swap(next);
       }
+
+      const Mouth mouth(pose);
+      std::vector<unsigned int> walls;
+      std::vector<signed char> lip = CutLips(pts, normal, tri, mouth, grain, walls);
+      // Lips have thickness: from the cut a wall runs back into the mouth.
+      const int outer = (int)pts.size();
+      {
+         std::map<unsigned int, unsigned int> back;
+         auto behind = [&](unsigned int i) {
+            const auto it = back.find(i);
+            if (it != back.end())
+               return it->second;
+            pts.push_back(Vec(pts[i]) + Vec{ -kLipDeep, lip[i] * kLipRise, 0.0f } * mouth.size);
+            normal.push_back({ 0.0f, lip[i] > 0 ? -1.0f : 1.0f, 0.0f });
+            lip.push_back(lip[i]);
+            return back[i] = (unsigned int)pts.size() - 1;
+         };
+         for (size_t i = 0; i < walls.size(); i += 2)
+         {
+            const unsigned int p = walls[i], q = walls[i + 1], pb = behind(p), qb = behind(q);
+            for (const unsigned int k : { q, p, pb, q, pb, qb })
+               tri.push_back(k);
+         }
+      }
+      n = b.skin.eyes = (int)pts.size();
+      Beside(b, n);
 
       // Which rods a point feels, and through them which bones carry it.
       b.near.resize(n);
@@ -499,6 +656,22 @@ namespace
          });
          share.swap(spare);
       }
+      // Most of a lip goes with its own bone, all of it at the cut and none at the
+      // corners or a chin's length away.
+      for (int i = 0; i < n; i++)
+      {
+         const float z = mouth.Aside(pts[i]), far = std::fabs(pts[i].y - mouth.slit.y) / (0.03f * mouth.size);
+         if (lip[i] == 0 || far >= 1.0f)
+            continue;
+         const float part = (1.0f - z * z) * (1.0f - far);
+         b.near[i].lip = part * lip[i];
+         b.near[i].red = far < kRed * (1.0f - z * z);
+         if (i >= outer)
+            b.near[i].count = 0, b.near[i].behind = true;
+         for (int k = 0; k < kBones; k++)
+            share[(size_t)i * kBones + k] *= 1.0f - part;
+         share[(size_t)i * kBones + (lip[i] > 0 ? kHead : kJaw)] += part;
+      }
       b.held.resize(n);
       auto hold = [&](Bound::Held& h, const Vec& p, const Vec& out) {
          for (int k = 0; k < kHeld; k++)
@@ -523,19 +696,20 @@ namespace
             h.share[k] /= std::max(sum, 1e-9f);
          hold(h, pts[i], normal[i]);
          // One bone alone moves its points rightly; only shared ones need putting back.
-         b.near[i].loose = Clamp((1.0f - h.share[0]) * 8.0f, 0.0f, 1.0f);
+         const bool atCut = i >= outer || (lip[i] != 0 && std::fabs(pts[i].y - mouth.slit.y) < 1e-5f);
+         b.near[i].loose = atCut ? 0.0f : Clamp((1.0f - h.share[0]) * 8.0f, 0.0f, 1.0f) * (1.0f - std::fabs(b.near[i].lip));
       }
 
       // Two eyeballs.
-      constexpr int kAround = 20, kDown = 12;
+      constexpr int kAround = kEyeAround, kDown = kRings - 1;
       for (int side = 0; side < 2; side++)
       {
-         const Vec centre = At(pose[kHead], kHead, { 0.0765f, 0.716f, side == kLeft ? -0.031f : 0.031f });
+         const Vec centre = At(pose[kHead], kHead, Fit({ 0.0745f, 0.716f, side == kLeft ? -0.031f : 0.031f }, false));
          const unsigned int base = (unsigned int)pts.size();
          for (int j = 0; j <= kDown; j++)
             for (int i = 0; i < kAround; i++)
             {
-               const float down = 3.14159265f * j / kDown, round = 6.2831853f * i / kAround;
+               const float down = 3.14159265f / 180.0f * kRing[j], round = 6.2831853f * i / kAround;
                const Vec d = { std::cos(down), std::sin(down) * std::cos(round), std::sin(down) * std::sin(round) };
                pts.push_back(centre + d * (kEye * kHeadGrown));
                Bound::Held h;
@@ -546,6 +720,31 @@ namespace
                b.near.push_back({});
             }
          for (int j = 0; j < kDown; j++)
+            for (int i = 0; i < kAround; i++)
+            {
+               const unsigned int p = base + j * kAround + i, q = base + j * kAround + (i + 1) % kAround;
+               for (const unsigned int k : { p, q, p + kAround, q, q + kAround, p + kAround })
+                  tri.push_back(k);
+            }
+      }
+      // The inside of the mouth: a dark hollow with a row of teeth, behind the lips.
+      {
+         const Vec centre = mouth.slit + Vec{ -0.0215f, -0.002f, 0.0f } * mouth.size, half = Vec{ 0.0105f, 0.0150f, 0.0265f } * mouth.size;
+         const unsigned int base = (unsigned int)pts.size();
+         for (int j = 0; j < kMouthRings; j++)
+            for (int i = 0; i < kAround; i++)
+            {
+               const float down = 3.14159265f * j / (kMouthRings - 1), round = 6.2831853f * i / kAround;
+               const Vec d = { std::sin(down) * std::cos(round), std::cos(down), std::sin(down) * std::sin(round) };
+               pts.push_back(centre + Vec{ d.x * half.x, d.y * half.y, d.z * half.z });
+               Bound::Held h;
+               for (int k = 0; k < kHeld; k++)
+                  h.bone[k] = kHead, h.share[k] = k == 0 ? 1.0f : 0.0f;
+               hold(h, pts.back(), Unit({ d.x / half.x, d.y / half.y, d.z / half.z }));
+               b.held.push_back(h);
+               b.near.push_back({});
+            }
+         for (int j = 0; j + 1 < kMouthRings; j++)
             for (int i = 0; i < kAround; i++)
             {
                const unsigned int p = base + j * kAround + i, q = base + j * kAround + (i + 1) % kAround;
@@ -588,8 +787,8 @@ Vec Rest(int bone)
       { 0.010f, -0.180f, 0.200f }, { 0.011f, -0.226f, 0.199f }, { -0.010f, -0.178f, 0.200f }, { -0.011f, -0.221f, 0.199f },
       { -0.028f, -0.170f, 0.200f }, { -0.031f, -0.203f, 0.199f } };
    if (bone < kMiddle)
-      return kMid[bone];
-   Vec v = kLimb[(bone - kMiddle) % kLimbs];
+      return Fit(kMid[bone], false);
+   Vec v = Fit(kLimb[(bone - kMiddle) % kLimbs], IsArm(bone));
    if (bone < kMiddle + kLimbs)
       v.z = -v.z;
    return v;
@@ -640,6 +839,8 @@ void Lay(int detail, const Pose& pose, const State& state, std::vector<Point>& o
    const std::vector<Posed> rods = Flex(pose, state);
    const int n = (int)b.skin.bind.size(), skin = b.skin.eyes;
    out.resize(n);
+   const Vec mouthUp{ pose[kHead].turn[1], pose[kHead].turn[4], pose[kHead].turn[7] };
+   const float parted = Clamp(state.active[0][kMouth], 0.0f, 1.0f);
    if (glow)
       glow->assign(n, 0.0f);
    Slices(n, [&](int first, int last) {
@@ -659,23 +860,31 @@ void Lay(int detail, const Pose& pose, const State& state, std::vector<Point>& o
          const Bound::Near& o = b.near[i];
          if (o.count > 0)
          {
+            const float still = 1.0f - std::fabs(o.lip) * std::min(1.0f, parted * 5.0f);
             for (int round = 0; round < 3; round++)
             {
                float v = 1.0f;
                for (int k = 0; k < o.count; k++)
                   v = Join(v, Off(rods[o.rod[k]], p), rods[o.rod[k]]);
-               p = p - up * Clamp(v, -0.012f, 0.012f);
+               p = p - up * (Clamp(v, -0.012f, 0.012f) * still);
             }
             if (glow)
+            {
                for (int k = 0; k < 2; k++)
-                  (*glow)[i] += o.pull[k] * state.active[o.muscle[k] / kMuscles][o.muscle[k] % kMuscles];
+                  if (o.muscle[k] % kMuscles != kMouth)
+                     (*glow)[i] += o.pull[k] * state.active[o.muscle[k] / kMuscles][o.muscle[k] % kMuscles];
+            }
          }
-         out[i] = { p, up };
+         else if (glow && o.behind)
+            (*glow)[i] = kInside;
+         if (glow && o.red && !o.behind && (*glow)[i] < 0.05f)
+            (*glow)[i] = kLips;
+         out[i] = { p + mouthUp * (o.lip * parted * kPart * pose[kHead].scale), up };
       }
    });
-   // Two passes of evening out where bones share the skin, then normals off the net itself.
+   // Four passes of evening out where bones share the skin, then normals off the net itself.
    std::vector<Vec> spare(skin);
-   for (int round = 0; round < 2; round++)
+   for (int round = 0; round < 4; round++)
    {
       Slices(skin, [&](int first, int last) {
          for (int i = first; i < last; i++)
@@ -696,10 +905,43 @@ void Lay(int detail, const Pose& pose, const State& state, std::vector<Point>& o
    for (size_t i = 0; i < tri.size() && tri[i] < (unsigned int)skin; i += 3)
    {
       const Vec c = Cross(out[tri[i + 1]].at - out[tri[i]].at, out[tri[i + 2]].at - out[tri[i]].at);
+      // The wall behind a lip does not bend the light on the lip itself.
+      const bool wall = b.near[tri[i]].behind || b.near[tri[i + 1]].behind || b.near[tri[i + 2]].behind;
       for (int k = 0; k < 3; k++)
-         sum[tri[i + k]] = sum[tri[i + k]] + c;
+         if (!wall || b.near[tri[i + k]].behind)
+            sum[tri[i + k]] = sum[tri[i + k]] + c;
    }
    for (int i = 0; i < skin; i++)
       out[i].normal = Unit(sum[i]);
+
+   // The eyeballs turn to where they look; a lid is the part of them that shows skin.
+   const float* head = pose[kHead].turn;
+   const Vec up{ head[1], head[4], head[7] }, right{ head[2], head[5], head[8] };
+   float aside[9], raise[9];
+   About(aside, up, -state.gaze[0]);
+   About(raise, right, state.gaze[1]);
+   const float line = 0.34f - 0.86f * Clamp(state.lids, 0.0f, 1.0f);       // sine of the angle the lid hangs at
+   constexpr int kBall = kRings * kEyeAround;
+   if (glow)
+      for (int j = 0; j < kMouthRings; j++)
+         for (int i = 0; i < kEyeAround; i++)
+            (*glow)[skin + 2 * kBall + j * kEyeAround + i] = j >= kTeethFrom && j <= kTeethTo ? kWhite : kInside;
+   for (int eye = 0; eye < 2; eye++)
+   {
+      const int first = skin + eye * kBall;
+      const Vec centre = (out[first].at + out[first + kBall - 1].at) * 0.5f;
+      for (int i = 0; i < kBall; i++)
+      {
+         Point& p = out[first + i];
+         const Vec d = Turned(aside, Turned(raise, p.at - centre));
+         p = { centre + d, Unit(d) };
+         if (glow)
+         {
+            const int ring = i / kEyeAround;
+            const bool lid = p.normal.x * up.x + p.normal.y * up.y + p.normal.z * up.z > line || p.normal.x * up.x + p.normal.y * up.y + p.normal.z * up.z < kUnderLid;
+            (*glow)[first + i] = lid ? kLid : ring <= kPupilRing ? kPupil : ring <= kIrisRing ? kIris : kWhite;
+         }
+      }
+   }
 }
 }

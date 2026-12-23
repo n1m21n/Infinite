@@ -133,7 +133,9 @@ namespace app
          // A key missing from a node the GUI saved before rev 2 means "saved before this key existed":
          // BeforeLoadParams sets the old behaviour, which the saved keys then overwrite. A hand-written
          // node, or one from a rev 2 file, keeps its defaults (Patch::SavedBefore, patch-format.md).
-         if (Patch::SavedBefore(data, rec))
+         if (Patch::SavedBefore(data, rec, 3))
+            spawned->node->BeforeLoadRev3();
+         if (Patch::SavedBefore(data, rec, 2))
             spawned->node->BeforeLoadParams(); // e.g. FieldGraphNode::encapsulated, LayerStackNode::fit
          Patch::LoadParams(spawned->node.get(), rec.params);
          ReloadDerivedState(spawned->node.get());

@@ -1353,7 +1353,7 @@ namespace
          for (int i = 0; i < ModShapes::kHandleCount; i++)
             if (MenuParts::Item(T(kHandles[i]), kHKeys[i], sharedHandle == i))
                SetHandle(n, i);
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::Item(T("Quantise to Grid"), Keymap::Text(Keymap::Act::CeQuantise)))
          Quantise(n);
@@ -2422,7 +2422,7 @@ namespace
          if (shelf == nullptr || std::strcmp(shelf, pr.shelf) != 0)
          {
             if (open)
-               ImGui::EndMenu();
+               MenuParts::EndMenu();
             shelf = pr.shelf;
             open = MenuParts::SubMenu(T(pr.shelf));
          }
@@ -2433,7 +2433,7 @@ namespace
          }
       }
       if (open)
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       if (MenuParts::SubMenu(T("Motion easings")))
       {
          for (int e = 0; e < ModShapes::kEaseCount; e++)
@@ -2442,7 +2442,7 @@ namespace
                s.preset = CurveLibrary::count + e;
                ApplyShape(gn, n, ChosenShape());
             }
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::SubMenu(T("Mine")))
       {
@@ -2467,7 +2467,7 @@ namespace
             s.preset = -1;
             s.userPreset = n.points;
          }
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       MenuParts::EndPopup();
    }
@@ -2604,7 +2604,7 @@ namespace
             for (int i = 0; i < 2; i++)
                if (MenuParts::Item(T(kDocks[i]), nullptr, gCurveEditorDock == kCodes[i]))
                   gCurveEditorDock = kCodes[i];
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
          std::vector<GraphNode*> closed;
          for (GraphNode* gn : Pages(true))
@@ -2615,7 +2615,7 @@ namespace
             for (GraphNode* gn : closed)
                if (MenuParts::Item(NodeTitleWithInstance(*gn).c_str()))
                   ShowPage(gn->uid);
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
          MenuParts::Separator();
          if (MenuParts::Item(T("Close Curve Editor")))

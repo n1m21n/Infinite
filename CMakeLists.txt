@@ -551,6 +551,7 @@ set(COMMON_SOURCES
     src/app/panels/View3DPanel.cpp
     src/app/panels/View2DPanel.cpp
     src/app/panels/View2DHistory.cpp
+    src/app/panels/View2DActions.cpp
     src/app/panels/View2DCore.cpp
     src/app/panels/View2DWidgets.cpp
     src/app/panels/View2DPaint.cpp
@@ -755,6 +756,7 @@ set(COMMON_SOURCES
     src/app/graph/ApiScene.cpp
     src/app/graph/ApiTree.cpp
     src/app/graph/ApiScene3D.cpp
+    src/app/graph/ApiView2D.cpp
     src/app/graph/ApiScript.cpp
     src/app/graph/ApiWhy.cpp
     src/app/graph/ApiMeasure.cpp
@@ -899,6 +901,9 @@ set(COMMON_SOURCES
     src/nodes/TerrainNode.cpp
     src/core/Terrain.cpp
     src/core/Walker.cpp
+    src/core/Walker3.cpp
+    src/core/WalkerRise.cpp
+    src/core/Figure.cpp
     src/nodes/WalkerNode.cpp
     src/nodes/TreeNode.cpp
     src/nodes/ForestNode.cpp

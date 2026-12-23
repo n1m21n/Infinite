@@ -2255,7 +2255,7 @@ namespace
       {
          if (SliceColours(s.doc.IndexOfId(s.primary), 7, false))
             ImGui::CloseCurrentPopup();
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       MenuParts::Separator();
       if (MenuParts::Item(T("Play slice"), "Q", false, any))
@@ -2273,7 +2273,7 @@ namespace
          MenuParts::Separator();
          if (MenuParts::Item(T("Convert to node"), nullptr, false, any))
             SelectedToSamplers();
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       const bool showsAll = s.viewStart <= 0.0 && s.viewLen >= (double)std::max<int64_t>(1, Frames());
       // A selection that is the whole take, already in view, has nowhere to zoom.
@@ -2285,7 +2285,7 @@ namespace
             ZoomToSelection();
          if (MenuParts::Item(T("Zoom out"), "Shift+Z", false, !showsAll))
             ViewAll();
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       MenuParts::Separator();
       if (MenuParts::Item(T("Delete"), Keymap::Text(Keymap::Act::DeleteAlt), false, any && (int)s.sel.size() < s.doc.Count()))
@@ -3022,7 +3022,7 @@ namespace
             if (MenuParts::Choice(lab, s.onsetMax == m))
                s.onsetMax = m;
          }
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::SubMenu(T("By grid")))
       {
@@ -3035,14 +3035,14 @@ namespace
             SliceByGrid(fpb / 2.0);
          if (MenuParts::Item(T("1/16")))
             SliceByGrid(fpb / 4.0);
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::SubMenu(T("Equal")))
       {
          for (int n : { 2, 4, 8, 16, 32 })
             if (MenuParts::Item(std::to_string(n).c_str()))
                SliceEqual(n);
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       MenuParts::Separator();
       if (MenuParts::Item(T("Clear slices"), nullptr, false, s.doc.Count() > 1))
@@ -3391,7 +3391,7 @@ namespace
                gSampleStudioDock = 0;
             if (MenuParts::Item(L("Sample Studio at Top"), nullptr, top) && !top)
                gSampleStudioDock = 3;
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
          MenuParts::Separator();
          if (MenuParts::Item(L("Close Sample Studio")))

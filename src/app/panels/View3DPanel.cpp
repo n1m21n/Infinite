@@ -2675,7 +2675,7 @@ namespace
          if (MenuParts::Item(T("Back"), MODKEY "+1")) ViewAxis(5);
          if (MenuParts::Item(T("Right"), "3")) ViewAxis(0);
          if (MenuParts::Item(T("Left"), MODKEY "+3")) ViewAxis(1);
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::Item(T("Persp / Ortho"), "5"))
       {
@@ -2715,7 +2715,7 @@ namespace
             sCamPan = ImVec2(0, 0);
          }
          if (sCameraView && MenuParts::Item(T("Center"))) sCamPan = ImVec2(0, 0);
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::Item(T("Cursor + frame all"), "Shift+C"))
       {
@@ -2832,19 +2832,19 @@ namespace
                RepeatFromHistory(scene, i);
             ImGui::PopID();
          }
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::SubMenu(T("Snap"), true))
       {
          DrawSnapItems(scene);
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::SubMenu(T("Mirror"), any))
       {
          if (MenuParts::Item(T("X Global"))) MirrorSelected(scene, 0);
          if (MenuParts::Item(T("Y Global"))) MirrorSelected(scene, 1);
          if (MenuParts::Item(T("Z Global"))) MirrorSelected(scene, 2);
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::Item(T("Copy Transforms from Active"), MODKEY "+L", false, sSel.size() > 1)) CopyTransformsFromActive(scene);
       if (MenuParts::Item(T("Aim at Surface"), nullptr, false, AimTargets(scene))) BeginAim(scene);
@@ -2863,14 +2863,14 @@ namespace
                      std::fill(it->fpos, it->fpos + 3, 0.0f);
             scene->Commit();
          }
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::SubMenu(T("Align"), sSel.size() > 1))
       {
          if (MenuParts::Item(T("X"))) AlignSelected(scene, 0);
          if (MenuParts::Item(T("Y"))) AlignSelected(scene, 1);
          if (MenuParts::Item(T("Z"))) AlignSelected(scene, 2);
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::Item(T("Follow Active"), MODKEY "+P", false, sSel.size() > 1)) FollowActive(scene, false);
       if (MenuParts::Item(T("Clear Follow"), "Alt+P", false, any && SelectionFollows(scene))) FollowActive(scene, true);
@@ -2892,7 +2892,7 @@ namespace
          for (const auto& d : deforms)
             if (MenuParts::Item(d.name, d.key))
                sEdit.queued = d.op;
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::SubMenu(T("Apply"), any))
       {
@@ -2903,7 +2903,7 @@ namespace
                sPending.what = Pending::Bake;
                sPending.shade = m;
             }
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::SubMenu(T("Set Origin"), any))
       {
@@ -2914,7 +2914,7 @@ namespace
                sPending.what = Pending::Bake;
                sPending.shade = GeometryToOrigin + m;
             }
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::SubMenu(T("Shade"), any))
       {
@@ -2925,7 +2925,7 @@ namespace
                sPending.what = Pending::Shade;
                sPending.shade = m;
             }
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::Item(T("Add IK to Bone"), "Shift+I", false, sPose.on && sPose.joint >= 0)) PoseIk(scene, false);
       if (MenuParts::Item(T("Clear IK"), "Alt+I", false, sPose.on)) PoseIk(scene, true);
@@ -9884,7 +9884,7 @@ namespace
                sPending.what = Pending::Primitive;
                sPending.primShape = i;
             }
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::SubMenu(T("From canvas"), !nodes.empty()))
       {
@@ -9894,7 +9894,7 @@ namespace
                sPending.what = Pending::Node;
                sPending.uid = gn->uid;
             }
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::SubMenu(T("Empty"), true))
       {
@@ -9906,7 +9906,7 @@ namespace
             }
          if (MenuParts::Item(T("Image...")))
             sPending.what = Pending::Picture;
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       MenuParts::Separator();
       if (MenuParts::Item(T("Camera")))
@@ -10052,12 +10052,12 @@ namespace
                for (GraphNode* gn : SourceChoices(scene, *one))
                   if (MenuParts::Item((gn->typeName + " " + std::to_string(gn->index)).c_str(), nullptr, gn->uid == one->uid) && gn->uid != one->uid)
                      SetSource(scene, *one, gn->uid);
-               ImGui::EndMenu();
+               MenuParts::EndMenu();
             }
             if (MenuParts::SubMenu(T("Object"), true))
             {
                DrawObjectItems(scene);
-               ImGui::EndMenu();
+               MenuParts::EndMenu();
             }
             MenuParts::Separator();
             if (MenuParts::Item(T("Remove"), "X")) DeleteSelected(scene);
@@ -10067,19 +10067,19 @@ namespace
             if (MenuParts::SubMenu(T("Add"), true))
             {
                DrawAddItems(scene);
-               ImGui::EndMenu();
+               MenuParts::EndMenu();
             }
             if (MenuParts::SubMenu(T("Select"), true))
             {
                DrawSelectItems(scene);
-               ImGui::EndMenu();
+               MenuParts::EndMenu();
             }
             MenuParts::Separator();
             if (MenuParts::Item(T("Frame all"), "Home")) FrameItems(scene, true);
             if (MenuParts::SubMenu(T("View"), true))
             {
                DrawViewItems(scene);
-               ImGui::EndMenu();
+               MenuParts::EndMenu();
             }
          }
          MenuParts::EndPopup();
@@ -10380,7 +10380,7 @@ namespace
          if (MenuParts::SubMenu(T("Dock Position")))
          {
             DrawViewDockMenuItems(3);
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
          MenuParts::Separator();
          if (MenuParts::Item(T("Close 3D View")))

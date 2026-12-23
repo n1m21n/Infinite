@@ -155,3 +155,6 @@ tool\.RailTool\.k(Move|Rotate|Scale) => place
 menu\.View3DPanel\.(Copy Transform|Location|Rotation)$ => place
 menu\.View3DPanel\.(Remove)$ => delete_node
 menu\.View3DPanel\.(Rename) => node:rename
+# The 2D View's menus and shortcuts, pressed by name (the menu functions themselves run).
+menu\.View2D(Layers|Menus|Text|Paint|Core)\. => view2d.act
+key\.V2 => view2d.act

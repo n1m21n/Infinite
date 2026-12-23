@@ -105,6 +105,7 @@ namespace Walker
       void Step();
       void Shove(double force, double seconds) { mPush = { mTime, seconds, force }; }   // from now
       Pose Now() const;
+      bool Down(int leg) const { return mDown[leg]; }
       double Time() const { return mTime; }
       bool Fallen() const { return mFallen; }
       const Report& Result() { Finish(); return mReport; }

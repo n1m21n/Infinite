@@ -839,6 +839,7 @@ public:
    float bloomRadius = 0.5f;    // 0 tight .. 1 wide
    bool HdrActive() const { return hdr && renderPass == 0 && !SolidActive(); }
    void BeforeLoadParams() override { hdr = false; tonemap = 1; passThreshold = 0.0f; }
+   void BeforeLoadRev3() override { meshColours = false; }
    int ActiveSamples() const { return mActiveSamples; }
 
    // --- Render quality (v0.6 3.5). All off by default, so a patch saved before
@@ -867,6 +868,7 @@ public:
    float fogAbsorption = 0.0f;
    float fogAbsorptionColor[3] = { 0.35f, 0.8f, 0.92f };
    bool aiClean = false; // settle: finish the picture with Open Image Denoise when it is installed
+   bool meshColours = true;   // ray engine: colours stored on a mesh's points show, as in the plain view; off in a patch saved before rev 3
    bool lighterFar = false;   // live: copies that look small are drawn from a lighter mesh, where the source has one
    bool lightFollows = false; // live: bounce light and reflections keep up when the camera, objects or lamps move
    bool caustics = true; // settle: light focused through glass and water
@@ -951,7 +953,7 @@ public:
       v.Int("dofBlades", dofBlades); v.Float("dofRotation", dofRotation); v.Float("dofRatio", dofRatio);
       v.Float("dofCatEye", dofCatEye); v.Float("lensDistortion", lensDistortion); v.Float("lensCA", lensCA);
       v.Float("fogDensity", fogDensity); v.Color("fogColor", fogColor); v.Float("fogAnisotropy", fogAnisotropy); v.Float("fogFalloff", fogFalloff);
-      v.Float("fogPatchiness", fogPatchiness); v.Float("fogPatchSize", fogPatchSize); v.Float("fogAbsorption", fogAbsorption); v.Color("fogAbsorptionColor", fogAbsorptionColor); v.Bool("caustics", caustics); v.Bool("aiClean", aiClean); v.Bool("lightFollows", lightFollows); v.Bool("lighterFar", lighterFar);
+      v.Float("fogPatchiness", fogPatchiness); v.Float("fogPatchSize", fogPatchSize); v.Float("fogAbsorption", fogAbsorption); v.Color("fogAbsorptionColor", fogAbsorptionColor); v.Bool("caustics", caustics); v.Bool("aiClean", aiClean); v.Bool("lightFollows", lightFollows); v.Bool("lighterFar", lighterFar); v.Bool("meshColours", meshColours);
       v.Float("fogMinX", fogMin[0]); v.Float("fogMinY", fogMin[1]); v.Float("fogMinZ", fogMin[2]);
       v.Float("fogMaxX", fogMax[0]); v.Float("fogMaxY", fogMax[1]); v.Float("fogMaxZ", fogMax[2]);
       v.Bool("floatOutput", floatOutput); v.Int("supersample", supersample);

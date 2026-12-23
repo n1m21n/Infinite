@@ -99,6 +99,8 @@ namespace
       d.uv.reserve(m.vertices.size() * 2);
       for (const Vertex& v : m.vertices)
          d.uv.insert(d.uv.end(), { v.u, v.v });
+      if (m.HasVertexColor())
+         d.tint = m.vertexColor;
       return d;
    }
 }
@@ -242,6 +244,8 @@ namespace
       d.tracePosNormal.reserve(nt * per * 6); d.traceUv.reserve(nt * per * 2); d.traceIndices.reserve(nt * (size_t)n * n * 3);
       const bool wear = d.wear.size() == nv * 3;
       if (wear) d.traceWear.reserve(nt * per * 3);
+      const bool tint = d.tint.size() == nv * 3;
+      if (tint) d.traceTint.reserve(nt * per * 3);
       for (size_t t = 0; t < nt; t++)
       {
          const uint32_t vi[3] = { d.indices[t * 3], d.indices[t * 3 + 1], d.indices[t * 3 + 2] };
@@ -253,7 +257,7 @@ namespace
             {
                const int w[3] = { n - a - b, a, b };
                // On an edge the two ends are taken in vertex-index order, so both triangles get the same bits.
-               float att[11] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+               float att[14] = {};
                for (int kk = 0; kk < 3; kk++)
                {
                   const int k = ks[kk];
@@ -262,6 +266,7 @@ namespace
                   for (int c = 0; c < 6; c++) att[c] += d.posNormal[vi[k] * 6 + c] * f;
                   for (int c = 0; c < 2; c++) att[6 + c] += d.uv[vi[k] * 2 + c] * f;
                   if (wear) for (int c = 0; c < 3; c++) att[8 + c] += d.wear[vi[k] * 3 + c] * f;
+                  if (tint) for (int c = 0; c < 3; c++) att[11 + c] += d.tint[vi[k] * 3 + c] * f;
                }
                float nl = std::sqrt(att[3] * att[3] + att[4] * att[4] + att[5] * att[5]);
                if (nl > 1e-12f) { att[3] /= nl; att[4] /= nl; att[5] /= nl; }
@@ -270,6 +275,7 @@ namespace
                d.tracePosNormal.insert(d.tracePosNormal.end(), att, att + 6);
                d.traceUv.insert(d.traceUv.end(), att + 6, att + 8);
                if (wear) d.traceWear.insert(d.traceWear.end(), att + 8, att + 11);
+               if (tint) d.traceTint.insert(d.traceTint.end(), att + 11, att + 14);
             }
          auto id = [&](int a, int b) { return base + (uint32_t)(a * (n + 1) - a * (a - 1) / 2 + b); }; // row a holds n + 1 - a
          for (int a = 0; a < n; a++)
@@ -573,6 +579,7 @@ bool Render3DNode::CookEngine(int frameId)
       in.mesh = (int)i;
       in.castShadow = src->CastsShadow();
       in.rayHide = src->RayHide();
+      in.tint = meshColours && src->GetMesh().HasVertexColor();
       in.unlitMask = (rig != nullptr && rig->hasLights) ? ~src->LightMask() : 0u; // row 4.2: bits in the rig's light order
       in.noShadowMask = (rig != nullptr && rig->hasLights) ? ~src->ShadowMask() : 0u;
       const Material mat = src->GetMaterial();
@@ -975,7 +982,7 @@ bool Render3DNode::CookEngine(int frameId)
       mix(&in.sheen, 4); mix(in.sheenColor, 12); mix(&in.sheenRoughness, 4); mix(&in.sheenDir, 4);
       mix(&in.mapAo, 24); mix(&in.clearcoat, 4 * 7); mix(&in.mapSpace, 4); mix(in.mapScale, 4 * 9); mix(&in.triplanar, 8); mix(in.objLo, 24);
       mix(in.hairSigma, 20); mix(&in.hairFrom, 4); mix(&in.strandFrom, 4); mix(&in.subsurface, 20); mix(&in.iridescence, 12);
-      { const int cs = (in.castShadow ? 1 : 0) | in.rayHide << 1; mix(&cs, 4); }
+      { const int cs = (in.castShadow ? 1 : 0) | in.rayHide << 1 | (in.tint ? 1 << 16 : 0); mix(&cs, 4); }
       mix(&in.unlitMask, 4); mix(&in.noShadowMask, 4); // row 4.2: light and shadow linking
       mix(&in.fieldProgram, 4); mix(in.fieldParams, 64);
    }

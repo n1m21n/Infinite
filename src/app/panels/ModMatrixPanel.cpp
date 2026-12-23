@@ -1002,7 +1002,7 @@ namespace app
             for (int i = 0; i < 5; i++)
                if (MenuParts::Item(L(kDockLabels[i]), nullptr, i == gModMatrixDock))
                   gModMatrixDock = i;
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
          MenuParts::Separator();
          if (MenuParts::Item(L("Close Mod Matrix")))

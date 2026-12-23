@@ -555,6 +555,26 @@ Chain: Geometry + Material + Light + HDRI -> Render 3D -> Bloom
 Try: raise Octaves to 6 and Steepness to 1.4 for a choppy sea under a sky.
 Chain: Ocean -> Render 3D
 
+### Terrain
+3D · GEOMETRY OUT. Mountains, hills or an island carved by its own rivers. Every slope drains to the edge, so valleys branch the way real ones do. Shape picks the kind of land and Seed gives another one. Detail (default 512) is the number of points a side, Size (default 10) the width and Height (default 2) the tallest peak. Scale, Roughness and Warp set the land before the rain; Erosion, Steepest, Settle and Gullies set how the water works on it. Paint colours it by grass, rock, soil and snow, with the slope where rock starts and the height where snow starts. Mask passes one of its maps on for scattering. The extra outputs are pictures of height, slope, rivers and soil. Everyday use: a landscape under a camera, with trees scattered on the soil. Also called landscape, heightfield or mountains.
+Try: set Shape to Island and feed the Rivers output into a colour to see where the water runs.
+Chain: Terrain -> Render 3D
+
+### Tree
+3D · GEOMETRY OUT. One tree, grown toward the light. Species picks oak, pine or birch, and Seed grows a different one. Height, Spread and Bare trunk set its build, Density how many twigs and leaves it has, and Gnarl how crooked its branches are. Leaves are real leaf shapes, so light passes through them; Light through sets how much. Leaves at 0 gives a winter tree. Everyday use: a hero tree in a landscape. Also called a plant or foliage generator.
+Try: set Leaves to 0 and Gnarl to 0.8 for a bare winter oak.
+Chain: Tree -> Render 3D
+
+### Forest
+3D · GEOMETRY OUT. A forest that plants itself on a Terrain. Trees stand where they could live: on ground that holds, out of the rivers, below the tree line and out of each other's shade, with oaks low, pines high and birches where it is damp. Trees sets how many to aim for, Age thins them into fewer and bigger ones, and Clearings opens gaps. Shapes is how many different trees of each kind are grown; every copy is turned, sized and tinted on its own. With no Terrain it fills flat ground of size Area. Also called scatter or foliage painting.
+Try: wire a Terrain into it, then patch both into Render 3D.
+Chain: Terrain -> Forest -> Render 3D
+
+### Walker
+3D · GEOMETRY OUT. A figure that walks by itself. Muscles pull on bones, reflexes keep it upright, and every step comes from the physics: no recording and no keyframes. Slope tilts the ground, Stairs puts steps in front of it, and Push shoves it every few seconds so you can watch it catch itself. It walks in a straight line, seen from the side; the muscles light up as they work. Same settings, same steps, every time.
+Try: raise Stairs a little and set Push to 80 to watch it climb, get shoved and keep going.
+Chain: Walker -> Render 3D
+
 ### Cloth
 3D · GEOMETRY OUT. A cloth simulation over an input mesh: fabric, flags, sails. Pinned sets which part stays fixed (None, Top edge, Corners or Border). Stiffness (0 to 1, default 0.9) and Bending (0 to 1, default 0.1) set how the fabric holds, Iterations (1 to 40, default 6) sets solver accuracy, and Damping and Mass set how it settles. Gravity X, Y and Z (Y defaults to -9.8), Wind X, Y and Z (-20 to 20) and Turbulence (0 to 20) push it. Collide with ground turns on ground contact; Hold Shape (0 to 1) keeps it near its rest pose. An optional collider mesh drapes it over an object, with Distance and Friction for the contact. Reset re-drops the cloth. Everyday use: a flag, a tablecloth or a dress draped over a body. Also called fabric simulation.
 Try: pin the top edge, add wind on X and feed a box into the collider to drape a flag over it.
@@ -590,7 +610,8 @@ Chain: Noise/Shapes Texture -> Wave Terrain -> Audio Out
 
 ### Equation Synth
 SYNTHS · AUDIO OUT. A Desmos-style oscillator: type a formula like y = sin(x + a) and it renders that curve as an anti-aliased, polyphonic wavetable waveform, so turning knobs A through D actually reshapes the wave's math instead of just modulating a fixed one. A full voice sits behind it, unison, an amp envelope, and a resonant filter with its own envelope.
-Try: start from a plain sine and add a small a * sin(x * 3) term for an instantly richer, custom waveform.
+)AGENTDOC"
+R"AGENTDOC(Try: start from a plain sine and add a small a * sin(x * 3) term for an instantly richer, custom waveform.
 Chain: MIDI Notes -> Equation Synth -> Reverb
 
 ### Spectral Synth
@@ -621,8 +642,7 @@ Chain: Recorded Sample -> Granular -> Audio Out
 ### PaulStretch
 SYNTHS · AUDIO OUT. Stretches any audio file up to 1000 times longer without changing its pitch, turning a two-second vocal snippet into an hours-long, slowly shifting ambient texture. The classic "everything sounds like a choir of angels" trick.
 Try: stretch a spoken-word sample 20x and drown it in reverb for an instant soundscape bed.
-)AGENTDOC"
-R"AGENTDOC(Chain: Vocal Sample -> PaulStretch (20x) -> Reverb
+Chain: Vocal Sample -> PaulStretch (20x) -> Reverb
 
 ### Molder
 SYNTHS · AUDIO OUT. An evolving sound-design tool: it decomposes a recorded sample into tracked harmonic partials plus residual noise, then Roll mutates a parameter genome and re-renders a new sample from that, each roll drifting further from the last, not from the original source.
@@ -728,7 +748,8 @@ Chain: Audio A + Audio B -> Blend Audio -> Audio Out
 ### Audio Texture
 AUDIO · AUDIO IN, IMAGE OUT. Turns an incoming audio signal into an image, rendering either a live Waveform or a Spectrum (FFT) view into a GPU texture, with adjustable FFT window size and smoothing.
 Try: feed a bassline in using Spectrum mode with high smoothing for a slowly pulsing frequency-bar texture to layer under other visuals.
-Chain: Audio Out (any synth) -> Audio Texture -> Compositing Chain
+)AGENTDOC"
+R"AGENTDOC(Chain: Audio Out (any synth) -> Audio Texture -> Compositing Chain
 
 ### Audio Color Ramp
 COMPOSITING · AUDIO IN, IMAGE OUT. Splits incoming audio into up to 8 frequency bands and maps each one to a color, Intensity mode glows a stop brighter with its band's energy, Expansion widens it, and Spectrum paints a continuous FFT sweep across the palette. Patch an image in and it grades that image through the audio-reactive gradient instead of outputting the gradient alone.
@@ -759,8 +780,7 @@ Try: automate the bend knob for a slow pitch-drift or vibrato-like wobble on a s
 Chain: MIDI Notes -> Pitch Bend -> Oscillator
 
 ### Velocity Curve
-)AGENTDOC"
-R"AGENTDOC(NOTES · IN/OUT. Reshapes how hard you hit the keys maps to output velocity, using a single curve exponent, below 1 boosts soft hits, above 1 favors hard hits.
+NOTES · IN/OUT. Reshapes how hard you hit the keys maps to output velocity, using a single curve exponent, below 1 boosts soft hits, above 1 favors hard hits.
 Try: set the curve well below 1 to make a light, breathy playing style trigger notes at near-full velocity.
 Chain: MIDI Notes -> Velocity Curve -> Sampler
 
@@ -876,7 +896,8 @@ Try: multiply an LFO by a Random node so the wobble's depth itself wanders over 
 Chain: LFO + Random -> Math (Multiply) -> Mod Depth
 
 ### Compare
-MODULATORS · OUT. Tests two modulator inputs against each other using >, >=, <, <=, ==, or != and outputs a hard 1 or 0, with a tolerance value for the equality checks.
+)AGENTDOC"
+R"AGENTDOC(MODULATORS · OUT. Tests two modulator inputs against each other using >, >=, <, <=, ==, or != and outputs a hard 1 or 0, with a tolerance value for the equality checks.
 Try: compare a Random node against a fixed threshold to fire an on/off switch at unpredictable moments.
 Chain: Random -> Compare (A &gt; B) -> Mod Depth
 
@@ -916,8 +937,7 @@ Chain: Macro Knob -> Mod Depth -> Reverb Mix
 ### Macro Slider
 MACROS · OUT. A plain 0-to-1 fader, the simplest possible performance control, meant to be grabbed and pushed rather than automated.
 Try: map it to Reverb Mix for a single fader that wets or dries the whole patch.
-)AGENTDOC"
-R"AGENTDOC(Chain: Macro Slider -> Mod Depth -> Reverb Mix
+Chain: Macro Slider -> Mod Depth -> Reverb Mix
 
 ### Macro Bipolar Knob
 MACROS · OUT. A center-detent knob that swings -1 to +1 rather than 0 to 1, so its resting position genuinely means "no effect", ideal for anything you want to push both directions from a neutral center, like a pan or a pitch bend.
@@ -1046,7 +1066,8 @@ Try: send your generative render live into a VJ app like Resolume for a live sho
 Chain: 3D Scene -> Syphon Out -> (external app)
 
 ### Projection
-UTILITY · IN. A projection-mapping and warping node for driving real projectors, 4-corner perspective warping or a subdivided mesh- grid warp, with built-in alignment test patterns for lining up a physical projector.
+)AGENTDOC"
+R"AGENTDOC(UTILITY · IN. A projection-mapping and warping node for driving real projectors, 4-corner perspective warping or a subdivided mesh- grid warp, with built-in alignment test patterns for lining up a physical projector.
 Try: use the Grid test pattern to line up a projector on an odd-shaped surface, then switch to real content once corners are pinned.
 Chain: Rendered Scene -> Projection -> Syphon Out
 
@@ -1069,8 +1090,7 @@ Try: write a kernel that reads its own state and blends in the new frame for a s
 Chain: FieldPixel -> Bloom -> Output
 
 ### Field Modifier
-)AGENTDOC"
-R"AGENTDOC(3D · IN/OUT. Runs your kernel once per vertex of an incoming mesh, letting you rewrite position, normal, color, or any custom attribute with plain math instead of picking from a fixed deformer list. Leave the geometry input empty and it generates its own points instead, acting as a source.
+3D · IN/OUT. Runs your kernel once per vertex of an incoming mesh, letting you rewrite position, normal, color, or any custom attribute with plain math instead of picking from a fixed deformer list. Leave the geometry input empty and it generates its own points instead, acting as a source.
 Try: write P.y += bass to turn any mesh into a shape that visibly pulses with the low end.
 Chain: Geometry + Audio Analyze (Bass) -> Field Modifier -> Render 3D
 
@@ -1181,7 +1201,8 @@ Try: patch a Ramp into the second input to fade a photo out from left to right.
 Chain: Image Source -> Set Alpha (Ramp) -> Output
 
 ### Alpha Invert
-COMPOSITING · IN/OUT. Swaps transparent for solid and back, and leaves the colour alone. It is the invert-matte switch a key would otherwise need a second node to get.
+)AGENTDOC"
+R"AGENTDOC(COMPOSITING · IN/OUT. Swaps transparent for solid and back, and leaves the colour alone. It is the invert-matte switch a key would otherwise need a second node to get.
 Try: invert a Luma Key to keep the dark parts of a shot instead of the bright ones.
 Chain: Video -> Luma Key -> Alpha Invert -> Output
 
@@ -1216,8 +1237,7 @@ Try: tile a Noise source to make a seamless texture for a 3D material.
 Chain: Noise -> Mirror Tile -> Material
 
 ### Normal Map
-)AGENTDOC"
-R"AGENTDOC(EFFECTS · IN/OUT. Works out a tangent-space normal map by treating the picture's brightness as a height field. The output switch can also show the raw normals, the source height, or the steepness of the slope.
+EFFECTS · IN/OUT. Works out a tangent-space normal map by treating the picture's brightness as a height field. The output switch can also show the raw normals, the source height, or the steepness of the slope.
 Try: turn a Noise or Texture into a bump map for a Material's surface.
 Chain: Texture (Brick) -> Normal Map -> Material
 
@@ -1363,7 +1383,8 @@ Chain: Mesh to Points -> Set Vertex Color (Palette) -> Render 3D
 A live audio looper, a 16-pad sample player, three new audio effects, a level meter, two modulator helpers, and the Prediction family: nodes that listen to what you play, learn your habits, and carry on in the same style. The learning nodes keep what they learn (some of it is saved with the patch), so a good take can be reused.
 
 ### Looper
-SYNTHS · AUDIO OUT. A live audio looper. Wire in the sound, press Rec, and the take ends on its own after the take length and then loops. Play restarts it, Dub layers new sound over it, and Clear empties it. Take length can be a musical division, or free. Every take is shifted by your audio interface's measured latency, so a loop played in time sits on the grid. The loop is kept in memory (up to 60 seconds) and is not saved with the patch.
+)AGENTDOC"
+R"AGENTDOC(SYNTHS · AUDIO OUT. A live audio looper. Wire in the sound, press Rec, and the take ends on its own after the take length and then loops. Play restarts it, Dub layers new sound over it, and Clear empties it. Take length can be a musical division, or free. Every take is shifted by your audio interface's measured latency, so a loop played in time sits on the grid. The loop is kept in memory (up to 60 seconds) and is not saved with the patch.
 Try: record a one-bar drum pattern, then Dub a bassline on top of it.
 Chain: Audio File -> Looper -> Audio Out
 
@@ -1390,8 +1411,7 @@ Chain: Wavetable -> Spec Blur -> Reverb -> Audio Out
 ### Audio Meter
 UTILITY · IN/OUT. A stereo level meter with separate left and right bars on a -60 to +3 dBFS scale. Each bar shows the average level (solid) inside the peaks (faint), with a peak-hold line and the loudest peak as a number on top that turns red at 0 dBFS. Audio passes through unchanged, and it measures whatever it is patched to even with its output unconnected, so it works as a tap on any cable.
 Try: hang one off the master cable to watch your headroom as you mix.
-)AGENTDOC"
-R"AGENTDOC(Chain: Audio File -> Audio Meter -> Audio Out
+Chain: Audio File -> Audio Meter -> Audio Out
 
 ### Velocity to CV
 MODULATORS · IN/OUT. Turns the velocity of incoming notes into a 0 to 1 modulator, with an adjustable velocity range. Hit harder and the value goes higher.
@@ -1500,7 +1520,8 @@ Try: raise inset to split a flat sheet into glass shards.
 Chain: Sphere -> Mesh to Points -> Voronoi Cells
 
 ### Decimate
-3D · GEOMETRY OUT. Reduces triangle count while keeping the overall shape. Keep is the fraction of triangles to leave, and Lock border holds open edges in place. UVs, colours and hard shading survive, and very low settings stop when no safe collapse remains.
+)AGENTDOC"
+R"AGENTDOC(3D · GEOMETRY OUT. Reduces triangle count while keeping the overall shape. Keep is the fraction of triangles to leave, and Lock border holds open edges in place. UVs, colours and hard shading survive, and very low settings stop when no safe collapse remains.
 Try: drop keep to 10% for a low-poly look on a dense sphere.
 Chain: Sphere -> Decimate -> Render 3D
 
@@ -1538,8 +1559,7 @@ Try: switch the exciter to bow and hold a chord for a sustained cello pad.
 Chain: MIDI Notes -> String -> Audio Out
 
 ### Partials
-)AGENTDOC"
-R"AGENTDOC(AUDIO · SYNTH. Playable resynthesis: a loaded sample is analysed once into tracked partials plus the noise they leave behind, then every note plays it back additively at the note's pitch. Transposing keeps the sample's formants where they were, so a voice an octave up still sounds like the same voice. Partials thins the stack from the top and morph crossfades between sets.
+AUDIO · SYNTH. Playable resynthesis: a loaded sample is analysed once into tracked partials plus the noise they leave behind, then every note plays it back additively at the note's pitch. Transposing keeps the sample's formants where they were, so a voice an octave up still sounds like the same voice. Partials thins the stack from the top and morph crossfades between sets.
 Try: drop in a voice sample and play it as a keyboard that never turns into a chipmunk.
 Chain: MIDI Notes -> Partials -> Audio Out
 
@@ -1664,7 +1684,8 @@ Try: raise Drive on a sine to turn it into a rich, buzzing tone.
 Chain: Audio In -> Wavetable Shaper -> Audio Out
 
 ### Piano
-AUDIO · SYNTH. A physically modelled piano: a grand, a Rhodes or a Wurlitzer. Play harder and the hammer hits harder. The electric pianos make their sound through a steel tine or reed and a pickup.
+)AGENTDOC"
+R"AGENTDOC(AUDIO · SYNTH. A physically modelled piano: a grand, a Rhodes or a Wurlitzer. Play harder and the hammer hits harder. The electric pianos make their sound through a steel tine or reed and a pickup.
 Try: choose Rhodes and play soft chords for an electric piano.
 Chain: MIDI Notes -> Piano -> Audio Out
 
@@ -1707,8 +1728,7 @@ Try: put fog behind a lit 3D scene for depth.
 Chain: Render 3D -> Volume -> Output
 
 ### Rigid Bodies
-)AGENTDOC"
-R"AGENTDOC(3D · GEOMETRY OUT. Drops every separate piece of the input mesh as a rigid body (box, sphere or convex-hull collider) that falls, collides and stacks on a ground plane and optional walls. Mass, friction, bounce, damping, gravity, spin and a timed kick. The same patch plays back identically every time.
+3D · GEOMETRY OUT. Drops every separate piece of the input mesh as a rigid body (box, sphere or convex-hull collider) that falls, collides and stacks on a ground plane and optional walls. Mass, friction, bounce, damping, gravity, spin and a timed kick. The same patch plays back identically every time.
 Try: scatter a field of cubes and press Reset to drop them again.
 Chain: Cube -> Rigid Bodies -> Render 3D
 
@@ -1878,7 +1898,8 @@ Try: choose both axes for a four-way mirror.
 Chain: Image Source -> Symmetry -> Output
 
 ### Gradient Map
-PICTURE · COMPOSITING. Remaps the picture's brightness onto a two-colour gradient from a Shadow colour to a Highlight colour. Mix blends with the original colour.
+)AGENTDOC"
+R"AGENTDOC(PICTURE · COMPOSITING. Remaps the picture's brightness onto a two-colour gradient from a Shadow colour to a Highlight colour. Mix blends with the original colour.
 Try: set the shadows to deep blue and the highlights to orange for a duotone.
 Chain: Image Source -> Gradient Map -> Output
 
@@ -1933,8 +1954,7 @@ Try: lower Inner Ratio for spiky stars and raise it for a flower.
 Chain: Star -> Output
 
 ### Gear
-)AGENTDOC"
-R"AGENTDOC(PICTURE · SOURCE. A cogwheel silhouette. Sides sets the tooth count.
+PICTURE · SOURCE. A cogwheel silhouette. Sides sets the tooth count.
 Try: set the tooth count to 12 and turn it with an LFO.
 Chain: Gear -> Output
 
@@ -3515,7 +3535,7 @@ to writing files.
 ## Files and line rules
 
 - First line: `infinite-patch 1`.
-- `rev <n>` (the GUI writes `rev 2`): what a missing key means, see the defaults rule below.
+- `rev <n>` (the GUI writes `rev 3`): what a missing key means, see the defaults rule below.
 - One record per line. Free-form text (type names, strings, expressions, labels) is always **last**
   on its line and runs to the end of the line.
 - Blank lines and lines starting with `#` are ignored.
@@ -3548,7 +3568,7 @@ end
   always written one) in a file with no `rev` line, or `rev 1`, was saved before some nodes fixed a
   behaviour, so a key it lacks means the old behaviour (`INode::BeforeLoadParams`; for example
   Sampler `rateFix`, Arpeggiator `stepTiming`, LFO `maths`). If you write `flags` by hand, also write
-  `rev 2`. `--canonicalize` keeps a file's revision.
+  `rev 3`. `--canonicalize` keeps a file's revision.
 - Find category, type name, keys, ranges and dropdown options with `Infinite --describe [type]`.
 - An `id` is a word: starts with a letter or `_`, then letters, digits and `_`. Ids are unique per file.
 

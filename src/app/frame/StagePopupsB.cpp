@@ -360,7 +360,7 @@ void DrawPopupsB(FrameCtx& fc)
                         spawnCategory = category;
                      }
                   }
-                  ImGui::EndMenu();
+                  MenuParts::EndMenu();
                }
             }
          }

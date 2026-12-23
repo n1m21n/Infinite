@@ -280,7 +280,7 @@ void RunPending(Scene2DNode* doc)
    case Pending::DeleteDoc: DeleteDoc(doc); break;
    case Pending::OpenFile:
       if (!AuditNoDialog())
-         for (const std::string& path : Platform::OpenFilesDialog(T("Open"), { "psd", "ora" }))
+         for (const std::string& path : AskOpenFiles(T("Open"), { "psd", "ora" }))
             OpenLayeredFile(path, ImVec2(at.x, at.y + tok::view2d_run_pending_span));
       break;
    case Pending::ExportPsd:
@@ -744,7 +744,7 @@ void DrawDockMenu(float top, float bottom)
       if (MenuParts::SubMenu(T("Dock Position")))
       {
          DrawViewDockMenuItems(2);
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       MenuParts::Separator();
       if (MenuParts::Item(T("Close 2D View")))
@@ -784,7 +784,7 @@ void ExportLayerMenu(Scene2DNode* doc, int id)
    for (int quick = 0; quick < 2; quick++)
       if (MenuParts::Item(T(kExportAs[quick])) && !AuditNoDialog())
       {
-         const std::string path = Platform::SaveLayeredDialog("layer.png", "png");
+         const std::string path = AskSaveFile("layer.png", "png");
          std::string err;
          if (!path.empty() && !doc->ExportLayerPng(id, path, 100, kMethods[sExportLayerMethod], &err))
             fprintf(stderr, "[2D View] could not export the layer (%s)\n", err.c_str());
@@ -799,21 +799,21 @@ void ExportLayerMenu(Scene2DNode* doc, int id)
    for (int pct : kScales)
       if (MenuParts::Item((std::to_string(pct) + "%...").c_str()) && !AuditNoDialog())
       {
-         const std::string path = Platform::SaveLayeredDialog("layer.png", "png");
+         const std::string path = AskSaveFile("layer.png", "png");
          std::string err;
          if (!path.empty() && !doc->ExportLayerPng(id, path, pct, kMethods[sExportLayerMethod], &err))
             fprintf(stderr, "[2D View] could not export the layer (%s)\n", err.c_str());
          else if (!path.empty())
             sLastRender = path;
       }
-   ImGui::EndMenu();
+   MenuParts::EndMenu();
 }
 
 void ExportLayered(Scene2DNode* doc, const char* ext)
 {
    if (doc == nullptr || AuditNoDialog())
       return;
-   const std::string path = Platform::SaveLayeredDialog(std::string("infinite_2d.") + ext, ext);
+   const std::string path = AskSaveFile(std::string("infinite_2d.") + ext, ext);
    if (path.empty())
       return;
    static int frame = 6000000;
@@ -1065,7 +1065,7 @@ void RunAsk(Scene2DNode* doc)
          const std::string cube = doc->ColorLookupCube((int)std::lround(sAsk.v[0]), sAsk.a, &err);
          if (cube.empty() || AuditNoDialog())
             break;
-         const std::string path = Platform::SaveLayeredDialog("lookup.cube", "cube");
+         const std::string path = AskSaveFile("lookup.cube", "cube");
          if (path.empty())
             break;
          std::ofstream out(std::filesystem::u8path(path), std::ios::binary);
@@ -1272,7 +1272,7 @@ void LayersToFiles(Scene2DNode* doc)
 {
    if (AuditNoDialog())
       return;
-   const std::string pick = Platform::SaveLayeredDialog("layer.png", "png");
+   const std::string pick = AskSaveFile("layer.png", "png");
    if (pick.empty())
       return;
    const std::filesystem::path dir = std::filesystem::u8path(pick).parent_path();
@@ -1297,7 +1297,7 @@ void PathsToIllustrator(Scene2DNode* doc)
    if (AuditNoDialog())
       return;
    const std::string svg = doc->PathsSvg();
-   const std::string path = svg.empty() ? std::string() : Platform::SaveLayeredDialog("paths.svg", "svg");
+   const std::string path = svg.empty() ? std::string() : AskSaveFile("paths.svg", "svg");
    if (path.empty())
       return;
    std::ofstream out(std::filesystem::u8path(path), std::ios::binary);
@@ -1317,7 +1317,7 @@ void PlaceEmbedded(Scene2DNode* doc)
 {
    if (AuditNoDialog())
       return;
-   const std::string path = Platform::OpenImageDialog();
+   const std::string path = AskOpenImage();
    if (!path.empty())
       DropFiles(doc, { path }, ImVec2(doc->Doc().w * 0.5f, doc->Doc().h * 0.5f));
 }
@@ -1331,7 +1331,7 @@ void ExportSubMenu(Scene2DNode* doc)
    if (MenuParts::Item(T("Layers to Files..."))) LayersToFiles(doc);
    if (MenuParts::Item(T("Paths to Illustrator..."), nullptr, false, !doc->Paths().empty())) PathsToIllustrator(doc);
    if (MenuParts::Item(T("Colour Lookup Tables..."))) OpenAsk(kAskClut, params::view2d::kClutPoints);
-   ImGui::EndMenu();
+   MenuParts::EndMenu();
 }
 
 void RecordTransform(int kind, float deg, bool vertical)
@@ -1366,9 +1366,9 @@ void PhotoMenus(Scene2DNode* doc)
       {
          if (MenuParts::Item(T("Paste Into"))) PasteMasked(doc, false);
          if (MenuParts::Item(T("Paste Outside"))) PasteMasked(doc, true);
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
-      ImGui::EndMenu();
+      MenuParts::EndMenu();
    }
    if (MenuParts::SubMenu(T("Image")))
    {
@@ -1407,7 +1407,7 @@ void PhotoMenus(Scene2DNode* doc)
                RollbackUndoTo(undo0);
             Touch();
          }
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::SubMenu(T("Image Rotation")))
       {
@@ -1424,7 +1424,7 @@ void PhotoMenus(Scene2DNode* doc)
          MenuParts::Separator();
          if (MenuParts::Item(T("Flip Canvas Horizontal"))) { PushUndoCheckpoint("Flip canvas horizontal"); doc->FlipCanvas(false); Touch(); }
          if (MenuParts::Item(T("Flip Canvas Vertical"))) { PushUndoCheckpoint("Flip canvas vertical"); doc->FlipCanvas(true); Touch(); }
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       // Trim (Photoshop's Image > Trim) and Crop and Straighten Photos.
       MenuParts::Separator();
@@ -1437,7 +1437,7 @@ void PhotoMenus(Scene2DNode* doc)
          if (doc->StraightenPhotos(sSel.back()) == 0)
             gUndoStack.pop_back();
       }
-      ImGui::EndMenu();
+      MenuParts::EndMenu();
    }
    if (MenuParts::SubMenu(T("Layer")))
    {
@@ -1456,12 +1456,12 @@ void PhotoMenus(Scene2DNode* doc)
             sTool = kShape;
             sPending.what = Pending::AddVector;
          }
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::SubMenu(T("New Fill Layer")))
       {
          if (MenuParts::Item(T("Solid Colour..."))) sPending.what = Pending::AddFill;
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::SubMenu(T("Layer Style"), any))
       {
@@ -1487,7 +1487,7 @@ void PhotoMenus(Scene2DNode* doc)
          if (MenuParts::Item(T("Hide All Effects"))) ClearFx(doc, true);
          if (MenuParts::Item(T("Scale Effects..."))) OpenAsk(kAskScaleFx, params::view2d::kAskScalePct);
          if (MenuParts::Item(T("Global Light..."))) OpenAsk(kAskLight, params::view2d::kAskLightDeg);
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::SubMenu(T("Layer Mask"), a != nullptr && a->kind != Kind::Group && !a->HasPixelMask()))
       {
@@ -1501,7 +1501,7 @@ void PhotoMenus(Scene2DNode* doc)
             sEditFxMask = false;
             Touch();
          }
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::SubMenu(T("Vector Mask"), a != nullptr))
       {
@@ -1512,7 +1512,7 @@ void PhotoMenus(Scene2DNode* doc)
                RollbackUndoTo(undo0);
             Touch();
          }
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::SubMenu(T("Matting"), paint))
       {
@@ -1527,7 +1527,7 @@ void PhotoMenus(Scene2DNode* doc)
                   RollbackUndoTo(undo0);
                Touch();
             }
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::SubMenu(T("Rasterize"), a != nullptr && a->kind == Kind::Fill))
       {
@@ -1541,7 +1541,7 @@ void PhotoMenus(Scene2DNode* doc)
                RollbackUndoTo(undo0);
             Touch();
          }
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::SubMenu(T("Delete")))
       {
@@ -1557,7 +1557,7 @@ void PhotoMenus(Scene2DNode* doc)
                DeleteSelected(doc);
             }
          }
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::Item(T("Hide Layers"), nullptr, false, any))
       {
@@ -1576,12 +1576,12 @@ void PhotoMenus(Scene2DNode* doc)
       MenuParts::Separator();
       MenuParts::Check(T("Add \"copy\" to Copies"), &Scene2DNode::sCopySuffix);
       MenuParts::Check(T("Default Masks on Fill Layers"), &Scene2DNode::sDefaultFillMasks);
-      ImGui::EndMenu();
+      MenuParts::EndMenu();
    }
    if (a != nullptr && sLastFilter >= 0 && MenuParts::SubMenu(T("Filter")))   // only once there is a filter to repeat
    {
       if (MenuParts::Item(T("Last Filter"))) AddNodeEffect(doc, a->id, sLastFilter);
-      ImGui::EndMenu();
+      MenuParts::EndMenu();
    }
    if (MenuParts::SubMenu(T("View")))
    {
@@ -1605,12 +1605,12 @@ void PhotoMenus(Scene2DNode* doc)
          for (int i = 0; i < 3; i++)
             if (MenuParts::Choice(T(kProofTargets[i]), sProofTarget == i))
                sProofTarget = i;
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::SubMenu(T("Show")))
       {
          MenuParts::Check(T("Target Path"), &sShowTargetPath);
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       Scene2DNode::Document& d = doc->Doc();
       if (MenuParts::Item(T("New Guide..."))) OpenAsk(kAskGuide, d.w * 0.5f, 0.0f, 0.0f, true);
@@ -1651,9 +1651,9 @@ void PhotoMenus(Scene2DNode* doc)
          }
          if (MenuParts::Item(T("Edit Selected Guides..."), nullptr, false, picked))
             OpenAsk(kAskEditGuide, (sGuideSelAxis == 0 ? d.guidesX : d.guidesY)[(size_t)sGuideSel], 0.0f, 0.0f, sGuideSelAxis == 0);
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
-      ImGui::EndMenu();
+      MenuParts::EndMenu();
    }
 }
 

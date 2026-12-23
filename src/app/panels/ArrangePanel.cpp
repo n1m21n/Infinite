@@ -274,7 +274,7 @@ namespace app
                      }
                   });
                }
-               ImGui::EndMenu();
+               MenuParts::EndMenu();
             }
             // Source >: which node the clip plays and which of its outputs.
             if (MenuParts::SubMenu(L("Source")))
@@ -320,9 +320,9 @@ namespace app
                         });
                      }
                   }
-                  ImGui::EndMenu();
+                  MenuParts::EndMenu();
                }
-               ImGui::EndMenu();
+               MenuParts::EndMenu();
             }
 
             // Group, Ungroup, and Delete: available for both multi-selection and single-clip / group-selection
@@ -1541,7 +1541,7 @@ namespace app
                gArrange.revision++;
                gPatchDirty = true;
             }
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
          MenuParts::Separator();
          if (MenuParts::Item(L("Close Timeline")))
@@ -1558,7 +1558,7 @@ namespace app
                gArrangeViewportOnRight = false;
             if (MenuParts::Item(L("Dock Right"), nullptr, gArrangeViewportOnRight))
                gArrangeViewportOnRight = true;
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
          MenuParts::EndPopup();
       }
@@ -2175,7 +2175,7 @@ namespace app
                   const uint32_t rgba = ArrangeMarkerRGBA(kArrangePalette[pick].col);
                   ArrangeEdit([&]() { Arrange::RecolorMarker(gArrange, mid, rgba); });
                }
-               ImGui::EndMenu();
+               MenuParts::EndMenu();
             }
             MenuParts::Separator();
             if (MenuParts::Item(L("Delete Marker"), Keymap::Text(Keymap::Act::Delete)))

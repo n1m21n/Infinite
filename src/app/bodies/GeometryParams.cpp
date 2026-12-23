@@ -3565,6 +3565,7 @@ namespace app
          Render3DParamsRow::Toggle<&Render3DNode::aiClean>("AI clean"),
          Render3DParamsRow::Toggle<&Render3DNode::lightFollows>("light follows"),
          Render3DParamsRow::Toggle<&Render3DNode::lighterFar>("lighter far copies"),
+         Render3DParamsRow::Toggle<&Render3DNode::meshColours>("mesh colours"),
       };
    }
 

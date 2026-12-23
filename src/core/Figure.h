@@ -38,9 +38,17 @@ namespace Figure
    void About(float out[9], const Vec& axis, float angle);                  // right-handed, unit axis
 
    // The muscles a figure can show, one set a side; the first eleven are the walker's.
-   constexpr int kMuscles = 14;
-   enum More { kBiceps = 11, kTriceps, kCalm };
-   struct State { float active[2][kMuscles] = {}; float bulge = 1.0f; };
+   constexpr int kMuscles = 15;
+   enum More { kBiceps = 11, kTriceps, kCalm, kMouth };                     // kMouth: how far the lips part
+   struct State
+   {
+      float active[2][kMuscles] = {};
+      float bulge = 1.0f;
+      float gaze[2] = {};                                                   // radians to the right and up, from straight ahead
+      float lids = 0.0f;                                                    // 1 is shut
+   };
+   // What `glow` says of the eyeballs' points, which have no muscle under them.
+   constexpr float kWhite = -1.0f, kIris = -2.0f, kPupil = -3.0f, kLid = -4.0f, kInside = -5.0f, kLips = -6.0f;   // kInside: of the mouth
 
    struct Point { Vec at, normal; };
    struct Skin

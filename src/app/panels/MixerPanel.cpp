@@ -544,7 +544,7 @@ namespace app
                   PushUndoCheckpoint("Channel colour");
                   m->chColor[r.slot] = 0;
                }
-               ImGui::EndMenu();
+               MenuParts::EndMenu();
             }
             MenuParts::Separator();
             if (MenuParts::Item(T("Solo safe"), nullptr, m->soloSafe[r.slot]))
@@ -744,7 +744,7 @@ namespace app
                   if (MenuParts::SubMenu(NodeTitle(*g).c_str()))
                   {
                      changed = InsertMenuItems(r, i);
-                     ImGui::EndMenu();
+                     MenuParts::EndMenu();
                   }
                   ImGui::PopID();
                   if (changed)
@@ -1344,7 +1344,7 @@ namespace app
                for (int i = 0; i < 2; i++)
                   if (MenuParts::Item(L(kDockLabels[i]), nullptr, kDocks[i] == gMixerPanelDock))
                      gMixerPanelDock = kDocks[i];
-               ImGui::EndMenu();
+               MenuParts::EndMenu();
             }
             MenuParts::Separator();
             if (MenuParts::Item(L("Close Mixer")))
