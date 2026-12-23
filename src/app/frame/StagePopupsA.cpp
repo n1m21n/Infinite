@@ -251,7 +251,6 @@ void DrawPopupsA(FrameCtx& fc)
             }
             if (MenuParts::Item(L("Change Colour...")))
             {
-               PushUndoCheckpoint();
                gColor.target = c->color;
                gColor.owner = c;
                gColor.label = "colour";

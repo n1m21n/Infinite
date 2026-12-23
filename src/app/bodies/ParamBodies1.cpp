@@ -304,7 +304,9 @@ namespace app
    {
       Ui::DrawParam(n, OscReceiveParamsRow::SliderInt<&OscReceiveNode::port>("port", params::OscReceive::port_lo, params::OscReceive::port_hi));
       ImGui::SetNextItemWidth(kParamWidth);
+      const std::string addressBefore = n->address;
       FieldWell::InputText("address", &n->address);
+      PanelKit::UndoOnChange(&n->address, addressBefore);
       Ui::DrawParams(n, kOscReceiveParamsRows);
    }
 
@@ -321,10 +323,14 @@ namespace app
    void DrawOscSendParams(OscSendNode* n)
    {
       ImGui::SetNextItemWidth(kParamWidth);
+      const std::string hostBefore = n->host;
       FieldWell::InputText("host", &n->host);
+      PanelKit::UndoOnChange(&n->host, hostBefore);
       Ui::DrawParam(n, OscSendParamsRow::SliderInt<&OscSendNode::port>("port", params::OscSend::port_lo, params::OscSend::port_hi));
       ImGui::SetNextItemWidth(kParamWidth);
+      const std::string addressBefore = n->address;
       FieldWell::InputText("address", &n->address);
+      PanelKit::UndoOnChange(&n->address, addressBefore);
       Ui::DrawParams(n, kOscSendParamsRows);
       if (n->LastSent() < 0.0f)
          ImGui::TextDisabled("not sent yet");
@@ -574,8 +580,10 @@ namespace app
       char buf[512];
       snprintf(buf, sizeof(buf), "%s", n->text.c_str());
       ImGui::SetNextItemWidth(kParamWidth);
+      const std::string textBefore = n->text;
       if (FieldWell::InputText("##text", buf, sizeof(buf)))
          n->text = buf;
+      PanelKit::UndoOnChange(&n->text, textBefore);
 
       const std::vector<std::string>& fonts = TextNode::AvailableFonts();
       if (n->fontName.empty())
@@ -2096,8 +2104,10 @@ namespace app
       char buf[64];
       snprintf(buf, sizeof(buf), "%s", label.c_str());
       ImGui::SetNextItemWidth(cellW);
+      const std::string before = label;
       if (FieldWell::InputTextWithHint("##macroname", "name", buf, sizeof(buf)))
          label = buf;
+      PanelKit::UndoOnChange(&label, before);
    }
 
 

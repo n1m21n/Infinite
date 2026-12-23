@@ -18,6 +18,8 @@
 #include "app/selftest/UiAudit.h"
 #include "imgui_internal.h"
 #include "nodes/FormulaNode.h"
+#include "nodes/ProjectionNode.h"
+#include "nodes/TextNode.h"
 #include "nodes/AudioNodes.h"
 
 #include <GLFW/glfw3.h>
@@ -932,6 +934,116 @@ void RunPanelControlTest(int frameId, GLFWwindow* window)
          const Arrange::Clip* c = Arrange::FindClip(gArrange, sClip);
          Check("one undo brings the old clip name back", c != nullptr && c->name == "one");
       });
+
+      // Node knobs and sliders: a click that moves nothing adds no undo step, and a click that jumps a slider is
+      // one step that undo takes back.
+      static int sDelay = -1, sProj = -1;
+      static float sWas = 0.0f;
+      const auto onCanvas = [](const char* label, float along) {
+         return [label, along](ImVec2& p) {
+            ImVec2 a, b;
+            if (!UiAudit::FindItem(label, "", 0, &a, &b))
+               return false;
+            ed::EditorContext* prev = ed::GetCurrentEditor(); // the frame may be using it
+            ed::SetCurrentEditor(gEditor);
+            p = ed::CanvasToScreen(ImVec2(a.x + (b.x - a.x) * along, (a.y + b.y) * 0.5f));
+            ed::SetCurrentEditor(prev);
+            return true;
+         };
+      };
+      static const auto width = []() -> float {
+         GraphNode* gn = FindNodeByIndex(sProj); // Undo rebuilds the graph, so look it up each time
+         return gn != nullptr ? static_cast<ProjectionNode*>(gn->node.get())->width : -1.0f;
+      };
+      Do("canvas: build", [] {
+         NewPatch();
+         gMixerPanelOpen = gSampleStudioOpen = gArrangePanelOpen = false;
+         sDelay = SpawnNode("Delay", "AudioEffects", 40.0f, 40.0f)->index;
+         GraphNode* gn = SpawnNode("Projection", "Utility", 420.0f, 40.0f);
+         sProj = gn != nullptr ? gn->index : -1;
+         if (gn != nullptr)
+         {
+            static_cast<ProjectionNode*>(gn->node.get())->matchInput = false; // shows the width and height sliders
+            gn->showParams = true;
+         }
+         Check("the canvas nodes spawn", sDelay >= 0 && sProj >= 0);
+      }, 30);
+      Do("canvas: depth", [] { sDepth = gUndoStack.size(); });
+      Click("canvas: click a knob", onCanvas("feedback", 0.5f));
+      Do("canvas: read knob", [] { Check("a click on a knob adds no undo step", gUndoStack.size() == sDepth); }, 30);
+      Do("canvas: depth 2", [] { sDepth = gUndoStack.size(); sWas = width(); });
+      Click("canvas: click the slider track", onCanvas("##as_width", 0.85f));
+      Do("canvas: read slider", [] {
+         Check("a click on the track moves the slider", width() != sWas);
+         Check("and is one undo step", gUndoStack.size() == sDepth + 1);
+         Undo();
+      }, 10);
+      Do("canvas: read slider undo", [] { Check("undo brings the old value back", std::fabs(width() - sWas) < 0.5f); });
+
+      // A module's text field: typing a word is one undo step, not one per key.
+      static const auto textOf = []() -> std::string {
+         for (GraphNode& gn : gNodes)
+            if (gn.typeName == "Text")
+               return static_cast<TextNode*>(gn.node.get())->text;
+         return "?";
+      };
+      static std::string sText;
+      Do("text: build", [] {
+         NewPatch();
+         GraphNode* gn = SpawnNode("Text", "Source", 40.0f, 40.0f);
+         if (gn != nullptr)
+            gn->showParams = true;
+         Check("a Text node spawns", gn != nullptr);
+      }, 20);
+      Click("text: click the field", onCanvas("##text", 0.5f));
+      Do("text: type a", [] { sDepth = gUndoStack.size(); sText = textOf(); ImGui::GetIO().AddInputCharactersUTF8("a"); }, 3);
+      Do("text: type b", [] { ImGui::GetIO().AddInputCharactersUTF8("b"); }, 3);
+      Do("text: type c", [] { ImGui::GetIO().AddInputCharactersUTF8("c"); }, 3);
+      Do("text: Enter", [] { ImGui::GetIO().AddKeyEvent(ImGuiKey_Enter, true); }, 3);
+      Do("text: read", [] {
+         ImGui::GetIO().AddKeyEvent(ImGuiKey_Enter, false);
+         Check("typing changes the text", textOf() != sText);
+         Check("typing a word in a text field is one undo step", gUndoStack.size() == sDepth + 1);
+         Undo();
+      }, 10);
+      Do("text: read undo", [] { Check("one undo brings the old text back", textOf() == sText); });
+
+      // X deletes selected cables on the canvas, never while the Performance Matrix has the keys.
+      static size_t sLinks = 0;
+      static int sLink = -1;
+      Do("perf: build", [] {
+         NewPatch();
+         const int a = SpawnNode("Delay", "AudioEffects", 40.0f, 40.0f)->index;
+         const int b = SpawnNode("Delay", "AudioEffects", 440.0f, 40.0f)->index;
+         std::string err;
+         ConnectNodes(a, 0, b, 0, err);
+         gPerfPanelOpen = true;
+         gPerfPanelDock = 0;
+         gPerfEditMode = true;
+      }, 20);
+      // The panel claims the keys on a click, as a hand does it.
+      Click("perf: click the panel", [](ImVec2& p) {
+         if (gPerfPanelRectMax.x <= gPerfPanelRectMin.x)
+            return false;
+         p = ImVec2((gPerfPanelRectMin.x + gPerfPanelRectMax.x) * 0.5f, gPerfPanelRectMax.y - 8.0f);
+         return true;
+      });
+      Do("perf: select the cable", [] {
+         sLinks = gLinks.size();
+         Check("a cable is patched", sLinks > 0);
+         sLink = sLinks > 0 ? gLinks.front().id : -1;
+         ed::EditorContext* prev = ed::GetCurrentEditor();
+         ed::SetCurrentEditor(gEditor);
+         ed::SelectLink(ed::LinkId(sLink));
+         ed::SetCurrentEditor(prev);
+      }, 10);
+      Do("perf: X", [] { ImGui::GetIO().AddKeyEvent(ImGuiKey_X, true); }, 3);
+      Do("perf: X up", [] { ImGui::GetIO().AddKeyEvent(ImGuiKey_X, false); }, 10);
+      Do("perf: read", [] {
+         Check("X leaves the cable while the Performance Matrix has the keys", gLinks.size() == sLinks);
+         gPerfPanelOpen = false;
+         gPerfEditMode = false;
+      }, 10);
 
       // Sample Studio: the same for a slice name, against the Studio's own undo.
       Do("studio: open", [] {
