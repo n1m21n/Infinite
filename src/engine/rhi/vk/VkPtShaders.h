@@ -978,7 +978,8 @@ void main()
    vec4 a = imageLoad(accI, px);
    float cov = a.a / pc.bg.x;
    vec3 col = a.rgb / max(a.a, 1e-4);
-   if (pc.bg.w > 0.5 && imageLoad(dnG, px).w > 0.0)
+   if (pc.bg.w > 1.5) { if (a.a > 0.0) col = max(imageLoad(dnC0, px).rgb, vec3(0.0)); } // PathTraceClean: the finished colour
+   else if (pc.bg.w > 0.5 && imageLoad(dnG, px).w > 0.0)
       col = (pc.clr.w > 0.5 ? imageLoad(dnC1, px) : imageLoad(dnC0, px)).rgb * max(imageLoad(auxI, px).rgb / max(a.a, 1.0), vec3(0.001));
    col *= pc.bg.z;
    int tm = int(pc.bg.y);

@@ -160,7 +160,7 @@ namespace engine
       float eye[3] = { 0, 0, 5 };
       float exposure = 1.0f;
       float rim = 0.35f;
-      int tonemap = 1; // 0 none, 1 ACES, 2 Reinhard, 3 AgX, 4 Neutral
+      int tonemap = 1; // 0 none, 1 ACES, 2 Reinhard, 3 AgX, 4 Neutral, 5 Brand true
       float ambientSrgb[3] = { 0.28f, 0.32f, 0.42f };
       float envSkySrgb[3] = { 0.35f, 0.5f, 0.75f }, envHorizonSrgb[3] = { 0.7f, 0.75f, 0.8f },
             envGroundSrgb[3] = { 0.2f, 0.2f, 0.22f };

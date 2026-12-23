@@ -10,6 +10,8 @@
 // MoltenVK ships arm64 only, so a universal macOS build has no Vulkan in its x86_64 slice.
 #if defined(INFINITE_VULKAN) && (!defined(__APPLE__) || defined(__arm64__))
 
+#include "engine/ContentHash.h"
+#include "engine/rhi/CleanLight.h"
 #include "engine/rhi/RasterRecords.h"
 #include "engine/rhi/Rhi.h"
 
@@ -543,7 +545,9 @@ namespace
          const Ctx& C = *mC;
          vkDeviceWaitIdle(C.dev);
          for (Gpu& g : mMeshes) FreeGpu(g);
+         for (Kept& k : mSpares) FreeGpu(k.gpu);
          for (Img& m : mMapCache) FreeImg(C, m);
+         FreeImg(C, mShadowDum);
          FreeImg(C, mWhite); FreeImg(C, mEnv); FreeImg(C, mEnvDummy); FreeImg(C, mShadow); FreeImg(C, mDepth);
          FreeBuf(C, mFrameBuf); FreeBuf(C, mInstBuf);
          for (VkPipeline p : { mPso[0], mPso[1], mBgPso[0], mBgPso[1], mShPso })
@@ -558,9 +562,27 @@ namespace
       }
       bool Ok() const { return mOk; }
 
+      std::unique_ptr<RasterRenderer> Successor() override
+      {
+         if (!mOk)
+            return nullptr;
+         vkDeviceWaitIdle(mC->dev);
+         return std::unique_ptr<RasterRenderer>(new VulkanRaster(mC, *this));
+      }
+      void TrimSpares() override
+      {
+         if (mSpares.empty())
+            return;
+         vkDeviceWaitIdle(mC->dev);
+         for (Kept& k : mSpares) FreeGpu(k.gpu);
+         mSpares.clear();
+      }
+
       bool UploadMeshes(const std::vector<engine::MeshData>& meshes) override
       {
          vkDeviceWaitIdle(mC->dev);
+         if (gKeepEngines)
+            return UploadKeeping(meshes);
          for (Gpu& g : mMeshes) FreeGpu(g);
          mMeshes.assign(meshes.size(), Gpu{});
          mCpu.assign(meshes.size(), Cpu{});
@@ -580,8 +602,15 @@ namespace
          vkDeviceWaitIdle(mC->dev);
          FreeGpu(mMeshes[(size_t)index]);
          KeepCpu(mesh, mCpu[(size_t)index]);
-         mMeshGen++;
-         return MakeGpu(mesh, mMeshes[(size_t)index]);
+         const bool ok = MakeGpu(mesh, mMeshes[(size_t)index]);
+         if (gKeepEngines && mHash.size() == mMeshes.size())
+         {
+            mHash[(size_t)index] = ok ? engine::HashMesh(mesh) : 0;
+            HashGen();
+         }
+         else
+            mMeshGen++;
+         return ok;
       }
 
       bool Render(SharedImage& target, const engine::Frame& fr, double* gpuMs) override
@@ -830,25 +859,7 @@ namespace
             dnIdx = c;
          }
          barrier(VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT);
-         Img& tgt = img.Target();
-         ToLayout(cb, tgt, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
-         VkRenderingAttachmentInfo ca = { VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO };
-         ca.imageView = tgt.view; ca.imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
-         ca.loadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE; ca.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
-         VkRenderingInfo ri = { VK_STRUCTURE_TYPE_RENDERING_INFO };
-         ri.renderArea = { { 0, 0 }, { (uint32_t)W, (uint32_t)H } }; ri.layerCount = 1;
-         ri.colorAttachmentCount = 1; ri.pColorAttachments = &ca;
-         vkCmdBeginRendering(cb, &ri);
-         Viewport(cb, W, H);
-         vkCmdSetCullMode(cb, VK_CULL_MODE_NONE);
-         vkCmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_GRAPHICS, mPtResPso[fi]);
-         vkCmdBindDescriptorSets(cb, VK_PIPELINE_BIND_POINT_GRAPHICS, mPtLayout, 0, 2, sets, 0, nullptr);
-         pc = {};
-         pc.bg[0] = (float)mPtN; pc.bg[1] = (float)fr.tonemap; pc.bg[2] = fr.exposure; pc.bg[3] = dnIdx >= 0 ? 1.0f : 0.0f;
-         pc.clr[0] = fr.clearSrgb[0]; pc.clr[1] = fr.clearSrgb[1]; pc.clr[2] = fr.clearSrgb[2]; pc.clr[3] = (float)std::max(dnIdx, 0);
-         vkCmdPushConstants(cb, mPtLayout, pcs, 0, sizeof(pc), &pc);
-         vkCmdDraw(cb, 3, 1, 0, 0);
-         vkCmdEndRendering(cb);
+         PtResolve(cb, img, fr, dnIdx >= 0 ? 1.0f : 0.0f, std::max(dnIdx, 0));
          img.RecordReadback(cb);
          if (mQuery) vkCmdWriteTimestamp(cb, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, mQuery, 1);
          if (!C.Submit(cb))
@@ -876,8 +887,101 @@ namespace
          return true;
       }
       float PathTraceNoise() const override { return mPtNoise; }
+      // As MetalRaster::PathTraceClean, on Open Image Denoise's CPU device.
+      bool PathTraceClean(SharedImage& target, const engine::Frame& fr, std::string& why) override
+      {
+         const Oidn* o = Oidn::Get(std::string());
+         if (!o) { why = "Open Image Denoise is not installed (or older than 2.0)"; return false; }
+         const Ctx& C = *mC;
+         VulkanImage& img = static_cast<VulkanImage&>(target);
+         const int w = img.Width(), h = img.Height();
+         if (!mPtImg[0].img || mPtN < 1 || mPtImg[0].w != w || mPtImg[0].h != h) { why = "no traced picture"; return false; }
+         const auto t0 = std::chrono::steady_clock::now();
+         const VkDeviceSize len = (VkDeviceSize)w * h * 16;
+         if (mCleanB[0].size != len)
+         {
+            mClean.Rest();
+            for (Buf& b : mCleanB)
+            {
+               FreeBuf(C, b);
+               if (!MakeBuf(C, len, VK_BUFFER_USAGE_TRANSFER_SRC_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT, b)) { why = "out of memory"; return false; }
+            }
+         }
+         VkBufferImageCopy cp = {};
+         cp.imageSubresource = { VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1 };
+         cp.imageExtent = { (uint32_t)w, (uint32_t)h, 1 };
+         VkCommandBuffer cb = C.Begin();
+         for (int k = 0; k < 3; k++) // the running sums: colour, albedo, normal
+         {
+            ToLayout(cb, mPtImg[k], VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
+            vkCmdCopyImageToBuffer(cb, mPtImg[k].img, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, mCleanB[k].buf, 1, &cp);
+            ToLayout(cb, mPtImg[k], VK_IMAGE_LAYOUT_GENERAL);
+         }
+         if (!C.Submit(cb)) { why = "the GPU failed"; return false; }
+         float* c = (float*)mCleanB[0].map;
+         const bool mix = mPtN >= 8; // fewer samples do not know their own noise
+         mCleanRaw.resize(mix ? (size_t)w * h * 3 : 0); mCleanVar.resize(mix ? (size_t)w * h : 0);
+         clean::Means(c, (float*)mCleanB[1].map, (float*)mCleanB[2].map, mix ? mCleanRaw.data() : nullptr, mCleanVar.data(), w, h);
+         const auto t1 = std::chrono::steady_clock::now();
+         if (!mClean.Open(o, 1 /* CPU */, why) ||
+             (!mClean.Bound(w, h) && !mClean.Bind(w, h, [&](Oidn::H d, int k) { return o->NewSharedBuffer(d, mCleanB[k].map, (size_t)len); }, why)) ||
+             !mClean.Run(why))
+         {
+            mClean.Rest();
+            return false;
+         }
+         const auto t2 = std::chrono::steady_clock::now();
+         if (mix)
+         {
+            clean::DropSpecks(mCleanRaw.data(), mCleanVar.data(), w, h);
+            clean::Mix(c, mCleanRaw.data(), mCleanVar.data(), mCleanDist, w, h);
+         }
+         if (std::getenv("INFINITE_ENGINE_PROF"))
+         {
+            const auto t3 = std::chrono::steady_clock::now();
+            auto ms = [](auto x, auto y) { return std::chrono::duration<double, std::milli>(y - x).count(); };
+            std::fprintf(stderr, "ENGINE_PROF clean prepare=%.0fms denoise=%.0fms mix=%.0fms\n", ms(t0, t1), ms(t1, t2), ms(t2, t3));
+         }
+         cb = C.Begin();
+         ToLayout(cb, mPtImg[3], VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL); // a denoiser image, written anew by every PathTrace
+         vkCmdCopyBufferToImage(cb, mCleanB[0].buf, mPtImg[3].img, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &cp);
+         ToLayout(cb, mPtImg[3], VK_IMAGE_LAYOUT_GENERAL);
+         PtResolve(cb, img, fr, 2.0f, 0);
+         img.RecordReadback(cb);
+         if (!C.Submit(cb)) { why = "the GPU failed"; return false; }
+         img.Publish();
+         return true;
+      }
 
    private:
+      // Accumulated samples to the picture. mode 0: as traced; 1: denoiser image `dn` is the light (times albedo); 2: it is the colour.
+      void PtResolve(VkCommandBuffer cb, VulkanImage& img, const engine::Frame& fr, float mode, int dn)
+      {
+         const int W = img.Width(), H = img.Height();
+         const VkDescriptorSet sets[2] = { mSet[0], mPtSet };
+         Img& tgt = img.Target();
+         ToLayout(cb, tgt, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
+         VkRenderingAttachmentInfo ca = { VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO };
+         ca.imageView = tgt.view; ca.imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+         ca.loadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE; ca.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+         VkRenderingInfo ri = { VK_STRUCTURE_TYPE_RENDERING_INFO };
+         ri.renderArea = { { 0, 0 }, { (uint32_t)W, (uint32_t)H } }; ri.layerCount = 1;
+         ri.colorAttachmentCount = 1; ri.pColorAttachments = &ca;
+         vkCmdBeginRendering(cb, &ri);
+         Viewport(cb, W, H);
+         vkCmdSetCullMode(cb, VK_CULL_MODE_NONE);
+         vkCmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_GRAPHICS, mPtResPso[img.Bpp() == 8 ? 1 : 0]);
+         vkCmdBindDescriptorSets(cb, VK_PIPELINE_BIND_POINT_GRAPHICS, mPtLayout, 0, 2, sets, 0, nullptr);
+         FramePush pc = {};
+         pc.bg[0] = (float)mPtN; pc.bg[1] = (float)fr.tonemap; pc.bg[2] = fr.exposure; pc.bg[3] = mode;
+         pc.clr[0] = fr.clearSrgb[0]; pc.clr[1] = fr.clearSrgb[1]; pc.clr[2] = fr.clearSrgb[2]; pc.clr[3] = (float)dn;
+         vkCmdPushConstants(cb, mPtLayout, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT | VK_SHADER_STAGE_COMPUTE_BIT, 0, sizeof(pc), &pc);
+         vkCmdDraw(cb, 3, 1, 0, 0);
+         vkCmdEndRendering(cb);
+      }
+      Buf mCleanB[3]; // colour, albedo, normal: mClean works on this memory
+      CleanSession mClean;
+      std::vector<float> mCleanRaw, mCleanVar, mCleanDist;
       struct Gpu
       {
          Buf vb, ib, uvb, wb;
@@ -1038,6 +1142,12 @@ namespace
       // MetalRaster::PrepareMaps: RGBA8 with mips, cached by TextureData::key; unused slots a 1x1 white.
       void PrepareMaps(const engine::Frame& fr)
       {
+         if (gKeepEngines && fr.instances.empty())
+         {
+            // A patch's first frames draw nothing; its maps may be the ones the last shot left here.
+            std::fill(std::begin(mMapSlot), std::end(mMapSlot), -1);
+            return;
+         }
          for (Img& c : mMapCache) c.used = false;
          for (int i = 0; i < engine::kMaxTextures; i++)
          {
@@ -1522,7 +1632,7 @@ namespace
          vkDeviceWaitIdle(mC->dev);
          for (Img& m : mPtImg) FreeImg(*mC, m);
          for (Img& m : mPtImg)
-            if (!MakeImg(*mC, w, h, VK_FORMAT_R32G32B32A32_SFLOAT, 1, VK_IMAGE_USAGE_STORAGE_BIT, m))
+            if (!MakeImg(*mC, w, h, VK_FORMAT_R32G32B32A32_SFLOAT, 1, VK_IMAGE_USAGE_STORAGE_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT, m))
                return false;
          VkCommandBuffer cb = mC->Begin();
          for (Img& m : mPtImg) ToLayout(cb, m, VK_IMAGE_LAYOUT_GENERAL);
@@ -1627,6 +1737,8 @@ namespace
       void PtFree()
       {
          const Ctx& C = *mC;
+         mClean.Rest();
+         for (Buf& b : mCleanB) FreeBuf(C, b);
          for (Buf* b : { &mPtUB, &mLightB, &mEmB, &mBaseB, &mTriB, &mNodeB, &mVtxB, &mIdxB, &mUvB, &mHistB, &mCausB }) FreeBuf(C, *b);
          for (Img& m : mPtImg) FreeImg(C, m);
          FreeImg(C, mCdf); FreeImg(C, mCdfDummy); FreeImg(C, mELut);
@@ -1636,6 +1748,76 @@ namespace
          if (mPtPool) vkDestroyDescriptorPool(C.dev, mPtPool, nullptr);
          if (mPtSetLayout) vkDestroyDescriptorSetLayout(C.dev, mPtSetLayout, nullptr);
       }
+      // gKeepEngines (RasterRenderer::Successor): takes over what `o` compiled and uploaded. Left out on purpose:
+      // the accumulated samples and their images, the sample counter that seeds the noise, the depth and shadow
+      // images, and anything that points into `o`.
+      VulkanRaster(std::shared_ptr<Ctx> c, VulkanRaster& o) : mC(std::move(c)), mOk(true)
+      {
+         using std::swap;
+         swap(mCpu, o.mCpu); swap(mMeshGen, o.mMeshGen); swap(mBvhKey, o.mBvhKey);
+         swap(mMeshes, o.mMeshes); swap(mHash, o.mHash); swap(mSpares, o.mSpares);
+         swap(mPtSetLayout, o.mPtSetLayout); swap(mPtPool, o.mPtPool); swap(mPtSet, o.mPtSet); swap(mPtLayout, o.mPtLayout);
+         swap(mPtPso, o.mPtPso); swap(mDnPrepPso, o.mDnPrepPso); swap(mDnAtrousPso, o.mDnAtrousPso);
+         swap(mCausPso, o.mCausPso); swap(mPtResPso, o.mPtResPso);
+         swap(mPtUB, o.mPtUB); swap(mLightB, o.mLightB); swap(mEmB, o.mEmB); swap(mBaseB, o.mBaseB); swap(mTriB, o.mTriB);
+         swap(mNodeB, o.mNodeB); swap(mVtxB, o.mVtxB); swap(mIdxB, o.mIdxB); swap(mUvB, o.mUvB);
+         swap(mHistB, o.mHistB); swap(mCausB, o.mCausB); // cleared before every use
+         swap(mClean, o.mClean); swap(mCleanB, o.mCleanB);
+         swap(mCdf, o.mCdf); swap(mCdfDummy, o.mCdfDummy); swap(mELut, o.mELut); swap(mCdfRev, o.mCdfRev);
+         swap(mSetLayout, o.mSetLayout); swap(mPool, o.mPool); swap(mSet, o.mSet); swap(mLayout, o.mLayout);
+         swap(mPso, o.mPso); swap(mBgPso, o.mBgPso); swap(mShPso, o.mShPso);
+         swap(mSmpShadow, o.mSmpShadow); swap(mSmpEnv, o.mSmpEnv); swap(mSmpC, o.mSmpC); swap(mSmpR, o.mSmpR); swap(mSmpM, o.mSmpM);
+         swap(mQuery, o.mQuery); swap(mFrameBuf, o.mFrameBuf); swap(mInstBuf, o.mInstBuf);
+         swap(mWhite, o.mWhite); swap(mEnv, o.mEnv); swap(mEnvRev, o.mEnvRev); swap(mEnvDummy, o.mEnvDummy);
+         swap(mShadowDum, o.mShadowDum); swap(mMapCache, o.mMapCache);
+         o.mOk = false;
+      }
+      struct Kept { Gpu gpu; Cpu cpu; uint64_t hash = 0; };
+      // UploadMeshes when models are matched by content: one this renderer (or the shot before) holds already is moved
+      // into place, the rest are made. What is left over is freed as soon as the new set holds any geometry.
+      bool UploadKeeping(const std::vector<engine::MeshData>& meshes)
+      {
+         std::vector<Kept> pool;
+         pool.swap(mSpares);
+         for (size_t i = 0; i < mMeshes.size(); i++)
+            if (i < mHash.size() && mHash[i] != 0)
+               pool.push_back({ mMeshes[i], std::move(mCpu[i]), mHash[i] });
+            else
+               FreeGpu(mMeshes[i]);
+         mMeshes.assign(meshes.size(), Gpu{});
+         mCpu.assign(meshes.size(), Cpu{});
+         mHash.assign(meshes.size(), 0);
+         bool any = false, ok = true;
+         for (size_t i = 0; i < meshes.size() && ok; i++)
+         {
+            any = any || !meshes[i].indices.empty();
+            const uint64_t h = engine::HashMesh(meshes[i]);
+            auto it = std::find_if(pool.begin(), pool.end(), [h](const Kept& k) { return k.hash == h; });
+            if (it != pool.end())
+            {
+               mMeshes[i] = it->gpu;
+               mCpu[i] = std::move(it->cpu);
+               pool.erase(it);
+            }
+            else
+            {
+               KeepCpu(meshes[i], mCpu[i]);
+               ok = MakeGpu(meshes[i], mMeshes[i]);
+            }
+            if (ok)
+               mHash[i] = h;
+         }
+         if (any || !ok)
+            for (Kept& k : pool) FreeGpu(k.gpu);
+         else
+            mSpares.swap(pool);
+         HashGen();
+         return ok;
+      }
+      // The mesh generation the BVH key mixes in, by content, so the same set in the next shot keeps its BVH.
+      void HashGen() { mMeshGen = mHash.empty() ? 0 : engine::HashVec(engine::kHashSeed, mHash); }
+      std::vector<uint64_t> mHash; // gKeepEngines: each mesh's engine::HashMesh, 0 = not known
+      std::vector<Kept> mSpares;
       std::vector<Cpu> mCpu;
       uint64_t mMeshGen = 0, mBvhKey = 0;
       VkDescriptorSetLayout mPtSetLayout = VK_NULL_HANDLE;
