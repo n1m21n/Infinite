@@ -181,7 +181,7 @@ KEY_ALIASES = {
     "home": "Home", "end": "End", "pagedown": "PageDown", "pageup": "PageUp",
     "=": "Equal", "-": "Minus", ".": "Period",
     "\\": "Backslash", "\\\\": "Backslash",  # the help table writes "\\" in C, read raw as two characters
-    "`": "GraveAccent", "period": "Period", "comma": "Comma", "f2": "F2", "f5": "F5", "f12": "F12",
+    "`": "GraveAccent", "period": "Period", "comma": "Comma", "f2": "F2", "f5": "F5", "f10": "F10", "f12": "F12", "menu": "Menu",
     "[": "LeftBracket", "]": "RightBracket", ";": "Semicolon", "'": "Apostrophe",
 }
 

@@ -698,6 +698,8 @@ namespace app
       { I18N_KEY("Canvas & View"), I18N_KEY("Find"), MODKEY "+F", I18N_KEY("Find a node by title, type, comment text or param name. Up / Down step, Enter jumps to it, Esc closes") },
       { I18N_KEY("Canvas & View"), I18N_KEY("Pan Canvas (keys)"), "W / A / S / D", I18N_KEY("Hold to pan the canvas up / left / down / right. Not while a hovered audio keyboard node is using the letters") },
       { I18N_KEY("Canvas & View"), I18N_KEY("Preview Views"), "1 / 3 / 7 / 0", I18N_KEY("With the pointer over a 3D preview (node, viewport card, Render 3D): front, right, top, or the default view. Hold {mod} for back, left, bottom") },
+      { I18N_KEY("Canvas & View"), I18N_KEY("Context Menu"), "Menu / Shift+F10", I18N_KEY("Open the right-click menu of whatever is under the pointer, for a trackpad or pen without a right button") },
+      { I18N_KEY("Canvas & View"), I18N_KEY("Scroll (pen or trackpad)"), "Alt + Right Drag", I18N_KEY("With Settings > Canvas & Workspace > Scroll with Alt + right drag on: drag up or down to zoom and scroll like the wheel, left or right to scroll sideways") },
       { I18N_KEY("Canvas & View"), I18N_KEY("Pick on Canvas"), "Click a node", I18N_KEY("After a panel's Pick on Canvas, click the node it should use; the canvas dims the nodes it cannot take. Esc or right-click cancels") },
       // Transport & Audio
       { I18N_KEY("Transport & Audio"), I18N_KEY("Play / Pause"), "Space", I18N_KEY("Start / pause timeline and animations") },
@@ -780,6 +782,7 @@ namespace app
       { I18N_KEY("Curve Editor"), I18N_KEY("Curve Editor Panel"), "Shift+E", I18N_KEY("Show or hide the docked Curve Editor; it opens the MSEG node selected on the canvas") },
       { I18N_KEY("Curve Editor"), I18N_KEY("Curve Tools"), "A / H / P / D / L / S / B / E / T / M", I18N_KEY("Select, Hand, Pen, Draw, Line, Stamp, Bend, Eraser, Transform and Smooth, while the pointer is over the Curve Editor. Every key in this section needs the pointer there") },
       { I18N_KEY("Curve Editor"), I18N_KEY("Navigate"), "Two-finger scroll", I18N_KEY("Up/down zooms time, left/right moves along it; Alt zooms the value") },
+      { I18N_KEY("Curve Editor"), I18N_KEY("Zoom Time"), "= / -", I18N_KEY("Zoom the time in or out around the middle of the view; H (Hand) drags to move along it") },
       { I18N_KEY("Curve Editor"), I18N_KEY("Add Point"), "Double-click", I18N_KEY("Add a point; the Pen adds one on a single click and a drag pulls its handles") },
       { I18N_KEY("Curve Editor"), I18N_KEY("Segment Curve"), "1 / 2 / 3 / 4 / 5", I18N_KEY("Constant, Linear, Bend, Bezier or Easing for the segments the selection starts (none selected: all)") },
       { I18N_KEY("Curve Editor"), I18N_KEY("Handle Type"), "Shift+1 ... Shift+5", I18N_KEY("Auto Clamped, Auto, Vector, Aligned or Free handles for the selected points") },

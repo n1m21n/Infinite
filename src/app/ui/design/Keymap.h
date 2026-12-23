@@ -51,6 +51,8 @@ namespace Keymap
       DeleteX, ToolSelect, ToolBlade, ToolHand,
       // app (StagePresent, FindOverlay, Musical Typing, Chat)
       Settings, UiScaleUp, UiScaleDown, Save, Open, New, Find, OctaveDown, OctaveUp, CopyText,
+      // a right click at the pointer, for a trackpad or pen with no right button (PointerEmulation.h)
+      ContextMenu, ContextMenuF10,
       // canvas keyboard focus (StageLinks)
       NodeHelp, UngroupU,
       // Timeline (ArrangePanel)
@@ -151,6 +153,8 @@ namespace Keymap
          { Act::OctaveDown, ImGuiKey_Minus, Mod::None, "Musical Typing", "Octave Down" },
          { Act::OctaveUp, ImGuiKey_Equal, Mod::None, "Musical Typing", "Octave Up" },
          { Act::CopyText, ImGuiKey_C, Mod::ChordCmd, "Chat", "Copy" },
+         { Act::ContextMenu, ImGuiKey_Menu, Mod::None, "App", "Context Menu" },
+         { Act::ContextMenuF10, ImGuiKey_F10, Mod::Shift, "App", "Context Menu" },
          { Act::NodeHelp, ImGuiKey_H, Mod::Plain, "Canvas", "Node Help" },
          { Act::UngroupU, ImGuiKey_U, Mod::CmdPlain, "Canvas", "Ungroup" },
          { Act::TlAddVideoTrack, ImGuiKey_J, Mod::ShiftPlain, "Timeline", "Add Video Track" },
@@ -334,6 +338,14 @@ namespace Keymap
       if (AgentPress() != (int)Act::Count)
          return AgentPress() == (int)a;
       return ImGui::IsKeyPressed(Of(a).key, repeat);
+   }
+
+   // The keys behind Alt and Shift (left, right, and ImGui's own modifier key), for input code that has to hide a held
+   // modifier from the app for a moment (the pen and trackpad scroll, app/ui/PointerEmulation.h).
+   inline void ModifierKeys(int alt[3], int shift[3])
+   {
+      alt[0] = ImGuiKey_LeftAlt; alt[1] = ImGuiKey_RightAlt; alt[2] = ImGuiMod_Alt;
+      shift[0] = ImGuiKey_LeftShift; shift[1] = ImGuiKey_RightShift; shift[2] = ImGuiMod_Shift;
    }
 
    // The chord as menu text: "⌘⇧L" on macOS, "Ctrl+Shift+L" elsewhere.

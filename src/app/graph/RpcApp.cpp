@@ -198,6 +198,7 @@ namespace app
             Toggle("canvasGrid", &gShowCanvasGrid, SaveWorkspaceSettings),
             Number("gridSize", &gGridSnap, 5.0f, 100.0f, SaveWorkspaceSettings),
             Number("zoomSensitivity", &gZoomSensitivity, 0.05f, 1.5f, SaveWorkspaceSettings),
+            Toggle("pointerEmulation", &gPointerEmulation, SaveWorkspaceSettings),
             Toggle("minimap", &gMinimapEnabled, SaveWorkspaceSettings),
             Number("minimapCorner", &gMinimapCorner, 0, 3, SaveWorkspaceSettings),
             Number("minimapSize", &gMinimapSize, 120.0f, 360.0f, SaveWorkspaceSettings),
@@ -209,6 +210,7 @@ namespace app
             Toggle("autosave", &gAutosaveEnabled, SaveGeneralSettings),
             Number("autosaveSeconds", &gAutosaveSeconds, 15, 300, SaveGeneralSettings),
             Number("targetFps", &gTargetFps, 0, 120, SaveGeneralSettings),
+            Toggle("lightMode", &gLightMode, SaveGeneralSettings),
             Number("outputMode", &gAudioOutputMode, 0, 3, SaveAudioSettings),
             Flag("vsync", [] { return gVsync; },
                  [](bool on)

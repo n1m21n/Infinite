@@ -4862,3 +4862,15 @@ With the pointer over the canvas, + or = zooms in and - zooms out, about the poi
 Zoom (drag)	缩放（拖动）
 Drag up or right to zoom in, down or left to zoom out, about where the drag began. For a mouse with no wheel, or a pen whose button sends the middle click	向上或向右拖动放大，向下或向左拖动缩小，以拖动起点为中心。适用于没有滚轮的鼠标，或按钮发送中键点击的数位笔
 Zoom in or out; the bare keys zoom at the pointer, and so do {mod} or Alt with the wheel, or Ctrl + middle drag (up or right zooms in)	放大或缩小；单独按键会以指针为中心缩放，{mod} 或 Alt 加滚轮、Ctrl + 中键拖动也一样（向上或向右放大）
+Context Menu	上下文菜单
+For a trackpad or pen with no scroll. Hold Alt and drag with the right button: up and down zoom and scroll like the wheel (up zooms in), left and right scroll sideways. Ctrl and Shift work as with the wheel.	适用于无法滚动的触控板或压感笔。按住 Alt 并用右键拖动：上下拖动像滚轮一样缩放和滚动（向上为放大），左右拖动为横向滚动。Ctrl 和 Shift 的作用与滚轮相同。
+Open the right-click menu of whatever is under the pointer, for a trackpad or pen without a right button	打开指针下方对象的右键菜单，适用于没有右键的触控板或压感笔
+Pen & trackpad	压感笔与触控板
+Scroll (pen or trackpad)	滚动（压感笔或触控板）
+Scroll with Alt + right drag	Alt + 右键拖动来滚动
+The Menu key or Shift+F10 opens the menu under the pointer, with this on or off.	无论此项开启与否，Menu 键或 Shift+F10 都会打开指针下方的菜单。
+With Settings > Canvas & Workspace > Scroll with Alt + right drag on: drag up or down to zoom and scroll like the wheel, left or right to scroll sideways	开启 设置 > 画布与工作区 > Alt + 右键拖动来滚动 后：上下拖动像滚轮一样缩放和滚动，左右拖动为横向滚动
+Zoom Time	缩放时间
+Zoom the time in or out around the middle of the view; H (Hand) drags to move along it	以视图中心为准放大或缩小时间；H（抓手）拖动可沿时间移动
+Light mode	轻量模式
+For older laptops: Infinite draws the interface and visuals at 30 frames a second at most, with Vsync on or off, so drawing uses less of the processor and graphics chip.	适用于较旧的笔记本电脑：无论垂直同步是否开启，Infinite 绘制界面和视觉内容最多每秒 30 帧，绘制占用更少的处理器和图形处理器资源。

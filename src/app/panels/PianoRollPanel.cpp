@@ -3135,9 +3135,9 @@ namespace
          else
             ArrangeSeekTick(ArrangePlayTick() + ArrangeNudgeStepTicks());
       }
-      else if (noMods && key(ImGuiKey_Equal, true))
+      else if (noMods && (key(ImGuiKey_Equal, true) || Keymap::KeyPressed(Keymap::Act::ZoomInPad, true)))
          ZoomX(1.25, (a.x0 + a.x1) * 0.5f, a.x0);
-      else if (noMods && key(ImGuiKey_Minus, true))
+      else if (noMods && (key(ImGuiKey_Minus, true) || Keymap::KeyPressed(Keymap::Act::ZoomOutPad, true)))
          ZoomX(1.0 / 1.25, (a.x0 + a.x1) * 0.5f, a.x0);
       else if (noMods && key(ImGuiKey_F))
          FitView(page, rollW, rollH);

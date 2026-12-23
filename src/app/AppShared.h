@@ -680,6 +680,8 @@ extern int gTargetFps;
 
 extern bool gVsync;
 
+extern bool gLightMode;
+
 extern bool gRequestFitView;
 
 extern int gRequestFitViewNodeIndex;
@@ -1413,6 +1415,10 @@ struct View3DPrefs
 extern View3DPrefs gView3DPrefs;
 
 extern float gZoomSensitivity;
+
+// Settings > Canvas & Workspace > Pen & trackpad: Alt + right drag is the scroll wheel
+// (src/app/ui/PointerEmulation.h). Off by default.
+extern bool gPointerEmulation;
 
 extern bool gHoveringItem;
 
