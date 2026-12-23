@@ -546,6 +546,7 @@ extern bool gHeadlessProbeAll;
 extern std::set<int> gHeadlessDrawn;
 
 bool HeadlessJobActive();
+int RunHeadlessPack(const Headless::Job& job);
 
 bool IsHeadlessProcess();
 

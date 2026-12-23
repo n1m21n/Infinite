@@ -1127,6 +1127,11 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
             if (keepSlash && path->back() != '/')
                *path += '/';
          }
+         if (gHeadlessJob.mode == Headless::Mode::Pack)
+         {
+            Platform::AttachConsoleForHeadless();
+            return RunHeadlessPack(gHeadlessJob);
+         }
          gHeadlessAudioRate = gHeadlessJob.sampleRate;
          HeadTracker::Disable();
          Platform::AttachConsoleForHeadless();

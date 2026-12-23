@@ -353,6 +353,32 @@ namespace Headless
          job.out = pos[2];
          return true;
       }
+      else if (first == "--pack")
+      {
+         job.mode = Mode::Pack;
+         std::vector<std::string> pos;
+         for (int i = 2; i < argc; i++)
+         {
+            const std::string a = argv[i];
+            if (a == "--json" && i + 1 < argc)
+               job.jsonPath = argv[++i];
+            else if (a.rfind("--", 0) == 0)
+            {
+               usageError = "unknown option " + a;
+               return true;
+            }
+            else
+               pos.push_back(a);
+         }
+         if (pos.size() != 2)
+         {
+            usageError = "usage: Infinite --pack <patch.inf> <folder/> [--json <file>]";
+            return true;
+         }
+         job.patch = pos[0];
+         job.out = pos[1];
+         return true;
+      }
       else if (first == "--canonicalize")
       {
          job.mode = Mode::Canonicalize;
@@ -579,6 +605,24 @@ namespace Headless
             }
             job.sets.push_back(spec);
          }
+         else if (a == "--range" && job.mode == Mode::Frames)
+         {
+            const char* v = next("--range");
+            if (v == nullptr)
+               return true;
+            if (!ParseWhen(std::string("frames:") + v, job))
+            {
+               usageError = std::string("--range needs A-B (frame numbers, both included), got '") + v + "'";
+               return true;
+            }
+         }
+         else if (a == "--finish-script" && job.mode == Mode::Frames)
+         {
+            const char* v = next("--finish-script");
+            if (v == nullptr)
+               return true;
+            job.finishScript = v;
+         }
          else if (a == "--alpha" && job.mode == Mode::Frames)
             job.alpha = true;
          else if (a == "--bpm")
@@ -673,7 +717,7 @@ namespace Headless
          usageError = job.mode == Mode::Render
                          ? "usage: Infinite --render <patch.inf> <out.mp4|mov> [options]"
                          : job.mode == Mode::Frames
-                              ? "usage: Infinite --frames-dir <patch.inf> <out_dir> --duration S [--start S] [--fps N] [--alpha] [--node <index[:output]>] [options]"
+                              ? "usage: Infinite --frames-dir <patch.inf> <out_dir> (--duration S [--start S] | --range A-B) [--fps N] [--alpha] [--node <index[:output]>] [options]"
                          : job.mode == Mode::AudioSummary
                               ? "usage: Infinite --audio-summary <patch.inf> <out.json> [--start S] [--duration S] [--wav <out.wav>] [--diagnostic-png <out.png>] [--notes <events.json> --note-map <map.json>] [--stems <id>,<id> --stems-dir <dir>] [options]"
                               : "usage: Infinite --frame <patch.inf> <T[,T...]> <out.png|out_dir/> [--contact-sheet <sheet.png>] [--repeat N] [options]";
@@ -700,9 +744,9 @@ namespace Headless
          usageError = "--stems needs --stems-dir <dir> to say where the per-node WAVs go";
          return true;
       }
-      if (job.mode == Mode::Frames && job.duration <= 0.0)
+      if (job.mode == Mode::Frames && job.duration <= 0.0 && job.frameFrom < 0)
       {
-         usageError = "--frames-dir needs --duration S";
+         usageError = "--frames-dir needs --duration S or --range A-B";
          return true;
       }
       if (job.mode == Mode::Render && !job.node.empty() && job.duration <= 0.0)

@@ -52,6 +52,14 @@
 //            loads the patch, runs the calls (a JSON array of {method, params}, or {"calls":[...]}) as one batch
 //            through the same RPC the app's agents use, writes the edited patch to out.inf and reports each
 //            call's result and a check of the result. Nothing is written when a call fails.
+//   Infinite --pack <patch.inf> <folder/> [--json <file>]
+//            copies the patch and every file it reads (models with their buffers and pictures, HDRIs, images, video,
+//            samples, IES, LUTs, pictures placed in a 2D View) into the folder and writes relative paths, so the folder
+//            renders the same on another machine. No window, no GPU. Missing files are errors.
+//   --range A-B (--frames-dir): frames A to B of the film, both ends included, instead of --start/--duration. Files keep
+//            the film's own frame numbers, so machines that render different ranges can write into one folder.
+//   --finish-script <program> (--frames-dir): once every picture and frames.json are written, runs <program> <folder>.
+//            It may change the pictures in place; the job fails when it does.
 //   Infinite --version --json
 //
 // Argument parsing, the status JSON and the exit-code table live here with no
@@ -75,6 +83,7 @@ namespace Headless
       AudioSummary,
       AudioDaemon,
       Edit,
+      Pack,
    };
 
    struct Job
@@ -103,7 +112,7 @@ namespace Headless
       bool alpha = false;        // --frames-dir --alpha: write straight alpha instead of opaque PNGs
       int sizeW = 0, sizeH = 0;  // --size WxH: rescale the captured image (0 = the node's own size)
       int renderW = 0, renderH = 0; // --render-size WxH: what the 3D nodes of the same shape render at (0 = their own size)
-      long long frameFrom = -1, frameTo = -1; // --frame frames:A-B, both ends included; -1 = use `times`
+      long long frameFrom = -1, frameTo = -1; // --frame frames:A-B and --frames-dir --range A-B, both ends included; -1 = use `times`
       bool preview = false;      // --frame preview: the first, middle and last frame of the shot
       int depth = 8;             // --depth 8|16: PNG bit depth; 16 needs a float source texture
       int pngLevel = -1;         // --png-level 0..9: zlib level (-1 = the fast default)
@@ -111,6 +120,7 @@ namespace Headless
       std::string codec;         // --codec h264|prores4444 (--render); prores4444 = alpha .mov, macOS only (E_UNSUPPORTED_CODEC elsewhere)
       std::string jsonPath;      // --json
       std::vector<double> times; // --frame timestamps, seconds, ascending
+      std::string finishScript;  // --frames-dir: a program of the caller's that gets the finished folder
       double start = 0.0;        // --render range start, seconds
       double duration = -1.0;    // <= 0: use the Output's own duration (--audio-summary: 10 s without one)
       int fps = 30;

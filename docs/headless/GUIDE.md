@@ -120,6 +120,8 @@ A patch can validate and still be the wrong patch, which is why step 4 exists.
 | `--frame patch.inf T out/ --batch list.txt` | A whole film in one process: one `patch<TAB>out/` line per job (absolute paths), each with its own times and size if you like (see "A job list" below); each job also writes `<out>.json` |
 | `--frame ... --batch queue.txt --serve` | A warm session: keeps reading lines appended to the queue and renders each in the same process; a `quit` line ends it, 10 idle minutes too. `tools/warm.py` drives it |
 | `--frames-dir patch.inf out_dir --duration S` | A numbered PNG sequence. Options: `--start S`, `--fps N`, `--alpha`, `--depth 8 or 16` |
+| `--frames-dir patch.inf out_dir --range A-B` | Frames A to B of the film, both included. The files keep the film's frame numbers, so two machines can each take a range |
+| `--pack patch.inf folder/` | Copy the patch and every file it reads into a folder, with relative paths, to render on another machine |
 | `--render patch.inf out.mp4 or out.mov` | A video with audio |
 | `--audio-summary patch.inf out.json` | The sound as numbers: loudness, peaks, clipping, silence, spectrum, tempo guess |
 | `--canonicalize in.inf out.inf [--keep-ids]` | Rewrite a patch in the numeric form the app saves |
@@ -130,6 +132,7 @@ A patch can validate and still be the wrong patch, which is why step 4 exists.
 
 | Option | Applies to | Meaning |
 |---|---|---|
+| `--finish-script program` | frames-dir | When all pictures are written, runs `program out_dir`. It can change the pictures in place (your own colour grade, for example); the job fails if it fails |
 | `--start S` | render, frames-dir, audio-summary | First second to render (default 0) |
 | `--duration S` | render, frames-dir, audio-summary | Length in seconds. Default: the Output node's own length, else 10 |
 | `--fps N` | render, frames-dir | Frames per second, 1 to 240 |

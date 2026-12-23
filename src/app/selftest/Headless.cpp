@@ -746,6 +746,63 @@ static std::vector<std::string> FilesOf(Patch::Data data, const std::string& pat
    return files;
 }
 
+int RunHeadlessPack(const Headless::Job& job)
+{
+   Headless::Status st;
+   st.mode = "pack";
+   st.patch = job.patch;
+   const auto say = [&](const char* code, const std::string& why)
+   {
+      st.errors.push_back({ code, why, 0, -1 });
+      return Headless::Emit(job, st);
+   };
+   Patch::Data data;
+   std::string err;
+   if (!Patch::Read(job.patch, data, err))
+      return say("E_LOAD", err);
+   std::string folder = job.out;
+   while (folder.size() > 1 && (folder.back() == '/' || folder.back() == '\\'))
+      folder.pop_back();
+   const std::filesystem::path from = AppPaths::FsPath(job.patch);
+   const std::filesystem::path to = AppPaths::FsPath(folder) / from.filename();
+   std::error_code ec;
+   std::filesystem::create_directories(AppPaths::FsPath(folder), ec);
+   if (std::filesystem::equivalent(from, to, ec))
+      return say("E_USAGE", "the folder is the one the patch is already in: pack into another");
+   MediaCollect::ResolveRelative(data, from.parent_path().u8string());
+   const std::vector<MediaCollect::Item> items = MediaCollect::Plan(data, MediaCollect::MediaDirFor(job.patch));
+   std::string files;
+   for (const MediaCollect::Item& item : items)
+   {
+      const int node = item.node >= 0 && item.node < (int)data.nodes.size() ? data.nodes[(size_t)item.node].index : -1;
+      if (item.state == MediaCollect::State::Missing)
+         st.errors.push_back({ "E_MISSING_FILE", "not on this disk: " + item.source, 0, node });
+      else if (item.state == MediaCollect::State::Copy)
+         files += (files.empty() ? "\"" : ",\"") + Headless::JsonEscape(item.dest) + "\"";
+   }
+   if (!st.errors.empty())
+      return Headless::Emit(job, st);   // a folder that would render something else is worse than none
+   int copied = 0;
+   if (!MediaCollect::CopyAll(items, folder, copied, err))
+      return say("E_RENDER", "could not copy " + err);
+   if (!Patch::Write(to.u8string(), data, err))
+      return say("E_RENDER", err);
+   // What a folder cannot carry: the other machine needs these installed.
+   std::set<std::string> needs;
+   for (const Patch::NodeRecord& n : data.nodes)
+      for (const auto& p : n.params)
+         if ((p.first == "s fontName" || p.first == "s font" || p.first == "s plugin_name") && !p.second.empty())
+            needs.insert((p.first == "s plugin_name" ? "plugin " : "font ") + p.second);
+   std::string list;
+   for (const std::string& n : needs)
+      list += (list.empty() ? "\"" : ",\"") + Headless::JsonEscape(n) + "\"";
+   st.ok = true;
+   st.out = to.u8string();
+   st.files.push_back(st.out);
+   st.extraJson.push_back("\"copied\":" + std::to_string(copied) + ",\"media\":[" + files + "],\"needs_installed\":[" + list + "]");
+   return Headless::Emit(job, st);
+}
+
 // The run-up to a later start is cooked frame by frame, and never seen. INFINITE_RUNUP_DRAFT=1 (a resumed movie)
 // lets the path tracer skip those pictures; leave it off when a trail or feedback node reads them.
 static bool RunupDraft()
@@ -2280,6 +2337,12 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
          sTimes.clear();
          for (long long i = 0; i < count; i++)
             sTimes.push_back(job.start + (double)i / (double)job.fps);
+         if (job.frameFrom >= 0)
+         {
+            Headless::Job range = job;
+            Headless::ResolveTimes(range, 0.0);
+            sTimes = range.times;
+         }
          // Fast zlib by default: a sequence is a hand-off to the film engine, not an archive.
          sPngWriter = std::make_unique<PngSequenceWriter>(job.pngLevel >= 0 ? job.pngLevel : 1);
          Transport::Instance().SetOfflineMode(true, gHeadlessAudioRate);
@@ -2524,7 +2587,7 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
                if (sequence)
                {
                   char name[32];
-                  std::snprintf(name, sizeof(name), "%06zu.png", sNextTime);
+                  std::snprintf(name, sizeof(name), "%06zu.png", sNextTime + (size_t)std::max(0LL, job.frameFrom));
                   path = job.out + (job.out.back() == '/' ? "" : "/") + name;
                }
                else if (std::filesystem::path(job.out).extension() != ".png" && std::filesystem::path(job.out).extension() != ".PNG")
@@ -2766,17 +2829,34 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
       if (job.mode == Headless::Mode::Frames)
       {
          // What a film engine needs to read the sequence back: straight alpha, sRGB, fps, count.
-         char meta[320];
+         char meta[360];
          std::snprintf(meta, sizeof(meta),
-                       "{\"fps\":%d,\"size\":[%d,%d],\"count\":%zu,\"start\":%.6g,\"alpha\":%s,"
+                       "{\"fps\":%d,\"size\":[%d,%d],\"count\":%zu,\"first\":%lld,\"start\":%.6g,\"alpha\":%s,"
                        "\"premultiplied\":false,\"color_space\":\"srgb\",\"depth\":%d,\"pattern\":\"%%06d.png\"}\n",
-                       job.fps, sStatus.width, sStatus.height, sTimes.size(), job.start, job.alpha ? "true" : "false", job.depth);
+                       job.fps, sStatus.width, sStatus.height, sTimes.size(), std::max(0LL, job.frameFrom), sTimes.empty() ? job.start : sTimes.front(), job.alpha ? "true" : "false", job.depth);
          const std::string metaPath = job.out + (job.out.back() == '/' ? "" : "/") + "frames.json";
          if (FILE* f = std::fopen(metaPath.c_str(), "wb"))
          {
             std::fwrite(meta, 1, std::strlen(meta), f);
             std::fclose(f);
             sStatus.files.push_back(metaPath);
+         }
+         if (!job.finishScript.empty())
+         {
+#ifdef _WIN32
+            const std::string command = "\"\"" + job.finishScript + "\" \"" + job.out + "\"\"";   // cmd.exe drops the outer pair
+#else
+            const auto quoted = [](const std::string& s) {
+               std::string q = "'";
+               for (char c : s)
+                  q += c == '\'' ? std::string("'\\''") : std::string(1, c);
+               return q + "'";
+            };
+            const std::string command = quoted(job.finishScript) + " " + quoted(job.out) + " >&2";   // stdout is the status line's
+#endif
+            std::fflush(nullptr);
+            if (const int code = std::system(command.c_str()); code != 0)
+               return fail("E_RENDER", "the pictures are written, but the finishing script failed: " + job.finishScript);
          }
       }
       if (job.repeat > 1)
