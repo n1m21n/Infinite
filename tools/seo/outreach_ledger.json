@@ -9,6 +9,26 @@
       "sent_at": "2026-12-20T21:05:00+05:30",
       "nudge_after": "2026-12-27",
       "status": "sent"
+    },
+    {
+      "email": "noidlab.collective@gmail.com",
+      "outlet": "NoidLab Collective",
+      "subject": "Infinite, free open-source node-based audiovisual workstation",
+      "message_id": "1a2928429fee9450",
+      "thread_id": "1a2928429fee9450",
+      "sent_at": "2026-12-20T00:14:24-08:00",
+      "nudge_after": "2026-12-27",
+      "status": "sent"
+    },
+    {
+      "email": "hi@wearethemusicmakers.co",
+      "outlet": "WeAreTheMusicMakers",
+      "subject": "Infinite: free, open-source node-based audiovisual workstation",
+      "message_id": "1a297a6477c1837b",
+      "thread_id": "1a297a6477c1837b",
+      "sent_at": "2026-12-21T03:09:46-05:00",
+      "nudge_after": "2026-12-28",
+      "status": "sent"
     }
   ]
 }
