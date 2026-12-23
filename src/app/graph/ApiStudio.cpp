@@ -419,7 +419,7 @@ namespace app::api
       const auto add = [](const char* name, const char* area, const char* about, const char* args, const char* returns, const char* example, bool edits,
                           Cost cost, Run run, bool ownUndo = false) {
          Command c { name, area, about, args, returns, example, edits, cost, std::move(run), {} };
-         c.where = __FILE_NAME__;
+         c.where = "ApiStudio.cpp";
          c.ownUndo = ownUndo;
          Declare(std::move(c), "src/app/graph/ApiStudio.cpp");
       };
