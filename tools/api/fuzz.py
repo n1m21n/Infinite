@@ -9,7 +9,7 @@ the run when the app goes away, hangs, or answers with neither a result nor a re
 import argparse, json, os, pathlib, queue, random, shutil, subprocess, sys, tempfile, threading
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-APP = ROOT / "build-bench/Infinite.app/Contents/MacOS/Infinite"
+APP = next((p for p in (ROOT / "build-bench/Infinite.app/Contents/MacOS/Infinite", ROOT / "build-linux/Infinite") if p.exists()), ROOT / "build-bench/Infinite.app/Contents/MacOS/Infinite")
 SKIP = {"quit"}                       # ends the session by design
 PATHS = ("path", "file", "folder", "dir", "to", "out", "from")
 WAIT = 90                             # seconds before a call counts as hung

@@ -1599,6 +1599,8 @@ if(INFINITE_ENABLE_RUST_KERNELS)
 endif()
 target_sources(Infinite PRIVATE ${TERMINAL_CORE_SOURCES})
 if(UNIX AND NOT APPLE)
+    # GLFW must not pull in GL/gl.h: glad (core/gl3.h) is the GL header here, and the two cannot both be first.
+    target_compile_definitions(Infinite PRIVATE GLFW_INCLUDE_NONE=)
     target_link_libraries(Infinite PRIVATE util)
 endif()
 
