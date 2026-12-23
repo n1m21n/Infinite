@@ -499,7 +499,6 @@ namespace app
       FormParts::Inline();
       if (ColourChip::Draw("##groupcolor", n->color, ImVec2(tok::preview_group_node_color_button_w, tok::preview_group_node_color_button_h)))
       {
-         PushUndoCheckpoint();
          gColor.target = n->color;
          gColor.owner = n;
          gColor.label = "colour";

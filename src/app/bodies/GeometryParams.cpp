@@ -1,5 +1,6 @@
 // Geometry / 3D / material / render parameter bodies (moved verbatim from main.cpp).
 #include <algorithm>
+#include "app/ui/design/components/PanelKit.h"
 #include "app/graph/NodeParams.h"
 #include "app/ui/design/UiInteract.h"
 #include "app/ui/design/components/Tip.h"
@@ -565,12 +566,16 @@ namespace app
       char buf[512];
       snprintf(buf, sizeof(buf), "%s", n->axiom.c_str());
       ImGui::SetNextItemWidth(kParamWidth);
+      const std::string axiomBefore = n->axiom;
       if (FieldWell::InputText("axiom", buf, sizeof(buf)))
          n->axiom = buf;
+      PanelKit::UndoOnChange(&n->axiom, axiomBefore);
       snprintf(buf, sizeof(buf), "%s", n->rules.c_str());
       ImGui::SetNextItemWidth(kParamWidth);
+      const std::string rulesBefore = n->rules;
       if (FieldWell::InputText("rules", buf, sizeof(buf)))
          n->rules = buf;
+      PanelKit::UndoOnChange(&n->rules, rulesBefore);
 
       NodeSeparator("growth");
       Ui::DrawParams(n, kLSystemParamsRows1);
@@ -2250,8 +2255,10 @@ namespace app
       char buf[256];
       snprintf(buf, sizeof(buf), "%s", n->text.c_str());
       ImGui::SetNextItemWidth(kParamWidth);
+      const std::string textBefore = n->text;
       if (FieldWell::InputText("text", buf, sizeof(buf)))
          n->text = buf;
+      PanelKit::UndoOnChange(&n->text, textBefore);
 
       {
          const std::vector<std::string>& families = Platform::AvailableFontFamilies();

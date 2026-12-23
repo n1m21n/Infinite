@@ -1467,15 +1467,16 @@ namespace app
                snprintf(nameBuf, sizeof(nameBuf), "%s", g.name.c_str());
                ImGui::SetNextItemWidth(tok::settings_field_w_sm);
                FieldWell::PushStyle();
+               const std::string nameBefore = g.name;
                const bool nameEdited = FieldWell::InputText("##name", nameBuf, sizeof(nameBuf));
                FieldWell::PopStyle();
                if (nameEdited)
                {
-                  PushUndoCheckpoint();
                   g.name = nameBuf;
                   gPatchDirty = true;
                   SaveDefaultExprGlobals();
                }
+               PanelKit::UndoOnChange(&g.name, nameBefore); // one step per typing session, not per key
 
                FormParts::Inline();
                ImGui::TextUnformatted("=");
@@ -1485,15 +1486,16 @@ namespace app
                snprintf(exprBuf, sizeof(exprBuf), "%s", g.expr.c_str());
                Ui::FillNextLeaving(tok::settings_window_span);   // room for the live value and the remove button
                FieldWell::PushStyle();
+               const std::string exprBefore = g.expr;
                const bool exprEdited = FieldWell::InputText("##expr", exprBuf, sizeof(exprBuf));
                FieldWell::PopStyle();
                if (exprEdited)
                {
-                  PushUndoCheckpoint();
                   g.expr = exprBuf;
                   gPatchDirty = true;
                   SaveDefaultExprGlobals();
                }
+               PanelKit::UndoOnChange(&g.expr, exprBefore);
 
                // The value readout is live, so its text width changes every
                // frame ("0.5865" vs "-12.3400"), and a plain SameLine() passed
