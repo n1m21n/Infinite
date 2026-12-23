@@ -42,6 +42,7 @@ public:
    MappingTransform GetMappingTransform() const override { return src->GetMappingTransform(); }
    unsigned long long MappingRevision() const override { return src->MappingRevision(); }
    IGeometrySource* PassthroughSource() const override { return src; }
+   const char* PartName() const override { return src->PartName(); }
    int GroupChildCount() const override { return src->GroupChildCount(); }
    IGeometrySource* GroupChild(int index) const override
    {

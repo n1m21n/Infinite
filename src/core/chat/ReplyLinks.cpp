@@ -446,7 +446,7 @@ namespace chat
          return false;
       const std::string l = Lower(p);
       for (const char* ext : { ".mp4", ".mov", ".webm", ".mkv", ".inf", ".zip", ".json", ".txt", ".md", ".csv", ".field", ".glsl", ".js", ".mid", ".midi",
-                               ".glb", ".gltf", ".obj", ".svg", ".pdf", ".ttf" })
+                               ".glb", ".gltf", ".obj", ".stp", ".step", ".svg", ".pdf", ".ttf" })
       {
          const std::string e = ext;
          if (l.size() > e.size() && l.compare(l.size() - e.size(), e.size(), e) == 0)

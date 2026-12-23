@@ -4880,3 +4880,11 @@ Zoom Time	Масштаб времени
 Zoom the time in or out around the middle of the view; H (Hand) drags to move along it	Приближает или отдаляет время вокруг центра вида; H (Рука) перетаскивает, чтобы двигаться по нему
 Light mode	Облегчённый режим
 For older laptops: Infinite draws the interface and visuals at 30 frames a second at most, with Vsync on or off, so drawing uses less of the processor and graphics chip.	Для старых ноутбуков: Infinite рисует интерфейс и визуалы не чаще 30 кадров в секунду, с вертикальной синхронизацией или без неё, поэтому отрисовка меньше нагружает процессор и видеочип.
+Edge radius	Радиус рёбер
+Finish	Финиш
+Glare	Блики
+Grain size	Размер зерна
+Grain strength	Сила зерна
+Micro surface	Микрорельеф
+Vignette	Виньетка
+Where a point of a 3D object lands in the picture: x and y for Text's pos x and pos y, and visible for its opacity, so a label stays on a part as the camera or the part moves. Patch the object (or the model) into object and the Render 3D or 3D View into render. Offsets run along the object's own axes from its middle.	Где точка 3D-объекта оказывается на картинке: x и y для pos x и pos y узла Text, а visible для его непрозрачности, чтобы подпись оставалась на детали, когда движется камера или деталь. Подключите объект (или модель) к object, а Render 3D или 3D View к render. Смещения идут вдоль собственных осей объекта от его середины.

@@ -544,8 +544,10 @@ extern std::map<std::string, int> gModulatableMax;
 extern bool gHeadlessProbeAll;
 
 extern std::set<int> gHeadlessDrawn;
+extern std::set<int> gHeadlessProbeSkip; // probe nodes whose controls are all known: not drawn again
 
 bool HeadlessJobActive();
+int RunHeadlessPack(const Headless::Job& job);
 
 bool IsHeadlessProcess();
 
@@ -4279,6 +4281,7 @@ void DrawAudioAnalyzeParams(AudioAnalyzeNode* n);
 void DrawPathParams(PathNode* n);
 
 void DrawGeometryTableParams(GeometryTableNode* n);
+void DrawScreenPointParams(ScreenPointNode* n);
 
 void DrawOceanParams(OceanNode* n);
 void DrawTerrainParams(TerrainNode* n);

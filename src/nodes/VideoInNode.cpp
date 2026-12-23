@@ -1,4 +1,5 @@
 #include "VideoInNode.h"
+#include "platform/NoDevices.h"
 #include <chrono>
 
 #include "gl3.h"
@@ -35,7 +36,8 @@ void VideoInNode::RefreshDevices()
       return;
    mDevicesScanned = true;
    mDevicesAt = now;
-   mCachedDevices = Platform::CameraListDevices();
+   if (!Platform::gNoDevices)
+      mCachedDevices = Platform::CameraListDevices();
 }
 
 void VideoInNode::CloseCamera()

@@ -498,7 +498,8 @@ void DrawFramePump(FrameCtx& fc)
             ApplyUiScale(window, true);
          }
       }
-      ImGui_ImplOpenGL3_NewFrame();
+      if (gHeadlessJob.mode != Headless::Mode::Describe) // a listing paints nothing (Startup.cpp)
+         ImGui_ImplOpenGL3_NewFrame();
       ImGui_ImplGlfw_NewFrame();
       // Plugin mode: the view in the DAW is this window's screen, mouse and keyboard.
       PluginView::BeginFrame(window);

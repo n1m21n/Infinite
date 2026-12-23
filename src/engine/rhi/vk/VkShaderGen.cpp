@@ -14,6 +14,7 @@
 #include "nodes/Render3DShared.h"
 #include "nodes/Render3DSheen.h"
 #include "nodes/Render3DThinFilm.h"
+#include "nodes/Render3DMicro.h"
 #include "nodes/Render3DTonemap.h"
 #include "engine/rhi/vk/VkPtShaders.h"
 
@@ -102,7 +103,7 @@ vec3 sampleEnv(vec3 dir, float rough)
    vec3 env = mix(lower, f.sky.xyz, smoothstep(0.5, 1.0, t));
    return mix(env, f.horizon.xyz, rough * rough) * f.params.z;
 }
-)" R3D_SHARED_SRC R3D_AREA_SRC R3D_BSDF_SRC R3D_FRESNEL_SRC R3D_THINFILM_SRC R3D_TONEMAP_SRC R3D_SRGB_SRC R3D_SHEEN_GLSL R"(
+)" R3D_SHARED_SRC R3D_AREA_SRC R3D_BSDF_SRC R3D_FRESNEL_SRC R3D_THINFILM_SRC R3D_MICRO_SRC R3D_BEVEL_SRC R3D_TONEMAP_SRC R3D_SRGB_SRC R3D_SHEEN_GLSL R"(
 #define SSS_K 4.0
 vec3 iridGain(float w, float ior, float thick, float nV, vec3 f0) { return w > 0.0 ? thinFilmGain(nV, ior, thick, f0, w) : vec3(1.0); }
 #define R3D_G2(nv, nl, r) ggxG2(nv, nl, r)
@@ -298,6 +299,12 @@ void main()
    {
       uint as = pcg(uint(gl_FragCoord.x) * 7919u + 104729u * uint(gl_FragCoord.y)) ^ pcg(uint(f.gi.z) * 977u + 5u);
       if (alpha < (m.alphaCutoff > 0.0 ? m.alphaCutoff : rnd(as))) discard;
+   }
+   if (m.microKind > 0.5)
+   {
+      vec4 mc = microApply(n, roughIn, int(m.microKind + 0.5), m.microSize, m.microStrength, inst[vInst].normalM[0].xyz, inst[vInst].normalM[1].xyz, inst[vInst].normalM[2].xyz,
+                           vLp, sqrt(max(length(cross(dp1, dp2)), 1e-20)), gl_FrontFacing ? 1.0 : -1.0);
+      n = mc.xyz; roughIn = mc.w;
    }
    float metal = clamp(metalIn, 0.0, 1.0);
    float nVar = min(2.0 * 0.25 * (dot(dnx, dnx) + dot(dny, dny)), 0.18);

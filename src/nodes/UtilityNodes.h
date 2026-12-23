@@ -1,5 +1,6 @@
 #pragma once
 
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -390,6 +391,21 @@ public:
    float hairTint[3] = { 1.0f, 1.0f, 1.0f };
    float radialRoughness = 0.3f;
    float hairShift = 2.0f;
+   // Solid micro-surface (Render3DMicro.h) and rounded edges; sizes in millimetres.
+   int microSurface = 0;
+   float microSize = 0.5f, microStrength = 0.5f;
+   float edgeRadius = 0.0f;
+   // A model that keeps its parts (Model 3D) stays in parts here, and this names the ones the material goes on
+   // ("cap", "screw*"); empty is all of them. Anything without parts ignores it.
+   std::string part;
+   bool HasNamedParts() const override { return input != nullptr && input->HasNamedParts(); }
+   int GroupChildCount() const override { return HasNamedParts() ? input->GroupChildCount() : 0; }
+   IGeometrySource* GroupChild(int index) const override;
+   static const std::vector<std::string>& MicroSurfaceNames()
+   {
+      static const std::vector<std::string> kNames = { "None", "Moulded plastic", "Brushed metal", "Foam", "Rubber", "Skin" };
+      return kNames;
+   }
    bool textureAlpha = false;
    // Normal slot holds a height map (grayscale), not a tangent-space normal.
    bool normalBump = false;
@@ -432,12 +448,16 @@ public:
       v.Int("model", model); v.Int("hairColour", hairColour);
       v.Float("melanin", melanin); v.Float("melaninRedness", melaninRedness);
       v.Color("hairTint", hairTint); v.Float("radialRoughness", radialRoughness); v.Float("hairShift", hairShift);
+      v.Int("microSurface", microSurface); v.Float("microSize", microSize); v.Float("microStrength", microStrength);
+      v.Float("edgeRadius", edgeRadius);
+      v.Text("part", part);
    }
 private:
    ImageCable mMaps[kMapCount];
    ImageCable mField;
    ImageCable mLayerMask;
    Mesh mEmpty;
+   mutable std::vector<std::unique_ptr<IGeometrySource>> mDressedParts;
    struct LayerBuild;
    struct LayerSurf;
    LayerSurf EmitLayer(const MaterialNode& L, const std::string& p, int depth, LayerBuild& lb) const;

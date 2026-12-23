@@ -408,6 +408,8 @@ namespace app
          return 1;
       if (dynamic_cast<ModelSourceNode*>(gn.node.get()) != nullptr)
          return 1;
+      if (dynamic_cast<CameraNode*>(gn.node.get()) != nullptr)
+         return 1; // the object it fits to
       if (dynamic_cast<Text3DNode*>(gn.node.get()) != nullptr)
          return 1;
       if (dynamic_cast<NullNode*>(gn.node.get()) != nullptr)
@@ -442,6 +444,8 @@ namespace app
          return 1; // an optional point cloud to surface
       if (dynamic_cast<PathNode*>(gn.node.get()) != nullptr)
          return 2; // an optional curve, or geometry to travel around
+      if (dynamic_cast<ScreenPointNode*>(gn.node.get()) != nullptr)
+         return 2;
       if (dynamic_cast<GeometryTableNode*>(gn.node.get()) != nullptr)
          return 1; // geometry to sample
       if (dynamic_cast<OceanNode*>(gn.node.get()) != nullptr)
@@ -592,6 +596,8 @@ namespace app
       }
       if (auto* fit = dynamic_cast<FitNode*>(gn.node.get()))
          return slot == 0 ? &fit->Input() : nullptr;
+      if (auto* pin = dynamic_cast<ScreenPointNode*>(gn.node.get()))
+         return slot == 1 ? &pin->RenderInput() : nullptr;
       if (auto* resynth = dynamic_cast<ResynthNode*>(gn.node.get()))
          return slot == 0 ? &resynth->Input() : nullptr;
       if (auto* i2p = dynamic_cast<ImageToPointsNode*>(gn.node.get()))
@@ -1943,6 +1949,7 @@ namespace app
                       dynamic_cast<TrackNodeBase*>(gn.node.get()) != nullptr ||
                       dynamic_cast<AudioAnalyzeNode*>(gn.node.get()) != nullptr ||
                       dynamic_cast<GeometryTableNode*>(gn.node.get()) != nullptr ||
+                      dynamic_cast<ScreenPointNode*>(gn.node.get()) != nullptr ||
                       dynamic_cast<MidiOutNode*>(gn.node.get()) != nullptr ||
                       dynamic_cast<OscSendNode*>(gn.node.get()) != nullptr;
       gNodes.push_back(std::move(gn));

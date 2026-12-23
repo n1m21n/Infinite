@@ -1,10 +1,12 @@
 // Metal backend of the engine RHI. See Rhi.h.
+#include "engine/ContentHash.h"
 #include "engine/rhi/Rhi.h"
 #include "engine/rhi/RasterRecords.h"
-#include "engine/rhi/Oidn.h"
+#include "engine/rhi/CleanLight.h"
 #include "nodes/Render3DHair.h"
 #include "nodes/Render3DSheen.h"
 #include "nodes/Render3DThinFilm.h"
+#include "nodes/Render3DMicro.h"
 #include "nodes/Render3DTonemap.h"
 #include "nodes/Render3DMaterial.h"
 #include "nodes/Render3DDenoise.h"
@@ -24,6 +26,7 @@
 #include <cstring>
 #include <cstdlib>
 #include <map>
+#include <chrono>
 #include <thread>
 #include <utility>
 #import <Metal/Metal.h>
@@ -121,8 +124,10 @@ fragment float4 tri_fs(VOut in [[stage_in]], constant float3& c [[buffer(0)]]) {
 using namespace metal;
 using namespace metal::raytracing;
 // Hair: Render3DHair.h's Chiang fibre BSDF (shared with GL).
+typedef float2 vec2;
 typedef float3 vec3;
 typedef float4 vec4;
+typedef int3 ivec3;
 typedef float3x3 mat3;
 #define HAIR_ATAN2(y, x) atan2(y, x)
 #define HAIR_OUT thread float&
@@ -186,7 +191,7 @@ float3 sampleEnv(constant FrameU& f, texture2d<float> et, float3 dir, float roug
    const float3 env = mix(lower, f.sky.xyz, smoothstep(0.5, 1.0, t));
    return mix(env, f.horizon.xyz, rough * rough) * f.params.z;
 }
-)" R3D_SHARED_SRC R3D_AREA_SRC R3D_BSDF_SRC R3D_FRESNEL_SRC R3D_THINFILM_SRC R"(
+)" R3D_SHARED_SRC R3D_AREA_SRC R3D_BSDF_SRC R3D_FRESNEL_SRC R3D_THINFILM_SRC R3D_MICRO_SRC R3D_BEVEL_SRC R"(
 // Thin film over the specular lobes (Render3DThinFilm.h, shared with GL): a gain on the lobe, at the view angle.
 float3 iridGain(float w, float ior, float thick, float nV, float3 f0)
 {
@@ -1189,6 +1194,13 @@ fragment FOut r_fs(VOut in [[stage_in]], constant FrameU& f [[buffer(1)]], const
       // A cutoff cuts below it; without one, opacity is a coverage the frames average (a per-pixel threshold).
       uint as = pcg(uint(in.pos.x) * 7919u + 104729u * uint(in.pos.y)) ^ pcg(uint(f.gi.z) * 977u + 5u);
       if (alpha < (m.mat.alphaCutoff > 0.0 ? m.mat.alphaCutoff : rnd(as))) discard_fragment();
+   }
+   if (m.mat.microKind > 0.5 && !hairM)
+   {
+      // Solid grain, as the tracer's; a pixel here covers what the derivatives say.
+      const float4 mc = microApply(n, roughIn, int(m.mat.microKind + 0.5), m.mat.microSize, m.mat.microStrength, m.normalM[0].xyz, m.normalM[1].xyz, m.normalM[2].xyz,
+                                   in.lp, sqrt(max(length(cross(dp1, dp2)), 1e-20)), frontF ? 1.0 : -1.0);
+      n = mc.xyz; roughIn = mc.w;
    }
    const float metal = clamp(metalIn, 0.0, 1.0);
    // Specular anti-aliasing (Kaplanyan / Tokuyoshi): where the normal turns faster than a pixel (waves at the horizon),
@@ -2516,6 +2528,9 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
    float cov = 0.0;
    float3 alb0 = float3(0.0), n0 = float3(0.0); float dist0 = 0.0; // first hit, for the denoiser's guides
    float3 gT = float3(1.0); bool gOpen = true; // through a mirror or clear glass the guides show what is seen in it, tinted
+   // What one pixel covers along the path (a ray cone): the micro-surface fades out what is finer.
+   const float4 pwX = u.invVP * float4(ndc0 + float2(0.0, 2.0 / H), 1.0, 1.0), pw0 = u.invVP * float4(ndc0, 1.0, 1.0);
+   float cone = 0.0, coneA = length(normalize(pwX.xyz / pwX.w - f.eye.xyz) - normalize(pw0.xyz / pw0.w - f.eye.xyz));
    const int maxB = int(u.info.y);
    const int nEm = int(u.em.x); const float pEm = u.em.y;
    float lastPdfB = 0.0; // pdf of the bounce that led here (MIS against emitter sampling)
@@ -2770,6 +2785,51 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
          }
 #endif
       }
+      // Rounded edges, then the micro-surface on top of them (Render3DMicro.h).
+      cone += coneA * h.distance;
+      if (I.mat.bevel > 0.0 && !hairM && b < 3)
+      {
+         const float3 bt = abs(ns.z) < 0.999 ? normalize(cross(ns, float3(0.0, 0.0, 1.0))) : float3(1.0, 0.0, 0.0), bb = cross(ns, bt);
+         const uint me = recOf(inst, h);
+         float3 sum = float3(0.0);
+         for (int k = 0; k < 4; k++)
+         {
+            // Two probes along the face's own direction, one along each side.
+            const float3 ax = k < 2 ? ns : (k == 2 ? bt : bb), au = k < 2 ? bt : (k == 2 ? bb : ns), av = cross(ax, au);
+            const float2 dk = bevelDisk(rnd(seed), rnd(seed));
+            const float hh = I.mat.bevel * sqrt(max(1.0 - dot(dk, dk), 0.0));
+            float3 bo = p + I.mat.bevel * (au * dk.x + av * dk.y) + ax * hh; float left = 2.0 * hh;
+            for (int s = 0; s < 4 && left > 0.0; s++)
+            {
+               ray br(bo, -ax, 0.0, left);
+               const intersection_result<triangle_data, instancing> bh = it.intersect(br, rtArgs.tlas);
+               if (bh.type != intersection_type::triangle) break;
+               const float step = bh.distance + max(1e-6, I.mat.bevel * 1e-3);
+               if (recOf(inst, bh) == me)
+               {
+                  const uint3 bx = uint3(ib[bh.primitive_id * 3], ib[bh.primitive_id * 3 + 1], ib[bh.primitive_id * 3 + 2]);
+                  const float2 bw = bh.triangle_barycentric_coord;
+                  const float3 bl = float3(vb[bx.x * 6 + 3], vb[bx.x * 6 + 4], vb[bx.x * 6 + 5]) * (1.0 - bw.x - bw.y)
+                                  + float3(vb[bx.y * 6 + 3], vb[bx.y * 6 + 4], vb[bx.y * 6 + 5]) * bw.x
+                                  + float3(vb[bx.z * 6 + 3], vb[bx.z * 6 + 4], vb[bx.z * 6 + 5]) * bw.y;
+                  const float3 bn = normalize((I.normalM * float4(bl, 0.0)).xyz) * (backHit ? -1.0 : 1.0);
+                  sum += bn * bevelWeight((bo - ax * bh.distance - p) / I.mat.bevel, bn, ns, bt, bb);
+               }
+               bo -= ax * step; left -= step;
+            }
+         }
+         // The turn from the face's normal to the rounded one, on whatever normal the maps left.
+         if (dot(sum, sum) > 1e-12) { const float3 nb = n + normalize(sum) - ns; if (dot(nb, nb) > 1e-6) n = normalize(nb); }
+      }
+      if (I.mat.microKind > 0.5 && !hairM)
+      {
+         const float3 lp = float3(vb[ix.x * 6], vb[ix.x * 6 + 1], vb[ix.x * 6 + 2]) * w3.x + float3(vb[ix.y * 6], vb[ix.y * 6 + 1], vb[ix.y * 6 + 2]) * w3.y
+                         + float3(vb[ix.z * 6], vb[ix.z * 6 + 1], vb[ix.z * 6 + 2]) * w3.z;
+         const float4 mc = microApply(n, rough, int(I.mat.microKind + 0.5), I.mat.microSize, I.mat.microStrength, I.normalM[0].xyz, I.normalM[1].xyz, I.normalM[2].xyz,
+                                      lp, cone / sqrt(max(abs(dot(ns, d)), 0.05)), backHit ? -1.0 : 1.0);
+         n = mc.xyz; rough = clamp(mc.w, 0.045, 1.0);
+      }
+      coneA += 0.25 * rough * rough; // the next hit is seen through this lobe: its grain is that much coarser
       if (b == 0) dist0 = h.distance;
       if (gOpen)
       {
@@ -3436,7 +3496,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
 
    using namespace rr;
    struct RInstH { uint64_t vb, ib, uvb, wr, cb, pad; float normalM[16]; R3dMatH mat; };
-   static_assert(sizeof(RInstH) == 496, "RInst layout as the shader's");
+   static_assert(sizeof(RInstH) == 512, "RInst layout as the shader's");
 
    class MetalRaster final : public RasterRenderer
    {
@@ -3453,6 +3513,46 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             EngineFail(@"raster shader", err);
       }
       bool Ok() const { return mLib != nil; }
+      // gKeepEngines: takes over what `o` compiled and uploaded. Left out on purpose: every history (samples, light,
+      // shadow masks, last frame's places), the render targets, the counters that seed the noise, the scene's own
+      // instance structures, and the caustics' photon buffer.
+      MetalRaster(id<MTLDevice> dev, id<MTLCommandQueue> q, MetalRaster& o) : mDev(dev), mQueue(q)
+      {
+         mLib = o.mLib; mSrc = o.mSrc; mFieldKey = o.mFieldKey; mFieldLibBuilds = o.mFieldLibBuilds;
+         mFsCache = std::move(o.mFsCache); mInvLib = o.mInvLib; mInvTried = o.mInvTried;
+         mPrePso = o.mPrePso; mPsoRunInv = o.mPsoRunInv; mPsoRunDirInv = o.mPsoRunDirInv;
+         // Pipeline()'s set, with the format and features it was built for; mFresh lets the first frame pick its
+         // features as a new renderer does, instead of holding the last shot's.
+         mPso = o.mPso; mVisPso = o.mVisPso; mDs = o.mDs; mDsEq = o.mDsEq; mDsBg = o.mDsBg;
+         mFsFn = o.mFsFn; mFsDirFn = o.mFsDirFn; mArgEnc = o.mArgEnc;
+         mShPso = o.mShPso; mShPsoRun = o.mShPsoRun; mPsoRun = o.mPsoRun; mPsoRunDir = o.mPsoRunDir; mPsoRunDirLite = o.mPsoRunDirLite;
+         mResPso = o.mResPso; mPsoDir = o.mPsoDir; mPsoBatch = o.mPsoBatch; mPsoBatchMrt = o.mPsoBatchMrt;
+         mPsoPt = o.mPsoPt; mPsoPtMrt = o.mPsoPtMrt; mCullPso = o.mCullPso; mArgsPso = o.mArgsPso;
+         mAtPso = o.mAtPso; mCompPso = o.mCompPso; mTrPso = o.mTrPso; mWlPso = o.mWlPso;
+         mBgPsoMrt = o.mBgPsoMrt; mBgPsoDir = o.mBgPsoDir;
+         mFmt = o.mFmt; mFeat = o.mFeat; mFresh = true;
+         mBlPre = o.mBlPre; mBlDown = o.mBlDown; mBlUp = o.mBlUp; mBlComp = o.mBlComp;
+         mDofPso = o.mDofPso; mDofFmt = o.mDofFmt;
+         mPtPso = o.mPtPso; mPtResPso = o.mPtResPso; mPtFmt = o.mPtFmt; mPtKind = o.mPtKind;
+         mDnPrepPso = o.mDnPrepPso; mDnAtrousPso = o.mDnAtrousPso;
+         mWhite = o.mWhite; mFogNone = o.mFogNone; mELut = o.mELut; mMapCache = std::move(o.mMapCache);
+         mEnvTex = o.mEnvTex; mEnvCdf = o.mEnvCdf; mEnvRev = o.mEnvRev; mEnvDummy = o.mEnvDummy;
+         if (o.mCleanWarm.joinable()) o.mCleanWarm.join();
+         mCleanWarmed = o.mCleanWarmed;
+         std::swap(mClean, o.mClean);
+         for (int k = 0; k < 3; k++) mCleanBuf[k] = o.mCleanBuf[k];
+         o.StashMeshes();
+         mSpares = std::move(o.mSpares);
+      }
+      std::unique_ptr<RasterRenderer> Successor() override
+      {
+         @autoreleasepool
+         {
+            Finish(); // a deferred frame may still be drawing
+            return Ok() ? std::unique_ptr<RasterRenderer>(new MetalRaster(mDev, mQueue, *this)) : nullptr;
+         }
+      }
+      void TrimSpares() override { @autoreleasepool { mSpares.clear(); } }
    private:
       // Field material programs (row 1.3): their library spliced in at the marker; a new set recompiles the shader and
       // drops every pipeline, which the next Pipeline / PtPipeline / DepthOfField / EnsureInv rebuild from it. A
@@ -3542,6 +3642,8 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       {
          FlushPending(); // C6: a deferred frame may still read the meshes this replaces
          mMeshGen++;
+         if (gKeepEngines)
+            return UploadKeeping(meshes);
          mMeshes.clear();
          // The old ray trees go before the new ones are built, so a movie whose meshes change never holds both.
          mBlas = [NSMutableArray array];
@@ -3554,6 +3656,75 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             mMeshes.push_back(g);
          }
          return BuildBlas();
+      }
+      // gKeepEngines: a model and its ray structure, kept under the hash of what it holds.
+      struct Kept { Gpu gpu; id<MTLAccelerationStructure> as = nil; uint64_t hash = 0; };
+      std::vector<Kept> mSpares;
+      std::vector<uint64_t> mHash; // each mesh's engine::HashMesh, 0 = not known or changed since
+      void StashMeshes()
+      {
+         for (size_t i = 0; i < mMeshes.size() && i < mHash.size() && i < mBlas.count; i++)
+            if (mHash[i] != 0 && !mBlasDirty[i] && !mBlasRefit[i] && !mBlasGone[i])
+               mSpares.push_back({ mMeshes[i], mBlas[i], mHash[i] });
+         mMeshes.clear();
+         mHash.clear();
+         mBlas = [NSMutableArray array];
+      }
+      // UploadMeshes when models are matched by content: one the shot before left here is moved into place with its ray
+      // structure, the rest are made. What is left over goes as soon as the new set holds any geometry, before the
+      // new structures are built.
+      bool UploadKeeping(const std::vector<engine::MeshData>& meshes)
+      {
+         StashMeshes();
+         mMgList.clear(); mMgSet.clear(); mMgBlas = [NSMutableArray array]; mMgKey = 0;
+         const size_t n = meshes.size();
+         std::vector<uint64_t> hash(n);
+         std::vector<Kept> found(n);
+         bool any = false;
+         for (size_t i = 0; i < n; i++)
+         {
+            any = any || !meshes[i].indices.empty();
+            hash[i] = engine::HashMesh(meshes[i]);
+            auto it = std::find_if(mSpares.begin(), mSpares.end(), [&](const Kept& k) { return k.hash == hash[i]; });
+            if (it == mSpares.end())
+               continue;
+            found[i] = *it;
+            mSpares.erase(it);
+         }
+         if (any)
+            mSpares.clear();
+         mBlasDirty.assign(n, 0);
+         mBlasRefit.assign(n, 0);
+         mBlasGone.assign(n, 0);
+         std::vector<size_t> make;
+         for (size_t i = 0; i < n; i++)
+         {
+            if (found[i].hash == 0)
+            {
+               if (!MakeGpu(meshes[i], found[i].gpu))
+                  return false;
+               make.push_back(i);
+            }
+            mMeshes.push_back(found[i].gpu);
+         }
+         if (make.size() == n)
+         {
+            if (!BuildStill(make)) // adds them in order
+               return false;
+         }
+         else
+         {
+            // BuildStill replaces by place, so every place is filled first: any structure stands in for a new mesh.
+            id<MTLAccelerationStructure> stand = nil;
+            for (const Kept& k : found)
+               if (k.as) { stand = k.as; break; }
+            for (size_t i = 0; i < n; i++)
+               [mBlas addObject:found[i].as ? found[i].as : stand];
+            if (!BuildStill(make))
+               return false;
+         }
+         mHash = hash;
+         return true;
       }
       // Built for meshes that hold still: smaller and quicker to trace than a refit-capable structure, then compacted.
       // In batches of about 64 MB, so the build space of a heavy scene never stands in memory all at once. A mesh whose
@@ -3850,12 +4021,31 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             }
             [re endEncoding];
          }
+         // A copy whose place changed is left out of the merged tree from then on: an animated part (an exploded view, a
+         // turning lid) would otherwise have the whole tree built again every frame. On its own it only needs its matrix
+         // in the instance structure. In the live view it may come back after two seconds or so at rest.
+         constexpr int kRest = 120;
+         if (mMovedGen != mMeshGen || mWasModel.size() != n * 16)
+         {
+            mMovedGen = mMeshGen;
+            mWasModel.assign(n * 16, 0.0f);
+            for (size_t i = 0; i < n; i++) std::memcpy(&mWasModel[i * 16], fr.instances[i].model, 64);
+            mMovedFor.assign(n, 0);
+         }
+         for (size_t i = 0; i < n; i++)
+            if (std::memcmp(&mWasModel[i * 16], fr.instances[i].model, 64) != 0)
+            {
+               std::memcpy(&mWasModel[i * 16], fr.instances[i].model, 64);
+               mMovedFor[i] = kRest;
+            }
+            else if (mMovedFor[i] > 0 && !mergeNow)
+               mMovedFor[i]--;
          // What to merge: still copies, up to kMergeTris triangles in all.
          std::vector<int> pick;
          if (kMergeTris > 0 && n > 1)
             if (@available(macOS 13.0, *))
             {
-               for (size_t i = 0; i < n; i++) if (RayMergeable(fr.instances[i])) pick.push_back((int)i);
+               for (size_t i = 0; i < n; i++) if (mMovedFor[i] == 0 && RayMergeable(fr.instances[i])) pick.push_back((int)i);
                // Too much to hold: whole meshes stay out, the ones with the fewest copies first (a lone big object wins
                // least, a ray enters it once). If over a quarter of the copies would stay out nothing is merged: with
                // half a garden merged a ray still enters every plant of the other half.
@@ -4162,6 +4352,8 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          if (index < 0 || index >= (int)mMeshes.size() || index >= (int)mBlas.count)
             return false;
          mMeshGen++;
+         if ((size_t)index < mHash.size())
+            mHash[(size_t)index] = 0; // moving: its buffers and structure change in place
          Gpu& cur = mMeshes[(size_t)index];
          if (!cur.tvb && m.tracePosNormal.empty() && cur.count == m.indices.size() && cur.vb.length == std::max<size_t>(m.posNormal.size() * 4, 4) &&
              std::memcmp(cur.ib.contents, m.indices.data(), m.indices.size() * 4) == 0)
@@ -4240,7 +4432,8 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             const uint8_t w[4] = { 255, 255, 255, 255 };
             [mWhite replaceRegion:MTLRegionMake2D(0, 0, 1, 1) mipmapLevel:0 withBytes:w bytesPerRow:4];
          }
-         for (auto& c : mMapCache) c.used = false;
+         const bool keepMaps = gKeepEngines && fr.instances.empty(); // a patch's first frames draw nothing: its maps may be here already
+         for (auto& c : mMapCache) c.used = keepMaps;
          id<MTLBlitCommandEncoder> blit = nil;
          for (int i = 0; i < engine::kMaxTextures; i++)
          {
@@ -5376,129 +5569,58 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       }
       float PathTraceNoise() const override { return mPtNoise; }
       static constexpr int kLcFull = 16; // samples that lean on the light cache fully
-      // The recipe measured best on the reference scenes: normals and colours cleaned first, then the light with them
-      // as exact guides. In place, in tiles (250 MB): full HD in one piece takes 4.5 GB.
       static const Oidn* CleanLib()
       {
          NSString* dir = [[NSBundle mainBundle] privateFrameworksPath];
          return Oidn::Get(dir ? std::string(dir.UTF8String) + "/libOpenImageDenoise.dylib" : std::string());
       }
-      // The cleaner over colour, albedo and normal (float RGBA rows), colour cleaned in place.
-      static bool CleanRun(const Oidn* o, id<MTLBuffer> const buf[3], NSUInteger w, NSUInteger h, std::string& why)
+      // The cleaner over mCleanBuf (colour, albedo, normal: float RGBA rows), colour cleaned in place. The session and
+      // the buffers stay from frame to frame, so a movie sets the cleaner up once (CleanRest is the way back).
+      bool CleanBuffers(NSUInteger w, NSUInteger h)
       {
-         const NSUInteger row = w * 16;
-         Oidn::H d = o->NewDevice(5); // Metal
-         if (!d) { why = "no Metal cleaner on this Mac"; return false; }
-         o->CommitDevice(d);
-         Oidn::H b[3] = {};
-         for (int k = 0; k < 3; k++) b[k] = o->NewSharedMetalBuffer(d, (__bridge void*)buf[k]);
-         auto filter = [&](int pic, const char* name, bool guided) {
-            @autoreleasepool { // its Metal memory goes back before the next picture is cleaned, not after all three
-            Oidn::H f = o->NewFilter(d, "RT");
-            auto image = [&](const char* as, int k) { o->SetFilterImage(f, as, b[k], 3 /* FLOAT3 */, w, h, 0, 16, row); };
-            image(name, pic); image("output", pic);
-            if (guided) { image("albedo", 1); image("normal", 2); o->SetFilterBool(f, "hdr", true); o->SetFilterBool(f, "cleanAux", true); }
-            o->SetFilterInt(f, "maxMemoryMB", 250);
-            o->CommitFilter(f); o->ExecuteFilter(f); o->ReleaseFilter(f);
-            }
-         };
-         if (b[0] && b[1] && b[2]) { filter(1, "albedo", false); filter(2, "normal", false); filter(0, "color", true); }
-         const char* msg = nullptr;
-         const int err = o->GetDeviceError(d, &msg);
-         const bool ok = !err && b[0] && b[1] && b[2];
-         if (!ok) why = msg ? msg : "the cleaner could not start";
-         for (Oidn::H q : b) if (q) o->ReleaseBuffer(q);
-         o->ReleaseDevice(d);
-         return ok;
+         const NSUInteger len = w * h * 16;
+         if (mCleanBuf[0] && mCleanBuf[0].length == len && mClean.Bound(w, h))
+            return true;
+         mClean.Rest();
+         for (id<MTLBuffer> __strong& b : mCleanBuf) b = nil;
+         for (id<MTLBuffer> __strong& b : mCleanBuf)
+            if (!(b = [mDev newBufferWithLength:len options:MTLResourceStorageModeShared])) return false;
+         return true;
       }
-      // One lucky path can leave a lone bright pixel that CleanMix would take for detail. A channel brighter than all but one
-      // of its eight neighbours is brought down to them, if the pixel's own noise can explain it; a hair or an edge has two.
-      static void DropSpecks(std::vector<float>& raw, std::vector<float>& var, int w, int h)
+      bool CleanRun(const Oidn* o, NSUInteger w, NSUInteger h, std::string& why)
       {
-         struct Fix { size_t i; float c[3]; };
-         std::vector<Fix> fix;
-         for (int y = 1; y < h - 1; y++)
-            for (int x = 1; x < w - 1; x++)
-            {
-               const size_t i = (size_t)y * w + x;
-               const float* p = &raw[i * 3];
-               Fix f{ i, { p[0], p[1], p[2] } };
-               bool cut = false;
-               for (int j = 0; j < 3; j++)
-               {
-                  float a = 0.0f, b = 0.0f; // the brightest neighbour and the next
-                  for (int dy = -1; dy <= 1; dy++)
-                     for (int dx = -1; dx <= 1; dx++)
-                     {
-                        if (!dx && !dy) continue;
-                        const float v = raw[(size_t)((ptrdiff_t)i + dy * w + dx) * 3 + j];
-                        if (v > a) { b = a; a = v; } else if (v > b) b = v;
-                     }
-                  if (p[j] > b) { f.c[j] = b; cut = true; }
-               }
-               if (!cut) continue;
-               const float d = 0.2126f * (p[0] - f.c[0]) + 0.7152f * (p[1] - f.c[1]) + 0.0722f * (p[2] - f.c[2]);
-               if (d * d < 9.0f * var[i]) fix.push_back(f);
-            }
-         for (const Fix& f : fix)
-            for (int j = 0; j < 3; j++) raw[f.i * 3 + j] = f.c[j];
-      }
-      // The cleaner also wipes real detail (fur, grain in a material), and more samples do not bring it back. Where raw and
-      // cleaned differ by more than the measured noise explains, the rest is that lost detail: the two are mixed to the
-      // least expected error, over 7x7 pixels. c: cleaned RGBA; raw: RGB before; var: noise of raw's mean, as luminance squared.
-      static void CleanMix(float* c, const std::vector<float>& raw, const std::vector<float>& var, int w, int h)
-      {
-         constexpr int R = 3;
-         auto lum = [](const float* p) { return 0.2126f * p[0] + 0.7152f * p[1] + 0.0722f * p[2]; };
-         std::vector<float> rowD((size_t)w * (2 * R + 1)), rowV((size_t)w * (2 * R + 1)), sumD(w), sumV(w), mix(w);
-         auto fill = [&](int y, int slot) {
-            for (int x = 0; x < w; x++)
-            {
-               const size_t i = (size_t)y * w + x;
-               const float lc = lum(c + i * 4), d = lum(&raw[i * 3]) - lc, k = 1.0f / (lc * lc + 1e-4f); // relative: a lamp does not outvote its surroundings
-               rowD[(size_t)slot * w + x] = d * d * k; rowV[(size_t)slot * w + x] = 1.3f * var[i] * k; // 1.3: measured, a little doubt keeps grain out
-            }
-         };
-         constexpr int N = 2 * R + 1;
-         std::fill(rowD.begin(), rowD.end(), 0.0f); std::fill(rowV.begin(), rowV.end(), 0.0f);
-         for (int y = 0; y < std::min(R, h); y++) fill(y, y % N);
-         for (int y = 0; y < h; y++)
+         @autoreleasepool
          {
-            const int in = y + R;
-            if (in < h) fill(in, in % N);
-            else { std::fill_n(rowD.begin() + (size_t)(in % N) * w, w, 0.0f); std::fill_n(rowV.begin() + (size_t)(in % N) * w, w, 0.0f); }
-            for (int x = 0; x < w; x++)
-            {
-               float a = 0.0f, b = 0.0f;
-               for (int k = 0; k < N; k++) { a += rowD[(size_t)k * w + x]; b += rowV[(size_t)k * w + x]; }
-               sumD[x] = a; sumV[x] = b;
-            }
-            for (int x = 0; x < w; x++)
-            {
-               float D = 0.0f, V = 0.0f;
-               for (int k = std::max(0, x - R); k <= std::min(w - 1, x + R); k++) { D += sumD[k]; V += sumV[k]; }
-               const float lost = std::max(D - V, 0.0f);
-               mix[x] = lost > 0.0f ? lost / (lost + V) : 0.0f;
-            }
-            for (int x = 0; x < w; x++)
-            {
-               const size_t i = (size_t)y * w + x;
-               for (int j = 0; j < 3; j++) c[i * 4 + j] += (raw[i * 3 + j] - c[i * 4 + j]) * mix[x];
-            }
+            if (!mClean.Open(o, 5 /* Metal */, why)) return false;
+            if (!mClean.Bound(w, h) &&
+                !mClean.Bind(w, h, [&](Oidn::H d, int k) { return o->NewSharedMetalBuffer(d, (__bridge void*)mCleanBuf[k]); }, why))
+               return false;
+            return mClean.Run(why);
          }
+      }
+      // Between frames the kept filters and pictures are about 350 MB at full HD. Where the scene leaves too little room
+      // for them beside the tracing they go back, as they always did, and only the compiled cleaner stays.
+      // INFINITE_ENGINE_CLEAN_KEEP=0 / 1 decides it by hand.
+      void CleanRest()
+      {
+         static const int sKeep = [] { const char* e = std::getenv("INFINITE_ENGINE_CLEAN_KEEP"); return e ? std::atoi(e) : -1; }();
+         const bool roomy = mDev.currentAllocatedSize < mDev.recommendedMaxWorkingSetSize / 2;
+         if (sKeep >= 0 ? sKeep > 0 : roomy)
+            return;
+         mClean.Rest();
+         for (id<MTLBuffer> __strong& b : mCleanBuf) b = nil;
+         mCleanRaw = {}; mCleanVar = {}; mCleanDist = {};
       }
       // Its first run compiles its Metal programs (about a second): a 64-pixel picture does that while the real one traces.
       void PathTraceCleanWarm() override
       {
          if (std::exchange(mCleanWarmed, true)) return;
-         mCleanWarm = std::thread([dev = mDev] {
+         mCleanWarm = std::thread([this] { // joined before anything else touches the cleaner
             @autoreleasepool
             {
                const Oidn* o = CleanLib();
-               if (!o) return;
-               id<MTLBuffer> buf[3]; std::string why;
-               for (id<MTLBuffer> __strong& b : buf) b = [dev newBufferWithLength:64 * 64 * 16 options:MTLResourceStorageModeShared];
-               if (buf[0] && buf[1] && buf[2]) CleanRun(o, buf, 64, 64, why);
+               std::string why;
+               if (o && CleanBuffers(64, 64)) CleanRun(o, 64, 64, why);
             }
          });
       }
@@ -5516,13 +5638,14 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             // (about 170 MB at full HD) goes to the cleaner. The next pass makes them anew.
             mPtAcc[1 - mPtCur] = mPtAux[1 - mPtCur] = mPtGd[1 - mPtCur] = nil;
             mDnC[0] = mDnC[1] = mDnG = mDnA = nil;
-            id<MTLBuffer> buf[3];
+            const auto t0 = std::chrono::steady_clock::now();
+            if (mCleanWarm.joinable()) mCleanWarm.join();
+            if (!CleanBuffers(w, h)) { why = "out of memory"; return false; }
+            id<MTLBuffer> __strong* buf = mCleanBuf;
             id<MTLCommandBuffer> cb = [mQueue commandBuffer];
             id<MTLBlitCommandEncoder> bl = [cb blitCommandEncoder];
             for (int k = 0; k < 3; k++)
             {
-               buf[k] = [mDev newBufferWithLength:row * h options:MTLResourceStorageModeShared];
-               if (!buf[k]) { [bl endEncoding]; why = "out of memory"; return false; }
                [bl copyFromTexture:src[k] sourceSlice:0 sourceLevel:0 sourceOrigin:MTLOriginMake(0, 0, 0) sourceSize:MTLSizeMake(w, h, 1)
                           toBuffer:buf[k] destinationOffset:0 destinationBytesPerRow:row destinationBytesPerImage:row * h];
             }
@@ -5531,21 +5654,23 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             WaitChecked(cb, "PathTraceClean");
             float* c = (float*)buf[0].contents; float* a = (float*)buf[1].contents; float* n = (float*)buf[2].contents;
             const bool mix = mPtN >= 8; // fewer samples do not know their own noise
-            std::vector<float> raw(mix ? w * h * 3 : 0), var(mix ? w * h : 0);
-            for (size_t i = 0; i < w * h * 4; i += 4)
+            mCleanRaw.resize(mix ? w * h * 3 : 0); mCleanVar.resize(mix ? w * h : 0);
+            clean::Means(c, a, n, mix ? mCleanRaw.data() : nullptr, mCleanVar.data(), (int)w, (int)h);
+            const auto t1 = std::chrono::steady_clock::now();
+            if (!CleanRun(o, w, h, why)) { mClean.Rest(); return false; }
+            const auto t2 = std::chrono::steady_clock::now();
+            if (mix)
             {
-               const float k = c[i + 3] > 0.0f ? 1.0f / c[i + 3] : 0.0f; // means over the samples that hit
-               for (int j = 0; j < 3; j++) { c[i + j] *= k; a[i + j] = std::clamp(a[i + j] * k, 0.0f, 1.0f); n[i + j] *= k; }
-               if (!mix) continue;
-               const float hits = c[i + 3], m = 0.2126f * c[i] + 0.7152f * c[i + 1] + 0.0722f * c[i + 2];
-               for (int j = 0; j < 3; j++) raw[i / 4 * 3 + j] = c[i + j];
-               var[i / 4] = hits > 1.5f ? std::max(a[i + 3] * k - m * m, 0.0f) / (hits - 1.0f) : m * m; // hardly covered: its noise is not known, so it is not taken for detail
+               clean::DropSpecks(mCleanRaw.data(), mCleanVar.data(), (int)w, (int)h);
+               clean::Mix(c, mCleanRaw.data(), mCleanVar.data(), mCleanDist, (int)w, (int)h);
             }
-            if (mCleanWarm.joinable()) mCleanWarm.join();
-            if (std::getenv("INFINITE_ENGINE_PROF")) std::fprintf(stderr, "ENGINE_PROF clean gpu_mb=%.0f\n", mDev.currentAllocatedSize / 1048576.0);
-            if (!CleanRun(o, buf, w, h, why)) return false;
-            if (mix) DropSpecks(raw, var, (int)w, (int)h);
-            if (mix) CleanMix(c, raw, var, (int)w, (int)h);
+            if (std::getenv("INFINITE_ENGINE_PROF"))
+            {
+               const auto t3 = std::chrono::steady_clock::now();
+               auto ms = [](auto x, auto y) { return std::chrono::duration<double, std::milli>(y - x).count(); };
+               std::fprintf(stderr, "ENGINE_PROF clean gpu_mb=%.0f prepare=%.0fms denoise=%.0fms mix=%.0fms\n",
+                            mDev.currentAllocatedSize / 1048576.0, ms(t0, t1), ms(t1, t2), ms(t2, t3));
+            }
             // INFINITE_ENGINE_LIGHT=file: the cleaned light as float RGBA, so exposure, contrast and sun glare can be set later without a render.
             // A '#' in the name becomes the running number of the cleaned picture, so a movie keeps every frame's light.
             if (const char* lp = std::getenv("INFINITE_ENGINE_LIGHT"); lp && *lp)
@@ -5577,6 +5702,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             PtResolve(cb, img, fr, out, 2.0f);
             [cb commit];
             WaitChecked(cb, "PathTraceClean");
+            CleanRest();
             return cb.status == MTLCommandBufferStatusCompleted;
          }
       }
@@ -5768,6 +5894,9 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       id<MTLBuffer> mDnHist = nil; // dn_prep_k's 64-bin relative-error histogram
       float mPtNoise = -1.0f;
       std::thread mCleanWarm; bool mCleanWarmed = false; // joined before the first clean and on the way out
+      id<MTLBuffer> mCleanBuf[3] = { nil, nil, nil };    // colour, albedo, normal; freed after mClean, which wraps them
+      CleanSession mClean;
+      std::vector<float> mCleanRaw, mCleanVar, mCleanDist;
       id<MTLTexture> mPtAcc[2] = { nil, nil }, mPtAux[2] = { nil, nil }, mPtGd[2] = { nil, nil };
       id<MTLTexture> mDnC[2] = { nil, nil }, mDnG = nil, mDnA = nil;
       // On by default; INFINITE_ENGINE_DENOISE=0 turns it off, _DNSTEPS (5) and _DNSIGL (4) are A/B knobs.
@@ -5837,6 +5966,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       std::map<int, id<MTLFunction>> mFsCache;
       uint32_t mFeat = kFeatAll, mFeatWant = kFeatAll;
       int mFeatHold = 0;
+      bool mFresh = false; // pipelines taken over from the shot before: the first frame picks its own features
       id<MTLFunction> FsFn(bool mrt, int ray, uint32_t feat, NSError** fe)
       {
          const int key = (int)feat | (mrt ? 16 : 0) | ((ray + 1) << 5);
@@ -5856,7 +5986,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       {
          if (std::getenv("INFINITE_ENGINE_FSALL")) return kFeatAll; // A/B: the one big shader
          const uint32_t want = SurfaceFeatures(fr);
-         if (!mPso || (want & ~mFeat) != 0u) { mFeatHold = 0; return want; }
+         if (!mPso || std::exchange(mFresh, false) || (want & ~mFeat) != 0u) { mFeatHold = 0; return want; }
          if (want == mFeat) { mFeatHold = 0; return mFeat; }
          if (want != mFeatWant) { mFeatWant = want; mFeatHold = 0; }
          return ++mFeatHold >= 120 ? want : mFeat;
@@ -6114,6 +6244,9 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       std::vector<Merged> mMgSet;
       NSMutableArray<id<MTLAccelerationStructure>>* mMgBlas = nil;
       uint64_t mMgKey = 0, mTlasKey = 0, mMgCand = 0;
+      std::vector<float> mWasModel;   // each instance's matrix at the last build, and for how long it counts as moving
+      std::vector<int> mMovedFor;
+      uint64_t mMovedGen = 0;
       uint64_t mMeshGen = 1;
       bool mTlasValid = false;
       id<MTLFunction> mFsFn = nil;
@@ -6277,6 +6410,12 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       std::unique_ptr<SharedImage> CreateSharedImage(int w, int h, Format fmt) override
       {
          NSError* err = nil;
+         const int which = fmt == Format::RGBA16F ? 1 : 0;
+         if (mImgPso[which]) // compiled for an earlier image of this format
+         {
+            auto img = std::make_unique<MetalImage>(mDev, mQueue, mImgPso[which], w, h, fmt);
+            return img->Ok() ? std::unique_ptr<SharedImage>(std::move(img)) : nullptr;
+         }
          id<MTLLibrary> lib = [mDev newLibraryWithSource:kTestShader options:nil error:&err];
          if (!lib)
             return nullptr;
@@ -6287,6 +6426,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          id<MTLRenderPipelineState> pso = [mDev newRenderPipelineStateWithDescriptor:pd error:&err];
          if (!pso)
             return nullptr;
+         mImgPso[which] = pso;
          auto img = std::make_unique<MetalImage>(mDev, mQueue, pso, w, h, fmt);
          return img->Ok() ? std::unique_ptr<SharedImage>(std::move(img)) : nullptr;
       }
@@ -6371,6 +6511,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
    private:
       id<MTLDevice> mDev = nil;
       id<MTLCommandQueue> mQueue = nil;
+      id<MTLRenderPipelineState> mImgPso[2] = { nil, nil }; // SharedImage's test triangle, by format
    };
 }
 

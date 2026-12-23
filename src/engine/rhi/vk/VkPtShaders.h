@@ -470,6 +470,8 @@ void main()
    vec3 L = vec3(0.0), T = vec3(1.0), L0 = vec3(0.0);
    float cov = 0.0;
    vec3 alb0 = vec3(0.0), n0 = vec3(0.0); float dist0 = 0.0;
+   vec4 pwX = pu.invVP * vec4(ndc0 + vec2(0.0, 2.0 / H), 1.0, 1.0), pw0 = pu.invVP * vec4(ndc0, 1.0, 1.0);
+   float cone = 0.0, coneA = length(normalize(pwX.xyz / pwX.w - f.eye.xyz) - normalize(pw0.xyz / pw0.w - f.eye.xyz)); // a pixel, as a ray cone
    int maxB = int(pu.info.y);
    int nEm = int(pu.em.x); float pEm = pu.em.y;
    float lastPdfB = 0.0;
@@ -591,6 +593,43 @@ void main()
             }
          }
       }
+      // Rounded edges, then the micro-surface on top of them (Render3DMicro.h), as MetalDevice.mm's pt_fs.
+      cone += coneA * h.t;
+      float bevR = inst[iid].mat.bevel;
+      if (bevR > 0.0 && !hairM && b < 3)
+      {
+         vec3 bt = abs(ns.z) < 0.999 ? normalize(cross(ns, vec3(0.0, 0.0, 1.0))) : vec3(1.0, 0.0, 0.0), bb = cross(ns, bt);
+         vec3 sum = vec3(0.0);
+         for (int k = 0; k < 4; k++)
+         {
+            vec3 ax = k < 2 ? ns : (k == 2 ? bt : bb), au = k < 2 ? bt : (k == 2 ? bb : ns), av = cross(ax, au);
+            vec2 dk = bevelDisk(rnd(seed), rnd(seed));
+            float hh = bevR * sqrt(max(1.0 - dot(dk, dk), 0.0));
+            vec3 bo = p + bevR * (au * dk.x + av * dk.y) + ax * hh; float left = 2.0 * hh;
+            for (int s = 0; s < 4 && left > 0.0; s++)
+            {
+               Hit bh;
+               if (!trace(bo, -ax, left, false, bh)) break;
+               float adv = bh.t + max(1e-6, bevR * 1e-3);
+               if (bh.inst == iid)
+               {
+                  uvec3 bx = triIx(iid, bh.prim);
+                  vec3 bl = vN(bx.x) * (1.0 - bh.bc.x - bh.bc.y) + vN(bx.y) * bh.bc.x + vN(bx.z) * bh.bc.y;
+                  vec3 bn = normalize((NM * vec4(bl, 0.0)).xyz) * (backHit ? -1.0 : 1.0);
+                  sum += bn * bevelWeight((bo - ax * bh.t - p) / bevR, bn, ns, bt, bb);
+               }
+               bo -= ax * adv; left -= adv;
+            }
+         }
+         if (dot(sum, sum) > 1e-12) { vec3 nb = n + normalize(sum) - ns; if (dot(nb, nb) > 1e-6) n = normalize(nb); }
+      }
+      if (inst[iid].mat.microKind > 0.5 && !hairM)
+      {
+         vec4 mc = microApply(n, rough, int(inst[iid].mat.microKind + 0.5), inst[iid].mat.microSize, inst[iid].mat.microStrength, NM[0].xyz, NM[1].xyz, NM[2].xyz,
+                              p0 * w3.x + q1 * w3.y + q2 * w3.z, cone / sqrt(max(abs(dot(ns, d)), 0.05)), backHit ? -1.0 : 1.0);
+         n = mc.xyz; rough = clamp(mc.w, 0.045, 1.0);
+      }
+      coneA += 0.25 * rough * rough; // the next hit is seen through this lobe: its grain is that much coarser
       if (b == 0) { alb0 = base; n0 = n; dist0 = h.t; }
       vec3 emis = inst[iid].mat.emission;
       if (anyPos(emis))
@@ -978,7 +1017,8 @@ void main()
    vec4 a = imageLoad(accI, px);
    float cov = a.a / pc.bg.x;
    vec3 col = a.rgb / max(a.a, 1e-4);
-   if (pc.bg.w > 0.5 && imageLoad(dnG, px).w > 0.0)
+   if (pc.bg.w > 1.5) { if (a.a > 0.0) col = max(imageLoad(dnC0, px).rgb, vec3(0.0)); } // PathTraceClean: the finished colour
+   else if (pc.bg.w > 0.5 && imageLoad(dnG, px).w > 0.0)
       col = (pc.clr.w > 0.5 ? imageLoad(dnC1, px) : imageLoad(dnC0, px)).rgb * max(imageLoad(auxI, px).rgb / max(a.a, 1.0), vec3(0.001));
    col *= pc.bg.z;
    int tm = int(pc.bg.y);

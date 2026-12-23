@@ -37,8 +37,8 @@ namespace app
       ImDrawList* dl = ImGui::GetWindowDrawList();
       DrawCheckerboardBackdrop(dl, origin, size);
 
-      const unsigned int tex = viewport.Render(dynamic_cast<IGeometrySource*>(DisplayNode(gn.node.get())),
-                                               cam, (int)size, (int)size);
+      const unsigned int tex = gHeadlessJob.mode == Headless::Mode::Describe ? 0u   // a listing shows nothing
+                             : viewport.Render(dynamic_cast<IGeometrySource*>(DisplayNode(gn.node.get())), cam, (int)size, (int)size);
       if (tex != 0)
       {
          Thumb::Add(dl, (ImTextureID)(intptr_t)tex, origin, ImVec2(origin.x + size, origin.y + size),

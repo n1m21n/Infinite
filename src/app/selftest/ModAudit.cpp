@@ -1390,7 +1390,7 @@ namespace
          Reg<MacroNumBoxNode>("Macro NumBox"), Reg<MacroRadioSelectorNode>("Macro Radio"), Reg<MacroStepGateNode>("Macro Step Gate"),
          Reg<MidiCCNode>("MIDI CC"), Reg<MidiTriggerNode>("MIDI Trigger"), Reg<OscReceiveNode>("OSC Receive"),
          Reg<PathNode>("Path"), Reg<GeometryTableNode>("Geometry Table"), Reg<DriftNode>("Drift"),
-         Reg<MovesNode>("Moves"), Reg<PredictiveModulatorNode>("Predictive"),
+         Reg<MovesNode>("Moves"), Reg<PredictiveModulatorNode>("Predictive"), Reg<ScreenPointNode>("Screen Point"),
          RegLegacy<LFONode>("LFO legacy"), RegLegacy<RandomNode>("Random legacy"), RegLegacy<SmoothNode>("Smooth legacy"),
          RegLegacy<EnvelopeNode>("Envelope legacy"), RegLegacy<CVToPitchNode>("CV Pitch legacy"),
       };

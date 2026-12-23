@@ -74,6 +74,10 @@ namespace engine
       float subsurface = 0.0f, sssRadius[3] = { 0.0f, 0.0f, 0.0f };
       float translucency = 0.0f;
       float iridescence = 0.0f, iridescenceIor = 1.3f, iridescenceThickness = 400.0f; // thin film (Render3DThinFilm.h)
+      // Micro-surface (Render3DMicro.h): 0 none, 1 moulded plastic, 2 brushed metal, 3 foam, 4 rubber, 5 skin; its feature
+      // size in mm. bevel: the radius sharp edges are rounded to when traced, scene units, 0 = as modelled.
+      int microKind = 0;
+      float microSize = 0.5f, microStrength = 0.5f, bevel = 0.0f;
       bool castShadow = true; // false: drawn and seen by bounces, but shadow rays and the shadow map pass it by
       int rayHide = 0; // path tracer: bit 1 hidden from diffuse bounces, 2 glossy, 3 transmission, 4 the camera
       // Field material program (core/field/MaterialRegistry.h): the id the shader switches on, 0 = none. It runs after
@@ -160,7 +164,7 @@ namespace engine
       float eye[3] = { 0, 0, 5 };
       float exposure = 1.0f;
       float rim = 0.35f;
-      int tonemap = 1; // 0 none, 1 ACES, 2 Reinhard, 3 AgX, 4 Neutral
+      int tonemap = 1; // 0 none, 1 ACES, 2 Reinhard, 3 AgX, 4 Neutral, 5 Brand true
       float ambientSrgb[3] = { 0.28f, 0.32f, 0.42f };
       float envSkySrgb[3] = { 0.35f, 0.5f, 0.75f }, envHorizonSrgb[3] = { 0.7f, 0.75f, 0.8f },
             envGroundSrgb[3] = { 0.2f, 0.2f, 0.22f };
