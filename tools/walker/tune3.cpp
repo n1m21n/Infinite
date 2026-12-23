@@ -40,6 +40,70 @@ static std::vector<Case> Cases()
    return c;
 }
 
+static Ground MakeField(int kind, double scale, int seed, double cx = 1.5, double cz = 0.0)
+{
+   auto f = std::make_shared<Field>();
+   const double half = 0.5 * Field::kCell * (Field::kSide - 1);
+   f->x0 = cx - half; f->z0 = cz - half;
+   f->h.assign((size_t)Field::kSide * Field::kSide, 0.0f);
+   const double p1 = (double)((seed * 37 + kind * 13) % 628) * 0.01;
+   const double p2 = (double)((seed * 71 + kind * 29) % 628) * 0.01;
+   for (int iz = 0; iz < Field::kSide; iz++)
+   {
+      const double z = f->z0 + iz * Field::kCell;
+      for (int ix = 0; ix < Field::kSide; ix++)
+      {
+         const double x = f->x0 + ix * Field::kCell;
+         double y = 0.0;
+         if (kind == 1 && x > 2.0) y = (x - 2.0) * std::tan(Deg(6.0 * scale));
+         else if (kind == 2 && x > 0.5) y = z * std::tan(Deg(4.0 * scale)) * std::min(1.0, (x - 0.5) / 1.5);
+         else if (kind == 3 && x > 1.5) y = 0.05 * scale * (0.6 * std::sin(x * 1.9 + p1) + 0.4 * std::sin(z * 2.1 + p2));
+         else if (kind == 4 && x > 2.0) y = (std::fmod(x - 2.0, 2.4) < 1.2 ? 0.08 * scale : 0.0);
+         else if (kind == 5 && x > 2.0)
+         {
+            // Deterministic spatial hash so re-centering keeps the exact same rubble!
+            std::uint64_t h = (std::uint64_t)(std::llround(x / Field::kCell) * 73856093LL)
+                            ^ (std::uint64_t)(std::llround(z / Field::kCell) * 19349663LL)
+                            ^ (std::uint64_t)(seed * 83492791u + 17u);
+            h = (h ^ (h >> 30)) * 0xBF58476D1CE4E5B9ull;
+            const double u = (double)((h >> 40) & 0xFFFFFFu) / 16777216.0;
+            y = 0.06 * scale * (u - 0.35);
+         }
+         else if (kind == 6 && x > 2.0) y = 0.05 * scale * std::min(20.0, std::floor((x - 2.0) / 0.35));
+         else if (kind == 7 && x > 2.0) y = 0.10 * scale * std::min(20.0, std::floor((x - 2.0) / 0.35));
+         f->h[(size_t)iz * Field::kSide + (size_t)ix] = (float)y;
+      }
+   }
+   Ground g;
+   g.field = f;
+   return g;
+}
+
+static Report3 RunMixed(const Skill3& g, int kind, double scale, int seed, double seconds)
+{
+   Body3 b(g, MakeField(kind, scale, seed, 1.5, 0.0));
+   const int total = (int)(seconds / kStep);
+   for (int i = 0; i < total && !b.Fallen(); i++)
+   {
+      if (i > 0 && i % 1000 == 0)
+      {
+         const Pose3 p = b.Now();
+         b.Stand(MakeField(kind, scale, seed, p.hips.x + 1.0, p.hips.z));
+      }
+      b.Step();
+   }
+   return b.Result();
+}
+
+static std::vector<Case> MixedCases(double scale = 1.0, int seed = 1)
+{
+   static const char* kNames[8] = { "flat", "up 6 deg", "side 4 deg", "rolling 5cm", "kerbs 8cm", "rubble 6cm", "stairs 5cm", "stairs 10cm" };
+   std::vector<Case> c;
+   for (int k = 0; k < 8; k++)
+      c.push_back({ kNames[k], MakeField(k, scale, seed), {}, {}, 12 });
+   return c;
+}
+
 static Skill3 Load(const char* path)
 {
    Skill3 g;
@@ -83,6 +147,27 @@ int main(int argc, char** argv)
       return otherwise;
    };
    const auto cases = Cases();
+   if (what == "report_mixed")
+   {
+      const Skill3 g = std::string(argv[2]) == "builtin" ? Person3() : Load(argv[2]);
+      static const char* kNames[8] = { "flat", "up 6 deg", "side 4 deg", "rolling 5cm", "kerbs 8cm", "rubble 6cm", "stairs 5cm", "stairs 10cm" };
+      int okCount = 0;
+      for (int k = 0; k < 8; k++)
+      {
+         int stood = 0;
+         double lasted = 0.0;
+         for (int s = 1; s <= 6; s++)
+         {
+            const Report3 r = RunMixed(g, k, 1.0, s, 12.0);
+            if (!r.fell) stood++;
+            lasted += r.lasted / 6.0;
+         }
+         okCount += stood;
+         std::printf("%-14s %d/6 stood   mean %.2f s\n", kNames[k], stood, lasted);
+      }
+      std::printf("mixed total: %d / 48\n", okCount);
+      return 0;
+   }
    if (what == "report")
    {
       const Skill3 g = Load(argv[2]);
@@ -146,6 +231,8 @@ int main(int argc, char** argv)
    const int first = goal == "upright" ? kGains : 0;      // at first only the sideways numbers move
    const int rounds = std::atoi(opt("--rounds", "300")), threads = std::atoi(opt("--threads", "4")), many = std::atoi(opt("--many", "20"));
    Skill3 whole = Load(opt("--from", ""));
+   if (goal == "mixed" && std::string(opt("--from", "")).empty())
+      whole = Person3();
    if (footing != kFlat && std::atoi(opt("--copy", "0")))
       whole.on[footing] = whole.on[kFlat];
    Vec x0;
@@ -171,8 +258,10 @@ int main(int argc, char** argv)
       const double got = search.Round([&](const Vec& x, int k) {
          double over, c = 0;
          Skill3 g = whole;
-         g.on[footing] = gains(x, &over);
-         const int parts = goal == "upright" ? 1 : 6;
+         const Gains3 tuned = gains(x, &over);
+         if (goal == "mixed") g = Everywhere3(tuned);
+         else g.on[footing] = tuned;
+         const int parts = goal == "upright" ? 1 : goal == "mixed" ? 8 : 6;
          int stood = 0;
          for (int part = 0; part < parts; part++)
          {
@@ -186,8 +275,8 @@ int main(int argc, char** argv)
             }
             else if (goal == "stairs") land.stepRise = 0.10 * share, land.steps = 30;
             else if (goal == "up" || goal == "down") land.slope = (goal == "up" ? 1 : -1) * share * kSteep;
-            const Report3 r = Run3(g, land, 15, push, turn);
-            c += Cost(r, 15), stood += !r.fell;
+            const Report3 r = goal == "mixed" ? RunMixed(g, part, hard, round * 31 + part + 1, 12.0) : Run3(g, land, 15, push, turn);
+            c += Cost(r, goal == "mixed" ? 12 : 15), stood += !r.fell;
          }
          stands[k] = stood == parts;
          return c / parts + 500 * over;
@@ -197,7 +286,9 @@ int main(int argc, char** argv)
          best = got;
          double over;
          Skill3 g = whole;
-         g.on[footing] = gains(top, &over);
+         const Gains3 tuned = gains(top, &over);
+         if (goal == "mixed") g = Everywhere3(tuned);
+         else g.on[footing] = tuned;
          Save(argv[2], g);
       }
       if (round % 10 == 0 || round == rounds - 1)

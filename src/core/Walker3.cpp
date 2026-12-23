@@ -66,6 +66,8 @@ namespace Walker
          { "twist p", 60, 0, 300 }, { "twist d", 8, 0, 40 }, { "twist lead", 1.0, 0, 2.5 },
          { "bank", 2.0, -5, 15 },
          { "out 0", 2.0, -5, 10 }, { "side 0", 0.1, -0.4, 0.5 },
+         { "rise knee", 0.0, 0, 15 }, { "rise hip", 0.0, 0, 15 },
+         { "rise reach", 0.0, -60, 60 }, { "rise lean", 0.0, -40, 40 },
       };
 
       double Clamp(double v, double lo, double hi) { return v < lo ? lo : v > hi ? hi : v; }
@@ -390,9 +392,26 @@ namespace Walker
    {
       const Sense &nearBy = Ago(kNear), &mid = Ago(kMid), &farOff = Ago(kFar);
       const double off = Clamp(Wrap(mWant - mHeading), -Rad(60), Rad(60));
-      const double tip = mG[kP] * (nearBy.lean - Rad(mG[trunk])) + mG[kD] * nearBy.leanRate;
-      const double rock = mG[rollP] * (nearBy.roll - Rad(mG[bank]) * mWantRate) + mG[rollD] * nearBy.rollRate;
+      const bool useRise = mG[riseKnee] != 0.0 || mG[riseHip] != 0.0 || mG[riseReach] != 0.0 || mG[riseLean] != 0.0;
       const double c = std::cos(mHeading), s = std::sin(mHeading);
+      double riseLeg[2] = { 0.0, 0.0 }, riseMax = 0.0;
+      if (useRise)
+      {
+         for (int l = 0; l < 2; l++)
+         {
+            const int o = 1 - l;
+            const double side = Side(l);
+            const double h0 = mGround.Height(mAnkle[o][0], mAnkle[o][2]);
+            const double latX = -s * side * kHipOut, latZ = c * side * kHipOut;
+            double rMax = 0.0;
+            for (double d : { 0.25, 0.45, 0.65 })
+               rMax = std::max(rMax, mGround.Height(mAt[0] + c * d + latX, mAt[2] + s * d + latZ) - h0);
+            riseLeg[l] = Clamp(rMax, -0.25, 0.25);
+            riseMax = std::max(riseMax, riseLeg[l]);
+         }
+      }
+      const double tip = mG[kP] * (nearBy.lean - Rad(mG[trunk] + mG[riseLean] * riseMax)) + mG[kD] * nearBy.leanRate;
+      const double rock = mG[rollP] * (nearBy.roll - Rad(mG[bank]) * mWantRate) + mG[rollD] * nearBy.rollRate;
       for (int l = 0; l < 2; l++)
       {
          const int o = 1 - l;
@@ -443,14 +462,15 @@ namespace Walker
             {
                const double early = 1.0 - share / std::max(mG[late], 1e-3);
                u[HAM] += mG[kLift] * early * (mid.knee[l] > Rad(120) ? 1.0 : 0.0);
-               u[BFSH] += mG[gBF] * early;
+               u[BFSH] += (mG[gBF] + Up(mG[riseKnee] * riseLeg[l])) * early;
+               u[HFL] += Up(mG[riseHip] * riseLeg[l]) * early;
             }
             else
             {
                const double thigh = q[1] - mLean, shank = thigh + q[3];
                const double reach = std::atan2(kLong[0] * std::sin(thigh) + kLong[1] * std::sin(shank),
                                                kLong[0] * std::cos(thigh) + kLong[1] * std::cos(shank));
-               const double want = Rad(mG[pFoot] + mG[vFoot] * (mForward - 1.25));
+               const double want = Rad(mG[pFoot] + mG[vFoot] * (mForward - 1.25) + mG[riseReach] * riseLeg[l]);
                const double pull = mG[hipP] * (want - reach) - mG[hipD] * (w[1] - mLeanRate);
                u[HFL] += Up(pull);
                u[GLU] += Up(-pull);

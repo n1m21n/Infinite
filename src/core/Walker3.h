@@ -32,6 +32,8 @@ namespace Walker
       twistLead,              // swinging foot points this much of the way there
       bank,                   // leans into a turn
       s0Out, s0Side,          // how it starts
+      riseKnee, riseHip,      // extra early knee fold and hip lift per metre of ground rise ahead of the foot
+      riseReach, riseLean,    // reach angle and trunk lean adjustments (deg) per metre of rise ahead
       kGains3
    };
    const GainInfo& Info3(int gain);
