@@ -4,6 +4,7 @@
 #include "app/ui/design/components/PanelRail.h"
 #include <algorithm>
 #include <cmath>
+#include <sstream>
 #include "app/AppShared.h"
 #include "app/panels/CurveEditorPanel.h"
 #include "app/graph/ApiRegistry.h"
@@ -579,6 +580,16 @@ namespace app
             gPerfPanelWidth = std::max(kPerfPanelMinWidth, std::strtof(val.c_str(), nullptr));
          else if (key == "panelPerfH")
             gPerfPanelHeight = std::max(kPerfPanelMinHeight, std::strtof(val.c_str(), nullptr));
+         else if (key == "panelArrangeOpen")
+            gArrangePanelOpen = (val != "0");
+         else if (key == "panelArrangeW")
+            gArrangePanelWidth = std::max(kArrangePanelMinWidth, std::strtof(val.c_str(), nullptr));
+         else if (key == "panelArrangeH")
+            gArrangePanelHeight = std::max(kArrangePanelMinHeight, std::strtof(val.c_str(), nullptr));
+         else if (key == "panelSessionOpen")
+            gSessionPanelOpen = (val != "0");
+         else if (key == "panelSessionH")
+            gSessionPanelHeight = std::max(kSessionPanelMinHeight, std::strtof(val.c_str(), nullptr));
          else if (key == "panelHistoryOpen")
             gHistoryOpen = (val != "0");
          else if (key == "historyFirstSnapshot")
@@ -651,12 +662,10 @@ namespace app
    }
 
 
-   void SaveWorkspaceSettings()
+   // Everything the workspace file holds. SaveWorkspaceSettings writes it and PersistPanelLayoutIfChanged watches it,
+   // so a panel added here is saved without a second list to keep in step.
+   static void WriteWorkspaceSettings(std::ostream& file)
    {
-      const std::string path = WorkspaceSettingsPath();
-      if (path.empty())
-         return;
-      std::ofstream file(AppPaths::FsPath(path));
       file << "snapToGrid=" << (gSnapToGrid ? 1 : 0) << "\n";
       {
          const Transport& tr = Transport::Instance();
@@ -718,6 +727,11 @@ namespace app
       file << "panelPerfDock=" << gPerfPanelDock << "\n";
       file << "panelPerfW=" << gPerfPanelWidth << "\n";
       file << "panelPerfH=" << gPerfPanelHeight << "\n";
+      file << "panelArrangeOpen=" << (gArrangePanelOpen ? 1 : 0) << "\n";
+      file << "panelArrangeW=" << gArrangePanelWidth << "\n";
+      file << "panelArrangeH=" << gArrangePanelHeight << "\n";
+      file << "panelSessionOpen=" << (gSessionPanelOpen ? 1 : 0) << "\n";
+      file << "panelSessionH=" << gSessionPanelHeight << "\n";
       file << "panelHistoryOpen=" << (gHistoryOpen ? 1 : 0) << "\n";
       file << "panelHistoryW=" << gHistoryWidth << "\n";
       file << "historyFirstSnapshot=" << (gHistoryOptions.firstSnapshot ? 1 : 0) << "\n";
@@ -755,6 +769,16 @@ namespace app
    }
 
 
+   void SaveWorkspaceSettings()
+   {
+      const std::string path = WorkspaceSettingsPath();
+      if (path.empty())
+         return;
+      std::ofstream file(AppPaths::FsPath(path));
+      WriteWorkspaceSettings(file);
+   }
+
+
    // Docks, sizes and which panels are open survive a restart: saved a moment after the layout stops changing, so a
    // resize drag writes once. Skipped in self-test runs, which open panels on purpose and must not rewrite the
    // user's real preferences.
@@ -763,22 +787,19 @@ namespace app
       static const bool sTestRun = getenv("INFINITE_EXITAFTER") != nullptr || getenv("INFINITE_OPENPANELS") != nullptr;
       if (sTestRun)
          return;
-      char buf[256];
-      std::snprintf(buf, sizeof buf, "%d%d%d%d%d%d%d%d|%d%d%d%d%d%d|%s %s %s %s %s %s %s %s %s %s %s", gNodePanelOpen, gViewportPanelOpen,
-                    gModMatrixOpen, gPerfPanelOpen, gHistoryOpen, gSampleStudioOpen, gPianoRollOpen, gTerminalOpen, gViewportPanelDock, gModMatrixDock, gPerfPanelDock,
-                    gSampleStudioDock, gPianoRollDock, gTerminalDock,
-                    UiFmt::F0(gViewportPanelWidth).c, UiFmt::F0(gViewportPanelHeight).c, UiFmt::F0(gModMatrixWidth).c, UiFmt::F0(gModMatrixHeight).c, UiFmt::F0(gPerfPanelWidth).c,
-                    UiFmt::F0(gPerfPanelHeight).c, UiFmt::F0(gHistoryWidth).c, UiFmt::F0(gSampleStudioHeight).c, UiFmt::F0(gPianoRollHeight).c, UiFmt::F0(gTerminalHeight).c, UiFmt::F0(gTerminalWidth).c);
-      std::snprintf(buf + std::strlen(buf), sizeof buf - std::strlen(buf), "|%d%d %s %s", gMixerPanelOpen, gMixerPanelDock,
-                    UiFmt::F0(gMixerPanelWidth).c, UiFmt::F0(gMixerPanelHeight).c);
-      std::snprintf(buf + std::strlen(buf), sizeof buf - std::strlen(buf), "|%d%d %s", gDrumPanelOpen, gDrumPanelDock, UiFmt::F0(gDrumPanelHeight).c);
-      static std::string sSaved = buf;   // what is on disk (or was loaded) at startup
-      static std::string sSeen = buf;
-      static double sSeenAt = 0.0;
+      static double sLookedAt = -1.0;
       const double now = ImGui::GetTime();
-      if (sSeen != buf)
+      if (now - sLookedAt < 0.25)
+         return;
+      sLookedAt = now;
+      std::ostringstream current;
+      WriteWorkspaceSettings(current);
+      static std::string sSaved = current.str(); // what is on disk (or was loaded) at startup
+      static std::string sSeen = sSaved;
+      static double sSeenAt = 0.0;
+      if (sSeen != current.str())
       {
-         sSeen = buf;
+         sSeen = current.str();
          sSeenAt = now;
       }
       else if (sSeen != sSaved && now - sSeenAt > 1.0)

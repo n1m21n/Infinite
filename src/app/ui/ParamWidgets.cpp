@@ -147,7 +147,7 @@ namespace app
          ImWchar ch = io.InputQueueCharacters[i];
          if ((ch >= '0' && ch <= '9') || ch == '-' || ch == '.' || ch == '=')
          {
-            PushUndoCheckpoint();
+            HoldParamUndo(editKey, *value); // the typed field's commit records the step
             if (ch == '=')
                gTypedParamText[editKey] = "=";
             else if (ch >= '0' && ch <= '9')

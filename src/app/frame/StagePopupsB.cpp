@@ -211,8 +211,10 @@ void DrawPopupsB(FrameCtx& fc)
          gCommentEdit.framesOpen = 0;
       }
 
+      static bool sColourStepTaken = false;
       if (gColor.justOpened)
       {
+         sColourStepTaken = false;
          ImGui::OpenPopup("##colorpick");
          gColor.justOpened = false;
       }
@@ -238,7 +240,18 @@ void DrawPopupsB(FrameCtx& fc)
          if (gColor.target != nullptr)
          {
             ImGui::TextDisabled("%s", gColor.label.c_str());
+            // One undo step on the first change, none for opening the picker and closing it again.
+            const float was[3] = { gColor.target[0], gColor.target[1], gColor.target[2] };
             ColourChip::PickColour(gColor.target, true);
+            if (!sColourStepTaken && !std::equal(was, was + 3, gColor.target))
+            {
+               float now[3];
+               std::copy(gColor.target, gColor.target + 3, now);
+               std::copy(was, was + 3, gColor.target);
+               PushUndoCheckpoint();
+               std::copy(now, now + 3, gColor.target);
+               sColourStepTaken = true;
+            }
             // The picker itself (the eyedropper row sits above it): tests click inside this rect.
             gColorPickerRect = ImVec4(ImGui::GetItemRectMin().x, ImGui::GetItemRectMin().y,
                                       ImGui::GetItemRectSize().x, ImGui::GetItemRectSize().y);

@@ -19,6 +19,56 @@ namespace app
    // both, because setter-style callers need it; a caller that pushes an undo
    // checkpoint must key it on outUserChanged instead, so modulation never
    // creates an undo entry or dirties the patch.
+   namespace
+   {
+      struct HeldParamUndo
+      {
+         std::pair<int, int> key{ -1, -1 };
+         std::optional<Patch::Data> before;
+         float value = 0.0f;
+         std::string expression;
+      };
+      HeldParamUndo sHeld;
+
+      std::string ExpressionText(const std::pair<int, int>& key)
+      {
+         const std::string* e = Modulation::Instance().ExpressionFor(key.first, key.second);
+         return e != nullptr ? *e : std::string();
+      }
+   }
+
+   void HoldParamUndo(const std::pair<int, int>& key, float value)
+   {
+      if (sHeld.key == key)
+         return;
+      sHeld = HeldParamUndo();
+      sHeld.key = key;
+      // A grab that records a gesture, or replaces one, changes the patch even if the value never moves.
+      GestureRecorder& g = GestureRecorder::Instance();
+      if (ImGui::GetIO().KeyShift || g.IsArmed(key.first, key.second) || g.Playbacks().count(GestureRecorder::Key(key.first, key.second)) > 0)
+      {
+         PushUndoCheckpoint();
+         return;
+      }
+      sHeld.before = BuildPatchData();
+      sHeld.value = value;
+      sHeld.expression = ExpressionText(key);
+   }
+
+   void SettleParamUndo(const std::pair<int, int>& key, float value)
+   {
+      if (sHeld.key != key || !sHeld.before || (value == sHeld.value && ExpressionText(key) == sHeld.expression))
+         return;
+      PushUndoSnapshot(std::move(*sHeld.before));
+      sHeld.before.reset();
+   }
+
+   void DropParamUndo(const std::pair<int, int>& key)
+   {
+      if (sHeld.key == key)
+         sHeld = HeldParamUndo();
+   }
+
    bool ModCheckbox(const char* label, bool* value, bool* outUserChanged)
    {
       if (outUserChanged)
@@ -232,12 +282,8 @@ namespace app
          gTypedParamText[editKey] = buf;
          if (gTypedParamPendingInit.count(editKey) && FieldWell::TypedOpenSettle(gTypedParamNoAutoSelect.count(editKey) == 0))
             gTypedParamPendingInit.erase(editKey);
-         // IsItemActivated() has to be queried right after its widget, and it
-         // fires on the frame focus begins - before any edit is applied that
-         // same frame - so the checkpoint still captures the pre-edit value
-         // even though the check reads textually "after" InputText here.
          if (ImGui::IsItemActivated())
-            PushUndoCheckpoint();
+            HoldParamUndo(editKey, *value);
          if (entered || ImGui::IsItemDeactivated())
          {
             const std::string trimmed = TrimCopy(gTypedParamText[editKey]);
@@ -277,6 +323,8 @@ namespace app
                   }
                }
             }
+            SettleParamUndo(editKey, *value);
+            DropParamUndo(editKey);
             gTypedParam.erase(editKey);
             gTypedParamText.erase(editKey);
             gTypedParamSeed.erase(editKey);
@@ -468,11 +516,10 @@ namespace app
                ImGui::PopStyleColor(6);
          }
          const bool justActivated = ImGui::IsItemActivated();
+         // No undo step here: a read-only grab changes nothing, and a Shift grab of a predicted param
+         // records its own (BeginPredictorGrab).
          if (justActivated)
-         {
-            PushUndoCheckpoint();
             GestureRecorder::Instance().StopPlayback(nodeIndex, paramIndex);
-         }
          if (ImGui::IsItemActive() && ((ImGui::GetIO().KeyShift && ImGui::IsMouseDown(0)) || GestureRecorder::Instance().IsArmed(nodeIndex, paramIndex)))
             GestureRecorder::Instance().NotifyMovement(nodeIndex, paramIndex, *value, GestureRecorder::Instance().RecordClockNow(), /*isNewGrab=*/justActivated);
          if (ImGui::IsItemDeactivated())
@@ -543,20 +590,25 @@ namespace app
             if (recording)
                ImGui::PopStyleColor(6);
          }
-         if (!locked)
-            *value = shown;
-         // Activation is the first frame of the drag, before that frame's own
-         // delta is applied, so this is still the pre-drag value.
+         // Held before the value is written: a click on the track jumps the slider on this same frame.
          const bool justActivated = ImGui::IsItemActivated();
          if (justActivated && !locked)
          {
-            PushUndoCheckpoint();
+            HoldParamUndo(editKey, *value);
             GestureRecorder::Instance().StopPlayback(nodeIndex, paramIndex);
+         }
+         if (!locked)
+         {
+            *value = shown;
+            SettleParamUndo(editKey, *value);
          }
          if (ImGui::IsItemActive() && ((ImGui::GetIO().KeyShift && ImGui::IsMouseDown(0)) || GestureRecorder::Instance().IsArmed(nodeIndex, paramIndex)))
             GestureRecorder::Instance().NotifyMovement(nodeIndex, paramIndex, *value, GestureRecorder::Instance().RecordClockNow(), /*isNewGrab=*/justActivated);
          if (ImGui::IsItemDeactivated())
+         {
             GestureRecorder::Instance().MaybeFinishArmedRecording(nodeIndex, paramIndex, GestureRecorder::Instance().RecordClockNow());
+            DropParamUndo(editKey);
+         }
          // Double-click (or hovering and typing a digit/'='/etc below) still
          // opens the typed-entry field even while locked - that's a deliberate
          // "replace this" action, not an accidental grab, and its own commit
@@ -1366,7 +1418,7 @@ namespace app
          if (gTypedParamPendingInit.count(editKey) && FieldWell::TypedOpenSettle(gTypedParamNoAutoSelect.count(editKey) == 0))
             gTypedParamPendingInit.erase(editKey);
          if (ImGui::IsItemActivated())
-            PushUndoCheckpoint();
+            HoldParamUndo(editKey, *value);
          if (entered || ImGui::IsItemDeactivated())
          {
             const std::string trimmed = TrimCopy(gTypedParamText[editKey]);
@@ -1406,6 +1458,8 @@ namespace app
                   }
                }
             }
+            SettleParamUndo(editKey, *value);
+            DropParamUndo(editKey);
             gTypedParam.erase(editKey);
             gTypedParamText.erase(editKey);
             gTypedParamSeed.erase(editKey);
@@ -1464,21 +1518,25 @@ namespace app
          float shown = *value;
          const bool widgetChanged = DrawWidget(&shown, recording ? tok::Role(tok::col::state_err) : tok::Role(tok::col::accent_pale_muted_warm, tok::mod_knob_accent_pale_muted_warm_alpha),
                               /*readOnly=*/false, /*hasRange=*/false, 0.0f, 0.0f, /*activeTint=*/recording);
+         const bool justActivated = ImGui::IsItemActivated();
+         if (justActivated && !locked)
+         {
+            HoldParamUndo(editKey, *value);
+            GestureRecorder::Instance().StopPlayback(nodeIndex, paramIndex);
+         }
          if (!locked)
          {
             changed = widgetChanged;
             *value = shown;
-         }
-         const bool justActivated = ImGui::IsItemActivated();
-         if (justActivated && !locked)
-         {
-            PushUndoCheckpoint();
-            GestureRecorder::Instance().StopPlayback(nodeIndex, paramIndex);
+            SettleParamUndo(editKey, *value);
          }
          if (ImGui::IsItemActive() && ((ImGui::GetIO().KeyShift && ImGui::IsMouseDown(0)) || GestureRecorder::Instance().IsArmed(nodeIndex, paramIndex)))
             GestureRecorder::Instance().NotifyMovement(nodeIndex, paramIndex, *value, GestureRecorder::Instance().RecordClockNow(), /*isNewGrab=*/justActivated);
          if (ImGui::IsItemDeactivated())
+         {
             GestureRecorder::Instance().MaybeFinishArmedRecording(nodeIndex, paramIndex, GestureRecorder::Instance().RecordClockNow());
+            DropParamUndo(editKey);
+         }
          const bool hovered = ImGui::IsItemHovered();
          // Double-click / hover-and-type below still opens the typed-entry
          // field even while locked - a deliberate "replace this" action, not
@@ -1658,10 +1716,6 @@ namespace app
          }
          else
          {
-            // Captured once, at the moment the picker opens rather than per-frame
-            // while it's being dragged - the picker writes into *col continuously,
-            // so anywhere later would already see the edited value.
-            PushUndoCheckpoint();
             gColor.target = col;
             gColor.owner = owner;
             gColor.label = label;

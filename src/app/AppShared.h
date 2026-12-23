@@ -2047,6 +2047,12 @@ void BeginTypedEditFromCurrent(const std::pair<int, int>& editKey, int nodeIndex
 
 void HandleParamTypeHotkeys(const std::pair<int, int>& editKey, float* value);
 
+// One undo step per param grab or typed entry, and none when nothing changes. Hold on the first frame of the edit,
+// before the value is written; Settle whenever the hand may have changed it; Drop when the edit is over.
+void HoldParamUndo(const std::pair<int, int>& key, float value);
+void SettleParamUndo(const std::pair<int, int>& key, float value);
+void DropParamUndo(const std::pair<int, int>& key);
+
 bool KbParamHook(int nodeIndex, int paramIndex, float* value, float minV, float maxV, float step,
                     const char* fmt, ImVec2 rmin, ImVec2 rmax, bool circle, const char* label = nullptr);
 

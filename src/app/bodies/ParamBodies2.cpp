@@ -1,4 +1,5 @@
 // Generic node parameter bodies, part 2: curves, palettes, ramps, analyze (moved verbatim from main.cpp).
+#include "app/ui/design/components/PanelKit.h"
 #include "app/ui/design/TokenColors.h"
 #include "app/graph/NodeParams.h"
 #include "app/ui/design/components/Thumb.h"
@@ -1375,10 +1376,12 @@ namespace app
          char buf[256];
          snprintf(buf, sizeof(buf), "%s", n->customFormula.c_str());
          ImGui::SetNextItemWidth(colW);
+         const std::string formulaBefore = n->customFormula;
          if (FieldWell::InputText("formula", buf, sizeof(buf)))
          {
             n->customFormula = buf;
          }
+         PanelKit::UndoOnChange(&n->customFormula, formulaBefore);
          if (!n->ExpressionError().empty())
          {
             ImGui::TextColored(tok::RoleV4(tok::col::text_err), "err: %s", n->ExpressionError().c_str());
@@ -1667,13 +1670,10 @@ namespace app
          char pathBuf[512];
          snprintf(pathBuf, sizeof(pathBuf), "%s", n->csvPath.c_str());
          ImGui::SetNextItemWidth(colW * tok::param_field_w + gutter);
-         if (FieldWell::InputTextWithHint("csv file", "/path/to/heroic_muse2.csv", pathBuf, sizeof(pathBuf),
-                                          ImGuiInputTextFlags_EnterReturnsTrue))
-         {
-            PushUndoCheckpoint();
-            n->csvPath = pathBuf;
-         }
-         else if (ImGui::IsItemDeactivatedAfterEdit())
+         const bool entered = FieldWell::InputTextWithHint("csv file", "/path/to/heroic_muse2.csv", pathBuf, sizeof(pathBuf),
+                                                          ImGuiInputTextFlags_EnterReturnsTrue);
+         // Enter also deactivates the field on the next frame: one step, and none for the path it already had.
+         if ((entered || ImGui::IsItemDeactivatedAfterEdit()) && n->csvPath != pathBuf)
          {
             PushUndoCheckpoint();
             n->csvPath = pathBuf;

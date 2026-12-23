@@ -146,6 +146,7 @@ private:
    int mLastCookFrame = -1;
    float mCurrentRotation = 0.0f;
    unsigned long long mLastTexRev = 0;
+   int mLastWired = -1; // was a picture wired in at the last build; -1 before the first
    float mLastCenterX = -1.0f;
    float mLastCenterY = -1.0f;
    float mLastRadiusX = -1.0f;

@@ -57,7 +57,7 @@ mix audio tracks	Mixer
 pan sound around the room	Spatial Mixer
 slideshow of photos	Slideshow
 voronoi cells	Voronoi Cells
-grow a tree	L-System
+grow a tree	L-System|Tree
 metallic bell sound	Metallic|Resonator Bank|Shape Resonator
 plucked string	String
 smooth out jittery values	Smoothing

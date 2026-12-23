@@ -105,6 +105,7 @@ void AudioEngine::Stop()
       delete tail->list;
    mTailArmed = false;
    DrainRetired();
+   std::fill(std::begin(mTerminalRamps), std::end(mTerminalRamps), TerminalRamp());
 
    // Reset xrun-detection state here, on Stop(), not on the next Start():
    // Platform::AudioDeviceClose() has already returned, so Process() cannot
@@ -128,6 +129,52 @@ void AudioEngine::Stop()
    mCallbackGaps.store(0, std::memory_order_relaxed);
 
    Transport::Instance().NotifyAudioEngineStopped();
+}
+
+AudioEngine::TerminalRamp* AudioEngine::FindTerminalRamp(uint64_t key)
+{
+   TerminalRamp* oldest = &mTerminalRamps[0];
+   for (TerminalRamp& r : mTerminalRamps)
+   {
+      if (r.key == key)
+      {
+         r.used = ++mRampClock;
+         return &r;
+      }
+      if (r.used < oldest->used)
+         oldest = &r;
+   }
+   *oldest = TerminalRamp();
+   oldest->key = key;
+   oldest->used = ++mRampClock;
+   return oldest;
+}
+
+void AudioEngine::PlayRampTails(AudioBuffer& deviceBuffer, int numFrames)
+{
+   if (mRunningTail)
+      return;
+   const double sr = mSampleRate.load(std::memory_order_relaxed);
+   const int rampSamples = std::max(1, (int)(0.005 * (sr > 0.0 ? sr : Transport::Instance().AudioSampleRate())));
+   const int channels = std::min(deviceBuffer.numChannels, 2);
+   for (TerminalRamp& r : mTerminalRamps)
+   {
+      // Ran last block and not this one: the lane is gone from the topology.
+      if (r.key != 0 && r.block + 1 == mBlockSerial && (r.lastOut[0] != 0.0f || r.lastOut[1] != 0.0f))
+      {
+         r.tailFrom[0] = r.lastOut[0];
+         r.tailFrom[1] = r.lastOut[1];
+         r.tail = rampSamples;
+         r.lastOut[0] = r.lastOut[1] = r.level = 0.0f;
+         r.clipId = 0;
+      }
+      for (int i = 0; i < numFrames && r.tail > 0; i++)
+      {
+         const float f = (float)--r.tail / (float)rampSamples;
+         for (int ch = 0; ch < channels; ch++)
+            deviceBuffer.channels[ch][i] += r.tailFrom[ch] * f;
+      }
+   }
 }
 
 void AudioEngine::SetTopology(AudioTopology topology)
@@ -805,8 +852,13 @@ void AudioEngine::RunTopology(ProcessList* list, AudioBuffer& deviceBuffer, doub
    // terminal, and still needs ProcessBlock called every callback so its
    // beat-synced generators actually free-run instead of sitting frozen
    // until some unrelated Audio-Out-reaching chain also exists.
+   if (!mRunningTail)
+      mBlockSerial++;
    if (list == nullptr || list->topology.order.empty())
+   {
+      PlayRampTails(deviceBuffer, deviceBuffer.numFrames);
       return;
+   }
 
    const int numFrames = std::min(deviceBuffer.numFrames, kAudioMaxBlockFrames);
    const int numChannels = std::min(deviceBuffer.numChannels, kAudioMaxChannels);
@@ -1111,6 +1163,13 @@ void AudioEngine::RunTopology(ProcessList* list, AudioBuffer& deviceBuffer, doub
          // enough to still read as an instant onset.
          const double declickBeats = 0.002 * bpm / 60.0;
 
+         // A lane or clip edit republishes the topology and pause or stop cuts the schedule:
+         // either would step the output, so gain and pan ramp from where they were.
+         TerminalRamp* ramp = terminal.rampKey != 0 && !mRunningTail ? FindTerminalRamp(terminal.rampKey) : nullptr;
+         const int rampSamples = std::max(1, (int)(0.005 * runSampleRate));
+         // False after a seek or a loop wrap, where the new position's level applies at once.
+         const bool continues = ramp != nullptr && std::fabs(blockStartBeat - ramp->nextBeat) < 2.0 * beatsPerSample;
+
          int cursor = terminal.windowCursor;
          if (cursor < 0 || cursor >= numWindows)
             cursor = 0;
@@ -1126,11 +1185,35 @@ void AudioEngine::RunTopology(ProcessList* list, AudioBuffer& deviceBuffer, doub
             while (cursor + 1 < numWindows && beat >= windows[cursor].endBeat)
                cursor++;
             const ClipWindow& w = windows[cursor];
+            if (!playing && ramp != nullptr && ramp->level > 0.0f)
+            {
+               if (ramp->fadeStep <= 0.0f)
+                  ramp->fadeStep = ramp->level / (float)rampSamples;
+               ramp->level = std::max(0.0f, ramp->level - ramp->fadeStep);
+               ramp->clipId = 0; // resuming starts at full level, as before
+               mEnvScratch[i] = ramp->level;
+               mPanLScratch[i] = ramp->cur[1];
+               mPanRScratch[i] = ramp->cur[2];
+               continue;
+            }
             if (!playing || beat < w.startBeat || beat >= w.endBeat)
             {
                mEnvScratch[i] = 0.0f;
                mPanLScratch[i] = 1.0f;
                mPanRScratch[i] = 1.0f;
+               // An edit took away the clip that was sounding: fade it out.
+               if (ramp != nullptr && i == 0 && playing && ramp->generation != list->generation &&
+                   (ramp->lastOut[0] != 0.0f || ramp->lastOut[1] != 0.0f))
+               {
+                  ramp->tailFrom[0] = ramp->lastOut[0];
+                  ramp->tailFrom[1] = ramp->lastOut[1];
+                  ramp->tail = rampSamples;
+               }
+               if (ramp != nullptr)
+               {
+                  ramp->level = 0.0f;
+                  ramp->clipId = 0;
+               }
                // A playing head that has left every window has also left the
                // bucket in progress - flush it here, or a clip followed by a
                // gap never publishes its last bucket and keeps a flat notch
@@ -1146,7 +1229,35 @@ void AudioEngine::RunTopology(ProcessList* list, AudioBuffer& deviceBuffer, doub
                }
                continue;
             }
-            double env = (double)w.gain * (double)laneGain;
+            float mix[3] = { w.gain * laneGain, w.panL, w.panR };
+            if (ramp != nullptr)
+            {
+               if (ramp->clipId != w.clipId || (i == 0 && !continues))
+               {
+                  ramp->clipId = w.clipId;
+                  for (int k = 0; k < 3; k++)
+                     ramp->cur[k] = ramp->target[k] = mix[k];
+                  ramp->left = 0;
+               }
+               else if (mix[0] != ramp->target[0] || mix[1] != ramp->target[1] || mix[2] != ramp->target[2])
+               {
+                  for (int k = 0; k < 3; k++)
+                  {
+                     ramp->target[k] = mix[k];
+                     ramp->step[k] = (mix[k] - ramp->cur[k]) / (float)rampSamples;
+                  }
+                  ramp->left = rampSamples;
+               }
+               if (ramp->left > 0)
+               {
+                  ramp->left--;
+                  for (int k = 0; k < 3; k++)
+                     ramp->cur[k] = ramp->left == 0 ? ramp->target[k] : ramp->cur[k] + ramp->step[k];
+               }
+               for (int k = 0; k < 3; k++)
+                  mix[k] = ramp->cur[k];
+            }
+            double env = (double)mix[0];
             const double sinceStart = beat - w.startBeat;
             const double untilEnd = w.endBeat - beat;
             if (w.fadeInBeats > 0.0 && sinceStart < w.fadeInBeats)
@@ -1161,8 +1272,13 @@ void AudioEngine::RunTopology(ProcessList* list, AudioBuffer& deviceBuffer, doub
                   env *= untilEnd / declickBeats;
             }
             mEnvScratch[i] = (float)(env < 0.0 ? 0.0 : env);
-            mPanLScratch[i] = w.panL;
-            mPanRScratch[i] = w.panR;
+            mPanLScratch[i] = mix[1];
+            mPanRScratch[i] = mix[2];
+            if (ramp != nullptr)
+            {
+               ramp->level = mEnvScratch[i];
+               ramp->fadeStep = 0.0f;
+            }
 
             // Live waveform bucket (WP8). Measured on the clip's own
             // material BEFORE the envelope and both gains, so editing a
@@ -1192,6 +1308,14 @@ void AudioEngine::RunTopology(ProcessList* list, AudioBuffer& deviceBuffer, doub
             }
          }
          terminal.windowCursor = cursor;
+         if (ramp != nullptr)
+         {
+            ramp->block = mBlockSerial;
+            ramp->generation = list->generation;
+            ramp->lastOut[0] = ramp->lastOut[1] = 0.0f; // the mix below sets them
+         }
+         if (ramp != nullptr)
+            ramp->nextBeat = blockStartBeat + (playing ? (double)numFrames * beatsPerSample : 0.0);
 
          if (numChannels >= 2)
          {
@@ -1229,6 +1353,11 @@ void AudioEngine::RunTopology(ProcessList* list, AudioBuffer& deviceBuffer, doub
 
                deviceBuffer.channels[0][i] += outL * gain * env;
                deviceBuffer.channels[1][i] += outR * gain * env;
+               if (ramp != nullptr && i == numFrames - 1)
+               {
+                  ramp->lastOut[0] = outL * gain * env;
+                  ramp->lastOut[1] = outR * gain * env;
+               }
             }
             for (int ch = 2; ch < numChannels; ch++)
             {
@@ -1242,6 +1371,8 @@ void AudioEngine::RunTopology(ProcessList* list, AudioBuffer& deviceBuffer, doub
             {
                for (int i = 0; i < numFrames; i++)
                   deviceBuffer.channels[ch][i] += src.channels[ch][i] * gain * mEnvScratch[i];
+               if (ramp != nullptr && ch < 2)
+                  ramp->lastOut[ch] = src.channels[ch][numFrames - 1] * gain * mEnvScratch[numFrames - 1];
             }
          }
       }
@@ -1317,6 +1448,7 @@ void AudioEngine::RunTopology(ProcessList* list, AudioBuffer& deviceBuffer, doub
             terminal.capture->Write(mInterleaveScratch, numFrames * 2);
       }
    }
+   PlayRampTails(deviceBuffer, numFrames);
 }
 
 void AudioEngine::BeginCaptureSum(int numFrames)

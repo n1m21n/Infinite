@@ -721,7 +721,8 @@ void WaveTerrainNode::RenderPreview(int /*frameId*/)
    const unsigned long long currentTexRev = mTextureInput.Revision();
    const float totalRot = rotation + mCurrentRotation;
 
-   const bool texChanged = hasGL && ((currentTexRev != mLastTexRev) || (mPixels.empty()));
+   const int wired = mTextureInput.IsConnected() ? 1 : 0;
+   const bool texChanged = hasGL && ((currentTexRev != mLastTexRev) || (wired != mLastWired) || (mPixels.empty()));
    // Discrete edits (a shape param actually dragged) rebuild immediately.
    // Rotation drift and a live video source's texture revision are
    // *continuous* modulation - scanSpeed alone bumps mCurrentRotation every
@@ -768,7 +769,17 @@ void WaveTerrainNode::RenderPreview(int /*frameId*/)
          glViewport(0, 0, size, size);
       }
 
-      if (texChanged)
+      if (texChanged && wired == 0)
+      {
+         // Nothing wired in: the built-in terrain, so the module sounds on its own. A flat one is silent.
+         FillProceduralDefault(mPixels, size);
+         glBindTexture(GL_TEXTURE_2D, mPreviewTex);
+         glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, size, size, GL_RGBA, GL_UNSIGNED_BYTE, mPixels.data());
+         glBindTexture(GL_TEXTURE_2D, 0);
+         mLastTexRev = currentTexRev;
+         mLastWired = wired;
+      }
+      else if (texChanged)
       {
          if (srcTex != 0)
          {
@@ -808,6 +819,7 @@ void WaveTerrainNode::RenderPreview(int /*frameId*/)
          glPixelStorei(GL_PACK_ALIGNMENT, 1);
          glReadPixels(0, 0, size, size, GL_RGBA, GL_UNSIGNED_BYTE, mPixels.data());
          mLastTexRev = currentTexRev;
+         mLastWired = wired;
       }
 
       const float totalRotRad = totalRot * (3.14159265f / 180.0f);

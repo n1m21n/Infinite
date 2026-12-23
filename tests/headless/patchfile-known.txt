@@ -6,17 +6,4 @@ tests/headless/strict/                                        # fixtures: misspe
 tests/headless/keyed/misspelled.inf: modulation links         # fixture: misspelled key on purpose
 Mixer 'f gain1' changed: 14 -> 12                             # generated samples above the gain range; always clamped
 Chorder 'i mode' changed                                      # generated samples; the number had no meaning when saved
-Oscillator key 'f freq' is not read                           # hand-written templates; Oscillator never had a freq
 tests/headless/persist/mod_cycle.inf: geometry/modulator      # fixture: a modulator loop, which the load leaves out
-# Open: a binding saved by name onto a dropdown (Wavetable warp mode) attaches in a headless render, not in the app.
-website/assets/universe/gen-audio-75467013.inf: modulation links
-website/assets/universe/gen-audio-75467018.inf: modulation links
-website/assets/universe/gen-audio-75467046.inf: modulation links
-website/assets/universe/gen-audio-75467052.inf: modulation links
-website/assets/universe/gen-audio-75656013.inf: modulation links
-website/samples/media/audio-s75467013/patch.inf: modulation links
-website/samples/media/audio-s75467018/patch.inf: modulation links
-website/samples/media/audio-s75467046/patch.inf: modulation links
-website/samples/media/audio-s75467052/patch.inf: modulation links
-website/samples/media/audio-s75656013/patch.inf: modulation links
-website/samples/media/audio-s75656028/patch.inf: modulation links

@@ -357,7 +357,7 @@ void DrawKeyboard(FrameCtx& fc)
       // broader "delete what's selected", handled by the Delete/Backspace
       // block below.
       // !gArrangeFocused like Delete below: X is the 3D View's remove key while the pointer is there.
-      if (!typing && !gArrangeFocused && Keymap::Pressed(Keymap::Act::Mute) && !ShowLockBlocks())
+      if (!typing && !gPerfMatrixFocused && !gArrangeFocused && Keymap::Pressed(Keymap::Act::Mute) && !ShowLockBlocks())
       {
          const int count = ed::GetSelectedObjectCount();
          if (count > 0)

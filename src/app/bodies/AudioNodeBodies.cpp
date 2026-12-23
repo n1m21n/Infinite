@@ -606,6 +606,7 @@ namespace app
       {
          const bool filterOff = (n->filterType == kAFilterOff);
          AudioKnobRow row(tok::audio_node_analog_body_audio_knob_row_layout, kKnobLarge, ImGui::GetFrameHeight() + tok::space_1_25);
+         gPendingSrcAddr = &n->filterType;
          row.DropdownKnob("analogFlt", filterNames, n->filterType,
                           [n](int i) { PushUndoCheckpoint(); n->filterType = i; },
                           "filter", &n->cutoff, params::Analog::cutoff_lo, params::Analog::cutoff_hi, "%.0f Hz", filterOff, kKnobLarge, true);
