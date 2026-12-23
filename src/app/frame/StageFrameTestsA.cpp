@@ -2798,6 +2798,9 @@ void DrawFrameTestsA(FrameCtx& fc)
       if (frameId == 4 && getenv("INFINITE_AUDIOSTRESSTEST") != nullptr)
          RunAudioStressTest();
 
+      // Every 2D visual module cooked, bypassed, resized and pushed to extremes, one per few frames.
+      RunVisualStressTest(frameId, window);
+
       // NoteEventQueue multi-consumer fanout regression (docs/plans/
       // fm-and-note-fanout-fixes.md item 11): before the fix, a single-cursor
       // queue meant the FIRST consumer to Pop() in topology order drained

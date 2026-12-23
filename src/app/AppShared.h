@@ -6837,6 +6837,7 @@ int RunAudioCostSweepTest();
 int RunBlockSizeRelationTest(); // selftest/AudioSweepTests.cpp, INFINITE_BLOCKSIZETEST
 
 bool RunAudioStressTest(); // selftest/AudioStressTests.cpp, INFINITE_AUDIOSTRESSTEST
+void RunVisualStressTest(int frameId, GLFWwindow* window); // selftest/VisualStressTests.cpp
 
 bool RunFmModeDebugCheck();
 

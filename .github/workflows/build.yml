@@ -632,6 +632,23 @@ jobs:
           INFINITE_ALIASTEST=1 INFINITE_EXITAFTER=10 xvfb-run -a build-linux/Infinite 2>&1 | tee aliasing.log | grep ALIAS || true
           grep -q "gated case(s) at their limits  OK" aliasing.log
 
+      # Every 2D visual module cooked in a patch: GL errors, NaN pixels, bypass, extremes.
+      - name: Visual module stress (Xvfb)
+        if: ${{ !cancelled() && matrix.compiler == 'clang' }}
+        timeout-minutes: 15
+        run: |
+          set -o pipefail
+          INFINITE_VISUALSTRESSTEST=1 xvfb-run -a build-linux/Infinite > visualstress.log 2>&1 || true
+          grep -E "VISUALSTRESS|VISUAL STRESS|\[visualstress\]" visualstress.log
+          grep -q "VISUAL STRESS OK" visualstress.log
+
+      - name: Compositing audit (report)
+        if: ${{ !cancelled() && matrix.compiler == 'clang' }}
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+          INFINITE_COMPAUDIT=1 xvfb-run -a build-linux/Infinite 2>/dev/null | grep COMPAUDIT
+
       # CPU per audio module, 1 and 8 voices: a report, not a gate.
       - name: Audio module cost (report)
         if: ${{ !cancelled() && matrix.compiler == 'clang' }}
