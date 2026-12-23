@@ -38,7 +38,7 @@ namespace rr
 
    // The material record (Render3DMaterial.h) as the shader's InstU / RInst carry it.
    struct InstU { float model[16], normalM[16]; R3dMatH mat; };
-   static_assert(sizeof(InstU) == 512, "InstU layout as the shaders'");
+   static_assert(sizeof(InstU) == 528, "InstU layout as the shaders'");
    inline void Lin3x(const float* c, float* o) { for (int i = 0; i < 3; i++) o[i] = ToLin(c[i]); }
    // The surface the GI and reflection rays see: base, metal, roughness, ior, emission (no maps, sheen or hair).
    inline void FillMatRays(const engine::Instance& in, R3dMatH& m)
@@ -79,6 +79,7 @@ namespace rr
       m.coat = in.clearcoat; m.coatRoughness = in.clearcoatRoughness; m.f0Extra = f0 - 0.04f;
       m.breakup = in.breakup; m.detailScale = in.detailScale; m.detailStrength = in.detailStrength;
       m.hairFrom = (float)in.hairFrom; m.hairRadialNeg = -std::max(in.hairRadial, 0.0f); m.hairShift = in.hairShift;
+      m.microKind = (float)in.microKind; m.microSize = in.microSize; m.microStrength = in.microStrength; m.bevel = in.bevel;
       m.subsurface = in.subsurface; m.translucency = in.translucency;
       m.iridescence = in.iridescence; m.iridIor = in.iridescenceIor; m.iridThickness = in.iridescenceThickness;
    }

@@ -779,6 +779,10 @@ bool Render3DNode::CookEngine(int frameId)
       in.translucency = std::clamp(mat.translucency, 0.0f, 1.0f);
       in.iridescence = mat.iridescence; in.iridescenceIor = mat.iridescenceIor; in.iridescenceThickness = mat.iridescenceThickness;
       { const Mesh& sm = src->GetMesh(); in.strandFrom = sm.twoSided ? (int)(sm.ribbonStart / 3) : -1; }
+      in.microKind = mat.microStrength > 0.0f ? mat.microSurface : 0;
+      in.microSize = std::max(mat.microSize, 0.001f);
+      in.microStrength = std::max(mat.microStrength, 0.0f);
+      in.bevel = std::max(mat.edgeRadius, 0.0f) * 0.001f;
       if (mat.hair)
       {
          float lc[3], lt[3];
@@ -1113,6 +1117,8 @@ bool Render3DNode::CookEngine(int frameId)
    fr.shadow.bias = shadowBias; fr.shadow.strength = shadowStrength; fr.shadow.softness = shadowSoftness;
    fr.rtShadows = shadowsEnabled && (liveEngineFeatures & 1) != 0;
    fr.rtReflections = (liveEngineFeatures & 2) != 0;
+      if (in.microKind != 0) { mix(&in.microKind, 4); mix(&in.microSize, 8); }
+      if (in.bevel > 0.0f) mix(&in.bevel, 4);
    fr.gi = (liveEngineFeatures & 4) != 0;
    fr.giFollow = lightFollows;
    fr.frameIndex = ++E.frame;

@@ -6,6 +6,7 @@
 #include "nodes/Render3DHair.h"
 #include "nodes/Render3DSheen.h"
 #include "nodes/Render3DThinFilm.h"
+#include "nodes/Render3DMicro.h"
 #include "nodes/Render3DTonemap.h"
 #include "nodes/Render3DMaterial.h"
 #include "nodes/Render3DDenoise.h"
@@ -123,8 +124,10 @@ fragment float4 tri_fs(VOut in [[stage_in]], constant float3& c [[buffer(0)]]) {
 using namespace metal;
 using namespace metal::raytracing;
 // Hair: Render3DHair.h's Chiang fibre BSDF (shared with GL).
+typedef float2 vec2;
 typedef float3 vec3;
 typedef float4 vec4;
+typedef int3 ivec3;
 typedef float3x3 mat3;
 #define HAIR_ATAN2(y, x) atan2(y, x)
 #define HAIR_OUT thread float&
@@ -188,7 +191,7 @@ float3 sampleEnv(constant FrameU& f, texture2d<float> et, float3 dir, float roug
    const float3 env = mix(lower, f.sky.xyz, smoothstep(0.5, 1.0, t));
    return mix(env, f.horizon.xyz, rough * rough) * f.params.z;
 }
-)" R3D_SHARED_SRC R3D_AREA_SRC R3D_BSDF_SRC R3D_FRESNEL_SRC R3D_THINFILM_SRC R"(
+)" R3D_SHARED_SRC R3D_AREA_SRC R3D_BSDF_SRC R3D_FRESNEL_SRC R3D_THINFILM_SRC R3D_MICRO_SRC R3D_BEVEL_SRC R"(
 // Thin film over the specular lobes (Render3DThinFilm.h, shared with GL): a gain on the lobe, at the view angle.
 float3 iridGain(float w, float ior, float thick, float nV, float3 f0)
 {
@@ -1191,6 +1194,13 @@ fragment FOut r_fs(VOut in [[stage_in]], constant FrameU& f [[buffer(1)]], const
       // A cutoff cuts below it; without one, opacity is a coverage the frames average (a per-pixel threshold).
       uint as = pcg(uint(in.pos.x) * 7919u + 104729u * uint(in.pos.y)) ^ pcg(uint(f.gi.z) * 977u + 5u);
       if (alpha < (m.mat.alphaCutoff > 0.0 ? m.mat.alphaCutoff : rnd(as))) discard_fragment();
+   }
+   if (m.mat.microKind > 0.5 && !hairM)
+   {
+      // Solid grain, as the tracer's; a pixel here covers what the derivatives say.
+      const float4 mc = microApply(n, roughIn, int(m.mat.microKind + 0.5), m.mat.microSize, m.mat.microStrength, m.normalM[0].xyz, m.normalM[1].xyz, m.normalM[2].xyz,
+                                   in.lp, sqrt(max(length(cross(dp1, dp2)), 1e-20)), frontF ? 1.0 : -1.0);
+      n = mc.xyz; roughIn = mc.w;
    }
    const float metal = clamp(metalIn, 0.0, 1.0);
    // Specular anti-aliasing (Kaplanyan / Tokuyoshi): where the normal turns faster than a pixel (waves at the horizon),
@@ -2518,6 +2528,9 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
    float cov = 0.0;
    float3 alb0 = float3(0.0), n0 = float3(0.0); float dist0 = 0.0; // first hit, for the denoiser's guides
    float3 gT = float3(1.0); bool gOpen = true; // through a mirror or clear glass the guides show what is seen in it, tinted
+   // What one pixel covers along the path (a ray cone): the micro-surface fades out what is finer.
+   const float4 pwX = u.invVP * float4(ndc0 + float2(0.0, 2.0 / H), 1.0, 1.0), pw0 = u.invVP * float4(ndc0, 1.0, 1.0);
+   float cone = 0.0, coneA = length(normalize(pwX.xyz / pwX.w - f.eye.xyz) - normalize(pw0.xyz / pw0.w - f.eye.xyz));
    const int maxB = int(u.info.y);
    const int nEm = int(u.em.x); const float pEm = u.em.y;
    float lastPdfB = 0.0; // pdf of the bounce that led here (MIS against emitter sampling)
@@ -2772,6 +2785,51 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
          }
 #endif
       }
+      // Rounded edges, then the micro-surface on top of them (Render3DMicro.h).
+      cone += coneA * h.distance;
+      if (I.mat.bevel > 0.0 && !hairM && b < 3)
+      {
+         const float3 bt = abs(ns.z) < 0.999 ? normalize(cross(ns, float3(0.0, 0.0, 1.0))) : float3(1.0, 0.0, 0.0), bb = cross(ns, bt);
+         const uint me = recOf(inst, h);
+         float3 sum = float3(0.0);
+         for (int k = 0; k < 4; k++)
+         {
+            // Two probes along the face's own direction, one along each side.
+            const float3 ax = k < 2 ? ns : (k == 2 ? bt : bb), au = k < 2 ? bt : (k == 2 ? bb : ns), av = cross(ax, au);
+            const float2 dk = bevelDisk(rnd(seed), rnd(seed));
+            const float hh = I.mat.bevel * sqrt(max(1.0 - dot(dk, dk), 0.0));
+            float3 bo = p + I.mat.bevel * (au * dk.x + av * dk.y) + ax * hh; float left = 2.0 * hh;
+            for (int s = 0; s < 4 && left > 0.0; s++)
+            {
+               ray br(bo, -ax, 0.0, left);
+               const intersection_result<triangle_data, instancing> bh = it.intersect(br, rtArgs.tlas);
+               if (bh.type != intersection_type::triangle) break;
+               const float step = bh.distance + max(1e-6, I.mat.bevel * 1e-3);
+               if (recOf(inst, bh) == me)
+               {
+                  const uint3 bx = uint3(ib[bh.primitive_id * 3], ib[bh.primitive_id * 3 + 1], ib[bh.primitive_id * 3 + 2]);
+                  const float2 bw = bh.triangle_barycentric_coord;
+                  const float3 bl = float3(vb[bx.x * 6 + 3], vb[bx.x * 6 + 4], vb[bx.x * 6 + 5]) * (1.0 - bw.x - bw.y)
+                                  + float3(vb[bx.y * 6 + 3], vb[bx.y * 6 + 4], vb[bx.y * 6 + 5]) * bw.x
+                                  + float3(vb[bx.z * 6 + 3], vb[bx.z * 6 + 4], vb[bx.z * 6 + 5]) * bw.y;
+                  const float3 bn = normalize((I.normalM * float4(bl, 0.0)).xyz) * (backHit ? -1.0 : 1.0);
+                  sum += bn * bevelWeight((bo - ax * bh.distance - p) / I.mat.bevel, bn, ns, bt, bb);
+               }
+               bo -= ax * step; left -= step;
+            }
+         }
+         // The turn from the face's normal to the rounded one, on whatever normal the maps left.
+         if (dot(sum, sum) > 1e-12) { const float3 nb = n + normalize(sum) - ns; if (dot(nb, nb) > 1e-6) n = normalize(nb); }
+      }
+      if (I.mat.microKind > 0.5 && !hairM)
+      {
+         const float3 lp = float3(vb[ix.x * 6], vb[ix.x * 6 + 1], vb[ix.x * 6 + 2]) * w3.x + float3(vb[ix.y * 6], vb[ix.y * 6 + 1], vb[ix.y * 6 + 2]) * w3.y
+                         + float3(vb[ix.z * 6], vb[ix.z * 6 + 1], vb[ix.z * 6 + 2]) * w3.z;
+         const float4 mc = microApply(n, rough, int(I.mat.microKind + 0.5), I.mat.microSize, I.mat.microStrength, I.normalM[0].xyz, I.normalM[1].xyz, I.normalM[2].xyz,
+                                      lp, cone / sqrt(max(abs(dot(ns, d)), 0.05)), backHit ? -1.0 : 1.0);
+         n = mc.xyz; rough = clamp(mc.w, 0.045, 1.0);
+      }
+      coneA += 0.25 * rough * rough; // the next hit is seen through this lobe: its grain is that much coarser
       if (b == 0) dist0 = h.distance;
       if (gOpen)
       {
@@ -3438,7 +3496,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
 
    using namespace rr;
    struct RInstH { uint64_t vb, ib, uvb, wr, cb, pad; float normalM[16]; R3dMatH mat; };
-   static_assert(sizeof(RInstH) == 496, "RInst layout as the shader's");
+   static_assert(sizeof(RInstH) == 512, "RInst layout as the shader's");
 
    class MetalRaster final : public RasterRenderer
    {
