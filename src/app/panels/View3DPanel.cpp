@@ -9354,6 +9354,13 @@ namespace
          FloatRow(T("Threshold"), &look.bloomThreshold, params::Render3D::bloom_threshold_lo, params::Render3D::bloom_threshold_hi, "%.2f");
          FloatRow(T("Radius"), &look.bloomRadius, 0.0f, 1.0f, "%.2f");
       });
+      WinCard(T("Finish"), nullptr, [&]() {
+         FloatRow(T("Glare"), &look.glare, 0.0f, 1.0f, "%.2f");
+         FloatRow(T("Contrast"), &look.contrast, params::Render3D::contrast_lo, params::Render3D::contrast_hi, "%.2f");
+         FloatRow(T("Vignette"), &look.vignette, 0.0f, 1.0f, "%.2f");
+         FloatRow(T("Grain"), &look.grain, 0.0f, 1.0f, "%.2f");
+         FloatRow(T("Grain size"), &look.grainSize, params::Render3D::grain_size_lo, params::Render3D::grain_size_hi, "%.1f px");
+      });
       WinCard(T("Motion Blur"), &look.motionBlur, [&]() {
          ComboRow(T("Position"), &look.motionPosition, Render3DNode::MotionPositionNames());
          FloatRow(T("Shutter"), &look.motionShutter, params::Render3D::motion_shutter_lo, params::Render3D::motion_shutter_hi, "%.2f");

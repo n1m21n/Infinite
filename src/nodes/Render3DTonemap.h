@@ -4,7 +4,7 @@
 // (HDR off: tonemapped per fragment), the HDR finish (Render3DHdr.cpp), the GL path tracer and
 // Metal (live, settle). Written in syntax GLSL and MSL share; the MSL includer typedefs
 // vec3 = float3 and mat3 = float3x3 first.
-//   toneMap(c, t) - the node's order: 1 ACES (Narkowicz fit), 2 Reinhard, 3 AgX, 4 Neutral.
+//   toneMap(c, t) - the node's order: 1 ACES (Narkowicz fit), 2 Reinhard, 3 AgX, 4 Neutral, 5 Brand true.
 // Both take and return linear light.
 //   agxTone     - AgX (Troy Sobotka's display transform): inset matrix, log2 encoding
 //                 over -12.47..+4.03 stops, the contrast curve, outset matrix, and a
@@ -12,6 +12,9 @@
 //                 The curve is our own 8th-order fit to Blender 5.2's AgX measured on a
 //                 512-step grey ramp (tools/blender-ab, 2026-11-10): within 1.6/255 of it;
 //                 the older minimal 6th-order fit lifted shadows up to 1.5x.
+//   brandTone   - "Brand true": the shoulder works on the brightest channel and scales all three alike, so a
+//                 colour keeps its hue and saturation from dim to bright. Below 0.8 nothing changes; above it the
+//                 light eases toward 1. A lit colour never fades to white, which is the point and the trade.
 //   neutralTone - Khronos PBR Neutral (Khronos Group, 2024): colours below 0.76
 //                 pass unchanged, highlights compress toward white.
 #define R3D_TONEMAP_SRC \
@@ -37,11 +40,17 @@
    "   c *= np / peak;\n" \
    "   return mix(c, vec3(np), 1.0 - 1.0 / (0.15 * (peak - np) + 1.0));\n" \
    "}\n" \
+   "vec3 brandTone(vec3 c) {\n" \
+   "   c = max(c, vec3(0.0));\n" \
+   "   float peak = max(c.r, max(c.g, c.b));\n" \
+   "   return peak <= 0.8 ? c : c * ((1.0 - 0.04 / (peak - 0.6)) / peak);\n" \
+   "}\n" \
    "vec3 toneMap(vec3 c, int t) {\n" \
    "   if (t == 1) return acesFilm(c);\n" \
    "   if (t == 2) return c / (c + vec3(1.0));\n" \
    "   if (t == 3) return agxTone(c);\n" \
    "   if (t == 4) return neutralTone(c);\n" \
+   "   if (t == 5) return brandTone(c);\n" \
    "   return c;\n" \
    "}\n"
 

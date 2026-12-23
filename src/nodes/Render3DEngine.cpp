@@ -14,6 +14,7 @@
 #include "UtilityNodes.h"
 
 #include "gl3.h"
+#include "engine/ContentHash.h"
 #include "engine/Scene.h"
 #include "engine/Ies.h"
 #include "platform/AppPaths.h"
@@ -46,6 +47,7 @@ struct Render3DNode::EngineState
    std::unique_ptr<rhi::SharedImage> imgLo; // row 8.4: the live picture at the upscale percentage
    // C6: live frames render into img2 without waiting while GL shows img, the frame before; then the two swap.
    std::unique_ptr<rhi::SharedImage> img2;
+   bool imgHalf = false;  // img and img2 are half float
    bool imgShown = false; // img holds a finished picture (false after a resize: the first deferred frame waits)
    bool upReset = true;                     // the upscaler's history starts over on the next frame
    std::vector<std::pair<const void*, unsigned long long>> meshSig;
@@ -86,6 +88,38 @@ struct Render3DNode::EngineState
    float envLiveDir[3] = {}, envLiveLight[3] = {};
 };
 
+namespace
+{
+   // rhi::gKeepEngines: engines whose patch has gone, waiting for the next patch's render nodes. Never destroyed at
+   // exit (the GL context the images live in is gone by then); Render3DTrimEngines empties it.
+   struct Parked
+   {
+      std::unique_ptr<rhi::Device> dev;
+      std::unique_ptr<rhi::RasterRenderer> raster;
+      std::unique_ptr<rhi::SharedImage> img, img2;
+      bool half = false;
+   };
+   std::vector<Parked>& ParkedEngines()
+   {
+      static auto* sParked = new std::vector<Parked>();
+      return *sParked;
+   }
+   std::vector<rhi::RasterRenderer*>& LiveRasters()
+   {
+      static auto* sLive = new std::vector<rhi::RasterRenderer*>();
+      return *sLive;
+   }
+}
+
+void Render3DTrimEngines()
+{
+   auto& parked = ParkedEngines();
+   for (Parked& p : parked) { p.img.reset(); p.img2.reset(); p.raster.reset(); p.dev.reset(); }
+   parked.clear();
+   for (rhi::RasterRenderer* r : LiveRasters())
+      r->TrimSpares();
+}
+
 void Render3DNode::ReleaseEngine()
 {
    if (mEng == nullptr)
@@ -100,6 +134,18 @@ void Render3DNode::ReleaseEngine()
       glDeleteBuffers(1, &mEng->depthVbo);
    if (mEng->depthEbo != 0)
       glDeleteBuffers(1, &mEng->depthEbo);
+   auto& live = LiveRasters();
+   live.erase(std::remove(live.begin(), live.end(), mEng->raster.get()), live.end());
+   if (rhi::gKeepEngines && !mEng->failed && mEng->dev && mEng->raster && rhi::gGpuErrors.load() == 0)
+   {
+      Parked p;
+      p.dev = std::move(mEng->dev);
+      p.raster = std::move(mEng->raster);
+      p.img = std::move(mEng->img);
+      p.img2 = std::move(mEng->img2);
+      p.half = mEng->imgHalf;
+      ParkedEngines().push_back(std::move(p));
+   }
    delete mEng;
    mEng = nullptr;
 }
@@ -205,7 +251,7 @@ namespace
          glPixelStorei(GL_PACK_ALIGNMENT, 4);
          glBindTexture(GL_TEXTURE_2D, 0);
          m->w = tw; m->h = th; m->rev = rev;
-         m->key = ++E.mapSerial;
+         m->key = rhi::gKeepEngines ? engine::HashPicture(m->px.data(), m->px.size(), tw, th) : ++E.mapSerial;
       }
       m->used = true;
       return m;
@@ -475,8 +521,27 @@ bool Render3DNode::CookEngine(int frameId)
       return false;
    if (!E.dev)
    {
-      E.dev = rhi::CreateDevice();
-      E.raster = E.dev ? E.dev->CreateRasterRenderer() : nullptr;
+      auto& parked = ParkedEngines();
+      if (rhi::gKeepEngines && !parked.empty())
+      {
+         Parked p = std::move(parked.front()); // first in, first out: a patch's nodes meet the same nodes' engines
+         parked.erase(parked.begin());
+         E.raster = p.raster->Successor();
+         if (E.raster)
+         {
+            E.img = std::move(p.img);
+            E.img2 = std::move(p.img2);
+            E.imgHalf = p.half;
+         }
+         p.img.reset(); p.img2.reset(); p.raster.reset();
+         E.dev = std::move(p.dev);
+      }
+      if (!E.dev)
+         E.dev = rhi::CreateDevice();
+      if (!E.raster)
+         E.raster = E.dev ? E.dev->CreateRasterRenderer() : nullptr;
+      if (E.raster)
+         LiveRasters().push_back(E.raster.get());
       if (!E.raster)
       {
          E.failed = true;
@@ -499,10 +564,14 @@ bool Render3DNode::CookEngine(int frameId)
       E.imgLo = E.dev->CreateSharedImage(lw, lh, rhi::Format::RGBA8);
       E.upReset = true;
    }
-   if (!E.img || E.img->Width() != w || E.img->Height() != h)
+   // The film finish pulls a picture's tones apart: an exported frame reaches it in half float, so no band shows.
+   const bool half = FinishActive() && Transport::Instance().IsOfflineMode() && !Render3DTimeLive();
+   if (!E.img || E.img->Width() != w || E.img->Height() != h || E.imgHalf != half)
    {
-      E.img = E.dev->CreateSharedImage(w, h, rhi::Format::RGBA8);
-      E.img2 = E.dev->CreateSharedImage(w, h, rhi::Format::RGBA8);
+      const rhi::Format format = half ? rhi::Format::RGBA16F : rhi::Format::RGBA8;
+      E.imgHalf = half;
+      E.img = E.dev->CreateSharedImage(w, h, format);
+      E.img2 = E.dev->CreateSharedImage(w, h, format);
       E.imgShown = false;
       if (!E.img || E.img->GlTexture() == 0 || !E.img2 || E.img2->GlTexture() == 0)
       {
@@ -981,7 +1050,7 @@ bool Render3DNode::CookEngine(int frameId)
             glGetTexImage(GL_TEXTURE_2D, lod, GL_RGB, GL_FLOAT, E.envPixels.data());
             glPixelStorei(GL_PACK_ALIGNMENT, 4);
             E.envW = tw; E.envH = th; E.envLod = lod;
-            E.envSerial++;
+            E.envSerial = rhi::gKeepEngines ? engine::HashPicture(E.envPixels.data(), E.envPixels.size() * sizeof(float), tw, th) : E.envSerial + 1;
          }
          glBindTexture(GL_TEXTURE_2D, 0);
          E.envTex = tex;

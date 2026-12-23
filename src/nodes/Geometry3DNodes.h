@@ -636,7 +636,7 @@ public:
 
    ~Render3DNode() override;
 
-   unsigned int GetOutputTexture() override { return mPanoValid ? mPano.tex : mColorTex; }
+   unsigned int GetOutputTexture() override { return mFinished ? mFinish.tex : mPanoValid ? mPano.tex : mColorTex; }
    int GetOutputWidth() const override { return mPanoValid ? mPano.w : mWidth; }
    int GetOutputHeight() const override { return mPanoValid ? mPano.h : mHeight; }
    void CookIfNeeded(int frameId) override;
@@ -827,7 +827,7 @@ public:
    // glClear, so it is already in the same encoded space the shader outputs.
    static const std::vector<std::string>& TonemapNames();
    float exposure = 1.0f;
-   int tonemap = 3; // none / ACES / Reinhard / AgX / Neutral; a loaded patch starts from ACES (BeforeLoadParams)
+   int tonemap = 3; // none / ACES / Reinhard / AgX / Neutral / Brand true; a loaded patch starts from ACES (BeforeLoadParams)
 
    // HDR: the scene is drawn untonemapped into a 16-bit float target, bloom is
    // taken from the light above `bloomThreshold`, and the tonemap runs once at
@@ -837,6 +837,14 @@ public:
    float bloom = 0.0f;          // amount 0..1; 0 is off
    float bloomThreshold = 1.0f; // linear light, 0.5..8
    float bloomRadius = 0.5f;    // 0 tight .. 1 wide
+   // The film finish (Render3DFinish.cpp), over the finished picture of whichever engine drew it. All off by default.
+   // Each step scales a pixel's three channels alike, so none of them shifts a colour's hue.
+   float glare = 0.0f;      // 0..1: light spilling across the lens, wide and soft (bloom is the glow close around a light)
+   float contrast = 1.0f;   // 1 = as it is; steeper above, flatter below
+   float vignette = 0.0f;   // 0..1: darker toward the corners
+   float grain = 0.0f;      // 0..1: film grain, new on every frame
+   float grainSize = 1.5f;  // the grain's size in pixels of a 1080-line picture
+   bool FinishActive() const { return renderPass == 0 && (glare > 0.0f || contrast != 1.0f || vignette > 0.0f || grain > 0.0f); }
    bool HdrActive() const { return hdr && renderPass == 0 && !SolidActive(); }
    void BeforeLoadParams() override { hdr = false; tonemap = 1; passThreshold = 0.0f; }
    void BeforeLoadRev3() override { meshColours = false; enginePoints = false; }
@@ -994,6 +1002,7 @@ public:
       v.Int("samples", samples); v.Int("tonemap", tonemap); v.Float("exposure", exposure);
       v.Bool("hdr", hdr); v.Float("bloom", bloom);
       v.Float("bloomThreshold", bloomThreshold); v.Float("bloomRadius", bloomRadius);
+      v.Float("glare", glare); v.Float("contrast", contrast); v.Float("vignette", vignette); v.Float("grain", grain); v.Float("grainSize", grainSize);
       v.Bool("shadows", shadowsEnabled); v.Int("shadowQuality", shadowQuality);
       v.Float("shadowBias", shadowBias); v.Float("shadowSoftness", shadowSoftness);
       v.Float("shadowStrength", shadowStrength);
@@ -1217,6 +1226,13 @@ private:
    bool EnsureHdrShaders();
    void RunHdr(unsigned int colorTex, unsigned int depthTex, int w, int h, unsigned int dstFbo);
    void ReleaseHdr();
+   // The film finish (Render3DFinish.cpp), into a texture of its own so a picture that is shown again is not finished twice.
+   void CookPicture(int frameId);
+   void RunFinish();
+   void ReleaseFinish();
+   GLUtil::Fbo mFinish;
+   unsigned int mProgFinish = 0, mProgGlare = 0;
+   bool mFinished = false;
 
    // 360 / dome (Render3DPano.cpp): six faces into a cube map, then one
    // resample pass to the chosen layout. mFaceOverride >= 0 while CookOnce is

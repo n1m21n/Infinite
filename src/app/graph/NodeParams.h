@@ -1405,6 +1405,10 @@ namespace params
       constexpr float studio_rotation_hi = 180.0f;
       constexpr float studio_intensity_lo = 0.0f;
       constexpr float studio_intensity_hi = 2.0f;
+      constexpr float contrast_lo = 0.5f;
+      constexpr float contrast_hi = 2.0f;
+      constexpr float grain_size_lo = 0.5f;
+      constexpr float grain_size_hi = 6.0f;
       constexpr float cavity_ridge_hi = 2.5f;
       constexpr float cavity_ridge_lo = 0.0f;
       constexpr float cavity_valley_hi = 2.5f;

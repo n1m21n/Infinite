@@ -58,7 +58,7 @@ namespace
    const std::vector<std::string> kSolidLightingNames = { "Studio", "MatCap", "Flat" };
    const std::vector<std::string> kSolidColorNames = { "Material", "Attribute", "Single", "Random", "Texture", "Object" };
    const std::vector<std::string> kMatcapNames = { "Clay", "Metal", "Toon", "Gloss" };
-   const std::vector<std::string> kTonemapNames = { "None", "ACES", "Reinhard", "AgX", "Neutral" };
+   const std::vector<std::string> kTonemapNames = { "None", "ACES", "Reinhard", "AgX", "Neutral", "Brand true" };
    // Row 8.1: Live = the Metal live engine (RT shadows, reflections, GI); Live + settle also path traces once still.
    // Stored as 2 and 3 so old patches keep 0 = Raster, 1 = Path trace. Without Metal only the first two show.
    const std::vector<std::string> kEngineNames = { "Raster", "Path trace", "Live", "Live + settle" };
@@ -2129,6 +2129,7 @@ Render3DNode::~Render3DNode()
    ReleaseTargets();
    ReleasePost();
    ReleaseHdr();
+   ReleaseFinish();
    ReleasePano();
    ReleasePathTrace();
    ReleaseProbes();
@@ -2284,7 +2285,7 @@ bool Render3DNode::EnsureShader()
 bool Render3DNode::EnsureResources(int w, int h, int sampleCount)
 {
    // HDR needs the float target to hold light above 1.0 until the tonemap at the end.
-   const bool wantFloat = floatOutput || HdrActive() || mPassKeepFloat;
+   const bool wantFloat = floatOutput || HdrActive() || mPassKeepFloat || FinishActive();
    if (mFbo != 0 && mWidth == w && mHeight == h && mActiveSamples == sampleCount && mFloatTarget == wantFloat)
       return true;
 
@@ -2567,7 +2568,12 @@ void Render3DNode::CookIfNeeded(int frameId)
    if (mLastCookFrame == frameId)
       return;
    mLastCookFrame = frameId;
+   CookPicture(frameId);
+   RunFinish();
+}
 
+void Render3DNode::CookPicture(int frameId)
+{
    if (PanoActive())
    {
       CookPano(frameId);

@@ -3486,6 +3486,12 @@ namespace app
          Render3DParamsRow::Colour<&Render3DNode::bgColor>("background"),
          Render3DParamsRow::Slider<&Render3DNode::bgOpacity>("bg opacity", 0.0f, 1.0f),
       };
+      const Render3DParamsRow kRender3DParamsRowsFinish[] = {
+         Render3DParamsRow::Slider<&Render3DNode::glare>("glare", 0.0f, 1.0f),
+         Render3DParamsRow::Slider<&Render3DNode::contrast>("contrast", params::Render3D::contrast_lo, params::Render3D::contrast_hi).Fmt("%.2f"),
+         Render3DParamsRow::Slider<&Render3DNode::vignette>("vignette", 0.0f, 1.0f),
+         Render3DParamsRow::Slider<&Render3DNode::grain>("grain", 0.0f, 1.0f),
+      };
       const Render3DParamsRow kRender3DParamsRows5[] = {
          Render3DParamsRow::Slider<&Render3DNode::latMin>("min latitude", params::Render3D::lat_min_lo, params::Render3D::lat_min_hi).Fmt("%.0f\xC2\xB0"),
          Render3DParamsRow::Slider<&Render3DNode::latMax>("max latitude", params::Render3D::lat_max_lo, params::Render3D::lat_max_hi).Fmt("%.0f\xC2\xB0"),
@@ -3835,6 +3841,14 @@ namespace app
       sections.push_back([&]() {
       NodeSeparator("path trace", colW);
       Ui::DrawParams(n, kRender3DParamsRows19, pt);
+      });
+
+      // After every older slider, for the same reason.
+      sections.push_back([&]() {
+      NodeSeparator("finish", colW);
+      Ui::RowsLive on(n->renderPass == 0);
+      Ui::DrawParams(n, kRender3DParamsRowsFinish);
+      Ui::DrawParam(n, Render3DParamsRow::Slider<&Render3DNode::grainSize>("grain size", params::Render3D::grain_size_lo, params::Render3D::grain_size_hi).Fmt("%.1f px"), n->grain > 0.0f);
       });
 
       const size_t splitAt = pinned ? 5 : 4;

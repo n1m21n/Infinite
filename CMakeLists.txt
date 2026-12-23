@@ -900,6 +900,7 @@ set(COMMON_SOURCES
     src/nodes/Render3DPost.cpp
     src/nodes/Render3DEngine.cpp
     src/nodes/Render3DHdr.cpp
+    src/nodes/Render3DFinish.cpp
     src/nodes/Render3DPano.cpp
     src/nodes/Render3DPathTrace.cpp
     src/nodes/Render3DPathTraceCook.cpp
@@ -1459,7 +1460,16 @@ if(INFINITE_VULKAN)
     target_compile_features(VkShaderGen PRIVATE cxx_std_17)
     set(_vkgen "${CMAKE_CURRENT_BINARY_DIR}/vkshaders")
     set(_vkheaders)
-    foreach(_s raster.vert raster.frag shadow.vert bg.vert bg.frag tri.vert tri.frag pt.comp dnprep.comp dnatrous.comp caus.comp ptres.frag)
+    set(_vkstages raster.vert raster.frag shadow.vert bg.vert bg.frag tri.vert tri.frag pt.comp dnprep.comp dnatrous.comp caus.comp ptres.frag)
+    # One run writes them all: a run per stage let one glslang read a file another run was rewriting.
+    set(_vksrc ${_vkstages})
+    list(TRANSFORM _vksrc PREPEND "${_vkgen}/")
+    add_custom_command(OUTPUT ${_vksrc}
+        COMMAND "${CMAKE_COMMAND}" -E make_directory "${_vkgen}"
+        COMMAND VkShaderGen "${_vkgen}"
+        DEPENDS VkShaderGen
+        COMMENT "Vulkan shader sources")
+    foreach(_s ${_vkstages})
         string(REPLACE "." "_" _id "${_s}")
         # kVk + CamelCase name, e.g. raster_frag -> kVkRasterFrag
         string(REPLACE "_" ";" _parts "${_id}")
@@ -1471,10 +1481,8 @@ if(INFINITE_VULKAN)
             string(APPEND _name "${_f}${_r}")
         endforeach()
         add_custom_command(OUTPUT "${_vkgen}/${_id}.h"
-            COMMAND "${CMAKE_COMMAND}" -E make_directory "${_vkgen}"
-            COMMAND VkShaderGen "${_vkgen}"
             COMMAND "${INFINITE_GLSLANG}" -V --target-env vulkan1.3 --vn ${_name} -o "${_vkgen}/${_id}.h" "${_vkgen}/${_s}"
-            DEPENDS VkShaderGen
+            DEPENDS "${_vkgen}/${_s}"
             COMMENT "SPIR-V ${_s}")
         list(APPEND _vkheaders "${_vkgen}/${_id}.h")
     endforeach()
