@@ -164,6 +164,16 @@ public:
    // frame-driven one.
    void AdvanceAudioClock(int numFrames);
 
+   // How many of the next `maxFrames` the clock owner should process as one block: the engine
+   // cuts a callback at the loop end, so the wrap lands on a block boundary.
+   int BlockFrames(int maxFrames) const;
+
+   // Audio thread. The tempo the current block is timed with. Tempo() already reports a value
+   // staged since the block started, which would move a node's window against the clock.
+   float BlockTempo() const { return mBpm.load(std::memory_order_relaxed); }
+   // Audio thread. The beat the current block of `numFrames` ends on, no further than the loop end.
+   double BlockEndBeats(int numFrames) const;
+
    // Plugin mode (docs/plans/vst-au/README.md 8.1): the host owns time. Called on the audio
    // thread before each host block, before AdvanceAudioClock. Tempo, time signature and
    // play state follow the host; a host position that differs from where the clock expects to
@@ -326,6 +336,11 @@ private:
    // Wraps the position back into the loop range if it has run past the end.
    // Called after the clock advances, on whichever thread owns it.
    void WrapLoopIfNeeded();
+   bool LoopRunning() const
+   {
+      return mLoopEnabled.load(std::memory_order_relaxed) && !mLoopSuspended.load(std::memory_order_relaxed) &&
+             mLoopEndBeats.load(std::memory_order_relaxed) > mLoopStartBeats.load(std::memory_order_relaxed);
+   }
 
    std::atomic<int> mTimeSigNum { 4 };
    std::atomic<int> mTimeSigDen { 4 };

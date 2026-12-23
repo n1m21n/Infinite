@@ -8,6 +8,7 @@
 #include "audio/dsp/ConvolutionKernel.h"
 #include "audio/dsp/SimdF4.h"
 #include "audio/MusicTime.h"
+#include "arrange/MidiImport.h"
 
 #include <chrono>
 #include <filesystem>
@@ -1219,6 +1220,62 @@ bool RunMidiFileFixture()
       wrapped.insert(wrapped.end(), bytes.begin(), bytes.end());
       MidiFile::Song ws;
       check(MidiFile::Parse(wrapped.data(), wrapped.size(), ws, err) && ws.noteCount == 3, "RMID-wrapped file loads");
+   }
+   // Export then import gives the clip's notes back tick for tick, with velocity and release velocity.
+   {
+      auto note = [](Arrange::Tick start, Arrange::Tick len, int pitch, int vel, int rel) {
+         Arrange::Note n;
+         n.start = start;
+         n.length = len;
+         n.pitch = (uint8_t)pitch;
+         n.vel = (uint8_t)vel;
+         n.relVel = (uint8_t)rel;
+         return n;
+      };
+      Arrange::Clip clip;
+      clip.length = 8 * Arrange::kPPQ;
+      clip.notes = { note(1, 1, 60, 1, 0), note(2, 959, 61, 127, 127), note(961, 3 * Arrange::kPPQ + 1, 64, 77, 64),
+                     note(961, 240, 67, 90, 5), note(1201, 240, 67, 91, 100), note(7 * Arrange::kPPQ + 7, 13, 0, 50, 33),
+                     note(7 * Arrange::kPPQ + 7, 13, 127, 51, 34) };
+      for (double bpm : { 40.0, 120.0, 137.5, 300.0 })
+      {
+         const std::vector<uint8_t> out = MidiFile::Encode(Arrange::ExportNotes(clip, false), bpm);
+         MidiFile::Song back;
+         Arrange::Model model;
+         const uint64_t lane = Arrange::AddLane(model, Arrange::kLaneMidi);
+         const bool parsed = MidiFile::Parse(out.data(), out.size(), back, err);
+         const uint64_t id = parsed ? Arrange::ImportSong(model, lane, back, 0) : 0;
+         const Arrange::Clip* got = Arrange::FindClip(model, id);
+         bool same = got != nullptr && got->notes.size() == clip.notes.size();
+         for (size_t i = 0; same && i < clip.notes.size(); i++)
+         {
+            const Arrange::Note &a = clip.notes[i], &b = got->notes[i];
+            same = a.start == b.start && a.length == b.length && a.pitch == b.pitch && a.vel == b.vel && a.relVel == b.relVel;
+         }
+         check(same, "export/import round trip is lossless");
+      }
+   }
+   // Format 0 keeps every channel in one track: a note-off closes the note of its own channel.
+   {
+      auto ev = [](double beat, int channel, bool on) {
+         MidiFile::Event e;
+         e.beat = beat;
+         e.note = 60;
+         e.velocity = on ? 100 : 0;
+         e.channel = (uint8_t)channel;
+         e.on = on;
+         return e;
+      };
+      MidiFile::Song two;
+      two.events = { ev(0, 0, true), ev(1, 1, true), ev(2, 1, false), ev(4, 0, false) };
+      two.lengthBeats = 4.0;
+      two.noteCount = 2;
+      Arrange::Model model;
+      const uint64_t lane = Arrange::AddLane(model, Arrange::kLaneMidi);
+      const Arrange::Clip* got = Arrange::FindClip(model, Arrange::ImportSong(model, lane, two, 0));
+      // The lane holds one voice per pitch, so the channel-0 note is cut where the channel-1 note starts.
+      check(got != nullptr && got->notes.size() == 2 && got->notes[1].start == Arrange::kPPQ &&
+            got->notes[1].length == Arrange::kPPQ, "note-off pairs by channel");
    }
    // Format 2 loads like format 1.
    {

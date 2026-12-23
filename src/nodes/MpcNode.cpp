@@ -313,7 +313,7 @@ private:
       };
       Transport& tr = Transport::Instance();
       mPlaying = tr.IsPlaying();
-      mBpf = std::max(1.0f, tr.Tempo()) / 60.0 / std::max(1.0, mSampleRate);
+      mBpf = std::max(1.0f, tr.BlockTempo()) / 60.0 / std::max(1.0, mSampleRate);
       mBlockStart = tr.BlockStartBeats();
 
       int startedAt[MpcNode::kPads];

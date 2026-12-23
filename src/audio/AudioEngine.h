@@ -549,6 +549,10 @@ public:
    // over a caller-owned scratch buffer without touching the real device.
    void ProcessOffline(AudioBuffer& buffer);
 
+   // Tests only, with no device open: one device callback of `numFrames` at `sampleRate`,
+   // through the same code the real callback runs.
+   void ProcessForTest(float** buffers, int numChannels, int numFrames, double sampleRate);
+
    // Headless --stems (R471 7.5): while set, RunTopology copies the named node's
    // output `output` into `left`/`right` right after that node processes, so the
    // stem is the node's own signal rather than whatever the master mix made of

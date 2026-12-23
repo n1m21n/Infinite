@@ -982,6 +982,122 @@ bool RunEffectMixAndLimiterFixture()
          printf("DSPTEST Mixer old patch keeps old defaults, junk is clamped  %s\n", thisOk ? "OK" : "FAIL");
          ok &= thisOk;
       }
+
+      // 8. Mute, solo, sends, fader and meter on constant inputs, with the
+      //    switch thrown mid-stream: no output step bigger than one block's ramp.
+      {
+         struct Out { std::vector<float> main, bus; float level = 0.0f; };
+         // Strip s feeds the DC value in[s]; `change` runs before block 8 of 16.
+         auto dc = [&](MixerNode& m, const std::vector<float>& in, auto&& change) {
+            m.CookIfNeeded(1);
+            AudioNode* an = m.GetAudioNode();
+            an->PrepareToPlay(sr, kMixFxBlock);
+            const size_t used = in.size();
+            std::vector<std::vector<float>> data(used, std::vector<float>(kMixFxBlock));
+            std::vector<float*> ptrs(used * 2);
+            std::vector<AudioBuffer> bufs(used);
+            std::vector<const AudioBuffer*> ins(used);
+            for (size_t i = 0; i < used; i++)
+            {
+               std::fill(data[i].begin(), data[i].end(), in[i]);
+               ptrs[i * 2] = ptrs[i * 2 + 1] = data[i].data();
+               bufs[i].channels = &ptrs[i * 2];
+               bufs[i].numChannels = 2;
+               bufs[i].numFrames = kMixFxBlock;
+               ins[i] = &bufs[i];
+            }
+            float ml[kMixFxBlock], mr[kMixFxBlock], bl[kMixFxBlock] = {}, br[kMixFxBlock] = {};
+            float* mp[2] = { ml, mr };
+            float* bp[2] = { bl, br };
+            AudioBuffer mo, bo;
+            mo.channels = mp;
+            bo.channels = bp;
+            mo.numChannels = bo.numChannels = 2;
+            mo.numFrames = bo.numFrames = kMixFxBlock;
+            AudioBuffer* outs[2] = { &mo, &bo };
+            Out out;
+            for (int b = 0; b < 16; b++)
+            {
+               if (b == 8)
+               {
+                  change(m);
+                  m.CookIfNeeded(2);
+               }
+               an->ProcessBlockMulti(ins.data(), (int)used, outs, 1 + m.SendBuses());
+               out.main.insert(out.main.end(), ml, ml + kMixFxBlock);
+               out.bus.insert(out.bus.end(), bl, bl + kMixFxBlock);
+            }
+            m.CookIfNeeded(3);
+            out.level = m.ChannelLevel(0);
+            return out;
+         };
+         auto maxStep = [](const std::vector<float>& v) {
+            float d = 0.0f;
+            for (size_t i = 1; i < v.size(); i++)
+               d = std::max(d, std::fabs(v[i] - v[i - 1]));
+            return d;
+         };
+         auto expect = [&](const char* what, bool good) {
+            printf("DSPTEST Mixer %s  %s\n", what, good ? "OK" : "FAIL");
+            ok &= good;
+         };
+         auto near = [](float a, float b) { return std::fabs(a - b) < 1e-4f; };
+         const std::vector<float> in = { 0.5f, 0.2f };
+         const float oneRamp = 0.5f / (float)kMixFxBlock + 1e-6f;
+         const float half = std::pow(10.0f, -6.0f / 20.0f);
+         {
+            MixerNode m;
+            m.numChannels = 2;
+            const Out o = dc(m, in, [](MixerNode& n) { n.mute[0] = true; });
+            expect("mute silences its strip only", near(o.main[8 * kMixFxBlock - 1], 0.7f) && near(o.main.back(), 0.2f));
+            expect("mute does not click", maxStep(o.main) <= oneRamp);
+            expect("muted strip meters silence", o.level == 0.0f);
+         }
+         {
+            MixerNode m;
+            m.numChannels = 2;
+            const Out o = dc(m, in, [](MixerNode& n) { n.solo[1] = true; });
+            expect("solo keeps only the soloed strip", near(o.main.back(), 0.2f));
+            expect("solo does not click", maxStep(o.main) <= oneRamp);
+         }
+         {
+            MixerNode m;
+            m.numChannels = 2;
+            m.mute[0] = true;
+            const Out o = dc(m, in, [](MixerNode& n) { n.mute[0] = false; });
+            expect("unmute fades in without a click", near(o.main.back(), 0.7f) && maxStep(o.main) <= oneRamp);
+         }
+         for (bool pre : { false, true })
+         {
+            MixerNode m;
+            m.numChannels = 2;
+            m.sendBuses = 1;
+            m.gainDb[0] = -6.0f;
+            m.sendDb[0][0] = 0.0f;
+            m.sendPre[0] = pre;
+            const Out o = dc(m, in, [](MixerNode& n) { n.mute[0] = true; });
+            const float sent = pre ? 0.5f : 0.5f * half;
+            expect(pre ? "pre-fader send carries the signal before the fader" : "post-fader send follows the fader",
+                   near(o.bus[8 * kMixFxBlock - 1], sent) && near(o.main[8 * kMixFxBlock - 1], 0.5f * half + 0.2f));
+            expect(pre ? "mute silences a pre-fader send without a click" : "mute silences a post-fader send without a click",
+                   o.bus.back() == 0.0f && maxStep(o.bus) <= oneRamp);
+         }
+         {
+            MixerNode m;
+            m.numChannels = 2;
+            const Out o = dc(m, in, [](MixerNode& n) { n.gainDb[0] = -60.0f; });
+            // Smoothed in dB, so the first samples of a big cut move fastest.
+            printf("DSPTEST Mixer 60 dB fader cut: largest sample step %.4f of 0.5\n", maxStep(o.main));
+            expect("fader jump is smoothed", maxStep(o.main) < 0.03f);
+         }
+         {
+            MixerNode m;
+            m.numChannels = 2;
+            m.gainDb[0] = -6.0f;
+            const Out o = dc(m, in, [](MixerNode&) {});
+            expect("strip meter reads the post-fader peak", near(o.level, 0.5f * half));
+         }
+      }
       all &= ok;
    }
 

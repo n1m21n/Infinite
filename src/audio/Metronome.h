@@ -24,9 +24,11 @@ public:
       if (numFrames <= 0 || samplesPerBeat <= 0.0 || sampleRate <= 0.0)
          return;
       const double blockEndBeats = blockStartBeats + (double)numFrames / samplesPerBeat;
-      // Next beat at or after the block start (a transport jump re-arms).
-      if (mNextBeat < 0.0 || mNextBeat < blockStartBeats - 1.0 || mNextBeat > blockStartBeats + 4.0)
-         mNextBeat = std::ceil(blockStartBeats - 1.0e-9);
+      // Next beat at or after the block start. A transport jump re-arms: in normal running the
+      // next beat is never more than one beat ahead, so anything further is a seek or a loop
+      // wrap. A beat less than one sample behind the start still counts (a wrap lands there).
+      if (mNextBeat < 0.0 || mNextBeat < blockStartBeats - 1.0 || mNextBeat > blockStartBeats + 1.0 + 1.0e-6)
+         mNextBeat = std::ceil(blockStartBeats - 1.0 / samplesPerBeat);
 
       int frame = 0;
       while (frame < numFrames)

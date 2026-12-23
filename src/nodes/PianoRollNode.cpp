@@ -77,29 +77,34 @@ public:
          return;
       }
 
-      const double bpm = std::max(1.0, (double)tr.Tempo());
+      const double bpm = std::max(1.0, (double)tr.BlockTempo());
       const double dT = (double)numFrames * bpm / (60.0 * mSampleRate);
-      const double tStart = tr.BlockStartBeats(), tEnd = tStart + dT;
+      const double tStart = tr.BlockStartBeats(), tEnd = tr.BlockEndBeats(numFrames);
       // A seek, a loop back or a fresh start: nothing held carries over, and
       // the next pass rolls chance anew.
-      double scanFrom = tStart;
+      // Otherwise the scan carries on exactly where the last block's stopped: two windows
+      // computed separately can overlap by a float error and strike a note twice.
+      double scanFrom = mScannedTo;
+      const double scanTo = tEnd - 1e-9;
       if (mLastTransport < 0.0 || tStart < mLastTransport - 1e-6 || tStart > mLastTransport + dT * 4.0 + 0.05)
       {
          ReleaseAll(0);
          mPass++;
+         scanFrom = tStart - 1e-9;
          // A loop wrap lands the block a little past the loop start (the overshoot is kept so laps
          // stay exact): notes sitting right on the start would be skipped every lap, so scan from it.
          if (mLastTransport >= 0.0 && tr.LoopEnabled() && tStart >= tr.LoopStartBeats() &&
              tStart - tr.LoopStartBeats() <= dT * 2.0)
-            scanFrom = tr.LoopStartBeats();
+            scanFrom = tr.LoopStartBeats() - 1e-9;
       }
       mLastTransport = tEnd;
+      mScannedTo = scanTo;
       mPlayhead.store(tStart, std::memory_order_relaxed);
-      auto frameOf = [&](double b) { return std::clamp((int)((b - tStart) / dT * (double)numFrames), 0, numFrames - 1); };
+      auto frameOf = [&](double b) { return std::clamp((int)((b - tStart) / dT * (double)numFrames + 1e-6), 0, numFrames - 1); };
 
       // Offs of notes held from earlier blocks.
       for (int i = 0; i < mHeldCount;)
-         if (mHeld[i].off < tEnd)
+         if (mHeld[i].off < scanTo)
          {
             PushOff(mHeld[i], frameOf(mHeld[i].off));
             mHeld[i] = mHeld[--mHeldCount];
@@ -112,7 +117,7 @@ public:
       const bool snap = mUseGlobalScale.load(std::memory_order_relaxed);
       const auto& notes = s->notes;
       auto it = std::lower_bound(notes.begin(), notes.end(), scanFrom, [](const SchedNote& n, double b) { return n.on < b; });
-      for (; it != notes.end() && it->on < tEnd; ++it)
+      for (; it != notes.end() && it->on < scanTo; ++it)
       {
          const SchedNote& n = *it;
          if (!Arrange::ChancePlays(n.key, mPass, n.chance))
@@ -130,7 +135,7 @@ public:
          FillExpr(s, n, 0.0, on);
          Held h { n.on, n.off, n.key, (uint8_t)pitch, n.relVel, on.voiceId, (int)(it - notes.begin()) };
          Emit(on);
-         if (n.off < tEnd)
+         if (n.off < scanTo)
             PushOff(h, std::max(on.frameOffset, frameOf(n.off)));
          else if (mHeldCount < kMaxHeld)
             mHeld[mHeldCount++] = h;
@@ -312,6 +317,7 @@ private:
    int mNoteCursor = -1;
    double mSampleRate = 48000.0;
    double mLastTransport = -1.0;
+   double mScannedTo = 0.0; // note ons before this beat have played
    uint32_t mPass = 0;
    uint64_t mGen = 0;
    Held mHeld[kMaxHeld] = {};

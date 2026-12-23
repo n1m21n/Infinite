@@ -306,9 +306,11 @@ void Transport::WrapLoopIfNeeded()
    if (!(span > 0.0))
       return;
 
-   const double beats = Beats();
-   if (beats < loopEnd)
+   double beats = Beats();
+   // A block cut at the loop end (BlockFrames) lands on it to within float error.
+   if (beats < loopEnd - 1e-7)
       return;
+   beats = std::max(beats, loopEnd);
 
    // fmod, not "snap to loopStart": the block that crossed the end carries an
    // overshoot, and dropping it would make every lap a fraction of a block
@@ -330,6 +332,28 @@ void Transport::WrapLoopIfNeeded()
    // Same epoch bump the old panel-side Seek() produced, so anything that
    // retriggers on a transport jump still does on every lap.
    mResetEpoch.fetch_add(1, std::memory_order_relaxed);
+}
+
+int Transport::BlockFrames(int maxFrames) const
+{
+   const double sr = mAudioSampleRate.load(std::memory_order_relaxed);
+   if (maxFrames <= 1 || sr <= 0.0 || !mPlaying.load(std::memory_order_relaxed) || !LoopRunning())
+      return maxFrames;
+   const double left = LoopEndBeats() - Beats();
+   if (left <= 0.0)
+      return maxFrames;
+   const double frames = std::ceil(left * 60.0 * sr / std::max(1.0f, Tempo()) - 1e-6);
+   return frames < (double)maxFrames ? std::max(1, (int)frames) : maxFrames;
+}
+
+double Transport::BlockEndBeats(int numFrames) const
+{
+   const double start = BlockStartBeats();
+   const double sr = mAudioSampleRate.load(std::memory_order_relaxed);
+   if (sr <= 0.0)
+      return start;
+   const double end = start + (double)numFrames * std::max(1.0f, BlockTempo()) / (60.0 * sr);
+   return LoopRunning() && start < LoopEndBeats() ? std::min(end, LoopEndBeats()) : end;
 }
 
 void Transport::NotifyAudioEngineStarted(double sampleRate)

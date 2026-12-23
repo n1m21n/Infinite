@@ -733,6 +733,8 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
       return RunChordProgTest() ? 0 : 1;
    if (getenv("INFINITE_PIANOROLLTEST") != nullptr)
       return RunPianoRollTest() ? 0 : 1;
+   if (getenv("INFINITE_SEQTIMINGTEST") != nullptr)
+      return RunSeqTimingTest() ? 0 : 1;
    if (getenv("INFINITE_NOTEGENTEST") != nullptr)
    {
       RegisterNodes(); // the note graphs spawn real nodes; no GL involved
