@@ -575,6 +575,12 @@ void DrawPopupsA(FrameCtx& fc)
                }
                char buf[64];
                snprintf(buf, sizeof(buf), "%s", gModRangeTypedText.c_str());
+               if (gModRangeTypedPendingInit)
+               {
+                  bool selectAll = !gModRangeTypedNoAutoSelect;
+                  FieldWell::TypedOpenCarry(typedId, buf, sizeof(buf), selectAll);
+                  gModRangeTypedNoAutoSelect = !selectAll;
+               }
                const bool entered = FieldWell::InputText(typedId, buf, sizeof(buf),
                                                       ImGuiInputTextFlags_EnterReturnsTrue);
                gModRangeTypedText = buf;
@@ -585,22 +591,8 @@ void DrawPopupsA(FrameCtx& fc)
                // explicitly is what made typing over the seeded digit
                // unreliable (append instead of replace, needing extra
                // digits to "overwrite" it).
-               if (gModRangeTypedPendingInit && ImGui::IsItemActive())
-               {
-                  if (ImGuiInputTextState* state = ImGui::GetInputTextState(ImGui::GetItemID()))
-                  {
-                     if (gModRangeTypedNoAutoSelect)
-                     {
-                        state->ReloadUserBufAndMoveToEnd();
-                        state->ClearSelection();
-                     }
-                     else
-                     {
-                        state->SelectAll();
-                     }
-                  }
+               if (gModRangeTypedPendingInit && FieldWell::TypedOpenSettle(!gModRangeTypedNoAutoSelect))
                   gModRangeTypedPendingInit = false;
-               }
                if (entered || ImGui::IsItemDeactivated())
                {
                   char* end = nullptr;
@@ -632,17 +624,19 @@ void DrawPopupsA(FrameCtx& fc)
                }
                else if (ImGui::IsItemHovered() && !ImGui::IsItemActive() && !io.KeyCtrl && !io.KeySuper)
                {
+                  // Seeded from the typed characters, not key presses: ImGui can hand a key's character over a
+                  // frame after the key itself, and the field (once open) adds any characters it has not seen yet,
+                  // so a key-press seed could come out doubled ("11" for one press).
                   std::string seed;
-                  for (int k = 0; k < 10; k++)
+                  for (int i = 0; i < io.InputQueueCharacters.Size; ++i)
                   {
-                     if (ImGui::IsKeyPressed((ImGuiKey)(ImGuiKey_0 + k), false))
+                     const ImWchar c = io.InputQueueCharacters[i];
+                     if ((c >= '0' && c <= '9') || c == '-')
                      {
-                        seed = std::string(1, char('0' + k));
+                        seed = std::string(1, (char)c) + FieldWell::TypedSeedTail(i);
                         break;
                      }
                   }
-                  if (seed.empty() && ImGui::IsKeyPressed(ImGuiKey_Minus, false))
-                     seed = "-";
                   if (!seed.empty())
                   {
                      gModRangeTypedField = field;

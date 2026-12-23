@@ -876,6 +876,8 @@ void DrawMenuBar(FrameCtx& fc)
          static TopBarField sActiveField = TopBarField::None;
          static char sFieldText[32] = "";
          static bool sFieldJustOpened = false;
+         static bool sFieldPendingInit = false; // opened, focus not yet landed (FieldWell::TypedOpenCarry/Settle)
+         static bool sFieldSelectAll = false;   // double-click open: typing replaces; hover + type: caret after the digit
          static float sDragAccumY = 0.0f;
 
          // 3. Global Key & Scale
@@ -977,14 +979,18 @@ void DrawMenuBar(FrameCtx& fc)
                const float padX = std::max(tok::stage_menu_bar_pad_x_min, std::floor((fieldW - textW) * 0.5f));
                Ui::PushFramePad(ImVec2(padX, std::max(0.0f, std::floor((fieldH - ImGui::GetFontSize()) * 0.5f))));
                FieldWell::PushTypedEditStyle();
-               const bool entered = FieldWell::InputText(id, sFieldText, sizeof(sFieldText),
-                                                         ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_AutoSelectAll);
+               if (sFieldPendingInit)
+                  FieldWell::TypedOpenCarry(id, sFieldText, sizeof(sFieldText), sFieldSelectAll);
+               const bool entered = FieldWell::InputText(id, sFieldText, sizeof(sFieldText), ImGuiInputTextFlags_EnterReturnsTrue);
+               if (sFieldPendingInit && FieldWell::TypedOpenSettle(sFieldSelectAll))
+                  sFieldPendingInit = false;
                FieldWell::PopTypedEditStyle();
                ImGui::PopStyleVar();
                if (entered || ImGui::IsItemDeactivated())
                {
                   onCommit(sFieldText);
                   sActiveField = TopBarField::None;
+                  sFieldPendingInit = false;
                   ImGui::GetCurrentContext()->NavCursorVisible = false; // Enter must not leave a focus ring behind
                }
                return;
@@ -1004,8 +1010,10 @@ void DrawMenuBar(FrameCtx& fc)
                   sActiveField = which;
                   snprintf(sFieldText, sizeof(sFieldText), "%s", editInit);
                   sFieldJustOpened = true;
+                  sFieldPendingInit = true;
+                  sFieldSelectAll = true;
                }
-               else
+               else if (sActiveField == TopBarField::None) // a field still opening owns the keys
                {
                   ImGuiIO& io = ImGui::GetIO();
                   for (int i = 0; i < io.InputQueueCharacters.Size; ++i)
@@ -1014,9 +1022,10 @@ void DrawMenuBar(FrameCtx& fc)
                      if ((ch >= '0' && ch <= '9') || (decimal && (ch == '.' || ch == '-')))
                      {
                         sActiveField = which;
-                        sFieldText[0] = (char)ch;
-                        sFieldText[1] = '\0';
+                        snprintf(sFieldText, sizeof(sFieldText), "%c%s", (char)ch, FieldWell::TypedSeedTail(i).c_str());
                         sFieldJustOpened = true;
+                        sFieldPendingInit = true;
+                        sFieldSelectAll = false;
                         break;
                      }
                   }
