@@ -14,10 +14,11 @@ LOGS="${LOGDIR:-ui-test-logs}"
 mkdir -p "$LOGS"
 
 # env var : the line that means it passed
+# The full right-click menu walk (MENUALIVETEST) takes over 20 minutes on software GL, so it stays with
+# tools/design/menu_walk.py, which walks only the menus a change touched.
 TESTS=(
   "PANELCONTROLTEST:PANELCONTROLTEST OK"
   "PAGEMENUTEST:PAGEMENUTEST OK"
-  "MENUALIVETEST:MENUALIVETEST OK"
 )
 
 status=0
