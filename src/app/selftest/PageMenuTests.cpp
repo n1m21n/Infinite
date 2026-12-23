@@ -1097,6 +1097,11 @@ void RunPanelControlTest(int frameId, GLFWwindow* window)
    sStepFrom = -1;
 }
 #else
+void RunPanelRestartTest(int, GLFWwindow*)
+{
+   printf("PANELRESTARTTEST SKIP (needs the ImGui test engine hooks)\n");
+}
+
 void RunPanelControlTest(int, GLFWwindow*)
 {
    printf("PANELCONTROLTEST SKIP (needs the ImGui test engine hooks)\n");
