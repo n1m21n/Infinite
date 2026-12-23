@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Plum Tape Reels",
+    "author": "Infinite",
+    "description": "Two deep plum tape reels spinning on a butter-yellow card while a coral tape loop bounces with the beat.",
+    "domain": "pixel",
+    "palette": "plum-butter",
+    "reference_loop": "taste-five-serpents-braid-a-turning-mand"
+  },
+  "device": {
+    "code": "param float spin_speed = 1.25 [0.2, 4.0];\nparam float tape_sag = 0.19 [0.08, 0.32];\n\nvec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nvec3 col = vec3(0.965, 0.886, 0.478);\nfloat dl = length(p - vec2(-0.27, 0.02));\nfloat dr = length(p - vec2(0.27, 0.02));\ncol = mix(col, vec3(0.294, 0.114, 0.247), smoothstep(0.205, 0.195, min(dl, dr)));\ncolor = vec4(col, 1.0);",
+    "params": {
+      "spin_speed": 1.25,
+      "tape_sag": 0.19
+    }
+  }
+}

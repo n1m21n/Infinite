@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Warm Sun Petals",
+    "author": "Infinite",
+    "description": "Layered pink, tangerine, and butter-gold flower petals turning slowly around a cream sun center that blooms with the bass.",
+    "domain": "pixel",
+    "palette": "psych-heat",
+    "reference_loop": "taste-beating-heart-grows-a-flowering-tr"
+  },
+  "device": {
+    "code": "param float spin = 0.32 [0.05, 1.5];\nparam float bloom = 0.21 [0.08, 0.35];\n\nvec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nfloat r = length(p);\nfloat ang = atan(p.y, p.x);\nfloat lobe = 0.5 + 0.5 * cos((ang - t * spin) * 10.0);\nfloat rad = 0.20 + (bloom + 0.04 * audio_bass) * pow(max(lobe, 0.0), 0.72);\nvec3 col = mix(vec3(0.149, 0.094, 0.067), vec3(0.965, 0.114, 0.467), smoothstep(rad + 0.012, rad - 0.010, r));\ncol = mix(col, vec3(0.965, 0.918, 0.824), smoothstep(0.088, 0.076, r));\ncolor = vec4(col, 1.0);",
+    "params": {
+      "spin": 0.32,
+      "bloom": 0.21
+    }
+  }
+}

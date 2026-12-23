@@ -1,7 +1,7 @@
 {
  "name": "Infinite Library",
  "url": "https://infinitedevices.org/library.html",
- "count": 1538,
+ "count": 1544,
  "items": [
   {
    "id": "first-sound",
@@ -19996,6 +19996,84 @@
    "preview": "https://infinitedevices.org/assets/library/previews/sky-stripe-weave.jpg",
    "sample": "",
    "page": "https://infinitedevices.org/library/sky-stripe-weave.html"
+  },
+  {
+   "id": "harbor-beacon-sweep",
+   "name": "Harbor Beacon Sweep",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "A striped rose-and-cream lighthouse sweeping a warm golden beam across a calm indigo night sea as the music plays.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/harbor-beacon-sweep.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/harbor-beacon-sweep.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/harbor-beacon-sweep.html"
+  },
+  {
+   "id": "dusk-wave-crescent",
+   "name": "Dusk Wave Crescent",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Layered violet and coral ocean swells rolling under a crisp cream crescent moon and softly twinkling stars.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/dusk-wave-crescent.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/dusk-wave-crescent.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/dusk-wave-crescent.html"
+  },
+  {
+   "id": "warm-sun-petals",
+   "name": "Warm Sun Petals",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Layered pink, tangerine, and butter-gold flower petals turning slowly around a cream sun center that blooms with the bass.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/warm-sun-petals.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/warm-sun-petals.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/warm-sun-petals.html"
+  },
+  {
+   "id": "mint-pond-pads",
+   "name": "Mint Pond Pads",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Gentle white water ripples spreading around drifting mint lily pads and a bright coral blossom.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/mint-pond-pads.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/mint-pond-pads.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/mint-pond-pads.html"
+  },
+  {
+   "id": "plum-tape-reels",
+   "name": "Plum Tape Reels",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Two deep plum tape reels spinning on a butter-yellow card while a coral tape loop bounces with the beat.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/plum-tape-reels.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/plum-tape-reels.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/plum-tape-reels.html"
+  },
+  {
+   "id": "paper-hill-moon",
+   "name": "Paper Hill Moon",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Soft sage, clay, and royal-blue cut-paper hills swaying beneath a big indigo moon on a warm sand print.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/paper-hill-moon.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/paper-hill-moon.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/paper-hill-moon.html"
   }
  ]
 }

@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Mint Pond Pads",
+    "author": "Infinite",
+    "description": "Gentle white water ripples spreading around drifting mint lily pads and a bright coral blossom.",
+    "domain": "pixel",
+    "palette": "flower-teal",
+    "reference_loop": "snap-2026-12-19-alpha-jelly-bell-n"
+  },
+  "device": {
+    "code": "param float ripple_speed = 3.0 [0.5, 6.0];\nparam float ripple_scale = 26.0 [10.0, 50.0];\n\nvec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nfloat rr = length(p - vec2(-0.22, -0.05));\nfloat ring = smoothstep(0.75, 0.96, sin(rr * ripple_scale - t * ripple_speed)) * smoothstep(0.60, 0.08, rr);\nvec3 col = mix(vec3(0.204, 0.478, 0.514), vec3(1.0), ring * (0.34 + 0.18 * audio_mid));\ncolor = vec4(col, 1.0);",
+    "params": {
+      "ripple_speed": 3.0,
+      "ripple_scale": 26.0
+    }
+  }
+}

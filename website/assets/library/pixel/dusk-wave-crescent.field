@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Dusk Wave Crescent",
+    "author": "Infinite",
+    "description": "Layered violet and coral ocean swells rolling under a crisp cream crescent moon and softly twinkling stars.",
+    "domain": "pixel",
+    "palette": "teri-dusk",
+    "reference_loop": "teri-aankhon-mein-moon-tears"
+  },
+  "device": {
+    "code": "param float tide_speed = 1.1 [0.2, 3.0];\nparam float swell_height = 0.05 [0.01, 0.12];\n\nvec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nvec3 col = mix(vec3(0.251, 0.157, 0.298), vec3(0.086, 0.047, 0.094), smoothstep(-0.08, 0.50, p.y));\nfloat mOuter = smoothstep(0.128, 0.118, length(p - vec2(0.30, 0.22)));\nfloat mCut = smoothstep(0.115, 0.105, length(p - vec2(0.348, 0.242)));\ncol = mix(col, vec3(0.929, 0.910, 0.859), mOuter * (1.0 - mCut));\nfloat w1 = -0.07 + (swell_height + 0.015 * audio_bass) * sin(p.x * 5.0 + t * tide_speed);\ncol = mix(col, vec3(0.906, 0.271, 0.384), smoothstep(w1 + 0.008, w1 - 0.008, p.y));\ncolor = vec4(col, 1.0);",
+    "params": {
+      "tide_speed": 1.1,
+      "swell_height": 0.05
+    }
+  }
+}

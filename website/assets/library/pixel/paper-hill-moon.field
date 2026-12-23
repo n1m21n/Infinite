@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Paper Hill Moon",
+    "author": "Infinite",
+    "description": "Soft sage, clay, and royal-blue cut-paper hills swaying beneath a big indigo moon on a warm sand print.",
+    "domain": "pixel",
+    "palette": "room-riso",
+    "reference_loop": "teri-aankhon-mein-parda"
+  },
+  "device": {
+    "code": "param float hill_drift = 0.28 [0.05, 1.5];\nparam float moon_size = 0.17 [0.08, 0.28];\n\nvec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nvec3 col = vec3(0.831, 0.737, 0.616);\ncol = mix(col, vec3(0.122, 0.106, 0.565), smoothstep(moon_size + 0.005, moon_size - 0.005, length(p - vec2(-0.26, 0.19))));\nfloat h1 = 0.02 + 0.08 * sin(p.x * 2.6 - 0.6 + t * hill_drift) + 0.012 * audio_bass;\ncol = mix(col, vec3(0.384, 0.408, 0.325), smoothstep(h1 + 0.007, h1 - 0.007, p.y));\ncolor = vec4(col, 1.0);",
+    "params": {
+      "hill_drift": 0.28,
+      "moon_size": 0.17
+    }
+  }
+}

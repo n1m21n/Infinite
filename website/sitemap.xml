@@ -4,7 +4,7 @@
   <url><loc>https://infinitedevices.org/manual/</loc><lastmod>2026-12-09</lastmod><priority>0.9</priority></url>
   <url><loc>https://infinitedevices.org/manual/headless/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
   <url><loc>https://infinitedevices.org/manual/field/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
-  <url><loc>https://infinitedevices.org/library.html</loc><lastmod>2026-12-23</lastmod><priority>0.8</priority></url>
+  <url><loc>https://infinitedevices.org/library.html</loc><lastmod>2026-12-24</lastmod><priority>0.8</priority></url>
   <url><loc>https://infinitedevices.org/samples/</loc><lastmod>2026-12-09</lastmod><priority>0.9</priority></url>
   <url><loc>https://infinitedevices.org/visualizer/</loc><lastmod>2026-12-09</lastmod><priority>0.9</priority></url>
   <url><loc>https://infinitedevices.org/3d/</loc><lastmod>2026-12-09</lastmod><priority>0.9</priority></url>
@@ -361,6 +361,12 @@
   <url><loc>https://infinitedevices.org/embeds/violet-bubble-float.html</loc><lastmod>2026-12-23</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/embeds/brick-arch-sun.html</loc><lastmod>2026-12-23</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/embeds/sky-stripe-weave.html</loc><lastmod>2026-12-23</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/embeds/harbor-beacon-sweep.html</loc><lastmod>2026-12-24</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/embeds/dusk-wave-crescent.html</loc><lastmod>2026-12-24</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/embeds/warm-sun-petals.html</loc><lastmod>2026-12-24</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/embeds/mint-pond-pads.html</loc><lastmod>2026-12-24</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/embeds/plum-tape-reels.html</loc><lastmod>2026-12-24</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/embeds/paper-hill-moon.html</loc><lastmod>2026-12-24</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/plugin.html</loc><lastmod>2026-12-09</lastmod><priority>0.9</priority></url>
   <url><loc>https://infinitedevices.org/buy.html</loc><lastmod>2026-12-09</lastmod><priority>0.9</priority></url>
   <url><loc>https://infinitedevices.org/releases.html</loc><lastmod>2026-12-17</lastmod><priority>0.7</priority></url>
@@ -373,16 +379,16 @@
   <url><loc>https://infinitedevices.org/musicians.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/vjs.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/creative-coders.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
-  <url><loc>https://infinitedevices.org/embeds/</loc><lastmod>2026-12-23</lastmod><priority>0.8</priority></url>
+  <url><loc>https://infinitedevices.org/embeds/</loc><lastmod>2026-12-24</lastmod><priority>0.8</priority></url>
   <url><loc>https://infinitedevices.org/benchmarks.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/artworks.html</loc><lastmod>2026-11-18</lastmod><priority>0.6</priority></url>
   <url><loc>https://infinitedevices.org/privacy.html</loc><lastmod>2026-12-09</lastmod><priority>0.3</priority></url>
   <url><loc>https://infinitedevices.org/refund.html</loc><lastmod>2026-12-09</lastmod><priority>0.3</priority></url>
   <url><loc>https://infinitedevices.org/terms.html</loc><lastmod>2026-12-09</lastmod><priority>0.3</priority></url>
-  <url><loc>https://infinitedevices.org/assets/library/catalog.json</loc><lastmod>2026-12-23</lastmod><priority>0.3</priority></url>
+  <url><loc>https://infinitedevices.org/assets/library/catalog.json</loc><lastmod>2026-12-24</lastmod><priority>0.3</priority></url>
   <url><loc>https://infinitedevices.org/assets/benchmarks.json</loc><lastmod>2026-11-22</lastmod><priority>0.3</priority></url>
-  <url><loc>https://infinitedevices.org/llms.txt</loc><lastmod>2026-12-23</lastmod><priority>0.6</priority></url>
-  <url><loc>https://infinitedevices.org/llms-full.txt</loc><lastmod>2026-12-23</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/llms.txt</loc><lastmod>2026-12-24</lastmod><priority>0.6</priority></url>
+  <url><loc>https://infinitedevices.org/llms-full.txt</loc><lastmod>2026-12-24</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/first-sound.html</loc><lastmod>2026-11-18</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/first-image.html</loc><lastmod>2026-11-18</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/first-music-image.html</loc><lastmod>2026-11-18</lastmod><priority>0.5</priority></url>
@@ -1550,6 +1556,12 @@
   <url><loc>https://infinitedevices.org/library/violet-bubble-float.html</loc><lastmod>2026-12-23</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/brick-arch-sun.html</loc><lastmod>2026-12-23</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/sky-stripe-weave.html</loc><lastmod>2026-12-23</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/harbor-beacon-sweep.html</loc><lastmod>2026-12-24</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/dusk-wave-crescent.html</loc><lastmod>2026-12-24</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/warm-sun-petals.html</loc><lastmod>2026-12-24</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/mint-pond-pads.html</loc><lastmod>2026-12-24</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/plum-tape-reels.html</loc><lastmod>2026-12-24</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/paper-hill-moon.html</loc><lastmod>2026-12-24</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/nodes/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
   <url><loc>https://infinitedevices.org/nodes/3d-view.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/nodes/add-noise.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>

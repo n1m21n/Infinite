@@ -904,6 +904,12 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Violet Bubble Float](https://infinitedevices.org/library/violet-bubble-float.html): Soft glowing bubbles rising through deep violet water, catching pink, sage, and warm white rim light as they wobble gently with the music using the Creative Studio violet-orb palette. (file: https://infinitedevices.org/assets/library/pixel/violet-bubble-float.field)
 - [Brick Arch Sun](https://infinitedevices.org/library/brick-arch-sun.html): Layered olive, brick, and plum doorway arches framing a warm cream sun over gentle horizontal water stripes, using the Creative Studio khatam-olive-brick palette. (file: https://infinitedevices.org/assets/library/pixel/brick-arch-sun.field)
 - [Sky Stripe Weave](https://infinitedevices.org/library/sky-stripe-weave.html): Diagonal woven ribbons in purple, red, sky blue, and warm sand sliding smoothly over dark ink to the rhythm, coloured with the Creative Studio crosswalk palette. (file: https://infinitedevices.org/assets/library/pixel/sky-stripe-weave.field)
+- [Harbor Beacon Sweep](https://infinitedevices.org/library/harbor-beacon-sweep.html): A striped rose-and-cream lighthouse sweeping a warm golden beam across a calm indigo night sea as the music plays. (file: https://infinitedevices.org/assets/library/pixel/harbor-beacon-sweep.field)
+- [Dusk Wave Crescent](https://infinitedevices.org/library/dusk-wave-crescent.html): Layered violet and coral ocean swells rolling under a crisp cream crescent moon and softly twinkling stars. (file: https://infinitedevices.org/assets/library/pixel/dusk-wave-crescent.field)
+- [Warm Sun Petals](https://infinitedevices.org/library/warm-sun-petals.html): Layered pink, tangerine, and butter-gold flower petals turning slowly around a cream sun center that blooms with the bass. (file: https://infinitedevices.org/assets/library/pixel/warm-sun-petals.field)
+- [Mint Pond Pads](https://infinitedevices.org/library/mint-pond-pads.html): Gentle white water ripples spreading around drifting mint lily pads and a bright coral blossom. (file: https://infinitedevices.org/assets/library/pixel/mint-pond-pads.field)
+- [Plum Tape Reels](https://infinitedevices.org/library/plum-tape-reels.html): Two deep plum tape reels spinning on a butter-yellow card while a coral tape loop bounces with the beat. (file: https://infinitedevices.org/assets/library/pixel/plum-tape-reels.field)
+- [Paper Hill Moon](https://infinitedevices.org/library/paper-hill-moon.html): Soft sage, clay, and royal-blue cut-paper hills swaying beneath a big indigo moon on a warm sand print. (file: https://infinitedevices.org/assets/library/pixel/paper-hill-moon.field)
 
 ## Library: Sketch
 
@@ -2105,7 +2111,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 
 ## Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 245 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 251 live audio-reactive WebGL visuals, each with a copy-paste iframe
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Pearl Glow Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
 - [Hyperspace Tunnel](https://infinitedevices.org/embeds/hyperspace-tunnel.html): Radial stars and light streaks. The warp speeds up on the beat.
@@ -2351,3 +2357,9 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Violet Bubble Float](https://infinitedevices.org/embeds/violet-bubble-float.html): Soft glowing bubbles rising through deep violet water, catching pink, sage, and warm white rim light as they wobble gently with the music using the Creative Studio violet-orb palette.
 - [Brick Arch Sun](https://infinitedevices.org/embeds/brick-arch-sun.html): Layered olive, brick, and plum doorway arches framing a warm cream sun over gentle horizontal water stripes, using the Creative Studio khatam-olive-brick palette.
 - [Sky Stripe Weave](https://infinitedevices.org/embeds/sky-stripe-weave.html): Diagonal woven ribbons in purple, red, sky blue, and warm sand sliding smoothly over dark ink to the rhythm, coloured with the Creative Studio crosswalk palette.
+- [Harbor Beacon Sweep](https://infinitedevices.org/embeds/harbor-beacon-sweep.html): A striped rose-and-cream lighthouse sweeping a warm golden beam across a calm indigo night sea as the music plays.
+- [Dusk Wave Crescent](https://infinitedevices.org/embeds/dusk-wave-crescent.html): Layered violet and coral ocean swells rolling under a crisp cream crescent moon and softly twinkling stars.
+- [Warm Sun Petals](https://infinitedevices.org/embeds/warm-sun-petals.html): Layered pink, tangerine, and butter-gold flower petals turning slowly around a cream sun center that blooms with the bass.
+- [Mint Pond Pads](https://infinitedevices.org/embeds/mint-pond-pads.html): Gentle white water ripples spreading around drifting mint lily pads and a bright coral blossom.
+- [Plum Tape Reels](https://infinitedevices.org/embeds/plum-tape-reels.html): Two deep plum tape reels spinning on a butter-yellow card while a coral tape loop bounces with the beat.
+- [Paper Hill Moon](https://infinitedevices.org/embeds/paper-hill-moon.html): Soft sage, clay, and royal-blue cut-paper hills swaying beneath a big indigo moon on a warm sand print.

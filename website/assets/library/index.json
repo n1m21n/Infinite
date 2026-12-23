@@ -21685,7 +21685,127 @@
       "file": "assets/library/pixel/sky-stripe-weave.field",
       "preview": "assets/library/previews/sky-stripe-weave.jpg",
       "bytes": 1107
+    },
+    {
+      "id": "harbor-beacon-sweep",
+      "name": "Harbor Beacon Sweep",
+      "kind": "Generator",
+      "tags": [
+        "lighthouse",
+        "night",
+        "sea",
+        "beam",
+        "audio-reactive"
+      ],
+      "description": "A striped rose-and-cream lighthouse sweeping a warm golden beam across a calm indigo night sea as the music plays.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 2,
+      "file": "assets/library/pixel/harbor-beacon-sweep.field",
+      "preview": "assets/library/previews/harbor-beacon-sweep.jpg",
+      "bytes": 1168
+    },
+    {
+      "id": "dusk-wave-crescent",
+      "name": "Dusk Wave Crescent",
+      "kind": "Generator",
+      "tags": [
+        "moon",
+        "waves",
+        "tide",
+        "dusk",
+        "audio-reactive"
+      ],
+      "description": "Layered violet and coral ocean swells rolling under a crisp cream crescent moon and softly twinkling stars.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 2,
+      "file": "assets/library/pixel/dusk-wave-crescent.field",
+      "preview": "assets/library/previews/dusk-wave-crescent.jpg",
+      "bytes": 1113
+    },
+    {
+      "id": "warm-sun-petals",
+      "name": "Warm Sun Petals",
+      "kind": "Generator",
+      "tags": [
+        "flower",
+        "petals",
+        "sun",
+        "warm",
+        "audio-reactive"
+      ],
+      "description": "Layered pink, tangerine, and butter-gold flower petals turning slowly around a cream sun center that blooms with the bass.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 2,
+      "file": "assets/library/pixel/warm-sun-petals.field",
+      "preview": "assets/library/previews/warm-sun-petals.jpg",
+      "bytes": 996
+    },
+    {
+      "id": "mint-pond-pads",
+      "name": "Mint Pond Pads",
+      "kind": "Generator",
+      "tags": [
+        "pond",
+        "ripples",
+        "lily",
+        "calm",
+        "audio-reactive"
+      ],
+      "description": "Gentle white water ripples spreading around drifting mint lily pads and a bright coral blossom.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 2,
+      "file": "assets/library/pixel/mint-pond-pads.field",
+      "preview": "assets/library/previews/mint-pond-pads.jpg",
+      "bytes": 864
+    },
+    {
+      "id": "plum-tape-reels",
+      "name": "Plum Tape Reels",
+      "kind": "Generator",
+      "tags": [
+        "tape",
+        "reels",
+        "retro",
+        "music",
+        "audio-reactive"
+      ],
+      "description": "Two deep plum tape reels spinning on a butter-yellow card while a coral tape loop bounces with the beat.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 2,
+      "file": "assets/library/pixel/plum-tape-reels.field",
+      "preview": "assets/library/previews/plum-tape-reels.jpg",
+      "bytes": 834
+    },
+    {
+      "id": "paper-hill-moon",
+      "name": "Paper Hill Moon",
+      "kind": "Generator",
+      "tags": [
+        "hills",
+        "paper",
+        "moon",
+        "print",
+        "audio-reactive"
+      ],
+      "description": "Soft sage, clay, and royal-blue cut-paper hills swaying beneath a big indigo moon on a warm sand print.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 2,
+      "file": "assets/library/pixel/paper-hill-moon.field",
+      "preview": "assets/library/previews/paper-hill-moon.jpg",
+      "bytes": 945
     }
   ],
-  "count": 1032
+  "count": 1038
 }
