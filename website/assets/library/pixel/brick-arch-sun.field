@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Brick Arch Sun",
+    "author": "Infinite",
+    "description": "Layered olive, brick, and plum doorway arches framing a warm cream sun over gentle horizontal water stripes, using the Creative Studio khatam-olive-brick palette.",
+    "domain": "pixel",
+    "palette": "khatam-olive-brick",
+    "reference_loop": "snap-2026-12-19-alpha-ember-flame-n"
+  },
+  "device": {
+    "code": "// Brick Arch Sun \u2014 inspired by Creative Studio khatam-olive-brick palette\nparam float speed = 0.9 [0.1..3.0];\nparam float ripples = 95.0 [20.0..180.0];\nvec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nfloat d = (p.y > 0.02) ? length(vec2(p.x, p.y - 0.02)) : abs(p.x);\nvec3 col = vec3(0.337, 0.243, 0.173);\ncol = mix(col, vec3(0.443, 0.404, 0.239), smoothstep(0.63, 0.61, d));\ncol = mix(col, vec3(0.843, 0.259, 0.212), smoothstep(0.49, 0.47, d));\ncol = mix(col, vec3(0.514, 0.361, 0.776), smoothstep(0.36, 0.34, d));\nfloat inner = smoothstep(0.24, 0.225, d);\nfloat sun = smoothstep(0.115, 0.102, length(p - vec2(0.0, 0.04 + 0.03 * sin(t * speed))));\nout = vec4(mix(col, mix(vec3(0.75, 0.23, 0.19), vec3(0.953, 0.918, 0.816), sun), inner), 1.0);",
+    "params": {
+      "speed": 0.9,
+      "ripples": 95.0
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Two-Ink Dot Print",
+    "author": "Infinite",
+    "description": "Layered print dots slightly off-register in bold red, blue, and teal ink over warm cream paper, swelling softly with bass and mids using the Creative Studio riso-pop palette.",
+    "domain": "pixel",
+    "palette": "riso-pop",
+    "reference_loop": "taste-cracked-vinyl-disc-spins-a-hypnoti"
+  },
+  "device": {
+    "code": "// Two-Ink Dot Print \u2014 inspired by Creative Studio riso-pop palette\nparam float density = 12.0 [6.0..28.0];\nparam float speed = 1.2 [0.1..4.0];\nvec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nvec2 g = fract(p * density) - 0.5;\nfloat wave = 0.5 + 0.5 * sin(length(p) * 7.5 - t * speed);\nfloat dotM = smoothstep(0.14 + 0.30 * wave, 0.06 + 0.24 * wave, length(g));\nvec3 paper = vec3(0.965, 0.918, 0.824);\nvec3 ink = vec3(0.949, 0.224, 0.231);\nout = vec4(mix(paper, ink, dotM * 0.85), 1.0);",
+    "params": {
+      "density": 12.0,
+      "speed": 1.2
+    }
+  }
+}

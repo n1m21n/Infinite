@@ -1195,6 +1195,36 @@
       "slug": "teal-wave-stripes",
       "title": "Teal Wave Stripes",
       "description": "Curved sea-teal ribbons with bright orange floating bubbles bobbing to the beat, built from the Creative Studio flower-teal palette."
+    },
+    {
+      "slug": "cobalt-kite-drift",
+      "title": "Cobalt Kite Drift",
+      "description": "A swaying paper kite with bold cobalt, yellow, and red panels drifting past cream clouds to the beat, coloured with the Creative Studio cobalt-yolk palette."
+    },
+    {
+      "slug": "two-ink-dot-print",
+      "title": "Two-Ink Dot Print",
+      "description": "Layered print dots slightly off-register in bold red, blue, and teal ink over warm cream paper, swelling softly with bass and mids using the Creative Studio riso-pop palette."
+    },
+    {
+      "slug": "night-ink-fan",
+      "title": "Night Ink Fan",
+      "description": "A folding paper fan of bright magenta, teal, and gold pleats opening and swaying across deep night ink, coloured with the Creative Studio khatam-night-ink palette."
+    },
+    {
+      "slug": "violet-bubble-float",
+      "title": "Violet Bubble Float",
+      "description": "Soft glowing bubbles rising through deep violet water, catching pink, sage, and warm white rim light as they wobble gently with the music using the Creative Studio violet-orb palette."
+    },
+    {
+      "slug": "brick-arch-sun",
+      "title": "Brick Arch Sun",
+      "description": "Layered olive, brick, and plum doorway arches framing a warm cream sun over gentle horizontal water stripes, using the Creative Studio khatam-olive-brick palette."
+    },
+    {
+      "slug": "sky-stripe-weave",
+      "title": "Sky Stripe Weave",
+      "description": "Diagonal woven ribbons in purple, red, sky blue, and warm sand sliding smoothly over dark ink to the rhythm, coloured with the Creative Studio crosswalk palette."
     }
   ]
 }

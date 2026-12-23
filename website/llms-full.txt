@@ -898,6 +898,12 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Rose Indigo Compass](https://infinitedevices.org/library/rose-indigo-compass.html): Crisp radial dial ticks and a swaying rose-and-gold needle over deep indigo rings, coloured with the Creative Studio yahi-rose-indigo palette. (file: https://infinitedevices.org/assets/library/pixel/rose-indigo-compass.field)
 - [Neon Pulse Rings](https://infinitedevices.org/library/neon-pulse-rings.html): Concentric tempo rings pulsing outward behind a swaying metronome arm in lime, pink, and sky ink from the Creative Studio neon-hit palette. (file: https://infinitedevices.org/assets/library/pixel/neon-pulse-rings.field)
 - [Teal Wave Stripes](https://infinitedevices.org/library/teal-wave-stripes.html): Curved sea-teal ribbons with bright orange floating bubbles bobbing to the beat, built from the Creative Studio flower-teal palette. (file: https://infinitedevices.org/assets/library/pixel/teal-wave-stripes.field)
+- [Cobalt Kite Drift](https://infinitedevices.org/library/cobalt-kite-drift.html): A swaying paper kite with bold cobalt, yellow, and red panels drifting past cream clouds to the beat, coloured with the Creative Studio cobalt-yolk palette. (file: https://infinitedevices.org/assets/library/pixel/cobalt-kite-drift.field)
+- [Two-Ink Dot Print](https://infinitedevices.org/library/two-ink-dot-print.html): Layered print dots slightly off-register in bold red, blue, and teal ink over warm cream paper, swelling softly with bass and mids using the Creative Studio riso-pop palette. (file: https://infinitedevices.org/assets/library/pixel/two-ink-dot-print.field)
+- [Night Ink Fan](https://infinitedevices.org/library/night-ink-fan.html): A folding paper fan of bright magenta, teal, and gold pleats opening and swaying across deep night ink, coloured with the Creative Studio khatam-night-ink palette. (file: https://infinitedevices.org/assets/library/pixel/night-ink-fan.field)
+- [Violet Bubble Float](https://infinitedevices.org/library/violet-bubble-float.html): Soft glowing bubbles rising through deep violet water, catching pink, sage, and warm white rim light as they wobble gently with the music using the Creative Studio violet-orb palette. (file: https://infinitedevices.org/assets/library/pixel/violet-bubble-float.field)
+- [Brick Arch Sun](https://infinitedevices.org/library/brick-arch-sun.html): Layered olive, brick, and plum doorway arches framing a warm cream sun over gentle horizontal water stripes, using the Creative Studio khatam-olive-brick palette. (file: https://infinitedevices.org/assets/library/pixel/brick-arch-sun.field)
+- [Sky Stripe Weave](https://infinitedevices.org/library/sky-stripe-weave.html): Diagonal woven ribbons in purple, red, sky blue, and warm sand sliding smoothly over dark ink to the rhythm, coloured with the Creative Studio crosswalk palette. (file: https://infinitedevices.org/assets/library/pixel/sky-stripe-weave.field)
 
 ## Library: Sketch
 
@@ -2099,7 +2105,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 
 ## Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 239 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 245 live audio-reactive WebGL visuals, each with a copy-paste iframe
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Pearl Glow Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
 - [Hyperspace Tunnel](https://infinitedevices.org/embeds/hyperspace-tunnel.html): Radial stars and light streaks. The warp speeds up on the beat.
@@ -2339,3 +2345,9 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Rose Indigo Compass](https://infinitedevices.org/embeds/rose-indigo-compass.html): Crisp radial dial ticks and a swaying rose-and-gold needle over deep indigo rings, coloured with the Creative Studio yahi-rose-indigo palette.
 - [Neon Pulse Rings](https://infinitedevices.org/embeds/neon-pulse-rings.html): Concentric tempo rings pulsing outward behind a swaying metronome arm in lime, pink, and sky ink from the Creative Studio neon-hit palette.
 - [Teal Wave Stripes](https://infinitedevices.org/embeds/teal-wave-stripes.html): Curved sea-teal ribbons with bright orange floating bubbles bobbing to the beat, built from the Creative Studio flower-teal palette.
+- [Cobalt Kite Drift](https://infinitedevices.org/embeds/cobalt-kite-drift.html): A swaying paper kite with bold cobalt, yellow, and red panels drifting past cream clouds to the beat, coloured with the Creative Studio cobalt-yolk palette.
+- [Two-Ink Dot Print](https://infinitedevices.org/embeds/two-ink-dot-print.html): Layered print dots slightly off-register in bold red, blue, and teal ink over warm cream paper, swelling softly with bass and mids using the Creative Studio riso-pop palette.
+- [Night Ink Fan](https://infinitedevices.org/embeds/night-ink-fan.html): A folding paper fan of bright magenta, teal, and gold pleats opening and swaying across deep night ink, coloured with the Creative Studio khatam-night-ink palette.
+- [Violet Bubble Float](https://infinitedevices.org/embeds/violet-bubble-float.html): Soft glowing bubbles rising through deep violet water, catching pink, sage, and warm white rim light as they wobble gently with the music using the Creative Studio violet-orb palette.
+- [Brick Arch Sun](https://infinitedevices.org/embeds/brick-arch-sun.html): Layered olive, brick, and plum doorway arches framing a warm cream sun over gentle horizontal water stripes, using the Creative Studio khatam-olive-brick palette.
+- [Sky Stripe Weave](https://infinitedevices.org/embeds/sky-stripe-weave.html): Diagonal woven ribbons in purple, red, sky blue, and warm sand sliding smoothly over dark ink to the rhythm, coloured with the Creative Studio crosswalk palette.

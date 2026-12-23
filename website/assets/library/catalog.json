@@ -1,7 +1,7 @@
 {
  "name": "Infinite Library",
  "url": "https://infinitedevices.org/library.html",
- "count": 1532,
+ "count": 1538,
  "items": [
   {
    "id": "first-sound",
@@ -19918,6 +19918,84 @@
    "preview": "https://infinitedevices.org/assets/library/previews/teal-wave-stripes.jpg",
    "sample": "",
    "page": "https://infinitedevices.org/library/teal-wave-stripes.html"
+  },
+  {
+   "id": "cobalt-kite-drift",
+   "name": "Cobalt Kite Drift",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "A swaying paper kite with bold cobalt, yellow, and red panels drifting past cream clouds to the beat, coloured with the Creative Studio cobalt-yolk palette.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/cobalt-kite-drift.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/cobalt-kite-drift.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/cobalt-kite-drift.html"
+  },
+  {
+   "id": "two-ink-dot-print",
+   "name": "Two-Ink Dot Print",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Layered print dots slightly off-register in bold red, blue, and teal ink over warm cream paper, swelling softly with bass and mids using the Creative Studio riso-pop palette.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/two-ink-dot-print.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/two-ink-dot-print.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/two-ink-dot-print.html"
+  },
+  {
+   "id": "night-ink-fan",
+   "name": "Night Ink Fan",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "A folding paper fan of bright magenta, teal, and gold pleats opening and swaying across deep night ink, coloured with the Creative Studio khatam-night-ink palette.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/night-ink-fan.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/night-ink-fan.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/night-ink-fan.html"
+  },
+  {
+   "id": "violet-bubble-float",
+   "name": "Violet Bubble Float",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Soft glowing bubbles rising through deep violet water, catching pink, sage, and warm white rim light as they wobble gently with the music using the Creative Studio violet-orb palette.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/violet-bubble-float.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/violet-bubble-float.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/violet-bubble-float.html"
+  },
+  {
+   "id": "brick-arch-sun",
+   "name": "Brick Arch Sun",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Layered olive, brick, and plum doorway arches framing a warm cream sun over gentle horizontal water stripes, using the Creative Studio khatam-olive-brick palette.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/brick-arch-sun.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/brick-arch-sun.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/brick-arch-sun.html"
+  },
+  {
+   "id": "sky-stripe-weave",
+   "name": "Sky Stripe Weave",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Diagonal woven ribbons in purple, red, sky blue, and warm sand sliding smoothly over dark ink to the rhythm, coloured with the Creative Studio crosswalk palette.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/sky-stripe-weave.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/sky-stripe-weave.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/sky-stripe-weave.html"
   }
  ]
 }
