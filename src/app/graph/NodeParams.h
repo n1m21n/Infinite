@@ -294,6 +294,94 @@ namespace params
       constexpr float spin_y_hi = 2.0f;
    }
 
+   // Agent commands of the 3D View (panels/View3DActions.inl)
+   namespace SceneAgent
+   {
+      constexpr float view_w = 1280.0f;      // the view's size while no window draws it
+      constexpr float view_h = 720.0f;
+      constexpr float middle = 0.5f;
+      constexpr float brush = 0.25f;
+      constexpr float tiny = 1e-6f;
+      constexpr float smallest = 1e-3f;
+      constexpr float fov = 40.0f;
+      constexpr float room = 1.15f;
+      constexpr float behind = 100.0f;
+      constexpr size_t drag_points = 2;
+   }
+
+   // Walker (REGISTER_NODE WalkerNode): the ranges its gains were tuned for
+   namespace Walker
+   {
+      constexpr float slope_hi = 10.0f;
+      constexpr float stairs_hi = 0.10f;
+      constexpr int count_hi = 40;
+      constexpr float push_hi = 100.0f;
+      constexpr float every_hi = 20.0f;
+      constexpr float speed_hi = 2.0f;
+      constexpr float bulge_hi = 3.0f;
+      constexpr float pace_lo = 0.6f;
+      constexpr float pace_hi = 1.65f;
+      constexpr float gaze_hi = 30.0f;
+      constexpr float breath_hi = 3.0f;
+      constexpr float size_lo = 0.05f;
+      constexpr float size_hi = 10.0f;
+      constexpr float turn_hi = 180.0f;
+      constexpr float pos_hi = 20.0f;
+   }
+
+   // Tree (REGISTER_NODE TreeNode)
+   namespace Tree
+   {
+      constexpr int seed_hi = 1000;
+      constexpr float height_lo = 0.1f;
+      constexpr float height_hi = 30.0f;
+      constexpr float spread_lo = 0.4f;
+      constexpr float spread_hi = 2.0f;
+      constexpr float bare_hi = 0.8f;
+      constexpr float leaf_lo = 0.3f;
+      constexpr float leaf_hi = 3.0f;
+      constexpr int sides_lo = 4;
+      constexpr int sides_hi = 24;
+      constexpr float turn_hi = 180.0f;
+      constexpr float pos_hi = 20.0f;
+   }
+
+   // Forest (REGISTER_NODE ForestNode)
+   namespace Forest
+   {
+      constexpr int seed_hi = 1000;
+      constexpr int count_hi = 20000;
+      constexpr float size_lo = 0.05f;
+      constexpr float size_hi = 10.0f;
+      constexpr float area_lo = 1.0f;
+      constexpr float area_hi = 100.0f;
+      constexpr float steepest_lo = 5.0f;
+      constexpr float steepest_hi = 80.0f;
+      constexpr int shapes_hi = 16;
+   }
+
+   // Terrain (REGISTER_NODE TerrainNode)
+   namespace Terrain
+   {
+      constexpr int seed_hi = 1000;
+      constexpr int detail_lo = 64;
+      constexpr int detail_hi = 2048;
+      constexpr float size_lo = 1.0f;
+      constexpr float size_hi = 100.0f;
+      constexpr float height_lo = 0.05f;
+      constexpr float height_hi = 30.0f;
+      constexpr float scale_lo = 0.5f;
+      constexpr float scale_hi = 12.0f;
+      constexpr float rough_lo = 0.2f;
+      constexpr float rough_hi = 0.8f;
+      constexpr float steepest_lo = 15.0f;
+      constexpr float steepest_hi = 80.0f;
+      constexpr int simplify_hi = 16;
+      constexpr float slope_hi = 90.0f;
+      constexpr float pos_lo = -20.0f;
+      constexpr float pos_hi = 20.0f;
+   }
+
    // Ocean (REGISTER_NODE OceanNode)
    namespace Ocean
    {
@@ -632,6 +720,78 @@ namespace params
       constexpr float color_curve_hi = 10.0f;
    }
 
+   // Wind Field (REGISTER_NODE WindFieldNode)
+   namespace WindField
+   {
+      constexpr float strength_lo = -40.0f;
+      constexpr float strength_hi = 40.0f;
+      constexpr float gusts_hi = 2.0f;
+      constexpr float rate_hi = 8.0f;
+      constexpr float size_lo = 0.05f;
+      constexpr float size_hi = 10.0f;
+      constexpr float drift_lo = -10.0f;
+      constexpr float drift_hi = 10.0f;
+      constexpr float pos_lo = -10.0f;
+      constexpr float pos_hi = 10.0f;
+      constexpr float seed_hi = 100.0f;
+   }
+
+   // Liquid and Sand (REGISTER_NODE LiquidNode, SandNode)
+   namespace SimBox
+   {
+      constexpr int detail_lo = 16;
+      constexpr int detail_hi = 192;
+      constexpr float size_lo = 0.2f;
+      constexpr float size_hi = 20.0f;
+      constexpr float pos_lo = -10.0f;
+      constexpr float pos_hi = 10.0f;
+      constexpr float radius_hi = 3.0f;
+      constexpr int limit_lo = 1000;
+      constexpr int limit_hi = 2000000;
+      constexpr float gravity_lo = -20.0f;
+      constexpr float gravity_hi = 20.0f;
+      constexpr int substeps_lo = 1;
+      constexpr int substeps_hi = 32;
+      constexpr float speed_hi = 4.0f;
+      constexpr int fine_hi = 3;
+      constexpr float skin_lo = 0.3f;
+      constexpr float skin_hi = 2.0f;
+      constexpr int smooth_hi = 20;
+      constexpr float grain_lo = 0.05f;
+      constexpr float grain_hi = 2.0f;
+      constexpr float thickness_hi = 2.0f;
+      constexpr float ior_hi = 2.5f;
+      constexpr float stiffness_lo = 0.5f;
+      constexpr float stiffness_hi = 40.0f;
+      constexpr float friction_lo = 5.0f;
+      constexpr float friction_hi = 60.0f;
+      constexpr float harden_hi = 30.0f;
+   }
+
+   // Smoke (REGISTER_NODE SmokeNode)
+   namespace Smoke
+   {
+      constexpr int detail_lo = 24;
+      constexpr int detail_hi = 256;
+      constexpr float size_lo = 0.2f;
+      constexpr float size_hi = 20.0f;
+      constexpr float pos_lo = -10.0f;
+      constexpr float pos_hi = 10.0f;
+      constexpr float radius_lo = 0.02f;
+      constexpr float radius_hi = 3.0f;
+      constexpr float rate_hi = 20.0f;
+      constexpr float push_lo = -10.0f;
+      constexpr float push_hi = 10.0f;
+      constexpr float unit_hi = 5.0f;
+      constexpr float speed_hi = 4.0f;
+      constexpr float density_hi = 60.0f;
+      constexpr float bright_hi = 20.0f;
+      constexpr int steps_lo = 16;
+      constexpr int steps_hi = 512;
+      constexpr float distance_lo = 0.2f;
+      constexpr float distance_hi = 40.0f;
+   }
+
    // Cloth (REGISTER_NODE ClothNode)
    namespace Cloth
    {
@@ -694,6 +854,7 @@ namespace params
       constexpr float spin_y_hi = 20.0f;
       constexpr float spin_z_lo = -20.0f;
       constexpr float spin_z_hi = 20.0f;
+      constexpr int kick_body_hi = 256;
       constexpr float kick_time_hi = 20.0f;
       constexpr float kick_time_lo = 0.0f;
       constexpr float kick_x_lo = -20.0f;

@@ -11,6 +11,7 @@
 #include "app/ui/design/components/MenuParts.h"
 #include "app/ui/design/components/FieldWell.h"
 #include "app/ui/design/components/StateRing.h"
+#include "app/ui/design/components/PanelKit.h"
 #include "app/ui/design/components/PerfParts.h"
 #include "app/ui/design/components/Surface.h"
 #include "app/ui/design/UiType.h"
@@ -529,7 +530,7 @@ namespace app
                if (MenuParts::Item(L("Radio Selector (2x1)"), nullptr, elem.kind == 7)) { PushUndoCheckpoint(); elem.kind = 7; }
                if (MenuParts::Item(L("Bipolar Knob (1x1)"), nullptr, elem.kind == 8)) { PushUndoCheckpoint(); elem.kind = 8; }
                if (MenuParts::Item(L("Step Gate (3x1)"), nullptr, elem.kind == 9)) { PushUndoCheckpoint(); elem.kind = 9; }
-               ImGui::EndMenu();
+               MenuParts::EndMenu();
             }
 
             MenuParts::Separator();
@@ -648,7 +649,7 @@ namespace app
                   elem.midiDeviceY = 0; elem.midiChannelY = -1; elem.midiControllerY = -1; elem.midiIsNoteY = false;
                   if (gPerfMidiLearnIdx == (int)elemIdx) gPerfMidiLearnIdx = -1;
                }
-               ImGui::EndMenu();
+               MenuParts::EndMenu();
                }
             }
             else // Regular single-axis control
@@ -728,7 +729,7 @@ namespace app
                         if (gPerfMidiLearnIdx == (int)elemIdx) gPerfMidiLearnIdx = -1;
                      }
                   }
-                  ImGui::EndMenu();
+                  MenuParts::EndMenu();
                }
             }
 
@@ -742,7 +743,7 @@ namespace app
                   const ImVec4 c = ColourChip::Tint(pick);
                   elem.colorR = c.x; elem.colorG = c.y; elem.colorB = c.z;
                }
-               ImGui::EndMenu();
+               MenuParts::EndMenu();
             }
 
             MenuParts::EndPopup();
@@ -760,7 +761,7 @@ namespace app
              (ImGui::IsItemDeactivated() && gPerfRenamingElementIdx == (int)elemIdx))
          {
             // Enter or leaving the field: either way the rename is one undo step.
-            if (elem.label != gPerfRenameElementBuffer)
+            if (PanelKit::Renamed(elem.label, displayLabel, gPerfRenameElementBuffer, sizeof(gPerfRenameElementBuffer)))
             {
                PushUndoCheckpoint("Performance: Rename Control");
                elem.label = gPerfRenameElementBuffer;
@@ -2354,7 +2355,7 @@ namespace app
             if (MenuParts::Item(L("Left"), nullptr, gPerfPanelDock == 2)) gPerfPanelDock = 2;
             if (MenuParts::Item(L("Top"), nullptr, gPerfPanelDock == 3)) gPerfPanelDock = 3;
             if (MenuParts::Item(L("Floating Window"), nullptr, gPerfPanelDock == kDockFloating)) gPerfPanelDock = kDockFloating;
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
          MenuParts::Separator();
          if (MenuParts::SubMenu(L("+ Add Control")))
@@ -2370,7 +2371,7 @@ namespace app
             if (MenuParts::Item(L("Radio Selector (2x1)"))) AddPerfElementToCurrentPage(7);
             if (MenuParts::Item(L("Bipolar Pan Knob (1x1)"))) AddPerfElementToCurrentPage(8);
             if (MenuParts::Item(L("Step Gate Ribbon (3x1)"))) AddPerfElementToCurrentPage(9);
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
          if (MenuParts::Item(L("Clear Page Controls")))
          {

@@ -7,7 +7,7 @@ description: "Turn a bug report, findings, screenshot or idea into a verified, f
 
 Turn a raw bug report, a pasted list of code-review findings, a screenshot of broken UI, or a vague "we should add a node for X" idea into a verified, technically-precise implementation prompt for a fresh Claude Code session on Infinite. Investigates the actual codebase first (grep/read main.cpp, ARCHITECTURE.md, src/nodes/, src/core/) to confirm every claim is real and pin down exact files/lines/functions before writing anything — never restates the input at face value. Use whenever asked "is this a real bug", "are these fixes needed", "write me a prompt for this", "make a prompt for a new session", "should I fix this", "critically evaluate this", or when the user describes a UI glitch, pastes review findings, or floats a new node idea for Infinite and wants it turned into something actionable, even if they don't use the word "prompt" or "skill" explicitly.
 
-Paths below are relative to the repo root (`/Users/namansoni/infinite`), not
+Paths below are relative to the repo root (`/Users/namansoni/Infinite/repo`), not
 this skill directory.
 
 ## What this is for
@@ -157,10 +157,10 @@ zero memory of this conversation. Structure:
 - **Always end with a build step.** This is a compiled macOS app, not
   something you can smoke-test by reading source. Include:
   ```
-  cmake --build build -j"$(sysctl -n hw.ncpu)"
+  python3 scripts/ibuild.py plan && python3 scripts/ibuild.py build
   ```
-  (reuses the existing configured `build/` tree — see `run-infinite-hygiene`
-  for the fuller build/test story) and tell the implementer to confirm it
+  (dev build in `build-dev/`; never a raw `cmake --build` or `make -jN`, which
+  froze the 8 GB Mac; see `build-discipline`) and tell the implementer to confirm it
   compiles clean, not just that the edit "looks right." If the change
   touches a geometry-consuming node, also tell it to run
   `.claude/skills/geometry-transform-sweep/driver.sh` before considering it

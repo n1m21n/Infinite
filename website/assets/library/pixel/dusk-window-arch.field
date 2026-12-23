@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Dusk Window Arch",
+    "author": "Infinite",
+    "description": "An arched twilight window framing layered violet dusk bands, a pale moon, and softly drifting cloud ribbons using the Creative Studio teri-dusk palette.",
+    "domain": "pixel",
+    "palette": "teri-dusk",
+    "reference_loop": "taste-glass-perfume-bottle-exhales-a-dri"
+  },
+  "device": {
+    "code": "# Dusk Window Arch (Field Pixel)\n# Palette: Creative Studio \"teri-dusk\"\n# Reference mood: calm arched frame with drifting dusk mist\nparam float archWidth = 0.34 [0.20, 0.48];\nparam float drift = 0.45 [0.1, 1.5];\nparam float mist = 0.65 [0.2, 1.0];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\npaper = vec3(0.929, 0.910, 0.859);\nviolet = vec3(0.361, 0.255, 0.753);\nplum = vec3(0.251, 0.157, 0.298);\nrose = vec3(0.906, 0.271, 0.384);\nink = vec3(0.086, 0.047, 0.094);\n\nrectD = max(abs(p.x) - archWidth, abs(p.y + 0.12) - 0.34);\ncircD = length(vec2(p.x, p.y - 0.08)) - archWidth;\narchD = min(rectD, circD);\ninside = smoothstep(0.006, -0.006, archD);\nskyT = clamp((p.y + 0.4) / 0.85, 0.0, 1.0);\nsky = mix(rose, violet, smoothstep(0.1, 0.72, skyT));\nsky = mix(sky, paper, exp(-pow((p.y - 0.12) * 7.0, 2.0)) * mist);\nb1 = -0.02 + 0.028 * sin(p.x * 5.5 + t * drift);\nsky = mix(sky, paper, smoothstep(b1 + 0.006, b1 - 0.006, p.y) * 0.82);\ncol = mix(ink, sky, inside);\n",
+    "params": {
+      "archWidth": 0.34,
+      "drift": 0.45,
+      "mist": 0.65
+    }
+  }
+}

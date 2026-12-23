@@ -250,8 +250,9 @@ expensive because the user acts on these.
   field is invisible in a hunk and obvious in the file.
 - **Build it.** If the change is substantial:
   ```bash
-  .claude/skills/run-infinite-hygiene/driver.sh
+  .claude/skills/run-infinite-hygiene/driver.sh --auto
   ```
+  Once, on the finished change; skip it if it already passed on this code.
   For an audio node specifically, `.claude/skills/audio-node-sweep/driver.sh`;
   for a geometry node, `.claude/skills/geometry-transform-sweep/driver.sh`.
   A sweep failure is a confirmed finding with a reproduction attached — worth

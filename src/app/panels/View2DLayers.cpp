@@ -405,7 +405,7 @@ void TransformSubMenu(Scene2DNode* doc)
          FlipSelection(doc, v == 1);
          RecordTransform(2, 0.0f, v == 1);
       }
-   ImGui::EndMenu();
+   MenuParts::EndMenu();
 }
 
 // Layer > Combine Shapes with two or more vector layers selected: they merge into the top one (PhotoCraft
@@ -443,7 +443,7 @@ void CombineShapesSubMenu(Scene2DNode* doc)
    for (int i = 0; i < 4; i++)
       if (MenuParts::Item(T(kCombineNames[i])))
          CombineShapes(doc, i);
-   ImGui::EndMenu();
+   MenuParts::EndMenu();
 }
 
 void AlignSubMenus(Scene2DNode* doc)
@@ -469,7 +469,7 @@ void AlignSubMenus(Scene2DNode* doc)
       for (int i = 0; i < 3; i++)
          if (MenuParts::Item(T(kTo[i]), nullptr, sAlignTo == i))
             sAlignTo = i;
-      ImGui::EndMenu();
+      MenuParts::EndMenu();
    }
    if (sSel.size() > 1 && MenuParts::SubMenu(T("Distribute")))
    {
@@ -493,9 +493,9 @@ void AlignSubMenus(Scene2DNode* doc)
          for (const auto& g : kGaps)
             if (MenuParts::Choice(T(g.label), sDistSpacing == g.gap))
                sDistSpacing = g.gap;
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
-      ImGui::EndMenu();
+      MenuParts::EndMenu();
    }
 }
 
@@ -598,7 +598,7 @@ void FreeTransformMenu(Scene2DNode* doc)
             doc->WarpLayerStyle(a->id, st, 50.0f, 0.0f, 0.0f, false);
             Touch();
          }
-      ImGui::EndMenu();
+      MenuParts::EndMenu();
    }
    MenuParts::Separator();
    if (MenuParts::Item(T("Rotate 180°"))) TurnSelection(doc, 180.0f);
@@ -1248,7 +1248,7 @@ void LayerMenu(Scene2DNode* doc, Layer* l)
             sPending.what = Pending::DupToDoc;
             sPending.uid = 0;
          }
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       MenuParts::Separator();
       if (MenuParts::Item(T("Select Layer Pixels"), nullptr, false, !fill && !adj)) SelectLayerPixels(doc, id, Scene2DNode::kSelNew);
@@ -1280,7 +1280,7 @@ void LayerMenu(Scene2DNode* doc, Layer* l)
          if (MenuParts::Item(T("Roughen"))) { PushUndoCheckpoint("Roughen deform"); Scene2DNode::DeformShape(*pk, 1, 10.0f, 2.0f); sTool = kNode; Touch(); }
          if (MenuParts::Item(T("Twist"))) { PushUndoCheckpoint("Twist deform"); Scene2DNode::DeformShape(*pk, 2, 24.0f, 1.5f); sTool = kNode; Touch(); }
          if (MenuParts::Item(T("Bulge"))) { PushUndoCheckpoint("Bulge deform"); Scene2DNode::DeformShape(*pk, 3, 28.0f, 1.0f); sTool = kNode; Touch(); }
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::Item(T("Reset Distort"), nullptr, false, l->warpOn))
       {
@@ -1293,7 +1293,7 @@ void LayerMenu(Scene2DNode* doc, Layer* l)
       MenuParts::Separator();
       MenuParts::Check(T("Add \"copy\" to Copies"), &Scene2DNode::sCopySuffix);
       MenuParts::Check(T("Default Masks on Fill Layers"), &Scene2DNode::sDefaultFillMasks);
-      ImGui::EndMenu();
+      MenuParts::EndMenu();
    }
    TransformSubMenu(doc);
    // Arrange: where the layer sits (stack, alignment) and what it is grouped, clipped or linked with.
@@ -1325,7 +1325,7 @@ void LayerMenu(Scene2DNode* doc, Layer* l)
          Touch();
       }
       LinkItems(doc);
-      ImGui::EndMenu();
+      MenuParts::EndMenu();
    }
    // Mask: pixel and vector masks, one family.
    if (MenuParts::SubMenu(T("Mask"), masked))
@@ -1355,7 +1355,7 @@ void LayerMenu(Scene2DNode* doc, Layer* l)
          Touch();
       }
       if (MenuParts::Item(T("Delete Vector Mask"), nullptr, false, l->hasVMask)) sPending.what = Pending::RemoveVMask;
-      ImGui::EndMenu();
+      MenuParts::EndMenu();
    }
    // Merge: Photoshop's merges, the picture as it looks into one pixel layer.
    if (MenuParts::SubMenu(T("Merge")))
@@ -1375,7 +1375,7 @@ void LayerMenu(Scene2DNode* doc, Layer* l)
                   MatchColorFrom(doc, id, other);
          if (MenuParts::Item(T("Neutralize")))
             MatchColorFrom(doc, id, nullptr, 0.0f, true);
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       MenuParts::Separator();
       if (MenuParts::Item(T("Merge Visible"), Keymap::Text(Keymap::Act::V2MergeVisible), false, pic)) sPending.what = Pending::MergeVisible;
@@ -1383,7 +1383,7 @@ void LayerMenu(Scene2DNode* doc, Layer* l)
       // A group flattens alone: its layers become one pixel layer, every other layer and group stays as it is.
       if (MenuParts::Item(T("Flatten Group"), nullptr, false, grp)) sPending.what = Pending::FlattenGroup;
       if (MenuParts::Item(T("Flatten Image"), nullptr, false, pic)) sPending.what = Pending::Flatten;
-      ImGui::EndMenu();
+      MenuParts::EndMenu();
    }
    // Convert: the layer into another kind, a node, or a file.
    if (MenuParts::SubMenu(T("Convert")))
@@ -1425,12 +1425,12 @@ void LayerMenu(Scene2DNode* doc, Layer* l)
          CanvasLink::PickMenuItem(PickSpec(true));
       }
       else if (MenuParts::SubMenu(T("Replace with"), false))
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       if (MenuParts::Item(T("Layer as Output"), nullptr, l->output, pic)) sPending.what = Pending::LayerOutput;
       if (MenuParts::Item(T("Effect on Below"), nullptr, l->below, pic && doc->CanTakeBelow(*l))) sPending.what = Pending::LayerBelow;
       MenuParts::Separator();
       ExportLayerMenu(doc, id);
-      ImGui::EndMenu();
+      MenuParts::EndMenu();
    }
    MenuParts::Separator();
    if (MenuParts::Item(grp ? T("Delete Group") : adj ? T("Delete Adjustment") : T("Delete Layer"), "Delete"))
@@ -1682,9 +1682,12 @@ void DrawLayerRows(Scene2DNode* doc, int parent, int depth, float w)
             const bool done = FieldWell::InputText("##rename", sRenameBuf, sizeof(sRenameBuf), ImGuiInputTextFlags_EnterReturnsTrue);
             if (done || ImGui::IsItemDeactivated())
             {
-               PushUndoCheckpoint("Rename layer");
-               l->name = sRenameBuf;
-               Touch();
+               if (PanelKit::Renamed(l->name, LayerName(*l), sRenameBuf, sizeof(sRenameBuf)))
+               {
+                  PushUndoCheckpoint("Rename layer");
+                  l->name = sRenameBuf;
+                  Touch();
+               }
                sRename = 0;
             }
          }
@@ -2146,7 +2149,7 @@ void DrawLayerTab(Scene2DNode* doc, int part)
             FieldLabel(T("Image"));
             if (ActionButton::Draw((shown + "##v2dfillimg").c_str(), ImVec2(sFieldW, 0.0f), ActionButton::Kind::Plain))
             {
-               const std::string path = Platform::OpenImageDialog();
+               const std::string path = AskOpenImage();
                if (!path.empty())
                {
                   PushUndoCheckpoint("Fill image");

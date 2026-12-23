@@ -186,7 +186,7 @@ namespace
    // A patch under construction: scene.Graph's add/connect, writing .inf lines.
    struct Graph
    {
-      std::vector<std::string> lines { "infinite-patch 1", "rev 2" };
+      std::vector<std::string> lines { "infinite-patch 1", "rev 3" };
       std::map<int, std::string> types;
       std::set<std::pair<int, int>> used; // (dst, slot) already wired
       int n = 0;

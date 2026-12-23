@@ -26,6 +26,11 @@ void DelayKernel::PushParams(const AudioEffectNode& node, double sampleRate)
    mMailbox.Push(kFlutter, node.Param("flutter"));
    mMailbox.Push(kSaturation, node.Param("saturation"));
    mMailbox.Push(kDiffusion, node.Param("diffusion"));
+   mFeedbackParam.store(node.ParamIndex("feedback"), std::memory_order_relaxed);
+   mToneParam.store(node.ParamIndex("tone"), std::memory_order_relaxed);
+   mTimeMsParam.store(node.ParamIndex("timeMs"), std::memory_order_relaxed);
+   mPanParam.store(node.ParamIndex("pan"), std::memory_order_relaxed);
+   mDuckingParam.store(node.ParamIndex("ducking"), std::memory_order_relaxed);
 }
 
 namespace
@@ -57,7 +62,13 @@ namespace
    }
 }
 
-void DelayKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*sidechain*/, AudioBuffer& out)
+void DelayKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* sidechain, AudioBuffer& out)
+{
+   ProcessBlockWithMod(in, sidechain, out, AudioMod::BlockView());
+}
+
+void DelayKernel::ProcessBlockWithMod(const AudioBuffer& in, const AudioBuffer* /*sidechain*/, AudioBuffer& out,
+                                      const AudioMod::BlockView& mod)
 {
    const int numChannels = std::min(in.numChannels, std::min(out.numChannels, 2));
    const bool bounce = mBounce.load(std::memory_order_relaxed) != 0;
@@ -65,16 +76,21 @@ void DelayKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*sidec
    const int rateDiv = mRateDiv.load(std::memory_order_relaxed);
    const bool analog = mAnalog.load(std::memory_order_relaxed) != 0;
    const int lineCapacitySamples = (int)std::ceil(kMaxDelaySeconds * (float)mSampleRate) - 8;
+   const float* feedbackMod = mod.Active() ? mod.BufferFor(mFeedbackParam.load(std::memory_order_relaxed)) : nullptr;
+   const float* toneMod = mod.Active() ? mod.BufferFor(mToneParam.load(std::memory_order_relaxed)) : nullptr;
+   const float* timeMod = mod.Active() ? mod.BufferFor(mTimeMsParam.load(std::memory_order_relaxed)) : nullptr;
+   const float* panMod = mod.Active() ? mod.BufferFor(mPanParam.load(std::memory_order_relaxed)) : nullptr;
+   const float* duckMod = mod.Active() ? mod.BufferFor(mDuckingParam.load(std::memory_order_relaxed)) : nullptr;
 
    float blockDryPeak = 0.0f, blockWetPeak = 0.0f;
 
    for (int i = 0; i < out.numFrames; i++)
    {
-      const float feedbackFrac = mMailbox.SmoothedValue(kFeedbackPct) / 100.0f; // >1.0 is legal (self-oscillation)
-      const float tone = mMailbox.SmoothedValue(kTone);
-      const float freeMs = mMailbox.SmoothedValue(kFreeMs);
-      const float pan = std::clamp(mMailbox.SmoothedValue(kPan), -1.0f, 1.0f);
-      const float ducking = std::clamp(mMailbox.SmoothedValue(kDucking), 0.0f, 1.0f);
+      const float feedbackFrac = (feedbackMod != nullptr ? feedbackMod[i] : mMailbox.SmoothedValue(kFeedbackPct)) / 100.0f; // >1.0 is legal (self-oscillation)
+      const float tone = toneMod != nullptr ? toneMod[i] : mMailbox.SmoothedValue(kTone);
+      const float freeMs = timeMod != nullptr ? timeMod[i] : mMailbox.SmoothedValue(kFreeMs);
+      const float pan = std::clamp(panMod != nullptr ? panMod[i] : mMailbox.SmoothedValue(kPan), -1.0f, 1.0f);
+      const float ducking = std::clamp(duckMod != nullptr ? duckMod[i] : mMailbox.SmoothedValue(kDucking), 0.0f, 1.0f);
 
       // Time: tempo-synced RateDivision or a free millisecond value, run
       // through its own slow (20ms) smoother so a time change sweeps rather
@@ -104,7 +120,9 @@ void DelayKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*sidec
             mDelaySmootherAnalog.SetImmediate(targetSamples);
             mDelaySmootherAnalogInit = true;
          }
-         const float rawDelaySamples = mDelaySmootherAnalog.Process(targetSamples);
+         const float rawDelaySamples = timeMod != nullptr
+            ? (mDelaySmootherAnalog.SetImmediate(targetSamples), targetSamples)
+            : mDelaySmootherAnalog.Process(targetSamples);
          // Wow 0.5 is the 2.5 ms this mode always swung by; flutter adds up
          // to 0.25 ms at the capstan's ~6.5 Hz.
          const float wowMod = mWowFlutter.Advance(0.5f, 0.4f, 4.2f, mSampleRate) * wow * 0.005f;
@@ -119,7 +137,9 @@ void DelayKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*sidec
             mDelaySmoother.SetImmediate(targetSamples);
             mDelaySmootherInit = true;
          }
-         delaySamples = mDelaySmoother.Process(targetSamples);
+         delaySamples = timeMod != nullptr
+            ? (mDelaySmoother.SetImmediate(targetSamples), targetSamples)
+            : mDelaySmoother.Process(targetSamples);
       }
       // The diffused tap is read early by the chain's length, so the loop
       // through it is still `delaySamples` long.

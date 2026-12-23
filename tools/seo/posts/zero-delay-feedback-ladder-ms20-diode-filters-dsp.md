@@ -1,7 +1,7 @@
 ---
 title: Zero-delay feedback ladder, MS-20, and diode filters in C++
 seo_title: ZDF Ladder, MS-20, and Diode Filter DSP | Infinite
-description: How Infinite implements zero-delay feedback Moog ladder, MS-20 Sallen-Key, and TB-303 diode ladder filters in C++ using trapezoidal integration and Newton iteration.
+description: How Infinite builds zero-delay feedback Moog ladder, MS-20 Sallen-Key, and TB-303 diode filters in C++ using trapezoidal integration.
 date: 2026-12-09
 category: product
 tags: [audio dsp, virtual analog, zdf filter, c++, synthesis]

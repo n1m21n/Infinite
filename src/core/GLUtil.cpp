@@ -1,4 +1,5 @@
 #include "GLUtil.h"
+#include "core/GlContext.h"
 
 #include "gl3.h"
 #include "BenchReport.h"
@@ -94,7 +95,7 @@ namespace GLUtil
 
    static unsigned int EnsureQuad()
    {
-      GLFWwindow* context = glfwGetCurrentContext();
+      GLFWwindow* context = CurrentGlWindow();
       auto it = sQuadVaos.find(context);
       if (it != sQuadVaos.end() && it->second != 0)
          return it->second;
@@ -141,7 +142,7 @@ namespace GLUtil
 
    void ReleaseCurrentContextResources()
    {
-      GLFWwindow* context = glfwGetCurrentContext();
+      GLFWwindow* context = CurrentGlWindow();
       auto it = sQuadVaos.find(context);
       if (it == sQuadVaos.end())
          return;

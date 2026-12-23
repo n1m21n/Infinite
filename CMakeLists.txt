@@ -515,6 +515,8 @@ set(COMMON_SOURCES
     src/app/graph/PatchShare.cpp
     src/app/graph/PatchIO.cpp
     src/app/graph/OfflineGraph.cpp
+    src/app/AudioDaemon.cpp
+    src/audio/AudioOptimizer.cpp
     src/app/graph/NoteGen.cpp
     src/app/graph/NeuralSampleGen.cpp
     src/app/graph/RoleCritic.cpp
@@ -552,6 +554,7 @@ set(COMMON_SOURCES
     src/app/panels/View3DPanel.cpp
     src/app/panels/View2DPanel.cpp
     src/app/panels/View2DHistory.cpp
+    src/app/panels/View2DActions.cpp
     src/app/panels/View2DCore.cpp
     src/app/panels/View2DWidgets.cpp
     src/app/panels/View2DPaint.cpp
@@ -598,6 +601,8 @@ set(COMMON_SOURCES
     src/app/selftest/AudioStressTests.cpp
     src/app/selftest/VisualStressTests.cpp
     src/app/selftest/AudioSweepTests.cpp
+    src/app/selftest/AudioFeedbackTests.cpp
+    src/app/selftest/AudioDaemonTests.cpp
     src/app/selftest/AvRecTests.cpp
     src/app/selftest/ImgAudit.cpp
     src/app/selftest/UiAudit.cpp
@@ -626,6 +631,7 @@ set(COMMON_SOURCES
     src/app/selftest/PresetTests.cpp
     src/app/selftest/SynthAudit.cpp
     src/app/selftest/NoteAudit.cpp
+    src/app/selftest/SeqTimingTests.cpp
     src/app/selftest/NoteGenTest.cpp
     src/app/selftest/IoAudit.cpp
     src/app/selftest/GeoAudit.cpp
@@ -650,6 +656,7 @@ set(COMMON_SOURCES
     src/app/selftest/ThreeDBench.cpp
     src/app/selftest/RhiTests.cpp
     src/app/selftest/EngineTests.cpp
+    src/app/selftest/LightMoveTest.cpp
     src/app/selftest/FlowTests.cpp
     src/app/selftest/SpatialTests.cpp
     src/app/selftest/PlatformTests.cpp
@@ -748,8 +755,24 @@ set(COMMON_SOURCES
     src/arrange/ArrangeMediaImport.cpp
     src/core/RemoteControl.cpp
     src/platform/common/ProcessTree.cpp
+    src/platform/common/OffscreenGl.cpp
     src/core/InfiniteCli.cpp
+    src/core/InfiniteScript.cpp
+    src/core/InfiniteMcp.cpp
     src/app/graph/RpcTerminal.cpp
+    src/app/graph/ApiRegistry.cpp
+    src/app/graph/ApiField.cpp
+    src/app/graph/ApiScene.cpp
+    src/app/graph/ApiTree.cpp
+    src/app/graph/ApiScene3D.cpp
+    src/app/graph/ApiView2D.cpp
+    src/app/graph/ApiNotes.cpp
+    src/app/graph/ApiFieldBoxes.cpp
+    src/app/graph/ApiStudio.cpp
+    src/app/graph/ApiScript.cpp
+    src/app/graph/ApiWhy.cpp
+    src/app/graph/ApiMeasure.cpp
+    src/app/graph/ApiLearn.cpp
     src/app/graph/RpcApp.cpp
     src/app/graph/RpcTimeline.cpp
     src/core/PatchJson.cpp
@@ -887,8 +910,31 @@ set(COMMON_SOURCES
     src/nodes/PathNode.cpp
     src/nodes/GeometryTableNode.cpp
     src/nodes/OceanNode.cpp
+    src/nodes/TerrainNode.cpp
+    src/core/Terrain.cpp
+    src/core/Walker.cpp
+    src/core/Walker3.cpp
+    src/core/WalkerRise.cpp
+    src/core/Figure.cpp
+    src/nodes/WalkerNode.cpp
+    src/nodes/TreeNode.cpp
+    src/nodes/ForestNode.cpp
+    src/core/Tree.cpp
+    src/core/Forest.cpp
     src/nodes/SimulationNodes.cpp
+    src/nodes/WindFieldNode.cpp
+    src/nodes/SimMesh.cpp
+    src/nodes/SmokeSolver.cpp
+    src/nodes/SmokeNode.cpp
+    src/nodes/SimParticles.cpp
+    src/nodes/SimSurface.cpp
+    src/nodes/LiquidSolver.cpp
+    src/nodes/GranularSolver.cpp
+    src/nodes/SimBoxNode.cpp
     src/nodes/SimThreads.cpp
+    src/nodes/SimCompute.cpp
+    src/nodes/SimCollide.cpp
+    src/nodes/ClothSolver.cpp
     src/nodes/RigidBodyNode.cpp
     src/nodes/LSystemNode.cpp
     src/nodes/GenerativeNodes.cpp
@@ -946,6 +992,7 @@ set(COMMON_SOURCES
     src/platform/ndi/NdiRuntime.cpp
     src/nodes/ProjectionNode.cpp
     src/nodes/AudioNodes.cpp
+    src/nodes/AudioFeedbackNode.cpp
     src/nodes/SpatialMixerNode.cpp
     src/audio/dsp/HrtfSet.cpp
     src/audio/dsp/HrtfKemarData.cpp
@@ -1046,6 +1093,7 @@ file(GLOB INFINITE_NOTO_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/ext
 
 set(APPLE_SOURCES
     src/engine/rhi/MetalDevice.mm
+    src/nodes/SimComputeMetal.mm
     src/platform/Platform.mm
     src/platform/MidiOutMac.mm
     src/platform/HeadTracker.mm
@@ -1233,6 +1281,10 @@ endif()
 add_executable(sketch-check src/core/sketch/SketchCheck.cpp src/core/sketch/SketchEngine.cpp)
 target_include_directories(sketch-check PRIVATE src/core/sketch)
 target_link_libraries(sketch-check PRIVATE sketch_deps lunasvg_lib)
+
+# The muscle walker on its own: flat, slopes, stairs, pushes (docs/plans/3d-goals, G1).
+add_executable(walker-check src/core/WalkerCheck.cpp src/core/Walker.cpp)
+target_include_directories(walker-check PRIVATE src)
 
 # Headless checks for the Sample Studio's slice document and render (docs/plans/sample-studio/SLICE-EDITOR.md).
 add_executable(slice-check src/audio/SliceCheck.cpp src/audio/SliceSet.cpp src/audio/SliceRender.cpp)
@@ -1979,7 +2031,7 @@ endif()
 
 if(APPLE)
     target_include_directories(Infinite PRIVATE "${ORT_MAC_INCLUDE_DIR}")
-    set_source_files_properties(src/engine/rhi/MetalDevice.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
+    set_source_files_properties(src/engine/rhi/MetalDevice.mm src/nodes/SimComputeMetal.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
     set_source_files_properties(src/platform/Platform.mm src/platform/MidiOutMac.mm src/platform/HeadTracker.mm src/audio/AudioFileWriter.mm
         PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
     set_source_files_properties(${SYPHON_SOURCES}

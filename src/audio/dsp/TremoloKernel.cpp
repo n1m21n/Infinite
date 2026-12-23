@@ -13,9 +13,18 @@ void TremoloKernel::PushParams(const AudioEffectNode& node, double sampleRate)
    mSync.store(node.Param("sync") != 0.0f ? 1 : 0, std::memory_order_relaxed);
    mRateDiv.store(std::clamp((int)(node.Param("rateDiv") + 0.5f), 0, MusicTime::kNumRateDivisions - 1),
                   std::memory_order_relaxed);
+   mRateParam.store(node.ParamIndex("rate"), std::memory_order_relaxed);
+   mDepthParam.store(node.ParamIndex("depth"), std::memory_order_relaxed);
+   mStereoPhaseParam.store(node.ParamIndex("stereoPhase"), std::memory_order_relaxed);
 }
 
-void TremoloKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*sidechain*/, AudioBuffer& out)
+void TremoloKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* sidechain, AudioBuffer& out)
+{
+   ProcessBlockWithMod(in, sidechain, out, AudioMod::BlockView());
+}
+
+void TremoloKernel::ProcessBlockWithMod(const AudioBuffer& in, const AudioBuffer* /*sidechain*/, AudioBuffer& out,
+                                        const AudioMod::BlockView& mod)
 {
    const int numChannels = std::min(in.numChannels, std::min(out.numChannels, 8));
    const int shape = mShape.load(std::memory_order_relaxed);
@@ -23,6 +32,9 @@ void TremoloKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*sid
    const bool rampDown = shape == 3;
    const bool sync = mSync.load(std::memory_order_relaxed) != 0;
    const int rateDiv = mRateDiv.load(std::memory_order_relaxed);
+   const float* rateMod = mod.Active() ? mod.BufferFor(mRateParam.load(std::memory_order_relaxed)) : nullptr;
+   const float* depthMod = mod.Active() ? mod.BufferFor(mDepthParam.load(std::memory_order_relaxed)) : nullptr;
+   const float* stereoPhaseMod = mod.Active() ? mod.BufferFor(mStereoPhaseParam.load(std::memory_order_relaxed)) : nullptr;
 
    for (int i = 0; i < out.numFrames; i++)
    {
@@ -33,10 +45,11 @@ void TremoloKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*sid
          rateHz = (float)MusicTime::HzForRateDivision((MusicTime::RateDivision)rateDiv, bpm);
       }
       else
-         rateHz = std::max(0.0f, mMailbox.SmoothedValue(kRateHz));
+         rateHz = std::max(0.0f, rateMod != nullptr ? rateMod[i] : mMailbox.SmoothedValue(kRateHz));
 
-      const float depth = std::clamp(mMailbox.SmoothedValue(kDepth), 0.0f, 1.0f);
-      const float stereoPhaseCycles = std::clamp(mMailbox.SmoothedValue(kStereoPhaseDeg), 0.0f, 180.0f) / 360.0f;
+      const float depth = std::clamp(depthMod != nullptr ? depthMod[i] : mMailbox.SmoothedValue(kDepth), 0.0f, 1.0f);
+      const float stereoPhaseCycles = std::clamp(
+         stereoPhaseMod != nullptr ? stereoPhaseMod[i] : mMailbox.SmoothedValue(kStereoPhaseDeg), 0.0f, 180.0f) / 360.0f;
 
       mOsc.SetFrequency(rateHz, mSampleRate);
 

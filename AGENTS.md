@@ -24,6 +24,7 @@ One owner per topic: if two files seem to disagree, the skill named in this tabl
 | `field-testing` | Field | Testing Field changes (corpus at `tests/field/corpus.txt`) |
 | `field-pixel-presets` | Field | Writing Field Pixel presets that look right first time |
 | `field-modifier-presets` | Field | Writing Field Modifier (geometry) presets |
+| `field-coder` | Field | The local coding model: engine, CLI, server and MCP tools for Field, Sketch, GLSL and `.inf` |
 | `new-audio-node` | New node | Adding an audio/note/synth node |
 | `new-compositing-node` | New node | Adding a compositing node |
 | `new-effect-node` | New node | Adding an Effects/Color node (FilterDef pattern) |
@@ -64,6 +65,7 @@ One owner per topic: if two files seem to disagree, the skill named in this tabl
 | `infinite-code-review` | Process | Review code against Infinite's four standards |
 | `prior-art-scout` | Process | Search peer repos and public fixes for platform/audio/packaging problems |
 | `infinite-lifecycle` | Process | The map: product/build/rule loops, 12 stages + gates, lanes with done checks, who decides, rule precedence |
+| `research-standard` | Process | Research studies: pre-registered hypotheses, proofs, reproducible artifacts, publishing |
 | `git-branch-workflow` | Process | Branch-per-feature workflow for this repo |
 | `windows-parity` | Platform | Writing Windows-safe code from macOS |
 | `linux-parity` | Platform | Writing Linux-safe code; the container+Xvfb rig |
@@ -73,10 +75,14 @@ One owner per topic: if two files seem to disagree, the skill named in this tabl
 | `run-infinite-hygiene` | Release | Build/test/self-test harness; owns the "Efficient routes" table |
 | `ci-preflight` | Release | Run what CI runs before pushing, classify a red run from a catalog, gate releases on a green run for the exact commit |
 | `ci-failure-triage` | Release | Read a failed CI run once, name the cause, fix every candidate in one push (owns the CL.exe crash recipe) |
+| `release-bughunt` | Release | The pre-release bug hunt: categories A-L, severities, entry/exit criteria, gate runner |
+| `patch-variation` | Release | Mutate real user patches headless to find crashes, hangs, NaN and non-determinism |
 | `ship-infinite` | Release | Full release/build/publish workflow |
 | `release-notes-audit` | Release | Verify release notes match actual code |
 
 ## Agents (`.claude/agents/`)
+
+Starting one needs the owner's yes. Without it, do the step yourself by following the agent's file.
 
 | Agent | When |
 |---|---|

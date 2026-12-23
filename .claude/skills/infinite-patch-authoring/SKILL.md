@@ -101,8 +101,8 @@ expr <dst> <param|key> <expression>        glob <name> <expression>
   `art/prism/gen_prism.py` is the easiest way to iterate.
 - **A missing key is today's default.** Leave out what you do not change: modulators get fps-independent
   maths and seeded S&H, samplers play at the right pitch on every device rate, and so on. Only a node with
-  a `flags` line, in a file with no `rev 2` line, loads as a patch the GUI saved before those fixes; if
-  you write `flags` (to bypass a node), put `rev 2` on the line after the header. LFO/Random
+  a `flags` line, in a file with no `rev 3` line, loads as a patch the GUI saved before those fixes; if
+  you write `flags` (to bypass a node), put `rev 3` on the line after the header. LFO/Random
   `i rateMode`: 1 synced to `f rateBeats`, 2 `f rateHz`. LFO `i phaseMode`: 0 transport, 1 free,
   2 retrigger (`trig` input).
   Always write `f seed <n>` on Random and on an S&H LFO: without it the seed is the session's next

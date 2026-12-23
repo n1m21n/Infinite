@@ -14,6 +14,8 @@
 //
 //   INFINITE_SIMSPEED=1                run every case
 //   INFINITE_SIMSPEED_ONLY=cloth_100,rb_250   just those
+//   INFINITE_SIMSPEED_WIND=1           a gusty Wind Field blows on every cloth and particle case
+//   INFINITE_SIMSPEED_PNG=DIR          saves the last picture of the smoke cases there
 //   INFINITE_SIMSPEED_SET=cloth.parallelSolve=1,rigid.sleeping=1   knobs for an A/B
 //
 // GL cases (fluid, particles) run when a GL context is current
@@ -25,7 +27,12 @@
 #include "nodes/SimulationNodes.h"
 #include "nodes/RigidBodyNode.h"
 #include "nodes/FluidNode.h"
+#include "nodes/WindFieldNode.h"
+#include "nodes/SandNode.h"
+#include "nodes/LiquidNode.h"
+#include "nodes/SmokeNode.h"
 #include "gl3.h"
+#include "stb_image_write.h"
 
 #include <chrono>
 #include <cmath>
@@ -103,6 +110,16 @@ namespace
          if (!Set(node, pname.c_str(), v))
             printf("SIMSPEED note: %s has no param %s (this build)\n", kind, pname.c_str());
       }
+   }
+
+   // The Wind Field INFINITE_SIMSPEED_WIND=1 patches into a case, or null.
+   IGeometrySource* TestWind()
+   {
+      if (getenv("INFINITE_SIMSPEED_WIND") == nullptr)
+         return nullptr;
+      static WindFieldNode wind;
+      wind.vortex = 3.0f;
+      return &wind;
    }
 
    bool Wanted(const char* name)
@@ -284,6 +301,7 @@ namespace
          col.mesh = *colliderMesh;
          cloth.collider = &col;
       }
+      cloth.windSource = TestWind();
       ApplyOverrides(cloth, "cloth");
       Transport::Instance().SeekBeats(0.0);
       const double ms = Play(cloth, seconds);
@@ -470,6 +488,7 @@ namespace
       ps.lifetime = 2.5f;
       ps.turbulence = 1.0f;
       ps.initialSpeed = 2.0f;
+      ps.windSource = TestWind();
       ApplyOverrides(ps, "particles");
       Transport& tr = Transport::Instance();
       tr.SeekBeats(0.0);
@@ -506,6 +525,140 @@ namespace
       snprintf(extra, sizeof extra, "gpu=%d alive=%zu", ps.OnGpu() ? 1 : 0, alive);
       Report(name, seconds, ms, h, extra);
    }
+
+   void SavePicture(const char* name, unsigned int tex, int w, int h)
+   {
+      const char* dir = getenv("INFINITE_SIMSPEED_PNG");
+      if (dir == nullptr || tex == 0)
+         return;
+      unsigned int fbo = 0;
+      glGenFramebuffers(1, &fbo);
+      glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+      glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex, 0);
+      std::vector<unsigned char> px((size_t)w * h * 3), flipped(px.size());
+      glPixelStorei(GL_PACK_ALIGNMENT, 1);
+      glReadPixels(0, 0, w, h, GL_RGB, GL_UNSIGNED_BYTE, px.data());
+      glBindFramebuffer(GL_FRAMEBUFFER, 0);
+      glDeleteFramebuffers(1, &fbo);
+      const size_t row = (size_t)w * 3;
+      for (int y = 0; y < h; y++)
+         memcpy(&flipped[(size_t)y * row], &px[(size_t)(h - 1 - y) * row], row);
+      stbi_write_png((std::string(dir) + "/" + name + ".png").c_str(), w, h, 3, flipped.data(), (int)row);
+   }
+
+   void SmokeCase(const char* name, int detail, bool fire, bool ball, double seconds)
+   {
+      if (!Wanted(name))
+         return;
+      MeshProbe solid;
+      SmokeNode smoke;
+      smoke.detail = detail;
+      if (fire)
+      {
+         smoke.fuel = 6.0f;
+         smoke.smoke = 0.5f;
+      }
+      if (ball)
+      {
+         solid.mesh = Ball(48, 24, 0.35f, 0.0f, 0.4f, 0.0f);
+         smoke.collider = &solid;
+      }
+      smoke.windSource = TestWind();
+      ApplyOverrides(smoke, "smoke");
+      const int steps = (int)std::lround(seconds * 60.0);
+      smoke.CookIfNeeded(gSpeedFrame++);   // the first cook starts the simulation over
+      Clock c;
+      const bool ok = smoke.Step(steps);
+      const double ms = c.Ms();
+      const float* f = smoke.Solver().Fields();
+      unsigned long long h = 1469598103934665603ULL;
+      double total = 0.0, flame = 0.0;
+      size_t bad = 0;
+      if (ok)
+         for (size_t i = 0; i < smoke.Solver().Cells(); i++)
+         {
+            for (int k = 0; k < 4; k++)
+            {
+               unsigned int bits;
+               memcpy(&bits, &f[i * 4 + k], 4);
+               h = (h ^ bits) * 1099511628211ULL;
+               bad += std::isfinite(f[i * 4 + k]) ? 0 : 1;
+            }
+            total += f[i * 4];
+            flame += f[i * 4 + 3];
+         }
+      Clock picture;
+      smoke.CookIfNeeded(gSpeedFrame++);
+      glFinish();
+      const double drawMs = picture.Ms();
+      SavePicture(name, smoke.GetOutputTexture(), smoke.GetOutputWidth(), smoke.GetOutputHeight());
+      char extra[220];
+      snprintf(extra, sizeof extra, "ok=%d grid=%dx%dx%d leak=%.4f smoke=%.1f flame=%.2f bad=%zu picture_ms=%.1f gpu=%d %s", ok ? 1 : 0,
+               smoke.Solver().Nx(), smoke.Solver().Ny(), smoke.Solver().Nz(), ok ? smoke.Solver().Leak() : -1.0f, total, flame, bad,
+               drawMs, simc::OnGpu() ? 1 : 0, ok ? "" : simc::LastError().substr(0, 60).c_str());
+      Report(name, seconds, ms, h, extra);
+      if (!ok)
+         printf("SIMSPEED error: %s\n", simc::LastError().c_str());
+   }
+
+   // Liquid and Sand: the simulation, then its skin (or points) drawn by Render 3D.
+   void BoxCase(const char* name, SimBoxNode& box, const char* prefix, bool ball, double seconds)
+   {
+      if (!Wanted(name))
+         return;
+      MeshProbe solid;
+      if (ball)
+      {
+         solid.mesh = Ball(48, 24, 0.3f, 0.0f, -0.5f, 0.0f);
+         box.collider = &solid;
+      }
+      box.windSource = TestWind();
+      ApplyOverrides(box, prefix);
+      box.CookIfNeeded(gSpeedFrame++);   // the first cook starts the simulation over
+      const size_t born = box.Solver().Count();
+      Clock c;
+      const bool ok = box.Step((int)std::lround(seconds * 60.0));
+      const double ms = c.Ms();
+      const auto* p = box.Solver().Positions().As<simshared::float4>();
+      const size_t count = ok ? box.Solver().Count() : 0;
+      unsigned long long h = 1469598103934665603ULL;
+      size_t bad = 0;
+      float top = 0.0f;
+      double middle = 0.0;
+      for (size_t i = 0; i < count; i++)
+      {
+         const float v[3] = { p[i].x, p[i].y, p[i].z };
+         for (float f : v)
+         {
+            unsigned int bits;
+            memcpy(&bits, &f, 4);
+            h = (h ^ bits) * 1099511628211ULL;
+            bad += std::isfinite(f) ? 0 : 1;
+         }
+         top = std::max(top, p[i].y);
+         middle += p[i].y;
+      }
+      Clock look;
+      const bool skinned = box.Skin();
+      const double skinMs = look.Ms();
+      Render3DNode render;
+      IGeometrySource* saved = box.collider;
+      if (IGeometrySource** slot = render.GeometryInputSlot(0))
+         *slot = &box;
+      if (ball)
+         if (IGeometrySource** slot = render.GeometryInputSlot(1))
+            *slot = saved;
+      render.CookIfNeeded(gSpeedFrame++);
+      render.CookIfNeeded(gSpeedFrame++);
+      glFinish();
+      SavePicture(name, render.GetOutputTexture(), render.GetOutputWidth(), render.GetOutputHeight());
+      char extra[220];
+      snprintf(extra, sizeof extra, "ok=%d born=%zu now=%zu top=%.1f middle=%.2f bad=%zu skin=%d tris=%zu skin_ms=%.1f gpu=%d", ok ? 1 : 0,
+               born, count, top, count ? middle / (double)count : 0.0, bad, skinned ? 1 : 0, box.GetMesh().indices.size() / 3, skinMs, simc::OnGpu() ? 1 : 0);
+      Report(name, seconds, ms, h, extra);
+      if (!ok || !skinned)
+         printf("SIMSPEED error: %s\n", simc::LastError().c_str());
+   }
 }
 
 void RunSimSpeedGl()
@@ -518,6 +671,30 @@ void RunSimSpeedGl()
    FluidCase("fluid_half", 1, 121);
    ParticleCase("pt_100k", 100000, 2.0);
    ParticleCase("pt_1m", 1000000, 2.0);
+   SmokeCase("smoke_96", 96, false, true, 3.0);
+   SmokeCase("fire_96", 96, true, false, 3.0);
+   SmokeCase("smoke_160", 160, false, false, 2.0);
+   {
+      LiquidNode water;
+      BoxCase("liquid_64", water, "liquid", true, 1.0);
+   }
+   {
+      LiquidNode honey;
+      honey.thickness = 0.3f;
+      honey.pool = 0.0f;
+      BoxCase("liquid_thick", honey, "liquid", true, 1.0);
+   }
+   {
+      SandNode sand;
+      BoxCase("sand_64", sand, "sand", true, 1.5);
+   }
+   {
+      SandNode snow;
+      snow.kind = GranularSolver::kSnow;
+      std::copy_n(SandNode::KindColor(snow.kind), 3, snow.color);
+      snow.show = SimBoxNode::kSurface;
+      BoxCase("snow_64", snow, "sand", true, 1.5);
+   }
    printf("SIMSPEED end gl\n");
    fflush(stdout);
 }

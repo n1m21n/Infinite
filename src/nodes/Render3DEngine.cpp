@@ -31,6 +31,13 @@
 #include <sys/sysctl.h>
 #endif
 
+// Set while a speed report runs: frames are drawn as the window draws them.
+bool& Render3DTimeLive()
+{
+   static bool live = false;
+   return live;
+}
+
 struct Render3DNode::EngineState
 {
    std::unique_ptr<rhi::Device> dev;
@@ -42,8 +49,17 @@ struct Render3DNode::EngineState
    bool imgShown = false; // img holds a finished picture (false after a resize: the first deferred frame waits)
    bool upReset = true;                     // the upscaler's history starts over on the next frame
    std::vector<std::pair<const void*, unsigned long long>> meshSig;
+   // lighterFar. farFirst: a source's first lighter mesh, after all the sources' own, or -1. farSpan: how large its
+   // mesh is. farNow: which version each instance shows, 0 its own mesh.
+   std::vector<int> farFirst;
+   std::vector<float> farSpan;
+   std::vector<unsigned char> farNow;
+   std::vector<size_t> meshTris;
    unsigned frame = 0;
    unsigned int readFbo = 0;
+   unsigned int depthProg = 0, depthVao = 0, depthVbo = 0, depthEbo = 0;
+   int depthMvpLoc = -1;
+   bool depthTried = false;
    bool failed = false;
    unsigned long long sceneHash = 0;
    int settled = 0;   // path-traced samples since the scene last changed
@@ -76,6 +92,14 @@ void Render3DNode::ReleaseEngine()
       return;
    if (mEng->readFbo != 0)
       glDeleteFramebuffers(1, &mEng->readFbo);
+   if (mEng->depthProg != 0)
+      glDeleteProgram(mEng->depthProg);
+   if (mEng->depthVao != 0)
+      glDeleteVertexArrays(1, &mEng->depthVao);
+   if (mEng->depthVbo != 0)
+      glDeleteBuffers(1, &mEng->depthVbo);
+   if (mEng->depthEbo != 0)
+      glDeleteBuffers(1, &mEng->depthEbo);
    delete mEng;
    mEng = nullptr;
 }
@@ -93,6 +117,8 @@ namespace
       d.uv.reserve(m.vertices.size() * 2);
       for (const Vertex& v : m.vertices)
          d.uv.insert(d.uv.end(), { v.u, v.v });
+      if (m.HasVertexColor())
+         d.tint = m.vertexColor;
       return d;
    }
 }
@@ -101,6 +127,57 @@ namespace
 {
    // A material map for the engine: the GL texture's level 0 read back once per (texture, revision), at most
    // engine::kMaxTextures distinct maps a frame (past that the material draws plain, as before maps were carried).
+   // Loose points: a source that hands over particles instead of a mesh. GetGpuPoints() first, as Render 3D's plain view
+   // asks, since GetPointCloud() on such a source reads the points back.
+   bool IsPoints(IGeometrySource* s) { return s->GetGpuPoints() != nullptr || s->GetPointCloud() != nullptr; }
+
+   // Every living point as a small ball, all in one mesh that carries the points' colours: one upload and one draw,
+   // whatever the colours. Many points get plainer balls, so a full emitter stays quick to rebuild each frame.
+   Mesh PointBalls(IGeometrySource* src)
+   {
+      Mesh out;
+      const std::vector<Particle>* points = src->GetPointCloud();
+      if (points == nullptr)
+         return out;
+      static const float kG = 0.525731f, kL = 0.850651f;
+      static const float kIco[12][3] = { { -kG, kL, 0 }, { kG, kL, 0 }, { -kG, -kL, 0 }, { kG, -kL, 0 }, { 0, -kG, kL }, { 0, kG, kL },
+                                         { 0, -kG, -kL }, { 0, kG, -kL }, { kL, 0, -kG }, { kL, 0, kG }, { -kL, 0, -kG }, { -kL, 0, kG } };
+      static const unsigned kIcoTri[60] = { 0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8,
+                                            3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1 };
+      static const float kOct[6][3] = { { 1, 0, 0 }, { -1, 0, 0 }, { 0, 1, 0 }, { 0, -1, 0 }, { 0, 0, 1 }, { 0, 0, -1 } };
+      static const unsigned kOctTri[24] = { 2, 4, 0, 2, 0, 5, 2, 5, 1, 2, 1, 4, 3, 0, 4, 3, 5, 0, 3, 1, 5, 3, 4, 1 };
+      constexpr size_t kPlainFrom = 12000;
+      size_t alive = 0;
+      for (const Particle& p : *points)
+         alive += p.alive && p.scale > 0.0f ? 1 : 0;
+      const bool plain = alive > kPlainFrom;
+      const float(*v)[3] = plain ? kOct : kIco;
+      const unsigned* t = plain ? kOctTri : kIcoTri;
+      const size_t nv = plain ? std::size(kOct) : std::size(kIco), nt = plain ? std::size(kOctTri) : std::size(kIcoTri);
+      out.vertices.reserve(alive * nv);
+      out.indices.reserve(alive * nt);
+      out.vertexColor.reserve(alive * nv * 3);
+      const float base = src->PointBaseSize();
+      for (const Particle& p : *points)
+      {
+         if (!p.alive || p.scale <= 0.0f)
+            continue;
+         const unsigned at = (unsigned)out.vertices.size();
+         const float r = p.scale * base;
+         for (size_t k = 0; k < nv; k++)
+         {
+            Vertex q{};
+            q.px = p.px + v[k][0] * r; q.py = p.py + v[k][1] * r; q.pz = p.pz + v[k][2] * r;
+            q.nx = v[k][0]; q.ny = v[k][1]; q.nz = v[k][2];
+            out.vertices.push_back(q);
+            out.vertexColor.insert(out.vertexColor.end(), { p.r, p.g, p.b });
+         }
+         for (size_t k = 0; k < nt; k++)
+            out.indices.push_back(at + t[k]);
+      }
+      return out;
+   }
+
    template <class State> // Render3DNode::EngineState (private, so deduced, not named)
    auto CacheMap(State& E, unsigned int tex, unsigned long long rev) -> decltype(E.maps.data())
    {
@@ -236,6 +313,8 @@ namespace
       d.tracePosNormal.reserve(nt * per * 6); d.traceUv.reserve(nt * per * 2); d.traceIndices.reserve(nt * (size_t)n * n * 3);
       const bool wear = d.wear.size() == nv * 3;
       if (wear) d.traceWear.reserve(nt * per * 3);
+      const bool tint = d.tint.size() == nv * 3;
+      if (tint) d.traceTint.reserve(nt * per * 3);
       for (size_t t = 0; t < nt; t++)
       {
          const uint32_t vi[3] = { d.indices[t * 3], d.indices[t * 3 + 1], d.indices[t * 3 + 2] };
@@ -247,7 +326,7 @@ namespace
             {
                const int w[3] = { n - a - b, a, b };
                // On an edge the two ends are taken in vertex-index order, so both triangles get the same bits.
-               float att[11] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+               float att[14] = {};
                for (int kk = 0; kk < 3; kk++)
                {
                   const int k = ks[kk];
@@ -256,6 +335,7 @@ namespace
                   for (int c = 0; c < 6; c++) att[c] += d.posNormal[vi[k] * 6 + c] * f;
                   for (int c = 0; c < 2; c++) att[6 + c] += d.uv[vi[k] * 2 + c] * f;
                   if (wear) for (int c = 0; c < 3; c++) att[8 + c] += d.wear[vi[k] * 3 + c] * f;
+                  if (tint) for (int c = 0; c < 3; c++) att[11 + c] += d.tint[vi[k] * 3 + c] * f;
                }
                float nl = std::sqrt(att[3] * att[3] + att[4] * att[4] + att[5] * att[5]);
                if (nl > 1e-12f) { att[3] /= nl; att[4] /= nl; att[5] /= nl; }
@@ -264,6 +344,7 @@ namespace
                d.tracePosNormal.insert(d.tracePosNormal.end(), att, att + 6);
                d.traceUv.insert(d.traceUv.end(), att + 6, att + 8);
                if (wear) d.traceWear.insert(d.traceWear.end(), att + 8, att + 11);
+               if (tint) d.traceTint.insert(d.traceTint.end(), att + 11, att + 14);
             }
          auto id = [&](int a, int b) { return base + (uint32_t)(a * (n + 1) - a * (a - 1) / 2 + b); }; // row a holds n + 1 - a
          for (int a = 0; a < n; a++)
@@ -410,7 +491,7 @@ bool Render3DNode::CookEngine(int frameId)
    // ms a frame; 8 cases within 0.005 FLIP of native). Export stays native. INFINITE_ENGINE_UPSCALE=<percent> sets
    // both (0 = off).
    static const int sUpEnv = [] { const char* e = std::getenv("INFINITE_ENGINE_UPSCALE"); return e ? std::atoi(e) : -1; }();
-   const int sUp = sUpEnv >= 0 ? sUpEnv : (Transport::Instance().IsOfflineMode() ? 0 : 67);
+   const int sUp = sUpEnv >= 0 ? sUpEnv : ((Transport::Instance().IsOfflineMode() && !Render3DTimeLive()) ? 0 : 67);
    const bool up = sUp > 0 && sUp < 100;
    const int lw = up ? std::max(16, w * sUp / 100) : w, lh = up ? std::max(16, h * sUp / 100) : h;
    if (up && (!E.imgLo || E.imgLo->Width() != lw || E.imgLo->Height() != lh))
@@ -441,8 +522,17 @@ bool Render3DNode::CookEngine(int frameId)
    // Meshes: a changed source re-uploads only its own mesh (and BLAS); a changed set of sources, all of them.
    std::vector<std::pair<const void*, unsigned long long>> sig;
    int displaced = 0;
-   for (IGeometrySource* src : mDraw)
+   std::vector<unsigned char> balls(mDraw.size(), 0); // which sources are drawn as points
+   for (size_t i = 0; i < mDraw.size(); i++)
+      balls[i] = enginePoints && !FindInstancer(mDraw[i]) && IsPoints(mDraw[i]);
+   for (size_t i = 0; i < mDraw.size(); i++)
    {
+      IGeometrySource* src = mDraw[i];
+      if (balls[i])
+      {
+         sig.emplace_back((const void*)src, (src->PointCloudRevision() ^ 0x504F494E5453ull) * 1099511628211ull);
+         continue;
+      }
       unsigned long long rev = src->MeshRevision();
       if (WantsDisplace(src))
       {
@@ -459,8 +549,30 @@ bool Render3DNode::CookEngine(int frameId)
          rev = (rev ^ 0x5745415257454152ull) * 1099511628211ull; // the bake joins the mesh's key
       sig.emplace_back((const void*)src, rev);
    }
+   std::vector<std::pair<IGeometrySource*, int>> farOf; // the lighter meshes, in upload order
+   std::vector<int> farFirst(mDraw.size(), -1);
+   if (lighterFar)
+      for (size_t i = 0; i < mDraw.size(); i++)
+         if (const std::vector<Mesh>* far = WantsDisplace(mDraw[i]) || WantsWear(mDraw[i]) || !FindInstancer(mDraw[i]) ? nullptr : mDraw[i]->FarMeshes())
+         {
+            farFirst[i] = (int)sig.size();
+            const unsigned long long rev = sig[i].second;
+            for (size_t k = 0; k < far->size(); k++)
+            {
+               farOf.emplace_back(mDraw[i], (int)k);
+               sig.emplace_back((const void*)&(*far)[k], rev);
+            }
+         }
    const size_t triCap = TriangleCap() / (size_t)std::max(displaced, 1);
-   auto meshFor = [&](IGeometrySource* src) {
+   std::vector<size_t> ballTris(mDraw.size(), 0);
+   auto meshFor = [&](size_t i) {
+      IGeometrySource* src = mDraw[i];
+      if (balls[i])
+      {
+         const Mesh m = PointBalls(src);
+         ballTris[i] = m.indices.size() / 3;
+         return ToMeshData(m);
+      }
       engine::MeshData d = ToMeshData(src->GetMesh());
       if (const Field::MaterialProgramEntry* wp = WearProgram(src))
          d.wear = MeshWear::Stream(d.posNormal.data(), 6, d.posNormal.size() / 6, d.indices.data(), d.indices.size(), wp->usesWear,
@@ -472,6 +584,7 @@ bool Render3DNode::CookEngine(int frameId)
          }
       return d;
    };
+   auto farMesh = [&](size_t i) { return ToMeshData((*farOf[i].first->FarMeshes())[(size_t)farOf[i].second]); };
    static const bool sProf = std::getenv("INFINITE_ENGINE_PROF") != nullptr;
    const auto tp0 = std::chrono::steady_clock::now();
    int changedMeshes = 0;
@@ -480,22 +593,40 @@ bool Render3DNode::CookEngine(int frameId)
    if (meshesChanged)
    {
       for (size_t i = 0; i < sig.size() && i < E.meshSig.size(); i++)
-         if (sProf && sig[i] != E.meshSig[i]) { changedMeshes++; changedTris += mDraw[i]->GetMesh().indices.size() / 3; }
+         if (sProf && i < mDraw.size() && sig[i] != E.meshSig[i]) { changedMeshes++; changedTris += mDraw[i]->GetMesh().indices.size() / 3; }
       bool partial = sig.size() == E.meshSig.size() && !sig.empty();
       for (size_t i = 0; partial && i < sig.size(); i++)
          partial = sig[i].first == E.meshSig[i].first;
       for (size_t i = 0; partial && i < sig.size(); i++)
          if (sig[i].second != E.meshSig[i].second)
-            partial = E.raster->UpdateMesh((int)i, meshFor(mDraw[i]));
+            partial = E.raster->UpdateMesh((int)i, i < mDraw.size() ? meshFor(i) : farMesh(i - mDraw.size()));
       if (!partial)
       {
          std::vector<engine::MeshData> meshes;
-         for (IGeometrySource* src : mDraw)
-            meshes.push_back(meshFor(src));
+         for (size_t i = 0; i < mDraw.size(); i++)
+            meshes.push_back(meshFor(i));
+         for (size_t i = 0; i < farOf.size(); i++)
+            meshes.push_back(farMesh(i));
          if (!E.raster->UploadMeshes(meshes))
             return false;
       }
       E.meshSig = sig;
+      E.farFirst = farFirst;
+      E.farSpan.assign(mDraw.size(), 0.0f);
+      E.meshTris.clear();
+      for (size_t i = 0; i < mDraw.size(); i++) E.meshTris.push_back(balls[i] ? ballTris[i] : mDraw[i]->GetMesh().indices.size() / 3);
+      for (const auto& f : farOf) E.meshTris.push_back((*f.first->FarMeshes())[(size_t)f.second].indices.size() / 3);
+      for (size_t i = 0; i < mDraw.size(); i++)
+         if (farFirst[i] >= 0)
+         {
+            float lo[3] = { 1e30f, 1e30f, 1e30f }, hi[3] = { -1e30f, -1e30f, -1e30f };
+            for (const Vertex& v : mDraw[i]->GetMesh().vertices)
+            {
+               const float p[3] = { v.px, v.py, v.pz };
+               for (int a = 0; a < 3; a++) { lo[a] = std::min(lo[a], p[a]); hi[a] = std::max(hi[a], p[a]); }
+            }
+            E.farSpan[i] = std::max({ hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2], 0.0f });
+         }
    }
 
    const auto tp1 = std::chrono::steady_clock::now();
@@ -534,6 +665,7 @@ bool Render3DNode::CookEngine(int frameId)
       in.mesh = (int)i;
       in.castShadow = src->CastsShadow();
       in.rayHide = src->RayHide();
+      in.tint = balls[i] || (meshColours && src->GetMesh().HasVertexColor());
       in.unlitMask = (rig != nullptr && rig->hasLights) ? ~src->LightMask() : 0u; // row 4.2: bits in the rig's light order
       in.noShadowMask = (rig != nullptr && rig->hasLights) ? ~src->ShadowMask() : 0u;
       const Material mat = src->GetMaterial();
@@ -913,6 +1045,7 @@ bool Render3DNode::CookEngine(int frameId)
    fr.rtShadows = shadowsEnabled && (liveEngineFeatures & 1) != 0;
    fr.rtReflections = (liveEngineFeatures & 2) != 0;
    fr.gi = (liveEngineFeatures & 4) != 0;
+   fr.giFollow = lightFollows;
    fr.frameIndex = ++E.frame;
 
    // Settle: once nothing has changed since the last frame, refine with the path tracer up to ptSamples.
@@ -935,7 +1068,7 @@ bool Render3DNode::CookEngine(int frameId)
       mix(&in.sheen, 4); mix(in.sheenColor, 12); mix(&in.sheenRoughness, 4); mix(&in.sheenDir, 4);
       mix(&in.mapAo, 24); mix(&in.clearcoat, 4 * 7); mix(&in.mapSpace, 4); mix(in.mapScale, 4 * 9); mix(&in.triplanar, 8); mix(in.objLo, 24);
       mix(in.hairSigma, 20); mix(&in.hairFrom, 4); mix(&in.strandFrom, 4); mix(&in.subsurface, 20); mix(&in.iridescence, 12);
-      { const int cs = (in.castShadow ? 1 : 0) | in.rayHide << 1; mix(&cs, 4); }
+      { const int cs = (in.castShadow ? 1 : 0) | in.rayHide << 1 | (in.tint ? 1 << 16 : 0); mix(&cs, 4); }
       mix(&in.unlitMask, 4); mix(&in.noShadowMask, 4); // row 4.2: light and shadow linking
       mix(&in.fieldProgram, 4); mix(in.fieldParams, 64);
    }
@@ -954,8 +1087,47 @@ bool Render3DNode::CookEngine(int frameId)
    // One live frame: native, or (row 8.4) at lw x lh with a Halton sub-pixel jitter, then upscaled into E.img.
    float vpBase[16];
    std::memcpy(vpBase, fr.viewProj, 64);
+   // Which version of its mesh each far copy shows, by how large it stands in the picture. A copy has to pass a limit by
+   // a margin before it changes, so none flickers between two while the camera drifts.
+   std::vector<int> shownMesh;
+   if (!farOf.empty())
+   {
+      static const float kLimit[] = { 150.0f, 66.0f, 28.0f };   // of a 1080-line picture
+      constexpr float kMargin = 1.12f;
+      static const float sLimit = [] { const char* e = std::getenv("INFINITE_ENGINE_FAR"); return e ? (float)std::atof(e) : 1.0f; }();
+      E.farNow.resize(fr.instances.size(), 0);
+      shownMesh.resize(fr.instances.size());
+      for (size_t i = 0; i < fr.instances.size(); i++)
+      {
+         const engine::Instance& in = fr.instances[i];
+         shownMesh[i] = in.mesh;
+         if (E.farFirst[(size_t)in.mesh] < 0)
+         {
+            E.farNow[i] = 0;
+            continue;
+         }
+         const float* m = in.model;
+         const float scale = std::sqrt(m[4] * m[4] + m[5] * m[5] + m[6] * m[6]), span = E.farSpan[(size_t)in.mesh] * scale;
+         const float dx = m[12] - eye[0], dy = m[13] - eye[1], dz = m[14] - eye[2];
+         const float away = proj.m[11] != 0.0f ? std::max(std::sqrt(dx * dx + dy * dy + dz * dz) - span, 1e-4f) : 1.0f;
+         const float tall = span * proj.m[5] * 540.0f / away;
+         const int most = std::min((int)std::size(kLimit), (int)mDraw[(size_t)in.mesh]->FarMeshes()->size());
+         int now = std::min((int)E.farNow[i], most);
+         while (now < most && tall * kMargin < kLimit[now] * sLimit) now++;
+         while (now > 0 && tall > kLimit[now - 1] * sLimit * kMargin) now--;
+         E.farNow[i] = (unsigned char)now;
+         if (now > 0)
+            shownMesh[i] = E.farFirst[(size_t)in.mesh] + now - 1;
+      }
+   }
    auto liveRender = [&](double* g, rhi::SharedImage& dst) -> bool
    {
+      for (size_t i = 0; i < shownMesh.size(); i++)
+      {
+         engine::Instance& in = fr.instances[i];
+         in.farCopy = in.farCopy || (in.mesh < (int)E.farFirst.size() && E.farFirst[(size_t)in.mesh] >= 0);
+         in.mesh = shownMesh[i];
+      }
       if (!up || !E.imgLo)
          return E.raster->Render(dst, fr, g);
       auto halton = [](unsigned i, unsigned base) { float f = 1.0f, r = 0.0f; while (i > 0) { f /= (float)base; r += f * (float)(i % base); i /= base; } return r; };
@@ -995,7 +1167,7 @@ bool Render3DNode::CookEngine(int frameId)
          std::fprintf(stderr, "ENGINE_PROF aiclean ok=%d ms=%.1f\n", ok ? 1 : 0, std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
    };
    bool traced = false;
-   const bool offline = Transport::Instance().IsOfflineMode();
+   const bool offline = (Transport::Instance().IsOfflineMode() && !Render3DTimeLive());
    if (!offline) E.exportWarm = false;
    // --frame cooks the graph a few times at one moment before it exports (probe and warm ticks). A repeat cook of an
    // unchanged scene at the same time keeps the converged picture instead of warming or tracing it again.
@@ -1132,8 +1304,8 @@ bool Render3DNode::CookEngine(int frameId)
    mLastTriangles = 0;
    mLastDrawCalls = fr.instances.size(); // one TLAS instance each (the raster's batching aside)
    for (const engine::Instance& in : fr.instances)
-      if (in.mesh >= 0 && in.mesh < (int)mDraw.size())
-         mLastTriangles += mDraw[(size_t)in.mesh]->GetMesh().indices.size() / 3;
+      if (in.mesh >= 0 && in.mesh < (int)E.meshTris.size())
+         mLastTriangles += E.meshTris[(size_t)in.mesh];
    // Export steps the counter by the warm-up count, so print every exported frame there.
    const bool profNow = sProf && ((E.frame % 30) == 0 || offline);
    if (profNow)
@@ -1155,6 +1327,113 @@ bool Render3DNode::CookEngine(int frameId)
    glBlitFramebuffer(0, 0, w, h, 0, 0, w, h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
    glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+   // Fill mDepthTex when a downstream node (Smoke, Volume, 3D View overlays) asked for depth.
+   mDepthResolved = false;
+   if (mDepthWanted && mDepthTex != 0 && mFbo != 0)
+   {
+      if (!E.depthTried)
+      {
+         E.depthTried = true;
+         const char* vsSrc =
+            "#version 330 core\n"
+            "layout(location=0) in vec3 aPos;\n"
+            "uniform mat4 uMvp;\n"
+            "void main(){ gl_Position = uMvp * vec4(aPos, 1.0); }\n";
+         const char* fsSrc = "#version 330 core\nvoid main(){}\n";
+         auto makeShader = [](GLenum type, const char* src) {
+            GLuint s = glCreateShader(type);
+            glShaderSource(s, 1, &src, nullptr);
+            glCompileShader(s);
+            GLint ok = 0;
+            glGetShaderiv(s, GL_COMPILE_STATUS, &ok);
+            if (!ok) { glDeleteShader(s); return (GLuint)0; }
+            return s;
+         };
+         GLuint vs = makeShader(GL_VERTEX_SHADER, vsSrc);
+         GLuint fs = makeShader(GL_FRAGMENT_SHADER, fsSrc);
+         if (vs && fs)
+         {
+            GLuint p = glCreateProgram();
+            glAttachShader(p, vs); glAttachShader(p, fs);
+            glLinkProgram(p);
+            GLint ok = 0;
+            glGetProgramiv(p, GL_LINK_STATUS, &ok);
+            if (ok) { E.depthProg = p; E.depthMvpLoc = glGetUniformLocation(p, "uMvp"); }
+            else glDeleteProgram(p);
+         }
+         if (vs) glDeleteShader(vs);
+         if (fs) glDeleteShader(fs);
+         if (E.depthProg != 0)
+         {
+            glGenVertexArrays(1, &E.depthVao);
+            glGenBuffers(1, &E.depthVbo);
+            glGenBuffers(1, &E.depthEbo);
+            glBindVertexArray(E.depthVao);
+            glBindBuffer(GL_ARRAY_BUFFER, E.depthVbo);
+            glEnableVertexAttribArray(0);
+            glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (const void*)0);
+            glBindVertexArray(0);
+         }
+      }
+      if (E.depthProg != 0)
+      {
+         GLint prevFbo = 0, prevProg = 0, prevVao = 0, prevVp[4] = {};
+         GLboolean prevColor[4] = {}, prevDepthMask = GL_TRUE;
+         const GLboolean prevDepthTest = glIsEnabled(GL_DEPTH_TEST);
+         const GLboolean prevCull = glIsEnabled(GL_CULL_FACE);
+         glGetIntegerv(GL_FRAMEBUFFER_BINDING, &prevFbo);
+         glGetIntegerv(GL_CURRENT_PROGRAM, &prevProg);
+         glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &prevVao);
+         glGetIntegerv(GL_VIEWPORT, prevVp);
+         glGetBooleanv(GL_COLOR_WRITEMASK, prevColor);
+         glGetBooleanv(GL_DEPTH_WRITEMASK, &prevDepthMask);
+
+         glBindFramebuffer(GL_FRAMEBUFFER, mFbo);
+         glViewport(0, 0, w, h);
+         glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
+         glEnable(GL_DEPTH_TEST);
+         glDepthMask(GL_TRUE);
+         glDisable(GL_CULL_FACE);
+         glClear(GL_DEPTH_BUFFER_BIT);
+         glUseProgram(E.depthProg);
+         glBindVertexArray(E.depthVao);
+         glBindBuffer(GL_ARRAY_BUFFER, E.depthVbo);
+         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, E.depthEbo);
+
+         Mat4 vp;
+         std::memcpy(vp.m, fr.viewProj, 64);
+         int lastMesh = -1;
+         for (const engine::Instance& in : fr.instances)
+         {
+            if (in.opacity < 0.5f || in.mesh < 0 || in.mesh >= (int)mDraw.size() || balls[(size_t)in.mesh])
+               continue;
+            const Mesh& mesh = mDraw[(size_t)in.mesh]->GetMesh();
+            if (mesh.vertices.empty() || mesh.indices.empty())
+               continue;
+            if (in.mesh != lastMesh)
+            {
+               glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)(mesh.vertices.size() * sizeof(Vertex)), mesh.vertices.data(), GL_STREAM_DRAW);
+               glBufferData(GL_ELEMENT_ARRAY_BUFFER, (GLsizeiptr)(mesh.indices.size() * sizeof(unsigned int)), mesh.indices.data(), GL_STREAM_DRAW);
+               lastMesh = in.mesh;
+            }
+            Mat4 model;
+            std::memcpy(model.m, in.model, 64);
+            const Mat4 mvp = Mat4::Multiply(vp, model);
+            glUniformMatrix4fv(E.depthMvpLoc, 1, GL_FALSE, mvp.m);
+            glDrawElements(GL_TRIANGLES, (GLsizei)mesh.indices.size(), GL_UNSIGNED_INT, nullptr);
+         }
+
+         glColorMask(prevColor[0], prevColor[1], prevColor[2], prevColor[3]);
+         glDepthMask(prevDepthMask);
+         if (!prevDepthTest) glDisable(GL_DEPTH_TEST);
+         if (prevCull) glEnable(GL_CULL_FACE);
+         glViewport(prevVp[0], prevVp[1], prevVp[2], prevVp[3]);
+         glBindVertexArray((GLuint)prevVao);
+         glUseProgram((GLuint)prevProg);
+         glBindFramebuffer(GL_FRAMEBUFFER, (GLuint)prevFbo);
+         mDepthResolved = true;
+      }
+   }
    mRevision = NextTextureRevision();
    mHasSceneBuilt = false;
    if (profNow)

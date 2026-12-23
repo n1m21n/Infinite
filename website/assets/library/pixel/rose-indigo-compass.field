@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Rose Indigo Compass",
+    "author": "Infinite",
+    "description": "Crisp radial dial ticks and a swaying rose-and-gold needle over deep indigo rings, coloured with the Creative Studio yahi-rose-indigo palette.",
+    "domain": "pixel",
+    "palette": "yahi-rose-indigo",
+    "reference_loop": "taste-brass-compass-needle-snaps-toward-"
+  },
+  "device": {
+    "code": "# Rose Indigo Compass (Field Pixel)\n# Palette: Creative Studio \"yahi-rose-indigo\"\n# Reference mood: crisp dial ticks with a swaying needle\nparam float swing = 0.72 [0.1, 2.0];\nparam float speed = 0.9 [0.2, 2.5];\nparam float radius = 0.36 [0.22, 0.46];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nbg = vec3(0.067, 0.086, 0.169);\nindigo = vec3(0.302, 0.302, 0.643);\nrose = vec3(0.800, 0.278, 0.392);\ngold = vec3(0.839, 0.804, 0.224);\ncream = vec3(0.886, 0.878, 0.882);\n\nr = length(p);\nang = atan(p.y, p.x);\ncol = mix(bg, indigo, exp(-abs(r - radius + 0.02) * 9.0) * 0.48);\ncol = mix(col, cream, clamp(exp(-abs(r - radius) * 180.0) * 0.85, 0.0, 1.0));\nticks = smoothstep(0.88, 0.96, abs(cos(ang * 12.0))) * smoothstep(radius - 0.06, radius - 0.05, r) * smoothstep(radius, radius - 0.01, r);\ncol = mix(col, gold, ticks);\ncol = mix(col, gold, smoothstep(0.036, 0.028, r));\n",
+    "params": {
+      "swing": 0.72,
+      "speed": 0.9,
+      "radius": 0.36
+    }
+  }
+}

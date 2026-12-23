@@ -1,5 +1,6 @@
 // RPC command handler (moved verbatim from main.cpp).
 #include "core/CookProbe.h"
+#include "core/GlContext.h"
 #include "app/ui/design/Tokens.gen.h"
 #include "core/PatchReach.h"
 #include <algorithm>
@@ -8,6 +9,7 @@
 #include <initializer_list>
 #include <cmath>
 #include "app/AppShared.h"
+#include "app/graph/ApiRegistry.h"
 #include "imgui_internal.h"
 
 namespace app
@@ -1507,6 +1509,8 @@ namespace app
                        {"canBypass", ts->canBypass}, {"hardwareDriven", ts->hardwareDriven},
                        {"liveInput", ts->liveInput}, {"machineDependent", ts->machineDependent}, {"profileDependent", ts->profileDependent},
                        {"help", NodeHelpTextFor(ts->name, ts->category)} };
+         if (const auto notes = api::Notes(ts->name); !notes.empty())
+            outResult["notes"] = notes;
          return true;
       }
       else if (method == "batch")
@@ -1824,7 +1828,7 @@ namespace app
             ed::CanvasToScreen(ImVec2(canvasPos.x + canvasSize.x, canvasPos.y + canvasSize.y));
          ed::SetCurrentEditor(prevEditor);
 
-         GLFWwindow* mainWin = glfwGetCurrentContext();
+         GLFWwindow* mainWin = CurrentGlWindow();
          int fbW = 0, fbH = 0;
          glfwGetFramebufferSize(mainWin, &fbW, &fbH);
          // ImGui points -> framebuffer pixels. fb/window alone misses the point scale that
@@ -1929,8 +1933,13 @@ namespace app
          return outError.empty();
 
       outError = "unknown method '" + method + "'";
+      const std::vector<std::string> near = api::Nearest(method);
+      for (size_t i = 0; i < near.size(); i++)
+         outError += (i ? ", " : "; near it: ") + near[i];
       return false;
    }
+
+   int api::ResolveNode(const json& ref, std::string& error) { return agentargs::Resolve(ref, error); }
 
    // The one door every agent call goes through (window RPC, headless --edit, batches, the Terminal). A handler that
    // reads a field with the wrong JSON type (value<int>() on a string, params that is an array, a calls entry that is
@@ -1941,6 +1950,15 @@ namespace app
    {
       try
       {
+         // Undo steps from here on are the agent's (UndoEntry::agent), whichever table the command lives in.
+         struct AgentDepth
+         {
+            AgentDepth() { gAgentEditDepth++; }
+            ~AgentDepth() { gAgentEditDepth--; }
+         } agentDepth;
+         bool ok = false;
+         if (api::Dispatch(method, params, outResult, outError, ok))
+            return ok;
          return HandleRpcCommandUnguarded(method, params, outResult, outError);
       }
       catch (const nlohmann::json::exception& e)

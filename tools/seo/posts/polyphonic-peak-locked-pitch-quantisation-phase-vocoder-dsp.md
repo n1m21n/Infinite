@@ -1,7 +1,7 @@
 ---
 title: Polyphonic peak-locked pitch quantisation in a phase vocoder
 seo_title: Polyphonic Pitch Quantisation DSP | Infinite
-description: How Infinite's Key-Snap node quantises polyphonic audio to a musical scale in real time using peak-locked STFT phase-vocoder regions and stereo-linked phase rotation.
+description: How Infinite's Key-Snap node quantises polyphonic audio to a scale in real time using peak-locked STFT phase-vocoder regions.
 date: 2026-12-16
 category: product
 tags: [dsp, phase vocoder, pitch correction, audio effects, stft]

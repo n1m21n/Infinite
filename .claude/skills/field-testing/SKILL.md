@@ -18,8 +18,9 @@ runs alongside it. Integration-level checks live in
 
 ## 0. Invariants
 
-1. **Clean room.** Never read Kronos, Cmajor, SuperCollider or BespokeSynth
-   source. The Kronos *paper* (Norilo, CMJ 39:4, 2015) is citable.
+1. **Clean room.** AGENTS.md rule 1: open-source code of any licence (GPL included)
+   may be read to understand a technique, never copied or transcribed. The
+   Kronos *paper* (Norilo, CMJ 39:4, 2015) is citable.
 2. **A test that cannot fail is not a test.** Every case below must have been
    observed failing at least once — introduce the bug deliberately, watch the
    fixture print `FAIL`, then fix it.

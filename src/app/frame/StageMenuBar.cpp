@@ -289,7 +289,7 @@ void DrawMenuBar(FrameCtx& fc)
                   if (MenuParts::Item(name.c_str()))
                      GuardUnsavedChanges([entry]() { LoadPatchFrom(entry); });
                }
-               ImGui::EndMenu();
+               MenuParts::EndMenu();
             }
 
             MenuParts::Separator();
@@ -317,7 +317,7 @@ void DrawMenuBar(FrameCtx& fc)
                ImGui::PopTextWrapPos();
             }
             MenuParts::EndContent();
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
 
             if (GroupTile(L("Edit")))
@@ -360,7 +360,7 @@ void DrawMenuBar(FrameCtx& fc)
             if (MenuParts::Item(L("Add Note"), "/"))
                gRequestAddComment = true;
             MenuParts::EndContent();
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
 
             if (GroupTile(L("Menu")))
@@ -387,7 +387,7 @@ void DrawMenuBar(FrameCtx& fc)
                      if (MenuParts::Item(L("Close Viewport")))
                         gViewportPanelOpen = false;
                   }
-                  ImGui::EndMenu();
+                  MenuParts::EndMenu();
                }
 
                if (MenuParts::SubMenu(L("Modulation matrix")))
@@ -404,7 +404,7 @@ void DrawMenuBar(FrameCtx& fc)
                      ImGui::SetNextItemWidth(tok::stage_menu_bar_field_w_lg);
                      FieldWell::PushStyle(); ModMatrixDockCombo(); FieldWell::PopStyle();
                   }
-                  ImGui::EndMenu();
+                  MenuParts::EndMenu();
                }
 
                if (MenuParts::SubMenu(L("Mixer")))
@@ -415,7 +415,7 @@ void DrawMenuBar(FrameCtx& fc)
                      ImGui::SetNextItemWidth(tok::stage_menu_bar_field_w_lg);
                      FieldWell::PushStyle(); MixerPanelDockCombo(); FieldWell::PopStyle();
                   }
-                  ImGui::EndMenu();
+                  MenuParts::EndMenu();
                }
 
                if (MenuParts::SubMenu(L("Performance Matrix")))
@@ -429,7 +429,7 @@ void DrawMenuBar(FrameCtx& fc)
                      FieldWell::PushStyle(); PerfPanelDockCombo(); FieldWell::PopStyle();
                      MenuParts::Check(L("Edit Mode"), &gPerfEditMode);
                   }
-                  ImGui::EndMenu();
+                  MenuParts::EndMenu();
                }
 
                if (MenuParts::SubMenu(L("Arrangement Timeline")))
@@ -463,7 +463,7 @@ void DrawMenuBar(FrameCtx& fc)
                         gPatchDirty = true;
                      }
                   }
-                  ImGui::EndMenu();
+                  MenuParts::EndMenu();
                }
 
                if (MenuParts::SubMenu(L("Session")))
@@ -472,7 +472,7 @@ void DrawMenuBar(FrameCtx& fc)
                   if (gSessionPanelOpen)
                   {
                   }
-                  ImGui::EndMenu();
+                  MenuParts::EndMenu();
                }
 
                // Sample Studio and Piano Roll dock at the bottom or the top, like the Timeline.
@@ -495,7 +495,7 @@ void DrawMenuBar(FrameCtx& fc)
                      }
                      FieldWell::PopStyle();
                   }
-                  ImGui::EndMenu();
+                  MenuParts::EndMenu();
                };
                dockedPanelMenu(L("Sample Studio"), L("Show Sample Studio"), gSampleStudioOpen, gSampleStudioDock, "##studiodock");
                // The 2D and 3D Views dock on every side, or fill the window in the canvas's place.
@@ -518,7 +518,7 @@ void DrawMenuBar(FrameCtx& fc)
                      }
                      FieldWell::PopStyle();
                   }
-                  ImGui::EndMenu();
+                  MenuParts::EndMenu();
                };
                viewPanelMenu(L("3D View"), L("Show 3D View"), gView3DOpen, 3, "##view3ddock");
                viewPanelMenu(L("2D View"), L("Show 2D View"), gView2DOpen, 2, "##view2ddock");
@@ -541,7 +541,7 @@ void DrawMenuBar(FrameCtx& fc)
                      }
                      FieldWell::PopStyle();
                   }
-                  ImGui::EndMenu();
+                  MenuParts::EndMenu();
                }
                if (MenuParts::SubMenu(L("Curve Editor")))
                {
@@ -561,7 +561,7 @@ void DrawMenuBar(FrameCtx& fc)
                      }
                      FieldWell::PopStyle();
                   }
-                  ImGui::EndMenu();
+                  MenuParts::EndMenu();
                }
                if (MenuParts::SubMenu(L("Field Patcher")))
                {
@@ -581,7 +581,7 @@ void DrawMenuBar(FrameCtx& fc)
                      }
                      FieldWell::PopStyle();
                   }
-                  ImGui::EndMenu();
+                  MenuParts::EndMenu();
                }
 
                if (MenuParts::SubMenu(L("Show Set")))
@@ -606,9 +606,9 @@ void DrawMenuBar(FrameCtx& fc)
                      gShowSetOpen = true;
                      gShowCheckRequest = true;
                   }
-                  ImGui::EndMenu();
+                  MenuParts::EndMenu();
                }
-               ImGui::EndMenu();
+               MenuParts::EndMenu();
             }
 
             if (MenuParts::SubMenu(L("Nodes")))
@@ -623,7 +623,7 @@ void DrawMenuBar(FrameCtx& fc)
                   for (GraphNode& gn : gNodes)
                      gn.showParams = false;
                }
-               ImGui::EndMenu();
+               MenuParts::EndMenu();
             }
 
             MenuParts::Separator();
@@ -663,7 +663,7 @@ void DrawMenuBar(FrameCtx& fc)
             }
          }
             MenuParts::EndContent();
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
          }
          // The shared well behind the three tiles.
@@ -876,6 +876,8 @@ void DrawMenuBar(FrameCtx& fc)
          static TopBarField sActiveField = TopBarField::None;
          static char sFieldText[32] = "";
          static bool sFieldJustOpened = false;
+         static bool sFieldPendingInit = false; // opened, focus not yet landed (FieldWell::TypedOpenCarry/Settle)
+         static bool sFieldSelectAll = false;   // double-click open: typing replaces; hover + type: caret after the digit
          static float sDragAccumY = 0.0f;
 
          // 3. Global Key & Scale
@@ -977,14 +979,18 @@ void DrawMenuBar(FrameCtx& fc)
                const float padX = std::max(tok::stage_menu_bar_pad_x_min, std::floor((fieldW - textW) * 0.5f));
                Ui::PushFramePad(ImVec2(padX, std::max(0.0f, std::floor((fieldH - ImGui::GetFontSize()) * 0.5f))));
                FieldWell::PushTypedEditStyle();
-               const bool entered = FieldWell::InputText(id, sFieldText, sizeof(sFieldText),
-                                                         ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_AutoSelectAll);
+               if (sFieldPendingInit)
+                  FieldWell::TypedOpenCarry(id, sFieldText, sizeof(sFieldText), sFieldSelectAll);
+               const bool entered = FieldWell::InputText(id, sFieldText, sizeof(sFieldText), ImGuiInputTextFlags_EnterReturnsTrue);
+               if (sFieldPendingInit && FieldWell::TypedOpenSettle(sFieldSelectAll))
+                  sFieldPendingInit = false;
                FieldWell::PopTypedEditStyle();
                ImGui::PopStyleVar();
                if (entered || ImGui::IsItemDeactivated())
                {
                   onCommit(sFieldText);
                   sActiveField = TopBarField::None;
+                  sFieldPendingInit = false;
                   ImGui::GetCurrentContext()->NavCursorVisible = false; // Enter must not leave a focus ring behind
                }
                return;
@@ -1004,8 +1010,10 @@ void DrawMenuBar(FrameCtx& fc)
                   sActiveField = which;
                   snprintf(sFieldText, sizeof(sFieldText), "%s", editInit);
                   sFieldJustOpened = true;
+                  sFieldPendingInit = true;
+                  sFieldSelectAll = true;
                }
-               else
+               else if (sActiveField == TopBarField::None) // a field still opening owns the keys
                {
                   ImGuiIO& io = ImGui::GetIO();
                   for (int i = 0; i < io.InputQueueCharacters.Size; ++i)
@@ -1014,9 +1022,10 @@ void DrawMenuBar(FrameCtx& fc)
                      if ((ch >= '0' && ch <= '9') || (decimal && (ch == '.' || ch == '-')))
                      {
                         sActiveField = which;
-                        sFieldText[0] = (char)ch;
-                        sFieldText[1] = '\0';
+                        snprintf(sFieldText, sizeof(sFieldText), "%c%s", (char)ch, FieldWell::TypedSeedTail(i).c_str());
                         sFieldJustOpened = true;
+                        sFieldPendingInit = true;
+                        sFieldSelectAll = false;
                         break;
                      }
                   }

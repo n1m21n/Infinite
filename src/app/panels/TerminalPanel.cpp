@@ -708,7 +708,7 @@ namespace
             gTerminalFill = true, gTerminalFloating = false;
          if (MenuParts::Item(L("Floating Window"), nullptr, gTerminalFloating))
             gTerminalFloating = true, gTerminalFill = false;
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       MenuParts::Separator();
       if (MenuParts::Item(chat ? L("Close Chat") : L("Close Terminal")))

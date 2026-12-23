@@ -201,7 +201,7 @@ private:
    {
       const bool want = mClockOn.load(std::memory_order_relaxed) && playing && !Platform::MidiClockIsPresent();
       const Transport& tr = Transport::Instance();
-      const double bpm = std::max(1.0f, tr.Tempo());
+      const double bpm = std::max(1.0f, tr.BlockTempo());
       const double b0 = tr.BlockStartBeats();
       const double sr = mSampleRate > 0.0 ? mSampleRate : 44100.0;
       const double b1 = b0 + (double)frames * bpm / (60.0 * sr);

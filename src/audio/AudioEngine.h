@@ -77,6 +77,11 @@ struct AudioTopologyEntry
    int outputBufferIndices[kAudioMaxNodeOutputs] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
    int numOutputs = 1;
    int outputBufferIndex = -1; // primary output buffer (mirrors outputBufferIndices[0] for backwards compatibility)
+   // For cycle-breaking Audio Feedback nodes: pooled buffer index latched at
+   // the end of each block for playback on the next block (-1 for normal nodes).
+   // Kept separate from inputBufferIndices so BuildSchedule and PDC treat the
+   // back-edge as broken (1-block latency).
+   int feedbackInputBufferIndex = -1;
    // A note producer/processor/consumer that needs no device to do its job
    // (Random Note, Sequencer, Note to CV, ...). PumpNoteNodesWithoutDevice runs
    // just these while no audio device is open.
@@ -328,6 +333,12 @@ struct AudioTopology
    // still being filled would not).
    std::vector<ClipWindow> clipWindows;
    int numBuffers = 0; // buffer indices used across `order` span [0, numBuffers)
+   // Optional per-buffer channel count when any node emits >2 channels (e.g.
+   // FieldSynth polyOut). Empty for standard stereo graphs (zero overhead).
+   std::vector<int> bufferChannels;
+   // Indices into `order` of cycle-breaking feedback nodes latched in Phase 2
+   // at the end of every RunTopology call. Empty when no feedback nodes exist.
+   std::vector<int> feedbackEntries;
    // Latency of the summed output after PDC: every non-live terminal lands
    // this many samples behind its source. An offline render drops this many
    // leading samples so a bounce through a latent node starts on time.
@@ -548,6 +559,10 @@ public:
    // Headless entry point for INFINITE_DSPTEST: runs the current topology
    // over a caller-owned scratch buffer without touching the real device.
    void ProcessOffline(AudioBuffer& buffer);
+
+   // Tests only, with no device open: one device callback of `numFrames` at `sampleRate`,
+   // through the same code the real callback runs.
+   void ProcessForTest(float** buffers, int numChannels, int numFrames, double sampleRate);
 
    // Headless --stems (R471 7.5): while set, RunTopology copies the named node's
    // output `output` into `left`/`right` right after that node processes, so the

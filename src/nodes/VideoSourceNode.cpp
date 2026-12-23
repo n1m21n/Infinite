@@ -1,4 +1,5 @@
 #include "VideoSourceNode.h"
+#include "core/GlContext.h"
 
 #include "gl3.h"
 #include <GLFW/glfw3.h>
@@ -249,7 +250,7 @@ struct VideoSourceNode::HapState
       cv.notify_all();
       if (worker.joinable())
          worker.join();
-      if (glfwGetCurrentContext() != nullptr)
+      if (CurrentGlWindow() != nullptr)
       {
          if (rawTex != 0)
             glDeleteTextures(1, &rawTex);
@@ -361,7 +362,7 @@ Bench::MediaDecodeStats* VideoSourceNode::BenchDecodeStats() const
 void VideoSourceNode::CookHap(int /*frameId*/)
 {
    HapState& h = *mHap;
-   if (glfwGetCurrentContext() == nullptr || h.failed)
+   if (CurrentGlWindow() == nullptr || h.failed)
       return;
 
    const int idx = h.reader.FrameIndexAt(mPosition);
@@ -539,7 +540,7 @@ void VideoSourceNode::EnsurePlaceholder()
    // before glfwInit) - this node became reachable from there the moment it
    // implemented IAudioSource, alongside every other GL call in this file.
    // See the identical guard in WaveTerrainNode::RenderPreview.
-   if (glfwGetCurrentContext() == nullptr)
+   if (CurrentGlWindow() == nullptr)
       return;
 
    const int kSize = 256;
@@ -831,7 +832,7 @@ void VideoSourceNode::CookIfNeeded(int frameId)
    // position, so it waits for the decoder; realtime playback never does -
    // holding the previous frame is how it keeps up.
    const bool offline = Transport::Instance().IsOfflineMode();
-   const bool gotFrame = glfwGetCurrentContext() != nullptr &&
+   const bool gotFrame = CurrentGlWindow() != nullptr &&
                          (offline ? Platform::VideoFrameAtExact(mVideo, mPosition, mFrame)
                                   : Platform::VideoFrameAt(mVideo, mPosition, mFrame)) &&
                          !mFrame.empty();

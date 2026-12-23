@@ -33,6 +33,10 @@ namespace RemoteControl
    // call once at startup; no-op if a server is already running.
    void Start(int port);
 
+   // The same server for a warm session with no window (`infinite serve`): any free port, the token file left to the
+   // window, and its instance marked so `infinite` prefers a window unless INFINITE_SESSION names the session.
+   void StartSession(const std::string& patch);
+
    // The port actually bound (0 = no server) and this app's token, for the
    // sessions of its Terminal panel.
    int Port();
@@ -43,4 +47,7 @@ namespace RemoteControl
    // Runs `handler` for every request received since the last call, in
    // receipt order, on the calling (main) thread. Must be called every frame.
    void DrainPending(const Handler& handler);
+
+   // Sleeps until a request arrives, at most `milliseconds`. True when one is waiting.
+   bool WaitPending(int milliseconds);
 }

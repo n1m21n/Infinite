@@ -557,6 +557,349 @@ namespace app
       };
    }
 
+   namespace
+   {
+      using SimBoxRow = params::Row<SimBoxNode>;
+      using LiquidRow = params::Row<LiquidNode>;
+      using SandRow = params::Row<SandNode>;
+      const SimBoxRow kSimSource[] = {
+         SimBoxRow::Slider<&SimBoxNode::emitX>("source x", params::SimBox::pos_lo, params::SimBox::pos_hi),
+         SimBoxRow::Slider<&SimBoxNode::emitY>("source y", params::SimBox::pos_lo, params::SimBox::pos_hi),
+         SimBoxRow::Slider<&SimBoxNode::emitZ>("source z", params::SimBox::pos_lo, params::SimBox::pos_hi),
+         SimBoxRow::Slider<&SimBoxNode::radius>("radius", 0.0f, params::SimBox::radius_hi),
+         SimBoxRow::Toggle<&SimBoxNode::pour>("pour"),
+         SimBoxRow::Slider<&SimBoxNode::pushX>("push x", params::SimBox::pos_lo, params::SimBox::pos_hi),
+         SimBoxRow::Slider<&SimBoxNode::pushY>("push y", params::SimBox::pos_lo, params::SimBox::pos_hi),
+         SimBoxRow::Slider<&SimBoxNode::pushZ>("push z", params::SimBox::pos_lo, params::SimBox::pos_hi),
+         SimBoxRow::Slider<&SimBoxNode::pool>("pool", 0.0f, 1.0f),
+      };
+      const SimBoxRow kSimMotion[] = {
+         SimBoxRow::Slider<&SimBoxNode::gravity>("gravity", params::SimBox::gravity_lo, params::SimBox::gravity_hi),
+         SimBoxRow::Slider<&SimBoxNode::speed>("speed", 0.0f, params::SimBox::speed_hi),
+         SimBoxRow::SliderInt<&SimBoxNode::substeps>("substeps", params::SimBox::substeps_lo, params::SimBox::substeps_hi),
+      };
+      const SimBoxRow kSimBox[] = {
+         SimBoxRow::SliderInt<&SimBoxNode::detail>("detail", params::SimBox::detail_lo, params::SimBox::detail_hi),
+         SimBoxRow::Slider<&SimBoxNode::sizeX>("box x", params::SimBox::size_lo, params::SimBox::size_hi),
+         SimBoxRow::Slider<&SimBoxNode::sizeY>("box y", params::SimBox::size_lo, params::SimBox::size_hi),
+         SimBoxRow::Slider<&SimBoxNode::sizeZ>("box z", params::SimBox::size_lo, params::SimBox::size_hi),
+         SimBoxRow::Slider<&SimBoxNode::posX>("position x", params::SimBox::pos_lo, params::SimBox::pos_hi),
+         SimBoxRow::Slider<&SimBoxNode::posY>("position y", params::SimBox::pos_lo, params::SimBox::pos_hi),
+         SimBoxRow::Slider<&SimBoxNode::posZ>("position z", params::SimBox::pos_lo, params::SimBox::pos_hi),
+         SimBoxRow::Toggle<&SimBoxNode::walls>("walls"),
+         SimBoxRow::SliderInt<&SimBoxNode::limit>("most particles", params::SimBox::limit_lo, params::SimBox::limit_hi),
+      };
+      const SimBoxRow kSimLook[] = {
+         SimBoxRow::Choice<&SimBoxNode::show>("show", &SimBoxNode::ShowNames),
+         SimBoxRow::SliderInt<&SimBoxNode::fine>("surface detail", 1, params::SimBox::fine_hi),
+         SimBoxRow::Slider<&SimBoxNode::skin>("surface radius", params::SimBox::skin_lo, params::SimBox::skin_hi),
+         SimBoxRow::SliderInt<&SimBoxNode::smooth>("smoothing", 0, params::SimBox::smooth_hi),
+         SimBoxRow::Slider<&SimBoxNode::grain>("point size", params::SimBox::grain_lo, params::SimBox::grain_hi),
+         SimBoxRow::Colour<&SimBoxNode::color>("colour"),
+         SimBoxRow::Slider<&SimBoxNode::roughness>("roughness", 0.0f, 1.0f),
+      };
+      const LiquidRow kLiquid[] = {
+         LiquidRow::Slider<&LiquidNode::thickness>("thickness", 0.0f, params::SimBox::thickness_hi),
+         LiquidRow::Slider<&LiquidNode::clear>("clear", 0.0f, 1.0f),
+         LiquidRow::Slider<&LiquidNode::ior>("ior", 1.0f, params::SimBox::ior_hi),
+      };
+      const SandRow kSand[] = {
+         SandRow::Choice<&SandNode::kind>("matter", &SandNode::KindNames),
+         SandRow::Slider<&SandNode::stiffness>("stiffness", params::SimBox::stiffness_lo, params::SimBox::stiffness_hi),
+         SandRow::Slider<&SandNode::friction>("sand angle", params::SimBox::friction_lo, params::SimBox::friction_hi).Fmt("%.0f"),
+         SandRow::Slider<&SandNode::damp>("sand damp", 0.0f, 1.0f),
+         SandRow::Slider<&SandNode::harden>("snow packing", 0.0f, params::SimBox::harden_hi),
+         SandRow::Slider<&SandNode::wallFriction>("wall friction", 0.0f, 1.0f),
+      };
+
+      void DrawSimBoxParams(SimBoxNode* n)
+      {
+         NodeSeparator("source");
+         Ui::DrawParams(n, kSimSource);
+         NodeSeparator("motion");
+         Ui::DrawParams(n, kSimMotion);
+         NodeSeparator("box");
+         Ui::DrawParams(n, kSimBox);
+         NodeSeparator("look");
+         Ui::DrawParams(n, kSimLook);
+         if (ActionButton::Column("restart", kParamWidth))
+            n->Restart();
+      }
+   }
+
+   namespace
+   {
+      using TerrainRow = params::Row<TerrainNode>;
+      const TerrainRow kTerrainLand[] = {
+         TerrainRow::Choice<&TerrainNode::shape>("shape", &TerrainNode::ShapeNames),
+         TerrainRow::SliderInt<&TerrainNode::seed>("seed", 0, params::Terrain::seed_hi),
+         TerrainRow::SliderInt<&TerrainNode::detail>("detail", params::Terrain::detail_lo, params::Terrain::detail_hi),
+         TerrainRow::Slider<&TerrainNode::size>("size", params::Terrain::size_lo, params::Terrain::size_hi),
+         TerrainRow::Slider<&TerrainNode::height>("height", params::Terrain::height_lo, params::Terrain::height_hi),
+         TerrainRow::Slider<&TerrainNode::scale>("scale", params::Terrain::scale_lo, params::Terrain::scale_hi),
+         TerrainRow::Slider<&TerrainNode::rough>("fine detail", params::Terrain::rough_lo, params::Terrain::rough_hi),
+         TerrainRow::Slider<&TerrainNode::warp>("warp", 0.0f, 1.0f),
+      };
+      const TerrainRow kTerrainWater[] = {
+         TerrainRow::Slider<&TerrainNode::erosion>("erosion", 0.0f, 1.0f),
+         TerrainRow::Slider<&TerrainNode::steepest>("steepest", params::Terrain::steepest_lo, params::Terrain::steepest_hi).Fmt("%.0f"),
+         TerrainRow::Slider<&TerrainNode::settle>("settle", 0.0f, 1.0f),
+         TerrainRow::Slider<&TerrainNode::gullies>("gullies", 0.0f, 1.0f),
+      };
+      const TerrainRow kTerrainGround[] = {
+         TerrainRow::Toggle<&TerrainNode::paint>("paint ground"),
+         TerrainRow::Colour<&TerrainNode::grass>("grass"),
+         TerrainRow::Colour<&TerrainNode::soil>("soil"),
+         TerrainRow::Colour<&TerrainNode::rock>("rock"),
+         TerrainRow::Colour<&TerrainNode::snow>("snow"),
+         TerrainRow::Slider<&TerrainNode::rockFrom>("rock from", 0.0f, params::Terrain::slope_hi).Fmt("%.0f"),
+         TerrainRow::Slider<&TerrainNode::snowFrom>("snow from", 0.0f, 1.0f),
+         TerrainRow::Slider<&TerrainNode::roughness>("roughness", 0.0f, 1.0f),
+      };
+      const TerrainRow kTerrainMesh[] = {
+         TerrainRow::Choice<&TerrainNode::mask>("mask", &TerrainNode::MaskNames),
+         TerrainRow::SliderInt<&TerrainNode::simplify>("simplify", 1, params::Terrain::simplify_hi),
+         TerrainRow::Slider<&TerrainNode::posX>("position x", params::Terrain::pos_lo, params::Terrain::pos_hi),
+         TerrainRow::Slider<&TerrainNode::posY>("position y", params::Terrain::pos_lo, params::Terrain::pos_hi),
+         TerrainRow::Slider<&TerrainNode::posZ>("position z", params::Terrain::pos_lo, params::Terrain::pos_hi),
+      };
+   }
+
+   namespace
+   {
+      using WalkerRow = params::Row<WalkerNode>;
+      const WalkerRow kWalkerGround[] = {
+         WalkerRow::Slider<&WalkerNode::slope>("slope", -params::Walker::slope_hi, params::Walker::slope_hi).Fmt("%.1f"),
+         WalkerRow::Slider<&WalkerNode::stairs>("stair height", 0.0f, params::Walker::stairs_hi),
+         WalkerRow::SliderInt<&WalkerNode::stairCount>("stairs", 1, params::Walker::count_hi),
+         WalkerRow::Slider<&WalkerNode::push>("push", -params::Walker::push_hi, params::Walker::push_hi).Fmt("%.0f"),
+         WalkerRow::Slider<&WalkerNode::pushEvery>("push every", 0.0f, params::Walker::every_hi).Fmt("%.1f s"),
+         WalkerRow::Slider<&WalkerNode::speed>("time", 0.0f, params::Walker::speed_hi),
+         WalkerRow::Toggle<&WalkerNode::onBeat>("steps on beat"),
+         WalkerRow::Toggle<&WalkerNode::stay>("stay in place"),
+         WalkerRow::Toggle<&WalkerNode::sideways>("3D balance"),
+         WalkerRow::Toggle<&WalkerNode::anyGround>("any ground"),
+         WalkerRow::Toggle<&WalkerNode::getUp>("gets up"),
+         WalkerRow::Slider<&WalkerNode::heading>("heading", -params::Walker::turn_hi, params::Walker::turn_hi).Fmt("%.0f"),
+         WalkerRow::Slider<&WalkerNode::pace>("walking speed", params::Walker::pace_lo, params::Walker::pace_hi).Fmt("%.2f m/s"),
+         WalkerRow::Slider<&WalkerNode::mood>("mood", -1.0f, 1.0f),
+         WalkerRow::Slider<&WalkerNode::pushSide>("side push", -params::Walker::push_hi, params::Walker::push_hi).Fmt("%.0f"),
+      };
+      const WalkerRow kWalkerLook[] = {
+         WalkerRow::Choice<&WalkerNode::body>("body", &WalkerNode::BodyNames),
+         WalkerRow::Toggle<&WalkerNode::showMuscles>("show muscles"),
+         WalkerRow::Slider<&WalkerNode::bulge>("bulge", 0.0f, params::Walker::bulge_hi),
+         WalkerRow::Colour<&WalkerNode::skin>("skin"),
+         WalkerRow::Colour<&WalkerNode::muscle>("muscle"),
+         WalkerRow::Slider<&WalkerNode::hands>("hands", 0.0f, 1.0f),
+         WalkerRow::Slider<&WalkerNode::mouth>("mouth", 0.0f, 1.0f),
+         WalkerRow::Slider<&WalkerNode::gazeX>("look right", -params::Walker::gaze_hi, params::Walker::gaze_hi).Fmt("%.0f"),
+         WalkerRow::Slider<&WalkerNode::gazeY>("look up", -params::Walker::gaze_hi, params::Walker::gaze_hi).Fmt("%.0f"),
+         WalkerRow::Toggle<&WalkerNode::blink>("blink"),
+         WalkerRow::Slider<&WalkerNode::breath>("breath", 0.0f, params::Walker::breath_hi),
+         WalkerRow::Colour<&WalkerNode::iris>("eyes"),
+         WalkerRow::Toggle<&WalkerNode::showGround>("show ground"),
+         WalkerRow::Colour<&WalkerNode::ground>("ground"),
+         WalkerRow::Slider<&WalkerNode::roughness>("roughness", 0.0f, 1.0f),
+      };
+      const WalkerRow kWalkerPlace[] = {
+         WalkerRow::Slider<&WalkerNode::size>("size", params::Walker::size_lo, params::Walker::size_hi),
+         WalkerRow::Slider<&WalkerNode::turn>("turn", -params::Walker::turn_hi, params::Walker::turn_hi).Fmt("%.0f"),
+         WalkerRow::Slider<&WalkerNode::posX>("position x", -params::Walker::pos_hi, params::Walker::pos_hi),
+         WalkerRow::Slider<&WalkerNode::posY>("position y", -params::Walker::pos_hi, params::Walker::pos_hi),
+         WalkerRow::Slider<&WalkerNode::posZ>("position z", -params::Walker::pos_hi, params::Walker::pos_hi),
+      };
+   }
+
+   namespace
+   {
+      using TreeRow = params::Row<TreeNode>;
+      const TreeRow kTreeGrowth[] = {
+         TreeRow::Choice<&TreeNode::species>("species", &TreeNode::SpeciesNames),
+         TreeRow::SliderInt<&TreeNode::seed>("seed", 0, params::Tree::seed_hi),
+         TreeRow::Slider<&TreeNode::height>("height", params::Tree::height_lo, params::Tree::height_hi),
+         TreeRow::Slider<&TreeNode::spread>("spread", params::Tree::spread_lo, params::Tree::spread_hi),
+         TreeRow::Slider<&TreeNode::density>("density", 0.0f, 1.0f),
+         TreeRow::Slider<&TreeNode::gnarl>("gnarl", 0.0f, 1.0f),
+         TreeRow::Slider<&TreeNode::bare>("bare trunk", 0.0f, params::Tree::bare_hi),
+      };
+      const TreeRow kTreeLook[] = {
+         TreeRow::Slider<&TreeNode::leaves>("leaves", 0.0f, 1.0f),
+         TreeRow::Slider<&TreeNode::leafSize>("leaf size", params::Tree::leaf_lo, params::Tree::leaf_hi),
+         TreeRow::Colour<&TreeNode::leaf>("leaf"),
+         TreeRow::Slider<&TreeNode::through>("light through", 0.0f, 1.0f),
+         TreeRow::Colour<&TreeNode::bark>("bark"),
+         TreeRow::Slider<&TreeNode::roughness>("roughness", 0.0f, 1.0f),
+         TreeRow::SliderInt<&TreeNode::sides>("branch sides", params::Tree::sides_lo, params::Tree::sides_hi),
+      };
+      const TreeRow kTreePlace[] = {
+         TreeRow::Slider<&TreeNode::turn>("turn", -params::Tree::turn_hi, params::Tree::turn_hi).Fmt("%.0f"),
+         TreeRow::Slider<&TreeNode::posX>("position x", -params::Tree::pos_hi, params::Tree::pos_hi),
+         TreeRow::Slider<&TreeNode::posY>("position y", -params::Tree::pos_hi, params::Tree::pos_hi),
+         TreeRow::Slider<&TreeNode::posZ>("position z", -params::Tree::pos_hi, params::Tree::pos_hi),
+      };
+
+      using ForestRow = params::Row<ForestNode>;
+      const ForestRow kForestStand[] = {
+         ForestRow::SliderInt<&ForestNode::count>("trees", 0, params::Forest::count_hi),
+         ForestRow::SliderInt<&ForestNode::seed>("seed", 0, params::Forest::seed_hi),
+         ForestRow::Slider<&ForestNode::size>("tree height", params::Forest::size_lo, params::Forest::size_hi),
+         ForestRow::Slider<&ForestNode::age>("age", 0.0f, 1.0f),
+         ForestRow::Slider<&ForestNode::clump>("clearings", 0.0f, 1.0f),
+         ForestRow::Slider<&ForestNode::mix>("mingle", 0.0f, 1.0f),
+         ForestRow::Slider<&ForestNode::steepest>("steepest", params::Forest::steepest_lo, params::Forest::steepest_hi).Fmt("%.0f"),
+         ForestRow::Slider<&ForestNode::treeline>("tree line", 0.0f, 1.0f),
+         ForestRow::Slider<&ForestNode::area>("area", params::Forest::area_lo, params::Forest::area_hi),
+      };
+      const ForestRow kForestTrees[] = {
+         ForestRow::Toggle<&ForestNode::oak>("oak"),
+         ForestRow::Toggle<&ForestNode::pine>("pine"),
+         ForestRow::Toggle<&ForestNode::birch>("birch"),
+         ForestRow::SliderInt<&ForestNode::shapes>("shapes", 1, params::Forest::shapes_hi),
+         ForestRow::Slider<&ForestNode::detail>("detail", 0.0f, 1.0f),
+         ForestRow::Slider<&ForestNode::gnarl>("gnarl", 0.0f, 1.0f),
+      };
+      const ForestRow kForestLook[] = {
+         ForestRow::Colour<&ForestNode::oakLeaf>("oak leaf"),
+         ForestRow::Colour<&ForestNode::pineLeaf>("pine leaf"),
+         ForestRow::Colour<&ForestNode::birchLeaf>("birch leaf"),
+         ForestRow::Slider<&ForestNode::vary>("vary", 0.0f, 1.0f),
+         ForestRow::Slider<&ForestNode::through>("light through", 0.0f, 1.0f),
+         ForestRow::Colour<&ForestNode::bark>("bark"),
+      };
+   }
+
+   void DrawTreeParams(TreeNode* n)
+   {
+      NodeSeparator("growth");
+      Ui::DrawParams(n, kTreeGrowth);
+      NodeSeparator("look");
+      Ui::DrawParams(n, kTreeLook);
+      NodeSeparator("place");
+      Ui::DrawParams(n, kTreePlace);
+   }
+
+   void DrawForestParams(ForestNode* n)
+   {
+      NodeSeparator("stand");
+      Ui::DrawParams(n, kForestStand);
+      NodeSeparator("trees");
+      Ui::DrawParams(n, kForestTrees);
+      NodeSeparator("look");
+      Ui::DrawParams(n, kForestLook);
+   }
+
+   void DrawWalkerParams(WalkerNode* n)
+   {
+      NodeSeparator("walk");
+      Ui::DrawParams(n, kWalkerGround);
+      NodeSeparator("look");
+      Ui::DrawParams(n, kWalkerLook);
+      NodeSeparator("place");
+      Ui::DrawParams(n, kWalkerPlace);
+   }
+
+   void DrawTerrainParams(TerrainNode* n)
+   {
+      NodeSeparator("land");
+      Ui::DrawParams(n, kTerrainLand);
+      NodeSeparator("water");
+      Ui::DrawParams(n, kTerrainWater);
+      NodeSeparator("ground");
+      Ui::DrawParams(n, kTerrainGround);
+      NodeSeparator("mesh");
+      Ui::DrawParams(n, kTerrainMesh);
+      n->dragging = ImGui::IsMouseDown(ImGuiMouseButton_Left) && ImGui::IsAnyItemActive();
+   }
+
+   void DrawLiquidParams(LiquidNode* n)
+   {
+      Ui::DrawParams(n, kLiquid);
+      DrawSimBoxParams(n);
+   }
+
+   void DrawSandParams(SandNode* n)
+   {
+      const int was = n->kind;
+      Ui::DrawParams(n, kSand);
+      // The other matter's own colour, unless it was changed by hand.
+      if (was != n->kind && std::equal(n->color, n->color + 3, SandNode::KindColor(was)))
+         std::copy_n(SandNode::KindColor(n->kind), 3, n->color);
+      DrawSimBoxParams(n);
+   }
+
+   namespace
+   {
+      using SmokeRow = params::Row<SmokeNode>;
+      const SmokeRow kSmokeBox[] = {
+         SmokeRow::SliderInt<&SmokeNode::detail>("detail", params::Smoke::detail_lo, params::Smoke::detail_hi),
+         SmokeRow::Slider<&SmokeNode::sizeX>("box x", params::Smoke::size_lo, params::Smoke::size_hi),
+         SmokeRow::Slider<&SmokeNode::sizeY>("box y", params::Smoke::size_lo, params::Smoke::size_hi),
+         SmokeRow::Slider<&SmokeNode::sizeZ>("box z", params::Smoke::size_lo, params::Smoke::size_hi),
+         SmokeRow::Slider<&SmokeNode::posX>("position x", params::Smoke::pos_lo, params::Smoke::pos_hi),
+         SmokeRow::Slider<&SmokeNode::posY>("position y", params::Smoke::pos_lo, params::Smoke::pos_hi),
+         SmokeRow::Slider<&SmokeNode::posZ>("position z", params::Smoke::pos_lo, params::Smoke::pos_hi),
+         SmokeRow::Toggle<&SmokeNode::floor>("floor"),
+      };
+      const SmokeRow kSmokeSource[] = {
+         SmokeRow::Slider<&SmokeNode::emitX>("source x", params::Smoke::pos_lo, params::Smoke::pos_hi),
+         SmokeRow::Slider<&SmokeNode::emitY>("source y", params::Smoke::pos_lo, params::Smoke::pos_hi),
+         SmokeRow::Slider<&SmokeNode::emitZ>("source z", params::Smoke::pos_lo, params::Smoke::pos_hi),
+         SmokeRow::Slider<&SmokeNode::radius>("radius", params::Smoke::radius_lo, params::Smoke::radius_hi),
+         SmokeRow::Slider<&SmokeNode::smoke>("smoke", 0.0f, params::Smoke::rate_hi),
+         SmokeRow::Slider<&SmokeNode::heat>("heat", 0.0f, params::Smoke::rate_hi),
+         SmokeRow::Slider<&SmokeNode::fuel>("fuel", 0.0f, params::Smoke::rate_hi),
+         SmokeRow::Slider<&SmokeNode::push>("push", params::Smoke::push_lo, params::Smoke::push_hi),
+      };
+      const SmokeRow kSmokeMotion[] = {
+         SmokeRow::Slider<&SmokeNode::buoyancy>("rise", params::Smoke::push_lo, params::Smoke::push_hi),
+         SmokeRow::Slider<&SmokeNode::weight>("smoke weight", 0.0f, params::Smoke::unit_hi),
+         SmokeRow::Slider<&SmokeNode::swirl>("swirl", 0.0f, params::Smoke::unit_hi),
+         SmokeRow::Slider<&SmokeNode::turbulence>("turbulence", 0.0f, params::Smoke::unit_hi),
+         SmokeRow::Slider<&SmokeNode::fade>("smoke fade", 0.0f, params::Smoke::unit_hi),
+         SmokeRow::Slider<&SmokeNode::cooling>("cooling", 0.0f, params::Smoke::unit_hi),
+         SmokeRow::Slider<&SmokeNode::burn>("burn rate", 0.0f, params::Smoke::unit_hi),
+         SmokeRow::Slider<&SmokeNode::expansion>("expansion", 0.0f, params::Smoke::unit_hi),
+         SmokeRow::Slider<&SmokeNode::soot>("soot", 0.0f, params::Smoke::unit_hi),
+         SmokeRow::Slider<&SmokeNode::speed>("speed", 0.0f, params::Smoke::speed_hi),
+      };
+      const SmokeRow kSmokeLook[] = {
+         SmokeRow::Slider<&SmokeNode::density>("density", 0.0f, params::Smoke::density_hi),
+         SmokeRow::Colour<&SmokeNode::color>("smoke colour"),
+         SmokeRow::Colour<&SmokeNode::lightColor>("light colour"),
+         SmokeRow::Slider<&SmokeNode::lightAzimuth>("light azimuth", -180.0f, 180.0f).Fmt("%.0f"),
+         SmokeRow::Slider<&SmokeNode::lightElevation>("light elevation", -90.0f, 90.0f).Fmt("%.0f"),
+         SmokeRow::Slider<&SmokeNode::lightIntensity>("light", 0.0f, params::Smoke::unit_hi),
+         SmokeRow::Slider<&SmokeNode::ambient>("ambient", 0.0f, params::Smoke::unit_hi),
+         SmokeRow::Colour<&SmokeNode::fireColor>("fire colour"),
+         SmokeRow::Slider<&SmokeNode::fireBright>("fire brightness", 0.0f, params::Smoke::bright_hi),
+         SmokeRow::Slider<&SmokeNode::fireGlow>("fire glow", 0.0f, params::Smoke::unit_hi),
+         SmokeRow::SliderInt<&SmokeNode::steps>("steps", params::Smoke::steps_lo, params::Smoke::steps_hi),
+         SmokeRow::SliderInt<&SmokeNode::renderSteps>("render steps", params::Smoke::steps_lo, params::Smoke::steps_hi),
+      };
+      const SmokeRow kSmokeCamera[] = {
+         SmokeRow::Slider<&SmokeNode::camAzimuth>("cam azimuth", -180.0f, 180.0f).Fmt("%.0f"),
+         SmokeRow::Slider<&SmokeNode::camElevation>("cam elevation", -89.0f, 89.0f).Fmt("%.0f"),
+         SmokeRow::Slider<&SmokeNode::camDistance>("cam distance", params::Smoke::distance_lo, params::Smoke::distance_hi),
+         SmokeRow::Slider<&SmokeNode::fov>("fov", 10.0f, 120.0f).Fmt("%.0f"),
+      };
+   }
+
+   void DrawSmokeParams(SmokeNode* n)
+   {
+      Ui::DrawParams(n, kSmokeSource);
+      NodeSeparator("motion");
+      Ui::DrawParams(n, kSmokeMotion);
+      NodeSeparator("box");
+      Ui::DrawParams(n, kSmokeBox);
+      NodeSeparator("look");
+      Ui::DrawParams(n, kSmokeLook);
+      NodeSeparator("own camera (no Render 3D input)");
+      Ui::DrawParams(n, kSmokeCamera);
+      if (ActionButton::Column("restart", kParamWidth))
+         n->Restart();
+   }
+
    void DrawVolumeParams(VolumeNode* n)
    {
       Ui::DrawParams(n, kVolumeParamsRows1);
@@ -1125,6 +1468,13 @@ namespace app
          TrackParamsRow::Slider<&TrackNodeBase::smoothing>("smoothing", 0.0f, 1.0f).Fmt("%.2f"),
          TrackParamsRow::Slider<&TrackNodeBase::holdMs>("hold ms", params::param::hold_ms_lo, params::param::hold_ms_hi).Fmt("%.0f"),
       };
+
+      using FaceTrackParamsRow = params::Row<FaceTrackNode>;
+      const FaceTrackParamsRow kFaceTrackParamsRows[] = {
+         FaceTrackParamsRow::Choice<&FaceTrackNode::outputMode>("output", &FaceTrackNode::OutputModeNames),
+         FaceTrackParamsRow::Choice<&FaceTrackNode::uvMode>("uv mode", &FaceTrackNode::UvModeNames),
+         FaceTrackParamsRow::Choice<&FaceTrackNode::regionMask>("region", &FaceTrackNode::RegionMaskNames),
+      };
    }
 
    void DrawTrackParams(TrackNodeBase* n)
@@ -1143,6 +1493,8 @@ namespace app
       FormParts::Inline(0.0f, gutter);
       ImGui::BeginGroup();
       Ui::DrawParams(n, kTrackParamsRows);
+      if (auto* ft = dynamic_cast<FaceTrackNode*>(n))
+         Ui::DrawParams(ft, kFaceTrackParamsRows);
       ImGui::EndGroup();
 
       NodeSeparator("outputs", colW * tok::param_track_params_ratio + gutter);

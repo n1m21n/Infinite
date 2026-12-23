@@ -122,6 +122,7 @@ public:
    }
 
    void PushParams(const AudioEffectNode& node, double sampleRate) override;
+   bool SupportsMultichannel() const override { return true; }
 
    void ProcessBlock(const AudioBuffer& in, const AudioBuffer* sidechain, AudioBuffer& out) override
    {

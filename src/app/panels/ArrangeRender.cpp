@@ -18,6 +18,24 @@
 
 namespace app
 {
+   // A Clip/Track Settings control that changes over many frames (drag, typing): the whole gesture is one undo step,
+   // as on the Timeline itself. Call right after the control; `changed` is what it returned.
+   template <class Op>
+   void InspectorEdit(bool changed, Op&& op)
+   {
+      if (ImGui::IsItemActivated())
+         ArrangeGestureBegin();
+      if (changed)
+      {
+         if (gArrangeGestureOpen)
+            op();
+         else
+            ArrangeEdit(op);
+      }
+      if (ImGui::IsItemDeactivated())
+         ArrangeGestureEnd();
+   }
+
    // Entry point for the "Render" button in an OutputNode's params (see the
    // node-params drawing code below). Refuses up front if the patch has a
    // hardware-driven source or another take (on this or any other OutputNode)
@@ -519,16 +537,13 @@ namespace app
          // Name and Active share a row (Logic's region inspector: name, then the switches beside it).
          const float activeW = tok::arrange_active_w;
          ImGui::SetNextItemWidth(std::max(tok::arrange_clipinspname_min, availW - activeW - ImGui::GetStyle().ItemSpacing.x));
-         if (FieldWell::InputText("##clipinspname", nameBuf, sizeof(nameBuf)))
-         {
-            ArrangeEdit([&]() {
+         InspectorEdit(FieldWell::InputText("##clipinspname", nameBuf, sizeof(nameBuf)), [&]() {
                if (Arrange::Clip* c = Arrange::FindClip(gArrange, clipId))
                {
                   c->name = nameBuf;
                   gArrange.revision++;
                }
             });
-         }
 
          Ui::SameRow();
          if (ChipButton::Draw(clip->enabled ? L("Active###clipbypassbtn") : L("Bypassed###clipbypassbtn"), clip->enabled, 0.0f, activeW))
@@ -551,49 +566,37 @@ namespace app
          Arrange::Tick newTick = 0;
          if (!isSlot)
             RowLabel("Start");
-         if (!isSlot && tickField("##clipstart", clip->start, 0, Arrange::kMaxTick, ArrangeTickUnit::Position, &newTick))
-         {
-            ArrangeEdit([&]() {
+         InspectorEdit(!isSlot && tickField("##clipstart", clip->start, 0, Arrange::kMaxTick, ArrangeTickUnit::Position, &newTick), [&]() {
                if (Arrange::Clip* c = Arrange::FindClip(gArrange, clipId))
                {
                   c->start = newTick;
                   gArrange.revision++;
                }
             });
-         }
          RowLabel("Length");
-         if (tickField("##cliplength", clip->length, Arrange::kPPQ / 16, Arrange::kMaxTick, ArrangeTickUnit::Length, &newTick))
-         {
-            ArrangeEdit([&]() {
+         InspectorEdit(tickField("##cliplength", clip->length, Arrange::kPPQ / 16, Arrange::kMaxTick, ArrangeTickUnit::Length, &newTick), [&]() {
                if (Arrange::Clip* c = Arrange::FindClip(gArrange, clipId))
                {
                   c->length = newTick;
                   gArrange.revision++;
                }
             });
-         }
          RowLabel("Fade In");
-         if (tickField("##clipfadein", clip->fadeIn, 0, clip->length, ArrangeTickUnit::FadeMs, &newTick))
-         {
-            ArrangeEdit([&]() {
+         InspectorEdit(tickField("##clipfadein", clip->fadeIn, 0, clip->length, ArrangeTickUnit::FadeMs, &newTick), [&]() {
                if (Arrange::Clip* c = Arrange::FindClip(gArrange, clipId))
                {
                   c->fadeIn = std::clamp<Arrange::Tick>(newTick, 0, c->length);
                   gArrange.revision++;
                }
             });
-         }
          RowLabel("Fade Out");
-         if (tickField("##clipfadeout", clip->fadeOut, 0, clip->length, ArrangeTickUnit::FadeMs, &newTick))
-         {
-            ArrangeEdit([&]() {
+         InspectorEdit(tickField("##clipfadeout", clip->fadeOut, 0, clip->length, ArrangeTickUnit::FadeMs, &newTick), [&]() {
                if (Arrange::Clip* c = Arrange::FindClip(gArrange, clipId))
                {
                   c->fadeOut = std::clamp<Arrange::Tick>(newTick, 0, c->length);
                   gArrange.revision++;
                }
             });
-         }
 
          if (isVideo && ArrangeVideoSourceConflictClips().count(clipId))
          {
@@ -669,58 +672,46 @@ namespace app
             float opacity = clip->opacity;
             RowLabel("Opacity");
             ImGui::SetNextItemWidth(fieldW);
-            if (ArrangeSliderFloat("##clipop", &opacity, 0.0f, 1.0f, "%.2f"))
-            {
-               ArrangeEdit([&]() {
+            InspectorEdit(ArrangeSliderFloat("##clipop", &opacity, 0.0f, 1.0f, "%.2f"), [&]() {
                   if (Arrange::Clip* c = Arrange::FindClip(gArrange, clipId))
                   {
                      c->opacity = std::clamp(opacity, 0.0f, 1.0f);
                      gArrange.revision++;
                   }
                });
-            }
 
             float brightness = clip->colorBrightness;
             RowLabel("Bright");
             ImGui::SetNextItemWidth(fieldW);
-            if (ArrangeSliderFloat("##clipbright", &brightness, -1.0f, 1.0f, "%.2f"))
-            {
-               ArrangeEdit([&]() {
+            InspectorEdit(ArrangeSliderFloat("##clipbright", &brightness, -1.0f, 1.0f, "%.2f"), [&]() {
                   if (Arrange::Clip* c = Arrange::FindClip(gArrange, clipId))
                   {
                      c->colorBrightness = std::clamp(brightness, -1.0f, 1.0f);
                      gArrange.revision++;
                   }
                });
-            }
 
             float contrast = clip->colorContrast;
             RowLabel("Contrast");
             ImGui::SetNextItemWidth(fieldW);
-            if (ArrangeSliderFloat("##clipcont", &contrast, -1.0f, 1.0f, "%.2f"))
-            {
-               ArrangeEdit([&]() {
+            InspectorEdit(ArrangeSliderFloat("##clipcont", &contrast, -1.0f, 1.0f, "%.2f"), [&]() {
                   if (Arrange::Clip* c = Arrange::FindClip(gArrange, clipId))
                   {
                      c->colorContrast = std::clamp(contrast, -1.0f, 1.0f);
                      gArrange.revision++;
                   }
                });
-            }
 
             float saturation = clip->colorSaturation;
             RowLabel("Sat");
             ImGui::SetNextItemWidth(fieldW);
-            if (ArrangeSliderFloat("##clipsat", &saturation, 0.0f, 2.0f, "%.2f"))
-            {
-               ArrangeEdit([&]() {
+            InspectorEdit(ArrangeSliderFloat("##clipsat", &saturation, 0.0f, 2.0f, "%.2f"), [&]() {
                   if (Arrange::Clip* c = Arrange::FindClip(gArrange, clipId))
                   {
                      c->colorSaturation = std::clamp(saturation, 0.0f, 2.0f);
                      gArrange.revision++;
                   }
                });
-            }
          }
          else
          {
@@ -728,37 +719,29 @@ namespace app
             float gainDb = clip->gainDb;
             RowLabel("Gain");
             ImGui::SetNextItemWidth(fieldW);
-            if (ArrangeSliderFloat("##clipgain", &gainDb, -60.0f, 12.0f, "%.1f dB"))
-            {
-               ArrangeEdit([&]() {
+            InspectorEdit(ArrangeSliderFloat("##clipgain", &gainDb, -60.0f, 12.0f, "%.1f dB"), [&]() {
                   if (Arrange::Clip* c = Arrange::FindClip(gArrange, clipId))
                   {
                      c->gainDb = gainDb;
                      gArrange.revision++;
                   }
                });
-            }
 
             float pan = clip->pan;
             RowLabel("Pan");
             ImGui::SetNextItemWidth(fieldW);
-            if (ArrangeSliderFloat("##clippan", &pan, -1.0f, 1.0f, "%.2f"))
-            {
-               ArrangeEdit([&]() {
+            InspectorEdit(ArrangeSliderFloat("##clippan", &pan, -1.0f, 1.0f, "%.2f"), [&]() {
                   if (Arrange::Clip* c = Arrange::FindClip(gArrange, clipId))
                   {
                      c->pan = std::clamp(pan, -1.0f, 1.0f);
                      gArrange.revision++;
                   }
                });
-            }
 
             float pitch = clip->pitch;
             RowLabel("Pitch");
             ImGui::SetNextItemWidth(fieldW);
-            if (ArrangeSliderFloat("##clippitch", &pitch, -24.0f, 24.0f, "%+.1f st"))
-            {
-               ArrangeEdit([&]() {
+            InspectorEdit(ArrangeSliderFloat("##clippitch", &pitch, -24.0f, 24.0f, "%+.1f st"), [&]() {
                   if (Arrange::Clip* c = Arrange::FindClip(gArrange, clipId))
                   {
                      // Pushed per-block onto the terminal's own sourceNode by
@@ -771,7 +754,6 @@ namespace app
                      gArrange.revision++;
                   }
                });
-            }
 
             // Step 3: real, always-on BPM sync - Audio Sample only. An
             // Audio Clip (manually-patched node) has no "sample bpm"
@@ -791,8 +773,7 @@ namespace app
                   const bool locked = !ci->syncToTempo;
                   Ui::BeginDisabled(locked);
                   float sampleBpm = ci->sampleBpm;
-                  if (ArrangeDragFloat("Sample BPM##clipbpm", &sampleBpm, 0.1f, 20.0f, 999.0f, "%.2f", fieldW))
-                     ArrangeEdit([&]() { ArrangeSetSampleBpm(clipId, sampleBpm); });
+                  InspectorEdit(ArrangeDragFloat("Sample BPM##clipbpm", &sampleBpm, 0.1f, 20.0f, 999.0f, "%.2f", fieldW), [&]() { ArrangeSetSampleBpm(clipId, sampleBpm); });
                   if (const Arrange::Clip* cr = Arrange::FindClip(gArrange, clipId))
                      if (cr->origBpm > 0.0f && cr->origBpm != cr->sampleBpm &&
                          ActionButton::Draw(L("Reset to Detected##clipbpmreset")))
@@ -820,9 +801,8 @@ namespace app
                float speed = clip->speed;
                RowLabel("Speed");
                ImGui::SetNextItemWidth(fieldW);
-               if (ArrangeSliderFloat("##clipspeed", &speed, Arrange::kClipSpeedMin, Arrange::kClipSpeedMax,
-                                      "%.2fx", ImGuiSliderFlags_Logarithmic))
-                  ArrangeEdit([&]() { ArrangeSetClipSpeed(clipId, speed); });
+               InspectorEdit(ArrangeSliderFloat("##clipspeed", &speed, Arrange::kClipSpeedMin, Arrange::kClipSpeedMax,
+                                      "%.2fx", ImGuiSliderFlags_Logarithmic), [&]() { ArrangeSetClipSpeed(clipId, speed); });
                bool reverse = clip->reverse;
                if (ToggleChip(L("Reverse##clipreverse"), &reverse, Ui::AvailW()))
                   ArrangeEdit([&]() { ArrangeSetClipReverse(clipId, reverse); });
@@ -1047,16 +1027,13 @@ namespace app
             char trackName[128];
             snprintf(trackName, sizeof(trackName), "%s", lane->name.c_str());
             ImGui::SetNextItemWidth(-FLT_MIN);
-            if (FieldWell::InputText("##trackinspname", trackName, sizeof(trackName)))
-            {
-               ArrangeEdit([&]() {
+            InspectorEdit(FieldWell::InputText("##trackinspname", trackName, sizeof(trackName)), [&]() {
                   if (Arrange::Lane* l = Arrange::FindLane(gArrange, rowId))
                   {
                      l->name = trackName;
                      gArrange.revision++;
                   }
                });
-            }
 
             // Dedicated Bypass button below track name
             ImGui::Spacing();
@@ -1102,24 +1079,18 @@ namespace app
                float gainDb = lane->gainDb;
                RowLabel("Gain");
                ImGui::SetNextItemWidth(fieldW);
-               if (ArrangeSliderFloat("##trackgain", &gainDb, -60.0f, 12.0f, "%.1f dB"))
-               {
-                  ArrangeEdit([&]() {
+               InspectorEdit(ArrangeSliderFloat("##trackgain", &gainDb, -60.0f, 12.0f, "%.1f dB"), [&]() {
                      if (Arrange::Lane* l = Arrange::FindLane(gArrange, rowId))
                         l->gainDb = gainDb;
                   });
-               }
 
                float pan = lane->pan;
                RowLabel("Pan");
                ImGui::SetNextItemWidth(fieldW);
-               if (ArrangeSliderFloat("##trackpan", &pan, -1.0f, 1.0f, "%.2f"))
-               {
-                  ArrangeEdit([&]() {
+               InspectorEdit(ArrangeSliderFloat("##trackpan", &pan, -1.0f, 1.0f, "%.2f"), [&]() {
                      if (Arrange::Lane* l = Arrange::FindLane(gArrange, rowId))
                         l->pan = pan;
                   });
-               }
             }
             else
             {
@@ -1127,13 +1098,10 @@ namespace app
                float opacity = lane->opacity;
                RowLabel("Opacity");
                ImGui::SetNextItemWidth(fieldW);
-               if (ArrangeSliderFloat("##trackop", &opacity, 0.0f, 1.0f, "%.2f"))
-               {
-                  ArrangeEdit([&]() {
+               InspectorEdit(ArrangeSliderFloat("##trackop", &opacity, 0.0f, 1.0f, "%.2f"), [&]() {
                      if (Arrange::Lane* l = Arrange::FindLane(gArrange, rowId))
                         l->opacity = opacity;
                   });
-               }
             }
 
             ImGui::Spacing();
@@ -1178,12 +1146,9 @@ namespace app
             char grpName[128];
             snprintf(grpName, sizeof(grpName), "%s", grp->name.c_str());
             ImGui::SetNextItemWidth(-FLT_MIN);
-            if (FieldWell::InputText("##grpinspname", grpName, sizeof(grpName)))
-            {
-               ArrangeEdit([&]() {
+            InspectorEdit(FieldWell::InputText("##grpinspname", grpName, sizeof(grpName)), [&]() {
                   Arrange::RenameTrackGroup(gArrange, rowId, grpName);
                });
-            }
 
             // Dedicated Bypass button below group name
             ImGui::Spacing();

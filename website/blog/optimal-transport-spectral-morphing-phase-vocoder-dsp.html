@@ -14,17 +14,17 @@
   <script>window.INFINITE_DEFAULT_MODE = 'midnight';</script>
   <script src="../theme.js?v=2"></script>
   <title>Optimal Transport Spectral Morphing DSP | Infinite</title>
-  <meta name="description" content="How Infinite&#x27;s Spectrum Slide node morphs audio spectra via 1-D Wasserstein barycenters, 4096-quantile transport, identity phase locking, and stereo linking.">
+  <meta name="description" content="How Infinite&#x27;s Spectrum Slide node morphs audio spectra via 1-D Wasserstein transport, phase locking, and stereo linking.">
   <link rel="canonical" href="https://infinitedevices.org/blog/optimal-transport-spectral-morphing-phase-vocoder-dsp.html">
   <meta property="og:title" content="Optimal Transport Spectral Morphing DSP | Infinite">
-  <meta property="og:description" content="How Infinite&#x27;s Spectrum Slide node morphs audio spectra via 1-D Wasserstein barycenters, 4096-quantile transport, identity phase locking, and stereo linking.">
+  <meta property="og:description" content="How Infinite&#x27;s Spectrum Slide node morphs audio spectra via 1-D Wasserstein transport, phase locking, and stereo linking.">
   <meta property="og:image" content="https://infinitedevices.org/assets/blog_optimal-transport-spectral-morphing-phase-vocoder-dsp.png">
   <meta property="og:url" content="https://infinitedevices.org/blog/optimal-transport-spectral-morphing-phase-vocoder-dsp.html">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Infinite">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Optimal Transport Spectral Morphing DSP | Infinite">
-  <meta name="twitter:description" content="How Infinite&#x27;s Spectrum Slide node morphs audio spectra via 1-D Wasserstein barycenters, 4096-quantile transport, identity phase locking, and stereo linking.">
+  <meta name="twitter:description" content="How Infinite&#x27;s Spectrum Slide node morphs audio spectra via 1-D Wasserstein transport, phase locking, and stereo linking.">
   <meta name="twitter:image" content="https://infinitedevices.org/assets/blog_optimal-transport-spectral-morphing-phase-vocoder-dsp.png">
   <link rel="alternate" type="application/rss+xml" href="https://infinitedevices.org/blog/feed.xml" title="Infinite blog">
   <link rel="alternate" type="text/plain" href="../llms.txt" title="Plain-text summary for language models">
@@ -45,7 +45,7 @@
     gtag('js', new Date());
     gtag('config', 'G-ZC4TYX1WCL');
   </script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": ["Article", "BlogPosting"], "headline": "Optimal transport spectral morphing in a real-time phase vocoder", "description": "How Infinite's Spectrum Slide node morphs audio spectra via 1-D Wasserstein barycenters, 4096-quantile transport, identity phase locking, and stereo linking.", "datePublished": "2026-12-18", "dateModified": "2026-12-18", "mainEntityOfPage": "https://infinitedevices.org/blog/optimal-transport-spectral-morphing-phase-vocoder-dsp.html", "url": "https://infinitedevices.org/blog/optimal-transport-spectral-morphing-phase-vocoder-dsp.html", "image": ["https://infinitedevices.org/assets/blog_optimal-transport-spectral-morphing-phase-vocoder-dsp.png"], "author": {"@type": "Person", "name": "Naman Soni", "alternateName": "n1m21n", "url": "https://github.com/n1m21n"}, "publisher": {"@type": "Organization", "name": "Infinite", "url": "https://infinitedevices.org/", "logo": {"@type": "ImageObject", "url": "https://infinitedevices.org/assets/icon.png"}}, "keywords": "dsp, optimal transport, phase vocoder, spectral morphing, audio effects", "wordCount": 1370, "inLanguage": "en-GB", "isPartOf": {"@type": "Blog", "name": "Infinite blog", "url": "https://infinitedevices.org/blog/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": ["Article", "BlogPosting"], "headline": "Optimal transport spectral morphing in a real-time phase vocoder", "description": "How Infinite's Spectrum Slide node morphs audio spectra via 1-D Wasserstein transport, phase locking, and stereo linking.", "datePublished": "2026-12-18", "dateModified": "2026-12-18", "mainEntityOfPage": "https://infinitedevices.org/blog/optimal-transport-spectral-morphing-phase-vocoder-dsp.html", "url": "https://infinitedevices.org/blog/optimal-transport-spectral-morphing-phase-vocoder-dsp.html", "image": ["https://infinitedevices.org/assets/blog_optimal-transport-spectral-morphing-phase-vocoder-dsp.png"], "author": {"@type": "Person", "name": "Naman Soni", "alternateName": "n1m21n", "url": "https://github.com/n1m21n"}, "publisher": {"@type": "Organization", "name": "Infinite", "url": "https://infinitedevices.org/", "logo": {"@type": "ImageObject", "url": "https://infinitedevices.org/assets/icon.png"}}, "keywords": "dsp, optimal transport, phase vocoder, spectral morphing, audio effects", "wordCount": 1370, "inLanguage": "en-GB", "isPartOf": {"@type": "Blog", "name": "Infinite blog", "url": "https://infinitedevices.org/blog/"}}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Infinite", "item": "https://infinitedevices.org/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://infinitedevices.org/blog/"}, {"@type": "ListItem", "position": 3, "name": "Optimal transport spectral morphing in a real-time phase vocoder", "item": "https://infinitedevices.org/blog/optimal-transport-spectral-morphing-phase-vocoder-dsp.html"}]}</script>
   <link rel="stylesheet" href="../system.css?v=15fd25e2">
   <link rel="stylesheet" href="../scale.css?v=0fc401be">
@@ -137,7 +137,7 @@
         <header class="post-head">
           <p class="post-kicker mono">Product</p>
           <h1>Optimal transport spectral morphing in a real-time phase vocoder</h1>
-          <p class="post-lede">How Infinite&#x27;s Spectrum Slide node morphs audio spectra via 1-D Wasserstein barycenters, 4096-quantile transport, identity phase locking, and stereo linking.</p>
+          <p class="post-lede">How Infinite&#x27;s Spectrum Slide node morphs audio spectra via 1-D Wasserstein transport, phase locking, and stereo linking.</p>
           <p class="post-by"><img class="by-av" src="../assets/icon-96.png" alt="" width="40" height="40" decoding="async"><span class="by-text"><a href="https://github.com/n1m21n" rel="noopener">Naman Soni</a><span class="by-meta">18 December 2026 · 6 min read</span></span></p>
         </header>
         <figure class="post-hero"><img src="../assets/blog_optimal-transport-spectral-morphing-phase-vocoder-dsp.png" alt="Diagram of Infinite&#x27;s Spectrum Slide 1-D Wasserstein optimal transport pipeline showing cumulative energy CDFs, 4096-quantile transport, identity phase locking, and stereo-linked mid-to-channel mapping" width="1200" height="675" decoding="async"></figure>
@@ -187,7 +187,7 @@ mInstNum[j] += w * inst;</code></pre>
           <p>Infinite is free and open source for macOS, Windows and Linux. Start from a template in the Library, or read how the nodes fit together.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="../library.html">Browse the Library</a></p>
         </aside>
-        <section class="post-related" aria-label="More posts"><h2>Keep reading</h2><div class="rel-grid"><a class="rel-card" href="polyphonic-peak-locked-pitch-quantisation-phase-vocoder-dsp.html"><span class="mono">Product</span><b>Polyphonic peak-locked pitch quantisation in a phase vocoder</b></a><a class="rel-card" href="spectral-field-real-time-stft-phase-vocoder-kernels.html"><span class="mono">Product</span><b>Real-time STFT phase vocoder kernels in Spectral Field</b></a><a class="rel-card" href="phase-distortion-synthesis-dcw-field-synth.html"><span class="mono">Product</span><b>Phase distortion synthesis and windowed resonance in Field Synth</b></a></div></section>
+        <section class="post-related" aria-label="More posts"><h2>Keep reading</h2><div class="rel-grid"><a class="rel-card" href="polyphonic-peak-locked-pitch-quantisation-phase-vocoder-dsp.html"><span class="mono">Product</span><b>Polyphonic peak-locked pitch quantisation in a phase vocoder</b></a><a class="rel-card" href="spectral-field-real-time-stft-phase-vocoder-kernels.html"><span class="mono">Product</span><b>Real-time STFT phase vocoder kernels in Spectral Field</b></a><a class="rel-card" href="three-phase-barberpole-allpass-phaser-field-dsp.html"><span class="mono">Product</span><b>Three-phase barberpole allpass phaser in Field DSP</b></a></div></section>
       </div>
     </article>
   </main>

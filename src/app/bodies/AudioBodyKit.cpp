@@ -818,6 +818,7 @@ namespace app
           dynamic_cast<DrumSequencerNode*>(node) != nullptr)
          return kAudioWideWidth;
       if (dynamic_cast<GainNode*>(node) != nullptr ||
+          dynamic_cast<AudioFeedbackNode*>(node) != nullptr ||
           dynamic_cast<AudioMeterNode*>(node) != nullptr ||
           dynamic_cast<BlendAudioNode*>(node) != nullptr ||
           dynamic_cast<AudioInputNode*>(node) != nullptr ||

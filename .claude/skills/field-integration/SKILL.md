@@ -25,8 +25,9 @@ skill only covers what is *additional*.
 
 ## 0. Invariants
 
-1. **Clean room.** Never read Kronos, Cmajor, SuperCollider or BespokeSynth
-   source. The Kronos *paper* (Norilo, CMJ 39:4, 2015) is citable.
+1. **Clean room.** AGENTS.md rule 1: open-source code of any licence (GPL included)
+   may be read to understand a technique, never copied or transcribed. The
+   Kronos *paper* (Norilo, CMJ 39:4, 2015) is citable.
 2. **Only build step 1 touches existing code.** Steps 2–10 are additive: new
    files, new node types. If a diff for step 4 or later edits an existing node,
    something is wrong.

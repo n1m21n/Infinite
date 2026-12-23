@@ -21697,7 +21697,446 @@
       "file": "assets/library/pixel/sky-kite-ribbon.field",
       "preview": "assets/library/previews/sky-kite-ribbon.jpg",
       "bytes": 1758
+    },
+    {
+      "id": "ember-lantern-glow",
+      "name": "Ember Lantern Glow",
+      "kind": "Generator",
+      "tags": [
+        "Pixel",
+        "Warm",
+        "Glow",
+        "Flame",
+        "Audio"
+      ],
+      "description": "A warm layered candle flame swaying gently with rising golden sparks, coloured with the Creative Studio psych-heat palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/ember-lantern-glow.field",
+      "preview": "assets/library/previews/ember-lantern-glow.jpg",
+      "bytes": 1622
+    },
+    {
+      "id": "dusk-window-arch",
+      "name": "Dusk Window Arch",
+      "kind": "Generator",
+      "tags": [
+        "Pixel",
+        "Calm",
+        "Arch",
+        "Dusk",
+        "Audio"
+      ],
+      "description": "An arched twilight window framing layered violet dusk bands, a pale moon, and softly drifting cloud ribbons using the Creative Studio teri-dusk palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/dusk-window-arch.field",
+      "preview": "assets/library/previews/dusk-window-arch.jpg",
+      "bytes": 1514
+    },
+    {
+      "id": "paper-cloud-drift",
+      "name": "Paper Cloud Drift",
+      "kind": "Generator",
+      "tags": [
+        "Pixel",
+        "Print",
+        "Clouds",
+        "Paper",
+        "Audio"
+      ],
+      "description": "Soft layered print clouds drifting past a warm clay sun over textured paper ink using the Creative Studio room-riso palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/paper-cloud-drift.field",
+      "preview": "assets/library/previews/paper-cloud-drift.jpg",
+      "bytes": 1399
+    },
+    {
+      "id": "rose-indigo-compass",
+      "name": "Rose Indigo Compass",
+      "kind": "Generator",
+      "tags": [
+        "Pixel",
+        "Dial",
+        "Motion",
+        "Indigo",
+        "Audio"
+      ],
+      "description": "Crisp radial dial ticks and a swaying rose-and-gold needle over deep indigo rings, coloured with the Creative Studio yahi-rose-indigo palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/rose-indigo-compass.field",
+      "preview": "assets/library/previews/rose-indigo-compass.jpg",
+      "bytes": 1418
+    },
+    {
+      "id": "neon-pulse-rings",
+      "name": "Neon Pulse Rings",
+      "kind": "Generator",
+      "tags": [
+        "Pixel",
+        "Beat",
+        "Rings",
+        "Neon",
+        "Audio"
+      ],
+      "description": "Concentric tempo rings pulsing outward behind a swaying metronome arm in lime, pink, and sky ink from the Creative Studio neon-hit palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/neon-pulse-rings.field",
+      "preview": "assets/library/previews/neon-pulse-rings.jpg",
+      "bytes": 1431
+    },
+    {
+      "id": "teal-wave-stripes",
+      "name": "Teal Wave Stripes",
+      "kind": "Generator",
+      "tags": [
+        "Pixel",
+        "Waves",
+        "Bubbles",
+        "Teal",
+        "Audio"
+      ],
+      "description": "Curved sea-teal ribbons with bright orange floating bubbles bobbing to the beat, built from the Creative Studio flower-teal palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/teal-wave-stripes.field",
+      "preview": "assets/library/previews/teal-wave-stripes.jpg",
+      "bytes": 1503
+    },
+    {
+      "id": "cobalt-kite-drift",
+      "name": "Cobalt Kite Drift",
+      "kind": "Generator",
+      "tags": [
+        "sky",
+        "kite",
+        "paper",
+        "bright",
+        "motion"
+      ],
+      "description": "A swaying paper kite with bold cobalt, yellow, and red panels drifting past cream clouds to the beat, coloured with the Creative Studio cobalt-yolk palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 2,
+      "file": "assets/library/pixel/cobalt-kite-drift.field",
+      "preview": "assets/library/previews/cobalt-kite-drift.jpg",
+      "bytes": 1259
+    },
+    {
+      "id": "two-ink-dot-print",
+      "name": "Two-Ink Dot Print",
+      "kind": "Generator",
+      "tags": [
+        "print",
+        "dots",
+        "paper",
+        "retro",
+        "colour"
+      ],
+      "description": "Layered print dots slightly off-register in bold red, blue, and teal ink over warm cream paper, swelling softly with bass and mids using the Creative Studio riso-pop palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 2,
+      "file": "assets/library/pixel/two-ink-dot-print.field",
+      "preview": "assets/library/previews/two-ink-dot-print.jpg",
+      "bytes": 1029
+    },
+    {
+      "id": "night-ink-fan",
+      "name": "Night Ink Fan",
+      "kind": "Generator",
+      "tags": [
+        "fan",
+        "night",
+        "ink",
+        "glow",
+        "pattern"
+      ],
+      "description": "A folding paper fan of bright magenta, teal, and gold pleats opening and swaying across deep night ink, coloured with the Creative Studio khatam-night-ink palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 2,
+      "file": "assets/library/pixel/night-ink-fan.field",
+      "preview": "assets/library/previews/night-ink-fan.jpg",
+      "bytes": 1140
+    },
+    {
+      "id": "violet-bubble-float",
+      "name": "Violet Bubble Float",
+      "kind": "Generator",
+      "tags": [
+        "bubbles",
+        "violet",
+        "calm",
+        "soft",
+        "glow"
+      ],
+      "description": "Soft glowing bubbles rising through deep violet water, catching pink, sage, and warm white rim light as they wobble gently with the music using the Creative Studio violet-orb palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 2,
+      "file": "assets/library/pixel/violet-bubble-float.field",
+      "preview": "assets/library/previews/violet-bubble-float.jpg",
+      "bytes": 1100
+    },
+    {
+      "id": "brick-arch-sun",
+      "name": "Brick Arch Sun",
+      "kind": "Generator",
+      "tags": [
+        "arch",
+        "sun",
+        "warm",
+        "water",
+        "calm"
+      ],
+      "description": "Layered olive, brick, and plum doorway arches framing a warm cream sun over gentle horizontal water stripes, using the Creative Studio khatam-olive-brick palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 2,
+      "file": "assets/library/pixel/brick-arch-sun.field",
+      "preview": "assets/library/previews/brick-arch-sun.jpg",
+      "bytes": 1278
+    },
+    {
+      "id": "sky-stripe-weave",
+      "name": "Sky Stripe Weave",
+      "kind": "Generator",
+      "tags": [
+        "weave",
+        "stripes",
+        "ribbon",
+        "bright",
+        "motion"
+      ],
+      "description": "Diagonal woven ribbons in purple, red, sky blue, and warm sand sliding smoothly over dark ink to the rhythm, coloured with the Creative Studio crosswalk palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 2,
+      "file": "assets/library/pixel/sky-stripe-weave.field",
+      "preview": "assets/library/previews/sky-stripe-weave.jpg",
+      "bytes": 1107
+    },
+    {
+      "id": "cyanotype-fern-photogram",
+      "name": "Cyanotype Fern Photogram",
+      "kind": "Generator",
+      "tags": [
+        "cyanotype",
+        "photogram",
+        "botanical",
+        "prussian-blue",
+        "anna-atkins",
+        "procedural",
+        "sketch"
+      ],
+      "description": "Prussian blue botanical contact photogram layering pinnate fronds, translucent pinnae veins, and fine photochemical stipple.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/cyanotype-fern-photogram.js",
+      "preview": "assets/library/previews/cyanotype-fern-photogram.jpg",
+      "bytes": 3669
+    },
+    {
+      "id": "vasarely-axonometric-hex",
+      "name": "Vasarely Axonometric Hex",
+      "kind": "Generator",
+      "tags": [
+        "vasarely",
+        "op-art",
+        "isometric",
+        "hex",
+        "tessellation",
+        "cobalt",
+        "sketch"
+      ],
+      "description": "Op-Art isometric cube tessellation in glazed cobalt, deep indigo, and ice periwinkle with optical radial warp.",
+      "price": 0,
+      "domain": "sketch",
+      "category": "Sketch",
+      "params": 4,
+      "file": "assets/library/sketch/vasarely-axonometric-hex.js",
+      "preview": "assets/library/previews/vasarely-axonometric-hex.jpg",
+      "bytes": 2538
+    },
+    {
+      "id": "miura-ori-fold-3d",
+      "name": "Miura-Ori Fold 3D",
+      "kind": "Generator",
+      "tags": [
+        "miura-ori",
+        "origami",
+        "tessellation",
+        "architecture",
+        "fold",
+        "3d",
+        "sketch-3d"
+      ],
+      "description": "Architectural rigid-origami Miura-ori herringbone fold tessellation in matte alabaster over a dark obsidian plinth.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/miura-ori-fold-3d.js",
+      "preview": "assets/library/previews/miura-ori-fold-3d.jpg",
+      "bytes": 1380
+    },
+    {
+      "id": "cruz-diez-louver-3d",
+      "name": "Cruz-Diez Louver 3D",
+      "kind": "Generator",
+      "tags": [
+        "cruz-diez",
+        "physichromie",
+        "kinetic",
+        "louvers",
+        "op-art",
+        "3d",
+        "sketch-3d"
+      ],
+      "description": "Curved kinetic louver colonnade of anodized vermilion, copper, and brushed steel fins shifting chromatic interference.",
+      "price": 0,
+      "domain": "sketch-3d",
+      "category": "Sketch 3D",
+      "params": 3,
+      "file": "assets/library/sketch/cruz-diez-louver-3d.js",
+      "preview": "assets/library/previews/cruz-diez-louver-3d.jpg",
+      "bytes": 1071
+    },
+    {
+      "id": "gamelan-slendro-fm-synth",
+      "name": "Gamelan Slendro FM Synth",
+      "kind": "Generator",
+      "tags": [
+        "gamelan",
+        "slendro",
+        "fm",
+        "metallophone",
+        "bronze",
+        "percussion",
+        "synth"
+      ],
+      "description": "Cast-bronze Balinese gamelan metallophone using paired ombak detuned FM operators, inharmonic partials, and mallet damping.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/gamelan-slendro-fm-synth.inf",
+      "preview": "assets/library/previews/gamelan-slendro-fm-synth.jpg",
+      "bytes": 2156
+    },
+    {
+      "id": "karplus-bowed-cello-synth",
+      "name": "Karplus Bowed Cello Synth",
+      "kind": "Generator",
+      "tags": [
+        "cello",
+        "bowed",
+        "waveguide",
+        "physical-modeling",
+        "karplus",
+        "strings",
+        "synth"
+      ],
+      "description": "Physical-modeling bowed cello waveguide with stick-slip rosin friction, vibrato modulation, and warm spruce body resonance.",
+      "price": 0,
+      "domain": "synth",
+      "category": "Synths",
+      "params": 4,
+      "file": "assets/templates/karplus-bowed-cello-synth.inf",
+      "preview": "assets/library/previews/karplus-bowed-cello-synth.jpg",
+      "bytes": 2100
+    },
+    {
+      "id": "spectral-comb-resonator-fx",
+      "name": "Spectral Comb Resonator FX",
+      "kind": "Generator",
+      "tags": [
+        "comb",
+        "resonator",
+        "harmonic",
+        "allpass",
+        "dispersion",
+        "effect",
+        "fx"
+      ],
+      "description": "Tuned four-voice harmonic comb resonator bank with allpass dispersion, resonant feedback, and stereo shimmer.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/spectral-comb-resonator-fx.inf",
+      "preview": "assets/library/previews/spectral-comb-resonator-fx.jpg",
+      "bytes": 1948
+    },
+    {
+      "id": "analog-bbd-ensemble-fx",
+      "name": "Analog BBD Ensemble FX",
+      "kind": "Generator",
+      "tags": [
+        "bbd",
+        "chorus",
+        "ensemble",
+        "analog",
+        "strings",
+        "modulation",
+        "effect",
+        "fx"
+      ],
+      "description": "Triple-tap bucket-brigade string ensemble chorus with dual-rate LFO modulation, warm lowpass filtering, and stereo spread.",
+      "price": 0,
+      "domain": "effect",
+      "category": "Audio effects",
+      "params": 4,
+      "file": "assets/templates/analog-bbd-ensemble-fx.inf",
+      "preview": "assets/library/previews/analog-bbd-ensemble-fx.jpg",
+      "bytes": 2128
+    },
+    {
+      "id": "schlieren-thermal-plume",
+      "name": "Schlieren Thermal Plume",
+      "kind": "Generator",
+      "tags": [
+        "schlieren",
+        "optics",
+        "thermal",
+        "convection",
+        "refraction",
+        "pixel",
+        "shader"
+      ],
+      "description": "Optical Schlieren knife-edge shadowgraphy visualizing rising convective thermal plumes and refractive shockwaves.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/schlieren-thermal-plume.field",
+      "preview": "assets/library/previews/schlieren-thermal-plume.jpg",
+      "bytes": 1344
     }
   ],
-  "count": 1032
+  "count": 1053
 }

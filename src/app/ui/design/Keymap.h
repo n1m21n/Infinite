@@ -304,12 +304,17 @@ namespace Keymap
       return ModsMatch(m, io.KeyCtrl || io.KeySuper, io.KeyShift, io.KeyAlt);
    }
 
+   // The shortcut an agent is pressing (Act::Count = none): the handlers then see that one chord and no other.
+   inline int& AgentPress() { static int a = (int)Act::Count; return a; }
+
    // The chord went down this frame against the caller's own modifier flags (see ModsMatch above).
    inline bool PressedWith(Act a, bool cmd, bool shift, bool alt, bool repeat = false);
 
    // The chord went down this frame (no key repeat unless asked).
    inline bool Pressed(Act a, bool repeat = false)
    {
+      if (AgentPress() != (int)Act::Count)
+         return AgentPress() == (int)a;
       const Bind& b = Of(a);
       if (b.mod == Mod::ChordCmd)
          return ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | b.key); // no repeat, as ImGui's chord check
@@ -317,11 +322,18 @@ namespace Keymap
    }
    inline bool PressedWith(Act a, bool cmd, bool shift, bool alt, bool repeat)
    {
+      if (AgentPress() != (int)Act::Count)
+         return AgentPress() == (int)a;
       const Bind& b = Of(a);
       return ModsMatch(b.mod, cmd, shift, alt) && ImGui::IsKeyPressed(b.key, repeat);
    }
    // Just the key, modifiers left to the caller (a handler whose modifier rule is part of its own gating).
-   inline bool KeyPressed(Act a, bool repeat = false) { return ImGui::IsKeyPressed(Of(a).key, repeat); }
+   inline bool KeyPressed(Act a, bool repeat = false) 
+   {
+      if (AgentPress() != (int)Act::Count)
+         return AgentPress() == (int)a;
+      return ImGui::IsKeyPressed(Of(a).key, repeat);
+   }
 
    // The chord as menu text: "⌘⇧L" on macOS, "Ctrl+Shift+L" elsewhere.
    inline const char* Text(Act a)

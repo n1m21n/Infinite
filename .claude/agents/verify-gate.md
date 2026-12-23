@@ -36,7 +36,7 @@ report as a gap — don't silently skip it, and don't silently invent a mapping.
 | Syphon Out/In, `ProjectionNode`, `OutputNode`, platform texture-sharing | `output-projection-sweep` |
 | Panel/dock layout, macro elements, mod-matrix rows | `panels-sweep` |
 | Render loop, frame limiter, cook caching, audio callback | `rate-analysis-sweep` |
-| Keybinding handler code | `shortcuts-sweep` |
+| Keybinding handler code | `python3 tools/design/keys_gate.py` (a script, not a skill) |
 | Anything under `src/platform/`, or a `Platform.h` signature change | `windows-parity`, `linux-parity` (grep each used `Platform::` function against `src/platform/linux/*.cpp`) |
 | New/changed node param, `std::clamp` on a mailbox value, `BeginDisabled` gate | `param-truth-audit` |
 | `src/core/field/`, Field node sources | `field-testing`, `field-realtime` |
@@ -61,14 +61,17 @@ Regardless of what's touched:
   none is present, say so and skip it rather than running it pro forma.
 - Data ledger — `python3 tools/re-survey/data_ledger.py changed --base <base>` lists every
   measurement kit whose sources the diff touched, with the command to re-run it. Re-run
-  each one (serially; the ones marked `[quiet machine]` only when nothing else is building
-  or benching, else report them as owed), then `python3 tools/re-survey/data_ledger.py lint`
+  each one that is not a benchmark, serially (report the rest as owed), then `python3 tools/re-survey/data_ledger.py lint`
   must print 0 datasets without a consumer and 0 stale, and
   `python3 tools/quality/quality.py check <the kit's result file>` must pass.
 - Community patches — `python3 tools/website/community_patches.py --smoke` whenever the diff
   touches `src/`: every patch users sent must still open, play and show a picture or
   sound. It never compares pixels or values (patches may change as Infinite evolves);
   a patch that stops opening or playing is a finding.
+
+**Keep it cheap.** Run each check once, on the finished diff. Do not re-run anything that already
+passed on this exact code. Never run two builds, tests or benches at the same time. Benchmarks and
+`[quiet machine]` kits run only when asked; otherwise list them as owed.
 
 ## 3. Report
 

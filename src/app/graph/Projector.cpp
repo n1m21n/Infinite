@@ -1,5 +1,6 @@
 // Projector windows and pacing (moved verbatim from main.cpp).
 #include "app/AppShared.h"
+#include "core/GlContext.h"
 
 namespace app
 {
@@ -29,7 +30,7 @@ namespace app
    // created and destroyed in the main context and already agree.
    void DestroyProjectorWindow(ProjectorWindow& pw)
    {
-      GLFWwindow* previous = glfwGetCurrentContext();
+      GLFWwindow* previous = CurrentGlWindow();
       if (previous == pw.window)
          previous = nullptr; // never restore the context we're about to destroy
 

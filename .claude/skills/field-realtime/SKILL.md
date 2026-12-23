@@ -21,8 +21,9 @@ This is the skill to run **against a diff**, not to read for background.
 
 ## 0. Invariants
 
-1. **Clean room.** Never read Kronos, Cmajor, SuperCollider or BespokeSynth
-   source. The Kronos *paper* (Norilo, CMJ 39:4, 2015) is citable.
+1. **Clean room.** AGENTS.md rule 1: open-source code of any licence (GPL included)
+   may be read to understand a technique, never copied or transcribed. The
+   Kronos *paper* (Norilo, CMJ 39:4, 2015) is citable.
 2. **These constraints are non-negotiable.** They are not defaults with an
    escape hatch. A feature that needs one relaxed does not ship.
 3. **They apply to generated code, not just hand-written code.** A compiler

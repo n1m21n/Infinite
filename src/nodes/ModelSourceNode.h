@@ -76,7 +76,7 @@ public:
    bool IsPointCloud() const { return mIsPoints; }
    size_t PointCount() const { return mIsPoints ? mPoints.size() : 0; }
 
-   static constexpr int kMaxMorphs = 8;
+   static constexpr int kMaxMorphs = 64;
    bool HasRig() const { return !mRig.joints.empty() || !mRig.morphDeltas.empty(); }
    bool HasSkin() const { return !mRig.joints.empty(); }
    // "rest pose" followed by the file's clip names.
@@ -167,8 +167,16 @@ public:
       v.Float("pointSize", pointSize);
       v.Int("clip", clip); v.Float("clipSpeed", clipSpeed); v.Float("clipPhase", clipPhase);
       v.Int("clipSync", clipSync); v.Float("clipBeats", clipBeats);
-      static const char* const kMorphKeys[kMaxMorphs] = { "morph0", "morph1", "morph2", "morph3",
-                                                          "morph4", "morph5", "morph6", "morph7" };
+      static const char* const kMorphKeys[kMaxMorphs] = {
+         "morph0",  "morph1",  "morph2",  "morph3",  "morph4",  "morph5",  "morph6",  "morph7",
+         "morph8",  "morph9",  "morph10", "morph11", "morph12", "morph13", "morph14", "morph15",
+         "morph16", "morph17", "morph18", "morph19", "morph20", "morph21", "morph22", "morph23",
+         "morph24", "morph25", "morph26", "morph27", "morph28", "morph29", "morph30", "morph31",
+         "morph32", "morph33", "morph34", "morph35", "morph36", "morph37", "morph38", "morph39",
+         "morph40", "morph41", "morph42", "morph43", "morph44", "morph45", "morph46", "morph47",
+         "morph48", "morph49", "morph50", "morph51", "morph52", "morph53", "morph54", "morph55",
+         "morph56", "morph57", "morph58", "morph59", "morph60", "morph61", "morph62", "morph63",
+      };
       for (int i = 0; i < kMaxMorphs; i++)
          v.Float(kMorphKeys[i], morph[i]);
       pose.Visit(v);

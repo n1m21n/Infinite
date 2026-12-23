@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Paper Cloud Drift",
+    "author": "Infinite",
+    "description": "Soft layered print clouds drifting past a warm clay sun over textured paper ink using the Creative Studio room-riso palette.",
+    "domain": "pixel",
+    "palette": "room-riso",
+    "reference_loop": "cutout-format-library"
+  },
+  "device": {
+    "code": "# Paper Cloud Drift (Field Pixel)\n# Palette: Creative Studio \"room-riso\"\n# Reference mood: layered ink print clouds drifting over warm paper\nparam float drift = 0.6 [0.1, 1.6];\nparam float grain = 0.08 [0.0, 0.25];\nparam float sunSize = 0.23 [0.1, 0.36];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\npaper = vec3(0.831, 0.737, 0.616);\nindigo = vec3(0.122, 0.106, 0.565);\nclay = vec3(0.714, 0.447, 0.380);\nolive = vec3(0.384, 0.408, 0.325);\nink = vec3(0.059, 0.051, 0.071);\n\nsunD = length(vec2(p.x + 0.26, p.y - 0.18));\ncol = mix(paper, clay, smoothstep(sunSize, sunSize - 0.015, sunD) * 0.85);\ngx = fract(p.x * 44.0) - 0.5;\ngy = fract(p.y * 44.0) - 0.5;\ndots = smoothstep(0.22, 0.16, length(vec2(gx, gy)));\ncol = mix(col, ink, dots * grain);\nmx = p.x - 0.18 - 0.06 * sin(t * drift);\nd1 = length(vec2(mx / 0.22, (p.y - 0.08) / 0.09));\ncol = mix(col, indigo, smoothstep(1.02, 0.96, d1) * 0.92);\n",
+    "params": {
+      "drift": 0.6,
+      "grain": 0.08,
+      "sunSize": 0.23
+    }
+  }
+}

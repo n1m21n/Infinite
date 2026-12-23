@@ -1,4 +1,5 @@
 #include "RigidBodyNode.h"
+#include "SimLimbs.h"
 
 #include <algorithm>
 #include <cmath>
@@ -184,6 +185,8 @@ namespace
       unsigned long long key = 0;   // the same body pair and feature next step
       Vec3 t1, t2;
       Vec3 ra, rb;              // from each body's centre to p
+      bool limb = false;        // against a figure's limb, which moves at vb there
+      Vec3 vb;
       // Effective mass along n, t1 and t2: fixed for the step (the poses do
       // not move while the impulses are solved), so worked out once.
       float mn = 0.0f, mt1 = 0.0f, mt2 = 0.0f;
@@ -725,8 +728,11 @@ void RigidBodyNode::Step(float dt)
    if (!mKickDone && mElapsed >= kickTime)
    {
       mKickDone = true;
-      for (Body& b : mBodies)
+      for (size_t i = 0; i < mBodies.size(); i++)
       {
+         if (kickBody > 0 && i + 1 != (size_t)kickBody)
+            continue;
+         Body& b = mBodies[i];
          b.vel = b.vel + V(kickX, kickY, kickZ);
          b.asleep = false;
          b.stillFor = 0.0f;
@@ -837,6 +843,60 @@ void RigidBodyNode::Step(float dt)
          }
       }
    }
+   // A figure's limbs: thick lines, tested at points along them. The figure takes part as one more body with its own
+   // weight that does not turn; what it was pushed by goes back to it after the step.
+   ISimLimbs* figure = dynamic_cast<ISimLimbs*>(pusher);
+   Vec3 figureVel = V(0, 0, 0);
+   const float invFigure = figure != nullptr ? 1.0f / std::max(0.1f, figure->LimbsWeight()) : 0.0f;
+   bool touched = false;
+   if (figure != nullptr)
+   {
+      unsigned int feature = 1u << 30;
+      for (const ISimLimbs::Limb& l : figure->Limbs())
+      {
+         const Vec3 a = V(l.a[0], l.a[1], l.a[2]), ab = V(l.b[0], l.b[1], l.b[2]) - a;
+         const Vec3 va = V(l.va[0], l.va[1], l.va[2]), vab = V(l.vb[0], l.vb[1], l.vb[2]) - va;
+         const int along = std::max(1, std::min(8, (int)std::ceil(Len(ab) / std::max(1e-4f, l.r))));
+         for (int k = 0; k <= along; k++, feature++)
+         {
+            const float t = (float)k / (float)along;
+            const Vec3 at = a + ab * t;
+            for (size_t i = 0; i < n; i++)
+            {
+               Body& b = mBodies[i];
+               const Vec3 d = at - b.pos;
+               const float reach = (b.sphere ? b.radius : b.boundRadius) + l.r, far = Len(d);
+               if (far >= reach)
+                  continue;
+               Vec3 out;          // from the body to the limb
+               float gap;         // from the body's surface to the limb's middle
+               if (b.sphere)
+                  out = far > 1e-6f ? d * (1.0f / far) : V(0, 1, 0), gap = far - b.radius;
+               else
+               {
+                  const Vec3 q = MulT(poses[i].rot, d);
+                  gap = -1e30f;
+                  Vec3 face = V(0, 1, 0);
+                  for (const Plane& p : b.planes)
+                  {
+                     const float past = Dot(p.n, q) - p.d;
+                     if (past > gap)
+                        gap = past, face = p.n;
+                  }
+                  out = Mul(poses[i].rot, face);
+               }
+               if (gap >= l.r || gap < -1e29f)
+                  continue;
+               Contact c; c.a = (int)i; c.b = -1; c.n = out * -1.0f; c.depth = l.r - gap; c.p = at - out * gap;
+               c.key = ContactKey((int)i, -1, feature);
+               c.limb = true, c.vb = va + vab * t;
+               contacts.push_back(c);
+               b.asleep = false, b.stillFor = 0.0f;
+               touched = true;
+            }
+         }
+      }
+   }
    if (sleep)
       contacts.insert(contacts.end(), pairContacts.begin(), pairContacts.end());
    else
@@ -857,6 +917,8 @@ void RigidBodyNode::Step(float dt)
          const Body& b = mBodies[(size_t)c.b];
          va = va - (b.vel + Cross(b.spin, c.p - b.pos));
       }
+      if (c.limb)
+         va = va - c.vb;
       c.vn0 = Dot(va, c.n);
       const Vec3 ref = std::fabs(c.n.y) < 0.9f ? V(0, 1, 0) : V(1, 0, 0);
       c.t1 = Norm(Cross(c.n, ref));
@@ -882,6 +944,8 @@ void RigidBodyNode::Step(float dt)
          const Vec3 rnb = Cross(rb, dir);
          k += invMass + Dot(Cross(applyInvI(ib, rnb), rb), dir);
       }
+      if (c.limb)
+         k += invFigure;
       return k > 1e-12f ? 1.0f / k : 0.0f;
    };
    auto relVel = [&](const Contact& c)
@@ -893,6 +957,8 @@ void RigidBodyNode::Step(float dt)
          const Body& b = mBodies[(size_t)c.b];
          v = v - (b.vel + Cross(b.spin, c.rb));
       }
+      if (c.limb)
+         v = v - (c.vb + figureVel);
       return v;
    };
    auto apply = [&](const Contact& c, Vec3 impulse)
@@ -906,6 +972,8 @@ void RigidBodyNode::Step(float dt)
          b.vel = b.vel - impulse * invMass;
          b.spin = b.spin - applyInvI((size_t)c.b, Cross(c.rb, impulse));
       }
+      if (c.limb)
+         figureVel = figureVel - impulse * invFigure;
    };
 
    for (Contact& c : contacts)
@@ -915,6 +983,13 @@ void RigidBodyNode::Step(float dt)
       c.mn = effMass(c, c.n);
    }
 
+   // Nobody pushes harder than about their own weight: past that the figure gives way, however heavy the piece is.
+   // Without this, limbs that keep walking into something that will not move collect a push that throws the figure.
+   int limbs = 0;
+   for (const Contact& c : contacts)
+      limbs += c.limb ? 1 : 0;
+   const float limbMost = limbs > 0 ? figure->LimbsWeight() * 9.8f * dt / (float)limbs : 0.0f;
+
    // Warm start: a contact that was there last step begins with last step's
    // impulses, so a resting stack carries its weight from the first iteration
    // instead of sinking a little and sliding a little every step.
@@ -923,7 +998,7 @@ void RigidBodyNode::Step(float dt)
       const auto it = mWarm.find(c.key);
       if (it == mWarm.end())
          continue;
-      c.jn = it->second.x;
+      c.jn = c.limb ? std::min(it->second.x, limbMost) : it->second.x;
       const float limit = mu * c.jn;
       c.jt1 = std::max(-limit, std::min(limit, it->second.y));
       c.jt2 = std::max(-limit, std::min(limit, it->second.z));
@@ -956,12 +1031,20 @@ void RigidBodyNode::Step(float dt)
          const float j = (target - vn) * c.mn;
          const float old = c.jn;
          c.jn = std::max(0.0f, old + j);
+         if (c.limb)
+            c.jn = std::min(c.jn, limbMost);
          apply(c, c.n * (c.jn - old));
       }
    };
-   if (!SolveOverlapped(contacts, n, iters, solve))
+   if (touched || !SolveOverlapped(contacts, n, iters, solve))
       for (int it = 0; it < iters; it++)
          solve(0, contacts.size());
+   if (touched)
+   {
+      const Vec3 j = figureVel * (1.0f / invFigure);
+      const float back[3] = { j.x, j.y, j.z };
+      figure->Bumped(back);
+   }
    mWarm.clear();
    for (const Contact& c : contacts)
       mWarm[c.key] = V(c.jn, c.jt1, c.jt2);
@@ -1058,6 +1141,8 @@ void RigidBodyNode::CookIfNeeded(int frameId)
 
    if (auto* upstream = dynamic_cast<INode*>(input))
       upstream->CookIfNeeded(frameId);
+   if (auto* walker = dynamic_cast<INode*>(pusher))
+      walker->CookIfNeeded(frameId);
 
    if (bypassed)
    {

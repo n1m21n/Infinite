@@ -23,6 +23,10 @@ scripts/ibuild.py linux build|test  # OrbStack on demand, stopped after
 
 It takes a machine-wide lock (`/tmp/infinite-build.lock`, shared by every worktree and session, so builds queue), sizes `-j` from free RAM / swap / load, runs at `nice 10`, skips when nothing is stale, uses ccache if installed, and keeps the log at `/tmp/ibuild_<mode>.log`. **Never type a raw `make -jN` or `cmake --build -jN`.** If you must (CI parity), `-j2` max and take the lock first.
 
+## Rule 0 - Local or CI?
+
+Write code locally; test suites and platform checks belong on GitHub Actions (pushing needs the owner's yes). Build locally only when the change must be seen or heard now, once per batch, and tell the owner the ETA first.
+
 ## Rule 1 - Do I need to build at all? (cheapest first)
 
 | Question | Answer | Cost |
@@ -59,7 +63,7 @@ ASan/UBSan: build in `build-asan`, run the failing self-test only (not the full 
 
 - Exactly **one build at a time on the whole Mac**. The lock enforces it; if `ibuild` says it is waiting, wait - do not bypass.
 - Before starting a long build run `ibuild status`. Swap > 4 GB or load > 12 = do not start; wait or ask the owner to stop something.
-- Do not run a build while another session benches, renders a film or runs the semi-brain nightly (see bench-quiet rule).
+- Do not run a build while another session benches, renders a film or trains (see bench-quiet rule).
 - A session that only reads/edits code must not build. Let the building session finish, then pull its result.
 - Run builds in the background (the tool call has a 10 minute ceiling) and check progress soon after - a build that has not printed in 3 minutes is probably swapping.
 - Worktrees: every new worktree is a full cold build. Prefer one worktree per concurrent edit lane, build only in one, and install ccache (below).

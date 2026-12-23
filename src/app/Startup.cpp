@@ -8,6 +8,8 @@
 #include "app/panels/FieldPatcherPanel.h"
 #include "platform/PluginCrashGuard.h"
 namespace app { void LoadUserFonts(); void NoteDialogParentWindow(); }
+#include "core/GlContext.h"
+#include "platform/OffscreenGl.h"
 #include "core/CliSetup.h"
 #include "app/graph/NoteGen.h"
 #include "app/ui/design/UiType.h"
@@ -23,6 +25,7 @@ namespace app { void LoadUserFonts(); void NoteDialogParentWindow(); }
 
 namespace app
 {
+bool RunLightMoveTest(const char* folder); // selftest/LightMoveTest.cpp
    DawPlugin::Env DawPluginEnv();   // DawPluginSection.cpp
    void DawPluginLaunchRecopy();
 
@@ -733,6 +736,8 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
       return RunChordProgTest() ? 0 : 1;
    if (getenv("INFINITE_PIANOROLLTEST") != nullptr)
       return RunPianoRollTest() ? 0 : 1;
+   if (getenv("INFINITE_SEQTIMINGTEST") != nullptr)
+      return RunSeqTimingTest() ? 0 : 1;
    if (getenv("INFINITE_NOTEGENTEST") != nullptr)
    {
       RegisterNodes(); // the note graphs spawn real nodes; no GL involved
@@ -753,6 +758,12 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
 
    if (getenv("INFINITE_VOICEMODTEST") != nullptr)
       return RunVoiceModFixture() ? 0 : 1;
+
+   if (getenv("INFINITE_AUDIOMODTEST") != nullptr)
+   {
+      RegisterNodes();
+      return RunAudioModFixture() ? 0 : 1;
+   }
 
    if (getenv("INFINITE_SYNTHSIMDTEST") != nullptr)
       return RunSynthSimdFixture() ? 0 : 1;
@@ -906,6 +917,21 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
 
    if (getenv("INFINITE_FIELDSAMPLETEST") != nullptr)
       return RunFieldSampleTest();
+
+   if (getenv("INFINITE_FIELDDSPTEST") != nullptr)
+      return RunFieldDspTest();
+
+   if (getenv("INFINITE_AUDIOFEEDBACKTEST") != nullptr)
+   {
+      RegisterNodes();
+      return RunAudioFeedbackTest();
+   }
+
+   if (getenv("INFINITE_AUDIODAEMONTEST") != nullptr)
+   {
+      RegisterNodes();
+      return RunAudioDaemonTest();
+   }
 
    if (getenv("INFINITE_SPECTRALFIELDTEST") != nullptr)
       return RunSpectralFieldTest();
@@ -1063,6 +1089,18 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
                         INFINITE_VERSION_STRING);
             return 0;
          }
+         if (gHeadlessJob.mode == Headless::Mode::AudioDaemon)
+         {
+            HeadTracker::Disable();
+            Platform::AttachConsoleForHeadless();
+#if defined(_WIN32)
+            _putenv_s("INFINITE_NO_UPDATE_CHECK", "1");
+#else
+            setenv("INFINITE_NO_UPDATE_CHECK", "1", 1);
+#endif
+            RegisterNodes();
+            return RunAudioDaemon();
+         }
          if (!usageError.empty())
          {
             Headless::Status st;
@@ -1077,7 +1115,7 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
             gHeadlessJob.cwd = std::filesystem::current_path(cwdEc).string();
          }
          for (std::string* path : { &gHeadlessJob.patch, &gHeadlessJob.out, &gHeadlessJob.jsonPath,
-                                    &gHeadlessJob.wavPath, &gHeadlessJob.contactSheet, &gHeadlessJob.calls,
+                                    &gHeadlessJob.wavPath, &gHeadlessJob.diagnosticPng, &gHeadlessJob.contactSheet, &gHeadlessJob.calls,
                                     &gHeadlessJob.batch, &gHeadlessJob.notes, &gHeadlessJob.noteMap,
                                     &gHeadlessJob.stemsDir, &gHeadlessJob.geometry })
          {
@@ -1239,14 +1277,19 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
    // GLFW_COCOA_MENUBAR init hint is off first (cocoa_init.m: "in case we are
    // unbundled, make us a proper UI application"), so both are needed or the
    // Prohibited policy above gets clobbered a few lines later.
-   if (gHeadlessTestWindow)
+   // A server nobody is logged in to has no screen: the window then exists in
+   // name only and the graphics come from the system directly.
+   const bool noScreen = gHeadlessTestWindow && !Platform::HasScreenSession();
+   if (noScreen)
+      glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_NULL);
+   else if (gHeadlessTestWindow)
    {
       Platform::SuppressAppUIForHeadlessProcess();
       glfwInitHint(GLFW_COCOA_MENUBAR, GLFW_FALSE);
    }
 
 #if !defined(__APPLE__) && !defined(_WIN32)
-   if (getenv("INFINITE_WAYLAND") == nullptr && getenv("DISPLAY") != nullptr)
+   if (!noScreen && getenv("INFINITE_WAYLAND") == nullptr && getenv("DISPLAY") != nullptr)
    {
       glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
    }
@@ -1282,7 +1325,8 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
       return 3;
 
    tPreWindow = Bench::ScopedStageTimer::NowMs();
-   Platform::InitDocumentHandlingPreGlfw();
+   if (!noScreen)
+      Platform::InitDocumentHandlingPreGlfw();
    if (!glfwInit())
    {
       if (pluginNoGraphics("glfwInit failed"))
@@ -1297,7 +1341,8 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
       Platform::ShowFatalError("Infinite failed to start", "glfwInit failed.");
       return 1;
    }
-   Platform::InitDocumentHandlingPostGlfw();
+   if (!noScreen)
+      Platform::InitDocumentHandlingPostGlfw();
 
    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
    // 3.3, not 3.2 - see the matching hint block in OpenProjectorWindow() for
@@ -1345,6 +1390,8 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
       glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
    const int initW = Platform::PluginModeActive() ? tok::startup_init_w : tok::startup_init_app_w;
    const int initH = Platform::PluginModeActive() ? tok::startup_init_h : tok::startup_init_app_h;
+   if (noScreen)
+      glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
    window = glfwCreateWindow(initW, initH, "Infinite", nullptr, nullptr);
    if (!window)
    {
@@ -1383,7 +1430,19 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
       }
    }
 
-   glfwMakeContextCurrent(window);
+   if (noScreen)
+   {
+      const char* why = "";
+      if (!Platform::MakeOffscreenGl(why))
+      {
+         fprintf(stderr, "no screen, and no graphics without one: %s\n", why);
+         glfwTerminate();
+         return 1;
+      }
+      gOffscreenGlWindow = window;
+   }
+   else
+      glfwMakeContextCurrent(window);
 #if defined(__linux__)
    app::NoteDialogParentWindow(); // file pickers open attached to this window, not behind it
 #endif
@@ -1397,7 +1456,7 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
    // returns a non-zero "3.2" here, which is a success as far as this call is
    // concerned even though glVertexAttribDivisor and the rest of GL 3.3
    // still come back null. GLAD_GL_VERSION_3_3 is the actual gate.
-   const int gladVersion = gladLoadGL((GLADloadfunc)glfwGetProcAddress);
+   const int gladVersion = gladLoadGL(noScreen ? (GLADloadfunc)Platform::OffscreenGlProc : (GLADloadfunc)glfwGetProcAddress);
    if (!gladVersion || !GLAD_GL_VERSION_3_3)
    {
       if (pluginNoGraphics("the graphics driver has no OpenGL 3.3"))
@@ -1476,6 +1535,14 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
    if (getenv("INFINITE_BRAINLIGHT_GPUTEST") != nullptr)
    {
       const bool ok = RunBrainLightGpuTest();
+      glfwDestroyWindow(window);
+      glfwTerminate();
+      return ok ? 0 : 1;
+   }
+
+   if (const char* folder = getenv("INFINITE_LIGHTMOVETEST"))
+   {
+      const bool ok = RunLightMoveTest(folder);
       glfwDestroyWindow(window);
       glfwTerminate();
       return ok ? 0 : 1;
@@ -4739,7 +4806,7 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
       {
          // describe / validate do their work in HeadlessTick
       }
-      else if (!Patch::Read(gHeadlessJob.patch, probe, readError) &&
+      else if (!(gHeadlessJob.serve && gHeadlessJob.patch.empty()) && !Patch::Read(gHeadlessJob.patch, probe, readError) &&
                !(gHeadlessJob.mode == Headless::Mode::Edit && readError == "patch contains no nodes"))
       {
          st.errors.push_back({ "E_LOAD", readError, 0, -1 });

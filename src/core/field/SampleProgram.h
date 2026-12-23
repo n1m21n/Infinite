@@ -16,11 +16,19 @@
 // push_back/insert/erase on them - see SampleRuntime.h.
 namespace Field
 {
-   static constexpr int kSampleMaxInstr = 512;
+   static constexpr int kSampleMaxInstr = 2048;
    static constexpr int kSampleMaxRegs = 128;
-   static constexpr int kSampleMaxStateCells = 64;
+   static constexpr int kSampleMaxStateCells = 128;
    static constexpr int kSampleMaxParams = 128; // mirrors ParamMailbox::kMaxParams
    static constexpr int kSampleMaxUnroll = 64;  // for/map-style unroll cap, matches step 8's convention
+
+   // Fixed per-voice/per-channel DSP intrinsic state pool: 32 slots * 4 floats
+   // = 512 bytes per voice/channel (L1-cache friendly, zero heap alloc on the
+   // audio thread). Shared by svf_lp/hp/bp (2 floats), onepole (1 float),
+   // dcblock (2 floats), and adaa_tanh (2 doubles = 4 floats).
+   static constexpr int kSampleMaxDspSlots = 32;
+   static constexpr int kSampleDspSlotFloats = 4;
+   static constexpr int kSampleMaxDspFloats = kSampleMaxDspSlots * kSampleDspSlotFloats;
 
    // Delay line capacity (Step 19): 65536 cells (~1.48s at 44.1kHz, ~1.36s at 48kHz)
    // cumulative budget across all delay() calls in a kernel. Sized to allow genuine
@@ -96,6 +104,16 @@ namespace Field
       Sin, Cos, Tan, Tanh, Sqrt, Abs, Floor, Ceil, Fract, Exp, Log,
       Min, Max, Clamp,
       PhaseShape,  // dst = phase shape imm (PhaseShape::Kind) of phase a by amount b
+      // Alias-free musical DSP intrinsics (sample/synth domains).
+      BlepSaw,     // dst = blep_saw(phase:a, dt:b)
+      BlepPulse,   // dst = blep_pulse(phase:a, dt:b, pw:c)
+      SvfLp,       // dst = svf_lp(x:a, cutoff:b, q:c, slot)
+      SvfHp,       // dst = svf_hp(x:a, cutoff:b, q:c, slot)
+      SvfBp,       // dst = svf_bp(x:a, cutoff:b, q:c, slot)
+      OnePole,     // dst = onepole(x:a, cutoff:b, slot)
+      DcBlock,     // dst = dcblock(x:a, slot)
+      AdaaTanh,    // dst = adaa_tanh(x:a, slot)
+      Allpass,     // dst = allpass(x:a, delaySamples:b, g:c, slot=delayIdx)
       // Spectral Field host only (SampleRuntimeInput::spec is non-null).
       LoadBin,     // dst = this bin's index
       LoadBins,    // dst = bin count (Size / 2 + 1)
@@ -106,10 +124,12 @@ namespace Field
    };
 
    // Fixed instruction: one opcode + up to three register operands + one
-   // float immediate. No operand stack. `dst`/`a`/`b`/`c` are register
-   // indices (0..kSampleMaxRegs-1); for LoadParam/LoadState/StoreState, `a`
-   // is instead a param-slot / state-cell index (not a register). `c` is
-   // used only by Select (dst = (a != 0) ? b : c).
+   // slot byte + one float immediate. No operand stack. `dst`/`a`/`b`/`c` are
+   // register indices (0..kSampleMaxRegs-1); for LoadParam/LoadState/
+   // StoreState, `a` is instead a param-slot / state-cell index (not a
+   // register). `c` is used by Select/Clamp/BlepPulse/Svf*/Allpass. `slot`
+   // uses the existing padding byte (sizeof(SampleInstr) stays 12 bytes) and
+   // holds the DSP intrinsic slot index or Allpass delay-line index.
    struct SampleInstr
    {
       SampleOp op = SampleOp::Nop;
@@ -117,8 +137,10 @@ namespace Field
       uint8_t a = 0;
       uint8_t b = 0;
       uint8_t c = 0;
+      uint8_t slot = 0;
       float imm = 0.0f;
    };
+   static_assert(sizeof(SampleInstr) == 12, "SampleInstr must stay 12 bytes");
 
    struct SampleStateInit
    {
@@ -191,6 +213,7 @@ namespace Field
       std::vector<SampleParamSlot> params; // one entry per declared param
       std::vector<SampleDelayLine> delays; // Step 19: delay line allocations in AST order
       std::vector<SampleTable> tables;     // Step 24: table allocations in AST order
+      int numDspSlots = 0;                 // DSP intrinsic state slots used (0..kSampleMaxDspSlots)
 
       // True when the kernel calls note(); only a Field Notes node may
       // compile such a program (BackendRegister refuses it elsewhere).

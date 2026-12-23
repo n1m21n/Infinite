@@ -6,6 +6,7 @@
 #include <cmath>
 #include "app/AppShared.h"
 #include "app/panels/CurveEditorPanel.h"
+#include "app/graph/ApiRegistry.h"
 #include "app/graph/LearningLog.h"
 #include "core/Transport.h"
 #include "core/MediaCollect.h"
@@ -228,6 +229,7 @@ namespace app
       data.viewport.nodes = gViewportPanelNodes;
       data.studio = SampleStudioSerialize();
       data.fieldPages = FieldPatcherSaveState();
+      data.checks = api::SavedChecks();
       return data;
    }
 
@@ -1279,6 +1281,7 @@ namespace app
    void NewPatch()
    {
       MovementLog::NoteMark(MovementLog::Mark::PatchNew);
+      api::SavedChecks().clear();
       // Learn state keys on node uids / element indices that this reset
       // invalidates; a learn must never survive a patch change.
       MidiLearnCancelAll();

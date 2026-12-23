@@ -4,7 +4,7 @@ Curated peer repos grouped by domain. Consult this list first when searching for
 
 **Licence tags decide what you may read.** Infinite is MIT.
 - **Permissive** (MIT, BSD, zlib, public domain): source, diffs, code search and DeepWiki are all fine. Cite the licence.
-- **copyleft** (GPL, AGPL, dual GPL/commercial): **discussions only.** You may read issue and PR threads, commit *messages*, release notes and docs/wiki prose, and cite them for the concept. You may **not** open source files or diffs, run `gh search code`, grep.app or DeepWiki against them, or paste their code. If a code-search hit lands in a copyleft repo, don't open it; note the repo and go to its issues instead.
+- **copyleft** (GPL, AGPL, dual GPL/commercial): **discussions first, then read to understand.** Start with issue and PR threads, commit messages, release notes and docs. If those do not explain it, source and diffs may be opened (owner, 2026-11-15; AGENTS.md rule 1): write notes in your own words, close the source, then write the code fresh. Never copy, paste or transcribe.
 - A repo that isn't listed: check its licence (`gh api repos/OWNER/REPO --jq .license.spdx_id`) before reading any code.
 
 ## Node-based Realtime Visuals

@@ -274,7 +274,7 @@ namespace app
                      }
                   });
                }
-               ImGui::EndMenu();
+               MenuParts::EndMenu();
             }
             // Source >: which node the clip plays and which of its outputs.
             if (MenuParts::SubMenu(L("Source")))
@@ -320,9 +320,9 @@ namespace app
                         });
                      }
                   }
-                  ImGui::EndMenu();
+                  MenuParts::EndMenu();
                }
-               ImGui::EndMenu();
+               MenuParts::EndMenu();
             }
 
             // Group, Ungroup, and Delete: available for both multi-selection and single-clip / group-selection
@@ -368,7 +368,7 @@ namespace app
          gArrangeMixGestureLaneId = 0;
       }
       else if (gArrangeGestureOpen && gArrangeDrag.mode == kArrangeDragNone && gArrangeRenamingLaneId == 0 &&
-               gArrangeMarkerDragId == 0 && gArrangeMixGestureLaneId == 0)
+               gArrangeMarkerDragId == 0 && gArrangeMixGestureLaneId == 0 && !ImGui::IsAnyItemActive())
       {
          // The popup closed with a field still mid-edit (click outside):
          // its deactivate never ran, so close the gesture here.
@@ -1541,7 +1541,7 @@ namespace app
                gArrange.revision++;
                gPatchDirty = true;
             }
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
          MenuParts::Separator();
          if (MenuParts::Item(L("Close Timeline")))
@@ -1558,7 +1558,7 @@ namespace app
                gArrangeViewportOnRight = false;
             if (MenuParts::Item(L("Dock Right"), nullptr, gArrangeViewportOnRight))
                gArrangeViewportOnRight = true;
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
          MenuParts::EndPopup();
       }
@@ -2175,7 +2175,7 @@ namespace app
                   const uint32_t rgba = ArrangeMarkerRGBA(kArrangePalette[pick].col);
                   ArrangeEdit([&]() { Arrange::RecolorMarker(gArrange, mid, rgba); });
                }
-               ImGui::EndMenu();
+               MenuParts::EndMenu();
             }
             MenuParts::Separator();
             if (MenuParts::Item(L("Delete Marker"), Keymap::Text(Keymap::Act::Delete)))
@@ -3573,7 +3573,9 @@ namespace app
                         {
                            if (Arrange::Clip* c = Arrange::FindClip(gArrange, renameId))
                            {
-                              if (c->name == newName)
+                              // Closing the box untouched must not turn the shown automatic name into a saved one.
+                              const GraphNode* srcNode = c->name.empty() ? FindNodeByUid(c->srcUid) : nullptr;
+                              if (c->name == newName || (c->name.empty() && newName == (srcNode != nullptr ? NodeTitle(*srcNode) : std::string("Unassigned"))))
                                  continue;
                               c->name = newName;
                               gArrange.revision++;

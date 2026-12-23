@@ -7,7 +7,7 @@ description: "Procedure for adding an Effects/Color node (FilterDef pattern). Us
 
 The standard procedure for adding a new Effects/Color/Compositing node to Infinite — the FilterDef table pattern, when it's a table entry vs a real C++ class, the shared GLSL preamble, the caching bug trap that has already happened here, and the machine-checkable exit criterion. Use when implementing a new image effect, color-grading module, or compositing operator; when writing the prompt for a fresh session that will implement one; or when a filter node produces a black/frozen/wrong-looking image, doesn't animate, or its params don't reach the shader.
 
-Paths are relative to the repo root (`/Users/namansoni/infinite`).
+Paths are relative to the repo root (`/Users/namansoni/Infinite/repo`).
 
 This is the 2D-effects sibling of `new-audio-node` and `new-geometry-node`.
 Read whichever of those you haven't if this is your first node in Infinite —
@@ -236,7 +236,7 @@ A node is done when all of these hold:
 ## 8. Prompt template for a fresh session
 
 ```
-Implement the <NAME> node in Infinite (/Users/namansoni/infinite).
+Implement the <NAME> node in Infinite (/Users/namansoni/Infinite/repo).
 
 Category: <Effects|Color|Compositing>. Inputs: <1 | 2>.
 What it does: <...>. Params: <name, type, range for each>.

@@ -6,9 +6,11 @@
 #include <cmath>
 
 #include "audio/AudioEngine.h"
+#include "audio/AudioMod.h"
 #include "audio/AudioNode.h"
 #include "audio/DspMath.h"
 #include "audio/MeterRing.h"
+#include "core/Transport.h"
 
 // The runtime every EffectDef's kernel is wrapped in - the concrete home for
 // §0.5's shared conventions (mix, denormal guard) so no individual kernel has
@@ -44,6 +46,7 @@ public:
    {
       mMixSmoother.SetTimeConstant(0.005f, sampleRate);
       mMixSmoother.SetImmediate(mMixTarget.load(std::memory_order_relaxed));
+      mAudioMod.Prepare(sampleRate);
       mKernel->PrepareToPlay(sampleRate, maxBlockSize);
       mPreparedRate.store(sampleRate, std::memory_order_relaxed);
       ResizeBuffers(maxBlockSize);
@@ -56,6 +59,7 @@ public:
 
    void Reset() override
    {
+      mAudioMod.Reset();
       mKernel->Reset();
       std::fill(mDryStorage.begin(), mDryStorage.end(), 0.0f);
       mDryPos = 0;
@@ -93,7 +97,27 @@ public:
       wet.numChannels = numChannels;
       wet.numFrames = output.numFrames;
 
-      mKernel->ProcessBlock(in, sidechainPtr, wet);
+      // Audio-thread modulation: acquire latest plan and render per-sample
+      // control buffers only when at least one route is active (zero overhead
+      // when unmodulated).
+      Transport& tr = Transport::Instance();
+      mAudioMod.BeginBlock(mAudioModPlanBox, (double)tr.Tempo(), tr.BlockStartBeats(),
+                           tr.BlockStartSeconds(), tr.IsPlaying());
+      AudioMod::BlockView modView;
+      const float* mixMod = nullptr;
+      if (mAudioMod.Active() && output.numFrames <= mMaxBlockSize && mModBufCount > 0)
+      {
+         const int nRoutes = mAudioMod.NumRoutes();
+         if (nRoutes <= mModBufCount)
+         {
+            modView = mAudioMod.RenderBlock(output.numFrames, mModChannels);
+            mixMod = modView.BufferFor(AudioMod::kMixParam);
+         }
+      }
+      if (mKernel->SupportsAudioRateMod() && modView.Active())
+         mKernel->ProcessBlockWithMod(in, sidechainPtr, wet, modView);
+      else
+         mKernel->ProcessBlock(in, sidechainPtr, wet);
 
       // A kernel that aligns its own dry signal (IEffectKernel::ProcessDry)
       // replaces the delay ring below. When mix is settled at 1.0 on a linear
@@ -102,7 +126,7 @@ public:
       kernelDry.channels = mDryChannels;
       kernelDry.numChannels = numChannels;
       kernelDry.numFrames = output.numFrames;
-      const bool skipDry = mLinearMix && mMixTarget.load(std::memory_order_relaxed) == 1.0f && mMixSmoother.current == 1.0f;
+      const bool skipDry = mLinearMix && mixMod == nullptr && mMixTarget.load(std::memory_order_relaxed) == 1.0f && mMixSmoother.current == 1.0f;
       const bool hasKernelDry = !skipDry && mKernel->ProcessDry(in, kernelDry);
 
       // A NaN or inf that reaches a recursive kernel (filter state, a delay
@@ -135,7 +159,9 @@ public:
       float monoBuf[kAudioMaxBlockFrames];
       for (int i = 0; i < output.numFrames; i++)
       {
-         const float m = std::clamp(mMixSmoother.Process(mMixTarget.load(std::memory_order_relaxed)), 0.0f, 1.0f);
+         const float m = mixMod != nullptr
+            ? std::clamp(mixMod[i], 0.0f, 1.0f)
+            : std::clamp(mMixSmoother.Process(mMixTarget.load(std::memory_order_relaxed)), 0.0f, 1.0f);
          // Equal-power crossfade (§0.5) for a wet signal that is decorrelated
          // from the dry (reverb, delay, pitch, spectral) - so a mix of 0.5
          // doesn't read as quieter than either extreme. A linear one for a wet
@@ -157,7 +183,7 @@ public:
          float monoSum = 0.0f;
          for (int ch = 0; ch < numChannels; ch++)
          {
-            float dry = hasKernelDry ? mDryChannels[ch][i] : in.channels[ch][i];
+            float dry = hasKernelDry ? mDryChannels[ch][i] : (ch < in.numChannels ? in.channels[ch][i] : 0.0f);
             if (!hasKernelDry && mDryLength > 1)
             {
                float* ring = &mDryStorage[(size_t)ch * mDryLength];
@@ -186,6 +212,9 @@ public:
 
    // Main thread only.
    void PushMix(float mixValue) { mMixTarget.store(std::clamp(mixValue, 0.0f, 1.0f), std::memory_order_relaxed); }
+   void PublishAudioModPlan(const AudioMod::Plan& plan) { mAudioModPlanBox.Publish(plan); }
+   bool SupportsKernelAudioMod() const { return mKernel->SupportsAudioRateMod(); }
+   bool SupportsMultichannel() const override { return mKernel->SupportsMultichannel(); }
 
    IEffectKernel& Kernel() { return *mKernel; }
    MeterRing& Meter() { return mMeter; }
@@ -203,6 +232,10 @@ private:
       mWetStorage.assign((size_t)mMaxBlockSize * kMaxChannels, 0.0f);
       mSilence.assign((size_t)mMaxBlockSize, 0.0f);
       mDryBlockStorage.assign((size_t)mMaxBlockSize * kMaxChannels, 0.0f);
+      mModBufCount = AudioMod::kMaxRoutes;
+      mModStorage.assign((size_t)mMaxBlockSize * mModBufCount, 0.0f);
+      for (int r = 0; r < mModBufCount; r++)
+         mModChannels[r] = mModStorage.data() + (size_t)r * mMaxBlockSize;
       for (int ch = 0; ch < kMaxChannels; ch++)
       {
          mWetChannels[ch] = mWetStorage.data() + (size_t)ch * mMaxBlockSize;
@@ -228,6 +261,11 @@ private:
    std::vector<float> mDryBlockStorage; // one block of kernel-aligned dry, see IEffectKernel::ProcessDry
    float* mDryChannels[kMaxChannels] = {};
    std::vector<float> mSilence;
+   std::vector<float> mModStorage;
+   float* mModChannels[AudioMod::kMaxRoutes] = {};
+   int mModBufCount = 0;
+   AudioMod::PlanBox mAudioModPlanBox;
+   AudioMod::Runtime mAudioMod;
    int mMaxBlockSize = 0;
 
    // Dry-path delay line, one ring of mDryLength samples per channel; read
@@ -260,6 +298,34 @@ int AudioEffectNode::ParamIndex(const char* name) const
 bool AudioEffectNode::KernelPreparing() const
 {
    return mAudioNode && mAudioNode->Kernel().Preparing();
+}
+
+int AudioEffectNode::AudioModParamFor(const float* member) const
+{
+   if (member == nullptr)
+      return -1;
+   if (member == &mix)
+      return mDef.forceFullyWet ? -1 : AudioMod::kMixParam;
+   if (!mParamValues.empty())
+   {
+      const float* begin = mParamValues.data();
+      const float* end = begin + mParamValues.size();
+      if (member >= begin && member < end)
+         return (int)(member - begin);
+   }
+   return -1;
+}
+
+void AudioEffectNode::PublishAudioModPlan(const AudioMod::Plan& plan)
+{
+   if (!mAudioNode)
+      mAudioNode = std::make_unique<AudioEffectRuntime>(mDef);
+   mAudioNode->PublishAudioModPlan(plan);
+}
+
+bool AudioEffectNode::SupportsKernelAudioMod() const
+{
+   return mAudioNode && mAudioNode->SupportsKernelAudioMod();
 }
 
 void AudioEffectNode::CookIfNeeded(int frameId)

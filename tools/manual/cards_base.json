@@ -1340,6 +1340,47 @@
     ]
    ],
    [
+    "Terrain",
+    "3D · GEOMETRY OUT",
+    "Mountains, hills or an island carved by its own rivers. Every slope drains to the edge, so valleys branch the way real ones do. Shape picks the kind of land and Seed gives another one. Detail (default 512) is the number of points a side, Size (default 10) the width and Height (default 2) the tallest peak. Scale, Roughness and Warp set the land before the rain; Erosion, Steepest, Settle and Gullies set how the water works on it. Paint colours it by grass, rock, soil and snow, with the slope where rock starts and the height where snow starts. Mask passes one of its maps on for scattering. The extra outputs are pictures of height, slope, rivers and soil. Everyday use: a landscape under a camera, with trees scattered on the soil. Also called landscape, heightfield or mountains.",
+    "set Shape to Island and feed the Rivers output into a colour to see where the water runs.",
+    [
+     "Terrain",
+     "Render 3D"
+    ]
+   ],
+   [
+    "Tree",
+    "3D · GEOMETRY OUT",
+    "One tree, grown toward the light. Species picks oak, pine or birch, and Seed grows a different one. Height, Spread and Bare trunk set its build, Density how many twigs and leaves it has, and Gnarl how crooked its branches are. Leaves are real leaf shapes, so light passes through them; Light through sets how much. Leaves at 0 gives a winter tree. Everyday use: a hero tree in a landscape. Also called a plant or foliage generator.",
+    "set Leaves to 0 and Gnarl to 0.8 for a bare winter oak.",
+    [
+     "Tree",
+     "Render 3D"
+    ]
+   ],
+   [
+    "Forest",
+    "3D · GEOMETRY OUT",
+    "A forest that plants itself on a Terrain. Trees stand where they could live: on ground that holds, out of the rivers, below the tree line and out of each other's shade, with oaks low, pines high and birches where it is damp. Trees sets how many to aim for, Age thins them into fewer and bigger ones, and Clearings opens gaps. Shapes is how many different trees of each kind are grown; every copy is turned, sized and tinted on its own. With no Terrain it fills flat ground of size Area. Also called scatter or foliage painting.",
+    "wire a Terrain into it, then patch both into Render 3D.",
+    [
+     "Terrain",
+     "Forest",
+     "Render 3D"
+    ]
+   ],
+   [
+    "Walker",
+    "3D · GEOMETRY OUT",
+    "A figure that walks by itself. Muscles pull on bones, reflexes keep it upright, and every step comes from the physics: no recording and no keyframes. Slope tilts the ground, Stairs puts steps in front of it, and Push shoves it every few seconds so you can watch it catch itself. It walks in a straight line, seen from the side; the muscles light up as they work. Same settings, same steps, every time.",
+    "raise Stairs a little and set Push to 80 to watch it climb, get shoved and keep going.",
+    [
+     "Walker",
+     "Render 3D"
+    ]
+   ],
+   [
     "Cloth",
     "3D · GEOMETRY OUT",
     "A cloth simulation over an input mesh: fabric, flags, sails. Pinned sets which part stays fixed (None, Top edge, Corners or Border). Stiffness (0 to 1, default 0.9) and Bending (0 to 1, default 0.1) set how the fabric holds, Iterations (1 to 40, default 6) sets solver accuracy, and Damping and Mass set how it settles. Gravity X, Y and Z (Y defaults to -9.8), Wind X, Y and Z (-20 to 20) and Turbulence (0 to 20) push it. Collide with ground turns on ground contact; Hold Shape (0 to 1) keeps it near its rest pose. An optional collider mesh drapes it over an object, with Distance and Friction for the contact. Reset re-drops the cloth. Everyday use: a flag, a tablecloth or a dress draped over a body. Also called fabric simulation.",

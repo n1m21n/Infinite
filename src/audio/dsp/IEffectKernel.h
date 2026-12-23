@@ -1,6 +1,7 @@
 #pragma once
 
 #include "audio/AudioBuffer.h"
+#include "audio/AudioMod.h"
 #include "audio/MeterRing.h"
 
 class AudioEffectNode;
@@ -39,6 +40,22 @@ public:
    // AudioEffectRuntime::ProcessBlock covers every kernel, table-driven or
    // not - see §0.5).
    virtual void ProcessBlock(const AudioBuffer& in, const AudioBuffer* sidechain, AudioBuffer& out) = 0;
+
+   // True when this kernel consumes per-sample audio-thread control buffers
+   // from AudioMod::BlockView directly (bypassing the 60 Hz ParamMailbox
+   // staircase for routed parameters). Default false for backwards compat.
+   virtual bool SupportsAudioRateMod() const { return false; }
+
+   // True when this kernel processes up to kAudioMaxChannels (8) independent
+   // lanes cleanly without assuming stereo-only (ch < 2).
+   virtual bool SupportsMultichannel() const { return false; }
+
+   // Audio thread only. Default delegates to ProcessBlock, ignoring `mod`.
+   virtual void ProcessBlockWithMod(const AudioBuffer& in, const AudioBuffer* sidechain, AudioBuffer& out,
+                                    const AudioMod::BlockView& /*mod*/)
+   {
+      ProcessBlock(in, sidechain, out);
+   }
 
    // Audio thread only. The dry half of the mix, for a kernel whose wet path
    // is not delayed by the same whole number of samples at every frequency

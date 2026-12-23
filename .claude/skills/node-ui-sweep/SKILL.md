@@ -68,7 +68,7 @@ Two things to watch when a fixture passes on macOS and fails on Windows:
 - **Modifier keys.** Anything that reads a modifier must use
   `cmdOrCtrl = io.KeyCtrl || io.KeySuper` (or the `MODKEY` macro), never
   `io.KeySuper` alone. A macOS-only Cmd check is the single most common cause
-  of "this shortcut/drag does nothing on Windows". `shortcuts-sweep` gates this
+  of "this shortcut/drag does nothing on Windows". `tools/design/keys_gate.py` gates this
   statically; check it too when a UI interaction is dead on one OS.
 - **Drag-and-drop payloads.** The three drop fixtures reach into the platform
   file/plugin browser. A failure on one OS only usually means the browser row

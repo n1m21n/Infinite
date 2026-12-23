@@ -73,7 +73,7 @@ STATIC_RC=$?
 # -------------------------------------------------------------------- dynamic
 if [ ! -x "$BIN" ]; then
    echo
-   echo "No build at $BIN - run 'cmake --build build -j8' first (or use --static-only)."
+   echo "No build at $BIN - build it through scripts/ibuild.py first (see build-discipline) (or use --static-only)."
    exit 1
 fi
 

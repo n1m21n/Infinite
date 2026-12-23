@@ -4,6 +4,7 @@
 // run side by side. A turn shows only its result: a folded Working row, the agent's last answer, and one
 // Changed card diffed from the patch before and after. Files attach by the + button or a drop. Every chat
 // is saved and comes back from the history menu with its agent sessions.
+#include "app/ui/design/components/PanelKit.h"
 #include "app/ui/design/components/FieldWell.h"
 #include "app/AppShared.h"
 #include "app/ui/design/components/Thumb.h"
@@ -3463,9 +3464,9 @@ namespace app
                char kid[48];
                std::snprintf(kid, sizeof kid, "##chknob%d_%d", id, (int)c.line);
                ImGui::SetCursorScreenPos(ImVec2(x0, y0));
+               const float before = v;
                const bool moved = KnobFloat(kid, &v, minV, maxV, fmt, diameter, accent, false, cellW, c.kp->posToValue, c.kp->valueToPos);
-               if (ImGui::IsItemActivated())
-                  PushUndoCheckpoint();
+               PanelKit::UndoOnChange(&v, before);
                if (ImGui::IsItemActive())
                   sHeld[{ c.node, c.param }] = v;
                else

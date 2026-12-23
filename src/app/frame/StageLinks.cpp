@@ -130,7 +130,7 @@ void DrawLinks(FrameCtx& fc)
       // Source lookups, built once per frame the first time a link needs one
       // (they were a full gNodes scan, with dynamic_casts, per cable). Each map
       // keeps the first node in gNodes order, as the scans did.
-      std::unordered_map<const void*, GraphNode*> geoSources;
+      std::unordered_map<const void*, std::pair<GraphNode*, int>> geoSources;
       std::unordered_map<const void*, GraphNode*> paletteSources;
       std::unordered_map<const void*, std::pair<GraphNode*, int>> modSources;
       bool geoBuilt = false, paletteBuilt = false, modBuilt = false;
@@ -149,15 +149,26 @@ void DrawLinks(FrameCtx& fc)
                   // Keyed by each interface separately: with multiple
                   // inheritance an IGeometrySource* and an INode* into the same
                   // object are different addresses, so one key is not enough.
-                  geoSources.emplace((const void*)src.node.get(), &src);
-                  if (const void* asGeo = dynamic_cast<IGeometrySource*>(src.node.get()))
-                     geoSources.emplace(asGeo, &src);
+                  int geoPin = 0;
+                  if (const auto* asGeo = dynamic_cast<IGeometrySource*>(src.node.get()))
+                  {
+                     for (int o = 0; o < src.node->OutputCount(); o++)
+                     {
+                        if (asGeo->IsGeometryOutputIndex(o))
+                        {
+                           geoPin = o;
+                           break;
+                        }
+                     }
+                     geoSources.emplace((const void*)asGeo, std::make_pair(&src, geoPin));
+                  }
+                  geoSources.emplace((const void*)src.node.get(), std::make_pair(&src, geoPin));
                }
             }
             const auto it = geoSources.find(wanted);
             if (it != geoSources.end())
                gLinks.push_back({ kLinkIdBase + gn.InputPinId(slot),
-                                  it->second->OutputPinId(), gn.InputPinId(slot) });
+                                  it->second.first->OutputPinId(it->second.second), gn.InputPinId(slot) });
          };
 
          // Render3DNode's geometry slots are found generically below via

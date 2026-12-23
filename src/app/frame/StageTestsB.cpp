@@ -789,7 +789,15 @@ int DrawTestsB(FrameCtx& fc)
             const CategoryColors::UiTheme& clearTheme = CategoryColors::CurrentUiTheme();
             glClearColor(clearTheme.windowBg.r, clearTheme.windowBg.g, clearTheme.windowBg.b, 1.0f);
             glClear(GL_COLOR_BUFFER_BIT);
-            ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+            ImDrawData* ui = ImGui::GetDrawData();
+            // Listing the nodes draws every card only to register its controls, in a window nobody sees: keep the
+            // texture updates, skip the painting. On a machine without a graphics chip it was most of the wait.
+            if (gHeadlessProbeAll)
+            {
+               ui->CmdLists.resize(0);
+               ui->CmdListsCount = 0;
+            }
+            ImGui_ImplOpenGL3_RenderDrawData(ui);
          }
       }
       // Plugin mode: this frame to the view in the DAW.

@@ -368,8 +368,11 @@ namespace app
 
       {
          bool publish = n->publishScalarOutput;
-         if (ModCheckbox("publish scalar output", &publish) && publish != n->publishScalarOutput)
+         bool byUser = false;
+         if (ModCheckbox("publish scalar output", &publish, &byUser) && publish != n->publishScalarOutput)
          {
+            if (byUser)
+               PushUndoCheckpoint();   // a cable flipping it is not an edit
             if (!publish && FieldOutputPinHasLiveCable(gCurrentNodeIndex, 1))
             {
                n->pinRefusal = "refused: publish output is still wired";
@@ -450,8 +453,11 @@ namespace app
 
       {
          bool value = n->valueMode;
-         if (ModCheckbox("value", &value) && value != n->valueMode)
+         bool byUser = false;
+         if (ModCheckbox("value", &value, &byUser) && value != n->valueMode)
          {
+            if (byUser)
+               PushUndoCheckpoint();   // a cable flipping it is not an edit
             n->valueMode = value;
             if (value)
                n->publishScalarOutput = true;
@@ -469,8 +475,11 @@ namespace app
       if (!n->valueMode || gParamRegisterOnly)
       {
          bool publish = n->publishScalarOutput;
-         if (ModCheckbox("publish scalar output", &publish) && publish != n->publishScalarOutput)
+         bool byUser = false;
+         if (ModCheckbox("publish scalar output", &publish, &byUser) && publish != n->publishScalarOutput)
          {
+            if (byUser)
+               PushUndoCheckpoint();   // a cable flipping it is not an edit
             if (!publish && FieldOutputPinHasLiveCable(gCurrentNodeIndex, 1))
             {
                n->pinRefusal = "refused: publish output is still wired";
@@ -534,8 +543,11 @@ namespace app
 
       {
          bool expose = n->exposeRmsOutput;
-         if (ModCheckbox("expose rms output", &expose) && expose != n->exposeRmsOutput)
+         bool byUser = false;
+         if (ModCheckbox("expose rms output", &expose, &byUser) && expose != n->exposeRmsOutput)
          {
+            if (byUser)
+               PushUndoCheckpoint();   // a cable flipping it is not an edit
             if (!expose && FieldOutputPinHasLiveCable(gCurrentNodeIndex, 1))
             {
                n->pinRefusal = "refused: rms output is still wired";
@@ -653,8 +665,11 @@ namespace app
 
       {
          bool expose = n->exposeRmsOutput;
-         if (ModCheckbox("expose rms output", &expose) && expose != n->exposeRmsOutput)
+         bool byUser = false;
+         if (ModCheckbox("expose rms output", &expose, &byUser) && expose != n->exposeRmsOutput)
          {
+            if (byUser)
+               PushUndoCheckpoint();   // a cable flipping it is not an edit
             if (!expose && FieldOutputPinHasLiveCable(gCurrentNodeIndex, 1))
             {
                n->pinRefusal = "refused: rms output is still wired";
@@ -728,8 +743,11 @@ namespace app
 
       {
          bool publish = n->publishScalarOutput;
-         if (ModCheckbox("publish scalar output", &publish) && publish != n->publishScalarOutput)
+         bool byUser = false;
+         if (ModCheckbox("publish scalar output", &publish, &byUser) && publish != n->publishScalarOutput)
          {
+            if (byUser)
+               PushUndoCheckpoint();   // a cable flipping it is not an edit
             if (!publish && FieldOutputPinHasLiveCable(gCurrentNodeIndex, 1))
                Tip::Show("%s", T("refused: publish output is still wired"));
             else
@@ -795,8 +813,11 @@ namespace app
 
       {
          bool addTrigger = n->addTriggerInput;
-         if (ModCheckbox("trigger input", &addTrigger) && addTrigger != n->addTriggerInput)
+         bool byUser = false;
+         if (ModCheckbox("trigger input", &addTrigger, &byUser) && addTrigger != n->addTriggerInput)
          {
+            if (byUser)
+               PushUndoCheckpoint();   // a cable flipping it is not an edit
             if (!addTrigger && n->TriggerInputWired())
             {
                n->pinRefusal = "refused: trigger input is still wired";
@@ -883,8 +904,11 @@ namespace app
 
       {
          bool expose = n->exposeAuxTexture;
-         if (ModCheckbox("expose state texture output", &expose) && expose != n->exposeAuxTexture)
+         bool byUser = false;
+         if (ModCheckbox("expose state texture output", &expose, &byUser) && expose != n->exposeAuxTexture)
          {
+            if (byUser)
+               PushUndoCheckpoint();   // a cable flipping it is not an edit
             if (!expose && FieldOutputPinHasLiveCable(gCurrentNodeIndex, 1))
             {
                n->pinRefusal = "refused: state output is still wired";

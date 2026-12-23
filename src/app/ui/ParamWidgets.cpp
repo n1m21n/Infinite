@@ -11,6 +11,7 @@
 #include "app/ui/design/components/PinDot.h"
 #include "app/ui/design/components/StateRing.h"
 #include "app/ui/design/UiScope.h"
+#include "app/ui/design/components/FieldWell.h"
 #include "app/AppShared.h"
 #include "imgui_internal.h"
 
@@ -163,6 +164,7 @@ namespace app
                *value = 0.0f;
                gTypedParamText[editKey] = ".";
             }
+            gTypedParamText[editKey] += FieldWell::TypedSeedTail(i);
             gTypedParam.insert(editKey);
             gTypedParamJustOpened = editKey;
             gTypedParamNoAutoSelect.insert(editKey);

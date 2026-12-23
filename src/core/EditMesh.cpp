@@ -573,6 +573,196 @@ Mesh ExtrudeRegion(const Mesh& in, float distance)
    return out;
 }
 
+namespace
+{
+// Loop Cut: walks from the edge nearest a-b across quads (triangle pairs that share their longest edge) both
+// ways, and splits each into n + 1 strips. A triangle at an open end is fanned, so no crack opens there.
+bool LoopCut(Mesh& m, const float ea[3], const float eb[3], int n, float slide, Selection& sel)
+{
+   constexpr int kMaxCuts = 64;
+   constexpr float kFlat = 0.7f;   // cosine: how far two triangles may fold and still be one quad
+   n = std::clamp(n, 1, kMaxCuts);
+   slide = std::clamp(slide, -0.99f, 0.99f);
+   const size_t faces = m.FaceCount();
+   const std::vector<int> ids = PointIds(m);
+   const auto key = [](int a, int b) { return std::make_pair(std::min(a, b), std::max(a, b)); };
+   const auto far = [&](unsigned int i, const float p[3]) {
+      const Vertex& v = m.vertices[i];
+      return (v.px - p[0]) * (v.px - p[0]) + (v.py - p[1]) * (v.py - p[1]) + (v.pz - p[2]) * (v.pz - p[2]);
+   };
+   std::map<std::pair<int, int>, std::vector<size_t>> byEdge;
+   std::vector<int> longest(faces, 0);
+   for (size_t f = 0; f < faces; f++)
+   {
+      float most = -1.0f;
+      for (int k = 0; k < 3; k++)
+      {
+         const unsigned int i = m.indices[f * 3 + k], j = m.indices[f * 3 + (k + 1) % 3];
+         byEdge[key(ids[i], ids[j])].push_back(f);
+         const float p[3] = { m.vertices[j].px, m.vertices[j].py, m.vertices[j].pz };
+         if (const float len = far(i, p); len > most)
+         {
+            most = len;
+            longest[f] = k;
+         }
+      }
+   }
+   // The quad a triangle belongs to: its four corners in winding order, and the other triangle.
+   const auto quadOf = [&](size_t f, unsigned int c[4], size_t& g) {
+      const int k = longest[f];
+      const unsigned int x = m.indices[f * 3 + k], y = m.indices[f * 3 + (k + 1) % 3];
+      for (size_t o : byEdge[key(ids[x], ids[y])])
+      {
+         const int ko = longest[o];
+         const unsigned int ox = m.indices[o * 3 + ko], oy = m.indices[o * 3 + (ko + 1) % 3];
+         if (o == f || ids[ox] != ids[y] || ids[oy] != ids[x])
+            continue;
+         float cf[3], nf[3], co[3], no[3];
+         FaceData(m, f, cf, nf);
+         FaceData(m, o, co, no);
+         if (nf[0] * no[0] + nf[1] * no[1] + nf[2] * no[2] < kFlat)
+            continue;
+         g = o;
+         c[0] = m.indices[f * 3 + (k + 2) % 3];
+         c[1] = x;
+         c[2] = m.indices[o * 3 + (ko + 2) % 3];
+         c[3] = y;
+         return true;
+      }
+      return false;
+   };
+   // The edge meant: of the edges that bound a quad, the one whose ends lie nearest a and b.
+   float best = 1e30f;
+   int startA = -1, startB = -1;
+   for (size_t f = 0; f < faces; f++)
+   {
+      unsigned int c[4];
+      size_t g;
+      if (!quadOf(f, c, g))
+         continue;
+      for (int k = 0; k < 4; k++)
+      {
+         const unsigned int i = c[k], j = c[(k + 1) % 4];
+         const float ab = far(i, ea) + far(j, eb), ba = far(j, ea) + far(i, eb);
+         if (std::min(ab, ba) < best)
+         {
+            best = std::min(ab, ba);
+            startA = ids[ab <= ba ? i : j];
+            startB = ids[ab <= ba ? j : i];
+         }
+      }
+   }
+   if (startA < 0)
+      return false;
+   struct Cut { unsigned int a, b, a2, b2; bool forward; };   // the edge toward b, the edge across, whether a comes first in winding
+   std::vector<Cut> cuts;
+   std::vector<unsigned char> used(faces, 0);
+   std::vector<std::pair<int, int>> ends;
+   for (int way = 0; way < 2; way++)
+   {
+      int a = startA, b = startB;
+      for (bool on = true; on;)
+      {
+         on = false;
+         for (size_t f : byEdge[key(a, b)])
+         {
+            unsigned int c[4];
+            size_t g;
+            if (used[f] || !quadOf(f, c, g) || used[g])
+               continue;
+            int k = 0;
+            while (k < 4 && key(ids[c[k]], ids[c[(k + 1) % 4]]) != key(a, b))
+               k++;
+            if (k == 4)
+               continue;
+            const unsigned int i = c[k], j = c[(k + 1) % 4], j2 = c[(k + 2) % 4], i2 = c[(k + 3) % 4];
+            const bool forward = ids[i] == a;
+            cuts.push_back(forward ? Cut{ i, j, i2, j2, true } : Cut{ j, i, j2, i2, false });
+            used[f] = used[g] = 1;
+            a = ids[cuts.back().a2];
+            b = ids[cuts.back().b2];
+            on = true;
+            break;
+         }
+      }
+      ends.push_back({ a, b });
+   }
+   if (cuts.empty())
+      return false;
+   const size_t old = m.vertices.size();
+   const bool color = m.HasVertexColor(), mask = m.vertexMask.size() == old;
+   std::map<std::tuple<unsigned int, unsigned int, int>, unsigned int> made;
+   const auto at = [&](unsigned int a, unsigned int b, int j) {
+      if (j == 0 || j == n + 1)
+         return j == 0 ? a : b;
+      const auto [it, fresh] = made.try_emplace({ a, b, j }, (unsigned int)m.vertices.size());
+      if (!fresh)
+         return it->second;
+      const float t = ((float)j + slide) / (float)(n + 1);
+      const auto mix = [t](float x, float y) { return x + (y - x) * t; };
+      const Vertex p = m.vertices[a], q = m.vertices[b];
+      Vertex v;
+      v.px = mix(p.px, q.px), v.py = mix(p.py, q.py), v.pz = mix(p.pz, q.pz);
+      v.nx = mix(p.nx, q.nx), v.ny = mix(p.ny, q.ny), v.nz = mix(p.nz, q.nz);
+      v.u = mix(p.u, q.u), v.v = mix(p.v, q.v);
+      const float len = std::sqrt(v.nx * v.nx + v.ny * v.ny + v.nz * v.nz);
+      if (len > 1e-9f)
+         v.nx /= len, v.ny /= len, v.nz /= len;
+      m.vertices.push_back(v);
+      for (int k = 0; k < 3 && color; k++)
+         m.vertexColor.push_back(mix(m.vertexColor[a * 3 + k], m.vertexColor[b * 3 + k]));
+      if (mask)
+         m.vertexMask.push_back(mix(m.vertexMask[a], m.vertexMask[b]));
+      return it->second;
+   };
+   std::vector<unsigned int> out;
+   const auto tri = [&out](unsigned int a, unsigned int b, unsigned int c) { out.insert(out.end(), { a, b, c }); };
+   for (size_t f = 0; f < faces; f++)
+   {
+      if (used[f])
+         continue;
+      int side = -1;
+      bool flip = false;
+      for (int k = 0; k < 3 && side < 0; k++)
+      {
+         const int i = ids[m.indices[f * 3 + k]], j = ids[m.indices[f * 3 + (k + 1) % 3]];
+         for (const auto& e : ends)
+            if (key(i, j) == key(e.first, e.second))
+            {
+               side = k;
+               flip = i != e.first;
+            }
+      }
+      const unsigned int i = m.indices[f * 3 + std::max(side, 0)], j = m.indices[f * 3 + (std::max(side, 0) + 1) % 3], tip = m.indices[f * 3 + (std::max(side, 0) + 2) % 3];
+      if (side < 0)
+         tri(i, j, tip);
+      else
+         for (int s = 0; s <= n; s++)
+         {
+            const unsigned int lo = flip ? at(j, i, s) : at(i, j, s), hi = flip ? at(j, i, s + 1) : at(i, j, s + 1);
+            tri(flip ? hi : lo, flip ? lo : hi, tip);
+         }
+   }
+   for (const Cut& c : cuts)
+      for (int s = 0; s <= n; s++)
+      {
+         const unsigned int p = at(c.a, c.b, s), q = at(c.a, c.b, s + 1), p2 = at(c.a2, c.b2, s), q2 = at(c.a2, c.b2, s + 1);
+         tri(p, c.forward ? q : q2, c.forward ? q2 : q);
+         tri(p, c.forward ? q2 : p2, c.forward ? p2 : q2);
+      }
+   m.indices = std::move(out);
+   m.faceMask.clear();
+   m.selectionGroup.clear();
+   sel = Selection();
+   sel.kind = 'v';
+   sel.point.assign(m.vertices.size(), 0);
+   std::fill(sel.point.begin() + (std::ptrdiff_t)old, sel.point.end(), (unsigned char)1);
+   sel.face.assign(m.FaceCount(), 0);
+   return true;
+}
+
+}
+
 Mesh Apply(const Mesh& in, const std::string& ops, int* missed, Selection* selection)
 {
    Mesh cur = in;
@@ -817,6 +1007,14 @@ Mesh Apply(const Mesh& in, const std::string& ops, int* missed, Selection* selec
             v.pz += (t[2] - v.pz) * w;
          }
          moved = true;
+         continue;
+      }
+      if (op == "loopcut")
+      {
+         float b[3] = { 0, 0, 0 }, count = 1.0f, slide = 0.0f;
+         in >> b[0] >> b[1] >> b[2] >> count >> slide;
+         if (!LoopCut(cur, a, b, (int)count, slide, sel) && missed != nullptr)
+            ++*missed;
          continue;
       }
       if (op != "extrude" && op != "inset" && op != "delete")

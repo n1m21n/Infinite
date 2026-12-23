@@ -691,14 +691,14 @@ void AddEffectMenu(Layer& l, float btnW)
          for (int k = 0; k < (int)(sizeof(kNodeEffects) / sizeof(kNodeEffects[0])); k++)
             if (std::strcmp(kNodeEffects[k].group, g) == 0 && MenuParts::Item(T(kNodeEffects[k].label), nullptr, false, true))
                sEffAdd = { l.id, -1, k, sDocUid };
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (styles && MenuParts::SubMenu(T("Style"), true))
       {
          for (int t = 0; t < S::kFxCount; t++)
             if (MenuParts::Item((std::string(T(S::FxName(t))) + "##v2dfxm" + std::to_string(t)).c_str(), nullptr, false, true))
                addStyle(t);
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
    }
    MenuParts::EndPopup();
@@ -1445,7 +1445,7 @@ void DrawColourTab(Scene2DNode* doc)
                   sPending.what = Pending::AddAdjust;
                   sPending.arg = t;
                }
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
       }
       MenuParts::EndPopup();
@@ -1793,11 +1793,13 @@ void DrawDocPicker(Scene2DNode* doc, float w)
          // The document's own name (saved with it; empty shows "Document N").
          char nameBuf[128];
          std::snprintf(nameBuf, sizeof nameBuf, "%s", doc->Doc().name.c_str());
+         const std::string before = doc->Doc().name;
          if (FieldWell::InputText("##v2ddocname", nameBuf, sizeof nameBuf, 0))
          {
             doc->Doc().name = nameBuf;
             gPatchDirty = true;
          }
+         PanelKit::UndoOnChange(&doc->Doc().name, before, "Rename document");
       }
       if (MenuParts::Item(T("Open PSD or ORA..."))) sPending.what = Pending::OpenFile;
       if (MenuParts::Item(T("New from Clipboard"))) sPending.what = Pending::NewFromClip;

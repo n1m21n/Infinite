@@ -170,6 +170,7 @@ public:
    std::string code;
    int maxVoices = 8;
    int presetIndex = 0;
+   bool polyOut = false; // route active voices 0..7 to separate audio channels for zero-IMD FX
 
    NoteCable noteInput;
    AudioCable audioInput;

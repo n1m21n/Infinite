@@ -22,6 +22,9 @@ namespace engine
       // Rows 4.4 / 3.3: curvature, cavity, attr per vertex (MeshWear::Stream), present only when a material program
       // reads one of them; empty = none (all read 0). traceWear: the same over the trace mesh, when there is one.
       std::vector<float> wear, traceWear;
+      // Linear r g b per vertex, multiplied into the material's colour; empty = none. traceTint: over the trace mesh.
+      // Drawn only by instances with `tint` set. Metal draws it; Vulkan does not yet.
+      std::vector<float> tint, traceTint;
    };
 
    struct Instance
@@ -82,7 +85,11 @@ namespace engine
       // Row 7.2: copies of one scatter (Instance on Points) share copyGroup (>= 0) and sit consecutively; every field
       // but model, normalMatrix and objRand is the same across them. objRand: Shade Geometry's per-object random, 0..1.
       int copyGroup = -1;
+      // One of several copies whose mesh follows the camera: the backend draws the group's equal ones together, and
+      // keeps it out of the merged ray structures, which are too slow to rebuild whenever one changes.
+      bool farCopy = false;
       float objRand = 0.0f;
+      bool tint = false; // the mesh's own colours (MeshData::tint) multiply the base colour
       // Row 4.2 light linking: bit i set = frame light i (0..31) does not light this object (Scene 3D's per-item list).
       uint32_t unlitMask = 0;
       // Row 4.2 shadow linking: bit i set = this object does not block frame light i (0..31).
@@ -174,6 +181,7 @@ namespace engine
       int giDenoise = 4;          // a-trous passes over the GI (steps 1, 2, 4, 8); 0 = the 3x3 gather alone
       float giStrength = 1.0f;
       float giBlend = 0.15f;      // temporal blend toward the new frame when the camera is still
+      bool giFollow = false;      // the light history follows moving things and lets go where the light changed
       unsigned frameIndex = 0;
       bool keepDepth = false;       // row 8.4: keep the depth target after Render (the upscaler reads it)
       bool deferWait = false;       // C6: commit without waiting (Render and the Upscale after it); the renderer's next call,

@@ -170,6 +170,33 @@
    "app": "2.2.0"
   },
   {
+   "id": "field-coder-model",
+   "name": "Field Coder model",
+   "purpose": "Field Coder v7 (Qwen/Qwen3-4B fine-tune, Q4_K_M GGUF, ~2.33 GiB, Apache 2.0). Hosted on Hugging Face; 16 GB RAM recommended",
+   "version": "7.0.0",
+   "size": 2497281228,
+   "files": {
+    "linux-x64": {
+     "url": "https://huggingface.co/namansoniii/field-coder-v7/resolve/main/field-coder-model-7.0.0-any.zip",
+     "sha256": "64b477e8f1e873324e67648a9b2ad52ea097983f18b1d6d706a5679dc1e33908"
+    },
+    "macos": {
+     "url": "https://huggingface.co/namansoniii/field-coder-v7/resolve/main/field-coder-model-7.0.0-any.zip",
+     "sha256": "64b477e8f1e873324e67648a9b2ad52ea097983f18b1d6d706a5679dc1e33908"
+    },
+    "windows-arm64": {
+     "url": "https://huggingface.co/namansoniii/field-coder-v7/resolve/main/field-coder-model-7.0.0-any.zip",
+     "sha256": "64b477e8f1e873324e67648a9b2ad52ea097983f18b1d6d706a5679dc1e33908"
+    },
+    "windows-x64": {
+     "url": "https://huggingface.co/namansoniii/field-coder-v7/resolve/main/field-coder-model-7.0.0-any.zip",
+     "sha256": "64b477e8f1e873324e67648a9b2ad52ea097983f18b1d6d706a5679dc1e33908"
+    }
+   },
+   "blurb": "Field Coder v7 base model (Qwen/Qwen3-4B fine-tune, Q4_K_M GGUF, ~2.33 GiB, Apache 2.0). Installed automatically with Field Coder.",
+   "app": "2.2.0"
+  },
+  {
    "id": "field-coder",
    "name": "Field Coder",
    "purpose": "Offline creative-coding model (Field DSP, shaders, 3D, patches, and docs Q&A). Apache 2.0 (Qwen3-4B); 16 GB RAM recommended (8 GB may swap)",

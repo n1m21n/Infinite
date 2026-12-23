@@ -1273,7 +1273,7 @@ void NodeChoiceMenu(const char* label, Scene2DNode* doc, Pending::What what, uin
       }
    }
    if (!any)
-      ImGui::TextDisabled("%s", T("No fitting nodes"));
-   ImGui::EndMenu();
+      MenuParts::Note(T("No fitting nodes"));
+   MenuParts::EndMenu();
 }
 } // namespace app::v2d

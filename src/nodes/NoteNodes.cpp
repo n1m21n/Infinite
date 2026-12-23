@@ -231,8 +231,13 @@ namespace
             const int wrapFrame = std::clamp((int)std::ceil((loopEnd - b0) / beatsPerFrame - 1e-6), 0, numFrames - 1);
             span(from, loopEnd, 0, jumped);
             const double after = loopStart + std::fmod(b1 - loopStart, loopEnd - loopStart);
-            span(loopStart, after, wrapFrame, true);
-            mExpectedBeat = after;
+            if ((loopEnd - b0) / beatsPerFrame > (double)numFrames - 1.0)
+               mExpectedBeat = -1.0; // the wrap is the next block's first frame: it fires there
+            else
+            {
+               span(loopStart, after, wrapFrame, true);
+               mExpectedBeat = after;
+            }
          }
          else
          {
@@ -1845,7 +1850,7 @@ public:
    {
       const int numFrames = output.numFrames;
       const int div = std::clamp(mDiv.load(std::memory_order_relaxed), 0, (int)MusicTime::kNumRateDivisions);
-      const double bpm = (double)Transport::Instance().Tempo();
+      const double bpm = (double)Transport::Instance().BlockTempo();
       const double samplesPerBeat = mSampleRate * 60.0 / std::max(1.0, bpm);
 
       NoteEvent evts[64];
@@ -2184,7 +2189,7 @@ public:
       const float decay = mDecay.load(std::memory_order_relaxed) / 100.0f;
       const int transposeStep = mTransposeStep.load(std::memory_order_relaxed);
       const bool muteDry = mMuteDry.load(std::memory_order_relaxed);
-      const double bpm = std::max(1.0, (double)Transport::Instance().Tempo());
+      const double bpm = std::max(1.0, (double)Transport::Instance().BlockTempo());
       const double delayMs = rateMode == 0 ? (double)rateBeatsP * 60000.0 / bpm : (double)rateSecondsP * 1000.0;
       const double delaySamples = delayMs * 0.001 * mSampleRate;
 
@@ -2871,7 +2876,7 @@ public:
       const float rateBeatsP = std::max(0.015625f, mRateBeats.load(std::memory_order_relaxed));
       const float rateSecondsP = std::max(0.01f, mRateSeconds.load(std::memory_order_relaxed));
       const float gatePercent = std::clamp(mGatePercent.load(std::memory_order_relaxed), 1.0f, 100.0f);
-      const double bpm = (double)Transport::Instance().Tempo();
+      const double bpm = (double)Transport::Instance().BlockTempo();
       // Free (seconds) mode is expressed as an equivalent beat count at the
       // current tempo, so it can reuse the same beats-based step clock every
       // other generator in this file uses - tempo-independent by construction
@@ -3439,7 +3444,7 @@ public:
       const float rateBeatsP = std::max(0.015625f, mRateBeats.load(std::memory_order_relaxed));
       const float rateSecondsP = std::max(0.01f, mRateSeconds.load(std::memory_order_relaxed));
       const float gatePercent = std::clamp(mGatePercent.load(std::memory_order_relaxed), 1.0f, 100.0f);
-      const double bpm = (double)Transport::Instance().Tempo();
+      const double bpm = (double)Transport::Instance().BlockTempo();
       const double rateBeats = std::max(0.001, rateMode == 1 ? (double)rateSecondsP * bpm / 60.0 : (double)rateBeatsP);
 
       auto flushOff = [&](uint64_t before)
@@ -3672,7 +3677,7 @@ public:
       const float rateSecondsP = std::max(0.01f, mRateSeconds.load(std::memory_order_relaxed));
       const int maxStep = std::max(1, mMaxStep.load(std::memory_order_relaxed));
       const float groove = std::clamp(mGroove.load(std::memory_order_relaxed), 0.0f, 1.0f);
-      const double bpm = (double)Transport::Instance().Tempo();
+      const double bpm = (double)Transport::Instance().BlockTempo();
       const double rateBeats = std::max(0.001, rateMode == 1 ? (double)rateSecondsP * bpm / 60.0 : (double)rateBeatsP);
 
       // A swung note-on that lands after its step's frame (a later block, or
@@ -3965,7 +3970,7 @@ public:
 
       const bool accurate = mStepTiming.load(std::memory_order_relaxed) != 0;
       StepTick ticks[StepClock::kMaxTicks];
-      const int nTicks = mClock.Ticks((double)rateBeats, (double)Transport::Instance().Tempo(), mSampleRate, numFrames,
+      const int nTicks = mClock.Ticks((double)rateBeats, (double)Transport::Instance().BlockTempo(), mSampleRate, numFrames,
                                       accurate, ticks);
       for (int t = 0; t < nTicks; t++)
       {
@@ -4005,7 +4010,7 @@ public:
             toneCount = NoteTheory::ChordTypeOffsets(NoteTheory::kChordAuto, chordSize, offsets);
          }
          mPrevDegree = rootDegree;
-         const double bpm = (double)Transport::Instance().Tempo();
+         const double bpm = (double)Transport::Instance().BlockTempo();
          const double samplesPerBeat = mSampleRate * 60.0 / std::max(1.0, bpm);
          const double strumSamples = strumMs * 0.001 * mSampleRate;
          // Held, then a clean release before the next chord.
@@ -5307,10 +5312,10 @@ public:
          return;
       }
 
-      const double bpm = std::max(1.0, (double)Transport::Instance().Tempo());
       const double speed = std::clamp((double)mSpeed.load(std::memory_order_relaxed), 0.05, 8.0);
       // Speed 1 is the project bpm; the file's own tempo never matters, it is just notes on a beat grid.
-      const double dTransport = (double)numFrames * bpm / (60.0 * mSampleRate); // transport beats this block
+      // Ends at the transport's loop end, so an event sitting on it is not played.
+      const double dTransport = std::max(0.0, Transport::Instance().BlockEndBeats(numFrames) - Transport::Instance().BlockStartBeats());
       const double dBeats = dTransport * speed;                                  // file beats this block
       const bool loop = mLoop.load(std::memory_order_relaxed);
       const double len = std::max(4.0, (double)mLoopBeats.load(std::memory_order_relaxed));

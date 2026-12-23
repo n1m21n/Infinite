@@ -1,4 +1,5 @@
 #include "WaveTerrainNode.h"
+#include "core/GlContext.h"
 
 // GLFW_INCLUDE_NONE keeps glfw3.h from pulling a system GL header ahead of
 // glad - glad/gl.h hard-errors if any GL header was included before it.
@@ -709,7 +710,7 @@ void WaveTerrainNode::RenderPreview(int /*frameId*/)
    // only the strictly-GL parts are skipped below; the CPU bank rebuild
    // always runs off of whatever's currently in mPixels.
    const int size = 128;
-   const bool hasGL = glfwGetCurrentContext() != nullptr;
+   const bool hasGL = CurrentGlWindow() != nullptr;
 
    if (hasGL)
       EnsurePreviewResources(size);

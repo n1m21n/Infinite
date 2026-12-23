@@ -395,12 +395,47 @@ POST_SPECS: dict[str, dict] = {
         "spec": "3D surface · orbital trajectory",
         "visual": "wave_terrain",
     },
+    "phase-wrapped-wavefolding-and-vactrol-lpg-dsp": {
+        "kicker": "PRODUCT · AUDIO DSP",
+        "headline": "Phase-wrapped wavefolding",
+        "hand": None,
+        "spec": "8x oversampled · mip AA · vactrol LPG",
+        "visual": "wavefolder_lpg",
+    },
+    "build-an-ambient-granular-cloud-in-infinite": {
+        "kicker": "CREATIVE · BEGINNER",
+        "headline": "Ambient grain cloud",
+        "hand": None,
+        "spec": "Random notes · Field Synth · free patch",
+        "visual": "granular",
+    },
     "phase-distortion-synthesis-dcw-field-synth": {
         "kicker": "PRODUCT · AUDIO DSP",
         "headline": "Phase distortion",
         "hand": None,
         "spec": "DCW warp · windowed resonance · .inf",
         "visual": "phase_distortion",
+    },
+    "make-warm-detroit-chord-stabs-in-infinite": {
+        "kicker": "CREATIVE · CHORDS",
+        "headline": "Detroit chord stabs",
+        "hand": None,
+        "spec": "6 nodes · triad voices · free .inf",
+        "visual": "chord_triad",
+    },
+    "make-dreamy-vaporwave-rhodes-pads-in-infinite": {
+        "kicker": "CREATIVE · PADS",
+        "headline": "Vaporwave Rhodes pads",
+        "hand": None,
+        "spec": "5 nodes · tape wobble · free .inf",
+        "visual": "wave_terrain",
+    },
+    "three-phase-barberpole-allpass-phaser-field-dsp": {
+        "kicker": "PRODUCT · AUDIO DSP",
+        "headline": "Barberpole phaser",
+        "hand": None,
+        "spec": "6 allpass · 120° triad · free .inf",
+        "visual": "barberpole_phaser",
     },
 }
 
@@ -766,6 +801,56 @@ function renderVisual(vis, spec) {
     ctx.font = '500 12px "Geist Mono", monospace';
     ctx.fillStyle = C.ink3;
     ctx.fillText('48000 HZ · 128-SAMPLE LOCK-FREE BLOCK', 28, 310);
+  }
+
+  else if (vis === 'chord_triad') {
+    graticule(ctx, W, H, 48);
+    const softSaw = (ph) => {
+      const p = ((ph % 1) + 1) % 1;
+      return (p * 2 - 1) * 0.72 + Math.sin(ph * Math.PI * 2) * 0.28;
+    };
+    const rows = [
+      { name: 'ROOT · 1.00× SAW', ratio: 6.0, ember: false },
+      { name: 'MINOR 3RD · 1.19× SAW', ratio: 7.135, ember: false },
+      { name: 'FIFTH · 1.50× SAW', ratio: 8.99, ember: false },
+    ];
+    rows.forEach((r, i) => {
+      const y0 = 32 + i * 96;
+      pill(ctx, 28, y0, 536, 78, 16, C.s1);
+      ctx.font = '500 11px "Geist Mono", monospace';
+      ctx.fillStyle = C.ink2;
+      ctx.fillText(r.name, 48, y0 + 24);
+      ctx.beginPath();
+      for (let x = 0; x <= 496; x++) {
+        const t = x / 496;
+        const env = Math.exp(-t * 2.1);
+        const y = y0 + 48 - softSaw(t * r.ratio) * 18 * env;
+        x === 0 ? ctx.moveTo(48 + x, y) : ctx.lineTo(48 + x, y);
+      }
+      ctx.strokeStyle = C.signal;
+      ctx.lineWidth = 2.1; ctx.stroke();
+    });
+    const ey = 324;
+    pill(ctx, 28, ey, 536, 118, 16, C.s1);
+    ctx.font = '500 11px "Geist Mono", monospace';
+    ctx.fillStyle = C.ember;
+    ctx.fillText('CHORD STAB · FILTER CUTOFF ENVELOPE', 48, ey + 26);
+    ctx.beginPath();
+    ctx.moveTo(48, ey + 96);
+    for (let x = 0; x <= 496; x++) {
+      const t = x / 496;
+      const attack = Math.min(1, t / 0.045);
+      const decay = Math.exp(-Math.max(0, t - 0.045) * 4.2);
+      const env = attack * decay;
+      const y = ey + 96 - env * 56;
+      ctx.lineTo(48 + x, y);
+    }
+    ctx.strokeStyle = C.ember;
+    ctx.lineWidth = 2.8; ctx.stroke();
+    ctx.lineTo(48 + 496, ey + 96);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255,107,53,0.14)';
+    ctx.fill();
   }
 
   else if (vis === 'three_voices') {
@@ -1235,6 +1320,74 @@ function renderVisual(vis, spec) {
     ctx.strokeStyle = C.ember; ctx.lineWidth = 3; ctx.stroke();
   }
 
+  else if (vis === 'wavefolder_lpg') {
+    graticule(ctx, W, H, 46);
+    // Left stage: periodic phase-wrapped wavefolder transfer curve
+    pill(ctx, 24, 34, 246, 316, 20, C.s1);
+    ctx.font = '500 10px "Geist Mono", monospace';
+    ctx.fillStyle = C.ink3;
+    ctx.fillText('TRANSFER CURVE (8x OS)', 42, 62);
+    // Axes
+    const cx = 147, cy = 196;
+    ctx.strokeStyle = 'rgba(167,177,255,0.22)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(42, cy); ctx.lineTo(252, cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, 84); ctx.lineTo(cx, 308); ctx.stroke();
+    // Dashed linear dry reference
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = 'rgba(163,170,203,0.35)'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(48, 290); ctx.lineTo(246, 102); ctx.stroke();
+    ctx.setLineDash([]);
+    // Folded periodic sine transfer curve
+    ctx.beginPath();
+    for (let i = 0; i <= 200; i++) {
+      const t = (i / 200) * 2 - 1;
+      const yv = Math.sin(t * Math.PI * 2.5);
+      const px = 48 + i * (198 / 200);
+      const py = cy - yv * 82;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = C.signal; ctx.lineWidth = 2.8; ctx.stroke();
+    // Single Ember focal dot at peak fold
+    ctx.beginPath(); ctx.arc(cx + 20, cy - 82, 6, 0, Math.PI * 2);
+    ctx.fillStyle = C.ember; ctx.fill();
+    ctx.font = '500 10px "Geist Mono", monospace';
+    ctx.fillStyle = C.ink2;
+    ctx.fillText('wrap phase01', 42, 332);
+
+    // Right stage: folded waveform + coupled vactrol LPG decay envelope
+    pill(ctx, 290, 34, 266, 316, 20, C.s1);
+    ctx.font = '500 10px "Geist Mono", monospace';
+    ctx.fillStyle = C.ink3;
+    ctx.fillText('VACTROL LPG DECAY', 308, 62);
+    const wy = 200;
+    // Envelope upper/lower contour
+    ctx.beginPath();
+    for (let i = 0; i <= 220; i++) {
+      const u = i / 220;
+      const env = u < 0.08 ? (u / 0.08) : Math.exp(-3.4 * (u - 0.08));
+      const px = 312 + i;
+      const py = wy - env * 94;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = 'rgba(238,241,250,0.45)'; ctx.lineWidth = 1.6; ctx.stroke();
+    // Folded carrier modulated by vactrol envelope
+    ctx.beginPath();
+    for (let i = 0; i <= 220; i++) {
+      const u = i / 220;
+      const env = u < 0.08 ? (u / 0.08) : Math.exp(-3.4 * (u - 0.08));
+      const sig = Math.sin(Math.sin(u * Math.PI * 16) * (1.2 + 2.8 * env)) * env;
+      const px = 312 + i;
+      const py = wy - sig * 82;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = C.moon; ctx.lineWidth = 2.0; ctx.stroke();
+    // Mip AA badge
+    pill(ctx, 308, 310, 146, 26, 999, C.s2);
+    ctx.font = '500 10px "Geist Mono", monospace';
+    ctx.fillStyle = C.signal;
+    ctx.fillText('MIP AA · 5-6 SMP', 322, 327);
+  }
+
   else if (vis === 'phase_distortion') {
     graticule(ctx, W, H, 46);
     // Left stage: DCW phase warp curve (linear ramp -> sinusoidal warped phase)
@@ -1311,6 +1464,89 @@ function renderVisual(vis, spec) {
     ctx.font = '500 10px "Geist Mono", monospace';
     ctx.fillStyle = C.signal;
     ctx.fillText('2 LINES · 17 LOC', 324, 327);
+  }
+
+  else if (vis === 'barberpole_phaser') {
+    graticule(ctx, W, H, 46);
+    // Top card: 3-phase 120-degree offset sine modulators (c1, c2, c3)
+    pill(ctx, 24, 28, 520, 186, 20, C.s1);
+    ctx.font = '500 10px "Geist Mono", monospace';
+    ctx.fillStyle = C.ink3;
+    ctx.fillText('THREE-PHASE ALLPASS MODULATION · 120° OFFSET', 44, 54);
+    const waveX0 = 44, waveW = 480, waveMid = 132, waveAmp = 48;
+    // Reference axis
+    ctx.strokeStyle = 'rgba(167,177,255,0.16)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(waveX0, waveMid); ctx.lineTo(waveX0 + waveW, waveMid); ctx.stroke();
+    const phases = [
+      {off: 0, color: C.signal, width: 2.6, label: 'c1 (0°)'},
+      {off: 2.094395, color: C.moon, width: 2.0, label: 'c2 (120°)'},
+      {off: 4.188790, color: 'rgba(167,177,255,0.45)', width: 1.8, label: 'c3 (240°)'},
+    ];
+    phases.forEach(p => {
+      ctx.beginPath();
+      for (let i = 0; i <= 180; i++) {
+        const t = i / 180;
+        const y = waveMid - Math.sin(t * Math.PI * 2 + p.off) * waveAmp;
+        const x = waveX0 + t * waveW;
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = p.color; ctx.lineWidth = p.width; ctx.stroke();
+    });
+    // Single Ember focal dot at peak of c1
+    ctx.beginPath(); ctx.arc(waveX0 + 0.25 * waveW, waveMid - waveAmp, 6.5, 0, Math.PI * 2);
+    ctx.fillStyle = C.ember; ctx.fill();
+    // Phase legend pills
+    ctx.font = '500 10px "Geist Mono", monospace';
+    ctx.fillStyle = C.signal; ctx.fillText('c1 · 0°', 44, 198);
+    ctx.fillStyle = C.moon; ctx.fillText('c2 · 120°', 112, 198);
+    ctx.fillStyle = C.ink3; ctx.fillText('c3 · 240°', 194, 198);
+    ctx.fillStyle = C.ink3; ctx.fillText('CLAMP [-0.92, +0.92]', 392, 198);
+
+    // Bottom card: 6-stage allpass cascade with multi-tap sum (y2, y4, y6)
+    pill(ctx, 24, 232, 520, 124, 20, C.s1);
+    ctx.font = '500 10px "Geist Mono", monospace';
+    ctx.fillStyle = C.ink3;
+    ctx.fillText('6-STAGE CASCADE · MULTI-TAP FEEDBACK', 44, 256);
+    const sx = 46, sy = 274, bw = 54, bh = 38, gap = 16;
+    const labels = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'];
+    const ctag = ['c1', 'c1', 'c2', 'c2', 'c3', 'c3'];
+    labels.forEach((lbl, idx) => {
+      const bx = sx + idx * (bw + gap);
+      pill(ctx, bx, sy, bw, bh, 10, C.s2);
+      ctx.font = '600 12px "Geist Mono", monospace';
+      ctx.fillStyle = C.moon;
+      ctx.fillText(lbl, bx + 18, sy + 20);
+      ctx.font = '500 9px "Geist Mono", monospace';
+      ctx.fillStyle = idx < 2 ? C.signal : (idx < 4 ? C.moon : C.ink3);
+      ctx.fillText(ctag[idx], bx + 20, sy + 32);
+      if (idx < 5) {
+        ctx.strokeStyle = 'rgba(167,177,255,0.45)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(bx + bw, sy + bh / 2); ctx.lineTo(bx + bw + gap, sy + bh / 2); ctx.stroke();
+      }
+    });
+    // Multi-tap rail underneath y2 (0.25), y4 (0.45), y6 (1.0)
+    const tapInfo = [
+      {idx: 1, w: 'y2 ×0.25'},
+      {idx: 3, w: 'y4 ×0.45'},
+      {idx: 5, w: 'y6 ×1.0'},
+    ];
+    ctx.strokeStyle = 'rgba(167,177,255,0.5)'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(sx + 1 * (bw + gap) + bw / 2, 336); ctx.lineTo(sx + 5 * (bw + gap) + bw / 2, 336); ctx.stroke();
+    tapInfo.forEach(t => {
+      const cx = sx + t.idx * (bw + gap) + bw / 2;
+      ctx.strokeStyle = 'rgba(167,177,255,0.5)'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(cx, sy + bh); ctx.lineTo(cx, 336); ctx.stroke();
+      ctx.font = '500 9px "Geist Mono", monospace';
+      ctx.fillStyle = C.signal;
+      ctx.fillText(t.w, cx - 20, 349);
+    });
+    // Soft clip badge on far right
+    pill(ctx, 468, 274, 58, 38, 10, C.s2);
+    ctx.font = '600 10px "Geist Mono", monospace';
+    ctx.fillStyle = C.moon;
+    ctx.fillText('CLIP', 483, 297);
+    ctx.strokeStyle = 'rgba(167,177,255,0.5)'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(sx + 5 * (bw + gap) + bw, sy + bh / 2); ctx.lineTo(468, sy + bh / 2); ctx.stroke();
   }
 }
 """

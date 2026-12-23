@@ -141,7 +141,7 @@ namespace Patch
    // What a key missing from a node means (the `rev` line). Rev 1, every file before the line existed:
    // nodes that fixed a behaviour keep the old one, so a patch saved before the fix sounds as it did.
    // Rev 2: a missing key is the node's default, the documented rule for hand-written patches.
-   constexpr int kRevision = 2;
+   constexpr int kRevision = 3;
 
    struct NodeRecord
    {
@@ -583,6 +583,8 @@ namespace Patch
       // Field Patcher scratch pages, pins and tab names, one `fieldpage` line per line of
       // FieldPatcherSaveState (which escapes its own newlines and tabs). Empty: none.
       std::string fieldPages;
+      // What must stay true of this patch, one `check` line each, as one-line JSON (app/graph/ApiMeasure.cpp).
+      std::vector<std::string> checks;
       ArrangeSettingsRecord arrangeSettings;
       ViewportRecord viewport;
       // True when the file used an `id` line or a word where an index goes, so

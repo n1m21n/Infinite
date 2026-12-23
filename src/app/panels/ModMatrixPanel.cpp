@@ -45,25 +45,18 @@ namespace app
          char buf[64];
          snprintf(buf, sizeof(buf), "%s", gTypedParamText[editKey].c_str());
          const std::string typedId = std::string("##typed") + strId;
+         if (gTypedParamPendingInit.count(editKey))
+         {
+            bool selectAll = gTypedParamNoAutoSelect.count(editKey) == 0;
+            FieldWell::TypedOpenCarry(typedId.c_str(), buf, sizeof(buf), selectAll);
+            if (!selectAll)
+               gTypedParamNoAutoSelect.insert(editKey);
+         }
          const bool entered = FieldWell::InputText(typedId.c_str(), buf, sizeof(buf),
                                                ImGuiInputTextFlags_EnterReturnsTrue);
          gTypedParamText[editKey] = buf;
-         if (gTypedParamPendingInit.count(editKey) && ImGui::IsItemActive())
-         {
-            if (ImGuiInputTextState* state = ImGui::GetInputTextState(ImGui::GetItemID()))
-            {
-               if (gTypedParamNoAutoSelect.count(editKey))
-               {
-                  state->ReloadUserBufAndMoveToEnd();
-                  state->ClearSelection();
-               }
-               else
-               {
-                  state->SelectAll();
-               }
-            }
+         if (gTypedParamPendingInit.count(editKey) && FieldWell::TypedOpenSettle(gTypedParamNoAutoSelect.count(editKey) == 0))
             gTypedParamPendingInit.erase(editKey);
-         }
          if (ImGui::IsItemActivated())
             PushUndoCheckpoint();
          if (entered || ImGui::IsItemDeactivated())
@@ -1002,7 +995,7 @@ namespace app
             for (int i = 0; i < 5; i++)
                if (MenuParts::Item(L(kDockLabels[i]), nullptr, i == gModMatrixDock))
                   gModMatrixDock = i;
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
          MenuParts::Separator();
          if (MenuParts::Item(L("Close Mod Matrix")))

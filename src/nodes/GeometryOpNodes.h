@@ -815,6 +815,7 @@ public:
    // Instances are positioned by their own transforms, so this stays identity -
    // applying the point source's transform on top would move them twice.
    Mat4 GetModelMatrix() const override { return Mat4::Identity(); }
+   const std::vector<Mesh>* FarMeshes() override { return instanceShape && mPlacedByOwner ? instanceShape->FarMeshes() : nullptr; }
    Material GetMaterial() const override;
    unsigned long long MaterialRevision() const override;
    unsigned int GetSurfaceTexture() override;
@@ -866,6 +867,9 @@ public:
    // own stamp, separate from the mesh one: nudging the scatter re-uploads a few
    // hundred matrices without touching the instanced mesh itself.
    const std::vector<Mat4>& InstanceTransforms() const { EnsureCloudTransforms(); return mTransforms; }
+   // Copies placed by the owner of this object, not from any input: for a node
+   // that keeps instancers of its own (ForestNode). `colors` is rgb per copy, or empty.
+   void SetCopies(std::vector<Mat4> transforms, std::vector<float> colors);
    // While the cloud is on the GPU (below) and nothing has asked for the
    // matrices, this is the GPU point count, so a node label or a "> 0" test
    // does not build them.
@@ -962,6 +966,7 @@ private:
    mutable std::vector<Mat4> mTransforms;
    mutable std::vector<float> mColors; // rgb triples, or empty for a uniform material
    bool mGpuCloud = false;          // this cook's cloud came with GPU points
+   bool mPlacedByOwner = false;     // SetCopies: a cook leaves the list alone
    mutable bool mCloudStale = false; // mTransforms not yet built for it
    std::vector<Mat4> mPoses;       // mesh-sampling path only
    std::vector<float> mScaleJitter; // 1 + (r0 - 0.5) * 2 * scaleRandom, per pose

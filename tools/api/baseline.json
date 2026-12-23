@@ -1,0 +1,94 @@
+{
+ "departments": {
+  "nodes": [
+   66,
+   88
+  ],
+  "modulation": [
+   36,
+   41
+  ],
+  "field": [
+   23,
+   24
+  ],
+  "view2d": [
+   295,
+   353
+  ],
+  "scene3d": [
+   133,
+   133
+  ],
+  "mesh": [
+   49,
+   50
+  ],
+  "materials": [
+   4,
+   8
+  ],
+  "animation": [
+   7,
+   8
+  ],
+  "simulation": [
+   6,
+   7
+  ],
+  "pianoroll": [
+   27,
+   42
+  ],
+  "timeline": [
+   129,
+   179
+  ],
+  "session": [
+   32,
+   33
+  ],
+  "mixer": [
+   20,
+   20
+  ],
+  "drums": [
+   27,
+   53
+  ],
+  "instruments": [
+   4,
+   6
+  ],
+  "analysis": [
+   1,
+   6
+  ],
+  "curves": [
+   4,
+   25
+  ],
+  "performance": [
+   50,
+   70
+  ],
+  "render": [
+   6,
+   7
+  ],
+  "live": [
+   3,
+   10
+  ],
+  "files": [
+   8,
+   17
+  ],
+  "window": [
+   68,
+   94
+  ]
+ },
+ "done": 998,
+ "total": 1274
+}

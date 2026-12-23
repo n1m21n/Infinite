@@ -14,17 +14,17 @@
   <script>window.INFINITE_DEFAULT_MODE = 'midnight';</script>
   <script src="../theme.js?v=2"></script>
   <title>Minimum-Phase vs Linear-Phase Oversampling | Infinite</title>
-  <meta name="description" content="Comparing Kaiser-windowed FIR and elliptic IIR allpass half-band oversamplers in Infinite: latency, 120 dB stopbands, ADAA saturation, and dry/wet phase alignment.">
+  <meta name="description" content="Comparing Kaiser FIR and elliptic IIR half-band oversamplers in Infinite: latency, stopbands, ADAA saturation, and phase alignment.">
   <link rel="canonical" href="https://infinitedevices.org/blog/minimum-phase-vs-linear-phase-oversampling-dsp.html">
   <meta property="og:title" content="Minimum-Phase vs Linear-Phase Oversampling | Infinite">
-  <meta property="og:description" content="Comparing Kaiser-windowed FIR and elliptic IIR allpass half-band oversamplers in Infinite: latency, 120 dB stopbands, ADAA saturation, and dry/wet phase alignment.">
+  <meta property="og:description" content="Comparing Kaiser FIR and elliptic IIR half-band oversamplers in Infinite: latency, stopbands, ADAA saturation, and phase alignment.">
   <meta property="og:image" content="https://infinitedevices.org/assets/blog_minimum-phase-vs-linear-phase-oversampling-dsp.png">
   <meta property="og:url" content="https://infinitedevices.org/blog/minimum-phase-vs-linear-phase-oversampling-dsp.html">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Infinite">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Minimum-Phase vs Linear-Phase Oversampling | Infinite">
-  <meta name="twitter:description" content="Comparing Kaiser-windowed FIR and elliptic IIR allpass half-band oversamplers in Infinite: latency, 120 dB stopbands, ADAA saturation, and dry/wet phase alignment.">
+  <meta name="twitter:description" content="Comparing Kaiser FIR and elliptic IIR half-band oversamplers in Infinite: latency, stopbands, ADAA saturation, and phase alignment.">
   <meta name="twitter:image" content="https://infinitedevices.org/assets/blog_minimum-phase-vs-linear-phase-oversampling-dsp.png">
   <link rel="alternate" type="application/rss+xml" href="https://infinitedevices.org/blog/feed.xml" title="Infinite blog">
   <link rel="alternate" type="text/plain" href="../llms.txt" title="Plain-text summary for language models">
@@ -45,7 +45,7 @@
     gtag('js', new Date());
     gtag('config', 'G-ZC4TYX1WCL');
   </script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": ["Article", "BlogPosting"], "headline": "Minimum-phase vs linear-phase oversampling for audio DSP", "description": "Comparing Kaiser-windowed FIR and elliptic IIR allpass half-band oversamplers in Infinite: latency, 120 dB stopbands, ADAA saturation, and dry/wet phase alignment.", "datePublished": "2026-12-01", "dateModified": "2026-12-01", "mainEntityOfPage": "https://infinitedevices.org/blog/minimum-phase-vs-linear-phase-oversampling-dsp.html", "url": "https://infinitedevices.org/blog/minimum-phase-vs-linear-phase-oversampling-dsp.html", "image": ["https://infinitedevices.org/assets/blog_minimum-phase-vs-linear-phase-oversampling-dsp.png"], "author": {"@type": "Person", "name": "Naman Soni", "alternateName": "n1m21n", "url": "https://github.com/n1m21n"}, "publisher": {"@type": "Organization", "name": "Infinite", "url": "https://infinitedevices.org/", "logo": {"@type": "ImageObject", "url": "https://infinitedevices.org/assets/icon.png"}}, "keywords": "audio dsp, oversampling, anti-aliasing, saturation, c++", "wordCount": 1318, "inLanguage": "en-GB", "isPartOf": {"@type": "Blog", "name": "Infinite blog", "url": "https://infinitedevices.org/blog/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": ["Article", "BlogPosting"], "headline": "Minimum-phase vs linear-phase oversampling for audio DSP", "description": "Comparing Kaiser FIR and elliptic IIR half-band oversamplers in Infinite: latency, stopbands, ADAA saturation, and phase alignment.", "datePublished": "2026-12-01", "dateModified": "2026-12-01", "mainEntityOfPage": "https://infinitedevices.org/blog/minimum-phase-vs-linear-phase-oversampling-dsp.html", "url": "https://infinitedevices.org/blog/minimum-phase-vs-linear-phase-oversampling-dsp.html", "image": ["https://infinitedevices.org/assets/blog_minimum-phase-vs-linear-phase-oversampling-dsp.png"], "author": {"@type": "Person", "name": "Naman Soni", "alternateName": "n1m21n", "url": "https://github.com/n1m21n"}, "publisher": {"@type": "Organization", "name": "Infinite", "url": "https://infinitedevices.org/", "logo": {"@type": "ImageObject", "url": "https://infinitedevices.org/assets/icon.png"}}, "keywords": "audio dsp, oversampling, anti-aliasing, saturation, c++", "wordCount": 1318, "inLanguage": "en-GB", "isPartOf": {"@type": "Blog", "name": "Infinite blog", "url": "https://infinitedevices.org/blog/"}}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Infinite", "item": "https://infinitedevices.org/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://infinitedevices.org/blog/"}, {"@type": "ListItem", "position": 3, "name": "Minimum-phase vs linear-phase oversampling for audio DSP", "item": "https://infinitedevices.org/blog/minimum-phase-vs-linear-phase-oversampling-dsp.html"}]}</script>
   <link rel="stylesheet" href="../system.css?v=15fd25e2">
   <link rel="stylesheet" href="../scale.css?v=0fc401be">
@@ -137,7 +137,7 @@
         <header class="post-head">
           <p class="post-kicker mono">Product</p>
           <h1>Minimum-phase vs linear-phase oversampling for audio DSP</h1>
-          <p class="post-lede">Comparing Kaiser-windowed FIR and elliptic IIR allpass half-band oversamplers in Infinite: latency, 120 dB stopbands, ADAA saturation, and dry/wet phase alignment.</p>
+          <p class="post-lede">Comparing Kaiser FIR and elliptic IIR half-band oversamplers in Infinite: latency, stopbands, ADAA saturation, and phase alignment.</p>
           <p class="post-by"><img class="by-av" src="../assets/icon-96.png" alt="" width="40" height="40" decoding="async"><span class="by-text"><a href="https://github.com/n1m21n" rel="noopener">Naman Soni</a><span class="by-meta">1 December 2026 · 6 min read</span></span></p>
         </header>
         <figure class="post-hero"><img src="../assets/blog_minimum-phase-vs-linear-phase-oversampling-dsp.png" alt="DSP architecture diagram comparing Infinite&#x27;s 73-sample linear-phase FIR Oversampler against its 5-sample minimum-phase elliptic IIR allpass MinPhaseOversampler with parallel dry/wet phase alignment" width="1200" height="675" decoding="async"></figure>
@@ -181,7 +181,7 @@
           <p>Infinite is free and open source for macOS, Windows and Linux. Start from a template in the Library, or read how the nodes fit together.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="../library.html">Browse the Library</a></p>
         </aside>
-        <section class="post-related" aria-label="More posts"><h2>Keep reading</h2><div class="rel-grid"><a class="rel-card" href="adaa-waveshaping-and-multi-stage-saturation-dsp.html"><span class="mono">Product</span><b>Antiderivative antialiasing and multi-stage saturation in C++</b></a><a class="rel-card" href="band-limited-wavetable-synthesis-mipmaps-phase-warping-dsp.html"><span class="mono">Product</span><b>Band-limited wavetable synthesis: spectral mipmaps and phase warping</b></a><a class="rel-card" href="phase-locked-cycle-shaping-quintic-tracking-dsp.html"><span class="mono">Product</span><b>Phase-locked cycle shaping with quintic tracking and mipmapped tables</b></a></div></section>
+        <section class="post-related" aria-label="More posts"><h2>Keep reading</h2><div class="rel-grid"><a class="rel-card" href="adaa-waveshaping-and-multi-stage-saturation-dsp.html"><span class="mono">Product</span><b>Antiderivative antialiasing and multi-stage saturation in C++</b></a><a class="rel-card" href="phase-wrapped-wavefolding-and-vactrol-lpg-dsp.html"><span class="mono">Product</span><b>Phase-wrapped wavefolding and vactrol low-pass gates in DSP</b></a><a class="rel-card" href="band-limited-wavetable-synthesis-mipmaps-phase-warping-dsp.html"><span class="mono">Product</span><b>Band-limited wavetable synthesis: spectral mipmaps and phase warping</b></a></div></section>
       </div>
     </article>
   </main>

@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Analog BBD Ensemble FX",
+    "author": "Infinite",
+    "description": "Triple-tap bucket-brigade string ensemble chorus with dual-rate LFO modulation, warm lowpass filtering, and stereo spread.",
+    "domain": "effect"
+  },
+  "device": {
+    "code": "# Analog BBD Ensemble FX (Field Effect)\nparam float rate = 0.72 [0.1, 3.0];\nparam float depth = 0.58 [0.0, 1.0];\nparam float warmth = 0.45 [0.1, 1.0];\nparam float mix = 0.60 [0.0, 1.0];\n\nstate float p_slow = 0.0;\nstate float p_fast = 0.0;\nstate float ap1 = 0.0;\nstate float ap2 = 0.0;\nstate float ap3 = 0.0;\nstate float lp = 0.0;\n\np_slow = (p_slow + rate / sr) % 1.0;\np_fast = (p_fast + (rate * 6.1) / sr) % 1.0;\n\nlfo1 = sin(p_slow * 6.2831853);\nlfo2 = sin((p_slow + 0.333) * 6.2831853);\nvib = sin(p_fast * 6.2831853) * 0.22;\n\nc1 = clamp(depth * 0.65 * (lfo1 + vib), -0.84, 0.84);\nc2 = clamp(depth * 0.65 * (lfo2 - vib), -0.84, 0.84);\n\ny1 = -c1 * in + ap1; ap1 = in + c1 * y1;\ny2 = -c2 * in + ap2; ap2 = in + c2 * y2;\ny3 = -c1 * y2 + ap3; ap3 = y2 + c1 * y3;\n\nwet = 0.5 * y1 + 0.5 * y3;\ng_lp = clamp(0.18 + 0.55 * (1.0 - warmth * 0.6), 0.12, 0.75);\nlp = lp + g_lp * (wet - lp);\nsat = lp / (1.0 + abs(lp * 0.60));\nout = clamp((in * (1.0 - mix * 0.42) + sat * mix) * 0.74, -0.92, 0.92);",
+    "params": {
+      "rate": 0.72,
+      "depth": 0.58,
+      "warmth": 0.45,
+      "mix": 0.6
+    }
+  }
+}

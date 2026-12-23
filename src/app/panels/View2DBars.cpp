@@ -1581,7 +1581,7 @@ void DrawVectorBar(Scene2DNode* doc)
          const std::string shown = t.fillImage.empty() ? std::string(T("Choose image")) : t.fillImage.substr(t.fillImage.find_last_of("/\\") + 1);
          if (ActionButton::Draw((shown + "##v2dvfimg").c_str(), ImVec2(0.0f, 0.0f), ActionButton::Kind::Plain))
          {
-            const std::string path = Platform::OpenImageDialog();
+            const std::string path = AskOpenImage();
             if (!path.empty())
             {
                undo();

@@ -341,6 +341,7 @@ public:
    void PushParams(const AudioEffectNode& node, double sampleRate) override;
    void ProcessBlock(const AudioBuffer& in, const AudioBuffer* sidechain, AudioBuffer& out) override;
    bool ProcessDry(const AudioBuffer& in, AudioBuffer& dry) override;
+   bool SupportsMultichannel() const override { return true; }
 
    int LatencySamples() const override { return mOversampler.Latency(); }
    int MaxLatencySamples() const override { return kMaxLatency; }

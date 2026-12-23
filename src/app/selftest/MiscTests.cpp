@@ -4770,6 +4770,20 @@ int RunTrackingTest()
       return true;
    };
    {
+      FaceTrackNode meshCheckNode;
+      check(meshCheckNode.OutputCount() == 14, "FaceTrackNode OutputCount() == 14");
+      check(std::string(meshCheckNode.OutputLabel(FaceTrackNode::kMesh)) == "mesh",
+            "FaceTrackNode OutputLabel(kMesh) == \"mesh\"");
+      check(meshCheckNode.IsGeometryOutputIndex(FaceTrackNode::kMesh),
+            "FaceTrackNode IsGeometryOutputIndex(kMesh)");
+      check(!meshCheckNode.IsGeometryOutputIndex(FaceTrackNode::kPresent),
+            "FaceTrackNode !IsGeometryOutputIndex(kPresent)");
+      check(meshCheckNode.ModulatorOutput(FaceTrackNode::kMesh) == nullptr,
+            "FaceTrackNode ModulatorOutput(kMesh) == nullptr");
+      check(meshCheckNode.ModulatorOutput(FaceTrackNode::kPresent) != nullptr,
+            "FaceTrackNode ModulatorOutput(kPresent) != nullptr");
+   }
+   {
       std::vector<unsigned char> rgb;
       int iw = 0, ih = 0;
       if (loadImg("INFINITE_TRACKINGTEST_FACE", rgb, iw, ih))
@@ -4780,6 +4794,41 @@ int RunTrackingTest()
          node.SubmitFrame(rgb.data(), iw, ih);
          node.WaitIdle();
          check(node.Value(FaceTrackNode::kPresent) == 1.f, "Face Track sees the face");
+         {
+            const Mesh& m0 = node.GetMesh();
+            check(m0.vertices.size() == 468, "FaceTrackNode mesh has 468 vertices");
+            check(m0.indices.size() == 898 * 3, "FaceTrackNode mesh has 898 triangles");
+            check(m0.faceMask.empty(), "FaceTrackNode regionMask=0 leaves faceMask empty");
+            check(m0.vertexMask.size() == 468, "FaceTrackNode vertexMask has 468 entries");
+            check(m0.vertexColor.size() == 468 * 3, "FaceTrackNode vertexColor has 468*3 entries");
+            check(node.GetPointCloud() == nullptr, "FaceTrackNode outputMode=0 hides point cloud");
+            node.outputMode = 1;
+            const auto* pc = node.GetPointCloud();
+            check(pc && pc->size() == 478, "FaceTrackNode outputMode=1 point cloud has 478 points");
+            node.outputMode = 0;
+
+            check(m0.vertices[1].u >= 0.f && m0.vertices[1].u <= 1.f &&
+                  m0.vertices[1].v >= 0.f && m0.vertices[1].v <= 1.f,
+                  "FaceTrackNode default uvMode=1 UVs are normalized [0,1]");
+            const float uLive = m0.vertices[1].u;
+            const float vLive = m0.vertices[1].v;
+
+            node.regionMask = 1; // Lips
+            const Mesh& mLips = node.GetMesh();
+            check(mLips.faceMask.size() == 898, "FaceTrackNode regionMask=1 populates faceMask");
+            bool anyLipFace = false, anyNonLipFace = false;
+            for (unsigned char fm : mLips.faceMask)
+            {
+               if (fm) anyLipFace = true;
+               else anyNonLipFace = true;
+            }
+            check(anyLipFace && anyNonLipFace, "FaceTrackNode regionMask=1 selects subset of faces");
+
+            node.uvMode = 0; // Canonical UVs
+            const Mesh& mCanonUv = node.GetMesh();
+            check(mCanonUv.vertices[1].u != uLive || mCanonUv.vertices[1].v != vLive,
+                  "FaceTrackNode uvMode=0 changes vertex UVs from live camera");
+         }
          printf("TRACKINGTEST info: face head (%.2f,%.2f) yaw %.2f pitch %.2f roll %.2f eyeL %.2f eyeR %.2f brows %.2f mouth %.2f smile %.2f gaze (%.2f,%.2f) | %s\n",
                 node.Value(FaceTrackNode::kHeadX), node.Value(FaceTrackNode::kHeadY), node.Value(FaceTrackNode::kYaw),
                 node.Value(FaceTrackNode::kPitch), node.Value(FaceTrackNode::kRoll), node.Value(FaceTrackNode::kEyeL),

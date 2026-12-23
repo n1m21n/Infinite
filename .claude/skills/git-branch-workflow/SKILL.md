@@ -62,8 +62,8 @@ branch.
   sub-step), but commit each step separately inside it so a regression can
   be bisected to the step that caused it.
 - **Staging:** always `git add <explicit paths>`, never `git commit -am` —
-  the post-commit hook rewrites semi-brain files in the background, and `-a`
-  sweeps them into unrelated commits. Before any push, check
+  several sessions share this checkout, and `-a` sweeps their
+  edits into your commit. Before any push, check
   `git log origin/<b>..<b> --name-only --format=` shows only intended files.
 - Follow the existing repo-wide git safety rules: only push when the user
   explicitly asks, never force-push/rebase published history, create NEW

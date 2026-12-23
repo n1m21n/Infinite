@@ -148,7 +148,7 @@ class Patch:
         return s.n
 
     def text(s):
-        out = ["infinite-patch 1", "rev 2", "# " + s.title]
+        out = ["infinite-patch 1", "rev 3", "# " + s.title]
         for n, cat, typ, x, y, ident, kv in s.nodes:
             out += ["node %d %s %s" % (n, cat, typ), "  id %s" % ident, "  pos %d %d" % (x, y)]
             for k, v in kv.items():

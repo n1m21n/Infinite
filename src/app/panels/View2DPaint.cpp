@@ -1,5 +1,6 @@
 // Split out of View2DPanel.cpp (tools/refactor/split_view2d.py). Shared state lives in View2DInternal.h.
 #include "app/panels/View2DInternal.h"
+#include "core/GlContext.h"
 
 namespace app::v2d
 {
@@ -556,7 +557,7 @@ BrushEngine::Brush& ToolBrush()
 
 float PenNow(Scene2DNode* doc)
 {
-   const Platform::PenSample s = Platform::PenNowSample(glfwGetCurrentContext());
+   const Platform::PenSample s = Platform::PenNowSample(CurrentGlWindow());
    if (doc != nullptr)
       doc->SetPaintMeta(s.tiltX, s.tiltY, s.rotation, s.timestamp > 0.0 ? s.timestamp : ImGui::GetTime());
    return s.pressure < 0.0f ? 1.0f : std::max(0.02f, s.pressure);
@@ -984,7 +985,7 @@ void SnapshotsMenu(Scene2DNode* doc)
    if (!MenuParts::SubMenu(T("Snapshots")))
       return;
    if (MenuParts::Item(T("New Snapshot")))
-      BeginNewSnapshot(doc, ImGui::GetIO().KeyAlt);
+      BeginNewSnapshot(doc, !MenuParts::Agent().on && ImGui::GetIO().KeyAlt);
    static int sSnapFrame = 1 << 30;
    if (MenuParts::Item(T("New Snapshot of Merged Layers")))
       doc->AddSnapshotFrom("", Scene2DNode::SnapFrom::Merged, 0, ++sSnapFrame);
@@ -997,7 +998,7 @@ void SnapshotsMenu(Scene2DNode* doc)
    int go = -1, src = -2, del = -1;
    for (int i = 0; i < (int)snaps.size(); i++)
    {
-      ImGui::PushID(i);
+      MenuParts::PushID(i);
       if (MenuParts::SubMenu(snaps[(size_t)i].name.c_str()))
       {
          if (MenuParts::Item(T("Go To")))
@@ -1006,11 +1007,11 @@ void SnapshotsMenu(Scene2DNode* doc)
             src = doc->HistorySource() == i ? -1 : i;
          if (MenuParts::Item(T("Delete")))
             del = i;
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
-      ImGui::PopID();
+      MenuParts::PopID();
    }
-   ImGui::EndMenu();
+   MenuParts::EndMenu();
    if (go >= 0)
       GoToSnapshot(doc, go);
    if (src >= -1)
@@ -1163,9 +1164,9 @@ void SelectionMenu(Scene2DNode* doc)
             doc->DeleteSavedSelection(name);
             Touch();
          }
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
-   ImGui::EndMenu();
+   MenuParts::EndMenu();
 }
 
 // Paths kept with the document (Photoshop's Paths panel): the Work Path from the selection or a vector layer,
@@ -1294,9 +1295,9 @@ void PathsMenu(Scene2DNode* doc)
          doc->DeletePath(name);
          Touch();
       }
-      ImGui::EndMenu();
+      MenuParts::EndMenu();
    }
-   ImGui::EndMenu();
+   MenuParts::EndMenu();
 }
 
 // A live layer's pixels as a new paint layer right above it, the original hidden and kept (Adobe: rasterise a duplicate).

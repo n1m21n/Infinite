@@ -1,0 +1,3023 @@
+{
+"commands": {
+"add": {
+"id": {
+"required": false,
+"type": "text"
+},
+"params": {
+"required": false,
+"type": "object"
+},
+"type": {
+"required": true,
+"type": "text"
+},
+"x": {
+"required": false,
+"type": "number"
+},
+"y": {
+"required": false,
+"type": "number"
+}
+},
+"api": {
+"area": {
+"required": false,
+"type": "text"
+},
+"full": {
+"required": false,
+"type": "bool"
+}
+},
+"api.help": {
+"name": {
+"required": true,
+"type": "text"
+}
+},
+"api.recipes": {
+"full": {
+"required": false,
+"type": "bool"
+},
+"name": {
+"required": false,
+"type": "text"
+}
+},
+"api.search": {
+"count": {
+"required": false,
+"type": "int"
+},
+"text": {
+"required": true,
+"type": "text"
+}
+},
+"api.where": {
+"name": {
+"required": true,
+"type": "text"
+}
+},
+"audio_hash": {
+"notes": {
+"required": false,
+"type": "list"
+},
+"seconds": {
+"required": false,
+"type": "number"
+}
+},
+"auto_wire_inputs": {
+"node": {
+"required": true,
+"type": "node"
+}
+},
+"batch": {
+"calls": {
+"required": true,
+"type": "list"
+},
+"label": {
+"required": false,
+"type": "text"
+}
+},
+"bypass": {
+"node": {
+"required": true,
+"type": "node"
+},
+"on": {
+"required": false,
+"type": "bool"
+}
+},
+"camera": {
+"render": {
+"required": false,
+"type": "node"
+}
+},
+"capabilities": {},
+"check": {},
+"check.add": {
+"is": {
+"choices": [
+"is",
+"not",
+"under",
+"over",
+"near",
+"has",
+"empty"
+],
+"required": false,
+"type": "choice"
+},
+"method": {
+"required": true,
+"type": "text"
+},
+"name": {
+"required": true,
+"type": "text"
+},
+"params": {
+"required": false,
+"type": "object"
+},
+"path": {
+"required": false,
+"type": "text"
+},
+"value": {
+"required": false,
+"type": "any"
+},
+"within": {
+"required": false,
+"type": "number"
+}
+},
+"check.list": {},
+"check.remove": {
+"name": {
+"required": true,
+"type": "text"
+}
+},
+"code_errors": {},
+"connect": {
+"dst": {
+"required": true,
+"type": "node"
+},
+"output": {
+"required": false,
+"type": "int"
+},
+"slot": {
+"required": false,
+"type": "int"
+},
+"src": {
+"required": true,
+"type": "node"
+}
+},
+"curve.get": {
+"count": {
+"required": false,
+"type": "int"
+},
+"dst": {
+"required": false,
+"type": "node"
+},
+"key": {
+"required": true,
+"type": "text"
+},
+"node": {
+"required": false,
+"type": "node"
+}
+},
+"curve.set": {
+"bend": {
+"required": false,
+"type": "number"
+},
+"dst": {
+"required": false,
+"type": "node"
+},
+"ease": {
+"choices": [
+"linear",
+"smooth"
+],
+"required": false,
+"type": "choice"
+},
+"hi": {
+"required": false,
+"type": "number"
+},
+"key": {
+"required": false,
+"type": "text"
+},
+"lo": {
+"required": false,
+"type": "number"
+},
+"node": {
+"required": false,
+"type": "node"
+},
+"on": {
+"required": false,
+"type": "bool"
+},
+"points": {
+"required": false,
+"type": "list"
+},
+"smooth_ms": {
+"required": false,
+"type": "number"
+}
+},
+"describe": {
+"type": {
+"required": true,
+"type": "text"
+}
+},
+"disconnect": {
+"dst": {
+"required": true,
+"type": "node"
+},
+"slot": {
+"required": false,
+"type": "int"
+}
+},
+"edit": {
+"action": {
+"required": true,
+"type": "text"
+},
+"nodes": {
+"required": false,
+"type": "list"
+}
+},
+"explain": {
+"all": {
+"required": false,
+"type": "bool"
+}
+},
+"export.list": {},
+"export.start": {
+"fps": {
+"required": false,
+"type": "int"
+},
+"from": {
+"required": false,
+"type": "number"
+},
+"height": {
+"required": false,
+"type": "int"
+},
+"path": {
+"required": true,
+"type": "text"
+},
+"sound": {
+"required": false,
+"type": "bool"
+},
+"to": {
+"required": false,
+"type": "number"
+},
+"width": {
+"required": false,
+"type": "int"
+}
+},
+"export.stop": {
+"all": {
+"required": false,
+"type": "bool"
+}
+},
+"expr": {
+"key": {
+"required": true,
+"type": "text"
+},
+"node": {
+"required": true,
+"type": "node"
+},
+"text": {
+"required": true,
+"type": "text"
+}
+},
+"field.box_edit": {
+"": {
+"required": false,
+"type": ""
+},
+"\"$0\"": {
+"required": false,
+"type": "any"
+},
+"0": {
+"required": false,
+"type": "any"
+},
+"add": {
+"required": false,
+"type": "any"
+},
+"and": {
+"required": false,
+"type": "any"
+},
+"box": {
+"required": false,
+"type": "any"
+},
+"code": {
+"required": false,
+"type": "text"
+},
+"code.": {
+"required": false,
+"type": "any"
+},
+"edit": {
+"required": false,
+"type": "any"
+},
+"edits": {
+"required": true,
+"type": "list"
+},
+"from,": {
+"required": false,
+"type": "any"
+},
+"has": {
+"required": false,
+"type": "any"
+},
+"input;": {
+"required": false,
+"type": "any"
+},
+"is": {
+"required": false,
+"type": "any"
+},
+"kind": {
+"choices": [
+"any",
+"notes",
+"primitive",
+"element",
+"pixel",
+"effect"
+],
+"required": false,
+"type": "choice"
+},
+"kind;": {
+"required": false,
+"type": "any"
+},
+"made}": {
+"required": false,
+"type": "any"
+},
+"name,": {
+"required": false,
+"type": "any"
+},
+"node": {
+"required": false,
+"type": "node"
+},
+"or": {
+"required": false,
+"type": "any"
+},
+"output,": {
+"required": false,
+"type": "any"
+},
+"range,": {
+"required": false,
+"type": "any"
+},
+"set": {
+"required": false,
+"type": "any"
+},
+"the": {
+"required": false,
+"type": "any"
+},
+"title": {
+"required": false,
+"type": "any"
+},
+"to,": {
+"required": false,
+"type": "any"
+},
+"value,": {
+"required": false,
+"type": "any"
+},
+"wire": {
+"required": false,
+"type": "any"
+}
+},
+"field.box_kinds": {
+"find": {
+"required": false,
+"type": "text"
+},
+"kind": {
+"choices": [
+"any",
+"notes",
+"primitive",
+"element",
+"pixel",
+"effect"
+],
+"required": false,
+"type": "choice"
+}
+},
+"field.boxes": {
+"code": {
+"required": false,
+"type": "text"
+},
+"kind": {
+"choices": [
+"any",
+"notes",
+"primitive",
+"element",
+"pixel",
+"effect"
+],
+"required": false,
+"type": "choice"
+},
+"node": {
+"required": false,
+"type": "node"
+}
+},
+"field.check": {
+"code": {
+"required": false,
+"type": "text"
+},
+"kind": {
+"choices": [
+"pixel",
+"material",
+"element",
+"synth",
+"effect",
+"notes",
+"spectral",
+"graph",
+"signal"
+],
+"required": false,
+"type": "choice"
+},
+"node": {
+"required": false,
+"type": "node"
+},
+"set": {
+"required": false,
+"type": "object"
+}
+},
+"field.compare": {
+"a": {
+"required": true,
+"type": "text"
+},
+"at": {
+"required": false,
+"type": "list"
+},
+"b": {
+"required": true,
+"type": "text"
+},
+"frames": {
+"required": false,
+"type": "int"
+},
+"height": {
+"required": false,
+"type": "int"
+},
+"hz": {
+"required": false,
+"type": "number"
+},
+"input": {
+"choices": [
+"sine",
+"noise",
+"impulse",
+"silence"
+],
+"required": false,
+"type": "choice"
+},
+"kind": {
+"choices": [
+"pixel",
+"material",
+"element",
+"synth",
+"effect",
+"notes",
+"spectral",
+"graph",
+"signal"
+],
+"required": false,
+"type": "choice"
+},
+"time": {
+"required": false,
+"type": "number"
+},
+"tolerance": {
+"required": false,
+"type": "number"
+},
+"width": {
+"required": false,
+"type": "int"
+}
+},
+"field.compiled": {
+"code": {
+"required": false,
+"type": "text"
+},
+"kind": {
+"choices": [
+"pixel",
+"material",
+"element",
+"synth",
+"effect",
+"notes",
+"spectral",
+"graph",
+"signal"
+],
+"required": false,
+"type": "choice"
+},
+"node": {
+"required": false,
+"type": "node"
+},
+"set": {
+"required": false,
+"type": "object"
+},
+"to": {
+"choices": [
+"glsl",
+"msl"
+],
+"required": false,
+"type": "choice"
+}
+},
+"field.controls": {
+"code": {
+"required": false,
+"type": "text"
+},
+"kind": {
+"choices": [
+"pixel",
+"material",
+"element",
+"synth",
+"effect",
+"notes",
+"spectral",
+"graph",
+"signal"
+],
+"required": false,
+"type": "choice"
+},
+"node": {
+"required": false,
+"type": "node"
+},
+"set": {
+"required": false,
+"type": "object"
+}
+},
+"field.cost": {
+"code": {
+"required": false,
+"type": "text"
+},
+"height": {
+"required": false,
+"type": "int"
+},
+"kind": {
+"choices": [
+"pixel",
+"material",
+"element",
+"synth",
+"effect",
+"notes",
+"spectral",
+"graph",
+"signal"
+],
+"required": false,
+"type": "choice"
+},
+"node": {
+"required": false,
+"type": "node"
+},
+"points": {
+"required": false,
+"type": "int"
+},
+"set": {
+"required": false,
+"type": "object"
+},
+"width": {
+"required": false,
+"type": "int"
+}
+},
+"field.docs": {
+"domain": {
+"choices": [
+"pixel",
+"material",
+"element",
+"synth",
+"effect",
+"notes",
+"spectral",
+"graph",
+"signal"
+],
+"required": false,
+"type": "choice"
+},
+"name": {
+"required": false,
+"type": "text"
+}
+},
+"field.examples": {
+"kind": {
+"choices": [
+"pixel",
+"material",
+"element",
+"synth",
+"effect",
+"notes",
+"spectral",
+"graph",
+"signal"
+],
+"required": false,
+"type": "choice"
+},
+"name": {
+"required": false,
+"type": "text"
+}
+},
+"field.hear": {
+"code": {
+"required": false,
+"type": "text"
+},
+"hz": {
+"required": false,
+"type": "number"
+},
+"input": {
+"choices": [
+"sine",
+"noise",
+"impulse",
+"silence"
+],
+"required": false,
+"type": "choice"
+},
+"kind": {
+"choices": [
+"pixel",
+"material",
+"element",
+"synth",
+"effect",
+"notes",
+"spectral",
+"graph",
+"signal"
+],
+"required": false,
+"type": "choice"
+},
+"node": {
+"required": false,
+"type": "node"
+},
+"seconds": {
+"required": false,
+"type": "number"
+},
+"set": {
+"required": false,
+"type": "object"
+}
+},
+"field.load": {
+"node": {
+"required": true,
+"type": "node"
+},
+"path": {
+"required": true,
+"type": "text"
+}
+},
+"field.probe": {
+"at": {
+"required": false,
+"type": "list"
+},
+"code": {
+"required": false,
+"type": "text"
+},
+"frames": {
+"required": false,
+"type": "int"
+},
+"height": {
+"required": false,
+"type": "int"
+},
+"hz": {
+"required": false,
+"type": "number"
+},
+"input": {
+"choices": [
+"sine",
+"noise",
+"impulse",
+"silence"
+],
+"required": false,
+"type": "choice"
+},
+"kind": {
+"choices": [
+"pixel",
+"material",
+"element",
+"synth",
+"effect",
+"notes",
+"spectral",
+"graph",
+"signal"
+],
+"required": false,
+"type": "choice"
+},
+"node": {
+"required": false,
+"type": "node"
+},
+"set": {
+"required": false,
+"type": "object"
+},
+"time": {
+"required": false,
+"type": "number"
+},
+"width": {
+"required": false,
+"type": "int"
+}
+},
+"field.save": {
+"about": {
+"required": false,
+"type": "text"
+},
+"author": {
+"required": false,
+"type": "text"
+},
+"name": {
+"required": false,
+"type": "text"
+},
+"node": {
+"required": true,
+"type": "node"
+},
+"path": {
+"required": true,
+"type": "text"
+}
+},
+"field.test": {
+"cases": {
+"required": true,
+"type": "list"
+},
+"code": {
+"required": false,
+"type": "text"
+},
+"frames": {
+"required": false,
+"type": "int"
+},
+"height": {
+"required": false,
+"type": "int"
+},
+"hz": {
+"required": false,
+"type": "number"
+},
+"input": {
+"choices": [
+"sine",
+"noise",
+"impulse",
+"silence"
+],
+"required": false,
+"type": "choice"
+},
+"kind": {
+"choices": [
+"pixel",
+"material",
+"element",
+"synth",
+"effect",
+"notes",
+"spectral",
+"graph",
+"signal"
+],
+"required": false,
+"type": "choice"
+},
+"node": {
+"required": false,
+"type": "node"
+},
+"set": {
+"required": false,
+"type": "object"
+},
+"time": {
+"required": false,
+"type": "number"
+},
+"tolerance": {
+"required": false,
+"type": "number"
+},
+"width": {
+"required": false,
+"type": "int"
+}
+},
+"fit_view": {},
+"fit_view_node": {
+"node": {
+"required": true,
+"type": "node"
+},
+"zoom": {
+"required": false,
+"type": "number"
+}
+},
+"focus": {
+"key": {
+"required": false,
+"type": "text"
+},
+"node": {
+"required": true,
+"type": "node"
+}
+},
+"geometry_stats": {
+"node": {
+"required": true,
+"type": "node"
+}
+},
+"gesture.get": {
+"key": {
+"required": true,
+"type": "text"
+},
+"node": {
+"required": true,
+"type": "node"
+}
+},
+"gesture.remove": {
+"key": {
+"required": true,
+"type": "text"
+},
+"node": {
+"required": true,
+"type": "node"
+}
+},
+"gesture.set": {
+"bend": {
+"required": false,
+"type": "number"
+},
+"hi": {
+"required": false,
+"type": "number"
+},
+"key": {
+"required": true,
+"type": "text"
+},
+"lo": {
+"required": false,
+"type": "number"
+},
+"node": {
+"required": true,
+"type": "node"
+},
+"points": {
+"required": false,
+"type": "list"
+},
+"speed": {
+"required": false,
+"type": "number"
+}
+},
+"get_graph": {},
+"get_node_position": {
+"node": {
+"required": true,
+"type": "node"
+}
+},
+"get_params": {
+"full": {
+"required": false,
+"type": "bool"
+},
+"node": {
+"required": true,
+"type": "node"
+}
+},
+"import": {
+"paths": {
+"required": true,
+"type": "list"
+}
+},
+"keys.list": {
+"key": {
+"required": true,
+"type": "text"
+},
+"node": {
+"required": true,
+"type": "node"
+}
+},
+"keys.remove": {
+"at": {
+"required": true,
+"type": "number"
+},
+"key": {
+"required": true,
+"type": "text"
+},
+"node": {
+"required": true,
+"type": "node"
+}
+},
+"keys.set": {
+"at": {
+"required": false,
+"type": "number"
+},
+"ease": {
+"choices": [
+"linear",
+"smooth",
+"hold"
+],
+"required": false,
+"type": "choice"
+},
+"key": {
+"required": true,
+"type": "text"
+},
+"keys": {
+"required": false,
+"type": "list"
+},
+"node": {
+"required": true,
+"type": "node"
+},
+"value": {
+"required": false,
+"type": "number"
+},
+"}": {
+"required": false,
+"type": "any"
+}
+},
+"keys.value": {
+"at": {
+"required": true,
+"type": "number"
+},
+"key": {
+"required": true,
+"type": "text"
+},
+"node": {
+"required": true,
+"type": "node"
+}
+},
+"launch_quantize": {
+"action": {
+"required": true,
+"type": "text"
+},
+"args": {
+"required": false,
+"type": "list"
+}
+},
+"library": {
+"action": {
+"required": true,
+"type": "text"
+},
+"args": {
+"required": false,
+"type": "list"
+},
+"fields": {
+"required": false,
+"type": "object"
+}
+},
+"library.search": {
+"count": {
+"required": false,
+"type": "int"
+},
+"kind": {
+"choices": [
+"sample",
+"media"
+],
+"required": false,
+"type": "choice"
+},
+"text": {
+"required": true,
+"type": "text"
+}
+},
+"light": {
+"render": {
+"required": false,
+"type": "node"
+}
+},
+"list_node_types": {},
+"list_nodes": {},
+"load_patch": {
+"path": {
+"required": true,
+"type": "text"
+}
+},
+"load_patch_text": {
+"text": {
+"required": true,
+"type": "text"
+}
+},
+"look": {
+"full": {
+"required": false,
+"type": "bool"
+},
+"layer": {
+"required": false,
+"type": "text"
+},
+"node": {
+"required": false,
+"type": "node"
+},
+"view": {
+"required": false,
+"type": "text"
+}
+},
+"measure.audio": {
+"node": {
+"required": true,
+"type": "node"
+},
+"seconds": {
+"required": false,
+"type": "number"
+}
+},
+"measure.change": {
+"from": {
+"required": false,
+"type": "number"
+},
+"node": {
+"required": true,
+"type": "node"
+},
+"seconds": {
+"required": false,
+"type": "number"
+}
+},
+"measure.motion": {
+"from": {
+"required": false,
+"type": "number"
+},
+"ground": {
+"required": false,
+"type": "number"
+},
+"near": {
+"required": false,
+"type": "number"
+},
+"node": {
+"required": true,
+"type": "node"
+},
+"path": {
+"required": false,
+"type": "int"
+},
+"seconds": {
+"required": false,
+"type": "number"
+}
+},
+"measure.picture": {
+"grid": {
+"required": false,
+"type": "int"
+},
+"node": {
+"required": true,
+"type": "node"
+}
+},
+"measure.standing": {
+"near": {
+"required": false,
+"type": "number"
+},
+"node": {
+"required": true,
+"type": "node"
+}
+},
+"measure.timing": {
+"picture": {
+"required": true,
+"type": "node"
+},
+"seconds": {
+"required": false,
+"type": "number"
+},
+"sound": {
+"required": true,
+"type": "node"
+},
+"within": {
+"required": false,
+"type": "number"
+}
+},
+"mesh.edit": {
+"node": {
+"required": true,
+"type": "node"
+},
+"ops": {
+"required": true,
+"type": "text"
+},
+"rule": {
+"required": false,
+"type": "text"
+}
+},
+"mesh.export": {
+"node": {
+"required": true,
+"type": "node"
+},
+"path": {
+"required": true,
+"type": "text"
+}
+},
+"mesh.read": {
+"count": {
+"required": false,
+"type": "int"
+},
+"from": {
+"required": false,
+"type": "int"
+},
+"node": {
+"required": true,
+"type": "node"
+},
+"what": {
+"choices": [
+"summary",
+"points",
+"faces",
+"curve",
+"particles"
+],
+"required": false,
+"type": "choice"
+}
+},
+"mesh.sculpt": {
+"brush": {
+"choices": [
+"draw",
+"smooth",
+"grab",
+"inflate",
+"pinch",
+"flatten",
+"crease"
+],
+"required": false,
+"type": "choice"
+},
+"invert": {
+"required": false,
+"type": "bool"
+},
+"items": {
+"required": false,
+"type": "any"
+},
+"level": {
+"required": false,
+"type": "int"
+},
+"mirror": {
+"required": false,
+"type": "text"
+},
+"path": {
+"required": true,
+"type": "list"
+},
+"radius": {
+"required": false,
+"type": "number"
+},
+"scene": {
+"required": false,
+"type": "node"
+},
+"strength": {
+"required": false,
+"type": "number"
+}
+},
+"mesh.select": {
+"list": {
+"required": false,
+"type": "int"
+},
+"node": {
+"required": true,
+"type": "node"
+},
+"rule": {
+"required": true,
+"type": "text"
+}
+},
+"mixer.move": {
+"insert": {
+"required": false,
+"type": "int"
+},
+"node": {
+"required": true,
+"type": "node"
+},
+"strip": {
+"required": true,
+"type": "int"
+},
+"to": {
+"required": true,
+"type": "int"
+}
+},
+"mixer.read": {
+"node": {
+"required": true,
+"type": "node"
+}
+},
+"mixer.strip": {
+"colour": {
+"required": false,
+"type": "int"
+},
+"name": {
+"required": false,
+"type": "text"
+},
+"node": {
+"required": true,
+"type": "node"
+},
+"pre_sends": {
+"required": false,
+"type": "bool"
+},
+"reset": {
+"required": false,
+"type": "bool"
+},
+"solo_safe": {
+"required": false,
+"type": "bool"
+},
+"strip": {
+"required": true,
+"type": "int"
+}
+},
+"mod": {
+"dst": {
+"required": true,
+"type": "node"
+},
+"hi": {
+"required": false,
+"type": "number"
+},
+"key": {
+"required": true,
+"type": "text"
+},
+"lo": {
+"required": false,
+"type": "number"
+},
+"src": {
+"required": true,
+"type": "node"
+}
+},
+"mod_curve": {
+"curve": {
+"required": false,
+"type": "number"
+},
+"key": {
+"required": true,
+"type": "text"
+},
+"node": {
+"required": true,
+"type": "node"
+}
+},
+"moment.back": {
+"name": {
+"required": true,
+"type": "text"
+}
+},
+"moment.drop": {
+"name": {
+"required": true,
+"type": "text"
+}
+},
+"moment.keep": {
+"name": {
+"required": true,
+"type": "text"
+}
+},
+"moment.list": {},
+"new_patch": {},
+"notes": {
+"action": {
+"required": true,
+"type": "text"
+},
+"args": {
+"required": false,
+"type": "list"
+},
+"fields": {
+"required": false,
+"type": "object"
+}
+},
+"output_hash": {
+"node": {
+"required": true,
+"type": "node"
+},
+"output": {
+"required": false,
+"type": "int"
+}
+},
+"panel": {
+"dock": {
+"required": false,
+"type": "text"
+},
+"name": {
+"required": true,
+"type": "text"
+},
+"open": {
+"required": false,
+"type": "bool"
+}
+},
+"param_ui_state": {
+"key": {
+"required": false,
+"type": "text"
+},
+"node": {
+"required": true,
+"type": "node"
+}
+},
+"patch_text": {},
+"perf": {
+"action": {
+"required": true,
+"type": "text"
+},
+"args": {
+"required": false,
+"type": "list"
+},
+"fields": {
+"required": false,
+"type": "object"
+}
+},
+"picture.get": {
+"node": {
+"required": false,
+"type": "node"
+},
+"opaque": {
+"required": false,
+"type": "bool"
+},
+"output": {
+"required": false,
+"type": "int"
+},
+"size": {
+"required": false,
+"type": "int"
+}
+},
+"picture.sound": {
+"node": {
+"required": true,
+"type": "node"
+},
+"seconds": {
+"required": false,
+"type": "number"
+},
+"size": {
+"required": false,
+"type": "int"
+}
+},
+"picture.strip": {
+"across": {
+"required": false,
+"type": "int"
+},
+"frames": {
+"required": false,
+"type": "int"
+},
+"from": {
+"required": false,
+"type": "number"
+},
+"node": {
+"required": true,
+"type": "node"
+},
+"seconds": {
+"required": false,
+"type": "number"
+},
+"size": {
+"required": false,
+"type": "int"
+}
+},
+"place": {
+"at": {
+"required": false,
+"type": "any"
+},
+"node": {
+"required": true,
+"type": "node"
+},
+"rotate": {
+"required": false,
+"type": "any"
+},
+"scale": {
+"required": false,
+"type": "any"
+}
+},
+"plugin.control": {
+"name": {
+"required": false,
+"type": "text"
+},
+"node": {
+"required": true,
+"type": "node"
+},
+"value": {
+"required": false,
+"type": "number"
+}
+},
+"plugin.load": {
+"name": {
+"required": false,
+"type": "text"
+},
+"node": {
+"required": false,
+"type": "node"
+}
+},
+"preset": {
+"name": {
+"required": false,
+"type": "text"
+},
+"node": {
+"required": true,
+"type": "node"
+}
+},
+"propose": {
+"calls": {
+"required": true,
+"type": "list"
+},
+"label": {
+"required": false,
+"type": "text"
+}
+},
+"recent": {},
+"redo": {},
+"remove": {
+"node": {
+"required": true,
+"type": "node"
+}
+},
+"render_frame": {
+"output": {
+"required": false,
+"type": "int"
+},
+"path": {
+"required": true,
+"type": "text"
+}
+},
+"reset_param": {
+"key": {
+"required": true,
+"type": "text"
+},
+"node": {
+"required": true,
+"type": "node"
+}
+},
+"reveal": {
+"path": {
+"required": true,
+"type": "text"
+}
+},
+"save_patch": {
+"path": {
+"required": true,
+"type": "text"
+}
+},
+"scene.add": {
+"Axes": {
+"required": false,
+"type": "any"
+},
+"name": {
+"required": false,
+"type": "text"
+},
+"path": {
+"required": false,
+"type": "text"
+},
+"pos": {
+"required": false,
+"type": "list"
+},
+"render": {
+"required": false,
+"type": "bool"
+},
+"rot": {
+"required": false,
+"type": "list"
+},
+"scale": {
+"required": false,
+"type": "list"
+},
+"scene": {
+"required": false,
+"type": "node"
+},
+"shape": {
+"required": false,
+"type": "text"
+},
+"what": {
+"required": true,
+"type": "text"
+}
+},
+"scene.adjust": {
+"by": {
+"required": false,
+"type": "list"
+},
+"degrees": {
+"required": false,
+"type": "number"
+},
+"factor": {
+"required": false,
+"type": "number"
+},
+"scene": {
+"required": false,
+"type": "node"
+}
+},
+"scene.aim": {
+"at": {
+"required": false,
+"type": "list"
+},
+"items": {
+"required": false,
+"type": "any"
+},
+"scene": {
+"required": false,
+"type": "node"
+},
+"target": {
+"required": false,
+"type": "any"
+}
+},
+"scene.apply": {
+"items": {
+"required": false,
+"type": "any"
+},
+"scene": {
+"required": false,
+"type": "node"
+},
+"what": {
+"choices": [
+"location",
+"rotation",
+"scale",
+"all",
+"rotation_scale",
+"geometry_to_origin",
+"origin_to_geometry",
+"origin_to_cursor"
+],
+"required": false,
+"type": "choice"
+}
+},
+"scene.arrange": {
+"axis": {
+"choices": [
+"x",
+"y",
+"z"
+],
+"required": false,
+"type": "choice"
+},
+"how": {
+"choices": [
+"mirror",
+"align",
+"randomize",
+"clear_location",
+"clear_rotation",
+"clear_scale",
+"copy_active"
+],
+"required": true,
+"type": "choice"
+},
+"items": {
+"required": false,
+"type": "any"
+},
+"scene": {
+"required": false,
+"type": "node"
+}
+},
+"scene.bones": {
+"items": {
+"required": false,
+"type": "any"
+},
+"scene": {
+"required": false,
+"type": "node"
+}
+},
+"scene.copy": {
+"items": {
+"required": false,
+"type": "any"
+},
+"scene": {
+"required": false,
+"type": "node"
+}
+},
+"scene.cursor": {
+"at": {
+"required": false,
+"type": "list"
+},
+"items": {
+"required": false,
+"type": "any"
+},
+"scene": {
+"required": false,
+"type": "node"
+},
+"to": {
+"choices": [
+"selected",
+"active",
+"origin",
+"grid"
+],
+"required": false,
+"type": "choice"
+}
+},
+"scene.delete": {
+"items": {
+"required": false,
+"type": "any"
+},
+"scene": {
+"required": false,
+"type": "node"
+}
+},
+"scene.duplicate": {
+"items": {
+"required": false,
+"type": "any"
+},
+"linked": {
+"required": false,
+"type": "bool"
+},
+"scene": {
+"required": false,
+"type": "node"
+}
+},
+"scene.follow": {
+"items": {
+"required": false,
+"type": "any"
+},
+"on": {
+"required": false,
+"type": "bool"
+},
+"scene": {
+"required": false,
+"type": "node"
+}
+},
+"scene.group": {
+"items": {
+"required": false,
+"type": "any"
+},
+"on": {
+"required": false,
+"type": "bool"
+},
+"scene": {
+"required": false,
+"type": "node"
+}
+},
+"scene.ik": {
+"at": {
+"required": false,
+"type": "list"
+},
+"bone": {
+"required": false,
+"type": "any"
+},
+"chain": {
+"required": false,
+"type": "int"
+},
+"clear": {
+"required": false,
+"type": "bool"
+},
+"items": {
+"required": false,
+"type": "any"
+},
+"pole": {
+"required": false,
+"type": "any"
+},
+"scene": {
+"required": false,
+"type": "node"
+},
+"target": {
+"required": false,
+"type": "any"
+},
+"weight": {
+"required": false,
+"type": "number"
+}
+},
+"scene.items": {
+"like": {
+"required": false,
+"type": "text"
+},
+"scene": {
+"required": false,
+"type": "node"
+}
+},
+"scene.list": {
+"node": {
+"required": true,
+"type": "node"
+}
+},
+"scene.look": {
+"aspect": {
+"required": false,
+"type": "number"
+},
+"eye": {
+"required": false,
+"type": "list"
+},
+"grid": {
+"required": false,
+"type": "bool"
+},
+"items": {
+"required": false,
+"type": "any"
+},
+"ortho": {
+"required": false,
+"type": "bool"
+},
+"scene": {
+"required": false,
+"type": "node"
+},
+"shading": {
+"choices": [
+"wire",
+"solid",
+"final"
+],
+"required": false,
+"type": "choice"
+},
+"side": {
+"choices": [
+"corner",
+"right",
+"left",
+"top",
+"bottom",
+"front",
+"back"
+],
+"required": false,
+"type": "choice"
+},
+"size": {
+"required": false,
+"type": "int"
+},
+"target": {
+"required": false,
+"type": "list"
+},
+"xray": {
+"required": false,
+"type": "bool"
+}
+},
+"scene.measure": {
+"a": {
+"required": true,
+"type": "node"
+},
+"b": {
+"required": true,
+"type": "node"
+}
+},
+"scene.mode": {
+"items": {
+"required": false,
+"type": "any"
+},
+"mode": {
+"choices": [
+"object",
+"sculpt",
+"edit",
+"pose"
+],
+"required": true,
+"type": "choice"
+},
+"scene": {
+"required": false,
+"type": "node"
+}
+},
+"scene.move": {
+"by": {
+"required": true,
+"type": "list"
+},
+"items": {
+"required": false,
+"type": "any"
+},
+"scene": {
+"required": false,
+"type": "node"
+}
+},
+"scene.paste": {
+"scene": {
+"required": false,
+"type": "node"
+}
+},
+"scene.pick": {
+"dir": {
+"required": false,
+"type": "list"
+},
+"from": {
+"required": false,
+"type": "list"
+},
+"scene": {
+"required": false,
+"type": "node"
+},
+"x": {
+"required": false,
+"type": "number"
+},
+"y": {
+"required": false,
+"type": "number"
+}
+},
+"scene.pose": {
+"bones": {
+"required": true,
+"type": "object"
+},
+"items": {
+"required": false,
+"type": "any"
+},
+"reset": {
+"required": false,
+"type": "bool"
+},
+"scene": {
+"required": false,
+"type": "node"
+}
+},
+"scene.repeat": {
+"back": {
+"required": false,
+"type": "int"
+},
+"items": {
+"required": false,
+"type": "any"
+},
+"scene": {
+"required": false,
+"type": "node"
+}
+},
+"scene.scale": {
+"axis": {
+"choices": [
+"x",
+"y",
+"z"
+],
+"required": false,
+"type": "choice"
+},
+"by": {
+"required": true,
+"type": "number"
+},
+"items": {
+"required": false,
+"type": "any"
+},
+"scene": {
+"required": false,
+"type": "node"
+}
+},
+"scene.scenes": {
+"do": {
+"choices": [
+"list",
+"new",
+"duplicate",
+"copy",
+"paste",
+"delete",
+"convert",
+"open"
+],
+"required": false,
+"type": "choice"
+},
+"scene": {
+"required": false,
+"type": "node"
+}
+},
+"scene.select": {
+"extend": {
+"required": false,
+"type": "bool"
+},
+"how": {
+"choices": [
+"set",
+"add",
+"remove",
+"all",
+"none",
+"invert",
+"random",
+"checker",
+"linked",
+"more",
+"less",
+"parent",
+"child",
+"same_type",
+"pattern",
+"camera"
+],
+"required": false,
+"type": "choice"
+},
+"pattern": {
+"required": false,
+"type": "text"
+},
+"ratio": {
+"required": false,
+"type": "number"
+},
+"scene": {
+"required": false,
+"type": "node"
+},
+"which": {
+"required": false,
+"type": "any"
+}
+},
+"scene.set": {
+"color": {
+"required": false,
+"type": "list"
+},
+"items": {
+"required": false,
+"type": "any"
+},
+"lock": {
+"required": false,
+"type": "int"
+},
+"name": {
+"required": false,
+"type": "text"
+},
+"pass": {
+"required": false,
+"type": "int"
+},
+"pos": {
+"required": false,
+"type": "list"
+},
+"render": {
+"required": false,
+"type": "bool"
+},
+"rot": {
+"required": false,
+"type": "list"
+},
+"scale": {
+"required": false,
+"type": "list"
+},
+"scene": {
+"required": false,
+"type": "node"
+},
+"seen_by_camera": {
+"required": false,
+"type": "bool"
+},
+"selectable": {
+"required": false,
+"type": "bool"
+},
+"shadow": {
+"required": false,
+"type": "bool"
+},
+"visible": {
+"required": false,
+"type": "bool"
+}
+},
+"scene.shade": {
+"how": {
+"choices": [
+"flat",
+"smooth",
+"by_angle"
+],
+"required": false,
+"type": "choice"
+},
+"items": {
+"required": false,
+"type": "any"
+},
+"scene": {
+"required": false,
+"type": "node"
+}
+},
+"scene.show": {
+"how": {
+"choices": [
+"hide",
+"hide_others",
+"all",
+"all_in_render",
+"only_type_in_render"
+],
+"required": true,
+"type": "choice"
+},
+"items": {
+"required": false,
+"type": "any"
+},
+"scene": {
+"required": false,
+"type": "node"
+}
+},
+"scene.snap": {
+"items": {
+"required": false,
+"type": "any"
+},
+"scene": {
+"required": false,
+"type": "node"
+},
+"to": {
+"choices": [
+"grid",
+"cursor",
+"cursor_keep",
+"active"
+],
+"required": false,
+"type": "choice"
+}
+},
+"scene.turn": {
+"about": {
+"required": false,
+"type": "list"
+},
+"axis": {
+"choices": [
+"x",
+"y",
+"z"
+],
+"required": false,
+"type": "choice"
+},
+"degrees": {
+"required": true,
+"type": "number"
+},
+"items": {
+"required": false,
+"type": "any"
+},
+"scene": {
+"required": false,
+"type": "node"
+}
+},
+"scene.view": {
+"adjust_last": {
+"required": false,
+"type": "bool"
+},
+"camera": {
+"required": false,
+"type": "bool"
+},
+"camera_center": {
+"required": false,
+"type": "bool"
+},
+"camera_one_to_one": {
+"required": false,
+"type": "bool"
+},
+"camera_to_view": {
+"required": false,
+"type": "bool"
+},
+"clear_rulers": {
+"required": false,
+"type": "bool"
+},
+"clip": {
+"required": false,
+"type": "any"
+},
+"eye": {
+"required": false,
+"type": "list"
+},
+"follow_active": {
+"required": false,
+"type": "bool"
+},
+"frame": {
+"choices": [
+"all",
+"selected"
+],
+"required": false,
+"type": "choice"
+},
+"grid": {
+"required": false,
+"type": "bool"
+},
+"items": {
+"required": false,
+"type": "any"
+},
+"leave_local": {
+"required": false,
+"type": "bool"
+},
+"local": {
+"required": false,
+"type": "bool"
+},
+"ortho": {
+"required": false,
+"type": "bool"
+},
+"overlays": {
+"required": false,
+"type": "bool"
+},
+"scene": {
+"required": false,
+"type": "node"
+},
+"shading": {
+"choices": [
+"wire",
+"solid",
+"final"
+],
+"required": false,
+"type": "choice"
+},
+"side": {
+"choices": [
+"right",
+"left",
+"top",
+"bottom",
+"front",
+"back"
+],
+"required": false,
+"type": "choice"
+},
+"snap": {
+"required": false,
+"type": "bool"
+},
+"target": {
+"required": false,
+"type": "list"
+},
+"xray": {
+"required": false,
+"type": "bool"
+}
+},
+"scene.weights": {
+"at": {
+"required": false,
+"type": "list"
+},
+"bone": {
+"required": false,
+"type": "any"
+},
+"clear": {
+"required": false,
+"type": "bool"
+},
+"items": {
+"required": false,
+"type": "any"
+},
+"radius": {
+"required": false,
+"type": "number"
+},
+"scene": {
+"required": false,
+"type": "node"
+},
+"strength": {
+"required": false,
+"type": "number"
+},
+"weight": {
+"required": false,
+"type": "number"
+}
+},
+"screenshot_node": {
+"node": {
+"required": true,
+"type": "node"
+},
+"padding": {
+"required": false,
+"type": "number"
+},
+"path": {
+"required": true,
+"type": "text"
+}
+},
+"select": {
+"nodes": {
+"required": false,
+"type": "list"
+}
+},
+"selection": {},
+"session": {
+"action": {
+"required": true,
+"type": "text"
+},
+"args": {
+"required": false,
+"type": "list"
+},
+"fields": {
+"required": false,
+"type": "object"
+}
+},
+"set": {
+"key": {
+"required": true,
+"type": "text"
+},
+"node": {
+"required": true,
+"type": "node"
+},
+"value": {
+"required": true,
+"type": "any"
+}
+},
+"set_node_position": {
+"node": {
+"required": true,
+"type": "node"
+},
+"x": {
+"required": true,
+"type": "number"
+},
+"y": {
+"required": true,
+"type": "number"
+}
+},
+"settings": {
+"key": {
+"required": false,
+"type": "text"
+},
+"value": {
+"required": false,
+"type": "any"
+}
+},
+"shortcuts": {},
+"sim.push": {
+"at": {
+"required": false,
+"type": "number"
+},
+"body": {
+"required": false,
+"type": "int"
+},
+"by": {
+"required": true,
+"type": "list"
+},
+"near": {
+"required": false,
+"type": "list"
+},
+"node": {
+"required": true,
+"type": "node"
+}
+},
+"sim.read": {
+"at": {
+"required": false,
+"type": "number"
+},
+"every": {
+"required": false,
+"type": "int"
+},
+"node": {
+"required": true,
+"type": "node"
+}
+},
+"sim.restart": {
+"node": {
+"required": false,
+"type": "node"
+}
+},
+"status": {},
+"studio": {
+"action": {
+"required": true,
+"type": "text"
+},
+"args": {
+"required": false,
+"type": "list"
+},
+"fields": {
+"required": false,
+"type": "object"
+}
+},
+"timeline": {
+"action": {
+"required": true,
+"type": "text"
+},
+"args": {
+"required": false,
+"type": "list"
+},
+"fields": {
+"required": false,
+"type": "object"
+},
+"noun": {
+"required": true,
+"type": "text"
+}
+},
+"transport": {
+"action": {
+"required": true,
+"type": "text"
+},
+"bpm": {
+"required": false,
+"type": "number"
+},
+"seconds": {
+"required": false,
+"type": "number"
+}
+},
+"tree.add": {
+"items": {
+"required": true,
+"type": "any"
+},
+"path": {
+"required": true,
+"type": "text"
+}
+},
+"tree.diff": {
+"from": {
+"required": true,
+"type": "text"
+},
+"to": {
+"required": false,
+"type": "text"
+},
+"under": {
+"required": false,
+"type": "text"
+}
+},
+"tree.find": {
+"count": {
+"required": false,
+"type": "int"
+},
+"deep": {
+"required": false,
+"type": "bool"
+},
+"show": {
+"required": false,
+"type": "list"
+},
+"under": {
+"required": false,
+"type": "text"
+},
+"where": {
+"required": false,
+"type": "text"
+}
+},
+"tree.get": {
+"depth": {
+"required": false,
+"type": "int"
+},
+"path": {
+"required": false,
+"type": "text"
+},
+"}": {
+"required": false,
+"type": "any"
+}
+},
+"tree.remove": {
+"path": {
+"required": true,
+"type": "text"
+}
+},
+"tree.set": {
+"path": {
+"required": false,
+"type": "text"
+},
+"value": {
+"required": false,
+"type": "any"
+},
+"values": {
+"required": false,
+"type": "object"
+},
+"was": {
+"required": false,
+"type": "any"
+}
+},
+"tree.try": {
+"calls": {
+"required": true,
+"type": "list"
+},
+"then": {
+"required": false,
+"type": "list"
+}
+},
+"undo": {
+"any": {
+"required": false,
+"type": "bool"
+}
+},
+"undo.back": {
+"since": {
+"required": true,
+"type": "int"
+}
+},
+"undo.join": {
+"label": {
+"required": false,
+"type": "text"
+},
+"since": {
+"required": true,
+"type": "int"
+}
+},
+"undo.mark": {
+"label": {
+"required": false,
+"type": "text"
+}
+},
+"unmod": {
+"dst": {
+"required": true,
+"type": "node"
+},
+"key": {
+"required": true,
+"type": "text"
+}
+},
+"validate_patch_text": {
+"strict": {
+"required": false,
+"type": "bool"
+},
+"text": {
+"required": true,
+"type": "text"
+}
+},
+"variants": {
+"across": {
+"required": false,
+"type": "int"
+},
+"at": {
+"required": false,
+"type": "number"
+},
+"look": {
+"required": false,
+"type": "node"
+},
+"measure": {
+"required": false,
+"type": "object"
+},
+"options": {
+"required": false,
+"type": "list"
+},
+"path": {
+"required": false,
+"type": "text"
+},
+"size": {
+"required": false,
+"type": "int"
+},
+"values": {
+"required": false,
+"type": "list"
+},
+"want": {
+"required": false,
+"type": "any"
+}
+},
+"variants.pick": {
+"n": {
+"required": true,
+"type": "int"
+},
+"name": {
+"required": false,
+"type": "text"
+},
+"remember": {
+"required": false,
+"type": "bool"
+}
+},
+"verify": {
+"checks": {
+"required": false,
+"type": "list"
+}
+},
+"view2d": {
+"action": {
+"required": true,
+"type": "text"
+},
+"args": {
+"required": false,
+"type": "list"
+},
+"fields": {
+"required": false,
+"type": "object"
+}
+},
+"view2d.act": {
+"action": {
+"required": true,
+"type": "text"
+},
+"file": {
+"required": false,
+"type": "text"
+},
+"flag": {
+"required": false,
+"type": "bool"
+},
+"layers": {
+"required": false,
+"type": "any"
+},
+"text": {
+"required": false,
+"type": "text"
+},
+"values": {
+"required": false,
+"type": "list"
+},
+"with": {
+"required": false,
+"type": "text"
+}
+},
+"view2d.actions": {
+"find": {
+"required": false,
+"type": "text"
+},
+"layers": {
+"required": false,
+"type": "any"
+},
+"limit": {
+"required": false,
+"type": "int"
+}
+},
+"watch": {
+"id": {
+"required": false,
+"type": "int"
+},
+"under": {
+"required": false,
+"type": "text"
+}
+},
+"why": {
+"node": {
+"required": true,
+"type": "node"
+}
+},
+"why.pixel": {
+"node": {
+"required": true,
+"type": "node"
+},
+"x": {
+"required": false,
+"type": "number"
+},
+"y": {
+"required": false,
+"type": "number"
+}
+},
+"why.slow": {
+"export": {
+"required": false,
+"type": "bool"
+},
+"frames": {
+"required": false,
+"type": "int"
+}
+},
+"why.sound": {
+"at": {
+"required": false,
+"type": "number"
+},
+"node": {
+"required": true,
+"type": "node"
+}
+},
+"why.still": {
+"node": {
+"required": true,
+"type": "node"
+},
+"seconds": {
+"required": false,
+"type": "number"
+}
+}
+},
+"version": "1.0"
+}

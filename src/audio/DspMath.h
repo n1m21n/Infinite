@@ -238,6 +238,57 @@ namespace DspMath
       kWavePulse,
    };
 
+   // PolyBLEP: 2nd-order polynomial approximation of the band-limited
+   // step, applied within one sample (dt = phaseInc) of a discontinuity.
+   inline float PolyBlepCorrection(double t, double dt)
+   {
+      if (dt <= 0.0)
+         return 0.0f;
+      if (t < dt)
+      {
+         const double x = t / dt;
+         return (float)(x + x - x * x - 1.0);
+      }
+      if (t > 1.0 - dt)
+      {
+         const double x = (t - 1.0) / dt;
+         return (float)(x * x + x + x + 1.0);
+      }
+      return 0.0f;
+   }
+
+   // Band-limited sawtooth in [-1, 1] for arbitrary phase (wrapped to [0, 1))
+   // and phase increment dt = freq / sampleRate (clamped to [0, 0.5]).
+   inline float PolyBlepSaw(double phase, double dt)
+   {
+      if (!(phase == phase) || !(dt == dt))
+         return 0.0f;
+      const double p = phase - floor(phase);
+      const double d = dt < 0.0 ? 0.0 : (dt > 0.5 ? 0.5 : dt);
+      float out = (float)(2.0 * p - 1.0);
+      out -= PolyBlepCorrection(p, d);
+      return out;
+   }
+
+   // Band-limited pulse/square wave in [-1, 1] for arbitrary phase (wrapped
+   // to [0, 1)), phase increment dt = freq / sampleRate, and pulse width pw
+   // (clamped to [0.02, 0.98]).
+   inline float PolyBlepPulse(double phase, double dt, double pw)
+   {
+      if (!(phase == phase) || !(dt == dt) || !(pw == pw))
+         return 0.0f;
+      const double p = phase - floor(phase);
+      const double d = dt < 0.0 ? 0.0 : (dt > 0.5 ? 0.5 : dt);
+      const double w = pw < 0.02 ? 0.02 : (pw > 0.98 ? 0.98 : pw);
+      float out = p < w ? 1.0f : -1.0f;
+      out += PolyBlepCorrection(p, d);
+      double shifted = p - w;
+      if (shifted < 0.0)
+         shifted += 1.0;
+      out -= PolyBlepCorrection(shifted, d);
+      return out;
+   }
+
    struct PolyBlepOsc
    {
       double phase = 0.0;    // 0..1
@@ -331,23 +382,9 @@ namespace DspMath
          return atPhase < pw ? (atPhase / pw) * 0.5 : 0.5 + (atPhase - pw) / (1.0 - pw) * 0.5;
       }
 
-      // PolyBLEP: 2nd-order polynomial approximation of the band-limited
-      // step, applied within one sample (dt = phaseInc) of a discontinuity.
       static float BlepCorrection(double t, double dt)
       {
-         if (dt <= 0.0)
-            return 0.0f;
-         if (t < dt)
-         {
-            const double x = t / dt;
-            return (float)(x + x - x * x - 1.0);
-         }
-         if (t > 1.0 - dt)
-         {
-            const double x = (t - 1.0) / dt;
-            return (float)(x * x + x + x + 1.0);
-         }
-         return 0.0f;
+         return PolyBlepCorrection(t, dt);
       }
    };
 

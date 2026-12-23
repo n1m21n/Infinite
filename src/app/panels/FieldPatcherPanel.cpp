@@ -734,7 +734,7 @@ namespace
          for (int i = 0; i < 2; i++)
             if (MenuParts::Item(T(kDocks[i]), nullptr, gFieldPatcherDock == kCodes[i]))
                gFieldPatcherDock = kCodes[i];
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       MenuParts::Separator();
       if (MenuParts::Item(T("Close Field Patcher")))
@@ -816,7 +816,7 @@ namespace
             for (const Field::BoxSpec* spec : list)
                if ((int)spec->family == f && listed(*spec) && !added)
                   row(*spec);
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
       }
       else
@@ -1756,7 +1756,7 @@ namespace
             for (int k = c * perKind; k < Field::kPatcherStarterCount && (k < (c + 1) * perKind || c == kKindCount - 1); k++)
                if (MenuParts::Item(T(Field::kPatcherStarters[k].name)))
                   FieldPatcherOpenStarter(k);
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
          MenuParts::Separator();
          DockItem();

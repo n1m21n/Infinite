@@ -1072,6 +1072,18 @@ inline std::string sLastRender, sStillPath;
 bool EndsWith(const std::string& text, const char* tail);
 [[maybe_unused]] inline int sAuditDialogs = 0;   // UI audit: native dialogs it asked for (and did not open)
 bool AuditNoDialog();
+// An agent's call in progress (View2DActions.cpp): file dialogs take its path.
+inline struct AgentFileAsk
+{
+   bool on = false, asked = false;
+   std::string path;
+} sAgentFile;
+std::string AskSaveFile(const std::string& name, const std::string& ext);
+std::string AskSaveRender(const std::string& name, bool video);
+std::string AskOpenImage();
+std::vector<std::string> AskOpenFiles(const char* title, const std::vector<std::string>& exts);
+void PixelSelectionMenu(Scene2DNode* doc);
+void HandleDocKeys(Scene2DNode* doc, bool cmd, bool shift, bool alt);
 void RenderImage();
 void RenderAnimation(Scene2DNode* doc);
 void PumpStill();

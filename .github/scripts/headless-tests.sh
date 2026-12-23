@@ -179,6 +179,49 @@ else
    status=1
 fi
 
+# --- sequencing and timing (Linux) -------------------------------------------
+# Note timing across sample rates, block sizes, tempo, loop and seek; .mid round
+# trip; Piano Roll note model and playback. Mixer routing is part of DSPTEST.
+# The Arrange checks open a window, so they need xvfb-run and self-close.
+if [ "$UNAME_S" = "Linux" ]; then
+   check_verdict INFINITE_SEQTIMINGTEST "SEQTIMINGTEST OK"
+   for var in INFINITE_MIDIFILETEST INFINITE_PIANOROLLTEST; do
+      echo "== $var"
+      if env "$var=1" "$BIN"; then
+         echo "   pass"
+      else
+         echo "   FAIL (exit $?)"
+         status=1
+      fi
+   done
+
+   echo "== pianoroll-check"
+   if "$(dirname "$BIN")/pianoroll-check" > /dev/null; then
+      echo "   pass"
+   else
+      echo "   FAIL"
+      "$(dirname "$BIN")/pianoroll-check" | grep FAIL
+      status=1
+   fi
+
+   if command -v xvfb-run >/dev/null 2>&1; then
+      for pair in "ARRANGE:arrange test: all  OK" "ARRANGEEDIT:arrange edit test: all  OK" "ARRANGEAUDIO:arrange audio test: all  OK"; do
+         var="INFINITE_${pair%%:*}TEST"
+         echo "== $var"
+         out="$(env "$var=1" INFINITE_EXITAFTER=900 timeout 300 xvfb-run -a -s "-screen 0 1600x900x24" "$BIN" 2>&1)"
+         if printf '%s\n' "$out" | grep -q "${pair#*:}"; then
+            echo "   pass"
+         else
+            echo "   FAIL (no '${pair#*:}' in output)"
+            printf '%s\n' "$out" | tail -20
+            status=1
+         fi
+      done
+   else
+      echo "== Arrange checks SKIP (no xvfb-run)"
+   fi
+fi
+
 # --- crash-only (baseline too large to gate on) ----------------------------
 
 echo "== INFINITE_AUDIOPARAMSWEEPTEST (crash check only)"

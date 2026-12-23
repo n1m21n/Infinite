@@ -6,6 +6,7 @@
 
 #include "core/AudioCable.h"
 #include "core/INode.h"
+#include "audio/AudioMod.h"
 #include "audio/EffectDefs.h"
 
 class AudioEffectRuntime; // AudioNode subclass, defined in AudioEffectNode.cpp
@@ -32,7 +33,7 @@ class AudioEffectRuntime; // AudioNode subclass, defined in AudioEffectNode.cpp
 // MixerNode and WavetableNode all hand-write their own body despite sharing
 // the BeginAudioBody/AudioKnobRow/BeginAudioSection grammar) - see
 // audio-node-ui-system.md.
-class AudioEffectNode : public INode, public IAudioSource
+class AudioEffectNode : public INode, public IAudioSource, public AudioMod::IAudioModTarget
 {
 public:
    static INode* CreateFor(const EffectDef& def) { return new AudioEffectNode(def); }
@@ -122,6 +123,12 @@ public:
    // points at why a set file could not be used, or at an empty string.
    int ReadImpulseEnvelope(float* outDb, int maxCount, float* seconds, bool* building = nullptr,
                            bool* usingFile = nullptr, const std::string** fileError = nullptr);
+   // AudioMod::IAudioModTarget: routes audio-thread-capable modulators straight
+   // into AudioEffectRuntime's lock-free PlanBox, bypassing ParamMailbox's 60 Hz step.
+   int AudioModParamFor(const float* member) const override;
+   void PublishAudioModPlan(const AudioMod::Plan& plan) override;
+   bool SupportsKernelAudioMod() const;
+
    // Main thread only. See IEffectKernel::Preparing.
    bool KernelPreparing() const;
    // Kernel-published extra meter values beyond AudioEffectRuntime's own

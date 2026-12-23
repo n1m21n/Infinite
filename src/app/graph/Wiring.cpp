@@ -427,11 +427,15 @@ namespace app
       if (dynamic_cast<DepthProjectionNode*>(gn.node.get()) != nullptr)
          return 2; // depth and optional color
       if (dynamic_cast<ClothNode*>(gn.node.get()) != nullptr)
-         return 2; // geo, optional collider
+         return 3; // geo, optional collider, optional wind
       if (dynamic_cast<ParticleSystemNode*>(gn.node.get()) != nullptr)
-         return 1; // optional geometry to be born on
+         return 3; // optional geometry to be born on, optional wind, optional collider
+      if (dynamic_cast<WindFieldNode*>(gn.node.get()) != nullptr)
+         return 1; // another Wind Field
+      if (dynamic_cast<WalkerNode*>(gn.node.get()) != nullptr)
+         return 2; // optional ground to walk on, optional wind field
       if (dynamic_cast<RigidBodyNode*>(gn.node.get()) != nullptr)
-         return 1;
+         return 2; // the pieces, optional walker that bumps into them
       if (dynamic_cast<JoinGeometryNode*>(gn.node.get()) != nullptr)
          return JoinGeometryNode::kSlots;
       if (dynamic_cast<MetaBallNode*>(gn.node.get()) != nullptr)
@@ -504,6 +508,10 @@ namespace app
          return 3; // image (the dye), force, obstacles
       if (dynamic_cast<VolumeNode*>(gn.node.get()) != nullptr)
          return 1;
+      if (dynamic_cast<SmokeNode*>(gn.node.get()) != nullptr)
+         return 4; // image behind, emitter, collider, wind
+      if (dynamic_cast<SimBoxNode*>(gn.node.get()) != nullptr)
+         return 4; // source, collider, wind, optional walker (Liquid, Sand)
       if (dynamic_cast<ReactionDiffusionNode*>(gn.node.get()) != nullptr)
          return 1;
       if (dynamic_cast<WaveTerrainNode*>(gn.node.get()) != nullptr)
@@ -658,6 +666,8 @@ namespace app
          return slot == 0 ? &fluid->Input() : (slot == 1 ? &fluid->Force() : (slot == 2 ? &fluid->Obstacles() : nullptr));
       if (auto* vol = dynamic_cast<VolumeNode*>(gn.node.get()))
          return slot == 0 ? &vol->Input() : nullptr;
+      if (auto* smoke = dynamic_cast<SmokeNode*>(gn.node.get()))
+         return slot == 0 ? &smoke->Input() : nullptr;
       if (auto* rd = dynamic_cast<ReactionDiffusionNode*>(gn.node.get()))
          return slot == 0 ? &rd->Input() : nullptr;
       if (auto* wt = dynamic_cast<WaveTerrainNode*>(gn.node.get()))
@@ -859,6 +869,8 @@ namespace app
       }
       else if (dstMaterial != nullptr && slot == MaterialNode::kLayerSlot)
          return dynamic_cast<MaterialNode*>(srcGeometry) != nullptr; // row 4.1: a Material only (one on itself is ignored)
+      else if (dstNode->node->GeometryInputSlot(slot) != nullptr && strcmp(dstNode->node->InputLabel(slot), "wind") == 0)
+         return dynamic_cast<IWindSource*>(srcGeometry) != nullptr; // only a Wind Field blows
       else if (dstNode->node->GeometryInputSlot(slot) != nullptr)
          return srcGeometry != nullptr && srcCamera == nullptr && srcLight == nullptr;
       else if (dstMaterial != nullptr)
@@ -972,6 +984,11 @@ namespace app
    {
       if (src == dst)
          return true;
+      // An Audio Feedback node breaks the cycle with a 1-block delay, so
+      // patching into its input is always legal and the walk does not cross it
+      // (mirroring WouldCreateGeometryCycle for Feedback 3D).
+      if (AudioNode* dstAudio = AudioNodeOfAny(dst); dstAudio != nullptr && dstAudio->IsFeedbackNode())
+         return false;
       std::vector<INode*> stack{ dst };
       std::set<INode*> visited;
       while (!stack.empty())
@@ -982,6 +999,8 @@ namespace app
             continue;
          for (GraphNode& gn : gNodes)
          {
+            if (AudioNode* gnAudio = AudioNodeOfAny(gn.node.get()); gnAudio != nullptr && gnAudio->IsFeedbackNode())
+               continue;
             for (int slot = 0; slot < kMaxAudioSlots; slot++)
             {
                AudioCable* cable = gn.node->AudioInputSlot(slot);
