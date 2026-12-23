@@ -1160,8 +1160,10 @@ namespace app
             if (index >= 0)
                outResult = { { "index", index } };
          }
-         else
+         else if (action == "get" || action.empty())
             outResult = { { "text", SampleStudioSerialize() } };
+         else if (!SampleStudioRun(action, args.empty() ? std::string() : args[0], fields, outResult, outError) && outError.empty())
+            outError = "studio " + action + " failed";
       }
       catch (const nlohmann::json::exception& e)
       {

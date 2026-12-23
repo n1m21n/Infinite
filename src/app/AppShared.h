@@ -6092,6 +6092,7 @@ bool SampleStudioGenerate(const std::string& part, int bars, std::string& err);
 void SampleStudioStatus(bool& busy, bool& ready, std::string& name, double& seconds);
 std::string SampleStudioExportWav(const std::string& path);
 int SampleStudioToNode(const std::string& type, std::string& err);
+bool SampleStudioRun(const std::string& what, const std::string& arg, const nlohmann::json& fields, nlohmann::json& out, std::string& err);
 // True while the pointer is over the Studio's waveform: its keys (split, join, zoom, undo) beat the canvas's.
 extern bool gSampleStudioClaimedKeys;
 // The Studio's screen rect last frame, so a file dropped on it isn't also dropped on the canvas.

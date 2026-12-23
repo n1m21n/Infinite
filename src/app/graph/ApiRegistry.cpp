@@ -498,7 +498,7 @@ namespace app::api
       Old("timeline", "session", "Clip launcher", "action:text! args:list fields:object", true);
       Old("timeline", "notes", "Read and write notes in a clip", "action:text! args:list fields:object", true);
       Old("timeline", "launch_quantize", "When launched clips start", "action:text! args:list");
-      Old("instruments", "studio", "Sample studio: generate, export", "action:text! args:list fields:object", true);
+      Old("instruments", "studio", "Sample studio: generate, slice, edit, zoom, record, export. set|generate|status|export|node|slices|tool|zoom|select|split|slice|join|clear|normalise|copy|paste|delete|duplicate|play|samplers|save|record|settings", "action:text! args:list fields:object", true);
       Old("performance", "perf", "Performance panel controls", "action:text! args:list fields:object", true);
       Old("view2d", "view2d", "Every 2D View layer, paint and selection command", "action:text! args:list fields:object", true);
       Old("nodes", "node", "A node's menu: rename, params or viewport on|off, window, panel, timeline or session, drum, mixer, pianoroll, preset", "node:node! action:text! args:list", true);

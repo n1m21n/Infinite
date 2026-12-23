@@ -98,7 +98,7 @@ mixer | Measure loudness of the mix |
 drums | Set a step | set
 drums | Load a sample on a lane | set
 drums | Generate a loop | studio:generate
-drums | Slice at transients |
+drums | Slice at transients | studio:slice
 drums | Read a loop's settings | studio
 drums | Edit a slice's level, pitch and fades | studio:set
 instruments | Add a synth and play it | add
@@ -106,7 +106,7 @@ instruments | Pick a preset by name |
 instruments | Save a preset |
 instruments | Load a plugin |
 instruments | Set a plugin's control |
-instruments | Play a note now |
+instruments | Play a note now | note.play
 analysis | Loudness and peaks of a sound | measure.audio
 analysis | Spectrum of a sound |
 analysis | Find beats and tempo |
@@ -115,7 +115,7 @@ analysis | Compare two sounds |
 analysis | Split a song into stems |
 curves | Read a curve's points | curve.get
 curves | Set a curve's points | curve.set
-curves | Pick a ready shape |
+curves | Pick a ready shape | curve.edit:stamp
 performance | Add a control | perf:add
 performance | Move a control | perf:set
 render | Save a frame | render_frame

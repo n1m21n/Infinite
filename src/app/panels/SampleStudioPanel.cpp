@@ -3653,6 +3653,203 @@ int SampleStudioToNode(const std::string& type, std::string& err)
    return -1;
 }
 
+// `studio <verb>`: the Studio's toolbar, wave menu and keys. Times are seconds of the source, slices count from 0.
+bool SampleStudioRun(const std::string& what, const std::string& arg, const nlohmann::json& fields, nlohmann::json& out, std::string& err)
+{
+   Studio& s = S();
+   gSampleStudioOpen = true;
+   const auto state = [&]() {
+      nlohmann::json slices = nlohmann::json::array();
+      const double sr = Sr();
+      for (int i = 0; i < s.doc.Count(); i++)
+         slices.push_back({ { "start", (double)s.doc.slices[(size_t)i].start / sr }, { "end", (double)s.doc.EndOf(i) / sr } });
+      out = { { "slices", slices }, { "selected", SelectedIndices() }, { "tool", s.tool == 1 ? "blade" : s.tool == 2 ? "hand" : "select" },
+              { "view", { s.viewStart / sr, s.viewLen / sr } }, { "seconds", (double)Frames() / sr }, { "recording", s.recording } };
+   };
+   if (what == "slices")
+   {
+      state();
+      return true;
+   }
+   if (what == "tool")
+   {
+      if (arg != "select" && arg != "blade" && arg != "hand")
+      {
+         err = "studio tool select|blade|hand";
+         return false;
+      }
+      s.tool = arg == "blade" ? 1 : arg == "hand" ? 2 : 0;
+      state();
+      return true;
+   }
+   if (what == "settings")
+   {
+      s.settingsOpen = arg != "off";
+      return true;
+   }
+   if (what == "record")
+   {
+      if (arg == "stop")
+         StopRecording(true);
+      else if (!HasAudioInput())
+      {
+         err = "there is no audio input to record from";
+         return false;
+      }
+      else
+         StartRecording();
+      state();
+      return true;
+   }
+   if (!s.src || s.busy)
+   {
+      err = s.busy ? "the take is still being made" : "the Sample studio is empty: studio generate first";
+      return false;
+   }
+   const auto frameOf = [&](const char* key) { return (int64_t)std::llround(fields.value(key, 0.0) * Sr()); };
+   if (what == "zoom")
+   {
+      const double mid = s.viewStart + s.viewLen * 0.5;
+      if (arg == "in")
+         ZoomAround(mid, 0.8);
+      else if (arg == "out")
+         ZoomAround(mid, 1.25);
+      else if (arg == "fit")
+         ViewAll();
+      else if (arg == "selection" && !SelectedIndices().empty())
+         ZoomToSelection();
+      else
+      {
+         err = "studio zoom in|out|fit|selection (selection needs a selected slice)";
+         return false;
+      }
+   }
+   else if (what == "select")
+   {
+      if (arg == "next" || arg == "prev")
+         SelectStep(arg == "next" ? 1 : -1);
+      else
+      {
+         s.sel.clear();
+         for (const nlohmann::json& i : fields.value("slices", nlohmann::json::array()))
+            if (i.get<int>() >= 0 && i.get<int>() < s.doc.Count())
+               s.sel.push_back(s.doc.slices[(size_t)i.get<int>()].id);
+         if (s.sel.empty())
+         {
+            err = "studio select next|prev, or slices=[0,1]";
+            return false;
+         }
+         s.primary = s.sel.front();
+      }
+   }
+   else if (what == "split")
+      Split(frameOf("at"));
+   else if (what == "slice")
+   {
+      // by hand-placed slices: the command is the confirmation the dialog asks for.
+      s.replaceConfirmed = true;
+      if (arg == "transients")
+         SliceByTransients(fields.value("sensitivity", 65.0f));
+      else if (arg == "grid")
+         SliceByGrid(FramesPerBeat() * fields.value("beats", 1.0));
+      else if (arg == "equal")
+         SliceEqual(std::clamp(fields.value("count", 8), 2, SliceSet::kMaxSlices));
+      else
+      {
+         s.replaceConfirmed = false;
+         err = "studio slice transients|grid|equal (sensitivity=40..85, beats=0.25, count=8)";
+         return false;
+      }
+      s.replaceConfirmed = false;
+   }
+   else if (what == "normalise")
+   {
+      if (!s.heard)
+      {
+         err = "the edit has not been rendered yet; try again";
+         return false;
+      }
+      Normalise();
+   }
+   else if (what == "clear")
+      ClearSlices();
+   else if (what == "paste")
+   {
+      if (!s.clip)
+      {
+         err = "nothing copied: studio copy first";
+         return false;
+      }
+      if (fields.contains("at"))
+         InsertClip(*s.clip, frameOf("at"));
+      else
+         Paste();
+   }
+   else if (what == "join" || what == "delete" || what == "copy" || what == "duplicate" || what == "play" || what == "samplers")
+   {
+      if (SelectedIndices().empty())
+      {
+         err = "select a slice first: studio select slices=[0]";
+         return false;
+      }
+      if (what == "join")
+         JoinSelected();
+      else if (what == "delete")
+         DeleteSelected();
+      else if (what == "copy")
+         CopySelected();
+      else if (what == "duplicate")
+         DuplicateSelected();
+      else if (what == "samplers")
+         SelectedToSamplers();
+      else
+      {
+         SetStudioAudio(true);
+         Audition(s.doc.IndexOfId(s.primary));
+      }
+   }
+   else if (what == "save")
+   {
+      // The Export menu: wav (24-bit), wav16, flac, mp3; or slices, one file per slice into a folder.
+      const std::string path = fields.value("path", std::string());
+      if (arg == "slices")
+      {
+         const std::vector<std::string> paths = WriteSlices(path);
+         if (paths.empty())
+         {
+            err = "no slice could be written";
+            return false;
+         }
+         NoteKept("slices");
+         out = { { "paths", paths } };
+         return true;
+      }
+      const bool wav16 = arg == "wav16", flac = arg == "flac", mp3 = arg == "mp3";
+      if (!wav16 && !flac && !mp3 && arg != "wav")
+      {
+         err = "studio save wav|wav16|flac|mp3|slices [path=]";
+         return false;
+      }
+      const std::string made = WriteEdit(path, flac ? "flac" : mp3 ? "mp3" : "wav",
+                                         flac ? AudioFileWriter::Format::Flac : mp3 ? AudioFileWriter::Format::Mp3 : AudioFileWriter::Format::Wav,
+                                         wav16 || mp3 ? 16 : 24);
+      if (made.empty())
+      {
+         err = "could not write the file";
+         return false;
+      }
+      out = { { "path", made } };
+      return true;
+   }
+   else
+   {
+      err = "studio set|generate|status|export|node|slices|tool|zoom|select|split|slice|join|clear|normalise|copy|paste|delete|duplicate|play|samplers|save|record|settings";
+      return false;
+   }
+   state();
+   return true;
+}
+
 static bool sStudioDrawn = false;
 
 // Every frame the Studio is closed: however it was closed (rail, key, menu, patch load), its sound goes with it.

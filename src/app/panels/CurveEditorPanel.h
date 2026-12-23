@@ -4,6 +4,9 @@
 #pragma once
 
 #include <cstdint>
+#include <string>
+
+#include "json.hpp"
 
 #include "imgui.h"
 
@@ -22,4 +25,5 @@ namespace app
    void CurveEditorAddMotionGroup(int kind); // 0 Position, 1 Rotation, 2 Scale: X Y Z pages bound to the canvas selection
    void DrawCurveEditorDocked(const char* id, const ImVec2& size);
    void CurveEditorOpenNode(uint64_t uid); // open the panel on that MSEG node's page
+   bool CurveEditorRun(uint64_t uid, const std::string& what, const nlohmann::json& params, nlohmann::json& out, std::string& error);
 }

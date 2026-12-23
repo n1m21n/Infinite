@@ -1,6 +1,6 @@
 # Infinite API
 
-Contract 1.0, 197 commands. Written by `tools/api/contract.py --write`; the same text comes from `infinite api.help name=<command>`.
+Contract 1.0, 200 commands. Written by `tools/api/contract.py --write`; the same text comes from `infinite api.help name=<command>`.
 
 [analysis](#analysis) · [animation](#animation) · [audio](#audio) · [curves](#curves) · [field](#field) · [files](#files) · [help](#help) · [instruments](#instruments) · [materials](#materials) · [mesh](#mesh) · [mixer](#mixer) · [modulation](#modulation) · [nodes](#nodes) · [patch](#patch) · [performance](#performance) · [render](#render) · [scene](#scene) · [scene3d](#scene3d) · [simulation](#simulation) · [timeline](#timeline) · [tree](#tree) · [view2d](#view2d) · [window](#window)
 
@@ -954,6 +954,23 @@ Answers: version, graphics, limits, commands per area
 
 ## instruments
 
+### note.play
+
+Play a note now on a Keyboard or Piano Roll node (on:false lets it go), or hit a Drum Sequencer lane (pitch = lane)
+
+| argument | type | |
+|---|---|---|
+| `node` | node | needed |
+| `pitch` | int 0 to 127 | needed |
+| `velocity` | int 1 to 127 |  |
+| `on` | bool |  |
+
+Answers: pitch, on
+
+```json
+{"node": "synth", "pitch": 60}
+```
+
 ### plugin.control
 
 A loaded plugin's controls; set one by name, which also puts it on the node (changes the patch)
@@ -1002,7 +1019,7 @@ Answers: presets, now
 
 ### studio
 
-Sample studio: generate, export (changes the patch)
+Sample studio: generate, slice, edit, zoom, record, export. set|generate|status|export|node|slices|tool|zoom|select|split|slice|join|clear|normalise|copy|paste|delete|duplicate|play|samplers|save|record|settings (changes the patch)
 
 | argument | type | |
 |---|---|---|
@@ -1179,6 +1196,37 @@ Answers: the strip
 ```
 
 ## modulation
+
+### curve.edit
+
+Edit an MSEG curve as the Curve Editor does: draw, line, erase, bend, stamp a ready shape, interpolation, handles, reverse, invert, mirror, simplify, smooth, copy, paste, move points (changes the patch)
+
+| argument | type | |
+|---|---|---|
+| `node` | node | needed |
+| `do` | text |  |
+| `value` | text |  |
+| `points` | any |  |
+| `stroke` | list |  |
+| `at` | any |  |
+| `from` | any |  |
+| `to` | any |  |
+| `segment` | int |  |
+| `amount` | number |  |
+| `dx` | number |  |
+| `dy` | number |  |
+| `sx` | number |  |
+| `sy` | number |  |
+| `on` | bool |  |
+| `seed` | int |  |
+| `pulses` | int |  |
+| `steps` | int |  |
+
+Answers: points: [x, y, interpolation]
+
+```json
+{"do": "stamp", "node": 1, "value": "Sine"}
+```
 
 ### expr
 
@@ -2719,6 +2767,36 @@ Answers: actions: action, shortcut, can, on; count
 
 ```json
 {"find": "merge"}
+```
+
+### view2d.tool
+
+Pick a 2D View tool and use it at document pixels: blemish, flood erase, eyedropper, crop, patch, content-aware move, remove, mesh warp, distort, style pick, measure, and every brush tool as a stroke (changes the patch, cooks the patch)
+
+| argument | type | |
+|---|---|---|
+| `tool` | text |  |
+| `mode` | text |  |
+| `layer` | any |  |
+| `shape` | int |  |
+| `color` | list |  |
+| `from` | any |  |
+| `at` | list |  |
+| `points` | list |  |
+| `rect` | list |  |
+| `quad` | list |  |
+| `corners` | list |  |
+| `by` | list |  |
+| `source` | list |  |
+| `size` | number |  |
+| `tolerance` | int |  |
+| `subtract` | bool |  |
+| `deletePixels` | bool |  |
+
+Answers: tool, and what it did
+
+```json
+{"at": [200, 150], "tool": "blemish"}
 ```
 
 ## window

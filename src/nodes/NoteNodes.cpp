@@ -772,6 +772,8 @@ AudioNode* KeyboardNode::GetAudioNode()
 
 void KeyboardNode::SetKeyState(int note, bool down)
 {
+   if (note >= 0 && note <= 127)
+      down = down || mApiKey[note];
    if (note < 0 || note > 127 || mKeyDown[note] == down)
       return;
    mKeyDown[note] = down;

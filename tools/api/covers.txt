@@ -218,3 +218,34 @@ menu\.PerfPanel\.(Listening X\.\.\. \(Move MIDI CC\)|Listening Y\.\.\. \(Move MI
 menu\.PerfPanel\.(Bottom|Right|Left|Top|Close Performance)$ => panel
 saved\.Perf\.(boolName|midiDevice|midiChannel|midiController|midiIsNote|midiDeviceY|midiChannelY|midiControllerY|midiIsNoteY)$ => perf:set
 saved\.PerfLayout\.cellSize$ => perf:layout
+# --- curve editor, drum panel, sample studio, notes (checked live on Linux) ---
+key\.CeSnap$ => curve.edit:view
+key\.CeQuantise$|menu\.CurveEditorPanel\.Quantise to Grid$ => curve.edit:quantise
+key\.CeNext$ => curve.edit:view
+key\.CeInterp[1-5]$|menu\.CurveEditorPanel\.Curve$ => curve.edit:interp
+menu\.CurveEditorPanel\.Copy$ => curve.edit:copy
+menu\.CurveEditorPanel\.Paste$ => curve.edit:paste
+menu\.CurveEditorPanel\.Delete$ => curve.edit:delete
+menu\.CurveEditorPanel\.Save This Shape$ => curve.edit:save
+tool\.Tool\.Pen$ => curve.edit:add
+tool\.Tool\.Transform$ => curve.edit:move
+tool\.Tool\.Line$ => curve.edit:line
+tool\.Tool\.Bend$ => curve.edit:bend
+tool\.Tool\.Stamp$ => curve.edit:stamp
+tool\.Tool\.Smooth$ => curve.edit:smooth
+menu\.DrumPanel\.(All lanes|Double pattern|Randomise|Clear|Open grooves folder)$ => node:drum
+key\.SsZoomSelection$|menu\.SampleStudioPanel\.(Zoom to selection|Zoom out|Zoom In|Zoom Out|Fit)$ => studio:zoom
+key\.(SsPrevSlice|SsNextSlice)$ => studio:select
+key\.SsAudition$|menu\.SampleStudioPanel\.Play slice$ => studio:play
+key\.SsRecord$ => studio:record
+menu\.SampleStudioPanel\.(Copy)$ => studio:copy
+menu\.SampleStudioPanel\.Paste at Playhead$ => studio:paste
+menu\.SampleStudioPanel\.Settings$ => studio:settings
+menu\.SampleStudioPanel\.(Select|Hand)$ => studio:tool
+menu\.SampleStudioPanel\.(WAV, 16-bit|FLAC|MP3|Each slice to a folder\.\.\.)$ => studio:save
+# --- 2D View menus, tools and free-transform modes (checked live on Linux) ---
+menu\.View2DActions\.Define Pattern$ => view2d.act
+menu\.View2DBars\.(Trace|Define Pattern|Capture Size|Include Tool Settings|Include Colour|Save Brush Preset|Update Preset|Rename Preset|Delete Preset|Subdivide Points|Simplify|Simplify More|Wave|Roughen|Twist|Bulge|Pinch)$ => view2d.act
+menu\.View2DEffects\.(All Settings|Duplicate|Release Clipping Mask|Create Clipping Mask|Duplicate Adjustment|Merge Down|New Document|Duplicate Document|Open PSD or ORA\.\.\.|New from Clipboard|Place Embedded\.\.\.|Export PSD\.\.\.|Export ORA\.\.\.|Delete Document)$ => view2d.act
+tool\.Tool\.k(Move|Crop|Pick|Node|Median|UndoBrush|ColourReplace|BgErase|FloodErase|SelBrush|RedEye|Blemish|Patch|Inpaint|MeshWarp|Perspective|StylePick|Measure|CAMove|PatternStamp)$ => view2d.tool
+tool\.FreeMode\.k\w+$ => view2d.tool

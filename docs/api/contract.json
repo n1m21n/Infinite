@@ -189,6 +189,80 @@
 "type": "node"
 }
 },
+"curve.edit": {
+"amount": {
+"required": false,
+"type": "number"
+},
+"at": {
+"required": false,
+"type": "any"
+},
+"do": {
+"required": false,
+"type": "text"
+},
+"dx": {
+"required": false,
+"type": "number"
+},
+"dy": {
+"required": false,
+"type": "number"
+},
+"from": {
+"required": false,
+"type": "any"
+},
+"node": {
+"required": true,
+"type": "node"
+},
+"on": {
+"required": false,
+"type": "bool"
+},
+"points": {
+"required": false,
+"type": "any"
+},
+"pulses": {
+"required": false,
+"type": "int"
+},
+"seed": {
+"required": false,
+"type": "int"
+},
+"segment": {
+"required": false,
+"type": "int"
+},
+"steps": {
+"required": false,
+"type": "int"
+},
+"stroke": {
+"required": false,
+"type": "list"
+},
+"sx": {
+"required": false,
+"type": "number"
+},
+"sy": {
+"required": false,
+"type": "number"
+},
+"to": {
+"required": false,
+"type": "any"
+},
+"value": {
+"required": false,
+"type": "text"
+}
+},
 "curve.get": {
 "count": {
 "required": false,
@@ -1616,6 +1690,24 @@
 "type": {
 "required": true,
 "type": "text"
+}
+},
+"note.play": {
+"node": {
+"required": true,
+"type": "node"
+},
+"on": {
+"required": false,
+"type": "bool"
+},
+"pitch": {
+"required": true,
+"type": "int"
+},
+"velocity": {
+"required": false,
+"type": "int"
 }
 },
 "notes": {
@@ -3222,6 +3314,76 @@
 "limit": {
 "required": false,
 "type": "int"
+}
+},
+"view2d.tool": {
+"at": {
+"required": false,
+"type": "list"
+},
+"by": {
+"required": false,
+"type": "list"
+},
+"color": {
+"required": false,
+"type": "list"
+},
+"corners": {
+"required": false,
+"type": "list"
+},
+"deletePixels": {
+"required": false,
+"type": "bool"
+},
+"from": {
+"required": false,
+"type": "any"
+},
+"layer": {
+"required": false,
+"type": "any"
+},
+"mode": {
+"required": false,
+"type": "text"
+},
+"points": {
+"required": false,
+"type": "list"
+},
+"quad": {
+"required": false,
+"type": "list"
+},
+"rect": {
+"required": false,
+"type": "list"
+},
+"shape": {
+"required": false,
+"type": "int"
+},
+"size": {
+"required": false,
+"type": "number"
+},
+"source": {
+"required": false,
+"type": "list"
+},
+"subtract": {
+"required": false,
+"type": "bool"
+},
+"tolerance": {
+"required": false,
+"type": "int"
+},
+"tool": {
+"required": false,
+"type": "text"
 }
 },
 "watch": {
