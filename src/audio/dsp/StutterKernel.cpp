@@ -72,8 +72,9 @@ void StutterKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*sid
       }
 
       // Short fades on every repeat edge. Each repeat is cut out of the signal, so a hard edge is a step in the
-      // waveform, and it clicks hardest on dense material such as a reverb tail. The live record-phase repeat keeps
-      // its attack (no fade-in) and, when the grain is the whole cycle, there is no edge to fade at all.
+      // waveform, and it clicks hardest on dense material such as a reverb tail. The live record-phase repeat fades in
+      // over 1 ms only, to keep its attack: the cycle before it faded out, so starting at full level is a step. When
+      // the grain is the whole cycle, there is no edge to fade at all.
       {
          const int chunk = mCurrentChunkSamples;
          const int fade = std::min((int)(0.002 * mSampleRate), chunk / 4);
@@ -83,6 +84,9 @@ void StutterKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*sid
             float gain = 1.0f;
             if (mCyclePos >= chunk && pos < fade)
                gain *= (float)(pos + 1) / (float)fade;
+            const int liveFade = std::min((int)(0.001 * mSampleRate), chunk / 4);
+            if (mCyclePos < liveFade && chunk < periodSamples)
+               gain *= (float)(mCyclePos + 1) / (float)liveFade;
             if ((mCyclePos >= chunk || chunk < periodSamples) && pos >= chunk - fade)
                gain *= (float)(chunk - pos) / (float)fade;
             const int toCycleEnd = periodSamples - mCyclePos;
