@@ -11,6 +11,7 @@
 // INFINITE_PAGEMENUSHOT=<dir>: one full-window shot per panel with the page menu open.
 // Plan: internal/plans/ui-system/panel-consistency-final-prompt.md (Step 2).
 #include "app/AppShared.h"
+#include "app/panels/CurveEditorPanel.h"
 #include "app/ui/design/UiDensity.h"
 #include "app/ui/design/components/PagePicker.h"
 #include "app/ui/design/components/SettingsWindow.h"
@@ -759,6 +760,58 @@ void RunPageMenuTest(int frameId, GLFWwindow* window)
       sNextFrame = frameId + 1;
       sStepFrom = -1;
    }
+}
+
+// Panels after a restart (INFINITE_PANELRESTARTTEST=write, then =read with the same HOME). Runs without
+// INFINITE_EXITAFTER, so both runs use the real workspace file and the real save-on-change path: the write run never
+// calls the save itself.
+void RunPanelRestartTest(int frameId, GLFWwindow* window)
+{
+   const char* mode = getenv("INFINITE_PANELRESTARTTEST");
+   static int sStage = 0;
+   static double sAt = 0.0;
+   static bool sOk = true;
+   const auto check = [](const char* what, bool ok) {
+      printf("PANELRESTARTTEST %s: %s\n", ok ? "pass" : "FAIL", what);
+      sOk = sOk && ok;
+   };
+   const auto finish = [&] {
+      printf("PANELRESTARTTEST %s %s\n", mode, sOk ? "OK" : "FAIL");
+      fflush(stdout);
+      sStage = 99;
+      glfwSetWindowShouldClose(window, GLFW_TRUE);
+   };
+   if (frameId < 6 || sStage == 99)
+      return;
+   const double now = ImGui::GetTime();
+   const auto about = [](float a, float b) { return std::fabs(a - b) < 1.0f; };
+   if (std::string(mode) == "read")
+   {
+      check("the Timeline comes back open at its height", gArrangePanelOpen && about(gArrangePanelHeight, 260.0f));
+      check("the Session comes back open at its height", gSessionPanelOpen && about(gSessionPanelHeight, 220.0f));
+      check("a panel changed on its own comes back", gCurveEditorOpen && about(gCurveEditorHeight, 230.0f));
+      finish();
+      return;
+   }
+   if (sStage == 0)
+   {
+      gArrangePanelOpen = true;
+      gArrangePanelHeight = 260.0f;
+      gSessionPanelOpen = true;
+      gSessionPanelHeight = 220.0f;
+      sAt = now;
+      sStage = 1;
+   }
+   else if (sStage == 1 && now - sAt > 3.0)
+   {
+      // Nothing but this panel changes now: it has to be noticed by itself.
+      gCurveEditorOpen = true;
+      gCurveEditorHeight = 230.0f;
+      sAt = now;
+      sStage = 2;
+   }
+   else if (sStage == 2 && now - sAt > 3.0)
+      finish();
 }
 
 // Panel controls (INFINITE_PANELCONTROLTEST), through real mouse events.
