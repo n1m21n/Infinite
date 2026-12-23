@@ -18,5 +18,10 @@ namespace app::api
       add("view2d.act", "Press a 2D View menu row or shortcut by name: merge, stamp, flatten, group, clip, layer via cut, canvas, guides, paths, type, snapshots, export",
           "action:text! {\"Layer > Merge Visible\", or just \"Merge Visible\"} layers:any {ids or names to act on; the user's selection otherwise} values:list {numbers its question asks for, in order} flag:bool {its question's tick} text:text {its question's text} with:text {Find and Replace: the new text} file:text {full path, for rows that open or save a file}",
           "did, changed, used, selected, layers", R"j({"action":"Merge Visible"})j", true, View2DAct);
+      add("view2d.tool", "Pick a 2D View tool and use it at document pixels: blemish, flood erase, eyedropper, crop, patch, content-aware move, "
+          "remove, mesh warp, distort, style pick, measure, and every brush tool as a stroke",
+          "tool:text mode:text layer:any shape:int color:list from:any at:list points:list rect:list quad:list corners:list by:list source:list size:number "
+          "tolerance:int subtract:bool deletePixels:bool", "tool, and what it did",
+          R"j({"tool":"blemish","at":[200,150]})j", true, View2DTool);
    }
 }

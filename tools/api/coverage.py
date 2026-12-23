@@ -27,14 +27,10 @@ def rules():
 
 
 def known_commands():
-    """Every command the app answers: the registry when it has been exported, and the handlers' own names."""
-    names = set()
+    """The one command list, as the app exports it. A name an old handler answers but the list does not hold
+    cannot be found or called by an agent, so it does not count."""
     reg = actions.ROOT / "docs/api/commands.json"
-    if reg.exists():
-        names |= {c["name"] for c in json.loads(reg.read_text())["commands"]}
-    for path in (actions.APP / "graph").glob("Rpc*.cpp"):
-        names |= set(re.findall(r'method [!=]= "(\w+)"', path.read_text()))
-    return names
+    return {c["name"] for c in json.loads(reg.read_text())["commands"]}
 
 
 def score():
@@ -43,7 +39,7 @@ def score():
     def put(dept, action, label, command):
         if command == "-":
             return
-        if command and re.split(r"[:.]", command)[0] not in commands and command not in commands:
+        if command and not {re.split(r"[:.]", command)[0], command.split(":")[0]} & commands:
             unknown.add(command)
         table[dept]["done" if command else "missing"].append((action, label, command))
     for action, dept, _, label, _ in actions.every():

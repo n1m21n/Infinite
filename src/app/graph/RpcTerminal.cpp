@@ -5,6 +5,8 @@
 #include <climits>
 #include <cstdlib>
 #include "app/AppShared.h"
+#include "audio/AudioEngine.h"
+#include "audio/MusicTime.h"
 #include "core/GestureRecorder.h"
 #include "platform/common/ProcessTree.h"
 
@@ -204,6 +206,60 @@ namespace app
             }
             ArrangeSetLoop(enabled, start, end);
          }
+         else if (action == "audio")
+         {
+            // The Start / Stop Audio key: the sound device on or off.
+            const bool on = params.value("enabled", !(AudioEngine::Instance().SampleRate() > 0.0));
+            if (!on)
+               AudioEngine::Instance().Stop();
+            else if (AudioEngine::Instance().SampleRate() <= 0.0 && !StartAudioEngine(outError))
+               return true;
+            outResult = { { "audio", AudioEngine::Instance().SampleRate() > 0.0 } };
+            return true;
+         }
+         else if (action == "signature")
+         {
+            tr.SetTimeSignature(params.value("numerator", tr.TimeSigNumerator()), params.value("denominator", tr.TimeSigDenominator()));
+            gPatchDirty = true;
+         }
+         else if (action == "key")
+         {
+            // key: C, C#, ... or 0-11. scale: a name as the menu lists it, or its place in that list.
+            static const char* const kKeys[] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
+            const auto& scales = MusicTime::ScaleTypeList();
+            if (params.contains("key"))
+            {
+               int root = params["key"].is_number() ? params["key"].get<int>() : -1;
+               if (params["key"].is_string())
+                  for (int i = 0; i < 12; i++)
+                     if (params["key"].get<std::string>() == kKeys[i])
+                        root = i;
+               if (root < 0 || root > 11)
+               {
+                  outError = "key is C, C#, D ... B, or 0 to 11";
+                  return true;
+               }
+               tr.SetKey(root);
+            }
+            if (params.contains("scale"))
+            {
+               int scale = params["scale"].is_number() ? params["scale"].get<int>() : -1;
+               if (params["scale"].is_string())
+                  for (int i = 0; i < (int)scales.size(); i++)
+                     if (scales[i] == params["scale"].get<std::string>())
+                        scale = i;
+               if (scale < 0 || scale >= (int)scales.size())
+               {
+                  std::string all;
+                  for (const std::string& n : scales)
+                     all += (all.empty() ? "" : ", ") + n;
+                  outError = "scale is one of: " + all;
+                  return true;
+               }
+               tr.SetScale(scale);
+            }
+            gPatchDirty = true;
+         }
          else
          {
             outError = "unknown transport action '" + action + "'";
@@ -211,7 +267,8 @@ namespace app
          }
          outResult = { { "playing", tr.IsPlaying() }, { "seconds", tr.Seconds() }, { "bpm", tr.Tempo() },
                        { "loopEnabled", tr.LoopEnabled() }, { "loopStart", tr.LoopStartBeats() },
-                       { "loopEnd", tr.LoopEndBeats() } };
+                       { "loopEnd", tr.LoopEndBeats() }, { "numerator", tr.TimeSigNumerator() },
+                       { "denominator", tr.TimeSigDenominator() }, { "key", tr.Key() }, { "scale", tr.Scale() } };
          return true;
       }
       if (method == "set_bypass")

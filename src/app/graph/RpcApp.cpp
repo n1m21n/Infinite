@@ -54,6 +54,8 @@ namespace app
             { "help", &gHelpOpen, nullptr, false },
             { "shortcuts", &gShortcutsOpen, nullptr, false },
             { "library", &gNodePanelOpen, nullptr, false },
+            { "about", &gShowAboutModal, nullptr, false },
+            { "diagnostics", &gShowDiagnosticsModal, nullptr, false },
          };
          return panels;
       }
@@ -570,8 +572,16 @@ namespace app
                }
                else if (params.contains("dock") && panel.dock == &gFieldPatcherDock && params.value("dock", std::string()) == "fill")
                   gFieldPatcherMaximised = true;   // Fill: the patcher takes the whole window, as its maximise button does
+               else if (params.contains("dock") && panel.dock == &gTerminalDock &&
+                        (params.value("dock", std::string()) == "fill" || params.value("dock", std::string()) == "floating"))
+               {
+                  gTerminalFill = params.value("dock", std::string()) == "fill";
+                  gTerminalFloating = !gTerminalFill;
+               }
                else if (params.contains("dock"))
                {
+                  if (panel.dock == &gTerminalDock)
+                     gTerminalFill = gTerminalFloating = false;
                   if (panel.dock == &gFieldPatcherDock)
                      gFieldPatcherMaximised = false;
                   const bool view = panel.dock == &gView2DDock || panel.dock == &gView3DDock;

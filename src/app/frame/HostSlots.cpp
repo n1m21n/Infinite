@@ -308,6 +308,43 @@ void HostSlotsFrame()
    }
 }
 
+bool SetHostAutomation(int nodeIndex, int paramIndex, bool on, int& slot, std::string& error)
+{
+   const GraphNode* gn = FindNodeByIndex(nodeIndex);
+   if (gn == nullptr)
+   {
+      error = "no such node";
+      return false;
+   }
+   for (size_t i = 0; i < gHostParams.size(); i++)
+   {
+      if (gHostParams[i].uid != gn->uid || gHostParams[i].param != paramIndex)
+         continue;
+      slot = gHostParams[i].slot;
+      if (!on)
+      {
+         PushUndoCheckpoint("Remove host automation");
+         gHostParams.erase(gHostParams.begin() + (std::ptrdiff_t)i);
+      }
+      return true;
+   }
+   slot = -1;
+   if (!on)
+      return true;
+   const PluginEngine::SlotMask used = UsedSlots();
+   for (int s = 0; s < PluginEngine::kSlotCount && slot < 0; s++)
+      if (!used.Test(s))
+         slot = s;
+   if (slot < 0)
+   {
+      error = "every host automation slot is in use";
+      return false;
+   }
+   PushUndoCheckpoint("Host automation");
+   gHostParams.push_back({ gn->uid, paramIndex, slot, std::string() });
+   return true;
+}
+
 void DrawParamHostAutomationMenuItem(int nodeIndex, int paramIndex)
 {
    if (!Platform::PluginModeActive())

@@ -7,6 +7,7 @@
 #include <filesystem>
 
 #include "app/AppShared.h"
+#include "core/FactoryPresets.h"
 #include "core/GestureRecorder.h"
 #include "core/Modulation.h"
 #include "nodes/AudioNodes.h"
@@ -257,6 +258,30 @@ namespace app::api
              !Presets<FieldPixelNode>(n, names, pick, now) && !Presets<FieldPrimitiveNode>(n, names, pick, now) && !Presets<FieldSynthNode>(n, names, pick, now) &&
              !Presets<FormulaNode>(n, names, pick, now) && !Presets<Sketch3DNode>(n, names, pick, now) && !Presets<SketchNode>(n, names, pick, now))
          {
+            // The factory presets (Gold, Glass and the rest of the materials, and the instruments').
+            if (const auto* factory = FactoryPresets::For(gn->typeName))
+            {
+               json list = json::array();
+               int found = -1;
+               for (size_t i = 0; i < factory->size(); i++)
+               {
+                  list.push_back((*factory)[i].name);
+                  if (p.contains("name") && (*factory)[i].name == p["name"].get<std::string>())
+                     found = (int)i;
+               }
+               if (p.contains("name") && found < 0)
+               {
+                  error = "no preset called '" + p["name"].get<std::string>() + "'; call without name for the list";
+                  return false;
+               }
+               if (found >= 0)
+               {
+                  FactoryPresets::Apply(n, gn->typeName, found);
+                  gPatchDirty = true;
+               }
+               out = { { "presets", list }, { "now", found >= 0 ? (*factory)[(size_t)found].name : std::string() } };
+               return true;
+            }
             error = NodeTitle(*gn) + " has no named presets; its settings are controls (get_params), and field.save keeps a kernel";
             return false;
          }

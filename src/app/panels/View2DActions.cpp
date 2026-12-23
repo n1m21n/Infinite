@@ -51,6 +51,35 @@ bool Walk(Scene2DNode* doc, const std::string& want, std::vector<AgentRow>* rows
       TypeMenu(doc);
    if (!a.pressed)
       SnapshotsMenu(doc);
+   if (!a.pressed)
+      Under("Document", [&] { DocumentRows(doc); });
+   if (!a.pressed)
+      Under("Brush Preset", [&] { BrushPresetRows(); });
+   if (!a.pressed)
+      Under("Trace", [&] { TraceRow(doc); });
+   if (!a.pressed)
+      Under("Pattern", [&]
+      {
+         if (MenuParts::Item(T("Define Pattern")))
+            DefinePattern(doc);
+      });
+   if (!a.pressed)
+      if (Shape* shape = PickedItem(doc))
+         Under("Deform", [&] { DeformRows(*shape); });
+   if (!a.pressed)
+      if (Layer* l = Active(doc))
+         if (l->kind == Kind::Adjust)
+         {
+            int remove = 0;
+            Under("Adjustment", [&] { AdjustmentRows(doc, *l, "v2dadj/" + std::to_string(sDocUid) + "/" + std::to_string(l->id), remove); });
+            if (remove != 0)
+            {
+               PushUndoCheckpoint("Delete adjustment");
+               doc->RemoveLayer(remove);
+               sSel.clear();
+               Touch();
+            }
+         }
    if (!a.pressed && FreeTransformOn(doc))
       Under("Transform", [&] { FreeTransformMenu(doc); });
    if (!a.pressed && doc->HasSelection())
@@ -307,6 +336,18 @@ bool View2DAct(const json& p, json& r, std::string& error)
    }
    if (sPending.what != Pending::None)
       RunPending(doc);
+   bool noName = false;
+   if (sPresetRename.open)
+   {
+      // Rename Preset asks for a name in a popup: `text` is that name.
+      sPresetRename.open = false;
+      const std::string name = p.value("text", std::string());
+      const int got = name.empty() ? -1 : RenamePreset(sPresetRename.user, sPresetRename.brush, sPresetRename.erase, name.c_str());
+      if (got >= 0)
+         (sPresetRename.erase ? sUserPickErase : sUserPick) = got;
+      else
+         noName = true;
+   }
    const bool noFile = sAgentFile.asked && sAgentFile.path.empty();
    sAgentFile = {};
    const std::string dialog = ClearDialogs(renameWas);
@@ -319,6 +360,12 @@ bool View2DAct(const json& p, json& r, std::string& error)
       gUndoStack.back().label = "Agent: " + row.path;
    }
    Scene2DNode* now = FindDoc();
+   if (noName)
+   {
+      error = "\"" + row.path + "\" wants a new name, not one another preset has, in `text`";
+      putBack();
+      return false;
+   }
    if (noFile || !dialog.empty())
    {
       error = noFile ? "\"" + row.path + "\" needs a file: give its full path in `file`" : "\"" + row.path + "\" only opens a dialog: " + dialog;
@@ -339,4 +386,319 @@ bool View2DAct(const json& p, json& r, std::string& error)
    Touch();
    return true;
 }
+
+// view2d.tool: pick a tool of the 2D View's bar and, given where, do what using it on the canvas does.
+// Coordinates are document pixels; a drag is points=[x0,y0,x1,y1,...].
+bool View2DTool(const json& p, json& r, std::string& error)
+{
+   Scene2DNode* doc = NeedDoc(error);
+   if (doc == nullptr)
+      return false;
+   static const char* const kNames[kToolCount] = {
+      "move", "crop", "hand", "zoom", "brush", "eraser", "fill", "eyedropper", "marquee", "lasso", "wand", "pen", "points",
+      "shape", "text", "gradient", "clone", "heal", "blur", "sharpen", "dodge", "burn", "sponge", "median", "undoBrush",
+      "colourReplace", "mixer", "bgErase", "floodErase", "selectionBrush", "objectSelect", "redEye", "blemish", "patch",
+      "remove", "meshWarp", "perspective", "stylePick", "measure", "contentMove", "patternStamp" };
+   const std::string name = p.value("tool", std::string());
+   int tool = -1;
+   for (int i = 0; i < kToolCount; i++)
+      if (name == kNames[i])
+         tool = i;
+   static const char* const kModes[kFreeModes] = { "any", "scale", "rotate", "skew", "distort", "perspective" };
+   int mode = -1;
+   if (p.contains("mode"))
+      for (int i = 0; i < kFreeModes; i++)
+         if (p.value("mode", std::string()) == kModes[i])
+            mode = i;
+   if (p.contains("mode") && mode < 0)
+   {
+      error = "mode is any, scale, rotate, skew, distort or perspective";
+      return false;
+   }
+   if (tool < 0 && mode < 0)
+   {
+      std::string all;
+      for (const char* n : kNames)
+         all += (all.empty() ? "" : ", ") + std::string(n);
+      error = "tool is one of: " + all;
+      return false;
+   }
+   if (p.contains("layer") && !PickLayers(doc, json::array({ p["layer"] }), error))
+      return false;
+   if (tool >= 0)
+      sTool = tool;
+   if (mode >= 0)
+      sFreeMode = mode;
+   const auto numbers = [&](const char* key) {
+      std::vector<float> out;
+      for (const json& v : p.value(key, json::array()))
+         if (v.is_number())
+            out.push_back(v.get<float>());
+      return out;
+   };
+   const std::vector<float> at = numbers("at"), points = numbers("points"), rect = numbers("rect"), quad = numbers("quad"),
+                            corners = numbers("corners"), by = numbers("by");
+   const bool used = !at.empty() || !points.empty() || !rect.empty() || !quad.empty() || !corners.empty() || !by.empty() ||
+                     p.contains("from");
+   const std::vector<float> colour = numbers("color");
+   if (colour.size() == 3)
+      std::copy(colour.begin(), colour.end(), sFg);
+   if (p.contains("shape"))
+   {
+      // Which shape of a vector layer is picked, as clicking it does; the Deform rows act on it.
+      sItemLayer = p.contains("layer") && !sSel.empty() ? sSel.front() : (Active(doc) != nullptr ? Active(doc)->id : 0);
+      sItem = p.value("shape", 0);
+      if (PickedItem(doc) == nullptr)
+      {
+         error = "layer= a vector layer and shape= its index, from 0";
+         return false;
+      }
+   }
+   r = { { "tool", tool >= 0 ? kNames[tool] : kNames[sTool] } };
+   if (mode >= 0)
+      r["mode"] = kModes[mode];
+   if (!used)
+      return true;
+
+   Layer* a = Active(doc);
+   const auto needPixels = [&]() {
+      if (a != nullptr && a->kind == Kind::Paint)
+         return true;
+      error = "this tool works on a paint layer: give layer= (view2d {\"op\":\"layers\"} lists them)";
+      return false;
+   };
+   const size_t undo0 = gUndoStack.size();
+   const auto step = [&](const char* label, bool ok, const char* why) {
+      if (ok)
+      {
+         Touch();
+         return true;
+      }
+      RollbackUndoTo(undo0);
+      error = why;
+      return false;
+   };
+   if (mode >= 0 || corners.size() == 8)
+   {
+      if (corners.size() != 8 || a == nullptr)
+      {
+         error = "corners wants 8 numbers: how far each corner moves (top left, top right, bottom right, bottom left) on the layer picked";
+         return false;
+      }
+      PushUndoCheckpoint("Distort");
+      a->warpOn = true;
+      for (int i = 0; i < 8; i++)
+         a->warp[i] += corners[(size_t)i];
+      return step("Distort", true, "");
+   }
+   if (tool == kPick)
+   {
+      float rgb[3] = { 0, 0, 0 };
+      if (at.size() != 2 || !doc->Pick(at[0], at[1], rgb, 1, 0))
+      {
+         error = "at=[x,y] inside the document";
+         return false;
+      }
+      std::copy(rgb, rgb + 3, sFg);
+      r["colour"] = { rgb[0], rgb[1], rgb[2] };
+      return true;
+   }
+   if (tool == kMeasure)
+   {
+      if (points.size() != 4)
+      {
+         error = "points=[x0,y0,x1,y1]";
+         return false;
+      }
+      const float dx = points[2] - points[0], dy = points[3] - points[1];
+      r["length"] = std::hypot(dx, dy);
+      r["angle"] = std::atan2(-dy, dx) * 180.0f / 3.14159265f;
+      return true;
+   }
+   if (tool == kCrop)
+   {
+      if (quad.size() == 8)
+      {
+         PushUndoCheckpoint("Perspective crop");
+         return step("Perspective crop", doc->PerspectiveCrop(quad.data()), "quad is four corners in document pixels, clockwise from top left");
+      }
+      if (rect.size() != 4)
+      {
+         error = "rect=[x0,y0,x1,y1] or quad=[8 numbers]";
+         return false;
+      }
+      PushUndoCheckpoint("Crop");
+      doc->CropTo(rect[0], rect[1], rect[2], rect[3], p.value("deletePixels", false));
+      return step("Crop", true, "");
+   }
+   if (tool == kStylePick)
+   {
+      const std::vector<int> keep = sSel;
+      if (!p.contains("from") || a == nullptr)
+      {
+         error = "from= the layer to copy the style of, layer= the one to give it to";
+         return false;
+      }
+      const int to = a->id;
+      if (!PickLayers(doc, json::array({ p["from"] }), error))
+         return false;
+      const int from = sSel.front();
+      sSel = keep;
+      PushUndoCheckpoint("Paste style");
+      return step("Paste style", doc->CopyLayerStyle(from, to, sStyleParts), "that layer has no style to copy");
+   }
+   if ((tool == kBrush || tool == kEraser) && a != nullptr && a->kind == Kind::Node && doc->CanSurfacePaint(a->id))
+   {
+      // A 3D object under the brush takes the paint on its surface, as on the canvas.
+      BrushEngine::Brush b = ToolBrush();
+      b.size = p.value("size", b.size);
+      std::copy(sFg, sFg + 3, b.color);
+      if (points.size() < 2 || points.size() % 2 != 0)
+      {
+         error = "points=[x0,y0,x1,y1,...] is the stroke";
+         return false;
+      }
+      PushUndoCheckpoint(tool == kEraser ? "Erase surface" : "Paint surface");
+      if (!doc->BeginSurfacePaint(a->id, b, points[0], points[1], 1.0f, 1024))
+         return step("Paint surface", false, "the stroke has to start on the object");
+      for (size_t i = 2; i + 1 < points.size(); i += 2)
+         doc->SurfacePaintTo(points[i], points[i + 1], 1.0f);
+      doc->EndPaint();
+      r["surface"] = true;
+      return step("Paint surface", true, "");
+   }
+   if (!needPixels())
+      return false;
+   const int id = a->id;
+   if (tool == kBlemish || tool == kFloodErase)
+   {
+      if (at.size() != 2)
+      {
+         error = "at=[x,y]";
+         return false;
+      }
+      LivePixelCopy(doc);
+      PushUndoCheckpoint(tool == kBlemish ? "Blemish removal" : "Flood erase");
+      if (tool == kBlemish)
+         return step("Blemish", doc->Blemish(id, at[0], at[1], p.value("size", sBlemishSize) * 0.5f), "nothing to remove there");
+      return step("Flood erase", doc->FloodErase(id, at[0], at[1], p.value("tolerance", sTolerance), sContiguous, sAllLayers),
+                  "nothing to erase there");
+   }
+   if (tool == kPatch || tool == kCAMove)
+   {
+      if (by.size() != 2 || !doc->HasSelection())
+      {
+         error = "select the area first, then by=[dx,dy]";
+         return false;
+      }
+      PushUndoCheckpoint(tool == kPatch ? "Patch" : "Content-aware move");
+      if (tool == kPatch)
+         return step("Patch", doc->PatchSelection(id, by[0], by[1], sPatchSrc, sPatchClear), "the patch could not be made there");
+      Scene2DNode::CamParams cam;
+      cam.dx = by[0];
+      cam.dy = by[1];
+      std::string why;
+      const bool ok = doc->ContentAwareMove(id, cam, &why);
+      if (!ok)
+      {
+         RollbackUndoTo(undo0);
+         error = why;
+         return false;
+      }
+      Touch();
+      return true;
+   }
+   if (tool == kMeshWarp)
+   {
+      // points=[index,dx,dy, ...] on the 4 x 4 grid laid over the layer, numbered left to right, top down.
+      float c[8];
+      if (points.size() < 3 || points.size() % 3 != 0 || !doc->Corners(*a, c))
+      {
+         error = "points=[index,dx,dy, ...] with index 0..15";
+         return false;
+      }
+      Scene2DNode::WarpGrid rest;
+      Scene2DNode::WarpGridRest(rest, c);
+      Scene2DNode::WarpGrid moved = rest;
+      moved.deflt = false;
+      for (size_t i = 0; i + 2 < points.size(); i += 3)
+      {
+         const int k = (int)points[i];
+         if (k < 0 || k >= moved.Count())
+         {
+            error = "index is 0..15";
+            return false;
+         }
+         moved.pts[(size_t)k * 2] += points[i + 1];
+         moved.pts[(size_t)k * 2 + 1] += points[i + 2];
+      }
+      const std::vector<std::string> from = a->tiles, mask = a->mtiles;
+      PushUndoCheckpoint("Mesh warp");
+      return step("Mesh warp", doc->MeshWarp(id, from, moved, true, false, &rest, &mask), "the mesh could not be warped");
+   }
+   if (points.size() < 2 || points.size() % 2 != 0)
+   {
+      error = "points=[x0,y0,x1,y1,...] is the stroke";
+      return false;
+   }
+   const float size = p.value("size", 0.0f);
+   if (tool == kInpaint)
+   {
+      Scene2DNode::RemoveStroke st;
+      st.size = size > 0.0f ? size : ToolBrush().size;
+      for (size_t i = 0; i + 1 < points.size(); i += 2)
+         st.Add(points[i], points[i + 1]);
+      sRemoveQueue.push_back(st);
+      RunRemove(doc);
+      return step("Remove", gUndoStack.size() > undo0, "nothing was removed there");
+   }
+   if (tool != kBrush && tool != kEraser && tool != kMixer && tool != kSelBrush && !RetouchTool(tool))
+   {
+      error = "this tool is not painted with a stroke";
+      return false;
+   }
+   BrushEngine::Brush b = ToolBrush();
+   if (size > 0.0f)
+      b.size = size;
+   int target = 0, layer = id;
+   if (tool == kSelBrush)
+   {
+      b.mode = p.value("subtract", false) ? BrushEngine::kErase : BrushEngine::kNormal;
+      b.color[0] = b.color[1] = b.color[2] = 1.0f;
+      target = 2;
+      layer = -1;
+   }
+   if (tool == kBrush || tool == kMixer)
+      std::copy(sFg, sFg + 3, b.color);
+   if (tool == kColourReplace || tool == kBgErase)
+   {
+      float k[3] = { 0, 0, 0 };
+      if (doc->Pick(points[0], points[1], k, 1, id))
+         std::copy(k, k + 3, b.key);
+      std::copy(sFg, sFg + 3, b.color);
+   }
+   if (tool == kPatternStamp)
+      UsePattern(doc);
+   if (tool == kClone || tool == kHeal)
+   {
+      const std::vector<float> src = numbers("source");
+      if (src.size() != 2)
+      {
+         error = "source=[x,y] is where clone and heal copy from";
+         return false;
+      }
+      b.sourceOffset[0] = src[0] - points[0];
+      b.sourceOffset[1] = src[1] - points[1];
+      b.sourceAnchor[0] = points[0];
+      b.sourceAnchor[1] = points[1];
+   }
+   PushUndoCheckpoint("Stroke");
+   if (!doc->BeginPaint(layer, target, b, points[0], points[1], 1.0f))
+      return step("Stroke", false, doc->HistoryRefusal().empty() ? "the stroke could not be started" : doc->HistoryRefusal().c_str());
+   for (size_t i = 2; i + 1 < points.size(); i += 2)
+      doc->PaintTo(points[i], points[i + 1], 1.0f);
+   doc->EndPaint();
+   return step("Stroke", true, "");
 }
+}
+

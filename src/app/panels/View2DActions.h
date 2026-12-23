@@ -12,4 +12,5 @@ namespace app
    // Presses one row or shortcut. `layers` picks what it acts on and puts the user's own selection back afterwards;
    // one call is one undo step.
    bool View2DAct(const nlohmann::json& p, nlohmann::json& r, std::string& error);
+   bool View2DTool(const nlohmann::json& params, nlohmann::json& result, std::string& error);
 }

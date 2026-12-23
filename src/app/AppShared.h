@@ -1100,6 +1100,8 @@ struct HostParamBinding
 };
 extern std::vector<HostParamBinding> gHostParams;
 void DrawParamHostAutomationMenuItem(int nodeIndex, int paramIndex);
+// The same binding without the menu (host.automate).
+bool SetHostAutomation(int nodeIndex, int paramIndex, bool on, int& slot, std::string& error);
 
 
    struct PerfMidiRuntimeState
@@ -6095,6 +6097,7 @@ bool SampleStudioGenerate(const std::string& part, int bars, std::string& err);
 void SampleStudioStatus(bool& busy, bool& ready, std::string& name, double& seconds);
 std::string SampleStudioExportWav(const std::string& path);
 int SampleStudioToNode(const std::string& type, std::string& err);
+bool SampleStudioRun(const std::string& what, const std::string& arg, const nlohmann::json& fields, nlohmann::json& out, std::string& err);
 // True while the pointer is over the Studio's waveform: its keys (split, join, zoom, undo) beat the canvas's.
 extern bool gSampleStudioClaimedKeys;
 // The Studio's screen rect last frame, so a file dropped on it isn't also dropped on the canvas.
@@ -6169,6 +6172,14 @@ void DrawPianoRollDocked(const char* id, const ImVec2& size);
 void PianoRollOpenPage(uint64_t laneId);
 uint64_t PianoRollGenerate(const std::string& spec, uint64_t laneId, std::string& err);
 std::string PianoRollExportMidi(uint64_t clipId, std::string path, std::string& err);
+// The Piano Roll's own controls (PianoRollPanel.cpp), for the API.
+bool PianoRollSetTool(const std::string& name);
+bool PianoRollZoom(const std::string& what);
+double PianoRollZoomNow();
+void PianoRollSetRecordInput(unsigned int source);
+void PianoRollShowSettings(bool on);
+int PianoRollImportMidi(uint64_t laneId, const std::string& path, double beat, std::string& err);
+int PianoRollDuplicateNotes(uint64_t clipId, const std::vector<uint32_t>& ids);
 // True while the pointer is over the panel: its keys beat the canvas's (the Timeline's rule).
 extern bool gPianoRollClaimedKeys;
 // The Drum panel (DrumPanel.cpp): the Drum Sequencer nodes' hardware face, bottom or top.
@@ -6429,6 +6440,12 @@ extern bool gShowSaveMediaModal;
 // Templates (TemplatesWindow.cpp): the window, the empty-canvas invitation, and the open-as-untitled-copy.
 void DrawTemplatesWindow(bool* open);
 bool OpenTemplate(const std::string& path);
+// The template library's cards: slug, group, title, blurb.
+struct TemplateInfo
+{
+   std::string slug, group, title, blurb;
+};
+std::vector<TemplateInfo> TemplateList();
 
 
 

@@ -1,8 +1,8 @@
 # Infinite API
 
-Contract 1.0, 182 commands. Written by `tools/api/contract.py --write`; the same text comes from `infinite api.help name=<command>`.
+Contract 1.0, 210 commands. Written by `tools/api/contract.py --write`; the same text comes from `infinite api.help name=<command>`.
 
-[analysis](#analysis) · [animation](#animation) · [audio](#audio) · [curves](#curves) · [field](#field) · [files](#files) · [help](#help) · [instruments](#instruments) · [mesh](#mesh) · [mixer](#mixer) · [modulation](#modulation) · [nodes](#nodes) · [patch](#patch) · [performance](#performance) · [render](#render) · [scene](#scene) · [scene3d](#scene3d) · [simulation](#simulation) · [timeline](#timeline) · [tree](#tree) · [view2d](#view2d) · [window](#window)
+[analysis](#analysis) · [animation](#animation) · [audio](#audio) · [curves](#curves) · [field](#field) · [files](#files) · [help](#help) · [instruments](#instruments) · [live](#live) · [materials](#materials) · [mesh](#mesh) · [mixer](#mixer) · [modulation](#modulation) · [nodes](#nodes) · [patch](#patch) · [performance](#performance) · [render](#render) · [scene](#scene) · [scene3d](#scene3d) · [simulation](#simulation) · [timeline](#timeline) · [tree](#tree) · [view2d](#view2d) · [window](#window)
 
 ## analysis
 
@@ -715,6 +715,23 @@ Answers: name, domain, controls
 {"node": "waves", "path": "/tmp/waves.field"}
 ```
 
+### field.pages
+
+The Field Patcher's tabs: list them, add a scratch page, rename one, or close one
+
+| argument | type | |
+|---|---|---|
+| `do` | list / add / rename / close | default list |
+| `page` | int | from 1 |
+| `name` | text |  |
+| `code` | text |  |
+
+Answers: pages: page, name, scratch, code
+
+```json
+{"code": "P.y += 0.1\n", "do": "add", "name": "wobble"}
+```
+
 ### field.probe
 
 Run a kernel and read its value at chosen places: seconds for signal and sound, [u,v] for a picture, [x,y,z] for a point (cooks the patch)
@@ -830,6 +847,35 @@ Open a patch file
 
 Start an empty patch
 
+### patch.media
+
+Save with media: copy every file the patch reads next to it and save the patch pointing there
+
+| argument | type | |
+|---|---|---|
+| `path` | text | needed |
+
+Answers: report
+
+```json
+{"path": "/tmp/show.inf"}
+```
+
+### patch.share
+
+Write a share bundle (.infshare): the patch without file paths, with a preview
+
+| argument | type | |
+|---|---|---|
+| `path` | text | needed |
+| `name` | text |  |
+
+Answers: path and report
+
+```json
+{"path": "/tmp/show.infshare"}
+```
+
 ### recent
 
 Recently opened patches
@@ -842,6 +888,20 @@ Show a file in the Finder
 |---|---|---|
 | `path` | text | needed |
 
+### sample.preview
+
+Play an audio file as the browser's preview button does; no path stops it
+
+| argument | type | |
+|---|---|---|
+| `path` | text |  |
+
+Answers: playing and seconds
+
+```json
+{}
+```
+
 ### save_patch
 
 Save the patch to a file
@@ -849,6 +909,20 @@ Save the patch to a file
 | argument | type | |
 |---|---|---|
 | `path` | text | needed |
+
+### template
+
+The template library: list the starter patches, or open one as an untitled copy
+
+| argument | type | |
+|---|---|---|
+| `name` | text |  |
+
+Answers: templates, or opened
+
+```json
+{}
+```
 
 ## help
 
@@ -937,6 +1011,23 @@ Answers: version, graphics, limits, commands per area
 
 ## instruments
 
+### note.play
+
+Play a note now on a Keyboard or Piano Roll node (on:false lets it go), or hit a Drum Sequencer lane (pitch = lane)
+
+| argument | type | |
+|---|---|---|
+| `node` | node | needed |
+| `pitch` | int 0 to 127 | needed |
+| `velocity` | int 1 to 127 |  |
+| `on` | bool |  |
+
+Answers: pitch, on
+
+```json
+{"node": "synth", "pitch": 60}
+```
+
 ### plugin.control
 
 A loaded plugin's controls; set one by name, which also puts it on the node (changes the patch)
@@ -985,13 +1076,65 @@ Answers: presets, now
 
 ### studio
 
-Sample studio: generate, export (changes the patch)
+Sample studio: generate, slice, edit, zoom, record, export. set|generate|status|export|node|slices|tool|zoom|select|split|slice|join|clear|normalise|copy|paste|delete|duplicate|play|samplers|save|record|settings (changes the patch)
 
 | argument | type | |
 |---|---|---|
 | `action` | text | needed |
 | `args` | list |  |
 | `fields` | object |  |
+
+## live
+
+### host.automate
+
+Give a control a DAW automation slot, or take it away (used when Infinite runs as a plugin) (changes the patch)
+
+| argument | type | |
+|---|---|---|
+| `node` | node | needed |
+| `key` | text | needed |
+| `on` | bool | default true |
+
+Answers: slot
+
+```json
+{"key": "freq", "node": 1}
+```
+
+### projector
+
+Open a node's picture in its own window for a second screen or projector, make it fullscreen, or close it
+
+| argument | type | |
+|---|---|---|
+| `node` | node | needed |
+| `open` | bool | default true |
+| `fullscreen` | bool |  |
+| `transparent` | bool |  |
+
+Answers: open and fullscreen
+
+```json
+{"node": 1}
+```
+
+## materials
+
+### material.preview
+
+The material on a ball, as a picture (renders)
+
+| argument | type | |
+|---|---|---|
+| `node` | node | needed |
+| `size` | int 32 to 1024 | default 256 |
+
+Answers: png, size, full_size
+
+```json
+{"node": 1}
+```
 
 ## mesh
 
@@ -1146,6 +1289,37 @@ Answers: the strip
 
 ## modulation
 
+### curve.edit
+
+Edit an MSEG curve as the Curve Editor does: draw, line, erase, bend, stamp a ready shape, interpolation, handles, reverse, invert, mirror, simplify, smooth, copy, paste, move points (changes the patch)
+
+| argument | type | |
+|---|---|---|
+| `node` | node | needed |
+| `do` | tool / view / interp / handles / quantise / copy / paste / delete / draw / line / erase / bend / add / move / stamp / save / get / reverse / invert / mirror / simplify / humanize / fill / normalise / smooth | needed |
+| `value` | text |  |
+| `points` | any |  |
+| `stroke` | list |  |
+| `at` | any |  |
+| `from` | any |  |
+| `to` | any |  |
+| `segment` | int |  |
+| `amount` | number |  |
+| `dx` | number |  |
+| `dy` | number |  |
+| `sx` | number |  |
+| `sy` | number |  |
+| `on` | bool |  |
+| `seed` | int |  |
+| `pulses` | int |  |
+| `steps` | int |  |
+
+Answers: points: [x, y, interpolation]
+
+```json
+{"do": "stamp", "node": 1, "value": "Sine"}
+```
+
 ### expr
 
 Drive a control with an expression (changes the patch)
@@ -1155,6 +1329,22 @@ Drive a control with an expression (changes the patch)
 | `node` | node | needed |
 | `key` | text | needed |
 | `text` | text | needed |
+
+### gesture.arm
+
+Arm a control so the next movement is recorded, or cancel, or stop the loop (changes the patch)
+
+| argument | type | |
+|---|---|---|
+| `node` | node | needed |
+| `key` | text | needed |
+| `do` | record / cancel / stop | default record |
+
+Answers: armed, recording
+
+```json
+{"key": "radius", "node": 1}
+```
 
 ### gesture.get
 
@@ -1206,6 +1396,21 @@ Answers: points, seconds, speed, bend, lo, hi
 {"key": "offsetX", "node": "move", "points": [[0, 0], [1, 2], [2, 0]]}
 ```
 
+### matrix.show
+
+Open the Modulation Matrix and light up one driven control
+
+| argument | type | |
+|---|---|---|
+| `dst` | node | needed |
+| `key` | text | needed |
+
+Answers: open, node, param
+
+```json
+{"dst": 1, "key": "radius"}
+```
+
 ### mod
 
 Drive a control with a modulator (changes the patch)
@@ -1220,13 +1425,30 @@ Drive a control with a modulator (changes the patch)
 
 ### mod_curve
 
-Bend how a modulator maps to its control (changes the patch)
+Bend how a modulator or a typed expression maps to its control (changes the patch)
 
 | argument | type | |
 |---|---|---|
 | `node` | node | needed |
 | `key` | text | needed |
 | `curve` | number -1 to 1 | default 0 |
+
+### palette.bind
+
+Feed one of a node's colours from a Palette swatch; leave out palette to unplug it (changes the patch)
+
+| argument | type | |
+|---|---|---|
+| `node` | node | needed |
+| `color` | any | default 0; its number or name |
+| `palette` | node |  |
+| `swatch` | int 0 to 7 |  |
+
+Answers: color, name, bound, swatch, swatches
+
+```json
+{"color": 0, "node": 2, "palette": 1, "swatch": 2}
+```
 
 ### unmod
 
@@ -1261,6 +1483,22 @@ Wire a node's free inputs from its neighbours (changes the patch)
 |---|---|---|
 | `node` | node | needed |
 
+### browser.favorite
+
+Star or unstar something in the browser: a node type, or with kind= a sample or media path, plugin id or Field preset (leave out on to flip it)
+
+| argument | type | |
+|---|---|---|
+| `type` | text | needed |
+| `on` | bool |  |
+| `kind` | node / sample / media / plugin / field | default node |
+
+Answers: type, favorite
+
+```json
+{"on": true, "type": "LFO"}
+```
+
 ### bypass
 
 Switch a node off or on (changes the patch)
@@ -1269,6 +1507,20 @@ Switch a node off or on (changes the patch)
 |---|---|---|
 | `node` | node | needed |
 | `on` | bool | default true |
+
+### chat.reference
+
+Write a node's @name into the chat's message box
+
+| argument | type | |
+|---|---|---|
+| `node` | node | needed |
+
+Answers: referenced
+
+```json
+{"node": 1}
+```
 
 ### connect
 
@@ -1326,6 +1578,49 @@ Every node type by category
 ### list_nodes
 
 Every node in the open patch
+
+### node
+
+A node's menu: rename, params or viewport on|off, window, panel, timeline or session, drum, mixer, pianoroll, preset (changes the patch)
+
+| argument | type | |
+|---|---|---|
+| `node` | node | needed |
+| `action` | text | needed |
+| `args` | list |  |
+
+### node.insert
+
+Put a new node on the cable that goes into a slot (changes the patch)
+
+| argument | type | |
+|---|---|---|
+| `dst` | node | needed |
+| `slot` | int | default 0 |
+| `type` | text | needed |
+| `into` | int | default 0; the new node's input |
+| `output` | int | default 0; its output |
+
+Answers: node, cables
+
+```json
+{"dst": 2, "type": "gaussianblur"}
+```
+
+### node.swap
+
+Replace a node with another type: keeps its place, the cables that fit and the settings both share (changes the patch)
+
+| argument | type | |
+|---|---|---|
+| `node` | node | needed |
+| `type` | text | needed |
+
+Answers: node, kept_settings, cables, dropped_cables, dropped_modulations
+
+```json
+{"node": 1, "type": "boxblur"}
+```
 
 ### param_ui_state
 
@@ -1451,6 +1746,16 @@ Select nodes
 ### selection
 
 Which nodes are selected
+
+### spawn
+
+A starter patch: a playable synth, an effect chain or a 3D scene (changes the patch)
+
+| argument | type | |
+|---|---|---|
+| `what` | synth / effect / 3d | needed |
+
+Answers: index
 
 ### undo
 
@@ -2283,6 +2588,26 @@ Read and write notes in a clip (changes the patch)
 | `args` | list |  |
 | `fields` | object |  |
 
+### pianoroll
+
+The Piano Roll: its tool, zoom (in, out, fit), record input, settings column; import a .mid onto a track; duplicate notes (changes the patch)
+
+| argument | type | |
+|---|---|---|
+| `do` | tool / zoom / settings / input / import / duplicate | needed |
+| `value` | text |  |
+| `track` | int |  |
+| `clip` | int |  |
+| `notes` | list |  |
+| `path` | text |  |
+| `beat` | number |  |
+
+Answers: what changed
+
+```json
+{"do": "tool", "value": "blade"}
+```
+
 ### session
 
 Clip launcher (changes the patch)
@@ -2306,13 +2631,20 @@ Tracks, clips, markers, groups, loop and render range (changes the patch)
 
 ### transport
 
-Play, stop, seek, tempo, loop
+Play, stop, rewind, seek, tempo, loop, time signature, key and scale
 
 | argument | type | |
 |---|---|---|
 | `action` | text | needed |
 | `seconds` | number |  |
 | `bpm` | number |  |
+| `enabled` | bool |  |
+| `start` | number |  |
+| `end` | number |  |
+| `numerator` | int 1 to 99 |  |
+| `denominator` | int 1 to 16 |  |
+| `key` | any |  |
+| `scale` | any |  |
 
 ## tree
 
@@ -2530,7 +2862,51 @@ Answers: actions: action, shortcut, can, on; count
 {"find": "merge"}
 ```
 
+### view2d.tool
+
+Pick a 2D View tool and use it at document pixels: blemish, flood erase, eyedropper, crop, patch, content-aware move, remove, mesh warp, distort, style pick, measure, and every brush tool as a stroke (changes the patch, cooks the patch)
+
+| argument | type | |
+|---|---|---|
+| `tool` | text |  |
+| `mode` | text |  |
+| `layer` | any |  |
+| `shape` | int |  |
+| `color` | list |  |
+| `from` | any |  |
+| `at` | list |  |
+| `points` | list |  |
+| `rect` | list |  |
+| `quad` | list |  |
+| `corners` | list |  |
+| `by` | list |  |
+| `source` | list |  |
+| `size` | number |  |
+| `tolerance` | int |  |
+| `subtract` | bool |  |
+| `deletePixels` | bool |  |
+
+Answers: tool, and what it did
+
+```json
+{"at": [200, 150], "tool": "blemish"}
+```
+
 ## window
+
+### clipboard
+
+Read the clipboard's text, or put text on it
+
+| argument | type | |
+|---|---|---|
+| `text` | text |  |
+
+Answers: text
+
+```json
+{}
+```
 
 ### fit_view
 
@@ -2554,6 +2930,28 @@ Show a node's control to the user
 | `node` | node | needed |
 | `key` | text |  |
 
+### history
+
+The History panel: list its rows, set its options, purge or clear, delete a row, or use a row as the History Brush source or as a new 2D document
+
+| argument | type | |
+|---|---|---|
+| `do` | list / options / purge / clear / source / newDocument / delete | default list |
+| `undos` | int |  |
+| `redos` | int |  |
+| `name` | text |  |
+| `firstSnapshot` | bool |  |
+| `snapshotOnSave` | bool |  |
+| `nonLinear` | bool |  |
+| `newSnapshotDialog` | bool |  |
+| `visibilityUndoable` | bool |  |
+
+Answers: rows and options
+
+```json
+{"do": "list"}
+```
+
 ### panel
 
 Open, close or dock a panel
@@ -2563,6 +2961,10 @@ Open, close or dock a panel
 | `name` | text | needed |
 | `open` | bool |  |
 | `dock` | text |  |
+
+### quit
+
+Close the app; unsaved work still asks
 
 ### settings
 
@@ -2577,6 +2979,60 @@ Read or change app settings
 
 Keyboard shortcuts
 
+### show
+
+Show set: step, go to, add, lock and panic
+
+| argument | type | |
+|---|---|---|
+| `action` | text | needed |
+| `index` | int |  |
+| `path` | text |  |
+| `on` | bool |  |
+
 ### status
 
 What is open and running
+
+### view
+
+Show or hide every node's controls, the metronome, clear the viewport cards
+
+| argument | type | |
+|---|---|---|
+| `action` | params / metronome / clearcards | needed |
+| `show` | bool |  |
+| `on` | bool |  |
+| `accent` | bool |  |
+| `volume` | number |  |
+
+### viewport
+
+The viewport panel: open or close it, size it, choose which nodes it shows
+
+| argument | type | |
+|---|---|---|
+| `open` | bool |  |
+| `width` | number |  |
+| `height` | number |  |
+| `nodes` | list |  |
+
+Answers: open, width, height, nodes
+
+```json
+{"open": true}
+```
+
+### window.picture
+
+Write a picture of the whole app window to a PNG file
+
+| argument | type | |
+|---|---|---|
+| `path` | text | needed |
+
+Answers: path
+
+```json
+{"path": "/tmp/window.png"}
+```

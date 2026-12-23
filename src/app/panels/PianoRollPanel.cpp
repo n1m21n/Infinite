@@ -104,6 +104,7 @@ namespace
       uint64_t lane = 0;         // the page on show
       std::string dropMessage;   // why the last dropped file did not land
       uint64_t viewedLane = 0;   // the page the view was last fitted to
+      float rollW = 0.0f;        // the roll's width as last drawn, for the zoom the API does
       double pxPerTick = 0.06;
       double viewTick = 0.0;     // tick at the roll's left edge
       float keyH = tok::piano_roll_start_key_h;
@@ -1595,6 +1596,7 @@ namespace
 
    void DrawToolbar(Arrange::Lane& page, float rollW, float rollH)
    {
+      S().rollW = rollW;
       State& s = S();
       const float gap = tok::space_1, gapGroup = tok::space_3;
       DrawPagePicker();
@@ -3507,6 +3509,79 @@ bool PianoRollTransform(uint64_t laneId, const std::string& name)
    else
       return false;
    return true;
+}
+
+// ---- the panel's own controls, for the API -----------------------------------------------------------------
+
+bool PianoRollSetTool(const std::string& name)
+{
+   static const char* const kNames[] = { "select", "draw", "erase", "blade", "mute", "hand" };
+   for (int i = 0; i < 6; i++)
+      if (name == kNames[i])
+      {
+         S().tool = (Tool)i;
+         return true;
+      }
+   return false;
+}
+
+// in, out or fit, as the tool menu's rows.
+bool PianoRollZoom(const std::string& what)
+{
+   State& s = S();
+   if (what == "fit")
+      s.viewedLane = 0;   // the next frame fits the page on show
+   else if (what == "in" || what == "out")
+      ZoomX(what == "in" ? 1.25 : 1.0 / 1.25, s.rollW * 0.5f, 0.0f);
+   else
+      return false;
+   return true;
+}
+
+double PianoRollZoomNow() { return S().pxPerTick; }
+void PianoRollSetRecordInput(unsigned int source) { S().recDevice = source; }
+
+void PianoRollShowSettings(bool on)
+{
+   S().settingsOpen = on;
+   if (on)
+      S().genOpen = false;
+}
+
+// A .mid file onto a page at a beat, as a file dropped there. Returns how many notes landed.
+int PianoRollImportMidi(uint64_t laneId, const std::string& path, double beat, std::string& err)
+{
+   Arrange::Lane* page = Arrange::FindLane(gArrange, laneId);
+   if (page == nullptr || page->type != Arrange::kLaneMidi)
+   {
+      err = "that is not a MIDI track";
+      return 0;
+   }
+   State& s = S();
+   s.dropMessage.clear();
+   s.notes.clear();
+   ImportMidiFile(*page, path, (Tick)std::llround(beat * Arrange::kPPQ));
+   if (s.notes.empty())
+      err = s.dropMessage.empty() ? "nothing was imported" : s.dropMessage;
+   return (int)s.notes.size();
+}
+
+// The note menu's Duplicate: the named notes of a clip (all of them when none are named), laid right after.
+int PianoRollDuplicateNotes(uint64_t clipId, const std::vector<uint32_t>& ids)
+{
+   const Arrange::Clip* c = Arrange::FindClip(gArrange, clipId);
+   if (c == nullptr)
+      return 0;
+   State& s = S();
+   s.notes.clear();
+   s.clips.clear();
+   for (const Arrange::Note& n : c->notes)
+      if (ids.empty() || std::find(ids.begin(), ids.end(), n.id) != ids.end())
+         s.notes.insert({ clipId, n.id });
+   const int count = (int)s.notes.size();
+   if (count > 0)
+      DuplicateSelection();
+   return count;
 }
 
 // The agent's Generate (`infinite notes generate <type> key=value...`): a take written as a new clip at the playhead

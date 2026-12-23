@@ -115,4 +115,7 @@ namespace app::api
    void DeclareMeasure();
    void DeclareTree();
    void DeclareScript();
+   void DeclareNodes();
+   void DeclareArrange();
+   void DeclareWindow();
 }
