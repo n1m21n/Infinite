@@ -10,6 +10,7 @@
 #include "core/Provenance.h"
 
 #include "json.hpp"
+#include "platform/AppPaths.h"
 
 #include <algorithm>
 #include <chrono>
@@ -158,7 +159,7 @@ namespace app
 
       bool ReadFileText(const std::string& path, std::string& outText)
       {
-         std::ifstream in(path, std::ios::binary);
+         std::ifstream in(AppPaths::FsPath(path), std::ios::binary);
          if (!in)
             return false;
          std::ostringstream ss;
@@ -170,7 +171,7 @@ namespace app
       bool WriteFileText(const std::string& path, const std::string& text, std::string& outError)
       {
          EnsureParentDir(path);
-         std::ofstream out(path, std::ios::binary);
+         std::ofstream out(AppPaths::FsPath(path), std::ios::binary);
          if (!out)
          {
             outError = "could not write file: " + path;
