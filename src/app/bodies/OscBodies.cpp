@@ -1392,9 +1392,11 @@ namespace app
          const bool warpOff = eng.warpMode == SynthModes::kWarpOff;
          AudioKnobRow row(tok::osc_wavetable_engine_column_audio_knob_row_layout, kKnobLarge, ImGui::GetFrameHeight() + tok::space_1_25);
 
+         gPendingSrcAddr = &eng.filterType;
          row.DropdownKnob("wtFilter", SynthModes::FilterTypeList(), eng.filterType,
                           [&eng](int i) { PushUndoCheckpoint(); eng.filterType = i; },
                           "filter", &eng.cutoff, params::osc::cutoff_lo, params::osc::cutoff_hi, "%.0f Hz", filterOff);
+         gPendingSrcAddr = &eng.warpMode; // lets a binding saved by name ("warpMode") find this menu
          row.DropdownKnob("wtWarp", SynthModes::WarpModeList(e), eng.warpMode,
                           [&eng](int i) { PushUndoCheckpoint(); eng.warpMode = i; },
                           "warp", &eng.warpAmount, 0.0f, 1.0f, "%.3f", warpOff);
@@ -1517,6 +1519,7 @@ namespace app
          // vs linear through-zero FM (DX7/Serum/Operator-style, can self-
          // modulate harder and run the carrier backward at high depth) - the
          // depth knob's meaning depends on it, so they read as one control.
+         gPendingSrcAddr = &n->fmMode;
          row.DropdownKnob("wtFmMode", { "pm", "fm" }, n->fmMode,
                           [n](int i) { PushUndoCheckpoint(); n->fmMode = i; },
                           "fm depth", &n->fmDepth, params::Wavetable::fm_depth_lo, params::Wavetable::fm_depth_hi, "%.2f");
@@ -1718,6 +1721,7 @@ namespace app
          const bool filterOff = !SynthModes::FilterUsesCutoff(eng.filterType);
          AudioKnobRow row(tok::osc_oscillator_body_audio_knob_row_layout, kKnobLarge, ImGui::GetFrameHeight() + tok::space_1_25);
 
+         gPendingSrcAddr = &eng.filterType;
          row.DropdownKnob("oscFilter", SynthModes::FilterTypeList(), eng.filterType,
                           [&eng](int i) { PushUndoCheckpoint(); eng.filterType = i; },
                           "filter", &eng.cutoff, params::osc::cutoff_lo, params::osc::cutoff_hi, "%.0f Hz", filterOff);
@@ -1751,6 +1755,7 @@ namespace app
          Ui::DrawKnob(row, n, OscillatorBodyRow::Knob<&OscillatorNode::pitchBend>("bend", params::Oscillator::pitch_bend_lo, params::Oscillator::pitch_bend_hi).Fmt("%+.2f st"));
          // fmMode picks phase modulation vs linear through-zero FM - see the
          // Wavetable master row's identical control for why they're paired.
+         gPendingSrcAddr = &n->fmMode;
          row.DropdownKnob("oscFmMode", { "pm", "fm" }, n->fmMode,
                           [n](int i) { PushUndoCheckpoint(); n->fmMode = i; },
                           "fm depth", &n->fmDepth, params::Oscillator::fm_depth_lo, params::Oscillator::fm_depth_hi, "%.2f");
@@ -2634,6 +2639,7 @@ namespace app
          Ui::Spacer(Ui::Space::S0_75);
          const bool filterOff = (n->filterType == 0);
          AudioKnobRow row2(tok::osc_wave_terrain_body_audio_knob_row_layout, kKnobLarge, ImGui::GetFrameHeight() + tok::space_1_25);
+         gPendingSrcAddr = &n->filterType;
          row2.DropdownKnob("wtFilter", WaveTerrainNode::FilterTypeNames(), n->filterType,
                           [n](int i) { PushUndoCheckpoint(); n->filterType = i; },
                           "cutoff", &n->cutoff, params::WaveTerrain::cutoff_lo, params::WaveTerrain::cutoff_hi, "%.0f Hz", filterOff);
@@ -2900,6 +2906,7 @@ namespace app
          Ui::Spacer(Ui::Space::S0_75);
          const bool filterOff = (n->filterType == 0);
          AudioKnobRow row2(tok::osc_equation_body_audio_knob_row_layout, kKnobLarge, ImGui::GetFrameHeight() + tok::space_1_25);
+         gPendingSrcAddr = &n->filterType;
          row2.DropdownKnob("eqFilter", EquationNode::FilterTypeNames(), n->filterType,
                            [n](int i) { PushUndoCheckpoint(); n->filterType = i; },
                            "cutoff", &n->cutoff, params::Equation::cutoff_lo, params::Equation::cutoff_hi, "%.0f Hz", filterOff);
@@ -3253,6 +3260,7 @@ namespace app
          Ui::Spacer(Ui::Space::S0_75);
          const bool filterOff = (n->filterType == 0);
          AudioKnobRow row2(tok::osc_row1_layout, kKnobLarge, ImGui::GetFrameHeight() + tok::space_1_25);
+         gPendingSrcAddr = &n->filterType;
          row2.DropdownKnob("specFilter", ImageSpectralSynthNode::FilterTypeNames(), n->filterType,
                           [n](int i) { PushUndoCheckpoint(); n->filterType = i; },
                           "cutoff", &n->cutoff, params::ImageSpectralSynth::cutoff_lo, params::ImageSpectralSynth::cutoff_hi, "%.0f Hz", filterOff);
