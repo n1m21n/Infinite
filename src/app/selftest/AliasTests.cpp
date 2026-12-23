@@ -27,6 +27,9 @@
 #include "audio/dsp/MinPhaseOversampler.h"
 #include "audio/dsp/PortableFft.h"
 #include "nodes/AnalogNode.h"
+#include "nodes/EquationNode.h"
+#include "nodes/FMNode.h"
+#include "audio/dsp/AudioFilterKernel.h"
 #include "nodes/FieldSampleNode.h"
 #include "field/AliasAnalysis.h"
 #include "field/BackendRegister.h"
@@ -207,6 +210,68 @@ namespace
       }
       std::vector<float> tail(all.begin() + warm, all.begin() + warm + kN);
       return Measure(tail, fundBin);
+   }
+
+   // Audio Filter at full resonance, every type at 1 kHz: how long an impulse rings (above
+   // -60 dB after 3 s is self-oscillation), the gain at the cutoff, and whether noise at the
+   // cutoff's extremes with full drive stays finite and bounded. Only the last one can fail.
+   bool ReportFilters()
+   {
+      const EffectDef* def = nullptr;
+      for (const EffectDef& d : GetEffectDefs())
+         if (d.name == "Audio Filter")
+            def = &d;
+      if (def == nullptr)
+         return false;
+      bool ok = true;
+      for (int type = 0; type < AudioFilterDsp::kNumFilterTypes; type++)
+      {
+         auto run = [&](float freq, float drive, int samples, const std::function<float(int)>& in) {
+            AudioEffectNode node(*def);
+            node.mix = 1.0f;
+            *node.ParamPtr("type") = (float)type;
+            *node.ParamPtr("freq") = freq;
+            *node.ParamPtr("q") = 18.0f;
+            *node.ParamPtr("drive") = drive;
+            node.GetAudioNode()->PrepareToPlay(kRate, 512);
+            node.CookIfNeeded(1);
+            std::vector<std::vector<float>> out;
+            DelayTest::RunSamples(node, samples, 1, [&](int i, int) { return in(i); }, &out);
+            return out[0];
+         };
+         auto rmsDb = [](const std::vector<float>& x, double from, double to) {
+            double sum = 0.0;
+            const size_t a = (size_t)(from * kRate), b = std::min(x.size(), (size_t)(to * kRate));
+            for (size_t i = a; i < b; i++)
+               sum += (double)x[i] * x[i];
+            return 10.0 * std::log10(std::max(sum / (double)std::max<size_t>(1, b - a), 1.0e-30));
+         };
+         const std::vector<float> ring = run(1000.0f, 0.0f, (int)(3.0 * kRate),
+                                             [](int i) { return i == 100 ? 0.5f : 0.0f; });
+         const std::vector<float> tone = run(1000.0f, 0.0f, (int)kRate, [](int i) {
+            return 0.1f * (float)std::sin(2.0 * M_PI * 1000.0 * i / kRate);
+         });
+         float peak = 0.0f;
+         bool finite = true;
+         for (float freq : { 20.0f, 20000.0f })
+         {
+            uint32_t seed = 1;
+            for (float v : run(freq, 1.0f, (int)kRate, [&](int) {
+                    seed = seed * 1664525u + 1013904223u;
+                    return (float)(int32_t)seed * (0.5f / 2147483648.0f);
+                 }))
+            {
+               finite = finite && std::isfinite(v);
+               peak = std::max(peak, std::fabs(v));
+            }
+         }
+         const bool pass = finite && peak <= 64.0f;
+         ok = ok && pass;
+         printf("ALIASTEST FILTER %-10s ring 0.1s %6.1f dB  2.9s %6.1f dB  gain@fc %5.1f dB  extreme peak %6.2f  %s\n",
+                AudioFilterDsp::TypeNames()[type], rmsDb(ring, 0.1, 0.2), rmsDb(ring, 2.8, 3.0),
+                rmsDb(tone, 0.8, 1.0) - 20.0 * std::log10(0.1 / std::sqrt(2.0)), peak, pass ? "OK" : "FAIL");
+      }
+      return ok;
    }
 
    AliasMeasurement RunSynthCase(const SynthCase& c)
@@ -481,6 +546,34 @@ bool RunAliasTest()
       printf("ALIASTEST %-36s alias<20k %7.1f dB  harmonics %7.1f dB  (re fundamental)  %s\n", c.label, m.aliasDb,
              m.harmonicDb, verdict);
    }
+
+   // Reported, not gated: the other two pitched synths, each at its default patch.
+   {
+      EquationNode eq;
+      eq.frequency = (float)(597 * kRate / (double)kN);
+      const AliasMeasurement m = MeasureSource(eq, 597);
+      printf("ALIASTEST %-36s alias<20k %7.1f dB  harmonics %7.1f dB  (re fundamental)  info\n",
+             "Equation Synth default 1.75 kHz", m.aliasDb, m.harmonicDb);
+   }
+   {
+      // FM only plays notes: one note, bent onto the FFT bin.
+      FMNode fm;
+      NoteEventQueue queue;
+      fm.GetAudioNode()->SetNoteInbox(&queue, queue.RegisterConsumer());
+      const double semis = 69.0 + 12.0 * std::log2(597 * kRate / (double)kN / 440.0);
+      NoteEvent on;
+      on.note = (int)std::lround(semis);
+      on.bendSemitones = (float)(semis - on.note);
+      on.velocity = 0.8f;
+      on.isNoteOn = true;
+      queue.Push(on);
+      const AliasMeasurement m = MeasureSource(fm, 597);
+      printf("ALIASTEST %-36s alias<20k %7.1f dB  harmonics %7.1f dB  (re fundamental)  info\n",
+             "FM default 1.75 kHz", m.aliasDb, m.harmonicDb);
+      fm.GetAudioNode()->SetNoteInbox(nullptr, -1);
+   }
+
+   all &= ReportFilters();
 
    printf("ALIASTEST %d gated case(s) at their limits  %s\n", gated, all ? "OK" : "FAIL");
    return all;

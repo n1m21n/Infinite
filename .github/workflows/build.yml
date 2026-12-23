@@ -632,6 +632,13 @@ jobs:
           INFINITE_ALIASTEST=1 INFINITE_EXITAFTER=10 xvfb-run -a build-linux/Infinite 2>&1 | tee aliasing.log | grep ALIAS || true
           grep -q "gated case(s) at their limits  OK" aliasing.log
 
+      # CPU per audio module, 1 and 8 voices: a report, not a gate.
+      - name: Audio module cost (report)
+        if: ${{ !cancelled() && matrix.compiler == 'clang' }}
+        timeout-minutes: 15
+        run: |
+          INFINITE_AUDIOCOSTSWEEPTEST=1 xvfb-run -a build-linux/Infinite 2>/dev/null | grep AUDIOCOSTSWEEP
+
       - name: MCP smoke test (validate + render)
         run: |
           cd tools/npm/infinite-engine
