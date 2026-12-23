@@ -1605,7 +1605,10 @@ void FrameTest_BYPASSSWEEPTEST(int frameId, GLFWwindow* window)
             // the signal being processed - bypass removes these. Instruments
             // (category Synths) are the big family; the rest are named (the
             // LFO's and MSEG's input is a retrigger, not a signal).
-            const bool generator = category == "Synths" || name == "Metaballs" || name == "LFO" || name == "MSEG";
+            // Audio Feedback is removed too: its input closes a loop, so passing it
+            // straight through would join the loop with no delay.
+            const bool generator = category == "Synths" || name == "Metaballs" || name == "LFO" || name == "MSEG" ||
+                                   name == "Audio Feedback";
             const bool sameKind = wired != nullptr && !generator && (outKinds & wired->kind) != 0;
 
             if (through != nullptr && (kindsOf(through) & outKinds) == 0)
