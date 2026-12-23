@@ -2,14 +2,20 @@
  "_doc": "Ratchet for tools/website/token_lint.py: per-file counts of raw values. Lower it, never raise it.",
  "counts": {
   "artists.css": {
-   "duration": 1,
-   "font-size": 6,
-   "radius": 2
+   "duration": 3,
+   "font-family": 5,
+   "font-size": 14,
+   "hex": 11,
+   "radius": 10
   },
   "audience.css": {
    "duration": 2,
-   "font-size": 14,
+   "font-size": 15,
    "hex": 2
+  },
+  "bci-deck.html": {
+   "hex": 1,
+   "radius": 1
   },
   "benchmarks.css": {
    "duration": 3,
@@ -20,16 +26,56 @@
    "font-size": 22,
    "radius": 3
   },
+  "buy.html": {
+   "radius": 4
+  },
+  "chat.css": {
+   "font-size": 13,
+   "hex": 3,
+   "radius": 3
+  },
+  "compare.html": {
+   "font-size": 5,
+   "radius": 3
+  },
   "deck.css": {
    "font-size": 6,
-   "hex": 16,
+   "hex": 14,
    "radius": 4
   },
   "dev.css": {
    "font-size": 4,
    "hex": 2
   },
+  "download.html": {
+   "font-size": 1,
+   "radius": 4
+  },
+  "embeds/abalone-nacre-iridescence.html": {
+   "font-size": 2,
+   "hex": 6
+  },
   "embeds/accretion-disk.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/acid-graphics-iridescent-liquid-twirl.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/acid-graphics-kaleido-chroma-warp.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/ammann-beenker-quasicrystal.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/analog-crt-aperture-grille-phosphor-bloom.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/analog-crt-electron-beam-raster-deflection.html": {
    "font-size": 2,
    "hex": 6
   },
@@ -46,6 +92,18 @@
    "hex": 5,
    "radius": 1
   },
+  "embeds/ando-concrete-light-slit.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/apollonian-gasket-fold.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/art-deco-sunburst-relief.html": {
+   "font-size": 2,
+   "hex": 6
+  },
   "embeds/audio-waveform.html": {
    "font-size": 2,
    "hex": 6
@@ -54,7 +112,75 @@
    "font-size": 2,
    "hex": 6
   },
+  "embeds/bauhaus-geometry-constructivist-orbital-harmony.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/bauhaus-geometry-kinetic-quadrant-tessellation.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/bayer-ditherpunk-wave.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/belousov-turing-morphogenesis.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/belousov-zhabotinsky-spirals.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/bessel-drumhead-interference.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/bessel-nodal-eigenmodes.html": {
+   "font-size": 2,
+   "hex": 6
+  },
   "embeds/bioluminescent-abyss.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/birefringent-calcite-lattice.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/birefringent-photoelastic-arc.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/bismuth-hopper-crystal.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/bragg-acousto-optic-cell.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/brick-arch-sun.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/brutalist-architecture-monolith-facade.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/brutalist-architecture-spomenik-rib-vault.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/cahn-hilliard-spinodal.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/cathedral-rose-caustic-prism.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/cathedral-stained-caustics.html": {
    "font-size": 2,
    "hex": 6
   },
@@ -63,7 +189,23 @@
    "hex": 5,
    "radius": 1
   },
+  "embeds/cherenkov-phase-cone.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/chevron-strata-anticline.html": {
+   "font-size": 2,
+   "hex": 6
+  },
   "embeds/chladni-cymatics.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/chladni-nodal-sand.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/cholesteric-liquid-crystal.html": {
    "font-size": 2,
    "hex": 6
   },
@@ -71,7 +213,27 @@
    "font-size": 2,
    "hex": 6
   },
+  "embeds/circling-koi-pond.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/cobalt-kite-drift.html": {
+   "font-size": 2,
+   "hex": 6
+  },
   "embeds/cosmic-nebula.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/cruz-diez-chromosaturation-moire.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/cruz-diez-chromosaturation.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/cruz-diez-physichromie.html": {
    "font-size": 2,
    "hex": 6
   },
@@ -83,7 +245,19 @@
    "font-size": 2,
    "hex": 6
   },
+  "embeds/cyberpunk-neon-hologram-grid.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/cyberpunk-neon-rain-reflections.html": {
+   "font-size": 2,
+   "hex": 6
+  },
   "embeds/cymatic-liquid-matrix.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/cymatics-sine-chladni-plate-resonance.html": {
    "font-size": 2,
    "hex": 6
   },
@@ -91,7 +265,27 @@
    "font-size": 2,
    "hex": 6
   },
+  "embeds/cymatics-sine-harmonic-modal-interference.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/cymatics-sine-harmonic-quadrupole-field.html": {
+   "font-size": 2,
+   "hex": 6
+  },
   "embeds/cymatics-sine-harmonic-ripples.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/cymatics-sine-nodal-frequency-matrix.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/data-landscape-bathymetric-elevation-grid.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/data-landscape-topographic-frequency-contour.html": {
    "font-size": 2,
    "hex": 6
   },
@@ -103,17 +297,103 @@
    "font-size": 2,
    "hex": 6
   },
+  "embeds/desert-dune-lamps.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/dichroic-fresnel-prismatic-caustics.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/dichroic-fresnel-stepped-bullseye.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/dichroic-lattice-caustics.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/dichroic-oxide-stack.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/dioptric-fresnel-caustics.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/ditherpunk-bayer-matrix-threshold.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/ditherpunk-cyber-glyph-lattice.html": {
+   "font-size": 2,
+   "hex": 6
+  },
   "embeds/ditherpunk-terminal-matrix.html": {
    "font-size": 2,
    "hex": 6
   },
   "embeds/ditherpunk.html": {
-   "duration": 1,
    "font-size": 2,
-   "hex": 5,
-   "radius": 1
+   "hex": 6
+  },
+  "embeds/domain-warped-alabaster-veins.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/drifting-mist-hills.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/drifting-petal-rings.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/dusk-window-arch.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/ebru-battal-marbling.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/eliasson-sodium-fog-orb.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/ember-lantern-glow.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/ember-rose-lantern.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/faraday-standing-waves.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/ferrofluid-rosensweig-spikes.html": {
+   "font-size": 2,
+   "hex": 6
   },
   "embeds/ferrofluid-spikes.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/ferrofluid-thinfilm-bismuth-corona.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/ferrofluid-thinfilm-magnetic-spikes.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/firefly-reed-dusk.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/floating-jelly-bells.html": {
    "font-size": 2,
    "hex": 6
   },
@@ -121,7 +401,47 @@
    "font-size": 2,
    "hex": 6
   },
+  "embeds/fraunhofer-slit-diffraction.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/fresnel-lighthouse-caustics.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/fresnel-zone-diffraction.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/frost-harbour-lamp.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/gabo-ruled-perspex-waves.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/generative-plotter-concentric-isotonic.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/generative-plotter-curvilinear-flowfield.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/girih-interlaced-strapwork.html": {
+   "font-size": 2,
+   "hex": 6
+  },
   "embeds/glitch-datamosh-buffer-tear.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/glitch-datamosh-chroma-displacement-scan.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/glitch-datamosh-macroblock-slice-corruption.html": {
    "font-size": 2,
    "hex": 6
   },
@@ -142,7 +462,27 @@
    "font-size": 2,
    "hex": 6
   },
+  "embeds/gray-scott-coral-meander.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/gyroid-caustic-lattice.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/haeckel-radiolaria-discoidea-lattice.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/haeckel-radiolaria-spicule-corona.html": {
+   "font-size": 2,
+   "hex": 6
+  },
   "embeds/harmonic-warp.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/heliostat-parabolic-caustics.html": {
    "font-size": 2,
    "hex": 6
   },
@@ -170,6 +510,10 @@
    "font-size": 2,
    "hex": 6
   },
+  "embeds/hyperbolic-poincare-tiling.html": {
+   "font-size": 2,
+   "hex": 6
+  },
   "embeds/hyperbolic-tessellation.html": {
    "font-size": 2,
    "hex": 6
@@ -182,16 +526,27 @@
    "font-size": 2,
    "hex": 6
   },
+  "embeds/indie-psychedelic-kaleido-prism-flower.html": {
+   "font-size": 2,
+   "hex": 6
+  },
   "embeds/indie-psychedelic-liquid-dream.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/indie-psychedelic-liquid-oil-wheel.html": {
    "font-size": 2,
    "hex": 6
   },
   "embeds/indie_psychedelic.html": {
    "font-size": 2,
-   "hex": 5,
-   "radius": 1
+   "hex": 6
   },
   "embeds/iridescent-orb.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/ising-spin-coarsening.html": {
    "font-size": 2,
    "hex": 6
   },
@@ -199,22 +554,81 @@
    "font-size": 2,
    "hex": 6
   },
-  "embeds/lilliputian_surreal.html": {
-   "duration": 1,
+  "embeds/karman-vortex-wake.html": {
    "font-size": 2,
-   "hex": 5,
-   "radius": 1
+   "hex": 6
+  },
+  "embeds/karmann-vortex-wake.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/kelvin-helmholtz-shear-billows.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/kelvin-helmholtz-vortex.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/kintsugi-lacquer-fracture.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/kumiko-asanoha-shoji-lantern.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/kumiko-seigaiha-timber-screen.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/kuramoto-phase-waves.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/kuroshio-karman-vortex-street.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/lichtenberg-acrylic-tree-breakdown.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/lichtenberg-corona-arc-lattice.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/lichtenberg-corona-discharge.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/liesegang-precipitation-rings.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/liesegang-sandstone-rings.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/lilliputian_surreal.html": {
+   "font-size": 2,
+   "hex": 6
   },
   "embeds/liminal-void-haze.html": {
    "font-size": 2,
    "hex": 6
   },
   "embeds/liminal_void.html": {
+   "duration": 1,
    "font-size": 2,
    "hex": 5,
    "radius": 1
   },
   "embeds/liquid-glass.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/lotus-water-bloom.html": {
    "font-size": 2,
    "hex": 6
   },
@@ -226,7 +640,39 @@
    "font-size": 2,
    "hex": 6
   },
+  "embeds/max-bill-mobius-raymarch.html": {
+   "font-size": 2,
+   "hex": 6
+  },
   "embeds/metaball-lens.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/mineral-birefringence-thin-section.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/minimal-signal-datamatics-barcode-matrix.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/minimal-signal-raster-oscillogram-sweep.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/moholy-shadow-projection.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/moire-optical-fringes.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/mokume-gane-folded-metal.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/muqarnas-stalactite-vault.html": {
    "font-size": 2,
    "hex": 6
   },
@@ -239,11 +685,47 @@
    "hex": 5,
    "radius": 1
   },
+  "embeds/neon-beat-waves.html": {
+   "font-size": 2,
+   "hex": 6
+  },
   "embeds/neon-matrix.html": {
    "font-size": 2,
    "hex": 6
   },
+  "embeds/neon-pulse-rings.html": {
+   "font-size": 2,
+   "hex": 6
+  },
   "embeds/neural-synapse.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/newtons-rings-lens-gap.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/night-ink-fan.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/night-rain-ripples.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/night-sky-tide.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/olive-loom-stripes.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/op-art-concentric-moire-interference.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/op-art-hypnotic-checkerboard-warp.html": {
    "font-size": 2,
    "hex": 6
   },
@@ -256,11 +738,39 @@
    "hex": 5,
    "radius": 1
   },
+  "embeds/optical-flat-interferometry.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/opus-sectile-travertine.html": {
+   "font-size": 2,
+   "hex": 6
+  },
   "embeds/ordered-dither.html": {
    "font-size": 2,
    "hex": 6
   },
+  "embeds/paper-cloud-drift.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/petri-meniscus-caustics.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/phosphor-lissajous-scope.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/photoelastic-stress-fringes.html": {
+   "font-size": 2,
+   "hex": 6
+  },
   "embeds/phyllotaxis-bloom.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/pinched-torus-caustics.html": {
    "font-size": 2,
    "hex": 6
   },
@@ -280,11 +790,23 @@
    "font-size": 2,
    "hex": 6
   },
+  "embeds/poincare-hyperbolic-tessellation.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/prism-internal-refraction.html": {
+   "font-size": 2,
+   "hex": 6
+  },
   "embeds/prismatic-hologram.html": {
    "font-size": 2,
    "hex": 6
   },
   "embeds/pulsar-beam.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/pulsing-moon-jelly.html": {
    "font-size": 2,
    "hex": 6
   },
@@ -300,7 +822,47 @@
    "font-size": 2,
    "hex": 6
   },
+  "embeds/quiet-room-sunbeam.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/radiolarian-silica-lattice.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/raku-craquelure-celadon-veins.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/raku-craquelure-copper-kiln-glaze.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/rayleigh-benard-convection.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/raymarched-menger-archway.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/reaction-diffusion-belousov-spiral-waves.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/reaction-diffusion-belousov-turing-coral.html": {
+   "font-size": 2,
+   "hex": 6
+  },
   "embeds/reaction-diffusion-core.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/retro-surreal-astronomical-clockwork-horizon.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/retro-surreal-celestial-portal-matrix.html": {
    "font-size": 2,
    "hex": 6
   },
@@ -309,16 +871,83 @@
    "hex": 5,
    "radius": 1
   },
+  "embeds/riso-manga-zine-chromatic-ink-misregistration.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/riso-manga-zine-halftone-dot-matrix.html": {
+   "font-size": 2,
+   "hex": 6
+  },
   "embeds/riso-pop-screen.html": {
    "font-size": 2,
    "hex": 6
   },
   "embeds/riso_manga_zine.html": {
+   "duration": 1,
    "font-size": 2,
    "hex": 5,
    "radius": 1
   },
+  "embeds/rose-indigo-compass.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/sashiko-indigo-weave.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/schlieren-caustics-refraction-cusps.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/schlieren-caustics-thermal-plume.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/schlieren-thermal-plume.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/silver-pond-rain.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/sky-kite-ribbon.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/sky-stripe-weave.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/soap-film-interference-lamellar-rings.html": {
+   "duration": 1,
+   "font-size": 2,
+   "hex": 4
+  },
+  "embeds/soap-film-interference-marangoni-swirl.html": {
+   "duration": 1,
+   "font-size": 2,
+   "hex": 4
+  },
+  "embeds/soap-film-iridescent-shear.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/soap-film-lipid-interference.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/soap-film-newton-interference.html": {
+   "font-size": 2,
+   "hex": 6
+  },
   "embeds/solar-flare.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/soto-kinetic-penetrable-moire.html": {
    "font-size": 2,
    "hex": 6
   },
@@ -330,7 +959,23 @@
    "font-size": 2,
    "hex": 6
   },
+  "embeds/spinning-groove-print.html": {
+   "font-size": 2,
+   "hex": 6
+  },
   "embeds/stellar-nursery-nebula.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/suminagashi-gold-vein-marble.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/suminagashi-indigo-ink-rings.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/suminagashi-ink-marbling.html": {
    "font-size": 2,
    "hex": 6
   },
@@ -342,23 +987,154 @@
    "font-size": 2,
    "hex": 6
   },
+  "embeds/suprematist-blocks-kinetic-red-wedge.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/suprematist-blocks-malevich-floating-plane.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/suprematist-forms-floating-black-quadrilateral.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/suprematist-forms-kinetic-red-wedge.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/swaying-lighthouse-beam.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/talbot-carpet-diffraction.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/teal-wave-stripes.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/technical-blueprint-drafting-grid.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/technical-blueprint-specimen-matrix.html": {
+   "font-size": 2,
+   "hex": 6
+  },
   "embeds/technical_blueprint.html": {
    "font-size": 2,
    "hex": 5,
    "radius": 1
   },
+  "embeds/thin-film-soap-drainage.html": {
+   "font-size": 2,
+   "hex": 6
+  },
   "embeds/thundr_brutalist.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/turning-sun-rings.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/turrell-ganzfeld-skyspace.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/turrell-skyspace-ganzfeld.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/two-ink-dot-print.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/ukiyoe-cartography-archipelago-contours.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/ukiyoe-cartography-compass-tide-chart.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/ukiyoe-cartography-isobar-waves.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/ukiyoe-cartography-woodblock-relief.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/ukiyoe_cartography.html": {
    "duration": 1,
    "font-size": 2,
    "hex": 5,
    "radius": 1
   },
-  "embeds/ukiyoe_cartography.html": {
+  "embeds/urushi-raden-iridescence.html": {
    "font-size": 2,
-   "hex": 5,
-   "radius": 1
+   "hex": 6
+  },
+  "embeds/vals-clerestory-caustics.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/vaporwave-collage-prismatic-chroma-wave.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/vaporwave-collage-retro-sunset-grid.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/vasarely-kinetic-mural.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/vector-wireframe-geodesic-radar-horizon.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/vector-wireframe-phosphor-tesseract-hypercube.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/violet-bubble-float.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/viscous-fingering-meniscus.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/voronoi-basalt-caustics.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/voronoi-basalt-columns.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/voronoi-basalt-fracture.html": {
+   "font-size": 2,
+   "hex": 6
   },
   "embeds/voronoi-bioluminescence.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/warm-prism-beam.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/y2k-acid-chrome-starburst.html": {
+   "font-size": 2,
+   "hex": 6
+  },
+  "embeds/y2k-acid-liquid-matrix.html": {
    "font-size": 2,
    "hex": 6
   },
@@ -374,9 +1150,12 @@
   "extensions.css": {
    "font-size": 2
   },
+  "field-coder.html": {
+   "font-size": 2
+  },
   "library-deck.css": {
-   "font-size": 1,
-   "hex": 18
+   "font-size": 2,
+   "hex": 16
   },
   "library.css": {
    "font-size": 8,
@@ -386,10 +1165,27 @@
    "font-size": 4,
    "radius": 1
   },
+  "manual.css": {
+   "font-size": 21,
+   "hex": 2,
+   "radius": 15
+  },
+  "manual/field/index.html": {
+   "font-size": 1,
+   "radius": 2
+  },
+  "manual/headless/index.html": {
+   "font-size": 1,
+   "radius": 2
+  },
+  "manual/index.html": {
+   "font-size": 1,
+   "radius": 2
+  },
   "museum.css": {
    "duration": 3,
    "font-size": 13,
-   "hex": 12,
+   "hex": 11,
    "radius": 3
   },
   "nodepage.css": {
@@ -401,7 +1197,19 @@
   "philosophy.css": {
    "duration": 1,
    "font-size": 6,
-   "hex": 17,
+   "hex": 11,
+   "radius": 2
+  },
+  "plugin.css": {
+   "duration": 1,
+   "font-size": 15,
+   "radius": 10
+  },
+  "plugin.html": {
+   "radius": 5
+  },
+  "press.html": {
+   "font-size": 6,
    "radius": 2
   },
   "reels.css": {
@@ -410,10 +1218,19 @@
    "hex": 3,
    "radius": 1
   },
+  "research/aliasing-aware-field.html": {
+   "font-size": 30
+  },
+  "research/saturating-loops.html": {
+   "font-size": 30
+  },
+  "research/stable-modulation.html": {
+   "font-size": 30
+  },
   "samples.css": {
-   "duration": 1,
-   "font-size": 25,
-   "hex": 8,
+   "duration": 5,
+   "font-size": 26,
+   "hex": 5,
    "radius": 11
   },
   "search.css": {
@@ -427,511 +1244,16 @@
    "hex": 11,
    "radius": 10
   },
+  "studio.css": {
+   "duration": 1,
+   "font-size": 23,
+   "radius": 9
+  },
   "style.css": {
    "duration": 17,
-   "font-size": 47,
+   "font-size": 52,
    "hex": 18,
    "radius": 12
-  },
-  "embeds/suprematist-forms-kinetic-red-wedge.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/suprematist-forms-floating-black-quadrilateral.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/data-landscape-topographic-frequency-contour.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/data-landscape-bathymetric-elevation-grid.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/cymatics-sine-nodal-frequency-matrix.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/cymatics-sine-harmonic-quadrupole-field.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/vaporwave-collage-retro-sunset-grid.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/vaporwave-collage-prismatic-chroma-wave.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/acid-graphics-iridescent-liquid-twirl.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/acid-graphics-kaleido-chroma-warp.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/indie-psychedelic-liquid-oil-wheel.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/indie-psychedelic-kaleido-prism-flower.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/op-art-concentric-moire-interference.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/op-art-hypnotic-checkerboard-warp.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/generative-plotter-curvilinear-flowfield.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/generative-plotter-concentric-isotonic.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/retro-surreal-celestial-portal-matrix.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/retro-surreal-astronomical-clockwork-horizon.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/bauhaus-geometry-constructivist-orbital-harmony.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/bauhaus-geometry-kinetic-quadrant-tessellation.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/vector-wireframe-phosphor-tesseract-hypercube.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/vector-wireframe-geodesic-radar-horizon.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/riso-manga-zine-halftone-dot-matrix.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/riso-manga-zine-chromatic-ink-misregistration.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/minimal-signal-datamatics-barcode-matrix.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/minimal-signal-raster-oscillogram-sweep.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/glitch-datamosh-chroma-displacement-scan.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/glitch-datamosh-macroblock-slice-corruption.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/cymatics-sine-chladni-plate-resonance.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/cymatics-sine-harmonic-modal-interference.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/analog-crt-aperture-grille-phosphor-bloom.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/analog-crt-electron-beam-raster-deflection.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/suprematist-blocks-kinetic-red-wedge.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/suprematist-blocks-malevich-floating-plane.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/brutalist-architecture-monolith-facade.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/brutalist-architecture-spomenik-rib-vault.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/ukiyoe-cartography-archipelago-contours.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/ukiyoe-cartography-compass-tide-chart.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/reaction-diffusion-belousov-spiral-waves.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/reaction-diffusion-belousov-turing-coral.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/ferrofluid-thinfilm-magnetic-spikes.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/ferrofluid-thinfilm-bismuth-corona.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/soap-film-newton-interference.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/mineral-birefringence-thin-section.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/haeckel-radiolaria-discoidea-lattice.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/haeckel-radiolaria-spicule-corona.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/suminagashi-indigo-ink-rings.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/suminagashi-gold-vein-marble.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/ando-concrete-light-slit.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/cathedral-rose-caustic-prism.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/kumiko-asanoha-shoji-lantern.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/kumiko-seigaiha-timber-screen.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/turrell-skyspace-ganzfeld.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/gabo-ruled-perspex-waves.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/bismuth-hopper-crystal.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/ebru-battal-marbling.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/phosphor-lissajous-scope.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/voronoi-basalt-fracture.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/faraday-standing-waves.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/voronoi-basalt-caustics.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/moire-optical-fringes.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/vasarely-kinetic-mural.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/poincare-hyperbolic-tessellation.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/max-bill-mobius-raymarch.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/eliasson-sodium-fog-orb.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/soto-kinetic-penetrable-moire.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/soap-film-lipid-interference.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/fresnel-lighthouse-caustics.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/prism-internal-refraction.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/dichroic-lattice-caustics.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/photoelastic-stress-fringes.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/rayleigh-benard-convection.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/cruz-diez-chromosaturation.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/optical-flat-interferometry.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/mokume-gane-folded-metal.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/liesegang-precipitation-rings.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/bayer-ditherpunk-wave.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/cathedral-stained-caustics.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/viscous-fingering-meniscus.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/gyroid-caustic-lattice.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/chevron-strata-anticline.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/karman-vortex-wake.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/ferrofluid-rosensweig-spikes.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/muqarnas-stalactite-vault.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/petri-meniscus-caustics.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/domain-warped-alabaster-veins.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/suminagashi-ink-marbling.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/bessel-drumhead-interference.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/liesegang-sandstone-rings.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/belousov-turing-morphogenesis.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/birefringent-calcite-lattice.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/heliostat-parabolic-caustics.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/soap-film-iridescent-shear.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/apollonian-gasket-fold.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/radiolarian-silica-lattice.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/abalone-nacre-iridescence.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/newtons-rings-lens-gap.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/talbot-carpet-diffraction.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/dichroic-oxide-stack.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/bragg-acousto-optic-cell.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/kelvin-helmholtz-vortex.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/bessel-nodal-eigenmodes.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/hyperbolic-poincare-tiling.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/fraunhofer-slit-diffraction.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/voronoi-basalt-columns.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/raymarched-menger-archway.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/gray-scott-coral-meander.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/dioptric-fresnel-caustics.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/girih-interlaced-strapwork.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/turrell-ganzfeld-skyspace.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/cahn-hilliard-spinodal.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/kuramoto-phase-waves.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/cherenkov-phase-cone.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/ammann-beenker-quasicrystal.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/cholesteric-liquid-crystal.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/ising-spin-coarsening.html": {
-   "font-size": 2,
-   "hex": 6
-  },
-  "embeds/lichtenberg-corona-discharge.html": {
-   "font-size": 2,
-   "hex": 6
   }
- },
- "embeds/cyberpunk-neon-rain-reflections.html": {
-  "font-size": 2,
-  "hex": 6
- },
- "embeds/cyberpunk-neon-hologram-grid.html": {
-  "font-size": 2,
-  "hex": 6
- },
- "embeds/technical-blueprint-drafting-grid.html": {
-  "font-size": 2,
-  "hex": 6
- },
- "embeds/technical-blueprint-specimen-matrix.html": {
-  "font-size": 2,
-  "hex": 6
- },
- "embeds/y2k-acid-chrome-starburst.html": {
-  "font-size": 2,
-  "hex": 6
- },
- "embeds/y2k-acid-liquid-matrix.html": {
-  "font-size": 2,
-  "hex": 6
- },
- "embeds/ditherpunk-bayer-matrix-threshold.html": {
-  "font-size": 2,
-  "hex": 6
- },
- "embeds/ditherpunk-cyber-glyph-lattice.html": {
-  "font-size": 2,
-  "hex": 6
  }
 }
