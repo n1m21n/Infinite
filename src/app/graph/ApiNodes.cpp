@@ -1,6 +1,6 @@
 // What the node menu and the canvas do that no other command did: swap a node for another type, put one on a cable,
 // show a binding in the Modulation Matrix, arm a knob to record, feed a colour from a palette, star a node type, hand a
-// node to the chat and manage the Field Patcher's pages. Each calls what the menu row calls.
+// node to the chat, draw a material's ball and manage the Field Patcher's pages. Each calls what the menu row calls.
 #include "app/graph/ApiRegistry.h"
 
 #include <algorithm>
@@ -10,9 +10,11 @@
 #include "app/AppShared.h"
 #include "app/panels/FieldPatcherPanel.h"
 #include "core/CliSetup.h"
+#include "core/GLUtil.h"
 #include "core/GestureRecorder.h"
 #include "core/Modulation.h"
 #include "core/Palette.h"
+#include "nodes/UtilityNodes.h"
 #include "platform/Platform.h"
 
 namespace app::api
@@ -364,6 +366,39 @@ namespace app::api
          return true;
       }
 
+      // The ball the Material node draws in its own body, as a picture.
+      bool MaterialPreview(const json& p, json& out, std::string& error)
+      {
+         GraphNode* gn = NodeOf(p, "node", error);
+         if (gn == nullptr)
+            return false;
+         auto* mat = dynamic_cast<MaterialNode*>(gn->node.get());
+         if (mat == nullptr)
+         {
+            error = NodeTitle(*gn) + " is not a Material";
+            return false;
+         }
+         const unsigned int tex = View3DPreviewBall(mat);
+         GLint w = 0, h = 0, was = 0;
+         glGetIntegerv(GL_TEXTURE_BINDING_2D, &was);
+         glBindTexture(GL_TEXTURE_2D, tex);
+         glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &w);
+         glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &h);
+         glBindTexture(GL_TEXTURE_2D, (GLuint)was);
+         static unsigned int scratch = 0;
+         std::vector<float> rgba;
+         if (tex == 0 || w <= 0 || h <= 0 || !GLUtil::ReadTexturePixels(scratch, tex, w, h, rgba))
+         {
+            error = "the preview could not be drawn";
+            return false;
+         }
+         std::vector<unsigned char> px((size_t)w * h * 4);
+         for (int y = 0; y < h; y++)   // GL keeps the bottom row first
+            for (int x = 0; x < w * 4; x++)
+               px[(size_t)y * w * 4 + x] = (unsigned char)(std::clamp(rgba[(size_t)(h - 1 - y) * w * 4 + x], 0.0f, 1.0f) * 255.0f + 0.5f);
+         return PackPicture(std::move(px), w, h, p.value("size", 256), out, error);
+      }
+
       bool FieldPages(const json& p, json& out, std::string& error)
       {
          const std::string what = p.value("do", std::string("list"));
@@ -477,6 +512,17 @@ namespace app::api
       c.returns = "referenced";
       c.example = R"({"node":1})";
       c.run = ChatRef;
+      Declare(c);
+
+      c = {};
+      c.name = "material.preview";
+      c.area = "materials";
+      c.about = "The material on a ball, as a picture";
+      c.args = "node:node! size:int[32,1024]=256";
+      c.returns = "png, size, full_size";
+      c.example = R"({"node":1})";
+      c.cost = Cost::Render;
+      c.run = MaterialPreview;
       Declare(c);
 
       c = {};

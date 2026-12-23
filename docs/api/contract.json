@@ -1244,6 +1244,16 @@
 "type": "text"
 }
 },
+"material.preview": {
+"node": {
+"required": true,
+"type": "node"
+},
+"size": {
+"required": false,
+"type": "int"
+}
+},
 "matrix.show": {
 "dst": {
 "required": true,

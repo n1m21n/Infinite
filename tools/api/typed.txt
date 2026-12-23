@@ -58,8 +58,8 @@ materials | Set colour, roughness, metal, glass | set
 materials | Use a picture as a texture | connect
 materials | Put a material on chosen faces |
 materials | Paint on the surface |
-materials | Preview a material on a ball |
-materials | Look up a real material by name |
+materials | Preview a material on a ball | material.preview
+materials | Look up a real material by name | preset
 animation | Set a key at a time | keys.set
 animation | List and move keys | keys.list
 animation | Pose a bone by name |

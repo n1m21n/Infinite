@@ -1,8 +1,8 @@
 # Infinite API
 
-Contract 1.0, 195 commands. Written by `tools/api/contract.py --write`; the same text comes from `infinite api.help name=<command>`.
+Contract 1.0, 196 commands. Written by `tools/api/contract.py --write`; the same text comes from `infinite api.help name=<command>`.
 
-[analysis](#analysis) · [animation](#animation) · [audio](#audio) · [curves](#curves) · [field](#field) · [files](#files) · [help](#help) · [instruments](#instruments) · [mesh](#mesh) · [mixer](#mixer) · [modulation](#modulation) · [nodes](#nodes) · [patch](#patch) · [performance](#performance) · [render](#render) · [scene](#scene) · [scene3d](#scene3d) · [simulation](#simulation) · [timeline](#timeline) · [tree](#tree) · [view2d](#view2d) · [window](#window)
+[analysis](#analysis) · [animation](#animation) · [audio](#audio) · [curves](#curves) · [field](#field) · [files](#files) · [help](#help) · [instruments](#instruments) · [materials](#materials) · [mesh](#mesh) · [mixer](#mixer) · [modulation](#modulation) · [nodes](#nodes) · [patch](#patch) · [performance](#performance) · [render](#render) · [scene](#scene) · [scene3d](#scene3d) · [simulation](#simulation) · [timeline](#timeline) · [tree](#tree) · [view2d](#view2d) · [window](#window)
 
 ## analysis
 
@@ -1009,6 +1009,23 @@ Sample studio: generate, export (changes the patch)
 | `action` | text | needed |
 | `args` | list |  |
 | `fields` | object |  |
+
+## materials
+
+### material.preview
+
+The material on a ball, as a picture (renders)
+
+| argument | type | |
+|---|---|---|
+| `node` | node | needed |
+| `size` | int 32 to 1024 | default 256 |
+
+Answers: png, size, full_size
+
+```json
+{"node": 1}
+```
 
 ## mesh
 
