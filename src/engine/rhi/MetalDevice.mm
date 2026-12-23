@@ -4020,12 +4020,31 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             }
             [re endEncoding];
          }
+         // A copy whose place changed is left out of the merged tree from then on: an animated part (an exploded view, a
+         // turning lid) would otherwise have the whole tree built again every frame. On its own it only needs its matrix
+         // in the instance structure. In the live view it may come back after two seconds or so at rest.
+         constexpr int kRest = 120;
+         if (mMovedGen != mMeshGen || mWasModel.size() != n * 16)
+         {
+            mMovedGen = mMeshGen;
+            mWasModel.assign(n * 16, 0.0f);
+            for (size_t i = 0; i < n; i++) std::memcpy(&mWasModel[i * 16], fr.instances[i].model, 64);
+            mMovedFor.assign(n, 0);
+         }
+         for (size_t i = 0; i < n; i++)
+            if (std::memcmp(&mWasModel[i * 16], fr.instances[i].model, 64) != 0)
+            {
+               std::memcpy(&mWasModel[i * 16], fr.instances[i].model, 64);
+               mMovedFor[i] = kRest;
+            }
+            else if (mMovedFor[i] > 0 && !mergeNow)
+               mMovedFor[i]--;
          // What to merge: still copies, up to kMergeTris triangles in all.
          std::vector<int> pick;
          if (kMergeTris > 0 && n > 1)
             if (@available(macOS 13.0, *))
             {
-               for (size_t i = 0; i < n; i++) if (RayMergeable(fr.instances[i])) pick.push_back((int)i);
+               for (size_t i = 0; i < n; i++) if (mMovedFor[i] == 0 && RayMergeable(fr.instances[i])) pick.push_back((int)i);
                // Too much to hold: whole meshes stay out, the ones with the fewest copies first (a lone big object wins
                // least, a ray enters it once). If over a quarter of the copies would stay out nothing is merged: with
                // half a garden merged a ray still enters every plant of the other half.
@@ -6213,6 +6232,9 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       std::vector<Merged> mMgSet;
       NSMutableArray<id<MTLAccelerationStructure>>* mMgBlas = nil;
       uint64_t mMgKey = 0, mTlasKey = 0, mMgCand = 0;
+      std::vector<float> mWasModel;   // each instance's matrix at the last build, and for how long it counts as moving
+      std::vector<int> mMovedFor;
+      uint64_t mMovedGen = 0;
       uint64_t mMeshGen = 1;
       bool mTlasValid = false;
       id<MTLFunction> mFsFn = nil;

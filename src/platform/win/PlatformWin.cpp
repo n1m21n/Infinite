@@ -469,10 +469,11 @@ namespace Platform
       std::string err;
       return RunOpenDialog(L"Choose Model",
                            {
-                              { L"3D models", L"*.obj;*.ply;*.stl" },
+                              { L"3D models", L"*.obj;*.ply;*.stl;*.stp;*.step" },
                               { L"Wavefront OBJ", L"*.obj" },
                               { L"Stanford PLY", L"*.ply" },
                               { L"Stereolithography STL", L"*.stl" },
+                              { L"STEP CAD model", L"*.stp;*.step" },
                            },
                            false, std::string(), err);
    }

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -135,6 +136,13 @@ public:
       return ComputeContentRevision(GetMappingTransform(), mMappingRevision, mLastMappingHash);
    }
    IGeometrySource* PassthroughSource() const override { return input; }
+   // A model's named parts stay parts through a Transform (or a bypassed operator): each is placed by the matrix.
+   bool HasNamedParts() const override
+   {
+      return input != nullptr && (bypassed || (op == kTransform && !selectionOnly)) && input->HasNamedParts();
+   }
+   int GroupChildCount() const override { return HasNamedParts() ? input->GroupChildCount() : 0; }
+   IGeometrySource* GroupChild(int index) const override;
    // Curve forwards unchanged for every op except kTransform, which applies
    // TransformMatrix() to each point (same rule as the point cloud below).
    // No other operator is defined on a polyline, so they pass it through.
@@ -190,6 +198,8 @@ public:
    // edit (deleted/moved entries), replacing what the instancer would
    // otherwise hand back. See GetMesh()'s kDelete/kTransform cases.
    const std::vector<Mat4>* InstanceTransformOverride() const override;
+
+   mutable std::vector<std::unique_ptr<IGeometrySource>> mPlacedParts;
 
    IGeometrySource* input = nullptr;
    IGeometrySource** GeometryInputSlot(int slot) override { return slot == 0 ? &input : slot == 1 ? &guide : nullptr; }

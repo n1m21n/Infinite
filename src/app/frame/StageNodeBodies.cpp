@@ -406,6 +406,7 @@ void DrawNodeBodies(FrameCtx& fc)
             dynamic_cast<TrackNodeBase*>(gn.node.get()) != nullptr ||
             dynamic_cast<AudioFileNode*>(gn.node.get()) != nullptr ||
             dynamic_cast<AudioAnalyzeNode*>(gn.node.get()) != nullptr ||
+            dynamic_cast<ScreenPointNode*>(gn.node.get()) != nullptr ||
             dynamic_cast<GeometryTableNode*>(gn.node.get()) != nullptr;
          // Senders out of the app (MIDI device, OSC socket) make no picture: without this they fall
          // through to DrawPreview and show an empty "no input" box. Their status line is in the params.
@@ -991,6 +992,8 @@ void DrawNodeBodies(FrameCtx& fc)
                DrawPathParams(n);
             else if (auto* n = dynamic_cast<GeometryTableNode*>(gn.node.get()))
                DrawGeometryTableParams(n);
+            else if (auto* n = dynamic_cast<ScreenPointNode*>(gn.node.get()))
+               DrawScreenPointParams(n);
             else if (auto* n = dynamic_cast<ConstantNode*>(gn.node.get()))
             {
                ModSlider("value", &n->value, 0.0f, 1.0f);

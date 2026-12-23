@@ -114,6 +114,12 @@ struct Material
    unsigned int fieldImageRev[4] = { 0, 0, 0, 0 };
    // Row 3.4: that program's live knob values (FldMat.prm0..3); a change here is data, the program stays.
    float fieldParams[16] = {};
+
+   // Solid micro-surface (Render3DMicro.h): 0 none, 1 moulded plastic, 2 brushed metal, 3 foam, 4 rubber, 5 skin.
+   // Sizes in millimetres. edgeRadius rounds sharp edges when traced, without touching the mesh.
+   int microSurface = 0;
+   float microSize = 0.5f, microStrength = 0.5f;
+   float edgeRadius = 0.0f;
 };
 
 // A node that supplies geometry to a Render node. Geometry travels down its own
@@ -299,6 +305,11 @@ public:
    // ordinary source is its own single draw.
    virtual int GroupChildCount() const { return 0; }
    virtual IGeometrySource* GroupChild(int /*index*/) const { return nullptr; }
+   // True when the children are one model's named parts (Model 3D): Material and Transform then hand the parts on
+   // instead of one baked mesh, and Material can dress a single part by name.
+   virtual bool HasNamedParts() const { return false; }
+   // The part's name; nullptr for anything that is not a part.
+   virtual const char* PartName() const { return nullptr; }
 
    // Which of the render's lights reach this source, one bit per light. All of
    // them by default; only the 3D View's placed sources narrow it.
@@ -650,6 +661,9 @@ public:
    // Rebuild and return the flattened list of sources this node draws (the
    // four pins with Group 3D containers expanded, at most kMaxDraw).
    const std::vector<IGeometrySource*>& CollectDraw();
+   // Cooks the containers on the pins (a Material or Transform over a model's parts, a Group 3D): what is drawn is
+   // their children, which do not cook themselves.
+   void CookContainers(int frameId);
    // Same list without touching GPU state, for UI and framing code.
    std::vector<IGeometrySource*> FlattenedGeometry() const;
 
@@ -723,6 +737,20 @@ public:
    // the same picture (Volume). Depth is a hardware depth value in 0..1. A
    // multisampled render only resolves depth once someone asks for it, so the
    // first frame after RequestDepth() has none (DepthValid() says so).
+   // Where a point of an object lands in this render's picture (Screen Point). Works from this frame's camera and
+   // objects, before the render itself.
+   struct ScreenAsk
+   {
+      IGeometrySource* target = nullptr;   // null = everything drawn
+      std::string part;                    // of a model that keeps its parts
+      float offset[3] = { 0, 0, 0 };       // from the middle of it, along its own axes
+      bool hide = true;                    // ask what stands in front
+      bool selfHides = false;              // the object itself counts too
+      float slack = 0.002f;                // how near the point a surface may be and still not hide it
+   };
+   struct ScreenAnswer { float x = 0.5f, y = 0.5f, depth = 0.0f; bool visible = false; };
+   bool PointOnScreen(const ScreenAsk& ask, ScreenAnswer& out);   // false: behind the camera
+
    struct SceneCamera { Mat4 view, proj; float eye[3] = { 0, 0, 0 }; bool valid = false; };
    const SceneCamera& LastCamera() const { return mLastCamera; }
    unsigned int DepthTexture() const { return mDepthTex; }
@@ -1120,6 +1148,7 @@ private:
    {
       std::vector<float> own;
       bool hasCamera = false;
+      Mat4 fitView, fitProj;   // where "fit to object" put the camera: it follows things no other entry here sees
       std::vector<float> camera;
       bool hasLight[kLightSlots] = { false, false, false };
       std::vector<float> light[kLightSlots];
@@ -1152,7 +1181,7 @@ private:
             return false;
          if (animated || o.animated || texturedMaterial || o.texturedMaterial)
             return false; // never treated as a cache hit
-         if (own != o.own || hasCamera != o.hasCamera || camera != o.camera)
+         if (own != o.own || hasCamera != o.hasCamera || camera != o.camera || !(fitView == o.fitView) || !(fitProj == o.fitProj))
             return false;
          for (int i = 0; i < kLightSlots; i++)
             if (hasLight[i] != o.hasLight[i] || light[i] != o.light[i])
@@ -1180,6 +1209,15 @@ private:
       }
    };
    SceneSignature BuildSceneSignature();
+   // The camera this frame is drawn through: the 3D View's, the Camera node's or the built-in one, then its fit.
+   void ResolveCamera(float aspect, float eye[3], Mat4& view, Mat4& proj);
+   void FitPoints(const CameraNode& lens, std::vector<float>& out);
+   // The drawn sources that come from `target` (null = all of them) and whose part name fits.
+   std::vector<IGeometrySource*> DrawnFrom(IGeometrySource* target, const std::string& part) const;
+   struct ScreenBox { unsigned long long revision = 0; float lo[3], hi[3]; };
+   std::map<const IGeometrySource*, ScreenBox> mScreenBoxes;    // object space, for PointOnScreen
+   struct FitOutline { unsigned long long revision = 0; std::vector<float> points; bool seen = false; };
+   std::map<const IGeometrySource*, FitOutline> mFitOutlines;   // object space, made again when a mesh changes
    // World-space bounds of everything patched in, from the cached per-slot
    // object-space boxes pushed through each source's model matrix.
    bool SceneBounds(float outLo[3], float outHi[3]);
@@ -1233,6 +1271,8 @@ private:
    GLUtil::Fbo mFinish;
    unsigned int mProgFinish = 0, mProgGlare = 0;
    bool mFinished = false;
+   std::vector<float> mFinishedWith;           // what the finished picture was made with
+   unsigned long long mFinishedOf = 0;
 
    // 360 / dome (Render3DPano.cpp): six faces into a cube map, then one
    // resample pass to the chosen layout. mFaceOverride >= 0 while CookOnce is
@@ -1271,8 +1311,6 @@ private:
    std::string mEngineError;
    void ReleaseEngine();
 public:
-   std::vector<float> mFinishedWith;           // what the finished picture was made with
-   unsigned long long mFinishedOf = 0;
    struct EngineState; // public so Render3DEngine.cpp's file-local helpers can take it
 private:
    EngineState* mEng = nullptr;

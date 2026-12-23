@@ -162,7 +162,7 @@ void DrawDropHandling(FrameCtx& fc)
             "wav", "aif", "aiff", "mp3", "m4a", "aac", "caf", "flac", "ogg"
          };
          static const std::vector<std::string> kModelExt = {
-            "obj", "ply", "stl", "usd", "usda", "usdc", "usdz", "abc"
+            "obj", "ply", "stl", "usd", "usda", "usdc", "usdz", "abc", "stp", "step"
          };
          // glTF/GLB are handled by their own branch (below, checked before
          // kModelExt) rather than folded into it: on a fresh drop they

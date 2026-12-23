@@ -908,11 +908,13 @@ set(COMMON_SOURCES
     src/nodes/Render3DPathTrace.cpp
     src/nodes/Render3DPathTraceCook.cpp
     src/nodes/EnvironmentNode.cpp
+    src/nodes/EnvironmentBoxes.cpp
     src/nodes/ModelSourceNode.cpp
+    src/nodes/ModelParts.cpp
     src/nodes/Text3DNode.cpp
     src/nodes/UtilityNodes.cpp
-    src/nodes/EnvironmentBoxes.cpp
     src/nodes/PathNode.cpp
+    src/nodes/ScreenPointNode.cpp
     src/nodes/GeometryTableNode.cpp
     src/nodes/OceanNode.cpp
     src/nodes/TerrainNode.cpp
@@ -980,6 +982,7 @@ set(COMMON_SOURCES
     src/nodes/SweepRevolveNodes.cpp
     src/nodes/DepthProjectionNode.cpp
     src/nodes/SceneNodes.cpp
+    src/nodes/CameraFit.cpp
     src/nodes/FeedbackNodes.cpp
     src/nodes/OpticalFlowNode.cpp
     src/nodes/TimeMachineNode.cpp

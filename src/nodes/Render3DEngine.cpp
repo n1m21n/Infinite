@@ -583,6 +583,7 @@ bool Render3DNode::CookEngine(int frameId)
    }
 
    const auto tpA = std::chrono::steady_clock::now();
+   CookContainers(frameId);
    CollectDraw();
    for (IGeometrySource* src : mDraw)
       if (auto* node = dynamic_cast<INode*>(src))
@@ -778,11 +779,11 @@ bool Render3DNode::CookEngine(int frameId)
          in.sssRadius[k] = std::max(mat.subsurfaceColor[k], 0.0f) * 0.2f * std::max(mat.subsurfaceRadius, 0.0f);
       in.translucency = std::clamp(mat.translucency, 0.0f, 1.0f);
       in.iridescence = mat.iridescence; in.iridescenceIor = mat.iridescenceIor; in.iridescenceThickness = mat.iridescenceThickness;
-      { const Mesh& sm = src->GetMesh(); in.strandFrom = sm.twoSided ? (int)(sm.ribbonStart / 3) : -1; }
       in.microKind = mat.microStrength > 0.0f ? mat.microSurface : 0;
       in.microSize = std::max(mat.microSize, 0.001f);
       in.microStrength = std::max(mat.microStrength, 0.0f);
       in.bevel = std::max(mat.edgeRadius, 0.0f) * 0.001f;
+      { const Mesh& sm = src->GetMesh(); in.strandFrom = sm.twoSided ? (int)(sm.ribbonStart / 3) : -1; }
       if (mat.hair)
       {
          float lc[3], lt[3];
@@ -892,33 +893,7 @@ bool Render3DNode::CookEngine(int frameId)
    const float aspect = (float)w / (float)h;
    float eye[3];
    Mat4 view, proj;
-   if (camera != nullptr)
-   {
-      camera->ComputeEye(eye);
-      view = camera->ViewMatrix();
-      proj = camera->ProjectionMatrix(aspect);
-   }
-   else
-   {
-      const float az = camAzimuth * (float)M_PI / 180.0f, el = camElevation * (float)M_PI / 180.0f;
-      const float ce = std::cos(el);
-      eye[0] = targetX + camDistance * ce * std::cos(az);
-      eye[1] = targetY + camDistance * std::sin(el);
-      eye[2] = targetZ + camDistance * ce * std::sin(az);
-      const float target[3] = { targetX, targetY, targetZ }, up[3] = { 0, 1, 0 };
-      view = Mat4::LookAt(eye, target, up);
-      proj = projection == 1 ? Mat4::Orthographic(orthoHeight, aspect, nearPlane, farPlane)
-                             : Mat4::Perspective(fov * 3.14159265f / 180.0f, aspect, nearPlane, farPlane);
-   }
-   if (rig != nullptr && rig->hasView)
-   {
-      view = rig->view;
-      eye[0] = rig->eye[0]; eye[1] = rig->eye[1]; eye[2] = rig->eye[2];
-      if (rig->hasProj)
-         proj = rig->proj;
-      else if (rig->lens != nullptr)
-         proj = rig->lens->ProjectionMatrix(aspect);
-   }
+   ResolveCamera(aspect, eye, view, proj);
    mLastCamera.view = view; mLastCamera.proj = proj;
    mLastCamera.eye[0] = eye[0]; mLastCamera.eye[1] = eye[1]; mLastCamera.eye[2] = eye[2];
    mLastCamera.valid = true;
@@ -1117,8 +1092,6 @@ bool Render3DNode::CookEngine(int frameId)
    fr.shadow.bias = shadowBias; fr.shadow.strength = shadowStrength; fr.shadow.softness = shadowSoftness;
    fr.rtShadows = shadowsEnabled && (liveEngineFeatures & 1) != 0;
    fr.rtReflections = (liveEngineFeatures & 2) != 0;
-      if (in.microKind != 0) { mix(&in.microKind, 4); mix(&in.microSize, 8); }
-      if (in.bevel > 0.0f) mix(&in.bevel, 4);
    fr.gi = (liveEngineFeatures & 4) != 0;
    fr.giFollow = lightFollows;
    fr.frameIndex = ++E.frame;
@@ -1144,6 +1117,8 @@ bool Render3DNode::CookEngine(int frameId)
       mix(&in.mapAo, 24); mix(&in.clearcoat, 4 * 7); mix(&in.mapSpace, 4); mix(in.mapScale, 4 * 9); mix(&in.triplanar, 8); mix(in.objLo, 24);
       mix(in.hairSigma, 20); mix(&in.hairFrom, 4); mix(&in.strandFrom, 4); mix(&in.subsurface, 20); mix(&in.iridescence, 12);
       { const int cs = (in.castShadow ? 1 : 0) | in.rayHide << 1 | (in.tint ? 1 << 16 : 0); mix(&cs, 4); }
+      if (in.microKind != 0) { mix(&in.microKind, 4); mix(&in.microSize, 8); }
+      if (in.bevel > 0.0f) mix(&in.bevel, 4);
       mix(&in.unlitMask, 4); mix(&in.noShadowMask, 4); // row 4.2: light and shadow linking
       mix(&in.fieldProgram, 4); mix(in.fieldParams, 64);
    }

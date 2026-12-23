@@ -172,6 +172,7 @@ void Render3DNode::CookPano(int frameId)
    side = std::clamp(side, 64, 4096);
 
    // Same cooks CookOnce does first, so the signature sees this frame's revisions.
+   CookContainers(frameId);
    CollectDraw();
    for (IGeometrySource* src : mDraw)
       if (auto* node = dynamic_cast<INode*>(src))

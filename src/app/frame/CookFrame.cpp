@@ -496,8 +496,34 @@ void ApplyModulationAndPalette(int frameId, bool isNormalFrame)
    }
    ExprGlobals::EvaluateAll(t);
    const std::map<std::string, float>& globals = ExprGlobals::Values();
+   // A Screen Point reads the camera and the objects, so what it drives goes last, when those are this frame's.
+   std::vector<const ParamRef*> order;
+   std::vector<const ParamRef*> pinned;
+   std::vector<ScreenPointNode*> screenPoints;
+   for (GraphNode& gn : gNodes)
+      if (auto* pin = dynamic_cast<ScreenPointNode*>(gn.node.get()); pin != nullptr && !pin->bypassed)
+         screenPoints.push_back(pin);
    for (const ParamRef& ref : modulation.FrameParams())
    {
+      bool late = false;
+      if (!screenPoints.empty() && ref.value != nullptr)
+      {
+         const Modulation::Source via = modulation.ResolvedSourceFor(ref);
+         if (GraphNode* from = via.nodeIndex >= 0 ? FindNodeByIndex(via.nodeIndex) : nullptr)
+            late = ScreenPointNode::Feeds(ModulatorForOutput(from->node.get(), via.outputIndex));
+      }
+      (late ? pinned : order).push_back(&ref);
+   }
+   const size_t firstPinned = order.size();
+   order.insert(order.end(), pinned.begin(), pinned.end());
+   for (size_t refAt = 0; refAt <= order.size(); refAt++)
+   {
+      if (refAt == firstPinned)
+         for (ScreenPointNode* pin : screenPoints)
+            pin->Solve(frameId);
+      if (refAt == order.size())
+         break;
+      const ParamRef& ref = *order[refAt];
       if (ref.value == nullptr || gModulationFrozen)
          continue;
       const Modulation::Source src = modulation.ResolvedSourceFor(ref);

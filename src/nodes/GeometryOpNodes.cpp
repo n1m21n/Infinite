@@ -1,4 +1,5 @@
 #include "GeometryOpNodes.h"
+#include "Group3DNode.h"
 
 #include "gl3.h"
 #include <algorithm>
@@ -727,6 +728,23 @@ Mat4 GeometryOpNode::PointOpKey() const
    k.m[0] = TwistAngle();
    k.m[1] = (float)axis;
    return k;
+}
+
+IGeometrySource* GeometryOpNode::GroupChild(int index) const
+{
+   IGeometrySource* child = HasNamedParts() ? input->GroupChild(index) : nullptr;
+   if (child == nullptr || bypassed)
+      return child;
+   if ((int)mPlacedParts.size() <= index)
+      mPlacedParts.resize((size_t)index + 1);
+   if (!mPlacedParts[(size_t)index])
+      mPlacedParts[(size_t)index] = std::make_unique<GroupPlacedChild>();
+   auto* placed = static_cast<GroupPlacedChild*>(mPlacedParts[(size_t)index].get());
+   placed->src = child;
+   // The baked copy is model matrix * move * mesh, so the move goes in under the model's own matrix.
+   const Mat4 model = input->GetModelMatrix();
+   placed->place = Mat4::Multiply(Mat4::Multiply(model, TransformMatrix()), Mat4::Inverse(model));
+   return placed;
 }
 
 GeometryOpNode::~GeometryOpNode()

@@ -238,6 +238,32 @@ namespace app
 
    namespace
    {
+      // A dropdown of the part names `source` carries, written into `part` (empty = all of them). The dropdown is
+      // there with no parts too, so the body never jumps.
+      void PartPicker(const char* label, IGeometrySource* source, std::string& part, float w)
+      {
+         std::vector<std::string> names{ "all parts" };
+         int at = 0;
+         for (int i = 0; source != nullptr && source->HasNamedParts() && i < source->GroupChildCount(); i++)
+         {
+            const char* name = source->GroupChild(i) != nullptr ? source->GroupChild(i)->PartName() : nullptr;
+            if (name == nullptr || std::find(names.begin() + 1, names.end(), name) != names.end())
+               continue;
+            names.push_back(name);
+            if (part == name)
+               at = (int)names.size() - 1;
+         }
+         if (at == 0 && !part.empty()) // a name with *, or one this file does not have
+         {
+            at = (int)names.size();
+            names.push_back(part);
+         }
+         std::string* to = &part;
+         DropdownButton(label, names, at, [to, names](int i) { PushUndoCheckpoint(); *to = i == 0 ? "" : names[(size_t)i]; }, w);
+      }
+   }
+   namespace
+   {
       using PathParamsRow = params::Row<PathNode>;
       const PathParamsRow kPathParamsRows1[] = {
          PathParamsRow::Slider<&PathNode::speed>("speed / beat", params::Path::speed_lo, params::Path::speed_hi),
@@ -394,6 +420,25 @@ namespace app
          GeometryTableParamsRow::Choice<&GeometryTableNode::sliceAxis>("axis", &kAxisXYZ).Undo().Segmented(),
          GeometryTableParamsRow::Slider<&GeometryTableNode::slicePosition>("slice at", params::GeometryTable::slice_position_lo, params::GeometryTable::slice_position_hi),
       };
+   }
+
+   void DrawScreenPointParams(ScreenPointNode* n)
+   {
+      using Row = params::Row<ScreenPointNode>;
+      ImGui::TextDisabled("%s, %s   %s", UiFmt::F2(n->ModulatorOutput(0)->Value01()).c, UiFmt::F2(n->ModulatorOutput(1)->Value01()).c, n->Visible() ? "seen" : "hidden");
+      NodeSeparator("point");
+      PartPicker("part", n->target, n->part, 0.0f);
+      Ui::DrawParam(n, Row::Slider<&ScreenPointNode::offsetX>("offset x", params::ScreenPoint::offset_lo, params::ScreenPoint::offset_hi).Fmt("%.3f"));
+      Ui::DrawParam(n, Row::Slider<&ScreenPointNode::offsetY>("offset y", params::ScreenPoint::offset_lo, params::ScreenPoint::offset_hi).Fmt("%.3f"));
+      Ui::DrawParam(n, Row::Slider<&ScreenPointNode::offsetZ>("offset z", params::ScreenPoint::offset_lo, params::ScreenPoint::offset_hi).Fmt("%.3f"));
+      NodeSeparator("visible");
+      Ui::DrawParam(n, Row::Toggle<&ScreenPointNode::hideBehind>("hide when covered"));
+      {
+         Ui::RowsLive on(n->hideBehind);
+         Ui::DrawParam(n, Row::Toggle<&ScreenPointNode::hideSelf>("by itself too"));
+      }
+      Ui::DrawParam(n, Row::Slider<&ScreenPointNode::fade>("fade", params::ScreenPoint::fade_lo, params::ScreenPoint::fade_hi).Fmt("%.2f beats"));
+      Ui::DrawParam(n, Row::Slider<&ScreenPointNode::depthRange>("depth range", params::ScreenPoint::depth_range_lo, params::ScreenPoint::depth_range_hi));
    }
 
    void DrawGeometryTableParams(GeometryTableNode* n)
@@ -1088,6 +1133,7 @@ namespace app
    }
 
 
+
    namespace
    {
       using MaterialParamsRow = params::Row<MaterialNode>;
@@ -1229,6 +1275,21 @@ namespace app
          auto* fur = dynamic_cast<GeometryOpNode*>(n->input);
          if (!(fur && fur->op == GeometryOpNode::kFur && fur->furNormals == 1))
             ImGui::TextDisabled("needs Fur, Tangent normals");
+      }
+
+      // Newest rows last, so the ones above keep their keys. Sizes are the object's own, in millimetres (1 unit = 1 m).
+      NodeSeparator("micro surface", colW);
+      Ui::DrawParam(n, MaterialParamsRow::Choice<&MaterialNode::microSurface>("grain", &MaterialNode::MicroSurfaceNames));
+      {
+         Ui::RowsLive on(n->microSurface != 0);
+         Ui::DrawParam(n, MaterialParamsRow::Slider<&MaterialNode::microSize>("grain size", params::Material::micro_size_lo, params::Material::micro_size_hi).Fmt("%.2f mm"));
+         Ui::DrawParam(n, MaterialParamsRow::Slider<&MaterialNode::microStrength>("grain strength", 0.0f, 1.0f));
+      }
+      Ui::DrawParam(n, MaterialParamsRow::Slider<&MaterialNode::edgeRadius>("edge radius", params::Material::edge_radius_lo, params::Material::edge_radius_hi).Fmt("%.2f mm"));
+      if (n->HasNamedParts())
+      {
+         NodeSeparator("parts", colW);
+         PartPicker("goes on", n->input, n->part, colW);
       }
 
       ImGui::EndGroup();
@@ -2225,6 +2286,84 @@ namespace app
          ModelParamsRow::Slider<&ModelSourceNode::clipSpeed>("speed", params::ModelSource::clip_speed_lo, params::ModelSource::clip_speed_hi),
          ModelParamsRow::Slider<&ModelSourceNode::clipPhase>("phase", 0.0f, 1.0f),
       };
+
+      // One named part's rows. Fixed ordinals, eleven a slot from 300, clear of the rig's and the morphs' own.
+      template <int I>
+      void DrawModelPart(ModelSourceNode* n)
+      {
+         using Slot = ModelParts::Slot;
+         namespace P = params::ModelSource;
+         Slot& s = n->parts[I];
+         if (s.name.empty() && !gHeadlessProbeAll && !gParamRegisterOnly)
+            return;
+         ImGui::PushID(I);
+         static const std::string num = "part " + std::to_string(I + 1) + " ";
+         static const std::string l[13] = { num + "x", num + "y", num + "z", num + "turn x", num + "turn y", num + "turn z",
+                                            num + "pivot x", num + "pivot y", num + "pivot z", num + "metallic", num + "roughness",
+                                            num + "own look", num + "colour" };
+         using Row = ModelParamsRow;
+         static const Row rows[] = {
+            Row::Slider(l[0].c_str(), [](ModelSourceNode* m) { return &m->parts[I].move[0]; }, P::part_move_lo, P::part_move_hi).At(300 + I * 11),
+            Row::Slider(l[1].c_str(), [](ModelSourceNode* m) { return &m->parts[I].move[1]; }, P::part_move_lo, P::part_move_hi).At(301 + I * 11),
+            Row::Slider(l[2].c_str(), [](ModelSourceNode* m) { return &m->parts[I].move[2]; }, P::part_move_lo, P::part_move_hi).At(302 + I * 11),
+            Row::Slider(l[3].c_str(), [](ModelSourceNode* m) { return &m->parts[I].turn[0]; }, P::part_turn_lo, P::part_turn_hi).Fmt("%.1f\xC2\xB0").At(303 + I * 11),
+            Row::Slider(l[4].c_str(), [](ModelSourceNode* m) { return &m->parts[I].turn[1]; }, P::part_turn_lo, P::part_turn_hi).Fmt("%.1f\xC2\xB0").At(304 + I * 11),
+            Row::Slider(l[5].c_str(), [](ModelSourceNode* m) { return &m->parts[I].turn[2]; }, P::part_turn_lo, P::part_turn_hi).Fmt("%.1f\xC2\xB0").At(305 + I * 11),
+            Row::Slider(l[6].c_str(), [](ModelSourceNode* m) { return &m->parts[I].pivot[0]; }, P::part_move_lo, P::part_move_hi).At(306 + I * 11),
+            Row::Slider(l[7].c_str(), [](ModelSourceNode* m) { return &m->parts[I].pivot[1]; }, P::part_move_lo, P::part_move_hi).At(307 + I * 11),
+            Row::Slider(l[8].c_str(), [](ModelSourceNode* m) { return &m->parts[I].pivot[2]; }, P::part_move_lo, P::part_move_hi).At(308 + I * 11),
+         };
+         static const Row look[] = {
+            Row::Slider(l[9].c_str(), [](ModelSourceNode* m) { return &m->parts[I].metallic; }, 0.0f, 1.0f).At(309 + I * 11),
+            Row::Slider(l[10].c_str(), [](ModelSourceNode* m) { return &m->parts[I].roughness; }, 0.0f, 1.0f).At(310 + I * 11),
+         };
+         NodeSeparator(s.name.empty() ? num.c_str() : s.name.c_str());
+         Ui::DrawParams(n, rows);
+         ModCheckbox(l[11].c_str(), &s.dress);
+         {
+            Ui::RowsLive on(s.dress);
+            Ui::DrawParam(n, Row::Colour(l[12].c_str(), [](ModelSourceNode* m) { return m->parts[I].color; }));
+            Ui::DrawParams(n, look);
+         }
+         if (ActionButton::Column("Let go of this part", kParamWidth))
+         {
+            PushUndoCheckpoint();
+            s = Slot();
+         }
+         ImGui::PopID();
+      }
+
+      template <int... I>
+      void DrawModelPartSlots(ModelSourceNode* n, std::integer_sequence<int, I...>)
+      {
+         (DrawModelPart<I>(n), ...);
+      }
+
+      void DrawModelParts(ModelSourceNode* n)
+      {
+         static const std::vector<std::string> kAxes = { "every way", "along x", "along y", "along z" };
+         NodeSeparator("parts");
+         Ui::DrawParam(n, ModelParamsRow::Slider<&ModelSourceNode::explode>("explode", params::ModelSource::explode_lo, params::ModelSource::explode_hi).At(290));
+         DropdownButton("spread", kAxes, std::clamp(n->explodeAxis, 0, 3), [n](int i) { PushUndoCheckpoint(); n->explodeAxis = i; });
+         std::vector<std::string> names{ "choose a part" };
+         names.insert(names.end(), n->PartNames().begin(), n->PartNames().end());
+         DropdownButton("hold", names, 0, [n, names](int i)
+         {
+            if (i <= 0)
+               return;
+            for (const ModelParts::Slot& s : n->parts)
+               if (s.name == names[(size_t)i])
+                  return;
+            for (ModelParts::Slot& s : n->parts)
+               if (s.name.empty())
+               {
+                  PushUndoCheckpoint();
+                  s.name = names[(size_t)i];
+                  return;
+               }
+         });
+         DrawModelPartSlots(n, std::make_integer_sequence<int, ModelParts::kSlots>());
+      }
    }
 
    void DrawModelParams(ModelSourceNode* n)
@@ -2248,7 +2387,10 @@ namespace app
       // first one was clicked.
       const bool fitChanged = ModCheckbox("fit to unit size", &n->normalizeScale);
       const bool centreChanged = ModCheckbox("recentre", &n->recenter);
-      if (fitChanged || centreChanged)
+      bool keepChanged = false;
+      if (n->IsGltf() || gHeadlessProbeAll)
+         keepChanged = ModCheckbox("keep parts", &n->keepParts);
+      if (fitChanged || centreChanged || keepChanged)
       {
          // Both are applied at load time, so changing them has to re-import.
          if (!n->Path().empty())
@@ -2290,6 +2432,15 @@ namespace app
          NodeSeparator("points");
          Ui::DrawParam(n, ModelParamsRow::Slider<&ModelSourceNode::pointSize>("point size", params::ModelSource::point_size_lo, params::ModelSource::point_size_hi));
       }
+
+      if (!n->IsPointCloud() || gParamRegisterOnly)
+      {
+         Ui::DrawParam(n, ModelParamsRow::Slider<&ModelSourceNode::smoothAngle>("smooth by angle", params::ModelSource::smooth_angle_lo, params::ModelSource::smooth_angle_hi).Fmt("%.0f\xC2\xB0").At(291));
+         if (n->IsStep() || gHeadlessProbeAll || gParamRegisterOnly)
+            Ui::DrawParam(n, ModelParamsRow::SliderInt<&ModelSourceNode::stepDetail>("detail", params::ModelSource::step_detail_lo, params::ModelSource::step_detail_hi).At(292));
+      }
+      if (n->HasNamedParts() || gHeadlessProbeAll || gParamRegisterOnly)
+         DrawModelParts(n);
    }
 
 
@@ -3273,6 +3424,14 @@ namespace app
       else
          Ui::DrawParam(n, CameraParamsRow::Slider<&CameraNode::orthoHeight>("ortho height", params::Camera::ortho_height_lo, params::Camera::ortho_height_hi));
       Ui::DrawParams(n, kCameraParamsRows);
+      NodeSeparator("fit to object");
+      Ui::DrawParam(n, CameraParamsRow::Choice<&CameraNode::fit>("fit", &CameraNode::FitNames));
+      Ui::RowsLive on(n->fit != 0);
+      Ui::DrawParam(n, CameraParamsRow::Slider<&CameraNode::fitX>("place x", params::Camera::fit_place_lo, params::Camera::fit_place_hi));
+      Ui::DrawParam(n, CameraParamsRow::Slider<&CameraNode::fitY>("place y", params::Camera::fit_place_lo, params::Camera::fit_place_hi));
+      Ui::DrawParam(n, CameraParamsRow::Slider<&CameraNode::fitFill>("fill", params::Camera::fit_fill_lo, params::Camera::fit_fill_hi));
+      Ui::DrawParam(n, CameraParamsRow::Toggle<&CameraNode::fitSteady>("steady"));
+      PartPicker("part", n->fitTarget, n->fitPart, 0.0f);
    }
 
 

@@ -6413,7 +6413,7 @@ namespace
       if (gDroppedFiles.empty() || gDropPos.x < gView3DRectMin.x || gDropPos.x >= gView3DRectMax.x ||
           gDropPos.y < gView3DRectMin.y || gDropPos.y >= gView3DRectMax.y)
          return;
-      static const std::vector<std::string> kModels = { "obj", "ply", "stl", "usd", "usda", "usdc", "usdz", "abc", "gltf", "glb" };
+      static const std::vector<std::string> kModels = { "obj", "ply", "stl", "usd", "usda", "usdc", "usdz", "abc", "stp", "step", "gltf", "glb" };
       static const std::vector<std::string> kWorlds = { "hdr", "exr" };
       static const std::vector<std::string> kPictures = { "png", "jpg", "jpeg", "tif", "tiff", "bmp", "webp" };
       const std::vector<std::string> files = std::move(gDroppedFiles);
@@ -8946,6 +8946,15 @@ namespace
          }
          if (mat->MapInput(kMapNormal).IsConnected())
             FloatRow(T("Normal strength"), &mat->normalStrength, params::Material::normal_strength_lo, params::Material::normal_strength_hi, "%.2f");
+            });
+      WinCard(T("Micro surface"), nullptr, [&]() {
+         ComboRow(T("Grain"), &mat->microSurface, MaterialNode::MicroSurfaceNames());
+         if (mat->microSurface != 0)
+         {
+            FloatRow(T("Grain size"), &mat->microSize, params::Material::micro_size_lo, params::Material::micro_size_hi, "%.2f mm");
+            FloatRow(T("Grain strength"), &mat->microStrength, 0.0f, 1.0f, "%.2f");
+         }
+         FloatRow(T("Edge radius"), &mat->edgeRadius, params::Material::edge_radius_lo, params::Material::edge_radius_hi, "%.2f mm");
             });
    }
 

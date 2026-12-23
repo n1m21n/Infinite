@@ -4270,6 +4270,7 @@ void DrawAudioAnalyzeParams(AudioAnalyzeNode* n);
 void DrawPathParams(PathNode* n);
 
 void DrawGeometryTableParams(GeometryTableNode* n);
+void DrawScreenPointParams(ScreenPointNode* n);
 
 void DrawOceanParams(OceanNode* n);
 void DrawTerrainParams(TerrainNode* n);
