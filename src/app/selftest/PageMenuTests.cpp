@@ -766,6 +766,9 @@ void RunPageMenuTest(int frameId, GLFWwindow* window)
 //  node's new text, never write the editor's old copy back, and long code is not cut.
 //  Mixer panel: one undo step per edit, none for a click that changes nothing; Alt-click S clears every solo and
 //  one undo brings them back.
+bool SampleStudioTestSlicedTake();
+size_t SampleStudioTestUndoDepth();
+
 void RunPanelControlTest(int frameId, GLFWwindow* window)
 {
    static FormulaNode* sNode = nullptr;
@@ -875,6 +878,26 @@ void RunPanelControlTest(int frameId, GLFWwindow* window)
       Do("clip: read undo", [] {
          const Arrange::Clip* c = Arrange::FindClip(gArrange, sClip);
          Check("one undo brings the old clip name back", c != nullptr && c->name == "one");
+      });
+
+      // Sample Studio: the same for a slice name, against the Studio's own undo.
+      Do("studio: open", [] {
+         NewPatch();
+         gArrangePanelOpen = false;
+         gArrangeClipSettingsPanelOpen = false;
+         gSampleStudioOpen = true;
+         gSampleStudioDock = 0;
+         gSampleStudioHeight = 600.0f;
+      }, 10);
+      sSteps.push_back({ "studio: cut a take", [] { return SampleStudioTestSlicedTake(); }, 15, 600 });
+      Click("studio: click the slice name", find("##sliceName", ""));
+      Do("studio: type t", [] { sDepth = SampleStudioTestUndoDepth(); ImGui::GetIO().AddInputCharactersUTF8("t"); }, 3);
+      Do("studio: type w", [] { ImGui::GetIO().AddInputCharactersUTF8("w"); }, 3);
+      Do("studio: type o", [] { ImGui::GetIO().AddInputCharactersUTF8("o"); }, 3);
+      Do("studio: Enter", [] { ImGui::GetIO().AddKeyEvent(ImGuiKey_Enter, true); }, 3);
+      Do("studio: read", [] {
+         ImGui::GetIO().AddKeyEvent(ImGuiKey_Enter, false);
+         Check("typing a slice name is one undo step", SampleStudioTestUndoDepth() == sDepth + 1);
       });
    }
 
