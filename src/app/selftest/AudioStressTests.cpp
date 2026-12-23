@@ -264,9 +264,13 @@ bool RunAudioStressTest()
          if (NoteCable* c = module->NoteInputSlot(cand.shape.firstNoteInputSlot))
             c->Connect(NodeAt(rig.notes));
       static_cast<AudioOutputNode*>(NodeAt(rig.out))->input.Connect(module);
-      StressFiles files;
-      files.path = wav;
-      module->VisitParams(files);
+      // Not the reverb: the test tone as a room response rings at the tone's pitch and nowhere else.
+      if (cand.name != "Convolution Reverb")
+      {
+         StressFiles files;
+         files.path = wav;
+         module->VisitParams(files);
+      }
       RebuildAudioTopology();
       rig.Settle();
 
@@ -494,8 +498,8 @@ bool RunAudioStressTest()
          comesBack("after extremes");
       }
 
-      check("finite", rig.take.bad == 0, "nan/inf samples %.0f%.0f", (double)rig.take.bad, 0.0);
-      check("denormal", rig.take.denormal <= 64, "subnormal samples %.0f%.0f", (double)rig.take.denormal, 0.0);
+      check("finite", rig.take.bad == 0, "nan/inf samples %.0f", (double)rig.take.bad, 0.0);
+      check("denormal", rig.take.denormal <= 64, "subnormal samples %.0f", (double)rig.take.denormal, 0.0);
 
       rig.Notes(false);
       for (int index : { rig.out, rig.module, rig.source, rig.notes })

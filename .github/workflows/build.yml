@@ -624,6 +624,14 @@ jobs:
           INFINITE_AUDIOSTRESSTEST=1 INFINITE_EXITAFTER=10 xvfb-run -a build-linux/Infinite 2>&1 | tee audiostress.log | grep AUDIO || true
           grep -q "AUDIO STRESS OK" audiostress.log
 
+      # Aliasing of each distortion (src/app/selftest/AliasTests.cpp); gated cases ratchet.
+      - name: Audio aliasing
+        if: ${{ !cancelled() && matrix.compiler == 'clang' }}
+        timeout-minutes: 10
+        run: |
+          INFINITE_ALIASTEST=1 INFINITE_EXITAFTER=10 xvfb-run -a build-linux/Infinite 2>&1 | tee aliasing.log | grep ALIAS || true
+          grep -q "gated case(s) at their limits  OK" aliasing.log
+
       - name: MCP smoke test (validate + render)
         run: |
           cd tools/npm/infinite-engine
