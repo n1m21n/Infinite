@@ -809,6 +809,9 @@ set(COMMON_SOURCES
     src/nodes/PoseTrackNode.cpp
     src/core/AudioDecodeCache.cpp
     src/core/GltfImport.cpp
+    src/core/MeshShading.cpp
+    src/core/PlanarMesh.cpp
+    src/core/StepImport.cpp
     src/core/Skinning.cpp
     src/audio/AudioEngine.cpp
     src/audio/AudioWorkerPool.cpp

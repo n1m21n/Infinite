@@ -110,6 +110,10 @@ namespace GltfImport
 
       bool hadMultipleUVSets = false;
 
+      // Which object of the file each stretch of the mesh came from, by the name the author gave it.
+      struct Piece { std::string name; size_t firstVertex = 0, vertexCount = 0, firstIndex = 0, indexCount = 0; };
+      std::vector<Piece> pieces;
+
       // Parts 1.. of the file (one per further material); empty on a part.
       std::vector<GltfDecodePackage> parts;
       int PartCount() const { return 1 + (int)parts.size(); }
