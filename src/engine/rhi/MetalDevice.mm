@@ -3209,23 +3209,24 @@ vertex VOut ri_vs_old(uint vid [[vertex_id]], uint iid [[instance_id]], const de
 // Runs: consecutive instances sharing a mesh and material drawn in one instanced call; per-copy data from a buffer.
 vertex VOut rr_vs(uint vid [[vertex_id]], uint iid [[instance_id]], const device float* v [[buffer(0)]], constant FrameU& f [[buffer(1)]],
                   const device InstU* ms [[buffer(10)]], constant uint& first [[buffer(11)]], const device float* uvs [[buffer(12)]],
-                  const device float* wr [[buffer(13)]])
+                  const device float* wr [[buffer(13)]], const device uint* who [[buffer(14)]])
 {
-   const device InstU& m = ms[first + iid];
+   const uint at = who[first + iid];
+   const device InstU& m = ms[at];
    const float3 p = float3(v[vid * 6 + 0], v[vid * 6 + 1], v[vid * 6 + 2]);
    const float3 n = float3(v[vid * 6 + 3], v[vid * 6 + 4], v[vid * 6 + 5]);
    const float4 w = m.model * float4(p, 1.0);
    float4 c = f.viewProj * w;
    c.z = (c.z + c.w) * 0.5;
    c.y = -c.y;
-   VOut o; o.pos = c; o.wp = w.xyz; o.n = (m.normalM * float4(n, 0.0)).xyz; o.uv = float2(uvs[vid * 2], uvs[vid * 2 + 1]); o.lp = p; o.cw = float3(wr[vid * 3], wr[vid * 3 + 1], wr[vid * 3 + 2]); o.orand = m.mat.objRand; o.iid = first + iid + 1u; return o;
+   VOut o; o.pos = c; o.wp = w.xyz; o.n = (m.normalM * float4(n, 0.0)).xyz; o.uv = float2(uvs[vid * 2], uvs[vid * 2 + 1]); o.lp = p; o.cw = float3(wr[vid * 3], wr[vid * 3 + 1], wr[vid * 3 + 2]); o.orand = m.mat.objRand; o.iid = at + 1u; return o;
 }
 struct SOut { float4 pos [[position]]; };
 vertex SOut shr_vs(uint vid [[vertex_id]], uint iid [[instance_id]], const device float* v [[buffer(0)]], constant float4x4& lvp [[buffer(1)]],
-                   const device InstU* ms [[buffer(10)]], constant uint& first [[buffer(11)]])
+                   const device InstU* ms [[buffer(10)]], constant uint& first [[buffer(11)]], const device uint* who [[buffer(14)]])
 {
    const float3 p = float3(v[vid * 6 + 0], v[vid * 6 + 1], v[vid * 6 + 2]);
-   float4 c = lvp * (ms[first + iid].model * float4(p, 1.0));
+   float4 c = lvp * (ms[who[first + iid]].model * float4(p, 1.0));
    c.z = (c.z + c.w) * 0.5;
    SOut o; o.pos = c; return o;
 }
@@ -3645,7 +3646,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       static bool CutOut(const engine::Instance& in) { return in.mapOpacity >= 0 && in.fieldProgram == 0; }
       bool RayMergeable(const engine::Instance& in) const
       {
-         return !in.moving && in.mesh >= 0 && in.mesh < (int)mMeshes.size() && !mMeshes[in.mesh].tvb && !mBlasRefit[in.mesh] && mMeshes[in.mesh].count >= 3;
+         return !in.moving && !in.farCopy && in.mesh >= 0 && in.mesh < (int)mMeshes.size() && !mMeshes[in.mesh].tvb && !mBlasRefit[in.mesh] && mMeshes[in.mesh].count >= 3;
       }
       // Still copies that overlap (plants, gravel, a street) merged into a few structures of about three million triangles,
       // each copy one geometry with its own transform: a ray walks one tree instead of entering dozens of copies,
@@ -4483,6 +4484,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             [ze setFrontFacingWinding:MTLWindingClockwise];
             [ze setVertexBytes:&f length:sizeof(f) atIndex:1];
             [ze setVertexBuffer:mInstBuf offset:0 atIndex:10];
+            [ze setVertexBuffer:mWhoBuf offset:0 atIndex:14];
             const InstU* preU = (const InstU*)mInstBuf.contents;
             for (const auto& r : mRuns)
             {
@@ -4493,9 +4495,9 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                [ze setVertexBuffer:g.vb offset:0 atIndex:0];
                [ze setVertexBuffer:g.uvb offset:0 atIndex:12];
                [ze setVertexBuffer:g.wb offset:0 atIndex:13];
-               [ze setVertexBytes:&r.first length:4 atIndex:11];
+               [ze setVertexBytes:&r.at length:4 atIndex:11];
                [ze drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:g.count indexType:MTLIndexTypeUInt32 indexBuffer:g.ib
-                           indexBufferOffset:0 instanceCount:r.second];
+                           indexBufferOffset:0 instanceCount:r.count];
             }
             [ze endEncoding];
          }
@@ -4645,9 +4647,10 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          }
          [enc setRenderPipelineState:prepass ? (mrt ? mPsoRunInv : mPsoRunDirInv) : (mrt ? mPsoRun : (!haveTlas && mPsoRunDirLite ? mPsoRunDirLite : mPsoRunDir))];
          [enc setVertexBuffer:mInstBuf offset:0 atIndex:10];
+         [enc setVertexBuffer:mWhoBuf offset:0 atIndex:14];
          if (prepass) [enc setDepthStencilState:mDsEq];
          const InstU* runU = (const InstU*)mInstBuf.contents;
-         auto drawRun = [&](const std::pair<uint32_t, uint32_t>& r)
+         auto drawRun = [&](const Run& r)
          {
             const Gpu& g = mMeshes[fr.instances[r.first].mesh];
             [enc setCullMode:g.Flat() ? MTLCullModeNone : MTLCullModeBack];
@@ -4655,9 +4658,9 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
             [enc setVertexBuffer:g.vb offset:0 atIndex:0];
             [enc setVertexBuffer:g.uvb offset:0 atIndex:12];
             [enc setVertexBuffer:g.wb offset:0 atIndex:13];
-            [enc setVertexBytes:&r.first length:4 atIndex:11];
+            [enc setVertexBytes:&r.at length:4 atIndex:11];
             [enc drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:g.count indexType:MTLIndexTypeUInt32 indexBuffer:g.ib
-                         indexBufferOffset:0 instanceCount:r.second];
+                         indexBufferOffset:0 instanceCount:r.count];
          };
          for (const auto& r : mRuns)
             if (!prepass || !SeeThrough(runU[r.first]))
@@ -5732,15 +5735,16 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          [enc setVertexBytes:VP length:64 atIndex:1];
          [enc setRenderPipelineState:mShPsoRun];
          [enc setVertexBuffer:mInstBuf offset:0 atIndex:10];
+         [enc setVertexBuffer:mWhoBuf offset:0 atIndex:14];
          for (const auto& r : mRuns)
          {
             if (!fr.instances[r.first].castShadow || (fr.instances[r.first].noShadowMask & 1u))
                continue; // row 4.2: an object linked out of light 0's shadow
             const Gpu& g = mMeshes[fr.instances[r.first].mesh];
             [enc setVertexBuffer:g.vb offset:0 atIndex:0];
-            [enc setVertexBytes:&r.first length:4 atIndex:11];
+            [enc setVertexBytes:&r.at length:4 atIndex:11];
             [enc drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:g.count indexType:MTLIndexTypeUInt32 indexBuffer:g.ib
-                         indexBufferOffset:0 instanceCount:r.second];
+                         indexBufferOffset:0 instanceCount:r.count];
          }
          [enc endEncoding];
          return true;
@@ -6033,7 +6037,11 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       id<MTLAccelerationStructure> mArgTlas = nil;
       id<MTLRenderPipelineState> mShPso = nil, mShPsoRun = nil, mPsoRun = nil, mPsoRunDir = nil, mPsoRunDirLite = nil;
       id<MTLBuffer> mInstBuf = nil;
-      std::vector<std::pair<uint32_t, uint32_t>> mRuns;   // (first, count) into mInstBuf: same mesh, same material
+      // One draw: `count` copies of one mesh and material, listed in mWhoBuf from `at` on; `first` is one of them.
+      struct Run { uint32_t first, count, at; };
+      std::vector<Run> mRuns;
+      std::vector<std::pair<uint32_t, uint32_t>> mSpans;   // the same, as neighbours in the instance list
+      id<MTLBuffer> mWhoBuf = nil;
 
       // Every instance's InstU into one buffer, cut into runs of one mesh and one material (instanced copies come in
       // as consecutive instances), so 20,000 copies are a handful of draws instead of 20,000.
@@ -6042,7 +6050,36 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          const NSUInteger len = std::max<NSUInteger>(fr.instances.size() * sizeof(InstU), 16);
          if (!mInstBuf || mInstBuf.length < len)
             mInstBuf = [mDev newBufferWithLength:len * 2 options:MTLResourceStorageModeShared];
-         BuildRunRecords(fr, (int)mMeshes.size(), (InstU*)mInstBuf.contents, mRuns);
+         BuildRunRecords(fr, (int)mMeshes.size(), (InstU*)mInstBuf.contents, mSpans);
+         const NSUInteger whoLen = std::max<NSUInteger>(fr.instances.size() * 4, 16);
+         if (!mWhoBuf || mWhoBuf.length < whoLen)
+            mWhoBuf = [mDev newBufferWithLength:whoLen * 2 options:MTLResourceStorageModeShared];
+         uint32_t* who = (uint32_t*)mWhoBuf.contents;
+         mRuns.clear();
+         uint32_t at = 0;
+         auto list = [&](const std::pair<uint32_t, uint32_t>& s) { for (uint32_t k = 0; k < s.second; k++) who[at++] = s.first + k; };
+         // Far copies take their mesh by distance, so near and far ones alternate: a scatter's spans of one mesh go together.
+         std::vector<std::vector<uint32_t>> kin(mMeshes.size());
+         for (size_t i = 0; i < mSpans.size();)
+         {
+            const engine::Instance& a = fr.instances[mSpans[i].first];
+            size_t end = i + 1;
+            if (a.farCopy)
+               while (end < mSpans.size() && fr.instances[mSpans[end].first].farCopy && fr.instances[mSpans[end].first].copyGroup == a.copyGroup) end++;
+            for (size_t k = i; k < end; k++) kin[fr.instances[mSpans[k].first].mesh].push_back((uint32_t)k);
+            for (size_t k = i; k < end; k++)
+            {
+               std::vector<uint32_t>& same = kin[fr.instances[mSpans[k].first].mesh];
+               if (same.empty())
+                  continue;
+               Run r = { mSpans[same[0]].first, 0, at };
+               for (uint32_t s : same) list(mSpans[s]);
+               r.count = at - r.at;
+               mRuns.push_back(r);
+               same.clear();
+            }
+            i = end;
+         }
       }
       id<MTLRenderPipelineState> mResPso = nil, mPsoDir = nil, mPsoBatch = nil, mPsoBatchMrt = nil, mPsoPt = nil, mPsoPtMrt = nil;
       id<MTLComputePipelineState> mCullPso = nil, mArgsPso = nil;

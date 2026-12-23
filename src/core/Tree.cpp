@@ -328,7 +328,10 @@ namespace
          m.vertexColor.push_back(shade);
    }
 
-   void Skin(const Tree::Settings& s, Dice& dice, const std::vector<Tree::Joint>& joints, Mesh& m)
+   // `most` sides at the thickest, nothing thinner than `thinnest`, and only
+   // every `stride`-th joint along a branch.
+   void Skin(const Tree::Settings& s, Dice& dice, const std::vector<Tree::Joint>& joints, Mesh& m, int most, float thinnest = 0.0f,
+             size_t stride = 1)
    {
       const float foot = joints[0].r;
       std::vector<int> run;
@@ -345,11 +348,21 @@ namespace
          if (run.size() < 2)
             continue;
          const float own = joints[start].r;
-         const int sides = std::clamp((int)std::lround(s.sides * std::pow(own / foot, 0.45f)), 3, std::max(3, s.sides));
+         const int sides = std::clamp((int)std::lround(most * std::pow(own / foot, 0.45f)), 3, std::max(3, most));
          const float round = std::max(1.0f, std::round(own / foot * 6.0f));
          const float shade = 0.92f + 0.16f * dice.Roll();
          V3 side = {}, was = {};
          float along = dice.Roll();
+         if (own < thinnest)
+            continue;
+         if (stride > 1)
+         {
+            size_t kept = 1;
+            for (size_t i = 1; i < run.size(); i++)
+               if (i % stride == 0 || i + 1 == run.size())
+                  run[kept++] = run[i];
+            run.resize(kept);
+         }
          const unsigned int first = (unsigned int)m.vertices.size();
          for (size_t i = 0; i < run.size(); i++)
          {
@@ -387,6 +400,8 @@ namespace
             }
       }
    }
+
+   constexpr float kFoldGrow = 1.2f;   // see Thin
 
    // Leaves have a real outline, folded along the rib. A ray that meets one
    // needs no picture to know whether it hit.
@@ -443,6 +458,42 @@ namespace
       }
       return count;
    }
+
+   // Every `keep`-th leaf, larger so that the leaves together cover as much as
+   // before, and as one fold instead of four.
+   void Thin(const Mesh& from, bool needles, size_t keep, Mesh& m)
+   {
+      const size_t per = needles ? 3 : 6, n = from.vertices.size() / per;
+      for (size_t i = keep / 2; i < n; i += keep)
+      {
+         const Vertex* v = &from.vertices[i * per];
+         const float shade = from.vertexColor[i * per * 3];
+         auto at = [&](size_t k) { return V3{ v[k].px, v[k].py, v[k].pz }; };
+         V3 c[4] = { at(0), at(1), at(2), {} };
+         float grow = std::sqrt((float)keep);
+         if (!needles)
+         {
+            // The fold through the two widest points covers less than the whole outline.
+            c[1] = (at(1) + at(2)) * 0.5f, c[2] = at(3), c[3] = (at(4) + at(5)) * 0.5f;
+            grow *= kFoldGrow;
+         }
+         const int corners = needles ? 3 : 4;
+         V3 mid = {};
+         for (int k = 0; k < corners; k++)
+            mid = mid + c[k] * (1.0f / corners);
+         const V3 up = Unit({ v[0].nx, v[0].ny, v[0].nz });
+         const float us[4] = { 0.5f, 0.0f, needles ? 1.0f : 0.5f, 1.0f }, vs[4] = { 0.0f, 0.5f, 1.0f, 0.5f };
+         const unsigned int first = (unsigned int)m.vertices.size();
+         for (int k = 0; k < corners; k++)
+            Put(m, mid + (c[k] - mid) * grow, up, us[k], vs[k], shade);
+         if (needles)
+            for (unsigned int k : { 0u, 1u, 2u })
+               m.indices.push_back(first + k);
+         else
+            for (unsigned int k : { 0u, 2u, 1u, 0u, 3u, 2u })
+               m.indices.push_back(first + k);
+      }
+   }
 }
 
 void Tree::Build(const Settings& s, Grown& out)
@@ -458,8 +509,24 @@ void Tree::Build(const Settings& s, Grown& out)
    if (k.leader > 0.8f)
       Taper(out.joints, s.height, s.height * 0.00045f);
    Smooth(out.joints);
-   Skin(s, dice, out.joints, out.wood);
+   const Dice before = dice;
+   Skin(s, dice, out.joints, out.wood, s.sides);
    out.leafCount = Leaf(s, k, dice, out.joints, out.foliage);
+   if (s.far)
+   {
+      out.farWood.resize(kFarLevels);
+      out.farFoliage.resize(kFarLevels);
+      static const float kThinnest[kFarLevels] = { 0.05f, 0.10f, 0.20f };   // of the trunk
+      static const int kSides[kFarLevels] = { 5, 4, 3 };
+      size_t keep = 1;
+      for (int f = 0; f < kFarLevels; f++)
+      {
+         keep *= 4;
+         Dice same = before;
+         Skin(s, same, out.joints, out.farWood[f], kSides[f], out.joints[0].r * kThinnest[f], (size_t)f + 2);
+         Thin(out.foliage, s.species == kPine, keep, out.farFoliage[f]);
+      }
+   }
    for (const Joint& j : out.joints)
    {
       out.tall = std::max(out.tall, j.p[1]);

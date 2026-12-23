@@ -40,6 +40,7 @@ void ForestNode::Grow(int kinds, int each)
          s.leafSize = 1.0f + 0.9f * (1.0f - s.density);
          s.gnarl = gnarl;
          s.sides = kFarSides;
+         s.far = true;
          const float r = (float)((i * 37) % 11) / 10.0f;
          s.spread = 0.85f + 0.3f * r;
          s.bare = s.species == Tree::kPine ? 0.15f + 0.2f * r : 0.2f + 0.12f * r;
@@ -49,6 +50,8 @@ void ForestNode::Grow(int kinds, int each)
          stock->tall = std::max(grown.tall, 1e-3f);
          stock->part[0].mesh = std::move(grown.wood);
          stock->part[1].mesh = std::move(grown.foliage);
+         stock->part[0].far = std::move(grown.farWood);
+         stock->part[1].far = std::move(grown.farFoliage);
          mStock[i] = std::move(stock);
       }
    });

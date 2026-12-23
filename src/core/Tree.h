@@ -26,11 +26,12 @@ namespace Tree
       float leaves = 1.0f;   // how many, 0 is winter
       float leafSize = 1.0f;
       int sides = 12;        // around the trunk; thinner wood gets fewer
+      bool far = false;      // also make the lighter copies
 
       bool operator==(const Settings& o) const
       {
          return species == o.species && seed == o.seed && height == o.height && spread == o.spread && density == o.density &&
-                gnarl == o.gnarl && bare == o.bare && leaves == o.leaves && leafSize == o.leafSize && sides == o.sides;
+                gnarl == o.gnarl && bare == o.bare && leaves == o.leaves && leafSize == o.leafSize && sides == o.sides && far == o.far;
       }
    };
 
@@ -43,6 +44,10 @@ namespace Tree
       float r = 0.0f;
    };
 
+   // Lighter copies of a tree for where it stands far off. Each has a quarter of
+   // the leaves of the one before, larger by as much, so the crown stays as full.
+   constexpr int kFarLevels = 3;
+
    struct Grown
    {
       std::vector<Joint> joints;
@@ -50,6 +55,7 @@ namespace Tree
       float tall = 0.0f;     // what it really reached
       float crown = 0.0f;    // widest distance from the trunk
       int leafCount = 0;
+      std::vector<Mesh> farWood, farFoliage;   // kFarLevels each, or empty
    };
 
    void Build(const Settings& s, Grown& out);

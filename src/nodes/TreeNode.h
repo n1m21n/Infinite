@@ -13,6 +13,7 @@ class TreePart : public IGeometrySource
 {
 public:
    Mesh mesh;
+   std::vector<Mesh> far;
    Material material;
    Mat4 place = Mat4::Identity();
 
@@ -20,6 +21,7 @@ public:
 
    const Mesh& GetMesh() override { return mesh; }
    unsigned long long MeshRevision() override { return mRevision; }
+   const std::vector<Mesh>* FarMeshes() override { return far.empty() ? nullptr : &far; }
    Mat4 GetModelMatrix() const override { return place; }
    Material GetMaterial() const override { return material; }
    unsigned long long MaterialRevision() const override { return ComputeContentRevision(material, mMaterialRevision, mLastMaterialHash); }

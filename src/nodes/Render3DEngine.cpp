@@ -42,6 +42,12 @@ struct Render3DNode::EngineState
    bool imgShown = false; // img holds a finished picture (false after a resize: the first deferred frame waits)
    bool upReset = true;                     // the upscaler's history starts over on the next frame
    std::vector<std::pair<const void*, unsigned long long>> meshSig;
+   // lighterFar. farFirst: a source's first lighter mesh, after all the sources' own, or -1. farSpan: how large its
+   // mesh is. farNow: which version each instance shows, 0 its own mesh.
+   std::vector<int> farFirst;
+   std::vector<float> farSpan;
+   std::vector<unsigned char> farNow;
+   std::vector<size_t> meshTris;
    unsigned frame = 0;
    unsigned int readFbo = 0;
    bool failed = false;
@@ -459,6 +465,20 @@ bool Render3DNode::CookEngine(int frameId)
          rev = (rev ^ 0x5745415257454152ull) * 1099511628211ull; // the bake joins the mesh's key
       sig.emplace_back((const void*)src, rev);
    }
+   std::vector<std::pair<IGeometrySource*, int>> farOf; // the lighter meshes, in upload order
+   std::vector<int> farFirst(mDraw.size(), -1);
+   if (lighterFar)
+      for (size_t i = 0; i < mDraw.size(); i++)
+         if (const std::vector<Mesh>* far = WantsDisplace(mDraw[i]) || WantsWear(mDraw[i]) || !FindInstancer(mDraw[i]) ? nullptr : mDraw[i]->FarMeshes())
+         {
+            farFirst[i] = (int)sig.size();
+            const unsigned long long rev = sig[i].second;
+            for (size_t k = 0; k < far->size(); k++)
+            {
+               farOf.emplace_back(mDraw[i], (int)k);
+               sig.emplace_back((const void*)&(*far)[k], rev);
+            }
+         }
    const size_t triCap = TriangleCap() / (size_t)std::max(displaced, 1);
    auto meshFor = [&](IGeometrySource* src) {
       engine::MeshData d = ToMeshData(src->GetMesh());
@@ -472,6 +492,7 @@ bool Render3DNode::CookEngine(int frameId)
          }
       return d;
    };
+   auto farMesh = [&](size_t i) { return ToMeshData((*farOf[i].first->FarMeshes())[(size_t)farOf[i].second]); };
    static const bool sProf = std::getenv("INFINITE_ENGINE_PROF") != nullptr;
    const auto tp0 = std::chrono::steady_clock::now();
    int changedMeshes = 0;
@@ -480,22 +501,40 @@ bool Render3DNode::CookEngine(int frameId)
    if (meshesChanged)
    {
       for (size_t i = 0; i < sig.size() && i < E.meshSig.size(); i++)
-         if (sProf && sig[i] != E.meshSig[i]) { changedMeshes++; changedTris += mDraw[i]->GetMesh().indices.size() / 3; }
+         if (sProf && i < mDraw.size() && sig[i] != E.meshSig[i]) { changedMeshes++; changedTris += mDraw[i]->GetMesh().indices.size() / 3; }
       bool partial = sig.size() == E.meshSig.size() && !sig.empty();
       for (size_t i = 0; partial && i < sig.size(); i++)
          partial = sig[i].first == E.meshSig[i].first;
       for (size_t i = 0; partial && i < sig.size(); i++)
          if (sig[i].second != E.meshSig[i].second)
-            partial = E.raster->UpdateMesh((int)i, meshFor(mDraw[i]));
+            partial = E.raster->UpdateMesh((int)i, i < mDraw.size() ? meshFor(mDraw[i]) : farMesh(i - mDraw.size()));
       if (!partial)
       {
          std::vector<engine::MeshData> meshes;
          for (IGeometrySource* src : mDraw)
             meshes.push_back(meshFor(src));
+         for (size_t i = 0; i < farOf.size(); i++)
+            meshes.push_back(farMesh(i));
          if (!E.raster->UploadMeshes(meshes))
             return false;
       }
       E.meshSig = sig;
+      E.farFirst = farFirst;
+      E.farSpan.assign(mDraw.size(), 0.0f);
+      E.meshTris.clear();
+      for (IGeometrySource* src : mDraw) E.meshTris.push_back(src->GetMesh().indices.size() / 3);
+      for (const auto& f : farOf) E.meshTris.push_back((*f.first->FarMeshes())[(size_t)f.second].indices.size() / 3);
+      for (size_t i = 0; i < mDraw.size(); i++)
+         if (farFirst[i] >= 0)
+         {
+            float lo[3] = { 1e30f, 1e30f, 1e30f }, hi[3] = { -1e30f, -1e30f, -1e30f };
+            for (const Vertex& v : mDraw[i]->GetMesh().vertices)
+            {
+               const float p[3] = { v.px, v.py, v.pz };
+               for (int a = 0; a < 3; a++) { lo[a] = std::min(lo[a], p[a]); hi[a] = std::max(hi[a], p[a]); }
+            }
+            E.farSpan[i] = std::max({ hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2], 0.0f });
+         }
    }
 
    const auto tp1 = std::chrono::steady_clock::now();
@@ -955,8 +994,47 @@ bool Render3DNode::CookEngine(int frameId)
    // One live frame: native, or (row 8.4) at lw x lh with a Halton sub-pixel jitter, then upscaled into E.img.
    float vpBase[16];
    std::memcpy(vpBase, fr.viewProj, 64);
+   // Which version of its mesh each far copy shows, by how large it stands in the picture. A copy has to pass a limit by
+   // a margin before it changes, so none flickers between two while the camera drifts.
+   std::vector<int> shownMesh;
+   if (!farOf.empty())
+   {
+      static const float kLimit[] = { 150.0f, 66.0f, 28.0f };   // of a 1080-line picture
+      constexpr float kMargin = 1.12f;
+      static const float sLimit = [] { const char* e = std::getenv("INFINITE_ENGINE_FAR"); return e ? (float)std::atof(e) : 1.0f; }();
+      E.farNow.resize(fr.instances.size(), 0);
+      shownMesh.resize(fr.instances.size());
+      for (size_t i = 0; i < fr.instances.size(); i++)
+      {
+         const engine::Instance& in = fr.instances[i];
+         shownMesh[i] = in.mesh;
+         if (E.farFirst[(size_t)in.mesh] < 0)
+         {
+            E.farNow[i] = 0;
+            continue;
+         }
+         const float* m = in.model;
+         const float scale = std::sqrt(m[4] * m[4] + m[5] * m[5] + m[6] * m[6]), span = E.farSpan[(size_t)in.mesh] * scale;
+         const float dx = m[12] - eye[0], dy = m[13] - eye[1], dz = m[14] - eye[2];
+         const float away = proj.m[11] != 0.0f ? std::max(std::sqrt(dx * dx + dy * dy + dz * dz) - span, 1e-4f) : 1.0f;
+         const float tall = span * proj.m[5] * 540.0f / away;
+         const int most = std::min((int)std::size(kLimit), (int)mDraw[(size_t)in.mesh]->FarMeshes()->size());
+         int now = std::min((int)E.farNow[i], most);
+         while (now < most && tall * kMargin < kLimit[now] * sLimit) now++;
+         while (now > 0 && tall > kLimit[now - 1] * sLimit * kMargin) now--;
+         E.farNow[i] = (unsigned char)now;
+         if (now > 0)
+            shownMesh[i] = E.farFirst[(size_t)in.mesh] + now - 1;
+      }
+   }
    auto liveRender = [&](double* g, rhi::SharedImage& dst) -> bool
    {
+      for (size_t i = 0; i < shownMesh.size(); i++)
+      {
+         engine::Instance& in = fr.instances[i];
+         in.farCopy = in.farCopy || (in.mesh < (int)E.farFirst.size() && E.farFirst[(size_t)in.mesh] >= 0);
+         in.mesh = shownMesh[i];
+      }
       if (!up || !E.imgLo)
          return E.raster->Render(dst, fr, g);
       auto halton = [](unsigned i, unsigned base) { float f = 1.0f, r = 0.0f; while (i > 0) { f /= (float)base; r += f * (float)(i % base); i /= base; } return r; };
@@ -1133,8 +1211,8 @@ bool Render3DNode::CookEngine(int frameId)
    mLastTriangles = 0;
    mLastDrawCalls = fr.instances.size(); // one TLAS instance each (the raster's batching aside)
    for (const engine::Instance& in : fr.instances)
-      if (in.mesh >= 0 && in.mesh < (int)mDraw.size())
-         mLastTriangles += mDraw[(size_t)in.mesh]->GetMesh().indices.size() / 3;
+      if (in.mesh >= 0 && in.mesh < (int)E.meshTris.size())
+         mLastTriangles += E.meshTris[(size_t)in.mesh];
    // Export steps the counter by the warm-up count, so print every exported frame there.
    const bool profNow = sProf && ((E.frame % 30) == 0 || offline);
    if (profNow)

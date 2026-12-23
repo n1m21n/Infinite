@@ -815,6 +815,7 @@ public:
    // Instances are positioned by their own transforms, so this stays identity -
    // applying the point source's transform on top would move them twice.
    Mat4 GetModelMatrix() const override { return Mat4::Identity(); }
+   const std::vector<Mesh>* FarMeshes() override { return instanceShape && mPlacedByOwner ? instanceShape->FarMeshes() : nullptr; }
    Material GetMaterial() const override;
    unsigned long long MaterialRevision() const override;
    unsigned int GetSurfaceTexture() override;
