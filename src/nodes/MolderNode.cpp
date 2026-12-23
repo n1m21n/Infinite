@@ -216,7 +216,15 @@ public:
             if (!pingpong)
                mSelfDir = reverseOn ? -1 : 1;
 
-            const float env = mSelfEnv.Process();
+            float env = mSelfEnv.Process();
+            // A one-shot that ends mid-wave would step to silence: fade its last 3 ms.
+            if (!loop)
+            {
+               const double left = mSelfDir > 0 ? endPos - mSelfPos : mSelfPos - startPos;
+               const double fadeFrames = 0.003 * mActiveBuffer->sampleRate;
+               if (fadeFrames > 0.0 && left < fadeFrames)
+                  env *= (float)std::clamp(left / fadeFrames, 0.0, 1.0);
+            }
             sampleL = ReadSample(*mActiveBuffer, mSelfPos, 0) * env;
             sampleR = sourceStereo ? ReadSample(*mActiveBuffer, mSelfPos, 1) * env : sampleL;
 
