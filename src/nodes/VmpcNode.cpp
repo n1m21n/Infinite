@@ -1,4 +1,5 @@
 #include "VmpcNode.h"
+#include "core/GlContext.h"
 
 #include "gl3.h"
 #include <GLFW/glfw3.h>
@@ -41,7 +42,7 @@ namespace
    {
       if (t == 0)
          return;
-      if (glfwGetCurrentContext() != nullptr)
+      if (CurrentGlWindow() != nullptr)
          glDeleteTextures(1, &t);
       else
       {
@@ -53,7 +54,7 @@ namespace
 
    void FlushGrave()
    {
-      if (glfwGetCurrentContext() == nullptr)
+      if (CurrentGlWindow() == nullptr)
          return;
       std::lock_guard<std::mutex> lk(gGraveMu);
       for (unsigned int& t : gGrave)
@@ -443,7 +444,7 @@ VmpcNode::~VmpcNode()
    for (unsigned int& t : mThumbTex)
       ReleaseTex(t); // deferred when no context is current
    ReleaseTex(mBlackTex);
-   if (glfwGetCurrentContext() != nullptr)
+   if (CurrentGlWindow() != nullptr)
    {
       if (mProg != 0)
          glDeleteProgram(mProg);
@@ -643,7 +644,7 @@ unsigned int VmpcNode::ThumbTexture(int pad)
 {
    pad = Clamp(pad);
    FlushGrave();
-   if (mThumbDirty[pad] && glfwGetCurrentContext() != nullptr)
+   if (mThumbDirty[pad] && CurrentGlWindow() != nullptr)
    {
       mThumbDirty[pad] = false;
       if (mThumbPx[pad].empty())
@@ -992,14 +993,14 @@ void VmpcNode::DecodeSoundtracks()
 
 unsigned int VmpcNode::GetOutputTexture()
 {
-   if (mOut.tex == 0 && glfwGetCurrentContext() != nullptr)
+   if (mOut.tex == 0 && CurrentGlWindow() != nullptr)
       Composite(mLastCookFrame);
    return mOut.tex;
 }
 
 void VmpcNode::Composite(int frameId)
 {
-   if (glfwGetCurrentContext() == nullptr)
+   if (CurrentGlWindow() == nullptr)
       return;
 
    // Decode set: the two pictures on screen, then the most recent playing pads.

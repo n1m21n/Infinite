@@ -197,7 +197,7 @@ namespace app
          const ImWchar ch = g.IO.InputQueueCharacters[i];
          if ((ch >= '0' && ch <= '9') || ch == '-' || ch == '.' || ch == ':')
          {
-            ArrangeTypedEditOpen(id, std::string(1, (char)ch), /*selectAll=*/false);
+            ArrangeTypedEditOpen(id, std::string(1, (char)ch) + FieldWell::TypedSeedTail(i), /*selectAll=*/false);
             return true;
          }
       }
@@ -222,6 +222,12 @@ namespace app
       }
       char buf[128];
       snprintf(buf, sizeof(buf), "%s", gArrangeTypedEdit.text.c_str());
+      bool selectAll = !gArrangeTypedEdit.noAutoSelect;
+      if (gArrangeTypedEdit.pendingInit)
+      {
+         FieldWell::TypedOpenCarry(strId, buf, sizeof(buf), selectAll);
+         gArrangeTypedEdit.noAutoSelect = !selectAll;
+      }
       const bool entered = FieldWell::InputText(strId, buf, sizeof(buf), ImGuiInputTextFlags_EnterReturnsTrue);
       gArrangeTypedEdit.text = buf;
       // Selection is driven explicitly rather than by a flag, for the reason
@@ -230,20 +236,8 @@ namespace app
       // field goes active - possibly a frame later - whatever flags say. That
       // select-all is right for a double-click (replace the whole value) and
       // wrong for hover+type (it would eat the digit just seeded).
-      if (gArrangeTypedEdit.pendingInit && ImGui::IsItemActive())
-      {
-         if (ImGuiInputTextState* st = ImGui::GetInputTextState(ImGui::GetItemID()))
-         {
-            if (gArrangeTypedEdit.noAutoSelect)
-            {
-               st->ReloadUserBufAndMoveToEnd();
-               st->ClearSelection();
-            }
-            else
-               st->SelectAll();
-         }
+      if (gArrangeTypedEdit.pendingInit && FieldWell::TypedOpenSettle(!gArrangeTypedEdit.noAutoSelect))
          gArrangeTypedEdit.pendingInit = false;
-      }
       // The caption the slider would have drawn to the right of its frame,
       // so the row does not visibly reflow the moment it becomes editable.
       if (label != nullptr)

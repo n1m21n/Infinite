@@ -1,0 +1,50 @@
+name: UI checks
+
+# Panels, controls and keys, driven through real mouse and key events (src/app/selftest). These need the Dear ImGui
+# test engine hooks, so they run on their own build; the artifact binary of build.yml must never carry them.
+# The layout gate (no overlaps, no cut controls) stays in build.yml.
+on:
+  push:
+    branches: [main, 'feature/**', 'bugfix/**', 'claude/**']
+    paths: ['src/**', 'CMakeLists.txt', '.github/workflows/ui-checks.yml']
+  pull_request:
+    paths: ['src/**', 'CMakeLists.txt', '.github/workflows/ui-checks.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: ui-checks-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  panels:
+    name: Panels and controls (Xvfb)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      GALLIUM_DRIVER: llvmpipe
+      INFINITE_NO_UPDATE_CHECK: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install dependencies
+        run: sudo tools/linux/deps-apt.sh
+      - name: Setup ccache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: linux-hooks-${{ github.ref }}
+          restore-keys: |
+            linux-hooks-
+            linux-clang-
+      - name: Build (test hooks)
+        run: TEST_HOOKS=1 CC_FAMILY=clang BUILD_DIR=build-hooks TARGET=Infinite tools/linux/build.sh
+      - name: Panel, control and key checks
+        run: ./.github/scripts/ui-tests.sh build-hooks/Infinite
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-checks-logs
+          path: ui-test-logs
+          if-no-files-found: ignore

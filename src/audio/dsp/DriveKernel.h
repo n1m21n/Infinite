@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 
 #include "IEffectKernel.h"
@@ -227,7 +228,11 @@ public:
 
    void PushParams(const AudioEffectNode& node, double sampleRate) override;
 
+   bool SupportsAudioRateMod() const override { return true; }
+   bool SupportsMultichannel() const override { return true; }
    void ProcessBlock(const AudioBuffer& in, const AudioBuffer* sidechain, AudioBuffer& out) override;
+   void ProcessBlockWithMod(const AudioBuffer& in, const AudioBuffer* sidechain, AudioBuffer& out,
+                            const AudioMod::BlockView& mod) override;
    bool ProcessDry(const AudioBuffer& in, AudioBuffer& dry) override;
 
    int LatencySamples() const override { return mOversampler.Latency(); }
@@ -240,6 +245,11 @@ public:
 private:
    ParamMailbox mMailbox;
    double mSampleRate = 44100.0; // written by PrepareToPlay only (audio-thread owned)
+   std::atomic<int> mDriveParam { -1 };
+   std::atomic<int> mBiasParam { -1 };
+   std::atomic<int> mToneParam { -1 };
+   std::atomic<int> mColorParam { -1 };
+   std::atomic<int> mOutputParam { -1 };
 
    MinPhaseOversampler mOversampler;
    MinPhaseOversampler mDryOversampler; // the dry half of the mix, see ProcessDry

@@ -840,6 +840,16 @@ namespace
       }
    }
 
+   // Zoom the time around the middle of the view: the keyboard's = and -, for a trackpad or pen with no scroll.
+   void ZoomCentre(float factor)
+   {
+      State& s = S();
+      const float mid = (s.v0 + s.v1) * 0.5f;
+      const float span = std::clamp((s.v1 - s.v0) * factor, kMinSpan, 1.5f);
+      s.v0 = span >= 1.0f ? 0.5f - span * 0.5f : mid - span * 0.5f;
+      s.v1 = s.v0 + span;
+   }
+
    // Moves the selection by the grabbed point's snapped offset, from the drag's base. Points keep their order:
    // each moves after the neighbour it is heading towards, so it can never pass it. Shift locks to one axis.
    void MoveSelection(MSEGNode& n, const Areas& a)
@@ -1324,49 +1334,12 @@ namespace
          Release(a, n);
    }
 
-   void DrawCurveMenu(MSEGNode& n)
+   constexpr const char* kCurveCommands[] = { "Reverse", "Invert", "Mirror", "Simplify", "Humanize", "Duplicate to Fill", "Normalise", "Smooth" };
+
+   // The right-click menu's shape commands, shared with the agent's curve.edit.
+   void RunCurveCommand(MSEGNode& n, int command)
    {
-      if (MenuParts::TestOpen("##curveMenu"))
-         ImGui::OpenPopup("##curveMenu");
-      if (!MenuParts::BeginPopup("##curveMenu"))
-         return;
-      // The shape and handle every point in the span shares carries the check, as in a graph editor's
-      // interpolation menu; a mixed span checks none.
-      const auto [spanA, spanB] = SelectionSpan(n);
-      int shared = -1, sharedHandle = -1;
-      for (int i = std::max(0, spanA); i <= spanB && i < (int)n.points.size(); i++)
-      {
-         const int ip = n.points[(size_t)i].interp, hd = n.points[(size_t)i].handle;
-         shared = i == std::max(0, spanA) ? ip : (shared == ip ? shared : -2);
-         sharedHandle = i == std::max(0, spanA) ? hd : (sharedHandle == hd ? sharedHandle : -2);
-      }
-      static const char* kInterp[] = { "Constant", "Linear", "Bend", "Bezier", "Easing" };
-      static const char* kKeys[] = { "1", "2", "3", "4", "5" };
-      for (int i = 0; i < ModShapes::kInterpCount; i++)
-         if (MenuParts::Item(T(kInterp[i]), kKeys[i], shared == i))
-            SetInterp(n, i);
-      MenuParts::Separator();
-      if (MenuParts::SubMenu(T("Handles")))
-      {
-         static const char* kHandles[] = { "Auto Clamped", "Auto", "Vector", "Aligned", "Free" };
-         static const char* kHKeys[] = { "Shift+1", "Shift+2", "Shift+3", "Shift+4", "Shift+5" };
-         for (int i = 0; i < ModShapes::kHandleCount; i++)
-            if (MenuParts::Item(T(kHandles[i]), kHKeys[i], sharedHandle == i))
-               SetHandle(n, i);
-         ImGui::EndMenu();
-      }
-      if (MenuParts::Item(T("Quantise to Grid"), Keymap::Text(Keymap::Act::CeQuantise)))
-         Quantise(n);
-      // Normalise stretches the curve to the full 0..1 range; a curve already spanning it has nothing to stretch.
-      float lo = 1.0f, hi = 0.0f;
-      for (const MSEGNode::Point& p : n.points)
-         lo = std::min(lo, p.y), hi = std::max(hi, p.y);
-      const bool canNormalise = hi - lo >= 1.0e-6f && (lo > 1.0e-4f || hi < 1.0f - 1.0e-4f);
-      static const char* commands[] = { "Reverse", "Invert", "Mirror", "Simplify", "Humanize", "Duplicate to Fill", "Normalise", "Smooth" };
-      for (int command=0;command<8;++command)
-         if (MenuParts::Item(T(commands[command]), nullptr, false, command != 6 || canNormalise))
-         {
-            PushUndoCheckpoint(commands[command]);
+            PushUndoCheckpoint(kCurveCommands[command]);
             if(command==0) CurveEdit::Reverse(n.points);
             if(command==1) CurveEdit::Invert(n.points);
             if(command==6) CurveEdit::Normalise(n.points);
@@ -1400,7 +1373,49 @@ namespace
                   if(S().sel.empty() || std::binary_search(S().sel.begin(),S().sel.end(),(int)i))
                      n.points[i].y=std::clamp(n.points[i].y+(CurveLibrary::Random(S().seed,(unsigned)i)-tok::curve_editor_menu_inset)*tok::curve_editor_menu_v,0.f,1.f);
             n.Normalize(); ClearSelection();
-         }
+   }
+
+   void DrawCurveMenu(MSEGNode& n)
+   {
+      if (MenuParts::TestOpen("##curveMenu"))
+         ImGui::OpenPopup("##curveMenu");
+      if (!MenuParts::BeginPopup("##curveMenu"))
+         return;
+      // The shape and handle every point in the span shares carries the check, as in a graph editor's
+      // interpolation menu; a mixed span checks none.
+      const auto [spanA, spanB] = SelectionSpan(n);
+      int shared = -1, sharedHandle = -1;
+      for (int i = std::max(0, spanA); i <= spanB && i < (int)n.points.size(); i++)
+      {
+         const int ip = n.points[(size_t)i].interp, hd = n.points[(size_t)i].handle;
+         shared = i == std::max(0, spanA) ? ip : (shared == ip ? shared : -2);
+         sharedHandle = i == std::max(0, spanA) ? hd : (sharedHandle == hd ? sharedHandle : -2);
+      }
+      static const char* kInterp[] = { "Constant", "Linear", "Bend", "Bezier", "Easing" };
+      static const char* kKeys[] = { "1", "2", "3", "4", "5" };
+      for (int i = 0; i < ModShapes::kInterpCount; i++)
+         if (MenuParts::Item(T(kInterp[i]), kKeys[i], shared == i))
+            SetInterp(n, i);
+      MenuParts::Separator();
+      if (MenuParts::SubMenu(T("Handles")))
+      {
+         static const char* kHandles[] = { "Auto Clamped", "Auto", "Vector", "Aligned", "Free" };
+         static const char* kHKeys[] = { "Shift+1", "Shift+2", "Shift+3", "Shift+4", "Shift+5" };
+         for (int i = 0; i < ModShapes::kHandleCount; i++)
+            if (MenuParts::Item(T(kHandles[i]), kHKeys[i], sharedHandle == i))
+               SetHandle(n, i);
+         MenuParts::EndMenu();
+      }
+      if (MenuParts::Item(T("Quantise to Grid"), Keymap::Text(Keymap::Act::CeQuantise)))
+         Quantise(n);
+      // Normalise stretches the curve to the full 0..1 range; a curve already spanning it has nothing to stretch.
+      float lo = 1.0f, hi = 0.0f;
+      for (const MSEGNode::Point& p : n.points)
+         lo = std::min(lo, p.y), hi = std::max(hi, p.y);
+      const bool canNormalise = hi - lo >= 1.0e-6f && (lo > 1.0e-4f || hi < 1.0f - 1.0e-4f);
+      for (int command = 0; command < 8; ++command)
+         if (MenuParts::Item(T(kCurveCommands[command]), nullptr, false, command != 6 || canNormalise))
+            RunCurveCommand(n, command);
       MenuParts::Separator();
       if (MenuParts::Item(T("Copy"), Keymap::Text(Keymap::Act::Copy), false, !S().sel.empty()))
          CopySelection(n);
@@ -1437,6 +1452,10 @@ namespace
             s.v0 = s.y0 = 0.0f, s.v1 = s.y1 = 1.0f;
          if (Keymap::KeyPressed(Keymap::Act::CeQuantise))
             Quantise(n);
+         if (Keymap::KeyPressed(Keymap::Act::ZoomIn, true) || Keymap::KeyPressed(Keymap::Act::ZoomInPad, true))
+            ZoomCentre(0.85f);
+         if (Keymap::KeyPressed(Keymap::Act::ZoomOut, true) || Keymap::KeyPressed(Keymap::Act::ZoomOutPad, true))
+            ZoomCentre(1.0f / 0.85f);
          if (Keymap::KeyPressed(Keymap::Act::CeNext))
          {
             if(s.tool==Tool::Stamp) s.preset=(s.preset+1)%(CurveLibrary::count+ModShapes::kEaseCount);
@@ -2422,7 +2441,7 @@ namespace
          if (shelf == nullptr || std::strcmp(shelf, pr.shelf) != 0)
          {
             if (open)
-               ImGui::EndMenu();
+               MenuParts::EndMenu();
             shelf = pr.shelf;
             open = MenuParts::SubMenu(T(pr.shelf));
          }
@@ -2433,7 +2452,7 @@ namespace
          }
       }
       if (open)
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       if (MenuParts::SubMenu(T("Motion easings")))
       {
          for (int e = 0; e < ModShapes::kEaseCount; e++)
@@ -2442,7 +2461,7 @@ namespace
                s.preset = CurveLibrary::count + e;
                ApplyShape(gn, n, ChosenShape());
             }
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::SubMenu(T("Mine")))
       {
@@ -2467,7 +2486,7 @@ namespace
             s.preset = -1;
             s.userPreset = n.points;
          }
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       MenuParts::EndPopup();
    }
@@ -2604,7 +2623,7 @@ namespace
             for (int i = 0; i < 2; i++)
                if (MenuParts::Item(T(kDocks[i]), nullptr, gCurveEditorDock == kCodes[i]))
                   gCurveEditorDock = kCodes[i];
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
          std::vector<GraphNode*> closed;
          for (GraphNode* gn : Pages(true))
@@ -2615,7 +2634,7 @@ namespace
             for (GraphNode* gn : closed)
                if (MenuParts::Item(NodeTitleWithInstance(*gn).c_str()))
                   ShowPage(gn->uid);
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
          MenuParts::Separator();
          if (MenuParts::Item(T("Close Curve Editor")))
@@ -2742,6 +2761,252 @@ void CurveEditorOpenNode(uint64_t uid)
 {
    gCurveEditorOpen = true;
    ShowPage(uid);
+}
+
+// curve.edit: the panel's tools, menu and keys on one MSEG node. x and y are 0..1 across the curve.
+bool CurveEditorRun(uint64_t uid, const std::string& what, const nlohmann::json& p, nlohmann::json& out, std::string& error)
+{
+   GraphNode* gn = FindNodeByUid(uid);
+   MSEGNode* n = AsMseg(gn);
+   if (n == nullptr)
+   {
+      error = "curve.edit wants an MSEG node";
+      return false;
+   }
+   State& s = S();
+   ShowPage(uid);
+   const std::string value = p.value("value", std::string());
+   const auto find = [&](const char* const* names, int count) {
+      for (int i = 0; i < count; i++)
+         if (value == names[i])
+            return i;
+      return -1;
+   };
+   const auto xy = [&](const char* key, CurveEdit::XY fallback) {
+      const nlohmann::json v = p.value(key, nlohmann::json());
+      if (v.is_array() && v.size() == 2)
+         fallback = { std::clamp(v[0].get<float>(), 0.0f, 1.0f), std::clamp(v[1].get<float>(), 0.0f, 1.0f) };
+      return fallback;
+   };
+   if (p.contains("points"))
+   {
+      // Which points the next command works on: their indices, or "all".
+      s.sel.clear();
+      if (p["points"].is_array())
+         for (const nlohmann::json& i : p["points"])
+            if (i.is_number_integer() && i.get<int>() >= 0 && i.get<int>() < (int)n->points.size())
+               s.sel.push_back(i.get<int>());
+      if (p["points"].is_string())
+         for (int i = 0; i < (int)n->points.size(); i++)
+            s.sel.push_back(i);
+      std::sort(s.sel.begin(), s.sel.end());
+      s.selCount = n->points.size();
+   }
+   if (what == "tool")
+   {
+      static const char* const kTools[] = { "select", "hand", "pen", "draw", "line", "bend", "eraser", "stamp", "transform", "smooth" };
+      const int i = find(kTools, 10);
+      if (i < 0)
+      {
+         error = "value is select, hand, pen, draw, line, bend, eraser, stamp, transform or smooth";
+         return false;
+      }
+      s.tool = (Tool)i;
+      gCurveEditorOpen = true;
+   }
+   else if (what == "view")
+   {
+      gCurveEditorOpen = true;
+      if (value == "fit")
+         FreshView();
+      else if (value == "side")
+         s.sideOpen = !s.sideOpen;
+      else if (value == "snap")
+         s.snap = p.value("on", !s.snap);
+   }
+   else if (what == "interp" || what == "handles")
+   {
+      static const char* const kInterp[] = { "constant", "linear", "bend", "bezier", "easing" };
+      static const char* const kHandles[] = { "auto-clamped", "auto", "vector", "aligned", "free" };
+      const int i = find(what == "interp" ? kInterp : kHandles, 5);
+      if (i < 0)
+      {
+         error = what == "interp" ? "value is constant, linear, bend, bezier or easing" : "value is auto-clamped, auto, vector, aligned or free";
+         return false;
+      }
+      if (what == "interp")
+         SetInterp(*n, i);
+      else
+         SetHandle(*n, i);
+      n->Normalize();
+   }
+   else if (what == "quantise")
+      Quantise(*n);
+   else if (what == "copy")
+      CopySelection(*n);
+   else if (what == "paste")
+      PasteClipboard(*n);
+   else if (what == "delete")
+      DeleteSelection(*n);
+   else if (what == "draw" || what == "line" || what == "erase")
+   {
+      PushUndoCheckpoint("Draw Curve");
+      if (what == "erase")
+         CurveEdit::EraseRange(n->points, xy("from", { 0.0f, 0.0f }).x, xy("to", { 1.0f, 1.0f }).x);
+      else
+      {
+         std::vector<CurveEdit::XY> run;
+         if (what == "line")
+            run = { xy("from", { 0.0f, 0.0f }), xy("to", { 1.0f, 1.0f }) };
+         else
+            for (const nlohmann::json& q : p.value("stroke", nlohmann::json::array()))
+               if (q.is_array() && q.size() == 2)
+                  run.push_back({ std::clamp(q[0].get<float>(), 0.0f, 1.0f), std::clamp(q[1].get<float>(), 0.0f, 1.0f) });
+         if (what == "draw")
+            run = CurveEdit::Simplify(CurveEdit::CleanStroke(run), s.thinning);
+         if (run.size() <= 1)
+         {
+            error = what == "draw" ? "draw wants stroke=[[x,y],...] going left to right" : "line wants from=[x,y] and to=[x,y]";
+            return false;
+         }
+         if (run.back().x < run.front().x)
+            std::swap(run.front(), run.back());
+         CurveEdit::ReplaceRange(n->points, run, ModShapes::kInterpLinear, MSEGNode::kMaxPoints);
+      }
+      n->Normalize();
+      ClearSelection();
+   }
+   else if (what == "bend")
+   {
+      const int seg = p.value("segment", 0);
+      if (seg < 0 || seg + 1 >= (int)n->points.size())
+      {
+         error = "segment is the index of the point it starts at";
+         return false;
+      }
+      PushUndoCheckpoint("Bend Curve");
+      n->points[(size_t)seg].interp = ModShapes::kInterpBend;
+      n->points[(size_t)seg].curve = std::clamp(p.value("amount", 0.5f), -1.0f, 1.0f);
+      n->Normalize();
+   }
+   else if (what == "add")
+   {
+      // The Pen: one more point, at=[x,y], with bezier handles to shape.
+      const CurveEdit::XY at = xy("at", { -1.0f, -1.0f });
+      if (at.x <= 0.0f || at.x >= 1.0f || (int)n->points.size() >= MSEGNode::kMaxPoints)
+      {
+         error = "add wants at=[x,y] with x between 0 and 1";
+         return false;
+      }
+      PushUndoCheckpoint("Add Curve Point");
+      MSEGNode::Point q;
+      q.x = at.x;
+      q.y = at.y;
+      q.interp = ModShapes::kInterpBezier;
+      n->points.push_back(q);
+      n->Normalize();
+      ClearSelection();
+   }
+   else if (what == "move")
+   {
+      // The Select and Transform tools: move the chosen points, and scale them about their own centre.
+      if (s.sel.empty())
+      {
+         error = "choose points first: points=[1,2] or points=\"all\"";
+         return false;
+      }
+      PushUndoCheckpoint("Move Curve Points");
+      const float dx = p.value("dx", 0.0f), dy = p.value("dy", 0.0f), sx = p.value("sx", 1.0f), sy = p.value("sy", 1.0f);
+      float cx = 0.0f, cy = 0.0f;
+      for (int i : s.sel)
+         cx += n->points[(size_t)i].x, cy += n->points[(size_t)i].y;
+      cx /= (float)s.sel.size(), cy /= (float)s.sel.size();
+      for (int i : s.sel)
+      {
+         auto& q = n->points[(size_t)i];
+         if (i > 0 && i + 1 < (int)n->points.size()) // the two ends stay at x 0 and 1
+            q.x = std::clamp(cx + (q.x - cx) * sx + dx, 0.0f, 1.0f);
+         q.y = std::clamp(cy + (q.y - cy) * sy + dy, 0.0f, 1.0f);
+      }
+      n->Normalize();
+      ClearSelection();
+   }
+   else if (what == "stamp")
+   {
+      // A ready shape over from..to (default the whole curve): a built-in name, an easing, or one saved here.
+      int preset = -2;
+      for (int i = 0; i < CurveLibrary::count + ModShapes::kEaseCount; i++)
+         if (value == (i < CurveLibrary::count ? CurveLibrary::presets[i].name : ModShapes::MsegEaseName(i - CurveLibrary::count)))
+            preset = i;
+      CurveEdit::Points shape;
+      if (preset >= 0)
+      {
+         s.preset = preset;
+         s.seed = p.value("seed", s.seed);
+         s.pulses = p.value("pulses", s.pulses);
+         s.steps = p.value("steps", s.steps);
+         shape = ChosenShape();
+      }
+      else if (!value.empty() && LoadMine(*n, value, shape))
+         preset = -1;
+      if (preset == -2)
+      {
+         std::string names;
+         for (int i = 0; i < CurveLibrary::count; i++)
+            names += std::string(i ? ", " : "") + CurveLibrary::presets[i].name;
+         for (const std::string& m : MineNames())
+            names += ", " + m;
+         error = "value is a shape: " + names + ", or an easing name";
+         return false;
+      }
+      const float lo = p.value("from", 0.0f), hi = p.value("to", 1.0f);
+      if (hi - lo <= 1.0e-4f)
+      {
+         error = "from must be below to";
+         return false;
+      }
+      PushUndoCheckpoint("Stamp Curve");
+      CurveEdit::Points replaced;
+      for (const auto& q : n->points)
+         if (q.x < lo || q.x > hi)
+            replaced.push_back(q);
+      for (auto q : shape)
+      {
+         q.x = lo + q.x * (hi - lo);
+         q.lx *= hi - lo;
+         q.rx *= hi - lo;
+         replaced.push_back(q);
+      }
+      std::stable_sort(replaced.begin(), replaced.end(), [](const auto& a, const auto& b) { return a.x < b.x; });
+      if ((int)replaced.size() <= MSEGNode::kMaxPoints)
+         n->points = std::move(replaced);
+      n->Normalize();
+      ClearSelection();
+   }
+   else if (what == "save")
+      out["saved"] = SaveMine(*n, value);
+   else
+   {
+      int command = -1;
+      static const char* const kVerbs[] = { "reverse", "invert", "mirror", "simplify", "humanize", "fill", "normalise", "smooth" };
+      for (int i = 0; i < 8; i++)
+         if (what == kVerbs[i])
+            command = i;
+      if (command >= 0)
+         RunCurveCommand(*n, command);
+      else if (what != "get")
+      {
+         error = "do is get, tool, view, add, interp, handles, quantise, reverse, invert, mirror, simplify, humanize, fill, normalise, smooth, "
+                 "copy, paste, delete, move, draw, line, erase, bend, stamp or save";
+         return false;
+      }
+   }
+   gPatchDirty = true;
+   nlohmann::json points = nlohmann::json::array();
+   for (const auto& q : n->points)
+      points.push_back({ q.x, q.y, q.interp });
+   out["points"] = points;
+   return true;
 }
 
 void DrawCurveEditorDocked(const char* id, const ImVec2& size)

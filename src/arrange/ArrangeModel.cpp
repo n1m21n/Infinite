@@ -766,6 +766,15 @@ bool TrimEdge(Model& m, uint64_t id, int edge, Tick tick)
       c.sourceOffsetSeconds += (float)ClipSourceAdvance(c, tick - c.start);
       // MIDI: the notes stay put in content time; the left edge moves into them.
       c.contentOffset += tick - c.start;
+      // Dragged out past the start of the content: a negative offset is not a
+      // valid model (save/load clamps it and the notes would jump). Move the
+      // content instead, so every note keeps its place on the timeline.
+      if (lane.type == kLaneMidi && c.contentOffset < 0)
+      {
+         for (Note& n : c.notes) n.start -= c.contentOffset;
+         if (c.loopLength > 0) c.loopStart -= c.contentOffset;
+         c.contentOffset = 0;
+      }
       c.start = tick;
       c.length = end - tick;
    }

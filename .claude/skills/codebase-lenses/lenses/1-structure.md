@@ -66,8 +66,8 @@ Infinite has several graphs, not one.
 - **Rules:** match the existing vendoring tier: single-header libraries go in
   `external/`, mid-size libraries use `FetchContent`, huge binaries are zips,
   and VST3 is a submodule (see `codebase-navigation`).
-- **Licensing:** Infinite is MIT. Never read GPL sources (BespokeSynth,
-  Kronos, Cmajor, SuperCollider). VST3 stays behind `INFINITE_ENABLE_VST3`.
+- **Licensing:** Infinite is MIT. Code of any licence may be read to
+  understand it, never copied (AGENTS.md rule 1). VST3 stays behind `INFINITE_ENABLE_VST3`.
 - **Owning skills:** `infinite-code-review` (the clean-room check).
 
 ## Zoom guide

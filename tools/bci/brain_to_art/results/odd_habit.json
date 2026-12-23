@@ -1,0 +1,7 @@
+{
+ "people": 32,
+ "reaction_first_third": 0.64,
+ "reaction_last_third": 0.5,
+ "people_fading": 23,
+ "wilcoxon_p": 0.02941882098093629
+}

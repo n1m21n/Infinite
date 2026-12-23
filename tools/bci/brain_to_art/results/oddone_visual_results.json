@@ -1,0 +1,26 @@
+{
+ "subject1": {
+  "4way_5each": 0.274,
+  "4way_10each": 0.272,
+  "4way_15each": 0.289,
+  "4way_20each": 0.307
+ },
+ "subject2": {
+  "4way_5each": 0.253,
+  "4way_10each": 0.255,
+  "4way_15each": 0.304,
+  "4way_20each": 0.299
+ },
+ "subject3": {
+  "4way_5each": 0.232,
+  "4way_10each": 0.27,
+  "4way_15each": 0.265,
+  "4way_20each": 0.271
+ },
+ "subject5": {
+  "4way_5each": 0.247,
+  "4way_10each": 0.196,
+  "4way_15each": 0.242,
+  "4way_20each": 0.25
+ }
+}

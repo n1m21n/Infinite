@@ -13,4 +13,8 @@ namespace Arrange
    // clip loop its own length. Returns the clip id, 0 on failure (not a MIDI
    // lane, or a song with no notes).
    uint64_t ImportSong(Model& m, uint64_t laneId, const MidiFile::Song& song, Tick at, bool loop = false);
+
+   // A clip's notes for MidiFile::Encode: beats count from the clip's content
+   // offset, muted notes and notes before the offset are left out.
+   std::vector<MidiFile::Note> ExportNotes(const Clip& c, bool drums);
 }

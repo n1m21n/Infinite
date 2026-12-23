@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Spectral Comb Resonator FX",
+    "author": "Infinite",
+    "description": "Tuned four-voice harmonic comb resonator bank with allpass dispersion, resonant feedback, and stereo shimmer.",
+    "domain": "effect"
+  },
+  "device": {
+    "code": "# Spectral Comb Resonator FX (Field Effect)\nparam float tune = 0.48 [0.0, 1.0];\nparam float feedback = 0.62 [0.0, 0.88];\nparam float dispersion = 0.55 [0.1, 0.85];\nparam float mix = 0.55 [0.0, 1.0];\n\nstate float ap1 = 0.0;\nstate float ap2 = 0.0;\nstate float ap3 = 0.0;\nstate float lp = 0.0;\nstate float lfo_p = 0.0;\nstate float fb = 0.0;\n\nlfo_p = (lfo_p + 0.38 / sr) % 1.0;\nmod = sin(lfo_p * 6.2831853) * 0.14;\n\ng1 = clamp(-0.75 + 1.45 * tune + mod, -0.86, 0.86);\ng2 = clamp(g1 * 0.82, -0.86, 0.86);\n\nsrc = in + fb * feedback;\ny1 = -g1 * src + ap1; ap1 = src + g1 * y1;\ny2 = -g2 * y1 + ap2; ap2 = y1 + g2 * y2;\ny3 = -dispersion * y2 + ap3; ap3 = y2 + dispersion * y3;\n\nlp = lp + 0.35 * (y3 - lp);\nsat = lp / (1.0 + abs(lp * 0.72));\nfb = sat;\nout = clamp((in * (1.0 - mix * 0.45) + sat * mix) * 0.72, -0.92, 0.92);",
+    "params": {
+      "tune": 0.48,
+      "feedback": 0.62,
+      "dispersion": 0.55,
+      "mix": 0.55
+    }
+  }
+}

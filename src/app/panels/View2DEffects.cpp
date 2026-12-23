@@ -691,14 +691,14 @@ void AddEffectMenu(Layer& l, float btnW)
          for (int k = 0; k < (int)(sizeof(kNodeEffects) / sizeof(kNodeEffects[0])); k++)
             if (std::strcmp(kNodeEffects[k].group, g) == 0 && MenuParts::Item(T(kNodeEffects[k].label), nullptr, false, true))
                sEffAdd = { l.id, -1, k, sDocUid };
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (styles && MenuParts::SubMenu(T("Style"), true))
       {
          for (int t = 0; t < S::kFxCount; t++)
             if (MenuParts::Item((std::string(T(S::FxName(t))) + "##v2dfxm" + std::to_string(t)).c_str(), nullptr, false, true))
                addStyle(t);
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
    }
    MenuParts::EndPopup();
@@ -1397,6 +1397,29 @@ void DrawAdjustWindows(Scene2DNode* doc)
 
 // settings windows themselves are drawn by DrawAdjustWindows, so they stay open on every tab.
 
+// An adjustment card's right-click menu.
+void AdjustmentRows(Scene2DNode* doc, Layer& layer, const std::string& winKey, int& deleteId)
+{
+   Layer* l = &layer;
+   const int id = layer.id;
+   if (MenuParts::Item(T("All Settings"), nullptr, SettingsWindow::IsOpen(winKey)))
+      SettingsWindow::Toggle(winKey);
+   MenuParts::Separator();
+   if (MenuParts::Item(l->clip ? T("Release Clipping Mask") : T("Create Clipping Mask"), Keymap::Text(Keymap::Act::V2ClipMask)))
+   {
+      PushUndoCheckpoint("Clipping mask");
+      l->clip = !l->clip;
+      Touch();
+   }
+   if (MenuParts::Item(T("Duplicate Adjustment"), Keymap::Text(Keymap::Act::V2DuplicateLayer)))
+      sPending.what = Pending::Duplicate;
+   if (MenuParts::Item(T("Merge Down"), Keymap::Text(Keymap::Act::V2MergeDown), false, LayerUnder(doc, id) != 0))
+      sPending.what = Pending::MergeDown;
+   MenuParts::Separator();
+   if (MenuParts::Item(T("Delete Adjustment"), Keymap::Text(Keymap::Act::Delete)))
+      deleteId = id;
+}
+
 void DrawColourTab(Scene2DNode* doc)
 {
    SectionCard::Begin(T("Adjustment layers"));
@@ -1445,7 +1468,7 @@ void DrawColourTab(Scene2DNode* doc)
                   sPending.what = Pending::AddAdjust;
                   sPending.arg = t;
                }
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
       }
       MenuParts::EndPopup();
@@ -1496,22 +1519,7 @@ void DrawColourTab(Scene2DNode* doc)
       }
       if (MenuParts::BeginPopup("##v2dadjmenu"))
       {
-         if (MenuParts::Item(T("All Settings"), nullptr, SettingsWindow::IsOpen(winKey)))
-            SettingsWindow::Toggle(winKey);
-         MenuParts::Separator();
-         if (MenuParts::Item(l->clip ? T("Release Clipping Mask") : T("Create Clipping Mask"), Keymap::Text(Keymap::Act::V2ClipMask)))
-         {
-            PushUndoCheckpoint("Clipping mask");
-            l->clip = !l->clip;
-            Touch();
-         }
-         if (MenuParts::Item(T("Duplicate Adjustment"), Keymap::Text(Keymap::Act::V2DuplicateLayer)))
-            sPending.what = Pending::Duplicate;
-         if (MenuParts::Item(T("Merge Down"), Keymap::Text(Keymap::Act::V2MergeDown), false, LayerUnder(doc, id) != 0))
-            sPending.what = Pending::MergeDown;
-         MenuParts::Separator();
-         if (MenuParts::Item(T("Delete Adjustment"), Keymap::Text(Keymap::Act::Delete)))
-            deleteId = id;
+         AdjustmentRows(doc, *l, winKey, deleteId);
          MenuParts::EndPopup();
       }
       FormParts::Inline(0.0f, tok::space_2);
@@ -1758,6 +1766,35 @@ std::vector<Scene2DNode::Layer> ClipFor(Scene2DNode* doc)
    return clip;
 }
 
+// The document picker's menu.
+void DocumentRows(Scene2DNode* doc)
+{
+   if (MenuParts::Item(T("New Document"))) sPending.what = Pending::NewDoc;
+   if (MenuParts::Item(T("Duplicate Document"))) sPending.what = Pending::DuplicateDoc;
+   if (doc != nullptr && !MenuParts::Agent().on)
+   {
+      // The document's own name (saved with it; empty shows "Document N").
+      char nameBuf[128];
+      std::snprintf(nameBuf, sizeof nameBuf, "%s", doc->Doc().name.c_str());
+      const std::string before = doc->Doc().name;
+      if (FieldWell::InputText("##v2ddocname", nameBuf, sizeof nameBuf, 0))
+      {
+         doc->Doc().name = nameBuf;
+         gPatchDirty = true;
+      }
+      PanelKit::UndoOnChange(&doc->Doc().name, before, "Rename document");
+   }
+   if (MenuParts::Item(T("Open PSD or ORA..."))) sPending.what = Pending::OpenFile;
+   if (MenuParts::Item(T("New from Clipboard"))) sPending.what = Pending::NewFromClip;
+   if (MenuParts::Item(T("Place Embedded..."), nullptr, false, doc != nullptr)) PlaceEmbedded(doc);
+   MenuParts::Separator();
+   ExportSubMenu(doc);
+   if (MenuParts::Item(T("Export PSD..."), nullptr, false, doc != nullptr)) sPending.what = Pending::ExportPsd;
+   if (MenuParts::Item(T("Export ORA..."), nullptr, false, doc != nullptr)) sPending.what = Pending::ExportOra;
+   MenuParts::Separator();
+   if (MenuParts::Item(T("Delete Document"), nullptr, false, doc != nullptr)) sPending.what = Pending::DeleteDoc;
+}
+
 void DrawDocPicker(Scene2DNode* doc, float w)
 {
    std::vector<GraphNode*> docs;
@@ -1786,28 +1823,7 @@ void DrawDocPicker(Scene2DNode* doc, float w)
       ImGui::OpenPopup("##v2ddocpop");
    if (MenuParts::BeginPopup("##v2ddocpop"))
    {
-      if (MenuParts::Item(T("New Document"))) sPending.what = Pending::NewDoc;
-      if (MenuParts::Item(T("Duplicate Document"))) sPending.what = Pending::DuplicateDoc;
-      if (doc != nullptr)
-      {
-         // The document's own name (saved with it; empty shows "Document N").
-         char nameBuf[128];
-         std::snprintf(nameBuf, sizeof nameBuf, "%s", doc->Doc().name.c_str());
-         if (FieldWell::InputText("##v2ddocname", nameBuf, sizeof nameBuf, 0))
-         {
-            doc->Doc().name = nameBuf;
-            gPatchDirty = true;
-         }
-      }
-      if (MenuParts::Item(T("Open PSD or ORA..."))) sPending.what = Pending::OpenFile;
-      if (MenuParts::Item(T("New from Clipboard"))) sPending.what = Pending::NewFromClip;
-      if (MenuParts::Item(T("Place Embedded..."), nullptr, false, doc != nullptr)) PlaceEmbedded(doc);
-      MenuParts::Separator();
-      ExportSubMenu(doc);
-      if (MenuParts::Item(T("Export PSD..."), nullptr, false, doc != nullptr)) sPending.what = Pending::ExportPsd;
-      if (MenuParts::Item(T("Export ORA..."), nullptr, false, doc != nullptr)) sPending.what = Pending::ExportOra;
-      MenuParts::Separator();
-      if (MenuParts::Item(T("Delete Document"), nullptr, false, doc != nullptr)) sPending.what = Pending::DeleteDoc;
+      DocumentRows(doc);
       MenuParts::EndPopup();
    }
 }

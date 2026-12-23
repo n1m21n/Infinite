@@ -2255,7 +2255,7 @@ namespace
       {
          if (SliceColours(s.doc.IndexOfId(s.primary), 7, false))
             ImGui::CloseCurrentPopup();
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       MenuParts::Separator();
       if (MenuParts::Item(T("Play slice"), "Q", false, any))
@@ -2273,7 +2273,7 @@ namespace
          MenuParts::Separator();
          if (MenuParts::Item(T("Convert to node"), nullptr, false, any))
             SelectedToSamplers();
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       const bool showsAll = s.viewStart <= 0.0 && s.viewLen >= (double)std::max<int64_t>(1, Frames());
       // A selection that is the whole take, already in view, has nowhere to zoom.
@@ -2285,7 +2285,7 @@ namespace
             ZoomToSelection();
          if (MenuParts::Item(T("Zoom out"), "Shift+Z", false, !showsAll))
             ViewAll();
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       MenuParts::Separator();
       if (MenuParts::Item(T("Delete"), Keymap::Text(Keymap::Act::DeleteAlt), false, any && (int)s.sel.size() < s.doc.Count()))
@@ -2679,6 +2679,19 @@ namespace
       }
    };
 
+   // One step per edit: `before` is held from the grab and recorded on the first real change, so a click that
+   // changes nothing adds no step.
+   void PushOnFirstChange(std::optional<Snapshot>& grab, const EditTrack& t, const Snapshot& before, bool differs)
+   {
+      if (t.activated)
+         grab = before;
+      if ((t.changed || differs) && grab)
+      {
+         PushUndo(std::move(*grab));
+         grab.reset();
+      }
+   }
+
    void Row(const char* label, float fieldW)
    {
       SectionCard::RowLabel(label);
@@ -2720,10 +2733,8 @@ namespace
          Row(T("Name"), fieldW);
          std::string name = primary.name;
          if (FieldWell::InputText("##sliceName", &name))
-         {
             primary.name = name;
-            t.Changed(true);
-         }
+         t.Item();
       }
       SectionCard::RowLabel(T("Colour"));
       SliceColours(pi, 7, true);
@@ -2815,8 +2826,8 @@ namespace
          t.Changed(ComboRow(T("Group"), "##sliceChoke", e.choke, groups, fieldW));
       }
 
-      if (t.activated)
-         PushUndo(snap);
+      static std::optional<Snapshot> sGrab;
+      PushOnFirstChange(sGrab, t, snap, e != before);
       if (t.changed || e != before)
       {
          for (int i : SelectedIndices())
@@ -2865,8 +2876,8 @@ namespace
       if (ImGui::IsItemHovered())
          HelpTip("%s", T("Set the gain so the edit peaks at -0.3 dB"));
 
-      if (t.activated)
-         PushUndo(snap);
+      static std::optional<Snapshot> sGrab;
+      PushOnFirstChange(sGrab, t, snap, !(w == before));
       if (t.changed || !(w == before))
          s.dirty = true;
 
@@ -3022,7 +3033,7 @@ namespace
             if (MenuParts::Choice(lab, s.onsetMax == m))
                s.onsetMax = m;
          }
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::SubMenu(T("By grid")))
       {
@@ -3035,14 +3046,14 @@ namespace
             SliceByGrid(fpb / 2.0);
          if (MenuParts::Item(T("1/16")))
             SliceByGrid(fpb / 4.0);
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::SubMenu(T("Equal")))
       {
          for (int n : { 2, 4, 8, 16, 32 })
             if (MenuParts::Item(std::to_string(n).c_str()))
                SliceEqual(n);
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       MenuParts::Separator();
       if (MenuParts::Item(T("Clear slices"), nullptr, false, s.doc.Count() > 1))
@@ -3391,7 +3402,7 @@ namespace
                gSampleStudioDock = 0;
             if (MenuParts::Item(L("Sample Studio at Top"), nullptr, top) && !top)
                gSampleStudioDock = 3;
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
          MenuParts::Separator();
          if (MenuParts::Item(L("Close Sample Studio")))
@@ -3621,6 +3632,29 @@ std::string SampleStudioTestFingerprint()
    return "studio clip " + std::to_string(s.clip.has_value()) + " auditions " + std::to_string(s.auditions);
 }
 
+// PANELCONTROLTEST: how many steps the Studio's own undo holds.
+size_t SampleStudioTestUndoDepth()
+{
+   return S().undo.size();
+}
+
+// PANELCONTROLTEST: a take cut into eight with one slice selected; false while the take is still being made.
+bool SampleStudioTestSlicedTake()
+{
+   Studio& s = S();
+   if (s.busy)
+      return false;
+   if (!s.src)
+   {
+      Render(false);
+      return false;
+   }
+   s.doc.FromEqual(8, s.doc.StartFrame(), s.doc.endFrame);
+   SelectOnly(3);
+   s.dirty = true;
+   return true;
+}
+
 void SampleStudioTestReset()
 {
    S().clip.reset();
@@ -3651,6 +3685,203 @@ int SampleStudioToNode(const std::string& type, std::string& err)
       }
    err = "node type is one of: Generate Samples, Sampler, Slicer, Molder, Grain Molder, PaulStretch, Granular";
    return -1;
+}
+
+// `studio <verb>`: the Studio's toolbar, wave menu and keys. Times are seconds of the source, slices count from 0.
+bool SampleStudioRun(const std::string& what, const std::string& arg, const nlohmann::json& fields, nlohmann::json& out, std::string& err)
+{
+   Studio& s = S();
+   gSampleStudioOpen = true;
+   const auto state = [&]() {
+      nlohmann::json slices = nlohmann::json::array();
+      const double sr = Sr();
+      for (int i = 0; i < s.doc.Count(); i++)
+         slices.push_back({ { "start", (double)s.doc.slices[(size_t)i].start / sr }, { "end", (double)s.doc.EndOf(i) / sr } });
+      out = { { "slices", slices }, { "selected", SelectedIndices() }, { "tool", s.tool == 1 ? "blade" : s.tool == 2 ? "hand" : "select" },
+              { "view", { s.viewStart / sr, s.viewLen / sr } }, { "seconds", (double)Frames() / sr }, { "recording", s.recording } };
+   };
+   if (what == "slices")
+   {
+      state();
+      return true;
+   }
+   if (what == "tool")
+   {
+      if (arg != "select" && arg != "blade" && arg != "hand")
+      {
+         err = "studio tool select|blade|hand";
+         return false;
+      }
+      s.tool = arg == "blade" ? 1 : arg == "hand" ? 2 : 0;
+      state();
+      return true;
+   }
+   if (what == "settings")
+   {
+      s.settingsOpen = arg != "off";
+      return true;
+   }
+   if (what == "record")
+   {
+      if (arg == "stop")
+         StopRecording(true);
+      else if (!HasAudioInput())
+      {
+         err = "there is no audio input to record from";
+         return false;
+      }
+      else
+         StartRecording();
+      state();
+      return true;
+   }
+   if (!s.src || s.busy)
+   {
+      err = s.busy ? "the take is still being made" : "the Sample studio is empty: studio generate first";
+      return false;
+   }
+   const auto frameOf = [&](const char* key) { return (int64_t)std::llround(fields.value(key, 0.0) * Sr()); };
+   if (what == "zoom")
+   {
+      const double mid = s.viewStart + s.viewLen * 0.5;
+      if (arg == "in")
+         ZoomAround(mid, 0.8);
+      else if (arg == "out")
+         ZoomAround(mid, 1.25);
+      else if (arg == "fit")
+         ViewAll();
+      else if (arg == "selection" && !SelectedIndices().empty())
+         ZoomToSelection();
+      else
+      {
+         err = "studio zoom in|out|fit|selection (selection needs a selected slice)";
+         return false;
+      }
+   }
+   else if (what == "select")
+   {
+      if (arg == "next" || arg == "prev")
+         SelectStep(arg == "next" ? 1 : -1);
+      else
+      {
+         s.sel.clear();
+         for (const nlohmann::json& i : fields.value("slices", nlohmann::json::array()))
+            if (i.get<int>() >= 0 && i.get<int>() < s.doc.Count())
+               s.sel.push_back(s.doc.slices[(size_t)i.get<int>()].id);
+         if (s.sel.empty())
+         {
+            err = "studio select next|prev, or slices=[0,1]";
+            return false;
+         }
+         s.primary = s.sel.front();
+      }
+   }
+   else if (what == "split")
+      Split(frameOf("at"));
+   else if (what == "slice")
+   {
+      // by hand-placed slices: the command is the confirmation the dialog asks for.
+      s.replaceConfirmed = true;
+      if (arg == "transients")
+         SliceByTransients(fields.value("sensitivity", 65.0f));
+      else if (arg == "grid")
+         SliceByGrid(FramesPerBeat() * fields.value("beats", 1.0));
+      else if (arg == "equal")
+         SliceEqual(std::clamp(fields.value("count", 8), 2, SliceSet::kMaxSlices));
+      else
+      {
+         s.replaceConfirmed = false;
+         err = "studio slice transients|grid|equal (sensitivity=40..85, beats=0.25, count=8)";
+         return false;
+      }
+      s.replaceConfirmed = false;
+   }
+   else if (what == "normalise")
+   {
+      if (!s.heard)
+      {
+         err = "the edit has not been rendered yet; try again";
+         return false;
+      }
+      Normalise();
+   }
+   else if (what == "clear")
+      ClearSlices();
+   else if (what == "paste")
+   {
+      if (!s.clip)
+      {
+         err = "nothing copied: studio copy first";
+         return false;
+      }
+      if (fields.contains("at"))
+         InsertClip(*s.clip, frameOf("at"));
+      else
+         Paste();
+   }
+   else if (what == "join" || what == "delete" || what == "copy" || what == "duplicate" || what == "play" || what == "samplers")
+   {
+      if (SelectedIndices().empty())
+      {
+         err = "select a slice first: studio select slices=[0]";
+         return false;
+      }
+      if (what == "join")
+         JoinSelected();
+      else if (what == "delete")
+         DeleteSelected();
+      else if (what == "copy")
+         CopySelected();
+      else if (what == "duplicate")
+         DuplicateSelected();
+      else if (what == "samplers")
+         SelectedToSamplers();
+      else
+      {
+         SetStudioAudio(true);
+         Audition(s.doc.IndexOfId(s.primary));
+      }
+   }
+   else if (what == "save")
+   {
+      // The Export menu: wav (24-bit), wav16, flac, mp3; or slices, one file per slice into a folder.
+      const std::string path = fields.value("path", std::string());
+      if (arg == "slices")
+      {
+         const std::vector<std::string> paths = WriteSlices(path);
+         if (paths.empty())
+         {
+            err = "no slice could be written";
+            return false;
+         }
+         NoteKept("slices");
+         out = { { "paths", paths } };
+         return true;
+      }
+      const bool wav16 = arg == "wav16", flac = arg == "flac", mp3 = arg == "mp3";
+      if (!wav16 && !flac && !mp3 && arg != "wav")
+      {
+         err = "studio save wav|wav16|flac|mp3|slices [path=]";
+         return false;
+      }
+      const std::string made = WriteEdit(path, flac ? "flac" : mp3 ? "mp3" : "wav",
+                                         flac ? AudioFileWriter::Format::Flac : mp3 ? AudioFileWriter::Format::Mp3 : AudioFileWriter::Format::Wav,
+                                         wav16 || mp3 ? 16 : 24);
+      if (made.empty())
+      {
+         err = "could not write the file";
+         return false;
+      }
+      out = { { "path", made } };
+      return true;
+   }
+   else
+   {
+      err = "studio set|generate|status|export|node|slices|tool|zoom|select|split|slice|join|clear|normalise|copy|paste|delete|duplicate|play|samplers|save|record|settings";
+      return false;
+   }
+   state();
+   return true;
 }
 
 static bool sStudioDrawn = false;

@@ -5,6 +5,7 @@
 #include <cctype>
 #include <functional>
 #include "app/AppShared.h"
+#include "core/GlContext.h"
 #include "app/graph/NodeParams.h"
 #include "platform/AppPaths.h"
 #include "app/panels/CurveEditorPanel.h"
@@ -53,6 +54,8 @@ namespace app
             { "help", &gHelpOpen, nullptr, false },
             { "shortcuts", &gShortcutsOpen, nullptr, false },
             { "library", &gNodePanelOpen, nullptr, false },
+            { "about", &gShowAboutModal, nullptr, false },
+            { "diagnostics", &gShowDiagnosticsModal, nullptr, false },
          };
          return panels;
       }
@@ -195,6 +198,7 @@ namespace app
             Toggle("canvasGrid", &gShowCanvasGrid, SaveWorkspaceSettings),
             Number("gridSize", &gGridSnap, 5.0f, 100.0f, SaveWorkspaceSettings),
             Number("zoomSensitivity", &gZoomSensitivity, 0.05f, 1.5f, SaveWorkspaceSettings),
+            Toggle("pointerEmulation", &gPointerEmulation, SaveWorkspaceSettings),
             Toggle("minimap", &gMinimapEnabled, SaveWorkspaceSettings),
             Number("minimapCorner", &gMinimapCorner, 0, 3, SaveWorkspaceSettings),
             Number("minimapSize", &gMinimapSize, 120.0f, 360.0f, SaveWorkspaceSettings),
@@ -206,6 +210,7 @@ namespace app
             Toggle("autosave", &gAutosaveEnabled, SaveGeneralSettings),
             Number("autosaveSeconds", &gAutosaveSeconds, 15, 300, SaveGeneralSettings),
             Number("targetFps", &gTargetFps, 0, 120, SaveGeneralSettings),
+            Toggle("lightMode", &gLightMode, SaveGeneralSettings),
             Number("outputMode", &gAudioOutputMode, 0, 3, SaveAudioSettings),
             Flag("vsync", [] { return gVsync; },
                  [](bool on)
@@ -569,8 +574,16 @@ namespace app
                }
                else if (params.contains("dock") && panel.dock == &gFieldPatcherDock && params.value("dock", std::string()) == "fill")
                   gFieldPatcherMaximised = true;   // Fill: the patcher takes the whole window, as its maximise button does
+               else if (params.contains("dock") && panel.dock == &gTerminalDock &&
+                        (params.value("dock", std::string()) == "fill" || params.value("dock", std::string()) == "floating"))
+               {
+                  gTerminalFill = params.value("dock", std::string()) == "fill";
+                  gTerminalFloating = !gTerminalFill;
+               }
                else if (params.contains("dock"))
                {
+                  if (panel.dock == &gTerminalDock)
+                     gTerminalFill = gTerminalFloating = false;
                   if (panel.dock == &gFieldPatcherDock)
                      gFieldPatcherMaximised = false;
                   const bool view = panel.dock == &gView2DDock || panel.dock == &gView3DDock;
@@ -745,7 +758,7 @@ namespace app
       if (method == "quit")
       {
          // The same door as File > Quit, so unsaved work still asks.
-         RequestClose(glfwGetCurrentContext());
+         RequestClose(CurrentGlWindow());
          outResult = json::object();
          return true;
       }

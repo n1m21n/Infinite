@@ -216,30 +216,13 @@ bool DragRow(const char* label, float* v, float speed, const char* fmt, float lo
    const ImGuiID gid = ImGui::GetID(wid.c_str());
    // Hover the box and just type a digit: the number field opens with that first character in it.
    {
-      static ImGuiID sTypeId = 0;
-      static ImWchar sTypeCh = 0;
+      static FieldWell::HoverType sType;
       const ImVec2 mn = ImGui::GetCursorScreenPos(), mx(mn.x + ImGui::CalcItemWidth(), mn.y + ImGui::GetFrameHeight());
-      const bool editing = ImGui::TempInputIsActive(gid);
-      if (editing && sTypeId == gid && sTypeCh != 0)
-      {
-         ImGui::GetIO().AddInputCharacter(sTypeCh);
-         sTypeId = 0;
-         sTypeCh = 0;
-      }
-      else if (!editing && ImGui::GetCurrentContext()->ActiveId == 0 && ImGui::IsMouseHoveringRect(mn, mx) &&
+      if (ImGui::TempInputIsActive(gid))
+         sType.Replay(gid);
+      else if (ImGui::GetCurrentContext()->ActiveId == 0 && ImGui::IsMouseHoveringRect(mn, mx) &&
                ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows))
-      {
-         for (const ImWchar c : ImGui::GetIO().InputQueueCharacters)
-            if ((c >= '0' && c <= '9') || c == '-' || c == '.')
-            {
-               sTypeId = gid;
-               sTypeCh = c;
-               ImGuiContext& g = *ImGui::GetCurrentContext();
-               g.NavNextActivateId = gid;
-               g.NavNextActivateFlags = ImGuiActivateFlags_PreferInput;
-               break;
-            }
-      }
+         sType.Catch(gid);
    }
    ModBegin();
    // AlwaysClamp: a typed number obeys the range too, not only a drag (Shear 99999 stayed in the layer otherwise).
@@ -977,6 +960,42 @@ bool EndsWith(const std::string& text, const char* tail)
    return text.size() >= n && text.compare(text.size() - n, n, tail) == 0;
 }
 
+// A file the user is asked for. An agent names it in its call instead; without one nothing opens and it is told so.
+static bool AgentFile(std::string& path)
+{
+   if (!sAgentFile.on)
+      return false;
+   sAgentFile.asked = true;
+   path = sAgentFile.path;
+   return true;
+}
+
+std::string AskSaveFile(const std::string& name, const std::string& ext)
+{
+   std::string path;
+   return AgentFile(path) ? path : Platform::SaveLayeredDialog(name, ext);
+}
+
+std::string AskSaveRender(const std::string& name, bool video)
+{
+   std::string path;
+   return AgentFile(path) ? path : Platform::SaveRenderDialog(name, video);
+}
+
+std::string AskOpenImage()
+{
+   std::string path;
+   return AgentFile(path) ? path : Platform::OpenImageDialog();
+}
+
+std::vector<std::string> AskOpenFiles(const char* title, const std::vector<std::string>& exts)
+{
+   std::string path;
+   if (!AgentFile(path))
+      return Platform::OpenFilesDialog(title, exts);
+   return path.empty() ? std::vector<std::string>() : std::vector<std::string>{ path };
+}
+
 bool AuditNoDialog()
 {
 #ifdef IMGUI_ENABLE_TEST_ENGINE
@@ -993,7 +1012,7 @@ void RenderImage()
 {
    if (gOfflineRender.active || AuditNoDialog())
       return;
-   const std::string path = Platform::SaveRenderDialog(sImageFormat == 1 ? "infinite_2d.jpg" : "infinite_2d.png", false);
+   const std::string path = AskSaveRender(sImageFormat == 1 ? "infinite_2d.jpg" : "infinite_2d.png", false);
    if (path.empty())
       return;
    if (OutputNode* out = EnsureOutputImpl())
@@ -1008,7 +1027,7 @@ void RenderAnimation(Scene2DNode* doc)
 {
    if (gOfflineRender.active || AuditNoDialog())
       return;
-   const std::string path = Platform::SaveRenderDialog(sVideoFormat == 1 ? "infinite_2d.mov" : "infinite_2d.mp4", true);
+   const std::string path = AskSaveRender(sVideoFormat == 1 ? "infinite_2d.mov" : "infinite_2d.mp4", true);
    if (path.empty())
       return;
    if (OutputNode* out = EnsureOutputImpl())
@@ -1478,6 +1497,34 @@ void HandleLayerKeys(Scene2DNode* doc, bool cmd, bool shift, bool alt, bool onCa
    }
 }
 
+// The document's own shortcuts: rendering, the view's fit and turn, and its switches.
+void HandleDocKeys(Scene2DNode* doc, bool cmd, bool shift, bool alt)
+{
+   using Keymap::Act;
+   auto on = [&](Act a) { return Keymap::PressedWith(a, cmd, shift, alt); };
+   if (on(Act::V2RenderImage))
+      sPending.what = Pending::RenderImage;
+   if (on(Act::V2RenderAnim))
+      sPending.what = Pending::RenderAnim;
+   if (on(Act::V2ResetRotation))
+      TurnViewAbout(doc, -sViewAngle, ImVec2((sViewMn.x + sViewMx.x) * 0.5f, (sViewMn.y + sViewMx.y) * 0.5f));
+   else if (on(Act::V2Fit))
+      FitView(doc);
+   if (on(Act::V2ActualPixels)) { sZoom = 1.0f; sPan = ImVec2(0, 0); }
+   Scene2DNode::Document& d = doc->Doc();
+   // The view switches are saved with the document, so each is an undo step like the same switch in the Document tab.
+   auto flip = [&](bool& v, const char* label)
+   {
+      PushUndoCheckpoint(label);
+      v = !v;
+      Touch();
+   };
+   if (on(Act::V2Grid)) flip(d.grid, "Grid");
+   if (on(Act::V2Rulers)) flip(d.rulers, "Rulers");
+   if (on(Act::V2Guides)) flip(d.guidesOn, "Guides");
+   if (on(Act::V2Snap)) flip(d.snap, "Snap");
+}
+
 void HandleKeys(Scene2DNode* doc, bool hovered)
 {
    const ImGuiIO& io = ImGui::GetIO();
@@ -1594,30 +1641,16 @@ void HandleKeys(Scene2DNode* doc, bool hovered)
    if (HandleVectorKeys(doc))
       return;
    HandlePixelKeys(doc, cmd, shift);
-   if (on(Act::V2RenderImage))
-      sPending.what = Pending::RenderImage;
-   if (on(Act::V2RenderAnim))
-      sPending.what = Pending::RenderAnim;
-   if (on(Act::V2ResetRotation))
-      TurnViewAbout(doc, -sViewAngle, ImVec2((sViewMn.x + sViewMx.x) * 0.5f, (sViewMn.y + sViewMx.y) * 0.5f));
-   else if (on(Act::V2Fit))
-      FitView(doc);
-   if (on(Act::V2ActualPixels)) { sZoom = 1.0f; sPan = ImVec2(0, 0); }
+   HandleDocKeys(doc, cmd, shift, alt);
    const ImVec2 mid((sViewMn.x + sViewMx.x) * 0.5f, (sViewMn.y + sViewMx.y) * 0.5f);
    if (cmd && (rep(ImGuiKey_Equal) || rep(ImGuiKey_KeypadAdd))) ZoomAt(doc, 1.25f, mid);
    if (cmd && (rep(ImGuiKey_Minus) || rep(ImGuiKey_KeypadSubtract))) ZoomAt(doc, 0.8f, mid);
-   Scene2DNode::Document& d = doc->Doc();
-   // The view switches are saved with the document, so each is an undo step like the same switch in the Document tab.
-   auto flip = [&](bool& v, const char* label)
-   {
-      PushUndoCheckpoint(label);
-      v = !v;
-      Touch();
-   };
-   if (on(Act::V2Grid)) flip(d.grid, "Grid");
-   if (on(Act::V2Rulers)) flip(d.rulers, "Rulers");
-   if (on(Act::V2Guides)) flip(d.guidesOn, "Guides");
-   if (on(Act::V2Snap)) flip(d.snap, "Snap");
+   // The bare keys zoom too (+, =, -, keypad), about the pointer, for a laptop or a pen with no wheel.
+   if (!cmd && !alt && (Keymap::Pressed(Keymap::Act::ZoomIn, true) || Keymap::Pressed(Keymap::Act::ZoomInPlus, true) ||
+                        Keymap::Pressed(Keymap::Act::ZoomInPad, true)))
+      ZoomAt(doc, tok::canvas_zoom_key_step, ImGui::GetMousePos());
+   if (!cmd && !alt && (Keymap::Pressed(Keymap::Act::ZoomOut, true) || Keymap::Pressed(Keymap::Act::ZoomOutPad, true)))
+      ZoomAt(doc, 1.0f / tok::canvas_zoom_key_step, ImGui::GetMousePos());
    if (sTool == kCrop && sCropOn)
    {
       if ((key(ImGuiKey_Enter) || key(ImGuiKey_KeypadEnter)) && CropBoxOk())

@@ -644,6 +644,10 @@ namespace tok
    constexpr float canvas_link_dim_color_alpha_mul = 0.62f;
    constexpr float canvas_link_field_ratio = 2.0f;
    constexpr float canvas_link_hovered_param_ratio = 20.0f;
+   constexpr float canvas_zoom_drag_per_px = 0.007f;
+   constexpr float canvas_zoom_key_step = 1.25f;
+   constexpr float canvas_zoom_max = 8.0f;
+   constexpr float canvas_zoom_min = 0.1f;
    constexpr float chat_chip_stroke = stroke_rule;
    constexpr float chat_dot_alpha_lg = opacity_95;
    constexpr float chat_dot_alpha_md = opacity_85;

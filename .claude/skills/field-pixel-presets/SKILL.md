@@ -221,8 +221,8 @@ have. Coordinate reads do not make depth available.
    field, not a bare `1/dist`?
 3. Read it once for a divide-by-zero or `1/x` at `x=0` on the predicated-`if`
    path (§4) - add a small epsilon to any denominator that can hit zero.
-4. Build (`cmake --build build -j 8`) and run `INFINITE_FIELDPIXELTEST=1
-   INFINITE_EXITAFTER=35 ./build/Infinite.app/Contents/MacOS/Infinite` from
+4. Build (`python3 scripts/ibuild.py build`) and run `INFINITE_FIELDPIXELTEST=1
+   INFINITE_EXITAFTER=35 ./build-dev/Infinite.app/Contents/MacOS/Infinite` from
    the repository root. Its preset compilation check uses the actual GL
    driver; the camera-FX checks also render at 1920x1080 and read back
    finite pixels at defaults and parameter endpoints. A build alone only

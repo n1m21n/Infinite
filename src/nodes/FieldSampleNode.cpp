@@ -29,12 +29,13 @@ public:
    {
       std::memset(mStateCur, 0, sizeof(mStateCur));
       std::memset(mStateNext, 0, sizeof(mStateNext));
-      std::fill(mDelayBuffer, mDelayBuffer + Field::kSampleMaxDelayCells, 0.0f);
-      std::fill(mDelaySwapBuffer, mDelaySwapBuffer + Field::kSampleMaxDelayCells, 0.0f);
-      std::fill(mDelayCursors, mDelayCursors + Field::kSampleMaxDelayLines, 0);
-      std::fill(mDelaySwapCursors, mDelaySwapCursors + Field::kSampleMaxDelayLines, 0);
-      std::fill(mTableBuffer, mTableBuffer + Field::kSampleMaxTableCells, 0.0f);
-      std::fill(mTableSwapBuffer, mTableSwapBuffer + Field::kSampleMaxTableCells, 0.0f);
+      std::memset(mDelayBuffer, 0, sizeof(mDelayBuffer));
+      std::memset(mDelaySwapBuffer, 0, sizeof(mDelaySwapBuffer));
+      std::memset(mDelayCursors, 0, sizeof(mDelayCursors));
+      std::memset(mDelaySwapCursors, 0, sizeof(mDelaySwapCursors));
+      std::memset(mTableBuffer, 0, sizeof(mTableBuffer));
+      std::memset(mTableSwapBuffer, 0, sizeof(mTableSwapBuffer));
+      std::memset(mDspState, 0, sizeof(mDspState));
    }
 
    void PrepareToPlay(double sampleRate, int /*maxBlockSize*/) override
@@ -66,70 +67,77 @@ public:
       if (mProgramSlot.SwapIn())
       {
          Field::SampleProgram* fresh = mProgramSlot.Active();
-         float oldCur[Field::kSampleMaxStateCells];
-         std::memcpy(oldCur, mStateCur, sizeof(oldCur));
-         const int n = (int)fresh->state.size();
-         for (int i = 0; i < n; i++)
+         for (int ch = 0; ch < kMaxChannels; ch++)
          {
-            const int from = fresh->state[i].transplantFromIndex;
-            const float val = (from >= 0 && from < Field::kSampleMaxStateCells)
-               ? oldCur[from] : fresh->state[i].initialValue;
-            mStateCur[i] = val;
-            mStateNext[i] = val;
-         }
-         for (int i = n; i < Field::kSampleMaxStateCells; i++)
-         {
-            mStateCur[i] = 0.0f;
-            mStateNext[i] = 0.0f;
-         }
-
-         // Delay line transplant (Step 19): preserve live ring buffer contents and
-         // cursor position across hot reloads when delay length matches.
-         std::memcpy(mDelaySwapBuffer, mDelayBuffer, sizeof(mDelaySwapBuffer));
-         std::memcpy(mDelaySwapCursors, mDelayCursors, sizeof(mDelaySwapCursors));
-         std::fill(mDelayBuffer, mDelayBuffer + Field::kSampleMaxDelayCells, 0.0f);
-         std::fill(mDelayCursors, mDelayCursors + Field::kSampleMaxDelayLines, 0);
-
-         for (const auto& dl : fresh->delays)
-         {
-            if (dl.transplantFromOffset >= 0 && dl.transplantFromLength == dl.length &&
-                dl.bufferOffset + dl.length <= Field::kSampleMaxDelayCells &&
-                dl.transplantFromOffset + dl.transplantFromLength <= Field::kSampleMaxDelayCells)
+            float oldCur[Field::kSampleMaxStateCells];
+            std::memcpy(oldCur, mStateCur[ch], sizeof(oldCur));
+            const int n = (int)fresh->state.size();
+            for (int i = 0; i < n; i++)
             {
-               std::memcpy(mDelayBuffer + dl.bufferOffset,
-                           mDelaySwapBuffer + dl.transplantFromOffset,
-                           dl.length * sizeof(float));
-               if (dl.transplantFromCursor >= 0 && dl.transplantFromCursor < Field::kSampleMaxDelayLines &&
-                   dl.cursorIndex >= 0 && dl.cursorIndex < Field::kSampleMaxDelayLines)
+               const int from = fresh->state[i].transplantFromIndex;
+               const float val = (from >= 0 && from < Field::kSampleMaxStateCells)
+                  ? oldCur[from] : fresh->state[i].initialValue;
+               mStateCur[ch][i] = val;
+               mStateNext[ch][i] = val;
+            }
+            for (int i = n; i < Field::kSampleMaxStateCells; i++)
+            {
+               mStateCur[ch][i] = 0.0f;
+               mStateNext[ch][i] = 0.0f;
+            }
+
+            // Delay line transplant (Step 19): preserve live ring buffer contents and
+            // cursor position per channel across hot reloads when delay length matches.
+            std::memcpy(mDelaySwapBuffer, mDelayBuffer[ch], sizeof(mDelaySwapBuffer));
+            std::memcpy(mDelaySwapCursors, mDelayCursors[ch], sizeof(mDelaySwapCursors));
+            std::fill(mDelayBuffer[ch], mDelayBuffer[ch] + Field::kSampleMaxDelayCells, 0.0f);
+            std::fill(mDelayCursors[ch], mDelayCursors[ch] + Field::kSampleMaxDelayLines, 0);
+
+            for (const auto& dl : fresh->delays)
+            {
+               if (dl.transplantFromOffset >= 0 && dl.transplantFromLength == dl.length &&
+                   dl.bufferOffset + dl.length <= Field::kSampleMaxDelayCells &&
+                   dl.transplantFromOffset + dl.transplantFromLength <= Field::kSampleMaxDelayCells)
                {
-                  mDelayCursors[dl.cursorIndex] = mDelaySwapCursors[dl.transplantFromCursor];
+                  std::memcpy(mDelayBuffer[ch] + dl.bufferOffset,
+                              mDelaySwapBuffer + dl.transplantFromOffset,
+                              dl.length * sizeof(float));
+                  if (dl.transplantFromCursor >= 0 && dl.transplantFromCursor < Field::kSampleMaxDelayLines &&
+                      dl.cursorIndex >= 0 && dl.cursorIndex < Field::kSampleMaxDelayLines)
+                  {
+                     mDelayCursors[ch][dl.cursorIndex] = mDelaySwapCursors[dl.transplantFromCursor];
+                  }
                }
             }
-         }
 
-         // Table transplant (Step 24): preserve live table contents across hot reloads
-         // when table name and length match; otherwise initialize to initialValue.
-         std::memcpy(mTableSwapBuffer, mTableBuffer, sizeof(mTableSwapBuffer));
-         std::fill(mTableBuffer, mTableBuffer + Field::kSampleMaxTableCells, 0.0f);
+            // Table transplant (Step 24): preserve live table contents per channel across
+            // hot reloads when table name and length match; otherwise initialize to initialValue.
+            std::memcpy(mTableSwapBuffer, mTableBuffer[ch], sizeof(mTableSwapBuffer));
+            std::fill(mTableBuffer[ch], mTableBuffer[ch] + Field::kSampleMaxTableCells, 0.0f);
 
-         for (const auto& tbl : fresh->tables)
-         {
-            if (tbl.bufferOffset + tbl.length <= Field::kSampleMaxTableCells)
+            for (const auto& tbl : fresh->tables)
             {
-               if (tbl.transplantFromOffset >= 0 && tbl.transplantFromLength == tbl.length &&
-                   tbl.transplantFromOffset + tbl.transplantFromLength <= Field::kSampleMaxTableCells)
+               if (tbl.bufferOffset + tbl.length <= Field::kSampleMaxTableCells)
                {
-                  std::memcpy(mTableBuffer + tbl.bufferOffset,
-                              mTableSwapBuffer + tbl.transplantFromOffset,
-                              tbl.length * sizeof(float));
-               }
-               else
-               {
-                  std::fill(mTableBuffer + tbl.bufferOffset,
-                            mTableBuffer + tbl.bufferOffset + tbl.length,
-                            tbl.initialValue);
+                  if (tbl.transplantFromOffset >= 0 && tbl.transplantFromLength == tbl.length &&
+                      tbl.transplantFromOffset + tbl.transplantFromLength <= Field::kSampleMaxTableCells)
+                  {
+                     std::memcpy(mTableBuffer[ch] + tbl.bufferOffset,
+                                 mTableSwapBuffer + tbl.transplantFromOffset,
+                                 tbl.length * sizeof(float));
+                  }
+                  else
+                  {
+                     std::fill(mTableBuffer[ch] + tbl.bufferOffset,
+                               mTableBuffer[ch] + tbl.bufferOffset + tbl.length,
+                               tbl.initialValue);
+                  }
                }
             }
+
+            // Reset per-channel DSP intrinsic state so swapped slot types never
+            // interpret stale filter/waveshaper memory.
+            std::memset(mDspState[ch], 0, sizeof(mDspState[ch]));
          }
 
          mActiveProgram = fresh;
@@ -166,57 +174,76 @@ public:
 
       bool sawFault = false;
 
+      const int runCh = std::clamp(buffer.numChannels, 1, kMaxChannels);
+      const int numParams = (int)mActiveProgram->params.size();
+      const int numDspFloats = mActiveProgram->numDspSlots * Field::kSampleDspSlotFloats;
+
       for (int i = 0; i < buffer.numFrames; i++)
       {
-         const float inVal = (inBuf != nullptr && inBuf->numChannels > 0) ? inBuf->channels[0][i] : 0.0f;
          const float srVal = (float)mSampleRate;
          const float nVal = (float)mAbsSampleCounter;
          mAbsSampleCounter += 1.0;
 
-         for (int d = 0; d < Field::kSampleMaxDeclaredAudioInputs; d++)
-            declaredInVals[d] = (declaredBufs[d] != nullptr && declaredBufs[d]->numChannels > 0) ? declaredBufs[d]->channels[0][i] : 0.0f;
-
-         const int numParams = (int)mActiveProgram->params.size();
+         // Smooth params once per sample above the channel loop so time
+         // constants do not depend on mono vs stereo channel count.
          for (int p = 0; p < numParams; p++)
             paramVals[p] = mMailbox.SmoothedValue(mActiveProgram->params[p].mailboxId);
 
          float regs[Field::kSampleMaxRegs];
+         float scopeSample = 0.0f;
 
-         // Field Effect is a continuous audio effect, not a note-triggered
-         // synth (the note pin was removed - see FieldSampleNode.h) - it runs
-         // one always-on kernel instance (state bank 0) every sample, with no
-         // voice allocation and no envelope gate. freq/gate stay at 0 since
-         // there is no note to report.
-         Field::SampleRuntimeInput rin;
-         rin.in = inVal;
-         rin.sr = srVal;
-         rin.n = nVal;
-         rin.freq = 0.0f;
-         rin.gate = 0.0f;
-         rin.declaredIns = declaredInVals;
-         rin.paramVals = paramVals;
-         rin.stateCur = mStateCur;
-         rin.stateNext = mStateNext;
-         rin.delayBuf = mDelayBuffer;
-         rin.delayCursors = mDelayCursors;
-         rin.tableBuf = mTableBuffer;
-
-         float sampleAcc = Field::RunSampleProgram(*mActiveProgram, rin, regs);
-         std::memcpy(mStateCur, mStateNext, sizeof(mStateCur));
-
-         if (std::isnan(sampleAcc) || std::isinf(sampleAcc))
+         for (int ch = 0; ch < runCh; ch++)
          {
-            sawFault = true;
-            sampleAcc = 0.0f;
+            const float inVal = (inBuf != nullptr && inBuf->numChannels > 0)
+               ? inBuf->channels[std::min(ch, inBuf->numChannels - 1)][i]
+               : 0.0f;
+
+            for (int d = 0; d < Field::kSampleMaxDeclaredAudioInputs; d++)
+            {
+               declaredInVals[d] = (declaredBufs[d] != nullptr && declaredBufs[d]->numChannels > 0)
+                  ? declaredBufs[d]->channels[std::min(ch, declaredBufs[d]->numChannels - 1)][i]
+                  : 0.0f;
+            }
+
+            // Field Effect is a continuous stereo audio effect: each channel
+            // runs its own independent state/delay/table/DSP intrinsic banks.
+            Field::SampleRuntimeInput rin;
+            rin.in = inVal;
+            rin.sr = srVal;
+            rin.n = nVal;
+            rin.freq = 0.0f;
+            rin.gate = 0.0f;
+            rin.declaredIns = declaredInVals;
+            rin.paramVals = paramVals;
+            rin.stateCur = mStateCur[ch];
+            rin.stateNext = mStateNext[ch];
+            rin.delayBuf = mDelayBuffer[ch];
+            rin.delayCursors = mDelayCursors[ch];
+            rin.tableBuf = mTableBuffer[ch];
+            rin.dspState = mDspState[ch];
+
+            float sampleAcc = Field::RunSampleProgram(*mActiveProgram, rin, regs);
+            std::memcpy(mStateCur[ch], mStateNext[ch], sizeof(mStateCur[ch]));
+
+            if (std::isnan(sampleAcc) || std::isinf(sampleAcc))
+            {
+               sawFault = true;
+               sampleAcc = 0.0f;
+            }
+            sampleAcc = std::clamp(sampleAcc, -kOutClamp, kOutClamp);
+
+            if (ch < buffer.numChannels)
+               buffer.channels[ch][i] = sampleAcc;
+            scopeSample += sampleAcc;
          }
-         sampleAcc = std::clamp(sampleAcc, -kOutClamp, kOutClamp);
 
-         for (int ch = 0; ch < buffer.numChannels; ch++)
-            buffer.channels[ch][i] = sampleAcc;
+         for (int ch = runCh; ch < buffer.numChannels; ch++)
+            buffer.channels[ch][i] = buffer.channels[ch % runCh][i];
 
+         scopeSample /= (float)runCh;
          // Same pattern as WavetableSynthCore's mScopeRing - one sample per
          // Write() call, decimation and cadence are the UI reader's job.
-         mScopeRing.Write(&sampleAcc, 1);
+         mScopeRing.Write(&scopeSample, 1);
       }
 
       // Once-per-block NaN/inf sweep over the kernel's live state (not per
@@ -225,12 +252,12 @@ public:
       // way). A hit zeroes the block just rendered, resets state back to its
       // declared initial values, and bumps the fault counter rather than
       // silently propagating NaN forever.
-      if (!sawFault)
+      for (int ch = 0; ch < runCh && !sawFault; ch++)
       {
          const int n = (int)mActiveProgram->state.size();
          for (int c = 0; c < n; c++)
          {
-            if (std::isnan(mStateCur[c]) || std::isinf(mStateCur[c]))
+            if (std::isnan(mStateCur[ch][c]) || std::isinf(mStateCur[ch][c]))
             {
                sawFault = true;
                break;
@@ -238,9 +265,20 @@ public:
          }
          if (!sawFault)
          {
+            for (int k = 0; k < numDspFloats; k++)
+            {
+               if (std::isnan(mDspState[ch][k]) || std::isinf(mDspState[ch][k]))
+               {
+                  sawFault = true;
+                  break;
+               }
+            }
+         }
+         if (!sawFault)
+         {
             for (const auto& dl : mActiveProgram->delays)
             {
-               const float* ptr = mDelayBuffer + dl.bufferOffset;
+               const float* ptr = mDelayBuffer[ch] + dl.bufferOffset;
                for (int k = 0; k < dl.length; k++)
                {
                   if (std::isnan(ptr[k]) || std::isinf(ptr[k]))
@@ -256,7 +294,7 @@ public:
          {
             for (const auto& tbl : mActiveProgram->tables)
             {
-               const float* ptr = mTableBuffer + tbl.bufferOffset;
+               const float* ptr = mTableBuffer[ch] + tbl.bufferOffset;
                for (int k = 0; k < tbl.length; k++)
                {
                   if (std::isnan(ptr[k]) || std::isinf(ptr[k]))
@@ -274,19 +312,23 @@ public:
          for (int ch = 0; ch < buffer.numChannels; ch++)
             std::fill(buffer.channels[ch], buffer.channels[ch] + buffer.numFrames, 0.0f);
          const int n = (int)mActiveProgram->state.size();
-         for (int c = 0; c < n; c++)
+         for (int ch = 0; ch < kMaxChannels; ch++)
          {
-            mStateCur[c] = mActiveProgram->state[c].initialValue;
-            mStateNext[c] = mActiveProgram->state[c].initialValue;
-         }
-         for (const auto& dl : mActiveProgram->delays)
-         {
-            std::fill(mDelayBuffer + dl.bufferOffset, mDelayBuffer + dl.bufferOffset + dl.length, 0.0f);
-            mDelayCursors[dl.cursorIndex] = 0;
-         }
-         for (const auto& tbl : mActiveProgram->tables)
-         {
-            std::fill(mTableBuffer + tbl.bufferOffset, mTableBuffer + tbl.bufferOffset + tbl.length, tbl.initialValue);
+            for (int c = 0; c < n; c++)
+            {
+               mStateCur[ch][c] = mActiveProgram->state[c].initialValue;
+               mStateNext[ch][c] = mActiveProgram->state[c].initialValue;
+            }
+            for (const auto& dl : mActiveProgram->delays)
+            {
+               std::fill(mDelayBuffer[ch] + dl.bufferOffset, mDelayBuffer[ch] + dl.bufferOffset + dl.length, 0.0f);
+               mDelayCursors[ch][dl.cursorIndex] = 0;
+            }
+            for (const auto& tbl : mActiveProgram->tables)
+            {
+               std::fill(mTableBuffer[ch] + tbl.bufferOffset, mTableBuffer[ch] + tbl.bufferOffset + tbl.length, tbl.initialValue);
+            }
+            std::memset(mDspState[ch], 0, sizeof(mDspState[ch]));
          }
          mFaultCount.fetch_add(1, std::memory_order_relaxed);
       }
@@ -307,23 +349,28 @@ public:
    }
 
 private:
+   static constexpr int kMaxChannels = 2;
+
    ParamMailbox mMailbox;
    SampleSlotT<Field::SampleProgram> mProgramSlot;
    Field::SampleProgram* mActiveProgram = nullptr;
 
-   float mStateCur[Field::kSampleMaxStateCells];
-   float mStateNext[Field::kSampleMaxStateCells];
+   float mStateCur[kMaxChannels][Field::kSampleMaxStateCells];
+   float mStateNext[kMaxChannels][Field::kSampleMaxStateCells];
 
-   // Step 19: Ring-buffer delay line storage and write cursors.
+   // Step 19: Ring-buffer delay line storage and write cursors (per channel).
    // Audio runtime state - not persisted in patches (resets on patch load).
-   float mDelayBuffer[Field::kSampleMaxDelayCells];
+   float mDelayBuffer[kMaxChannels][Field::kSampleMaxDelayCells];
    float mDelaySwapBuffer[Field::kSampleMaxDelayCells];
-   int mDelayCursors[Field::kSampleMaxDelayLines];
+   int mDelayCursors[kMaxChannels][Field::kSampleMaxDelayLines];
    int mDelaySwapCursors[Field::kSampleMaxDelayLines];
 
-   // Step 24: Bounded state table storage.
-   float mTableBuffer[Field::kSampleMaxTableCells];
+   // Step 24: Bounded state table storage (per channel).
+   float mTableBuffer[kMaxChannels][Field::kSampleMaxTableCells];
    float mTableSwapBuffer[Field::kSampleMaxTableCells];
+
+   // Per-channel DSP intrinsic state pool (512 bytes per channel, 8-byte aligned).
+   alignas(8) float mDspState[kMaxChannels][Field::kSampleMaxDspFloats];
 
    MeterRing mMeter;
    MeterRing mScopeRing;

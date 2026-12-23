@@ -1,0 +1,18 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Schlieren Thermal Plume",
+    "author": "Infinite",
+    "description": "Optical Schlieren knife-edge shadowgraphy visualizing rising convective thermal plumes and refractive shockwaves.",
+    "domain": "pixel"
+  },
+  "device": {
+    "code": "# Schlieren Thermal Plume (Field Pixel)\nparam float buoyancy = 0.65 [0.1, 2.0];\nparam float knife = 1.2 [0.3, 3.0];\nparam float plumes = 3.0 [1.0, 6.0];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nq = p * 2.2;\nv1 = sin(q.x * 3.1 + sin(q.y * 2.4 - t * 1.2 * buoyancy));\nv2 = cos(q.y * 4.0 - t * 0.9 + sin(q.x * 5.2 + v1 * 1.5));\nv3 = sin((q.x + q.y) * plumes + v2 * 2.2 - t * 0.7);\ngrad = (v1 * 0.45 + v2 * 0.35 + v3 * 0.55) * knife;\nr_ring = length(p - vec2(0.0, -0.18));\nshock = exp(-abs(r_ring - 0.28) * 18.0) * 0.55;\nschlieren = clamp(0.5 + 0.45 * grad + shock, 0.0, 1.0);\n\ndeep = vec3(0.047, 0.075, 0.118);\nslate = vec3(0.165, 0.294, 0.424);\namber = vec3(0.851, 0.573, 0.259);\ncream = vec3(0.953, 0.827, 0.576);\n\nrgb = mix(deep, slate, smoothstep(0.05, 0.45, schlieren));\nrgb = mix(rgb, amber, smoothstep(0.45, 0.78, schlieren));\nrgb = mix(rgb, cream, smoothstep(0.78, 0.98, schlieren));\ncol = clamp(rgb, 0.0, 1.0);",
+    "params": {
+      "buoyancy": 0.65,
+      "knife": 1.2,
+      "plumes": 3.0
+    }
+  }
+}

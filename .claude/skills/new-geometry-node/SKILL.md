@@ -7,7 +7,7 @@ description: "Procedure for adding a 3D node (IGeometrySource). Use when impleme
 
 The standard procedure for adding a new 3D node (geometry source, mesh operator, or anything else that implements IGeometrySource) to Infinite — the IGeometrySource contract, the passthrough-field forwarding trap that has already caused a real bug (env light cache invalidation), mesh caching/revision rules, and the machine-checkable exit criterion. Use when implementing a new geometry primitive, mesh operator, or 3D utility node; when writing the prompt for a fresh session that will implement one; or when a 3D node's material/texture/mapping silently doesn't pass through a chain, its render freezes when an upstream param changes, or moving/transforming an upstream source has no visible effect downstream.
 
-Paths are relative to the repo root (`/Users/namansoni/infinite`).
+Paths are relative to the repo root (`/Users/namansoni/Infinite/repo`).
 
 This is the 3D sibling of `new-audio-node` and `new-effect-node`. The
 regression net for this category is `geometry-transform-sweep` — run it
@@ -232,7 +232,7 @@ A node is done when all of these hold:
 ## 9. Prompt template for a fresh session
 
 ```
-Implement the <NAME> node in Infinite (/Users/namansoni/infinite).
+Implement the <NAME> node in Infinite (/Users/namansoni/Infinite/repo).
 
 Shape: <terminal source | wrapper/operator | point-cloud producer |
 consumer>. What it does: <...>. Params: <...>.

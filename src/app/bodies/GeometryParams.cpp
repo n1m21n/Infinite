@@ -686,6 +686,7 @@ namespace app
    {
       using ClothParamsRow = params::Row<ClothNode>;
       const ClothParamsRow kClothParamsRows1[] = {
+         ClothParamsRow::Choice<&ClothNode::solver>("solver", &ClothNode::SolverNames),
          ClothParamsRow::Choice<&ClothNode::pinMode>("pinned", &ClothNode::PinModeNames),
          ClothParamsRow::Slider<&ClothNode::stiffness>("stiffness", 0.0f, 1.0f),
          ClothParamsRow::SliderInt<&ClothNode::iterations>("iterations", params::Cloth::iterations_lo, params::Cloth::iterations_hi),
@@ -735,6 +736,48 @@ namespace app
 
       NodeSeparator("collider");
       Ui::DrawParams(n, kClothParamsRows4, n->collider != nullptr);
+   }
+
+
+   namespace
+   {
+      using WindRow = params::Row<WindFieldNode>;
+      const WindRow kWindRows1[] = {
+         WindRow::Slider<&WindFieldNode::strength>("strength", params::WindField::strength_lo, params::WindField::strength_hi),
+         WindRow::Slider<&WindFieldNode::dirX>("direction x", -1.0f, 1.0f),
+         WindRow::Slider<&WindFieldNode::dirY>("direction y", -1.0f, 1.0f),
+         WindRow::Slider<&WindFieldNode::dirZ>("direction z", -1.0f, 1.0f),
+         WindRow::Slider<&WindFieldNode::gusts>("gusts", 0.0f, params::WindField::gusts_hi),
+         WindRow::Slider<&WindFieldNode::gustRate>("gust rate", 0.0f, params::WindField::rate_hi),
+      };
+      const WindRow kWindRows2[] = {
+         WindRow::Slider<&WindFieldNode::turbulence>("turbulence", 0.0f, params::WindField::strength_hi),
+         WindRow::Slider<&WindFieldNode::swirlSize>("swirl size", params::WindField::size_lo, params::WindField::size_hi),
+         WindRow::Slider<&WindFieldNode::drift>("drift", params::WindField::drift_lo, params::WindField::drift_hi),
+         WindRow::Slider<&WindFieldNode::seed>("seed", 0.0f, params::WindField::seed_hi),
+      };
+      const WindRow kWindRows3[] = {
+         WindRow::Slider<&WindFieldNode::vortex>("vortex", params::WindField::strength_lo, params::WindField::strength_hi),
+         WindRow::Choice<&WindFieldNode::vortexAxis>("vortex axis", &WindFieldNode::AxisNames),
+         WindRow::Slider<&WindFieldNode::pull>("pull", params::WindField::strength_lo, params::WindField::strength_hi),
+      };
+      const WindRow kWindRows4[] = {
+         WindRow::Slider<&WindFieldNode::posX>("position x", params::WindField::pos_lo, params::WindField::pos_hi),
+         WindRow::Slider<&WindFieldNode::posY>("position y", params::WindField::pos_lo, params::WindField::pos_hi),
+         WindRow::Slider<&WindFieldNode::posZ>("position z", params::WindField::pos_lo, params::WindField::pos_hi),
+         WindRow::Slider<&WindFieldNode::radius>("radius (0 = everywhere)", 0.0f, params::WindField::pos_hi),
+      };
+   }
+
+   void DrawWindFieldParams(WindFieldNode* n)
+   {
+      Ui::DrawParams(n, kWindRows1);
+      NodeSeparator("turbulence");
+      Ui::DrawParams(n, kWindRows2);
+      NodeSeparator("vortex");
+      Ui::DrawParams(n, kWindRows3);
+      NodeSeparator("where");
+      Ui::DrawParams(n, kWindRows4);
    }
 
 
@@ -796,6 +839,7 @@ namespace app
          RigidBodyParamsRow::Slider<&RigidBodyNode::kickX>("kick x", params::RigidBody::kick_x_lo, params::RigidBody::kick_x_hi),
          RigidBodyParamsRow::Slider<&RigidBodyNode::kickY>("kick y", params::RigidBody::kick_y_lo, params::RigidBody::kick_y_hi),
          RigidBodyParamsRow::Slider<&RigidBodyNode::kickZ>("kick z", params::RigidBody::kick_z_lo, params::RigidBody::kick_z_hi),
+         RigidBodyParamsRow::SliderInt<&RigidBodyNode::kickBody>("only body (0 = all)", 0, params::RigidBody::kick_body_hi),
       };
    }
 
@@ -812,7 +856,7 @@ namespace app
       Ui::DrawParams(n, kRigidBodyParamsRows2);
 
       bool rbSaved = false;
-      const bool rbOpen = BeginAdvancedFold("showMoreRigid", 10, 0, rbSaved);   // start + kick sliders
+      const bool rbOpen = BeginAdvancedFold("showMoreRigid", 11, 0, rbSaved);   // start + kick sliders
       if (rbOpen)
          NodeSeparator("start");
       Ui::DrawParams(n, kRigidBodyParamsRows3);
@@ -875,6 +919,11 @@ namespace app
          ParticleSystemParamsRow::Colour<&ParticleSystemNode::endColor>("end colour"),
          ParticleSystemParamsRow::Slider<&ParticleSystemNode::seed>("seed", params::ParticleSystem::seed_lo, params::ParticleSystem::seed_hi).Fmt("%.0f").Step(1.0f),
       };
+      const ParticleSystemParamsRow kParticleSystemParamsRows6[] = {
+         ParticleSystemParamsRow::Slider<&ParticleSystemNode::groundHeight>("ground height", params::WindField::pos_lo, params::WindField::pos_hi),
+         ParticleSystemParamsRow::Slider<&ParticleSystemNode::groundBounce>("bounce", 0.0f, 1.0f),
+         ParticleSystemParamsRow::Slider<&ParticleSystemNode::groundFriction>("friction", 0.0f, 1.0f),
+      };
       const ParticleSystemParamsRow kParticleSystemParamsRows5[] = {
          ParticleSystemParamsRow::Toggle<&ParticleSystemNode::emitFromInput>("emit from input"),
          ParticleSystemParamsRow::Slider<&ParticleSystemNode::speedAlongNormal>("speed along normal", params::ParticleSystem::speed_along_normal_lo, params::ParticleSystem::speed_along_normal_hi),
@@ -899,7 +948,7 @@ namespace app
       Ui::DrawParams(n, kParticleSystemParamsRows2);
 
       bool psSaved = false;
-      const bool psOpen = BeginAdvancedFold("showMoreParticles", 14, 2, psSaved);   // forces + over life + emit/time
+      const bool psOpen = BeginAdvancedFold("showMoreParticles", n->groundEnabled || n->collider != nullptr ? 17 : 14, 2, psSaved);   // forces + over life + emit/time
       if (psOpen)
          NodeSeparator("forces");
       Ui::DrawParams(n, kParticleSystemParamsRows3);
@@ -912,6 +961,11 @@ namespace app
       if (psOpen)
          NodeSeparator("emit & time");
       Ui::DrawParams(n, kParticleSystemParamsRows5);
+      if (psOpen)
+         NodeSeparator("ground");
+      Ui::DrawParam(n, ParticleSystemParamsRow::Toggle<&ParticleSystemNode::groundEnabled>("collide with ground"));
+      if (n->groundEnabled || n->collider != nullptr)   // a mesh on the collider pin shares the bounce and friction
+         Ui::DrawParams(n, kParticleSystemParamsRows6);
       gParamRegisterOnly = psSaved;
 
       if (!n->CookWarning().empty())
@@ -2220,7 +2274,9 @@ namespace app
          for (int i = 0; i < morphs; i++)
          {
             ImGui::PushID(i);
-            const std::string label = i < n->MorphCount() ? n->MorphName(i) : "morph " + std::to_string(i + 1);
+            const std::string label = (i < n->MorphCount() && !n->MorphName(i).empty())
+               ? n->MorphName(i)
+               : "morph " + std::to_string(i + 1);
             ModSlider(label.c_str(), &n->morph[i], 0.0f, 1.0f);
             ImGui::PopID();
          }
@@ -3509,6 +3565,10 @@ namespace app
          Render3DParamsRow::SliderInt<&Render3DNode::ptBounces>("bounces", params::Render3D::pt_bounces_lo, params::Render3D::pt_bounces_hi),
          Render3DParamsRow::Toggle<&Render3DNode::caustics>("caustics"),
          Render3DParamsRow::Toggle<&Render3DNode::aiClean>("AI clean"),
+         Render3DParamsRow::Toggle<&Render3DNode::lightFollows>("light follows"),
+         Render3DParamsRow::Toggle<&Render3DNode::lighterFar>("lighter far copies"),
+         Render3DParamsRow::Toggle<&Render3DNode::meshColours>("mesh colours"),
+         Render3DParamsRow::Toggle<&Render3DNode::enginePoints>("loose points"),
       };
    }
 

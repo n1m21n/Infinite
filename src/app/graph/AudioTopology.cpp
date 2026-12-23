@@ -17,6 +17,14 @@ namespace app
    // feeding several consumers (each consumer just looks up the same buffer
    // index - no reprocessing, no aliasing) and backstops WouldCreateAudioCycle
    // in case a cycle ever slips through.
+   struct PendingFeedbackEdge
+   {
+      size_t entryIndex = 0;
+      INode* resolvedSource = nullptr;
+      int outputSlot = 0;
+   };
+   static std::vector<PendingFeedbackEdge>* gPendingFeedbackEdges = nullptr;
+
    void CollectAudioChain(INode* node, std::set<INode*>& visited,
                            std::vector<AudioTopologyEntry>& outOrder,
                            std::unordered_map<AudioNode*, int>& bufferIndexOf,
@@ -25,6 +33,11 @@ namespace app
       if (node == nullptr || visited.count(node) != 0)
          return;
       visited.insert(node);
+
+      AudioNode* selfAudio = AudioNodeOfAny(node);
+      const bool isFeedback = (selfAudio != nullptr && selfAudio->IsFeedbackNode());
+      PendingFeedbackEdge deferredFb;
+      bool hasDeferredFb = false;
 
       AudioTopologyEntry entry;
       // No early break on the first null slot: audio and note pins share one
@@ -47,9 +60,23 @@ namespace app
             INode* resolved = ResolvedAudioSource(cable->GetSource(), &hopped);
             if (resolved != nullptr)
             {
-               CollectAudioChain(resolved, visited, outOrder, bufferIndexOf, nextBufferIndex);
                const int outputSlot = hopped ? 0 : cable->GetOutputSlot();
-               entry.inputBufferIndices[slot] = AudioBufferIndexOf(resolved, outputSlot, bufferIndexOf);
+               if (isFeedback)
+               {
+                  // Break the cycle: do not recurse before pushing this node.
+                  // Defer collection of the upstream node until after the main
+                  // walk so it lands after any downstream consumers of this
+                  // feedback node and latches at the end of the block.
+                  entry.inputBufferIndices[slot] = -1;
+                  deferredFb.resolvedSource = resolved;
+                  deferredFb.outputSlot = outputSlot;
+                  hasDeferredFb = true;
+               }
+               else
+               {
+                  CollectAudioChain(resolved, visited, outOrder, bufferIndexOf, nextBufferIndex);
+                  entry.inputBufferIndices[slot] = AudioBufferIndexOf(resolved, outputSlot, bufferIndexOf);
+               }
             }
          }
       }
@@ -124,6 +151,11 @@ namespace app
             bufferIndexOf[audioNode] = nextBufferIndex;
             nextBufferIndex += numOuts;
             outOrder.push_back(entry);
+            if (isFeedback && hasDeferredFb && gPendingFeedbackEdges != nullptr)
+            {
+               deferredFb.entryIndex = outOrder.size() - 1;
+               gPendingFeedbackEdges->push_back(deferredFb);
+            }
          }
       }
    }
@@ -425,6 +457,8 @@ namespace app
       std::set<INode*> visited;
       std::unordered_map<AudioNode*, int> bufferIndexOf;
       std::vector<AudioTerminal> terminals;
+      std::vector<PendingFeedbackEdge> pendingFeedbackEdges;
+      gPendingFeedbackEdges = &pendingFeedbackEdges;
       int nextBufferIndex = 0;
 
       // Timeline routing: the arrangement's audio clips feed the device and
@@ -749,6 +783,32 @@ namespace app
             CollectAudioChain(gn.node.get(), visited, order, bufferIndexOf, nextBufferIndex);
       }
 
+      // Phase-2 feedback drain: collect upstream sources feeding any
+      // cycle-breaking Audio Feedback node so they run after the feedback node
+      // (and after any downstream nodes that consume its 1-block-delayed out),
+      // then resolve each feedback entry's latch buffer index.
+      for (size_t i = 0; i < pendingFeedbackEdges.size(); i++)
+      {
+         INode* src = pendingFeedbackEdges[i].resolvedSource;
+         if (src != nullptr)
+            CollectAudioChain(src, visited, order, bufferIndexOf, nextBufferIndex);
+      }
+      gPendingFeedbackEdges = nullptr;
+
+      std::vector<int> feedbackEntries;
+      for (const PendingFeedbackEdge& fb : pendingFeedbackEdges)
+      {
+         if (fb.entryIndex >= order.size())
+            continue;
+         order[fb.entryIndex].feedbackInputBufferIndex =
+            AudioBufferIndexOf(fb.resolvedSource, fb.outputSlot, bufferIndexOf);
+      }
+      for (size_t k = 0; k < order.size(); k++)
+      {
+         if (order[k].node != nullptr && order[k].node->IsFeedbackNode())
+            feedbackEntries.push_back((int)k);
+      }
+
       // Describe each note-consuming node's inbox wiring to its producer's
       // outbox, now that every relevant node has an `order` entry. This used
       // to mutate the live AudioNode/NoteEventQueue objects directly here on
@@ -992,6 +1052,55 @@ namespace app
          }
       }
 
+      // Multichannel bus propagation (zero overhead when all nodes are stereo).
+      std::vector<int> bufferChannels;
+      bool anyMultichannel = false;
+      for (const AudioTopologyEntry& entry : order)
+         if (entry.node != nullptr && entry.node->PreferredOutputChannels() > 2)
+         {
+            anyMultichannel = true;
+            break;
+         }
+      if (anyMultichannel && nextBufferIndex > 0)
+      {
+         bufferChannels.assign((size_t)nextBufferIndex, 2);
+         auto propagatePass = [&]() {
+            bool changed = false;
+            for (const AudioTopologyEntry& entry : order)
+            {
+               if (entry.node == nullptr)
+                  continue;
+               int ch = entry.node->PreferredOutputChannels();
+               if (entry.node->SupportsMultichannel())
+               {
+                  for (int i = 0; i < entry.numInputs; i++)
+                  {
+                     const int inIdx = entry.inputBufferIndices[i];
+                     if (inIdx >= 0 && inIdx < nextBufferIndex)
+                        ch = std::max(ch, bufferChannels[(size_t)inIdx]);
+                  }
+                  if (entry.feedbackInputBufferIndex >= 0 && entry.feedbackInputBufferIndex < nextBufferIndex)
+                     ch = std::max(ch, bufferChannels[(size_t)entry.feedbackInputBufferIndex]);
+               }
+               ch = std::clamp(ch, 2, kAudioMaxChannels);
+               const int numOuts = std::clamp(entry.numOutputs, 1, kAudioMaxNodeOutputs);
+               for (int o = 0; o < numOuts; o++)
+               {
+                  const int outIdx = entry.outputBufferIndices[o];
+                  if (outIdx >= 0 && outIdx < nextBufferIndex && bufferChannels[(size_t)outIdx] != ch)
+                  {
+                     bufferChannels[(size_t)outIdx] = ch;
+                     changed = true;
+                  }
+               }
+            }
+            return changed;
+         };
+         // At most two passes propagate multichannel through feedback back-edges too.
+         if (propagatePass())
+            propagatePass();
+      }
+
       // One source reaching the device through two canvas terminals (Audio Out
       // + Output) is mixed once, not twice (R477).
       MarkDuplicateDeviceTerminals(terminals);
@@ -1002,6 +1111,8 @@ namespace app
       topology.terminalBufferIndices = std::move(terminals);
       topology.clipWindows = std::move(clipWindows);
       topology.numBuffers = nextBufferIndex;
+      topology.bufferChannels = std::move(bufferChannels);
+      topology.feedbackEntries = std::move(feedbackEntries);
       topology.outputLatencySamples = maxAmongTerminals;
       topology.noteOutboxes = std::move(noteOutboxes);
       topology.noteWires = std::move(noteWires);

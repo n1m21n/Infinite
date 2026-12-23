@@ -716,13 +716,19 @@ namespace PatchSchema
             flowsTo.insert({ p.srcIndex, p.dstIndex });
       }
 
-      // Audio and note feedback: the engine refuses these loops, so an authored file must not contain one.
-      auto findCycle = [&](const std::vector<Patch::CableRecord>& list, const char* what)
+      // Audio and note feedback: edges into an Audio Feedback node are legal
+      // 1-block-delayed back-edges; any other audio or note loop is rejected.
+      auto findCycle = [&](const std::vector<Patch::CableRecord>& list, const char* what, bool allowAudioFeedback)
       {
          std::map<int, std::vector<int>> adj;
          for (const Patch::CableRecord& c : list)
-            if (known(c.srcIndex) && known(c.dstIndex))
-               adj[c.srcIndex].push_back(c.dstIndex);
+         {
+            if (!known(c.srcIndex) || !known(c.dstIndex))
+               continue;
+            if (allowAudioFeedback && typeOf(c.dstIndex) == "Audio Feedback")
+               continue;
+            adj[c.srcIndex].push_back(c.dstIndex);
+         }
          std::map<int, int> state; // 0 new, 1 on stack, 2 done
          bool reported = false;
          std::function<void(int)> dfs = [&](int u)
@@ -734,7 +740,9 @@ namespace PatchSchema
                {
                   reported = true;
                   errors.push_back(Make("E_CYCLE", std::string("the ") + what + " cables form a feedback loop through node " +
-                                                      std::to_string(v), 0, v, "break the loop with a delay node or remove a cable"));
+                                                      std::to_string(v), 0, v,
+                                        allowAudioFeedback ? "insert an Audio Feedback node in the loop or remove a cable"
+                                                           : "break the loop with a delay node or remove a cable"));
                }
                else if (state[v] == 0)
                   dfs(v);
@@ -745,8 +753,8 @@ namespace PatchSchema
             if (state[kv.first] == 0)
                dfs(kv.first);
       };
-      findCycle(data.audio, "audio");
-      findCycle(data.notes, "note");
+      findCycle(data.audio, "audio", true);
+      findCycle(data.notes, "note", false);
 
       // Image and geometry loops. The cook hands a node its own last-frame
       // texture when it meets it again, so a loop of plain nodes is a hidden

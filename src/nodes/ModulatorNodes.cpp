@@ -175,6 +175,28 @@ bool LFONode::VoiceSpec(VoiceMod::Spec& out)
    return true;
 }
 
+bool LFONode::AudioModSpec(AudioMod::Spec& out)
+{
+   if (bypassed)
+      return false;
+   // Retrigger mode reads an arbitrary main-thread trigger IModulator.
+   if (phaseMode == kPhaseRetrigger && trigger != nullptr)
+      return false;
+   out = AudioMod::Spec();
+   out.kind = AudioMod::kLfo;
+   out.hz = rateMode == kRateHz;
+   out.transportSync = (phaseMode == kPhaseTransport);
+   out.rateHz = rateHz;
+   out.periodBeats = PeriodBeats();
+   out.low = low;
+   out.high = high;
+   out.maths = maths;
+   out.salt = maths >= 1 ? SeedSalt(seed, 1) : 0;
+   out.shape = shape;
+   out.phase = phase;
+   return true;
+}
+
 // ---------------------------------------------------------------- Random
 
 float RandomNode::ValueForStep(long long step, uint64_t salt) const
@@ -227,6 +249,24 @@ bool RandomNode::VoiceSpec(VoiceMod::Spec& out)
    out.low = low;
    out.high = high;
    out.salt = SeedSalt(seed, 2);
+   out.smooth = smooth;
+   return true;
+}
+
+bool RandomNode::AudioModSpec(AudioMod::Spec& out)
+{
+   if (bypassed)
+      return false;
+   out = AudioMod::Spec();
+   out.kind = AudioMod::kRandom;
+   out.hz = rateMode == LFONode::kRateHz;
+   out.transportSync = true;
+   out.rateHz = rateHz;
+   out.periodBeats = PeriodBeatsFor(rateMode, rateBeats, mPeriodCache);
+   out.low = low;
+   out.high = high;
+   out.maths = maths;
+   out.salt = maths >= 1 ? SeedSalt(seed, 2) : (uint64_t)(long long)(seed * 1013.0f);
    out.smooth = smooth;
    return true;
 }
@@ -664,6 +704,19 @@ bool EnvelopeNode::VoiceSpec(VoiceMod::Spec& out)
    out.hz = true; // the kernel's position then counts seconds since note-on
    out.rateHz = 1.0f;
    out.env = Shape();
+   return true;
+}
+
+bool EnvelopeNode::AudioModSpec(AudioMod::Spec& out)
+{
+   if (bypassed || output != kOutAdsr || input != nullptr)
+      return false;
+   out = AudioMod::Spec();
+   out.kind = AudioMod::kEnvelope;
+   out.hz = true;
+   out.rateHz = 1.0f;
+   out.env = Shape();
+   out.gate = constantIn >= threshold;
    return true;
 }
 
@@ -1218,6 +1271,32 @@ bool MSEGNode::VoiceSpec(VoiceMod::Spec& out)
       std::copy(mExpressionTable, mExpressionTable + 1024, out.msegTable);
    }
    out.numPoints = std::min((int)points.size(), VoiceMod::kMaxPoints);
+   for (int i = 0; i < out.numPoints; i++)
+      out.points[i] = points[i];
+   return true;
+}
+
+bool MSEGNode::AudioModSpec(AudioMod::Spec& out)
+{
+   if (bypassed || trigger != nullptr)
+      return false;
+   out = AudioMod::Spec();
+   out.kind = AudioMod::kMseg;
+   out.hz = OnSeconds();
+   out.transportSync = !freeRun;
+   out.rateHz = (float)PassesPerSecond();
+   out.periodBeats = BeatsPerPass();
+   out.msegPlay = play;
+   out.loop = loop;
+   out.loopStart = loopStart;
+   out.loopEnd = loopEnd;
+   if (source == 1)
+   {
+      RefreshExpression();
+      out.msegExpression = true;
+      std::copy(mExpressionTable, mExpressionTable + 1024, out.msegTable);
+   }
+   out.numPoints = std::min((int)points.size(), AudioMod::kMaxPoints);
    for (int i = 0; i < out.numPoints; i++)
       out.points[i] = points[i];
    return true;

@@ -1,0 +1,70 @@
+{
+ "45Hz": {
+  "trials": 97,
+  "trial_gap_s": 3.58,
+  "TP9": {
+   "echo_vs_before": 1.32,
+   "phase_lock_during": 0.09,
+   "phase_lock_before": 0.08,
+   "rise_10_90_ms": 113
+  },
+  "AF7": {
+   "echo_vs_before": 1.01,
+   "phase_lock_during": 0.07,
+   "phase_lock_before": 0.07,
+   "rise_10_90_ms": null
+  },
+  "AF8": {
+   "echo_vs_before": 1.05,
+   "phase_lock_during": 0.06,
+   "phase_lock_before": 0.09,
+   "rise_10_90_ms": null
+  },
+  "TP10": {
+   "echo_vs_before": 1.18,
+   "phase_lock_during": 0.1,
+   "phase_lock_before": 0.09,
+   "rise_10_90_ms": 113
+  },
+  "AUX": {
+   "echo_vs_before": 1.04,
+   "phase_lock_during": 0.1,
+   "phase_lock_before": 0.13,
+   "rise_10_90_ms": null
+  }
+ },
+ "40Hz": {
+  "trials": 95,
+  "trial_gap_s": 3.58,
+  "TP9": {
+   "echo_vs_before": 1.17,
+   "phase_lock_during": 0.09,
+   "phase_lock_before": 0.08,
+   "rise_10_90_ms": 70
+  },
+  "AF7": {
+   "echo_vs_before": 1.0,
+   "phase_lock_during": 0.1,
+   "phase_lock_before": 0.09,
+   "rise_10_90_ms": null
+  },
+  "AF8": {
+   "echo_vs_before": 1.06,
+   "phase_lock_during": 0.08,
+   "phase_lock_before": 0.09,
+   "rise_10_90_ms": null
+  },
+  "TP10": {
+   "echo_vs_before": 1.2,
+   "phase_lock_during": 0.08,
+   "phase_lock_before": 0.09,
+   "rise_10_90_ms": 207
+  },
+  "AUX": {
+   "echo_vs_before": 1.01,
+   "phase_lock_during": 0.08,
+   "phase_lock_before": 0.08,
+   "rise_10_90_ms": null
+  }
+ }
+}

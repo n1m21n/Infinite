@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Gamelan Slendro FM Synth",
+    "author": "Infinite",
+    "description": "Cast-bronze Balinese gamelan metallophone using paired ombak detuned FM operators, inharmonic partials, and mallet damping.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Gamelan Slendro FM Synth (Field Synth)\nparam float clang = 2.4 [0.2, 6.0];\nparam float ombak = 3.2 [0.1, 10.0];\nparam float decay = 1.6 [0.2, 4.0];\nparam float warmth = 1.25 [0.6, 2.2];\n\nstate float prev_gate = 0.0;\nstate float env = 0.0;\nstate float p_car1 = 0.0;\nstate float p_mod1 = 0.0;\nstate float p_car2 = 0.0;\nstate float p_mod2 = 0.0;\nstate float lp = 0.0;\n\ntrig = if(gate > 0.5 && prev_gate <= 0.5, 1.0, 0.0);\nprev_gate = gate;\n\ndec = exp(-1.0 / (decay * sr));\nenv = if(trig > 0.5, 1.0, env * dec);\nf0 = clamp(freq, 45.0, 2400.0);\nf1 = f0 + ombak * 0.5;\nf2 = f0 - ombak * 0.5;\n\np_mod1 = (p_mod1 + (f1 * 2.756) / sr) % 1.0;\np_mod2 = (p_mod2 + (f2 * 2.756) / sr) % 1.0;\nidx = clang * (0.25 + 0.75 * env * env);\n\nm1 = sin(p_mod1 * 6.2831853) * idx;\nm2 = sin(p_mod2 * 6.2831853) * idx;\n\np_car1 = (p_car1 + f1 / sr) % 1.0;\np_car2 = (p_car2 + f2 / sr) % 1.0;\n\nvoice = sin(p_car1 * 6.2831853 + m1) + sin(p_car2 * 6.2831853 + m2);\nraw = voice * warmth;\nlp = lp + 0.35 * (raw - lp);\nsat = lp / (1.0 + abs(lp * 0.65));\nout = clamp(sat * env * 0.44, -0.82, 0.82);",
+    "params": {
+      "clang": 2.4,
+      "ombak": 3.2,
+      "decay": 1.6,
+      "warmth": 1.25
+    }
+  }
+}

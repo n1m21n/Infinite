@@ -45,14 +45,11 @@ The subsets deepen independently:
 
 ## 0. Two invariants that override anything you infer
 
-1. **Clean room.** Infinite is MIT. **Never** open, read, grep, or reference
-   GPL sources: Kronos (`bitbucket.org/vnorilo/k3`), Cmajor, SuperCollider,
-   or BespokeSynth (also at `/Users/namansoni/BespokeSynth` on this machine —
-   do not open it). The *Kronos paper* (Norilo, "Kronos: A Declarative
-   Metaprogramming Language for Digital Signal Processing", Computer Music
-   Journal 39:4, 2015) is a published paper and may be cited freely; its code
-   may not be read. Safe to read for reference: Faust (LGPL), ChucK
-   (dual MIT/GPL), Houdini VEX documentation, TidalCycles docs/papers.
+1. **Clean room.** AGENTS.md rule 1: open-source code of any licence (GPL included)
+   may be read to understand a technique, never copied or transcribed. Notes in your
+   own words first, close the source, then write fresh. The *Kronos paper*
+   (Norilo, "Kronos: A Declarative Metaprogramming Language for Digital Signal
+   Processing", Computer Music Journal 39:4, 2015) may be cited freely.
 
 2. **Field is one primitive, not a pile of features.** Every construct below
    has to be explainable as "a body of code run once per element of a domain".

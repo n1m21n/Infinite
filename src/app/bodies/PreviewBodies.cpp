@@ -521,9 +521,23 @@ namespace app
          }
          ImGui::PushStyleColor(ImGuiCol_FrameBg, tok::V4(tok::preview_frame_bg_shade));
          ImGui::SetNextItemWidth(std::max(tok::preview_grouprename_min, n->width - tok::preview_group_node_span));
-         if (FieldWell::InputText("##grouprename", &n->label, ImGuiInputTextFlags_EnterReturnsTrue) ||
-             ImGui::IsItemDeactivated())
+         static std::string sBefore;
+         const std::string typed = n->label;
+         const bool done = FieldWell::InputText("##grouprename", &n->label, ImGuiInputTextFlags_EnterReturnsTrue);
+         if (ImGui::IsItemActivated())
+            sBefore = typed;
+         if (done || ImGui::IsItemDeactivated())
+         {
+            // One undo step, only for a name that changed, holding the old one.
+            if (n->label != sBefore)
+            {
+               const std::string after = n->label;
+               n->label = sBefore;
+               PushUndoCheckpoint("Rename group");
+               n->label = after;
+            }
             n->renaming = false;
+         }
          ImGui::PopStyleColor();
       }
       else
@@ -531,7 +545,6 @@ namespace app
          ImGui::TextUnformatted(n->label.c_str());
          if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
          {
-            PushUndoCheckpoint();
             n->renaming = true;
             n->renameJustStarted = true;
          }

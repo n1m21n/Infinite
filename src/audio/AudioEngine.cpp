@@ -1,4 +1,5 @@
 #include "AudioEngine.h"
+#include "RtScope.h"
 #include <cstdlib>
 #include <thread>
 #include <unordered_map>
@@ -761,6 +762,7 @@ namespace
 
 void AudioEngine::ProcessOffline(AudioBuffer& buffer)
 {
+   INFINITE_RT_SCOPE();
    // Render as the device callback does, then give the caller its FP mode back.
    const uint64_t callerFp = AudioWorkerPool::ReadFpControl();
    FlushDenormalsToZero();
@@ -827,7 +829,7 @@ void AudioEngine::RunTopology(ProcessList* list, AudioBuffer& deviceBuffer, doub
       runSampleRate = Transport::Instance().AudioSampleRate();
    if (runSampleRate > 0.0 && Transport::Instance().IsPlaying())
    {
-      const double bpm = (double)Transport::Instance().Tempo();
+      const double bpm = (double)Transport::Instance().BlockTempo();
       const double beatsPerSample = bpm / (60.0 * runSampleRate);
       const double blockStartBeat = Transport::Instance().BlockStartBeats();
       const double blockEndBeat = blockStartBeat + (double)numFrames * beatsPerSample;
@@ -992,6 +994,36 @@ void AudioEngine::RunTopology(ProcessList* list, AudioBuffer& deviceBuffer, doub
                outStageMs[st] += mWorkerScratch[w]->stageMs[st];
    }
 
+   // Phase 2 (Audio Feedback): after every node in the block has finished
+   // writing its output buffer (serial or parallel), latch each feedback node's
+   // upstream buffer for playback on the next block. Zero alloc, lock-free.
+   for (int fbIdx : list->topology.feedbackEntries)
+   {
+      if (fbIdx < 0 || fbIdx >= (int)list->topology.order.size())
+         continue;
+      AudioTopologyEntry& entry = list->topology.order[(size_t)fbIdx];
+      if (entry.node == nullptr)
+         continue;
+      if (entry.node->BlockSilent())
+      {
+         entry.node->LatchFeedback(nullptr, numFrames, numChannels);
+         continue;
+      }
+      const int fbBufIdx = entry.feedbackInputBufferIndex;
+      if (fbBufIdx >= 0 && fbBufIdx < list->topology.numBuffers)
+      {
+         const int fbCh = (fbBufIdx < (int)list->topology.bufferChannels.size())
+                             ? std::clamp(list->topology.bufferChannels[(size_t)fbBufIdx], 1, kAudioMaxChannels)
+                             : numChannels;
+         AudioBuffer src = list->buffers[(size_t)fbBufIdx].View(numFrames, fbCh);
+         entry.node->LatchFeedback(&src, numFrames, fbCh);
+      }
+      else
+      {
+         entry.node->LatchFeedback(nullptr, numFrames, numChannels);
+      }
+   }
+
    // Scratch interleave buffer for capture rings, and the terminal-summation
    // PDC scratch (one shared landing spot, reused terminal to terminal since
    // each is summed into deviceBuffer - and captured - immediately, before
@@ -1001,7 +1033,10 @@ void AudioEngine::RunTopology(ProcessList* list, AudioBuffer& deviceBuffer, doub
    // once in the constructor - see the PDC scratch comment above.
    for (AudioTerminal& terminal : list->topology.terminalBufferIndices)
    {
-      AudioBuffer src = list->buffers[terminal.bufferIndex].View(numFrames, numChannels);
+      const int srcCh = (terminal.bufferIndex >= 0 && terminal.bufferIndex < (int)list->topology.bufferChannels.size())
+                           ? std::clamp(list->topology.bufferChannels[(size_t)terminal.bufferIndex], 1, kAudioMaxChannels)
+                           : numChannels;
+      AudioBuffer src = list->buffers[terminal.bufferIndex].View(numFrames, srcCh);
       // Prefer the capture ring's own persistent compensation (survives
       // across topology rebuilds) over the terminal's own value, which is
       // rebuilt from scratch every generation - see AudioCaptureRing's and
@@ -1015,7 +1050,7 @@ void AudioEngine::RunTopology(ProcessList* list, AudioBuffer& deviceBuffer, doub
       {
          AudioBuffer delayed;
          delayed.channels = mTerminalScratchChannels;
-         delayed.numChannels = numChannels;
+         delayed.numChannels = srcCh;
          delayed.numFrames = numFrames;
          terminalComp.ProcessBlock(src, delayed);
          src = delayed;
@@ -1060,7 +1095,7 @@ void AudioEngine::RunTopology(ProcessList* list, AudioBuffer& deviceBuffer, doub
          // needs no offline carve-out.
          const bool playing = Transport::Instance().IsPlaying();
 
-         const double bpm = (double)Transport::Instance().Tempo();
+         const double bpm = (double)Transport::Instance().BlockTempo();
          const double beatsPerSample = bpm / (60.0 * runSampleRate);
          // Not Beats() - numFrames*rate: on the block that crosses a loop end
          // the wrap has already moved Beats() back to the loop start, and that
@@ -1149,7 +1184,7 @@ void AudioEngine::RunTopology(ProcessList* list, AudioBuffer& deviceBuffer, doub
                terminal.peakMin = 0.0f;
                terminal.peakMax = 0.0f;
             }
-            for (int ch = 0; ch < numChannels; ch++)
+            for (int ch = 0; ch < srcCh; ch++)
             {
                const float v = src.channels[ch][i];
                if (v < terminal.peakMin) terminal.peakMin = v;
@@ -1167,8 +1202,17 @@ void AudioEngine::RunTopology(ProcessList* list, AudioBuffer& deviceBuffer, doub
                   continue;
                const float pL = mPanLScratch[i];
                const float pR = mPanRScratch[i];
-               const float inL = src.channels[0][i];
-               const float inR = src.channels[1][i];
+               float inL = src.channels[0][i];
+               float inR = srcCh > 1 ? src.channels[1][i] : inL;
+               if (srcCh > numChannels)
+               {
+                  // Multichannel polyphonic bus: sum all lanes equally to L/R
+                  // so no voice is dropped or hard-panned.
+                  float sum = 0.0f;
+                  for (int vc = 0; vc < srcCh; vc++)
+                     sum += src.channels[vc][i];
+                  inL = inR = sum;
+               }
 
                float outL = inL * pL;
                float outR = inR * pR;
@@ -1212,9 +1256,26 @@ void AudioEngine::RunTopology(ProcessList* list, AudioBuffer& deviceBuffer, doub
       }
       else if (terminal.mixToDevice)
       {
-         for (int ch = 0; ch < numChannels; ch++)
+         if (srcCh > numChannels)
+         {
+            // Multichannel polyphonic bus -> stereo/mono device: sum all lanes
+            // evenly so every voice reaches the output without drops or bias.
             for (int i = 0; i < numFrames; i++)
-               deviceBuffer.channels[ch][i] += src.channels[ch][i] * gain;
+            {
+               float sum = 0.0f;
+               for (int vc = 0; vc < srcCh; vc++)
+                  sum += src.channels[vc][i];
+               const float v = sum * gain;
+               for (int ch = 0; ch < numChannels; ch++)
+                  deviceBuffer.channels[ch][i] += v;
+            }
+         }
+         else
+         {
+            for (int ch = 0; ch < numChannels; ch++)
+               for (int i = 0; i < numFrames; i++)
+                  deviceBuffer.channels[ch][i] += src.channels[std::min(ch, srcCh - 1)][i] * gain;
+         }
       }
 
       const bool joinsSum = terminal.capture != nullptr && terminal.capture->joinSum.load(std::memory_order_relaxed) &&
@@ -1231,8 +1292,19 @@ void AudioEngine::RunTopology(ProcessList* list, AudioBuffer& deviceBuffer, doub
          for (int i = 0; i < numFrames; i++)
          {
             const float env = isTimelineClip ? mEnvScratch[i] : 1.0f;
-            const float l = src.channels[0][i] * gain * env;
-            const float r = numChannels > 1 ? src.channels[1][i] * gain * env : l;
+            float l, r;
+            if (srcCh > 2)
+            {
+               float sum = 0.0f;
+               for (int vc = 0; vc < srcCh; vc++)
+                  sum += src.channels[vc][i];
+               l = r = sum * gain * env;
+            }
+            else
+            {
+               l = src.channels[0][i] * gain * env;
+               r = srcCh > 1 ? src.channels[1][i] * gain * env : l;
+            }
             mInterleaveScratch[(size_t)i * 2 + 0] = l;
             mInterleaveScratch[(size_t)i * 2 + 1] = r;
          }
@@ -1293,7 +1365,7 @@ void AudioEngine::RunTail(Tail& tail, ProcessList* list, AudioBuffer& deviceBuff
    const double sr = mSampleRate.load(std::memory_order_relaxed);
    Transport& transport = Transport::Instance();
    const double blockStart = transport.BlockStartBeats();
-   const double beatsPerSample = sr > 0.0 ? (double)transport.Tempo() / (60.0 * sr) : 0.0;
+   const double beatsPerSample = sr > 0.0 ? (double)transport.BlockTempo() / (60.0 * sr) : 0.0;
    // A loop or seek that jumps back before the switch beat would never reach
    // it: switch now rather than hold the old patch forever.
    const bool jumpedBack = tail.lastBlockStart >= 0.0 && blockStart < tail.lastBlockStart;
@@ -1338,6 +1410,12 @@ void AudioEngine::RunTail(Tail& tail, ProcessList* list, AudioBuffer& deviceBuff
 void AudioEngine::RunEntry(AudioTopologyEntry& entry, ProcessList* list, int numFrames, int numChannels,
                            float* (*compChannels)[kAudioMaxChannels], double* stageMs)
 {
+   const auto& bufChans = list->topology.bufferChannels;
+   auto bufCh = [&](int idx) -> int {
+      if (idx >= 0 && idx < (int)bufChans.size())
+         return std::clamp(bufChans[(size_t)idx], 1, kAudioMaxChannels);
+      return numChannels;
+   };
    AudioBuffer inputViews[kAudioMaxNodeInputs];
    const AudioBuffer* inputPtrs[kAudioMaxNodeInputs];
    for (int i = 0; i < entry.numInputs; i++)
@@ -1349,10 +1427,11 @@ void AudioEngine::RunEntry(AudioTopologyEntry& entry, ProcessList* list, int num
       }
       else if (entry.node->inputCompensation[i].IsActive())
       {
-         AudioBuffer src = list->buffers[idx].View(numFrames, numChannels);
+         const int inCh = bufCh(idx);
+         AudioBuffer src = list->buffers[idx].View(numFrames, inCh);
          AudioBuffer delayed;
          delayed.channels = compChannels[i];
-         delayed.numChannels = numChannels;
+         delayed.numChannels = inCh;
          delayed.numFrames = numFrames;
          entry.node->inputCompensation[i].ProcessBlock(src, delayed);
          inputViews[i] = delayed;
@@ -1360,7 +1439,7 @@ void AudioEngine::RunEntry(AudioTopologyEntry& entry, ProcessList* list, int num
       }
       else
       {
-         inputViews[i] = list->buffers[idx].View(numFrames, numChannels);
+         inputViews[i] = list->buffers[idx].View(numFrames, bufCh(idx));
          inputPtrs[i] = &inputViews[i];
       }
    }
@@ -1404,7 +1483,7 @@ void AudioEngine::RunEntry(AudioTopologyEntry& entry, ProcessList* list, int num
          outIdx = entry.outputBufferIndex;
       if (outIdx >= 0 && outIdx < list->topology.numBuffers)
       {
-         outputViews[o] = list->buffers[outIdx].View(numFrames, numChannels);
+         outputViews[o] = list->buffers[outIdx].View(numFrames, bufCh(outIdx));
          outputPtrs[o] = &outputViews[o];
       }
       else
@@ -1502,6 +1581,7 @@ void AudioEngine::RunClaims(uint32_t seq, int worker)
 
 void AudioEngine::WorkerThunk(void* ctx, int worker)
 {
+   INFINITE_RT_SCOPE();
    AudioEngine* self = static_cast<AudioEngine*>(ctx);
    self->RunClaims((uint32_t)(self->mClaim.load(std::memory_order_acquire) >> 32), worker);
 }
@@ -1511,9 +1591,20 @@ void AudioEngine::RenderThunk(float** buffers, int numChannels, int numFrames, v
    static_cast<AudioEngine*>(userData)->Process(buffers, numChannels, numFrames);
 }
 
+void AudioEngine::ProcessForTest(float** buffers, int numChannels, int numFrames, double sampleRate)
+{
+   if (mDeviceOpen.load(std::memory_order_acquire))
+      return;
+   const double was = mSampleRate.exchange(sampleRate, std::memory_order_relaxed);
+   mLastCallbackMs.store(-1.0, std::memory_order_relaxed);
+   Process(buffers, numChannels, numFrames);
+   mSampleRate.store(was, std::memory_order_relaxed);
+}
+
 void AudioEngine::Process(float** buffers, int numChannels, int numFrames)
 {
    FlushDenormalsToZero();
+   INFINITE_RT_SCOPE();
 
    const double sampleRate = mSampleRate.load(std::memory_order_relaxed);
    if (sampleRate > 0.0 && mNodeCostOn.load(std::memory_order_relaxed))
@@ -1529,8 +1620,6 @@ void AudioEngine::Process(float** buffers, int numChannels, int numFrames)
    }
    mLastCallbackMs.store(nowMs, std::memory_order_relaxed);
 
-   Transport::Instance().AdvanceAudioClock(numFrames);
-
    AudioBuffer buffer;
    buffer.channels = buffers;
    buffer.numChannels = numChannels;
@@ -1542,12 +1631,50 @@ void AudioEngine::Process(float** buffers, int numChannels, int numFrames)
    Tail* tail = mTail.load(std::memory_order_acquire);
    if (tail != nullptr && (tail->done.load(std::memory_order_relaxed) || tail->list == list))
       tail = nullptr; // finished, or published but not yet swapped in
-   BeginCaptureSum(numFrames);
-   if (tail != nullptr)
-      RunTail(*tail, list, buffer, stageMs);
-   else
-      RunTopology(list, buffer, stageMs);
-   EndCaptureSum(numFrames);
+
+   // One callback is one block, except where it crosses the loop end: it is cut there, so the
+   // wrap, and every note and clip on either side of it, lands on its own sample.
+   float* segmentChannels[kAudioMaxChannels];
+   const int segmentChannelCount = std::min(numChannels, kAudioMaxChannels);
+   for (int done = 0; done < numFrames;)
+   {
+      Transport& transport = Transport::Instance();
+      const int frames = transport.BlockFrames(numFrames - done);
+      for (int ch = 0; ch < segmentChannelCount; ch++)
+         segmentChannels[ch] = buffers[ch] + done;
+      AudioBuffer segment;
+      segment.channels = segmentChannels;
+      segment.numChannels = segmentChannelCount;
+      segment.numFrames = frames;
+
+      transport.AdvanceAudioClock(frames);
+      double segmentStageMs[kAudioStageCount] = { 0.0 };
+      BeginCaptureSum(frames);
+      if (tail != nullptr)
+         RunTail(*tail, list, segment, segmentStageMs);
+      else
+         RunTopology(list, segment, segmentStageMs);
+      EndCaptureSum(frames);
+      for (int i = 0; i < kAudioStageCount; i++)
+         stageMs[i] += segmentStageMs[i];
+
+      const double beatsPerSample =
+         sampleRate > 0.0 ? std::max(1.0, (double)transport.BlockTempo()) / 60.0 / sampleRate : 0.0;
+      mStudioLoop.ProcessBlock(segment, transport.IsPlaying(), transport.BlockStartBeats(), beatsPerSample);
+      // The metronome sits after the graph: it is not a node, so it never reaches an Audio Out
+      // recording. BlockStartBeats() is the block's first sample.
+      if (mMetronomeOn.load(std::memory_order_relaxed) && transport.IsPlaying() && sampleRate > 0.0)
+      {
+         const double samplesPerBeat = sampleRate * 60.0 / std::max(1.0, (double)transport.BlockTempo());
+         mMetronome.RenderAdd(segmentChannels, std::min(numChannels, 2), frames, transport.BlockStartBeats(),
+                              samplesPerBeat, transport.BeatsPerBar(), sampleRate,
+                              mMetronomeVolume.load(std::memory_order_relaxed),
+                              mMetronomeAccent.load(std::memory_order_relaxed));
+      }
+      else
+         mMetronome.Reset();
+      done += frames;
+   }
    // Published after RunTopology fully returns, so a main-thread reader never
    // observes this generation as "completed" while entry.node->ProcessBlock
    // calls against `list`'s (possibly about-to-be-retired) nodes are still
@@ -1588,27 +1715,6 @@ void AudioEngine::Process(float** buffers, int numChannels, int numFrames)
    // bypass/the transport) across a topology swap, and even with nothing
    // patched to an Audio Out.
    mPreviewPlayer.ProcessBlock(buffer);
-   {
-      Transport& transport = Transport::Instance();
-      const double beatsPerSample = sampleRate > 0.0 ? std::max(1.0, (double)transport.Tempo()) / 60.0 / sampleRate : 0.0;
-      mStudioLoop.ProcessBlock(buffer, transport.IsPlaying(), transport.BlockStartBeats(), beatsPerSample);
-   }
-   // The metronome sits after the graph for the same reason: it is not a node,
-   // so it never reaches an Audio Out recording. BlockStartBeats() is the
-   // block's first sample (Beats() has already advanced past it).
-   {
-      Transport& transport = Transport::Instance();
-      if (mMetronomeOn.load(std::memory_order_relaxed) && transport.IsPlaying() && sampleRate > 0.0)
-      {
-         const double samplesPerBeat = sampleRate * 60.0 / std::max(1.0, (double)transport.Tempo());
-         mMetronome.RenderAdd(buffers, std::min(numChannels, 2), numFrames, transport.BlockStartBeats(),
-                              samplesPerBeat, transport.BeatsPerBar(), sampleRate,
-                              mMetronomeVolume.load(std::memory_order_relaxed),
-                              mMetronomeAccent.load(std::memory_order_relaxed));
-      }
-      else
-         mMetronome.Reset();
-   }
    // Last touch on the device buffer: every capture ring was written inside RunTopology, before this.
    ApplyMonitor(buffer);
    const double topologyMs = NowMs() - topologyStartMs;

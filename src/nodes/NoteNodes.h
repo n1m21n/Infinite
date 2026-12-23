@@ -152,6 +152,14 @@ public:
    // can diff against last frame and push exactly one on/off pair per edge
    // into the audio node's ring.
    void SetKeyState(int note, bool down);
+   // A key held by the agent API (note.play): the body's per-frame update leaves it down until it is let go.
+   void SetApiKey(int note, bool down)
+   {
+      if (note < 0 || note > 127)
+         return;
+      mApiKey[note] = down;
+      SetKeyState(note, down);
+   }
 
    // Main-thread view of what is currently held, for the inline keyboard -
    // same shape as MidiNotesNode's, published by the audio thread as two
@@ -170,6 +178,7 @@ public:
 private:
    std::unique_ptr<AudioKeyboardNode> mAudioNode;
    int mLastCookFrame = -1;
+   bool mApiKey[128] = {};
    bool mKeyDown[128] = {};   // main-thread-only edge detection for SetKeyState
    int mSoundingNote[128] = {};   // per-key: the transposed pitch its note-on used, so a
                                   // transpose change mid-hold still note-offs the right voice

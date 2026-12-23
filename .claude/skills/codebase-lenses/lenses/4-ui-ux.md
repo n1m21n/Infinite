@@ -36,7 +36,7 @@ shortcut works on Windows (→ 5, via the 4d coupling).
 - **Rules:**
   - Every binding appears in the shortcuts window.
   - No handler is gated on Cmd alone.
-- **Owning skills:** `shortcuts-sweep`.
+- **Owning skills:** `tools/design/keys_gate.py` (script).
 
 ### 4e Theme & visual language
 - **Anchors:** `CategoryColors.*`, `TablerIcons.h` / `IconsLucide.h`, HiDPI font setup, and the ImGui base style.

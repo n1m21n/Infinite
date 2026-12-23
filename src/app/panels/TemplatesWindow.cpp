@@ -137,6 +137,14 @@ namespace
    }
 }
 
+std::vector<TemplateInfo> TemplateList()
+{
+   std::vector<TemplateInfo> out;
+   for (const Entry& e : Entries())
+      out.push_back({ e.slug, e.group, e.title, e.blurb });
+   return out;
+}
+
 // File > Template library: a window like Settings. Groups in index.txt order, cards flowing left to right.
 void DrawTemplatesWindow(bool* open)
 {

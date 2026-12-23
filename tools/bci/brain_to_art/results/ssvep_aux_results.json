@@ -1,0 +1,65 @@
+{
+ "subject1": {
+  "trials": 192,
+  "notrain_1s_1=30Hz": 0.786,
+  "notrain_1s_1=20Hz": 0.214,
+  "taught5_1s": 0.885,
+  "per_sensor_1s": [
+   0.786,
+   0.786,
+   0.786,
+   0.786
+  ],
+  "notrain_2s_1=30Hz": 0.781,
+  "notrain_2s_1=20Hz": 0.219,
+  "taught5_2s": 0.942,
+  "per_sensor_2s": [
+   0.781,
+   0.781,
+   0.781,
+   0.781
+  ]
+ },
+ "subject3": {
+  "trials": 95,
+  "notrain_1s_1=30Hz": 0.506,
+  "notrain_1s_1=20Hz": 0.494,
+  "taught5_1s": 0.645,
+  "per_sensor_1s": [
+   0.506,
+   0.506,
+   0.506,
+   0.506
+  ],
+  "notrain_2s_1=30Hz": 0.506,
+  "notrain_2s_1=20Hz": 0.494,
+  "taught5_2s": 0.677,
+  "per_sensor_2s": [
+   0.506,
+   0.506,
+   0.506,
+   0.506
+  ]
+ },
+ "subject4": {
+  "trials": 165,
+  "notrain_1s_1=30Hz": 0.51,
+  "notrain_1s_1=20Hz": 0.49,
+  "taught5_1s": 0.488,
+  "per_sensor_1s": [
+   0.51,
+   0.51,
+   0.51,
+   0.51
+  ],
+  "notrain_2s_1=30Hz": 0.507,
+  "notrain_2s_1=20Hz": 0.493,
+  "taught5_2s": 0.505,
+  "per_sensor_2s": [
+   0.507,
+   0.507,
+   0.507,
+   0.507
+  ]
+ }
+}

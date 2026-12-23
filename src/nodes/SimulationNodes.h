@@ -4,6 +4,10 @@
 #include <unordered_map>
 #include <vector>
 
+#include "nodes/SimForces.h"
+#include "nodes/ClothSolver.h"
+#include "nodes/SimCollide.h"
+#include "nodes/SimMesh.h"
 #include "Geometry3DNodes.h"
 #include "SimCache.h"
 
@@ -88,8 +92,10 @@ public:
 
    // Optional geometry to be born on: a mesh's surface, or a cloud's points.
    IGeometrySource* emitSource = nullptr;
-   IGeometrySource** GeometryInputSlot(int slot) override { return slot == 0 ? &emitSource : nullptr; }
-   const char* InputLabel(int) const override { return "emit"; }
+   IGeometrySource** GeometryInputSlot(int slot) override { return slot == 0 ? &emitSource : slot == 1 ? &windSource : slot == 2 ? &collider : nullptr; }
+   const char* InputLabel(int slot) const override { return slot == 2 ? "collider" : slot == 1 ? "wind" : "emit"; }
+   IGeometrySource* windSource = nullptr;   // a Wind Field
+   IGeometrySource* collider = nullptr;     // a mesh the particles bounce off (the ground's bounce and friction)
 
    int maxParticles = 4000;
    float emitRate = 200.0f;      // particles per second
@@ -141,6 +147,11 @@ public:
    // (positions stay full), so each step moves a fifth fewer bytes. Close to
    // the full-float run but not bit for bit, so a mode, off unless turned on.
    bool halfVelocity = false;
+   // A flat floor the particles land on, off unless turned on.
+   bool groundEnabled = false;
+   float groundHeight = -1.0f;
+   float groundBounce = 0.3f;
+   float groundFriction = 0.4f;
 
    void VisitParams(ParamVisitor& v) override
    {
@@ -161,6 +172,8 @@ public:
       v.Float("timeScale", timeScale);
       v.Float("sizeCurve", sizeCurve); v.Float("colorCurve", colorCurve);
       v.Bool("useCache", useCache); v.Bool("halfVelocity", halfVelocity);
+      v.Bool("groundEnabled", groundEnabled); v.Float("groundHeight", groundHeight);
+      v.Float("groundBounce", groundBounce); v.Float("groundFriction", groundFriction);
    }
 
    // Sim cache, for tests and the speed ruler.
@@ -177,6 +190,8 @@ private:
    };
 
    void Step(float dt);
+   void RefreshCollider(float frameSeconds);
+   void UploadCollider();
    void Emit(int count);
    void StepRange(size_t begin, size_t end, float dt);
    int Cap() const;
@@ -259,6 +274,19 @@ private:
    float mBoundsLo[3] = { 0, 0, 0 };
    float mBoundsHi[3] = { 0, 0, 0 };
    float mBoundsMaxSpeed = 0.0f;
+   unsigned int mSimExtrasProgram = 0;   // the sim pass with wind and the ground
+   unsigned int mSimCollideProgram = 0;  // ... and with a mesh to bounce off as well
+   SimMesh mColMesh;
+   SimCollider mCol;
+   float mColReach = 0.0f;               // how deep inside the mesh a particle is still pushed out
+   Mat4 mColModel = Mat4::Identity();
+   Mat4 mColBack = Mat4::Identity();     // a point on the mesh now -> where it was last cook
+   float mColRate = 0.0f;                // 1 / seconds between the two, 0 when it stands still
+   unsigned long long mColStamp = 0;     // bumps when the mesh or its place changes
+   unsigned long long mColTexStamp = 0;
+   unsigned int mColGridTex = 0;         // nearest triangle and signed distance per grid point
+   unsigned int mColTriTex = 0;          // a, b, c, normal per triangle
+   std::vector<simshared::WindField> mFields;
    double mSimSeconds = 0.0;       // simulated time since the reset
    double mBoundsIssuedAt = 0.0;   // mSimSeconds when the pending reduction ran
    double mBoundsAt = 0.0;         // ... and when the read-back one ran
@@ -304,6 +332,9 @@ public:
    static INode* Create() { return new ClothNode(); }
    const std::string& CookWarning() const override { return mCookWarning; }
    static const std::vector<std::string>& PinModeNames();
+   // Classic: full steps, many passes. Fast: many small steps, one pass each, on the graphics chip.
+   enum Solver { kSolverClassic = 0, kSolverFast, kSolverCount };
+   static const std::vector<std::string>& SolverNames();
 
    unsigned int GetOutputTexture() override { return 0; }
    int GetOutputWidth() const override { return 0; }
@@ -357,9 +388,10 @@ public:
    IGeometrySource* collider = nullptr;
    IGeometrySource** GeometryInputSlot(int slot) override
    {
-      return slot == 0 ? &input : slot == 1 ? &collider : nullptr;
+      return slot == 0 ? &input : slot == 1 ? &collider : slot == 2 ? &windSource : nullptr;
    }
-   const char* InputLabel(int slot) const override { return slot == 1 ? "collider" : "geo"; }
+   const char* InputLabel(int slot) const override { return slot == 2 ? "wind" : slot == 1 ? "collider" : "geo"; }
+   IGeometrySource* windSource = nullptr;   // a Wind Field, on top of the wind sliders
    size_t TriangleCount() const { return mMesh.indices.size() / 3; }
    size_t ConstraintCount() const { return mConstraints.size() + mBends.size(); }
    size_t ColliderTriangleCount() const { return mColTris.size() / 9; }
@@ -406,6 +438,8 @@ public:
    // in a different order, so a drape can settle a hair differently: a new
    // mode, off unless turned on.
    bool parallelSolve = false;
+   // Changes how a drape settles a little, so a patch keeps Classic until it is switched.
+   int solver = kSolverClassic;
 
    bool inheritMaterial = true;
    float color[3] = { 0.8f, 0.4f, 0.45f };
@@ -464,12 +498,14 @@ public:
       v.Float("subsurface", subsurface); v.Color("subsurfaceColor", subsurfaceColor);
       v.Float("subsurfaceRadius", subsurfaceRadius);
       v.Bool("useCache", useCache); v.Bool("parallelSolve", parallelSolve);
+      v.Int("solver", solver);
    }
    // Sim cache, for tests and the speed ruler.
    size_t CacheKeys() const { return mCache.Count(); }
    size_t CacheBytes() const { return mCache.Bytes(); }
 
 private:
+   std::vector<simshared::WindField> mFields;
    std::string mCookWarning;
    struct Constraint
    {
@@ -490,6 +526,7 @@ private:
    void WriteMesh();
    void BuildColours();
    void SolveLinks(int set, float k);
+   bool RunFast(int steps);
    void BuildPipeline();
    void SolvePipelined(int passes, const float* k, float pull);
 
@@ -543,6 +580,9 @@ private:
    std::vector<unsigned int> mColourOrder[2];
    std::vector<unsigned int> mColourStart[2];
    bool mColoursBuilt = false;
+   std::unique_ptr<ClothSolver> mFast;
+   bool mFastSheet = false, mFastCollider = false;   // the fast solver has the current sheet / collider
+   bool mFastNormals = false;                        // mNormalScratch came from it
    // The in-order solve, several passes at once. Sets: 0 stretch, 1 bend,
    // 2 shape retention (one item per point). mPipeNeed[x][y][i]: how many items
    // of set y must be done before block i of set x may start, which is every

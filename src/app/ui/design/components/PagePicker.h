@@ -331,7 +331,7 @@ namespace PagePicker
                if (colourOpen)
                {
                   ColourRow(pages[m], m, out);
-                  ImGui::EndMenu();
+                  MenuParts::EndMenu();
                }
                const bool canLeft = opt.reorder && m > 0, canRight = opt.reorder && m + 1 < (int)pages.size();
                const bool leftHit = MenuParts::Item(L("Move Left"), nullptr, false, canLeft);

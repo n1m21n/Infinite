@@ -46,6 +46,7 @@ namespace MidiFile
          uint64_t tick;
          uint8_t note, velocity, track, channel;
          bool on;
+         uint8_t release;
       };
 
    }
@@ -145,7 +146,8 @@ namespace MidiFile
             if (kind == 0x90 || kind == 0x80)
             {
                const bool on = kind == 0x90 && d2 > 0;
-               raw.push_back({ tick, (uint8_t)(d1 & 0x7f), on ? (uint8_t)(d2 & 0x7f) : (uint8_t)0, trackIdx, (uint8_t)(status & 0x0F), on });
+               raw.push_back({ tick, (uint8_t)(d1 & 0x7f), on ? (uint8_t)(d2 & 0x7f) : (uint8_t)0, trackIdx, (uint8_t)(status & 0x0F), on,
+                  kind == 0x80 ? (uint8_t)(d2 & 0x7f) : (uint8_t)64 });
             }
          }
          if (raw.size() > before)
@@ -174,6 +176,7 @@ namespace MidiFile
          ev.track = e.track;
          ev.channel = e.channel;
          ev.on = e.on;
+         ev.release = e.release;
          out.events.push_back(ev);
          out.lengthBeats = std::max(out.lengthBeats, ev.beat);
          if (e.on)
@@ -225,7 +228,7 @@ namespace MidiFile
 
    std::vector<uint8_t> Encode(const std::vector<Note>& notes, double bpm)
    {
-      constexpr int kDiv = 480;
+      constexpr int kDiv = 960; // Arrange::kPPQ, so a clip's ticks survive the file
       struct Ev
       {
          uint32_t tick;
@@ -238,7 +241,7 @@ namespace MidiFile
          const uint32_t off = std::max(on + 1, (uint32_t)std::max(0.0, (n.beat + n.length) * kDiv + 0.5));
          const uint8_t ch = (uint8_t)(n.channel & 15);
          evs.push_back({ on, (uint8_t)(0x90 | ch), (uint8_t)(n.pitch & 127), (uint8_t)std::clamp<int>(n.velocity, 1, 127) });
-         evs.push_back({ off, (uint8_t)(0x80 | ch), (uint8_t)(n.pitch & 127), 0 });
+         evs.push_back({ off, (uint8_t)(0x80 | ch), (uint8_t)(n.pitch & 127), (uint8_t)(n.release & 127) });
       }
       // Note-offs before note-ons at the same tick, so a repeated pitch is not cut.
       std::stable_sort(evs.begin(), evs.end(), [](const Ev& x, const Ev& y) {

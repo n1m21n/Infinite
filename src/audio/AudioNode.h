@@ -278,6 +278,27 @@ public:
    // and AudioPluginAudioNode's overrides.
    virtual int LatencySamples() const { return 0; }
 
+   // True for cycle-breaking audio feedback nodes (Audio Feedback). Topology
+   // builders, cycle checks, and --validate treat edges into this node's input
+   // as 1-block-delayed back-edges instead of rejecting them as cycles.
+   virtual bool IsFeedbackNode() const { return false; }
+
+   // Two-phase feedback latch: invoked at the end of a block after every node
+   // in topological order has written its outputs for block N, storing the
+   // upstream buffer for playback on block N+1. Zero allocation, lock-free.
+   virtual void LatchFeedback(const AudioBuffer* input, int numFrames, int numChannels)
+   {
+      (void)input; (void)numFrames; (void)numChannels;
+   }
+
+   // Preferred channel count this node's output buffer should carry (2 = stereo
+   // default; up to kAudioMaxChannels = 8 for per-voice polyphonic FX buses).
+   virtual int PreferredOutputChannels() const { return 2; }
+
+   // True when this node processes independent multichannel lanes (up to 8) and
+   // should preserve its upstream buffer's channel count instead of downmixing.
+   virtual bool SupportsMultichannel() const { return false; }
+
    // --- note ports (P3a) ---------------------------------------------------
    // Optional; the overwhelming majority of AudioNode subclasses carry no
    // note data and use neither. See docs/plans/audio/P3a-notes-prompt.md

@@ -218,9 +218,8 @@ row.
 - **Do not restyle the visual/image/geometry node library.** `ModSlider`'s
   `audioStyle` parameter defaults to `false` and every existing caller is
   unchanged. Keep it that way.
-- **Clean room**: do not read, open, grep or reference
-  `/Users/namansoni/BespokeSynth` or any other GPLv3 source (this includes
-  Vital's source). Node taxonomy, param names and layout conventions come from
+- **Clean room**: never copy or transcribe BespokeSynth, Vital or any other
+  GPL source; reading to understand is allowed (AGENTS.md rule 1). Node taxonomy, param names and layout conventions come from
   public product documentation and shipped UI, which is how the param
   inventories in the spec were built. DSP comes from primary literature.
 

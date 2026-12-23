@@ -3045,18 +3045,21 @@ void FrameTest_LEGACYLOADTEST(int frameId, GLFWwindow* window)
             return p.second;
       return std::string("<missing>");
    };
-   struct Legacy { std::string category, type, key, fresh, old; };
+   struct Legacy { std::string category, type, key, fresh, old; bool rev3; };   // rev3: first saved by rev 3 files
    std::vector<Legacy> keys;
    std::vector<std::pair<std::string, std::string>> types; // category, type with at least one legacy key
    NodeFactory& f = NodeFactory::Instance();
    for (const std::string& cat : f.GetCategories())
       for (const std::string& type : f.GetNodesInCategory(cat))
       {
-         std::unique_ptr<INode> fresh(f.MakeNode(type)), fresh2(f.MakeNode(type)), old(f.MakeNode(type));
-         if (!fresh || !fresh2 || !old)
+         std::unique_ptr<INode> fresh(f.MakeNode(type)), fresh2(f.MakeNode(type)), old(f.MakeNode(type)), before3(f.MakeNode(type));
+         if (!fresh || !fresh2 || !old || !before3)
             continue;
+         old->BeforeLoadRev3();
          old->BeforeLoadParams();
-         Params pf, pf2, po;
+         before3->BeforeLoadRev3();
+         Params pf, pf2, po, p3;
+         Patch::SaveParams(before3.get(), p3);
          Patch::SaveParams(fresh.get(), pf);
          Patch::SaveParams(fresh2.get(), pf2);
          Patch::SaveParams(old.get(), po);
@@ -3064,15 +3067,16 @@ void FrameTest_LEGACYLOADTEST(int frameId, GLFWwindow* window)
          for (const auto& p : pf) // a key two fresh nodes disagree on (a per-spawn seed) is not a default
             if (valueOf(pf2, p.first) == p.second && valueOf(po, p.first) != p.second)
             {
-               keys.push_back({ cat, type, p.first, p.second, valueOf(po, p.first) });
+               keys.push_back({ cat, type, p.first, p.second, valueOf(po, p.first), valueOf(p3, p.first) != p.second });
                any = true;
             }
          if (any)
             types.push_back({ cat, type });
       }
 
+   // fileRev: a key first saved by a later revision means the old value (3 = nothing is old).
    // flags: "" = hand-written, else the GUI's flags line; rev: "" = no rev line.
-   auto loadAndCheck = [&](const char* label, bool wantOld, const char* flags, const char* rev) {
+   auto loadAndCheck = [&](const char* label, int fileRev, const char* flags, const char* rev) {
       const std::string path = TmpPath("infinite_legacyload.inf");
       {
          std::ofstream out(path);
@@ -3095,7 +3099,7 @@ void FrameTest_LEGACYLOADTEST(int frameId, GLFWwindow* window)
          Params got;
          if (gn != nullptr)
             Patch::SaveParams(gn->node.get(), got);
-         const std::string want = wantOld ? k.old : k.fresh;
+         const std::string want = fileRev < (k.rev3 ? 3 : 2) ? k.old : k.fresh;
          if (gn == nullptr || valueOf(got, k.key) != want)
          {
             printf("LEGACYLOAD %s: %s %s = %s, want %s\n", label, k.type.c_str(), k.key.c_str(),
@@ -3105,16 +3109,17 @@ void FrameTest_LEGACYLOADTEST(int frameId, GLFWwindow* window)
       }
       return bad;
    };
-   const int hand = loadAndCheck("hand-written", false, "", "");
-   const int oldGui = loadAndCheck("old GUI", true, "  flags 0 0 0 0\n", "");
-   const int rev2 = loadAndCheck("rev 2 GUI", false, "  flags 0 0 0 0\n", "rev 2\n");
+   const int hand = loadAndCheck("hand-written", 3, "", "");
+   const int oldGui = loadAndCheck("old GUI", 1, "  flags 0 0 0 0\n", "");
+   const int rev2 = loadAndCheck("rev 2 GUI", 2, "  flags 0 0 0 0\n", "rev 2\n");
+   const int rev3 = loadAndCheck("rev 3 GUI", 3, "  flags 0 0 0 0\n", "rev 3\n");
    std::string names;
    for (const auto& t : types)
       names += (names.empty() ? "" : ", ") + t.second;
    printf("LEGACYLOAD types=%zu keys=%zu: %s\n", types.size(), keys.size(), names.c_str());
    // 43 types carried a legacy key when the rule landed; fewer means the scan stopped seeing them.
-   const bool ok = types.size() >= 43 && hand == 0 && oldGui == 0 && rev2 == 0;
-   printf("LEGACYLOADTEST hand=%d old=%d rev2=%d -> %s\n", hand, oldGui, rev2, ok ? "OK" : "FAIL");
+   const bool ok = types.size() >= 43 && hand == 0 && oldGui == 0 && rev2 == 0 && rev3 == 0;
+   printf("LEGACYLOADTEST hand=%d old=%d rev2=%d rev3=%d -> %s\n", hand, oldGui, rev2, rev3, ok ? "OK" : "FAIL");
 }
 
 void FrameTest_SHAPERESGRAPHTEST(int frameId, GLFWwindow* window)

@@ -66,7 +66,7 @@ namespace Field
             return (uint8_t)(prog.numRegs++);
          }
 
-         void Emit(SampleOp op, uint8_t dst, uint8_t a, uint8_t b, uint8_t c, float imm, const SourceSpan& span)
+         void Emit(SampleOp op, uint8_t dst, uint8_t a, uint8_t b, uint8_t c, float imm, const SourceSpan& span, uint8_t slot = 0)
          {
             if (Failed()) return;
             if ((int)prog.code.size() >= kSampleMaxInstr)
@@ -76,8 +76,20 @@ namespace Field
                return;
             }
             SampleInstr in;
-            in.op = op; in.dst = dst; in.a = a; in.b = b; in.c = c; in.imm = imm;
+            in.op = op; in.dst = dst; in.a = a; in.b = b; in.c = c; in.slot = slot; in.imm = imm;
             prog.code.push_back(in);
+         }
+
+         uint8_t AllocDspSlot(const SourceSpan& span)
+         {
+            if (Failed()) return 0;
+            if (prog.numDspSlots >= kSampleMaxDspSlots)
+            {
+               Fail("sample-domain kernel exceeds the DSP intrinsic slot cap (" + std::to_string(kSampleMaxDspSlots) + ")",
+                    span, "reduce the number of stateful filter/waveshaper intrinsic calls");
+               return 0;
+            }
+            return (uint8_t)(prog.numDspSlots++);
          }
 
          std::vector<uint8_t> condStack;
@@ -176,6 +188,9 @@ namespace Field
             return dst;
          }
          if (ctx.spectralHost && (c == "delay" || c == "tick" || c == "deg" || c == "note" ||
+                                  c == "blep_saw" || c == "blep_pulse" ||
+                                  c == "svf_lp" || c == "svf_hp" || c == "svf_bp" ||
+                                  c == "onepole" || c == "dcblock" || c == "adaa_tanh" || c == "allpass" ||
                                   c.compare(0, 7, "reduce.") == 0))
          {
             ctx.Fail("'" + c + "' is not available in a spectral kernel", call.span,
@@ -223,6 +238,143 @@ namespace Field
          if (c == "min") return binary(SampleOp::Min);
          if (c == "max") return binary(SampleOp::Max);
          if (c == "pow") return binary(SampleOp::Pow);
+         if (c == "blep_saw")
+         {
+            if (call.args.size() != 2)
+            {
+               ctx.Fail("'blep_saw' takes exactly 2 arguments (phase, dt)", call.span);
+               return 0;
+            }
+            uint8_t phase = arg(0);
+            uint8_t dt = arg(1);
+            uint8_t dst = ctx.AllocReg(call.span);
+            ctx.Emit(SampleOp::BlepSaw, dst, phase, dt, 0, 0.0f, call.span);
+            return dst;
+         }
+         if (c == "blep_pulse")
+         {
+            if (call.args.size() != 3)
+            {
+               ctx.Fail("'blep_pulse' takes exactly 3 arguments (phase, dt, pw)", call.span);
+               return 0;
+            }
+            uint8_t phase = arg(0);
+            uint8_t dt = arg(1);
+            uint8_t pw = arg(2);
+            uint8_t dst = ctx.AllocReg(call.span);
+            ctx.Emit(SampleOp::BlepPulse, dst, phase, dt, pw, 0.0f, call.span);
+            return dst;
+         }
+         if (c == "svf_lp" || c == "svf_hp" || c == "svf_bp")
+         {
+            if (call.args.size() != 3)
+            {
+               ctx.Fail("'" + c + "' takes exactly 3 arguments (x, cutoff, q)", call.span);
+               return 0;
+            }
+            uint8_t x = arg(0);
+            uint8_t cutoff = arg(1);
+            uint8_t q = arg(2);
+            uint8_t slot = ctx.AllocDspSlot(call.span);
+            uint8_t dst = ctx.AllocReg(call.span);
+            const SampleOp op = (c == "svf_hp") ? SampleOp::SvfHp : ((c == "svf_bp") ? SampleOp::SvfBp : SampleOp::SvfLp);
+            ctx.Emit(op, dst, x, cutoff, q, 0.0f, call.span, slot);
+            return dst;
+         }
+         if (c == "onepole")
+         {
+            if (call.args.size() != 2)
+            {
+               ctx.Fail("'onepole' takes exactly 2 arguments (x, cutoff)", call.span);
+               return 0;
+            }
+            uint8_t x = arg(0);
+            uint8_t cutoff = arg(1);
+            uint8_t slot = ctx.AllocDspSlot(call.span);
+            uint8_t dst = ctx.AllocReg(call.span);
+            ctx.Emit(SampleOp::OnePole, dst, x, cutoff, 0, 0.0f, call.span, slot);
+            return dst;
+         }
+         if (c == "dcblock")
+         {
+            if (call.args.size() != 1)
+            {
+               ctx.Fail("'dcblock' takes exactly 1 argument (x)", call.span);
+               return 0;
+            }
+            uint8_t x = arg(0);
+            uint8_t slot = ctx.AllocDspSlot(call.span);
+            uint8_t dst = ctx.AllocReg(call.span);
+            ctx.Emit(SampleOp::DcBlock, dst, x, 0, 0, 0.0f, call.span, slot);
+            return dst;
+         }
+         if (c == "adaa_tanh")
+         {
+            if (call.args.size() != 1)
+            {
+               ctx.Fail("'adaa_tanh' takes exactly 1 argument (x)", call.span);
+               return 0;
+            }
+            uint8_t x = arg(0);
+            uint8_t slot = ctx.AllocDspSlot(call.span);
+            uint8_t dst = ctx.AllocReg(call.span);
+            ctx.Emit(SampleOp::AdaaTanh, dst, x, 0, 0, 0.0f, call.span, slot);
+            return dst;
+         }
+         if (c == "allpass")
+         {
+            if (call.args.size() != 3)
+            {
+               ctx.Fail("'allpass' takes exactly 3 arguments (x, delaySamples, g)", call.span);
+               return 0;
+            }
+            uint8_t x = arg(0);
+            uint8_t delayReg = arg(1);
+            uint8_t g = arg(2);
+            if (ctx.Failed()) return 0;
+
+            int cap = 4096; // dynamic fractional delay capacity (~85 ms at 48 kHz)
+            const auto& dArg = call.args[1];
+            if (dArg && dArg->kind == AstKind::Literal)
+            {
+               const double numVal = static_cast<AstLiteral*>(dArg.get())->numberValue;
+               if (numVal < 1.0)
+               {
+                  ctx.Fail("allpass delay length must be >= 1 sample", dArg->span);
+                  return 0;
+               }
+               cap = (int)std::ceil(numVal) + 2;
+               if (cap < 2) cap = 2;
+            }
+
+            const int delayIdx = (int)ctx.prog.delays.size();
+            if (delayIdx >= kSampleMaxDelayLines)
+            {
+               ctx.Fail("sample-domain kernel exceeds the delay-line count cap (" + std::to_string(kSampleMaxDelayLines) + ")",
+                        call.span);
+               return 0;
+            }
+            int currentTotalCells = 0;
+            for (const auto& dl : ctx.prog.delays)
+               currentTotalCells += dl.length;
+            if (currentTotalCells + cap > kSampleMaxDelayCells)
+            {
+               ctx.Fail("sample-domain kernel exceeds the cumulative delay-buffer cap (" +
+                        std::to_string(currentTotalCells + cap) + " > " +
+                        std::to_string(kSampleMaxDelayCells) + " cells)", call.span);
+               return 0;
+            }
+
+            SampleDelayLine dl;
+            dl.bufferOffset = currentTotalCells;
+            dl.length = cap;
+            dl.cursorIndex = delayIdx;
+            ctx.prog.delays.push_back(dl);
+
+            uint8_t dst = ctx.AllocReg(call.span);
+            ctx.Emit(SampleOp::Allpass, dst, x, delayReg, g, 0.0f, call.span, (uint8_t)delayIdx);
+            return dst;
+         }
          PhaseShape::Kind shape;
          if (PhaseShape::FieldBuiltin(c.c_str(), shape))
          {

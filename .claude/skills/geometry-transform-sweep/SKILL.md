@@ -7,7 +7,7 @@ description: "Sweep geometry consumers for transform, Mapping, revision and Inst
 
 Generic sweeps across every Infinite 3D node type that consumes an IGeometrySource, checking five invariants at once — that moving/rotating/scaling an upstream source propagates to a node's final output, that a Mapping node's UV/offset/rotate/scale propagates the same way, and that a node's revision/generation stamp doesn't change when nothing actually did, that a node claiming to pass geometry through doesn't swallow an upstream Instance on Points or a wrapping Transform's group matrix, and that no node invents per-vertex colour for a colourless mesh (which silently overrides every downstream Material node). Use when asked to "check for transform bugs", "why is my material being ignored", "why is everything one colour after a merge", "why did my red turn white", "why did my instances disappear", "test node combinations", "sweep the geometry nodes", "does moving a source actually update the render", "why doesn't my Mapping node do anything", "why did my simulation reset", or after adding/touching any node with a geometry input.
 
-Paths below are relative to the repo root (`/Users/namansoni/infinite`), not
+Paths below are relative to the repo root (`/Users/namansoni/Infinite/repo`), not
 this skill directory.
 
 ## Run this first

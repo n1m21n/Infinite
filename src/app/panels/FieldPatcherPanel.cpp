@@ -5,6 +5,7 @@
 // failed compile leaves the node on its last good program; the footer names the error.
 #include "app/ui/design/components/Wire.h"
 #include "app/ui/CanvasMouse.h"
+#include "app/ui/CanvasZoom.h"
 #include "app/graph/NodeParams.h"
 #include "app/ui/design/UiFmt.h"
 #include "app/ui/design/UiInteract.h"
@@ -186,6 +187,10 @@ namespace
       bool panLeft = false;      // a left drag that began on empty canvas pans it (Mac; a mouse selects instead)
       CanvasMouse::State pan;    // which button the canvas navigates with this gesture (ui/CanvasMouse.h)
       ImVec2 canvasMin {}, canvasMax {}; // last frame's canvas rectangle on screen (key test)
+      int zoomKeySteps = 0;      // + / - presses queued for the next frame (+ in, - out), applied before ed::Begin
+      bool zoomDragging = false; // a Ctrl + middle drag is zooming (ui/CanvasZoom.h)
+      ImVec2 zoomStart {};
+      CanvasZoom::View zoomStartView;
    };
 
    struct State
@@ -734,7 +739,7 @@ namespace
          for (int i = 0; i < 2; i++)
             if (MenuParts::Item(T(kDocks[i]), nullptr, gFieldPatcherDock == kCodes[i]))
                gFieldPatcherDock = kCodes[i];
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       MenuParts::Separator();
       if (MenuParts::Item(T("Close Field Patcher")))
@@ -816,7 +821,7 @@ namespace
             for (const Field::BoxSpec* spec : list)
                if ((int)spec->family == f && listed(*spec) && !added)
                   row(*spec);
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
       }
       else
@@ -980,11 +985,50 @@ namespace
          in.leftDown = ImGui::IsMouseDown(ImGuiMouseButton_Left);
          in.middlePressedOnCanvas = ImGui::IsMouseClicked(ImGuiMouseButton_Middle) && ImGui::IsWindowHovered();
          in.middleDown = ImGui::IsMouseDown(ImGuiMouseButton_Middle);
+         in.ctrlHeld = ImGui::GetIO().KeyCtrl;   // Ctrl + middle drag zooms, as on the main canvas
          live.NavigateButtonIndex = CanvasMouse::NavigateButton(p.pan, in, CanvasMouse::kLeftDragPans);
          p.panLeft = p.pan.panLeft;
       }
       p.canvasMin = ImGui::GetCursorScreenPos();
       p.canvasMax = ImVec2(p.canvasMin.x + size.x, p.canvasMin.y + size.y);
+      {
+         // Ctrl + middle drag and + / - zoom about the pointer, the same as the main canvas (frame/StageLayout.cpp).
+         const ImVec2 mouse = ImGui::GetMousePos();
+         const float pivotX = mouse.x - p.canvasMin.x, pivotY = mouse.y - p.canvasMin.y;
+         auto current = []()
+         {
+            CanvasZoom::View v;
+            const ImVec2 sc = ed::GetViewScroll();
+            v.scrollX = sc.x;
+            v.scrollY = sc.y;
+            v.zoom = ed::GetViewZoom();
+            return v;
+         };
+         auto apply = [&p](const CanvasZoom::View& v)
+         {
+            ed::SetViewZoom(v.zoom);
+            ed::SetViewScroll(ImVec2(v.scrollX, v.scrollY));
+            p.autoFit = false;
+         };
+         if (p.pan.zoomMiddle)
+         {
+            if (!p.zoomDragging)
+            {
+               p.zoomDragging = true;
+               p.zoomStart = mouse;
+               p.zoomStartView = current();
+            }
+            apply(CanvasZoom::Drag(p.zoomStartView, p.zoomStart.x - p.canvasMin.x, p.zoomStart.y - p.canvasMin.y,
+                                   mouse.x - p.zoomStart.x, mouse.y - p.zoomStart.y, tok::canvas_zoom_drag_per_px,
+                                   tok::canvas_zoom_min, tok::canvas_zoom_max));
+         }
+         else
+            p.zoomDragging = false;
+         if (p.zoomKeySteps != 0 && !p.zoomDragging)
+            apply(CanvasZoom::Step(current(), pivotX, pivotY, p.zoomKeySteps, tok::canvas_zoom_key_step,
+                                   tok::canvas_zoom_min, tok::canvas_zoom_max));
+         p.zoomKeySteps = 0;
+      }
       ed::Begin("##fpCanvas", size);
       bool changed = false;
       if (p.placeAll)
@@ -1161,6 +1205,15 @@ namespace
          else if ((!cmd && !io.KeyAlt && !io.KeyShift && Keymap::KeyPressed(Keymap::Act::FitViewF)) ||
                   (io.KeyShift && !cmd && Keymap::KeyPressed(Keymap::Act::FitView)))
             ed::NavigateToContent(0.2f); // F / Shift+Y fits the view, as on the main canvas
+         // + / - (= and the keypad keys too) zoom about the pointer, applied before ed::Begin next frame.
+         if (!cmd && !io.KeyAlt)
+         {
+            if (Keymap::Pressed(Keymap::Act::ZoomIn, true) || Keymap::Pressed(Keymap::Act::ZoomInPlus, true) ||
+                Keymap::Pressed(Keymap::Act::ZoomInPad, true))
+               ++p.zoomKeySteps;
+            if (Keymap::Pressed(Keymap::Act::ZoomOut, true) || Keymap::Pressed(Keymap::Act::ZoomOutPad, true))
+               --p.zoomKeySteps;
+         }
       }
 
       ed::Suspend();
@@ -1756,7 +1809,7 @@ namespace
             for (int k = c * perKind; k < Field::kPatcherStarterCount && (k < (c + 1) * perKind || c == kKindCount - 1); k++)
                if (MenuParts::Item(T(Field::kPatcherStarters[k].name)))
                   FieldPatcherOpenStarter(k);
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
          MenuParts::Separator();
          DockItem();
@@ -1816,6 +1869,42 @@ void FieldPatcherOpenStarter(int index)
    gFieldPatcherOpen = true;
    const Field::PatcherStarter& st = Field::kPatcherStarters[index];
    AddScratch(T(st.name), st.code);
+}
+
+std::vector<FieldPageInfo> FieldPatcherPageList()
+{
+   std::vector<FieldPageInfo> out;
+   for (const auto& p : S().pages)
+      out.push_back({ PageTitle(*p), p->uid == 0 ? p->scratchCode : std::string(), p->uid });
+   return out;
+}
+
+int FieldPatcherPageAdd(const std::string& name, const std::string& code)
+{
+   gFieldPatcherOpen = true;
+   AddScratch(name, code);
+   return (int)S().pages.size();
+}
+
+bool FieldPatcherPageRename(int page, const std::string& name)
+{
+   State& s = S();
+   if (page < 1 || page > (int)s.pages.size() || name.empty())
+      return false;
+   Page& p = *s.pages[page - 1];
+   if (p.uid == 0)
+      p.scratchName = name;
+   else
+      s.nodeNames[p.uid] = name;
+   return true;
+}
+
+bool FieldPatcherPageClose(int page)
+{
+   if (page < 1 || page > (int)S().pages.size())
+      return false;
+   ClosePage(page - 1);
+   return true;
 }
 
 // Saved with the patch: one line per scratch page (name, then the source with \n and \\ escaped), pins, and page colours.

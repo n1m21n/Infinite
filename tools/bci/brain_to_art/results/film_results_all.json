@@ -1,0 +1,117 @@
+{
+ "people": 30,
+ "IntenseEmotion": {
+  "group_r_per_signal": {
+   "hr": -0.17,
+   "br": 0.23,
+   "depth": 0.05,
+   "eda": 0.25,
+   "eda_rise": 0.12
+  },
+  "one_person_no_teaching_r": 0.142,
+  "shuffled_r": -0.027,
+  "one_person_high_vs_low_moments": 0.603,
+  "model_weights": {
+   "hr": -0.039,
+   "br": 0.033,
+   "depth": -0.001,
+   "eda": 0.076,
+   "eda_rise": 0.019
+  }
+ },
+ "valence": {
+  "group_r_per_signal": {
+   "hr": 0.02,
+   "br": -0.04,
+   "depth": -0.11,
+   "eda": -0.25,
+   "eda_rise": -0.02
+  },
+  "one_person_no_teaching_r": 0.104,
+  "shuffled_r": -0.004,
+  "one_person_high_vs_low_moments": 0.583,
+  "model_weights": {
+   "hr": 0.041,
+   "br": -0.014,
+   "depth": -0.016,
+   "eda": -0.129,
+   "eda_rise": 0.007
+  }
+ },
+ "Fear": {
+  "group_r_per_signal": {
+   "hr": -0.05,
+   "br": 0.15,
+   "depth": -0.02,
+   "eda": 0.34,
+   "eda_rise": 0.1
+  },
+  "one_person_no_teaching_r": 0.155,
+  "shuffled_r": -0.017,
+  "one_person_high_vs_low_moments": 0.605,
+  "model_weights": {
+   "hr": -0.034,
+   "br": 0.041,
+   "depth": -0.016,
+   "eda": 0.13,
+   "eda_rise": 0.029
+  }
+ },
+ "Happiness": {
+  "group_r_per_signal": {
+   "hr": -0.0,
+   "br": -0.03,
+   "depth": -0.12,
+   "eda": -0.11,
+   "eda_rise": -0.02
+  },
+  "one_person_no_teaching_r": 0.035,
+  "shuffled_r": 0.011,
+  "one_person_high_vs_low_moments": 0.537,
+  "model_weights": {
+   "hr": 0.013,
+   "br": 0.001,
+   "depth": -0.012,
+   "eda": -0.029,
+   "eda_rise": 0.005
+  }
+ },
+ "Sad": {
+  "group_r_per_signal": {
+   "hr": 0.01,
+   "br": -0.05,
+   "depth": 0.09,
+   "eda": 0.28,
+   "eda_rise": -0.06
+  },
+  "one_person_no_teaching_r": 0.121,
+  "shuffled_r": -0.024,
+  "one_person_high_vs_low_moments": 0.587,
+  "model_weights": {
+   "hr": -0.017,
+   "br": -0.003,
+   "depth": 0.008,
+   "eda": 0.07,
+   "eda_rise": -0.014
+  }
+ },
+ "Calm": {
+  "group_r_per_signal": {
+   "hr": 0.01,
+   "br": -0.11,
+   "depth": -0.12,
+   "eda": -0.33,
+   "eda_rise": -0.13
+  },
+  "one_person_no_teaching_r": 0.141,
+  "shuffled_r": -0.018,
+  "one_person_high_vs_low_moments": 0.592,
+  "model_weights": {
+   "hr": 0.024,
+   "br": -0.024,
+   "depth": -0.003,
+   "eda": -0.091,
+   "eda_rise": -0.015
+  }
+ }
+}

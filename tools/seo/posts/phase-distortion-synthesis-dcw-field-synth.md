@@ -104,4 +104,4 @@ Download the free [Casio CZ Phase Distortion Synth patch](https://infinitedevice
 3. Add a `Delay` or `Reverb` node between `synth` and `speakers` for a wide 1980s synthwave tail.
 4. Wire the `synth` audio output into `Audio Analyze` to drive the `Shape` node's `size` parameter for a minimal audio-reactive visual.
 
-If you prefer exploring other classic synthesis topologies, browse our guides on [phase-wrapped wavefolding and vactrol LPGs](https://infinitedevices.org/blog/phase-wrapped-wavefolding-and-vactrol-lpg-dsp.html) and [every synthesiser node in Infinite](https://infinitedevices.org/blog/every-synthesizer-node-in-infinite-sound-design-guide.html).
+If you prefer exploring other classic synthesis topologies, browse our guides on [wave terrain synthesis](https://infinitedevices.org/blog/wave-terrain-synthesis-in-real-time.html) and [every synthesiser node in Infinite](https://infinitedevices.org/blog/every-synthesizer-node-in-infinite-sound-design-guide.html).

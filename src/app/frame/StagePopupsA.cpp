@@ -106,7 +106,7 @@ void DrawPopupsA(FrameCtx& fc)
                AddNodeToArrangeTimeline(gn.index, Arrange::kLaneVideo);
             if (MenuParts::Item(L("Audio")))
                AddNodeToArrangeTimeline(gn.index, Arrange::kLaneAudio);
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
          if (MenuParts::SubMenu(L("Session")))
          {
@@ -114,7 +114,7 @@ void DrawPopupsA(FrameCtx& fc)
                AddNodeToArrangeSession(gn.index, Arrange::kLaneVideo);
             if (MenuParts::Item(L("Audio")))
                AddNodeToArrangeSession(gn.index, Arrange::kLaneAudio);
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
       }
       else
@@ -129,7 +129,7 @@ void DrawPopupsA(FrameCtx& fc)
          view3DAddFrom = gn.index;
       if (MenuParts::Item(L("2D View"), nullptr, false, View2DCanAdd(gn)))
          view2DAddFrom = gn.index;
-      ImGui::EndMenu();
+      MenuParts::EndMenu();
    };
 
       ImGui::SetNextWindowSizeConstraints(ImVec2(0, 0), ImVec2(tok::stage_popups_a_window_w_md, ImMax(tok::stage_popups_a_max_min, ImGui::GetMainViewport()->Size.y - tok::stage_popups_a_span))); // popups: capped width, scroll past the window
@@ -247,7 +247,7 @@ void DrawPopupsA(FrameCtx& fc)
                      gPatchDirty = true;
                   }
                }
-               ImGui::EndMenu();
+               MenuParts::EndMenu();
             }
             if (MenuParts::Item(L("Change Colour...")))
             {
@@ -339,7 +339,7 @@ void DrawPopupsA(FrameCtx& fc)
                      FactoryPresets::Apply(gn->node.get(), gn->typeName, pi);
                      gPatchDirty = true;
                   }
-               ImGui::EndMenu();
+               MenuParts::EndMenu();
             }
             addToMenu(*gn);
 
@@ -394,7 +394,7 @@ void DrawPopupsA(FrameCtx& fc)
                            if (MenuParts::Item(label, nullptr, projector->monitorIndex == i))
                               MoveProjectorToMonitor(*projector, i);
                         }
-                        ImGui::EndMenu();
+                        MenuParts::EndMenu();
                      }
                      // Reopens the window: a framebuffer's alpha is fixed when its window is created.
                      if (MenuParts::Item(L("Transparent window"), nullptr, projector->transparent, !projector->fullscreen))
@@ -407,7 +407,7 @@ void DrawPopupsA(FrameCtx& fc)
                      MenuParts::Separator();
                      if (MenuParts::Item(L("Close window")))
                         CloseProjectorWindowFor(gn->index);
-                     ImGui::EndMenu();
+                     MenuParts::EndMenu();
                   }
                }
                else
@@ -415,7 +415,7 @@ void DrawPopupsA(FrameCtx& fc)
                   if (MenuParts::Item(L("Open in new window"), nullptr, false, canPanel))
                      OpenProjectorWindow(window, *gn);
                }
-               ImGui::EndMenu();
+               MenuParts::EndMenu();
             }
 
             MenuParts::Separator();
@@ -575,6 +575,12 @@ void DrawPopupsA(FrameCtx& fc)
                }
                char buf[64];
                snprintf(buf, sizeof(buf), "%s", gModRangeTypedText.c_str());
+               if (gModRangeTypedPendingInit)
+               {
+                  bool selectAll = !gModRangeTypedNoAutoSelect;
+                  FieldWell::TypedOpenCarry(typedId, buf, sizeof(buf), selectAll);
+                  gModRangeTypedNoAutoSelect = !selectAll;
+               }
                const bool entered = FieldWell::InputText(typedId, buf, sizeof(buf),
                                                       ImGuiInputTextFlags_EnterReturnsTrue);
                gModRangeTypedText = buf;
@@ -585,22 +591,8 @@ void DrawPopupsA(FrameCtx& fc)
                // explicitly is what made typing over the seeded digit
                // unreliable (append instead of replace, needing extra
                // digits to "overwrite" it).
-               if (gModRangeTypedPendingInit && ImGui::IsItemActive())
-               {
-                  if (ImGuiInputTextState* state = ImGui::GetInputTextState(ImGui::GetItemID()))
-                  {
-                     if (gModRangeTypedNoAutoSelect)
-                     {
-                        state->ReloadUserBufAndMoveToEnd();
-                        state->ClearSelection();
-                     }
-                     else
-                     {
-                        state->SelectAll();
-                     }
-                  }
+               if (gModRangeTypedPendingInit && FieldWell::TypedOpenSettle(!gModRangeTypedNoAutoSelect))
                   gModRangeTypedPendingInit = false;
-               }
                if (entered || ImGui::IsItemDeactivated())
                {
                   char* end = nullptr;
@@ -632,17 +624,19 @@ void DrawPopupsA(FrameCtx& fc)
                }
                else if (ImGui::IsItemHovered() && !ImGui::IsItemActive() && !io.KeyCtrl && !io.KeySuper)
                {
+                  // Seeded from the typed characters, not key presses: ImGui can hand a key's character over a
+                  // frame after the key itself, and the field (once open) adds any characters it has not seen yet,
+                  // so a key-press seed could come out doubled ("11" for one press).
                   std::string seed;
-                  for (int k = 0; k < 10; k++)
+                  for (int i = 0; i < io.InputQueueCharacters.Size; ++i)
                   {
-                     if (ImGui::IsKeyPressed((ImGuiKey)(ImGuiKey_0 + k), false))
+                     const ImWchar c = io.InputQueueCharacters[i];
+                     if ((c >= '0' && c <= '9') || c == '-')
                      {
-                        seed = std::string(1, char('0' + k));
+                        seed = std::string(1, (char)c) + FieldWell::TypedSeedTail(i);
                         break;
                      }
                   }
-                  if (seed.empty() && ImGui::IsKeyPressed(ImGuiKey_Minus, false))
-                     seed = "-";
                   if (!seed.empty())
                   {
                      gModRangeTypedField = field;

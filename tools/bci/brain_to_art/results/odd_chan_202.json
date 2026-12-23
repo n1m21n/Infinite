@@ -1,0 +1,14 @@
+{
+ "ears TP9+TP10": {
+  "no_teaching_8": 0.743,
+  "share_over_80": 0.42
+ },
+ "forehead AF7+AF8": {
+  "no_teaching_8": 0.627,
+  "share_over_80": 0.18
+ },
+ "all four": {
+  "no_teaching_8": 0.781,
+  "share_over_80": 0.45
+ }
+}

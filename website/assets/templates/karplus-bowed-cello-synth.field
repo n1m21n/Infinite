@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Karplus Bowed Cello Synth",
+    "author": "Infinite",
+    "description": "Physical-modeling bowed cello waveguide with stick-slip rosin friction, vibrato modulation, and warm spruce body resonance.",
+    "domain": "sample"
+  },
+  "device": {
+    "code": "# Karplus Bowed Cello Synth (Field Synth)\nparam float bow = 0.65 [0.1, 1.0];\nparam float rosin = 2.8 [0.5, 6.0];\nparam float vibrato = 0.35 [0.0, 1.0];\nparam float warmth = 1.35 [0.6, 2.2];\n\nstate float env = 0.0;\nstate float vib_p = 0.0;\nstate float lp1 = 0.0;\nstate float lp2 = 0.0;\nstate float osc_p = 0.0;\nstate float sub_p = 0.0;\n\nenv = if(gate > 0.5, min(1.0, env + 1.0 / (0.04 * sr)), env * exp(-1.0 / (0.32 * sr)));\nvib_p = (vib_p + 5.2 / sr) % 1.0;\nvib = sin(vib_p * 6.2831853) * 0.006 * vibrato;\n\nf0 = clamp(freq, 45.0, 1800.0) * (1.0 + vib);\nosc_p = (osc_p + f0 / sr) % 1.0;\nsub_p = (sub_p + (f0 * 2.002) / sr) % 1.0;\n\nsaw1 = 2.0 * osc_p - 1.0;\nsaw2 = sin(sub_p * 6.2831853) * 0.35;\nslip_in = (saw1 + saw2) * (1.0 + rosin * bow);\nslip = slip_in / (1.0 + abs(slip_in * 0.75));\n\ncutoff = min(0.45, (480.0 + 1800.0 * bow * env) / sr);\nlp1 = lp1 + cutoff * (slip - lp1);\nlp2 = lp2 + cutoff * 0.85 * (lp1 - lp2);\n\nsat = (lp2 * warmth) / (1.0 + abs(lp2 * 0.55));\nout = clamp(sat * env * 0.78, -0.92, 0.92);",
+    "params": {
+      "bow": 0.65,
+      "rosin": 2.8,
+      "vibrato": 0.35,
+      "warmth": 1.35
+    }
+  }
+}

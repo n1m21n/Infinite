@@ -1304,7 +1304,7 @@ Download	Скачать
 Downloading	Загрузка
 Drag from a modulator's output onto a parameter pin	Перетащите от выхода модулятора на пин параметра
 Draws an image from a JavaScript sketch you write in the node - loops, arrays and recursion with a p5.js-style API (rect, circle, line, beginShape, push/pop, translate, rotate, text). param("name", default, lo, hi) in the script becomes a knob you can modulate. A mistake shows its line number and the last working picture stays up. Drop an .svg on the canvas (or onto a Sketch) to animate it by id with svgSet, svgText, svgBox and svgDraw. No file or network access.	Рисует изображение по JavaScript-скетчу, который вы пишете в узле: циклы, массивы и рекурсия с API в стиле p5.js (rect, circle, line, beginShape, push/pop, translate, rotate, text). param("name", default, lo, hi) в скрипте становится ручкой, которую можно модулировать. Ошибка показывает номер строки, а последняя рабочая картинка остаётся. Бросьте .svg на холст (или на Sketch), чтобы анимировать его по id через svgSet, svgText, svgBox и svgDraw. Нет доступа к файлам и сети.
-Drops every separate piece of the input mesh as a rigid body - box, sphere or convex-hull collider - that falls, collides and stacks on a ground plane and optional walls. Mass, friction, bounce, damping, gravity, starting velocity and spin, and a timed kick. The same patch plays back identically every time. 'Reset' drops them again.	Роняет каждую отдельную часть входного меша как твёрдое тело (коллайдер-коробка, сфера или выпуклая оболочка), которое падает, сталкивается и складывается на плоскости земли и необязательных стенках. Масса, трение, упругость, демпфирование, гравитация, начальная скорость и вращение, а также толчок по времени. Один и тот же патч каждый раз воспроизводится одинаково. 'Reset' роняет их заново.
+Drops every separate piece of the input mesh as a rigid body - box, sphere or convex-hull collider - that falls, collides and stacks on a ground plane and optional walls. Mass, friction, bounce, damping, gravity, starting velocity and spin, and a timed kick. Patch a Walker into the walker pin and the two push each other: it knocks light pieces over and stumbles on heavy ones. The same patch plays back identically every time. 'Reset' drops them again.	Роняет каждую отдельную часть входного меша как твёрдое тело (коллайдер-коробка, сфера или выпуклая оболочка), которое падает, сталкивается и складывается на плоскости земли и необязательных стенках. Масса, трение, упругость, демпфирование, гравитация, начальная скорость и вращение, а также толчок по времени. Подключите Walker к пину walker, и они будут толкать друг друга: он сбивает лёгкие части и спотыкается о тяжёлые. Один и тот же патч каждый раз воспроизводится одинаково. 'Reset' роняет их заново.
 Each note's own MPE pressure or slide, per voice into a synth knob.	Собственное давление или скольжение MPE каждой ноты, по голосам в ручку синтезатора.
 Each note's own MPE pressure or slide. Turn on mpe on MIDI Notes, then cable this into an Analog or Wavetable knob (cutoff, volume, wavetable position, ...): every voice follows the pressure or slide (CC74) of the finger playing it, between low and high, smoothed over 5 ms so it never zippers. Into anything that is not a synth knob it follows the channel moved last.	Собственное давление или скольжение MPE каждой ноты. Включите mpe в MIDI Notes и подключите это к ручке Analog или Wavetable (cutoff, volume, wavetable position, ...): каждый голос следует за давлением или скольжением (CC74) играющего его пальца, между low и high, со сглаживанием 5 мс, чтобы не было «молнии». Во всём, что не является ручкой синтезатора, следует за каналом, который двигался последним.
 Earliest kept state	Самое раннее сохранённое состояние
@@ -1629,7 +1629,7 @@ With the mouse over a Keyboard node (or it as the only selection) and its numpad
 Step the octave of the Keyboard node you are over down or up (the same rule as Play Notes)	Сдвигает октаву узла Keyboard под мышью вниз или вверх (то же правило, что и у Игры нотами)
 8-lane, up to 32-step pattern drum sequencer with a 141-groove library and bundled kit, individual sample slots, per-step velocity, swing, choke groups, per-lane mute/solo, decay envelopes, and .mid pattern import (drop a file or use the My grooves folder).	Паттерн-драм-секвенсор на 8 дорожек и до 32 шагов с библиотекой из 141 грува и встроенным китом, отдельными слотами сэмплов, velocity для каждого шага, свингом, choke-группами, mute/solo для каждой дорожки, огибающими затухания и импортом .mid-паттернов (перетащите файл или используйте папку My grooves).
 A one-frame delay for geometry, so a chain can loop back on itself. Patch the start shape into seed and the end of the chain into loop: every frame it outputs what the loop made from the frame before - growth, drifting clouds, home-made particle sims. It restarts from the seed on a rewind, holds while the transport is paused, and resets if the loop blows up to infinity. Reset starts over from the seed; with nothing in loop it passes the seed through.	Задержка геометрии на один кадр, позволяющая цепочке замкнуться на себя. Подключите исходную форму к seed, а конец цепочки к loop: в каждом кадре на выходе то, что цикл сделал из предыдущего кадра, - рост, дрейфующие облака, самодельные симуляции частиц. Reset начинает заново с seed; если в loop ничего нет, seed проходит без изменений.
-A particle emitter that simulates on the graphics card, up to about a million particles (the CPU fallback holds 200,000). Set the shape, rate, lifetime, launch speed, spread and direction, gravity, drag and turbulence, mass, time scale, and each particle's size and colour from birth to death, with a curve for each. Patch any geometry or points into the emit pin and turn on emit from input to be born on its surface or points instead of the shape; speed along normal launches along the surface, and copy source colour keeps the source's colour. The output is points: patch it into Render 3D, Point Trails for comet tails, or the cloud pin of Instance on Points to stamp a shape on every particle.	Эмиттер частиц, который симулируется на видеокарте: до примерно миллиона частиц (резервный режим на CPU вмещает 200 000). Настраиваются форма, интенсивность, время жизни, начальная скорость, разброс и направление, гравитация, сопротивление и турбулентность, масса, масштаб времени, а также размер и цвет каждой частицы от рождения до исчезновения, для каждого есть кривая. Подключите любую геометрию или точки к пину emit и включите emit from input, чтобы частицы рождались на их поверхности или в их точках, а не на форме; speed along normal запускает вдоль поверхности, а copy source colour сохраняет цвет источника. На выходе точки: подключите их к Render 3D, к Point Trails для кометных хвостов или к пину cloud узла Instance on Points, чтобы поставить форму на каждую частицу.
+A particle emitter that simulates on the graphics card, up to about a million particles (the CPU fallback holds 200,000). Set the shape, rate, lifetime, launch speed, spread and direction, gravity, drag and turbulence, mass, time scale, and each particle's size and colour from birth to death, with a curve for each. Patch any geometry or points into the emit pin and turn on emit from input to be born on its surface or points instead of the shape; speed along normal launches along the surface, and copy source colour keeps the source's colour. A mesh on the collider pin is something to bounce off, still or moving, with the ground's bounce and friction. The output is points: patch it into Render 3D, Point Trails for comet tails, or the cloud pin of Instance on Points to stamp a shape on every particle.	Эмиттер частиц, который симулируется на видеокарте: до примерно миллиона частиц (резервный режим на CPU вмещает 200 000). Настраиваются форма, интенсивность, время жизни, начальная скорость, разброс и направление, гравитация, сопротивление и турбулентность, масса, масштаб времени, а также размер и цвет каждой частицы от рождения до исчезновения, для каждого есть кривая. Подключите любую геометрию или точки к пину emit и включите emit from input, чтобы частицы рождались на их поверхности или в их точках, а не на форме; speed along normal запускает вдоль поверхности, а copy source colour сохраняет цвет источника. Меш на пине collider это то, от чего частицы отскакивают, неподвижное или движущееся, с упругостью и трением земли. На выходе точки: подключите их к Render 3D, к Point Trails для кометных хвостов или к пину cloud узла Instance on Points, чтобы поставить форму на каждую частицу.
 A self-playing generative chord engine. Every groove step it picks a random scale degree and stacks chord-sized thirds on top of it, in key. Strum spaces each chord tone's onset apart instead of firing them all at once; humanise timing and velocity add per-note randomness on top; notes sets how many notes stack into each chord, length how many chords a progression plays before it loops, and oct up is the chance a chord gets an extra note an octave above one of its tones. The chords dropdown picks how chords are chosen. random walks functional harmony on its own; a preset or custom plays the progression strip below, one chord per cell as a Roman numeral with its type (triad, 7, sus2 or sus4), where - holds the chord before; click a cell for the next chord and right-click for the previous. length sets how many cells play before the loop (random mode ignores it). With Global Scale on, scale and root follow the project key.	Самоиграющий генеративный аккордовый движок. На каждом шаге грува он выбирает случайную ступень лада и наслаивает на неё терции размером с аккорд, в тональности. Strum разносит вступления тонов аккорда во времени, а не запускает их все сразу; humanise timing и velocity добавляют случайность для каждой ноты; notes задаёт, сколько нот складывается в каждый аккорд, length - сколько аккордов играет прогрессия до повтора, а oct up - вероятность того, что аккорд получит дополнительную ноту октавой выше одного из своих тонов. Выпадающий список chords выбирает, как подбираются аккорды. random самостоятельно блуждает по функциональной гармонии; preset или custom играет полосу прогрессии ниже, по одному аккорду в ячейке в виде римской цифры с типом (triad, 7, sus2 или sus4), где - удерживает предыдущий аккорд; щёлкните ячейку для следующего аккорда, правый щелчок - для предыдущего. length задаёт, сколько ячеек играет до повтора (режим random его игнорирует). При включённом Global Scale параметры scale и root следуют тональности проекта.
 An 8-lane, up-to-32-step drum machine: 8 lane cards (waveform + transient/decay/pitch/fine tune/volume/pan) above an 8-lane step grid that shows 16 steps at a time (the small 1-16 | 17-32 pill at the right of the line under it switches pages once steps goes past 16 - greyed out until then; a dot marks the page the playhead is on). Click a card's waveform to load its sample (a drag from the Samples panel or an OS file drop also work), or drag its edge handles to trim the playback range; x clears it, and the choke button cycles its choke group (0 = none - two lanes sharing a group cut each other off, the closed/open hi-hat case). In the grid, R randomises that lane's fill, M/S mute or solo it. Click a step to toggle it, drag vertically on a lit step to set its velocity, drag horizontally to paint a run of steps on/off. Between the lane cards and the grid, the groove picker holds a built-in library of 141 grooves in 10 categories: pick a category (jumps to its first groove) or a groove (the list is grouped and has a filter box), step through with < and >, and switch the groove's A verse / B bridge / C chorus part with the small A B C pill at the end of the row; picking replaces the pattern, rate, swing and step count in one undo step and fills any empty lane from the bundled kit (a lane you loaded yourself is never touched). The bottom rows are pattern-wide: rate/steps/swing/output, then four offsets (transient/decay/pitch/pan) composed on top of every lane's own value. Plays the moment it's patched, phase-locked to the transport - there's no note input, just its own Transport-derived sequence. run stops this node's own step firing without touching the transport; randomise seeds a musical kick/snare/hat starting pattern. A .mid file can become the pattern: drop it on the node, or keep .mid files in the My grooves folder (the last category in the groove picker, whose last row opens the folder). Its first two bars are placed on a 1/16 grid as 16 or 32 steps - General MIDI drum notes go to the matching lanes, and a melodic file gives its 8 lowest pitches to lanes 1-8 - at rate 1/16 with no swing, and the pattern takes the file's name.	Драм-машина на 8 дорожек и до 32 шагов: 8 карточек дорожек (волна + transient/decay/pitch/fine tune/volume/pan) над сеткой шагов на 8 дорожек, которая показывает по 16 шагов (маленькая кнопка 1-16 | 17-32 справа в строке под ней переключает страницы, когда steps больше 16 - до этого она неактивна; точка отмечает страницу, на которой находится указатель воспроизведения). Щёлкните по волне карточки, чтобы загрузить её сэмпл (перетаскивание из панели Samples или файла из ОС тоже работает), или тяните боковые маркеры, чтобы обрезать диапазон воспроизведения; x очищает его, а кнопка choke переключает его choke-группу (0 = нет - две дорожки с одной группой обрывают друг друга, случай закрытого/открытого хай-хэта). В сетке R рандомизирует заполнение этой дорожки, M/S включает mute или solo. Щёлкните шаг, чтобы включить или выключить его, тяните по вертикали по горящему шагу, чтобы задать velocity, по горизонтали - чтобы закрашивать ряд шагов вкл/выкл. Между карточками дорожек и сеткой селектор грувов содержит встроенную библиотеку из 141 грува в 10 категориях: выберите категорию (переходит к её первому грууву) или грув (список сгруппирован и имеет поле фильтра), листайте кнопками < и >, а часть грува A куплет / B бридж / C припев переключайте маленькой кнопкой A B C в конце строки; выбор заменяет паттерн, rate, swing и число шагов за один шаг отмены и заполняет любую пустую дорожку из встроенного кита (загруженная вами дорожка никогда не затрагивается). Нижние строки относятся ко всему паттерну: rate/steps/swing/output, затем четыре смещения (transient/decay/pitch/pan), накладываемые поверх собственного значения каждой дорожки. Играет сразу после подключения, с фазовой привязкой к транспорту - нотного входа нет, только собственная последовательность, выводимая из Transport. run останавливает запуск шагов этого узла, не трогая транспорт; randomise создаёт музыкальный стартовый паттерн из бочки/малого барабана/хэта. Файл .mid может стать паттерном: перетащите его на узел или храните .mid-файлы в папке My grooves (последняя категория в селекторе грувов, последняя строка которой открывает папку). Его первые два такта размещаются на сетке 1/16 как 16 или 32 шага: барабанные ноты General MIDI попадают на соответствующие дорожки, а мелодический файл отдаёт свои 8 самых низких нот дорожкам 1-8 - при rate 1/16 и без свинга, и паттерн получает имя файла.
 Cannot connect: this would loop geometry - close it through Feedback 3D's loop pin	Подключение невозможно: это замкнёт геометрию в петлю - замкните её через пин loop узла Feedback 3D
@@ -4648,3 +4648,235 @@ Use Field Coder (Offline)	Использовать Field Coder (офлайн)
 step	шаг
 Cannot connect: this would create a modulator loop	Подключение невозможно: образуется петля модуляторов
 A cable that closed a loop was left out.	Кабель, замыкавший петлю, пропущен.
+A forest that plants itself. Wire a Terrain in and trees stand where they could live: off cliffs, out of rivers, below the tree line and out of each other's shade. Age thins the wood into fewer, bigger trees; Clearings opens it up.	Лес, который сажает себя сам. Подключите Terrain, и деревья встанут там, где могли бы жить: не на обрывах, не в реках, ниже границы леса и не в тени друг друга. Age прореживает лес, оставляя меньше деревьев, но крупнее; Clearings делает его просторнее.
+A person who walks by muscle, with no recorded motion: fourteen leg muscles pull on the bones and reflexes switch them on. Slope tilts the ground, stair height puts stairs in the way, push shoves the figure every few seconds and it catches itself. Show muscles colours each one as it works. Stay in place moves the ground instead of the figure. If it falls it starts again. Wire a shape or a terrain into ground and it walks on that instead; it is steady on level and gently sloping ground and can fall on steps and rubble.	Человек, который ходит за счёт мышц, без записанных движений: четырнадцать мышц ног тянут кости, а включают их рефлексы. Slope наклоняет землю, stair height ставит на пути ступени, push толкает фигуру каждые несколько секунд, и она удерживает равновесие. Show muscles окрашивает каждую мышцу во время работы. Stay in place двигает землю вместо фигуры. Упав, она начинает заново. Подключите форму или рельеф к ground, и она пойдёт по ним; на ровной и слегка наклонной земле она устойчива, а на ступенях и камнях может упасть.
+A tree grown toward the light: oak, pine or birch. Branches reach for free space and are as thick as what they carry; every leaf is a real leaf, so light shines through. Seed grows another tree, Density and Gnarl shape it, Leaves at 0 is winter.	Дерево, растущее к свету: дуб, сосна или берёза. Ветви тянутся в свободное пространство, а их толщина зависит от того, что они несут; каждый лист настоящий, и свет проходит сквозь него. Seed выращивает другое дерево, Density и Gnarl задают форму, Leaves на 0 означает зиму.
+Land shaped by its own rivers: mountains, hills or an island. Seed picks another land, scale sets how many mountains fit, erosion how deep the rivers cut, steepest where slopes slide, settle how much soil stays in the valleys, gullies the fine grooves. Grass, soil, rock and snow are painted on by slope, water and height; the height, slope, rivers and soil maps also come out as pictures. Detail is points along one side: 512 for working, 1024 or more for a final render.	Земля, вылепленная собственными реками: горы, холмы или остров. Seed выбирает другую землю, scale задаёт, сколько гор поместится, erosion глубину речных русел, steepest крутизну, с которой осыпаются склоны, settle сколько почвы остаётся в долинах, gullies мелкие борозды. Трава, почва, камень и снег наносятся по уклону, воде и высоте; карты высоты, уклона, рек и почвы выводятся и как изображения. Detail это число точек по стороне: 512 для работы, 1024 и больше для финального рендера.
+Simulated sand and snow in a box. A ball, or the mesh on the source pin, starts as grains and falls; turn pour on to keep it coming. Sand slides until it rests at the sand angle, and damp sand holds together. Snow packs hard where it is pressed and crumbles where it is pulled. The collider mesh stands in the way and a Wind Field blows it about. Show it as points, or as one surface.	Симуляция песка и снега в коробке. Шар или меш на пине source начинается как крупинки и падает; включите pour, чтобы сыпалось дальше. Песок скользит, пока не ляжет под углом естественного откоса, а влажный песок держится вместе. Снег уплотняется там, где на него давят, и крошится там, где его тянут. Меш collider стоит на пути, а Wind Field сдувает частицы. Показывайте как точки или как единую поверхность.
+Simulated smoke and fire, drawn over the picture on its image pin. Smoke and heat leave a ball, or the mesh on the emitter pin, then rise, swirl and fade inside a box of air; the collider mesh stands in the way and a Wind Field blows it about. Raise fuel to get flames. With a Render 3D on the image pin the smoke sits inside that scene, behind and in front of its objects. Detail sets how fine the air is: higher looks better and costs more.	Симуляция дыма и огня, нарисованная поверх изображения на пине image. Дым и тепло выходят из шара или меша на пине emitter, затем поднимаются, клубятся и тают внутри коробки с воздухом; меш collider стоит на пути, а Wind Field сдувает их. Поднимите fuel, чтобы появилось пламя. С Render 3D на пине image дым находится внутри этой сцены, позади и впереди её объектов. Detail задаёт, насколько мелок воздух: чем выше, тем красивее и затратнее.
+Simulated water and thicker liquids in a box. A ball, or the mesh on the source pin, starts as liquid and falls; turn pour on to keep it coming, and raise pool to have something to fall into. It flows around the collider mesh and a Wind Field pushes it. Thickness takes it from water to honey. Wire it into Render 3D like any other shape. Detail sets how fine the liquid is: higher looks better and costs more.	Симуляция воды и более густых жидкостей в коробке. Шар или меш на пине source начинается как жидкость и падает; включите pour, чтобы лилось дальше, и поднимите pool, чтобы было куда падать. Жидкость обтекает меш collider, а Wind Field её толкает. Thickness ведёт от воды к мёду. Подключайте к Render 3D, как любую другую форму. Detail задаёт, насколько мелка жидкость: чем выше, тем красивее и затратнее.
+Wind for the simulations. Patch it into the wind pin of Cloth or Particle System: strength and direction give a steady push, gusts make it rise and fall, turbulence adds drifting swirls, vortex spins the air around an axis and pull draws it to the centre. Radius 0 blows everywhere; anything else keeps the wind inside that distance. Chain another Wind Field into its own pin to add them up. The arrows show which way the air moves.	Ветер для симуляций. Подключите к пину wind узла Cloth или Particle System: strength и direction дают постоянный напор, gusts заставляет его усиливаться и стихать, turbulence добавляет блуждающие завихрения, vortex вращает воздух вокруг оси, а pull тянет его к центру. Radius 0 дует везде; любое другое значение удерживает ветер в пределах этого расстояния. Подключите ещё один Wind Field к его собственному пину, чтобы сложить их. Стрелки показывают, куда движется воздух.
+How loud this module plays.	Громкость этого модуля.
+Moves the sound to the left or right.	Сдвигает звук влево или вправо.
+How much of the effect you hear: 0 is the dry sound, 1 is only the effect.	Сколько эффекта слышно: 0 — исходный звук, 1 — только эффект.
+Output level of this module.	Выходной уровень этого модуля.
+Changes the random pattern. The same seed always gives the same result.	Меняет случайный узор. Одинаковый seed всегда даёт одинаковый результат.
+How many copies of the sound play together. More copies sound thicker and wider.	Сколько копий звука играет вместе. Чем больше копий, тем звук толще и шире.
+Pulls the copies slightly out of tune with each other for a thicker sound. Does nothing with one copy.	Слегка расстраивает копии друг относительно друга для более толстого звука. С одной копией не действует.
+Fine tuning in cents (100 cents is one semitone).	Точная подстройка в центах (100 центов — один полутон).
+Moves the pitch up or down in semitones.	Повышает или понижает высоту тона в полутонах.
+The pitch it plays when no note cable is connected, in Hz.	Высота, которая звучит без подключённого кабеля нот, в Гц.
+How long each note takes to slide to its pitch from the last note. 0 jumps straight there.	Сколько времени нота скользит к своей высоте от предыдущей. 0 — сразу.
+How far pitch bend moves the pitch, in semitones.	Насколько pitch bend сдвигает высоту, в полутонах.
+Filter cutoff. Lower values remove more of the high end, so the sound gets darker.	Срез фильтра. Чем ниже, тем больше убирается верхов и тем темнее звук.
+Resonance boosts the sound right at the filter cutoff, for a sharper, ringing tone.	Резонанс усиливает звук на частоте среза фильтра, тон становится резче и звонче.
+Pushes the sound into soft distortion for more grit.	Подаёт звук в мягкий перегруз для большей грязи.
+Where in its wave each note starts.	С какого места волны начинается каждая нота.
+How strongly the FM input bends this sound's pitch.	Насколько сильно вход FM изгибает высоту этого звука.
+How fast the sound rises when a note starts.	Как быстро нарастает звук в начале ноты.
+How long the sound takes to fall away after it starts.	Сколько времени звук затухает после начала.
+The level the sound holds while the note is held down.	Уровень, который держится, пока нота нажата.
+How long the sound fades after you let go of the note.	Сколько звук затухает после того, как нота отпущена.
+How strongly the envelope moves what it controls.	Насколько сильно огибающая меняет то, чем управляет.
+Where playback starts in the sample.	С какого места сэмпла начинается воспроизведение.
+Where playback ends in the sample.	Где в сэмпле заканчивается воспроизведение.
+Hard sync restarts the wave early, adding bright, tearing overtones. 1 is off.	Жёсткая синхронизация перезапускает волну раньше и добавляет яркие рвущиеся обертоны. 1 — выключено.
+Moves through the frames of the wavetable to change the tone.	Перемещается по кадрам волновой таблицы и меняет тембр.
+How strongly the chosen warp mode bends the waveform.	Насколько выбранный режим warp искажает форму волны.
+Pitch ratio of the second wave used by the sync and cross-modulation warp modes.	Соотношение высоты второй волны для режимов warp с синхронизацией и перекрёстной модуляцией.
+Spreads the unison copies across left and right.	Разносит копии унисона по левому и правому каналу.
+Starts each unison copy at a random point in its wave, for a looser sound.	Запускает каждую копию унисона со случайного места волны, звук становится свободнее.
+Crossfades between engine A and engine B.	Плавно смешивает движок A и движок B.
+Level of oscillator 1.	Уровень осциллятора 1.
+Level of oscillator 2.	Уровень осциллятора 2.
+Pulse width of oscillator 1: turns a square wave from hollow to thin and nasal.	Ширина импульса осциллятора 1: меняет квадратную волну от полой к тонкой и гнусавой.
+How many copies of oscillator 1 stack together. More copies sound thicker.	Сколько копий осциллятора 1 складывается вместе. Чем больше, тем толще звук.
+Balance between oscillator 1 and oscillator 2.	Баланс между осциллятором 1 и осциллятором 2.
+Level of the sub oscillator, one octave below.	Уровень суб-осциллятора на октаву ниже.
+Adds white noise to the sound.	Добавляет к звуку белый шум.
+How much the filter follows the note: higher notes open it more.	Насколько фильтр следует за нотой: высокие ноты открывают его сильнее.
+Splits the stacked copies between left and right for a wider sound.	Разводит сложенные копии влево и вправо для более широкого звука.
+How strongly oscillator 2 bends the pitch of oscillator 1 (FM).	Насколько сильно осциллятор 2 изгибает высоту осциллятора 1 (FM).
+How hard the metal is struck.	Насколько сильно ударяют по металлу.
+How long the metal keeps ringing.	Как долго звенит металл.
+Low sounds more like a string, high more like a bell.	Низкие значения звучат скорее как струна, высокие — как колокол.
+Stereo width of the sound.	Ширина стереобазы звука.
+How hard the pick or hammer is: soft and dull up to hard and bright.	Жёсткость медиатора или молоточка: от мягкого и глухого до твёрдого и яркого.
+Where along the string it is played. Changes which overtones ring.	В каком месте струны играют. Меняет, какие обертоны звучат.
+How bright the string stays as it rings.	Насколько ярко звучит струна, пока звенит.
+How long a held note keeps ringing.	Как долго звучит удерживаемая нота.
+Stretches the upper overtones sharp, like a piano or a metal string.	Растягивает верхние обертоны вверх, как у фортепиано или металлической струны.
+Blends from the bare string into the resonance of its body.	Плавно переходит от голой струны к резонансу корпуса.
+How hard the bow presses on the string.	Насколько сильно смычок давит на струну.
+How hard you blow: soft and dark up to loud and bright.	Насколько сильно дуть: от тихого и тёмного до громкого и яркого.
+How bright the instrument sounds.	Насколько ярко звучит инструмент.
+How much air you hear in the breath.	Сколько воздуха слышно в дыхании.
+A gentle wobble in the breath.	Мягкое колебание в дыхании.
+How fast the breath comes in.	Как быстро появляется дыхание.
+How fast the breath fades out.	Как быстро затихает дыхание.
+How hard the hammer felt is: soft and round up to hard and bright.	Жёсткость войлока молоточка: от мягкого и круглого до твёрдого и яркого.
+How long a held note sings.	Как долго звучит удерживаемая нота.
+On the electric pianos, a wobble in volume or stereo position.	На электропианино — колебание громкости или положения в стерео.
+This operator's pitch as a multiple of the note's pitch.	Высота этого оператора как кратное высоты ноты.
+This operator's frequency in Hz while fixed is on.	Частота этого оператора в Гц, когда включён fixed.
+For a carrier, how loud it is. For a modulator, how much it changes the sound it feeds.	Для несущей — громкость. Для модулятора — насколько он меняет звук, который питает.
+Lets operator 4 modulate itself, from a brighter sine to a buzz.	Оператор 4 модулирует сам себя: от более яркого синуса до жужжания.
+Moves the vocal character up or down without changing the pitch.	Сдвигает характер голоса вверх или вниз, не меняя высоту.
+Thins the sound from the top. Fewer partials sound simpler.	Прореживает звук сверху. Чем меньше партиалов, тем проще звук.
+Crossfades, partial by partial, into the second sample.	Плавно переходит ко второму сэмплу, партиал за партиалом.
+How fast it moves through the sample, without changing the pitch.	Как быстро идёт по сэмплу, не меняя высоту.
+Level of the noisy part that is left over after the analysis.	Уровень шумовой части, оставшейся после анализа.
+How far the next roll jumps from the last one.	Насколько далеко следующий бросок уходит от предыдущего.
+Balance between the pitched part and the noisy part.	Баланс между тональной и шумовой частью.
+Level of the steady hiss in the noisy part.	Уровень ровного шипения в шумовой части.
+Level of the attack clicks in the noisy part.	Уровень щелчков атаки в шумовой части.
+Spreads the overtones further apart or closer together.	Раздвигает обертоны или сближает их.
+Warps the timing of the attacks and decays.	Искажает время атак и затуханий.
+0 keeps the grains in their original order. 1 sorts them fully.	0 оставляет зёрна в исходном порядке. 1 полностью сортирует их.
+Playback speed. The pitch moves with it, and below 0 plays backwards.	Скорость воспроизведения. Высота меняется вместе с ней, ниже 0 играет задом наперёд.
+Playback speed. The pitch moves with it.	Скорость воспроизведения. Высота меняется вместе с ней.
+Where in the sample each note starts, inside the start and end range.	С какого места сэмпла начинается каждая нота, внутри диапазона start и end.
+How long the sound takes to fade in.	Сколько времени звук плавно нарастает.
+How long the sound takes to fade out.	Сколько времени звук плавно затухает.
+How easily a new slice is found. Higher finds more slices.	Насколько легко находится новый срез. Чем выше, тем больше срезов.
+How many slices to keep.	Сколько срезов оставить.
+Where in the sample the grains are taken from.	Из какого места сэмпла берутся зёрна.
+Moves the grain position through the sample by itself. Below 0 goes backwards.	Сама двигает позицию зёрен по сэмплу. Ниже 0 — назад.
+Length of each grain.	Длина каждого зерна.
+How many grains play each second.	Сколько зёрен звучит в секунду.
+Random jitter in where each grain starts.	Случайный разброс места, где начинается каждое зерно.
+Random variation in each grain's length.	Случайное изменение длины каждого зерна.
+Random variation in each grain's pitch.	Случайное изменение высоты каждого зерна.
+Chance that a grain plays backwards.	Вероятность, что зерно сыграет задом наперёд.
+Scatters the grains between left and right.	Разбрасывает зёрна между левым и правым каналом.
+Stereo width of the grain cloud.	Ширина стереобазы облака зёрен.
+Blends from the live input (0) to the grains (1).	Смешивает живой вход (0) с зёрнами (1).
+How many times longer the sound becomes.	Во сколько раз длиннее становится звук.
+1 gives a smooth texture. Lower values keep more of the original attacks.	1 даёт гладкую текстуру. Меньшие значения сохраняют больше исходных атак.
+Shifts every frequency by the same amount in Hz, which sounds metallic.	Сдвигает каждую частоту на одинаковое число Гц, звучит металлически.
+Below 0 softens the start of each hit, above 0 makes it punchier.	Ниже 0 смягчает начало каждого удара, выше 0 делает его плотнее.
+Delays every second step for a shuffled groove.	Задерживает каждый второй шаг для свингового грува.
+How many steps loop.	Сколько шагов повторяется.
+Feeds this value straight into the equation, so turning it reshapes the wave.	Подаёт это значение прямо в уравнение, поэтому поворот меняет форму волны.
+Moves the center of the path across the image, which changes the tone.	Сдвигает центр траектории по изображению, что меняет тембр.
+Size of the path across the image, which changes the tone.	Размер траектории по изображению, что меняет тембр.
+Turns the path across the image.	Поворачивает траекторию по изображению.
+Frequency of the bottom row of the image.	Частота нижней строки изображения.
+Frequency of the top row of the image.	Частота верхней строки изображения.
+Parts of the image darker than this stay silent.	Части изображения темнее этого молчат.
+Pushes bright and dark parts of the image further apart.	Увеличивает разницу между светлыми и тёмными частями изображения.
+Moves the read position across the image by hand.	Вручную двигает позицию чтения по изображению.
+Shifts every note up or down in semitones.	Сдвигает каждую ноту вверх или вниз в полутонах.
+Changes how hard every note is played.	Меняет силу, с которой играется каждая нота.
+How hard the notes you play here are played.	С какой силой играются ноты, сыгранные здесь.
+Moves the keyboard up or down by octaves.	Сдвигает клавиатуру вверх или вниз на октавы.
+How much of each step the note sounds for.	Какую часть каждого шага звучит нота.
+How many octaves the pattern climbs through.	Через сколько октав проходит рисунок.
+Chance that each note gets through.	Вероятность, что каждая нота пройдёт.
+Lowest note that gets through.	Самая низкая нота, которая проходит.
+Highest note that gets through.	Самая высокая нота, которая проходит.
+Lowest note it can play.	Самая низкая нота, которую он может сыграть.
+Highest note it can play.	Самая высокая нота, которую он может сыграть.
+Largest step in semitones from one note to the next.	Наибольший шаг в полутонах от одной ноты к следующей.
+Spaces out the notes of a chord so they start one after another.	Разносит ноты аккорда, чтобы они начинались одна за другой.
+Random timing change for each note, for a human feel.	Случайное смещение времени каждой ноты для живого ощущения.
+Random change in how hard each note is played, for a human feel.	Случайное изменение силы каждой ноты для живого ощущения.
+Chance that a chord gets an extra note an octave up.	Вероятность, что аккорд получит лишнюю ноту на октаву выше.
+How many notes stack into each chord.	Сколько нот складывается в каждый аккорд.
+How many chords play before the progression loops.	Сколько аккордов звучит, прежде чем последовательность повторится.
+How much quieter each repeat gets.	Насколько тише становится каждый повтор.
+How many times each note repeats.	Сколько раз повторяется каждая нота.
+How long the effect keeps ringing after the sound stops.	Как долго звучит эффект после того, как звук стих.
+Sends the output back into the effect for a stronger result.	Возвращает выход обратно в эффект для более сильного результата.
+How strong the movement is.	Насколько сильно движение.
+Difference between left and right, for a wider sound.	Разница между левым и правым каналом для более широкого звука.
+Stereo width of the effect.	Ширина стереобазы эффекта.
+How big the space sounds.	Насколько большим кажется пространство.
+How fast the high end fades in the tail. Higher sounds darker.	Как быстро уходят верха в хвосте. Чем выше, тем темнее.
+A short gap before the reverb starts.	Короткая пауза перед началом реверберации.
+Time between the repeats.	Время между повторами.
+How many repeats you hear. Past 100 it builds up on purpose.	Сколько повторов слышно. Выше 100 повторы нарочно нарастают.
+Tilts the sound darker (left) or brighter (right).	Смещает звук темнее (влево) или ярче (вправо).
+Slow pitch drift, like old tape.	Медленный уход высоты, как у старой ленты.
+Fast pitch wobble, like old tape.	Быстрое дрожание высоты, как у старой ленты.
+Each repeat gets rounder and a little quieter, like hot tape.	Каждый повтор становится круглее и чуть тише, как на перегретой ленте.
+Smears the repeats into a wash without changing their timing.	Размывает повторы в пелену, не меняя их времени.
+Turns the repeats down while you play, so they don't cover the dry sound.	Приглушает повторы, пока вы играете, чтобы они не закрывали исходный звук.
+Level where the sound starts being turned down.	Уровень, с которого звук начинают приглушать.
+How strongly sound above the threshold is turned down.	Насколько сильно приглушается звук выше порога.
+How fast it reacts to loud sounds.	Как быстро реагирует на громкие звуки.
+How fast it lets go after the sound gets quieter.	Как быстро отпускает, когда звук становится тише.
+Gain added after compression to bring the level back up.	Усиление после компрессии, чтобы вернуть уровень.
+Level going into the limiter.	Уровень на входе лимитера.
+Level coming out of the limiter.	Уровень на выходе лимитера.
+How hard the sound is pushed into distortion.	Насколько сильно звук подаётся в искажение.
+Makes the distortion lopsided, which adds warmer overtones.	Делает искажение несимметричным, добавляя более тёплые обертоны.
+0 is warm and soft, 1 is harder and edgier.	0 — тёпло и мягко, 1 — жёстче и резче.
+Loop gain in feedback routing. It colours the sound and never howls.	Усиление петли в режиме обратной связи. Окрашивает звук и никогда не воет.
+Cutoff frequency of the filter.	Частота среза фильтра.
+How sharp the filter is. Higher rings more around its frequency.	Насколько острый фильтр. Чем выше, тем сильнее звенит около своей частоты.
+Boost or cut for the shelf and peak types.	Подъём или срез для типов shelf и peak.
+Sweeps the cutoff up and down on its own, in octaves.	Сам двигает срез вверх и вниз, в октавах.
+0 is mono, 1 leaves it as it is, 2 is extra wide.	0 — моно, 1 — без изменений, 2 — очень широко.
+Below this frequency the sound is made mono, which keeps the bass solid.	Ниже этой частоты звук становится моно, и бас остаётся плотным.
+Shifts the pitch in semitones.	Сдвигает высоту в полутонах.
+Length of the pieces it shifts. Longer is smoother, shorter is tighter.	Длина сдвигаемых кусочков. Длиннее — мягче, короче — плотнее.
+Base delay time of the effect.	Базовое время задержки эффекта.
+Where the sweep is centred.	Где находится центр развёртки.
+Lowers the sample rate for a gritty, aliased sound.	Понижает частоту дискретизации для грязного звука с алиасингом.
+Fewer bits sound noisier and harsher.	Чем меньше бит, тем шумнее и резче звук.
+Boosts or softens the start of each hit.	Усиливает или смягчает начало каждого удара.
+Boosts or softens the tail of each hit.	Усиливает или смягчает хвост каждого удара.
+Length of the slice that repeats.	Длина повторяемого кусочка.
+How many times it repeats.	Сколько раз повторяется.
+Frequency of the wave the sound is multiplied by. Gives bell-like tones.	Частота волны, на которую умножается звук. Даёт колокольные тона.
+How far the volume dips.	Насколько проседает громкость.
+Offset between left and right. 180 moves the sound from side to side.	Сдвиг между левым и правым каналом. 180 качает звук из стороны в сторону.
+Picks which shaping curve in the table is used.	Выбирает, какая кривая из таблицы используется.
+How hard the sound is pushed into the curve.	Насколько сильно звук подаётся в кривую.
+Left and right read different curves.	Левый и правый каналы читают разные кривые.
+Softens the curve for a darker sound.	Сглаживает кривую для более тёмного звука.
+Moves the resonators away from their even spacing.	Сдвигает резонаторы с их ровного расстояния.
+Makes the higher resonators die away faster.	Заставляет верхние резонаторы затухать быстрее.
+Quieter cycles fade back to the dry sound.	Более тихие циклы плавно возвращаются к исходному звуку.
+Length of the edges. Only for the square and triangle shapes.	Длина фронтов. Только для квадратной и треугольной формы.
+How long each frequency is smeared out, in ms.	Насколько долго размывается каждая частота, в мс.
+Blurs one end of the spectrum longer than the other.	Размывает один край спектра дольше, чем другой.
+Scrambles the phases for a softer, washier sound.	Перемешивает фазы для более мягкого, размытого звука.
+How strongly pitches are pulled to the scale.	Насколько сильно высоты притягиваются к гамме.
+How smoothly pitches slide to their new note.	Насколько плавно высоты скользят к новой ноте.
+Shifts the whole spectrum up or down.	Сдвигает весь спектр вверх или вниз.
+How far away the sound seems.	Насколько далёким кажется звук.
+Turns the sound up or down.	Делает звук громче или тише.
+Level of the incoming sound.	Уровень входящего звука.
+Crossfades from input A to input B.	Плавно переходит от входа A ко входу B.
+Lowest value the output reaches.	Наименьшее значение, которого достигает выход.
+Highest value the output reaches.	Наибольшее значение, которого достигает выход.
+How fast it runs, in cycles per second.	Как быстро работает, в циклах в секунду.
+Shifts where in its cycle the wave is.	Сдвигает, в каком месте цикла находится волна.
+Smooths the jumps between one value and the next.	Сглаживает скачки между значениями.
+Value used while nothing is plugged into this input.	Значение, которое используется, пока к этому входу ничего не подключено.
+Input value that maps to out low.	Входное значение, которое переводится в out low.
+Input value that maps to out high.	Входное значение, которое переводится в out high.
+Output value when the input is at in low.	Выходное значение, когда вход равен in low.
+Output value when the input is at in high.	Выходное значение, когда вход равен in high.
+Multiplies the result.	Умножает результат.
+Adds to the result.	Прибавляется к результату.
+How long the output takes to slide to a new value, in ms.	Сколько выход скользит к новому значению, в мс.
+Zoom (keys)	Масштаб (клавиши)
+With the pointer over the canvas, + or = zooms in and - zooms out, about the pointer. Not while the pointer is on a Keyboard module, which uses - and = for its octave	Когда указатель над холстом, + или = приближает, а - отдаляет, относительно указателя. Кроме случая, когда указатель на модуле Keyboard: там - и = меняют его октаву
+Zoom (drag)	Масштаб (перетаскивание)
+Drag up or right to zoom in, down or left to zoom out, about where the drag began. For a mouse with no wheel, or a pen whose button sends the middle click	Тяните вверх или вправо, чтобы приблизить, вниз или влево, чтобы отдалить, относительно места, где началось перетаскивание. Для мыши без колеса или пера, кнопка которого отправляет средний щелчок
+Zoom in or out; the bare keys zoom at the pointer, and so do {mod} or Alt with the wheel, or Ctrl + middle drag (up or right zooms in)	Приблизить или отдалить; клавиши без модификаторов масштабируют у указателя, как и {mod} или Alt с колесом, или Ctrl + перетаскивание средней кнопкой (вверх или вправо приближает)
+Context Menu	Контекстное меню
+For a trackpad or pen with no scroll. Hold Alt and drag with the right button: up and down zoom and scroll like the wheel (up zooms in), left and right scroll sideways. Ctrl and Shift work as with the wheel.	Для трекпада или пера без прокрутки. Удерживайте Alt и тяните правой кнопкой: вверх и вниз масштабирует и прокручивает как колесо (вверх приближает), влево и вправо прокручивает по горизонтали. Ctrl и Shift работают так же, как с колесом.
+Open the right-click menu of whatever is under the pointer, for a trackpad or pen without a right button	Открывает меню правого клика для того, что под указателем, для трекпада или пера без правой кнопки
+Pen & trackpad	Перо и трекпад
+Scroll (pen or trackpad)	Прокрутка (перо или трекпад)
+Scroll with Alt + right drag	Прокрутка через Alt + правое перетаскивание
+The Menu key or Shift+F10 opens the menu under the pointer, with this on or off.	Клавиша Menu или Shift+F10 открывает меню под указателем, независимо от этой настройки.
+With Settings > Canvas & Workspace > Scroll with Alt + right drag on: drag up or down to zoom and scroll like the wheel, left or right to scroll sideways	Когда включено Настройки > Холст и рабочее пространство > Прокрутка через Alt + правое перетаскивание: тяните вверх или вниз, чтобы масштабировать и прокручивать как колесом, влево или вправо для горизонтальной прокрутки
+Zoom Time	Масштаб времени
+Zoom the time in or out around the middle of the view; H (Hand) drags to move along it	Приближает или отдаляет время вокруг центра вида; H (Рука) перетаскивает, чтобы двигаться по нему
+Light mode	Облегчённый режим
+For older laptops: Infinite draws the interface and visuals at 30 frames a second at most, with Vsync on or off, so drawing uses less of the processor and graphics chip.	Для старых ноутбуков: Infinite рисует интерфейс и визуалы не чаще 30 кадров в секунду, с вертикальной синхронизацией или без неё, поэтому отрисовка меньше нагружает процессор и видеочип.

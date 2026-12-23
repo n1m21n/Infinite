@@ -152,7 +152,7 @@ Other things that consistently help:
 3. If it declares an output or assigns `publish`, is the expression provably
    frame-domain (§4) - built only from `t`/`param`s/`reduce.*`, never raw
    `P`/`N`/`Cd`?
-4. Build (`cmake --build build -j 8`) checks the C++ string compiles, not
+4. Build (`python3 scripts/ibuild.py build`) checks the C++ string compiles, not
    that the Field kernel text itself is valid - that's checked at
    preset-load time inside the running app. Say so explicitly and ask for a
    one-time visual check rather than claiming the kernel itself is verified.

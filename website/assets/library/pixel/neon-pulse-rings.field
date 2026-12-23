@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Neon Pulse Rings",
+    "author": "Infinite",
+    "description": "Concentric tempo rings pulsing outward behind a swaying metronome arm in lime, pink, and sky ink from the Creative Studio neon-hit palette.",
+    "domain": "pixel",
+    "palette": "neon-hit",
+    "reference_loop": "taste-thermal-metronome-beats-out-concen"
+  },
+  "device": {
+    "code": "# Neon Pulse Rings (Field Pixel)\n# Palette: Creative Studio \"neon-hit\"\n# Reference mood: steady swinging arm sending out rhythmic rings\nparam float tempo = 2.1 [0.6, 5.0];\nparam float ringFreq = 18.0 [6.0, 32.0];\nparam float armSwing = 0.48 [0.1, 0.85];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nbg = vec3(0.078, 0.059, 0.086);\ncream = vec3(0.957, 0.945, 0.918);\nlime = vec3(0.722, 1.000, 0.235);\npink = vec3(1.000, 0.561, 0.847);\nsky = vec3(0.220, 0.910, 1.000);\n\nq = vec2(p.x, p.y + 0.34);\nr = length(q);\ncol = clamp(bg + sky * smoothstep(0.84, 0.98, sin((r - t * 0.38) * ringFreq)) * smoothstep(0.95, 0.12, r) * 0.72, 0.0, 1.0);\ncol = clamp(col + pink * smoothstep(0.84, 0.98, sin((r - t * 0.26) * 12.0 + 1.4)) * smoothstep(0.95, 0.12, r) * 0.65, 0.0, 1.0);\ncol = clamp(col + lime * smoothstep(0.84, 0.98, sin((r - t * 0.48) * 22.0 + 2.8)) * smoothstep(0.95, 0.12, r) * 0.70, 0.0, 1.0);\n",
+    "params": {
+      "tempo": 2.1,
+      "ringFreq": 18.0,
+      "armSwing": 0.48
+    }
+  }
+}

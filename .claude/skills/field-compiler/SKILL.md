@@ -21,9 +21,9 @@ its syntax and domain model. Cross-links:
 
 ## 0. Invariants
 
-1. **Clean room.** Never read Kronos, Cmajor, SuperCollider or BespokeSynth
-   source. Cite the Kronos *paper* (Norilo, CMJ 39:4, 2015) freely. Faust
-   (LGPL), ChucK, and Houdini VEX docs are safe to read.
+1. **Clean room.** AGENTS.md rule 1: open-source code of any licence (GPL included)
+   may be read to understand a technique, never copied or transcribed. Cite the
+   Kronos *paper* (Norilo, CMJ 39:4, 2015) freely.
 2. **The typed IR is the durable asset, not the syntax.** Syntax is a
    front-end; backends are back-ends; the IR outlives both. Any change that
    makes the IR harder to retarget is a regression even if every test passes.

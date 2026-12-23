@@ -322,6 +322,7 @@ inline struct Op
       float cropWas[4] = { 0, 0, 0, 0 };   // 5: the crop box before the drag
       ImVec2 quadWas[4];              // 5: the Perspective Crop quad before the drag
       float zoom0 = 1.0f;             // 19: the zoom as the drag began
+      bool zoomByMiddle = false;      // 19: began as Ctrl + middle drag (held by the middle button, up or right zooms in)
       float angle0 = 0.0f;            // 22: the view angle as the turn began
    } sOp;
 // The 3D gizmo on a 3D layer: 0 move, 1 rotate, 2 scale (W / E / R, like the 3D View).
@@ -1072,6 +1073,18 @@ inline std::string sLastRender, sStillPath;
 bool EndsWith(const std::string& text, const char* tail);
 [[maybe_unused]] inline int sAuditDialogs = 0;   // UI audit: native dialogs it asked for (and did not open)
 bool AuditNoDialog();
+// An agent's call in progress (View2DActions.cpp): file dialogs take its path.
+inline struct AgentFileAsk
+{
+   bool on = false, asked = false;
+   std::string path;
+} sAgentFile;
+std::string AskSaveFile(const std::string& name, const std::string& ext);
+std::string AskSaveRender(const std::string& name, bool video);
+std::string AskOpenImage();
+std::vector<std::string> AskOpenFiles(const char* title, const std::vector<std::string>& exts);
+void PixelSelectionMenu(Scene2DNode* doc);
+void HandleDocKeys(Scene2DNode* doc, bool cmd, bool shift, bool alt);
 void RenderImage();
 void RenderAnimation(Scene2DNode* doc);
 void PumpStill();
@@ -2433,6 +2446,11 @@ std::string DocLabel(const GraphNode* gn);
 void ClipLayers(Scene2DNode* doc, const std::vector<int>& ids);
 std::vector<Scene2DNode::Layer> ClipFor(Scene2DNode* doc);
 void DrawDocPicker(Scene2DNode* doc, float w);
+void DocumentRows(Scene2DNode* doc);
+void AdjustmentRows(Scene2DNode* doc, Layer& layer, const std::string& winKey, int& deleteId);
+void BrushPresetRows();
+void DeformRows(Shape& shape);
+void TraceRow(Scene2DNode* doc);
 void DrawSide(Scene2DNode* doc, float panelW);
 void DeleteDoc(Scene2DNode* doc);
 void ConvertToDraw(Scene2DNode* doc, int id);

@@ -28,6 +28,8 @@ namespace
 class AudioGainNode : public AudioNode
 {
 public:
+   bool SupportsMultichannel() const override { return true; }
+
    void PrepareToPlay(double sampleRate, int /*maxBlockSize*/) override
    {
       mMailbox.PrepareToPlay(sampleRate);
@@ -43,7 +45,7 @@ public:
          const float linear = mGainCache.Get(mMailbox.SmoothedValue(kGainDbParam));
          for (int ch = 0; ch < buffer.numChannels; ch++)
          {
-            const float s = (in != nullptr) ? in->channels[ch][i] : 0.0f;
+            const float s = (in != nullptr && ch < in->numChannels) ? in->channels[ch][i] : 0.0f;
             const float v = s * linear;
             buffer.channels[ch][i] = v;
             peak = std::max(peak, std::fabs(v));
@@ -328,7 +330,18 @@ public:
             {
                if (inputs[s] == nullptr)
                   continue;
-               const float in = inputs[s]->channels[ch][i];
+               float in = 0.0f;
+               if (inputs[s]->numChannels > output.numChannels)
+               {
+                  // Multichannel polyphonic bus into stereo/mono Mixer: sum all
+                  // voice lanes equally so no voice is dropped or hard-panned.
+                  for (int vc = 0; vc < inputs[s]->numChannels; vc++)
+                     in += inputs[s]->channels[vc][i];
+               }
+               else
+               {
+                  in = inputs[s]->channels[std::min(ch, std::max(0, inputs[s]->numChannels - 1))][i];
+               }
                const float g = right ? gR[s] : gL[s];
                const float v = in * linear[s] * g;
                sum += v;

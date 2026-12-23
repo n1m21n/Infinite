@@ -1,0 +1,62 @@
+{
+ "01": {
+  "today_K3_3way": 0.394,
+  "today_K3_eyes": 0.547,
+  "today_K10_3way": 0.403,
+  "today_K10_eyes": 0.529,
+  "new_K3_3way": 0.563,
+  "new_K3_eyes": 0.816,
+  "new_K10_3way": 0.633,
+  "new_K10_eyes": 0.883
+ },
+ "02": {
+  "today_K3_3way": 0.438,
+  "today_K3_eyes": 0.582,
+  "today_K10_3way": 0.459,
+  "today_K10_eyes": 0.567,
+  "new_K3_3way": 0.587,
+  "new_K3_eyes": 0.807,
+  "new_K10_3way": 0.614,
+  "new_K10_eyes": 0.804
+ },
+ "03": {
+  "today_K3_3way": 0.524,
+  "today_K3_eyes": 0.644,
+  "today_K10_3way": 0.56,
+  "today_K10_eyes": 0.615,
+  "new_K3_3way": 0.56,
+  "new_K3_eyes": 0.644,
+  "new_K10_3way": 0.58,
+  "new_K10_eyes": 0.66
+ },
+ "04": {
+  "today_K3_3way": 0.487,
+  "today_K3_eyes": 0.663,
+  "today_K10_3way": 0.552,
+  "today_K10_eyes": 0.632,
+  "new_K3_3way": 0.41,
+  "new_K3_eyes": 0.577,
+  "new_K10_3way": 0.422,
+  "new_K10_eyes": 0.589
+ },
+ "05": {
+  "today_K3_3way": 0.481,
+  "today_K3_eyes": 0.643,
+  "today_K10_3way": 0.526,
+  "today_K10_eyes": 0.692,
+  "new_K3_3way": 0.668,
+  "new_K3_eyes": 0.773,
+  "new_K10_3way": 0.723,
+  "new_K10_eyes": 0.812
+ },
+ "06": {
+  "today_K3_3way": 0.33,
+  "today_K3_eyes": 0.441,
+  "today_K10_3way": 0.324,
+  "today_K10_eyes": 0.431,
+  "new_K3_3way": 0.553,
+  "new_K3_eyes": 0.82,
+  "new_K10_3way": 0.577,
+  "new_K10_eyes": 0.868
+ }
+}

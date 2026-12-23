@@ -15,6 +15,74 @@
 
 namespace
 {
+   // Case-insensitive joint name matcher for auto-populating RigPose slots on load.
+   // Prefers an exact match, then falls back to a substring match (avoiding *_end
+   // leaf markers when a primary joint exists).
+   int FindRigJoint(const std::vector<GltfImport::GltfJoint>& joints, const char* const* patterns, int patternCount)
+   {
+      auto toLower = [](const std::string& s) {
+         std::string out = s;
+         for (char& c : out)
+            c = (char)std::tolower((unsigned char)c);
+         return out;
+      };
+      auto endsWithEnd = [](const std::string& lower) {
+         return lower.size() >= 4 &&
+                (lower.compare(lower.size() - 4, 4, "_end") == 0 ||
+                 lower.compare(lower.size() - 4, 4, ".end") == 0);
+      };
+
+      int substringMatch = -1;
+      int fallbackEndMatch = -1;
+      for (int j = 0; j < (int)joints.size(); j++)
+      {
+         const std::string lower = toLower(joints[j].name);
+         for (int p = 0; p < patternCount; p++)
+         {
+            if (lower == patterns[p])
+               return j;
+            if (lower.find(patterns[p]) != std::string::npos)
+            {
+               if (!endsWithEnd(lower))
+               {
+                  if (substringMatch < 0)
+                     substringMatch = j;
+               }
+               else if (fallbackEndMatch < 0)
+               {
+                  fallbackEndMatch = j;
+               }
+            }
+         }
+      }
+      return substringMatch >= 0 ? substringMatch : fallbackEndMatch;
+   }
+
+   void AutoPopulateHeadPoseSlots(RigPose& pose, const std::vector<GltfImport::GltfJoint>& joints)
+   {
+      if (joints.empty())
+         return;
+      static const char* const kHead[] = { "head" };
+      static const char* const kNeck[] = { "neck" };
+      static const char* const kJaw[] = { "jaw" };
+      static const char* const kLeftEye[] = { "lefteye", "eye_l", "left_eye", "eye.l" };
+      static const char* const kRightEye[] = { "righteye", "eye_r", "right_eye", "eye.r" };
+      struct SlotGroup { const char* const* patterns; int count; };
+      const SlotGroup groups[] = {
+         { kHead, 1 },
+         { kNeck, 1 },
+         { kJaw, 1 },
+         { kLeftEye, 4 },
+         { kRightEye, 4 },
+      };
+      for (const SlotGroup& g : groups)
+      {
+         const int j = FindRigJoint(joints, g.patterns, g.count);
+         if (j >= 0)
+            pose.Slot(j, true);
+      }
+   }
+
    struct RawModelData
    {
       std::vector<Platform::ModelVertex> vertices;
@@ -162,6 +230,7 @@ bool ModelSourceNode::Load(const std::string& path)
             for (int i = 0; i < kMaxMorphs; i++)
                morph[i] = i < (int)mRig.morphDefaults.size() ? mRig.morphDefaults[i] : 0.0f;
             pose.Clear();
+            AutoPopulateHeadPoseSlots(pose, mRig.joints);
          }
          std::string rig;
          if (!mRig.joints.empty())
@@ -473,7 +542,8 @@ void ModelSourceNode::UpdatePose()
    }
 
    std::vector<float> weights(mRig.morphDeltas.size(), 0.0f);
-   for (int i = 0; i < MorphCount(); i++)
+   const int morphCount = std::min<int>(MorphCount(), (int)weights.size());
+   for (int i = 0; i < morphCount; i++)
       weights[i] = morph[i];
 
    std::vector<float> key;

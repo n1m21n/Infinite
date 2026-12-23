@@ -16,7 +16,7 @@ step_verify() {
         .claude/skills/run-infinite-hygiene/driver.sh "${@:2}"
     else
         echo "    run-infinite-hygiene driver not found, doing a plain build instead"
-        cmake --build build -j"$(sysctl -n hw.ncpu)"
+        python3 scripts/ibuild.py run -- cmake --build build -j"$(python3 scripts/ibuild.py jobs 2>/dev/null || echo 2)"
     fi
 }
 

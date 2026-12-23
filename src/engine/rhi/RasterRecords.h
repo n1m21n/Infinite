@@ -50,6 +50,7 @@ namespace rr
       m.fimg2 = (float)(in.fieldImage[2] + 1); m.fimg3 = (float)(in.fieldImage[3] + 1);
       std::memcpy(&m.p0, in.fieldParams, sizeof(in.fieldParams)); // row 3.4: knobs live, no relink
       m.strandFrom = (float)(in.strandFrom + 1); // row 5.2: the shadow rays tell strands from solids
+      m.tint = in.tint ? 1.0f : 0.0f;
       m.objRand = in.objRand;                    // row 7.2: Shade Geometry's random
       std::memcpy(&m.unlit, &in.unlitMask, 4);   // row 4.2: light linking, the bits as they are
       std::memcpy(&m.noShadow, &in.noShadowMask, 4); // row 4.2: shadow linking

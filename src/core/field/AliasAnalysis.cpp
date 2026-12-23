@@ -90,6 +90,13 @@ namespace Field
                case SampleOp::LoadBinHz:
                case SampleOp::LoadHop:
                case SampleOp::BinAt: return why = "spectral program", true;
+               case SampleOp::SvfLp:
+               case SampleOp::SvfHp:
+               case SampleOp::SvfBp:
+               case SampleOp::OnePole:
+               case SampleOp::DcBlock:
+               case SampleOp::AdaaTanh:
+               case SampleOp::Allpass: return why = "DSP intrinsic", true;
                default: break;
             }
          return false;

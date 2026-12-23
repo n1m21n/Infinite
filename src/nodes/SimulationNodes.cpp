@@ -27,6 +27,9 @@ namespace
    // otherwise hand the accumulator a huge dt and make the simulation run a
    // thousand steps at once to catch up. Time is dropped instead.
    const float kMaxCatchUp = 0.25f;
+
+   // Most pieces a particle's step is cut into while it flies near a collider.
+   constexpr int kColliderHops = 4;
 }
 
 const std::vector<std::string>& ParticleSystemNode::EmitShapeNames() { return kEmitShapeNames; }
@@ -254,6 +257,9 @@ void ParticleSystemNode::StepRange(size_t begin, size_t end, float dt)
    const bool keepColor = copySourceColor && EmittingFromInput();
    const float sCurve = std::max(0.05f, sizeCurve);
    const float cCurve = std::max(0.05f, colorCurve);
+   const bool windy = !mFields.empty();
+   const bool solid = collider != nullptr && mCol.Active();
+   const simshared::WindUse use = SimForces::Use(mFields, mSimSeconds);
 
    for (size_t i = begin; i < end; i++)
    {
@@ -272,6 +278,14 @@ void ParticleSystemNode::StepRange(size_t begin, size_t end, float dt)
       p.vy += gravityY * dt;
       p.vz += gravityZ * dt;
 
+      if (windy)
+      {
+         const simshared::float3 w = simshared::windAt(mFields.data(), use, simshared::float3(p.px, p.py, p.pz));
+         p.vx += w.x * invMass * dt;
+         p.vy += w.y * invMass * dt;
+         p.vz += w.z * invMass * dt;
+      }
+
       if (turb > 0.0f)
       {
          const float s = turbulenceScale;
@@ -284,9 +298,64 @@ void ParticleSystemNode::StepRange(size_t begin, size_t end, float dt)
       p.vy *= dragFactor;
       p.vz *= dragFactor;
 
-      p.px += p.vx * dt;
-      p.py += p.vy * dt;
-      p.pz += p.vz * dt;
+      if (solid)
+      {
+         // Short hops, so a fast particle meets a thin wall instead of stepping over it.
+         const simshared::ColliderP& g = mCol.Params();
+         const float hop = std::sqrt(p.vx * p.vx + p.vy * p.vy + p.vz * p.vz) * dt;
+         const int hops = std::max(1, std::min(kColliderHops, (int)std::ceil(hop / (g.lo.w * 0.5f))));
+         const float hdt = dt / (float)hops;
+         for (int h = 0; h < hops; h++)
+         {
+            p.px += p.vx * hdt;
+            p.py += p.vy * hdt;
+            p.pz += p.vz * hdt;
+            const simshared::ColliderHit hit = simshared::colliderNear(mCol.Tris().As<simshared::float4>(), mCol.GridTri().As<unsigned int>(), mCol.GridDist().As<float>(),
+                                                                       g, simshared::float3(p.px, p.py, p.pz), 0.0f, mColReach);
+            if (hit.found == 0 || hit.side >= 0.0f || hit.dist > mColReach)
+               continue;
+            // How fast the surface itself moves there, so a swung bat throws what it hits.
+            const Mat4& b = mColBack;
+            const float sx = (p.px - (b.m[0] * p.px + b.m[4] * p.py + b.m[8] * p.pz + b.m[12])) * mColRate;
+            const float sy = (p.py - (b.m[1] * p.px + b.m[5] * p.py + b.m[9] * p.pz + b.m[13])) * mColRate;
+            const float sz = (p.pz - (b.m[2] * p.px + b.m[6] * p.py + b.m[10] * p.pz + b.m[14])) * mColRate;
+            float rx = p.vx - sx, ry = p.vy - sy, rz = p.vz - sz;
+            const float nx = hit.normal.x, ny = hit.normal.y, nz = hit.normal.z;
+            const float into = rx * nx + ry * ny + rz * nz;
+            if (into >= 0.0f)
+               continue;   // already on its way out (born inside, or behind an open sheet)
+            rx -= into * nx; ry -= into * ny; rz -= into * nz;
+            const float slide = std::sqrt(rx * rx + ry * ry + rz * rz);
+            const float keep = slide > 1e-6f ? std::max(0.0f, 1.0f + groundFriction * into * (1.0f + groundBounce) / slide) : 0.0f;
+            const float out = -groundBounce * into;
+            p.vx = sx + rx * keep + nx * out;
+            p.vy = sy + ry * keep + ny * out;
+            p.vz = sz + rz * keep + nz * out;
+            p.px -= hit.side * nx;
+            p.py -= hit.side * ny;
+            p.pz -= hit.side * nz;
+         }
+      }
+      else
+      {
+         p.px += p.vx * dt;
+         p.py += p.vy * dt;
+         p.pz += p.vz * dt;
+      }
+
+      if (groundEnabled && p.py < groundHeight)
+      {
+         p.py = groundHeight;
+         if (p.vy < 0.0f)
+         {
+            // What sliding loses is a share of what the ground stopped, so a resting particle slows as on a real floor.
+            const float slide = std::sqrt(p.vx * p.vx + p.vz * p.vz);
+            const float keep = slide > 1e-6f ? std::max(0.0f, 1.0f + groundFriction * p.vy * (1.0f + groundBounce) / slide) : 0.0f;
+            p.vx *= keep;
+            p.vz *= keep;
+            p.vy *= -groundBounce;
+         }
+      }
 
       const float t = (p.life > 0.0f) ? std::min(1.0f, p.age / p.life) : 0.0f;
       const float ts = sCurve == 1.0f ? t : std::pow(t, sCurve);
@@ -561,7 +630,149 @@ namespace
       "   return fract(v) * 2.0 - 1.0;\n"
       "}\n";
 
-   std::string ParticleSimSource()
+   // The Wind Field maths of nodes/SimWind.h, word for word in GLSL, plus the ground.
+   const char* const kParticleExtrasGlsl =
+      "uniform vec4 uWind[40];\n"   // 8 fields, 5 texels each: push, centre, axis, noise, more
+      "uniform int uWindCount;\n"
+      "uniform float uWindTime;\n"
+      "uniform float uInvMass;\n"
+      "uniform int uGround;\n"
+      "uniform vec3 uGroundSet;\n"  // height, bounce, friction
+      "uint windHash(int x, int y, int z, uint seed) {\n"
+      "   uint h = uint(x) * 0x8da6b343u ^ uint(y) * 0xd8163841u ^ uint(z) * 0xcb1ab31fu ^ seed * 0x9e3779b9u;\n"
+      "   h ^= h >> 15; h *= 0x2c1b3c6du;\n"
+      "   h ^= h >> 12; h *= 0x297a2d39u;\n"
+      "   h ^= h >> 15;\n"
+      "   return h;\n"
+      "}\n"
+      "vec3 windCurl(vec3 p, uint seed) {\n"
+      "   vec3 f = floor(p);\n"
+      "   ivec3 c = ivec3(f);\n"
+      "   vec3 u = p - f;\n"
+      "   vec3 s = u * u * u * (u * (u * 6.0 - 15.0) + 10.0);\n"
+      "   vec3 d = 30.0 * u * u * (u * (u - 2.0) + 1.0);\n"
+      "   vec3 gx = vec3(0.0), gy = vec3(0.0), gz = vec3(0.0);\n"
+      "   for (int i = 0; i < 8; i++) {\n"
+      "      int ox = i & 1, oy = (i >> 1) & 1, oz = i >> 2;\n"
+      "      uint h = windHash(c.x + ox, c.y + oy, c.z + oz, seed);\n"
+      "      vec3 v = vec3(float(h & 1023u), float((h >> 10) & 1023u), float((h >> 20) & 1023u)) / 511.5 - 1.0;\n"
+      "      float wx = ox == 1 ? s.x : 1.0 - s.x;\n"
+      "      float wy = oy == 1 ? s.y : 1.0 - s.y;\n"
+      "      float wz = oz == 1 ? s.z : 1.0 - s.z;\n"
+      "      gx += v * ((ox == 1 ? d.x : -d.x) * wy * wz);\n"
+      "      gy += v * (wx * (oy == 1 ? d.y : -d.y) * wz);\n"
+      "      gz += v * (wx * wy * (oz == 1 ? d.z : -d.z));\n"
+      "   }\n"
+      "   return vec3(gy.z - gz.y, gz.x - gx.z, gx.y - gy.x);\n"
+      "}\n"
+      "float windGust(float t, uint seed) {\n"
+      "   float f = floor(t);\n"
+      "   float u = t - f;\n"
+      "   float a = float(windHash(int(f), 0, 0, seed) & 65535u) / 32767.5 - 1.0;\n"
+      "   float b = float(windHash(int(f) + 1, 0, 0, seed) & 65535u) / 32767.5 - 1.0;\n"
+      "   return a + (b - a) * u * u * (3.0 - 2.0 * u);\n"
+      "}\n"
+      "vec3 windOne(int k, vec3 p, float t) {\n"
+      "   vec4 wPush = uWind[k * 5], wCentre = uWind[k * 5 + 1], wAxis = uWind[k * 5 + 2];\n"
+      "   vec4 wNoise = uWind[k * 5 + 3], wMore = uWind[k * 5 + 4];\n"
+      "   vec3 r = p - wCentre.xyz;\n"
+      "   float dist = length(r);\n"
+      "   float fall = 1.0;\n"
+      "   if (wCentre.w > 0.0) {\n"
+      "      float q = dist / wCentre.w;\n"
+      "      if (q >= 1.0) return vec3(0.0);\n"
+      "      fall = (1.0 - q * q) * (1.0 - q * q);\n"
+      "   }\n"
+      "   uint seed = uint(wMore.y);\n"
+      "   vec3 push = wPush.xyz;\n"
+      "   float speed = length(push);\n"
+      "   vec3 a = push;\n"
+      "   if (wPush.w > 0.0 && speed > 0.0) {\n"
+      "      float along = dot(p, push) / speed;\n"
+      "      a = push * max(0.0, 1.0 + wPush.w * windGust(t * wNoise.w - along * 0.35, seed + 7u));\n"
+      "   }\n"
+      "   if (wNoise.x > 0.0) {\n"
+      "      vec3 way = speed > 0.0 ? push / speed : vec3(0.37, 0.74, 0.56);\n"
+      "      vec3 q = (p - way * (wNoise.z * t)) * wNoise.y;\n"
+      "      a += (windCurl(q, seed) + windCurl(q * 2.03 + 17.1, seed + 1u) * 0.4) * (wNoise.x * 0.7);\n"
+      "   }\n"
+      "   if (dist > 1e-5) {\n"
+      "      vec3 side = cross(wAxis.xyz, r);\n"
+      "      float sl = length(side);\n"
+      "      if (wAxis.w != 0.0 && sl > 1e-5) a += side * (wAxis.w * min(1.0, sl * 4.0) / sl);\n"
+      "      a -= r * (wMore.x * min(1.0, dist * 4.0) / dist);\n"
+      "   }\n"
+      "   return a * fall;\n"
+      "}\n";
+
+   // nodes/SimCollide.h's nearest-triangle query, reading its grid and triangles from textures.
+   const char* const kParticleColliderGlsl =
+      "uniform sampler2D uColGrid;\n"
+      "uniform sampler2D uColTris;\n"
+      "uniform vec4 uColLo;\n"       // corner, cell size
+      "uniform ivec3 uColSize;\n"
+      "uniform float uColReach;\n"
+      "uniform mat4 uColBack;\n"
+      "uniform float uColRate;\n"
+      "vec2 colGrid(ivec3 g) {\n"
+      "   int j = g.x + uColSize.x * (g.y + uColSize.y * g.z);\n"
+      "   return texelFetch(uColGrid, ivec2(j & 2047, j >> 11), 0).xy;\n"
+      "}\n"
+      "vec3 colTri(int j) { return texelFetch(uColTris, ivec2(j & 2047, j >> 11), 0).xyz; }\n"
+      "vec3 colClosest(vec3 p, vec3 a, vec3 b, vec3 c) {\n"
+      "   vec3 ab = b - a, ac = c - a, ap = p - a;\n"
+      "   float d1 = dot(ab, ap), d2 = dot(ac, ap);\n"
+      "   if (d1 <= 0.0 && d2 <= 0.0) return a;\n"
+      "   vec3 bp = p - b;\n"
+      "   float d3 = dot(ab, bp), d4 = dot(ac, bp);\n"
+      "   if (d3 >= 0.0 && d4 <= d3) return b;\n"
+      "   float vc = d1 * d4 - d3 * d2;\n"
+      "   if (vc <= 0.0 && d1 >= 0.0 && d3 <= 0.0) return a + ab * (d1 / (d1 - d3));\n"
+      "   vec3 cp = p - c;\n"
+      "   float d5 = dot(ab, cp), d6 = dot(ac, cp);\n"
+      "   if (d6 >= 0.0 && d5 <= d6) return c;\n"
+      "   float vb = d5 * d2 - d1 * d6;\n"
+      "   if (vb <= 0.0 && d2 >= 0.0 && d6 <= 0.0) return a + ac * (d2 / (d2 - d6));\n"
+      "   float va = d3 * d6 - d5 * d4;\n"
+      "   if (va <= 0.0 && d4 - d3 >= 0.0 && d5 - d6 >= 0.0) return b + (c - b) * ((d4 - d3) / ((d4 - d3) + (d5 - d6)));\n"
+      "   float denom = 1.0 / (va + vb + vc);\n"
+      "   return a + ab * (vb * denom) + ac * (vc * denom);\n"
+      "}\n"
+      "void collide(inout vec3 p, inout vec3 vel) {\n"
+      "   vec3 f = (p - uColLo.xyz) / uColLo.w;\n"
+      "   if (!all(greaterThanEqual(f, vec3(0.0)))) return;\n"
+      "   if (any(greaterThanEqual(f, vec3(uColSize - 1)))) return;\n"
+      "   ivec3 c = ivec3(f);\n"
+      "   float d = colGrid(ivec3(f + 0.5)).y;\n"
+      "   if (d > uColLo.w * 0.9 || d < -(uColReach + uColLo.w * 0.9)) return;\n"
+      "   float bestD = 1e30, bestSide = 0.0;\n"
+      "   vec3 n = vec3(0.0);\n"
+      "   int last = -1, best = -1;\n"
+      "   for (int k = 0; k < 8; k++) {\n"
+      "      int t = int(colGrid(c + ivec3(k & 1, (k >> 1) & 1, k >> 2)).x);\n"
+      "      if (t < 0 || t == last || t == best) continue;\n"
+      "      last = t;\n"
+      "      vec3 off = p - colClosest(p, colTri(t * 4), colTri(t * 4 + 1), colTri(t * 4 + 2));\n"
+      "      float dist = length(off);\n"
+      "      vec3 tn = colTri(t * 4 + 3);\n"
+      "      float side = dot(off, tn);\n"
+      "      bool tie = abs(dist - bestD) <= 1e-4 * uColLo.w;\n"
+      "      if (tie ? abs(side) > abs(bestSide) : dist < bestD) { bestD = dist; bestSide = side; n = tn; best = t; }\n"
+      "   }\n"
+      "   if (best < 0 || bestSide >= 0.0 || bestD > uColReach) return;\n"
+      "   vec3 surface = (p - (uColBack * vec4(p, 1.0)).xyz) * uColRate;\n"
+      "   vec3 rel = vel - surface;\n"
+      "   float into = dot(rel, n);\n"
+      "   if (into >= 0.0) return;\n"
+      "   rel -= into * n;\n"
+      "   float slide = length(rel);\n"
+      "   rel *= slide > 1e-6 ? max(0.0, 1.0 + uGroundSet.z * into * (1.0 + uGroundSet.y) / slide) : 0.0;\n"
+      "   vel = surface + rel - n * (uGroundSet.y * into);\n"
+      "   p -= n * bestSide;\n"
+      "}\n";
+
+   // Without extras the text is the one every older patch has always run.
+   std::string ParticleSimSource(bool extras, bool solid)
    {
       return std::string(
          "#version 150\n"
@@ -600,7 +811,7 @@ namespace
          "out vec4 outA;\n"
          "out vec4 outB;\n"
          "out vec4 outC;\n") +
-         kParticleCommonGlsl +
+         kParticleCommonGlsl + (extras ? kParticleExtrasGlsl : "") + (solid ? kParticleColliderGlsl : "") +
          "vec4 tableTexel(int j) { return texelFetch(uEmitTable, ivec2(j % uEmitTexW, j / uEmitTexW), 0); }\n"
          "void main() {\n"
          "   ivec2 cell = ivec2(gl_FragCoord.xy);\n"
@@ -667,7 +878,8 @@ namespace
          "      if (a.w >= b.w) {\n"
          "         b.w = 0.0;\n"
          "      } else {\n"
-         "         vec3 vel = b.xyz + uGravity * uDt;\n"
+         "         vec3 vel = b.xyz + uGravity * uDt;\n" +
+         (extras ? "         for (int w = 0; w < uWindCount; w++) vel += windOne(w, a.xyz, uWindTime) * (uInvMass * uDt);\n" : "") +
          "         if (uTurb > 0.0) {\n"
          "            float s = uTurbScale;\n"
          "            vec3 p = a.xyz;\n"
@@ -675,8 +887,19 @@ namespace
          "            vel.y += noise3(p.y * s + 31.4, p.z * s, p.x * s) * uTurb * uDt;\n"
          "            vel.z += noise3(p.z * s, p.x * s + 17.1, p.y * s) * uTurb * uDt;\n"
          "         }\n"
-         "         vel *= uDragFactor;\n"
-         "         a.xyz += vel * uDt;\n"
+         "         vel *= uDragFactor;\n" +
+         (solid ? "         int hops = clamp(int(ceil(length(vel) * uDt / (uColLo.w * 0.5))), 1, " + std::to_string(kColliderHops) + ");\n"
+                  "         float hdt = uDt / float(hops);\n"
+                  "         for (int h = 0; h < hops; h++) { a.xyz += vel * hdt; collide(a.xyz, vel); }\n"
+                : std::string("         a.xyz += vel * uDt;\n")) +
+         (extras ? "         if (uGround == 1 && a.y < uGroundSet.x) {\n"
+                   "            a.y = uGroundSet.x;\n"
+                   "            if (vel.y < 0.0) {\n"
+                   "               float slide = length(vel.xz);\n"
+                   "               vel.xz *= slide > 1e-6 ? max(0.0, 1.0 + uGroundSet.z * vel.y * (1.0 + uGroundSet.y) / slide) : 0.0;\n"
+                   "               vel.y *= -uGroundSet.y;\n"
+                   "            }\n"
+                   "         }\n" : "") +
          "         b.xyz = vel;\n"
          "      }\n"
          "   }\n"
@@ -820,6 +1043,10 @@ ParticleSystemNode::~ParticleSystemNode()
    ReleaseGpu();
    if (mSimProgram != 0)
       glDeleteProgram(mSimProgram);
+   if (mSimExtrasProgram != 0)
+      glDeleteProgram(mSimExtrasProgram);
+   if (mSimCollideProgram != 0)
+      glDeleteProgram(mSimCollideProgram);
    if (mPresentProgram != 0)
       glDeleteProgram(mPresentProgram);
    if (mBoundsProgram != 0)
@@ -851,6 +1078,9 @@ void ParticleSystemNode::ReleaseGpu()
       glDeleteSync((GLsync)mBoundsSync);
    mBoundsSync = nullptr;
    mBoundsPending = false;
+   DeleteStateTexture(mColGridTex);
+   DeleteStateTexture(mColTriTex);
+   mColTexStamp = 0;
    DeleteStateTexture(mEmitTex);
    mEmitTexCount = 0;
    mEmitTexStamp = 0;
@@ -869,7 +1099,7 @@ bool ParticleSystemNode::EnsureGpu(int alloc, int cap)
    if (mSimProgram == 0 || mPresentProgram == 0 || mBoundsProgram == 0)
    {
       if (mSimProgram == 0)
-         mSimProgram = GLUtil::CompileProgram(ParticleSimSource().c_str());
+         mSimProgram = GLUtil::CompileProgram(ParticleSimSource(false, false).c_str());
       if (mPresentProgram == 0)
          mPresentProgram = GLUtil::CompileProgram(kParticlePresentSource);
       if (mBoundsProgram == 0)
@@ -966,6 +1196,68 @@ void ParticleSystemNode::ClearGpuState()
    mGpuPoints.liveCount = 0;
 }
 
+// The collider as triangles and a nearest-triangle grid, made again only when the mesh or its place changes.
+// Bench::GpuMem tracks both textures through the state-texture helpers.
+void ParticleSystemNode::RefreshCollider(float frameSeconds)
+{
+   const Mat4 model = collider != nullptr ? collider->GetModelMatrix() : Mat4::Identity();
+   const bool had = mCol.Active();
+   const bool moved = had && collider != nullptr && !(model == mColModel);
+   mColRate = 0.0f;
+   if (moved && frameSeconds > 0.0f)
+   {
+      mColBack = Mat4::Multiply(mColModel, Mat4::Inverse(model));
+      mColRate = 1.0f / frameSeconds;
+   }
+   mColModel = model;
+   if (!mColMesh.Refresh(collider))
+      return;
+   mColStamp++;
+   const std::vector<float>& tris = mColMesh.Tris();
+   float lo[3] = { 1e30f, 1e30f, 1e30f }, hi[3] = { -1e30f, -1e30f, -1e30f };
+   for (size_t i = 0; i < tris.size(); i++)
+   {
+      lo[i % 3] = std::min(lo[i % 3], tris[i]);
+      hi[i % 3] = std::max(hi[i % 3], tris[i]);
+   }
+   const float longest = tris.empty() ? 0.0f : std::max(hi[0] - lo[0], std::max(hi[1] - lo[1], hi[2] - lo[2]));
+   mColReach = longest * 0.1f;   // deeper than this it is more likely across a thin wall than through it
+   mCol.Build(tris, mColMesh.Normals(), 0.0f, mColReach);
+}
+
+void ParticleSystemNode::UploadCollider()
+{
+   if (mColTexStamp == mColStamp && mColGridTex != 0)
+      return;
+   mColTexStamp = mColStamp;
+   constexpr int kTexW = 2048;
+   const simshared::ColliderP& g = mCol.Params();
+   const size_t nodes = (size_t)g.size.x * (size_t)g.size.y * (size_t)g.size.z;
+   const int gridRows = (int)((nodes + kTexW - 1) / kTexW);
+   std::vector<float> data((size_t)gridRows * kTexW * 2, -1.0f);
+   const unsigned int* tri = mCol.GridTri().As<unsigned int>();
+   const float* dist = mCol.GridDist().As<float>();
+   for (size_t i = 0; i < nodes; i++)
+   {
+      data[i * 2] = tri[i] == 0xffffffffu ? -1.0f : (float)tri[i];
+      data[i * 2 + 1] = dist[i];
+   }
+   DeleteStateTexture(mColGridTex);
+   mColGridTex = MakeStateTexture(kTexW, gridRows, GL_RG32F, "ParticleSystem_ColliderGrid");
+   glBindTexture(GL_TEXTURE_2D, mColGridTex);
+   glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, kTexW, gridRows, GL_RG, GL_FLOAT, data.data());
+
+   const size_t texels = (size_t)g.size.w * 4;
+   const int triRows = (int)((texels + kTexW - 1) / kTexW);
+   data.assign((size_t)triRows * kTexW * 4, 0.0f);
+   std::copy(mCol.Tris().As<float>(), mCol.Tris().As<float>() + texels * 4, data.begin());
+   DeleteStateTexture(mColTriTex);
+   mColTriTex = MakeStateTexture(kTexW, triRows, GL_RGBA32F, "ParticleSystem_ColliderTris");
+   glBindTexture(GL_TEXTURE_2D, mColTriTex);
+   glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, kTexW, triRows, GL_RGBA, GL_FLOAT, data.data());
+   glBindTexture(GL_TEXTURE_2D, 0);
+}
+
 void ParticleSystemNode::GpuStep(float dt, int births)
 {
    const int cap = mGpuCap;
@@ -1020,9 +1312,33 @@ void ParticleSystemNode::GpuStep(float dt, int births)
    target.w = mGpuPoints.texW;
    target.h = mGpuTexH;
    target.internalFormat = GL_RGBA32F;
-   const unsigned int prog = mSimProgram;
+   // Wind and the ground live in a second program, a mesh collider in a third, each built the first time it is used.
+   const bool wantSolid = collider != nullptr && mCol.Active();
+   if (wantSolid && mSimCollideProgram == 0)
+      mSimCollideProgram = GLUtil::CompileProgram(ParticleSimSource(true, true).c_str());
+   const bool solid = wantSolid && mSimCollideProgram != 0;
+   if (solid)
+      UploadCollider();
+   const bool extras = !solid && (groundEnabled || !mFields.empty());
+   if (extras && mSimExtrasProgram == 0)
+      mSimExtrasProgram = GLUtil::CompileProgram(ParticleSimSource(true, false).c_str());
+   const bool useExtras = solid || (extras && mSimExtrasProgram != 0);
+   const unsigned int prog = solid ? mSimCollideProgram : useExtras ? mSimExtrasProgram : mSimProgram;
    GLUtil::RunShaderPass(target, prog, [&]()
    {
+      // The linker numbers each program's outputs, so two programs sharing a target route them again.
+      if (mSimExtrasProgram != 0 || mSimCollideProgram != 0)
+      {
+         static const char* const kOutputs[3] = { "outA", "outB", "outC" };
+         GLenum bufs[3] = { GL_NONE, GL_NONE, GL_NONE };
+         for (int k = 0; k < 3; k++)
+         {
+            const GLint loc = glGetFragDataLocation(prog, kOutputs[k]);
+            if (loc >= 0 && loc < 3)
+               bufs[loc] = GL_COLOR_ATTACHMENT0 + k;
+         }
+         glDrawBuffers(3, bufs);
+      }
       BindSampler(prog, "uStateA", 0, mSimTex[mSimRead][0]);
       BindSampler(prog, "uStateB", 1, mSimTex[mSimRead][1]);
       BindSampler(prog, "uStateC", 2, mSimTex[mSimRead][2]);
@@ -1056,8 +1372,29 @@ void ParticleSystemNode::GpuStep(float dt, int births)
       glUniform1f(GLUtil::UniformLoc(prog, "uTurb"), turbulence * invMass);
       glUniform1f(GLUtil::UniformLoc(prog, "uTurbScale"), turbulenceScale);
       glUniform1f(GLUtil::UniformLoc(prog, "uDt"), dt);
+      if (useExtras)
+      {
+         glUniform1i(GLUtil::UniformLoc(prog, "uWindCount"), (int)mFields.size());
+         if (!mFields.empty())
+            glUniform4fv(GLUtil::UniformLoc(prog, "uWind"), (GLsizei)(mFields.size() * 5), &mFields[0].push.x);
+         glUniform1f(GLUtil::UniformLoc(prog, "uWindTime"), (float)mSimSeconds);
+         glUniform1f(GLUtil::UniformLoc(prog, "uInvMass"), invMass);
+         glUniform1i(GLUtil::UniformLoc(prog, "uGround"), groundEnabled ? 1 : 0);
+         glUniform3f(GLUtil::UniformLoc(prog, "uGroundSet"), groundHeight, groundBounce, groundFriction);
+      }
+      if (solid)
+      {
+         const simshared::ColliderP& g = mCol.Params();
+         BindSampler(prog, "uColGrid", 6, mColGridTex);
+         BindSampler(prog, "uColTris", 7, mColTriTex);
+         glUniform4f(GLUtil::UniformLoc(prog, "uColLo"), g.lo.x, g.lo.y, g.lo.z, g.lo.w);
+         glUniform3i(GLUtil::UniformLoc(prog, "uColSize"), g.size.x, g.size.y, g.size.z);
+         glUniform1f(GLUtil::UniformLoc(prog, "uColReach"), mColReach);
+         glUniformMatrix4fv(GLUtil::UniformLoc(prog, "uColBack"), 1, GL_FALSE, mColBack.m);
+         glUniform1f(GLUtil::UniformLoc(prog, "uColRate"), mColRate);
+      }
    });
-   for (int unit = 5; unit >= 0; unit--)
+   for (int unit = solid ? 7 : 5; unit >= 0; unit--)
    {
       glActiveTexture(GL_TEXTURE0 + unit);
       glBindTexture(GL_TEXTURE_2D, 0);
@@ -1209,7 +1546,7 @@ void ParticleSystemNode::UpdateGpuBounds()
       for (int k = 0; k < 3; k++)
       {
          // Turbulence pushes up to turbulence / mass on each axis.
-         const float accel = std::fabs(g[k]) + std::fabs(turbulence) / std::max(0.1f, mass);
+         const float accel = std::fabs(g[k]) + (std::fabs(turbulence) + SimForces::Strongest(mFields)) / std::max(0.1f, mass);
          const float pad = mBoundsMaxSpeed * lag + 0.5f * accel * lag * lag;
          lo[k] = mBoundsLo[k] - pad;
          hi[k] = mBoundsHi[k] + pad;
@@ -1316,6 +1653,9 @@ void ParticleSystemNode::CookIfNeeded(int frameId)
 
    if (auto* upstream = dynamic_cast<INode*>(emitSource))
       upstream->CookIfNeeded(frameId);
+   SimForces::Collect(windSource, frameId, mFields);
+   if (auto* solid = dynamic_cast<INode*>(collider))
+      solid->CookIfNeeded(frameId);
 
    // Bypassed: GetPointCloud() reports nothing, so stepping the emitter would
    // just burn CPU on particles nobody reads. mLastBeats is left frozen; the
@@ -1394,11 +1734,12 @@ void ParticleSystemNode::CookIfNeeded(int frameId)
    const double beats = Transport::Instance().Beats();
    const float bpm = std::max(1.0f, Transport::Instance().Tempo());
    const double now = beats * 60.0 / (double)bpm;
+   RefreshCollider(mLastBeats >= 0.0 && beats > mLastBeats ? (float)((beats - mLastBeats) * 60.0 / (double)bpm) * std::max(0.0f, timeScale) : 0.0f);
 
    // Keys stay good while nothing that shapes the run moves.
    if (useCache)
    {
-      const unsigned long long params = SimParamHash::Of(*this) ^ (mEmitSamplesStamp * 0x9E3779B97F4A7C15ULL) ^
+      const unsigned long long params = SimParamHash::Of(*this) ^ (mEmitSamplesStamp * 0x9E3779B97F4A7C15ULL) ^ SimForces::Hash(mFields) ^ (mColStamp * 0xC2B2AE3D27D4EB4FULL) ^
                                         (mGpuActive ? 0x5bd1e995ULL : 0ULL);
       if (params != mCacheParams)
       {
@@ -1479,6 +1820,7 @@ int ParticleSystemNode::StepFor(float dt)
          if (toEmit > 0)
             Emit(toEmit);
          Step(kFixedStep);
+         mSimSeconds += kFixedStep;
       }
       mAccumulator -= kFixedStep;
       steps++;
@@ -1621,6 +1963,7 @@ const std::vector<std::string>& ClothNode::PinModeNames() { return kPinModeNames
 
 void ClothNode::RebuildFromInput()
 {
+   mFastSheet = false;
    mMesh = Mesh();
    mRest = Mesh();
    mConstraints.clear();
@@ -1946,6 +2289,7 @@ void ClothNode::RefreshCollider()
    mColCellRun.clear();
    mColHintTri.clear();
    mColHintCell.clear();
+   mFastCollider = false;
    mColCellMask = 0;
    mCache.Clear();   // the keys were stepped against the old collider
    if (collider == nullptr)
@@ -2330,6 +2674,8 @@ void ClothNode::Step(float dt, float elapsed)
    const float invMass = 1.0f / std::max(0.01f, mass);
    // Verlet: velocity is implied by the gap between this position and the last,
    // which is what lets a constraint projection double as a velocity change.
+   const bool windy = !mFields.empty();
+   const simshared::WindUse use = SimForces::Use(mFields, elapsed, posX, posY, posZ, uniformScale);
    const float retain = std::max(0.0f, 1.0f - damping);
 
    // Every point moves on its own here (wind turbulence reads only that
@@ -2358,6 +2704,13 @@ void ClothNode::Step(float dt, float elapsed)
             ax += Noise3(x + elapsed, y, z) * windTurbulence;
             ay += Noise3(y, z + elapsed, x) * windTurbulence;
             az += Noise3(z, x, y + elapsed) * windTurbulence;
+         }
+         if (windy)
+         {
+            const simshared::float3 w = simshared::windAt(mFields.data(), use, simshared::float3(mPos[p * 3 + 0], mPos[p * 3 + 1], mPos[p * 3 + 2]));
+            ax += w.x;
+            ay += w.y;
+            az += w.z;
          }
          ax = ax * invMass + gravityX;
          ay = ay * invMass + gravityY;
@@ -2504,6 +2857,21 @@ int ClothNode::Advance(float dt)
    mAccumulator += dt;
    int steps = 0;
    const int maxSteps = (int)(std::max(dt, kMaxCatchUp) / kFixedStep) + 1;
+   mFastNormals = false;
+   if (solver == kSolverFast)
+   {
+      float left = mAccumulator;
+      int want = 0;
+      for (; left >= kFixedStep && want < maxSteps; left -= kFixedStep)
+         want++;
+      if (want == 0)
+         return 0;
+      if (RunFast(want))
+      {
+         mAccumulator = left;
+         return want;
+      }
+   }
    while (mAccumulator >= kFixedStep && steps < maxSteps)
    {
       mElapsed += kFixedStep;
@@ -2512,6 +2880,83 @@ int ClothNode::Advance(float dt)
       steps++;
    }
    return steps;
+}
+
+// The fast solver's share of a frame: every step in one go. False when it
+// cannot run here, and the classic solver takes the frame instead.
+bool ClothNode::RunFast(int steps)
+{
+   if (mPinned.empty())
+      return false;
+   if (!mFast)
+   {
+      mFast = std::make_unique<ClothSolver>();
+      mFastSheet = mFastCollider = false;
+   }
+   if (!mFastSheet)
+   {
+      if (!mColoursBuilt)
+         BuildColours();
+      std::vector<ClothSolver::Link> links[2];
+      std::vector<unsigned int> starts[2];
+      for (int set = 0; set < 2; set++)
+      {
+         const std::vector<Constraint>& from = set == 0 ? mConstraints : mBends;
+         starts[set].push_back(0);
+         for (size_t c = 0; c + 1 < mColourStart[set].size(); c++)
+         {
+            for (unsigned int i = mColourStart[set][c]; i < mColourStart[set][c + 1]; i++)
+            {
+               const Constraint& l = from[mColourOrder[set][i]];
+               if (!l.skip)
+                  links[set].push_back({ l.a, l.b, l.rest, 0.0f });
+            }
+            if (links[set].size() > starts[set].back())
+               starts[set].push_back((unsigned int)links[set].size());
+         }
+      }
+      std::vector<unsigned int> triPoints(mMesh.indices.size());
+      for (size_t i = 0; i < triPoints.size(); i++)
+         triPoints[i] = mWeld[mMesh.indices[i]];
+      mFast->SetSheet(mRestPos, mPinned, links, starts, triPoints, mPointTriStart, mPointTris);
+      mFastSheet = true;
+   }
+   if (!mFastCollider)
+   {
+      mFast->SetCollider(mColTris, mColNormals, mColReach, colliderDistance);
+      mFastCollider = true;
+   }
+   ClothSolver::Settings s;
+   s.substeps = iterations;
+   s.stretch = stiffness;
+   s.bend = std::max(0.0f, std::min(stiffness, 1.0f)) * std::pow(std::max(0.0f, std::min(bending, 1.0f)), 2.0f);
+   s.damping = damping;
+   s.invMass = 1.0f / std::max(0.01f, mass);
+   s.pull = shapeRetention > 0.0f ? std::min(1.0f, shapeRetention) * 0.5f * (float)std::max(1, std::min(iterations, 40)) : 0.0f;
+   s.gravity[0] = gravityX; s.gravity[1] = gravityY; s.gravity[2] = gravityZ;
+   s.wind[0] = windX; s.wind[1] = windY; s.wind[2] = windZ;
+   s.turbulence = std::max(0.0f, windTurbulence);
+   s.fields = mFields.empty() ? nullptr : &mFields;
+   s.place[0] = posX; s.place[1] = posY; s.place[2] = posZ; s.place[3] = uniformScale;
+   s.ground = groundEnabled;
+   s.groundHeight = groundHeight;
+   s.bounce = bounce;
+   s.friction = friction;
+   s.gap = colliderDistance;
+   s.reach = mColReach;
+   s.colliderFriction = colliderFriction;
+   if (!mFast->Run(mPos, mPrev, mNormalScratch, steps, kFixedStep, mElapsed, s))
+      return false;
+   for (int i = 0; i < steps; i++)
+      mElapsed += kFixedStep;
+   mFastNormals = true;
+   return true;
+}
+
+const std::vector<std::string>& ClothNode::SolverNames()
+{
+   static const std::vector<std::string> kNames = { "Classic", "Fast" };
+   return kNames;
 }
 
 // Write the simulated points back out through the weld map, so split
@@ -2537,42 +2982,45 @@ void ClothNode::WriteMesh()
          mMesh.vertices[i].pz = mPos[p * 3 + 2];
       }
    });
-   const size_t triCount = mMesh.indices.size() / 3;
-   if (mFaceNormals.size() != triCount * 3)
-      mFaceNormals.assign(triCount * 3, 0.0f);
-   SimThreads::ParallelFor(triCount, kClothMinPerSlice * 2, [&](size_t begin, size_t end)
-   {
-      for (size_t t = begin; t < end; t++)
-      {
-         const Vertex& a = mMesh.vertices[mMesh.indices[t * 3]];
-         const Vertex& b = mMesh.vertices[mMesh.indices[t * 3 + 1]];
-         const Vertex& c = mMesh.vertices[mMesh.indices[t * 3 + 2]];
-         const float ux = b.px - a.px, uy = b.py - a.py, uz = b.pz - a.pz;
-         const float vx = c.px - a.px, vy = c.py - a.py, vz = c.pz - a.pz;
-         const float nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
-         mFaceNormals[t * 3 + 0] = nx;
-         mFaceNormals[t * 3 + 1] = ny;
-         mFaceNormals[t * 3 + 2] = nz;
-      }
-   });
-   const size_t pointCount = mPinned.size();
    std::vector<float>& acc = mNormalScratch;
-   acc.resize(pointCount * 3);
-   SimThreads::ParallelFor(pointCount, kClothMinPerSlice * 2, [&](size_t begin, size_t end)
+   if (!mFastNormals)
    {
-      for (size_t p = begin; p < end; p++)
+      const size_t triCount = mMesh.indices.size() / 3;
+      if (mFaceNormals.size() != triCount * 3)
+         mFaceNormals.assign(triCount * 3, 0.0f);
+      SimThreads::ParallelFor(triCount, kClothMinPerSlice * 2, [&](size_t begin, size_t end)
       {
-         float nx = 0.0f, ny = 0.0f, nz = 0.0f;
-         for (unsigned int e = mPointTriStart[p]; e < mPointTriStart[p + 1]; e++)
+         for (size_t t = begin; t < end; t++)
          {
-            const float* fn = &mFaceNormals[(size_t)mPointTris[e] * 3];
-            nx += fn[0]; ny += fn[1]; nz += fn[2];
+            const Vertex& a = mMesh.vertices[mMesh.indices[t * 3]];
+            const Vertex& b = mMesh.vertices[mMesh.indices[t * 3 + 1]];
+            const Vertex& c = mMesh.vertices[mMesh.indices[t * 3 + 2]];
+            const float ux = b.px - a.px, uy = b.py - a.py, uz = b.pz - a.pz;
+            const float vx = c.px - a.px, vy = c.py - a.py, vz = c.pz - a.pz;
+            const float nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+            mFaceNormals[t * 3 + 0] = nx;
+            mFaceNormals[t * 3 + 1] = ny;
+            mFaceNormals[t * 3 + 2] = nz;
          }
-         const float len = std::sqrt(nx*nx + ny*ny + nz*nz);
-         if (len > 1e-8f) { nx /= len; ny /= len; nz /= len; }
-         acc[p * 3 + 0] = nx; acc[p * 3 + 1] = ny; acc[p * 3 + 2] = nz;
-      }
-   });
+      });
+      const size_t pointCount = mPinned.size();
+      acc.resize(pointCount * 3);
+      SimThreads::ParallelFor(pointCount, kClothMinPerSlice * 2, [&](size_t begin, size_t end)
+      {
+         for (size_t p = begin; p < end; p++)
+         {
+            float nx = 0.0f, ny = 0.0f, nz = 0.0f;
+            for (unsigned int e = mPointTriStart[p]; e < mPointTriStart[p + 1]; e++)
+            {
+               const float* fn = &mFaceNormals[(size_t)mPointTris[e] * 3];
+               nx += fn[0]; ny += fn[1]; nz += fn[2];
+            }
+            const float len = std::sqrt(nx*nx + ny*ny + nz*nz);
+            if (len > 1e-8f) { nx /= len; ny /= len; nz /= len; }
+            acc[p * 3 + 0] = nx; acc[p * 3 + 1] = ny; acc[p * 3 + 2] = nz;
+         }
+      });
+   }
    SimThreads::ParallelFor(vertexCount, kClothMinPerSlice * 2, [&](size_t begin, size_t end)
    {
       for (size_t i = begin; i < end; i++)
@@ -2675,6 +3123,7 @@ void ClothNode::CookIfNeeded(int frameId)
       upstream->CookIfNeeded(frameId);
    if (auto* upstream = dynamic_cast<INode*>(collider))
       upstream->CookIfNeeded(frameId);
+   SimForces::Collect(windSource, frameId, mFields);
 
    // Bypassed: forward the upstream mesh untouched (see GetMesh()) and do not
    // step the solver - no point spending the CPU on a simulation nothing is
@@ -2743,7 +3192,7 @@ void ClothNode::CookIfNeeded(int frameId)
    // Keys stay good while nothing that shapes the run moves.
    if (useCache)
    {
-      const unsigned long long params = SimParamHash::Of(*this);
+      const unsigned long long params = SimParamHash::Of(*this) ^ SimForces::Hash(mFields);
       if (params != mCacheParams)
       {
          mCache.Clear();

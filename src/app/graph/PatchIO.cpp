@@ -6,6 +6,7 @@
 #include <cmath>
 #include "app/AppShared.h"
 #include "app/panels/CurveEditorPanel.h"
+#include "app/graph/ApiRegistry.h"
 #include "app/graph/LearningLog.h"
 #include "core/Transport.h"
 #include "core/MediaCollect.h"
@@ -228,6 +229,7 @@ namespace app
       data.viewport.nodes = gViewportPanelNodes;
       data.studio = SampleStudioSerialize();
       data.fieldPages = FieldPatcherSaveState();
+      data.checks = api::SavedChecks();
       return data;
    }
 
@@ -297,6 +299,8 @@ namespace app
          gMetronomeVolume = std::clamp((float)atof(line.c_str()), 0.0f, 1.0f);
       if (std::getline(file, line) && !line.empty())
          gMetronomeAccent = (line != "0");
+      if (std::getline(file, line) && !line.empty())
+         gLightMode = (line != "0");
    }
 
 
@@ -309,7 +313,8 @@ namespace app
       file << (gAutosaveEnabled ? "1" : "0") << "\n" << gAutosaveSeconds << "\n"
            << gTargetFps << "\n" << (gVsync ? "1" : "0") << "\n"
            << (gCheckerboardBackdrop ? "1" : "0") << "\n"
-           << gMetronomeVolume << "\n" << (gMetronomeAccent ? "1" : "0") << "\n";
+           << gMetronomeVolume << "\n" << (gMetronomeAccent ? "1" : "0") << "\n"
+           << (gLightMode ? "1" : "0") << "\n";
    }
 
 
@@ -464,6 +469,8 @@ namespace app
             gGridSnap = std::strtof(val.c_str(), nullptr);
          else if (key == "zoomSensitivity")
             gZoomSensitivity = std::strtof(val.c_str(), nullptr);
+         else if (key == "pointerEmulation")
+            gPointerEmulation = (val != "0");
          else if (key == "learnFromPlaying")
          {
             LearningLog::SetEnabled(val != "0");
@@ -658,6 +665,7 @@ namespace app
       file << "showCanvasGrid=" << (gShowCanvasGrid ? 1 : 0) << "\n";
       file << "gridSnap=" << gGridSnap << "\n";
       file << "zoomSensitivity=" << gZoomSensitivity << "\n";
+      file << "pointerEmulation=" << (gPointerEmulation ? 1 : 0) << "\n";
       file << "minimapEnabled=" << (gMinimapEnabled ? 1 : 0) << "\n";
       file << "learnFromPlaying=" << (LearningLog::Enabled() ? 1 : 0) << "\n";
       file << "minimapCorner=" << gMinimapCorner << "\n";
@@ -1279,6 +1287,7 @@ namespace app
    void NewPatch()
    {
       MovementLog::NoteMark(MovementLog::Mark::PatchNew);
+      api::SavedChecks().clear();
       // Learn state keys on node uids / element indices that this reset
       // invalidates; a learn must never survive a patch change.
       MidiLearnCancelAll();

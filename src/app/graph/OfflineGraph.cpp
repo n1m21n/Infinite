@@ -2,9 +2,20 @@
 #include "app/graph/OfflineGraph.h"
 
 #include "audio/AudioEngine.h"
+#include "audio/AudioMod.h"
 #include "nodes/AudioEffectNode.h"
 #include "nodes/DrumSequencerNode.h"
 #include "nodes/FieldSynthNode.h"
+#include "nodes/VmpcNode.h"
+#include "nodes/SpectralFieldNode.h"
+#include "nodes/SlicerNode.h"
+#include "nodes/PaulStretchNode.h"
+#include "nodes/MpcNode.h"
+#include "nodes/MolderNode.h"
+#include "nodes/GrainMolderNode.h"
+#include "nodes/FieldSampleNode.h"
+#include "nodes/FieldNotesNode.h"
+#include "nodes/AnalyzeNodes.h"
 #include "nodes/GranularNode.h"
 #include "nodes/PartialsNode.h"
 #include "nodes/SamplerNode.h"
@@ -45,7 +56,7 @@ namespace
       return node->AudioNodeForNotePorts();
    }
 
-   // File-backed and compiled params load here, as on patch load, for the node types a style card places.
+   // File-backed and compiled params load here, as on patch load, for every node that makes sound (a plugin aside: it loads on its own time).
    void ReloadDerivedState(INode* node)
    {
       if (auto* sampler = dynamic_cast<SamplerNode*>(node))
@@ -58,6 +69,26 @@ namespace
          drum->ReloadFromPaths();
       if (auto* fsn = dynamic_cast<FieldSynthNode*>(node))
          fsn->Apply();
+      if (auto* n = dynamic_cast<FieldSampleNode*>(node))
+         n->Apply();
+      if (auto* n = dynamic_cast<FieldNotesNode*>(node))
+         n->Apply();
+      if (auto* n = dynamic_cast<SpectralFieldNode*>(node))
+         n->Apply();
+      if (auto* n = dynamic_cast<AudioFileNode*>(node))
+         n->ReloadFromPath();
+      if (auto* n = dynamic_cast<SlicerNode*>(node))
+         n->ReloadFromPath();
+      if (auto* n = dynamic_cast<PaulStretchNode*>(node))
+         n->ReloadFromPath();
+      if (auto* n = dynamic_cast<MolderNode*>(node))
+         n->ReloadFromPath();
+      if (auto* n = dynamic_cast<GrainMolderNode*>(node))
+         n->ReloadFromPath();
+      if (auto* n = dynamic_cast<MpcNode*>(node))
+         n->ReloadFromPaths();
+      if (auto* n = dynamic_cast<VmpcNode*>(node))
+         n->ReloadFromPaths();
    }
 
    // True while a node is still making what it plays from, on its own job:
@@ -104,7 +135,9 @@ struct OfflineGraph::Entry
    int numInputs = 0;
    int inputs[kAudioMaxNodeInputs]; // buffer pair, -1 = silence (filled by the constructor)
    int numOutputs = 1;
-   int firstOutput = 0; // buffer pair of output 0
+   int firstOutput = 0; // buffer index (in units of mChannelsPerBuffer)
+   int feedbackInput = -1; // for Audio Feedback nodes: upstream buffer index latched in Phase 2
+   int channels = 2;
 };
 
 struct OfflineGraph::Wire
@@ -170,13 +203,15 @@ bool OfflineGraph::Build(const Patch::Data& data, int tapIndex)
 
 // Depth-first from the tap, producers first: the order RebuildAudioTopology's
 // CollectAudioChain gives the live engine. `visiting` doubles as the visited
-// set; the graph has no cycles (WouldCreateAudioCycle never let one be drawn,
-// and the compiler never writes one).
+// set; Audio Feedback nodes break cycles by deferring their input collection.
 void OfflineGraph::Collect(INode* node, std::vector<INode*>& visiting)
 {
    if (node == nullptr || std::find(visiting.begin(), visiting.end(), node) != visiting.end())
       return;
    visiting.push_back(node);
+
+   AudioNode* selfAudio = AudioNodeOfAny(node);
+   const bool isFeedback = (selfAudio != nullptr && selfAudio->IsFeedbackNode());
 
    Entry e;
    e.owner = node;
@@ -186,7 +221,7 @@ void OfflineGraph::Collect(INode* node, std::vector<INode*>& visiting)
       if (cable == nullptr)
          continue;
       e.numInputs = slot + 1;
-      if (cable->IsConnected())
+      if (cable->IsConnected() && !isFeedback)
          Collect(cable->GetSource(), visiting);
    }
    for (int slot = 0; slot < kMaxNoteSlots; slot++)
@@ -195,7 +230,7 @@ void OfflineGraph::Collect(INode* node, std::vector<INode*>& visiting)
       if (cable != nullptr && cable->IsConnected())
          Collect(cable->GetSource(), visiting);
    }
-   e.node = AudioNodeOfAny(node);
+   e.node = selfAudio;
    if (e.node != nullptr)
       mOrder.push_back(e);
 }
@@ -225,19 +260,48 @@ bool OfflineGraph::Prepare(double sampleRate)
       mError += "tap is not an audio source; ";
       return false;
    }
+   const size_t tapOrderIdx = mOrder.size() - 1;
+
+   // Drain upstream sources feeding any cycle-breaking Audio Feedback nodes so
+   // they run after the feedback node and are latched in Phase 2 at block end.
+   for (size_t i = 0; i < mOrder.size(); i++)
+   {
+      if (mOrder[i].node == nullptr || !mOrder[i].node->IsFeedbackNode())
+         continue;
+      INode* owner = mOrder[i].owner;
+      for (int slot = 0; slot < kAudioMaxNodeInputs; slot++)
+      {
+         AudioCable* cable = owner->AudioInputSlot(slot);
+         if (cable != nullptr && cable->IsConnected())
+            Collect(cable->GetSource(), visiting);
+      }
+   }
+   mTapOrderIndex = (int)tapOrderIdx;
+
+   // Determine buffer channel stride (2 for normal stereo, 8 if any node asks for polyOut).
+   bool anyMulti = false;
+   for (const Entry& e : mOrder)
+      if (e.node != nullptr && e.node->PreferredOutputChannels() > 2)
+         { anyMulti = true; break; }
+   mChannelsPerBuffer = anyMulti ? kAudioMaxChannels : 2;
 
    // Output buffers, and each input's source buffer.
    std::unordered_map<AudioNode*, int> firstOutput;
+   std::unordered_map<AudioNode*, int> entryOfNode;
    int pairs = 0;
-   for (Entry& e : mOrder)
+   for (size_t i = 0; i < mOrder.size(); i++)
    {
+      Entry& e = mOrder[i];
       e.numOutputs = std::clamp(e.node->AudioOutputCount(), 1, kAudioMaxNodeOutputs);
       e.firstOutput = pairs;
       firstOutput[e.node] = pairs;
+      entryOfNode[e.node] = (int)i;
       pairs += e.numOutputs;
    }
-   mBuffers.assign((size_t)pairs * 2, std::vector<float>(kBlock, 0.0f));
+   mBuffers.assign((size_t)pairs * (size_t)mChannelsPerBuffer, std::vector<float>(kBlock, 0.0f));
    for (Entry& e : mOrder)
+   {
+      const bool isFb = e.node->IsFeedbackNode();
       for (int slot = 0; slot < e.numInputs; slot++)
       {
          AudioCable* cable = e.owner->AudioInputSlot(slot);
@@ -245,11 +309,50 @@ bool OfflineGraph::Prepare(double sampleRate)
             continue;
          auto it = firstOutput.find(AudioNodeOfAny(cable->GetSource()));
          if (it != firstOutput.end())
-            e.inputs[slot] = it->second + cable->GetOutputSlot();
+         {
+            const int bufIdx = it->second + cable->GetOutputSlot();
+            if (isFb)
+               e.feedbackInput = bufIdx;
+            else
+               e.inputs[slot] = bufIdx;
+         }
       }
+   }
+   if (anyMulti)
+   {
+      auto prop = [&]() {
+         bool changed = false;
+         for (Entry& e : mOrder)
+         {
+            int ch = e.node->PreferredOutputChannels();
+            if (e.node->SupportsMultichannel())
+            {
+               for (int slot = 0; slot < e.numInputs; slot++)
+               {
+                  AudioCable* cable = e.owner->AudioInputSlot(slot);
+                  if (cable == nullptr || !cable->IsConnected())
+                     continue;
+                  auto it = entryOfNode.find(AudioNodeOfAny(cable->GetSource()));
+                  if (it != entryOfNode.end())
+                     ch = std::max(ch, mOrder[(size_t)it->second].channels);
+               }
+            }
+            ch = std::clamp(ch, 2, kAudioMaxChannels);
+            if (ch != e.channels)
+            {
+               e.channels = ch;
+               changed = true;
+            }
+         }
+         return changed;
+      };
+      if (prop())
+         prop();
+   }
 
    // Cook, prepare, cook: PrepareToPlay seeds each node's smoothers from
    // what the first cook pushed (the DSP fixtures' order, DspFixtures3.cpp).
+   ApplyMoves(0.0); // start from where each control starts, not glide there
    Cook();
    for (Entry& e : mOrder)
    {
@@ -258,6 +361,71 @@ bool OfflineGraph::Prepare(double sampleRate)
       e.node->preparedForSampleRate = mSampleRate;
    }
    Cook();
+
+   // Route OfflineGraph::Motion sweeps targeting AudioEffectNodes straight into
+   // their per-sample AudioMod::PlanBox instead of stepping every 4 blocks
+   // (43 ms at 48 kHz). Any motion targeting a non-effect node (or past
+   // AudioMod's ceiling) stays on ApplyMotions.
+   mMotionOnAudioThread.assign(mMotions.size(), 0);
+   if (!mMotions.empty())
+   {
+      std::unordered_map<AudioEffectNode*, AudioMod::Plan> fxPlans;
+      uint64_t nextModId = 1;
+      for (size_t mi = 0; mi < mMotions.size(); mi++)
+      {
+         const Motion& m = mMotions[mi];
+         if (m.periodBeats <= 0.0)
+            continue;
+         auto* fx = dynamic_cast<AudioEffectNode*>(NodeAt(m.node));
+         if (fx == nullptr)
+            continue;
+         int param = -1;
+         float minVal = 0.0f, maxVal = 1.0f;
+         if (m.key == "mix")
+         {
+            if (fx->Def().forceFullyWet)
+               continue;
+            param = AudioMod::kMixParam;
+         }
+         else
+         {
+            if (!fx->SupportsKernelAudioMod())
+               continue;
+            param = fx->ParamIndex(m.key.c_str());
+            if (param < 0)
+               continue;
+            const EffectParamDef& def = fx->Def().params[(size_t)param];
+            minVal = def.minVal;
+            maxVal = def.maxVal;
+         }
+         AudioMod::Plan& plan = fxPlans[fx];
+         if (plan.numSources >= AudioMod::kMaxSources || plan.numRoutes >= AudioMod::kMaxRoutes)
+            continue;
+         AudioMod::Spec sp;
+         sp.kind = AudioMod::kLfo;
+         sp.id = nextModId++;
+         sp.hz = false;
+         sp.transportSync = true;
+         sp.periodBeats = m.periodBeats;
+         sp.shape = 0; // Sine, matching ApplyMotions
+         sp.phase = (float)m.phase;
+         sp.low = 0.0f;
+         sp.high = 1.0f;
+         const int s = plan.numSources++;
+         plan.sources[s] = sp;
+         AudioMod::Route rt;
+         rt.source = s;
+         rt.param = param;
+         rt.lo = m.lo;
+         rt.hi = m.hi;
+         rt.minValue = minVal;
+         rt.maxValue = maxVal;
+         plan.routes[plan.numRoutes++] = rt;
+         mMotionOnAudioThread[mi] = 1;
+      }
+      for (auto& [fx, plan] : fxPlans)
+         fx->PublishAudioModPlan(plan);
+   }
 
    // Note wiring, applied here rather than described: nothing else owns
    // these queues. Cursor ids 0..n-1 per outbox, every consumer starting at
@@ -294,8 +462,11 @@ bool OfflineGraph::Prepare(double sampleRate)
 
 void OfflineGraph::ApplyMotions(double beats)
 {
-   for (const Motion& m : mMotions)
+   for (size_t mi = 0; mi < mMotions.size(); mi++)
    {
+      if (mi < mMotionOnAudioThread.size() && mMotionOnAudioThread[mi])
+         continue;
+      const Motion& m = mMotions[mi];
       INode* n = NodeAt(m.node);
       if (n == nullptr || m.periodBeats <= 0.0)
          continue;
@@ -307,9 +478,33 @@ void OfflineGraph::ApplyMotions(double beats)
    }
 }
 
+bool OfflineGraph::ApplyMoves(double seconds)
+{
+   bool any = false;
+   for (Moves& m : mMoves)
+   {
+      const size_t was = m.next;
+      while (m.next < m.at.size() && m.at[m.next].first <= seconds)
+         m.next++;
+      INode* n = m.next > was ? NodeAt(m.node) : nullptr;
+      if (n == nullptr)
+         continue;
+      Patch::LoadParams(n, { { m.key, m.at[m.next - 1].second } });
+      any = true;
+   }
+   return any;
+}
+
 void OfflineGraph::ProcessEntry(Entry& e, int n)
 {
-   float* chans[kAudioMaxNodeInputs][2];
+   const int stride = mChannelsPerBuffer;
+   auto bufChans = [&](int bufIdx) -> int {
+      for (const Entry& oe : mOrder)
+         if (bufIdx >= oe.firstOutput && bufIdx < oe.firstOutput + oe.numOutputs)
+            return std::clamp(oe.channels, 1, stride);
+      return 2;
+   };
+   float* chans[kAudioMaxNodeInputs][kAudioMaxChannels];
    AudioBuffer views[kAudioMaxNodeInputs];
    const AudioBuffer* ins[kAudioMaxNodeInputs];
    for (int i = 0; i < e.numInputs; i++)
@@ -320,22 +515,25 @@ void OfflineGraph::ProcessEntry(Entry& e, int n)
          ins[i] = nullptr;
          continue;
       }
-      chans[i][0] = mBuffers[(size_t)p * 2].data();
-      chans[i][1] = mBuffers[(size_t)p * 2 + 1].data();
-      views[i] = AudioBuffer{ chans[i], 2, n };
+      const int inCh = bufChans(p);
+      for (int c = 0; c < inCh; c++)
+         chans[i][c] = mBuffers[(size_t)p * (size_t)stride + (size_t)c].data();
+      views[i] = AudioBuffer{ chans[i], inCh, n };
       ins[i] = &views[i];
    }
-   float* outChans[kAudioMaxNodeOutputs][2];
+   float* outChans[kAudioMaxNodeOutputs][kAudioMaxChannels];
    AudioBuffer outViews[kAudioMaxNodeOutputs];
    AudioBuffer* outs[kAudioMaxNodeOutputs];
+   const int outCh = std::clamp(e.channels, 1, stride);
    for (int o = 0; o < e.numOutputs; o++)
    {
       const int p = e.firstOutput + o;
-      outChans[o][0] = mBuffers[(size_t)p * 2].data();
-      outChans[o][1] = mBuffers[(size_t)p * 2 + 1].data();
-      std::fill(outChans[o][0], outChans[o][0] + n, 0.0f);
-      std::fill(outChans[o][1], outChans[o][1] + n, 0.0f);
-      outViews[o] = AudioBuffer{ outChans[o], 2, n };
+      for (int c = 0; c < outCh; c++)
+      {
+         outChans[o][c] = mBuffers[(size_t)p * (size_t)stride + (size_t)c].data();
+         std::fill(outChans[o][c], outChans[o][c] + n, 0.0f);
+      }
+      outViews[o] = AudioBuffer{ outChans[o], outCh, n };
       outs[o] = &outViews[o];
    }
    e.node->ProcessBlockMulti(ins, e.numInputs, outs, e.numOutputs);
@@ -368,7 +566,16 @@ bool OfflineGraph::Render(int frames, std::vector<float>& left, std::vector<floa
       Cook();
    }
 
-   const Entry& tapEntry = mOrder.back();
+   bool hasCpuMotions = false;
+   for (size_t mi = 0; mi < mMotions.size(); mi++)
+      if (mi >= mMotionOnAudioThread.size() || !mMotionOnAudioThread[mi])
+         hasCpuMotions = true;
+
+   const int tapIdx = (mTapOrderIndex >= 0 && mTapOrderIndex < (int)mOrder.size())
+                         ? mTapOrderIndex
+                         : (int)mOrder.size() - 1;
+   const Entry& tapEntry = mOrder[(size_t)tapIdx];
+   const int stride = mChannelsPerBuffer;
    int done = 0, block = 0;
    while (done < frames)
    {
@@ -376,17 +583,55 @@ bool OfflineGraph::Render(int frames, std::vector<float>& left, std::vector<floa
          return false;
       const int n = std::min(kBlock, frames - done);
       mClock.AdvanceAudioClock(n);
-      if (!mMotions.empty() && block % kMotionEveryBlocks == 0)
+      if (hasCpuMotions && block % kMotionEveryBlocks == 0)
       {
          ApplyMotions(mClock.BlockStartBeats());
          Cook();
       }
+      if (!mMoves.empty() && ApplyMoves(done / mSampleRate))
+         Cook();
       for (Entry& e : mOrder)
          ProcessEntry(e, n);
-      const float* l = mBuffers[(size_t)tapEntry.firstOutput * 2].data();
-      const float* r = mBuffers[(size_t)tapEntry.firstOutput * 2 + 1].data();
-      std::copy(l, l + n, left.begin() + done);
-      std::copy(r, r + n, right.begin() + done);
+      // Phase 2: latch cycle-breaking Audio Feedback buffers for the next block.
+      for (Entry& e : mOrder)
+      {
+         if (!e.node->IsFeedbackNode())
+            continue;
+         if (e.feedbackInput >= 0)
+         {
+            float* fbChans[kAudioMaxChannels];
+            int fbCh = std::clamp(e.channels, 1, stride);
+            for (const Entry& oe : mOrder)
+               if (e.feedbackInput >= oe.firstOutput && e.feedbackInput < oe.firstOutput + oe.numOutputs)
+                  { fbCh = std::clamp(oe.channels, 1, stride); break; }
+            for (int c = 0; c < fbCh; c++)
+               fbChans[c] = mBuffers[(size_t)e.feedbackInput * (size_t)stride + (size_t)c].data();
+            AudioBuffer fbView{ fbChans, fbCh, n };
+            e.node->LatchFeedback(&fbView, n, fbCh);
+         }
+         else
+         {
+            e.node->LatchFeedback(nullptr, n, 2);
+         }
+      }
+      if (tapEntry.channels > 2)
+      {
+         for (int i = 0; i < n; i++)
+         {
+            float sum = 0.0f;
+            for (int c = 0; c < tapEntry.channels; c++)
+               sum += mBuffers[(size_t)tapEntry.firstOutput * (size_t)stride + (size_t)c][(size_t)i];
+            left[(size_t)(done + i)] = sum;
+            right[(size_t)(done + i)] = sum;
+         }
+      }
+      else
+      {
+         const float* l = mBuffers[(size_t)tapEntry.firstOutput * (size_t)stride].data();
+         const float* r = mBuffers[(size_t)tapEntry.firstOutput * (size_t)stride + 1].data();
+         std::copy(l, l + n, left.begin() + done);
+         std::copy(r, r + n, right.begin() + done);
+      }
       done += n;
       block++;
       if (progress != nullptr)

@@ -269,11 +269,22 @@ public:
       mLfoPhase = 0.0;
       mBiquadFreqSlew = 1000.0f;
       mEnvPrimed = false;
+      mLastSvfType = -1;
+      mLastBqType = -1;
    }
 
    void PushParams(const AudioEffectNode& node, double sampleRate) override;
 
-   void ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*sidechain*/, AudioBuffer& out) override
+   bool SupportsAudioRateMod() const override { return true; }
+   bool SupportsMultichannel() const override { return true; }
+
+   void ProcessBlock(const AudioBuffer& in, const AudioBuffer* sidechain, AudioBuffer& out) override
+   {
+      ProcessBlockWithMod(in, sidechain, out, AudioMod::BlockView());
+   }
+
+   void ProcessBlockWithMod(const AudioBuffer& in, const AudioBuffer* /*sidechain*/, AudioBuffer& out,
+                            const AudioMod::BlockView& mod) override
    {
       const int numChannels = std::min({ in.numChannels, out.numChannels, kMaxChannels });
       const int type = mType.load(std::memory_order_relaxed);
@@ -281,30 +292,47 @@ public:
       const int rateDiv = mRateDiv.load(std::memory_order_relaxed);
       float lastLfoOut = 0.0f;
       const float envCoef = expf(-1.0f / (float)(mSampleRate * 0.02));
+      const float maxFreqHz = (float)mSampleRate * 0.48f;
+
+      const float* freqModBuf = mod.Active() ? mod.BufferFor(mFreqParam.load(std::memory_order_relaxed)) : nullptr;
+      const float* qModBuf = mod.Active() ? mod.BufferFor(mQParam.load(std::memory_order_relaxed)) : nullptr;
+      const float* gainModBuf = mod.Active() ? mod.BufferFor(mGainParam.load(std::memory_order_relaxed)) : nullptr;
+      const float* outGainModBuf = mod.Active() ? mod.BufferFor(mOutGainParam.load(std::memory_order_relaxed)) : nullptr;
+      const float* envAmtModBuf = mod.Active() ? mod.BufferFor(mEnvAmountParam.load(std::memory_order_relaxed)) : nullptr;
+      const float* rateModBuf = mod.Active() ? mod.BufferFor(mRateParam.load(std::memory_order_relaxed)) : nullptr;
+      const float* driveModBuf = mod.Active() ? mod.BufferFor(mDriveParam.load(std::memory_order_relaxed)) : nullptr;
+      const bool hasFilterMod = (freqModBuf != nullptr || qModBuf != nullptr || gainModBuf != nullptr);
 
       for (int i = 0; i < out.numFrames; i++)
       {
-         // envAmount is octaves of sweep (x4), so the mailbox's 5 ms ramp
-         // moved the cutoff up to 3.2 octaves in 5 ms on a 30% -> 70% knob
-         // step: a +17 dB transient (F13). A 20 ms glide on the depth alone,
-         // primed to the knob on the first sample so a loaded patch does not
-         // sweep in.
-         const float envTarget = mMailbox.SmoothedValue(kEnvAmountSlot);
-         if (!mEnvPrimed)
+         float envAmount;
+         if (envAmtModBuf != nullptr)
          {
-            mEnvSmooth = envTarget;
+            envAmount = std::clamp(envAmtModBuf[i], -1.0f, 1.0f);
+            mEnvSmooth = envAmount;
             mEnvPrimed = true;
          }
-         mEnvSmooth = envTarget + envCoef * (mEnvSmooth - envTarget);
-         const float envAmount = mEnvSmooth;
+         else
+         {
+            // envAmount is octaves of sweep (x4), so the mailbox's 5 ms ramp
+            // moved the cutoff up to 3.2 octaves in 5 ms on a 30% -> 70% knob
+            // step: a +17 dB transient (F13). A 20 ms glide on the depth alone,
+            // primed to the knob on the first sample so a loaded patch does not
+            // sweep in.
+            const float envTarget = mMailbox.SmoothedValue(kEnvAmountSlot);
+            if (!mEnvPrimed)
+            {
+               mEnvSmooth = envTarget;
+               mEnvPrimed = true;
+            }
+            mEnvSmooth = envTarget + envCoef * (mEnvSmooth - envTarget);
+            envAmount = mEnvSmooth;
+         }
          const bool envActive = std::fabs(envAmount) > 1.0e-4f;
 
          // The internal sweep LFO always advances, active or not, so
          // re-engaging `env` later resumes from a live phase instead of a
-         // phase frozen at whatever it last was - same reasoning
-         // ProcessBlock already applies to mBiquadFreqSlew below. Rate mode
-         // mirrors Chorus/Flanger/Phaser/Tremolo's own sync/rateDiv/rate
-         // split exactly.
+         // phase frozen at whatever it last was.
          float rateHz;
          if (sync)
          {
@@ -313,7 +341,7 @@ public:
          }
          else
          {
-            rateHz = std::max(0.0f, mMailbox.SmoothedValue(kRateSlot));
+            rateHz = std::max(0.0f, rateModBuf != nullptr ? rateModBuf[i] : mMailbox.SmoothedValue(kRateSlot));
          }
          mLfoPhase += (double)rateHz / mSampleRate;
          if (mLfoPhase >= 1.0)
@@ -321,22 +349,24 @@ public:
          const float lfoOut = sinf(2.0f * (float)M_PI * (float)mLfoPhase);
          lastLfoOut = lfoOut;
 
+         const float outGainDb = outGainModBuf != nullptr ? outGainModBuf[i] : mMailbox.SmoothedValue(kOutputGainSlot);
+         const float outputGain = mOutGainCache.Get(outGainDb);
+
          // Comb has no biquad/SVF coefficients to precompute - it's a delay
          // line with feedback, so it always reads its raw freq/Q slots
          // itself and skips the coeffs block below entirely.
          if (AudioFilterDsp::IsComb(type))
          {
-            const float freq = mMailbox.SmoothedValue(kFreqSlot);
-            const float q = mMailbox.SmoothedValue(kQSlot);
-            float freqMod = freq;
+            const float freq = freqModBuf != nullptr ? freqModBuf[i] : mMailbox.SmoothedValue(kFreqSlot);
+            const float q = std::clamp(qModBuf != nullptr ? qModBuf[i] : mMailbox.SmoothedValue(kQSlot), 0.1f, 18.0f);
+            float freqMod = std::clamp(freq, 20.0f, maxFreqHz);
             if (envActive)
             {
                const float totalOctaves = envAmount * lfoOut * 4.0f;
-               freqMod = std::clamp(freq * powf(2.0f, totalOctaves), 20.0f, (float)mSampleRate * 0.45f);
+               freqMod = std::clamp(freqMod * powf(2.0f, totalOctaves), 20.0f, maxFreqHz);
             }
             const bool negative = AudioFilterDsp::CombIsNegative(type);
             const float fbAmount = DspMath::CombFeedbackFromQ(q);
-            const float outputGain = mOutGainCache.Get(mMailbox.SmoothedValue(kOutputGainSlot));
             for (int ch = 0; ch < numChannels; ch++)
             {
                mComb[ch].SetParams(freqMod, fbAmount, negative, mSampleRate);
@@ -351,17 +381,18 @@ public:
          if (AudioFilterDsp::IsModel(type))
          {
             const int model = AudioFilterDsp::ModelOf(type);
-            const float freq = mMailbox.SmoothedValue(kFreqSlot);
-            const float res = AudioFilterDsp::ModelResonance(mMailbox.SmoothedValue(kQSlot));
-            float freqMod = freq;
+            const float freq = freqModBuf != nullptr ? freqModBuf[i] : mMailbox.SmoothedValue(kFreqSlot);
+            const float q = std::clamp(qModBuf != nullptr ? qModBuf[i] : mMailbox.SmoothedValue(kQSlot), 0.1f, 18.0f);
+            const float res = AudioFilterDsp::ModelResonance(q);
+            float freqMod = std::clamp(freq, 20.0f, maxFreqHz);
             if (envActive)
-               freqMod = std::clamp(freq * powf(2.0f, envAmount * lfoOut * 4.0f), 20.0f, (float)mSampleRate * 0.45f);
+               freqMod = std::clamp(freqMod * powf(2.0f, envAmount * lfoOut * 4.0f), 20.0f, maxFreqHz);
             const float g = FilterModels::CutoffToG(model, freqMod, mSampleRate * AudioFilterDsp::kModelOversample,
-                                                    (float)mSampleRate * 0.45f);
+                                                    maxFreqHz);
             const float k = FilterModels::KFromResonance(model, res);
-            const float inGain = 1.0f + 15.0f * std::clamp(mMailbox.SmoothedValue(kDriveSlot), 0.0f, 1.0f);
-            const float outGain = mOutGainCache.Get(mMailbox.SmoothedValue(kOutputGainSlot)) *
-                                  FilterModels::MakeupGain(model, res) / inGain;
+            const float driveVal = driveModBuf != nullptr ? driveModBuf[i] : mMailbox.SmoothedValue(kDriveSlot);
+            const float inGain = 1.0f + 15.0f * std::clamp(driveVal, 0.0f, 1.0f);
+            const float outGain = outputGain * FilterModels::MakeupGain(model, res) / inGain;
             for (int ch = 0; ch < numChannels; ch++)
             {
                float os[AudioFilterDsp::kModelOversample];
@@ -374,71 +405,82 @@ public:
          }
 
          float coeffs[kStages][kCoeffsPerStage];
-         if (!envActive)
+         if (!envActive && !hasFilterMod)
          {
             // Fast path: precomputed, smoothed coefficients from PushParams -
-            // unchanged behaviour for every patch that leaves env at 0.
+            // unchanged behaviour for every unmodulated patch.
             for (int s = 0; s < kStages; s++)
                for (int c = 0; c < kCoeffsPerStage; c++)
                   coeffs[s][c] = mMailbox.SmoothedValue(s * kCoeffsPerStage + c);
-            // Keep the biquad slew-limiter's state tracking the current
-            // cutoff even while it's unused, so re-engaging modulation later
-            // glides from "here", not from a stale value left over from a
-            // previous session of modulation.
             mBiquadFreqSlew = mMailbox.SmoothedValue(kFreqSlot);
          }
          else
          {
-            // Recompute this sample's coefficients from the LFO-modulated
-            // cutoff - envAmount is in octaves of shift, scaled by the
-            // free-running sine LFO's bipolar -1..1 output (a negative
-            // envAmount inverts the sweep direction).
-            const float freq = mMailbox.SmoothedValue(kFreqSlot);
-            const float q = mMailbox.SmoothedValue(kQSlot);
-            const float gainDb = mMailbox.SmoothedValue(kGainSlot);
-            const float totalOctaves = envAmount * lfoOut * 4.0f;
-            // Clamped to a hard ceiling below Nyquist rather than a fixed
-            // 20kHz - correct for sample rates above 44.1kHz, where the old
-            // fixed bound left an env/mod sweep stopping well short of what
-            // the device can actually represent. ConfigureBiquad's shelf/peak
-            // math stays well-behaved this close to Nyquist since it's still
-            // bounded away from exactly Nyquist by the 0.45 factor.
-            const float freqMod =
-               std::clamp(freq * powf(2.0f, totalOctaves), 20.0f, (float)mSampleRate * 0.45f);
+            // Audio-thread coefficient update: consumes per-sample AudioMod
+            // control buffers (true audio-rate FM / snappy envelopes) and/or
+            // the internal sweep LFO, with coefficient hoisting when settled.
+            const float freq = freqModBuf != nullptr ? freqModBuf[i] : mMailbox.SmoothedValue(kFreqSlot);
+            const float q = std::clamp(qModBuf != nullptr ? qModBuf[i] : mMailbox.SmoothedValue(kQSlot), 0.1f, 18.0f);
+            const float gainDb = gainModBuf != nullptr ? gainModBuf[i] : mMailbox.SmoothedValue(kGainSlot);
+            const float totalOctaves = envActive ? envAmount * lfoOut * 4.0f : 0.0f;
+            const float freqMod = std::clamp(
+               envActive ? freq * powf(2.0f, totalOctaves) : freq, 20.0f, maxFreqHz);
 
             if (AudioFilterDsp::IsSvf(type))
             {
-               const float g = tanf((float)M_PI * freqMod / (float)mSampleRate);
                const int stages = AudioFilterDsp::SvfStageCount(type);
+               if (type != mLastSvfType || freqMod != mLastSvfFreq || q != mLastSvfQ)
+               {
+                  mLastSvfType = type;
+                  mLastSvfFreq = freqMod;
+                  mLastSvfQ = q;
+                  mLastSvfG = tanf((float)M_PI * freqMod / (float)mSampleRate);
+                  for (int s = 0; s < stages; s++)
+                     mLastSvfK[s] = AudioFilterDsp::SvfStageK(stages, s, q);
+               }
                for (int s = 0; s < stages; s++)
                {
-                  coeffs[s][0] = g;
-                  coeffs[s][1] = AudioFilterDsp::SvfStageK(stages, s, q);
+                  coeffs[s][0] = mLastSvfG;
+                  coeffs[s][1] = mLastSvfK[s];
                }
             }
             else
             {
-               // The biquad types keep coefficient-dependent state (unlike
-               // the SVF's topology-preserving transform), so recomputing
-               // coefficients every sample straight from an audio-rate
-               // modulator is the classic route to level jumps or blow-up at
-               // high Q. A few-ms one-pole slew on the cutoff feeding this
-               // branch only keeps the feature on every filter type while
-               // costing one multiply-add.
-               const float slewCoef = expf(-1.0f / (float)(mSampleRate * 0.005));
-               mBiquadFreqSlew = freqMod + slewCoef * (mBiquadFreqSlew - freqMod);
+               // Under direct audio-rate modulation (AudioMod), follow the
+               // per-sample cutoff directly without a 5 ms slew so fast FM
+               // and snappy pluck envelopes stay sharp. For the internal LFO
+               // alone, keep the existing 5 ms slew.
+               float bqFreq;
+               if (freqModBuf != nullptr)
+               {
+                  bqFreq = freqMod;
+                  mBiquadFreqSlew = freqMod;
+               }
+               else
+               {
+                  const float slewCoef = expf(-1.0f / (float)(mSampleRate * 0.005));
+                  mBiquadFreqSlew = freqMod + slewCoef * (mBiquadFreqSlew - freqMod);
+                  bqFreq = std::clamp(mBiquadFreqSlew, 20.0f, maxFreqHz);
+               }
 
-               DspMath::Biquad bq;
-               AudioFilterDsp::ConfigureBiquad(bq, type, mBiquadFreqSlew, q, gainDb, mSampleRate);
-               coeffs[0][0] = bq.b0;
-               coeffs[0][1] = bq.b1;
-               coeffs[0][2] = bq.b2;
-               coeffs[0][3] = bq.a1;
-               coeffs[0][4] = bq.a2;
+               if (type != mLastBqType || bqFreq != mLastBqFreq || q != mLastBqQ || gainDb != mLastBqGain)
+               {
+                  mLastBqType = type;
+                  mLastBqFreq = bqFreq;
+                  mLastBqQ = q;
+                  mLastBqGain = gainDb;
+                  DspMath::Biquad bq;
+                  AudioFilterDsp::ConfigureBiquad(bq, type, bqFreq, q, gainDb, mSampleRate);
+                  mLastBqCoeffs[0] = bq.b0;
+                  mLastBqCoeffs[1] = bq.b1;
+                  mLastBqCoeffs[2] = bq.b2;
+                  mLastBqCoeffs[3] = bq.a1;
+                  mLastBqCoeffs[4] = bq.a2;
+               }
+               for (int c = 0; c < kCoeffsPerStage; c++)
+                  coeffs[0][c] = mLastBqCoeffs[c];
             }
          }
-
-         const float outputGain = mOutGainCache.Get(mMailbox.SmoothedValue(kOutputGainSlot));
 
          for (int ch = 0; ch < numChannels; ch++)
          {
@@ -515,6 +557,25 @@ private:
    std::atomic<int> mType {};
    std::atomic<int> mSync {};
    std::atomic<int> mRateDiv { MusicTime::kQuarter };
+   // EffectDef param indices (resolved in PushParams for AudioMod lookup).
+   std::atomic<int> mFreqParam { -1 };
+   std::atomic<int> mQParam { -1 };
+   std::atomic<int> mGainParam { -1 };
+   std::atomic<int> mOutGainParam { -1 };
+   std::atomic<int> mEnvAmountParam { -1 };
+   std::atomic<int> mRateParam { -1 };
+   std::atomic<int> mDriveParam { -1 };
+   // Audio-thread coefficient caches (hoist trig when settled).
+   int mLastSvfType = -1;
+   float mLastSvfFreq = 0.0f;
+   float mLastSvfQ = 0.0f;
+   float mLastSvfG = 0.0f;
+   float mLastSvfK[kStages] = {};
+   int mLastBqType = -1;
+   float mLastBqFreq = 0.0f;
+   float mLastBqQ = 0.0f;
+   float mLastBqGain = 0.0f;
+   float mLastBqCoeffs[kCoeffsPerStage] = {};
 
    DspMath::TptSvf mSvf[kStages][kMaxChannels];
    DspMath::Biquad mBiquad[kMaxChannels];

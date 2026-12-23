@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Sky Stripe Weave",
+    "author": "Infinite",
+    "description": "Diagonal woven ribbons in purple, red, sky blue, and warm sand sliding smoothly over dark ink to the rhythm, coloured with the Creative Studio crosswalk palette.",
+    "domain": "pixel",
+    "palette": "crosswalk",
+    "reference_loop": "taste-thermal-metronome-beats-out-concen"
+  },
+  "device": {
+    "code": "// Sky Stripe Weave \u2014 inspired by Creative Studio crosswalk palette\nparam float density = 5.2 [2.0..12.0];\nparam float speed = 0.35 [0.05..2.0];\nvec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nfloat d1 = (p.x + p.y) * density + t * speed;\nfloat d2 = (p.x - p.y) * density - t * speed;\nfloat m1 = smoothstep(0.27, 0.22, abs(fract(d1) - 0.5));\nfloat m2 = smoothstep(0.27, 0.22, abs(fract(d2) - 0.5));\nvec3 bg = vec3(0.133, 0.137, 0.200);\nvec3 c1 = vec3(0.616, 0.141, 0.890);\nvec3 c2 = vec3(0.220, 0.722, 0.910);\nout = vec4(mix(mix(bg, c1, m1), c2, m2 * (1.0 - 0.5 * m1)), 1.0);",
+    "params": {
+      "density": 5.2,
+      "speed": 0.35
+    }
+  }
+}

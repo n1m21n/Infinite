@@ -55,4 +55,11 @@ void AudioFilterKernel::PushParams(const AudioEffectNode& node, double sampleRat
    mSync.store(node.Param("sync") != 0.0f ? 1 : 0, std::memory_order_relaxed);
    mRateDiv.store(std::clamp((int)(node.Param("rateDiv") + 0.5f), 0, MusicTime::kNumRateDivisions - 1),
                   std::memory_order_relaxed);
+   mFreqParam.store(node.ParamIndex("freq"), std::memory_order_relaxed);
+   mQParam.store(node.ParamIndex("q"), std::memory_order_relaxed);
+   mGainParam.store(node.ParamIndex("gain"), std::memory_order_relaxed);
+   mOutGainParam.store(node.ParamIndex("outputGainDb"), std::memory_order_relaxed);
+   mEnvAmountParam.store(node.ParamIndex("envAmount"), std::memory_order_relaxed);
+   mRateParam.store(node.ParamIndex("rate"), std::memory_order_relaxed);
+   mDriveParam.store(node.ParamIndex("drive"), std::memory_order_relaxed);
 }

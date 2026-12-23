@@ -5,6 +5,7 @@
 #include "app/ui/design/UiInteract.h"
 #include "app/ui/design/TokenColors.h"
 #include "app/ui/design/components/FieldWell.h"
+#include "app/ui/design/components/PanelKit.h"
 #include "app/AppShared.h"
 #include "app/ui/design/DrawParam.h"
 #include "core/ModShapes.h"
@@ -2863,16 +2864,15 @@ namespace app
 
       // Formula Input Field
       {
-         char buf[512];
-         std::strncpy(buf, n->formula.c_str(), sizeof(buf));
-         buf[sizeof(buf) - 1] = '\0';
          ImGui::SetNextItemWidth(gAudioContentW);
-         if (FieldWell::InputTextWithHint("##formula", "y = f(x, a, b, c, d, t)", buf, sizeof(buf)))
-         {
-            PushUndoCheckpoint();
-            n->formula = buf;
+         const std::string before = n->formula;
+         std::string text = n->formula;
+         const bool typed = FieldWell::InputTextWithHint("##formula", "y = f(x, a, b, c, d, t)", &text);
+         if (typed)
+            n->formula = text;
+         PanelKit::UndoOnChange(&n->formula, before, "Edit formula");   // one step per edit, not per key
+         if (typed)
             n->CompileEquation();
-         }
       }
       Ui::Spacer(Ui::Space::S1);
 

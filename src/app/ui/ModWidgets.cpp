@@ -218,27 +218,20 @@ namespace app
          // over the neighbouring engine. This is the same defect the knob path
          // fixed; the slider path never got it.
          const std::string typedId = std::string("##typed") + label;
+         if (gTypedParamPendingInit.count(editKey))
+         {
+            bool selectAll = gTypedParamNoAutoSelect.count(editKey) == 0;
+            FieldWell::TypedOpenCarry(typedId.c_str(), buf, sizeof(buf), selectAll);
+            if (!selectAll)
+               gTypedParamNoAutoSelect.insert(editKey);
+         }
          FieldWell::PushTypedEditStyle();
          const bool entered = ImGui::InputText(typedId.c_str(), buf, sizeof(buf),
                                                ImGuiInputTextFlags_EnterReturnsTrue);
          FieldWell::PopTypedEditStyle();
          gTypedParamText[editKey] = buf;
-         if (gTypedParamPendingInit.count(editKey) && ImGui::IsItemActive())
-         {
-            if (ImGuiInputTextState* state = ImGui::GetInputTextState(ImGui::GetItemID()))
-            {
-               if (gTypedParamNoAutoSelect.count(editKey))
-               {
-                  state->ReloadUserBufAndMoveToEnd();
-                  state->ClearSelection();
-               }
-               else
-               {
-                  state->SelectAll();
-               }
-            }
+         if (gTypedParamPendingInit.count(editKey) && FieldWell::TypedOpenSettle(gTypedParamNoAutoSelect.count(editKey) == 0))
             gTypedParamPendingInit.erase(editKey);
-         }
          // IsItemActivated() has to be queried right after its widget, and it
          // fires on the frame focus begins - before any edit is applied that
          // same frame - so the checkpoint still captures the pre-edit value
@@ -591,7 +584,7 @@ namespace app
          StateRing::Draw(ImGui::GetWindowDrawList(), ImGui::GetItemRectMin(), ImGui::GetItemRectMax(), StateRing::Kind::Learn, isLight, tok::radius_control);
       changed = KbParamHook(nodeIndex, paramIndex, value, minV, maxV, step, fmt, ImGui::GetItemRectMin(),
                           ImVec2(std::min(ImGui::GetItemRectMax().x, ImGui::GetItemRectMin().x + (width - box - tok::space_1)), ImGui::GetItemRectMax().y),
-                          false) || changed;
+                          false, label) || changed;
       ImGui::PopID();
       return changed;
    }
@@ -1359,26 +1352,19 @@ namespace app
          char buf[256];
          snprintf(buf, sizeof(buf), "%s", gTypedParamText[editKey].c_str());
          const std::string typedId = std::string("##typed") + label;
+         if (gTypedParamPendingInit.count(editKey))
+         {
+            bool selectAll = gTypedParamNoAutoSelect.count(editKey) == 0;
+            FieldWell::TypedOpenCarry(typedId.c_str(), buf, sizeof(buf), selectAll);
+            if (!selectAll)
+               gTypedParamNoAutoSelect.insert(editKey);
+         }
          FieldWell::PushTypedEditStyle();
          const bool entered = ImGui::InputText(typedId.c_str(), buf, sizeof(buf), ImGuiInputTextFlags_EnterReturnsTrue);
          FieldWell::PopTypedEditStyle();
          gTypedParamText[editKey] = buf;
-         if (gTypedParamPendingInit.count(editKey) && ImGui::IsItemActive())
-         {
-            if (ImGuiInputTextState* state = ImGui::GetInputTextState(ImGui::GetItemID()))
-            {
-               if (gTypedParamNoAutoSelect.count(editKey))
-               {
-                  state->ReloadUserBufAndMoveToEnd();
-                  state->ClearSelection();
-               }
-               else
-               {
-                  state->SelectAll();
-               }
-            }
+         if (gTypedParamPendingInit.count(editKey) && FieldWell::TypedOpenSettle(gTypedParamNoAutoSelect.count(editKey) == 0))
             gTypedParamPendingInit.erase(editKey);
-         }
          if (ImGui::IsItemActivated())
             PushUndoCheckpoint();
          if (entered || ImGui::IsItemDeactivated())
@@ -1559,7 +1545,7 @@ namespace app
             else
                StateRing::Draw(ImGui::GetWindowDrawList(), kmin, kmax, StateRing::Kind::Learn, IsThemeLight(), tok::radius_control);
          }
-         changed = KbParamHook(nodeIndex, paramIndex, value, minV, maxV, step, fmt, kmin, kmax, kbCircle) || changed;
+         changed = KbParamHook(nodeIndex, paramIndex, value, minV, maxV, step, fmt, kmin, kmax, kbCircle, label) || changed;
       }
       ImGui::PopID();
       return changed;

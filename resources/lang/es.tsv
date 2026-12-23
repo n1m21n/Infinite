@@ -1304,7 +1304,7 @@ Download	Descargar
 Downloading	Descargando
 Drag from a modulator's output onto a parameter pin	Arrastra desde la salida de un modulador hasta el pin de un parámetro
 Draws an image from a JavaScript sketch you write in the node - loops, arrays and recursion with a p5.js-style API (rect, circle, line, beginShape, push/pop, translate, rotate, text). param("name", default, lo, hi) in the script becomes a knob you can modulate. A mistake shows its line number and the last working picture stays up. Drop an .svg on the canvas (or onto a Sketch) to animate it by id with svgSet, svgText, svgBox and svgDraw. No file or network access.	Dibuja una imagen a partir de un sketch de JavaScript que escribes en el nodo: bucles, arrays y recursión con una API al estilo de p5.js (rect, circle, line, beginShape, push/pop, translate, rotate, text). param("name", default, lo, hi) en el script se convierte en una perilla que puedes modular. Un error muestra su número de línea y se mantiene la última imagen que funcionaba. Suelta un .svg en el lienzo (o sobre un Sketch) para animarlo por id con svgSet, svgText, svgBox y svgDraw. Sin acceso a archivos ni a la red.
-Drops every separate piece of the input mesh as a rigid body - box, sphere or convex-hull collider - that falls, collides and stacks on a ground plane and optional walls. Mass, friction, bounce, damping, gravity, starting velocity and spin, and a timed kick. The same patch plays back identically every time. 'Reset' drops them again.	Deja caer cada pieza separada de la malla de entrada como un cuerpo rígido (colisionador de caja, esfera o envolvente convexa) que cae, choca y se apila sobre un plano de suelo y paredes opcionales. Masa, fricción, rebote, amortiguamiento, gravedad, velocidad y giro iniciales, y un empujón temporizado. El mismo parche se reproduce idéntico cada vez. 'Reset' los deja caer de nuevo.
+Drops every separate piece of the input mesh as a rigid body - box, sphere or convex-hull collider - that falls, collides and stacks on a ground plane and optional walls. Mass, friction, bounce, damping, gravity, starting velocity and spin, and a timed kick. Patch a Walker into the walker pin and the two push each other: it knocks light pieces over and stumbles on heavy ones. The same patch plays back identically every time. 'Reset' drops them again.	Deja caer cada pieza separada de la malla de entrada como un cuerpo rígido (colisionador de caja, esfera o envolvente convexa) que cae, choca y se apila sobre un plano de suelo y paredes opcionales. Masa, fricción, rebote, amortiguamiento, gravedad, velocidad y giro iniciales, y un empujón temporizado. Conecta un Walker al pin walker y los dos se empujan: derriba las piezas ligeras y tropieza con las pesadas. El mismo parche se reproduce idéntico cada vez. 'Reset' los deja caer de nuevo.
 Each note's own MPE pressure or slide, per voice into a synth knob.	La presión o el deslizamiento MPE propio de cada nota, por voz en una perilla de sintetizador.
 Each note's own MPE pressure or slide. Turn on mpe on MIDI Notes, then cable this into an Analog or Wavetable knob (cutoff, volume, wavetable position, ...): every voice follows the pressure or slide (CC74) of the finger playing it, between low and high, smoothed over 5 ms so it never zippers. Into anything that is not a synth knob it follows the channel moved last.	La presión o el deslizamiento MPE propio de cada nota. Activa mpe en MIDI Notes y conecta esto a una perilla de Analog o Wavetable (cutoff, volume, wavetable position, ...): cada voz sigue la presión o el deslizamiento (CC74) del dedo que la toca, entre low y high, suavizado en 5 ms para que nunca produzca chasquidos. En cualquier cosa que no sea una perilla de sintetizador sigue el último canal que se movió.
 Earliest kept state	Estado más antiguo conservado
@@ -1629,7 +1629,7 @@ With the mouse over a Keyboard node (or it as the only selection) and its numpad
 Step the octave of the Keyboard node you are over down or up (the same rule as Play Notes)	Baja o sube la octava del nodo Keyboard bajo el ratón (misma regla que Tocar notas)
 8-lane, up to 32-step pattern drum sequencer with a 141-groove library and bundled kit, individual sample slots, per-step velocity, swing, choke groups, per-lane mute/solo, decay envelopes, and .mid pattern import (drop a file or use the My grooves folder).	Secuenciador de batería por patrones de 8 pistas y hasta 32 pasos, con biblioteca de 141 grooves y kit incluido, ranuras de muestra individuales, velocidad por paso, swing, grupos de choke, silencio/solo por pista, envolventes de decaimiento e importación de patrones .mid (suelta un archivo o usa la carpeta My grooves).
 A one-frame delay for geometry, so a chain can loop back on itself. Patch the start shape into seed and the end of the chain into loop: every frame it outputs what the loop made from the frame before - growth, drifting clouds, home-made particle sims. It restarts from the seed on a rewind, holds while the transport is paused, and resets if the loop blows up to infinity. Reset starts over from the seed; with nothing in loop it passes the seed through.	Un retardo de un fotograma para geometría, para que una cadena pueda realimentarse. Conecta la forma inicial a seed y el final de la cadena a loop: en cada fotograma emite lo que el bucle hizo a partir del fotograma anterior: crecimiento, nubes a la deriva, simulaciones de partículas caseras. Reset vuelve a empezar desde seed; si no hay nada en loop, deja pasar seed tal cual.
-A particle emitter that simulates on the graphics card, up to about a million particles (the CPU fallback holds 200,000). Set the shape, rate, lifetime, launch speed, spread and direction, gravity, drag and turbulence, mass, time scale, and each particle's size and colour from birth to death, with a curve for each. Patch any geometry or points into the emit pin and turn on emit from input to be born on its surface or points instead of the shape; speed along normal launches along the surface, and copy source colour keeps the source's colour. The output is points: patch it into Render 3D, Point Trails for comet tails, or the cloud pin of Instance on Points to stamp a shape on every particle.	Un emisor de partículas que simula en la tarjeta gráfica, hasta aproximadamente un millón de partículas (el modo alternativo en CPU admite 200.000). Ajusta la forma, la tasa, la vida, la velocidad de lanzamiento, la dispersión y la dirección, la gravedad, el rozamiento y la turbulencia, la masa, la escala de tiempo, y el tamaño y el color de cada partícula desde su nacimiento hasta su muerte, con una curva para cada uno. Conecta cualquier geometría o puntos al pin emit y activa emit from input para que nazcan sobre su superficie o en sus puntos en lugar de la forma; speed along normal lanza a lo largo de la superficie y copy source colour conserva el color de la fuente. La salida son puntos: conéctala a Render 3D, a Point Trails para estelas de cometa, o al pin cloud de Instance on Points para estampar una forma en cada partícula.
+A particle emitter that simulates on the graphics card, up to about a million particles (the CPU fallback holds 200,000). Set the shape, rate, lifetime, launch speed, spread and direction, gravity, drag and turbulence, mass, time scale, and each particle's size and colour from birth to death, with a curve for each. Patch any geometry or points into the emit pin and turn on emit from input to be born on its surface or points instead of the shape; speed along normal launches along the surface, and copy source colour keeps the source's colour. A mesh on the collider pin is something to bounce off, still or moving, with the ground's bounce and friction. The output is points: patch it into Render 3D, Point Trails for comet tails, or the cloud pin of Instance on Points to stamp a shape on every particle.	Un emisor de partículas que simula en la tarjeta gráfica, hasta aproximadamente un millón de partículas (el modo alternativo en CPU admite 200.000). Ajusta la forma, la tasa, la vida, la velocidad de lanzamiento, la dispersión y la dirección, la gravedad, el rozamiento y la turbulencia, la masa, la escala de tiempo, y el tamaño y el color de cada partícula desde su nacimiento hasta su muerte, con una curva para cada uno. Conecta cualquier geometría o puntos al pin emit y activa emit from input para que nazcan sobre su superficie o en sus puntos en lugar de la forma; speed along normal lanza a lo largo de la superficie y copy source colour conserva el color de la fuente. Una malla en el pin collider es algo contra lo que rebotar, quieta o en movimiento, con el rebote y la fricción del suelo. La salida son puntos: conéctala a Render 3D, a Point Trails para estelas de cometa, o al pin cloud de Instance on Points para estampar una forma en cada partícula.
 A self-playing generative chord engine. Every groove step it picks a random scale degree and stacks chord-sized thirds on top of it, in key. Strum spaces each chord tone's onset apart instead of firing them all at once; humanise timing and velocity add per-note randomness on top; notes sets how many notes stack into each chord, length how many chords a progression plays before it loops, and oct up is the chance a chord gets an extra note an octave above one of its tones. The chords dropdown picks how chords are chosen. random walks functional harmony on its own; a preset or custom plays the progression strip below, one chord per cell as a Roman numeral with its type (triad, 7, sus2 or sus4), where - holds the chord before; click a cell for the next chord and right-click for the previous. length sets how many cells play before the loop (random mode ignores it). With Global Scale on, scale and root follow the project key.	Un motor de acordes generativo que toca solo. En cada paso de groove elige un grado aleatorio de la escala y apila encima terceras del tamaño de un acorde, dentro de la tonalidad. Strum separa el inicio de cada nota del acorde en lugar de dispararlas todas a la vez; humanise timing y velocity añaden aleatoriedad por nota; notes fija cuántas notas se apilan en cada acorde, length cuántos acordes toca una progresión antes de repetirse, y oct up es la probabilidad de que un acorde reciba una nota extra una octava por encima de una de sus notas. El menú chords elige cómo se escogen los acordes. random recorre por sí solo la armonía funcional; un preset o custom toca la tira de progresión de abajo, un acorde por celda como número romano con su tipo (triad, 7, sus2 o sus4), donde - mantiene el acorde anterior; haz clic en una celda para el siguiente acorde y clic derecho para el anterior. length fija cuántas celdas suenan antes del bucle (el modo random lo ignora). Con Global Scale activado, scale y root siguen la tonalidad del proyecto.
 An 8-lane, up-to-32-step drum machine: 8 lane cards (waveform + transient/decay/pitch/fine tune/volume/pan) above an 8-lane step grid that shows 16 steps at a time (the small 1-16 | 17-32 pill at the right of the line under it switches pages once steps goes past 16 - greyed out until then; a dot marks the page the playhead is on). Click a card's waveform to load its sample (a drag from the Samples panel or an OS file drop also work), or drag its edge handles to trim the playback range; x clears it, and the choke button cycles its choke group (0 = none - two lanes sharing a group cut each other off, the closed/open hi-hat case). In the grid, R randomises that lane's fill, M/S mute or solo it. Click a step to toggle it, drag vertically on a lit step to set its velocity, drag horizontally to paint a run of steps on/off. Between the lane cards and the grid, the groove picker holds a built-in library of 141 grooves in 10 categories: pick a category (jumps to its first groove) or a groove (the list is grouped and has a filter box), step through with < and >, and switch the groove's A verse / B bridge / C chorus part with the small A B C pill at the end of the row; picking replaces the pattern, rate, swing and step count in one undo step and fills any empty lane from the bundled kit (a lane you loaded yourself is never touched). The bottom rows are pattern-wide: rate/steps/swing/output, then four offsets (transient/decay/pitch/pan) composed on top of every lane's own value. Plays the moment it's patched, phase-locked to the transport - there's no note input, just its own Transport-derived sequence. run stops this node's own step firing without touching the transport; randomise seeds a musical kick/snare/hat starting pattern. A .mid file can become the pattern: drop it on the node, or keep .mid files in the My grooves folder (the last category in the groove picker, whose last row opens the folder). Its first two bars are placed on a 1/16 grid as 16 or 32 steps - General MIDI drum notes go to the matching lanes, and a melodic file gives its 8 lowest pitches to lanes 1-8 - at rate 1/16 with no swing, and the pattern takes the file's name.	Una caja de ritmos de 8 pistas y hasta 32 pasos: 8 tarjetas de pista (forma de onda + transient/decay/pitch/fine tune/volume/pan) sobre una rejilla de pasos de 8 pistas que muestra 16 pasos a la vez (la pequeña píldora 1-16 | 17-32 a la derecha de la línea inferior cambia de página cuando steps supera 16; aparece en gris hasta entonces; un punto marca la página donde está el cabezal). Haz clic en la forma de onda de una tarjeta para cargar su muestra (también sirve arrastrar desde el panel Samples o soltar un archivo del sistema), o arrastra sus tiradores laterales para recortar el rango de reproducción; x lo borra, y el botón choke recorre su grupo de choke (0 = ninguno; dos pistas del mismo grupo se cortan entre sí, el caso del hi-hat cerrado/abierto). En la rejilla, R aleatoriza el relleno de esa pista y M/S la silencia o la pone en solo. Haz clic en un paso para activarlo o desactivarlo, arrastra en vertical sobre un paso encendido para fijar su velocidad y arrastra en horizontal para pintar una tanda de pasos activados/desactivados. Entre las tarjetas de pista y la rejilla, el selector de grooves contiene una biblioteca integrada de 141 grooves en 10 categorías: elige una categoría (salta a su primer groove) o un groove (la lista está agrupada y tiene un cuadro de filtro), avanza con < y > y cambia la parte A estrofa / B puente / C estribillo del groove con la pequeña píldora A B C al final de la fila; al elegir uno se sustituyen el patrón, rate, swing y el número de pasos en un solo paso de deshacer, y se rellena cualquier pista vacía con el kit incluido (una pista que cargaste tú nunca se toca). Las filas inferiores afectan a todo el patrón: rate/steps/swing/output y luego cuatro desfases (transient/decay/pitch/pan) que se componen sobre el valor propio de cada pista. Suena en cuanto se conecta, con la fase bloqueada al transporte; no tiene entrada de notas, solo su propia secuencia derivada del Transport. run detiene el disparo de pasos de este nodo sin tocar el transporte; randomise siembra un patrón inicial musical de bombo/caja/hi-hat. Un archivo .mid puede convertirse en el patrón: suéltalo en el nodo o guarda archivos .mid en la carpeta My grooves (la última categoría del selector de grooves, cuya última fila abre la carpeta). Sus dos primeros compases se colocan en una rejilla de 1/16 como 16 o 32 pasos: las notas de batería General MIDI van a las pistas correspondientes, y un archivo melódico da sus 8 alturas más graves a las pistas 1-8; con rate 1/16 y sin swing, y el patrón toma el nombre del archivo.
 Cannot connect: this would loop geometry - close it through Feedback 3D's loop pin	No se puede conectar: esto crearía un bucle de geometría; ciérralo a través del pin loop de Feedback 3D
@@ -4641,3 +4641,235 @@ Use Field Coder (Offline)	Usar Field Coder (sin conexión)
 step	paso
 Cannot connect: this would create a modulator loop	No se puede conectar: esto crearía un bucle de moduladores
 A cable that closed a loop was left out.	Se omitió un cable que cerraba un bucle.
+A forest that plants itself. Wire a Terrain in and trees stand where they could live: off cliffs, out of rivers, below the tree line and out of each other's shade. Age thins the wood into fewer, bigger trees; Clearings opens it up.	Un bosque que se planta solo. Conecta un Terrain y los árboles crecen donde podrían vivir: lejos de los acantilados, fuera de los ríos, por debajo del límite del bosque y sin taparse la luz unos a otros. Age aclara el bosque y deja menos árboles, pero más grandes; Clearings lo abre.
+A person who walks by muscle, with no recorded motion: fourteen leg muscles pull on the bones and reflexes switch them on. Slope tilts the ground, stair height puts stairs in the way, push shoves the figure every few seconds and it catches itself. Show muscles colours each one as it works. Stay in place moves the ground instead of the figure. If it falls it starts again. Wire a shape or a terrain into ground and it walks on that instead; it is steady on level and gently sloping ground and can fall on steps and rubble.	Una persona que camina con sus músculos, sin movimiento grabado: catorce músculos de las piernas tiran de los huesos y los reflejos los activan. Slope inclina el suelo, stair height pone escaleras en el camino y push empuja a la figura cada pocos segundos para que recupere el equilibrio. Show muscles colorea cada músculo cuando trabaja. Stay in place mueve el suelo en lugar de la figura. Si se cae, empieza de nuevo. Conecta una forma o un terreno a ground y caminará sobre él; es estable en suelo llano o de pendiente suave y puede caerse en escalones y escombros.
+A tree grown toward the light: oak, pine or birch. Branches reach for free space and are as thick as what they carry; every leaf is a real leaf, so light shines through. Seed grows another tree, Density and Gnarl shape it, Leaves at 0 is winter.	Un árbol que crece hacia la luz: roble, pino o abedul. Las ramas buscan el espacio libre y son tan gruesas como lo que sostienen; cada hoja es una hoja real, así que la luz la atraviesa. Seed hace crecer otro árbol, Density y Gnarl le dan forma y Leaves en 0 es invierno.
+Land shaped by its own rivers: mountains, hills or an island. Seed picks another land, scale sets how many mountains fit, erosion how deep the rivers cut, steepest where slopes slide, settle how much soil stays in the valleys, gullies the fine grooves. Grass, soil, rock and snow are painted on by slope, water and height; the height, slope, rivers and soil maps also come out as pictures. Detail is points along one side: 512 for working, 1024 or more for a final render.	Tierra esculpida por sus propios ríos: montañas, colinas o una isla. Seed elige otra tierra, scale fija cuántas montañas caben, erosion la profundidad que excavan los ríos, steepest dónde se deslizan las laderas, settle cuánta tierra queda en los valles y gullies los surcos finos. Hierba, tierra, roca y nieve se pintan según la pendiente, el agua y la altura; los mapas de altura, pendiente, ríos y suelo también salen como imágenes. Detail son los puntos por lado: 512 para trabajar, 1024 o más para un render final.
+Simulated sand and snow in a box. A ball, or the mesh on the source pin, starts as grains and falls; turn pour on to keep it coming. Sand slides until it rests at the sand angle, and damp sand holds together. Snow packs hard where it is pressed and crumbles where it is pulled. The collider mesh stands in the way and a Wind Field blows it about. Show it as points, or as one surface.	Arena y nieve simuladas en una caja. Una bola, o la malla del pin source, empieza como granos y cae; activa pour para que siga cayendo. La arena se desliza hasta reposar en su ángulo natural, y la arena húmeda se mantiene unida. La nieve se compacta donde se aprieta y se desmorona donde se tira de ella. La malla collider se interpone y un Wind Field la arrastra. Muéstrala como puntos o como una sola superficie.
+Simulated smoke and fire, drawn over the picture on its image pin. Smoke and heat leave a ball, or the mesh on the emitter pin, then rise, swirl and fade inside a box of air; the collider mesh stands in the way and a Wind Field blows it about. Raise fuel to get flames. With a Render 3D on the image pin the smoke sits inside that scene, behind and in front of its objects. Detail sets how fine the air is: higher looks better and costs more.	Humo y fuego simulados, dibujados sobre la imagen de su pin image. El humo y el calor salen de una bola, o de la malla del pin emitter, y luego suben, se arremolinan y se desvanecen dentro de una caja de aire; la malla collider se interpone y un Wind Field los arrastra. Sube fuel para obtener llamas. Con un Render 3D en el pin image, el humo queda dentro de esa escena, detrás y delante de sus objetos. Detail fija lo fino que es el aire: más alto se ve mejor y cuesta más.
+Simulated water and thicker liquids in a box. A ball, or the mesh on the source pin, starts as liquid and falls; turn pour on to keep it coming, and raise pool to have something to fall into. It flows around the collider mesh and a Wind Field pushes it. Thickness takes it from water to honey. Wire it into Render 3D like any other shape. Detail sets how fine the liquid is: higher looks better and costs more.	Agua y líquidos más espesos simulados en una caja. Una bola, o la malla del pin source, empieza como líquido y cae; activa pour para que siga cayendo y sube pool para que haya algo donde caer. Fluye alrededor de la malla collider y un Wind Field lo empuja. Thickness lo lleva del agua a la miel. Conéctalo a Render 3D como cualquier otra forma. Detail fija lo fino que es el líquido: más alto se ve mejor y cuesta más.
+Wind for the simulations. Patch it into the wind pin of Cloth or Particle System: strength and direction give a steady push, gusts make it rise and fall, turbulence adds drifting swirls, vortex spins the air around an axis and pull draws it to the centre. Radius 0 blows everywhere; anything else keeps the wind inside that distance. Chain another Wind Field into its own pin to add them up. The arrows show which way the air moves.	Viento para las simulaciones. Conéctalo al pin wind de Cloth o Particle System: strength y direction dan un empuje constante, gusts lo hace subir y bajar, turbulence añade remolinos errantes, vortex hace girar el aire alrededor de un eje y pull lo atrae hacia el centro. Radius en 0 sopla en todas partes; cualquier otro valor mantiene el viento dentro de esa distancia. Encadena otro Wind Field a su propio pin para sumarlos. Las flechas muestran hacia dónde se mueve el aire.
+How loud this module plays.	Qué tan fuerte suena este módulo.
+Moves the sound to the left or right.	Mueve el sonido a la izquierda o a la derecha.
+How much of the effect you hear: 0 is the dry sound, 1 is only the effect.	Cuánto efecto se oye: 0 es el sonido original, 1 es solo el efecto.
+Output level of this module.	Nivel de salida de este módulo.
+Changes the random pattern. The same seed always gives the same result.	Cambia el patrón aleatorio. La misma semilla siempre da el mismo resultado.
+How many copies of the sound play together. More copies sound thicker and wider.	Cuántas copias del sonido suenan a la vez. Más copias suenan más gruesas y anchas.
+Pulls the copies slightly out of tune with each other for a thicker sound. Does nothing with one copy.	Desafina un poco las copias entre sí para un sonido más grueso. Con una sola copia no hace nada.
+Fine tuning in cents (100 cents is one semitone).	Afinación fina en cents (100 cents son un semitono).
+Moves the pitch up or down in semitones.	Sube o baja el tono en semitonos.
+The pitch it plays when no note cable is connected, in Hz.	El tono que toca cuando no hay un cable de notas conectado, en Hz.
+How long each note takes to slide to its pitch from the last note. 0 jumps straight there.	Cuánto tarda cada nota en deslizarse desde la nota anterior. 0 salta directamente.
+How far pitch bend moves the pitch, in semitones.	Cuánto mueve el tono el pitch bend, en semitonos.
+Filter cutoff. Lower values remove more of the high end, so the sound gets darker.	Corte del filtro. Valores más bajos quitan más agudos y el sonido se oscurece.
+Resonance boosts the sound right at the filter cutoff, for a sharper, ringing tone.	La resonancia realza el sonido justo en el corte del filtro, con un tono más agudo y resonante.
+Pushes the sound into soft distortion for more grit.	Empuja el sonido a una distorsión suave para darle más carácter.
+Where in its wave each note starts.	En qué punto de su onda empieza cada nota.
+How strongly the FM input bends this sound's pitch.	Con qué fuerza la entrada FM dobla el tono de este sonido.
+How fast the sound rises when a note starts.	Qué tan rápido sube el sonido cuando empieza una nota.
+How long the sound takes to fall away after it starts.	Cuánto tarda el sonido en apagarse después de empezar.
+The level the sound holds while the note is held down.	El nivel que mantiene el sonido mientras se sostiene la nota.
+How long the sound fades after you let go of the note.	Cuánto tarda el sonido en desvanecerse al soltar la nota.
+How strongly the envelope moves what it controls.	Con qué fuerza la envolvente mueve lo que controla.
+Where playback starts in the sample.	Dónde empieza la reproducción en la muestra.
+Where playback ends in the sample.	Dónde termina la reproducción en la muestra.
+Hard sync restarts the wave early, adding bright, tearing overtones. 1 is off.	El hard sync reinicia la onda antes de tiempo y añade armónicos brillantes y ásperos. 1 es apagado.
+Moves through the frames of the wavetable to change the tone.	Recorre los cuadros de la tabla de ondas para cambiar el tono.
+How strongly the chosen warp mode bends the waveform.	Con qué fuerza el modo de warp elegido deforma la onda.
+Pitch ratio of the second wave used by the sync and cross-modulation warp modes.	Relación de tono de la segunda onda que usan los modos de warp de sync y modulación cruzada.
+Spreads the unison copies across left and right.	Reparte las copias del unísono entre izquierda y derecha.
+Starts each unison copy at a random point in its wave, for a looser sound.	Empieza cada copia del unísono en un punto aleatorio de su onda, para un sonido más suelto.
+Crossfades between engine A and engine B.	Mezcla gradualmente entre el motor A y el motor B.
+Level of oscillator 1.	Nivel del oscilador 1.
+Level of oscillator 2.	Nivel del oscilador 2.
+Pulse width of oscillator 1: turns a square wave from hollow to thin and nasal.	Ancho de pulso del oscilador 1: lleva una onda cuadrada de hueca a fina y nasal.
+How many copies of oscillator 1 stack together. More copies sound thicker.	Cuántas copias del oscilador 1 se apilan. Más copias suenan más gruesas.
+Balance between oscillator 1 and oscillator 2.	Equilibrio entre el oscilador 1 y el oscilador 2.
+Level of the sub oscillator, one octave below.	Nivel del suboscilador, una octava por debajo.
+Adds white noise to the sound.	Añade ruido blanco al sonido.
+How much the filter follows the note: higher notes open it more.	Cuánto sigue el filtro a la nota: las notas altas lo abren más.
+Splits the stacked copies between left and right for a wider sound.	Reparte las copias apiladas entre izquierda y derecha para un sonido más ancho.
+How strongly oscillator 2 bends the pitch of oscillator 1 (FM).	Con qué fuerza el oscilador 2 dobla el tono del oscilador 1 (FM).
+How hard the metal is struck.	Con qué fuerza se golpea el metal.
+How long the metal keeps ringing.	Cuánto tiempo sigue sonando el metal.
+Low sounds more like a string, high more like a bell.	Bajo suena más a cuerda, alto más a campana.
+Stereo width of the sound.	Anchura estéreo del sonido.
+How hard the pick or hammer is: soft and dull up to hard and bright.	Qué tan duro es la púa o el martillo: de suave y apagado a duro y brillante.
+Where along the string it is played. Changes which overtones ring.	En qué punto de la cuerda se toca. Cambia qué armónicos suenan.
+How bright the string stays as it rings.	Qué tan brillante se mantiene la cuerda mientras suena.
+How long a held note keeps ringing.	Cuánto sigue sonando una nota sostenida.
+Stretches the upper overtones sharp, like a piano or a metal string.	Desafina hacia arriba los armónicos altos, como un piano o una cuerda metálica.
+Blends from the bare string into the resonance of its body.	Mezcla desde la cuerda sola hasta la resonancia de su caja.
+How hard the bow presses on the string.	Con qué fuerza presiona el arco la cuerda.
+How hard you blow: soft and dark up to loud and bright.	Con qué fuerza soplas: de suave y oscuro a fuerte y brillante.
+How bright the instrument sounds.	Qué tan brillante suena el instrumento.
+How much air you hear in the breath.	Cuánto aire se oye en el soplido.
+A gentle wobble in the breath.	Una ondulación suave en el soplido.
+How fast the breath comes in.	Qué tan rápido entra el soplido.
+How fast the breath fades out.	Qué tan rápido se desvanece el soplido.
+How hard the hammer felt is: soft and round up to hard and bright.	Qué tan duro es el fieltro del martillo: de suave y redondo a duro y brillante.
+How long a held note sings.	Cuánto dura una nota sostenida.
+On the electric pianos, a wobble in volume or stereo position.	En los pianos eléctricos, una ondulación del volumen o de la posición estéreo.
+This operator's pitch as a multiple of the note's pitch.	El tono de este operador como múltiplo del tono de la nota.
+This operator's frequency in Hz while fixed is on.	La frecuencia de este operador en Hz cuando fixed está activado.
+For a carrier, how loud it is. For a modulator, how much it changes the sound it feeds.	En un portador, qué tan fuerte suena. En un modulador, cuánto cambia el sonido al que alimenta.
+Lets operator 4 modulate itself, from a brighter sine to a buzz.	Hace que el operador 4 se module a sí mismo, de un seno más brillante a un zumbido.
+Moves the vocal character up or down without changing the pitch.	Sube o baja el carácter vocal sin cambiar el tono.
+Thins the sound from the top. Fewer partials sound simpler.	Adelgaza el sonido desde arriba. Menos parciales suenan más simples.
+Crossfades, partial by partial, into the second sample.	Mezcla, parcial a parcial, hacia la segunda muestra.
+How fast it moves through the sample, without changing the pitch.	Qué tan rápido recorre la muestra, sin cambiar el tono.
+Level of the noisy part that is left over after the analysis.	Nivel de la parte ruidosa que queda tras el análisis.
+How far the next roll jumps from the last one.	Cuánto se aleja la siguiente tirada de la anterior.
+Balance between the pitched part and the noisy part.	Equilibrio entre la parte tonal y la parte ruidosa.
+Level of the steady hiss in the noisy part.	Nivel del siseo constante de la parte ruidosa.
+Level of the attack clicks in the noisy part.	Nivel de los chasquidos de ataque de la parte ruidosa.
+Spreads the overtones further apart or closer together.	Separa o junta los armónicos.
+Warps the timing of the attacks and decays.	Deforma el tiempo de los ataques y caídas.
+0 keeps the grains in their original order. 1 sorts them fully.	0 mantiene los granos en su orden original. 1 los ordena por completo.
+Playback speed. The pitch moves with it, and below 0 plays backwards.	Velocidad de reproducción. El tono cambia con ella y por debajo de 0 suena al revés.
+Playback speed. The pitch moves with it.	Velocidad de reproducción. El tono cambia con ella.
+Where in the sample each note starts, inside the start and end range.	En qué punto de la muestra empieza cada nota, dentro del rango de inicio y fin.
+How long the sound takes to fade in.	Cuánto tarda el sonido en aparecer.
+How long the sound takes to fade out.	Cuánto tarda el sonido en desaparecer.
+How easily a new slice is found. Higher finds more slices.	Con qué facilidad se encuentra un nuevo corte. Más alto encuentra más cortes.
+How many slices to keep.	Cuántos cortes conservar.
+Where in the sample the grains are taken from.	De qué parte de la muestra se toman los granos.
+Moves the grain position through the sample by itself. Below 0 goes backwards.	Mueve sola la posición de los granos por la muestra. Por debajo de 0 va hacia atrás.
+Length of each grain.	Duración de cada grano.
+How many grains play each second.	Cuántos granos suenan por segundo.
+Random jitter in where each grain starts.	Variación aleatoria del punto donde empieza cada grano.
+Random variation in each grain's length.	Variación aleatoria de la duración de cada grano.
+Random variation in each grain's pitch.	Variación aleatoria del tono de cada grano.
+Chance that a grain plays backwards.	Probabilidad de que un grano suene al revés.
+Scatters the grains between left and right.	Esparce los granos entre izquierda y derecha.
+Stereo width of the grain cloud.	Anchura estéreo de la nube de granos.
+Blends from the live input (0) to the grains (1).	Mezcla desde la entrada en vivo (0) hasta los granos (1).
+How many times longer the sound becomes.	Cuántas veces más largo se vuelve el sonido.
+1 gives a smooth texture. Lower values keep more of the original attacks.	1 da una textura suave. Valores más bajos conservan más de los ataques originales.
+Shifts every frequency by the same amount in Hz, which sounds metallic.	Desplaza todas las frecuencias la misma cantidad en Hz, lo que suena metálico.
+Below 0 softens the start of each hit, above 0 makes it punchier.	Por debajo de 0 suaviza el inicio de cada golpe, por encima lo hace más contundente.
+Delays every second step for a shuffled groove.	Retrasa cada segundo paso para un groove con swing.
+How many steps loop.	Cuántos pasos se repiten.
+Feeds this value straight into the equation, so turning it reshapes the wave.	Introduce este valor directamente en la ecuación, así que al girarlo cambia la forma de onda.
+Moves the center of the path across the image, which changes the tone.	Mueve el centro del recorrido por la imagen, lo que cambia el tono.
+Size of the path across the image, which changes the tone.	Tamaño del recorrido por la imagen, lo que cambia el tono.
+Turns the path across the image.	Gira el recorrido sobre la imagen.
+Frequency of the bottom row of the image.	Frecuencia de la fila inferior de la imagen.
+Frequency of the top row of the image.	Frecuencia de la fila superior de la imagen.
+Parts of the image darker than this stay silent.	Las partes de la imagen más oscuras que esto quedan en silencio.
+Pushes bright and dark parts of the image further apart.	Aumenta la diferencia entre las partes claras y oscuras de la imagen.
+Moves the read position across the image by hand.	Mueve a mano la posición de lectura por la imagen.
+Shifts every note up or down in semitones.	Sube o baja cada nota en semitonos.
+Changes how hard every note is played.	Cambia la fuerza con la que se toca cada nota.
+How hard the notes you play here are played.	La fuerza de las notas que tocas aquí.
+Moves the keyboard up or down by octaves.	Sube o baja el teclado por octavas.
+How much of each step the note sounds for.	Cuánto de cada paso suena la nota.
+How many octaves the pattern climbs through.	Cuántas octavas recorre el patrón.
+Chance that each note gets through.	Probabilidad de que cada nota pase.
+Lowest note that gets through.	La nota más grave que pasa.
+Highest note that gets through.	La nota más aguda que pasa.
+Lowest note it can play.	La nota más grave que puede tocar.
+Highest note it can play.	La nota más aguda que puede tocar.
+Largest step in semitones from one note to the next.	El salto más grande en semitonos de una nota a la siguiente.
+Spaces out the notes of a chord so they start one after another.	Separa las notas de un acorde para que empiecen una tras otra.
+Random timing change for each note, for a human feel.	Cambio aleatorio de tiempo en cada nota, para un toque humano.
+Random change in how hard each note is played, for a human feel.	Cambio aleatorio de la fuerza de cada nota, para un toque humano.
+Chance that a chord gets an extra note an octave up.	Probabilidad de que un acorde reciba una nota extra una octava arriba.
+How many notes stack into each chord.	Cuántas notas forman cada acorde.
+How many chords play before the progression loops.	Cuántos acordes suenan antes de que la progresión se repita.
+How much quieter each repeat gets.	Cuánto más suave suena cada repetición.
+How many times each note repeats.	Cuántas veces se repite cada nota.
+How long the effect keeps ringing after the sound stops.	Cuánto sigue sonando el efecto después de que para el sonido.
+Sends the output back into the effect for a stronger result.	Devuelve la salida al efecto para un resultado más intenso.
+How strong the movement is.	Qué tan fuerte es el movimiento.
+Difference between left and right, for a wider sound.	Diferencia entre izquierda y derecha, para un sonido más ancho.
+Stereo width of the effect.	Anchura estéreo del efecto.
+How big the space sounds.	Qué tan grande suena el espacio.
+How fast the high end fades in the tail. Higher sounds darker.	Qué tan rápido se apagan los agudos en la cola. Más alto suena más oscuro.
+A short gap before the reverb starts.	Una pausa breve antes de que empiece la reverb.
+Time between the repeats.	Tiempo entre las repeticiones.
+How many repeats you hear. Past 100 it builds up on purpose.	Cuántas repeticiones se oyen. Por encima de 100 crece a propósito.
+Tilts the sound darker (left) or brighter (right).	Inclina el sonido hacia más oscuro (izquierda) o más brillante (derecha).
+Slow pitch drift, like old tape.	Deriva lenta del tono, como una cinta antigua.
+Fast pitch wobble, like old tape.	Oscilación rápida del tono, como una cinta antigua.
+Each repeat gets rounder and a little quieter, like hot tape.	Cada repetición se vuelve más redonda y algo más suave, como una cinta saturada.
+Smears the repeats into a wash without changing their timing.	Difumina las repeticiones en un velo sin cambiar su tiempo.
+Turns the repeats down while you play, so they don't cover the dry sound.	Baja las repeticiones mientras tocas para que no tapen el sonido original.
+Level where the sound starts being turned down.	Nivel a partir del cual se baja el sonido.
+How strongly sound above the threshold is turned down.	Con qué fuerza se baja el sonido que pasa del umbral.
+How fast it reacts to loud sounds.	Qué tan rápido reacciona a los sonidos fuertes.
+How fast it lets go after the sound gets quieter.	Qué tan rápido suelta cuando el sonido baja.
+Gain added after compression to bring the level back up.	Ganancia añadida tras la compresión para recuperar el nivel.
+Level going into the limiter.	Nivel que entra en el limitador.
+Level coming out of the limiter.	Nivel que sale del limitador.
+How hard the sound is pushed into distortion.	Con qué fuerza se empuja el sonido a la distorsión.
+Makes the distortion lopsided, which adds warmer overtones.	Hace la distorsión asimétrica, lo que añade armónicos más cálidos.
+0 is warm and soft, 1 is harder and edgier.	0 es cálido y suave, 1 más duro y áspero.
+Loop gain in feedback routing. It colours the sound and never howls.	Ganancia del bucle en la ruta de feedback. Colorea el sonido y nunca se descontrola.
+Cutoff frequency of the filter.	Frecuencia de corte del filtro.
+How sharp the filter is. Higher rings more around its frequency.	Qué tan agudo es el filtro. Más alto resuena más alrededor de su frecuencia.
+Boost or cut for the shelf and peak types.	Realce o atenuación para los tipos shelf y peak.
+Sweeps the cutoff up and down on its own, in octaves.	Mueve solo el corte hacia arriba y hacia abajo, en octavas.
+0 is mono, 1 leaves it as it is, 2 is extra wide.	0 es mono, 1 lo deja igual, 2 es muy ancho.
+Below this frequency the sound is made mono, which keeps the bass solid.	Por debajo de esta frecuencia el sonido pasa a mono, lo que mantiene el bajo firme.
+Shifts the pitch in semitones.	Cambia el tono en semitonos.
+Length of the pieces it shifts. Longer is smoother, shorter is tighter.	Duración de los fragmentos que desplaza. Más largo es más suave, más corto más ajustado.
+Base delay time of the effect.	Tiempo de retardo base del efecto.
+Where the sweep is centred.	Dónde se centra el barrido.
+Lowers the sample rate for a gritty, aliased sound.	Baja la frecuencia de muestreo para un sonido sucio y con aliasing.
+Fewer bits sound noisier and harsher.	Menos bits suenan más ruidosos y ásperos.
+Boosts or softens the start of each hit.	Realza o suaviza el inicio de cada golpe.
+Boosts or softens the tail of each hit.	Realza o suaviza la cola de cada golpe.
+Length of the slice that repeats.	Duración del fragmento que se repite.
+How many times it repeats.	Cuántas veces se repite.
+Frequency of the wave the sound is multiplied by. Gives bell-like tones.	Frecuencia de la onda por la que se multiplica el sonido. Da tonos de campana.
+How far the volume dips.	Cuánto baja el volumen.
+Offset between left and right. 180 moves the sound from side to side.	Desfase entre izquierda y derecha. 180 mueve el sonido de lado a lado.
+Picks which shaping curve in the table is used.	Elige qué curva de la tabla se usa.
+How hard the sound is pushed into the curve.	Con qué fuerza se empuja el sonido hacia la curva.
+Left and right read different curves.	Izquierda y derecha leen curvas distintas.
+Softens the curve for a darker sound.	Suaviza la curva para un sonido más oscuro.
+Moves the resonators away from their even spacing.	Aleja los resonadores de su espaciado regular.
+Makes the higher resonators die away faster.	Hace que los resonadores agudos se apaguen antes.
+Quieter cycles fade back to the dry sound.	Los ciclos más suaves vuelven al sonido original.
+Length of the edges. Only for the square and triangle shapes.	Duración de los bordes. Solo en las formas cuadrada y triangular.
+How long each frequency is smeared out, in ms.	Cuánto se difumina cada frecuencia, en ms.
+Blurs one end of the spectrum longer than the other.	Difumina un extremo del espectro más que el otro.
+Scrambles the phases for a softer, washier sound.	Mezcla las fases para un sonido más suave y difuso.
+How strongly pitches are pulled to the scale.	Con qué fuerza se llevan los tonos a la escala.
+How smoothly pitches slide to their new note.	Con qué suavidad se deslizan los tonos a su nueva nota.
+Shifts the whole spectrum up or down.	Desplaza todo el espectro hacia arriba o hacia abajo.
+How far away the sound seems.	Qué tan lejos parece el sonido.
+Turns the sound up or down.	Sube o baja el sonido.
+Level of the incoming sound.	Nivel del sonido que entra.
+Crossfades from input A to input B.	Mezcla gradualmente de la entrada A a la entrada B.
+Lowest value the output reaches.	El valor más bajo que alcanza la salida.
+Highest value the output reaches.	El valor más alto que alcanza la salida.
+How fast it runs, in cycles per second.	Qué tan rápido va, en ciclos por segundo.
+Shifts where in its cycle the wave is.	Desplaza en qué punto de su ciclo está la onda.
+Smooths the jumps between one value and the next.	Suaviza los saltos entre un valor y el siguiente.
+Value used while nothing is plugged into this input.	Valor que se usa mientras no hay nada conectado a esta entrada.
+Input value that maps to out low.	Valor de entrada que corresponde a out low.
+Input value that maps to out high.	Valor de entrada que corresponde a out high.
+Output value when the input is at in low.	Valor de salida cuando la entrada está en in low.
+Output value when the input is at in high.	Valor de salida cuando la entrada está en in high.
+Multiplies the result.	Multiplica el resultado.
+Adds to the result.	Se suma al resultado.
+How long the output takes to slide to a new value, in ms.	Cuánto tarda la salida en deslizarse a un valor nuevo, en ms.
+Zoom (keys)	Zoom (teclas)
+With the pointer over the canvas, + or = zooms in and - zooms out, about the pointer. Not while the pointer is on a Keyboard module, which uses - and = for its octave	Con el puntero sobre el lienzo, + o = acerca y - aleja, alrededor del puntero. No mientras el puntero está sobre un módulo Keyboard, que usa - y = para su octava
+Zoom (drag)	Zoom (arrastrar)
+Drag up or right to zoom in, down or left to zoom out, about where the drag began. For a mouse with no wheel, or a pen whose button sends the middle click	Arrastra hacia arriba o a la derecha para acercar, hacia abajo o a la izquierda para alejar, alrededor de donde empezó el arrastre. Para un ratón sin rueda o un lápiz cuyo botón envía el clic central
+Zoom in or out; the bare keys zoom at the pointer, and so do {mod} or Alt with the wheel, or Ctrl + middle drag (up or right zooms in)	Acercar o alejar; las teclas solas hacen zoom en el puntero, igual que {mod} o Alt con la rueda, o Ctrl + arrastre central (arriba o a la derecha acerca)
+Context Menu	Menú contextual
+For a trackpad or pen with no scroll. Hold Alt and drag with the right button: up and down zoom and scroll like the wheel (up zooms in), left and right scroll sideways. Ctrl and Shift work as with the wheel.	Para un trackpad o un lápiz sin desplazamiento. Mantén Alt y arrastra con el botón derecho: arriba y abajo hacen zoom y desplazan como la rueda (arriba acerca), izquierda y derecha desplazan en horizontal. Ctrl y Shift funcionan igual que con la rueda.
+Open the right-click menu of whatever is under the pointer, for a trackpad or pen without a right button	Abre el menú del clic derecho de lo que haya bajo el puntero, para un trackpad o un lápiz sin botón derecho
+Pen & trackpad	Lápiz y trackpad
+Scroll (pen or trackpad)	Desplazar (lápiz o trackpad)
+Scroll with Alt + right drag	Desplazar con Alt + arrastre derecho
+The Menu key or Shift+F10 opens the menu under the pointer, with this on or off.	La tecla Menú o Shift+F10 abre el menú bajo el puntero, con esto activado o no.
+With Settings > Canvas & Workspace > Scroll with Alt + right drag on: drag up or down to zoom and scroll like the wheel, left or right to scroll sideways	Con Ajustes > Lienzo y espacio de trabajo > Desplazar con Alt + arrastre derecho activado: arrastra arriba o abajo para hacer zoom y desplazar como la rueda, a izquierda o derecha para desplazar en horizontal
+Zoom Time	Zoom del tiempo
+Zoom the time in or out around the middle of the view; H (Hand) drags to move along it	Acerca o aleja el tiempo alrededor del centro de la vista; H (Mano) arrastra para moverse por él
+Light mode	Modo ligero
+For older laptops: Infinite draws the interface and visuals at 30 frames a second at most, with Vsync on or off, so drawing uses less of the processor and graphics chip.	Para portátiles antiguos: Infinite dibuja la interfaz y los visuales a 30 fotogramas por segundo como máximo, con Vsync activado o no, así el dibujo usa menos procesador y chip gráfico.

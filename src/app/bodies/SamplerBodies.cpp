@@ -275,6 +275,23 @@ namespace app
    }
 
 
+   void DrawAudioFeedbackBody(GraphNode& gn, AudioFeedbackNode* n)
+   {
+      char stat[64];
+      snprintf(stat, sizeof(stat), "%s \xc2\xb7 %s \xc2\xb7 %s",
+               UiFmt::F2(n->gain).c, UiFmt::Hz(n->damping).c, n->Level() > 0.0005f ? "looping" : "idle");
+      BeginAudioBody(gn.index, gn.category, kAudioNarrowWidth, stat);
+      Ui::Spacer(Ui::Space::S1);
+
+      AudioKnobRow row(tok::fx_spectrum_slide_body_audio_knob_row_layout, kKnobSmall);
+      row.Knob("gain", &n->gain, AudioFeedbackNode::kMinGain, AudioFeedbackNode::kMaxGain, "%.2f", kKnobSmall);
+      row.Knob("damping", &n->damping, AudioFeedbackNode::kMinDampingHz, AudioFeedbackNode::kMaxDampingHz, "%.0f Hz", kKnobSmall, /*dbTaper=*/false, /*freqTaper=*/true);
+      row.End();
+      ModCheckbox("safety limit", &n->safetyLimit);
+      EndAudioBody();
+   }
+
+
    namespace
    {
       using BlendAudioBodyRow = params::Row<BlendAudioNode>;
@@ -1530,10 +1547,7 @@ namespace app
 
       // Row 1: Position & Scan
       if (AudioSlider("pos", &n->position, n->start, n->end, "%.3f", AudioHalfWidth()))
-      {
-         PushUndoCheckpoint();
-         n->Seek(n->position);
-      }
+         n->Seek(n->position);   // the slider records the undo step itself
       FormParts::Inline();
       AudioSlider("scan", &n->scan, params::Granular::scan_lo, params::Granular::scan_hi, "%.2fx", AudioHalfWidth());
 

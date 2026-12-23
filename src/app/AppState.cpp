@@ -315,6 +315,8 @@ bool gHeadlessNeedProbe = false;
    int gTargetFps = 60;
        // 0 = uncapped; otherwise the frame limiter's budget
    bool gVsync = true;
+   // Light mode (Settings > General & Performance): the interface draws at 30 fps at most, Vsync or not, for older laptops.
+   bool gLightMode = false;
 
    bool gRequestFitView = false;
 
@@ -375,6 +377,8 @@ bool gHeadlessNeedProbe = false;
        // applied just before ed::Begin: the editor can't take a view change mid-frame
    ImVec2 gKbPan(0.0f, 0.0f);
          // queued WASD pan, canvas units, applied the same way
+   int gKbZoomSteps = 0;
+         // queued + / - key zoom steps (+ in, - out), applied the same way about the pointer
    bool gComputerKeyboardHot = false;
  // a hovered audio keyboard is using letter keys this frame
    bool gRequestAddNode = false;
@@ -867,6 +871,8 @@ bool gHeadlessNeedProbe = false;
    View3DPrefs gView3DPrefs;
 
    float gZoomSensitivity = 0.5f;
+
+   bool gPointerEmulation = false;
 
    bool gHoveringItem = false;
    // last frame: cursor over a node/pin/link

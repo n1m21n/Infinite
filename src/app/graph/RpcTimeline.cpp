@@ -4,6 +4,7 @@
 // Rpc.cpp: main thread, between frames, one undo step per edit.
 #include <algorithm>
 #include "app/AppShared.h"
+#include "core/GlContext.h"
 #include "app/graph/NoteGen.h"
 #include "core/FactoryPresets.h"
 
@@ -113,6 +114,26 @@ namespace app
          Assign(f, "velScale", c.velScale);
          Assign(f, "chanceScale", c.chanceScale);
          Assign(f, "midiLoop", c.midiLoop);
+         if (f.contains("contentOffset"))   // beats into the content at the clip's left edge
+            c.contentOffset = BeatsToTicks(f["contentOffset"].get<double>());
+         if (f.contains("sourceOffset"))    // seconds into the sample where the clip starts reading
+            c.sourceOffsetSeconds = std::max(0.0f, f["sourceOffset"].get<float>());
+         if (f.contains("takes"))           // the Generate takes a clip keeps: [{ "spec": ..., "pin": true }]
+         {
+            c.takes.clear();
+            for (const json& t : f["takes"])
+               c.takes.push_back({ t.value("spec", std::string()), t.value("pin", true) });
+         }
+         if (f.contains("modBypass"))       // { "radius": true }: this clip does not take that control's modulation
+            if (const GraphNode* gn = FindNodeByUid(c.srcUid))
+               for (const auto& [key, off] : f["modBypass"].items())
+               {
+                  int param = ParamIndexOfKeyOnNode(*gn, key);
+                  if (param < 0)
+                     param = ParamIndexOfKeyOnNode(*gn, "p." + key);
+                  if (param >= 0)
+                     c.SetModBypassed(param, off.get<bool>());
+               }
          if (f.contains("fadeIn"))
             c.fadeIn = std::clamp<Arrange::Tick>(BeatsToTicks(f["fadeIn"].get<double>()), 0, c.length);
          if (f.contains("fadeOut"))
@@ -190,6 +211,8 @@ namespace app
                done(ArrangeEdit([&] { Arrange::DuplicateLane(gArrange, id(0)); }));
             else if (action == "move" && need(2))
                done(ArrangeEdit([&] { Arrange::ReorderLane(gArrange, id(0), atoi(args[1].c_str())); }));
+            else if (action == "link" && need(2) && args[1] == "none")
+               done(ArrangeEdit([&] { Arrange::LinkLane(gArrange, id(0), 0); }));
             else if (action == "link" && need(2))
             {
                const GraphNode* gn = FindNodeByIndex(atoi(args[1].c_str()));
@@ -216,6 +239,8 @@ namespace app
                   Assign(fields, "opacity", lane->opacity);
                   Assign(fields, "scaleSnap", lane->scaleSnap);
                   Assign(fields, "drumRows", lane->drumRows);
+                  Assign(fields, "rowHeight", lane->rowHeight);
+                  Assign(fields, "pageOrder", lane->pageOrder);
                   gArrange.revision++;
                });
             }
@@ -355,8 +380,29 @@ namespace app
                done(ArrangeEdit([&] { Arrange::SetTrackGroupEnabled(gArrange, id(0), Arrange::kToggle); }));
             else if (action == "join" && need(2))
                done(ArrangeEdit([&] { Arrange::SetLaneTrackGroup(gArrange, id(0), id(1)); }));
+            else if (action == "set" && need(1))
+            {
+               Arrange::TrackGroup* g = nullptr;
+               for (Arrange::TrackGroup& each : gArrange.trackGroups)
+                  if (each.id == id(0))
+                     g = &each;
+               if (g == nullptr)
+               {
+                  refused("set");
+                  return;
+               }
+               ArrangeEdit([&] {
+                  Assign(fields, "collapsed", g->collapsed);
+                  if (fields.contains("color"))
+                  {
+                     const uint32_t rgb = fields["color"].get<uint32_t>();
+                     g->color = (rgb << 8) | 0xFFu;
+                  }
+                  gArrange.revision++;
+               });
+            }
             else if (outError.empty())
-               outError = "timeline group add|remove|duplicate|rename|enable|join";
+               outError = "timeline group add|remove|duplicate|rename|enable|join|set";
             return;
          }
          if (noun == "loop")
@@ -368,6 +414,63 @@ namespace app
                loop.end = beat(1);
             }
             ArrangeSetLoop(action != "off", loop.start, loop.end);
+            return;
+         }
+         if (noun == "view")
+         {
+            // timeline view set: the tool, the ruler's units, zoom and scroll, and how a dropped sample is imported.
+            static const char* const kTools[] = { "select", "trim", "range", "blade", "zoom", "hand", "pencil" };
+            if (fields.contains("tool"))
+            {
+               const std::string name = fields["tool"].get<std::string>();
+               int tool = -1;
+               for (int i = 0; i < 7; i++)
+                  if (name == kTools[i])
+                     tool = i;
+               if (tool < 0)
+               {
+                  outError = "tool is select, trim, range, blade, zoom, hand or pencil";
+                  return;
+               }
+               gArrangeTool = (ArrangeTool)tool;
+               gArrangeBladeOn = gArrangeTool == ArrangeTool::Blade;
+               gArrangePanelOpen = true;
+            }
+            Arrange::Settings& st = gArrange.settings;
+            if (fields.contains("timeDisplay"))
+               st.timeDisplay = fields["timeDisplay"].get<std::string>() == "time" ? 1 : 0;
+            if (fields.contains("zoom"))
+               st.zoom = std::clamp(fields["zoom"].get<float>(), 0.05f, 40.0f);
+            if (fields.contains("scroll"))
+               st.scroll = std::max(0.0f, fields["scroll"].get<float>());
+            Assign(fields, "importSyncToTempo", st.importSyncToTempo);
+            gPatchDirty = true;
+            outResult = { { "tool", kTools[(int)gArrangeTool] }, { "timeDisplay", st.timeDisplay == 1 ? "time" : "bars" },
+                          { "zoom", st.zoom }, { "scroll", st.scroll }, { "importSyncToTempo", st.importSyncToTempo } };
+            return;
+         }
+         if (noun == "render" && action == "set")
+         {
+            // What the Render dialog remembers. format 0 mp4, 1 mov, 2 wav. range 0 whole, 1 loop, 2 markers, 3 custom.
+            Arrange::Settings& st = gArrange.settings;
+            if (fields.contains("width"))
+               st.renderWidth = std::clamp(fields["width"].get<int>(), 16, 8192);
+            if (fields.contains("height"))
+               st.renderHeight = std::clamp(fields["height"].get<int>(), 16, 8192);
+            if (fields.contains("fps"))
+               st.renderFps = std::clamp(fields["fps"].get<int>(), 1, 240);
+            if (fields.contains("format"))
+               st.renderFormat = std::clamp(fields["format"].get<int>(), 0, 2);
+            if (fields.contains("range"))
+               st.renderRangeKind = std::clamp(fields["range"].get<int>(), 0, 3);
+            if (fields.contains("start"))
+               st.renderRangeStart = BeatsToTicks(fields["start"].get<double>());
+            if (fields.contains("end"))
+               st.renderRangeEnd = BeatsToTicks(fields["end"].get<double>());
+            Assign(fields, "folder", st.renderFolder);
+            gPatchDirty = true;
+            outResult = { { "width", st.renderWidth }, { "height", st.renderHeight }, { "fps", st.renderFps },
+                          { "format", st.renderFormat }, { "range", st.renderRangeKind }, { "folder", st.renderFolder } };
             return;
          }
          if (noun == "snap")
@@ -387,7 +490,7 @@ namespace app
             ArrangeCommitLaneScopedRenderJob(ArrangeBuildLaneScopedRenderJob(Ids(all, 0), fields.value("name", std::string("Track"))));
             return;
          }
-         outError = "timeline [track|clip|marker|group|loop|snap|render] ...";
+         outError = "timeline [track|clip|marker|group|loop|snap|view|render] ...";
       }
 
       void Session(const std::string& noun, const Words& args, const json& fields, json& outResult, std::string& outError)
@@ -648,6 +751,8 @@ namespace app
             AddPerfElementToCurrentPage((int)(it - kKinds.begin()));
             if (args.size() > 1)
                gPerfElements.back().label = args[1];
+            else if (fields.is_object())
+               gPerfElements.back().label = fields.value("name", fields.value("label", gPerfElements.back().label));
             outResult = { { "control", gPerfElements.size() - 1 } };
          }
          else if (action == "remove")
@@ -718,6 +823,15 @@ namespace app
                Assign(fields, "x", r->cellX);
                Assign(fields, "y", r->cellY);
                Assign(fields, "page", r->page);
+               Assign(fields, "boolName", r->boolName);   // the switch a toggle flips, e.g. bypassed
+               Assign(fields, "midiDevice", r->midiDevice);
+               Assign(fields, "midiChannel", r->midiChannel);
+               Assign(fields, "midiController", r->midiController);
+               Assign(fields, "midiIsNote", r->midiIsNote);
+               Assign(fields, "midiDeviceY", r->midiDeviceY);
+               Assign(fields, "midiChannelY", r->midiChannelY);
+               Assign(fields, "midiControllerY", r->midiControllerY);
+               Assign(fields, "midiIsNoteY", r->midiIsNoteY);
                if (fields.contains("color"))
                {
                   const uint32_t rgb = fields["color"].get<uint32_t>();
@@ -726,6 +840,48 @@ namespace app
                   r->colorB = (rgb & 0xFF) / 255.0f;
                }
             }
+         }
+         else if (action == "layout")
+         {
+            if (fields.contains("cellSize"))
+            {
+               PushUndoCheckpoint();
+               gPerfLayout.cellSize = std::clamp(fields["cellSize"].get<int>(), 40, 200);
+            }
+            outResult = { { "cellSize", gPerfLayout.cellSize } };
+         }
+         else if (action == "learn")
+         {
+            // perf learn <control> [y] | perf learn param <node> <key> | perf learn cancel: what the MIDI learn rows do.
+            if (args.empty() || args[0] == "cancel")
+               MidiLearnCancelAll();
+            else if (args[0] == "param")
+            {
+               const GraphNode* gn = args.size() > 2 ? FindNodeByIndex(atoi(args[1].c_str())) : nullptr;
+               int param = gn != nullptr ? ParamIndexOfKeyOnNode(*gn, args[2]) : -1;
+               if (gn != nullptr && param < 0)
+                  param = ParamIndexOfKeyOnNode(*gn, "p." + args[2]);
+               if (param < 0)
+               {
+                  if (gn != nullptr)
+                     gParamProbeNode = gn->index;
+                  outError = gn != nullptr ? gn->typeName + " has no control '" + args[2] + "' drawn yet; retry on the next frame" : "perf learn param <node> <key>";
+                  return;
+               }
+               StartParamMidiLearn(gn->index, param);
+            }
+            else if (element(0) != nullptr)
+            {
+               std::string err;
+               Platform::MidiStart(err);
+               MidiLearnCancelAll();
+               gPerfMidiLearnIdx = atoi(args[0].c_str());
+               gPerfMidiLearnAxis = args.size() > 1 && args[1] == "y" ? 1 : 0;
+               gPerfPanelOpen = true;
+            }
+            else
+               return;
+            outResult = { { "listening", MidiLearnActiveCount() } };
          }
          else if (action == "edit")
             gPerfEditMode = args.empty() || args[0] == "on";
@@ -782,7 +938,7 @@ namespace app
                outError = "perf page add|go|rename|delete|duplicate [page] [name]";
          }
          else
-            outError = "perf get|add|remove|assign|clear|unmidi|set|edit|page";
+            outError = "perf get|add|remove|assign|clear|unmidi|set|edit|page|layout|learn";
          if (outError.empty() && outResult.is_null())
             outResult = json::object();
       }
@@ -833,7 +989,7 @@ namespace app
             if (what == "close")
                CloseProjectorWindowFor(gn.index);
             else if (projector == nullptr)
-               OpenProjectorWindow(glfwGetCurrentContext(), gn);
+               OpenProjectorWindow(CurrentGlWindow(), gn);
             else if (what == "fullscreen")
                ToggleProjectorFullscreen(*projector);
             else if (what == "display" && args.size() > 1)
@@ -843,7 +999,7 @@ namespace app
                // Same as the Output window menu: alpha is fixed at window creation, so reopen.
                const bool next = !projector->transparent;
                CloseProjectorWindowFor(gn.index);
-               OpenProjectorWindow(glfwGetCurrentContext(), gn, next);
+               OpenProjectorWindow(CurrentGlWindow(), gn, next);
             }
          }
          else if (action == "timeline" || action == "session")
@@ -955,7 +1111,11 @@ namespace app
                else
                {
                   PushUndoCheckpoint();
-                  Modulation::Instance().SetCurve(gn->index, param, std::clamp(params.value("curve", 0.0f), -1.0f, 1.0f));
+                  const float bend = std::clamp(params.value("curve", 0.0f), -1.0f, 1.0f);
+                  if (Modulation::Instance().HasExpression(gn->index, param))
+                     Modulation::Instance().SetExpressionCurve(gn->index, param, bend);
+                  else
+                     Modulation::Instance().SetCurve(gn->index, param, bend);
                   gPatchDirty = true;
                }
             }
@@ -1000,8 +1160,10 @@ namespace app
             if (index >= 0)
                outResult = { { "index", index } };
          }
-         else
+         else if (action == "get" || action.empty())
             outResult = { { "text", SampleStudioSerialize() } };
+         else if (!SampleStudioRun(action, args.empty() ? std::string() : args[0], fields, outResult, outError) && outError.empty())
+            outError = "studio " + action + " failed";
       }
       catch (const nlohmann::json::exception& e)
       {

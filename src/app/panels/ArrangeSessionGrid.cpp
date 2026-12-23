@@ -545,7 +545,7 @@ namespace app
                      gArrange.scenes[(size_t)row].quantize = q;
                      gArrange.revision++;
                   });
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
          bool addOn = row < (int)gArrange.scenes.size() && gArrange.scenes[(size_t)row].additive;
          if (MenuParts::Check(L("Keep Other Tracks Playing"), &addOn))
@@ -569,7 +569,7 @@ namespace app
                if (MenuParts::Choice(label, cur == bars) && cur != bars)
                   EditScene(row, [&](Arrange::Scene& sc) { sc.followBars = bars; });
             }
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
          MenuParts::Separator();
          const ArrangeSessionSceneState sceneSt = ArrangeSessionSceneQuery(row);
@@ -1045,7 +1045,7 @@ namespace app
                   if (!Keymap::Cancel(false))
                      ArrangeEdit([&]() {
                         if (Arrange::Clip* c = Arrange::FindClip(gArrange, rid))
-                           if (c->name != newName)
+                           if (c->name != newName && !(c->name.empty() && newName == SlotLabel(*c)))
                            {
                               c->name = newName;
                               gArrange.revision++;
@@ -1371,7 +1371,7 @@ namespace app
                      gArrange.revision++;
                   }
                });
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       // Greyed, not hidden, while there is no follow action to time.
       if (MenuParts::SubMenu(L("Follow After"), ss.followAction != Arrange::kFollowNone))
@@ -1389,7 +1389,7 @@ namespace app
                   }
                });
          }
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       MenuParts::Separator();
       bool loopOn = ss.loop;
@@ -1415,7 +1415,7 @@ namespace app
                   }
                });
          }
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::SubMenu(L("Launch Quantize")))
       {
@@ -1428,7 +1428,7 @@ namespace app
                      gArrange.revision++;
                   }
                });
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::SubMenu(L("Launch Mode")))
       {
@@ -1441,7 +1441,7 @@ namespace app
                      gArrange.revision++;
                   }
                });
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
    }
 
@@ -1988,7 +1988,7 @@ namespace app
                   gArrange.revision++;
                   gPatchDirty = true;
                }
-               ImGui::EndMenu();
+               MenuParts::EndMenu();
             }
             MenuParts::Separator();
             if (MenuParts::Item(L("Close Session")))

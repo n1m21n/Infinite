@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Cobalt Kite Drift",
+    "author": "Infinite",
+    "description": "A swaying paper kite with bold cobalt, yellow, and red panels drifting past cream clouds to the beat, coloured with the Creative Studio cobalt-yolk palette.",
+    "domain": "pixel",
+    "palette": "cobalt-yolk",
+    "reference_loop": "taste-floating-prism-splits-one-beam-int"
+  },
+  "device": {
+    "code": "// Cobalt Kite Drift \u2014 inspired by Creative Studio cobalt-yolk palette\nparam float speed = 1.0 [0.1..4.0];\nparam float scale = 1.0 [0.6..1.8];\nvec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nfloat ang = 0.18 * sin(t * speed);\nvec2 k = vec2(p.x - 0.03 * sin(t * 1.1 * speed), p.y - 0.06 - 0.02 * cos(t * 1.4 * speed));\nvec2 q = vec2(k.x * cos(ang) + k.y * sin(ang), -k.x * sin(ang) + k.y * cos(ang));\nfloat dm = abs(q.x) / (0.20 * scale) + abs(q.y) / (0.26 * scale);\nfloat mask = smoothstep(1.02, 0.96, dm);\nvec3 kite = (q.x * q.y > 0.0) ? vec3(0.973, 0.863, 0.380) : vec3(0.949, 0.224, 0.231);\nvec3 sky = mix(vec3(0.224, 0.173, 0.741), vec3(0.263, 0.204, 0.871), clamp(uv.y * 1.15, 0.0, 1.0));\nout = vec4(mix(sky, kite, mask), 1.0);",
+    "params": {
+      "speed": 1.0,
+      "scale": 1.0
+    }
+  }
+}

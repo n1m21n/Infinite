@@ -6343,7 +6343,73 @@
         "Field Effect",
         "Audio Out"
       ]
+    },
+    {
+      "id": "gamelan-slendro-fm-synth",
+      "name": "Gamelan Slendro FM Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Cast-bronze Balinese gamelan metallophone using paired ombak detuned FM operators, inharmonic partials, and mallet damping.",
+      "price": 0,
+      "preview": "assets/templates/gamelan-slendro-fm-synth.webp",
+      "file": "assets/templates/gamelan-slendro-fm-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "karplus-bowed-cello-synth",
+      "name": "Karplus Bowed Cello Synth",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Synths",
+      "description": "Physical-modeling bowed cello waveguide with stick-slip rosin friction, vibrato modulation, and warm spruce body resonance.",
+      "price": 0,
+      "preview": "assets/templates/karplus-bowed-cello-synth.webp",
+      "file": "assets/templates/karplus-bowed-cello-synth.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Field Synth",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "spectral-comb-resonator-fx",
+      "name": "Spectral Comb Resonator FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Tuned four-voice harmonic comb resonator bank with allpass dispersion, resonant feedback, and stereo shimmer.",
+      "price": 0,
+      "preview": "assets/templates/spectral-comb-resonator-fx.webp",
+      "file": "assets/templates/spectral-comb-resonator-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
+    },
+    {
+      "id": "analog-bbd-ensemble-fx",
+      "name": "Analog BBD Ensemble FX",
+      "category": "Templates",
+      "kind": "Template",
+      "group": "Audio effects",
+      "description": "Triple-tap bucket-brigade string ensemble chorus with dual-rate LFO modulation, warm lowpass filtering, and stereo spread.",
+      "price": 0,
+      "preview": "assets/templates/analog-bbd-ensemble-fx.webp",
+      "file": "assets/templates/analog-bbd-ensemble-fx.inf",
+      "nodes": [
+        "Note Sequencer",
+        "Analog",
+        "Field Effect",
+        "Audio Out"
+      ]
     }
   ],
-  "count": 386
+  "count": 390
 }

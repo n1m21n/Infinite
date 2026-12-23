@@ -1,5 +1,41 @@
 [
  {
+  "slug": "make-dreamy-vaporwave-rhodes-pads-in-infinite",
+  "title": "Make dreamy vaporwave Rhodes pads in Infinite",
+  "description": "Download a free five-node electric piano pad patch and learn how to shape soft vaporwave Rhodes chords with warm tape wobble and zero code.",
+  "date": "2026-12-23",
+  "updated": "2026-12-23",
+  "category": "creative",
+  "url": "https://infinitedevices.org/blog/make-dreamy-vaporwave-rhodes-pads-in-infinite.html"
+ },
+ {
+  "slug": "make-warm-detroit-chord-stabs-in-infinite",
+  "title": "Make warm Detroit chord stabs in Infinite",
+  "description": "Download a free six-node chord synth patch and learn how to shape warm Detroit techno chord stabs and audio-reactive visuals with zero code.",
+  "date": "2026-12-22",
+  "updated": "2026-12-22",
+  "category": "creative",
+  "url": "https://infinitedevices.org/blog/make-warm-detroit-chord-stabs-in-infinite.html"
+ },
+ {
+  "slug": "three-phase-barberpole-allpass-phaser-field-dsp",
+  "title": "Three-phase barberpole allpass phaser in Field DSP",
+  "description": "Build a continuous-sweep 6-stage allpass barberpole phaser in Infinite Field Effect with 120-degree modulation, multi-tap notches, and a free .inf patch.",
+  "date": "2026-12-22",
+  "updated": "2026-12-22",
+  "category": "product",
+  "url": "https://infinitedevices.org/blog/three-phase-barberpole-allpass-phaser-field-dsp.html"
+ },
+ {
+  "slug": "build-an-ambient-granular-cloud-in-infinite",
+  "title": "Build an ambient granular cloud patch in Infinite",
+  "description": "Turn simple notes into a drifting ambient texture and pulsing visual using Random Note Generator, Field Synth, and a free ready-made patch.",
+  "date": "2026-12-20",
+  "updated": "2026-12-20",
+  "category": "creative",
+  "url": "https://infinitedevices.org/blog/build-an-ambient-granular-cloud-in-infinite.html"
+ },
+ {
   "slug": "phase-distortion-synthesis-dcw-field-synth",
   "title": "Phase distortion synthesis and windowed resonance in Field Synth",
   "description": "Build a Casio CZ-style dual-line phase distortion synth in Infinite using Field Synth, envelope-swept DCW warping, windowed resonance, and a free .inf patch.",
@@ -7,6 +43,15 @@
   "updated": "2026-12-20",
   "category": "product",
   "url": "https://infinitedevices.org/blog/phase-distortion-synthesis-dcw-field-synth.html"
+ },
+ {
+  "slug": "phase-wrapped-wavefolding-and-vactrol-lpg-dsp",
+  "title": "Phase-wrapped wavefolding and vactrol low-pass gates in DSP",
+  "description": "How Infinite builds periodic phase-wrapped wavefolding with 8x oversampling and mip-level anti-aliasing in C++, paired with a free Buchla-style LPG patch.",
+  "date": "2026-12-19",
+  "updated": "2026-12-19",
+  "category": "product",
+  "url": "https://infinitedevices.org/blog/phase-wrapped-wavefolding-and-vactrol-lpg-dsp.html"
  },
  {
   "slug": "build-a-live-performance-page-and-trigger-scenes-in-infinite",
@@ -20,7 +65,7 @@
  {
   "slug": "optimal-transport-spectral-morphing-phase-vocoder-dsp",
   "title": "Optimal transport spectral morphing in a real-time phase vocoder",
-  "description": "How Infinite's Spectrum Slide node morphs audio spectra via 1-D Wasserstein barycenters, 4096-quantile transport, identity phase locking, and stereo linking.",
+  "description": "How Infinite's Spectrum Slide node morphs audio spectra via 1-D Wasserstein transport, phase locking, and stereo linking.",
   "date": "2026-12-18",
   "updated": "2026-12-18",
   "category": "product",
@@ -47,7 +92,7 @@
  {
   "slug": "polyphonic-peak-locked-pitch-quantisation-phase-vocoder-dsp",
   "title": "Polyphonic peak-locked pitch quantisation in a phase vocoder",
-  "description": "How Infinite's Key-Snap node quantises polyphonic audio to a musical scale in real time using peak-locked STFT phase-vocoder regions and stereo-linked phase rotation.",
+  "description": "How Infinite's Key-Snap node quantises polyphonic audio to a scale in real time using peak-locked STFT phase-vocoder regions.",
   "date": "2026-12-16",
   "updated": "2026-12-16",
   "category": "product",
@@ -56,11 +101,20 @@
  {
   "slug": "gpu-pyramidal-lucas-kanade-optical-flow-glsl",
   "title": "GPU pyramidal Lucas-Kanade optical flow in GLSL 150",
-  "description": "How Infinite's Optical Flow node computes dense 16-bit motion vectors on the GPU with pyramidal Lucas-Kanade, separable box filters, and regularised 2x2 solves.",
+  "description": "How Infinite's Optical Flow node computes dense 16-bit GPU motion vectors using pyramidal Lucas-Kanade and separable box filters.",
   "date": "2026-12-15",
   "updated": "2026-12-15",
   "category": "product",
   "url": "https://infinitedevices.org/blog/gpu-pyramidal-lucas-kanade-optical-flow-glsl.html"
+ },
+ {
+  "slug": "mix-a-track-with-eq-dynamics-and-reverb-in-infinite",
+  "title": "Mix a track with EQ, compression, and reverb in Infinite",
+  "description": "Learn how to balance drums, bass, and synths in Infinite using Mixer, EQ, Dynamics, Reverb, and Limiter for a clear, punchy mix.",
+  "date": "2026-12-15",
+  "updated": "2026-12-15",
+  "category": "creative",
+  "url": "https://infinitedevices.org/blog/mix-a-track-with-eq-dynamics-and-reverb-in-infinite.html"
  },
  {
   "slug": "mix-your-track-with-mixer-eq-and-dynamics",
@@ -92,7 +146,7 @@
  {
   "slug": "parallel-resonator-banks-and-formant-filters-dsp",
   "title": "Parallel resonator banks and formant filters with TPT SVFs in C++",
-  "description": "How Infinite's Resonator Bank and Formant Filter nodes use parallel TPT state-variable filters, white-noise gain staging, and seqlock parameter snapshots in C++.",
+  "description": "How Infinite's Resonator Bank and Formant Filter nodes use parallel TPT state-variable filters and seqlock parameter snapshots in C++.",
   "date": "2026-12-12",
   "updated": "2026-12-12",
   "category": "product",
@@ -173,7 +227,7 @@
  {
   "slug": "zero-delay-feedback-ladder-ms20-diode-filters-dsp",
   "title": "Zero-delay feedback ladder, MS-20, and diode filters in C++",
-  "description": "How Infinite implements zero-delay feedback Moog ladder, MS-20 Sallen-Key, and TB-303 diode ladder filters in C++ using trapezoidal integration and Newton iteration.",
+  "description": "How Infinite builds zero-delay feedback Moog ladder, MS-20 Sallen-Key, and TB-303 diode filters in C++ using trapezoidal integration.",
   "date": "2026-12-09",
   "updated": "2026-12-09",
   "category": "product",
@@ -272,7 +326,7 @@
  {
   "slug": "minimum-phase-vs-linear-phase-oversampling-dsp",
   "title": "Minimum-phase vs linear-phase oversampling for audio DSP",
-  "description": "Comparing Kaiser-windowed FIR and elliptic IIR allpass half-band oversamplers in Infinite: latency, 120 dB stopbands, ADAA saturation, and dry/wet phase alignment.",
+  "description": "Comparing Kaiser FIR and elliptic IIR half-band oversamplers in Infinite: latency, stopbands, ADAA saturation, and phase alignment.",
   "date": "2026-12-01",
   "updated": "2026-12-01",
   "category": "product",
@@ -317,7 +371,7 @@
  {
   "slug": "zero-latency-partitioned-convolution-reverb-dsp",
   "title": "Zero-latency convolution reverb and parametric room synthesis",
-  "description": "How Infinite's Convolution Reverb pairs zero-latency non-uniform FFT partitioning with Allen-Berkley room synthesis, pink-noise normalisation, and click-free crossfades.",
+  "description": "How Infinite's Convolution Reverb pairs zero-latency FFT partitioning with Allen-Berkley room synthesis and click-free crossfades.",
   "date": "2026-11-29",
   "updated": "2026-11-29",
   "category": "product",

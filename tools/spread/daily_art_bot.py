@@ -75,7 +75,14 @@ PINTEREST_INSPIRATIONS = [
 
 
 def find_infinite():
+    try:   # where Infinite last registered itself (it may live on the Desktop, not /Applications)
+        with open(os.path.expanduser("~/Library/Application Support/Infinite/cli-setup/exe")) as f:
+            reg = f.read().strip()
+    except OSError:
+        reg = ""
     candidates = [
+        reg,
+        os.path.expanduser("~/Applications/Infinite.app/Contents/MacOS/Infinite"),
         os.path.join(ROOT, "build", "Infinite.app", "Contents", "MacOS", "Infinite"),
         "/Applications/Infinite.app/Contents/MacOS/Infinite",
         os.path.join(ROOT, "build-check", "Infinite.app", "Contents", "MacOS", "Infinite"),

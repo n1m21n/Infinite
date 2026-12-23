@@ -21,9 +21,10 @@ needs these to be correct and usable. Read these first before writing any code.
 
 A fresh session cannot infer them, and each has already cost real time here.
 
-1. **Clean room.** *Do not open, read, grep, or reference
-   `/Users/namansoni/BespokeSynth`.* Infinite is MIT, BespokeSynth is GPLv3.
-   Work only from the spec in `docs/plans/audio/README.md` and the cited DSP
+1. **Clean room.** *Never copy or transcribe other projects' code.* Infinite is
+   MIT, BespokeSynth is GPLv3. Reading it to understand a technique is allowed
+   (AGENTS.md rule 1): notes in your own words, close it, then write fresh.
+   Work from the spec in `docs/plans/audio/README.md` and the cited DSP
    literature (PolyBLEP, TPT/Zavalishin SVF, RBJ biquad cookbook, FDN reverb,
    Voss-McCartney pink noise). Implement each algorithm from its **primary
    reference**, not from anyone's implementation.
@@ -261,8 +262,8 @@ Follow .claude/skills/new-audio-node/SKILL.md for the procedure and
 prescriptive — do not re-derive either.
 
 Five rules that override anything you infer:
-1. Clean room: do not read /Users/namansoni/BespokeSynth. Implement the DSP
-   from its primary reference.
+1. Clean room: never copy or transcribe code from other projects (GPL may be
+   read to understand only). Implement the DSP from its primary reference.
 2. Two objects: INode (main thread) owns AudioNode (audio thread); they talk
    only through ParamMailbox and MeterRing.
 3. CookIfNeeded does no DSP — drain meters, push dirty params, < 5 µs.

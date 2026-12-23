@@ -7,7 +7,7 @@ description: "Pillar-by-pillar cross-platform coverage audit with machine eviden
 
 Audit Infinite pillar by pillar — nodes, shortcuts, settings, rendering, panels, modulation, audio/video/geometry, I/O, performance, save/recovery, plus the platform-contract, dual-path-numerics, typography and distribution pillars — and report for each one what evidence exists that it works, on WHICH platform (macOS vs Windows), produced by a machine rather than by a claim. Use when asked "does X work on both versions", "is everything still working", "what's actually verified on Windows", "audit the whole app", "what are we not testing", or before a release when the question is coverage rather than a single failing area. Not a replacement for run-infinite-hygiene (that's the pre-commit gate); this is the map of what that gate does and does not prove.
 
-Paths are relative to the repo root (`/Users/namansoni/infinite`).
+Paths are relative to the repo root (`/Users/namansoni/Infinite/repo`).
 
 ## Run it
 
@@ -19,7 +19,7 @@ Paths are relative to the repo root (`/Users/namansoni/infinite`).
 .claude/skills/pillar-parity-audit/audit.sh --pillar P4     # one pillar
 ```
 
-Needs an existing `build/` (`cmake --build build -j8`) for the dynamic lane.
+Needs an existing `build/` (built through `scripts/ibuild.py`, see `build-discipline`) for the dynamic lane.
 `--static-only` needs nothing.
 
 ---

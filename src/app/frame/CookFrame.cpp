@@ -3,6 +3,7 @@
 #include "app/graph/LearningLog.h"
 #include "app/AppShared.h"
 #include "core/bci/BciTypes.h"
+#include "audio/AudioMod.h"
 #include "audio/VoiceMod.h"
 #include "plugin/engine/HostAudio.h"
 
@@ -415,6 +416,63 @@ void ApplyModulationAndPalette(int frameId, bool isNormalFrame)
       r.step = ref.step;
    };
 
+   // Audio-thread control-buffer modulation for effects (AudioMod.h): any
+   // audio-thread-capable modulator (LFO, Random, MSEG, Envelope) patched into
+   // an AudioEffectNode param (or `mix`) runs per sample on the audio thread
+   // instead of stepping at 60 Hz via ParamMailbox. The UI write still updates
+   // `*ref.value` for knob display and fallback, while kernels read the
+   // per-sample control buffer directly when active.
+   static std::map<uint64_t, AudioMod::Plan> sAudioPlans;
+   for (auto& entry : sAudioPlans)
+   {
+      entry.second.numSources = 0;
+      entry.second.numRoutes = 0;
+   }
+   const auto collectAudioRoute = [&](const ParamRef& ref, const Modulation::Source& src, IModulator* modulator) {
+      auto* source = dynamic_cast<AudioMod::IAudioModSource*>(modulator);
+      if (source == nullptr || ref.isEnum || ref.isBool)
+         return;
+      GraphNode* dst = FindNodeByIndex(ref.nodeIndex);
+      auto* target = dst != nullptr ? dynamic_cast<AudioMod::IAudioModTarget*>(dst->node.get()) : nullptr;
+      if (target == nullptr)
+         return;
+      const int param = target->AudioModParamFor(ref.value);
+      if (param < 0)
+         return;
+      if (param != AudioMod::kMixParam)
+      {
+         auto* fx = dynamic_cast<AudioEffectNode*>(dst->node.get());
+         if (fx != nullptr && !fx->SupportsKernelAudioMod())
+            return;
+      }
+      AudioMod::Spec spec;
+      if (!source->AudioModSpec(spec))
+         return;
+      spec.id = UidForIndex(src.nodeIndex);
+      AudioMod::Plan& plan = sAudioPlans[dst->uid];
+      int s = 0;
+      while (s < plan.numSources && plan.sources[s].id != spec.id)
+         s++;
+      if (s == plan.numSources)
+      {
+         if (s >= AudioMod::kMaxSources)
+            return;
+         plan.sources[plan.numSources++] = spec;
+      }
+      if (plan.numRoutes >= AudioMod::kMaxRoutes)
+         return;
+      AudioMod::Route& r = plan.routes[plan.numRoutes++];
+      r.source = s;
+      r.param = param;
+      r.lo = src.lo;
+      r.hi = src.hi;
+      r.curve = src.curve;
+      r.smoothMs = src.smoothMs;
+      r.minValue = ref.minValue;
+      r.maxValue = ref.maxValue;
+      r.step = ref.step;
+   };
+
    const double t = Transport::Instance().Seconds();
    // Patch-wide named values, evaluated once before any parameter reads
    // them so every expression in the frame sees the same globals - see
@@ -554,6 +612,7 @@ void ApplyModulationAndPalette(int frameId, bool isNormalFrame)
          const float v01 = smoothDest(ref, src.smoothMs, ApplyModulationCurve(rawV01, src.curve));
          *ref.value = ShapeToParam(ref, src.lo + (src.hi - src.lo) * v01);
          collectVoiceRoute(ref, src, modulator);
+         collectAudioRoute(ref, src, modulator);
          const MovementLog::Source modSrc = ModulatorLogSource(modNode->node.get(), src.nodeIndex);
          if (modSrc == MovementLog::Source::Modulator)
             gMachineDrivenModNodes.insert(ref.nodeIndex);
@@ -658,6 +717,14 @@ void ApplyModulationAndPalette(int frameId, bool isNormalFrame)
       if (target != nullptr)
          target->PublishVoicePlan(it->second);
       it = target != nullptr && it->second.numRoutes > 0 ? std::next(it) : sVoicePlans.erase(it);
+   }
+   for (auto it = sAudioPlans.begin(); it != sAudioPlans.end();)
+   {
+      GraphNode* gn = FindNodeByUid(it->first);
+      auto* target = gn != nullptr ? dynamic_cast<AudioMod::IAudioModTarget*>(gn->node.get()) : nullptr;
+      if (target != nullptr)
+         target->PublishAudioModPlan(it->second);
+      it = target != nullptr && it->second.numRoutes > 0 ? std::next(it) : sAudioPlans.erase(it);
    }
 
    // Shift-drag recordings (see GestureRecorder) loop back into their param

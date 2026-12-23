@@ -11,19 +11,35 @@ void DriveKernel::PushParams(const AudioEffectNode& node, double /*sampleRate*/)
    mMailbox.Push(kTone, node.Param("tone"));
    mMailbox.Push(kColor, node.Param("color"));
    mMailbox.Push(kOutputDb, node.Param("output"));
+   mDriveParam.store(node.ParamIndex("drive"), std::memory_order_relaxed);
+   mBiasParam.store(node.ParamIndex("bias"), std::memory_order_relaxed);
+   mToneParam.store(node.ParamIndex("tone"), std::memory_order_relaxed);
+   mColorParam.store(node.ParamIndex("color"), std::memory_order_relaxed);
+   mOutputParam.store(node.ParamIndex("output"), std::memory_order_relaxed);
 }
 
-void DriveKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*sidechain*/, AudioBuffer& out)
+void DriveKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* sidechain, AudioBuffer& out)
+{
+   ProcessBlockWithMod(in, sidechain, out, AudioMod::BlockView());
+}
+
+void DriveKernel::ProcessBlockWithMod(const AudioBuffer& in, const AudioBuffer* /*sidechain*/, AudioBuffer& out,
+                                      const AudioMod::BlockView& mod)
 {
    const int numChannels = std::min(in.numChannels, std::min(out.numChannels, kMaxChannels));
+   const float* driveMod = mod.Active() ? mod.BufferFor(mDriveParam.load(std::memory_order_relaxed)) : nullptr;
+   const float* biasMod = mod.Active() ? mod.BufferFor(mBiasParam.load(std::memory_order_relaxed)) : nullptr;
+   const float* toneMod = mod.Active() ? mod.BufferFor(mToneParam.load(std::memory_order_relaxed)) : nullptr;
+   const float* colorMod = mod.Active() ? mod.BufferFor(mColorParam.load(std::memory_order_relaxed)) : nullptr;
+   const float* outputMod = mod.Active() ? mod.BufferFor(mOutputParam.load(std::memory_order_relaxed)) : nullptr;
 
    for (int i = 0; i < out.numFrames; i++)
    {
-      const float driveDb = mMailbox.SmoothedValue(kDriveDb);
-      const float bias = mMailbox.SmoothedValue(kBias);
-      const float tone = mMailbox.SmoothedValue(kTone);
-      const float color = std::clamp(mMailbox.SmoothedValue(kColor), 0.0f, 1.0f);
-      const float outputGain = DspMath::DbToLinear(mMailbox.SmoothedValue(kOutputDb));
+      const float driveDb = driveMod != nullptr ? driveMod[i] : mMailbox.SmoothedValue(kDriveDb);
+      const float bias = biasMod != nullptr ? biasMod[i] : mMailbox.SmoothedValue(kBias);
+      const float tone = toneMod != nullptr ? toneMod[i] : mMailbox.SmoothedValue(kTone);
+      const float color = std::clamp(colorMod != nullptr ? colorMod[i] : mMailbox.SmoothedValue(kColor), 0.0f, 1.0f);
+      const float outputGain = DspMath::DbToLinear(outputMod != nullptr ? outputMod[i] : mMailbox.SmoothedValue(kOutputDb));
 
       const DriveDsp::ShapeParams shape(driveDb, bias, color);
       for (int ch = 0; ch < numChannels; ch++)

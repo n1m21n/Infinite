@@ -14,17 +14,17 @@
   <script>window.INFINITE_DEFAULT_MODE = 'midnight';</script>
   <script src="../theme.js?v=2"></script>
   <title>GPU Pyramidal Lucas-Kanade Optical Flow | Infinite</title>
-  <meta name="description" content="How Infinite&#x27;s Optical Flow node computes dense 16-bit motion vectors on the GPU with pyramidal Lucas-Kanade, separable box filters, and regularised 2x2 solves.">
+  <meta name="description" content="How Infinite&#x27;s Optical Flow node computes dense 16-bit GPU motion vectors using pyramidal Lucas-Kanade and separable box filters.">
   <link rel="canonical" href="https://infinitedevices.org/blog/gpu-pyramidal-lucas-kanade-optical-flow-glsl.html">
   <meta property="og:title" content="GPU Pyramidal Lucas-Kanade Optical Flow | Infinite">
-  <meta property="og:description" content="How Infinite&#x27;s Optical Flow node computes dense 16-bit motion vectors on the GPU with pyramidal Lucas-Kanade, separable box filters, and regularised 2x2 solves.">
+  <meta property="og:description" content="How Infinite&#x27;s Optical Flow node computes dense 16-bit GPU motion vectors using pyramidal Lucas-Kanade and separable box filters.">
   <meta property="og:image" content="https://infinitedevices.org/assets/blog_gpu-pyramidal-lucas-kanade-optical-flow-glsl.png">
   <meta property="og:url" content="https://infinitedevices.org/blog/gpu-pyramidal-lucas-kanade-optical-flow-glsl.html">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Infinite">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="GPU Pyramidal Lucas-Kanade Optical Flow | Infinite">
-  <meta name="twitter:description" content="How Infinite&#x27;s Optical Flow node computes dense 16-bit motion vectors on the GPU with pyramidal Lucas-Kanade, separable box filters, and regularised 2x2 solves.">
+  <meta name="twitter:description" content="How Infinite&#x27;s Optical Flow node computes dense 16-bit GPU motion vectors using pyramidal Lucas-Kanade and separable box filters.">
   <meta name="twitter:image" content="https://infinitedevices.org/assets/blog_gpu-pyramidal-lucas-kanade-optical-flow-glsl.png">
   <link rel="alternate" type="application/rss+xml" href="https://infinitedevices.org/blog/feed.xml" title="Infinite blog">
   <link rel="alternate" type="text/plain" href="../llms.txt" title="Plain-text summary for language models">
@@ -45,7 +45,7 @@
     gtag('js', new Date());
     gtag('config', 'G-ZC4TYX1WCL');
   </script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": ["Article", "BlogPosting"], "headline": "GPU pyramidal Lucas-Kanade optical flow in GLSL 150", "description": "How Infinite's Optical Flow node computes dense 16-bit motion vectors on the GPU with pyramidal Lucas-Kanade, separable box filters, and regularised 2x2 solves.", "datePublished": "2026-12-15", "dateModified": "2026-12-15", "mainEntityOfPage": "https://infinitedevices.org/blog/gpu-pyramidal-lucas-kanade-optical-flow-glsl.html", "url": "https://infinitedevices.org/blog/gpu-pyramidal-lucas-kanade-optical-flow-glsl.html", "image": ["https://infinitedevices.org/assets/blog_gpu-pyramidal-lucas-kanade-optical-flow-glsl.png"], "author": {"@type": "Person", "name": "Naman Soni", "alternateName": "n1m21n", "url": "https://github.com/n1m21n"}, "publisher": {"@type": "Organization", "name": "Infinite", "url": "https://infinitedevices.org/", "logo": {"@type": "ImageObject", "url": "https://infinitedevices.org/assets/icon.png"}}, "keywords": "optical flow, glsl, computer vision, compositing, gpu", "wordCount": 1162, "inLanguage": "en-GB", "isPartOf": {"@type": "Blog", "name": "Infinite blog", "url": "https://infinitedevices.org/blog/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": ["Article", "BlogPosting"], "headline": "GPU pyramidal Lucas-Kanade optical flow in GLSL 150", "description": "How Infinite's Optical Flow node computes dense 16-bit GPU motion vectors using pyramidal Lucas-Kanade and separable box filters.", "datePublished": "2026-12-15", "dateModified": "2026-12-15", "mainEntityOfPage": "https://infinitedevices.org/blog/gpu-pyramidal-lucas-kanade-optical-flow-glsl.html", "url": "https://infinitedevices.org/blog/gpu-pyramidal-lucas-kanade-optical-flow-glsl.html", "image": ["https://infinitedevices.org/assets/blog_gpu-pyramidal-lucas-kanade-optical-flow-glsl.png"], "author": {"@type": "Person", "name": "Naman Soni", "alternateName": "n1m21n", "url": "https://github.com/n1m21n"}, "publisher": {"@type": "Organization", "name": "Infinite", "url": "https://infinitedevices.org/", "logo": {"@type": "ImageObject", "url": "https://infinitedevices.org/assets/icon.png"}}, "keywords": "optical flow, glsl, computer vision, compositing, gpu", "wordCount": 1162, "inLanguage": "en-GB", "isPartOf": {"@type": "Blog", "name": "Infinite blog", "url": "https://infinitedevices.org/blog/"}}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Infinite", "item": "https://infinitedevices.org/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://infinitedevices.org/blog/"}, {"@type": "ListItem", "position": 3, "name": "GPU pyramidal Lucas-Kanade optical flow in GLSL 150", "item": "https://infinitedevices.org/blog/gpu-pyramidal-lucas-kanade-optical-flow-glsl.html"}]}</script>
   <link rel="stylesheet" href="../system.css?v=15fd25e2">
   <link rel="stylesheet" href="../scale.css?v=0fc401be">
@@ -137,7 +137,7 @@
         <header class="post-head">
           <p class="post-kicker mono">Product</p>
           <h1>GPU pyramidal Lucas-Kanade optical flow in GLSL 150</h1>
-          <p class="post-lede">How Infinite&#x27;s Optical Flow node computes dense 16-bit motion vectors on the GPU with pyramidal Lucas-Kanade, separable box filters, and regularised 2x2 solves.</p>
+          <p class="post-lede">How Infinite&#x27;s Optical Flow node computes dense 16-bit GPU motion vectors using pyramidal Lucas-Kanade and separable box filters.</p>
           <p class="post-by"><img class="by-av" src="../assets/icon-96.png" alt="" width="40" height="40" decoding="async"><span class="by-text"><a href="https://github.com/n1m21n" rel="noopener">Naman Soni</a><span class="by-meta">15 December 2026 · 5 min read</span></span></p>
         </header>
         <figure class="post-hero"><img src="../assets/blog_gpu-pyramidal-lucas-kanade-optical-flow-glsl.png" alt="Pipeline diagram of Infinite&#x27;s Optical Flow node showing luma pyramid downsampling, separable box-filtered structure tensor, iterative residual warp, and GL_RGBA16F vector output" width="1200" height="675" decoding="async"></figure>

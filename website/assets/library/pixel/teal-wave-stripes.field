@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Teal Wave Stripes",
+    "author": "Infinite",
+    "description": "Curved sea-teal ribbons with bright orange floating bubbles bobbing to the beat, built from the Creative Studio flower-teal palette.",
+    "domain": "pixel",
+    "palette": "flower-teal",
+    "reference_loop": "snap-2026-12-19-alpha-bubble-chord-n"
+  },
+  "device": {
+    "code": "# Teal Wave Stripes (Field Pixel)\n# Palette: Creative Studio \"flower-teal\"\n# Reference mood: bobbing bright bubbles over flowing sea ribbons\nparam float waveAmp = 0.042 [0.01, 0.10];\nparam float speed = 0.9 [0.2, 2.5];\nparam float thickness = 0.044 [0.02, 0.08];\n\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nteal = vec3(0.204, 0.478, 0.514);\norange = vec3(0.918, 0.357, 0.204);\naqua = vec3(0.196, 0.686, 0.761);\nwhite = vec3(1.000, 1.000, 1.000);\n\nc1 = -0.22 + waveAmp * sin(p.x * 3.5 + t * speed);\nc2 = 0.06 + waveAmp * sin(p.x * 4.2 + t * speed * 1.15 + 1.5);\ncol = mix(teal, aqua, smoothstep(thickness, thickness - 0.008, abs(p.y - c1)) * 0.85);\ncol = mix(col, aqua, smoothstep(thickness, thickness - 0.008, abs(p.y - c2)) * 0.85);\nb = length(vec2(p.x - 0.04, p.y - 0.16 - 0.03 * cos(t * 1.2)));\ncol = mix(col, orange, smoothstep(0.135, 0.125, b));\ncol = mix(col, white, smoothstep(0.036, 0.022, length(vec2(p.x + 0.003, p.y - 0.203 - 0.03 * cos(t * 1.2)))) * 0.9);\n",
+    "params": {
+      "waveAmp": 0.042,
+      "speed": 0.9,
+      "thickness": 0.044
+    }
+  }
+}

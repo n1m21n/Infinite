@@ -309,6 +309,47 @@ std::string TypeMenuPath(const char* leaf)
    return path;
 }
 
+// The right-click menu while there is a pixel selection.
+void PixelSelectionMenu(Scene2DNode* doc)
+{
+   const Layer* k = Active(doc);
+   const bool any = !sSel.empty();
+   if (MenuParts::Item(T("Cut"), Keymap::Text(Keymap::Act::V2Cut), false, any)) sPending.what = Pending::Cut;
+   if (MenuParts::Item(T("Copy"), Keymap::Text(Keymap::Act::V2Copy), false, any)) sPending.what = Pending::Copy;
+   if (MenuParts::Item(T("Copy Merged"), Keymap::Text(Keymap::Act::V2CopyMerged), false, any)) sPending.what = Pending::CopyMerged;
+   if (MenuParts::Item(T("Paste"), Keymap::Text(Keymap::Act::V2Paste), false, CanPaste())) sPending.what = Pending::Paste;
+   if (MenuParts::Item(T("Layer via Cut"), Keymap::Text(Keymap::Act::V2LayerViaCut), false, SelectionActsOnPixels(doc)))
+   {
+      PushUndoCheckpoint("Layer via cut");
+      if (const int nid = SelectionToLayer(doc, true))
+         SelectOnly(nid);
+   }
+   MenuParts::Separator();
+   // One Fill.. row: it fills the selection (tool-layer-matrix.md).
+   if (MenuParts::Item(T("Fill..."), Keymap::Text(Keymap::Act::V2Fill))) sFillAsk = true;
+   if (MenuParts::Item(T("Mask from Selection"), nullptr, false, k != nullptr && k->kind != Kind::Group)) sPending.what = Pending::MaskFromSel;
+   if (MenuParts::Item(T("Crop to Selection"))) CropToSelection(doc);
+   if (MenuParts::Item(T("Invert Selection"), Keymap::Text(Keymap::Act::V2InvertSelection)))
+   {
+      SelStep("Invert selection");
+      doc->InvertSelection();
+   }
+   if (MenuParts::Item(T("Deselect"), Keymap::Text(Keymap::Act::V2Deselect)))
+   {
+      SelStep("Deselect");
+      doc->Deselect();
+   }
+   SelectionMenu(doc);
+   MenuParts::Separator();
+   if (MenuParts::Item(T("Delete"), Keymap::Text(Keymap::Act::Delete), false, any))
+   {
+      if (SelectionActsOnPixels(doc))
+         ClearOrFill(doc, 0);
+      else
+         sPending.what = Pending::Delete;
+   }
+}
+
 void TypeMenu(Scene2DNode* doc)
 {
    using SN = Scene2DNode;
@@ -353,7 +394,7 @@ void TypeMenu(Scene2DNode* doc)
                   l->typeAA = kTypeAAMode[i];
             Touch();
          }
-      ImGui::EndMenu();
+      MenuParts::EndMenu();
    }
    if (MenuParts::SubMenu(T(kTypeSubs[1][0]), !ids.empty()))
    {
@@ -377,7 +418,7 @@ void TypeMenu(Scene2DNode* doc)
                doc->SetNumerals(ids, (SN::Numerals)n, ra, rb);
                Touch();
             }
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::SubMenu(T(kTypeSubs[3][0])))
       {
@@ -393,9 +434,9 @@ void TypeMenu(Scene2DNode* doc)
                Touch();
             }
          }
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
-      ImGui::EndMenu();
+      MenuParts::EndMenu();
    }
    if (MenuParts::SubMenu(T("Kerning"), text))
    {
@@ -407,7 +448,7 @@ void TypeMenu(Scene2DNode* doc)
             doc->SetRangeKerning(a->id, ra, rb, m, 0.0f);
             Touch();
          }
-      ImGui::EndMenu();
+      MenuParts::EndMenu();
    }
    MenuParts::Separator();
    if (MenuParts::Item(T("Increase Size"), Keymap::Text(Keymap::Act::V2TypeBigger), false, text))
@@ -438,7 +479,7 @@ void TypeMenu(Scene2DNode* doc)
             doc->InsertTypeText(a->id, at, to, g);
             Touch();
          }
-      ImGui::EndMenu();
+      MenuParts::EndMenu();
    }
    if (MenuParts::Item(T("Paste Lorem Ipsum")))
    {
@@ -527,11 +568,11 @@ void TypeMenu(Scene2DNode* doc)
             sSpellIgnore.insert(m.word);
          if (MenuParts::Item(T("Add to Dictionary")))
             SN::AddToDictionary(m.word);
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
-      ImGui::EndMenu();
+      MenuParts::EndMenu();
    }
-   ImGui::EndMenu();
+   MenuParts::EndMenu();
 }
 
 void DrawTextEditor(Scene2DNode* doc)
@@ -690,43 +731,7 @@ void DrawCanvas(Scene2DNode* doc, ImVec2 size)
       if (FreeTransformOn(doc))
          FreeTransformMenu(doc);
       else if (doc->HasSelection())
-      {
-         const bool any = !sSel.empty();
-         if (MenuParts::Item(T("Cut"), Keymap::Text(Keymap::Act::V2Cut), false, any)) sPending.what = Pending::Cut;
-         if (MenuParts::Item(T("Copy"), Keymap::Text(Keymap::Act::V2Copy), false, any)) sPending.what = Pending::Copy;
-         if (MenuParts::Item(T("Copy Merged"), Keymap::Text(Keymap::Act::V2CopyMerged), false, any)) sPending.what = Pending::CopyMerged;
-         if (MenuParts::Item(T("Paste"), Keymap::Text(Keymap::Act::V2Paste), false, CanPaste())) sPending.what = Pending::Paste;
-         if (MenuParts::Item(T("Layer via Cut"), Keymap::Text(Keymap::Act::V2LayerViaCut), false, SelectionActsOnPixels(doc)))
-         {
-            PushUndoCheckpoint("Layer via cut");
-            if (const int nid = SelectionToLayer(doc, true))
-               SelectOnly(nid);
-         }
-         MenuParts::Separator();
-         // One Fill.. row: it fills the selection (tool-layer-matrix.md).
-         if (MenuParts::Item(T("Fill..."), Keymap::Text(Keymap::Act::V2Fill))) sFillAsk = true;
-         if (MenuParts::Item(T("Mask from Selection"), nullptr, false, k != nullptr && k->kind != Kind::Group)) sPending.what = Pending::MaskFromSel;
-         if (MenuParts::Item(T("Crop to Selection"))) CropToSelection(doc);
-         if (MenuParts::Item(T("Invert Selection"), Keymap::Text(Keymap::Act::V2InvertSelection)))
-         {
-            SelStep("Invert selection");
-            doc->InvertSelection();
-         }
-         if (MenuParts::Item(T("Deselect"), Keymap::Text(Keymap::Act::V2Deselect)))
-         {
-            SelStep("Deselect");
-            doc->Deselect();
-         }
-         SelectionMenu(doc);
-         MenuParts::Separator();
-         if (MenuParts::Item(T("Delete"), Keymap::Text(Keymap::Act::Delete), false, any))
-         {
-            if (SelectionActsOnPixels(doc))
-               ClearOrFill(doc, 0);
-            else
-               sPending.what = Pending::Delete;
-         }
-      }
+         PixelSelectionMenu(doc);
       else if (k != nullptr && !sSel.empty())
          LayerMenu(doc, k);
       else
@@ -1232,6 +1237,17 @@ void DrawCanvas(Scene2DNode* doc, ImVec2 size)
       BeginOp(doc, 22, mouse, nullptr);
       sOp.angle0 = sViewAngle;
    }
+   else if (hovered && io.KeyCtrl && ImGui::IsMouseClicked(ImGuiMouseButton_Middle))
+   {
+      // Ctrl + middle drag zooms about where it began (a mouse with no wheel, or a pen's barrel button), as on the
+      // node canvas: up or right zooms in, down or left zooms out.
+      sOp = Op();
+      sOp.kind = 19;
+      sOp.zoomByMiddle = true;
+      sOp.start = mouse;
+      sOp.zoom0 = sZoom;
+      sOp.pan0 = sPan;
+   }
    else if (hovered && (ImGui::IsMouseClicked(ImGuiMouseButton_Middle) || (panTool && ImGui::IsMouseClicked(ImGuiMouseButton_Left))))
       BeginOp(doc, 4, mouse, nullptr);
    else if (hovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && sAdjPick.key != 0 && sAdjPick.doc == sDocUid &&
@@ -1642,7 +1658,8 @@ void DrawCanvas(Scene2DNode* doc, ImVec2 size)
    }
    if (sOp.kind != 0)
    {
-      const bool held = ImGui::IsMouseDown(ImGuiMouseButton_Left) || (sOp.kind == 4 && ImGui::IsMouseDown(ImGuiMouseButton_Middle));
+      const bool held = ImGui::IsMouseDown(ImGuiMouseButton_Left) ||
+                        ((sOp.kind == 4 || (sOp.kind == 19 && sOp.zoomByMiddle)) && ImGui::IsMouseDown(ImGuiMouseButton_Middle));
       if (sOp.kind == 1)
          MoveSelection(doc, mouse);
       else if (sOp.kind == 2)
@@ -1685,6 +1702,12 @@ void DrawCanvas(Scene2DNode* doc, ImVec2 size)
       }
       else if (sOp.kind == 5)
          DragCrop(doc, mouse);
+      else if (sOp.kind == 19 && sOp.zoomByMiddle)
+      {
+         sZoom = sOp.zoom0;
+         sPan = sOp.pan0;
+         ZoomAt(doc, std::exp(((mouse.x - sOp.start.x) - (mouse.y - sOp.start.y)) * tok::view2d_exp_reach), sOp.start);
+      }
       else if (sOp.kind == 19)
       {
          if (std::fabs(mouse.x - sOp.start.x) >= tok::view2d_canvas_limit_sm)
@@ -1812,7 +1835,7 @@ void DrawCanvas(Scene2DNode* doc, ImVec2 size)
             LivePreview(doc);   // the brush's edge shows once the stroke ends
             Touch();
          }
-         else if (sOp.kind == 19 && std::fabs(mouse.x - sOp.start.x) < tok::view2d_canvas_limit_sm)
+         else if (sOp.kind == 19 && !sOp.zoomByMiddle && std::fabs(mouse.x - sOp.start.x) < tok::view2d_canvas_limit_sm)
             ZoomAt(doc, io.KeyAlt ? 0.5f : tok::view2d_zoom_at_ratio, mouse);
          else if (sOp.kind == 5 && sOp.cropHandle == kCropStraightenDrag)
          {

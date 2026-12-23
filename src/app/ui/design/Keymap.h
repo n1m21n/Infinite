@@ -47,10 +47,12 @@ namespace Keymap
       FitView, NodePicker, ShowParams, AudioEngine, Mute, Delete, DeleteAlt, DeleteShift, Duplicate, Group, Ungroup,
       Bypass, Cut, Copy, Paste,
       // shared by the canvas and the panels (each panel gates its own call, so the focused panel wins)
-      Undo, Redo, RedoAlt, SelectAll, SelectAllCmd, Split, Rename, FitViewF, ZoomIn, ZoomInPad, ZoomOut, ZoomOutPad,
+      Undo, Redo, RedoAlt, SelectAll, SelectAllCmd, Split, Rename, FitViewF, ZoomIn, ZoomInPad, ZoomInPlus, ZoomOut, ZoomOutPad,
       DeleteX, ToolSelect, ToolBlade, ToolHand,
       // app (StagePresent, FindOverlay, Musical Typing, Chat)
       Settings, UiScaleUp, UiScaleDown, Save, Open, New, Find, OctaveDown, OctaveUp, CopyText,
+      // a right click at the pointer, for a trackpad or pen with no right button (PointerEmulation.h)
+      ContextMenu, ContextMenuF10,
       // canvas keyboard focus (StageLinks)
       NodeHelp, UngroupU,
       // Timeline (ArrangePanel)
@@ -134,6 +136,7 @@ namespace Keymap
          { Act::FitViewF, ImGuiKey_F, Mod::Plain, "Canvas", "Fit View" },
          { Act::ZoomIn, ImGuiKey_Equal, Mod::Plain, "App", "Zoom In" },
          { Act::ZoomInPad, ImGuiKey_KeypadAdd, Mod::None, "App", "Zoom In" },
+         { Act::ZoomInPlus, ImGuiKey_Equal, Mod::ShiftPlain, "App", "Zoom In" },   // + is Shift+= on most layouts
          { Act::ZoomOut, ImGuiKey_Minus, Mod::Plain, "App", "Zoom Out" },
          { Act::ZoomOutPad, ImGuiKey_KeypadSubtract, Mod::None, "App", "Zoom Out" },
          { Act::DeleteX, ImGuiKey_X, Mod::NoCmd, "3D View", "Delete" },
@@ -150,6 +153,8 @@ namespace Keymap
          { Act::OctaveDown, ImGuiKey_Minus, Mod::None, "Musical Typing", "Octave Down" },
          { Act::OctaveUp, ImGuiKey_Equal, Mod::None, "Musical Typing", "Octave Up" },
          { Act::CopyText, ImGuiKey_C, Mod::ChordCmd, "Chat", "Copy" },
+         { Act::ContextMenu, ImGuiKey_Menu, Mod::None, "App", "Context Menu" },
+         { Act::ContextMenuF10, ImGuiKey_F10, Mod::Shift, "App", "Context Menu" },
          { Act::NodeHelp, ImGuiKey_H, Mod::Plain, "Canvas", "Node Help" },
          { Act::UngroupU, ImGuiKey_U, Mod::CmdPlain, "Canvas", "Ungroup" },
          { Act::TlAddVideoTrack, ImGuiKey_J, Mod::ShiftPlain, "Timeline", "Add Video Track" },
@@ -304,12 +309,17 @@ namespace Keymap
       return ModsMatch(m, io.KeyCtrl || io.KeySuper, io.KeyShift, io.KeyAlt);
    }
 
+   // The shortcut an agent is pressing (Act::Count = none): the handlers then see that one chord and no other.
+   inline int& AgentPress() { static int a = (int)Act::Count; return a; }
+
    // The chord went down this frame against the caller's own modifier flags (see ModsMatch above).
    inline bool PressedWith(Act a, bool cmd, bool shift, bool alt, bool repeat = false);
 
    // The chord went down this frame (no key repeat unless asked).
    inline bool Pressed(Act a, bool repeat = false)
    {
+      if (AgentPress() != (int)Act::Count)
+         return AgentPress() == (int)a;
       const Bind& b = Of(a);
       if (b.mod == Mod::ChordCmd)
          return ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | b.key); // no repeat, as ImGui's chord check
@@ -317,11 +327,26 @@ namespace Keymap
    }
    inline bool PressedWith(Act a, bool cmd, bool shift, bool alt, bool repeat)
    {
+      if (AgentPress() != (int)Act::Count)
+         return AgentPress() == (int)a;
       const Bind& b = Of(a);
       return ModsMatch(b.mod, cmd, shift, alt) && ImGui::IsKeyPressed(b.key, repeat);
    }
    // Just the key, modifiers left to the caller (a handler whose modifier rule is part of its own gating).
-   inline bool KeyPressed(Act a, bool repeat = false) { return ImGui::IsKeyPressed(Of(a).key, repeat); }
+   inline bool KeyPressed(Act a, bool repeat = false) 
+   {
+      if (AgentPress() != (int)Act::Count)
+         return AgentPress() == (int)a;
+      return ImGui::IsKeyPressed(Of(a).key, repeat);
+   }
+
+   // The keys behind Alt and Shift (left, right, and ImGui's own modifier key), for input code that has to hide a held
+   // modifier from the app for a moment (the pen and trackpad scroll, app/ui/PointerEmulation.h).
+   inline void ModifierKeys(int alt[3], int shift[3])
+   {
+      alt[0] = ImGuiKey_LeftAlt; alt[1] = ImGuiKey_RightAlt; alt[2] = ImGuiMod_Alt;
+      shift[0] = ImGuiKey_LeftShift; shift[1] = ImGuiKey_RightShift; shift[2] = ImGuiMod_Shift;
+   }
 
    // The chord as menu text: "⌘⇧L" on macOS, "Ctrl+Shift+L" elsewhere.
    inline const char* Text(Act a)

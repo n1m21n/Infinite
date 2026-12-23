@@ -223,7 +223,10 @@ public:
 
    void PushParams(const AudioEffectNode& node, double sampleRate) override;
 
+   bool SupportsAudioRateMod() const override { return true; }
    void ProcessBlock(const AudioBuffer& in, const AudioBuffer* sidechain, AudioBuffer& out) override;
+   void ProcessBlockWithMod(const AudioBuffer& in, const AudioBuffer* sidechain, AudioBuffer& out,
+                            const AudioMod::BlockView& mod) override;
 
    int LatencySamples() const override { return 0; }
    MeterRing* ExtraMeter() override { return &mLevelMeter; } // {dry peak, wet peak} for the visualizer's level pair
@@ -236,6 +239,11 @@ private:
    std::atomic<int> mSync { 1 };
    std::atomic<int> mRateDiv { MusicTime::kEighth };
    std::atomic<int> mAnalog { 0 };
+   std::atomic<int> mFeedbackParam { -1 };
+   std::atomic<int> mToneParam { -1 };
+   std::atomic<int> mTimeMsParam { -1 };
+   std::atomic<int> mPanParam { -1 };
+   std::atomic<int> mDuckingParam { -1 };
 
    // Bounce off: one mono tap, panned to the stereo field by `pan`.
    DelayLine mLine;

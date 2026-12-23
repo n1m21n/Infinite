@@ -1,0 +1,20 @@
+{
+ "subject1": {
+  "2x": {
+   "found_target_pct": 4.3,
+   "seconds": 19
+  },
+  "4x": {
+   "found_target_pct": 6.1,
+   "seconds": 38
+  },
+  "6x": {
+   "found_target_pct": 10.2,
+   "seconds": 58
+  },
+  "10x": {
+   "found_target_pct": 17.4,
+   "seconds": 96
+  }
+ }
+}

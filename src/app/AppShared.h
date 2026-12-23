@@ -680,6 +680,8 @@ extern int gTargetFps;
 
 extern bool gVsync;
 
+extern bool gLightMode;
+
 extern bool gRequestFitView;
 
 extern int gRequestFitViewNodeIndex;
@@ -736,6 +738,8 @@ extern float gKbSavedZoom;
 extern bool gKbViewRestore;
 
 extern ImVec2 gKbPan;
+
+extern int gKbZoomSteps;
 
 extern bool gComputerKeyboardHot;
 
@@ -1100,6 +1104,8 @@ struct HostParamBinding
 };
 extern std::vector<HostParamBinding> gHostParams;
 void DrawParamHostAutomationMenuItem(int nodeIndex, int paramIndex);
+// The same binding without the menu (host.automate).
+bool SetHostAutomation(int nodeIndex, int paramIndex, bool on, int& slot, std::string& error);
 
 
    struct PerfMidiRuntimeState
@@ -1409,6 +1415,10 @@ struct View3DPrefs
 extern View3DPrefs gView3DPrefs;
 
 extern float gZoomSensitivity;
+
+// Settings > Canvas & Workspace > Pen & trackpad: Alt + right drag is the scroll wheel
+// (src/app/ui/PointerEmulation.h). Off by default.
+extern bool gPointerEmulation;
 
 extern bool gHoveringItem;
 
@@ -2036,7 +2046,7 @@ void BeginTypedEditFromCurrent(const std::pair<int, int>& editKey, int nodeIndex
 void HandleParamTypeHotkeys(const std::pair<int, int>& editKey, float* value);
 
 bool KbParamHook(int nodeIndex, int paramIndex, float* value, float minV, float maxV, float step,
-                    const char* fmt, ImVec2 rmin, ImVec2 rmax, bool circle);
+                    const char* fmt, ImVec2 rmin, ImVec2 rmax, bool circle, const char* label = nullptr);
 
 extern std::map<int, std::string> gAudioReadout;
 
@@ -3864,6 +3874,7 @@ void DrawImageSpectralSynthBody(GraphNode& gn, ImageSpectralSynthNode* n);
 void DrawAudioMeterBody(GraphNode& gn, AudioMeterNode* n);
 
 void DrawGainBody(GraphNode& gn, GainNode* n);
+void DrawAudioFeedbackBody(GraphNode& gn, AudioFeedbackNode* n);
 void DrawSpatialMixerBody(GraphNode& gn, SpatialMixerNode* n);
 void DrawSpatialExportPanel(SpatialMixerNode* n);
 
@@ -4270,6 +4281,10 @@ void DrawPathParams(PathNode* n);
 void DrawGeometryTableParams(GeometryTableNode* n);
 
 void DrawOceanParams(OceanNode* n);
+void DrawTerrainParams(TerrainNode* n);
+void DrawWalkerParams(WalkerNode* n);
+void DrawTreeParams(TreeNode* n);
+void DrawForestParams(ForestNode* n);
 
 void DrawCurveParams(CurveNode* n);
 
@@ -4283,6 +4298,10 @@ void DrawGroup3DParams(Group3DNode* n);
 void DrawWrapParams(WrapNode* n);
 
 void DrawClothParams(ClothNode* n);
+void DrawWindFieldParams(WindFieldNode* n);
+void DrawSmokeParams(SmokeNode* n);
+void DrawLiquidParams(LiquidNode* n);
+void DrawSandParams(SandNode* n);
 
 void DrawRigidBodyParams(RigidBodyNode* n);
 void DrawLSystemParams(LSystemNode* n);
@@ -6086,6 +6105,7 @@ bool SampleStudioGenerate(const std::string& part, int bars, std::string& err);
 void SampleStudioStatus(bool& busy, bool& ready, std::string& name, double& seconds);
 std::string SampleStudioExportWav(const std::string& path);
 int SampleStudioToNode(const std::string& type, std::string& err);
+bool SampleStudioRun(const std::string& what, const std::string& arg, const nlohmann::json& fields, nlohmann::json& out, std::string& err);
 // True while the pointer is over the Studio's waveform: its keys (split, join, zoom, undo) beat the canvas's.
 extern bool gSampleStudioClaimedKeys;
 // The Studio's screen rect last frame, so a file dropped on it isn't also dropped on the canvas.
@@ -6160,6 +6180,14 @@ void DrawPianoRollDocked(const char* id, const ImVec2& size);
 void PianoRollOpenPage(uint64_t laneId);
 uint64_t PianoRollGenerate(const std::string& spec, uint64_t laneId, std::string& err);
 std::string PianoRollExportMidi(uint64_t clipId, std::string path, std::string& err);
+// The Piano Roll's own controls (PianoRollPanel.cpp), for the API.
+bool PianoRollSetTool(const std::string& name);
+bool PianoRollZoom(const std::string& what);
+double PianoRollZoomNow();
+void PianoRollSetRecordInput(unsigned int source);
+void PianoRollShowSettings(bool on);
+int PianoRollImportMidi(uint64_t laneId, const std::string& path, double beat, std::string& err);
+int PianoRollDuplicateNotes(uint64_t clipId, const std::vector<uint32_t>& ids);
 // True while the pointer is over the panel: its keys beat the canvas's (the Timeline's rule).
 extern bool gPianoRollClaimedKeys;
 // The Drum panel (DrumPanel.cpp): the Drum Sequencer nodes' hardware face, bottom or top.
@@ -6420,6 +6448,12 @@ extern bool gShowSaveMediaModal;
 // Templates (TemplatesWindow.cpp): the window, the empty-canvas invitation, and the open-as-untitled-copy.
 void DrawTemplatesWindow(bool* open);
 bool OpenTemplate(const std::string& path);
+// The template library's cards: slug, group, title, blurb.
+struct TemplateInfo
+{
+   std::string slug, group, title, blurb;
+};
+std::vector<TemplateInfo> TemplateList();
 
 
 
@@ -6756,6 +6790,7 @@ bool RunMidiFileFixture();
 bool RunRestartTest();
 bool RunChordProgTest();
 bool RunPianoRollTest();
+bool RunSeqTimingTest();
 
 bool RunMpeFixture();
 
@@ -6763,6 +6798,7 @@ bool RunShapeResonatorFixture();
 bool RunConvolutionFixture();
 bool RunMSEGFixture();
 bool RunVoiceModFixture();
+bool RunAudioModFixture();
 bool RunSynthSimdFixture();
 bool RunSaturatorFixture();
 bool RunFMFixture();
@@ -6799,6 +6835,10 @@ int RunFieldStateTest();
 int RunFieldTransferTest();
 
 int RunFieldSampleTest();
+int RunFieldDspTest();
+int RunAudioFeedbackTest();
+int RunAudioDaemonTest();
+int RunAudioDaemon();
 int RunSpectralFieldTest();
 
 int RunFieldPinDeclTest();

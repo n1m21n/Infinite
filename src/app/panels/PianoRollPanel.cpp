@@ -1,6 +1,7 @@
 // Piano Roll panel (docs/plans/piano-roll/README.md §3, §4, §9): docked bottom or top like the Timeline, one page per
 // MIDI lane. A page edits the lane's clips and notes through the Arrange note ops; the linked Piano Roll node plays
 // them. Edits are timeline undo entries; page add and delete touch a node too, so they are patch undo steps.
+#include "arrange/MidiImport.h"
 #include "app/AppShared.h"
 #include "app/ui/design/Keymap.h"
 #include "app/graph/NodeParams.h"
@@ -103,6 +104,7 @@ namespace
       uint64_t lane = 0;         // the page on show
       std::string dropMessage;   // why the last dropped file did not land
       uint64_t viewedLane = 0;   // the page the view was last fitted to
+      float rollW = 0.0f;        // the roll's width as last drawn, for the zoom the API does
       double pxPerTick = 0.06;
       double viewTick = 0.0;     // tick at the roll's left edge
       float keyH = tok::piano_roll_start_key_h;
@@ -542,7 +544,7 @@ namespace
                gPianoRollDock = 0;
             if (MenuParts::Item(L("Piano Roll at Top"), nullptr, top) && !top)
                gPianoRollDock = 3;
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
          MenuParts::Separator();
          if (MenuParts::Item(L("Close Piano Roll")))
@@ -1186,23 +1188,29 @@ namespace
       State& s = S();
       s.clipboard.clear();
       s.copiedClips.clear();
-      Tick first = Arrange::kMaxTick, last = 0;
+      // Timeline ticks, so notes copied from two clips keep their spacing.
+      Tick first = Arrange::kMaxTick, last = 0, firstContent = 0;
       s.copyClip = 0;
       for (const auto& [clip, ids] : SelectionByClip())
          if (const Arrange::Clip* c = Arrange::FindClip(gArrange, clip))
             for (uint32_t id : ids)
                if (const Arrange::Note* n = Arrange::FindNote(*c, id))
                {
+                  const Tick at = c->start + n->start - c->contentOffset;
                   s.clipboard.push_back(*n);
-                  first = std::min(first, n->start);
-                  last = std::max(last, n->End());
-                  if (s.copyClip == 0)
+                  s.clipboard.back().start = at;
+                  if (at < first)
+                  {
+                     first = at;
+                     firstContent = n->start;
                      s.copyClip = clip;
+                  }
+                  last = std::max(last, at + n->length);
                }
       for (Arrange::Note& n : s.clipboard)
          n.start -= first;
       s.copySpan = std::max<Tick>(1, last - first);
-      s.pasteAt = first + s.copySpan; // a paste lands right after what was copied
+      s.pasteAt = firstContent + s.copySpan; // a paste lands right after what was copied
    }
 
    void CopyClips()
@@ -1588,6 +1596,7 @@ namespace
 
    void DrawToolbar(Arrange::Lane& page, float rollW, float rollH)
    {
+      S().rollW = rollW;
       State& s = S();
       const float gap = tok::space_1, gapGroup = tok::space_3;
       DrawPagePicker();
@@ -3126,9 +3135,9 @@ namespace
          else
             ArrangeSeekTick(ArrangePlayTick() + ArrangeNudgeStepTicks());
       }
-      else if (noMods && key(ImGuiKey_Equal, true))
+      else if (noMods && (key(ImGuiKey_Equal, true) || Keymap::KeyPressed(Keymap::Act::ZoomInPad, true)))
          ZoomX(1.25, (a.x0 + a.x1) * 0.5f, a.x0);
-      else if (noMods && key(ImGuiKey_Minus, true))
+      else if (noMods && (key(ImGuiKey_Minus, true) || Keymap::KeyPressed(Keymap::Act::ZoomOutPad, true)))
          ZoomX(1.0 / 1.25, (a.x0 + a.x1) * 0.5f, a.x0);
       else if (noMods && key(ImGuiKey_F))
          FitView(page, rollW, rollH);
@@ -3364,12 +3373,12 @@ namespace
       if (MenuParts::SubMenu(L("Quantise")))
       {
          DrawQuantItems(page, true);
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       if (MenuParts::SubMenu(L("Fx")))
       {
          DrawFunctionItems(page);
-         ImGui::EndMenu();
+         MenuParts::EndMenu();
       }
       MenuParts::Separator();
       if (MenuParts::Item(L("Delete"), Keymap::Text(Keymap::Act::DeleteAlt)))
@@ -3502,6 +3511,79 @@ bool PianoRollTransform(uint64_t laneId, const std::string& name)
    return true;
 }
 
+// ---- the panel's own controls, for the API -----------------------------------------------------------------
+
+bool PianoRollSetTool(const std::string& name)
+{
+   static const char* const kNames[] = { "select", "draw", "erase", "blade", "mute", "hand" };
+   for (int i = 0; i < 6; i++)
+      if (name == kNames[i])
+      {
+         S().tool = (Tool)i;
+         return true;
+      }
+   return false;
+}
+
+// in, out or fit, as the tool menu's rows.
+bool PianoRollZoom(const std::string& what)
+{
+   State& s = S();
+   if (what == "fit")
+      s.viewedLane = 0;   // the next frame fits the page on show
+   else if (what == "in" || what == "out")
+      ZoomX(what == "in" ? 1.25 : 1.0 / 1.25, s.rollW * 0.5f, 0.0f);
+   else
+      return false;
+   return true;
+}
+
+double PianoRollZoomNow() { return S().pxPerTick; }
+void PianoRollSetRecordInput(unsigned int source) { S().recDevice = source; }
+
+void PianoRollShowSettings(bool on)
+{
+   S().settingsOpen = on;
+   if (on)
+      S().genOpen = false;
+}
+
+// A .mid file onto a page at a beat, as a file dropped there. Returns how many notes landed.
+int PianoRollImportMidi(uint64_t laneId, const std::string& path, double beat, std::string& err)
+{
+   Arrange::Lane* page = Arrange::FindLane(gArrange, laneId);
+   if (page == nullptr || page->type != Arrange::kLaneMidi)
+   {
+      err = "that is not a MIDI track";
+      return 0;
+   }
+   State& s = S();
+   s.dropMessage.clear();
+   s.notes.clear();
+   ImportMidiFile(*page, path, (Tick)std::llround(beat * Arrange::kPPQ));
+   if (s.notes.empty())
+      err = s.dropMessage.empty() ? "nothing was imported" : s.dropMessage;
+   return (int)s.notes.size();
+}
+
+// The note menu's Duplicate: the named notes of a clip (all of them when none are named), laid right after.
+int PianoRollDuplicateNotes(uint64_t clipId, const std::vector<uint32_t>& ids)
+{
+   const Arrange::Clip* c = Arrange::FindClip(gArrange, clipId);
+   if (c == nullptr)
+      return 0;
+   State& s = S();
+   s.notes.clear();
+   s.clips.clear();
+   for (const Arrange::Note& n : c->notes)
+      if (ids.empty() || std::find(ids.begin(), ids.end(), n.id) != ids.end())
+         s.notes.insert({ clipId, n.id });
+   const int count = (int)s.notes.size();
+   if (count > 0)
+      DuplicateSelection();
+   return count;
+}
+
 // The agent's Generate (`infinite notes generate <type> key=value...`): a take written as a new clip at the playhead
 // on page `laneId` (0: the page shown, or a new page and its Piano Roll node when there is none), the panel opened on
 // it. Keys are NoteGen's (style, seed, bars, form, creativity, energy, mood, density, swing, gate, ...). Returns the
@@ -3570,19 +3652,7 @@ std::string PianoRollExportMidi(uint64_t clipId, std::string path, std::string& 
       for (const Arrange::Clip& lc : l.clips)
          if (lc.id == clipId)
             drums = l.drumRows;
-   std::vector<MidiFile::Note> out;
-   for (const Arrange::Note& n : c->notes)
-   {
-      if (n.mute || n.start < c->contentOffset)
-         continue;
-      MidiFile::Note m;
-      m.beat = (double)(n.start - c->contentOffset) / (double)Arrange::kPPQ;
-      m.length = (double)n.length / (double)Arrange::kPPQ;
-      m.pitch = n.pitch;
-      m.velocity = n.vel;
-      m.channel = drums ? 9 : 0;
-      out.push_back(m);
-   }
+   const std::vector<MidiFile::Note> out = Arrange::ExportNotes(*c, drums);
    if (path.empty())
    {
       std::string name = "notes";

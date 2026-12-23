@@ -35,10 +35,10 @@ grows. For preset strings, use `field-pixel-presets` / `field-modifier-presets`.
 
 **Two rules that apply to every one of them:**
 
-- **Clean room.** Infinite is MIT. Never open, read, grep or reference GPL
-  sources — Kronos, Cmajor, SuperCollider, or BespokeSynth (also at
-  `/Users/namansoni/BespokeSynth`). The Kronos *paper* (Norilo, Computer Music
-  Journal 39:4, 2015) is citable freely; its code is not.
+- **Clean room.** Infinite is MIT. AGENTS.md rule 1 (owner, 2026-11-15): code of
+  any licence, GPL included, may be read to understand it, never copied or
+  transcribed. The Kronos *paper* (Norilo, Computer Music Journal 39:4, 2015) is
+  citable freely.
 - **Bare names, no sigils.** `P.y += bass * 2`, never `@P.y += bass * 2`.
 
 Questions marked **OPEN** in these skills are genuinely open. Put them to the

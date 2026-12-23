@@ -79,10 +79,13 @@ public:
 
    INode* BypassSource() override { return dynamic_cast<INode*>(input); }
    IGeometrySource* input = nullptr;
-   IGeometrySource** GeometryInputSlot(int slot) override { return slot == 0 ? &input : nullptr; }
-   const char* InputLabel(int) const override { return "geo"; }
+   IGeometrySource* pusher = nullptr;   // a Walker: it and the bodies push each other
+   IGeometrySource** GeometryInputSlot(int slot) override { return slot == 0 ? &input : slot == 1 ? &pusher : nullptr; }
+   const char* InputLabel(int slot) const override { return slot == 1 ? "walker" : "geo"; }
    size_t TriangleCount() const { return mMesh.indices.size() / 3; }
    size_t BodyCount() const { return mBodies.size(); }
+   // Where body `i` is now, in the node's own space.
+   void BodyPlace(size_t i, float at[3]) const { at[0] = mBodies[i].pos.x, at[1] = mBodies[i].pos.y, at[2] = mBodies[i].pos.z; }
    size_t SleepingCount() const;
    void Reset();
 
@@ -108,6 +111,7 @@ public:
    // velocity changes by this vector.
    float kickTime = 0.0f;
    float kickX = 0.0f, kickY = 0.0f, kickZ = 0.0f;
+   int kickBody = 0;             // 0 = every body, n = only the nth
 
    // Simulation window on the transport clock, in seconds: before "start" the
    // bodies rest, after "end" they hold their last pose.
@@ -136,7 +140,7 @@ public:
       v.Bool("wallsEnabled", wallsEnabled); v.Float("wallSize", wallSize);
       v.Float("velX", velX); v.Float("velY", velY); v.Float("velZ", velZ);
       v.Float("spinX", spinX); v.Float("spinY", spinY); v.Float("spinZ", spinZ);
-      v.Float("kickTime", kickTime);
+      v.Float("kickTime", kickTime); v.Int("kickBody", kickBody);
       v.Float("kickX", kickX); v.Float("kickY", kickY); v.Float("kickZ", kickZ);
       v.Bool("useRange", useRange); v.Float("simStart", simStart); v.Float("simEnd", simEnd);
       v.Bool("useCache", useCache);

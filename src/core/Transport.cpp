@@ -268,6 +268,7 @@ void Transport::Tick(float deltaSeconds)
    // As AdvanceAudioClock does: without it a node scheduling over (BlockStartBeats, Beats] sees a
    // span that starts at 0 forever (the drum sweep's lanes 5-8 starved of triggers that way).
    mBlockStartBeats.store(mBeats, std::memory_order_relaxed);
+   mBlockStartSeconds.store(mSeconds, std::memory_order_relaxed);
 
    if (!mPlaying.load(std::memory_order_relaxed))
       return;
@@ -306,9 +307,11 @@ void Transport::WrapLoopIfNeeded()
    if (!(span > 0.0))
       return;
 
-   const double beats = Beats();
-   if (beats < loopEnd)
+   double beats = Beats();
+   // A block cut at the loop end (BlockFrames) lands on it to within float error.
+   if (beats < loopEnd - 1e-7)
       return;
+   beats = std::max(beats, loopEnd);
 
    // fmod, not "snap to loopStart": the block that crossed the end carries an
    // overshoot, and dropping it would make every lap a fraction of a block
@@ -330,6 +333,28 @@ void Transport::WrapLoopIfNeeded()
    // Same epoch bump the old panel-side Seek() produced, so anything that
    // retriggers on a transport jump still does on every lap.
    mResetEpoch.fetch_add(1, std::memory_order_relaxed);
+}
+
+int Transport::BlockFrames(int maxFrames) const
+{
+   const double sr = mAudioSampleRate.load(std::memory_order_relaxed);
+   if (maxFrames <= 1 || sr <= 0.0 || !mPlaying.load(std::memory_order_relaxed) || !LoopRunning())
+      return maxFrames;
+   const double left = LoopEndBeats() - Beats();
+   if (left <= 0.0)
+      return maxFrames;
+   const double frames = std::ceil(left * 60.0 * sr / std::max(1.0f, Tempo()) - 1e-6);
+   return frames < (double)maxFrames ? std::max(1, (int)frames) : maxFrames;
+}
+
+double Transport::BlockEndBeats(int numFrames) const
+{
+   const double start = BlockStartBeats();
+   const double sr = mAudioSampleRate.load(std::memory_order_relaxed);
+   if (sr <= 0.0)
+      return start;
+   const double end = start + (double)numFrames * std::max(1.0f, BlockTempo()) / (60.0 * sr);
+   return LoopRunning() && start < LoopEndBeats() ? std::min(end, LoopEndBeats()) : end;
 }
 
 void Transport::NotifyAudioEngineStarted(double sampleRate)
@@ -372,6 +397,7 @@ void Transport::AdvanceAudioClock(int numFrames)
    }
    ApplyPendingTempo(); // after the seek consumed its offsets, before we advance
    mBlockStartBeats.store(Beats(), std::memory_order_relaxed); // before the advance AND before any wrap
+   mBlockStartSeconds.store(Seconds(), std::memory_order_relaxed);
    if (mPlaying.load(std::memory_order_relaxed))
       mAudioSampleCounter.fetch_add((uint64_t)numFrames, std::memory_order_relaxed);
    WrapLoopIfNeeded();
@@ -584,6 +610,7 @@ void Transport::BeginOfflineAudioBlock(int numFrames)
    // the capture has to happen before the counter advances.
    mOfflineInAudioBlock.store(true, std::memory_order_relaxed);
    mBlockStartBeats.store(Beats(), std::memory_order_relaxed);
+   mBlockStartSeconds.store(Seconds(), std::memory_order_relaxed);
    if (mPlaying.load(std::memory_order_relaxed))
       mAudioSampleCounter.fetch_add((uint64_t)numFrames, std::memory_order_relaxed);
    AdvanceEngineClock(numFrames, mAudioSampleRate.load(std::memory_order_relaxed));

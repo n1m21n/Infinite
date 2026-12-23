@@ -147,6 +147,25 @@ bool MoreCombo(const char* label, int* v, const char* const* names, int n)
 
 // layer above it, the original kept. Colour clusters the picture; B&W and Line Art keep only the dark ink.
 
+// The Trace button: the picked layer to vector shapes, with the dialog's settings.
+void TraceRow(Scene2DNode* doc)
+{
+   Layer* a = Active(doc);
+   if (MenuParts::Item(T("Trace"), nullptr, false, a != nullptr && a->kind != Kind::Group && a->kind != Kind::Adjust))
+   {
+      const size_t undo0 = gUndoStack.size();
+      PushUndoCheckpoint("Trace to vector");
+      static int sTraceFrame = 1 << 29;
+      if (const int vid = doc->TraceLayer(a->id, ++sTraceFrame, sTrace))
+      {
+         SelectOnly(vid);
+         Touch();
+      }
+      else
+         RollbackUndoTo(undo0);
+   }
+}
+
 void DrawTraceDialog(Scene2DNode* doc)
 {
    if (sTraceAsk)
@@ -172,20 +191,7 @@ void DrawTraceDialog(Scene2DNode* doc)
    sTrace.speckle = (int)std::lround(speck);
    BarSlider("##v2dtracecorner", &sTrace.corner, params::view2d::corner_lo, params::view2d::corner_hi, "Corners %.0f°", tok::view2d_field_w);
    BarSlider("##v2dtracetol", &sTrace.tol, params::view2d::tol_2_lo, params::view2d::tol_2_hi, "Paths %.1f px", tok::view2d_field_w);
-   Layer* a = Active(doc);
-   if (MenuParts::Item(T("Trace"), nullptr, false, a != nullptr && a->kind != Kind::Group && a->kind != Kind::Adjust))
-   {
-      const size_t undo0 = gUndoStack.size();
-      PushUndoCheckpoint("Trace to vector");
-      static int sTraceFrame = 1 << 29;
-      if (const int vid = doc->TraceLayer(a->id, ++sTraceFrame, sTrace))
-      {
-         SelectOnly(vid);
-         Touch();
-      }
-      else
-         RollbackUndoTo(undo0);
-   }
+   TraceRow(doc);
    MenuParts::EndPopup();
 }
 
@@ -719,6 +725,51 @@ void SymmetryChip(Scene2DNode* doc)
    }
 }
 
+// The preset list's foot: what a saved preset keeps, and save, update, rename, delete for the brush or eraser in hand.
+void BrushPresetRows()
+{
+   BrushEngine::Brush& b = ToolBrush();
+   const bool erasing = sTool == kEraser;
+   int& preset = erasing ? sEraserPreset : sBrushPreset;
+   int& user = erasing ? sUserPickErase : sUserPick;
+   const auto& presets = BrushEngine::Presets();
+   LoadUserPresets();
+   if (user >= (int)sUserPresets.size())
+      user = -1;
+   if (MenuParts::Item(T("Capture Size"), nullptr, sSaveCapSize))
+      sSaveCapSize = !sSaveCapSize;
+   if (MenuParts::Item(T("Include Tool Settings"), nullptr, sSaveCapTool))
+      sSaveCapTool = !sSaveCapTool;
+   if (MenuParts::Item(T("Include Colour"), nullptr, sSaveCapColour))
+      sSaveCapColour = !sSaveCapColour;
+   if (MenuParts::Item(T("Save Brush Preset")))
+   {
+      user = SaveUserPreset(b, erasing);
+      preset = -1;
+   }
+   if (MenuParts::Item(T("Update Preset"), nullptr, false, user >= 0))
+   {
+      sUserPresets[(size_t)user].brush = b;
+      SaveUserPresets();
+   }
+   if (MenuParts::Item(T("Rename Preset"), nullptr, false, user >= 0 || preset >= 0))
+   {
+      sPresetRename.open = true;
+      sPresetRename.user = user;
+      sPresetRename.brush = b;
+      sPresetRename.erase = erasing;
+      sPresetRename.name = user >= 0 ? sUserPresets[(size_t)user].name : std::string(presets[(size_t)preset].name);
+   }
+   if (MenuParts::Item(T("Delete Preset"), nullptr, false, user >= 0))
+   {
+      const int gone = user;
+      sUserPresets.erase(sUserPresets.begin() + gone);
+      for (int* other : { &sUserPick, &sUserPickErase })
+         *other = *other == gone ? -1 : *other > gone ? *other - 1 : *other;
+      SaveUserPresets();
+   }
+}
+
 void DrawPixelBar(Scene2DNode* doc)
 {
    auto gap = []() { BarDivider(); };
@@ -1007,38 +1058,7 @@ void DrawPixelBar(Scene2DNode* doc)
             ImGui::PopID();
          }
          MenuParts::Separator();
-         if (MenuParts::Item(T("Capture Size"), nullptr, sSaveCapSize))
-            sSaveCapSize = !sSaveCapSize;
-         if (MenuParts::Item(T("Include Tool Settings"), nullptr, sSaveCapTool))
-            sSaveCapTool = !sSaveCapTool;
-         if (MenuParts::Item(T("Include Colour"), nullptr, sSaveCapColour))
-            sSaveCapColour = !sSaveCapColour;
-         if (MenuParts::Item(T("Save Brush Preset")))
-         {
-            user = SaveUserPreset(b, erasing);
-            preset = -1;
-         }
-         if (MenuParts::Item(T("Update Preset"), nullptr, false, user >= 0))
-         {
-            sUserPresets[(size_t)user].brush = b;
-            SaveUserPresets();
-         }
-         if (MenuParts::Item(T("Rename Preset"), nullptr, false, user >= 0 || preset >= 0))
-         {
-            sPresetRename.open = true;
-            sPresetRename.user = user;
-            sPresetRename.brush = b;
-            sPresetRename.erase = erasing;
-            sPresetRename.name = user >= 0 ? sUserPresets[(size_t)user].name : std::string(presets[(size_t)preset].name);
-         }
-         if (MenuParts::Item(T("Delete Preset"), nullptr, false, user >= 0))
-         {
-            const int gone = user;
-            sUserPresets.erase(sUserPresets.begin() + gone);
-            for (int* other : { &sUserPick, &sUserPickErase })
-               *other = *other == gone ? -1 : *other > gone ? *other - 1 : *other;
-            SaveUserPresets();
-         }
+         BrushPresetRows();
          MenuParts::EndCombo();
       }
       next();
@@ -1495,6 +1515,21 @@ void DrawPixelBar(Scene2DNode* doc)
 
 // Edits the picked item when there is one, and always what the next item gets.
 
+// The vector bar's Deform list, on the picked shape.
+void DeformRows(Shape& shape)
+{
+   Shape* picked = &shape;
+   auto undo = []() { PushUndoCheckpoint("Shape style"); };
+   if (MenuParts::Item(T("Subdivide Points"))) { undo(); Scene2DNode::SubdividePath(*picked); sTool = kNode; Touch(); }
+   if (MenuParts::Item(T("Simplify"), nullptr, false, picked->type == Scene2DNode::Shape::kPath)) { undo(); Scene2DNode::SimplifyShape(*picked, 1.0f); sTool = kNode; Touch(); }
+   if (MenuParts::Item(T("Simplify More"), nullptr, false, picked->type == Scene2DNode::Shape::kPath)) { undo(); Scene2DNode::SimplifyShape(*picked, 4.0f); sTool = kNode; Touch(); }
+   if (MenuParts::Item(T("Wave"))) { undo(); Scene2DNode::DeformShape(*picked, 0, 18.0f, 2.0f); sTool = kNode; Touch(); }
+   if (MenuParts::Item(T("Roughen"))) { undo(); Scene2DNode::DeformShape(*picked, 1, 10.0f, 2.0f); sTool = kNode; Touch(); }
+   if (MenuParts::Item(T("Twist"))) { undo(); Scene2DNode::DeformShape(*picked, 2, 24.0f, 1.5f); sTool = kNode; Touch(); }
+   if (MenuParts::Item(T("Bulge"))) { undo(); Scene2DNode::DeformShape(*picked, 3, 28.0f, 1.0f); sTool = kNode; Touch(); }
+   if (MenuParts::Item(T("Pinch"))) { undo(); Scene2DNode::DeformShape(*picked, 3, -24.0f, 1.0f); sTool = kNode; Touch(); }
+}
+
 void DrawVectorBar(Scene2DNode* doc)
 {
    auto gap = []() { BarDivider(); };
@@ -1581,7 +1616,7 @@ void DrawVectorBar(Scene2DNode* doc)
          const std::string shown = t.fillImage.empty() ? std::string(T("Choose image")) : t.fillImage.substr(t.fillImage.find_last_of("/\\") + 1);
          if (ActionButton::Draw((shown + "##v2dvfimg").c_str(), ImVec2(0.0f, 0.0f), ActionButton::Kind::Plain))
          {
-            const std::string path = Platform::OpenImageDialog();
+            const std::string path = AskOpenImage();
             if (!path.empty())
             {
                undo();
@@ -1921,14 +1956,7 @@ void DrawVectorBar(Scene2DNode* doc)
          ImGui::OpenPopup("##v2ddefpop");
       if (MenuParts::BeginPopup("##v2ddefpop"))
       {
-         if (MenuParts::Item(T("Subdivide Points"))) { undo(); Scene2DNode::SubdividePath(*picked); sTool = kNode; Touch(); }
-         if (MenuParts::Item(T("Simplify"), nullptr, false, picked->type == Scene2DNode::Shape::kPath)) { undo(); Scene2DNode::SimplifyShape(*picked, 1.0f); sTool = kNode; Touch(); }
-         if (MenuParts::Item(T("Simplify More"), nullptr, false, picked->type == Scene2DNode::Shape::kPath)) { undo(); Scene2DNode::SimplifyShape(*picked, 4.0f); sTool = kNode; Touch(); }
-         if (MenuParts::Item(T("Wave"))) { undo(); Scene2DNode::DeformShape(*picked, 0, 18.0f, 2.0f); sTool = kNode; Touch(); }
-         if (MenuParts::Item(T("Roughen"))) { undo(); Scene2DNode::DeformShape(*picked, 1, 10.0f, 2.0f); sTool = kNode; Touch(); }
-         if (MenuParts::Item(T("Twist"))) { undo(); Scene2DNode::DeformShape(*picked, 2, 24.0f, 1.5f); sTool = kNode; Touch(); }
-         if (MenuParts::Item(T("Bulge"))) { undo(); Scene2DNode::DeformShape(*picked, 3, 28.0f, 1.0f); sTool = kNode; Touch(); }
-         if (MenuParts::Item(T("Pinch"))) { undo(); Scene2DNode::DeformShape(*picked, 3, -24.0f, 1.0f); sTool = kNode; Touch(); }
+         DeformRows(*picked);
          MenuParts::EndPopup();
       }
    }

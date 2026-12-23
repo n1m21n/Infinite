@@ -9,6 +9,7 @@
 
 #include "INode.h"
 #include "Modulation.h"
+#include "audio/AudioMod.h"
 #include "audio/VoiceMod.h"
 #include "core/AudioCable.h"
 #include "core/CurveShape.h"
@@ -36,7 +37,7 @@ struct SyncedPeriodCache
    }
 };
 
-class LFONode : public INode, public IModulator, public VoiceMod::IVoiceModSource
+class LFONode : public INode, public IModulator, public VoiceMod::IVoiceModSource, public AudioMod::IAudioModSource
 {
 public:
    static INode* Create();
@@ -86,6 +87,7 @@ public:
    // synth's voice param, runs once per voice from note-on on the audio thread.
    bool voice = false;
    bool VoiceSpec(VoiceMod::Spec& out) override;
+   bool AudioModSpec(AudioMod::Spec& out) override;
 
    void BeforeLoadParams() override { rateMode = kRateBeats; maths = 0; }
 
@@ -138,7 +140,7 @@ public:
    void VisitParams(ParamVisitor& v) override { v.Float("value", value); }
 };
 
-class RandomNode : public INode, public IModulator, public VoiceMod::IVoiceModSource
+class RandomNode : public INode, public IModulator, public VoiceMod::IVoiceModSource, public AudioMod::IAudioModSource
 {
 public:
    // Each spawned Random starts on a different seed. Two of them dropped on the
@@ -179,6 +181,7 @@ public:
    // synth's voice param, runs once per voice from note-on on the audio thread.
    bool voice = false;
    bool VoiceSpec(VoiceMod::Spec& out) override;
+   bool AudioModSpec(AudioMod::Spec& out) override;
 
    void BeforeLoadParams() override { rateMode = LFONode::kRateBeats; maths = 0; }
 
@@ -526,7 +529,7 @@ public:
 // envLevel 0 the input has no say (holds at 0.5), at envLevel 1 the input
 // passes through unchanged. This also means "nothing patched" holds steady
 // at whatever constantIn settles to, rather than free-running a generator.
-class EnvelopeNode : public INode, public IModulator, public VoiceMod::IVoiceModSource
+class EnvelopeNode : public INode, public IModulator, public VoiceMod::IVoiceModSource, public AudioMod::IAudioModSource
 {
 public:
    static INode* Create() { return new EnvelopeNode(); }
@@ -566,6 +569,7 @@ public:
    // needs the shared input).
    bool voice = false;
    bool VoiceSpec(VoiceMod::Spec& out) override;
+   bool AudioModSpec(AudioMod::Spec& out) override;
    ModShapes::Ahdsr Shape() const;
 
    // ADSR: the output is the envelope level, 0 at rest, the standard ADSR.
@@ -777,7 +781,7 @@ public:
 // Loop on repeats start..end while trig stays high and, when it drops, plays
 // on from there to the end of the shape (the release). Loop start = loop end
 // is a sustain point.
-class MSEGNode : public INode, public IModulator, public VoiceMod::IVoiceModSource
+class MSEGNode : public INode, public IModulator, public VoiceMod::IVoiceModSource, public AudioMod::IAudioModSource
 {
 public:
    static INode* Create() { return new MSEGNode(); }
@@ -837,6 +841,7 @@ public:
    // synth's voice param, the note is its trig, once per voice on the audio thread.
    bool voice = false;
    bool VoiceSpec(VoiceMod::Spec& out) override;
+   bool AudioModSpec(AudioMod::Spec& out) override;
 
    void Reset();
    int AddPoint(float x, float y); // index of the new point, or -1 at kMaxPoints

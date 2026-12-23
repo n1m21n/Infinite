@@ -506,7 +506,7 @@ namespace app
             for (int i = 0; i < 5; i++)
                if (MenuParts::Item(L(kDockLabels[i]), nullptr, i == gViewportPanelDock))
                   gViewportPanelDock = i;
-            ImGui::EndMenu();
+            MenuParts::EndMenu();
          }
          if (MenuParts::Item(L("Clear Cards"), nullptr, false, !gViewportPanelNodes.empty()))
          {

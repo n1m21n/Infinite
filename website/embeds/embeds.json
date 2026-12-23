@@ -1225,6 +1225,71 @@
       "slug": "sky-kite-ribbon",
       "title": "Sky Kite Ribbon",
       "description": "Joyful drifting cloud bands behind bold curved kite ribbons soaring across a bright afternoon sky, inspired by Creative Studio loop references and the connection-daylight palette."
+    },
+    {
+      "slug": "ember-lantern-glow",
+      "title": "Ember Lantern Glow",
+      "description": "A warm layered candle flame swaying gently with rising golden sparks, coloured with the Creative Studio psych-heat palette."
+    },
+    {
+      "slug": "dusk-window-arch",
+      "title": "Dusk Window Arch",
+      "description": "An arched twilight window framing layered violet dusk bands, a pale moon, and softly drifting cloud ribbons using the Creative Studio teri-dusk palette."
+    },
+    {
+      "slug": "paper-cloud-drift",
+      "title": "Paper Cloud Drift",
+      "description": "Soft layered print clouds drifting past a warm clay sun over textured paper ink using the Creative Studio room-riso palette."
+    },
+    {
+      "slug": "rose-indigo-compass",
+      "title": "Rose Indigo Compass",
+      "description": "Crisp radial dial ticks and a swaying rose-and-gold needle over deep indigo rings, coloured with the Creative Studio yahi-rose-indigo palette."
+    },
+    {
+      "slug": "neon-pulse-rings",
+      "title": "Neon Pulse Rings",
+      "description": "Concentric tempo rings pulsing outward behind a swaying metronome arm in lime, pink, and sky ink from the Creative Studio neon-hit palette."
+    },
+    {
+      "slug": "teal-wave-stripes",
+      "title": "Teal Wave Stripes",
+      "description": "Curved sea-teal ribbons with bright orange floating bubbles bobbing to the beat, built from the Creative Studio flower-teal palette."
+    },
+    {
+      "slug": "cobalt-kite-drift",
+      "title": "Cobalt Kite Drift",
+      "description": "A swaying paper kite with bold cobalt, yellow, and red panels drifting past cream clouds to the beat, coloured with the Creative Studio cobalt-yolk palette."
+    },
+    {
+      "slug": "two-ink-dot-print",
+      "title": "Two-Ink Dot Print",
+      "description": "Layered print dots slightly off-register in bold red, blue, and teal ink over warm cream paper, swelling softly with bass and mids using the Creative Studio riso-pop palette."
+    },
+    {
+      "slug": "night-ink-fan",
+      "title": "Night Ink Fan",
+      "description": "A folding paper fan of bright magenta, teal, and gold pleats opening and swaying across deep night ink, coloured with the Creative Studio khatam-night-ink palette."
+    },
+    {
+      "slug": "violet-bubble-float",
+      "title": "Violet Bubble Float",
+      "description": "Soft glowing bubbles rising through deep violet water, catching pink, sage, and warm white rim light as they wobble gently with the music using the Creative Studio violet-orb palette."
+    },
+    {
+      "slug": "brick-arch-sun",
+      "title": "Brick Arch Sun",
+      "description": "Layered olive, brick, and plum doorway arches framing a warm cream sun over gentle horizontal water stripes, using the Creative Studio khatam-olive-brick palette."
+    },
+    {
+      "slug": "sky-stripe-weave",
+      "title": "Sky Stripe Weave",
+      "description": "Diagonal woven ribbons in purple, red, sky blue, and warm sand sliding smoothly over dark ink to the rhythm, coloured with the Creative Studio crosswalk palette."
+    },
+    {
+      "slug": "schlieren-thermal-plume",
+      "title": "Schlieren Thermal Plume",
+      "description": "Audio-reactive optical Schlieren thermal plume refraction shader. Free to embed, made in Infinite by Naman Soni."
     }
   ]
 }

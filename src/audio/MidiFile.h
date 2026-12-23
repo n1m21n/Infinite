@@ -22,6 +22,7 @@ namespace MidiFile
       uint8_t track = 0;    // index among tracks that hold notes
       uint8_t channel = 0;  // 0-based; 9 is General MIDI percussion
       bool on = false;
+      uint8_t release = 64; // release velocity of a note-off; 64 where the file gives none
    };
 
    struct Song
@@ -41,9 +42,9 @@ namespace MidiFile
    struct Note
    {
       double beat = 0.0, length = 0.25;
-      uint8_t pitch = 60, velocity = 100, channel = 0;
+      uint8_t pitch = 60, velocity = 100, channel = 0, release = 64;
    };
-   // A format-0 file at 480 ticks per beat, with `bpm` as its tempo. Parse reads it back.
+   // A format-0 file at 960 ticks per beat, with `bpm` as its tempo. Parse reads it back.
    std::vector<uint8_t> Encode(const std::vector<Note>& notes, double bpm);
    bool Save(const std::string& path, const std::vector<Note>& notes, double bpm, std::string& error);
 }

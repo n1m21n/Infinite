@@ -116,8 +116,57 @@ namespace MenuParts
    inline bool TestOpen(const char*) { return false; }
 #endif
 
+   // An agent's walk through a menu: the same menu functions run with nothing drawn, either listing every row or
+   // pressing one of them (by its path, "Layer > Merge Visible"), so a command does exactly what a click does.
+   // Works outside a frame: while `on`, no row function here touches ImGui.
+   struct AgentRow
+   {
+      std::string path, shortcut;
+      bool enabled = true, checked = false, sub = false;
+   };
+   struct AgentWalk
+   {
+      bool on = false, pressed = false;
+      std::string want;                 // empty: list only
+      std::vector<std::string> path;
+      std::vector<AgentRow> rows;
+   };
+   inline AgentWalk& Agent() { static AgentWalk a; return a; }
+   inline std::string AgentPath(const char* label)
+   {
+      const char* end = std::strstr(label, "##");
+      std::string s;
+      for (const std::string& p : Agent().path)
+         s += p + " > ";
+      return s + (end != nullptr ? std::string(label, end) : std::string(label));
+   }
+   inline bool AgentItem(const char* label, const char* shortcut, bool checked, bool enabled)
+   {
+      AgentWalk& a = Agent();
+      const std::string path = AgentPath(label);
+      a.rows.push_back({ path, shortcut != nullptr ? shortcut : "", enabled, checked, false });
+      if (a.pressed || !enabled || a.want.empty() || a.want != path)
+         return false;
+      a.pressed = true;
+      return true;
+   }
+   inline bool AgentSubMenu(const char* label, bool enabled)
+   {
+      AgentWalk& a = Agent();
+      const std::string path = AgentPath(label);
+      if (!enabled)
+         a.rows.push_back({ path, "", false, false, true });
+      if (!enabled || (!a.want.empty() && a.want.rfind(path + " > ", 0) != 0))
+         return false;
+      const char* end = std::strstr(label, "##");
+      a.path.push_back(end != nullptr ? std::string(label, end) : std::string(label));
+      return true;
+   }
+
    inline bool Item(const char* label, const char* shortcut = nullptr, bool selected = false, bool enabled = true)
    {
+      if (Agent().on)
+         return AgentItem(label, shortcut, selected, enabled);
       const bool ours = shortcut != nullptr && shortcut[0] != 0 && !selected;
       ImVec4 dim = ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled);
       if (ours)
@@ -144,6 +193,8 @@ namespace MenuParts
    // Greyed (enabled = false) when there is nothing to delete: the row stays, as every row does.
    inline bool DangerItem(const char* label, const char* shortcut = nullptr, bool enabled = true)
    {
+      if (Agent().on)
+         return AgentItem(label, shortcut, false, enabled);
       ImGui::PushStyleColor(ImGuiCol_Text, tok::RoleV4(tok::col::text_err));
       ImGui::PushStyleColor(ImGuiCol_HeaderHovered, tok::RoleV4(tok::col::state_err, tok::menu_danger_hover_alpha));
       ImGui::PushStyleColor(ImGuiCol_HeaderActive, tok::RoleV4(tok::col::state_err, tok::menu_danger_press_alpha));
@@ -155,6 +206,8 @@ namespace MenuParts
    // A row that still works but is not suggested here (a node that takes no input from the dragged cable): muted ink.
    inline bool QuietItem(const char* label, const char* shortcut, bool quiet)
    {
+      if (Agent().on)
+         return AgentItem(label, shortcut, false, true);
       if (quiet)
          ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
       const bool r = Item(label, shortcut);
@@ -164,10 +217,21 @@ namespace MenuParts
    }
 
    // Toggle row: the app checkbox at the left edge, label after it; the menu stays open.
-   inline bool Check(const char* label, bool* v)
+   // shortcut (optional): the chord, drawn at the right edge in the same place as Item's, and counted in the row's
+   // width so the label and the chord never overlap.
+   inline bool Check(const char* label, bool* v, const char* shortcut = nullptr)
    {
+      if (Agent().on)
+      {
+         const bool hit = AgentItem(label, nullptr, *v, true);
+         if (hit)
+            *v = !*v;
+         return hit;
+      }
       const float boxW = CheckBox::Size() + tok::space_2;
-      const float rowW = std::max(ImGui::GetContentRegionAvail().x, ImGui::CalcTextSize(label, nullptr, true).x + boxW + tok::space_4);
+      const bool hasKey = shortcut != nullptr && shortcut[0] != 0;
+      const float keyW = hasKey ? ImGui::CalcTextSize(shortcut).x + tok::space_4 + kTextInset : 0.0f;
+      const float rowW = std::max(ImGui::GetContentRegionAvail().x, ImGui::CalcTextSize(label, nullptr, true).x + boxW + tok::space_4 + keyW);
       const std::string id = std::string("##chk") + label;
       const bool r = ImGui::Selectable(id.c_str(), false, ImGuiSelectableFlags_DontClosePopups, ImVec2(rowW, 0));
       if (r)
@@ -182,12 +246,20 @@ namespace MenuParts
       const char* end = std::strstr(label, "##");
       w->DrawList->AddText(ImVec2(mn.x + boxW, std::floor((mn.y + mx.y - ImGui::GetTextLineHeight()) * 0.5f)),
                            ImGui::GetColorU32(ImGuiCol_Text), label, end);
+      if (hasKey)
+      {
+         const float sw = ImGui::CalcTextSize(shortcut).x;
+         w->DrawList->AddText(ImVec2(std::floor(w->Pos.x + w->Size.x - kInset - kTextInset - sw), std::floor((mn.y + mx.y - ImGui::GetTextLineHeight()) * 0.5f)),
+                              ImGui::GetColorU32(ImGuiCol_TextDisabled), shortcut);
+      }
       return r;
    }
 
    // Dropdown-list row: same 24 pt row and wash as a menu item; the current choice reads in the accent colour.
    inline bool Choice(const char* label, bool selected)
    {
+      if (Agent().on)
+         return AgentItem(label, nullptr, selected, true);
       if (selected)
          ImGui::PushStyleColor(ImGuiCol_Text, app::AccentEmphasisSelected());
       const bool r = ImGui::Selectable(label, false);
@@ -199,6 +271,8 @@ namespace MenuParts
 
    inline bool SubMenu(const char* label, bool enabled = true)
    {
+      if (Agent().on)
+         return AgentSubMenu(label, enabled);
       ImGuiWindow* parent = ImGui::GetCurrentWindow();
       PushPopupPad();
       const bool open = ImGui::BeginMenu(label, enabled);
@@ -210,8 +284,30 @@ namespace MenuParts
    }
 
    // The submenu row muted like QuietItem when nothing inside it is suggested.
+   // Closes a SubMenu / QuietSubMenu that returned true.
+   inline void EndMenu()
+   {
+      if (!Agent().on)
+         ImGui::EndMenu();
+      else if (!Agent().path.empty())
+         Agent().path.pop_back();
+   }
+
+   // A line of plain text in a menu ("No fitting nodes").
+   inline void Note(const char* text)
+   {
+      if (!Agent().on)
+         ImGui::TextDisabled("%s", text);
+   }
+
+   // Keeps rows with the same name apart.
+   inline void PushID(int id) { if (!Agent().on) ImGui::PushID(id); }
+   inline void PopID() { if (!Agent().on) ImGui::PopID(); }
+
    inline bool QuietSubMenu(const char* label, bool quiet)
    {
+      if (Agent().on)
+         return AgentSubMenu(label, true);
       if (quiet)
          ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
       const bool open = SubMenu(label);
@@ -222,6 +318,8 @@ namespace MenuParts
 
    inline void Separator()
    {
+      if (Agent().on)
+         return;
       ImGuiWindow* w = ImGui::GetCurrentWindow();
       const float y = ImGui::GetCursorScreenPos().y - (kRow - ImGui::GetTextLineHeight()) * 0.5f + tok::space_1;
       const ImVec4 t = ImGui::GetStyleColorVec4(ImGuiCol_Text);

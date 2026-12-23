@@ -2794,6 +2794,480 @@ int RunFieldSampleTest()
    return allOk ? 0 : 1;
 }
 
+// ======================================================= INFINITE_FIELDDSPTEST
+// Verifies Priority #3: alias-free Field DSP intrinsics (blep_saw, blep_pulse,
+// svf_lp/hp/bp, onepole, dcblock, adaa_tanh, allpass), raised sample-domain
+// limits (2048 instr, 128 state cells, 32 DSP slots), and per-channel stereo /
+// per-voice polyphonic state isolation.
+int RunFieldDspTest()
+{
+   printf("[FIELDDSPTEST] Running Field DSP intrinsic conformance harness...\n");
+   bool allOk = true;
+   const double kSr = 48000.0;
+   const int kN = 4096;
+
+   auto runRaw = [&](const std::string& code, const std::vector<float>& input, std::vector<float>& output, double sr = 48000.0) -> bool
+   {
+      Field::SampleProgram prog;
+      Field::FieldError err;
+      if (!Field::CompileSampleProgram(code, nullptr, prog, err))
+      {
+         printf("  COMPILE FAIL: %s\n    code: %s\n", err.message.c_str(), code.c_str());
+         return false;
+      }
+      float cur[Field::kSampleMaxStateCells] = {};
+      float next[Field::kSampleMaxStateCells] = {};
+      for (int c = 0; c < (int)prog.state.size(); c++)
+         cur[c] = next[c] = prog.state[c].initialValue;
+      std::vector<float> delayBuf(Field::kSampleMaxDelayCells, 0.0f);
+      int delayCursors[Field::kSampleMaxDelayLines] = {};
+      std::vector<float> tableBuf(Field::kSampleMaxTableCells, 0.0f);
+      alignas(8) float dspState[Field::kSampleMaxDspFloats] = {};
+      float regs[Field::kSampleMaxRegs] = {};
+
+      output.resize(input.size());
+      for (size_t i = 0; i < input.size(); i++)
+      {
+         Field::SampleRuntimeInput rin;
+         rin.in = input[i];
+         rin.sr = (float)sr;
+         rin.n = (float)i;
+         rin.stateCur = cur;
+         rin.stateNext = next;
+         rin.delayBuf = delayBuf.data();
+         rin.delayCursors = delayCursors;
+         rin.tableBuf = tableBuf.data();
+         rin.dspState = dspState;
+         output[i] = Field::RunSampleProgram(prog, rin, regs);
+         std::memcpy(cur, next, sizeof(cur));
+      }
+      return true;
+   };
+
+   // Returns (power above cutoffHz, non-harmonic power below Nyquist) on a Hann-windowed signal.
+   auto measureSpectrum = [&](const std::vector<float>& sig, double f0, double sr, double hfCutoffHz,
+                              double& hfPower, double& aliasPower)
+   {
+      const int N = (int)sig.size();
+      std::vector<double> w(N);
+      double wSum = 0.0;
+      for (int i = 0; i < N; i++)
+      {
+         w[i] = 0.5 - 0.5 * std::cos(2.0 * M_PI * (double)i / (double)(N - 1));
+         wSum += w[i];
+      }
+      // Compute DFT magnitudes at every bin 0..N/2 (N=1024 keeps runtime <5ms).
+      const int half = N / 2;
+      hfPower = 0.0;
+      aliasPower = 0.0;
+      const double binHz = sr / (double)N;
+      const int maxHarm = (int)(sr * 0.5 / f0);
+      for (int k = 1; k < half; k++)
+      {
+         double re = 0.0, im = 0.0;
+         const double step = -2.0 * M_PI * (double)k / (double)N;
+         for (int n = 0; n < N; n++)
+         {
+            const double ang = step * (double)n;
+            const double v = (double)sig[n] * w[n];
+            re += v * std::cos(ang);
+            im += v * std::sin(ang);
+         }
+         const double p = (re * re + im * im) / (wSum * wSum);
+         const double freq = (double)k * binHz;
+         if (freq >= hfCutoffHz)
+            hfPower += p;
+
+         // Check if bin k is within 4 bins of any integer harmonic of f0 (up to Nyquist).
+         bool isHarm = false;
+         for (int h = 1; h <= maxHarm; h++)
+         {
+            if (std::fabs(freq - (double)h * f0) <= 4.0 * binHz)
+            {
+               isHarm = true;
+               break;
+            }
+         }
+         if (!isHarm && freq >= 100.0 && freq <= sr * 0.49)
+            aliasPower += p;
+      }
+   };
+
+   auto rmsSlice = [](const std::vector<float>& v, size_t start) -> float
+   {
+      double acc = 0.0;
+      size_t count = 0;
+      for (size_t i = start; i < v.size(); i++)
+      {
+         acc += (double)v[i] * (double)v[i];
+         count++;
+      }
+      return count ? (float)std::sqrt(acc / (double)count) : 0.0f;
+   };
+
+   auto allFinite = [](const std::vector<float>& v, float maxAbs) -> bool
+   {
+      for (float x : v)
+         if (!std::isfinite(x) || std::fabs(x) > maxAbs)
+            return false;
+      return true;
+   };
+
+   // 1. PolyBLEP saw & pulse anti-aliasing vs naive at 2200 Hz @ 48 kHz
+   {
+      bool ok = true;
+      const int M = 1024;
+      const double f0 = 2200.0;
+      std::vector<float> zero(M, 0.0f);
+      std::vector<float> blepSaw, naiveSaw, blepPulse, naivePulse, pulseClampLo, pulseClampHi;
+
+      ok &= runRaw("state float p = 0\ndt = 2200.0 / sr\np = (p + dt) % 1.0\nout = blep_saw(p, dt)\n", zero, blepSaw, kSr);
+      ok &= runRaw("state float p = 0\ndt = 2200.0 / sr\np = (p + dt) % 1.0\nout = p * 2.0 - 1.0\n", zero, naiveSaw, kSr);
+      ok &= runRaw("state float p = 0\ndt = 2200.0 / sr\np = (p + dt) % 1.0\nout = blep_pulse(p, dt, 0.35)\n", zero, blepPulse, kSr);
+      ok &= runRaw("state float p = 0\ndt = 2200.0 / sr\np = (p + dt) % 1.0\nout = if(p < 0.35, 1.0, -1.0)\n", zero, naivePulse, kSr);
+      ok &= runRaw("state float p = 0\ndt = 2200.0 / sr\np = (p + dt) % 1.0\nout = blep_pulse(p, dt, 0.0)\n", zero, pulseClampLo, kSr);
+      ok &= runRaw("state float p = 0\ndt = 2200.0 / sr\np = (p + dt) % 1.0\nout = blep_pulse(p, dt, 1.0)\n", zero, pulseClampHi, kSr);
+
+      if (ok)
+      {
+         double sawBlepHf = 0, sawBlepAl = 0, sawNaiveHf = 0, sawNaiveAl = 0;
+         measureSpectrum(blepSaw, f0, kSr, 15000.0, sawBlepHf, sawBlepAl);
+         measureSpectrum(naiveSaw, f0, kSr, 15000.0, sawNaiveHf, sawNaiveAl);
+         const double sawHfDb = 10.0 * std::log10((sawBlepHf + 1e-18) / (sawNaiveHf + 1e-18));
+         const double sawAlDb = 10.0 * std::log10((sawBlepAl + 1e-18) / (sawNaiveAl + 1e-18));
+
+         double pulBlepHf = 0, pulBlepAl = 0, pulNaiveHf = 0, pulNaiveAl = 0;
+         measureSpectrum(blepPulse, f0, kSr, 15000.0, pulBlepHf, pulBlepAl);
+         measureSpectrum(naivePulse, f0, kSr, 15000.0, pulNaiveHf, pulNaiveAl);
+         const double pulHfDb = 10.0 * std::log10((pulBlepHf + 1e-18) / (pulNaiveHf + 1e-18));
+         const double pulAlDb = 10.0 * std::log10((pulBlepAl + 1e-18) / (pulNaiveAl + 1e-18));
+
+         printf("  blep_saw vs naive:   >15kHz = %+.2f dB, alias = %+.2f dB\n", sawHfDb, sawAlDb);
+         printf("  blep_pulse vs naive: >15kHz = %+.2f dB, alias = %+.2f dB\n", pulHfDb, pulAlDb);
+
+         if (!allFinite(blepSaw, 1.05f) || !allFinite(blepPulse, 1.05f) ||
+             !allFinite(pulseClampLo, 1.05f) || !allFinite(pulseClampHi, 1.05f))
+         {
+            printf("SECTION 1: FAIL - blep output out of bounds or non-finite\n");
+            ok = false;
+         }
+         if (sawAlDb > -12.0 || sawHfDb > -1.0)
+         {
+            printf("SECTION 1: FAIL - blep_saw did not sufficiently suppress aliasing (hf=%.2f dB, alias=%.2f dB)\n", sawHfDb, sawAlDb);
+            ok = false;
+         }
+         if (pulAlDb > -12.0 || pulHfDb > -1.0)
+         {
+            printf("SECTION 1: FAIL - blep_pulse did not sufficiently suppress aliasing (hf=%.2f dB, alias=%.2f dB)\n", pulHfDb, pulAlDb);
+            ok = false;
+         }
+      }
+      if (ok) printf("SECTION 1 (blep_saw & blep_pulse Anti-Aliasing): OK\n");
+      else { printf("SECTION 1 (blep_saw & blep_pulse Anti-Aliasing): FAIL\n"); allOk = false; }
+   }
+
+   // 2. SVF LP / HP / BP response & 100 Hz audio-rate cutoff modulation stability
+   {
+      bool ok = true;
+      auto makeSine = [&](double freq, int n) {
+         std::vector<float> v(n);
+         for (int i = 0; i < n; i++) v[i] = (float)std::sin(2.0 * M_PI * freq * (double)i / kSr);
+         return v;
+      };
+      const auto s100 = makeSine(100.0, kN);
+      const auto s200 = makeSine(200.0, kN);
+      const auto s1k = makeSine(1000.0, kN);
+      const auto s8k = makeSine(8000.0, kN);
+      const auto s10k = makeSine(10000.0, kN);
+
+      std::vector<float> lpLow, lpHigh, hpLow, hpHigh, bpLow, bpMid, bpHigh, modLowQ, modHighQ;
+      ok &= runRaw("out = svf_lp(in, 1000.0, 0.707)\n", s200, lpLow, kSr);
+      ok &= runRaw("out = svf_lp(in, 1000.0, 0.707)\n", s8k, lpHigh, kSr);
+      ok &= runRaw("out = svf_hp(in, 1000.0, 0.707)\n", s200, hpLow, kSr);
+      ok &= runRaw("out = svf_hp(in, 1000.0, 0.707)\n", s8k, hpHigh, kSr);
+      ok &= runRaw("out = svf_bp(in, 1000.0, 2.0)\n", s100, bpLow, kSr);
+      ok &= runRaw("out = svf_bp(in, 1000.0, 2.0)\n", s1k, bpMid, kSr);
+      ok &= runRaw("out = svf_bp(in, 1000.0, 2.0)\n", s10k, bpHigh, kSr);
+      ok &= runRaw("fc = 2000.0 + 1800.0 * sin(6.2831853 * 100.0 * n / sr)\nout = svf_lp(in, fc, 0.1)\n", s1k, modLowQ, kSr);
+      ok &= runRaw("fc = 2000.0 + 1800.0 * sin(6.2831853 * 100.0 * n / sr)\nout = svf_lp(in, fc, 20.0)\n", s1k, modHighQ, kSr);
+
+      if (ok)
+      {
+         const float lpL = rmsSlice(lpLow, 1024), lpH = rmsSlice(lpHigh, 1024);
+         const float hpL = rmsSlice(hpLow, 1024), hpH = rmsSlice(hpHigh, 1024);
+         const float bpL = rmsSlice(bpLow, 1024), bpM = rmsSlice(bpMid, 1024), bpH = rmsSlice(bpHigh, 1024);
+         printf("  SVF LP (200/8k): %.3f / %.3f   HP (200/8k): %.3f / %.3f   BP (100/1k/10k): %.3f / %.3f / %.3f\n",
+                lpL, lpH, hpL, hpH, bpL, bpM, bpH);
+         if (!(lpL > 0.65f && lpH < 0.05f && hpH > 0.65f && hpL < 0.05f &&
+               bpM > 0.30f && bpL < 0.15f && bpH < 0.15f))
+         {
+            printf("SECTION 2: FAIL - unexpected SVF magnitude response\n");
+            ok = false;
+         }
+         if (!allFinite(modLowQ, 10.0f) || !allFinite(modHighQ, 25.0f))
+         {
+            printf("SECTION 2: FAIL - SVF unstable under 100 Hz audio-rate modulation\n");
+            ok = false;
+         }
+      }
+      if (ok) printf("SECTION 2 (svf_lp/hp/bp Response & Audio-Rate Mod Stability): OK\n");
+      else { printf("SECTION 2 (svf_lp/hp/bp Response & Audio-Rate Mod Stability): FAIL\n"); allOk = false; }
+   }
+
+   // 3. dcblock removes +0.5 DC offset to < 0.01 after settling
+   {
+      bool ok = true;
+      std::vector<float> dc(16384, 0.5f), ac(kN), dcOut, acOut;
+      for (int i = 0; i < kN; i++) ac[i] = (float)std::sin(2.0 * M_PI * 1000.0 * (double)i / kSr);
+      ok &= runRaw("out = dcblock(in)\n", dc, dcOut, kSr);
+      ok &= runRaw("out = dcblock(in)\n", ac, acOut, kSr);
+      if (ok)
+      {
+         const float settled = std::fabs(dcOut.back());
+         const float acRms = rmsSlice(acOut, 1024);
+         printf("  dcblock(+0.5) settled = %.6f, 1kHz RMS = %.3f\n", settled, acRms);
+         if (!allFinite(dcOut, 2.0f) || settled >= 0.01f || acRms < 0.65f)
+         {
+            printf("SECTION 3: FAIL - dcblock settled=%f (want <0.01), acRms=%f (want >=0.65)\n", settled, acRms);
+            ok = false;
+         }
+      }
+      if (ok) printf("SECTION 3 (dcblock DC Removal): OK\n");
+      else { printf("SECTION 3 (dcblock DC Removal): FAIL\n"); allOk = false; }
+   }
+
+   // 4. adaa_tanh lowers aliasing vs raw tanh on high-frequency driven sine
+   {
+      bool ok = true;
+      const int M = 1024;
+      const double f0 = 5133.0;
+      std::vector<float> driven(M);
+      for (int i = 0; i < M; i++)
+         driven[i] = 6.0f * (float)std::sin(2.0 * M_PI * f0 * (double)i / kSr);
+      std::vector<float> adaaOut, rawOut;
+      ok &= runRaw("out = adaa_tanh(in)\n", driven, adaaOut, kSr);
+      ok &= runRaw("out = tanh(in)\n", driven, rawOut, kSr);
+      if (ok)
+      {
+         double aHf = 0, aAl = 0, rHf = 0, rAl = 0;
+         measureSpectrum(adaaOut, f0, kSr, 15000.0, aHf, aAl);
+         measureSpectrum(rawOut, f0, kSr, 15000.0, rHf, rAl);
+         const double aliasDb = 10.0 * std::log10((aAl + 1e-18) / (rAl + 1e-18));
+         printf("  adaa_tanh vs tanh (5.133kHz @ 6x drive): alias = %+.2f dB\n", aliasDb);
+         if (!allFinite(adaaOut, 1.05f) || aliasDb > -3.0)
+         {
+            printf("SECTION 4: FAIL - adaa_tanh did not lower aliasing (alias=%.2f dB)\n", aliasDb);
+            ok = false;
+         }
+         // Check ill-conditioning fallback near zero & tiny delta.
+         std::vector<float> tiny = { 0.0f, 1e-6f, 1e-6f, 5e-5f, -5e-5f, 0.0f }, tinyOut;
+         if (!runRaw("out = adaa_tanh(in)\n", tiny, tinyOut, kSr) || !allFinite(tinyOut, 1.0f))
+         {
+            printf("SECTION 4: FAIL - adaa_tanh ill-conditioning fallback failed\n");
+            ok = false;
+         }
+      }
+      if (ok) printf("SECTION 4 (adaa_tanh Anti-Aliasing): OK\n");
+      else { printf("SECTION 4 (adaa_tanh Anti-Aliasing): FAIL\n"); allOk = false; }
+   }
+
+   // 5. onepole & allpass correctness, stability, energy conservation
+   {
+      bool ok = true;
+      std::vector<float> s100(kN), s10k(kN), imp(4096, 0.0f);
+      for (int i = 0; i < kN; i++)
+      {
+         s100[i] = (float)std::sin(2.0 * M_PI * 100.0 * (double)i / kSr);
+         s10k[i] = (float)std::sin(2.0 * M_PI * 10000.0 * (double)i / kSr);
+      }
+      imp[0] = 1.0f;
+
+      std::vector<float> opLow, opHigh, apImp, apMod, apClamped;
+      ok &= runRaw("out = onepole(in, 500.0)\n", s100, opLow, kSr);
+      ok &= runRaw("out = onepole(in, 500.0)\n", s10k, opHigh, kSr);
+      ok &= runRaw("out = allpass(in, 128, 0.6)\n", imp, apImp, kSr);
+      ok &= runRaw("d = 64.0 + 20.0 * sin(6.2831853 * 5.0 * n / sr)\nout = allpass(in, d, 0.7)\n", s100, apMod, kSr);
+      ok &= runRaw("out = allpass(in, 10, 2.5)\n", imp, apClamped, kSr);
+
+      if (ok)
+      {
+         const float opL = rmsSlice(opLow, 1024), opH = rmsSlice(opHigh, 1024);
+         double apEnergy = 0.0;
+         for (float x : apImp) apEnergy += (double)x * (double)x;
+         printf("  onepole(500Hz) 100/10k RMS: %.3f / %.3f   allpass impulse energy: %.4f\n", opL, opH, apEnergy);
+         if (!allFinite(opLow, 2.0f) || !allFinite(opHigh, 2.0f) || !(opL > 0.65f && opH < 0.06f))
+         {
+            printf("SECTION 5: FAIL - onepole response out of range\n");
+            ok = false;
+         }
+         if (!allFinite(apImp, 2.0f) || apEnergy < 0.95 || apEnergy > 1.05)
+         {
+            printf("SECTION 5: FAIL - allpass impulse energy = %.4f (expected ~1.0)\n", apEnergy);
+            ok = false;
+         }
+         if (!allFinite(apMod, 4.0f) || !allFinite(apClamped, 2.0f))
+         {
+            printf("SECTION 5: FAIL - modulated/clamped allpass unstable\n");
+            ok = false;
+         }
+      }
+      if (ok) printf("SECTION 5 (onepole & allpass Stability & Energy): OK\n");
+      else { printf("SECTION 5 (onepole & allpass Stability & Energy): FAIL\n"); allOk = false; }
+   }
+
+   // 6. Per-channel stereo (FieldSampleNode) & per-voice polyphonic (FieldSynthNode) isolation
+   {
+      bool ok = true;
+      // 6a. Stereo FieldSampleNode: feed impulse/signal on L and pure silence on R.
+      {
+         FieldSampleNode node;
+         node.code = "out = svf_lp(in, 500.0, 2.0) + allpass(in, 32, 0.6) + adaa_tanh(in)\n";
+         if (!node.Apply())
+         {
+            printf("SECTION 6a: FAIL - compile failed: %s\n", node.LastError().c_str());
+            ok = false;
+         }
+         else
+         {
+            AudioNode* an = node.GetAudioNode();
+            an->PrepareToPlay(kSr, 128);
+            std::vector<float> inL(128, 0.0f), inR(128, 0.0f), outL(128, 0.0f), outR(128, 0.0f);
+            inL[0] = 1.0f;
+            float* inChans[2] = { inL.data(), inR.data() };
+            float* outChans[2] = { outL.data(), outR.data() };
+            AudioBuffer inBuf{ inChans, 2, 128 };
+            AudioBuffer outBuf{ outChans, 2, 128 };
+            const AudioBuffer* inputs[1] = { &inBuf };
+            an->ProcessBlock(inputs, 1, outBuf);
+            float maxL = 0.0f, maxR = 0.0f;
+            for (int i = 0; i < 128; i++)
+            {
+               maxL = std::max(maxL, std::fabs(outL[i]));
+               maxR = std::max(maxR, std::fabs(outR[i]));
+            }
+            if (maxL < 0.1f || maxR > 1e-7f)
+            {
+               printf("SECTION 6a: FAIL - stereo crosstalk detected (maxL=%f, maxR=%f)\n", maxL, maxR);
+               ok = false;
+            }
+         }
+      }
+      // 6b. Polyphonic FieldSynthNode: voice 1 (low pitch) warms up onepole to >0.1,
+      // voice 2 (high pitch, 0 input to onepole) must contribute 0 cross-talk.
+      {
+         FieldSynthNode synth;
+         synth.code = "out = onepole(if(freq < 500.0, 1.0, 0.0), 40.0)\n";
+         if (!synth.Apply())
+         {
+            printf("SECTION 6b: FAIL - compile failed: %s\n", synth.LastError().c_str());
+            ok = false;
+         }
+         else
+         {
+            AudioNode* an = synth.GetAudioNode();
+            an->PrepareToPlay(kSr, 128);
+            NoteEventQueue notes;
+            const int cursor = notes.RegisterConsumer();
+            an->SetNoteInbox(&notes, cursor);
+
+            // Trigger Voice 1 (MIDI 60 = 261.6 Hz < 500)
+            NoteEvent on1;
+            on1.isNoteOn = true; on1.note = 60; on1.velocity = 1.0f; on1.voiceId = NextVoiceId(); on1.frameOffset = 0;
+            notes.Push(on1);
+
+            std::vector<float> out1(128, 0.0f), out2(128, 0.0f);
+            float* ch1[1] = { out1.data() };
+            AudioBuffer buf1{ ch1, 1, 128 };
+            for (int b = 0; b < 4; b++)
+               an->ProcessBlock(nullptr, 0, buf1);
+            const float v1End = out1.back();
+
+            // Trigger Voice 2 (MIDI 84 = 1046.5 Hz >= 500): if DSP slots were shared,
+            // Voice 2 would inherit Voice 1's warmed-up onepole state and jump output up.
+            NoteEvent on2;
+            on2.isNoteOn = true; on2.note = 84; on2.velocity = 1.0f; on2.voiceId = NextVoiceId(); on2.frameOffset = 0;
+            notes.Push(on2);
+
+            float* ch2[1] = { out2.data() };
+            AudioBuffer buf2{ ch2, 1, 128 };
+            an->ProcessBlock(nullptr, 0, buf2);
+            const float jump = out2[0] - v1End;
+            if (v1End < 0.05f || std::fabs(jump) > 0.05f || synth.FaultCount() != 0)
+            {
+               printf("SECTION 6b: FAIL - polyphonic DSP slot cross-talk (v1End=%f, out2[0]=%f, jump=%f, faults=%llu)\n",
+                      v1End, out2[0], jump, (unsigned long long)synth.FaultCount());
+               ok = false;
+            }
+         }
+      }
+      if (ok) printf("SECTION 6 (Stereo & Polyphonic Intrinsic State Isolation): OK\n");
+      else { printf("SECTION 6 (Stereo & Polyphonic Intrinsic State Isolation): FAIL\n"); allOk = false; }
+   }
+
+   // 7. Raised limits (2048 instr, 128 state cells, 32 DSP slot cap, spectral refusal)
+   {
+      bool ok = true;
+      // > 512 instructions within the 128-reg cap (StoreTable allocates 0 regs)
+      {
+         std::string code = "state float tbl[16] = 0\nx = in\nidx = 0\n";
+         for (int i = 0; i < 550; i++) code += "tbl[idx] = x\n";
+         code += "out = x\n";
+         Field::SampleProgram prog;
+         Field::FieldError err;
+         if (!Field::CompileSampleProgram(code, nullptr, prog, err) || (int)prog.code.size() <= 512)
+         {
+            printf("SECTION 7a: FAIL - expected >512 instr program to compile (size=%zu, err=%s)\n",
+                   prog.code.size(), err.message.c_str());
+            ok = false;
+         }
+      }
+      // > 64 state cells (100 cells)
+      {
+         std::string code;
+         for (int i = 0; i < 100; i++) code += "state float s" + std::to_string(i) + " = 0\n";
+         code += "out = s99\n";
+         Field::SampleProgram prog;
+         Field::FieldError err;
+         if (!Field::CompileSampleProgram(code, nullptr, prog, err) || prog.state.size() != 100)
+         {
+            printf("SECTION 7b: FAIL - expected 100 state cells to compile (count=%zu, err=%s)\n",
+                   prog.state.size(), err.message.c_str());
+            ok = false;
+         }
+      }
+      // > 32 DSP slots cleanly refused
+      {
+         std::string code = "x = in\n";
+         for (int i = 0; i < 33; i++) code += "x = onepole(x, 1000.0)\n";
+         code += "out = x\n";
+         Field::SampleProgram prog;
+         Field::FieldError err;
+         if (Field::CompileSampleProgram(code, nullptr, prog, err))
+         {
+            printf("SECTION 7c: FAIL - 33 DSP slots should have been refused\n");
+            ok = false;
+         }
+      }
+      // Spectral host refuses time-domain DSP intrinsics
+      {
+         Field::SampleProgram prog;
+         Field::FieldError err;
+         if (Field::CompileSpectralProgram("mag = svf_lp(mag, 1000.0, 0.7)\n", nullptr, prog, err) ||
+             Field::CompileSpectralProgram("mag = blep_saw(mag, 0.01)\n", nullptr, prog, err))
+         {
+            printf("SECTION 7d: FAIL - spectral host should refuse time-domain DSP intrinsics\n");
+            ok = false;
+         }
+      }
+      if (ok) printf("SECTION 7 (Raised Caps & Validation): OK\n");
+      else { printf("SECTION 7 (Raised Caps & Validation): FAIL\n"); allOk = false; }
+   }
+
+   printf("INFINITE_FIELDDSPTEST: %s\n", allOk ? "OK" : "FAIL");
+   fflush(stdout);
+   return allOk ? 0 : 1;
+}
+
 // Build step 12 (docs/plans/field/step-12-dynamic-pins-ir.md): dynamic
 // output/input pin declarations. This harness is compiler-level only - it
 // drives Lex/ParseProgram/LowerElementProgramToIR/LowerPixelProgramToIR and

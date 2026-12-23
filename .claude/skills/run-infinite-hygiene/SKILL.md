@@ -7,16 +7,20 @@ description: "Build, launch and drive Infinite's self-test harness, plus the A/B
 
 Build, launch, and drive Infinite (the node-based AV instrument, on macOS) through its built-in self-test harness before committing/pushing — checks undo/redo, patch save/load, node groups, comments, color picker, macros, palette, bypass, geometry ops, 3D shading, materials, ocean/path, selection UI, audio param/teardown sweeps, and a round trip of every registered node type (ROUNDTRIPTEST). Use when asked to "run the tests", "hygiene check", "pre-commit check", "sanity check before pushing", or "verify the build" for this project.
 
-Paths below are relative to the repo root (`/Users/namansoni/infinite`), not
+Paths below are relative to the repo root (`/Users/namansoni/Infinite/repo`), not
 this skill directory.
 
 ## Run this first
 
 ```bash
-.claude/skills/run-infinite-hygiene/driver.sh
+.claude/skills/run-infinite-hygiene/driver.sh --auto
 ```
 
-This builds the app, takes a rendered screenshot, then drives the compiled
+`--auto` runs the smoke tier plus the groups your diff touches, once, when the
+change is done. With no flag the driver runs the full matrix: only for a release
+or when asked.
+
+It builds the app, then drives the compiled
 `.app` binary through 43 self-test fixtures via env vars — real ImGui frames
 and GL draws, not a mock. It prints `[pass]`/`[FAIL]`/`[CRASH]` per check and
 exits non-zero if anything failed. Full raw output per check is saved to
@@ -79,11 +83,12 @@ require an external audio/model file path as input.
 ## Build
 
 ```bash
-cmake --build build -j8
+python3 scripts/ibuild.py run -- cmake --build build -j"$(python3 scripts/ibuild.py jobs)"
 ```
 
-`build/` already exists as a configured Debug-ish tree; `driver.sh` reuses it
-if present and configures fresh only if missing. For the full universal
+Never without `ibuild.py` (one build at a time, see `build-discipline`).
+`driver.sh` builds this way itself: it reuses `build/` if present and configures
+fresh if missing (a full cold build, so check `ibuild.py status` first). For the full universal
 Release + DMG (what `package.sh` does for distribution), don't run that as
 part of a pre-commit check — it's a from-scratch two-architecture rebuild and
 takes minutes, not seconds.
@@ -146,12 +151,11 @@ route it replaces. If a route would drop a guarantee, take the long one.
 | Situation | Route | Guarantee kept |
 |---|---|---|
 | Need a `main` build to A/B against | `scripts/bench/base.sh [ref]` — reuses the persistent `../infinte-base` worktree, incremental build, prints the app path. Never delete `../infinte-base`. | Same base binary, no stash/rebuild of the working tree |
-| A/B benchmark | `scripts/bench/ab.sh <variant> auto` — interleaved pairs; stops after 1 pair when \|Δ\| ≥ 30 %, else up to 3; under 5 % is reported as noise ("claim no change"). Waits for `sync_brain.py` to finish first. | Interleaving + median; small effects still get 3 pairs |
+| A/B benchmark | `scripts/bench/ab.sh <variant> auto` — interleaved pairs; stops after 1 pair when \|Δ\| ≥ 30 %, else up to 3; under 5 % is reported as noise ("claim no change"). | Interleaving + median; small effects still get 3 pairs |
 | Which variants to run | Only variants whose code path the diff touches (e.g. projector fix → B4/B5, not B1–B3). | Unaffected paths cannot have moved |
-| Tests per fix | `driver.sh --group <area>` for the area touched (`--fast` for a pure smoke); `--group ui` runs in the pre-push hook. `--full` only before a release. | Shared-code rule above still applies |
+| Tests per fix | `driver.sh --group <area>` for the area touched (`--fast` for a pure smoke); `--full` only before a release. | Shared-code rule above still applies |
 | Test list | Trust `driver.sh`'s registry and the known-failures files; don't hand-enumerate or re-verify tests one at a time. | Same list, one source of truth |
-| Before push | `.git/hooks/pre-push` (local): blocks private semi-brain corpora / session categories in `knowledge_index.db`, then runs `--group ui` on the pushed sha in `../infinte-base`. Skip tests only with `INFINITE_SKIP_PREPUSH_TESTS=1`. | Privacy rule + UI smoke on exactly what is pushed |
-| semi-brain sync | launchd agent `brain_watchd` (FSEvents, 2 s debounce) runs one incremental sync at `nice 19` / background QoS under the `$GITDIR/sync_brain.lock`; post-commit/post-merge `sync-brain-bg` is the fallback and steps aside while the daemon is alive. | Seconds per sync instead of a full rebuild, without stealing bench CPU |
+| Before push | `ci-preflight`, plus `driver.sh --group ui` if the UI changed. Nothing runs by itself: `scripts/git-hooks/pre-push` exists, but `install.sh` installs only the pre-commit hook. | UI smoke on what is pushed |
 
 ## Backgrounded tests: waiting means waiting
 
