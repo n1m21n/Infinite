@@ -1,0 +1,4 @@
+/private/tmp/claude-501/s/660156740251/scratchpad/tune3 search /tmp/claude-501/w1.txt --from /tmp/claude-501/v2.txt --goal down --copy 1 --rounds 300 --many 24 --step 0.05 --threads 3 > /tmp/claude-501/w1.log 2>&1
+/private/tmp/claude-501/s/660156740251/scratchpad/tune3 search /tmp/claude-501/w2.txt --from /tmp/claude-501/w1.txt --goal up --copy 1 --rounds 300 --many 24 --step 0.05 --threads 3 > /tmp/claude-501/w2.log 2>&1
+/private/tmp/claude-501/s/660156740251/scratchpad/tune3 search /tmp/claude-501/w3.txt --from /tmp/claude-501/w2.txt --goal stairs --copy 1 --rounds 300 --many 24 --step 0.05 --threads 3 > /tmp/claude-501/w3.log 2>&1
+/private/tmp/claude-501/s/660156740251/scratchpad/walktune2 search /tmp/claude-501/y_stairs.txt --from /tmp/claude-501/x_stairs.txt --footing stairs --hard 1 --rounds 300 --step 0.08 --many 32 --seed 5 --threads 3 > /tmp/claude-501/y_stairs.log 2>&1
