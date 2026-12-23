@@ -4,6 +4,7 @@
 // Rpc.cpp: main thread, between frames, one undo step per edit.
 #include <algorithm>
 #include "app/AppShared.h"
+#include "core/GlContext.h"
 #include "app/graph/NoteGen.h"
 #include "core/FactoryPresets.h"
 
@@ -835,7 +836,7 @@ namespace app
             if (what == "close")
                CloseProjectorWindowFor(gn.index);
             else if (projector == nullptr)
-               OpenProjectorWindow(glfwGetCurrentContext(), gn);
+               OpenProjectorWindow(CurrentGlWindow(), gn);
             else if (what == "fullscreen")
                ToggleProjectorFullscreen(*projector);
             else if (what == "display" && args.size() > 1)
@@ -845,7 +846,7 @@ namespace app
                // Same as the Output window menu: alpha is fixed at window creation, so reopen.
                const bool next = !projector->transparent;
                CloseProjectorWindowFor(gn.index);
-               OpenProjectorWindow(glfwGetCurrentContext(), gn, next);
+               OpenProjectorWindow(CurrentGlWindow(), gn, next);
             }
          }
          else if (action == "timeline" || action == "session")

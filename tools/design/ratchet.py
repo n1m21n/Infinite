@@ -254,6 +254,8 @@ def main():
     # A bare EndChild aborts when the child's last act was a SetCursorPos (crash 2026-11-17): always 0, no baseline.
     rawend = []
     for f in sorted((ROOT / "src/app").rglob("*.[ch]*")):
+        if not f.is_file():
+            continue
         for i, line in enumerate(f.read_text(errors="ignore").splitlines(), 1):
             if "ImGui::EndChild()" in line and "inline void EndChildSafe" not in line and f.name != "AppCommon.h":
                 rawend.append(f"{f.relative_to(ROOT)}:{i}")
@@ -263,6 +265,8 @@ def main():
     # (Minimap bug 2026-11-24): must open PanelFrame::BeginOverlay / ImGui::Begin first. Always 0.
     bad_susp = []
     for f in sorted((ROOT / "src/app").rglob("*.[ch]*")):
+        if not f.is_file():
+            continue
         in_susp = has_win = False
         for i, line in enumerate(f.read_text(errors="ignore").splitlines(), 1):
             s = line.split("//", 1)[0]

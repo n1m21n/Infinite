@@ -11,6 +11,7 @@
 //  - Quit watchdog: a device that never finishes closing cannot keep the
 //    process alive past a few seconds.
 #include "app/AppShared.h"
+#include "core/GlContext.h"
 #include "core/CoverageFlush.h"
 #include <filesystem>
 #include <fstream>
@@ -50,7 +51,7 @@ namespace app
 
    void ShowPanicToggle()
    {
-      GLFWwindow* window = gMainWindow != nullptr ? gMainWindow : glfwGetCurrentContext();
+      GLFWwindow* window = gMainWindow != nullptr ? gMainWindow : CurrentGlWindow();
       Transport& tr = Transport::Instance();
       if (!gPanic)
       {

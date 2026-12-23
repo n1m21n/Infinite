@@ -51,7 +51,7 @@ def score():
     for row in (HERE / "typed.txt").read_text().splitlines():
         if row.strip() and not row.startswith("#"):
             dept, what, command = [w.strip() for w in row.split("|")]
-            put(dept, "typed." + what, what, command)
+            put(dept, "typed." + what, what, command or next((c for p, c in rows if p.search("typed." + what)), ""))
     return table, unknown
 
 

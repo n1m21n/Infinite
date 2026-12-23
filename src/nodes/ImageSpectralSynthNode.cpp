@@ -1,4 +1,5 @@
 #include "ImageSpectralSynthNode.h"
+#include "core/GlContext.h"
 
 // GLFW_INCLUDE_NONE keeps glfw3.h from pulling a system GL header ahead of
 // glad (glad/gl.h hard-errors if a GL header landed first).
@@ -944,7 +945,7 @@ void ImageSpectralSynthNode::RenderPreview(int /*frameId*/)
    // SpectrogramMatrix default constructor already generates a procedural
    // pattern for both bank slots, so a headless run is silent-but-sane
    // rather than uninitialised.
-   if (glfwGetCurrentContext() == nullptr)
+   if (CurrentGlWindow() == nullptr)
       return;
 
    const int size = 256;

@@ -1,5 +1,6 @@
 // RPC command handler (moved verbatim from main.cpp).
 #include "core/CookProbe.h"
+#include "core/GlContext.h"
 #include "app/ui/design/Tokens.gen.h"
 #include "core/PatchReach.h"
 #include <algorithm>
@@ -1508,6 +1509,8 @@ namespace app
                        {"canBypass", ts->canBypass}, {"hardwareDriven", ts->hardwareDriven},
                        {"liveInput", ts->liveInput}, {"machineDependent", ts->machineDependent}, {"profileDependent", ts->profileDependent},
                        {"help", NodeHelpTextFor(ts->name, ts->category)} };
+         if (const auto notes = api::Notes(ts->name); !notes.empty())
+            outResult["notes"] = notes;
          return true;
       }
       else if (method == "batch")
@@ -1825,7 +1828,7 @@ namespace app
             ed::CanvasToScreen(ImVec2(canvasPos.x + canvasSize.x, canvasPos.y + canvasSize.y));
          ed::SetCurrentEditor(prevEditor);
 
-         GLFWwindow* mainWin = glfwGetCurrentContext();
+         GLFWwindow* mainWin = CurrentGlWindow();
          int fbW = 0, fbH = 0;
          glfwGetFramebufferSize(mainWin, &fbW, &fbH);
          // ImGui points -> framebuffer pixels. fb/window alone misses the point scale that

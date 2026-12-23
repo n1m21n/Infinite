@@ -1,0 +1,15 @@
+[
+["new_patch", {}],
+["add", {"type": "Cube", "id": "box"}],
+["add", {"type": "Transform", "id": "move"}],
+["add", {"type": "Render 3D", "id": "view"}],
+["connect", {"src": "box", "dst": "move", "slot": 0}],
+["connect", {"src": "move", "dst": "view", "slot": 0}],
+["picture.get", {"node": "view", "size": 128}],
+["scene.add", {"what": "Cube", "name": "stage box"}],
+["scene.look", {"side": "front", "size": 128}],
+["api.help", {"name": "connect"}],
+["api.search", {"text": "add a light"}],
+["capabilities", {}],
+["undo", {}]
+]

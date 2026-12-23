@@ -747,6 +747,7 @@ set(COMMON_SOURCES
     src/arrange/ArrangeMediaImport.cpp
     src/core/RemoteControl.cpp
     src/platform/common/ProcessTree.cpp
+    src/platform/common/OffscreenGl.cpp
     src/core/InfiniteCli.cpp
     src/core/InfiniteScript.cpp
     src/core/InfiniteMcp.cpp
@@ -757,6 +758,9 @@ set(COMMON_SOURCES
     src/app/graph/ApiTree.cpp
     src/app/graph/ApiScene3D.cpp
     src/app/graph/ApiView2D.cpp
+    src/app/graph/ApiNotes.cpp
+    src/app/graph/ApiFieldBoxes.cpp
+    src/app/graph/ApiStudio.cpp
     src/app/graph/ApiScript.cpp
     src/app/graph/ApiWhy.cpp
     src/app/graph/ApiMeasure.cpp

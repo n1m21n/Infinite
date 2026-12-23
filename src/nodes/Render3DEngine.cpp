@@ -31,6 +31,13 @@
 #include <sys/sysctl.h>
 #endif
 
+// Set while a speed report runs: frames are drawn as the window draws them.
+bool& Render3DTimeLive()
+{
+   static bool live = false;
+   return live;
+}
+
 struct Render3DNode::EngineState
 {
    std::unique_ptr<rhi::Device> dev;
@@ -422,7 +429,7 @@ bool Render3DNode::CookEngine(int frameId)
    // ms a frame; 8 cases within 0.005 FLIP of native). Export stays native. INFINITE_ENGINE_UPSCALE=<percent> sets
    // both (0 = off).
    static const int sUpEnv = [] { const char* e = std::getenv("INFINITE_ENGINE_UPSCALE"); return e ? std::atoi(e) : -1; }();
-   const int sUp = sUpEnv >= 0 ? sUpEnv : (Transport::Instance().IsOfflineMode() ? 0 : 67);
+   const int sUp = sUpEnv >= 0 ? sUpEnv : ((Transport::Instance().IsOfflineMode() && !Render3DTimeLive()) ? 0 : 67);
    const bool up = sUp > 0 && sUp < 100;
    const int lw = up ? std::max(16, w * sUp / 100) : w, lh = up ? std::max(16, h * sUp / 100) : h;
    if (up && (!E.imgLo || E.imgLo->Width() != lw || E.imgLo->Height() != lh))
@@ -1081,7 +1088,7 @@ bool Render3DNode::CookEngine(int frameId)
          std::fprintf(stderr, "ENGINE_PROF aiclean ok=%d ms=%.1f\n", ok ? 1 : 0, std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
    };
    bool traced = false;
-   const bool offline = Transport::Instance().IsOfflineMode();
+   const bool offline = (Transport::Instance().IsOfflineMode() && !Render3DTimeLive());
    if (!offline) E.exportWarm = false;
    // --frame cooks the graph a few times at one moment before it exports (probe and warm ticks). A repeat cook of an
    // unchanged scene at the same time keeps the converged picture instead of warming or tracing it again.

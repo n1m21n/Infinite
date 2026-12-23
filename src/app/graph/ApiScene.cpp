@@ -1080,6 +1080,8 @@ namespace app::api
             mod.SetCurve(gn->index, param, p.value("bend", 0.0f));
          if (p.contains("smooth_ms"))
             mod.SetSmooth(gn->index, param, p.value("smooth_ms", 0.0f));
+         if (p.contains("on"))
+            mod.SetEnabled(gn->index, param, p.value("on", true));
          if (p.contains("lo") && p.contains("hi"))
             mod.SetRange(gn->index, param, p.value("lo", 0.0f), p.value("hi", 1.0f));
          return CurveGet(p, out, error);
@@ -1124,7 +1126,7 @@ namespace app::api
       add("curve.get", "curves", "How a control follows what drives it, as points, with its range, bend and smoothing",
           "dst:node node:node key:text! count:int[2,1025]=9", "points, lo, hi, bend, shape", R"j({"dst":"c","key":"sizeX"})j", false, Cost::Instant, CurveGet);
       add("curve.set", "curves", "Change that: range, bend, smoothing; or draw an MSEG's shape from points",
-          "dst:node node:node key:text lo:number hi:number bend:number[-1,1] smooth_ms:number points:list {[x, y] pairs, for an MSEG} ease:linear|smooth=linear",
+          "dst:node node:node key:text lo:number hi:number bend:number[-1,1] smooth_ms:number on:bool points:list {[x, y] pairs, for an MSEG} ease:linear|smooth=linear",
           "points, lo, hi", R"j({"dst":"c","key":"sizeX","lo":0.2,"hi":0.8,"bend":0.5})j", true, Cost::Instant, CurveSet);
    }
 }

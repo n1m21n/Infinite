@@ -158,3 +158,21 @@ menu\.View3DPanel\.(Rename) => node:rename
 # The 2D View's menus and shortcuts, pressed by name (the menu functions themselves run).
 menu\.View2D(Layers|Menus|Text|Paint|Core)\. => view2d.act
 key\.V2 => view2d.act
+# The Field Patcher's boxes, and kernels kept as files. Its scratch pages are a kernel's text, edited with no node.
+menu\.FieldPatcherPanel\.(Rename|Cut|Copy|Duplicate|Disconnect|Delete|Delete Wire|Empty page)$ => field.box_edit
+typed\.(Add a node|Wire two nodes) in the Field Patcher => field.box_edit
+typed\.Read the code the Field Patcher makes => field.boxes
+typed\.Turn a kernel into a reusable node => field.save
+# The studio side (ApiStudio.cpp). A curve is inverted by giving `bend` the other sign; the depth and centre of old links are read into lo and hi.
+menu\.ModMatrixPanel\.Invert Curve => curve.set
+saved\.Mod\.(enabled|smoothMs|polarity|depth|centre)$ => curve.set
+saved\.Gesture\. => gesture.set
+typed\.Record a knob movement => gesture.set
+menu\.MixerPanel\.(Reset name|Auto|Solo safe|Pre-fader sends|Reset strip)$ => mixer.strip
+menu\.MixerPanel\.Move (Left|Right|up|down)$ => mixer.move
+typed\.(Read the meters|Measure loudness of the mix) => mixer.read
+typed\.Pick a preset by name => preset
+typed\.Load a plugin => plugin.load
+typed\.Set a plugin's control => plugin.control
+typed\.(Export a video|Export the sound|Set size, rate and quality) => export.start
+typed\.See progress and stop an export => export.list

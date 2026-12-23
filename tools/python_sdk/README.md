@@ -29,12 +29,12 @@ from infinite.app import App
 
 with App() as app:
     print(app.search("bevel some edges"))          # finds the command
-    ball = app.scene.add(what="Sphere", name="ball")
-    app.see(ball["index"], save="ball.png")
+    app.scene.add(what="Sphere", name="ball")
+    app.scene.look(side="corner", size=512)        # a picture of the scene from any side
 
     with app.step("two lights") as s:              # one undo step, all or nothing
-        s.scene.add(what="Light", name="key")
-        s.scene.add(what="Light", name="fill")
+        s.scene.add(what="point light", name="key")
+        s.scene.add(what="area light", name="fill")
 
     app.run("for (let i = 0; i < 500; i++) api.add({type: 'Cube', x: i * 40, y: 0})")   # fastest for many edits
 ```

@@ -134,7 +134,7 @@ namespace app::api
          json areas = json::object();
          for (const Command& c : Commands())
             areas[c.area] = areas.value(c.area, 0) + 1;
-         out = { { "version", INFINITE_VERSION_STRING },
+         out = { { "version", INFINITE_VERSION_STRING }, { "contract", kContract },
 #if defined(__APPLE__)
                  { "system", "macOS" },
 #elif defined(_WIN32)

@@ -8,6 +8,8 @@
 #include "app/panels/FieldPatcherPanel.h"
 #include "platform/PluginCrashGuard.h"
 namespace app { void LoadUserFonts(); void NoteDialogParentWindow(); }
+#include "core/GlContext.h"
+#include "platform/OffscreenGl.h"
 #include "core/CliSetup.h"
 #include "app/graph/NoteGen.h"
 #include "app/ui/design/UiType.h"
@@ -1240,14 +1242,19 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
    // GLFW_COCOA_MENUBAR init hint is off first (cocoa_init.m: "in case we are
    // unbundled, make us a proper UI application"), so both are needed or the
    // Prohibited policy above gets clobbered a few lines later.
-   if (gHeadlessTestWindow)
+   // A server nobody is logged in to has no screen: the window then exists in
+   // name only and the graphics come from the system directly.
+   const bool noScreen = gHeadlessTestWindow && !Platform::HasScreenSession();
+   if (noScreen)
+      glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_NULL);
+   else if (gHeadlessTestWindow)
    {
       Platform::SuppressAppUIForHeadlessProcess();
       glfwInitHint(GLFW_COCOA_MENUBAR, GLFW_FALSE);
    }
 
 #if !defined(__APPLE__) && !defined(_WIN32)
-   if (getenv("INFINITE_WAYLAND") == nullptr && getenv("DISPLAY") != nullptr)
+   if (!noScreen && getenv("INFINITE_WAYLAND") == nullptr && getenv("DISPLAY") != nullptr)
    {
       glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
    }
@@ -1283,7 +1290,8 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
       return 3;
 
    tPreWindow = Bench::ScopedStageTimer::NowMs();
-   Platform::InitDocumentHandlingPreGlfw();
+   if (!noScreen)
+      Platform::InitDocumentHandlingPreGlfw();
    if (!glfwInit())
    {
       if (pluginNoGraphics("glfwInit failed"))
@@ -1298,7 +1306,8 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
       Platform::ShowFatalError("Infinite failed to start", "glfwInit failed.");
       return 1;
    }
-   Platform::InitDocumentHandlingPostGlfw();
+   if (!noScreen)
+      Platform::InitDocumentHandlingPostGlfw();
 
    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
    // 3.3, not 3.2 - see the matching hint block in OpenProjectorWindow() for
@@ -1346,6 +1355,8 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
       glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
    const int initW = Platform::PluginModeActive() ? tok::startup_init_w : tok::startup_init_app_w;
    const int initH = Platform::PluginModeActive() ? tok::startup_init_h : tok::startup_init_app_h;
+   if (noScreen)
+      glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
    window = glfwCreateWindow(initW, initH, "Infinite", nullptr, nullptr);
    if (!window)
    {
@@ -1384,7 +1395,19 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
       }
    }
 
-   glfwMakeContextCurrent(window);
+   if (noScreen)
+   {
+      const char* why = "";
+      if (!Platform::MakeOffscreenGl(why))
+      {
+         fprintf(stderr, "no screen, and no graphics without one: %s\n", why);
+         glfwTerminate();
+         return 1;
+      }
+      gOffscreenGlWindow = window;
+   }
+   else
+      glfwMakeContextCurrent(window);
 #if defined(__linux__)
    app::NoteDialogParentWindow(); // file pickers open attached to this window, not behind it
 #endif
@@ -1398,7 +1421,7 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
    // returns a non-zero "3.2" here, which is a success as far as this call is
    // concerned even though glVertexAttribDivisor and the rest of GL 3.3
    // still come back null. GLAD_GL_VERSION_3_3 is the actual gate.
-   const int gladVersion = gladLoadGL((GLADloadfunc)glfwGetProcAddress);
+   const int gladVersion = gladLoadGL(noScreen ? (GLADloadfunc)Platform::OffscreenGlProc : (GLADloadfunc)glfwGetProcAddress);
    if (!gladVersion || !GLAD_GL_VERSION_3_3)
    {
       if (pluginNoGraphics("the graphics driver has no OpenGL 3.3"))

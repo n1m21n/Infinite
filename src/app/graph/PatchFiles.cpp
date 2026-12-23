@@ -7,6 +7,7 @@
 #include <memory>
 #include <thread>
 #include "app/AppShared.h"
+#include "core/GlContext.h"
 #include "core/GestureRecorder.h"
 #include "core/MediaCollect.h"
 #include "core/Notices.h"
@@ -173,7 +174,7 @@ namespace app
       {
 #if defined(__linux__)
          std::string handle;
-         GLFWwindow* window = glfwGetCurrentContext(); // the main window on the main thread
+         GLFWwindow* window = CurrentGlWindow(); // the main window on the main thread
          if (window && glfwGetPlatform() == GLFW_PLATFORM_X11)
          {
             if (const unsigned long xid = glfwGetX11Window(window))

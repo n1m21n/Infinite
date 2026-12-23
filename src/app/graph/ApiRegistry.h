@@ -44,11 +44,25 @@ namespace app::api
       bool ownUndo = false;    // makes its own undo step, so Dispatch makes none
    };
 
+   // The version of the promise in docs/api/contract.json, which tools/api/contract.py checks: the second number goes up
+   // when something is added, the first when a script that worked would stop working.
+   inline constexpr const char* kContract = "1.0";
+
+   // A command that has a new name. The old one keeps working, and the answer says what to write instead.
+   struct Renamed
+   {
+      std::string from, to, since;   // since: the contract version that brought the new name
+   };
+   const std::vector<Renamed>& OldNames();
+
    void Declare(Command c, const char* where = __builtin_FILE());
    const std::vector<Command>& Commands();
    const Command* Find(const std::string& name);
    std::vector<std::string> Nearest(const std::string& name, size_t count = 3);
    json ToJson(const Command& c, bool full);
+
+   // Limits and common mistakes of a command or a node type (ApiNotes.cpp).
+   std::vector<std::string> Notes(const std::string& about);
 
    // True when the table handled the call; `ok` then says whether it worked.
    bool Dispatch(const std::string& name, const json& params, json& result, std::string& error, bool& ok);
@@ -95,6 +109,8 @@ namespace app::api
    void DeclareScene();
    void DeclareScene3D();
    void DeclareView2D();
+   void DeclareFieldBoxes();
+   void DeclareStudio();
    void DeclareWhy();
    void DeclareMeasure();
    void DeclareTree();

@@ -206,15 +206,23 @@ namespace app::api
          DeclareScene();
          DeclareScene3D();
          DeclareView2D();
+         DeclareFieldBoxes();
+         DeclareStudio();
          DeclareWhy();
          DeclareMeasure();
          DeclareTree();
          DeclareScript();
-      DeclareLearn();
+         DeclareLearn();
          return true;
       }();
       (void)once;
       return Table();
+   }
+
+   const std::vector<Renamed>& OldNames()
+   {
+      static const std::vector<Renamed> names;   // { "old.name", "new.name", "1.1" }
+      return names;
    }
 
    const Command* Find(const std::string& name)
@@ -225,6 +233,9 @@ namespace app::api
          const auto& all = Commands();
          for (size_t i = 0; i < all.size(); i++)
             m.emplace(all[i].name, i);
+         for (const Renamed& r : OldNames())
+            if (const auto now = m.find(r.to); now != m.end())
+               m.emplace(r.from, now->second);
          return m;
       }();
       const auto it = index.find(name);
@@ -299,6 +310,8 @@ namespace app::api
          gPatchDirty = true;
       if (!ok && error.empty())
          error = c->name + " failed";
+      if (ok && name != c->name && result.is_object())
+         result["renamed"] = name + " is now " + c->name;
       return true;
    }
 
@@ -308,6 +321,9 @@ namespace app::api
       const std::string area = p.value("area", std::string());
       if (p.value("full", false))
       {
+         out["contract"] = kContract;
+         for (const Renamed& r : OldNames())
+            out["renamed"][r.from] = { { "to", r.to }, { "since", r.since } };
          out["commands"] = json::array();
          for (const Command& c : Commands())
             if (area.empty() || c.area == area)
@@ -348,6 +364,8 @@ namespace app::api
       if (const Command* c = Find(name))
       {
          out = ToJson(*c, true);
+         if (const auto notes = Notes(c->name); !notes.empty())
+            out["notes"] = notes;
          return true;
       }
       error = "no command '" + name + "'";

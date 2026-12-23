@@ -1,5 +1,6 @@
 // Split out of View2DPanel.cpp (tools/refactor/split_view2d.py). Shared state lives in View2DInternal.h.
 #include "app/panels/View2DInternal.h"
+#include "core/GlContext.h"
 
 namespace app::v2d
 {
@@ -556,7 +557,7 @@ BrushEngine::Brush& ToolBrush()
 
 float PenNow(Scene2DNode* doc)
 {
-   const Platform::PenSample s = Platform::PenNowSample(glfwGetCurrentContext());
+   const Platform::PenSample s = Platform::PenNowSample(CurrentGlWindow());
    if (doc != nullptr)
       doc->SetPaintMeta(s.tiltX, s.tiltY, s.rotation, s.timestamp > 0.0 ? s.timestamp : ImGui::GetTime());
    return s.pressure < 0.0f ? 1.0f : std::max(0.02f, s.pressure);

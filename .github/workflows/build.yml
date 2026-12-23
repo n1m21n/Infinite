@@ -116,6 +116,11 @@ jobs:
       # translations, workflow syntax. Same command as tools/ci/preflight.py --fast on the Mac.
       - name: Drift checks (test lists, baselines, translations, workflows)
         run: python3 tools/ci/preflight.py --fast
+      # What agents can do only grows, and a script that worked keeps working.
+      - name: API coverage does not drop
+        run: python3 tools/api/coverage.py --check
+      - name: API contract is kept
+        run: python3 tools/api/contract.py
 
   worker-and-mcp-tests:
     name: Worker & MCP unit tests

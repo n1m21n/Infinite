@@ -2,6 +2,7 @@
 // the Scene3DNode's placements; the nodes themselves are only ever read, so a
 // source keeps animating under whatever arrangement is made on top of it.
 #include "core/FactoryPresets.h"
+#include "core/GlContext.h"
 #include "app/graph/NodeParams.h"
 #include "app/ui/design/components/Thumb.h"
 #include "app/ui/design/components/ListRow.h"
@@ -1231,7 +1232,7 @@ namespace
    // The pen's pressure through Input > Pen: full at pressureMax, bent by softness; 1 for a mouse.
    float PenPressureNow()
    {
-      const Platform::PenSample s = Platform::PenNowSample(glfwGetCurrentContext());
+      const Platform::PenSample s = Platform::PenNowSample(CurrentGlWindow());
       if (s.pressure < 0.0f)
          return 1.0f;
       const float p = std::clamp(s.pressure / std::max(0.01f, gView3DPrefs.pressureMax), 0.0f, 1.0f);
@@ -1241,7 +1242,7 @@ namespace
    // Input > Drag threshold, or the pen's own one while a pen is down.
    float DragThresholdNow()
    {
-      return Platform::PenNowSample(glfwGetCurrentContext()).pressure >= 0.0f ? gView3DPrefs.dragTablet : ImGui::GetIO().MouseDragThreshold;
+      return Platform::PenNowSample(CurrentGlWindow()).pressure >= 0.0f ? gView3DPrefs.dragTablet : ImGui::GetIO().MouseDragThreshold;
    }
 
    void BeginOp(char mode, Scene3DNode* scene, ImVec2 mouse, int axis = -1, bool gizmo = false, int plane = -1)

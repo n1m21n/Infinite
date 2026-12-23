@@ -5,6 +5,7 @@
 #include <cctype>
 #include <functional>
 #include "app/AppShared.h"
+#include "core/GlContext.h"
 #include "app/graph/NodeParams.h"
 #include "platform/AppPaths.h"
 #include "app/panels/CurveEditorPanel.h"
@@ -745,7 +746,7 @@ namespace app
       if (method == "quit")
       {
          // The same door as File > Quit, so unsaved work still asks.
-         RequestClose(glfwGetCurrentContext());
+         RequestClose(CurrentGlWindow());
          outResult = json::object();
          return true;
       }

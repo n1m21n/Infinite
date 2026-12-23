@@ -12,6 +12,8 @@
 #include "nodes/Geometry3DNodes.h"
 #include "nodes/SceneNodes.h"
 
+bool& Render3DTimeLive(); // in Render3DEngine.cpp
+
 namespace app::api
 {
    namespace
@@ -700,6 +702,7 @@ namespace app::api
          const bool playing = t.IsPlaying();
          t.Seek(0.0);
          t.SetOfflineMode(true, kRate);
+         Render3DTimeLive() = !p.value("export", false); // as the window draws it, not the many passes of a saved frame
          t.SetPlaying(true);
          for (int f = 0; f < frames; f++)
          {
@@ -718,6 +721,7 @@ namespace app::api
             }
          }
          t.SetOfflineMode(false);
+         Render3DTimeLive() = false;
          t.SetPlaying(playing);
          t.Seek(was);
          std::vector<std::pair<double, int>> order;
@@ -1177,7 +1181,7 @@ namespace app::api
           "node:node! seconds:number[0.2,60]=4 size:int[128,2048]=768", "png, bottom_hz, top_hz, loudest_db", R"j({"node":"kick","seconds":2})j", Spectrogram);
       add("why.still", "analysis", "Why something does not move: which node on the way moves, and where the movement stops",
           "node:node! seconds:number[0.2,60]=2", "moves, why, stops_at, chain", R"j({"node":"out"})j", WhyStill);
-      add("why.slow", "analysis", "Which nodes take the time: milliseconds a frame for each, slowest first", "frames:int[2,600]=30", "ms_a_frame, frames_a_second, slowest", R"j({"frames":30})j", WhySlow);
+      add("why.slow", "analysis", "Which nodes take the time: milliseconds a frame for each, slowest first", "frames:int[2,600]=30 export:bool=false {time saved frames instead of live ones}", "ms_a_frame, frames_a_second, slowest", R"j({"frames":30})j", WhySlow);
       add("why.pixel", "analysis", "Where the colour at one spot of a picture comes from, node by node", "node:node! x:number[0,1]=0.5 {0 is left} y:number[0,1]=0.5 {0 is top}",
           "color, first_seen_in, chain", R"j({"node":"out","x":0.5,"y":0.5})j", WhyPixel);
       add("why.sound", "analysis", "What is sounding at a moment: how loud each node on the way to this one is", "node:node! at:number[0,120]=0.5 {seconds from the start}", "chain: node, rms_db, peak_db",

@@ -1,0 +1,149 @@
+#include "platform/OffscreenGl.h"
+
+#include <cstdlib>
+
+#if defined(__APPLE__)
+#include <CoreGraphics/CoreGraphics.h>
+#include <OpenGL/OpenGL.h>
+#elif defined(__linux__)
+#include <dlfcn.h>
+#endif
+
+namespace
+{
+   bool SaidNoScreen()
+   {
+      const char* const said = std::getenv("INFINITE_NO_SCREEN");
+      return said != nullptr && said[0] == '1';
+   }
+}
+
+#if defined(__APPLE__)
+
+bool Platform::HasScreenSession()
+{
+   if (SaidNoScreen())
+      return false;
+   const CFDictionaryRef session = CGSessionCopyCurrentDictionary();
+   if (session == nullptr)
+      return false;
+   CFRelease(session);
+   return true;
+}
+
+bool Platform::MakeOffscreenGl(const char*& why)
+{
+   // The offline-renderer flag also accepts a graphics chip no screen hangs on.
+   const CGLPixelFormatAttribute want[] = { kCGLPFAOpenGLProfile, (CGLPixelFormatAttribute)kCGLOGLPVersion_GL4_Core, kCGLPFAAccelerated,
+                                            kCGLPFAAllowOfflineRenderers, kCGLPFAColorSize, (CGLPixelFormatAttribute)24, (CGLPixelFormatAttribute)0 };
+   CGLPixelFormatObj format = nullptr;
+   GLint count = 0;
+   CGLContextObj context = nullptr;
+   if (CGLChoosePixelFormat(want, &format, &count) != kCGLNoError || format == nullptr)
+   {
+      why = "no graphics chip answers";
+      return false;
+   }
+   const bool made = CGLCreateContext(format, nullptr, &context) == kCGLNoError && CGLSetCurrentContext(context) == kCGLNoError;
+   CGLDestroyPixelFormat(format);
+   why = "the graphics chip gave no OpenGL context";
+   return made;
+}
+
+void* Platform::OffscreenGlProc(const char*)
+{
+   return nullptr;   // linked directly on macOS
+}
+
+#elif defined(__linux__)
+
+// EGL is opened by hand so that the app still starts where it is missing.
+namespace
+{
+   constexpr unsigned kSurfaceless = 0x31DD;   // EGL_PLATFORM_SURFACELESS_MESA
+   constexpr unsigned kDevice = 0x313F;        // EGL_PLATFORM_DEVICE_EXT
+   constexpr unsigned kOpenGl = 0x30A2;        // EGL_OPENGL_API
+   constexpr int kNone = 0x3038;
+
+   using Proc = void* (*)(const char*);
+   Proc gProc = nullptr;
+
+   template <typename F>
+   F Get(const char* name)
+   {
+      return reinterpret_cast<F>(gProc(name));
+   }
+}
+
+bool Platform::HasScreenSession()
+{
+   return !SaidNoScreen() && (std::getenv("DISPLAY") != nullptr || std::getenv("WAYLAND_DISPLAY") != nullptr);
+}
+
+bool Platform::MakeOffscreenGl(const char*& why)
+{
+   void* const lib = dlopen("libEGL.so.1", RTLD_NOW | RTLD_GLOBAL);
+   gProc = lib != nullptr ? reinterpret_cast<Proc>(dlsym(lib, "eglGetProcAddress")) : nullptr;
+   if (gProc == nullptr)
+   {
+      why = "libEGL.so.1 is not installed";
+      return false;
+   }
+   const auto platformDisplay = Get<void* (*)(unsigned, void*, const int*)>("eglGetPlatformDisplayEXT");
+   const auto devices = Get<unsigned (*)(int, void**, int*)>("eglQueryDevicesEXT");
+   const auto start = Get<unsigned (*)(void*, int*, int*)>("eglInitialize");
+   const auto bind = Get<unsigned (*)(unsigned)>("eglBindAPI");
+   const auto choose = Get<unsigned (*)(void*, const int*, void**, int, int*)>("eglChooseConfig");
+   const auto create = Get<void* (*)(void*, void*, void*, const int*)>("eglCreateContext");
+   const auto current = Get<unsigned (*)(void*, void*, void*, void*)>("eglMakeCurrent");
+   why = "this EGL cannot work without a screen";
+   if (!platformDisplay || !start || !bind || !choose || !create || !current)
+      return false;
+   // Mesa answers to "surfaceless", NVIDIA's own driver to its first device.
+   void* display = platformDisplay(kSurfaceless, nullptr, nullptr);
+   if (display == nullptr || !start(display, nullptr, nullptr))
+   {
+      void* device = nullptr;
+      int found = 0;
+      if (devices == nullptr || !devices(1, &device, &found) || found < 1)
+         return false;
+      display = platformDisplay(kDevice, device, nullptr);
+      if (display == nullptr || !start(display, nullptr, nullptr))
+         return false;
+   }
+   const int want[] = { 0x3040 /* renderable */, 0x0008 /* OpenGL */, 0x3033 /* surface */, 0, kNone };
+   const int version[] = { 0x3098, 3, 0x30FB, 3, 0x30FD /* profile */, 1 /* core */, kNone };
+   void* config = nullptr;
+   int found = 0;
+   why = "the graphics driver gave no OpenGL 3.3 context";
+   if (!bind(kOpenGl) || !choose(display, want, &config, 1, &found) || found < 1)
+      return false;
+   void* const context = create(display, config, nullptr, version);
+   return context != nullptr && current(display, nullptr, nullptr, context);
+}
+
+void* Platform::OffscreenGlProc(const char* name)
+{
+   return gProc != nullptr ? gProc(name) : nullptr;
+}
+
+#else
+
+// A hidden window works in a Windows service too, so nothing else is needed.
+bool Platform::HasScreenSession()
+{
+   return true;
+}
+
+bool Platform::MakeOffscreenGl(const char*& why)
+{
+   why = "not needed on Windows";
+   return false;
+}
+
+void* Platform::OffscreenGlProc(const char*)
+{
+   return nullptr;
+}
+
+#endif
