@@ -1045,7 +1045,7 @@ namespace app
                   if (!Keymap::Cancel(false))
                      ArrangeEdit([&]() {
                         if (Arrange::Clip* c = Arrange::FindClip(gArrange, rid))
-                           if (c->name != newName)
+                           if (c->name != newName && !(c->name.empty() && newName == SlotLabel(*c)))
                            {
                               c->name = newName;
                               gArrange.revision++;

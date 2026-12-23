@@ -1682,9 +1682,12 @@ void DrawLayerRows(Scene2DNode* doc, int parent, int depth, float w)
             const bool done = FieldWell::InputText("##rename", sRenameBuf, sizeof(sRenameBuf), ImGuiInputTextFlags_EnterReturnsTrue);
             if (done || ImGui::IsItemDeactivated())
             {
-               PushUndoCheckpoint("Rename layer");
-               l->name = sRenameBuf;
-               Touch();
+               if (PanelKit::Renamed(l->name, LayerName(*l), sRenameBuf, sizeof(sRenameBuf)))
+               {
+                  PushUndoCheckpoint("Rename layer");
+                  l->name = sRenameBuf;
+                  Touch();
+               }
                sRename = 0;
             }
          }

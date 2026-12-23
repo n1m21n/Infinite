@@ -16,6 +16,8 @@
 #include "app/ui/design/components/SettingsWindow.h"
 #include "app/selftest/UiAudit.h"
 #include "imgui_internal.h"
+#include "nodes/FormulaNode.h"
+#include "nodes/AudioNodes.h"
 
 #include <GLFW/glfw3.h>
 #include "imgui_impl_glfw.h"
@@ -758,7 +760,159 @@ void RunPageMenuTest(int frameId, GLFWwindow* window)
       sStepFrom = -1;
    }
 }
+
+// Panel controls (INFINITE_PANELCONTROLTEST), through real mouse events.
+//  Code editor windows: the text under an open editor changes (undo, a preset, the agent); Apply must keep the
+//  node's new text, never write the editor's old copy back, and long code is not cut.
+//  Mixer panel: one undo step per edit, none for a click that changes nothing; Alt-click S clears every solo and
+//  one undo brings them back.
+void RunPanelControlTest(int frameId, GLFWwindow* window)
+{
+   static FormulaNode* sNode = nullptr;
+   static std::string sOld, sNew;
+   static int sMixer = -1;
+   static size_t sDepth = 0;
+   static bool sBuilt = false;
+   ImGuiIO& io = ImGui::GetIO();
+   const auto find = [](const char* label, const char* win) {
+      return [label, win](ImVec2& p) {
+         ImVec2 a, b;
+         if (!UiAudit::FindItem(label, win, 0, &a, &b))
+            return false;
+         p = Mid(a, b);
+         return true;
+      };
+   };
+   const auto mixer = []() -> MixerNode* {
+      GraphNode* gn = FindNodeByIndex(sMixer);
+      return gn != nullptr ? static_cast<MixerNode*>(gn->node.get()) : nullptr;
+   };
+   if (!sBuilt)
+   {
+      if (frameId < 4)
+         return;
+      sBuilt = true;
+      io.ConfigInputTrickleEventQueue = false;
+      NewPatch();
+      GraphNode* gn = SpawnNode("Formula", "Source", 40.0f, 40.0f);
+      sNode = gn != nullptr ? static_cast<FormulaNode*>(gn->node.get()) : nullptr;
+      Check("a Formula node spawns", sNode != nullptr);
+      if (sNode == nullptr)
+         return;
+      sOld = sNode->formula;
+      // Longer than the 8 KB the editor used to hold.
+      sNew = sOld + "\n//" + std::string(12000, 'x') + "\n";
+      gFormulaEditor = sNode;
+      gFormulaEditorOpen = true;
+      sNextFrame = frameId + 6;
+      Do("change the code under the editor", [] { sNode->formula = sNew; }, 4);
+      Click("Apply", find("Apply", "Formula editor"));
+      Do("read", [] {
+         Check("Apply keeps the code the node changed to", sNode->formula == sNew);
+         Check("code past 8 KB survives Apply", sNode->formula.size() == sNew.size());
+         gFormulaEditorOpen = false;
+      });
+
+      Do("mixer: build", [] {
+         NewPatch();
+         const int a = SpawnNode("Delay", "AudioEffects", 0.0f, 0.0f)->index;
+         sMixer = SpawnNode("Mixer", "Utility", 300.0f, 0.0f)->index;
+         std::string err;
+         ConnectNodes(a, 0, sMixer, 0, err);
+         gMixerPanelOpen = true;
+         gMixerPanelDock = 0;
+         gMixerPanelHeight = 520.0f;
+      }, 10);
+      Do("mixer: depth", [] { sDepth = gUndoStack.size(); });
+      Click("mixer: click the fader", find("##fader", "##mixerpanel"));
+      Do("mixer: read click", [] { Check("a click on a fader that moves nothing adds no undo step", gUndoStack.size() == sDepth); }, 30);
+      Click("mixer: solo", find("##s", "##mixerpanel"));
+      Do("mixer: read solo", [mixer] {
+         Check("S solos the strip, one undo step", mixer()->solo[0] && gUndoStack.size() == sDepth + 1);
+         sDepth = gUndoStack.size();
+         ImGui::GetIO().AddKeyEvent(ImGuiMod_Alt, true);
+      }, 3);
+      Click("mixer: Alt-click solo", find("##s", "##mixerpanel"));
+      Do("mixer: read Alt-click", [mixer] {
+         ImGui::GetIO().AddKeyEvent(ImGuiMod_Alt, false);
+         Check("Alt-click S clears the solos, one undo step", !mixer()->solo[0] && gUndoStack.size() == sDepth + 1);
+         Undo();
+      }, 5);
+      Do("mixer: read undo", [mixer] { Check("undo brings the solo back", mixer() != nullptr && mixer()->solo[0]); });
+
+      // Clip Settings: typing a name is one edit, so one undo step, not one per key.
+      static uint64_t sClip = 0;
+      Do("clip: build", [] {
+         NewPatch();
+         gMixerPanelOpen = false;
+         const uint64_t lane = Arrange::AddLane(gArrange, Arrange::kLaneAudio);
+         Arrange::Clip c;
+         c.length = Arrange::kPPQ * 4;
+         c.name = "one";
+         Arrange::PlaceOverwrite(gArrange, lane, c, &sClip);
+         gArrangePanelOpen = true;
+      }, 10);
+      // A frame or more after the panel first draws the new patch, which drops any selection.
+      Do("clip: select", [] {
+         gArrangeSel = { sClip };
+         gArrangeSelAnchor = sClip;
+         gArrangeClipSettingsPanelOpen = true;
+         gArrangeSettingsPanelTarget = sClip;
+      }, 15);
+      Click("clip: click the name", find("##clipinspname", "##arrangeclipsettings_child"));
+      // One key a frame, as a hand types.
+      Do("clip: type t", [] { sDepth = gUndoStack.size(); ImGui::GetIO().AddInputCharactersUTF8("t"); }, 3);
+      Do("clip: type w", [] { ImGui::GetIO().AddInputCharactersUTF8("w"); }, 3);
+      Do("clip: type o", [] { ImGui::GetIO().AddInputCharactersUTF8("o"); }, 3);
+      Do("clip: Enter", [] { ImGui::GetIO().AddKeyEvent(ImGuiKey_Enter, true); }, 3);
+      Do("clip: read", [] {
+         ImGui::GetIO().AddKeyEvent(ImGuiKey_Enter, false);
+         const Arrange::Clip* c = Arrange::FindClip(gArrange, sClip);
+         Check("typing a clip name changes it", c != nullptr && c->name != "one");
+         Check("typing a clip name is one undo step", gUndoStack.size() == sDepth + 1);
+         Undo();
+      }, 5);
+      Do("clip: read undo", [] {
+         const Arrange::Clip* c = Arrange::FindClip(gArrange, sClip);
+         Check("one undo brings the old clip name back", c != nullptr && c->name == "one");
+      });
+   }
+
+   GImGui->TestEngineHookItems = true;
+   io.AddMousePosEvent(sMouse.x, sMouse.y);
+   if (sMouse.x >= 0.0f)
+      glfwSetCursorPos(window, (double)(sMouse.x * ImGui_ImplGlfw_GetPointScale()), (double)(sMouse.y * ImGui_ImplGlfw_GetPointScale()));
+
+   if (sAt >= sSteps.size())
+   {
+      if (sAt == sSteps.size())
+      {
+         printf("PANELCONTROLTEST %s\n", sOk && sAt > 0 ? "OK" : "FAIL");
+         fflush(stdout);
+         sAt++;
+         glfwSetWindowShouldClose(window, GLFW_TRUE);
+      }
+      return;
+   }
+   if (frameId < sNextFrame)
+      return;
+   Step& st = sSteps[sAt];
+   if (sStepFrom < 0)
+      sStepFrom = frameId;
+   const bool done = st.fn();
+   if (!done && frameId - sStepFrom <= st.timeout)
+      return;
+   if (!done)
+      Check(st.what + " (timed out)", false);
+   sAt++;
+   sNextFrame = frameId + (done ? st.wait : 1);
+   sStepFrom = -1;
+}
 #else
+void RunPanelControlTest(int, GLFWwindow*)
+{
+   printf("PANELCONTROLTEST SKIP (needs the ImGui test engine hooks)\n");
+}
 void RunPageMenuTest(int, GLFWwindow*)
 {
    printf("PAGEMENUTEST SKIP (dev-only: needs a Debug build; the ImGui test engine is compiled out of release)\n");

@@ -368,7 +368,7 @@ namespace app
          gArrangeMixGestureLaneId = 0;
       }
       else if (gArrangeGestureOpen && gArrangeDrag.mode == kArrangeDragNone && gArrangeRenamingLaneId == 0 &&
-               gArrangeMarkerDragId == 0 && gArrangeMixGestureLaneId == 0)
+               gArrangeMarkerDragId == 0 && gArrangeMixGestureLaneId == 0 && !ImGui::IsAnyItemActive())
       {
          // The popup closed with a field still mid-edit (click outside):
          // its deactivate never ran, so close the gesture here.
@@ -3573,7 +3573,9 @@ namespace app
                         {
                            if (Arrange::Clip* c = Arrange::FindClip(gArrange, renameId))
                            {
-                              if (c->name == newName)
+                              // Closing the box untouched must not turn the shown automatic name into a saved one.
+                              const GraphNode* srcNode = c->name.empty() ? FindNodeByUid(c->srcUid) : nullptr;
+                              if (c->name == newName || (c->name.empty() && newName == (srcNode != nullptr ? NodeTitle(*srcNode) : std::string("Unassigned"))))
                                  continue;
                               c->name = newName;
                               gArrange.revision++;

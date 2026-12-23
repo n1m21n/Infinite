@@ -440,17 +440,6 @@ namespace app
          ShowNode(pages, sel ? FindNodeByUid(sel) : nullptr);
       }
 
-      // One undo step per drag or toggle: the checkpoint has to hold the value from before the change.
-      void UndoOnActivate(float* v, float before)
-      {
-         if (!ImGui::IsItemActivated())
-            return;
-         const float now = *v;
-         *v = before;
-         PushUndoCheckpoint("Mixer strip");
-         *v = now;
-      }
-
       ImU32 CategoryColorOf(const GraphNode* gn)
       {
          if (gn == nullptr)
@@ -593,7 +582,7 @@ namespace app
             const float before = m->sendDb[b][s];
             KnobFloat("##send", &m->sendDb[b][s], MixerNode::kSendOffDb, 12.0f, "%.1f dB", kSendKnobD,
                       m->sendPre[s] ? pre : post, false, cell);
-            UndoOnActivate(&m->sendDb[b][s], before);
+            PanelKit::UndoOnChange(&m->sendDb[b][s], before, "Mixer strip");
             if (MenuParts::ContextClicked())
             {
                PushUndoCheckpoint("Mixer strip");
@@ -803,7 +792,7 @@ namespace app
       // A rotary pot (DeskParts::Pot); double-click resets to `def`.
       bool Pot(const char* id, float* v, float lo, float hi, float def, bool bipolar, float cellW, ImU32 col, const char* tag)
       {
-         return DeskParts::Pot(id, v, lo, hi, bipolar, cellW, col, tag, &def, "Mixer strip");
+         return DeskParts::Pot(id, v, lo, hi, bipolar, cellW, col, tag, &def);
       }
 
       // A desk key: a raised cap with an LED bar above the legend, lit when on. Returns true on click.
@@ -821,7 +810,6 @@ namespace app
          const float before = *db;
          UiInteract::Hit("##fader", ImVec2(capW, h));
          const bool hovered = ImGui::IsItemHovered(), active = ImGui::IsItemActive();
-         UndoOnActivate(db, before);
          if (active && ImGui::GetIO().MouseDelta.y != 0.0f)
          {
             const float next = pos01(*db) - ImGui::GetIO().MouseDelta.y * (ImGui::GetIO().KeyShift ? 0.25f : 1.0f) / (bottom - top);
@@ -830,15 +818,13 @@ namespace app
          if (hovered)
          {
             if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
-            {
-               PushUndoCheckpoint("Mixer strip");
                *db = 0.0f;
-            }
             if (*db <= -60.0f)
                HelpTip("%s", T("-inf dB"));
             else
                HelpTip("%s", UiFmt::Tr(UiFmt::DbOffset(*db)).c);
          }
+         PanelKit::UndoOnChange(db, before, "Mixer strip");
          static const float kMarks[] = { 12.0f, 0.0f, -10.0f, -20.0f, -30.0f, -60.0f };
          static const char* kLabels[] = { "+12", "0", "10", "20", "30", "-60" };
          float marks01[6];
@@ -911,7 +897,7 @@ namespace app
                                                ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_AutoSelectAll);
             if (done || ImGui::IsItemDeactivatedAfterEdit())
             {
-               if (m->chName[s] != sEditBuf)
+               if (PanelKit::Renamed(m->chName[s], name, sEditBuf, sizeof(sEditBuf)))
                {
                   PushUndoCheckpoint("Rename channel");
                   m->chName[s] = sEditBuf;
@@ -937,13 +923,13 @@ namespace app
          ImGui::SetCursorScreenPos(ImVec2(cx, y));
          float before = m->trimDb[s];
          Pot("##trim", &m->trimDb[s], params::Mixer::trim_db_lo, params::Mixer::trim_db_hi, 0.0f, true, cell, col, T("TRIM"));
-         UndoOnActivate(&m->trimDb[s], before);
+         PanelKit::UndoOnChange(&m->trimDb[s], before, "Mixer strip");
          if (ImGui::IsItemHovered())
             HelpTip(T("%s %s"), T("Trim"), UiFmt::Tr(UiFmt::DbOffset(m->trimDb[s])).c);
          ImGui::SetCursorScreenPos(ImVec2(cx + cell, y));
          before = m->pan[s];
          Pot("##pan", &m->pan[s], -1.0f, 1.0f, 0.0f, true, cell, col, T("PAN"));
-         UndoOnActivate(&m->pan[s], before);
+         PanelKit::UndoOnChange(&m->pan[s], before, "Mixer strip");
          if (ImGui::IsItemHovered())
             HelpTip("%s %s", T("Pan"), UiFmt::SF0(m->pan[s] * 100.0f).c);
          y += kPotRowH + kRowGap;
@@ -970,10 +956,7 @@ namespace app
          if (Key("##s", "S", m->solo[s], tok::U32(tok::desk_led_yellow), ImVec2(bw, kButtonsH)))
          {
             if (ImGui::GetIO().KeyAlt) // Alt-click S clears every solo on the console
-            {
-               m->solo[s] = !m->solo[s];
                MixerPanelClearSolos(MixerPanelCurrentPageTop());
-            }
             else
             {
                m->solo[s] = !m->solo[s];

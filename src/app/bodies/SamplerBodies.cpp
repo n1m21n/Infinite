@@ -1530,10 +1530,7 @@ namespace app
 
       // Row 1: Position & Scan
       if (AudioSlider("pos", &n->position, n->start, n->end, "%.3f", AudioHalfWidth()))
-      {
-         PushUndoCheckpoint();
-         n->Seek(n->position);
-      }
+         n->Seek(n->position);   // the slider records the undo step itself
       FormParts::Inline();
       AudioSlider("scan", &n->scan, params::Granular::scan_lo, params::Granular::scan_hi, "%.2fx", AudioHalfWidth());
 
