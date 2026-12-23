@@ -2303,19 +2303,19 @@ namespace app
                                             num + "own look", num + "colour" };
          using Row = ModelParamsRow;
          static const Row rows[] = {
-            Row::Slider(l[0].c_str(), [](ModelSourceNode* m) { return &m->parts[I].move[0]; }, P::part_move_lo, P::part_move_hi).At(300 + I * 11),
-            Row::Slider(l[1].c_str(), [](ModelSourceNode* m) { return &m->parts[I].move[1]; }, P::part_move_lo, P::part_move_hi).At(301 + I * 11),
-            Row::Slider(l[2].c_str(), [](ModelSourceNode* m) { return &m->parts[I].move[2]; }, P::part_move_lo, P::part_move_hi).At(302 + I * 11),
-            Row::Slider(l[3].c_str(), [](ModelSourceNode* m) { return &m->parts[I].turn[0]; }, P::part_turn_lo, P::part_turn_hi).Fmt("%.1f\xC2\xB0").At(303 + I * 11),
-            Row::Slider(l[4].c_str(), [](ModelSourceNode* m) { return &m->parts[I].turn[1]; }, P::part_turn_lo, P::part_turn_hi).Fmt("%.1f\xC2\xB0").At(304 + I * 11),
-            Row::Slider(l[5].c_str(), [](ModelSourceNode* m) { return &m->parts[I].turn[2]; }, P::part_turn_lo, P::part_turn_hi).Fmt("%.1f\xC2\xB0").At(305 + I * 11),
-            Row::Slider(l[6].c_str(), [](ModelSourceNode* m) { return &m->parts[I].pivot[0]; }, P::part_move_lo, P::part_move_hi).At(306 + I * 11),
-            Row::Slider(l[7].c_str(), [](ModelSourceNode* m) { return &m->parts[I].pivot[1]; }, P::part_move_lo, P::part_move_hi).At(307 + I * 11),
-            Row::Slider(l[8].c_str(), [](ModelSourceNode* m) { return &m->parts[I].pivot[2]; }, P::part_move_lo, P::part_move_hi).At(308 + I * 11),
+            Row::Slider(l[0].c_str(), [](ModelSourceNode* m) { return &m->parts[I].move[0]; }, P::part_move_lo, P::part_move_hi).At(250 + I * 11),
+            Row::Slider(l[1].c_str(), [](ModelSourceNode* m) { return &m->parts[I].move[1]; }, P::part_move_lo, P::part_move_hi).At(251 + I * 11),
+            Row::Slider(l[2].c_str(), [](ModelSourceNode* m) { return &m->parts[I].move[2]; }, P::part_move_lo, P::part_move_hi).At(252 + I * 11),
+            Row::Slider(l[3].c_str(), [](ModelSourceNode* m) { return &m->parts[I].turn[0]; }, P::part_turn_lo, P::part_turn_hi).Fmt("%.1f\xC2\xB0").At(253 + I * 11),
+            Row::Slider(l[4].c_str(), [](ModelSourceNode* m) { return &m->parts[I].turn[1]; }, P::part_turn_lo, P::part_turn_hi).Fmt("%.1f\xC2\xB0").At(254 + I * 11),
+            Row::Slider(l[5].c_str(), [](ModelSourceNode* m) { return &m->parts[I].turn[2]; }, P::part_turn_lo, P::part_turn_hi).Fmt("%.1f\xC2\xB0").At(255 + I * 11),
+            Row::Slider(l[6].c_str(), [](ModelSourceNode* m) { return &m->parts[I].pivot[0]; }, P::part_move_lo, P::part_move_hi).At(256 + I * 11),
+            Row::Slider(l[7].c_str(), [](ModelSourceNode* m) { return &m->parts[I].pivot[1]; }, P::part_move_lo, P::part_move_hi).At(257 + I * 11),
+            Row::Slider(l[8].c_str(), [](ModelSourceNode* m) { return &m->parts[I].pivot[2]; }, P::part_move_lo, P::part_move_hi).At(258 + I * 11),
          };
          static const Row look[] = {
-            Row::Slider(l[9].c_str(), [](ModelSourceNode* m) { return &m->parts[I].metallic; }, 0.0f, 1.0f).At(309 + I * 11),
-            Row::Slider(l[10].c_str(), [](ModelSourceNode* m) { return &m->parts[I].roughness; }, 0.0f, 1.0f).At(310 + I * 11),
+            Row::Slider(l[9].c_str(), [](ModelSourceNode* m) { return &m->parts[I].metallic; }, 0.0f, 1.0f).At(259 + I * 11),
+            Row::Slider(l[10].c_str(), [](ModelSourceNode* m) { return &m->parts[I].roughness; }, 0.0f, 1.0f).At(260 + I * 11),
          };
          NodeSeparator(s.name.empty() ? num.c_str() : s.name.c_str());
          Ui::DrawParams(n, rows);
@@ -2343,7 +2343,7 @@ namespace app
       {
          static const std::vector<std::string> kAxes = { "every way", "along x", "along y", "along z" };
          NodeSeparator("parts");
-         Ui::DrawParam(n, ModelParamsRow::Slider<&ModelSourceNode::explode>("explode", params::ModelSource::explode_lo, params::ModelSource::explode_hi).At(290));
+         Ui::DrawParam(n, ModelParamsRow::Slider<&ModelSourceNode::explode>("explode", params::ModelSource::explode_lo, params::ModelSource::explode_hi).At(240));
          DropdownButton("spread", kAxes, std::clamp(n->explodeAxis, 0, 3), [n](int i) { PushUndoCheckpoint(); n->explodeAxis = i; });
          std::vector<std::string> names{ "choose a part" };
          names.insert(names.end(), n->PartNames().begin(), n->PartNames().end());
@@ -2435,9 +2435,9 @@ namespace app
 
       if (!n->IsPointCloud() || gParamRegisterOnly)
       {
-         Ui::DrawParam(n, ModelParamsRow::Slider<&ModelSourceNode::smoothAngle>("smooth by angle", params::ModelSource::smooth_angle_lo, params::ModelSource::smooth_angle_hi).Fmt("%.0f\xC2\xB0").At(291));
+         Ui::DrawParam(n, ModelParamsRow::Slider<&ModelSourceNode::smoothAngle>("smooth by angle", params::ModelSource::smooth_angle_lo, params::ModelSource::smooth_angle_hi).Fmt("%.0f\xC2\xB0").At(241));
          if (n->IsStep() || gHeadlessProbeAll || gParamRegisterOnly)
-            Ui::DrawParam(n, ModelParamsRow::SliderInt<&ModelSourceNode::stepDetail>("detail", params::ModelSource::step_detail_lo, params::ModelSource::step_detail_hi).At(292));
+            Ui::DrawParam(n, ModelParamsRow::SliderInt<&ModelSourceNode::stepDetail>("detail", params::ModelSource::step_detail_lo, params::ModelSource::step_detail_hi).At(242));
       }
       if (n->HasNamedParts() || gHeadlessProbeAll || gParamRegisterOnly)
          DrawModelParts(n);

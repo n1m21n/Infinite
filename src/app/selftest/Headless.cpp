@@ -370,7 +370,7 @@ static bool HeadlessProbeDone(const std::vector<std::pair<std::string, int>>& pr
    if (ticks < 3)
       return false;
    for (const auto& pr : probed)
-      if (!gHeadlessDrawn.count(pr.second))
+      if (!gHeadlessDrawn.count(pr.second) && pr.first != "Group")   // a Group's frame is drawn elsewhere and has no controls
          return false;
    return true;
 }
@@ -517,7 +517,7 @@ public:
             bool any = false;
             for (const ParamRef& r : Modulation::Instance().FrameParams())
                any = any || r.nodeIndex == n.index;
-            if (!any && n.wait++ < 30)
+            if (!any && n.wait++ < (gHeadlessJob.mode == Headless::Mode::Describe ? 3 : 30))
             {
                pending = true;
                continue;
@@ -544,6 +544,7 @@ private:
       std::map<int, float> baseline;      // unmatched paramIndex -> value before perturbing
       std::map<int, std::string> label;   // unmatched paramIndex -> label
       std::map<int, std::pair<float, float>> range;
+      std::set<int> whole;                // the menus and switches among them
       std::map<std::string, int> attempt;
       std::vector<std::string> queue;     // candidate keys still to try
       size_t next = 0;
@@ -609,6 +610,8 @@ private:
          {
             n.label[r.paramIndex] = r.name;
             n.range[r.paramIndex] = { r.minValue, r.maxValue };
+            if (r.isEnum || r.isBool)
+               n.whole.insert(r.paramIndex);
             if (r.value != nullptr)
                n.baseline[r.paramIndex] = *r.value;
          }
@@ -621,19 +624,25 @@ private:
          Finish(n);
          return;
       }
-      // Only a key whose value a leftover control shows now can be the one that control follows.
+      // First the keys whose value a leftover control shows now, then the other whole numbers: a menu that leaves
+      // some choices out shows a place in the menu, not the saved number. A menu or a switch never follows a decimal.
       ValueCollector vc;
       gn.node->VisitParams(vc);
+      std::vector<std::string> later;
       for (const auto& k : n.keys)
       {
-         const auto value = vc.of.find(k.first);
+         if (taken.count(k.first))
+            continue;
          bool shown = false;
-         if (!taken.count(k.first) && value != vc.of.end())
-            for (const auto& b : n.baseline)
-               shown = shown || (n.label.count(b.first) && std::fabs((double)b.second - value->second) < 1e-3);
+         for (const auto& b : n.baseline)
+            shown = shown || (n.label.count(b.first) && (k.second != 'f' || !n.whole.count(b.first)) &&
+                              std::fabs((double)b.second - vc.of[k.first]) < 1e-3);
          if (shown)
             n.queue.push_back(k.first);
+         else if (k.second == 'i' && !n.whole.empty())
+            later.push_back(k.first);
       }
+      n.queue.insert(n.queue.end(), later.begin(), later.end());
       Apply(n, gn);
    }
 
@@ -1670,6 +1679,7 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
          // Spawn one expanded instance of each type on the canvas so the draw
          // pass registers its modulatable parameters (ParamRef ranges, labels).
          // A node that opens a device on spawn is described from its schema alone.
+         gSuppressUndoCheckpoints = true;   // nobody undoes a listing
          int i = 0;
          for (const std::string& n : types)
          {

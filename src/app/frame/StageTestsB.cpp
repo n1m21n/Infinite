@@ -485,8 +485,9 @@ int DrawTestsB(FrameCtx& fc)
          // without this the canvas bench cannot tell cook time from UI time.
          ConditionalStageTimer timerCookAll((benchB6Stages && benchStagesCpuSample) ? &sStageCookAll : nullptr, Bench::FrameTail::kCookAll);
          // A listing wants the controls only. Cooking one of every node ran each simulation, filter and render.
+         // A Sketch has none until its code is read, which it does here.
          for (GraphNode& gn : gNodes)
-            if (!gn.node->bypassed && gHeadlessJob.mode != Headless::Mode::Describe)
+            if (!gn.node->bypassed && (gHeadlessJob.mode != Headless::Mode::Describe || dynamic_cast<SketchNode*>(gn.node.get()) != nullptr))
             {
                CookProbe::Scope probe(gn.node.get());
                gn.node->CookIfNeeded(frameId);
