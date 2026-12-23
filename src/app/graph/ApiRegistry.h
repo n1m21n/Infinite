@@ -116,4 +116,5 @@ namespace app::api
    void DeclareTree();
    void DeclareScript();
    void DeclareNodes();
+   void DeclareArrange();
 }

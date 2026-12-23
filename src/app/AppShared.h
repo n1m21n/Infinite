@@ -6166,6 +6166,14 @@ void DrawPianoRollDocked(const char* id, const ImVec2& size);
 void PianoRollOpenPage(uint64_t laneId);
 uint64_t PianoRollGenerate(const std::string& spec, uint64_t laneId, std::string& err);
 std::string PianoRollExportMidi(uint64_t clipId, std::string path, std::string& err);
+// The Piano Roll's own controls (PianoRollPanel.cpp), for the API.
+bool PianoRollSetTool(const std::string& name);
+bool PianoRollZoom(const std::string& what);
+double PianoRollZoomNow();
+void PianoRollSetRecordInput(unsigned int source);
+void PianoRollShowSettings(bool on);
+int PianoRollImportMidi(uint64_t laneId, const std::string& path, double beat, std::string& err);
+int PianoRollDuplicateNotes(uint64_t clipId, const std::vector<uint32_t>& ids);
 // True while the pointer is over the panel: its keys beat the canvas's (the Timeline's rule).
 extern bool gPianoRollClaimedKeys;
 // The Drum panel (DrumPanel.cpp): the Drum Sequencer nodes' hardware face, bottom or top.

@@ -1699,6 +1699,44 @@
 "type": "object"
 }
 },
+"pianoroll": {
+"beat": {
+"required": false,
+"type": "number"
+},
+"clip": {
+"required": false,
+"type": "int"
+},
+"do": {
+"choices": [
+"tool",
+"zoom",
+"settings",
+"input",
+"import",
+"duplicate"
+],
+"required": true,
+"type": "choice"
+},
+"notes": {
+"required": false,
+"type": "list"
+},
+"path": {
+"required": false,
+"type": "text"
+},
+"track": {
+"required": false,
+"type": "int"
+},
+"value": {
+"required": false,
+"type": "text"
+}
+},
 "picture.get": {
 "node": {
 "required": false,
@@ -2868,7 +2906,35 @@
 "required": false,
 "type": "number"
 },
+"denominator": {
+"required": false,
+"type": "int"
+},
+"enabled": {
+"required": false,
+"type": "bool"
+},
+"end": {
+"required": false,
+"type": "number"
+},
+"key": {
+"required": false,
+"type": "any"
+},
+"numerator": {
+"required": false,
+"type": "int"
+},
+"scale": {
+"required": false,
+"type": "any"
+},
 "seconds": {
+"required": false,
+"type": "number"
+},
+"start": {
 "required": false,
 "type": "number"
 }

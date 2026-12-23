@@ -213,6 +213,7 @@ namespace app::api
          DeclareTree();
          DeclareScript();
          DeclareNodes();
+         DeclareArrange();
          DeclareLearn();
          return true;
       }();
@@ -492,7 +493,7 @@ namespace app::api
       Old("modulation", "expr", "Drive a control with an expression", "node:node! key:text! text:text!", true);
       Old("modulation", "mod_curve", "Bend how a modulator or a typed expression maps to its control", "node:node! key:text! curve:number[-1,1]=0", true);
       Old("audio", "audio_hash", "Render the sound for a moment: hash, peak and level", "seconds:number[0.05,4]=0.5 notes:list", false, "hash, peak, rms", Cost::Render);
-      Old("timeline", "transport", "Play, stop, seek, tempo, loop", "action:text! seconds:number bpm:number", false);
+      Old("timeline", "transport", "Play, stop, rewind, seek, tempo, loop, time signature, key and scale", "action:text! seconds:number bpm:number enabled:bool start:number end:number numerator:int[1,99] denominator:int[1,16] key:any scale:any", false);
       Old("timeline", "timeline", "Tracks, clips, markers, groups, loop and render range", "noun:text! action:text! args:list fields:object", true);
       Old("timeline", "session", "Clip launcher", "action:text! args:list fields:object", true);
       Old("timeline", "notes", "Read and write notes in a clip", "action:text! args:list fields:object", true);

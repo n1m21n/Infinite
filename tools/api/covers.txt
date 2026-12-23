@@ -191,3 +191,30 @@ menu\.StageSidePanels\.(Add to favourites|Remove from favourites)$ => browser.fa
 saved\.Node\.layoutHint$ => load_patch_text
 saved\.Palette\.(dstIndex|dstColor|srcIndex|srcSwatch)$ => palette.bind
 saved\.Expr\.curve$ => mod_curve
+# --- piano roll, timeline, session, performance (checked live on Linux) ---
+menu\.PianoRollPanel\.(Select|Blade|Hand)$|tool\.Tool\.(Select|Blade)$ => pianoroll:tool
+menu\.PianoRollPanel\.(Zoom In|Zoom Out|Fit Page)$ => pianoroll:zoom
+menu\.PianoRollPanel\.(Bar|Triplet)$ => timeline:snap
+menu\.PianoRollPanel\.All MIDI inputs$ => pianoroll:input
+menu\.PianoRollPanel\.Duplicate$ => pianoroll:duplicate
+menu\.PianoRollPanel\.Settings$ => pianoroll:settings
+key\.AudioEngine$ => transport:audio
+key\.(ToolSelect|ToolBlade|ToolHand|TlTool\w+)$|tool\.ArrangeTool\.(Select|Range)$ => timeline:view
+menu\.ArrangePanel\.(Select|Range Selection|Pencil \(Draw Clip\)|Hand|Zoom)$ => timeline:view
+menu\.ArrangePanel\.Assign Node\.\.\.$ => timeline:clip
+saved\.Transport\.timeSig(Num|Den)$ => transport:signature
+saved\.Transport\.(key|scale)$ => transport:key
+saved\.Clip\.(syncToTempo|sampleBpm|sourceOffsetSeconds|bypassedModParams|contentOffset|takes)$ => timeline:clip
+# read from the file when it is imported; not a user action
+saved\.Clip\.(origBpm|sourceDurationSeconds)$ => -
+saved\.Stream\.(rowHeight|scaleSnap|drumRows|pageOrder)$ => timeline:track
+saved\.TrackGroup\.(color|collapsed)$ => timeline:group
+saved\.ArrangeSettings\.(timeDisplay|zoom|scroll|importSyncToTempo)$ => timeline:view
+saved\.ArrangeSettings\.render(Width|Height|Fps|Format|RangeKind|RangeStart|RangeEnd|Folder)$ => timeline:render
+# kept so old patches load; nothing reads them
+saved\.ArrangeSettings\.render(AudioSource|VideoSource|SampleRate)$ => -
+menu\.ArrangeSessionGrid\.Rename$ => session:sceneset
+menu\.PerfPanel\.(Listening X\.\.\. \(Move MIDI CC\)|Listening Y\.\.\. \(Move MIDI CC\)|Listening\.\.\.|MIDI learn|Re-learn MIDI)$ => perf:learn
+menu\.PerfPanel\.(Bottom|Right|Left|Top|Close Performance)$ => panel
+saved\.Perf\.(boolName|midiDevice|midiChannel|midiController|midiIsNote|midiDeviceY|midiChannelY|midiControllerY|midiIsNoteY)$ => perf:set
+saved\.PerfLayout\.cellSize$ => perf:layout

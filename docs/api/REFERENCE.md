@@ -1,6 +1,6 @@
 # Infinite API
 
-Contract 1.0, 196 commands. Written by `tools/api/contract.py --write`; the same text comes from `infinite api.help name=<command>`.
+Contract 1.0, 197 commands. Written by `tools/api/contract.py --write`; the same text comes from `infinite api.help name=<command>`.
 
 [analysis](#analysis) · [animation](#animation) · [audio](#audio) · [curves](#curves) · [field](#field) · [files](#files) · [help](#help) · [instruments](#instruments) · [materials](#materials) · [mesh](#mesh) · [mixer](#mixer) · [modulation](#modulation) · [nodes](#nodes) · [patch](#patch) · [performance](#performance) · [render](#render) · [scene](#scene) · [scene3d](#scene3d) · [simulation](#simulation) · [timeline](#timeline) · [tree](#tree) · [view2d](#view2d) · [window](#window)
 
@@ -2447,6 +2447,26 @@ Read and write notes in a clip (changes the patch)
 | `args` | list |  |
 | `fields` | object |  |
 
+### pianoroll
+
+The Piano Roll: its tool, zoom (in, out, fit), record input, settings column; import a .mid onto a track; duplicate notes (changes the patch)
+
+| argument | type | |
+|---|---|---|
+| `do` | tool / zoom / settings / input / import / duplicate | needed |
+| `value` | text |  |
+| `track` | int |  |
+| `clip` | int |  |
+| `notes` | list |  |
+| `path` | text |  |
+| `beat` | number |  |
+
+Answers: what changed
+
+```json
+{"do": "tool", "value": "blade"}
+```
+
 ### session
 
 Clip launcher (changes the patch)
@@ -2470,13 +2490,20 @@ Tracks, clips, markers, groups, loop and render range (changes the patch)
 
 ### transport
 
-Play, stop, seek, tempo, loop
+Play, stop, rewind, seek, tempo, loop, time signature, key and scale
 
 | argument | type | |
 |---|---|---|
 | `action` | text | needed |
 | `seconds` | number |  |
 | `bpm` | number |  |
+| `enabled` | bool |  |
+| `start` | number |  |
+| `end` | number |  |
+| `numerator` | int 1 to 99 |  |
+| `denominator` | int 1 to 16 |  |
+| `key` | any |  |
+| `scale` | any |  |
 
 ## tree
 

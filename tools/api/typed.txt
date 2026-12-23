@@ -82,11 +82,11 @@ pianoroll | Delete notes | notes:delete
 pianoroll | Read notes | notes:get
 pianoroll | Generate a part | notes:generate
 pianoroll | Export MIDI | notes:export
-pianoroll | Import MIDI |
+pianoroll | Import MIDI | pianoroll:import
 pianoroll | Draw a controller lane |
 timeline | Move the playhead | transport:seek
 timeline | Play and stop | transport:play
-timeline | Automate a control over time |
+timeline | Automate a control over time | keys.set
 session | Launch a clip | session:launch
 session | Record what is played | session:record
 mixer | Set a level | set
