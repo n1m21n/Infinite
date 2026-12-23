@@ -1645,6 +1645,12 @@ void HandleKeys(Scene2DNode* doc, bool hovered)
    const ImVec2 mid((sViewMn.x + sViewMx.x) * 0.5f, (sViewMn.y + sViewMx.y) * 0.5f);
    if (cmd && (rep(ImGuiKey_Equal) || rep(ImGuiKey_KeypadAdd))) ZoomAt(doc, 1.25f, mid);
    if (cmd && (rep(ImGuiKey_Minus) || rep(ImGuiKey_KeypadSubtract))) ZoomAt(doc, 0.8f, mid);
+   // The bare keys zoom too (+, =, -, keypad), about the pointer, for a laptop or a pen with no wheel.
+   if (!cmd && !alt && (Keymap::Pressed(Keymap::Act::ZoomIn, true) || Keymap::Pressed(Keymap::Act::ZoomInPlus, true) ||
+                        Keymap::Pressed(Keymap::Act::ZoomInPad, true)))
+      ZoomAt(doc, tok::canvas_zoom_key_step, ImGui::GetMousePos());
+   if (!cmd && !alt && (Keymap::Pressed(Keymap::Act::ZoomOut, true) || Keymap::Pressed(Keymap::Act::ZoomOutPad, true)))
+      ZoomAt(doc, 1.0f / tok::canvas_zoom_key_step, ImGui::GetMousePos());
    if (sTool == kCrop && sCropOn)
    {
       if ((key(ImGuiKey_Enter) || key(ImGuiKey_KeypadEnter)) && CropBoxOk())

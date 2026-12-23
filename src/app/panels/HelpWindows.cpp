@@ -684,6 +684,8 @@ namespace app
       // Canvas & View
       { I18N_KEY("Canvas & View"), I18N_KEY("Pan Canvas"), "Drag Canvas", I18N_KEY("Pan graph view") },
       { I18N_KEY("Canvas & View"), I18N_KEY("Zoom"), "Scroll Wheel", I18N_KEY("Zoom in and out") },
+      { I18N_KEY("Canvas & View"), I18N_KEY("Zoom (keys)"), "= / Shift+= / - / Keypad + / Keypad -", I18N_KEY("With the pointer over the canvas, + or = zooms in and - zooms out, about the pointer. Not while the pointer is on a Keyboard module, which uses - and = for its octave") },
+      { I18N_KEY("Canvas & View"), I18N_KEY("Zoom (drag)"), "Ctrl + Middle Drag", I18N_KEY("Drag up or right to zoom in, down or left to zoom out, about where the drag began. For a mouse with no wheel, or a pen whose button sends the middle click") },
       { I18N_KEY("Canvas & View"), I18N_KEY("Rubber-band Select"), "Shift + Drag", I18N_KEY("Select multiple nodes in box") },
       { I18N_KEY("Canvas & View"), I18N_KEY("Toggle Params"), "Shift+H", I18N_KEY("Show / hide parameter knobs & sliders") },
       { I18N_KEY("Canvas & View"), I18N_KEY("Viewport Panel"), "Shift+V", I18N_KEY("Toggle viewport panel (or dock selected nodes)") },
@@ -857,7 +859,7 @@ namespace app
       { I18N_KEY("2D View"), I18N_KEY("Free Transform"), MODKEY "+T", I18N_KEY("Move, scale and turn the selected layers as one step; Enter keeps it, Esc puts them back") },
       { I18N_KEY("2D View"), I18N_KEY("Rotate View"), "Shift+Space+Drag / " MODKEY "+Shift+0", I18N_KEY("Turn the canvas, or turn it back upright") },
       { I18N_KEY("2D View"), I18N_KEY("Fill"), "Shift+F5 / Alt+Backspace / " MODKEY "+Backspace", I18N_KEY("Fill with a choice of colour, the foreground, or the background; inside the selection when there is one") },
-      { I18N_KEY("2D View"), I18N_KEY("Zoom 2D View"), MODKEY "+= / " MODKEY "+-", I18N_KEY("Zoom in or out; {mod} or Alt with the wheel zooms at the pointer") },
+      { I18N_KEY("2D View"), I18N_KEY("Zoom 2D View"), MODKEY "+= / " MODKEY "+- / = / Shift+= / -", I18N_KEY("Zoom in or out; the bare keys zoom at the pointer, and so do {mod} or Alt with the wheel, or Ctrl + middle drag (up or right zooms in)") },
       { I18N_KEY("2D View"), I18N_KEY("Nudge"), "Arrows / Shift+Arrows", I18N_KEY("Move the selection 1 or 10 pixels") },
       { I18N_KEY("2D View"), I18N_KEY("Duplicate Layer"), MODKEY "+J", I18N_KEY("Duplicate the active layer") },
       { I18N_KEY("2D View"), I18N_KEY("Merge Down"), MODKEY "+E", I18N_KEY("Merge the active layer into the one under it; with more selected, merge those") },

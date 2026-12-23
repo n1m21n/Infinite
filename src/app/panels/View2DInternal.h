@@ -322,6 +322,7 @@ inline struct Op
       float cropWas[4] = { 0, 0, 0, 0 };   // 5: the crop box before the drag
       ImVec2 quadWas[4];              // 5: the Perspective Crop quad before the drag
       float zoom0 = 1.0f;             // 19: the zoom as the drag began
+      bool zoomByMiddle = false;      // 19: began as Ctrl + middle drag (held by the middle button, up or right zooms in)
       float angle0 = 0.0f;            // 22: the view angle as the turn began
    } sOp;
 // The 3D gizmo on a 3D layer: 0 move, 1 rotate, 2 scale (W / E / R, like the 3D View).

@@ -47,7 +47,7 @@ namespace Keymap
       FitView, NodePicker, ShowParams, AudioEngine, Mute, Delete, DeleteAlt, DeleteShift, Duplicate, Group, Ungroup,
       Bypass, Cut, Copy, Paste,
       // shared by the canvas and the panels (each panel gates its own call, so the focused panel wins)
-      Undo, Redo, RedoAlt, SelectAll, SelectAllCmd, Split, Rename, FitViewF, ZoomIn, ZoomInPad, ZoomOut, ZoomOutPad,
+      Undo, Redo, RedoAlt, SelectAll, SelectAllCmd, Split, Rename, FitViewF, ZoomIn, ZoomInPad, ZoomInPlus, ZoomOut, ZoomOutPad,
       DeleteX, ToolSelect, ToolBlade, ToolHand,
       // app (StagePresent, FindOverlay, Musical Typing, Chat)
       Settings, UiScaleUp, UiScaleDown, Save, Open, New, Find, OctaveDown, OctaveUp, CopyText,
@@ -134,6 +134,7 @@ namespace Keymap
          { Act::FitViewF, ImGuiKey_F, Mod::Plain, "Canvas", "Fit View" },
          { Act::ZoomIn, ImGuiKey_Equal, Mod::Plain, "App", "Zoom In" },
          { Act::ZoomInPad, ImGuiKey_KeypadAdd, Mod::None, "App", "Zoom In" },
+         { Act::ZoomInPlus, ImGuiKey_Equal, Mod::ShiftPlain, "App", "Zoom In" },   // + is Shift+= on most layouts
          { Act::ZoomOut, ImGuiKey_Minus, Mod::Plain, "App", "Zoom Out" },
          { Act::ZoomOutPad, ImGuiKey_KeypadSubtract, Mod::None, "App", "Zoom Out" },
          { Act::DeleteX, ImGuiKey_X, Mod::NoCmd, "3D View", "Delete" },

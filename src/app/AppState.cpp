@@ -375,6 +375,8 @@ bool gHeadlessNeedProbe = false;
        // applied just before ed::Begin: the editor can't take a view change mid-frame
    ImVec2 gKbPan(0.0f, 0.0f);
          // queued WASD pan, canvas units, applied the same way
+   int gKbZoomSteps = 0;
+         // queued + / - key zoom steps (+ in, - out), applied the same way about the pointer
    bool gComputerKeyboardHot = false;
  // a hovered audio keyboard is using letter keys this frame
    bool gRequestAddNode = false;

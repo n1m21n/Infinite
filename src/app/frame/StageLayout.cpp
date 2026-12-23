@@ -1,6 +1,7 @@
 // Split out of main(): see docs/plans/main-split/README.md (Block C)
 #include "app/frame/FrameCtx.h"
 #include "app/ui/CanvasMouse.h"
+#include "app/ui/CanvasZoom.h"
 #include "app/ui/design/Tokens.gen.h"
 #include "app/ui/design/components/MenuParts.h"
 #include "app/panels/CurveEditorPanel.h"
@@ -11,6 +12,63 @@
 
 namespace app
 {
+namespace
+{
+   bool CanvasZoomPointerInside(ImVec2 p)
+   {
+      return p.x >= gGraphScreenTL.x && p.y >= gGraphScreenTL.y && p.x <= gGraphScreenTL.x + gGraphScreenSize.x &&
+             p.y <= gGraphScreenTL.y + gGraphScreenSize.y;
+   }
+
+   CanvasZoom::View CurrentCanvasView()
+   {
+      const ImVec2 sc = ed::GetViewScroll();
+      CanvasZoom::View v;
+      v.scrollX = sc.x;
+      v.scrollY = sc.y;
+      v.zoom = ed::GetViewZoom();
+      return v;
+   }
+
+   void SetCanvasView(const CanvasZoom::View& v)
+   {
+      ed::SetViewZoom(v.zoom);
+      ed::SetViewScroll(ImVec2(v.scrollX, v.scrollY));
+   }
+
+   // + / - (queued by StageLinks as gKbZoomSteps) and Ctrl + middle drag, applied before ed::Begin like the
+   // WASD pan. Both zoom about the pointer, so the spot under it stays put. The wheel keeps the editor's own zoom.
+   void ApplyCanvasZoomGestures(bool canvasHovered, bool zoomDragging)
+   {
+      static bool sDragging = false;
+      static ImVec2 sDragStart;
+      static CanvasZoom::View sDragView;
+      const ImVec2 mouse = ImGui::GetMousePos();
+      if (zoomDragging)
+      {
+         if (!sDragging)
+         {
+            sDragging = true;
+            sDragStart = mouse;
+            sDragView = CurrentCanvasView();
+         }
+         SetCanvasView(CanvasZoom::Drag(sDragView, sDragStart.x - gGraphScreenTL.x, sDragStart.y - gGraphScreenTL.y,
+                                        mouse.x - sDragStart.x, mouse.y - sDragStart.y, tok::canvas_zoom_drag_per_px,
+                                        tok::canvas_zoom_min, tok::canvas_zoom_max));
+         gKbZoomed = false; // the saved Shift+Enter view no longer matches what is on screen
+      }
+      else
+         sDragging = false;
+
+      // Keys zoom only with the pointer over the canvas, so a docked panel's own + / - never zooms it too.
+      if (gKbZoomSteps != 0 && canvasHovered && !sDragging)
+         SetCanvasView(CanvasZoom::Step(CurrentCanvasView(), mouse.x - gGraphScreenTL.x, mouse.y - gGraphScreenTL.y,
+                                        gKbZoomSteps, tok::canvas_zoom_key_step, tok::canvas_zoom_min,
+                                        tok::canvas_zoom_max));
+      gKbZoomSteps = 0;
+   }
+}
+
 void DrawLayout(FrameCtx& fc)
 {
    auto& frameId = fc.frameId;
@@ -68,6 +126,8 @@ void DrawLayout(FrameCtx& fc)
       // - same-frame-accurate and independent of Begin() call order, so it
       // works even on the very next click right after a canvas pan.
       bool overFieldEditorWindow = false;
+      bool canvasHovered = false;   // the pointer is over the canvas, with nothing floating on top
+      bool zoomDragging = false;    // a Ctrl + middle drag is zooming the canvas
       {
          static const char* kFloatingWindowNames[] = {
             "Field element editor", "Field primitive editor", "Field pixel editor",
@@ -97,9 +157,15 @@ void DrawLayout(FrameCtx& fc)
          in.leftDown = ImGui::IsMouseDown(ImGuiMouseButton_Left);
          in.middlePressedOnCanvas = ImGui::IsMouseClicked(ImGuiMouseButton_Middle) && !overFieldEditorWindow;
          in.middleDown = ImGui::IsMouseDown(ImGuiMouseButton_Middle);
+         // Ctrl + middle drag zooms instead of panning, only when it starts over the canvas itself (last frame's
+         // rect; it only moves when a panel opens or the window resizes).
+         canvasHovered = !overFieldEditorWindow && ImGui::IsWindowHovered() &&
+                         CanvasZoomPointerInside(ImGui::GetMousePos());
+         in.ctrlHeld = io.KeyCtrl && canvasHovered;
          static CanvasMouse::State sPan;
          liveCfg.NavigateButtonIndex = CanvasMouse::NavigateButton(sPan, in, CanvasMouse::kLeftDragPans);
          gPanWithLeft = sPan.panLeft;
+         zoomDragging = sPan.zoomMiddle;
       }
 
       kNodePanelWidth = tok::stage_layout_node_panel_width;
@@ -571,6 +637,7 @@ void DrawLayout(FrameCtx& fc)
          ed::SetViewScroll(ImVec2(sc.x + gKbPan.x, sc.y + gKbPan.y));
          gKbPan = ImVec2(0.0f, 0.0f);
       }
+      ApplyCanvasZoomGestures(canvasHovered, zoomDragging);
       ed::Begin("graph", ImVec2(graphWidth, graphHeight));
       gParamPinScreenList.clear();
       // Shift-held movement is the sole trigger for gesture recording - see

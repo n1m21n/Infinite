@@ -344,6 +344,16 @@
     "hovered_param_ratio": 20.0
    }
   },
+  "canvas_zoom": {
+   "ratio": {
+    "drag_per_px": 0.007,
+    "key_step": 1.25
+   },
+   "limit": {
+    "max": 8.0,
+    "min": 0.1
+   }
+  },
   "chat": {
    "chip_stroke": "{stroke.rule}",
    "dot_alpha_lg": "{opacity.95}",
