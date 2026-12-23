@@ -55,10 +55,10 @@ public:
    unsigned long long MeshRevision() override;
    Mat4 GetModelMatrix() const override { return Mat4::Identity(); }
    Material GetMaterial() const override { return Material(); }
-   int GroupChildCount() const override { return mLeaves.mesh.indices.empty() ? 1 : 2; }
+   int GroupChildCount() const override { return bypassed ? 0 : mLeaves.mesh.indices.empty() ? 1 : 2; }
    IGeometrySource* GroupChild(int index) const override
    {
-      return index == 0 ? const_cast<TreePart*>(&mWood) : index == 1 ? const_cast<TreePart*>(&mLeaves) : nullptr;
+      return bypassed ? nullptr : index == 0 ? const_cast<TreePart*>(&mWood) : index == 1 ? const_cast<TreePart*>(&mLeaves) : nullptr;
    }
 
    int LeafCount() const { return mLeafCount; }

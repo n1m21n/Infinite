@@ -53,12 +53,17 @@ void TreeNode::CookIfNeeded(int) { Rebuild(); }
 
 const Mesh& TreeNode::GetMesh()
 {
+   static const Mesh kEmpty;
+   if (bypassed)
+      return kEmpty; // nothing to pass through, so nothing comes out
    MeshRevision();
    return mBaked;
 }
 
 unsigned long long TreeNode::MeshRevision()
 {
+   if (bypassed)
+      return 0;
    Rebuild();
    if (BakeGroupMesh(this, mSignature, mBaked) || mRevision == 0)
       mRevision = NextMeshRevision();

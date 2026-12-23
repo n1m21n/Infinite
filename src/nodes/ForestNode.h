@@ -30,10 +30,10 @@ public:
    unsigned long long MeshRevision() override;
    Mat4 GetModelMatrix() const override { return Mat4::Identity(); }
    Material GetMaterial() const override { return Material(); }
-   int GroupChildCount() const override { return (int)mDrawn.size(); }
+   int GroupChildCount() const override { return bypassed ? 0 : (int)mDrawn.size(); }
    IGeometrySource* GroupChild(int index) const override
    {
-      return index >= 0 && index < (int)mDrawn.size() ? mDrawn[(size_t)index] : nullptr;
+      return !bypassed && index >= 0 && index < (int)mDrawn.size() ? mDrawn[(size_t)index] : nullptr;
    }
    const std::string& CookWarning() const override { return mWarning; }
 

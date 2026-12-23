@@ -168,12 +168,17 @@ void ForestNode::CookIfNeeded(int frameId)
 
 const Mesh& ForestNode::GetMesh()
 {
+   static const Mesh kEmpty;
+   if (bypassed)
+      return kEmpty; // nothing to pass through, so nothing comes out
    MeshRevision();
    return mBaked;
 }
 
 unsigned long long ForestNode::MeshRevision()
 {
+   if (bypassed)
+      return 0;
    if (mStock.empty())
       Rebuild();
    if (BakeGroupMesh(this, mSignature, mBaked) || mRevision == 0)
