@@ -147,6 +147,28 @@ int main()
       CheckValid(m, "after split and join");
    }
 
+   // --- join keeps every part's expression ----------------------------------
+   {
+      Model m;
+      const uint64_t clip = OneClip(m);
+      std::vector<uint32_t> ids;
+      Note a = N(0, kPPQ, 60), b = N(kPPQ, kPPQ, 60), c3 = N(2 * kPPQ, kPPQ, 60);
+      b.bend = { { 0, 1.0f }, { kPPQ / 2, 3.0f } };
+      c3.pressure = { { 10, 0.5f } };
+      AddNotes(m, clip, { a, b, c3 }, &ids);
+      Check(JoinNotes(m, clip, ids) && ClipOf(m, clip).notes.size() == 1, "join three notes");
+      const Note& j = ClipOf(m, clip).notes[0];
+      auto at = [](const std::vector<ExprPoint>& p, Tick t) {
+         std::vector<SchedExpr> e;
+         for (const ExprPoint& x : p) e.push_back({ (double)x.at, x.v });
+         return SampleExpr(e.data(), (int)e.size(), (double)t);
+      };
+      Check(at(j.bend, kPPQ / 2) == 0.0f && at(j.bend, kPPQ) == 1.0f && at(j.bend, kPPQ + kPPQ / 2) == 3.0f,
+            "each part keeps its bend");
+      Check(at(j.pressure, kPPQ) == 0.0f && at(j.pressure, 2 * kPPQ + 20) == 0.5f, "a later note's pressure survives");
+      CheckValid(m, "after joining curves");
+   }
+
    // --- quantize -----------------------------------------------------------
    {
       Model m;
