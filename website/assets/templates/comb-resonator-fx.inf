@@ -3,7 +3,7 @@ infinite-patch 1
 node 1 Synths Oscillator
   id osc
   pos 0 1024
-  f freq 110.0
+  f frequency 110
   i waveform 0
 end
 node 2 Effects Field Effect
