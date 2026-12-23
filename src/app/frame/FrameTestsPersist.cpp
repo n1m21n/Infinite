@@ -387,6 +387,10 @@ void FrameTest_PERSISTTEST(int frameId, GLFWwindow* window)
             // "preset" is a picker that writes the real parameters; it is not itself saved.
             if (!mine.count(r.nodeIndex) || r.momentary || r.name == "preset")
                continue;
+            // Field Modulator's "value" box cannot stay off: saving turns it back on (FieldModulatorNode::VisitParams).
+            if (r.name == "value")
+               if (GraphNode* gn = FindNodeByIndex(r.nodeIndex); gn && gn->typeName == "Field Modulator")
+                  continue;
             float v = r.minValue + (r.maxValue - r.minValue) * (0.37f + 0.19f * (float)(k++ % 3));
             if (r.isBool)
                v = r.shownValue > 0.5f ? 0.0f : 1.0f;
