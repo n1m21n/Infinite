@@ -634,6 +634,12 @@ namespace GltfImport
             if (det < 0.0f)   // a mirrored node turns the winding inside out
                for (size_t i = firstIndex; i + 2 < pkg.indices.size(); i += 3)
                   std::swap(pkg.indices[i + 1], pkg.indices[i + 2]);
+            std::string name;
+            for (const cgltf_node* n = r.node; n != nullptr && name.empty(); n = n->parent)
+               name = n->name != nullptr ? n->name : "";
+            if (name.empty() && r.mesh->name != nullptr)
+               name = r.mesh->name;
+            pkg.pieces.push_back({ name, base, count, firstIndex, pkg.indices.size() - firstIndex });
          }
          refs.erase(std::remove_if(refs.begin(), refs.end(), [](const PrimRef& r) { return r.vertexCount == 0; }), refs.end());
          if (refs.empty())

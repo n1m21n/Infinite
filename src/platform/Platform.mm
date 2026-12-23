@@ -1771,7 +1771,7 @@ namespace Platform
             // because macOS declares no universal type for them.
             if (UTTypeUSD != nil) [types addObject:UTTypeUSD];
             if (UTTypeUSDZ != nil) [types addObject:UTTypeUSDZ];
-            for (NSString* ext in @[ @"obj", @"ply", @"stl", @"abc" ])
+            for (NSString* ext in @[ @"obj", @"ply", @"stl", @"abc", @"stp", @"step" ])
             {
                UTType* t = [UTType typeWithFilenameExtension:ext];
                if (t != nil)

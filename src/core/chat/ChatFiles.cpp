@@ -22,7 +22,7 @@ namespace chat
       bool In(const std::string& e, const std::vector<std::string>& list) { return std::find(list.begin(), list.end(), e) != list.end(); }
 
       // The canvas drop's lists (StageDropHandling.cpp), then the text a code node or the agent reads.
-      const std::vector<std::string> kModel = { "obj", "ply", "stl", "usd", "usda", "usdc", "usdz", "abc", "gltf", "glb" };
+      const std::vector<std::string> kModel = { "obj", "ply", "stl", "usd", "usda", "usdc", "usdz", "abc", "stp", "step", "gltf", "glb" };
       const std::vector<std::string> kText = { "txt", "md", "json", "csv", "glsl", "frag", "vert", "fs", "isf",
                                                "js", "py", "lua", "c", "cpp", "h", "hpp", "xml", "yaml", "yml", "toml" };
       const std::vector<std::string> kOther = { "mid", "midi", "svg", "inf", "infinite", "field", "infdev" };

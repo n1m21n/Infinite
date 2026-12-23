@@ -4874,3 +4874,11 @@ Zoom Time	缩放时间
 Zoom the time in or out around the middle of the view; H (Hand) drags to move along it	以视图中心为准放大或缩小时间；H（抓手）拖动可沿时间移动
 Light mode	轻量模式
 For older laptops: Infinite draws the interface and visuals at 30 frames a second at most, with Vsync on or off, so drawing uses less of the processor and graphics chip.	适用于较旧的笔记本电脑：无论垂直同步是否开启，Infinite 绘制界面和视觉内容最多每秒 30 帧，绘制占用更少的处理器和图形处理器资源。
+Edge radius	边缘半径
+Finish	后期
+Glare	眩光
+Grain size	颗粒大小
+Grain strength	颗粒强度
+Micro surface	微表面
+Vignette	暗角
+Where a point of a 3D object lands in the picture: x and y for Text's pos x and pos y, and visible for its opacity, so a label stays on a part as the camera or the part moves. Patch the object (or the model) into object and the Render 3D or 3D View into render. Offsets run along the object's own axes from its middle.	3D 对象上的一个点落在画面中的位置：x 和 y 用于 Text 的 pos x 和 pos y，visible 用于其不透明度，这样摄像机或部件移动时，标签仍会贴在部件上。将对象（或模型）连接到 object，将 Render 3D 或 3D View 连接到 render。偏移从对象中心开始，沿对象自身的轴计算。

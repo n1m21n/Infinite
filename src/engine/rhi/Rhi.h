@@ -17,6 +17,10 @@ namespace rhi
    inline std::atomic<int> gGpuErrors { 0 };
    inline std::string gGpuLastError;
 
+   // One film run (a job list of many patches): the device, compiled shaders, models and maps outlive the patch that
+   // made them, and models and maps are matched by content. Off everywhere else, where nothing changes.
+   inline bool gKeepEngines = false;
+
    enum class Format
    {
       RGBA8,  // 8-bit, sRGB-encoded by the caller
@@ -69,6 +73,12 @@ namespace rhi
       virtual int FieldLibraryBuilds() const { return 0; }
       // REALISM R18: bytes this renderer's GPU device has allocated now (meshes, BVHs, textures, targets), 0 = unknown.
       virtual size_t GpuBytes() const { return 0; }
+      // gKeepEngines: a renderer for the next patch that takes over what this one compiled and uploaded, and none of
+      // its history (accumulated samples, last frame's pictures), so it draws what a new renderer draws. This one is
+      // then only good for deleting. Null = this backend cannot; make a new renderer.
+      virtual std::unique_ptr<RasterRenderer> Successor() { return nullptr; }
+      // Frees models kept from the shot before that this shot did not ask for.
+      virtual void TrimSpares() {}
    };
 
    class Device

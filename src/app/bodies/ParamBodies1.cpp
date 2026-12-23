@@ -352,13 +352,62 @@ namespace app
       };
    }
 
+   namespace
+   {
+      template <int I> bool BoxShown(const EnvironmentNode& n) { return I < n.boxes || gHeadlessProbeAll; }
+      template <int I, auto M> float* BoxF(EnvironmentNode* n) { return &(n->box[I].*M); }
+      template <int I> float* BoxColour(EnvironmentNode* n) { return n->box[I].colour; }
+
+      // Fixed ordinals (10 a box, from 10) clear of every source's own rows: adding a box or changing the source never
+      // moves a saved modulation.
+      template <int I>
+      void DrawSoftbox(EnvironmentNode* n)
+      {
+         using B = EnvironmentNode::Softbox;
+         using Row = EnvironmentParamsRow;
+         namespace E = params::Environment;
+         static const std::string num = std::to_string(I + 1);
+         static const std::string l[8] = { "box " + num + " azimuth", "box " + num + " elevation", "box " + num + " width", "box " + num + " height",
+                                           "box " + num + " power", "box " + num + " softness", "box " + num + " roll", "box " + num + " colour" };
+         if (!BoxShown<I>(*n))
+            return;
+         static const Row rows[] = {
+            Row::Slider(l[0].c_str(), &BoxF<I, &B::azimuth>, E::box_azimuth_lo, E::box_azimuth_hi).Fmt("%.1f\xC2\xB0").At(10 + I * 10),
+            Row::Slider(l[1].c_str(), &BoxF<I, &B::elevation>, E::box_elevation_lo, E::box_elevation_hi).Fmt("%.1f\xC2\xB0").At(11 + I * 10),
+            Row::Slider(l[2].c_str(), &BoxF<I, &B::width>, E::box_size_lo, E::box_size_hi).Fmt("%.1f\xC2\xB0").At(12 + I * 10),
+            Row::Slider(l[3].c_str(), &BoxF<I, &B::height>, E::box_size_lo, E::box_size_hi).Fmt("%.1f\xC2\xB0").At(13 + I * 10),
+            Row::Slider(l[4].c_str(), &BoxF<I, &B::power>, E::box_power_lo, E::box_power_hi).Fmt("%.2f").At(14 + I * 10),
+            Row::Slider(l[5].c_str(), &BoxF<I, &B::softness>, 0.0f, 1.0f).Fmt("%.2f").At(15 + I * 10),
+            Row::Slider(l[6].c_str(), &BoxF<I, &B::roll>, E::box_roll_lo, E::box_roll_hi).Fmt("%.1f\xC2\xB0").At(16 + I * 10),
+            Row::Colour(l[7].c_str(), &BoxColour<I>),
+         };
+         Ui::DrawParams(n, rows);
+      }
+
+      void DrawSoftboxes(EnvironmentNode* n)
+      {
+         static const std::vector<std::string> kCounts = { "None", "1", "2", "3", "4", "5", "6" };
+         NodeSeparator("softboxes", kParamWidth);
+         DropdownButton("count", kCounts, n->boxes, [n](int i) { n->boxes = i; }, kParamWidth);
+         DrawSoftbox<0>(n); DrawSoftbox<1>(n); DrawSoftbox<2>(n);
+         DrawSoftbox<3>(n); DrawSoftbox<4>(n); DrawSoftbox<5>(n);
+      }
+   }
+
    void DrawEnvironmentParams(EnvironmentNode* n)
    {
-      static const std::vector<std::string> kSources = { "Image", "Physical sky" };
+      static const std::vector<std::string> kSources = { "Image", "Physical sky", "Black studio" };
       DropdownButton("source", kSources, n->source, [n](int i) { n->source = i; }, kParamWidth);
       if (n->source == 1)
       {
          Ui::DrawParams(n, kEnvironmentParamsRows1);
+         DrawSoftboxes(n);
+         return;
+      }
+      if (n->source == 2)
+      {
+         Ui::DrawParams(n, kEnvironmentParamsRows2);
+         DrawSoftboxes(n);
          return;
       }
       if (ActionButton::Draw("Choose HDRI...", ImVec2(kPreviewSize, 0)))
@@ -385,6 +434,7 @@ namespace app
       }
 
       Ui::DrawParams(n, kEnvironmentParamsRows2);
+      DrawSoftboxes(n);
    }
 
 

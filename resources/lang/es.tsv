@@ -4873,3 +4873,11 @@ Zoom Time	Zoom del tiempo
 Zoom the time in or out around the middle of the view; H (Hand) drags to move along it	Acerca o aleja el tiempo alrededor del centro de la vista; H (Mano) arrastra para moverse por él
 Light mode	Modo ligero
 For older laptops: Infinite draws the interface and visuals at 30 frames a second at most, with Vsync on or off, so drawing uses less of the processor and graphics chip.	Para portátiles antiguos: Infinite dibuja la interfaz y los visuales a 30 fotogramas por segundo como máximo, con Vsync activado o no, así el dibujo usa menos procesador y chip gráfico.
+Edge radius	Radio de arista
+Finish	Acabado
+Glare	Resplandor
+Grain size	Tamaño del grano
+Grain strength	Intensidad del grano
+Micro surface	Microsuperficie
+Vignette	Viñeta
+Where a point of a 3D object lands in the picture: x and y for Text's pos x and pos y, and visible for its opacity, so a label stays on a part as the camera or the part moves. Patch the object (or the model) into object and the Render 3D or 3D View into render. Offsets run along the object's own axes from its middle.	El punto de la imagen donde cae un punto de un objeto 3D: x e y para pos x y pos y de Text, y visible para su opacidad, así una etiqueta sigue pegada a una pieza cuando se mueve la cámara o la pieza. Conecta el objeto (o el modelo) a object y el Render 3D o 3D View a render. Los desplazamientos siguen los ejes propios del objeto desde su centro.

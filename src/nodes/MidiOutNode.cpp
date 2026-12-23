@@ -1,4 +1,5 @@
 #include "MidiOutNode.h"
+#include "platform/NoDevices.h"
 
 #include <algorithm>
 #include <cmath>
@@ -339,7 +340,8 @@ void MidiOutNode::Panic()
 
 void MidiOutNode::RefreshDeviceList()
 {
-   mDevices = Platform::MidiOutListDevices();
+   if (!Platform::gNoDevices)
+      mDevices = Platform::MidiOutListDevices();
 }
 
 void MidiOutNode::UseTestSink(std::function<void(const MidiOutSink::Msg&)> fn)

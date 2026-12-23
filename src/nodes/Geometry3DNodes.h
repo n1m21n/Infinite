@@ -114,6 +114,12 @@ struct Material
    unsigned int fieldImageRev[4] = { 0, 0, 0, 0 };
    // Row 3.4: that program's live knob values (FldMat.prm0..3); a change here is data, the program stays.
    float fieldParams[16] = {};
+
+   // Solid micro-surface (Render3DMicro.h): 0 none, 1 moulded plastic, 2 brushed metal, 3 foam, 4 rubber, 5 skin.
+   // Sizes in millimetres. edgeRadius rounds sharp edges when traced, without touching the mesh.
+   int microSurface = 0;
+   float microSize = 0.5f, microStrength = 0.5f;
+   float edgeRadius = 0.0f;
 };
 
 // A node that supplies geometry to a Render node. Geometry travels down its own
@@ -299,6 +305,11 @@ public:
    // ordinary source is its own single draw.
    virtual int GroupChildCount() const { return 0; }
    virtual IGeometrySource* GroupChild(int /*index*/) const { return nullptr; }
+   // True when the children are one model's named parts (Model 3D): Material and Transform then hand the parts on
+   // instead of one baked mesh, and Material can dress a single part by name.
+   virtual bool HasNamedParts() const { return false; }
+   // The part's name; nullptr for anything that is not a part.
+   virtual const char* PartName() const { return nullptr; }
 
    // Which of the render's lights reach this source, one bit per light. All of
    // them by default; only the 3D View's placed sources narrow it.
@@ -636,7 +647,7 @@ public:
 
    ~Render3DNode() override;
 
-   unsigned int GetOutputTexture() override { return mPanoValid ? mPano.tex : mColorTex; }
+   unsigned int GetOutputTexture() override { return mFinished ? mFinish.tex : mPanoValid ? mPano.tex : mColorTex; }
    int GetOutputWidth() const override { return mPanoValid ? mPano.w : mWidth; }
    int GetOutputHeight() const override { return mPanoValid ? mPano.h : mHeight; }
    void CookIfNeeded(int frameId) override;
@@ -650,6 +661,9 @@ public:
    // Rebuild and return the flattened list of sources this node draws (the
    // four pins with Group 3D containers expanded, at most kMaxDraw).
    const std::vector<IGeometrySource*>& CollectDraw();
+   // Cooks the containers on the pins (a Material or Transform over a model's parts, a Group 3D): what is drawn is
+   // their children, which do not cook themselves.
+   void CookContainers(int frameId);
    // Same list without touching GPU state, for UI and framing code.
    std::vector<IGeometrySource*> FlattenedGeometry() const;
 
@@ -723,6 +737,20 @@ public:
    // the same picture (Volume). Depth is a hardware depth value in 0..1. A
    // multisampled render only resolves depth once someone asks for it, so the
    // first frame after RequestDepth() has none (DepthValid() says so).
+   // Where a point of an object lands in this render's picture (Screen Point). Works from this frame's camera and
+   // objects, before the render itself.
+   struct ScreenAsk
+   {
+      IGeometrySource* target = nullptr;   // null = everything drawn
+      std::string part;                    // of a model that keeps its parts
+      float offset[3] = { 0, 0, 0 };       // from the middle of it, along its own axes
+      bool hide = true;                    // ask what stands in front
+      bool selfHides = false;              // the object itself counts too
+      float slack = 0.002f;                // how near the point a surface may be and still not hide it
+   };
+   struct ScreenAnswer { float x = 0.5f, y = 0.5f, depth = 0.0f; bool visible = false; };
+   bool PointOnScreen(const ScreenAsk& ask, ScreenAnswer& out);   // false: behind the camera
+
    struct SceneCamera { Mat4 view, proj; float eye[3] = { 0, 0, 0 }; bool valid = false; };
    const SceneCamera& LastCamera() const { return mLastCamera; }
    unsigned int DepthTexture() const { return mDepthTex; }
@@ -827,7 +855,7 @@ public:
    // glClear, so it is already in the same encoded space the shader outputs.
    static const std::vector<std::string>& TonemapNames();
    float exposure = 1.0f;
-   int tonemap = 3; // none / ACES / Reinhard / AgX / Neutral; a loaded patch starts from ACES (BeforeLoadParams)
+   int tonemap = 3; // none / ACES / Reinhard / AgX / Neutral / Brand true; a loaded patch starts from ACES (BeforeLoadParams)
 
    // HDR: the scene is drawn untonemapped into a 16-bit float target, bloom is
    // taken from the light above `bloomThreshold`, and the tonemap runs once at
@@ -837,6 +865,14 @@ public:
    float bloom = 0.0f;          // amount 0..1; 0 is off
    float bloomThreshold = 1.0f; // linear light, 0.5..8
    float bloomRadius = 0.5f;    // 0 tight .. 1 wide
+   // The film finish (Render3DFinish.cpp), over the finished picture of whichever engine drew it. All off by default.
+   // Each step scales a pixel's three channels alike, so none of them shifts a colour's hue.
+   float glare = 0.0f;      // 0..1: light spilling across the lens, wide and soft (bloom is the glow close around a light)
+   float contrast = 1.0f;   // 1 = as it is; steeper above, flatter below
+   float vignette = 0.0f;   // 0..1: darker toward the corners
+   float grain = 0.0f;      // 0..1: film grain, new on every frame
+   float grainSize = 1.5f;  // the grain's size in pixels of a 1080-line picture
+   bool FinishActive() const { return renderPass == 0 && (glare > 0.0f || contrast != 1.0f || vignette > 0.0f || grain > 0.0f); }
    bool HdrActive() const { return hdr && renderPass == 0 && !SolidActive(); }
    void BeforeLoadParams() override { hdr = false; tonemap = 1; passThreshold = 0.0f; }
    void BeforeLoadRev3() override { meshColours = false; enginePoints = false; }
@@ -994,6 +1030,7 @@ public:
       v.Int("samples", samples); v.Int("tonemap", tonemap); v.Float("exposure", exposure);
       v.Bool("hdr", hdr); v.Float("bloom", bloom);
       v.Float("bloomThreshold", bloomThreshold); v.Float("bloomRadius", bloomRadius);
+      v.Float("glare", glare); v.Float("contrast", contrast); v.Float("vignette", vignette); v.Float("grain", grain); v.Float("grainSize", grainSize);
       v.Bool("shadows", shadowsEnabled); v.Int("shadowQuality", shadowQuality);
       v.Float("shadowBias", shadowBias); v.Float("shadowSoftness", shadowSoftness);
       v.Float("shadowStrength", shadowStrength);
@@ -1111,6 +1148,7 @@ private:
    {
       std::vector<float> own;
       bool hasCamera = false;
+      Mat4 fitView, fitProj;   // where "fit to object" put the camera: it follows things no other entry here sees
       std::vector<float> camera;
       bool hasLight[kLightSlots] = { false, false, false };
       std::vector<float> light[kLightSlots];
@@ -1143,7 +1181,7 @@ private:
             return false;
          if (animated || o.animated || texturedMaterial || o.texturedMaterial)
             return false; // never treated as a cache hit
-         if (own != o.own || hasCamera != o.hasCamera || camera != o.camera)
+         if (own != o.own || hasCamera != o.hasCamera || camera != o.camera || !(fitView == o.fitView) || !(fitProj == o.fitProj))
             return false;
          for (int i = 0; i < kLightSlots; i++)
             if (hasLight[i] != o.hasLight[i] || light[i] != o.light[i])
@@ -1171,6 +1209,15 @@ private:
       }
    };
    SceneSignature BuildSceneSignature();
+   // The camera this frame is drawn through: the 3D View's, the Camera node's or the built-in one, then its fit.
+   void ResolveCamera(float aspect, float eye[3], Mat4& view, Mat4& proj);
+   void FitPoints(const CameraNode& lens, std::vector<float>& out);
+   // The drawn sources that come from `target` (null = all of them) and whose part name fits.
+   std::vector<IGeometrySource*> DrawnFrom(IGeometrySource* target, const std::string& part) const;
+   struct ScreenBox { unsigned long long revision = 0; float lo[3], hi[3]; };
+   std::map<const IGeometrySource*, ScreenBox> mScreenBoxes;    // object space, for PointOnScreen
+   struct FitOutline { unsigned long long revision = 0; std::vector<float> points; bool seen = false; };
+   std::map<const IGeometrySource*, FitOutline> mFitOutlines;   // object space, made again when a mesh changes
    // World-space bounds of everything patched in, from the cached per-slot
    // object-space boxes pushed through each source's model matrix.
    bool SceneBounds(float outLo[3], float outHi[3]);
@@ -1217,6 +1264,15 @@ private:
    bool EnsureHdrShaders();
    void RunHdr(unsigned int colorTex, unsigned int depthTex, int w, int h, unsigned int dstFbo);
    void ReleaseHdr();
+   // The film finish (Render3DFinish.cpp), into a texture of its own so a picture that is shown again is not finished twice.
+   void CookPicture(int frameId);
+   void RunFinish();
+   void ReleaseFinish();
+   GLUtil::Fbo mFinish;
+   unsigned int mProgFinish = 0, mProgGlare = 0;
+   bool mFinished = false;
+   std::vector<float> mFinishedWith;           // what the finished picture was made with
+   unsigned long long mFinishedOf = 0;
 
    // 360 / dome (Render3DPano.cpp): six faces into a cube map, then one
    // resample pass to the chosen layout. mFaceOverride >= 0 while CookOnce is

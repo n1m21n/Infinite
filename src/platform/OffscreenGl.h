@@ -8,6 +8,10 @@ namespace Platform
    bool HasScreenSession();
    // OpenGL 3.3 core on this thread without a window. False with the reason.
    bool MakeOffscreenGl(const char*& why);
+   // For a job that draws no picture (--describe): macOS's own software renderer, so no graphics chip is asked.
+   bool MakeListingGl(const char*& why);
+   // The same job on Linux and Windows needs no driver at all: every OpenGL function answers, and does nothing.
+   void* PretendGlProc(const char* name);
    // Looks up an OpenGL function; for the loader on Linux.
    void* OffscreenGlProc(const char* name);
 }

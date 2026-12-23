@@ -1,4 +1,6 @@
 #include "UtilityNodes.h"
+#include "Group3DNode.h"
+#include "ModelParts.h"
 #include "FieldPixelNode.h"
 #include "ShadeNodes.h"
 #include "field/MaterialRegistry.h"
@@ -53,6 +55,60 @@ size_t MaterialNode::TriangleCount() const
    if (input == nullptr)
       return 0;
    return const_cast<IGeometrySource*>(input)->GetMesh().indices.size() / 3;
+}
+
+namespace
+{
+   // One part of a model under a Material: the part as it is, or in the material when the name fits.
+   class DressedPart : public GroupPlacedChild
+   {
+   public:
+      MaterialNode* look = nullptr; // nullptr: not this part
+      const Mesh& GetMesh() override
+      {
+         const Mesh& m = src->GetMesh();
+         if (look == nullptr || !m.HasVertexColor())
+            return m;
+         // Face colours from the file would show in place of the material's.
+         if (const unsigned long long rev = src->MeshRevision(); rev != mPlainOf)
+         {
+            mPlainOf = rev;
+            mPlain = m;
+            mPlain.vertexColor.clear();
+            mPlainRevision = NextMeshRevision();
+         }
+         return mPlain;
+      }
+      unsigned long long MeshRevision() override { return &GetMesh() == &mPlain ? mPlainRevision : src->MeshRevision(); }
+      Material GetMaterial() const override { return Top()->GetMaterial(); }
+      unsigned long long MaterialRevision() const override { return Top()->MaterialRevision(); }
+      unsigned int GetSurfaceTexture() override { return Top()->GetSurfaceTexture(); }
+      unsigned int GetMaterialTexture(int map) override { return Top()->GetMaterialTexture(map); }
+      unsigned long long SurfaceTextureRevision() const override { return Top()->SurfaceTextureRevision(); }
+      int MaterialWrap() const override { return Top()->MaterialWrap(); }
+
+   private:
+      IGeometrySource* Top() const { return look != nullptr ? static_cast<IGeometrySource*>(look) : src; }
+      Mesh mPlain;
+      unsigned long long mPlainOf = ~0ull, mPlainRevision = 0;
+   };
+}
+
+IGeometrySource* MaterialNode::GroupChild(int index) const
+{
+   IGeometrySource* child = HasNamedParts() ? input->GroupChild(index) : nullptr;
+   if (child == nullptr || bypassed)
+      return child;
+   if ((int)mDressedParts.size() <= index)
+      mDressedParts.resize((size_t)index + 1);
+   if (!mDressedParts[(size_t)index])
+      mDressedParts[(size_t)index] = std::make_unique<DressedPart>();
+   auto* p = static_cast<DressedPart*>(mDressedParts[(size_t)index].get());
+   p->src = child;
+   p->place = Mat4::Identity();
+   const char* name = child->PartName();
+   p->look = part.empty() || (name != nullptr && ModelParts::NameFits(part, name)) ? const_cast<MaterialNode*>(this) : nullptr;
+   return p;
 }
 
 Material MaterialNode::GetMaterial() const
@@ -116,6 +172,10 @@ Material MaterialNode::GetMaterial() const
    std::memcpy(m.hairTint, hairTint, sizeof(hairTint));
    m.radialRoughness = radialRoughness;
    m.hairShift = hairShift;
+   m.microSurface = std::clamp(microSurface, 0, 5);
+   m.microSize = microSize;
+   m.microStrength = microStrength;
+   m.edgeRadius = edgeRadius;
    return m;
 }
 

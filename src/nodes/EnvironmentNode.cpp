@@ -202,6 +202,7 @@ void EnvironmentNode::Upload(const float* pixels, int w, int h)
       }
    }
 
+   PaintBoxes(sanitized, w, h); // softboxes, if any; may change the size
    if (mTex == 0)
       glGenTextures(1, &mTex);
    glBindTexture(GL_TEXTURE_2D, mTex);
@@ -376,6 +377,14 @@ void EnvironmentNode::MakeSky()
    mSkyMade[0] = skyElevation; mSkyMade[1] = skyAzimuth; mSkyMade[2] = turbidity;
 }
 
+void EnvironmentNode::MakeBlack()
+{
+   const std::vector<float> px((size_t)64 * 32 * 3, 0.0f);
+   Upload(px.data(), 64, 32);
+   mHasImage = mBlack = true;
+   mSkyMade[0] = -1e9f;
+}
+
 bool EnvironmentNode::Sun(float dir[3], float light[3]) const
 {
    if (!mHasImage || !mHasSun || sunThreshold <= 0.0f)
@@ -395,9 +404,23 @@ unsigned int EnvironmentNode::GetEnvironmentTexture()
 
 void EnvironmentNode::CookIfNeeded(int /*frameId*/)
 {
+   // Softboxes with no picture behind them light a black room.
+   const bool black = source == 2 || (source == 0 && boxes > 0 && mLoadedPath.empty());
+   if (!black && mBlack) // back from the black studio
+   {
+      mBlack = mHasImage = false;
+      if (source == 0)
+         ReloadFromPath();
+   }
+   if (black)
+   {
+      if (!mBlack || BoxesChanged() || sunThreshold != mUploadedThreshold)
+         MakeBlack();
+      return;
+   }
    if (source == 1)
    {
-      if (!mHasImage || skyElevation != mSkyMade[0] || skyAzimuth != mSkyMade[1] || turbidity != mSkyMade[2] || sunThreshold != mUploadedThreshold)
+      if (!mHasImage || BoxesChanged() || skyElevation != mSkyMade[0] || skyAzimuth != mSkyMade[1] || turbidity != mSkyMade[2] || sunThreshold != mUploadedThreshold)
          MakeSky();
       return;
    }
@@ -408,7 +431,7 @@ void EnvironmentNode::CookIfNeeded(int /*frameId*/)
    }
    if (!mHasImage)
       EnsurePlaceholder();
-   else if (sunThreshold != mUploadedThreshold)
+   else if (sunThreshold != mUploadedThreshold || BoxesChanged())
    {
       ReloadFromPath();   // the decode is cached, so this is just the cut and the upload again
    }

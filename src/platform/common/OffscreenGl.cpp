@@ -1,10 +1,13 @@
 #include "platform/OffscreenGl.h"
 
+#include <cstdint>
 #include <cstdlib>
+#include <cstring>
 
 #if defined(__APPLE__)
 #include <CoreGraphics/CoreGraphics.h>
 #include <OpenGL/OpenGL.h>
+#include <OpenGL/CGLRenderers.h>
 #elif defined(__linux__)
 #include <dlfcn.h>
 #endif
@@ -18,7 +21,80 @@ namespace
    }
 }
 
+#if !defined(__APPLE__)
+
+#if defined(_WIN32)
+#define PRETEND_GL __stdcall
+#else
+#define PRETEND_GL
+#endif
+
+namespace
+{
+   // One of each shape of function: on 32-bit Windows the callee pops its arguments, but Infinite is 64-bit only,
+   // where a function may be called with more arguments than it reads.
+   unsigned gPretendName = 0;
+   intptr_t PRETEND_GL PretendNothing() { return 0; }
+   unsigned PRETEND_GL PretendCreate() { return ++gPretendName; }
+   void PRETEND_GL PretendGen(int n, unsigned* out)
+   {
+      for (int i = 0; i < n; i++)
+         out[i] = ++gPretendName;
+   }
+   void PRETEND_GL PretendGetInteger(unsigned what, int* out)
+   {
+      *out = what == 0x821B || what == 0x821C ? 3 : what == 0x0D33 /* max texture size */ ? 16384 : 0;
+   }
+   void PRETEND_GL PretendGetStatus(unsigned, unsigned what, int* out)
+   {
+      *out = what == 0x8B81 /* compiled */ || what == 0x8B82 /* linked */ ? 1 : 0;
+   }
+   unsigned PRETEND_GL PretendFramebuffer(unsigned) { return 0x8CD5; /* complete */ }
+   const char* PRETEND_GL PretendString(unsigned what) { return what == 0x1F02 ? "3.3 none" : "none"; }
+}
+
+void* Platform::PretendGlProc(const char* name)
+{
+   const auto is = [name](const char* s) { return std::strcmp(name, s) == 0; };
+   if (is("glGetString") || is("glGetStringi")) return (void*)PretendString;
+   if (is("glGetIntegerv")) return (void*)PretendGetInteger;
+   if (is("glGetShaderiv") || is("glGetProgramiv")) return (void*)PretendGetStatus;
+   if (is("glCheckFramebufferStatus")) return (void*)PretendFramebuffer;
+   if (is("glCreateShader") || is("glCreateProgram")) return (void*)PretendCreate;
+   if (std::strncmp(name, "glGen", 5) == 0 && !is("glGenerateMipmap")) return (void*)PretendGen;
+   return (void*)PretendNothing;
+}
+
+bool Platform::MakeListingGl(const char*&)
+{
+   return true;
+}
+
+#endif
+
 #if defined(__APPLE__)
+
+void* Platform::PretendGlProc(const char*)
+{
+   return nullptr;   // linked directly on macOS
+}
+
+bool Platform::MakeListingGl(const char*& why)
+{
+   const CGLPixelFormatAttribute want[] = { kCGLPFAOpenGLProfile, (CGLPixelFormatAttribute)kCGLOGLPVersion_3_2_Core, kCGLPFARendererID,
+                                            (CGLPixelFormatAttribute)kCGLRendererGenericFloatID, (CGLPixelFormatAttribute)0 };
+   CGLPixelFormatObj format = nullptr;
+   GLint count = 0;
+   CGLContextObj context = nullptr;
+   if (CGLChoosePixelFormat(want, &format, &count) == kCGLNoError && format != nullptr)
+   {
+      const bool made = CGLCreateContext(format, nullptr, &context) == kCGLNoError && CGLSetCurrentContext(context) == kCGLNoError;
+      CGLDestroyPixelFormat(format);
+      if (made)
+         return true;
+   }
+   return MakeOffscreenGl(why);
+}
 
 bool Platform::HasScreenSession()
 {

@@ -347,6 +347,8 @@ public:
    bool AimAt(Item& item, const float target[3], const float* targetUp = nullptr) const;
    // Render 3D's look settings, shared by the output and the Final view.
    Render3DNode& Look() { return mRender; }
+   // Makes Look() match the items, cameras and lights of this frame. Once a frame; cooking calls it too.
+   void Sync(int frameId);
 
    // World box of an item as last drawn in the editor.
    bool ItemBounds(int id, float lo[3], float hi[3]);
@@ -377,7 +379,6 @@ private:
    void ApplyFollow();
    void ApplyIk();
    void TakeFollowOffset(Item& it, const Item& target);
-   void Sync(int frameId);
    void ApplyWorld(Render3DNode& render, bool show, bool background);
    unsigned int Composite(unsigned int sceneTex, int w, int h, unsigned int backdrop, GLUtil::Fbo& out);
    unsigned int GridPass(unsigned int sceneTex, int w, int h, const View& v);

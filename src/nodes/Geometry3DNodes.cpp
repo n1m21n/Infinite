@@ -1,4 +1,6 @@
 #include "Geometry3DNodes.h"
+#include "CameraFit.h"
+#include "ModelParts.h"
 #include "engine/Ies.h"
 #include "platform/AppPaths.h"
 #include "Render3DTonemap.h"
@@ -17,6 +19,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <cmath>
+#include <iterator>
 #include <string>
 #include <unordered_map>
 
@@ -58,7 +61,7 @@ namespace
    const std::vector<std::string> kSolidLightingNames = { "Studio", "MatCap", "Flat" };
    const std::vector<std::string> kSolidColorNames = { "Material", "Attribute", "Single", "Random", "Texture", "Object" };
    const std::vector<std::string> kMatcapNames = { "Clay", "Metal", "Toon", "Gloss" };
-   const std::vector<std::string> kTonemapNames = { "None", "ACES", "Reinhard", "AgX", "Neutral" };
+   const std::vector<std::string> kTonemapNames = { "None", "ACES", "Reinhard", "AgX", "Neutral", "Brand true" };
    // Row 8.1: Live = the Metal live engine (RT shadows, reflections, GI); Live + settle also path traces once still.
    // Stored as 2 and 3 so old patches keep 0 = Raster, 1 = Path trace. Without Metal only the first two show.
    const std::vector<std::string> kEngineNames = { "Raster", "Path trace", "Live", "Live + settle" };
@@ -2129,6 +2132,7 @@ Render3DNode::~Render3DNode()
    ReleaseTargets();
    ReleasePost();
    ReleaseHdr();
+   ReleaseFinish();
    ReleasePano();
    ReleasePathTrace();
    ReleaseProbes();
@@ -2284,7 +2288,7 @@ bool Render3DNode::EnsureShader()
 bool Render3DNode::EnsureResources(int w, int h, int sampleCount)
 {
    // HDR needs the float target to hold light above 1.0 until the tonemap at the end.
-   const bool wantFloat = floatOutput || HdrActive() || mPassKeepFloat;
+   const bool wantFloat = floatOutput || HdrActive() || mPassKeepFloat || FinishActive();
    if (mFbo != 0 && mWidth == w && mHeight == h && mActiveSamples == sampleCount && mFloatTarget == wantFloat)
       return true;
 
@@ -2434,6 +2438,18 @@ namespace
    }
 }
 
+void Render3DNode::CookContainers(int frameId)
+{
+   for (IGeometrySource* g : geometry)
+      if (g != nullptr && g->GroupChildCount() > 0)
+         if (auto* node = dynamic_cast<INode*>(g))
+            node->CookIfNeeded(frameId);
+   const CameraNode* lens = rig != nullptr && rig->lens != nullptr ? rig->lens : camera;
+   if (lens != nullptr && lens->fit > 0)
+      if (auto* node = dynamic_cast<INode*>(lens->fitTarget))
+         node->CookIfNeeded(frameId);
+}
+
 std::vector<IGeometrySource*> Render3DNode::FlattenedGeometry() const
 {
    std::vector<IGeometrySource*> out;
@@ -2452,6 +2468,296 @@ const std::vector<IGeometrySource*>& Render3DNode::CollectDraw()
    return mDraw;
 }
 
+void Render3DNode::ResolveCamera(float aspect, float eye[3], Mat4& view, Mat4& proj)
+{
+   const CameraNode* lens = camera;
+   if (camera != nullptr)
+   {
+      camera->ComputeEye(eye);
+      view = camera->ViewMatrix();
+      proj = camera->ProjectionMatrix(aspect);
+   }
+   else
+   {
+      const float camAzimuthRad = camAzimuth * (float)M_PI / 180.0f;
+      const float camElevationRad = camElevation * (float)M_PI / 180.0f;
+      const float ce = std::cos(camElevationRad);
+      eye[0] = targetX + camDistance * ce * std::cos(camAzimuthRad);
+      eye[1] = targetY + camDistance * std::sin(camElevationRad);
+      eye[2] = targetZ + camDistance * ce * std::sin(camAzimuthRad);
+      const float target[3] = { targetX, targetY, targetZ };
+      const float up[3] = { 0.0f, 1.0f, 0.0f };
+      view = Mat4::LookAt(eye, target, up);
+      proj = (projection == 1)
+         ? Mat4::Orthographic(orthoHeight, aspect, nearPlane, farPlane)
+         : Mat4::Perspective(fov * 3.14159265f / 180.0f, aspect, nearPlane, farPlane);
+   }
+   if (rig != nullptr && rig->hasView)
+   {
+      lens = rig->hasProj ? nullptr : rig->lens;
+      view = rig->view;
+      eye[0] = rig->eye[0]; eye[1] = rig->eye[1]; eye[2] = rig->eye[2];
+      if (rig->hasProj)
+         proj = rig->proj;
+      else if (rig->lens != nullptr)
+         proj = rig->lens->ProjectionMatrix(aspect);
+   }
+   if (lens == nullptr || lens->fit <= 0)
+      return;
+   std::vector<float> points;
+   FitPoints(*lens, points);
+   CameraFit::Want want;
+   want.zoom = lens->fit == 2;
+   want.x = lens->fitX; want.y = lens->fitY; want.fill = lens->fitFill;
+   CameraFit::Solve(points, want, eye, view, proj);
+}
+
+std::vector<IGeometrySource*> Render3DNode::DrawnFrom(IGeometrySource* target, const std::string& part) const
+{
+   // What is drawn, where it is drawn: the pin's object is found again in the draw list, by looking back through each
+   // drawn source to what feeds it, so a Transform or the 3D View's placing after it counts.
+   std::vector<IGeometrySource*> drawn = FlattenedGeometry();
+   auto partFits = [&](IGeometrySource* s)
+   {
+      return part.empty() || (s->PartName() != nullptr && ModelParts::NameFits(part, s->PartName()));
+   };
+   std::vector<IGeometrySource*> use;
+   if (target == nullptr)
+      use = drawn;
+   else
+   {
+      std::vector<IGeometrySource*> leaves;
+      FlattenGeometry(target, 0, kMaxDraw, leaves);
+      for (IGeometrySource* s : drawn)
+      {
+         bool from = false;
+         int depth = 0;
+         for (IGeometrySource* up = s; up != nullptr && !from && depth < 64; up = up->PassthroughSource(), depth++)
+            from = up == target || std::find(leaves.begin(), leaves.end(), up) != leaves.end();
+         if (from)
+            use.push_back(s);
+      }
+      if (use.empty())
+         use = leaves; // not drawn: an unseen stand-in to aim at
+   }
+   use.erase(std::remove_if(use.begin(), use.end(), [&](IGeometrySource* s) { return !partFits(s); }), use.end());
+   return use;
+}
+
+bool Render3DNode::PointOnScreen(const ScreenAsk& ask, ScreenAnswer& out)
+{
+   out = ScreenAnswer();
+   const std::vector<IGeometrySource*> use = DrawnFrom(ask.target, ask.part);
+   // The middle of the target's box in its own axes, so the offset turns with it. Several pieces: the box round them
+   // all, in the first one's axes.
+   float lo[3] = { 1e30f, 1e30f, 1e30f }, hi[3] = { -1e30f, -1e30f, -1e30f };
+   Mat4 frame;
+   if (!use.empty())
+      frame = use[0]->GetModelMatrix();
+   const Mat4 back = Mat4::Inverse(frame);
+   for (IGeometrySource* s : use)
+   {
+      const Mat4 to = Mat4::Multiply(back, s->GetModelMatrix());
+      auto take = [&](const float* p)
+      {
+         for (int k = 0; k < 3; k++)
+         {
+            const float v = to.m[k] * p[0] + to.m[4 + k] * p[1] + to.m[8 + k] * p[2] + to.m[12 + k];
+            lo[k] = std::min(lo[k], v);
+            hi[k] = std::max(hi[k], v);
+         }
+      };
+      if (const std::vector<Particle>* cloud = s->GetPointCloud(); cloud != nullptr && !cloud->empty())
+         for (const Particle& p : *cloud) take(&p.px);
+      else
+         for (const Vertex& v : s->GetMesh().vertices) take(&v.px);
+   }
+   float local[3];
+   for (int k = 0; k < 3; k++)
+      local[k] = (lo[k] <= hi[k] ? (lo[k] + hi[k]) * 0.5f : 0.0f) + ask.offset[k];
+   float at[3];
+   for (int k = 0; k < 3; k++)
+      at[k] = frame.m[k] * local[0] + frame.m[4 + k] * local[1] + frame.m[8 + k] * local[2] + frame.m[12 + k];
+
+   float eye[3];
+   Mat4 view, proj;
+   ResolveCamera(std::max(1.0f, width) / std::max(1.0f, height), eye, view, proj);
+   const Mat4 vp = Mat4::Multiply(proj, view);
+   float clip[4];
+   for (int k = 0; k < 4; k++)
+      clip[k] = vp.m[k] * at[0] + vp.m[4 + k] * at[1] + vp.m[8 + k] * at[2] + vp.m[12 + k];
+   const float depth = -(view.m[2] * at[0] + view.m[6] * at[1] + view.m[10] * at[2] + view.m[14]);
+   out.depth = depth;
+   if (depth <= 0.0f || clip[3] <= 1e-6f)
+      return false; // behind the camera
+   out.x = clip[0] / clip[3] * 0.5f + 0.5f;
+   out.y = 0.5f - clip[1] / clip[3] * 0.5f;
+   if (out.x < 0.0f || out.x > 1.0f || out.y < 0.0f || out.y > 1.0f)
+      return true;
+   out.visible = true;
+   if (!ask.hide)
+      return true;
+
+   // A straight line from the lens to the point, against everything drawn. An orthographic camera looks along its axis.
+   float from[3], dir[3], len = 0.0f;
+   const bool flat = proj.m[15] != 0.0f;
+   for (int k = 0; k < 3; k++)
+      from[k] = flat ? at[k] + view.m[k * 4 + 2] * depth : eye[k];
+   for (int k = 0; k < 3; k++)
+   {
+      dir[k] = at[k] - from[k];
+      len += dir[k] * dir[k];
+   }
+   len = std::sqrt(len);
+   if (len <= 1e-6f)
+      return true;
+   // A point on a surface must not be hidden by that surface: stop a little short of it.
+   const float stop = 1.0f - std::min(0.5f, std::max(0.0f, ask.slack) / len);
+   for (IGeometrySource* s : FlattenedGeometry())
+   {
+      if (s->GetPointCloud() != nullptr && !s->GetPointCloud()->empty())
+         continue; // dust and sparks hide nothing
+      if (!ask.selfHides && std::find(use.begin(), use.end(), s) != use.end())
+         continue;
+      if (s->GetMaterial().opacity < 0.5f || s->GetMaterial().transmission > 0.5f)
+         continue; // seen through
+      const Mesh& m = s->GetMesh();
+      if (m.vertices.empty())
+         continue;
+      ScreenBox& box = mScreenBoxes[s];
+      if (box.revision != s->MeshRevision())
+      {
+         box.revision = s->MeshRevision();
+         for (int k = 0; k < 3; k++) { box.lo[k] = 1e30f; box.hi[k] = -1e30f; }
+         for (const Vertex& v : m.vertices)
+            for (int k = 0; k < 3; k++)
+            {
+               box.lo[k] = std::min(box.lo[k], (&v.px)[k]);
+               box.hi[k] = std::max(box.hi[k], (&v.px)[k]);
+            }
+      }
+      auto hits = [&](const Mat4& place)
+      {
+         const Mat4 inv = Mat4::Inverse(place);
+         float o[3], d[3], t0 = 0.0f, t1 = stop;
+         for (int k = 0; k < 3; k++)
+         {
+            o[k] = inv.m[k] * from[0] + inv.m[4 + k] * from[1] + inv.m[8 + k] * from[2] + inv.m[12 + k];
+            d[k] = inv.m[k] * dir[0] + inv.m[4 + k] * dir[1] + inv.m[8 + k] * dir[2];
+            if (std::fabs(d[k]) < 1e-20f)
+            {
+               if (o[k] < box.lo[k] || o[k] > box.hi[k])
+                  return false;
+               continue;
+            }
+            const float a = (box.lo[k] - o[k]) / d[k], b = (box.hi[k] - o[k]) / d[k];
+            t0 = std::max(t0, std::min(a, b));
+            t1 = std::min(t1, std::max(a, b));
+         }
+         if (t0 > t1)
+            return false;
+         for (size_t i = 0; i + 2 < m.indices.size(); i += 3)
+         {
+            const float* a = &m.vertices[m.indices[i]].px;
+            const float* b = &m.vertices[m.indices[i + 1]].px;
+            const float* c = &m.vertices[m.indices[i + 2]].px;
+            const float e1[3] = { b[0] - a[0], b[1] - a[1], b[2] - a[2] }, e2[3] = { c[0] - a[0], c[1] - a[1], c[2] - a[2] };
+            const float p[3] = { d[1] * e2[2] - d[2] * e2[1], d[2] * e2[0] - d[0] * e2[2], d[0] * e2[1] - d[1] * e2[0] };
+            const float det = e1[0] * p[0] + e1[1] * p[1] + e1[2] * p[2];
+            if (det == 0.0f)
+               continue;
+            const float s0[3] = { o[0] - a[0], o[1] - a[1], o[2] - a[2] };
+            const float u = (s0[0] * p[0] + s0[1] * p[1] + s0[2] * p[2]) / det;
+            if (!(u >= 0.0f && u <= 1.0f))
+               continue;
+            const float q[3] = { s0[1] * e1[2] - s0[2] * e1[1], s0[2] * e1[0] - s0[0] * e1[2], s0[0] * e1[1] - s0[1] * e1[0] };
+            const float v = (d[0] * q[0] + d[1] * q[1] + d[2] * q[2]) / det;
+            if (!(v >= 0.0f && u + v <= 1.0f))
+               continue;
+            const float t = (e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) / det;
+            if (t > 1e-4f && t < stop)
+               return true;
+         }
+         return false;
+      };
+      if (InstanceOnPointsNode* instancer = FindInstancer(s))
+      {
+         const std::vector<Mat4>& copies = ResolveInstanceTransforms(s, instancer);
+         const std::vector<unsigned char>* picked = ResolveInstanceSelection(s);
+         const Mat4 group = s->GetInstanceGroupMatrix();
+         for (size_t i = 0; i < copies.size() && out.visible; i++)
+            if ((picked == nullptr || picked->size() != copies.size() || (*picked)[i] != 0) && hits(Mat4::Multiply(group, copies[i])))
+               out.visible = false;
+      }
+      else if (hits(s->GetModelMatrix()))
+         out.visible = false;
+      if (!out.visible)
+         return true;
+   }
+   return true;
+}
+
+void Render3DNode::FitPoints(const CameraNode& lens, std::vector<float>& out)
+{
+   const std::vector<IGeometrySource*> use = DrawnFrom(lens.fitTarget, lens.fitPart);
+   for (auto& kept : mFitOutlines)
+      kept.second.seen = false;
+   std::vector<float> world;
+   auto place = [&](const std::vector<float>& p, const Mat4& m)
+   {
+      for (size_t i = 0; i + 2 < p.size(); i += 3)
+         for (int k = 0; k < 3; k++)
+            world.push_back(m.m[k] * p[i] + m.m[4 + k] * p[i + 1] + m.m[8 + k] * p[i + 2] + m.m[12 + k]);
+   };
+   for (IGeometrySource* s : use)
+   {
+      const std::vector<Particle>* cloud = s->GetPointCloud();
+      const bool dots = cloud != nullptr && !cloud->empty();
+      const unsigned long long revision = dots ? s->PointCloudRevision() : s->MeshRevision();
+      FitOutline& o = mFitOutlines[s];
+      o.seen = true;
+      if (o.points.empty() || o.revision != revision)
+      {
+         o.revision = revision;
+         o.points.clear();
+         if (dots)
+            CameraFit::Outline(&(*cloud)[0].px, cloud->size(), sizeof(Particle) / sizeof(float), o.points);
+         else if (const Mesh& m = s->GetMesh(); !m.vertices.empty())
+            CameraFit::Outline(&m.vertices[0].px, m.vertices.size(), sizeof(Vertex) / sizeof(float), o.points);
+      }
+      InstanceOnPointsNode* instancer = FindInstancer(s);
+      if (instancer == nullptr)
+      {
+         place(o.points, s->GetModelMatrix());
+         continue;
+      }
+      const std::vector<Mat4>& copies = ResolveInstanceTransforms(s, instancer);
+      const std::vector<unsigned char>* picked = ResolveInstanceSelection(s);
+      const Mat4 group = s->GetInstanceGroupMatrix();
+      for (size_t i = 0; i < copies.size(); i++)
+         if (picked == nullptr || picked->size() != copies.size() || (*picked)[i] != 0)
+            place(o.points, Mat4::Multiply(group, copies[i]));
+   }
+   for (auto it = mFitOutlines.begin(); it != mFitOutlines.end();)
+      it = it->second.seen ? std::next(it) : mFitOutlines.erase(it);
+
+   CameraFit::Outline(world.data(), world.size() / 3, 3, out);
+   if (lens.fitSteady && !out.empty())
+   {
+      float lo[3] = { 1e30f, 1e30f, 1e30f }, hi[3] = { -1e30f, -1e30f, -1e30f }, c[3], r = 0.0f;
+      for (size_t i = 0; i < out.size(); i++) { lo[i % 3] = std::min(lo[i % 3], out[i]); hi[i % 3] = std::max(hi[i % 3], out[i]); }
+      for (int k = 0; k < 3; k++) c[k] = (lo[k] + hi[k]) * 0.5f;
+      for (size_t i = 0; i + 2 < out.size(); i += 3)
+         r = std::max(r, std::hypot(out[i] - c[0], out[i + 1] - c[1], out[i + 2] - c[2]));
+      out.clear();
+      for (int i = 0; i < 400; i++)
+      {
+         const float z = 1.0f - (i + 0.5f) / 200.0f, s = std::sqrt(std::max(0.0f, 1.0f - z * z)), a = 2.39996323f * (float)i;
+         out.insert(out.end(), { c[0] + r * s * std::cos(a), c[1] + r * s * std::sin(a), c[2] + r * z });
+      }
+   }
+}
+
 Render3DNode::SceneSignature Render3DNode::BuildSceneSignature()
 {
    SceneSignature sig;
@@ -2468,6 +2774,12 @@ Render3DNode::SceneSignature Render3DNode::BuildSceneSignature()
       sig.camera = camSnap.values;
       if (camera->orbitPerBeat != 0.0f)
          sig.animated = true;
+   }
+
+   if (const CameraNode* lens = rig != nullptr && rig->lens != nullptr ? rig->lens : camera; lens != nullptr && lens->fit > 0)
+   {
+      float eye[3];
+      ResolveCamera(std::max(1.0f, width) / std::max(1.0f, height), eye, sig.fitView, sig.fitProj);
    }
 
    for (int i = 0; i < kLightSlots; i++)
@@ -2567,7 +2879,12 @@ void Render3DNode::CookIfNeeded(int frameId)
    if (mLastCookFrame == frameId)
       return;
    mLastCookFrame = frameId;
+   CookPicture(frameId);
+   RunFinish();
+}
 
+void Render3DNode::CookPicture(int frameId)
+{
    if (PanoActive())
    {
       CookPano(frameId);
@@ -2778,7 +3095,9 @@ void Render3DNode::CookOnce(int frameId)
       glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
    }
 
-   // Pull any textures the geometry wants before we start drawing.
+   // Pull any textures the geometry wants before we start drawing. A container cooks first: what it hands out, and
+   // its children's own sources, follow from that.
+   CookContainers(frameId);
    CollectDraw();
    for (int i = 0; i < (int)mDraw.size(); i++)
    {
@@ -2838,36 +3157,7 @@ void Render3DNode::CookOnce(int frameId)
 
    float eye[3];
    Mat4 view, proj;
-   if (camera != nullptr)
-   {
-      camera->ComputeEye(eye);
-      view = camera->ViewMatrix();
-      proj = camera->ProjectionMatrix(aspect);
-   }
-   else
-   {
-      const float camAzimuthRad = camAzimuth * (float)M_PI / 180.0f;
-      const float camElevationRad = camElevation * (float)M_PI / 180.0f;
-      const float ce = std::cos(camElevationRad);
-      eye[0] = targetX + camDistance * ce * std::cos(camAzimuthRad);
-      eye[1] = targetY + camDistance * std::sin(camElevationRad);
-      eye[2] = targetZ + camDistance * ce * std::sin(camAzimuthRad);
-      const float target[3] = { targetX, targetY, targetZ };
-      const float up[3] = { 0.0f, 1.0f, 0.0f };
-      view = Mat4::LookAt(eye, target, up);
-      proj = (projection == 1)
-         ? Mat4::Orthographic(orthoHeight, aspect, nearPlane, farPlane)
-         : Mat4::Perspective(fov * 3.14159265f / 180.0f, aspect, nearPlane, farPlane);
-   }
-   if (rig != nullptr && rig->hasView)
-   {
-      view = rig->view;
-      eye[0] = rig->eye[0]; eye[1] = rig->eye[1]; eye[2] = rig->eye[2];
-      if (rig->hasProj)
-         proj = rig->proj;
-      else if (rig->lens != nullptr)
-         proj = rig->lens->ProjectionMatrix(aspect);
-   }
+   ResolveCamera(aspect, eye, view, proj);
    if (mFaceOverride >= 0)
    {
       // One 90 degree face of the cube around the eye, in the GL cube map's

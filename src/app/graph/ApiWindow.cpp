@@ -6,10 +6,10 @@
 #include <algorithm>
 #include <cctype>
 
-#include <GLFW/glfw3.h>
 #include "imgui.h"
 
 #include "app/AppShared.h"
+#include <GLFW/glfw3.h> // after AppShared.h: it sets GLFW_INCLUDE_NONE, so glad stays the only GL header
 #include "audio/AudioEngine.h"
 #include "platform/Platform.h"
 

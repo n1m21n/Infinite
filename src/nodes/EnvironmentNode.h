@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
 #include "INode.h"
 
@@ -89,6 +90,25 @@ public:
    // False when nothing in the image crosses the threshold.
    bool Sun(float dir[3], float light[3]) const;
 
+   // Softboxes painted over the source (EnvironmentBoxes.cpp). source 2 is a black studio, for softboxes alone.
+   static constexpr int kMaxBoxes = 6;
+   struct Softbox
+   {
+      float azimuth = 45.0f, elevation = 30.0f; // degrees, as the sky's sun: 0 = +X, 90 = +Z; before `rotation`
+      float width = 40.0f, height = 60.0f;      // degrees of sky
+      float power = 5.0f, softness = 0.25f, roll = 0.0f;
+      float colour[3] = { 1.0f, 1.0f, 1.0f };
+      static constexpr int kFieldCount = 8;
+      static const char* Key(int box, int field); // "box1Azimuth" ...
+      bool operator==(const Softbox& o) const
+      {
+         return azimuth == o.azimuth && elevation == o.elevation && width == o.width && height == o.height && power == o.power && softness == o.softness &&
+                roll == o.roll && colour[0] == o.colour[0] && colour[1] == o.colour[1] && colour[2] == o.colour[2];
+      }
+   };
+   int boxes = 0;
+   Softbox box[kMaxBoxes];
+
    std::string pathInput; // bound to the ImGui text field
 
    void VisitParams(ParamVisitor& v) override
@@ -102,6 +122,15 @@ public:
       v.Bool("sunShadow", sunShadow); v.Int("sunShadowRes", sunShadowRes);
       v.Float("sunShadowFilter", sunShadowFilter);
       v.Float("picture", picture);
+      v.Int("boxes", boxes);
+      for (int i = 0; i < kMaxBoxes; i++)
+      {
+         Softbox& b = box[i];
+         float* f[7] = { &b.azimuth, &b.elevation, &b.width, &b.height, &b.power, &b.softness, &b.roll };
+         for (int k = 0; k < 7; k++)
+            v.Float(Softbox::Key(i, k), *f[k]);
+         v.Color(Softbox::Key(i, 7), b.colour);
+      }
    }
 
 private:
@@ -110,6 +139,12 @@ private:
    int mPictureShown = 0;
    void EnsurePlaceholder();
    void MakeSky();
+   void MakeBlack();
+   void PaintBoxes(std::vector<float>& pixels, int& w, int& h);
+   bool BoxesChanged() const;
+   int mPaintedCount = 0;              // the softboxes in the texture
+   Softbox mPainted[kMaxBoxes];
+   bool mBlack = false;                // source 2 is what the texture holds
    float mSkyMade[3] = { -1e9f, 0, 0 }; // elevation, azimuth, turbidity of the sky in the texture
    void Upload(const float* pixels, int w, int h);
 

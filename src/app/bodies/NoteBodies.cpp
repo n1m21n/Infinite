@@ -1,5 +1,6 @@
 // Audio-in, mixer, keyboard and note node bodies (moved verbatim from main.cpp).
 #include "arrange/NoteSchedule.h"
+#include "platform/NoDevices.h"
 #include "app/graph/NodeParams.h"
 #include "app/ui/design/components/MenuParts.h"
 #include "app/ui/design/UiInteract.h"
@@ -38,7 +39,7 @@ namespace app
    {
       std::vector<AudioInChoice> choices;
       const bool host = n->ReadsHost();
-      const std::vector<Platform::AudioDeviceInfo> devices = host ? std::vector<Platform::AudioDeviceInfo>() : Platform::AudioListDevices();
+      const std::vector<Platform::AudioDeviceInfo> devices = host || Platform::gNoDevices ? std::vector<Platform::AudioDeviceInfo>() : Platform::AudioListDevices();
 
       if (host)
       {
@@ -512,7 +513,7 @@ namespace app
       else
       {
          // Device: every input by default, or one connected controller by name.
-         const auto sources = Platform::MidiListSources();
+         const auto sources = Platform::gNoDevices ? std::vector<Platform::MidiSource>() : Platform::MidiListSources();
          std::vector<std::string> options { "All MIDI inputs" };
          int currentIdx = 0;
          for (const auto& src : sources)

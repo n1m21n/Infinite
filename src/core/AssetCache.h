@@ -20,6 +20,16 @@ namespace AssetCaches
    {
       for (auto& clear : All()) clear();
    }
+   // While a job list runs: drops everything but the files the next job opens too, and those as well past `most` bytes.
+   inline std::vector<std::function<void(const std::vector<std::string>&, size_t&)>>& Trims()
+   {
+      static std::vector<std::function<void(const std::vector<std::string>&, size_t&)>> all;
+      return all;
+   }
+   inline void KeepOnly(const std::vector<std::string>& paths, size_t most)
+   {
+      for (auto& trim : Trims()) trim(paths, most);
+   }
 }
 
 // Process-wide, path-keyed cache for decoded asset data (image pixels, parsed
@@ -44,7 +54,9 @@ public:
    // clearable false: a cache other threads read, which ClearAll() leaves alone.
    explicit AssetCache(size_t budgetBytes, bool clearable = true) : mBudgetBytes(budgetBytes)
    {
-      if (clearable) AssetCaches::All().push_back([this] { Clear(); });
+      if (!clearable) return;
+      AssetCaches::All().push_back([this] { Clear(); });
+      AssetCaches::Trims().push_back([this](const std::vector<std::string>& paths, size_t& room) { KeepOnly(paths, room); });
    }
    AssetCache(const AssetCache&) = delete;
    AssetCache& operator=(const AssetCache&) = delete;
@@ -54,6 +66,24 @@ public:
       mEntries.clear();
       mLru.clear();
       mTotalBytes = 0;
+   }
+
+   void KeepOnly(const std::vector<std::string>& paths, size_t& room)
+   {
+      for (auto it = mEntries.begin(); it != mEntries.end();)
+      {
+         bool wanted = false;
+         for (const std::string& p : paths) wanted = wanted || it->first == p || it->first.rfind(p + "|", 0) == 0 || it->first.rfind(p + "#", 0) == 0;
+         if (wanted && it->second.bytes <= room)
+         {
+            room -= it->second.bytes;
+            ++it;
+            continue;
+         }
+         mTotalBytes -= it->second.bytes;
+         mLru.erase(it->second.lruIt);
+         it = mEntries.erase(it);
+      }
    }
 
    // Returns the cached value for `path` if present and still valid (mtime

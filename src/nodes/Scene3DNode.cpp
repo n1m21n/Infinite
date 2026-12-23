@@ -1123,6 +1123,8 @@ void Scene3DNode::VisitParams(ParamVisitor& v)
    v.Int("tonemap", mRender.tonemap);
    v.Float("bloomThreshold", mRender.bloomThreshold);
    v.Float("bloomRadius", mRender.bloomRadius);
+   v.Float("glare", mRender.glare); v.Float("contrast", mRender.contrast); v.Float("vignette", mRender.vignette);
+   v.Float("grain", mRender.grain); v.Float("grainSize", mRender.grainSize);
    v.Float("aoRadius", mRender.aoRadius);
    v.Int("shadowQuality", mRender.shadowQuality);
    v.Float("shadowBias", mRender.shadowBias);

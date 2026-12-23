@@ -6,6 +6,10 @@
 #include "core/field/MaterialRegistry.h"
 #include "app/AppShared.h"
 #include "core/AssetCache.h"
+#include "core/MediaCollect.h"
+
+void Render3DTrimEngines(); // Render3DEngine.cpp
+
 #include "core/SpawnSeed.h"
 #include "core/MovementStats.h"
 #include "core/CoverageFlush.h"
@@ -321,11 +325,20 @@ static void HeadlessFinish(GLFWwindow* window, Headless::Status& st, double star
 // it reports E_TIMEOUT itself; if one is but the process is stuck shutting down,
 // it exits with that status's code. Either way the process ends.
 static constexpr double kHeadlessHardStopGraceSec = 5.0;
+// The limit is one job's: --batch restarts it with every line (HeadlessJobBegins).
+static double HeadlessSteadySeconds()
+{
+   return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+static std::atomic<double> gHeadlessJobBegan { 0.0 };
+static void HeadlessJobBegins() { gHeadlessJobBegan = HeadlessSteadySeconds(); }
 static void StartHeadlessWatchdog(const Headless::Job& job, Headless::Status started)
 {
+   HeadlessJobBegins();
    std::thread([job, started]() mutable {
       const double limit = job.timeoutSec + kHeadlessHardStopGraceSec;
-      std::this_thread::sleep_for(std::chrono::duration<double>(limit));
+      for (double left = limit; left > 0.0; left = gHeadlessJobBegan.load() + limit - HeadlessSteadySeconds())
+         std::this_thread::sleep_for(std::chrono::duration<double>(left));
       int idle = -1;
       if (gHeadlessEmitState.compare_exchange_strong(idle, kHeadlessEmitting))
       {
@@ -357,7 +370,7 @@ static bool HeadlessProbeDone(const std::vector<std::pair<std::string, int>>& pr
    if (ticks < 3)
       return false;
    for (const auto& pr : probed)
-      if (!gHeadlessDrawn.count(pr.second))
+      if (!gHeadlessDrawn.count(pr.second) && pr.first != "Group")   // a Group's frame is drawn elsewhere and has no controls
          return false;
    return true;
 }
@@ -447,6 +460,18 @@ public:
    void Color(const char*, float*) override {}
 };
 
+// What every saved number of a node is now.
+class ValueCollector : public ParamVisitor
+{
+public:
+   std::map<std::string, double> of;
+   void Float(const char* n, float& v) override { of[n] = v; }
+   void Int(const char* n, int& v) override { of[n] = v; }
+   void Bool(const char* n, bool& v) override { of[n] = v ? 1.0 : 0.0; }
+   void Text(const char*, std::string&) override {}
+   void Color(const char*, float*) override {}
+};
+
 class ParamKeyJoiner
 {
 public:
@@ -468,6 +493,8 @@ public:
    // Live use: match controls to keys by address only. Never perturbs a value, so it is safe on
    // nodes the user is looking at; controls the address match misses stay unkeyed.
    void SetTier1Only(bool on) { mTier1Only = on; }
+   // For callers that read only the join: a finished node is not drawn again.
+   void SkipFinished() { mSkipFinished = true; gHeadlessProbeSkip.clear(); }
 
    // Call once per tick after the frame was drawn. True when every node is finished.
    bool Step()
@@ -490,7 +517,7 @@ public:
             bool any = false;
             for (const ParamRef& r : Modulation::Instance().FrameParams())
                any = any || r.nodeIndex == n.index;
-            if (!any && n.wait++ < 30)
+            if (!any && n.wait++ < (gHeadlessJob.mode == Headless::Mode::Describe ? 3 : 30))
             {
                pending = true;
                continue;
@@ -517,6 +544,7 @@ private:
       std::map<int, float> baseline;      // unmatched paramIndex -> value before perturbing
       std::map<int, std::string> label;   // unmatched paramIndex -> label
       std::map<int, std::pair<float, float>> range;
+      std::set<int> whole;                // the menus and switches among them
       std::map<std::string, int> attempt;
       std::vector<std::string> queue;     // candidate keys still to try
       size_t next = 0;
@@ -527,11 +555,13 @@ private:
       int stage = 0;
    };
    std::vector<Node> mNodes;
-   bool mTier1Only = false;
+   bool mTier1Only = false, mSkipFinished = false;
 
    void Finish(Node& n)
    {
       n.finished = true;
+      if (mSkipFinished)
+         gHeadlessProbeSkip.insert(n.index);   // nothing left to learn from drawing it
       ParamJoinType& out = gParamJoin[n.type];
       out = n.join;
       out.done = true;
@@ -580,6 +610,8 @@ private:
          {
             n.label[r.paramIndex] = r.name;
             n.range[r.paramIndex] = { r.minValue, r.maxValue };
+            if (r.isEnum || r.isBool)
+               n.whole.insert(r.paramIndex);
             if (r.value != nullptr)
                n.baseline[r.paramIndex] = *r.value;
          }
@@ -592,9 +624,25 @@ private:
          Finish(n);
          return;
       }
+      // First the keys whose value a leftover control shows now, then the other whole numbers: a menu that leaves
+      // some choices out shows a place in the menu, not the saved number. A menu or a switch never follows a decimal.
+      ValueCollector vc;
+      gn.node->VisitParams(vc);
+      std::vector<std::string> later;
       for (const auto& k : n.keys)
-         if (!taken.count(k.first))
+      {
+         if (taken.count(k.first))
+            continue;
+         bool shown = false;
+         for (const auto& b : n.baseline)
+            shown = shown || (n.label.count(b.first) && (k.second != 'f' || !n.whole.count(b.first)) &&
+                              std::fabs((double)b.second - vc.of[k.first]) < 1e-3);
+         if (shown)
             n.queue.push_back(k.first);
+         else if (k.second == 'i' && !n.whole.empty())
+            later.push_back(k.first);
+      }
+      n.queue.insert(n.queue.end(), later.begin(), later.end());
       Apply(n, gn);
    }
 
@@ -717,6 +765,102 @@ static void DropDecodedFiles()
 #if defined(__APPLE__)
    malloc_zone_pressure_relief(nullptr, 0);
 #endif
+}
+
+// A job list: the decoded files (models, pictures) the next patch opens again stay, up to this much of them.
+static constexpr size_t kWarmFileBytes = 300u << 20;
+static std::vector<std::string> FilesOf(Patch::Data data, const std::string& patch)
+{
+   std::vector<std::string> files;
+   if (const size_t slash = patch.find_last_of("/\\"); slash != std::string::npos)
+      MediaCollect::ResolveRelative(data, patch.substr(0, slash)); // the names the caches know them by
+   for (const Patch::NodeRecord& n : data.nodes)
+      for (const auto& p : n.params)
+         if (p.first.rfind("s ", 0) == 0 && p.second.find_first_of("/\\") != std::string::npos)
+            files.push_back(p.second);
+   return files;
+}
+
+int RunHeadlessPack(const Headless::Job& job)
+{
+   Headless::Status st;
+   st.mode = "pack";
+   st.patch = job.patch;
+   const auto say = [&](const char* code, const std::string& why)
+   {
+      st.errors.push_back({ code, why, 0, -1 });
+      return Headless::Emit(job, st);
+   };
+   Patch::Data data;
+   std::string err;
+   if (!Patch::Read(job.patch, data, err))
+      return say("E_LOAD", err);
+   std::string folder = job.out;
+   while (folder.size() > 1 && (folder.back() == '/' || folder.back() == '\\'))
+      folder.pop_back();
+   const std::filesystem::path from = AppPaths::FsPath(job.patch);
+   const std::filesystem::path to = AppPaths::FsPath(folder) / from.filename();
+   std::error_code ec;
+   std::filesystem::create_directories(AppPaths::FsPath(folder), ec);
+   if (std::filesystem::equivalent(from, to, ec))
+      return say("E_USAGE", "the folder is the one the patch is already in: pack into another");
+   const Patch::Data asWritten = data;
+   MediaCollect::ResolveRelative(data, from.parent_path().u8string());
+   const std::vector<MediaCollect::Item> items = MediaCollect::Plan(data, MediaCollect::MediaDirFor(job.patch));
+   std::string files;
+   for (const MediaCollect::Item& item : items)
+   {
+      const int node = item.node >= 0 && item.node < (int)data.nodes.size() ? data.nodes[(size_t)item.node].index : -1;
+      if (item.state == MediaCollect::State::Missing)
+         st.errors.push_back({ "E_MISSING_FILE", "not on this disk: " + item.source, 0, node });
+      else if (item.state == MediaCollect::State::Copy)
+         files += (files.empty() ? "\"" : ",\"") + Headless::JsonEscape(item.dest) + "\"";
+   }
+   if (!st.errors.empty())
+      return Headless::Emit(job, st);   // a folder that would render something else is worse than none
+   int copied = 0;
+   if (!MediaCollect::CopyAll(items, folder, copied, err))
+      return say("E_RENDER", "could not copy " + err);
+   // The patch's own text with only the file names changed: names, menu words and comments stay as they were typed.
+   std::vector<std::string> lines;
+   {
+      std::ifstream in(from, std::ios::binary);
+      for (std::string line; std::getline(in, line);)
+         lines.push_back(line);
+   }
+   for (size_t n = 0; n < data.nodes.size(); n++)
+      for (size_t p = 0; p < data.nodes[n].params.size(); p++)
+      {
+         const auto& now = data.nodes[n].params[p];
+         if (now.second == asWritten.nodes[n].params[p].second)
+            continue;
+         const int at = p < data.nodes[n].paramLines.size() ? data.nodes[n].paramLines[p] - 1 : -1;
+         if (at < 0 || at >= (int)lines.size())
+            return say("E_LOAD", "cannot find where the patch names " + asWritten.nodes[n].params[p].second);
+         lines[(size_t)at] = "  " + now.first + " " + now.second;
+      }
+   {
+      std::ofstream out(to, std::ios::binary | std::ios::trunc);
+      for (const std::string& line : lines)
+         out << line << "\n";
+      out.close();
+      if (!out)
+         return say("E_RENDER", "could not write " + to.u8string());
+   }
+   // What a folder cannot carry: the other machine needs these installed.
+   std::set<std::string> needs;
+   for (const Patch::NodeRecord& n : data.nodes)
+      for (const auto& p : n.params)
+         if ((p.first == "s fontName" || p.first == "s font" || p.first == "s plugin_name") && !p.second.empty())
+            needs.insert((p.first == "s plugin_name" ? "plugin " : "font ") + p.second);
+   std::string list;
+   for (const std::string& n : needs)
+      list += (list.empty() ? "\"" : ",\"") + Headless::JsonEscape(n) + "\"";
+   st.ok = true;
+   st.out = to.u8string();
+   st.files.push_back(st.out);
+   st.extraJson.push_back("\"copied\":" + std::to_string(copied) + ",\"media\":[" + files + "],\"needs_installed\":[" + list + "]");
+   return Headless::Emit(job, st);
 }
 
 // The run-up to a later start is cooked frame by frame, and never seen. INFINITE_RUNUP_DRAFT=1 (a resumed movie)
@@ -1090,6 +1234,7 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
    struct BatchJob
    {
       std::string patch, out, wav;
+      std::vector<std::string> options; // --frame: the line's own <key>=<value> columns
    };
    static std::vector<BatchJob> sBatch; // --batch: the jobs after the first, read when the first one is done
    static size_t sBatchNext = 0;
@@ -1139,13 +1284,24 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
                   return p;
                return (std::filesystem::path(gHeadlessJob.cwd) / p).lexically_normal().string() + (p.back() == '/' ? "/" : "");
             };
-            sBatch.push_back({ pin(col[0]), pin(col[1]), pin(col.size() > 2 ? col[2] : std::string()) });
+            if (gHeadlessJob.mode == Headless::Mode::Frame)
+            {
+               BatchJob line { pin(col[0]), pin(col[1]), std::string(), {} };
+               for (size_t i = 2; i < col.size(); i++)
+                  if (!col[i].empty())
+                     line.options.push_back(col[i]);
+               sBatch.push_back(std::move(line));
+            }
+            else
+               sBatch.push_back({ pin(col[0]), pin(col[1]), pin(col.size() > 2 ? col[2] : std::string()), {} });
          }
       }
       return true;
    };
 
    const Headless::Job& job = gHeadlessJob;
+   static Headless::Job sBaseJob; // --batch: the command line's job, which every line starts from
+   static int sBatchFailed = 0;   // lines that ended in an error (their <out>.json says which)
    if (sPhase == Phase::Done || !HeadlessJobActive() || job.mode == Headless::Mode::Version ||
        glfwWindowShouldClose(window))
       return;
@@ -1157,6 +1313,8 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
    if (sWall < 0.0)
    {
       NoteCrashPatch(job.patch);
+      sBaseJob = job;
+      rhi::gKeepEngines = job.mode == Headless::Mode::Frame && (!job.batch.empty() || job.repeat > 1);
 #ifndef _WIN32
       Platform::gCrashHook = HeadlessCrashHook;
 #endif
@@ -1177,14 +1335,53 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
       if (!job.serve) // a warm session lives until "quit" or idle; --timeout is checked per job below
          StartHeadlessWatchdog(job, sStatus);
    }
-   auto fail = [&](const char* code, const std::string& msg, int node = -1)
+   static double sJobWall = -1.0; // --batch: when the current job started (the session's own start is sWall)
+   // --frame --batch: what a job leaves next to its pictures.
+   auto writeSidecar = [](const std::string& out, const std::string& body)
    {
-      sStatus.errors.push_back({ code, msg, 0, node });
+      std::string p = out;
+      while (p.size() > 1 && p.back() == '/')
+         p.pop_back();
+      if (FILE* f = std::fopen((p + ".json").c_str(), "wb"))
+      {
+         std::fwrite(body.data(), 1, body.size(), f);
+         std::fclose(f);
+      }
+   };
+   auto errorList = [](const std::vector<Headless::Issue>& errors)
+   {
+      std::string s;
+      for (const Headless::Issue& e : errors)
+         s += std::string(s.empty() ? "" : ",") + "{\"code\":\"" + e.code + "\",\"message\":\"" + Headless::JsonEscape(e.message) + "\"}";
+      return "[" + s + "]";
+   };
+   // The job cannot go on. One line of a film's list takes its errors to its own <out>.json and the next line
+   // runs; anything else ends the process. The first job is the command line's own, so it still ends it.
+   auto giveUp = [&]()
+   {
+      if (job.mode == Headless::Mode::Frame && sBatchRead && !sSidecarWritten)
+      {
+         sSidecarWritten = true;
+         sBatchFailed++;
+         writeSidecar(job.out, "{\"ok\":false,\"patch\":\"" + Headless::JsonEscape(job.patch) + "\",\"frame_stats\":[" + sFrameStats +
+                                  "],\"errors\":" + errorList(sStatus.errors) + "}\n");
+         sStatus.errors.clear();
+         sTimes.clear();
+         sNextTime = 0;
+         sJobWall = glfwGetTime();
+         HeadlessJobBegins();
+         sPhase = Phase::Frames; // with nothing left to draw: the next tick takes the next line
+         return;
+      }
       sPhase = Phase::Done;
       HeadlessFinish(window, sStatus, sWall);
    };
+   auto fail = [&](const char* code, const std::string& msg, int node = -1)
+   {
+      sStatus.errors.push_back({ code, msg, 0, node });
+      giveUp();
+   };
 
-   static double sJobWall = -1.0; // --serve: when the current job started (the session's own start is sWall)
    if (sJobWall < 0.0)
       sJobWall = sWall;
    if (glfwGetTime() - sJobWall > job.timeoutSec && sServeIdleSince < 0.0)
@@ -1345,7 +1542,10 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
          NewPatch();
       else
          LoadPatchFrom(job.patch); // starts from an empty canvas, so the probes are gone
-      DropDecodedFiles();
+      if (rhi::gKeepEngines)
+         AssetCaches::KeepOnly(FilesOf(gHeadlessPatch, job.patch), kWarmFileBytes); // the next shot may open them again
+      else
+         DropDecodedFiles();
       return;
    }
 
@@ -1503,6 +1703,7 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
          // Spawn one expanded instance of each type on the canvas so the draw
          // pass registers its modulatable parameters (ParamRef ranges, labels).
          // A node that opens a device on spawn is described from its schema alone.
+         gSuppressUndoCheckpoints = true;   // nobody undoes a listing
          int i = 0;
          for (const std::string& n : types)
          {
@@ -1531,11 +1732,19 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
          for (const auto& pr : sSpawned)
             if (gHeadlessDrawn.count(pr.second))
                drawn.push_back(pr);
+         sJoiner.SkipFinished();
          sJoiner.Begin(drawn);
          sJoinBegun = true;
       }
-      if (!sJoiner.Step() && t < 4 * kHeadlessProbeCapTicks)
+      static bool sJoined = false;
+      if (!sJoined && !sJoiner.Step() && t < 4 * kHeadlessProbeCapTicks)
          return;
+      if (!sJoined)
+      {
+         sJoined = true;
+         gHeadlessProbeSkip.clear();   // one last frame with every node on it: the list is read from that one
+         return;
+      }
       gHeadlessProbeAll = false;
       // A node that never draws (a Group, a Comment) registers nothing: it is
       // described from its schema alone and listed so that is visible.
@@ -1681,8 +1890,7 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
             std::stable_sort(sStatus.errors.begin(), sStatus.errors.end(),
                              [](const Headless::Issue& a, const Headless::Issue& b)
                              { return (a.line > 0 ? a.line : 1 << 30) < (b.line > 0 ? b.line : 1 << 30); });
-            sPhase = Phase::Done;
-            HeadlessFinish(window, sStatus, sWall);
+            giveUp();
             return;
          }
       }
@@ -2198,6 +2406,12 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
          sTimes.clear();
          for (long long i = 0; i < count; i++)
             sTimes.push_back(job.start + (double)i / (double)job.fps);
+         if (job.frameFrom >= 0)
+         {
+            Headless::Job range = job;
+            Headless::ResolveTimes(range, 0.0);
+            sTimes = range.times;
+         }
          // Fast zlib by default: a sequence is a hand-off to the film engine, not an archive.
          sPngWriter = std::make_unique<PngSequenceWriter>(job.pngLevel >= 0 ? job.pngLevel : 1);
          Transport::Instance().SetOfflineMode(true, gHeadlessAudioRate);
@@ -2206,6 +2420,17 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
          sNextFrame = 0;
          sPhase = Phase::Frames;
          return;
+      }
+      {
+         // A preview needs the shot's length: --duration, or the Output's own.
+         double shot = 10.0;
+         for (GraphNode& g : gNodes)
+            if (auto* o = dynamic_cast<OutputNode*>(g.node.get()); o != nullptr && (sOut == nullptr || o == sOut))
+            {
+               shot = (double)std::max(1, o->offlineDurationSeconds);
+               break;
+            }
+         Headless::ResolveTimes(gHeadlessJob, shot);
       }
       sTimes = job.times;
       if (job.pngLevel >= 0)
@@ -2248,6 +2473,8 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
       sNextTime = 0;
       sNextFrame = 0;
       sPhase = Phase::Frames;
+      if (rhi::gKeepEngines)
+         Render3DTrimEngines(); // this shot has everything it uses: the last one's leftovers go before its frames
       return;
    }
 
@@ -2429,7 +2656,7 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
                if (sequence)
                {
                   char name[32];
-                  std::snprintf(name, sizeof(name), "%06zu.png", sNextTime);
+                  std::snprintf(name, sizeof(name), "%06zu.png", sNextTime + (size_t)std::max(0LL, job.frameFrom));
                   path = job.out + (job.out.back() == '/' ? "" : "/") + name;
                }
                else if (std::filesystem::path(job.out).extension() != ".png" && std::filesystem::path(job.out).extension() != ".PNG")
@@ -2556,33 +2783,17 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
       if (job.mode == Headless::Mode::Frame && !job.batch.empty())
       {
          // --frame --batch: every job leaves <out>.json with its frame_stats, then the next line loads in this
-         // same process. A line whose patch does not load leaves its error there and is skipped, not fatal.
-         auto sidecar = [](const std::string& out, const std::string& body)
-         {
-            std::string p = out;
-            while (p.size() > 1 && p.back() == '/')
-               p.pop_back();
-            if (FILE* f = std::fopen((p + ".json").c_str(), "wb"))
-            {
-               std::fwrite(body.data(), 1, body.size(), f);
-               std::fclose(f);
-            }
-         };
+         // same process. A line that fails leaves its error there and is skipped, not fatal (giveUp).
          if (!sSidecarWritten)
          {
             sSidecarWritten = true;
-            std::string errs;
+            // Its own errors (E_GPU, ...) too: there is no status line per job.
+            char ms[48];
+            std::snprintf(ms, sizeof(ms), ",\"elapsed_ms\":%lld", (long long)((glfwGetTime() - sJobWall) * 1000.0));
+            const std::string errs = std::string(ms) + ",\"errors\":" + errorList(sStatus.errors);
             if (job.serve)
-            {
-               // A served job reports its own errors (E_GPU, W_BLACK_FRAME, ...) here: there is no status line per job.
-               for (const Headless::Issue& e : sStatus.errors)
-                  errs += std::string(errs.empty() ? "" : ",") + "{\"code\":\"" + e.code + "\",\"message\":\"" + Headless::JsonEscape(e.message) + "\"}";
-               char ms[48];
-               std::snprintf(ms, sizeof(ms), ",\"elapsed_ms\":%lld", (long long)((glfwGetTime() - sJobWall) * 1000.0));
-               errs = std::string(ms) + ",\"errors\":[" + errs + "]";
                sStatus.errors.clear();
-            }
-            sidecar(job.out, "{\"ok\":true,\"patch\":\"" + Headless::JsonEscape(job.patch) + "\",\"frame_stats\":[" + sFrameStats + "]" + errs + "}\n");
+            writeSidecar(job.out, "{\"ok\":true,\"patch\":\"" + Headless::JsonEscape(job.patch) + "\",\"frame_stats\":[" + sFrameStats + "]" + errs + "}\n");
          }
          if (!sBatchRead || (job.serve && sBatchNext >= sBatch.size() && !sServeQuit))
          {
@@ -2598,15 +2809,52 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
             std::string err;
             if (!Patch::Read(b.patch, data, err))
             {
-               sidecar(b.out, "{\"ok\":false,\"patch\":\"" + Headless::JsonEscape(b.patch) + "\",\"errors\":[{\"code\":\"E_LOAD\",\"message\":\"" +
+               sBatchFailed++;
+               writeSidecar(b.out, "{\"ok\":false,\"patch\":\"" + Headless::JsonEscape(b.patch) + "\",\"errors\":[{\"code\":\"E_LOAD\",\"message\":\"" +
                                  Headless::JsonEscape(err) + "\"}]}\n");
                continue;
             }
             std::vector<Headless::Issue> ignored;
             PatchSchema::Resolve(data, MakeSchemaEnv(false), ignored);
+            Headless::Job next = sBaseJob;
+            next.patch = b.patch;
+            next.out = b.out;
+            next.repeat = 1;
+            std::vector<Headless::Issue> bad;
+            for (const std::string& column : b.options)
+               if (std::string why; !Headless::ApplyJobOption(next, column, why))
+                  bad.push_back({ "E_USAGE", why, 0, -1 });
+            if (!next.node.empty())
+            {
+               // node= also takes the patch's own `id <word>`, as --node does.
+               const size_t colon = next.node.find(':');
+               for (const Patch::NodeRecord& n : data.nodes)
+                  if (!n.id.empty() && n.id == next.node.substr(0, colon))
+                  {
+                     next.node = std::to_string(n.index) + (colon == std::string::npos ? "" : next.node.substr(colon));
+                     break;
+                  }
+            }
+            // The load applies them without a word; ask here what the line's own set= could not find.
+            Headless::Job own;
+            for (const std::string& column : b.options)
+               if (column.rfind("set=", 0) == 0)
+                  own.sets.push_back(column.substr(4));
+            if (!own.sets.empty())
+            {
+               Patch::Data probe = data;
+               std::swap(gHeadlessJob, own);
+               ApplyHeadlessSets(probe, &bad, nullptr);
+               std::swap(gHeadlessJob, own);
+            }
+            if (!bad.empty())
+            {
+               sBatchFailed++;
+               writeSidecar(b.out, "{\"ok\":false,\"patch\":\"" + Headless::JsonEscape(b.patch) + "\",\"errors\":" + errorList(bad) + "}\n");
+               continue;
+            }
             gHeadlessPatch = data;
-            gHeadlessJob.patch = b.patch;
-            gHeadlessJob.out = b.out;
+            gHeadlessJob = next;
             sStatus.patch = b.patch;
             sStatus.out = b.out;
             sFrameStats.clear();
@@ -2619,8 +2867,10 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
             sSidecarWritten = false;
             sServeIdleSince = -1.0;
             sJobWall = glfwGetTime();
+            HeadlessJobBegins();
             ResetForNextJob();
             NoteCrashPatch(b.patch);
+            AssetCaches::KeepOnly(FilesOf(data, b.patch), kWarmFileBytes);
             LoadPatchFrom(b.patch);
             return;
          }
@@ -2636,7 +2886,7 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
                return;
             }
          }
-         sStatus.extraJson.push_back("\"batch_jobs\":" + std::to_string(sBatchNext + 1));
+         sStatus.extraJson.push_back("\"batch_jobs\":" + std::to_string(sBatchNext + 1) + ",\"batch_failed\":" + std::to_string(sBatchFailed));
       }
       if (sPngWriter != nullptr)
       {
@@ -2648,17 +2898,34 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
       if (job.mode == Headless::Mode::Frames)
       {
          // What a film engine needs to read the sequence back: straight alpha, sRGB, fps, count.
-         char meta[320];
+         char meta[360];
          std::snprintf(meta, sizeof(meta),
-                       "{\"fps\":%d,\"size\":[%d,%d],\"count\":%zu,\"start\":%.6g,\"alpha\":%s,"
+                       "{\"fps\":%d,\"size\":[%d,%d],\"count\":%zu,\"first\":%lld,\"start\":%.6g,\"alpha\":%s,"
                        "\"premultiplied\":false,\"color_space\":\"srgb\",\"depth\":%d,\"pattern\":\"%%06d.png\"}\n",
-                       job.fps, sStatus.width, sStatus.height, sTimes.size(), job.start, job.alpha ? "true" : "false", job.depth);
+                       job.fps, sStatus.width, sStatus.height, sTimes.size(), std::max(0LL, job.frameFrom), sTimes.empty() ? job.start : sTimes.front(), job.alpha ? "true" : "false", job.depth);
          const std::string metaPath = job.out + (job.out.back() == '/' ? "" : "/") + "frames.json";
          if (FILE* f = std::fopen(metaPath.c_str(), "wb"))
          {
             std::fwrite(meta, 1, std::strlen(meta), f);
             std::fclose(f);
             sStatus.files.push_back(metaPath);
+         }
+         if (!job.finishScript.empty())
+         {
+#ifdef _WIN32
+            const std::string command = "\"\"" + job.finishScript + "\" \"" + job.out + "\"\"";   // cmd.exe drops the outer pair
+#else
+            const auto quoted = [](const std::string& s) {
+               std::string q = "'";
+               for (char c : s)
+                  q += c == '\'' ? std::string("'\\''") : std::string(1, c);
+               return q + "'";
+            };
+            const std::string command = quoted(job.finishScript) + " " + quoted(job.out) + " >&2";   // stdout is the status line's
+#endif
+            std::fflush(nullptr);
+            if (const int code = std::system(command.c_str()); code != 0)
+               return fail("E_RENDER", "the pictures are written, but the finishing script failed: " + job.finishScript);
          }
       }
       if (job.repeat > 1)

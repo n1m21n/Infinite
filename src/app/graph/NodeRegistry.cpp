@@ -265,6 +265,7 @@ namespace app
       REGISTER_NODE(MidiTriggerNode, MIDI Trigger, "Modulators");
       REGISTER_NODE(PathNode, Path, "Modulators");
       REGISTER_NODE(GeometryTableNode, Geometry Table, "Modulators");
+      REGISTER_NODE(ScreenPointNode, Screen Point, "Modulators");
       REGISTER_NODE(ConstantNode, Constant, "Modulators");
       REGISTER_NODE(NullModulatorNode, Null Modulator, "Modulators");
       REGISTER_NODE(ImageAnalyzeNode, Image Analyze, "Modulators");

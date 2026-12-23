@@ -547,6 +547,27 @@ namespace app
             errors->push_back(is);
          }
       };
+      // --render-size: the 3D nodes of that shape draw at the new size, so a preview costs what its pixels cost.
+      if (gHeadlessJob.renderW > 0)
+         for (Patch::NodeRecord& n : data.nodes)
+         {
+            if (n.typeName != "Render 3D" && n.typeName != "3D View")
+               continue;
+            const bool view = n.typeName == "3D View";
+            static constexpr double kOwnSize[2][2] = { { 1024.0, 1024.0 }, { 1920.0, 1080.0 } }; // when the file does not say
+            double w = kOwnSize[view][0], h = kOwnSize[view][1];
+            std::string *ws = nullptr, *hs = nullptr;
+            for (auto& pr : n.params)
+               if (pr.first == "f width") { w = std::strtod(pr.second.c_str(), nullptr); ws = &pr.second; }
+               else if (pr.first == "f height") { h = std::strtod(pr.second.c_str(), nullptr); hs = &pr.second; }
+            const double want = (double)gHeadlessJob.renderW / (double)gHeadlessJob.renderH;
+            if (h <= 0.0 || std::fabs(w / h / want - 1.0) > 0.02)
+               continue;
+            if (ws) *ws = std::to_string(gHeadlessJob.renderW);
+            if (hs) *hs = std::to_string(gHeadlessJob.renderH);
+            if (!ws) { n.params.push_back({ "f width", std::to_string(gHeadlessJob.renderW) }); n.paramLines.resize(n.params.size(), 0); }
+            if (!hs) { n.params.push_back({ "f height", std::to_string(gHeadlessJob.renderH) }); n.paramLines.resize(n.params.size(), 0); }
+         }
       for (const std::string& spec : gHeadlessJob.sets)
       {
          const size_t dot = spec.find('.'), eq = spec.find('=');
@@ -649,7 +670,7 @@ namespace app
          if (slash != std::string::npos)
             MediaCollect::ResolveRelative(data, path.substr(0, slash));
       }
-      if (HeadlessJobActive() && (!gHeadlessJob.sets.empty() || gHeadlessJob.bpm > 0.0))
+      if (HeadlessJobActive() && (!gHeadlessJob.sets.empty() || gHeadlessJob.bpm > 0.0 || gHeadlessJob.renderW > 0))
          ApplyHeadlessSets(data, nullptr, nullptr);
       if (data.hasNamedRefs)
       {

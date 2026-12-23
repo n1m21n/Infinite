@@ -179,6 +179,10 @@ jobs:
           # be present for the configure step below to succeed.
           submodules: recursive
 
+      # The app compiles the 3D engine's shaders when it runs, and this runner has no GPU to run it on.
+      - name: Metal shaders compile
+        run: python3 tools/ci/metal_shaders.py
+
       - name: Configure
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DINFINITE_WERROR=ON
 
