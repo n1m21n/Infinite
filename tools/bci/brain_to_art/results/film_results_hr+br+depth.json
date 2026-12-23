@@ -1,0 +1,93 @@
+{
+ "people": 30,
+ "IntenseEmotion": {
+  "group_r_per_signal": {
+   "hr": -0.17,
+   "br": 0.23,
+   "depth": 0.05
+  },
+  "one_person_no_teaching_r": 0.075,
+  "shuffled_r": -0.004,
+  "one_person_high_vs_low_moments": 0.555,
+  "model_weights": {
+   "hr": -0.029,
+   "br": 0.03,
+   "depth": 0.008
+  }
+ },
+ "valence": {
+  "group_r_per_signal": {
+   "hr": 0.02,
+   "br": -0.04,
+   "depth": -0.11
+  },
+  "one_person_no_teaching_r": 0.018,
+  "shuffled_r": 0.001,
+  "one_person_high_vs_low_moments": 0.518,
+  "model_weights": {
+   "hr": 0.023,
+   "br": -0.009,
+   "depth": -0.022
+  }
+ },
+ "Fear": {
+  "group_r_per_signal": {
+   "hr": -0.05,
+   "br": 0.15,
+   "depth": -0.02
+  },
+  "one_person_no_teaching_r": 0.041,
+  "shuffled_r": -0.0,
+  "one_person_high_vs_low_moments": 0.532,
+  "model_weights": {
+   "hr": -0.016,
+   "br": 0.036,
+   "depth": -0.001
+  }
+ },
+ "Happiness": {
+  "group_r_per_signal": {
+   "hr": -0.0,
+   "br": -0.03,
+   "depth": -0.12
+  },
+  "one_person_no_teaching_r": 0.01,
+  "shuffled_r": 0.001,
+  "one_person_high_vs_low_moments": 0.509,
+  "model_weights": {
+   "hr": 0.009,
+   "br": 0.002,
+   "depth": -0.012
+  }
+ },
+ "Sad": {
+  "group_r_per_signal": {
+   "hr": 0.01,
+   "br": -0.05,
+   "depth": 0.09
+  },
+  "one_person_no_teaching_r": 0.009,
+  "shuffled_r": 0.008,
+  "one_person_high_vs_low_moments": 0.515,
+  "model_weights": {
+   "hr": -0.008,
+   "br": -0.006,
+   "depth": 0.009
+  }
+ },
+ "Calm": {
+  "group_r_per_signal": {
+   "hr": 0.01,
+   "br": -0.11,
+   "depth": -0.12
+  },
+  "one_person_no_teaching_r": 0.033,
+  "shuffled_r": 0.014,
+  "one_person_high_vs_low_moments": 0.528,
+  "model_weights": {
+   "hr": 0.011,
+   "br": -0.02,
+   "depth": -0.012
+  }
+ }
+}

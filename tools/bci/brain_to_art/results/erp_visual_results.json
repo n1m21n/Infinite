@@ -1,0 +1,79 @@
+{
+ "subject1": {
+  "events": 3074,
+  "odd": 482,
+  "peak_uV_TP9_AF7_AF8_TP10": [
+   -2.9,
+   0.4,
+   -0.8,
+   -3.3
+  ],
+  "own_teaching_1": 0.761,
+  "own_teaching_5": 0.93,
+  "own_teaching_8": 0.96,
+  "no_teaching_1": 0.458,
+  "no_teaching_5": 0.36,
+  "no_teaching_8": 0.378
+ },
+ "subject2": {
+  "events": 1519,
+  "odd": 237,
+  "peak_uV_TP9_AF7_AF8_TP10": [
+   1.4,
+   0.9,
+   0.9,
+   1.3
+  ],
+  "own_teaching_1": 0.498,
+  "own_teaching_5": 0.494,
+  "own_teaching_8": 0.502,
+  "no_teaching_1": 0.5,
+  "no_teaching_5": 0.468,
+  "no_teaching_8": 0.427
+ },
+ "subject3": {
+  "events": 2467,
+  "odd": 395,
+  "peak_uV_TP9_AF7_AF8_TP10": [
+   1.4,
+   0.3,
+   -0.4,
+   0.7
+  ],
+  "own_teaching_1": 0.494,
+  "own_teaching_5": 0.505,
+  "own_teaching_8": 0.5,
+  "no_teaching_1": 0.532,
+  "no_teaching_5": 0.438,
+  "no_teaching_8": 0.445
+ },
+ "subject4": {
+  "events": 87,
+  "odd": 11,
+  "peak_uV_TP9_AF7_AF8_TP10": [
+   7.6,
+   -7.9,
+   5.9,
+   4.5
+  ],
+  "no_teaching_1": 0.51,
+  "no_teaching_5": 0.605,
+  "no_teaching_8": 0.627
+ },
+ "subject5": {
+  "events": 575,
+  "odd": 104,
+  "peak_uV_TP9_AF7_AF8_TP10": [
+   3.5,
+   -4.6,
+   -1.7,
+   3.5
+  ],
+  "own_teaching_1": 0.523,
+  "own_teaching_5": 0.563,
+  "own_teaching_8": 0.571,
+  "no_teaching_1": 0.495,
+  "no_teaching_5": 0.515,
+  "no_teaching_8": 0.472
+ }
+}

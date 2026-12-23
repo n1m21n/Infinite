@@ -1,0 +1,86 @@
+{
+ "01": {
+  "day1_only": [
+   0.856,
+   0.594
+  ],
+  "day1_plus_quick_reteach": [
+   0.83,
+   0.61
+  ],
+  "quick_reteach_only": [
+   0.587,
+   0.522
+  ]
+ },
+ "02": {
+  "day1_only": [
+   0.799,
+   0.591
+  ],
+  "day1_plus_quick_reteach": [
+   0.77,
+   0.602
+  ],
+  "quick_reteach_only": [
+   0.549,
+   0.446
+  ]
+ },
+ "03": {
+  "day1_only": [
+   0.648,
+   0.558
+  ],
+  "day1_plus_quick_reteach": [
+   0.629,
+   0.565
+  ],
+  "quick_reteach_only": [
+   0.677,
+   0.544
+  ]
+ },
+ "04": {
+  "day1_only": [
+   0.569,
+   0.378
+  ],
+  "day1_plus_quick_reteach": [
+   0.601,
+   0.432
+  ],
+  "quick_reteach_only": [
+   0.648,
+   0.506
+  ]
+ },
+ "05": {
+  "day1_only": [
+   0.769,
+   0.68
+  ],
+  "day1_plus_quick_reteach": [
+   0.796,
+   0.686
+  ],
+  "quick_reteach_only": [
+   0.75,
+   0.613
+  ]
+ },
+ "06": {
+  "day1_only": [
+   0.839,
+   0.51
+  ],
+  "day1_plus_quick_reteach": [
+   0.886,
+   0.664
+  ],
+  "quick_reteach_only": [
+   0.764,
+   0.644
+  ]
+ }
+}

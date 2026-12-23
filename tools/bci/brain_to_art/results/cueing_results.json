@@ -1,0 +1,24 @@
+{
+ "people": 49,
+ "brain": {
+  "own_teaching_day1_to_day2": 0.496,
+  "own_people_over_65pct": 2,
+  "own_n": 42,
+  "no_teaching_other_people": 0.493,
+  "cross_over_65pct": 0
+ },
+ "eye": {
+  "own_teaching_day1_to_day2": 0.524,
+  "own_people_over_65pct": 3,
+  "own_n": 42,
+  "no_teaching_other_people": 0.51,
+  "cross_over_65pct": 1
+ },
+ "both": {
+  "own_teaching_day1_to_day2": 0.52,
+  "own_people_over_65pct": 2,
+  "own_n": 42,
+  "no_teaching_other_people": 0.488,
+  "cross_over_65pct": 0
+ }
+}

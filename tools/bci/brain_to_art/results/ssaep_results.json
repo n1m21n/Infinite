@@ -1,0 +1,23 @@
+{
+ "subject1": {
+  "trials": 193,
+  "notrain_1s_1=30Hz": 0.771,
+  "notrain_1s_1=20Hz": 0.229,
+  "taught5_1s": 0.757,
+  "per_sensor_1s": [
+   0.844,
+   0.456,
+   0.502,
+   0.741
+  ],
+  "notrain_2s_1=30Hz": 0.843,
+  "notrain_2s_1=20Hz": 0.157,
+  "taught5_2s": 0.843,
+  "per_sensor_2s": [
+   0.864,
+   0.482,
+   0.513,
+   0.84
+  ]
+ }
+}
