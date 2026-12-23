@@ -25,6 +25,7 @@
 #include "nodes/SceneNodes.h"
 #include "nodes/SimulationNodes.h"
 #include "nodes/SmokeNode.h"
+#include "platform/AppPaths.h"
 
 namespace app::api
 {
@@ -499,7 +500,7 @@ namespace app::api
          while (text.size() % kWord != 0)
             text.push_back(' ');
          const std::string path = p.value("path", std::string());
-         std::ofstream f(path, std::ios::binary);
+         std::ofstream f(AppPaths::FsPath(path), std::ios::binary);
          const auto word = [&](uint32_t v) { f.write((const char*)&v, 4); };
          word(0x46546C67), word(2), word((uint32_t)(kGlbHead + text.size() + bin.size()));
          word((uint32_t)text.size()), word(0x4E4F534A), f.write(text.data(), (std::streamsize)text.size());

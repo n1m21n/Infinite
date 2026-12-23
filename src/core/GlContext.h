@@ -1,5 +1,9 @@
 #pragma once
 
+// Keep glfw3.h from pulling legacy <GL/gl.h> ahead of core/gl3.h (glad / OpenGL/gl3.h).
+#ifndef GLFW_INCLUDE_NONE
+#define GLFW_INCLUDE_NONE
+#endif
 #include <GLFW/glfw3.h>
 
 // The window whose graphics this thread draws with. Without a screen session
