@@ -220,9 +220,10 @@ void RunVisualStressTest(int frameId, GLFWwindow* window)
       return;
    }
 
-   // Bypass hands the input on; un-bypass brings the picture back.
+   // Bypass hands the input on; un-bypass brings the picture back. A module with two or more
+   // inputs never bypasses (CanBypass), so it has nothing to check here.
    ImageCable* in = InputCountFor(*gn) > 0 ? CableFor(*gn, 0) : nullptr;
-   if (in != nullptr)
+   if (in != nullptr && CanBypass(*gn))
    {
       node->bypassed = true;
       cook(1);

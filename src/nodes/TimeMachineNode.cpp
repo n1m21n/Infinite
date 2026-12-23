@@ -26,8 +26,8 @@ namespace
       "uniform int uHead;\n"
       "uniform int uInvert;\n"
       "vec4 frame(int age) {\n"
-      "   int layer = (uHead - 1 - age) % uLength;\n"
-      "   if (layer < 0) layer += uLength;\n"
+      // % with a negative operand is undefined in GLSL: add uLength first.
+      "   int layer = (uHead - 1 - age + uLength) % uLength;\n"
       "   return texelFetch(uRing, ivec3(ivec2(gl_FragCoord.xy), layer), 0);\n"
       "}\n"
       "void main() {\n"

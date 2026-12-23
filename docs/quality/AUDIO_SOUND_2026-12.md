@@ -13,7 +13,7 @@ harmonic, relative to the fundamental.
 | Analog FM 0.3, Wavetable pinch, Saturator tube>tape>diode, Ring Mod analog | -43 to -53 dB | audible on high notes |
 | Wavetable sync, bend+ (saw) at 1.75 kHz | -41 to -46 dB | audible on high notes |
 | Wavetable asym+ 100% at 1.75 kHz | -15 to -16 dB | weakest case |
-| FM default patch at 1.75 kHz | -34.5 dB | measured with a decaying envelope, so overstated; re-measuring held |
+| FM default patch at 1.75 kHz, envelope held | -82 dB | clean |
 
 ## Filter at full resonance (Q 18, 1 kHz)
 

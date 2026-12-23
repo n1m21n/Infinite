@@ -642,12 +642,15 @@ jobs:
           grep -E "VISUALSTRESS|VISUAL STRESS|\[visualstress\]" visualstress.log
           grep -q "VISUAL STRESS OK" visualstress.log
 
-      - name: Compositing audit (report)
+      # Only the Time Machine flags fail the job; the rest is a report.
+      - name: Compositing audit
         if: ${{ !cancelled() && matrix.compiler == 'clang' }}
-        continue-on-error: true
         timeout-minutes: 15
         run: |
-          INFINITE_COMPAUDIT=1 xvfb-run -a build-linux/Infinite 2>/dev/null | grep COMPAUDIT
+          INFINITE_COMPAUDIT=1 xvfb-run -a build-linux/Infinite > compaudit.log 2>/dev/null || true
+          grep COMPAUDIT compaudit.log
+          grep -q "COMPAUDIT TIMEMACHINE ramp map, length 8" compaudit.log
+          ! grep -q "COMPAUDIT FLAG TIMEMACHINE" compaudit.log
 
       # CPU per audio module, 1 and 8 voices: a report, not a gate.
       - name: Audio module cost (report)
