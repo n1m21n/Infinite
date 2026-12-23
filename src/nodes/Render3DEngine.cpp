@@ -57,6 +57,9 @@ struct Render3DNode::EngineState
    std::vector<size_t> meshTris;
    unsigned frame = 0;
    unsigned int readFbo = 0;
+   unsigned int depthProg = 0, depthVao = 0, depthVbo = 0, depthEbo = 0;
+   int depthMvpLoc = -1;
+   bool depthTried = false;
    bool failed = false;
    unsigned long long sceneHash = 0;
    int settled = 0;   // path-traced samples since the scene last changed
@@ -89,6 +92,14 @@ void Render3DNode::ReleaseEngine()
       return;
    if (mEng->readFbo != 0)
       glDeleteFramebuffers(1, &mEng->readFbo);
+   if (mEng->depthProg != 0)
+      glDeleteProgram(mEng->depthProg);
+   if (mEng->depthVao != 0)
+      glDeleteVertexArrays(1, &mEng->depthVao);
+   if (mEng->depthVbo != 0)
+      glDeleteBuffers(1, &mEng->depthVbo);
+   if (mEng->depthEbo != 0)
+      glDeleteBuffers(1, &mEng->depthEbo);
    delete mEng;
    mEng = nullptr;
 }
@@ -1316,6 +1327,113 @@ bool Render3DNode::CookEngine(int frameId)
    glBlitFramebuffer(0, 0, w, h, 0, 0, w, h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
    glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+   // Fill mDepthTex when a downstream node (Smoke, Volume, 3D View overlays) asked for depth.
+   mDepthResolved = false;
+   if (mDepthWanted && mDepthTex != 0 && mFbo != 0)
+   {
+      if (!E.depthTried)
+      {
+         E.depthTried = true;
+         const char* vsSrc =
+            "#version 330 core\n"
+            "layout(location=0) in vec3 aPos;\n"
+            "uniform mat4 uMvp;\n"
+            "void main(){ gl_Position = uMvp * vec4(aPos, 1.0); }\n";
+         const char* fsSrc = "#version 330 core\nvoid main(){}\n";
+         auto makeShader = [](GLenum type, const char* src) {
+            GLuint s = glCreateShader(type);
+            glShaderSource(s, 1, &src, nullptr);
+            glCompileShader(s);
+            GLint ok = 0;
+            glGetShaderiv(s, GL_COMPILE_STATUS, &ok);
+            if (!ok) { glDeleteShader(s); return (GLuint)0; }
+            return s;
+         };
+         GLuint vs = makeShader(GL_VERTEX_SHADER, vsSrc);
+         GLuint fs = makeShader(GL_FRAGMENT_SHADER, fsSrc);
+         if (vs && fs)
+         {
+            GLuint p = glCreateProgram();
+            glAttachShader(p, vs); glAttachShader(p, fs);
+            glLinkProgram(p);
+            GLint ok = 0;
+            glGetProgramiv(p, GL_LINK_STATUS, &ok);
+            if (ok) { E.depthProg = p; E.depthMvpLoc = glGetUniformLocation(p, "uMvp"); }
+            else glDeleteProgram(p);
+         }
+         if (vs) glDeleteShader(vs);
+         if (fs) glDeleteShader(fs);
+         if (E.depthProg != 0)
+         {
+            glGenVertexArrays(1, &E.depthVao);
+            glGenBuffers(1, &E.depthVbo);
+            glGenBuffers(1, &E.depthEbo);
+            glBindVertexArray(E.depthVao);
+            glBindBuffer(GL_ARRAY_BUFFER, E.depthVbo);
+            glEnableVertexAttribArray(0);
+            glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (const void*)0);
+            glBindVertexArray(0);
+         }
+      }
+      if (E.depthProg != 0)
+      {
+         GLint prevFbo = 0, prevProg = 0, prevVao = 0, prevVp[4] = {};
+         GLboolean prevColor[4] = {}, prevDepthMask = GL_TRUE;
+         const GLboolean prevDepthTest = glIsEnabled(GL_DEPTH_TEST);
+         const GLboolean prevCull = glIsEnabled(GL_CULL_FACE);
+         glGetIntegerv(GL_FRAMEBUFFER_BINDING, &prevFbo);
+         glGetIntegerv(GL_CURRENT_PROGRAM, &prevProg);
+         glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &prevVao);
+         glGetIntegerv(GL_VIEWPORT, prevVp);
+         glGetBooleanv(GL_COLOR_WRITEMASK, prevColor);
+         glGetBooleanv(GL_DEPTH_WRITEMASK, &prevDepthMask);
+
+         glBindFramebuffer(GL_FRAMEBUFFER, mFbo);
+         glViewport(0, 0, w, h);
+         glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
+         glEnable(GL_DEPTH_TEST);
+         glDepthMask(GL_TRUE);
+         glDisable(GL_CULL_FACE);
+         glClear(GL_DEPTH_BUFFER_BIT);
+         glUseProgram(E.depthProg);
+         glBindVertexArray(E.depthVao);
+         glBindBuffer(GL_ARRAY_BUFFER, E.depthVbo);
+         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, E.depthEbo);
+
+         Mat4 vp;
+         std::memcpy(vp.m, fr.viewProj, 64);
+         int lastMesh = -1;
+         for (const engine::Instance& in : fr.instances)
+         {
+            if (in.opacity < 0.5f || in.mesh < 0 || in.mesh >= (int)mDraw.size() || balls[(size_t)in.mesh])
+               continue;
+            const Mesh& mesh = mDraw[(size_t)in.mesh]->GetMesh();
+            if (mesh.vertices.empty() || mesh.indices.empty())
+               continue;
+            if (in.mesh != lastMesh)
+            {
+               glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)(mesh.vertices.size() * sizeof(Vertex)), mesh.vertices.data(), GL_STREAM_DRAW);
+               glBufferData(GL_ELEMENT_ARRAY_BUFFER, (GLsizeiptr)(mesh.indices.size() * sizeof(unsigned int)), mesh.indices.data(), GL_STREAM_DRAW);
+               lastMesh = in.mesh;
+            }
+            Mat4 model;
+            std::memcpy(model.m, in.model, 64);
+            const Mat4 mvp = Mat4::Multiply(vp, model);
+            glUniformMatrix4fv(E.depthMvpLoc, 1, GL_FALSE, mvp.m);
+            glDrawElements(GL_TRIANGLES, (GLsizei)mesh.indices.size(), GL_UNSIGNED_INT, nullptr);
+         }
+
+         glColorMask(prevColor[0], prevColor[1], prevColor[2], prevColor[3]);
+         glDepthMask(prevDepthMask);
+         if (!prevDepthTest) glDisable(GL_DEPTH_TEST);
+         if (prevCull) glEnable(GL_CULL_FACE);
+         glViewport(prevVp[0], prevVp[1], prevVp[2], prevVp[3]);
+         glBindVertexArray((GLuint)prevVao);
+         glUseProgram((GLuint)prevProg);
+         glBindFramebuffer(GL_FRAMEBUFFER, (GLuint)prevFbo);
+         mDepthResolved = true;
+      }
+   }
    mRevision = NextTextureRevision();
    mHasSceneBuilt = false;
    if (profNow)
