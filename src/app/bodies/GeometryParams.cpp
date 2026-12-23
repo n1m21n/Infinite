@@ -948,7 +948,7 @@ namespace app
       Ui::DrawParams(n, kParticleSystemParamsRows2);
 
       bool psSaved = false;
-      const bool psOpen = BeginAdvancedFold("showMoreParticles", n->groundEnabled ? 17 : 14, 2, psSaved);   // forces + over life + emit/time
+      const bool psOpen = BeginAdvancedFold("showMoreParticles", n->groundEnabled || n->collider != nullptr ? 17 : 14, 2, psSaved);   // forces + over life + emit/time
       if (psOpen)
          NodeSeparator("forces");
       Ui::DrawParams(n, kParticleSystemParamsRows3);
@@ -964,7 +964,7 @@ namespace app
       if (psOpen)
          NodeSeparator("ground");
       Ui::DrawParam(n, ParticleSystemParamsRow::Toggle<&ParticleSystemNode::groundEnabled>("collide with ground"));
-      if (n->groundEnabled)
+      if (n->groundEnabled || n->collider != nullptr)   // a mesh on the collider pin shares the bounce and friction
          Ui::DrawParams(n, kParticleSystemParamsRows6);
       gParamRegisterOnly = psSaved;
 
@@ -3566,6 +3566,7 @@ namespace app
          Render3DParamsRow::Toggle<&Render3DNode::lightFollows>("light follows"),
          Render3DParamsRow::Toggle<&Render3DNode::lighterFar>("lighter far copies"),
          Render3DParamsRow::Toggle<&Render3DNode::meshColours>("mesh colours"),
+         Render3DParamsRow::Toggle<&Render3DNode::enginePoints>("loose points"),
       };
    }
 

@@ -25,7 +25,7 @@ public:
    static INode* Create() { return new Scene3DNode(); }
    Scene3DNode();
    ~Scene3DNode() override;
-   void BeforeLoadRev3() override { mRender.meshColours = false; }
+   void BeforeLoadRev3() override { mRender.meshColours = false; mRender.enginePoints = false; }
 
    enum class Kind { Missing, Geometry, Camera, Light, Picture };   // Picture: any node with a 2D output, shown on a plane
 

@@ -156,7 +156,7 @@ namespace Walker
       }
    }
 
-   double Rise3::Floor(double along) const { return mGround.Height(mFrom.x + std::cos(mHeading) * along - std::sin(mHeading) * mAcross); }
+   double Rise3::Floor(double along) const { return mGround.Height(mFrom.x + std::cos(mHeading) * along - std::sin(mHeading) * mAcross, mFrom.z + std::sin(mHeading) * along + std::cos(mHeading) * mAcross); }
 
    Rise3::Rise3(const Body3& fallen, const Skill3& skill, const Ground& ground)
       : mGround(ground)
@@ -176,7 +176,7 @@ namespace Walker
       mKeys.push_back(first), mAt.push_back(0.0);
       const Moment* moments = mBack ? kBack : kFront;
       const int count = mBack ? (int)std::size(kBack) : (int)std::size(kFront);
-      const double tilt = std::atan(ground.steps > 0 ? 0.0 : ground.Slope(mFrom.x + c * lies + sideX) * c);
+      const double tilt = ground.field ? std::atan((Floor(lies + 0.3) - Floor(lies - 0.3)) / 0.6) : std::atan(ground.steps > 0 ? 0.0 : ground.Slope(mFrom.x + c * lies + sideX) * c);
       for (int i = 0; i < count; i++)
       {
          const Moment& m = moments[i];
@@ -277,7 +277,7 @@ namespace Walker
    {
       const Pose3 p = Posed(time, 0.0);
       double deep = 0.0;
-      const auto under = [&](const Vec3& q, double thick) { deep = std::max(deep, mGround.Height(q.x) + thick - q.y); };
+      const auto under = [&](const Vec3& q, double thick) { deep = std::max(deep, mGround.Height(q.x, q.z) + thick - q.y); };
       under(p.hips, kSeat);
       for (int l = 0; l < 2; l++)
       {

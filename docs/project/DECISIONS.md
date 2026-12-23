@@ -4,6 +4,13 @@ The owner's standing decisions that still steer work. Newest first. Add one only
 to a later session; plan-level detail belongs in the plan doc, not here.
 
 ## Product and direction
+- 2026-12-23 Agent: `--describe` holds the transport still and does not paint the cards; 76 s to 20 s on an M2, same answer. Simulations used to run during a listing, which took over 10 minutes on GitHub's Linux machine.
+- 2026-12-23 Owner: this session stops here and a new one finishes rendering, simulation and the character. Handoff: `docs/plans/3d-goals/NEXT_SESSION.md`.
+- 2026-12-23 Agent (inside signed-off plan, 3D goals): the Metal engine draws loose points (Particle System, Sand, Snow) as small balls ("loose points" on Render 3D and 3D View). Before this they were missing from engines 2 and 3. On for new renders, off for patches saved before file revision 3. The old path tracer (engine 1) still skips them.
+- 2026-12-23 Agent (inside signed-off plan, character basics 4): Rigid Bodies has a walker input; figure and boxes push each other. The push on a box is capped at about the figure's own weight, or a heavy box threw the figure in the air.
+- 2026-12-23 Agent: skipping faint shadow rays was tried on the train garden (1200x1488, 64 samples) and taken out: 61.8 s with, 60.4 s without, same picture.
+- 2026-12-23 Agent (inside signed-off plan, character basics 1): the Walker has a ground input and walks on any shape or terrain. Steady on flat and gentle ground, falls on stairs and rubble; corrections added on top of the tuned reflexes made it worse, so the next step is tuning on mixed ground. Numbers: `docs/plans/3d-goals/CHARACTER_BASICS.md`.
+- 2026-12-23 Agent (inside signed-off plan, sim 10x D3.4): Particle System has a collider input; with nothing wired nothing changes.
 - 2026-12-23 Owner: the agent API gets a session of its own; rendering, simulation and the 3D character stay together. Python stays the script client, the commands stay in C++. Handoff: `docs/plans/agent-api/START_HERE.md`.
 - 2026-12-23 Owner: work must fit an 8 GB Mac. One heavy job at a time; training is short, small and started by hand, never queued. The character learns fundamentals (balance, contact, stepping, reaching) and expands from there: `docs/plans/3d-goals/CHARACTER_BASICS.md`.
 - 2026-12-23 Agent (inside signed-off plan, 3D goals A9): the app also runs as a server with no screen session (Mac: graphics straight from the system; Linux: EGL without a display, not tried yet). The engine core is not split into its own library: the server and the window are the same program and already share every line, so a split would add risk and change nothing for the user.

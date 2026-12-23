@@ -429,11 +429,13 @@ namespace app
       if (dynamic_cast<ClothNode*>(gn.node.get()) != nullptr)
          return 3; // geo, optional collider, optional wind
       if (dynamic_cast<ParticleSystemNode*>(gn.node.get()) != nullptr)
-         return 2; // optional geometry to be born on, optional wind
+         return 3; // optional geometry to be born on, optional wind, optional collider
       if (dynamic_cast<WindFieldNode*>(gn.node.get()) != nullptr)
          return 1; // another Wind Field
+      if (dynamic_cast<WalkerNode*>(gn.node.get()) != nullptr)
+         return 1; // optional ground to walk on
       if (dynamic_cast<RigidBodyNode*>(gn.node.get()) != nullptr)
-         return 1;
+         return 2; // the pieces, optional walker that bumps into them
       if (dynamic_cast<JoinGeometryNode*>(gn.node.get()) != nullptr)
          return JoinGeometryNode::kSlots;
       if (dynamic_cast<MetaBallNode*>(gn.node.get()) != nullptr)

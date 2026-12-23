@@ -27,6 +27,9 @@ namespace
    // otherwise hand the accumulator a huge dt and make the simulation run a
    // thousand steps at once to catch up. Time is dropped instead.
    const float kMaxCatchUp = 0.25f;
+
+   // Most pieces a particle's step is cut into while it flies near a collider.
+   constexpr int kColliderHops = 4;
 }
 
 const std::vector<std::string>& ParticleSystemNode::EmitShapeNames() { return kEmitShapeNames; }
@@ -255,6 +258,7 @@ void ParticleSystemNode::StepRange(size_t begin, size_t end, float dt)
    const float sCurve = std::max(0.05f, sizeCurve);
    const float cCurve = std::max(0.05f, colorCurve);
    const bool windy = !mFields.empty();
+   const bool solid = collider != nullptr && mCol.Active();
    const simshared::WindUse use = SimForces::Use(mFields, mSimSeconds);
 
    for (size_t i = begin; i < end; i++)
@@ -294,9 +298,50 @@ void ParticleSystemNode::StepRange(size_t begin, size_t end, float dt)
       p.vy *= dragFactor;
       p.vz *= dragFactor;
 
-      p.px += p.vx * dt;
-      p.py += p.vy * dt;
-      p.pz += p.vz * dt;
+      if (solid)
+      {
+         // Short hops, so a fast particle meets a thin wall instead of stepping over it.
+         const simshared::ColliderP& g = mCol.Params();
+         const float hop = std::sqrt(p.vx * p.vx + p.vy * p.vy + p.vz * p.vz) * dt;
+         const int hops = std::max(1, std::min(kColliderHops, (int)std::ceil(hop / (g.lo.w * 0.5f))));
+         const float hdt = dt / (float)hops;
+         for (int h = 0; h < hops; h++)
+         {
+            p.px += p.vx * hdt;
+            p.py += p.vy * hdt;
+            p.pz += p.vz * hdt;
+            const simshared::ColliderHit hit = simshared::colliderNear(mCol.Tris().As<simshared::float4>(), mCol.GridTri().As<unsigned int>(), mCol.GridDist().As<float>(),
+                                                                       g, simshared::float3(p.px, p.py, p.pz), 0.0f, mColReach);
+            if (hit.found == 0 || hit.side >= 0.0f || hit.dist > mColReach)
+               continue;
+            // How fast the surface itself moves there, so a swung bat throws what it hits.
+            const Mat4& b = mColBack;
+            const float sx = (p.px - (b.m[0] * p.px + b.m[4] * p.py + b.m[8] * p.pz + b.m[12])) * mColRate;
+            const float sy = (p.py - (b.m[1] * p.px + b.m[5] * p.py + b.m[9] * p.pz + b.m[13])) * mColRate;
+            const float sz = (p.pz - (b.m[2] * p.px + b.m[6] * p.py + b.m[10] * p.pz + b.m[14])) * mColRate;
+            float rx = p.vx - sx, ry = p.vy - sy, rz = p.vz - sz;
+            const float nx = hit.normal.x, ny = hit.normal.y, nz = hit.normal.z;
+            const float into = rx * nx + ry * ny + rz * nz;
+            if (into >= 0.0f)
+               continue;   // already on its way out (born inside, or behind an open sheet)
+            rx -= into * nx; ry -= into * ny; rz -= into * nz;
+            const float slide = std::sqrt(rx * rx + ry * ry + rz * rz);
+            const float keep = slide > 1e-6f ? std::max(0.0f, 1.0f + groundFriction * into * (1.0f + groundBounce) / slide) : 0.0f;
+            const float out = -groundBounce * into;
+            p.vx = sx + rx * keep + nx * out;
+            p.vy = sy + ry * keep + ny * out;
+            p.vz = sz + rz * keep + nz * out;
+            p.px -= hit.side * nx;
+            p.py -= hit.side * ny;
+            p.pz -= hit.side * nz;
+         }
+      }
+      else
+      {
+         p.px += p.vx * dt;
+         p.py += p.vy * dt;
+         p.pz += p.vz * dt;
+      }
 
       if (groundEnabled && p.py < groundHeight)
       {
@@ -660,8 +705,74 @@ namespace
       "   return a * fall;\n"
       "}\n";
 
+   // nodes/SimCollide.h's nearest-triangle query, reading its grid and triangles from textures.
+   const char* const kParticleColliderGlsl =
+      "uniform sampler2D uColGrid;\n"
+      "uniform sampler2D uColTris;\n"
+      "uniform vec4 uColLo;\n"       // corner, cell size
+      "uniform ivec3 uColSize;\n"
+      "uniform float uColReach;\n"
+      "uniform mat4 uColBack;\n"
+      "uniform float uColRate;\n"
+      "vec2 colGrid(ivec3 g) {\n"
+      "   int j = g.x + uColSize.x * (g.y + uColSize.y * g.z);\n"
+      "   return texelFetch(uColGrid, ivec2(j & 2047, j >> 11), 0).xy;\n"
+      "}\n"
+      "vec3 colTri(int j) { return texelFetch(uColTris, ivec2(j & 2047, j >> 11), 0).xyz; }\n"
+      "vec3 colClosest(vec3 p, vec3 a, vec3 b, vec3 c) {\n"
+      "   vec3 ab = b - a, ac = c - a, ap = p - a;\n"
+      "   float d1 = dot(ab, ap), d2 = dot(ac, ap);\n"
+      "   if (d1 <= 0.0 && d2 <= 0.0) return a;\n"
+      "   vec3 bp = p - b;\n"
+      "   float d3 = dot(ab, bp), d4 = dot(ac, bp);\n"
+      "   if (d3 >= 0.0 && d4 <= d3) return b;\n"
+      "   float vc = d1 * d4 - d3 * d2;\n"
+      "   if (vc <= 0.0 && d1 >= 0.0 && d3 <= 0.0) return a + ab * (d1 / (d1 - d3));\n"
+      "   vec3 cp = p - c;\n"
+      "   float d5 = dot(ab, cp), d6 = dot(ac, cp);\n"
+      "   if (d6 >= 0.0 && d5 <= d6) return c;\n"
+      "   float vb = d5 * d2 - d1 * d6;\n"
+      "   if (vb <= 0.0 && d2 >= 0.0 && d6 <= 0.0) return a + ac * (d2 / (d2 - d6));\n"
+      "   float va = d3 * d6 - d5 * d4;\n"
+      "   if (va <= 0.0 && d4 - d3 >= 0.0 && d5 - d6 >= 0.0) return b + (c - b) * ((d4 - d3) / ((d4 - d3) + (d5 - d6)));\n"
+      "   float denom = 1.0 / (va + vb + vc);\n"
+      "   return a + ab * (vb * denom) + ac * (vc * denom);\n"
+      "}\n"
+      "void collide(inout vec3 p, inout vec3 vel) {\n"
+      "   vec3 f = (p - uColLo.xyz) / uColLo.w;\n"
+      "   if (!all(greaterThanEqual(f, vec3(0.0)))) return;\n"
+      "   if (any(greaterThanEqual(f, vec3(uColSize - 1)))) return;\n"
+      "   ivec3 c = ivec3(f);\n"
+      "   float d = colGrid(ivec3(f + 0.5)).y;\n"
+      "   if (d > uColLo.w * 0.9 || d < -(uColReach + uColLo.w * 0.9)) return;\n"
+      "   float bestD = 1e30, bestSide = 0.0;\n"
+      "   vec3 n = vec3(0.0);\n"
+      "   int last = -1, best = -1;\n"
+      "   for (int k = 0; k < 8; k++) {\n"
+      "      int t = int(colGrid(c + ivec3(k & 1, (k >> 1) & 1, k >> 2)).x);\n"
+      "      if (t < 0 || t == last || t == best) continue;\n"
+      "      last = t;\n"
+      "      vec3 off = p - colClosest(p, colTri(t * 4), colTri(t * 4 + 1), colTri(t * 4 + 2));\n"
+      "      float dist = length(off);\n"
+      "      vec3 tn = colTri(t * 4 + 3);\n"
+      "      float side = dot(off, tn);\n"
+      "      bool tie = abs(dist - bestD) <= 1e-4 * uColLo.w;\n"
+      "      if (tie ? abs(side) > abs(bestSide) : dist < bestD) { bestD = dist; bestSide = side; n = tn; best = t; }\n"
+      "   }\n"
+      "   if (best < 0 || bestSide >= 0.0 || bestD > uColReach) return;\n"
+      "   vec3 surface = (p - (uColBack * vec4(p, 1.0)).xyz) * uColRate;\n"
+      "   vec3 rel = vel - surface;\n"
+      "   float into = dot(rel, n);\n"
+      "   if (into >= 0.0) return;\n"
+      "   rel -= into * n;\n"
+      "   float slide = length(rel);\n"
+      "   rel *= slide > 1e-6 ? max(0.0, 1.0 + uGroundSet.z * into * (1.0 + uGroundSet.y) / slide) : 0.0;\n"
+      "   vel = surface + rel - n * (uGroundSet.y * into);\n"
+      "   p -= n * bestSide;\n"
+      "}\n";
+
    // Without extras the text is the one every older patch has always run.
-   std::string ParticleSimSource(bool extras)
+   std::string ParticleSimSource(bool extras, bool solid)
    {
       return std::string(
          "#version 150\n"
@@ -700,7 +811,7 @@ namespace
          "out vec4 outA;\n"
          "out vec4 outB;\n"
          "out vec4 outC;\n") +
-         kParticleCommonGlsl + (extras ? kParticleExtrasGlsl : "") +
+         kParticleCommonGlsl + (extras ? kParticleExtrasGlsl : "") + (solid ? kParticleColliderGlsl : "") +
          "vec4 tableTexel(int j) { return texelFetch(uEmitTable, ivec2(j % uEmitTexW, j / uEmitTexW), 0); }\n"
          "void main() {\n"
          "   ivec2 cell = ivec2(gl_FragCoord.xy);\n"
@@ -776,8 +887,11 @@ namespace
          "            vel.y += noise3(p.y * s + 31.4, p.z * s, p.x * s) * uTurb * uDt;\n"
          "            vel.z += noise3(p.z * s, p.x * s + 17.1, p.y * s) * uTurb * uDt;\n"
          "         }\n"
-         "         vel *= uDragFactor;\n"
-         "         a.xyz += vel * uDt;\n" +
+         "         vel *= uDragFactor;\n" +
+         (solid ? "         int hops = clamp(int(ceil(length(vel) * uDt / (uColLo.w * 0.5))), 1, " + std::to_string(kColliderHops) + ");\n"
+                  "         float hdt = uDt / float(hops);\n"
+                  "         for (int h = 0; h < hops; h++) { a.xyz += vel * hdt; collide(a.xyz, vel); }\n"
+                : std::string("         a.xyz += vel * uDt;\n")) +
          (extras ? "         if (uGround == 1 && a.y < uGroundSet.x) {\n"
                    "            a.y = uGroundSet.x;\n"
                    "            if (vel.y < 0.0) {\n"
@@ -931,6 +1045,8 @@ ParticleSystemNode::~ParticleSystemNode()
       glDeleteProgram(mSimProgram);
    if (mSimExtrasProgram != 0)
       glDeleteProgram(mSimExtrasProgram);
+   if (mSimCollideProgram != 0)
+      glDeleteProgram(mSimCollideProgram);
    if (mPresentProgram != 0)
       glDeleteProgram(mPresentProgram);
    if (mBoundsProgram != 0)
@@ -962,6 +1078,9 @@ void ParticleSystemNode::ReleaseGpu()
       glDeleteSync((GLsync)mBoundsSync);
    mBoundsSync = nullptr;
    mBoundsPending = false;
+   DeleteStateTexture(mColGridTex);
+   DeleteStateTexture(mColTriTex);
+   mColTexStamp = 0;
    DeleteStateTexture(mEmitTex);
    mEmitTexCount = 0;
    mEmitTexStamp = 0;
@@ -980,7 +1099,7 @@ bool ParticleSystemNode::EnsureGpu(int alloc, int cap)
    if (mSimProgram == 0 || mPresentProgram == 0 || mBoundsProgram == 0)
    {
       if (mSimProgram == 0)
-         mSimProgram = GLUtil::CompileProgram(ParticleSimSource(false).c_str());
+         mSimProgram = GLUtil::CompileProgram(ParticleSimSource(false, false).c_str());
       if (mPresentProgram == 0)
          mPresentProgram = GLUtil::CompileProgram(kParticlePresentSource);
       if (mBoundsProgram == 0)
@@ -1077,6 +1196,68 @@ void ParticleSystemNode::ClearGpuState()
    mGpuPoints.liveCount = 0;
 }
 
+// The collider as triangles and a nearest-triangle grid, made again only when the mesh or its place changes.
+// Bench::GpuMem tracks both textures through the state-texture helpers.
+void ParticleSystemNode::RefreshCollider(float frameSeconds)
+{
+   const Mat4 model = collider != nullptr ? collider->GetModelMatrix() : Mat4::Identity();
+   const bool had = mCol.Active();
+   const bool moved = had && collider != nullptr && !(model == mColModel);
+   mColRate = 0.0f;
+   if (moved && frameSeconds > 0.0f)
+   {
+      mColBack = Mat4::Multiply(mColModel, Mat4::Inverse(model));
+      mColRate = 1.0f / frameSeconds;
+   }
+   mColModel = model;
+   if (!mColMesh.Refresh(collider))
+      return;
+   mColStamp++;
+   const std::vector<float>& tris = mColMesh.Tris();
+   float lo[3] = { 1e30f, 1e30f, 1e30f }, hi[3] = { -1e30f, -1e30f, -1e30f };
+   for (size_t i = 0; i < tris.size(); i++)
+   {
+      lo[i % 3] = std::min(lo[i % 3], tris[i]);
+      hi[i % 3] = std::max(hi[i % 3], tris[i]);
+   }
+   const float longest = tris.empty() ? 0.0f : std::max(hi[0] - lo[0], std::max(hi[1] - lo[1], hi[2] - lo[2]));
+   mColReach = longest * 0.1f;   // deeper than this it is more likely across a thin wall than through it
+   mCol.Build(tris, mColMesh.Normals(), 0.0f, mColReach);
+}
+
+void ParticleSystemNode::UploadCollider()
+{
+   if (mColTexStamp == mColStamp && mColGridTex != 0)
+      return;
+   mColTexStamp = mColStamp;
+   constexpr int kTexW = 2048;
+   const simshared::ColliderP& g = mCol.Params();
+   const size_t nodes = (size_t)g.size.x * (size_t)g.size.y * (size_t)g.size.z;
+   const int gridRows = (int)((nodes + kTexW - 1) / kTexW);
+   std::vector<float> data((size_t)gridRows * kTexW * 2, -1.0f);
+   const unsigned int* tri = mCol.GridTri().As<unsigned int>();
+   const float* dist = mCol.GridDist().As<float>();
+   for (size_t i = 0; i < nodes; i++)
+   {
+      data[i * 2] = tri[i] == 0xffffffffu ? -1.0f : (float)tri[i];
+      data[i * 2 + 1] = dist[i];
+   }
+   DeleteStateTexture(mColGridTex);
+   mColGridTex = MakeStateTexture(kTexW, gridRows, GL_RG32F, "ParticleSystem_ColliderGrid");
+   glBindTexture(GL_TEXTURE_2D, mColGridTex);
+   glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, kTexW, gridRows, GL_RG, GL_FLOAT, data.data());
+
+   const size_t texels = (size_t)g.size.w * 4;
+   const int triRows = (int)((texels + kTexW - 1) / kTexW);
+   data.assign((size_t)triRows * kTexW * 4, 0.0f);
+   std::copy(mCol.Tris().As<float>(), mCol.Tris().As<float>() + texels * 4, data.begin());
+   DeleteStateTexture(mColTriTex);
+   mColTriTex = MakeStateTexture(kTexW, triRows, GL_RGBA32F, "ParticleSystem_ColliderTris");
+   glBindTexture(GL_TEXTURE_2D, mColTriTex);
+   glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, kTexW, triRows, GL_RGBA, GL_FLOAT, data.data());
+   glBindTexture(GL_TEXTURE_2D, 0);
+}
+
 void ParticleSystemNode::GpuStep(float dt, int births)
 {
    const int cap = mGpuCap;
@@ -1131,16 +1312,22 @@ void ParticleSystemNode::GpuStep(float dt, int births)
    target.w = mGpuPoints.texW;
    target.h = mGpuTexH;
    target.internalFormat = GL_RGBA32F;
-   // Wind and the ground live in a second program, built the first time either is used.
-   const bool extras = groundEnabled || !mFields.empty();
+   // Wind and the ground live in a second program, a mesh collider in a third, each built the first time it is used.
+   const bool wantSolid = collider != nullptr && mCol.Active();
+   if (wantSolid && mSimCollideProgram == 0)
+      mSimCollideProgram = GLUtil::CompileProgram(ParticleSimSource(true, true).c_str());
+   const bool solid = wantSolid && mSimCollideProgram != 0;
+   if (solid)
+      UploadCollider();
+   const bool extras = !solid && (groundEnabled || !mFields.empty());
    if (extras && mSimExtrasProgram == 0)
-      mSimExtrasProgram = GLUtil::CompileProgram(ParticleSimSource(true).c_str());
-   const bool useExtras = extras && mSimExtrasProgram != 0;
-   const unsigned int prog = useExtras ? mSimExtrasProgram : mSimProgram;
+      mSimExtrasProgram = GLUtil::CompileProgram(ParticleSimSource(true, false).c_str());
+   const bool useExtras = solid || (extras && mSimExtrasProgram != 0);
+   const unsigned int prog = solid ? mSimCollideProgram : useExtras ? mSimExtrasProgram : mSimProgram;
    GLUtil::RunShaderPass(target, prog, [&]()
    {
       // The linker numbers each program's outputs, so two programs sharing a target route them again.
-      if (mSimExtrasProgram != 0)
+      if (mSimExtrasProgram != 0 || mSimCollideProgram != 0)
       {
          static const char* const kOutputs[3] = { "outA", "outB", "outC" };
          GLenum bufs[3] = { GL_NONE, GL_NONE, GL_NONE };
@@ -1195,8 +1382,19 @@ void ParticleSystemNode::GpuStep(float dt, int births)
          glUniform1i(GLUtil::UniformLoc(prog, "uGround"), groundEnabled ? 1 : 0);
          glUniform3f(GLUtil::UniformLoc(prog, "uGroundSet"), groundHeight, groundBounce, groundFriction);
       }
+      if (solid)
+      {
+         const simshared::ColliderP& g = mCol.Params();
+         BindSampler(prog, "uColGrid", 6, mColGridTex);
+         BindSampler(prog, "uColTris", 7, mColTriTex);
+         glUniform4f(GLUtil::UniformLoc(prog, "uColLo"), g.lo.x, g.lo.y, g.lo.z, g.lo.w);
+         glUniform3i(GLUtil::UniformLoc(prog, "uColSize"), g.size.x, g.size.y, g.size.z);
+         glUniform1f(GLUtil::UniformLoc(prog, "uColReach"), mColReach);
+         glUniformMatrix4fv(GLUtil::UniformLoc(prog, "uColBack"), 1, GL_FALSE, mColBack.m);
+         glUniform1f(GLUtil::UniformLoc(prog, "uColRate"), mColRate);
+      }
    });
-   for (int unit = 5; unit >= 0; unit--)
+   for (int unit = solid ? 7 : 5; unit >= 0; unit--)
    {
       glActiveTexture(GL_TEXTURE0 + unit);
       glBindTexture(GL_TEXTURE_2D, 0);
@@ -1456,6 +1654,8 @@ void ParticleSystemNode::CookIfNeeded(int frameId)
    if (auto* upstream = dynamic_cast<INode*>(emitSource))
       upstream->CookIfNeeded(frameId);
    SimForces::Collect(windSource, frameId, mFields);
+   if (auto* solid = dynamic_cast<INode*>(collider))
+      solid->CookIfNeeded(frameId);
 
    // Bypassed: GetPointCloud() reports nothing, so stepping the emitter would
    // just burn CPU on particles nobody reads. mLastBeats is left frozen; the
@@ -1534,11 +1734,12 @@ void ParticleSystemNode::CookIfNeeded(int frameId)
    const double beats = Transport::Instance().Beats();
    const float bpm = std::max(1.0f, Transport::Instance().Tempo());
    const double now = beats * 60.0 / (double)bpm;
+   RefreshCollider(mLastBeats >= 0.0 && beats > mLastBeats ? (float)((beats - mLastBeats) * 60.0 / (double)bpm) * std::max(0.0f, timeScale) : 0.0f);
 
    // Keys stay good while nothing that shapes the run moves.
    if (useCache)
    {
-      const unsigned long long params = SimParamHash::Of(*this) ^ (mEmitSamplesStamp * 0x9E3779B97F4A7C15ULL) ^ SimForces::Hash(mFields) ^
+      const unsigned long long params = SimParamHash::Of(*this) ^ (mEmitSamplesStamp * 0x9E3779B97F4A7C15ULL) ^ SimForces::Hash(mFields) ^ (mColStamp * 0xC2B2AE3D27D4EB4FULL) ^
                                         (mGpuActive ? 0x5bd1e995ULL : 0ULL);
       if (params != mCacheParams)
       {

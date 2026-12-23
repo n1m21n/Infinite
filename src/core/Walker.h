@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstdint>
+#include <memory>
 #include <vector>
 
 // A walking figure moved by muscles alone, seen from the side.
@@ -59,15 +60,35 @@ namespace Walker
    constexpr double kSteep = 0.17632698;    // rise over run at which the slope sets apply in full: 10 degrees
    constexpr double kStair = 0.10;          // and the stair set, metres a step
 
-   // The ground: a height for each x, made of a slope and steps.
+   // Real ground: the heights of whatever lies around the feet, cut from triangles
+   // on a small square that follows the figure. Highest surface it could step on;
+   // anything overhead is left out.
+   struct Field
+   {
+      static constexpr int kSide = 144;
+      static constexpr double kCell = 0.035;
+      static constexpr double kNothing = -2.0;   // under the middle: a hole or an edge to fall over
+      double x0 = 0, z0 = 0;                // the first cell's place
+      std::vector<float> h;                 // kSide x kSide, x first
+      double Height(double x, double z) const;
+      double MidX() const { return x0 + 0.5 * kCell * (kSide - 1); }
+      double MidZ() const { return z0 + 0.5 * kCell * (kSide - 1); }
+      // Nine numbers a triangle, metres, y up. `feet` is the height it stands at.
+      static std::shared_ptr<const Field> Cut(const std::vector<float>& tris, double x, double z, double feet);
+   };
+
+   // The ground: a height for each x, made of a slope and steps; or, with a
+   // field, a height for each x and z. Only the 3D walker reads a field.
    struct Ground
    {
+      std::shared_ptr<const Field> field;
       double slope = 0.0;                   // rise over run
       double from = 2.0;                    // where slope and steps begin
       double stepRise = 0.0, stepRun = 0.35;
       int steps = 0;
       double Height(double x) const;
       double Slope(double x) const;
+      double Height(double x, double z) const { return field ? field->Height(x, z) : Height(x); }
       double Rise(double x) const;          // the tallest riser within a stride ahead
    };
 

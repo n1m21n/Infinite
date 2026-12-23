@@ -53,6 +53,9 @@ namespace Walker
       constexpr double kWidth = 0.56, kEccentric = 1.5, kCurve = 5.0, kTendon = 0.04, kSwitch = 0.01, kRest = 0.01;
       constexpr double kDensity = 1060.0, kStress = 250000.0;
       constexpr double kAhead = 0.7, kFeelTime = 0.25;
+      // On real ground: a ledge is this high, and a foot this far inside a side is pushed back out.
+      constexpr double kLedge = 0.03, kSideways = 0.12;
+      constexpr double kSubtalar = 0.26;          // radians the sole tilts sideways under the ankle: 15 degrees
       constexpr int kFeelEvery = 20;
 
       const GainInfo kMore[kGains3 - kGains] = {
@@ -169,12 +172,15 @@ namespace Walker
          const double t = b->speed > a->speed ? (v - a->speed) / (b->speed - a->speed) : 0.0;
          return a->on[i] + (b->on[i] - a->on[i]) * t;
       };
+      // A mood only stays on its feet near the speed it was tuned at; it fades out from there.
+      constexpr double kMoodMost = 0.5, kMoodFull = 0.10, kMoodGone = 0.30;
+      const double held = side ? kMoodMost * Clamp((kMoodGone - std::fabs(speed - side->speed)) / (kMoodGone - kMoodFull), 0.0, 1.0) : 0.0;
       for (int i = 0; i < kGains3; i++)
       {
          out.on[kFlat][i] = at(speed, i);
          // A mood is what tuning it changed, over the same speed without it.
          if (side)
-            out.on[kFlat][i] += std::min(1.0, std::fabs(mood)) * (side->on[i] - at(side->speed, i));
+            out.on[kFlat][i] += held * std::min(1.0, std::fabs(mood)) * (side->on[i] - at(side->speed, i));
       }
       return out;
    }
@@ -269,7 +275,7 @@ namespace Walker
          {
             double d[3];
             Place(leg[l].turn[2], p[0], -kSole, p[1], d);
-            low = std::min(low, leg[l].ankle[1] + d[1] - mGround.Height(leg[l].ankle[0] + d[0]));
+            low = std::min(low, leg[l].ankle[1] + d[1] - mGround.Height(leg[l].ankle[0] + d[0], leg[l].ankle[2] + d[2]));
          }
       mAt[1] -= low;
       Shape(leg);
@@ -335,8 +341,26 @@ namespace Walker
    {
       const double to = std::cos(mHeading), ahead = mAt[0] + kAhead * to;
       double want[kFootings] = {};
-      want[kStairs] = Clamp(mGround.Rise(std::min(mAt[0], ahead)) / kStair, 0.0, 1.0) * std::fabs(to);
-      const double slope = mGround.steps > 0 ? 0.0 : (mGround.Height(ahead) - mGround.Height(mAt[0])) / kAhead;
+      double slope;
+      if (mGround.field)
+      {
+         // Edges are what a stride meets within two cells; the slope is the rest.
+         const double out = std::sin(mHeading), here = mGround.Height(mAt[0], mAt[2]);
+         double edge = 0.0, before = here;
+         for (double d = 2.0 * Field::kCell; d <= kAhead; d += 2.0 * Field::kCell)
+         {
+            const double y = mGround.Height(mAt[0] + d * to, mAt[2] + d * out);
+            edge = std::max(edge, y - before);
+            before = y;
+         }
+         slope = (before - here) / kAhead;
+         want[kStairs] = Clamp((edge - kLedge) / (kStair - kLedge), 0.0, 1.0);
+      }
+      else
+      {
+         want[kStairs] = Clamp(mGround.Rise(std::min(mAt[0], ahead)) / kStair, 0.0, 1.0) * std::fabs(to);
+         slope = mGround.steps > 0 ? 0.0 : (mGround.Height(ahead) - mGround.Height(mAt[0])) / kAhead;
+      }
       want[slope > 0 ? kUp : kDown] = Clamp(std::fabs(slope) / kSteep, 0.0, 1.0) * (1.0 - want[kStairs]);
       want[kFlat] = 1.0 - want[kUp] - want[kDown] - want[kStairs];
       bool moved = false;
@@ -601,6 +625,12 @@ namespace Walker
             for (int i = 0; i < 3; i++)
                rhs[kHip + i] += f[i], rhs[kHip + 3 + i] += about[i];
          }
+         constexpr double kFelt = 0.02;       // seconds a bump is spread over
+         for (int i = 0; i < 3; i++)
+         {
+            rhs[kHip + i] += mOwed[i] / kFelt;
+            mOwed[i] -= mOwed[i] * std::min(1.0, kStep / kFelt);
+         }
       }
       for (int l = 0; l < 2; l++)
       {
@@ -646,15 +676,25 @@ namespace Walker
          joint(4);
          weigh(2, g.ankle, kFootCom, 0);
 
+         // The joint under the ankle gives way sideways, so the sole lies on ground that tilts across it.
+         double give = 0.0;
+         if (mGround.field)
+         {
+            const double* t = g.turn[2];
+            const double flat = std::hypot(t[2], t[8]), cx = t[2] / flat, cz = t[8] / flat, w = kSoleAt[3][1];
+            const double x = g.ankle[0] + 0.05 * t[0], z = g.ankle[2] + 0.05 * t[6];
+            const double tilt = std::atan((mGround.Height(x + w * cx, z + w * cz) - mGround.Height(x - w * cx, z - w * cz)) / (2.0 * w));
+            give = std::tan(Clamp(tilt - std::atan2(t[5], flat), -kSubtalar, kSubtalar));
+         }
          mLoad[l] = 0.0;
          for (int e = 0; e < kPoints; e++)
          {
             double r[3], p[3], v[3] = { speed[0], speed[1], speed[2] }, none[3] = {};
-            Place(g.turn[2], kSoleAt[e][0], -kSole, kSoleAt[e][1], r);
+            Place(g.turn[2], kSoleAt[e][0], -kSole + give * kSoleAt[e][1], kSoleAt[e][1], r);
             for (int i = 0; i < 3; i++)
                p[i] = g.ankle[i] + r[i];
             Contact& touch = mContact[l][e];
-            double deep = mGround.Height(p[0]) - p[1];
+            double deep = mGround.Height(p[0], p[2]) - p[1];
             if (deep <= 0.0)
             {
                touch.on = false;
@@ -663,7 +703,35 @@ namespace Walker
             swing(r, none, v);
             double normal[3] = { 0, 1, 0 };
             bool wall = false;
-            if (mGround.steps > 0 && !touch.on && deep > kTrip)
+            if (mGround.field)
+            {
+               constexpr double e = 0.5 * Field::kCell;
+               const double gx = (mGround.Height(p[0] + e, p[2]) - mGround.Height(p[0] - e, p[2])) / (2.0 * e);
+               const double gz = (mGround.Height(p[0], p[2] + e) - mGround.Height(p[0], p[2] - e)) / (2.0 * e);
+               // Deep at first touch: it came in through a side, and goes back out the nearest way.
+               double out = kSideways;
+               if (!touch.on && deep > kTrip)
+                  for (int k = 0; k < 8; k++)
+                  {
+                     const double dx = std::cos(k * kPi / 4), dz = std::sin(k * kPi / 4);
+                     for (double d = 0.25 * Field::kCell; d < out; d += 0.25 * Field::kCell)
+                        if (mGround.Height(p[0] + d * dx, p[2] + d * dz) <= p[1])
+                        {
+                           out = d, wall = true;
+                           normal[0] = dx, normal[1] = 0, normal[2] = dz;
+                           break;
+                        }
+                  }
+               if (wall)
+                  deep = out;
+               else
+               {
+                  const double one = 1.0 / std::sqrt(1.0 + gx * gx + gz * gz);
+                  normal[0] = -gx * one, normal[1] = one, normal[2] = -gz * one;
+                  deep = std::min(deep * one, kTrip);
+               }
+            }
+            else if (mGround.steps > 0 && !touch.on && deep > kTrip)
             {
                wall = true;
                deep = p[0] - (mGround.from + std::floor((p[0] - mGround.from) / mGround.stepRun) * mGround.stepRun);
@@ -711,7 +779,13 @@ namespace Walker
                for (int i = 0; i < 3; i++)
                   touch.anchor[i] = p[i];
             }
-            const double across[2][3] = { { normal[1], -normal[0], 0 }, { 0, 0, 1 } };
+            double across[2][3] = { { normal[1], -normal[0], 0 }, { 0, 0, 1 } };
+            if (normal[2] != 0.0)
+            {
+               const double one = 1.0 / std::hypot(normal[0], normal[1]);
+               across[0][0] *= one, across[0][1] *= one;
+               Cross(across[0], normal, across[1]);
+            }
             const double hold = kGripDamp + kStep * kGripStiff;
             double grip[2], slip[2];
             for (int k = 0; k < 2; k++)
@@ -826,7 +900,7 @@ namespace Walker
       mLeanSum += mLean, mLeanSq += mLean * mLean, mRollSq += mRoll * mRoll;
       mAsideSum += std::fabs(mAcross);
       mFacingSum += std::fabs(Wrap(mWant - mHeading));
-      if (!(mAt[1] - mGround.Height(mAt[0]) > kLowest) || std::fabs(mLean) > Rad(60) || std::fabs(mRoll) > Rad(50) || !(std::fabs(mForward) < 20.0))
+      if (!(mAt[1] - mGround.Height(mAt[0], mAt[2]) > kLowest) || std::fabs(mLean) > Rad(60) || std::fabs(mRoll) > Rad(50) || !(std::fabs(mForward) < 20.0))
          mFallen = true;
    }
 

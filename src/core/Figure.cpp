@@ -20,7 +20,10 @@ namespace
    // Rings of an eyeball, degrees off the way it looks; the doubled ones are edges of colour.
    constexpr float kRing[] = { 0, 10, 10.5f, 19, 27, 27.8f, 34, 41, 48, 55, 62, 70, 80, 92, 120, 150, 180 };
    constexpr int kRings = sizeof(kRing) / sizeof(kRing[0]), kEyeAround = 32, kPupilRing = 1, kIrisRing = 4;
-   constexpr float kUnderLid = -0.46f;
+   // A lid is a sheet over the ball, from the corners of the eye to its edge; the
+   // edge has a rim that goes back to the ball. Degrees, from the way the head faces.
+   constexpr float kLidThick = 1.08f, kCorner = 52.0f, kCornerLow = -5.0f, kLidOpen = 17.0f, kLidShut = -14.0f, kUnderLid = -19.0f, kLidWide = 100.0f, kLidFar = 85.0f;
+   constexpr int kLidAcross = 25, kLidRows = 8, kLidPoints = 2 * kLidRows * kLidAcross;     // upper and lower
    constexpr int kMouthRings = 33, kTeethFrom = 9, kTeethTo = 14;      // the upper teeth: a band just above the cut
    constexpr float kRed = 0.36f;                                       // how far lip colour reaches
    constexpr float kLipDeep = 0.012f, kLipRise = 0.002f;               // how far a lip goes back into the mouth, and curls away
@@ -704,7 +707,7 @@ namespace
       constexpr int kAround = kEyeAround, kDown = kRings - 1;
       for (int side = 0; side < 2; side++)
       {
-         const Vec centre = At(pose[kHead], kHead, Fit({ 0.0745f, 0.716f, side == kLeft ? -0.031f : 0.031f }, false));
+         const Vec centre = At(pose[kHead], kHead, Fit({ 0.0712f, 0.716f, side == kLeft ? -0.031f : 0.031f }, false));
          const unsigned int base = (unsigned int)pts.size();
          for (int j = 0; j <= kDown; j++)
             for (int i = 0; i < kAround; i++)
@@ -752,6 +755,30 @@ namespace
                   tri.push_back(k);
             }
       }
+      // The lids: laid over the balls each time the figure is.
+      for (int side = 0; side < 2; side++)
+         for (int sheet = 0; sheet < 2; sheet++)
+         {
+            const Vec centre = At(pose[kHead], kHead, Fit({ 0.0712f, 0.716f, side == kLeft ? -0.031f : 0.031f }, false));
+            const unsigned int base = (unsigned int)pts.size();
+            for (int j = 0; j < kLidRows * kLidAcross; j++)
+            {
+               pts.push_back(centre);
+               Bound::Held h;
+               for (int k = 0; k < kHeld; k++)
+                  h.bone[k] = kHead, h.share[k] = k == 0 ? 1.0f : 0.0f;
+               hold(h, pts.back(), Vec{ 1, 0, 0 });
+               b.held.push_back(h);
+               b.near.push_back({});
+            }
+            for (int j = 0; j + 1 < kLidRows; j++)
+               for (int i = 0; i + 1 < kLidAcross; i++)
+               {
+                  const unsigned int p = base + j * kLidAcross + i;
+                  for (const unsigned int k : { p, p + kLidAcross, p + 1, p + 1, p + kLidAcross, p + kLidAcross + 1 })
+                     tri.push_back(k);
+               }
+         }
       return made;
    }
 
@@ -914,13 +941,13 @@ void Lay(int detail, const Pose& pose, const State& state, std::vector<Point>& o
    for (int i = 0; i < skin; i++)
       out[i].normal = Unit(sum[i]);
 
-   // The eyeballs turn to where they look; a lid is the part of them that shows skin.
+   // The eyeballs turn to where they look, under the lids.
    const float* head = pose[kHead].turn;
-   const Vec up{ head[1], head[4], head[7] }, right{ head[2], head[5], head[8] };
+   const Vec up{ head[1], head[4], head[7] }, ahead{ head[0], head[3], head[6] }, right{ head[2], head[5], head[8] };
    float aside[9], raise[9];
    About(aside, up, -state.gaze[0]);
    About(raise, right, state.gaze[1]);
-   const float line = 0.34f - 0.86f * Clamp(state.lids, 0.0f, 1.0f);       // sine of the angle the lid hangs at
+   const float hangs = kLidOpen + (kLidShut - kLidOpen) * Clamp(state.lids, 0.0f, 1.0f);
    constexpr int kBall = kRings * kEyeAround;
    if (glow)
       for (int j = 0; j < kMouthRings; j++)
@@ -938,10 +965,27 @@ void Lay(int detail, const Pose& pose, const State& state, std::vector<Point>& o
          if (glow)
          {
             const int ring = i / kEyeAround;
-            const bool lid = p.normal.x * up.x + p.normal.y * up.y + p.normal.z * up.z > line || p.normal.x * up.x + p.normal.y * up.y + p.normal.z * up.z < kUnderLid;
-            (*glow)[first + i] = lid ? kLid : ring <= kPupilRing ? kPupil : ring <= kIrisRing ? kIris : kWhite;
+            (*glow)[first + i] = ring <= kPupilRing ? kPupil : ring <= kIrisRing ? kIris : kWhite;
          }
       }
+      const float size = Length(out[first].at - centre);
+      const int lids = skin + 2 * kBall + kMouthRings * kEyeAround + eye * kLidPoints;
+      for (int sheet = 0; sheet < 2; sheet++)
+         for (int j = 0; j < kLidRows; j++)
+            for (int i = 0; i < kLidAcross; i++)
+            {
+               constexpr float kDegree = 3.14159265f / 180.0f;
+               const float aside = kLidWide * (2.0f * i / (kLidAcross - 1) - 1.0f), in = std::max(0.0f, 1.0f - aside * aside / (kCorner * kCorner));
+               const float edge = kCornerLow + ((sheet == 0 ? hangs : std::min(kUnderLid, hangs)) - kCornerLow) * in;
+               const int row = sheet == 0 ? j : kLidRows - 1 - j;                 // 0: the rim on the ball, 1: the edge, last: far under the brow
+               const float far = sheet == 0 ? kLidFar : -kLidFar, t = std::max(0, row - 1) / (float)(kLidRows - 2);
+               const float a = aside * kDegree, e = (edge + (far - edge) * t) * kDegree;
+               const Vec d = ahead * (std::cos(e) * std::cos(a)) + right * (std::cos(e) * std::sin(a)) + up * std::sin(e);
+               const int at = lids + (sheet * kLidRows + j) * kLidAcross + i;
+               out[at] = { centre + d * (size * (row == 0 ? 0.99f : kLidThick)), d };
+               if (glow)
+                  (*glow)[at] = kLid;
+            }
    }
 }
 }

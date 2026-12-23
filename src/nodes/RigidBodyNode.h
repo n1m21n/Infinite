@@ -79,8 +79,9 @@ public:
 
    INode* BypassSource() override { return dynamic_cast<INode*>(input); }
    IGeometrySource* input = nullptr;
-   IGeometrySource** GeometryInputSlot(int slot) override { return slot == 0 ? &input : nullptr; }
-   const char* InputLabel(int) const override { return "geo"; }
+   IGeometrySource* pusher = nullptr;   // a Walker: it and the bodies push each other
+   IGeometrySource** GeometryInputSlot(int slot) override { return slot == 0 ? &input : slot == 1 ? &pusher : nullptr; }
+   const char* InputLabel(int slot) const override { return slot == 1 ? "walker" : "geo"; }
    size_t TriangleCount() const { return mMesh.indices.size() / 3; }
    size_t BodyCount() const { return mBodies.size(); }
    // Where body `i` is now, in the node's own space.

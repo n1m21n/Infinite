@@ -371,6 +371,7 @@
   "frame/StagePopupsA.cpp:Reset": "reset <node> <key>",
   "frame/StagePopupsA.cpp:Copy": "copy",
   "frame/StagePopupsA.cpp:Cut": "copy, then remove",
+  "panels/View2DActions.cpp:Paste": "call view2d.act",
   "frame/StagePopupsA.cpp:Add to 2D View": "view2d-add <node>",
   "frame/StageMenuBar.cpp:Clear Cards": "view clearcards",
   "frame/StageMenuBar.cpp:Close Viewport": "panel viewport close",

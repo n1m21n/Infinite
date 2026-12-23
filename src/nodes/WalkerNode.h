@@ -5,15 +5,17 @@
 #include <vector>
 
 #include "Geometry3DNodes.h"
+#include "SimMesh.h"
 #include "core/Walker3.h"
 #include "core/WalkerRise.h"
+#include "nodes/SimLimbs.h"
 
 // A figure that walks because its muscles pull (core/Walker.h). Nothing here is
 // a recording or a cycle: slope, stairs and shoves change the walk as they
 // happen. The legs and the trunk are simulated; arms and flesh follow them.
 // `sideways` swaps the flat walker for the one that also balances sideways and
 // turns (core/Walker3.h).
-class WalkerNode : public INode, public IGeometrySource
+class WalkerNode : public INode, public IGeometrySource, public ISimLimbs
 {
 public:
    static INode* Create() { return new WalkerNode(); }
@@ -22,6 +24,8 @@ public:
    int GetOutputWidth() const override { return 0; }
    int GetOutputHeight() const override { return 0; }
    void CookIfNeeded(int frameId) override;
+   IGeometrySource** GeometryInputSlot(int slot) override { return slot == 0 ? &standsOn : nullptr; }
+   const char* InputLabel(int) const override { return "ground"; }
 
    const Mesh& GetMesh() override;
    unsigned long long MeshRevision() override { return bypassed ? 0 : mRevision; }
@@ -29,10 +33,15 @@ public:
    Material GetMaterial() const override;
    unsigned long long MaterialRevision() const override;
 
+   const std::vector<Limb>& Limbs() override { return mLimbs; }
+   float LimbsWeight() const override;
+   void Bumped(const float impulse[3]) override;
+
    void Restart();
    double Elapsed() const { return mBefore + mRose + (mRise ? 0.0 : Walked()); }
    double Walked() const { return mBody3 ? mBody3->Time() : mBody ? mBody->Time() : 0.0; }
 
+   IGeometrySource* standsOn = nullptr;   // walks on this instead of slope and stairs, always with 3D balance
    float slope = 0.0f;               // degrees, uphill positive
    float stairs = 0.0f;              // rise of a step, metres; 0 is no stairs
    int stairCount = 8;
@@ -85,6 +94,9 @@ public:
 
 private:
    Walker::Ground Land() const;
+   bool Aside() const { return sideways || standsOn != nullptr; }   // the walker that balances to the sides too
+   bool Stays() const { return stay && standsOn == nullptr; }       // real ground does not move under it
+   void Feel(int frameId);           // cuts the ground around the feet from what is wired
    struct Stance;                    // what the drawing needs of either walker
    void Start();
    void Skin();
@@ -93,6 +105,16 @@ private:
    Stance Stand() const;
    void Landed(double beats, double tempo);
    double Weight() const;            // how much slower time runs for its size
+
+   void MoveLimbs(double seconds);   // where they are now, and how fast they got there
+   std::vector<Limb> mLimbs;
+
+   SimMesh mLandMesh;
+   void FindFloor();
+   float mLift = 0.0f;               // how far over its own height the floor it started on is, in its own metres
+   std::vector<float> mLandTris;             // the same in the figure's own metres
+   Mat4 mLandFrom = Mat4::Identity();
+   std::shared_ptr<const Walker::Field> mField;
 
    std::unique_ptr<Walker::Body> mBody;      // one of the two
    std::unique_ptr<Walker::Body3> mBody3;
@@ -107,7 +129,7 @@ private:
    mutable unsigned long long mMaterialRevision = 0;
    mutable size_t mLastMaterialHash = 0;
    std::vector<float> mShown;
-   float mStartedOn[4] = {};
+   float mStartedOn[5] = {};
    double mLastBeats = -1.0, mAccumulator = 0.0, mNextPush = 0.0, mDownFor = 0.0;
    int mLastCookFrame = -1;
 };

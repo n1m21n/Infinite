@@ -6,6 +6,8 @@
 
 #include "nodes/SimForces.h"
 #include "nodes/ClothSolver.h"
+#include "nodes/SimCollide.h"
+#include "nodes/SimMesh.h"
 #include "Geometry3DNodes.h"
 #include "SimCache.h"
 
@@ -90,9 +92,10 @@ public:
 
    // Optional geometry to be born on: a mesh's surface, or a cloud's points.
    IGeometrySource* emitSource = nullptr;
-   IGeometrySource** GeometryInputSlot(int slot) override { return slot == 0 ? &emitSource : slot == 1 ? &windSource : nullptr; }
-   const char* InputLabel(int slot) const override { return slot == 1 ? "wind" : "emit"; }
+   IGeometrySource** GeometryInputSlot(int slot) override { return slot == 0 ? &emitSource : slot == 1 ? &windSource : slot == 2 ? &collider : nullptr; }
+   const char* InputLabel(int slot) const override { return slot == 2 ? "collider" : slot == 1 ? "wind" : "emit"; }
    IGeometrySource* windSource = nullptr;   // a Wind Field
+   IGeometrySource* collider = nullptr;     // a mesh the particles bounce off (the ground's bounce and friction)
 
    int maxParticles = 4000;
    float emitRate = 200.0f;      // particles per second
@@ -187,6 +190,8 @@ private:
    };
 
    void Step(float dt);
+   void RefreshCollider(float frameSeconds);
+   void UploadCollider();
    void Emit(int count);
    void StepRange(size_t begin, size_t end, float dt);
    int Cap() const;
@@ -270,6 +275,17 @@ private:
    float mBoundsHi[3] = { 0, 0, 0 };
    float mBoundsMaxSpeed = 0.0f;
    unsigned int mSimExtrasProgram = 0;   // the sim pass with wind and the ground
+   unsigned int mSimCollideProgram = 0;  // ... and with a mesh to bounce off as well
+   SimMesh mColMesh;
+   SimCollider mCol;
+   float mColReach = 0.0f;               // how deep inside the mesh a particle is still pushed out
+   Mat4 mColModel = Mat4::Identity();
+   Mat4 mColBack = Mat4::Identity();     // a point on the mesh now -> where it was last cook
+   float mColRate = 0.0f;                // 1 / seconds between the two, 0 when it stands still
+   unsigned long long mColStamp = 0;     // bumps when the mesh or its place changes
+   unsigned long long mColTexStamp = 0;
+   unsigned int mColGridTex = 0;         // nearest triangle and signed distance per grid point
+   unsigned int mColTriTex = 0;          // a, b, c, normal per triangle
    std::vector<simshared::WindField> mFields;
    double mSimSeconds = 0.0;       // simulated time since the reset
    double mBoundsIssuedAt = 0.0;   // mSimSeconds when the pending reduction ran

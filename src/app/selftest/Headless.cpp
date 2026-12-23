@@ -1474,6 +1474,7 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
    if (job.mode == Headless::Mode::Describe)
    {
       static std::vector<std::pair<std::string, int>> sSpawned; // type, node index
+      Transport::Instance().SetPlaying(false);   // a listing needs the pins and controls, not every simulation running
       const int t = ++sTicks;
       std::vector<std::string> types;
       for (const std::string& cat : NodeFactory::Instance().GetCategories())

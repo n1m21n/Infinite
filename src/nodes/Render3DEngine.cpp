@@ -116,6 +116,57 @@ namespace
 {
    // A material map for the engine: the GL texture's level 0 read back once per (texture, revision), at most
    // engine::kMaxTextures distinct maps a frame (past that the material draws plain, as before maps were carried).
+   // Loose points: a source that hands over particles instead of a mesh. GetGpuPoints() first, as Render 3D's plain view
+   // asks, since GetPointCloud() on such a source reads the points back.
+   bool IsPoints(IGeometrySource* s) { return s->GetGpuPoints() != nullptr || s->GetPointCloud() != nullptr; }
+
+   // Every living point as a small ball, all in one mesh that carries the points' colours: one upload and one draw,
+   // whatever the colours. Many points get plainer balls, so a full emitter stays quick to rebuild each frame.
+   Mesh PointBalls(IGeometrySource* src)
+   {
+      Mesh out;
+      const std::vector<Particle>* points = src->GetPointCloud();
+      if (points == nullptr)
+         return out;
+      static const float kG = 0.525731f, kL = 0.850651f;
+      static const float kIco[12][3] = { { -kG, kL, 0 }, { kG, kL, 0 }, { -kG, -kL, 0 }, { kG, -kL, 0 }, { 0, -kG, kL }, { 0, kG, kL },
+                                         { 0, -kG, -kL }, { 0, kG, -kL }, { kL, 0, -kG }, { kL, 0, kG }, { -kL, 0, -kG }, { -kL, 0, kG } };
+      static const unsigned kIcoTri[60] = { 0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8,
+                                            3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1 };
+      static const float kOct[6][3] = { { 1, 0, 0 }, { -1, 0, 0 }, { 0, 1, 0 }, { 0, -1, 0 }, { 0, 0, 1 }, { 0, 0, -1 } };
+      static const unsigned kOctTri[24] = { 2, 4, 0, 2, 0, 5, 2, 5, 1, 2, 1, 4, 3, 0, 4, 3, 5, 0, 3, 1, 5, 3, 4, 1 };
+      constexpr size_t kPlainFrom = 12000;
+      size_t alive = 0;
+      for (const Particle& p : *points)
+         alive += p.alive && p.scale > 0.0f ? 1 : 0;
+      const bool plain = alive > kPlainFrom;
+      const float(*v)[3] = plain ? kOct : kIco;
+      const unsigned* t = plain ? kOctTri : kIcoTri;
+      const size_t nv = plain ? std::size(kOct) : std::size(kIco), nt = plain ? std::size(kOctTri) : std::size(kIcoTri);
+      out.vertices.reserve(alive * nv);
+      out.indices.reserve(alive * nt);
+      out.vertexColor.reserve(alive * nv * 3);
+      const float base = src->PointBaseSize();
+      for (const Particle& p : *points)
+      {
+         if (!p.alive || p.scale <= 0.0f)
+            continue;
+         const unsigned at = (unsigned)out.vertices.size();
+         const float r = p.scale * base;
+         for (size_t k = 0; k < nv; k++)
+         {
+            Vertex q{};
+            q.px = p.px + v[k][0] * r; q.py = p.py + v[k][1] * r; q.pz = p.pz + v[k][2] * r;
+            q.nx = v[k][0]; q.ny = v[k][1]; q.nz = v[k][2];
+            out.vertices.push_back(q);
+            out.vertexColor.insert(out.vertexColor.end(), { p.r, p.g, p.b });
+         }
+         for (size_t k = 0; k < nt; k++)
+            out.indices.push_back(at + t[k]);
+      }
+      return out;
+   }
+
    template <class State> // Render3DNode::EngineState (private, so deduced, not named)
    auto CacheMap(State& E, unsigned int tex, unsigned long long rev) -> decltype(E.maps.data())
    {
@@ -460,8 +511,17 @@ bool Render3DNode::CookEngine(int frameId)
    // Meshes: a changed source re-uploads only its own mesh (and BLAS); a changed set of sources, all of them.
    std::vector<std::pair<const void*, unsigned long long>> sig;
    int displaced = 0;
-   for (IGeometrySource* src : mDraw)
+   std::vector<unsigned char> balls(mDraw.size(), 0); // which sources are drawn as points
+   for (size_t i = 0; i < mDraw.size(); i++)
+      balls[i] = enginePoints && !FindInstancer(mDraw[i]) && IsPoints(mDraw[i]);
+   for (size_t i = 0; i < mDraw.size(); i++)
    {
+      IGeometrySource* src = mDraw[i];
+      if (balls[i])
+      {
+         sig.emplace_back((const void*)src, (src->PointCloudRevision() ^ 0x504F494E5453ull) * 1099511628211ull);
+         continue;
+      }
       unsigned long long rev = src->MeshRevision();
       if (WantsDisplace(src))
       {
@@ -493,7 +553,15 @@ bool Render3DNode::CookEngine(int frameId)
             }
          }
    const size_t triCap = TriangleCap() / (size_t)std::max(displaced, 1);
-   auto meshFor = [&](IGeometrySource* src) {
+   std::vector<size_t> ballTris(mDraw.size(), 0);
+   auto meshFor = [&](size_t i) {
+      IGeometrySource* src = mDraw[i];
+      if (balls[i])
+      {
+         const Mesh m = PointBalls(src);
+         ballTris[i] = m.indices.size() / 3;
+         return ToMeshData(m);
+      }
       engine::MeshData d = ToMeshData(src->GetMesh());
       if (const Field::MaterialProgramEntry* wp = WearProgram(src))
          d.wear = MeshWear::Stream(d.posNormal.data(), 6, d.posNormal.size() / 6, d.indices.data(), d.indices.size(), wp->usesWear,
@@ -520,12 +588,12 @@ bool Render3DNode::CookEngine(int frameId)
          partial = sig[i].first == E.meshSig[i].first;
       for (size_t i = 0; partial && i < sig.size(); i++)
          if (sig[i].second != E.meshSig[i].second)
-            partial = E.raster->UpdateMesh((int)i, i < mDraw.size() ? meshFor(mDraw[i]) : farMesh(i - mDraw.size()));
+            partial = E.raster->UpdateMesh((int)i, i < mDraw.size() ? meshFor(i) : farMesh(i - mDraw.size()));
       if (!partial)
       {
          std::vector<engine::MeshData> meshes;
-         for (IGeometrySource* src : mDraw)
-            meshes.push_back(meshFor(src));
+         for (size_t i = 0; i < mDraw.size(); i++)
+            meshes.push_back(meshFor(i));
          for (size_t i = 0; i < farOf.size(); i++)
             meshes.push_back(farMesh(i));
          if (!E.raster->UploadMeshes(meshes))
@@ -535,7 +603,7 @@ bool Render3DNode::CookEngine(int frameId)
       E.farFirst = farFirst;
       E.farSpan.assign(mDraw.size(), 0.0f);
       E.meshTris.clear();
-      for (IGeometrySource* src : mDraw) E.meshTris.push_back(src->GetMesh().indices.size() / 3);
+      for (size_t i = 0; i < mDraw.size(); i++) E.meshTris.push_back(balls[i] ? ballTris[i] : mDraw[i]->GetMesh().indices.size() / 3);
       for (const auto& f : farOf) E.meshTris.push_back((*f.first->FarMeshes())[(size_t)f.second].indices.size() / 3);
       for (size_t i = 0; i < mDraw.size(); i++)
          if (farFirst[i] >= 0)
@@ -586,7 +654,7 @@ bool Render3DNode::CookEngine(int frameId)
       in.mesh = (int)i;
       in.castShadow = src->CastsShadow();
       in.rayHide = src->RayHide();
-      in.tint = meshColours && src->GetMesh().HasVertexColor();
+      in.tint = balls[i] || (meshColours && src->GetMesh().HasVertexColor());
       in.unlitMask = (rig != nullptr && rig->hasLights) ? ~src->LightMask() : 0u; // row 4.2: bits in the rig's light order
       in.noShadowMask = (rig != nullptr && rig->hasLights) ? ~src->ShadowMask() : 0u;
       const Material mat = src->GetMaterial();

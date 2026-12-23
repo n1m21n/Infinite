@@ -17,6 +17,7 @@ namespace
    constexpr float kHipWide = 0.095f, kShoulderWide = 0.20f;
    constexpr float kAnkle = 0.06f;          // sole to ankle
    constexpr float kBehind = 3.0f, kBefore = 5.0f, kHalfPath = 0.6f, kHalfField = 4.0f, kGrain = 0.05f;
+   constexpr double kSeesFrom = 0.6;        // metres it walks before the ground around it is cut anew
    constexpr float kSole = 0.08f;           // sole to ankle of the one-skin body
    constexpr float kEyeWhite = 0.80f, kPupilBlack = 0.01f, kThroat = 0.05f;
    constexpr float kLipTone[3] = { 0.78f, 0.46f, 0.48f };        // lips against the skin around them
@@ -193,6 +194,11 @@ WalkerNode::Stance WalkerNode::Stand() const
 Walker::Ground WalkerNode::Land() const
 {
    Walker::Ground g;
+   if (standsOn != nullptr)
+   {
+      g.field = mField;
+      return g;
+   }
    if (stairs > 0.0f)
    {
       g.stepRise = stairs;
@@ -203,13 +209,48 @@ Walker::Ground WalkerNode::Land() const
    return g;
 }
 
+// Starts on the floor nearest its own height, or on top of whatever is there when no floor is within a step of it, so
+// a landscape can be wired in without working out how high it is at that spot.
+void WalkerNode::FindFloor()
+{
+   constexpr float kNear = 0.55f;
+   bool any = false, near = false;
+   float best = 0.0f;
+   for (size_t k = 0; k + 8 < mLandTris.size(); k += 9)
+   {
+      const float* p = &mLandTris[k];
+      const float area = (p[3] - p[0]) * (p[8] - p[2]) - (p[6] - p[0]) * (p[5] - p[2]);
+      if (std::fabs(area) < 1e-9f)
+         continue;
+      const float b = (-p[0] * (p[8] - p[2]) + (p[6] - p[0]) * p[2]) / area, c = (-(p[3] - p[0]) * p[2] + p[0] * (p[5] - p[2])) / area;
+      if (b < 0.0f || c < 0.0f || b + c > 1.0f)
+         continue;
+      const float y = p[1] + b * (p[4] - p[1]) + c * (p[7] - p[1]) + mLift;   // over its own height, not over the last floor
+      const bool close = std::fabs(y) <= kNear;
+      if (!any || (close && !near) || (close == near && y > best))
+         best = y;
+      any = true, near = near || close;
+   }
+   const float to = any ? best : 0.0f;
+   for (size_t i = 1; i < mLandTris.size(); i += 3)
+      mLandTris[i] += mLift - to;
+   mLift = to;
+   mLandFrom = GetModelMatrix();
+}
+
 void WalkerNode::Start()
 {
    mBody.reset();
    mBody3.reset();
    mRise.reset();
    mRose = mBefore = 0.0;
-   if (sideways)
+   if (standsOn != nullptr)
+   {
+      FindFloor();
+      mField = Walker::Field::Cut(mLandTris, 0.0, 0.0, 0.0);
+      mBody3 = std::make_unique<Walker::Body3>(Walker::Person3(), Land(), Walker::Spot3{});
+   }
+   else if (sideways)
       mBody3 = std::make_unique<Walker::Body3>(Walker::Person3(), Land());
    else
       mBody = std::make_unique<Walker::Body>(Walker::Person(), Land());
@@ -217,7 +258,7 @@ void WalkerNode::Start()
    mStyle[0] = Walker::kOwnSpeed, mStyle[1] = 0.0, mStyledAt = 0.0;
    mPace = 1.0, mStepTook = 0.0, mLastLanding = -1.0;
    mWasDown[0] = mWasDown[1] = false;
-   mStartedOn[0] = slope, mStartedOn[1] = stairs, mStartedOn[2] = (float)stairCount, mStartedOn[3] = sideways ? 1.0f : 0.0f;
+   mStartedOn[0] = slope, mStartedOn[1] = stairs, mStartedOn[2] = (float)stairCount, mStartedOn[3] = Aside() ? 1.0f : 0.0f, mStartedOn[4] = standsOn ? 1.0f : 0.0f;
    mAccumulator = mDownFor = 0.0;
    mNextPush = pushEvery;
 }
@@ -251,7 +292,7 @@ void WalkerNode::Landed(double beats, double tempo)
 // saved before them keep their own time.
 double WalkerNode::Weight() const
 {
-   return sideways || onBeat ? std::sqrt(std::max(0.05f, size)) : 1.0;
+   return Aside() || onBeat ? std::sqrt(std::max(0.05f, size)) : 1.0;
 }
 
 void WalkerNode::Restart()
@@ -260,6 +301,102 @@ void WalkerNode::Restart()
    mBody3.reset();
    mRise.reset();
    mLastBeats = -1.0;
+}
+
+void WalkerNode::Feel(int frameId)
+{
+   if (standsOn == nullptr)
+   {
+      if (mField)
+      {
+         mLandMesh.Refresh(nullptr);
+         mField.reset(), mLandTris.clear(), mLandTris.shrink_to_fit();
+         Restart();
+      }
+      return;
+   }
+   if (auto* node = dynamic_cast<INode*>(standsOn))
+      node->CookIfNeeded(frameId);
+   const Mat4 from = GetModelMatrix();
+   const bool moved = mLandMesh.Refresh(standsOn) || !(from == mLandFrom) || !mField;
+   if (moved)
+   {
+      mLandFrom = from;
+      const std::vector<float>& t = mLandMesh.Tris();
+      mLandTris.resize(t.size());
+      const float a = turn * kPi / 180.0f, c = std::cos(a), s = std::sin(a), one = 1.0f / std::max(1e-3f, size);
+      for (size_t i = 0; i + 2 < t.size(); i += 3)
+      {
+         const float x = t[i] - posX, y = t[i + 1] - posY, z = t[i + 2] - posZ;
+         mLandTris[i] = (c * x - s * z) * one, mLandTris[i + 1] = y * one - mLift, mLandTris[i + 2] = (s * x + c * z) * one;
+      }
+   }
+   if (!mBody3)
+   {
+      if (moved)
+         mField = Walker::Field::Cut(mLandTris, 0.0, 0.0, 0.0);
+      return;
+   }
+   const Walker::Pose3 p = mBody3->Now();
+   if (!moved && std::hypot(p.hips.x - mField->MidX(), p.hips.z - mField->MidZ()) < kSeesFrom)
+      return;
+   mField = Walker::Field::Cut(mLandTris, p.hips.x, p.hips.z, std::min(p.ankle[0].y, p.ankle[1].y) - kAnkle);
+   mBody3->Stand(Land());
+}
+
+float WalkerNode::LimbsWeight() const
+{
+   return 75.0f * size * size * size;
+}
+
+void WalkerNode::Bumped(const float j[3])
+{
+   if (!mBody3)
+      return;
+   // Into its own metres and turn; its weight there is always that of a person.
+   const float a = turn * kPi / 180.0f, c = std::cos(a), s = std::sin(a), one = 75.0f / (LimbsWeight() * std::max(1e-3f, size));
+   mBody3->Bump((c * j[0] - s * j[2]) * one, j[1] * one, (s * j[0] + c * j[2]) * one);
+}
+
+void WalkerNode::MoveLimbs(double seconds)
+{
+   constexpr float kFastest = 12.0f;           // a limb that moved faster was put somewhere else, not swung there
+   using Walker::Vec3;
+   const Stance s = Stand();
+   const Vec3 at = Stays() ? Vec3{ 0, s.at.y, 0 } : s.at;
+   const Mat4 to = GetModelMatrix();
+   std::vector<Limb> now;
+   const auto limb = [&](const Vec3& from, const Vec3& until, float r) {
+      Limb l = {};
+      int k = 0;
+      for (const Vec3& p : { from, until })
+      {
+         const Vec3 q = at + p;
+         float* out = k++ == 0 ? l.a : l.b;
+         for (int i = 0; i < 3; i++)
+            out[i] = to.m[i] * (float)q.x + to.m[4 + i] * (float)q.y + to.m[8 + i] * (float)q.z + to.m[12 + i];
+      }
+      l.r = r * size;
+      now.push_back(l);
+   };
+   const Vec3 up = s.trunk.along;
+   limb(up * 0.02, up * 0.46, 0.15f);          // hips to chest
+   limb(up * 0.62, up * 0.78, 0.10f);          // head
+   for (int l = 0; l < 2; l++)
+   {
+      limb(s.hip[l], s.knee[l], 0.075f);
+      limb(s.knee[l], s.ankle[l], 0.055f);
+      limb(s.ankle[l], s.ankle[l] + s.leg[l][2].along * 0.17, 0.045f);
+   }
+   if (now.size() == mLimbs.size() && seconds > 0.0)
+      for (size_t i = 0; i < now.size(); i++)
+         for (int k = 0; k < 3; k++)
+         {
+            const float va = (now[i].a[k] - mLimbs[i].a[k]) / (float)seconds, vb = (now[i].b[k] - mLimbs[i].b[k]) / (float)seconds;
+            const float most = kFastest * std::max(1.0f, size);
+            now[i].va[k] = std::fabs(va) < most ? va : 0.0f, now[i].vb[k] = std::fabs(vb) < most ? vb : 0.0f;
+         }
+   mLimbs = std::move(now);
 }
 
 void WalkerNode::CookIfNeeded(int frameId)
@@ -271,10 +408,12 @@ void WalkerNode::CookIfNeeded(int frameId)
       return;
    Transport& tr = Transport::Instance();
    const double beats = tr.Beats();
-   if ((!mBody && !mBody3) || mLastBeats < 0.0 || beats < mLastBeats || mStartedOn[0] != slope || mStartedOn[1] != stairs || mStartedOn[2] != (float)stairCount || mStartedOn[3] != (sideways ? 1.0f : 0.0f))
+   Feel(frameId);
+   if ((!mBody && !mBody3) || mLastBeats < 0.0 || beats < mLastBeats || mStartedOn[0] != slope || mStartedOn[1] != stairs || mStartedOn[2] != (float)stairCount || mStartedOn[3] != (Aside() ? 1.0f : 0.0f) || mStartedOn[4] != (standsOn ? 1.0f : 0.0f))
       Start();
    else
       mAccumulator += std::min((beats - mLastBeats) * 60.0 / std::max(1.0, (double)tr.Tempo()), kMaxCatchUp) * std::max(0.0f, speed) / Weight() * (onBeat ? mPace : 1.0);
+   const double passed = mLastBeats >= 0.0 ? (beats - mLastBeats) * 60.0 / std::max(1.0, (double)tr.Tempo()) : 0.0;
    mLastBeats = beats;
 
    while (mAccumulator >= Walker::kStep)
@@ -312,7 +451,7 @@ void WalkerNode::CookIfNeeded(int frameId)
          Start();
          break;
       }
-      const bool shove = (push != 0.0f || (sideways && pushSide != 0.0f)) && pushEvery > 0.0f && Elapsed() >= mNextPush;
+      const bool shove = (push != 0.0f || (Aside() && pushSide != 0.0f)) && pushEvery > 0.0f && Elapsed() >= mNextPush;
       if (shove)
          mNextPush = Elapsed() + pushEvery;
       if (mBody)
@@ -345,6 +484,8 @@ void WalkerNode::CookIfNeeded(int frameId)
       mBody3->Step();
    }
 
+   MoveLimbs(passed);
+
    std::vector<float> look = { (float)Elapsed(), (float)body, hands, mouth, gazeX, gazeY, blink ? 1.0f : 0.0f, breath, sideways ? 1.0f : 0.0f, getUp ? 1.0f : 0.0f, stay ? 1.0f : 0.0f, showMuscles ? 1.0f : 0.0f, showGround ? 1.0f : 0.0f, bulge, slope, stairs, (float)stairCount };
    for (const float* c : { skin, muscle, ground, iris })
       look.insert(look.end(), c, c + 3);
@@ -366,7 +507,7 @@ void WalkerNode::Skin()
 
    // Staying in place, the figure keeps its height above the ground's own rise.
    double home = 0.0, aside = 0.0, rise = 0.0;
-   if (stay)
+   if (Stays())
    {
       home = p.at.x, aside = p.at.z;
       const double past = std::max(0.0, p.at.x - land.from);
@@ -435,7 +576,7 @@ void WalkerNode::Skin()
 
    const auto hang = [&](double angle) {
       const Part& t = p.trunk;
-      if (!sideways)
+      if (!Aside())
          return Flat(Down(angle));
       const Vec3 front = t.ahead * -1.0;
       return Part{ front * std::sin(angle) + up * -std::cos(angle), front * std::cos(angle) + up * std::sin(angle), t.side };
@@ -466,7 +607,7 @@ void WalkerNode::Skin()
    Normals(mMesh);
    }
 
-   if (showGround)
+   if (showGround && standsOn == nullptr)
    {
       const float half = sideways ? kHalfField : kHalfPath, middle = (float)(p.at.z - aside);
       // A path with the very shape the feet stand on; each riser gets its own two edges.
@@ -633,7 +774,7 @@ const Mesh& WalkerNode::GetMesh()
 
 Mat4 WalkerNode::GetModelMatrix() const
 {
-   return Mat4::Multiply(Mat4::Translation(posX, posY, posZ), Mat4::Multiply(Mat4::RotationY(turn * kPi / 180.0f), Mat4::Scale(size, size, size)));
+   return Mat4::Multiply(Mat4::Translation(posX, posY + (standsOn ? mLift * size : 0.0f), posZ), Mat4::Multiply(Mat4::RotationY(turn * kPi / 180.0f), Mat4::Scale(size, size, size)));
 }
 
 Material WalkerNode::GetMaterial() const

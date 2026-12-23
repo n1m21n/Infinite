@@ -139,6 +139,52 @@ namespace Walker
          return stepRise * std::min(steps, 1 + (int)((x - from) / stepRun));
       return slope * (x - from);
    }
+
+   double Field::Height(double x, double z) const
+   {
+      const double u = Clamp((x - x0) / kCell, 0.0, kSide - 1.001), v = Clamp((z - z0) / kCell, 0.0, kSide - 1.001);
+      const int i = (int)u, j = (int)v;
+      const double s = u - i, t = v - j;
+      const float* at = h.data() + j * kSide + i;
+      return (1 - t) * ((1 - s) * at[0] + s * at[1]) + t * ((1 - s) * at[kSide] + s * at[kSide + 1]);
+   }
+
+   std::shared_ptr<const Field> Field::Cut(const std::vector<float>& tris, double x, double z, double feet)
+   {
+      constexpr double kStepUp = 0.55;           // what it could climb onto right here; further off, a metre up for each metre away
+      constexpr float kEmpty = -1e9f;
+      auto f = std::make_shared<Field>();
+      f->x0 = x - 0.5 * kCell * (kSide - 1), f->z0 = z - 0.5 * kCell * (kSide - 1);
+      f->h.assign((size_t)kSide * kSide, kEmpty);
+      for (size_t k = 0; k + 8 < tris.size(); k += 9)
+      {
+         const float* p = &tris[k];
+         const double ax = (p[0] - f->x0) / kCell, az = (p[2] - f->z0) / kCell, bx = (p[3] - f->x0) / kCell, bz = (p[5] - f->z0) / kCell,
+                      cx = (p[6] - f->x0) / kCell, cz = (p[8] - f->z0) / kCell;
+         const double lowX = std::min({ ax, bx, cx }), highX = std::max({ ax, bx, cx }), lowZ = std::min({ az, bz, cz }), highZ = std::max({ az, bz, cz });
+         if (!(highX >= 0.0 && highZ >= 0.0 && lowX <= kSide - 1 && lowZ <= kSide - 1))
+            continue;
+         const double area = (bx - ax) * (cz - az) - (cx - ax) * (bz - az);
+         if (std::fabs(area) < 1e-9)
+            continue;                            // seen edge on from above
+         for (int j = std::max(0, (int)std::ceil(lowZ)); j <= std::min(kSide - 1, (int)std::floor(highZ)); j++)
+            for (int i = std::max(0, (int)std::ceil(lowX)); i <= std::min(kSide - 1, (int)std::floor(highX)); i++)
+            {
+               const double b = ((i - ax) * (cz - az) - (cx - ax) * (j - az)) / area, c = ((bx - ax) * (j - az) - (i - ax) * (bz - az)) / area;
+               if (b < -1e-6 || c < -1e-6 || b + c > 1.0 + 1e-6)
+                  continue;
+               const double y = p[1] + b * (p[4] - p[1]) + c * (p[7] - p[1]);
+               const double away = std::hypot(f->x0 + i * kCell - x, f->z0 + j * kCell - z);
+               float& top = f->h[(size_t)j * kSide + i];
+               if (y <= feet + kStepUp + away && y > top)
+                  top = (float)y;
+            }
+      }
+      for (float& y : f->h)
+         y = std::max(y, (float)(feet + kNothing));
+      return f;
+   }
+
    double Ground::Rise(double x) const
    {
       if (steps <= 0 || x + kAhead < from || x > from + (steps - 1) * stepRun)

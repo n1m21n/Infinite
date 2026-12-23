@@ -61,6 +61,33 @@ minutes a run, started by hand, nothing queued behind it.
 
 A build is the heaviest item: about 2 to 3 GB while it runs.
 
+### Where it stands (2026-12-23)
+
+Step 1 is built: the Walker has a **ground** input. Any shape or terrain wired there is cut into a small height map
+around the feet (5 m wide, 3.5 cm cells, under 100 KB) and the feet press on that. The sole also tilts sideways under
+the ankle, which it could not do before.
+
+Six starts each, 12 seconds, no training, the leg numbers tuned on flat ground:
+
+| Ground | Still standing | Falls after (mean) |
+|---|---|---|
+| Flat | 6 of 6 | - |
+| Flat, then 6 degrees up | 3 of 6 | 10.5 s |
+| 4 degrees to the side | 1 of 6 | 9.2 s |
+| Rolling, 5 cm | 1 of 6 | 7.0 s |
+| Kerbs, 8 cm | 0 of 6 | 4.1 s |
+| Rubble, 6 cm | 0 of 6 | 3.9 s |
+| Stairs, 5 / 10 / 15 cm | 0 of 6 | 3.5 / 2.6 / 1.7 s |
+
+Step 2 was tried three ways and taken out again, because none of them helped: aiming the foot at the nearest flat
+spot, folding the leg higher over an edge, and leaning against slow drift. The legs' reflexes were tuned for one kind
+of ground and any push on top of them upsets the balance they found. So step 3 comes first: tune one set of numbers
+with varied ground underfoot, then add looking ahead as an input to that tuning and not as a correction on top.
+
+Step 4 is built for boxes: Rigid Bodies has a **walker** input, and pushes go both ways. A 4 kg box is kicked ahead for
+metres. A 300 kg box does not move: the figure bumps it, stumbles, and is stood back at its start. It does not yet
+walk round it (steps 5 and 7). Wind and water do not touch the figure yet.
+
 ## 5. Risks
 
 | Risk | What happens then |
@@ -77,6 +104,6 @@ numbers. A clip, and a count of falls out of 20 starts.
 
 ## 7. Decisions
 
-- Agent: walking speeds and moods already found (0.6 to 1.65 m/s, slumped, proud) are kept as starting points. They are not in the app yet.
+- Agent: walking speeds and moods already found (0.6 to 1.65 m/s, slumped, proud) are in the app. Asked for any speed in between, 212 of 215 tries stay up for 20 seconds on flat ground; a mood fades out away from the speed it was tuned at.
 - Agent: running, and the queue of running and stairs-only training, are dropped until step 3 passes.
-- Helpers in use today: getting up is posed; the ground is a formula; hands and arms are drawn.
+- Helpers in use today: getting up is posed; with nothing wired the ground is a formula; hands and arms are drawn.

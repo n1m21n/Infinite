@@ -87,7 +87,9 @@ namespace Walker
       Body3(const Skill3& skill, const Ground& ground, const Spot3& at);
       void Step();
       void Shove(double forward, double side, double seconds) { mPush = { mTime, seconds, forward, side }; }
+      void Bump(double x, double y, double z) { mOwed[0] += x, mOwed[1] += y, mOwed[2] += z; }   // newton seconds, felt at the hips over the next hundredths of a second
       void Learn(const Skill3& skill) { mSkill = skill; }      // from the next step on
+      void Stand(const Ground& ground) { mGround = ground; }   // the same ground seen from further on, or ground that moved
       void Head(double angle, double takes) { mTurn = { mTime, takes, angle, mWant }; }   // radians to the right, from now on
       Pose3 Now() const;
       Motion3 Going() const { return { { mV[0], mV[1], mV[2] }, mLeanRate }; }
@@ -120,6 +122,7 @@ namespace Walker
       double mFelt[kFootings] = { 1, 0, 0, 0 };
       Ground mGround;
       Push3 mPush;
+      double mOwed[3] = {};
       Turn mTurn;
       double mAt[3] = {}, mTurned[4] = { 1, 0, 0, 0 };   // place and turn (w, x, y, z)
       double mRot[9] = { 1, 0, 0, 0, 1, 0, 0, 0, 1 };
