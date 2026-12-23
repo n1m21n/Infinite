@@ -182,6 +182,35 @@ int main()
       CheckValid(m, "after clip ops");
    }
 
+   // --- left edge dragged out past the content -------------------------------
+   for (bool loop : { false, true })
+   {
+      Model m;
+      const uint64_t lane = AddLane(m, kLaneMidi);
+      Clip c;
+      c.start = 8 * kPPQ;
+      c.length = 8 * kPPQ;
+      c.midiLoop = loop;
+      c.loopLength = loop ? 4 * kPPQ : 0;
+      uint64_t id = 0;
+      PlaceOverwrite(m, lane, c, &id);
+      AddNotes(m, id, { N(0, kPPQ, 60), N(2 * kPPQ, kPPQ, 62) });
+      NoteSchedule before, after;
+      BuildNoteSchedule(*FindLane(m, lane), before);
+      Check(TrimEdge(m, id, 0, 4 * kPPQ), "drag the left edge out");
+      CheckValid(m, "after extending left");
+      BuildNoteSchedule(*FindLane(m, lane), after);
+      bool same = before.notes.size() == after.notes.size();
+      for (size_t i = 0; same && i < before.notes.size(); i++)
+         same = before.notes[i].on == after.notes[i].on && before.notes[i].off == after.notes[i].off &&
+                before.notes[i].pitch == after.notes[i].pitch;
+      Check(same, "notes keep their timeline position");
+      Check(TrimEdge(m, id, 0, 8 * kPPQ), "drag it back in");
+      BuildNoteSchedule(*FindLane(m, lane), after);
+      Check(after.notes.size() == before.notes.size() && !after.notes.empty() && after.notes[0].on == before.notes[0].on,
+            "back where it started");
+   }
+
    // --- loops ---------------------------------------------------------------
    {
       Clip c;
