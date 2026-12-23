@@ -938,6 +938,7 @@ namespace app
       slot.nodeIndex = gCurrentNodeIndex;
       slot.paramIndex = ordinal;
       slot.value = value;
+      slot.srcAddr = value; // so a binding saved by key name finds a control that is not on show (LFO "rateBeats")
       slot.minValue = minV;
       slot.maxValue = maxV;
       slot.name = name;

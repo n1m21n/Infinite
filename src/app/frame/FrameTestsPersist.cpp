@@ -522,8 +522,8 @@ namespace
       const size_t slash = path.find_last_of('/');
       if (slash != std::string::npos && live == path.substr(0, slash + 1) + file)
          return true;
-      // A bundled file (drum kit, sample) named inside another install's Resources folder is found in this one.
-      const size_t a = file.find("/Resources/"), b = live.find("/Resources/");
+      // A bundled drum kit named inside another install or source tree is found in this one.
+      const size_t a = file.find("/drumkits/"), b = live.find("/drumkits/");
       if (a != std::string::npos && b != std::string::npos && file.compare(a, std::string::npos, live, b, std::string::npos) == 0)
          return true;
       if (key != "s field_paramMap")

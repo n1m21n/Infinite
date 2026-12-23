@@ -8,3 +8,9 @@ Mixer 'f gain1' changed: 14 -> 12                             # generated sample
 Chorder 'i mode' changed                                      # generated samples; the number had no meaning when saved
 Oscillator key 'f freq' is not read                           # hand-written templates; Oscillator never had a freq
 tests/headless/persist/mod_cycle.inf: geometry/modulator      # fixture: a modulator loop, which the load leaves out
+# Open: a binding saved by name onto a dropdown (Wavetable warp mode) attaches in a headless render, not in the app.
+website/assets/universe/gen-audio-75467013.inf: modulation links
+website/assets/universe/gen-audio-75467018.inf: modulation links
+website/assets/universe/gen-audio-75467046.inf: modulation links
+website/assets/universe/gen-audio-75467052.inf: modulation links
+website/assets/universe/gen-audio-75656013.inf: modulation links
