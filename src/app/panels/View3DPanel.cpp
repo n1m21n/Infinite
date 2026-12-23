@@ -6413,7 +6413,7 @@ namespace
       if (gDroppedFiles.empty() || gDropPos.x < gView3DRectMin.x || gDropPos.x >= gView3DRectMax.x ||
           gDropPos.y < gView3DRectMin.y || gDropPos.y >= gView3DRectMax.y)
          return;
-      static const std::vector<std::string> kModels = { "obj", "ply", "stl", "usd", "usda", "usdc", "usdz", "abc", "gltf", "glb" };
+      static const std::vector<std::string> kModels = { "obj", "ply", "stl", "usd", "usda", "usdc", "usdz", "abc", "stp", "step", "gltf", "glb" };
       static const std::vector<std::string> kWorlds = { "hdr", "exr" };
       static const std::vector<std::string> kPictures = { "png", "jpg", "jpeg", "tif", "tiff", "bmp", "webp" };
       const std::vector<std::string> files = std::move(gDroppedFiles);
@@ -8947,6 +8947,15 @@ namespace
          if (mat->MapInput(kMapNormal).IsConnected())
             FloatRow(T("Normal strength"), &mat->normalStrength, params::Material::normal_strength_lo, params::Material::normal_strength_hi, "%.2f");
             });
+      WinCard(T("Micro surface"), nullptr, [&]() {
+         ComboRow(T("Grain"), &mat->microSurface, MaterialNode::MicroSurfaceNames());
+         if (mat->microSurface != 0)
+         {
+            FloatRow(T("Grain size"), &mat->microSize, params::Material::micro_size_lo, params::Material::micro_size_hi, "%.2f mm");
+            FloatRow(T("Grain strength"), &mat->microStrength, 0.0f, 1.0f, "%.2f");
+         }
+         FloatRow(T("Edge radius"), &mat->edgeRadius, params::Material::edge_radius_lo, params::Material::edge_radius_hi, "%.2f mm");
+            });
    }
 
    void DrawWorldTab(Scene3DNode* scene, float availW)
@@ -9353,6 +9362,13 @@ namespace
          FloatRow(T("Strength"), &look.bloom, 0.0f, 1.0f, "%.2f");
          FloatRow(T("Threshold"), &look.bloomThreshold, params::Render3D::bloom_threshold_lo, params::Render3D::bloom_threshold_hi, "%.2f");
          FloatRow(T("Radius"), &look.bloomRadius, 0.0f, 1.0f, "%.2f");
+      });
+      WinCard(T("Finish"), nullptr, [&]() {
+         FloatRow(T("Glare"), &look.glare, 0.0f, 1.0f, "%.2f");
+         FloatRow(T("Contrast"), &look.contrast, params::Render3D::contrast_lo, params::Render3D::contrast_hi, "%.2f");
+         FloatRow(T("Vignette"), &look.vignette, 0.0f, 1.0f, "%.2f");
+         FloatRow(T("Grain"), &look.grain, 0.0f, 1.0f, "%.2f");
+         FloatRow(T("Grain size"), &look.grainSize, params::Render3D::grain_size_lo, params::Render3D::grain_size_hi, "%.1f px");
       });
       WinCard(T("Motion Blur"), &look.motionBlur, [&]() {
          ComboRow(T("Position"), &look.motionPosition, Render3DNode::MotionPositionNames());

@@ -231,6 +231,7 @@ inline std::string TmpPath(const std::string& name)
 #include "nodes/DepthProjectionNode.h"
 #include "nodes/PathNode.h"
 #include "nodes/GeometryTableNode.h"
+#include "nodes/ScreenPointNode.h"
 #include "nodes/CurveNode.h"
 #include "nodes/OceanNode.h"
 #include "nodes/TerrainNode.h"

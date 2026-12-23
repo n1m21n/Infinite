@@ -228,6 +228,7 @@ bool Render3DNode::CookPathTrace(int frameId)
    const bool offline = Transport::Instance().IsOfflineMode();
 
    // The same gather raster does, so the signature sees this frame's sources.
+   CookContainers(frameId);
    CollectDraw();
    for (IGeometrySource* source : mDraw)
       if (auto* node = dynamic_cast<INode*>(source))

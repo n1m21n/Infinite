@@ -246,7 +246,8 @@ int main(int argc, char** argv)
       printf("quit-mid-record: survived  OK\n");
    SetQuitStep("ui and window");
    ed::DestroyEditor(gEditor);
-   ImGui_ImplOpenGL3_Shutdown();
+   if (gHeadlessJob.mode != Headless::Mode::Describe)
+      ImGui_ImplOpenGL3_Shutdown();
    ImGui_ImplGlfw_Shutdown();
    ImGui::DestroyContext();
    glfwDestroyWindow(window);

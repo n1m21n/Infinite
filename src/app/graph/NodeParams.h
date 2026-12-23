@@ -265,6 +265,16 @@ namespace params
       constexpr float clip_beats_hi = 64.0f;
       constexpr float point_size_lo = 0.0005f;
       constexpr float point_size_hi = 0.05f;
+      constexpr float smooth_angle_lo = 0.0f;
+      constexpr float smooth_angle_hi = 180.0f;
+      constexpr int step_detail_lo = 1;
+      constexpr int step_detail_hi = 5;
+      constexpr float explode_lo = 0.0f;
+      constexpr float explode_hi = 5.0f;
+      constexpr float part_move_lo = -2.0f;
+      constexpr float part_move_hi = 2.0f;
+      constexpr float part_turn_lo = -360.0f;
+      constexpr float part_turn_hi = 360.0f;
    }
 
    // Text 3D (REGISTER_NODE Text3DNode)
@@ -432,6 +442,10 @@ namespace params
       constexpr float radial_roughness_hi = 1.0f;
       constexpr float hair_shift_lo = -10.0f;
       constexpr float hair_shift_hi = 10.0f;
+      constexpr float micro_size_lo = 0.02f;
+      constexpr float micro_size_hi = 10.0f;
+      constexpr float edge_radius_lo = 0.0f;
+      constexpr float edge_radius_hi = 10.0f;
    }
 
    // Displacement (REGISTER_NODE DisplacementNode)
@@ -1225,6 +1239,10 @@ namespace params
    // Camera (REGISTER_NODE CameraNode)
    namespace Camera
    {
+      constexpr float fit_place_lo = -0.5f;
+      constexpr float fit_place_hi = 1.5f;
+      constexpr float fit_fill_lo = 0.05f;
+      constexpr float fit_fill_hi = 3.0f;
       constexpr float fov_lo = 10.0f;
       constexpr float fov_hi = 120.0f;
       constexpr float ortho_height_lo = 0.2f;
@@ -1331,6 +1349,16 @@ namespace params
       constexpr float rotation_hi = 180.0f;
       constexpr float sun_threshold_hi = 100.0f;
       constexpr float sun_threshold_lo = 0.0f;
+      constexpr float box_azimuth_lo = -180.0f;
+      constexpr float box_azimuth_hi = 180.0f;
+      constexpr float box_elevation_lo = -90.0f;
+      constexpr float box_elevation_hi = 90.0f;
+      constexpr float box_size_lo = 0.5f;
+      constexpr float box_size_hi = 170.0f;
+      constexpr float box_power_lo = 0.0f;
+      constexpr float box_power_hi = 50.0f;
+      constexpr float box_roll_lo = -180.0f;
+      constexpr float box_roll_hi = 180.0f;
    }
 
    // Render 3D (REGISTER_NODE Render3DNode)
@@ -1405,6 +1433,10 @@ namespace params
       constexpr float studio_rotation_hi = 180.0f;
       constexpr float studio_intensity_lo = 0.0f;
       constexpr float studio_intensity_hi = 2.0f;
+      constexpr float contrast_lo = 0.5f;
+      constexpr float contrast_hi = 2.0f;
+      constexpr float grain_size_lo = 0.5f;
+      constexpr float grain_size_hi = 6.0f;
       constexpr float cavity_ridge_hi = 2.5f;
       constexpr float cavity_ridge_lo = 0.0f;
       constexpr float cavity_valley_hi = 2.5f;
@@ -1862,6 +1894,17 @@ namespace params
       constexpr int lissajous_a_lo = 1;
       constexpr int lissajous_b_hi = 9;
       constexpr int lissajous_b_lo = 1;
+   }
+
+   // Screen Point (REGISTER_NODE ScreenPointNode)
+   namespace ScreenPoint
+   {
+      constexpr float offset_lo = -2.0f;
+      constexpr float offset_hi = 2.0f;
+      constexpr float fade_lo = 0.0f;
+      constexpr float fade_hi = 4.0f;
+      constexpr float depth_range_lo = 0.1f;
+      constexpr float depth_range_hi = 100.0f;
    }
 
    // Geometry Table (REGISTER_NODE GeometryTableNode)

@@ -116,9 +116,12 @@ A patch can validate and still be the wrong patch, which is why step 4 exists.
 | `--validate patch.inf [--for-render] [--lenient] [--json file]` | Check the file loads; report every problem |
 | `--explain patch.inf [--json] [--all] [--lenient]` | Print the built graph: nodes, non-default controls, wires, modulation ranges, world bounding boxes of geometry. `--all` lists every control |
 | `--frame patch.inf T[,T...] out.png or dir/` | Still images at the given times in seconds. Several times need a folder |
-| `--frame patch.inf T out/ --batch list.txt` | More frame renders in one process: one `patch<TAB>out/` line per job (absolute paths); each job also writes `<out>.json` |
+| `--frame patch.inf frames:A-B out/ --fps N` | The frames A to B of a shot, both ends included, as stills. `preview` in place of the times gives the start, middle and end |
+| `--frame patch.inf T out/ --batch list.txt` | A whole film in one process: one `patch<TAB>out/` line per job (absolute paths), each with its own times and size if you like (see "A job list" below); each job also writes `<out>.json` |
 | `--frame ... --batch queue.txt --serve` | A warm session: keeps reading lines appended to the queue and renders each in the same process; a `quit` line ends it, 10 idle minutes too. `tools/warm.py` drives it |
 | `--frames-dir patch.inf out_dir --duration S` | A numbered PNG sequence. Options: `--start S`, `--fps N`, `--alpha`, `--depth 8 or 16` |
+| `--frames-dir patch.inf out_dir --range A-B` | Frames A to B of the film, both included. The files keep the film's frame numbers, so two machines can each take a range |
+| `--pack patch.inf folder/` | Copy the patch and every file it reads into a folder, with relative paths, to render on another machine |
 | `--render patch.inf out.mp4 or out.mov` | A video with audio |
 | `--audio-summary patch.inf out.json` | The sound as numbers: loudness, peaks, clipping, silence, spectrum, tempo guess |
 | `--canonicalize in.inf out.inf [--keep-ids]` | Rewrite a patch in the numeric form the app saves |
@@ -129,6 +132,7 @@ A patch can validate and still be the wrong patch, which is why step 4 exists.
 
 | Option | Applies to | Meaning |
 |---|---|---|
+| `--finish-script program` | frames-dir | When all pictures are written, runs `program out_dir`. It can change the pictures in place (your own colour grade, for example); the job fails if it fails |
 | `--start S` | render, frames-dir, audio-summary | First second to render (default 0) |
 | `--duration S` | render, frames-dir, audio-summary | Length in seconds. Default: the Output node's own length, else 10 |
 | `--fps N` | render, frames-dir | Frames per second, 1 to 240 |
@@ -147,7 +151,8 @@ A patch can validate and still be the wrong patch, which is why step 4 exists.
 | `--timeline` | render, audio-summary | Render or measure the Timeline arrangement instead of the canvas graph alone |
 | `--plugin-params` | render, audio-summary | List every loaded plugin's parameters (address, name, real range, default) in the `plugins` block of the result |
 | `--plugin-state` | render, audio-summary | Include plugin state blobs in the result |
-| `--batch list.txt` | frame, audio-summary | More jobs in one process, one tab-separated `patch<TAB>out[<TAB>out.wav]` line each |
+| `--render-size WxH` | frame, frames-dir | The 3D nodes of that shape render at this size (`--size` only rescales the finished picture) |
+| `--batch list.txt` | frame, audio-summary | More jobs in one process, one tab-separated line each: `patch<TAB>out<TAB>key=value...` for frames, `patch<TAB>out<TAB>out.wav` for audio-summary |
 | `--serve` | frame with --batch | Keep the process up and render lines appended to the list; `--timeout` applies to each job |
 | `--repeat 1-8` | frame | Repeat the frame render N times (determinism / warmup check) |
 | `--contact-sheet sheet.png` | frame | One image holding every requested frame |
@@ -155,6 +160,26 @@ A patch can validate and still be the wrong patch, which is why step 4 exists.
 | `--lenient` | all | Treat unknown keys and removed nodes as warnings, not errors |
 | `--json file` | describe, validate, canonicalize, edit | Write the result as JSON to a file |
 | `--timeout S` | all | Stop with exit code 6 after this many seconds |
+
+### A job list
+
+`--frame first.inf preview first/ --batch film.txt` renders the first shot and then every line of `film.txt` on one warm 3D engine. Models, pictures and shaders that did not change are used again, whatever file they came from; what a shot does not use is freed before its frames start. The pictures are the ones a separate run of each shot gives.
+
+A line is `patch<TAB>out folder/` and then any of these, each in its own tab-separated column:
+
+| Column | Meaning |
+|---|---|
+| `times=0.5,1` | Seconds |
+| `frames=24-71` | Frame numbers, both ends included, counted at `fps` |
+| `preview` | The start, middle and end of the shot |
+| `fps=24` `start=S` `duration=S` | The clock for `frames` and the range for `preview` |
+| `render-size=540x960` | What the 3D nodes render at |
+| `size=540x960` | What the finished picture is rescaled to |
+| `set=<node>.<param>=<value>` | As `--set`; may repeat |
+| `clean` | Start without the command line's own `--set` list |
+| `node=` `output=` | As `--node` and `--output` |
+
+What a line leaves out comes from the command line. `--timeout` counts for each job. A line that fails writes its errors to its own `<out>.json` and the list goes on; the final status carries `batch_jobs` and `batch_failed`.
 
 ### 4.3 Reading the result
 

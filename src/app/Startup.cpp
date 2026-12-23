@@ -1,5 +1,6 @@
 // Split out of main(): see docs/plans/main-split/README.md (Block C)
 #include "plugin/engine/HostAudio.h"
+#include "platform/NoDevices.h"
 #include "app/ui/design/Tokens.gen.h"
 #include "plugin/engine/PluginView.h"
 #include "plugin/ipc/PluginFrames.h"
@@ -1127,13 +1128,18 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
             if (keepSlash && path->back() != '/')
                *path += '/';
          }
+         if (gHeadlessJob.mode == Headless::Mode::Pack)
+         {
+            Platform::AttachConsoleForHeadless();
+            return RunHeadlessPack(gHeadlessJob);
+         }
          gHeadlessAudioRate = gHeadlessJob.sampleRate;
          HeadTracker::Disable();
          Platform::AttachConsoleForHeadless();
 #if !defined(__APPLE__) && !defined(_WIN32)
          // GLFW needs a display server. Say so with the fix, instead of the
          // fatal-error path below (a dialog nobody can see on a headless box).
-         if (getenv("DISPLAY") == nullptr && getenv("WAYLAND_DISPLAY") == nullptr)
+         if (getenv("DISPLAY") == nullptr && getenv("WAYLAND_DISPLAY") == nullptr && gHeadlessJob.mode != Headless::Mode::Describe)
          {
             Headless::Status st;
             st.mode = "no-display";
@@ -1279,7 +1285,11 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
    // Prohibited policy above gets clobbered a few lines later.
    // A server nobody is logged in to has no screen: the window then exists in
    // name only and the graphics come from the system directly.
-   const bool noScreen = gHeadlessTestWindow && !Platform::HasScreenSession();
+   // Listing the nodes makes no picture, so it asks for neither a screen nor a graphics chip: a sandbox may have
+   // neither, and waiting for one is a hang.
+   const bool listing = gHeadlessJob.mode == Headless::Mode::Describe;
+   Platform::gNoDevices = listing;
+   const bool noScreen = gHeadlessTestWindow && (listing || !Platform::HasScreenSession());
    if (noScreen)
       glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_NULL);
    else if (gHeadlessTestWindow)
@@ -1433,7 +1443,7 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
    if (noScreen)
    {
       const char* why = "";
-      if (!Platform::MakeOffscreenGl(why))
+      if (!(listing ? Platform::MakeListingGl(why) : Platform::MakeOffscreenGl(why)))
       {
          fprintf(stderr, "no screen, and no graphics without one: %s\n", why);
          glfwTerminate();
@@ -1456,7 +1466,7 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
    // returns a non-zero "3.2" here, which is a success as far as this call is
    // concerned even though glVertexAttribDivisor and the rest of GL 3.3
    // still come back null. GLAD_GL_VERSION_3_3 is the actual gate.
-   const int gladVersion = gladLoadGL(noScreen ? (GLADloadfunc)Platform::OffscreenGlProc : (GLADloadfunc)glfwGetProcAddress);
+   const int gladVersion = gladLoadGL(listing ? (GLADloadfunc)Platform::PretendGlProc : noScreen ? (GLADloadfunc)Platform::OffscreenGlProc : (GLADloadfunc)glfwGetProcAddress);
    if (!gladVersion || !GLAD_GL_VERSION_3_3)
    {
       if (pluginNoGraphics("the graphics driver has no OpenGL 3.3"))
@@ -1739,7 +1749,10 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
    ImGui_ImplGlfw_InitForOpenGL(window, true);
    // Installed after the backend so it chains rather than replacing ImGui's.
    glfwSetDropCallback(window, OnFilesDropped);
-   ImGui_ImplOpenGL3_Init("#version 150");
+   if (listing)
+      ImGui::GetIO().BackendFlags |= ImGuiBackendFlags_RendererHasTextures; // StageTestsB.cpp says yes to every texture
+   else
+      ImGui_ImplOpenGL3_Init("#version 150");
    tImGuiFonts = Bench::ScopedStageTimer::NowMs();
 
    // Keep all mutable state (settings, indexes, imgui.ini) in the per-user

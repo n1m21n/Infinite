@@ -44,6 +44,23 @@ public:
    float displaySize = 1.0f;
    bool showLimits = false, showName = false, showSensor = false, showMist = false;
 
+   // Fit to object: Render 3D works out the camera so the object on the `fit to` pin (everything drawn, when empty)
+   // sits at fitX, fitY and fills fitFill of the frame. 1 moves the camera along its own view (orbit, elevation and
+   // roll stay yours); 2 leaves it where it is and turns and zooms it.
+   int fit = 0;
+   float fitX = 0.5f, fitY = 0.5f;       // where its middle goes, 0..1 from the top left
+   float fitFill = 0.8f;                 // its longer side against the frame's, 1 = edge to edge
+   bool fitSteady = false;               // by the ball around it, so an object that turns does not pump the camera
+   std::string fitPart;                  // only this part of a model with named parts ("cap", "screw*")
+   IGeometrySource* fitTarget = nullptr;
+   IGeometrySource** GeometryInputSlot(int slot) override { return slot == 0 ? &fitTarget : nullptr; }
+   const char* InputLabel(int) const override { return "fit to"; }
+   static const std::vector<std::string>& FitNames()
+   {
+      static const std::vector<std::string> kNames = { "Off", "Move the camera", "Turn and zoom" };
+      return kNames;
+   }
+
    static const std::vector<std::string>& SensorFitNames();
    // The vertical view's sensor size in mm for a frame of `aspect` (width / height): focal length
    // and field of view convert through it, tan(fov / 2) = span / (2 * mm).
@@ -62,6 +79,8 @@ public:
       v.Float("targetX", targetX); v.Float("targetY", targetY); v.Float("targetZ", targetZ);
       v.Float("roll", roll); v.Float("near", nearPlane); v.Float("far", farPlane);
       v.Float("orbitPerBeat", orbitPerBeat);
+      v.Int("fit", fit); v.Float("fitX", fitX); v.Float("fitY", fitY); v.Float("fitFill", fitFill);
+      v.Bool("fitSteady", fitSteady); v.Text("fitPart", fitPart);
    }
 };
 

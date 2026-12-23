@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cctype>
 #include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <map>
 #include <set>
 
@@ -94,6 +96,135 @@ namespace MediaCollect
          return name.substr(0, dot) + suffix + name.substr(dot);
       }
 
+      // One word of a 2D View's document (Scene2DNode::EscapeToken): "-" is empty, \\s a space.
+      std::string TokenToPath(const std::string& t)
+      {
+         if (t == "-")
+            return std::string();
+         std::string out;
+         for (size_t i = 0; i < t.size(); i++)
+         {
+            if (t[i] != '\\' || i + 1 >= t.size())
+               out += t[i];
+            else
+            {
+               const char c = t[++i];
+               out += c == 's' ? ' ' : c == 'n' ? '\n' : c == 'r' ? '\r' : c == 't' ? '\t' : c;
+            }
+         }
+         return out;
+      }
+
+      std::string PathToToken(const std::string& s)
+      {
+         std::string out;
+         for (char c : s)
+         {
+            if (c == '\\') out += "\\\\";
+            else if (c == ' ') out += "\\s";
+            else if (c == '\t') out += "\\t";
+            else out += c;
+         }
+         return out.empty() ? "-" : out;
+      }
+
+      // Hands `visit` every file path a 2D View's document holds: bitmap fills (fillx, shape, vshape) and lookup
+      // tables (adjfile, efffile). True from `visit` = the path was changed. `raw` is the param as stored.
+      template <typename F>
+      void VisitDocument(std::string& raw, F visit)
+      {
+         std::string text;
+         for (size_t i = 0; i < raw.size(); i++)
+            if (raw[i] == '\\' && i + 1 < raw.size())
+               text += raw[++i] == 'n' ? '\n' : raw[i];
+            else
+               text += raw[i];
+         std::string out;
+         bool changed = false;
+         for (size_t at = 0; at < text.size();)
+         {
+            const size_t end = std::min(text.find('\n', at), text.size());
+            std::string line = text.substr(at, end - at);
+            at = end + 1;
+            const std::string word = line.substr(0, line.find(' '));
+            const int skip = word == "adjfile" ? 2 : word == "efffile" ? 3 : 0;
+            if (skip > 0)
+            {
+               size_t p = 0;
+               for (int k = 0; k < skip && p != std::string::npos; k++)
+                  p = line.find(' ', p == 0 ? 0 : p + 1);
+               if (p != std::string::npos)
+                  if (std::string path = line.substr(p + 1); visit(path))
+                  {
+                     line = line.substr(0, p + 1) + path;
+                     changed = true;
+                  }
+            }
+            else if (word == "fillx" || word == "shape" || word == "vshape")
+            {
+               std::string built;
+               for (size_t p = 0; p <= line.size();)
+               {
+                  const size_t e = std::min(line.find(' ', p), line.size());
+                  std::string token = line.substr(p, e - p);
+                  // Everything else on these lines is a number, "-" or svg path data (which has escaped spaces).
+                  if (token.size() > 2 && token.find_first_of("/\\") != std::string::npos)
+                     if (std::string path = TokenToPath(token); visit(path))
+                     {
+                        token = PathToToken(path);
+                        changed = true;
+                     }
+                  built += (p == 0 ? "" : " ") + token;
+                  p = e + 1;
+               }
+               line = built;
+            }
+            out += line + "\n";
+         }
+         if (!changed)
+            return;
+         raw.clear();
+         for (char c : out)
+            if (c == '\\') raw += "\\\\";
+            else if (c == '\n') raw += "\\n";
+            else raw += c;
+      }
+
+      bool IsDocument(const Patch::NodeRecord& node, const std::string& key)
+      {
+         return key == "s doc" && node.typeName == "Scene 2D";
+      }
+
+      // The files a .gltf keeps beside it (its "uri" entries that are not data), relative to it.
+      std::vector<std::string> GltfSidecars(const std::string& path)
+      {
+         std::vector<std::string> out;
+         if (!EndsWith(Lower(path), ".gltf"))
+            return out;
+         std::ifstream in(AppPaths::FsPath(path), std::ios::binary);
+         const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+         for (size_t at = text.find("\"uri\""); at != std::string::npos; at = text.find("\"uri\"", at + 5))
+         {
+            const size_t open = text.find('"', text.find(':', at + 5));
+            const size_t close = open == std::string::npos ? open : text.find('"', open + 1);
+            if (close == std::string::npos)
+               break;
+            std::string uri;
+            for (size_t i = open + 1; i < close; i++)
+               if (text[i] == '%' && i + 2 < close && std::isxdigit((unsigned char)text[i + 1]) && std::isxdigit((unsigned char)text[i + 2]))
+               {
+                  uri += (char)std::stoi(text.substr(i + 1, 2), nullptr, 16);
+                  i += 2;
+               }
+               else if (text[i] != '\\')
+                  uri += text[i];
+            // Inside the model's own folder only: "../" would land outside the packed one.
+            if (uri.rfind("data:", 0) != 0 && IsRelative(uri) && uri.find("..") == std::string::npos)
+               out.push_back(uri);
+         }
+         return out;
+      }
+
       std::string JoinDir(const std::string& dir, const std::string& rel)
       {
          if (dir.empty())
@@ -128,58 +259,77 @@ namespace MediaCollect
 
    std::vector<Item> Plan(Patch::Data& data, const std::string& mediaDir)
    {
-      std::vector<Item> items;
+      std::vector<Item> items, extra;
       std::map<std::string, size_t> byIdentity;   // source identity -> first item
       std::set<std::string> takenNames;           // lower-case dest names already used
-      for (size_t n = 0; n < data.nodes.size(); n++)
+      // `sure`: the key says it is a file, so one that is not there is reported. True = `source` became the new path.
+      const auto take = [&](size_t n, std::string& source, bool sure) -> bool
       {
-         for (auto& param : data.nodes[n].params)
+         if (source.empty() || IsRelative(source) || source[0] == '@' || source.find("://") != std::string::npos)
+            return false;
+         const int kind = Kind(source);
+         if (kind == 0)
          {
-            if (!IsMediaKey(param.first))
-               continue;
-            const std::string source = Unescape(param.second);
-            if (source.empty() || IsRelative(source) || source[0] == '@' || source.find("://") != std::string::npos)
-               continue;
-            const int kind = Kind(source);
-            if (kind == 0)
-            {
-               // Only something shaped like a file path counts as missing (Gesture's
-               // points never contain a separator).
-               if (source.find_first_of("/\\") == std::string::npos)
-                  continue;
-               Item item;
-               item.source = source;
-               item.state = State::Missing;
-               item.node = (int)n;
-               items.push_back(item);
-               continue;
-            }
-
+            // Only something shaped like a file path counts as missing (Gesture's
+            // points never contain a separator).
+            if (!sure || source.find_first_of("/\\") == std::string::npos)
+               return false;
             Item item;
             item.source = source;
-            item.isFolder = kind == 2;
+            item.state = State::Missing;
             item.node = (int)n;
-            const std::string id = Identity(source);
-            auto seen = byIdentity.find(id);
-            if (seen != byIdentity.end())
-            {
-               item.dest = items[seen->second].dest;
-               item.state = State::Duplicate;
-            }
-            else
-            {
-               const std::string base = BaseName(source);
-               std::string name = base;
-               for (int k = 2; takenNames.count(Lower(name)) != 0; k++)
-                  name = Numbered(base, k, item.isFolder);
-               takenNames.insert(Lower(name));
-               item.dest = mediaDir + "/" + name;
-               byIdentity[id] = items.size();
-            }
-            param.second = Escape(item.dest);
             items.push_back(item);
+            return false;
          }
-      }
+
+         Item item;
+         item.source = source;
+         item.isFolder = kind == 2;
+         item.node = (int)n;
+         const std::string id = Identity(source);
+         auto seen = byIdentity.find(id);
+         if (seen != byIdentity.end())
+         {
+            item.dest = items[seen->second].dest;
+            item.state = State::Duplicate;
+         }
+         else
+         {
+            const std::string base = BaseName(source);
+            std::string name = base;
+            for (int k = 2; takenNames.count(Lower(name)) != 0; k++)
+               name = Numbered(base, k, item.isFolder);
+            takenNames.insert(Lower(name));
+            const std::vector<std::string> beside = kind == 1 ? GltfSidecars(source) : std::vector<std::string>();
+            // Files beside a .gltf keep their own names, so it gets a folder of its own.
+            const std::string dir = beside.empty() ? mediaDir : mediaDir + "/" + name + " files";
+            item.dest = dir + "/" + (beside.empty() ? name : base);
+            byIdentity[id] = items.size();
+            const size_t slash = source.find_last_of("/\\");
+            for (const std::string& uri : beside)
+            {
+               Item part;
+               part.source = JoinDir(slash == std::string::npos ? std::string(".") : source.substr(0, slash), uri);
+               part.dest = dir + "/" + uri;
+               part.state = Kind(part.source) == 1 ? State::Copy : State::Missing;
+               part.node = (int)n;
+               extra.push_back(part);
+            }
+         }
+         source = item.dest;
+         items.push_back(item);
+         return true;
+      };
+      for (size_t n = 0; n < data.nodes.size(); n++)
+         for (auto& param : data.nodes[n].params)
+         {
+            if (IsDocument(data.nodes[n], param.first))
+               VisitDocument(param.second, [&](std::string& path) { return take(n, path, false); });
+            else if (IsMediaKey(param.first))
+               if (std::string path = Unescape(param.second); take(n, path, true))
+                  param.second = Escape(path);
+         }
+      items.insert(items.end(), extra.begin(), extra.end());
       return items;
    }
 
@@ -219,6 +369,15 @@ namespace MediaCollect
       for (Patch::NodeRecord& node : data.nodes)
          for (auto& param : node.params)
          {
+            if (IsDocument(node, param.first))
+               VisitDocument(param.second, [&](std::string& path)
+               {
+                  const std::string full = JoinDir(patchDir, path);
+                  if (!IsRelative(path) || Kind(full) != 1)
+                     return false;
+                  path = AppPaths::FsPath(full).lexically_normal().u8string();
+                  return true;
+               });
             if (!IsMediaKey(param.first))
                continue;
             const std::string value = Unescape(param.second);
@@ -240,16 +399,21 @@ namespace MediaCollect
       for (Patch::NodeRecord& node : data.nodes)
          for (auto& param : node.params)
          {
-            if (!IsMediaKey(param.first))
-               continue;
-            const std::string value = Unescape(param.second);
-            if (value.empty() || IsRelative(value) || Kind(value) == 0)
-               continue;
-            if (Identity(value).compare(0, root.size(), root) != 0)
-               continue;
-            const std::filesystem::path rel = AppPaths::FsPath(value).lexically_normal().lexically_relative(base);
-            if (!rel.empty())
-               param.second = Escape(rel.generic_u8string());
+            const auto shorten = [&](std::string& path)
+            {
+               if (path.empty() || IsRelative(path) || Kind(path) == 0 || Identity(path).compare(0, root.size(), root) != 0)
+                  return false;
+               const std::filesystem::path rel = AppPaths::FsPath(path).lexically_normal().lexically_relative(base);
+               if (rel.empty())
+                  return false;
+               path = rel.generic_u8string();
+               return true;
+            };
+            if (IsDocument(node, param.first))
+               VisitDocument(param.second, shorten);
+            else if (IsMediaKey(param.first))
+               if (std::string path = Unescape(param.second); shorten(path))
+                  param.second = Escape(path);
          }
    }
 

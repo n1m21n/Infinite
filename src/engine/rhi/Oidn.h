@@ -2,8 +2,16 @@
 // and a machine without it keeps the engine's own cleaner. Only the C entry points used here are declared.
 #pragma once
 #include <cstdlib>
-#include <dlfcn.h>
 #include <string>
+#include <type_traits>
+#if defined(_WIN32)
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#else
+#include <dlfcn.h>
+#endif
 
 namespace rhi
 {
@@ -13,6 +21,7 @@ namespace rhi
       H (*NewDevice)(int) = nullptr;
       void (*CommitDevice)(H) = nullptr;
       H (*NewSharedMetalBuffer)(H, void*) = nullptr;
+      H (*NewSharedBuffer)(H, void*, size_t) = nullptr; // plain memory, for the CPU device
       H (*NewFilter)(H, const char*) = nullptr;
       void (*SetFilterImage)(H, const char*, H, int, size_t, size_t, size_t, size_t, size_t) = nullptr;
       void (*SetFilterBool)(H, const char*, bool) = nullptr;
@@ -25,21 +34,37 @@ namespace rhi
       int (*GetDeviceError)(H, const char**) = nullptr;
       std::string why; // why it is not available
 
-      // INFINITE_OIDN_LIB first, then a copy inside the app, then the one Blender installs. Null when there is none.
+      // INFINITE_OIDN_LIB first, then a copy inside the app, then the one Blender installs (macOS) or the system's. Null when there is none.
       static const Oidn* Get(const std::string& appLib)
       {
          static const Oidn s = [&] {
             Oidn o;
             const char* env = std::getenv("INFINITE_OIDN_LIB");
-            const std::string at[3] = { env ? env : "", appLib, "/Applications/Blender.app/Contents/Resources/lib/libOpenImageDenoise.dylib" };
+#if defined(__APPLE__)
+            const char* other = "/Applications/Blender.app/Contents/Resources/lib/libOpenImageDenoise.dylib";
+#elif defined(_WIN32)
+            const char* other = "OpenImageDenoise.dll";
+#else
+            const char* other = "libOpenImageDenoise.so.2"; // the system's own package
+#endif
+            const std::string at[3] = { env ? env : "", appLib, other };
+#if defined(_WIN32)
+            HMODULE lib = nullptr;
+            for (const std::string& p : at)
+               if (!lib && !p.empty()) lib = LoadLibraryA(p.c_str());
+            auto find = [&](const char* n) { return reinterpret_cast<void*>(GetProcAddress(lib, n)); };
+#else
             void* lib = nullptr;
             for (const std::string& p : at)
                if (!lib && !p.empty()) lib = dlopen(p.c_str(), RTLD_NOW | RTLD_LOCAL);
+            auto find = [&](const char* n) { return dlsym(lib, n); };
+#endif
             if (!lib) { o.why = "Open Image Denoise is not installed"; return o; }
             bool ok = true;
-            auto get = [&](auto& f, const char* n) { f = reinterpret_cast<std::decay_t<decltype(f)>>(dlsym(lib, n)); ok = ok && f; };
+            auto get = [&](auto& f, const char* n) { f = reinterpret_cast<std::decay_t<decltype(f)>>(find(n)); ok = ok && f; };
             get(o.NewDevice, "oidnNewDevice"); get(o.CommitDevice, "oidnCommitDevice");
-            get(o.NewSharedMetalBuffer, "oidnNewSharedBufferFromMetal"); get(o.NewFilter, "oidnNewFilter");
+            get(o.NewSharedMetalBuffer, "oidnNewSharedBufferFromMetal"); get(o.NewSharedBuffer, "oidnNewSharedBuffer");
+            get(o.NewFilter, "oidnNewFilter");
             get(o.SetFilterImage, "oidnSetFilterImage"); get(o.SetFilterBool, "oidnSetFilterBool");
             get(o.SetFilterInt, "oidnSetFilterInt"); get(o.CommitFilter, "oidnCommitFilter");
             get(o.ExecuteFilter, "oidnExecuteFilter"); get(o.ReleaseBuffer, "oidnReleaseBuffer");

@@ -735,7 +735,7 @@ namespace Platform
 
    std::string OpenModelDialog()
    {
-      return LinuxDialog::RunOne({ LinuxDialog::Kind::Open, "Choose Model", "", "3D models (*.obj, *.ply, *.stl)", { "*.obj", "*.ply", "*.stl" } });
+      return LinuxDialog::RunOne({ LinuxDialog::Kind::Open, "Choose Model", "", "3D models (*.obj, *.ply, *.stl, *.step)", { "*.obj", "*.ply", "*.stl", "*.stp", "*.step", "*.STP", "*.STEP" } });
    }
 
    std::string OpenPatchDialog()

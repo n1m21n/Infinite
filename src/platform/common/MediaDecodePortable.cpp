@@ -53,6 +53,14 @@
 
 namespace
 {
+   // stb_image's rows are flipped for GL while one of these is alive, and for this thread only. Left on, it turned the
+   // next decode on the thread over too: an HDRI loaded after a textured model came out upside down.
+   struct FlipRows
+   {
+      FlipRows() { stbi_set_flip_vertically_on_load_thread(1); }
+      ~FlipRows() { stbi_set_flip_vertically_on_load_thread(0); }
+   };
+
    Platform::FfmpegAudioDecodeFn gFfmpegAudioDecodeHook = nullptr;
 
    constexpr int kMaxDecodeChannels = 2; // SampleBuffer is stereo by contract
@@ -941,7 +949,7 @@ namespace Platform
          return false;
       }
 
-      stbi_set_flip_vertically_on_load_thread(1);   // this thread only: a global flag would flip every later decode (paint tiles too)
+      const FlipRows flipRows; // this thread, this decode only
       std::vector<unsigned char> bytes;
       if (!ReadFileBytes(path, bytes, outError))
          return false;
@@ -975,7 +983,7 @@ namespace Platform
          return false;
       }
 
-      stbi_set_flip_vertically_on_load_thread(1);   // this thread only: a global flag would flip every later decode (paint tiles too)
+      const FlipRows flipRows; // this thread, this decode only
       int w = 0, h = 0, comp = 0;
       stbi_uc* data = stbi_load_from_memory(bytes.data(), (int)bytes.size(), &w, &h, &comp, 4);
       if (data == nullptr)
@@ -1031,7 +1039,7 @@ namespace Platform
 
       // Everything else through stb_image's float loader (Radiance .hdr,
       // half-float PNG...). Row-flipped for GL like the RGBA path.
-      stbi_set_flip_vertically_on_load_thread(1);   // this thread only: a global flag would flip every later decode (paint tiles too)
+      const FlipRows flipRows; // this thread, this decode only
       std::vector<unsigned char> bytes;
       if (!ReadFileBytes(path, bytes, outError))
          return false;

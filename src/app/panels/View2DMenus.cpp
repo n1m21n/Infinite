@@ -838,7 +838,7 @@ void ExportLayered(Scene2DNode* doc, const char* ext)
 
 int DropFiles(Scene2DNode* doc, const std::vector<std::string>& files, ImVec2 docPt)
 {
-   static const std::vector<std::string> kModels = { "obj", "ply", "stl", "usd", "usda", "usdc", "usdz", "abc" };
+   static const std::vector<std::string> kModels = { "obj", "ply", "stl", "usd", "usda", "usdc", "usdz", "abc", "stp", "step" };
    static const std::vector<std::string> kGltf = { "gltf", "glb" };
    static const std::vector<std::string> kSvg = { "svg" };
    static const std::vector<std::string> kLayered = { "psd", "ora" };
