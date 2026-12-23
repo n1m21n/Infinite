@@ -225,6 +225,9 @@ struct AudioTerminal
    // right instance before it cooks. Null for a canvas Audio Out terminal -
    // only Arrangement Timeline terminals (numWindows > 0) ever set it.
    AudioNode* sourceNode = nullptr;
+   // Names the timeline lane's terminal across topology rebuilds (0 = none), so RunTopology
+   // can ramp its gain and pan from where the previous generation left them.
+   uint64_t rampKey = 0;
    float laneGain     = 1.0f;   // the lane's own gain, multiplied with each window's
                                 // (0 for a muted / solo-silenced lane: still scheduled,
                                 // so its live waveform keeps drawing)
@@ -860,6 +863,25 @@ private:
    float* mTerminalScratchChannels[kAudioMaxChannels];
    // Arrangement Timeline per-sample envelope/pan scratch - see RunTopology's
    // own comment at its point of use.
+   // Where each timeline terminal's gain and pan were left, keyed by AudioTerminal::rampKey,
+   // so a lane or clip edit, pause or stop ramps over 5 ms instead of stepping. Audio thread only.
+   struct TerminalRamp
+   {
+      uint64_t key = 0, clipId = 0, used = 0;
+      double nextBeat = 0.0;                                // where the next block should start
+      float cur[3] = {}, target[3] = {}, step[3] = {};      // gain, pan L, pan R
+      int left = 0;                                         // samples left of the ramp
+      float level = 0.0f, fadeStep = 0.0f;                  // the envelope last applied; the pause fade
+      uint64_t block = 0, generation = 0;                   // the last RunTopology and list that ran it
+      float lastOut[2] = {}, tailFrom[2] = {};              // what it last added to the device
+      int tail = 0;                                         // samples left of the fade from tailFrom
+   };
+   static constexpr int kTerminalRamps = 256;
+   TerminalRamp mTerminalRamps[kTerminalRamps];
+   uint64_t mRampClock = 0, mBlockSerial = 0;
+   // Fades out what a removed terminal or clip was last playing (disable, delete).
+   void PlayRampTails(AudioBuffer& deviceBuffer, int numFrames);
+   TerminalRamp* FindTerminalRamp(uint64_t key);
    float mEnvScratch[kAudioMaxBlockFrames];
    float mPanLScratch[kAudioMaxBlockFrames];
    float mPanRScratch[kAudioMaxBlockFrames];

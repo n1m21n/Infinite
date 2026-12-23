@@ -739,6 +739,7 @@ namespace app
          term.windowOffset = (int)clipWindows.size();
          term.numWindows = (int)st.windows.size();
          term.externalCompensation = &ArrangeTerminalCompensation(st.laneId, st.srcUid, st.srcOutput);
+         term.rampKey = ((st.laneId * 0x9E3779B97F4A7C15ull) ^ (st.srcUid << 8) ^ (uint64_t)st.srcOutput) | 1;
          clipWindows.insert(clipWindows.end(), st.windows.begin(), st.windows.end());
          terminals.push_back(term);
       }

@@ -2054,6 +2054,27 @@ bool JoinNotes(Model& m, uint64_t clipId, const std::vector<uint32_t>& ids)
    {
       if (kv.second.size() < 2) continue;
       Note& first = c->notes[kv.second.front()];
+      // Expression: each part keeps its own curve over its own span, held at
+      // its end values; a part without one stays at the neutral 0.
+      for (auto member : { &Note::bend, &Note::pressure, &Note::timbre })
+      {
+         bool any = false;
+         for (int i : kv.second) any = any || !(c->notes[i].*member).empty();
+         if (!any) continue;
+         std::vector<ExprPoint> joined;
+         for (int i : kv.second)
+         {
+            const Note& n = c->notes[i];
+            const std::vector<ExprPoint>& pts = n.*member;
+            const Tick at = n.start - first.start;
+            if (pts.empty() || pts.front().at > 0)
+               joined.push_back({ at, pts.empty() ? 0.0f : pts.front().v });
+            for (const ExprPoint& p : pts) joined.push_back({ at + p.at, p.v });
+            if (pts.empty() || pts.back().at < n.length)
+               joined.push_back({ at + n.length, pts.empty() ? 0.0f : pts.back().v });
+         }
+         first.*member = std::move(joined);
+      }
       Tick end = first.End();
       for (size_t k = 1; k < kv.second.size(); k++)
       {

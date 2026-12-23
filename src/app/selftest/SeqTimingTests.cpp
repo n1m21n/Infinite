@@ -465,6 +465,112 @@ namespace
 
 namespace app
 {
+// An Arrange lane edit republishes the whole topology. Muting, soloing or turning a lane
+// down while it plays must ramp, not step; the same for pause, stop and resume.
+struct ConstantNode : public AudioNode
+{
+   void ProcessBlock(const AudioBuffer* const*, int, AudioBuffer& out) override
+   {
+      for (int ch = 0; ch < out.numChannels; ch++)
+         std::fill(out.channels[ch], out.channels[ch] + out.numFrames, 0.5f);
+   }
+};
+
+void LaneEditClicks(double sr, int block)
+{
+   struct Settings { float lane = 1.0f, clip = 1.0f, panL = 1.0f, panR = 1.0f; };
+   ConstantNode node;
+   AudioEngine& engine = AudioEngine::Instance();
+   Transport& tr = Transport::Instance();
+   auto publish = [&](const Settings& s, bool withLane = true, double clipEnd = 1000.0) {
+      AudioTopology t;
+      AudioTopologyEntry e;
+      e.node = &node;
+      e.outputBufferIndices[0] = e.outputBufferIndex = 0;
+      t.order.push_back(e);
+      t.numBuffers = 1;
+      ClipWindow w;
+      w.clipId = 1;
+      w.endBeat = clipEnd;
+      w.gain = s.clip;
+      w.panL = s.panL;
+      w.panR = s.panR;
+      t.clipWindows.push_back(w);
+      AudioTerminal term;
+      term.bufferIndex = 0;
+      term.rampKey = 7;
+      term.laneGain = s.lane;
+      term.windowOffset = 0;
+      term.numWindows = 1;
+      if (withLane)
+         t.terminalBufferIndices.push_back(term);
+      engine.SetTopology(std::move(t));
+   };
+   struct Edit { const char* name; Settings to; float wantL, wantR; };
+   const Edit edits[] = {
+      { "mute or solo", { 0.0f, 1.0f, 1.0f, 1.0f }, 0.0f, 0.0f },
+      { "track volume", { 0.25f, 1.0f, 1.0f, 1.0f }, 0.125f, 0.125f },
+      { "track pan", { 1.0f, 1.0f, 1.4142135f, 0.0f }, -1.0f, 0.0f },
+      { "clip gain", { 1.0f, 0.1f, 1.0f, 1.0f }, 0.05f, 0.05f },
+      { "pause", {}, 0.0f, 0.0f },
+      { "track disabled or deleted", {}, 0.0f, 0.0f },
+      { "clip disabled or deleted", {}, 0.0f, 0.0f },
+   };
+   for (const Edit& edit : edits)
+   {
+      const bool pause = std::string(edit.name) == "pause";
+      tr.NotifyAudioEngineStopped();
+      tr.SetPlaying(false);
+      tr.SetLoop(false, 0.0, 0.0);
+      tr.SetTempo(120.0f);
+      tr.Seek(0.0);
+      tr.NotifyAudioEngineStarted(sr);
+      publish(Settings());
+      tr.SetPlaying(true);
+      std::vector<float> l((size_t)block), r((size_t)block);
+      float* ch[2] = { l.data(), r.data() };
+      float lastL = 0.0f, lastR = 0.0f, step = 0.0f;
+      const int before = (int)(0.05 * sr / block) + 1, after = (int)(0.05 * sr / block) + 1;
+      for (int b = 0; b < before + after; b++)
+      {
+         if (b == before)
+         {
+            if (pause)
+               tr.SetPlaying(false);
+            else if (std::string(edit.name) == "track disabled or deleted")
+               publish(Settings(), false);
+            else if (std::string(edit.name) == "clip disabled or deleted")
+               publish(Settings(), true, 0.01); // the clip under the playhead is gone, the lane stays
+            else
+               publish(edit.to);
+         }
+         std::fill(l.begin(), l.end(), 0.0f);
+         std::fill(r.begin(), r.end(), 0.0f);
+         engine.ProcessForTest(ch, 2, block, sr);
+         for (int i = 0; i < block; i++)
+         {
+            // Skip the first 10 ms: the clip's own onset.
+            if (b * block + i > (int)(0.01 * sr))
+               step = std::max({ step, std::fabs(l[(size_t)i] - lastL), std::fabs(r[(size_t)i] - lastR) });
+            lastL = l[(size_t)i];
+            lastR = r[(size_t)i];
+         }
+      }
+      char what[160];
+      snprintf(what, sizeof(what), "%s at %.0f/%d: largest sample step %.4f", edit.name, sr, block, step);
+      if (sr == 48000.0 && block == 512)
+         printf("SEQTIMINGTEST %s\n", what);
+      Check(step < 0.01f, what);
+      const bool panned = edit.wantL < 0.0f;
+      Check(panned ? (std::fabs(lastR) < 1e-4f && lastL > 0.4f)
+                   : (std::fabs(lastL - edit.wantL) < 1e-4f && std::fabs(lastR - edit.wantR) < 1e-4f),
+            std::string(edit.name) + " reaches its new level");
+   }
+   tr.SetPlaying(false);
+   tr.NotifyAudioEngineStopped();
+   engine.SetTopology(AudioTopology{});
+}
+
 bool RunSeqTimingTest()
 {
    setvbuf(stdout, nullptr, _IONBF, 0);
@@ -484,6 +590,7 @@ bool RunSeqTimingTest()
          }
          StopStartSeek(sr, block);
          EngineLoopClicks(sr, block, 137.5);
+         LaneEditClicks(sr, block);
       }
    TempoChange();
    TempoRace();
