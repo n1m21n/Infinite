@@ -15,6 +15,7 @@
 #include <cmath>
 #include <cstdio>
 #include <filesystem>
+#include <functional>
 #include <thread>
 
 namespace app
@@ -126,8 +127,12 @@ namespace
          }
       }
 
+      std::function<void()> rearm; // restarts a module whose sample plays once per trigger
+
       void Notes(bool on)
       {
+         if (on && rearm)
+            rearm();
          if (notes < 0)
             return;
          for (int note : kChord)
@@ -274,6 +279,9 @@ bool RunAudioStressTest()
       RebuildAudioTopology();
       // Players and samplers are silent until they hold audio: the param sweep's test material.
       module->SweepPrepare();
+      // Their 1 s test tone plays once from a preview trigger, so each retrigger arms it again.
+      if (cand.name == "Slicer" || cand.name == "Molder")
+         rig.rearm = [module] { module->SweepPrepare(); };
       rig.Settle();
 
       auto check = [&](const char* what, bool ok, const char* fmt, double a, double b) {
@@ -496,7 +504,7 @@ bool RunAudioStressTest()
          rig.Notes(false);
          rig.Render(0.3);
          rig.Notes(true);
-         rig.Render(1.5);
+         rig.Render(0.8); // one-shot samples in the rig last 1 s
          comesBack("after extremes");
       }
 
