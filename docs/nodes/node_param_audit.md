@@ -378,6 +378,7 @@ _no controls detected_
 | intensity | slider | yes |
 | rotation | slider | yes |
 | sun threshold | slider | yes |
+| picture | slider | yes |
 
 ### Image to Points
 

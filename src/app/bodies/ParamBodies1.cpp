@@ -348,6 +348,7 @@ namespace app
          EnvironmentParamsRow::Slider<&EnvironmentNode::rotation>("rotation", params::Environment::rotation_lo, params::Environment::rotation_hi).Fmt("%.1f\xC2\xB0"),
          // Skewed so half the travel covers 0..5, where most skies' suns are cut; the rest reaches 100.
          EnvironmentParamsRow::Slider<&EnvironmentNode::sunThreshold>("sun threshold", params::Environment::sun_threshold_lo, params::Environment::sun_threshold_hi).Curve([](float p, float lo, float hi) { return SkewTaperMath::PosToValue(p, lo, hi, 5.0f); }, [](float v, float lo, float hi) { return SkewTaperMath::ValueToPos(v, lo, hi, 5.0f); }),
+         EnvironmentParamsRow::Slider<&EnvironmentNode::picture>("picture", params::Environment::picture_lo, params::Environment::picture_hi).Fmt("%.0f"),
       };
    }
 

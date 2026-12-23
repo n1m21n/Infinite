@@ -1343,6 +1343,8 @@ namespace params
       constexpr float sky_azimuth_hi = 180.0f;
       constexpr float turbidity_lo = 1.7f;
       constexpr float turbidity_hi = 10.0f;
+      constexpr float picture_lo = 0.0f;
+      constexpr float picture_hi = 9999.0f;
       constexpr float intensity_hi = 8.0f;
       constexpr float intensity_lo = 0.0f;
       constexpr float rotation_lo = -180.0f;

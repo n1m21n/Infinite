@@ -3,6 +3,7 @@
 #include "gl3.h"
 #include "BenchReport.h"
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <vector>
 
@@ -53,6 +54,27 @@ namespace
    {
       static AssetCache<DecodedEnv> cache(512ull * 1024 * 1024);
       return cache;
+   }
+
+   // "sky_0001.hdr", 12 -> "sky_0012.hdr". A name with no number comes back as it is.
+   std::string SequencePath(const std::string& path, int number)
+   {
+      const size_t slash = path.find_last_of("/\\");
+      const size_t from = slash == std::string::npos ? 0 : slash + 1;
+      size_t end = path.find_last_of('.');
+      if (end == std::string::npos || end < from)
+         end = path.size();
+      while (end > from && !isdigit((unsigned char)path[end - 1]))
+         end--;
+      size_t start = end;
+      while (start > from && isdigit((unsigned char)path[start - 1]))
+         start--;
+      if (start == end)
+         return path;
+      std::string digits = std::to_string(number);
+      if (digits.size() < end - start)
+         digits.insert(0, end - start - digits.size(), '0');
+      return path.substr(0, start) + digits + path.substr(end);
    }
 }
 
@@ -209,6 +231,16 @@ void EnvironmentNode::Upload(const float* pixels, int w, int h)
 
 bool EnvironmentNode::Load(const std::string& path)
 {
+   if (!LoadPixels(path, true))
+      return false;
+   mLoadedPath = path;
+   pathInput = path;
+   mPictureShown = 0;
+   return true;
+}
+
+bool EnvironmentNode::LoadPixels(const std::string& path, bool keep)
+{
    if (path.empty())
    {
       mLastError = "no file chosen";
@@ -270,14 +302,13 @@ bool EnvironmentNode::Load(const std::string& path)
          return false;
       }
 
-      cache.Put(path, decoded, decoded.pixels.size() * sizeof(float));
+      if (keep)
+         cache.Put(path, decoded, decoded.pixels.size() * sizeof(float));
       cached = &decoded;
    }
 
    Upload(cached->pixels.data(), cached->width, cached->height);
 
-   mLoadedPath = path;
-   pathInput = path;
    mLastError.clear();
    mHasImage = true;
    return true;
@@ -401,5 +432,17 @@ void EnvironmentNode::CookIfNeeded(int /*frameId*/)
    if (!mHasImage)
       EnsurePlaceholder();
    else if (sunThreshold != mUploadedThreshold || BoxesChanged())
+   {
       ReloadFromPath();   // the decode is cached, so this is just the cut and the upload again
+   }
+   const int want = std::max(0, (int)std::lround(picture));
+   if (want != mPictureShown && !mLoadedPath.empty())
+   {
+      // A missing number keeps the last picture and says so, once per number.
+      if (want == 0)
+         ReloadFromPath();
+      else
+         LoadPixels(SequencePath(mLoadedPath, want), false);
+      mPictureShown = want;
+   }
 }

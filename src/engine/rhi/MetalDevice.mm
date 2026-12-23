@@ -5301,6 +5301,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          if (!BuildTlas(cb, fr, spp >= 8 || fr.settleMid))
             return fail("tlas"); // also on --frame's first cooks, before the meshes have loaded
          stage("ray tree");
+         HoldResident();
          if (mArgTlas != mTlas)
          {
             if (!mArgEnc) mArgEnc = [mFsFn newArgumentEncoderWithBufferIndex:3];
@@ -5708,6 +5709,34 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       }
 
    private:
+      // INFINITE_HOLD_RESIDENT=1 (a movie on a small Mac): the scene stays in memory between frames. Without it the system lets
+      // go of about 700 MB in the seconds a frame spends on the CPU and takes it back in one go, a jolt that starves the Mac.
+      void HoldResident()
+      {
+         static const bool sOn = std::getenv("INFINITE_HOLD_RESIDENT") != nullptr;
+         if (!sOn) return;
+         if (@available(macOS 15.0, *))
+         {
+            id<MTLResidencySet> set = (id<MTLResidencySet>)mHeld;
+            if (!set)
+            {
+               NSError* err = nil;
+               set = [mDev newResidencySetWithDescriptor:[MTLResidencySetDescriptor new] error:&err];
+               if (!set) return;
+               mHeld = set;
+               [mQueue addResidencySet:set];
+            }
+            auto add = [&](id a) { if (a) [set addAllocation:(id<MTLAllocation>)a]; };
+            [set removeAllAllocations];
+            for (const Gpu& g : mMeshes) { add(g.vb); add(g.ib); add(g.RV()); add(g.RI()); add(g.RU()); }
+            for (id<MTLAccelerationStructure> b in mBlas) add(b);
+            for (id<MTLAccelerationStructure> b in mMgBlas) add(b);
+            add(mTlas); add(mEnvTex); add(mEnvCdf); add(mPtAcc[mPtCur]); add(mPtAux[mPtCur]); add(mPtGd[mPtCur]);
+            [set commit];
+            [set requestResidency];
+         }
+      }
+      id mHeld = nil;
       // Accumulated samples to the picture. dnMode 0: as traced; 1: dn is the a-trous light (times albedo); 2: dn is the colour.
       void PtResolve(id<MTLCommandBuffer> cb, MetalImage& img, const engine::Frame& fr, id<MTLTexture> dn, float dnMode)
       {

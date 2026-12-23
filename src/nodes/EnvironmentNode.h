@@ -68,6 +68,10 @@ public:
    float intensity = 1.0f;
    float rotation = 0.0f; // degrees, about the world Y axis
 
+   // Picture sequence: at 1 or more, the last number in the file's name is replaced by this one (same digit count),
+   // so light that moves can be drawn one numbered picture per frame. 0 = the file as named.
+   float picture = 0.0f;
+
    // Row 5.5: source 1 = a physical sky made here instead of a file: Preetham, Shirley and Smits 1999 (the Perez
    // distribution and the turbidity fits for Y, x, y typed from the paper). The sun sits at elevation / azimuth
    // (degrees; azimuth 0 = +X, 90 = +Z) before `rotation`. The sky only: a sun light is its own Light node.
@@ -117,6 +121,7 @@ public:
       v.Float("sunThreshold", sunThreshold); v.Float("sunAngle", sunAngle);
       v.Bool("sunShadow", sunShadow); v.Int("sunShadowRes", sunShadowRes);
       v.Float("sunShadowFilter", sunShadowFilter);
+      v.Float("picture", picture);
       v.Int("boxes", boxes);
       for (int i = 0; i < kMaxBoxes; i++)
       {
@@ -129,6 +134,9 @@ public:
    }
 
 private:
+   // `keep` = hold the decoded picture for the next node that asks; off for sequence pictures, seen once each.
+   bool LoadPixels(const std::string& path, bool keep);
+   int mPictureShown = 0;
    void EnsurePlaceholder();
    void MakeSky();
    void MakeBlack();
