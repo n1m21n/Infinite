@@ -272,6 +272,8 @@ bool RunAudioStressTest()
          module->VisitParams(files);
       }
       RebuildAudioTopology();
+      // Players and samplers are silent until they hold audio: the param sweep's test material.
+      module->SweepPrepare();
       rig.Settle();
 
       auto check = [&](const char* what, bool ok, const char* fmt, double a, double b) {
