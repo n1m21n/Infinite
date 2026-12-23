@@ -78,6 +78,120 @@ namespace Headless
       return !out.empty();
    }
 
+   static bool ParseSize(const std::string& text, int& w, int& h)
+   {
+      int a = 0, b = 0;
+      char tail = 0;
+      if (std::sscanf(text.c_str(), "%dx%d%c", &a, &b, &tail) != 2 || a < 1 || b < 1 || a > 16384 || b > 16384)
+         return false;
+      w = a;
+      h = b;
+      return true;
+   }
+
+   bool ParseWhen(const std::string& text, Job& job)
+   {
+      std::vector<double> times;
+      long long a = 0, b = 0;
+      char tail = 0;
+      if (text == "preview")
+      {
+         job.preview = true;
+         job.frameFrom = job.frameTo = -1;
+         job.times.clear();
+         return true;
+      }
+      if (text.rfind("frames:", 0) == 0)
+      {
+         if (std::sscanf(text.c_str() + 7, "%lld-%lld%c", &a, &b, &tail) != 2 || a < 0 || b < a || b - a > 1000000)
+            return false;
+         job.preview = false;
+         job.frameFrom = a;
+         job.frameTo = b;
+         job.times.clear();
+         return true;
+      }
+      if (!ParseTimes(text, times))
+         return false;
+      job.preview = false;
+      job.frameFrom = job.frameTo = -1;
+      job.times = times;
+      return true;
+   }
+
+   void ResolveTimes(Job& job, double shotSeconds)
+   {
+      const double fps = (double)job.fps;
+      if (job.frameFrom >= 0)
+      {
+         job.times.clear();
+         for (long long f = job.frameFrom; f <= job.frameTo; f++)
+            job.times.push_back((double)f / fps);
+      }
+      else if (job.preview)
+      {
+         const long long first = (long long)(job.start * fps + 0.5);
+         const long long count = std::max(1LL, (long long)((job.duration > 0.0 ? job.duration : shotSeconds) * fps + 0.5));
+         job.times.clear();
+         for (long long f : { first, first + count / 2, first + count - 1 })
+            if (job.times.empty() || (double)f / fps > job.times.back())
+               job.times.push_back((double)f / fps);
+      }
+   }
+
+   bool ApplyJobOption(Job& job, const std::string& column, std::string& error)
+   {
+      const size_t eq = column.find('=');
+      const std::string key = column.substr(0, eq), value = eq == std::string::npos ? std::string() : column.substr(eq + 1);
+      double v = 0.0;
+      bool ok = true;
+      if (key == "preview" && eq == std::string::npos)
+         ok = ParseWhen("preview", job);
+      else if (key == "clean" && eq == std::string::npos)
+         job.sets.clear();
+      else if (key == "times")
+         ok = ParseWhen(value, job);
+      else if (key == "frames")
+         ok = ParseWhen("frames:" + value, job);
+      else if (key == "fps")
+      {
+         ok = ParseNumber(value.c_str(), v) && v >= 1.0 && v <= 240.0 && v == (double)(int)v;
+         if (ok) job.fps = (int)v;
+      }
+      else if (key == "start")
+      {
+         ok = ParseNumber(value.c_str(), v) && v >= 0.0;
+         if (ok) job.start = v;
+      }
+      else if (key == "duration")
+      {
+         ok = ParseNumber(value.c_str(), v) && v > 0.0;
+         if (ok) job.duration = v;
+      }
+      else if (key == "size")
+         ok = ParseSize(value, job.sizeW, job.sizeH);
+      else if (key == "render-size")
+         ok = ParseSize(value, job.renderW, job.renderH);
+      else if (key == "node")
+         job.node = value;
+      else if (key == "output")
+         job.output = value;
+      else if (key == "set")
+      {
+         const size_t dot = value.find('.'), e2 = value.find('=');
+         ok = dot != std::string::npos && e2 != std::string::npos && dot > 0 && e2 >= dot + 2;
+         if (ok) job.sets.push_back(value);
+      }
+      else
+      {
+         error = "unknown column '" + column + "' (want times=, frames=, preview, fps=, start=, duration=, size=, render-size=, node=, output=, set=, clean)";
+         return false;
+      }
+      if (!ok)
+         error = "column '" + column + "' has a value it can't use";
+      return ok;
+   }
+
    bool ParseArgs(int argc, char** argv, Job& job, std::string& usageError)
    {
       job = Job();
@@ -482,15 +596,22 @@ namespace Headless
             const char* v = next("--size");
             if (v == nullptr)
                return true;
-            int w = 0, h = 0;
-            char tail = 0;
-            if (std::sscanf(v, "%dx%d%c", &w, &h, &tail) != 2 || w < 1 || h < 1 || w > 16384 || h > 16384)
+            if (!ParseSize(v, job.sizeW, job.sizeH))
             {
                usageError = std::string("--size needs WxH between 1x1 and 16384x16384, got '") + v + "'";
                return true;
             }
-            job.sizeW = w;
-            job.sizeH = h;
+         }
+         else if (a == "--render-size" && (job.mode == Mode::Frame || job.mode == Mode::Frames))
+         {
+            const char* v = next("--render-size");
+            if (v == nullptr)
+               return true;
+            if (!ParseSize(v, job.renderW, job.renderH))
+            {
+               usageError = std::string("--render-size needs WxH between 1x1 and 16384x16384, got '") + v + "'";
+               return true;
+            }
          }
          else if (a == "--depth" && job.mode == Mode::Frames)
          {
@@ -609,9 +730,9 @@ namespace Headless
          job.out = pos[1];
       else
       {
-         if (!ParseTimes(pos[1], job.times))
+         if (!ParseWhen(pos[1], job))
          {
-            usageError = "--frame times must be comma-separated non-negative seconds, got '" + pos[1] + "'";
+            usageError = "--frame times must be comma-separated non-negative seconds, frames:A-B or preview, got '" + pos[1] + "'";
             return true;
          }
          job.out = pos[2];

@@ -25,7 +25,14 @@
 //   --batch <list> (--audio-summary): after the first job, each line "patch<TAB>out.json[<TAB>out.wav]" is measured in this one
 //            process (the app starts once); every out.json then carries its own "plugins" block. One status line at the end.
 //   --batch <list> (--frame): each line "patch<TAB>out.png|out_dir/" renders the same times in this one process;
-//            each job also writes <out>.json (its frame_stats, or its load error) and a failed load skips to the next line.
+//            each job also writes <out>.json (its frame_stats, or its errors) and a job that fails skips to the next line.
+//            After the two paths a line may carry its own <key>=<value> columns, so one list holds a whole film:
+//            times=0.5,1 | frames=24-71 (first-last, counted at fps) | preview (start, middle and last frame), fps=24, size=WxH,
+//            render-size=WxH, start=S and duration=S (the shot's range for preview), node=, output=, set=<node>.<param>=<value>
+//            (repeatable), clean (drop the --set list of the command line). What a line leaves out comes from the command line.
+//            Every job runs on one warm 3D engine: shaders, ray trees and pictures that did not change are used again.
+//   <T> of --frame also takes frames:A-B and preview.
+//   --render-size WxH (--frame, --frames-dir): the 3D nodes of that shape render at this size, unlike --size, which rescales.
 //   --serve (--frame --batch): a warm session. After the list runs out, keep reading lines appended to it and render each
 //            in this same process (GPU, shaders and caches stay up); a line "quit" ends it. --timeout is the session's life.
 //   --size WxH rescales --frame / --frames-dir / --render --node output; --codec h264|prores4444 is for --render; --render --node tapped-node video needs --duration.
@@ -95,6 +102,9 @@ namespace Headless
       std::vector<std::string> sets; // --set <node>.<param>=<value>, repeatable; applied after load, before the first frame
       bool alpha = false;        // --frames-dir --alpha: write straight alpha instead of opaque PNGs
       int sizeW = 0, sizeH = 0;  // --size WxH: rescale the captured image (0 = the node's own size)
+      int renderW = 0, renderH = 0; // --render-size WxH: what the 3D nodes of the same shape render at (0 = their own size)
+      long long frameFrom = -1, frameTo = -1; // --frame frames:A-B, both ends included; -1 = use `times`
+      bool preview = false;      // --frame preview: the first, middle and last frame of the shot
       int depth = 8;             // --depth 8|16: PNG bit depth; 16 needs a float source texture
       int pngLevel = -1;         // --png-level 0..9: zlib level (-1 = the fast default)
       double bpm = 0.0;          // --bpm: overrides the patch's tempo for this run (0 = keep it)
@@ -179,6 +189,13 @@ namespace Headless
    // Prints StatusToJson as the LAST line on stdout and, when the job has a
    // --json path, writes it there too. Returns the exit code.
    int Emit(const Job& job, const Status& status);
+
+   // What --frame renders: a list of seconds, "frames:A-B" or "preview". False when it is none of them.
+   bool ParseWhen(const std::string& text, Job& job);
+   // Fills job.times from a frame range or a preview, now that the fps and the shot's length are known.
+   void ResolveTimes(Job& job, double shotSeconds);
+   // One "<key>=<value>" column of a --batch line, put on `job`. False with `error` set when it means nothing.
+   bool ApplyJobOption(Job& job, const std::string& column, std::string& error);
 
    // "0.5,1,2.25" -> {0.5, 1, 2.25}; false on any non-number or negative value.
    bool ParseTimes(const std::string& list, std::vector<double>& out);
