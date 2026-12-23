@@ -1,4 +1,5 @@
 #include "SyphonInNode.h"
+#include "platform/NoDevices.h"
 
 #include "gl3.h"
 #include <vector>
@@ -44,6 +45,8 @@ SyphonInNode::~SyphonInNode()
 
 void SyphonInNode::RefreshServers()
 {
+   if (Platform::gNoDevices)
+      return;
    mCachedServers = Platform::SyphonGetAvailableServers();
    mSelectedIndex = -1;
    for (size_t i = 0; i < mCachedServers.size(); i++)

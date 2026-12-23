@@ -544,6 +544,7 @@ extern std::map<std::string, int> gModulatableMax;
 extern bool gHeadlessProbeAll;
 
 extern std::set<int> gHeadlessDrawn;
+extern std::set<int> gHeadlessProbeSkip; // probe nodes whose controls are all known: not drawn again
 
 bool HeadlessJobActive();
 int RunHeadlessPack(const Headless::Job& job);

@@ -87,6 +87,9 @@ void DrawNodeBodies(FrameCtx& fc)
             continue;
          }
 
+         if (gHeadlessProbeAll && gHeadlessProbeSkip.count(gn.index))
+            continue;
+
          bool b6NodeIsVisible = true;
          double b6NodeDrawStartMs = 0.0;
          const double tailNodeStartMs = Bench::Tail().active ? Bench::ScopedStageTimer::NowMs() : 0.0;

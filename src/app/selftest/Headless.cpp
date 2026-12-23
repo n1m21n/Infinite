@@ -460,6 +460,18 @@ public:
    void Color(const char*, float*) override {}
 };
 
+// What every saved number of a node is now.
+class ValueCollector : public ParamVisitor
+{
+public:
+   std::map<std::string, double> of;
+   void Float(const char* n, float& v) override { of[n] = v; }
+   void Int(const char* n, int& v) override { of[n] = v; }
+   void Bool(const char* n, bool& v) override { of[n] = v ? 1.0 : 0.0; }
+   void Text(const char*, std::string&) override {}
+   void Color(const char*, float*) override {}
+};
+
 class ParamKeyJoiner
 {
 public:
@@ -481,6 +493,8 @@ public:
    // Live use: match controls to keys by address only. Never perturbs a value, so it is safe on
    // nodes the user is looking at; controls the address match misses stay unkeyed.
    void SetTier1Only(bool on) { mTier1Only = on; }
+   // For callers that read only the join: a finished node is not drawn again.
+   void SkipFinished() { mSkipFinished = true; gHeadlessProbeSkip.clear(); }
 
    // Call once per tick after the frame was drawn. True when every node is finished.
    bool Step()
@@ -540,11 +554,13 @@ private:
       int stage = 0;
    };
    std::vector<Node> mNodes;
-   bool mTier1Only = false;
+   bool mTier1Only = false, mSkipFinished = false;
 
    void Finish(Node& n)
    {
       n.finished = true;
+      if (mSkipFinished)
+         gHeadlessProbeSkip.insert(n.index);   // nothing left to learn from drawing it
       ParamJoinType& out = gParamJoin[n.type];
       out = n.join;
       out.done = true;
@@ -605,9 +621,19 @@ private:
          Finish(n);
          return;
       }
+      // Only a key whose value a leftover control shows now can be the one that control follows.
+      ValueCollector vc;
+      gn.node->VisitParams(vc);
       for (const auto& k : n.keys)
-         if (!taken.count(k.first))
+      {
+         const auto value = vc.of.find(k.first);
+         bool shown = false;
+         if (!taken.count(k.first) && value != vc.of.end())
+            for (const auto& b : n.baseline)
+               shown = shown || (n.label.count(b.first) && std::fabs((double)b.second - value->second) < 1e-3);
+         if (shown)
             n.queue.push_back(k.first);
+      }
       Apply(n, gn);
    }
 
@@ -1446,6 +1472,7 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
          for (const auto& pr : sPr)
             if (gHeadlessDrawn.count(pr.second))
                drawn.push_back(pr);
+         sPrJoin.SkipFinished();
          sPrJoin.Begin(drawn);
          sPrBegun = true;
       }
@@ -1671,11 +1698,19 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
          for (const auto& pr : sSpawned)
             if (gHeadlessDrawn.count(pr.second))
                drawn.push_back(pr);
+         sJoiner.SkipFinished();
          sJoiner.Begin(drawn);
          sJoinBegun = true;
       }
-      if (!sJoiner.Step() && t < 4 * kHeadlessProbeCapTicks)
+      static bool sJoined = false;
+      if (!sJoined && !sJoiner.Step() && t < 4 * kHeadlessProbeCapTicks)
          return;
+      if (!sJoined)
+      {
+         sJoined = true;
+         gHeadlessProbeSkip.clear();   // one last frame with every node on it: the list is read from that one
+         return;
+      }
       gHeadlessProbeAll = false;
       // A node that never draws (a Group, a Comment) registers nothing: it is
       // described from its schema alone and listed so that is visible.

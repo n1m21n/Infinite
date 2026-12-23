@@ -1,5 +1,6 @@
 // Split out of main(): see docs/plans/main-split/README.md (Block C)
 #include "plugin/engine/HostAudio.h"
+#include "platform/NoDevices.h"
 #include "app/ui/design/Tokens.gen.h"
 #include "plugin/engine/PluginView.h"
 #include "plugin/ipc/PluginFrames.h"
@@ -1287,6 +1288,7 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
    // Listing the nodes makes no picture, so it asks for neither a screen nor a graphics chip: a sandbox may have
    // neither, and waiting for one is a hang.
    const bool listing = gHeadlessJob.mode == Headless::Mode::Describe;
+   Platform::gNoDevices = listing;
    const bool noScreen = gHeadlessTestWindow && (listing || !Platform::HasScreenSession());
    if (noScreen)
       glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_NULL);

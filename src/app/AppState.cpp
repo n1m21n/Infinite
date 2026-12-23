@@ -275,6 +275,7 @@ bool gHeadlessNeedProbe = false;
    bool gHeadlessProbeAll = false;
 
    std::set<int> gHeadlessDrawn;
+   std::set<int> gHeadlessProbeSkip;
 
 
    // Read by RebuildAudioTopology's arrangement lane loop and by
