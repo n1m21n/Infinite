@@ -143,9 +143,9 @@ namespace DeskParts
 
    // A rotary pot: knurled skirt, domed cap, a pointer, and a value arc in `col`. Drag up or down, Shift is fine.
    // `tag` is the caption under it. Returns true while the value changes; the caller owns the drag's undo step.
-   // With `resetTo`, a double-click returns the value there as its own undo step, named `undoLabel`.
+   // With `resetTo`, a double-click returns the value there.
    inline bool Pot(const char* id, float* v, float lo, float hi, bool bipolar, float cellW, ImU32 col, const char* tag,
-                   const float* resetTo = nullptr, const char* undoLabel = nullptr)
+                   const float* resetTo = nullptr)
    {
       const ImVec2 p = ImGui::GetCursorScreenPos();
       UiInteract::Hit(id, ImVec2(cellW, kPotRowH));
@@ -160,7 +160,6 @@ namespace DeskParts
       }
       if (resetTo != nullptr && hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
       {
-         app::PushUndoCheckpoint(undoLabel != nullptr ? undoLabel : tag);
          *v = *resetTo;
          changed = true;
       }

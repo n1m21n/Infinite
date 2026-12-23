@@ -160,17 +160,6 @@ namespace app
             sPageUid = sel;
       }
 
-      // D5: one undo step per drag or toggle; the checkpoint holds the value from before the change.
-      template <typename V> void UndoOnActivate(V* v, V before)
-      {
-         if (!ImGui::IsItemActivated())
-            return;
-         const V now = *v;
-         *v = before;
-         PushUndoCheckpoint("Drums");
-         *v = now;
-      }
-
       float TextW(const char* s) { return ImGui::CalcTextSize(s, nullptr, true).x + tok::drum_text_w_ratio * tok::space_2; }
 
       ImU32 NodeColor(const GraphNode* gn, float alpha = 1.0f)
@@ -987,7 +976,7 @@ namespace app
          {
             const float before = *v;
             Raw(label, v, lo, hi, fmt, col, bipolar);
-            UndoOnActivate(v, before);
+            PanelKit::UndoOnChange(v, before, "Drums");
          }
          void End()
          {
@@ -1098,7 +1087,7 @@ namespace app
             const int before = n->laneSteps[lane];
             r.Raw("length", &len, 0.0f, (float)kMaxSteps, n->laneSteps[lane] == 0 ? "pattern" : "%.0f", col);
             n->laneSteps[lane] = std::clamp((int)std::lround(len), 0, kMaxSteps);
-            UndoOnActivate(&n->laneSteps[lane], before);
+            PanelKit::UndoOnChange(&n->laneSteps[lane], before, "Drums");
             if (ImGui::IsItemHovered())
                HelpTip("%s", T("Lane length. 0 follows the pattern; other lengths loop on their own (polymeter)"));
             const bool filt = n->laneFilter[lane] != 0;
@@ -1257,7 +1246,7 @@ namespace app
             const int before = n->numSteps;
             r.Raw("steps", &steps, 1.0f, (float)kMaxSteps, "%.0f", col);
             n->numSteps = std::clamp((int)std::lround(steps), 1, kMaxSteps);
-            UndoOnActivate(&n->numSteps, before);
+            PanelKit::UndoOnChange(&n->numSteps, before, "Drums");
             if (ImGui::IsItemHovered())
                HelpTip("%s %d", T("steps"), n->numSteps);
             r.Knob("swing", &n->swing, 0.0f, 1.0f, "%.2f", col);
@@ -1317,7 +1306,7 @@ namespace app
             const float before = n->stepProb[lane][s];
             r.Raw("chance", &pct, 0.0f, 100.0f, "%.0f%%", col);
             n->stepProb[lane][s] = std::clamp(std::round(pct) / 100.0f, 0.0f, 1.0f);
-            UndoOnActivate(&n->stepProb[lane][s], before);
+            PanelKit::UndoOnChange(&n->stepProb[lane][s], before, "Drums");
             if (ImGui::IsItemHovered())
                HelpTip("%s", T("Chance the hit plays each time round"));
             r.Knob("nudge", &n->stepNudge[lane][s], params::DrumSequencer::step_nudge_lo, params::DrumSequencer::step_nudge_hi, "%+.2f", col, true);

@@ -11,6 +11,7 @@
 #include "app/ui/design/components/MenuParts.h"
 #include "app/ui/design/components/FieldWell.h"
 #include "app/ui/design/components/StateRing.h"
+#include "app/ui/design/components/PanelKit.h"
 #include "app/ui/design/components/PerfParts.h"
 #include "app/ui/design/components/Surface.h"
 #include "app/ui/design/UiType.h"
@@ -760,7 +761,7 @@ namespace app
              (ImGui::IsItemDeactivated() && gPerfRenamingElementIdx == (int)elemIdx))
          {
             // Enter or leaving the field: either way the rename is one undo step.
-            if (elem.label != gPerfRenameElementBuffer)
+            if (PanelKit::Renamed(elem.label, displayLabel, gPerfRenameElementBuffer, sizeof(gPerfRenameElementBuffer)))
             {
                PushUndoCheckpoint("Performance: Rename Control");
                elem.label = gPerfRenameElementBuffer;

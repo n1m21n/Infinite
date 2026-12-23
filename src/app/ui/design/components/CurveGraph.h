@@ -52,6 +52,7 @@ namespace CurveGraph
          int drag = -1;
          ImGuiID selId = 0;   // the graph whose point is selected
          int sel = -1;
+         bool pushed = false;   // this drag's undo step is recorded
       };
       inline State& St()
       {
@@ -109,6 +110,12 @@ namespace CurveGraph
             s.sel = -1;
          changed = true;
       };
+      // The drag's one undo step, taken just before its first change: a plain click records nothing.
+      const auto Mark = [&]() {
+         if (!s.pushed)
+            app::PushUndoCheckpoint(o.undoLabel);
+         s.pushed = true;
+      };
       const bool mine = s.id == gid && s.drag >= 0 && s.drag < n;
       const bool pullOff = active && mine && s.drag > 0 && s.drag < n - 1 && outside;
       if (hovered && (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) || MenuParts::RightPressed()))
@@ -129,13 +136,14 @@ namespace CurveGraph
       }
       else if (ImGui::IsItemActivated())
       {
-         app::PushUndoCheckpoint(o.undoLabel);
+         s.pushed = false;
          s.id = gid;
          s.drag = -1;
          if (ImGui::GetIO().KeyAlt)
          {
             if (!detail::Straight(c))
             {
+               Mark();
                c = { 0.0f, 0.0f, 1.0f, 1.0f };
                n = 2;
                changed = true;
@@ -152,6 +160,7 @@ namespace CurveGraph
             const float lo = c[(size_t)(at - 1) * 2] + gap, hi = c[(size_t)at * 2] - gap;
             if (lo <= hi)
             {
+               Mark();
                c.insert(c.begin() + (ptrdiff_t)at * 2, { std::clamp(mx, lo, hi), my });
                n++;
                s.drag = at;
@@ -176,6 +185,7 @@ namespace CurveGraph
          }
          if (x != c[(size_t)i * 2] || my != c[(size_t)i * 2 + 1])
          {
+            Mark();
             c[(size_t)i * 2] = x;
             c[(size_t)i * 2 + 1] = my;
             changed = true;
@@ -184,7 +194,10 @@ namespace CurveGraph
       else if (ImGui::IsItemDeactivated() && s.id == gid)
       {
          if (s.drag > 0 && s.drag < n - 1 && outside)
+         {
+            Mark();
             Remove(s.drag);
+         }
          s.drag = -1;
       }
       if (hovered && s.selId == gid && s.sel > 0 && s.sel < n - 1 &&

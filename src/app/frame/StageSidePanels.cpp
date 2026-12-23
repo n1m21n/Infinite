@@ -19,6 +19,21 @@
 #include "app/panels/FieldPatcherPanel.h"
 #include "app/ui/design/components/Surface.h"
 
+// The text of one code editor window: the user's unapplied edit, reloaded when the editor moves to another node or
+// the node's code changes under it (undo, a preset, the agent).
+struct CodeDraft
+{
+   std::string text, seen;
+   const void* node = nullptr;
+   void Sync(const void* n, const std::string& code)
+   {
+      if (node == n && seen == code)
+         return;
+      node = n;
+      text = seen = code;
+   }
+};
+
 // Field compile errors read "line N, col M: message". Show the message, then
 // the offending source line with the token at that column marked, so the user
 // sees where it went wrong without counting lines in the editor.
@@ -776,15 +791,14 @@ void DrawSidePanels(FrameCtx& fc)
             // Shadertoy mode: one tab per pass, as on the site. Each tab keeps its own
             // draft until Apply, which compiles every pass at once.
             FormulaNode* fn = gFormulaEditor;
-            static char stBuf[65536];
             static std::string drafts[FormulaNode::kPasses];
+            static std::string seen[FormulaNode::kPasses];
             static FormulaNode* stLast = nullptr;
             static int stTab = FormulaNode::kImage;
             const auto loadAll = [fn]()
             {
                for (int p = 0; p < FormulaNode::kPasses; p++)
-                  drafts[p] = fn->passCode[p];
-               snprintf(stBuf, sizeof(stBuf), "%s", drafts[stTab].c_str());
+                  drafts[p] = seen[p] = fn->passCode[p];
             };
             if (stLast != fn)
             {
@@ -792,6 +806,10 @@ void DrawSidePanels(FrameCtx& fc)
                loadAll();
                stLast = fn;
             }
+            // Undo, a preset or the agent changed a pass under the editor: take the node's text.
+            for (int p = 0; p < FormulaNode::kPasses; p++)
+               if (seen[p] != fn->passCode[p])
+                  drafts[p] = seen[p] = fn->passCode[p];
 
             // Tabs in the site's order: Common, the buffers in use, Image.
             int passes[FormulaNode::kPasses];
@@ -812,12 +830,7 @@ void DrawSidePanels(FrameCtx& fc)
             for (int i = 0; i < count; i++)
                if (passes[i] == stTab)
                   sel = i;
-            if (passes[sel] != stTab)
-            {
-               drafts[stTab] = stBuf;
-               stTab = passes[sel];
-               snprintf(stBuf, sizeof(stBuf), "%s", drafts[stTab].c_str());
-            }
+            stTab = passes[sel];
 
             SectionCard::Begin(T("Shadertoy"));
             EditorHint(T("paste each tab from shadertoy.com; iChannel0-3 are the pins, or buffer A-D when unwired"));
@@ -828,23 +841,20 @@ void DrawSidePanels(FrameCtx& fc)
                const int hit = PillGroup::Draw("st.tabs", r, segs, count, sel);
                ImGui::SetCursorScreenPos(cp);
                Ui::Claim(ImVec2(r.w, r.h));
-               if (hit >= 0 && passes[hit] != stTab)
-               {
-                  drafts[stTab] = stBuf;
+               if (hit >= 0)
                   stTab = passes[hit];
-                  snprintf(stBuf, sizeof(stBuf), "%s", drafts[stTab].c_str());
-               }
             }
             SectionCard::Begin(T("Code"));
-            FieldWell::InputTextMultiline("##stglsl", stBuf, sizeof(stBuf),
+            ImGui::PushID(stTab);   // one field per tab, so ImGui's edit state never carries across
+            FieldWell::InputTextMultiline("##stglsl", &drafts[stTab],
                                           ImVec2(-1, Ui::AvailH() - tok::stage_side_field_well_h_lg));
+            ImGui::PopID();
 
             PushPrimaryButtonStyle();
             if (ActionButton::Draw(L("Apply"), ImVec2(tok::stage_side_apply_x, 0)))
             {
-               drafts[stTab] = stBuf;
                for (int p = 0; p < FormulaNode::kPasses; p++)
-                  fn->passCode[p] = drafts[p];
+                  fn->passCode[p] = seen[p] = drafts[p];
                fn->Apply();
             }
             PopPrimaryButtonStyle();
@@ -862,27 +872,23 @@ void DrawSidePanels(FrameCtx& fc)
             EditorHint(T("p is centred (-0.5..0.5), t is transport seconds, uA-uD are the knobs"));
             SectionCard::Begin(T("Code"));
 
-            static char editBuf[8192];
-            static FormulaNode* lastEdited = nullptr;
-            if (lastEdited != gFormulaEditor)
-            {
-               snprintf(editBuf, sizeof(editBuf), "%s", gFormulaEditor->formula.c_str());
-               lastEdited = gFormulaEditor;
-            }
+            static CodeDraft draft;
+            draft.Sync(gFormulaEditor, gFormulaEditor->formula);
 
-            FieldWell::InputTextMultiline("##glsl", editBuf, sizeof(editBuf),
+            FieldWell::InputTextMultiline("##glsl", &draft.text,
                                       ImVec2(-1, Ui::AvailH() - tok::stage_side_field_well_h_lg));
 
             PushPrimaryButtonStyle();
             if (ActionButton::Draw(L("Apply"), ImVec2(tok::stage_side_apply_x, 0)))
             {
-               gFormulaEditor->formula = editBuf;
+               gFormulaEditor->formula = draft.text;
                gFormulaEditor->Apply();
+               draft.seen = gFormulaEditor->formula;
             }
             PopPrimaryButtonStyle();
             FormParts::Inline();
             if (ActionButton::Draw(L("Revert"), ImVec2(tok::stage_side_apply_x, 0)))
-               snprintf(editBuf, sizeof(editBuf), "%s", gFormulaEditor->formula.c_str());
+               draft.text = gFormulaEditor->formula;
 
             if (!gFormulaEditor->LastError().empty())
             {
@@ -1079,30 +1085,23 @@ void DrawSidePanels(FrameCtx& fc)
                                                       [](FieldElementNode* n2, int i) { n2->presetIndex = i; n2->LoadPreset(i); });
             gCurrentNodeIndex = -1;
 
-            static char editBuf[8192];
-            static FieldElementNode* lastEdited = nullptr;
-            static std::string lastKnownCode;
-            if (lastEdited != gFieldElementEditor || gFieldElementEditor->code != lastKnownCode)
-            {
-               snprintf(editBuf, sizeof(editBuf), "%s", gFieldElementEditor->code.c_str());
-               lastEdited = gFieldElementEditor;
-               lastKnownCode = gFieldElementEditor->code;
-            }
+            static CodeDraft draft;
+            draft.Sync(gFieldElementEditor, gFieldElementEditor->code);
 
-            FieldWell::InputTextMultiline("##fieldCode", editBuf, sizeof(editBuf),
+            FieldWell::InputTextMultiline("##fieldCode", &draft.text,
                                       ImVec2(-1, Ui::AvailH() - tok::stage_side_field_well_h_sm));
 
             PushPrimaryButtonStyle();
             if (ActionButton::Draw(L("Apply"), ImVec2(tok::stage_side_apply_x, 0)))
             {
-               gFieldElementEditor->code = editBuf;
+               gFieldElementEditor->code = draft.text;
                gFieldElementEditor->Apply();
-               lastKnownCode = gFieldElementEditor->code;
+               draft.seen = gFieldElementEditor->code;
             }
             PopPrimaryButtonStyle();
             FormParts::Inline();
             if (ActionButton::Draw(L("Revert"), ImVec2(tok::stage_side_apply_x, 0)))
-               snprintf(editBuf, sizeof(editBuf), "%s", gFieldElementEditor->code.c_str());
+               draft.text = gFieldElementEditor->code;
 
             if (!gFieldElementEditor->LastError().empty())
             {
@@ -1143,30 +1142,23 @@ void DrawSidePanels(FrameCtx& fc)
                                                         [](FieldPrimitiveNode* n2, int i) { n2->presetIndex = i; n2->LoadPreset(i); });
             gCurrentNodeIndex = -1;
 
-            static char editBuf[8192];
-            static FieldPrimitiveNode* lastEdited = nullptr;
-            static std::string lastKnownCode;
-            if (lastEdited != gFieldPrimitiveEditor || gFieldPrimitiveEditor->code != lastKnownCode)
-            {
-               snprintf(editBuf, sizeof(editBuf), "%s", gFieldPrimitiveEditor->code.c_str());
-               lastEdited = gFieldPrimitiveEditor;
-               lastKnownCode = gFieldPrimitiveEditor->code;
-            }
+            static CodeDraft draft;
+            draft.Sync(gFieldPrimitiveEditor, gFieldPrimitiveEditor->code);
 
-            FieldWell::InputTextMultiline("##fieldPrimitiveCode", editBuf, sizeof(editBuf),
+            FieldWell::InputTextMultiline("##fieldPrimitiveCode", &draft.text,
                                       ImVec2(-1, Ui::AvailH() - tok::stage_side_field_well_h_sm));
 
             PushPrimaryButtonStyle();
             if (ActionButton::Draw(L("Apply"), ImVec2(tok::stage_side_apply_x, 0)))
             {
-               gFieldPrimitiveEditor->code = editBuf;
+               gFieldPrimitiveEditor->code = draft.text;
                gFieldPrimitiveEditor->Apply();
-               lastKnownCode = gFieldPrimitiveEditor->code;
+               draft.seen = gFieldPrimitiveEditor->code;
             }
             PopPrimaryButtonStyle();
             FormParts::Inline();
             if (ActionButton::Draw(L("Revert"), ImVec2(tok::stage_side_apply_x, 0)))
-               snprintf(editBuf, sizeof(editBuf), "%s", gFieldPrimitiveEditor->code.c_str());
+               draft.text = gFieldPrimitiveEditor->code;
 
             if (!gFieldPrimitiveEditor->LastError().empty())
             {
@@ -1192,30 +1184,23 @@ void DrawSidePanels(FrameCtx& fc)
                                                     [](FieldPixelNode* n2, int i) { n2->presetIndex = i; n2->LoadPreset(i); });
             gCurrentNodeIndex = -1;
 
-            static char editBuf[8192];
-            static FieldPixelNode* lastEdited = nullptr;
-            static std::string lastKnownCode;
-            if (lastEdited != gFieldPixelEditor || gFieldPixelEditor->code != lastKnownCode)
-            {
-               snprintf(editBuf, sizeof(editBuf), "%s", gFieldPixelEditor->code.c_str());
-               lastEdited = gFieldPixelEditor;
-               lastKnownCode = gFieldPixelEditor->code;
-            }
+            static CodeDraft draft;
+            draft.Sync(gFieldPixelEditor, gFieldPixelEditor->code);
 
-            FieldWell::InputTextMultiline("##fieldPixelCode", editBuf, sizeof(editBuf),
+            FieldWell::InputTextMultiline("##fieldPixelCode", &draft.text,
                                       ImVec2(-1, Ui::AvailH() - tok::stage_side_field_well_h_sm));
 
             PushPrimaryButtonStyle();
             if (ActionButton::Draw(L("Apply"), ImVec2(tok::stage_side_apply_x, 0)))
             {
-               gFieldPixelEditor->code = editBuf;
+               gFieldPixelEditor->code = draft.text;
                gFieldPixelEditor->Apply();
-               lastKnownCode = gFieldPixelEditor->code;
+               draft.seen = gFieldPixelEditor->code;
             }
             PopPrimaryButtonStyle();
             FormParts::Inline();
             if (ActionButton::Draw(L("Revert"), ImVec2(tok::stage_side_apply_x, 0)))
-               snprintf(editBuf, sizeof(editBuf), "%s", gFieldPixelEditor->code.c_str());
+               draft.text = gFieldPixelEditor->code;
 
             if (!gFieldPixelEditor->LastError().empty())
             {
@@ -1280,30 +1265,23 @@ void DrawSidePanels(FrameCtx& fc)
             else
                EditorHint(T("No SVG yet: drop an .svg on the canvas, or copy SVG text and press Paste SVG."));
 
-            static char editBuf[32768];
-            static SketchNode* lastEdited = nullptr;
-            static std::string lastKnownCode;
-            if (lastEdited != gSketchEditor || gSketchEditor->code != lastKnownCode)
-            {
-               snprintf(editBuf, sizeof(editBuf), "%s", gSketchEditor->code.c_str());
-               lastEdited = gSketchEditor;
-               lastKnownCode = gSketchEditor->code;
-            }
+            static CodeDraft draft;
+            draft.Sync(gSketchEditor, gSketchEditor->code);
 
-            FieldWell::InputTextMultiline("##sketchCode", editBuf, sizeof(editBuf),
+            FieldWell::InputTextMultiline("##sketchCode", &draft.text,
                                       ImVec2(-1, Ui::AvailH() - tok::stage_side_field_well_h_sm));
 
             PushPrimaryButtonStyle();
             if (ActionButton::Draw(L("Apply"), ImVec2(tok::stage_side_apply_x, 0)))
             {
-               gSketchEditor->code = editBuf;
+               gSketchEditor->code = draft.text;
                gSketchEditor->Apply();
-               lastKnownCode = gSketchEditor->code;
+               draft.seen = gSketchEditor->code;
             }
             PopPrimaryButtonStyle();
             FormParts::Inline();
             if (ActionButton::Draw(L("Revert"), ImVec2(tok::stage_side_apply_x, 0)))
-               snprintf(editBuf, sizeof(editBuf), "%s", gSketchEditor->code.c_str());
+               draft.text = gSketchEditor->code;
 
             if (!gSketchEditor->LastError().empty())
                DrawFieldError(gSketchEditor->LastError(), gSketchEditor->code);
@@ -1337,30 +1315,23 @@ void DrawSidePanels(FrameCtx& fc)
 
             SketchPresetDropdown(gSketch3DEditor, "sketch3dPreset");
 
-            static char editBuf[32768];
-            static Sketch3DNode* lastEdited = nullptr;
-            static std::string lastKnownCode;
-            if (lastEdited != gSketch3DEditor || gSketch3DEditor->code != lastKnownCode)
-            {
-               snprintf(editBuf, sizeof(editBuf), "%s", gSketch3DEditor->code.c_str());
-               lastEdited = gSketch3DEditor;
-               lastKnownCode = gSketch3DEditor->code;
-            }
+            static CodeDraft draft;
+            draft.Sync(gSketch3DEditor, gSketch3DEditor->code);
 
-            FieldWell::InputTextMultiline("##sketch3dCode", editBuf, sizeof(editBuf),
+            FieldWell::InputTextMultiline("##sketch3dCode", &draft.text,
                                       ImVec2(-1, Ui::AvailH() - tok::stage_side_field_well_h_sm));
 
             PushPrimaryButtonStyle();
             if (ActionButton::Draw(L("Apply"), ImVec2(tok::stage_side_apply_x, 0)))
             {
-               gSketch3DEditor->code = editBuf;
+               gSketch3DEditor->code = draft.text;
                gSketch3DEditor->Apply();
-               lastKnownCode = gSketch3DEditor->code;
+               draft.seen = gSketch3DEditor->code;
             }
             PopPrimaryButtonStyle();
             FormParts::Inline();
             if (ActionButton::Draw(L("Revert"), ImVec2(tok::stage_side_apply_x, 0)))
-               snprintf(editBuf, sizeof(editBuf), "%s", gSketch3DEditor->code.c_str());
+               draft.text = gSketch3DEditor->code;
 
             if (!gSketch3DEditor->LastError().empty())
                DrawFieldError(gSketch3DEditor->LastError(), gSketch3DEditor->code);
@@ -1415,30 +1386,23 @@ void DrawSidePanels(FrameCtx& fc)
                                                      [](FieldSampleNode* n2, int i) { n2->presetIndex = i; n2->LoadPreset(i); });
             gCurrentNodeIndex = -1;
 
-            static char editBuf[8192];
-            static FieldSampleNode* lastEdited = nullptr;
-            static std::string lastKnownCode;
-            if (lastEdited != gFieldSampleEditor || gFieldSampleEditor->code != lastKnownCode)
-            {
-               snprintf(editBuf, sizeof(editBuf), "%s", gFieldSampleEditor->code.c_str());
-               lastEdited = gFieldSampleEditor;
-               lastKnownCode = gFieldSampleEditor->code;
-            }
+            static CodeDraft draft;
+            draft.Sync(gFieldSampleEditor, gFieldSampleEditor->code);
 
-            FieldWell::InputTextMultiline("##fieldSampleCode", editBuf, sizeof(editBuf),
+            FieldWell::InputTextMultiline("##fieldSampleCode", &draft.text,
                                       ImVec2(-1, Ui::AvailH() - tok::stage_side_field_well_h_sm));
 
             PushPrimaryButtonStyle();
             if (ActionButton::Draw(L("Apply"), ImVec2(tok::stage_side_apply_x, 0)))
             {
-               gFieldSampleEditor->code = editBuf;
+               gFieldSampleEditor->code = draft.text;
                gFieldSampleEditor->Apply();
-               lastKnownCode = gFieldSampleEditor->code;
+               draft.seen = gFieldSampleEditor->code;
             }
             PopPrimaryButtonStyle();
             FormParts::Inline();
             if (ActionButton::Draw(L("Revert"), ImVec2(tok::stage_side_apply_x, 0)))
-               snprintf(editBuf, sizeof(editBuf), "%s", gFieldSampleEditor->code.c_str());
+               draft.text = gFieldSampleEditor->code;
 
             if (!gFieldSampleEditor->LastError().empty())
             {
@@ -1478,30 +1442,23 @@ void DrawSidePanels(FrameCtx& fc)
                                                        [](SpectralFieldNode* n2, int i) { n2->presetIndex = i; n2->LoadPreset(i); });
             gCurrentNodeIndex = -1;
 
-            static char editBuf[8192];
-            static SpectralFieldNode* lastEdited = nullptr;
-            static std::string lastKnownCode;
-            if (lastEdited != gSpectralFieldEditor || gSpectralFieldEditor->code != lastKnownCode)
-            {
-               snprintf(editBuf, sizeof(editBuf), "%s", gSpectralFieldEditor->code.c_str());
-               lastEdited = gSpectralFieldEditor;
-               lastKnownCode = gSpectralFieldEditor->code;
-            }
+            static CodeDraft draft;
+            draft.Sync(gSpectralFieldEditor, gSpectralFieldEditor->code);
 
-            FieldWell::InputTextMultiline("##spectralFieldCode", editBuf, sizeof(editBuf),
+            FieldWell::InputTextMultiline("##spectralFieldCode", &draft.text,
                                           ImVec2(-1, Ui::AvailH() - tok::stage_side_field_well_h_sm));
 
             PushPrimaryButtonStyle();
             if (ActionButton::Draw(L("Apply"), ImVec2(tok::stage_side_apply_x, 0)))
             {
-               gSpectralFieldEditor->code = editBuf;
+               gSpectralFieldEditor->code = draft.text;
                gSpectralFieldEditor->Apply();
-               lastKnownCode = gSpectralFieldEditor->code;
+               draft.seen = gSpectralFieldEditor->code;
             }
             PopPrimaryButtonStyle();
             FormParts::Inline();
             if (ActionButton::Draw(L("Revert"), ImVec2(tok::stage_side_apply_x, 0)))
-               snprintf(editBuf, sizeof(editBuf), "%s", gSpectralFieldEditor->code.c_str());
+               draft.text = gSpectralFieldEditor->code;
 
             if (!gSpectralFieldEditor->LastError().empty())
                DrawFieldError(gSpectralFieldEditor->LastError(), gSpectralFieldEditor->code);
@@ -1540,30 +1497,23 @@ void DrawSidePanels(FrameCtx& fc)
                                                     [](FieldSynthNode* n2, int i) { n2->presetIndex = i; n2->LoadPreset(i); });
             gCurrentNodeIndex = -1;
 
-            static char editBuf[8192];
-            static FieldSynthNode* lastEdited = nullptr;
-            static std::string lastKnownCode;
-            if (lastEdited != gFieldSynthEditor || gFieldSynthEditor->code != lastKnownCode)
-            {
-               snprintf(editBuf, sizeof(editBuf), "%s", gFieldSynthEditor->code.c_str());
-               lastEdited = gFieldSynthEditor;
-               lastKnownCode = gFieldSynthEditor->code;
-            }
+            static CodeDraft draft;
+            draft.Sync(gFieldSynthEditor, gFieldSynthEditor->code);
 
-            FieldWell::InputTextMultiline("##fieldSynthCode", editBuf, sizeof(editBuf),
+            FieldWell::InputTextMultiline("##fieldSynthCode", &draft.text,
                                       ImVec2(-1, Ui::AvailH() - tok::stage_side_field_well_h_sm));
 
             PushPrimaryButtonStyle();
             if (ActionButton::Draw(L("Apply"), ImVec2(tok::stage_side_apply_x, 0)))
             {
-               gFieldSynthEditor->code = editBuf;
+               gFieldSynthEditor->code = draft.text;
                gFieldSynthEditor->Apply();
-               lastKnownCode = gFieldSynthEditor->code;
+               draft.seen = gFieldSynthEditor->code;
             }
             PopPrimaryButtonStyle();
             FormParts::Inline();
             if (ActionButton::Draw(L("Revert"), ImVec2(tok::stage_side_apply_x, 0)))
-               snprintf(editBuf, sizeof(editBuf), "%s", gFieldSynthEditor->code.c_str());
+               draft.text = gFieldSynthEditor->code;
 
             if (!gFieldSynthEditor->LastError().empty())
             {
@@ -1604,30 +1554,23 @@ void DrawSidePanels(FrameCtx& fc)
                                                     [](FieldNotesNode* n2, int i) { n2->presetIndex = i; n2->LoadPreset(i); });
             gCurrentNodeIndex = -1;
 
-            static char editBuf[8192];
-            static FieldNotesNode* lastEdited = nullptr;
-            static std::string lastKnownCode;
-            if (lastEdited != gFieldNotesEditor || gFieldNotesEditor->code != lastKnownCode)
-            {
-               snprintf(editBuf, sizeof(editBuf), "%s", gFieldNotesEditor->code.c_str());
-               lastEdited = gFieldNotesEditor;
-               lastKnownCode = gFieldNotesEditor->code;
-            }
+            static CodeDraft draft;
+            draft.Sync(gFieldNotesEditor, gFieldNotesEditor->code);
 
-            FieldWell::InputTextMultiline("##fieldNotesCode", editBuf, sizeof(editBuf),
+            FieldWell::InputTextMultiline("##fieldNotesCode", &draft.text,
                                       ImVec2(-1, Ui::AvailH() - tok::stage_side_field_well_h_sm));
 
             PushPrimaryButtonStyle();
             if (ActionButton::Draw(L("Apply"), ImVec2(tok::stage_side_apply_x, 0)))
             {
-               gFieldNotesEditor->code = editBuf;
+               gFieldNotesEditor->code = draft.text;
                gFieldNotesEditor->Apply();
-               lastKnownCode = gFieldNotesEditor->code;
+               draft.seen = gFieldNotesEditor->code;
             }
             PopPrimaryButtonStyle();
             FormParts::Inline();
             if (ActionButton::Draw(L("Revert"), ImVec2(tok::stage_side_apply_x, 0)))
-               snprintf(editBuf, sizeof(editBuf), "%s", gFieldNotesEditor->code.c_str());
+               draft.text = gFieldNotesEditor->code;
 
             if (!gFieldNotesEditor->LastError().empty())
             {
@@ -1668,17 +1611,10 @@ void DrawSidePanels(FrameCtx& fc)
                                                     [](FieldGraphNode* n2, int i) { n2->presetIndex = i; n2->LoadPreset(i); });
             gCurrentNodeIndex = -1;
 
-            static char editBuf[8192];
-            static FieldGraphNode* lastEdited = nullptr;
-            static std::string lastKnownCode;
-            if (lastEdited != gFieldGraphEditor || gFieldGraphEditor->code != lastKnownCode)
-            {
-               snprintf(editBuf, sizeof(editBuf), "%s", gFieldGraphEditor->code.c_str());
-               lastEdited = gFieldGraphEditor;
-               lastKnownCode = gFieldGraphEditor->code;
-            }
+            static CodeDraft draft;
+            draft.Sync(gFieldGraphEditor, gFieldGraphEditor->code);
 
-            FieldWell::InputTextMultiline("##fieldGraphCode", editBuf, sizeof(editBuf),
+            FieldWell::InputTextMultiline("##fieldGraphCode", &draft.text,
                                       ImVec2(-1, Ui::AvailH() - tok::stage_side_field_well_h_sm));
 
             PushPrimaryButtonStyle();
@@ -1687,22 +1623,23 @@ void DrawSidePanels(FrameCtx& fc)
                // Compile-only (T11): never mutates the real graph on its own -
                // see FieldGraphNode::Apply()'s doc comment. Regenerate (below)
                // is the only path that does.
-               gFieldGraphEditor->code = editBuf;
+               gFieldGraphEditor->code = draft.text;
                gFieldGraphEditor->Apply();
-               lastKnownCode = gFieldGraphEditor->code;
+               draft.seen = gFieldGraphEditor->code;
             }
             PopPrimaryButtonStyle();
             FormParts::Inline();
             if (ActionButton::Draw(L("Revert"), ImVec2(tok::stage_side_apply_x, 0)))
-               snprintf(editBuf, sizeof(editBuf), "%s", gFieldGraphEditor->code.c_str());
+               draft.text = gFieldGraphEditor->code;
             FormParts::Inline();
             if (ActionButton::Draw(L("Regenerate"), ImVec2(tok::stage_side_apply_x, 0)))
             {
                // Safe to call directly (not deferred) here: this window draws
                // after ed::End() has already returned for the frame, unlike
                // DrawFieldGraphParams' Regenerate button (see trap T14 there).
-               gFieldGraphEditor->code = editBuf;
+               gFieldGraphEditor->code = draft.text;
                RunFieldGraphRegenerate(gFieldGraphEditor);
+               draft.seen = gFieldGraphEditor->code;
             }
 
             if (!gFieldGraphEditor->LastError().empty())

@@ -2679,6 +2679,19 @@ namespace
       }
    };
 
+   // One step per edit: `before` is held from the grab and recorded on the first real change, so a click that
+   // changes nothing adds no step.
+   void PushOnFirstChange(std::optional<Snapshot>& grab, const EditTrack& t, const Snapshot& before, bool differs)
+   {
+      if (t.activated)
+         grab = before;
+      if ((t.changed || differs) && grab)
+      {
+         PushUndo(std::move(*grab));
+         grab.reset();
+      }
+   }
+
    void Row(const char* label, float fieldW)
    {
       SectionCard::RowLabel(label);
@@ -2720,10 +2733,8 @@ namespace
          Row(T("Name"), fieldW);
          std::string name = primary.name;
          if (FieldWell::InputText("##sliceName", &name))
-         {
             primary.name = name;
-            t.Changed(true);
-         }
+         t.Item();
       }
       SectionCard::RowLabel(T("Colour"));
       SliceColours(pi, 7, true);
@@ -2815,8 +2826,8 @@ namespace
          t.Changed(ComboRow(T("Group"), "##sliceChoke", e.choke, groups, fieldW));
       }
 
-      if (t.activated)
-         PushUndo(snap);
+      static std::optional<Snapshot> sGrab;
+      PushOnFirstChange(sGrab, t, snap, e != before);
       if (t.changed || e != before)
       {
          for (int i : SelectedIndices())
@@ -2865,8 +2876,8 @@ namespace
       if (ImGui::IsItemHovered())
          HelpTip("%s", T("Set the gain so the edit peaks at -0.3 dB"));
 
-      if (t.activated)
-         PushUndo(snap);
+      static std::optional<Snapshot> sGrab;
+      PushOnFirstChange(sGrab, t, snap, !(w == before));
       if (t.changed || !(w == before))
          s.dirty = true;
 
@@ -3619,6 +3630,29 @@ std::string SampleStudioTestFingerprint()
 {
    const Studio& s = S();
    return "studio clip " + std::to_string(s.clip.has_value()) + " auditions " + std::to_string(s.auditions);
+}
+
+// PANELCONTROLTEST: how many steps the Studio's own undo holds.
+size_t SampleStudioTestUndoDepth()
+{
+   return S().undo.size();
+}
+
+// PANELCONTROLTEST: a take cut into eight with one slice selected; false while the take is still being made.
+bool SampleStudioTestSlicedTake()
+{
+   Studio& s = S();
+   if (s.busy)
+      return false;
+   if (!s.src)
+   {
+      Render(false);
+      return false;
+   }
+   s.doc.FromEqual(8, s.doc.StartFrame(), s.doc.endFrame);
+   SelectOnly(3);
+   s.dirty = true;
+   return true;
 }
 
 void SampleStudioTestReset()

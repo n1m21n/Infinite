@@ -1793,11 +1793,13 @@ void DrawDocPicker(Scene2DNode* doc, float w)
          // The document's own name (saved with it; empty shows "Document N").
          char nameBuf[128];
          std::snprintf(nameBuf, sizeof nameBuf, "%s", doc->Doc().name.c_str());
+         const std::string before = doc->Doc().name;
          if (FieldWell::InputText("##v2ddocname", nameBuf, sizeof nameBuf, 0))
          {
             doc->Doc().name = nameBuf;
             gPatchDirty = true;
          }
+         PanelKit::UndoOnChange(&doc->Doc().name, before, "Rename document");
       }
       if (MenuParts::Item(T("Open PSD or ORA..."))) sPending.what = Pending::OpenFile;
       if (MenuParts::Item(T("New from Clipboard"))) sPending.what = Pending::NewFromClip;

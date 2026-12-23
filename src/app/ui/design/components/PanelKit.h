@@ -476,6 +476,39 @@ namespace PanelKit
       return Picker(id, shown.data(), (int)shown.size(), cur, w, tip);
    }
 
+   // Did a rename box change the name? `stored` is the saved name, `autoName` what the box was seeded with while
+   // nothing is saved (cut to the box's `cap`). Closing the box untouched must not freeze that automatic name.
+   inline bool Renamed(const std::string& stored, const std::string& autoName, const char* typed, size_t cap)
+   {
+      return stored != typed && !(stored.empty() && autoName.compare(0, cap - 1, typed) == 0);
+   }
+
+   // One undo step per drag, and none for a click that changes nothing. Call right after the control, with the value
+   // it had before the control ran; the step is recorded on the first frame the value differs.
+   template <typename V> inline void UndoOnChange(V* v, V before, const char* what = nullptr)
+   {
+      static ImGuiID sId = 0;
+      static V sFrom{};
+      const ImGuiID id = ImGui::GetItemID();
+      if (ImGui::IsItemActivated())
+      {
+         sId = id;
+         sFrom = before;
+      }
+      if (sId == 0 || sId != id)
+         return;
+      if (*v != sFrom)
+      {
+         const V now = *v;
+         *v = sFrom;
+         app::PushUndoCheckpoint(what);
+         *v = now;
+         sId = 0;
+      }
+      else if (!ImGui::IsItemActive())
+         sId = 0;
+   }
+
    // A toggle that has already flipped *v: records the undo step with the value it had before.
    inline void UndoOnToggle(bool* v, const char* what)
    {
