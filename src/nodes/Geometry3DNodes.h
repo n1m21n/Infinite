@@ -1271,6 +1271,8 @@ private:
    std::string mEngineError;
    void ReleaseEngine();
 public:
+   std::vector<float> mFinishedWith;           // what the finished picture was made with
+   unsigned long long mFinishedOf = 0;
    struct EngineState; // public so Render3DEngine.cpp's file-local helpers can take it
 private:
    EngineState* mEng = nullptr;

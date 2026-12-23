@@ -116,13 +116,19 @@ void Render3DNode::ReleaseFinish()
 
 void Render3DNode::RunFinish()
 {
+   const bool was = mFinished;
    mFinished = false;
    if (!FinishActive())
    {
       if (mFinish.tex != 0)
          GLUtil::DestroyFbo(mFinish);
+      if (was)
+         mRevision = NextTextureRevision();
       return;
    }
+   const unsigned int seed = (unsigned int)std::llround(std::max(0.0, Transport::Instance().Seconds()) * 960.0);
+   const std::vector<float> with = { glare, contrast, vignette, grain, grainSize, grain > 0.0f ? (float)(seed & 0xffffffu) : 0.0f,
+                                     grain > 0.0f ? (float)(seed >> 24) : 0.0f, floatOutput ? 1.0f : 0.0f };
    const unsigned int src = GetOutputTexture();
    const int w = GetOutputWidth(), h = GetOutputHeight();
    if (mProgFinish == 0)
@@ -130,6 +136,7 @@ void Render3DNode::RunFinish()
    if (mProgGlare == 0)
       mProgGlare = GLUtil::CompileProgram((std::string(kHead) + kGlareBody).c_str());
    if (src == 0 || w <= 0 || h <= 0 || mProgFinish == 0 || mProgGlare == 0 ||
+       (was && mFinishedOf == mRevision && mFinishedWith == with && mFinish.w == w && mFinish.h == h && (mFinished = true)) ||
        !GLUtil::EnsureFbo(mFinish, w, h, floatOutput ? GL_RGBA16F : GL_RGBA8, "Render3D_Finish"))
       return;
 
@@ -185,10 +192,12 @@ void Render3DNode::RunFinish()
       glUniform1f(GLUtil::UniformLoc(p, "uCell"), std::max(1.0f, std::clamp(grainSize, 0.25f, 32.0f) * (float)std::min(w, h) / 1080.0f));
       glUniform1f(GLUtil::UniformLoc(p, "uDither"), floatOutput ? 0.0f : 1.0f / 255.0f);
       glUniform2f(GLUtil::UniformLoc(p, "uSize"), (float)w, (float)h);
-      glUniform1ui(GLUtil::UniformLoc(p, "uSeed"), (unsigned int)std::llround(std::max(0.0, Transport::Instance().Seconds()) * 960.0));
+      glUniform1ui(GLUtil::UniformLoc(p, "uSeed"), seed);
    });
    glActiveTexture(GL_TEXTURE0);
    if (wasDepth) glEnable(GL_DEPTH_TEST);
    if (wasCull) glEnable(GL_CULL_FACE);
    mFinished = true;
+   mFinishedWith = with;
+   mFinishedOf = mRevision = NextTextureRevision();   // a still scene with new grain is a new picture downstream
 }
