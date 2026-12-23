@@ -14,7 +14,7 @@
 const char* EnvironmentNode::Softbox::Key(int box, int field)
 {
    static const std::vector<std::string> kKeys = [] {
-      static const char* const kFields[kFieldCount] = { "Azimuth", "Elevation", "Width", "Height", "Power", "Softness", "Roll", "Colour" };
+      static const char* const kFields[kFieldCount] = { "Azimuth", "Elevation", "Width", "Height", "Power", "Softness", "Roll", "Color" };
       std::vector<std::string> v;
       for (int b = 0; b < kMaxBoxes; b++)
          for (const char* f : kFields)
@@ -119,7 +119,7 @@ void EnvironmentNode::PaintBoxes(std::vector<float>& px, int& w, int& h)
                   continue;
                const float x = std::fabs(d[0] * R[0] + d[1] * R[1] + d[2] * R[2]) / f, y = std::fabs(d[0] * U[0] + d[1] * U[1] + d[2] * U[2]) / f;
                // Distance in from the outline; a soft edge has round corners, as a diffuser's falloff has.
-               const float aa = 0.75f * texel / (f * f), e = fade + aa;
+               const float aa = 0.75f * texel * std::min(1.0f / (f * f), 1.0f + hw * hw + hh * hh), e = fade + aa;
                const float ix = std::max(0.0f, x - (hw - fade)), iy = std::max(0.0f, y - (hh - fade));
                const float in = 1.0f - (std::sqrt(ix * ix + iy * iy) + aa) / (e + aa);
                if (in <= 0.0f)
