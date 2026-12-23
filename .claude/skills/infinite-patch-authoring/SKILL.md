@@ -135,33 +135,33 @@ Do not edit between the markers; run the script. Use the `node` line exactly as 
 first, then the type name), then `--describe "<type>"` for parameters.
 
 <!-- generated:begin -->
-403 node types. `node <index> <category> <type>`; inputs are `slot name:kind`, outputs `label:kind`; `p` is the number of saved parameters; `bypass` marks single-input nodes that can be bypassed.
+413 node types. `node <index> <category> <type>`; inputs are `slot name:kind`, outputs `label:kind`; `p` is the number of saved parameters; `bypass` marks single-input nodes that can be bypassed.
 
 
 ### 3D
 
 | Type | Inputs | Outputs | p | Notes |
 |---|---|---|---|---|
-| `3D View` | none | out:image | 74 | bypass |
+| `3D View` | none | out:image | 94 | bypass |
 | `Armature` | in:geometry, path:geometry | out:geometry | 86 |  |
-| `Array` | geo:geometry, guide:geometry | out:geometry | 89 | bypass |
+| `Array` | geo:geometry, guide:geometry | out:geometry | 90 | bypass |
 | `Arrow 3D` | texture:image | out:geometry | 52 | bypass |
 | `Audio Displacement` | geo:geometry, audio:audio | out:geometry | 32 |  |
 | `Audio Ribbon` | input:audio | out:geometry | 23 | bypass |
 | `Bake` | geo:geometry | out:image | 4 | bypass |
-| `Bevel` | geo:geometry, guide:geometry | out:geometry | 89 | bypass |
-| `Camera` | none | out:camera | 23 | bypass |
+| `Bevel` | geo:geometry, guide:geometry | out:geometry | 90 | bypass |
+| `Camera` | fit_to:geometry | out:camera | 29 | bypass |
 | `Capsule` | texture:image | out:geometry | 52 | bypass |
-| `Cloth` | geo:geometry, collider:geometry | out:geometry | 41 |  |
+| `Cloth` | geo:geometry, collider:geometry, wind:geometry | out:geometry | 44 |  |
 | `Cone` | texture:image | out:geometry | 52 | bypass |
 | `Cube` | texture:image | out:geometry | 52 | bypass |
 | `Curve` | none | out:geometry | 33 | bypass |
 | `Curve Ops` | curve:geometry | out:geometry | 9 | bypass |
 | `Cylinder` | texture:image | out:geometry | 52 | bypass |
-| `Decimate` | geo:geometry, guide:geometry | out:geometry | 89 | bypass |
+| `Decimate` | geo:geometry, guide:geometry | out:geometry | 90 | bypass |
 | `Delaunay Mesh` | points:geometry | out:geometry | 4 | bypass |
-| `Delete` | geo:geometry, guide:geometry | out:geometry | 89 | bypass |
-| `Delete Selected` | geo:geometry, guide:geometry | out:geometry | 89 | bypass |
+| `Delete` | geo:geometry, guide:geometry | out:geometry | 90 | bypass |
+| `Delete Selected` | geo:geometry, guide:geometry | out:geometry | 90 | bypass |
 | `Depth Projection` | depth:image, color:image | out:geometry | 35 |  |
 | `Difference` | geo_a:geometry, geo_b:geometry, geo_c:geometry, geo_d:geometry | out:geometry | 23 |  |
 | `Disc` | texture:image | out:geometry | 52 | bypass |
@@ -170,79 +170,87 @@ first, then the type name), then `--describe "<type>"` for parameters.
 | `Distribute Points on Faces` | geo:geometry | out:geometry | 22 | bypass |
 | `Dodecahedron` | texture:image | out:geometry | 52 | bypass |
 | `Edit Mesh` | geo:geometry | out:geometry | 1 | bypass |
-| `Explode` | geo:geometry, guide:geometry | out:geometry | 89 | bypass |
-| `Extrude` | geo:geometry, guide:geometry | out:geometry | 89 | bypass |
-| `Extrude Selected` | geo:geometry, guide:geometry | out:geometry | 89 | bypass |
+| `Explode` | geo:geometry, guide:geometry | out:geometry | 90 | bypass |
+| `Extrude` | geo:geometry, guide:geometry | out:geometry | 90 | bypass |
+| `Extrude Selected` | geo:geometry, guide:geometry | out:geometry | 90 | bypass |
 | `Feedback 3D` | seed:geometry, loop:geometry | out:geometry | 0 |  |
 | `Field Modifier` | geo:geometry | out:geometry | 11 | bypass |
 | `Field Primitive` | none | out:geometry | 14 | bypass |
-| `Fur` | geo:geometry, guide:geometry | out:geometry | 89 |  |
+| `Forest` | terrain:geometry | out:geometry | 21 | bypass |
+| `Fur` | geo:geometry, guide:geometry | out:geometry | 90 |  |
 | `Gear 3D` | texture:image | out:geometry | 52 | bypass |
 | `Geometry` | texture:image | out:geometry | 52 | bypass |
 | `Group 3D` | geo_a:geometry, geo_b:geometry, geo_c:geometry, geo_d:geometry, geo_e:geometry, geo_f:geometry, geo_g:geometry, geo_h:geometry | out:geometry | 10 |  |
-| `HDRI` | none | out:environment | 12 | bypass |
+| `HDRI` | none | out:environment | 61 | bypass |
 | `Helix` | texture:image | out:geometry | 52 | bypass |
 | `Icosphere` | texture:image | out:geometry | 52 | bypass |
 | `Image to Points` | input:image | out:geometry | 10 | bypass |
-| `Inset` | geo:geometry, guide:geometry | out:geometry | 89 | bypass |
+| `Inset` | geo:geometry, guide:geometry | out:geometry | 90 | bypass |
 | `Instance on Points` | points:geometry, shape:geometry, cloud:geometry | out:geometry | 25 |  |
 | `Intersect` | geo_a:geometry, geo_b:geometry, geo_c:geometry, geo_d:geometry | out:geometry | 23 |  |
 | `Join Geometry` | geo_a:geometry, geo_b:geometry, geo_c:geometry, geo_d:geometry | out:geometry | 23 |  |
 | `Klein Bottle` | texture:image | out:geometry | 52 | bypass |
 | `L-System` | none | out:geometry | 21 | bypass |
-| `Light` | none | out:light | 31 | bypass |
+| `Light` | none | out:light | 32 | bypass |
+| `Liquid` | source:geometry, collider:geometry, wind:geometry, walker:geometry | out:geometry | 31 |  |
 | `Mapping` | geo:geometry | out:geometry | 12 | bypass |
-| `Material` | geo:geometry, albedo:image, roughness:image, metallic:image, normal:image, ao:image, emission:image, clearcoat:image, sheen:image, opacity:image, transmission:image, field:image, layer:geometry, mask:image | out:geometry | 42 |  |
+| `Material` | geo:geometry, albedo:image, roughness:image, metallic:image, normal:image, ao:image, emission:image, clearcoat:image, sheen:image, opacity:image, transmission:image, field:image, layer:geometry, mask:image | out:geometry | 47 |  |
 | `Merge by Distance` | geo:geometry | out:geometry | 1 | bypass |
 | `Mesh to Edges` | geo:geometry | out:geometry | 22 | bypass |
 | `Mesh to Faces` | geo:geometry | out:geometry | 22 | bypass |
 | `Mesh to Points` | geo:geometry | out:geometry | 22 | bypass |
 | `Metaballs` | cloud:geometry | out:geometry | 28 | bypass |
-| `Mirror` | geo:geometry, guide:geometry | out:geometry | 89 | bypass |
+| `Mirror` | geo:geometry, guide:geometry | out:geometry | 90 | bypass |
 | `Mobius Strip` | texture:image | out:geometry | 52 | bypass |
-| `Model 3D` | texture:image | out:geometry | 117 | bypass |
-| `Normals` | geo:geometry, guide:geometry | out:geometry | 89 | bypass |
+| `Model 3D` | texture:image | out:geometry | 346 | bypass |
+| `Normals` | geo:geometry, guide:geometry | out:geometry | 90 | bypass |
 | `Null 3D` | geo:geometry | out:geometry | 0 | bypass |
 | `Ocean` | texture:image | out:geometry | 30 | bypass |
 | `Octahedron` | texture:image | out:geometry | 52 | bypass |
-| `Particle System` | emit:geometry | out:geometry | 30 | bypass |
+| `Particle System` | emit:geometry, wind:geometry, collider:geometry | out:geometry | 36 |  |
 | `Plane` | texture:image | out:geometry | 52 | bypass |
 | `Point Trails` | points:geometry | out:geometry | 10 | bypass |
 | `Points to Vertices` | points:geometry | out:geometry | 18 | bypass |
 | `Prism` | texture:image | out:geometry | 52 | bypass |
 | `Proximity Lines` | points:geometry | out:geometry | 12 | bypass |
 | `Pyramid` | texture:image | out:geometry | 52 | bypass |
-| `Render 3D` | geo_a:geometry, geo_b:geometry, geo_c:geometry, geo_d:geometry, camera:camera, light_1:light, light_2:light, light_3:light, env:environment | out:image | 102 |  |
+| `Render 3D` | geo_a:geometry, geo_b:geometry, geo_c:geometry, geo_d:geometry, camera:camera, light_1:light, light_2:light, light_3:light, env:environment | out:image | 126 |  |
 | `Resynthesize 3D` | geo:geometry | out:geometry | 13 | bypass |
 | `Revolve` | profile:geometry | out:geometry | 4 | bypass |
-| `Rigid Bodies` | geo:geometry | out:geometry | 24 | bypass |
+| `Rigid Bodies` | geo:geometry, walker:geometry | out:geometry | 31 |  |
 | `Rounded Cube` | texture:image | out:geometry | 52 | bypass |
-| `Screw` | geo:geometry, guide:geometry | out:geometry | 89 | bypass |
+| `Sand` | source:geometry, collider:geometry, wind:geometry, walker:geometry | out:geometry | 34 |  |
+| `Screw` | geo:geometry, guide:geometry | out:geometry | 90 | bypass |
 | `Sculpt` | geo:geometry, brush:image | out:geometry | 3 |  |
-| `Select` | geo:geometry, guide:geometry | out:geometry | 89 | bypass |
+| `Select` | geo:geometry, guide:geometry | out:geometry | 90 | bypass |
 | `Set Vertex Color` | geo:geometry, texture:image, palette:palette | out:geometry | 6 |  |
 | `Sketch 3D` | none | out:geometry | 4 | bypass |
-| `Smooth` | geo:geometry, guide:geometry | out:geometry | 89 | bypass |
-| `Solidify` | geo:geometry, guide:geometry | out:geometry | 89 | bypass |
+| `Smoke` | image:image, emitter:geometry, collider:geometry, wind:geometry | out:image | 42 |  |
+| `Smooth` | geo:geometry, guide:geometry | out:geometry | 90 | bypass |
+| `Solidify` | geo:geometry, guide:geometry | out:geometry | 90 | bypass |
 | `Sphere` | texture:image | out:geometry | 52 | bypass |
 | `Star 3D` | texture:image | out:geometry | 52 | bypass |
-| `Subdivide` | geo:geometry, guide:geometry | out:geometry | 89 | bypass |
+| `Subdivide` | geo:geometry, guide:geometry | out:geometry | 90 | bypass |
 | `Supershape` | texture:image | out:geometry | 52 | bypass |
 | `Sweep` | profile:geometry, path:geometry | out:geometry | 7 |  |
 | `Switcher 3D` | geo_a:geometry, geo_b:geometry, geo_c:geometry, geo_d:geometry | out:geometry | 5 |  |
+| `Terrain` | none | out:geometry, height:image, slope:image, rivers:image, soil:image | 25 | bypass |
 | `Tetrahedron` | texture:image | out:geometry | 52 | bypass |
 | `Text 3D` | texture:image | out:geometry | 29 | bypass |
 | `Torus` | texture:image | out:geometry | 52 | bypass |
 | `Torus Knot` | texture:image | out:geometry | 52 | bypass |
-| `Transform` | geo:geometry, guide:geometry | out:geometry | 89 | bypass |
-| `Transform Selected` | geo:geometry, guide:geometry | out:geometry | 89 | bypass |
-| `Triangulate` | geo:geometry, guide:geometry | out:geometry | 89 | bypass |
+| `Transform` | geo:geometry, guide:geometry | out:geometry | 90 | bypass |
+| `Transform Selected` | geo:geometry, guide:geometry | out:geometry | 90 | bypass |
+| `Tree` | none | out:geometry | 18 | bypass |
+| `Triangulate` | geo:geometry, guide:geometry | out:geometry | 90 | bypass |
 | `Tube` | texture:image | out:geometry | 52 | bypass |
-| `Twist` | geo:geometry, guide:geometry | out:geometry | 89 | bypass |
-| `UV Project` | geo:geometry, guide:geometry | out:geometry | 89 | bypass |
+| `Twist` | geo:geometry, guide:geometry | out:geometry | 90 | bypass |
+| `UV Project` | geo:geometry, guide:geometry | out:geometry | 90 | bypass |
 | `Union` | geo_a:geometry, geo_b:geometry, geo_c:geometry, geo_d:geometry | out:geometry | 23 |  |
 | `Voronoi Cells` | points:geometry | out:geometry | 4 | bypass |
-| `Wireframe` | geo:geometry, guide:geometry | out:geometry | 89 | bypass |
+| `Walker` | ground:geometry, wind:geometry | out:geometry | 35 |  |
+| `Wind Field` | wind:geometry | out:geometry | 17 | bypass |
+| `Wireframe` | geo:geometry, guide:geometry | out:geometry | 90 | bypass |
 | `Wrap` | source:geometry, target:geometry | out:geometry | 26 |  |
 
 ### AudioEffects
@@ -412,7 +420,7 @@ first, then the type name), then `--describe "<type>"` for parameters.
 | `Compare` | input:modulator, input_2:modulator | out:modulator | 4 |  |
 | `Constant` | none | out:modulator | 1 | bypass |
 | `Envelope` | in:modulator | out:modulator | 13 | bypass |
-| `Face Track` | input:image | present:modulator, head x:modulator, head y:modulator, yaw:modulator, pitch:modulator, roll:modulator, eye L:modulator, eye R:modulator, brows:modulator, mouth:modulator, smile:modulator, gaze x:modulator, gaze y:modulator | 3 | bypass |
+| `Face Track` | input:image | present:modulator, head x:modulator, head y:modulator, yaw:modulator, pitch:modulator, roll:modulator, eye L:modulator, eye R:modulator, brows:modulator, mouth:modulator, smile:modulator, gaze x:modulator, gaze y:modulator, mesh:geometry | 6 | bypass |
 | `Field Modulator` | none | value:modulator | 14 | bypass |
 | `Geometry Table` | geo:geometry | cx:modulator, cy:modulator, cz:modulator, spread:modulator, x1:modulator, y1:modulator, z1:modulator, x2:modulator, y2:modulator, z2:modulator, x3:modulator, y3:modulator, z3:modulator, x4:modulator, y4:modulator, z4:modulator | 10 | bypass |
 | `Hand Track` | input:image | present:modulator, palm x:modulator, palm y:modulator, index x:modulator, index y:modulator, thumb x:modulator, thumb y:modulator, pinch:modulator, open:modulator, roll:modulator, size:modulator, fist:modulator, point:modulator, peace:modulator, thumbs up:modulator, ok:modulator, rock:modulator | 3 | bypass |
@@ -435,6 +443,7 @@ first, then the type name), then `--describe "<type>"` for parameters.
 | `Pose Track` | input:image | present:modulator, body x:modulator, body y:modulator, head x:modulator, head y:modulator, wrist L x:modulator, wrist L y:modulator, wrist R x:modulator, wrist R y:modulator, arm L:modulator, arm R:modulator, spread:modulator, lean:modulator, size:modulator | 3 | bypass |
 | `Random` | none | out:modulator | 9 | bypass |
 | `Range to Range` | in:modulator | out:modulator | 6 | bypass |
+| `Screen Point` | object:geometry, render:image | x:modulator, y:modulator, visible:modulator, depth:modulator | 8 |  |
 | `Smoothing` | in:modulator | out:modulator | 7 | bypass |
 | `Velocity to CV` | notes:note | out:modulator | 2 | bypass |
 | `Vibrato` | none | out:modulator | 1 | bypass |
@@ -558,7 +567,7 @@ first, then the type name), then `--describe "<type>"` for parameters.
 | `Drum Sequencer` | none | out:audio, 1:audio, 2:audio, 3:audio, 4:audio, 5:audio, 6:audio, 7:audio, 8:audio | 439 | bypass |
 | `Equation Synth` | notes:note | out:audio | 31 | bypass |
 | `FM` | notes:note | out:audio | 35 | bypass |
-| `Field Synth` | notes:note, in:audio | out:audio | 13 | bypass |
+| `Field Synth` | notes:note, in:audio | out:audio | 14 | bypass |
 | `Generate Samples` | notes:note | out:audio | 29 | bypass |
 | `Grain Molder` | notes:note, record_in:audio | out:audio | 16 | bypass |
 | `Granular` | record_in:audio | out:audio | 21 | bypass |
@@ -582,6 +591,7 @@ first, then the type name), then `--describe "<type>"` for parameters.
 
 | Type | Inputs | Outputs | p | Notes |
 |---|---|---|---|---|
+| `Audio Feedback` | audio:audio | out:audio | 3 | bypass |
 | `Audio In` | none | out:audio | 5 | hardware: refused headless, bypass |
 | `Audio Meter` | audio:audio | out:audio | 0 | bypass |
 | `Audio Out` | audio:audio | out:image | 3 | bypass |
