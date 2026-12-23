@@ -484,8 +484,9 @@ int DrawTestsB(FrameCtx& fc)
          // B6 only: the whole-graph cook is outside every other stage, so
          // without this the canvas bench cannot tell cook time from UI time.
          ConditionalStageTimer timerCookAll((benchB6Stages && benchStagesCpuSample) ? &sStageCookAll : nullptr, Bench::FrameTail::kCookAll);
+         // A listing wants the controls only. Cooking one of every node ran each simulation, filter and render.
          for (GraphNode& gn : gNodes)
-            if (!gn.node->bypassed)
+            if (!gn.node->bypassed && gHeadlessJob.mode != Headless::Mode::Describe)
             {
                CookProbe::Scope probe(gn.node.get());
                gn.node->CookIfNeeded(frameId);
@@ -797,7 +798,22 @@ int DrawTestsB(FrameCtx& fc)
                ui->CmdLists.resize(0);
                ui->CmdListsCount = 0;
             }
-            ImGui_ImplOpenGL3_RenderDrawData(ui);
+            if (gHeadlessJob.mode != Headless::Mode::Describe)
+               ImGui_ImplOpenGL3_RenderDrawData(ui);
+            else if (ui->Textures != nullptr)
+               for (ImTextureData* tex : *ui->Textures)
+               {
+                  if (tex->Status == ImTextureStatus_WantDestroy)
+                  {
+                     tex->SetTexID(ImTextureID_Invalid);
+                     tex->SetStatus(ImTextureStatus_Destroyed);
+                  }
+                  else if (tex->Status != ImTextureStatus_Destroyed)
+                  {
+                     tex->SetTexID((ImTextureID)1);
+                     tex->SetStatus(ImTextureStatus_OK);
+                  }
+               }
          }
       }
       // Plugin mode: this frame to the view in the DAW.
