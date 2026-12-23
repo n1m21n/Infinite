@@ -452,9 +452,17 @@ namespace app
       }
 
       {
+         // A Field Modulator is always a value (VisitParams forces it), so its box is shown but locked. It is
+         // still drawn: the controls after it keep their numbers, which saved bindings point at.
+         const bool locked = dynamic_cast<FieldModulatorNode*>(n) != nullptr;
          bool value = n->valueMode;
          bool byUser = false;
-         if (ModCheckbox("value", &value, &byUser) && value != n->valueMode)
+         if (locked)
+            Ui::BeginDisabled();
+         const bool flipped = ModCheckbox("value", &value, &byUser);
+         if (locked)
+            Ui::EndDisabled();
+         if (flipped && !locked && value != n->valueMode)
          {
             if (byUser)
                PushUndoCheckpoint();   // a cable flipping it is not an edit
