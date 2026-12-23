@@ -27,7 +27,7 @@ namespace
    {
       const Transport& tr = Transport::Instance();
       Platform::PluginTransport t;
-      t.tempo = (double)tr.Tempo();
+      t.tempo = (double)tr.BlockTempo();
       t.beats = tr.BlockStartBeats();
       const double bpb = tr.BeatsPerBar();
       t.barStartBeats = std::floor(t.beats / bpb + 1e-9) * bpb;

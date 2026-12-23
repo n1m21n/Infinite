@@ -6754,6 +6754,7 @@ bool RunMidiFileFixture();
 bool RunRestartTest();
 bool RunChordProgTest();
 bool RunPianoRollTest();
+bool RunSeqTimingTest();
 
 bool RunMpeFixture();
 

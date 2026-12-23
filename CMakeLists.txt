@@ -623,6 +623,7 @@ set(COMMON_SOURCES
     src/app/selftest/PresetTests.cpp
     src/app/selftest/SynthAudit.cpp
     src/app/selftest/NoteAudit.cpp
+    src/app/selftest/SeqTimingTests.cpp
     src/app/selftest/NoteGenTest.cpp
     src/app/selftest/IoAudit.cpp
     src/app/selftest/GeoAudit.cpp

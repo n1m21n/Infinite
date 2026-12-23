@@ -61,7 +61,7 @@ public:
          lapEnd = tr.LoopEndBeats();
          lapStart = tr.LoopStartBeats();
       }
-      Render(output.numFrames, start, (double)tr.Tempo(), tr.BeatsPerBar(), playing, lapEnd, lapStart);
+      Render(output.numFrames, start, (double)tr.BlockTempo(), tr.BeatsPerBar(), playing, lapEnd, lapStart);
    }
 
    void Render(int numFrames, double beatsStart, double bpm, double bpb, bool playing = true,

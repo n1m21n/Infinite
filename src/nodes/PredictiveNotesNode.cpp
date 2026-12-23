@@ -60,7 +60,7 @@ public:
          lapEnd = tr.LoopEndBeats();
          lapStart = tr.LoopStartBeats();
       }
-      Render(output.numFrames, start, (double)tr.Tempo(), tr.BeatsPerBar(), playing, lapEnd, lapStart);
+      Render(output.numFrames, start, (double)tr.BlockTempo(), tr.BeatsPerBar(), playing, lapEnd, lapStart);
    }
 
    // The whole block, with the clock passed in so a test can drive it without a transport.
