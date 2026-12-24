@@ -82,7 +82,11 @@ The bars, the classes and the held-out list did not change. The check did, on ca
 | `kinds` left out means every kind of output the targets already reach | a request about a sound that also drives a picture is not wrong for moving the picture |
 | For a node that gives notes or numbers, or feeds one that does, a changed setting outside the targets is a stray change (kind `control`) | notes and numbers cannot be looked at or listened to on their own, and the sound after them is in the allowed area |
 | The same for `/transport`, `/globals`, `/timeline` and `/session`, unless the request names them | they reach every node, so no node is outside them |
-| Goals are measured on the piece as it opens, before it is played | the person who writes a goal measures it there |
+| Goals on a picture are read at the same five moments as the pictures, on the piece's own clock, and hold when they hold at three or more | read whenever the frame came, one unchanged piece gave brightness 0.57 and then 0.43, and passed as done. The first full calibration run (18 patches scored) wrongly rejected 20 % of good edits, most of them for this reason |
+| The goal must also fail on the second measurement of the before side | a goal that comes and goes by itself proves nothing |
+| Nothing is measured while a node still works out what it plays from | Shape Resonator solves its modes in the background; an unrelated edit "changed" its sound because the first reading came too early |
+| Two texts that are the same are never done | |
+| The planted task's goal must hold at six looks on the freshly opened piece, before and after | the first planter took one look, so some goals were not met by the reference edit itself |
 | Pictures and shapes are looked at five uneven moments (0, 18, 35, 64 and 95 % of the time) | at even moments anything moving on the beat is caught at the same point of its cycle each time and seems to stand still; the regression test found this |
 | `proof.make` keeps its measurement of the before side for the next try with the same patch and request | an agent that tries again should not pay twice. `proof.check` never uses it. Costs are reported apart |
 | Controls moved by a cable are left out of the text comparison | the saved text holds wherever the driver left them, which made P2 look worse than it is |

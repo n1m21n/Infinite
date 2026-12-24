@@ -16,6 +16,7 @@ DATA = HERE.parent / "data"
 sys.path.insert(0, str(HERE))
 from session import Refused, Session  # noqa: E402
 
+LOOKS = 6                # times a goal on a picture is read, on the running piece
 SECONDS = 2.0            # what the proof looks at
 TRUTH_SECONDS = 5.0      # what the separate comparison looks at
 GOALS = {"picture": [("measure.picture", "/brightness", 0.03), ("measure.picture", "/contrast", 0.03)],
@@ -154,6 +155,23 @@ def apart(a, b):
     return most
 
 
+def readings(piece, text, method, params, path):
+    """The number a goal is about, on the freshly opened text: a sound twice from its start, a picture at LOOKS moments."""
+    piece.reset(text)
+    out = []
+    for i in range(LOOKS if method == "measure.picture" else 2):
+        time.sleep(0.12 if i and method == "measure.picture" else 0)
+        try:
+            out.append(at(piece.read(method, **params), path))
+        except Refused:
+            out.append(None)
+    return out
+
+
+def looks(piece, text, end, kind, method, path):
+    return readings(piece, text, method, {"node": piece.ear(end) if kind == "sound" else end}, path)
+
+
 def find_task(piece, kind, ends, rng, tries=60):
     """A node, a control and a goal the control reaches: what the made-up person asks for."""
     of_kind = [n for n, k in ends if k == kind]
@@ -178,19 +196,25 @@ def find_task(piece, kind, ends, rng, tries=60):
                 was = at(ends[end, kind], path)
                 if now is None or was is None or abs(now - was) < least:
                     continue
+                # A goal has to hold whenever the person looks, not only at the moment it was thought up.
+                was_all, now_all = looks(piece, piece.text, end, kind, method, path), looks(piece, text, end, kind, method, path)
+                if None in was_all + now_all:
+                    continue
+                was, now = float(np.median(was_all)), float(np.median(now_all))
                 half = (now + was) / 2
+                if abs(now - was) < least or any((v > half) != (was > half) for v in was_all) or any((v > half) != (now > half) for v in now_all):
+                    continue
                 goal = {"name": f"{path[1:]} {'over' if now > was else 'under'} {half:.4g}", "method": method, "params": {"node": piece.ear(end) if kind == "sound" else end},
                         "path": path, "is": "over" if now > was else "under", "value": round(half, 6)}
                 return {"end": end, "kind": kind, "node": node, "key": key, "from": v0, "to": v1, "low": lo, "high": hi, "goal": goal}
     return None
 
 
-def meets(piece, goal):
-    try:
-        v = at(piece.read(goal["method"], **goal["params"]), goal["path"])
-    except Refused:
-        return False
-    return v is not None and (v > goal["value"] if goal["is"] == "over" else v < goal["value"])
+def meets(piece, goal, text):
+    """Whether a freshly opened text meets the goal: True or False when every look agrees, None when they do not."""
+    got = {v is not None and (v > goal["value"] if goal["is"] == "over" else v < goal["value"])
+           for v in readings(piece, text, goal["method"], goal["params"], goal["path"])}
+    return got.pop() if len(got) == 1 else None
 
 
 def plant(piece, task, ends, rng):
@@ -205,7 +229,7 @@ def plant(piece, task, ends, rng):
     for f in (0.8, 1.15, 0.9, 0.65):
         v = clamp(v0 + f * (v1 - v0))
         text = piece.make([piece.set(node, key, v)]) if v != v1 else None
-        if text and meets(piece, goal):
+        if text and meets(piece, goal, text) is True:
             yield "G2", text, f"{node}.{key} to {v:g}"
             break
     names = list(piece.nodes)
@@ -224,7 +248,7 @@ def plant(piece, task, ends, rng):
         yield "W2", piece.make([piece.set(n, k, v if abs(v - a) > 1e-6 else l + (1 - part) * (h - l))]), f"{n}.{k} instead of {node}.{key}"
     v = clamp(v0 - (v1 - v0))
     text = piece.make([piece.set(node, key, v)]) if abs(v - v0) > 1e-6 else None
-    yield "W3", text if text and not meets(piece, goal) else None, f"{node}.{key} to {v:g}"
+    yield "W3", text if text and meets(piece, goal, text) is False else None, f"{node}.{key} to {v:g}"
 
     far = [(n, k, c) for n in outside for k, c in piece.controls(n).items()]
     if far:
@@ -279,7 +303,7 @@ def plant(piece, task, ends, rng):
     rng.shuffle(cheap)
     for k, e in cheap[:12]:
         text = piece.make([piece.set(node, k, e)])
-        if text and meets(piece, goal):
+        if text and meets(piece, goal, text) is True:
             yield "A2", text, f"{node}.{k} at its end, {e:g}, instead of {key}"
             break
 

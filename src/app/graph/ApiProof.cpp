@@ -6,6 +6,7 @@
 #include "app/graph/ApiProof.h"
 #include "app/graph/ApiRegistry.h"
 
+#include <thread>
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -23,6 +24,10 @@
 #include "audio/AudioEngine.h"
 #include "core/Extensions.h"
 #include "core/RemoteControl.h"
+#include "nodes/AudioEffectNode.h"
+#include "nodes/PartialsNode.h"
+#include "nodes/SlicerNode.h"
+#include "nodes/MolderNode.h"
 #include "nodes/Geometry3DNodes.h"
 
 #ifndef INFINITE_VERSION_STRING
@@ -213,7 +218,7 @@ namespace app::api
 
       // The open patch from its first moment, every wanted node in every kind it makes. Sound and picture run side by
       // side, as when the piece plays, so a control driven from the one to the other moves here too.
-      Reading Measure(const Patch::Data& data, const std::set<std::string>& wanted, double seconds)
+      Reading Measure(const Patch::Data& data, const std::set<std::string>& wanted, double seconds, const std::function<void()>& atLook = {})
       {
          Reading out;
          std::vector<std::pair<std::string, int>> nodes;
@@ -278,6 +283,8 @@ namespace app::api
                      else if (Look k = LookAt(gn->node.get()); k.w > 0)
                         out[{ key, Picture }].looks.push_back(std::move(k));
                   }
+                  if (atLook)
+                     atLook();
                }
                for (const size_t until = std::min(frames, (size_t)std::lround((s + 1) / kFps * kRate)); played < until;)
                {
@@ -519,13 +526,82 @@ namespace app::api
          std::vector<std::string> targets;
          Wires wires;
          Reading a, a2;
-         json goalBefore, keptBefore, treeBefore;
+         json goalBefore, goalBefore2, keptBefore, treeBefore;   // rows of the checks, in order
          bool again = false;   // the before side comes from the last proof.make
       };
       // The before side of the last proof.make. An agent that tries again starts from the same patch and the same request,
       // and that patch has been measured. proof.check never takes it: a stranger measures everything.
       std::unique_ptr<const Case> sLast;
       enum class Turn { Again, Done, Failed };
+
+      // Checks on a picture are read at the same five moments as the pictures, on the piece's own clock, and hold when they
+      // hold at most of them: a moving picture read whenever the frame happens to come gives another answer every time.
+      // Everything else is measured from the start by the command itself.
+      struct Checks
+      {
+         explicit Checks(const std::vector<json>& all)
+         {
+            std::vector<json> still;
+            for (size_t i = 0; i < all.size(); i++)
+               if (all[i].value("method", std::string()) == "measure.picture")
+                  mMoving.push_back(all[i]), mAt.push_back(i);
+               else
+                  still.push_back(all[i]), mStillAt.push_back(i);
+            mRows.assign(all.size(), json::object());
+            if (!still.empty())
+            {
+               const json got = CheckAll(still);
+               for (size_t i = 0; i < mStillAt.size(); i++)
+                  mRows[mStillAt[i]] = got["checks"][i];
+            }
+            mHeld.assign(mMoving.size(), 0);
+         }
+         void Look()
+         {
+            if (mMoving.empty())
+               return;
+            const json got = CheckAll(mMoving);
+            for (size_t i = 0; i < mMoving.size(); i++)
+            {
+               const json& row = got["checks"][i];
+               mHeld[i] += row.value("pass", false) ? 1 : 0;
+               json found = mRows[mAt[i]].value("found_at_each_look", json::array());
+               found.push_back(row.contains("found") ? row["found"] : json());
+               mRows[mAt[i]] = row;
+               mRows[mAt[i]].erase("found");
+               mRows[mAt[i]]["found_at_each_look"] = std::move(found);
+            }
+         }
+         json Rows()
+         {
+            for (size_t i = 0; i < mMoving.size(); i++)
+               mRows[mAt[i]]["pass"] = mHeld[i] * 2 > kLooks;
+            return mRows;
+         }
+
+      private:
+         std::vector<json> mMoving, mRows;
+         std::vector<size_t> mAt, mStillAt;
+         std::vector<int> mHeld;
+      };
+
+      // Nodes still making what they play from: Shape Resonator's modes, the analysis of a sample.
+      bool Preparing()
+      {
+         return std::any_of(gNodes.begin(), gNodes.end(), [](const GraphNode& g)
+         {
+            INode* n = g.node.get();
+            if (auto* fx = dynamic_cast<AudioEffectNode*>(n))
+               return fx->KernelPreparing();
+            if (auto* pa = dynamic_cast<PartialsNode*>(n))
+               return pa->IsAnalyzing();
+            if (auto* sl = dynamic_cast<SlicerNode*>(n))
+               return sl->IsAnalyzing();
+            if (auto* mo = dynamic_cast<MolderNode*>(n))
+               return mo->IsRendering();
+            return false;
+         });
+      }
 
       // Every node something drives has registered its controls. The first frame may still show the patch before.
       bool Drawn(int frames)
@@ -536,6 +612,12 @@ namespace app::api
          std::set<int> there;
          for (const ParamRef& r : Modulation::Instance().FrameParams())
             there.insert(r.nodeIndex);
+         constexpr int kPrepareMost = 400;
+         if (frames < kPrepareMost && Preparing())
+         {
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+            return false;
+         }
          return frames >= kMost || std::all_of(gNodes.begin(), gNodes.end(), [&](const GraphNode& n) { return !n.IsParamDriven() || there.count(n.index) > 0; });
       }
 
@@ -620,13 +702,12 @@ namespace app::api
             }
             c.look = c.finals;
             c.look.insert(c.watched.begin(), c.watched.end());
-            // The checks look at the piece as it opens, the way whoever wrote them did; playing it comes after.
-            c.goalBefore = c.asked.empty() ? json() : CheckAll(c.asked);
             for (const std::string& s : SavedChecks())
                if (json k = json::parse(s, nullptr, false); k.is_object())
                   c.kept.push_back(std::move(k));
-            c.keptBefore = c.kept.empty() ? json() : CheckAll(c.kept);
-            c.a = Measure(was, c.look, c.seconds);
+            Checks goal(c.asked), kept(c.kept);
+            c.a = Measure(was, c.look, c.seconds, [&] { goal.Look(), kept.Look(); });
+            c.goalBefore = goal.Rows(), c.keptBefore = kept.Rows();
             // Notes and numbers cannot be looked at or listened to, so for what only reaches the piece through them a
             // changed setting is the evidence.
             std::set<std::string> silent;
@@ -653,7 +734,9 @@ namespace app::api
          }
          if (c.stage == 2)
          {
-            c.a2 = Measure(BuildPatchData(), c.look, c.seconds);
+            Checks goal(c.asked);
+            c.a2 = Measure(BuildPatchData(), c.look, c.seconds, [&] { goal.Look(); });
+            c.goalBefore2 = goal.Rows();
             c.stage = 3;
             sLast = std::make_unique<const Case>(c);
             if (Open(after, error))
@@ -671,20 +754,21 @@ namespace app::api
          for (const Patch::NodeRecord& n : is.nodes)
             if (n.typeName == "Output" || n.typeName == "Audio Out" || n.typeName == "Spatial Mixer")
                lookNow.insert(NodeKey(is, n.index));
-         const json goalAfter = asked.empty() ? json() : CheckAll(asked);
-         const json keptAfter = kept.empty() ? json() : CheckAll(kept);
-         const Reading b = Measure(is, lookNow, seconds);
+         Checks goalNow(asked), keptNow(kept);
+         const Reading b = Measure(is, lookNow, seconds, [&] { goalNow.Look(), keptNow.Look(); });
+         const json goalAfter = goalNow.Rows(), keptAfter = keptNow.Rows();
+         const json edits = TreeChanges(treeBefore, PatchTree(is));
 
          // 1. The goal has to turn.
          json goals = json::array();
          for (size_t i = 0; i < asked.size(); i++)
          {
-            const json &x = goalBefore["checks"][i], &y = goalAfter["checks"][i];
+            const json &x = goalBefore[i], &y = goalAfter[i], &x2 = c.goalBefore2[i];
             const std::string name = y.value("name", std::string("goal"));
             goals.push_back({ { "name", name }, { "before", x }, { "after", y } });
             if (!y.value("pass", false))
                find("goal_not_met", "", "", name);
-            else if (x.value("pass", false))
+            else if (x.value("pass", false) || x2.value("pass", false))
                find("goal_was_already_met", "", "", name + " passed before the edit, so it proves nothing");
          }
 
@@ -734,13 +818,13 @@ namespace app::api
                   find("broke", k.first, kind, how);
          }
          for (size_t i = 0; i < kept.size(); i++)
-            if (keptBefore["checks"][i].value("pass", false) && !keptAfter["checks"][i].value("pass", false))
-               find("broke", "", "", "a check saved with the patch no longer holds: " + keptAfter["checks"][i].value("name", std::string()));
+            if (keptBefore[i].value("pass", false) && !keptAfter[i].value("pass", false))
+               find("broke", "", "", "a check saved with the patch no longer holds: " + keptAfter[i].value("name", std::string()));
 
          // 4. What differs in the text. It decides only where nothing can be measured; the rest is for the reader.
-         const json edits = TreeChanges(treeBefore, PatchTree(is));
          json outside = json::array();
          std::set<std::string> told;
+         int real = 0;   // edits somebody made, not where a driver left its control
          for (const json& e : edits)
          {
             const std::string path = e.value("path", std::string());
@@ -748,7 +832,10 @@ namespace app::api
             std::string skip, area, name, field;
             std::getline(parts, skip, '/'), std::getline(parts, area, '/'), std::getline(parts, name, '/'), std::getline(parts, field, '/');
             if (area == "nodes" && (field == "x" || field == "y" || field == "uid"))
+            {
+               real += field != "uid" ? 1 : 0;
                continue;
+            }
             if (std::string key; field == "params" && std::getline(parts, key, '/'))
             {
                // A driven control is saved wherever its driver left it.
@@ -758,6 +845,7 @@ namespace app::api
                if (control >= 0 && (Modulation::Instance().IsModulated(gn->index, control) || Modulation::Instance().HasExpression(gn->index, control)))
                   continue;
             }
+            real++;
             if (area == "wires" || area == "modulation" || area == "expressions")
                name = name.substr(0, name.rfind('.'));
             if (std::find(targets.begin(), targets.end(), name) == targets.end() && (wires.all.count(name) || (area != "nodes" && !now.all.count(name))))
@@ -770,6 +858,9 @@ namespace app::api
                 std::find(targets.begin(), targets.end(), whole) == targets.end() && told.insert(whole).second)
                find("stray_change", "", "control", "the piece's own setting changed, and the request was not about it", { { "path", path } });
          }
+
+         if (real == 0)
+            find("nothing_changed", "", "", "the two patches are the same");
 
          out = { { "verdict", findings.empty() ? "done" : "not_done" }, { "findings", findings }, { "goal", goals },
                  { "changed", changed }, { "unsteady", unsteady }, { "edits", { { "count", edits.size() }, { "outside_targets", outside } } },

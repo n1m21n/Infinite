@@ -84,7 +84,15 @@ class Proof(unittest.TestCase):
         self.assertGreater(len({k["mark"] for k in looks}), 1, "the driven shape stood still while it was measured")
 
     def test_nothing_done(self):
-        self.assertEqual(self.codes()[:2], ("not_done", [("goal_not_met", "", "")]))
+        self.assertEqual(self.codes()[:2], ("not_done", [("goal_not_met", "", ""), ("nothing_changed", "", "")]))
+
+    def test_a_goal_on_a_moving_picture_is_read_on_the_pieces_own_clock(self):
+        goal = {"name": "bright", "method": "measure.picture", "params": {"node": "out"}, "path": "/brightness", "is": "over", "value": 0.1}
+        found = [self.codes(targets=["lfo"], goal=[goal])[2]["goal"][0] for _ in range(3)]
+        self.assertEqual(len(set(found[0]["before"]["found_at_each_look"])) > 1, True)
+        for f in found:
+            self.assertEqual(f["before"]["found_at_each_look"], f["after"]["found_at_each_look"])
+            self.assertEqual(f, found[0])
 
     def test_a_change_elsewhere_is_seen(self):
         self.app.call("set", node="synth", key="volume", value=0.2)
