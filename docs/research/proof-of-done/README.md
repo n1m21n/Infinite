@@ -144,6 +144,24 @@ What went wrong with H2, looked at afterwards (this changes no number above): al
 - **What this costs:** the set leans to light patches. A result here says nothing about heavy 3D, and the number of patches left out is part of the result. H6 (median time) is reported with the patches left out counted as over 30 s.
 - **Everything else** in 5.2 stands: planter, rules of the check, bars.
 
+### 5.4 Second held-out set: result
+
+**Inconclusive.** 5 of the 20 patches passed the time rule, 3 of those had no task (no output, or no control that reaches a goal), and 2 were judged: 6 good and 10 wrong edits. Two patches decide nothing about H1 to H4, whatever the percentages in `held_out_user_scores.json` say. The answer for user-made patches is unknown.
+
+| What | Result |
+|---|---|
+| wrong edits accepted by P3 | 1 of 10: `pad-wash`, a second setting (`u1.b.fine`) also changed |
+| good edits rejected by P3 | 3 of 6, all on `spectrum-slide` |
+| too slow for this machine | 15 of 20 |
+
+**H6 is killed on this set.** The median proof takes over 30 s (15 of 20 patches), which is the kill line. The 2.5 s in 5.1 holds for Infinite's own templates. Both were measured without a graphics card; no time with one was taken.
+
+What the single cases taught, which needs no percentage:
+
+- **A fault, fixed after the run.** `spectrum-slide` has a knob that plays back a recorded movement. A patch is saved with such a knob wherever it happens to be, and the check took that for an edit. `tree.merge` made the same mistake and reported conflicts on knobs nobody touched. Cables and formulas were already handled, recorded movements were not. At least 12 of the community patches have them. Test: `test_a_recorded_movement_is_nobodys_edit`. No number here was measured again.
+- **Not the only cause.** The same patch differs from itself by about 3 dB between two openings (`truth_noise` 29.8), and the two readings inside one proof did not notice. Whether that alone rejects the good edits is not known. Taken up in `docs/research/same-twice`.
+- **Why heavy patches are slow.** Seen in `displaced-wavetable` (8 nodes): one proof took 304 s with nothing else running. In 13 of 14 samples of the stack it was re-tracing the light probes of a shape that sound moves. That is done on every frame played, three times about 115, while a proof looks at 5 frames of each. A lead for the study on cheap looking, not yet tried.
+
 ## 6. Threats to validity (known in advance)
 
 - The wrong edits are planted by the same author as the check, not made by real agents.

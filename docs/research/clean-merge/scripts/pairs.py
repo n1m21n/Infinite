@@ -6,32 +6,28 @@
 One row per pair goes to data/<set>.jsonl. Nothing is judged here: score.py does that. The goals of the joined piece are
 measured in one app (lost), and proof.make is asked in another (warned).
 """
-import argparse, hashlib, itertools, json, multiprocessing, pathlib, random, sys, time
+import argparse, hashlib, itertools, json, multiprocessing, pathlib, random, signal, sys, time
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 sys.path.insert(0, str(ROOT / "docs/research/proof-of-done/scripts"))
-from plant import DATA as CORPUS, Piece, SECONDS, at, find_task, finals  # noqa: E402
-from session import Refused, Session  # noqa: E402
+import plant  # noqa: E402
+from plant import DATA as CORPUS, Piece, SECONDS, TooSlow, find_task, finals, mostly, readings, stop  # noqa: E402
+from session import Session  # noqa: E402
 
 DATA = HERE.parent / "data"
 REQUESTS, PAIRS, OTHER_VALUES = 6, 8, 7
+PATCH_LIMIT = 30 * 60      # seconds; a patch that needs longer gives no rows
+plant.PLAYED = True        # a goal on a picture is read on 16 frames of the playing piece, a sound twice from its start
 
 
-def value(piece, goal):
-    try:
-        return at(piece.read(goal["method"], **goal["params"]), goal["path"])
-    except Refused:
-        return None
-
-
-def holds(v, goal):
-    return v is not None and (v > goal["value"] if goal["is"] == "over" else v < goal["value"])
+def holds(values, goal):
+    over = goal["is"] == "over"
+    return None not in values and mostly(values, over, goal["value"])
 
 
 def both(piece, text, goals):
-    piece.reset(text)
-    return [value(piece, g) for g in goals]
+    return [readings(piece, text, g["method"], g["params"], g["path"]) for g in goals]
 
 
 def one_patch(where):
@@ -72,7 +68,7 @@ def one_patch(where):
                     continue
                 got = both(piece, joined["patch"], goals)
                 again = both(piece, joined["patch"], goals)
-                row["measured"], row["again"] = got, again
+                row["measured"], row["again"] = ([[None if x is None else round(x, 5) for x in v] for v in g] for g in (got, again))
                 row["met"] = [holds(v, g) for v, g in zip(got, goals)]
                 row["met_again"] = [holds(v, g) for v, g in zip(again, goals)]
                 r = other.call("proof.make", before=piece.text, after=joined["patch"], targets=sorted({a["node"], b["node"]}), goal=goals, seconds=SECONDS)
@@ -96,6 +92,18 @@ def one_patch(where):
     return where["path"], rows
 
 
+def in_time(where):
+    signal.signal(signal.SIGALRM, stop)
+    signal.alarm(PATCH_LIMIT)
+    try:
+        return one_patch(where)
+    except TooSlow:
+        print(f"{where['path']}: over {PATCH_LIMIT} s", flush=True)
+        return where["path"], [{"patch": where["path"], "none": f"over {PATCH_LIMIT} s"}]
+    finally:
+        signal.alarm(0)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("set", choices=["calibration", "held_out"])
@@ -110,7 +118,7 @@ if __name__ == "__main__":
     out = pathlib.Path(a.out or DATA / f"{a.set}.jsonl")
     done = {}
     with multiprocessing.Pool(a.jobs, maxtasksperchild=1) as pool:
-        for path, rows in pool.imap_unordered(one_patch, corpus, chunksize=1):
+        for path, rows in pool.imap_unordered(in_time, corpus, chunksize=1):
             done[path] = rows
             out.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for w in corpus for r in done.get(w["path"], [])))
     print(out, sum(map(len, done.values())), "rows")

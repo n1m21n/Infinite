@@ -52,6 +52,10 @@ One calibration patch was run to try the script (3 pairs, none lost). No bar cha
 - Six requests are drawn per patch and up to 8 of their pairs are taken, so pairs of one patch share requests. That is why the intervals resample patches.
 - The very same request drawn twice is dropped: two people who want the same change do not disagree.
 - A pair whose joined piece meets a goal once and not the next time is dropped and counted.
+- Goals on a picture are read on 16 frames of the playing piece and hold when four in five do, not on the open silent piece. That mistake spoiled labels in `docs/research/proof-of-done` (section 5.1) and was found before any pair here was measured.
+- A patch that needs over 30 minutes gives no rows and is counted (this machine draws 3D without a graphics card).
+- The engine joins with the fault of recorded movements fixed: before, a knob playing one back was reported as a conflict (`docs/research/proof-of-done`, section 5.4).
+- Some pairs ask for the impossible: the same number of the same output over a line and under a lower one. No joined piece can meet both, so losing one says nothing about joining. Rates are given with and without them. H1 is judged without them and H5 with them, in both cases the harder way.
 - When both goals are lost, the second request is the one that is retried.
 
 ## 4. Results
