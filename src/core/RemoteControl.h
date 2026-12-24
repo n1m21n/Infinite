@@ -48,6 +48,12 @@ namespace RemoteControl
    // receipt order, on the calling (main) thread. Must be called every frame.
    void DrainPending(const Handler& handler);
 
+   // For a command that needs frames to pass, such as one that opens a patch and has to see it drawn. It asks MayWait
+   // with its own name (false when it was called inside another command), then calls Wait and returns: it is run again
+   // on the next frame with the same params, and nothing else is answered until it returns without waiting.
+   bool MayWait(const std::string& method);
+   void Wait();
+
    // Sleeps until a request arrives, at most `milliseconds`. True when one is waiting.
    bool WaitPending(int milliseconds);
 }

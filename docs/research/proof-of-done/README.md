@@ -73,6 +73,22 @@ Policies scored on the same data:
 
 Intervals: 95 %, bootstrap over patches (not edits). Expected before measuring: A1 is missed, A2 is missed, and P2 may match P3 on W4-W6 because a text comparison already sees those.
 
+### 3.1 Changes made on the calibration set
+
+The bars, the classes and the held-out list did not change. The check did, on calibration patches only, before any held-out patch was measured:
+
+| Change | Why |
+|---|---|
+| `kinds` left out means every kind of output the targets already reach | a request about a sound that also drives a picture is not wrong for moving the picture |
+| For a node that gives notes or numbers, or feeds one that does, a changed setting outside the targets is a stray change (kind `control`) | notes and numbers cannot be looked at or listened to on their own, and the sound after them is in the allowed area |
+| The same for `/transport`, `/globals`, `/timeline` and `/session`, unless the request names them | they reach every node, so no node is outside them |
+| Goals are measured on the piece as it opens, before it is played | the person who writes a goal measures it there |
+| Pictures and shapes are looked at five uneven moments (0, 18, 35, 64 and 95 % of the time) | at even moments anything moving on the beat is caught at the same point of its cycle each time and seems to stand still; the regression test found this |
+| `proof.make` keeps its measurement of the before side for the next try with the same patch and request | an agent that tries again should not pay twice. `proof.check` never uses it. Costs are reported apart |
+| Controls moved by a cable are left out of the text comparison | the saved text holds wherever the driver left them, which made P2 look worse than it is |
+
+So P3 is not purely a measurement: rows 2 and 3 are rules on the text, and they are what catches W6 and part of W4. The planted tasks skip controls that only set a size or an amount of work (`width`, `steps` and the like).
+
 ## 4. Results
 
 Not measured yet.

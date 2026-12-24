@@ -1,4 +1,5 @@
 #include "app/graph/ApiRegistry.h"
+#include "app/graph/ApiProof.h"
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -211,6 +212,7 @@ namespace app::api
          DeclareStudio();
          DeclareWhy();
          DeclareMeasure();
+         DeclareProof();
          DeclareTree();
          DeclareScript();
          DeclareNodes();

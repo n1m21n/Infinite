@@ -35,6 +35,8 @@ namespace RemoteControl
       std::mutex gQueueMutex;
       std::condition_variable gQueueSignal;
       std::deque<PendingCommand*> gQueue;
+      PendingCommand* gServing = nullptr;   // main thread: the command being answered, kept while it waits
+      bool gWaits = false;
 
       std::string gToken;
       bool gStarted = false;
@@ -242,6 +244,8 @@ namespace RemoteControl
 
    bool WaitPending(int milliseconds)
    {
+      if (gServing != nullptr)
+         return true;
       std::unique_lock<std::mutex> lock(gQueueMutex);
       return gQueueSignal.wait_for(lock, std::chrono::milliseconds(milliseconds), [] { return !gQueue.empty(); });
    }
@@ -262,17 +266,23 @@ namespace RemoteControl
       return gToken;
    }
 
+   bool MayWait(const std::string& method) { return gServing != nullptr && gServing->method == method; }
+   void Wait() { gWaits = true; }
+
    void DrainPending(const Handler& handler)
    {
       std::deque<PendingCommand*> batch;
+      if (gServing != nullptr)
+         batch.push_back(gServing);   // it asked for another frame: nobody goes before it
+      else
       {
          std::lock_guard<std::mutex> lock(gQueueMutex);
          batch.swap(gQueue);
       }
 
-      for (PendingCommand* cmd : batch)
+      for (size_t i = 0; i < batch.size(); i++)
       {
-         json result;
+         PendingCommand* cmd = batch[i];
          if (cmd->token != gToken)
          {
             json err;
@@ -285,8 +295,17 @@ namespace RemoteControl
             json out;
             bool ok = false;
             // A wrongly typed field (a string where a list is expected) threw out of the handler and ended the app.
+            gServing = cmd;
+            gWaits = false;
             try { ok = handler(cmd->method, cmd->params, out, error); }
-            catch (const std::exception& e) { error = std::string("bad request: ") + e.what(); }
+            catch (const std::exception& e) { error = std::string("bad request: ") + e.what(); gWaits = false; }
+            if (gWaits)
+            {
+               std::lock_guard<std::mutex> lock(gQueueMutex);
+               gQueue.insert(gQueue.begin(), batch.begin() + (std::ptrdiff_t)i + 1, batch.end());
+               return;
+            }
+            gServing = nullptr;
             if (ok)
             {
                cmd->response.set_value(out);

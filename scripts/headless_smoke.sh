@@ -702,5 +702,12 @@ for _ in $(seq 1 100); do kill -0 $SPID 2>/dev/null || break; sleep 0.1; done
 wait $SPID; check "serve: exit 0 after quit" $?
 "$BIN" --frame "$PATCH" 0 "$OUT/s9/" --serve >/dev/null 2>&1; [ $? = 2 ]; check "serve without --batch is a usage error" $?
 
+# proof.make / proof.check, a binding by name in a session with no window, a sound on a later pin.
+case "$BIN" in *.com|*.exe) ;; *)
+  INFINITE_BIN="$BIN" python3 "$ROOT/tests/headless/proof/test_proof.py" > "$OUT/proof.log" 2>&1; rc=$?
+  [ $rc = 0 ] || tail -30 "$OUT/proof.log"
+  check "proof: receipts, stray changes, forged receipts (tests/headless/proof)" $rc ;;
+esac
+
 rm -rf "$OUT"
 exit $fail

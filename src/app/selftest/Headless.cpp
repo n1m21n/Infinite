@@ -1151,6 +1151,9 @@ static bool ServeSession(const Headless::Job& job, Headless::Status& status)
       printf("%s\n", hello.dump().c_str());
       fflush(stdout);
    }
+   // The patch just opened names controls that only exist once drawn: the next call must not see it half wired.
+   if (gPendingKeyed.active)
+      return true;
    // Nothing to draw between requests: wait for one instead of spinning the graphics chip.
    const bool busy = gOfflineRender.active || now - sLast < 0.25;
    RemoteControl::WaitPending(busy ? 1 : 200);

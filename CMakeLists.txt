@@ -776,6 +776,7 @@ set(COMMON_SOURCES
     src/app/graph/ApiWindow.cpp
     src/app/graph/ApiWhy.cpp
     src/app/graph/ApiMeasure.cpp
+    src/app/graph/ApiProof.cpp
     src/app/graph/ApiLearn.cpp
     src/app/graph/RpcApp.cpp
     src/app/graph/RpcTimeline.cpp

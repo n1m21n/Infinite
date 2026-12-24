@@ -46,7 +46,7 @@ namespace app::api
 
    // The version of the promise in docs/api/contract.json, which tools/api/contract.py checks: the second number goes up
    // when something is added, the first when a script that worked would stop working.
-   inline constexpr const char* kContract = "1.0";
+   inline constexpr const char* kContract = "1.1";
 
    // A command that has a new name. The old one keeps working, and the answer says what to write instead.
    struct Renamed

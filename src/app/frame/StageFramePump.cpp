@@ -378,7 +378,8 @@ void DrawFramePump(FrameCtx& fc)
       // Apply any RemoteControl RPC requests queued by the network thread
       // since last frame, before any ed:: drawing reads the graph this frame.
       gMainWindow = window;
-      RemoteControl::DrainPending(HandleRpcCommand);
+      if (!gPendingKeyed.active)   // a patch opened a moment ago still waits for its controls: answer once it is whole
+         RemoteControl::DrainPending(HandleRpcCommand);
       OscControl::DrainPending(HandleOscRequest);
       PollOscListeners();
       ShowSetTick(frameId, window);

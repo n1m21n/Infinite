@@ -2078,6 +2078,54 @@
 "type": "bool"
 }
 },
+"proof.check": {
+"after": {
+"required": false,
+"type": "text"
+},
+"before": {
+"required": false,
+"type": "text"
+},
+"contract": {
+"required": false,
+"type": "object"
+},
+"receipt": {
+"required": true,
+"type": "any"
+}
+},
+"proof.make": {
+"after": {
+"required": false,
+"type": "text"
+},
+"before": {
+"required": true,
+"type": "text"
+},
+"goal": {
+"required": false,
+"type": "list"
+},
+"kinds": {
+"required": false,
+"type": "list"
+},
+"save": {
+"required": false,
+"type": "text"
+},
+"seconds": {
+"required": false,
+"type": "number"
+},
+"targets": {
+"required": false,
+"type": "list"
+}
+},
 "propose": {
 "calls": {
 "required": true,
@@ -3622,5 +3670,5 @@
 }
 }
 },
-"version": "1.0"
+"version": "1.1"
 }

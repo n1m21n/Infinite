@@ -307,10 +307,16 @@ bool OfflineGraph::Prepare(double sampleRate)
          AudioCable* cable = e.owner->AudioInputSlot(slot);
          if (cable == nullptr || !cable->IsConnected())
             continue;
-         auto it = firstOutput.find(AudioNodeOfAny(cable->GetSource()));
+         // The cable counts every pin of its source, pictures and numbers too; only its sounds have a buffer.
+         AudioNode* from = AudioNodeOfAny(cable->GetSource());
+         auto it = firstOutput.find(from);
          if (it != firstOutput.end())
          {
-            const int bufIdx = it->second + cable->GetOutputSlot();
+            const auto* source = dynamic_cast<const IAudioSource*>(cable->GetSource());
+            int sound = source != nullptr ? source->AudioOutputSlotForPin(cable->GetOutputSlot()) : cable->GetOutputSlot();
+            if (sound < 0 || sound >= from->AudioOutputCount())
+               sound = 0;
+            const int bufIdx = it->second + sound;
             if (isFb)
                e.feedbackInput = bufIdx;
             else

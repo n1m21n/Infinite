@@ -3,6 +3,7 @@
 // earlier moment and watch it. The records are Patch::Data's own, so what the tree shows is exactly what a save keeps.
 // Each record's fields are listed once (the Fields functions); reading, checking and writing all come from that list.
 #include "app/graph/ApiRegistry.h"
+#include "app/graph/ApiProof.h"
 
 #include <algorithm>
 #include <cmath>
@@ -1183,6 +1184,53 @@ namespace app::api
    }
 
    bool TryCalls(const json& calls, const std::function<void(bool, const json&, const std::string&)>& during, std::string& error) { return TryIt(calls, during, error); }
+
+   json PatchTree(const Patch::Data& data) { return Build(data); }
+   json TreeChanges(const json& a, const json& b)
+   {
+      json changes = json::array();
+      Compare(a, b, "", changes);
+      return changes;
+   }
+   std::string NodeKey(const Patch::Data& data, int index)
+   {
+      for (const Patch::NodeRecord& n : data.nodes)
+         if (n.index == index)
+            return KeyOf(n);
+      return {};
+   }
+   bool MomentText(const std::string& name, std::string& text, std::string& error)
+   {
+      if (name != "now" && NoMoment(name, error))
+         return false;
+      if (Patch::WriteText(name == "now" ? BuildPatchData() : Moments()[name].patch, text))
+         return true;
+      error = "the patch could not be written as text";
+      return false;
+   }
+   namespace
+   {
+      struct SetAside
+      {
+         Moment piece;
+         std::deque<UndoEntry> undo, redo;
+         bool dirty = false;
+      };
+      SetAside gAside;
+   }
+   void PutAside()
+   {
+      gAside.piece.patch = BuildPatchData();
+      gAside.piece.gestures = GestureRecorder::Instance().Playbacks();
+      gAside.undo = gUndoStack, gAside.redo = gRedoStack, gAside.dirty = gPatchDirty;
+   }
+   bool TakeBack(std::string& error)
+   {
+      const bool back = GoTo(gAside.piece, "Proof", error);
+      gUndoStack = std::move(gAside.undo), gRedoStack = std::move(gAside.redo), gPatchDirty = gAside.dirty;
+      gAside = SetAside();
+      return back;
+   }
 
    void DeclareTree()
    {

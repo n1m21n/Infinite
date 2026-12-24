@@ -1,6 +1,6 @@
 # Infinite API
 
-Contract 1.0, 210 commands. Written by `tools/api/contract.py --write`; the same text comes from `infinite api.help name=<command>`.
+Contract 1.1, 212 commands. Written by `tools/api/contract.py --write`; the same text comes from `infinite api.help name=<command>`.
 
 [analysis](#analysis) · [animation](#animation) · [audio](#audio) · [curves](#curves) · [field](#field) · [files](#files) · [help](#help) · [instruments](#instruments) · [live](#live) · [materials](#materials) · [mesh](#mesh) · [mixer](#mixer) · [modulation](#modulation) · [nodes](#nodes) · [patch](#patch) · [performance](#performance) · [render](#render) · [scene](#scene) · [scene3d](#scene3d) · [simulation](#simulation) · [timeline](#timeline) · [tree](#tree) · [view2d](#view2d) · [window](#window)
 
@@ -145,6 +145,43 @@ Answers: late_ms, worst_ms, matched, sound_without_picture, picture_without_soun
 
 ```json
 {"picture": "out", "seconds": 4, "sound": "kick"}
+```
+
+### proof.check
+
+Re-run a receipt from the two patches inside it and say whether it holds here. Give before, after and contract as you know them, or a receipt about other work passes (renders)
+
+| argument | type | |
+|---|---|---|
+| `receipt` | any | needed; the receipt, or its file |
+| `before` | text | the patch you handed over |
+| `after` | text | the patch you got |
+| `contract` | object | what you asked for: targets, goal, kinds, seconds |
+
+Answers: agrees, verdict, findings, exact, differs, contract
+
+```json
+{"receipt": "/tmp/receipt.json"}
+```
+
+### proof.make
+
+Prove an edit: the goal failed before and passes now, nothing outside the request changed in picture, sound or shape, and no output broke. Gives a receipt anyone can re-run (renders)
+
+| argument | type | |
+|---|---|---|
+| `before` | text | needed; the patch before the edit: a name given to moment.keep, a patch file, or patch text |
+| `after` | text | default now; the same, or now |
+| `targets` | list | the nodes the request is about, or /transport, /globals, /timeline, /session; what they feed may change, the rest may not |
+| `goal` | list | checks as in verify; each has to fail before and pass after |
+| `kinds` | list | which outputs may change: picture, sound, shape; what the targets already reach unless said |
+| `seconds` | number 0.2 to 30 | default 2; how much of the piece to measure |
+| `save` | text | write the receipt to this new file |
+
+Answers: verdict: done or not_done, findings, goal, changed, unsteady, edits, measured, before, after, contract
+
+```json
+{"before": "start", "goal": [{"is": "under", "method": "measure.picture", "name": "softer", "params": {"node": "out"}, "path": "/contrast", "value": 0.1}], "targets": ["blur"]}
 ```
 
 ### variants

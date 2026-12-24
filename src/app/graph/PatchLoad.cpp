@@ -520,7 +520,8 @@ namespace app
 
    void StashPendingKeyed(PendingKeyed& p)
    {
-      p.active = (!p.mods.empty() || !p.exprs.empty()) && !HeadlessJobActive();
+      // A render has probed every type before it loads; a session answering calls has not, so it waits like the window.
+      p.active = (!p.mods.empty() || !p.exprs.empty()) && (!HeadlessJobActive() || gHeadlessJob.serve);
       gHeadlessProbeAll = p.active; // draw every body each frame until the keys are joined
       gPendingKeyed = std::move(p);
    }

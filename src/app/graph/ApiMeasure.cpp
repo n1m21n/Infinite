@@ -1,6 +1,7 @@
 // Movement, picture and sound over time as numbers and sheets; several settings tried and ranked in one call; and checks
 // that are saved with the patch and pass or fail with what was found. Every run here is offline and puts the patch back.
 #include "app/graph/ApiRegistry.h"
+#include "app/graph/ApiProof.h"
 
 #include <algorithm>
 #include <chrono>
@@ -1153,6 +1154,8 @@ namespace app::api
          return true;
       }
    }
+
+   json CheckAll(const std::vector<json>& checks) { return RunChecks(checks); }
 
    std::vector<std::string>& SavedChecks()
    {
