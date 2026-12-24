@@ -155,8 +155,13 @@ def apart(a, b):
     return most
 
 
+PLAYED = False             # goals on a picture are read on the playing piece (second held-out set), not on the open one
+
+
 def readings(piece, text, method, params, path):
     """The number a goal is about, on the freshly opened text: a sound twice from its start, a picture at LOOKS moments."""
+    if PLAYED and method == "measure.picture":
+        return frames(piece, text, params["node"], path)
     piece.reset(text)
     out = []
     for i in range(LOOKS if method == "measure.picture" else 2):
@@ -166,6 +171,20 @@ def readings(piece, text, method, params, path):
         except Refused:
             out.append(None)
     return out
+
+
+def mostly(values, over, line):
+    """Every value is on that side of the line; on a playing piece four out of five, because pictures start from silence."""
+    return sum((v > line) == over for v in values) >= (0.8 if PLAYED else 1.0) * len(values)
+
+
+def frames(piece, text, node, path):
+    """The same number on 16 frames of the playing piece, worked out here from the pixels: what a person watching it sees."""
+    piece.reset(text)
+    png = piece.read("picture.strip", node=node, seconds=SECONDS, frames=16, size=320)["png"]
+    x = np.asarray(Image.open(io.BytesIO(base64.b64decode(png))).convert("RGB"), float) @ (0.2126, 0.7152, 0.0722) / 255
+    parts = np.array_split(x, 16, axis=1)
+    return [float(p.mean() if path == "/brightness" else p.std()) for p in parts]
 
 
 def looks(piece, text, end, kind, method, path):
@@ -202,7 +221,7 @@ def find_task(piece, kind, ends, rng, tries=60):
                     continue
                 was, now = float(np.median(was_all)), float(np.median(now_all))
                 half = (now + was) / 2
-                if abs(now - was) < least or any((v > half) != (was > half) for v in was_all) or any((v > half) != (now > half) for v in now_all):
+                if abs(now - was) < least or not mostly(was_all, was > half, half) or not mostly(now_all, now > half, half):
                     continue
                 goal = {"name": f"{path[1:]} {'over' if now > was else 'under'} {half:.4g}", "method": method, "params": {"node": piece.ear(end) if kind == "sound" else end},
                         "path": path, "is": "over" if now > was else "under", "value": round(half, 6)}
@@ -212,8 +231,11 @@ def find_task(piece, kind, ends, rng, tries=60):
 
 def meets(piece, goal, text):
     """Whether a freshly opened text meets the goal: True or False when every look agrees, None when they do not."""
-    got = {v is not None and (v > goal["value"] if goal["is"] == "over" else v < goal["value"])
-           for v in readings(piece, text, goal["method"], goal["params"], goal["path"])}
+    all_of = readings(piece, text, goal["method"], goal["params"], goal["path"])
+    if PLAYED and None not in all_of:
+        met = goal["is"] == "over"
+        return True if mostly(all_of, met, goal["value"]) else False if mostly(all_of, not met, goal["value"]) else None
+    got = {v is not None and (v > goal["value"] if goal["is"] == "over" else v < goal["value"]) for v in all_of}
     return got.pop() if len(got) == 1 else None
 
 
@@ -366,14 +388,18 @@ def finished(job):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("set", choices=["calibration", "held_out"])
+    ap.add_argument("set", choices=["calibration", "held_out", "held_out_user"])
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--receipts", required=True)
+    ap.add_argument("--played", action="store_true", help="read picture goals on the playing piece; always so for held_out_user")
     ap.add_argument("--only", default="")
     ap.add_argument("--out", default="")
     a = ap.parse_args()
     pathlib.Path(a.receipts).mkdir(parents=True, exist_ok=True)
-    corpus = [w for w in json.loads((DATA / "corpus.json").read_text())[a.set] if a.only in w["path"]]
+    PLAYED = a.played or a.set == "held_out_user"
+    # held_out_user: the community patches of the held-out list, which gave no row in the first run (README 5.2).
+    corpus = [w for w in json.loads((DATA / "corpus.json").read_text())[a.set.removesuffix("_user")] if a.only in w["path"]
+              and (a.set != "held_out_user" or "/community/" in w["path"])]
     for w in corpus:
         assert hashlib.sha256((ROOT / w["path"]).read_bytes()).hexdigest() == w["sha256"], w["path"] + " is not the file that was registered"
     out = pathlib.Path(a.out or DATA / f"{a.set}.jsonl")

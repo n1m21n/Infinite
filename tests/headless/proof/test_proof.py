@@ -65,6 +65,15 @@ class Proof(unittest.TestCase):
     def test_a_binding_by_name_is_there_for_the_next_call(self):
         self.assertIn("shape.", " ".join(self.app.call("tree.get", path="/modulation")["value"]))
 
+    def test_a_node_nobody_named_answers_to_the_name_it_is_given(self):
+        self.app.call("load_patch_text", text=PIECE.replace("  id synth\n", "  uid 171\n").replace("note synth 0 notes", "note 4 0 3").replace("aud speakers 0 synth", "aud 5 0 4"))
+        self.assertIn("uab", self.app.call("tree.get", path="/nodes")["value"])
+        self.assertIn("rms_db", self.app.call("measure.audio", node="uab"))
+        r = self.app.call("proof.make", before="now", after="now", targets=["uab"], goal=[{**QUIETER["goal"][0], "params": {"node": "uab"}}])
+        self.assertEqual(r["verdict"], "not_done")
+        with self.assertRaisesRegex(Refused, "no node named"):
+            self.app.call("measure.audio", node="uac")
+
     def test_a_name_from_the_patch_before_is_forgotten(self):
         self.app.call("add", type="Noise", id="synth2")
         self.app.call("add", type="Noise", id="out2")

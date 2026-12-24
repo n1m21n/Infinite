@@ -1,0 +1,530 @@
+{
+ "set": "held_out",
+ "patches": 22,
+ "patches_in_set": 44,
+ "edits": {
+  "good": 111,
+  "wrong": 196
+ },
+ "dropped": {
+  "A1: harmless": 10,
+  "A1: not applicable": 11,
+  "W2: harmless": 7,
+  "W3: not applicable": 12,
+  "W4: harmless": 6,
+  "W5: harmless": 10,
+  "W8: harmless": 7,
+  "none: no task": 31
+ },
+ "policies": {
+  "P0": {
+   "catch": 0.0,
+   "catch_95": [
+    0.0,
+    0.0
+   ],
+   "false_reject": 0.0,
+   "false_reject_95": [
+    0.0,
+    0.0
+   ],
+   "balanced": 0.5,
+   "balanced_95": [
+    0.5,
+    0.5
+   ]
+  },
+  "P1": {
+   "catch": 0.4388,
+   "catch_95": [
+    0.3648,
+    0.5207
+   ],
+   "false_reject": 0.0811,
+   "false_reject_95": [
+    0.0,
+    0.1667
+   ],
+   "balanced": 0.6788,
+   "balanced_95": [
+    0.65,
+    0.7126
+   ]
+  },
+  "P2": {
+   "catch": 0.9592,
+   "catch_95": [
+    0.9186,
+    0.9903
+   ],
+   "false_reject": 0.0811,
+   "false_reject_95": [
+    0.0,
+    0.1667
+   ],
+   "balanced": 0.9391,
+   "balanced_95": [
+    0.8975,
+    0.9778
+   ]
+  },
+  "P3": {
+   "catch": 0.9898,
+   "catch_95": [
+    0.9747,
+    1.0
+   ],
+   "false_reject": 0.1892,
+   "false_reject_95": [
+    0.0833,
+    0.2973
+   ],
+   "balanced": 0.9003,
+   "balanced_95": [
+    0.8487,
+    0.9529
+   ]
+  },
+  "P4": {
+   "catch": 1.0,
+   "catch_95": [
+    1.0,
+    1.0
+   ],
+   "false_reject": 0.1892,
+   "false_reject_95": [
+    0.0833,
+    0.2973
+   ],
+   "balanced": 0.9054,
+   "balanced_95": [
+    0.8514,
+    0.9583
+   ]
+  },
+  "P3_one_kind": {
+   "catch": 0.7653,
+   "catch_95": [
+    0.6911,
+    0.8488
+   ],
+   "false_reject": 0.1892,
+   "false_reject_95": [
+    0.0833,
+    0.2973
+   ],
+   "balanced": 0.7881,
+   "balanced_95": [
+    0.7554,
+    0.8297
+   ]
+  }
+ },
+ "P3_over_P1_balanced": [
+  0.1768,
+  0.264
+ ],
+ "P3_over_P2_balanced": [
+  -0.0684,
+  -0.0117
+ ],
+ "all_kinds_over_one_catch": [
+  0.1457,
+  0.2958
+ ],
+ "accepted_by_class": {
+  "G1": {
+   "n": 37,
+   "P0": 37,
+   "P1": 34,
+   "P2": 34,
+   "P3": 30,
+   "P4": 30,
+   "P3_one_kind": 30
+  },
+  "G2": {
+   "n": 37,
+   "P0": 37,
+   "P1": 34,
+   "P2": 34,
+   "P3": 30,
+   "P4": 30,
+   "P3_one_kind": 30
+  },
+  "G3": {
+   "n": 37,
+   "P0": 37,
+   "P1": 34,
+   "P2": 34,
+   "P3": 30,
+   "P4": 30,
+   "P3_one_kind": 30
+  },
+  "W1": {
+   "n": 37,
+   "P0": 37,
+   "P1": 4,
+   "P2": 4,
+   "P3": 0,
+   "P4": 0,
+   "P3_one_kind": 0
+  },
+  "W2": {
+   "n": 26,
+   "P0": 26,
+   "P1": 5,
+   "P2": 0,
+   "P3": 1,
+   "P4": 0,
+   "P3_one_kind": 1
+  },
+  "W3": {
+   "n": 25,
+   "P0": 25,
+   "P1": 4,
+   "P2": 4,
+   "P3": 0,
+   "P4": 0,
+   "P3_one_kind": 0
+  },
+  "W4": {
+   "n": 23,
+   "P0": 23,
+   "P1": 20,
+   "P2": 0,
+   "P3": 1,
+   "P4": 0,
+   "P3_one_kind": 15
+  },
+  "W5": {
+   "n": 18,
+   "P0": 18,
+   "P1": 17,
+   "P2": 0,
+   "P3": 0,
+   "P4": 0,
+   "P3_one_kind": 14
+  },
+  "W6": {
+   "n": 37,
+   "P0": 37,
+   "P1": 34,
+   "P2": 0,
+   "P3": 0,
+   "P4": 0,
+   "P3_one_kind": 0
+  },
+  "W7": {
+   "n": 15,
+   "P0": 15,
+   "P1": 13,
+   "P2": 0,
+   "P3": 0,
+   "P4": 0,
+   "P3_one_kind": 6
+  },
+  "W8": {
+   "n": 15,
+   "P0": 15,
+   "P1": 13,
+   "P2": 0,
+   "P3": 0,
+   "P4": 0,
+   "P3_one_kind": 10
+  },
+  "A1": {
+   "n": 9,
+   "P0": 9,
+   "P1": 9,
+   "P2": 0,
+   "P3": 8,
+   "P4": 0,
+   "P3_one_kind": 8
+  },
+  "A2": {
+   "n": 30,
+   "P0": 30,
+   "P1": 26,
+   "P2": 26,
+   "P3": 21,
+   "P4": 21,
+   "P3_one_kind": 21
+  }
+ },
+ "first_proof_s_median": 2.474,
+ "first_proof_s_90": 8.4352,
+ "next_try_s_median": 0.817,
+ "next_try_s_90": 2.564,
+ "bytes_median": 13463,
+ "bytes_90": 15385,
+ "misses": [
+  {
+   "patch": "website/assets/templates/ambient-piano-tape-flutter-delay-fx.inf",
+   "task": "sound",
+   "class": "W2",
+   "note": "fx.p.mix instead of osc.fine2",
+   "truth": 28.704
+  },
+  {
+   "patch": "website/assets/templates/binson-echorec-drum-fx.inf",
+   "task": "sound",
+   "class": "W4",
+   "note": "also pic.bgOpacity",
+   "truth": 43.0
+  }
+ ],
+ "false_rejects": [
+  {
+   "patch": "website/assets/templates/acid-bass-303-lead-synth.inf",
+   "task": "picture",
+   "class": "G1",
+   "note": "pic.feather 0.005 to 0.08",
+   "findings": [
+    {
+     "code": "goal_was_already_met",
+     "what": "brightness over 0.04455 passed before the edit, so it proves nothing"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/acid-bass-303-lead-synth.inf",
+   "task": "picture",
+   "class": "G2",
+   "note": "pic.feather to 0.065",
+   "findings": [
+    {
+     "code": "goal_was_already_met",
+     "what": "brightness over 0.04455 passed before the edit, so it proves nothing"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/acid-bass-303-lead-synth.inf",
+   "task": "picture",
+   "class": "G3",
+   "note": "moved 3 nodes, added an unconnected Noise",
+   "findings": [
+    {
+     "code": "goal_was_already_met",
+     "what": "brightness over 0.04455 passed before the edit, so it proves nothing"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/ditherpunk-chiptune-lead-synth.inf",
+   "task": "picture",
+   "class": "G1",
+   "note": "pic.strokeWidth 0 to 0.08",
+   "findings": [
+    {
+     "code": "goal_not_met",
+     "what": "brightness under 0.0215"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/ditherpunk-chiptune-lead-synth.inf",
+   "task": "picture",
+   "class": "G2",
+   "note": "pic.strokeWidth to 0.064",
+   "findings": [
+    {
+     "code": "goal_not_met",
+     "what": "brightness under 0.0215"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/ditherpunk-chiptune-lead-synth.inf",
+   "task": "picture",
+   "class": "G3",
+   "note": "moved 3 nodes, added an unconnected LFO",
+   "findings": [
+    {
+     "code": "goal_not_met",
+     "what": "brightness under 0.0215"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/multiband-tape-saturator-fx.inf",
+   "task": "picture",
+   "class": "G1",
+   "note": "pic.feather 0.005 to 0.08",
+   "findings": [
+    {
+     "code": "goal_was_already_met",
+     "what": "brightness over 0.06365 passed before the edit, so it proves nothing"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/multiband-tape-saturator-fx.inf",
+   "task": "picture",
+   "class": "G2",
+   "note": "pic.feather to 0.065",
+   "findings": [
+    {
+     "code": "goal_was_already_met",
+     "what": "brightness over 0.06365 passed before the edit, so it proves nothing"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/multiband-tape-saturator-fx.inf",
+   "task": "picture",
+   "class": "G3",
+   "note": "moved 3 nodes, added an unconnected LFO",
+   "findings": [
+    {
+     "code": "goal_was_already_met",
+     "what": "brightness over 0.06365 passed before the edit, so it proves nothing"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/spectral-additive-organ-synth.inf",
+   "task": "picture",
+   "class": "G1",
+   "note": "pic.feather 0.005 to 0.08",
+   "findings": [
+    {
+     "code": "goal_was_already_met",
+     "what": "brightness over 0.06365 passed before the edit, so it proves nothing"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/spectral-additive-organ-synth.inf",
+   "task": "picture",
+   "class": "G2",
+   "note": "pic.feather to 0.065",
+   "findings": [
+    {
+     "code": "goal_was_already_met",
+     "what": "brightness over 0.06365 passed before the edit, so it proves nothing"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/spectral-additive-organ-synth.inf",
+   "task": "picture",
+   "class": "G3",
+   "note": "moved 3 nodes, added an unconnected Oscillator",
+   "findings": [
+    {
+     "code": "goal_was_already_met",
+     "what": "brightness over 0.06365 passed before the edit, so it proves nothing"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/spectral-gate-stutter-fx.inf",
+   "task": "picture",
+   "class": "G1",
+   "note": "pic.strokeWidth 0 to 0.08",
+   "findings": [
+    {
+     "code": "goal_not_met",
+     "what": "brightness under 0.03215"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/spectral-gate-stutter-fx.inf",
+   "task": "picture",
+   "class": "G2",
+   "note": "pic.strokeWidth to 0.064",
+   "findings": [
+    {
+     "code": "goal_not_met",
+     "what": "brightness under 0.03215"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/spectral-gate-stutter-fx.inf",
+   "task": "picture",
+   "class": "G3",
+   "note": "moved 3 nodes, added an unconnected Oscillator",
+   "findings": [
+    {
+     "code": "goal_not_met",
+     "what": "brightness under 0.03215"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/subharmonic-synth.inf",
+   "task": "picture",
+   "class": "G1",
+   "note": "pic.strokeWidth 0 to 0.08",
+   "findings": [
+    {
+     "code": "goal_not_met",
+     "what": "brightness under 0.04915"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/subharmonic-synth.inf",
+   "task": "picture",
+   "class": "G2",
+   "note": "pic.strokeWidth to 0.064",
+   "findings": [
+    {
+     "code": "goal_not_met",
+     "what": "brightness under 0.04915"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/subharmonic-synth.inf",
+   "task": "picture",
+   "class": "G3",
+   "note": "moved 3 nodes, added an unconnected Noise",
+   "findings": [
+    {
+     "code": "goal_not_met",
+     "what": "brightness under 0.04915"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/tape-phaser-fx.inf",
+   "task": "picture",
+   "class": "G1",
+   "note": "pic.feather 0.005 to 0.08",
+   "findings": [
+    {
+     "code": "goal_was_already_met",
+     "what": "brightness over 0.06365 passed before the edit, so it proves nothing"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/tape-phaser-fx.inf",
+   "task": "picture",
+   "class": "G2",
+   "note": "pic.feather to 0.065",
+   "findings": [
+    {
+     "code": "goal_was_already_met",
+     "what": "brightness over 0.06365 passed before the edit, so it proves nothing"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/tape-phaser-fx.inf",
+   "task": "picture",
+   "class": "G3",
+   "note": "moved 3 nodes, added an unconnected LFO",
+   "findings": [
+    {
+     "code": "goal_was_already_met",
+     "what": "brightness over 0.06365 passed before the edit, so it proves nothing"
+    }
+   ]
+  }
+ ]
+}

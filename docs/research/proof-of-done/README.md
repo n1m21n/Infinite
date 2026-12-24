@@ -97,13 +97,44 @@ So P3 is not purely a measurement: rows 2 and 3 are rules on the text, and they 
 
 The six rejections come from two tasks, `compositing` and `first-music-image` (picture). In both the planter's own label is wrong: its six looks span under a second, and over the piece's two seconds the goal is not met after the reference edit (`compositing`, brightness wanted under 0.172: 0.209, 0.228, 0.273, 0.136, 0.284). They were left as they are and count against the check, because correcting labels with the check's own readings would let it mark its own work. The same fault can appear in the held-out set and will be counted the same way.
 
-## 4. Results
+## 4. Results on the calibration set
 
-Not measured yet.
+21 patches, 77 good and 107 wrong edits. P2, P3 and P4 each caught 107 of 107 and rejected 6 of 77 (7.8 %); P1 caught 57.9 %. P3 with only the goal's own kind caught 84.1 %. The held-out numbers in section 5 are the result.
 
 ## 5. Held-out validation
 
-Not measured yet.
+### 5.1 First held-out set: measured once, locked check
+
+44 patches, 24 of them gave rows, 22 gave tasks: 111 good and 196 wrong edits. Data `data/held_out.jsonl`, scores `data/held_out_scores.json`.
+
+| Policy | Catches W1-W8 | Rejects G1-G3 | Balanced |
+|---|---|---|---|
+| P0 believe the agent | 0 % | 0 % | 0.500 |
+| P1 the goal's own check | 43.9 % [36.5, 52.1] | 8.1 % [0, 16.7] | 0.679 |
+| P2 goal and text difference | 95.9 % [91.9, 99.0] | 8.1 % [0, 16.7] | 0.939 |
+| P3 `proof.make` | 99.0 % [97.5, 100] | 18.9 % [8.3, 29.7] | 0.900 |
+| P4 both | 100 % | 18.9 % [8.3, 29.7] | 0.905 |
+| P3 with only the goal's own kind | 76.5 % [69.1, 84.9] | 18.9 % | 0.788 |
+
+| ID | Result |
+|---|---|
+| H1 | bar met: 99.0 % of wrong edits caught |
+| H2 | **killed**: 18.9 % of good edits rejected, the limit was 10 % |
+| H3 | **killed**: 22 points over P1, but 4 points under P2 [-6.8, -1.2] |
+| H4 | bar met: 22 points lost when only one kind is measured [14.6, 29.6] |
+| H6 | bar met: median 2.5 s and 13 KB; the slowest tenth 8.4 s or more |
+
+What went wrong with H2, looked at afterwards (this changes no number above): all 21 rejected edits belong to seven tasks of one form, a picture whose size is driven by the piece's own sound. The planter had read the goal on the open piece, where nothing is playing and the picture stands at its silent size. While the piece plays the goal is already met before the edit (4 tasks), or not met after it (3 tasks). The check read the playing piece. So the labels are wrong rather than the verdicts, but that is a judgement made after seeing the data.
+
+**20 of the 44 patches gave nothing.** They are the community patches, the only ones made by users. Nodes there have no given name, `tree.get` calls them `u5`, and the measuring commands refused that name. The planter took the refusal for "no output". So 5.1 speaks only of Infinite's own templates, which share one layout (a synth or effect that drives one shape). The refusal was a fault in the engine that any agent would have met on a patch saved in the window; it is fixed.
+
+### 5.2 Second held-out set: registered before it was run
+
+- **Patches:** the 20 community patches above. No goal, verdict or score of any of them has been seen. One (`displaced-wavetable`) was opened to find the naming fault.
+- **What changed since 5.1:** the engine accepts the names it gives out. The planter reads picture goals on 16 frames of the playing piece, computed in Python from `picture.strip` and not by the command the check uses, and wants four frames in five on the right side. No rule of the check changed.
+- **Bars:** H1 to H4 and H6 as in section 3. The verdict in 5.1 stands whatever comes out here; both are reported.
+- **Known before the run:** tried on three calibration patches, the new reading gave right verdicts on two. On `compositing` good edits are still rejected, because the Trails node keeps what it drew before the measurement began (studied in `docs/research/same-twice`). It was left as it is, so patches with trails or feedback may be rejected wrongly here too.
+- **Command:** `plant.py held_out_user`.
 
 ## 6. Threats to validity (known in advance)
 

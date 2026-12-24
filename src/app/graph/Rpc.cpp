@@ -116,6 +116,14 @@ namespace app
          for (GraphNode& gn : gNodes)
             if (!gn.patchId.empty() && gn.patchId == text)
                hits.push_back(gn.index);
+         if (hits.empty() && text.size() > 1 && text[0] == 'u' && text.find_first_not_of("0123456789abcdef", 1) == std::string::npos)
+         {
+            // The lasting name `tree.get` and `proof.make` give a node nobody named: patches saved in the window are full of them.
+            const uint64_t uid = strtoull(text.c_str() + 1, nullptr, 16);
+            for (GraphNode& gn : gNodes)
+               if (uid != 0 && gn.uid == uid)
+                  hits.push_back(gn.index);
+         }
          if (hits.empty())
             for (GraphNode& gn : gNodes)
                if (NodeTitle(gn) == text)
