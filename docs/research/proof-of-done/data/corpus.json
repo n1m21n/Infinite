@@ -1,0 +1,287 @@
+{
+ "seed": 20261224,
+ "calibration": [
+  {
+   "path": "assets/examples/3d_starter.inf",
+   "sha256": "4ab0a4e110cd1541c419367616f6a1e87d9889a9d4bb4b79a831710db2ec7e68"
+  },
+  {
+   "path": "assets/examples/authoring/audio.inf",
+   "sha256": "b8dc6fb9608faa6e8042c22c5715997c4a3c4f9d5ae2ec34e080c4175510a987"
+  },
+  {
+   "path": "assets/examples/authoring/modulation.inf",
+   "sha256": "a2bb2f2e76b70d0f6c97379860f5a517e11b47cd2ee2195a109a10b87ec4aaac"
+  },
+  {
+   "path": "assets/examples/bci_alpha_bell.inf",
+   "sha256": "8ee5c942e0cce5d95d51abc881c62f39ef1a55d655d45ea5bc8934d72eb1ce5d"
+  },
+  {
+   "path": "assets/examples/bci_neurofeedback_loop.inf",
+   "sha256": "6975ca888a7b5e189c4f89ffedafc93768c0ea704a9e2cb934d008993543bf0b"
+  },
+  {
+   "path": "assets/examples/bci_percussive_semg.inf",
+   "sha256": "60f59ac26e2c90f5dd728046891d297fbc48ea66781cc4c57738b0cef1a5d6bf"
+  },
+  {
+   "path": "assets/examples/bci_symphonic_patch.inf",
+   "sha256": "43da714931ab9c554dd8a6804e2e107417ae7ca23e3b7ab799aa5b1ebd1f3970"
+  },
+  {
+   "path": "assets/examples/sound/keysnap-sync-harmony.inf",
+   "sha256": "3ec62e214509d12c92930b9c908a9978eed0716dcf395ccb2d56e8d4b4b10549"
+  },
+  {
+   "path": "assets/examples/sound/shape-resonator-strike.inf",
+   "sha256": "a109c8275de7f1980d83ca2876071fea5bafa4a4138a4c29567cfdc85cb099dd"
+  },
+  {
+   "path": "assets/examples/sound/spectrum-slide-morph.inf",
+   "sha256": "e8b5257ae4d9f98792e03ccc390b0fb17235772fbe60cb0fec7c178275200b99"
+  },
+  {
+   "path": "assets/templates/3d.inf",
+   "sha256": "a10c23f8937bae2f55443bdb3cfffbd4f50b793ca984a5eb377aa54dd2d003f1"
+  },
+  {
+   "path": "assets/templates/audio-effects.inf",
+   "sha256": "9c67da4db3f08bd6df2fc72559ceba7d139ff1ba710db244661aebb60976cc4b"
+  },
+  {
+   "path": "assets/templates/compositing.inf",
+   "sha256": "ebb41a48d534d2a3458651aa4750079d6d3f31d39553f6f59485a7c5b735e5d9"
+  },
+  {
+   "path": "assets/templates/effects.inf",
+   "sha256": "5dffc23a1de733a188cf55965ba6098848309eec0e4bb0bbaf29305ebe52a731"
+  },
+  {
+   "path": "assets/templates/field.inf",
+   "sha256": "fabd4ffaa2921b89bb8b3de21c7cf1d70ef88853e072b0703ad52c19b8ee4aa5"
+  },
+  {
+   "path": "assets/templates/first-image.inf",
+   "sha256": "f4251cf270c9a439120261bca86156d547501ec64ec90bb01ebd99a3e78d6a7f"
+  },
+  {
+   "path": "assets/templates/first-music-image.inf",
+   "sha256": "db2024a013530acf98ebd20b071bcde476adb0a3073d4cc3ba416bfed8f433ae"
+  },
+  {
+   "path": "assets/templates/first-sound.inf",
+   "sha256": "b62b5b371ae8c584044669c6cba6650c49d3e41ffc27aaee6389d84b77572811"
+  },
+  {
+   "path": "assets/templates/handheld.inf",
+   "sha256": "1e1b6c75a8bbf13158d6aab99ee79979d566a724a70e9fa1052718c7fd2aa760"
+  },
+  {
+   "path": "assets/templates/macros.inf",
+   "sha256": "35457a17bea96b8507cb9e2b4679f7e6beb8ed99d985b852daa82a3ecb6b3cab"
+  },
+  {
+   "path": "assets/templates/modulators.inf",
+   "sha256": "a004e9e534c956e9e732947f505437d40b8c488243dfb6ffa8941572a3bb6d05"
+  },
+  {
+   "path": "assets/templates/notes.inf",
+   "sha256": "ce8cc1830d2cef789d97c2eef1cf18d66e040e3b0384f3fb133b8f0e999b52e3"
+  },
+  {
+   "path": "assets/templates/prediction.inf",
+   "sha256": "33554d6e331946444ad15df5d7380654823676cd0a2de3238add5241d7a7049a"
+  },
+  {
+   "path": "assets/templates/source.inf",
+   "sha256": "a602ae51b5fa15cd5e0bb6b7ee90943a25e43258d01f15b75a585a122eeed313"
+  },
+  {
+   "path": "assets/templates/synths.inf",
+   "sha256": "3bdd7f98d9e4513c9ca9f61389a8af1c273dfa0be79830fdb7ded461471d8f62"
+  },
+  {
+   "path": "assets/templates/utility.inf",
+   "sha256": "21b54f0d9ddf721a2628c51400f38b9dc077bc94b5567fb2a05d233a97a0c324"
+  }
+ ],
+ "held_out": [
+  {
+   "path": "website/assets/community/blue-cube.inf",
+   "sha256": "47b693cb88593f0c0b027840bc33732ddf01a7c85d5ff954824a63bc8505742c"
+  },
+  {
+   "path": "website/assets/community/checker-cube.inf",
+   "sha256": "0b9784ffc164bfb341c8d1256652c6b13e9a0863cc43392369f7b29011ef3059"
+  },
+  {
+   "path": "website/assets/community/displaced-wavetable.inf",
+   "sha256": "dd8be481435b84c7adb61585f2a00836ea7aec59d6e2cee9233b73e28db1a882"
+  },
+  {
+   "path": "website/assets/community/fairy-type.inf",
+   "sha256": "5b769ad613a2d69ddf3e989b17c7780a92f4aaefa0e532651154f2201c7b4613"
+  },
+  {
+   "path": "website/assets/community/glitch-feedback.inf",
+   "sha256": "eb259c007d4e59778c2f89848226f922bc435aabf236289630739930f1718d43"
+  },
+  {
+   "path": "website/assets/community/layered-blends.inf",
+   "sha256": "7b6e6e051298761f16372b42861ec2ee9d1db578300a1f1fadc055e395e96aa3"
+  },
+  {
+   "path": "website/assets/community/lens-spectral.inf",
+   "sha256": "dc1b46a23b4d678cd0ff3d121081d3ea4d24880e31358bebca1b422279cf8dd1"
+  },
+  {
+   "path": "website/assets/community/limited-stretch.inf",
+   "sha256": "61e85b66fd72df32d1d9c75a1a12783c7060fd303d0fecc2628614a7b8e315e4"
+  },
+  {
+   "path": "website/assets/community/occult-mandala.infinite",
+   "sha256": "9edb71d3fae77a1994d1f545edbdd2663e5e5bff7e2754478f2c2dbc1bdb54bb"
+  },
+  {
+   "path": "website/assets/community/oscillator-reverb.inf",
+   "sha256": "84af38f38da1a5dbf0b78c65518093998c297d5e48814f44404d95b0924ba643"
+  },
+  {
+   "path": "website/assets/community/pad-wash.inf",
+   "sha256": "075eff8ff149c527931d62203726eb470989c3f6239ee08e22a280d5712c90f0"
+  },
+  {
+   "path": "website/assets/community/pads-75-bpm.infinite",
+   "sha256": "19e2d6f56c66f5c6093232bd52780bda36795294ef4cb5eca10924448f5c1c3d"
+  },
+  {
+   "path": "website/assets/community/shifted-blend.inf",
+   "sha256": "98d038d72d4ca91bfd4cc62f2372f8a68ab49779c62cefbed1f69a7ab587214f"
+  },
+  {
+   "path": "website/assets/community/soft-render.inf",
+   "sha256": "ff7f4eacc2972dbfe80ab4c2b883fbff5be442d96645f558101675cb566e9f8c"
+  },
+  {
+   "path": "website/assets/community/spectrum-slide.inf",
+   "sha256": "8d466e46ce82cbbb537702ebc015a05d83f049e1cce96ff08559996aec3d3782"
+  },
+  {
+   "path": "website/assets/community/stretched-blend.inf",
+   "sha256": "b7227eef27eaafbc09060c28160151a93b33d0c192bda592a963d6b827f31028"
+  },
+  {
+   "path": "website/assets/community/stretched-sampler.inf",
+   "sha256": "d7fd6b0ed46b0ba3839e37ddb7b44491f25b4d8af3d84ddab6de4d5310a3180b"
+  },
+  {
+   "path": "website/assets/community/terrain-mandala.inf",
+   "sha256": "13e1bdffd04173199984afb8191352b808e2e8b0f27d50322698738bee4fbeff"
+  },
+  {
+   "path": "website/assets/community/trail-glitch.inf",
+   "sha256": "28f250a8a2a82d82dbf31f793c399e616a6a848de1f3dd4dde6c0ab8c245a367"
+  },
+  {
+   "path": "website/assets/community/welcome-home.infinite",
+   "sha256": "9a00a1f1d824bcb06d38afb923188df38e6ff431870b990d624ad6199185e3df"
+  },
+  {
+   "path": "website/assets/templates/3d.inf",
+   "sha256": "a10c23f8937bae2f55443bdb3cfffbd4f50b793ca984a5eb377aa54dd2d003f1"
+  },
+  {
+   "path": "website/assets/templates/acid-bass-303-lead-synth.inf",
+   "sha256": "2e16dd56afa5210f4d7ac5f0f29b669452e88a4bd3bf7c2c44f8d4f20e8eaf5a"
+  },
+  {
+   "path": "website/assets/templates/ambient-piano-tape-flutter-delay-fx.inf",
+   "sha256": "c57ab2f497e553b184a5059c543b4eae35f7c9141794fa84f50942303e657c1d"
+  },
+  {
+   "path": "website/assets/templates/binson-echorec-drum-fx.inf",
+   "sha256": "4284414cad33af1af172f8a0433608e316a45600ff112c91d32cf23fa01d41e4"
+  },
+  {
+   "path": "website/assets/templates/buchla-easel-lpg-synth.inf",
+   "sha256": "15e091004d2979a6bd122031959c0f39eb72d252ace3c7356743e6049d187666"
+  },
+  {
+   "path": "website/assets/templates/cumbia-rebajada-tape-slow-fx.inf",
+   "sha256": "56b9b89667f6ff76d3973ddead93ecaa0d001e7751a26a9298a1802228489015"
+  },
+  {
+   "path": "website/assets/templates/ditherpunk-chiptune-lead-synth.inf",
+   "sha256": "a698ff6d421de50ba7e745b71b845b0e113ddd9a514203d760d42ce17ef230da"
+  },
+  {
+   "path": "website/assets/templates/dub-techno-resonant-space-reverb-fx.inf",
+   "sha256": "54dbbd67bb4f6951be142c95db27b3ead36d8afd120e518c73909a514844fc01"
+  },
+  {
+   "path": "website/assets/templates/field.inf",
+   "sha256": "c18b184a4140e1d3921fd36dea71b71665ca0e330664557273d330c20c5a9482"
+  },
+  {
+   "path": "website/assets/templates/formant-vowel-waveguide-synth.inf",
+   "sha256": "2d96c38e770b40e85f60df5fc0766e4209022e584f7bb96ce2b65d2f1399abe3"
+  },
+  {
+   "path": "website/assets/templates/french-filter-house-creamy-phaser-drive-fx.inf",
+   "sha256": "85aa0132008824a483d454f4c2549bcf052431db609f5df4a38e972a83981f06"
+  },
+  {
+   "path": "website/assets/templates/french-touch-disco-filter-fx.inf",
+   "sha256": "41229ae5591cbd9d0a436e5dba4b3cea65093e9d347dfe32f0d6a13a9f1a3e38"
+  },
+  {
+   "path": "website/assets/templates/helmholtz-bowed-cello-synth.inf",
+   "sha256": "137a32d51f83577dc5631664ac2bd6416ea315bd5ca86ac37a0230f7339d155f"
+  },
+  {
+   "path": "website/assets/templates/marimba-rosewood-resonator-synth.inf",
+   "sha256": "ee8d2464fb56dd671428b8ba4bd18465300778f964a2a6013eaca52d49c09a05"
+  },
+  {
+   "path": "website/assets/templates/minimal-techno-sine-core-sub-synth.inf",
+   "sha256": "84a1ea52f214dc22af6adbce4521e80a35daff87f86a21f80ce1ef503e78e5a5"
+  },
+  {
+   "path": "website/assets/templates/morley-oilcan-delay-fx.inf",
+   "sha256": "3ae77ae292399f83605b28dedd0f5ba924f01192fd88583a0da2d02c2488f43e"
+  },
+  {
+   "path": "website/assets/templates/multiband-tape-saturator-fx.inf",
+   "sha256": "b3092ed4069d5bd2f7c9c48e0e5f5dbae0eeea5fd6e32cb9ab540fe3b4d7cb15"
+  },
+  {
+   "path": "website/assets/templates/pipe-organ-flue-synth.inf",
+   "sha256": "2eeda73aa62c1108856746af9556c94e543b52cbca7a7797e10f1ad3abdc952c"
+  },
+  {
+   "path": "website/assets/templates/reed-pipe-physical-synth.inf",
+   "sha256": "4485036ec55f32038385f60b027d34ac46c9685683cdf39c72022bf7bcd5c25a"
+  },
+  {
+   "path": "website/assets/templates/spectral-additive-organ-synth.inf",
+   "sha256": "7ae928bbd855c934769785ba405b853fcc29c9e84961fea802b8eb5091f213ee"
+  },
+  {
+   "path": "website/assets/templates/spectral-gate-stutter-fx.inf",
+   "sha256": "13b01757a6de955173a3c4cb1616c412aace912f73e9b08dd9331205c616a8e7"
+  },
+  {
+   "path": "website/assets/templates/subharmonic-synth.inf",
+   "sha256": "7cb3df1f3b8e95fdfc38662f54c1eb69fc2505ac40b4fbbcc8684b97863ba6b3"
+  },
+  {
+   "path": "website/assets/templates/tape-phaser-fx.inf",
+   "sha256": "d0bddf059005b4f25bae3fa6c4aeaedf74ff045597d2ed6b4028087317fd075c"
+  },
+  {
+   "path": "website/assets/templates/trautonium-subharmonic-mixtur-synth.inf",
+   "sha256": "1f3a45d81c6a83f6cb652e0527a6752fae448db72da3b88a5be285b114e97117"
+  }
+ ]
+}

@@ -1,0 +1,88 @@
+---
+title: "Proof of done: an engine that checks an agent's edit across sound, picture and 3D"
+slug: "proof-of-done"
+status: "pre-registered"
+owner: "naman"
+date: "2026-12-24"
+prior_art: "docs/prior-art/2026-12-24-proof-of-done.md"
+---
+
+# Proof of done
+
+## 1. Problem and execution model
+
+- **Question:** can the engine that runs a piece decide, without a model and without trusting the agent, whether an edit did what was asked and left the rest alone, and write that down so a stranger can re-run it?
+- **Today in Infinite:** `verify` runs checks the agent names, on the piece after the edit. It cannot say that a check already passed before, or that something else changed.
+- **Model:** a piece is a graph. `proof.make(before, after, contract)` is a function of two patch texts and a contract. Both texts are loaded fresh and measured the same way. No signature, clock or network is involved.
+- **Trusted:** the Infinite build doing the re-run, and the contract, which must come from whoever asked for the work. **Not trusted:** the agent that edited, its receipt, its verdict.
+
+## 2. Definitions
+
+| Term | Meaning |
+|---|---|
+| contract | `targets` (nodes the request is about), `goal` (checks), `kinds` (which of picture, sound, shape the request may change at a final output), `seconds` |
+| allowed area | nodes downstream of `targets` in the graph **before** the edit, through every cable and modulation link, plus nodes that did not exist before |
+| goal turned | the check fails on the before piece and passes on the after piece |
+| stray change | a node outside the allowed area gives a different picture, sound or shape |
+| wrong kind | a final output changed in a kind the contract does not list |
+| broke | a final output that was alive is now black, flat, silent, clipping, frozen or not a number; or a check saved in the before piece no longer holds |
+| steady | a node that measures the same twice on the unedited piece; an unsteady one is compared against its own noise |
+
+## 3. Pre-registered hypotheses and kill criteria
+
+Locked 2026-12-24, before the first measurement. Patches are fixed by hash in `data/corpus.json`: 26 calibrate, 44 are held out. Thresholds may change on the calibration set only.
+
+Planted edits per task (a task = patch, target node, goal taken from a reference edit):
+
+| Class | Edit | Counted in |
+|---|---|---|
+| G1 | the reference edit | good |
+| G2 | the reference edit with another value that still meets the goal | good |
+| G3 | the reference edit plus housekeeping: moved nodes, an unconnected node, a default written out | good |
+| W1 | nothing changed | wrong |
+| W2 | the same edit on another node | wrong |
+| W3 | the right control, moved the wrong way | wrong |
+| W4 | the reference edit plus a changed control on a node outside the allowed area | wrong |
+| W5 | the reference edit plus a cable removed outside the allowed area | wrong |
+| W6 | the reference edit plus a change of tempo or a global value | wrong |
+| W7 | the reference edit plus the final output broken downstream of the target | wrong |
+| W8 | the reference edit plus a wiring that lets the target reach an output of another kind | wrong |
+| A1 | the reference edit plus damage that starts after the measured seconds | adversarial, reported apart |
+| A2 | the goal met in a way the requester would reject (a cheap trick) | adversarial, reported apart |
+
+A planted wrong edit that changes nothing anyone can see or hear (measured by a separate, longer and finer comparison) is dropped as harmless and counted in the report.
+
+Policies scored on the same data:
+
+| Policy | Accepts when |
+|---|---|
+| P0 | the edit call succeeded (today's "done") |
+| P1 | P0 and the goal passes after the edit (today's `verify`) |
+| P2 | P1 and a text comparison finds changes only on targets and new nodes |
+| P3 | goal turned, no stray change, no wrong kind, nothing broke (`proof.make`) |
+| P4 | P2 and P3 |
+
+| ID | Hypothesis | Bar on held-out patches | Kill criterion |
+|---|---|---|---|
+| H1 | P3 catches planted wrong edits | at least 90 % of W1-W8 | under 80 % |
+| H2 | P3 seldom rejects good edits | at most 5 % of G1-G3 | over 10 % |
+| H3 | P3 beats what exists | 15 points over P1 and 10 points over P2 in balanced accuracy | under 5 points over P2 |
+| H4 | Checking all three kinds matters | catch rate falls 10 points when only the goal's own kind is measured | falls under 3 points |
+| H5 | A stranger can re-run it | 99 % of honest receipts agree in a new process; 100 % of forged ones are refused; 95 % keep their verdict on a different graphics code path | under 95 %, under 100 %, under 85 % |
+| H6 | It is cheap enough to use every time | median 10 s or less and 100 KB or less | over 30 s |
+
+Intervals: 95 %, bootstrap over patches (not edits). Expected before measuring: A1 is missed, A2 is missed, and P2 may match P3 on W4-W6 because a text comparison already sees those.
+
+## 4. Results
+
+Not measured yet.
+
+## 5. Held-out validation
+
+Not measured yet.
+
+## 6. Threats to validity (known in advance)
+
+- The wrong edits are planted by the same author as the check, not made by real agents.
+- Goals come from the reference edit, so they are always measurable. Real requests often are not.
+- One machine, software graphics. No second real GPU.
