@@ -6,7 +6,7 @@
 One row per edit goes to data/<set>.jsonl. The row says what was planted, whether the damage can be seen or heard by a
 separate and longer comparison (truth), and what the receipt found. No policy is applied here: score.py does that.
 """
-import argparse, base64, hashlib, io, json, multiprocessing, os, pathlib, random, re, sys, time
+import argparse, base64, hashlib, io, json, multiprocessing, os, pathlib, random, re, signal, sys, time
 import numpy as np
 from PIL import Image
 
@@ -382,8 +382,27 @@ def one_patch(job):
     return rows
 
 
+PATCH_LIMIT = 0            # seconds one patch may take; 0 is no limit (README 5.3)
+
+
+class TooSlow(BaseException):
+    """Not an Exception, so that no handler in here takes it for a result."""
+
+
+def stop(*_):
+    raise TooSlow
+
+
 def finished(job):
-    return job[0]["path"], one_patch(job)
+    signal.signal(signal.SIGALRM, stop)
+    signal.alarm(PATCH_LIMIT)
+    try:
+        return job[0]["path"], one_patch(job)
+    except TooSlow:
+        print(f"{job[0]['path']}: over {PATCH_LIMIT} s", flush=True)
+        return job[0]["path"], [{"patch": job[0]["path"], "class": "none", "why": f"over {PATCH_LIMIT} s"}]   # all of its rows or none
+    finally:
+        signal.alarm(0)
 
 
 if __name__ == "__main__":
@@ -400,6 +419,10 @@ if __name__ == "__main__":
     # held_out_user: the community patches of the held-out list, which gave no row in the first run (README 5.2).
     corpus = [w for w in json.loads((DATA / "corpus.json").read_text())[a.set.removesuffix("_user")] if a.only in w["path"]
               and (a.set != "held_out_user" or "/community/" in w["path"])]
+    if a.set == "held_out_user":       # README 5.3: only what one proof can be made of in time on this machine
+        PATCH_LIMIT = 45 * 60
+        fits = {r["path"] for r in json.loads((DATA / "cost_user.json").read_text())["patches"] if r["measured"]}
+        corpus = [w for w in corpus if w["path"] in fits]
     for w in corpus:
         assert hashlib.sha256((ROOT / w["path"]).read_bytes()).hexdigest() == w["sha256"], w["path"] + " is not the file that was registered"
     out = pathlib.Path(a.out or DATA / f"{a.set}.jsonl")

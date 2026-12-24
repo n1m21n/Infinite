@@ -136,6 +136,14 @@ What went wrong with H2, looked at afterwards (this changes no number above): al
 - **Known before the run:** tried on three calibration patches, the new reading gave right verdicts on two. On `compositing` good edits are still rejected, because the Trails node keeps what it drew before the measurement began (studied in `docs/research/same-twice`). It was left as it is, so patches with trails or feedback may be rejected wrongly here too.
 - **Command:** `plant.py held_out_user`.
 
+### 5.3 The second set cannot be run whole: changed before any score
+
+- **What happened:** the run in 5.2 was stopped after two hours with no patch finished. The four patches at work draw heavy 3D (path-traced light probes) and this machine has no graphics card. Five proofs of `blue-cube` took 589 to 1778 s each. A forgotten process of ours also took about 1.5 of the 4 cores throughout, so those times are too long by an unknown amount.
+- **What was seen:** the verdicts of those five receipts (three "done", two "not_done"), without which edit each belonged to. No row and no score was written. The five are thrown away.
+- **New rule:** `cost.py` times one proof of an edit nobody can see (a loose LFO) on each of the 20 patches, four at a time, and never reads the verdict. A patch is in the set when that takes at most 30 s. A patch in the set that needs over 45 minutes for all its edits gives no rows at all.
+- **What this costs:** the set leans to light patches. A result here says nothing about heavy 3D, and the number of patches left out is part of the result. H6 (median time) is reported with the patches left out counted as over 30 s.
+- **Everything else** in 5.2 stands: planter, rules of the check, bars.
+
 ## 6. Threats to validity (known in advance)
 
 - The wrong edits are planted by the same author as the check, not made by real agents.

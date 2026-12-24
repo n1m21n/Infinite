@@ -8,4 +8,7 @@ for s in calibration held_out; do
    xvfb-run -a python3 plant.py $s --jobs 4 --receipts "$R/$s"
    python3 score.py $s
 done
+xvfb-run -a python3 cost.py --jobs 4        # the build with lasting names (README 5.2); the sets above used the one before it
+xvfb-run -a python3 plant.py held_out_user --jobs 4 --receipts "$R/held_out_user"
+python3 score.py held_out_user
 xvfb-run -a python3 rerun.py held_out --receipts "$R/held_out" --jobs 4
