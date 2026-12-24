@@ -838,11 +838,12 @@ namespace app::api
             }
             if (std::string key; field == "params" && std::getline(parts, key, '/'))
             {
-               // A driven control is saved wherever its driver left it.
+               // A driven control is saved wherever its cable, formula or recorded movement left it.
                const auto n = std::find_if(is.nodes.begin(), is.nodes.end(), [&](const Patch::NodeRecord& x) { return NodeKey(is, x.index) == name; });
                const GraphNode* gn = n != is.nodes.end() ? FindNodeByIndex(n->index) : nullptr;
                const int control = gn != nullptr ? ParamIndexOfKeyOnNode(*gn, key) : -1;
-               if (control >= 0 && (Modulation::Instance().IsModulated(gn->index, control) || Modulation::Instance().HasExpression(gn->index, control)))
+               if (control >= 0 && (Modulation::Instance().IsModulated(gn->index, control) || Modulation::Instance().HasExpression(gn->index, control) ||
+                                    GestureRecorder::Instance().Playbacks().count({ gn->index, control }) > 0))
                   continue;
             }
             real++;

@@ -3,7 +3,7 @@
 
     INFINITE_BIN=build-linux/Infinite xvfb-run -a python3 tests/headless/proof/test_proof.py
 """
-import copy, json, os, pathlib, sys, tempfile, unittest
+import copy, json, os, pathlib, sys, tempfile, time, unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "docs/research/proof-of-done/scripts"))
@@ -92,6 +92,20 @@ class Proof(unittest.TestCase):
         looks = r["measured"]["after"]["out"]["picture"]["looks"]
         self.assertGreater(len({k["mark"] for k in looks}), 1, "the driven shape stood still while it was measured")
 
+    def test_a_recorded_movement_is_nobodys_edit(self):
+        self.app.call("gesture.set", node="lfo", key="rateBeats", points=[[0, 1], [0.7, 3], [1.5, 2]])
+        self.app.call("gesture.set", node="synth", key="glide", points=[[0, 0], [0.7, 0.3], [1.5, 0.1]])
+        self.app.call("moment.keep", name="moving")
+        time.sleep(0.4)
+        theirs = self.version(("set", {"node": "synth", "key": "volume", "value": 0.2}), start="moving")
+        self.app.call("moment.back", name="moving")
+        time.sleep(0.3)
+        r = self.app.call("tree.merge", base="moving", theirs=theirs)
+        self.assertTrue(r["clean"], r["conflicts"])
+        self.app.call("set", node="synth", key="volume", value=0.2)
+        r = self.app.call("proof.make", before="moving", **QUIETER)
+        self.assertEqual((r["verdict"], r["findings"]), ("done", []))
+
     def test_nothing_done(self):
         self.assertEqual(self.codes()[:2], ("not_done", [("goal_not_met", "", ""), ("nothing_changed", "", "")]))
 
@@ -154,9 +168,9 @@ class Proof(unittest.TestCase):
             self.assertEqual(app.proc.wait(10), 0)
 
     # ---- two people, one piece (tree.merge) ----
-    def version(self, *calls):
+    def version(self, *calls, start="start"):
         """The piece after these calls, made by someone who started from `start`."""
-        self.app.call("moment.back", name="start")
+        self.app.call("moment.back", name=start)
         for name, params in calls:
             self.app.call(name, **params)
         return self.app.call("patch_text")["text"]

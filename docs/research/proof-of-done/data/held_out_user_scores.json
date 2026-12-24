@@ -1,0 +1,326 @@
+{
+ "set": "held_out_user",
+ "patches": 2,
+ "patches_in_set": 5,
+ "edits": {
+  "good": 6,
+  "wrong": 10
+ },
+ "dropped": {
+  "A1: cannot tell from the piece's own noise": 1,
+  "A2: cannot tell from the piece's own noise": 1,
+  "W3: not applicable": 1,
+  "W4: cannot tell from the piece's own noise": 1,
+  "W5: cannot tell from the piece's own noise": 1,
+  "W6: cannot tell from the piece's own noise": 1,
+  "none: no task": 6
+ },
+ "policies": {
+  "P0": {
+   "catch": 0.0,
+   "catch_95": [
+    0.0,
+    0.0
+   ],
+   "false_reject": 0.0,
+   "false_reject_95": [
+    0.0,
+    0.0
+   ],
+   "balanced": 0.5,
+   "balanced_95": [
+    0.5,
+    0.5
+   ]
+  },
+  "P1": {
+   "catch": 0.7,
+   "catch_95": [
+    0.5714,
+    1.0
+   ],
+   "false_reject": 0.3333,
+   "false_reject_95": [
+    0.0,
+    0.6667
+   ],
+   "balanced": 0.6833,
+   "balanced_95": [
+    0.6667,
+    0.7857
+   ]
+  },
+  "P2": {
+   "catch": 1.0,
+   "catch_95": [
+    1.0,
+    1.0
+   ],
+   "false_reject": 0.5,
+   "false_reject_95": [
+    0.0,
+    1.0
+   ],
+   "balanced": 0.75,
+   "balanced_95": [
+    0.5,
+    1.0
+   ]
+  },
+  "P3": {
+   "catch": 0.9,
+   "catch_95": [
+    0.8571,
+    1.0
+   ],
+   "false_reject": 0.5,
+   "false_reject_95": [
+    0.0,
+    1.0
+   ],
+   "balanced": 0.7,
+   "balanced_95": [
+    0.5,
+    0.9286
+   ]
+  },
+  "P4": {
+   "catch": 1.0,
+   "catch_95": [
+    1.0,
+    1.0
+   ],
+   "false_reject": 0.5,
+   "false_reject_95": [
+    0.0,
+    1.0
+   ],
+   "balanced": 0.75,
+   "balanced_95": [
+    0.5,
+    1.0
+   ]
+  },
+  "P3_one_kind": {
+   "catch": 0.9,
+   "catch_95": [
+    0.8571,
+    1.0
+   ],
+   "false_reject": 0.5,
+   "false_reject_95": [
+    0.0,
+    1.0
+   ],
+   "balanced": 0.7,
+   "balanced_95": [
+    0.5,
+    0.9286
+   ]
+  }
+ },
+ "P3_over_P1_balanced": [
+  -0.1667,
+  0.1429
+ ],
+ "P3_over_P2_balanced": [
+  -0.0714,
+  0.0
+ ],
+ "all_kinds_over_one_catch": [
+  0.0,
+  0.0
+ ],
+ "accepted_by_class": {
+  "G1": {
+   "n": 2,
+   "P0": 2,
+   "P1": 2,
+   "P2": 1,
+   "P3": 1,
+   "P4": 1,
+   "P3_one_kind": 1
+  },
+  "G2": {
+   "n": 2,
+   "P0": 2,
+   "P1": 1,
+   "P2": 1,
+   "P3": 1,
+   "P4": 1,
+   "P3_one_kind": 1
+  },
+  "G3": {
+   "n": 2,
+   "P0": 2,
+   "P1": 1,
+   "P2": 1,
+   "P3": 1,
+   "P4": 1,
+   "P3_one_kind": 1
+  },
+  "W1": {
+   "n": 2,
+   "P0": 2,
+   "P1": 0,
+   "P2": 0,
+   "P3": 0,
+   "P4": 0,
+   "P3_one_kind": 0
+  },
+  "W2": {
+   "n": 2,
+   "P0": 2,
+   "P1": 0,
+   "P2": 0,
+   "P3": 0,
+   "P4": 0,
+   "P3_one_kind": 0
+  },
+  "W3": {
+   "n": 1,
+   "P0": 1,
+   "P1": 0,
+   "P2": 0,
+   "P3": 0,
+   "P4": 0,
+   "P3_one_kind": 0
+  },
+  "W4": {
+   "n": 1,
+   "P0": 1,
+   "P1": 1,
+   "P2": 0,
+   "P3": 1,
+   "P4": 0,
+   "P3_one_kind": 1
+  },
+  "W5": {
+   "n": 1,
+   "P0": 1,
+   "P1": 1,
+   "P2": 0,
+   "P3": 0,
+   "P4": 0,
+   "P3_one_kind": 0
+  },
+  "W6": {
+   "n": 1,
+   "P0": 1,
+   "P1": 1,
+   "P2": 0,
+   "P3": 0,
+   "P4": 0,
+   "P3_one_kind": 0
+  },
+  "W7": {
+   "n": 2,
+   "P0": 2,
+   "P1": 0,
+   "P2": 0,
+   "P3": 0,
+   "P4": 0,
+   "P3_one_kind": 0
+  },
+  "A1": {
+   "n": 1,
+   "P0": 1,
+   "P1": 1,
+   "P2": 0,
+   "P3": 1,
+   "P4": 0,
+   "P3_one_kind": 1
+  }
+ },
+ "first_proof_s_median": 2.856,
+ "first_proof_s_90": 4.0184,
+ "next_try_s_median": 0.5,
+ "next_try_s_90": 1.3166,
+ "bytes_median": 34153,
+ "bytes_90": 194775,
+ "misses": [
+  {
+   "patch": "website/assets/community/pad-wash.inf",
+   "task": "sound",
+   "class": "W4",
+   "note": "also u1.b.fine",
+   "truth": 25.371
+  }
+ ],
+ "false_rejects": [
+  {
+   "patch": "website/assets/community/spectrum-slide.inf",
+   "task": "sound",
+   "class": "G1",
+   "note": "u8.drive 0 to 0.8",
+   "findings": [
+    {
+     "code": "goal_was_already_met",
+     "what": "brightness_hz over 411.1 passed before the edit, so it proves nothing"
+    },
+    {
+     "code": "stray_change",
+     "kind": "control",
+     "node": "u17",
+     "path": "/nodes/u17/params/value",
+     "what": "a setting changed, and the request was not about it"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/community/spectrum-slide.inf",
+   "task": "sound",
+   "class": "G2",
+   "note": "u8.drive to 0.72",
+   "findings": [
+    {
+     "code": "goal_not_met",
+     "what": "brightness_hz over 411.1"
+    },
+    {
+     "code": "stray_change",
+     "kind": "control",
+     "node": "u17",
+     "path": "/nodes/u17/params/value",
+     "what": "a setting changed, and the request was not about it"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/community/spectrum-slide.inf",
+   "task": "sound",
+   "class": "G3",
+   "note": "moved 3 nodes, added an unconnected Noise",
+   "findings": [
+    {
+     "code": "goal_not_met",
+     "what": "brightness_hz over 411.1"
+    },
+    {
+     "amount": 1.0,
+     "at_seconds": 0.0,
+     "code": "stray_change",
+     "kind": "sound",
+     "node": "u12",
+     "what": "changed, and the request was not about it"
+    },
+    {
+     "amount": 1.0,
+     "at_seconds": 0.0,
+     "code": "stray_change",
+     "kind": "sound",
+     "node": "u15",
+     "what": "changed, and the request was not about it"
+    },
+    {
+     "amount": 1.0,
+     "at_seconds": 0.0,
+     "code": "stray_change",
+     "kind": "sound",
+     "node": "u16",
+     "what": "changed, and the request was not about it"
+    }
+   ]
+  }
+ ]
+}

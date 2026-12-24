@@ -1,0 +1,126 @@
+{
+ "limit_s": 30,
+ "jobs": 4,
+ "patches": [
+  {
+   "path": "website/assets/community/blue-cube.inf",
+   "proof_s": null,
+   "measured": false,
+   "why": "over 30 s"
+  },
+  {
+   "path": "website/assets/community/checker-cube.inf",
+   "proof_s": null,
+   "measured": false,
+   "why": "over 30 s"
+  },
+  {
+   "path": "website/assets/community/displaced-wavetable.inf",
+   "proof_s": null,
+   "measured": false,
+   "why": "over 30 s"
+  },
+  {
+   "path": "website/assets/community/fairy-type.inf",
+   "proof_s": null,
+   "measured": false,
+   "why": "over 30 s"
+  },
+  {
+   "path": "website/assets/community/glitch-feedback.inf",
+   "proof_s": null,
+   "measured": false,
+   "why": "over 30 s"
+  },
+  {
+   "path": "website/assets/community/layered-blends.inf",
+   "proof_s": null,
+   "measured": false,
+   "why": "over 30 s"
+  },
+  {
+   "path": "website/assets/community/lens-spectral.inf",
+   "proof_s": null,
+   "measured": false,
+   "why": "over 30 s"
+  },
+  {
+   "path": "website/assets/community/limited-stretch.inf",
+   "proof_s": 1.53,
+   "measured": true,
+   "why": ""
+  },
+  {
+   "path": "website/assets/community/occult-mandala.infinite",
+   "proof_s": null,
+   "measured": false,
+   "why": "over 30 s"
+  },
+  {
+   "path": "website/assets/community/oscillator-reverb.inf",
+   "proof_s": 0.35,
+   "measured": true,
+   "why": ""
+  },
+  {
+   "path": "website/assets/community/pad-wash.inf",
+   "proof_s": 1.35,
+   "measured": true,
+   "why": ""
+  },
+  {
+   "path": "website/assets/community/pads-75-bpm.infinite",
+   "proof_s": null,
+   "measured": false,
+   "why": "over 30 s"
+  },
+  {
+   "path": "website/assets/community/shifted-blend.inf",
+   "proof_s": null,
+   "measured": false,
+   "why": "over 30 s"
+  },
+  {
+   "path": "website/assets/community/soft-render.inf",
+   "proof_s": null,
+   "measured": false,
+   "why": "over 30 s"
+  },
+  {
+   "path": "website/assets/community/spectrum-slide.inf",
+   "proof_s": 2.38,
+   "measured": true,
+   "why": ""
+  },
+  {
+   "path": "website/assets/community/stretched-blend.inf",
+   "proof_s": null,
+   "measured": false,
+   "why": "over 30 s"
+  },
+  {
+   "path": "website/assets/community/stretched-sampler.inf",
+   "proof_s": 1.31,
+   "measured": true,
+   "why": ""
+  },
+  {
+   "path": "website/assets/community/terrain-mandala.inf",
+   "proof_s": null,
+   "measured": false,
+   "why": "over 30 s"
+  },
+  {
+   "path": "website/assets/community/trail-glitch.inf",
+   "proof_s": null,
+   "measured": false,
+   "why": "over 30 s"
+  },
+  {
+   "path": "website/assets/community/welcome-home.infinite",
+   "proof_s": null,
+   "measured": false,
+   "why": "over 30 s"
+  }
+ ]
+}

@@ -1156,12 +1156,13 @@ namespace app::api
                error = std::string(names[i]) + ": " + error;
                return false;
             }
-         // Controls a cable or a formula moves, on any side.
+         // Controls a cable, a formula or a recorded movement moves, on any side.
          std::set<std::pair<int, int>> moved;
          for (const Patch::Data& d : side)
          {
             for (const auto& m : d.modulation) moved.insert({ m.dstIndex, m.dstParam });
             for (const auto& e : d.expressions) moved.insert({ e.dstIndex, e.dstParam });
+            for (const auto& g : d.gestures) moved.insert({ g.dstIndex, g.dstParam });
          }
          std::vector<Patch::MergeConflict> conflicts;
          const Patch::Data joined = Patch::Merge(side[0], side[1], side[2], conflicts, [&](const Patch::NodeRecord& n, const std::string& key)
