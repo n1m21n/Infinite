@@ -1,0 +1,573 @@
+{
+ "set": "held_out",
+ "patches_in_set": 44,
+ "patches_with_pairs": 17,
+ "pairs": 63,
+ "conflicts": 0,
+ "clean": 63,
+ "lost": 26,
+ "impossible": 21,
+ "both_goals_met_but_the_join_breaks_an_output": 0,
+ "patches_with_a_loss": 9,
+ "dropped_measured_twice_differently": 0,
+ "errors": [],
+ "no_pairs": {
+  "over 1800 s": 16,
+  "no output that can be seen or heard": 2,
+  "fewer than two requests": 9
+ },
+ "rates": {
+  "lost": {
+   "value": 0.4127,
+   "95": [
+    0.2308,
+    0.5645
+   ]
+  },
+  "lost, possible pairs only": {
+   "value": 0.119,
+   "95": [
+    0.0,
+    0.3125
+   ]
+  },
+  "repaired": {
+   "value": 0.0385,
+   "95": [
+    0.0,
+    0.1111
+   ]
+  },
+  "L0 finds": {
+   "value": 0.0,
+   "95": [
+    0.0,
+    0.0
+   ]
+  },
+  "L0 false alarm": {
+   "value": 0.0,
+   "95": [
+    0.0,
+    0.0
+   ]
+  },
+  "L0 warnings that are false": {
+   "value": null,
+   "95": null
+  },
+  "L1 finds": {
+   "value": 0.3846,
+   "95": [
+    0.08,
+    0.75
+   ]
+  },
+  "L1 false alarm": {
+   "value": 0.4865,
+   "95": [
+    0.3235,
+    0.6538
+   ]
+  },
+  "L1 warnings that are false": {
+   "value": 0.6429,
+   "95": [
+    0.4048,
+    0.9167
+   ]
+  },
+  "L2 finds": {
+   "value": 1.0,
+   "95": [
+    1.0,
+    1.0
+   ]
+  },
+  "L2 false alarm": {
+   "value": 1.0,
+   "95": [
+    1.0,
+    1.0
+   ]
+  },
+  "L2 warnings that are false": {
+   "value": 0.5873,
+   "95": [
+    0.4355,
+    0.7692
+   ]
+  },
+  "L3 finds": {
+   "value": 0.9615,
+   "95": [
+    0.8889,
+    1.0
+   ]
+  },
+  "L3 false alarm": {
+   "value": 0.1351,
+   "95": [
+    0.0,
+    0.3514
+   ]
+  },
+  "L3 warnings that are false": {
+   "value": 0.1667,
+   "95": [
+    0.0,
+    0.3333
+   ]
+  },
+  "L4 finds": {
+   "value": 0.8462,
+   "95": [
+    0.5556,
+    1.0
+   ]
+  },
+  "L4 false alarm": {
+   "value": 0.027,
+   "95": [
+    0.0,
+    0.0909
+   ]
+  },
+  "L4 warnings that are false": {
+   "value": 0.0435,
+   "95": [
+    0.0,
+    0.1667
+   ]
+  }
+ },
+ "lost_by_kinds": {
+  "sound+sound": 26
+ },
+ "clean_by_kinds": {
+  "sound+sound": 63
+ },
+ "lost_pairs": [
+  {
+   "patch": "website/assets/community/pad-wash.inf",
+   "a": "u1.mix: rms_db under -22.58",
+   "b": "u4.size: rms_db over -18.35",
+   "met": [
+    false,
+    true
+   ],
+   "impossible": true,
+   "warned": [
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "website/assets/community/pad-wash.inf",
+   "a": "u4.size: rms_db over -18.35",
+   "b": "u9.rangeLow: rms_db under -22.76",
+   "met": [
+    false,
+    false
+   ],
+   "impossible": true,
+   "warned": [
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "website/assets/community/pad-wash.inf",
+   "a": "u4.size: rms_db over -18.35",
+   "b": "u1.volume: rms_db under -23.68",
+   "met": [
+    true,
+    false
+   ],
+   "impossible": true,
+   "warned": [
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "website/assets/community/spectrum-slide.inf",
+   "a": "ud.q: rms_db over -43.96",
+   "b": "u59.mix: brightness_hz under 309.1",
+   "met": [
+    true,
+    false
+   ],
+   "impossible": false,
+   "warned": [
+    "L2",
+    "L3"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "website/assets/community/spectrum-slide.inf",
+   "a": "ub.mix: rms_db over -44.04",
+   "b": "u59.mix: brightness_hz under 309.1",
+   "met": [
+    true,
+    false
+   ],
+   "impossible": false,
+   "warned": [
+    "L2",
+    "L3"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "website/assets/community/spectrum-slide.inf",
+   "a": "ub.mix: rms_db over -44.04",
+   "b": "u8.resonance: brightness_hz under 343.8",
+   "met": [
+    true,
+    false
+   ],
+   "impossible": false,
+   "warned": [
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "website/assets/community/spectrum-slide.inf",
+   "a": "ud.q: rms_db over -43.96",
+   "b": "u8.resonance: brightness_hz under 343.8",
+   "met": [
+    true,
+    false
+   ],
+   "impossible": false,
+   "warned": [
+    "L2",
+    "L3"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "website/assets/community/spectrum-slide.inf",
+   "a": "u15.drive: rms_db over -43.8",
+   "b": "u59.mix: brightness_hz under 309.1",
+   "met": [
+    true,
+    false
+   ],
+   "impossible": false,
+   "warned": [
+    "L2"
+   ],
+   "repaired": 0.25
+  },
+  {
+   "patch": "website/assets/templates/ambient-piano-tape-flutter-delay-fx.inf",
+   "a": "osc.decay: rms_db over -21.92",
+   "b": "osc.resonance: rms_db under -25.99",
+   "met": [
+    false,
+    true
+   ],
+   "impossible": true,
+   "warned": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "website/assets/templates/dub-techno-resonant-space-reverb-fx.inf",
+   "a": "osc.decay: rms_db over -21",
+   "b": "osc.volume: rms_db under -27.74",
+   "met": [
+    false,
+    true
+   ],
+   "impossible": true,
+   "warned": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "website/assets/templates/dub-techno-resonant-space-reverb-fx.inf",
+   "a": "osc.voices: rms_db under -23.38",
+   "b": "osc.drive: rms_db over -20.29",
+   "met": [
+    false,
+    true
+   ],
+   "impossible": true,
+   "warned": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "website/assets/templates/dub-techno-resonant-space-reverb-fx.inf",
+   "a": "osc.drive: rms_db over -20.29",
+   "b": "osc.fine2: rms_db under -23.34",
+   "met": [
+    true,
+    false
+   ],
+   "impossible": true,
+   "warned": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "website/assets/templates/dub-techno-resonant-space-reverb-fx.inf",
+   "a": "osc.drive: rms_db over -20.29",
+   "b": "osc.volume: rms_db under -27.74",
+   "met": [
+    false,
+    true
+   ],
+   "impossible": true,
+   "warned": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "website/assets/templates/dub-techno-resonant-space-reverb-fx.inf",
+   "a": "osc.decay: rms_db over -21",
+   "b": "osc.voices: rms_db under -23.38",
+   "met": [
+    false,
+    false
+   ],
+   "impossible": true,
+   "warned": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "website/assets/templates/dub-techno-resonant-space-reverb-fx.inf",
+   "a": "osc.decay: rms_db over -21",
+   "b": "osc.fine2: rms_db under -23.34",
+   "met": [
+    false,
+    false
+   ],
+   "impossible": true,
+   "warned": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "website/assets/templates/french-filter-house-creamy-phaser-drive-fx.inf",
+   "a": "osc.fine2: rms_db under -19.37",
+   "b": "osc.sub: rms_db over -16.94",
+   "met": [
+    false,
+    true
+   ],
+   "impossible": true,
+   "warned": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "website/assets/templates/french-filter-house-creamy-phaser-drive-fx.inf",
+   "a": "fx.p.mix: rms_db under -20",
+   "b": "osc.sub: rms_db over -16.94",
+   "met": [
+    false,
+    false
+   ],
+   "impossible": true,
+   "warned": [
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "website/assets/templates/french-touch-disco-filter-fx.inf",
+   "a": "osc.decay: rms_db over -21.78",
+   "b": "fx.p.cutoff: rms_db under -24.2",
+   "met": [
+    false,
+    false
+   ],
+   "impossible": true,
+   "warned": [
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "website/assets/templates/french-touch-disco-filter-fx.inf",
+   "a": "osc.osc2Vol: rms_db under -24.54",
+   "b": "osc.decay: rms_db over -21.78",
+   "met": [
+    false,
+    false
+   ],
+   "impossible": true,
+   "warned": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "website/assets/templates/multiband-tape-saturator-fx.inf",
+   "a": "fx.p.driveLow: rms_db over -13.53",
+   "b": "synth.a.ampAttack: rms_db under -27.68",
+   "met": [
+    false,
+    true
+   ],
+   "impossible": true,
+   "warned": [
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "website/assets/templates/multiband-tape-saturator-fx.inf",
+   "a": "synth.mix: rms_db under -19.8",
+   "b": "fx.p.driveLow: rms_db over -13.53",
+   "met": [
+    true,
+    false
+   ],
+   "impossible": true,
+   "warned": [
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "website/assets/templates/multiband-tape-saturator-fx.inf",
+   "a": "synth.mix: rms_db under -19.8",
+   "b": "fx.p.driveMid: rms_db over -12.35",
+   "met": [
+    false,
+    false
+   ],
+   "impossible": true,
+   "warned": [
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "website/assets/templates/multiband-tape-saturator-fx.inf",
+   "a": "synth.a.ampAttack: rms_db under -27.68",
+   "b": "fx.p.driveMid: rms_db over -12.35",
+   "met": [
+    true,
+    false
+   ],
+   "impossible": true,
+   "warned": [
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "website/assets/templates/pipe-organ-flue-synth.inf",
+   "a": "synth.p.warmth: rms_db over -17.52",
+   "b": "notes.gatePercent: rms_db under -24.96",
+   "met": [
+    false,
+    false
+   ],
+   "impossible": true,
+   "warned": [
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "website/assets/templates/pipe-organ-flue-synth.inf",
+   "a": "synth.p.warmth: rms_db over -17.52",
+   "b": "synth.p.principal: rms_db under -25.45",
+   "met": [
+    false,
+    false
+   ],
+   "impossible": true,
+   "warned": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "website/assets/templates/tape-phaser-fx.inf",
+   "a": "synth.fine2: rms_db under -4.942",
+   "b": "phaser.p.center: rms_db over -2.301",
+   "met": [
+    false,
+    false
+   ],
+   "impossible": true,
+   "warned": [
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  }
+ ]
+}

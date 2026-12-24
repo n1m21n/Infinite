@@ -1,9 +1,10 @@
 ---
 title: "Clean joins that break: two edits of one live piece, each right alone"
 slug: "clean-merge"
-status: "pre-registered"
+status: "validated"
 owner: "naman"
 date: "2026-12-24"
+commit_sha: "b1111dcf3102c0c8983de1776ffa37dbe23f7f24"
 prior_art: "docs/prior-art/2026-12-24-clean-merge.md"
 ---
 
@@ -64,14 +65,51 @@ One calibration patch was run to try the script (3 pairs, none lost). No bar cha
 
 ## 4. Results
 
-Not measured yet.
+**In short:** two changes that are each right alone, joined without any conflict, can spoil each other in a real and repeatable way (7 practice pairs, every one the same in 6 openings of 6). How often that happens was **not** established: on held-out patches no such loss survived a repeat check. The check meant to catch it raises too many false alarms, and trying other values does not repair it. What is useful now: ask first whether the two requests can both be met at all.
+
+Practice set, 67 clean pairs from 13 of 26 patches: 23 lost, 16 of them impossible requests. Of the 51 possible pairs 7 were lost. Example: `notes.inf`, two detune knobs of one synth, each lowers the loudness under the line alone, both together do not.
 
 ## 5. Held-out validation
 
-Not measured yet.
+63 clean pairs from 17 of 44 patches, all about sound. No pairs from 16 patches over 30 minutes, 9 with fewer than two requests, 2 with no output. No errors, no conflicts.
+
+| ID | Measured (95 %) | By the registered bar | What it is worth |
+|---|---|---|---|
+| H1 | 5 of 42 possible pairs lost, 11.9 % (0 to 31) | number over the bar | **Not supported.** All 5 are from one patch that is not the same twice, and none holds up (5.1). The other 34 possible pairs lost nothing |
+| H2 | L1 warns of 10 of 26 lost pairs, 38 % (8 to 75) | met | Weak: the interval crosses the bar, and all 10 are impossible requests |
+| H3 | L2 warns of 26 of 26; 59 % of its warnings are false (44 to 77) | met | Empty: L2 warned of every pair in both sets, so it says nothing |
+| H4 | L3 finds 25 of 26, 96 %; false alarms 5 of 37, 13.5 % (0 to 35) | **killed**, over 10 % | 21 of the 25 are impossible requests |
+| H5 | 1 of 26 repaired, 3.8 % (0 to 11) | **killed** | Nothing can repair the 21 impossible ones; of the other 5, 1, and that loss was not real. Practice: 3 of the 7 real losses |
+
+L4 (no bar): finds 22 of 26, false alarms 1 of 37.
+
+### 5.1 Are the losses real? (added after the score, not registered)
+
+`spectrum-slide.inf` was known to differ from itself by about 3 dB between openings. So every lost pair that could have been met was opened 6 more times, reading each change alone and the join. Rule, written before running it: real when each change meets its goal alone in at least 5 of 6 and the join misses one in at least 5 of 6.
+
+| Set | Lost, possible | Real | What was seen |
+|---|---|---|---|
+| practice | 7 | 7 | each change alone 6 of 6; the lost goal in the join 0 of 6, every time |
+| held-out | 5 | 0 | in each pair at least one change alone meets its goal in only 2 or 3 of 6 |
+
+In four of the held-out pairs the join misses the goal 6 times of 6, so joining may make it worse there. That cannot be told from a goal that is a coin toss to begin with.
+
+### 5.2 Why the check cries wolf
+
+All 5 false alarms are from two patches (`pad-wash.inf`, `spectrum-slide.inf`), and in all 5 the proof of a lone change already complained. The join is not at fault: the goal lies inside the piece's own noise, and proof and label read it at different moments. L4 removes 4 of the 5 but misses more losses.
+
+### 5.3 What follows
+
+1. **Same piece, same twice** comes first (`docs/research/same-twice`). One piece that wobbles made up all of the headline number here.
+2. A shared editor should compare the two *requests* before joining: 21 of 26 losses are "louder than X" against "quieter than Y" on one output, visible without rendering anything. `score.py` does it in five lines (`impossible`); it is not in the app.
+3. A goal should be refused when it lies inside the piece's own noise. `proof.make` does not do that for goals yet.
 
 ## 6. Threats to validity (known in advance)
 
 - Requests are drawn at random, not taken from people working together. The rate says how a piece behaves under two arbitrary requests, not how often a real team is hurt.
 - Goals sit halfway between the value before and after the change. A looser goal is lost less often.
 - One change a side. Real edits have many.
+- **Held-out pairs are only about sound**, 14 of the 17 patches are Infinite's own templates and 3 are community pieces. Nothing is known here about pictures or 3D.
+- 16 of 44 held-out patches were too slow for this machine. They are the large and the visual ones, so the sample leans to small pieces.
+- Practice losses are real but were seen on the set the method was tuned on. They show that the effect exists, not how common it is.
+- The repeat check looked at lost pairs only. A pair counted as fine by luck would not be found.
