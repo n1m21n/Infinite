@@ -119,6 +119,7 @@ if __name__ == "__main__":
     ap.add_argument("--only", default="")
     ap.add_argument("--out", default="")
     ap.add_argument("--keep-slow", action="store_true", help="do not try patches again that ran out of time in the rows already there")
+    ap.add_argument("--resume", action="store_true", help="keep every patch already in the rows as it is and measure only the others")
     a = ap.parse_args()
     corpus = [w for w in json.loads((CORPUS / "corpus.json").read_text())[a.set] if a.only in w["path"]]
     for w in corpus:
@@ -126,11 +127,11 @@ if __name__ == "__main__":
     DATA.mkdir(exist_ok=True)
     out = pathlib.Path(a.out or DATA / f"{a.set}.jsonl")
     done = {}
-    if a.keep_slow:
+    if a.keep_slow or a.resume:
         for line in out.read_text().splitlines():
             r = json.loads(line)
-            if r.get("none", "").startswith("over "):
-                done[r["patch"]] = [r]
+            if a.resume or r.get("none", "").startswith("over "):
+                done.setdefault(r["patch"], []).append(r)
     with multiprocessing.Pool(a.jobs, maxtasksperchild=1) as pool:
         for path, rows in pool.imap_unordered(in_time, [w for w in corpus if w["path"] not in done], chunksize=1):
             done[path] = rows

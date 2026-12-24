@@ -60,6 +60,7 @@ One calibration patch was run to try the script (3 pairs, none lost). No bar cha
 - **The calibration set was measured twice.** The first run is kept in `data/calibration_first.jsonl` and is not used. On a busy machine the app left out the controls of nodes it had not drawn, without saying so, and the requests were drawn from the rest (hiding two nodes of `utility.inf` gives the first run's requests again, one for one). `get_params` now draws the node first. A session with no window also let undrawn frames pile up to 2.5 GB on a software renderer; it now keeps 16. Test for both: `tests/headless/session/test_session.py`, fails on the old build. No held-out patch was opened.
 - When both goals are lost, the second request is the one that is retried.
 - **Method locked** after the second calibration run (67 clean pairs from 13 of 26 patches, 23 lost, 16 of those impossible, no errors; `data/calibration_scores.json`). L3 raised 4 false alarms in 44 there, 9 %, over the 5 % bar of H4; it is not tuned. Everything after this line is measured on held-out patches with the scripts and the app as they are at the commit that adds this line.
+- **The held-out run was cut once, after the lock.** A two-hour limit on background jobs stopped it with 17 of 44 patches finished and written. `pairs.py --resume` was added to keep those rows as they were and measure only the rest; patches in the middle were started again from their beginning, and nothing had been scored. The measuring and scoring code did not change.
 
 ## 4. Results
 
