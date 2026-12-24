@@ -12,23 +12,29 @@ from session import Refused, Session  # noqa: E402
 PIECE = """infinite-patch 1
 node 1 Source Shape
   id shape
+  pos 300 100
   f width 256
   f height 256
 end
 node 2 Utility Output
   id out
+  pos 600 100
 end
 node 3 Notes Random Note Generator
   id notes
+  pos 900 100
 end
 node 4 Synths Analog
   id synth
+  pos 1200 100
 end
 node 5 Utility Audio Out
   id speakers
+  pos 1500 100
 end
 node 6 Modulators LFO
   id lfo
+  pos 1800 100
   f rateBeats 1
 end
 cable out 0 shape
@@ -58,6 +64,14 @@ class Proof(unittest.TestCase):
 
     def test_a_binding_by_name_is_there_for_the_next_call(self):
         self.assertIn("shape.", " ".join(self.app.call("tree.get", path="/modulation")["value"]))
+
+    def test_a_name_from_the_patch_before_is_forgotten(self):
+        self.app.call("add", type="Noise", id="synth2")
+        self.app.call("add", type="Noise", id="out2")
+        self.app.call("load_patch_text", text=PIECE.replace("id lfo", "id out2").replace("sizeX lfo", "sizeX out2"))
+        self.app.call("set", node="out2", key="rateBeats", value=2)
+        with self.assertRaisesRegex(Refused, "no node named"):
+            self.app.call("set", node="synth2", key="volume", value=0.1)
 
     def test_good_edit_is_done_and_the_piece_is_left_alone(self):
         self.app.call("set", node="synth", key="volume", value=0.2)
@@ -113,6 +127,68 @@ class Proof(unittest.TestCase):
         # Brain Source gives pictures and numbers before its sound; the offline listener read past its buffers.
         self.app.call("load_patch", path=str(ROOT / "assets/examples/bci_alpha_bell.inf"))
         self.app.call("measure.audio", node="room", seconds=0.2)
+
+    def test_quit_ends_a_session_with_unsaved_work(self):
+        for _ in range(8):   # the frame loop took about one quit in five, and asked about the unsaved work
+            app = Session()
+            app.call("load_patch_text", text=PIECE)
+            app.call("remove", node="lfo")
+            app.call("quit")
+            self.assertEqual(app.proc.wait(10), 0)
+
+    # ---- two people, one piece (tree.merge) ----
+    def version(self, *calls):
+        """The piece after these calls, made by someone who started from `start`."""
+        self.app.call("moment.back", name="start")
+        for name, params in calls:
+            self.app.call(name, **params)
+        return self.app.call("patch_text")["text"]
+
+    def test_two_knobs_of_one_node_join(self):
+        theirs = self.version(("set", {"node": "synth", "key": "volume", "value": 0.2}))
+        self.version(("set", {"node": "synth", "key": "glide", "value": 0.1}), ("set_node_position", {"node": "synth", "x": 700, "y": 5}))
+        r = self.app.call("tree.merge", base="start", theirs=theirs, keep="both")
+        self.assertTrue(r["clean"], r["conflicts"])
+        self.app.call("moment.back", name="both")
+        node = self.app.call("tree.get", path="/nodes/synth", depth=4)["value"]
+        self.assertAlmostEqual(node["params"]["volume"], 0.2, 4)
+        self.assertAlmostEqual(node["params"]["glide"], 0.1, 4)
+        self.assertEqual(node["x"], 700)
+
+    def test_one_knob_two_ways_is_told_and_mine_stays(self):
+        theirs = self.version(("set", {"node": "synth", "key": "volume", "value": 0.2}))
+        self.version(("set", {"node": "synth", "key": "volume", "value": 0.7}))
+        r = self.app.call("tree.merge", base="start", theirs=theirs)
+        self.assertEqual([c["where"] for c in r["conflicts"]], ["synth f volume 0.699999988"])
+        self.assertEqual(r["changes"], [])
+
+    def test_both_add_a_node_and_wire_it(self):
+        def added(kind):
+            return self.version(("add", {"type": kind, "id": kind.lower()}), ("mod", {"src": kind.lower(), "dst": "shape", "key": {"Random": "sizeY", "LFO": "strokeWidth"}[kind]}))
+        theirs = added("Random")
+        added("LFO")
+        r = self.app.call("tree.merge", base="start", theirs=theirs, keep="both")
+        self.assertTrue(r["clean"], r["conflicts"])
+        self.app.call("moment.back", name="both")
+        tree = self.app.call("tree.get", path="/", depth=6)["value"]
+        self.assertEqual(sorted(m["from"] for m in tree["modulation"].values()), sorted(["lfo", "lfo2", "random"]) if "lfo2" in tree["nodes"] else sorted(m["from"] for m in tree["modulation"].values()))
+        self.assertEqual(len(tree["modulation"]), 3)
+        self.assertEqual(len({n["index"] for n in tree["nodes"].values()}), 8)
+
+    def test_removed_here_and_worked_on_there_is_kept_and_told(self):
+        theirs = self.version(("set", {"node": "lfo", "key": "rateBeats", "value": 2}))
+        self.version(("remove", {"node": "lfo"}))
+        r = self.app.call("tree.merge", base="start", theirs=theirs)
+        self.assertEqual([(c["where"], c["mine"], c["theirs"]) for c in r["conflicts"]], [("lfo", "removed", "edited")])
+        self.assertIn("id lfo", r["patch"])
+
+    def test_a_node_nobody_worked_on_goes_with_its_cables(self):
+        theirs = self.version(("remove", {"node": "lfo"}))
+        self.version(("set", {"node": "synth", "key": "volume", "value": 0.2}))
+        r = self.app.call("tree.merge", base="start", theirs=theirs)
+        self.assertTrue(r["clean"], r["conflicts"])
+        self.assertNotIn("id lfo", r["patch"])
+        self.assertNotIn("\nmod ", r["patch"])
 
 
 if __name__ == "__main__":

@@ -3290,6 +3290,24 @@
 "type": "any"
 }
 },
+"tree.merge": {
+"base": {
+"required": true,
+"type": "text"
+},
+"keep": {
+"required": false,
+"type": "text"
+},
+"mine": {
+"required": false,
+"type": "text"
+},
+"theirs": {
+"required": true,
+"type": "text"
+}
+},
 "tree.remove": {
 "path": {
 "required": true,

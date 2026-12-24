@@ -14,6 +14,7 @@
 #include <type_traits>
 
 #include "app/AppShared.h"
+#include "core/PatchMerge.h"
 #include "core/Transport.h"
 
 namespace app::api
@@ -1121,6 +1122,79 @@ namespace app::api
          }, error);
       }
 
+      // ---- joining two edits of one patch -------------------------------------------------------------------------
+      // A saved moment, "now", patch text or a patch file.
+      bool PatchOf(const std::string& what, Patch::Data& data, std::string& error)
+      {
+         const bool text = what.rfind("infinite-patch", 0) == 0;
+         if (!text && what.find(".inf") == std::string::npos)
+         {
+            if (what != "now" && NoMoment(what, error))
+               return false;
+            data = what == "now" ? BuildPatchData() : Moments()[what].patch;
+            return true;
+         }
+         if (!(text ? Patch::ReadText(what, data, error) : Patch::Read(what, data, error)))
+            return false;
+         std::vector<Headless::Issue> issues;
+         const PatchSchema::Env env = MakeSchemaEnv(false);
+         PatchSchema::Resolve(data, env, issues);
+         if (issues.empty())
+            PatchSchema::ResolveKeys(data, env, issues);
+         if (!issues.empty())
+            error = issues[0].message;
+         return issues.empty();
+      }
+
+      bool Merge(const json& p, json& out, std::string& error)
+      {
+         Patch::Data side[3];
+         const char* names[3] = { "base", "mine", "theirs" };
+         for (int i = 0; i < 3; i++)
+            if (!PatchOf(p.value(names[i], std::string("now")), side[i], error))
+            {
+               error = std::string(names[i]) + ": " + error;
+               return false;
+            }
+         // Controls a cable or a formula moves, on any side.
+         std::set<std::pair<int, int>> moved;
+         for (const Patch::Data& d : side)
+         {
+            for (const auto& m : d.modulation) moved.insert({ m.dstIndex, m.dstParam });
+            for (const auto& e : d.expressions) moved.insert({ e.dstIndex, e.dstParam });
+         }
+         std::vector<Patch::MergeConflict> conflicts;
+         const Patch::Data joined = Patch::Merge(side[0], side[1], side[2], conflicts, [&](const Patch::NodeRecord& n, const std::string& key)
+         {
+            const GraphNode* gn = FindNodeByIndex(n.index);
+            return gn != nullptr && gn->uid == n.uid && moved.count({ n.index, ParamIndexOfKeyOnNode(*gn, key) }) > 0;
+         });
+         json changes = json::array();
+         Compare(Build(side[1]), Build(joined), "", changes);
+         out = Limited(changes);
+         out["clean"] = conflicts.empty();
+         out["conflicts"] = json::array();
+         for (const Patch::MergeConflict& c : conflicts)
+            out["conflicts"].push_back({ { "where", c.where }, { "base", c.base }, { "mine", c.mine }, { "theirs", c.theirs } });
+         if (const std::string keep = p.value("keep", std::string()); !keep.empty())
+         {
+            if (keep == "now" || (!Moments().count(keep) && Moments().size() >= kMostMoments))
+            {
+               error = keep == "now" ? "pick another name" : "24 moments are kept at most; drop one with moment.drop";
+               return false;
+            }
+            Moments()[keep] = { joined, GestureRecorder::Instance().Playbacks(), joined.nodes.size() };
+            out["kept"] = keep;
+         }
+         else
+         {
+            std::string text;
+            Patch::WriteText(joined, text);
+            out["patch"] = std::move(text);
+         }
+         return true;
+      }
+
       // ---- watching -----------------------------------------------------------------------------------------------
       struct Watch
       {
@@ -1256,6 +1330,9 @@ namespace app::api
       add("tree.remove", "Remove a node, wire, track, clip, slot, note or marker by its address", "path:text!", "removed", "", Remove, true);
       add("tree.diff", "What changed between two saved moments, or between one and now",
           "from:text! to:text=now under:text=/", "changes, count", R"j({"from":"now"})j", Diff);
+      add("tree.merge", "Join two edits of one patch: what only one side changed is taken from that side, down to one control of one node. Changes nothing itself: open the answer, or keep it and use moment.back",
+          "base:text! {the patch both started from: a name given to moment.keep, a patch file, or patch text} theirs:text! {the same} mine:text=now {the same; it wins where both changed one thing} keep:text {save the joined patch as this moment}",
+          "clean, conflicts, changes against mine, patch", R"j({"base":"start","theirs":"their-version.inf"})j", Merge);
       add("tree.try", "Run commands, report what they would change, and put everything back",
           "calls:list! {method, params} then:list {calls to run while the change is in, such as measure.picture}",
           "works, changes, results, then", R"j({"calls":[{"method":"tree.set","params":{"path":"/transport/bpm","value":90}}]})j", Try, false, Cost::Cook);

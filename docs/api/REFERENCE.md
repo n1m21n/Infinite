@@ -1,6 +1,6 @@
 # Infinite API
 
-Contract 1.1, 212 commands. Written by `tools/api/contract.py --write`; the same text comes from `infinite api.help name=<command>`.
+Contract 1.1, 213 commands. Written by `tools/api/contract.py --write`; the same text comes from `infinite api.help name=<command>`.
 
 [analysis](#analysis) · [animation](#animation) · [audio](#audio) · [curves](#curves) · [field](#field) · [files](#files) · [help](#help) · [instruments](#instruments) · [live](#live) · [materials](#materials) · [mesh](#mesh) · [mixer](#mixer) · [modulation](#modulation) · [nodes](#nodes) · [patch](#patch) · [performance](#performance) · [render](#render) · [scene](#scene) · [scene3d](#scene3d) · [simulation](#simulation) · [timeline](#timeline) · [tree](#tree) · [view2d](#view2d) · [window](#window)
 
@@ -2792,6 +2792,23 @@ Answers: path, value
 
 ```json
 {"path": "/"}
+```
+
+### tree.merge
+
+Join two edits of one patch: what only one side changed is taken from that side, down to one control of one node. Changes nothing itself: open the answer, or keep it and use moment.back
+
+| argument | type | |
+|---|---|---|
+| `base` | text | needed; the patch both started from: a name given to moment.keep, a patch file, or patch text |
+| `theirs` | text | needed; the same |
+| `mine` | text | default now; the same; it wins where both changed one thing |
+| `keep` | text | save the joined patch as this moment |
+
+Answers: clean, conflicts, changes against mine, patch
+
+```json
+{"base": "start", "theirs": "their-version.inf"}
 ```
 
 ### tree.remove

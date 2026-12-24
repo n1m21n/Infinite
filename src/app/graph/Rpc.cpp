@@ -75,13 +75,26 @@ namespace app
          static std::map<std::string, int> ids;
          return ids;
       }
+      // Whether the node a name was given to is still the one with that number: another patch reuses the numbers.
+      std::map<std::string, uint64_t>& BatchUids()
+      {
+         static std::map<std::string, uint64_t> uids;
+         return uids;
+      }
+      void NameInBatch(const std::string& name, int index)
+      {
+         const GraphNode* gn = FindNodeByIndex(index);
+         BatchIds()[name] = index;
+         BatchUids()[name] = gn != nullptr ? gn->uid : 0;
+      }
 
       // A node reference to an index; -1 with `err` set when it names nothing or more than one node.
       int Resolve(const json& ref, std::string& err)
       {
          if (ref.is_string())
             if (auto it = BatchIds().find(ref.get<std::string>()); it != BatchIds().end())
-               return it->second;
+               if (const GraphNode* gn = FindNodeByIndex(it->second); gn != nullptr && gn->uid == BatchUids()[it->first])
+                  return it->second;
          if (ref.is_number())
             return (int)ref.get<double>();
          if (!ref.is_string())
@@ -372,7 +385,7 @@ namespace app
                   return false;
                outResult = outResult["results"][0];
                if (p.contains("id") && p["id"].is_string())
-                  agentargs::BatchIds()[p["id"].get<std::string>()] = outResult.value("index", -1);
+                  agentargs::NameInBatch(p["id"].get<std::string>(), outResult.value("index", -1));
                agentargs::NameAddedNode(outResult.value("index", -1), p);
                return true;
             }
@@ -393,7 +406,7 @@ namespace app
                   }
                }
             if (p.contains("id") && p["id"].is_string())
-               agentargs::BatchIds()[p["id"].get<std::string>()] = index;
+               agentargs::NameInBatch(p["id"].get<std::string>(), index);
             agentargs::NameAddedNode(index, p);
             return true;
          }
