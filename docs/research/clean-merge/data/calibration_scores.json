@@ -1,0 +1,537 @@
+{
+ "set": "calibration",
+ "patches_in_set": 26,
+ "patches_with_pairs": 13,
+ "pairs": 67,
+ "conflicts": 0,
+ "clean": 67,
+ "lost": 23,
+ "impossible": 16,
+ "both_goals_met_but_the_join_breaks_an_output": 1,
+ "patches_with_a_loss": 10,
+ "dropped_measured_twice_differently": 0,
+ "errors": [],
+ "no_pairs": {
+  "no output that can be seen or heard": 1,
+  "fewer than two requests": 7,
+  "over 1800 s": 5
+ },
+ "rates": {
+  "lost": {
+   "value": 0.3433,
+   "95": [
+    0.2169,
+    0.4688
+   ]
+  },
+  "lost, possible pairs only": {
+   "value": 0.1373,
+   "95": [
+    0.0741,
+    0.2157
+   ]
+  },
+  "repaired": {
+   "value": 0.1304,
+   "95": [
+    0.0,
+    0.3182
+   ]
+  },
+  "L0 finds": {
+   "value": 0.0,
+   "95": [
+    0.0,
+    0.0
+   ]
+  },
+  "L0 false alarm": {
+   "value": 0.0,
+   "95": [
+    0.0,
+    0.0
+   ]
+  },
+  "L0 warnings that are false": {
+   "value": null,
+   "95": null
+  },
+  "L1 finds": {
+   "value": 0.7391,
+   "95": [
+    0.5263,
+    0.9333
+   ]
+  },
+  "L1 false alarm": {
+   "value": 0.5,
+   "95": [
+    0.2857,
+    0.7298
+   ]
+  },
+  "L1 warnings that are false": {
+   "value": 0.5641,
+   "95": [
+    0.4193,
+    0.7027
+   ]
+  },
+  "L2 finds": {
+   "value": 1.0,
+   "95": [
+    1.0,
+    1.0
+   ]
+  },
+  "L2 false alarm": {
+   "value": 1.0,
+   "95": [
+    1.0,
+    1.0
+   ]
+  },
+  "L2 warnings that are false": {
+   "value": 0.6567,
+   "95": [
+    0.5312,
+    0.7831
+   ]
+  },
+  "L3 finds": {
+   "value": 1.0,
+   "95": [
+    1.0,
+    1.0
+   ]
+  },
+  "L3 false alarm": {
+   "value": 0.0909,
+   "95": [
+    0.0,
+    0.2308
+   ]
+  },
+  "L3 warnings that are false": {
+   "value": 0.1481,
+   "95": [
+    0.0,
+    0.2857
+   ]
+  },
+  "L4 finds": {
+   "value": 0.913,
+   "95": [
+    0.7619,
+    1.0
+   ]
+  },
+  "L4 false alarm": {
+   "value": 0.0227,
+   "95": [
+    0.0,
+    0.0698
+   ]
+  },
+  "L4 warnings that are false": {
+   "value": 0.0455,
+   "95": [
+    0.0,
+    0.125
+   ]
+  }
+ },
+ "lost_by_kinds": {
+  "sound+sound": 19,
+  "picture+picture": 4
+ },
+ "clean_by_kinds": {
+  "sound+sound": 59,
+  "picture+picture": 8
+ },
+ "lost_pairs": [
+  {
+   "patch": "assets/examples/authoring/audio.inf",
+   "a": "synth.a.ampAttack: rms_db under -33",
+   "b": "synth.a.ampRelease: rms_db over -16.04",
+   "met": [
+    true,
+    false
+   ],
+   "impossible": true,
+   "warned": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "assets/examples/authoring/audio.inf",
+   "a": "synth.a.ampRelease: rms_db over -16.04",
+   "b": "synth.mix: rms_db under -22.25",
+   "met": [
+    false,
+    true
+   ],
+   "impossible": true,
+   "warned": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "assets/examples/authoring/modulation.inf",
+   "a": "lfo.high: brightness under 0.4609",
+   "b": "shape.sizeY: contrast under 0.4533",
+   "met": [
+    false,
+    false
+   ],
+   "impossible": false,
+   "warned": [
+    "L2",
+    "L3"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "assets/examples/sound/keysnap-sync-harmony.inf",
+   "a": "lead.sub: rms_db over -18.06",
+   "b": "lead.volume: rms_db under -23.84",
+   "met": [
+    false,
+    true
+   ],
+   "impossible": true,
+   "warned": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "assets/examples/sound/keysnap-sync-harmony.inf",
+   "a": "lead.volume: rms_db under -23.84",
+   "b": "lead.drive: rms_db over -17.34",
+   "met": [
+    false,
+    false
+   ],
+   "impossible": true,
+   "warned": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "assets/examples/sound/keysnap-sync-harmony.inf",
+   "a": "lead.resonance: rms_db under -24.6",
+   "b": "lead.drive: rms_db over -17.34",
+   "met": [
+    true,
+    false
+   ],
+   "impossible": true,
+   "warned": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "assets/examples/sound/shape-resonator-strike.inf",
+   "a": "pluck.sustain: rms_db over -7.64",
+   "b": "pluck.osc1Vol: rms_db under -11.97",
+   "met": [
+    true,
+    false
+   ],
+   "impossible": true,
+   "warned": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "assets/examples/sound/shape-resonator-strike.inf",
+   "a": "pluck.sustain: rms_db over -7.64",
+   "b": "strike.high: brightness_hz under 270.7",
+   "met": [
+    false,
+    false
+   ],
+   "impossible": false,
+   "warned": [
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "assets/examples/sound/shape-resonator-strike.inf",
+   "a": "body.decay: rms_db under -12.21",
+   "b": "pluck.sustain: rms_db over -7.64",
+   "met": [
+    false,
+    true
+   ],
+   "impossible": true,
+   "warned": [
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "assets/templates/audio-effects.inf",
+   "a": "synth.fine2: rms_db under -15.17",
+   "b": "synth.fine1: rms_db under -15.17",
+   "met": [
+    false,
+    false
+   ],
+   "impossible": false,
+   "warned": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": -12.5
+  },
+  {
+   "patch": "assets/templates/first-sound.inf",
+   "a": "synth.release: rms_db over -16.51",
+   "b": "synth.volume: rms_db under -21.7",
+   "met": [
+    false,
+    true
+   ],
+   "impossible": true,
+   "warned": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "assets/templates/first-sound.inf",
+   "a": "synth.release: rms_db over -16.51",
+   "b": "synth.resonance: rms_db under -23.88",
+   "met": [
+    false,
+    true
+   ],
+   "impossible": true,
+   "warned": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "assets/templates/notes.inf",
+   "a": "synth.fine2: rms_db under -11.88",
+   "b": "synth.fine1: rms_db under -11.88",
+   "met": [
+    false,
+    false
+   ],
+   "impossible": false,
+   "warned": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": -37.5
+  },
+  {
+   "patch": "assets/templates/prediction.inf",
+   "a": "synth.resonance: rms_db under -27.51",
+   "b": "synth.drive: rms_db over -19.98",
+   "met": [
+    true,
+    false
+   ],
+   "impossible": true,
+   "warned": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "assets/templates/prediction.inf",
+   "a": "synth.sub: brightness_hz under 1062",
+   "b": "synth.glide: brightness_hz over 1722",
+   "met": [
+    true,
+    false
+   ],
+   "impossible": true,
+   "warned": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "assets/templates/prediction.inf",
+   "a": "synth.pitchBend: brightness_hz over 1520",
+   "b": "synth.drive: rms_db over -19.98",
+   "met": [
+    false,
+    true
+   ],
+   "impossible": false,
+   "warned": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": -1.5
+  },
+  {
+   "patch": "assets/templates/source.inf",
+   "a": "ring.cornerRadius: brightness over 0.7492",
+   "b": "ring.strokeWidth: brightness under 0.5462",
+   "met": [
+    false,
+    false
+   ],
+   "impossible": true,
+   "warned": [
+    "L1",
+    "L2",
+    "L3"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "assets/templates/source.inf",
+   "a": "noise.contrast: contrast over 0.2692",
+   "b": "ring.cornerRadius: brightness over 0.7492",
+   "met": [
+    false,
+    true
+   ],
+   "impossible": false,
+   "warned": [
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "assets/templates/source.inf",
+   "a": "ring.cornerRadius: brightness over 0.7492",
+   "b": "noise.brightness: brightness under 0.6128",
+   "met": [
+    true,
+    false
+   ],
+   "impossible": true,
+   "warned": [
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "assets/templates/synths.inf",
+   "a": "synth.a.ampAttack: rms_db under -29.13",
+   "b": "synth.a.unison: rms_db over -12.58",
+   "met": [
+    true,
+    false
+   ],
+   "impossible": true,
+   "warned": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "assets/templates/synths.inf",
+   "a": "synth.a.unison: rms_db over -12.58",
+   "b": "notes.rangeLow: brightness_hz over 1590",
+   "met": [
+    false,
+    true
+   ],
+   "impossible": false,
+   "warned": [
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "assets/templates/synths.inf",
+   "a": "synth.a.unison: rms_db over -12.58",
+   "b": "synth.a.volume: rms_db under -21.68",
+   "met": [
+    false,
+    false
+   ],
+   "impossible": true,
+   "warned": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  },
+  {
+   "patch": "assets/templates/synths.inf",
+   "a": "synth.a.unison: rms_db over -12.58",
+   "b": "synth.mix: rms_db under -20.76",
+   "met": [
+    false,
+    false
+   ],
+   "impossible": true,
+   "warned": [
+    "L1",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "repaired": null
+  }
+ ]
+}
