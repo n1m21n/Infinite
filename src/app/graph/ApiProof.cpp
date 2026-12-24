@@ -1040,9 +1040,9 @@ namespace app::api
       // The parts of a finding that must be the same everywhere; amounts may move a little.
       json Bones(const json& findings)
       {
-         std::set<std::string> all;
+         std::multiset<std::string> all;   // one output can break in two ways: neither may be left out
          for (const json& f : findings)
-            all.insert(f.value("code", std::string()) + "|" + f.value("node", std::string()) + "|" + f.value("kind", std::string()));
+            all.insert(f.value("code", std::string()) + "|" + f.value("node", std::string()) + "|" + f.value("kind", std::string()) + "|" + f.value("what", std::string()));
          return all;
       }
 

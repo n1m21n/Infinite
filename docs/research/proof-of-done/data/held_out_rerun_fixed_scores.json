@@ -1,0 +1,14 @@
+{
+ "set": "held_out",
+ "receipts": 108,
+ "errors": 0,
+ "new_process_agrees": 108,
+ "new_process_exact": 103,
+ "other_path_agrees": 108,
+ "other_path_exact": 103,
+ "other_path_same_verdict": 108,
+ "forged": 756,
+ "forged_refused": 732,
+ "of_those_identical_to_the_original": 24,
+ "real_forgeries_accepted": []
+}

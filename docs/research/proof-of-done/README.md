@@ -1,9 +1,10 @@
 ---
 title: "Proof of done: an engine that checks an agent's edit across sound, picture and 3D"
 slug: "proof-of-done"
-status: "pre-registered"
+status: "validated"
 owner: "naman"
 date: "2026-12-24"
+commit_sha: "fdf4c79a4cc744f5bbc02636ceb8a166d11536fd"
 prior_art: "docs/prior-art/2026-12-24-proof-of-done.md"
 ---
 
@@ -162,8 +163,47 @@ What the single cases taught, which needs no percentage:
 - **Not the only cause.** The same patch differs from itself by about 3 dB between two openings (`truth_noise` 29.8), and the two readings inside one proof did not notice. Whether that alone rejects the good edits is not known. Taken up in `docs/research/same-twice`.
 - **Why heavy patches are slow.** Seen in `displaced-wavetable` (8 nodes): one proof took 304 s with nothing else running. In 13 of 14 samples of the stack it was re-tracing the light probes of a shape that sound moves. That is done on every frame played, three times about 115, while a proof looks at 5 frames of each. A lead for the study on cheap looking, not yet tried.
 
-## 6. Threats to validity (known in advance)
+### 5.5 H5: receipts re-run and forged
+
+111 receipts of the first held-out set (one good and up to two wrong edits per task), each checked in a new process, again on another path through the software renderer, and in seven altered copies. `data/held_out_rerun.jsonl`.
+
+| Measured | Result | Bar |
+|---|---|---|
+| honest receipts that agree in a new process | 111 of 111 (107 to the last bit) | 99 % |
+| same verdict on the other graphics path | 111 of 111 | 95 % |
+| altered copies refused | 752 of 777 | 100 % |
+
+**H5 is killed: a forged receipt got through.** Of the 25 accepted copies 24 are no forgeries: on "nothing changed" edits, swapping the two equal patches gives the same receipt back. The last one is real. An output had broken in two ways ("black" and "frozen"), one was struck from the list, and `proof.check` compared findings without counting them. The verdict could not be turned this way, only the reasons shortened.
+
+Fixed after the run (findings are counted, with their words; test `test_one_of_two_ways_an_output_broke_cannot_be_left_out`). With the fixed build, on the same receipts without one slow patch: 108 of 108 honest ones agree and all 732 real forgeries are refused (`data/held_out_rerun_fixed_scores.json`). That is a check of the repair, not a new held-out result.
+
+Still open: `changed`, `unsteady` and `edits` in a receipt are for the reader and are not compared. "Another graphics path" is the same software renderer with narrower vectors, not another graphics card.
+
+### 5.6 Summary
+
+| ID | Infinite's own templates | User-made patches |
+|---|---|---|
+| H1 catches wrong edits | met, 99.0 % | unknown (2 patches) |
+| H2 seldom rejects good ones | **killed**, 18.9 % | unknown (3 of 6) |
+| H3 beats the simpler checks | **killed**, below P2 | unknown |
+| H4 all kinds of output matter | met, 22 points | unknown |
+| H5 a stranger can re-run it | **killed** by one forgery, since repaired | not run |
+| H6 cheap | met, 2.5 s | **killed**, over 30 s without a graphics card |
+
+What an agent should take from this:
+
+1. Believing "done" catches nothing, and a check of the goal alone misses more than half of the wrong edits. The before side and everything outside the request have to be looked at.
+2. The simple rule "only the asked-for node may change in the text" (P2) did as well as measuring (P3) and is nearly free. **The way edits were planted favours it:** W4 to W8 all touch a second node, so P2 caught all of them by its own definition, and no good edit here needed a second node, which P2 would have rejected. Damage done inside the asked-for node (A2, kept apart from the start) P2 accepted in 26 of 30 cases and P3 in 21 of 30. So H3 failed as registered, and this set cannot say which is better on real work.
+3. Measuring sound, picture and shape together is what finds damage in the kind of output nobody was asked about.
+4. A receipt anyone can re-run works on one kind of machine. Between graphics cards it has not been tried.
+
+## 6. Threats to validity
 
 - The wrong edits are planted by the same author as the check, not made by real agents.
 - Goals come from the reference edit, so they are always measurable. Real requests often are not.
+- Damage beside the request is always planted on another node, and good edits never need one. Both help P2 against P3 (5.6).
 - One machine, software graphics. No second real GPU.
+- Every judged patch but two is a template by Infinite's own makers, and those share one layout: a synth or effect that drives one shape. The intervals treat them as independent, so they are too narrow.
+- 20 of the first 44 patches and 15 of the next 20 were left out for reasons that go with being complex. The numbers lean to simple pieces.
+- Labels for goals on a picture were read on the silent piece in the first set. This probably makes H2 look worse than it is; no corrected number is claimed.
+- Two engine faults (recorded movements, findings not counted) were repaired after the measurement. The held-out numbers belong to commit `fdf4c79a`, before both.

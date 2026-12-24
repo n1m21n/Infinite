@@ -146,6 +146,16 @@ class Proof(unittest.TestCase):
         lie.update(verdict="done", findings=[])
         self.assertFalse(self.app.call("proof.check", receipt=lie)["agrees"])
 
+    def test_one_of_two_ways_an_output_broke_cannot_be_left_out(self):
+        self.app.call("set", node="synth", key="volume", value=0.2)
+        self.app.call("set", node="shape", key="fillOpacity", value=0)
+        r = self.codes()[2]
+        broke = [f for f in r["findings"] if f["code"] == "broke" and f["node"] == "out"]
+        self.assertGreater(len(broke), 1, r["findings"])
+        self.assertTrue(self.app.call("proof.check", receipt=r)["agrees"])
+        r["findings"].remove(broke[0])
+        self.assertFalse(self.app.call("proof.check", receipt=r)["agrees"])
+
     def test_not_inside_another_call(self):
         with self.assertRaisesRegex(Refused, "on its own"):
             self.app.call("batch", calls=[{"method": "proof.make", "params": {"before": "start", **QUIETER}}])

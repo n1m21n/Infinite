@@ -1,0 +1,20 @@
+{
+ "set": "held_out",
+ "receipts": 111,
+ "errors": 0,
+ "new_process_agrees": 111,
+ "new_process_exact": 107,
+ "other_path_agrees": 111,
+ "other_path_exact": 107,
+ "other_path_same_verdict": 111,
+ "forged": 777,
+ "forged_refused": 752,
+ "of_those_identical_to_the_original": 24,
+ "real_forgeries_accepted": [
+  {
+   "patch": "website/assets/templates/tape-phaser-fx.inf",
+   "class": "W7",
+   "how": "a finding removed or made up"
+  }
+ ]
+}
