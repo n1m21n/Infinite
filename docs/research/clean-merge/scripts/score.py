@@ -7,7 +7,23 @@ import collections, json, pathlib, sys
 import numpy as np
 
 DATA = pathlib.Path(__file__).resolve().parents[1] / "data"
-LEVELS = {"L0": lambda r: not r["clean"], "L1": lambda r: r["same_node"], "L2": lambda r: r["shared_output"], "L3": lambda r: r["proof"]["verdict"] != "done"}
+
+
+def told(proof):
+    """What a proof complains of, without the numbers in its words; a goal is known by its name."""
+    return {(c, what if c.startswith("goal") else node, kind) for c, node, kind, what in proof["findings"]}
+
+
+def new_in_join(r):
+    """The proof of the joined piece has a complaint that the proof of neither change alone has."""
+    return bool(told(r["proof"]) - told(r["a"]["proof"]) - told(r["b"]["proof"]))
+
+
+def join_breaks(r):
+    return any(c == "broke" for c, _, _ in told(r["proof"]) - told(r["a"]["proof"]) - told(r["b"]["proof"]))
+
+
+LEVELS = {"L0": lambda r: not r["clean"], "L1": lambda r: r["same_node"], "L2": lambda r: r["shared_output"], "L3": lambda r: r["proof"]["verdict"] != "done", "L4": new_in_join}
 
 
 def impossible(r):
@@ -51,7 +67,7 @@ def main(name):
     lost = [r for r in clean if not all(r["met"])]
     num = lambda v: None if np.isnan(v) else round(float(v), 4)
     out = {"set": name, "patches_in_set": len({r["patch"] for r in rows}), "patches_with_pairs": len(names), "pairs": len(pairs),
-           "conflicts": sum(not r["clean"] for r in pairs), "clean": len(clean), "lost": len(lost), "impossible": sum(map(impossible, clean)), "patches_with_a_loss": len({r["patch"] for r in lost}),
+           "conflicts": sum(not r["clean"] for r in pairs), "clean": len(clean), "lost": len(lost), "impossible": sum(map(impossible, clean)), "both_goals_met_but_the_join_breaks_an_output": sum(all(r["met"]) and join_breaks(r) for r in clean), "patches_with_a_loss": len({r["patch"] for r in lost}),
            "dropped_measured_twice_differently": len(unsteady), "errors": [r for r in rows if "error" in r],
            "no_pairs": dict(collections.Counter(r["none"] for r in rows if "none" in r)),
            "rates": {k: {"value": num(v), "95": [num(x) for x in np.nanpercentile(draws[k], [2.5, 97.5])] if not np.all(np.isnan(draws[k])) else None}

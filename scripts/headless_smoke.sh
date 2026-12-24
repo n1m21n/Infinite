@@ -706,7 +706,10 @@ wait $SPID; check "serve: exit 0 after quit" $?
 case "$BIN" in *.com|*.exe) ;; *)
   INFINITE_BIN="$BIN" python3 "$ROOT/tests/headless/proof/test_proof.py" > "$OUT/proof.log" 2>&1; rc=$?
   [ $rc = 0 ] || tail -30 "$OUT/proof.log"
-  check "proof: receipts, stray changes, forged receipts (tests/headless/proof)" $rc ;;
+  check "proof: receipts, stray changes, forged receipts (tests/headless/proof)" $rc
+  INFINITE_BIN="$BIN" python3 "$ROOT/tests/headless/session/test_session.py" > "$OUT/session.log" 2>&1; rc=$?
+  [ $rc = 0 ] || tail -30 "$OUT/session.log"
+  check "session: whole control lists, no pile of undrawn frames (tests/headless/session)" $rc ;;
 esac
 
 rm -rf "$OUT"

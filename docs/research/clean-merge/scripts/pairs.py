@@ -30,6 +30,11 @@ def both(piece, text, goals):
     return [readings(piece, text, g["method"], g["params"], g["path"]) for g in goals]
 
 
+def prove(app, piece, text, asked):
+    r = app.call("proof.make", before=piece.text, after=text, targets=sorted({t["node"] for t in asked}), goal=[t["goal"] for t in asked], seconds=SECONDS)
+    return {"verdict": r["verdict"], "codes": sorted({f["code"] for f in r["findings"]}), "findings": sorted([f["code"], f.get("node", ""), f.get("kind", ""), f.get("what", "")] for f in r["findings"]), "took_ms": r["took_ms"]}
+
+
 def one_patch(where):
     rng = random.Random("clean-merge 20261224 " + where["path"])
     base = {"patch": where["path"]}
@@ -50,6 +55,7 @@ def one_patch(where):
                 v = both(piece, t["text"], [t["goal"]])[0]
                 if holds(v, t["goal"]) and not holds(both(piece, piece.text, [t["goal"]])[0], t["goal"]):
                     asked.append(t)
+                    t["proof"] = None   # asked for once a pair needs it
             pairs = list(itertools.combinations(asked, 2))
             rng.shuffle(pairs)
             if not pairs:
@@ -71,8 +77,10 @@ def one_patch(where):
                 row["measured"], row["again"] = ([[None if x is None else round(x, 5) for x in v] for v in g] for g in (got, again))
                 row["met"] = [holds(v, g) for v, g in zip(got, goals)]
                 row["met_again"] = [holds(v, g) for v, g in zip(again, goals)]
-                r = other.call("proof.make", before=piece.text, after=joined["patch"], targets=sorted({a["node"], b["node"]}), goal=goals, seconds=SECONDS)
-                row["proof"] = {"verdict": r["verdict"], "codes": sorted({f["code"] for f in r["findings"]}), "took_ms": r["took_ms"]}
+                row["proof"] = prove(other, piece, joined["patch"], [a, b])
+                for name, t in (("a", a), ("b", b)):   # each change on its own, before anything is joined
+                    t["proof"] = t["proof"] or prove(other, piece, t["text"], [t])
+                    row[name]["proof"] = t["proof"]
                 if all(row["met"]):
                     continue
                 loser = b if not row["met"][1] else a
@@ -110,6 +118,7 @@ if __name__ == "__main__":
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--only", default="")
     ap.add_argument("--out", default="")
+    ap.add_argument("--keep-slow", action="store_true", help="do not try patches again that ran out of time in the rows already there")
     a = ap.parse_args()
     corpus = [w for w in json.loads((CORPUS / "corpus.json").read_text())[a.set] if a.only in w["path"]]
     for w in corpus:
@@ -117,8 +126,13 @@ if __name__ == "__main__":
     DATA.mkdir(exist_ok=True)
     out = pathlib.Path(a.out or DATA / f"{a.set}.jsonl")
     done = {}
+    if a.keep_slow:
+        for line in out.read_text().splitlines():
+            r = json.loads(line)
+            if r.get("none", "").startswith("over "):
+                done[r["patch"]] = [r]
     with multiprocessing.Pool(a.jobs, maxtasksperchild=1) as pool:
-        for path, rows in pool.imap_unordered(in_time, corpus, chunksize=1):
+        for path, rows in pool.imap_unordered(in_time, [w for w in corpus if w["path"] not in done], chunksize=1):
             done[path] = rows
             out.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for w in corpus for r in done.get(w["path"], [])))
     print(out, sum(map(len, done.values())), "rows")

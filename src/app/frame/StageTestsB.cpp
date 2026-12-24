@@ -895,6 +895,24 @@ int DrawTestsB(FrameCtx& fc)
          // so presenting the canvas is wasted time (and hammers the GPU across multiple DAW instances).
          if (!HeadlessJobActive() && !pluginHiddenClosed)
             glfwSwapBuffers(window);
+         else
+         {
+            // The swap is also what waits for the graphics driver. Without it a session that draws faster than a software
+            // renderer paints queued frames until the driver's own limit (2.5 GB on llvmpipe). A few may wait, so that a
+            // short burst of calls is not held up by painting.
+            constexpr int kInFlight = 16;
+            constexpr GLuint64 kMostNs = 1000000000ull;
+            static GLsync sFrames[kInFlight] = {};
+            static int sNext = 0;
+            GLsync& oldest = sFrames[sNext];
+            sNext = (sNext + 1) % kInFlight;
+            if (oldest != nullptr)
+            {
+               glClientWaitSync(oldest, GL_SYNC_FLUSH_COMMANDS_BIT, kMostNs);
+               glDeleteSync(oldest);
+            }
+            oldest = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+         }
       }
       if (Bench::Tail().active)
          Bench::Tail().MarkAt(Bench::FrameTail::kMarkSwapped, Bench::ScopedStageTimer::NowMs());

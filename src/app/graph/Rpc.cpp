@@ -796,6 +796,24 @@ namespace app
             outResult = out;
             return true;
          }
+         // What a control says about itself is known once its node was drawn, and a node off screen or just opened may not
+         // have been: draw it first, so the answer does not depend on the view or on how busy the machine is.
+         if (RemoteControl::MayWait("get_params"))
+         {
+            constexpr int kMostFrames = 3;   // a node without controls never registers any
+            static int sFrames = 0;
+            const std::vector<ParamRef>& drawn = Modulation::Instance().FrameParams();
+            const bool there = std::any_of(drawn.begin(), drawn.end(), [&](const ParamRef& r) { return r.nodeIndex == gn->index; });
+            if (sFrames == 0 || (!there && sFrames < kMostFrames))
+            {
+               sFrames++;
+               gParamProbeNode = gn->index;
+               RemoteControl::Wait();
+               return true;
+            }
+            sFrames = 0;
+            gParamProbeNode = -1;
+         }
          // full: each key with what the node's control says about it (label, range, options) and
          // whether it is modulated or has an expression. Keys with no drawn control carry the value only.
          for (const auto& kv : raw)

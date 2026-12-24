@@ -200,6 +200,7 @@ What an agent should take from this:
 ## 6. Threats to validity
 
 - The wrong edits are planted by the same author as the check, not made by real agents.
+- The app left out the controls of nodes it had not drawn yet, without saying so (found later, `docs/research/clean-merge`, 3.1). Requests and planted edits were therefore drawn from most nodes, not from all. Labels and verdicts do not depend on it; running `plant.py` again on another build or a less busy machine gives other edits.
 - Goals come from the reference edit, so they are always measurable. Real requests often are not.
 - Damage beside the request is always planted on another node, and good edits never need one. Both help P2 against P3 (5.6).
 - One machine, software graphics. No second real GPU.
