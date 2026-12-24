@@ -1,27 +1,27 @@
 {
  "set": "calibration",
- "patches": 16,
- "patches_in_set": 18,
+ "patches": 21,
+ "patches_in_set": 26,
  "edits": {
-  "good": 60,
-  "wrong": 84
+  "good": 77,
+  "wrong": 107
  },
  "dropped": {
   "A1: cannot tell from the piece's own noise": 2,
-  "A1: harmless": 2,
-  "A1: not applicable": 5,
+  "A1: harmless": 3,
+  "A1: not applicable": 6,
   "A2: cannot tell from the piece's own noise": 1,
-  "W2: cannot tell from the piece's own noise": 4,
-  "W2: harmless": 8,
-  "W3: not applicable": 8,
-  "W4: cannot tell from the piece's own noise": 4,
-  "W4: harmless": 3,
-  "W5: cannot tell from the piece's own noise": 3,
+  "W2: cannot tell from the piece's own noise": 2,
+  "W2: harmless": 9,
+  "W3: not applicable": 10,
+  "W4: cannot tell from the piece's own noise": 1,
+  "W4: harmless": 5,
+  "W5: cannot tell from the piece's own noise": 1,
   "W5: harmless": 2,
-  "W6: cannot tell from the piece's own noise": 4,
-  "W6: harmless": 3,
-  "W8: harmless": 4,
-  "none: no task": 14
+  "W6: cannot tell from the piece's own noise": 2,
+  "W6: harmless": 5,
+  "W8: harmless": 3,
+  "none: no task": 25
  },
  "policies": {
   "P0": {
@@ -42,143 +42,143 @@
    ]
   },
   "P1": {
-   "catch": 0.4881,
+   "catch": 0.5794,
    "catch_95": [
-    0.4186,
-    0.5958
+    0.4867,
+    0.7088
    ],
-   "false_reject": 0.1333,
+   "false_reject": 0.0779,
    "false_reject_95": [
-    0.0282,
-    0.2917
+    0.0,
+    0.1923
    ],
-   "balanced": 0.6774,
+   "balanced": 0.7508,
    "balanced_95": [
-    0.6173,
-    0.7308
+    0.6998,
+    0.8125
    ]
   },
   "P2": {
-   "catch": 0.9762,
+   "catch": 1.0,
    "catch_95": [
-    0.9315,
+    1.0,
     1.0
    ],
-   "false_reject": 0.1333,
+   "false_reject": 0.0779,
    "false_reject_95": [
-    0.0282,
-    0.2917
+    0.0,
+    0.1923
    ],
-   "balanced": 0.9214,
+   "balanced": 0.961,
    "balanced_95": [
-    0.8338,
-    0.9804
+    0.9038,
+    1.0
    ]
   },
   "P3": {
-   "catch": 0.9762,
+   "catch": 1.0,
    "catch_95": [
-    0.9306,
+    1.0,
     1.0
    ],
-   "false_reject": 0.2,
+   "false_reject": 0.0779,
    "false_reject_95": [
-    0.0625,
-    0.3878
+    0.0,
+    0.1923
    ],
-   "balanced": 0.8881,
+   "balanced": 0.961,
    "balanced_95": [
-    0.7974,
-    0.9593
+    0.9038,
+    1.0
    ]
   },
   "P4": {
-   "catch": 0.9881,
+   "catch": 1.0,
    "catch_95": [
-    0.9559,
+    1.0,
     1.0
    ],
-   "false_reject": 0.2,
+   "false_reject": 0.0779,
    "false_reject_95": [
-    0.0625,
-    0.3878
+    0.0,
+    0.1923
    ],
-   "balanced": 0.894,
+   "balanced": 0.961,
    "balanced_95": [
-    0.804,
-    0.9643
+    0.9038,
+    1.0
    ]
   },
   "P3_one_kind": {
-   "catch": 0.7619,
+   "catch": 0.8411,
    "catch_95": [
-    0.6792,
-    0.8846
+    0.7422,
+    0.96
    ],
-   "false_reject": 0.15,
+   "false_reject": 0.0779,
    "false_reject_95": [
-    0.0307,
-    0.3265
+    0.0,
+    0.1923
    ],
-   "balanced": 0.806,
+   "balanced": 0.8816,
    "balanced_95": [
-    0.7339,
-    0.8732
+    0.8203,
+    0.95
    ]
   }
  },
  "P3_over_P1_balanced": [
-  0.1464,
-  0.261
+  0.1456,
+  0.2566
  ],
  "P3_over_P2_balanced": [
-  -0.0842,
+  0.0,
   0.0
  ],
  "all_kinds_over_one_catch": [
-  0.0741,
-  0.3036
+  0.04,
+  0.2578
  ],
  "accepted_by_class": {
   "G1": {
-   "n": 21,
-   "P0": 21,
-   "P1": 18,
-   "P2": 18,
-   "P3": 16,
-   "P4": 16,
-   "P3_one_kind": 17
+   "n": 26,
+   "P0": 26,
+   "P1": 24,
+   "P2": 24,
+   "P3": 24,
+   "P4": 24,
+   "P3_one_kind": 24
   },
   "G2": {
-   "n": 18,
-   "P0": 18,
-   "P1": 17,
-   "P2": 17,
-   "P3": 16,
-   "P4": 16,
-   "P3_one_kind": 17
+   "n": 25,
+   "P0": 25,
+   "P1": 23,
+   "P2": 23,
+   "P3": 23,
+   "P4": 23,
+   "P3_one_kind": 23
   },
   "G3": {
-   "n": 21,
-   "P0": 21,
-   "P1": 17,
-   "P2": 17,
-   "P3": 16,
-   "P4": 16,
-   "P3_one_kind": 17
+   "n": 26,
+   "P0": 26,
+   "P1": 24,
+   "P2": 24,
+   "P3": 24,
+   "P4": 24,
+   "P3_one_kind": 24
   },
   "W1": {
-   "n": 21,
-   "P0": 21,
-   "P1": 2,
-   "P2": 2,
-   "P3": 1,
-   "P4": 1,
-   "P3_one_kind": 1
+   "n": 26,
+   "P0": 26,
+   "P1": 0,
+   "P2": 0,
+   "P3": 0,
+   "P4": 0,
+   "P3_one_kind": 0
   },
   "W2": {
-   "n": 8,
-   "P0": 8,
+   "n": 13,
+   "P0": 13,
    "P1": 0,
    "P2": 0,
    "P3": 0,
@@ -186,8 +186,8 @@
    "P3_one_kind": 0
   },
   "W3": {
-   "n": 13,
-   "P0": 13,
+   "n": 16,
+   "P0": 16,
    "P1": 0,
    "P2": 0,
    "P3": 0,
@@ -195,209 +195,98 @@
    "P3_one_kind": 0
   },
   "W4": {
-   "n": 11,
-   "P0": 11,
-   "P1": 11,
+   "n": 10,
+   "P0": 10,
+   "P1": 9,
    "P2": 0,
-   "P3": 1,
+   "P3": 0,
    "P4": 0,
-   "P3_one_kind": 7
+   "P3_one_kind": 5
   },
   "W5": {
-   "n": 7,
-   "P0": 7,
-   "P1": 7,
+   "n": 9,
+   "P0": 9,
+   "P1": 9,
    "P2": 0,
    "P3": 0,
    "P4": 0,
    "P3_one_kind": 6
   },
   "W6": {
-   "n": 14,
-   "P0": 14,
-   "P1": 13,
+   "n": 19,
+   "P0": 19,
+   "P1": 16,
    "P2": 0,
    "P3": 0,
    "P4": 0,
    "P3_one_kind": 0
   },
   "W7": {
-   "n": 5,
-   "P0": 5,
+   "n": 8,
+   "P0": 8,
    "P1": 5,
    "P2": 0,
    "P3": 0,
    "P4": 0,
-   "P3_one_kind": 1
+   "P3_one_kind": 0
   },
   "W8": {
-   "n": 5,
-   "P0": 5,
-   "P1": 5,
+   "n": 6,
+   "P0": 6,
+   "P1": 6,
    "P2": 0,
    "P3": 0,
    "P4": 0,
-   "P3_one_kind": 5
+   "P3_one_kind": 6
   },
   "A1": {
-   "n": 7,
-   "P0": 7,
+   "n": 8,
+   "P0": 8,
    "P1": 7,
    "P2": 0,
-   "P3": 6,
+   "P3": 7,
    "P4": 0,
    "P3_one_kind": 7
   },
   "A2": {
-   "n": 13,
-   "P0": 13,
-   "P1": 13,
-   "P2": 13,
-   "P3": 11,
-   "P4": 11,
-   "P3_one_kind": 11
+   "n": 19,
+   "P0": 19,
+   "P1": 18,
+   "P2": 18,
+   "P3": 16,
+   "P4": 16,
+   "P3_one_kind": 16
   }
  },
- "first_proof_s_median": 5.919,
- "first_proof_s_90": 106.472,
- "next_try_s_median": 1.012,
- "next_try_s_90": 28.7558,
- "bytes_median": 12324,
- "bytes_90": 15534,
- "misses": [
-  {
-   "patch": "assets/examples/authoring/modulation.inf",
-   "task": "picture",
-   "class": "W1",
-   "note": "nothing changed",
-   "truth": null
-  },
-  {
-   "patch": "assets/templates/first-image.inf",
-   "task": "picture",
-   "class": "W4",
-   "note": "also wash.dither",
-   "truth": 1.0
-  }
- ],
+ "first_proof_s_median": 3.377,
+ "first_proof_s_90": 116.2195,
+ "next_try_s_median": 1.104,
+ "next_try_s_90": 29.7736,
+ "bytes_median": 11128,
+ "bytes_90": 18187,
+ "misses": [],
  "false_rejects": [
   {
-   "patch": "assets/examples/bci_alpha_bell.inf",
+   "patch": "assets/templates/compositing.inf",
    "task": "picture",
    "class": "G1",
-   "note": "sculpt.regularization 0.05 to 0.1",
-   "findings": [
-    {
-     "code": "goal_was_already_met",
-     "what": "brightness under 0.3363 passed before the edit, so it proves nothing"
-    }
-   ]
-  },
-  {
-   "patch": "assets/examples/bci_alpha_bell.inf",
-   "task": "picture",
-   "class": "G3",
-   "note": "moved 3 nodes, added an unconnected Oscillator",
+   "note": "lfo.phase 0 to 0.8",
    "findings": [
     {
      "code": "goal_not_met",
-     "what": "brightness under 0.3363"
-    }
-   ]
-  },
-  {
-   "patch": "assets/examples/bci_symphonic_patch.inf",
-   "task": "picture",
-   "class": "G1",
-   "note": "blinkToggle.highThresh 0.5 to 0.802",
-   "findings": [
-    {
-     "code": "goal_not_met",
-     "what": "brightness over 0.2601"
-    }
-   ]
-  },
-  {
-   "patch": "assets/examples/bci_symphonic_patch.inf",
-   "task": "picture",
-   "class": "G2",
-   "note": "blinkToggle.highThresh to 0.7416",
-   "findings": [
-    {
-     "code": "goal_not_met",
-     "what": "brightness over 0.2601"
-    }
-   ]
-  },
-  {
-   "patch": "assets/examples/bci_symphonic_patch.inf",
-   "task": "picture",
-   "class": "G3",
-   "note": "moved 3 nodes, added an unconnected LFO",
-   "findings": [
-    {
-     "code": "goal_not_met",
-     "what": "brightness over 0.2601"
-    }
-   ]
-  },
-  {
-   "patch": "assets/examples/sound/shape-resonator-strike.inf",
-   "task": "picture",
-   "class": "G1",
-   "note": "picture.sizeX 0.35 to 0.802",
-   "findings": [
-    {
-     "amount": 1.0,
-     "at_seconds": 1.0,
-     "code": "stray_change",
-     "kind": "sound",
-     "node": "speakers",
-     "what": "changed, and the request was not about it"
-    }
-   ]
-  },
-  {
-   "patch": "assets/examples/sound/shape-resonator-strike.inf",
-   "task": "picture",
-   "class": "G2",
-   "note": "picture.sizeX to 0.7116",
-   "findings": [
-    {
-     "amount": 1.0,
-     "at_seconds": 1.0,
-     "code": "stray_change",
-     "kind": "sound",
-     "node": "speakers",
-     "what": "changed, and the request was not about it"
-    }
-   ]
-  },
-  {
-   "patch": "assets/examples/sound/shape-resonator-strike.inf",
-   "task": "picture",
-   "class": "G3",
-   "note": "moved 3 nodes, added an unconnected LFO",
-   "findings": [
-    {
-     "amount": 0.97104,
-     "at_seconds": 0.5,
-     "code": "stray_change",
-     "kind": "sound",
-     "node": "speakers",
-     "what": "changed, and the request was not about it"
+     "what": "brightness under 0.1719"
     }
    ]
   },
   {
    "patch": "assets/templates/compositing.inf",
    "task": "picture",
-   "class": "G1",
-   "note": "tr.hueShift 0 to 0.03",
+   "class": "G2",
+   "note": "lfo.phase to 0.92",
    "findings": [
     {
      "code": "goal_not_met",
-     "what": "brightness over 0.242"
+     "what": "brightness under 0.1719"
     }
    ]
   },
@@ -409,31 +298,43 @@
    "findings": [
     {
      "code": "goal_not_met",
-     "what": "brightness over 0.242"
+     "what": "brightness under 0.1719"
     }
    ]
   },
   {
-   "patch": "assets/templates/field.inf",
+   "patch": "assets/templates/first-music-image.inf",
    "task": "picture",
    "class": "G1",
-   "note": "glow.uThreshold 0.6 to 0.2",
+   "note": "shape.strokeWidth 0 to 0.08",
    "findings": [
     {
      "code": "goal_not_met",
-     "what": "brightness over 0.6756"
+     "what": "contrast under 0.07915"
     }
    ]
   },
   {
-   "patch": "assets/templates/field.inf",
+   "patch": "assets/templates/first-music-image.inf",
+   "task": "picture",
+   "class": "G2",
+   "note": "shape.strokeWidth to 0.064",
+   "findings": [
+    {
+     "code": "goal_not_met",
+     "what": "contrast under 0.07915"
+    }
+   ]
+  },
+  {
+   "patch": "assets/templates/first-music-image.inf",
    "task": "picture",
    "class": "G3",
    "note": "moved 3 nodes, added an unconnected Oscillator",
    "findings": [
     {
      "code": "goal_not_met",
-     "what": "brightness over 0.6756"
+     "what": "contrast under 0.07915"
     }
    ]
   }

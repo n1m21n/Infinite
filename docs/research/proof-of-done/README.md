@@ -93,6 +93,10 @@ The bars, the classes and the held-out list did not change. The check did, on ca
 
 So P3 is not purely a measurement: rows 2 and 3 are rules on the text, and they are what catches W6 and part of W4. The planted tasks skip controls that only set a size or an amount of work (`width`, `steps` and the like).
 
+**Locked after the second full calibration run**, before any held-out patch was measured (`data/calibration_scores.json`; engine source at commit `fdf4c79a`). On calibration P3 caught 107 of 107 wrong edits and rejected 6 of 77 good ones. P2 scored exactly the same there, so H3 was expected to fail before the held-out run began.
+
+The six rejections come from two tasks, `compositing` and `first-music-image` (picture). In both the planter's own label is wrong: its six looks span under a second, and over the piece's two seconds the goal is not met after the reference edit (`compositing`, brightness wanted under 0.172: 0.209, 0.228, 0.273, 0.136, 0.284). They were left as they are and count against the check, because correcting labels with the check's own readings would let it mark its own work. The same fault can appear in the held-out set and will be counted the same way.
+
 ## 4. Results
 
 Not measured yet.
