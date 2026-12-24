@@ -1,5 +1,14 @@
 [
  {
+  "slug": "reaktor-vs-infinite-modular-dsp-migration",
+  "title": "Reaktor vs Infinite: sample-rate DSP and patch architecture",
+  "description": "Compare Native Instruments Reaktor Core and Blocks with Infinite's Field Synth and unified audio-visual graph, with a free complex oscillator .inf patch.",
+  "date": "2026-12-24",
+  "updated": "2026-12-24",
+  "category": "product",
+  "url": "https://infinitedevices.org/blog/reaktor-vs-infinite-modular-dsp-migration.html"
+ },
+ {
   "slug": "make-dreamy-vaporwave-rhodes-pads-in-infinite",
   "title": "Make dreamy vaporwave Rhodes pads in Infinite",
   "description": "Download a free five-node electric piano pad patch and learn how to shape soft vaporwave Rhodes chords with warm tape wobble and zero code.",

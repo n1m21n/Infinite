@@ -5,8 +5,76 @@
   <link>https://infinitedevices.org/blog/</link>
   <description>Notes on building and using Infinite, the free open-source DAW for visuals, music and code.</description>
   <language>en-gb</language>
-  <lastBuildDate>Wed, 23 Dec 2026 09:00:00 +0000</lastBuildDate>
+  <lastBuildDate>Thu, 24 Dec 2026 09:00:00 +0000</lastBuildDate>
   <atom:link href="https://infinitedevices.org/blog/feed.xml" rel="self" type="application/rss+xml"/>
+  <item>
+    <title>Reaktor vs Infinite: sample-rate DSP and patch architecture</title>
+    <link>https://infinitedevices.org/blog/reaktor-vs-infinite-modular-dsp-migration.html</link>
+    <guid isPermaLink="true">https://infinitedevices.org/blog/reaktor-vs-infinite-modular-dsp-migration.html</guid>
+    <pubDate>Thu, 24 Dec 2026 09:00:00 +0000</pubDate>
+    <dc:creator>Naman Soni</dc:creator>
+    <category>product</category>
+    <description>Compare Native Instruments Reaktor Core and Blocks with Infinite&#x27;s Field Synth and unified audio-visual graph, with a free complex oscillator .inf patch.</description>
+    <content:encoded><![CDATA[<p><img src="https://infinitedevices.org/assets/blog_reaktor-vs-infinite-modular-dsp-migration.png" alt="Comparison diagram mapping Reaktor Core and Blocks workflows to Infinite&#x27;s Field Synth node graph and audio-reactive visual output" /></p>
+<p>Native Instruments Reaktor has defined modular software DSP for decades. Its split between high-level ensembles, Blocks, and sample-accurate Core cells lets builders wire custom oscillators, filters, and physical models without leaving a visual canvas.</p>
+<p><a href="https://infinitedevices.org/">Infinite</a> approaches the same problem from a different angle: instead of building every oscillator out of dozens of low-level math boxes, you wire high-level audio, note, modulator, and GPU visual nodes together, and drop straight into text-based <a href="https://infinitedevices.org/blog/field-language-write-what-a-node-does.html">Field code</a> whenever you want per-sample control.</p>
+<p>If you are evaluating a Reaktor alternative and want to know what maps cleanly, what works differently, and where Reaktor is still ahead, this guide lays out the trade-offs alongside a free downloadable patch: <a href="https://infinitedevices.org/library/buchla-complex-oscillator-synth.html">Buchla Complex Oscillator Synth</a>.</p>
+<h2 id="architecture-comparison">Architecture comparison</h2>
+<div class="table-wrap"><table><thead><tr><th>Area</th><th>Reaktor (Primary / Core / Blocks)</th><th>Infinite (Graph + Field)</th></tr></thead><tbody><tr><td>Per-sample DSP authoring</td><td>Visual Core dataflow cells with OBC memory</td><td>Text kernels inside <strong>Field Synth</strong> and <strong>Field Effect</strong></td></tr><tr><td>Control and audio signals</td><td>Separate event and audio wire rates</td><td>Sample-rate audio, note events, and lock-free modulator bindings</td></tr><tr><td>Visual and GPU output</td><td>Minimal UI meters and XY scopes inside panels</td><td>Native 2D/3D GPU shaders, <strong>Shape</strong>, <strong>Render 3D</strong>, and video output</td></tr><tr><td>Plugin format support</td><td>Runs as VST3/AU/AAX inside a DAW; does not host VST3 inside</td><td>Hosts VST3/AU plugins on the canvas; paid Infinite plugin for DAW use</td></tr><tr><td>Linux support</td><td>macOS and Windows only</td><td>macOS, Windows, and Linux</td></tr><tr><td>Preset ecosystem</td><td>Vast User Library built over 25 years</td><td>Growing library of 1,100+ free <code>.inf</code> patches</td></tr><tr><td>Licence</td><td>Paid commercial licence</td><td>Standalone app is free and open source; DAW plugin is paid</td></tr></tbody></table></div>
+<h2 id="where-reaktor-stays-ahead">Where Reaktor stays ahead</h2>
+<p>Honest limits matter when choosing a DSP workbench. Reaktor still wins in three practical areas:</p>
+<ol><li><strong>Decades of finished instruments.</strong> The Reaktor User Library contains thousands of battle-tested ensembles, granular machines, and commercial expansions that have no direct equivalent in a younger project like Infinite.</li><li><strong>AAX support.</strong> If your studio runs strictly inside Pro Tools, Reaktor supports AAX. Infinite does not ship an AAX plugin.</li><li><strong>Visual dataflow debugging.</strong> In Reaktor Core, you can watch wire values and structure routing inside nested macros without writing text. If you strongly prefer wiring adders and unit delays as boxes rather than typing code, Core feels more natural.</li></ol>
+<p>For a wider look at how Infinite compares with other modular and visual tools, see <a href="https://infinitedevices.org/blog/infinite-vs-touchdesigner-max-msp-vcv-rack-resolume.html">Infinite vs TouchDesigner, Max/MSP, VCV Rack, and Resolume</a>.</p>
+<h2 id="mapping-core-primitives-to-field-synth">Mapping core primitives to Field Synth</h2>
+<p>If you do enjoy writing sample-rate algorithms, migrating a Core macro into an Infinite <strong>Field Synth</strong> node tends to shrink a crowded graph into roughly twenty lines of readable expressions. Here is how the core primitives map:</p>
+<div class="table-wrap"><table><thead><tr><th>Reaktor Core concept</th><th>Infinite Field equivalent</th></tr></thead><tbody><tr><td>Panel knob or control</td><td><code>param float name = default [min, max]</code></td></tr><tr><td>Read/write OBC memory cell (<code>z^-1</code>)</td><td><code>state float name = 0</code></td></tr><tr><td>Sample rate (<code>SR.R</code>)</td><td><code>sr</code></td></tr><tr><td>Gate and pitch inputs</td><td><code>gate</code> and <code>freq</code></td></tr><tr><td>Router / compare mux</td><td><code>if(cond, a, b)</code></td></tr><tr><td>Hard-bound safety clip</td><td><code>clamp(x, lo, hi)</code></td></tr></tbody></table></div>
+<p>Unlike classic event-rate wiring in Reaktor Primary, a Field kernel executes its statements straight through on every sample, and every <code>param</code> declaration automatically appears as a modulatable knob on the node body.</p>
+<h2 id="inside-the-free-patch-buchla-complex-oscillator-synth">Inside the free patch: Buchla Complex Oscillator Synth</h2>
+<p>You can inspect this workflow directly by opening <a href="https://infinitedevices.org/library/buchla-complex-oscillator-synth.html">Buchla Complex Oscillator Synth</a> (<code>buchla-complex-oscillator-synth.inf</code>). The patch connects seven nodes:</p>
+<ul><li><strong>Random Note Generator</strong> (<code>notes</code>): sends MIDI notes between 36 and 60 at <code>rateBeats 0.5</code>.</li><li><strong>Field Synth</strong> (<code>synth</code>): runs the dual-oscillator and wavefolder kernel below.</li><li><strong>Audio Out</strong> (<code>speakers</code>): stereo output monitoring.</li><li><strong>Audio Analyze</strong> (<code>ana</code>): reads the synth output and drives visual modulation.</li><li><strong>Shape</strong> (<code>pic</code>) into <strong>Output</strong> (<code>out</code>): a periwinkle square (<code>fillColor 0.655 0.694 1.0</code>, <code>size 0.25</code>) whose <code>sizeX</code> and <code>sizeY</code> are modulated by <code>ana</code> from <code>0.15</code> to <code>0.45</code>.</li><li><strong>Comment</strong>: short text note inside the canvas.</li></ul>
+<p>Here is the exact <strong>Field Synth</strong> kernel from <code>buchla-complex-oscillator-synth.inf</code>:</p>
+<pre><code class="language-field">param float fmRatio = 1.5 [0.25, 8.0]
+param float fmIndex = 1.8 [0.0, 5.0]
+param float timbre = 0.55 [0.0, 1.0]
+param float symmetry = 0.5 [0.1, 0.9]
+param float warmth = 0.7 [0.0, 1.0]
+state float pCore = 0
+state float pMod = 0
+state float env = 0
+state float lp = 0
+
+target = if(gate &gt; 0.5, 1.0, 0.0)
+env = if(target &gt; env, env + (target - env) * 0.03, env - env * 0.0004)
+
+baseFreq = clamp(freq, 20.0, 4000.0) / sr
+modFreq = baseFreq * fmRatio
+
+pMod = (pMod + modFreq) % 1.0
+modVal = sin(6.2831853 * pMod) * fmIndex
+
+pCore = (pCore + baseFreq * (1.0 + modVal)) % 1.0
+
+tri = if(pCore &lt; symmetry, pCore / symmetry, (1.0 - pCore) / (1.0 - symmetry)) * 2.0 - 1.0
+
+foldInput = tri * (1.0 + timbre * 3.5)
+folded = sin(foldInput * 3.14159265)
+
+u = folded * 1.6
+sat = u / (1.0 + abs(u) * 0.32)
+
+fCut = clamp(baseFreq * 8.0 * (1.0 + timbre), 0.01, 0.45)
+lp = lp + fCut * (sat - lp)
+
+out = lp * env * (0.35 + warmth * 0.25)</code></pre>
+<h2 id="notes-on-the-real-dsp-behaviour">Notes on the real DSP behaviour</h2>
+<p>Reading the actual patch code reveals a few useful details compared with the short library summary:</p>
+<ol><li><strong>Through-zero linear FM, not exponential FM.</strong> The phase increment <code>baseFreq * (1.0 + modVal)</code> scales the carrier linearly by the modulator. Because <code>fmIndex</code> reaches <code>5.0</code>, <code>1.0 + modVal</code> swings negative during peaks, reversing the carrier phase increment rather than shifting pitch exponentially in octaves. That keeps pitch centred more tightly under heavy modulation than exponential FM.</li><li><strong>One-pole envelope smoothing.</strong> Instead of a vactrol-modelled low-pass gate, <code>env</code> uses a simple asymmetric one-pole follower (<code>0.03</code> on attack, <code>0.0004</code> on release). At 48 kHz, a <code>0.0004</code> per-sample decay gives a long, soft tail with no hard click.</li><li><strong>Sinusoidal wavefolding.</strong> Pushing <code>tri</code> through <code>sin(foldInput * 3.14159265)</code> smoothly folds peaks back whenever <code>foldInput</code> exceeds 0.5, producing west-coast harmonic sidebands. A soft algebraic saturator (<code>u / (1.0 + abs(u) * 0.32)</code>) and a tracking one-pole low-pass filter (<code>fCut = clamp(baseFreq * 8.0 * (1.0 + timbre), 0.01, 0.45)</code>) tame aliasing and upper harshness.</li><li><strong>Built-in audio-visual patching.</strong> In Reaktor, animating a reactive visual stage usually means sending audio or OSC to a second app. Here, <strong>Audio Analyze</strong> sits directly beneath <strong>Field Synth</strong> and modulates <strong>Shape</strong> on the same canvas with two modulation cables.</li></ol>
+<h2 id="how-to-try-the-patch">How to try the patch</h2>
+<ol><li><a href="https://infinitedevices.org/download.html">Download Infinite</a> for macOS, Windows, or Linux. The standalone app is free and open source.</li><li>Grab the free <code>.inf</code> file from the <a href="https://infinitedevices.org/library/buchla-complex-oscillator-synth.html">Buchla Complex Oscillator Synth library page</a>.</li><li>Open it via <strong>File &gt; Open</strong> in Infinite. Play with <code>fmRatio</code> (<code>1.5</code> defaults to a fifth above the fundamental) and sweep <code>timbre</code> from <code>0.0</code> to <code>1.0</code> to hear the wavefolder open up while watching the square pulse in the output view.</li><li>Swap <strong>Random Note Generator</strong> for a <strong>Note Sequencer</strong> or <strong>Midi Notes</strong> node if you want to play the voice from a keyboard or DAW track.</li></ol>
+<p>If you are experimenting with custom DSP on Linux, macOS, or Windows and want audio synthesis and GPU visuals in one patch file, this template is a compact starting point you can edit live in seconds.</p>
+<hr />
+<p><em>Originally published at <a href="https://infinitedevices.org/blog/reaktor-vs-infinite-modular-dsp-migration.html">https://infinitedevices.org/blog/reaktor-vs-infinite-modular-dsp-migration.html</a>. Infinite is a free, open-source DAW for visuals, music and code: <a href="https://infinitedevices.org">infinitedevices.org</a>.</em></p>]]></content:encoded>
+  </item>
   <item>
     <title>Make dreamy vaporwave Rhodes pads in Infinite</title>
     <link>https://infinitedevices.org/blog/make-dreamy-vaporwave-rhodes-pads-in-infinite.html</link>

@@ -423,6 +423,13 @@ POST_SPECS: dict[str, dict] = {
         "spec": "6 allpass · 120° triad · free .inf",
         "visual": "barberpole_phaser",
     },
+    "reaktor-vs-infinite-modular-dsp-migration": {
+        "kicker": "PRODUCT · COMPARISON",
+        "headline": "Reaktor vs Infinite",
+        "hand": None,
+        "spec": "Core → Field · wavefolder · free .inf",
+        "visual": "reaktor_field",
+    },
 }
 
 
@@ -1304,6 +1311,78 @@ function renderVisual(vis, spec) {
       a === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
     }
     ctx.strokeStyle = C.ember; ctx.lineWidth = 3; ctx.stroke();
+  }
+
+  else if (vis === 'reaktor_field') {
+    graticule(ctx, W, H, 46);
+    // Left stage: Core cell -> Field keyword mapping card
+    pill(ctx, 24, 34, 248, 316, 20, C.s1);
+    ctx.font = '500 10px "Geist Mono", monospace';
+    ctx.fillStyle = C.ink3;
+    ctx.fillText('CORE → FIELD KERNEL', 42, 62);
+    const rows = [
+      ['OBC z^-1', 'state float'],
+      ['Panel knob', 'param float'],
+      ['SR.R', 'sr'],
+      ['Mux', 'if(c, a, b)'],
+      ['Clip', 'clamp(x,l,h)'],
+    ];
+    rows.forEach((r, i) => {
+      const y = 104 + i * 42;
+      pill(ctx, 40, y - 18, 216, 30, 8, C.s2);
+      ctx.font = '500 10px "Geist Mono", monospace';
+      ctx.fillStyle = C.ink2;
+      ctx.fillText(r[0], 50, y + 1);
+      ctx.fillStyle = 'rgba(167,177,255,0.45)';
+      ctx.fillText('→', 124, y + 1);
+      ctx.fillStyle = C.moon;
+      ctx.fillText(r[1], 144, y + 1);
+    });
+    // Single Ember focal dot on state/memory highlight
+    ctx.beginPath(); ctx.arc(242, 105, 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = C.ember; ctx.fill();
+    ctx.font = '500 10px "Geist Mono", monospace';
+    ctx.fillStyle = C.ink3;
+    ctx.fillText('SAMPLE-RATE · NO SIGILS', 42, 330);
+
+    // Right stage: TZFM + sinusoidal wavefolder curve from buchla-complex-oscillator-synth.inf
+    pill(ctx, 290, 34, 266, 316, 20, C.s1);
+    ctx.font = '500 10px "Geist Mono", monospace';
+    ctx.fillStyle = C.ink3;
+    ctx.fillText('COMPLEX WAVEFOLDER', 308, 62);
+    const wyMid = 186;
+    ctx.strokeStyle = 'rgba(167,177,255,0.18)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(312, wyMid); ctx.lineTo(532, wyMid); ctx.stroke();
+    // Dashed unfolded triangle reference
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = 'rgba(163,170,203,0.38)'; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    for (let i = 0; i <= 220; i++) {
+      const p = i / 220;
+      const tri = (p < 0.5 ? p / 0.5 : (1.0 - p) / 0.5) * 2.0 - 1.0;
+      const px = 312 + i;
+      const py = wyMid - tri * 54;
+      i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // Folded output: sin(tri * (1 + 0.55 * 3.5) * pi)
+    ctx.beginPath();
+    for (let i = 0; i <= 220; i++) {
+      const p = i / 220;
+      const tri = (p < 0.5 ? p / 0.5 : (1.0 - p) / 0.5) * 2.0 - 1.0;
+      const foldIn = tri * (1.0 + 0.55 * 3.5);
+      const yv = Math.sin(foldIn * Math.PI);
+      const px = 312 + i;
+      const py = wyMid - yv * 58;
+      i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = C.signal; ctx.lineWidth = 2.6; ctx.stroke();
+    // Spec pill
+    pill(ctx, 308, 304, 178, 28, 999, C.s2);
+    ctx.font = '500 10px "Geist Mono", monospace';
+    ctx.fillStyle = C.moon;
+    ctx.fillText('TZFM · FOLD · FREE .INF', 322, 322);
   }
 
   else if (vis === 'phase_distortion') {
