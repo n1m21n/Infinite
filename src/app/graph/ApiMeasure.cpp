@@ -421,9 +421,10 @@ namespace app::api
          OfflineRun run(from);
          for (int s = 0; s <= steps && (int)shots.size() < frames; s++)
          {
+            const bool seen = s >= (int)std::lround((double)shots.size() * steps / std::max(1, frames - 1));
             if (s > 0)
-               run.Step();
-            if (s < (int)std::lround((double)shots.size() * steps / std::max(1, frames - 1)))
+               run.Step(seen);
+            if (!seen)
                continue;
             shots.emplace_back();
             if (!shots.back().Read(gn->node.get()))
@@ -648,7 +649,7 @@ namespace app::api
             for (int s = 0; s <= steps; s++)
             {
                if (s > 0)
-                  run.Step();
+                  run.Step(s % 10 == 0);
                if (s % 10 != 0)
                   continue;
                for (int i : chain)
@@ -1084,8 +1085,8 @@ namespace app::api
                if (lookAt >= 0)
                {
                   OfflineRun run(at > 0 ? 0.0 : at); // a simulation has to be played up to the moment
-                  for (int s = 0; s < (int)std::lround(at * kFps); s++)
-                     run.Step();
+                  for (int s = (int)std::lround(at * kFps); s > 0; s--)
+                     run.Step(s == 1);
                   if (GraphNode* gn = FindNodeByIndex(lookAt); gn != nullptr && shot.Read(gn->node.get()))
                   {
                      json m;

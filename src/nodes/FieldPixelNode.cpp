@@ -1358,6 +1358,14 @@ static unsigned int GetDefaultBlackTexture()
    return sBlackTex;
 }
 
+void FieldPixelNode::CookUnseen(int frameId)
+{
+   if (domain == 1 || mMatApplied || mProgram == 0 || !mIR.declaredStates.empty())
+      CookIfNeeded(frameId);
+   else
+      mLastEvalT = animate ? (float)Transport::Instance().Seconds() : 0.0f;   // `dt` stays one frame
+}
+
 void FieldPixelNode::CookIfNeeded(int frameId)
 {
    if (mLastCookFrame == frameId)

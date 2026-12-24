@@ -2,6 +2,7 @@
 // answer a rule, what stands in a 3D scene and how big it is, what a simulation did, keys on any control.
 #include "app/graph/ApiRegistry.h"
 
+#include <cstdlib>
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -57,8 +58,9 @@ namespace app::api
       t.Seek(mWas);
    }
 
-   void OfflineRun::Step()
+   void OfflineRun::Step(bool seen)
    {
+      static const bool sAll = std::getenv("INFINITE_DRAW_UNSEEN") != nullptr;
       static int sFrame = 1 << 29;
       ++sFrame;
       ++mSteps;
@@ -66,7 +68,7 @@ namespace app::api
       ApplyModulationAndPalette(sFrame);
       for (GraphNode& gn : gNodes)
          if (gn.node != nullptr && !gn.node->bypassed)
-            gn.node->CookIfNeeded(sFrame);
+            seen || sAll ? gn.node->CookIfNeeded(sFrame) : gn.node->CookUnseen(sFrame);
    }
 
    namespace

@@ -156,6 +156,12 @@ public:
    // Nodes with inputs should pull their inputs' CookIfNeeded() before rendering themselves.
    virtual void CookIfNeeded(int frameId) = 0;
 
+   // The same for a frame of an offline run that nobody will look at. Override it only when the next seen frame comes
+   // out bit for bit the same without this one: nothing kept from frame to frame, no count of cooks, no time since the
+   // last one. A node that does remember keeps this default, and by pulling its inputs draws whatever it needs of them.
+   // Text is the trap to remember: it holds no picture back, yet draws differently once it has stood still for a while.
+   virtual void CookUnseen(int frameId) { CookIfNeeded(frameId); }
+
    // Revision stamp for this node's current output texture: changes only when
    // the pixels actually change, mirroring IGeometrySource::MeshRevision() on
    // the mesh side. A node that tracks this for real lets downstream FilterNode

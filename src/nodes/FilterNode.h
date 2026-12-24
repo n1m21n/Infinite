@@ -31,6 +31,7 @@ public:
    int GetOutputWidth() const override { return mOut.w; }
    int GetOutputHeight() const override { return mOut.h; }
    void CookIfNeeded(int frameId) override;
+   void CookUnseen(int) override {}
    unsigned long long TextureRevision() const override { return mRevision; }
 
    ImageCable& Input() { return mInput; }

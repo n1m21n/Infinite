@@ -23,6 +23,7 @@ public:
    int GetOutputWidth() const override { return mOut.w; }
    int GetOutputHeight() const override { return mOut.h; }
    void CookIfNeeded(int frameId) override;
+   void CookUnseen(int) override {}
 
    int type = 0;   // linear / radial / angular / diamond / spiral
    int repeat = 0; // clamp / repeat / mirror

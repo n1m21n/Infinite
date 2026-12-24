@@ -651,6 +651,13 @@ public:
    int GetOutputWidth() const override { return mPanoValid ? mPano.w : mWidth; }
    int GetOutputHeight() const override { return mPanoValid ? mPano.h : mHeight; }
    void CookIfNeeded(int frameId) override;
+   // Whether a frame leans on the ones before it: motion blur, and the engines that settle over time.
+   bool Remembers() const;
+   void CookUnseen(int frameId) override
+   {
+      if (Remembers())
+         CookIfNeeded(frameId);
+   }
    unsigned long long TextureRevision() const override { return mRevision; }
 
    IGeometrySource* geometry[kSlots] = { nullptr, nullptr, nullptr, nullptr };

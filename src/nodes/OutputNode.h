@@ -48,6 +48,11 @@ public:
    int GetOutputHeight() const override { return mOut.h; }
    GLUtil::Fbo& GetFbo() { return mOut; }
    void CookIfNeeded(int frameId) override;
+   void CookUnseen(int frameId) override
+   {
+      if (mRecorder != nullptr)
+         CookIfNeeded(frameId);   // a movie wants every frame
+   }
 
    ImageCable& Input() { return mInput; }
    AudioCable& AudioInput() { return mAudioInput; }

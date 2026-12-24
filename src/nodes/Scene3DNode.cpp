@@ -1960,6 +1960,13 @@ unsigned int Scene3DNode::Finish(unsigned int sceneTex, int w, int h, int frameI
    return mFinishFbo.tex;
 }
 
+void Scene3DNode::CookUnseen(int frameId)
+{
+   Sync(frameId);   // follow, aim and reach go on from where they were
+   if (mRender.Remembers())
+      CookIfNeeded(frameId);
+}
+
 void Scene3DNode::CookIfNeeded(int frameId)
 {
    if (mLastCookFrame == frameId)

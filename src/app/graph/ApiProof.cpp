@@ -268,9 +268,10 @@ namespace app::api
             size_t played = 0;
             for (int s = 0, look = 0; s <= steps && look < kLooks; s++)
             {
+               const bool seen = s == (int)(kMoments[look] * steps);
                if (s > 0)
-                  run.Step();   // it stands at the start already
-               if (s == (int)(kMoments[look] * steps))
+                  run.Step(seen);   // it stands at the start already
+               if (seen)
                {
                   look++;
                   for (const auto& [key, index] : nodes)

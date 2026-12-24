@@ -74,13 +74,14 @@ namespace app::api
    void CookNow();
 
    // The patch run offline from a chosen time, a sixtieth of a second per step, cooking every node. Puts the transport
-   // back where it was when it goes out of scope.
+   // back where it was when it goes out of scope. A step nobody looks at (`seen` false) leaves the pictures undrawn that
+   // no later frame depends on (INode::CookUnseen); INFINITE_DRAW_UNSEEN=1 draws them all the same, to compare.
    class OfflineRun
    {
    public:
       explicit OfflineRun(double from = 0.0);
       ~OfflineRun();
-      void Step();
+      void Step(bool seen = true);
       double Seconds() const { return mFrom + mSteps / 60.0; }
 
    private:

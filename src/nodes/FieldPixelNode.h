@@ -38,6 +38,7 @@ public:
    int GetOutputWidth() const override;
    int GetOutputHeight() const override;
    void CookIfNeeded(int frameId) override;
+   void CookUnseen(int frameId) override;
    // No native input pin (see the device-catalog simplification: Field Pixel
    // is generation-only for now) - BypassSource has nothing upstream to skip
    // to, so it falls back to INode's default (returns nullptr).

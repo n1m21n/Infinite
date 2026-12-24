@@ -2874,6 +2874,12 @@ Render3DNode::SceneSignature Render3DNode::BuildSceneSignature()
    return sig;
 }
 
+bool Render3DNode::Remembers() const
+{
+   static const bool sEngineEnv = std::getenv("INFINITE_LIVE_ENGINE") != nullptr;
+   return MotionActive() || PathTraceActive() || LiveActive() || sEngineEnv;
+}
+
 void Render3DNode::CookIfNeeded(int frameId)
 {
    if (mLastCookFrame == frameId)

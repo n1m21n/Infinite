@@ -311,6 +311,7 @@ public:
    int GetOutputWidth() const override { return mOutW > 0 ? mOutW : mRender.GetOutputWidth(); }
    int GetOutputHeight() const override { return mOutH > 0 ? mOutH : mRender.GetOutputHeight(); }
    void CookIfNeeded(int frameId) override;
+   void CookUnseen(int frameId) override;
    unsigned long long TextureRevision() const override { return mRevision; }
    void VisitParams(ParamVisitor& v) override;
 
