@@ -33,3 +33,5 @@ What changed, and why:
 | Edits that cannot hurt a running show | 24 | 22 | It stands on a check that is not good enough yet |
 
 Others keep their scores. Working order (names, since the numbers above are of the first table): same twice, cheap looking, one language, safe live edits, reverbs, blame, flicker-free, impossible requests.
+
+**Order changed the same day:** cheap looking goes before same twice. One of the first pieces of same twice needed over 7 minutes for one of its five plays, and the 44 held-out patches need ten plays each. No row of same twice was written.
