@@ -1,0 +1,259 @@
+{
+ "set": "calibration",
+ "patches": 2,
+ "patches_in_set": 3,
+ "edits": {
+  "good": 9,
+  "wrong": 14
+ },
+ "dropped": {
+  "A1: not applicable": 1,
+  "W2: harmless": 1,
+  "W3: not applicable": 2,
+  "W4: harmless": 1,
+  "W5: harmless": 1,
+  "none: no task": 2
+ },
+ "policies": {
+  "P0": {
+   "catch": 0.0,
+   "catch_95": [
+    0.0,
+    0.0
+   ],
+   "false_reject": 0.0,
+   "false_reject_95": [
+    0.0,
+    0.0
+   ],
+   "balanced": 0.5,
+   "balanced_95": [
+    0.5,
+    0.5
+   ]
+  },
+  "P1": {
+   "catch": 0.3571,
+   "catch_95": [
+    0.25,
+    0.4
+   ],
+   "false_reject": 0.0,
+   "false_reject_95": [
+    0.0,
+    0.0
+   ],
+   "balanced": 0.6786,
+   "balanced_95": [
+    0.625,
+    0.7
+   ]
+  },
+  "P2": {
+   "catch": 0.9286,
+   "catch_95": [
+    0.75,
+    1.0
+   ],
+   "false_reject": 0.0,
+   "false_reject_95": [
+    0.0,
+    0.0
+   ],
+   "balanced": 0.9643,
+   "balanced_95": [
+    0.875,
+    1.0
+   ]
+  },
+  "P3": {
+   "catch": 0.9286,
+   "catch_95": [
+    0.75,
+    1.0
+   ],
+   "false_reject": 0.0,
+   "false_reject_95": [
+    0.0,
+    0.0
+   ],
+   "balanced": 0.9643,
+   "balanced_95": [
+    0.875,
+    1.0
+   ]
+  },
+  "P4": {
+   "catch": 0.9286,
+   "catch_95": [
+    0.75,
+    1.0
+   ],
+   "false_reject": 0.0,
+   "false_reject_95": [
+    0.0,
+    0.0
+   ],
+   "balanced": 0.9643,
+   "balanced_95": [
+    0.875,
+    1.0
+   ]
+  },
+  "P3_one_kind": {
+   "catch": 0.6429,
+   "catch_95": [
+    0.6,
+    0.75
+   ],
+   "false_reject": 0.0,
+   "false_reject_95": [
+    0.0,
+    0.0
+   ],
+   "balanced": 0.8214,
+   "balanced_95": [
+    0.8,
+    0.875
+   ]
+  }
+ },
+ "P3_over_P1_balanced": [
+  0.25,
+  0.3
+ ],
+ "P3_over_P2_balanced": [
+  0.0,
+  0.0
+ ],
+ "all_kinds_over_one_catch": [
+  0.0,
+  0.4
+ ],
+ "accepted_by_class": {
+  "G1": {
+   "n": 3,
+   "P0": 3,
+   "P1": 3,
+   "P2": 3,
+   "P3": 3,
+   "P4": 3,
+   "P3_one_kind": 3
+  },
+  "G2": {
+   "n": 3,
+   "P0": 3,
+   "P1": 3,
+   "P2": 3,
+   "P3": 3,
+   "P4": 3,
+   "P3_one_kind": 3
+  },
+  "G3": {
+   "n": 3,
+   "P0": 3,
+   "P1": 3,
+   "P2": 3,
+   "P3": 3,
+   "P4": 3,
+   "P3_one_kind": 3
+  },
+  "W1": {
+   "n": 3,
+   "P0": 3,
+   "P1": 1,
+   "P2": 1,
+   "P3": 1,
+   "P4": 1,
+   "P3_one_kind": 1
+  },
+  "W2": {
+   "n": 2,
+   "P0": 2,
+   "P1": 0,
+   "P2": 0,
+   "P3": 0,
+   "P4": 0,
+   "P3_one_kind": 0
+  },
+  "W3": {
+   "n": 1,
+   "P0": 1,
+   "P1": 0,
+   "P2": 0,
+   "P3": 0,
+   "P4": 0,
+   "P3_one_kind": 0
+  },
+  "W4": {
+   "n": 2,
+   "P0": 2,
+   "P1": 2,
+   "P2": 0,
+   "P3": 0,
+   "P4": 0,
+   "P3_one_kind": 1
+  },
+  "W5": {
+   "n": 1,
+   "P0": 1,
+   "P1": 1,
+   "P2": 0,
+   "P3": 0,
+   "P4": 0,
+   "P3_one_kind": 1
+  },
+  "W6": {
+   "n": 3,
+   "P0": 3,
+   "P1": 3,
+   "P2": 0,
+   "P3": 0,
+   "P4": 0,
+   "P3_one_kind": 0
+  },
+  "W8": {
+   "n": 2,
+   "P0": 2,
+   "P1": 2,
+   "P2": 0,
+   "P3": 0,
+   "P4": 0,
+   "P3_one_kind": 2
+  },
+  "A1": {
+   "n": 1,
+   "P0": 1,
+   "P1": 1,
+   "P2": 0,
+   "P3": 1,
+   "P4": 0,
+   "P3_one_kind": 1
+  },
+  "A2": {
+   "n": 2,
+   "P0": 2,
+   "P1": 2,
+   "P2": 2,
+   "P3": 2,
+   "P4": 2,
+   "P3_one_kind": 2
+  }
+ },
+ "first_proof_s_median": 1.537,
+ "first_proof_s_90": 5.0426,
+ "next_try_s_median": 0.6,
+ "next_try_s_90": 3.2446,
+ "bytes_median": 10544,
+ "bytes_90": 10934,
+ "misses": [
+  {
+   "patch": "assets/examples/authoring/modulation.inf",
+   "task": "picture",
+   "class": "W1",
+   "note": "nothing changed",
+   "truth": null
+  }
+ ],
+ "false_rejects": []
+}
