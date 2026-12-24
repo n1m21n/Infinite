@@ -336,6 +336,10 @@ def one_patch(job):
     return rows
 
 
+def finished(job):
+    return job[0]["path"], one_patch(job)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("set", choices=["calibration", "held_out"])
@@ -351,7 +355,7 @@ if __name__ == "__main__":
     out = pathlib.Path(a.out or DATA / f"{a.set}.jsonl")
     done = {}
     with multiprocessing.Pool(a.jobs, maxtasksperchild=1) as pool:
-        for w, rows in zip(corpus, pool.imap(one_patch, [(w, a.receipts) for w in corpus], chunksize=1)):
-            done[w["path"]] = rows
-            out.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for rows in done.values() for r in rows))   # what is finished survives a stop
+        for path, rows in pool.imap_unordered(finished, [(w, a.receipts) for w in corpus], chunksize=1):
+            done[path] = rows
+            out.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for w in corpus for r in done.get(w["path"], [])))   # what is finished survives a stop
     print(out, sum(map(len, done.values())), "rows")

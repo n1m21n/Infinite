@@ -45,6 +45,15 @@ Locked 2026-12-24, before the first pair was measured. Patches: the split of `do
 
 Intervals: 95 %, bootstrap over patches. H4 is partly true by construction: the goals `proof.make` checks are the goals that define "lost", measured again by separate commands in a separate session. What it can still get wrong is noise and its other rules. Expected before measuring: most lost pairs are two changes to the loudness or brightness of one output.
 
+### 3.1 Settled while writing the script
+
+One calibration patch was run to try the script (3 pairs, none lost). No bar changed.
+
+- Six requests are drawn per patch and up to 8 of their pairs are taken, so pairs of one patch share requests. That is why the intervals resample patches.
+- The very same request drawn twice is dropped: two people who want the same change do not disagree.
+- A pair whose joined piece meets a goal once and not the next time is dropped and counted.
+- When both goals are lost, the second request is the one that is retried.
+
 ## 4. Results
 
 Not measured yet.
