@@ -47,6 +47,11 @@ namespace
    constexpr double kStrikePos = 0.125;  // hammer at 1/8 of the string
    constexpr double kOutGain = 0.2; // an ff 4-note chord at volume 0.8 peaks under -1 dBFS (0.7 hard-clipped at +9)
    constexpr double kTilt = 0.45; // dB per key: long bass strings put out far more velocity
+   constexpr int kHammerSub = 4;         // hammer ODE sub-steps per sample (Bank 2003: prevents treble Euler error)
+   constexpr double kFeltDamp = 0.08;    // Hunt-Crossley felt hysteresis s/m (Stulov 1995 / Chaigne & Askenfelt 1994)
+   constexpr double kBridgeCoupleDb = 4.5; // extra prompt-mode damping (dB/s) via shared bridge (Weinreich 1977)
+   constexpr float kPolCouple = 0.006f;  // transverse->second-polarisation bridge transfer
+   constexpr float kLongGain = 0.45f;    // bass longitudinal/phantom partial level on out^2 (Bank & Sujbert 2005)
 
    // Soundboard: a dense modal bank (DenseBody.h). A ribbed spruce plate has a
    // nearly constant modal density and a loss factor around 0.02 (Suzuki 1986;
@@ -178,12 +183,20 @@ namespace
       float gain = 0.0f;
 
       // Hammer.
-      double yh = 0.0, vh = 0.0, ys = 0.0;
+      double yh = 0.0, vh = 0.0, ys = 0.0, vs = 0.0, prevFd = 0.0;
       double K = 0.0, p = 2.5, mass = 0.005;
       bool contact = false, struck = false;
       int sinceStrike = 0, tail = 0, D = 1;
+      float dFrac = 0.0f;
       float force[kForceBuf];
       int fw = 0;
+
+      // Coupled bridge + bass longitudinal resonator (Weinreich 1977; Bank & Sujbert 2005).
+      float bridgeC = 0.0f;
+      float longGain = 0.0f;
+      float longB0 = 0.0f, longA1 = 0.0f, longA2 = 0.0f;
+      float longX1 = 0.0f, longX2 = 0.0f, longY1 = 0.0f, longY2 = 0.0f;
+      float sqMean = 0.0f;
 
       void Clear()
       {
@@ -195,6 +208,8 @@ namespace
          }
          w = 0;
          level = 0.0f;
+         longX1 = longX2 = longY1 = longY2 = 0.0f;
+         sqMean = 0.0f;
       }
    };
 }
@@ -329,40 +344,63 @@ public:
             }
             v.chunkLeft--;
 
-            // Hammer against the string: felt force K c^p on the compression,
-            // the string answering with impedance Z and the reflection off
-            // the near end D samples later (the comb that notches the
-            // harmonics the strike point is a node of).
+            // Hammer against the string: Hunt-Crossley viscoelastic felt force
+            // (Chaigne & Askenfelt 1994; Stulov 1995) integrated with 4x
+            // sub-stepping to stay sample-rate invariant in the treble (Bank 2003).
             double exc = 0.0;
             if (!v.struck || v.tail > 0)
             {
                double F = 0.0;
-               const double fd = v.force[(v.fw - v.D) & kForceMask];
+               const float fd0 = v.force[(v.fw - v.D) & kForceMask];
+               const float fd1 = v.force[(v.fw - v.D - 1) & kForceMask];
+               const double fd = (double)(fd0 + v.dFrac * (fd1 - fd0));
                if (!v.struck)
                {
-                  const double c = v.yh - v.ys;
-                  F = c > 0.0 ? v.K * std::pow(c, v.p) : 0.0;
-                  v.vh -= F / v.mass * dt;
-                  v.yh += v.vh * dt;
-                  v.ys += (F - fd) / (2.0 * kStringZ) * dt;
+                  const double dtH = dt * (1.0 / (double)kHammerSub);
+                  double fSum = 0.0;
+                  for (int sub = 0; sub < kHammerSub; sub++)
+                  {
+                     const double frac = (double)(sub + 1) * (1.0 / (double)kHammerSub);
+                     const double fdSub = v.prevFd + frac * (fd - v.prevFd);
+                     const double c = v.yh - v.ys;
+                     double fSub = 0.0;
+                     if (c > 0.0)
+                     {
+                        const double dc = v.vh - v.vs;
+                        const double visc = std::clamp(1.0 + kFeltDamp * dc, 0.25, 3.0);
+                        fSub = v.K * std::pow(c, v.p) * visc;
+                     }
+                     v.vh -= fSub / v.mass * dtH;
+                     v.yh += v.vh * dtH;
+                     v.vs = (fSub - fdSub) / (2.0 * kStringZ);
+                     v.ys += v.vs * dtH;
+                     fSum += fSub;
+                  }
+                  v.prevFd = fd;
+                  F = fSum * (1.0 / (double)kHammerSub);
                   if (F > 0.0)
                      v.contact = true;
                   // Off the string, on its way back: the strike is over.
                   if (++v.sinceStrike > 32 && F == 0.0 && v.vh < 0.0 && v.contact)
                   {
                      v.struck = true;
-                     v.tail = v.D;
+                     v.tail = v.D + 1;
                   }
                }
                else
+               {
+                  v.prevFd = fd;
                   v.tail--;
+               }
                v.force[v.fw] = (float)F;
                v.fw = (v.fw + 1) & kForceMask;
                exc = (F - fd) / (2.0 * kStringZ);
             }
 
             float sum = 0.0f;
+            float yk[kStrings];
             const int n = v.strings + 1;
+            float yUniSum = 0.0f;
             for (int k = 0; k < n; k++)
             {
                PianoString& s = v.str[k];
@@ -378,12 +416,40 @@ public:
                   s.ap[m] = DspMath::FlushDenormal(y - s.apA * yo);
                   y = yo;
                }
-               s.buf[v.w] = DspMath::FlushDenormal(y + (float)exc * s.mix);
+               yk[k] = y;
+               if (k < v.strings)
+                  yUniSum += y;
                sum += x * s.mix;
+            }
+            // Passive resistive bridge coupling (Weinreich 1977): damps the
+            // in-phase prompt mode faster than the antisymmetric aftersound
+            // modes and feeds a sliver of prompt energy into the long-decay
+            // second polarisation.
+            const float yMean = yUniSum / (float)v.strings;
+            const float bridgeLoss = v.strings >= 2 ? v.bridgeC * yMean : 0.0f;
+            for (int k = 0; k < n; k++)
+            {
+               const float cpl = (k < v.strings) ? -bridgeLoss : (kPolCouple * yMean);
+               v.str[k].buf[v.w] = DspMath::FlushDenormal(yk[k] + cpl + (float)exc * v.str[k].mix);
             }
             v.w = (v.w + 1) & kStrMask;
 
-            const float out = sum * v.gain;
+            float out = sum * v.gain;
+            // Bass longitudinal/phantom partials (Bank & Sujbert 2005): AC-coupled
+            // square of transverse motion drives a 2-pole longitudinal mode.
+            if (v.longGain > 0.0f)
+            {
+               const float oc = std::clamp(out, -2.0f, 2.0f);
+               const float sq = oc * oc;
+               v.sqMean = DspMath::FlushDenormal(v.sqMean + 0.002f * (sq - v.sqMean));
+               const float lx = sq - v.sqMean;
+               const float ly = DspMath::FlushDenormal(v.longB0 * (lx - v.longX2) - v.longA1 * v.longY1 - v.longA2 * v.longY2);
+               v.longX2 = v.longX1;
+               v.longX1 = lx;
+               v.longY2 = v.longY1;
+               v.longY1 = ly;
+               out += v.longGain * ly;
+            }
             v.level = std::max(std::fabs(out), v.level * 0.9995f);
             if (v.struck && v.tail <= 0 && v.level < 1e-6f)
                v.active = false;
@@ -518,6 +584,15 @@ private:
          s.M = std::clamp(M, 1, kStrBuf - 2);
          s.eta = (float)((1.0 - d) / (1.0 + d));
       }
+      // Symmetric-mode bridge damping (~kBridgeCoupleDb dB/s extra while held)
+      // creates Weinreich's prompt-to-aftersound transition across unison strings.
+      if (v.held && v.strings >= 2)
+      {
+         const double dbPerTrip = kBridgeCoupleDb * (v.strings >= 3 ? 1.0 : 0.45) / std::max(1.0, f0);
+         v.bridgeC = (float)std::clamp(1.0 - std::pow(10.0, -dbPerTrip / 20.0), 0.0, 0.05);
+      }
+      else
+         v.bridgeC = 0.0f;
    }
 
    void Fit(PianoVoice& v, float stiffness)
@@ -536,11 +611,13 @@ private:
       v.K = kHammerK * std::exp2(4.0 * (hard - 0.5) + (v.note - 60) / kSlope + up);
       v.p = kHammerP + 0.012 * (v.note - 21);
       v.mass = kHammerMass * std::exp2(-(v.note - 60) / kSlope - up);
-      v.yh = v.ys = 0.0;
+      v.yh = v.ys = v.vs = v.prevFd = 0.0;
       v.vh = kHammerSpeed * (0.2 + 1.8 * std::pow((double)v.velocity, 1.5));
       v.contact = v.struck = false;
       v.sinceStrike = v.tail = 0;
-      v.D = std::clamp((int)std::lround(kStrikePos * mSampleRate / NoteHz(v)), 1, kForceBuf - 1);
+      const double dExact = std::clamp(kStrikePos * mSampleRate / NoteHz(v), 1.0, (double)(kForceBuf - 2));
+      v.D = (int)std::floor(dExact);
+      v.dFrac = (float)(dExact - (double)v.D);
       std::fill_n(v.force, kForceBuf, 0.0f);
       v.fw = 0;
    }
@@ -616,6 +693,22 @@ private:
          v.str[k].mix = 0.0f;
       v.gain = (float)(kOutGain * std::pow(10.0, kTilt * (v.note - 60) / 20.0));
       v.level = std::max(v.level, 1e-3f);
+      // Bank & Sujbert (2005) bass longitudinal mode: fades out smoothly above C4.
+      const double bassFade = std::clamp((72.0 - (double)v.note) / 36.0, 0.0, 1.0);
+      v.longGain = (float)(kLongGain * bassFade);
+      if (v.longGain > 0.0f)
+      {
+         const double f0 = NoteHz(v);
+         const double ratio = 5.5 + 0.18 * std::max(0, v.note - 21);
+         const double fL = std::min(0.42 * mSampleRate, f0 * ratio);
+         const double wL = 2.0 * M_PI * fL / mSampleRate;
+         const double Q = 10.0;
+         const double alpha = std::sin(wL) / (2.0 * Q);
+         const double a0 = 1.0 + alpha;
+         v.longB0 = (float)(alpha / a0);
+         v.longA1 = (float)(-2.0 * std::cos(wL) / a0);
+         v.longA2 = (float)((1.0 - alpha) / a0);
+      }
       Retune(v); // loss first: the fit reads its pole
       Fit(v, mStiffness.load(std::memory_order_relaxed));
       Retune(v);
