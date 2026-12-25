@@ -186,8 +186,12 @@ void ShapeResonatorKernel::PushParams(const AudioEffectNode& node, double sample
    {
       const float lambda0 = mModes.lambda[0];
       const float nyq = (float)(0.45 * sampleRate);
-      const int pickIn = std::clamp((int)(pos * MeshModalSolver::kPickPoints), 0, MeshModalSolver::kPickPoints - 1);
-      const int pickOut = MeshModalSolver::kPickPoints - 1 - pickIn;
+      const float posExact = pos * (float)(MeshModalSolver::kPickPoints - 1);
+      const int pickIn0 = std::clamp((int)std::floor(posExact), 0, MeshModalSolver::kPickPoints - 1);
+      const int pickIn1 = std::min(pickIn0 + 1, MeshModalSolver::kPickPoints - 1);
+      const float pickFrac = posExact - (float)pickIn0;
+      const int pickOut0 = MeshModalSolver::kPickPoints - 1 - pickIn0;
+      const int pickOut1 = MeshModalSolver::kPickPoints - 1 - pickIn1;
       const float rateRef = std::sqrt(48000.0f / (float)sampleRate);
       float norm = 0.0f;
       for (int i = 0; i < std::min(wantModes, mModes.count); i++)
@@ -210,8 +214,10 @@ void ShapeResonatorKernel::PushParams(const AudioEffectNode& node, double sample
          // Referenced to 48 kHz: real input has a fixed spectral density, not a
          // fixed per-sample power, so without rateRef a mode would ring 3 dB
          // louder each time the rate doubles.
-         c.bIn[k] = 2.0f * std::sqrt(1.0f - r) * rateRef * mModes.shape[i][pickIn];
-         c.gOut[k] = mModes.shape[i][pickOut];
+         const float shapeIn = mModes.shape[i][pickIn0] + pickFrac * (mModes.shape[i][pickIn1] - mModes.shape[i][pickIn0]);
+         const float shapeOut = mModes.shape[i][pickOut0] + pickFrac * (mModes.shape[i][pickOut1] - mModes.shape[i][pickOut0]);
+         c.bIn[k] = 2.0f * std::sqrt(1.0f - r) * rateRef * shapeIn;
+         c.gOut[k] = shapeOut;
          mFreqs[k] = f;
          norm += c.gOut[k] * c.gOut[k];
       }

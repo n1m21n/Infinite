@@ -2090,6 +2090,15 @@ namespace params
       constexpr float release_hi = 2000.0f;
    }
 
+   // Membrane (REGISTER_NODE MembraneNode)
+   namespace Membrane
+   {
+      constexpr float position_lo = 0.0f;
+      constexpr float position_hi = 0.95f;
+      constexpr float decay_lo = 0.05f;
+      constexpr float decay_hi = 8.0f;
+   }
+
    // Wave Terrain (REGISTER_NODE WaveTerrainNode)
    namespace WaveTerrain
    {
