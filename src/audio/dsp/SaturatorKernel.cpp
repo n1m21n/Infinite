@@ -35,6 +35,7 @@ void SaturatorKernel::Reset()
    {
       for (int s = 0; s < kStages; s++)
          mAdaa[s][ch].Reset();
+      mSerialAdaa[ch].Reset();
       mLowSplit[ch].Reset();
       mHighSplit[ch].Reset();
       mLowBandAllpass[ch].Reset();
@@ -130,6 +131,11 @@ void SaturatorKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*s
             drive *= c[s].gain;
       const float feedback = std::clamp(mMailbox.SmoothedValue(kFeedbackAmount), 0.0f, 0.95f) / (float)drive;
       const float outputGain = DspMath::DbToLinear(mMailbox.SmoothedValue(kOutputDb));
+      const bool useSerialAdaa2 =
+         (routing == kSerial || routing == kFeedback) && CanUseSerialAdaa2(c, kStages, drive);
+      double loX = 0.0, hiX = 0.0;
+      if (useSerialAdaa2)
+         SerialActiveBounds(c, kStages, loX, hiX);
 
       float os[kMaxChannels][MinPhaseOversampler::kMaxFactor];
       for (int ch = 0; ch < numChannels; ch++)
@@ -142,6 +148,18 @@ void SaturatorKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*s
             x += feedback * mFeedbackLpState[ch];
          }
          mOversampler.Up(ch, x, os[ch]);
+      }
+
+      if (useSerialAdaa2)
+      {
+         for (int ch = 0; ch < numChannels; ch++)
+            for (int s = 0; s < kStages; s++)
+               mAdaa[s][ch].Reset();
+      }
+      else
+      {
+         for (int ch = 0; ch < numChannels; ch++)
+            mSerialAdaa[ch].Reset();
       }
 
       for (int k = 0; k < factor; k++)
@@ -186,7 +204,7 @@ void SaturatorKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*s
                v = numChannels == 1 ? RunStage(2, 0, RunStage(0, 0, v, c[0]), c[2]) : Serial(ch, v, c);
                break;
             default: // serial, feedback
-               v = Serial(ch, v, c);
+               v = useSerialAdaa2 ? mSerialAdaa[ch].Process(v, c, kStages, loX, hiX) : Serial(ch, v, c);
                break;
             }
          }

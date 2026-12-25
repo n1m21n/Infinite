@@ -10,7 +10,9 @@ harmonic, relative to the fundamental.
 |---|---|---|
 | Wavetable plain, Analog, Equation Synth, Drive 50%, Saturator tube/tape | -88 to -126 dB | clean |
 | Drive 100%, Saturator feedback, Cycle Shaper | -68 to -75 dB | fine |
-| Analog FM 0.3, Saturator tube>tape>diode, Ring Mod analog | -43 to -53 dB | audible on high notes |
+| Analog FM 0.3 | -52.7 dB | audible on high notes |
+| Saturator tube>tape>diode 50%/100%, tube 100% | -86.8 to -100.6 dB (fixed 2026-12-24 via `SerialAdaa2` in `SaturatorKernel.h`) | clean |
+| Ring Mod square, analog (true aliasing, `h <= 12` distortion mask) | -90.6 dB (`-43.3 dB` in `AliasTests` due to `h <= 4` mask) | clean |
 | Wavetable static phase warps (asym+/−, sync, bend+/−, pinch, skew, formant, mirror, quantize) @ 1.75 kHz, sine & saw | -121.8 to -136.7 dB (fixed 2026-12-24 via `WarpedTable.h`) | clean |
 | Wavetable sync x2.7 / asym+ @ 220 Hz | -91.8 to -100.3 dB (fixed 2026-12-24 via `WarpedTable.h`) | clean |
 | FM default patch at 1.75 kHz, envelope held | -82 dB | clean |

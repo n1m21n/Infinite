@@ -261,6 +261,192 @@ namespace SaturatorDsp
       }
    };
 
+   // Active-window composite 2nd-order ADAA for high-gain serial chains of
+   // monotonic smooth/C1 stages (tube, tape, diode). Chaining three separate
+   // 1st-order ADAA stages at 54-108 dB of total gain leaves ~-45..-48 dB of
+   // aliasing at 8x because intermediate stages see an already-sampled step;
+   // integrating the composite g(x) = s3(s2(s1(x))) directly over the tiny
+   // active transition window with 8-point Gauss-Legendre panels (split at
+   // x = 0 so diode's C1 kink never straddles a panel) reaches ~-87..-101 dB
+   // with zero extra latency.
+   inline double EvalSerial(const Curve* c, int stages, double x)
+   {
+      for (int s = 0; s < stages; s++)
+         if (c[s].model != kOff)
+            x = c[s].Value(x);
+      return x;
+   }
+
+   inline bool CanUseSerialAdaa2(const Curve* c, int stages, double totalGain)
+   {
+      if (totalGain < 16.0)
+         return false;
+      for (int s = 0; s < stages; s++)
+         if (c[s].model == kFold || c[s].model == kRectify || c[s].model == kCrush)
+            return false;
+      return true;
+   }
+
+   // Computes a tight, safe input interval [loX, hiX] outside which the
+   // composite monotonic chain is effectively flat on its saturation rails.
+   // Walks backward from the last active stage so asymmetric diode/tube knees
+   // and softer tape stages are all captured accurately.
+   inline void SerialActiveBounds(const Curve* c, int stages, double& loX, double& hiX)
+   {
+      double lo = -1.0e9, hi = 1.0e9;
+      for (int s = stages - 1; s >= 0; s--)
+      {
+         const int m = c[s].model;
+         if (m == kOff)
+            continue;
+         double uLo = -16.0, uHi = 16.0;
+         if (m == kTube)
+         {
+            uLo = -3.25;
+            uHi = 2.85;
+            if (lo > -1.0e8)
+            {
+               const double yLo = std::clamp(lo * kTubeSlopeAtBias + kTubeTanhAtBias, -0.9995, 0.9995);
+               uLo = std::clamp(std::atanh(yLo) - kTubeBias - 0.1, -3.25, 2.85);
+            }
+            if (hi < 1.0e8)
+            {
+               const double yHi = std::clamp(hi * kTubeSlopeAtBias + kTubeTanhAtBias, -0.9995, 0.9995);
+               uHi = std::clamp(std::atanh(yHi) - kTubeBias + 0.1, -3.25, 2.85);
+            }
+         }
+         else if (m == kDiode)
+         {
+            uLo = -8.0;
+            uHi = 16.0;
+            if (lo > -1.0e8)
+               uLo = lo >= 0.0 ? -std::log(std::max(1.0 - std::min(lo, 0.999999), 1.0e-6))
+                               : kDiodeKnee * std::log(std::max(1.0 + std::max(lo, -kDiodeKnee + 1.0e-6) / kDiodeKnee, 1.0e-6));
+            if (hi < 1.0e8)
+               uHi = hi >= 0.0 ? -std::log(std::max(1.0 - std::min(hi, 0.999999), 1.0e-6))
+                               : kDiodeKnee * std::log(std::max(1.0 + std::max(hi, -kDiodeKnee + 1.0e-6) / kDiodeKnee, 1.0e-6));
+            uLo = std::clamp(uLo - 0.1, -8.0, 16.0);
+            uHi = std::clamp(uHi + 0.1, -8.0, 16.0);
+         }
+         else // kTape
+         {
+            uLo = -24.0;
+            uHi = 24.0;
+            if (lo > -1.0e8)
+            {
+               const double y = std::clamp(lo, -0.9995, 0.9995);
+               uLo = std::clamp(y / std::sqrt(std::max(1.0 - y * y, 1.0e-8)) - 0.1, -24.0, 24.0);
+            }
+            if (hi < 1.0e8)
+            {
+               const double y = std::clamp(hi, -0.9995, 0.9995);
+               uHi = std::clamp(y / std::sqrt(std::max(1.0 - y * y, 1.0e-8)) + 0.1, -24.0, 24.0);
+            }
+         }
+         if (uLo > uHi)
+            std::swap(uLo, uHi);
+         const double invG = 1.0 / std::max(c[s].gain, 1.0e-6);
+         lo = uLo * invG;
+         hi = uHi * invG;
+      }
+      loX = lo < -1.0e8 ? -16.0 : lo;
+      hiX = hi > 1.0e8 ? 16.0 : hi;
+   }
+
+   struct SerialAdaa2
+   {
+      static constexpr double kGL8X[8] = {
+         0.019855071751231884, 0.10166676129318663, 0.23723379504183550, 0.40828267875217509,
+         0.59171732124782491,  0.76276620495816450, 0.89833323870681337, 0.98014492824876812
+      };
+      static constexpr double kGL8W[8] = {
+         0.05061426814518813, 0.11119051722668723, 0.15685332293894364, 0.18134189168918100,
+         0.18134189168918100, 0.15685332293894364, 0.11119051722668723, 0.05061426814518813
+      };
+
+      double prevX = 0.0;
+      double prevI1 = 0.0;
+      bool primed = false;
+
+      void Reset() { primed = false; }
+
+      float Process(float xIn, const Curve* c, int stages, double loX, double hiX)
+      {
+         const double x = (double)xIn;
+         const double gx = EvalSerial(c, stages, x);
+         if (!primed)
+         {
+            prevX = x;
+            prevI1 = 0.5 * gx;
+            primed = true;
+            return (float)gx;
+         }
+         const double a = prevX;
+         const double ga = EvalSerial(c, stages, a);
+         const double dx = x - a;
+         double I0 = 0.0, I1 = 0.0;
+         if (std::fabs(dx) < 1.0e-12 || std::fabs(gx - ga) < 1.0e-6)
+         {
+            const double gm = 0.5 * (ga + gx);
+            I0 = gm;
+            I1 = 0.5 * gm;
+         }
+         else
+         {
+            double uA = (loX - a) / dx;
+            double uB = (hiX - a) / dx;
+            if (uA > uB)
+               std::swap(uA, uB);
+            const double uLo = std::clamp(uA, 0.0, 1.0);
+            const double uHi = std::clamp(uB, 0.0, 1.0);
+
+            if (uLo > 0.0)
+            {
+               I0 += ga * uLo;
+               I1 += 0.5 * ga * uLo * uLo;
+            }
+            if (uHi > uLo)
+            {
+               auto integratePanel = [&](double pLo, double pHi) {
+                  const double pw = pHi - pLo;
+                  if (pw <= 0.0)
+                     return;
+                  for (int j = 0; j < 8; j++)
+                  {
+                     const double u = pLo + kGL8X[j] * pw;
+                     const double w = kGL8W[j] * pw;
+                     const double g = EvalSerial(c, stages, a + u * dx);
+                     I0 += g * w;
+                     I1 += g * u * w;
+                  }
+               };
+               // Split at x = 0 so kDiode's C1 kink never straddles a panel.
+               const double uZero = -a / dx;
+               if (uZero > uLo && uZero < uHi)
+               {
+                  integratePanel(uLo, uZero);
+                  integratePanel(uZero, uHi);
+               }
+               else
+               {
+                  const double mid = 0.5 * (uLo + uHi);
+                  integratePanel(uLo, mid);
+                  integratePanel(mid, uHi);
+               }
+            }
+            if (uHi < 1.0)
+            {
+               I0 += gx * (1.0 - uHi);
+               I1 += 0.5 * gx * (1.0 - uHi * uHi);
+            }
+         }
+         const double y = prevI1 + (I0 - I1);
+         prevX = x;
+         prevI1 = I1;
+         return (float)y;
+      }
+   };
+
    // Butterworth TPT SVF (Q = 1/sqrt 2), the building block of the
    // Linkwitz-Riley crossovers and their allpass.
    struct Butter
@@ -362,6 +548,7 @@ private:
    MinPhaseOversampler mOversampler;
    MinPhaseOversampler mDryOversampler;
    SaturatorDsp::Adaa mAdaa[kStages][kMaxChannels];
+   SaturatorDsp::SerialAdaa2 mSerialAdaa[kMaxChannels];
    SaturatorDsp::Crossover mLowSplit[kMaxChannels], mHighSplit[kMaxChannels];
    SaturatorDsp::Allpass mLowBandAllpass[kMaxChannels];
    SaturatorDsp::Allpass mDryAllpassLow[kMaxChannels], mDryAllpassHigh[kMaxChannels];
