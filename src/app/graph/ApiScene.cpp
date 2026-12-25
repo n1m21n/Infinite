@@ -65,10 +65,11 @@ namespace app::api
       ++sFrame;
       ++mSteps;
       Transport::Instance().SetOfflineVideoTime(Seconds());
-      ApplyModulationAndPalette(sFrame);
+      seen |= sAll;
+      ApplyModulationAndPalette(sFrame, false, seen);
       for (GraphNode& gn : gNodes)
          if (gn.node != nullptr && !gn.node->bypassed)
-            seen || sAll ? gn.node->CookIfNeeded(sFrame) : gn.node->CookUnseen(sFrame);
+            seen ? gn.node->CookIfNeeded(sFrame) : gn.node->CookUnseen(sFrame);
    }
 
    namespace

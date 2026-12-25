@@ -171,7 +171,7 @@ void RefreshParamDriverFlags()
 // The crawler (selftest/UiAudit.cpp) holds every bound value still, so a value that changes after a click was the click.
 bool gModulationFrozen = false;
 
-void ApplyModulationAndPalette(int frameId, bool isNormalFrame)
+void ApplyModulationAndPalette(int frameId, bool isNormalFrame, bool seen)
 {
    // Live: pin this frame's clock to where the audio is now, interpolated
    // between audio callbacks, so every modulator read below sees the frame's
@@ -816,7 +816,7 @@ void ApplyModulationAndPalette(int frameId, bool isNormalFrame)
            (gView2DOpen && dynamic_cast<Scene2DNode*>(gn.node.get()) != nullptr)))
       {
          CookProbe::Scope probe(gn.node.get());
-         gn.node->CookIfNeeded(frameId);
+         seen ? gn.node->CookIfNeeded(frameId) : gn.node->CookUnseen(frameId);
       }
    }
 

@@ -43,6 +43,15 @@ Locked 2026-12-24, before the engine was changed. Patches: the split of `docs/re
 
 Intervals: 95 %, bootstrap over patches.
 
+### 3.1 Settled on the practice patches
+
+- **Declared as drawing nothing on an unseen frame:** filters, Output (unless it records), Blend, Layer Stack, Color Ramp, Curves, Shape, Ramp, Noise, Formula (not Shadertoy mode), Field Pixel without state, Render 3D and 3D View without motion blur, path tracing or the live engines. Everything else keeps the default and draws.
+- **Left at the default on purpose:** Text (draws differently once it has stood still for a while), Switcher (a launch waiting for the beat), every simulation, Trails.
+- Field Pixel was still drawn on every frame at first, by the loop that keeps thumbnails alive. The test of the engine found it: a declaration broken on purpose was not noticed. That loop now follows the same rule. The first practice rows are kept in `data/calibration_first_build.jsonl`; the `seen` rows were measured again, the `all` rows are from the first build, whose old way is the same.
+- `tests/headless/session/test_unseen.py` holds one piece per trap. With the declarations of motion blur, kernel state and kernel `dt` broken on purpose it fails for each.
+- A patch whose first `all` run does not finish gets no second one: it could not be judged anyway.
+- **Method locked** after the second practice run: 20 of 20 steady patches the same, median speed-up 11.9 on the 9 slow ones (`data/calibration_scores.json`). Held-out patches are measured with the app and scripts of the commit that adds this line.
+
 ## 4. Results
 
 Not measured yet.

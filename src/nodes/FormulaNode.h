@@ -33,6 +33,7 @@ public:
    int GetOutputWidth() const override { return mOut.w; }
    int GetOutputHeight() const override { return mOut.h; }
    void CookIfNeeded(int frameId) override;
+   void CookUnseen(int frameId) override;
 
    // Recompiles from `formula`. Returns false and fills LastError() on failure,
    // leaving the previously-working program active.

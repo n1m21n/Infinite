@@ -1,0 +1,354 @@
+{
+ "set": "calibration",
+ "patches": 26,
+ "timed": 26,
+ "slow_with_all": 9,
+ "all_did_not_finish": 0,
+ "steady_and_judged": 20,
+ "same": 20,
+ "not_the_same": [],
+ "not_steady": [
+  "assets/examples/bci_alpha_bell.inf",
+  "assets/examples/bci_neurofeedback_loop.inf",
+  "assets/examples/bci_percussive_semg.inf",
+  "assets/examples/bci_symphonic_patch.inf",
+  "assets/templates/compositing.inf",
+  "assets/templates/handheld.inf"
+ ],
+ "rates": {
+  "median speed-up where all is slow": {
+   "value": 11.9154,
+   "95": [
+    9.8253,
+    13.4863
+   ]
+  },
+  "within 30 s, seen": {
+   "value": 0.9231,
+   "95": [
+    0.8077,
+    1.0
+   ]
+  },
+  "within 30 s, all": {
+   "value": 0.6538,
+   "95": [
+    0.4615,
+    0.8077
+   ]
+  },
+  "slower by 10 % and half a second": {
+   "value": 0.0,
+   "95": [
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "total_s": {
+  "seen": 280.8,
+  "all": 3611.1
+ },
+ "rows": [
+  {
+   "patch": "assets/examples/3d_starter.inf",
+   "seen_s": 56.19,
+   "all_s": 830.71,
+   "all_over": false,
+   "seen_over": false,
+   "steady": true,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "assets/examples/authoring/audio.inf",
+   "seen_s": 1.35,
+   "all_s": 1.36,
+   "all_over": false,
+   "seen_over": false,
+   "steady": true,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "assets/examples/authoring/modulation.inf",
+   "seen_s": 1.15,
+   "all_s": 4.82,
+   "all_over": false,
+   "seen_over": false,
+   "steady": true,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "assets/examples/bci_alpha_bell.inf",
+   "seen_s": 9.16,
+   "all_s": 90.0,
+   "all_over": false,
+   "seen_over": false,
+   "steady": false,
+   "same": false,
+   "differs": [
+    "out"
+   ],
+   "errors": []
+  },
+  {
+   "patch": "assets/examples/bci_neurofeedback_loop.inf",
+   "seen_s": 3.5,
+   "all_s": 42.52,
+   "all_over": false,
+   "seen_over": false,
+   "steady": false,
+   "same": false,
+   "differs": [
+    "out"
+   ],
+   "errors": []
+  },
+  {
+   "patch": "assets/examples/bci_percussive_semg.inf",
+   "seen_s": 3.63,
+   "all_s": 40.41,
+   "all_over": false,
+   "seen_over": false,
+   "steady": false,
+   "same": false,
+   "differs": [
+    "out",
+    "speaker"
+   ],
+   "errors": []
+  },
+  {
+   "patch": "assets/examples/bci_symphonic_patch.inf",
+   "seen_s": 3.86,
+   "all_s": 40.09,
+   "all_over": false,
+   "seen_over": false,
+   "steady": false,
+   "same": false,
+   "differs": [
+    "out",
+    "speaker"
+   ],
+   "errors": []
+  },
+  {
+   "patch": "assets/examples/sound/keysnap-sync-harmony.inf",
+   "seen_s": 1.76,
+   "all_s": 2.2,
+   "all_over": false,
+   "seen_over": false,
+   "steady": true,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "assets/examples/sound/shape-resonator-strike.inf",
+   "seen_s": 1.83,
+   "all_s": 1.99,
+   "all_over": false,
+   "seen_over": false,
+   "steady": true,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "assets/examples/sound/spectrum-slide-morph.inf",
+   "seen_s": 2.02,
+   "all_s": 2.2,
+   "all_over": false,
+   "seen_over": false,
+   "steady": true,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "assets/templates/3d.inf",
+   "seen_s": 16.91,
+   "all_s": 103.53,
+   "all_over": false,
+   "seen_over": false,
+   "steady": true,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "assets/templates/audio-effects.inf",
+   "seen_s": 0.48,
+   "all_s": 0.46,
+   "all_over": false,
+   "seen_over": false,
+   "steady": true,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "assets/templates/compositing.inf",
+   "seen_s": 14.27,
+   "all_s": 17.19,
+   "all_over": false,
+   "seen_over": false,
+   "steady": false,
+   "same": false,
+   "differs": [
+    "out"
+   ],
+   "errors": []
+  },
+  {
+   "patch": "assets/templates/effects.inf",
+   "seen_s": 8.0,
+   "all_s": 97.51,
+   "all_over": false,
+   "seen_over": false,
+   "steady": true,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "assets/templates/field.inf",
+   "seen_s": 6.5,
+   "all_s": 77.45,
+   "all_over": false,
+   "seen_over": false,
+   "steady": true,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "assets/templates/first-image.inf",
+   "seen_s": 2.51,
+   "all_s": 23.75,
+   "all_over": false,
+   "seen_over": false,
+   "steady": true,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "assets/templates/first-music-image.inf",
+   "seen_s": 1.38,
+   "all_s": 5.21,
+   "all_over": false,
+   "seen_over": false,
+   "steady": true,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "assets/templates/first-sound.inf",
+   "seen_s": 0.54,
+   "all_s": 0.36,
+   "all_over": false,
+   "seen_over": false,
+   "steady": true,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "assets/templates/handheld.inf",
+   "seen_s": 140.13,
+   "all_s": 2197.52,
+   "all_over": false,
+   "seen_over": false,
+   "steady": false,
+   "same": false,
+   "differs": [
+    "out"
+   ],
+   "errors": []
+  },
+  {
+   "patch": "assets/templates/macros.inf",
+   "seen_s": 0.93,
+   "all_s": 1.28,
+   "all_over": false,
+   "seen_over": false,
+   "steady": true,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "assets/templates/modulators.inf",
+   "seen_s": 1.03,
+   "all_s": 5.7,
+   "all_over": false,
+   "seen_over": false,
+   "steady": true,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "assets/templates/notes.inf",
+   "seen_s": 0.3,
+   "all_s": 0.28,
+   "all_over": false,
+   "seen_over": false,
+   "steady": true,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "assets/templates/prediction.inf",
+   "seen_s": 0.32,
+   "all_s": 0.37,
+   "all_over": false,
+   "seen_over": false,
+   "steady": true,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "assets/templates/source.inf",
+   "seen_s": 2.43,
+   "all_s": 23.55,
+   "all_over": false,
+   "seen_over": false,
+   "steady": true,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "assets/templates/synths.inf",
+   "seen_s": 0.16,
+   "all_s": 0.15,
+   "all_over": false,
+   "seen_over": false,
+   "steady": true,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "assets/templates/utility.inf",
+   "seen_s": 0.51,
+   "all_s": 0.46,
+   "all_over": false,
+   "seen_over": false,
+   "steady": true,
+   "same": true,
+   "differs": [],
+   "errors": []
+  }
+ ]
+}

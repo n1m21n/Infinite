@@ -547,6 +547,14 @@ bool FormulaNode::Apply()
    return true;
 }
 
+void FormulaNode::CookUnseen(int frameId)
+{
+   if (IsShadertoy() || mProgram == 0)
+      CookIfNeeded(frameId);   // buffers and iFrame go on from frame to frame
+   else if (animate)
+      mClock = (float)Transport::Instance().Seconds();   // it stays there when `animate` goes off
+}
+
 void FormulaNode::CookIfNeeded(int frameId)
 {
    if (mLastCookFrame == frameId)

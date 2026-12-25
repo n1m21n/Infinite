@@ -5,7 +5,7 @@
 
 One row per patch and way goes to data/<set>.jsonl, with the hash of every output and the time. score.py judges.
 The new way runs first over all patches, then the old way, so a slow old run never sits beside only fast new ones of
-its own patch. --resume keeps the rows already there.
+its own patch. --resume keeps the rows already there. A patch whose first old run did not finish gets no second one.
 """
 import argparse, json, multiprocessing, os, pathlib, signal, sys, time
 
@@ -16,7 +16,6 @@ from session import Session  # noqa: E402
 
 DATA = HERE.parent / "data"
 CORPUS = ROOT / "docs/research/proof-of-done/data/corpus.json"
-WAYS = ("seen", "all", "all again")
 LIMIT = 60 * 60
 
 
@@ -70,6 +69,8 @@ if __name__ == "__main__":
         have = {(r["patch"], r["way"]) for r in map(json.loads, out.read_text().splitlines())}
     os.environ.setdefault("LP_NUM_THREADS", "1")
     with open(out, "a" if a.resume else "w") as f, multiprocessing.Pool(a.jobs, maxtasksperchild=1) as pool:
-        for row in pool.imap_unordered(one, [(p, w) for w in WAYS for p in paths if (p, w) not in have], chunksize=1):
-            f.write(json.dumps(row, sort_keys=True) + "\n")
-            f.flush()
+        for ways in (("seen",), ("all",), ("all again",)):
+            over = {r["patch"] for r in map(json.loads, out.read_text().splitlines()) if "over" in r and r["way"] == "all"}
+            for row in pool.imap_unordered(one, [(p, w) for w in ways for p in paths if (p, w) not in have and p not in over], chunksize=1):
+                f.write(json.dumps(row, sort_keys=True) + "\n")
+                f.flush()

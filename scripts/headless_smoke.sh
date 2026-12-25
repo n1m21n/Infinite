@@ -709,7 +709,10 @@ case "$BIN" in *.com|*.exe) ;; *)
   check "proof: receipts, stray changes, forged receipts (tests/headless/proof)" $rc
   INFINITE_BIN="$BIN" python3 "$ROOT/tests/headless/session/test_session.py" > "$OUT/session.log" 2>&1; rc=$?
   [ $rc = 0 ] || tail -30 "$OUT/session.log"
-  check "session: whole control lists, no pile of undrawn frames (tests/headless/session)" $rc ;;
+  check "session: whole control lists, no pile of undrawn frames (tests/headless/session)" $rc
+  INFINITE_BIN="$BIN" python3 "$ROOT/tests/headless/session/test_unseen.py" > "$OUT/unseen.log" 2>&1; rc=$?
+  [ $rc = 0 ] || tail -30 "$OUT/unseen.log"
+  check "session: frames nobody looks at change nothing (tests/headless/session)" $rc ;;
 esac
 
 rm -rf "$OUT"

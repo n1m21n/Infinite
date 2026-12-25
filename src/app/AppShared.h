@@ -6970,7 +6970,8 @@ float ArrangeClipBypassBaseValue(const ParamRef& ref, const Modulation::Source& 
 
 void RefreshParamDriverFlags();
 
-void ApplyModulationAndPalette(int frameId, bool isNormalFrame = false);
+// `seen` false: a frame of an offline run nobody looks at (INode::CookUnseen).
+void ApplyModulationAndPalette(int frameId, bool isNormalFrame = false, bool seen = true);
 extern bool gModulationFrozen;   // crawler only: bound values are not written
 // Plugin mode (docs/plans/vst-au/README.md 8.2): host slots -> bound Macros, Macro turns -> host
 // edits, slot names -> host. Start of the modulation pass, main thread (src/app/frame/HostSlots.cpp).
