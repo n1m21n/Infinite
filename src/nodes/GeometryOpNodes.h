@@ -896,6 +896,7 @@ public:
    float GpuInstanceSizeScale() const;
    Mat4 GpuInstanceShapeModel() const { return mBuiltShapeModel; }
    unsigned long long InstanceRevision() const { return mInstanceRevision; }
+   unsigned long long InstanceColorRevision() const { return mColorRevision; }
    size_t TriangleCount() const;
 
    int pointMode = 2;      // vertices / edges / faces
@@ -964,7 +965,7 @@ private:
    // the final per-instance matrix. The sampled poses (translation * basis *
    // rotation) and the per-point scale jitter are cached so a scale-only change
    // skips mesh transform, welding, sampling and random generation.
-   void ApplyScale();
+   void ApplyScale() const;
    // The cloud path's matrices, from GetPointCloud(); deferred while the
    // cloud is on the GPU (mCloudStale) until a CPU consumer asks.
    void BuildCloudTransforms() const;
@@ -978,11 +979,12 @@ private:
    bool mGpuCloud = false;          // this cook's cloud came with GPU points
    bool mPlacedByOwner = false;     // SetCopies: a cook leaves the list alone
    mutable bool mCloudStale = false; // mTransforms not yet built for it
-   std::vector<Mat4> mPoses;       // mesh-sampling path only
-   std::vector<float> mScaleJitter; // 1 + (r0 - 0.5) * 2 * scaleRandom, per pose
-   bool mPosesValid = false;
-   Mat4 mPoseShapeModel;
+   mutable std::vector<Mat4> mPoses;       // cached poses (no scale) for mesh and CPU cloud paths
+   mutable std::vector<float> mScaleJitter; // per-pose scale factor (includes p.scale on clouds)
+   mutable bool mPosesValid = false;
+   mutable Mat4 mPoseShapeModel;
    unsigned long long mInstanceRevision = 0;
+   unsigned long long mColorRevision = 0;
    mutable unsigned long long mMaterialRevision = 0;
    mutable size_t mLastMaterialHash = 0;
    Mesh mEmpty;

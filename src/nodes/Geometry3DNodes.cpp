@@ -3798,6 +3798,7 @@ void Render3DNode::CookOnce(int frameId)
       {
          gpu.meshRevision = 0;
          gpu.instanceRevision = 0;
+         gpu.instanceColorRevision = 0;
          gpu.instanceGroupMatrix = Mat4::Identity();
          gpu.source = cloud;
 
@@ -3902,6 +3903,7 @@ void Render3DNode::CookOnce(int frameId)
             gpu.instanceAttribsOn = false;
          }
          gpu.instanceRevision = 0;
+         gpu.instanceColorRevision = 0;
          gpu.instanceCount = 0;
          gpu.hasBounds = false;
          if (!gpuDraw)
@@ -4151,6 +4153,7 @@ void Render3DNode::CookOnce(int frameId)
       {
          gpu.meshRevision = 0;
          gpu.instanceRevision = 0;
+         gpu.instanceColorRevision = 0;
          gpu.instanceGroupMatrix = Mat4::Identity();
          gpu.source = source;
       }
@@ -4425,6 +4428,7 @@ void Render3DNode::CookOnce(int frameId)
                }
                uploadXforms = &sorted;
             }
+            const bool sortDirty = sortInstances != gpu.instanceSorted || (sortInstances && eyeMoved);
             gpu.instanceSorted = sortInstances;
             gpu.instanceSortEye[0] = eye[0];
             gpu.instanceSortEye[1] = eye[1];
@@ -4446,22 +4450,30 @@ void Render3DNode::CookOnce(int frameId)
             // packed into the transform, so the common case - instances sharing
             // one material - uploads nothing extra at all.
             const std::vector<float>& colors = (!sorted.empty() && colorsPerInstance) ? sortedColors : srcColors;
+            const unsigned long long colorRevision = instancer->InstanceColorRevision();
             if (!colors.empty())
             {
-               if (gpu.instanceColorVbo == 0)
-                  glGenBuffers(1, &gpu.instanceColorVbo);
-               glBindBuffer(GL_ARRAY_BUFFER, gpu.instanceColorVbo);
-               glBufferData(GL_ARRAY_BUFFER, colors.size() * sizeof(float), colors.data(),
-                            GL_STATIC_DRAW);
-               Bench::GpuMem::RecordBuffer(gpu.instanceColorVbo, Bench::GpuMemCategory::InstanceBuffers, colors.size() * sizeof(float), "Render3D_InstanceColor");
-               glEnableVertexAttribArray(7);
-               glVertexAttribPointer(7, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
-               glVertexAttribDivisor(7, 1);
+               const bool colorDirty = colorRevision != gpu.instanceColorRevision || !gpu.instanceAttribsOn ||
+                                       sortDirty || gpu.instanceColorVbo == 0;
+               if (colorDirty)
+               {
+                  if (gpu.instanceColorVbo == 0)
+                     glGenBuffers(1, &gpu.instanceColorVbo);
+                  glBindBuffer(GL_ARRAY_BUFFER, gpu.instanceColorVbo);
+                  glBufferData(GL_ARRAY_BUFFER, colors.size() * sizeof(float), colors.data(),
+                               GL_STATIC_DRAW);
+                  Bench::GpuMem::RecordBuffer(gpu.instanceColorVbo, Bench::GpuMemCategory::InstanceBuffers, colors.size() * sizeof(float), "Render3D_InstanceColor");
+                  glEnableVertexAttribArray(7);
+                  glVertexAttribPointer(7, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+                  glVertexAttribDivisor(7, 1);
+                  gpu.instanceColorRevision = colorRevision;
+               }
             }
             else
             {
                glDisableVertexAttribArray(7);
                glVertexAttribDivisor(7, 0);
+               gpu.instanceColorRevision = 0;
             }
             gpu.instanceColored = !colors.empty();
 

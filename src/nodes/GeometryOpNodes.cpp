@@ -1430,6 +1430,9 @@ void InstanceOnPointsNode::BuildCloudTransforms() const
    mCloudStale = false;
    mTransforms.clear();
    mColors.clear();
+   mPoses.clear();
+   mScaleJitter.clear();
+   mPosesValid = false;
    const std::vector<Particle>* cloud = cloudSource ? cloudSource->GetPointCloud() : nullptr;
    if (cloud == nullptr)
       return;
@@ -1439,8 +1442,20 @@ void InstanceOnPointsNode::BuildCloudTransforms() const
    const Mat4 cm = cloudSource->GetModelMatrix();
    const bool ident = (cm == Mat4::Identity());
    float nm[9];
-   cm.NormalMatrix(nm);
-   mTransforms.reserve(cloud->size());
+   if (!ident)
+      cm.NormalMatrix(nm);
+   const bool cachePoses = !mGpuCloud;
+   const bool shapeIdent = (mBuiltShapeModel == Mat4::Identity());
+   if (cachePoses)
+   {
+      mPoses.reserve(cloud->size());
+      mScaleJitter.reserve(cloud->size());
+      mPoseShapeModel = mBuiltShapeModel;
+   }
+   else
+   {
+      mTransforms.reserve(cloud->size());
+   }
    mColors.reserve(cloud->size() * 3);
    int i = 0;
    for (const Particle& p : *cloud)
@@ -1458,13 +1473,31 @@ void InstanceOnPointsNode::BuildCloudTransforms() const
          wn[1] = nm[1]*p.nx + nm[4]*p.ny + nm[7]*p.nz;
          wn[2] = nm[2]*p.nx + nm[5]*p.ny + nm[8]*p.nz;
       }
-      const float s = instanceScale * p.scale * (1.0f + (Rand01(seed, i * 3) - 0.5f) * 2.0f * scaleRandom);
-      const Mat4 m = Mat4::Multiply(PointPose(wp, wn, i), Mat4::Scale(s, s, s));
-      mTransforms.push_back(Mat4::Multiply(m, mBuiltShapeModel));
+      const float jitter = p.scale * (1.0f + (Rand01(seed, i * 3) - 0.5f) * 2.0f * scaleRandom);
+      const Mat4 pose = PointPose(wp, wn, i);
+      if (cachePoses)
+      {
+         mPoses.push_back(pose);
+         mScaleJitter.push_back(jitter);
+      }
+      else
+      {
+         const float s = instanceScale * jitter;
+         Mat4 scaled = pose;
+         scaled.m[0] *= s; scaled.m[1] *= s; scaled.m[2] *= s;
+         scaled.m[4] *= s; scaled.m[5] *= s; scaled.m[6] *= s;
+         scaled.m[8] *= s; scaled.m[9] *= s; scaled.m[10] *= s;
+         mTransforms.push_back(shapeIdent ? scaled : Mat4::Multiply(scaled, mBuiltShapeModel));
+      }
       mColors.push_back(p.r);
       mColors.push_back(p.g);
       mColors.push_back(p.b);
       i++;
+   }
+   if (cachePoses)
+   {
+      mPosesValid = true;
+      ApplyScale();
    }
 }
 
@@ -1549,6 +1582,7 @@ void InstanceOnPointsNode::Rebuild()
    mPoses.clear();
    mScaleJitter.clear();
    mPosesValid = false;
+   mColorRevision = NextMeshRevision();
 
    // A scatter (Distribute Points, a Transform of one) wired into `points` is used as it is: its cloud stands in
    // for vertices, so no Points to Vertices is needed in between.
@@ -1650,13 +1684,18 @@ void InstanceOnPointsNode::Rebuild()
    ApplyScale();
 }
 
-void InstanceOnPointsNode::ApplyScale()
+void InstanceOnPointsNode::ApplyScale() const
 {
    mTransforms.resize(mPoses.size());
+   const bool shapeIdent = (mPoseShapeModel == Mat4::Identity());
    for (size_t i = 0; i < mPoses.size(); i++)
    {
       const float s = instanceScale * mScaleJitter[i];
-      mTransforms[i] = Mat4::Multiply(Mat4::Multiply(mPoses[i], Mat4::Scale(s, s, s)), mPoseShapeModel);
+      Mat4 scaled = mPoses[i];
+      scaled.m[0] *= s; scaled.m[1] *= s; scaled.m[2] *= s;
+      scaled.m[4] *= s; scaled.m[5] *= s; scaled.m[6] *= s;
+      scaled.m[8] *= s; scaled.m[9] *= s; scaled.m[10] *= s;
+      mTransforms[i] = shapeIdent ? scaled : Mat4::Multiply(scaled, mPoseShapeModel);
    }
 }
 
@@ -1666,6 +1705,7 @@ void InstanceOnPointsNode::SetCopies(std::vector<Mat4> transforms, std::vector<f
    mTransforms = std::move(transforms);
    mColors = std::move(colors);
    mInstanceRevision = NextMeshRevision();
+   mColorRevision = mInstanceRevision;
 }
 
 void InstanceOnPointsNode::CookIfNeeded(int frameId)
@@ -1717,7 +1757,13 @@ void InstanceOnPointsNode::CookIfNeeded(int frameId)
    if (!poseDirty && !scaleDirty)
       return;
 
-   if (!poseDirty && mPosesValid && cloudSource == nullptr)
+   if (!poseDirty && mGpuCloud)
+   {
+      // GPU vertex shader reads GpuInstanceSizeScale() live every frame;
+      // defer the CPU list until a CPU consumer asks.
+      mCloudStale = true;
+   }
+   else if (!poseDirty && mPosesValid)
       ApplyScale();
    else
       Rebuild();

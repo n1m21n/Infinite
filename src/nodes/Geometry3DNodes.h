@@ -1057,6 +1057,7 @@ private:
       const void* source = nullptr;
       unsigned long long meshRevision = 0;
       unsigned long long instanceRevision = 0;
+      unsigned long long instanceColorRevision = 0;
       int indexCount = 0;
       // Vertex count, used instead of indexCount to draw a vertices-only mesh
       // (Points to Vertices' output - no edges, no faces) as GL_POINTS rather

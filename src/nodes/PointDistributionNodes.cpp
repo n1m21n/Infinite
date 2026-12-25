@@ -490,6 +490,25 @@ unsigned long long DistributePointsInGridNode::PointRevision()
    return mMeshRevision;
 }
 
+DistributePointsInGridNode::~DistributePointsInGridNode()
+{
+   GpuPointsGL::DestroyTarget(mGpuTarget);
+}
+
+const GpuPoints* DistributePointsInGridNode::GetGpuPoints()
+{
+   if (bypassed || !GpuPointsGL::Enabled())
+      return nullptr;
+   RebuildIfNeeded();
+   if (mGpuUploadedRevision != mMeshRevision)
+   {
+      mGpuUploadedRevision = mMeshRevision;
+      mGpuValid = GpuPointsGL::Upload(mGpuTarget, mGpuPoints, mPoints, PointBaseSize(), "DistributePointsInGrid_GpuPoints");
+      mGpuPoints.revision = mMeshRevision;
+   }
+   return mGpuValid ? &mGpuPoints : nullptr;
+}
+
 Material DistributePointsInGridNode::GetMaterial() const
 {
    Material m;
