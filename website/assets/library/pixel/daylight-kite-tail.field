@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Daylight Kite Tail",
+    "author": "Infinite",
+    "description": "A bright paper kite swaying across a clear sky with colour ribbon bows trailing in the wind.",
+    "domain": "pixel",
+    "palette": "connection-daylight",
+    "reference_loop": "taste-fish-climb-a-wheel-and-become-bird"
+  },
+  "device": {
+    "code": "param float kite_sway = 0.045 [0.01, 0.12];\nparam float ribbon_wave = 0.048 [0.01, 0.12];\n\nvec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nvec3 col = mix(vec3(1.000, 0.788, 0.812), vec3(0.369, 0.690, 1.000), smoothstep(-0.46, 0.28, p.y));\nfloat kx = 0.14 + kite_sway * sin(t * 1.1);\nfloat ky = 0.12 + 0.03 * cos(t * 1.6);\nvec2 q = p - vec2(kx, ky);\nfloat kite = abs(q.x / 0.165) + abs(q.y / 0.225);\ncol = mix(col, vec3(0.941, 0.090, 0.478), smoothstep(1.02, 0.98, kite));\ncolor = vec4(col, 1.0);",
+    "params": {
+      "kite_sway": 0.045,
+      "ribbon_wave": 0.048
+    }
+  }
+}

@@ -21919,7 +21919,121 @@
       "file": "assets/library/pixel/rust-canyon-bands.field",
       "preview": "assets/library/previews/rust-canyon-bands.jpg",
       "bytes": 1026
+    },
+    {
+      "id": "daylight-kite-tail",
+      "name": "Daylight Kite Tail",
+      "kind": "Generator",
+      "tags": [
+        "kite",
+        "sky",
+        "playful",
+        "daylight"
+      ],
+      "description": "A bright paper kite swaying across a clear sky with colour ribbon bows trailing in the wind.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 2,
+      "file": "assets/library/pixel/daylight-kite-tail.field",
+      "preview": "assets/library/previews/daylight-kite-tail.jpg",
+      "bytes": 975
+    },
+    {
+      "id": "cable-patch-loops",
+      "name": "Cable Patch Loops",
+      "kind": "Generator",
+      "tags": [
+        "cables",
+        "synth",
+        "studio",
+        "loop"
+      ],
+      "description": "Bright braided patch cords looping between studio jacks and swaying softly to the beat.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 2,
+      "file": "assets/library/pixel/cable-patch-loops.field",
+      "preview": "assets/library/previews/cable-patch-loops.jpg",
+      "bytes": 795
+    },
+    {
+      "id": "crosswalk-rain-stripes",
+      "name": "Crosswalk Rain Stripes",
+      "kind": "Generator",
+      "tags": [
+        "rain",
+        "street",
+        "stripes",
+        "ripple"
+      ],
+      "description": "Wet painted street stripes seen from above with glowing rain ripples spreading across puddles.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 2,
+      "file": "assets/library/pixel/crosswalk-rain-stripes.field",
+      "preview": "assets/library/previews/crosswalk-rain-stripes.jpg",
+      "bytes": 907
+    },
+    {
+      "id": "cobalt-ferris-lights",
+      "name": "Cobalt Ferris Lights",
+      "kind": "Generator",
+      "tags": [
+        "wheel",
+        "lights",
+        "evening",
+        "warm"
+      ],
+      "description": "A slow evening fairground wheel glowing in warm butter yellow against a deep cobalt sky.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 2,
+      "file": "assets/library/pixel/cobalt-ferris-lights.field",
+      "preview": "assets/library/previews/cobalt-ferris-lights.jpg",
+      "bytes": 875
+    },
+    {
+      "id": "olive-brick-courtyard",
+      "name": "Olive Brick Courtyard",
+      "kind": "Generator",
+      "tags": [
+        "tiles",
+        "fountain",
+        "warm",
+        "calm"
+      ],
+      "description": "Sunlit terracotta and olive tiles surrounding a calm courtyard fountain with gentle ripples.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 2,
+      "file": "assets/library/pixel/olive-brick-courtyard.field",
+      "preview": "assets/library/previews/olive-brick-courtyard.jpg",
+      "bytes": 800
+    },
+    {
+      "id": "riso-drum-dial",
+      "name": "Riso Drum Dial",
+      "kind": "Generator",
+      "tags": [
+        "drum",
+        "print",
+        "dots",
+        "beat"
+      ],
+      "description": "A playful print-style drum dial with turning dot rings and a bouncing yellow clock hand.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 2,
+      "file": "assets/library/pixel/riso-drum-dial.field",
+      "preview": "assets/library/previews/riso-drum-dial.jpg",
+      "bytes": 824
     }
   ],
-  "count": 1044
+  "count": 1050
 }

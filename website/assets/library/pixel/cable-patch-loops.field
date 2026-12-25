@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Cable Patch Loops",
+    "author": "Infinite",
+    "description": "Bright braided patch cords looping between studio jacks and swaying softly to the beat.",
+    "domain": "pixel",
+    "palette": "connection-cable",
+    "reference_loop": "taste-five-serpents-braid-a-turning-mand"
+  },
+  "device": {
+    "code": "param float cable_sag = 0.26 [0.10, 0.42];\nparam float cable_sway = 0.032 [0.00, 0.08];\n\nvec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nvec3 col = vec3(0.863, 0.875, 0.894);\nvec2 a = vec2(-0.52, 0.22);\nvec2 b = vec2(0.00, -0.02);\nvec2 c = vec2(0.5 * (a.x + b.x) + cable_sway * sin(t * 1.5), -cable_sag);\ncolor = vec4(col, 1.0);",
+    "params": {
+      "cable_sag": 0.26,
+      "cable_sway": 0.032
+    }
+  }
+}

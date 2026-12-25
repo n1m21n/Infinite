@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Riso Drum Dial",
+    "author": "Infinite",
+    "description": "A playful print-style drum dial with turning dot rings and a bouncing yellow clock hand.",
+    "domain": "pixel",
+    "palette": "riso-pop",
+    "reference_loop": "taste-thermal-metronome-beats-out-concen"
+  },
+  "device": {
+    "code": "param float hand_speed = 1.15 [0.20, 3.00];\nparam float dot_scale = 22.0 [10.0, 36.0];\n\nvec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nfloat rad = length(p);\nvec3 col = vec3(0.965, 0.918, 0.824);\ncol = mix(col, vec3(0.114, 0.071, 0.086), smoothstep(0.362, 0.354, rad));\ncol = mix(col, vec3(0.965, 0.918, 0.824), smoothstep(0.348, 0.340, rad));\ncolor = vec4(col, 1.0);",
+    "params": {
+      "hand_speed": 1.15,
+      "dot_scale": 22.0
+    }
+  }
+}

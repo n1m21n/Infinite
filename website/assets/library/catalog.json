@@ -1,7 +1,7 @@
 {
  "name": "Infinite Library",
  "url": "https://infinitedevices.org/library.html",
- "count": 1550,
+ "count": 1556,
  "items": [
   {
    "id": "first-sound",
@@ -20152,6 +20152,84 @@
    "preview": "https://infinitedevices.org/assets/library/previews/rust-canyon-bands.jpg",
    "sample": "",
    "page": "https://infinitedevices.org/library/rust-canyon-bands.html"
+  },
+  {
+   "id": "daylight-kite-tail",
+   "name": "Daylight Kite Tail",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "A bright paper kite swaying across a clear sky with colour ribbon bows trailing in the wind.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/daylight-kite-tail.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/daylight-kite-tail.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/daylight-kite-tail.html"
+  },
+  {
+   "id": "cable-patch-loops",
+   "name": "Cable Patch Loops",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Bright braided patch cords looping between studio jacks and swaying softly to the beat.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/cable-patch-loops.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/cable-patch-loops.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/cable-patch-loops.html"
+  },
+  {
+   "id": "crosswalk-rain-stripes",
+   "name": "Crosswalk Rain Stripes",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Wet painted street stripes seen from above with glowing rain ripples spreading across puddles.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/crosswalk-rain-stripes.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/crosswalk-rain-stripes.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/crosswalk-rain-stripes.html"
+  },
+  {
+   "id": "cobalt-ferris-lights",
+   "name": "Cobalt Ferris Lights",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "A slow evening fairground wheel glowing in warm butter yellow against a deep cobalt sky.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/cobalt-ferris-lights.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/cobalt-ferris-lights.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/cobalt-ferris-lights.html"
+  },
+  {
+   "id": "olive-brick-courtyard",
+   "name": "Olive Brick Courtyard",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Sunlit terracotta and olive tiles surrounding a calm courtyard fountain with gentle ripples.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/olive-brick-courtyard.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/olive-brick-courtyard.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/olive-brick-courtyard.html"
+  },
+  {
+   "id": "riso-drum-dial",
+   "name": "Riso Drum Dial",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "A playful print-style drum dial with turning dot rings and a bouncing yellow clock hand.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/riso-drum-dial.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/riso-drum-dial.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/riso-drum-dial.html"
   }
  ]
 }

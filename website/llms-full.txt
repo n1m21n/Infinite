@@ -916,6 +916,12 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Ember Record Spin](https://infinitedevices.org/library/ember-record-spin.html): Late-night spinning vinyl grooves with a crimson label, drifting sheen, and a slender resting tonearm. (file: https://infinitedevices.org/assets/library/pixel/ember-record-spin.field)
 - [Night Ink Lanterns](https://infinitedevices.org/library/night-ink-lanterns.html): Glowing magenta, teal, and gold paper lanterns drifting up through a dark night sky with swaying tassels. (file: https://infinitedevices.org/assets/library/pixel/night-ink-lanterns.field)
 - [Rust Canyon Bands](https://infinitedevices.org/library/rust-canyon-bands.html): Layered rust, stone, and rose canyon ridges under a soft pale evening sun and slow cloud ribbons. (file: https://infinitedevices.org/assets/library/pixel/rust-canyon-bands.field)
+- [Daylight Kite Tail](https://infinitedevices.org/library/daylight-kite-tail.html): A bright paper kite swaying across a clear sky with colour ribbon bows trailing in the wind. (file: https://infinitedevices.org/assets/library/pixel/daylight-kite-tail.field)
+- [Cable Patch Loops](https://infinitedevices.org/library/cable-patch-loops.html): Bright braided patch cords looping between studio jacks and swaying softly to the beat. (file: https://infinitedevices.org/assets/library/pixel/cable-patch-loops.field)
+- [Crosswalk Rain Stripes](https://infinitedevices.org/library/crosswalk-rain-stripes.html): Wet painted street stripes seen from above with glowing rain ripples spreading across puddles. (file: https://infinitedevices.org/assets/library/pixel/crosswalk-rain-stripes.field)
+- [Cobalt Ferris Lights](https://infinitedevices.org/library/cobalt-ferris-lights.html): A slow evening fairground wheel glowing in warm butter yellow against a deep cobalt sky. (file: https://infinitedevices.org/assets/library/pixel/cobalt-ferris-lights.field)
+- [Olive Brick Courtyard](https://infinitedevices.org/library/olive-brick-courtyard.html): Sunlit terracotta and olive tiles surrounding a calm courtyard fountain with gentle ripples. (file: https://infinitedevices.org/assets/library/pixel/olive-brick-courtyard.field)
+- [Riso Drum Dial](https://infinitedevices.org/library/riso-drum-dial.html): A playful print-style drum dial with turning dot rings and a bouncing yellow clock hand. (file: https://infinitedevices.org/assets/library/pixel/riso-drum-dial.field)
 
 ## Library: Sketch
 
@@ -2117,7 +2123,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 
 ## Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 257 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 263 live audio-reactive WebGL visuals, each with a copy-paste iframe
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Pearl Glow Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
 - [Hyperspace Tunnel](https://infinitedevices.org/embeds/hyperspace-tunnel.html): Radial stars and light streaks. The warp speeds up on the beat.
@@ -2375,3 +2381,9 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Ember Record Spin](https://infinitedevices.org/embeds/ember-record-spin.html): Late-night spinning vinyl grooves with a crimson label, drifting sheen, and a slender resting tonearm.
 - [Night Ink Lanterns](https://infinitedevices.org/embeds/night-ink-lanterns.html): Glowing magenta, teal, and gold paper lanterns drifting up through a dark night sky with swaying tassels.
 - [Rust Canyon Bands](https://infinitedevices.org/embeds/rust-canyon-bands.html): Layered rust, stone, and rose canyon ridges under a soft pale evening sun and slow cloud ribbons.
+- [Daylight Kite Tail](https://infinitedevices.org/embeds/daylight-kite-tail.html): A bright paper kite swaying across a clear sky with colour ribbon bows trailing in the wind.
+- [Cable Patch Loops](https://infinitedevices.org/embeds/cable-patch-loops.html): Bright braided patch cords looping between studio jacks and swaying softly to the beat.
+- [Crosswalk Rain Stripes](https://infinitedevices.org/embeds/crosswalk-rain-stripes.html): Wet painted street stripes seen from above with glowing rain ripples spreading across puddles.
+- [Cobalt Ferris Lights](https://infinitedevices.org/embeds/cobalt-ferris-lights.html): A slow evening fairground wheel glowing in warm butter yellow against a deep cobalt sky.
+- [Olive Brick Courtyard](https://infinitedevices.org/embeds/olive-brick-courtyard.html): Sunlit terracotta and olive tiles surrounding a calm courtyard fountain with gentle ripples.
+- [Riso Drum Dial](https://infinitedevices.org/embeds/riso-drum-dial.html): A playful print-style drum dial with turning dot rings and a bouncing yellow clock hand.

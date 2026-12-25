@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Crosswalk Rain Stripes",
+    "author": "Infinite",
+    "description": "Wet painted street stripes seen from above with glowing rain ripples spreading across puddles.",
+    "domain": "pixel",
+    "palette": "crosswalk",
+    "reference_loop": "teri-aankhon-mein-chrome-ring"
+  },
+  "device": {
+    "code": "param float ripple_speed = 0.24 [0.08, 0.60];\nparam float stripe_density = 18.0 [8.0, 28.0];\n\nvec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nfloat c = cos(-0.22), s = sin(-0.22);\nvec2 r = vec2(p.x * c - p.y * s, p.x * s + p.y * c);\nvec3 col = vec3(0.133, 0.137, 0.200);\nfloat stripe = smoothstep(-0.08, 0.08, sin(r.x * stripe_density)) * smoothstep(0.28, 0.25, abs(r.y));\ncol = mix(col, vec3(0.95), stripe * 0.92);\ncolor = vec4(col, 1.0);",
+    "params": {
+      "ripple_speed": 0.24,
+      "stripe_density": 18.0
+    }
+  }
+}

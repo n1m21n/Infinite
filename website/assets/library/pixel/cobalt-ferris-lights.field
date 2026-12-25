@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Cobalt Ferris Lights",
+    "author": "Infinite",
+    "description": "A slow evening fairground wheel glowing in warm butter yellow against a deep cobalt sky.",
+    "domain": "pixel",
+    "palette": "cobalt-yolk",
+    "reference_loop": "taste-celestial-astrolabe-rings-orbit-a-"
+  },
+  "device": {
+    "code": "param float wheel_speed = 0.22 [0.04, 0.70];\nparam float wheel_radius = 0.335 [0.18, 0.42];\n\nvec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nfloat rad = length(p - vec2(0.0, 0.02));\nvec3 col = mix(vec3(0.263, 0.204, 0.871), vec3(0.078, 0.059, 0.082), smoothstep(-0.35, 0.52, p.y) * 0.72);\ncol = mix(col, vec3(0.973, 0.863, 0.380), smoothstep(0.016, 0.008, abs(rad - wheel_radius)));\ncolor = vec4(col, 1.0);",
+    "params": {
+      "wheel_speed": 0.22,
+      "wheel_radius": 0.335
+    }
+  }
+}

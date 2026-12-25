@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Olive Brick Courtyard",
+    "author": "Infinite",
+    "description": "Sunlit terracotta and olive tiles surrounding a calm courtyard fountain with gentle ripples.",
+    "domain": "pixel",
+    "palette": "khatam-olive-brick",
+    "reference_loop": "teri-aankhon-mein-lotus-dial"
+  },
+  "device": {
+    "code": "param float tile_scale = 7.2 [3.0, 14.0];\nparam float ripple_rate = 2.6 [0.5, 6.0];\n\nvec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nvec2 a = vec2(p.x + p.y, p.x - p.y) * tile_scale;\nfloat checker = mod(floor(a.x) + floor(a.y), 2.0);\nvec3 col = mix(vec3(0.443, 0.404, 0.239), vec3(0.843, 0.259, 0.212), checker);\ncolor = vec4(col, 1.0);",
+    "params": {
+      "tile_scale": 7.2,
+      "ripple_rate": 2.6
+    }
+  }
+}

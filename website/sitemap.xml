@@ -4,7 +4,7 @@
   <url><loc>https://infinitedevices.org/manual/</loc><lastmod>2026-12-09</lastmod><priority>0.9</priority></url>
   <url><loc>https://infinitedevices.org/manual/headless/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
   <url><loc>https://infinitedevices.org/manual/field/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
-  <url><loc>https://infinitedevices.org/library.html</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
+  <url><loc>https://infinitedevices.org/library.html</loc><lastmod>2026-12-26</lastmod><priority>0.8</priority></url>
   <url><loc>https://infinitedevices.org/samples/</loc><lastmod>2026-12-09</lastmod><priority>0.9</priority></url>
   <url><loc>https://infinitedevices.org/visualizer/</loc><lastmod>2026-12-09</lastmod><priority>0.9</priority></url>
   <url><loc>https://infinitedevices.org/3d/</loc><lastmod>2026-12-09</lastmod><priority>0.9</priority></url>
@@ -193,7 +193,7 @@
   <url><loc>https://infinitedevices.org/embeds/ditherpunk.html</loc><lastmod>2026-12-23</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/embeds/indie_psychedelic.html</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/embeds/lilliputian_surreal.html</loc><lastmod>2026-12-23</lastmod><priority>0.7</priority></url>
-  <url><loc>https://infinitedevices.org/embeds/liminal_void.html</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/embeds/liminal_void.html</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/embeds/riso_manga_zine.html</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/embeds/thundr_brutalist.html</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/embeds/ukiyoe_cartography.html</loc><lastmod>2026-12-23</lastmod><priority>0.7</priority></url>
@@ -377,6 +377,12 @@
   <url><loc>https://infinitedevices.org/embeds/ember-record-spin.html</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/embeds/night-ink-lanterns.html</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/embeds/rust-canyon-bands.html</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/embeds/daylight-kite-tail.html</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/embeds/cable-patch-loops.html</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/embeds/crosswalk-rain-stripes.html</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/embeds/cobalt-ferris-lights.html</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/embeds/olive-brick-courtyard.html</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/embeds/riso-drum-dial.html</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/plugin.html</loc><lastmod>2026-12-09</lastmod><priority>0.9</priority></url>
   <url><loc>https://infinitedevices.org/buy.html</loc><lastmod>2026-12-09</lastmod><priority>0.9</priority></url>
   <url><loc>https://infinitedevices.org/releases.html</loc><lastmod>2026-12-17</lastmod><priority>0.7</priority></url>
@@ -389,13 +395,13 @@
   <url><loc>https://infinitedevices.org/musicians.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/vjs.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/creative-coders.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
-  <url><loc>https://infinitedevices.org/embeds/</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
+  <url><loc>https://infinitedevices.org/embeds/</loc><lastmod>2026-12-26</lastmod><priority>0.8</priority></url>
   <url><loc>https://infinitedevices.org/benchmarks.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/artworks.html</loc><lastmod>2026-11-18</lastmod><priority>0.6</priority></url>
   <url><loc>https://infinitedevices.org/privacy.html</loc><lastmod>2026-12-09</lastmod><priority>0.3</priority></url>
   <url><loc>https://infinitedevices.org/refund.html</loc><lastmod>2026-12-09</lastmod><priority>0.3</priority></url>
   <url><loc>https://infinitedevices.org/terms.html</loc><lastmod>2026-12-09</lastmod><priority>0.3</priority></url>
-  <url><loc>https://infinitedevices.org/assets/library/catalog.json</loc><lastmod>2026-12-25</lastmod><priority>0.3</priority></url>
+  <url><loc>https://infinitedevices.org/assets/library/catalog.json</loc><lastmod>2026-12-26</lastmod><priority>0.3</priority></url>
   <url><loc>https://infinitedevices.org/assets/benchmarks.json</loc><lastmod>2026-11-22</lastmod><priority>0.3</priority></url>
   <url><loc>https://infinitedevices.org/llms.txt</loc><lastmod>2026-12-25</lastmod><priority>0.6</priority></url>
   <url><loc>https://infinitedevices.org/llms-full.txt</loc><lastmod>2026-12-25</lastmod><priority>0.5</priority></url>
@@ -1578,6 +1584,12 @@
   <url><loc>https://infinitedevices.org/library/ember-record-spin.html</loc><lastmod>2026-12-25</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/night-ink-lanterns.html</loc><lastmod>2026-12-25</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/library/rust-canyon-bands.html</loc><lastmod>2026-12-25</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/daylight-kite-tail.html</loc><lastmod>2026-12-26</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/cable-patch-loops.html</loc><lastmod>2026-12-26</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/crosswalk-rain-stripes.html</loc><lastmod>2026-12-26</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/cobalt-ferris-lights.html</loc><lastmod>2026-12-26</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/olive-brick-courtyard.html</loc><lastmod>2026-12-26</lastmod><priority>0.5</priority></url>
+  <url><loc>https://infinitedevices.org/library/riso-drum-dial.html</loc><lastmod>2026-12-26</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/nodes/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
   <url><loc>https://infinitedevices.org/nodes/3d-view.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
   <url><loc>https://infinitedevices.org/nodes/add-noise.html</loc><lastmod>2026-12-09</lastmod><priority>0.5</priority></url>
