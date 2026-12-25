@@ -45,13 +45,13 @@ namespace
    constexpr InstrumentSpec kSpecs[WindNode::kInstrumentCount] = {
       { 0.60f, 0.40f, 0.5f, 1.70f },    // clarinet (matched after bell-filtered output tap)
       { 0.68f, 0.22f, 1.0f, 0.6f },     // sax: speaks from p ~0.6
-      { 0.88f, 0.32f, 1.9965f, 1.3f },  // flute: the jet table clips above ~1.3
+      { 0.88f, 0.32f, 1.9930f, 0.85f }, // flute: centered for jR=0.31; gain matched for embouchure h2
       { 0.40f, 0.45f, 2.0f, 1.9f },     // brass
    };
    // Output trim: an ff 4-note chord at volume 0.8 peaks under -1 dBFS (it hard-clipped at +7).
    constexpr float kHeadroom = 0.35f;
    constexpr float kSaxReedPos = 0.4f;  // reed's share of the conical bore
-   constexpr float kJetRatio = 0.32f;    // flute: jet delay over the bore delay
+   constexpr float kJetRatio = 0.31f;    // flute: jet delay over bore delay (off 3rd-harmonic lock boundary)
    constexpr float kTongueAmount = 0.4f; // onset overshoot of the breath pressure
    constexpr double kTongueMs = 40.0;    // its decay time constant
    // Brass lip resonator: a constant Q (so its bandwidth follows the note) and
@@ -61,7 +61,8 @@ namespace
    constexpr double kLipQ = 25.0;
    constexpr double kLipDcGain = 3.0;
    constexpr double kLipTune = 0.950;
-   constexpr float kFluteJetBias = 0.12f; // slight labium asymmetry restores even flute harmonics
+   constexpr float kFluteJetAsym = 0.18f; // subtle jet asymmetry prevents 3rd-harmonic overblow lock
+   constexpr float kFluteEven = 1.15f;    // open-embouchure labium quadratic radiation restores 2nd harmonic (Fletcher 1975)
    constexpr float kBrassSteep = 0.85f;   // pressure-dependent wave steepening at ff (Hirschberg 1996)
 
    // Phase delay in samples of the one-pole lowpass (1 - a) / (1 - a z^-1)
@@ -382,13 +383,15 @@ private:
          const float r = SoftReed(0.7f + 0.3f * diff);
          v.aux[v.w] = bell;
          v.bore[v.w] = p - diff * r - bell;
-         out = mouth;
+         // Radiate from the conical bell instead of the reed junction (eliminates the 2/5 comb null at h5).
+         out = v.lp;
          break;
       }
       case WindNode::kFlute:
       {
-         // Air jet: smooth slightly asymmetric cubic jet table restores even
-         // harmonics; high-passed embouchure chiff noise is boosted on attack.
+         // Air jet: slightly asymmetric cubic jet table stabilizes the fundamental
+         // (eliminating the A4 3rd-harmonic overblow lock); open-embouchure labium
+         // radiation restores the flute's even harmonics (DC removed by mHighpass/mDc).
          v.lp = (1.0f - pole) * boreOut + pole * v.lp;
          float back = -v.lp;
          const float dc = back - v.dcIn + mLoopDcR * v.dcOut;
@@ -399,10 +402,9 @@ private:
          v.chiffLp = DspMath::FlushDenormal(0.65f * v.chiffLp + 0.35f * nz);
          const float chiff = (nz - v.chiffLp) * (0.04f + 0.14f * v.tongue) * noiseAmt * v.env;
          v.aux[v.w] = p - 0.5f * back + chiff;
-         const float jx = jetOut + kFluteJetBias;
-         const float jet = std::tanh(1.1f * jx * (jx * jx - 1.0f));
+         const float jet = std::tanh(1.1f * (jetOut * (jetOut * jetOut - 1.0f) + kFluteJetAsym * jetOut * jetOut));
          v.bore[v.w] = jet + 0.5f * back;
-         out = 0.3f * v.lp;
+         out = 0.3f * (v.lp + kFluteEven * v.lp * v.lp);
          break;
       }
       default:
