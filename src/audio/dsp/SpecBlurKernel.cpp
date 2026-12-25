@@ -78,8 +78,14 @@ void SpecBlurKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*si
 
    const int numChannels = std::min({ in.numChannels, out.numChannels, kMaxChannels });
    const float twoPi = (float)(2.0 * M_PI);
+   constexpr float kPi = 3.14159265358979323846f;
+   constexpr float kInvTwoPi = 1.0f / 6.28318530717958647692f;
+   auto wrapPi = [twoPi](float x) {
+      return x - twoPi * floorf((x + kPi) * kInvTwoPi);
+   };
    const float hopPhaseAdv = twoPi * (float)kHopSize / (float)kFftSize;
    const float normScale = 1.0f / ((float)kFftSize * 1.5f);
+   constexpr int kOlaMask = kFftSize * 2 - 1;
 
    for (int ch = 0; ch < numChannels; ch++)
    {
@@ -91,10 +97,10 @@ void SpecBlurKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*si
       {
          const float x = inData[i];
 
-         // Pop from output OLA buffer first to establish exact kFftSize (2048) latency
-         const float yOut = state.outputOla[0];
-         std::memmove(state.outputOla.data(), state.outputOla.data() + 1, (state.outputOla.size() - 1) * sizeof(float));
-         state.outputOla.back() = 0.0f;
+         // Ring-buffer pop from output OLA buffer (exact kFftSize latency, O(1))
+         const float yOut = state.outputOla[state.olaRead];
+         state.outputOla[state.olaRead] = 0.0f;
+         state.olaRead = (state.olaRead + 1) & kOlaMask;
          outData[i] = DspMath::FlushDenormal(yOut);
 
          state.inputFifo[state.fifoSamples++] = x;
@@ -147,10 +153,7 @@ void SpecBlurKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*si
                   {
                      state.magState[k] = alpha_k * state.magState[k] + (1.0f - alpha_k) * mag;
 
-                     float phaseDev = phase - state.phasePrev[k] - expectedAdv;
-                     while (phaseDev > (float)M_PI) phaseDev -= twoPi;
-                     while (phaseDev <= -(float)M_PI) phaseDev += twoPi;
-
+                     const float phaseDev = wrapPi(phase - state.phasePrev[k] - expectedAdv);
                      state.phasePrev[k] = phase;
                      state.deltaPhiFrozen[k] = expectedAdv + phaseDev;
                   }
@@ -159,11 +162,9 @@ void SpecBlurKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*si
                   state.rngState ^= state.rngState >> 17;
                   state.rngState ^= state.rngState << 5;
                   const float rngFloat = ((float)(state.rngState & 0x00FFFFFFu) / 8388608.0f) - 1.0f;
-                  const float jitter = mDiffusionLocal * rngFloat * (float)M_PI;
+                  const float jitter = mDiffusionLocal * rngFloat * kPi;
 
-                  state.phaseSynth[k] += state.deltaPhiFrozen[k] + jitter;
-                  while (state.phaseSynth[k] > (float)M_PI) state.phaseSynth[k] -= twoPi;
-                  while (state.phaseSynth[k] <= -(float)M_PI) state.phaseSynth[k] += twoPi;
+                  state.phaseSynth[k] = wrapPi(state.phaseSynth[k] + state.deltaPhiFrozen[k] + jitter);
 
                   mRealScratch[k] = state.magState[k] * cosf(state.phaseSynth[k]);
                   mImagScratch[k] = state.magState[k] * sinf(state.phaseSynth[k]);
@@ -177,7 +178,7 @@ void SpecBlurKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*si
                float y = mTimeScratch[n] * mWindow[n] * normScale;
                if (mAnalogLocal)
                   y = AnalogDsp::AsymTanh(y);
-               state.outputOla[n] += y;
+               state.outputOla[(state.olaRead + n) & kOlaMask] += y;
             }
 
             std::memmove(state.inputFifo.data(), state.inputFifo.data() + kHopSize, (kFftSize - kHopSize) * sizeof(float));

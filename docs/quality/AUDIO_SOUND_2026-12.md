@@ -28,12 +28,17 @@ harmonic, relative to the fundamental.
 
 ## CPU (share of one block's time budget)
 
-Spectral Synth 30% (8 notes), Spectrum Slide 28%, Spec Blur 18%, FM 11%, Analog 11%; the rest under 8%.
+CI baseline (before 2026-12-24): Spectral Synth 30% (8 notes), Spectrum Slide 28%, Spec Blur 18%, FM 11%, Analog 11%; the rest under 8%.
 Denormals are now flushed on the live and offline audio threads.
+
+Fixed 2026-12-24 (48 kHz standalone benchmarks, same output to `<= 5.4e-7`):
+- `PortableFft::RealFft` (packed `N/2` complex core + unrolled stages 2 & 4 + branchless inverse): **2.22× faster** (`33.98 → 15.32 us` per N=2048 fwd+inv pair).
+- `SpecBlurKernel` (ring-buffer OLA replacing per-sample 8 KB `memmove` + new FFT + branchless wrap): **5.15× faster** (`57.63 → 11.20 ms/s` stereo).
+- `SpectrumSlideKernel` (new FFT + branchless `WrapPi`): **3.58× faster** (`81.88 → 22.90 ms/s` stereo).
+- `ImageSpectralSynthNode` inner loop (hoisted unison detune/pan, skip silent partials, `uint32_t` phase accumulator): **4.63× faster** (`136.28 → 29.45 ms`, `maxDiff = 1.19e-7`).
 
 ## Research-level ideas (not changed)
 
 | Case | Idea |
 |---|---|
-| Spectral Synth, Spectrum Slide cost | profile the FFT stage |
 | Output level | synth defaults span 0.01-0.30 rms; effects 0.11-0.97 for a 0.39 input. A level pass would change how saved patches sound, so it needs an owner decision |

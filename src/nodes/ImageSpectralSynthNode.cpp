@@ -511,6 +511,35 @@ public:
          const double nyquist = mSampleRate * 0.48;
          const float unisonNorm = (unison > 1) ? (1.0f / sqrtf((float)unison)) : 1.0f;
 
+         // Precompute per-unison detune and stereo gains once per voice instead
+         // of powf + EqualPowerPan for every (partial, unison) pair.
+         float uDetuneRatio[kMaxUnison];
+         float uGainL[kMaxUnison];
+         float uGainR[kMaxUnison];
+         for (int u = 0; u < unison; u++)
+         {
+            const float spread = (unison > 1)
+               ? detuneCents * 0.5f * (2.0f * (float)u / (float)(unison - 1) - 1.0f)
+               : 0.0f;
+            uDetuneRatio[u] = (spread != 0.0f) ? powf(2.0f, spread / 1200.0f) : 1.0f;
+            float uPanL = 1.0f, uPanR = 1.0f;
+            if (unison > 1)
+            {
+               const float spreadPan = stereoWidth * (2.0f * (float)u / (float)(unison - 1) - 1.0f);
+               DspMath::EqualPowerPan(std::clamp(spreadPan, -1.0f, 1.0f), uPanL, uPanR);
+               uPanL *= 1.41421356f;
+               uPanR *= 1.41421356f;
+            }
+            uGainL[u] = unisonNorm * uPanL;
+            uGainR[u] = unisonNorm * uPanR;
+         }
+
+         const float* sinTab = sineTable.table;
+         constexpr double kU32Scale = 4294967296.0;
+         constexpr float kInvFracScale = 1.0f / 1048576.0f; // 1 / 2^20
+         constexpr uint32_t kFracMask = 0xFFFFFu;
+         constexpr uint32_t kTabMask = (uint32_t)SpectralAdditiveDsp::FastSineTable::kTableMask;
+
          for (int k = 0; k < numPartials; k++)
          {
             const float fBase = partialFreqs[k];
@@ -518,61 +547,73 @@ public:
             const float startAmpR = vState.partials[k].ampR;
             const float endAmpL = targetAmpsL[k] * voiceGain;
             const float endAmpR = targetAmpsR[k] * voiceGain;
+            vState.partials[k].ampL = endAmpL;
+            vState.partials[k].ampR = endAmpR;
+
+            // Skip completely silent partials (common on dark spectrogram areas).
+            if (startAmpL == 0.0f && startAmpR == 0.0f && endAmpL == 0.0f && endAmpR == 0.0f)
+               continue;
+
             const float stepAmpL = (endAmpL - startAmpL) * invFrames;
             const float stepAmpR = (endAmpR - startAmpR) * invFrames;
-
-            // Stereo width phase offset per partial
             const double phaseSpread = (double)k * 0.05 * (double)stereoWidth;
+            const uint32_t spreadU32 = (uint32_t)(int64_t)std::llround((phaseSpread - std::floor(phaseSpread)) * kU32Scale);
 
             for (int u = 0; u < unison; u++)
             {
-               const float spread = (unison > 1)
-                  ? detuneCents * 0.5f * (2.0f * (float)u / (float)(unison - 1) - 1.0f)
-                  : 0.0f;
-               const float detunePitchRatio = (spread != 0.0f) ? powf(2.0f, spread / 1200.0f) : 1.0f;
-               const float f = fBase * detunePitchRatio;
-
+               const float f = fBase * uDetuneRatio[u];
                if (f >= nyquist || f < 5.0f)
                   continue;
 
                const double inc = (double)f / mSampleRate;
+               const double startPhase = vState.partials[k].phase[u];
+               uint32_t p = (uint32_t)(int64_t)std::llround((startPhase - std::floor(startPhase)) * kU32Scale);
+               const uint32_t incU32 = (uint32_t)(int64_t)std::llround(inc * kU32Scale);
 
-               float uPanL = 1.0f, uPanR = 1.0f;
-               if (unison > 1)
+               const float gL = uGainL[u];
+               const float gR = uGainR[u];
+               float curAmpL = startAmpL * gL;
+               float curAmpR = startAmpR * gR;
+               const float stL = stepAmpL * gL;
+               const float stR = stepAmpR * gR;
+
+               if (spreadU32 == 0)
                {
-                  const float spreadPan = stereoWidth * (2.0f * (float)u / (float)(unison - 1) - 1.0f);
-                  DspMath::EqualPowerPan(std::clamp(spreadPan, -1.0f, 1.0f), uPanL, uPanR);
-                  // EqualPowerPan at center is 0.7071, scale so center is 1.0
-                  uPanL *= 1.41421356f;
-                  uPanR *= 1.41421356f;
+                  for (int i = 0; i < numFrames; i++)
+                  {
+                     const uint32_t idx = (p >> 20) & kTabMask;
+                     const float frac = (float)(p & kFracMask) * kInvFracScale;
+                     const float s = sinTab[idx] + (sinTab[idx + 1] - sinTab[idx]) * frac;
+                     destL[i] += s * curAmpL;
+                     destR[i] += s * curAmpR;
+                     curAmpL += stL;
+                     curAmpR += stR;
+                     p += incU32;
+                  }
+               }
+               else
+               {
+                  for (int i = 0; i < numFrames; i++)
+                  {
+                     const uint32_t idxL = (p >> 20) & kTabMask;
+                     const float fracL = (float)(p & kFracMask) * kInvFracScale;
+                     const float sL = sinTab[idxL] + (sinTab[idxL + 1] - sinTab[idxL]) * fracL;
+                     const uint32_t pR = p + spreadU32;
+                     const uint32_t idxR = (pR >> 20) & kTabMask;
+                     const float fracR = (float)(pR & kFracMask) * kInvFracScale;
+                     const float sR = sinTab[idxR] + (sinTab[idxR + 1] - sinTab[idxR]) * fracR;
+                     destL[i] += sL * curAmpL;
+                     destR[i] += sR * curAmpR;
+                     curAmpL += stL;
+                     curAmpR += stR;
+                     p += incU32;
+                  }
                }
 
-               const float gainL = unisonNorm * uPanL;
-               const float gainR = unisonNorm * uPanR;
-
-               double phase = vState.partials[k].phase[u];
-               float curAmpL = startAmpL;
-               float curAmpR = startAmpR;
-
-               for (int i = 0; i < numFrames; i++)
-               {
-                  const float sL = sineTable.Lookup(phase);
-                  const float sR = sineTable.Lookup(phase + phaseSpread);
-
-                  destL[i] += sL * curAmpL * gainL;
-                  destR[i] += sR * curAmpR * gainR;
-
-                  curAmpL += stepAmpL;
-                  curAmpR += stepAmpR;
-                  phase += inc;
-               }
-
-               phase -= floor(phase);
-               vState.partials[k].phase[u] = phase;
+               double nextPhase = startPhase + inc * (double)numFrames;
+               nextPhase -= std::floor(nextPhase);
+               vState.partials[k].phase[u] = nextPhase;
             }
-
-            vState.partials[k].ampL = endAmpL;
-            vState.partials[k].ampR = endAmpR;
          }
       };
 

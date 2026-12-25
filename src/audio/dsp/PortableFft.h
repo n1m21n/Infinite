@@ -35,7 +35,10 @@ namespace PortableFft
    class RealFft
    {
    public:
+      RealFft() = default;
       ~RealFft() = default;
+      RealFft(const RealFft&) = delete;
+      RealFft& operator=(const RealFft&) = delete;
 
       bool Prepare(int maxLog2Size)
       {
@@ -43,41 +46,37 @@ namespace PortableFft
             return false;
          mMaxLog2 = maxLog2Size;
          const int maxN = 1 << mMaxLog2;
+         const int maxM = maxN >> 1;
 
-         // Bit-reversal permutation for the maximum size (smaller sizes use
-         // the low bits).
-         mRev.resize(maxN);
-         int bits = mMaxLog2;
-         for (int i = 0; i < maxN; i++)
+         // Bit-reversal table for the half-size complex core (smaller sizes
+         // shift right to use the high bits via left-shift indexing).
+         mRev.resize(maxM);
+         const int bits = mMaxLog2 - 1;
+         for (int i = 0; i < maxM; i++)
          {
             unsigned r = 0;
             for (int b = 0; b < bits; b++)
                if (i & (1 << b))
                   r |= 1u << (bits - 1 - b);
-            mRev[i] = r;
+            mRev[i] = (int)r;
          }
 
-         // Twiddle factors for the maximum size; a run at size N reads every
-         // maxN/N-th entry.
-         mCos.resize(maxN / 2);
-         mSin.resize(maxN / 2);
-         for (int i = 0; i < maxN / 2; i++)
+         // Twiddle factors exp(-i * 2*pi*k / maxN) for k in [0, maxN/2).
+         // Stride 1 serves the real split/join pass; stride 2 serves the
+         // half-size complex FFT.
+         mCos.resize(maxM);
+         mSin.resize(maxM);
+         for (int i = 0; i < maxM; i++)
          {
             const double a = -2.0 * 3.14159265358979323846 * (double)i / (double)maxN;
             mCos[i] = (float)std::cos(a);
             mSin[i] = (float)std::sin(a);
          }
 
-         mRe.resize(maxN);
-         mIm.resize(maxN);
-         // Inverse() needs somewhere to assemble its mirrored spectrum that
-         // is NOT mRe/mIm: RunCore's first loop does mRe[i] = inReal[r]
-         // through a non-identity permutation, so handing it mRe as input
-         // corrupts the data as it goes. Sized here so the class stays
-         // allocation-free after Prepare() - Inverse() runs on the audio
-         // thread via AudioPaulStretchNode::ProcessBlock.
-         mStageRe.resize(maxN);
-         mStageIm.resize(maxN);
+         mRe.resize(maxM);
+         mIm.resize(maxM);
+         mStageRe.resize(maxM);
+         mStageIm.resize(maxM);
          return true;
       }
 
@@ -87,19 +86,37 @@ namespace PortableFft
       // the x2-scaled split spectrum (see class comment).
       void Forward(const float* samples, int log2N, float* outReal, float* outImag)
       {
-         const int n = 1 << log2N;
-         RunCore(samples, nullptr, log2N, false);
+         const int log2M = log2N - 1;
+         const int m = 1 << log2M;
+         const int revShift = (mMaxLog2 - 1) - log2M;
+         const int splitStep = 1 << (mMaxLog2 - log2N);
 
-         // Unscramble the packed-real convention:
-         //   outReal[0]     = 2*DC          (= 2*X_0.re)
-         //   outImag[0]     = 2*Nyquist     (= 2*X_n/2.re)
-         //   outReal[k]/outImag[k] = 2*X_k.re/im
-         outReal[0] = mRe[0] * 2.0f;
-         outImag[0] = mRe[n / 2] * 2.0f;
-         for (int k = 1; k < n / 2; k++)
+         // Pack N real samples as M complex pairs in bit-reversed order.
+         for (int i = 0; i < m; i++)
          {
-            outReal[k] = mRe[k] * 2.0f;
-            outImag[k] = mIm[k] * 2.0f;
+            const int r = mRev[i << revShift] << 1;
+            mRe[i] = samples[r];
+            mIm[i] = samples[r + 1];
+         }
+
+         RunCore<false>(m, revShift);
+
+         // Split the M-point complex DFT Z[k] into the x2-scaled real DFT X[k].
+         const float z0r = mRe[0], z0i = mIm[0];
+         outReal[0] = (z0r + z0i) * 2.0f; // 2 * DC
+         outImag[0] = (z0r - z0i) * 2.0f; // 2 * Nyquist
+         for (int k = 1; k < m; k++)
+         {
+            const int j = m - k;
+            const int tw = k * splitStep;
+            const float wr = mCos[tw];
+            const float wi = mSin[tw];
+            const float ar = mRe[k], ai = mIm[k];
+            const float br = mRe[j], bi = -mIm[j];
+            const float er = ar + br, ei = ai + bi;
+            const float dr = ai - bi, di = br - ar; // -i * (a - b)
+            outReal[k] = er + (wr * dr - wi * di);
+            outImag[k] = ei + (wr * di + wi * dr);
          }
       }
 
@@ -107,82 +124,117 @@ namespace PortableFft
       // writes); outSamples receives N time-domain values.
       void Inverse(const float* inReal, const float* inImag, int log2N, float* outSamples)
       {
-         const int n = 1 << log2N;
+         const int log2M = log2N - 1;
+         const int m = 1 << log2M;
+         const int revShift = (mMaxLog2 - 1) - log2M;
+         const int splitStep = 1 << (mMaxLog2 - log2N);
 
-         // Undo the packing (inverse of Forward's unscramble) so the core
-         // sees plain complex bins. No 0.5 here: the caller has already
-         // halved Forward's x2, so inReal/inImag are standard-DFT-scaled
-         // and any further scaling would diverge from vDSP.
-         mStageRe[0] = inReal[0];
-         mStageIm[0] = 0.0f;
-         mStageRe[n / 2] = inImag[0];
-         mStageIm[n / 2] = 0.0f;
-         for (int k = 1; k < n / 2; k++)
+         // Un-split directly into the M-point complex staging buffer (exact
+         // algebraic inverse of Forward's split, preserving unnormalised N*x).
+         mStageRe[0] = inReal[0] + inImag[0];
+         mStageIm[0] = inReal[0] - inImag[0];
+         for (int k = 1; k < m; k++)
          {
-            mStageRe[k] = inReal[k];
-            mStageIm[k] = inImag[k];
+            const int j = m - k;
+            const int tw = k * splitStep;
+            const float wr = mCos[tw];
+            const float wi = mSin[tw];
+            const float xr = inReal[k], xi = inImag[k];
+            const float yr = inReal[j], yi = inImag[j];
+            const float er = xr + yr, ei = xi - yi;
+            const float dr = xr - yr, di = xi + yi;
+            // O = i * conj(W) * D
+            const float tr = dr * wr + di * wi;
+            const float ti = di * wr - dr * wi;
+            mStageRe[k] = er - ti;
+            mStageIm[k] = ei + tr;
          }
-         for (int k = n / 2 + 1; k < n; k++) // Hermitian mirror
+
+         for (int i = 0; i < m; i++)
          {
-            mStageRe[k] = mStageRe[n - k];
-            mStageIm[k] = -mStageIm[n - k];
+            const int r = mRev[i << revShift];
+            mRe[i] = mStageRe[r];
+            mIm[i] = mStageIm[r];
          }
 
-         RunCore(mStageRe.data(), mStageIm.data(), log2N, true, /*inverse=*/true);
+         RunCore<true>(m, revShift);
 
-         // Deliberately unnormalised, matching vDSP_fft_zrip(FFT_INVERSE):
-         // the core accumulates the raw sum (= N*x). PaulStretchNode's
-         // normScale = 1/(FFTSize*1.5) is shared by both backends and is what
-         // takes this back down, together with the 75% Hann^2 overlap-add.
-         // Dividing by N here would make Windows output 1/N of macOS.
-         for (int i = 0; i < n; i++)
-            outSamples[i] = mRe[i];
+         for (int i = 0; i < m; i++)
+         {
+            outSamples[2 * i] = mRe[i];
+            outSamples[2 * i + 1] = mIm[i];
+         }
       }
 
    private:
-      // Decimation-in-time, in place, on either a real-only input (imag =
-      // 0) or full complex data. Reads/writes mRe/mIm[0..n), so inReal/inImag
-      // must NOT alias them - see the staging buffers in Prepare().
-      //
-      // `inverse` conjugates the twiddle factors. The tables are built at a
-      // negative angle (the forward kernel), so without this the "inverse"
-      // is another forward transform, which over a Hermitian-mirrored
-      // spectrum returns the input TIME-REVERSED rather than reconstructed.
-      void RunCore(const float* inReal, const float* inImag, int log2N, bool complexIn,
-                   bool inverse = false)
+      // In-place radix-2 DIT complex FFT of length `m` on mRe/mIm.
+      // Stages 2 and 4 are unrolled with zero twiddle multiplies; Inverse is
+      // a compile-time constant so there is no branch in the inner loop.
+      template <bool Inverse>
+      void RunCore(int m, int revShift)
       {
-         const int n = 1 << log2N;
-         const int revShift = mMaxLog2 - log2N;
-         const int twiddleStep = 1 << revShift;
+         float* re = mRe.data();
+         float* im = mIm.data();
+         const float* cosTab = mCos.data();
+         const float* sinTab = mSin.data();
 
-         for (int i = 0; i < n; i++)
+         // Stage 1: size = 2 (twiddle = 1 + 0i)
+         if (m < 2)
+            return;
+         for (int start = 0; start < m; start += 2)
          {
-            const int r = mRev[i << revShift];
-            mRe[i] = inReal[r];
-            mIm[i] = complexIn ? inImag[r] : 0.0f;
+            const float ar = re[start], ai = im[start];
+            const float br = re[start + 1], bi = im[start + 1];
+            re[start] = ar + br;
+            im[start] = ai + bi;
+            re[start + 1] = ar - br;
+            im[start + 1] = ai - bi;
          }
 
-         for (int size = 2; size <= n; size <<= 1)
+         // Stage 2: size = 4 (twiddles = 1 and -/+i)
+         if (m < 4)
+            return;
+         for (int start = 0; start < m; start += 4)
+         {
+            const float a0r = re[start], a0i = im[start];
+            const float a1r = re[start + 1], a1i = im[start + 1];
+            const float b0r = re[start + 2], b0i = im[start + 2];
+            const float b1r = re[start + 3], b1i = im[start + 3];
+
+            re[start] = a0r + b0r;
+            im[start] = a0i + b0i;
+            re[start + 2] = a0r - b0r;
+            im[start + 2] = a0i - b0i;
+
+            // (b1r + i b1i) * (Inverse ? +i : -i)
+            const float tr = Inverse ? -b1i : b1i;
+            const float ti = Inverse ? b1r : -b1r;
+            re[start + 1] = a1r + tr;
+            im[start + 1] = a1i + ti;
+            re[start + 3] = a1r - tr;
+            im[start + 3] = a1i - ti;
+         }
+
+         const int coreStep = 2 << revShift;
+         for (int size = 8; size <= m; size <<= 1)
          {
             const int half = size >> 1;
-            const int step = twiddleStep * (n / size);
-            for (int start = 0; start < n; start += size)
+            const int step = coreStep * (m / size);
+            for (int start = 0; start < m; start += size)
             {
-               for (int j = 0; j < half; j++)
+               int tw = 0;
+               for (int j = 0; j < half; j++, tw += step)
                {
-                  const int tw = j * step;
-                  const float wr = mCos[tw];
-                  // Tables hold exp(-i*theta); negating the sine gives the
-                  // conjugate exp(+i*theta) the inverse transform needs.
-                  const float wi = inverse ? -mSin[tw] : mSin[tw];
+                  const float wr = cosTab[tw];
+                  const float wi = Inverse ? -sinTab[tw] : sinTab[tw];
                   const int a = start + j;
                   const int b = a + half;
-                  const float tr = mRe[b] * wr - mIm[b] * wi;
-                  const float ti = mRe[b] * wi + mIm[b] * wr;
-                  mRe[b] = mRe[a] - tr;
-                  mIm[b] = mIm[a] - ti;
-                  mRe[a] += tr;
-                  mIm[a] += ti;
+                  const float tr = re[b] * wr - im[b] * wi;
+                  const float ti = re[b] * wi + im[b] * wr;
+                  re[b] = re[a] - tr;
+                  im[b] = im[a] - ti;
+                  re[a] += tr;
+                  im[a] += ti;
                }
             }
          }
@@ -191,13 +243,8 @@ namespace PortableFft
       int mMaxLog2 = 0;
       std::vector<int> mRev;
       std::vector<float> mCos, mSin;
-      std::vector<float> mRe, mIm;           // core scratch, sized to MaxSize
-      std::vector<float> mStageRe, mStageIm; // Inverse()'s input staging
-
- public:
-      RealFft() = default;
-      RealFft(const RealFft&) = delete;
-      RealFft& operator=(const RealFft&) = delete;
+      std::vector<float> mRe, mIm;
+      std::vector<float> mStageRe, mStageIm;
    };
 
    // Matches vDSP_hann_window with vDSP_HANN_NORM: denominator N (not N-1).
