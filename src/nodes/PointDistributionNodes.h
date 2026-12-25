@@ -255,6 +255,7 @@ class DistributePointsInGridNode : public INode, public IGeometrySource
 {
 public:
    static INode* Create() { return new DistributePointsInGridNode(); }
+   ~DistributePointsInGridNode() override;
 
    unsigned int GetOutputTexture() override { return 0; }
    int GetOutputWidth() const override { return 0; }
@@ -267,6 +268,7 @@ public:
    unsigned long long PointCloudRevision() override { return PointRevision(); }
    const std::vector<Particle>& GetPoints();
    unsigned long long PointRevision();
+   const GpuPoints* GetGpuPoints() override;
 
    Mat4 GetModelMatrix() const override { return Mat4::Identity(); }
    Material GetMaterial() const override;
@@ -302,6 +304,10 @@ private:
    float mBuiltSpacingX = -1.0f, mBuiltSpacingY = -1.0f;
    float mBuiltJitter = -1.0f, mBuiltPointSize = -1.0f, mBuiltSeed = 0.0f;
    unsigned long long mMeshRevision = 0;
+   GpuPointsGL::Target mGpuTarget;
+   GpuPoints mGpuPoints;
+   unsigned long long mGpuUploadedRevision = 0;
+   bool mGpuValid = false;
    mutable unsigned long long mMaterialRevision = 0;
    mutable size_t mLastMaterialHash = 0;
    int mLastCookFrame = -1;
