@@ -179,8 +179,8 @@ body.reels-page {
   padding: 13px;
   border-radius: 50%;
   background: rgba(21, 25, 48, 0.72);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   border: 1px solid rgba(255, 255, 255, 0.1);
   transition: transform var(--dur-small, 0.2s) var(--ease-out, ease-out), background-color var(--dur-small, 0.2s) var(--ease-out, ease-out);
 }

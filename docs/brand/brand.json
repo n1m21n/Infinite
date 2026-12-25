@@ -1404,6 +1404,13 @@
  },
  "web": {
   "_doc": "The website's device programme. Each token is [phone, desktop]. Space tokens interpolate between 375 and 1440 px with clamp() and snap to the 4 px grid; tokens in 'stepped' are controls and radii, which change in one step at the phone breakpoint (640 px) so a control never sits at an odd size. Emitted to brand.css as --web-*; website/system.css maps them onto components.",
+  "glass": {
+   "_doc": "The one glass. Every glass bar, pill, chip and menu on the site reads these; no sheet types its own blur. Only behind short labels.",
+   "blur": "blur(20px) saturate(1.7)",
+   "blur-lg": "blur(24px) saturate(1.8)",
+   "hi_dark": "inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.04)",
+   "hi_light": "inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(18, 21, 42, 0.04)"
+  },
   "breakpoints": {
    "phone": 640,
    "tablet": 1024,

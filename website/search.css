@@ -3,7 +3,7 @@
   display: inline-flex; align-items: center; gap: 10px; height: 40px; min-width: 40px; padding: 0 14px 0 12px; margin-left: 4px; flex: none;
   border: 0; border-radius: 999px; cursor: pointer; color: var(--nm-ink, var(--ink)); font: inherit; font-size: 0.8438rem; font-weight: 500;
   background: linear-gradient(160deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.04)), var(--nm-up);
-  -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
   box-shadow: var(--nm-raise), inset 0 0 18px rgb(255 255 255 / 0.05);
   transition: transform 160ms ease, box-shadow 160ms ease;
 }
@@ -21,11 +21,11 @@
 /* the dialog */
 .sr { position: fixed; inset: 0; z-index: 400; display: none; align-items: flex-start; justify-content: center; padding: min(12vh, 110px) 16px 16px; }
 .sr[data-open] { display: flex; }
-.sr-scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--ground) 55%, transparent); -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2); animation: sr-fade 160ms ease-out; }
+.sr-scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--ground) 55%, transparent); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); animation: sr-fade 160ms ease-out; }
 .sr-box {
   position: relative; width: min(680px, 100%); max-height: min(640px, calc(100dvh - 24px)); display: flex; flex-direction: column; overflow: hidden;
   border-radius: 24px; background: color-mix(in srgb, var(--surface-1, var(--ground)) 86%, transparent);
-  -webkit-backdrop-filter: blur(28px) saturate(1.6); backdrop-filter: blur(28px) saturate(1.6);
+  -webkit-backdrop-filter: var(--glass-blur-lg); backdrop-filter: var(--glass-blur-lg);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 0 0 1px rgb(255 255 255 / 0.08), 0 30px 80px rgb(4 5 14 / 0.55); animation: sr-pop 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .sr-field { display: flex; align-items: center; gap: 12px; margin: 14px 14px 0; padding: 0 16px; height: 52px; border-radius: 999px; background: var(--nm-down); box-shadow: var(--nm-pocket); }

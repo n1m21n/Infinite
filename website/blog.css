@@ -42,7 +42,7 @@ body.blog-page { overflow-x: clip; font-family: var(--font-sans); }
   max-width: calc(100vw - 32px); max-height: min(60svh, 420px); overflow-y: auto; overscroll-behavior: contain;
   min-width: 196px; padding: 8px; border-radius: var(--r-md);
   background: var(--glass);
-  -webkit-backdrop-filter: blur(24px) saturate(1.7); backdrop-filter: blur(24px) saturate(1.7);
+  -webkit-backdrop-filter: var(--glass-blur-lg); backdrop-filter: var(--glass-blur-lg);
   box-shadow: var(--glass-hi), var(--shadow-2);
   display: grid; gap: 4px;
 }
@@ -157,8 +157,8 @@ body.blog-page { overflow-x: clip; font-family: var(--font-sans); }
   position: relative;
   background:
     linear-gradient(165deg, color-mix(in srgb, var(--surface-2) 92%, transparent) 0%, color-mix(in srgb, var(--surface-1) 88%, var(--deep)) 100%);
-  -webkit-backdrop-filter: blur(28px) saturate(1.8);
-  backdrop-filter: blur(28px) saturate(1.8);
+  -webkit-backdrop-filter: var(--glass-blur-lg);
+  backdrop-filter: var(--glass-blur-lg);
   border-radius: var(--radius-card, 24px);
   box-shadow:
     inset 0 1.5px 0 color-mix(in srgb, var(--surface-2) 98%, transparent),
@@ -286,8 +286,8 @@ body.blog-page { overflow-x: clip; font-family: var(--font-sans); }
   border-radius: 50%;
   display: inline-grid; place-items: center;
   background: color-mix(in srgb, var(--surface-1) 82%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(1.7);
-  backdrop-filter: blur(16px) saturate(1.7);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-hi), 0 4px 14px color-mix(in srgb, var(--shadow) 14%, transparent);
   color: var(--ink);
   transition: transform var(--spring-press-ms) var(--spring-press), background-color var(--dur-small) var(--ease-out);
@@ -351,8 +351,8 @@ body.blog-page { overflow-x: clip; font-family: var(--font-sans); }
   padding: 8px;
   border-radius: var(--r-pill);
   background: var(--glass);
-  -webkit-backdrop-filter: blur(24px) saturate(1.75);
-  backdrop-filter: blur(24px) saturate(1.75);
+  -webkit-backdrop-filter: var(--glass-blur-lg);
+  backdrop-filter: var(--glass-blur-lg);
   box-shadow: var(--glass-hi), var(--shadow-2);
 }
 .deck-nav-btn,

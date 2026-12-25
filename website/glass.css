@@ -2,8 +2,6 @@
    Glass only sits behind short labels (header, nav, chips, pills) at 72 to 78% opacity, never behind body text.
    Cards are solid surfaces: depth comes from the surface step and the stacked shadows, never an outline. */
 :root {
-  --glass-blur: blur(20px) saturate(1.6);
-  --glass-hi: inset 0 1px 0 color-mix(in srgb, var(--surface-2) 95%, transparent);
   --solid: linear-gradient(180deg, color-mix(in srgb, var(--ink) 84%, var(--surface-1)), var(--ink));
   --solid-hover: var(--ink);
   --solid-hi: inset 0 1px 0 color-mix(in srgb, var(--ground) 28%, transparent);
@@ -27,7 +25,7 @@
 /* header: nav labels over glass at 78% */
 .site-header {
   background: color-mix(in srgb, var(--ground) 78%, transparent);
-  -webkit-backdrop-filter: blur(24px) saturate(1.7); backdrop-filter: blur(24px) saturate(1.7);
+  -webkit-backdrop-filter: var(--glass-blur-lg); backdrop-filter: var(--glass-blur-lg);
 }
 .site-header.scrolled { box-shadow: 0 8px 24px color-mix(in srgb, var(--shadow) 6%, transparent); }
 .nav-links > a:hover, .nav-links > a[aria-current] { background: var(--glass); box-shadow: var(--glass-hi); }
@@ -70,7 +68,7 @@
   .btn-ghost, .tab-pill, .lib-chip, .lib-view, .platform-chip { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
-.lib-menu { background: var(--glass); -webkit-backdrop-filter: blur(24px) saturate(1.7); backdrop-filter: blur(24px) saturate(1.7); box-shadow: var(--glass-hi), var(--shadow-2); }
+.lib-menu { background: var(--glass); -webkit-backdrop-filter: var(--glass-blur-lg); backdrop-filter: var(--glass-blur-lg); box-shadow: var(--glass-hi), var(--shadow-2); }
 .lib-select { background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-hi), var(--glass-shadow); }
 @media (prefers-reduced-transparency: reduce) { .lib-menu { background: var(--surface-1); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 

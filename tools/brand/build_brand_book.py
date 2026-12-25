@@ -158,9 +158,13 @@ def write_css():
     L.append(f"  --web-measure: {W['tokens']['measure'][0] / 2:g}em;")
     L += [f"  --z-{k}: {v};" for k, v in W["z"].items()]
     L.append(f"  --web-floor: {B['type']['web_floor_px'] / 16:g}rem;")
+    G = W["glass"]
+    L.append(f"  --glass-blur: {G['blur']}; --glass-blur-lg: {G['blur-lg']};")
     L.append("}")
     L.append(f"@media (min-width: {W['breakpoints']['phone']}px) {{ :root {{ "
              + " ".join(f"--web-{k}: {W['tokens'][k][1]}px;" for k in W["stepped"] if W["tokens"][k][0] != W["tokens"][k][1]) + " } }")
+    L.append(f":root, [data-mode=\"paper\"], [data-mode=\"mist\"] {{ --glass-hi: {G['hi_light']}; }}")
+    L.append(f"[data-mode=\"midnight\"], :root[data-mode=\"midnight\"] {{ --glass-hi: {G['hi_dark']}; }}")
     L.append("@media (prefers-reduced-motion: reduce) { :root { " + " ".join(f"--dur-{k}: 0ms;" for k in B["motion"]["durations_ms"]) + " } }")
     open(os.path.join(DOC, "brand.css"), "w").write("\n".join(L) + "\n")
     open(os.path.join(ROOT, "website", "brand.css"), "w").write("\n".join(L) + "\n")  # the site links its own copy

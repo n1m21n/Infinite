@@ -68,7 +68,7 @@
 .smp-tabs a[aria-current="page"] { background: var(--ink); color: var(--paper); }
 .smp-wrap .smp-tabs { display: flex; width: max-content; margin: 18px auto 0; }
 .reels-page .smp-tabs { position: fixed; top: calc(var(--header-h, 56px) + 8px); left: 50%; transform: translateX(-50%); z-index: 45;
-  background: rgba(21, 25, 48, 0.72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1); }
+  background: rgba(21, 25, 48, 0.72); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1); }
 .reels-page .smp-tabs a { color: var(--deep); }
 .reels-page .smp-tabs a[aria-current="page"] { background: #EEF1FA; color: #151930; }
 @media (min-width: 601px) {
@@ -188,7 +188,7 @@
 .smp-dot[data-k="mood"], .smp-legend i[data-k="mood"] { --c: var(--signal-500); }
 .smp-dot { position: absolute; left: 0; top: 0; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 999px;
   cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; color: var(--ink); transform: translate(-50%, -50%);
-  background: color-mix(in srgb, var(--surface-2) 38%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
+  background: color-mix(in srgb, var(--surface-2) 38%, transparent); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-hi), inset 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent), var(--shadow-1);
   transition: box-shadow .2s ease, background .2s ease; }
 .smp-dot:hover, .smp-dot.is-drag { background: color-mix(in srgb, var(--surface-2) 58%, transparent); }

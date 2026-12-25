@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sync_chrome as chrome
 
 W = chrome.W
+import gen_home_parts as home   # pictures, cards and the film row, shared with Home
 BASE = "https://infinitedevices.org/"
 e = html.escape
 CAT = {"Source": "#4ADE80", "3D": "#38BDF8", "Compositing": "#818CF8", "Effects": "#FACC15", "Modulators": "#A3E635",
@@ -27,9 +28,9 @@ AUDIENCES = [
      "title": "Infinite for artists: 2D layers, 3D scenes and live visuals",
      "h1": "Infinite for artists", "desc": "Non-destructive 2D layer compositing, Blender-keymap 3D scenes, shaders and sound-driven motion on one canvas. Free for macOS, Windows and Linux.",
      "lead": "Build images that move. Compose 2D layers, paint and vector shapes, render 3D scenes with real materials, and let sound or an LFO move any knob.",
-     "facts": ["2D View (39 tools)", "3D View (PBR & HDRI)", "Free on macOS, Windows, Linux"],
+     "facts": ["2D View (41 tools)", "3D View (PBR & HDRI)", "Free on macOS, Windows, Linux"],
      "hero": {"shader": "ink", "img": "brand_ball", "alt": "A 3D iridescent ball, the Infinite brand ball", "tall": False},
-     "cards": [("2D View: layers, masks and 39 tools", "Non-destructive 2D layer and node compositing with 7 layer kinds, 36 blend modes, 28 adjustments, 10 layer styles, smart filter stacks and PSD/ORA import."),
+     "cards": [("2D View: layers, masks and 41 tools", "Non-destructive 2D layer and node compositing with 7 layer kinds, 36 blend modes, 28 adjustments, 10 layer styles, smart filter stacks and PSD/ORA import."),
                ("3D View with real materials", "Blender-keymap scene composition, 6 light types, Principled BSDF materials with 10 texture maps, HDRI world, depth of field, bloom and path tracing."),
                ("Write a picture as a formula", "Field Pixel, Field Patcher and the live GLSL editor turn a few lines or wired boxes into a shader. Every parameter can be modulated.")],
      "bench": {"title": "Nodes you will patch first", "sub": "Each box is a node. Cables carry pictures from one to the next, and every number on it is a knob.",
@@ -447,7 +448,7 @@ NODE_DECK = {
                         ("fieldpixel", "Field Pixel", "A shader in a few lines.", "Field"), ("field-effect", "Field Effect", "An audio or picture effect in Field.", "Field"),
                         ("field-synth", "Field Synth", "A per-sample audio kernel.", "Field"), ("field-notes", "Field Notes", "Generate notes with code.", "Field"),
                         ("field-primitive", "Field Primitive", "A mesh from a formula.", "Field"), ("field-modifier", "Field Modifier", "Deform and shade a mesh.", "Field"),
-                        ("field-graph", "Field Graph", "Plot a function as it runs.", "Field"), ("formula", "Formula", "One expression, one output.", "Field"),
+                        ("formula", "Formula", "One expression, one output.", "Field"),
                         ("render-3d", "Render 3D", "Lights, materials and shadows.", "3D"), ("reaction-diffusion", "Reaction Diffusion", "Chemistry that draws spots and stripes.", "Simulation"),
                         ("klein-bottle", "Klein Bottle", "A surface with no inside.", "Simulation"), ("wave-terrain", "Wave Terrain", "Read a landscape as a sound.", "Simulation"),
                         ("particle-system", "Particle System", "Thousands of points with forces.", "Simulation")],
@@ -470,22 +471,82 @@ def node_deck(a):
             f'<button type="button" class="nd-btn" data-nd="1" aria-label="Next node"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button></div></div>')
 
 
-SCREENS = {   # real app panels per audience; files in website/assets/showcase. Lives here, not in the generated pages, so a regen cannot drop it.
-    "artists": [("2d-view.webp?v=3", "Infinite 2D View with non-destructive layers, masks, tools and node compositing", "2D View: 39 tools, 7 layer kinds, 36 blend modes, 28 adjustments and live node layers."),
-                ("3d-view.webp?v=3", "Infinite 3D View with Blender keymap, PBR materials, lights and particles", "3D View: Blender-keymap scene composition, lights, HDRI and PBR rendering.")],
-    "musicians": [("mixer.webp?v=3", "Infinite hardware-desk Mixer with graphite channel strips, knurled pots and LED meters", "Mixer: hardware-desk channel strips, scribble strips, knurled pots and LED meters."),
-                  ("drums.webp?v=3", "Infinite hardware-desk Drum Sequencer with lit step keys and trig conditions", "Drum Sequencer: hardware-desk step lanes, trig conditions, probability, FILL and per-lane length."),
-                  ("sample-studio.webp?v=3", "Sample Studio, slicing and pitch analysis of a waveform", "Sample Studio: slice, stretch and analyse any sound."),
-                  ("piano-roll.webp?v=3", "Piano Roll with polyphonic MIDI notes and velocity lane", "Piano Roll: polyphonic MIDI with velocity editing.")],
-    "vjs": [("session-clips.webp?v=3", "Infinite scene and clip launcher matrix", "Scene mode: launch scenes from the clip matrix, on the bar.")],
-    "creative-coders": [("field-patcher.webp?v=3", "Infinite Field Patcher visual box-and-wire editor synced with Field code", "Field Patcher: two-way box-and-wire and Field code editor across 10 box families."),
-                        ("terminal.webp?v=3", "Infinite built-in terminal panel", "Terminal: run and script Infinite from the command line.")],
+SCREENS = {   # real app panels per audience: file, w, h, alt, caption. Files in website/assets/showcase.
+    "musicians": [("mixer.webp?v=4", 2000, 1243, "Infinite hardware-desk Mixer with graphite channel strips, knurled pots and LED meters", "Mixer: hardware-desk channel strips, scribble strips, knurled pots and LED meters."),
+                  ("drums.webp?v=4", 2000, 1047, "Infinite hardware-desk Drum Sequencer with lit step keys and trig conditions", "Drum Sequencer: hardware-desk step lanes, trig conditions, probability, FILL and per-lane length."),
+                  ("sample-studio.webp?v=4", 2000, 1244, "Sample Studio, slicing and pitch analysis of a waveform", "Sample Studio: slice, stretch and analyse any sound."),
+                  ("piano-roll.webp?v=4", 2000, 1244, "Piano Roll with polyphonic MIDI notes and velocity lane", "Piano Roll: polyphonic MIDI with velocity editing.")],
+    "vjs": [("performance-session.webp?v=4", 2000, 1244, "Infinite Session view of clips and scenes beside the Performance panel in Edit mode", "Session and Performance: launch scenes on the bar and play the patch from one surface.")],
+    "creative-coders": [("field-patcher.webp?v=4", 2000, 1243, "Infinite Field Patcher editing a Field Pixel kernel as boxes and wires, synced with its code", "Field Patcher: two-way box-and-wire and Field code editor across 10 box families."),
+                        ("chat.webp?v=4", 2000, 1053, "Infinite Chat panel: asking agents about a named node in the patch", "Chat: name a node with @ and ask an agent; it reads the patch first.")],
 }
+MANUAL = {   # chapters worth reading first, per audience
+    "artists": [("manual/#ch-01-2d-sources-visual-generators", "2D Sources & Generators"), ("manual/#ch-05-color-grading-tone-mapping", "Color Grading & Tone Mapping"), ("manual/#ch-06-compositing-layering", "Compositing & Layering")],
+    "musicians": [("manual/#ch-11-audio-synthesizers", "Audio Synthesizers"), ("manual/#ch-12-audio-effects-plugin-hosting", "Audio Effects & Plugins"), ("manual/#ch-14-midi-note-shaping", "MIDI & Note Shaping")],
+    "vjs": [("manual/#ch-19-output-sharing", "Output, Syphon & Projection"), ("manual/#ch-07-feedback-trails-ai-vision", "Feedback, Trails & Vision"), ("manual/#ch-29-using-the-app", "Performance & Session Panels")],
+    "creative-coders": [("manual/field/", "Field Language Manual"), ("manual/#ch-20-the-field-language-programmable-nodes", "Programmable Field Nodes"), ("manual/headless/", "Headless CLI Guide")],
+    "developers": [("manual/headless/", "Headless Engine Guide"), ("manual/field/", "Field Language Manual"), ("manual/#ch-20-the-field-language-programmable-nodes", "Programmable Field Nodes")],
+}
+
+
+def manual_keys(slug):
+    return "".join(f'<a class="ax-key" href="{h}"><span class="ax-key-top"><b>{e(t)}</b></span></a>' for h, t in MANUAL[slug])
+
+
+def manual_html(slug):
+    keys = manual_keys(slug)
+    return f'      <section class="aud-section reveal" aria-label="Manual sections">\n        <h2 class="ax-h">Read in the manual</h2>\n        <div class="ax-keys">{keys}</div>\n      </section>\n'
+
+
 def screens_html(slug):
     shots = SCREENS.get(slug)
     if not shots: return ""
-    figs = "".join(f'<figure class="aud-shot"><img src="assets/showcase/{src}" alt="{e(al)}" width="1800" height="1125" loading="lazy" decoding="async"><figcaption>{e(cap)}</figcaption></figure>' for src, al, cap in shots)
+    figs = "".join(f'<figure class="aud-shot"><img src="assets/showcase/{src}" alt="{e(al)}" width="{w}" height="{h}" loading="lazy" decoding="async"><figcaption>{e(cap)}</figcaption></figure>' for src, w, h, al, cap in shots)
     return f'      <section class="aud-section reveal">\n        <h2 class="ax-h">Screens</h2>\n        <div class="aud-shots">{figs}</div>\n      </section>\n'
+
+
+def chips(names):
+    return '<div class="tool-chips">' + "".join(f"<span>{e(n)}</span>" for n in names) + "</div>"
+
+
+def links(pairs):
+    return '<p class="part-links">' + "".join(f'<a class="card-link" href="{h}">{e(t)}</a>' for h, t in pairs) + "</p>"
+
+
+def part(title, lead, pic, extra="", pid=""):
+    """One idea: a title, one short lead, the real thing full width, then what is in it."""
+    pid_attr = ' id="%s"' % pid if pid else ""
+    return (f'      <section class="aud-section reveal"{pid_attr}>\n        <h2 class="ax-h">{e(title)}</h2>\n'
+            f'        <p class="part-lead">{e(lead)}</p>\n{pic}\n{extra}\n      </section>\n')
+
+
+def shot(name, widths, w, h, alt):
+    return '        <figure class="film-frame render-frame wide-shot">' + home.img(name, widths, w, h, alt, "(min-width: 1200px) 1104px, 92vw") + "</figure>"
+
+
+def artist_parts():
+    two = part("2D View", "Paint, cut, layer and draw on one picture. Every layer stays editable, and any layer can be a live node.",
+               shot("view2d", (800, 1600, 2400), 2400, 977, "The 2D View: tools on the left, a poster of flowers and a face on the page"),
+               "        <p class=\"part-count\"><b>41</b> tools in 9 groups, <b>7</b> layer kinds, <b>36</b> blend modes, <b>28</b> adjustments</p>\n        " +
+               chips(["Move", "Select", "Crop and sample", "Retouch", "Paint", "Erase", "Fill and tune", "Draw and type", "View"]) +
+               links([("blog/2d-view-non-destructive-layer-compositing-in-infinite.html", "Read the 2D View guide")]))
+    three = part("3D View", "Build a scene with Blender's keys. Move, rotate, sculpt, light it, then send the picture back to the canvas.",
+                 shot("view3d", (800, 1600, 2400), 2400, 629, "The 3D View: a model of a brain with move arrows, the tool rail on the left and the scene list on the right"),
+                 "        <p class=\"part-count\"><b>16</b> buttons on the tool rail, <b>7</b> sculpt brushes, <b>6</b> light types, HDRI skies and real materials</p>\n        " +
+                 chips(["Draw", "Smooth", "Grab", "Inflate", "Pinch", "Flatten", "Crease"]) +
+                 links([("blog/3d-view-blender-keymap-scene-composition-in-infinite.html", "Read the 3D View guide")]))
+    third = "(min-width: 1025px) 340px, (min-width: 641px) 44vw, 88vw"
+    cards = "\n".join([
+        home.card(home.img("post-meet-nodes", (640, 1088), 1488, 836, "The node patch of the spider scene", third), "1. It writes the patch", "Your coding agent builds the scene from Infinite nodes: shapes, surfaces, lights, camera."),
+        home.card(home.img("post-meet-mesh", (640, 1088), 1488, 836, "The spider scene as wireframe shapes", third), "2. The nodes make the shapes", "This scene is 485 nodes and 8.5 million triangles."),
+        home.card(home.img("spider", (640, 1088), 1488, 836, "The finished render: a giant spider and a robot under a full moon", third), "3. Infinite traces the light", "The engine follows light through the scene and gives you the picture. The patch stays yours to change."),
+    ])
+    engine = part("Agentic rendering engine", "Say what you want to see. Your coding agent builds the scene as a patch, and Infinite renders it.",
+                  shot("post-colossus", (640, 1328), 1328, 746, "A finished render with its nodes, cables and measurements laid over the picture"),
+                  '        <div class="card-grid">\n' + cards + "\n        </div>" +
+                  links([("blog/ai-agents-make-music-art-3d-headless.html", "How agents make 3D"), ("developers.html", "Set up your agent")]), "engine")
+    watch = ('      <section class="aud-section reveal">\n        <h2 class="ax-h">Watch it made</h2>\n' + home.tutorials(("3d", "picture"), ()) + "\n      </section>\n")
+    return two + three + engine + watch
 
 
 def artists_main(a, rel, hero="blob"):
@@ -546,7 +607,7 @@ def artists_main(a, rel, hero="blob"):
       </div>
     </section>
     <div class="container">
-{screens_html(a["slug"])}      <section class="aud-section reveal">
+{artist_parts() if a["slug"] == "artists" else screens_html(a["slug"])}      <section class="aud-section reveal">
         <h2 class="ax-h">Nodes</h2>
         {node_deck(a)}
       </section>
@@ -562,7 +623,7 @@ def artists_main(a, rel, hero="blob"):
         <h2 class="ax-h">Start with</h2>
         {start_html(a["start"])}
       </section>
-{piano}      <section class="aud-section reveal">
+{piano}{manual_html(a["slug"])}      <section class="aud-section reveal">
         <h2 class="ax-h">For everyone else</h2>
         <div class="ax-keys">{others_html(rel)}</div>
       </section>
@@ -607,6 +668,7 @@ def dev_main(a, rel):
         <section class="dv-sec" id="watch"><h2>Watch</h2>{film_poster(*DEV_FILM)}</section>
         {sections}
         {feed.group(0) if feed else ""}
+        <section class="dv-sec" aria-label="Manual sections"><h2>Read in the manual</h2><div class="ax-keys">{manual_keys("developers")}</div></section>
         <section class="dv-sec"><h2>For everyone else</h2><div class="ax-keys">{others_html(rel)}</div></section>
       </div>
     </div>
@@ -634,6 +696,24 @@ def page(a):
     return shell(rel, a["title"], a["desc"], lds, main_html(a, rel))
 
 
+# Google Tag Manager is on these pages only, as before the generator owned it
+OG_IMAGE = {"developers.html": "og/developers.jpg"}
+GTM_PAGES = ("vjs.html", "creative-coders.html", "developers.html")
+GTM_HEAD = """  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-P855CS2V');</script>
+  <!-- End Google Tag Manager -->
+"""
+GTM_BODY = """  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P855CS2V"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+"""
+
+
 def shell(rel, title, desc, lds, main, extra_head="", extra_js=""):
     """The whole document around a page's <main>: head, one header, one footer, reveal-on-scroll. Shared with gen_philosophy.py."""
     url = BASE + rel
@@ -644,7 +724,7 @@ def shell(rel, title, desc, lds, main, extra_head="", extra_js=""):
     return f'''<!DOCTYPE html>
 <html lang="en" data-mode="midnight">
 <head>
-  <meta charset="UTF-8">
+{GTM_HEAD if rel in GTM_PAGES else ""}  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#151930">
   <script>window.INFINITE_DEFAULT_MODE = 'midnight';</script>
@@ -654,7 +734,7 @@ def shell(rel, title, desc, lds, main, extra_head="", extra_js=""):
   <link rel="canonical" href="{url}">
   <meta property="og:title" content="{e(title)}">
   <meta property="og:description" content="{e(desc)}">
-  <meta property="og:image" content="{BASE}assets/og-image.jpg">
+  <meta property="og:image" content="{BASE}assets/{OG_IMAGE.get(rel, 'og-image.jpg')}">
   <meta property="og:url" content="{url}">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Infinite">
@@ -675,7 +755,7 @@ def shell(rel, title, desc, lds, main, extra_head="", extra_js=""):
   <script>document.documentElement.classList.add('js-reveal')</script>
 </head>
 <body class="blog-page">
-  {chrome.header_html(rel)}
+{GTM_BODY if rel in GTM_PAGES else ""}  {chrome.header_html(rel)}
 
 {main}
   </main>

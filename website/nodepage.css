@@ -54,7 +54,7 @@ html:has(.np-page) { overflow-x: hidden; overflow-x: clip; }
 .ns-ic { width: 18px; height: 18px; flex: none; }
 .ns-chev { width: 16px; height: 16px; color: var(--ink2); transition: transform var(--dur-small) var(--ease-out); }
 .ns-select[aria-expanded="true"] .ns-chev { transform: rotate(180deg); }
-.ns-menu { position: absolute; top: calc(100% + 8px); left: 0; z-index: 40; min-width: 210px; padding: 8px; border-radius: var(--r-md); display: grid; gap: 2px; background: color-mix(in srgb, var(--surface-1, var(--ground)) 88%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.7); backdrop-filter: blur(24px) saturate(1.7); box-shadow: var(--nm-raise), 0 0 0 1px rgb(255 255 255 / 0.08); }
+.ns-menu { position: absolute; top: calc(100% + 8px); left: 0; z-index: 40; min-width: 210px; padding: 8px; border-radius: var(--r-md); display: grid; gap: 2px; background: color-mix(in srgb, var(--surface-1, var(--ground)) 88%, transparent); -webkit-backdrop-filter: var(--glass-blur-lg); backdrop-filter: var(--glass-blur-lg); box-shadow: var(--nm-raise), 0 0 0 1px rgb(255 255 255 / 0.08); }
 .ns-menu[hidden] { display: none !important; }
 .ns-opt { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 38px; padding: 0 12px; border: 0; border-radius: var(--r-pill); background: none; color: var(--ink2); font: inherit; font-size: var(--fs-small); font-weight: 500; text-align: left; cursor: pointer; }
 .ns-opt small { opacity: 0.65; }

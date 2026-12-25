@@ -170,6 +170,9 @@ Anatomy, top to bottom: media (16:10, inset, `--web-media-radius`), folio and ch
 
 ## Reels and video
 
+- `.film-track`: a sideways row of 16:9 videos, the next one peeking. Players are `.yt-embed` and load on click. Home fills it from `tools/website/data/videos.json` with `gen_home_parts.py`.
+- `.render-frame`: one big render in the film frame. Use the post-processed picture, with its own nodes and cables laid over it.
+
 | | Phone | Desktop |
 |---|---|---|
 | Reel card | 9:16, 70% of the width (about 260 px) with a 15% peek of the next | 300 px wide, as many as fit, scroll with arrow keys or the trackpad |
@@ -178,6 +181,19 @@ Anatomy, top to bottom: media (16:10, inset, `--web-media-radius`), folio and ch
 | Full-screen reel (`embeds/`) | Vertical swipe, one slide per screen, rail of actions on the right | Centred 9:16 stage, rail beside it |
 
 Primitives: `.reel-track` for sideways rows, `.lite-yt` (or the existing `.yt-embed`) for video. Shaders run only while visible, pause under reduced motion and show a still frame. A page stays under 1.8 MB before the optional 3D viewer loads.
+
+## Glass
+
+One glass, set in `brand.json` under `web.glass` and written to `brand.css`. No sheet types its own blur or lit edge.
+
+| Token | Use |
+|---|---|
+| `--glass` | the tint, per mode |
+| `--glass-blur` | pills, chips, tags |
+| `--glass-blur-lg` | header, dock, menus, sheets |
+| `--glass-hi` | the lit top edge, per mode |
+
+Glass sits behind short labels only. Cards and text blocks stay solid.
 
 ## Modes
 

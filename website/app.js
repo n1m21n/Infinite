@@ -54,7 +54,7 @@ function initCosmos() {
 // Viewport Visibility Observer Helper: Automatically halts RAF rendering when off-screen
 function createViewportLoop(element, renderFn) {
   if (!element) return;
-  let isVisible = true;
+  let isVisible = !('IntersectionObserver' in window);
   let isRunning = false;
   let rafId = null;
 
@@ -1772,6 +1772,15 @@ function initCopyButtons() {
   });
 }
 
+function whenNear(target, fn) {
+  const el = typeof target === 'string' ? document.getElementById(target) : target;
+  if (!el || !('IntersectionObserver' in window)) { fn(); return; }
+  const io = new IntersectionObserver((es) => {
+    if (es.some((e) => e.isIntersecting)) { io.disconnect(); fn(); }
+  }, { rootMargin: '600px 0px' });
+  io.observe(el);
+}
+
 // DOM Ready initialization
 document.addEventListener('DOMContentLoaded', () => {
   let resizeTimer = null;
@@ -1807,10 +1816,12 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('load', resizeBranchCanvas, { passive: true });
 
   // Initialize the 4 primary capabilities animations
-  initWavesAnimation();
-  initWavetableAnimation();
-  initParticlesAnimation();
-  initKnobsAnimation();
+  // each one is built when it comes near the screen, not while the first screen loads
+  whenNear('anim-waves', initWavesAnimation);
+  const caps = document.getElementById('anim-waves');
+  whenNear(caps, initWavetableAnimation);
+  whenNear(caps, initParticlesAnimation);
+  whenNear(caps, initKnobsAnimation);
 
   initMinimalAudioPlayer();
   initRecipesToggle();

@@ -41,6 +41,15 @@ def bundle_page(html, out):
     zone = zone[:found[0].start()] + f'<link rel="stylesheet" href="{prefix}{name}">\n' + zone[found[0].start():]
     return zone + tail + rest
 
+# Analytics: page views queue in dataLayer at once; the scripts load on the first touch, key or scroll, or 6 s after load.
+LATER = "var g=0,go=function(){if(g)return;g=1;%s};['pointerdown','keydown','scroll','touchstart'].forEach(function(e){addEventListener(e,go,{once:true,passive:true})});addEventListener('load',function(){setTimeout(go,6000)});addEventListener('pagehide',go);"
+GTM = re.compile(r"(var f=d\.getElementsByTagName\(s\)\[0\],.*?f\.parentNode\.insertBefore\(j,f\);)", re.S)
+GTAG = re.compile(r"<script>addEventListener\('load',function\(\)\{setTimeout\(function\(\)\{(var s=document\.createElement\('script'\).*?appendChild\(s\))\},2500\)\}\)</script>", re.S)
+
+def late_analytics(h):
+    h = GTM.sub(lambda m: LATER % m.group(1), h, count=1)
+    return GTAG.sub(lambda m: "<script>(function(){" + LATER % m.group(1) + "})()</script>", h, count=1)
+
 def main():
     if OUT.exists(): shutil.rmtree(OUT)
     shutil.copytree(SRC, OUT, ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"))
@@ -51,6 +60,7 @@ def main():
     for f in OUT.rglob("*.html"):
         h = f.read_text(errors="ignore"); n = bundle_page(h, OUT)
         n = FONT.sub(lambda m: f'<link rel="preload" as="style" href="{m.group(1)}" onload="this.onload=null;this.rel=\'stylesheet\'"><noscript><link href="{m.group(1)}" rel="stylesheet"></noscript>', n)
+        n = late_analytics(n)
         if theme_min:
             n = THEME_SCRIPT.sub(f'<script>{theme_min}</script>', n)
         if n != h: f.write_text(n); pages += 1

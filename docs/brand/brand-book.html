@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" data-mode="paper"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="en" data-mode="midnight"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Infinite Brand Book</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -205,8 +205,11 @@
   --z-modal: 80;
   --z-toast: 90;
   --web-floor: 0.75rem;
+  --glass-blur: blur(20px) saturate(1.7); --glass-blur-lg: blur(24px) saturate(1.8);
 }
 @media (min-width: 640px) { :root { --web-control: 40px; --web-button: 44px; --web-button-lg: 52px; --web-control-pad: 16px; --web-hit: 40px; --web-icon: 20px; --web-icon-nav: 24px; --web-header: 60px; --web-dock: 56px; --web-card-radius: 24px; --web-media-radius: 16px; } }
+:root, [data-mode="paper"], [data-mode="mist"] { --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(18, 21, 42, 0.04); }
+[data-mode="midnight"], :root[data-mode="midnight"] { --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.04); }
 @media (prefers-reduced-motion: reduce) { :root { --dur-instant: 0ms; --dur-micro: 0ms; --dur-small: 0ms; --dur-medium: 0ms; --dur-large: 0ms; --dur-page: 0ms; } }
 
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--ground);color:var(--ink);font:400 1rem/1.55 Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -282,7 +285,7 @@ figure,table tr,.card,.mode,.rd,.fam,.ct,.ramp,.cvds,.dk,.steps div,pre,svg{brea
 <h3>Colour vision</h3><p class="s">The two ends stay apart for every common colour-vision type, so the warm/cool split works without hue.</p><div class="cvds" style="background:#151930"><div class="cvd"><code>normal</code><div><i style="background:#FF6B35" title="Ember"></i><i style="background:#A7B1FF" title="Signal"></i><i style="background:#FFBE5A" title="Modulation"></i><i style="background:#BE3434" title="Record"></i><i style="background:#2EAA4A" title="Go"></i></div><span>Ember vs Signal ΔE 28</span></div><div class="cvd"><code>protan</code><div><i style="background:#95852D" title="Ember"></i><i style="background:#99BAFF" title="Signal"></i><i style="background:#D6C04F" title="Modulation"></i><i style="background:#5C5432" title="Record"></i><i style="background:#AC9B41" title="Go"></i></div><span>Ember vs Signal ΔE 28</span></div><div class="cvd"><code>deutan</code><div><i style="background:#B9A62F" title="Ember"></i><i style="background:#93B3FD" title="Signal"></i><i style="background:#E5D05D" title="Modulation"></i><i style="background:#7F722F" title="Record"></i><i style="background:#9E9151" title="Go"></i></div><span>Ember vs Signal ΔE 25</span></div><div class="cvd"><code>tritan</code><div><i style="background:#FF4760" title="Ember"></i><i style="background:#8FC0CD" title="Signal"></i><i style="background:#FFADA8" title="Modulation"></i><i style="background:#D10036" title="Record"></i><i style="background:#00A695" title="Go"></i></div><span>Ember vs Signal ΔE 29</span></div><p>Swatches: Ember, Signal, Modulation, Record, Go. Simulation: Machado, Oliveira and Fernandes 2009, severity 1.</p></div>
 <h3>Gradient and iridescence</h3><div class="bar" style="background:linear-gradient(90deg,#F57F66 0%,#D99A9C 35%,#C7AFC0 65%,#A9CDF1 100%)"></div><p class="cap">The logo&#x27;s own colour: warm end to cool end. Horizontal, exact stops. Logo, brand ball and end-card lockup only.</p><div class="bar" style="background:linear-gradient(90deg,#A7B1FF,#8FE3D0,#F6B4C8,#FF8A5C,#A7B1FF);margin-top:16px"></div><p class="cap">Thin-film sweep for one hero object per frame (ball, sphere, glass ring). Never on type or UI.</p>
 <h3>Role colours: fixed in every theme</h3><p class="s">These mean the same thing everywhere, so no theme or user setting changes them; only dark and light mode do (dark · light, from src/app/ui/design/tokens.json). The build fails if this page drifts from the app.</p><div class="cg" style="grid-template-columns:repeat(auto-fill,minmax(270px,1fr))"><div class="ct"><i style="background:#BE3434"></i><i style="background:#BE3434"></i><b>Record</b><code>#BE3434 · #BE3434</code></div><div class="ct"><i style="background:#D9A626"></i><i style="background:#A57300"></i><b>Solo</b><code>#D9A626 · #A57300</code></div><div class="ct"><i style="background:#D98C1A"></i><i style="background:#B96900"></i><b>Learn</b><code>#D98C1A · #B96900</code></div><div class="ct"><i style="background:#FFBE5A"></i><i style="background:#B96405"></i><b>Modulation</b><code>#FFBE5A · #B96405</code></div><div class="ct"><i style="background:#AA82FF"></i><i style="background:#8250E6"></i><b>Expression</b><code>#AA82FF · #8250E6</code></div><div class="ct"><i style="background:#6ED78C"></i><i style="background:#1E9646"></i><b>Prediction</b><code>#6ED78C · #1E9646</code></div><div class="ct"><i style="background:#2EAA4A"></i><i style="background:#268C3E"></i><b>Go</b><code>#2EAA4A · #268C3E</code></div><div class="ct"><i style="background:#FFCD2D"></i><i style="background:#AA7600"></i><b>Favourite</b><code>#FFCD2D · #AA7600</code></div></div>
-<h3>Category and cable colours: the theme's</h3><p class="s">Category colours belong to the theme. Infinite ships 10 presets and every user can recolour any category, so the brand never names a category hex. On a brand surface a node takes the colours of the theme in the shot (renders use the default, Infinite); the key cable is the one exception, always Ember.</p><div class="tw"><table class="t"><tr><th>theme preset</th><th>categories on its panel</th><th>pairs ΔE &lt; 6</th><th>&lt; 3</th></tr><tr><td><b>Infinite</b></td><td><div class="strip" style="background:#181B23"><i title="Source #4ADE80" style="background:#4ADE80"></i><i title="3D #38BDF8" style="background:#38BDF8"></i><i title="Compositing #818CF8" style="background:#818CF8"></i><i title="Effects #FACC15" style="background:#FACC15"></i><i title="Modulators #A3E635" style="background:#A3E635"></i><i title="Prediction #22D388" style="background:#22D388"></i><i title="Macros #FC963C" style="background:#FC963C"></i><i title="Utility #A3A9BA" style="background:#A3A9BA"></i><i title="Notes #4CD964" style="background:#4CD964"></i><i title="Synths #6992F6" style="background:#6992F6"></i><i title="AudioEffects #53C7E3" style="background:#53C7E3"></i></div></td><td>15</td><td>8</td></tr><tr><td><b>Nord</b></td><td><div class="strip" style="background:#3B4252"><i title="Source #A3BE8C" style="background:#A3BE8C"></i><i title="3D #88C0D0" style="background:#88C0D0"></i><i title="Compositing #81A1C1" style="background:#81A1C1"></i><i title="Effects #EBCB8B" style="background:#EBCB8B"></i><i title="Modulators #5E81AC" style="background:#5E81AC"></i><i title="Prediction #8EC5A0" style="background:#8EC5A0"></i><i title="Macros #D08770" style="background:#D08770"></i><i title="Utility #5E81AC" style="background:#5E81AC"></i><i title="Notes #A3BE8C" style="background:#A3BE8C"></i><i title="Synths #88C0D0" style="background:#88C0D0"></i><i title="AudioEffects #81A1C1" style="background:#81A1C1"></i></div></td><td>8</td><td>8</td></tr><tr><td><b>Dracula</b></td><td><div class="strip" style="background:#343645"><i title="Source #50FA7B" style="background:#50FA7B"></i><i title="3D #6272A4" style="background:#6272A4"></i><i title="Compositing #BD93F9" style="background:#BD93F9"></i><i title="Effects #F1FA8C" style="background:#F1FA8C"></i><i title="Modulators #6272A4" style="background:#6272A4"></i><i title="Prediction #50FA7B" style="background:#50FA7B"></i><i title="Macros #FFB86C" style="background:#FFB86C"></i><i title="Utility #6272A4" style="background:#6272A4"></i><i title="Notes #50FA7B" style="background:#50FA7B"></i><i title="Synths #8BE9FD" style="background:#8BE9FD"></i><i title="AudioEffects #BD93F9" style="background:#BD93F9"></i></div></td><td>16</td><td>7</td></tr><tr><td><b>Catppuccin Mocha</b></td><td><div class="strip" style="background:#313244"><i title="Source #A6E3A1" style="background:#A6E3A1"></i><i title="3D #89DCEB" style="background:#89DCEB"></i><i title="Compositing #89B4FA" style="background:#89B4FA"></i><i title="Effects #F9E2AF" style="background:#F9E2AF"></i><i title="Modulators #74C7EC" style="background:#74C7EC"></i><i title="Prediction #A6E3A1" style="background:#A6E3A1"></i><i title="Macros #FAB387" style="background:#FAB387"></i><i title="Utility #74C7EC" style="background:#74C7EC"></i><i title="Notes #A6E3A1" style="background:#A6E3A1"></i><i title="Synths #89B4FA" style="background:#89B4FA"></i><i title="AudioEffects #89DCEB" style="background:#89DCEB"></i></div></td><td>26</td><td>9</td></tr><tr><td><b>Tokyo Night</b></td><td><div class="strip" style="background:#1F2335"><i title="Source #9ECE6A" style="background:#9ECE6A"></i><i title="3D #7AA2F7" style="background:#7AA2F7"></i><i title="Compositing #A9B1D6" style="background:#A9B1D6"></i><i title="Effects #0DB9D7" style="background:#0DB9D7"></i><i title="Modulators #449DAB" style="background:#449DAB"></i><i title="Prediction #74D28A" style="background:#74D28A"></i><i title="Macros #FF9C61" style="background:#FF9C61"></i><i title="Utility #449DAB" style="background:#449DAB"></i><i title="Notes #9ECE6A" style="background:#9ECE6A"></i><i title="Synths #7AA2F7" style="background:#7AA2F7"></i><i title="AudioEffects #7DCFFF" style="background:#7DCFFF"></i></div></td><td>15</td><td>6</td></tr><tr><td><b>Catppuccin Latte</b></td><td><div class="strip" style="background:#E2E6EC"><i title="Source #40A02B" style="background:#40A02B"></i><i title="3D #04A5E5" style="background:#04A5E5"></i><i title="Compositing #1E66F5" style="background:#1E66F5"></i><i title="Effects #DF8E1D" style="background:#DF8E1D"></i><i title="Modulators #209FB5" style="background:#209FB5"></i><i title="Prediction #40A02B" style="background:#40A02B"></i><i title="Macros #FE8C5D" style="background:#FE8C5D"></i><i title="Utility #209FB5" style="background:#209FB5"></i><i title="Notes #40A02B" style="background:#40A02B"></i><i title="Synths #1E66F5" style="background:#1E66F5"></i><i title="AudioEffects #04A5E5" style="background:#04A5E5"></i></div></td><td>23</td><td>10</td></tr><tr><td><b>GitHub Light</b></td><td><div class="strip" style="background:#EDF0F3"><i title="Source #1A7F37" style="background:#1A7F37"></i><i title="3D #0969DA" style="background:#0969DA"></i><i title="Compositing #8250DF" style="background:#8250DF"></i><i title="Effects #9A6700" style="background:#9A6700"></i><i title="Modulators #116329" style="background:#116329"></i><i title="Prediction #1A7F37" style="background:#1A7F37"></i><i title="Macros #DA630D" style="background:#DA630D"></i><i title="Utility #656D76" style="background:#656D76"></i><i title="Notes #1A7F37" style="background:#1A7F37"></i><i title="Synths #0969DA" style="background:#0969DA"></i><i title="AudioEffects #0550AE" style="background:#0550AE"></i></div></td><td>15</td><td>9</td></tr><tr><td><b>Solarized Light</b></td><td><div class="strip" style="background:#ECE5CF"><i title="Source #859900" style="background:#859900"></i><i title="3D #268BD2" style="background:#268BD2"></i><i title="Compositing #6C71C4" style="background:#6C71C4"></i><i title="Effects #B58900" style="background:#B58900"></i><i title="Modulators #2AA198" style="background:#2AA198"></i><i title="Prediction #2AA198" style="background:#2AA198"></i><i title="Macros #CB4B16" style="background:#CB4B16"></i><i title="Utility #93A1A1" style="background:#93A1A1"></i><i title="Notes #859900" style="background:#859900"></i><i title="Synths #268BD2" style="background:#268BD2"></i><i title="AudioEffects #2AA198" style="background:#2AA198"></i></div></td><td>22</td><td>10</td></tr><tr><td><b>Nord Light</b></td><td><div class="strip" style="background:#E1E6ED"><i title="Source #4F7E39" style="background:#4F7E39"></i><i title="3D #2F6A7E" style="background:#2F6A7E"></i><i title="Compositing #3B5B84" style="background:#3B5B84"></i><i title="Effects #7E6325" style="background:#7E6325"></i><i title="Modulators #365377" style="background:#365377"></i><i title="Prediction #4F7E39" style="background:#4F7E39"></i><i title="Macros #BF6149" style="background:#BF6149"></i><i title="Utility #4C566A" style="background:#4C566A"></i><i title="Notes #4F7E39" style="background:#4F7E39"></i><i title="Synths #3B5B84" style="background:#3B5B84"></i><i title="AudioEffects #2F6A7E" style="background:#2F6A7E"></i></div></td><td>25</td><td>11</td></tr><tr><td><b>Forest Green</b></td><td><div class="strip" style="background:#E0EAD9"><i title="Source #1B7A35" style="background:#1B7A35"></i><i title="3D #0B6E80" style="background:#0B6E80"></i><i title="Compositing #32527B" style="background:#32527B"></i><i title="Effects #B06500" style="background:#B06500"></i><i title="Modulators #46780C" style="background:#46780C"></i><i title="Prediction #1A6E3B" style="background:#1A6E3B"></i><i title="Macros #BA3C06" style="background:#BA3C06"></i><i title="Utility #40584C" style="background:#40584C"></i><i title="Notes #127A34" style="background:#127A34"></i><i title="Synths #0C6E68" style="background:#0C6E68"></i><i title="AudioEffects #037251" style="background:#037251"></i></div></td><td>32</td><td>17</td></tr></table><p class="cap">Strip order: Source · 3D · Compositing · Effects · Modulators · Prediction · Macros · Utility · Notes · Synths · AudioEffects. Pairs are worst-case over normal, protan, deutan and tritan vision (tools/brand/category_audit.py).</p></div>
+<h3>Category and cable colours: the theme's</h3><p class="s">Category colours belong to the theme. Infinite ships 10 presets and every user can recolour any category, so the brand never names a category hex. On a brand surface a node takes the colours of the theme in the shot (renders use the default, Infinite); the key cable is the one exception, always Ember.</p><div class="tw"><table class="t"><tr><th>theme preset</th><th>categories on its panel</th><th>pairs ΔE &lt; 6</th><th>&lt; 3</th></tr><tr><td><b>Infinite</b></td><td><div class="strip" style="background:#181B23"><i title="Source #4ADE80" style="background:#4ADE80"></i><i title="3D #38BDF8" style="background:#38BDF8"></i><i title="Compositing #818CF8" style="background:#818CF8"></i><i title="Effects #FACC15" style="background:#FACC15"></i><i title="Modulators #A3E635" style="background:#A3E635"></i><i title="Prediction #22D388" style="background:#22D388"></i><i title="Macros #FC963C" style="background:#FC963C"></i><i title="Utility #A3A9BA" style="background:#A3A9BA"></i><i title="Notes #4CD964" style="background:#4CD964"></i><i title="Synths #6992F6" style="background:#6992F6"></i><i title="AudioEffects #53C7E3" style="background:#53C7E3"></i></div></td><td>15</td><td>8</td></tr><tr><td><b>Nord</b></td><td><div class="strip" style="background:#3B4252"><i title="Source #A3BE8C" style="background:#A3BE8C"></i><i title="3D #88C0D0" style="background:#88C0D0"></i><i title="Compositing #81A1C1" style="background:#81A1C1"></i><i title="Effects #EBCB8B" style="background:#EBCB8B"></i><i title="Modulators #5E81AC" style="background:#5E81AC"></i><i title="Prediction #8EC5A0" style="background:#8EC5A0"></i><i title="Macros #D08770" style="background:#D08770"></i><i title="Utility #5E81AC" style="background:#5E81AC"></i><i title="Notes #A3BE8C" style="background:#A3BE8C"></i><i title="Synths #88C0D0" style="background:#88C0D0"></i><i title="AudioEffects #81A1C1" style="background:#81A1C1"></i></div></td><td>8</td><td>8</td></tr><tr><td><b>Dracula</b></td><td><div class="strip" style="background:#343645"><i title="Source #50FA7B" style="background:#50FA7B"></i><i title="3D #6272A4" style="background:#6272A4"></i><i title="Compositing #BD93F9" style="background:#BD93F9"></i><i title="Effects #F1FA8C" style="background:#F1FA8C"></i><i title="Modulators #6272A4" style="background:#6272A4"></i><i title="Prediction #50FA7B" style="background:#50FA7B"></i><i title="Macros #FFB86C" style="background:#FFB86C"></i><i title="Utility #6272A4" style="background:#6272A4"></i><i title="Notes #50FA7B" style="background:#50FA7B"></i><i title="Synths #8BE9FD" style="background:#8BE9FD"></i><i title="AudioEffects #BD93F9" style="background:#BD93F9"></i></div></td><td>16</td><td>7</td></tr><tr><td><b>Catppuccin Mocha</b></td><td><div class="strip" style="background:#313244"><i title="Source #A6E3A1" style="background:#A6E3A1"></i><i title="3D #89DCEB" style="background:#89DCEB"></i><i title="Compositing #89B4FA" style="background:#89B4FA"></i><i title="Effects #F9E2AF" style="background:#F9E2AF"></i><i title="Modulators #74C7EC" style="background:#74C7EC"></i><i title="Prediction #A6E3A1" style="background:#A6E3A1"></i><i title="Macros #FAB387" style="background:#FAB387"></i><i title="Utility #74C7EC" style="background:#74C7EC"></i><i title="Notes #A6E3A1" style="background:#A6E3A1"></i><i title="Synths #89B4FA" style="background:#89B4FA"></i><i title="AudioEffects #89DCEB" style="background:#89DCEB"></i></div></td><td>26</td><td>9</td></tr><tr><td><b>Tokyo Night</b></td><td><div class="strip" style="background:#1F2335"><i title="Source #9ECE6A" style="background:#9ECE6A"></i><i title="3D #7AA2F7" style="background:#7AA2F7"></i><i title="Compositing #A9B1D6" style="background:#A9B1D6"></i><i title="Effects #0DB9D7" style="background:#0DB9D7"></i><i title="Modulators #449DAB" style="background:#449DAB"></i><i title="Prediction #74D28A" style="background:#74D28A"></i><i title="Macros #FF9C61" style="background:#FF9C61"></i><i title="Utility #449DAB" style="background:#449DAB"></i><i title="Notes #9ECE6A" style="background:#9ECE6A"></i><i title="Synths #7AA2F7" style="background:#7AA2F7"></i><i title="AudioEffects #7DCFFF" style="background:#7DCFFF"></i></div></td><td>15</td><td>6</td></tr><tr><td><b>Catppuccin Latte</b></td><td><div class="strip" style="background:#E2E6EC"><i title="Source #40A02B" style="background:#40A02B"></i><i title="3D #04A5E5" style="background:#04A5E5"></i><i title="Compositing #1E66F5" style="background:#1E66F5"></i><i title="Effects #DF8E1D" style="background:#DF8E1D"></i><i title="Modulators #209FB5" style="background:#209FB5"></i><i title="Prediction #40A02B" style="background:#40A02B"></i><i title="Macros #FE8C5D" style="background:#FE8C5D"></i><i title="Utility #209FB5" style="background:#209FB5"></i><i title="Notes #40A02B" style="background:#40A02B"></i><i title="Synths #1E66F5" style="background:#1E66F5"></i><i title="AudioEffects #04A5E5" style="background:#04A5E5"></i></div></td><td>23</td><td>10</td></tr><tr><td><b>GitHub Light</b></td><td><div class="strip" style="background:#EDF0F3"><i title="Source #1A7F37" style="background:#1A7F37"></i><i title="3D #0969DA" style="background:#0969DA"></i><i title="Compositing #8250DF" style="background:#8250DF"></i><i title="Effects #9A6700" style="background:#9A6700"></i><i title="Modulators #116329" style="background:#116329"></i><i title="Prediction #1A7F37" style="background:#1A7F37"></i><i title="Macros #DA630D" style="background:#DA630D"></i><i title="Utility #656D76" style="background:#656D76"></i><i title="Notes #1A7F37" style="background:#1A7F37"></i><i title="Synths #0969DA" style="background:#0969DA"></i><i title="AudioEffects #0550AE" style="background:#0550AE"></i></div></td><td>15</td><td>9</td></tr><tr><td><b>Solarized Light</b></td><td><div class="strip" style="background:#ECE5CF"><i title="Source #859900" style="background:#859900"></i><i title="3D #268BD2" style="background:#268BD2"></i><i title="Compositing #6C71C4" style="background:#6C71C4"></i><i title="Effects #B58900" style="background:#B58900"></i><i title="Modulators #2AA198" style="background:#2AA198"></i><i title="Prediction #2AA198" style="background:#2AA198"></i><i title="Macros #CB4B16" style="background:#CB4B16"></i><i title="Utility #93A1A1" style="background:#93A1A1"></i><i title="Notes #859900" style="background:#859900"></i><i title="Synths #268BD2" style="background:#268BD2"></i><i title="AudioEffects #2AA198" style="background:#2AA198"></i></div></td><td>22</td><td>10</td></tr><tr><td><b>Nord Light</b></td><td><div class="strip" style="background:#E1E6ED"><i title="Source #4F7E39" style="background:#4F7E39"></i><i title="3D #2F6A7E" style="background:#2F6A7E"></i><i title="Compositing #3B5B84" style="background:#3B5B84"></i><i title="Effects #7E6325" style="background:#7E6325"></i><i title="Modulators #365377" style="background:#365377"></i><i title="Prediction #4F7E39" style="background:#4F7E39"></i><i title="Macros #BF6149" style="background:#BF6149"></i><i title="Utility #4C566A" style="background:#4C566A"></i><i title="Notes #4F7E39" style="background:#4F7E39"></i><i title="Synths #3B5B84" style="background:#3B5B84"></i><i title="AudioEffects #2F6A7E" style="background:#2F6A7E"></i></div></td><td>25</td><td>11</td></tr><tr><td><b>Forest Green</b></td><td><div class="strip" style="background:#EFF0F4"><i title="Source #1B7A35" style="background:#1B7A35"></i><i title="3D #0B6E80" style="background:#0B6E80"></i><i title="Compositing #32527B" style="background:#32527B"></i><i title="Effects #B06500" style="background:#B06500"></i><i title="Modulators #46780C" style="background:#46780C"></i><i title="Prediction #1A6E3B" style="background:#1A6E3B"></i><i title="Macros #BA3C06" style="background:#BA3C06"></i><i title="Utility #40584C" style="background:#40584C"></i><i title="Notes #127A34" style="background:#127A34"></i><i title="Synths #0C6E68" style="background:#0C6E68"></i><i title="AudioEffects #037251" style="background:#037251"></i><i title="Source #5FD3C2" style="background:#5FD3C2"></i><i title="3D #8795F4" style="background:#8795F4"></i><i title="Compositing #AA82FF" style="background:#AA82FF"></i><i title="Effects #FF8A5B" style="background:#FF8A5B"></i><i title="Modulators #FFBE5A" style="background:#FFBE5A"></i><i title="Prediction #6ED78C" style="background:#6ED78C"></i><i title="Macros #FF6B35" style="background:#FF6B35"></i><i title="Utility #A3AACB" style="background:#A3AACB"></i><i title="Notes #8ADD9A" style="background:#8ADD9A"></i><i title="Synths #A7B1FF" style="background:#A7B1FF"></i><i title="AudioEffects #6EC3E8" style="background:#6EC3E8"></i><i title="Source #5FD3C2" style="background:#5FD3C2"></i><i title="3D #8795F4" style="background:#8795F4"></i><i title="Compositing #AA82FF" style="background:#AA82FF"></i><i title="Effects #FF8A5B" style="background:#FF8A5B"></i><i title="Modulators #FFBE5A" style="background:#FFBE5A"></i><i title="Prediction #6ED78C" style="background:#6ED78C"></i><i title="Macros #FF6B35" style="background:#FF6B35"></i><i title="Utility #A3AACB" style="background:#A3AACB"></i><i title="Notes #8ADD9A" style="background:#8ADD9A"></i><i title="Synths #A7B1FF" style="background:#A7B1FF"></i><i title="AudioEffects #6EC3E8" style="background:#6EC3E8"></i><i title="Source #5FD3C2" style="background:#5FD3C2"></i><i title="3D #8795F4" style="background:#8795F4"></i><i title="Compositing #AA82FF" style="background:#AA82FF"></i><i title="Effects #FF8A5B" style="background:#FF8A5B"></i><i title="Modulators #FFBE5A" style="background:#FFBE5A"></i><i title="Prediction #6ED78C" style="background:#6ED78C"></i><i title="Macros #FF6B35" style="background:#FF6B35"></i><i title="Utility #A3AACB" style="background:#A3AACB"></i><i title="Notes #8ADD9A" style="background:#8ADD9A"></i><i title="Synths #A7B1FF" style="background:#A7B1FF"></i><i title="AudioEffects #6EC3E8" style="background:#6EC3E8"></i><i title="Source #1E8A7E" style="background:#1E8A7E"></i><i title="3D #4A54D6" style="background:#4A54D6"></i><i title="Compositing #8250E6" style="background:#8250E6"></i><i title="Effects #C2410C" style="background:#C2410C"></i><i title="Modulators #B96405" style="background:#B96405"></i><i title="Prediction #1E9646" style="background:#1E9646"></i><i title="Macros #B53700" style="background:#B53700"></i><i title="Utility #5A6180" style="background:#5A6180"></i><i title="Notes #268C3E" style="background:#268C3E"></i><i title="Synths #3A3E9D" style="background:#3A3E9D"></i><i title="AudioEffects #0F7FA8" style="background:#0F7FA8"></i><i title="Source #1E8A7E" style="background:#1E8A7E"></i><i title="3D #4A54D6" style="background:#4A54D6"></i><i title="Compositing #8250E6" style="background:#8250E6"></i><i title="Effects #C2410C" style="background:#C2410C"></i><i title="Modulators #B96405" style="background:#B96405"></i><i title="Prediction #1E9646" style="background:#1E9646"></i><i title="Macros #B53700" style="background:#B53700"></i><i title="Utility #5A6180" style="background:#5A6180"></i><i title="Notes #268C3E" style="background:#268C3E"></i><i title="Synths #3A3E9D" style="background:#3A3E9D"></i><i title="AudioEffects #0F7FA8" style="background:#0F7FA8"></i></div></td><td>307</td><td>149</td></tr></table><p class="cap">Strip order: Source · 3D · Compositing · Effects · Modulators · Prediction · Macros · Utility · Notes · Synths · AudioEffects. Pairs are worst-case over normal, protan, deutan and tritan vision (tools/brand/category_audit.py).</p></div>
 <h3>Retired in v2</h3><div class="tw"><table class="t"><tr><th>was</th><th>now</th><th>why</th></tr><tr><td><span class="dot" style="background:#F5866B"></span><s>#F5866B</s> Coral (v1 accent on dark)</td><td>#FF6B35 Ember 400</td><td>owner-approved film palette r5/r6 moved the warm end to a cleaner orange; coral survives only as the gradient&#x27;s first stop #F57F66</td></tr><tr><td><span class="dot" style="background:#C2593F"></span><s>#C2593F</s> Terracotta</td><td>#D9430E Ember 500 (marks) / #B53700 Ember 600 (text, fills)</td><td>one warm hue on every mode; terracotta was a second warm family</td></tr><tr><td><span class="dot" style="background:#A8472F"></span><s>#A8472F</s> Terracotta ink</td><td>#B53700 Ember 600</td><td>same hue as the accent, passes 4.5 on Paper and Mist</td></tr><tr><td><span class="dot" style="background:#8B6CFF"></span><s>#8B6CFF</s> Violet glow</td><td>#A7B1FF Signal 300 or iridescence</td><td>owner r5: no violet on violet; two cool hues competed</td></tr><tr><td><span class="dot" style="background:#1F1D1A"></span><s>#1F1D1A</s> Warm ink</td><td>#12152A</td><td>one neutral family on the Midnight hue for every mode</td></tr><tr><td><span class="dot" style="background:#5A534C"></span><s>#5A534C</s> Warm ink 2</td><td>#404660</td><td>one neutral family</td></tr><tr><td><span class="dot" style="background:#6E6760"></span><s>#6E6760</s> Warm ink 3</td><td>#5A6180</td><td>one neutral family</td></tr><tr><td><span class="dot" style="background:#F3F0E7"></span><s>#F3F0E7</s> Warm inner</td><td>#EFF0F4 paper deep</td><td>one neutral family</td></tr><tr><td><span class="dot" style="background:#F1ECE2"></span><s>#F1ECE2</s> Bone (film r5 ink)</td><td>#EEF1FA Moon</td><td>matches the app&#x27;s own text colour; one neutral family</td></tr><tr><td><span class="dot" style="background:#FF6B35"></span><s>#FF6B35</s> Ember as a ground</td><td>accent only</td><td>owner r6b: no orange ground</td></tr><tr><td><span class="dot" style="background:#2A33A8"></span><s>#2A33A8</s> Cobalt ground</td><td>Paper</td><td>owner r6b picked Paper over Cobalt</td></tr></table></div></section>
 
 <section id="type"><span class="k">04 · Type</span><h2>Four voices, no fifth</h2><div class="fams"><div class="fam"><b class="f0">Geist</b><code>400, 500, 600, 700, 800</code><p>Everything people read: headlines, UI, body.</p></div><div class="fam"><b class="f1">Geist Mono</b><code>400, 500</code><p>Machine text: values with units, code, node types, folios, coordinates.</p></div><div class="fam"><b class="f2">Caveat</b><code>700</code><p>The one human word per scene or section. Ember, hand underline, 1.5x its neighbours.</p></div><div class="fam"><b class="f3">Pixel 5x7</b><code>drawn</code><p>Drawn, not a font file. Only when the machine itself speaks (prediction, learning).</p></div></div>
@@ -308,15 +311,48 @@ figure,table tr,.card,.mode,.rd,.fam,.ct,.ramp,.cvds,.dk,.steps div,pre,svg{brea
 <path d="M4 14.5H11"/>
 <path d="M13.5 14.5H16"/>
 </svg>
-<figcaption>arrange</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<figcaption>arrange</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8v4h3l4 3.5v-11L6 8z"/><path d="M13 7.5a3.5 3.5 0 0 1 0 5"/><path d="M15.2 5.2a6.8 6.8 0 0 1 0 9.6"/></svg>
+<figcaption>audition</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3.5 15.5C11 15.5 14 11 16.5 4.5"/>
+<path d="M10 4.5v4M8.3 6.8L10 8.5l1.7-1.7"/>
+</svg>
+<figcaption>bend</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4 13 10 7 14 11 10 15H6Z"/>
+<path d="M12 4H16V8"/>
+<path d="M16 12V16H12"/>
+</svg>
+<figcaption>bg-erase</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10" cy="10" r="6"/>
+<circle cx="10" cy="10" r="1.5" fill="currentColor"/>
+</svg>
+<figcaption>blemish</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M10 3C10 3 15 8.6 15 12A5 5 0 0 1 5 12C5 8.6 10 3 10 3Z"/>
+</svg>
+<figcaption>blur</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M11 3L5 11h4.5L9 17l6-8h-4.5z"/>
+</svg>
+<figcaption>bolt</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <rect x="3.4" y="3.4" width="13.2" height="13.2" rx="1.7"/>
 <path d="M7.5 4.2v11.6"/>
 </svg>
 <figcaption>browser</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M16.5 3.5 10.5 9.5"/>
+<path d="M10.5 9.5C8.5 8 5 9.5 5 12.8 5 14.5 3.5 16.5 3.5 16.5 7 16.8 12 15 10.5 9.5Z"/>
+</svg>
+<figcaption>brush</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M10 17C6.5 17 5 14.6 5 12.3 5 9 8 7.5 8.5 3.5 10.5 5 12 7 12 9 13 8.5 13.5 7.5 13.6 6.8 14.6 8.2 15 10 15 12.3 15 14.8 13.3 17 10 17Z"/>
+</svg>
+<figcaption>burn</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <path d="M3 7V5a2 2 0 0 1 2-2h2M13 3h2a2 2 0 0 1 2 2v2M17 13v2a2 2 0 0 1-2 2h-2M7 17H5a2 2 0 0 1-2-2v-2"/>
 <circle cx="10" cy="10" r="2.25" fill="currentColor" stroke="none"/>
 </svg>
 <figcaption>capture</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4.5 4.5h11a1.5 1.5 0 0 1 1.5 1.5v6.5a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 2.5V14H4.5A1.5 1.5 0 0 1 3 12.5V6a1.5 1.5 0 0 1 1.5-1.5z"/>
+</svg>
+<figcaption>chat</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4.5 10.5l3.5 3.5 7.5-8"/>
+</svg>
+<figcaption>check</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <path d="M6 8l4 4 4-4"/>
 </svg>
 <figcaption>chevron-down</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -326,26 +362,89 @@ figure,table tr,.card,.mode,.rd,.fam,.ct,.ramp,.cvds,.dk,.steps div,pre,svg{brea
 <path d="M6 12l4-4 4 4"/>
 </svg>
 <figcaption>chevron-up</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10" cy="5" r="1.8"/>
+<path d="M9.2 6.8 8.7 10H11.3L10.8 6.8"/>
+<path d="M4.5 10H15.5V13H4.5Z"/>
+<path d="M5 16H15"/>
+</svg>
+<figcaption>clone-stamp</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/>
 </svg>
 <figcaption>close</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M7 6.5L3.5 10 7 13.5M13 6.5l3.5 3.5-3.5 3.5M11 5.5l-2 9"/>
+</svg>
+<figcaption>code</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="7" cy="7" r="3.5"/>
+<circle cx="13" cy="13" r="3.5" fill="currentColor"/>
+</svg>
+<figcaption>colour-replace</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 3H9V9H3Z"/>
+<path d="M11 11H17V17H11Z" fill="currentColor"/>
+<path d="M6 11.5V14H8.5"/>
+<path d="M7 12.5L8.5 14L7 15.5"/>
+</svg>
+<figcaption>content-move</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<rect x="7" y="7" width="9.5" height="9.5" rx="1.5"/>
+<path d="M13 4.5A1 1 0 0 0 12 3.5H5A1.5 1.5 0 0 0 3.5 5v7a1 1 0 0 0 1 1"/>
+</svg>
+<figcaption>copy</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <circle cx="10" cy="10" r="6.5"/>
 <path d="M10 6.5V10h3.5"/>
 </svg>
 <figcaption>count-in</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M6 3V13A1 1 0 0 0 7 14H17"/>
+<path d="M3 6H13A1 1 0 0 1 14 7V17"/>
+</svg>
+<figcaption>crop</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <path d="M10 3.2 16.2 6.7V13.4L10 16.9 3.8 13.4V6.7Z"/>
 <path d="M10 10.05V3.2M10 10.05 16.2 13.4M10 10.05 3.8 13.4"/>
 </svg>
 <figcaption>cube</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<rect x="3" y="3" width="14" height="14" rx="1.5"/>
+<path d="M5.75 14.25L6.02 14.21L6.28 14.17L6.55 14.12L6.81 14.07L7.08 14.02L7.34 13.95L7.61 13.88L7.88 13.81L8.14 13.72L8.41 13.63L8.67 13.53L8.94 13.41L9.20 13.29L9.47 13.15L9.73 12.99L10.00 12.82L10.27 12.63L10.53 12.43L10.80 12.20L11.06 11.94L11.33 11.66L11.59 11.35L11.86 11.01L12.12 10.63L12.39 10.21L12.66 9.75L12.92 9.24L13.19 8.67L13.45 8.05L13.72 7.36L13.98 6.59L14.25 5.75"/>
+</svg>
+<figcaption>curve</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M9 4.5H5A1.5 1.5 0 0 0 3.5 6v9A1.5 1.5 0 0 0 5 16.5h9a1.5 1.5 0 0 0 1.5-1.5v-4"/>
+<path d="M16.5 3.5l-7 7M9.5 5.5v5h5"/>
+</svg>
+<figcaption>dock</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10" cy="7" r="4"/>
+<path d="M10 11V17"/>
+</svg>
+<figcaption>dodge</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M10 3.5v9M6 9l4 4 4-4M4.5 16.5h11"/>
+</svg>
+<figcaption>download</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3.5 9c0-1.25 2.9-2.25 6.5-2.25s6.5 1 6.5 2.25-2.9 2.25-6.5 2.25S3.5 10.25 3.5 9Z"/>
+<path d="M3.5 9v4.75c0 1.25 2.9 2.25 6.5 2.25s6.5-1 6.5-2.25V9"/>
+<path d="M7 11v4.7M13 11v4.7"/>
+<path d="M6 3.5 9.2 7.6M14 3.5 10.8 7.6"/>
+</svg>
+<figcaption>drum</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <path d="M9 4.5H5.5A1.5 1.5 0 0 0 4 6v8.5A1.5 1.5 0 0 0 5.5 16H14a1.5 1.5 0 0 0 1.5-1.5V11"/>
 <path d="M15.2 3.8a1.4 1.4 0 0 1 1 2.4L9.4 13l-2.6.7.7-2.6 6.8-6.8a1.4 1.4 0 0 1 .9-.5Z"/>
 </svg>
 <figcaption>edit</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M10 4 15.6 7.1V12.9L10 16 4.4 12.9V7.1Z"/>
+<path d="M10 10V4M10 10 15.6 12.9M10 10 4.4 12.9"/>
+<circle cx="10" cy="4" r="1.6" fill="currentColor" stroke="none"/>
+<circle cx="15.6" cy="7.1" r="1.6" fill="currentColor" stroke="none"/>
+<circle cx="15.6" cy="12.9" r="1.6" fill="currentColor" stroke="none"/>
+<circle cx="10" cy="16" r="1.6" fill="currentColor" stroke="none"/>
+<circle cx="4.4" cy="12.9" r="1.6" fill="currentColor" stroke="none"/>
+<circle cx="4.4" cy="7.1" r="1.6" fill="currentColor" stroke="none"/>
+<circle cx="10" cy="10" r="1.6" fill="currentColor" stroke="none"/>
+</svg>
+<figcaption>edit-mesh</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16.5 3.5 12a1.5 1.5 0 0 1 0-2.1l6.4-6.4a1.5 1.5 0 0 1 2.1 0l4.5 4.5a1.5 1.5 0 0 1 0 2.1L10.5 16.5z"/><path d="M6.5 7 13 13.5"/><path d="M8 16.5h9"/></svg>
+<figcaption>erase</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <circle cx="10" cy="10" r="7"/>
 <path d="M10 6.2v4.6"/>
 <path d="M10 13.4v.1"/>
 </svg>
 <figcaption>error</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3.5 7.5V5A1.5 1.5 0 0 1 5 3.5h2.5M12.5 3.5H15A1.5 1.5 0 0 1 16.5 5v2.5M16.5 12.5V15a1.5 1.5 0 0 1-1.5 1.5h-2.5M7.5 16.5H5A1.5 1.5 0 0 1 3.5 15v-2.5"/>
+</svg>
+<figcaption>expand</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <path d="M3 10C4.7 6.8 7.1 5.2 10 5.2S15.3 6.8 17 10C15.3 13.2 12.9 14.8 10 14.8S4.7 13.2 3 10Z"/>
 <circle cx="10" cy="10" r="2.2" fill="currentColor" stroke="none"/>
 </svg>
@@ -354,6 +453,9 @@ figure,table tr,.card,.mode,.rd,.fam,.ct,.ramp,.cvds,.dk,.steps div,pre,svg{brea
 <path d="M5 15 15 5"/>
 </svg>
 <figcaption>eye-off</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="14.6" cy="5.4" r="2.4" fill="currentColor"/> <path d="M10.2 6.6 13.4 9.8"/> <path d="M12 8 5 15 4 16.5 5.5 15.5 12.5 8.5"/>
+</svg>
+<figcaption>eyedropper</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <path d="M10 3.2 16.2 6.7V13.4L10 16.9 3.8 13.4V6.7Z"/>
 <path d="M3.8 6.7 10 10.05 16.2 6.7M10 10.05V16.9"/>
 </svg>
@@ -399,13 +501,35 @@ figure,table tr,.card,.mode,.rd,.fam,.ct,.ramp,.cvds,.dk,.steps div,pre,svg{brea
 <circle cx="7.5" cy="14" r="1.9" fill="currentColor" stroke="none"/>
 </svg>
 <figcaption>family-utility</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3.5 8.5 9 3 14.5 8.5 9 14Z"/>
+<path d="M3.5 8.5H14.5"/>
+<path d="M6.5 5.5 4.5 3.5"/>
+<path d="M17 14.6C17 15.7 16.3 16.5 15.5 16.5S14 15.7 14 14.6 15.5 11.5 15.5 11.5 17 13.5 17 14.6Z" fill="currentColor"/>
+</svg>
+<figcaption>fill</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <path d="M5.5 17V3.5"/>
 <path d="M5.5 4.5h9l-2 3 2 3h-9"/>
 </svg>
 <figcaption>flag</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4 10.75 10 4.75 14 8.75 10 12.75H6Z"/>
+<path d="M15.5 12.25Q14 14.25 15.5 15.25Q17 14.25 15.5 12.25Z" fill="currentColor"/>
+</svg>
+<figcaption>flood-erase</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="5" cy="10" r="2"/>
+<circle cx="15" cy="5" r="2"/>
+<circle cx="15" cy="15" r="2"/>
+<path d="M6.8 9.1 13.2 5.9M6.8 10.9 13.2 14.1"/>
+</svg>
+<figcaption>flow</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h14"/><path d="M7 3l3 3 3-3"/><path d="M7 17l3-3 3 3"/></svg>
+<figcaption>fold</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <path d="M3 6a1.5 1.5 0 0 1 1.5-1.5H8l1.6 2h5.9A1.5 1.5 0 0 1 17 8v6.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 14.5Z"/>
 </svg>
-<figcaption>folder</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<figcaption>folder</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v14"/><path d="M9 10h8"/><path d="M13.5 6.5 17 10l-3.5 3.5"/></svg>
+<figcaption>follow</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<rect x="3" y="4" width="14" height="12" rx="1.5"/>
+<path d="M3.75 15.25 16.25 4.75V15.25Z" fill="currentColor"/>
+</svg>
+<figcaption>gradient</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <circle cx="5.4" cy="5.4" r="1.1" fill="currentColor" stroke="none"/>
 <circle cx="10" cy="5.4" r="1.1" fill="currentColor" stroke="none"/>
 <circle cx="14.6" cy="5.4" r="1.1" fill="currentColor" stroke="none"/>
@@ -428,19 +552,95 @@ figure,table tr,.card,.mode,.rd,.fam,.ct,.ramp,.cvds,.dk,.steps div,pre,svg{brea
 <path d="M7 10.5V5.2a1.2 1.2 0 0 1 2.4 0V9M9.4 8.5V4.2a1.2 1.2 0 0 1 2.4 0v4.3M11.8 8.5V5.2a1.2 1.2 0 0 1 2.4 0v5.3M14.2 8.8V7.6a1.2 1.2 0 0 1 2.4 0v4.6c0 3-2 4.8-5 4.8H10c-2 0-3-1-4-2.5l-2-3.2a1.2 1.2 0 0 1 2-1.3L7 12"/>
 </svg>
 <figcaption>hand</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3.8 12.4 12.4 3.8A2.5 2.5 0 0 1 16.2 7.6L7.6 16.2A2.5 2.5 0 0 1 3.8 12.4Z"/>
+<path d="M8.2 10 10 8.2 11.8 10 10 11.8Z" fill="currentColor"/>
+</svg>
+<figcaption>heal</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <path d="M3.5 10a6.5 6.5 0 1 0 2-4.7"/>
 <path d="M3.5 3.8v3.4h3.4"/>
 <path d="M10 6.6V10l2.4 1.6"/>
 </svg>
 <figcaption>history</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4 14 12.5 5.5A2 2 0 0 1 15 8L6.5 16.5H4Z"/>
+<path d="M3.5 4 5 5.5"/>
+<path d="M7 3 7 4.5"/>
+</svg>
+<figcaption>inpaint</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M7.5 12.6C4.9 11.9 3 10.3 3 8.5 3 5.7 6.1 3.5 10 3.5S17 5.7 17 8.5 13.9 13.5 10 13.5C9.1 13.5 8.3 13.4 7.5 13.2"/>
+<path d="M7.5 12.6C6.5 13.5 6.8 14.8 8 15.2 9 15.5 9 16.5 8 17"/>
+</svg>
+<figcaption>lasso</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M10 4 16.5 7.4 10 10.8 3.5 7.4Z"/>
+<path d="M3.5 10.4 10 13.8 16.5 10.4"/>
+<path d="M3.5 13.3 10 16.7 16.5 13.3"/>
+</svg>
+<figcaption>layers</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <rect x="3.2" y="3.4" width="2.8" height="13.2" rx="1"/>
 <rect x="7.4" y="3.4" width="2.8" height="13.2" rx="1"/>
 <path d="M12.2 4.9 14.7 4.2 17.2 15.1 14.7 15.8Z"/>
 </svg>
 <figcaption>library</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4 4h12v6H4Z"/>
+<path d="M6 13v3M10 13v3M14 13v3"/>
+</svg>
+<figcaption>light-area</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10" cy="10" r="3"/>
+<path d="M10 3v2M10 15v2M3 10h2M15 10h2"/>
+</svg>
+<figcaption>light-point</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10" cy="5" r="2"/>
+<path d="M8.2 6 4 16.5h12L11.8 6"/>
+</svg>
+<figcaption>light-spot</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10" cy="10" r="3.5"/>
+<path d="M10 2.75v1.25M10 16v1.25M2.75 10H4M16 10h1.25M4.7 4.7l1 1M14.3 14.3l1 1M15.3 4.7l-1 1M5.7 14.3l-1 1"/>
+</svg>
+<figcaption>light-sun</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4.5 15.5L15.5 4.5"/>
+<circle cx="4.5" cy="15.5" r="1.4" fill="currentColor"/>
+<circle cx="15.5" cy="4.5" r="1.4" fill="currentColor"/>
+</svg>
+<figcaption>line-tool</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<rect x="4.5" y="9" width="11" height="8" rx="1.5"/>
+<path d="M7 9V6.5a3 3 0 0 1 6 0V9"/>
+</svg>
+<figcaption>lock</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <path d="M4 10V9a3 3 0 0 1 3-3h8M12.5 3.5 15 6l-2.5 2.5M16 10v1a3 3 0 0 1-3 3H5M7.5 11.5 5 14l2.5 2.5"/>
 </svg>
 <figcaption>loop</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 5.5V3H5.5"/>
+<path d="M8.5 3H11.5"/>
+<path d="M14.5 3H17V5.5"/>
+<path d="M17 8.5V11.5"/>
+<path d="M17 14.5V17H14.5"/>
+<path d="M11.5 17H8.5"/>
+<path d="M5.5 17H3V14.5"/>
+<path d="M3 11.5V8.5"/>
+</svg>
+<figcaption>marquee</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<rect x="3" y="3" width="14" height="14" rx="1.5"/>
+<circle cx="10" cy="10" r="3.5"/>
+</svg>
+<figcaption>mask</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 13 13 3 17 7 7 17Z"/>
+<path d="M6 10 7.5 11.5"/>
+<path d="M8.5 7.5 10 9"/>
+<path d="M11 5 12.5 6.5"/>
+</svg>
+<figcaption>measure</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4 4H16V16H4Z"/>
+<path d="M4 10H16"/>
+<path d="M10 4V16"/>
+</svg>
+<figcaption>median</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4 4Q10 6 16 4"/>
+<path d="M4 10Q10 13 16 10"/>
+<path d="M4 16Q10 18 16 16"/>
+<path d="M4 4V16"/>
+<path d="M10 5V17"/>
+<path d="M16 4V16"/>
+</svg>
+<figcaption>mesh-warp</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <path d="M7.6 4.25h4.8l3.4 11.5H4.2Z"/>
 <path d="M5.5 11.25h9"/>
 <path d="M9.4 11.25 14.7 4.9"/>
@@ -462,18 +662,48 @@ figure,table tr,.card,.mode,.rd,.fam,.ct,.ramp,.cvds,.dk,.steps div,pre,svg{brea
 <circle cx="13.5" cy="13.5" r="1.4" fill="currentColor" stroke="none"/>
 </svg>
 <figcaption>mod-matrix</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 8v4h2.8L9.5 15V5L5.8 8Z"/>
+<path d="M12.5 7.5 17 12.5M17 7.5 12.5 12.5"/>
+</svg>
+<figcaption>mute</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <path d="M7.6 14V5.4L15.6 3.6V12"/>
 <path d="M7.6 8.6 15.6 6.8"/>
 <circle cx="5.6" cy="14.2" r="2"/>
 <circle cx="13.6" cy="12.4" r="2"/>
 </svg>
 <figcaption>note-snap</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3.5 6V3.5H6"/>
+<path d="M14 3.5H16.5V6"/>
+<path d="M16.5 14V16.5H14"/>
+<path d="M6 16.5H3.5V14"/>
+<circle cx="10" cy="10" r="3.5" fill="currentColor"/>
+</svg>
+<figcaption>object-sel</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M5 15C5 11 8 11 8 8S5 5 5 3.5"/>
+<path d="M11 15C11 11 14 11 14 8S11 5 11 3.5"/>
+</svg>
+<figcaption>paint-mixer</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3.5 3.5H10V10H3.5Z"/>
+<path d="M10 10H16.5V16.5H10Z" fill="currentColor"/>
+</svg>
+<figcaption>patch</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10" cy="4.6" r="1.8"/>
+<path d="M9.2 6.4 8.7 8.5H11.3L10.8 6.4"/>
+<path d="M5.5 8.5H14.5V14H5.5Z"/>
+<rect fill="currentColor" stroke="none" x="5.95" y="8.95" width="4.1" height="2.35"/>
+<rect fill="currentColor" stroke="none" x="9.95" y="11.2" width="4.1" height="2.35"/>
+<path d="M5 16.3H15"/>
+</svg>
+<figcaption>pattern-stamp</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <rect x="5.5" y="4.5" width="3" height="11" rx="1.2"/>
 <rect x="11.5" y="4.5" width="3" height="11" rx="1.2"/>
 </svg>
 <figcaption>pause</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-<path d="M4 16l.8-3.6L13.5 3.7a1.7 1.7 0 0 1 2.4 0l.4.4a1.7 1.7 0 0 1 0 2.4L7.6 15.2Z"/>
-<path d="M12 5.2l2.8 2.8"/>
+  <path d="M6.5 3.5H13.5L15.5 9.5 10 17 4.5 9.5Z"/> <path d="M10 16.5V11.3"/> <circle cx="10" cy="9.6" r="1.2" fill="currentColor"/>
+</svg>
+<figcaption>pen-tool</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3.5 16.45l.8-3.6L13 4.15a1.7 1.7 0 0 1 2.4 0l.4.4a1.7 1.7 0 0 1 0 2.4L7.1 15.65Z"/>
+<path d="M11.5 5.65l2.8 2.8"/>
 </svg>
 <figcaption>pencil</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <circle cx="10" cy="10" r="7.2"/>
@@ -483,6 +713,19 @@ figure,table tr,.card,.mode,.rd,.fam,.ct,.ramp,.cvds,.dk,.steps div,pre,svg{brea
 <path d="M14.8 7.6A5.4 5.4 0 0 0 12.4 5.2"/>
 </svg>
 <figcaption>perform</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M6 4H14L17 16H3Z"/>
+</svg>
+<figcaption>perspective</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<rect x="3" y="4.5" width="14" height="11" rx="1.5"/>
+<path d="M7.7 11v4.5M12.3 11v4.5"/>
+<rect x="6.2" y="4.5" width="3" height="6.5" fill="currentColor"/>
+<rect x="10.8" y="4.5" width="3" height="6.5" fill="currentColor"/>
+</svg>
+<figcaption>piano</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3.5 7h13M13.5 4l3 3-3 3"/>
+<path d="M16.5 13h-13M6.5 10l-3 3 3 3"/>
+</svg>
+<figcaption>ping-pong</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <rect x="4" y="4" width="12" height="12" rx="2"/>
 <path d="M4 4l12 12"/>
 </svg>
@@ -496,11 +739,18 @@ figure,table tr,.card,.mode,.rd,.fam,.ct,.ramp,.cvds,.dk,.steps div,pre,svg{brea
 <path d="M5.5 3.8 15 9.2l-4.2 1.3-1.6 4.3Z"/>
 </svg>
 <figcaption>pointer</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M9 4.5H5A1.5 1.5 0 0 0 3.5 6v9A1.5 1.5 0 0 0 5 16.5h9a1.5 1.5 0 0 0 1.5-1.5v-4"/>
+<path d="M11.5 3.5h5v5M16.5 3.5l-7 7"/>
+</svg>
+<figcaption>pop-out</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <circle cx="10" cy="10" r="7.2"/>
 <path d="M7.3 7.1A4.2 4.2 0 1 0 12.7 7.1"/>
 <path d="M10 5.6V9.6"/>
 </svg>
 <figcaption>power</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="3" y="4.5" width="14" height="11" rx="1.5"/> <circle cx="10" cy="10" r="3"/>
+</svg>
+<figcaption>quick-mask</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <path d="M6.5 4.5H4.5v11h2M13.5 4.5h2v11h-2"/>
 <path d="M8.5 10h3"/>
 </svg>
@@ -508,10 +758,17 @@ figure,table tr,.card,.mode,.rd,.fam,.ct,.ramp,.cvds,.dk,.steps div,pre,svg{brea
 <circle cx="10" cy="10" r="6"/>
 </svg>
 <figcaption>record</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 10Q10 3.5 17 10Q10 16.5 3 10Z"/>
+<circle cx="10" cy="10" r="2" fill="currentColor"/>
+</svg>
+<figcaption>red-eye</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <path d="M15.8 9.5A6 6 0 0 0 5 6.6M4.2 10.5A6 6 0 0 0 15 13.4"/>
 <path d="M5 3.5v3.4h3.4M15 16.5v-3.4h-3.4"/>
 </svg>
 <figcaption>refresh</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M14.5 4.5 5.5 10l9 5.5Z"/>
+</svg>
+<figcaption>reverse</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <path d="M5 4.5v11"/>
 <path d="M15 5 8.5 10 15 15Z"/>
 </svg>
@@ -525,42 +782,193 @@ figure,table tr,.card,.mode,.rd,.fam,.ct,.ramp,.cvds,.dk,.steps div,pre,svg{brea
 <path d="M12.4 12.4 16.5 16.5"/>
 </svg>
 <figcaption>search</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M2.75 2.75H12.75V7.25H17.25V17.25H7.25V12.75H2.75Z" fill="currentColor"/>
+</svg>
+<figcaption>sel-add</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3.5 3.5H6.5"/>
+<path d="M9 3.5H11"/>
+<path d="M3.5 6.5V9"/>
+<path d="M8 16.5 15.5 9A1.8 1.8 0 0 0 13 6.5L5.5 14 5 17Z"/>
+</svg>
+<figcaption>sel-brush</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M2.75 2.75H12.75V7.25H7.25V12.75H2.75Z" fill="currentColor"/> <path d="M12.75 7.25H17.25V17.25H7.25V12.75H12.75Z" fill="currentColor"/>
+</svg>
+<figcaption>sel-exclude</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="2.75" y="2.75" width="10" height="10"/> <rect x="7.25" y="7.25" width="10" height="10"/> <rect x="7.25" y="7.25" width="5.5" height="5.5" fill="currentColor"/>
+</svg>
+<figcaption>sel-intersect</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="4" y="4" width="12" height="12" rx="1" fill="currentColor"/>
+</svg>
+<figcaption>sel-new</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M2.75 2.75H12.75V7.25H7.25V12.75H2.75Z" fill="currentColor"/> <rect x="7.25" y="7.25" width="10" height="10"/>
+</svg>
+<figcaption>sel-subtract</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M10 15.5v-11M5.5 9L10 4.5 14.5 9"/>
+</svg>
+<figcaption>send</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<rect x="3" y="3" width="14" height="14" rx="2.5"/>
+<path d="M8 7L13 10L8 13Z" fill="currentColor"/>
+</svg>
+<figcaption>session</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <path d="M15.19 8.49 L16.91 8.85 L16.91 11.15 L15.19 11.51 L14.73 12.60 L15.70 14.07 L14.07 15.70 L12.60 14.73 L11.51 15.19 L11.15 16.91 L8.85 16.91 L8.49 15.19 L7.40 14.73 L5.93 15.70 L4.30 14.07 L5.27 12.60 L4.81 11.51 L3.09 11.15 L3.09 8.85 L4.81 8.49 L5.27 7.40 L4.30 5.93 L5.93 4.30 L7.40 5.27 L8.49 4.81 L8.85 3.09 L11.15 3.09 L11.51 4.81 L12.60 5.27 L14.07 4.30 L15.70 5.93 L14.73 7.40 Z"/>
 <circle cx="10" cy="10" r="2.4"/>
 </svg>
 <figcaption>settings</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10" cy="10" r="6.5"/>
+<path d="M6.5 9c.3-1.5 1.3-2.5 2.8-2.8"/>
+<path d="M8 15.8c3.6 1 7.2-1.5 7.8-5.2"/>
+</svg>
+<figcaption>shade-render</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10" cy="10" r="6.5"/>
+<path d="M10 3.5c3.6 0 6.5 2.9 6.5 6.5s-2.9 6.5-6.5 6.5"/>
+<path d="M13 6.2v7.6M10.5 4.5v11"/>
+</svg>
+<figcaption>shade-solid</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10" cy="10" r="6.5"/>
+<path d="M3.5 10h13"/>
+<path d="M10 3.5c-2 1.75-3 3.9-3 6.5s1 4.75 3 6.5c2-1.75 3-3.9 3-6.5s-1-4.75-3-6.5Z"/>
+</svg>
+<figcaption>shade-wire</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<rect x="3" y="3" width="9" height="9" rx="1"/>
+<circle cx="12.5" cy="12.5" r="4.5"/>
+</svg>
+<figcaption>shape</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M10 3 15 16H5Z"/>
+<path d="M7.6 10H12.4"/>
+</svg>
+<figcaption>sharpen</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3 5h8M15 5h2M3 10h1M8 10h9M3 15h5M12 15h5"/>
+<circle cx="13" cy="5" r="1.9" fill="currentColor" stroke="none"/>
+<circle cx="6" cy="10" r="1.9" fill="currentColor" stroke="none"/>
+<circle cx="10" cy="15" r="1.9" fill="currentColor" stroke="none"/>
+</svg>
+<figcaption>sliders</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <path d="M4.5 3.5v7.5a5.5 5.5 0 0 0 11 0V3.5h-3.6V11a1.9 1.9 0 0 1-3.8 0V3.5Z"/>
 <path d="M4.5 7h3.6M11.9 7h3.6"/>
 </svg>
 <figcaption>snap</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M10 3.5c.6 3.4 3.1 5.9 6.5 6.5-3.4.6-5.9 3.1-6.5 6.5-.6-3.4-3.1-5.9-6.5-6.5 3.4-.6 5.9-3.1 6.5-6.5z"/>
+</svg>
+<figcaption>spark</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4 6.5Q4 4 6.5 4H13.5Q16 4 16 6.5V13.5Q16 16 13.5 16H6.5Q4 16 4 13.5Z"/>
+<circle cx="8" cy="8.5" r="1" fill="currentColor" stroke="none"/>
+<circle cx="12" cy="8" r="1" fill="currentColor" stroke="none"/>
+<circle cx="10" cy="12" r="1" fill="currentColor" stroke="none"/>
+</svg>
+<figcaption>sponge</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <path d="M10 3.6l1.9 4.1 4.4.5-3.3 3 .9 4.4L10 13.3l-3.9 2.3.9-4.4-3.3-3 4.4-.5Z"/>
 </svg>
 <figcaption>star</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <rect x="5" y="5" width="10" height="10" rx="2"/>
 </svg>
 <figcaption>stop</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3.5 5H16.5"/> <path d="M3.5 10H6M9 10H11M14 10H16.5"/> <path d="M3.5 15H4M7 15H7.5M10.5 15H11M14 15H14.5"/>
+</svg>
+<figcaption>stroke-style</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 4 16 8 9 15 5 15 5 11Z"/>
+<path d="M10 6 14 10"/>
+</svg>
+<figcaption>style-pick</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<rect x="3" y="4.5" width="14" height="11" rx="1.5"/>
+<path d="M6.5 8l2.5 2-2.5 2M10.5 12.5h3"/>
+</svg>
+<figcaption>terminal</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3.5 4.5H16.5M6 8.5H14M3.5 12.5H16.5M7 16.5H13"/>
+</svg>
+<figcaption>text-center</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3.5 4.5H16.5M3.5 8.5H16.5M3.5 12.5H16.5M3.5 16.5H10"/>
+</svg>
+<figcaption>text-justify</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3.5 4.5H16.5M3.5 8.5H12M3.5 12.5H16.5M3.5 16.5H10"/>
+</svg>
+<figcaption>text-left</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3.5 4.5H16.5M8 8.5H16.5M3.5 12.5H16.5M10 16.5H16.5"/>
+</svg>
+<figcaption>text-right</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M10 3v14M3 10h14"/>
+<path d="M8 5l2-2 2 2M8 15l2 2 2-2M5 8l-2 2 2 2M15 8l2 2-2 2"/>
+</svg>
+<figcaption>tool-move</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M16 10a6 6 0 1 1-1.8-4.3"/>
+<path d="M14.5 2.8v3.2h-3.2"/>
+</svg>
+<figcaption>tool-rotate</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4 8.5V4h4.5"/>
+<path d="M4 4l5.5 5.5"/>
+<path d="M11.5 4H16v12H4v-4.5"/>
+</svg>
+<figcaption>tool-scale</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <path d="M5 3v14M3 5l2-2 2 2M3 15l2 2 2-2"/>
 <path d="M10 6h7M10 10h7M10 14h7"/>
 </svg>
 <figcaption>track-height</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4 6h12M8 6V4.5h4V6"/>
+<path d="M5.5 6l.8 9.6a1 1 0 0 0 1 .9h5.4a1 1 0 0 0 1-.9L14.5 6"/>
+</svg>
+<figcaption>trash</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <path d="M10 4v12"/>
 <path d="M7.5 10h-4M6 7.5 3.5 10 6 12.5"/>
 <path d="M12.5 10h4M14 7.5l2.5 2.5-2.5 2.5"/>
 </svg>
 <figcaption>trim</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4 5.5V3.5H16V5.5"/>
+<path d="M10 3.5V16.5"/>
+<path d="M7.5 16.5H12.5"/>
+</svg>
+<figcaption>type</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M6 8H12.5A3.5 3.5 0 0 1 12.5 15H8"/>
+<path d="M8.5 5.5 6 8 8.5 10.5"/>
+</svg>
+<figcaption>undo-brush</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<rect x="3" y="7" width="10" height="10" rx="1"/>
+<rect x="7" y="3" width="10" height="10" rx="1"/>
+<path d="M3.3 7.3 7.3 3.3M12.7 7.3 16.7 3.3M3.3 16.7 7.3 12.7M12.7 16.7 16.7 12.7"/>
+</svg>
+<figcaption>view-3d</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3.5 6.5h9.5v7.5H3.5Z"/>
+<path d="M13 9.5 16.5 7.25v6L13 11"/>
+</svg>
+<figcaption>view-camera</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4.5 4.5h11v11h-11Z"/>
+<path d="M4.5 10h11M10 4.5v11"/>
+</svg>
+<figcaption>view-ortho</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M6.5 4.5h7l3 11h-13Z"/>
+<path d="M4.8 10h10.4M10 4.5v11"/>
+</svg>
+<figcaption>view-persp</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <rect x="3" y="4" width="14" height="9.5" rx="2"/>
 <path d="M7 16.5h6M10 13.5v3"/>
 </svg>
 <figcaption>viewport</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3.5 16.5 12 8"/>
+<path d="M14 3V7"/>
+<path d="M12 5H16"/>
+<path d="M16 9.5V11.5"/>
+<path d="M15 10.5H17"/>
+</svg>
+<figcaption>wand</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <path d="M10 4L16.5 15.5h-13z"/>
 <path d="M10 8v3"/>
 <path d="M10 12.9v.1"/>
 </svg>
 <figcaption>warning</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M3.5 9v2M6.5 6.5v7M10 3.5v13M13.5 6.5v7M16.5 8v4"/>
+</svg>
+<figcaption>waveform</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="10" cy="10" r="6.5"/>
+<path d="M3.5 10h13"/>
+<path d="M10 3.5c-2.3 2-3.2 4.1-3.2 6.5s.9 4.5 3.2 6.5c2.3-2 3.2-4.1 3.2-6.5s-.9-4.5-3.2-6.5Z"/>
+<path d="M4.5 6.8h11M4.5 13.2h11"/>
+</svg>
+<figcaption>world</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <circle cx="8.6" cy="8.6" r="5.1"/>
 <path d="M12.4 12.4 16.5 16.5M8.6 6.6v4M6.6 8.6h4"/>
 </svg>
-<figcaption>zoom</figcaption></figure></div></section>
+<figcaption>zoom</figcaption></figure><figure><svg width=28 height=28 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="8.6" cy="8.6" r="5.1"/> <path d="M12.4 12.4 16.5 16.5M6.6 8.6h4"/>
+</svg>
+<figcaption>zoom-out</figcaption></figure></div></section>
 
 <section id="motion"><span class="k">08 · Motion</span><h2>Motion that keeps time</h2><p class="s">The look can change; the movement cannot. Six laws, all computed in <code>tools/brand/motion.py</code>, make any move recognisably Infinite in any visual style: the transport is the clock, everything has the same mass, springs land on the beat, paths come from the mark.</p>
 <div class="tw"><table class="t"><tr><th>law</th><th>rule</th><th>maths</th><th>why</th></tr><tr><td><b>L1 Clock</b></td><td>Every duration is a note value at the transport tempo</td><td>t = beats × 60 000 / BPM; house 120 BPM, film = the track&#x27;s BPM</td><td>Motion and music share one pulse; a token that is not a note is a bug (motion.py --check)</td></tr><tr><td><b>L2 Mass</b></td><td>One acceleration for every object</td><td>T = 2√(D/a), a = 2048 px/s², then snap to L1</td><td>Everything feels like the same weight on the same motor; long moves take longer, but not proportionally</td></tr><tr><td><b>L3 Spring</b></td><td>One damping ladder; ω scales with BPM/120</td><td>peak t = π / (ω√(1−ζ²)); slab: 188 ms = 1/16 dotted</td><td>Start a slab a dotted 1/16 before the beat and the overshoot lands on it</td></tr><tr><td><b>L4 Path</b></td><td>Moves travel on arcs taken from the mark</td><td>leave at 22.5° (a quarter of the 90° crossing); bow = tan 11.25° / 2 = 9.9% of the chord</td><td>No straight-line travel; idle loops trace the lemniscate itself</td></tr><tr><td><b>L5 Phase</b></td><td>Loops last whole bars; siblings offset by the golden fraction</td><td>φᵢ = i(1 − 1/φ) mod 1 = 0, .382, .764, .146 …</td><td>Many loops on screen never fall into step (Weyl equidistribution), yet each one loops cleanly</td></tr><tr><td><b>L6 Perception</b></td><td>Interpolate in the space the eye measures</td><td>zoom in log₂, colour in OKLab, rotation by the shortest arc</td><td>A 1×→8× zoom spends equal time on each doubling; colour fades never go muddy</td></tr></table></div>

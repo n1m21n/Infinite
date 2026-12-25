@@ -103,8 +103,8 @@ body > .site-footer { margin-top: auto; }
 .sys-pop > [role="listbox"], .sys-pop > [role="menu"], .sys-pop > .sys-pop-list {
   position: absolute; z-index: var(--z-sheet); top: calc(100% + 8px); left: 0; min-width: max(100%, 220px);
   display: grid; gap: 2px; padding: 8px; border-radius: var(--r-lg);
-  background: color-mix(in srgb, var(--surface-1) 92%, transparent); backdrop-filter: saturate(1.8) blur(24px);
-  -webkit-backdrop-filter: saturate(1.8) blur(24px); box-shadow: var(--shadow-2);
+  background: color-mix(in srgb, var(--surface-1) 92%, transparent); backdrop-filter: var(--glass-blur-lg);
+  -webkit-backdrop-filter: var(--glass-blur-lg); box-shadow: var(--shadow-2);
   transform-origin: top left; animation: pop-in var(--dur-small) var(--ease-out) both;
 }
 .sys-pop [hidden] { display: none !important; }
@@ -156,13 +156,25 @@ a.card:hover, .card:has(a.card-link:hover) { transform: translateY(-2px); box-sh
 .reel-track > * { scroll-snap-align: start; aspect-ratio: 9 / 16; border-radius: var(--web-card-radius); overflow: hidden;
   background: var(--deep); position: relative; }
 
+/* A sideways row of 16:9 videos with the next one peeking. The players are .yt-embed. */
+.film-track { list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: clamp(240px, 78vw, 336px); gap: var(--web-gutter);
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter);
+  padding: 4px var(--gutter) 16px; margin: 0 calc(-1 * var(--gutter)); scrollbar-width: none; }
+.film-track::-webkit-scrollbar { display: none; }
+.film-track > li { scroll-snap-align: start; }
+.film-name { margin-top: 12px; font: 600 var(--size-caption)/1.4 var(--font-sans); color: var(--ink); text-wrap: balance; }
+.film-length { margin-top: 4px; font: 500 var(--size-micro)/1.4 var(--font-mono); color: var(--ink-2); }
+/* A finished render in the film frame, with its cards below. */
+.render-frame { margin: 0 0 var(--web-gutter); }
+.render-frame img { display: block; width: 100%; height: auto; border-radius: var(--web-media-radius); }
+
 .lite-yt { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--web-media-radius);
   overflow: hidden; background: var(--deep); cursor: pointer; }
 .lite-yt > img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--dur-page) var(--ease-out); }
 .lite-yt:hover > img { transform: scale(1.02); }
 .lite-yt > .lite-yt-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%;
-  background: color-mix(in srgb, var(--surface-1) 80%, transparent); backdrop-filter: blur(16px); color: var(--ink); box-shadow: var(--shadow-2); }
+  background: color-mix(in srgb, var(--surface-1) 80%, transparent); backdrop-filter: var(--glass-blur); color: var(--ink); box-shadow: var(--shadow-2); }
 .lite-yt > iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
 /* ---------------------------------------------------------- programmed field */
@@ -236,7 +248,7 @@ a.card:hover, .card:has(a.card-link:hover) { transform: translateY(-2px); box-sh
   border-radius: 999px;
   border: 1px solid var(--line);
   background: color-mix(in srgb, var(--surface-1) 92%, transparent);
-  backdrop-filter: blur(16px);
+  backdrop-filter: var(--glass-blur);
   box-shadow: var(--shadow-2, 0 12px 32px rgba(0, 0, 0, 0.28));
 }
 .article-sticky-cta[hidden] { display: none; }
@@ -257,3 +269,12 @@ a.card:hover, .card:has(a.card-link:hover) { transform: translateY(-2px); box-sh
 @media (max-width: 720px) {
   .article-sticky-cta { display: none; }
 }
+
+/* a feature shown full width: lead, picture, what is in it */
+.part-lead { max-width: var(--web-measure); margin: 0 0 var(--web-stack-l); font: 450 var(--size-body)/1.5 var(--font-sans); color: var(--ink-2); }
+.part-count { margin: 0 0 var(--web-stack-m); font: 500 var(--size-body)/1.4 var(--font-sans); color: var(--ink); }
+.part-count b { font-weight: 700; }
+.tool-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.tool-chips span { padding: 4px 12px; border-radius: 999px; background: var(--surface-1); color: var(--ink); font: 500 var(--size-caption)/1.5 var(--font-sans); }
+.part-links { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: var(--web-stack-l) 0 0; }
+@media (max-width: 640px) { .wide-shot img { aspect-ratio: 4 / 3; object-fit: cover; } }

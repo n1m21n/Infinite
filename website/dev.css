@@ -9,7 +9,7 @@
 .dv-cmd .copy { position: static; flex: none; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px 0 10px; border-radius: var(--r-pill); }
 .dv-cmd .copy .ic { width: 18px; height: 18px; }
 .dv-grid { display: grid; gap: 24px; padding-top: 16px; padding-bottom: 48px; }
-.dv-toc { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; position: sticky; top: var(--header-h, 60px); z-index: 5; margin: 0 calc(var(--gutter, 16px) * -1); padding: 8px var(--gutter, 16px); background: color-mix(in srgb, var(--ground) 88%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.dv-toc { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; position: sticky; top: var(--header-h, 60px); z-index: 5; margin: 0 calc(var(--gutter, 16px) * -1); padding: 8px var(--gutter, 16px); background: color-mix(in srgb, var(--ground) 88%, transparent); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
 .dv-toc::-webkit-scrollbar { display: none; }
 .dv-toc a { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: var(--ctl-h, 40px); padding: 6px 14px 6px 10px; border-radius: var(--r-pill); color: var(--ink2); text-decoration: none; font: 500 0.875rem/1.25 'Geist', system-ui, sans-serif; transition: background var(--dur-short, 188ms) var(--ease-out, ease), color var(--dur-short, 188ms) var(--ease-out, ease); }
 .dv-toc a .ic { width: 18px; height: 18px; flex: none; }

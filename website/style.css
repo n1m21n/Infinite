@@ -161,8 +161,8 @@ main > .section:last-of-type { padding-bottom: var(--web-section); }   /* the pa
   position: sticky; top: 0; z-index: 100;
   height: var(--header-h);
   background: color-mix(in srgb, var(--ground) 82%, transparent);
-  backdrop-filter: saturate(1.4) blur(18px);
-  -webkit-backdrop-filter: saturate(1.4) blur(18px);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border-bottom: 1px solid transparent;
   transition: border-color var(--dur-medium) var(--ease-out);
 }
@@ -314,7 +314,7 @@ main > .section:last-of-type { padding-bottom: var(--web-section); }   /* the pa
 .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 30px; }
 .hero-mobile-cta { display: none; }
 @media (max-width: 768px) {
-  #hero-download { display: none; }   /* a phone cannot install the desktop app: Email + Star replace it */
+  .hero-cta-plugin [data-desktop-only] { display: none; }   /* the same link as the big button above */
   .hero-mobile-cta:not([hidden]) {
     display: flex;
     flex-direction: column;
@@ -413,7 +413,7 @@ main > .section:last-of-type { padding-bottom: var(--web-section); }   /* the pa
 .showcase-lightbox {
   position: fixed; inset: 0; z-index: var(--z-modal, 300);
   background: color-mix(in srgb, var(--midnight-900) 92%, transparent);
-  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
   display: none; align-items: center; justify-content: center; padding: 24px;
 }
 .showcase-lightbox.active { display: flex; animation: fade var(--dur-small) var(--ease-out); }
@@ -773,7 +773,7 @@ main > .section:last-of-type { padding-bottom: var(--web-section); }   /* the pa
 .modal-close svg { width: 18px; height: 18px; }
 .modal-badge {
   display: inline-flex; align-items: center; gap: 8px; border-radius: var(--r-pill);
-  min-height: 32px; padding: 0 14px 0 10px; background: var(--glass); box-shadow: var(--dock-hi); color: var(--ink2);
+  min-height: 32px; padding: 0 14px 0 10px; background: var(--glass); box-shadow: var(--glass-hi); color: var(--ink2);
   font: 500 0.8438rem/1 "Geist", system-ui, sans-serif;
 }
 .modal-badge .ic { width: 18px; height: 18px; }
@@ -782,7 +782,7 @@ main > .section:last-of-type { padding-bottom: var(--web-section); }   /* the pa
 .modal-doc-link { display: inline-flex; align-items: center; gap: 10px; margin-top: 18px; min-height: 40px; padding: 0 18px 0 14px; border-radius: var(--r-pill); background: var(--ink); color: var(--ground); text-decoration: none; font-size: 0.8438rem; font-weight: 500; }
 .modal-doc-link .ic { width: 18px; height: 18px; }
 .modal-title { font-size: 1.75rem; }
-.modal-close { background: var(--glass); box-shadow: var(--dock-hi); }
+.modal-close { background: var(--glass); box-shadow: var(--glass-hi); }
 .modal-card { padding: 28px; max-width: 440px; }
 @media (max-width: 680px) { .modal-card { border-radius: 20px; padding: 24px; } .modal-doc-link { min-height: 44px; } .modal-close { width: 44px; height: 44px; } }
 
@@ -989,14 +989,13 @@ p.mono { font-size: 0.84375rem; }
   .nav-sheet-social a { background: color-mix(in srgb, var(--ink) 8%, transparent); }
 }
 
-:root { --dock-hi: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(255, 255, 255, 0.04); }
 /* Dock: phones get a bottom bar, desktop an icon rail. Each group opens a sheet of its pages; the old header list is retired. */
 .menu-btn, .nav-links { display: none !important; }
 .nav-actions { margin-left: auto; }
 .dock { --dock-h: 64px; position: fixed; z-index: 120; }
-.dock-bar { position: relative; display: flex; gap: 2px; padding: 6px; border-radius: var(--r-pill); background: var(--glass); backdrop-filter: saturate(1.8) blur(24px); -webkit-backdrop-filter: saturate(1.8) blur(24px); box-shadow: var(--dock-hi), var(--shadow-2); }
+.dock-bar { position: relative; display: flex; gap: 2px; padding: 6px; border-radius: var(--r-pill); background: var(--glass); backdrop-filter: var(--glass-blur-lg); -webkit-backdrop-filter: var(--glass-blur-lg); box-shadow: var(--glass-hi), var(--shadow-2); }
 .dock-thumb { position: absolute; left: 0; top: 0; width: var(--w, 0); height: var(--h, 0); transform: translate(var(--x, 0), var(--y, 0)); border-radius: var(--r-pill);
-  background: color-mix(in srgb, var(--ink) 14%, transparent); box-shadow: var(--dock-hi); opacity: 0; transition: transform var(--dur-medium, 333ms) var(--ease-out), width var(--dur-medium, 333ms) var(--ease-out), height var(--dur-medium, 333ms) var(--ease-out), opacity var(--dur-small) var(--ease-out); }
+  background: color-mix(in srgb, var(--ink) 14%, transparent); box-shadow: var(--glass-hi); opacity: 0; transition: transform var(--dur-medium, 333ms) var(--ease-out), width var(--dur-medium, 333ms) var(--ease-out), height var(--dur-medium, 333ms) var(--ease-out), opacity var(--dur-small) var(--ease-out); }
 .dock.ready .dock-thumb { opacity: 1; }
 .dock:not(.ready) .dock-thumb, .dock:not(.ready) .dock-stop { transition: none; }
 .dock-dl { display: none !important; }
@@ -1007,13 +1006,13 @@ p.mono { font-size: 0.84375rem; }
 .dock-stop:focus-visible, .dock-dl:focus-visible, .dock-sheet a:focus-visible { outline: 0; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--signal) 70%, transparent); }
 .dock-stop:focus:not(:focus-visible) { box-shadow: none; }
 .dock-dl { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 18px; border-radius: var(--r-pill); background: var(--ink); color: var(--ground); font: 600 0.8438rem/1 "Geist", system-ui, sans-serif; text-decoration: none; }
-.dock-sheet { position: absolute; display: flex; flex-direction: column; gap: 2px; padding: 8px; border-radius: var(--r-lg); background: color-mix(in srgb, var(--surface-1) 86%, transparent); backdrop-filter: saturate(1.8) blur(28px); -webkit-backdrop-filter: saturate(1.8) blur(24px); box-shadow: var(--dock-hi), var(--shadow-2); }
+.dock-sheet { position: absolute; display: flex; flex-direction: column; gap: 2px; padding: 8px; border-radius: var(--r-lg); background: color-mix(in srgb, var(--surface-1) 86%, transparent); backdrop-filter: var(--glass-blur-lg); -webkit-backdrop-filter: var(--glass-blur-lg); box-shadow: var(--glass-hi), var(--shadow-2); }
 .dock-sheet[hidden] { display: none; }
 .dock-sheet:not([hidden]) { animation: sheet-in 333ms var(--ease-out) both; }
 .dock-sheet a { display: flex; align-items: center; gap: 14px; min-height: 44px; padding: 0 16px; border-radius: var(--r-pill); color: var(--ink); text-decoration: none; font: 600 1rem/1 "Geist", system-ui, sans-serif; }
 .dock-sheet a:active { background: color-mix(in srgb, var(--ink) 8%, transparent); }
 @media (hover: hover) { .dock-sheet a:hover:not([aria-current]) { background: color-mix(in srgb, var(--ink) 6%, transparent); } }
-.dock-sheet a[aria-current] { background: color-mix(in srgb, var(--ink) 14%, transparent); box-shadow: var(--dock-hi); }
+.dock-sheet a[aria-current] { background: color-mix(in srgb, var(--ink) 14%, transparent); box-shadow: var(--glass-hi); }
 .dock-sheet .ic { width: 20px; height: 20px; flex: none; color: var(--ink2); }
 .dock-sheet a[aria-current] .ic { color: var(--ink); }
 

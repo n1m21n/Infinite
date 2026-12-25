@@ -86,7 +86,7 @@
           if (mobHero) mobHero.hidden = false;
           const mobDl = document.getElementById('download-mobile-note');
           if (mobDl) mobDl.hidden = false;
-          if (label) label.textContent = 'Desktop Download (Win / Mac / Linux)';
+          if (label) label.textContent = 'Download Infinite';
         }
         else if (label) label.textContent = 'Download Infinite';
       }
@@ -257,6 +257,9 @@
     path.setAttribute('d', d + 'Z');
     path.setAttribute('stroke-width', ((87 / 338) * A).toFixed(3));
     const len = path.getTotalLength();
+    // the loop is walked once into a table, so each frame only reads two numbers
+    const STEPS = 240, lut = Array.from({ length: STEPS + 1 }, (_, i) => { const q = path.getPointAtLength(len * i / STEPS); return [q.x, q.y]; });
+    const at = (f) => { const v = f * STEPS, i = Math.min(STEPS - 1, v | 0), k = v - i, a = lut[i], c = lut[i + 1]; return [a[0] + (c[0] - a[0]) * k, a[1] + (c[1] - a[1]) * k]; };
 
     if (reduced) { if (ball) { const pt = path.getPointAtLength(len * 0.25); ball.setAttribute('cx', pt.x); ball.setAttribute('cy', pt.y); ball.style.opacity = 1; } return; }
 
@@ -278,9 +281,9 @@
       // ride the loop: 4 s per lap, a little faster through the crossing (arcs, not constant speed)
       const u = (t / 4) % 1;
       const e = u + 0.035 * Math.sin(u * Math.PI * 4);
-      const pt = path.getPointAtLength(((e % 1) + 1) % 1 * len);
-      ball.setAttribute('cx', pt.x.toFixed(2));
-      ball.setAttribute('cy', pt.y.toFixed(2));
+      const pt = at(((e % 1) + 1) % 1);
+      ball.setAttribute('cx', pt[0].toFixed(2));
+      ball.setAttribute('cy', pt[1].toFixed(2));
       raf = requestAnimationFrame(tick);
     };
     if ('IntersectionObserver' in window && hero) {

@@ -1,0 +1,145 @@
+{
+ "channel": "https://www.youtube.com/@infinite.devices",
+ "note": "Public videos on the Infinite Devices channel, real titles. Add a row, then run tools/website/make_thumbs.py and gen_home_parts.py.",
+ "videos": [
+  {
+   "id": "bL88Ggm8YdY",
+   "title": "How to make your first sound in a modular synth",
+   "length": "0:57",
+   "tags": [
+    "learn",
+    "sound"
+   ]
+  },
+  {
+   "id": "BfhpKmTlbTE",
+   "title": "Building a Giant Spider in Infinite | Agentic Rendering Engine",
+   "length": "0:57",
+   "tags": [
+    "3d"
+   ]
+  },
+  {
+   "id": "b4B0ibV5r0c",
+   "title": "How a modular synth patch predicts its own notes",
+   "length": "1:01",
+   "tags": [
+    "sound"
+   ]
+  },
+  {
+   "id": "Y0lqfp7fo7A",
+   "title": "How to make generative melodies with Predictive Notes",
+   "length": "1:01",
+   "tags": [
+    "learn",
+    "sound"
+   ]
+  },
+  {
+   "id": "wCbM64eST-M",
+   "title": "How a generative synth patch works in a modular synth",
+   "length": "1:01",
+   "tags": [
+    "learn",
+    "sound"
+   ]
+  },
+  {
+   "id": "4-2e5_dv_9Y",
+   "title": "How to make ambient textures with PaulStretch",
+   "length": "1:01",
+   "tags": [
+    "learn",
+    "sound"
+   ]
+  },
+  {
+   "id": "s_NmbiF3Imw",
+   "title": "How to make a self-playing generative patch",
+   "length": "1:01",
+   "tags": [
+    "learn",
+    "sound"
+   ]
+  },
+  {
+   "id": "kLo60stCtoU",
+   "title": "How to make a glossy gradient orb in 4 modules (beginner)",
+   "length": "1:01",
+   "tags": [
+    "learn",
+    "picture",
+    "3d"
+   ]
+  },
+  {
+   "id": "8URNX9sERPk",
+   "title": "28 glossy orbs that move with the music (advanced patch)",
+   "length": "1:01",
+   "tags": [
+    "learn",
+    "picture",
+    "3d"
+   ]
+  },
+  {
+   "id": "YK8yk-wWXhU",
+   "title": "How to make an ambient texture with samplers in a modular synth",
+   "length": "1:01",
+   "tags": [
+    "learn",
+    "sound"
+   ]
+  },
+  {
+   "id": "HP0rrPmRfSs",
+   "title": "How to make a synth pad in a modular synth",
+   "length": "1:01",
+   "tags": [
+    "learn",
+    "sound"
+   ]
+  },
+  {
+   "id": "MwchsYYptSY",
+   "title": "This track samples itself",
+   "length": "1:01",
+   "tags": [
+    "sound"
+   ]
+  },
+  {
+   "id": "urgfNaxObp8",
+   "title": "This is not just a DAW, it's the future.",
+   "length": "2:53",
+   "tags": [
+    "film"
+   ]
+  },
+  {
+   "id": "PoqHY7yMIyQ",
+   "title": "your coding agent can now work with this DAW.",
+   "length": "0:20",
+   "tags": [
+    "code"
+   ]
+  },
+  {
+   "id": "JDJz9VvVm8U",
+   "title": "i turned a cat into a synth.",
+   "length": "0:20",
+   "tags": [
+    "sound"
+   ]
+  },
+  {
+   "id": "Kb9Rop9RRAc",
+   "title": "what if your DAW could do this?",
+   "length": "0:30",
+   "tags": [
+    "film"
+   ]
+  }
+ ]
+}
