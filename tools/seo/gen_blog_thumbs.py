@@ -437,6 +437,13 @@ POST_SPECS: dict[str, dict] = {
         "spec": "6 nodes · audio-reactive · free .inf",
         "visual": "dj_bands",
     },
+    "max-msp-vs-infinite-audio-visual-patching-migration": {
+        "kicker": "PRODUCT · COMPARISON",
+        "headline": "Max/MSP vs Infinite",
+        "hand": None,
+        "spec": "Gen~ → Field · harp synth · free .inf",
+        "visual": "max_field",
+    },
 }
 
 
@@ -1551,6 +1558,77 @@ function renderVisual(vis, spec) {
     ctx.fillText('CLIP', 483, 297);
     ctx.strokeStyle = 'rgba(167,177,255,0.5)'; ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(sx + 5 * (bw + gap) + bw, sy + bh / 2); ctx.lineTo(468, sy + bh / 2); ctx.stroke();
+  }
+
+  else if (vis === 'max_field') {
+    graticule(ctx, W, H, 46);
+    // Left stage: GenExpr -> Field mapping card
+    pill(ctx, 24, 34, 248, 316, 20, C.s1);
+    ctx.font = '500 10px "Geist Mono", monospace';
+    ctx.fillStyle = C.ink3;
+    ctx.fillText('GEN~ → FIELD KERNEL', 42, 62);
+    const rows = [
+      ['History x', 'state float'],
+      ['Param p', 'param float'],
+      ['samplerate', 'sr'],
+      ['c ? a : b', 'if(c, a, b)'],
+      ['clamp()', 'clamp(x,l,h)'],
+    ];
+    rows.forEach((r, i) => {
+      const y = 104 + i * 42;
+      pill(ctx, 40, y - 18, 216, 30, 8, C.s2);
+      ctx.font = '500 10px "Geist Mono", monospace';
+      ctx.fillStyle = C.ink2;
+      ctx.fillText(r[0], 50, y + 1);
+      ctx.fillStyle = 'rgba(167,177,255,0.45)';
+      ctx.fillText('→', 124, y + 1);
+      ctx.fillStyle = C.moon;
+      ctx.fillText(r[1], 144, y + 1);
+    });
+    // Single Ember focal dot highlighting state mapping
+    ctx.beginPath(); ctx.arc(242, 105, 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = C.ember; ctx.fill();
+    ctx.font = '500 10px "Geist Mono", monospace';
+    ctx.fillStyle = C.ink3;
+    ctx.fillText('UNIFIED AUDIO + VISUALS', 42, 330);
+
+    // Right stage: 3-partial harp spectrum + decay curve from karplus-sympathetic-waveguide-harp-synth.inf
+    pill(ctx, 290, 34, 266, 316, 20, C.s1);
+    ctx.font = '500 10px "Geist Mono", monospace';
+    ctx.fillStyle = C.ink3;
+    ctx.fillText('DETUNED HARP PARTIALS', 308, 62);
+    const baseY = 204;
+    ctx.strokeStyle = 'rgba(167,177,255,0.18)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(312, baseY); ctx.lineTo(532, baseY); ctx.stroke();
+    const partials = [
+      {x: 348, h: 108, label: '1.000×', sub: 'f0'},
+      {x: 422, h: 48, label: '1.498×', sub: 'symp'},
+      {x: 496, h: 74, label: '2.002×', sub: 'bright'},
+    ];
+    partials.forEach(p => {
+      pill(ctx, p.x - 10, baseY - p.h, 20, p.h, 6, C.signal);
+      ctx.font = '500 10px "Geist Mono", monospace';
+      ctx.fillStyle = C.moon;
+      ctx.fillText(p.label, p.x - 20, baseY + 18);
+      ctx.fillStyle = C.ink3;
+      ctx.fillText(p.sub, p.x - 12, baseY + 32);
+    });
+    // Decay envelope curve below
+    const ey = 304;
+    ctx.strokeStyle = 'rgba(167,177,255,0.18)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(312, ey); ctx.lineTo(532, ey); ctx.stroke();
+    ctx.beginPath();
+    for (let i = 0; i <= 220; i++) {
+      const t = i / 220;
+      const env = t < 0.04 ? t / 0.04 : Math.exp(-(t - 0.04) * 4.2);
+      const px = 312 + i;
+      const py = ey - env * 44;
+      i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = C.signal; ctx.lineWidth = 2.4; ctx.stroke();
+    ctx.font = '500 10px "Geist Mono", monospace';
+    ctx.fillStyle = C.ink3;
+    ctx.fillText('ONE-POLE ENVELOPE · SOFT SAT', 308, 330);
   }
 }
 """

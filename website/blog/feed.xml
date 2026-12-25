@@ -45,6 +45,66 @@
 <p><em>Originally published at <a href="https://infinitedevices.org/blog/make-deep-house-organ-bass-in-infinite.html">https://infinitedevices.org/blog/make-deep-house-organ-bass-in-infinite.html</a>. Infinite is a free, open-source DAW for visuals, music and code: <a href="https://infinitedevices.org">infinitedevices.org</a>.</em></p>]]></content:encoded>
   </item>
   <item>
+    <title>Max/MSP vs Infinite: patching, Gen~ DSP, and visual routing</title>
+    <link>https://infinitedevices.org/blog/max-msp-vs-infinite-audio-visual-patching-migration.html</link>
+    <guid isPermaLink="true">https://infinitedevices.org/blog/max-msp-vs-infinite-audio-visual-patching-migration.html</guid>
+    <pubDate>Fri, 25 Dec 2026 09:00:00 +0000</pubDate>
+    <dc:creator>Naman Soni</dc:creator>
+    <category>product</category>
+    <description>Compare Cycling &#x27;74 Max/MSP, Gen~, and Jitter with Infinite&#x27;s unified audio-visual graph and Field DSP kernels, with a free harp synth .inf patch.</description>
+    <content:encoded><![CDATA[<p><img src="https://infinitedevices.org/assets/blog_max-msp-vs-infinite-audio-visual-patching-migration.png" alt="Comparison diagram mapping Max/MSP, Gen~, and Jitter workflows to Infinite&#x27;s unified node graph and Field Synth DSP kernel" /></p>
+<p>Cycling '74 Max/MSP has been a standard sandbox for interactive sound, MIDI logic, and live visuals for over thirty years. Its split between message boxes (<code>Max</code>), audio-rate objects (<code>MSP</code>), sample-accurate DSP (<code>gen~</code>), and GPU/matrix rendering (<code>Jitter</code>) lets composers build almost anything from first principles.</p>
+<p><a href="https://infinitedevices.org/">Infinite</a> solves a narrower part of that same space: one unified graph for audio, MIDI, modulators, 2D compositing, and 3D shaders, paired with a text-based <a href="https://infinitedevices.org/blog/field-language-write-what-a-node-does.html">Field language</a> whenever you want to write per-sample DSP or GPU code directly.</p>
+<p>If you already know Max/MSP and are wondering what translates cleanly, what stays different, and where Max is still the better tool, this guide maps the two architectures side by side with a free downloadable patch: <a href="https://infinitedevices.org/library/karplus-sympathetic-waveguide-harp-synth.html">Karplus Sympathetic Waveguide Harp Synth</a>.</p>
+<h2 id="architecture-comparison">Architecture comparison</h2>
+<div class="table-wrap"><table><thead><tr><th>Area</th><th>Max/MSP / Gen~ / Jitter</th><th>Infinite (Graph + Field)</th></tr></thead><tbody><tr><td>Message and control flow</td><td>Visual message boxes, hot/cold inlets, <code>trigger</code> ordering</td><td>Typed audio, note, video, and lock-free modulator cables</td></tr><tr><td>Per-sample DSP</td><td><code>gen~</code> patcher or <code>GenExpr</code> codebox</td><td>Text kernels inside <strong>Field Synth</strong> and <strong>Field Effect</strong></td></tr><tr><td>Visual and 3D rendering</td><td><code>Jitter</code> matrices and <code>jit.gl.*</code> objects</td><td>Built-in <strong>Shape</strong>, <strong>Render 3D</strong>, <strong>Field Pixel</strong>, and 2D/3D Views</td></tr><tr><td>Plugin hosting</td><td>Hosts VST/AU via <code>vst~</code> and <code>mc.vst~</code></td><td>Hosts VST3/AU nodes on the canvas; paid Infinite plugin for DAW use</td></tr><tr><td>Linux support</td><td>macOS and Windows only</td><td>macOS, Windows, and Linux</td></tr><tr><td>C++ / hardware export</td><td>RNBO exports C++, VST3, WebAudio, and Raspberry Pi targets</td><td>Headless <code>.inf</code> CLI rendering; no RNBO-style C++ or hardware export</td></tr><tr><td>Licence</td><td>Paid subscription or perpetual licence (RNBO sold separately)</td><td>Standalone app is free and open source; DAW plugin is paid</td></tr></tbody></table></div>
+<h2 id="where-max-msp-stays-ahead">Where Max/MSP stays ahead</h2>
+<p>A fair comparison has to name where the older tool wins. Max/MSP remains the stronger choice in three practical cases:</p>
+<ol><li><strong>Ecosystem and teaching archive.</strong> Three decades of Max objects, third-party packages, academic patches, and Max for Live devices inside Ableton Live cannot be matched by a younger project like Infinite.</li><li><strong>RNBO and embedded targets.</strong> If you need to export a patch to a standalone C++ source bundle, a browser WebAudio worklet, or a Raspberry Pi box, Max with RNBO has a mature export pipeline. Infinite does not ship an embedded C++ export path.</li><li><strong>Arbitrary control-rate programming.</strong> Max treats messages, lists, dictionaries, and state machines as first-class patchable citizens. If your piece is mostly algorithmic text, serial hardware protocols, or complex UI logic, Max feels more open-ended.</li></ol>
+<p>For a broader overview across other modular and visual platforms, read <a href="https://infinitedevices.org/blog/infinite-vs-touchdesigner-max-msp-vcv-rack-resolume.html">Infinite vs TouchDesigner, Max/MSP, VCV Rack, and Resolume</a>.</p>
+<h2 id="mapping-genexpr-concepts-to-field-synth">Mapping GenExpr concepts to Field Synth</h2>
+<p>In Max, most DSP builders eventually drop a <code>codebox</code> into <code>gen~</code> so they can read state equations top to bottom instead of untangling dozens of <code>+~</code>, <code>*~</code>, and <code>history</code> boxes. Infinite's <strong>Field Synth</strong> takes that same model and exposes every declared <code>param</code> as a live, modulatable knob on the node body.</p>
+<div class="table-wrap"><table><thead><tr><th><code>gen~</code> / GenExpr concept</th><th>Infinite Field equivalent</th></tr></thead><tbody><tr><td><code>Param name(default, min=a, max=b)</code></td><td><code>param float name = default [a, b]</code></td></tr><tr><td><code>History name(0)</code></td><td><code>state float name = 0</code></td></tr><tr><td><code>samplerate</code></td><td><code>sr</code></td></tr><tr><td>Pitch / gate inputs (<code>in1</code>, <code>in2</code>)</td><td><code>freq</code> and <code>gate</code></td></tr><tr><td>Conditional mux (<code>cond ? a : b</code>)</td><td><code>if(cond, a, b)</code></td></tr><tr><td>Safety range clamp</td><td><code>clamp(x, lo, hi)</code></td></tr></tbody></table></div>
+<p>Because a Field kernel executes every statement straight through on each audio sample, there is no right-to-left message ordering or hot/cold inlet debugging to manage. Modulation from an <strong>LFO</strong>, <strong>Audio Analyze</strong>, or MIDI CC feeds straight into the parameter mailbox.</p>
+<h2 id="inside-the-free-harp-synth-patch">Inside the free harp synth patch</h2>
+<p>You can inspect this workflow directly by downloading <a href="https://infinitedevices.org/library/karplus-sympathetic-waveguide-harp-synth.html">Karplus Sympathetic Waveguide Harp Synth</a> (<code>karplus-sympathetic-waveguide-harp-synth.inf</code>). The patch uses six nodes:</p>
+<ul><li><strong>Note Sequencer</strong> (<code>notes</code>): a 16-step sequence running at <code>rateBeats 0.5</code> through MIDI notes <code>50, 57, 54, 62, 50, 55, 59, 57, 50, 52, 54, 57, 50, 62, 59, 54</code> (a D major / Dorian harp figure).</li><li><strong>Field Synth</strong> (<code>synth</code>): generates the plucked voice from the kernel below.</li><li><strong>Audio Out</strong> (<code>speakers</code>): stereo output monitoring.</li><li><strong>Shape</strong> (<code>pic</code>) wired into <strong>Output</strong> (<code>out</code>): a minimal blue-slate shape (<code>fillColor 0.16 0.24 0.34</code>, <code>size 0.24</code>).</li><li><strong>Comment</strong>: short patch note inside the canvas.</li></ul>
+<p>Here is the exact <strong>Field Synth</strong> kernel from <code>karplus-sympathetic-waveguide-harp-synth.inf</code>:</p>
+<pre><code class="language-field">param float damping = 0.42 [0.1, 0.9]
+param float pluckBright = 0.68 [0.15, 1.0]
+param float sympathy = 0.35 [0.0, 0.8]
+param float warmth = 1.35 [0.8, 2.5]
+state float p1 = 0
+state float p2 = 0
+state float pSymp = 0
+state float env = 0
+state float lp1 = 0
+
+target = if(gate &gt; 0.5, 1.0, 0.0)
+decayRate = clamp(1.0 / (sr * (0.25 + damping * 1.4)), 0.0001, 0.03)
+env = if(target &gt; env, env + (target - env) * 0.16, env - env * decayRate)
+
+f0 = clamp(freq, 45.0, 2200.0)
+p1 = (p1 + f0 / sr) % 1.0
+p2 = (p2 + (f0 * 2.002) / sr) % 1.0
+pSymp = (pSymp + (f0 * 1.498) / sr) % 1.0
+
+sig = sin(6.2831853 * p1) * 0.55 + sin(6.2831853 * p2) * (0.32 * pluckBright) + sin(6.2831853 * pSymp) * (sympathy * 0.35)
+fCut = clamp(0.03 + env * 0.36 * pluckBright, 0.02, 0.42)
+lp1 = lp1 + fCut * (sig - lp1)
+
+sat = (lp1 * warmth) / (1.0 + abs(lp1 * warmth) * 0.42)
+out = sat * env * 0.54</code></pre>
+<h2 id="reading-what-the-kernel-actually-does">Reading what the kernel actually does</h2>
+<p>Inspecting the code shows an important detail that the patch title and library comment gloss over:</p>
+<ol><li><strong>Additive detuned sines, not a delay-line waveguide.</strong> Although the patch is named after Karplus-Strong synthesis, there is no delay buffer or comb feedback loop here. Instead, it sums three phase-accumulated sine oscillators: the fundamental (<code>f0</code>), a slightly sharp second harmonic (<code>f0 * 2.002</code>), and a slightly flat fifth (<code>f0 * 1.498</code>) representing sympathetic resonance.</li><li><strong>Envelope-tracked brightness.</strong> The decay rate depends on <code>sr</code> and <code>damping</code>, while <code>env</code> opens a one-pole low-pass filter (<code>fCut = clamp(0.03 + env * 0.36 * pluckBright, 0.02, 0.42)</code>) on every pluck attack and darkens the note as it rings out.</li><li><strong>Soft algebraic saturation.</strong> Scaling the filtered sum by <code>warmth</code> and dividing by <code>1.0 + abs(lp1 * warmth) * 0.42</code> adds gentle odd-harmonic rounding without hard clipping.</li><li><strong>No built-in visual modulation cable yet.</strong> In this starter file, <strong>Shape</strong> and <strong>Output</strong> sit ready at the top of the graph without an <strong>Audio Analyze</strong> node wired between <strong>Field Synth</strong> and <strong>Shape</strong>. Adding one takes two cables if you want the visual square to pulse with the harp plucks.</li></ol>
+<p>For another side-by-side look at sample-rate modular DSP in Infinite, see <a href="https://infinitedevices.org/blog/reaktor-vs-infinite-modular-dsp-migration.html">Reaktor vs Infinite: sample-rate DSP and patch architecture</a>.</p>
+<h2 id="how-to-try-the-patch">How to try the patch</h2>
+<ol><li><a href="https://infinitedevices.org/download.html">Download Infinite</a> for macOS, Windows, or Linux. The standalone app is free and open source.</li><li>Grab the free <code>.inf</code> file from the <a href="https://infinitedevices.org/library/karplus-sympathetic-waveguide-harp-synth.html">Karplus Sympathetic Waveguide Harp Synth library page</a>.</li><li>Open it via <strong>File &gt; Open</strong> in Infinite. Turn <code>sympathy</code> down to <code>0.0</code> to isolate the detuned two-partial pluck, then raise it past <code>0.5</code> to bring in the ringing fifth.</li><li>To connect it to the visual stage, drop an <strong>Audio Analyze</strong> node next to <strong>Field Synth</strong>, feed it from <code>synth</code>, and drag a modulation cable from its level output onto the <strong>Shape</strong> node's <code>size</code> knob.</li></ol>
+<hr />
+<p><em>Originally published at <a href="https://infinitedevices.org/blog/max-msp-vs-infinite-audio-visual-patching-migration.html">https://infinitedevices.org/blog/max-msp-vs-infinite-audio-visual-patching-migration.html</a>. Infinite is a free, open-source DAW for visuals, music and code: <a href="https://infinitedevices.org">infinitedevices.org</a>.</em></p>]]></content:encoded>
+  </item>
+  <item>
     <title>Reaktor vs Infinite: sample-rate DSP and patch architecture</title>
     <link>https://infinitedevices.org/blog/reaktor-vs-infinite-modular-dsp-migration.html</link>
     <guid isPermaLink="true">https://infinitedevices.org/blog/reaktor-vs-infinite-modular-dsp-migration.html</guid>

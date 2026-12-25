@@ -9,6 +9,15 @@
   "url": "https://infinitedevices.org/blog/make-deep-house-organ-bass-in-infinite.html"
  },
  {
+  "slug": "max-msp-vs-infinite-audio-visual-patching-migration",
+  "title": "Max/MSP vs Infinite: patching, Gen~ DSP, and visual routing",
+  "description": "Compare Cycling '74 Max/MSP, Gen~, and Jitter with Infinite's unified audio-visual graph and Field DSP kernels, with a free harp synth .inf patch.",
+  "date": "2026-12-25",
+  "updated": "2026-12-25",
+  "category": "product",
+  "url": "https://infinitedevices.org/blog/max-msp-vs-infinite-audio-visual-patching-migration.html"
+ },
+ {
   "slug": "reaktor-vs-infinite-modular-dsp-migration",
   "title": "Reaktor vs Infinite: sample-rate DSP and patch architecture",
   "description": "Compare Native Instruments Reaktor Core and Blocks with Infinite's Field Synth and unified audio-visual graph, with a free complex oscillator .inf patch.",

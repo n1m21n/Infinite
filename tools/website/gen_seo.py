@@ -342,7 +342,7 @@ def main():
         f"- [Nodes]({BASE}nodes/): every node in the palette, one page each with its inputs, outputs, controls and a downloadable patch",
         f"- [Embeds]({BASE}embeds/): audio-reactive WebGL visuals to put on any page with one iframe",
         "- [Download](https://github.com/n1m21n/Infinite/releases/latest): installers for macOS, Windows and Linux",
-        f"- [Release notes]({BASE}releases.html): complete changelog across every version of Infinite from v0.1 through v2.0.0",
+        f"- [Release notes]({BASE}releases.html): complete changelog across every version of Infinite from v0.1 through v2.3.3",
         "- [Source code](https://github.com/n1m21n/Infinite): MIT licensed",
         "- [Discord](https://discord.gg/GMeQTyJqkH): community and support",
         "- [YouTube](https://www.youtube.com/channel/UCpuCUMODr4utnpa162CkIug): tutorials and films", "",

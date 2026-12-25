@@ -103,6 +103,24 @@
       "created_at": "2026-12-25T09:05:00+05:30",
       "status": "drafted",
       "notes": "Drafted in Gmail for Naman approval per tools/seo/RULES.md."
+    },
+    {
+      "email": "contactus@kvraudio.com",
+      "outlet": "KVR Audio",
+      "subject": "Infinite v2.3.3: free open-source modular audio/visuals + Max/MSP comparison",
+      "draft_id": "r-3786083524547219153",
+      "created_at": "2026-12-25T21:05:00+05:30",
+      "status": "drafted",
+      "notes": "Drafted in Gmail for Naman approval per tools/seo/RULES.md."
+    },
+    {
+      "email": "contact@musicradar.com",
+      "outlet": "MusicRadar",
+      "subject": "Infinite v2.3.3: Max/MSP vs Infinite guide & free open-source synth patch",
+      "draft_id": "r3234018943008576620",
+      "created_at": "2026-12-25T21:05:00+05:30",
+      "status": "drafted",
+      "notes": "Drafted in Gmail for Naman approval per tools/seo/RULES.md."
     }
   ]
 }
