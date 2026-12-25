@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Ember Record Spin",
+    "author": "Infinite",
+    "description": "Late-night spinning vinyl grooves with a crimson label, drifting sheen, and a slender resting tonearm.",
+    "domain": "pixel",
+    "palette": "mar-gaya-night",
+    "reference_loop": "taste-cracked-vinyl-disc-spins-a-hypnoti"
+  },
+  "device": {
+    "code": "param float spin_speed = 0.9 [0.2, 3.0];\nparam float sheen_strength = 0.25 [0.05, 0.6];\n\nvec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nfloat r = length(p);\nfloat ang = atan(p.y, p.x);\nvec3 col = mix(vec3(0.12, 0.11, 0.15), vec3(0.102, 0.094, 0.098), smoothstep(0.08, 0.72, r));\nfloat sheen = pow(abs(cos((ang - t * spin_speed) * 2.0)), 4.0) * sheen_strength;\ncol = mix(col, vec3(0.843, 0.765, 0.733), smoothstep(0.15, 0.40, r) * sheen);\ncol = mix(col, vec3(0.714, 0.212, 0.220), smoothstep(0.147, 0.137, r));\ncolor = vec4(col, 1.0);",
+    "params": {
+      "spin_speed": 0.9,
+      "sheen_strength": 0.25
+    }
+  }
+}

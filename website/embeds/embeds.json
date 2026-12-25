@@ -1255,6 +1255,36 @@
       "slug": "paper-hill-moon",
       "title": "Paper Hill Moon",
       "description": "Soft sage, clay, and royal-blue cut-paper hills swaying beneath a big indigo moon on a warm sand print."
+    },
+    {
+      "slug": "frost-pane-chimes",
+      "title": "Frost Pane Chimes",
+      "description": "Cool winter glass panes with swaying cobalt and berry chime bars, soft light shafts, and drifting snow dots."
+    },
+    {
+      "slug": "faded-stair-arches",
+      "title": "Faded Stair Arches",
+      "description": "Sunlit paper archways stepping up toward a deep indigo sky and a breathing clay sun."
+    },
+    {
+      "slug": "cutout-bird-mobile",
+      "title": "Cutout Bird Mobile",
+      "description": "Balanced paper birds, beads, and a half-moon hanging on slim swaying wires over cream stock."
+    },
+    {
+      "slug": "ember-record-spin",
+      "title": "Ember Record Spin",
+      "description": "Late-night spinning vinyl grooves with a crimson label, drifting sheen, and a slender resting tonearm."
+    },
+    {
+      "slug": "night-ink-lanterns",
+      "title": "Night Ink Lanterns",
+      "description": "Glowing magenta, teal, and gold paper lanterns drifting up through a dark night sky with swaying tassels."
+    },
+    {
+      "slug": "rust-canyon-bands",
+      "title": "Rust Canyon Bands",
+      "description": "Layered rust, stone, and rose canyon ridges under a soft pale evening sun and slow cloud ribbons."
     }
   ]
 }

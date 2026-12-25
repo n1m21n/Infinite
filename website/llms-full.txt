@@ -910,6 +910,12 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Mint Pond Pads](https://infinitedevices.org/library/mint-pond-pads.html): Gentle white water ripples spreading around drifting mint lily pads and a bright coral blossom. (file: https://infinitedevices.org/assets/library/pixel/mint-pond-pads.field)
 - [Plum Tape Reels](https://infinitedevices.org/library/plum-tape-reels.html): Two deep plum tape reels spinning on a butter-yellow card while a coral tape loop bounces with the beat. (file: https://infinitedevices.org/assets/library/pixel/plum-tape-reels.field)
 - [Paper Hill Moon](https://infinitedevices.org/library/paper-hill-moon.html): Soft sage, clay, and royal-blue cut-paper hills swaying beneath a big indigo moon on a warm sand print. (file: https://infinitedevices.org/assets/library/pixel/paper-hill-moon.field)
+- [Frost Pane Chimes](https://infinitedevices.org/library/frost-pane-chimes.html): Cool winter glass panes with swaying cobalt and berry chime bars, soft light shafts, and drifting snow dots. (file: https://infinitedevices.org/assets/library/pixel/frost-pane-chimes.field)
+- [Faded Stair Arches](https://infinitedevices.org/library/faded-stair-arches.html): Sunlit paper archways stepping up toward a deep indigo sky and a breathing clay sun. (file: https://infinitedevices.org/assets/library/pixel/faded-stair-arches.field)
+- [Cutout Bird Mobile](https://infinitedevices.org/library/cutout-bird-mobile.html): Balanced paper birds, beads, and a half-moon hanging on slim swaying wires over cream stock. (file: https://infinitedevices.org/assets/library/pixel/cutout-bird-mobile.field)
+- [Ember Record Spin](https://infinitedevices.org/library/ember-record-spin.html): Late-night spinning vinyl grooves with a crimson label, drifting sheen, and a slender resting tonearm. (file: https://infinitedevices.org/assets/library/pixel/ember-record-spin.field)
+- [Night Ink Lanterns](https://infinitedevices.org/library/night-ink-lanterns.html): Glowing magenta, teal, and gold paper lanterns drifting up through a dark night sky with swaying tassels. (file: https://infinitedevices.org/assets/library/pixel/night-ink-lanterns.field)
+- [Rust Canyon Bands](https://infinitedevices.org/library/rust-canyon-bands.html): Layered rust, stone, and rose canyon ridges under a soft pale evening sun and slow cloud ribbons. (file: https://infinitedevices.org/assets/library/pixel/rust-canyon-bands.field)
 
 ## Library: Sketch
 
@@ -2111,7 +2117,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 
 ## Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 251 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 257 live audio-reactive WebGL visuals, each with a copy-paste iframe
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Pearl Glow Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
 - [Hyperspace Tunnel](https://infinitedevices.org/embeds/hyperspace-tunnel.html): Radial stars and light streaks. The warp speeds up on the beat.
@@ -2363,3 +2369,9 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Mint Pond Pads](https://infinitedevices.org/embeds/mint-pond-pads.html): Gentle white water ripples spreading around drifting mint lily pads and a bright coral blossom.
 - [Plum Tape Reels](https://infinitedevices.org/embeds/plum-tape-reels.html): Two deep plum tape reels spinning on a butter-yellow card while a coral tape loop bounces with the beat.
 - [Paper Hill Moon](https://infinitedevices.org/embeds/paper-hill-moon.html): Soft sage, clay, and royal-blue cut-paper hills swaying beneath a big indigo moon on a warm sand print.
+- [Frost Pane Chimes](https://infinitedevices.org/embeds/frost-pane-chimes.html): Cool winter glass panes with swaying cobalt and berry chime bars, soft light shafts, and drifting snow dots.
+- [Faded Stair Arches](https://infinitedevices.org/embeds/faded-stair-arches.html): Sunlit paper archways stepping up toward a deep indigo sky and a breathing clay sun.
+- [Cutout Bird Mobile](https://infinitedevices.org/embeds/cutout-bird-mobile.html): Balanced paper birds, beads, and a half-moon hanging on slim swaying wires over cream stock.
+- [Ember Record Spin](https://infinitedevices.org/embeds/ember-record-spin.html): Late-night spinning vinyl grooves with a crimson label, drifting sheen, and a slender resting tonearm.
+- [Night Ink Lanterns](https://infinitedevices.org/embeds/night-ink-lanterns.html): Glowing magenta, teal, and gold paper lanterns drifting up through a dark night sky with swaying tassels.
+- [Rust Canyon Bands](https://infinitedevices.org/embeds/rust-canyon-bands.html): Layered rust, stone, and rose canyon ridges under a soft pale evening sun and slow cloud ribbons.

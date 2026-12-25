@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Faded Stair Arches",
+    "author": "Infinite",
+    "description": "Sunlit paper archways stepping up toward a deep indigo sky and a breathing clay sun.",
+    "domain": "pixel",
+    "palette": "faded-surreal",
+    "reference_loop": "taste-fern-coil-unrolls-into-a-seahorse"
+  },
+  "device": {
+    "code": "param float sun_rise = 0.11 [0.0, 0.25];\nparam float sun_size = 0.145 [0.08, 0.24];\n\nvec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nvec3 col = mix(vec3(0.769, 0.682, 0.518), vec3(0.871, 0.886, 0.851), smoothstep(-0.35, 0.48, p.y));\nfloat arch = (p.y >= 0.02) ? smoothstep(0.367, 0.353, length(p - vec2(0.0, 0.02))) : smoothstep(0.367, 0.353, abs(p.x));\ncol = mix(col, vec3(0.278, 0.243, 0.765), arch);\nfloat sun = smoothstep(sun_size + 0.008, sun_size - 0.008, length(p - vec2(0.0, sun_rise + 0.03 * audio_bass))) * arch;\ncol = mix(col, vec3(0.686, 0.373, 0.322), sun);\ncolor = vec4(col, 1.0);",
+    "params": {
+      "sun_rise": 0.11,
+      "sun_size": 0.145
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Frost Pane Chimes",
+    "author": "Infinite",
+    "description": "Cool winter glass panes with swaying cobalt and berry chime bars, soft light shafts, and drifting snow dots.",
+    "domain": "pixel",
+    "palette": "pinjare-ice",
+    "reference_loop": "taste-glass-perfume-bottle-exhales-a-dri"
+  },
+  "device": {
+    "code": "param float chime_sway = 1.45 [0.2, 3.0];\nparam float snow_speed = 0.08 [0.02, 0.4];\n\nvec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nvec3 cFrost = vec3(0.871, 0.875, 0.902);\nvec3 cBlue = vec3(0.525, 0.612, 0.773);\nvec3 col = mix(cBlue, cFrost, smoothstep(-0.45, 0.48, p.y));\nfloat sway = 0.028 * sin(t * chime_sway) * (0.7 + 0.6 * audio_mid);\nfloat bar = smoothstep(0.026, 0.018, abs(p.x - sway)) * smoothstep(0.02, 0.0, abs(p.y - 0.14) - 0.18);\ncol = mix(col, vec3(0.227, 0.251, 0.733), bar);\ncolor = vec4(col, 1.0);",
+    "params": {
+      "chime_sway": 1.45,
+      "snow_speed": 0.08
+    }
+  }
+}

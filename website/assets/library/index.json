@@ -21805,7 +21805,121 @@
       "file": "assets/library/pixel/paper-hill-moon.field",
       "preview": "assets/library/previews/paper-hill-moon.jpg",
       "bytes": 945
+    },
+    {
+      "id": "frost-pane-chimes",
+      "name": "Frost Pane Chimes",
+      "kind": "Generator",
+      "tags": [
+        "glass",
+        "chimes",
+        "winter",
+        "minimal"
+      ],
+      "description": "Cool winter glass panes with swaying cobalt and berry chime bars, soft light shafts, and drifting snow dots.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 2,
+      "file": "assets/library/pixel/frost-pane-chimes.field",
+      "preview": "assets/library/previews/frost-pane-chimes.jpg",
+      "bytes": 1003
+    },
+    {
+      "id": "faded-stair-arches",
+      "name": "Faded Stair Arches",
+      "kind": "Generator",
+      "tags": [
+        "arch",
+        "steps",
+        "paper",
+        "calm"
+      ],
+      "description": "Sunlit paper archways stepping up toward a deep indigo sky and a breathing clay sun.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 2,
+      "file": "assets/library/pixel/faded-stair-arches.field",
+      "preview": "assets/library/previews/faded-stair-arches.jpg",
+      "bytes": 1053
+    },
+    {
+      "id": "cutout-bird-mobile",
+      "name": "Cutout Bird Mobile",
+      "kind": "Generator",
+      "tags": [
+        "paper",
+        "cutout",
+        "mobile",
+        "playful"
+      ],
+      "description": "Balanced paper birds, beads, and a half-moon hanging on slim swaying wires over cream stock.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 2,
+      "file": "assets/library/pixel/cutout-bird-mobile.field",
+      "preview": "assets/library/previews/cutout-bird-mobile.jpg",
+      "bytes": 842
+    },
+    {
+      "id": "ember-record-spin",
+      "name": "Ember Record Spin",
+      "kind": "Generator",
+      "tags": [
+        "vinyl",
+        "music",
+        "spin",
+        "night"
+      ],
+      "description": "Late-night spinning vinyl grooves with a crimson label, drifting sheen, and a slender resting tonearm.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 2,
+      "file": "assets/library/pixel/ember-record-spin.field",
+      "preview": "assets/library/previews/ember-record-spin.jpg",
+      "bytes": 1019
+    },
+    {
+      "id": "night-ink-lanterns",
+      "name": "Night Ink Lanterns",
+      "kind": "Generator",
+      "tags": [
+        "lanterns",
+        "glow",
+        "night",
+        "warm"
+      ],
+      "description": "Glowing magenta, teal, and gold paper lanterns drifting up through a dark night sky with swaying tassels.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 2,
+      "file": "assets/library/pixel/night-ink-lanterns.field",
+      "preview": "assets/library/previews/night-ink-lanterns.jpg",
+      "bytes": 995
+    },
+    {
+      "id": "rust-canyon-bands",
+      "name": "Rust Canyon Bands",
+      "kind": "Generator",
+      "tags": [
+        "canyon",
+        "sunset",
+        "landscape",
+        "calm"
+      ],
+      "description": "Layered rust, stone, and rose canyon ridges under a soft pale evening sun and slow cloud ribbons.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 2,
+      "file": "assets/library/pixel/rust-canyon-bands.field",
+      "preview": "assets/library/previews/rust-canyon-bands.jpg",
+      "bytes": 1026
     }
   ],
-  "count": 1038
+  "count": 1044
 }

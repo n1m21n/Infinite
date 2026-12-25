@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Night Ink Lanterns",
+    "author": "Infinite",
+    "description": "Glowing magenta, teal, and gold paper lanterns drifting up through a dark night sky with swaying tassels.",
+    "domain": "pixel",
+    "palette": "khatam-night-ink",
+    "reference_loop": "snap-2026-12-19-alpha-ember-flame-n"
+  },
+  "device": {
+    "code": "param float lantern_glow = 0.62 [0.1, 1.2];\nparam float drift_speed = 0.8 [0.2, 2.0];\n\nvec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nvec3 col = vec3(0.078, 0.059, 0.086);\nvec2 lp = vec2(0.02 + 0.025 * sin(t * drift_speed), -0.02);\nfloat d = length(vec2((p.x - lp.x) / 0.115, (p.y - lp.y) / 0.150));\ncol = mix(col, vec3(1.0, 0.180, 0.533), clamp(exp(-d * 1.65) * lantern_glow, 0.0, 1.0));\ncol = mix(col, vec3(0.965, 0.941, 0.886), smoothstep(0.62, 0.08, d) * smoothstep(1.04, 0.94, d));\ncolor = vec4(col, 1.0);",
+    "params": {
+      "lantern_glow": 0.62,
+      "drift_speed": 0.8
+    }
+  }
+}

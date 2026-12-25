@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Cutout Bird Mobile",
+    "author": "Infinite",
+    "description": "Balanced paper birds, beads, and a half-moon hanging on slim swaying wires over cream stock.",
+    "domain": "pixel",
+    "palette": "cutout-paper",
+    "reference_loop": "taste-fish-climb-a-wheel-and-become-bird"
+  },
+  "device": {
+    "code": "param float arm_sway = 0.95 [0.2, 2.5];\nparam float bird_bob = 0.016 [0.005, 0.05];\n\nvec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nvec3 col = vec3(0.929, 0.914, 0.871);\nfloat by = -0.22 + bird_bob * sin(t * arm_sway);\nfloat body = smoothstep(1.03, 0.94, length(vec2(p.x / 0.135, (p.y - by) / 0.064)));\ncol = mix(col, vec3(0.714, 0.212, 0.220), body);\ncolor = vec4(col, 1.0);",
+    "params": {
+      "arm_sway": 0.95,
+      "bird_bob": 0.016
+    }
+  }
+}

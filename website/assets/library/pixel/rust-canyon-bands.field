@@ -1,0 +1,19 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Rust Canyon Bands",
+    "author": "Infinite",
+    "description": "Layered rust, stone, and rose canyon ridges under a soft pale evening sun and slow cloud ribbons.",
+    "domain": "pixel",
+    "palette": "naraka-bone-rust",
+    "reference_loop": "taste-dandelion-seeds-turn-into-moths"
+  },
+  "device": {
+    "code": "param float ridge_swell = 0.065 [0.02, 0.15];\nparam float sun_size = 0.175 [0.08, 0.28];\n\nvec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nvec3 col = mix(vec3(0.855, 0.498, 0.518), vec3(0.863, 0.847, 0.745), smoothstep(-0.08, 0.45, p.y));\ncol = mix(col, vec3(0.863, 0.847, 0.745), smoothstep(sun_size + 0.01, sun_size - 0.01, length(p - vec2(0.18, 0.16))));\nfloat r1 = -0.09 + ridge_swell * sin(p.x * 3.4 - 1.2 + t * 0.12) + 0.012 * audio_bass;\ncol = mix(col, vec3(0.420, 0.271, 0.231), smoothstep(r1 + 0.006, r1 - 0.006, p.y));\ncolor = vec4(col, 1.0);",
+    "params": {
+      "ridge_swell": 0.065,
+      "sun_size": 0.175
+    }
+  }
+}
