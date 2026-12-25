@@ -85,6 +85,24 @@
       "created_at": "2026-12-24T09:05:00+05:30",
       "status": "drafted",
       "notes": "Drafted in Gmail for Naman approval per tools/seo/RULES.md."
+    },
+    {
+      "email": "ronnie@rekkerd.org",
+      "outlet": "Rekkerd.org",
+      "subject": "Infinite v2.3.3: free open-source modular audio and visuals in one graph",
+      "draft_id": "r3040286244319909657",
+      "created_at": "2026-12-25T09:05:00+05:30",
+      "status": "drafted",
+      "notes": "Drafted in Gmail for Naman approval per tools/seo/RULES.md."
+    },
+    {
+      "email": "editor@attackmagazine.com",
+      "outlet": "Attack Magazine",
+      "subject": "Beginner-friendly deep house organ bass guide & free open-source patch (Infinite)",
+      "draft_id": "r-8338903428495773198",
+      "created_at": "2026-12-25T09:05:00+05:30",
+      "status": "drafted",
+      "notes": "Drafted in Gmail for Naman approval per tools/seo/RULES.md."
     }
   ]
 }

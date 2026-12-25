@@ -430,6 +430,13 @@ POST_SPECS: dict[str, dict] = {
         "spec": "Core → Field · wavefolder · free .inf",
         "visual": "reaktor_field",
     },
+    "make-deep-house-organ-bass-in-infinite": {
+        "kicker": "CREATIVE · BASS",
+        "headline": "Deep house organ bass",
+        "hand": None,
+        "spec": "6 nodes · audio-reactive · free .inf",
+        "visual": "dj_bands",
+    },
 }
 
 
