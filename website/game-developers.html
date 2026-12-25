@@ -34,7 +34,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="brand.css?v=7b069b32">
-  <link rel="stylesheet" href="style.css?v=fec10481">
+  <link rel="stylesheet" href="style.css?v=4e8f76f9">
   <link rel="stylesheet" href="glass.css?v=c25dae44">
   <link rel="stylesheet" href="blog.css?v=823c9183">
   <link rel="stylesheet" href="audience.css?v=f73df30a">
@@ -105,7 +105,7 @@
         "name": "Are audio samples and 3D assets exported from Infinite royalty-free for commercial games?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes. Everything you synthesize or render in Infinite—including WAV/FLAC/MP3 stems from the desktop app, the browser SFX Generator (/sfx/), the WASM Sample Generator (/samples/), and the Generative Piano & Ambient Engine (/piano/)—is free for personal and commercial games with simple credit: \"sample from Infinite by Naman Soni (n1m21n), infinitedevices.org\". Infinite itself is MIT-licensed open source."
+          "text": "Yes. Everything you synthesize or render in Infinite, including WAV/FLAC/MP3 stems from the desktop app, the browser SFX Generator (/sfx/), the WASM Sample Generator (/samples/), and the Generative Piano & Ambient Engine (/piano/), is free for personal and commercial games with simple credit: \"sample from Infinite by Naman Soni (n1m21n), infinitedevices.org\". Infinite itself is MIT-licensed open source."
         }
       },
       {
@@ -256,7 +256,7 @@
         <div class="dv-cards">
           <article class="dv-card">
             <h2>Procedural SFX &amp; foley</h2>
-            <p>Synthesize impacts, metallic resonators, UI clicks and adaptive stems using PolyBLEP/ZDF Analog, FM, Metallic, String, Granular and Spectral Field—exported as <code>-14 LUFS</code> WAV/FLAC/MP3.</p>
+            <p>Synthesize impacts, metallic resonators, UI clicks and adaptive stems using PolyBLEP/ZDF Analog, FM, Metallic, String, Granular and Spectral Field, exported as <code>-14 LUFS</code> WAV/FLAC/MP3.</p>
           </article>
           <article class="dv-card">
             <h2>3D assets &amp; render passes</h2>
@@ -313,7 +313,7 @@ python3
 # infinite_validate_patch           infinite_render_sketch3d</code></pre>
                   <button class="copy" type="button" aria-label="Copy"><svg class="ic ic-copy" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="9" height="9" rx="2"/><path d="M13 7V5.5A1.5 1.5 0 0 0 11.5 4h-6A1.5 1.5 0 0 0 4 5.5v6A1.5 1.5 0 0 0 5.5 13H7"/></svg><svg class="ic ic-done" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5 8.5 14.5 15.5 6"/></svg></button>
                 </div>
-                <p>Let coding agents synthesize SFX, write shaders and validate patches. <a href="https://www.npmjs.com/package/infinite-engine" target="_blank" rel="noopener">npm package</a> · <a href="developers.html#the-nine-mcp-tools">All 12 MCP tools</a>.</p>
+                <p>Let coding agents synthesize SFX, write shaders and validate patches. <a href="https://www.npmjs.com/package/infinite-engine" target="_blank" rel="noopener">npm package</a> · <a href="developers.html#the-twelve-mcp-tools">All 12 MCP tools</a>.</p>
               </div>
               <div role="tabpanel" id="p3" aria-labelledby="t3" class="term-panel" hidden>
                 <div style="position:relative">
@@ -341,15 +341,19 @@ out = body * exp(-t * 9.5) * 0.45 * gate;</code></pre>
             <li><strong>Adaptive loops &amp; spatial mix:</strong> <strong>8-track Drum Sequencer</strong> (141 grooves, trig conditions and probability), <strong>16-pad MPC</strong>, <strong>Spatial Mixer</strong> (3D headphone mix with head tracking) and 29 audio effects (Transient Shaper, Bitcrush, Pitch/Freq Shifters, Dynamics, Limiter, Reverb, Delay).</li>
             <li><strong>Zero-install browser generators:</strong> Generate procedural sound effects in <a href="sfx/">SFX Generator</a> or royalty-free loops/stems in any key and scale with the WASM-powered <a href="samples/">Sample Generator</a> (<code>-14 LUFS / -1 dBTP</code> normalized WAV/FLAC/MP3 + <code>.inf</code> recipe).</li>
           </ul>
-          <div class="aud-shots" style="margin-top: 20px;">
-            <figure class="aud-shot">
-              <img src="assets/showcase/sample-studio.webp?v=4" alt="Infinite Sample Studio generating procedural layered stems and loops" width="2000" height="1243" loading="lazy" decoding="async">
-              <figcaption>Procedural Sample Studio: generate layered stems and export WAV/FLAC/MP3 or editable .inf recipes.</figcaption>
-            </figure>
-            <figure class="aud-shot">
-              <img src="assets/showcase/field-patcher.webp?v=4" alt="Infinite Field Patcher editing a Field kernel as boxes and wires synced with code" width="2000" height="1243" loading="lazy" decoding="async">
-              <figcaption>Field Patcher: two-way visual box-and-wire editor synced with Field DSP and shader code.</figcaption>
-            </figure>
+          <div class="app-window eng-win" data-eng-carousel style="margin-top: 20px;">
+            <div class="app-bar"><div class="app-bar-left"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><span class="app-title" data-eng-title>Sample Studio</span></div><div class="app-bar-right"><span class="showcase-counter" data-eng-count>1 / 2</span></div></div>
+            <div class="eng-stage" tabindex="0" aria-roledescription="carousel" aria-label="Audio and Field screenshots">
+              <div class="eng-slide is-contain active" data-title="Sample Studio" data-cap="Procedural Sample Studio: generate layered stems and export WAV/FLAC/MP3 or editable .inf recipes."><img src="assets/showcase/sample-studio.webp?v=4" alt="Infinite Sample Studio generating procedural layered stems and loops" width="2000" height="1243" loading="lazy" decoding="async"></div>
+              <div class="eng-slide is-contain" data-title="Field Patcher" data-cap="Field Patcher: two-way visual box-and-wire editor synced with Field DSP and shader code."><img data-src="assets/showcase/field-patcher.webp?v=4" alt="Infinite Field Patcher editing a Field kernel as boxes and wires synced with code" width="2000" height="1243" loading="lazy" decoding="async"></div>
+              <button type="button" class="showcase-nav-btn showcase-prev" data-eng-prev aria-label="Previous screen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+              <button type="button" class="showcase-nav-btn showcase-next" data-eng-next aria-label="Next screen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+            </div>
+            <p class="eng-cap" data-eng-cap>Procedural Sample Studio: generate layered stems and export WAV/FLAC/MP3 or editable .inf recipes.</p>
+            <div class="showcase-tabs" role="tablist" aria-label="Audio screens">
+              <button type="button" class="showcase-tab is-active" role="tab" aria-selected="true">Sample Studio</button>
+              <button type="button" class="showcase-tab" role="tab" aria-selected="false">Field Patcher</button>
+            </div>
           </div>
           <div class="aud-cta">
             <a href="sfx/" class="btn btn-primary">Open SFX Generator</a>
@@ -374,22 +378,26 @@ out = body * exp(-t * 9.5) * 0.45 * gate;</code></pre>
 
         <section class="dv-sec" id="3d-shaders">
           <h2>Procedural 3D, PBR materials &amp; GLSL shaders</h2>
-          <p>Author procedural geometry, tileable textures, flipbooks and shaders across <strong>408 node types</strong> (macOS) on the same canvas as your audio—then export clean meshes, texture maps or compositing passes for your game engine.</p>
+          <p>Author procedural geometry, tileable textures, flipbooks and shaders across <strong>408 node types</strong> (macOS) on the same canvas as your audio, then export clean meshes, texture maps or compositing passes for your game engine.</p>
           <ul class="dev-list">
             <li><strong>3D geometry &amp; interchange:</strong> Import and process <strong>USD, OBJ, PLY, STL, glTF and GLB</strong> alongside primitives, 3D Text, Curves, Booleans, Voronoi/Delaunay, Decimate, Instancing on points (with GPU culling and point LOD), <strong>PBD cloth and soft bodies</strong>, Metaballs, Gerstner <strong>Ocean</strong> and <strong>Sketch 3D</strong> (JavaScript meshes).</li>
             <li><strong>Metal &amp; OpenGL 3.2 Core / GLSL rendering:</strong> Live <strong>Metal</strong> engine on macOS (ray-traced shadows and reflections, GI + denoiser, up to 64 lights, MetalFX temporal upscale) + progressive Metal path tracer, plus an <strong>OpenGL 3.2 Core / GLSL</strong> 2D/shader pipeline with 32 blend modes, SDF shapes, reaction-diffusion and <code>.cube</code> LUTs.</li>
             <li><strong>PBR materials &amp; engine render passes:</strong> Principled BSDF / Cook-Torrance GGX with 10 texture maps, parallax occlusion, true displacement, ACES/AgX tonemapping, 32-bit HDRI, and separate <code>depth</code>, <code>normal</code>, <code>albedo</code>, <code>mask</code> and <code>id</code> passes.</li>
             <li><strong>Field code domains &amp; web tools:</strong> Write GLSL-style shaders in <strong>Field Pixel</strong>, parametric surfaces in <strong>Field Primitive</strong> and per-vertex deformations in <strong>Field Modifier</strong>. Try the browser <a href="3d/">3D Logo &amp; Text Loop Maker</a> or inspect 145 standalone WebGL visualizers in <a href="embeds/">Embeds</a> (such as <a href="embeds/chladni-cymatics.html">Chladni Cymatics</a>, <a href="embeds/cyber-tunnel.html">Cyber Tunnel</a> and <a href="embeds/metaball-lens.html">Metaball Lens</a>).</li>
           </ul>
-          <div class="aud-shots" style="margin-top: 20px;">
-            <figure class="aud-shot">
-              <img src="assets/showcase/3d-view.webp?v=4" alt="Infinite 3D View with PBR materials, lighting and procedural geometry" width="2000" height="1243" loading="lazy" decoding="async">
-              <figcaption>3D View: procedural geometry, PBR materials, GPU instancing and render passes.</figcaption>
-            </figure>
-            <figure class="aud-shot">
-              <img src="assets/showcase/node-graph.webp?v=4" alt="Infinite node graph connecting audio, modulation, shaders and 3D nodes" width="2000" height="1243" loading="lazy" decoding="async">
-              <figcaption>Unified node graph: wire audio envelopes directly to shader uniforms and 3D transforms.</figcaption>
-            </figure>
+          <div class="app-window eng-win" data-eng-carousel style="margin-top: 20px;">
+            <div class="app-bar"><div class="app-bar-left"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><span class="app-title" data-eng-title>3D View</span></div><div class="app-bar-right"><span class="showcase-counter" data-eng-count>1 / 2</span></div></div>
+            <div class="eng-stage" tabindex="0" aria-roledescription="carousel" aria-label="3D and Node Graph screenshots">
+              <div class="eng-slide is-contain active" data-title="3D View" data-cap="3D View: procedural geometry, PBR materials, GPU instancing and render passes."><img src="assets/showcase/3d-view.webp?v=4" alt="Infinite 3D View with PBR materials, lighting and procedural geometry" width="2000" height="1243" loading="lazy" decoding="async"></div>
+              <div class="eng-slide is-contain" data-title="Node graph" data-cap="Unified node graph: wire audio envelopes directly to shader uniforms and 3D transforms."><img data-src="assets/showcase/node-graph.webp?v=4" alt="Infinite node graph connecting audio, modulation, shaders and 3D nodes" width="2000" height="1243" loading="lazy" decoding="async"></div>
+              <button type="button" class="showcase-nav-btn showcase-prev" data-eng-prev aria-label="Previous screen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+              <button type="button" class="showcase-nav-btn showcase-next" data-eng-next aria-label="Next screen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+            </div>
+            <p class="eng-cap" data-eng-cap>3D View: procedural geometry, PBR materials, GPU instancing and render passes.</p>
+            <div class="showcase-tabs" role="tablist" aria-label="3D and shader screens">
+              <button type="button" class="showcase-tab is-active" role="tab" aria-selected="true">3D View</button>
+              <button type="button" class="showcase-tab" role="tab" aria-selected="false">Node graph</button>
+            </div>
           </div>
         </section>
 
@@ -433,7 +441,7 @@ out = body * exp(-t * 9.5) * 0.45 * gate;</code></pre>
         <section class="dv-sec" id="faq">
           <h2>Frequently asked questions</h2>
           <ul class="dev-list">
-            <li><strong>Are exported SFX, ambient beds, stems and 3D assets free for commercial games?</strong> Yes. Everything you synthesize or render in Infinite—desktop app, <a href="sfx/">SFX Generator</a>, <a href="samples/">WASM Sample Generator</a>, or <a href="piano/">Generative Piano &amp; Ambient Engine</a>—is free for personal and commercial games with credit: <code>"sample from Infinite by Naman Soni (n1m21n), infinitedevices.org"</code>.</li>
+            <li><strong>Are exported SFX, ambient beds, stems and 3D assets free for commercial games?</strong> Yes. Everything you synthesize or render in Infinite (desktop app, <a href="sfx/">SFX Generator</a>, <a href="samples/">WASM Sample Generator</a>, or <a href="piano/">Generative Piano &amp; Ambient Engine</a>) is free for personal and commercial games with credit: <code>"sample from Infinite by Naman Soni (n1m21n), infinitedevices.org"</code>.</li>
             <li><strong>Can I automate asset generation in CI?</strong> Yes. Use <code>Infinite --validate</code>, <code>--frame</code>, <code>--render</code> and <code>--audio-summary</code> in headless mode, or drive builds from Python with <code>pip install infinite-daw</code>.</li>
             <li><strong>Which platforms are supported?</strong> Native C++17/C++20 builds run on macOS, Windows (x64/ARM64) and Linux (x86_64 AppImage). Browser tools run directly in modern browsers.</li>
             <li><strong>What is the difference between the free app and the paid plugin?</strong> The standalone Infinite app (including CLI, Python SDK and MCP server) is 100% free and open source. The paid <a href="plugin.html">Infinite Instrument &amp; FX VST3/AU plugin</a> ($149, $99 launch) embeds Infinite inside external DAWs like Ableton Live, Logic Pro, Reaper and FL Studio.</li>

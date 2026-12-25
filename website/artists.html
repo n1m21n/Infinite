@@ -24,13 +24,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="brand.css?v=7b069b32">
-  <link rel="stylesheet" href="style.css?v=fec10481">
+  <link rel="stylesheet" href="style.css?v=4e8f76f9">
   <link rel="stylesheet" href="glass.css?v=c25dae44">
   <link rel="stylesheet" href="blog.css?v=823c9183">
   <link rel="stylesheet" href="audience.css?v=f73df30a">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Infinite for artists: 2D layers, 3D scenes and live visuals", "url": "https://infinitedevices.org/artists.html", "description": "Non-destructive 2D layer compositing, Blender-keymap 3D scenes, shaders and sound-driven motion on one canvas. Free for macOS, Windows and Linux.", "isPartOf": {"@type": "WebSite", "name": "Infinite", "url": "https://infinitedevices.org/"}, "about": {"@type": "SoftwareApplication", "name": "Infinite", "applicationCategory": "MultimediaApplication", "operatingSystem": "macOS, Windows, Linux", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "Infinite for artists: 2D layers, 3D scenes and live visuals: Key Features", "url": "https://infinitedevices.org/artists.html", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "2D View: layers, masks and 41 tools", "description": "Non-destructive 2D layer and node compositing with 7 layer kinds, 36 blend modes, 28 adjustments, 10 layer styles, smart filter stacks and PSD/ORA import."}, {"@type": "ListItem", "position": 2, "name": "3D View with real materials", "description": "Blender-keymap scene composition, 6 light types, Principled BSDF materials with 10 texture maps, HDRI world, depth of field, bloom and path tracing."}, {"@type": "ListItem", "position": 3, "name": "Write a picture as a formula", "description": "Field Pixel, Field Patcher and the live GLSL editor turn a few lines or wired boxes into a shader. Every parameter can be modulated."}]}</script>
-  <link rel="stylesheet" href="artists.css?v=1e714c12">
+  <link rel="stylesheet" href="artists.css?v=5a4b76d1">
   <link rel="stylesheet" href="nodedeck.css?v=30e74504">
   <script>document.documentElement.classList.add('js-reveal')</script>
   <link rel="stylesheet" href="system.css?v=e65e7f9c">
@@ -136,40 +136,14 @@
     </section>
     <div class="container">
       <section class="aud-section reveal">
-        <h2 class="ax-h">2D View</h2>
-        <p class="part-lead">Paint, cut, layer and draw on one picture. Every layer stays editable, and any layer can be a live node.</p>
-        <figure class="film-frame render-frame wide-shot"><img src="assets/v4/view2d-800.webp" srcset="assets/v4/view2d-800.webp 800w, assets/v4/view2d-1600.webp 1600w, assets/v4/view2d-2400.webp 2400w" sizes="(min-width: 1200px) 1104px, 92vw" width="2400" height="977" loading="lazy" decoding="async" alt="The 2D View: tools on the left, a poster of flowers and a face on the page"></figure>
-        <p class="part-count"><b>41</b> tools in 9 groups, <b>7</b> layer kinds, <b>36</b> blend modes, <b>28</b> adjustments</p>
-        <div class="tool-chips"><span>Move</span><span>Select</span><span>Crop and sample</span><span>Retouch</span><span>Paint</span><span>Erase</span><span>Fill and tune</span><span>Draw and type</span><span>View</span></div><p class="part-links"><a class="card-link" href="blog/2d-view-non-destructive-layer-compositing-in-infinite.html">Read the 2D View guide</a></p>
-      </section>
-      <section class="aud-section reveal">
-        <h2 class="ax-h">3D View</h2>
-        <p class="part-lead">Build a scene with Blender&#x27;s keys. Move, rotate, sculpt, light it, then send the picture back to the canvas.</p>
-        <figure class="film-frame render-frame wide-shot"><img src="assets/v4/view3d-800.webp" srcset="assets/v4/view3d-800.webp 800w, assets/v4/view3d-1600.webp 1600w, assets/v4/view3d-2400.webp 2400w" sizes="(min-width: 1200px) 1104px, 92vw" width="2400" height="629" loading="lazy" decoding="async" alt="The 3D View: a model of a brain with move arrows, the tool rail on the left and the scene list on the right"></figure>
-        <p class="part-count"><b>16</b> buttons on the tool rail, <b>7</b> sculpt brushes, <b>6</b> light types, HDRI skies and real materials</p>
-        <div class="tool-chips"><span>Draw</span><span>Smooth</span><span>Grab</span><span>Inflate</span><span>Pinch</span><span>Flatten</span><span>Crease</span></div><p class="part-links"><a class="card-link" href="blog/3d-view-blender-keymap-scene-composition-in-infinite.html">Read the 3D View guide</a></p>
+        <h2 class="ax-h">2D and 3D View</h2>
+        <div class="app-window eng-win" data-eng-carousel><div class="app-bar"><div class="app-bar-left"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><span class="app-title" data-eng-title>2D View</span></div></div><div class="eng-stage" tabindex="0" aria-roledescription="carousel" aria-label="2D View and 3D View"><div class="eng-slide is-contain active" data-title="2D View"><img src="assets/showcase/2d-view.webp" alt="2D View: tools, layers and live 3D rings render from the node graph" width="2000" height="1244" loading="lazy" decoding="async"></div><div class="eng-slide is-contain" data-title="3D View"><img data-src="assets/showcase/3d-view.webp" alt="3D View: glowing rings above a cube field with lights, camera and scene list" width="2000" height="1244" loading="lazy" decoding="async"></div><button type="button" class="showcase-nav-btn showcase-prev" data-eng-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><button type="button" class="showcase-nav-btn showcase-next" data-eng-next aria-label="Next slide"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div><div class="showcase-tabs" role="tablist" aria-label="2D View and 3D View"><button type="button" class="showcase-tab is-active" role="tab" aria-selected="true">2D View</button><button type="button" class="showcase-tab" role="tab" aria-selected="false">3D View</button></div></div>
+<p class="part-links"><a class="card-link" href="blog/2d-view-non-destructive-layer-compositing-in-infinite.html">2D View guide</a><a class="card-link" href="blog/3d-view-blender-keymap-scene-composition-in-infinite.html">3D View guide</a></p>
       </section>
       <section class="aud-section reveal" id="engine">
         <h2 class="ax-h">Agentic rendering engine</h2>
-        <p class="part-lead">Say what you want to see. Your coding agent builds the scene as a patch, and Infinite renders it.</p>
-        <figure class="film-frame render-frame wide-shot"><img src="assets/v4/post-colossus-640.webp" srcset="assets/v4/post-colossus-640.webp 640w, assets/v4/post-colossus-1328.webp 1328w" sizes="(min-width: 1200px) 1104px, 92vw" width="1328" height="746" loading="lazy" decoding="async" alt="A finished render with its nodes, cables and measurements laid over the picture"></figure>
-        <div class="card-grid">
-          <article class="card">
-            <div class="card-media"><img src="assets/v4/post-meet-nodes-640.webp" srcset="assets/v4/post-meet-nodes-640.webp 640w, assets/v4/post-meet-nodes-1088.webp 1088w" sizes="(min-width: 1025px) 340px, (min-width: 641px) 44vw, 88vw" width="1488" height="836" loading="lazy" decoding="async" alt="The node patch of the spider scene"></div>
-            <h3 class="card-title">1. It writes the patch</h3>
-            <p class="card-text">Your coding agent builds the scene from Infinite nodes: shapes, surfaces, lights, camera.</p>
-          </article>
-          <article class="card">
-            <div class="card-media"><img src="assets/v4/post-meet-mesh-640.webp" srcset="assets/v4/post-meet-mesh-640.webp 640w, assets/v4/post-meet-mesh-1088.webp 1088w" sizes="(min-width: 1025px) 340px, (min-width: 641px) 44vw, 88vw" width="1488" height="836" loading="lazy" decoding="async" alt="The spider scene as wireframe shapes"></div>
-            <h3 class="card-title">2. The nodes make the shapes</h3>
-            <p class="card-text">This scene is 485 nodes and 8.5 million triangles.</p>
-          </article>
-          <article class="card">
-            <div class="card-media"><img src="assets/v4/spider-640.webp" srcset="assets/v4/spider-640.webp 640w, assets/v4/spider-1088.webp 1088w" sizes="(min-width: 1025px) 340px, (min-width: 641px) 44vw, 88vw" width="1488" height="836" loading="lazy" decoding="async" alt="The finished render: a giant spider and a robot under a full moon"></div>
-            <h3 class="card-title">3. Infinite traces the light</h3>
-            <p class="card-text">The engine follows light through the scene and gives you the picture. The patch stays yours to change.</p>
-          </article>
-        </div><p class="part-links"><a class="card-link" href="blog/ai-agents-make-music-art-3d-headless.html">How agents make 3D</a><a class="card-link" href="developers.html">Set up your agent</a></p>
+        <div class="app-window eng-win" data-eng-carousel><div class="app-bar"><div class="app-bar-left"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><span class="app-title" data-eng-title>Patch</span></div></div><div class="eng-stage" tabindex="0" aria-roledescription="carousel" aria-label="Agentic rendering engine pipeline"><div class="eng-slide active" data-title="Patch"><img src="assets/v4/post-meet-nodes-1088.webp" alt="Node patch of the giant spider scene" width="1488" height="836" loading="lazy" decoding="async"></div><div class="eng-slide" data-title="Shapes"><img data-src="assets/v4/post-meet-mesh-1088.webp" alt="Wireframe shapes of the giant spider scene" width="1488" height="836" loading="lazy" decoding="async"></div><div class="eng-slide" data-title="Spider"><img data-src="assets/v4/spider-1488.webp" alt="Clean pre-processing render of the giant spider and robot under a full moon" width="1488" height="836" loading="lazy" decoding="async"></div><div class="eng-slide" data-title="Colossus"><img data-src="assets/v4/colossus-1328.webp" alt="Clean pre-processing render of the colossal spider among ruined towers" width="1328" height="746" loading="lazy" decoding="async"></div><button type="button" class="showcase-nav-btn showcase-prev" data-eng-prev aria-label="Previous slide"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><button type="button" class="showcase-nav-btn showcase-next" data-eng-next aria-label="Next slide"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div><div class="showcase-tabs" role="tablist" aria-label="Agentic rendering engine pipeline"><button type="button" class="showcase-tab is-active" role="tab" aria-selected="true">Patch</button><button type="button" class="showcase-tab" role="tab" aria-selected="false">Shapes</button><button type="button" class="showcase-tab" role="tab" aria-selected="false">Spider</button><button type="button" class="showcase-tab" role="tab" aria-selected="false">Colossus</button></div></div>
+<p class="part-links"><a class="card-link" href="blog/ai-agents-make-music-art-3d-headless.html">How agents make 3D</a><a class="card-link" href="developers.html">Set up your agent</a></p>
       </section>
       <section class="aud-section reveal">
         <h2 class="ax-h">Watch it made</h2>
@@ -226,7 +200,7 @@ out = d &lt; r ? ink : ground;</code></pre><button class="copy" type="button" ar
       </section>
       <section class="aud-section reveal">
         <h2 class="ax-h">Made in Infinite</h2>
-        <div class="mi-grid"><a class="mi-card" href="artworks.html"><img src="assets/museum/thumb/06.webp" alt="" width="720" height="960" loading="lazy" decoding="async"><span class="mi-t">Neon mushroom<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10M11 6l4 4-4 4"/></svg></span></a><a class="mi-card" href="library/iridescent-orb.html"><img src="assets/library/thumbs/iridescent-orb.webp?v=7" alt="Iridescent orb, library" width="900" height="600" loading="lazy" decoding="async"><span class="mi-t">Iridescent orb<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10M11 6l4 4-4 4"/></svg></span></a></div>
+        <div class="mi-grid"><a class="mi-card" href="artworks.html"><img src="assets/v4/cave-reef-1280.webp" alt="Reef cathedral" width="1280" height="720" loading="lazy" decoding="async"><span class="mi-t">Reef cathedral<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10M11 6l4 4-4 4"/></svg></span></a><a class="mi-card" href="library/iridescent-orb.html"><img src="assets/library/thumbs/iridescent-orb.webp?v=7" alt="Iridescent orb, library" width="900" height="600" loading="lazy" decoding="async"><span class="mi-t">Iridescent orb<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10M11 6l4 4-4 4"/></svg></span></a></div>
       </section>
       <section class="aud-section reveal">
         <h2 class="ax-h">Start with</h2>

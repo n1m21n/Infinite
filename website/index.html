@@ -202,7 +202,7 @@
 
   <link rel="stylesheet" href="brand.css?v=7b069b32">
 
-  <link rel="stylesheet" href="style.css?v=fec10481">
+  <link rel="stylesheet" href="style.css?v=4e8f76f9">
   <link rel="stylesheet" href="glass.css?v=c25dae44">
 
   <!-- Google tag (gtag.js) -->
@@ -443,36 +443,6 @@
         <p class="showcase-lightbox-caption mono" id="lightbox-caption">Infinite &middot; 2D View</p>
       </div>
     </div>
-
-    <!-- ================= RENDERS: post-processed pictures ================= -->
-    <section id="renders" class="section">
-      <div class="container">
-        <div class="section-head reveal">
-          <h2 class="slab perch"><span>this is how it</span><em class="hand">looks</em></h2>
-          <p class="section-sub">One scene, rendered in Infinite. Its own nodes, cables and measurements are laid over the picture.</p>
-        </div>
-        <!-- gen:renders -->
-        <figure class="film-frame render-frame reveal"><img src="assets/v4/post-meet-640.webp" srcset="assets/v4/post-meet-640.webp 640w, assets/v4/post-meet-1088.webp 1088w, assets/v4/post-meet-1488.webp 1488w" sizes="(min-width: 1200px) 1088px, 92vw" width="1488" height="836" loading="lazy" decoding="async" alt="A giant spider under a full moon, with the scene&#x27;s nodes, cables and measurements laid over the render"></figure>
-        <div class="card-grid reveal">
-          <article class="card">
-            <div class="card-media"><img src="assets/v4/post-meet-nodes-640.webp" srcset="assets/v4/post-meet-nodes-640.webp 640w, assets/v4/post-meet-nodes-1088.webp 1088w" sizes="(min-width: 1025px) 340px, (min-width: 641px) 44vw, 88vw" width="1488" height="836" loading="lazy" decoding="async" alt="The node patch of the scene on the Infinite canvas"></div>
-            <h3 class="card-title">The patch</h3>
-            <p class="card-text">485 nodes make the scene. Each one is a shape, a surface, a light or the camera.</p>
-          </article>
-          <article class="card">
-            <div class="card-media"><img src="assets/v4/post-meet-mesh-640.webp" srcset="assets/v4/post-meet-mesh-640.webp 640w, assets/v4/post-meet-mesh-1088.webp 1088w" sizes="(min-width: 1025px) 340px, (min-width: 641px) 44vw, 88vw" width="1488" height="836" loading="lazy" decoding="async" alt="The scene drawn as plain wireframe shapes"></div>
-            <h3 class="card-title">The shapes</h3>
-            <p class="card-text">8.5 million triangles: spider, flowers, ruins and ground.</p>
-          </article>
-          <article class="card">
-            <div class="card-media"><img src="assets/v4/spider-640.webp" srcset="assets/v4/spider-640.webp 640w, assets/v4/spider-1088.webp 1088w" sizes="(min-width: 1025px) 340px, (min-width: 641px) 44vw, 88vw" width="1488" height="836" loading="lazy" decoding="async" alt="The finished render: a giant spider and a robot under a full moon"></div>
-            <h3 class="card-title">The picture</h3>
-            <p class="card-text">Infinite follows the light through the scene and renders it.</p>
-          </article>
-        </div>
-        <!-- /gen:renders -->
-      </div>
-    </section>
 
     <!-- ================= LEARN ================= -->
     <section id="learn" class="section">
@@ -760,6 +730,64 @@
         <div class="nature-canvas-wrapper reveal">
           <canvas id="nature-branch-canvas"></canvas>
         </div>
+      </div>
+    </section>
+
+    <!-- ================= THE RENDERING ENGINE ================= -->
+    <section id="renders" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2 class="slab perch"><span>the rendering</span><em class="hand">engine</em></h2>
+        </div>
+        <!-- gen:renders -->
+        <div class="app-window eng-win reveal" data-eng-carousel>
+          <div class="app-bar">
+            <div class="app-bar-left">
+              <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+              <span class="app-title" data-eng-title>Spider pipeline</span>
+            </div>
+          </div>
+          <div class="eng-stage" tabindex="0" aria-roledescription="carousel" aria-label="Rendering engine showcase">
+            <div class="eng-slide active" data-title="Spider pipeline">
+              <div class="eng-morph" role="slider" tabindex="0" aria-label="Compare render with patch or wireframe shapes" aria-valuemin="4" aria-valuemax="96" aria-valuenow="48">
+                <div class="eng-morph-under">
+                  <img class="active" data-layer="nodes" src="assets/v4/post-meet-nodes-1088.webp" alt="Node patch of the giant spider scene" width="1488" height="836" loading="lazy" decoding="async">
+                  <img data-layer="shapes" src="assets/v4/post-meet-mesh-1088.webp" alt="Wireframe shapes of the giant spider scene" width="1488" height="836" loading="lazy" decoding="async">
+                </div>
+                <div class="eng-morph-over">
+                  <img src="assets/v4/spider-1488.webp" alt="Giant spider and robot render under a full moon" width="1488" height="836" loading="lazy" decoding="async">
+                </div>
+                <div class="eng-morph-line"><span class="eng-morph-knob"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 6 3.5 10l4 4M12.5 6l4 4-4 4"/></svg></span></div>
+                <div class="eng-morph-steps" role="group" aria-label="Layer">
+                  <button type="button" class="is-on" data-step="nodes" aria-pressed="true">Patch</button>
+                  <button type="button" data-step="shapes" aria-pressed="false">Shapes</button>
+                </div>
+              </div>
+            </div>
+            <div class="eng-slide" data-title="Shark reef">
+              <img data-src="assets/v4/cave-reef-1280.webp" alt="Underwater reef chamber with sharks beneath light shafts" width="1280" height="720" loading="lazy" decoding="async">
+            </div>
+            <div class="eng-slide" data-title="Cave skylight">
+              <img data-src="assets/v4/cave-1280.webp" alt="Sharks silhouetted against a bright cave skylight from underwater" width="1280" height="720" loading="lazy" decoding="async">
+            </div>
+            <div class="eng-slide" data-title="Deep light">
+              <img data-src="assets/v4/shark-1280.webp" alt="Underwater cave scene with sharks gliding through sunlight beams" width="1280" height="720" loading="lazy" decoding="async">
+            </div>
+            <div class="eng-slide" data-title="Colossus">
+              <img data-src="assets/v4/colossus-1328.webp" alt="Wide render of the colossal spider among ruined towers" width="1328" height="746" loading="lazy" decoding="async">
+            </div>
+            <button type="button" class="showcase-nav-btn showcase-prev" data-eng-prev aria-label="Previous render"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <button type="button" class="showcase-nav-btn showcase-next" data-eng-next aria-label="Next render"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+          </div>
+          <div class="showcase-tabs" role="tablist" aria-label="Rendering engine slides">
+            <button type="button" class="showcase-tab is-active" role="tab" aria-selected="true">Spider pipeline</button>
+            <button type="button" class="showcase-tab" role="tab" aria-selected="false">Shark reef</button>
+            <button type="button" class="showcase-tab" role="tab" aria-selected="false">Cave skylight</button>
+            <button type="button" class="showcase-tab" role="tab" aria-selected="false">Deep light</button>
+            <button type="button" class="showcase-tab" role="tab" aria-selected="false">Colossus</button>
+          </div>
+        </div>
+        <!-- /gen:renders -->
       </div>
     </section>
 

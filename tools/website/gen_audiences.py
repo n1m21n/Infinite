@@ -43,7 +43,7 @@ AUDIENCES = [
              "code": "param float dot = 12 [4, 24];\nparam float angle = 45 [0, 90];\n// one dot per cell of a turned grid\nq = rotate(P, angle);\ncell = floor(q / dot);\nL = luma(sample(centre(cell)));\nr = sqrt(L) * dot * 0.62;\nout = d < r ? ink : ground;",
              "note": "The same idea as the Halftone and Ordered Dither presets in the library."},
      "reel": {"title": "Made in Infinite", "sub": "Pieces from the art gallery and starting points from the library.", "href": "artworks.html",
-              "items": [("assets/museum/06.jpg", 720, 960, "Neon mushroom"), ("assets/library/previews/iridescent-orb.jpg", 900, 600, "Iridescent orb, library"), ("assets/museum/10.jpg", 720, 960, "Rainbow spiral"),
+              "items": [("assets/v4/cave-reef-1280.webp", 1280, 720, "Reef cathedral"), ("assets/library/previews/iridescent-orb.jpg", 900, 600, "Iridescent orb, library"), ("assets/museum/10.jpg", 720, 960, "Rainbow spiral"),
                         ("assets/library/previews/liquid-glass.jpg", 900, 600, "Liquid glass, library"), ("assets/museum/08.jpg", 720, 960, "Halftone face"), ("assets/library/previews/ordered-dither.jpg", 900, 600, "Ordered dither, library")]},
      "start": [("first-image", "First image"), ("layered-blends", "Layered blends"), ("glitch-feedback", "Glitch feedback"), ("iridescent-orb", "Iridescent orb"), ("trail-glitch", "Trail glitch")],
      "extra": ("artworks.html", "See the art gallery")},
@@ -89,7 +89,7 @@ AUDIENCES = [
      "reel": {"title": "Looks to start from", "sub": "Free patches with a picture of the result.", "href": "library.html",
               "items": [("assets/community/glitch-feedback.webp", 960, 600, "Glitch feedback"), ("assets/community/trail-glitch.webp", 960, 600, "Trail glitch"), ("assets/community/occult-mandala.webp", 960, 600, "Occult mandala"),
                         ("assets/community/lens-spectral.webp", 960, 600, "Lens spectral"), ("assets/community/terrain-mandala.webp", 640, 640, "Terrain mandala"), ("assets/community/layered-blends.webp", 960, 600, "Layered blends")]},
-     "start": [("first-music-image", "Moves with the music"), ("glitch-feedback", "Glitch feedback"), ("trail-glitch", "Trail glitch"), ("occult-mandala", "Occult mandala"), ("lens-spectral", "Lens spectral")],
+     "start": [("first-music-image", "Moves with the music"), ("occult-mandala", "Occult mandala"), ("glitch-feedback", "Glitch feedback"), ("trail-glitch", "Trail glitch"), ("lens-spectral", "Lens spectral")],
      "extra": ("blog/free-touchdesigner-alternative-for-audio-reactive-visuals.html", "Coming from TouchDesigner?")},
     {"slug": "creative-coders", "name": "creative coders and technologists", "hand": "code",
      "title": "Infinite for creative coders: Field Patcher, sketches and shaders",
@@ -111,7 +111,7 @@ AUDIENCES = [
      "reel": {"title": "Maths you can open", "sub": "Each one is a free patch that runs live.", "href": "library.html",
               "items": [("assets/library/previews/lorenz-attractor.jpg", 900, 600, "Lorenz attractor"), ("assets/library/previews/clifford-attractor.jpg", 900, 600, "Clifford attractor"), ("assets/library/previews/rule-110.jpg", 900, 600, "Rule 110"),
                         ("assets/library/previews/lotka-volterra.jpg", 900, 600, "Lotka-Volterra"), ("assets/library/previews/scale-free-network.jpg", 900, 600, "Scale-free network"), ("assets/library/previews/phyllotaxis-bloom.jpg", 900, 600, "Phyllotaxis bloom")]},
-     "start": [("field", "Field templates"), ("lorenz-attractor", "Lorenz attractor"), ("clifford-attractor", "Clifford attractor"), ("rule-110", "Rule 110"), ("lotka-volterra", "Lotka-Volterra")],
+     "start": [("field", "Field templates"), ("rule-110", "Rule 110"), ("lorenz-attractor", "Lorenz attractor"), ("clifford-attractor", "Clifford attractor"), ("lotka-volterra", "Lotka-Volterra")],
      "extra": ("blog/field-language-write-what-a-node-does.html", "Read: Field in one post")},
     {"slug": "developers", "name": "developers", "hand": "headless", "body": "developers_body.html",
      "title": "Infinite for developers: CLI, Python SDK and MCP",
@@ -499,10 +499,30 @@ def manual_html(slug):
 
 
 def screens_html(slug):
+    """Compact app-window carousel for audience app screenshots (no long vertical stack)."""
     shots = SCREENS.get(slug)
     if not shots: return ""
-    figs = "".join(f'<figure class="aud-shot"><img src="assets/showcase/{src}" alt="{e(al)}" width="{w}" height="{h}" loading="lazy" decoding="async"><figcaption>{e(cap)}</figcaption></figure>' for src, w, h, al, cap in shots)
-    return f'      <section class="aud-section reveal">\n        <h2 class="ax-h">Screens</h2>\n        <div class="aud-shots">{figs}</div>\n      </section>\n'
+    prev_svg = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>'
+    next_svg = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>'
+    labels = [cap.split(":", 1)[0].strip() for _, _, _, _, cap in shots]
+    first_src, first_w, first_h, first_al, first_cap = shots[0]
+    slides = "".join(
+        f'<div class="eng-slide is-contain{" active" if i == 0 else ""}" data-title="{e(labels[i])}" data-cap="{e(cap)}">'
+        f'<img {"src" if i == 0 else "data-src"}="assets/showcase/{src}" alt="{e(al)}" width="{w}" height="{h}" loading="lazy" decoding="async"></div>'
+        for i, (src, w, h, al, cap) in enumerate(shots)
+    )
+    multi = len(shots) > 1
+    nav = (f'<button type="button" class="showcase-nav-btn showcase-prev" data-eng-prev aria-label="Previous screen">{prev_svg}</button>'
+           f'<button type="button" class="showcase-nav-btn showcase-next" data-eng-next aria-label="Next screen">{next_svg}</button>') if multi else ""
+    tabs = ('<div class="showcase-tabs" role="tablist" aria-label="Screens">' +
+            "".join(f'<button type="button" class="showcase-tab{" is-active" if i == 0 else ""}" role="tab" aria-selected="{"true" if i == 0 else "false"}">{e(lb)}</button>' for i, lb in enumerate(labels)) +
+            '</div>') if multi else ""
+    return (f'      <section class="aud-section reveal">\n        <h2 class="ax-h">Screens</h2>\n'
+            f'        <div class="app-window eng-win" data-eng-carousel>'
+            f'<div class="app-bar"><div class="app-bar-left"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>'
+            f'<span class="app-title" data-eng-title>{e(labels[0])}</span></div></div>'
+            f'<div class="eng-stage" tabindex="0" aria-roledescription="carousel" aria-label="App screenshots">{slides}{nav}</div>'
+            f'{tabs}</div>\n      </section>\n')
 
 
 def chips(names):
@@ -524,29 +544,55 @@ def shot(name, widths, w, h, alt):
     return '        <figure class="film-frame render-frame wide-shot">' + home.img(name, widths, w, h, alt, "(min-width: 1200px) 1104px, 92vw") + "</figure>"
 
 
+def eng_carousel(title, aria_label, slides_data, extra="", pid=""):
+    """Reusable clean app-window carousel (no counters, no subtitles, no instructions)."""
+    prev_svg = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>'
+    next_svg = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>'
+    slides = "".join(
+        f'<div class="eng-slide{" is-contain" if contain else ""}{" active" if i == 0 else ""}" data-title="{e(label)}">'
+        f'<img {"src" if i == 0 else "data-src"}="{src}" alt="{e(alt)}" width="{w}" height="{h}" loading="lazy" decoding="async"></div>'
+        for i, (label, src, w, h, alt, contain) in enumerate(slides_data)
+    )
+    tabs = ('<div class="showcase-tabs" role="tablist" aria-label="' + e(aria_label) + '">' +
+            "".join(f'<button type="button" class="showcase-tab{" is-active" if i == 0 else ""}" role="tab" aria-selected="{"true" if i == 0 else "false"}">{e(s[0])}</button>' for i, s in enumerate(slides_data)) +
+            '</div>')
+    pid_attr = f' id="{pid}"' if pid else ""
+    return (f'      <section class="aud-section reveal"{pid_attr}>\n        <h2 class="ax-h">{e(title)}</h2>\n'
+            f'        <div class="app-window eng-win" data-eng-carousel>'
+            f'<div class="app-bar"><div class="app-bar-left"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>'
+            f'<span class="app-title" data-eng-title>{e(slides_data[0][0])}</span></div></div>'
+            f'<div class="eng-stage" tabindex="0" aria-roledescription="carousel" aria-label="{e(aria_label)}">{slides}'
+            f'<button type="button" class="showcase-nav-btn showcase-prev" data-eng-prev aria-label="Previous slide">{prev_svg}</button>'
+            f'<button type="button" class="showcase-nav-btn showcase-next" data-eng-next aria-label="Next slide">{next_svg}</button></div>'
+            f'{tabs}</div>\n{extra}      </section>\n')
+
+
 def artist_parts():
-    two = part("2D View", "Paint, cut, layer and draw on one picture. Every layer stays editable, and any layer can be a live node.",
-               shot("view2d", (800, 1600, 2400), 2400, 977, "The 2D View: tools on the left, a poster of flowers and a face on the page"),
-               "        <p class=\"part-count\"><b>41</b> tools in 9 groups, <b>7</b> layer kinds, <b>36</b> blend modes, <b>28</b> adjustments</p>\n        " +
-               chips(["Move", "Select", "Crop and sample", "Retouch", "Paint", "Erase", "Fill and tune", "Draw and type", "View"]) +
-               links([("blog/2d-view-non-destructive-layer-compositing-in-infinite.html", "Read the 2D View guide")]))
-    three = part("3D View", "Build a scene with Blender's keys. Move, rotate, sculpt, light it, then send the picture back to the canvas.",
-                 shot("view3d", (800, 1600, 2400), 2400, 629, "The 3D View: a model of a brain with move arrows, the tool rail on the left and the scene list on the right"),
-                 "        <p class=\"part-count\"><b>16</b> buttons on the tool rail, <b>7</b> sculpt brushes, <b>6</b> light types, HDRI skies and real materials</p>\n        " +
-                 chips(["Draw", "Smooth", "Grab", "Inflate", "Pinch", "Flatten", "Crease"]) +
-                 links([("blog/3d-view-blender-keymap-scene-composition-in-infinite.html", "Read the 3D View guide")]))
-    third = "(min-width: 1025px) 340px, (min-width: 641px) 44vw, 88vw"
-    cards = "\n".join([
-        home.card(home.img("post-meet-nodes", (640, 1088), 1488, 836, "The node patch of the spider scene", third), "1. It writes the patch", "Your coding agent builds the scene from Infinite nodes: shapes, surfaces, lights, camera."),
-        home.card(home.img("post-meet-mesh", (640, 1088), 1488, 836, "The spider scene as wireframe shapes", third), "2. The nodes make the shapes", "This scene is 485 nodes and 8.5 million triangles."),
-        home.card(home.img("spider", (640, 1088), 1488, 836, "The finished render: a giant spider and a robot under a full moon", third), "3. Infinite traces the light", "The engine follows light through the scene and gives you the picture. The patch stays yours to change."),
-    ])
-    engine = part("Agentic rendering engine", "Say what you want to see. Your coding agent builds the scene as a patch, and Infinite renders it.",
-                  shot("post-colossus", (640, 1328), 1328, 746, "A finished render with its nodes, cables and measurements laid over the picture"),
-                  '        <div class="card-grid">\n' + cards + "\n        </div>" +
-                  links([("blog/ai-agents-make-music-art-3d-headless.html", "How agents make 3D"), ("developers.html", "Set up your agent")]), "engine")
+    views = eng_carousel(
+        "2D and 3D View",
+        "2D View and 3D View",
+        [
+            ("2D View", "assets/showcase/2d-view.webp", 2000, 1244, "2D View: tools, layers and live 3D rings render from the node graph", True),
+            ("3D View", "assets/showcase/3d-view.webp", 2000, 1244, "3D View: glowing rings above a cube field with lights, camera and scene list", True),
+        ],
+        links([("blog/2d-view-non-destructive-layer-compositing-in-infinite.html", "2D View guide"),
+               ("blog/3d-view-blender-keymap-scene-composition-in-infinite.html", "3D View guide")]) + "\n",
+    )
+    engine = eng_carousel(
+        "Agentic rendering engine",
+        "Agentic rendering engine pipeline",
+        [
+            ("Patch", "assets/v4/post-meet-nodes-1088.webp", 1488, 836, "Node patch of the giant spider scene", False),
+            ("Shapes", "assets/v4/post-meet-mesh-1088.webp", 1488, 836, "Wireframe shapes of the giant spider scene", False),
+            ("Spider", "assets/v4/spider-1488.webp", 1488, 836, "Clean pre-processing render of the giant spider and robot under a full moon", False),
+            ("Colossus", "assets/v4/colossus-1328.webp", 1328, 746, "Clean pre-processing render of the colossal spider among ruined towers", False),
+        ],
+        links([("blog/ai-agents-make-music-art-3d-headless.html", "How agents make 3D"),
+               ("developers.html", "Set up your agent")]) + "\n",
+        pid="engine",
+    )
     watch = ('      <section class="aud-section reveal">\n        <h2 class="ax-h">Watch it made</h2>\n' + home.tutorials(("3d", "picture"), ()) + "\n      </section>\n")
-    return two + three + engine + watch
+    return views + engine + watch
 
 
 def artists_main(a, rel, hero="blob"):

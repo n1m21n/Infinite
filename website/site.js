@@ -957,6 +957,125 @@
     /* Showcase controls: users navigate slides via tabs, click, and arrow buttons without jarring autoplay */
   }
 
+  /* ------------------------------------------------------------ reusable app-window carousels (Rendering Engine + audience Screens) */
+  function initEngCarousels() {
+    $$('[data-eng-carousel]').forEach((win) => {
+      const stage = $('.eng-stage', win);
+      const slides = $$('.eng-slide', win);
+      const tabs = $$('.showcase-tab', win);
+      const titleEl = $('[data-eng-title]', win);
+      const countEl = $('[data-eng-count]', win);
+      const capEl = $('[data-eng-cap]', win);
+      const prevBtn = $('[data-eng-prev]', win);
+      const nextBtn = $('[data-eng-next]', win);
+      if (!slides.length) return;
+      let cur = 0;
+
+      function go(idx) {
+        cur = ((idx % slides.length) + slides.length) % slides.length;
+        slides.forEach((s, i) => {
+          const on = i === cur;
+          s.classList.toggle('active', on);
+          if (on) {
+            const im = $('img[data-src]', s);
+            if (im) { im.src = im.dataset.src; im.removeAttribute('data-src'); }
+            $$('img[data-src]', s).forEach((x) => { x.src = x.dataset.src; x.removeAttribute('data-src'); });
+          }
+        });
+        tabs.forEach((t, i) => {
+          const on = i === cur;
+          t.classList.toggle('is-active', on);
+          t.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        const active = slides[cur];
+        if (titleEl && active.dataset.title) titleEl.textContent = active.dataset.title;
+        if (countEl) countEl.textContent = `${cur + 1} / ${slides.length}`;
+        if (capEl && active.dataset.cap) capEl.textContent = active.dataset.cap;
+      }
+
+      if (prevBtn) prevBtn.addEventListener('click', (e) => { e.stopPropagation(); go(cur - 1); });
+      if (nextBtn) nextBtn.addEventListener('click', (e) => { e.stopPropagation(); go(cur + 1); });
+      tabs.forEach((t, i) => t.addEventListener('click', (e) => { e.stopPropagation(); go(i); }));
+
+      /* Swipe support on non-morph area */
+      if (stage) {
+        let sx = null;
+        stage.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('button, .eng-morph')) return;
+          sx = e.clientX;
+        }, { passive: true });
+        stage.addEventListener('pointerup', (e) => {
+          if (sx === null) return;
+          const dx = e.clientX - sx;
+          sx = null;
+          if (Math.abs(dx) > 40 && slides.length > 1) go(cur + (dx < 0 ? 1 : -1));
+        }, { passive: true });
+        stage.addEventListener('pointercancel', () => { sx = null; });
+        stage.addEventListener('keydown', (e) => {
+          if (e.target.closest('.eng-morph')) return;
+          if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
+          else if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+        });
+      }
+
+      /* Interactive Patch -> Shapes -> Picture wipe inside any .eng-morph slide */
+      $$('.eng-morph', win).forEach((m) => {
+        const over = $('.eng-morph-over', m);
+        const line = $('.eng-morph-line', m);
+        const underImgs = $$('.eng-morph-under img', m);
+        const tagR = $('.eng-morph-tag.r', m);
+        const stepBtns = $$('.eng-morph-steps button', m);
+        let dragging = false;
+
+        function setCut(pct, anim) {
+          const v = clamp(pct, 4, 96);
+          if (over) over.classList.toggle('is-anim', !!anim);
+          if (line) line.classList.toggle('is-anim', !!anim);
+          m.style.setProperty('--cut', `${v.toFixed(2)}%`);
+          m.setAttribute('aria-valuenow', String(Math.round(v)));
+        }
+        function pickStep(mode) {
+          stepBtns.forEach((b) => {
+            const on = b.dataset.step === mode;
+            b.classList.toggle('is-on', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+          if (mode === 'picture') {
+            setCut(96, true);
+          } else {
+            underImgs.forEach((im) => im.classList.toggle('active', im.dataset.layer === mode));
+            if (tagR) tagR.textContent = mode === 'nodes' ? 'The patch · 485 nodes' : 'The shapes · 8.5M triangles';
+            setCut(mode === 'nodes' ? 46 : 48, true);
+          }
+        }
+        function fromPt(e) {
+          const r = m.getBoundingClientRect();
+          setCut(((e.clientX - r.left) / Math.max(1, r.width)) * 100, false);
+        }
+        m.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('button')) return;
+          dragging = true;
+          if (m.setPointerCapture) m.setPointerCapture(e.pointerId);
+          fromPt(e);
+        });
+        m.addEventListener('pointermove', (e) => { if (dragging) fromPt(e); });
+        m.addEventListener('pointerup', () => { dragging = false; });
+        m.addEventListener('pointercancel', () => { dragging = false; });
+        m.addEventListener('keydown', (e) => {
+          const v = parseFloat(m.style.getPropertyValue('--cut')) || 50;
+          if (e.key === 'ArrowLeft') { e.preventDefault(); setCut(v - 6, false); }
+          else if (e.key === 'ArrowRight') { e.preventDefault(); setCut(v + 6, false); }
+        });
+        stepBtns.forEach((b) => b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          pickStep(b.dataset.step);
+        }));
+      });
+
+      go(0);
+    });
+  }
+
   /* ------------------------------------------------------------ boot */
   const boot = () => {
     initArticleCTA();
@@ -977,6 +1096,7 @@
     initYouTube();
     initWaveTime();
     initHeroShowcase();
+    initEngCarousels();
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

@@ -1088,3 +1088,52 @@ p.mono { font-size: 0.84375rem; }
 .faq-answer p { margin: 0; max-width: 56ch; }   /* long-line measure: about 70 characters a line */
 
 .product-shot.is-wide { object-fit: contain; background: var(--midnight-950, #0d1020); }
+
+/* --------------------------------------------------------------------------
+   Reusable app-window carousel (Rendering Engine on Home + Screens on audience pages)
+   Uses the exact .app-window / .showcase-* tokens from above.
+   -------------------------------------------------------------------------- */
+.eng-win { max-width: 940px; margin-inline: auto; }
+.eng-stage { position: relative; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: var(--midnight-950); }
+.eng-slide { position: absolute; inset: 0; opacity: 0; pointer-events: none; transform: scale(1.015); transition: opacity var(--dur-medium) var(--ease-out), transform var(--dur-large) var(--ease-out); }
+.eng-slide.active { opacity: 1; pointer-events: auto; transform: scale(1); z-index: 2; }
+.eng-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.eng-slide.is-contain img { object-fit: contain; background: var(--midnight-950); }
+
+/* Interactive Patch -> Shapes -> Picture morph/wipe stage inside Slide 1 */
+.eng-morph { position: relative; width: 100%; height: 100%; touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; --cut: 50%; background: var(--midnight-950); }
+.eng-morph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.eng-morph-under { position: absolute; inset: 0; }
+.eng-morph-under img { opacity: 0; transition: opacity var(--dur-medium) var(--ease-out); }
+.eng-morph-under img.active { opacity: 1; }
+.eng-morph-over { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--cut)) 0 0); will-change: clip-path; }
+.eng-morph-over.is-anim { transition: clip-path var(--dur-large) var(--ease-out); }
+.eng-morph-line { position: absolute; top: 0; bottom: 0; left: var(--cut); width: 2px; margin-left: -1px; background: color-mix(in srgb, var(--app-text) 85%, transparent); box-shadow: 0 0 12px color-mix(in srgb, var(--signal) 55%, transparent); pointer-events: none; z-index: 4; }
+.eng-morph-line.is-anim { transition: left var(--dur-large) var(--ease-out); }
+.eng-morph-knob { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--midnight-900) 78%, transparent); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); color: var(--app-text); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--app-text) 72%, transparent), var(--shadow-1); }
+.eng-morph-knob svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.eng-morph-steps { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 6; display: inline-flex; gap: 3px; padding: 4px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--midnight-900) 76%, transparent); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14); }
+.eng-morph-steps button { min-height: 28px; padding: 0 12px; border-radius: var(--r-pill); border: 0; background: transparent; color: var(--app-dim); font: 500 var(--size-micro-mono)/1 var(--font-sans); cursor: pointer; white-space: nowrap; transition: background-color var(--dur-small) var(--ease-out), color var(--dur-small) var(--ease-out); }
+.eng-morph-steps button:hover { color: var(--app-text); }
+.eng-morph-steps button.is-on { background: var(--app-text); color: var(--midnight-900); font-weight: 600; }
+.eng-morph-tag { position: absolute; top: 12px; z-index: 5; padding: 5px 10px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--midnight-900) 70%, transparent); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); color: var(--app-text); font: 500 var(--size-micro-mono)/1 var(--font-mono); pointer-events: none; }
+.eng-morph-tag.l { left: 12px; }
+.eng-morph-tag.r { right: 12px; }
+
+.eng-cap { padding: 10px 16px; background: color-mix(in srgb, var(--midnight-900) 92%, transparent); border-top: 1px solid var(--app-border); color: var(--app-dim); font: 400 var(--fs-small)/1.4 var(--font-sans); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.eng-cap b { color: var(--app-text); font-weight: 600; }
+.eng-win + .part-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; margin-top: 14px; }
+.eng-stage .showcase-nav-btn { opacity: 0.9; background: color-mix(in srgb, var(--midnight-900) 76%, transparent); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border: 1px solid color-mix(in srgb, var(--app-text) 24%, transparent); color: var(--app-text); }
+.eng-stage:hover .showcase-nav-btn, .eng-stage .showcase-nav-btn:focus-visible { opacity: 1; background: color-mix(in srgb, var(--midnight-900) 90%, transparent); }
+@media (max-width: 640px) {
+  .eng-morph-steps { bottom: 10px; }
+  .eng-morph-steps button { padding: 0 9px; }
+  .eng-morph-tag { top: 8px; padding: 3px 7px; }
+  .eng-morph-tag.l { left: 8px; }
+  .eng-morph-tag.r { right: 8px; }
+  .eng-stage .showcase-nav-btn { width: 32px; height: 32px; }
+  .eng-cap { padding: 10px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eng-slide, .eng-morph-under img, .eng-morph-over, .eng-morph-line { transition: none !important; }
+}

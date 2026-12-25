@@ -129,11 +129,14 @@
 @media (min-width: 900px) { .mx-rack { grid-template-columns: minmax(220px, 1fr) 2fr; align-items: center; padding: 24px; gap: 32px; } .mx-top { flex-direction: column; align-items: stretch; } .mx-scope { height: 96px; } .mx-play { justify-content: center; } .mx-dial { width: 76px; height: 76px; } }
 @media (max-width: 640px) { .mx-play { height: var(--btn-h, 40px); font-size: 0.875rem; } .mx-dial { width: 72px; height: 72px; } .mx-rack { padding: 14px; } }
 
-/* phones: the Download button goes; the Gallery/Guide icon stays in the same row as the bubbles */
+/* phones & tablets: keep the Download button visible on the first screen alongside the bubbles */
 @media (max-width: 899px) {
-  .ax-cta .btn { display: none; }
-  .ax-cta .ax-ghost { width: var(--ctl-h, 40px); min-width: var(--ctl-h, 40px); height: var(--ctl-h, 40px); padding: 0; justify-content: center; }
-  .ax-cta .ax-ghost span { display: none; }
+  .ax-low { flex-direction: column; align-items: stretch; gap: 10px; }
+  .ax-bubs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .ax-bubs::-webkit-scrollbar { display: none; }
+  .ax-cta { justify-content: flex-start; }
+  .ax-cta .btn { flex: 1 1 auto; justify-content: center; }
+  .ax-cta .ax-ghost { flex: none; padding: 0 16px 0 12px; }
 }
 
 /* Made in Infinite: a short title on every piece */
