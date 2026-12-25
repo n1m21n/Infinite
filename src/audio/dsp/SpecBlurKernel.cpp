@@ -2,6 +2,18 @@
 
 #include "nodes/AudioEffectNode.h"
 
+namespace
+{
+   constexpr float kPi = 3.14159265358979323846f;
+   constexpr float kTwoPi = 6.28318530717958647692f;
+   constexpr float kInvTwoPi = 1.0f / kTwoPi;
+
+   inline float WrapPi(float x)
+   {
+      return x - kTwoPi * floorf((x + kPi) * kInvTwoPi);
+   }
+}
+
 void SpecBlurKernel::PrepareToPlay(double sampleRate, int /*maxBlockSize*/)
 {
    mSampleRate = sampleRate;
@@ -77,13 +89,7 @@ void SpecBlurKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*si
    } while (s0 != s1);
 
    const int numChannels = std::min({ in.numChannels, out.numChannels, kMaxChannels });
-   const float twoPi = (float)(2.0 * M_PI);
-   constexpr float kPi = 3.14159265358979323846f;
-   constexpr float kInvTwoPi = 1.0f / 6.28318530717958647692f;
-   auto wrapPi = [twoPi](float x) {
-      return x - twoPi * floorf((x + kPi) * kInvTwoPi);
-   };
-   const float hopPhaseAdv = twoPi * (float)kHopSize / (float)kFftSize;
+   const float hopPhaseAdv = kTwoPi * (float)kHopSize / (float)kFftSize;
    const float normScale = 1.0f / ((float)kFftSize * 1.5f);
    constexpr int kOlaMask = kFftSize * 2 - 1;
 
@@ -153,7 +159,7 @@ void SpecBlurKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*si
                   {
                      state.magState[k] = alpha_k * state.magState[k] + (1.0f - alpha_k) * mag;
 
-                     const float phaseDev = wrapPi(phase - state.phasePrev[k] - expectedAdv);
+                     const float phaseDev = WrapPi(phase - state.phasePrev[k] - expectedAdv);
                      state.phasePrev[k] = phase;
                      state.deltaPhiFrozen[k] = expectedAdv + phaseDev;
                   }
@@ -164,7 +170,7 @@ void SpecBlurKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*si
                   const float rngFloat = ((float)(state.rngState & 0x00FFFFFFu) / 8388608.0f) - 1.0f;
                   const float jitter = mDiffusionLocal * rngFloat * kPi;
 
-                  state.phaseSynth[k] = wrapPi(state.phaseSynth[k] + state.deltaPhiFrozen[k] + jitter);
+                  state.phaseSynth[k] = WrapPi(state.phaseSynth[k] + state.deltaPhiFrozen[k] + jitter);
 
                   mRealScratch[k] = state.magState[k] * cosf(state.phaseSynth[k]);
                   mImagScratch[k] = state.magState[k] * sinf(state.phaseSynth[k]);
