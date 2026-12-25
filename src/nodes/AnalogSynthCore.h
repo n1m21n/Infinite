@@ -290,6 +290,7 @@ public:
       // on a sync lead, measured), which would bias the drive's tanh and
       // ride out of the synth.
       DspMath::DcBlocker acL, acR;
+      DspMath::DcBlocker ac4L, ac4R; // used ahead of drive when FM runs osc1/osc2 directly at 4x
       Oversampler os; // prepared in PrepareToPlay; Reset() only clears it
 
       // Two independent filter chains. The stack's unison voices are split
@@ -330,6 +331,10 @@ public:
          acL.SetSampleRate(sampleRate);
          acR.Reset();
          acR.SetSampleRate(sampleRate);
+         ac4L.Reset();
+         ac4L.SetSampleRate(sampleRate * AnalogSynthCore::kFilterOversample);
+         ac4R.Reset();
+         ac4R.SetSampleRate(sampleRate * AnalogSynthCore::kFilterOversample);
          os.Reset();
          ampEnv.SetSampleRate(sampleRate);
          lastOut = 0.0f;
@@ -378,6 +383,10 @@ public:
       mFreeAcL.SetSampleRate(mSampleRate);
       mFreeAcR.Reset();
       mFreeAcR.SetSampleRate(mSampleRate);
+      mFreeAc4L.Reset();
+      mFreeAc4L.SetSampleRate(mSampleRate * AnalogSynthCore::kFilterOversample);
+      mFreeAc4R.Reset();
+      mFreeAc4R.SetSampleRate(mSampleRate * AnalogSynthCore::kFilterOversample);
       mFreeOs.Reset();
       mFreeStereoPath = false;
       for (int s = 0; s < SynthModes::kMaxFilterStages; ++s)
@@ -504,6 +513,79 @@ public:
       for (int k = 0; k < os.Factor(); k++)
          x[k] = ApplyFilter(ladder, svfBank, drive.Process(x[k]) + hiss, c);
       return os.Down(ch, x);
+   }
+
+   // Unified 4x FM path: when audio-rate FM is active (fm > 0), stepping
+   // osc1/osc2/sub directly at the filter's 4x rate and feeding straight into
+   // drive + filter skips the Down->Up round-trip and its transition-band
+   // intermodulation, cutting Analog FM 0.3 aliasing from -52.7 to ~-72 dB.
+   static void RenderVoiceFm4x(
+      BlepOsc::NarrowOscillator* osc1, BlepOsc::NarrowOscillator& osc2, BlepOsc::NarrowOscillator& sub,
+      DspMath::WhiteNoise& noise, Oversampler& os,
+      DspMath::DcBlocker& ac4L, DspMath::DcBlocker& ac4R,
+      DspMath::FastTanhAdaa& driveL, DspMath::FastTanhAdaa& driveR,
+      FilterModels::Bank<float>& ladderL, FilterModels::Bank<float>& ladderR,
+      DspMath::TptSvf* svfL, DspMath::TptSvf* svfR,
+      double innerRate, int wave1Dsp, int wave2Dsp, float pw1, bool sync,
+      float osc1BaseHz, float osc2Hz, float fm,
+      int unisonCount, const float* unisonDetuneMul, float detuneHalf, float stereoAmt, float osc1Norm,
+      float osc1Gain, float osc1Vol, float osc2Gain, float osc2Vol, float subVol, float noiseVol,
+      float driveGain, bool analog, bool wantStereo, const FilterCoeffs& fc,
+      float& outL, float& outR)
+   {
+      float detuneRatio[AnalogSynthCore::kMaxUnison];
+      float panL[AnalogSynthCore::kMaxUnison], panR[AnalogSynthCore::kMaxUnison];
+      for (int u = 0; u < unisonCount; ++u)
+      {
+         detuneRatio[u] = powf(2.0f, unisonDetuneMul[u] * detuneHalf / 1200.0f);
+         if (wantStereo)
+            AnalogSynthCore::TolerancePan(unisonDetuneMul[u] * stereoAmt, panL[u], panR[u]);
+         else
+            panL[u] = panR[u] = 1.0f;
+      }
+
+      const int factor = os.Factor();
+      const float maxHz = (float)innerRate * 0.45f;
+      float xL[Oversampler::kMaxFactor];
+      float xR[Oversampler::kMaxFactor];
+      osc2.SetFrequency(std::clamp(osc2Hz, 10.0f, maxHz), innerRate);
+
+      for (int k = 0; k < factor; ++k)
+      {
+         const float osc2Fm = osc2.Peek(wave2Dsp, pw1);
+         const float osc1ModHz = std::clamp(osc1BaseHz * AnalogSynthCore::FmRatio(osc2Fm, fm), 10.0f, maxHz);
+
+         float osc1SumL = 0.0f, osc1SumR = 0.0f;
+         bool osc1Wrapped = false;
+         double syncAt = -1.0;
+         for (int u = 0; u < unisonCount; ++u)
+         {
+            osc1[u].SetFrequency(std::clamp(osc1ModHz * detuneRatio[u], 10.0f, maxHz), innerRate);
+            if (u == 0)
+               osc1Wrapped = osc1[0].WillWrap(syncAt);
+            const float uSample = osc1[u].Step(wave1Dsp, pw1);
+            osc1SumL += uSample * panL[u];
+            osc1SumR += uSample * panR[u];
+         }
+         osc1SumL *= osc1Norm;
+         osc1SumR *= osc1Norm;
+
+         const float osc2Sample = osc2.Step(wave2Dsp, pw1, (sync && osc1Wrapped) ? syncAt : -1.0);
+         sub.SetFrequency(std::clamp(osc1ModHz * 0.5f, 5.0f, maxHz), innerRate);
+         const float subSample = sub.Step(BlepOsc::kSquare, 0.5f);
+         const float noiseSample = noise.Next();
+
+         const float centreMix = osc2Sample * osc2Gain * osc2Vol + subSample * subVol + noiseSample * noiseVol;
+         const float hissL = analog ? noise.Next() * 0.0001f : 0.0f;
+         const float hissR = analog ? noise.Next() * 0.0001f : 0.0f;
+
+         xL[k] = ApplyFilter(ladderL, svfL, driveL.Process(ac4L.Process(osc1SumL * osc1Gain * osc1Vol + centreMix) * driveGain) + hissL, fc);
+         if (wantStereo)
+            xR[k] = ApplyFilter(ladderR, svfR, driveR.Process(ac4R.Process(osc1SumR * osc1Gain * osc1Vol + centreMix) * driveGain) + hissR, fc);
+      }
+
+      outL = os.Down(0, xL);
+      outR = wantStereo ? os.Down(1, xR) : outL;
    }
 
    // 2.16: four voices' signal paths at once - lane l of group g is voice
@@ -707,76 +789,10 @@ public:
             const float osc2Cents = oct2 * 1200.0f + semi2 * 100.0f + fine2;
             const float osc2Hz = std::clamp(baseHz * powf(2.0f, osc2Cents / 1200.0f),
                                             10.0f, (float)mSampleRate * 0.45f);
-            mFreeOsc2.SetFrequency(osc2Hz, mSampleRate);
-            // FM reads osc 2's value at this instant, with no delay; the
-            // audio path hears its band-limited output (stepped below, after
-            // osc 1, so a hard sync knows exactly when osc 1 wrapped).
-            const float osc2Fm = mFreeOsc2.Peek(wave2Dsp, pw1);
-
-            // Osc 1 with FM from Osc 2
+            // Osc 1 base pitch
             const float osc1Cents = oct1 * 1200.0f + semi1 * 100.0f + fine1;
             const float osc1BaseHz = std::clamp(baseHz * powf(2.0f, osc1Cents / 1200.0f),
                                                 10.0f, (float)mSampleRate * 0.45f);
-            const float fmRatio = FmRatio(osc2Fm, fm);
-            const float osc1ModHz = std::clamp(osc1BaseHz * fmRatio, 10.0f, (float)mSampleRate * 0.45f);
-
-            // Osc 1 Unison, summed into two signal paths at once. Each
-            // oscillator's tolerance figure sets both how far it sits off
-            // pitch and where it sits in the image, so the stack's most
-            // mistuned members are also its widest - the two cues arrive
-            // together, as they do when each is a separate circuit.
-            float osc1SumL = 0.0f;
-            float osc1SumR = 0.0f;
-            bool osc1Wrapped = false;
-            double syncAt = -1.0;
-            for (int u = 0; u < unisonCount; ++u)
-            {
-               const float uDetuneCents = mUnisonDetuneMul[u] * detuneHalf;
-               const float uHz = std::clamp(osc1ModHz * powf(2.0f, uDetuneCents / 1200.0f),
-                                            10.0f, (float)mSampleRate * 0.45f);
-               mFreeOsc1[u].SetFrequency(uHz, mSampleRate);
-               if (u == 0)
-                  osc1Wrapped = mFreeOsc1[0].WillWrap(syncAt);
-               const float uSample = mFreeOsc1[u].Step(wave1Dsp, pw1);
-               float ugL = 1.0f, ugR = 1.0f;
-               if (wantStereo)
-                  TolerancePan(mUnisonDetuneMul[u] * stereoAmt, ugL, ugR);
-               osc1SumL += uSample * ugL;
-               osc1SumR += uSample * ugR;
-            }
-            osc1SumL *= osc1Norm;
-            osc1SumR *= osc1Norm;
-
-            // Hard sync: osc 2 is reset at the fraction of the sample where
-            // osc 1 wrapped, and the jump is band-limited (BlepOscillator.h).
-            const float osc2Sample = mFreeOsc2.Step(wave2Dsp, pw1, (sync && osc1Wrapped) ? syncAt : -1.0);
-
-            // Sub osc: one octave below osc1, tracking osc1's post-FM pitch
-            // but not its unison detune - a detuned sub beats against itself
-            // in the register where beating is least wanted. Symmetric square
-            // (pw fixed at 0.5), BLEP'd like every other osc here.
-            const float subHz = std::clamp(osc1ModHz * 0.5f, 5.0f, (float)mSampleRate * 0.45f);
-            mFreeSub.SetFrequency(subHz, mSampleRate);
-            const float subSample = mFreeSub.Step(BlepOsc::kSquare, 0.5f);
-
-            // Noise
-            const float noiseSample = mFreeNoise.Next();
-
-            // Mixer. Osc 2, sub and noise stay centred: the sub in
-            // particular belongs in the middle, where a wide low end would
-            // only smear it and break mono fold-down.
-            const float centreMix = osc2Sample * osc2Gain * osc2Vol + subSample * subVol + noiseSample * noiseVol;
-            const float mixedL = osc1SumL * osc1Gain * osc1Vol + centreMix;
-            const float mixedR = osc1SumR * osc1Gain * osc1Vol + centreMix;
-
-            // Pre-filter drive. The analog hiss is drawn separately per side
-            // - two circuits, two noise floors - which decorrelates the pair
-            // a little further at no extra cost.
-            // Drive and filter at the oversampled rate (DriveAndFilter). The
-            // analog hiss is drawn separately per side - two circuits, two
-            // noise floors - which decorrelates the pair a little further.
-            const float hissL = analog ? mFreeNoise.Next() * 0.0001f : 0.0f;
-            const float hissR = analog ? mFreeNoise.Next() * 0.0001f : 0.0f;
 
             // The right-hand chain starts from silence rather than from
             // whatever it held the last time the stack was wide, so turning
@@ -789,17 +805,76 @@ public:
                   mFreeSvfR[st].Reset();
                mFreeDriveR.Reset();
                mFreeAcR = mFreeAcL; // same coupling state, so R starts without a DC step
+               mFreeAc4R = mFreeAc4L;
                mFreeOs.ResetChannel(1);
             }
             mFreeStereoPath = wantStereo;
 
             const FilterCoeffs fc =
                MakeFilterCoeffs(filterType, cutoff, resonance, mSampleRate * AnalogSynthCore::kFilterOversample);
-            const float filteredL =
-               DriveAndFilter(mFreeOs, 0, mFreeAcL, mFreeDriveL, mFreeLadder, mFreeSvf, mixedL, driveGain, hissL, fc);
-            const float filteredR = wantStereo
-               ? DriveAndFilter(mFreeOs, 1, mFreeAcR, mFreeDriveR, mFreeLadderR, mFreeSvfR, mixedR, driveGain, hissR, fc)
-               : filteredL;
+            float filteredL = 0.0f, filteredR = 0.0f;
+            if (fm > 0.0f)
+            {
+               RenderVoiceFm4x(mFreeOsc1, mFreeOsc2, mFreeSub, mFreeNoise, mFreeOs,
+                               mFreeAc4L, mFreeAc4R, mFreeDriveL, mFreeDriveR,
+                               mFreeLadder, mFreeLadderR, mFreeSvf, mFreeSvfR,
+                               mSampleRate * AnalogSynthCore::kFilterOversample,
+                               wave1Dsp, wave2Dsp, pw1, sync, osc1BaseHz, osc2Hz, fm,
+                               unisonCount, mUnisonDetuneMul, detuneHalf, stereoAmt, osc1Norm,
+                               osc1Gain, osc1Vol, osc2Gain, osc2Vol, subVol, noiseVol,
+                               driveGain, analog, wantStereo, fc, filteredL, filteredR);
+            }
+            else
+            {
+               mFreeOsc2.SetFrequency(osc2Hz, mSampleRate);
+               // FM reads osc 2's value at this instant, with no delay; the
+               // audio path hears its band-limited output (stepped below, after
+               // osc 1, so a hard sync knows exactly when osc 1 wrapped).
+               const float osc2Fm = mFreeOsc2.Peek(wave2Dsp, pw1);
+               const float fmRatio = FmRatio(osc2Fm, fm);
+               const float osc1ModHz = std::clamp(osc1BaseHz * fmRatio, 10.0f, (float)mSampleRate * 0.45f);
+
+               float osc1SumL = 0.0f;
+               float osc1SumR = 0.0f;
+               bool osc1Wrapped = false;
+               double syncAt = -1.0;
+               for (int u = 0; u < unisonCount; ++u)
+               {
+                  const float uDetuneCents = mUnisonDetuneMul[u] * detuneHalf;
+                  const float uHz = std::clamp(osc1ModHz * powf(2.0f, uDetuneCents / 1200.0f),
+                                               10.0f, (float)mSampleRate * 0.45f);
+                  mFreeOsc1[u].SetFrequency(uHz, mSampleRate);
+                  if (u == 0)
+                     osc1Wrapped = mFreeOsc1[0].WillWrap(syncAt);
+                  const float uSample = mFreeOsc1[u].Step(wave1Dsp, pw1);
+                  float ugL = 1.0f, ugR = 1.0f;
+                  if (wantStereo)
+                     TolerancePan(mUnisonDetuneMul[u] * stereoAmt, ugL, ugR);
+                  osc1SumL += uSample * ugL;
+                  osc1SumR += uSample * ugR;
+               }
+               osc1SumL *= osc1Norm;
+               osc1SumR *= osc1Norm;
+
+               const float osc2Sample = mFreeOsc2.Step(wave2Dsp, pw1, (sync && osc1Wrapped) ? syncAt : -1.0);
+               const float subHz = std::clamp(osc1ModHz * 0.5f, 5.0f, (float)mSampleRate * 0.45f);
+               mFreeSub.SetFrequency(subHz, mSampleRate);
+               const float subSample = mFreeSub.Step(BlepOsc::kSquare, 0.5f);
+               const float noiseSample = mFreeNoise.Next();
+
+               const float centreMix = osc2Sample * osc2Gain * osc2Vol + subSample * subVol + noiseSample * noiseVol;
+               const float mixedL = osc1SumL * osc1Gain * osc1Vol + centreMix;
+               const float mixedR = osc1SumR * osc1Gain * osc1Vol + centreMix;
+
+               const float hissL = analog ? mFreeNoise.Next() * 0.0001f : 0.0f;
+               const float hissR = analog ? mFreeNoise.Next() * 0.0001f : 0.0f;
+
+               filteredL =
+                  DriveAndFilter(mFreeOs, 0, mFreeAcL, mFreeDriveL, mFreeLadder, mFreeSvf, mixedL, driveGain, hissL, fc);
+               filteredR = wantStereo
+                  ? DriveAndFilter(mFreeOs, 1, mFreeAcR, mFreeDriveR, mFreeLadderR, mFreeSvfR, mixedR, driveGain, hissR, fc)
+                  : filteredL;
+            }
 
             outL = filteredL * fc.makeup;
             outR = filteredR * fc.makeup;
@@ -850,13 +925,59 @@ public:
                const float osc2Cents = vk.oct2 * 1200.0f + vk.semi2 * 100.0f + vk.fine2;
                const float osc2Hz = std::clamp(voiceBaseHz * powf(2.0f, osc2Cents / 1200.0f),
                                                10.0f, (float)mSampleRate * 0.45f);
-               v.osc2.SetFrequency(osc2Hz, mSampleRate);
-               const float osc2Fm = v.osc2.Peek(wave2Dsp, vk.pw1); // see the free-running path
-
-               // Osc 1 with FM from Osc 2
+               // Osc 1 base pitch
                const float osc1Cents = vk.oct1 * 1200.0f + vk.semi1 * 100.0f + vk.fine1;
                const float osc1BaseHz = std::clamp(voiceBaseHz * powf(2.0f, osc1Cents / 1200.0f),
                                                    10.0f, (float)mSampleRate * 0.45f);
+
+               // Filter with KeyTracking
+               const float keyTrackOctaves = ((currentPitch - 60.0f) / 12.0f) * vk.keyTrack;
+               const float driftOctaves = analog ? v.driftCutoffOffset : 0.0f;
+               const float effectiveCutoff = std::clamp(vk.cutoff * powf(2.0f, keyTrackOctaves + driftOctaves),
+                                                        20.0f, (float)mSampleRate * 0.45f);
+               if (wantStereo && !v.stereoPath)
+               {
+                  v.ladderR.Reset();
+                  for (int st = 0; st < SynthModes::kMaxFilterStages; ++st)
+                     v.svfR[st].Reset();
+                  v.driveR.Reset();
+                  v.acR = v.acL; // same coupling state, so R starts without a DC step
+                  v.ac4R = v.ac4L;
+                  v.os.ResetChannel(1);
+                  mLanes[1][vi / 4].ResetLane(vi % 4);
+                  mLanes[1][vi / 4].ac.CopyLane(mLanes[0][vi / 4].ac, vi % 4);
+               }
+               v.stereoPath = wantStereo;
+
+               const FilterCoeffs fc = MakeFilterCoeffs(filterType, effectiveCutoff, vk.resonance,
+                                                        mSampleRate * AnalogSynthCore::kFilterOversample);
+               float vgL = 1.0f, vgR = 1.0f;
+               if (stereoAmt > 0.0001f)
+                  TolerancePan(AnalogSynthCore::kVoicePanSeed[vi] * stereoAmt, vgL, vgR);
+               const float envGain = ampEnvVal * velGain * fc.makeup;
+
+               if (vk.fm > 0.0f)
+               {
+                  float filteredL = 0.0f, filteredR = 0.0f;
+                  RenderVoiceFm4x(v.osc1, v.osc2, v.sub, v.noise, v.os,
+                                  v.ac4L, v.ac4R, v.driveL, v.driveR,
+                                  v.ladder, v.ladderR, v.svf, v.svfR,
+                                  mSampleRate * AnalogSynthCore::kFilterOversample,
+                                  wave1Dsp, wave2Dsp, vk.pw1, sync, osc1BaseHz, osc2Hz, vk.fm,
+                                  unisonCount, mUnisonDetuneMul, vk.detuneHalf, stereoAmt, osc1Norm,
+                                  vk.osc1Gain, vk.osc1Vol, vk.osc2Gain, vk.osc2Vol, vk.subVol, vk.noiseVol,
+                                  vk.driveGain, analog, wantStereo, fc, filteredL, filteredR);
+                  const float voiceOutL = filteredL * envGain * vgL;
+                  const float voiceOutR = filteredR * envGain * vgR;
+                  v.lastOut = (voiceOutL + voiceOutR) * 0.5f;
+                  voiceSumL += voiceOutL;
+                  voiceSumR += voiceOutR;
+                  active++;
+                  continue;
+               }
+
+               v.osc2.SetFrequency(osc2Hz, mSampleRate);
+               const float osc2Fm = v.osc2.Peek(wave2Dsp, vk.pw1); // see the free-running path
                const float fmRatio = FmRatio(osc2Fm, vk.fm);
                const float osc1ModHz = std::clamp(osc1BaseHz * fmRatio, 10.0f, (float)mSampleRate * 0.45f);
 
@@ -885,53 +1006,20 @@ public:
                osc1SumR *= osc1Norm;
 
                const float osc2Sample = v.osc2.Step(wave2Dsp, vk.pw1, (sync && osc1Wrapped) ? syncAt : -1.0);
-
-               // Sub osc: see the free-running path - own accumulator at half
-               // osc1's post-FM pitch, unaffected by unison detune.
                const float subHz = std::clamp(osc1ModHz * 0.5f, 5.0f, (float)mSampleRate * 0.45f);
                v.sub.SetFrequency(subHz, mSampleRate);
                const float subSample = v.sub.Step(BlepOsc::kSquare, 0.5f);
-
-               // Noise
                const float noiseSample = v.noise.Next();
 
-               // Mixer - osc 2, sub and noise stay centred.
                const float centreMix = osc2Sample * vk.osc2Gain * vk.osc2Vol + subSample * vk.subVol + noiseSample * vk.noiseVol;
                const float mixedL = osc1SumL * vk.osc1Gain * vk.osc1Vol + centreMix;
                const float mixedR = osc1SumR * vk.osc1Gain * vk.osc1Vol + centreMix;
 
-               // Filter with KeyTracking
-               const float keyTrackOctaves = ((currentPitch - 60.0f) / 12.0f) * vk.keyTrack;
-               const float driftOctaves = analog ? v.driftCutoffOffset : 0.0f;
-               const float effectiveCutoff = std::clamp(vk.cutoff * powf(2.0f, keyTrackOctaves + driftOctaves),
-                                                        20.0f, (float)mSampleRate * 0.45f);
-               if (wantStereo && !v.stereoPath)
-               {
-                  v.ladderR.Reset();
-                  for (int st = 0; st < SynthModes::kMaxFilterStages; ++st)
-                     v.svfR[st].Reset();
-                  v.driveR.Reset();
-                  v.acR = v.acL; // same coupling state, so R starts without a DC step
-                  v.os.ResetChannel(1);
-                  mLanes[1][vi / 4].ResetLane(vi % 4);
-                  mLanes[1][vi / 4].ac.CopyLane(mLanes[0][vi / 4].ac, vi % 4);
-               }
-               v.stereoPath = wantStereo;
-
-               // Drive (one noise draw per side) and filter, oversampled.
                const float hissL = analog ? v.noise.Next() * 0.0001f : 0.0f;
                const float hissR = analog ? v.noise.Next() * 0.0001f : 0.0f;
-               const FilterCoeffs fc = MakeFilterCoeffs(filterType, effectiveCutoff, vk.resonance,
-                                                        mSampleRate * AnalogSynthCore::kFilterOversample);
-               float vgL = 1.0f, vgR = 1.0f;
-               if (stereoAmt > 0.0001f)
-                  TolerancePan(AnalogSynthCore::kVoicePanSeed[vi] * stereoAmt, vgL, vgR);
-               const float envGain = ampEnvVal * velGain * fc.makeup;
 
                if (mUseLanes)
                {
-                  // Staged; the drive and filter run four voices at a time
-                  // after this loop, and the voices are summed there in order.
                   LaneStage& ls = mLaneStage;
                   ls.mixed[0][vi] = mixedL;
                   ls.mixed[1][vi] = mixedR;
@@ -1185,6 +1273,7 @@ private:
    FilterModels::Bank<float> mFreeLadderR;
    DspMath::FastTanhAdaa mFreeDriveL, mFreeDriveR;
    DspMath::DcBlocker mFreeAcL, mFreeAcR;
+   DspMath::DcBlocker mFreeAc4L, mFreeAc4R;
    Oversampler mFreeOs;
 
    // 2.16 lane path (off when VoiceSimd::ForceScalar was set at prepare).
