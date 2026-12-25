@@ -43,7 +43,7 @@ namespace
       float gain;
    };
    constexpr InstrumentSpec kSpecs[WindNode::kInstrumentCount] = {
-      { 0.60f, 0.40f, 0.5f, 0.85f },    // clarinet
+      { 0.60f, 0.40f, 0.5f, 1.70f },    // clarinet (matched after bell-filtered output tap)
       { 0.68f, 0.22f, 1.0f, 0.6f },     // sax: speaks from p ~0.6
       { 0.88f, 0.32f, 1.9965f, 1.3f },  // flute: the jet table clips above ~1.3
       { 0.40f, 0.45f, 2.0f, 1.9f },     // brass
@@ -56,12 +56,13 @@ namespace
    constexpr double kTongueMs = 40.0;    // its decay time constant
    // Brass lip resonator: a constant Q (so its bandwidth follows the note) and
    // a fixed DC gain, so the valve neither saturates open on low notes nor
-   // stays shut on high ones; tuned a little under the note, since the lip
-   // pulls the pitch towards itself (further under on low notes, which it
-   // pulls harder).
+   // stays shut on high ones; tuned slightly under the note, since the lip
+   // pulls the pitch sharp (further under at the register extremes).
    constexpr double kLipQ = 25.0;
    constexpr double kLipDcGain = 3.0;
-   constexpr double kLipTune = 0.975;
+   constexpr double kLipTune = 0.950;
+   constexpr float kFluteJetBias = 0.12f; // slight labium asymmetry restores even flute harmonics
+   constexpr float kBrassSteep = 0.85f;   // pressure-dependent wave steepening at ff (Hirschberg 1996)
 
    // Phase delay in samples of the one-pole lowpass (1 - a) / (1 - a z^-1)
    // at w radians per sample.
@@ -89,6 +90,9 @@ namespace
 
       float env = 0.0f;   // breath envelope 0..1
       float lp = 0.0f;    // bell loss state
+      float outLp = 0.0f; // radiated bell/tone filter state
+      float outPole = 0.0f;
+      float chiffLp = 0.0f; // flute embouchure noise HP helper
       float dcIn = 0.0f, dcOut = 0.0f;
       // Brass lip: two-pole resonator at the note's frequency.
       float lipA1 = 0.0f, lipA2 = 0.0f, lipG = 0.0f, lipY1 = 0.0f, lipY2 = 0.0f;
@@ -100,20 +104,30 @@ namespace
          std::memset(bore, 0, sizeof(bore));
          std::memset(aux, 0, sizeof(aux));
          w = 0;
-         env = lp = dcIn = dcOut = 0.0f;
+         env = lp = outLp = chiffLp = dcIn = dcOut = 0.0f;
          lipY1 = lipY2 = 0.0f;
          level = 0.0f;
       }
    };
 
-   // Linear-interpolated read `d` samples behind the write head.
+   // 3rd-order Lagrange interpolated read `d` samples behind the write head
+   // (Valimaki 1995): avoids linear interpolation's pitch/vibrato-dependent HF loss
+   // with zero recursive state transients when delay moves.
    inline float ReadDelay(const float* buf, int w, float d)
    {
       const float pos = (float)w - d;
       const float fl = std::floor(pos);
       const int i = (int)fl;
-      const float frac = pos - fl;
-      return buf[i & kBufMask] + frac * (buf[(i + 1) & kBufMask] - buf[i & kBufMask]);
+      const float mu = pos - fl;
+      const float s0 = buf[(i - 1) & kBufMask];
+      const float s1 = buf[i & kBufMask];
+      const float s2 = buf[(i + 1) & kBufMask];
+      const float s3 = buf[(i + 2) & kBufMask];
+      const float c0 = -mu * (mu - 1.0f) * (mu - 2.0f) * (1.0f / 6.0f);
+      const float c1 = (mu + 1.0f) * (mu - 1.0f) * (mu - 2.0f) * 0.5f;
+      const float c2 = -(mu + 1.0f) * mu * (mu - 2.0f) * 0.5f;
+      const float c3 = (mu + 1.0f) * mu * (mu - 1.0f) * (1.0f / 6.0f);
+      return c0 * s0 + c1 * s1 + c2 * s2 + c3 * s3;
    }
 }
 
@@ -236,7 +250,7 @@ public:
                continue;
             if (v.chunkLeft <= 0)
             {
-               Retune(v, inst, clipPitch, pole);
+               Retune(v, inst, clipPitch, pole, tone);
                v.chunkLeft = kChunk;
             }
             v.chunkLeft--;
@@ -246,8 +260,9 @@ public:
             v.tongue *= mTongueDecay;
             float p = v.env * (spec.pressureMin + spec.pressureRange * breath) * (0.7f + 0.3f * v.velocity)
                       * (1.0f + kTongueAmount * v.tongue);
-            p += p * (0.2f * noiseAmt * mNoise.Next() + vibMod);
-            const float out = Tick(v, inst, p, pole) * spec.gain;
+            const float nz = mNoise.Next();
+            p += p * (0.2f * noiseAmt * nz + vibMod);
+            const float out = Tick(v, inst, p, pole, tone, noiseAmt, nz) * spec.gain;
             v.level = std::max(std::fabs(out), v.level * 0.9995f);
             if (!v.held && v.env <= 0.0f && v.level < 1e-5f)
                v.active = false;
@@ -282,7 +297,7 @@ public:
 private:
    // Solves the delays for the voice's current pitch: the loop (bore delay +
    // the bell loss's phase delay at the fundamental) equals `loop` periods.
-   void Retune(WindVoice& v, int inst, float clipPitch, float pole)
+   void Retune(WindVoice& v, int inst, float clipPitch, float pole, float tone)
    {
       const double sr = mSampleRate;
       double f = 440.0 * std::exp2(((double)v.note - 69.0 + (double)v.bend + (double)clipPitch) / 12.0);
@@ -290,7 +305,7 @@ private:
       f = std::clamp(f, sr * loopPeriods / (double)(kBufSize - 64), sr / 6.0);
       const double P = sr / f;
       const double w = 2.0 * M_PI * f / sr;
-      const double lossDelay = inst == WindNode::kBrass ? 0.0 : OnePoleDelay(pole, w);
+      const double lossDelay = OnePoleDelay(pole, w);
       const double loop = std::max(4.0, loopPeriods * P - lossDelay);
       if (inst == WindNode::kSax)
       {
@@ -306,15 +321,36 @@ private:
          v.d0 = (float)loop;
       if (inst == WindNode::kBrass)
       {
-         const double wl = w * (kLipTune - 0.01 * std::clamp((64.0 - (double)v.note) / 24.0, 0.0, 1.0));
+         const double lowPull = 0.015 * std::clamp((64.0 - (double)v.note) / 24.0, 0.0, 1.0);
+         const double highPull = 0.009 * std::clamp(((double)v.note - 72.0) / 12.0, 0.0, 1.0);
+         const double wl = w * (kLipTune - lowPull - highPull);
          const double r = std::exp(-wl / (2.0 * kLipQ));
          v.lipA1 = (float)(-2.0 * r * std::cos(wl));
          v.lipA2 = (float)(r * r);
          v.lipG = (float)(kLipDcGain * (1.0 + v.lipA1 + v.lipA2));
       }
+      // Radiated output lowpass tracks pitch and tone so tone works musically
+      // across the entire keyboard on all four instruments.
+      const double fcMul = (inst == WindNode::kFlute) ? (1.6 + 6.0 * (double)tone)
+                                                      : (2.2 + 12.0 * (double)tone);
+      const double fc = std::min(0.42 * sr, f * fcMul);
+      v.outPole = (float)std::exp(-2.0 * M_PI * fc / sr);
    }
 
-   float Tick(WindVoice& v, int inst, float p, float pole)
+   // C1 soft clamp to [-1, 1]: exact linear inside [-0.95, 0.95] so the reed
+   // keeps full self-oscillation gain while smoothing the clamp corner.
+   inline float SoftReed(float x)
+   {
+      if (x >= 1.05f) return 1.0f;
+      if (x <= -1.05f) return -1.0f;
+      const float a = std::fabs(x);
+      if (a <= 0.95f) return x;
+      const float t = (a - 0.95f) * 10.0f; // 0..1
+      const float s = 0.95f + 0.05f * (2.0f * t - t * t);
+      return x >= 0.0f ? s : -s;
+   }
+
+   float Tick(WindVoice& v, int inst, float p, float pole, float tone, float noiseAmt, float nz)
    {
       const float boreOut = ReadDelay(v.bore, v.w, v.d0);
       float out = 0.0f;
@@ -322,14 +358,16 @@ private:
       {
       case WindNode::kClarinet:
       {
-         // Reed (Smith's reed table): the reflection at the mouthpiece
-         // opens as the pressure across the reed falls; the bell inverts.
+         // Reed (Smith's reed table with C1 soft saturation): avoids C0 corners
+         // while preserving the exact 0.7 equilibrium reflection gain.
          v.lp = (1.0f - pole) * boreOut + pole * v.lp;
          const float diff = -0.95f * v.lp - p;
-         const float r = std::clamp(0.7f - 0.3f * diff, -1.0f, 1.0f);
-         out = p + diff * r;
-         v.bore[v.w] = out;
+         const float r = SoftReed(0.7f - 0.3f * diff);
+         const float mouth = p + diff * r;
+         v.bore[v.w] = mouth;
          v.aux[v.w] = 0.0f;
+         // Tap radiated bell blend (more bell warmth at low tone, more presence at high tone).
+         out = v.lp + tone * (mouth - v.lp) * 0.5f;
          break;
       }
       case WindNode::kSax:
@@ -339,17 +377,18 @@ private:
          const float auxOut = ReadDelay(v.aux, v.w, v.d1);
          v.lp = (1.0f - pole) * boreOut + pole * v.lp;
          const float bell = -0.95f * v.lp;
-         out = bell - auxOut;
-         const float diff = p - out;
-         const float r = std::clamp(0.7f + 0.3f * diff, -1.0f, 1.0f);
+         const float mouth = bell - auxOut;
+         const float diff = p - mouth;
+         const float r = SoftReed(0.7f + 0.3f * diff);
          v.aux[v.w] = bell;
          v.bore[v.w] = p - diff * r - bell;
+         out = mouth;
          break;
       }
       case WindNode::kFlute:
       {
-         // Air jet: the breath, less part of the bore's return, travels the
-         // jet delay and is split by the edge (a cubic jet table).
+         // Air jet: smooth slightly asymmetric cubic jet table restores even
+         // harmonics; high-passed embouchure chiff noise is boosted on attack.
          v.lp = (1.0f - pole) * boreOut + pole * v.lp;
          float back = -v.lp;
          const float dc = back - v.dcIn + mLoopDcR * v.dcOut;
@@ -357,18 +396,24 @@ private:
          v.dcOut = DspMath::FlushDenormal(dc);
          back = v.dcOut;
          const float jetOut = ReadDelay(v.aux, v.w, v.d1);
-         v.aux[v.w] = p - 0.5f * back;
-         const float jet = std::clamp(jetOut * (jetOut * jetOut - 1.0f), -1.0f, 1.0f);
+         v.chiffLp = DspMath::FlushDenormal(0.65f * v.chiffLp + 0.35f * nz);
+         const float chiff = (nz - v.chiffLp) * (0.04f + 0.14f * v.tongue) * noiseAmt * v.env;
+         v.aux[v.w] = p - 0.5f * back + chiff;
+         const float jx = jetOut + kFluteJetBias;
+         const float jet = std::tanh(1.1f * jx * (jx * jx - 1.0f));
          v.bore[v.w] = jet + 0.5f * back;
-         out = 0.3f * boreOut;
+         out = 0.3f * v.lp;
          break;
       }
       default:
       {
          // Lips: a valve whose opening follows a resonator at the note,
-         // driven by the pressure across it (Cook's swinging door).
+         // driven by the pressure across it (Cook's swinging door), with
+         // bell loss in the loop and pressure-dependent wave steepening at ff
+         // (Hirschberg 1996).
+         v.lp = (1.0f - pole) * boreOut + pole * v.lp;
          const float mouth = 0.3f * p;
-         const float boreP = 0.85f * boreOut;
+         const float boreP = 0.85f * v.lp;
          float lip = v.lipG * (mouth - boreP) - v.lipA1 * v.lipY1 - v.lipA2 * v.lipY2;
          lip = DspMath::FlushDenormal(lip);
          v.lipY2 = v.lipY1;
@@ -379,14 +424,16 @@ private:
          v.dcIn = x;
          v.dcOut = DspMath::FlushDenormal(dc);
          v.bore[v.w] = v.dcOut;
-         out = boreOut;
+         const float steep = boreOut + kBrassSteep * p * boreOut * std::fabs(boreOut);
+         out = std::tanh(1.1f * (v.lp + tone * (steep - v.lp)));
          break;
       }
       }
+      v.outLp = DspMath::FlushDenormal((1.0f - v.outPole) * out + v.outPole * v.outLp);
       v.bore[v.w] = DspMath::FlushDenormal(v.bore[v.w]);
       v.aux[v.w] = DspMath::FlushDenormal(v.aux[v.w]);
       v.w = (v.w + 1) & kBufMask;
-      return out;
+      return v.outLp;
    }
 
    void HandleEvent(const NoteEvent& e, int inst)
