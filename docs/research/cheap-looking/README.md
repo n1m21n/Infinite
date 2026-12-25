@@ -52,6 +52,10 @@ Intervals: 95 %, bootstrap over patches.
 - A patch whose first `all` run does not finish gets no second one: it could not be judged anyway.
 - **Method locked** after the second practice run: 20 of 20 steady patches the same, median speed-up 11.9 on the 9 slow ones (`data/calibration_scores.json`). Held-out patches are measured with the app and scripts of the commit that adds this line.
 
+### 3.2 The held-out run was interrupted
+
+The run is stopped by the machine every two hours and carried on with `--resume`. Patches at work at that moment start again; no finished row is dropped or measured twice.
+
 ## 4. Results
 
 Not measured yet.
