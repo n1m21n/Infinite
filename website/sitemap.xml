@@ -10,28 +10,29 @@
   <url><loc>https://infinitedevices.org/3d/</loc><lastmod>2026-12-09</lastmod><priority>0.9</priority></url>
   <url><loc>https://infinitedevices.org/sfx/</loc><lastmod>2026-12-09</lastmod><priority>0.9</priority></url>
   <url><loc>https://infinitedevices.org/piano/</loc><lastmod>2026-11-18</lastmod><priority>0.7</priority></url>
-  <url><loc>https://infinitedevices.org/blog/</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
-  <url><loc>https://infinitedevices.org/blog/make-deep-house-organ-bass-in-infinite.html</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/blog/</loc><lastmod>2026-12-26</lastmod><priority>0.8</priority></url>
+  <url><loc>https://infinitedevices.org/blog/make-audio-reactive-crt-synth-visual-in-infinite.html</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/blog/make-deep-house-organ-bass-in-infinite.html</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/max-msp-vs-infinite-audio-visual-patching-migration.html</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/reaktor-vs-infinite-modular-dsp-migration.html</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/make-dreamy-vaporwave-rhodes-pads-in-infinite.html</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
-  <url><loc>https://infinitedevices.org/blog/make-warm-detroit-chord-stabs-in-infinite.html</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/blog/make-warm-detroit-chord-stabs-in-infinite.html</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/three-phase-barberpole-allpass-phaser-field-dsp.html</loc><lastmod>2026-12-24</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/phase-distortion-synthesis-dcw-field-synth.html</loc><lastmod>2026-12-22</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/build-a-live-performance-page-and-trigger-scenes-in-infinite.html</loc><lastmod>2026-12-18</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/optimal-transport-spectral-morphing-phase-vocoder-dsp.html</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
-  <url><loc>https://infinitedevices.org/blog/layer-and-blend-videos-images-and-text-in-infinite.html</loc><lastmod>2026-12-22</lastmod><priority>0.7</priority></url>
-  <url><loc>https://infinitedevices.org/blog/animate-any-knob-with-lfo-random-and-pattern.html</loc><lastmod>2026-12-22</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/blog/layer-and-blend-videos-images-and-text-in-infinite.html</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/blog/animate-any-knob-with-lfo-random-and-pattern.html</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/polyphonic-peak-locked-pitch-quantisation-phase-vocoder-dsp.html</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/gpu-pyramidal-lucas-kanade-optical-flow-glsl.html</loc><lastmod>2026-12-22</lastmod><priority>0.7</priority></url>
-  <url><loc>https://infinitedevices.org/blog/mix-your-track-with-mixer-eq-and-dynamics.html</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/blog/mix-your-track-with-mixer-eq-and-dynamics.html</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/delay-free-allpass-phasers-bbd-chorus-flanger-dsp.html</loc><lastmod>2026-12-13</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/load-and-play-vst3-and-au-plugins-in-infinite.html</loc><lastmod>2026-12-15</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/parallel-resonator-banks-and-formant-filters-dsp.html</loc><lastmod>2026-12-22</lastmod><priority>0.7</priority></url>
-  <url><loc>https://infinitedevices.org/blog/remove-webcam-background-for-audio-reactive-visuals.html</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/blog/remove-webcam-background-for-audio-reactive-visuals.html</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/lofi-hip-hop-beat-and-tape-piano-in-infinite.html</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/single-sideband-frequency-shifting-hilbert-allpass-dsp.html</loc><lastmod>2026-12-13</lastmod><priority>0.7</priority></url>
-  <url><loc>https://infinitedevices.org/blog/acid-303-bassline-patch-in-infinite.html</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/blog/acid-303-bassline-patch-in-infinite.html</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/feed-forward-bus-opto-fet-compressor-dsp.html</loc><lastmod>2026-12-13</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/free-audio-reactive-visuals-templates.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/infinite-vs-touchdesigner-max-msp-vcv-rack-resolume.html</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
@@ -42,16 +43,16 @@
   <url><loc>https://infinitedevices.org/blog/band-limited-wavetable-synthesis-mipmaps-phase-warping-dsp.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/dub-delay-and-tape-echo-effect-in-infinite.html</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/phase-locked-cycle-shaping-quintic-tracking-dsp.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
-  <url><loc>https://infinitedevices.org/blog/live-looping-guitar-vocals-and-synths-in-infinite.html</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/blog/live-looping-guitar-vocals-and-synths-in-infinite.html</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/dual-engine-pitch-shifting-wsola-vs-phase-vocoder-dsp.html</loc><lastmod>2026-12-13</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/patch-a-lush-synth-pad-with-analog-and-reverb.html</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/matched-magnitude-biquads-anti-cramping-eq-dsp.html</loc><lastmod>2026-12-13</lastmod><priority>0.7</priority></url>
-  <url><loc>https://infinitedevices.org/blog/turn-chords-into-an-arpeggio-in-infinite.html</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/blog/turn-chords-into-an-arpeggio-in-infinite.html</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/minimum-phase-vs-linear-phase-oversampling-dsp.html</loc><lastmod>2026-12-22</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/turn-any-sound-into-a-playable-synth-with-sampler.html</loc><lastmod>2026-12-18</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/sidechain-bass-to-kick-drum-in-infinite.html</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/zero-overshoot-true-peak-limiter-lookahead-dsp.html</loc><lastmod>2026-12-13</lastmod><priority>0.7</priority></url>
-  <url><loc>https://infinitedevices.org/blog/video-feedback-kaleidoscope-loop-in-infinite.html</loc><lastmod>2026-12-22</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/blog/video-feedback-kaleidoscope-loop-in-infinite.html</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/zero-latency-partitioned-convolution-reverb-dsp.html</loc><lastmod>2026-12-22</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/stretch-a-sample-into-an-ambient-pad.html</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/chop-and-remix-a-drum-loop-with-slicer.html</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
@@ -59,7 +60,7 @@
   <url><loc>https://infinitedevices.org/blog/16-line-hadamard-fdn-reverb-dsp.html</loc><lastmod>2026-12-20</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/generative-melody-and-chords-in-infinite.html</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/aliasing-free-virtual-analog-dsp-blep-zdf-oversampling.html</loc><lastmod>2026-12-13</lastmod><priority>0.7</priority></url>
-  <url><loc>https://infinitedevices.org/blog/export-a-music-video-in-infinite.html</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/blog/export-a-music-video-in-infinite.html</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/procedural-game-audio-sfx-synthesis-headless-dsp.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/make-your-first-beat-and-synth-bassline.html</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/superflux-transient-slicing-and-beat-chopping-dsp.html</loc><lastmod>2026-12-13</lastmod><priority>0.7</priority></url>
@@ -77,7 +78,7 @@
   <url><loc>https://infinitedevices.org/blog/delaunay-triangulation-and-voronoi-geometry-in-real-time.html</loc><lastmod>2026-12-12</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/physical-modelling-string-synthesis-in-real-time.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/wave-terrain-synthesis-in-real-time.html</loc><lastmod>2026-12-20</lastmod><priority>0.7</priority></url>
-  <url><loc>https://infinitedevices.org/blog/audio-reactive-particle-systems-in-real-time.html</loc><lastmod>2026-12-12</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/blog/audio-reactive-particle-systems-in-real-time.html</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/drum-and-bass-reese-bass-sound-design.html</loc><lastmod>2026-12-12</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/l-system-procedural-3d-branching-fractals.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/granular-synthesis-modular-audio-sound-design.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
@@ -112,7 +113,7 @@
   <url><loc>https://infinitedevices.org/blog/infinite-v0-6-benchmarks.html</loc><lastmod>2026-12-18</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/make-your-first-audio-reactive-visual.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/modulate-vst3-plugins-with-visuals-and-lfos.html</loc><lastmod>2026-12-16</lastmod><priority>0.7</priority></url>
-  <url><loc>https://infinitedevices.org/blog/motion-tracking-hand-face-pose-modulators.html</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
+  <url><loc>https://infinitedevices.org/blog/motion-tracking-hand-face-pose-modulators.html</loc><lastmod>2026-12-26</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/one-graph-for-sound-and-pictures.html</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/blog/render-video-and-audio-from-a-text-file.html</loc><lastmod>2026-12-25</lastmod><priority>0.7</priority></url>
   <url><loc>https://infinitedevices.org/research/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>

@@ -444,6 +444,13 @@ POST_SPECS: dict[str, dict] = {
         "spec": "Gen~ → Field · harp synth · free .inf",
         "visual": "max_field",
     },
+    "make-audio-reactive-crt-synth-visual-in-infinite": {
+        "kicker": "CREATIVE · VISUALS",
+        "headline": "CRT synth visuals",
+        "hand": None,
+        "spec": "6 nodes · audio-reactive · free .inf",
+        "visual": "feedback_loop",
+    },
 }
 
 
