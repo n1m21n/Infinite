@@ -138,7 +138,10 @@ namespace ElectricPiano
          v.bend = bend;
          v.age = mNextAge++;
          Retune(v);
-         v.yPrev = v.y;
+         double yRead = 0.0;
+         for (const auto& m : v.modes)
+            yRead += m.read * m.im;
+         v.yPrev = yRead;
          Strike(v);
       }
 
@@ -215,6 +218,7 @@ namespace ElectricPiano
    private:
       static constexpr int kChunk = 64;
       static constexpr int kModes = 4;
+      static constexpr int kHammerSub = 4; // Bank 2003: sub-step Hunt-Crossley contact ODE for SR invariance
 
       struct Biquad
       {
@@ -261,9 +265,11 @@ namespace ElectricPiano
       struct Mode
       {
          double re = 0.0, im = 0.0;      // im: the mode's displacement in mm
-         double c = 1.0, s = 0.0;        // pole
+         double c = 1.0, s = 0.0;        // pole at mOs
+         double cSub = 1.0, sSub = 0.0;  // pole at mOs * kHammerSub during hammer contact
          double w = 1.0;                 // rad/s
-         double shape = 0.0;             // the mode's share at the tip
+         double drive = 0.0;             // mechanical coupling at the hammer tip
+         double read = 0.0;              // pickup readout share (bell scales overtone modes without choking hammer)
       };
 
       struct Voice
@@ -274,7 +280,7 @@ namespace ElectricPiano
          uint64_t age = 0;
          int chunkLeft = 0;
          Mode modes[kModes];
-         double y = 0.0, yPrev = 0.0; // yPrev: tip position one sample ago, for the pickup's difference
+         double y = 0.0, yPrev = 0.0; // y: hammer-point displacement; yPrev: previous pickup displacement
          // Hammer.
          bool contact = false, struck = true;
          double yh = 0.0, vh = 0.0, k = 0.0, lambda = 0.0, mass = 1.5;
@@ -321,8 +327,13 @@ namespace ElectricPiano
          const double hz[kModes] = { f0, f0 * (1.0 + 0.006 * det), f0 * (w ? 6.27 : 7.0), f0 * (w ? 17.55 : 2.756) };
          const double t60[kModes] = { t0 / (1.0 + 2.0 * det), t0 / (1.0 + 2.0 * det),
                                       (w ? 0.15 : 0.4) * std::sqrt(261.6 / f0), (w ? 0.06 : 0.25) * std::sqrt(261.6 / f0) };
-         const double shape[kModes] = { 1.0, w ? 0.2 : 0.3, bell * (w ? 0.8 : 2.0), bell * (w ? 0.5 : Lerp(0.2, 0.8, up)) };
+         // Separate mechanical hammer coupling (fixed at the bell=0.5 point) from pickup readout
+         // so raising `bell` brightens the tine/reed chime instead of choking the hammer and
+         // suppressing fundamental Faraday bark.
+         const double drive[kModes] = { 1.0, w ? 0.2 : 0.3, w ? 0.4 : 1.0, w ? 0.25 : Lerp(0.1, 0.4, up) };
+         const double read[kModes] = { 1.0, w ? 0.2 : 0.3, bell * (w ? 1.6 : 2.0), bell * (w ? 0.5 : Lerp(0.2, 0.8, up)) };
          const double damper = 0.001 * std::max(10.0, (double)mK.release);
+         const double mOsSub = mOs * (double)kHammerSub;
          for (int m = 0; m < kModes; m++)
          {
             Mode& d = v.modes[m];
@@ -333,20 +344,27 @@ namespace ElectricPiano
             const double th = 2.0 * M_PI * hz[m] / mOs;
             d.c = r * std::cos(th);
             d.s = r * std::sin(th);
+            const double rSub = std::exp(-6.9078 / (t * mOsSub));
+            const double thSub = 2.0 * M_PI * hz[m] / mOsSub;
+            d.cSub = rSub * std::cos(thSub);
+            d.sSub = rSub * std::sin(thSub);
             d.w = 2.0 * M_PI * hz[m];
-            d.shape = hz[m] < 0.45 * mOs ? shape[m] : 0.0;
+            const bool active = hz[m] < 0.45 * mOs;
+            d.drive = active ? drive[m] : 0.0;
+            d.read = active ? read[m] : 0.0;
          }
          v.chunkLeft = kChunk;
       }
 
       // Contact time from the note: short against the period, as the tip is
       // graded harder up the keyboard; hardness halves or doubles it. The
-      // stiffness that gives it at a mezzo-forte blow; a harder blow is shorter.
+      // lower floor tracks high tines (C6..C7) instead of clamping contact near
+      // a full period (which choked treble energy and amplified Euler SR drift).
       void Strike(Voice& v)
       {
          const double f0 = NoteHz(v);
          const bool w = mModel == kWurlitzer;
-         const double tc = std::clamp((w ? 0.35 : 0.26) / f0, w ? 0.0006 : 0.0004, w ? 0.005 : 0.003)
+         const double tc = std::clamp((w ? 0.35 : 0.26) / f0, w ? 0.00012 : 0.00010, w ? 0.005 : 0.003)
                            * std::exp2(1.0 - 2.0 * (double)mK.hardness);
          // Displacement in mm: a tine or reed takes the blow's momentum, so it swings v / w,
          // falling with pitch, to a limit in the bass.
@@ -383,6 +401,7 @@ namespace ElectricPiano
       float VoicesTick()
       {
          const double dt = 1.0 / mOs;
+         const double dtSub = dt / (double)kHammerSub;
          float sum = 0.0f;
          for (auto& v : mVoices)
          {
@@ -391,41 +410,64 @@ namespace ElectricPiano
             if (v.chunkLeft-- <= 0)
                Retune(v);
 
-            double force = 0.0;
             if (!v.struck)
             {
-               const double u = v.yh - v.y;
-               if (u > 0.0)
+               for (int s = 0; s < kHammerSub; s++)
                {
-                  v.contact = true;
-                  double dv = v.vh;
-                  for (const auto& m : v.modes)
-                     dv -= m.shape * m.re * m.w;
-                  force = std::max(0.0, v.k * u * std::sqrt(u) * (1.0 + v.lambda * dv));
+                  double force = 0.0;
+                  if (!v.struck)
+                  {
+                     const double u = v.yh - v.y;
+                     if (u > 0.0)
+                     {
+                        v.contact = true;
+                        double dv = v.vh;
+                        for (const auto& m : v.modes)
+                           dv -= m.drive * m.re * m.w;
+                        force = std::max(0.0, v.k * u * std::sqrt(u) * (1.0 + v.lambda * dv));
+                     }
+                     else if (v.contact)
+                        v.struck = true; // off the bar: it never comes back
+                     v.vh -= force / v.mass * dtSub;
+                     v.yh += v.vh * dtSub;
+                  }
+                  double yMech = 0.0;
+                  for (auto& m : v.modes)
+                  {
+                     if (m.drive == 0.0 && m.read == 0.0)
+                        continue;
+                     const double re = m.cSub * m.re - m.sSub * m.im + force * m.drive * dtSub / m.w;
+                     m.im = m.sSub * m.re + m.cSub * m.im;
+                     m.re = re;
+                     yMech += m.drive * m.im;
+                  }
+                  v.y = yMech;
                }
-               else if (v.contact)
-                  v.struck = true; // off the bar: it never comes back
-               v.vh -= force / v.mass * dt;
-               v.yh += v.vh * dt;
+            }
+            else
+            {
+               double yMech = 0.0;
+               for (auto& m : v.modes)
+               {
+                  if (m.drive == 0.0 && m.read == 0.0)
+                     continue;
+                  const double re = m.c * m.re - m.s * m.im;
+                  m.im = m.s * m.re + m.c * m.im;
+                  m.re = re;
+                  yMech += m.drive * m.im;
+               }
+               v.y = yMech;
             }
 
-            double y = 0.0;
-            for (auto& m : v.modes)
-            {
-               if (m.shape == 0.0)
-                  continue;
-               const double re = m.c * m.re - m.s * m.im + force * m.shape * dt / m.w;
-               m.im = m.s * m.re + m.c * m.im;
-               m.re = re;
-               y += m.shape * m.im;
-            }
-            v.y = y;
+            double yRead = 0.0;
+            for (const auto& m : v.modes)
+               yRead += m.read * m.im;
             // Both flux values use the pickup's current geometry: differencing against a value taken under the old
             // `pickup` knob setting put a step of (new - old) flux into every sample where the knob moved, a click.
-            const double p = Pickup(v, y);
+            const double p = Pickup(v, yRead);
             // dF/dt, in per-octave-free units: 1 mm at 261.6 Hz through unit slope is 1.
             const float out = (float)((p - Pickup(v, v.yPrev)) * mOs / (2.0 * M_PI * 261.6));
-            v.yPrev = y;
+            v.yPrev = yRead;
             v.level = std::max(std::fabs(out), v.level * 0.9998f);
             if (v.struck && v.level < 1e-6f)
                v.active = false;
