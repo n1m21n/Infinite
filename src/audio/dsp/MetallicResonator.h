@@ -28,6 +28,9 @@ namespace MetallicDsp
       kGlass,
       kCeramic,
       kVibraphone,
+      kMarimba,
+      kCrystalBowl,
+      kClayUdu,
       kNumMaterials
    };
 
@@ -41,7 +44,10 @@ namespace MetallicDsp
          "Titanium",
          "Glass / Crystal",
          "Ceramic",
-         "Vibraphone Bar"
+         "Vibraphone Bar",
+         "Rosewood Marimba",
+         "Crystal Singing Bowl",
+         "Clay Udu / Ghatam"
       };
       return kNames;
    }
@@ -162,6 +168,7 @@ namespace MetallicDsp
       float modeAmplitudes[kNumModes]; // mode excitation gains
       float strikeHardness;         // transient brightness multiplier
       float nonLinearBeating;       // frequency detune between mode pairs
+      float waveguideMix;           // harmonic string-waveguide blend (0 for pure modal idiophones/vessels)
    };
 
    inline MaterialProfile GetMaterialProfile(int mat)
@@ -176,6 +183,7 @@ namespace MetallicDsp
          p.dispersionCoeff = 0.30f;
          p.strikeHardness = 1.2f;
          p.nonLinearBeating = 0.002f;
+         p.waveguideMix = 0.40f;
          p.modeRatios[0] = 1.000f; p.modeAmplitudes[0] = 1.00f;
          p.modeRatios[1] = 2.756f; p.modeAmplitudes[1] = 0.75f;
          p.modeRatios[2] = 5.404f; p.modeAmplitudes[2] = 0.55f;
@@ -197,6 +205,7 @@ namespace MetallicDsp
          p.dispersionCoeff = 0.55f;
          p.strikeHardness = 1.4f;
          p.nonLinearBeating = 0.005f;
+         p.waveguideMix = 0.06f;
          p.modeRatios[0] = 0.500f; p.modeAmplitudes[0] = 0.65f;
          p.modeRatios[1] = 1.000f; p.modeAmplitudes[1] = 1.00f;
          p.modeRatios[2] = 1.189f; p.modeAmplitudes[2] = 0.85f;
@@ -218,6 +227,7 @@ namespace MetallicDsp
          p.dispersionCoeff = 0.70f;
          p.strikeHardness = 0.9f;
          p.nonLinearBeating = 0.012f;
+         p.waveguideMix = 0.08f;
          p.modeRatios[0] = 1.000f; p.modeAmplitudes[0] = 0.90f;
          p.modeRatios[1] = 1.482f; p.modeAmplitudes[1] = 0.85f;
          p.modeRatios[2] = 2.045f; p.modeAmplitudes[2] = 0.75f;
@@ -239,6 +249,7 @@ namespace MetallicDsp
          p.dispersionCoeff = 0.45f;
          p.strikeHardness = 1.3f;
          p.nonLinearBeating = 0.003f;
+         p.waveguideMix = 0.30f;
          p.modeRatios[0] = 1.000f; p.modeAmplitudes[0] = 1.00f;
          p.modeRatios[1] = 2.210f; p.modeAmplitudes[1] = 0.70f;
          p.modeRatios[2] = 3.840f; p.modeAmplitudes[2] = 0.45f;
@@ -260,6 +271,7 @@ namespace MetallicDsp
          p.dispersionCoeff = 0.65f;
          p.strikeHardness = 1.6f;
          p.nonLinearBeating = 0.004f;
+         p.waveguideMix = 0.35f;
          p.modeRatios[0] = 1.000f; p.modeAmplitudes[0] = 0.95f;
          p.modeRatios[1] = 2.820f; p.modeAmplitudes[1] = 0.80f;
          p.modeRatios[2] = 5.560f; p.modeAmplitudes[2] = 0.65f;
@@ -281,6 +293,7 @@ namespace MetallicDsp
          p.dispersionCoeff = 0.25f;
          p.strikeHardness = 1.8f;
          p.nonLinearBeating = 0.001f;
+         p.waveguideMix = 0.0f;
          p.modeRatios[0] = 1.000f; p.modeAmplitudes[0] = 1.00f;
          p.modeRatios[1] = 2.320f; p.modeAmplitudes[1] = 0.85f;
          p.modeRatios[2] = 4.150f; p.modeAmplitudes[2] = 0.70f;
@@ -302,6 +315,7 @@ namespace MetallicDsp
          p.dispersionCoeff = 0.50f;
          p.strikeHardness = 1.5f;
          p.nonLinearBeating = 0.008f;
+         p.waveguideMix = 0.0f;
          p.modeRatios[0] = 1.000f; p.modeAmplitudes[0] = 1.00f;
          p.modeRatios[1] = 1.850f; p.modeAmplitudes[1] = 0.60f;
          p.modeRatios[2] = 3.120f; p.modeAmplitudes[2] = 0.35f;
@@ -316,6 +330,78 @@ namespace MetallicDsp
          p.modeRatios[11] = 35.000f; p.modeAmplitudes[11] = 0.0005f;
          break;
 
+      case kMarimba:
+         // Arch-cut rosewood marimba bar tuned near 1 : 4 : 10 (Rossing 1976; Beaton 2022)
+         // with steep viscoelastic wood damping and warm soft-mallet attack.
+         p.defaultStiffness = 0.12f;
+         p.defaultDecay = 1.1f;
+         p.highFreqLoss = 1.35f;
+         p.dispersionCoeff = 0.0f;
+         p.strikeHardness = 0.45f;
+         p.nonLinearBeating = 0.0008f;
+         p.waveguideMix = 0.0f;
+         p.modeRatios[0] = 1.000f; p.modeAmplitudes[0] = 1.00f;
+         p.modeRatios[1] = 3.990f; p.modeAmplitudes[1] = 0.50f;
+         p.modeRatios[2] = 9.950f; p.modeAmplitudes[2] = 0.22f;
+         p.modeRatios[3] = 17.60f; p.modeAmplitudes[3] = 0.08f;
+         p.modeRatios[4] = 27.00f; p.modeAmplitudes[4] = 0.03f;
+         p.modeRatios[5] = 38.20f; p.modeAmplitudes[5] = 0.012f;
+         p.modeRatios[6] = 51.00f; p.modeAmplitudes[6] = 0.005f;
+         p.modeRatios[7] = 65.50f; p.modeAmplitudes[7] = 0.002f;
+         p.modeRatios[8] = 81.50f; p.modeAmplitudes[8] = 0.001f;
+         p.modeRatios[9] = 99.00f; p.modeAmplitudes[9] = 0.0005f;
+         p.modeRatios[10] = 118.0f; p.modeAmplitudes[10] = 0.0002f;
+         p.modeRatios[11] = 138.0f; p.modeAmplitudes[11] = 0.0001f;
+         break;
+
+      case kCrystalBowl:
+         // Rayleigh thin-shell circumferential modes m(m^2-1)/sqrt(m^2+1) normalized to m=2
+         // (Terwagne & Bush 2011): ultra-low internal loss, singing quartz crystal shimmer.
+         p.defaultStiffness = 0.30f;
+         p.defaultDecay = 6.0f;
+         p.highFreqLoss = 0.14f;
+         p.dispersionCoeff = 0.0f;
+         p.strikeHardness = 0.65f;
+         p.nonLinearBeating = 0.0015f;
+         p.waveguideMix = 0.0f;
+         p.modeRatios[0] = 1.000f; p.modeAmplitudes[0] = 1.00f;
+         p.modeRatios[1] = 2.828f; p.modeAmplitudes[1] = 0.58f;
+         p.modeRatios[2] = 5.423f; p.modeAmplitudes[2] = 0.34f;
+         p.modeRatios[3] = 8.771f; p.modeAmplitudes[3] = 0.20f;
+         p.modeRatios[4] = 12.866f; p.modeAmplitudes[4] = 0.12f;
+         p.modeRatios[5] = 17.709f; p.modeAmplitudes[5] = 0.07f;
+         p.modeRatios[6] = 23.297f; p.modeAmplitudes[6] = 0.04f;
+         p.modeRatios[7] = 29.632f; p.modeAmplitudes[7] = 0.02f;
+         p.modeRatios[8] = 36.712f; p.modeAmplitudes[8] = 0.01f;
+         p.modeRatios[9] = 44.538f; p.modeAmplitudes[9] = 0.005f;
+         p.modeRatios[10] = 53.109f; p.modeAmplitudes[10] = 0.002f;
+         p.modeRatios[11] = 62.425f; p.modeAmplitudes[11] = 0.001f;
+         break;
+
+      case kClayUdu:
+         // Clay pot / udu / ghatam: coupled Helmholtz air-cavity fundamental plus
+         // damped ceramic shell flexural modes (arXiv:2204.11610).
+         p.defaultStiffness = 0.50f;
+         p.defaultDecay = 0.55f;
+         p.highFreqLoss = 1.50f;
+         p.dispersionCoeff = 0.0f;
+         p.strikeHardness = 0.55f;
+         p.nonLinearBeating = 0.003f;
+         p.waveguideMix = 0.0f;
+         p.modeRatios[0] = 1.000f; p.modeAmplitudes[0] = 1.00f;
+         p.modeRatios[1] = 2.180f; p.modeAmplitudes[1] = 0.48f;
+         p.modeRatios[2] = 3.350f; p.modeAmplitudes[2] = 0.28f;
+         p.modeRatios[3] = 4.780f; p.modeAmplitudes[3] = 0.16f;
+         p.modeRatios[4] = 6.450f; p.modeAmplitudes[4] = 0.09f;
+         p.modeRatios[5] = 8.320f; p.modeAmplitudes[5] = 0.05f;
+         p.modeRatios[6] = 10.60f; p.modeAmplitudes[6] = 0.025f;
+         p.modeRatios[7] = 13.20f; p.modeAmplitudes[7] = 0.012f;
+         p.modeRatios[8] = 16.20f; p.modeAmplitudes[8] = 0.006f;
+         p.modeRatios[9] = 19.60f; p.modeAmplitudes[9] = 0.003f;
+         p.modeRatios[10] = 23.40f; p.modeAmplitudes[10] = 0.001f;
+         p.modeRatios[11] = 27.60f; p.modeAmplitudes[11] = 0.0005f;
+         break;
+
       case kVibraphone:
       default:
          p.defaultStiffness = 0.10f;
@@ -324,6 +410,7 @@ namespace MetallicDsp
          p.dispersionCoeff = 0.15f;
          p.strikeHardness = 1.0f;
          p.nonLinearBeating = 0.0015f;
+         p.waveguideMix = 0.0f;
          p.modeRatios[0] = 1.000f; p.modeAmplitudes[0] = 1.00f;
          p.modeRatios[1] = 3.980f; p.modeAmplitudes[1] = 0.55f;
          p.modeRatios[2] = 9.850f; p.modeAmplitudes[2] = 0.30f;
@@ -617,6 +704,7 @@ namespace MetallicDsp
       // Cached so Process() (which takes no sampleRate) can size the
       // silence-window used to free a voice - see silentSamples above.
       double voiceSampleRate = 44100.0;
+      float waveguideMix = 0.0f;
 
       void Reset()
       {
@@ -771,6 +859,7 @@ namespace MetallicDsp
          currentFreq = freqHz;
          voiceSampleRate = sampleRate;
          const MaterialProfile mat = GetMaterialProfile(materialPreset);
+         waveguideMix = mat.waveguideMix;
          const float effectiveStiffness = std::clamp(stiffness * mat.defaultStiffness * 2.0f, 0.0f, 2.5f);
          // The knob is documented in seconds ("%.2f s" in the UI) and
          // SetMaterialPreset() already seeds `decay` from the material's
@@ -797,7 +886,10 @@ namespace MetallicDsp
                const float stretch = 1.0f + stiffDelta * 0.45f * std::min(ratio - 1.0f, 8.0f) * 0.25f;
                rStretched = 1.0f + (ratio - 1.0f) * std::clamp(stretch, 0.35f, 2.0f);
             }
-            const float beat = isAnchor ? 1.0f : (1.0f + (m % 2 == 1 ? mat.nonLinearBeating : -mat.nonLinearBeating) * (float)m);
+            // Bound shimmer detune (<= +-4.3 cents) so upper partials stay true to
+            // physical ratios instead of drifting 30..85 cents flat/sharp on gongs/bells.
+            const float beatRaw = (m % 2 == 1 ? mat.nonLinearBeating : -mat.nonLinearBeating) * (float)std::min(m, 2);
+            const float beat = isAnchor ? 1.0f : (1.0f + std::clamp(beatRaw, -0.0025f, 0.0025f));
             modeFreq[m] = freqHz * rStretched * beat;
          }
 
@@ -832,7 +924,11 @@ namespace MetallicDsp
          for (int m = 0; m < kNumModes; m++)
          {
             const float lossScale = 1.0f / (1.0f + 0.15f * effectiveDecay);
-            const float modeLoss = expf(-mat.highFreqLoss * (float)m * 0.4f * lossScale);
+            // Frequency-ratio damping: upper partials darken with octaves above f0
+            // (so a bell's low minor-third tierce at 1.189x rings nearly as long as prime,
+            // while high marimba/clay partials die away quickly).
+            const float octAbove = std::log2(std::max(1.0f, mat.modeRatios[m]));
+            const float modeLoss = expf(-mat.highFreqLoss * octAbove * 0.55f * lossScale);
             const float modeDecay = effectiveDecay * modeLoss;
             const float amp = mat.modeAmplitudes[m] * bankNorm * burstGain * (velocity > 0.0f ? velocity : 0.8f);
             const float modePan = (m == 0) ? 0.0f : ((m % 2 == 1 ? 1.0f : -1.0f) * stereoSpread * (0.3f + 0.7f * ((float)m / (float)kNumModes)));
@@ -911,35 +1007,39 @@ namespace MetallicDsp
             modes[m].Process(strike, coefSlew, modalL, modalR);
          }
 
-         constexpr int kDelayMask = kMaxDelaySamples - 1;
-         const float readPos = (float)writePos - delayLength;
-         const float fl = std::floor(readPos);
-         const int r1 = (int)fl;
-         const float mu = readPos - fl;
-         const float s0 = delayBuffer[(r1 - 1) & kDelayMask];
-         const float s1 = delayBuffer[r1 & kDelayMask];
-         const float s2 = delayBuffer[(r1 + 1) & kDelayMask];
-         const float s3 = delayBuffer[(r1 + 2) & kDelayMask];
-         const float c0 = -mu * (mu - 1.0f) * (mu - 2.0f) * (1.0f / 6.0f);
-         const float c1 = (mu + 1.0f) * (mu - 1.0f) * (mu - 2.0f) * 0.5f;
-         const float c2 = -(mu + 1.0f) * mu * (mu - 2.0f) * 0.5f;
-         const float c3 = (mu + 1.0f) * mu * (mu - 1.0f) * (1.0f / 6.0f);
-         float delayed = c0 * s0 + c1 * s1 + c2 * s2 + c3 * s3;
-
-         for (int i = 0; i < 4; i++)
+         float wgSample = 0.0f;
+         if (waveguideMix > 0.0f)
          {
-            delayed = dispersionChain[i].Process(delayed);
+            constexpr int kDelayMask = kMaxDelaySamples - 1;
+            const float readPos = (float)writePos - delayLength;
+            const float fl = std::floor(readPos);
+            const int r1 = (int)fl;
+            const float mu = readPos - fl;
+            const float s0 = delayBuffer[(r1 - 1) & kDelayMask];
+            const float s1 = delayBuffer[r1 & kDelayMask];
+            const float s2 = delayBuffer[(r1 + 1) & kDelayMask];
+            const float s3 = delayBuffer[(r1 + 2) & kDelayMask];
+            const float c0 = -mu * (mu - 1.0f) * (mu - 2.0f) * (1.0f / 6.0f);
+            const float c1 = (mu + 1.0f) * (mu - 1.0f) * (mu - 2.0f) * 0.5f;
+            const float c2 = -(mu + 1.0f) * mu * (mu - 2.0f) * 0.5f;
+            const float c3 = (mu + 1.0f) * mu * (mu - 1.0f) * (1.0f / 6.0f);
+            float delayed = c0 * s0 + c1 * s1 + c2 * s2 + c3 * s3;
+
+            for (int i = 0; i < 4; i++)
+            {
+               delayed = dispersionChain[i].Process(delayed);
+            }
+
+            delayed = loopFilter.Process(delayed);
+
+            float loopSignal = strike * 0.8f + delayed * loopGain;
+            if (std::fabs(loopSignal) < 1e-20f)
+               loopSignal = 0.0f;
+            delayBuffer[writePos] = loopSignal;
+            writePos = (writePos + 1) % kMaxDelaySamples;
+
+            wgSample = delayed * waveguideMix;
          }
-
-         delayed = loopFilter.Process(delayed);
-
-         float loopSignal = strike * 0.8f + delayed * loopGain;
-         if (std::fabs(loopSignal) < 1e-20f)
-            loopSignal = 0.0f;
-         delayBuffer[writePos] = loopSignal;
-         writePos = (writePos + 1) % kMaxDelaySamples;
-
-         const float wgSample = delayed * 0.4f;
          const float vL = (modalL * 0.7f + wgSample) * voiceLevel;
          const float vR = (modalR * 0.7f + wgSample) * voiceLevel;
 
