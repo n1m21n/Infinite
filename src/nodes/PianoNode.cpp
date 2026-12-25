@@ -51,6 +51,7 @@ namespace
    constexpr double kFeltDamp = 0.08;    // Hunt-Crossley felt hysteresis s/m (Stulov 1995 / Chaigne & Askenfelt 1994)
    constexpr double kBridgeCoupleDb = 4.5; // extra prompt-mode damping (dB/s) via shared bridge (Weinreich 1977)
    constexpr float kPolCouple = 0.006f;  // transverse->second-polarisation bridge transfer
+   constexpr float kSympCouple = 0.0035f; // cross-voice passive shared-bridge coupling (48 kHz ref; Bank et al. 2010)
    constexpr float kLongGain = 0.45f;    // bass longitudinal/phantom partial level on out^2 (Bank & Sujbert 2005)
 
    // Soundboard: a dense modal bank (DenseBody.h). A ribbed spruce plate has a
@@ -193,6 +194,7 @@ namespace
 
       // Coupled bridge + bass longitudinal resonator (Weinreich 1977; Bank & Sujbert 2005).
       float bridgeC = 0.0f;
+      float lastSum = 0.0f;
       float longGain = 0.0f;
       float longB0 = 0.0f, longA1 = 0.0f, longA2 = 0.0f;
       float longX1 = 0.0f, longX2 = 0.0f, longY1 = 0.0f, longY2 = 0.0f;
@@ -208,6 +210,7 @@ namespace
          }
          w = 0;
          level = 0.0f;
+         lastSum = 0.0f;
          longX1 = longX2 = longY1 = longY2 = 0.0f;
          sqMean = 0.0f;
       }
@@ -237,6 +240,8 @@ public:
       mBoard.Reset();
       mElectric.Reset();
       mDcIn[0] = mDcIn[1] = mDcOut[0] = mDcOut[1] = 0.0f;
+      mSympBus = 0.0f;
+      mSympOpen = 0;
       mNextAge = 1;
    }
 
@@ -332,6 +337,9 @@ public:
          const float body = std::clamp(mMailbox.SmoothedValue(kParamBody), 0.0f, 1.0f);
          const float volume = mMailbox.SmoothedValue(kParamVolume);
 
+         const float sympScale = kSympCouple * (float)(48000.0 / mSampleRate) / (float)std::max(1, mSympOpen - 1);
+         float nextSympBus = 0.0f;
+         int nextSympOpen = 0;
          float dry = 0.0f;
          for (auto& v : mVoices)
          {
@@ -427,12 +435,23 @@ public:
             // second polarisation.
             const float yMean = yUniSum / (float)v.strings;
             const float bridgeLoss = v.strings >= 2 ? v.bridgeC * yMean : 0.0f;
+            // Self-excluded passive shared-bridge sympathetic drive into held / undamped voices.
+            const bool open = v.held || v.note >= kUndamped;
+            const float sympDrive = (open && mSympOpen > 1)
+               ? std::clamp(mSympBus - v.lastSum, -6.0f, 6.0f) * sympScale
+               : 0.0f;
             for (int k = 0; k < n; k++)
             {
                const float cpl = (k < v.strings) ? -bridgeLoss : (kPolCouple * yMean);
-               v.str[k].buf[v.w] = DspMath::FlushDenormal(yk[k] + cpl + (float)exc * v.str[k].mix);
+               v.str[k].buf[v.w] = DspMath::FlushDenormal(yk[k] + cpl + (float)(exc + sympDrive) * v.str[k].mix);
             }
             v.w = (v.w + 1) & kStrMask;
+            v.lastSum = sum;
+            if (open)
+            {
+               nextSympBus += sum;
+               nextSympOpen++;
+            }
 
             float out = sum * v.gain;
             // Bass longitudinal/phantom partials (Bank & Sujbert 2005): AC-coupled
@@ -455,6 +474,8 @@ public:
                v.active = false;
             dry += out;
          }
+         mSympBus = nextSympBus;
+         mSympOpen = nextSympOpen;
 
          float board[2];
          mBoard.Process(dry, board[0], board[1]);
@@ -721,6 +742,8 @@ private:
    uint64_t mNextAge = 1;
    int mFitCursor = 0;
    float mDcR = 0.997f, mDcIn[2] = {}, mDcOut[2] = {};
+   float mSympBus = 0.0f;
+   int mSympOpen = 0;
    DenseBody::Bank mBoard;
    ElectricPiano::Engine mElectric;
    int mPlayingModel = PianoNode::kGrand;
