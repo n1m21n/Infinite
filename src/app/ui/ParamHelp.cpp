@@ -13,7 +13,7 @@ namespace ParamHelp
       // tests, so it is not used here).
       const char* const kSynths[] = {
          "Analog", "Drum Sequencer", "Equation Synth", "FM", "Field Synth", "Generate Samples", "Grain Molder",
-         "Granular", "Looper", "MPC", "Metallic", "Molder", "Oscillator", "Partials", "PaulStretch", "Piano",
+         "Granular", "Looper", "MPC", "Membrane", "Metallic", "Molder", "Oscillator", "Partials", "PaulStretch", "Piano",
          "Sampler", "Slicer", "Spectral Synth", "String", "Wave Terrain", "Wavetable", "Wind",
       };
       const char* const kEffects[] = {
@@ -116,6 +116,12 @@ namespace ParamHelp
       { "Piano", "hardness", I18N_KEY("How hard the hammer felt is: soft and round up to hard and bright.") },
       { "Piano", "decay", I18N_KEY("How long a held note sings.") },
       { "Piano", "tremolo", I18N_KEY("On the electric pianos, a wobble in volume or stereo position.") },
+      { "Membrane", "position", I18N_KEY("Where across the head you strike: center to rim. Changes which drum modes ring.") },
+      { "Membrane", "tension", I18N_KEY("How much a hard hit stretches the head sharp before settling back to pitch.") },
+      { "Membrane", "tone", I18N_KEY("How hard the mallet or hand is: soft and warm up to sharp and bright.") },
+      { "Membrane", "decay", I18N_KEY("How long the drumhead keeps ringing.") },
+      { "Membrane", "damp", I18N_KEY("How quickly the upper overtones fade against the main pitch.") },
+      { "Membrane", "body", I18N_KEY("Blends in the resonance of the kettle, shell, or air cavity.") },
       { "FM", "ratio", I18N_KEY("This operator's pitch as a multiple of the note's pitch.") },
       { "FM", "freq", I18N_KEY("This operator's frequency in Hz while fixed is on.") },
       { "FM", "level", I18N_KEY("For a carrier, how loud it is. For a modulator, how much it changes the sound it feeds.") },
