@@ -108,7 +108,7 @@ namespace DenseBody
             mGR[mCount] = gr;
             mCount++;
          };
-         auto poleOf = [&](float hz, float t60) {
+         auto poleOf = [&](float /*hz*/, float t60) {
             return (float)std::exp(-6.9078 / (std::clamp(t60, 0.008f, 2.0f) * sampleRate));
          };
 
