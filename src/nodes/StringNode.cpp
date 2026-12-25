@@ -172,6 +172,7 @@ namespace
       int w = 0;
       int M = 100;
       int tap = 10; // exciter's distance from the bridge, in samples of one rail
+      float tapFrac = 0.0f;
       float b = 0.125f;
       float g = 0.999f;
       float z1 = 0.0f, z2 = 0.0f;
@@ -182,9 +183,11 @@ namespace
       // Pluck/strike: a Hann pulse of `pulseLen` samples, `pulseAmp` tall.
       int pulseLen = 0, pulsePos = 0;
       float pulseAmp = 0.0f;
-      // Bow: speed and how far the bow is down (ramps on and off).
+      // Bow: speed, bow-down ramp, and bow-hair/torsional edge softening LP.
       float bowSpeed = 0.0f;
       float bowEnv = 0.0f;
+      float bowLp = 0.0f;
+      float bowPole = 0.0f;
 
       float level = 0.0f; // decaying peak of the output, to free the voice
 
@@ -198,6 +201,7 @@ namespace
          tx = ty = 0.0f;
          level = 0.0f;
          bowEnv = 0.0f;
+         bowLp = 0.0f;
       }
    };
 }
@@ -401,7 +405,18 @@ private:
       v.g = (float)std::min(g, 0.99999);
       v.ad = (float)-k;
       v.at = (float)SolveAllpass(tune, w);
-      v.tap = std::clamp((int)std::lround((double)position * (double)M * 0.5), 1, std::max(1, M / 2));
+      const double tapExact = std::clamp((double)position * (double)M * 0.5, 1.0, (double)std::max(1, M / 2 - 1));
+      v.tap = (int)std::floor(tapExact);
+      v.tapFrac = (float)(tapExact - (double)v.tap);
+      if (v.exciter == StringNode::kBow)
+      {
+         // Bow-hair width and torsional string damping (Woodhouse & Galluzzo 2004; Serafin 2004)
+         // soften the zero-width flyback corner outside the delay loop without shifting pitch.
+         const double bowFc = std::clamp(f * (3.0 + 7.5 * (double)v.velocity) + 250.0, 200.0, 0.40 * sr);
+         v.bowPole = (float)std::exp(-2.0 * M_PI * bowFc / sr);
+      }
+      else
+         v.bowPole = 0.0f;
    }
 
    // One output sample: `os` loop ticks, decimated with triangle weights
@@ -449,17 +464,49 @@ private:
       v.ty = DspMath::FlushDenormal(y);
       v.buf[v.w] = v.g * v.ty;
 
-      // The exciter's point: the left-going wave passed it `tap` samples ago,
-      // the right-going one (stored inverted, past the nut) M - tap ago.
-      // Adding d to the string's velocity there adds d to both waves.
-      float* left = &v.buf[(v.w - v.tap) & kBufMask];
-      float* right = &v.buf[(v.w - (v.M - v.tap)) & kBufMask];
+      // The exciter's point: the left-going wave passed it `tap + tapFrac`
+      // samples ago, the right-going one (stored inverted, past the nut)
+      // `M - tap - tapFrac` ago. Adding d to the string's velocity there adds
+      // d to both waves with fractional linear distribution so position
+      // automation and pitch bends never jump across comb notches.
+      const int idxL0 = (v.w - v.tap) & kBufMask;
+      const int idxL1 = (v.w - v.tap - 1) & kBufMask;
+      const int idxR0 = (v.w - (v.M - v.tap)) & kBufMask;
+      const int idxR1 = (v.w - (v.M - v.tap - 1)) & kBufMask;
+      const float w0 = 1.0f - v.tapFrac;
+      const float w1 = v.tapFrac;
       if (v.pulsePos < v.pulseLen)
       {
          const float ph = ((float)v.pulsePos + 0.5f) / (float)v.pulseLen;
-         const float d = v.pulseAmp * (0.5f - 0.5f * std::cos(2.0f * (float)M_PI * ph));
-         *left += d;
-         *right -= d;
+         float d = 0.0f;
+         if (v.exciter == StringNode::kPluck)
+         {
+            // Asymmetric plectrum deflection/release (Karjalainen, Valimaki & Tolonen 1996):
+            // gradual ramp up (72%), brisk slip-off release (28%), C1 continuous with
+            // identical integral (0.5) to a Hann pulse so fundamental level is preserved.
+            constexpr float kPeakPh = 0.72f;
+            float env;
+            if (ph < kPeakPh)
+               env = 0.5f - 0.5f * std::cos((float)M_PI * (ph / kPeakPh));
+            else
+               env = 0.5f + 0.5f * std::cos((float)M_PI * ((ph - kPeakPh) / (1.0f - kPeakPh)));
+            d = v.pulseAmp * env;
+            if (ph >= 0.55f)
+            {
+               const float hardness = mHardness.load(std::memory_order_relaxed);
+               mRng = mRng * 1664525u + 1013904223u;
+               const float noise = (float)(mRng >> 8) * (1.0f / 8388608.0f) - 1.0f;
+               d += v.pulseAmp * env * noise * (0.08f * hardness * v.velocity);
+            }
+         }
+         else
+            d = v.pulseAmp * (0.5f - 0.5f * std::cos(2.0f * (float)M_PI * ph));
+         const float d0 = d * w0;
+         const float d1 = d * w1;
+         v.buf[idxL0] += d0;
+         v.buf[idxL1] += d1;
+         v.buf[idxR0] -= d0;
+         v.buf[idxR1] -= d1;
          v.pulsePos++;
       }
       if (v.exciter == StringNode::kBow)
@@ -477,12 +524,19 @@ private:
                mRng = mRng * 1664525u + 1013904223u;
                speed *= 1.0f + mBowNoise * ((float)(mRng >> 8) * (1.0f / 8388608.0f) - 1.0f) * 0.5f;
             }
-            const float vs = *left - *right;
+            const float vLeft = w0 * v.buf[idxL0] + w1 * v.buf[idxL1];
+            const float vRight = w0 * v.buf[idxR0] + w1 * v.buf[idxR1];
+            const float vs = vLeft - vRight;
             const float dv = speed - vs;
             const float r = std::min(1.0f, std::pow(std::fabs(dv * mBowSlope) + 0.75f, -4.0f));
-            const float d = r * dv * v.bowEnv;
-            *left += d;
-            *right -= d;
+            const float dRaw = r * dv * v.bowEnv;
+            v.bowLp = DspMath::FlushDenormal(v.bowPole * v.bowLp + (1.0f - v.bowPole) * dRaw);
+            const float d0 = v.bowLp * w0;
+            const float d1 = v.bowLp * w1;
+            v.buf[idxL0] += d0;
+            v.buf[idxL1] += d1;
+            v.buf[idxR0] -= d0;
+            v.buf[idxR1] -= d1;
          }
       }
       v.w = (v.w + 1) & kBufMask;
@@ -568,7 +622,11 @@ private:
       }
       v.pulsePos = 0;
       if (v.exciter == StringNode::kPluck)
-         v.pulseLen = std::max(2, (int)std::lround(sr * 0.0003 * std::pow(10.0, 1.0 - (double)mHardness.load(std::memory_order_relaxed))));
+      {
+         const double hardness = (double)mHardness.load(std::memory_order_relaxed);
+         const double velWidth = 2.6 - 1.6 * (double)v.velocity; // soft pluck: warmer release; vel=1: unchanged
+         v.pulseLen = std::max(2, (int)std::lround(sr * 0.0003 * velWidth * std::pow(10.0, 1.0 - hardness)));
+      }
       else if (v.exciter == StringNode::kStrike)
          v.pulseLen = std::max(2, (int)std::lround(sr * (0.004 - 0.003 * (double)v.velocity)));
       else
