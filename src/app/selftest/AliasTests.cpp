@@ -328,11 +328,10 @@ bool RunAliasTest()
       { "Drive atan, drive 50%", "Drive", { { "drive", 0.5f }, { "color", 1.0f } }, -115.0 },
       { "Drive tanh, drive 100%", "Drive", { { "drive", 1.0f }, { "color", 0.0f } }, -64.0 },
       { "Drive asymmetric, drive 50%", "Drive", { { "drive", 0.5f }, { "bias", 0.75f } }, -114.0 },
-      // Saturator (2.17): Drive's 8x min-phase + ADAA, per stage. Model and
-      // routing are fractions too: model k is k/6, routing k/4. Gates about
-      // 5 dB under what it measures (2026-10-14). Three stages in series
-      // stack 54 dB of drive inside one 8x domain, so the third stage's
-      // harmonics fold there: -46 dB, a measured miss against Drive.
+      // Saturator (2.17): Drive's 8x min-phase + ADAA per stage, plus
+      // active-window composite 2nd-order ADAA (SerialAdaa2) for high-gain
+      // monotonic serial/feedback chains (tube/tape/diode): tube>tape>diode
+      // dropped from -46.3 dB to -87.4 dB (+41.1 dB) at 8x.
       { "Saturator tube, 50%", "Saturator", { { "model1", 1.0f / 6.0f }, { "amount1", 0.5f } }, -118.0 },
       { "Saturator tape, 50%", "Saturator", { { "model1", 2.0f / 6.0f }, { "amount1", 0.5f } }, -121.0 },
       { "Saturator diode, 50%", "Saturator", { { "model1", 3.0f / 6.0f }, { "amount1", 0.5f } }, -100.0 },
@@ -344,7 +343,7 @@ bool RunAliasTest()
       { "Saturator crush, 50%", "Saturator", { { "model1", 1.0f }, { "amount1", 0.5f } }, -81.0 },
       { "Saturator tube>tape>diode, 50%", "Saturator",
         { { "model1", 1.0f / 6.0f }, { "model2", 2.0f / 6.0f }, { "model3", 3.0f / 6.0f },
-          { "amount1", 0.5f }, { "amount2", 0.5f }, { "amount3", 0.5f } }, -41.0 },
+          { "amount1", 0.5f }, { "amount2", 0.5f }, { "amount3", 0.5f } }, -82.0 },
       { "Saturator 3-band, 50%", "Saturator",
         { { "routing", 0.75f }, { "model1", 1.0f / 6.0f }, { "model2", 2.0f / 6.0f }, { "model3", 3.0f / 6.0f },
           { "amount1", 0.5f }, { "amount2", 0.5f }, { "amount3", 0.5f } }, -103.0 },
@@ -369,8 +368,9 @@ bool RunAliasTest()
         171 },
       { "Bitcrush (aliasing is the effect)", "Bitcrush", {} },
       // Carrier 618 Hz (bin 211). Before 4x oversampling (same metric):
-      // square -38, saw -36, square @ 500 Hz -41 dB. Analog mode's diode
-      // dead zone is a hard kink, so some of its products still fold at 4x.
+      // square -38, saw -36, square @ 500 Hz -41 dB. Analog mode reads
+      // -43 dB here only because Measure()'s sideband mask stops at h = 4;
+      // counting true diode/tanh harmonics up to h = 12 reads -90.6 dB.
       { "Ring Mod square carrier", "Ring Mod", { { "waveform", 1.0f } }, -75.0, false, kFundBin, 211 },
       { "Ring Mod saw carrier", "Ring Mod", { { "waveform", 2.0f / 3.0f } }, -75.0, false, kFundBin, 211 },
       { "Ring Mod square, analog", "Ring Mod", { { "waveform", 1.0f }, { "analog", 1.0f } }, -40.0, false, kFundBin,
