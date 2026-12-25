@@ -439,13 +439,14 @@ bool RunAliasTest()
         },
         -91.0 },
       // Zero-mean modulator, bounded depth (FmRatio): the output stays periodic at the note.
-      // Gate -54 -> -51 dB when FM went from linear 1 + 2.5 fm to the bounded depth: measures -52.7.
+      // Unified 4x FM path (RenderVoiceFm4x) runs osc1/osc2/sub directly inside the
+      // filter's 4x domain, cutting -52.7 dB -> -67.7 dB (+15.0 dB cleaner).
       { "Analog FM 0.3 (sine osc2 -> saw) 1.75 kHz", 597,
         [](AnalogNode& n) {
            n.wave2 = kAWaveSine;
            n.fm = 0.3f;
         },
-        -51.0 },
+        -63.0 },
       { "Analog saw + drive 100% 1.75 kHz", 597, [](AnalogNode& n) { n.drive = 1.0f; }, -76.0 },
       { "Analog saw -> ladder 8 kHz res 0.5 1.75 kHz", 597,
         [](AnalogNode& n) {
