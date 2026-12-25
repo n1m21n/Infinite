@@ -33,6 +33,7 @@ public:
       std::vector<float> phaseSynth;
       std::vector<float> deltaPhiFrozen;
       int fifoSamples = 0;
+      int olaRead = 0;
       uint32_t rngState = 0x853c49e6u;
 
       void Init()
@@ -44,6 +45,7 @@ public:
          phaseSynth.assign(kNumBins + 1, 0.0f);
          deltaPhiFrozen.assign(kNumBins + 1, 0.0f);
          fifoSamples = 0;
+         olaRead = 0;
       }
 
       void Reset()
@@ -55,6 +57,7 @@ public:
          std::fill(phaseSynth.begin(), phaseSynth.end(), 0.0f);
          std::fill(deltaPhiFrozen.begin(), deltaPhiFrozen.end(), 0.0f);
          fifoSamples = 0;
+         olaRead = 0;
       }
    };
 

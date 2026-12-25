@@ -12,9 +12,9 @@ namespace
 
    inline float WrapPi(float x)
    {
-      while (x > 3.14159265f) x -= kTwoPi;
-      while (x <= -3.14159265f) x += kTwoPi;
-      return x;
+      constexpr float kPi = 3.14159265358979323846f;
+      constexpr float kInvTwoPi = 1.0f / kTwoPi;
+      return x - kTwoPi * floorf((x + kPi) * kInvTwoPi);
    }
 }
 
