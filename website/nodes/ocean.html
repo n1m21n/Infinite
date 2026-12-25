@@ -123,7 +123,7 @@
           <p class="post-lede">A simulated ocean surface mesh built from Gerstner-style waves. Resolution (8 to 300, default 96) sets the grid and Size (0.5 to 20, default 4) its footprint. Amplitude (0 to 1, default 0.12) is the wave height, Wavelength (0.1 to 8, default 2) the spacing, Steepness (0 to 2) how peaked the crests get, and Choppiness (0 to 2) how far they pinch. Direction (degrees, default 34.4) is the heading, Octaves (1 to 8, default 4) layers finer swell on top, Speed (-3 to 3) sets how fast it moves, and Horizon (1 to 100) how far the surface reaches. Everyday use: a sea or lake behind a boat in a 3D scene. Also called water, waves or a sea surface.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/ocean.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-ocean">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/ocean.webp" alt="The Ocean node in Infinite, showing its inputs, controls and outputs." width="476" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/ocean.webp" alt="The Ocean node in Infinite, showing its inputs, controls and outputs." width="393" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Ocean is a 3D node: it builds, changes or lights geometry that Render 3D turns into a picture. It takes picture in and gives 3D shape out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> texture</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">resolution</th><td>8 to 300</td><td>96</td></tr><tr><th scope="row">size</th><td>0.5 to 20</td><td>4</td></tr><tr><th scope="row">amplitude</th><td>0 to 1</td><td>0.119999997</td></tr><tr><th scope="row">wavelength</th><td>0.1 to 8</td><td>2</td></tr><tr><th scope="row">steepness</th><td>0 to 2</td><td>1</td></tr><tr><th scope="row">direction</th><td>-180 to 180</td><td>34.3774986</td></tr><tr><th scope="row">choppiness</th><td>0 to 2</td><td>1</td></tr><tr><th scope="row">octaves</th><td>1 to 8</td><td>4</td></tr><tr><th scope="row">speed</th><td>-3 to 3</td><td>1</td></tr><tr><th scope="row">horizon</th><td>1 to 100</td><td>1</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Ocean to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Ocean: a starting patch for the Ocean node
 node 1 3D Ocean
   id node
@@ -158,7 +158,7 @@ cable out 0 view</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Ocean on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More 3d nodes</h2><div class="rel-grid"><a class="rel-card" href="null-3d.html"><span class="mono">3D</span><b>Null 3D</b></a><a class="rel-card" href="material.html"><span class="mono">3D</span><b>Material</b></a><a class="rel-card" href="text-3d.html"><span class="mono">3D</span><b>Text 3D</b></a><a class="rel-card" href="displacement.html"><span class="mono">3D</span><b>Displacement</b></a><a class="rel-card" href="model-3d.html"><span class="mono">3D</span><b>Model 3D</b></a><a class="rel-card" href="audio-displacement.html"><span class="mono">3D</span><b>Audio Displacement</b></a><a class="rel-card" href="geometry.html"><span class="mono">3D</span><b>Geometry</b></a><a class="rel-card" href="audio-ribbon.html"><span class="mono">3D</span><b>Audio Ribbon</b></a></div></section>
       </div>

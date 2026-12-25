@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Audio Texture: a starting patch for the Audio Texture node
 node 1 Source Audio Texture
   id node

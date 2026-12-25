@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Invert: a starting patch for the Invert node
 node 1 Modulators Invert
   id node

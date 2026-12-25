@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Wavetable: a starting patch for the Wavetable node
 node 1 Synths Wavetable
   id node

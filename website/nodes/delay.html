@@ -123,7 +123,7 @@
           <p class="post-lede">A tempo-synced ping-pong delay with feedback, tone shaping, panning, and ducking, everything from a tight slapback to a rhythmic, bouncing echo.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/delay.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-delay">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#53C7E3"><img src="../assets/nodes/hd/delay.webp" alt="The Delay node in Infinite, showing its inputs, controls and outputs." width="672" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#53C7E3"><img src="../assets/nodes/hd/delay.webp" alt="The Delay node in Infinite, showing its inputs, controls and outputs." width="1027" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Delay is an audio effect: it changes the sound that flows through it. It takes audio in and gives audio out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="audio">audio</span> audio</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="audio">audio</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">mix</th><td>0 to 1</td><td>0.300000012</td></tr><tr><th scope="row">time</th><td>1 to 2000</td><td>3</td></tr><tr><th scope="row">feedback</th><td>0 to 110</td><td>35</td></tr><tr><th scope="row">tone</th><td>-1 to 1</td><td>0</td></tr><tr><th scope="row">pan</th><td>-1 to 1</td><td>0</td></tr><tr><th scope="row">duck</th><td>0 to 1</td><td>0</td></tr><tr><th scope="row">wow</th><td>0 to 1</td><td>0.5</td></tr><tr><th scope="row">flutter</th><td>0 to 1</td><td>0.200000003</td></tr><tr><th scope="row">saturation</th><td>0 to 1</td><td>0</td></tr><tr><th scope="row">diffusion</th><td>0 to 1</td><td>0</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Delay to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Delay: a starting patch for the Delay node
 node 1 AudioEffects Delay
   id node
@@ -153,7 +153,7 @@ aud speakers 0 node</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Delay on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More audio effects nodes</h2><div class="rel-grid"><a class="rel-card" href="limiter.html"><span class="mono">Audio effects</span><b>Limiter</b></a><a class="rel-card" href="reverb.html"><span class="mono">Audio effects</span><b>Reverb</b></a><a class="rel-card" href="dynamics.html"><span class="mono">Audio effects</span><b>Dynamics</b></a><a class="rel-card" href="drive.html"><span class="mono">Audio effects</span><b>Drive</b></a><a class="rel-card" href="eq.html"><span class="mono">Audio effects</span><b>EQ</b></a><a class="rel-card" href="stereo.html"><span class="mono">Audio effects</span><b>Stereo</b></a><a class="rel-card" href="audio-filter.html"><span class="mono">Audio effects</span><b>Audio Filter</b></a><a class="rel-card" href="pitch-shifter.html"><span class="mono">Audio effects</span><b>Pitch Shifter</b></a></div></section>
       </div>

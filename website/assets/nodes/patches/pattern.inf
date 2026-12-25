@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Pattern: a starting patch for the Pattern node
 node 1 Modulators Pattern
   id node

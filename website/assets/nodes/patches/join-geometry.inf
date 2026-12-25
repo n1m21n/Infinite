@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Join Geometry: a starting patch for the Join Geometry node
 node 1 3D Join Geometry
   id node

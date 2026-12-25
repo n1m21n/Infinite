@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Predictive Quantize: a starting patch for the Predictive Quantize node
 node 1 Prediction Predictive Quantize
   id node

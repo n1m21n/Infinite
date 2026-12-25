@@ -123,7 +123,7 @@
           <p class="post-lede">Layers up to 8 extra transposed copies on top of every note that passes through, with the original note always passing through underneath. Each voice has its own semitone offset and on/off switch.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/note-stack.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-note-stack">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#4CD964"><img src="../assets/nodes/hd/note-stack.webp" alt="The Note Stack node in Infinite, showing its inputs, controls and outputs." width="943" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#4CD964"><img src="../assets/nodes/hd/note-stack.webp" alt="The Note Stack node in Infinite, showing its inputs, controls and outputs." width="1432" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Note Stack is a note node: it makes, filters or changes notes before a synth plays them. It takes notes in and gives notes out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="notes">notes</span> notes</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="notes">notes</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">##stackSemi0</th><td>-24 to 24</td><td>12</td></tr><tr><th scope="row">##stackSemi1</th><td>-24 to 24</td><td>7</td></tr><tr><th scope="row">##stackSemi2</th><td>-24 to 24</td><td>5</td></tr><tr><th scope="row">##stackSemi3</th><td>-24 to 24</td><td>3</td></tr><tr><th scope="row">##stackSemi4</th><td>-24 to 24</td><td>-3</td></tr><tr><th scope="row">##stackSemi5</th><td>-24 to 24</td><td>-5</td></tr><tr><th scope="row">##stackSemi6</th><td>-24 to 24</td><td>-7</td></tr><tr><th scope="row">##stackSemi7</th><td>-24 to 24</td><td>-12</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Note Stack to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Note Stack: a starting patch for the Note Stack node
 node 1 Notes Note Stack
   id node
@@ -158,7 +158,7 @@ aud speakers 0 voice</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Note Stack on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More notes nodes</h2><div class="rel-grid"><a class="rel-card" href="chorder.html"><span class="mono">Notes</span><b>Chorder</b></a><a class="rel-card" href="note-capturer.html"><span class="mono">Notes</span><b>Note Capturer</b></a><a class="rel-card" href="random-note-generator.html"><span class="mono">Notes</span><b>Random Note Generator</b></a><a class="rel-card" href="bouncing-balls.html"><span class="mono">Notes</span><b>Bouncing Balls</b></a><a class="rel-card" href="note-sequencer.html"><span class="mono">Notes</span><b>Note Sequencer</b></a><a class="rel-card" href="note-strum.html"><span class="mono">Notes</span><b>Note Strum</b></a><a class="rel-card" href="arpeggiator.html"><span class="mono">Notes</span><b>Arpeggiator</b></a><a class="rel-card" href="note-switcher.html"><span class="mono">Notes</span><b>Note Switcher</b></a></div></section>
       </div>

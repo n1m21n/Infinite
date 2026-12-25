@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Spec Blur: a starting patch for the Spec Blur node
 node 1 AudioEffects Spec Blur
   id node

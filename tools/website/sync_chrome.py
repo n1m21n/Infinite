@@ -49,7 +49,7 @@ GROUPS = [
         ("chat.html", "Agents &amp; terminal", "Talk to your patch with an agent"),
         ("research/", "Research", "Technical reports and open problems"),
         ("blog/", "Blog", "Guides and how things work"),
-        ("releases.html", "Release notes", "Every version from v0.1 to v2.0.0"),
+        ("releases.html", "Release notes", "Every version from v0.1 to v2.4.0"),
     ]),
 ]
 

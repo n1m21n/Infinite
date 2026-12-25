@@ -123,7 +123,7 @@
           <p class="post-lede">Tests two modulator inputs against each other using &gt;, &gt;=, &lt;, &lt;=, ==, or != and outputs a hard 1 or 0, with a tolerance value for the equality checks.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/compare.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-compare">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#A3E635"><img src="../assets/nodes/hd/compare.webp" alt="The Compare node in Infinite, showing its inputs, controls and outputs." width="641" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#A3E635"><img src="../assets/nodes/hd/compare.webp" alt="The Compare node in Infinite, showing its inputs, controls and outputs." width="792" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Compare is a modulator: it makes a moving value that can drive any control on the canvas. It takes control signal in and gives control signal out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="control signal">control signal</span> input</li><li><span class="np-kind" data-kind="control signal">control signal</span> input 2</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="control signal">control signal</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">operation</th><td>A &gt; B, A &gt;= B, A &lt; B, A &lt;= B, A == B, A != B</td><td>0</td></tr><tr><th scope="row">A (no cable)</th><td>0 to 1</td><td>0.5</td></tr><tr><th scope="row">B (no cable)</th><td>0 to 1</td><td>0.5</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Compare to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Compare: a starting patch for the Compare node
 node 1 Modulators Compare
   id node
@@ -155,7 +155,7 @@ node 5 Utility Output
   pos 1640 300
 end
 mod node constantA lfo0 0 0 1 0.5
-mod node constantA lfo1 0 0 1 0.5
+mod node constantB lfo1 0 0 1 0.5
 mod shape sizeX node 0 0 0.6 0.5
 cable out 0 shape</code></pre>
         </div>
@@ -163,7 +163,7 @@ cable out 0 shape</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Compare on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More modulators nodes</h2><div class="rel-grid"><a class="rel-card" href="math.html"><span class="mono">Modulators</span><b>Math</b></a><a class="rel-card" href="range-to-range.html"><span class="mono">Modulators</span><b>Range to Range</b></a><a class="rel-card" href="pattern.html"><span class="mono">Modulators</span><b>Pattern</b></a><a class="rel-card" href="smoothing.html"><span class="mono">Modulators</span><b>Smoothing</b></a><a class="rel-card" href="random.html"><span class="mono">Modulators</span><b>Random</b></a><a class="rel-card" href="invert.html"><span class="mono">Modulators</span><b>Invert</b></a><a class="rel-card" href="lfo.html"><span class="mono">Modulators</span><b>LFO</b></a><a class="rel-card" href="mod-depth.html"><span class="mono">Modulators</span><b>Mod Depth</b></a></div></section>
       </div>

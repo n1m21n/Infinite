@@ -121,7 +121,7 @@
           <p class="post-kicker mono np-cat" style="--cat:#F472B6">Shader node</p>
           <h1>Shade Math</h1>
           <p class="post-lede">Scalar maths on A, B and C: add, subtract, multiply, divide, power, logarithm, roots, absolute value, min and max, comparisons, smooth min and max, rounding, modulo, wrap, snap, ping-pong, sine, cosine, tangent and their inverses, hyperbolic functions, and degree-to-radian conversion. Only the operands the operation reads are shown. A and B (-10 to 10, default 0.5), C (default 0). Clamp limits the result to 0 to 1. Everyday use: turn one number into another, like scaling a value or wrapping an angle. Also called a calculator.</p>
-          <p class="cta-row"><a class="btn btn-ghost" href="../manual/#node-shade-math">Read in the manual</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/shade-math.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-shade-math">Read in the manual</a></p>
         </header>
         <figure class="np-shot" style="--cat:#F472B6"><img src="../assets/nodes/hd/shade-math.webp" alt="The Shade Math node in Infinite, showing its inputs, controls and outputs." width="476" height="720" decoding="async"></figure>
         <div class="prose">
@@ -131,13 +131,44 @@
           <h2 id="io">Inputs and outputs</h2>
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> a</li><li><span class="np-kind" data-kind="picture">picture</span> b</li><li><span class="np-kind" data-kind="picture">picture</span> c</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">op</th><td>Add, Subtract, Multiply, Divide, Multiply Add, Power, Logarithm, Square Root …</td><td>0</td></tr><tr><th scope="row">a</th><td>-10 to 10</td><td>0.5</td></tr><tr><th scope="row">b</th><td>-10 to 10</td><td>0.5</td></tr><tr><th scope="row">clamp</th><td>on or off</td><td>off</td></tr></tbody></table></div>
-          
+          <h2 id="patch">Example patch</h2><p>This patch wires Shade Math to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
+rev 3
+# Shade Math: a starting patch for the Shade Math node
+node 1 Shader Shade Math
+  id node
+  pos 520 300
+end
+node 2 Shader Shade Coord
+  id coord
+  pos 0 300
+end
+node 3 3D Sphere
+  id ball
+  pos 520 10
+end
+node 4 3D Material
+  id skin
+  pos 1080 300
+end
+node 5 3D Render 3D
+  id view
+  pos 1640 300
+end
+node 6 Utility Output
+  id out
+  pos 2200 300
+end
+cable node 0 coord
+geo skin 0 ball
+cable skin 11 node
+geo view 0 skin
+cable out 0 view</code></pre>
         </div>
         <aside class="post-cta" aria-label="Try Infinite">
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Shade Math on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More shader nodes</h2><div class="rel-grid"><a class="rel-card" href="shade-mapping.html"><span class="mono">Shader</span><b>Shade Mapping</b></a><a class="rel-card" href="shade-mix.html"><span class="mono">Shader</span><b>Shade Mix</b></a><a class="rel-card" href="shade-map-range.html"><span class="mono">Shader</span><b>Shade Map Range</b></a><a class="rel-card" href="shade-noise.html"><span class="mono">Shader</span><b>Shade Noise</b></a><a class="rel-card" href="shade-layer-weight.html"><span class="mono">Shader</span><b>Shade Layer Weight</b></a><a class="rel-card" href="shade-normal-map.html"><span class="mono">Shader</span><b>Shade Normal Map</b></a><a class="rel-card" href="shade-image.html"><span class="mono">Shader</span><b>Shade Image</b></a><a class="rel-card" href="shade-ramp.html"><span class="mono">Shader</span><b>Shade Ramp</b></a></div></section>
       </div>

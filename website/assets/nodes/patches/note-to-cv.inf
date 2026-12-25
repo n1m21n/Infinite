@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Note to CV: a starting patch for the Note to CV node
 node 1 Modulators Note to CV
   id node

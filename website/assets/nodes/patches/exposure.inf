@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Exposure: a starting patch for the Exposure node
 node 1 Compositing exposure
   id node

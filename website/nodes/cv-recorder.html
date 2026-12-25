@@ -123,7 +123,7 @@
           <p class="post-lede">Records any modulator you patch in. Press Rec, perform a gesture, and it loops the take back with adjustable speed and low and high range. Takes are timed in beats, follow the tempo, pause with the transport, and are saved with the patch.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/cv-recorder.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-cv-recorder">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#A3E635"><img src="../assets/nodes/hd/cv-recorder.webp" alt="The CV Recorder node in Infinite, showing its inputs, controls and outputs." width="641" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#A3E635"><img src="../assets/nodes/hd/cv-recorder.webp" alt="The CV Recorder node in Infinite, showing its inputs, controls and outputs." width="659" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>CV Recorder is a modulator: it makes a moving value that can drive any control on the canvas. It takes control signal in and gives control signal out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="control signal">control signal</span> in</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="control signal">control signal</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">in (no cable)</th><td>0 to 1</td><td>0.5</td></tr><tr><th scope="row">speed</th><td>0.05 to 4</td><td>1</td></tr><tr><th scope="row">low</th><td>0 to 1</td><td>0</td></tr><tr><th scope="row">high</th><td>0 to 1</td><td>1</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires CV Recorder to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # CV Recorder: a starting patch for the CV Recorder node
 node 1 Modulators CV Recorder
   id node
@@ -158,7 +158,7 @@ cable out 0 shape</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop CV Recorder on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More modulators nodes</h2><div class="rel-grid"><a class="rel-card" href="velocity-to-cv.html"><span class="mono">Modulators</span><b>Velocity to CV</b></a><a class="rel-card" href="audio-to-cv.html"><span class="mono">Modulators</span><b>Audio to CV</b></a><a class="rel-card" href="note-to-cv.html"><span class="mono">Modulators</span><b>Note to CV</b></a><a class="rel-card" href="envelope.html"><span class="mono">Modulators</span><b>Envelope</b></a><a class="rel-card" href="vibrato.html"><span class="mono">Modulators</span><b>Vibrato</b></a><a class="rel-card" href="audio-analyze.html"><span class="mono">Modulators</span><b>Audio Analyze</b></a><a class="rel-card" href="audio-file.html"><span class="mono">Modulators</span><b>Audio File</b></a><a class="rel-card" href="palette.html"><span class="mono">Modulators</span><b>Palette</b></a></div></section>
       </div>

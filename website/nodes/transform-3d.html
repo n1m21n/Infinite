@@ -126,36 +126,46 @@
         <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/transform-3d.webp" alt="The Transform node in Infinite, showing its inputs, controls and outputs." width="476" height="720" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
-          <p>Transform is a 3D node: it builds, changes or lights geometry that Render 3D turns into a picture. It takes picture in and gives picture out.</p>
+          <p>Transform is a 3D node: it builds, changes or lights geometry that Render 3D turns into a picture. It takes 3D shape in and gives 3D shape out.</p>
           
           <h2 id="io">Inputs and outputs</h2>
-          <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> input</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> out</li></ul></div></div>
-          <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">translate x</th><td>-1 to 1</td><td>0</td></tr><tr><th scope="row">translate y</th><td>-1 to 1</td><td>0</td></tr><tr><th scope="row">scale</th><td>0.1 to 4</td><td>1</td></tr><tr><th scope="row">scale x</th><td>0.1 to 4</td><td>1</td></tr><tr><th scope="row">scale y</th><td>0.1 to 4</td><td>1</td></tr><tr><th scope="row">rotation</th><td>-180 to 180</td><td>0</td></tr><tr><th scope="row">crop x</th><td>0 to 0.95</td><td>0</td></tr><tr><th scope="row">crop y</th><td>0 to 0.95</td><td>0</td></tr></tbody></table></div>
+          <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> geo</li><li><span class="np-kind" data-kind="3D shape">3D shape</span> guide</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> out</li></ul></div></div>
+          <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">operation</th><td>Transform, Array, Subdivide, Solidify, Extrude, Wireframe, Triangulate, Normals …</td><td>0</td></tr><tr><th scope="row">selection only</th><td>on or off</td><td>off</td></tr><tr><th scope="row">move x</th><td>-3 to 3</td><td>0</td></tr><tr><th scope="row">move y</th><td>-3 to 3</td><td>0</td></tr><tr><th scope="row">move z</th><td>-3 to 3</td><td>0</td></tr><tr><th scope="row">rotate x</th><td>-180 to 180</td><td>0</td></tr><tr><th scope="row">rotate y</th><td>-180 to 180</td><td>0</td></tr><tr><th scope="row">rotate z</th><td>-180 to 180</td><td>0</td></tr><tr><th scope="row">scale x</th><td>0.05 to 4</td><td>1</td></tr><tr><th scope="row">scale y</th><td>0.05 to 4</td><td>1</td></tr><tr><th scope="row">scale z</th><td>0.05 to 4</td><td>1</td></tr><tr><th scope="row">pivot x</th><td>-3 to 3</td><td>0</td></tr><tr><th scope="row">pivot y</th><td>-3 to 3</td><td>0</td></tr><tr><th scope="row">pivot z</th><td>-3 to 3</td><td>0</td></tr><tr><th scope="row">spin / beat</th><td>-2 to 2</td><td>0</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Transform to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Transform: a starting patch for the Transform node
-node 1 Compositing transform
+node 1 3D Transform
   id node
   pos 520 300
 end
-node 2 Source Ramp
+node 2 3D Cube
   id in0
-  pos 0 300
+  pos 0 220
 end
-node 3 Utility Output
-  id out
+node 3 3D Cube
+  id in1
+  pos 0 510
+end
+node 4 3D Render 3D
+  id view
   pos 1080 300
 end
-cable node 0 in0
-cable out 0 node</code></pre>
+node 5 Utility Output
+  id out
+  pos 1640 300
+end
+geo node 0 in0
+geo node 1 in1
+geo view 0 node
+cable out 0 view</code></pre>
         </div>
         <aside class="post-cta" aria-label="Try Infinite">
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Transform on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
-        <section class="post-related" aria-label="More nodes"><h2>More 3d nodes</h2><div class="rel-grid"><a class="rel-card" href="voronoi-cells.html"><span class="mono">3D</span><b>Voronoi Cells</b></a><a class="rel-card" href="uv-project.html"><span class="mono">3D</span><b>UV Project</b></a><a class="rel-card" href="sweep.html"><span class="mono">3D</span><b>Sweep</b></a><a class="rel-card" href="sketch-3d.html"><span class="mono">3D</span><b>Sketch 3D</b></a><a class="rel-card" href="sculpt.html"><span class="mono">3D</span><b>Sculpt</b></a><a class="rel-card" href="rigid-bodies.html"><span class="mono">3D</span><b>Rigid Bodies</b></a><a class="rel-card" href="revolve.html"><span class="mono">3D</span><b>Revolve</b></a><a class="rel-card" href="proximity-lines.html"><span class="mono">3D</span><b>Proximity Lines</b></a></div></section>
+        <section class="post-related" aria-label="More nodes"><h2>More 3d nodes</h2><div class="rel-grid"><a class="rel-card" href="terrain.html"><span class="mono">3D</span><b>Terrain</b></a><a class="rel-card" href="walker.html"><span class="mono">3D</span><b>Walker</b></a><a class="rel-card" href="tree.html"><span class="mono">3D</span><b>Tree</b></a><a class="rel-card" href="forest.html"><span class="mono">3D</span><b>Forest</b></a><a class="rel-card" href="wind-field.html"><span class="mono">3D</span><b>Wind Field</b></a><a class="rel-card" href="smoke.html"><span class="mono">3D</span><b>Smoke</b></a><a class="rel-card" href="liquid.html"><span class="mono">3D</span><b>Liquid</b></a><a class="rel-card" href="sand.html"><span class="mono">3D</span><b>Sand</b></a></div></section>
       </div>
     </article>
   </main>

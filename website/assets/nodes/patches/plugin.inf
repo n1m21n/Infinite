@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Plugin: a starting patch for the Plugin node
 node 1 AudioEffects Plugin
   id node

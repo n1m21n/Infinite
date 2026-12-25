@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Mesh to Points: a starting patch for the Mesh to Points node
 node 1 3D Mesh to Points
   id node

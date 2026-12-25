@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Show Alpha: a starting patch for the Show Alpha node
 node 1 Compositing show alpha
   id node

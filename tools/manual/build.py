@@ -2,7 +2,7 @@
 """Build Infinite_Node_Reference_Manual.pdf (the "Node Field Guide") in the Paper brand style.
 
 Chapters 1-20 come from cards_base.json (extracted once from the v0.5 PDF by extract_base.py, so the text now
-has a source of truth), chapters 21-28 from cards.py and cards_v06.py. Every node card carries its screenshot
+has a source of truth), chapters 21-29 from cards.py, cards_v06.py and cards_v24.py. Every node card carries its screenshot
 from docs/node_screenshots/, captured with scripts/screenshot_all_nodes.py (BRAND.md section 10.1). The guide
 ends with the UI chapter (ui_chapter.py, screenshots in docs/ui_screenshots/) and a gallery of every node.
 
@@ -30,9 +30,9 @@ OUT_WEB = os.path.join(ROOT, "website", "assets", "Infinite_Node_Reference_Manua
 OUT_KIT = os.path.join(ROOT, "press_kit", "manuals", "Infinite_Node_Reference_Manual.pdf")
 FOOT_R = "INFINITE / NODE FIELD GUIDE"
 
-# Counts come from src/core/chat/NodeVocab.gen.h (377 registered types, macOS build) minus the five types
+# The public nodes the released app lists (tools/website/data/node_types.json, macOS build), minus the five types
 # IsUserSpawnable() hides on every platform (Delete Selected, Transform Selected, Extrude Selected, Group, Field Graph).
-SPAWNABLE = 372
+SPAWNABLE = 408
 BASE = json.load(open(os.path.join(HERE, "cards_base.json")))
 NEW_NODES = sum(len(c["cards"]) for c in NEW_CHAPTERS)
 
@@ -67,9 +67,10 @@ NEW_BLURBS = {
     26: "Delaunay, Voronoi, decimate, curve ops, dither, NDI",
     27: "FM, String, Partials, Analog, Saturator, convolution reverb, key-snap, MSEG, voice spread",
     28: "optical flow, time machine, fluid, volume, rigid bodies, L-system, revolve, mesh primitives",
+    29: "terrain, trees, wind, smoke, liquid, sand, 25 more filters and blurs",
 }
 CHAPTER_COUNT = 20 + len(NEW_CHAPTERS)
-COUNT_WORD = {26: "Twenty-six", 27: "Twenty-seven", 28: "Twenty-eight"}.get(CHAPTER_COUNT, str(CHAPTER_COUNT))
+COUNT_WORD = {26: "Twenty-six", 27: "Twenty-seven", 28: "Twenty-eight", 29: "Twenty-nine"}.get(CHAPTER_COUNT, str(CHAPTER_COUNT))
 
 
 _CACHE = os.path.join(tempfile.gettempdir(), "infinite_manual_shots")
@@ -83,9 +84,13 @@ def sharp(path, dw, dh):
     if im.size[0] <= tw:
         return path
     os.makedirs(_CACHE, exist_ok=True)
+    solid = im.convert("RGBA").getextrema()[3][0] == 255      # no see-through pixels: JPEG, a third of the weight in the PDF
     out = os.path.join(_CACHE, f"{tw}x{th}_{os.path.basename(path)}")
+    if solid:
+        out = out[:-4] + ".jpg"
     if not os.path.exists(out) or os.path.getmtime(out) < os.path.getmtime(path):
-        im.convert("RGBA").resize((tw, th), Image.LANCZOS).save(out, optimize=True)
+        small = im.convert("RGBA").resize((tw, th), Image.LANCZOS)
+        small.convert("RGB").save(out, quality=88, subsampling=0, optimize=True) if solid else small.save(out, optimize=True)
     return out
 
 
@@ -216,7 +221,7 @@ def main():
         add(f"ch{ch['n']:02d}", chapter_html(ch))
     try:
         import ui_chapter
-        add("ui", P.doc(ui_chapter.html_chapter(P), "Chapter 29 / Using the App", FOOT_R, P.PILL_CSS))
+        add("ui", P.doc(ui_chapter.html_chapter(P), "Chapter 30 / Using the App", FOOT_R, P.PILL_CSS))
     except ImportError:
         print("note: no ui_chapter.py yet, skipping the UI chapter")
     add("zz_gallery", gallery_html())
@@ -225,7 +230,8 @@ def main():
     subprocess.run(["pdfunite"] + parts + [joined], check=True)
     shutil.copy(joined, OUT)
     shutil.copy(joined, OUT_WEB)
-    shutil.copy(joined, OUT_KIT)
+    if os.path.isdir(os.path.dirname(OUT_KIT)):   # not in a website-only checkout
+        shutil.copy(joined, OUT_KIT)
     print("wrote", OUT, "and copies in website/assets and press_kit/manuals")
     chk = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "docs-shots", "pdf_check.py"), OUT], capture_output=True, text=True)
     print(chk.stdout.strip())

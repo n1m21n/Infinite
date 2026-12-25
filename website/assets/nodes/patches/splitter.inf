@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Splitter: a starting patch for the Splitter node
 node 1 Utility Splitter
   id node

@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Feedback 3D: a starting patch for the Feedback 3D node
 node 1 3D Feedback 3D
   id node

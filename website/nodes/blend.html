@@ -123,7 +123,7 @@
           <p class="post-lede">Combines two images with a wide range of blend modes, Multiply, Screen, Overlay, and more, plus an opacity dial. This is how you layer a glowing shape over live video, or double-expose two textures.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/blend.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-blend">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#818CF8"><img src="../assets/nodes/hd/blend.webp" alt="The Blend node in Infinite, showing its inputs, controls and outputs." width="476" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#818CF8"><img src="../assets/nodes/hd/blend.webp" alt="The Blend node in Infinite, showing its inputs, controls and outputs." width="474" height="720" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Blend is a compositing node: it layers, masks and routes pictures. It takes picture in and gives picture out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> input</li><li><span class="np-kind" data-kind="picture">picture</span> input 2</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">mode</th><td>Normal, Darken, Multiply, Color Burn, Linear Burn, Darker Color, Lighten, Screen …</td><td>0</td></tr><tr><th scope="row">opacity</th><td>0 to 1</td><td>1</td></tr><tr><th scope="row">linear light</th><td>on or off</td><td>on</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Blend to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Blend: a starting patch for the Blend node
 node 1 Compositing Blend
   id node
@@ -158,7 +158,7 @@ cable out 0 node</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Blend on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More compositing nodes</h2><div class="rel-grid"><a class="rel-card" href="reaction-diffusion.html"><span class="mono">Compositing</span><b>Reaction Diffusion</b></a><a class="rel-card" href="layer-stack.html"><span class="mono">Compositing</span><b>Layer Stack</b></a><a class="rel-card" href="trails.html"><span class="mono">Compositing</span><b>Trails</b></a><a class="rel-card" href="switcher.html"><span class="mono">Compositing</span><b>Switcher</b></a><a class="rel-card" href="feedback.html"><span class="mono">Compositing</span><b>Feedback</b></a><a class="rel-card" href="remove-background.html"><span class="mono">Compositing</span><b>Remove Background</b></a><a class="rel-card" href="color-ramp.html"><span class="mono">Compositing</span><b>Color Ramp</b></a><a class="rel-card" href="curves.html"><span class="mono">Compositing</span><b>Curves</b></a></div></section>
       </div>

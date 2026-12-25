@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Palette: a starting patch for the Palette node
 node 1 Modulators Palette
   id node

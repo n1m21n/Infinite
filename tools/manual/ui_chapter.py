@@ -1,4 +1,4 @@
-"""Chapter 29 of the Node Field Guide: Using the App (panels, menus, dropdowns, right-click menus, settings).
+"""Chapter 30 of the Node Field Guide: Using the App (panels, menus, dropdowns, right-click menus, settings).
 
 Screenshots live in docs/ui_screenshots/. The window, menu, panel, settings and dialog shots are captured by
 tools/manual/ui_shots_offscreen.py (an off-screen run of the real app, 1600x1000 pt window, 2x; boxes for those are
@@ -69,7 +69,7 @@ def shot(name, caption, box=None, width="100%"):
 
 
 def gap_sections():
-    """Chapter 29 gaps found by tools/manual/coverage (docs/release/manual-coverage-2.0.md): the six panels with no page,
+    """Chapter 30 gaps found by tools/manual/coverage (docs/release/manual-coverage-2.0.md): the six panels with no page,
     the three settings tabs, every settings card and the dialogs. Menus, dropdowns and right-click menus are left out
     on purpose (2.0): the app labels them and they change too often to keep pictures of. Text is drafted from the source labels and tooltips; items marked VERIFY are
     checked against their capture when it lands (see docs/release/shot-plan-2.0.json)."""
@@ -142,7 +142,7 @@ def gap_sections():
 
 def html_chapter(P):
     b = []
-    b.append('<div class="kick">Chapter</div><div class="hand" style="font-size:40px;line-height:1">Twenty-nine</div>'
+    b.append('<div class="kick">Chapter</div><div class="hand" style="font-size:40px;line-height:1">Thirty</div>'
              '<h1>Using the App: Panels &amp; Settings</h1>'
              '<p class="lead">Everything around the nodes: the panels on the right, the strips along the bottom and the settings. '
              'Every picture here is a real screenshot of the app, taken by a script.</p>')

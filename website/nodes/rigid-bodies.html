@@ -123,16 +123,16 @@
           <p class="post-lede">Drops every separate piece of the input mesh as a rigid body (box, sphere or convex-hull collider) that falls, collides and stacks on a ground plane and optional walls. Mass, friction, bounce, damping, gravity, spin and a timed kick. The same patch plays back identically every time.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/rigid-bodies.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-rigid-bodies">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/rigid-bodies.webp" alt="The Rigid Bodies node in Infinite, showing its inputs, controls and outputs." width="476" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/rigid-bodies.webp" alt="The Rigid Bodies node in Infinite, showing its inputs, controls and outputs." width="239" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Rigid Bodies is a 3D node: it builds, changes or lights geometry that Render 3D turns into a picture. It takes 3D shape in and gives 3D shape out.</p>
           <h2 id="try-it">Try it</h2><p>Scatter a field of cubes and press Reset to drop them again.</p><p class="np-chain" aria-label="A chain that uses this node"><a class="np-step" href="cube.html">Cube</a><span class="np-arrow" aria-hidden="true">&rarr;</span><a class="np-step" href="rigid-bodies.html">Rigid Bodies</a><span class="np-arrow" aria-hidden="true">&rarr;</span><a class="np-step" href="render-3d.html">Render 3D</a></p>
           <h2 id="io">Inputs and outputs</h2>
-          <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> geo</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> out</li></ul></div></div>
-          <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">collider</th><td>Box, Sphere, Convex hull</td><td>0</td></tr><tr><th scope="row">mass</th><td>0.05 to 20</td><td>1</td></tr><tr><th scope="row">iterations</th><td>1 to 50</td><td>12</td></tr><tr><th scope="row">friction</th><td>0 to 1</td><td>0.5</td></tr><tr><th scope="row">bounce</th><td>0 to 1</td><td>0.200000003</td></tr><tr><th scope="row">linear damping</th><td>0 to 2</td><td>0.0199999996</td></tr><tr><th scope="row">angular damping</th><td>0 to 2</td><td>0.0500000007</td></tr><tr><th scope="row">gravity x</th><td>-30 to 30</td><td>0</td></tr><tr><th scope="row">gravity y</th><td>-30 to 30</td><td>-9.80000019</td></tr><tr><th scope="row">gravity z</th><td>-30 to 30</td><td>0</td></tr><tr><th scope="row">ground</th><td>on or off</td><td>on</td></tr><tr><th scope="row">ground height</th><td>-10 to 10</td><td>-1</td></tr><tr><th scope="row">walls</th><td>on or off</td><td>off</td></tr><tr><th scope="row">velocity x</th><td>-20 to 20</td><td>0</td></tr><tr><th scope="row">velocity y</th><td>-20 to 20</td><td>0</td></tr><tr><th scope="row">velocity z</th><td>-20 to 20</td><td>0</td></tr><tr><th scope="row">spin x</th><td>-20 to 20</td><td>0</td></tr><tr><th scope="row">spin y</th><td>-20 to 20</td><td>0</td></tr><tr><th scope="row">spin z</th><td>-20 to 20</td><td>0</td></tr><tr><th scope="row">kick time</th><td>0 to 20</td><td>0</td></tr><tr><th scope="row">kick x</th><td>-20 to 20</td><td>0</td></tr><tr><th scope="row">kick y</th><td>-20 to 20</td><td>0</td></tr><tr><th scope="row">kick z</th><td>-20 to 20</td><td>0</td></tr></tbody></table></div>
+          <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> geo</li><li><span class="np-kind" data-kind="3D shape">3D shape</span> walker</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> out</li></ul></div></div>
+          <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">collider</th><td>Box, Sphere, Convex hull</td><td>0</td></tr><tr><th scope="row">mass</th><td>0.05 to 20</td><td>1</td></tr><tr><th scope="row">iterations</th><td>1 to 50</td><td>12</td></tr><tr><th scope="row">friction</th><td>0 to 1</td><td>0.5</td></tr><tr><th scope="row">bounce</th><td>0 to 1</td><td>0.200000003</td></tr><tr><th scope="row">linear damping</th><td>0 to 2</td><td>0.0199999996</td></tr><tr><th scope="row">angular damping</th><td>0 to 2</td><td>0.0500000007</td></tr><tr><th scope="row">gravity x</th><td>-30 to 30</td><td>0</td></tr><tr><th scope="row">gravity y</th><td>-30 to 30</td><td>-9.80000019</td></tr><tr><th scope="row">gravity z</th><td>-30 to 30</td><td>0</td></tr><tr><th scope="row">ground</th><td>on or off</td><td>on</td></tr><tr><th scope="row">ground height</th><td>-10 to 10</td><td>-1</td></tr><tr><th scope="row">walls</th><td>on or off</td><td>off</td></tr><tr><th scope="row">velocity x</th><td>-20 to 20</td><td>0</td></tr><tr><th scope="row">velocity y</th><td>-20 to 20</td><td>0</td></tr><tr><th scope="row">velocity z</th><td>-20 to 20</td><td>0</td></tr><tr><th scope="row">spin x</th><td>-20 to 20</td><td>0</td></tr><tr><th scope="row">spin y</th><td>-20 to 20</td><td>0</td></tr><tr><th scope="row">spin z</th><td>-20 to 20</td><td>0</td></tr><tr><th scope="row">kick time</th><td>0 to 20</td><td>0</td></tr><tr><th scope="row">only body (0 = all)</th><td>0 to 256</td><td>0</td></tr><tr><th scope="row">kick x</th><td>-20 to 20</td><td>0</td></tr><tr><th scope="row">kick y</th><td>-20 to 20</td><td>0</td></tr><tr><th scope="row">kick z</th><td>-20 to 20</td><td>0</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Rigid Bodies to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Rigid Bodies: a starting patch for the Rigid Bodies node
 node 1 3D Rigid Bodies
   id node
@@ -140,17 +140,22 @@ node 1 3D Rigid Bodies
 end
 node 2 3D Cube
   id in0
-  pos 0 300
+  pos 0 220
 end
-node 3 3D Render 3D
+node 3 3D Cube
+  id in1
+  pos 0 510
+end
+node 4 3D Render 3D
   id view
   pos 1080 300
 end
-node 4 Utility Output
+node 5 Utility Output
   id out
   pos 1640 300
 end
 geo node 0 in0
+geo node 1 in1
 geo view 0 node
 cable out 0 view</code></pre>
         </div>
@@ -158,7 +163,7 @@ cable out 0 view</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Rigid Bodies on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More 3d nodes</h2><div class="rel-grid"><a class="rel-card" href="revolve.html"><span class="mono">3D</span><b>Revolve</b></a><a class="rel-card" href="sculpt.html"><span class="mono">3D</span><b>Sculpt</b></a><a class="rel-card" href="proximity-lines.html"><span class="mono">3D</span><b>Proximity Lines</b></a><a class="rel-card" href="sketch-3d.html"><span class="mono">3D</span><b>Sketch 3D</b></a><a class="rel-card" href="point-trails.html"><span class="mono">3D</span><b>Point Trails</b></a><a class="rel-card" href="sweep.html"><span class="mono">3D</span><b>Sweep</b></a><a class="rel-card" href="l-system.html"><span class="mono">3D</span><b>L-System</b></a><a class="rel-card" href="uv-project.html"><span class="mono">3D</span><b>UV Project</b></a></div></section>
       </div>

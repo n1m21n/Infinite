@@ -123,7 +123,7 @@
           <p class="post-lede">Repeats every incoming note a set number of times, each repeat spaced further apart, getting quieter and optionally shifting in pitch. The original note always plays first unchanged.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/note-echo.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-note-echo">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#4CD964"><img src="../assets/nodes/hd/note-echo.webp" alt="The Note Echo node in Infinite, showing its inputs, controls and outputs." width="423" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#4CD964"><img src="../assets/nodes/hd/note-echo.webp" alt="The Note Echo node in Infinite, showing its inputs, controls and outputs." width="653" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Note Echo is a note node: it makes, filters or changes notes before a synth plays them. It takes notes in and gives notes out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="notes">notes</span> notes</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="notes">notes</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">sync</th><td>Synced, Free</td><td>1</td></tr><tr><th scope="row">rate</th><td>0.02 to 2</td><td>0.150000006</td></tr><tr><th scope="row">repeats</th><td>1 to 8</td><td>3</td></tr><tr><th scope="row">decay</th><td>0 to 100</td><td>60</td></tr><tr><th scope="row">transpose</th><td>-12 to 12</td><td>0</td></tr><tr><th scope="row">Mute Dry</th><td>on or off</td><td>off</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Note Echo to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Note Echo: a starting patch for the Note Echo node
 node 1 Notes Note Echo
   id node
@@ -158,7 +158,7 @@ aud speakers 0 voice</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Note Echo on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More notes nodes</h2><div class="rel-grid"><a class="rel-card" href="glide.html"><span class="mono">Notes</span><b>Glide</b></a><a class="rel-card" href="quantizer.html"><span class="mono">Notes</span><b>Quantizer</b></a><a class="rel-card" href="humanizer.html"><span class="mono">Notes</span><b>Humanizer</b></a><a class="rel-card" href="gate.html"><span class="mono">Notes</span><b>Gate</b></a><a class="rel-card" href="note-router.html"><span class="mono">Notes</span><b>Note Router</b></a><a class="rel-card" href="velocity-curve.html"><span class="mono">Notes</span><b>Velocity Curve</b></a><a class="rel-card" href="note-merge.html"><span class="mono">Notes</span><b>Note Merge</b></a><a class="rel-card" href="pitch-bend.html"><span class="mono">Notes</span><b>Pitch Bend</b></a></div></section>
       </div>

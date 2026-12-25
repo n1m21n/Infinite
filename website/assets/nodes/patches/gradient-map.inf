@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Gradient Map: a starting patch for the Gradient Map node
 node 1 Compositing gradientmap
   id node

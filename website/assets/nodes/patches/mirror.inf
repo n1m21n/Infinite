@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Mirror: a starting patch for the Mirror node
 node 1 3D Mirror
   id node

@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Predictive Notes: a starting patch for the Predictive Notes node
 node 1 Prediction Predictive Notes
   id node

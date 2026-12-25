@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Tetrahedron: a starting patch for the Tetrahedron node
 node 1 3D Tetrahedron
   id node

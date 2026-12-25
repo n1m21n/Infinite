@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Pitch Shifter: a starting patch for the Pitch Shifter node
 node 1 AudioEffects Pitch Shifter
   id node

@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Random: a starting patch for the Random node
 node 1 Modulators Random
   id node

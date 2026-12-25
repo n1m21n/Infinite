@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Diffuse Glow: a starting patch for the Diffuse Glow node
 node 1 Effects diffuseglow
   id node

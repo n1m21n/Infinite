@@ -123,7 +123,7 @@
           <p class="post-lede">Moves the pitch up or down in semitones without changing the speed. Grain size trades smoothness for tracking. There is no formant correction, so big shifts also change the timbre: voices sound chipmunk or deep.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/pitch-shifter.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-pitch-shifter">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#53C7E3"><img src="../assets/nodes/hd/pitch-shifter.webp" alt="The Pitch Shifter node in Infinite, showing its inputs, controls and outputs." width="806" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#53C7E3"><img src="../assets/nodes/hd/pitch-shifter.webp" alt="The Pitch Shifter node in Infinite, showing its inputs, controls and outputs." width="1225" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Pitch Shifter is an audio effect: it changes the sound that flows through it. It takes audio in and gives audio out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="audio">audio</span> audio</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="audio">audio</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">mix</th><td>0 to 1</td><td>1</td></tr><tr><th scope="row">pitch</th><td>-24 to 24</td><td>0</td></tr><tr><th scope="row">grain</th><td>10 to 250</td><td>80</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Pitch Shifter to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Pitch Shifter: a starting patch for the Pitch Shifter node
 node 1 AudioEffects Pitch Shifter
   id node
@@ -153,7 +153,7 @@ aud speakers 0 node</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Pitch Shifter on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More audio effects nodes</h2><div class="rel-grid"><a class="rel-card" href="stereo.html"><span class="mono">Audio effects</span><b>Stereo</b></a><a class="rel-card" href="chorus.html"><span class="mono">Audio effects</span><b>Chorus</b></a><a class="rel-card" href="drive.html"><span class="mono">Audio effects</span><b>Drive</b></a><a class="rel-card" href="flanger.html"><span class="mono">Audio effects</span><b>Flanger</b></a><a class="rel-card" href="reverb.html"><span class="mono">Audio effects</span><b>Reverb</b></a><a class="rel-card" href="phaser.html"><span class="mono">Audio effects</span><b>Phaser</b></a><a class="rel-card" href="delay.html"><span class="mono">Audio effects</span><b>Delay</b></a><a class="rel-card" href="bitcrush.html"><span class="mono">Audio effects</span><b>Bitcrush</b></a></div></section>
       </div>

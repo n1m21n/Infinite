@@ -123,7 +123,7 @@
           <p class="post-lede">Playable resynthesis: a loaded sample is analysed once into tracked partials plus the noise they leave behind, then every note plays it back additively at the note&#x27;s pitch. Transposing keeps the sample&#x27;s formants where they were, so a voice an octave up still sounds like the same voice. Partials thins the stack from the top and morph crossfades between sets.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/partials.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-partials">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#6992F6"><img src="../assets/nodes/hd/partials.webp" alt="The Partials node in Infinite, showing its inputs, controls and outputs." width="847" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#6992F6"><img src="../assets/nodes/hd/partials.webp" alt="The Partials node in Infinite, showing its inputs, controls and outputs." width="1290" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Partials is a synth: it turns notes into sound. It takes notes in and gives audio out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="notes">notes</span> notes</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="audio">audio</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">pitch</th><td>-24 to 24</td><td>0</td></tr><tr><th scope="row">formant</th><td>-12 to 12</td><td>0</td></tr><tr><th scope="row">partials</th><td>1 to 48</td><td>48</td></tr><tr><th scope="row">morph</th><td>0 to 1</td><td>0</td></tr><tr><th scope="row">speed</th><td>0.1 to 4</td><td>1</td></tr><tr><th scope="row">noise</th><td>0 to 2</td><td>1</td></tr><tr><th scope="row">release</th><td>1 to 5000</td><td>300</td></tr><tr><th scope="row">volume</th><td>0 to 1</td><td>0.800000012</td></tr><tr><th scope="row">loop</th><td>on or off</td><td>off</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Partials to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Partials: a starting patch for the Partials node
 node 1 Synths Partials
   id node
@@ -153,7 +153,7 @@ aud speakers 0 node</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Partials on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More synths nodes</h2><div class="rel-grid"><a class="rel-card" href="generate-samples.html"><span class="mono">Synths</span><b>Generate Samples</b></a><a class="rel-card" href="piano.html"><span class="mono">Synths</span><b>Piano</b></a><a class="rel-card" href="fm.html"><span class="mono">Synths</span><b>FM</b></a><a class="rel-card" href="string.html"><span class="mono">Synths</span><b>String</b></a><a class="rel-card" href="wind.html"><span class="mono">Synths</span><b>Wind</b></a><a class="rel-card" href="looper.html"><span class="mono">Synths</span><b>Looper</b></a><a class="rel-card" href="mpc.html"><span class="mono">Synths</span><b>MPC</b></a><a class="rel-card" href="drum-sequencer.html"><span class="mono">Synths</span><b>Drum Sequencer</b></a></div></section>
       </div>

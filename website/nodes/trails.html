@@ -123,7 +123,7 @@
           <p class="post-lede">Two related nodes that feed a frame back into itself with a slight zoom, spin, or fade, the same trick behind classic video-feedback tunnels. Every new stroke or shape leaves a trail that spirals off into infinity.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/trails.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-feedback-trails">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#818CF8"><img src="../assets/nodes/hd/trails.webp" alt="The Trails node in Infinite, showing its inputs, controls and outputs." width="476" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#818CF8"><img src="../assets/nodes/hd/trails.webp" alt="The Trails node in Infinite, showing its inputs, controls and outputs." width="474" height="720" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Trails is a compositing node: it layers, masks and routes pictures. It takes picture in and gives picture out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> input</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">decay</th><td>0.5 to 0.999</td><td>0.920000017</td></tr><tr><th scope="row">zoom</th><td>0.9 to 1.1</td><td>1</td></tr><tr><th scope="row">rotate</th><td>-5.73 to 5.73</td><td>0</td></tr><tr><th scope="row">drift x</th><td>-0.02 to 0.02</td><td>0</td></tr><tr><th scope="row">drift y</th><td>-0.02 to 0.02</td><td>0</td></tr><tr><th scope="row">hue shift</th><td>-0.05 to 0.05</td><td>0</td></tr><tr><th scope="row">blend</th><td>Max, Add, Screen</td><td>0</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Trails to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Trails: a starting patch for the Trails node
 node 1 Compositing Trails
   id node
@@ -153,7 +153,7 @@ cable out 0 node</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Trails on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More compositing nodes</h2><div class="rel-grid"><a class="rel-card" href="feedback.html"><span class="mono">Compositing</span><b>Feedback</b></a><a class="rel-card" href="reaction-diffusion.html"><span class="mono">Compositing</span><b>Reaction Diffusion</b></a><a class="rel-card" href="remove-background.html"><span class="mono">Compositing</span><b>Remove Background</b></a><a class="rel-card" href="blend.html"><span class="mono">Compositing</span><b>Blend</b></a><a class="rel-card" href="color-ramp.html"><span class="mono">Compositing</span><b>Color Ramp</b></a><a class="rel-card" href="layer-stack.html"><span class="mono">Compositing</span><b>Layer Stack</b></a><a class="rel-card" href="curves.html"><span class="mono">Compositing</span><b>Curves</b></a><a class="rel-card" href="switcher.html"><span class="mono">Compositing</span><b>Switcher</b></a></div></section>
       </div>

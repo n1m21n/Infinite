@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Blend Audio: a starting patch for the Blend Audio node
 node 1 Utility Blend Audio
   id node

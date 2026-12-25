@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Shape: a starting patch for the Shape node
 node 1 Source Shape
   id node

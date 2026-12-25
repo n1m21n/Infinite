@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Supershape: a starting patch for the Supershape node
 node 1 3D Supershape
   id node

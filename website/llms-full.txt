@@ -1771,6 +1771,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Audio Analyze](https://infinitedevices.org/nodes/audio-analyze.html): Listens to any audio and splits it into 8 frequency bands plus a transient onset trigger, the node that lets visuals genuinely react to music, band by band, hit by hit.
 - [Audio Color Ramp](https://infinitedevices.org/nodes/audio-color-ramp.html): Splits incoming audio into up to 8 frequency bands and maps each one to a color, Intensity mode glows a stop brighter with its band's energy, Expansion widens it, and Spectrum paints a continuous FFT sweep across the palette.
 - [Audio Displacement](https://infinitedevices.org/nodes/audio-displacement.html): Deforms a mesh in real time from live audio, with five modes: waveform push, FFT-spectrum warp, concentric ripples, Chladni-plate standing-wave patterns, or a straight axis push.
+- [Audio Feedback](https://infinitedevices.org/nodes/audio-feedback.html): Lets sound loop back into its own patch safely. Gain sets how much returns, Damping takes the edge off each pass and Safety Limit keeps a runaway loop from getting loud.
 - [Audio File](https://infinitedevices.org/nodes/audio-file.html): Loads and plays back an audio file independently of the live mic/line input, exposing the same analysis taps as live input so a backing track can drive visuals deterministically.
 - [Audio Filter](https://infinitedevices.org/nodes/audio-filter.html): A classic analog-style filter with 12 types on tap, low-pass and high-pass at 12/24/36 dB per octave, band-pass, notch, shelves, and peak, with an envelope follower for auto-wah and a sidechain input so another sound can sweep the cutoff for you.
 - [Audio In](https://infinitedevices.org/nodes/audio-in.html): Taps the computer's live input device (microphone or line-in) and brings it into the patch, with a gain trim and its own input-level meter.
@@ -1808,6 +1809,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Crescent](https://infinitedevices.org/nodes/crescent.html): A crescent-moon shape, made by subtracting one circle from another. Move the two circles apart and the crescent fattens or thins.
 - [Crop](https://infinitedevices.org/nodes/crop.html): Trims the picture from each edge: Left, Right, Top and Bottom. Outside decides what fills the cut-away area: it stays transparent, the kept part zooms to fill the frame, or it takes a Fill colour.
 - [Cross](https://infinitedevices.org/nodes/cross.html): A plus-sign shape.
+- [Crystallize](https://infinitedevices.org/nodes/crystallize.html): Breaks a picture into crystal cells. Each cell takes the one colour found at its seed, so a photo turns into stained glass. Cell Size sets how big the pieces are.
 - [Cube](https://infinitedevices.org/nodes/cube.html): A subdivided cube or box, the Geometry node set to Cube.
 - [Curve](https://infinitedevices.org/nodes/curve.html): Generates a spline that works two ways: as visible tube geometry (adjustable radius, sides, taper) and as a path other nodes can follow.
 - [Curve Ops](https://infinitedevices.org/nodes/curve-ops.html): Curve in, curve out.
@@ -1822,13 +1824,14 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Delete](https://infinitedevices.org/nodes/delete.html): Removes the faces marked by an upstream Select node (or the instances, when it sits after Instance on Points). Turn on keep selected instead to flip it: everything except the selection goes, and only the selection stays.
 - [Depth Projection](https://infinitedevices.org/nodes/depth-projection.html): Turns a depth map, plus an optional colour image, into a 3D point cloud or a triangulated surface. It supports pinhole camera, planar, radial and cylindrical projections, depth curves, and edge tearing.
 - [Difference](https://infinitedevices.org/nodes/difference.html): Boolean difference: subtracts every input after the first from the first, like a cookie cutter.
+- [Diffuse](https://infinitedevices.org/nodes/diffuse.html): Swaps every pixel with a random neighbour inside Radius, so edges go grainy and soft without going out of focus. Darken Only and Lighten Only keep just the swaps that darken or lighten.
 - [Diffuse Glow](https://infinitedevices.org/nodes/diffuse-glow.html): Two related nodes that make bright areas glow and bleed light into their surroundings, the way a real camera lens does when it looks at something dazzling. One of the fastest ways to make flat visuals feel expensive.
 - [Disc](https://infinitedevices.org/nodes/disc.html): A flat filled circle mesh, as opposed to Cylinder, which has height.
 - [Displace](https://infinitedevices.org/nodes/displace.html): Pushes each pixel by a map: the red and green of a second image, or a built-in animated wave if nothing is patched. Map Scale sets how big the map is.
 - [Displacement](https://infinitedevices.org/nodes/displacement.html): Physically pushes a mesh's vertices using a texture, real 3D geometry displacement, distinct from the 2D Displace/Liquify image filters, which only warp a flat image and never move actual geometry.
 - [Distribute Points in Grid](https://infinitedevices.org/nodes/distribute-points-in-grid.html): Generates a plain rectangular lattice of points from scratch, no geometry input needed, with adjustable count, spacing, jitter, and per-point size.
 - [Distribute Points on Faces](https://infinitedevices.org/nodes/distribute-points-on-faces.html): Scatters points evenly across the surface area of an input mesh (area-weighted, not vertex-based) so coverage stays uniform even on meshes with uneven face sizes.
-- [dither](https://infinitedevices.org/nodes/dither.html): Reduces the image to a few levels per channel like Posterize, but spreads the rounding error as a fixed pattern, so gradients keep their tone instead of banding.
+- [Dither](https://infinitedevices.org/nodes/dither.html): Reduces the image to a few levels per channel like Posterize, but spreads the rounding error as a fixed pattern, so gradients keep their tone instead of banding.
 - [Dodecahedron](https://infinitedevices.org/nodes/dodecahedron.html): A twelve-faced platonic solid with pentagon faces. It is the rounder of the classic solids and reads almost like a ball.
 - [Draw](https://infinitedevices.org/nodes/draw.html): A live paint canvas right inside the node graph, soft round, hard round, square, spray, chalk, and ink-bleed brushes, plus a dedicated eraser toggle.
 - [Drift](https://infinitedevices.org/nodes/drift.html): Learns where you leave each knob and how fast you move it, then keeps the knob going after you let go: it settles into your usual places and wanders between them at your pace.
@@ -1848,8 +1851,11 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Exposure](https://infinitedevices.org/nodes/exposure.html): Brightens or darkens the picture in camera stops. Each stop doubles or halves the light.
 - [Extrude](https://infinitedevices.org/nodes/extrude.html): Extrudes every face of the input mesh along its own normal by Distance, with Inset shrinking each face first.
 - [Face Track](https://infinitedevices.org/nodes/face-track.html): Tracks one face into modulators: head position, turn, nod and tilt, each eye open or closed, brows, mouth open, smile, and where the eyes look. Needs the Tracking pack from Settings > Extensions.
+- [Facet](https://infinitedevices.org/nodes/facet.html): Groups neighbouring pixels that look alike into flat patches of one colour, so a photo reads like it was blocked in with a brush. It has no settings: drop it in and it works.
 - [Feedback](https://infinitedevices.org/nodes/feedback.html): Two related nodes that feed a frame back into itself with a slight zoom, spin, or fade, the same trick behind classic video-feedback tunnels. Every new stroke or shape leaves a trail that spirals off into infinity.
 - [Feedback 3D](https://infinitedevices.org/nodes/feedback-3d.html): A one-frame delay for geometry, so a 3D chain can loop back on itself.
+- [Fibers](https://infinitedevices.org/nodes/fibers.html): Weaves a cloth of fibres between a Foreground and a Background colour. Variance sets how much the threads differ, Strength how long they run and Seed deals a new pattern.
+- [Field Blur](https://infinitedevices.org/nodes/field-blur.html): Two pins, A and B, each with its own amount of blur. The picture fades smoothly from one amount to the other, which is a quick way to fake depth in a flat image.
 - [Field Effect](https://infinitedevices.org/nodes/field-effect.html): Runs a Field kernel once per audio sample as a custom effect you write yourself, declare a bit of state for a delay line or filter memory, declare a param for an automatic modulatable knob, and write the DSP math directly instead of hunting for the right built-in.
 - [Field Modifier](https://infinitedevices.org/nodes/field-modifier.html): Runs your kernel once per vertex of an incoming mesh, letting you rewrite position, normal, color, or any custom attribute with plain math instead of picking from a fixed deformer list.
 - [Field Modulator](https://infinitedevices.org/nodes/field-modulator.html): A modulator written in Field code.
@@ -1861,8 +1867,10 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Flanger](https://infinitedevices.org/nodes/flanger.html): The jet-plane swoosh: a very short delay with feedback, swept in time, which makes a moving comb of notches. Feedback past zero gives a hollower, nasal tone.
 - [Fluid](https://infinitedevices.org/nodes/fluid.html): GPU stable fluids with multigrid pressure, vorticity, obstacles, a force input and a built-in stirrer. Ink or any image is carried along by the flow.
 - [FM](https://infinitedevices.org/nodes/fm.html): A 4-operator FM synth: four sine operators wired by one of 11 algorithms, from a 4>3>2>1 stack to four carriers side by side.
+- [Forest](https://infinitedevices.org/nodes/forest.html): A forest that plants itself on a Terrain.
 - [Formant Filter](https://infinitedevices.org/nodes/formant-filter.html): Three bandpass filters tuned to the formants of a vowel, morphed A-E-I-O-U by the vowel knob. It makes any sound speak like a vowel, not only voices.
 - [Formula](https://infinitedevices.org/nodes/formula.html): A shader playground with more than two dozen ready-made looks baked in, plasma fields, Mandelbrot and Julia fractals, Truchet tiles, Voronoi cells, phyllotaxis spirals, each with four knobs you can wire up to anything else in the patch.
+- [Fragment](https://infinitedevices.org/nodes/fragment.html): Lays four copies of the picture over each other, nudged up, down, left and right by Distance. The result is a shaky double exposure.
 - [Frequency Shifter](https://infinitedevices.org/nodes/frequency-shifter.html): Moves every partial up or down by the same number of Hz, so the harmonics no longer line up: alien, barber-pole or inharmonic. Unlike Pitch Shifter, the intervals break.
 - [Fur](https://infinitedevices.org/nodes/fur.html): Grows strands on the faces as thin ribbons: fur, fleece, grass or hair.
 - [Gain](https://infinitedevices.org/nodes/gain.html): A simple audio level control: one dB knob raises or lowers the volume of the signal running through it, with an inline meter showing the output level.
@@ -1885,6 +1893,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Heart](https://infinitedevices.org/nodes/heart.html): A heart-shaped outline.
 - [Helix](https://infinitedevices.org/nodes/helix.html): A helical tube spiralling around an axis, the Geometry node set to Helix.
 - [Hexagon](https://infinitedevices.org/nodes/hexagon.html): A six-sided regular polygon. It is a Polygon with Sides locked at six, for when you simply want honeycomb geometry with one less thing to dial in.
+- [HSB HSL](https://infinitedevices.org/nodes/hsb-hsl.html): Rewrites the red, green and blue channels as hue, saturation and brightness (or lightness), or turns such channels back into a normal picture. It lets any other node work on hue alone.
 - [Humanizer](https://infinitedevices.org/nodes/humanizer.html): Adds random imperfection to a note stream with two independent knobs: timing jitter (when a note actually fires) and velocity jitter (how hard it hits). Both default to off.
 - [Icosphere](https://infinitedevices.org/nodes/icosphere.html): A sphere built from subdivided triangles, the Geometry node set to Icosphere.
 - [Image Analyze](https://infinitedevices.org/nodes/image-analyze.html): The visual mirror of Audio Analyze, reads brightness, color channels, saturation, hue, motion, and where the action is happening on screen, turning all of it into modulation.
@@ -1894,6 +1903,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Instance on Points](https://infinitedevices.org/nodes/instance-on-points.html): Stamps a copy of one mesh onto the points of another, turning a single object into a scattered crowd drawn as GPU instances, one draw call for thousands of copies.
 - [Intersect](https://infinitedevices.org/nodes/intersect.html): Boolean intersection: keeps only the volume where all the closed, manifold input solids overlap.
 - [Invert](https://infinitedevices.org/nodes/invert-compositing.html): Mirrors an input modulator around a low/high pivot, so rises become falls and vice versa, and it still behaves correctly on signals that run outside the usual 0..1 range.
+- [Iris Blur](https://infinitedevices.org/nodes/iris-blur.html): Keeps an ellipse sharp and softens the rest, so the eye goes where you want it. Center and Radius place the ellipse and Feather sets how gently the blur begins.
 - [Join Geometry](https://infinitedevices.org/nodes/join-geometry.html): Merges up to four geometry inputs into a single mesh, using plain concatenation or real CSG Union/Intersect/Difference. Each input's own transform is baked in before combining.
 - [Kaleidoscope](https://infinitedevices.org/nodes/kaleidoscope.html): Slices the frame into mirrored wedges around a center point, instantly turning ordinary footage into a mandala.
 - [Key-Snap](https://infinitedevices.org/nodes/key-snap.html): Moves every spectral peak of the sound to the nearest note of a scale, so chords and layered sources stay in key.
@@ -1902,11 +1912,15 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [L-System](https://infinitedevices.org/nodes/l-system.html): Grows a plant or fractal from text. Type an axiom and rewrite rules, set the angle and the number of generations, and a 3D turtle draws it as a tube mesh and a followable curve.
 - [Layer Stack](https://infinitedevices.org/nodes/layer-stack.html): A multi-layer compositor with per-layer blend mode, opacity, and visibility, think of it as a mini layers panel living inside your node graph, for building a full scene from separate pieces without a tangle of individual Blend nodes.
 - [Lens Distortion](https://infinitedevices.org/nodes/lens-distortion.html): Simulates a camera lens. Barrel bows the picture in or out, Chromatic splits the colours for fringing, and Zoom scales the result.
+- [Lens Flare](https://infinitedevices.org/nodes/lens-flare.html): Adds a camera flare at a point you place: a hot core, rays, a halo and ghosts that line up through the middle of the frame. Lens picks the style and Brightness how strong it is.
 - [LFO](https://infinitedevices.org/nodes/lfo.html): A slow, repeating wave, sine, triangle, saw up, saw down, square, or sample-and-hold, that you plug into almost any knob in the patch to make it move on its own, in time with the music if you like.
 - [Light](https://infinitedevices.org/nodes/light.html): Defines a single light source for Render 3D, Directional, Point, Sun, Ambient, or Spot, with azimuth/elevation/distance placement, color, intensity, falloff, and cone angle/softness for spots.
+- [Lighting Effects](https://infinitedevices.org/nodes/lighting-effects.html): Lights a flat picture with a Point, Spot or Infinite light and reads its brightness as bumps, so a scan or a painting gets real relief. Gloss adds a shine and Ambience sets the light that is always there.
 - [Limiter](https://infinitedevices.org/nodes/limiter.html): A brickwall limiter: nothing passes above its ceiling. Gain pushes the signal into it, Release sets how fast it recovers, and the meter shows how much it is holding back.
 - [Line](https://infinitedevices.org/nodes/line.html): A straight stroked line with no fill inside.
+- [Liquid](https://infinitedevices.org/nodes/liquid.html): Simulated water, honey and everything between.
 - [Liquify](https://infinitedevices.org/nodes/liquify.html): Warps the image with a smooth, flowing animated distortion like moving liquid, shaped by Amount, Scale, and Speed.
+- [Logic Gate](https://infinitedevices.org/nodes/logic-gate.html): Makes yes-or-no decisions from two moving values.
 - [Lookup](https://infinitedevices.org/nodes/lookup.html): Recolours the picture using a second image as a colour strip: each pixel's brightness picks a colour from that strip. Offset shifts the pick, Mix blends with the original.
 - [Looper](https://infinitedevices.org/nodes/looper.html): A live audio looper.
 - [Luma Key](https://infinitedevices.org/nodes/luma-key.html): Keys out a range of brightness (Low to High) instead of a colour, with Softness at the edges and Invert to flip which range is kept. The show option previews the matte.
@@ -1929,6 +1943,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Mesh to Points](https://infinitedevices.org/nodes/mesh-to-points.html): Samples a mesh's vertices as a point cloud, ready for Instance on Points or Metaballs.
 - [Metaballs](https://infinitedevices.org/nodes/metaballs.html): Generates blobs that smoothly merge into one another rather than intersecting with hard edges, surfaced via marching cubes over a summed field of up to 8 balls.
 - [Metallic](https://infinitedevices.org/nodes/metallic.html): A physical model of struck and plucked metal: bells, gongs, bars, plates, chimes and tines. The material picks the body, and the strike sets how bright it rings.
+- [Mezzotint](https://infinitedevices.org/nodes/mezzotint.html): Turns each colour channel into pixels that are fully on or fully off, scattered against a random screen. Type picks dots, lines or strokes, like an old engraving plate.
 - [MIDI CC](https://infinitedevices.org/nodes/midi-cc.html): MIDI Learn for a single physical control on your USB MIDI hardware, click Learn, twist the knob, and it remembers that device's exact channel and controller number.
 - [MIDI File](https://infinitedevices.org/nodes/midi-file.html): Plays a Standard MIDI File as a note source.
 - [MIDI Notes](https://infinitedevices.org/nodes/midi-notes.html): The note source, reads live MIDI input and turns it into note events for the rest of the chain, with a channel selector, a transpose knob, a velocity scale, and an option to snap incoming notes to the global key/scale.
@@ -1968,6 +1983,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Null Modulator](https://infinitedevices.org/nodes/null-modulator.html): A zero-cost pass-through junction for a modulator cable, useful as a named point in a chain where you can read a live value meter or branch one signal to several destinations.
 - [Ocean](https://infinitedevices.org/nodes/ocean.html): A simulated ocean surface mesh built from Gerstner-style waves.
 - [Octahedron](https://infinitedevices.org/nodes/octahedron.html): An eight-faced platonic solid: two pyramids joined at the base, like a diamond.
+- [Oil Paint](https://infinitedevices.org/nodes/oil-paint.html): Flattens a picture into brush-sized patches, then lights the ridges of the strokes. Stylization sets the size of the patches, Shine how glossy the paint looks and Angle where the light comes from.
 - [Opacity](https://infinitedevices.org/nodes/opacity.html): Fades the whole picture's transparency without tinting it. The fade stays with the picture as it goes down the chain.
 - [Optical Flow](https://infinitedevices.org/nodes/optical-flow.html): How far each part of the picture moved since the last frame, as a vector per pixel (red and green carry x and y, blue is speed).
 - [OSC Receive](https://infinitedevices.org/nodes/osc-receive.html): Listens on a network port for OSC messages matching an address pattern and reports the last value received as a modulator, remapped to a low/high range, it patches in exactly like an LFO or Random node, just driven by another app or device instead.
@@ -1979,6 +1995,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Partials](https://infinitedevices.org/nodes/partials.html): Playable resynthesis: a loaded sample is analysed once into tracked partials plus the noise they leave behind, then every note plays it back additively at the note's pitch.
 - [Particle System](https://infinitedevices.org/nodes/particle-system.html): Spawns and simulates a stream of moving points with adjustable emit rate, lifetime, initial speed, and turbulence, sparks, dust, snow, or drifting motes, all reacting in real time.
 - [Path](https://infinitedevices.org/nodes/path.html): Moves a point along a shape over time, Circle, Line, Figure Eight, Helix, Spiral, or Lissajous, outputting separate X, Y, Z, and progress channels, tempo-synced by default.
+- [Path Blur](https://infinitedevices.org/nodes/path-blur.html): Motion blur that can follow a curve. Length and Angle set the stroke and Bend bows it, so a still picture looks like it is swinging past the camera.
 - [Pattern](https://infinitedevices.org/nodes/pattern.html): A 16-step sequencer whose value steps through hand-set slots once per set beat length, looping back to the start, with a smoothing option to ease between adjacent steps instead of jumping.
 - [PaulStretch](https://infinitedevices.org/nodes/paulstretch.html): Stretches any audio file up to 1000 times longer without changing its pitch, turning a two-second vocal snippet into an hours-long, slowly shifting ambient texture.
 - [Phaser](https://infinitedevices.org/nodes/phaser.html): Sweeps a chain of allpass filters to carve moving notches into the sound. Order sets how many notches, from a gentle shimmer to a deep swirl.
@@ -1992,6 +2009,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Plane](https://infinitedevices.org/nodes/plane.html): A flat subdivided plane, the Geometry node set to Plane.
 - [Plugin](https://infinitedevices.org/nodes/plugin.html): Loads any Audio Unit you already own, synth or effect, right into the graph, with its native interface and up to 32 of its parameters exposed for modulation like any other Infinite node.
 - [Point Trails](https://infinitedevices.org/nodes/point-trails.html): Draws where each point has been.
+- [Pointillize](https://infinitedevices.org/nodes/pointillize.html): Repaints the picture as loose round dots of its own colours over a background colour. Cell Size sets how far apart the dots sit.
 - [Points to Vertices](https://infinitedevices.org/nodes/points-to-vertices.html): Converts an incoming point cloud into a bare mesh made only of vertices, no edges, no faces, so cloud data can re- enter mesh-only operators like Merge by Distance.
 - [Polygon](https://infinitedevices.org/nodes/polygon.html): A regular polygon, and Sides sets how many. Three is a triangle, five a pentagon, and a high number slides toward a circle.
 - [Pose Track](https://infinitedevices.org/nodes/pose-track.html): Tracks one person's body into modulators: head, both wrists, how high each arm is raised, how far apart the wrists are, lean and distance. Keep the upper body in view. Needs the Tracking pack from Settings > Extensions.
@@ -2015,6 +2033,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Range to Range](https://infinitedevices.org/nodes/range-to-range.html): Linearly remaps an input modulator from one span to a different output span, with an option to clamp the result inside the output bounds.
 - [Reaction Diffusion](https://infinitedevices.org/nodes/reaction-diffusion.html): Simulates the same Gray-Scott chemistry that grows animal spots, coral, and cellular patterns in nature, feed it a nudge and organic, living patterns spread and evolve on their own.
 - [Rectangle](https://infinitedevices.org/nodes/rectangle.html): A filled or stroked rectangle with an optional corner radius. The simplest building block for panels, bars, frames, and mattes.
+- [Reduce Noise](https://infinitedevices.org/nodes/reduce-noise.html): Cleans up a grainy picture. It smooths brightness noise only between similar pixels, averages colour noise away and then sharpens lightly. Preserve Details decides how much edge it protects.
+- [Relight](https://infinitedevices.org/nodes/relight.html): Moves the lamp in a photo after it was taken. It reads the shading already in the picture and swaps it for a light you place with Angle and Elevation. Warmth tints the lamp and Softness sets how broad the shading is.
 - [Remove Background](https://infinitedevices.org/nodes/remove-background.html): Uses Apple's on-device Vision framework to cut a subject or person cleanly out of a live camera feed, no green screen required.
 - [Render 3D](https://infinitedevices.org/nodes/render-3d.html): The camera and lighting engine that turns every 3D node into a real picture, physically-based Cook-Torrance/GGX materials, ACES tonemapping, and MSAA antialiasing, all live, with up to 4 geometry inputs plus camera, light, and HDRI.
 - [Resonator Bank](https://infinitedevices.org/nodes/resonator-bank.html): Up to 16 band-pass resonators running side by side, forming a tuned bank of ringing filters, including a metallic tuning mode. Feed it noise or drums and it rings like a struck bell or plate.
@@ -2029,8 +2049,10 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Rounded Cube](https://infinitedevices.org/nodes/rounded-cube.html): A cube with soft edges and corners. Corner radius sets how rounded it gets, from sharp-edged to almost a sphere.
 - [Rounded Rect](https://infinitedevices.org/nodes/rounded-rect.html): A rectangle with rounded corners. It is the same as Rectangle, but the corner radius gets its own control so you can animate it directly.
 - [Sampler](https://infinitedevices.org/nodes/sampler.html): Load a file or record incoming audio, then play it back one-shot or looping (forward, reversed, or ping-pong) with independent pitch, finetune, and varispeed, and two playback lanes, polyphonic (MIDI-driven) and monophonic (free- running).
+- [Sand](https://infinitedevices.org/nodes/sand.html): Simulated sand and snow. Grains fall, slide and come to rest at the Sand Angle, and damp sand holds its shape. Switch Matter to Snow and it packs hard where it is pressed and crumbles where it is pulled.
 - [Saturator](https://infinitedevices.org/nodes/saturator.html): Three saturation stages, each with its own curve (tube, tape, diode, fold, rectify, crush) and amount.
 - [Scene 2D](https://infinitedevices.org/nodes/scene-2d.html): The 2D View's document: a page that stacks node outputs, shapes, text, paint and groups into one picture at the document's size.
+- [Screen Point](https://infinitedevices.org/nodes/screen-point.html): Tells you where a point on a 3D object lands in the finished picture. It gives x and y for Text's position and a visible value for its opacity, so a label stays stuck to a moving part and fades when something covers it.
 - [Screw](https://infinitedevices.org/nodes/screw.html): Sweeps a profile around an axis in a spiral. Steps sets the smoothness, Turns the number of revolutions, Rise per turn the pitch, and Radius pushes the sweep outward.
 - [Sculpt](https://infinitedevices.org/nodes/sculpt.html): Holds a sculpt painted in the 3D View.
 - [Select](https://infinitedevices.org/nodes/select.html): Marks a subset of faces so the operations after it act on just those.
@@ -2059,12 +2081,15 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Shade Voronoi](https://infinitedevices.org/nodes/shade-voronoi.html): Cell noise on the coordinate patched into Vector (Generated when empty), times Scale (0.1 to 32, default 5).
 - [Shadertoy](https://infinitedevices.org/nodes/shadertoy.html): Runs a shader pasted from shadertoy.com as it is: the mainImage code, Buffers A to D and the Common tab, all live.
 - [Shape](https://infinitedevices.org/nodes/shape.html): Draws crisp, perfectly smooth vector shapes out of pure math, 20 primitives from simple circles and stars to hearts, gears, and blobs, no pixelation no matter how big you scale them.
+- [Shape Blur](https://infinitedevices.org/nodes/shape-blur.html): A blur with a shape. Bright points open up into circles, hexagons, stars, hearts or squares, like the bokeh of a lens. Radius sets how large they grow.
 - [Shape Resonator](https://infinitedevices.org/nodes/shape-resonator.html): Rings the vibration modes of the shape on its 'shape' pin, like striking that object.
 - [Show Alpha](https://infinitedevices.org/nodes/show-alpha.html): Shows the alpha channel as a plain greyscale picture: white is solid, black is transparent.
 - [Sketch](https://infinitedevices.org/nodes/sketch.html): Draws an image from a JavaScript sketch you write in the node, with loops, arrays and recursion and a p5.js-style API (rect, circle, line, beginShape, push/pop, translate, rotate, text).
 - [Sketch 3D](https://infinitedevices.org/nodes/sketch-3d.html): Builds 3D geometry from a JavaScript sketch: box, sphere, cylinder, cone, torus, tube and beginShape/vertex/endShape, moved with translate, rotate and scale.
 - [Slicer](https://infinitedevices.org/nodes/slicer.html): Chops a loaded or recorded sample into slices, either by onset detection or by a grid locked to the transport tempo, and maps them chromatically across the keyboard starting at middle C, the classic MPC/Simpler-style chop workflow.
 - [Slideshow](https://infinitedevices.org/nodes/slideshow.html): Steps through a folder of images on a beat interval, with an optional crossfade between them. Point it at a folder and it becomes a self-running photo reel locked to the tempo.
+- [Smart Blur](https://infinitedevices.org/nodes/smart-blur.html): Smooths only the pixels whose brightness is close to their neighbours, so skin and skies soften while edges stay crisp. Edge Only shows the edges it found in white on black; Edge Overlay draws them over the picture.
+- [Smoke](https://infinitedevices.org/nodes/smoke.html): Simulated smoke and fire, drawn over the picture on its image pin.
 - [Smooth](https://infinitedevices.org/nodes/smooth.html): Relaxes each vertex toward its neighbours, so the mesh softens. Iterations and Strength control how much.
 - [Smoothing](https://infinitedevices.org/nodes/smoothing.html): Runs an exponential moving average over an input modulator, with an amount knob setting the filter strength, taking the edge off a stepped or noisy source.
 - [Solidify](https://infinitedevices.org/nodes/solidify.html): Gives a flat or open surface real thickness, turning it into a solid shell. Keep original also keeps the source surface.
@@ -2074,6 +2099,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Spectral Synth](https://infinitedevices.org/nodes/spectral-synth.html): Reads an image as a spectrogram: it scans horizontally while each row of pixels defines the amplitude of one of a bank of up to 256 sine partials, so a picture's brightness pattern literally becomes the sound's harmonic content.
 - [Spectrum Slide](https://infinitedevices.org/nodes/spectrum-slide.html): Morphs the sound into the one on the 'to' pin by sliding its spectral peaks toward the other's positions instead of cross-fading, so a 440 Hz tone becomes 880 Hz by passing through 660 Hz. Latency is 42.7 ms.
 - [Sphere](https://infinitedevices.org/nodes/sphere.html): A UV sphere with latitude and longitude subdivision, the Geometry node set to Sphere.
+- [Spin Blur](https://infinitedevices.org/nodes/spin-blur.html): Blurs in circles around a centre point, like a wheel caught mid-turn. Angle sets how far it spins; Radius and Feather keep it inside an ellipse.
 - [Splitter](https://infinitedevices.org/nodes/splitter.html): The explicit fan-out point for audio: since an audio output can only feed one destination, Splitter takes one input and makes it available to up to 4 downstream consumers as a passthrough copy.
 - [Star](https://infinitedevices.org/nodes/star.html): A star with Sides for the number of points and Inner Ratio for how deep the points cut in.
 - [Star 3D](https://infinitedevices.org/nodes/star-3d.html): A 3D star extruded into a solid. Depth sets how thick it is, and inner ratio sets how deep the points cut in. It carries the 3D suffix because the 2D Shape node already has its own Star.
@@ -2090,17 +2116,22 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Syphon In](https://infinitedevices.org/nodes/syphon-in.html): Pulls a live video feed straight out of another app publishing over the macOS Syphon protocol, OBS, Resolume, TouchDesigner, with no re-encoding.
 - [Syphon Out](https://infinitedevices.org/nodes/syphon-out.html): Broadcasts whatever image, 3D render, or shader is plugged into it out to other Mac apps in real time, Resolume, OBS, TouchDesigner, MadMapper, via zero-copy GPU memory sharing, with a customizable server name.
 - [Teardrop](https://infinitedevices.org/nodes/teardrop.html): A teardrop or droplet outline: round at the bottom, pointed at the top. Handy for water, ink, and leaf-like motifs.
+- [Terrain](https://infinitedevices.org/nodes/terrain.html): Mountains, hills or an island carved by its own rivers.
 - [Tetrahedron](https://infinitedevices.org/nodes/tetrahedron.html): A four-faced platonic solid: the simplest 3D shape that can enclose space, made of four triangles.
 - [Text](https://infinitedevices.org/nodes/text.html): Renders crisp type using any font installed on your Mac via CoreText, titles, lyrics, captions. Alignment, size, and letter spacing are all adjustable live.
 - [Text 3D](https://infinitedevices.org/nodes/text-3d.html): Takes the same lettering and extrudes it into a real, beveled 3D mesh you can light, rotate, and shade like any other object in the scene, logo stings and title cards with actual depth.
 - [Texture](https://infinitedevices.org/nodes/texture.html): A pattern factory with ten procedural surfaces on tap, bricks, cell clusters, swirling marble, wood grain, wave bands, checkers, clouds, and rocky Musgrave terrain, all generated live rather than loaded from a file, so they can be animated forever.
 - [Threshold](https://infinitedevices.org/nodes/threshold.html): Makes the picture pure black or white: anything brighter than the Threshold goes white, the rest goes black.
+- [Tiles](https://infinitedevices.org/nodes/tiles.html): Cuts the picture into a grid and nudges every tile by a random Offset. Fill decides what shows in the gaps: a colour, the inverse, the original picture or nothing at all.
+- [Tilt Shift](https://infinitedevices.org/nodes/tilt-shift.html): Keeps one band of the picture sharp and softens everything outside it, the way a tilt-shift lens makes a street look like a model.
 - [Time Machine](https://infinitedevices.org/nodes/time-machine.html): Shows each pixel from a different moment: it keeps the last frames and a grey map (the second input) says how far back every pixel looks.
 - [Torus](https://infinitedevices.org/nodes/torus.html): A ring or donut solid, the Geometry node set to Torus.
 - [Torus Knot](https://infinitedevices.org/nodes/torus-knot.html): A knotted torus: a tube swept along a (p, q) knot path rather than a plain circle.
+- [Trace Contour](https://infinitedevices.org/nodes/trace-contour.html): Draws thin coloured lines wherever the brightness crosses Level, one set per colour channel, like the height lines on a map. Edge picks which side of the crossing gets the line.
 - [Trails](https://infinitedevices.org/nodes/trails.html): Two related nodes that feed a frame back into itself with a slight zoom, spin, or fade, the same trick behind classic video-feedback tunnels. Every new stroke or shape leaves a trail that spirals off into infinity.
 - [Transform](https://infinitedevices.org/nodes/transform-3d.html): Moves, scales, and rotates the whole image using Translate, Scale, and Rotation controls, leaving anything pushed outside the frame transparent.
 - [Transient Shaper](https://infinitedevices.org/nodes/transient-shaper.html): Makes the hits (the attack) louder or softer than the sustain (the body) without a threshold or ratio to set. Good for punchier drums or rounder plucks.
+- [Tree](https://infinitedevices.org/nodes/tree.html): One tree, grown toward the light.
 - [Tremolo](https://infinitedevices.org/nodes/tremolo.html): Pulses the loudness up and down with a slow LFO, so the level wobbles while the pitch stays put. Stereo phase makes left and right pulse at different times.
 - [Triangle](https://infinitedevices.org/nodes/triangle.html): A filled or stroked triangle, with the same size, feather and stroke controls as the other shapes.
 - [Triangulate](https://infinitedevices.org/nodes/triangulate.html): Re-cuts the mesh into triangles. Jitter randomises how each face is split, giving a more organic, less uniform look.
@@ -2121,12 +2152,16 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Voice Spread](https://infinitedevices.org/nodes/voice-spread.html): A different value for each note of a chord.
 - [Volume](https://infinitedevices.org/nodes/volume.html): Ray-marched fog, smoke and cloud over an image, using the Render 3D camera and depth, with its own camera when none is connected. Long controls fold behind show more.
 - [Voronoi Cells](https://infinitedevices.org/nodes/voronoi-cells.html): Point cloud in, one polygon cell per point out, for cracked-glass and fracture looks.
+- [Walker](https://infinitedevices.org/nodes/walker.html): A figure that walks by itself.
 - [Wave Terrain](https://infinitedevices.org/nodes/wave-terrain.html): Turns any 2D image or video texture into a "terrain" surface and reads audio by tracing a closed orbit across it, Circle, Lissajous, Lemniscate, Spiral, or Scanline, with full unison, an amp envelope, and a multi-mode filter.
 - [Wavetable](https://infinitedevices.org/nodes/wavetable.html): A two-engine wavetable synth.
 - [Wavetable Shaper](https://infinitedevices.org/nodes/wavetable-shaper.html): Reshapes a sound with a wavetable used as a transfer curve: quiet and loud parts are bent by different amounts. Drive pushes it harder into the curve.
 - [Wind](https://infinitedevices.org/nodes/wind.html): A physically modelled wind instrument: a clarinet reed, a sax reed, a flute's air jet or brass lips. Breath is how hard you blow.
+- [Wind Field](https://infinitedevices.org/nodes/wind-field.html): Wind for the simulations.
+- [Wind Streaks](https://infinitedevices.org/nodes/wind-streaks.html): Drags the bright edges of a picture sideways as if wind had caught them. Wind is short, Blast is long and Stagger changes from row to row. Direction sets the side the wind comes from.
 - [Wireframe](https://infinitedevices.org/nodes/wireframe.html): Replaces solid faces with a thin tube along every edge, at the Thickness you choose. A solid becomes a cage.
 - [Wrap](https://infinitedevices.org/nodes/wrap.html): Conforms one mesh onto the surface of another, every source vertex moves to the nearest point on the target's surface, real shrinkwrap-style deformation.
+- [Zigzag](https://infinitedevices.org/nodes/zigzag.html): Ripples the picture out from a centre point. Style turns the pixels around it, pushes them outwards or does both, like rings on a pond. Ridges sets how many rings there are.
 
 ## Embeds
 

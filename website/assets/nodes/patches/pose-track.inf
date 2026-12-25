@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Pose Track: a starting patch for the Pose Track node
 node 1 Modulators Pose Track
   id node

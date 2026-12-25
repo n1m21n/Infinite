@@ -123,7 +123,7 @@
           <p class="post-lede">Load a file or record incoming audio, then play it back one-shot or looping (forward, reversed, or ping-pong) with independent pitch, finetune, and varispeed, and two playback lanes, polyphonic (MIDI-driven) and monophonic (free- running).</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/sampler.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-sampler">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#6992F6"><img src="../assets/nodes/hd/sampler.webp" alt="The Sampler node in Infinite, showing its inputs, controls and outputs." width="731" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#6992F6"><img src="../assets/nodes/hd/sampler.webp" alt="The Sampler node in Infinite, showing its inputs, controls and outputs." width="1115" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Sampler is a synth: it turns notes into sound. It takes notes and audio in and gives audio out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="notes">notes</span> notes</li><li><span class="np-kind" data-kind="audio">audio</span> record in</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="audio">audio</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">pitch</th><td>-24 to 24</td><td>0</td></tr><tr><th scope="row">finetune</th><td>-50 to 50</td><td>0</td></tr><tr><th scope="row">speed</th><td>-2 to 2</td><td>1</td></tr><tr><th scope="row">start</th><td>0 to 1</td><td>0</td></tr><tr><th scope="row">end</th><td>0 to 1</td><td>1</td></tr><tr><th scope="row">position</th><td>0 to 1</td><td>0</td></tr><tr><th scope="row">decay</th><td>0.05 to 10</td><td>2</td></tr><tr><th scope="row">volume</th><td>0 to 1</td><td>0.800000012</td></tr><tr><th scope="row">fade in</th><td>0 to 250</td><td>3</td></tr><tr><th scope="row">fade out</th><td>0 to 250</td><td>3</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Sampler to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Sampler: a starting patch for the Sampler node
 node 1 Synths Sampler
   id node
@@ -158,7 +158,7 @@ aud speakers 0 node</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Sampler on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More synths nodes</h2><div class="rel-grid"><a class="rel-card" href="metallic.html"><span class="mono">Synths</span><b>Metallic</b></a><a class="rel-card" href="slicer.html"><span class="mono">Synths</span><b>Slicer</b></a><a class="rel-card" href="spectral-synth.html"><span class="mono">Synths</span><b>Spectral Synth</b></a><a class="rel-card" href="paulstretch.html"><span class="mono">Synths</span><b>PaulStretch</b></a><a class="rel-card" href="equation-synth.html"><span class="mono">Synths</span><b>Equation Synth</b></a><a class="rel-card" href="molder.html"><span class="mono">Synths</span><b>Molder</b></a><a class="rel-card" href="wave-terrain.html"><span class="mono">Synths</span><b>Wave Terrain</b></a><a class="rel-card" href="grain-molder.html"><span class="mono">Synths</span><b>Grain Molder</b></a></div></section>
       </div>

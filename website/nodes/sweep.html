@@ -123,7 +123,7 @@
           <p class="post-lede">Carries a profile shape along a path curve to make a surface: pipes, rails, rims, cables and ribbons. Patch the profile into the first input and the route into the second. With no profile it sweeps a round one, so a path alone gives a tube (Profile Radius 0.002 to 2, default 0.1; Profile Sides 3 to 64, default 12). Start Scale and End Scale (0 to 4) taper it, Twist (-1080 to 1080) turns it along the way, and Caps closes the ends of a closed profile on an open path. Everyday use: a pipe, cable or neon tube along a drawn curve. Also called extrude along a path.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/sweep.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-sweep">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/sweep.webp" alt="The Sweep node in Infinite, showing its inputs, controls and outputs." width="476" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/sweep.webp" alt="The Sweep node in Infinite, showing its inputs, controls and outputs." width="571" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Sweep is a 3D node: it builds, changes or lights geometry that Render 3D turns into a picture. It takes 3D shape in and gives 3D shape out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> profile</li><li><span class="np-kind" data-kind="3D shape">3D shape</span> path</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">start scale</th><td>0 to 4</td><td>1</td></tr><tr><th scope="row">end scale</th><td>0 to 4</td><td>1</td></tr><tr><th scope="row">twist</th><td>-1080 to 1080</td><td>0</td></tr><tr><th scope="row">caps</th><td>on or off</td><td>on</td></tr><tr><th scope="row">profile radius</th><td>0.002 to 2</td><td>0.100000001</td></tr><tr><th scope="row">profile sides</th><td>3 to 64</td><td>12</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Sweep to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Sweep: a starting patch for the Sweep node
 node 1 3D Sweep
   id node
@@ -163,7 +163,7 @@ cable out 0 view</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Sweep on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More 3d nodes</h2><div class="rel-grid"><a class="rel-card" href="sketch-3d.html"><span class="mono">3D</span><b>Sketch 3D</b></a><a class="rel-card" href="uv-project.html"><span class="mono">3D</span><b>UV Project</b></a><a class="rel-card" href="sculpt.html"><span class="mono">3D</span><b>Sculpt</b></a><a class="rel-card" href="voronoi-cells.html"><span class="mono">3D</span><b>Voronoi Cells</b></a><a class="rel-card" href="rigid-bodies.html"><span class="mono">3D</span><b>Rigid Bodies</b></a><a class="rel-card" href="revolve.html"><span class="mono">3D</span><b>Revolve</b></a><a class="rel-card" href="proximity-lines.html"><span class="mono">3D</span><b>Proximity Lines</b></a><a class="rel-card" href="point-trails.html"><span class="mono">3D</span><b>Point Trails</b></a></div></section>
       </div>

@@ -123,7 +123,7 @@
           <p class="post-lede">Builds 3D geometry from a JavaScript sketch: box, sphere, cylinder, cone, torus, tube and beginShape/vertex/endShape, moved with translate, rotate and scale. It is the loop-and-recursion counterpart of Field Primitive, and the result patches into Render 3D like any other geometry.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/sketch-3d.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-sketch-3d">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/sketch-3d.webp" alt="The Sketch 3D node in Infinite, showing its controls and output." width="521" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/sketch-3d.webp" alt="The Sketch 3D node in Infinite, showing its controls and output." width="547" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Sketch 3D is a 3D node: it builds, changes or lights geometry that Render 3D turns into a picture. It has no input and gives 3D shape out, so it starts a chain.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li>None. It starts a chain.</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">animate</th><td>on or off</td><td>on</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Sketch 3D to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Sketch 3D: a starting patch for the Sketch 3D node
 node 1 3D Sketch 3D
   id node
@@ -153,7 +153,7 @@ cable out 0 view</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Sketch 3D on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More 3d nodes</h2><div class="rel-grid"><a class="rel-card" href="sculpt.html"><span class="mono">3D</span><b>Sculpt</b></a><a class="rel-card" href="sweep.html"><span class="mono">3D</span><b>Sweep</b></a><a class="rel-card" href="rigid-bodies.html"><span class="mono">3D</span><b>Rigid Bodies</b></a><a class="rel-card" href="uv-project.html"><span class="mono">3D</span><b>UV Project</b></a><a class="rel-card" href="revolve.html"><span class="mono">3D</span><b>Revolve</b></a><a class="rel-card" href="voronoi-cells.html"><span class="mono">3D</span><b>Voronoi Cells</b></a><a class="rel-card" href="proximity-lines.html"><span class="mono">3D</span><b>Proximity Lines</b></a><a class="rel-card" href="point-trails.html"><span class="mono">3D</span><b>Point Trails</b></a></div></section>
       </div>

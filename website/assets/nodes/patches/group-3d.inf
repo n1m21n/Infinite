@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Group 3D: a starting patch for the Group 3D node
 node 1 3D Group 3D
   id node

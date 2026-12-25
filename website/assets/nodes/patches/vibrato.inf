@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Vibrato: a starting patch for the Vibrato node
 node 1 Modulators Vibrato
   id node

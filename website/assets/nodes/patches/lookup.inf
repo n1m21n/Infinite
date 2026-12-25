@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Lookup: a starting patch for the Lookup node
 node 1 Compositing lookup
   id node

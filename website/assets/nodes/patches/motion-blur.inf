@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Motion Blur: a starting patch for the Motion Blur node
 node 1 Effects motionblur
   id node

@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Image Analyze: a starting patch for the Image Analyze node
 node 1 Modulators Image Analyze
   id node

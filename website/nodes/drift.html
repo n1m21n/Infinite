@@ -123,7 +123,7 @@
           <p class="post-lede">Learns where you leave each knob and how fast you move it, then keeps the knob going after you let go: it settles into your usual places and wanders between them at your pace. Speed, Stray and Momentum shape the wandering, and Link lets your live hand activity stir it.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/drift.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-drift">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#22D388"><img src="../assets/nodes/hd/drift.webp" alt="The Drift node in Infinite, showing its controls and output." width="792" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#22D388"><img src="../assets/nodes/hd/drift.webp" alt="The Drift node in Infinite, showing its controls and output." width="713" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Drift is a prediction node: it guesses where a value or a phrase goes next and drifts around that guess. It has no input and gives prediction out, so it starts a chain.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li>None. It starts a chain.</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="prediction">prediction</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">speed</th><td>0.1 to 4</td><td>1</td></tr><tr><th scope="row">stray</th><td>0.25 to 4</td><td>1</td></tr><tr><th scope="row">momentum</th><td>0 to 4</td><td>1</td></tr><tr><th scope="row">smoothing</th><td>0 to 0.95</td><td>0.200000003</td></tr><tr><th scope="row">depth</th><td>0 to 1</td><td>1</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Drift to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Drift: a starting patch for the Drift node
 node 1 Prediction Drift
   id node
@@ -148,7 +148,7 @@ mod guess constantIn node 0 0 1 0.5</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Drift on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More prediction nodes</h2><div class="rel-grid"><a class="rel-card" href="moves.html"><span class="mono">Prediction</span><b>Moves</b></a><a class="rel-card" href="predictive-modulator.html"><span class="mono">Prediction</span><b>Predictive Modulator</b></a><a class="rel-card" href="predictive-coloring.html"><span class="mono">Prediction</span><b>Predictive Coloring</b></a><a class="rel-card" href="predictive-notes.html"><span class="mono">Prediction</span><b>Predictive Notes</b></a><a class="rel-card" href="predictive-quantize.html"><span class="mono">Prediction</span><b>Predictive Quantize</b></a><a class="rel-card" href="predictive-velocity.html"><span class="mono">Prediction</span><b>Predictive Velocity</b></a><a class="rel-card" href="predictive-rhythm.html"><span class="mono">Prediction</span><b>Predictive Rhythm</b></a></div></section>
       </div>

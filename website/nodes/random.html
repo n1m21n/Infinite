@@ -123,7 +123,7 @@
           <p class="post-lede">Generates a new target value on a timer, then eases toward it using a smoothing amount, 0 for hard stepped changes, higher for a fully eased curve. Low/High rescale the range, and each node spawns with its own seed.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/random.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-random">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#A3E635"><img src="../assets/nodes/hd/random.webp" alt="The Random node in Infinite, showing its controls and output." width="727" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#A3E635"><img src="../assets/nodes/hd/random.webp" alt="The Random node in Infinite, showing its controls and output." width="626" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Random is a modulator: it makes a moving value that can drive any control on the canvas. It has no input and gives control signal out, so it starts a chain.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li>None. It starts a chain.</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="control signal">control signal</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">rate</th><td>0.05 to 32</td><td>1</td></tr><tr><th scope="row">smooth</th><td>0 to 1</td><td>0.5</td></tr><tr><th scope="row">low</th><td>0 to 1</td><td>0</td></tr><tr><th scope="row">high</th><td>0 to 1</td><td>1</td></tr><tr><th scope="row">seed</th><td>0 to 200</td><td>7.30000019</td></tr><tr><th scope="row">rate in</th><td>beats, synced, Hz</td><td>1</td></tr><tr><th scope="row">rate (Hz)</th><td>0.01 to 40</td><td>1</td></tr><tr><th scope="row">per voice</th><td>on or off</td><td>off</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Random to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Random: a starting patch for the Random node
 node 1 Modulators Random
   id node
@@ -153,7 +153,7 @@ cable out 0 shape</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Random on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More modulators nodes</h2><div class="rel-grid"><a class="rel-card" href="lfo.html"><span class="mono">Modulators</span><b>LFO</b></a><a class="rel-card" href="pattern.html"><span class="mono">Modulators</span><b>Pattern</b></a><a class="rel-card" href="math.html"><span class="mono">Modulators</span><b>Math</b></a><a class="rel-card" href="compare.html"><span class="mono">Modulators</span><b>Compare</b></a><a class="rel-card" href="range-to-range.html"><span class="mono">Modulators</span><b>Range to Range</b></a><a class="rel-card" href="smoothing.html"><span class="mono">Modulators</span><b>Smoothing</b></a><a class="rel-card" href="invert.html"><span class="mono">Modulators</span><b>Invert</b></a><a class="rel-card" href="mod-depth.html"><span class="mono">Modulators</span><b>Mod Depth</b></a></div></section>
       </div>

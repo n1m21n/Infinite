@@ -121,7 +121,7 @@
           <p class="post-kicker mono np-cat" style="--cat:#F472B6">Shader node</p>
           <h1>Shade Voronoi</h1>
           <p class="post-lede">Cell noise on the coordinate patched into Vector (Generated when empty), times Scale (0.1 to 32, default 5). Output picks what to show: Distance to the nearest cell point, Second (distance to the second nearest), Edge (the gap between the two), Cell (one grey per cell) or Colour (one colour per cell). Everyday use: cracked stone, scales, mosaics and crackle textures. Also called Worley or cellular noise.</p>
-          <p class="cta-row"><a class="btn btn-ghost" href="../manual/#node-shade-voronoi">Read in the manual</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/shade-voronoi.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-shade-voronoi">Read in the manual</a></p>
         </header>
         <figure class="np-shot" style="--cat:#F472B6"><img src="../assets/nodes/hd/shade-voronoi.webp" alt="The Shade Voronoi node in Infinite, showing its inputs, controls and outputs." width="476" height="720" decoding="async"></figure>
         <div class="prose">
@@ -129,15 +129,46 @@
           <p>Shade Voronoi is a shader node: it works out how a surface looks, from light, normals and textures. It takes picture in and gives picture out.</p>
           <h2 id="try-it">Try it</h2><p>Pick Edge and feed it into a Shade Bump for cracked stone.</p><p class="np-chain" aria-label="A chain that uses this node"><a class="np-step" href="shade-coord.html">Shade Coord</a><span class="np-arrow" aria-hidden="true">&rarr;</span><a class="np-step" href="shade-voronoi.html">Shade Voronoi</a><span class="np-arrow" aria-hidden="true">&rarr;</span><a class="np-step" href="shade-bump.html">Shade Bump</a><span class="np-arrow" aria-hidden="true">&rarr;</span><a class="np-step" href="material.html">Material</a></p>
           <h2 id="io">Inputs and outputs</h2>
-          <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> vector</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> out</li></ul></div></div>
+          <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> vector</li><li><span class="np-kind" data-kind="picture">picture</span> scale</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">output</th><td>Distance, Second, Edge, Cell, Colour</td><td>0</td></tr><tr><th scope="row">scale</th><td>0.1 to 32</td><td>5</td></tr></tbody></table></div>
-          
+          <h2 id="patch">Example patch</h2><p>This patch wires Shade Voronoi to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
+rev 3
+# Shade Voronoi: a starting patch for the Shade Voronoi node
+node 1 Shader Shade Voronoi
+  id node
+  pos 520 300
+end
+node 2 Shader Shade Coord
+  id coord
+  pos 0 300
+end
+node 3 3D Sphere
+  id ball
+  pos 520 10
+end
+node 4 3D Material
+  id skin
+  pos 1080 300
+end
+node 5 3D Render 3D
+  id view
+  pos 1640 300
+end
+node 6 Utility Output
+  id out
+  pos 2200 300
+end
+cable node 0 coord
+geo skin 0 ball
+cable skin 11 node
+geo view 0 skin
+cable out 0 view</code></pre>
         </div>
         <aside class="post-cta" aria-label="Try Infinite">
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Shade Voronoi on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More shader nodes</h2><div class="rel-grid"><a class="rel-card" href="shade-vector-math.html"><span class="mono">Shader</span><b>Shade Vector Math</b></a><a class="rel-card" href="shade-separate.html"><span class="mono">Shader</span><b>Shade Separate</b></a><a class="rel-card" href="shade-ramp.html"><span class="mono">Shader</span><b>Shade Ramp</b></a><a class="rel-card" href="shade-normal-map.html"><span class="mono">Shader</span><b>Shade Normal Map</b></a><a class="rel-card" href="shade-noise.html"><span class="mono">Shader</span><b>Shade Noise</b></a><a class="rel-card" href="shade-mix.html"><span class="mono">Shader</span><b>Shade Mix</b></a><a class="rel-card" href="shade-math.html"><span class="mono">Shader</span><b>Shade Math</b></a><a class="rel-card" href="shade-mapping.html"><span class="mono">Shader</span><b>Shade Mapping</b></a></div></section>
       </div>

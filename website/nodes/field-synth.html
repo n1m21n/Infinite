@@ -123,7 +123,7 @@
           <p class="post-lede">A polyphonic synthesizer whose entire voice algorithm is a kernel you write yourself, run per-voice on the audio thread, your own oscillator, FM algorithm, or wavetable scheme as plain math instead of a fixed engine.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/field-synth.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-field-synth">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#6992F6"><img src="../assets/nodes/hd/field-synth.webp" alt="The Field Synth node in Infinite, showing its inputs, controls and outputs." width="800" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#6992F6"><img src="../assets/nodes/hd/field-synth.webp" alt="The Field Synth node in Infinite, showing its inputs, controls and outputs." width="526" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Field Synth is a synth: it turns notes into sound. It takes notes and audio in and gives audio out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="notes">notes</span> notes</li><li><span class="np-kind" data-kind="audio">audio</span> in</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="audio">audio</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">voices</th><td>1 to 16</td><td>8</td></tr><tr><th scope="row">expose rms output</th><td>on or off</td><td>off</td></tr><tr><th scope="row">detune</th><td>1 to 1.03</td><td>1.00800002</td></tr><tr><th scope="row">cutoff</th><td>200 to 10000</td><td>2800</td></tr><tr><th scope="row">res</th><td>0 to 0.92</td><td>0.349999994</td></tr><tr><th scope="row">sub</th><td>0 to 1</td><td>0.300000012</td></tr><tr><th scope="row">warmth</th><td>0 to 1</td><td>0.400000006</td></tr><tr><th scope="row">attack</th><td>0.005 to 0.5</td><td>0.0500000007</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Field Synth to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Field Synth: a starting patch for the Field Synth node
 node 1 Synths Field Synth
   id node
@@ -158,7 +158,7 @@ aud speakers 0 node</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Field Synth on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More synths nodes</h2><div class="rel-grid"><a class="rel-card" href="granular.html"><span class="mono">Synths</span><b>Granular</b></a><a class="rel-card" href="grain-molder.html"><span class="mono">Synths</span><b>Grain Molder</b></a><a class="rel-card" href="drum-sequencer.html"><span class="mono">Synths</span><b>Drum Sequencer</b></a><a class="rel-card" href="molder.html"><span class="mono">Synths</span><b>Molder</b></a><a class="rel-card" href="paulstretch.html"><span class="mono">Synths</span><b>PaulStretch</b></a><a class="rel-card" href="slicer.html"><span class="mono">Synths</span><b>Slicer</b></a><a class="rel-card" href="sampler.html"><span class="mono">Synths</span><b>Sampler</b></a><a class="rel-card" href="metallic.html"><span class="mono">Synths</span><b>Metallic</b></a></div></section>
       </div>

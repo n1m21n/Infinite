@@ -123,7 +123,7 @@
           <p class="post-lede">A Desmos-style oscillator: type a formula like y = sin(x + a) and it renders that curve as an anti-aliased, polyphonic wavetable waveform, so turning knobs A through D actually reshapes the wave&#x27;s math instead of just modulating a fixed one. A full voice sits behind it, unison, an amp envelope, and a resonant filter with its own envelope.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/equation-synth.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-equation-synth">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#6992F6"><img src="../assets/nodes/hd/equation-synth.webp" alt="The Equation Synth node in Infinite, showing its inputs, controls and outputs." width="393" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#6992F6"><img src="../assets/nodes/hd/equation-synth.webp" alt="The Equation Synth node in Infinite, showing its inputs, controls and outputs." width="607" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Equation Synth is a synth: it turns notes into sound. It takes notes in and gives audio out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="notes">notes</span> notes</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="audio">audio</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">eqPreset</th><td>Sine (Pure), Additive Harmonics, Chebyshev T3/T4/T5, Phase Distortion / FM, Sinc Pulse (Dirichlet), Exponential Chirp, Weierstrass Fractal, Tanh Soft Saturator …</td><td>1</td></tr><tr><th scope="row">eqDom</th><td>[0, 1] Normalized, [-pi, pi] Angular, [-1, 1] Bipolar</td><td>0</td></tr><tr><th scope="row">A</th><td>0 to 1</td><td>0.5</td></tr><tr><th scope="row">B</th><td>0 to 1</td><td>0.25</td></tr><tr><th scope="row">C</th><td>0 to 1</td><td>0.125</td></tr><tr><th scope="row">D</th><td>0 to 1</td><td>0</td></tr><tr><th scope="row">volume</th><td>0 to 2</td><td>0.800000012</td></tr><tr><th scope="row">pan</th><td>-1 to 1</td><td>0</td></tr><tr><th scope="row">fine</th><td>-50 to 50</td><td>0</td></tr><tr><th scope="row">glide</th><td>0 to 1</td><td>0</td></tr><tr><th scope="row">unison</th><td>1 to 8</td><td>1</td></tr><tr><th scope="row">detune</th><td>0 to 100</td><td>12</td></tr><tr><th scope="row">attack</th><td>0 to 4000</td><td>5</td></tr><tr><th scope="row">decay</th><td>0 to 4000</td><td>250</td></tr><tr><th scope="row">sustain</th><td>0 to 1</td><td>0.75</td></tr><tr><th scope="row">release</th><td>0 to 4000</td><td>200</td></tr><tr><th scope="row">eqFilter</th><td>off, lp 12, lp 24, lp 36, hp 12, hp 24, hp 36, bp 12 …</td><td>1</td></tr><tr><th scope="row">cutoff</th><td>20 to 20000</td><td>12000</td></tr><tr><th scope="row">reso</th><td>0 to 1</td><td>0.200000003</td></tr><tr><th scope="row">drive</th><td>0 to 1</td><td>0</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Equation Synth to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Equation Synth: a starting patch for the Equation Synth node
 node 1 Synths Equation Synth
   id node
@@ -153,7 +153,7 @@ aud speakers 0 node</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Equation Synth on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More synths nodes</h2><div class="rel-grid"><a class="rel-card" href="wave-terrain.html"><span class="mono">Synths</span><b>Wave Terrain</b></a><a class="rel-card" href="spectral-synth.html"><span class="mono">Synths</span><b>Spectral Synth</b></a><a class="rel-card" href="analog.html"><span class="mono">Synths</span><b>Analog</b></a><a class="rel-card" href="metallic.html"><span class="mono">Synths</span><b>Metallic</b></a><a class="rel-card" href="wavetable.html"><span class="mono">Synths</span><b>Wavetable</b></a><a class="rel-card" href="sampler.html"><span class="mono">Synths</span><b>Sampler</b></a><a class="rel-card" href="oscillator.html"><span class="mono">Synths</span><b>Oscillator</b></a><a class="rel-card" href="slicer.html"><span class="mono">Synths</span><b>Slicer</b></a></div></section>
       </div>

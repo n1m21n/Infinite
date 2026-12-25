@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Syphon Out: a starting patch for the Syphon Out node
 node 1 Utility Syphon Out
   id node

@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # MIDI Out: a starting patch for the MIDI Out node
 node 1 Utility MIDI Out
   id node

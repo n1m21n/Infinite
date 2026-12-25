@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Unsharp Mask: a starting patch for the Unsharp Mask node
 node 1 Effects unsharpmask
   id node

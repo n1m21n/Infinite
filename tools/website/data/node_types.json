@@ -8432,7 +8432,7 @@
 "key": null,
 "label": "font",
 "min": 0,
-"max": 185
+"max": 228
 }
 ]
 },
@@ -15484,7 +15484,7 @@
 {
 "key": "uid",
 "kind": "text",
-"default": "",
+"default": "b6ff93cf88032164",
 "label": null,
 "min": null,
 "max": null,
@@ -15594,6 +15594,80 @@
 "label": "gain",
 "min": -60,
 "max": 12
+}
+]
+},
+{
+"type": "Audio Feedback",
+"category": "Utility",
+"inputs": [
+{
+"slot": 0,
+"kind": "audio",
+"label": "audio",
+"name": "audio"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "audio",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "gain",
+"kind": "float",
+"default": "0.5",
+"label": "gain",
+"min": 0,
+"max": 1.20000005,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "damping",
+"kind": "float",
+"default": "8000",
+"label": "damping",
+"min": 200,
+"max": 20000,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "safetyLimit",
+"kind": "bool",
+"default": "1",
+"label": "safety limit",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+}
+],
+"modulatable": [
+{
+"key": "gain",
+"label": "gain",
+"min": 0,
+"max": 1.20000005
+},
+{
+"key": "damping",
+"label": "damping",
+"min": 200,
+"max": 20000
+},
+{
+"key": "safetyLimit",
+"label": "safety limit",
+"min": 0,
+"max": 1
 }
 ]
 },
@@ -23059,7 +23133,7 @@
 "key": null,
 "label": "device",
 "min": 0,
-"max": 1
+"max": 0
 }
 ]
 },
@@ -39607,6 +39681,622 @@
 "ui": false
 },
 {
+"key": "morph8",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph9",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph10",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph11",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph12",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph13",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph14",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph15",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph16",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph17",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph18",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph19",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph20",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph21",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph22",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph23",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph24",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph25",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph26",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph27",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph28",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph29",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph30",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph31",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph32",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph33",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph34",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph35",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph36",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph37",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph38",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph39",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph40",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph41",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph42",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph43",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph44",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph45",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph46",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph47",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph48",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph49",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph50",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph51",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph52",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph53",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph54",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph55",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph56",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph57",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph58",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph59",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph60",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph61",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph62",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "morph63",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
 "key": "pose0",
 "kind": "int",
 "default": "-1",
@@ -40606,9 +41296,2727 @@
 "step": null,
 "options": [],
 "ui": false
+},
+{
+"key": "smoothAngle",
+"kind": "float",
+"default": "0",
+"label": "smooth by angle",
+"min": 0,
+"max": 180,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "stepDetail",
+"kind": "int",
+"default": "3",
+"label": "detail",
+"min": 1,
+"max": 5,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "keepParts",
+"kind": "bool",
+"default": "0",
+"label": "keep parts",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "explode",
+"kind": "float",
+"default": "0",
+"label": "explode",
+"min": 0,
+"max": 5,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "explodeAxis",
+"kind": "int",
+"default": "0",
+"label": "spread",
+"min": 0,
+"max": 3,
+"step": 1,
+"options": [
+"every way",
+"along x",
+"along y",
+"along z"
+],
+"ui": true
+},
+{
+"key": "part1",
+"kind": "text",
+"default": "",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "part1X",
+"kind": "float",
+"default": "0",
+"label": "part 1 x",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part1RotX",
+"kind": "float",
+"default": "0",
+"label": "part 1 turn x",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part1PivotX",
+"kind": "float",
+"default": "0",
+"label": "part 1 pivot x",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part1Y",
+"kind": "float",
+"default": "0",
+"label": "part 1 y",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part1RotY",
+"kind": "float",
+"default": "0",
+"label": "part 1 turn y",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part1PivotY",
+"kind": "float",
+"default": "0",
+"label": "part 1 pivot y",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part1Z",
+"kind": "float",
+"default": "0",
+"label": "part 1 z",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part1RotZ",
+"kind": "float",
+"default": "0",
+"label": "part 1 turn z",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part1PivotZ",
+"kind": "float",
+"default": "0",
+"label": "part 1 pivot z",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part1OwnLook",
+"kind": "bool",
+"default": "0",
+"label": "part 1 own look",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "part1Color",
+"kind": "color",
+"default": "0.819999993 0.829999983 0.860000014",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "part1Metallic",
+"kind": "float",
+"default": "0.100000001",
+"label": "part 1 metallic",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part1Roughness",
+"kind": "float",
+"default": "0.449999988",
+"label": "part 1 roughness",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part2",
+"kind": "text",
+"default": "",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "part2X",
+"kind": "float",
+"default": "0",
+"label": "part 2 x",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part2RotX",
+"kind": "float",
+"default": "0",
+"label": "part 2 turn x",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part2PivotX",
+"kind": "float",
+"default": "0",
+"label": "part 2 pivot x",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part2Y",
+"kind": "float",
+"default": "0",
+"label": "part 2 y",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part2RotY",
+"kind": "float",
+"default": "0",
+"label": "part 2 turn y",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part2PivotY",
+"kind": "float",
+"default": "0",
+"label": "part 2 pivot y",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part2Z",
+"kind": "float",
+"default": "0",
+"label": "part 2 z",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part2RotZ",
+"kind": "float",
+"default": "0",
+"label": "part 2 turn z",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part2PivotZ",
+"kind": "float",
+"default": "0",
+"label": "part 2 pivot z",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part2OwnLook",
+"kind": "bool",
+"default": "0",
+"label": "part 2 own look",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "part2Color",
+"kind": "color",
+"default": "0.819999993 0.829999983 0.860000014",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "part2Metallic",
+"kind": "float",
+"default": "0.100000001",
+"label": "part 2 metallic",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part2Roughness",
+"kind": "float",
+"default": "0.449999988",
+"label": "part 2 roughness",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part3",
+"kind": "text",
+"default": "",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "part3X",
+"kind": "float",
+"default": "0",
+"label": "part 3 x",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part3RotX",
+"kind": "float",
+"default": "0",
+"label": "part 3 turn x",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part3PivotX",
+"kind": "float",
+"default": "0",
+"label": "part 3 pivot x",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part3Y",
+"kind": "float",
+"default": "0",
+"label": "part 3 y",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part3RotY",
+"kind": "float",
+"default": "0",
+"label": "part 3 turn y",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part3PivotY",
+"kind": "float",
+"default": "0",
+"label": "part 3 pivot y",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part3Z",
+"kind": "float",
+"default": "0",
+"label": "part 3 z",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part3RotZ",
+"kind": "float",
+"default": "0",
+"label": "part 3 turn z",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part3PivotZ",
+"kind": "float",
+"default": "0",
+"label": "part 3 pivot z",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part3OwnLook",
+"kind": "bool",
+"default": "0",
+"label": "part 3 own look",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "part3Color",
+"kind": "color",
+"default": "0.819999993 0.829999983 0.860000014",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "part3Metallic",
+"kind": "float",
+"default": "0.100000001",
+"label": "part 3 metallic",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part3Roughness",
+"kind": "float",
+"default": "0.449999988",
+"label": "part 3 roughness",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part4",
+"kind": "text",
+"default": "",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "part4X",
+"kind": "float",
+"default": "0",
+"label": "part 4 x",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part4RotX",
+"kind": "float",
+"default": "0",
+"label": "part 4 turn x",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part4PivotX",
+"kind": "float",
+"default": "0",
+"label": "part 4 pivot x",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part4Y",
+"kind": "float",
+"default": "0",
+"label": "part 4 y",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part4RotY",
+"kind": "float",
+"default": "0",
+"label": "part 4 turn y",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part4PivotY",
+"kind": "float",
+"default": "0",
+"label": "part 4 pivot y",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part4Z",
+"kind": "float",
+"default": "0",
+"label": "part 4 z",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part4RotZ",
+"kind": "float",
+"default": "0",
+"label": "part 4 turn z",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part4PivotZ",
+"kind": "float",
+"default": "0",
+"label": "part 4 pivot z",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part4OwnLook",
+"kind": "bool",
+"default": "0",
+"label": "part 4 own look",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "part4Color",
+"kind": "color",
+"default": "0.819999993 0.829999983 0.860000014",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "part4Metallic",
+"kind": "float",
+"default": "0.100000001",
+"label": "part 4 metallic",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part4Roughness",
+"kind": "float",
+"default": "0.449999988",
+"label": "part 4 roughness",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part5",
+"kind": "text",
+"default": "",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "part5X",
+"kind": "float",
+"default": "0",
+"label": "part 5 x",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part5RotX",
+"kind": "float",
+"default": "0",
+"label": "part 5 turn x",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part5PivotX",
+"kind": "float",
+"default": "0",
+"label": "part 5 pivot x",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part5Y",
+"kind": "float",
+"default": "0",
+"label": "part 5 y",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part5RotY",
+"kind": "float",
+"default": "0",
+"label": "part 5 turn y",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part5PivotY",
+"kind": "float",
+"default": "0",
+"label": "part 5 pivot y",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part5Z",
+"kind": "float",
+"default": "0",
+"label": "part 5 z",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part5RotZ",
+"kind": "float",
+"default": "0",
+"label": "part 5 turn z",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part5PivotZ",
+"kind": "float",
+"default": "0",
+"label": "part 5 pivot z",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part5OwnLook",
+"kind": "bool",
+"default": "0",
+"label": "part 5 own look",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "part5Color",
+"kind": "color",
+"default": "0.819999993 0.829999983 0.860000014",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "part5Metallic",
+"kind": "float",
+"default": "0.100000001",
+"label": "part 5 metallic",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part5Roughness",
+"kind": "float",
+"default": "0.449999988",
+"label": "part 5 roughness",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part6",
+"kind": "text",
+"default": "",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "part6X",
+"kind": "float",
+"default": "0",
+"label": "part 6 x",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part6RotX",
+"kind": "float",
+"default": "0",
+"label": "part 6 turn x",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part6PivotX",
+"kind": "float",
+"default": "0",
+"label": "part 6 pivot x",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part6Y",
+"kind": "float",
+"default": "0",
+"label": "part 6 y",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part6RotY",
+"kind": "float",
+"default": "0",
+"label": "part 6 turn y",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part6PivotY",
+"kind": "float",
+"default": "0",
+"label": "part 6 pivot y",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part6Z",
+"kind": "float",
+"default": "0",
+"label": "part 6 z",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part6RotZ",
+"kind": "float",
+"default": "0",
+"label": "part 6 turn z",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part6PivotZ",
+"kind": "float",
+"default": "0",
+"label": "part 6 pivot z",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part6OwnLook",
+"kind": "bool",
+"default": "0",
+"label": "part 6 own look",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "part6Color",
+"kind": "color",
+"default": "0.819999993 0.829999983 0.860000014",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "part6Metallic",
+"kind": "float",
+"default": "0.100000001",
+"label": "part 6 metallic",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part6Roughness",
+"kind": "float",
+"default": "0.449999988",
+"label": "part 6 roughness",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part7",
+"kind": "text",
+"default": "",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "part7X",
+"kind": "float",
+"default": "0",
+"label": "part 7 x",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part7RotX",
+"kind": "float",
+"default": "0",
+"label": "part 7 turn x",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part7PivotX",
+"kind": "float",
+"default": "0",
+"label": "part 7 pivot x",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part7Y",
+"kind": "float",
+"default": "0",
+"label": "part 7 y",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part7RotY",
+"kind": "float",
+"default": "0",
+"label": "part 7 turn y",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part7PivotY",
+"kind": "float",
+"default": "0",
+"label": "part 7 pivot y",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part7Z",
+"kind": "float",
+"default": "0",
+"label": "part 7 z",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part7RotZ",
+"kind": "float",
+"default": "0",
+"label": "part 7 turn z",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part7PivotZ",
+"kind": "float",
+"default": "0",
+"label": "part 7 pivot z",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part7OwnLook",
+"kind": "bool",
+"default": "0",
+"label": "part 7 own look",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "part7Color",
+"kind": "color",
+"default": "0.819999993 0.829999983 0.860000014",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "part7Metallic",
+"kind": "float",
+"default": "0.100000001",
+"label": "part 7 metallic",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part7Roughness",
+"kind": "float",
+"default": "0.449999988",
+"label": "part 7 roughness",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part8",
+"kind": "text",
+"default": "",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "part8X",
+"kind": "float",
+"default": "0",
+"label": "part 8 x",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part8RotX",
+"kind": "float",
+"default": "0",
+"label": "part 8 turn x",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part8PivotX",
+"kind": "float",
+"default": "0",
+"label": "part 8 pivot x",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part8Y",
+"kind": "float",
+"default": "0",
+"label": "part 8 y",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part8RotY",
+"kind": "float",
+"default": "0",
+"label": "part 8 turn y",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part8PivotY",
+"kind": "float",
+"default": "0",
+"label": "part 8 pivot y",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part8Z",
+"kind": "float",
+"default": "0",
+"label": "part 8 z",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part8RotZ",
+"kind": "float",
+"default": "0",
+"label": "part 8 turn z",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part8PivotZ",
+"kind": "float",
+"default": "0",
+"label": "part 8 pivot z",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part8OwnLook",
+"kind": "bool",
+"default": "0",
+"label": "part 8 own look",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "part8Color",
+"kind": "color",
+"default": "0.819999993 0.829999983 0.860000014",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "part8Metallic",
+"kind": "float",
+"default": "0.100000001",
+"label": "part 8 metallic",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part8Roughness",
+"kind": "float",
+"default": "0.449999988",
+"label": "part 8 roughness",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part9",
+"kind": "text",
+"default": "",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "part9X",
+"kind": "float",
+"default": "0",
+"label": "part 9 x",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part9RotX",
+"kind": "float",
+"default": "0",
+"label": "part 9 turn x",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part9PivotX",
+"kind": "float",
+"default": "0",
+"label": "part 9 pivot x",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part9Y",
+"kind": "float",
+"default": "0",
+"label": "part 9 y",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part9RotY",
+"kind": "float",
+"default": "0",
+"label": "part 9 turn y",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part9PivotY",
+"kind": "float",
+"default": "0",
+"label": "part 9 pivot y",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part9Z",
+"kind": "float",
+"default": "0",
+"label": "part 9 z",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part9RotZ",
+"kind": "float",
+"default": "0",
+"label": "part 9 turn z",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part9PivotZ",
+"kind": "float",
+"default": "0",
+"label": "part 9 pivot z",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part9OwnLook",
+"kind": "bool",
+"default": "0",
+"label": "part 9 own look",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "part9Color",
+"kind": "color",
+"default": "0.819999993 0.829999983 0.860000014",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "part9Metallic",
+"kind": "float",
+"default": "0.100000001",
+"label": "part 9 metallic",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part9Roughness",
+"kind": "float",
+"default": "0.449999988",
+"label": "part 9 roughness",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part10",
+"kind": "text",
+"default": "",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "part10X",
+"kind": "float",
+"default": "0",
+"label": "part 10 x",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part10RotX",
+"kind": "float",
+"default": "0",
+"label": "part 10 turn x",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part10PivotX",
+"kind": "float",
+"default": "0",
+"label": "part 10 pivot x",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part10Y",
+"kind": "float",
+"default": "0",
+"label": "part 10 y",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part10RotY",
+"kind": "float",
+"default": "0",
+"label": "part 10 turn y",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part10PivotY",
+"kind": "float",
+"default": "0",
+"label": "part 10 pivot y",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part10Z",
+"kind": "float",
+"default": "0",
+"label": "part 10 z",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part10RotZ",
+"kind": "float",
+"default": "0",
+"label": "part 10 turn z",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part10PivotZ",
+"kind": "float",
+"default": "0",
+"label": "part 10 pivot z",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part10OwnLook",
+"kind": "bool",
+"default": "0",
+"label": "part 10 own look",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "part10Color",
+"kind": "color",
+"default": "0.819999993 0.829999983 0.860000014",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "part10Metallic",
+"kind": "float",
+"default": "0.100000001",
+"label": "part 10 metallic",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part10Roughness",
+"kind": "float",
+"default": "0.449999988",
+"label": "part 10 roughness",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part11",
+"kind": "text",
+"default": "",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "part11X",
+"kind": "float",
+"default": "0",
+"label": "part 11 x",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part11RotX",
+"kind": "float",
+"default": "0",
+"label": "part 11 turn x",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part11PivotX",
+"kind": "float",
+"default": "0",
+"label": "part 11 pivot x",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part11Y",
+"kind": "float",
+"default": "0",
+"label": "part 11 y",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part11RotY",
+"kind": "float",
+"default": "0",
+"label": "part 11 turn y",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part11PivotY",
+"kind": "float",
+"default": "0",
+"label": "part 11 pivot y",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part11Z",
+"kind": "float",
+"default": "0",
+"label": "part 11 z",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part11RotZ",
+"kind": "float",
+"default": "0",
+"label": "part 11 turn z",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part11PivotZ",
+"kind": "float",
+"default": "0",
+"label": "part 11 pivot z",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part11OwnLook",
+"kind": "bool",
+"default": "0",
+"label": "part 11 own look",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "part11Color",
+"kind": "color",
+"default": "0.819999993 0.829999983 0.860000014",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "part11Metallic",
+"kind": "float",
+"default": "0.100000001",
+"label": "part 11 metallic",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part11Roughness",
+"kind": "float",
+"default": "0.449999988",
+"label": "part 11 roughness",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part12",
+"kind": "text",
+"default": "",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "part12X",
+"kind": "float",
+"default": "0",
+"label": "part 12 x",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part12RotX",
+"kind": "float",
+"default": "0",
+"label": "part 12 turn x",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part12PivotX",
+"kind": "float",
+"default": "0",
+"label": "part 12 pivot x",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part12Y",
+"kind": "float",
+"default": "0",
+"label": "part 12 y",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part12RotY",
+"kind": "float",
+"default": "0",
+"label": "part 12 turn y",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part12PivotY",
+"kind": "float",
+"default": "0",
+"label": "part 12 pivot y",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part12Z",
+"kind": "float",
+"default": "0",
+"label": "part 12 z",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part12RotZ",
+"kind": "float",
+"default": "0",
+"label": "part 12 turn z",
+"min": -360,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part12PivotZ",
+"kind": "float",
+"default": "0",
+"label": "part 12 pivot z",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part12OwnLook",
+"kind": "bool",
+"default": "0",
+"label": "part 12 own look",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "part12Color",
+"kind": "color",
+"default": "0.819999993 0.829999983 0.860000014",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "part12Metallic",
+"kind": "float",
+"default": "0.100000001",
+"label": "part 12 metallic",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part12Roughness",
+"kind": "float",
+"default": "0.449999988",
+"label": "part 12 roughness",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
 }
 ],
 "modulatable": [
+{
+"key": "explode",
+"label": "explode",
+"min": 0,
+"max": 5
+},
+{
+"key": "smoothAngle",
+"label": "smooth by angle",
+"min": 0,
+"max": 180
+},
+{
+"key": "stepDetail",
+"label": "detail",
+"min": 1,
+"max": 5
+},
+{
+"key": "part1X",
+"label": "part 1 x",
+"min": -2,
+"max": 2
+},
+{
+"key": "part1Y",
+"label": "part 1 y",
+"min": -2,
+"max": 2
+},
+{
+"key": "part1Z",
+"label": "part 1 z",
+"min": -2,
+"max": 2
+},
+{
+"key": "part1RotX",
+"label": "part 1 turn x",
+"min": -360,
+"max": 360
+},
+{
+"key": "part1RotY",
+"label": "part 1 turn y",
+"min": -360,
+"max": 360
+},
+{
+"key": "part1RotZ",
+"label": "part 1 turn z",
+"min": -360,
+"max": 360
+},
+{
+"key": "part1PivotX",
+"label": "part 1 pivot x",
+"min": -2,
+"max": 2
+},
+{
+"key": "part1PivotY",
+"label": "part 1 pivot y",
+"min": -2,
+"max": 2
+},
+{
+"key": "part1PivotZ",
+"label": "part 1 pivot z",
+"min": -2,
+"max": 2
+},
+{
+"key": "part1Metallic",
+"label": "part 1 metallic",
+"min": 0,
+"max": 1
+},
+{
+"key": "part1Roughness",
+"label": "part 1 roughness",
+"min": 0,
+"max": 1
+},
+{
+"key": "part2X",
+"label": "part 2 x",
+"min": -2,
+"max": 2
+},
+{
+"key": "part2Y",
+"label": "part 2 y",
+"min": -2,
+"max": 2
+},
+{
+"key": "part2Z",
+"label": "part 2 z",
+"min": -2,
+"max": 2
+},
+{
+"key": "part2RotX",
+"label": "part 2 turn x",
+"min": -360,
+"max": 360
+},
+{
+"key": "part2RotY",
+"label": "part 2 turn y",
+"min": -360,
+"max": 360
+},
+{
+"key": "part2RotZ",
+"label": "part 2 turn z",
+"min": -360,
+"max": 360
+},
+{
+"key": "part2PivotX",
+"label": "part 2 pivot x",
+"min": -2,
+"max": 2
+},
+{
+"key": "part2PivotY",
+"label": "part 2 pivot y",
+"min": -2,
+"max": 2
+},
+{
+"key": "part2PivotZ",
+"label": "part 2 pivot z",
+"min": -2,
+"max": 2
+},
+{
+"key": "part2Metallic",
+"label": "part 2 metallic",
+"min": 0,
+"max": 1
+},
+{
+"key": "part2Roughness",
+"label": "part 2 roughness",
+"min": 0,
+"max": 1
+},
+{
+"key": "part3X",
+"label": "part 3 x",
+"min": -2,
+"max": 2
+},
+{
+"key": "part3Y",
+"label": "part 3 y",
+"min": -2,
+"max": 2
+},
+{
+"key": "part3Z",
+"label": "part 3 z",
+"min": -2,
+"max": 2
+},
+{
+"key": "part3RotX",
+"label": "part 3 turn x",
+"min": -360,
+"max": 360
+},
+{
+"key": "part3RotY",
+"label": "part 3 turn y",
+"min": -360,
+"max": 360
+},
+{
+"key": "part3RotZ",
+"label": "part 3 turn z",
+"min": -360,
+"max": 360
+},
+{
+"key": "part3PivotX",
+"label": "part 3 pivot x",
+"min": -2,
+"max": 2
+},
+{
+"key": "part3PivotY",
+"label": "part 3 pivot y",
+"min": -2,
+"max": 2
+},
+{
+"key": "part3PivotZ",
+"label": "part 3 pivot z",
+"min": -2,
+"max": 2
+},
+{
+"key": "part3Metallic",
+"label": "part 3 metallic",
+"min": 0,
+"max": 1
+},
+{
+"key": "part3Roughness",
+"label": "part 3 roughness",
+"min": 0,
+"max": 1
+},
+{
+"key": "part4X",
+"label": "part 4 x",
+"min": -2,
+"max": 2
+},
+{
+"key": "part4Y",
+"label": "part 4 y",
+"min": -2,
+"max": 2
+},
+{
+"key": "part4Z",
+"label": "part 4 z",
+"min": -2,
+"max": 2
+},
+{
+"key": "part4RotX",
+"label": "part 4 turn x",
+"min": -360,
+"max": 360
+},
+{
+"key": "part4RotY",
+"label": "part 4 turn y",
+"min": -360,
+"max": 360
+},
+{
+"key": "part4RotZ",
+"label": "part 4 turn z",
+"min": -360,
+"max": 360
+},
+{
+"key": "part4PivotX",
+"label": "part 4 pivot x",
+"min": -2,
+"max": 2
+},
+{
+"key": "part4PivotY",
+"label": "part 4 pivot y",
+"min": -2,
+"max": 2
+},
+{
+"key": "part4PivotZ",
+"label": "part 4 pivot z",
+"min": -2,
+"max": 2
+},
+{
+"key": "part4Metallic",
+"label": "part 4 metallic",
+"min": 0,
+"max": 1
+},
+{
+"key": "part4Roughness",
+"label": "part 4 roughness",
+"min": 0,
+"max": 1
+},
+{
+"key": "part5X",
+"label": "part 5 x",
+"min": -2,
+"max": 2
+},
+{
+"key": "part5Y",
+"label": "part 5 y",
+"min": -2,
+"max": 2
+},
+{
+"key": "part5Z",
+"label": "part 5 z",
+"min": -2,
+"max": 2
+},
+{
+"key": "part5RotX",
+"label": "part 5 turn x",
+"min": -360,
+"max": 360
+},
+{
+"key": "part5RotY",
+"label": "part 5 turn y",
+"min": -360,
+"max": 360
+},
+{
+"key": "part5RotZ",
+"label": "part 5 turn z",
+"min": -360,
+"max": 360
+},
+{
+"key": "part5PivotX",
+"label": "part 5 pivot x",
+"min": -2,
+"max": 2
+},
+{
+"key": "part5PivotY",
+"label": "part 5 pivot y",
+"min": -2,
+"max": 2
+},
+{
+"key": "part5PivotZ",
+"label": "part 5 pivot z",
+"min": -2,
+"max": 2
+},
+{
+"key": "part5Metallic",
+"label": "part 5 metallic",
+"min": 0,
+"max": 1
+},
+{
+"key": "part5Roughness",
+"label": "part 5 roughness",
+"min": 0,
+"max": 1
+},
+{
+"key": "part6X",
+"label": "part 6 x",
+"min": -2,
+"max": 2
+},
+{
+"key": "part6Y",
+"label": "part 6 y",
+"min": -2,
+"max": 2
+},
+{
+"key": "part6Z",
+"label": "part 6 z",
+"min": -2,
+"max": 2
+},
+{
+"key": "part6RotX",
+"label": "part 6 turn x",
+"min": -360,
+"max": 360
+},
+{
+"key": "part6RotY",
+"label": "part 6 turn y",
+"min": -360,
+"max": 360
+},
+{
+"key": "part6RotZ",
+"label": "part 6 turn z",
+"min": -360,
+"max": 360
+},
+{
+"key": "part6PivotX",
+"label": "part 6 pivot x",
+"min": -2,
+"max": 2
+},
+{
+"key": "part6PivotY",
+"label": "part 6 pivot y",
+"min": -2,
+"max": 2
+},
+{
+"key": "part6PivotZ",
+"label": "part 6 pivot z",
+"min": -2,
+"max": 2
+},
+{
+"key": "part6Metallic",
+"label": "part 6 metallic",
+"min": 0,
+"max": 1
+},
+{
+"key": "part6Roughness",
+"label": "part 6 roughness",
+"min": 0,
+"max": 1
+},
+{
+"key": "part7X",
+"label": "part 7 x",
+"min": -2,
+"max": 2
+},
+{
+"key": "part7Y",
+"label": "part 7 y",
+"min": -2,
+"max": 2
+},
+{
+"key": "part7Z",
+"label": "part 7 z",
+"min": -2,
+"max": 2
+},
+{
+"key": "part7RotX",
+"label": "part 7 turn x",
+"min": -360,
+"max": 360
+},
+{
+"key": "part7RotY",
+"label": "part 7 turn y",
+"min": -360,
+"max": 360
+},
+{
+"key": "part7RotZ",
+"label": "part 7 turn z",
+"min": -360,
+"max": 360
+},
+{
+"key": "part7PivotX",
+"label": "part 7 pivot x",
+"min": -2,
+"max": 2
+},
+{
+"key": "part7PivotY",
+"label": "part 7 pivot y",
+"min": -2,
+"max": 2
+},
+{
+"key": "part7PivotZ",
+"label": "part 7 pivot z",
+"min": -2,
+"max": 2
+},
+{
+"key": "part7Metallic",
+"label": "part 7 metallic",
+"min": 0,
+"max": 1
+},
+{
+"key": "part7Roughness",
+"label": "part 7 roughness",
+"min": 0,
+"max": 1
+},
+{
+"key": "part8X",
+"label": "part 8 x",
+"min": -2,
+"max": 2
+},
+{
+"key": "part8Y",
+"label": "part 8 y",
+"min": -2,
+"max": 2
+},
+{
+"key": "part8Z",
+"label": "part 8 z",
+"min": -2,
+"max": 2
+},
+{
+"key": "part8RotX",
+"label": "part 8 turn x",
+"min": -360,
+"max": 360
+},
+{
+"key": "part8RotY",
+"label": "part 8 turn y",
+"min": -360,
+"max": 360
+},
+{
+"key": "part8RotZ",
+"label": "part 8 turn z",
+"min": -360,
+"max": 360
+},
+{
+"key": "part8PivotX",
+"label": "part 8 pivot x",
+"min": -2,
+"max": 2
+},
+{
+"key": "part8PivotY",
+"label": "part 8 pivot y",
+"min": -2,
+"max": 2
+},
+{
+"key": "part8PivotZ",
+"label": "part 8 pivot z",
+"min": -2,
+"max": 2
+},
+{
+"key": "part8Metallic",
+"label": "part 8 metallic",
+"min": 0,
+"max": 1
+},
+{
+"key": "part8Roughness",
+"label": "part 8 roughness",
+"min": 0,
+"max": 1
+},
+{
+"key": "part9X",
+"label": "part 9 x",
+"min": -2,
+"max": 2
+},
+{
+"key": "part9Y",
+"label": "part 9 y",
+"min": -2,
+"max": 2
+},
+{
+"key": "part9Z",
+"label": "part 9 z",
+"min": -2,
+"max": 2
+},
+{
+"key": "part9RotX",
+"label": "part 9 turn x",
+"min": -360,
+"max": 360
+},
+{
+"key": "part9RotY",
+"label": "part 9 turn y",
+"min": -360,
+"max": 360
+},
+{
+"key": "part9RotZ",
+"label": "part 9 turn z",
+"min": -360,
+"max": 360
+},
+{
+"key": "part9PivotX",
+"label": "part 9 pivot x",
+"min": -2,
+"max": 2
+},
+{
+"key": "part9PivotY",
+"label": "part 9 pivot y",
+"min": -2,
+"max": 2
+},
+{
+"key": "part9PivotZ",
+"label": "part 9 pivot z",
+"min": -2,
+"max": 2
+},
+{
+"key": "part9Metallic",
+"label": "part 9 metallic",
+"min": 0,
+"max": 1
+},
+{
+"key": "part9Roughness",
+"label": "part 9 roughness",
+"min": 0,
+"max": 1
+},
+{
+"key": "part10X",
+"label": "part 10 x",
+"min": -2,
+"max": 2
+},
+{
+"key": "part10Y",
+"label": "part 10 y",
+"min": -2,
+"max": 2
+},
+{
+"key": "part10Z",
+"label": "part 10 z",
+"min": -2,
+"max": 2
+},
+{
+"key": "part10RotX",
+"label": "part 10 turn x",
+"min": -360,
+"max": 360
+},
+{
+"key": "part10RotY",
+"label": "part 10 turn y",
+"min": -360,
+"max": 360
+},
+{
+"key": "part10RotZ",
+"label": "part 10 turn z",
+"min": -360,
+"max": 360
+},
+{
+"key": "part10PivotX",
+"label": "part 10 pivot x",
+"min": -2,
+"max": 2
+},
+{
+"key": "part10PivotY",
+"label": "part 10 pivot y",
+"min": -2,
+"max": 2
+},
+{
+"key": "part10PivotZ",
+"label": "part 10 pivot z",
+"min": -2,
+"max": 2
+},
+{
+"key": "part10Metallic",
+"label": "part 10 metallic",
+"min": 0,
+"max": 1
+},
+{
+"key": "part10Roughness",
+"label": "part 10 roughness",
+"min": 0,
+"max": 1
+},
+{
+"key": "part11X",
+"label": "part 11 x",
+"min": -2,
+"max": 2
+},
+{
+"key": "part11Y",
+"label": "part 11 y",
+"min": -2,
+"max": 2
+},
+{
+"key": "part11Z",
+"label": "part 11 z",
+"min": -2,
+"max": 2
+},
+{
+"key": "part11RotX",
+"label": "part 11 turn x",
+"min": -360,
+"max": 360
+},
+{
+"key": "part11RotY",
+"label": "part 11 turn y",
+"min": -360,
+"max": 360
+},
+{
+"key": "part11RotZ",
+"label": "part 11 turn z",
+"min": -360,
+"max": 360
+},
+{
+"key": "part11PivotX",
+"label": "part 11 pivot x",
+"min": -2,
+"max": 2
+},
+{
+"key": "part11PivotY",
+"label": "part 11 pivot y",
+"min": -2,
+"max": 2
+},
+{
+"key": "part11PivotZ",
+"label": "part 11 pivot z",
+"min": -2,
+"max": 2
+},
+{
+"key": "part11Metallic",
+"label": "part 11 metallic",
+"min": 0,
+"max": 1
+},
+{
+"key": "part11Roughness",
+"label": "part 11 roughness",
+"min": 0,
+"max": 1
+},
+{
+"key": "part12X",
+"label": "part 12 x",
+"min": -2,
+"max": 2
+},
+{
+"key": "part12Y",
+"label": "part 12 y",
+"min": -2,
+"max": 2
+},
+{
+"key": "part12Z",
+"label": "part 12 z",
+"min": -2,
+"max": 2
+},
+{
+"key": "part12RotX",
+"label": "part 12 turn x",
+"min": -360,
+"max": 360
+},
+{
+"key": "part12RotY",
+"label": "part 12 turn y",
+"min": -360,
+"max": 360
+},
+{
+"key": "part12RotZ",
+"label": "part 12 turn z",
+"min": -360,
+"max": 360
+},
+{
+"key": "part12PivotX",
+"label": "part 12 pivot x",
+"min": -2,
+"max": 2
+},
+{
+"key": "part12PivotY",
+"label": "part 12 pivot y",
+"min": -2,
+"max": 2
+},
+{
+"key": "part12PivotZ",
+"label": "part 12 pivot z",
+"min": -2,
+"max": 2
+},
+{
+"key": "part12Metallic",
+"label": "part 12 metallic",
+"min": 0,
+"max": 1
+},
+{
+"key": "part12Roughness",
+"label": "part 12 roughness",
+"min": 0,
+"max": 1
+},
 {
 "key": "normalize",
 "label": "fit to unit size",
@@ -40616,8 +44024,98 @@
 "max": 1
 },
 {
+"key": "part4OwnLook",
+"label": "part 4 own look",
+"min": 0,
+"max": 1
+},
+{
+"key": "part11OwnLook",
+"label": "part 11 own look",
+"min": 0,
+"max": 1
+},
+{
+"key": "part7OwnLook",
+"label": "part 7 own look",
+"min": 0,
+"max": 1
+},
+{
+"key": "part12OwnLook",
+"label": "part 12 own look",
+"min": 0,
+"max": 1
+},
+{
+"key": null,
+"label": "hold",
+"min": 0,
+"max": 0
+},
+{
+"key": "part5OwnLook",
+"label": "part 5 own look",
+"min": 0,
+"max": 1
+},
+{
+"key": "part1OwnLook",
+"label": "part 1 own look",
+"min": 0,
+"max": 1
+},
+{
+"key": "keepParts",
+"label": "keep parts",
+"min": 0,
+"max": 1
+},
+{
+"key": "part10OwnLook",
+"label": "part 10 own look",
+"min": 0,
+"max": 1
+},
+{
+"key": "part6OwnLook",
+"label": "part 6 own look",
+"min": 0,
+"max": 1
+},
+{
+"key": "explodeAxis",
+"label": "spread",
+"min": 0,
+"max": 3
+},
+{
+"key": "part9OwnLook",
+"label": "part 9 own look",
+"min": 0,
+"max": 1
+},
+{
+"key": "part2OwnLook",
+"label": "part 2 own look",
+"min": 0,
+"max": 1
+},
+{
+"key": "part8OwnLook",
+"label": "part 8 own look",
+"min": 0,
+"max": 1
+},
+{
 "key": "recenter",
 "label": "recentre",
+"min": 0,
+"max": 1
+},
+{
+"key": "part3OwnLook",
+"label": "part 3 own look",
 "min": 0,
 "max": 1
 }
@@ -41033,7 +44531,7 @@
 "key": null,
 "label": "font",
 "min": 0,
-"max": 185
+"max": 228
 }
 ]
 },
@@ -41472,6 +44970,1728 @@
 ]
 },
 {
+"type": "Terrain",
+"category": "3D",
+"inputs": [],
+"outputs": [
+{
+"output": 0,
+"kind": "geometry",
+"label": "out"
+},
+{
+"output": 1,
+"kind": "image",
+"label": "height"
+},
+{
+"output": 2,
+"kind": "image",
+"label": "slope"
+},
+{
+"output": 3,
+"kind": "image",
+"label": "rivers"
+},
+{
+"output": 4,
+"kind": "image",
+"label": "soil"
+}
+],
+"rows": [
+{
+"key": "shape",
+"kind": "int",
+"default": "0",
+"label": "shape",
+"min": 0,
+"max": 2,
+"step": 1,
+"options": [
+"mountains",
+"hills",
+"island"
+],
+"ui": true
+},
+{
+"key": "seed",
+"kind": "int",
+"default": "1",
+"label": "seed",
+"min": 0,
+"max": 1000,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "detail",
+"kind": "int",
+"default": "512",
+"label": "detail",
+"min": 64,
+"max": 2048,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "size",
+"kind": "float",
+"default": "10",
+"label": "size",
+"min": 1,
+"max": 100,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "height",
+"kind": "float",
+"default": "2",
+"label": "height",
+"min": 0.0500000007,
+"max": 30,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "scale",
+"kind": "float",
+"default": "2.5",
+"label": "scale",
+"min": 0.5,
+"max": 12,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "rough",
+"kind": "float",
+"default": "0.5",
+"label": "fine detail",
+"min": 0.200000003,
+"max": 0.800000012,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "warp",
+"kind": "float",
+"default": "0.349999994",
+"label": "warp",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "erosion",
+"kind": "float",
+"default": "0.5",
+"label": "erosion",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "steepest",
+"kind": "float",
+"default": "50",
+"label": "steepest",
+"min": 15,
+"max": 80,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "settle",
+"kind": "float",
+"default": "0.300000012",
+"label": "settle",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "gullies",
+"kind": "float",
+"default": "0.300000012",
+"label": "gullies",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "simplify",
+"kind": "int",
+"default": "1",
+"label": "simplify",
+"min": 1,
+"max": 16,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "mask",
+"kind": "int",
+"default": "0",
+"label": "mask",
+"min": 0,
+"max": 4,
+"step": 1,
+"options": [
+"none",
+"height",
+"slope",
+"rivers",
+"soil"
+],
+"ui": true
+},
+{
+"key": "paint",
+"kind": "bool",
+"default": "1",
+"label": "paint ground",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "grass",
+"kind": "color",
+"default": "0.200000003 0.270000011 0.109999999",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "rock",
+"kind": "color",
+"default": "0.340000004 0.310000002 0.280000001",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "soil",
+"kind": "color",
+"default": "0.419999987 0.349999994 0.25",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "snow",
+"kind": "color",
+"default": "0.920000017 0.939999998 0.970000029",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "rockFrom",
+"kind": "float",
+"default": "32",
+"label": "rock from",
+"min": 0,
+"max": 90,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "snowFrom",
+"kind": "float",
+"default": "0.75",
+"label": "snow from",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "posX",
+"kind": "float",
+"default": "0",
+"label": "position x",
+"min": -20,
+"max": 20,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "posY",
+"kind": "float",
+"default": "0",
+"label": "position y",
+"min": -20,
+"max": 20,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "posZ",
+"kind": "float",
+"default": "0",
+"label": "position z",
+"min": -20,
+"max": 20,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "roughness",
+"kind": "float",
+"default": "0.920000017",
+"label": "roughness",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+}
+],
+"modulatable": [
+{
+"key": "seed",
+"label": "seed",
+"min": 0,
+"max": 1000
+},
+{
+"key": "detail",
+"label": "detail",
+"min": 64,
+"max": 2048
+},
+{
+"key": "size",
+"label": "size",
+"min": 1,
+"max": 100
+},
+{
+"key": "height",
+"label": "height",
+"min": 0.0500000007,
+"max": 30
+},
+{
+"key": "scale",
+"label": "scale",
+"min": 0.5,
+"max": 12
+},
+{
+"key": "rough",
+"label": "fine detail",
+"min": 0.200000003,
+"max": 0.800000012
+},
+{
+"key": "warp",
+"label": "warp",
+"min": 0,
+"max": 1
+},
+{
+"key": "erosion",
+"label": "erosion",
+"min": 0,
+"max": 1
+},
+{
+"key": "steepest",
+"label": "steepest",
+"min": 15,
+"max": 80
+},
+{
+"key": "settle",
+"label": "settle",
+"min": 0,
+"max": 1
+},
+{
+"key": "gullies",
+"label": "gullies",
+"min": 0,
+"max": 1
+},
+{
+"key": "rockFrom",
+"label": "rock from",
+"min": 0,
+"max": 90
+},
+{
+"key": "snowFrom",
+"label": "snow from",
+"min": 0,
+"max": 1
+},
+{
+"key": "roughness",
+"label": "roughness",
+"min": 0,
+"max": 1
+},
+{
+"key": "simplify",
+"label": "simplify",
+"min": 1,
+"max": 16
+},
+{
+"key": "posX",
+"label": "position x",
+"min": -20,
+"max": 20
+},
+{
+"key": "posY",
+"label": "position y",
+"min": -20,
+"max": 20
+},
+{
+"key": "posZ",
+"label": "position z",
+"min": -20,
+"max": 20
+},
+{
+"key": "shape",
+"label": "shape",
+"min": 0,
+"max": 2
+},
+{
+"key": "mask",
+"label": "mask",
+"min": 0,
+"max": 4
+},
+{
+"key": "paint",
+"label": "paint ground",
+"min": 0,
+"max": 1
+}
+]
+},
+{
+"type": "Walker",
+"category": "3D",
+"inputs": [
+{
+"slot": 0,
+"kind": "geometry",
+"label": "ground",
+"name": "ground"
+},
+{
+"slot": 1,
+"kind": "geometry",
+"label": "wind",
+"name": "wind"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "geometry",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "slope",
+"kind": "float",
+"default": "0",
+"label": "slope",
+"min": -10,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "stairs",
+"kind": "float",
+"default": "0",
+"label": "stair height",
+"min": 0,
+"max": 0.100000001,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "stairCount",
+"kind": "int",
+"default": "8",
+"label": "stairs",
+"min": 1,
+"max": 40,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "push",
+"kind": "float",
+"default": "0",
+"label": "push",
+"min": -100,
+"max": 100,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "pushEvery",
+"kind": "float",
+"default": "3",
+"label": "push every",
+"min": 0,
+"max": 20,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "speed",
+"kind": "float",
+"default": "1",
+"label": "time",
+"min": 0,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "stay",
+"kind": "bool",
+"default": "1",
+"label": "stay in place",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "onBeat",
+"kind": "bool",
+"default": "0",
+"label": "steps on beat",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "sideways",
+"kind": "bool",
+"default": "0",
+"label": "3D balance",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "anyGround",
+"kind": "bool",
+"default": "0",
+"label": "any ground",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "getUp",
+"kind": "bool",
+"default": "0",
+"label": "gets up",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "heading",
+"kind": "float",
+"default": "0",
+"label": "heading",
+"min": -180,
+"max": 180,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "pushSide",
+"kind": "float",
+"default": "0",
+"label": "side push",
+"min": -100,
+"max": 100,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "body",
+"kind": "int",
+"default": "0",
+"label": "body",
+"min": 0,
+"max": 3,
+"step": 1,
+"options": [
+"simple",
+"light skin",
+"skin",
+"fine skin"
+],
+"ui": true
+},
+{
+"key": "pace",
+"kind": "float",
+"default": "1.25",
+"label": "walking speed",
+"min": 0.600000024,
+"max": 1.64999998,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "mood",
+"kind": "float",
+"default": "0",
+"label": "mood",
+"min": -1,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "hands",
+"kind": "float",
+"default": "0.300000012",
+"label": "hands",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "mouth",
+"kind": "float",
+"default": "0",
+"label": "mouth",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "gazeX",
+"kind": "float",
+"default": "0",
+"label": "look right",
+"min": -30,
+"max": 30,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "gazeY",
+"kind": "float",
+"default": "0",
+"label": "look up",
+"min": -30,
+"max": 30,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "blink",
+"kind": "bool",
+"default": "1",
+"label": "blink",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "breath",
+"kind": "float",
+"default": "1",
+"label": "breath",
+"min": 0,
+"max": 3,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "iris",
+"kind": "color",
+"default": "0.330000013 0.219999999 0.129999995",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "showMuscles",
+"kind": "bool",
+"default": "1",
+"label": "show muscles",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "showGround",
+"kind": "bool",
+"default": "1",
+"label": "show ground",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "skin",
+"kind": "color",
+"default": "0.800000012 0.74000001 0.680000007",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "muscle",
+"kind": "color",
+"default": "0.860000014 0.159999996 0.100000001",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "ground",
+"kind": "color",
+"default": "0.300000012 0.310000002 0.330000013",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "bulge",
+"kind": "float",
+"default": "1",
+"label": "bulge",
+"min": 0,
+"max": 3,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "roughness",
+"kind": "float",
+"default": "0.550000012",
+"label": "roughness",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "size",
+"kind": "float",
+"default": "1",
+"label": "size",
+"min": 0.0500000007,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "turn",
+"kind": "float",
+"default": "0",
+"label": "turn",
+"min": -180,
+"max": 180,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "posX",
+"kind": "float",
+"default": "0",
+"label": "position x",
+"min": -20,
+"max": 20,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "posY",
+"kind": "float",
+"default": "0",
+"label": "position y",
+"min": -20,
+"max": 20,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "posZ",
+"kind": "float",
+"default": "0",
+"label": "position z",
+"min": -20,
+"max": 20,
+"step": 0,
+"options": [],
+"ui": true
+}
+],
+"modulatable": [
+{
+"key": "slope",
+"label": "slope",
+"min": -10,
+"max": 10
+},
+{
+"key": "stairs",
+"label": "stair height",
+"min": 0,
+"max": 0.100000001
+},
+{
+"key": "stairCount",
+"label": "stairs",
+"min": 1,
+"max": 40
+},
+{
+"key": "push",
+"label": "push",
+"min": -100,
+"max": 100
+},
+{
+"key": "pushEvery",
+"label": "push every",
+"min": 0,
+"max": 20
+},
+{
+"key": "speed",
+"label": "time",
+"min": 0,
+"max": 2
+},
+{
+"key": "heading",
+"label": "heading",
+"min": -180,
+"max": 180
+},
+{
+"key": "pace",
+"label": "walking speed",
+"min": 0.600000024,
+"max": 1.64999998
+},
+{
+"key": "mood",
+"label": "mood",
+"min": -1,
+"max": 1
+},
+{
+"key": "pushSide",
+"label": "side push",
+"min": -100,
+"max": 100
+},
+{
+"key": "bulge",
+"label": "bulge",
+"min": 0,
+"max": 3
+},
+{
+"key": "hands",
+"label": "hands",
+"min": 0,
+"max": 1
+},
+{
+"key": "mouth",
+"label": "mouth",
+"min": 0,
+"max": 1
+},
+{
+"key": "gazeX",
+"label": "look right",
+"min": -30,
+"max": 30
+},
+{
+"key": "gazeY",
+"label": "look up",
+"min": -30,
+"max": 30
+},
+{
+"key": "breath",
+"label": "breath",
+"min": 0,
+"max": 3
+},
+{
+"key": "roughness",
+"label": "roughness",
+"min": 0,
+"max": 1
+},
+{
+"key": "size",
+"label": "size",
+"min": 0.0500000007,
+"max": 10
+},
+{
+"key": "turn",
+"label": "turn",
+"min": -180,
+"max": 180
+},
+{
+"key": "posX",
+"label": "position x",
+"min": -20,
+"max": 20
+},
+{
+"key": "posY",
+"label": "position y",
+"min": -20,
+"max": 20
+},
+{
+"key": "posZ",
+"label": "position z",
+"min": -20,
+"max": 20
+},
+{
+"key": "stay",
+"label": "stay in place",
+"min": 0,
+"max": 1
+},
+{
+"key": "body",
+"label": "body",
+"min": 0,
+"max": 3
+},
+{
+"key": "sideways",
+"label": "3D balance",
+"min": 0,
+"max": 1
+},
+{
+"key": "anyGround",
+"label": "any ground",
+"min": 0,
+"max": 1
+},
+{
+"key": "showGround",
+"label": "show ground",
+"min": 0,
+"max": 1
+},
+{
+"key": "onBeat",
+"label": "steps on beat",
+"min": 0,
+"max": 1
+},
+{
+"key": "getUp",
+"label": "gets up",
+"min": 0,
+"max": 1
+},
+{
+"key": "showMuscles",
+"label": "show muscles",
+"min": 0,
+"max": 1
+},
+{
+"key": "blink",
+"label": "blink",
+"min": 0,
+"max": 1
+}
+]
+},
+{
+"type": "Tree",
+"category": "3D",
+"inputs": [],
+"outputs": [
+{
+"output": 0,
+"kind": "geometry",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "species",
+"kind": "int",
+"default": "0",
+"label": "species",
+"min": 0,
+"max": 2,
+"step": 1,
+"options": [
+"oak",
+"pine",
+"birch"
+],
+"ui": true
+},
+{
+"key": "seed",
+"kind": "int",
+"default": "1",
+"label": "seed",
+"min": 0,
+"max": 1000,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "height",
+"kind": "float",
+"default": "2",
+"label": "height",
+"min": 0.100000001,
+"max": 30,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "spread",
+"kind": "float",
+"default": "1",
+"label": "spread",
+"min": 0.400000006,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "density",
+"kind": "float",
+"default": "0.5",
+"label": "density",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "gnarl",
+"kind": "float",
+"default": "0.300000012",
+"label": "gnarl",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "bare",
+"kind": "float",
+"default": "0.25",
+"label": "bare trunk",
+"min": 0,
+"max": 0.800000012,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "leaves",
+"kind": "float",
+"default": "1",
+"label": "leaves",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "leafSize",
+"kind": "float",
+"default": "1",
+"label": "leaf size",
+"min": 0.300000012,
+"max": 3,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "sides",
+"kind": "int",
+"default": "12",
+"label": "branch sides",
+"min": 4,
+"max": 24,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "bark",
+"kind": "color",
+"default": "0.360000014 0.289999992 0.230000004",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "leaf",
+"kind": "color",
+"default": "0.330000013 0.460000008 0.159999996",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "through",
+"kind": "float",
+"default": "0.449999988",
+"label": "light through",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "roughness",
+"kind": "float",
+"default": "0.899999976",
+"label": "roughness",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "posX",
+"kind": "float",
+"default": "0",
+"label": "position x",
+"min": -20,
+"max": 20,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "posY",
+"kind": "float",
+"default": "0",
+"label": "position y",
+"min": -20,
+"max": 20,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "posZ",
+"kind": "float",
+"default": "0",
+"label": "position z",
+"min": -20,
+"max": 20,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "turn",
+"kind": "float",
+"default": "0",
+"label": "turn",
+"min": -180,
+"max": 180,
+"step": 0,
+"options": [],
+"ui": true
+}
+],
+"modulatable": [
+{
+"key": "seed",
+"label": "seed",
+"min": 0,
+"max": 1000
+},
+{
+"key": "height",
+"label": "height",
+"min": 0.100000001,
+"max": 30
+},
+{
+"key": "spread",
+"label": "spread",
+"min": 0.400000006,
+"max": 2
+},
+{
+"key": "density",
+"label": "density",
+"min": 0,
+"max": 1
+},
+{
+"key": "gnarl",
+"label": "gnarl",
+"min": 0,
+"max": 1
+},
+{
+"key": "bare",
+"label": "bare trunk",
+"min": 0,
+"max": 0.800000012
+},
+{
+"key": "leaves",
+"label": "leaves",
+"min": 0,
+"max": 1
+},
+{
+"key": "leafSize",
+"label": "leaf size",
+"min": 0.300000012,
+"max": 3
+},
+{
+"key": "through",
+"label": "light through",
+"min": 0,
+"max": 1
+},
+{
+"key": "roughness",
+"label": "roughness",
+"min": 0,
+"max": 1
+},
+{
+"key": "sides",
+"label": "branch sides",
+"min": 4,
+"max": 24
+},
+{
+"key": "turn",
+"label": "turn",
+"min": -180,
+"max": 180
+},
+{
+"key": "posX",
+"label": "position x",
+"min": -20,
+"max": 20
+},
+{
+"key": "posY",
+"label": "position y",
+"min": -20,
+"max": 20
+},
+{
+"key": "posZ",
+"label": "position z",
+"min": -20,
+"max": 20
+},
+{
+"key": "species",
+"label": "species",
+"min": 0,
+"max": 2
+}
+]
+},
+{
+"type": "Forest",
+"category": "3D",
+"inputs": [
+{
+"slot": 0,
+"kind": "geometry",
+"label": "terrain",
+"name": "terrain"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "geometry",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "seed",
+"kind": "int",
+"default": "1",
+"label": "seed",
+"min": 0,
+"max": 1000,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "count",
+"kind": "int",
+"default": "1600",
+"label": "trees",
+"min": 0,
+"max": 20000,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "size",
+"kind": "float",
+"default": "0.5",
+"label": "tree height",
+"min": 0.0500000007,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "area",
+"kind": "float",
+"default": "10",
+"label": "area",
+"min": 1,
+"max": 100,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "age",
+"kind": "float",
+"default": "0.600000024",
+"label": "age",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "clump",
+"kind": "float",
+"default": "0.5",
+"label": "clearings",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "mix",
+"kind": "float",
+"default": "0.349999994",
+"label": "mingle",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "steepest",
+"kind": "float",
+"default": "38",
+"label": "steepest",
+"min": 5,
+"max": 80,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "treeline",
+"kind": "float",
+"default": "0.800000012",
+"label": "tree line",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "oak",
+"kind": "bool",
+"default": "1",
+"label": "oak",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "pine",
+"kind": "bool",
+"default": "1",
+"label": "pine",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "birch",
+"kind": "bool",
+"default": "1",
+"label": "birch",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "shapes",
+"kind": "int",
+"default": "6",
+"label": "shapes",
+"min": 1,
+"max": 16,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "detail",
+"kind": "float",
+"default": "0.349999994",
+"label": "detail",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "gnarl",
+"kind": "float",
+"default": "0.300000012",
+"label": "gnarl",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "bark",
+"kind": "color",
+"default": "0.360000014 0.289999992 0.230000004",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "oakLeaf",
+"kind": "color",
+"default": "0.330000013 0.460000008 0.159999996",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "pineLeaf",
+"kind": "color",
+"default": "0.170000002 0.319999993 0.159999996",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "birchLeaf",
+"kind": "color",
+"default": "0.469999999 0.560000002 0.200000003",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "vary",
+"kind": "float",
+"default": "0.400000006",
+"label": "vary",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "through",
+"kind": "float",
+"default": "0.449999988",
+"label": "light through",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+}
+],
+"modulatable": [
+{
+"key": "count",
+"label": "trees",
+"min": 0,
+"max": 20000
+},
+{
+"key": "seed",
+"label": "seed",
+"min": 0,
+"max": 1000
+},
+{
+"key": "size",
+"label": "tree height",
+"min": 0.0500000007,
+"max": 10
+},
+{
+"key": "age",
+"label": "age",
+"min": 0,
+"max": 1
+},
+{
+"key": "clump",
+"label": "clearings",
+"min": 0,
+"max": 1
+},
+{
+"key": "mix",
+"label": "mingle",
+"min": 0,
+"max": 1
+},
+{
+"key": "steepest",
+"label": "steepest",
+"min": 5,
+"max": 80
+},
+{
+"key": "treeline",
+"label": "tree line",
+"min": 0,
+"max": 1
+},
+{
+"key": "area",
+"label": "area",
+"min": 1,
+"max": 100
+},
+{
+"key": "shapes",
+"label": "shapes",
+"min": 1,
+"max": 16
+},
+{
+"key": "detail",
+"label": "detail",
+"min": 0,
+"max": 1
+},
+{
+"key": "gnarl",
+"label": "gnarl",
+"min": 0,
+"max": 1
+},
+{
+"key": "vary",
+"label": "vary",
+"min": 0,
+"max": 1
+},
+{
+"key": "through",
+"label": "light through",
+"min": 0,
+"max": 1
+},
+{
+"key": "birch",
+"label": "birch",
+"min": 0,
+"max": 1
+},
+{
+"key": "oak",
+"label": "oak",
+"min": 0,
+"max": 1
+},
+{
+"key": "pine",
+"label": "pine",
+"min": 0,
+"max": 1
+}
+]
+},
+{
 "type": "Material",
 "category": "3D",
 "inputs": [
@@ -41631,7 +46851,7 @@
 {
 "key": "wrapMode",
 "kind": "int",
-"default": "0",
+"default": "1",
 "label": "wrap",
 "min": 0,
 "max": 2,
@@ -42044,6 +47264,68 @@
 "step": 0,
 "options": [],
 "ui": true
+},
+{
+"key": "microSurface",
+"kind": "int",
+"default": "0",
+"label": "grain",
+"min": 0,
+"max": 5,
+"step": 1,
+"options": [
+"None",
+"Moulded plastic",
+"Brushed metal",
+"Foam",
+"Rubber",
+"Skin"
+],
+"ui": true
+},
+{
+"key": "microSize",
+"kind": "float",
+"default": "0.5",
+"label": "grain size",
+"min": 0.0199999996,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "microStrength",
+"kind": "float",
+"default": "0.5",
+"label": "grain strength",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "edgeRadius",
+"kind": "float",
+"default": "0",
+"label": "edge radius",
+"min": 0,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "part",
+"kind": "text",
+"default": "",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
 }
 ],
 "modulatable": [
@@ -42226,6 +47508,30 @@
 "label": "cuticle shift",
 "min": -10,
 "max": 10
+},
+{
+"key": "microSize",
+"label": "grain size",
+"min": 0.0199999996,
+"max": 10
+},
+{
+"key": "microStrength",
+"label": "grain strength",
+"min": 0,
+"max": 1
+},
+{
+"key": "edgeRadius",
+"label": "edge radius",
+"min": 0,
+"max": 10
+},
+{
+"key": "microSurface",
+"label": "grain",
+"min": 0,
+"max": 5
 },
 {
 "key": "normalBump",
@@ -43786,6 +49092,18 @@
 "kind": "geometry",
 "label": "emit",
 "name": "emit"
+},
+{
+"slot": 1,
+"kind": "geometry",
+"label": "wind",
+"name": "wind"
+},
+{
+"slot": 2,
+"kind": "geometry",
+"label": "collider",
+"name": "collider"
 }
 ],
 "outputs": [
@@ -44130,6 +49448,72 @@
 "step": 0,
 "options": [],
 "ui": true
+},
+{
+"key": "useCache",
+"kind": "bool",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "halfVelocity",
+"kind": "bool",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "groundEnabled",
+"kind": "bool",
+"default": "0",
+"label": "collide with ground",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "groundHeight",
+"kind": "float",
+"default": "-1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "groundBounce",
+"kind": "float",
+"default": "0.300000012",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "groundFriction",
+"kind": "float",
+"default": "0.400000006",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
 }
 ],
 "modulatable": [
@@ -44284,6 +49668,12 @@
 "max": 10
 },
 {
+"key": "groundEnabled",
+"label": "collide with ground",
+"min": 0,
+"max": 1
+},
+{
 "key": "emitShape",
 "label": "shape",
 "min": 0,
@@ -44318,6 +49708,12 @@
 "kind": "geometry",
 "label": "collider",
 "name": "collider"
+},
+{
+"slot": 2,
+"kind": "geometry",
+"label": "wind",
+"name": "wind"
 }
 ],
 "outputs": [
@@ -44783,6 +50179,42 @@
 "step": null,
 "options": [],
 "ui": false
+},
+{
+"key": "useCache",
+"kind": "bool",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "parallelSolve",
+"kind": "bool",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "solver",
+"kind": "int",
+"default": "0",
+"label": "solver",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [
+"Classic",
+"Fast"
+],
+"ui": true
 }
 ],
 "modulatable": [
@@ -44883,10 +50315,2253 @@
 "max": 1
 },
 {
+"key": "solver",
+"label": "solver",
+"min": 0,
+"max": 1
+},
+{
 "key": "pinMode",
 "label": "pinned",
 "min": 0,
 "max": 3
+}
+]
+},
+{
+"type": "Wind Field",
+"category": "3D",
+"inputs": [
+{
+"slot": 0,
+"kind": "geometry",
+"label": "wind",
+"name": "wind"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "geometry",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "dirX",
+"kind": "float",
+"default": "1",
+"label": "direction x",
+"min": -1,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "dirY",
+"kind": "float",
+"default": "0",
+"label": "direction y",
+"min": -1,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "dirZ",
+"kind": "float",
+"default": "0",
+"label": "direction z",
+"min": -1,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "strength",
+"kind": "float",
+"default": "4",
+"label": "strength",
+"min": -40,
+"max": 40,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "gusts",
+"kind": "float",
+"default": "0.400000006",
+"label": "gusts",
+"min": 0,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "gustRate",
+"kind": "float",
+"default": "0.699999988",
+"label": "gust rate",
+"min": 0,
+"max": 8,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "turbulence",
+"kind": "float",
+"default": "1.5",
+"label": "turbulence",
+"min": 0,
+"max": 40,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "swirlSize",
+"kind": "float",
+"default": "1.20000005",
+"label": "swirl size",
+"min": 0.0500000007,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "drift",
+"kind": "float",
+"default": "1",
+"label": "drift",
+"min": -10,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "vortex",
+"kind": "float",
+"default": "0",
+"label": "vortex",
+"min": -40,
+"max": 40,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "vortexAxis",
+"kind": "int",
+"default": "1",
+"label": "vortex axis",
+"min": 0,
+"max": 2,
+"step": 1,
+"options": [
+"x",
+"y",
+"z"
+],
+"ui": true
+},
+{
+"key": "pull",
+"kind": "float",
+"default": "0",
+"label": "pull",
+"min": -40,
+"max": 40,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "posX",
+"kind": "float",
+"default": "0",
+"label": "position x",
+"min": -10,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "posY",
+"kind": "float",
+"default": "0",
+"label": "position y",
+"min": -10,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "posZ",
+"kind": "float",
+"default": "0",
+"label": "position z",
+"min": -10,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "radius",
+"kind": "float",
+"default": "0",
+"label": "radius (0 = everywhere)",
+"min": 0,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "seed",
+"kind": "float",
+"default": "0",
+"label": "seed",
+"min": 0,
+"max": 100,
+"step": 0,
+"options": [],
+"ui": true
+}
+],
+"modulatable": [
+{
+"key": "strength",
+"label": "strength",
+"min": -40,
+"max": 40
+},
+{
+"key": "dirX",
+"label": "direction x",
+"min": -1,
+"max": 1
+},
+{
+"key": "dirY",
+"label": "direction y",
+"min": -1,
+"max": 1
+},
+{
+"key": "dirZ",
+"label": "direction z",
+"min": -1,
+"max": 1
+},
+{
+"key": "gusts",
+"label": "gusts",
+"min": 0,
+"max": 2
+},
+{
+"key": "gustRate",
+"label": "gust rate",
+"min": 0,
+"max": 8
+},
+{
+"key": "turbulence",
+"label": "turbulence",
+"min": 0,
+"max": 40
+},
+{
+"key": "swirlSize",
+"label": "swirl size",
+"min": 0.0500000007,
+"max": 10
+},
+{
+"key": "drift",
+"label": "drift",
+"min": -10,
+"max": 10
+},
+{
+"key": "seed",
+"label": "seed",
+"min": 0,
+"max": 100
+},
+{
+"key": "vortex",
+"label": "vortex",
+"min": -40,
+"max": 40
+},
+{
+"key": "pull",
+"label": "pull",
+"min": -40,
+"max": 40
+},
+{
+"key": "posX",
+"label": "position x",
+"min": -10,
+"max": 10
+},
+{
+"key": "posY",
+"label": "position y",
+"min": -10,
+"max": 10
+},
+{
+"key": "posZ",
+"label": "position z",
+"min": -10,
+"max": 10
+},
+{
+"key": "radius",
+"label": "radius (0 = everywhere)",
+"min": 0,
+"max": 10
+},
+{
+"key": "vortexAxis",
+"label": "vortex axis",
+"min": 0,
+"max": 2
+}
+]
+},
+{
+"type": "Smoke",
+"category": "3D",
+"inputs": [
+{
+"slot": 0,
+"kind": "image",
+"label": "image",
+"name": "image"
+},
+{
+"slot": 1,
+"kind": "geometry",
+"label": "emitter",
+"name": "emitter"
+},
+{
+"slot": 2,
+"kind": "geometry",
+"label": "collider",
+"name": "collider"
+},
+{
+"slot": 3,
+"kind": "geometry",
+"label": "wind",
+"name": "wind"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "image",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "detail",
+"kind": "int",
+"default": "96",
+"label": "detail",
+"min": 24,
+"max": 256,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "sizeX",
+"kind": "float",
+"default": "2",
+"label": "box x",
+"min": 0.200000003,
+"max": 20,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "sizeY",
+"kind": "float",
+"default": "3",
+"label": "box y",
+"min": 0.200000003,
+"max": 20,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "sizeZ",
+"kind": "float",
+"default": "2",
+"label": "box z",
+"min": 0.200000003,
+"max": 20,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "posX",
+"kind": "float",
+"default": "0",
+"label": "position x",
+"min": -10,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "posY",
+"kind": "float",
+"default": "0.5",
+"label": "position y",
+"min": -10,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "posZ",
+"kind": "float",
+"default": "0",
+"label": "position z",
+"min": -10,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "floor",
+"kind": "bool",
+"default": "1",
+"label": "floor",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "emitX",
+"kind": "float",
+"default": "0",
+"label": "source x",
+"min": -10,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "emitY",
+"kind": "float",
+"default": "-0.75",
+"label": "source y",
+"min": -10,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "emitZ",
+"kind": "float",
+"default": "0",
+"label": "source z",
+"min": -10,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "radius",
+"kind": "float",
+"default": "0.200000003",
+"label": "radius",
+"min": 0.0199999996,
+"max": 3,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "smoke",
+"kind": "float",
+"default": "3",
+"label": "smoke",
+"min": 0,
+"max": 20,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "heat",
+"kind": "float",
+"default": "4",
+"label": "heat",
+"min": 0,
+"max": 20,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "fuel",
+"kind": "float",
+"default": "0",
+"label": "fuel",
+"min": 0,
+"max": 20,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "push",
+"kind": "float",
+"default": "0.5",
+"label": "push",
+"min": -10,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "buoyancy",
+"kind": "float",
+"default": "1.5",
+"label": "rise",
+"min": -10,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "weight",
+"kind": "float",
+"default": "0.100000001",
+"label": "smoke weight",
+"min": 0,
+"max": 5,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "swirl",
+"kind": "float",
+"default": "0.400000006",
+"label": "swirl",
+"min": 0,
+"max": 5,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "turbulence",
+"kind": "float",
+"default": "0.600000024",
+"label": "turbulence",
+"min": 0,
+"max": 5,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "fade",
+"kind": "float",
+"default": "0.150000006",
+"label": "smoke fade",
+"min": 0,
+"max": 5,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "cooling",
+"kind": "float",
+"default": "0.800000012",
+"label": "cooling",
+"min": 0,
+"max": 5,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "burn",
+"kind": "float",
+"default": "3",
+"label": "burn rate",
+"min": 0,
+"max": 5,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "expansion",
+"kind": "float",
+"default": "0.400000006",
+"label": "expansion",
+"min": 0,
+"max": 5,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "soot",
+"kind": "float",
+"default": "0.5",
+"label": "soot",
+"min": 0,
+"max": 5,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "speed",
+"kind": "float",
+"default": "1",
+"label": "speed",
+"min": 0,
+"max": 4,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "density",
+"kind": "float",
+"default": "8",
+"label": "density",
+"min": 0,
+"max": 60,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "color",
+"kind": "color",
+"default": "0.75 0.75999999 0.800000012",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "lightColor",
+"kind": "color",
+"default": "1 0.970000029 0.920000017",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "lightAzimuth",
+"kind": "float",
+"default": "51.5662003",
+"label": "light azimuth",
+"min": -180,
+"max": 180,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "lightElevation",
+"kind": "float",
+"default": "51.5662003",
+"label": "light elevation",
+"min": -90,
+"max": 90,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "lightIntensity",
+"kind": "float",
+"default": "1.39999998",
+"label": "light",
+"min": 0,
+"max": 5,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "ambient",
+"kind": "float",
+"default": "0.25",
+"label": "ambient",
+"min": 0,
+"max": 5,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "fireColor",
+"kind": "color",
+"default": "1 0.419999987 0.100000001",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "fireBright",
+"kind": "float",
+"default": "3",
+"label": "fire brightness",
+"min": 0,
+"max": 20,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "fireGlow",
+"kind": "float",
+"default": "1",
+"label": "fire glow",
+"min": 0,
+"max": 5,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "steps",
+"kind": "int",
+"default": "96",
+"label": "steps",
+"min": 16,
+"max": 512,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "renderSteps",
+"kind": "int",
+"default": "256",
+"label": "render steps",
+"min": 16,
+"max": 512,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "camAzimuth",
+"kind": "float",
+"default": "34.3774986",
+"label": "cam azimuth",
+"min": -180,
+"max": 180,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "camElevation",
+"kind": "float",
+"default": "10",
+"label": "cam elevation",
+"min": -89,
+"max": 89,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "camDistance",
+"kind": "float",
+"default": "5",
+"label": "cam distance",
+"min": 0.200000003,
+"max": 40,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "fov",
+"kind": "float",
+"default": "45",
+"label": "fov",
+"min": 10,
+"max": 120,
+"step": 0,
+"options": [],
+"ui": true
+}
+],
+"modulatable": [
+{
+"key": "emitX",
+"label": "source x",
+"min": -10,
+"max": 10
+},
+{
+"key": "emitY",
+"label": "source y",
+"min": -10,
+"max": 10
+},
+{
+"key": "emitZ",
+"label": "source z",
+"min": -10,
+"max": 10
+},
+{
+"key": "radius",
+"label": "radius",
+"min": 0.0199999996,
+"max": 3
+},
+{
+"key": "smoke",
+"label": "smoke",
+"min": 0,
+"max": 20
+},
+{
+"key": "heat",
+"label": "heat",
+"min": 0,
+"max": 20
+},
+{
+"key": "fuel",
+"label": "fuel",
+"min": 0,
+"max": 20
+},
+{
+"key": "push",
+"label": "push",
+"min": -10,
+"max": 10
+},
+{
+"key": "buoyancy",
+"label": "rise",
+"min": -10,
+"max": 10
+},
+{
+"key": "weight",
+"label": "smoke weight",
+"min": 0,
+"max": 5
+},
+{
+"key": "swirl",
+"label": "swirl",
+"min": 0,
+"max": 5
+},
+{
+"key": "turbulence",
+"label": "turbulence",
+"min": 0,
+"max": 5
+},
+{
+"key": "fade",
+"label": "smoke fade",
+"min": 0,
+"max": 5
+},
+{
+"key": "cooling",
+"label": "cooling",
+"min": 0,
+"max": 5
+},
+{
+"key": "burn",
+"label": "burn rate",
+"min": 0,
+"max": 5
+},
+{
+"key": "expansion",
+"label": "expansion",
+"min": 0,
+"max": 5
+},
+{
+"key": "soot",
+"label": "soot",
+"min": 0,
+"max": 5
+},
+{
+"key": "speed",
+"label": "speed",
+"min": 0,
+"max": 4
+},
+{
+"key": "detail",
+"label": "detail",
+"min": 24,
+"max": 256
+},
+{
+"key": "sizeX",
+"label": "box x",
+"min": 0.200000003,
+"max": 20
+},
+{
+"key": "sizeY",
+"label": "box y",
+"min": 0.200000003,
+"max": 20
+},
+{
+"key": "sizeZ",
+"label": "box z",
+"min": 0.200000003,
+"max": 20
+},
+{
+"key": "posX",
+"label": "position x",
+"min": -10,
+"max": 10
+},
+{
+"key": "posY",
+"label": "position y",
+"min": -10,
+"max": 10
+},
+{
+"key": "posZ",
+"label": "position z",
+"min": -10,
+"max": 10
+},
+{
+"key": "density",
+"label": "density",
+"min": 0,
+"max": 60
+},
+{
+"key": "lightAzimuth",
+"label": "light azimuth",
+"min": -180,
+"max": 180
+},
+{
+"key": "lightElevation",
+"label": "light elevation",
+"min": -90,
+"max": 90
+},
+{
+"key": "lightIntensity",
+"label": "light",
+"min": 0,
+"max": 5
+},
+{
+"key": "ambient",
+"label": "ambient",
+"min": 0,
+"max": 5
+},
+{
+"key": "fireBright",
+"label": "fire brightness",
+"min": 0,
+"max": 20
+},
+{
+"key": "fireGlow",
+"label": "fire glow",
+"min": 0,
+"max": 5
+},
+{
+"key": "steps",
+"label": "steps",
+"min": 16,
+"max": 512
+},
+{
+"key": "renderSteps",
+"label": "render steps",
+"min": 16,
+"max": 512
+},
+{
+"key": "camAzimuth",
+"label": "cam azimuth",
+"min": -180,
+"max": 180
+},
+{
+"key": "camElevation",
+"label": "cam elevation",
+"min": -89,
+"max": 89
+},
+{
+"key": "camDistance",
+"label": "cam distance",
+"min": 0.200000003,
+"max": 40
+},
+{
+"key": "fov",
+"label": "fov",
+"min": 10,
+"max": 120
+},
+{
+"key": "floor",
+"label": "floor",
+"min": 0,
+"max": 1
+}
+]
+},
+{
+"type": "Liquid",
+"category": "3D",
+"inputs": [
+{
+"slot": 0,
+"kind": "geometry",
+"label": "source",
+"name": "source"
+},
+{
+"slot": 1,
+"kind": "geometry",
+"label": "collider",
+"name": "collider"
+},
+{
+"slot": 2,
+"kind": "geometry",
+"label": "wind",
+"name": "wind"
+},
+{
+"slot": 3,
+"kind": "geometry",
+"label": "walker",
+"name": "walker"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "geometry",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "detail",
+"kind": "int",
+"default": "64",
+"label": "detail",
+"min": 16,
+"max": 192,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "sizeX",
+"kind": "float",
+"default": "2",
+"label": "box x",
+"min": 0.200000003,
+"max": 20,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "sizeY",
+"kind": "float",
+"default": "2",
+"label": "box y",
+"min": 0.200000003,
+"max": 20,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "sizeZ",
+"kind": "float",
+"default": "2",
+"label": "box z",
+"min": 0.200000003,
+"max": 20,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "posX",
+"kind": "float",
+"default": "0",
+"label": "position x",
+"min": -10,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "posY",
+"kind": "float",
+"default": "0",
+"label": "position y",
+"min": -10,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "posZ",
+"kind": "float",
+"default": "0",
+"label": "position z",
+"min": -10,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "walls",
+"kind": "bool",
+"default": "1",
+"label": "walls",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "limit",
+"kind": "int",
+"default": "400000",
+"label": "most particles",
+"min": 1000,
+"max": 2000000,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "pool",
+"kind": "float",
+"default": "0.200000003",
+"label": "pool",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "pour",
+"kind": "bool",
+"default": "0",
+"label": "pour",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "emitX",
+"kind": "float",
+"default": "0",
+"label": "source x",
+"min": -10,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "emitY",
+"kind": "float",
+"default": "0.400000006",
+"label": "source y",
+"min": -10,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "emitZ",
+"kind": "float",
+"default": "0",
+"label": "source z",
+"min": -10,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "radius",
+"kind": "float",
+"default": "0.400000006",
+"label": "radius",
+"min": 0,
+"max": 3,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "pushX",
+"kind": "float",
+"default": "0",
+"label": "push x",
+"min": -10,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "pushY",
+"kind": "float",
+"default": "0",
+"label": "push y",
+"min": -10,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "pushZ",
+"kind": "float",
+"default": "0",
+"label": "push z",
+"min": -10,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "gravity",
+"kind": "float",
+"default": "9.81000042",
+"label": "gravity",
+"min": -20,
+"max": 20,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "substeps",
+"kind": "int",
+"default": "2",
+"label": "substeps",
+"min": 1,
+"max": 32,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "speed",
+"kind": "float",
+"default": "1",
+"label": "speed",
+"min": 0,
+"max": 4,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "show",
+"kind": "int",
+"default": "0",
+"label": "show",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [
+"Surface",
+"Points"
+],
+"ui": true
+},
+{
+"key": "fine",
+"kind": "int",
+"default": "1",
+"label": "surface detail",
+"min": 1,
+"max": 3,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "skin",
+"kind": "float",
+"default": "0.600000024",
+"label": "surface radius",
+"min": 0.300000012,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "smooth",
+"kind": "int",
+"default": "3",
+"label": "smoothing",
+"min": 0,
+"max": 20,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "grain",
+"kind": "float",
+"default": "0.400000006",
+"label": "point size",
+"min": 0.0500000007,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "color",
+"kind": "color",
+"default": "0.75 0.920000017 1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "roughness",
+"kind": "float",
+"default": "0.0199999996",
+"label": "roughness",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "thickness",
+"kind": "float",
+"default": "0",
+"label": "thickness",
+"min": 0,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "clear",
+"kind": "float",
+"default": "0.949999988",
+"label": "clear",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "ior",
+"kind": "float",
+"default": "1.33000004",
+"label": "ior",
+"min": 1,
+"max": 2.5,
+"step": 0,
+"options": [],
+"ui": true
+}
+],
+"modulatable": [
+{
+"key": "thickness",
+"label": "thickness",
+"min": 0,
+"max": 2
+},
+{
+"key": "clear",
+"label": "clear",
+"min": 0,
+"max": 1
+},
+{
+"key": "ior",
+"label": "ior",
+"min": 1,
+"max": 2.5
+},
+{
+"key": "emitX",
+"label": "source x",
+"min": -10,
+"max": 10
+},
+{
+"key": "emitY",
+"label": "source y",
+"min": -10,
+"max": 10
+},
+{
+"key": "emitZ",
+"label": "source z",
+"min": -10,
+"max": 10
+},
+{
+"key": "radius",
+"label": "radius",
+"min": 0,
+"max": 3
+},
+{
+"key": "pushX",
+"label": "push x",
+"min": -10,
+"max": 10
+},
+{
+"key": "pushY",
+"label": "push y",
+"min": -10,
+"max": 10
+},
+{
+"key": "pushZ",
+"label": "push z",
+"min": -10,
+"max": 10
+},
+{
+"key": "pool",
+"label": "pool",
+"min": 0,
+"max": 1
+},
+{
+"key": "gravity",
+"label": "gravity",
+"min": -20,
+"max": 20
+},
+{
+"key": "speed",
+"label": "speed",
+"min": 0,
+"max": 4
+},
+{
+"key": "substeps",
+"label": "substeps",
+"min": 1,
+"max": 32
+},
+{
+"key": "detail",
+"label": "detail",
+"min": 16,
+"max": 192
+},
+{
+"key": "sizeX",
+"label": "box x",
+"min": 0.200000003,
+"max": 20
+},
+{
+"key": "sizeY",
+"label": "box y",
+"min": 0.200000003,
+"max": 20
+},
+{
+"key": "sizeZ",
+"label": "box z",
+"min": 0.200000003,
+"max": 20
+},
+{
+"key": "posX",
+"label": "position x",
+"min": -10,
+"max": 10
+},
+{
+"key": "posY",
+"label": "position y",
+"min": -10,
+"max": 10
+},
+{
+"key": "posZ",
+"label": "position z",
+"min": -10,
+"max": 10
+},
+{
+"key": "limit",
+"label": "most particles",
+"min": 1000,
+"max": 2000000
+},
+{
+"key": "fine",
+"label": "surface detail",
+"min": 1,
+"max": 3
+},
+{
+"key": "skin",
+"label": "surface radius",
+"min": 0.300000012,
+"max": 2
+},
+{
+"key": "smooth",
+"label": "smoothing",
+"min": 0,
+"max": 20
+},
+{
+"key": "grain",
+"label": "point size",
+"min": 0.0500000007,
+"max": 2
+},
+{
+"key": "roughness",
+"label": "roughness",
+"min": 0,
+"max": 1
+},
+{
+"key": "show",
+"label": "show",
+"min": 0,
+"max": 1
+},
+{
+"key": "pour",
+"label": "pour",
+"min": 0,
+"max": 1
+},
+{
+"key": "walls",
+"label": "walls",
+"min": 0,
+"max": 1
+}
+]
+},
+{
+"type": "Sand",
+"category": "3D",
+"inputs": [
+{
+"slot": 0,
+"kind": "geometry",
+"label": "source",
+"name": "source"
+},
+{
+"slot": 1,
+"kind": "geometry",
+"label": "collider",
+"name": "collider"
+},
+{
+"slot": 2,
+"kind": "geometry",
+"label": "wind",
+"name": "wind"
+},
+{
+"slot": 3,
+"kind": "geometry",
+"label": "walker",
+"name": "walker"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "geometry",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "detail",
+"kind": "int",
+"default": "64",
+"label": "detail",
+"min": 16,
+"max": 192,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "sizeX",
+"kind": "float",
+"default": "2",
+"label": "box x",
+"min": 0.200000003,
+"max": 20,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "sizeY",
+"kind": "float",
+"default": "2",
+"label": "box y",
+"min": 0.200000003,
+"max": 20,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "sizeZ",
+"kind": "float",
+"default": "2",
+"label": "box z",
+"min": 0.200000003,
+"max": 20,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "posX",
+"kind": "float",
+"default": "0",
+"label": "position x",
+"min": -10,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "posY",
+"kind": "float",
+"default": "0",
+"label": "position y",
+"min": -10,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "posZ",
+"kind": "float",
+"default": "0",
+"label": "position z",
+"min": -10,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "walls",
+"kind": "bool",
+"default": "1",
+"label": "walls",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "limit",
+"kind": "int",
+"default": "400000",
+"label": "most particles",
+"min": 1000,
+"max": 2000000,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "pool",
+"kind": "float",
+"default": "0",
+"label": "pool",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "pour",
+"kind": "bool",
+"default": "0",
+"label": "pour",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "emitX",
+"kind": "float",
+"default": "0",
+"label": "source x",
+"min": -10,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "emitY",
+"kind": "float",
+"default": "0.400000006",
+"label": "source y",
+"min": -10,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "emitZ",
+"kind": "float",
+"default": "0",
+"label": "source z",
+"min": -10,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "radius",
+"kind": "float",
+"default": "0.400000006",
+"label": "radius",
+"min": 0,
+"max": 3,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "pushX",
+"kind": "float",
+"default": "0",
+"label": "push x",
+"min": -10,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "pushY",
+"kind": "float",
+"default": "0",
+"label": "push y",
+"min": -10,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "pushZ",
+"kind": "float",
+"default": "0",
+"label": "push z",
+"min": -10,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "gravity",
+"kind": "float",
+"default": "9.81000042",
+"label": "gravity",
+"min": -20,
+"max": 20,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "substeps",
+"kind": "int",
+"default": "8",
+"label": "substeps",
+"min": 1,
+"max": 32,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "speed",
+"kind": "float",
+"default": "1",
+"label": "speed",
+"min": 0,
+"max": 4,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "show",
+"kind": "int",
+"default": "1",
+"label": "show",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [
+"Surface",
+"Points"
+],
+"ui": true
+},
+{
+"key": "fine",
+"kind": "int",
+"default": "1",
+"label": "surface detail",
+"min": 1,
+"max": 3,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "skin",
+"kind": "float",
+"default": "0.600000024",
+"label": "surface radius",
+"min": 0.300000012,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "smooth",
+"kind": "int",
+"default": "3",
+"label": "smoothing",
+"min": 0,
+"max": 20,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "grain",
+"kind": "float",
+"default": "0.400000006",
+"label": "point size",
+"min": 0.0500000007,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "color",
+"kind": "color",
+"default": "0.860000014 0.680000007 0.430000007",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "roughness",
+"kind": "float",
+"default": "0.899999976",
+"label": "roughness",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "kind",
+"kind": "int",
+"default": "0",
+"label": "matter",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [
+"Sand",
+"Snow"
+],
+"ui": true
+},
+{
+"key": "stiffness",
+"kind": "float",
+"default": "8",
+"label": "stiffness",
+"min": 0.5,
+"max": 40,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "friction",
+"kind": "float",
+"default": "35",
+"label": "sand angle",
+"min": 5,
+"max": 60,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "damp",
+"kind": "float",
+"default": "0",
+"label": "sand damp",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "harden",
+"kind": "float",
+"default": "10",
+"label": "snow packing",
+"min": 0,
+"max": 30,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "wallFriction",
+"kind": "float",
+"default": "0.5",
+"label": "wall friction",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+}
+],
+"modulatable": [
+{
+"key": "stiffness",
+"label": "stiffness",
+"min": 0.5,
+"max": 40
+},
+{
+"key": "friction",
+"label": "sand angle",
+"min": 5,
+"max": 60
+},
+{
+"key": "damp",
+"label": "sand damp",
+"min": 0,
+"max": 1
+},
+{
+"key": "harden",
+"label": "snow packing",
+"min": 0,
+"max": 30
+},
+{
+"key": "wallFriction",
+"label": "wall friction",
+"min": 0,
+"max": 1
+},
+{
+"key": "emitX",
+"label": "source x",
+"min": -10,
+"max": 10
+},
+{
+"key": "emitY",
+"label": "source y",
+"min": -10,
+"max": 10
+},
+{
+"key": "emitZ",
+"label": "source z",
+"min": -10,
+"max": 10
+},
+{
+"key": "radius",
+"label": "radius",
+"min": 0,
+"max": 3
+},
+{
+"key": "pushX",
+"label": "push x",
+"min": -10,
+"max": 10
+},
+{
+"key": "pushY",
+"label": "push y",
+"min": -10,
+"max": 10
+},
+{
+"key": "pushZ",
+"label": "push z",
+"min": -10,
+"max": 10
+},
+{
+"key": "pool",
+"label": "pool",
+"min": 0,
+"max": 1
+},
+{
+"key": "gravity",
+"label": "gravity",
+"min": -20,
+"max": 20
+},
+{
+"key": "speed",
+"label": "speed",
+"min": 0,
+"max": 4
+},
+{
+"key": "substeps",
+"label": "substeps",
+"min": 1,
+"max": 32
+},
+{
+"key": "detail",
+"label": "detail",
+"min": 16,
+"max": 192
+},
+{
+"key": "sizeX",
+"label": "box x",
+"min": 0.200000003,
+"max": 20
+},
+{
+"key": "sizeY",
+"label": "box y",
+"min": 0.200000003,
+"max": 20
+},
+{
+"key": "sizeZ",
+"label": "box z",
+"min": 0.200000003,
+"max": 20
+},
+{
+"key": "posX",
+"label": "position x",
+"min": -10,
+"max": 10
+},
+{
+"key": "posY",
+"label": "position y",
+"min": -10,
+"max": 10
+},
+{
+"key": "posZ",
+"label": "position z",
+"min": -10,
+"max": 10
+},
+{
+"key": "limit",
+"label": "most particles",
+"min": 1000,
+"max": 2000000
+},
+{
+"key": "fine",
+"label": "surface detail",
+"min": 1,
+"max": 3
+},
+{
+"key": "skin",
+"label": "surface radius",
+"min": 0.300000012,
+"max": 2
+},
+{
+"key": "smooth",
+"label": "smoothing",
+"min": 0,
+"max": 20
+},
+{
+"key": "grain",
+"label": "point size",
+"min": 0.0500000007,
+"max": 2
+},
+{
+"key": "roughness",
+"label": "roughness",
+"min": 0,
+"max": 1
+},
+{
+"key": "show",
+"label": "show",
+"min": 0,
+"max": 1
+},
+{
+"key": "pour",
+"label": "pour",
+"min": 0,
+"max": 1
+},
+{
+"key": "kind",
+"label": "matter",
+"min": 0,
+"max": 1
+},
+{
+"key": "walls",
+"label": "walls",
+"min": 0,
+"max": 1
 }
 ]
 },
@@ -44899,6 +52574,12 @@
 "kind": "geometry",
 "label": "geo",
 "name": "geo"
+},
+{
+"slot": 1,
+"kind": "geometry",
+"label": "walker",
+"name": "walker"
 }
 ],
 "outputs": [
@@ -45145,6 +52826,17 @@
 "ui": true
 },
 {
+"key": "kickBody",
+"kind": "int",
+"default": "0",
+"label": "only body (0 = all)",
+"min": 0,
+"max": 256,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
 "key": "kickX",
 "kind": "float",
 "default": "0",
@@ -45176,6 +52868,72 @@
 "step": 0,
 "options": [],
 "ui": true
+},
+{
+"key": "useRange",
+"kind": "bool",
+"default": "0",
+"label": "range",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "simStart",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "simEnd",
+"kind": "float",
+"default": "10",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "useCache",
+"kind": "bool",
+"default": "1",
+"label": "cache",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "maxBodies",
+"kind": "int",
+"default": "256",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "sleeping",
+"kind": "bool",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
 }
 ],
 "modulatable": [
@@ -45294,14 +53052,32 @@
 "max": 20
 },
 {
+"key": "kickBody",
+"label": "only body (0 = all)",
+"min": 0,
+"max": 256
+},
+{
 "key": "groundHeight",
 "label": "ground height",
 "min": -10,
 "max": 10
 },
 {
+"key": "useRange",
+"label": "range",
+"min": 0,
+"max": 1
+},
+{
 "key": "groundEnabled",
 "label": "ground",
+"min": 0,
+"max": 1
+},
+{
+"key": "useCache",
+"label": "cache",
 "min": 0,
 "max": 1
 },
@@ -48268,6 +56044,17 @@
 "ui": true
 },
 {
+"key": "points",
+"kind": "text",
+"default": "",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
 "key": "segments",
 "kind": "int",
 "default": "16",
@@ -49645,7 +57432,7 @@
 {
 "key": "offsetX",
 "kind": "float",
-"default": "0.600000024",
+"default": "0",
 "label": "move x",
 "min": -3,
 "max": 3,
@@ -49898,6 +57685,17 @@
 {
 "key": "flip",
 "kind": "bool",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "shadeAngle",
+"kind": "float",
 "default": "0",
 "label": null,
 "min": null,
@@ -51026,6 +58824,17 @@
 "ui": false
 },
 {
+"key": "shadeAngle",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
 "key": "seed",
 "kind": "float",
 "default": "0",
@@ -52103,6 +59912,17 @@
 "ui": false
 },
 {
+"key": "shadeAngle",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
 "key": "seed",
 "kind": "float",
 "default": "0",
@@ -53099,7 +60919,7 @@
 "kind": "float",
 "default": "0.0500000007",
 "label": "thickness",
-"min": 0.00100000005,
+"min": 9.99999975e-05,
 "max": 0.5,
 "step": 0,
 "options": [],
@@ -53141,6 +60961,17 @@
 {
 "key": "flip",
 "kind": "bool",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "shadeAngle",
+"kind": "float",
 "default": "0",
 "label": null,
 "min": null,
@@ -53814,7 +61645,7 @@
 {
 "key": "thickness",
 "label": "thickness",
-"min": 0.00100000005,
+"min": 9.99999975e-05,
 "max": 0.5
 },
 {
@@ -54194,6 +62025,17 @@
 {
 "key": "flip",
 "kind": "bool",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "shadeAngle",
+"kind": "float",
 "default": "0",
 "label": null,
 "min": null,
@@ -55256,6 +63098,17 @@
 "ui": false
 },
 {
+"key": "shadeAngle",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
 "key": "seed",
 "kind": "float",
 "default": "0",
@@ -56294,6 +64147,17 @@
 {
 "key": "flip",
 "kind": "bool",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "shadeAngle",
+"kind": "float",
 "default": "0",
 "label": null,
 "min": null,
@@ -57350,6 +65214,17 @@
 "ui": true
 },
 {
+"key": "shadeAngle",
+"kind": "float",
+"default": "0",
+"label": "by angle",
+"min": 0,
+"max": 180,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
 "key": "seed",
 "kind": "float",
 "default": "0",
@@ -58012,6 +65887,12 @@
 ],
 "modulatable": [
 {
+"key": "shadeAngle",
+"label": "by angle",
+"min": 0,
+"max": 180
+},
+{
 "key": "flat",
 "label": "flat shade",
 "min": 0,
@@ -58394,6 +66275,17 @@
 {
 "key": "flip",
 "kind": "bool",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "shadeAngle",
+"kind": "float",
 "default": "0",
 "label": null,
 "min": null,
@@ -59465,6 +67357,17 @@
 "ui": false
 },
 {
+"key": "shadeAngle",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
 "key": "seed",
 "kind": "float",
 "default": "0",
@@ -60522,6 +68425,17 @@
 "ui": false
 },
 {
+"key": "shadeAngle",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
 "key": "seed",
 "kind": "float",
 "default": "0",
@@ -61566,6 +69480,17 @@
 {
 "key": "flip",
 "kind": "bool",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "shadeAngle",
+"kind": "float",
 "default": "0",
 "label": null,
 "min": null,
@@ -62629,6 +70554,17 @@
 {
 "key": "flip",
 "kind": "bool",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "shadeAngle",
+"kind": "float",
 "default": "0",
 "label": null,
 "min": null,
@@ -63707,6 +71643,17 @@
 "ui": false
 },
 {
+"key": "shadeAngle",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
 "key": "seed",
 "kind": "float",
 "default": "0",
@@ -64451,7 +72398,7 @@
 {
 "key": "op",
 "kind": "int",
-"default": "14",
+"default": "17",
 "label": "operation",
 "min": 0,
 "max": 19,
@@ -64494,13 +72441,13 @@
 {
 "key": "selectionOnly",
 "kind": "bool",
-"default": "0",
-"label": null,
-"min": null,
-"max": null,
-"step": null,
+"default": "1",
+"label": "selection only",
+"min": 0,
+"max": 1,
+"step": 1,
 "options": [],
-"ui": false
+"ui": true
 },
 {
 "key": "amount",
@@ -64780,6 +72727,17 @@
 {
 "key": "flip",
 "kind": "bool",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "shadeAngle",
+"kind": "float",
 "default": "0",
 "label": null,
 "min": null,
@@ -65457,6 +73415,12 @@
 "max": 1
 },
 {
+"key": "selectionOnly",
+"label": "selection only",
+"min": 0,
+"max": 1
+},
+{
 "key": "op",
 "label": "operation",
 "min": 0,
@@ -65492,7 +73456,7 @@
 {
 "key": "op",
 "kind": "int",
-"default": "15",
+"default": "0",
 "label": "operation",
 "min": 0,
 "max": 19,
@@ -65535,13 +73499,13 @@
 {
 "key": "selectionOnly",
 "kind": "bool",
-"default": "0",
-"label": null,
-"min": null,
-"max": null,
-"step": null,
+"default": "1",
+"label": "selection only",
+"min": 0,
+"max": 1,
+"step": 1,
 "options": [],
-"ui": false
+"ui": true
 },
 {
 "key": "amount",
@@ -65568,7 +73532,7 @@
 {
 "key": "offsetX",
 "kind": "float",
-"default": "0.600000024",
+"default": "0",
 "label": "move x",
 "min": -3,
 "max": 3,
@@ -65658,8 +73622,8 @@
 "kind": "float",
 "default": "1",
 "label": "scale x",
-"min": 0.100000001,
-"max": 3,
+"min": 0.0500000007,
+"max": 4,
 "step": 0,
 "options": [],
 "ui": true
@@ -65669,8 +73633,8 @@
 "kind": "float",
 "default": "1",
 "label": "scale y",
-"min": 0.100000001,
-"max": 3,
+"min": 0.0500000007,
+"max": 4,
 "step": 0,
 "options": [],
 "ui": true
@@ -65680,8 +73644,8 @@
 "kind": "float",
 "default": "1",
 "label": "scale z",
-"min": 0.100000001,
-"max": 3,
+"min": 0.0500000007,
+"max": 4,
 "step": 0,
 "options": [],
 "ui": true
@@ -65690,34 +73654,34 @@
 "key": "pivotX",
 "kind": "float",
 "default": "0",
-"label": null,
-"min": null,
-"max": null,
-"step": null,
+"label": "pivot x",
+"min": -3,
+"max": 3,
+"step": 0,
 "options": [],
-"ui": false
+"ui": true
 },
 {
 "key": "pivotY",
 "kind": "float",
 "default": "0",
-"label": null,
-"min": null,
-"max": null,
-"step": null,
+"label": "pivot y",
+"min": -3,
+"max": 3,
+"step": 0,
 "options": [],
-"ui": false
+"ui": true
 },
 {
 "key": "pivotZ",
 "kind": "float",
 "default": "0",
-"label": null,
-"min": null,
-"max": null,
-"step": null,
+"label": "pivot z",
+"min": -3,
+"max": 3,
+"step": 0,
 "options": [],
-"ui": false
+"ui": true
 },
 {
 "key": "spin",
@@ -65821,6 +73785,17 @@
 {
 "key": "flip",
 "kind": "bool",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "shadeAngle",
+"kind": "float",
 "default": "0",
 "label": null,
 "min": null,
@@ -66536,19 +74511,37 @@
 {
 "key": "scaleX",
 "label": "scale x",
-"min": 0.100000001,
-"max": 3
+"min": 0.0500000007,
+"max": 4
 },
 {
 "key": "scaleY",
 "label": "scale y",
-"min": 0.100000001,
-"max": 3
+"min": 0.0500000007,
+"max": 4
 },
 {
 "key": "scaleZ",
 "label": "scale z",
-"min": 0.100000001,
+"min": 0.0500000007,
+"max": 4
+},
+{
+"key": "pivotX",
+"label": "pivot x",
+"min": -3,
+"max": 3
+},
+{
+"key": "pivotY",
+"label": "pivot y",
+"min": -3,
+"max": 3
+},
+{
+"key": "pivotZ",
+"label": "pivot z",
+"min": -3,
 "max": 3
 },
 {
@@ -66556,6 +74549,12 @@
 "label": "spin / beat",
 "min": -2,
 "max": 2
+},
+{
+"key": "selectionOnly",
+"label": "selection only",
+"min": 0,
+"max": 1
 },
 {
 "key": "moveAlongNormals",
@@ -66599,7 +74598,7 @@
 {
 "key": "op",
 "kind": "int",
-"default": "16",
+"default": "4",
 "label": "operation",
 "min": 0,
 "max": 19,
@@ -66642,13 +74641,13 @@
 {
 "key": "selectionOnly",
 "kind": "bool",
-"default": "0",
-"label": null,
-"min": null,
-"max": null,
-"step": null,
+"default": "1",
+"label": "selection only",
+"min": 0,
+"max": 1,
+"step": 1,
 "options": [],
-"ui": false
+"ui": true
 },
 {
 "key": "amount",
@@ -66886,8 +74885,8 @@
 "kind": "float",
 "default": "0.0500000007",
 "label": "distance",
-"min": -1,
-"max": 1,
+"min": -0.5,
+"max": 0.5,
 "step": 0,
 "options": [],
 "ui": true
@@ -66937,6 +74936,17 @@
 "ui": false
 },
 {
+"key": "shadeAngle",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
 "key": "seed",
 "kind": "float",
 "default": "0",
@@ -67601,14 +75611,20 @@
 {
 "key": "thickness",
 "label": "distance",
-"min": -1,
-"max": 1
+"min": -0.5,
+"max": 0.5
 },
 {
 "key": "inset",
 "label": "inset",
 "min": 0,
 "max": 0.899999976
+},
+{
+"key": "selectionOnly",
+"label": "selection only",
+"min": 0,
+"max": 1
 },
 {
 "key": "op",
@@ -67975,6 +75991,17 @@
 {
 "key": "flip",
 "kind": "bool",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "shadeAngle",
+"kind": "float",
 "default": "0",
 "label": null,
 "min": null,
@@ -69031,6 +77058,17 @@
 "ui": false
 },
 {
+"key": "shadeAngle",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
 "key": "seed",
 "kind": "float",
 "default": "0",
@@ -70069,6 +78107,17 @@
 {
 "key": "flip",
 "kind": "bool",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "shadeAngle",
+"kind": "float",
 "default": "0",
 "label": null,
 "min": null,
@@ -71131,6 +79180,17 @@
 "ui": false
 },
 {
+"key": "shadeAngle",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
 "key": "seed",
 "kind": "float",
 "default": "0",
@@ -72181,6 +80241,17 @@
 {
 "key": "flip",
 "kind": "bool",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "shadeAngle",
+"kind": "float",
 "default": "0",
 "label": null,
 "min": null,
@@ -73254,6 +81325,17 @@
 "ui": false
 },
 {
+"key": "shadeAngle",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
 "key": "seed",
 "kind": "float",
 "default": "0",
@@ -74078,7 +82160,7 @@
 "kind": "float",
 "default": "0.119999997",
 "label": "scale",
-"min": 0.00499999989,
+"min": 0.000500000024,
 "max": 1,
 "step": 0,
 "options": [],
@@ -74337,7 +82419,7 @@
 {
 "key": "instanceScale",
 "label": "scale",
-"min": 0.00499999989,
+"min": 0.000500000024,
 "max": 1
 },
 {
@@ -75143,7 +83225,7 @@
 {
 "key": "field_paramMap",
 "kind": "text",
-"default": "freq:3,height:2,size:1,speed:4",
+"default": "size:1,height:2,freq:3,speed:4",
 "label": null,
 "min": null,
 "max": null,
@@ -75390,7 +83472,7 @@
 "default": "40",
 "label": "density",
 "min": 1,
-"max": 500,
+"max": 20000,
 "step": 0,
 "options": [],
 "ui": true
@@ -75635,7 +83717,7 @@
 "key": "density",
 "label": "density",
 "min": 1,
-"max": 500
+"max": 20000
 },
 {
 "key": "pointSize",
@@ -76491,6 +84573,17 @@
 "step": 1,
 "options": [],
 "ui": true
+},
+{
+"key": "scales",
+"kind": "text",
+"default": "",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
 }
 ],
 "modulatable": [
@@ -78423,8 +86516,180 @@
 "label": "out"
 }
 ],
-"rows": [],
-"modulatable": []
+"rows": [
+{
+"key": "offsetX",
+"kind": "float",
+"default": "0",
+"label": "move x",
+"min": -3,
+"max": 3,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "offsetY",
+"kind": "float",
+"default": "0",
+"label": "move y",
+"min": -3,
+"max": 3,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "offsetZ",
+"kind": "float",
+"default": "0",
+"label": "move z",
+"min": -3,
+"max": 3,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "rotX",
+"kind": "float",
+"default": "0",
+"label": "rotate x",
+"min": -180,
+"max": 180,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "rotY",
+"kind": "float",
+"default": "0",
+"label": "rotate y",
+"min": -180,
+"max": 180,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "rotZ",
+"kind": "float",
+"default": "0",
+"label": "rotate z",
+"min": -180,
+"max": 180,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "scale",
+"kind": "float",
+"default": "1",
+"label": "scale",
+"min": 0.0500000007,
+"max": 4,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "pivotX",
+"kind": "float",
+"default": "0",
+"label": "pivot x",
+"min": -3,
+"max": 3,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "pivotY",
+"kind": "float",
+"default": "0",
+"label": "pivot y",
+"min": -3,
+"max": 3,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "pivotZ",
+"kind": "float",
+"default": "0",
+"label": "pivot z",
+"min": -3,
+"max": 3,
+"step": 0,
+"options": [],
+"ui": true
+}
+],
+"modulatable": [
+{
+"key": "offsetX",
+"label": "move x",
+"min": -3,
+"max": 3
+},
+{
+"key": "offsetY",
+"label": "move y",
+"min": -3,
+"max": 3
+},
+{
+"key": "offsetZ",
+"label": "move z",
+"min": -3,
+"max": 3
+},
+{
+"key": "rotX",
+"label": "rotate x",
+"min": -180,
+"max": 180
+},
+{
+"key": "rotY",
+"label": "rotate y",
+"min": -180,
+"max": 180
+},
+{
+"key": "rotZ",
+"label": "rotate z",
+"min": -180,
+"max": 180
+},
+{
+"key": "scale",
+"label": "scale",
+"min": 0.0500000007,
+"max": 4
+},
+{
+"key": "pivotX",
+"label": "pivot x",
+"min": -3,
+"max": 3
+},
+{
+"key": "pivotY",
+"label": "pivot y",
+"min": -3,
+"max": 3
+},
+{
+"key": "pivotZ",
+"label": "pivot z",
+"min": -3,
+"max": 3
+}
+]
 },
 {
 "type": "3D View",
@@ -78560,6 +86825,61 @@
 "ui": false
 },
 {
+"key": "glare",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "contrast",
+"kind": "float",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "vignette",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "grain",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "grainSize",
+"kind": "float",
+"default": "1.5",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
 "key": "aoRadius",
 "kind": "float",
 "default": "0.5",
@@ -78684,6 +87004,248 @@
 "key": "envIntensity",
 "kind": "float",
 "default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "fogDensity",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "fogColor",
+"kind": "color",
+"default": "0.899999976 0.899999976 0.899999976",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "fogAnisotropy",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "fogFalloff",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "fogPatchiness",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "fogPatchSize",
+"kind": "float",
+"default": "4",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "fogAbsorption",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "fogAbsorptionColor",
+"kind": "color",
+"default": "0.349999994 0.800000012 0.920000017",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "caustics",
+"kind": "bool",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "aiClean",
+"kind": "bool",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "lightFollows",
+"kind": "bool",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "lighterFar",
+"kind": "bool",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "meshColours",
+"kind": "bool",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "enginePoints",
+"kind": "bool",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "fogMinX",
+"kind": "float",
+"default": "-1000",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "fogMinY",
+"kind": "float",
+"default": "-1000",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "fogMinZ",
+"kind": "float",
+"default": "-1000",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "fogMaxX",
+"kind": "float",
+"default": "1000",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "fogMaxY",
+"kind": "float",
+"default": "1000",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "fogMaxZ",
+"kind": "float",
+"default": "1000",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "rim",
+"kind": "float",
+"default": "0.349999994",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "lightIntensity",
+"kind": "float",
+"default": "1.20000005",
 "label": null,
 "min": null,
 "max": null,
@@ -79033,6 +87595,61 @@
 "ui": false
 },
 {
+"key": "fisheyeK0",
+"kind": "float",
+"default": "-1.17351437e-05",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "fisheyeK1",
+"kind": "float",
+"default": "-0.0199887361",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "fisheyeK2",
+"kind": "float",
+"default": "-3.3525323e-06",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "fisheyeK3",
+"kind": "float",
+"default": "3.09927532e-06",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "fisheyeK4",
+"kind": "float",
+"default": "-2.60646473e-08",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
 "key": "latMin",
 "kind": "float",
 "default": "-90",
@@ -79126,7 +87743,14 @@
 {
 "type": "Camera",
 "category": "3D",
-"inputs": [],
+"inputs": [
+{
+"slot": 0,
+"kind": "geometry",
+"label": "fit to",
+"name": "fit_to"
+}
+],
 "outputs": [
 {
 "output": 0,
@@ -79390,6 +88014,76 @@
 "step": 0,
 "options": [],
 "ui": true
+},
+{
+"key": "fit",
+"kind": "int",
+"default": "0",
+"label": "fit",
+"min": 0,
+"max": 2,
+"step": 1,
+"options": [
+"Off",
+"Move the camera",
+"Turn and zoom"
+],
+"ui": true
+},
+{
+"key": "fitX",
+"kind": "float",
+"default": "0.5",
+"label": "place x",
+"min": -0.5,
+"max": 1.5,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "fitY",
+"kind": "float",
+"default": "0.5",
+"label": "place y",
+"min": -0.5,
+"max": 1.5,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "fitFill",
+"kind": "float",
+"default": "0.800000012",
+"label": "fill",
+"min": 0.0500000007,
+"max": 3,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "fitSteady",
+"kind": "bool",
+"default": "0",
+"label": "steady",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "fitPart",
+"kind": "text",
+"default": "",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
 }
 ],
 "modulatable": [
@@ -79460,10 +88154,46 @@
 "max": 500
 },
 {
+"key": "fitX",
+"label": "place x",
+"min": -0.5,
+"max": 1.5
+},
+{
+"key": "fitY",
+"label": "place y",
+"min": -0.5,
+"max": 1.5
+},
+{
+"key": "fitFill",
+"label": "fill",
+"min": 0.0500000007,
+"max": 3
+},
+{
 "key": "projection",
 "label": "projection",
 "min": 0,
 "max": 1
+},
+{
+"key": "fitSteady",
+"label": "steady",
+"min": 0,
+"max": 1
+},
+{
+"key": null,
+"label": "part",
+"min": 0,
+"max": 0
+},
+{
+"key": "fit",
+"label": "fit",
+"min": 0,
+"max": 2
 }
 ]
 },
@@ -79622,6 +88352,42 @@
 "key": "normalize",
 "kind": "bool",
 "default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "areaShape",
+"kind": "int",
+"default": "0",
+"label": "shape",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [
+"Rectangle",
+"Disc"
+],
+"ui": true
+},
+{
+"key": "areaSpread",
+"kind": "float",
+"default": "180",
+"label": "spread",
+"min": 1,
+"max": 180,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "iesFile",
+"kind": "text",
+"default": "",
 "label": null,
 "min": null,
 "max": null,
@@ -79793,6 +88559,17 @@
 "step": null,
 "options": [],
 "ui": false
+},
+{
+"key": "spotSquare",
+"kind": "bool",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
 }
 ],
 "modulatable": [
@@ -79837,6 +88614,12 @@
 "label": "height",
 "min": 0.0500000007,
 "max": 10
+},
+{
+"key": "areaSpread",
+"label": "spread",
+"min": 1,
+"max": 180
 },
 {
 "key": "temperature",
@@ -79884,6 +88667,12 @@
 "key": "orbitPerBeat",
 "label": "orbit / beat",
 "min": -1,
+"max": 1
+},
+{
+"key": "areaShape",
+"label": "shape",
+"min": 0,
 "max": 1
 },
 {
@@ -79935,11 +88724,12 @@
 "default": "0",
 "label": "source",
 "min": 0,
-"max": 1,
+"max": 2,
 "step": 1,
 "options": [
 "Image",
-"Physical sky"
+"Physical sky",
+"Black studio"
 ],
 "ui": true
 },
@@ -80052,6 +88842,564 @@
 "step": null,
 "options": [],
 "ui": false
+},
+{
+"key": "picture",
+"kind": "float",
+"default": "0",
+"label": "picture",
+"min": 0,
+"max": 9999,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "boxes",
+"kind": "int",
+"default": "0",
+"label": "count",
+"min": 0,
+"max": 6,
+"step": 1,
+"options": [
+"None",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6"
+],
+"ui": true
+},
+{
+"key": "box1Azimuth",
+"kind": "float",
+"default": "45",
+"label": "box 1 azimuth",
+"min": -180,
+"max": 180,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box1Elevation",
+"kind": "float",
+"default": "30",
+"label": "box 1 elevation",
+"min": -90,
+"max": 90,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box1Width",
+"kind": "float",
+"default": "40",
+"label": "box 1 width",
+"min": 0.5,
+"max": 170,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box1Height",
+"kind": "float",
+"default": "60",
+"label": "box 1 height",
+"min": 0.5,
+"max": 170,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box1Power",
+"kind": "float",
+"default": "5",
+"label": "box 1 power",
+"min": 0,
+"max": 50,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box1Softness",
+"kind": "float",
+"default": "0.25",
+"label": "box 1 softness",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box1Roll",
+"kind": "float",
+"default": "0",
+"label": "box 1 roll",
+"min": -180,
+"max": 180,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box1Color",
+"kind": "color",
+"default": "1 1 1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "box2Azimuth",
+"kind": "float",
+"default": "45",
+"label": "box 2 azimuth",
+"min": -180,
+"max": 180,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box2Elevation",
+"kind": "float",
+"default": "30",
+"label": "box 2 elevation",
+"min": -90,
+"max": 90,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box2Width",
+"kind": "float",
+"default": "40",
+"label": "box 2 width",
+"min": 0.5,
+"max": 170,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box2Height",
+"kind": "float",
+"default": "60",
+"label": "box 2 height",
+"min": 0.5,
+"max": 170,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box2Power",
+"kind": "float",
+"default": "5",
+"label": "box 2 power",
+"min": 0,
+"max": 50,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box2Softness",
+"kind": "float",
+"default": "0.25",
+"label": "box 2 softness",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box2Roll",
+"kind": "float",
+"default": "0",
+"label": "box 2 roll",
+"min": -180,
+"max": 180,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box2Color",
+"kind": "color",
+"default": "1 1 1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "box3Azimuth",
+"kind": "float",
+"default": "45",
+"label": "box 3 azimuth",
+"min": -180,
+"max": 180,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box3Elevation",
+"kind": "float",
+"default": "30",
+"label": "box 3 elevation",
+"min": -90,
+"max": 90,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box3Width",
+"kind": "float",
+"default": "40",
+"label": "box 3 width",
+"min": 0.5,
+"max": 170,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box3Height",
+"kind": "float",
+"default": "60",
+"label": "box 3 height",
+"min": 0.5,
+"max": 170,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box3Power",
+"kind": "float",
+"default": "5",
+"label": "box 3 power",
+"min": 0,
+"max": 50,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box3Softness",
+"kind": "float",
+"default": "0.25",
+"label": "box 3 softness",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box3Roll",
+"kind": "float",
+"default": "0",
+"label": "box 3 roll",
+"min": -180,
+"max": 180,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box3Color",
+"kind": "color",
+"default": "1 1 1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "box4Azimuth",
+"kind": "float",
+"default": "45",
+"label": "box 4 azimuth",
+"min": -180,
+"max": 180,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box4Elevation",
+"kind": "float",
+"default": "30",
+"label": "box 4 elevation",
+"min": -90,
+"max": 90,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box4Width",
+"kind": "float",
+"default": "40",
+"label": "box 4 width",
+"min": 0.5,
+"max": 170,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box4Height",
+"kind": "float",
+"default": "60",
+"label": "box 4 height",
+"min": 0.5,
+"max": 170,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box4Power",
+"kind": "float",
+"default": "5",
+"label": "box 4 power",
+"min": 0,
+"max": 50,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box4Softness",
+"kind": "float",
+"default": "0.25",
+"label": "box 4 softness",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box4Roll",
+"kind": "float",
+"default": "0",
+"label": "box 4 roll",
+"min": -180,
+"max": 180,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box4Color",
+"kind": "color",
+"default": "1 1 1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "box5Azimuth",
+"kind": "float",
+"default": "45",
+"label": "box 5 azimuth",
+"min": -180,
+"max": 180,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box5Elevation",
+"kind": "float",
+"default": "30",
+"label": "box 5 elevation",
+"min": -90,
+"max": 90,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box5Width",
+"kind": "float",
+"default": "40",
+"label": "box 5 width",
+"min": 0.5,
+"max": 170,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box5Height",
+"kind": "float",
+"default": "60",
+"label": "box 5 height",
+"min": 0.5,
+"max": 170,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box5Power",
+"kind": "float",
+"default": "5",
+"label": "box 5 power",
+"min": 0,
+"max": 50,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box5Softness",
+"kind": "float",
+"default": "0.25",
+"label": "box 5 softness",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box5Roll",
+"kind": "float",
+"default": "0",
+"label": "box 5 roll",
+"min": -180,
+"max": 180,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box5Color",
+"kind": "color",
+"default": "1 1 1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "box6Azimuth",
+"kind": "float",
+"default": "45",
+"label": "box 6 azimuth",
+"min": -180,
+"max": 180,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box6Elevation",
+"kind": "float",
+"default": "30",
+"label": "box 6 elevation",
+"min": -90,
+"max": 90,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box6Width",
+"kind": "float",
+"default": "40",
+"label": "box 6 width",
+"min": 0.5,
+"max": 170,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box6Height",
+"kind": "float",
+"default": "60",
+"label": "box 6 height",
+"min": 0.5,
+"max": 170,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box6Power",
+"kind": "float",
+"default": "5",
+"label": "box 6 power",
+"min": 0,
+"max": 50,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box6Softness",
+"kind": "float",
+"default": "0.25",
+"label": "box 6 softness",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box6Roll",
+"kind": "float",
+"default": "0",
+"label": "box 6 roll",
+"min": -180,
+"max": 180,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "box6Color",
+"kind": "color",
+"default": "1 1 1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
 }
 ],
 "modulatable": [
@@ -80074,10 +89422,274 @@
 "max": 100
 },
 {
+"key": "picture",
+"label": "picture",
+"min": 0,
+"max": 9999
+},
+{
+"key": "box1Azimuth",
+"label": "box 1 azimuth",
+"min": -180,
+"max": 180
+},
+{
+"key": "box1Elevation",
+"label": "box 1 elevation",
+"min": -90,
+"max": 90
+},
+{
+"key": "box1Width",
+"label": "box 1 width",
+"min": 0.5,
+"max": 170
+},
+{
+"key": "box1Height",
+"label": "box 1 height",
+"min": 0.5,
+"max": 170
+},
+{
+"key": "box1Power",
+"label": "box 1 power",
+"min": 0,
+"max": 50
+},
+{
+"key": "box1Softness",
+"label": "box 1 softness",
+"min": 0,
+"max": 1
+},
+{
+"key": "box1Roll",
+"label": "box 1 roll",
+"min": -180,
+"max": 180
+},
+{
+"key": "box2Azimuth",
+"label": "box 2 azimuth",
+"min": -180,
+"max": 180
+},
+{
+"key": "box2Elevation",
+"label": "box 2 elevation",
+"min": -90,
+"max": 90
+},
+{
+"key": "box2Width",
+"label": "box 2 width",
+"min": 0.5,
+"max": 170
+},
+{
+"key": "box2Height",
+"label": "box 2 height",
+"min": 0.5,
+"max": 170
+},
+{
+"key": "box2Power",
+"label": "box 2 power",
+"min": 0,
+"max": 50
+},
+{
+"key": "box2Softness",
+"label": "box 2 softness",
+"min": 0,
+"max": 1
+},
+{
+"key": "box2Roll",
+"label": "box 2 roll",
+"min": -180,
+"max": 180
+},
+{
+"key": "box3Azimuth",
+"label": "box 3 azimuth",
+"min": -180,
+"max": 180
+},
+{
+"key": "box3Elevation",
+"label": "box 3 elevation",
+"min": -90,
+"max": 90
+},
+{
+"key": "box3Width",
+"label": "box 3 width",
+"min": 0.5,
+"max": 170
+},
+{
+"key": "box3Height",
+"label": "box 3 height",
+"min": 0.5,
+"max": 170
+},
+{
+"key": "box3Power",
+"label": "box 3 power",
+"min": 0,
+"max": 50
+},
+{
+"key": "box3Softness",
+"label": "box 3 softness",
+"min": 0,
+"max": 1
+},
+{
+"key": "box3Roll",
+"label": "box 3 roll",
+"min": -180,
+"max": 180
+},
+{
+"key": "box4Azimuth",
+"label": "box 4 azimuth",
+"min": -180,
+"max": 180
+},
+{
+"key": "box4Elevation",
+"label": "box 4 elevation",
+"min": -90,
+"max": 90
+},
+{
+"key": "box4Width",
+"label": "box 4 width",
+"min": 0.5,
+"max": 170
+},
+{
+"key": "box4Height",
+"label": "box 4 height",
+"min": 0.5,
+"max": 170
+},
+{
+"key": "box4Power",
+"label": "box 4 power",
+"min": 0,
+"max": 50
+},
+{
+"key": "box4Softness",
+"label": "box 4 softness",
+"min": 0,
+"max": 1
+},
+{
+"key": "box4Roll",
+"label": "box 4 roll",
+"min": -180,
+"max": 180
+},
+{
+"key": "box5Azimuth",
+"label": "box 5 azimuth",
+"min": -180,
+"max": 180
+},
+{
+"key": "box5Elevation",
+"label": "box 5 elevation",
+"min": -90,
+"max": 90
+},
+{
+"key": "box5Width",
+"label": "box 5 width",
+"min": 0.5,
+"max": 170
+},
+{
+"key": "box5Height",
+"label": "box 5 height",
+"min": 0.5,
+"max": 170
+},
+{
+"key": "box5Power",
+"label": "box 5 power",
+"min": 0,
+"max": 50
+},
+{
+"key": "box5Softness",
+"label": "box 5 softness",
+"min": 0,
+"max": 1
+},
+{
+"key": "box5Roll",
+"label": "box 5 roll",
+"min": -180,
+"max": 180
+},
+{
+"key": "box6Azimuth",
+"label": "box 6 azimuth",
+"min": -180,
+"max": 180
+},
+{
+"key": "box6Elevation",
+"label": "box 6 elevation",
+"min": -90,
+"max": 90
+},
+{
+"key": "box6Width",
+"label": "box 6 width",
+"min": 0.5,
+"max": 170
+},
+{
+"key": "box6Height",
+"label": "box 6 height",
+"min": 0.5,
+"max": 170
+},
+{
+"key": "box6Power",
+"label": "box 6 power",
+"min": 0,
+"max": 50
+},
+{
+"key": "box6Softness",
+"label": "box 6 softness",
+"min": 0,
+"max": 1
+},
+{
+"key": "box6Roll",
+"label": "box 6 roll",
+"min": -180,
+"max": 180
+},
+{
+"key": "boxes",
+"label": "count",
+"min": 0,
+"max": 6
+},
+{
 "key": "source",
 "label": "source",
 "min": 0,
-"max": 1
+"max": 2
 }
 ]
 },
@@ -80214,7 +89826,7 @@
 "default": "0",
 "label": "depth of field",
 "min": 0,
-"max": 4,
+"max": 16,
 "step": 0,
 "options": [],
 "ui": true
@@ -80328,6 +89940,127 @@
 "step": null,
 "options": [],
 "ui": false
+},
+{
+"key": "fogFalloff",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "fogPatchiness",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "fogPatchSize",
+"kind": "float",
+"default": "4",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "fogAbsorption",
+"kind": "float",
+"default": "0",
+"label": "absorption",
+"min": 0,
+"max": 4,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "fogAbsorptionColor",
+"kind": "color",
+"default": "0.349999994 0.800000012 0.920000017",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "caustics",
+"kind": "bool",
+"default": "1",
+"label": "caustics",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "aiClean",
+"kind": "bool",
+"default": "0",
+"label": "AI clean",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "lightFollows",
+"kind": "bool",
+"default": "0",
+"label": "light follows",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "lighterFar",
+"kind": "bool",
+"default": "0",
+"label": "lighter far copies",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "meshColours",
+"kind": "bool",
+"default": "1",
+"label": "mesh colours",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "enginePoints",
+"kind": "bool",
+"default": "1",
+"label": "loose points",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
 },
 {
 "key": "fogMinX",
@@ -80445,7 +90178,7 @@
 "default": "0",
 "label": "pass",
 "min": 0,
-"max": 10,
+"max": 26,
 "step": 1,
 "options": [
 "Color",
@@ -80458,7 +90191,23 @@
 "Emission",
 "Shadow",
 "AO",
-"Environment"
+"Environment",
+"Albedo",
+"Object Mask",
+"Object ID Colors",
+"Diffuse Direct",
+"Diffuse Indirect",
+"Diffuse Color",
+"Glossy Direct",
+"Glossy Indirect",
+"Glossy Color",
+"Transmission Direct",
+"Transmission Indirect",
+"Transmission Color",
+"Subsurface Direct",
+"Subsurface Indirect",
+"Subsurface Color",
+"Vector"
 ],
 "ui": true
 },
@@ -80668,6 +90417,50 @@
 "ui": false
 },
 {
+"key": "studioIntensity",
+"kind": "float",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "matcapFlip",
+"kind": "bool",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "solidShadows",
+"kind": "bool",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "solidShadowIntensity",
+"kind": "float",
+"default": "0.5",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
 "key": "cavityRidge",
 "kind": "float",
 "default": "1",
@@ -80853,6 +90646,61 @@
 "step": 0,
 "options": [],
 "ui": true
+},
+{
+"key": "fisheyeK0",
+"kind": "float",
+"default": "-1.17351437e-05",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "fisheyeK1",
+"kind": "float",
+"default": "-0.0199887361",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "fisheyeK2",
+"kind": "float",
+"default": "-3.3525323e-06",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "fisheyeK3",
+"kind": "float",
+"default": "3.09927532e-06",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "fisheyeK4",
+"kind": "float",
+"default": "-2.60646473e-08",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
 },
 {
 "key": "latMin",
@@ -81190,14 +91038,15 @@
 "default": "3",
 "label": "tonemap",
 "min": 0,
-"max": 4,
+"max": 5,
 "step": 1,
 "options": [
 "None",
 "ACES",
 "Reinhard",
 "AgX",
-"Neutral"
+"Neutral",
+"Brand true"
 ],
 "ui": true
 },
@@ -81252,6 +91101,61 @@
 "label": "bloom radius",
 "min": 0,
 "max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "glare",
+"kind": "float",
+"default": "0",
+"label": "glare",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "contrast",
+"kind": "float",
+"default": "1",
+"label": "contrast",
+"min": 0.5,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "vignette",
+"kind": "float",
+"default": "0",
+"label": "vignette",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "grain",
+"kind": "float",
+"default": "0",
+"label": "grain",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "grainSize",
+"kind": "float",
+"default": "1.5",
+"label": "grain size",
+"min": 0.5,
+"max": 6,
 "step": 0,
 "options": [],
 "ui": true
@@ -81486,10 +91390,16 @@
 "max": 4
 },
 {
+"key": "fogAbsorption",
+"label": "absorption",
+"min": 0,
+"max": 4
+},
+{
 "key": "dofAperture",
 "label": "depth of field",
 "min": 0,
-"max": 4
+"max": 16
 },
 {
 "key": "focusDistance",
@@ -81582,6 +91492,36 @@
 "max": 16
 },
 {
+"key": "glare",
+"label": "glare",
+"min": 0,
+"max": 1
+},
+{
+"key": "contrast",
+"label": "contrast",
+"min": 0.5,
+"max": 2
+},
+{
+"key": "vignette",
+"label": "vignette",
+"min": 0,
+"max": 1
+},
+{
+"key": "grain",
+"label": "grain",
+"min": 0,
+"max": 1
+},
+{
+"key": "grainSize",
+"label": "grain size",
+"min": 0.5,
+"max": 6
+},
+{
 "key": "cavity",
 "label": "cavity",
 "min": 0,
@@ -81597,7 +91537,7 @@
 "key": "renderPass",
 "label": "pass",
 "min": 0,
-"max": 10
+"max": 26
 },
 {
 "key": "engine",
@@ -81622,6 +91562,12 @@
 "label": "projection",
 "min": 0,
 "max": 5
+},
+{
+"key": "caustics",
+"label": "caustics",
+"min": 0,
+"max": 1
 },
 {
 "key": "spriteSizeMode",
@@ -81657,7 +91603,13 @@
 "key": "tonemap",
 "label": "tonemap",
 "min": 0,
-"max": 4
+"max": 5
+},
+{
+"key": "meshColours",
+"label": "mesh colours",
+"min": 0,
+"max": 1
 },
 {
 "key": "viewShading",
@@ -81690,8 +91642,32 @@
 "max": 1
 },
 {
+"key": "lighterFar",
+"label": "lighter far copies",
+"min": 0,
+"max": 1
+},
+{
+"key": "enginePoints",
+"label": "loose points",
+"min": 0,
+"max": 1
+},
+{
 "key": "motionBlur",
 "label": "motion blur",
+"min": 0,
+"max": 1
+},
+{
+"key": "lightFollows",
+"label": "light follows",
+"min": 0,
+"max": 1
+},
+{
+"key": "aiClean",
+"label": "AI clean",
 "min": 0,
 "max": 1
 },
@@ -81951,6 +91927,24 @@
 "kind": "image",
 "label": "vector",
 "name": "vector"
+},
+{
+"slot": 1,
+"kind": "image",
+"label": "colour 1",
+"name": "colour_1"
+},
+{
+"slot": 2,
+"kind": "image",
+"label": "colour 2",
+"name": "colour_2"
+},
+{
+"slot": 3,
+"kind": "image",
+"label": "scale",
+"name": "scale"
 }
 ],
 "outputs": [
@@ -82013,6 +92007,24 @@
 "kind": "image",
 "label": "vector",
 "name": "vector"
+},
+{
+"slot": 1,
+"kind": "image",
+"label": "scale",
+"name": "scale"
+},
+{
+"slot": 2,
+"kind": "image",
+"label": "roughness",
+"name": "roughness"
+},
+{
+"slot": 3,
+"kind": "image",
+"label": "distortion",
+"name": "distortion"
 }
 ],
 "outputs": [
@@ -82124,6 +92136,12 @@
 "kind": "image",
 "label": "vector",
 "name": "vector"
+},
+{
+"slot": 1,
+"kind": "image",
+"label": "scale",
+"name": "scale"
 }
 ],
 "outputs": [
@@ -82254,6 +92272,30 @@
 "kind": "image",
 "label": "vector",
 "name": "vector"
+},
+{
+"slot": 1,
+"kind": "image",
+"label": "colour 1",
+"name": "colour_1"
+},
+{
+"slot": 2,
+"kind": "image",
+"label": "colour 2",
+"name": "colour_2"
+},
+{
+"slot": 3,
+"kind": "image",
+"label": "mortar",
+"name": "mortar"
+},
+{
+"slot": 4,
+"kind": "image",
+"label": "scale",
+"name": "scale"
 }
 ],
 "outputs": [
@@ -83909,6 +93951,18 @@
 "kind": "image",
 "label": "normal",
 "name": "normal"
+},
+{
+"slot": 2,
+"kind": "image",
+"label": "strength",
+"name": "strength"
+},
+{
+"slot": 3,
+"kind": "image",
+"label": "distance",
+"name": "distance"
 }
 ],
 "outputs": [
@@ -83983,6 +94037,12 @@
 "kind": "image",
 "label": "colour",
 "name": "colour"
+},
+{
+"slot": 1,
+"kind": "image",
+"label": "strength",
+"name": "strength"
 }
 ],
 "outputs": [
@@ -84806,7 +94866,7 @@
 "default": "0.600000024",
 "label": "amount",
 "min": 0,
-"max": 3,
+"max": 5,
 "step": 0,
 "options": [],
 "ui": true
@@ -84817,7 +94877,18 @@
 "default": "1.5",
 "label": "radius",
 "min": 0.100000001,
-"max": 5,
+"max": 100,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uThreshold",
+"kind": "float",
+"default": "0",
+"label": "threshold",
+"min": 0,
+"max": 255,
 "step": 0,
 "options": [],
 "ui": true
@@ -84839,13 +94910,19 @@
 "key": "uAmount",
 "label": "amount",
 "min": 0,
-"max": 3
+"max": 5
 },
 {
 "key": "uRadius",
 "label": "radius",
 "min": 0.100000001,
-"max": 5
+"max": 100
+},
+{
+"key": "uThreshold",
+"label": "threshold",
+"min": 0,
+"max": 255
 }
 ]
 },
@@ -87156,6 +97233,2679 @@
 ]
 },
 {
+"type": "crystallize",
+"category": "Effects",
+"inputs": [
+{
+"slot": 0,
+"kind": "image",
+"label": "",
+"name": "input"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "image",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "uCell",
+"kind": "float",
+"default": "10",
+"label": "cell size",
+"min": 3,
+"max": 300,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "uLinear",
+"kind": "float",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "headroom",
+"kind": "bool",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+}
+],
+"modulatable": [
+{
+"key": "uCell",
+"label": "cell size",
+"min": 3,
+"max": 300
+},
+{
+"key": null,
+"label": "linear light",
+"min": 0,
+"max": 1
+}
+]
+},
+{
+"type": "facet",
+"category": "Effects",
+"inputs": [
+{
+"slot": 0,
+"kind": "image",
+"label": "",
+"name": "input"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "image",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "uLinear",
+"kind": "float",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "headroom",
+"kind": "bool",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+}
+],
+"modulatable": [
+{
+"key": null,
+"label": "linear light",
+"min": 0,
+"max": 1
+}
+]
+},
+{
+"type": "fragment",
+"category": "Effects",
+"inputs": [
+{
+"slot": 0,
+"kind": "image",
+"label": "",
+"name": "input"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "image",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "uDistance",
+"kind": "float",
+"default": "4",
+"label": "distance",
+"min": 1,
+"max": 20,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uLinear",
+"kind": "float",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "headroom",
+"kind": "bool",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+}
+],
+"modulatable": [
+{
+"key": "uDistance",
+"label": "distance",
+"min": 1,
+"max": 20
+},
+{
+"key": null,
+"label": "linear light",
+"min": 0,
+"max": 1
+}
+]
+},
+{
+"type": "mezzotint",
+"category": "Effects",
+"inputs": [
+{
+"slot": 0,
+"kind": "image",
+"label": "",
+"name": "input"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "image",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "uType",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "headroom",
+"kind": "bool",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+}
+],
+"modulatable": [
+{
+"key": null,
+"label": "type",
+"min": 0,
+"max": 5
+}
+]
+},
+{
+"type": "pointillize",
+"category": "Effects",
+"inputs": [
+{
+"slot": 0,
+"kind": "image",
+"label": "",
+"name": "input"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "image",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "uCell",
+"kind": "float",
+"default": "8",
+"label": "cell size",
+"min": 3,
+"max": 300,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "uBack",
+"kind": "color",
+"default": "1 1 1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "uLinear",
+"kind": "float",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "headroom",
+"kind": "bool",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+}
+],
+"modulatable": [
+{
+"key": "uCell",
+"label": "cell size",
+"min": 3,
+"max": 300
+},
+{
+"key": null,
+"label": "linear light",
+"min": 0,
+"max": 1
+}
+]
+},
+{
+"type": "diffuse",
+"category": "Effects",
+"inputs": [
+{
+"slot": 0,
+"kind": "image",
+"label": "",
+"name": "input"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "image",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "uMode",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "uRadius",
+"kind": "float",
+"default": "2",
+"label": "radius",
+"min": 1,
+"max": 8,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uLinear",
+"kind": "float",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "headroom",
+"kind": "bool",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+}
+],
+"modulatable": [
+{
+"key": "uRadius",
+"label": "radius",
+"min": 1,
+"max": 8
+},
+{
+"key": null,
+"label": "mode",
+"min": 0,
+"max": 2
+},
+{
+"key": null,
+"label": "linear light",
+"min": 0,
+"max": 1
+}
+]
+},
+{
+"type": "extrude",
+"category": "Effects",
+"inputs": [
+{
+"slot": 0,
+"kind": "image",
+"label": "",
+"name": "input"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "image",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "uType",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "uSize",
+"kind": "float",
+"default": "30",
+"label": "size",
+"min": 2,
+"max": 255,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "uDepth",
+"kind": "float",
+"default": "0.300000012",
+"label": "depth",
+"min": 0.0500000007,
+"max": 0.899999976,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uLinear",
+"kind": "float",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "headroom",
+"kind": "bool",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+}
+],
+"modulatable": [
+{
+"key": "uSize",
+"label": "size",
+"min": 2,
+"max": 255
+},
+{
+"key": "uDepth",
+"label": "depth",
+"min": 0.0500000007,
+"max": 0.899999976
+},
+{
+"key": null,
+"label": "type",
+"min": 0,
+"max": 1
+},
+{
+"key": null,
+"label": "linear light",
+"min": 0,
+"max": 1
+}
+]
+},
+{
+"type": "oil paint",
+"category": "Effects",
+"inputs": [
+{
+"slot": 0,
+"kind": "image",
+"label": "",
+"name": "input"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "image",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "uStyle",
+"kind": "float",
+"default": "4",
+"label": "stylization",
+"min": 1,
+"max": 8,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "uShine",
+"kind": "float",
+"default": "0.300000012",
+"label": "shine",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uAngle",
+"kind": "float",
+"default": "135",
+"label": "angle",
+"min": -180,
+"max": 180,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uLinear",
+"kind": "float",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "headroom",
+"kind": "bool",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+}
+],
+"modulatable": [
+{
+"key": "uStyle",
+"label": "stylization",
+"min": 1,
+"max": 8
+},
+{
+"key": "uShine",
+"label": "shine",
+"min": 0,
+"max": 1
+},
+{
+"key": "uAngle",
+"label": "angle",
+"min": -180,
+"max": 180
+},
+{
+"key": null,
+"label": "linear light",
+"min": 0,
+"max": 1
+}
+]
+},
+{
+"type": "tiles",
+"category": "Effects",
+"inputs": [
+{
+"slot": 0,
+"kind": "image",
+"label": "",
+"name": "input"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "image",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "uCount",
+"kind": "float",
+"default": "10",
+"label": "tiles",
+"min": 1,
+"max": 99,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "uOffset",
+"kind": "float",
+"default": "0.100000001",
+"label": "offset",
+"min": 0,
+"max": 0.5,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uFill",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "uBack",
+"kind": "color",
+"default": "1 1 1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "uLinear",
+"kind": "float",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "headroom",
+"kind": "bool",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+}
+],
+"modulatable": [
+{
+"key": "uCount",
+"label": "tiles",
+"min": 1,
+"max": 99
+},
+{
+"key": "uOffset",
+"label": "offset",
+"min": 0,
+"max": 0.5
+},
+{
+"key": null,
+"label": "fill",
+"min": 0,
+"max": 3
+},
+{
+"key": null,
+"label": "linear light",
+"min": 0,
+"max": 1
+}
+]
+},
+{
+"type": "trace contour",
+"category": "Effects",
+"inputs": [
+{
+"slot": 0,
+"kind": "image",
+"label": "",
+"name": "input"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "image",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "uLevel",
+"kind": "float",
+"default": "128",
+"label": "level",
+"min": 0,
+"max": 255,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "uEdge",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "headroom",
+"kind": "bool",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+}
+],
+"modulatable": [
+{
+"key": "uLevel",
+"label": "level",
+"min": 0,
+"max": 255
+},
+{
+"key": null,
+"label": "edge",
+"min": 0,
+"max": 1
+}
+]
+},
+{
+"type": "wind streaks",
+"category": "Effects",
+"inputs": [
+{
+"slot": 0,
+"kind": "image",
+"label": "",
+"name": "input"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "image",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "uMethod",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "uDir",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "uLinear",
+"kind": "float",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "headroom",
+"kind": "bool",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+}
+],
+"modulatable": [
+{
+"key": null,
+"label": "method",
+"min": 0,
+"max": 2
+},
+{
+"key": null,
+"label": "direction",
+"min": 0,
+"max": 1
+},
+{
+"key": null,
+"label": "linear light",
+"min": 0,
+"max": 1
+}
+]
+},
+{
+"type": "tilt shift",
+"category": "Effects",
+"inputs": [
+{
+"slot": 0,
+"kind": "image",
+"label": "",
+"name": "input"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "image",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "uBlur",
+"kind": "float",
+"default": "15",
+"label": "blur",
+"min": 0,
+"max": 60,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uCenterY",
+"kind": "float",
+"default": "0.5",
+"label": "center y",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uAngle",
+"kind": "float",
+"default": "0",
+"label": "angle",
+"min": -90,
+"max": 90,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uFocus",
+"kind": "float",
+"default": "0.0799999982",
+"label": "focus",
+"min": 0,
+"max": 0.5,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uTransition",
+"kind": "float",
+"default": "0.150000006",
+"label": "transition",
+"min": 0,
+"max": 0.5,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uLinear",
+"kind": "float",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "headroom",
+"kind": "bool",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+}
+],
+"modulatable": [
+{
+"key": "uBlur",
+"label": "blur",
+"min": 0,
+"max": 60
+},
+{
+"key": "uCenterY",
+"label": "center y",
+"min": 0,
+"max": 1
+},
+{
+"key": "uAngle",
+"label": "angle",
+"min": -90,
+"max": 90
+},
+{
+"key": "uFocus",
+"label": "focus",
+"min": 0,
+"max": 0.5
+},
+{
+"key": "uTransition",
+"label": "transition",
+"min": 0,
+"max": 0.5
+},
+{
+"key": null,
+"label": "linear light",
+"min": 0,
+"max": 1
+}
+]
+},
+{
+"type": "iris blur",
+"category": "Effects",
+"inputs": [
+{
+"slot": 0,
+"kind": "image",
+"label": "",
+"name": "input"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "image",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "uBlur",
+"kind": "float",
+"default": "15",
+"label": "blur",
+"min": 0,
+"max": 60,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uCenterX",
+"kind": "float",
+"default": "0.5",
+"label": "center x",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uCenterY",
+"kind": "float",
+"default": "0.5",
+"label": "center y",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uRadiusX",
+"kind": "float",
+"default": "0.300000012",
+"label": "radius x",
+"min": 0.0199999996,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uRadiusY",
+"kind": "float",
+"default": "0.25",
+"label": "radius y",
+"min": 0.0199999996,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uFeather",
+"kind": "float",
+"default": "0.5",
+"label": "feather",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uLinear",
+"kind": "float",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "headroom",
+"kind": "bool",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+}
+],
+"modulatable": [
+{
+"key": "uBlur",
+"label": "blur",
+"min": 0,
+"max": 60
+},
+{
+"key": "uCenterX",
+"label": "center x",
+"min": 0,
+"max": 1
+},
+{
+"key": "uCenterY",
+"label": "center y",
+"min": 0,
+"max": 1
+},
+{
+"key": "uRadiusX",
+"label": "radius x",
+"min": 0.0199999996,
+"max": 1
+},
+{
+"key": "uRadiusY",
+"label": "radius y",
+"min": 0.0199999996,
+"max": 1
+},
+{
+"key": "uFeather",
+"label": "feather",
+"min": 0,
+"max": 1
+},
+{
+"key": null,
+"label": "linear light",
+"min": 0,
+"max": 1
+}
+]
+},
+{
+"type": "spin blur",
+"category": "Effects",
+"inputs": [
+{
+"slot": 0,
+"kind": "image",
+"label": "",
+"name": "input"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "image",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "uAngle",
+"kind": "float",
+"default": "15",
+"label": "angle",
+"min": 0,
+"max": 360,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uCenterX",
+"kind": "float",
+"default": "0.5",
+"label": "center x",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uCenterY",
+"kind": "float",
+"default": "0.5",
+"label": "center y",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uRadius",
+"kind": "float",
+"default": "0.349999994",
+"label": "radius",
+"min": 0.0199999996,
+"max": 1.5,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uFeather",
+"kind": "float",
+"default": "0.200000003",
+"label": "feather",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uLinear",
+"kind": "float",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "headroom",
+"kind": "bool",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+}
+],
+"modulatable": [
+{
+"key": "uAngle",
+"label": "angle",
+"min": 0,
+"max": 360
+},
+{
+"key": "uCenterX",
+"label": "center x",
+"min": 0,
+"max": 1
+},
+{
+"key": "uCenterY",
+"label": "center y",
+"min": 0,
+"max": 1
+},
+{
+"key": "uRadius",
+"label": "radius",
+"min": 0.0199999996,
+"max": 1.5
+},
+{
+"key": "uFeather",
+"label": "feather",
+"min": 0,
+"max": 1
+},
+{
+"key": null,
+"label": "linear light",
+"min": 0,
+"max": 1
+}
+]
+},
+{
+"type": "field blur",
+"category": "Effects",
+"inputs": [
+{
+"slot": 0,
+"kind": "image",
+"label": "",
+"name": "input"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "image",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "uBlurA",
+"kind": "float",
+"default": "0",
+"label": "blur a",
+"min": 0,
+"max": 60,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uAX",
+"kind": "float",
+"default": "0.5",
+"label": "a x",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uAY",
+"kind": "float",
+"default": "0.300000012",
+"label": "a y",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uBlurB",
+"kind": "float",
+"default": "20",
+"label": "blur b",
+"min": 0,
+"max": 60,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uBX",
+"kind": "float",
+"default": "0.5",
+"label": "b x",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uBY",
+"kind": "float",
+"default": "0.800000012",
+"label": "b y",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uLinear",
+"kind": "float",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "headroom",
+"kind": "bool",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+}
+],
+"modulatable": [
+{
+"key": "uBlurA",
+"label": "blur a",
+"min": 0,
+"max": 60
+},
+{
+"key": "uAX",
+"label": "a x",
+"min": 0,
+"max": 1
+},
+{
+"key": "uAY",
+"label": "a y",
+"min": 0,
+"max": 1
+},
+{
+"key": "uBlurB",
+"label": "blur b",
+"min": 0,
+"max": 60
+},
+{
+"key": "uBX",
+"label": "b x",
+"min": 0,
+"max": 1
+},
+{
+"key": "uBY",
+"label": "b y",
+"min": 0,
+"max": 1
+},
+{
+"key": null,
+"label": "linear light",
+"min": 0,
+"max": 1
+}
+]
+},
+{
+"type": "path blur",
+"category": "Effects",
+"inputs": [
+{
+"slot": 0,
+"kind": "image",
+"label": "",
+"name": "input"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "image",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "uLength",
+"kind": "float",
+"default": "40",
+"label": "length",
+"min": 0,
+"max": 200,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uAngle",
+"kind": "float",
+"default": "0",
+"label": "angle",
+"min": -180,
+"max": 180,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uBend",
+"kind": "float",
+"default": "0.300000012",
+"label": "bend",
+"min": -1,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uLinear",
+"kind": "float",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "headroom",
+"kind": "bool",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+}
+],
+"modulatable": [
+{
+"key": "uLength",
+"label": "length",
+"min": 0,
+"max": 200
+},
+{
+"key": "uAngle",
+"label": "angle",
+"min": -180,
+"max": 180
+},
+{
+"key": "uBend",
+"label": "bend",
+"min": -1,
+"max": 1
+},
+{
+"key": null,
+"label": "linear light",
+"min": 0,
+"max": 1
+}
+]
+},
+{
+"type": "smart blur",
+"category": "Effects",
+"inputs": [
+{
+"slot": 0,
+"kind": "image",
+"label": "",
+"name": "input"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "image",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "uRadius",
+"kind": "float",
+"default": "3",
+"label": "radius",
+"min": 1,
+"max": 24,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uThreshold",
+"kind": "float",
+"default": "0.100000001",
+"label": "threshold",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uMode",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "uLinear",
+"kind": "float",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "headroom",
+"kind": "bool",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+}
+],
+"modulatable": [
+{
+"key": "uRadius",
+"label": "radius",
+"min": 1,
+"max": 24
+},
+{
+"key": "uThreshold",
+"label": "threshold",
+"min": 0,
+"max": 1
+},
+{
+"key": null,
+"label": "mode",
+"min": 0,
+"max": 2
+},
+{
+"key": null,
+"label": "linear light",
+"min": 0,
+"max": 1
+}
+]
+},
+{
+"type": "shape blur",
+"category": "Effects",
+"inputs": [
+{
+"slot": 0,
+"kind": "image",
+"label": "",
+"name": "input"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "image",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "uRadius",
+"kind": "float",
+"default": "10",
+"label": "radius",
+"min": 1,
+"max": 100,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uShape",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "uLinear",
+"kind": "float",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "headroom",
+"kind": "bool",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+}
+],
+"modulatable": [
+{
+"key": "uRadius",
+"label": "radius",
+"min": 1,
+"max": 100
+},
+{
+"key": null,
+"label": "shape",
+"min": 0,
+"max": 8
+},
+{
+"key": null,
+"label": "linear light",
+"min": 0,
+"max": 1
+}
+]
+},
+{
+"type": "zigzag",
+"category": "Effects",
+"inputs": [
+{
+"slot": 0,
+"kind": "image",
+"label": "",
+"name": "input"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "image",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "uAmount",
+"kind": "float",
+"default": "10",
+"label": "amount",
+"min": -100,
+"max": 100,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uRidges",
+"kind": "float",
+"default": "5",
+"label": "ridges",
+"min": 1,
+"max": 20,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "uStyle",
+"kind": "float",
+"default": "2",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "uCenterX",
+"kind": "float",
+"default": "0.5",
+"label": "center x",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uCenterY",
+"kind": "float",
+"default": "0.5",
+"label": "center y",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uLinear",
+"kind": "float",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "headroom",
+"kind": "bool",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+}
+],
+"modulatable": [
+{
+"key": "uAmount",
+"label": "amount",
+"min": -100,
+"max": 100
+},
+{
+"key": "uRidges",
+"label": "ridges",
+"min": 1,
+"max": 20
+},
+{
+"key": "uCenterX",
+"label": "center x",
+"min": 0,
+"max": 1
+},
+{
+"key": "uCenterY",
+"label": "center y",
+"min": 0,
+"max": 1
+},
+{
+"key": null,
+"label": "style",
+"min": 0,
+"max": 2
+},
+{
+"key": null,
+"label": "linear light",
+"min": 0,
+"max": 1
+}
+]
+},
+{
+"type": "reduce noise",
+"category": "Effects",
+"inputs": [
+{
+"slot": 0,
+"kind": "image",
+"label": "",
+"name": "input"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "image",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "uStrength",
+"kind": "float",
+"default": "6",
+"label": "strength",
+"min": 0,
+"max": 10,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uPreserve",
+"kind": "float",
+"default": "0.600000024",
+"label": "preserve details",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uColour",
+"kind": "float",
+"default": "0.449999988",
+"label": "reduce colour noise",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uSharpen",
+"kind": "float",
+"default": "0.25",
+"label": "sharpen details",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uLinear",
+"kind": "float",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "headroom",
+"kind": "bool",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+}
+],
+"modulatable": [
+{
+"key": "uStrength",
+"label": "strength",
+"min": 0,
+"max": 10
+},
+{
+"key": "uPreserve",
+"label": "preserve details",
+"min": 0,
+"max": 1
+},
+{
+"key": "uColour",
+"label": "reduce colour noise",
+"min": 0,
+"max": 1
+},
+{
+"key": "uSharpen",
+"label": "sharpen details",
+"min": 0,
+"max": 1
+},
+{
+"key": null,
+"label": "linear light",
+"min": 0,
+"max": 1
+}
+]
+},
+{
+"type": "hsb hsl",
+"category": "Effects",
+"inputs": [
+{
+"slot": 0,
+"kind": "image",
+"label": "",
+"name": "input"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "image",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "uMode",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "headroom",
+"kind": "bool",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+}
+],
+"modulatable": [
+{
+"key": null,
+"label": "mode",
+"min": 0,
+"max": 3
+}
+]
+},
+{
+"type": "fibers",
+"category": "Effects",
+"inputs": [
+{
+"slot": 0,
+"kind": "image",
+"label": "",
+"name": "input"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "image",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "uVariance",
+"kind": "float",
+"default": "16",
+"label": "variance",
+"min": 1,
+"max": 64,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uStrength",
+"kind": "float",
+"default": "4",
+"label": "strength",
+"min": 1,
+"max": 64,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uSeed",
+"kind": "float",
+"default": "0",
+"label": "seed",
+"min": 0,
+"max": 999,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "uFore",
+"kind": "color",
+"default": "0 0 0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "uBack",
+"kind": "color",
+"default": "1 1 1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "uLinear",
+"kind": "float",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "headroom",
+"kind": "bool",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+}
+],
+"modulatable": [
+{
+"key": "uVariance",
+"label": "variance",
+"min": 1,
+"max": 64
+},
+{
+"key": "uStrength",
+"label": "strength",
+"min": 1,
+"max": 64
+},
+{
+"key": "uSeed",
+"label": "seed",
+"min": 0,
+"max": 999
+},
+{
+"key": null,
+"label": "linear light",
+"min": 0,
+"max": 1
+}
+]
+},
+{
+"type": "lens flare",
+"category": "Effects",
+"inputs": [
+{
+"slot": 0,
+"kind": "image",
+"label": "",
+"name": "input"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "image",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "uX",
+"kind": "float",
+"default": "0.300000012",
+"label": "center x",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uY",
+"kind": "float",
+"default": "0.300000012",
+"label": "center y",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uBright",
+"kind": "float",
+"default": "1",
+"label": "brightness",
+"min": 0.100000001,
+"max": 3,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uLens",
+"kind": "float",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "uLinear",
+"kind": "float",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "headroom",
+"kind": "bool",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+}
+],
+"modulatable": [
+{
+"key": "uX",
+"label": "center x",
+"min": 0,
+"max": 1
+},
+{
+"key": "uY",
+"label": "center y",
+"min": 0,
+"max": 1
+},
+{
+"key": "uBright",
+"label": "brightness",
+"min": 0.100000001,
+"max": 3
+},
+{
+"key": null,
+"label": "lens",
+"min": 0,
+"max": 3
+},
+{
+"key": null,
+"label": "linear light",
+"min": 0,
+"max": 1
+}
+]
+},
+{
+"type": "lighting effects",
+"category": "Effects",
+"inputs": [
+{
+"slot": 0,
+"kind": "image",
+"label": "",
+"name": "input"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "image",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "uType",
+"kind": "float",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "uX",
+"kind": "float",
+"default": "0.349999994",
+"label": "light x",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uY",
+"kind": "float",
+"default": "0.649999976",
+"label": "light y",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uHeight",
+"kind": "float",
+"default": "0.300000012",
+"label": "height",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uAngle",
+"kind": "float",
+"default": "-45",
+"label": "angle",
+"min": -180,
+"max": 180,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uIntensity",
+"kind": "float",
+"default": "1.20000005",
+"label": "intensity",
+"min": 0,
+"max": 3,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uColor",
+"kind": "color",
+"default": "1 1 1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "uAmbient",
+"kind": "float",
+"default": "0.200000003",
+"label": "ambience",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uGloss",
+"kind": "float",
+"default": "0.400000006",
+"label": "gloss",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uBump",
+"kind": "float",
+"default": "4",
+"label": "bumps",
+"min": 0,
+"max": 20,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uSpot",
+"kind": "float",
+"default": "0.600000024",
+"label": "spot size",
+"min": 0.0500000007,
+"max": 1.5,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uLinear",
+"kind": "float",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "headroom",
+"kind": "bool",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+}
+],
+"modulatable": [
+{
+"key": "uX",
+"label": "light x",
+"min": 0,
+"max": 1
+},
+{
+"key": "uY",
+"label": "light y",
+"min": 0,
+"max": 1
+},
+{
+"key": "uHeight",
+"label": "height",
+"min": 0,
+"max": 1
+},
+{
+"key": "uAngle",
+"label": "angle",
+"min": -180,
+"max": 180
+},
+{
+"key": "uIntensity",
+"label": "intensity",
+"min": 0,
+"max": 3
+},
+{
+"key": "uAmbient",
+"label": "ambience",
+"min": 0,
+"max": 1
+},
+{
+"key": "uGloss",
+"label": "gloss",
+"min": 0,
+"max": 1
+},
+{
+"key": "uBump",
+"label": "bumps",
+"min": 0,
+"max": 20
+},
+{
+"key": "uSpot",
+"label": "spot size",
+"min": 0.0500000007,
+"max": 1.5
+},
+{
+"key": null,
+"label": "light",
+"min": 0,
+"max": 2
+},
+{
+"key": null,
+"label": "linear light",
+"min": 0,
+"max": 1
+}
+]
+},
+{
+"type": "relight",
+"category": "Effects",
+"inputs": [
+{
+"slot": 0,
+"kind": "image",
+"label": "",
+"name": "input"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "image",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "uAngle",
+"kind": "float",
+"default": "45",
+"label": "angle",
+"min": -180,
+"max": 180,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "uElevation",
+"kind": "float",
+"default": "40",
+"label": "elevation",
+"min": 0,
+"max": 90,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "uIntensity",
+"kind": "float",
+"default": "50",
+"label": "intensity",
+"min": 0,
+"max": 100,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "uAmbient",
+"kind": "float",
+"default": "55",
+"label": "ambient",
+"min": 0,
+"max": 100,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "uWarmth",
+"kind": "float",
+"default": "0",
+"label": "warmth",
+"min": -100,
+"max": 100,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "uSoftness",
+"kind": "float",
+"default": "50",
+"label": "softness",
+"min": 1,
+"max": 100,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "uLinear",
+"kind": "float",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "headroom",
+"kind": "bool",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+}
+],
+"modulatable": [
+{
+"key": "uAngle",
+"label": "angle",
+"min": -180,
+"max": 180
+},
+{
+"key": "uElevation",
+"label": "elevation",
+"min": 0,
+"max": 90
+},
+{
+"key": "uIntensity",
+"label": "intensity",
+"min": 0,
+"max": 100
+},
+{
+"key": "uAmbient",
+"label": "ambient",
+"min": 0,
+"max": 100
+},
+{
+"key": "uWarmth",
+"label": "warmth",
+"min": -100,
+"max": 100
+},
+{
+"key": "uSoftness",
+"label": "softness",
+"min": 1,
+"max": 100
+},
+{
+"key": null,
+"label": "linear light",
+"min": 0,
+"max": 1
+}
+]
+},
+{
 "type": "Fit",
 "category": "Compositing",
 "inputs": [
@@ -88619,6 +101369,17 @@
 "step": 0,
 "options": [],
 "ui": true
+},
+{
+"key": "maskActive",
+"kind": "bool",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
 }
 ],
 "modulatable": [
@@ -93739,7 +106500,7 @@
 {
 "key": "field_paramMap",
 "kind": "text",
-"default": "freq:3,height:2,size:1,speed:4",
+"default": "size:1,height:2,freq:3,speed:4",
 "label": null,
 "min": null,
 "max": null,
@@ -94396,6 +107157,501 @@
 "max": 5
 }
 ]
+},
+{
+"type": "Logic Gate",
+"category": "Modulators",
+"inputs": [
+{
+"slot": 0,
+"kind": "modulator",
+"label": "in A",
+"name": "in_a"
+},
+{
+"slot": 1,
+"kind": "modulator",
+"label": "in B",
+"name": "in_b"
+},
+{
+"slot": 2,
+"kind": "modulator",
+"label": "presence",
+"name": "presence"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "modulator",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "op",
+"kind": "int",
+"default": "0",
+"label": "operation",
+"min": 0,
+"max": 9,
+"step": 1,
+"options": [
+"Schmitt Gate",
+"Rising Edge",
+"Toggle (T-FF)",
+"SR Latch",
+"AND",
+"OR",
+"XOR",
+"NAND",
+"NOR",
+"NOT"
+],
+"ui": true
+},
+{
+"key": "quantize",
+"kind": "int",
+"default": "0",
+"label": "quantize",
+"min": 0,
+"max": 5,
+"step": 1,
+"options": [
+"Immediate",
+"1/16 Beat",
+"1/8 Beat",
+"1/4 Beat",
+"1/2 Beat",
+"1 Bar"
+],
+"ui": true
+},
+{
+"key": "constantA",
+"kind": "float",
+"default": "0.5",
+"label": "in A (no cable)",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "constantB",
+"kind": "float",
+"default": "0.5",
+"label": "in B (no cable)",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "highThresh",
+"kind": "float",
+"default": "0.649999976",
+"label": "high thresh",
+"min": 0.0500000007,
+"max": 0.99000001,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "lowThresh",
+"kind": "float",
+"default": "0.449999988",
+"label": "low thresh",
+"min": 0.00999999978,
+"max": 0.949999988,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "holdMs",
+"kind": "float",
+"default": "40",
+"label": "hold ms",
+"min": 0,
+"max": 1000,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "pulseMs",
+"kind": "float",
+"default": "45",
+"label": "pulse ms",
+"min": 10,
+"max": 500,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "refractoryMs",
+"kind": "float",
+"default": "150",
+"label": "refractory ms",
+"min": 0,
+"max": 1000,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "minPresence",
+"kind": "float",
+"default": "0.400000006",
+"label": "min presence",
+"min": 0,
+"max": 0.899999976,
+"step": 0,
+"options": [],
+"ui": true
+}
+],
+"modulatable": [
+{
+"key": "constantA",
+"label": "in A (no cable)",
+"min": 0,
+"max": 1
+},
+{
+"key": "constantB",
+"label": "in B (no cable)",
+"min": 0,
+"max": 1
+},
+{
+"key": "highThresh",
+"label": "high thresh",
+"min": 0.0500000007,
+"max": 0.99000001
+},
+{
+"key": "lowThresh",
+"label": "low thresh",
+"min": 0.00999999978,
+"max": 0.949999988
+},
+{
+"key": "holdMs",
+"label": "hold ms",
+"min": 0,
+"max": 1000
+},
+{
+"key": "pulseMs",
+"label": "pulse ms",
+"min": 10,
+"max": 500
+},
+{
+"key": "refractoryMs",
+"label": "refractory ms",
+"min": 0,
+"max": 1000
+},
+{
+"key": "minPresence",
+"label": "min presence",
+"min": 0,
+"max": 0.899999976
+},
+{
+"key": "op",
+"label": "operation",
+"min": 0,
+"max": 9
+},
+{
+"key": "quantize",
+"label": "quantize",
+"min": 0,
+"max": 5
+}
+]
+},
+{
+"type": "Brain Source",
+"category": "Modulators",
+"inputs": [],
+"outputs": [
+{
+"output": 0,
+"kind": "modulator",
+"label": "presence"
+},
+{
+"output": 1,
+"kind": "modulator",
+"label": "arousal"
+},
+{
+"output": 2,
+"kind": "modulator",
+"label": "valence"
+},
+{
+"output": 3,
+"kind": "modulator",
+"label": "entropy"
+},
+{
+"output": 4,
+"kind": "modulator",
+"label": "coherence"
+},
+{
+"output": 5,
+"kind": "modulator",
+"label": "density"
+},
+{
+"output": 6,
+"kind": "modulator",
+"label": "smoothness"
+},
+{
+"output": 7,
+"kind": "modulator",
+"label": "motion"
+},
+{
+"output": 8,
+"kind": "modulator",
+"label": "space"
+},
+{
+"output": 9,
+"kind": "modulator",
+"label": "tension"
+},
+{
+"output": 10,
+"kind": "modulator",
+"label": "drift"
+},
+{
+"output": 11,
+"kind": "modulator",
+"label": "surge"
+},
+{
+"output": 12,
+"kind": "modulator",
+"label": "stillness"
+},
+{
+"output": 13,
+"kind": "modulator",
+"label": "delta"
+},
+{
+"output": 14,
+"kind": "modulator",
+"label": "theta"
+},
+{
+"output": 15,
+"kind": "modulator",
+"label": "alpha"
+},
+{
+"output": 16,
+"kind": "modulator",
+"label": "beta"
+},
+{
+"output": 17,
+"kind": "modulator",
+"label": "gamma"
+},
+{
+"output": 18,
+"kind": "modulator",
+"label": "blink"
+},
+{
+"output": 19,
+"kind": "modulator",
+"label": "gaze L/R"
+},
+{
+"output": 20,
+"kind": "modulator",
+"label": "brow"
+},
+{
+"output": 21,
+"kind": "modulator",
+"label": "jaw L"
+},
+{
+"output": 22,
+"kind": "modulator",
+"label": "jaw R"
+},
+{
+"output": 23,
+"kind": "modulator",
+"label": "heart"
+},
+{
+"output": 24,
+"kind": "image",
+"label": "image"
+},
+{
+"output": 25,
+"kind": "audio",
+"label": "audio"
+}
+],
+"rows": [
+{
+"key": "device",
+"kind": "int",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "syntheticPreset",
+"kind": "int",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "blinkMode",
+"kind": "int",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "imageMode",
+"kind": "int",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "smoothing",
+"kind": "float",
+"default": "0.449999988",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "holdMs",
+"kind": "float",
+"default": "300",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "artifactBlanking",
+"kind": "bool",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "startleGuard",
+"kind": "bool",
+"default": "1",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "playTake",
+"kind": "bool",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "serialPort",
+"kind": "text",
+"default": "",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "csvPath",
+"kind": "text",
+"default": "",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "takeData",
+"kind": "text",
+"default": "",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+}
+],
+"modulatable": []
 },
 {
 "type": "Range to Range",
@@ -96180,6 +109436,186 @@
 ]
 },
 {
+"type": "Screen Point",
+"category": "Modulators",
+"inputs": [
+{
+"slot": 0,
+"kind": "geometry",
+"label": "object",
+"name": "object"
+},
+{
+"slot": 1,
+"kind": "image",
+"label": "render",
+"name": "render"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "modulator",
+"label": "x"
+},
+{
+"output": 1,
+"kind": "modulator",
+"label": "y"
+},
+{
+"output": 2,
+"kind": "modulator",
+"label": "visible"
+},
+{
+"output": 3,
+"kind": "modulator",
+"label": "depth"
+}
+],
+"rows": [
+{
+"key": "part",
+"kind": "text",
+"default": "",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
+"key": "offsetX",
+"kind": "float",
+"default": "0",
+"label": "offset x",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "offsetY",
+"kind": "float",
+"default": "0",
+"label": "offset y",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "offsetZ",
+"kind": "float",
+"default": "0",
+"label": "offset z",
+"min": -2,
+"max": 2,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "hideBehind",
+"kind": "bool",
+"default": "1",
+"label": "hide when covered",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "hideSelf",
+"kind": "bool",
+"default": "0",
+"label": "by itself too",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [],
+"ui": true
+},
+{
+"key": "fade",
+"kind": "float",
+"default": "0",
+"label": "fade",
+"min": 0,
+"max": 4,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "depthRange",
+"kind": "float",
+"default": "10",
+"label": "depth range",
+"min": 0.100000001,
+"max": 100,
+"step": 0,
+"options": [],
+"ui": true
+}
+],
+"modulatable": [
+{
+"key": "offsetX",
+"label": "offset x",
+"min": -2,
+"max": 2
+},
+{
+"key": "offsetY",
+"label": "offset y",
+"min": -2,
+"max": 2
+},
+{
+"key": "offsetZ",
+"label": "offset z",
+"min": -2,
+"max": 2
+},
+{
+"key": "fade",
+"label": "fade",
+"min": 0,
+"max": 4
+},
+{
+"key": "depthRange",
+"label": "depth range",
+"min": 0.100000001,
+"max": 100
+},
+{
+"key": "hideSelf",
+"label": "by itself too",
+"min": 0,
+"max": 1
+},
+{
+"key": null,
+"label": "part",
+"min": 0,
+"max": 0
+},
+{
+"key": "hideBehind",
+"label": "hide when covered",
+"min": 0,
+"max": 1
+}
+]
+},
+{
 "type": "Constant",
 "category": "Modulators",
 "inputs": [],
@@ -96797,6 +110233,11 @@
 "output": 12,
 "kind": "modulator",
 "label": "gaze y"
+},
+{
+"output": 13,
+"kind": "geometry",
+"label": "mesh"
 }
 ],
 "rows": [
@@ -96832,6 +110273,51 @@
 "step": 0,
 "options": [],
 "ui": true
+},
+{
+"key": "outputMode",
+"kind": "int",
+"default": "0",
+"label": "output",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [
+"mesh",
+"points"
+],
+"ui": true
+},
+{
+"key": "uvMode",
+"kind": "int",
+"default": "1",
+"label": "uv mode",
+"min": 0,
+"max": 1,
+"step": 1,
+"options": [
+"canonical",
+"camera"
+],
+"ui": true
+},
+{
+"key": "regionMask",
+"kind": "int",
+"default": "0",
+"label": "region",
+"min": 0,
+"max": 4,
+"step": 1,
+"options": [
+"all",
+"lips",
+"eyes",
+"brows",
+"contour"
+],
+"ui": true
 }
 ],
 "modulatable": [
@@ -96848,8 +110334,26 @@
 "max": 1000
 },
 {
+"key": "outputMode",
+"label": "output",
+"min": 0,
+"max": 1
+},
+{
 "key": "mirror",
 "label": "mirror",
+"min": 0,
+"max": 1
+},
+{
+"key": "regionMask",
+"label": "region",
+"min": 0,
+"max": 4
+},
+{
+"key": "uvMode",
+"label": "uv mode",
 "min": 0,
 "max": 1
 }
@@ -98612,6 +112116,91 @@
 "label": "constant",
 "min": 0,
 "max": 1
+}
+]
+},
+{
+"type": "Brain Sculpt",
+"category": "Prediction",
+"inputs": [
+{
+"slot": 0,
+"kind": "modulator",
+"label": "brain",
+"name": "brain"
+}
+],
+"outputs": [
+{
+"output": 0,
+"kind": "predictor",
+"label": "out"
+}
+],
+"rows": [
+{
+"key": "sigma",
+"kind": "float",
+"default": "0.349999994",
+"label": "kernel width",
+"min": 0.0799999982,
+"max": 1.20000005,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "smoothing",
+"kind": "float",
+"default": "0.349999994",
+"label": "smoothing",
+"min": 0,
+"max": 1,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "regularization",
+"kind": "float",
+"default": "0.0500000007",
+"label": "regularization",
+"min": 0,
+"max": 0.5,
+"step": 0,
+"options": [],
+"ui": true
+},
+{
+"key": "anchors",
+"kind": "text",
+"default": "",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+}
+],
+"modulatable": [
+{
+"key": "sigma",
+"label": "kernel width",
+"min": 0.0799999982,
+"max": 1.20000005
+},
+{
+"key": "smoothing",
+"label": "smoothing",
+"min": 0,
+"max": 1
+},
+{
+"key": "regularization",
+"label": "regularization",
+"min": 0,
+"max": 0.5
 }
 ]
 },
@@ -107908,6 +121497,17 @@
 "ui": true
 },
 {
+"key": "polyOut",
+"kind": "bool",
+"default": "0",
+"label": null,
+"min": null,
+"max": null,
+"step": null,
+"options": [],
+"ui": false
+},
+{
 "key": "field_nextParamId",
 "kind": "int",
 "default": "7",
@@ -107921,7 +121521,7 @@
 {
 "key": "field_paramMap",
 "kind": "text",
-"default": "attack:6,cutoff:2,detune:1,res:3,sub:4,warmth:5",
+"default": "detune:1,cutoff:2,res:3,sub:4,warmth:5,attack:6",
 "label": null,
 "min": null,
 "max": null,
@@ -120488,7 +134088,7 @@
 {
 "key": "code",
 "kind": "text",
-"default": "param float drive = 3.0 [1.0, 10.0]\nparam float tone = 4000.0 [400.0, 12000.0]\nparam float bias = 0.20 [0.0, 0.8]\nparam float mix = 1.0 [0.0, 1.0]\nstate float lp = 0\n\nx = in * drive + bias\nsat = x / (1.0 + abs(x)) - bias * 0.5\n\nf = clamp((tone / sr) * 3.14159, 0.001, 0.95)\nlp = lp + f * (sat - lp)\n\nwet = lp\nout = in * (1.0 - mix) + wet * mix\n",
+"default": "param float drive = 3.0 [1.0, 10.0]\nparam float tone = 4000.0 [400.0, 12000.0]\nparam float bias = 0.20 [0.0, 0.8]\nparam float mix = 1.0 [0.0, 1.0]\nstate float lp = 0\nstate float dc = 0\n\nx = in * drive + bias\nsat = x / (1.0 + abs(x)) - bias / (1.0 + bias)\n\nf = clamp((tone / sr) * 3.14159, 0.001, 0.95)\nlp = lp + f * (sat - lp)\n\ndc = dc + (125.0 / sr) * (lp - dc)\nwet = lp - dc\nout = in * (1.0 - mix) + wet * mix\n",
 "label": null,
 "min": null,
 "max": null,
@@ -120521,7 +134121,7 @@
 {
 "key": "field_paramMap",
 "kind": "text",
-"default": "bias:3,drive:1,mix:4,tone:2",
+"default": "drive:1,tone:2,bias:3,mix:4",
 "label": null,
 "min": null,
 "max": null,

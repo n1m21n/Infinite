@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Hexagon: a starting patch for the Hexagon node
 node 1 Source Hexagon
   id node

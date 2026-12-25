@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Inset: a starting patch for the Inset node
 node 1 3D Inset
   id node

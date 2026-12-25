@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Wave Terrain: a starting patch for the Wave Terrain node
 node 1 Synths Wave Terrain
   id node

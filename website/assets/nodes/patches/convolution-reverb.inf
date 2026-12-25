@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Convolution Reverb: a starting patch for the Convolution Reverb node
 node 1 AudioEffects Convolution Reverb
   id node

@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Points to Vertices: a starting patch for the Points to Vertices node
 node 1 3D Points to Vertices
   id node

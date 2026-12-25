@@ -121,7 +121,7 @@
           <p class="post-kicker mono np-cat" style="--cat:#F472B6">Shader node</p>
           <h1>Shade Normal Map</h1>
           <p class="post-lede">Turns a tangent-space normal map (the bluish texture of surface detail) into a normal for the Material&#x27;s normal input. Feed it a Shade Image set to Data, since a normal map must not be colour-decoded. Strength (0 to 2, default 1) scales the tilt. Everyday use: the surface detail that artists bake from high-poly models. Also called a normal map or a bump texture.</p>
-          <p class="cta-row"><a class="btn btn-ghost" href="../manual/#node-shade-normal-map">Read in the manual</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/shade-normal-map.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-shade-normal-map">Read in the manual</a></p>
         </header>
         <figure class="np-shot" style="--cat:#F472B6"><img src="../assets/nodes/hd/shade-normal-map.webp" alt="The Shade Normal Map node in Infinite, showing its inputs, controls and outputs." width="476" height="720" decoding="async"></figure>
         <div class="prose">
@@ -129,15 +129,46 @@
           <p>Shade Normal Map is a shader node: it works out how a surface looks, from light, normals and textures. It takes picture in and gives picture out.</p>
           <h2 id="try-it">Try it</h2><p>Load a normal-map PNG into Shade Image on Data and raise Strength to 1.5 for deeper relief.</p><p class="np-chain" aria-label="A chain that uses this node"><a class="np-step" href="shade-image.html">Shade Image</a><span class="np-arrow" aria-hidden="true">&rarr;</span><a class="np-step" href="shade-normal-map.html">Shade Normal Map</a><span class="np-arrow" aria-hidden="true">&rarr;</span><a class="np-step" href="material.html">Material</a></p>
           <h2 id="io">Inputs and outputs</h2>
-          <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> colour</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> out</li></ul></div></div>
+          <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> colour</li><li><span class="np-kind" data-kind="picture">picture</span> strength</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">strength</th><td>0 to 2</td><td>1</td></tr></tbody></table></div>
-          
+          <h2 id="patch">Example patch</h2><p>This patch wires Shade Normal Map to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
+rev 3
+# Shade Normal Map: a starting patch for the Shade Normal Map node
+node 1 Shader Shade Normal Map
+  id node
+  pos 520 300
+end
+node 2 Shader Shade Coord
+  id coord
+  pos 0 300
+end
+node 3 3D Sphere
+  id ball
+  pos 520 10
+end
+node 4 3D Material
+  id skin
+  pos 1080 300
+end
+node 5 3D Render 3D
+  id view
+  pos 1640 300
+end
+node 6 Utility Output
+  id out
+  pos 2200 300
+end
+cable node 0 coord
+geo skin 0 ball
+cable skin 11 node
+geo view 0 skin
+cable out 0 view</code></pre>
         </div>
         <aside class="post-cta" aria-label="Try Infinite">
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Shade Normal Map on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More shader nodes</h2><div class="rel-grid"><a class="rel-card" href="shade-noise.html"><span class="mono">Shader</span><b>Shade Noise</b></a><a class="rel-card" href="shade-ramp.html"><span class="mono">Shader</span><b>Shade Ramp</b></a><a class="rel-card" href="shade-mix.html"><span class="mono">Shader</span><b>Shade Mix</b></a><a class="rel-card" href="shade-separate.html"><span class="mono">Shader</span><b>Shade Separate</b></a><a class="rel-card" href="shade-math.html"><span class="mono">Shader</span><b>Shade Math</b></a><a class="rel-card" href="shade-vector-math.html"><span class="mono">Shader</span><b>Shade Vector Math</b></a><a class="rel-card" href="shade-mapping.html"><span class="mono">Shader</span><b>Shade Mapping</b></a><a class="rel-card" href="shade-voronoi.html"><span class="mono">Shader</span><b>Shade Voronoi</b></a></div></section>
       </div>

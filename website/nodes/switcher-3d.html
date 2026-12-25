@@ -123,7 +123,7 @@
           <p class="post-lede">Cycles between up to four connected 3D geometry inputs, forwarding whichever is currently active rather than blending them, a hard cut, timed by beats/seconds or set manually. The geometry-side counterpart to the image Switcher.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/switcher-3d.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-switcher-3d">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/switcher-3d.webp" alt="The Switcher 3D node in Infinite, showing its inputs, controls and outputs." width="620" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/switcher-3d.webp" alt="The Switcher 3D node in Infinite, showing its inputs, controls and outputs." width="749" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Switcher 3D is a 3D node: it builds, changes or lights geometry that Render 3D turns into a picture. It takes 3D shape in and gives 3D shape out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> geo A</li><li><span class="np-kind" data-kind="3D shape">3D shape</span> geo B</li><li><span class="np-kind" data-kind="3D shape">3D shape</span> geo C</li><li><span class="np-kind" data-kind="3D shape">3D shape</span> geo D</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">unit</th><td>beats, seconds</td><td>0</td></tr><tr><th scope="row">every</th><td>0.05 to 32</td><td>4</td></tr><tr><th scope="row">manual</th><td>on or off</td><td>off</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Switcher 3D to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Switcher 3D: a starting patch for the Switcher 3D node
 node 1 3D Switcher 3D
   id node
@@ -173,7 +173,7 @@ cable out 0 view</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Switcher 3D on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More 3d nodes</h2><div class="rel-grid"><a class="rel-card" href="merge-by-distance.html"><span class="mono">3D</span><b>Merge by Distance</b></a><a class="rel-card" href="camera.html"><span class="mono">3D</span><b>Camera</b></a><a class="rel-card" href="distribute-points-in-grid.html"><span class="mono">3D</span><b>Distribute Points in Grid</b></a><a class="rel-card" href="light.html"><span class="mono">3D</span><b>Light</b></a><a class="rel-card" href="points-to-vertices.html"><span class="mono">3D</span><b>Points to Vertices</b></a><a class="rel-card" href="hdri.html"><span class="mono">3D</span><b>HDRI</b></a><a class="rel-card" href="distribute-points-on-faces.html"><span class="mono">3D</span><b>Distribute Points on Faces</b></a><a class="rel-card" href="render-3d.html"><span class="mono">3D</span><b>Render 3D</b></a></div></section>
       </div>

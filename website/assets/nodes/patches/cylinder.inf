@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Cylinder: a starting patch for the Cylinder node
 node 1 3D Cylinder
   id node

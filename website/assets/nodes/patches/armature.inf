@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Armature: a starting patch for the Armature node
 node 1 3D Armature
   id node

@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # MPC: a starting patch for the MPC node
 node 1 Synths MPC
   id node

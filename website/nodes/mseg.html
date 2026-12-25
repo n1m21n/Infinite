@@ -123,7 +123,7 @@
           <p class="post-lede">A shape you draw, played over time. Click empty space to add a point, drag to move it, right-click to remove it, and bend a segment with the ring on it. Rate sets how long one pass takes; a trig cable starts the shape on each rising edge. A per-voice switch gives each note its own copy.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/mseg.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-mseg">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#A3E635"><img src="../assets/nodes/hd/mseg.webp" alt="The MSEG node in Infinite, showing its inputs, controls and outputs." width="641" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#A3E635"><img src="../assets/nodes/hd/mseg.webp" alt="The MSEG node in Infinite, showing its inputs, controls and outputs." width="420" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>MSEG is a modulator: it makes a moving value that can drive any control on the canvas. It takes control signal in and gives control signal out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="control signal">control signal</span> trig</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="control signal">control signal</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">rate in</th><td>beats, synced, Hz, Seconds, Frames</td><td>1</td></tr><tr><th scope="row">rate</th><td>0.05 to 32</td><td>4</td></tr><tr><th scope="row">rate (Hz)</th><td>0.01 to 40</td><td>1</td></tr><tr><th scope="row">loop</th><td>on or off</td><td>off</td></tr><tr><th scope="row">loop start</th><td>0 to 1</td><td>0.25</td></tr><tr><th scope="row">loop end</th><td>0 to 1</td><td>0.75</td></tr><tr><th scope="row">per voice</th><td>on or off</td><td>off</td></tr><tr><th scope="row">length</th><td>0.01 to 600</td><td>2</td></tr><tr><th scope="row">frames</th><td>1 to 10000</td><td>48</td></tr><tr><th scope="row">fps</th><td>1 to 240</td><td>30</td></tr><tr><th scope="row">speed</th><td>0.25 to 4</td><td>1</td></tr><tr><th scope="row">play</th><td>Repeat, Once, Ping-pong</td><td>0</td></tr><tr><th scope="row">free run</th><td>on or off</td><td>off</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires MSEG to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # MSEG: a starting patch for the MSEG node
 node 1 Modulators MSEG
   id node
@@ -158,9 +158,9 @@ cable out 0 shape</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop MSEG on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
-        <section class="post-related" aria-label="More nodes"><h2>More modulators nodes</h2><div class="rel-grid"><a class="rel-card" href="hand-track.html"><span class="mono">Modulators</span><b>Hand Track</b></a><a class="rel-card" href="note-expression.html"><span class="mono">Modulators</span><b>Note Expression</b></a><a class="rel-card" href="field-modulator.html"><span class="mono">Modulators</span><b>Field Modulator</b></a><a class="rel-card" href="pose-track.html"><span class="mono">Modulators</span><b>Pose Track</b></a><a class="rel-card" href="face-track.html"><span class="mono">Modulators</span><b>Face Track</b></a><a class="rel-card" href="voice-spread.html"><span class="mono">Modulators</span><b>Voice Spread</b></a><a class="rel-card" href="audio-to-cv.html"><span class="mono">Modulators</span><b>Audio to CV</b></a><a class="rel-card" href="cv-recorder.html"><span class="mono">Modulators</span><b>CV Recorder</b></a></div></section>
+        <section class="post-related" aria-label="More nodes"><h2>More modulators nodes</h2><div class="rel-grid"><a class="rel-card" href="hand-track.html"><span class="mono">Modulators</span><b>Hand Track</b></a><a class="rel-card" href="note-expression.html"><span class="mono">Modulators</span><b>Note Expression</b></a><a class="rel-card" href="field-modulator.html"><span class="mono">Modulators</span><b>Field Modulator</b></a><a class="rel-card" href="pose-track.html"><span class="mono">Modulators</span><b>Pose Track</b></a><a class="rel-card" href="face-track.html"><span class="mono">Modulators</span><b>Face Track</b></a><a class="rel-card" href="voice-spread.html"><span class="mono">Modulators</span><b>Voice Spread</b></a><a class="rel-card" href="logic-gate.html"><span class="mono">Modulators</span><b>Logic Gate</b></a><a class="rel-card" href="screen-point.html"><span class="mono">Modulators</span><b>Screen Point</b></a></div></section>
       </div>
     </article>
   </main>

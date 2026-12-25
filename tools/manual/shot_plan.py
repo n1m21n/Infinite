@@ -9,7 +9,7 @@ Order (priority): 1 = chapter 29 gaps (UI: menus, rail, settings, dialogs, combo
 NodeVocab order, closed (c), params open (o), first dropdown open (d, only where the node has one).
 
 Sources (all read from the tree, nothing is launched):
-  nodes     src/core/chat/NodeVocab.gen.h (377 registered types) minus the five IsUserSpawnable() hides = 372
+  nodes     src/core/chat/NodeVocab.gen.h (413 registered types) minus the five IsUserSpawnable() hides = 372
   popups    literal OpenPopup / BeginPopup / BeginCombo / BareCombo ids under src/app
   settings  FormParts::Section headings in src/app/panels/SettingsWindow.cpp and the tab list
   rail      the DrawPanelRail entries in src/app/frame/StageMenuBar.cpp

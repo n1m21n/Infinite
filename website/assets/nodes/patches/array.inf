@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Array: a starting patch for the Array node
 node 1 3D Array
   id node

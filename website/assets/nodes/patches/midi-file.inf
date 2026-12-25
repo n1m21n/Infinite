@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # MIDI File: a starting patch for the MIDI File node
 node 1 Notes MIDI File
   id node

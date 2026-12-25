@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Frequency Shifter: a starting patch for the Frequency Shifter node
 node 1 AudioEffects Frequency Shifter
   id node

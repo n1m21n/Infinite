@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Looper: a starting patch for the Looper node
 node 1 Synths Looper
   id node

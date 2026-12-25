@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Material: a starting patch for the Material node
 node 1 3D Material
   id node

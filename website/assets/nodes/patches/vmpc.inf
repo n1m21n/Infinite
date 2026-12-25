@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # VMPC: a starting patch for the VMPC node
 node 1 Source VMPC
   id node

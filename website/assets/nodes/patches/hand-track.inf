@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Hand Track: a starting patch for the Hand Track node
 node 1 Modulators Hand Track
   id node

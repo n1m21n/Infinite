@@ -123,7 +123,7 @@
           <p class="post-lede">How far each part of the picture moved since the last frame, as a vector per pixel (red and green carry x and y, blue is speed). Pyramidal Lucas-Kanade on the GPU. View Colour shows direction as hue and speed as brightness.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/optical-flow.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-optical-flow">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#818CF8"><img src="../assets/nodes/hd/optical-flow.webp" alt="The Optical Flow node in Infinite, showing its inputs, controls and outputs." width="476" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#818CF8"><img src="../assets/nodes/hd/optical-flow.webp" alt="The Optical Flow node in Infinite, showing its inputs, controls and outputs." width="514" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Optical Flow is a compositing node: it layers, masks and routes pictures. It takes picture in and gives picture out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> image</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">resolution</th><td>Full, Half, Quarter</td><td>2</td></tr><tr><th scope="row">levels</th><td>1 to 6</td><td>3</td></tr><tr><th scope="row">window</th><td>1 to 6</td><td>4</td></tr><tr><th scope="row">iterations</th><td>1 to 6</td><td>2</td></tr><tr><th scope="row">gain</th><td>0 to 8</td><td>1</td></tr><tr><th scope="row">view</th><td>Vectors, Colour</td><td>0</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Optical Flow to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Optical Flow: a starting patch for the Optical Flow node
 node 1 Compositing Optical Flow
   id node
@@ -153,9 +153,9 @@ cable out 0 node</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Optical Flow on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
-        <section class="post-related" aria-label="More nodes"><h2>More compositing nodes</h2><div class="rel-grid"><a class="rel-card" href="fluid.html"><span class="mono">Compositing</span><b>Fluid</b></a><a class="rel-card" href="scene-2d.html"><span class="mono">Compositing</span><b>Scene 2D</b></a><a class="rel-card" href="time-machine.html"><span class="mono">Compositing</span><b>Time Machine</b></a><a class="rel-card" href="volume.html"><span class="mono">Compositing</span><b>Volume</b></a><a class="rel-card" href="dither.html"><span class="mono">Compositing</span><b>dither</b></a><a class="rel-card" href="drop-shadow.html"><span class="mono">Compositing</span><b>Drop Shadow</b></a><a class="rel-card" href="color-overlay.html"><span class="mono">Compositing</span><b>Color Overlay</b></a><a class="rel-card" href="outer-glow.html"><span class="mono">Compositing</span><b>Outer Glow</b></a></div></section>
+        <section class="post-related" aria-label="More nodes"><h2>More compositing nodes</h2><div class="rel-grid"><a class="rel-card" href="fluid.html"><span class="mono">Compositing</span><b>Fluid</b></a><a class="rel-card" href="scene-2d.html"><span class="mono">Compositing</span><b>Scene 2D</b></a><a class="rel-card" href="time-machine.html"><span class="mono">Compositing</span><b>Time Machine</b></a><a class="rel-card" href="volume.html"><span class="mono">Compositing</span><b>Volume</b></a><a class="rel-card" href="dither.html"><span class="mono">Compositing</span><b>Dither</b></a><a class="rel-card" href="drop-shadow.html"><span class="mono">Compositing</span><b>Drop Shadow</b></a><a class="rel-card" href="color-overlay.html"><span class="mono">Compositing</span><b>Color Overlay</b></a><a class="rel-card" href="outer-glow.html"><span class="mono">Compositing</span><b>Outer Glow</b></a></div></section>
       </div>
     </article>
   </main>

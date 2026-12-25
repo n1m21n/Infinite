@@ -123,7 +123,7 @@
           <p class="post-lede">Extracts a small color palette from a reference image or live video, clustering colors in Oklab space with sort, chroma, and mood-shaping controls (hue shift, saturation, brightness).</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/palette.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-palette">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#A3E635"><img src="../assets/nodes/hd/palette.webp" alt="The Palette node in Infinite, showing its inputs, controls and outputs." width="613" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#A3E635"><img src="../assets/nodes/hd/palette.webp" alt="The Palette node in Infinite, showing its inputs, controls and outputs." width="348" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Palette is a modulator: it makes a moving value that can drive any control on the canvas. It takes picture in and gives colour palette out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> ref</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="colour palette">colour palette</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">swatches</th><td>2 to 8</td><td>5</td></tr><tr><th scope="row">order</th><td>Luminance, Weight, Hue</td><td>0</td></tr><tr><th scope="row">blend</th><td>Steps, Smooth</td><td>0</td></tr><tr><th scope="row">min chroma</th><td>0 to 0.2</td><td>0.0399999991</td></tr><tr><th scope="row">include neutrals</th><td>on or off</td><td>off</td></tr><tr><th scope="row">hue</th><td>-0.5 to 0.5</td><td>0</td></tr><tr><th scope="row">saturation</th><td>0 to 2</td><td>1</td></tr><tr><th scope="row">brightness</th><td>-0.4 to 0.4</td><td>0</td></tr><tr><th scope="row">spread</th><td>0 to 2</td><td>1</td></tr><tr><th scope="row">live</th><td>on or off</td><td>off</td></tr><tr><th scope="row">rate</th><td>1 to 60</td><td>8</td></tr><tr><th scope="row">sample</th><td>16 to 256</td><td>96</td></tr><tr><th scope="row">seed</th><td>0 to 64</td><td>1</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Palette to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Palette: a starting patch for the Palette node
 node 1 Modulators Palette
   id node
@@ -158,7 +158,7 @@ cable out 0 shape</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Palette on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More modulators nodes</h2><div class="rel-grid"><a class="rel-card" href="image-analyze.html"><span class="mono">Modulators</span><b>Image Analyze</b></a><a class="rel-card" href="audio-file.html"><span class="mono">Modulators</span><b>Audio File</b></a><a class="rel-card" href="null-modulator.html"><span class="mono">Modulators</span><b>Null Modulator</b></a><a class="rel-card" href="audio-analyze.html"><span class="mono">Modulators</span><b>Audio Analyze</b></a><a class="rel-card" href="constant.html"><span class="mono">Modulators</span><b>Constant</b></a><a class="rel-card" href="geometry-table.html"><span class="mono">Modulators</span><b>Geometry Table</b></a><a class="rel-card" href="path.html"><span class="mono">Modulators</span><b>Path</b></a><a class="rel-card" href="midi-trigger.html"><span class="mono">Modulators</span><b>MIDI Trigger</b></a></div></section>
       </div>

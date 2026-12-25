@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Arrow: a starting patch for the Arrow node
 node 1 Source Arrow
   id node

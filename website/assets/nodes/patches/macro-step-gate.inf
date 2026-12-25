@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Macro Step Gate: a starting patch for the Macro Step Gate node
 node 1 Macros Macro Step Gate
   id node

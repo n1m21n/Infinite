@@ -132,23 +132,38 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li>None. It starts a chain.</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">output</th><td>Position, Normal, Tangent, Incoming, Backfacing, Curvature, Cavity, Random</td><td>0</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Shade Geometry to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Shade Geometry: a starting patch for the Shade Geometry node
 node 1 Shader Shade Geometry
   id node
   pos 520 300
 end
-node 2 Utility Output
-  id out
+node 2 3D Sphere
+  id ball
+  pos 520 10
+end
+node 3 3D Material
+  id skin
   pos 1080 300
 end
-cable out 0 node</code></pre>
+node 4 3D Render 3D
+  id view
+  pos 1640 300
+end
+node 5 Utility Output
+  id out
+  pos 2200 300
+end
+geo skin 0 ball
+cable skin 11 node
+geo view 0 skin
+cable out 0 view</code></pre>
         </div>
         <aside class="post-cta" aria-label="Try Infinite">
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Shade Geometry on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More shader nodes</h2><div class="rel-grid"><a class="rel-card" href="shade-fresnel.html"><span class="mono">Shader</span><b>Shade Fresnel</b></a><a class="rel-card" href="shade-gradient.html"><span class="mono">Shader</span><b>Shade Gradient</b></a><a class="rel-card" href="shade-curves.html"><span class="mono">Shader</span><b>Shade Curves</b></a><a class="rel-card" href="shade-image.html"><span class="mono">Shader</span><b>Shade Image</b></a><a class="rel-card" href="shade-coord.html"><span class="mono">Shader</span><b>Shade Coord</b></a><a class="rel-card" href="shade-layer-weight.html"><span class="mono">Shader</span><b>Shade Layer Weight</b></a><a class="rel-card" href="shade-combine.html"><span class="mono">Shader</span><b>Shade Combine</b></a><a class="rel-card" href="shade-map-range.html"><span class="mono">Shader</span><b>Shade Map Range</b></a></div></section>
       </div>

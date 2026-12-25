@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Star: a starting patch for the Star node
 node 1 Source Star
   id node

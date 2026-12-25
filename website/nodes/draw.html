@@ -123,7 +123,7 @@
           <p class="post-lede">A live paint canvas right inside the node graph, soft round, hard round, square, spray, chalk, and ink-bleed brushes, plus a dedicated eraser toggle. Anything you paint becomes a texture the rest of the patch can use immediately.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/draw.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-draw">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#4ADE80"><img src="../assets/nodes/hd/draw.webp" alt="The Draw node in Infinite, showing its inputs, controls and outputs." width="476" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#4ADE80"><img src="../assets/nodes/hd/draw.webp" alt="The Draw node in Infinite, showing its inputs, controls and outputs." width="348" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Draw is a source node: it makes a picture from nothing, so it sits at the start of a visual chain. It takes picture in and gives picture out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> input</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">loop replay</th><td>on or off</td><td>on</td></tr><tr><th scope="row">replay speed</th><td>0.1 to 4</td><td>1</td></tr><tr><th scope="row">brush</th><td>Soft Round, Hard Round, Square, Spray, Chalk, Ink Bleed</td><td>0</td></tr><tr><th scope="row">size</th><td>0.002 to 0.5</td><td>0.0500000007</td></tr><tr><th scope="row">opacity</th><td>0.02 to 1</td><td>0.800000012</td></tr><tr><th scope="row">hardness</th><td>0 to 0.98</td><td>0.5</td></tr><tr><th scope="row">spacing</th><td>0.02 to 1</td><td>0.25</td></tr><tr><th scope="row">jitter</th><td>0 to 2</td><td>0</td></tr><tr><th scope="row">eraser</th><td>on or off</td><td>off</td></tr><tr><th scope="row">canvas w</th><td>64 to 4096</td><td>1024</td></tr><tr><th scope="row">canvas h</th><td>64 to 4096</td><td>1024</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Draw to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Draw: a starting patch for the Draw node
 node 1 Source Draw
   id node
@@ -153,7 +153,7 @@ cable out 0 node</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Draw on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More source nodes</h2><div class="rel-grid"><a class="rel-card" href="ramp.html"><span class="mono">Source</span><b>Ramp</b></a><a class="rel-card" href="texture.html"><span class="mono">Source</span><b>Texture</b></a><a class="rel-card" href="noise.html"><span class="mono">Source</span><b>Noise</b></a><a class="rel-card" href="video-in.html"><span class="mono">Source</span><b>Video In</b></a><a class="rel-card" href="video.html"><span class="mono">Source</span><b>Video</b></a><a class="rel-card" href="text.html"><span class="mono">Source</span><b>Text</b></a><a class="rel-card" href="field-pixel.html"><span class="mono">Source</span><b>Field Pixel</b></a><a class="rel-card" href="formula.html"><span class="mono">Source</span><b>Formula</b></a></div></section>
       </div>

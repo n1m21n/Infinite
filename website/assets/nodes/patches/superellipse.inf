@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Superellipse: a starting patch for the Superellipse node
 node 1 Source Superellipse
   id node

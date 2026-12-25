@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Spatial Mixer: a starting patch for the Spatial Mixer node
 node 1 Utility Spatial Mixer
   id node

@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Chroma Key: a starting patch for the Chroma Key node
 node 1 Compositing chroma key
   id node

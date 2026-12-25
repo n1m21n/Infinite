@@ -123,7 +123,7 @@
           <p class="post-lede">A ring or donut solid, the Geometry node set to Torus. Tube sets the tube radius relative to the overall ring (0.02 to 0.95, default 0.4), and Detail sets smoothness. Everyday use: a donut, a ring, a wheel or a halo. Also called a donut or a ring solid.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/torus.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-torus">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/torus.webp" alt="The Torus node in Infinite, showing its inputs, controls and outputs." width="476" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/torus.webp" alt="The Torus node in Infinite, showing its inputs, controls and outputs." width="493" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Torus is a 3D node: it builds, changes or lights geometry that Render 3D turns into a picture. It takes picture in and gives 3D shape out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> texture</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">shape</th><td>Plane, Cube, Sphere, Icosphere, Torus, Cylinder, Cone, Torus Knot …</td><td>4</td></tr><tr><th scope="row">detail</th><td>2 to 96</td><td>24</td></tr><tr><th scope="row">sides</th><td>3 to 64</td><td>16</td></tr><tr><th scope="row">tube</th><td>0.02 to 0.95</td><td>0.400000006</td></tr><tr><th scope="row">bevel</th><td>0 to 1</td><td>0</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Torus to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Torus: a starting patch for the Torus node
 node 1 3D Torus
   id node
@@ -158,7 +158,7 @@ cable out 0 view</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Torus on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More 3d nodes</h2><div class="rel-grid"><a class="rel-card" href="icosphere.html"><span class="mono">3D</span><b>Icosphere</b></a><a class="rel-card" href="cylinder.html"><span class="mono">3D</span><b>Cylinder</b></a><a class="rel-card" href="sphere.html"><span class="mono">3D</span><b>Sphere</b></a><a class="rel-card" href="cone.html"><span class="mono">3D</span><b>Cone</b></a><a class="rel-card" href="cube.html"><span class="mono">3D</span><b>Cube</b></a><a class="rel-card" href="torus-knot.html"><span class="mono">3D</span><b>Torus Knot</b></a><a class="rel-card" href="plane.html"><span class="mono">3D</span><b>Plane</b></a><a class="rel-card" href="capsule.html"><span class="mono">3D</span><b>Capsule</b></a></div></section>
       </div>

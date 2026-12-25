@@ -123,7 +123,7 @@
           <p class="post-lede">Builds its own ribbon-shaped mesh directly from an audio signal, no upstream geometry needed. Width, height scale, segment count, gain, and smoothing are all adjustable, alongside its own transform and material.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/audio-ribbon.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-audio-ribbon">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/audio-ribbon.webp" alt="The Audio Ribbon node in Infinite, showing its inputs, controls and outputs." width="476" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/audio-ribbon.webp" alt="The Audio Ribbon node in Infinite, showing its inputs, controls and outputs." width="269" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Audio Ribbon is a 3D node: it builds, changes or lights geometry that Render 3D turns into a picture. It takes audio in and gives 3D shape out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="audio">audio</span> input</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">width</th><td>0.05 to 5</td><td>1</td></tr><tr><th scope="row">height scale</th><td>0 to 5</td><td>1</td></tr><tr><th scope="row">segments</th><td>16 to 1024</td><td>128</td></tr><tr><th scope="row">gain</th><td>0.1 to 10</td><td>1</td></tr><tr><th scope="row">smoothing</th><td>0 to 0.99</td><td>0</td></tr><tr><th scope="row">pos X</th><td>-10 to 10</td><td>0</td></tr><tr><th scope="row">pos Y</th><td>-10 to 10</td><td>0</td></tr><tr><th scope="row">pos Z</th><td>-10 to 10</td><td>0</td></tr><tr><th scope="row">rot X</th><td>-3.142 to 3.142</td><td>0</td></tr><tr><th scope="row">rot Y</th><td>-3.142 to 3.142</td><td>0</td></tr><tr><th scope="row">rot Z</th><td>-3.142 to 3.142</td><td>0</td></tr><tr><th scope="row">scale X</th><td>0.01 to 10</td><td>1</td></tr><tr><th scope="row">scale Y</th><td>0.01 to 10</td><td>1</td></tr><tr><th scope="row">scale Z</th><td>0.01 to 10</td><td>1</td></tr><tr><th scope="row">uniform scale</th><td>0.01 to 10</td><td>1</td></tr><tr><th scope="row">metallic</th><td>0 to 1</td><td>0.100000001</td></tr><tr><th scope="row">roughness</th><td>0.02 to 1</td><td>0.449999988</td></tr><tr><th scope="row">opacity</th><td>0 to 1</td><td>1</td></tr><tr><th scope="row">shading</th><td>Lit, Normals, UV, Flat</td><td>0</td></tr><tr><th scope="row">emission</th><td>0 to 8</td><td>0</td></tr><tr><th scope="row">ior</th><td>1 to 3</td><td>1.5</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Audio Ribbon to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Audio Ribbon: a starting patch for the Audio Ribbon node
 node 1 3D Audio Ribbon
   id node
@@ -158,7 +158,7 @@ cable out 0 view</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Audio Ribbon on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More 3d nodes</h2><div class="rel-grid"><a class="rel-card" href="audio-displacement.html"><span class="mono">3D</span><b>Audio Displacement</b></a><a class="rel-card" href="mapping.html"><span class="mono">3D</span><b>Mapping</b></a><a class="rel-card" href="displacement.html"><span class="mono">3D</span><b>Displacement</b></a><a class="rel-card" href="particle-system.html"><span class="mono">3D</span><b>Particle System</b></a><a class="rel-card" href="material.html"><span class="mono">3D</span><b>Material</b></a><a class="rel-card" href="cloth.html"><span class="mono">3D</span><b>Cloth</b></a><a class="rel-card" href="ocean.html"><span class="mono">3D</span><b>Ocean</b></a><a class="rel-card" href="join-geometry.html"><span class="mono">3D</span><b>Join Geometry</b></a></div></section>
       </div>

@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Note Router: a starting patch for the Note Router node
 node 1 Notes Note Router
   id node

@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Revolve: a starting patch for the Revolve node
 node 1 3D Revolve
   id node

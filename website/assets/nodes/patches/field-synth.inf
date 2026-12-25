@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Field Synth: a starting patch for the Field Synth node
 node 1 Synths Field Synth
   id node

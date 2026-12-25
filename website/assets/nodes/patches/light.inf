@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Light: a starting patch for the Light node
 node 1 3D Light
   id node

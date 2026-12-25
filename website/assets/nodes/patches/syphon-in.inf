@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Syphon In: a starting patch for the Syphon In node
 node 1 Utility Syphon In
   id node

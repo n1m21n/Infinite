@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Distribute Points in Grid: a starting patch for the Distribute Points in Grid node
 node 1 3D Distribute Points in Grid
   id node

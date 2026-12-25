@@ -123,7 +123,7 @@
           <p class="post-lede">Linearly remaps an input modulator from one span to a different output span, with an option to clamp the result inside the output bounds.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/range-to-range.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-range-to-range">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#A3E635"><img src="../assets/nodes/hd/range-to-range.webp" alt="The Range to Range node in Infinite, showing its inputs, controls and outputs." width="641" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#A3E635"><img src="../assets/nodes/hd/range-to-range.webp" alt="The Range to Range node in Infinite, showing its inputs, controls and outputs." width="632" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Range to Range is a modulator: it makes a moving value that can drive any control on the canvas. It takes control signal in and gives control signal out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="control signal">control signal</span> in</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="control signal">control signal</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">in (no cable)</th><td>0 to 1</td><td>0.5</td></tr><tr><th scope="row">in low</th><td>-4 to 4</td><td>0</td></tr><tr><th scope="row">in high</th><td>-4 to 4</td><td>1</td></tr><tr><th scope="row">out low</th><td>-4 to 4</td><td>0</td></tr><tr><th scope="row">out high</th><td>-4 to 4</td><td>1</td></tr><tr><th scope="row">clamp to out range</th><td>on or off</td><td>on</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Range to Range to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Range to Range: a starting patch for the Range to Range node
 node 1 Modulators Range to Range
   id node
@@ -158,7 +158,7 @@ cable out 0 shape</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Range to Range on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More modulators nodes</h2><div class="rel-grid"><a class="rel-card" href="compare.html"><span class="mono">Modulators</span><b>Compare</b></a><a class="rel-card" href="smoothing.html"><span class="mono">Modulators</span><b>Smoothing</b></a><a class="rel-card" href="math.html"><span class="mono">Modulators</span><b>Math</b></a><a class="rel-card" href="invert.html"><span class="mono">Modulators</span><b>Invert</b></a><a class="rel-card" href="pattern.html"><span class="mono">Modulators</span><b>Pattern</b></a><a class="rel-card" href="mod-depth.html"><span class="mono">Modulators</span><b>Mod Depth</b></a><a class="rel-card" href="random.html"><span class="mono">Modulators</span><b>Random</b></a><a class="rel-card" href="mod-curve.html"><span class="mono">Modulators</span><b>Mod Curve</b></a></div></section>
       </div>

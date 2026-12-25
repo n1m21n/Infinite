@@ -123,16 +123,16 @@
           <p class="post-lede">Recomputes how the surface faces the light. Flat shade gives hard per-face edges instead of smooth shading, and flip reverses which way every face points.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/normals.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-normals">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/normals.webp" alt="The Normals node in Infinite, showing its inputs, controls and outputs." width="476" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/normals.webp" alt="The Normals node in Infinite, showing its inputs, controls and outputs." width="550" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Normals is a 3D node: it builds, changes or lights geometry that Render 3D turns into a picture. It takes 3D shape in and gives 3D shape out.</p>
           <h2 id="try-it">Try it</h2><p>Switch on flat shade to turn a smooth sphere into a faceted gem.</p><p class="np-chain" aria-label="A chain that uses this node"><a class="np-step" href="sphere.html">Sphere</a><span class="np-arrow" aria-hidden="true">&rarr;</span><a class="np-step" href="normals.html">Normals</a><span class="np-arrow" aria-hidden="true">&rarr;</span><a class="np-step" href="render-3d.html">Render 3D</a></p>
           <h2 id="io">Inputs and outputs</h2>
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> geo</li><li><span class="np-kind" data-kind="3D shape">3D shape</span> guide</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> out</li></ul></div></div>
-          <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">operation</th><td>Transform, Array, Subdivide, Solidify, Extrude, Wireframe, Triangulate, Normals …</td><td>7</td></tr><tr><th scope="row">selection only</th><td>on or off</td><td>off</td></tr><tr><th scope="row">flat shade</th><td>on or off</td><td>off</td></tr><tr><th scope="row">flip</th><td>on or off</td><td>off</td></tr></tbody></table></div>
+          <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">operation</th><td>Transform, Array, Subdivide, Solidify, Extrude, Wireframe, Triangulate, Normals …</td><td>7</td></tr><tr><th scope="row">selection only</th><td>on or off</td><td>off</td></tr><tr><th scope="row">flat shade</th><td>on or off</td><td>off</td></tr><tr><th scope="row">flip</th><td>on or off</td><td>off</td></tr><tr><th scope="row">by angle</th><td>0 to 180</td><td>0</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Normals to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Normals: a starting patch for the Normals node
 node 1 3D Normals
   id node
@@ -163,7 +163,7 @@ cable out 0 view</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Normals on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More 3d nodes</h2><div class="rel-grid"><a class="rel-card" href="triangulate.html"><span class="mono">3D</span><b>Triangulate</b></a><a class="rel-card" href="explode.html"><span class="mono">3D</span><b>Explode</b></a><a class="rel-card" href="wireframe.html"><span class="mono">3D</span><b>Wireframe</b></a><a class="rel-card" href="twist.html"><span class="mono">3D</span><b>Twist</b></a><a class="rel-card" href="extrude.html"><span class="mono">3D</span><b>Extrude</b></a><a class="rel-card" href="smooth.html"><span class="mono">3D</span><b>Smooth</b></a><a class="rel-card" href="solidify.html"><span class="mono">3D</span><b>Solidify</b></a><a class="rel-card" href="mirror.html"><span class="mono">3D</span><b>Mirror</b></a></div></section>
       </div>

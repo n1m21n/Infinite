@@ -123,7 +123,7 @@
           <p class="post-lede">Takes held notes and breaks them into a rhythmic, tempo-locked pattern, Up, Down, Up-Down, Random, As-Played, and a dozen more traversal modes, with 1 to 4 octaves of range.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/arpeggiator.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-arpeggiator">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#4CD964"><img src="../assets/nodes/hd/arpeggiator.webp" alt="The Arpeggiator node in Infinite, showing its inputs, controls and outputs." width="938" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#4CD964"><img src="../assets/nodes/hd/arpeggiator.webp" alt="The Arpeggiator node in Infinite, showing its inputs, controls and outputs." width="1428" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Arpeggiator is a note node: it makes, filters or changes notes before a synth plays them. It takes notes in and gives notes out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="notes">notes</span> notes</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="notes">notes</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">mode</th><td>Up, Down, Up/Down, Down/Up, Random, As Played, Repeat x2, Repeat x4 …</td><td>0</td></tr><tr><th scope="row">octaves</th><td>1 to 4</td><td>1</td></tr><tr><th scope="row">sync</th><td>Synced, Free</td><td>0</td></tr><tr><th scope="row">rate</th><td>0.02 to 2</td><td>0.200000003</td></tr><tr><th scope="row">gate</th><td>1 to 100</td><td>80</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Arpeggiator to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Arpeggiator: a starting patch for the Arpeggiator node
 node 1 Notes Arpeggiator
   id node
@@ -158,7 +158,7 @@ aud speakers 0 voice</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Arpeggiator on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More notes nodes</h2><div class="rel-grid"><a class="rel-card" href="note-switcher.html"><span class="mono">Notes</span><b>Note Switcher</b></a><a class="rel-card" href="note-sequencer.html"><span class="mono">Notes</span><b>Note Sequencer</b></a><a class="rel-card" href="note-merge.html"><span class="mono">Notes</span><b>Note Merge</b></a><a class="rel-card" href="random-note-generator.html"><span class="mono">Notes</span><b>Random Note Generator</b></a><a class="rel-card" href="note-router.html"><span class="mono">Notes</span><b>Note Router</b></a><a class="rel-card" href="chorder.html"><span class="mono">Notes</span><b>Chorder</b></a><a class="rel-card" href="note-stack.html"><span class="mono">Notes</span><b>Note Stack</b></a><a class="rel-card" href="note-capturer.html"><span class="mono">Notes</span><b>Note Capturer</b></a></div></section>
       </div>

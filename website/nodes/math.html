@@ -123,7 +123,7 @@
           <p class="post-lede">Combines two other modulator signals using one of ten operations, add, subtract, multiply, divide, min, max, average, and more, then scales and offsets the result.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/math.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-math">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#A3E635"><img src="../assets/nodes/hd/math.webp" alt="The Math node in Infinite, showing its inputs, controls and outputs." width="641" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#A3E635"><img src="../assets/nodes/hd/math.webp" alt="The Math node in Infinite, showing its inputs, controls and outputs." width="644" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Math is a modulator: it makes a moving value that can drive any control on the canvas. It takes control signal in and gives control signal out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="control signal">control signal</span> input</li><li><span class="np-kind" data-kind="control signal">control signal</span> input 2</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="control signal">control signal</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">operation</th><td>A + B, A - B, A * B, A / B, min(A,B), max(A,B), average, difference …</td><td>0</td></tr><tr><th scope="row">A (no cable)</th><td>0 to 1</td><td>0.5</td></tr><tr><th scope="row">B (no cable)</th><td>0 to 1</td><td>0.5</td></tr><tr><th scope="row">gain</th><td>-4 to 4</td><td>1</td></tr><tr><th scope="row">offset</th><td>-1 to 1</td><td>0</td></tr><tr><th scope="row">clamp to 0..1</th><td>on or off</td><td>on</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Math to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Math: a starting patch for the Math node
 node 1 Modulators Math
   id node
@@ -155,7 +155,7 @@ node 5 Utility Output
   pos 1640 300
 end
 mod node constantA lfo0 0 0 1 0.5
-mod node constantA lfo1 0 0 1 0.5
+mod node constantB lfo1 0 0 1 0.5
 mod shape sizeX node 0 0 0.6 0.5
 cable out 0 shape</code></pre>
         </div>
@@ -163,7 +163,7 @@ cable out 0 shape</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Math on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More modulators nodes</h2><div class="rel-grid"><a class="rel-card" href="pattern.html"><span class="mono">Modulators</span><b>Pattern</b></a><a class="rel-card" href="compare.html"><span class="mono">Modulators</span><b>Compare</b></a><a class="rel-card" href="random.html"><span class="mono">Modulators</span><b>Random</b></a><a class="rel-card" href="range-to-range.html"><span class="mono">Modulators</span><b>Range to Range</b></a><a class="rel-card" href="lfo.html"><span class="mono">Modulators</span><b>LFO</b></a><a class="rel-card" href="smoothing.html"><span class="mono">Modulators</span><b>Smoothing</b></a><a class="rel-card" href="invert.html"><span class="mono">Modulators</span><b>Invert</b></a><a class="rel-card" href="mod-depth.html"><span class="mono">Modulators</span><b>Mod Depth</b></a></div></section>
       </div>

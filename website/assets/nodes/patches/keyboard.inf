@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Keyboard: a starting patch for the Keyboard node
 node 1 Notes Keyboard
   id node

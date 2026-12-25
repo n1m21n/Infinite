@@ -55,7 +55,7 @@ Start from a working patch instead of an empty canvas. 15 **Starters** each teac
 
 ![The Infinite node canvas](docs/screenshots/v2/node-graph.png)
 
-Everything is a node, and every cable carries one kind of thing: pictures, 3D geometry, audio, notes or control signals. Patch left to right, right-click to add, and anything with a dot beside it can be modulated. Infinite has **372 node types** on macOS; the [Node library](#node-library) lists them by domain, and the [Node Reference Manual](Infinite_Node_Reference_Manual.pdf) covers most of them.
+Everything is a node, and every cable carries one kind of thing: pictures, 3D geometry, audio, notes or control signals. Patch left to right, right-click to add, and anything with a dot beside it can be modulated. Infinite has **408 node types** on macOS; the [Node library](#node-library) lists them by domain, and the [Node Reference Manual](Infinite_Node_Reference_Manual.pdf) covers most of them.
 
 ### Pictures and video
 
@@ -83,7 +83,7 @@ Note sequencers, arpeggiator, chorder, quantizer and MIDI in and out on one side
 
 <p align="center"><img src="docs/screenshots/v2/library.png" alt="The Library panel: modules, Field, samples, media and plugins, searchable" width="35%"></p>
 
-Infinite has **376 node types** on macOS (381 are registered; five internal types are hidden from the spawn menu):
+Infinite has **408 node types** on macOS (413 are registered; five internal types are hidden from the spawn menu):
 
 | Domain | Key nodes |
 |---|---|

@@ -123,7 +123,7 @@
           <p class="post-lede">A pure generator: builds 3D point geometry entirely from your kernel, starting from a topology scaffold, points, a plane, a sphere, a torus, that your code then reshapes. Presets like Fibonacci Sphere, Spiral, and Torus Knot show what&#x27;s possible from just a formula.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/field-primitive.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-field-primitive">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/field-primitive.webp" alt="The Field Primitive node in Infinite, showing its controls and output." width="521" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/field-primitive.webp" alt="The Field Primitive node in Infinite, showing its controls and output." width="402" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Field Primitive is a 3D node: it builds, changes or lights geometry that Render 3D turns into a picture. It has no input and gives 3D shape out, so it starts a chain.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li>None. It starts a chain.</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">count</th><td>1 to 100000</td><td>2500</td></tr><tr><th scope="row">max elements</th><td>100 to 200000</td><td>65536</td></tr><tr><th scope="row">topology</th><td>Points, Plane (Grid), Sphere, Cylinder, Torus, Disc</td><td>1</td></tr><tr><th scope="row">publish scalar output</th><td>on or off</td><td>off</td></tr><tr><th scope="row">value</th><td>on or off</td><td>off</td></tr><tr><th scope="row">size</th><td>0.5 to 10</td><td>2.5</td></tr><tr><th scope="row">height</th><td>0 to 2</td><td>0.400000006</td></tr><tr><th scope="row">freq</th><td>0.5 to 8</td><td>2.5</td></tr><tr><th scope="row">speed</th><td>0 to 5</td><td>1</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Field Primitive to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Field Primitive: a starting patch for the Field Primitive node
 node 1 3D Field Primitive
   id node
@@ -153,7 +153,7 @@ cable out 0 view</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Field Primitive on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More 3d nodes</h2><div class="rel-grid"><a class="rel-card" href="field-modifier.html"><span class="mono">3D</span><b>Field Modifier</b></a><a class="rel-card" href="distribute-points-on-faces.html"><span class="mono">3D</span><b>Distribute Points on Faces</b></a><a class="rel-card" href="wrap.html"><span class="mono">3D</span><b>Wrap</b></a><a class="rel-card" href="points-to-vertices.html"><span class="mono">3D</span><b>Points to Vertices</b></a><a class="rel-card" href="set-vertex-color.html"><span class="mono">3D</span><b>Set Vertex Color</b></a><a class="rel-card" href="distribute-points-in-grid.html"><span class="mono">3D</span><b>Distribute Points in Grid</b></a><a class="rel-card" href="instance-on-points.html"><span class="mono">3D</span><b>Instance on Points</b></a><a class="rel-card" href="merge-by-distance.html"><span class="mono">3D</span><b>Merge by Distance</b></a></div></section>
       </div>

@@ -123,7 +123,7 @@
           <p class="post-lede">Plays back any movie file as a live texture, with a Loop switch and a speed dial, crank speed negative and it plays backwards. The simplest way to get found footage moving inside a patch.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/video.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-video">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#4ADE80"><img src="../assets/nodes/hd/video.webp" alt="The Video node in Infinite, showing its controls and output." width="521" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#4ADE80"><img src="../assets/nodes/hd/video.webp" alt="The Video node in Infinite, showing its controls and output." width="577" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Video is a source node: it makes a picture from nothing, so it sits at the start of a visual chain. It has no input and gives picture and audio out, so it starts a chain.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li>None. It starts a chain.</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> video</li><li><span class="np-kind" data-kind="audio">audio</span> audio</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">loop</th><td>on or off</td><td>on</td></tr><tr><th scope="row">speed</th><td>-2 to 4</td><td>1</td></tr><tr><th scope="row">start</th><td>0 to 1</td><td>0</td></tr><tr><th scope="row">end</th><td>0 to 1</td><td>0</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Video to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Video: a starting patch for the Video node
 node 1 Source Video
   id node
@@ -148,7 +148,7 @@ cable out 0 node</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Video on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More source nodes</h2><div class="rel-grid"><a class="rel-card" href="text.html"><span class="mono">Source</span><b>Text</b></a><a class="rel-card" href="video-in.html"><span class="mono">Source</span><b>Video In</b></a><a class="rel-card" href="field-pixel.html"><span class="mono">Source</span><b>Field Pixel</b></a><a class="rel-card" href="formula.html"><span class="mono">Source</span><b>Formula</b></a><a class="rel-card" href="shape.html"><span class="mono">Source</span><b>Shape</b></a><a class="rel-card" href="noise.html"><span class="mono">Source</span><b>Noise</b></a><a class="rel-card" href="slideshow.html"><span class="mono">Source</span><b>Slideshow</b></a><a class="rel-card" href="texture.html"><span class="mono">Source</span><b>Texture</b></a></div></section>
       </div>

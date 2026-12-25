@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Fur: a starting patch for the Fur node
 node 1 3D Fur
   id node

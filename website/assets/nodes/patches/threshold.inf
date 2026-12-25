@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Threshold: a starting patch for the Threshold node
 node 1 Compositing threshold
   id node

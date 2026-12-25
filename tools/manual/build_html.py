@@ -513,7 +513,7 @@ def build_node_manual_body(slugger: UniqueSlugger, exact_nodes: dict[str, str]) 
   <h2 id="{intro_id}-h">What even is Infinite? {anchor_btn(intro_id, 'What even is Infinite?')}</h2>
   <p>Infinite is a node-based studio for making sound and image at the same time. Instead of separate apps for music, visuals, and 3D, you drop blocks called <strong>nodes</strong> onto one canvas and connect them with cables: a synth feeding a filter, a shape feeding a kaleidoscope, a drumbeat feeding a bouncing particle field.</p>
   <p>Because everything lives on the same clock, sound and image can react to each other in real time: a kick drum can punch a shape, a camera's motion can bend a synth's pitch, a colour can become a chord. There is no "render and wait". You hear and see the result the instant you plug a cable in.</p>
-  <p>This manual covers 347 spawnable node types across {len(all_chs)} node chapters, plus Chapter 29 on the app interface and a complete picture gallery. Looking to automate renders from the command line? See the <a href="headless/">Headless User Guide</a>. Want to write custom DSP, shaders, or geometry kernels? See the <a href="field/">Field Language Manual</a>.</p>
+  <p>This manual covers 408 spawnable node types across {len(all_chs)} node chapters, plus Chapter 30 on the app interface and a complete picture gallery. Looking to automate renders from the command line? See the <a href="headless/">Headless User Guide</a>. Want to write custom DSP, shaders, or geometry kernels? See the <a href="field/">Field Language Manual</a>.</p>
   <div class="cable-legend" aria-label="Cable colour legend">{cables_html}</div>
 </section>
 """)
@@ -546,7 +546,9 @@ def build_node_manual_body(slugger: UniqueSlugger, exact_nodes: dict[str, str]) 
             toc_children.append({"id": node_id, "title": name})
 
             # Prepare node screenshot(s)
-            imgs = shots.find(name)[:3]
+            # a name shared by two families (Extrude, Invert, Transform) takes its picture from the card's own family
+            cat = {"3D": "3D", "COMPOSITING": "Compositing", "EFFECTS": "Effects", "MODULATORS": "Modulators"}.get(tag.split("·")[0].strip().upper())
+            imgs = (shots.find(name) or shots.find(name, cat))[:3]
             fig_html = ""
             if imgs:
                 fig_id = slugger.take(f"fig-{name}")
@@ -610,13 +612,13 @@ def build_node_manual_body(slugger: UniqueSlugger, exact_nodes: dict[str, str]) 
         sections_html.append("\n".join(parts))
         toc.append({"id": ch_id, "title": f"{ch_num:02d}. {ch_title}", "children": toc_children[:12]})
 
-    # Chapter 29: UI Chapter (shared source with ui_chapter.py)
+    # Chapter 30: UI Chapter (shared source with ui_chapter.py)
     ch29_id = slugger.take("ch-29-using-the-app")
     toc.append({"id": ch29_id, "title": "29. Using the App", "children": []})
     ch29_html = render_ui_chapter_web(slugger, exact_nodes)
     sections_html.append(
         f'<section class="man-chapter" id="{ch29_id}" aria-labelledby="{ch29_id}-h">'
-        f'<div class="man-kicker">Chapter 29</div>'
+        f'<div class="man-kicker">Chapter 30</div>'
         f'<h2 id="{ch29_id}-h">Using the App: Panels, Menus &amp; Settings {anchor_btn(ch29_id, "Using the App")}</h2>'
         f'{ch29_html}'
         f'</section>'
@@ -661,10 +663,10 @@ def build_node_manual_body(slugger: UniqueSlugger, exact_nodes: dict[str, str]) 
 def render_ui_chapter_web(slugger: UniqueSlugger, exact_nodes: dict[str, str]) -> str:
     """Adapt ui_chapter.html_chapter(P) output for semantic web HTML with WebP images, captions, and slugs."""
     raw = ui_chapter.html_chapter(P)
-    # Strip the PDF chapter's duplicate h1 and kickers (we emit h2 for Chapter 29)
+    # Strip the PDF chapter's duplicate h1 and kickers (we emit h2 for Chapter 30)
     raw = re.sub(r'<div class="kick">Chapter</div><div class="hand"[^>]*>.*?</div><h1>.*?</h1>', "", raw, count=1, flags=re.S)
     raw = raw.replace('<div style="break-before:page"></div>', "")
-    # Downgrade h2 -> h3, h3 -> h4 so heading hierarchy under Chapter 29 <h2> is h2 -> h3 -> h4
+    # Downgrade h2 -> h3, h3 -> h4 so heading hierarchy under Chapter 30 <h2> is h2 -> h3 -> h4
     raw = re.sub(r"<h3>(.*?)</h3>", lambda m: f'<h4 id="{slugger.take(m.group(1))}">{m.group(1)}</h4>', raw, flags=re.S)
     raw = re.sub(r"<h2>(.*?)</h2>", lambda m: f'<h3 id="{slugger.take(m.group(1))}">{m.group(1)} {anchor_btn(slugify(m.group(1)), re.sub(r"<[^>]+>", "", m.group(1)))}</h3>', raw, flags=re.S)
 
@@ -1115,8 +1117,8 @@ def main():
         rel_file="manual/index.html",
         rel_url="manual/",
         root_prefix="../",
-        title="Infinite Node Reference Manual: 347 Nodes | Infinite",
-        description="Complete reference for all 347 spawnable nodes, UI panels, shortcuts, and patch recipes in Infinite.",
+        title="Infinite Node Reference Manual: 408 Nodes | Infinite",
+        description="Complete reference for all 408 spawnable nodes, UI panels, shortcuts, and patch recipes in Infinite.",
         h1="The Node Field Guide",
         kicker="Manual / Node Reference",
         lead="Every node in Infinite's palette: what it does, how to patch it, and a real screenshot of the node itself.",
@@ -1136,6 +1138,12 @@ def main():
     )
     os.makedirs(os.path.join(WEB, "manual"), exist_ok=True)
     main_out = os.path.join(WEB, "manual", "index.html")
+    # Old deep links keep working: a renamed or hidden node's anchor lands on its nearest living card.
+    for old, new in {"node-delete-selected": "node-delete", "node-extrude-selected": "node-extrude-3d", "node-transform-selected": "node-transform-3d",
+                     "node-field-graph": "node-field-modifier", "fig-group": "fig-group-3d",
+                     "fig-extrude": "node-extrude", "fig-invert": "node-invert"}.items():
+        if f'id="{old}"' not in node_html:
+            node_html = re.sub(r'(<[a-z0-9]+[^<>]*\bid="%s")' % new, r'<span id="%s"></span>\1' % old, node_html, count=1)
     with open(main_out, "w", encoding="utf-8") as f:
         f.write(node_html)
     main_kb = os.path.getsize(main_out) / 1024

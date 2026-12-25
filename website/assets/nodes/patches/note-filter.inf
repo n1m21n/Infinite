@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Note Filter: a starting patch for the Note Filter node
 node 1 Notes Note Filter
   id node

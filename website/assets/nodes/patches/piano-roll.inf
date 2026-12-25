@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Piano Roll: a starting patch for the Piano Roll node
 node 1 Notes Piano Roll
   id node

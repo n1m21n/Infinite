@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Draw: a starting patch for the Draw node
 node 1 Source Draw
   id node

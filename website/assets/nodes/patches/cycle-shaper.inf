@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Cycle Shaper: a starting patch for the Cycle Shaper node
 node 1 AudioEffects Cycle Shaper
   id node

@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Symmetry: a starting patch for the Symmetry node
 node 1 Effects symmetry
   id node

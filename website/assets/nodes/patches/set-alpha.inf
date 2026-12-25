@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Set Alpha: a starting patch for the Set Alpha node
 node 1 Compositing set alpha
   id node

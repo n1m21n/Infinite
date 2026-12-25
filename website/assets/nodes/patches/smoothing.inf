@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Smoothing: a starting patch for the Smoothing node
 node 1 Modulators Smoothing
   id node

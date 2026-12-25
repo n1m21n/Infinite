@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Partials: a starting patch for the Partials node
 node 1 Synths Partials
   id node

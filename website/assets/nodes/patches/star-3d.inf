@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Star 3D: a starting patch for the Star 3D node
 node 1 3D Star 3D
   id node

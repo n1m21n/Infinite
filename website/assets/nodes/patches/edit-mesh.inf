@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Edit Mesh: a starting patch for the Edit Mesh node
 node 1 3D Edit Mesh
   id node

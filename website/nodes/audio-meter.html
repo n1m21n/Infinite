@@ -123,7 +123,7 @@
           <p class="post-lede">A stereo level meter with separate left and right bars on a -60 to +3 dBFS scale. Each bar shows the average level (solid) inside the peaks (faint), with a peak-hold line and the loudest peak as a number on top that turns red at 0 dBFS. Audio passes through unchanged, and it measures whatever it is patched to even with its output unconnected, so it works as a tap on any cable.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/audio-meter.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-audio-meter">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#A3A9BA"><img src="../assets/nodes/hd/audio-meter.webp" alt="The Audio Meter node in Infinite, showing its inputs, controls and outputs." width="429" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#A3A9BA"><img src="../assets/nodes/hd/audio-meter.webp" alt="The Audio Meter node in Infinite, showing its inputs, controls and outputs." width="665" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Audio Meter is a utility node: it routes signals in and out of Infinite or sets up the canvas. It takes audio in and gives audio out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="audio">audio</span> audio</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="audio">audio</span> out</li></ul></div></div>
           
           <h2 id="patch">Example patch</h2><p>This patch wires Audio Meter to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Audio Meter: a starting patch for the Audio Meter node
 node 1 Utility Audio Meter
   id node
@@ -153,7 +153,7 @@ aud speakers 0 node</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Audio Meter on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More utility nodes</h2><div class="rel-grid"><a class="rel-card" href="gain.html"><span class="mono">Utility</span><b>Gain</b></a><a class="rel-card" href="audio-in.html"><span class="mono">Utility</span><b>Audio In</b></a><a class="rel-card" href="audio-out.html"><span class="mono">Utility</span><b>Audio Out</b></a><a class="rel-card" href="mixer.html"><span class="mono">Utility</span><b>Mixer</b></a><a class="rel-card" href="splitter.html"><span class="mono">Utility</span><b>Splitter</b></a><a class="rel-card" href="blend-audio.html"><span class="mono">Utility</span><b>Blend Audio</b></a><a class="rel-card" href="osc-send.html"><span class="mono">Utility</span><b>OSC Send</b></a><a class="rel-card" href="osc-receive.html"><span class="mono">Utility</span><b>OSC Receive</b></a></div></section>
       </div>

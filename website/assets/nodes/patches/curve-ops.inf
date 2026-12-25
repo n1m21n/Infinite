@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Curve Ops: a starting patch for the Curve Ops node
 node 1 3D Curve Ops
   id node

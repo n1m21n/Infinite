@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # EQ: a starting patch for the EQ node
 node 1 AudioEffects EQ
   id node

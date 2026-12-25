@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # L-System: a starting patch for the L-System node
 node 1 3D L-System
   id node

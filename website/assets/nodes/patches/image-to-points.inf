@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Image to Points: a starting patch for the Image to Points node
 node 1 3D Image to Points
   id node

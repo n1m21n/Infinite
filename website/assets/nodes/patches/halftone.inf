@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Halftone: a starting patch for the Halftone node
 node 1 Effects halftone
   id node

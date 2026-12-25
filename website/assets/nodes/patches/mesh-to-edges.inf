@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Mesh to Edges: a starting patch for the Mesh to Edges node
 node 1 3D Mesh to Edges
   id node

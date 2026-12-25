@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # PaulStretch: a starting patch for the PaulStretch node
 node 1 Synths PaulStretch
   id node

@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Sampler: a starting patch for the Sampler node
 node 1 Synths Sampler
   id node

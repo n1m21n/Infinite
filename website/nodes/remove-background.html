@@ -123,7 +123,7 @@
           <p class="post-lede">Uses Apple&#x27;s on-device Vision framework to cut a subject or person cleanly out of a live camera feed, no green screen required. Runs fast enough for live performance, with adjustable feather, threshold, and contrast on the cut edge.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/remove-background.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-remove-background">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#818CF8"><img src="../assets/nodes/hd/remove-background.webp" alt="The Remove Background node in Infinite, showing its inputs, controls and outputs." width="487" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#818CF8"><img src="../assets/nodes/hd/remove-background.webp" alt="The Remove Background node in Infinite, showing its inputs, controls and outputs." width="486" height="720" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Remove Background is a compositing node: it layers, masks and routes pictures. It takes picture in and gives picture out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> input</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">detect</th><td>Subject (macOS 14+), Person (macOS 12+)</td><td>0</td></tr><tr><th scope="row">output</th><td>Cutout, Mask only, Background only</td><td>0</td></tr><tr><th scope="row">feather</th><td>0 to 4</td><td>0</td></tr><tr><th scope="row">threshold</th><td>0 to 1</td><td>0.5</td></tr><tr><th scope="row">edge contrast</th><td>0.5 to 8</td><td>1</td></tr><tr><th scope="row">auto refresh (video)</th><td>on or off</td><td>off</td></tr><tr><th scope="row">bg opacity</th><td>0 to 1</td><td>0</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Remove Background to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Remove Background: a starting patch for the Remove Background node
 node 1 Compositing Remove Background
   id node
@@ -153,7 +153,7 @@ cable out 0 node</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Remove Background on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More compositing nodes</h2><div class="rel-grid"><a class="rel-card" href="color-ramp.html"><span class="mono">Compositing</span><b>Color Ramp</b></a><a class="rel-card" href="feedback.html"><span class="mono">Compositing</span><b>Feedback</b></a><a class="rel-card" href="curves.html"><span class="mono">Compositing</span><b>Curves</b></a><a class="rel-card" href="trails.html"><span class="mono">Compositing</span><b>Trails</b></a><a class="rel-card" href="viewport.html"><span class="mono">Compositing</span><b>Viewport</b></a><a class="rel-card" href="reaction-diffusion.html"><span class="mono">Compositing</span><b>Reaction Diffusion</b></a><a class="rel-card" href="null.html"><span class="mono">Compositing</span><b>Null</b></a><a class="rel-card" href="blend.html"><span class="mono">Compositing</span><b>Blend</b></a></div></section>
       </div>

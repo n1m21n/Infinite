@@ -123,7 +123,7 @@
           <p class="post-lede">Point cloud in, triangulated surface out. Points are projected onto the chosen plane, joined into Delaunay triangles, and lifted back to their real 3D positions, so a scatter with height becomes a terrain. A mesh is flagged red and ignored, so use Mesh to Points first. Max points thins very large clouds.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/delaunay-mesh.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-delaunay-mesh">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/delaunay-mesh.webp" alt="The Delaunay Mesh node in Infinite, showing its inputs, controls and outputs." width="476" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/delaunay-mesh.webp" alt="The Delaunay Mesh node in Infinite, showing its inputs, controls and outputs." width="580" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Delaunay Mesh is a 3D node: it builds, changes or lights geometry that Render 3D turns into a picture. It takes 3D shape in and gives 3D shape out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> points</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">plane</th><td>XY, XZ, YZ</td><td>0</td></tr><tr><th scope="row">alive only</th><td>on or off</td><td>on</td></tr><tr><th scope="row">max points</th><td>3 to 5000</td><td>2000</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Delaunay Mesh to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Delaunay Mesh: a starting patch for the Delaunay Mesh node
 node 1 3D Delaunay Mesh
   id node
@@ -158,7 +158,7 @@ cable out 0 view</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Delaunay Mesh on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More 3d nodes</h2><div class="rel-grid"><a class="rel-card" href="decimate.html"><span class="mono">3D</span><b>Decimate</b></a><a class="rel-card" href="edit-mesh.html"><span class="mono">3D</span><b>Edit Mesh</b></a><a class="rel-card" href="curve-ops.html"><span class="mono">3D</span><b>Curve Ops</b></a><a class="rel-card" href="feedback-3d.html"><span class="mono">3D</span><b>Feedback 3D</b></a><a class="rel-card" href="bevel.html"><span class="mono">3D</span><b>Bevel</b></a><a class="rel-card" href="fur.html"><span class="mono">3D</span><b>Fur</b></a><a class="rel-card" href="bake.html"><span class="mono">3D</span><b>Bake</b></a><a class="rel-card" href="group-3d.html"><span class="mono">3D</span><b>Group 3D</b></a></div></section>
       </div>

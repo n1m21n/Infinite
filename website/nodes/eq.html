@@ -123,7 +123,7 @@
           <p class="post-lede">A five-band studio equalizer with a live filter-response curve you can see and drag, carve out mud, add air, or fix a harsh frequency, watching the curve move as you turn each knob.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/eq.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-eq">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#53C7E3"><img src="../assets/nodes/hd/eq.webp" alt="The EQ node in Infinite, showing its inputs, controls and outputs." width="801" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#53C7E3"><img src="../assets/nodes/hd/eq.webp" alt="The EQ node in Infinite, showing its inputs, controls and outputs." width="1222" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>EQ is an audio effect: it changes the sound that flows through it. It takes audio in and gives audio out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="audio">audio</span> audio</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="audio">audio</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">band 1 freq</th><td>20 to 20000</td><td>80</td></tr><tr><th scope="row">band 1 Q</th><td>0.1 to 18</td><td>0.707000017</td></tr><tr><th scope="row">band 1 gain</th><td>-24 to 24</td><td>0</td></tr><tr><th scope="row">band 2 freq</th><td>20 to 20000</td><td>250</td></tr><tr><th scope="row">band 2 Q</th><td>0.1 to 18</td><td>1</td></tr><tr><th scope="row">band 2 gain</th><td>-24 to 24</td><td>0</td></tr><tr><th scope="row">band 3 freq</th><td>20 to 20000</td><td>1000</td></tr><tr><th scope="row">band 3 Q</th><td>0.1 to 18</td><td>1</td></tr><tr><th scope="row">band 3 gain</th><td>-24 to 24</td><td>0</td></tr><tr><th scope="row">band 4 freq</th><td>20 to 20000</td><td>4000</td></tr><tr><th scope="row">band 4 Q</th><td>0.1 to 18</td><td>1</td></tr><tr><th scope="row">band 4 gain</th><td>-24 to 24</td><td>0</td></tr><tr><th scope="row">band 5 freq</th><td>20 to 20000</td><td>10000</td></tr><tr><th scope="row">band 5 Q</th><td>0.1 to 18</td><td>0.707000017</td></tr><tr><th scope="row">band 5 gain</th><td>-24 to 24</td><td>0</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires EQ to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # EQ: a starting patch for the EQ node
 node 1 AudioEffects EQ
   id node
@@ -153,7 +153,7 @@ aud speakers 0 node</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop EQ on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More audio effects nodes</h2><div class="rel-grid"><a class="rel-card" href="audio-filter.html"><span class="mono">Audio effects</span><b>Audio Filter</b></a><a class="rel-card" href="dynamics.html"><span class="mono">Audio effects</span><b>Dynamics</b></a><a class="rel-card" href="limiter.html"><span class="mono">Audio effects</span><b>Limiter</b></a><a class="rel-card" href="delay.html"><span class="mono">Audio effects</span><b>Delay</b></a><a class="rel-card" href="reverb.html"><span class="mono">Audio effects</span><b>Reverb</b></a><a class="rel-card" href="drive.html"><span class="mono">Audio effects</span><b>Drive</b></a><a class="rel-card" href="stereo.html"><span class="mono">Audio effects</span><b>Stereo</b></a><a class="rel-card" href="pitch-shifter.html"><span class="mono">Audio effects</span><b>Pitch Shifter</b></a></div></section>
       </div>

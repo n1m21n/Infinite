@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Reaction Diffusion: a starting patch for the Reaction Diffusion node
 node 1 Compositing Reaction Diffusion
   id node

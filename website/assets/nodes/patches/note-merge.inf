@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Note Merge: a starting patch for the Note Merge node
 node 1 Notes Note Merge
   id node

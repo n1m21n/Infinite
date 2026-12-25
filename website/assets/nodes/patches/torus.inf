@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Torus: a starting patch for the Torus node
 node 1 3D Torus
   id node

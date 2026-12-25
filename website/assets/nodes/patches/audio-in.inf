@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Audio In: a starting patch for the Audio In node
 node 1 Utility Audio In
   id node

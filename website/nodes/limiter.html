@@ -123,7 +123,7 @@
           <p class="post-lede">A brickwall limiter: nothing passes above its ceiling. Gain pushes the signal into it, Release sets how fast it recovers, and the meter shows how much it is holding back.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/limiter.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-limiter">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#53C7E3"><img src="../assets/nodes/hd/limiter.webp" alt="The Limiter node in Infinite, showing its inputs, controls and outputs." width="886" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#53C7E3"><img src="../assets/nodes/hd/limiter.webp" alt="The Limiter node in Infinite, showing its inputs, controls and outputs." width="1350" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Limiter is an audio effect: it changes the sound that flows through it. It takes audio in and gives audio out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="audio">audio</span> audio</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="audio">audio</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">threshold</th><td>-30 to 0</td><td>-1</td></tr><tr><th scope="row">release</th><td>5 to 1000</td><td>100</td></tr><tr><th scope="row">in gain</th><td>-12 to 24</td><td>0</td></tr><tr><th scope="row">out gain</th><td>-24 to 12</td><td>0</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Limiter to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Limiter: a starting patch for the Limiter node
 node 1 AudioEffects Limiter
   id node
@@ -153,7 +153,7 @@ aud speakers 0 node</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Limiter on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More audio effects nodes</h2><div class="rel-grid"><a class="rel-card" href="dynamics.html"><span class="mono">Audio effects</span><b>Dynamics</b></a><a class="rel-card" href="delay.html"><span class="mono">Audio effects</span><b>Delay</b></a><a class="rel-card" href="eq.html"><span class="mono">Audio effects</span><b>EQ</b></a><a class="rel-card" href="reverb.html"><span class="mono">Audio effects</span><b>Reverb</b></a><a class="rel-card" href="audio-filter.html"><span class="mono">Audio effects</span><b>Audio Filter</b></a><a class="rel-card" href="drive.html"><span class="mono">Audio effects</span><b>Drive</b></a><a class="rel-card" href="stereo.html"><span class="mono">Audio effects</span><b>Stereo</b></a><a class="rel-card" href="pitch-shifter.html"><span class="mono">Audio effects</span><b>Pitch Shifter</b></a></div></section>
       </div>

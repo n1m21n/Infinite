@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Slicer: a starting patch for the Slicer node
 node 1 Synths Slicer
   id node

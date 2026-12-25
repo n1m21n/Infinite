@@ -123,7 +123,7 @@
           <p class="post-lede">Merges up to four geometry inputs into a single mesh, using plain concatenation or real CSG Union/Intersect/Difference. Each input&#x27;s own transform is baked in before combining.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/join-geometry.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-join-geometry">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/join-geometry.webp" alt="The Join Geometry node in Infinite, showing its inputs, controls and outputs." width="620" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/join-geometry.webp" alt="The Join Geometry node in Infinite, showing its inputs, controls and outputs." width="792" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Join Geometry is a 3D node: it builds, changes or lights geometry that Render 3D turns into a picture. It takes 3D shape in and gives 3D shape out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> geo A</li><li><span class="np-kind" data-kind="3D shape">3D shape</span> geo B</li><li><span class="np-kind" data-kind="3D shape">3D shape</span> geo C</li><li><span class="np-kind" data-kind="3D shape">3D shape</span> geo D</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">mode</th><td>Merge, Union, Intersect, Difference</td><td>0</td></tr><tr><th scope="row">material from input</th><td>0 to 3</td><td>0</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Join Geometry to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Join Geometry: a starting patch for the Join Geometry node
 node 1 3D Join Geometry
   id node
@@ -173,7 +173,7 @@ cable out 0 view</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Join Geometry on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More 3d nodes</h2><div class="rel-grid"><a class="rel-card" href="cloth.html"><span class="mono">3D</span><b>Cloth</b></a><a class="rel-card" href="metaballs.html"><span class="mono">3D</span><b>Metaballs</b></a><a class="rel-card" href="particle-system.html"><span class="mono">3D</span><b>Particle System</b></a><a class="rel-card" href="resynthesize-3d.html"><span class="mono">3D</span><b>Resynthesize 3D</b></a><a class="rel-card" href="mapping.html"><span class="mono">3D</span><b>Mapping</b></a><a class="rel-card" href="image-to-points.html"><span class="mono">3D</span><b>Image to Points</b></a><a class="rel-card" href="audio-ribbon.html"><span class="mono">3D</span><b>Audio Ribbon</b></a><a class="rel-card" href="depth-projection.html"><span class="mono">3D</span><b>Depth Projection</b></a></div></section>
       </div>

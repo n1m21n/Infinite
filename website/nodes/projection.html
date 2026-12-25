@@ -123,7 +123,7 @@
           <p class="post-lede">A projection-mapping and warping node for driving real projectors, 4-corner perspective warping or a subdivided mesh- grid warp, with built-in alignment test patterns for lining up a physical projector.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/projection.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-projection">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#A3A9BA"><img src="../assets/nodes/hd/projection.webp" alt="The Projection node in Infinite, showing its inputs, controls and outputs." width="555" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#A3A9BA"><img src="../assets/nodes/hd/projection.webp" alt="The Projection node in Infinite, showing its inputs, controls and outputs." width="659" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Projection is a utility node: it routes signals in and out of Infinite or sets up the canvas. It takes picture in and gives picture out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> in</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">mode</th><td>Corner Pin (Perspective), Mesh Grid</td><td>0</td></tr><tr><th scope="row">width</th><td>16 to 4096</td><td>1920</td></tr><tr><th scope="row">height</th><td>16 to 4096</td><td>1080</td></tr><tr><th scope="row">match input res</th><td>on or off</td><td>off</td></tr><tr><th scope="row">pattern</th><td>Off (Live Input), Grid, Crosshairs &amp; Diagonals, Color Bars, Combined Target</td><td>0</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Projection to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Projection: a starting patch for the Projection node
 node 1 Utility Projection
   id node
@@ -153,7 +153,7 @@ cable out 0 node</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Projection on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More utility nodes</h2><div class="rel-grid"><a class="rel-card" href="ndi-out.html"><span class="mono">Utility</span><b>NDI Out</b></a><a class="rel-card" href="syphon-out.html"><span class="mono">Utility</span><b>Syphon Out</b></a><a class="rel-card" href="output.html"><span class="mono">Utility</span><b>Output</b></a><a class="rel-card" href="osc-receive.html"><span class="mono">Utility</span><b>OSC Receive</b></a><a class="rel-card" href="osc-send.html"><span class="mono">Utility</span><b>OSC Send</b></a><a class="rel-card" href="ndi-in.html"><span class="mono">Utility</span><b>NDI In</b></a><a class="rel-card" href="gain.html"><span class="mono">Utility</span><b>Gain</b></a><a class="rel-card" href="syphon-in.html"><span class="mono">Utility</span><b>Syphon In</b></a></div></section>
       </div>

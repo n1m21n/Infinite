@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Scene 2D: a starting patch for the Scene 2D node
 node 1 Compositing Scene 2D
   id node

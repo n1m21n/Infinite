@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Ring Mod: a starting patch for the Ring Mod node
 node 1 AudioEffects Ring Mod
   id node

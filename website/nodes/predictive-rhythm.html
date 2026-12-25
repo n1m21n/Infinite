@@ -123,7 +123,7 @@
           <p class="post-lede">Works like Predictive Notes, but learns pitch as a distance from a root note instead of absolute pitches. What comes back is a repeating pattern anchored on one note with the occasional deviation, such as C2 C2 C2 D3 C2 C2 C2. Root is found automatically, and changing it afterwards transposes the whole pattern without relearning.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/predictive-rhythm.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-predictive-rhythm">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#22D388"><img src="../assets/nodes/hd/predictive-rhythm.webp" alt="The Predictive Rhythm node in Infinite, showing its inputs, controls and outputs." width="675" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#22D388"><img src="../assets/nodes/hd/predictive-rhythm.webp" alt="The Predictive Rhythm node in Infinite, showing its inputs, controls and outputs." width="1030" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Predictive Rhythm is a prediction node: it guesses where a value or a phrase goes next and drifts around that guess. It takes notes in and gives notes out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="notes">notes</span> notes</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="notes">notes</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">mix</th><td>0 to 1</td><td>1</td></tr><tr><th scope="row">root</th><td>C-1, C#-1, D-1, D#-1, E-1, F-1, F#-1, G-1 …</td><td>60</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Predictive Rhythm to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Predictive Rhythm: a starting patch for the Predictive Rhythm node
 node 1 Prediction Predictive Rhythm
   id node
@@ -158,7 +158,7 @@ aud speakers 0 voice</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Predictive Rhythm on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More prediction nodes</h2><div class="rel-grid"><a class="rel-card" href="predictive-velocity.html"><span class="mono">Prediction</span><b>Predictive Velocity</b></a><a class="rel-card" href="predictive-quantize.html"><span class="mono">Prediction</span><b>Predictive Quantize</b></a><a class="rel-card" href="predictive-notes.html"><span class="mono">Prediction</span><b>Predictive Notes</b></a><a class="rel-card" href="predictive-coloring.html"><span class="mono">Prediction</span><b>Predictive Coloring</b></a><a class="rel-card" href="predictive-modulator.html"><span class="mono">Prediction</span><b>Predictive Modulator</b></a><a class="rel-card" href="moves.html"><span class="mono">Prediction</span><b>Moves</b></a><a class="rel-card" href="drift.html"><span class="mono">Prediction</span><b>Drift</b></a></div></section>
       </div>

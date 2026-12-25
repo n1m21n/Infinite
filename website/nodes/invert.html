@@ -127,12 +127,12 @@
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Invert is a modulator: it makes a moving value that can drive any control on the canvas. It takes control signal in and gives control signal out.</p>
-          <h2 id="try-it">Try it</h2><p>Invert an LFO feeding one destination while the un-inverted LFO feeds another, so two parameters move oppositely together.</p><p class="np-chain" aria-label="A chain that uses this node"><a class="np-step" href="lfo.html">LFO</a><span class="np-arrow" aria-hidden="true">&rarr;</span><a class="np-step" href="invert-compositing.html">Invert</a><span class="np-arrow" aria-hidden="true">&rarr;</span><a class="np-step" href="mod-depth.html">Mod Depth</a></p>
+          <h2 id="try-it">Try it</h2><p>Invert an LFO feeding one destination while the un-inverted LFO feeds another, so two parameters move oppositely together.</p><p class="np-chain" aria-label="A chain that uses this node"><a class="np-step" href="lfo.html">LFO</a><span class="np-arrow" aria-hidden="true">&rarr;</span><a class="np-step" href="invert.html">Invert</a><span class="np-arrow" aria-hidden="true">&rarr;</span><a class="np-step" href="mod-depth.html">Mod Depth</a></p>
           <h2 id="io">Inputs and outputs</h2>
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="control signal">control signal</span> in</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="control signal">control signal</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">in (no cable)</th><td>0 to 1</td><td>0.5</td></tr><tr><th scope="row">low</th><td>-4 to 4</td><td>0</td></tr><tr><th scope="row">high</th><td>-4 to 4</td><td>1</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Invert to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Invert: a starting patch for the Invert node
 node 1 Modulators Invert
   id node
@@ -158,7 +158,7 @@ cable out 0 shape</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Invert on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More modulators nodes</h2><div class="rel-grid"><a class="rel-card" href="smoothing.html"><span class="mono">Modulators</span><b>Smoothing</b></a><a class="rel-card" href="mod-depth.html"><span class="mono">Modulators</span><b>Mod Depth</b></a><a class="rel-card" href="range-to-range.html"><span class="mono">Modulators</span><b>Range to Range</b></a><a class="rel-card" href="mod-curve.html"><span class="mono">Modulators</span><b>Mod Curve</b></a><a class="rel-card" href="compare.html"><span class="mono">Modulators</span><b>Compare</b></a><a class="rel-card" href="math.html"><span class="mono">Modulators</span><b>Math</b></a><a class="rel-card" href="pattern.html"><span class="mono">Modulators</span><b>Pattern</b></a><a class="rel-card" href="random.html"><span class="mono">Modulators</span><b>Random</b></a></div></section>
       </div>

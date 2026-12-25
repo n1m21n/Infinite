@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Resonator Bank: a starting patch for the Resonator Bank node
 node 1 AudioEffects Resonator Bank
   id node

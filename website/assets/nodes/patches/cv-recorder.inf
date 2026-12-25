@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # CV Recorder: a starting patch for the CV Recorder node
 node 1 Modulators CV Recorder
   id node

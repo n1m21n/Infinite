@@ -123,7 +123,7 @@
           <p class="post-lede">Physically pushes a mesh&#x27;s vertices using a texture, real 3D geometry displacement, distinct from the 2D Displace/Liquify image filters, which only warp a flat image and never move actual geometry. Offsets vertices by a strength and midlevel, with flat-shading and normal-flip options.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/displacement.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-displacement">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/displacement.webp" alt="The Displacement node in Infinite, showing its inputs, controls and outputs." width="476" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/displacement.webp" alt="The Displacement node in Infinite, showing its inputs, controls and outputs." width="474" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Displacement is a 3D node: it builds, changes or lights geometry that Render 3D turns into a picture. It takes 3D shape and picture in and gives 3D shape out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> geo</li><li><span class="np-kind" data-kind="picture">picture</span> texture</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">mode</th><td>Scalar (along normal), Vector (RGB = XYZ)</td><td>0</td></tr><tr><th scope="row">strength</th><td>-2 to 2</td><td>1</td></tr><tr><th scope="row">midlevel</th><td>0 to 1</td><td>0.5</td></tr><tr><th scope="row">source</th><td>Texture, Noise</td><td>0</td></tr><tr><th scope="row">flat shade</th><td>on or off</td><td>off</td></tr><tr><th scope="row">flip normals</th><td>on or off</td><td>off</td></tr><tr><th scope="row">selection only</th><td>on or off</td><td>off</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Displacement to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Displacement: a starting patch for the Displacement node
 node 1 3D Displacement
   id node
@@ -163,7 +163,7 @@ cable out 0 view</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Displacement on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More 3d nodes</h2><div class="rel-grid"><a class="rel-card" href="material.html"><span class="mono">3D</span><b>Material</b></a><a class="rel-card" href="audio-displacement.html"><span class="mono">3D</span><b>Audio Displacement</b></a><a class="rel-card" href="ocean.html"><span class="mono">3D</span><b>Ocean</b></a><a class="rel-card" href="audio-ribbon.html"><span class="mono">3D</span><b>Audio Ribbon</b></a><a class="rel-card" href="null-3d.html"><span class="mono">3D</span><b>Null 3D</b></a><a class="rel-card" href="mapping.html"><span class="mono">3D</span><b>Mapping</b></a><a class="rel-card" href="text-3d.html"><span class="mono">3D</span><b>Text 3D</b></a><a class="rel-card" href="particle-system.html"><span class="mono">3D</span><b>Particle System</b></a></div></section>
       </div>

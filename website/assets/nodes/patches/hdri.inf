@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # HDRI: a starting patch for the HDRI node
 node 1 3D HDRI
   id node

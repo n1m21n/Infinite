@@ -121,7 +121,7 @@
           <p class="post-kicker mono np-cat" style="--cat:#F472B6">Shader node</p>
           <h1>Shade Bump</h1>
           <p class="post-lede">A height that bends the surface normal to fake small bumps. Strength (0 to 1, default 1) sets how far the normal tilts, Distance (0 to 1, default 0.1) how far the height is sampled, and Invert flips bumps into dents. Wire it into a Material&#x27;s normal input. Everyday use: add fake surface detail such as bricks, dents or scratches without extra geometry. Also called bump mapping.</p>
-          <p class="cta-row"><a class="btn btn-ghost" href="../manual/#node-shade-bump">Read in the manual</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/shade-bump.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-shade-bump">Read in the manual</a></p>
         </header>
         <figure class="np-shot" style="--cat:#F472B6"><img src="../assets/nodes/hd/shade-bump.webp" alt="The Shade Bump node in Infinite, showing its inputs, controls and outputs." width="476" height="720" decoding="async"></figure>
         <div class="prose">
@@ -129,15 +129,46 @@
           <p>Shade Bump is a shader node: it works out how a surface looks, from light, normals and textures. It takes picture in and gives picture out.</p>
           <h2 id="try-it">Try it</h2><p>Feed a Shade Voronoi into the height and keep Strength low for a subtle pitted surface.</p><p class="np-chain" aria-label="A chain that uses this node"><a class="np-step" href="shade-voronoi.html">Shade Voronoi</a><span class="np-arrow" aria-hidden="true">&rarr;</span><a class="np-step" href="shade-bump.html">Shade Bump</a><span class="np-arrow" aria-hidden="true">&rarr;</span><a class="np-step" href="material.html">Material</a></p>
           <h2 id="io">Inputs and outputs</h2>
-          <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> height</li><li><span class="np-kind" data-kind="picture">picture</span> normal</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> out</li></ul></div></div>
+          <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> height</li><li><span class="np-kind" data-kind="picture">picture</span> normal</li><li><span class="np-kind" data-kind="picture">picture</span> strength</li><li><span class="np-kind" data-kind="picture">picture</span> distance</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">strength</th><td>0 to 1</td><td>1</td></tr><tr><th scope="row">distance</th><td>0 to 1</td><td>0.100000001</td></tr><tr><th scope="row">invert</th><td>on or off</td><td>off</td></tr></tbody></table></div>
-          
+          <h2 id="patch">Example patch</h2><p>This patch wires Shade Bump to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
+rev 3
+# Shade Bump: a starting patch for the Shade Bump node
+node 1 Shader Shade Bump
+  id node
+  pos 520 300
+end
+node 2 Shader Shade Coord
+  id coord
+  pos 0 300
+end
+node 3 3D Sphere
+  id ball
+  pos 520 10
+end
+node 4 3D Material
+  id skin
+  pos 1080 300
+end
+node 5 3D Render 3D
+  id view
+  pos 1640 300
+end
+node 6 Utility Output
+  id out
+  pos 2200 300
+end
+cable node 0 coord
+geo skin 0 ball
+cable skin 11 node
+geo view 0 skin
+cable out 0 view</code></pre>
         </div>
         <aside class="post-cta" aria-label="Try Infinite">
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Shade Bump on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More shader nodes</h2><div class="rel-grid"><a class="rel-card" href="shade-brick.html"><span class="mono">Shader</span><b>Shade Brick</b></a><a class="rel-card" href="shade-checker.html"><span class="mono">Shader</span><b>Shade Checker</b></a><a class="rel-card" href="shade-combine.html"><span class="mono">Shader</span><b>Shade Combine</b></a><a class="rel-card" href="shade-coord.html"><span class="mono">Shader</span><b>Shade Coord</b></a><a class="rel-card" href="shade-curves.html"><span class="mono">Shader</span><b>Shade Curves</b></a><a class="rel-card" href="shade-fresnel.html"><span class="mono">Shader</span><b>Shade Fresnel</b></a><a class="rel-card" href="shade-geometry.html"><span class="mono">Shader</span><b>Shade Geometry</b></a><a class="rel-card" href="shade-gradient.html"><span class="mono">Shader</span><b>Shade Gradient</b></a></div></section>
       </div>

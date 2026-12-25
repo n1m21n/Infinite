@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Bevel: a starting patch for the Bevel node
 node 1 3D Bevel
   id node

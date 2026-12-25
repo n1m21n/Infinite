@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Note Capturer: a starting patch for the Note Capturer node
 node 1 Notes Note Capturer
   id node

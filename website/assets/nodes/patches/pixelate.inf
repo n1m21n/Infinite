@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Pixelate: a starting patch for the Pixelate node
 node 1 Effects pixelate
   id node

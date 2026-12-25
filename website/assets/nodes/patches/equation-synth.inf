@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Equation Synth: a starting patch for the Equation Synth node
 node 1 Synths Equation Synth
   id node

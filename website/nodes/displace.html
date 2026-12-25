@@ -123,7 +123,7 @@
           <p class="post-lede">Pushes each pixel by a map: the red and green of a second image, or a built-in animated wave if nothing is patched. Map Scale sets how big the map is.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/displace.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-displace">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#FACC15"><img src="../assets/nodes/hd/displace.webp" alt="The Displace node in Infinite, showing its inputs, controls and outputs." width="476" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#FACC15"><img src="../assets/nodes/hd/displace.webp" alt="The Displace node in Infinite, showing its inputs, controls and outputs." width="474" height="720" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Displace is an image effect: it changes the picture that flows through it. It takes picture in and gives picture out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> input</li><li><span class="np-kind" data-kind="picture">picture</span> input 2</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">amount</th><td>0 to 2</td><td>0.300000012</td></tr><tr><th scope="row">map scale</th><td>0.1 to 8</td><td>1</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Displace to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Displace: a starting patch for the Displace node
 node 1 Effects displace
   id node
@@ -158,7 +158,7 @@ cable out 0 node</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Displace on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More effects nodes</h2><div class="rel-grid"><a class="rel-card" href="lens-distortion.html"><span class="mono">Effects</span><b>Lens Distortion</b></a><a class="rel-card" href="liquify.html"><span class="mono">Effects</span><b>Liquify</b></a><a class="rel-card" href="glitch.html"><span class="mono">Effects</span><b>Glitch</b></a><a class="rel-card" href="symmetry.html"><span class="mono">Effects</span><b>Symmetry</b></a><a class="rel-card" href="diffuse-glow.html"><span class="mono">Effects</span><b>Diffuse Glow</b></a><a class="rel-card" href="kaleidoscope.html"><span class="mono">Effects</span><b>Kaleidoscope</b></a><a class="rel-card" href="bloom.html"><span class="mono">Effects</span><b>Bloom</b></a><a class="rel-card" href="mirror-tile.html"><span class="mono">Effects</span><b>Mirror Tile</b></a></div></section>
       </div>

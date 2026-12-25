@@ -123,7 +123,7 @@
           <p class="post-lede">MIDI Learn for a single physical control on your USB MIDI hardware, click Learn, twist the knob, and it remembers that device&#x27;s exact channel and controller number.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/midi-cc.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-midi-cc">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#A3E635"><img src="../assets/nodes/hd/midi-cc.webp" alt="The MIDI CC node in Infinite, showing its controls and output." width="727" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#A3E635"><img src="../assets/nodes/hd/midi-cc.webp" alt="The MIDI CC node in Infinite, showing its controls and output." width="680" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>MIDI CC is a modulator: it makes a moving value that can drive any control on the canvas. It has no input and gives control signal out, so it starts a chain.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li>None. It starts a chain.</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="control signal">control signal</span> out</li></ul></div></div>
           
           <h2 id="patch">Example patch</h2><p>This patch wires MIDI CC to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # MIDI CC: a starting patch for the MIDI CC node
 node 1 Modulators MIDI CC
   id node
@@ -153,7 +153,7 @@ cable out 0 shape</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop MIDI CC on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More modulators nodes</h2><div class="rel-grid"><a class="rel-card" href="midi-trigger.html"><span class="mono">Modulators</span><b>MIDI Trigger</b></a><a class="rel-card" href="path.html"><span class="mono">Modulators</span><b>Path</b></a><a class="rel-card" href="geometry-table.html"><span class="mono">Modulators</span><b>Geometry Table</b></a><a class="rel-card" href="constant.html"><span class="mono">Modulators</span><b>Constant</b></a><a class="rel-card" href="null-modulator.html"><span class="mono">Modulators</span><b>Null Modulator</b></a><a class="rel-card" href="image-analyze.html"><span class="mono">Modulators</span><b>Image Analyze</b></a><a class="rel-card" href="palette.html"><span class="mono">Modulators</span><b>Palette</b></a><a class="rel-card" href="audio-file.html"><span class="mono">Modulators</span><b>Audio File</b></a></div></section>
       </div>

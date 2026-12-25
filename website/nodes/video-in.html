@@ -123,7 +123,7 @@
           <p class="post-lede">Captures a live feed straight from your Mac&#x27;s camera, the built-in FaceTime HD camera, an external USB webcam, or a Continuity Camera iPhone, with a device picker, a resolution choice, and a mirror toggle for when a front-facing camera reads reversed.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/video-in.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-video-in">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#4ADE80"><img src="../assets/nodes/hd/video-in.webp" alt="The Video In node in Infinite, showing its controls and output." width="521" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#4ADE80"><img src="../assets/nodes/hd/video-in.webp" alt="The Video In node in Infinite, showing its controls and output." width="586" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Video In is a source node: it makes a picture from nothing, so it sits at the start of a visual chain. It has no input and gives picture out, so it starts a chain.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li>None. It starts a chain.</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> out</li></ul></div></div>
           
           <h2 id="patch">Example patch</h2><p>This patch wires Video In to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Video In: a starting patch for the Video In node
 node 1 Source Video In
   id node
@@ -148,7 +148,7 @@ cable out 0 node</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Video In on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More source nodes</h2><div class="rel-grid"><a class="rel-card" href="video.html"><span class="mono">Source</span><b>Video</b></a><a class="rel-card" href="text.html"><span class="mono">Source</span><b>Text</b></a><a class="rel-card" href="field-pixel.html"><span class="mono">Source</span><b>Field Pixel</b></a><a class="rel-card" href="noise.html"><span class="mono">Source</span><b>Noise</b></a><a class="rel-card" href="formula.html"><span class="mono">Source</span><b>Formula</b></a><a class="rel-card" href="texture.html"><span class="mono">Source</span><b>Texture</b></a><a class="rel-card" href="shape.html"><span class="mono">Source</span><b>Shape</b></a><a class="rel-card" href="ramp.html"><span class="mono">Source</span><b>Ramp</b></a></div></section>
       </div>

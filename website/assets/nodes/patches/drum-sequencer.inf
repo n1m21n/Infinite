@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Drum Sequencer: a starting patch for the Drum Sequencer node
 node 1 Synths Drum Sequencer
   id node

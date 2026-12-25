@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Piano: a starting patch for the Piano node
 node 1 Synths Piano
   id node

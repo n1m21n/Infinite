@@ -123,7 +123,7 @@
           <p class="post-lede">A gate on which notes get through, combining a scale/key filter, a pitch range, and a percent chance, a note only passes if it clears all three checks.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/note-filter.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-note-filter">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#4CD964"><img src="../assets/nodes/hd/note-filter.webp" alt="The Note Filter node in Infinite, showing its inputs, controls and outputs." width="1034" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#4CD964"><img src="../assets/nodes/hd/note-filter.webp" alt="The Note Filter node in Infinite, showing its inputs, controls and outputs." width="1570" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Note Filter is a note node: it makes, filters or changes notes before a synth plays them. It takes notes in and gives notes out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="notes">notes</span> notes</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="notes">notes</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">scale</th><td>major, natural minor, harmonic minor, melodic minor, dorian, phrygian, lydian, mixolydian …</td><td>13</td></tr><tr><th scope="row">root</th><td>C, C#, D, D#, E, F, F#, G …</td><td>0</td></tr><tr><th scope="row">lo</th><td>0 to 127</td><td>0</td></tr><tr><th scope="row">hi</th><td>0 to 127</td><td>127</td></tr><tr><th scope="row">chance</th><td>0 to 100</td><td>100</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Note Filter to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Note Filter: a starting patch for the Note Filter node
 node 1 Notes Note Filter
   id node
@@ -158,7 +158,7 @@ aud speakers 0 voice</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Note Filter on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More notes nodes</h2><div class="rel-grid"><a class="rel-card" href="keyboard.html"><span class="mono">Notes</span><b>Keyboard</b></a><a class="rel-card" href="note-transpose.html"><span class="mono">Notes</span><b>Note Transpose</b></a><a class="rel-card" href="midi-notes.html"><span class="mono">Notes</span><b>MIDI Notes</b></a><a class="rel-card" href="pitch-bend.html"><span class="mono">Notes</span><b>Pitch Bend</b></a><a class="rel-card" href="velocity-curve.html"><span class="mono">Notes</span><b>Velocity Curve</b></a><a class="rel-card" href="gate.html"><span class="mono">Notes</span><b>Gate</b></a><a class="rel-card" href="humanizer.html"><span class="mono">Notes</span><b>Humanizer</b></a><a class="rel-card" href="quantizer.html"><span class="mono">Notes</span><b>Quantizer</b></a></div></section>
       </div>

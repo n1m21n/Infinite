@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Drop Shadow: a starting patch for the Drop Shadow node
 node 1 Compositing dropshadow
   id node

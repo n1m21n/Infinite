@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Normals: a starting patch for the Normals node
 node 1 3D Normals
   id node

@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Gear: a starting patch for the Gear node
 node 1 Source Gear
   id node

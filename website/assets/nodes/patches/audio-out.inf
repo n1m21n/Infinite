@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Audio Out: a starting patch for the Audio Out node
 node 1 Utility Audio Out
   id node

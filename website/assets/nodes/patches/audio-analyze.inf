@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Audio Analyze: a starting patch for the Audio Analyze node
 node 1 Modulators Audio Analyze
   id node

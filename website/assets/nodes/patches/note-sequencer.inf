@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Note Sequencer: a starting patch for the Note Sequencer node
 node 1 Notes Note Sequencer
   id node

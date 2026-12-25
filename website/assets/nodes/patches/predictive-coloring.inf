@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Predictive Coloring: a starting patch for the Predictive Coloring node
 node 1 Prediction Predictive Coloring
   id node

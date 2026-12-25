@@ -123,42 +123,37 @@
           <p class="post-lede">Mirrors an input modulator around a low/high pivot, so rises become falls and vice versa, and it still behaves correctly on signals that run outside the usual 0..1 range.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/invert-compositing.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-invert">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#818CF8"><img src="../assets/nodes/hd/invert-compositing.webp" alt="The Invert node in Infinite, showing its inputs, controls and outputs." width="476" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#818CF8"><img src="../assets/nodes/hd/invert-compositing.webp" alt="The Invert node in Infinite, showing its inputs, controls and outputs." width="474" height="720" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
-          <p>Invert is a compositing node: it layers, masks and routes pictures. It takes control signal in and gives control signal out.</p>
+          <p>Invert is a compositing node: it layers, masks and routes pictures. It takes picture in and gives picture out.</p>
           <h2 id="try-it">Try it</h2><p>Invert an LFO feeding one destination while the un-inverted LFO feeds another, so two parameters move oppositely together.</p><p class="np-chain" aria-label="A chain that uses this node"><a class="np-step" href="lfo.html">LFO</a><span class="np-arrow" aria-hidden="true">&rarr;</span><a class="np-step" href="invert-compositing.html">Invert</a><span class="np-arrow" aria-hidden="true">&rarr;</span><a class="np-step" href="mod-depth.html">Mod Depth</a></p>
           <h2 id="io">Inputs and outputs</h2>
-          <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="control signal">control signal</span> in</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="control signal">control signal</span> out</li></ul></div></div>
-          <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">in (no cable)</th><td>0 to 1</td><td>0.5</td></tr><tr><th scope="row">low</th><td>-4 to 4</td><td>0</td></tr><tr><th scope="row">high</th><td>-4 to 4</td><td>1</td></tr></tbody></table></div>
+          <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> input</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> out</li></ul></div></div>
+          
           <h2 id="patch">Example patch</h2><p>This patch wires Invert to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Invert: a starting patch for the Invert node
-node 1 Modulators Invert
+node 1 Compositing invert
   id node
   pos 520 300
 end
-node 2 Modulators LFO
-  id lfo0
+node 2 Source Ramp
+  id in0
   pos 0 300
 end
-node 3 Source Shape
-  id shape
+node 3 Utility Output
+  id out
   pos 1080 300
 end
-node 4 Utility Output
-  id out
-  pos 1640 300
-end
-mod node constantIn lfo0 0 0 1 0.5
-mod shape sizeX node 0 0 0.6 0.5
-cable out 0 shape</code></pre>
+cable node 0 in0
+cable out 0 node</code></pre>
         </div>
         <aside class="post-cta" aria-label="Try Infinite">
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Invert on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More compositing nodes</h2><div class="rel-grid"><a class="rel-card" href="transform.html"><span class="mono">Compositing</span><b>Transform</b></a><a class="rel-card" href="posterize.html"><span class="mono">Compositing</span><b>Posterize</b></a><a class="rel-card" href="threshold.html"><span class="mono">Compositing</span><b>Threshold</b></a><a class="rel-card" href="exposure.html"><span class="mono">Compositing</span><b>Exposure</b></a><a class="rel-card" href="show-alpha.html"><span class="mono">Compositing</span><b>Show Alpha</b></a><a class="rel-card" href="opacity.html"><span class="mono">Compositing</span><b>Opacity</b></a><a class="rel-card" href="set-alpha.html"><span class="mono">Compositing</span><b>Set Alpha</b></a><a class="rel-card" href="alpha-invert.html"><span class="mono">Compositing</span><b>Alpha Invert</b></a></div></section>
       </div>

@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Rounded Cube: a starting patch for the Rounded Cube node
 node 1 3D Rounded Cube
   id node

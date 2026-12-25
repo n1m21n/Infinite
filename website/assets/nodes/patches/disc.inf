@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Disc: a starting patch for the Disc node
 node 1 3D Disc
   id node

@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Generate Samples: a starting patch for the Generate Samples node
 node 1 Synths Generate Samples
   id node

@@ -123,7 +123,7 @@
           <p class="post-lede">An iterative image mutator: instead of reprocessing the original source each frame, it feeds its own previous output back into itself and mutates it again, so the image drifts progressively further from the source over generations. An XY pad cross-fades between eight mutation operators, and its motion can be recorded and looped.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/resynthesize.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-resynthesize">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#FACC15"><img src="../assets/nodes/hd/resynthesize.webp" alt="The Resynthesize node in Infinite, showing its inputs, controls and outputs." width="476" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#FACC15"><img src="../assets/nodes/hd/resynthesize.webp" alt="The Resynthesize node in Infinite, showing its inputs, controls and outputs." width="302" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Resynthesize is an image effect: it changes the picture that flows through it. It takes picture in and gives picture out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> input</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">chaos</th><td>0 to 1</td><td>0.349999994</td></tr><tr><th scope="row">mutation</th><td>0 to 1</td><td>0.400000006</td></tr><tr><th scope="row">feedback</th><td>0 to 1</td><td>0.850000024</td></tr><tr><th scope="row">source pull</th><td>0 to 1</td><td>0.119999997</td></tr><tr><th scope="row">auto iterate</th><td>on or off</td><td>off</td></tr><tr><th scope="row">seed</th><td>0 to 100</td><td>0</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Resynthesize to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Resynthesize: a starting patch for the Resynthesize node
 node 1 Effects Resynthesize
   id node
@@ -153,7 +153,7 @@ cable out 0 node</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Resynthesize on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More effects nodes</h2><div class="rel-grid"><a class="rel-card" href="gaussian-blur.html"><span class="mono">Effects</span><b>Gaussian Blur</b></a><a class="rel-card" href="box-blur.html"><span class="mono">Effects</span><b>Box Blur</b></a><a class="rel-card" href="motion-blur.html"><span class="mono">Effects</span><b>Motion Blur</b></a><a class="rel-card" href="radial-blur.html"><span class="mono">Effects</span><b>Radial Blur</b></a><a class="rel-card" href="unsharp-mask.html"><span class="mono">Effects</span><b>Unsharp Mask</b></a><a class="rel-card" href="twirl.html"><span class="mono">Effects</span><b>Twirl</b></a><a class="rel-card" href="pinch-punch.html"><span class="mono">Effects</span><b>Pinch Punch</b></a><a class="rel-card" href="ripple.html"><span class="mono">Effects</span><b>Ripple</b></a></div></section>
       </div>

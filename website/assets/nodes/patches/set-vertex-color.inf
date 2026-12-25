@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Set Vertex Color: a starting patch for the Set Vertex Color node
 node 1 3D Set Vertex Color
   id node

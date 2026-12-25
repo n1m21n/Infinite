@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Emboss: a starting patch for the Emboss node
 node 1 Effects emboss
   id node

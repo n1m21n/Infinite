@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Proximity Lines: a starting patch for the Proximity Lines node
 node 1 3D Proximity Lines
   id node

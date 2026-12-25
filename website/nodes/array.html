@@ -123,7 +123,7 @@
           <p class="post-lede">Duplicates the input mesh in a line, or in a radial ring when Radial is on. Count (1 to 128, default 5) sets how many copies. Radial spaces them around by Radius (default 1); linear spacing uses Offset X, Y and Z (X defaults to 0.6). Rot / Step and Scale / Step add a little rotation and scale to each copy, so every copy differs from the last, and Pivot and Spin place the rotation. The Operation dropdown holds the whole mesh-operator family and opens on Array. Everyday use: repeat an object into a row, a fence, a ring of columns or a spiral. Also called a repeat, a clone or copy-and-offset.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/array.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-array">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/array.webp" alt="The Array node in Infinite, showing its inputs, controls and outputs." width="476" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/array.webp" alt="The Array node in Infinite, showing its inputs, controls and outputs." width="456" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Array is a 3D node: it builds, changes or lights geometry that Render 3D turns into a picture. It takes 3D shape in and gives 3D shape out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> geo</li><li><span class="np-kind" data-kind="3D shape">3D shape</span> guide</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">operation</th><td>Transform, Array, Subdivide, Solidify, Extrude, Wireframe, Triangulate, Normals …</td><td>1</td></tr><tr><th scope="row">count</th><td>1 to 128</td><td>5</td></tr><tr><th scope="row">offset x</th><td>-2 to 2</td><td>0.600000024</td></tr><tr><th scope="row">offset y</th><td>-2 to 2</td><td>0</td></tr><tr><th scope="row">offset z</th><td>-2 to 2</td><td>0</td></tr><tr><th scope="row">rot / step</th><td>-85.944 to 85.944</td><td>0</td></tr><tr><th scope="row">scale / step</th><td>0.5 to 1.5</td><td>1</td></tr><tr><th scope="row">radial</th><td>on or off</td><td>off</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Array to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Array: a starting patch for the Array node
 node 1 3D Array
   id node
@@ -163,7 +163,7 @@ cable out 0 view</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Array on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More 3d nodes</h2><div class="rel-grid"><a class="rel-card" href="mesh-to-faces.html"><span class="mono">3D</span><b>Mesh to Faces</b></a><a class="rel-card" href="subdivide.html"><span class="mono">3D</span><b>Subdivide</b></a><a class="rel-card" href="mesh-to-edges.html"><span class="mono">3D</span><b>Mesh to Edges</b></a><a class="rel-card" href="solidify.html"><span class="mono">3D</span><b>Solidify</b></a><a class="rel-card" href="mesh-to-points.html"><span class="mono">3D</span><b>Mesh to Points</b></a><a class="rel-card" href="extrude.html"><span class="mono">3D</span><b>Extrude</b></a><a class="rel-card" href="difference.html"><span class="mono">3D</span><b>Difference</b></a><a class="rel-card" href="wireframe.html"><span class="mono">3D</span><b>Wireframe</b></a></div></section>
       </div>

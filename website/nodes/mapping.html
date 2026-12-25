@@ -123,7 +123,7 @@
           <p class="post-lede">Changes how a material&#x27;s texture maps are looked up on a surface without altering the mesh itself, UV, Generated, or Object coordinate space, plus per-axis offset, rotation, scale, and a triplanar-blend control.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/mapping.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-mapping">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/mapping.webp" alt="The Mapping node in Infinite, showing its inputs, controls and outputs." width="476" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/mapping.webp" alt="The Mapping node in Infinite, showing its inputs, controls and outputs." width="408" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Mapping is a 3D node: it builds, changes or lights geometry that Render 3D turns into a picture. It takes 3D shape in and gives 3D shape out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> geo</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">space</th><td>UV, Generated, Object</td><td>0</td></tr><tr><th scope="row">x</th><td>-4 to 4</td><td>0</td></tr><tr><th scope="row">y</th><td>-4 to 4</td><td>0</td></tr><tr><th scope="row">z</th><td>-180 to 180</td><td>0</td></tr><tr><th scope="row">x</th><td>0.05 to 8</td><td>1</td></tr><tr><th scope="row">y</th><td>0.05 to 8</td><td>1</td></tr><tr><th scope="row">breakup</th><td>0 to 1</td><td>0</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Mapping to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Mapping: a starting patch for the Mapping node
 node 1 3D Mapping
   id node
@@ -158,7 +158,7 @@ cable out 0 view</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Mapping on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More 3d nodes</h2><div class="rel-grid"><a class="rel-card" href="audio-ribbon.html"><span class="mono">3D</span><b>Audio Ribbon</b></a><a class="rel-card" href="particle-system.html"><span class="mono">3D</span><b>Particle System</b></a><a class="rel-card" href="audio-displacement.html"><span class="mono">3D</span><b>Audio Displacement</b></a><a class="rel-card" href="cloth.html"><span class="mono">3D</span><b>Cloth</b></a><a class="rel-card" href="displacement.html"><span class="mono">3D</span><b>Displacement</b></a><a class="rel-card" href="join-geometry.html"><span class="mono">3D</span><b>Join Geometry</b></a><a class="rel-card" href="material.html"><span class="mono">3D</span><b>Material</b></a><a class="rel-card" href="metaballs.html"><span class="mono">3D</span><b>Metaballs</b></a></div></section>
       </div>

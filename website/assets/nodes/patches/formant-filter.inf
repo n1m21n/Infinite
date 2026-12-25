@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Formant Filter: a starting patch for the Formant Filter node
 node 1 AudioEffects Formant Filter
   id node

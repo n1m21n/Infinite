@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # 3D View: a starting patch for the 3D View node
 node 1 3D 3D View
   id node

@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Triangulate: a starting patch for the Triangulate node
 node 1 3D Triangulate
   id node

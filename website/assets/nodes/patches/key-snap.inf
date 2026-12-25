@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Key-Snap: a starting patch for the Key-Snap node
 node 1 AudioEffects Key-Snap
   id node

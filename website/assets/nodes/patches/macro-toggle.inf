@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Macro Toggle: a starting patch for the Macro Toggle node
 node 1 Macros Macro Toggle
   id node

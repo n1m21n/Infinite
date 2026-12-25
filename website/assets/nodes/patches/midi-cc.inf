@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # MIDI CC: a starting patch for the MIDI CC node
 node 1 Modulators MIDI CC
   id node

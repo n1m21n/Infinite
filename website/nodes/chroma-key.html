@@ -123,7 +123,7 @@
           <p class="post-lede">Removes a chosen key colour, green-screen or blue-screen style, matching it in a way that ignores brightness. Tolerance and Softness shape the edge, Spill Removal tames colour-cast fringes, and the show option previews the matte instead of the keyed picture.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/chroma-key.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-chroma-key">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#818CF8"><img src="../assets/nodes/hd/chroma-key.webp" alt="The Chroma Key node in Infinite, showing its inputs, controls and outputs." width="476" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#818CF8"><img src="../assets/nodes/hd/chroma-key.webp" alt="The Chroma Key node in Infinite, showing its inputs, controls and outputs." width="474" height="720" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Chroma Key is a compositing node: it layers, masks and routes pictures. It takes picture in and gives picture out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> input</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">tolerance</th><td>0 to 0.5</td><td>0.0799999982</td></tr><tr><th scope="row">softness</th><td>0.001 to 0.4</td><td>0.0599999987</td></tr><tr><th scope="row">spill removal</th><td>0 to 1</td><td>0.5</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Chroma Key to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Chroma Key: a starting patch for the Chroma Key node
 node 1 Compositing chroma key
   id node
@@ -153,9 +153,9 @@ cable out 0 node</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Chroma Key on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
-        <section class="post-related" aria-label="More nodes"><h2>More compositing nodes</h2><div class="rel-grid"><a class="rel-card" href="luma-key.html"><span class="mono">Compositing</span><b>Luma Key</b></a><a class="rel-card" href="lookup.html"><span class="mono">Compositing</span><b>Lookup</b></a><a class="rel-card" href="premultiply.html"><span class="mono">Compositing</span><b>Premultiply</b></a><a class="rel-card" href="lut.html"><span class="mono">Compositing</span><b>LUT</b></a><a class="rel-card" href="alpha-levels.html"><span class="mono">Compositing</span><b>Alpha Levels</b></a><a class="rel-card" href="gradient-map.html"><span class="mono">Compositing</span><b>Gradient Map</b></a><a class="rel-card" href="alpha-from-luma.html"><span class="mono">Compositing</span><b>Alpha From Luma</b></a><a class="rel-card" href="color-adjustments.html"><span class="mono">Compositing</span><b>Color Adjustments</b></a></div></section>
+        <section class="post-related" aria-label="More nodes"><h2>More compositing nodes</h2><div class="rel-grid"><a class="rel-card" href="luma-key.html"><span class="mono">Compositing</span><b>Luma Key</b></a><a class="rel-card" href="lookup.html"><span class="mono">Compositing</span><b>Lookup</b></a><a class="rel-card" href="premultiply.html"><span class="mono">Compositing</span><b>Premultiply</b></a><a class="rel-card" href="alpha-levels.html"><span class="mono">Compositing</span><b>Alpha Levels</b></a><a class="rel-card" href="alpha-from-luma.html"><span class="mono">Compositing</span><b>Alpha From Luma</b></a><a class="rel-card" href="alpha-invert.html"><span class="mono">Compositing</span><b>Alpha Invert</b></a><a class="rel-card" href="set-alpha.html"><span class="mono">Compositing</span><b>Set Alpha</b></a><a class="rel-card" href="opacity.html"><span class="mono">Compositing</span><b>Opacity</b></a></div></section>
       </div>
     </article>
   </main>

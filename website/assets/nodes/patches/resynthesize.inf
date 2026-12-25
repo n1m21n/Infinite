@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Resynthesize: a starting patch for the Resynthesize node
 node 1 Effects Resynthesize
   id node

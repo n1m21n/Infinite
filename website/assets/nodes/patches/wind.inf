@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Wind: a starting patch for the Wind node
 node 1 Synths Wind
   id node

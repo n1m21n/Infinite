@@ -123,7 +123,7 @@
           <p class="post-lede">A helical tube spiralling around an axis, the Geometry node set to Helix. Here the Tube control is labelled Wire (its radius), Knot P is Turns (1 to 8, default 2) and Knot Q is Height (1 to 8, default 3). Everyday use: a spring, a coil, a DNA strand or a screw thread. Also called a spiral, a coil or a spring.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/helix.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-helix">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/helix.webp" alt="The Helix node in Infinite, showing its inputs, controls and outputs." width="476" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/helix.webp" alt="The Helix node in Infinite, showing its inputs, controls and outputs." width="450" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Helix is a 3D node: it builds, changes or lights geometry that Render 3D turns into a picture. It takes picture in and gives 3D shape out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> texture</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">shape</th><td>Plane, Cube, Sphere, Icosphere, Torus, Cylinder, Cone, Torus Knot …</td><td>12</td></tr><tr><th scope="row">detail</th><td>2 to 96</td><td>24</td></tr><tr><th scope="row">sides</th><td>3 to 64</td><td>16</td></tr><tr><th scope="row">wire</th><td>0.02 to 0.95</td><td>0.400000006</td></tr><tr><th scope="row">turns</th><td>1 to 8</td><td>2</td></tr><tr><th scope="row">height</th><td>1 to 8</td><td>3</td></tr><tr><th scope="row">bevel</th><td>0 to 1</td><td>0</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Helix to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Helix: a starting patch for the Helix node
 node 1 3D Helix
   id node
@@ -158,7 +158,7 @@ cable out 0 view</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Helix on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More 3d nodes</h2><div class="rel-grid"><a class="rel-card" href="prism.html"><span class="mono">3D</span><b>Prism</b></a><a class="rel-card" href="supershape.html"><span class="mono">3D</span><b>Supershape</b></a><a class="rel-card" href="pyramid.html"><span class="mono">3D</span><b>Pyramid</b></a><a class="rel-card" href="tetrahedron.html"><span class="mono">3D</span><b>Tetrahedron</b></a><a class="rel-card" href="tube.html"><span class="mono">3D</span><b>Tube</b></a><a class="rel-card" href="octahedron.html"><span class="mono">3D</span><b>Octahedron</b></a><a class="rel-card" href="capsule.html"><span class="mono">3D</span><b>Capsule</b></a><a class="rel-card" href="dodecahedron.html"><span class="mono">3D</span><b>Dodecahedron</b></a></div></section>
       </div>

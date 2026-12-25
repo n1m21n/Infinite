@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Pitch Bend: a starting patch for the Pitch Bend node
 node 1 Notes Pitch Bend
   id node

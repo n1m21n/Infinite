@@ -123,7 +123,7 @@
           <p class="post-lede">Converts an image into a point cloud, one particle per sampled pixel on a density grid, with brightness pushing each point out of a flat plane by a depth amount, and darker pixels dropped entirely so a cutout image reads as a shape.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/image-to-points.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-image-to-points">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/image-to-points.webp" alt="The Image to Points node in Infinite, showing its inputs, controls and outputs." width="476" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/image-to-points.webp" alt="The Image to Points node in Infinite, showing its inputs, controls and outputs." width="384" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Image to Points is a 3D node: it builds, changes or lights geometry that Render 3D turns into a picture. It takes picture in and gives 3D shape out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> input</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">density</th><td>4 to 400</td><td>96</td></tr><tr><th scope="row">width</th><td>0.1 to 8</td><td>2</td></tr><tr><th scope="row">height</th><td>0.1 to 8</td><td>2</td></tr><tr><th scope="row">from</th><td>Luminance, Red, Alpha, Flat</td><td>0</td></tr><tr><th scope="row">depth scale</th><td>-4 to 4</td><td>0.5</td></tr><tr><th scope="row">point size</th><td>0.01 to 4</td><td>1</td></tr><tr><th scope="row">threshold</th><td>0 to 1</td><td>0.0500000007</td></tr><tr><th scope="row">use image colour</th><td>on or off</td><td>on</td></tr><tr><th scope="row">size from luma</th><td>-1 to 1</td><td>0</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Image to Points to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Image to Points: a starting patch for the Image to Points node
 node 1 3D Image to Points
   id node
@@ -158,7 +158,7 @@ cable out 0 view</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Image to Points on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More 3d nodes</h2><div class="rel-grid"><a class="rel-card" href="resynthesize-3d.html"><span class="mono">3D</span><b>Resynthesize 3D</b></a><a class="rel-card" href="depth-projection.html"><span class="mono">3D</span><b>Depth Projection</b></a><a class="rel-card" href="metaballs.html"><span class="mono">3D</span><b>Metaballs</b></a><a class="rel-card" href="curve.html"><span class="mono">3D</span><b>Curve</b></a><a class="rel-card" href="join-geometry.html"><span class="mono">3D</span><b>Join Geometry</b></a><a class="rel-card" href="instance-on-points.html"><span class="mono">3D</span><b>Instance on Points</b></a><a class="rel-card" href="cloth.html"><span class="mono">3D</span><b>Cloth</b></a><a class="rel-card" href="set-vertex-color.html"><span class="mono">3D</span><b>Set Vertex Color</b></a></div></section>
       </div>

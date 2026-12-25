@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Radial Blur: a starting patch for the Radial Blur node
 node 1 Effects radialblur
   id node

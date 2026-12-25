@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Audio Meter: a starting patch for the Audio Meter node
 node 1 Utility Audio Meter
   id node

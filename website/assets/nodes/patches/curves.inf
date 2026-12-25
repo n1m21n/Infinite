@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Curves: a starting patch for the Curves node
 node 1 Compositing Curves
   id node

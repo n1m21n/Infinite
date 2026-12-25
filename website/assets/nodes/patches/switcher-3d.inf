@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Switcher 3D: a starting patch for the Switcher 3D node
 node 1 3D Switcher 3D
   id node

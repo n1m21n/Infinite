@@ -123,16 +123,16 @@
           <p class="post-lede">Carries up to eight geometry inputs through one pin into Render 3D, so a scene is not limited to four geometry pins. Each input keeps its own material, texture and transform.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/group-3d.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-group-3d">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/group-3d.webp" alt="The Group 3D node in Infinite, showing its inputs, controls and outputs." width="806" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/group-3d.webp" alt="The Group 3D node in Infinite, showing its inputs, controls and outputs." width="1231" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Group 3D is a 3D node: it builds, changes or lights geometry that Render 3D turns into a picture. It takes 3D shape in and gives 3D shape out.</p>
           <h2 id="try-it">Try it</h2><p>Gather a whole scene into one cable and send it to Render 3D.</p><p class="np-chain" aria-label="A chain that uses this node"><a class="np-step" href="sphere.html">Sphere</a><span class="np-arrow" aria-hidden="true">&rarr;</span><a class="np-step" href="group-3d.html">Group 3D</a><span class="np-arrow" aria-hidden="true">&rarr;</span><a class="np-step" href="render-3d.html">Render 3D</a></p>
           <h2 id="io">Inputs and outputs</h2>
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> geo A</li><li><span class="np-kind" data-kind="3D shape">3D shape</span> geo B</li><li><span class="np-kind" data-kind="3D shape">3D shape</span> geo C</li><li><span class="np-kind" data-kind="3D shape">3D shape</span> geo D</li><li><span class="np-kind" data-kind="3D shape">3D shape</span> geo E</li><li><span class="np-kind" data-kind="3D shape">3D shape</span> geo F</li><li><span class="np-kind" data-kind="3D shape">3D shape</span> geo G</li><li><span class="np-kind" data-kind="3D shape">3D shape</span> geo H</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> out</li></ul></div></div>
-          
+          <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">move x</th><td>-3 to 3</td><td>0</td></tr><tr><th scope="row">move y</th><td>-3 to 3</td><td>0</td></tr><tr><th scope="row">move z</th><td>-3 to 3</td><td>0</td></tr><tr><th scope="row">rotate x</th><td>-180 to 180</td><td>0</td></tr><tr><th scope="row">rotate y</th><td>-180 to 180</td><td>0</td></tr><tr><th scope="row">rotate z</th><td>-180 to 180</td><td>0</td></tr><tr><th scope="row">scale</th><td>0.05 to 4</td><td>1</td></tr><tr><th scope="row">pivot x</th><td>-3 to 3</td><td>0</td></tr><tr><th scope="row">pivot y</th><td>-3 to 3</td><td>0</td></tr><tr><th scope="row">pivot z</th><td>-3 to 3</td><td>0</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Group 3D to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Group 3D: a starting patch for the Group 3D node
 node 1 3D Group 3D
   id node
@@ -173,7 +173,7 @@ cable out 0 view</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Group 3D on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More 3d nodes</h2><div class="rel-grid"><a class="rel-card" href="fur.html"><span class="mono">3D</span><b>Fur</b></a><a class="rel-card" href="inset.html"><span class="mono">3D</span><b>Inset</b></a><a class="rel-card" href="feedback-3d.html"><span class="mono">3D</span><b>Feedback 3D</b></a><a class="rel-card" href="l-system.html"><span class="mono">3D</span><b>L-System</b></a><a class="rel-card" href="edit-mesh.html"><span class="mono">3D</span><b>Edit Mesh</b></a><a class="rel-card" href="point-trails.html"><span class="mono">3D</span><b>Point Trails</b></a><a class="rel-card" href="delaunay-mesh.html"><span class="mono">3D</span><b>Delaunay Mesh</b></a><a class="rel-card" href="proximity-lines.html"><span class="mono">3D</span><b>Proximity Lines</b></a></div></section>
       </div>

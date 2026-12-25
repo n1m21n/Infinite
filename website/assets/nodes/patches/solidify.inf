@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Solidify: a starting patch for the Solidify node
 node 1 3D Solidify
   id node

@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Macro NumBox: a starting patch for the Macro NumBox node
 node 1 Macros Macro NumBox
   id node

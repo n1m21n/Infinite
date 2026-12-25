@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Alpha Levels: a starting patch for the Alpha Levels node
 node 1 Compositing alpha levels
   id node

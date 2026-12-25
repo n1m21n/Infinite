@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Bouncing Balls: a starting patch for the Bouncing Balls node
 node 1 Notes Bouncing Balls
   id node

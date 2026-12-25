@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Quantizer: a starting patch for the Quantizer node
 node 1 Notes Quantizer
   id node

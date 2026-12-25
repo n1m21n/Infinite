@@ -123,7 +123,7 @@
           <p class="post-lede">Marks a subset of faces so the operations after it act on just those. Mode picks the test: All, By index (a start and a stride), By position (between two values on an X, Y or Z axis), By normal (faces pointing within a facing threshold, with a sign), Random (a chance) or By radius (within a distance of a centre). Invert flips the selection and Add to Selection unions it with what was already selected. Mesh operators act on the marked faces when Selection only is on. The older Delete, Transform and Extrude Selected nodes are deprecated; use Selection only instead. Everyday use: pick only the top of a box, or a random scatter of faces, to change. Also called face selection.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/select.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-select">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/select.webp" alt="The Select node in Infinite, showing its inputs, controls and outputs." width="476" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/select.webp" alt="The Select node in Infinite, showing its inputs, controls and outputs." width="462" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Select is a 3D node: it builds, changes or lights geometry that Render 3D turns into a picture. It takes 3D shape in and gives 3D shape out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> geo</li><li><span class="np-kind" data-kind="3D shape">3D shape</span> guide</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">operation</th><td>Transform, Array, Subdivide, Solidify, Extrude, Wireframe, Triangulate, Normals …</td><td>13</td></tr><tr><th scope="row">axis</th><td>x, y, z</td><td>1</td></tr><tr><th scope="row">mode</th><td>All, By index, By position, By normal, Random, By radius</td><td>3</td></tr><tr><th scope="row">facing</th><td>-1 to 1</td><td>0.5</td></tr><tr><th scope="row">sign</th><td>-1 to 1</td><td>1</td></tr><tr><th scope="row">invert</th><td>on or off</td><td>off</td></tr><tr><th scope="row">add to selection</th><td>on or off</td><td>off</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Select to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Select: a starting patch for the Select node
 node 1 3D Select
   id node
@@ -163,7 +163,7 @@ cable out 0 view</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Select on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More 3d nodes</h2><div class="rel-grid"><a class="rel-card" href="screw.html"><span class="mono">3D</span><b>Screw</b></a><a class="rel-card" href="delete.html"><span class="mono">3D</span><b>Delete</b></a><a class="rel-card" href="mirror.html"><span class="mono">3D</span><b>Mirror</b></a><a class="rel-card" href="smooth.html"><span class="mono">3D</span><b>Smooth</b></a><a class="rel-card" href="twist.html"><span class="mono">3D</span><b>Twist</b></a><a class="rel-card" href="3d-view.html"><span class="mono">3D</span><b>3D View</b></a><a class="rel-card" href="explode.html"><span class="mono">3D</span><b>Explode</b></a><a class="rel-card" href="armature.html"><span class="mono">3D</span><b>Armature</b></a></div></section>
       </div>

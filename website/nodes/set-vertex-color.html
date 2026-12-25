@@ -123,7 +123,7 @@
           <p class="post-lede">Writes colour onto each element: vertex colour on a mesh, or per-particle colour on a point cloud, whichever the input carries. Source picks where the colour comes from: one flat colour, a two-colour ramp, random per element, a texture sampled at each element&#x27;s UV, or the swatches of a Palette node. Render 3D reads it without being told.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/set-vertex-color.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-set-vertex-color">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/set-vertex-color.webp" alt="The Set Vertex Color node in Infinite, showing its inputs, controls and outputs." width="476" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/set-vertex-color.webp" alt="The Set Vertex Color node in Infinite, showing its inputs, controls and outputs." width="653" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Set Vertex Color is a 3D node: it builds, changes or lights geometry that Render 3D turns into a picture. It takes 3D shape, picture and colour palette in and gives 3D shape out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> geo</li><li><span class="np-kind" data-kind="picture">picture</span> texture</li><li><span class="np-kind" data-kind="colour palette">colour palette</span> palette</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">source</th><td>Flat, Position, Normal, Index, Random, Palette, Texture</td><td>0</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Set Vertex Color to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Set Vertex Color: a starting patch for the Set Vertex Color node
 node 1 3D Set Vertex Color
   id node
@@ -163,7 +163,7 @@ cable out 0 view</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Set Vertex Color on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More 3d nodes</h2><div class="rel-grid"><a class="rel-card" href="instance-on-points.html"><span class="mono">3D</span><b>Instance on Points</b></a><a class="rel-card" href="wrap.html"><span class="mono">3D</span><b>Wrap</b></a><a class="rel-card" href="curve.html"><span class="mono">3D</span><b>Curve</b></a><a class="rel-card" href="field-modifier.html"><span class="mono">3D</span><b>Field Modifier</b></a><a class="rel-card" href="depth-projection.html"><span class="mono">3D</span><b>Depth Projection</b></a><a class="rel-card" href="field-primitive.html"><span class="mono">3D</span><b>Field Primitive</b></a><a class="rel-card" href="image-to-points.html"><span class="mono">3D</span><b>Image to Points</b></a><a class="rel-card" href="distribute-points-on-faces.html"><span class="mono">3D</span><b>Distribute Points on Faces</b></a></div></section>
       </div>

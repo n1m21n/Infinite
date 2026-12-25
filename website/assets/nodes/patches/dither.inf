@@ -1,6 +1,6 @@
 infinite-patch 1
-rev 2
-# dither: a starting patch for the dither node
+rev 3
+# Dither: a starting patch for the Dither node
 node 1 Compositing dither
   id node
   pos 520 300

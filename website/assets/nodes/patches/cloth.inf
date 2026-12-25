@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Cloth: a starting patch for the Cloth node
 node 1 3D Cloth
   id node

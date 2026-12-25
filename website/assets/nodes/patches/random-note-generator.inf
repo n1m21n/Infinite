@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Random Note Generator: a starting patch for the Random Note Generator node
 node 1 Notes Random Note Generator
   id node

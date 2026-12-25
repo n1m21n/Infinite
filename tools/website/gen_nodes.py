@@ -18,7 +18,12 @@ import html, json, os, re, subprocess, sys, tempfile
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 W = os.path.join(ROOT, "website")
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
-BIN = os.path.join(ROOT, "build/Infinite.app/Contents/MacOS/Infinite")
+# The released app is the source of truth. INFINITE_BIN names another copy; it is only ever run headless.
+BIN = next((b for b in (os.environ.get("INFINITE_BIN"), os.path.join(ROOT, "build/Infinite.app/Contents/MacOS/Infinite"),
+                        os.path.expanduser("~/Desktop/Infinite.app/Contents/MacOS/Infinite"), "/Applications/Infinite.app/Contents/MacOS/Infinite")
+            if b and os.path.exists(b)), os.path.join(ROOT, "build/Infinite.app/Contents/MacOS/Infinite"))
+# Registered types that are not in the app's own node menu: right-click actions, the group box and two unfinished nodes.
+HIDDEN = {"Delete Selected", "Transform Selected", "Extrude Selected", "Group", "Field Graph", "Brain Source", "Brain Sculpt"}
 BASE = "https://infinitedevices.org/"
 sys.path.insert(0, os.path.join(ROOT, "tools", "manual"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -53,6 +58,9 @@ PRETTY = {"gaussianblur": "Gaussian Blur", "boxblur": "Box Blur", "motionblur": 
           "Alpha invert": "Alpha Invert", "Alpha from luma": "Alpha From Luma", "Alpha levels": "Alpha Levels", "Chroma key": "Chroma Key",
           "Luma key": "Luma Key", "Normal map": "Normal Map", "Edge sobel": "Edge Sobel", "Edge outline": "Edge Outline",
           "Color adjustments": "Color Adjustments", "FieldPixel": "Field Pixel"}
+# v2.4.0 stores every effect name in lower case; the older mixed-case spellings above still resolve.
+PRETTY.update({k.lower(): v for k, v in list(PRETTY.items()) if k != "FieldPixel"})
+PRETTY.update({"hsb hsl": "HSB HSL"})
 # a marquee name whose Field Guide card is filed under another name
 CARD_ALIAS = {"geometry": "geometryprimitives", "bloom": "bloomdiffuseglow", "diffuseglow": "bloomdiffuseglow", "gaussianblur": "gaussianboxblur",
               "boxblur": "gaussianboxblur", "feedback": "feedbacktrails", "trails": "feedbacktrails", "metallic": "metallicresonator",
@@ -77,16 +85,74 @@ def engine(refresh=False):
                          "modulatable": [{k: m.get(k) for k in ("key", "label", "min", "max")} for m in t["modulatable"]]})
         os.makedirs(DATA, exist_ok=True)
         json.dump(keep, open(p, "w"), indent=0, ensure_ascii=False)
-    return {NORM(t["type"]): t for t in json.load(open(p))}
+    return Types(json.load(open(p)))
 
 
-# nodes the engine has but the marquee list (website/nodes.js, a dated census) does not name yet; they get pages like every other node
-EXTRA = ["Sketch", "Sketch 3D", "Field Notes", "FM", "String", "Partials", "Convolution Reverb", "Saturator"]
+class Types:
+    """Engine types by name and family. Three pairs differ only by capitals (Transform and transform, Extrude and extrude,
+    Invert and invert), so the name alone is not a key."""
+    def __init__(self, rows):
+        self.rows = [t for t in rows if t["type"] not in HIDDEN]
+        self.by = {(NORM(t["type"]), t["category"]): t for t in self.rows}
+
+    def get(self, name, cat):
+        return self.by[(NORM(name), cat)]
 
 
-def library():
-    s = open(os.path.join(W, "nodes.js"), encoding="utf-8").read()
-    return json.loads(re.search(r"NODE_LIBRARY = (\[.*?\]);", s, re.S).group(1))
+def title(t):
+    """The words a person would say: 'oil paint' reads Oil Paint, 'LFO' stays LFO."""
+    n = t["type"]
+    return PRETTY.get(n) or (n.title() if n == n.lower() else n)
+
+
+def library(types=None):
+    """[name, family] in the site's order. With the engine's types it is brought up to date first: new nodes are added after
+    their family's last entry, nodes the app dropped are taken out, and website/nodes.js is rewritten."""
+    p = os.path.join(W, "nodes.js")
+    s = open(p, encoding="utf-8").read()
+    m = re.search(r"NODE_LIBRARY = (\[.*?\]);", s, re.S)
+    lib = json.loads(m.group(1))
+    if types is None:
+        return lib
+    out = [[n, c] for n, c in lib if (NORM(n), c) in types.by]
+    have = {(NORM(n), c) for n, c in out}
+    for t in types.rows:
+        k = (NORM(t["type"]), t["category"])
+        if k in have:
+            continue
+        at = max([i for i, x in enumerate(out) if x[1] == t["category"]], default=len(out) - 1) + 1
+        out.insert(at, [t["type"], t["category"]]); have.add(k)
+    lines, row = [], ""
+    for x in out:
+        j = json.dumps(x, ensure_ascii=False, separators=(",", ":")) + ","
+        if len(row) + len(j) > 200:
+            lines.append(row); row = ""
+        row += j
+    lines.append(row.rstrip(","))
+    s2 = s[:m.start(1)] + "[" + "\n".join(lines) + "]" + s[m.end(1):]
+    if s2 != s:
+        open(p, "w", encoding="utf-8").write(s2)
+    return out
+
+
+def app_guide(refresh=False):
+    """The app's own Node Field Guide (infinite docs nodes), the newest wording for every node: {name: (chapter, text, try, chain)}."""
+    p = os.path.join(DATA, "app_guide.json")
+    if refresh or not os.path.exists(p):
+        md = subprocess.run([BIN, "--cli", "docs", "nodes"], capture_output=True, text=True, timeout=120, stdin=subprocess.DEVNULL).stdout
+        out, chapter = {}, ""
+        for block in re.split(r"\n(?=##+ )", md):
+            head, _, body = block.partition("\n")
+            if head.startswith("## "):
+                chapter = head[3:].strip(); continue
+            if not head.startswith("### "):
+                continue
+            tr = re.search(r"^Try: (.*)$", body, re.M); ch = re.search(r"^Chain: (.*)$", body, re.M)
+            text = " ".join(l for l in body.split("\n") if l.strip() and not l.startswith(("Try: ", "Chain: "))).strip()
+            text = re.sub(r"^[A-Z0-9 &/,+()-]+ · [A-Z0-9 &/,+()→·-]+?\. ", "", text)
+            out[head[4:].strip()] = [chapter, text, tr and tr.group(1), ch and ch.group(1)]
+        json.dump(out, open(p, "w"), indent=0, ensure_ascii=False)
+    return json.load(open(p))
 
 
 def guide_cards():
@@ -99,6 +165,11 @@ def guide_cards():
         name, tag, desc, tryit, chain = c[0], c[1], c[2], c[3], c[4]
         for part in [name] + re.split(r" / |, | & | \+ |/", name):
             out.setdefault(NORM(part), (chapter, desc, tryit, chain))
+    new = json.load(open(os.path.join(DATA, "new_cards.json"), encoding="utf-8"))   # nodes the app's guide does not cover yet; keys are exact engine names
+    out.update({"=" + k: tuple(v) for k, v in new.items()})
+    for name, c in app_guide().items():          # nodes newer than the manual's own card files
+        for part in [name] + re.split(r" / |, | & | \+ |/", name):
+            out.setdefault(NORM(part), tuple(c))
     p = os.path.join(DATA, "pdf_cards.json")
     if os.path.exists(p):
         for k, v in json.load(open(p)).items():
@@ -164,11 +235,18 @@ def build_patch(t, label):
     me = p.add(t["category"], t["type"], X, Y, "node")
     srcs = []
     seen = {}
+    shade = t["category"] == "Shader"
     for i in t["inputs"][:4]:
         k = i["kind"]
+        if i.get("label") == "wind":      # takes only a Wind Field, and the node works without one
+            continue
+        if shade:                         # shading nodes take only other shading nodes: a coordinate into the first pin
+            if not srcs:
+                srcs.append(p.add("Shader", "Shade Coord", 0, Y, "coord")); p.wires.append("cable node %d coord" % i["slot"])
+            continue
         if k not in SRC:
             continue
-        cat, typ = SRC[k]
+        cat, typ = ("3D", "Terrain") if i.get("label") in ("terrain", "ground") else SRC[k]
         if k in ("camera", "light", "environment") and t["type"] != "Render 3D":
             continue
         y = Y + len(srcs) * 290 - (80 if len(t["inputs"]) > 1 else 0)
@@ -186,7 +264,11 @@ def build_patch(t, label):
         srcs.append(sid)
     outk = t["outputs"][0]["kind"] if t["outputs"] else None
     sx = X + 560
-    if outk == "image":
+    if shade:                             # and end in a Material's field input, on something round
+        p.add("3D", "Sphere", X, Y - 290, "ball"); p.add("3D", "Material", sx, Y, "skin"); p.add("3D", "Render 3D", sx + 560, Y, "view")
+        p.wires += ["geo skin 0 ball", "cable skin 11 node", "geo view 0 skin"]
+        p.add("Utility", "Output", sx + 1120, Y, "out"); p.wires.append("cable out 0 view")
+    elif outk == "image":
         p.add("Utility", "Output", sx, Y, "out"); p.wires.append("cable out 0 node")
     elif outk == "geometry":
         p.add("3D", "Render 3D", sx, Y, "view"); p.wires.append("geo view 0 node")
@@ -216,13 +298,21 @@ def build_patch(t, label):
     return p.text()
 
 
+class NoEngine(Exception):
+    pass
+
+
 def validate(text):
     with tempfile.NamedTemporaryFile("w", suffix=".inf", delete=False) as f:
         f.write(text)
     try:
         r = subprocess.run([BIN, "--validate", f.name], capture_output=True, text=True, timeout=120, stdin=subprocess.DEVNULL)
+        if not r.stdout.strip():     # the app never got as far as reading the patch (no graphics chip, say): that is not the patch's fault
+            raise NoEngine((r.stderr or "no answer").strip()[:200])
         j = json.loads(r.stdout.strip().split("\n")[-1])
         return r.returncode == 0 and j.get("ok"), "; ".join("%s %s" % (x.get("code"), x.get("message")) for x in j.get("errors", []))[:200]
+    except NoEngine:
+        raise
     except Exception as x:
         return False, str(x)[:120]
     finally:
@@ -348,22 +438,24 @@ def build():
     refresh = "--refresh" in sys.argv
     if refresh or not os.path.exists(os.path.join(DATA, "pdf_cards.json")):
         refresh_pdf_cards()
+    if refresh:
+        app_guide(True)
     types, cards = engine(refresh), guide_cards()
     pages_txt = pdf_pages()
-    lib = library()
-    listed = {NORM(n) for n, _ in lib}
-    lib += [(n, types[NORM(n)]["category"]) for n in EXTRA if NORM(n) in types and NORM(n) not in listed]
+    lib = library(types)
     items = []
     for name, cat in lib:
-        t = types[NORM(name)]
-        disp = PRETTY.get(name, name)
-        card = cards.get(NORM(name)) or cards.get(CARD_ALIAS.get(NORM(name), "-")) or cards.get(NORM(disp))
+        t = types.get(name, cat)
+        disp = PRETTY.get(name) or title(t)
+        card = cards.get("=" + t["type"]) or cards.get(NORM(name)) or cards.get(CARD_ALIAS.get(NORM(name), "-")) or cards.get(NORM(disp))
         ctr = controls(t)
         desc = card[1].strip() if card else fallback_desc(disp, t, ctr)
         items.append({"name": disp, "type": t["type"], "slug": slug(disp), "cat": cat, "t": t, "ctr": ctr, "desc": desc, "card": card, "guide": bool(card)})
-    # one slug per node
+    # one slug per node; where two share a name, the address people already link to keeps its owner
     seen = {}
     for it in items:
+        if it["slug"] == "extrude" and it["cat"] == "Effects":
+            it["slug"] = "extrude-effects"
         if it["slug"] in seen:
             it["slug"] += "-" + slug(it["cat"])
         seen[it["slug"]] = it
@@ -372,15 +464,28 @@ def build():
     byslug = {it["slug"]: it for it in items}
     bynorm = {NORM(it["name"]): it for it in items}
     bynorm.update({NORM(it["type"]): it for it in items})
+    bynorm.update({(NORM(it["name"]), it["cat"]): it for it in items})
     shots_ok = shots(items)
     bad = []
-    for it in items:
+    from concurrent.futures import ThreadPoolExecutor
+    texts = [build_patch(it["t"], it["name"]) for it in items]
+    # the same text checked by the same app gets the same answer, so good answers are remembered between runs
+    import hashlib
+    stamp = "%s %d" % (BIN, os.stat(BIN).st_mtime_ns)
+    memo = os.path.join(tempfile.gettempdir(), "infinite-patch-ok.json")
+    known = set(json.load(open(memo))) if os.path.exists(memo) else set()
+    mark = lambda x: hashlib.sha256((stamp + x).encode()).hexdigest()
+    try:
+        with ThreadPoolExecutor(3) as pool:
+            verdicts = list(pool.map(lambda x: (False, "no patch") if not x else (True, "") if mark(x) in known else validate(x), texts))
+        json.dump([mark(x) for x, v in zip(texts, verdicts) if v[0]], open(memo, "w"))
+    except NoEngine as x:
+        sys.exit("gen_nodes: the app could not check patches (%s). Nothing was changed." % x)
+    for it, txt, (ok, why) in zip(items, texts, verdicts):
         p = os.path.join(W, "assets/nodes/patches", it["slug"] + ".inf")
         if not os.path.exists(BIN) and os.path.exists(p):
             it["patch"] = open(p, encoding="utf-8").read()
         else:
-            txt = build_patch(it["t"], it["name"])
-            ok, why = validate(txt) if txt else (False, "no patch")
             it["patch"] = txt if ok else None
             if ok:
                 open(p, "w", encoding="utf-8").write(txt)
@@ -429,7 +534,7 @@ def shots(items):
     out = os.path.join(W, "assets/nodes/hd")
     for it in items:
         # Category first: Invert (Modulators) and invert (Compositing) are separate pictures; the plain name is for the rest.
-        f = files.get(NORM(f"{it['name']} ({it['cat']})")) or files.get(NORM(it["type"])) or files.get(NORM(it["name"]))
+        f = files.get(NORM(f"{it['type']} ({it['cat']})")) or files.get(NORM(f"{it['name']} ({it['cat']})")) or files.get(NORM(it["type"])) or files.get(NORM(it["name"]))
         if not f:
             it["shot"] = None; continue
         fs = re.sub(r"[^a-z0-9]+", "-", f[:-4].lower()).strip("-")
@@ -452,10 +557,12 @@ def chain_html(it, bynorm, prefix=""):
     ch = it["card"][3] if it["card"] else None
     if not ch:
         return ""
+    if isinstance(ch, str):
+        ch = [x.strip() for x in re.split(r"→|->", ch) if x.strip()]
     out = []
     for step in ch:
         base = re.sub(r"\s*\(.*\)$", "", step).strip()
-        tgt = bynorm.get(NORM(base))
+        tgt = bynorm.get((NORM(base), it["cat"])) or bynorm.get(NORM(base))
         lab = e(step)
         out.append('<a class="np-step" href="%s.html">%s</a>' % (tgt["slug"], lab) if tgt else '<span class="np-step">%s</span>' % lab)
     return '<p class="np-chain" aria-label="A chain that uses this node">%s</p>' % '<span class="np-arrow" aria-hidden="true">&rarr;</span>'.join(out)

@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Humanizer: a starting patch for the Humanizer node
 node 1 Notes Humanizer
   id node

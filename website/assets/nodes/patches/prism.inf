@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Prism: a starting patch for the Prism node
 node 1 3D Prism
   id node

@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Wavetable Shaper: a starting patch for the Wavetable Shaper node
 node 1 AudioEffects Wavetable Shaper
   id node

@@ -123,7 +123,7 @@
           <p class="post-lede">Moves a point along a shape over time, Circle, Line, Figure Eight, Helix, Spiral, or Lissajous, outputting separate X, Y, Z, and progress channels, tempo-synced by default.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/path.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-path">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#A3E635"><img src="../assets/nodes/hd/path.webp" alt="The Path node in Infinite, showing its inputs, controls and outputs." width="641" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#A3E635"><img src="../assets/nodes/hd/path.webp" alt="The Path node in Infinite, showing its inputs, controls and outputs." width="402" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Path is a modulator: it makes a moving value that can drive any control on the canvas. It takes 3D shape in and gives control signal out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> curve</li><li><span class="np-kind" data-kind="3D shape">3D shape</span> geo</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="control signal">control signal</span> x</li><li><span class="np-kind" data-kind="control signal">control signal</span> y</li><li><span class="np-kind" data-kind="control signal">control signal</span> z</li><li><span class="np-kind" data-kind="control signal">control signal</span> t</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">shape</th><td>Circle, Line, Figure 8, Helix, Spiral, Lissajous</td><td>0</td></tr><tr><th scope="row">speed / beat</th><td>-2 to 2</td><td>0.25</td></tr><tr><th scope="row">phase</th><td>0 to 1</td><td>0</td></tr><tr><th scope="row">size x</th><td>0 to 3</td><td>1</td></tr><tr><th scope="row">size y</th><td>0 to 3</td><td>1</td></tr><tr><th scope="row">size z</th><td>0 to 3</td><td>1</td></tr><tr><th scope="row">ping-pong</th><td>on or off</td><td>off</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Path to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Path: a starting patch for the Path node
 node 1 Modulators Path
   id node
@@ -163,7 +163,7 @@ cable out 0 shape</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Path on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More modulators nodes</h2><div class="rel-grid"><a class="rel-card" href="midi-trigger.html"><span class="mono">Modulators</span><b>MIDI Trigger</b></a><a class="rel-card" href="geometry-table.html"><span class="mono">Modulators</span><b>Geometry Table</b></a><a class="rel-card" href="midi-cc.html"><span class="mono">Modulators</span><b>MIDI CC</b></a><a class="rel-card" href="constant.html"><span class="mono">Modulators</span><b>Constant</b></a><a class="rel-card" href="null-modulator.html"><span class="mono">Modulators</span><b>Null Modulator</b></a><a class="rel-card" href="image-analyze.html"><span class="mono">Modulators</span><b>Image Analyze</b></a><a class="rel-card" href="palette.html"><span class="mono">Modulators</span><b>Palette</b></a><a class="rel-card" href="audio-file.html"><span class="mono">Modulators</span><b>Audio File</b></a></div></section>
       </div>

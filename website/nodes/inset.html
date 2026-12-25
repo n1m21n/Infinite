@@ -123,7 +123,7 @@
           <p class="post-lede">Shrinks each face region inward by Width and raises or sinks it by Depth, leaving a wall around it, like pressing a stamp into clay. Width (0.001 to 0.5, default 0.05) is how far in, Depth (-0.5 to 0.5, default 0) how far up (negative sinks it), and Patch angle (1 to 120 degrees, default 30). Selection only (off by default) limits it to the faces marked by Select; with it off, every face is inset. Everyday use: a panel or recessed-frame look on a box. Also called a face inset or a recess.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/inset.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-inset">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/inset.webp" alt="The Inset node in Infinite, showing its inputs, controls and outputs." width="476" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/inset.webp" alt="The Inset node in Infinite, showing its inputs, controls and outputs." width="523" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Inset is a 3D node: it builds, changes or lights geometry that Render 3D turns into a picture. It takes 3D shape in and gives 3D shape out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> geo</li><li><span class="np-kind" data-kind="3D shape">3D shape</span> guide</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">operation</th><td>Transform, Array, Subdivide, Solidify, Extrude, Wireframe, Triangulate, Normals …</td><td>20</td></tr><tr><th scope="row">selection only</th><td>on or off</td><td>off</td></tr><tr><th scope="row">patch angle</th><td>1 to 120</td><td>30</td></tr><tr><th scope="row">width</th><td>0.001 to 0.5</td><td>0.0500000007</td></tr><tr><th scope="row">depth</th><td>-0.5 to 0.5</td><td>0</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Inset to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Inset: a starting patch for the Inset node
 node 1 3D Inset
   id node
@@ -163,7 +163,7 @@ cable out 0 view</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Inset on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More 3d nodes</h2><div class="rel-grid"><a class="rel-card" href="group-3d.html"><span class="mono">3D</span><b>Group 3D</b></a><a class="rel-card" href="l-system.html"><span class="mono">3D</span><b>L-System</b></a><a class="rel-card" href="fur.html"><span class="mono">3D</span><b>Fur</b></a><a class="rel-card" href="point-trails.html"><span class="mono">3D</span><b>Point Trails</b></a><a class="rel-card" href="feedback-3d.html"><span class="mono">3D</span><b>Feedback 3D</b></a><a class="rel-card" href="proximity-lines.html"><span class="mono">3D</span><b>Proximity Lines</b></a><a class="rel-card" href="edit-mesh.html"><span class="mono">3D</span><b>Edit Mesh</b></a><a class="rel-card" href="revolve.html"><span class="mono">3D</span><b>Revolve</b></a></div></section>
       </div>

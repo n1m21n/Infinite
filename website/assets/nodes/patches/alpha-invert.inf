@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Alpha Invert: a starting patch for the Alpha Invert node
 node 1 Compositing alpha invert
   id node

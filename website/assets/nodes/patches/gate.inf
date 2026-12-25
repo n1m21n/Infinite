@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Gate: a starting patch for the Gate node
 node 1 Notes Gate
   id node

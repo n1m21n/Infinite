@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Texture: a starting patch for the Texture node
 node 1 Source Texture
   id node

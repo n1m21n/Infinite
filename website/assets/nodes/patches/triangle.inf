@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Triangle: a starting patch for the Triangle node
 node 1 Source Triangle
   id node

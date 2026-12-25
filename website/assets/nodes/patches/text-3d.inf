@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Text 3D: a starting patch for the Text 3D node
 node 1 3D Text 3D
   id node

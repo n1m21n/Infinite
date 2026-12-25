@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Audio to CV: a starting patch for the Audio to CV node
 node 1 Modulators Audio to CV
   id node

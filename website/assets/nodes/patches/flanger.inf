@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Flanger: a starting patch for the Flanger node
 node 1 AudioEffects Flanger
   id node

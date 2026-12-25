@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # CV to Pitch: a starting patch for the CV to Pitch node
 node 1 Modulators CV to Pitch
   id node

@@ -123,7 +123,7 @@
           <p class="post-lede">Pushes every face outward from the mesh&#x27;s centre along its own direction, by Amount, with a different amount per face set by Seed.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/explode.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-explode">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/explode.webp" alt="The Explode node in Infinite, showing its inputs, controls and outputs." width="476" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#38BDF8"><img src="../assets/nodes/hd/explode.webp" alt="The Explode node in Infinite, showing its inputs, controls and outputs." width="523" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Explode is a 3D node: it builds, changes or lights geometry that Render 3D turns into a picture. It takes 3D shape in and gives 3D shape out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> geo</li><li><span class="np-kind" data-kind="3D shape">3D shape</span> guide</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="3D shape">3D shape</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">operation</th><td>Transform, Array, Subdivide, Solidify, Extrude, Wireframe, Triangulate, Normals …</td><td>8</td></tr><tr><th scope="row">selection only</th><td>on or off</td><td>off</td></tr><tr><th scope="row">amount</th><td>0 to 3</td><td>1</td></tr><tr><th scope="row">seed</th><td>0 to 100</td><td>0</td></tr><tr><th scope="row">by</th><td>Faces, Loose Parts</td><td>0</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Explode to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Explode: a starting patch for the Explode node
 node 1 3D Explode
   id node
@@ -163,7 +163,7 @@ cable out 0 view</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Explode on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More 3d nodes</h2><div class="rel-grid"><a class="rel-card" href="normals.html"><span class="mono">3D</span><b>Normals</b></a><a class="rel-card" href="twist.html"><span class="mono">3D</span><b>Twist</b></a><a class="rel-card" href="triangulate.html"><span class="mono">3D</span><b>Triangulate</b></a><a class="rel-card" href="smooth.html"><span class="mono">3D</span><b>Smooth</b></a><a class="rel-card" href="wireframe.html"><span class="mono">3D</span><b>Wireframe</b></a><a class="rel-card" href="mirror.html"><span class="mono">3D</span><b>Mirror</b></a><a class="rel-card" href="extrude.html"><span class="mono">3D</span><b>Extrude</b></a><a class="rel-card" href="screw.html"><span class="mono">3D</span><b>Screw</b></a></div></section>
       </div>

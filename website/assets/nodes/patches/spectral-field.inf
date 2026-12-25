@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Spectral Field: a starting patch for the Spectral Field node
 node 1 AudioEffects Spectral Field
   id node

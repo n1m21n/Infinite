@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Distribute Points on Faces: a starting patch for the Distribute Points on Faces node
 node 1 3D Distribute Points on Faces
   id node

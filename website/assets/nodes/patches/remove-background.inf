@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Remove Background: a starting patch for the Remove Background node
 node 1 Compositing Remove Background
   id node

@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Render 3D: a starting patch for the Render 3D node
 node 1 3D Render 3D
   id node

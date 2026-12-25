@@ -123,7 +123,7 @@
           <p class="post-lede">The visual mirror of Audio Analyze, reads brightness, color channels, saturation, hue, motion, and where the action is happening on screen, turning all of it into modulation.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/image-analyze.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-image-analyze">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#A3E635"><img src="../assets/nodes/hd/image-analyze.webp" alt="The Image Analyze node in Infinite, showing its inputs, controls and outputs." width="446" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#A3E635"><img src="../assets/nodes/hd/image-analyze.webp" alt="The Image Analyze node in Infinite, showing its inputs, controls and outputs." width="689" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Image Analyze is a modulator: it makes a moving value that can drive any control on the canvas. It takes picture in and gives control signal out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> input</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="control signal">control signal</span> result</li><li><span class="np-kind" data-kind="control signal">control signal</span> bright</li><li><span class="np-kind" data-kind="control signal">control signal</span> contrast</li><li><span class="np-kind" data-kind="control signal">control signal</span> red</li><li><span class="np-kind" data-kind="control signal">control signal</span> green</li><li><span class="np-kind" data-kind="control signal">control signal</span> blue</li><li><span class="np-kind" data-kind="control signal">control signal</span> sat</li><li><span class="np-kind" data-kind="control signal">control signal</span> hue</li><li><span class="np-kind" data-kind="control signal">control signal</span> motion</li><li><span class="np-kind" data-kind="control signal">control signal</span> cx</li><li><span class="np-kind" data-kind="control signal">control signal</span> cy</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">sample mode</th><td>Global Average, Point Probe, Region of Interest, Center Weighted</td><td>0</td></tr><tr><th scope="row">operation</th><td>Custom Expression, Red, Green, Blue, Alpha, Luminance, Average, Sum …</td><td>5</td></tr><tr><th scope="row">gain</th><td>0 to 8</td><td>1</td></tr><tr><th scope="row">offset</th><td>-1 to 1</td><td>0</td></tr><tr><th scope="row">power</th><td>0.1 to 5</td><td>1</td></tr><tr><th scope="row">invert</th><td>on or off</td><td>off</td></tr><tr><th scope="row">clamp 0..1</th><td>on or off</td><td>on</td></tr><tr><th scope="row">smoothing</th><td>0 to 0.99</td><td>0.349999994</td></tr><tr><th scope="row">samples / sec</th><td>1 to 60</td><td>30</td></tr><tr><th scope="row">sample res</th><td>8 to 256</td><td>64</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Image Analyze to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Image Analyze: a starting patch for the Image Analyze node
 node 1 Modulators Image Analyze
   id node
@@ -158,7 +158,7 @@ cable out 0 shape</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Image Analyze on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More modulators nodes</h2><div class="rel-grid"><a class="rel-card" href="null-modulator.html"><span class="mono">Modulators</span><b>Null Modulator</b></a><a class="rel-card" href="palette.html"><span class="mono">Modulators</span><b>Palette</b></a><a class="rel-card" href="constant.html"><span class="mono">Modulators</span><b>Constant</b></a><a class="rel-card" href="audio-file.html"><span class="mono">Modulators</span><b>Audio File</b></a><a class="rel-card" href="geometry-table.html"><span class="mono">Modulators</span><b>Geometry Table</b></a><a class="rel-card" href="audio-analyze.html"><span class="mono">Modulators</span><b>Audio Analyze</b></a><a class="rel-card" href="path.html"><span class="mono">Modulators</span><b>Path</b></a><a class="rel-card" href="midi-trigger.html"><span class="mono">Modulators</span><b>MIDI Trigger</b></a></div></section>
       </div>

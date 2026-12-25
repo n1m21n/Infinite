@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Delete: a starting patch for the Delete node
 node 1 3D Delete
   id node

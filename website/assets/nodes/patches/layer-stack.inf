@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Layer Stack: a starting patch for the Layer Stack node
 node 1 Compositing Layer Stack
   id node

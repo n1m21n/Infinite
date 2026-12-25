@@ -123,7 +123,7 @@
           <p class="post-lede">An evolving sound-design tool: it decomposes a recorded sample into tracked harmonic partials plus residual noise, then Roll mutates a parameter genome and re-renders a new sample from that, each roll drifting further from the last, not from the original source.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/molder.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-molder">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#6992F6"><img src="../assets/nodes/hd/molder.webp" alt="The Molder node in Infinite, showing its inputs, controls and outputs." width="716" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#6992F6"><img src="../assets/nodes/hd/molder.webp" alt="The Molder node in Infinite, showing its inputs, controls and outputs." width="1094" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Molder is a synth: it turns notes into sound. It takes audio in and gives audio out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="audio">audio</span> record in</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="audio">audio</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">chaos</th><td>0 to 1</td><td>0.400000006</td></tr><tr><th scope="row">pitch</th><td>-24 to 24</td><td>0</td></tr><tr><th scope="row">tone</th><td>0 to 1</td><td>0.5</td></tr><tr><th scope="row">air</th><td>0 to 1</td><td>0.5</td></tr><tr><th scope="row">snap</th><td>0 to 1</td><td>0.5</td></tr><tr><th scope="row">stretch</th><td>0 to 1</td><td>0.5</td></tr><tr><th scope="row">time</th><td>0 to 1</td><td>0.5</td></tr><tr><th scope="row">level</th><td>0 to 2</td><td>0.800000012</td></tr><tr><th scope="row">start</th><td>0 to 1</td><td>0</td></tr><tr><th scope="row">end</th><td>0 to 1</td><td>1</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Molder to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Molder: a starting patch for the Molder node
 node 1 Synths Molder
   id node
@@ -153,7 +153,7 @@ aud speakers 0 node</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Molder on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More synths nodes</h2><div class="rel-grid"><a class="rel-card" href="paulstretch.html"><span class="mono">Synths</span><b>PaulStretch</b></a><a class="rel-card" href="grain-molder.html"><span class="mono">Synths</span><b>Grain Molder</b></a><a class="rel-card" href="slicer.html"><span class="mono">Synths</span><b>Slicer</b></a><a class="rel-card" href="granular.html"><span class="mono">Synths</span><b>Granular</b></a><a class="rel-card" href="sampler.html"><span class="mono">Synths</span><b>Sampler</b></a><a class="rel-card" href="field-synth.html"><span class="mono">Synths</span><b>Field Synth</b></a><a class="rel-card" href="metallic.html"><span class="mono">Synths</span><b>Metallic</b></a><a class="rel-card" href="spectral-synth.html"><span class="mono">Synths</span><b>Spectral Synth</b></a></div></section>
       </div>

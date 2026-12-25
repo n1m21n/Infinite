@@ -123,7 +123,7 @@
           <p class="post-lede">Rings the vibration modes of the shape on its &#x27;shape&#x27; pin, like striking that object. Tune sets the lowest mode&#x27;s pitch; the others follow from the geometry, so a flat plate sounds bell-like and a long bar nearly harmonic. Pos is where it is struck.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/shape-resonator.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-shape-resonator">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#53C7E3"><img src="../assets/nodes/hd/shape-resonator.webp" alt="The Shape Resonator node in Infinite, showing its inputs, controls and outputs." width="726" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#53C7E3"><img src="../assets/nodes/hd/shape-resonator.webp" alt="The Shape Resonator node in Infinite, showing its inputs, controls and outputs." width="1109" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Shape Resonator is an audio effect: it changes the sound that flows through it. It takes audio and 3D shape in and gives audio out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="audio">audio</span> audio</li><li><span class="np-kind" data-kind="3D shape">3D shape</span> shape</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="audio">audio</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">mix</th><td>0 to 1</td><td>1</td></tr><tr><th scope="row">tune</th><td>20 to 2000</td><td>110</td></tr><tr><th scope="row">decay</th><td>0.02 to 20</td><td>2</td></tr><tr><th scope="row">damping</th><td>0 to 1</td><td>0.5</td></tr><tr><th scope="row">pos</th><td>0 to 1</td><td>0.300000012</td></tr><tr><th scope="row">modes</th><td>1 to 32</td><td>16</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Shape Resonator to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Shape Resonator: a starting patch for the Shape Resonator node
 node 1 AudioEffects Shape Resonator
   id node
@@ -158,7 +158,7 @@ aud speakers 0 node</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Shape Resonator on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More audio effects nodes</h2><div class="rel-grid"><a class="rel-card" href="saturator.html"><span class="mono">Audio effects</span><b>Saturator</b></a><a class="rel-card" href="spectral-field.html"><span class="mono">Audio effects</span><b>Spectral Field</b></a><a class="rel-card" href="key-snap.html"><span class="mono">Audio effects</span><b>Key-Snap</b></a><a class="rel-card" href="spectrum-slide.html"><span class="mono">Audio effects</span><b>Spectrum Slide</b></a><a class="rel-card" href="convolution-reverb.html"><span class="mono">Audio effects</span><b>Convolution Reverb</b></a><a class="rel-card" href="spec-blur.html"><span class="mono">Audio effects</span><b>Spec Blur</b></a><a class="rel-card" href="cycle-shaper.html"><span class="mono">Audio effects</span><b>Cycle Shaper</b></a><a class="rel-card" href="resonator-bank.html"><span class="mono">Audio effects</span><b>Resonator Bank</b></a></div></section>
       </div>

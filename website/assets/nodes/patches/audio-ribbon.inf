@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Audio Ribbon: a starting patch for the Audio Ribbon node
 node 1 3D Audio Ribbon
   id node

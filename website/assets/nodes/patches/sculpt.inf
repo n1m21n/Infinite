@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Sculpt: a starting patch for the Sculpt node
 node 1 3D Sculpt
   id node

@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Dodecahedron: a starting patch for the Dodecahedron node
 node 1 3D Dodecahedron
   id node

@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Transient Shaper: a starting patch for the Transient Shaper node
 node 1 AudioEffects Transient Shaper
   id node

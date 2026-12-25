@@ -123,7 +123,7 @@
           <p class="post-lede">Chops a loaded or recorded sample into slices, either by onset detection or by a grid locked to the transport tempo, and maps them chromatically across the keyboard starting at middle C, the classic MPC/Simpler-style chop workflow.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/slicer.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-slicer">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#6992F6"><img src="../assets/nodes/hd/slicer.webp" alt="The Slicer node in Infinite, showing its inputs, controls and outputs." width="720" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#6992F6"><img src="../assets/nodes/hd/slicer.webp" alt="The Slicer node in Infinite, showing its inputs, controls and outputs." width="1100" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>Slicer is a synth: it turns notes into sound. It takes notes and audio in and gives audio out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="notes">notes</span> notes</li><li><span class="np-kind" data-kind="audio">audio</span> record in</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="audio">audio</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">slice by</th><td>onsets, grid</td><td>0</td></tr><tr><th scope="row">count</th><td>1 to 64</td><td>16</td></tr><tr><th scope="row">division</th><td>1/4, 1/8, 1/8T, 1/16, 1/16T, 1/32</td><td>3</td></tr><tr><th scope="row">sensitivity</th><td>0 to 100</td><td>65</td></tr><tr><th scope="row">pitch</th><td>-24 to 24</td><td>0</td></tr><tr><th scope="row">finetune</th><td>-100 to 100</td><td>0</td></tr><tr><th scope="row">attack</th><td>0 to 500</td><td>0</td></tr><tr><th scope="row">decay</th><td>5 to 5000</td><td>5000</td></tr><tr><th scope="row">speed</th><td>0.25 to 4</td><td>1</td></tr><tr><th scope="row">volume</th><td>0 to 1</td><td>0.800000012</td></tr><tr><th scope="row">crossthrough</th><td>on or off</td><td>off</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires Slicer to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # Slicer: a starting patch for the Slicer node
 node 1 Synths Slicer
   id node
@@ -158,7 +158,7 @@ aud speakers 0 node</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop Slicer on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
         <section class="post-related" aria-label="More nodes"><h2>More synths nodes</h2><div class="rel-grid"><a class="rel-card" href="sampler.html"><span class="mono">Synths</span><b>Sampler</b></a><a class="rel-card" href="paulstretch.html"><span class="mono">Synths</span><b>PaulStretch</b></a><a class="rel-card" href="metallic.html"><span class="mono">Synths</span><b>Metallic</b></a><a class="rel-card" href="molder.html"><span class="mono">Synths</span><b>Molder</b></a><a class="rel-card" href="spectral-synth.html"><span class="mono">Synths</span><b>Spectral Synth</b></a><a class="rel-card" href="grain-molder.html"><span class="mono">Synths</span><b>Grain Molder</b></a><a class="rel-card" href="equation-synth.html"><span class="mono">Synths</span><b>Equation Synth</b></a><a class="rel-card" href="granular.html"><span class="mono">Synths</span><b>Granular</b></a></div></section>
       </div>

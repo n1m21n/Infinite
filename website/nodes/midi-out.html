@@ -123,7 +123,7 @@
           <p class="post-lede">Plays a hardware or virtual MIDI synth from a note cable on one channel. Four CC rows send a controller number and a modulatable value only when it changes, an optional clock makes Infinite the master clock, and an offset lines up the synth&#x27;s latency. Anything still held is released on delete, bypass or panic.</p>
           <p class="cta-row"><a class="btn btn-primary" href="../assets/nodes/patches/midi-out.inf" download>Download the patch</a><a class="btn btn-ghost" href="../manual/#node-midi-out">Read in the manual</a></p>
         </header>
-        <figure class="np-shot" style="--cat:#A3A9BA"><img src="../assets/nodes/hd/midi-out.webp" alt="The MIDI Out node in Infinite, showing its inputs, controls and outputs." width="281" height="720" decoding="async"></figure>
+        <figure class="np-shot" style="--cat:#A3A9BA"><img src="../assets/nodes/hd/midi-out.webp" alt="The MIDI Out node in Infinite, showing its inputs, controls and outputs." width="438" height="1100" decoding="async"></figure>
         <div class="prose">
           <h2 id="what">What it does</h2>
           <p>MIDI Out is a utility node: it routes signals in and out of Infinite or sets up the canvas. It takes notes in and gives picture out.</p>
@@ -132,7 +132,7 @@
           <div class="np-io"><div><h3>Inputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="notes">notes</span> notes</li></ul></div><div><h3>Outputs</h3><ul class="np-ports"><li><span class="np-kind" data-kind="picture">picture</span> out</li></ul></div></div>
           <h2 id="controls">Controls</h2><p>Every control with a range can be driven by a modulator, a note, an audio level or a sketch.</p><div class="np-table"><table><thead><tr><th scope="col">Control</th><th scope="col">Range or options</th><th scope="col">Default</th></tr></thead><tbody><tr><th scope="row">channel</th><td>1 to 16</td><td>1</td></tr><tr><th scope="row">offset (ms)</th><td>-50 to 50</td><td>0</td></tr><tr><th scope="row">cc1 #</th><td>0 to 127</td><td>1</td></tr><tr><th scope="row">cc1 value</th><td>0 to 1</td><td>0</td></tr><tr><th scope="row">cc2 #</th><td>0 to 127</td><td>74</td></tr><tr><th scope="row">cc2 value</th><td>0 to 1</td><td>0</td></tr><tr><th scope="row">cc3 #</th><td>0 to 127</td><td>71</td></tr><tr><th scope="row">cc3 value</th><td>0 to 1</td><td>0</td></tr><tr><th scope="row">cc4 #</th><td>0 to 127</td><td>91</td></tr><tr><th scope="row">cc4 value</th><td>0 to 1</td><td>0</td></tr></tbody></table></div>
           <h2 id="patch">Example patch</h2><p>This patch wires MIDI Out to what it needs and shows the result. Download it, then use File, Open in Infinite, or read it here: it is plain text.</p><pre><code>infinite-patch 1
-rev 2
+rev 3
 # MIDI Out: a starting patch for the MIDI Out node
 node 1 Utility MIDI Out
   id node
@@ -153,9 +153,9 @@ cable out 0 node</code></pre>
           <p class="hand">your turn</p>
           <h2>Patch it yourself</h2>
           <p>Infinite is free and open source for macOS, Windows and Linux. Drop MIDI Out on the canvas, wire it to anything and play.</p>
-          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 372 nodes</a></p>
+          <p class="cta-row"><a class="btn btn-primary" href="../index.html#download">Download Infinite</a><a class="btn btn-ghost" href="./">All 408 nodes</a></p>
         </aside>
-        <section class="post-related" aria-label="More nodes"><h2>More utility nodes</h2><div class="rel-grid"><a class="rel-card" href="spatial-mixer.html"><span class="mono">Utility</span><b>Spatial Mixer</b></a><a class="rel-card" href="blend-audio.html"><span class="mono">Utility</span><b>Blend Audio</b></a><a class="rel-card" href="splitter.html"><span class="mono">Utility</span><b>Splitter</b></a><a class="rel-card" href="mixer.html"><span class="mono">Utility</span><b>Mixer</b></a><a class="rel-card" href="audio-out.html"><span class="mono">Utility</span><b>Audio Out</b></a><a class="rel-card" href="audio-in.html"><span class="mono">Utility</span><b>Audio In</b></a><a class="rel-card" href="audio-meter.html"><span class="mono">Utility</span><b>Audio Meter</b></a><a class="rel-card" href="gain.html"><span class="mono">Utility</span><b>Gain</b></a></div></section>
+        <section class="post-related" aria-label="More nodes"><h2>More utility nodes</h2><div class="rel-grid"><a class="rel-card" href="spatial-mixer.html"><span class="mono">Utility</span><b>Spatial Mixer</b></a><a class="rel-card" href="audio-feedback.html"><span class="mono">Utility</span><b>Audio Feedback</b></a><a class="rel-card" href="blend-audio.html"><span class="mono">Utility</span><b>Blend Audio</b></a><a class="rel-card" href="splitter.html"><span class="mono">Utility</span><b>Splitter</b></a><a class="rel-card" href="mixer.html"><span class="mono">Utility</span><b>Mixer</b></a><a class="rel-card" href="audio-out.html"><span class="mono">Utility</span><b>Audio Out</b></a><a class="rel-card" href="audio-in.html"><span class="mono">Utility</span><b>Audio In</b></a><a class="rel-card" href="audio-meter.html"><span class="mono">Utility</span><b>Audio Meter</b></a></div></section>
       </div>
     </article>
   </main>

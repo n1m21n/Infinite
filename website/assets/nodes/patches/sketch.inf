@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Sketch: a starting patch for the Sketch node
 node 1 Source Sketch
   id node

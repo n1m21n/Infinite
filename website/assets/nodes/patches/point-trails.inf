@@ -1,5 +1,5 @@
 infinite-patch 1
-rev 2
+rev 3
 # Point Trails: a starting patch for the Point Trails node
 node 1 3D Point Trails
   id node
