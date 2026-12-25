@@ -10,9 +10,9 @@ harmonic, relative to the fundamental.
 |---|---|---|
 | Wavetable plain, Analog, Equation Synth, Drive 50%, Saturator tube/tape | -88 to -126 dB | clean |
 | Drive 100%, Saturator feedback, Cycle Shaper | -68 to -75 dB | fine |
-| Analog FM 0.3, Wavetable pinch, Saturator tube>tape>diode, Ring Mod analog | -43 to -53 dB | audible on high notes |
-| Wavetable sync, bend+ (saw) at 1.75 kHz | -41 to -46 dB | audible on high notes |
-| Wavetable asym+ 100% at 1.75 kHz | -15 to -16 dB | weakest case |
+| Analog FM 0.3, Saturator tube>tape>diode, Ring Mod analog | -43 to -53 dB | audible on high notes |
+| Wavetable static phase warps (asym+/−, sync, bend+/−, pinch, skew, formant, mirror, quantize) @ 1.75 kHz, sine & saw | -121.8 to -136.7 dB (fixed 2026-12-24 via `WarpedTable.h`) | clean |
+| Wavetable sync x2.7 / asym+ @ 220 Hz | -91.8 to -100.3 dB (fixed 2026-12-24 via `WarpedTable.h`) | clean |
 | FM default patch at 1.75 kHz, envelope held | -82 dB | clean |
 
 ## Filter at full resonance (Q 18, 1 kHz)
@@ -33,6 +33,5 @@ Denormals are now flushed on the live and offline audio threads.
 
 | Case | Idea |
 |---|---|
-| Wavetable asym+, bend+, sync, pinch | band-limit after the phase warp (oversample the voice, or anti-derivative anti-aliasing) |
 | Spectral Synth, Spectrum Slide cost | profile the FFT stage |
 | Output level | synth defaults span 0.01-0.30 rms; effects 0.11-0.97 for a 0.39 input. A level pass would change how saved patches sound, so it needs an owner decision |

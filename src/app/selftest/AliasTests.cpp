@@ -474,11 +474,13 @@ bool RunAliasTest()
    }
 
    // Wavetable synth / Oscillator node (table 0 is a pure sine, so a warp's
-   // harmonics are all its own). Before, same metric: sync -8.4 / -17.2 dB
+   // harmonics are all its own). Before anti-aliasing: sync -8.4 / -17.2 dB
    // (1.75 kHz / 220 Hz), bend -43.4, mirror -34.4, quantize -27.5, PD -54.1,
-   // rectify -42.7; on a saw table sync -2.4, bend -24.9. Now: read-speed mip
-   // for phase warps + BLEP/BLAMP at each warp's breakpoints. Asym (a cusp,
-   // see WarpBreakpoints) is reported, not gated.
+   // rectify -42.7; on a saw table sync -2.4, bend -24.9. After read-speed mip
+   // + BLEP/BLAMP: asym+ was still -16.0 / -14.9 dB (sine/saw), sync -46.2 /
+   // -40.9, pinch -50.6 / -32.1, saw bend+ -41.8, saw formant +12.7. Now static
+   // phase warps use a band-limited 2048-point WarpedTable cycle with cusp-safe
+   // integration and cubic interpolation; gates sit ~6-15 dB above measured.
    using SM = SynthModes::WarpMode;
    auto warp = [](int mode, float amount, float ratio = 1.0f) {
       return [=](WavetableEngine& e) {
@@ -490,22 +492,20 @@ bool RunAliasTest()
    const std::vector<WavetableCase> wtCases = {
       { "Wavetable plain 1.75 kHz", 597, warp(SM::kWarpOff, 0.0f), -110.0 },
       { "Wavetable plain 220 Hz", 75, warp(SM::kWarpOff, 0.0f), -110.0 },
-      { "Wavetable sync x2.7 1.75 kHz", 597, warp(SM::kWarpSync, 1.0f, 2.7f), -42.0 },
+      { "Wavetable sync x2.7 1.75 kHz", 597, warp(SM::kWarpSync, 1.0f, 2.7f), -110.0 },
       { "Wavetable sync x2.7 220 Hz", 75, warp(SM::kWarpSync, 1.0f, 2.7f), -88.0 },
-      { "Wavetable bend+ 100% 1.75 kHz", 597, warp(SM::kWarpBendPlus, 1.0f), -78.0 },
-      { "Wavetable asym+ 100% 1.75 kHz", 597, warp(SM::kWarpAsymPlus, 1.0f) },
-      { "Wavetable mirror 100% 1.75 kHz", 597, warp(SM::kWarpMirror, 1.0f), -70.0 },
-      { "Wavetable quantize 50% 1.75 kHz", 597, warp(SM::kWarpQuantize, 0.5f), -88.0 },
+      { "Wavetable bend+ 100% 1.75 kHz", 597, warp(SM::kWarpBendPlus, 1.0f), -120.0 },
+      { "Wavetable asym+ 100% 1.75 kHz", 597, warp(SM::kWarpAsymPlus, 1.0f), -115.0 },
+      { "Wavetable mirror 100% 1.75 kHz", 597, warp(SM::kWarpMirror, 1.0f), -120.0 },
+      { "Wavetable quantize 50% 1.75 kHz", 597, warp(SM::kWarpQuantize, 0.5f), -120.0 },
       { "Wavetable PD 50% (op x1) 1.75 kHz", 597, warp(SM::kWarpPD, 0.5f, 1.0f), -66.0 },
       { "Wavetable FM 30% (op x1) 1.75 kHz", 597, warp(SM::kWarpFM, 0.3f, 1.0f), -108.0 },
       { "Wavetable rectify 50% 1.75 kHz", 597, warp(SM::kWarpRectify, 0.5f), -80.0 },
-      // v0.6 2.26: the PhaseShape warps shared with Field. Pinch's read has
-      // matching slopes but opposite curvature across the wrap, which no
-      // BLAMP corrects - it is the weakest of the gated warps.
-      { "Wavetable formant x2.7 1.75 kHz", 597, warp(SM::kWarpFormant, 1.0f, 2.7f), -58.0 },
-      { "Wavetable formant x2.7 220 Hz", 75, warp(SM::kWarpFormant, 1.0f, 2.7f), -86.0 },
-      { "Wavetable pinch 100% 1.75 kHz", 597, warp(SM::kWarpPinch, 1.0f), -46.0 },
-      { "Wavetable skew 70% 1.75 kHz", 597, warp(SM::kWarpSkew, 0.7f), -63.0 },
+      // v0.6 2.26: the PhaseShape warps shared with Field (now via WarpedTable).
+      { "Wavetable formant x2.7 1.75 kHz", 597, warp(SM::kWarpFormant, 1.0f, 2.7f), -115.0 },
+      { "Wavetable formant x2.7 220 Hz", 75, warp(SM::kWarpFormant, 1.0f, 2.7f), -105.0 },
+      { "Wavetable pinch 100% 1.75 kHz", 597, warp(SM::kWarpPinch, 1.0f), -115.0 },
+      { "Wavetable skew 70% 1.75 kHz", 597, warp(SM::kWarpSkew, 0.7f), -115.0 },
       // A bright table: "Multi Saw" (24), so read-speed aliasing shows too.
       { "Wavetable[saw] plain 1.75 kHz", 597, [](WavetableEngine& e) { e.table = 24; }, -90.0 },
       { "Wavetable[saw] sync x2.7 1.75 kHz", 597,
@@ -515,20 +515,21 @@ bool RunAliasTest()
            e.warpAmount = 1.0f;
            e.warpRatio = 2.7f;
         },
-        -37.0 },
+        -110.0 },
       { "Wavetable[saw] asym+ 100% 1.75 kHz", 597,
         [](WavetableEngine& e) {
            e.table = 24;
            e.warpMode = SynthModes::kWarpAsymPlus;
            e.warpAmount = 1.0f;
-        } },
+        },
+        -115.0 },
       { "Wavetable[saw] bend+ 100% 1.75 kHz", 597,
         [](WavetableEngine& e) {
            e.table = 24;
            e.warpMode = SynthModes::kWarpBendPlus;
            e.warpAmount = 1.0f;
         },
-        -38.0 },
+        -120.0 },
    };
    for (const WavetableCase& c : wtCases)
    {
