@@ -291,6 +291,7 @@ namespace app
       REGISTER_NODE(StringNode, String, "Synths");
       REGISTER_NODE(WindNode, Wind, "Synths");
       REGISTER_NODE(PianoNode, Piano, "Synths");
+      REGISTER_NODE(MembraneNode, Membrane, "Synths");
       REGISTER_NODE(WaveTerrainNode, Wave Terrain, "Synths");
       REGISTER_NODE(EquationNode, Equation Synth, "Synths");
       REGISTER_NODE(ImageSpectralSynthNode, Spectral Synth, "Synths");

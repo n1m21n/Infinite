@@ -1033,6 +1033,7 @@ set(COMMON_SOURCES
     src/nodes/StringNode.cpp
     src/nodes/WindNode.cpp
     src/nodes/PianoNode.cpp
+    src/nodes/MembraneNode.cpp
     src/nodes/AudioEffectNode.cpp
     src/nodes/SamplerNode.cpp
     src/nodes/LooperNode.cpp

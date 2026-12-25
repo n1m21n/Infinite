@@ -2309,6 +2309,82 @@ namespace app
       EndAudioBody();
    }
 
+   // Circular drumhead / tonefield picture: rim, inner dimple (handpan) or
+   // syahi paste (tabla/bayan), and the live strike position marker.
+   // ui-content-begin: instrument picture: keys/strings drawn as the instrument
+   void DrawMembraneDiagram(MembraneNode* n, float h)
+   {
+      const float w = gAudioContentW;
+      const ImVec2 origin = ImGui::GetCursorScreenPos();
+      ImDrawList* dl = ImGui::GetWindowDrawList();
+      const ImVec2 br(origin.x + w, origin.y + h);
+      AudioViz::Fill(dl, origin, br);
+      const float cx = origin.x + w * 0.5f;
+      const float cy = origin.y + h * 0.5f;
+      const float rOuter = std::max(tok::space_2_5, h * 0.5f - tok::space_0_75);
+      const ImU32 line = ScopeMidLineCol();
+      const ImU32 trace = IsThemeLight()
+         ? tok::Base(tok::col::accent_light_muted_warm, tok::osc_wind_diagram_accent_light_muted_warm_alpha)
+         : tok::Base(tok::col::accent_alt_vivid_warm_hi, tok::osc_wind_diagram_accent_alt_vivid_warm_hi_alpha);
+      // Outer circular membrane / shell rim with inner paste (tabla/bayan),
+      // dimple (handpan), or nodal ring (tom/timpani).
+      dl->AddCircle(ImVec2(cx, cy), rOuter, trace, 0, tok::osc_wind_diagram_stroke);
+      if (n->instrument == MembraneNode::kTabla || n->instrument == MembraneNode::kBayan)
+         dl->AddCircleFilled(ImVec2(cx, cy), rOuter * tok::osc_y0_ratio, line, 0);
+      else if (n->instrument == MembraneNode::kHandpan)
+         dl->AddCircle(ImVec2(cx, cy), rOuter * tok::osc_part_w_ratio, line, 0, tok::osc_wind_diagram_line_stroke);
+      else
+         dl->AddCircle(ImVec2(cx, cy), rOuter * tok::osc_trace_h_ratio, line, 0, tok::osc_wind_diagram_line_stroke);
+      const float strikeX = cx + rOuter * tok::osc_wind_diagram_inset * std::clamp(n->position, params::Membrane::position_lo, params::Membrane::position_hi);
+      dl->AddCircleFilled(ImVec2(strikeX, cy), tok::osc_string_diagram_r, trace, 0);
+      AudioViz::Border(dl, origin, br);
+      Ui::Claim(ImVec2(w, h));
+   }
+   // ui-content-end
+
+   namespace
+   {
+      using MembraneBodyRow = params::Row<MembraneNode>;
+      const MembraneBodyRow kMembraneBodyRows1[] = {
+         MembraneBodyRow::Knob<&MembraneNode::position>("position", params::Membrane::position_lo, params::Membrane::position_hi).Fmt("%.2f"),
+         MembraneBodyRow::Knob<&MembraneNode::tension>("tension", 0.0f, 1.0f).Fmt("%.2f"),
+         MembraneBodyRow::Knob<&MembraneNode::tone>("tone", 0.0f, 1.0f).Fmt("%.2f"),
+      };
+      const MembraneBodyRow kMembraneBodyRows2[] = {
+         MembraneBodyRow::Knob<&MembraneNode::decay>("decay", params::Membrane::decay_lo, params::Membrane::decay_hi).Fmt("%.2f s"),
+         MembraneBodyRow::Knob<&MembraneNode::damp>("damp", 0.0f, 1.0f).Fmt("%.2f"),
+         MembraneBodyRow::Knob<&MembraneNode::body>("body", 0.0f, 1.0f).Fmt("%.2f"),
+      };
+   }
+
+   void DrawMembraneBody(GraphNode& gn, MembraneNode* n)
+   {
+      const int voices = n->ActiveVoices();
+      char stat[64];
+      snprintf(stat, sizeof(stat), "%d voice%s", voices, voices == 1 ? "" : "s");
+      BeginAudioBody(gn.index, gn.category, kAudioNodeWidth, stat);
+      DrawMembraneDiagram(n, 28.0f);
+      Ui::Spacer(Ui::Space::S1);
+      // 2 x 4: instrument dropdown + radial/excitation controls on row 1,
+      // ring/damp/cavity/volume on row 2.
+      {
+         AudioKnobRow row(tok::osc_wind_body_audio_knob_row_layout);
+         row.Dropdown("instrument##membraneInstrument", MembraneNode::InstrumentNames(), n->instrument, [n](int i) {
+            PushUndoCheckpoint();
+            n->instrument = i;
+         });
+         Ui::DrawKnobs(row, n, kMembraneBodyRows1);
+         row.End();
+      }
+      {
+         AudioKnobRow row(tok::osc_wind_body_audio_knob_row_layout);
+         Ui::DrawKnobs(row, n, kMembraneBodyRows2);
+         Ui::DrawKnob(row, n, MembraneBodyRow::Knob<&MembraneNode::volume>("volume", 0.0f, 1.0f).Fmt("%.2f").Size(kKnobLarge));
+         row.End();
+      }
+      EndAudioBody();
+   }
+
 
    // Three unison strings from the bridge pin (left) and the hammer under
    // them at an eighth of their length, lifted while a note is sounding.
