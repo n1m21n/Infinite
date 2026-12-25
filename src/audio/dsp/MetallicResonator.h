@@ -519,7 +519,8 @@ namespace MetallicDsp
          pulseInc = pulseFreq / (float)sampleRate;
          pulsePhase = 0.0f;
 
-         const float cutoff = std::clamp(fundamentalHz * (2.0f + hardness * 8.0f), 200.0f, (float)sampleRate * 0.48f);
+         const float velBright = 0.45f + 0.75f * std::clamp(velocity, 0.0f, 1.0f);
+         const float cutoff = std::clamp(fundamentalHz * (2.0f + hardness * 8.0f) * velBright, 200.0f, (float)sampleRate * 0.48f);
          filter.SetSampleRate(sampleRate);
          filter.SetCutoff(cutoff, 0.707f);
          noiseMix = std::clamp(0.15f + 0.35f * hardness, 0.05f, 0.8f);
@@ -779,14 +780,25 @@ namespace MetallicDsp
          // meant 2.7s on Ceramic and 18s on Gong.
          const float effectiveDecay = std::clamp(decaySec, 0.02f, 20.0f);
 
-         // Mode frequencies first, because the bank's gain normalisation below
-         // needs to know which of them Setup() will actually sound.
+         // Keep canonical physical mode ratios (Euler-Bernoulli bar, church
+         // bell hum/prime/tierce/quint/nominal, arch-cut vibraphone) accurate
+         // at each material's defaultStiffness instead of distorting them with
+         // sqrt(1 + stiffness * m^2) on top. Anchor modes <= 1.01 (fundamental
+         // and bell hum) strictly in tune so stiffness never detunes pitch.
          float modeFreq[kNumModes];
+         const float stiffDelta = stiffness - mat.defaultStiffness;
          for (int m = 0; m < kNumModes; m++)
          {
-            const float inharm = sqrtf(1.0f + effectiveStiffness * (float)(m * m));
-            const float beat = 1.0f + (m % 2 == 1 ? mat.nonLinearBeating : -mat.nonLinearBeating) * (float)m;
-            modeFreq[m] = freqHz * mat.modeRatios[m] * inharm * beat;
+            const float ratio = mat.modeRatios[m];
+            const bool isAnchor = (ratio <= 1.01f);
+            float rStretched = ratio;
+            if (!isAnchor)
+            {
+               const float stretch = 1.0f + stiffDelta * 0.45f * std::min(ratio - 1.0f, 8.0f) * 0.25f;
+               rStretched = 1.0f + (ratio - 1.0f) * std::clamp(stretch, 0.35f, 2.0f);
+            }
+            const float beat = isAnchor ? 1.0f : (1.0f + (m % 2 == 1 ? mat.nonLinearBeating : -mat.nonLinearBeating) * (float)m);
+            modeFreq[m] = freqHz * rStretched * beat;
          }
 
          // Setup() normalises each mode so that mode's *own* impulse peak
@@ -830,19 +842,35 @@ namespace MetallicDsp
                modes[m].SnapToTargets();
          }
 
-         const float samplesPerPeriod = (sampleRate > 0.0) ? (float)sampleRate / std::max(20.0f, freqHz) : 100.0f;
-         delayLength = std::clamp(samplesPerPeriod, 8.0f, (float)(kMaxDelaySamples - 1));
-
-         const float loopLoss = expf(-6.907755f * (delayLength / (float)sampleRate) / effectiveDecay);
-         loopGain = std::clamp(loopLoss, 0.0f, 0.999f);
+         const double sr = std::max(1.0, sampleRate);
+         const double fSafe = std::max(20.0, (double)freqHz);
+         const double samplesPerPeriod = sr / fSafe;
+         const double w = 2.0 * M_PI * fSafe / sr;
 
          loopFilter.SetTimeConstant(0.00005f * (1.0f + mat.highFreqLoss * 2.0f), sampleRate);
+         const double lpPole = (double)loopFilter.coeff;
+         const double lpDelay = std::atan2(lpPole * std::sin(w), 1.0 - lpPole * std::cos(w)) / w;
 
-         const float allpassC = std::clamp(mat.dispersionCoeff * effectiveStiffness * 0.7f, 0.0f, 0.85f);
-         for (int i = 0; i < 4; i++)
+         // Negative coefficient c < 0 delays low frequencies more than highs,
+         // stretching upper waveguide partials sharp like a stiff bar/wire.
+         float allpassC = -std::clamp(mat.dispersionCoeff * effectiveStiffness * 0.5f, 0.0f, 0.55f);
+         auto apDelay = [w](double c) {
+            return (std::atan2(std::sin(w), c + std::cos(w)) - std::atan2(c * std::sin(w), 1.0 + c * std::cos(w))) / w;
+         };
+         double dispDelay = 4.0 * apDelay((double)allpassC);
+         // Ensure waveguide loop still fits cleanly at high pitches.
+         while (allpassC < -0.01f && (samplesPerPeriod - dispDelay - lpDelay) < 6.0)
          {
-            dispersionChain[i].c = allpassC;
+            allpassC *= 0.7f;
+            dispDelay = 4.0 * apDelay((double)allpassC);
          }
+         for (int i = 0; i < 4; i++)
+            dispersionChain[i].c = allpassC;
+
+         delayLength = (float)std::clamp(samplesPerPeriod - dispDelay - lpDelay, 4.0, (double)(kMaxDelaySamples - 4));
+
+         const float loopLoss = expf(-6.907755f * (float)(samplesPerPeriod / sr) / effectiveDecay);
+         loopGain = std::clamp(loopLoss, 0.0f, 0.999f);
 
          // Re-derive ampDecay from the (possibly just-changed) decay knob so
          // moving it while a voice rings updates the safety-net envelope too,
@@ -883,12 +911,20 @@ namespace MetallicDsp
             modes[m].Process(strike, coefSlew, modalL, modalR);
          }
 
-         float readPos = (float)writePos - delayLength;
-         if (readPos < 0.0f) readPos += (float)kMaxDelaySamples;
-         const int r0 = (int)readPos;
-         const int r1 = (r0 + 1) % kMaxDelaySamples;
-         const float frac = readPos - (float)r0;
-         float delayed = delayBuffer[r0] + frac * (delayBuffer[r1] - delayBuffer[r0]);
+         constexpr int kDelayMask = kMaxDelaySamples - 1;
+         const float readPos = (float)writePos - delayLength;
+         const float fl = std::floor(readPos);
+         const int r1 = (int)fl;
+         const float mu = readPos - fl;
+         const float s0 = delayBuffer[(r1 - 1) & kDelayMask];
+         const float s1 = delayBuffer[r1 & kDelayMask];
+         const float s2 = delayBuffer[(r1 + 1) & kDelayMask];
+         const float s3 = delayBuffer[(r1 + 2) & kDelayMask];
+         const float c0 = -mu * (mu - 1.0f) * (mu - 2.0f) * (1.0f / 6.0f);
+         const float c1 = (mu + 1.0f) * (mu - 1.0f) * (mu - 2.0f) * 0.5f;
+         const float c2 = -(mu + 1.0f) * mu * (mu - 2.0f) * 0.5f;
+         const float c3 = (mu + 1.0f) * mu * (mu - 1.0f) * (1.0f / 6.0f);
+         float delayed = c0 * s0 + c1 * s1 + c2 * s2 + c3 * s3;
 
          for (int i = 0; i < 4; i++)
          {
