@@ -1358,6 +1358,14 @@ static unsigned int GetDefaultBlackTexture()
    return sBlackTex;
 }
 
+// What a kernel reads as `frame`. An offline run of the open piece numbers its frames from a round number up
+// (OfflineRun::Step): only the count since its start may show, or the same second would differ from one run to the next.
+static int KernelFrame(int frameId)
+{
+   constexpr int kOffline = 1 << 29, kInRun = (1 << 16) - 1;
+   return frameId >= kOffline ? frameId & kInRun : frameId;
+}
+
 void FieldPixelNode::CookUnseen(int frameId)
 {
    if (domain == 1 || mMatApplied || mProgram == 0 || !mIR.declaredStates.empty())
@@ -1418,6 +1426,7 @@ void FieldPixelNode::CookIfNeeded(int frameId)
    if (currentEpoch != mLastResetEpoch)
    {
       mState.Reset();
+      mLastEvalT = -1.0f;   // the time since the last frame means nothing across a jump
       mLastResetEpoch = currentEpoch;
    }
 
@@ -1436,7 +1445,7 @@ void FieldPixelNode::CookIfNeeded(int frameId)
       const auto& stmt = mIR.prologue[i];
       if (stmt->rvalueExpr)
       {
-         double val = EvalPrologueNode(stmt->rvalueExpr, (double)clock, (double)dt, frameId, mParamTable, env);
+         double val = EvalPrologueNode(stmt->rvalueExpr, (double)clock, (double)dt, KernelFrame(frameId), mParamTable, env);
          env[stmt->assignTarget] = val;
          hoistedValues[i] = (float)val;
       }
@@ -1468,7 +1477,7 @@ void FieldPixelNode::CookIfNeeded(int frameId)
       if (mLocRes >= 0) glUniform2f(mLocRes, (float)w, (float)h);
       if (mLocT >= 0) glUniform1f(mLocT, clock);
       if (mLocDt >= 0) glUniform1f(mLocDt, dt);
-      if (mLocFrame >= 0) glUniform1i(mLocFrame, frameId);
+      if (mLocFrame >= 0) glUniform1i(mLocFrame, KernelFrame(frameId));
       if (mLocAge >= 0) glUniform1f(mLocAge, mStateAge);
 
       // Input image texture unit 1 (unit 0 is reserved for state ping-pong)

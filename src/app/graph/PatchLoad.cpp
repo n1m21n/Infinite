@@ -83,6 +83,9 @@ namespace app
       }
       int topIndex = 0;
       std::map<int, int> remap;
+      std::set<uint64_t> named;
+      for (const Patch::NodeRecord& rec : data.nodes)
+         named.insert(rec.uid);
       for (const Patch::NodeRecord& rec : data.nodes)
       {
          if (keepIndices)
@@ -109,9 +112,11 @@ namespace app
          topIndex = std::max(topIndex, spawned->index);
          // SpawnNode already minted a fresh uid; a patch that carries one
          // overrides it, which is what lets a clip's srcUid still resolve
-         // after a full undo or a reload. A patch saved before uids existed
-         // (rec.uid == 0) keeps the fresh one. gNextNodeUid is clamped past
-         // every restored value below, so no later spawn can collide.
+         // after a full undo or a reload. In a patch saved before uids existed
+         // (rec.uid == 0) the node's number in the file is its uid, so the same
+         // file opened twice gives its nodes the same names: a fresh one made
+         // every node of the second opening a stranger to the first. gNextNodeUid
+         // is clamped past every restored value below, so no later spawn can collide.
          // ...unless something else already answers to it. A patch that mixes
          // uid-bearing and uid-less node lines (a hand edit, a bad merge) can
          // name the same uid twice; FindNodeByUid returns the first, so the
@@ -119,10 +124,11 @@ namespace app
          // resolve to the wrong node. Keeping the freshly minted uid is the
          // only lossless option - the clip goes offline rather than silently
          // attaching to a different node.
-         if (rec.uid != 0 && FindNodeByUid(rec.uid) == nullptr)
+         const uint64_t uid = rec.uid != 0 || rec.index < 1 || named.count((uint64_t)rec.index) ? rec.uid : (uint64_t)rec.index;
+         if (uid != 0 && FindNodeByUid(uid) == nullptr)
          {
             const uint64_t mintedUid = spawned->uid;
-            spawned->uid = rec.uid;
+            spawned->uid = uid;
             NoteNodeUidChanged(mintedUid, spawned);
          }
          spawned->patchId = rec.id;

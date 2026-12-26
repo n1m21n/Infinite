@@ -1,5 +1,6 @@
 #include "MslBackend.h"
 #include "FieldNoise.h"
+#include "GlslHelpers.h"
 #include "../../audio/PhaseShape.h"
 #include <cctype>
 #include <iomanip>
@@ -34,10 +35,6 @@ namespace Field
       constexpr const char* kMslHelperPrelude =
          "// ---- helper prelude (always emitted; Expression.cpp semantics) ----\n"
          "static inline float fld_nan() { return as_type<float>(0x7fc00000u); }\n"
-         "static inline float  fld_mod(float x, float y) { return x - y * trunc(x / y); }\n"
-         "static inline float2 fld_mod(float2 x, float2 y) { return x - y * trunc(x / y); }\n"
-         "static inline float3 fld_mod(float3 x, float3 y) { return x - y * trunc(x / y); }\n"
-         "static inline float4 fld_mod(float4 x, float4 y) { return x - y * trunc(x / y); }\n"
          "static inline float  fld_clamp(float x, float a, float b) { return min(max(x, a), b); }\n"
          "static inline float2 fld_clamp(float2 x, float2 a, float2 b) { return min(max(x, a), b); }\n"
          "static inline float3 fld_clamp(float3 x, float3 a, float3 b) { return min(max(x, a), b); }\n"
@@ -60,15 +57,8 @@ namespace Field
          FLD_MSL_SMOOTH("float2")
          FLD_MSL_SMOOTH("float3")
          FLD_MSL_SMOOTH("float4")
+         "";
 #undef FLD_MSL_SMOOTH
-         "static inline float fld_pow(float b, float e) {\n"
-         "   if (b >= 0.0) return pow(b, e);\n"
-         "   if (e == trunc(e)) return ((e - 2.0 * trunc(e / 2.0)) == 0.0) ? pow(-b, e) : -pow(-b, e);\n"
-         "   return fld_nan();\n"
-         "}\n"
-         "static inline float2 fld_pow(float2 b, float2 e) { return float2(fld_pow(b.x, e.x), fld_pow(b.y, e.y)); }\n"
-         "static inline float3 fld_pow(float3 b, float3 e) { return float3(fld_pow(b.x, e.x), fld_pow(b.y, e.y), fld_pow(b.z, e.z)); }\n"
-         "static inline float4 fld_pow(float4 b, float4 e) { return float4(fld_pow(b.x, e.x), fld_pow(b.y, e.y), fld_pow(b.z, e.z), fld_pow(b.w, e.w)); }\n";
 
       // The phase-shape prelude is shared with GLSL; its only GLSL-only spelling is the vector type names.
       std::string ToMslTypes(const std::string& src)
@@ -89,6 +79,14 @@ namespace Field
             out += src[i];
          }
          return out;
+      }
+
+      // The rules, shared with GLSL. Metal spells the two-argument arc tangent its own way.
+      std::string MslRules()
+      {
+         std::string s = ToMslTypes(GlslRules());
+         const size_t at = s.find(" atan(y, x)");
+         return s.replace(at, 11, " atan2(y, x)");
       }
 
       bool IsPhaseShapeName(const std::string& name)
@@ -262,9 +260,9 @@ namespace Field
                const int resLanes = node->type.lanes;
                const int lLanes = node->children[0]->type.lanes;
                const int rLanes = node->children[1]->type.lanes;
-               if (op == "%" || op == "^")
+               if (op == "%" || op == "^" || (op == "/" && !(node->children[1]->kind == IRKind::Literal && node->children[1]->vecValues[0] != 0.0)))
                {
-                  ctx.Line("   " + ty + " " + r + " = " + (op == "%" ? "fld_mod(" : "fld_pow(") +
+                  ctx.Line("   " + ty + " " + r + " = " + (op == "%" ? "fld_mod(" : op == "^" ? "fld_pow(" : "fld_div(") +
                            Broadcast(lhs, lLanes, resLanes) + ", " + Broadcast(rhs, rLanes, resLanes) + ");");
                }
                else if (op == "<" || op == "<=" || op == ">" || op == ">=" || op == "==" || op == "!=")
@@ -325,7 +323,9 @@ namespace Field
                else if (name == "round")
                   ctx.Line("   " + ty + " " + r + " = floor(" + args[0] + " + " + (resLanes == 1 ? std::string("0.5") : ty + "(0.5)") + ");");
                else if (name == "atan2")
-                  ctx.Line("   " + ty + " " + r + " = atan2(" + args[0] + ", " + args[1] + ");");
+                  ctx.Line("   " + ty + " " + r + " = fld_atan2(" + bc(0) + ", " + bc(1) + ");");
+               else if (name == "sqrt" || name == "log" || name == "exp" || name == "normalize")
+                  ctx.Line("   " + ty + " " + r + " = fld_" + name + "(" + args[0] + ");");
                else if (name == "if")
                {
                   // Bool-selector select, as GLSL's mix(b, a, bvec): an inf/NaN in the branch not taken stays out.
@@ -533,7 +533,7 @@ namespace Field
 
       std::ostringstream o;
       o << "#include <metal_stdlib>\nusing namespace metal;\n\n"
-        << kMslHelperPrelude << ToMslTypes(PhaseShape::kGlslPrelude) << NoiseMsl() << "\n"
+        << MslRules() << kMslHelperPrelude << ToMslTypes(PhaseShape::kGlslPrelude) << NoiseMsl() << "\n"
         << "constexpr sampler fld_smp(filter::linear, address::clamp_to_edge);\n\n"
         << "struct FldVOut { float4 position [[position]]; };\n"
         << "vertex FldVOut fld_vs(uint vid [[vertex_id]])\n{\n"
@@ -593,7 +593,7 @@ namespace Field
 
    std::string MslMaterialPrelude()
    {
-      std::string s = kMslHelperPrelude;
+      std::string s = MslRules() + kMslHelperPrelude;
       s += ToMslTypes(PhaseShape::kGlslPrelude);
       s += NoiseMsl();
       // Row 2.4 field images: fm is the host's map array, fi the four slots as index + 1 (0 none), flod the mip level

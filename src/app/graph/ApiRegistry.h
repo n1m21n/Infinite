@@ -85,6 +85,9 @@ namespace app::api
       double Seconds() const { return mFrom + mSteps / 60.0; }
 
    private:
+      void Settle();
+      int NextFrame();
+      int mRun = 0, mFrame = -1;
       double mFrom, mWas;
       bool mPlaying;
       long mSteps = -1;

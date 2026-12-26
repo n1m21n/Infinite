@@ -1,4 +1,5 @@
 #include "ElementBackend.h"
+#include "FieldRules.h"
 #include "FieldRandom.h"
 #include "FieldNoise.h"
 #include "FieldState.h"
@@ -1108,14 +1109,14 @@ namespace Field
                const double x = lane(0, l);
                r = (x > 0.0) ? 1.0 : ((x < 0.0) ? -1.0 : 0.0);
             }
-            else if (fn == "exp") r = std::exp(lane(0, l));
+            else if (fn == "exp") r = Rule::Exp(lane(0, l));
             // The element domain clamps rather than erroring: there is no per-element
             // error channel, and a whole cook must not be lost to one bad vertex.
-            else if (fn == "sqrt") r = std::sqrt(std::max(0.0, lane(0, l)));
-            else if (fn == "log") r = std::log(std::max(1e-15, lane(0, l)));
+            else if (fn == "sqrt") r = Rule::Sqrt(lane(0, l));
+            else if (fn == "log") r = Rule::Log(lane(0, l));
             else if (fn == "min") r = std::min(lane(0, l), lane(1, l));
             else if (fn == "max") r = std::max(lane(0, l), lane(1, l));
-            else if (fn == "pow") r = std::pow(lane(0, l), lane(1, l));
+            else if (fn == "pow") r = Rule::Pow(lane(0, l), lane(1, l));
             else if (fn == "mod")
             {
                const double d = lane(1, l);
@@ -1128,9 +1129,9 @@ namespace Field
                const double d = lane(1, l);
                r = (d != 0.0) ? std::fmod(lane(0, l), d) : 0.0;
             }
-            else if (fn == "atan2") r = std::atan2(lane(0, l), lane(1, l));
+            else if (fn == "atan2") r = Rule::Atan2(lane(0, l), lane(1, l));
             else if (PhaseShape::FieldBuiltin(fn.c_str(), shape)) r = PhaseShape::Apply(shape, lane(0, l), lane(1, l));
-            else if (fn == "clamp") r = std::max(lane(1, l), std::min(lane(2, l), lane(0, l)));
+            else if (fn == "clamp") r = Rule::Clamp(lane(0, l), lane(1, l), lane(2, l));
             else if (fn == "lerp" || fn == "mix")
             {
                const double a = lane(0, l);
@@ -1687,7 +1688,7 @@ namespace Field
                   else if (inst.op == ElemOpcode::OpMul) res = v1 * v2;
                   else if (inst.op == ElemOpcode::OpDiv) res = (v2 != 0.0) ? (v1 / v2) : 0.0;
                   else if (inst.op == ElemOpcode::OpMod) res = (v2 != 0.0) ? std::fmod(v1, v2) : 0.0;
-                  else if (inst.op == ElemOpcode::OpPow) res = std::pow(v1, v2);
+                  else if (inst.op == ElemOpcode::OpPow) res = Rule::Pow(v1, v2);
 
                   dst.v[l] = res;
                }

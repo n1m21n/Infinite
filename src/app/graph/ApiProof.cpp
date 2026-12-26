@@ -28,6 +28,10 @@
 #include "nodes/PartialsNode.h"
 #include "nodes/SlicerNode.h"
 #include "nodes/MolderNode.h"
+#include "nodes/GrainMolderNode.h"
+#include "nodes/BakeNode.h"
+#include "nodes/RemoveBgNode.h"
+#include "nodes/VideoSourceNode.h"
 #include "nodes/Geometry3DNodes.h"
 
 #ifndef INFINITE_VERSION_STRING
@@ -56,12 +60,15 @@ namespace app::api
       // How far a re-run on another machine may be from the receipt.
       constexpr double kColourSlack = 3.0 / 255.0, kDbSlack = 0.5, kSizeSlack = 1e-3;
 
-      const char* kKinds[] = { "picture", "sound", "shape" };
-      enum Kind { Picture, Sound, Shape };
+      constexpr double kValueStep = 1e-4;            // of a control's range
+      const char* kKinds[] = { "picture", "sound", "shape", "value" };
+      constexpr int kAskable = 3;                    // the kinds a request can name; "value" is what a node sends to controls
+      enum Kind { Picture, Sound, Shape, Value };
 
       // Parts of a piece that belong to no node. A request about one names it like this among its targets.
       const char* kWhole[] = { "/transport", "/globals", "/timeline", "/session" };
 
+      void HoldStill(bool on);
       double Round(double v) { return std::isfinite(v) ? std::round(v * 1e5) / 1e5 : v; }
       std::string Mark(uint64_t h)
       {
@@ -98,6 +105,7 @@ namespace app::api
          std::vector<Look> looks;
          std::vector<Form> forms;
          std::vector<float> l, r;
+         std::vector<std::vector<float>> values;     // per driven control, one a step
          double peak = 0, rms = 0;
          bool bad = false;
       };
@@ -218,7 +226,8 @@ namespace app::api
 
       // The open patch from its first moment, every wanted node in every kind it makes. Sound and picture run side by
       // side, as when the piece plays, so a control driven from the one to the other moves here too.
-      Reading Measure(const Patch::Data& data, const std::set<std::string>& wanted, double seconds, const std::function<void()>& atLook = {})
+      // `values`: also what every modulator writes into the controls it drives, step by step.
+      Reading Measure(const Patch::Data& data, const std::set<std::string>& wanted, double seconds, const std::function<void()>& atLook = {}, bool values = false)
       {
          Reading out;
          std::vector<std::pair<std::string, int>> nodes;
@@ -257,6 +266,7 @@ namespace app::api
          gHeadlessAudioRate = kRate;
          const int steps = std::max(kLooks, (int)std::lround(seconds * kFps));
          const size_t frames = (size_t)std::lround(steps / kFps * kRate);
+         std::map<int, std::map<std::pair<int, int>, std::vector<float>>> driven;   // modulator -> control -> each step
          {
             OfflineRun run;
             ForceAudioRepare();
@@ -271,6 +281,10 @@ namespace app::api
                const bool seen = s == (int)(kMoments[look] * steps);
                if (s > 0)
                   run.Step(seen);   // it stands at the start already
+               if (values)
+                  for (const ParamRef& r : Modulation::Instance().FrameParams())
+                     if (const auto link = Modulation::Instance().Links().find({ r.nodeIndex, r.paramIndex }); link != Modulation::Instance().Links().end() && r.value != nullptr)
+                        driven[link->second.nodeIndex][link->first].push_back((*r.value - r.minValue) / std::max(1e-9f, r.maxValue - r.minValue));
                if (seen)
                {
                   look++;
@@ -299,6 +313,10 @@ namespace app::api
             engine.SetOfflineTaps(nullptr);
          }
          gHeadlessAudioRate = rateWas;
+         for (const auto& [index, controls] : driven)
+            if (const std::string key = NodeKey(data, index); wanted.count(key))
+               for (const auto& [_, v] : controls)
+                  out[{ key, Value }].values.push_back(v);
          for (size_t t = 0; t < taps.size(); t++)
          {
             Seen& s = out[{ nodes[tapNode[t]].first, Sound }];
@@ -352,6 +370,14 @@ namespace app::api
                worst(far / 255.0, when);
             }
          }
+         else if (kind == Value)
+         {
+            if (a.values.size() != b.values.size())
+               return 1.0;
+            for (size_t c = 0; c < a.values.size(); c++)
+               for (size_t i = 0; i < std::min(a.values[c].size(), b.values[c].size()); i++)
+                  worst(std::fabs((double)a.values[c][i] - b.values[c][i]), i / kFps);
+         }
          else if (kind == Sound)
          {
             const size_t n = std::max(a.l.size(), b.l.size()), part = std::max<size_t>(1, n / kParts);
@@ -394,7 +420,21 @@ namespace app::api
          }
          return most;
       }
-      double StepOf(int kind) { return kind == Picture ? kPictureStep : kind == Sound ? kSoundStep : kShapeStep; }
+      double StepOf(int kind) { return kind == Picture ? kPictureStep : kind == Sound ? kSoundStep : kind == Shape ? kShapeStep : kValueStep; }
+
+      // Of nodes that differ, those with no differing node before them: where it starts.
+      void MarkFirst(json& rows, const Wires& wires)
+      {
+         std::set<std::string> differs;
+         for (const json& r : rows)
+            differs.insert(r["node"].get<std::string>());
+         for (json& r : rows)
+         {
+            const std::string n = r["node"];
+            if (std::none_of(wires.to.begin(), wires.to.end(), [&](const auto& w) { return w.first != n && differs.count(w.first) && w.second.count(n); }))
+               r["first"] = true;
+         }
+      }
 
       bool Moves(const Seen& s)
       {
@@ -442,7 +482,9 @@ namespace app::api
          for (const auto& [key, s] : all)
          {
             json j = json::object();
-            if (key.second == Picture)
+            if (key.second == Value)
+               j["controls"] = s.values.size();
+            else if (key.second == Picture)
                for (const Look& k : s.looks)
                   j["looks"].push_back({ { "mark", Mark(k.mark) }, { "mean", Round(k.mean) }, { "spread", Round(k.spread) }, { "colours", k.colours } });
             else if (key.second == Shape)
@@ -472,7 +514,9 @@ namespace app::api
       {
          json r;
          SpawnSeed::ResetAll();   // a node saved without its seed gets the same one every time
-         return HandleRpcCommand("load_patch_text", { { "text", text } }, r, error);
+         const bool ok = HandleRpcCommand("load_patch_text", { { "text", text } }, r, error);
+         HoldStill(ok);
+         return ok;
       }
 
       // A node of the contract: its id, or its number in the before patch, or its title or type.
@@ -528,6 +572,7 @@ namespace app::api
          Wires wires;
          Reading a, a2;
          json goalBefore, goalBefore2, keptBefore, treeBefore;   // rows of the checks, in order
+         bool every = false;   // measure all nodes, not only what comes out
          bool again = false;   // the before side comes from the last proof.make
       };
       // The before side of the last proof.make. An agent that tries again starts from the same patch and the same request,
@@ -571,7 +616,7 @@ namespace app::api
       // The least a number has to move to count: `by`, or a small step of its own kind, and more than the piece does by itself.
       double LeastMove(const json& goal, const json& before, const json& again)
       {
-         constexpr double kLeastDb = 0.5, kLeastPart = 0.02, kLeastPicture = 0.002;
+         constexpr double kLeastDb = 1.0, kLeastPart = 0.02, kLeastPicture = 0.002;
          const std::vector<double> a = Found(before), a2 = Found(again);
          double size = 0, noise = 0;
          for (size_t i = 0; i < a.size(); i++)
@@ -637,6 +682,30 @@ namespace app::api
          std::vector<size_t> mAt, mStillAt;
          std::vector<int> mHeld;
       };
+
+      bool sStill = false;
+      // The clock stands at the start from the moment a patch is opened to the moment it is measured.
+      void HoldStill(bool on)
+      {
+         Transport& t = Transport::Instance();
+         static bool sPlaying = false;
+         static double sWas = 0;
+         if (on && !sStill)
+            sPlaying = t.IsPlaying(), sWas = t.Seconds();
+         if (on)
+         {
+            t.SetOfflineMode(true, kRate);
+            t.Seek(0.0);
+            t.SetOfflineVideoTime(0.0);
+         }
+         else if (sStill)
+         {
+            t.SetOfflineMode(false);
+            t.SetPlaying(sPlaying);
+            t.Seek(sWas);
+         }
+         sStill = on;
+      }
 
       // Nodes still making what they play from: Shape Resonator's modes, the analysis of a sample.
       bool Preparing()
@@ -753,13 +822,14 @@ namespace app::api
                if (!c.allowed.count(n) && (last || (it != c.wires.to.end() && std::any_of(it->second.begin(), it->second.end(), [&](const std::string& d) { return c.allowed.count(d) > 0; }))))
                   c.watched.insert(n);
             }
-            c.look = c.finals;
+            c.every = contract.value("everywhere", false);
+            c.look = c.every ? c.wires.all : c.finals;
             c.look.insert(c.watched.begin(), c.watched.end());
             for (const std::string& s : SavedChecks())
                if (json k = json::parse(s, nullptr, false); k.is_object())
                   c.kept.push_back(std::move(k));
             Checks goal(c.asked), kept(c.kept);
-            c.a = Measure(was, c.look, c.seconds, [&] { goal.Look(), kept.Look(); });
+            c.a = Measure(was, c.look, c.seconds, [&] { goal.Look(), kept.Look(); }, c.every);
             c.goalBefore = goal.Rows(), c.keptBefore = kept.Rows();
             // Notes and numbers cannot be looked at or listened to, so for what only reaches the piece through them a
             // changed setting is the evidence.
@@ -788,7 +858,7 @@ namespace app::api
          if (c.stage == 2)
          {
             Checks goal(c.asked);
-            c.a2 = Measure(BuildPatchData(), c.look, c.seconds, [&] { goal.Look(); });
+            c.a2 = Measure(BuildPatchData(), c.look, c.seconds, [&] { goal.Look(); }, c.every);
             c.goalBefore2 = goal.Rows();
             c.stage = 3;
             sLast = std::make_unique<const Case>(c);
@@ -808,7 +878,7 @@ namespace app::api
             if (n.typeName == "Output" || n.typeName == "Audio Out" || n.typeName == "Spatial Mixer")
                lookNow.insert(NodeKey(is, n.index));
          Checks goalNow(asked), keptNow(kept);
-         const Reading b = Measure(is, lookNow, seconds, [&] { goalNow.Look(), keptNow.Look(); });
+         const Reading b = Measure(is, lookNow, seconds, [&] { goalNow.Look(), keptNow.Look(); }, c.every);
          const json goalAfter = goalNow.Rows(), keptAfter = keptNow.Rows();
          const json edits = TreeChanges(treeBefore, PatchTree(is));
 
@@ -864,10 +934,10 @@ namespace app::api
             double at = 0, noiseAt = 0;
             const double noise = x2 == a2.end() ? 1.0 : Apart(x->second, x2->second, k.second, seconds, noiseAt);
             if (noise > 0)
-               unsteady.push_back({ { "node", k.first }, { "kind", kind }, { "noise", Round(noise) } });
+               unsteady.push_back({ { "node", k.first }, { "kind", kind }, { "noise", Round(noise) }, { "at_seconds", Round(noiseAt) } });
             if (y == b.end())
             {
-               if (final || !allowed.count(k.first))
+               if (k.second != Value && (final || (!allowed.count(k.first) && (!c.every || c.watched.count(k.first)))))
                   find(final ? "broke" : "stray_change", k.first, kind, now.all.count(k.first) ? "gives nothing any more" : "is gone");
                continue;
             }
@@ -875,7 +945,9 @@ namespace app::api
             if (apart > std::max(StepOf(k.second), kNoise * noise))
             {
                const json more = { { "amount", Round(apart) }, { "at_seconds", Round(at) } };
-               changed.push_back({ { "node", k.first }, { "kind", kind }, { "amount", Round(apart) } });
+               changed.push_back({ { "node", k.first }, { "kind", kind }, { "amount", Round(apart) }, { "at_seconds", Round(at) } });
+               if (k.second == Value || (c.every && !final && !c.watched.count(k.first)))
+                  continue;   // looked at to say where a change starts; the verdict is the same as without
                if (!allowed.count(k.first))
                   find("stray_change", k.first, kind, "changed, and the request was not about it", more);
                else if (final && !kinds.count(kind))
@@ -886,6 +958,8 @@ namespace app::api
                for (const std::string& how : Broke(x->second, y->second, k.second))
                   find("broke", k.first, kind, how);
          }
+         if (c.every)
+            MarkFirst(changed, now), MarkFirst(unsteady, wires);
          for (size_t i = 0; i < kept.size(); i++)
             if (keptBefore[i].value("pass", false) && !keptAfter[i].value("pass", false))
                find("broke", "", "", "a check saved with the patch no longer holds: " + keptAfter[i].value("name", std::string()));
@@ -971,6 +1045,7 @@ namespace app::api
             return true;
          }
          sCase.reset();
+         HoldStill(false);
          const bool back = TakeBack(error);
          if (sPlayed)
             StartAudioEngine(gAudioStartError);
@@ -1014,7 +1089,7 @@ namespace app::api
          }
          if (c.contains("kinds"))
             for (const json& k : c["kinds"])
-               if (std::find(std::begin(kKinds), std::end(kKinds), k) == std::end(kKinds))
+               if (std::find(kKinds, kKinds + kAskable, k) == kKinds + kAskable)
                {
                   error = "kinds are picture, sound and shape";
                   return false;
@@ -1025,7 +1100,7 @@ namespace app::api
       bool Make(const json& p, json& out, std::string& error)
       {
          json contract = json::object();
-         for (const char* k : { "targets", "goal", "kinds", "seconds" })
+         for (const char* k : { "targets", "goal", "kinds", "seconds", "everywhere" })
             if (p.contains(k))
                contract[k] = p[k];
          if (!contract.contains("seconds"))
@@ -1200,6 +1275,14 @@ namespace app::api
       }
    }
 
+   bool StandsStill() { return sStill; }
+   bool CooksWhileStill(INode* n)
+   {
+      return dynamic_cast<AudioEffectNode*>(n) != nullptr || dynamic_cast<PartialsNode*>(n) != nullptr || dynamic_cast<SlicerNode*>(n) != nullptr ||
+             dynamic_cast<MolderNode*>(n) != nullptr || dynamic_cast<GrainMolderNode*>(n) != nullptr || dynamic_cast<BakeNode*>(n) != nullptr ||
+             dynamic_cast<RemoveBgNode*>(n) != nullptr || dynamic_cast<VideoSourceNode*>(n) != nullptr;
+   }
+
    void DeclareProof()
    {
       const auto add = [](const char* name, const char* about, const char* args, const char* returns, const char* example, Run run)
@@ -1207,7 +1290,7 @@ namespace app::api
       add("proof.make", "Prove an edit: the goal failed before and passes now, nothing outside the request changed in picture, sound or shape, and no output broke. Gives a receipt anyone can re-run",
           "before:text! {the patch before the edit: a name given to moment.keep, a patch file, or patch text} after:text=now {the same, or now} "
           "targets:list {the nodes the request is about, or /transport, /globals, /timeline, /session; what they feed may change, the rest may not} goal:list {checks as in verify; each has to fail before and pass after. For a request like brighter or louder say \"is\":\"more\" or \"less\" with no value (\"by\" is optional): it is compared with the piece before the edit at the same moments, which also works on a piece that moves} "
-          "kinds:list {which outputs may change: picture, sound, shape; what the targets already reach unless said} seconds:number[0.2,30]=2 {how much of the piece to measure} save:text {write the receipt to this new file}",
+          "kinds:list {which outputs may change: picture, sound, shape; what the targets already reach unless said} seconds:number[0.2,30]=2 {how much of the piece to measure} everywhere:bool=false {measure every node and not only what comes out: slower, and changed and unsteady then say with first where a difference starts} save:text {write the receipt to this new file}",
           "verdict: done or not_done, findings, goal, changed, unsteady, edits, measured, before, after, contract",
           R"j({"before":"start","targets":["blur"],"goal":[{"name":"softer","method":"measure.picture","params":{"node":"out"},"path":"/contrast","is":"under","value":0.1}]})j", Make);
       add("proof.check", "Re-run a receipt from the two patches inside it and say whether it holds here. Give before, after and contract as you know them, or a receipt about other work passes",

@@ -5,78 +5,98 @@
   "agrees": {
    "value": 0.2333,
    "95": [
-    0.1333,
-    0.35
+    0.19,
+    0.28
    ],
-   "n": 60
+   "n": 300
   },
   "accepted everywhere": {
-   "value": 0.5167,
+   "value": 0.48,
    "95": [
-    0.4,
-    0.65
+    0.4233,
+    0.5367
    ],
-   "n": 60
+   "n": 300
   },
   "same numbers wherever it is accepted": {
-   "value": 0.3833,
+   "value": 0.37,
    "95": [
-    0.2667,
-    0.5
+    0.3167,
+    0.4267
    ],
-   "n": 60
+   "n": 300
+  },
+  "numbers differ inside 0..1": {
+   "value": 0.5667,
+   "95": [
+    0.51,
+    0.62
+   ],
+   "n": 300
   },
   "not accepted in": {
-   "number": 0,
-   "sound": 29,
+   "number": 50,
+   "sound": 156,
    "point": 0,
    "pixel": 0
   },
   "apart": {
-   "number/pixel": 6,
-   "number/point": 3,
-   "number/sound": 2,
-   "point/pixel": 37,
-   "sound/pixel": 16,
-   "sound/point": 6
+   "number/pixel": 40,
+   "number/point": 29,
+   "number/sound": 11,
+   "point/pixel": 189,
+   "sound/pixel": 67,
+   "sound/point": 27
   },
-  "delicate share of the grid": 0.0313
+  "delicate share of the grid": 0.0214
  },
  "written": {
   "agrees": {
-   "value": 0.7833,
+   "value": 0.8663,
    "95": [
-    0.6833,
-    0.8833
+    0.8504,
+    0.8822
    ],
-   "n": 60
+   "n": 1698
   },
   "accepted everywhere": {
-   "value": 0.8667,
+   "value": 0.9706,
    "95": [
-    0.7833,
-    0.95
+    0.9623,
+    0.9782
    ],
-   "n": 60
+   "n": 1698
   },
   "same numbers wherever it is accepted": {
-   "value": 0.9167,
+   "value": 0.8934,
    "95": [
-    0.8333,
-    0.9833
+    0.8787,
+    0.9075
    ],
-   "n": 60
+   "n": 1698
+  },
+  "numbers differ inside 0..1": {
+   "value": 0.1031,
+   "95": [
+    0.0895,
+    0.1178
+   ],
+   "n": 1698
   },
   "not accepted in": {
-   "number": 0,
-   "sound": 8,
+   "number": 4,
+   "sound": 50,
    "point": 0,
    "pixel": 0
   },
   "apart": {
-   "point/pixel": 5,
-   "sound/pixel": 5
+   "number/pixel": 3,
+   "number/point": 10,
+   "number/sound": 2,
+   "point/pixel": 180,
+   "sound/pixel": 171,
+   "sound/point": 11
   },
-  "delicate share of the grid": 0.0
+  "delicate share of the grid": 0.0021
  }
 }

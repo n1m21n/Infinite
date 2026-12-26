@@ -1,5 +1,6 @@
 #pragma once
 
+#include "FieldRules.h"
 #include "SampleProgram.h"
 #include "core/bci/BciTypes.h"
 #include "../../audio/DspMath.h"
@@ -285,7 +286,7 @@ namespace Field
       const SampleInstr* const code = prog.code.data();
 
 #if defined(__GNUC__) || defined(__clang__)
-      static_assert((int)SampleOp::Count == 71, "Update computed-goto dispatch table when SampleOp changes");
+      static_assert((int)SampleOp::Count == 76, "Update computed-goto dispatch table when SampleOp changes");
       static const void* const kDispatch[(int)SampleOp::Count] = {
          &&L_Nop,
          &&L_LoadImm, &&L_LoadIn, &&L_LoadSr, &&L_LoadN,
@@ -301,6 +302,7 @@ namespace Field
          &&L_Select,
          &&L_Sin, &&L_Cos, &&L_Tan, &&L_Tanh, &&L_Sqrt, &&L_Abs, &&L_Floor, &&L_Ceil, &&L_Fract, &&L_Exp, &&L_Log,
          &&L_Min, &&L_Max, &&L_Clamp,
+         &&L_Round, &&L_Sign, &&L_Step, &&L_Atan2, &&L_SmoothStep,
          &&L_PhaseShape,
          &&L_BlepSaw, &&L_BlepPulse, &&L_SvfLp, &&L_SvfHp, &&L_SvfBp, &&L_OnePole, &&L_DcBlock, &&L_AdaaTanh, &&L_Allpass,
          &&L_LoadBin, &&L_LoadBins, &&L_LoadBinHz, &&L_LoadHop, &&L_BinAt,
@@ -437,7 +439,7 @@ namespace Field
             FIELD_OP(Mul) regs[ins.dst] = regs[ins.a] * regs[ins.b]; FIELD_NEXT();
             FIELD_OP(Div) regs[ins.dst] = regs[ins.b] != 0.0f ? regs[ins.a] / regs[ins.b] : 0.0f; FIELD_NEXT();
             FIELD_OP(Mod) regs[ins.dst] = regs[ins.b] != 0.0f ? fmodf(regs[ins.a], regs[ins.b]) : 0.0f; FIELD_NEXT();
-            FIELD_OP(Pow) regs[ins.dst] = powf(regs[ins.a], regs[ins.b]); FIELD_NEXT();
+            FIELD_OP(Pow) regs[ins.dst] = Rule::Pow(regs[ins.a], regs[ins.b]); FIELD_NEXT();
             FIELD_OP(Neg) regs[ins.dst] = -regs[ins.a]; FIELD_NEXT();
             FIELD_OP(Lt) regs[ins.dst] = regs[ins.a] < regs[ins.b] ? 1.0f : 0.0f; FIELD_NEXT();
             FIELD_OP(Le) regs[ins.dst] = regs[ins.a] <= regs[ins.b] ? 1.0f : 0.0f; FIELD_NEXT();
@@ -458,11 +460,16 @@ namespace Field
             FIELD_OP(Floor) regs[ins.dst] = floorf(regs[ins.a]); FIELD_NEXT();
             FIELD_OP(Ceil) regs[ins.dst] = ceilf(regs[ins.a]); FIELD_NEXT();
             FIELD_OP(Fract) regs[ins.dst] = regs[ins.a] - floorf(regs[ins.a]); FIELD_NEXT();
-            FIELD_OP(Exp) regs[ins.dst] = expf(regs[ins.a]); FIELD_NEXT();
-            FIELD_OP(Log) regs[ins.dst] = logf(regs[ins.a] > 1e-9f ? regs[ins.a] : 1e-9f); FIELD_NEXT();
+            FIELD_OP(Exp) regs[ins.dst] = Rule::Exp(regs[ins.a]); FIELD_NEXT();
+            FIELD_OP(Log) regs[ins.dst] = Rule::Log(regs[ins.a]); FIELD_NEXT();
             FIELD_OP(Min) regs[ins.dst] = fminf(regs[ins.a], regs[ins.b]); FIELD_NEXT();
             FIELD_OP(Max) regs[ins.dst] = fmaxf(regs[ins.a], regs[ins.b]); FIELD_NEXT();
             FIELD_OP(Clamp) regs[ins.dst] = fminf(fmaxf(regs[ins.a], regs[ins.b]), regs[ins.c]); FIELD_NEXT();
+            FIELD_OP(Round) regs[ins.dst] = Rule::Round(regs[ins.a]); FIELD_NEXT();
+            FIELD_OP(Sign) regs[ins.dst] = Rule::Sign(regs[ins.a]); FIELD_NEXT();
+            FIELD_OP(Step) regs[ins.dst] = Rule::Step(regs[ins.a], regs[ins.b]); FIELD_NEXT();
+            FIELD_OP(Atan2) regs[ins.dst] = Rule::Atan2(regs[ins.a], regs[ins.b]); FIELD_NEXT();
+            FIELD_OP(SmoothStep) regs[ins.dst] = Rule::SmoothStep(regs[ins.a], regs[ins.b], regs[ins.c]); FIELD_NEXT();
             FIELD_OP(PhaseShape)
                regs[ins.dst] = PhaseShape::Apply((PhaseShape::Kind)(int)ins.imm, regs[ins.a], regs[ins.b]);
                FIELD_NEXT();

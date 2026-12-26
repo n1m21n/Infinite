@@ -5,6 +5,7 @@
 #include "app/ui/design/components/Tip.h"
 #include "app/ui/design/components/ColourChip.h"
 #include "app/ui/design/components/FieldWell.h"
+#include "app/graph/ApiProof.h"
 #include "app/frame/FrameCtx.h"
 #include "app/ui/design/components/DialogParts.h"
 #include "app/ui/design/components/FormParts.h"
@@ -618,7 +619,8 @@ int DrawFloating(FrameCtx& fc)
          {
             UpdateParamMidiLearn();
             DrawParamMidiLearnBanner();
-            ApplyModulationAndPalette(frameId, true);
+            if (!api::StandsStill())
+               ApplyModulationAndPalette(frameId, true);
          }
       }
 
@@ -628,6 +630,8 @@ int DrawFloating(FrameCtx& fc)
          Bench::NodeGpuRing() = benchStagesSample && benchGpuPerNode ? &sGpuTimerRing : nullptr;
          for (GraphNode& gn : gNodes)
          {
+            if (api::StandsStill())
+               break;
             if (gn.node->bypassed)
             {
                if (auto* syphonOut = dynamic_cast<SyphonOutNode*>(gn.node.get()))

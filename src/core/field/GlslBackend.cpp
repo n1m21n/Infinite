@@ -293,6 +293,12 @@ namespace Field
                                Broadcast(lhs, lLanes, resLanes) + ", " +
                                Broadcast(rhs, rLanes, resLanes) + ");");
                }
+               else if (op == "/" && !(node->children[1]->kind == IRKind::Literal && node->children[1]->vecValues[0] != 0.0))
+               {
+                  ctx.EmitLine("   " + typeStr + " " + resTemp + " = fld_div(" +
+                               Broadcast(lhs, lLanes, resLanes) + ", " +
+                               Broadcast(rhs, rLanes, resLanes) + ");");
+               }
                else if (op == "^")
                {
                   ctx.EmitLine("   " + typeStr + " " + resTemp + " = fld_pow(" +
@@ -407,8 +413,10 @@ namespace Field
                }
                else if (name == "atan2")
                {
-                  ctx.EmitLine("   " + typeStr + " " + resTemp + " = atan(" + args[0] + ", " + args[1] + ");");
+                  ctx.EmitLine("   " + typeStr + " " + resTemp + " = fld_atan2(" + bc(0) + ", " + bc(1) + ");");
                }
+               else if (name == "sqrt" || name == "log" || name == "exp" || name == "normalize")
+                  ctx.EmitLine("   " + typeStr + " " + resTemp + " = fld_" + name + "(" + args[0] + ");");
                else if (name == "if")
                {
                   ctx.branchCount++;
@@ -616,6 +624,7 @@ namespace Field
       ctx.EmitLine("// - fld_pow(neg, non-integer) returns 0.0 / 0.0 (NaN)\n");
 
       // 5. Helper prelude
+      ctx.EmitLine(GlslRules());
       ctx.EmitLine(kFieldHelperPrelude);
       ctx.EmitLine(PhaseShape::kGlslPrelude);
       ctx.EmitLine(NoiseGlsl());
@@ -863,7 +872,7 @@ namespace Field
 
    std::string GlslMaterialPrelude()
    {
-      std::string s = kFieldHelperPrelude;
+      std::string s = GlslRules() + kFieldHelperPrelude;
       s += PhaseShape::kGlslPrelude;
       s += NoiseGlsl();
       // Row 2.4 field images: the host shader defines fldImg (it owns the samplers).

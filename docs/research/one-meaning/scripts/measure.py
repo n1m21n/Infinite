@@ -25,7 +25,8 @@ def number(app, line, c):
     ask = lambda at: [v if isinstance(v, (int, float)) or v is None else v[0] for v in app.call("field.probe", kind="signal", code=text, at=at)["values"]]
     def part(at):
         try: return ask(at)
-        except Refused:
+        except Refused as e:
+            if "unknown function" in str(e): raise
             if len(at) == 1: return ["x"]
             half = len(at) // 2
             return part(at[:half]) + part(at[half:])
@@ -46,13 +47,18 @@ def point(app, line, c):
     return [x[k] for x in r["values"]]
 
 
-def pixel(app, line, c):
-    code = f"{HEAD};\na = floor(uv.x * 16.0) * 0.5 - 4.0;\nb = floor(uv.y * 16.0) * 0.5 - 4.0;\nv = {line};\ncol = vec3(v);"
-    r = app.call("field.probe", kind="pixel", code=code, set={"c": c}, width=16, height=16, at=[[(i % 16 + 0.5) / 16, (i // 16 + 0.5) / 16] for i in STEPS])
-    return [x[0] for x in r["values"]]
+def pixels(app, trio):
+    """Up to three lines in one shader, one to a colour: compiling the shader is what costs."""
+    code = "".join(f"param float c{k} = 0.0 [-8.0, 8.0];\n" for k in range(len(trio)))
+    code += "a = floor(uv.x * 16.0) * 0.5 - 4.0;\nb = floor(uv.y * 16.0) * 0.5 - 4.0;\n"
+    for k, x in enumerate(trio): code += f"v{k} = {lines.re.sub(r'\bc\b', f'c{k}', x['line'])};\n"
+    code += f"col = vec3({', '.join(f'v{min(k, len(trio) - 1)}' for k in range(3))});"
+    r = app.call("field.probe", kind="pixel", code=code, set={f"c{k}": x["c"] for k, x in enumerate(trio)}, width=16, height=16,
+                 at=[[(i % 16 + 0.5) / 16, (i // 16 + 0.5) / 16] for i in STEPS])
+    return [[v[k] for v in r["values"]] for k in range(len(trio))]
 
 
-PLACES = {"number": number, "sound": sound, "point": point, "pixel": pixel}
+PLACES = {"number": number, "sound": sound, "point": point}
 
 
 def tidy(v):
@@ -73,17 +79,27 @@ if __name__ == "__main__":
             self.file, self.token = self.sock.makefile("r", encoding="utf-8"), app.token
         call = Session.call
 
-    def one(job):
+    def some(jobs):
         if not hasattr(mine, "app"): mine.app = Line()
-        kind, x = job
-        row = {"kind": kind, **x}
-        for name, go in PLACES.items():
-            try: row[name] = tidy(go(mine.app, x["line"], x["c"]))
-            except Refused as e: row[name] = {"no": str(e)[:200]}
-        return row
+        rows = []
+        for kind, x in jobs:
+            row = {"kind": kind, **x}
+            for name, go in PLACES.items():
+                try: row[name] = tidy(go(mine.app, x["line"], x["c"]))
+                except Refused as e: row[name] = {"no": str(e)[:200]}
+            rows.append(row)
+        try: got = pixels(mine.app, [x for _, x in jobs])
+        except Refused:
+            got = []
+            for _, x in jobs:
+                try: got += pixels(mine.app, [x])
+                except Refused as e: got.append({"no": str(e)[:200]})
+        for row, v in zip(rows, got): row["pixel"] = v if isinstance(v, dict) else tidy(v)
+        return rows
 
     jobs = [(kind, x) for kind in a.kind.split(",") for x in sets[kind][:a.first or None]]
-    with open(lines.DATA / f"{a.set}_{a.tag}.jsonl", "w") as f, ThreadPoolExecutor(48) as pool:
-        for row in pool.map(one, jobs):
-            f.write(json.dumps(row) + "\n")
+    with open(lines.DATA / f"{a.set}_{a.tag}.jsonl", "w") as f, ThreadPoolExecutor(32) as pool:
+        for rows in pool.map(some, [jobs[i:i + 3] for i in range(0, len(jobs), 3)]):
+            for row in rows: f.write(json.dumps(row) + "\n")
+            f.flush()
     app.proc.kill()

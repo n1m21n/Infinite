@@ -1,4 +1,5 @@
 #include "BackendRegister.h"
+#include "FieldRules.h"
 
 #include "FieldAst.h"
 #include "FieldLex.h"
@@ -238,6 +239,11 @@ namespace Field
          if (c == "min") return binary(SampleOp::Min);
          if (c == "max") return binary(SampleOp::Max);
          if (c == "pow") return binary(SampleOp::Pow);
+         if (c == "mod" || c == "fmod") return binary(SampleOp::Mod);
+         if (c == "step") return binary(SampleOp::Step);
+         if (c == "atan2") return binary(SampleOp::Atan2);
+         if (c == "round") return unary(SampleOp::Round);
+         if (c == "sign") return unary(SampleOp::Sign);
          if (c == "blep_saw")
          {
             if (call.args.size() != 2)
@@ -389,18 +395,18 @@ namespace Field
             ctx.Emit(SampleOp::PhaseShape, dst, a, b, 0, (float)(int)shape, call.span);
             return dst;
          }
-         if (c == "clamp")
+         if (c == "clamp" || c == "smoothstep")
          {
             if (call.args.size() != 3)
             {
-               ctx.Fail("'clamp' takes exactly 3 arguments (x, lo, hi)", call.span);
+               ctx.Fail(c == "clamp" ? "'clamp' takes exactly 3 arguments (x, lo, hi)" : "'smoothstep' takes exactly 3 arguments (from, to, x)", call.span);
                return 0;
             }
             uint8_t x = arg(0);
             uint8_t lo = arg(1);
             uint8_t hi = arg(2);
             uint8_t dst = ctx.AllocReg(call.span);
-            ctx.Emit(SampleOp::Clamp, dst, x, lo, hi, 0.0f, call.span);
+            ctx.Emit(c == "clamp" ? SampleOp::Clamp : SampleOp::SmoothStep, dst, x, lo, hi, 0.0f, call.span);
             return dst;
          }
          if (c == "if")

@@ -103,6 +103,8 @@ namespace Field
       Select,      // dst = (a != 0) ? b : c  (branchless if/else merge - see BackendRegister)
       Sin, Cos, Tan, Tanh, Sqrt, Abs, Floor, Ceil, Fract, Exp, Log,
       Min, Max, Clamp,
+      Round, Sign, Step, Atan2,
+      SmoothStep,  // dst = smoothstep(edge0:a, edge1:b, x:c)
       PhaseShape,  // dst = phase shape imm (PhaseShape::Kind) of phase a by amount b
       // Alias-free musical DSP intrinsics (sample/synth domains).
       BlepSaw,     // dst = blep_saw(phase:a, dt:b)

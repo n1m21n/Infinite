@@ -19,13 +19,21 @@
 #include "core/ModShapes.h"
 #include "core/Transport.h"
 #include "nodes/EditMeshNode.h"
+#include "nodes/FeedbackNodes.h"
+#include "nodes/FluidNode.h"
+#include "nodes/GenerativeNodes.h"
 #include "nodes/Geometry3DNodes.h"
+#include "nodes/GeometryFeedbackNode.h"
 #include "nodes/LiquidNode.h"
 #include "nodes/ModulatorNodes.h"
+#include "nodes/PointTrailsNode.h"
+#include "nodes/ResynthNode.h"
 #include "nodes/RigidBodyNode.h"
 #include "nodes/SceneNodes.h"
 #include "nodes/SimulationNodes.h"
+#include "nodes/SimBoxNode.h"
 #include "nodes/SmokeNode.h"
+#include "nodes/TimeMachineNode.h"
 #include "platform/AppPaths.h"
 
 namespace app::api
@@ -40,6 +48,26 @@ namespace app::api
             gn.node->CookIfNeeded(sFrame);
    }
 
+   namespace
+   {
+      // Nodes that keep earlier frames start over, or the run would show what the piece did before it. Particle System,
+      // Cloth, Rigid Bodies and the like start over by themselves when time jumps back, but not when it stood at the start.
+      void ForgetFrames(INode* n)
+      {
+         if (auto* x = dynamic_cast<TrailsNode*>(n)) x->Clear();
+         else if (auto* x = dynamic_cast<FeedbackNode*>(n)) x->Clear();
+         else if (auto* x = dynamic_cast<ReactionDiffusionNode*>(n)) x->Rewind();
+         else if (auto* x = dynamic_cast<TimeMachineNode*>(n)) x->Clear();
+         else if (auto* x = dynamic_cast<PointTrailsNode*>(n)) x->Clear();
+         else if (auto* x = dynamic_cast<GeometryFeedbackNode*>(n)) x->Reset();
+         else if (auto* x = dynamic_cast<FluidNode*>(n)) x->Reset();
+         else if (auto* x = dynamic_cast<ResynthNode*>(n)) x->Reset();
+         else if (auto* x = dynamic_cast<MeshResynthNode*>(n)) x->Reset();
+         else if (auto* x = dynamic_cast<SmokeNode*>(n)) x->Restart();
+         else if (auto* x = dynamic_cast<SimBoxNode*>(n)) x->Restart();
+      }
+   }
+
    OfflineRun::OfflineRun(double from)
       : mFrom(from), mWas(Transport::Instance().Seconds()), mPlaying(Transport::Instance().IsPlaying())
    {
@@ -47,7 +75,41 @@ namespace app::api
       t.Seek(from);
       t.SetOfflineMode(true, gHeadlessAudioRate > 0.0 ? gHeadlessAudioRate : 48000.0);
       t.SetPlaying(true);
+      for (GraphNode& gn : gNodes)
+         ForgetFrames(gn.node.get());
+      Settle();
       Step();
+   }
+
+   // A control that drives a control that drives a control arrives a frame late at each, so the first frame of a run would
+   // still hear what the piece happened to be doing before it. Standing at the start until nothing moves any more makes
+   // the first frame depend on the piece alone.
+   void OfflineRun::Settle()
+   {
+      constexpr int kMost = 12;   // a loop of controls never comes to rest
+      constexpr int kSettling = (1 << 29) - kMost;
+      std::vector<float> was, is;
+      for (int i = 0; i < kMost; i++)
+      {
+         ApplyModulationAndPalette(kSettling + i, false, false);
+         is.clear();
+         for (const ParamRef& r : Modulation::Instance().FrameParams())
+            if (r.value != nullptr)
+               is.push_back(*r.value);
+         if (is == was)
+            return;
+         was.swap(is);
+      }
+   }
+
+   // A number no node has cooked for yet. The low 16 bits count from the start of the run: that is what a Field kernel sees.
+   int OfflineRun::NextFrame()
+   {
+      constexpr int kFirst = 1 << 29, kRun = 1 << 16, kRuns = 1 << 13;
+      static int sRun = 0;
+      if (mFrame < 0)
+         mFrame = 0, sRun = (sRun + 1) % kRuns, mRun = kFirst + sRun * kRun;
+      return mRun + ++mFrame % kRun;
    }
 
    OfflineRun::~OfflineRun()
@@ -61,15 +123,14 @@ namespace app::api
    void OfflineRun::Step(bool seen)
    {
       static const bool sAll = std::getenv("INFINITE_DRAW_UNSEEN") != nullptr;
-      static int sFrame = 1 << 29;
-      ++sFrame;
+      const int frame = NextFrame();
       ++mSteps;
       Transport::Instance().SetOfflineVideoTime(Seconds());
       seen |= sAll;
-      ApplyModulationAndPalette(sFrame, false, seen);
+      ApplyModulationAndPalette(frame, false, seen);
       for (GraphNode& gn : gNodes)
          if (gn.node != nullptr && !gn.node->bypassed)
-            seen ? gn.node->CookIfNeeded(sFrame) : gn.node->CookUnseen(sFrame);
+            seen ? gn.node->CookIfNeeded(frame) : gn.node->CookUnseen(frame);
    }
 
    namespace

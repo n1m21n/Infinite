@@ -5,6 +5,7 @@
 #include "json.hpp"
 
 namespace Patch { struct Data; }
+class INode;
 
 namespace app::api
 {
@@ -19,6 +20,12 @@ namespace app::api
 
    // ApiMeasure.cpp: `verify` on these checks.
    nlohmann::json CheckAll(const std::vector<nlohmann::json>& checks);
+
+   // True while a proof waits for the controls of a patch it has just opened to be drawn. Nothing may play or be worked out
+   // meanwhile: how many frames that takes depends on the machine, and whatever the nodes kept of them would be heard and
+   // seen in the measurement. CooksWhileStill: the few nodes that need the time to make what they play from.
+   bool StandsStill();
+   bool CooksWhileStill(INode* node);
 
    void DeclareProof();
 }

@@ -1,12 +1,15 @@
 #pragma once
 
+#include "FieldRules.h"
+#include <string>
+#include <utility>
+
 namespace Field
 {
    // kFieldHelperPrelude is emitted into every generated shader.
    // Matches Expression.cpp semantics rather than GLSL defaults.
    constexpr const char* kFieldHelperPrelude =
       "// ---- helper prelude (always emitted) ----\n"
-      "float fld_mod(float x, float y) { return x - y * trunc(x / y); } vec2 fld_mod(vec2 x, vec2 y) { return x - y * trunc(x / y); } vec3 fld_mod(vec3 x, vec3 y) { return x - y * trunc(x / y); } vec4 fld_mod(vec4 x, vec4 y) { return x - y * trunc(x / y); }\n"
       "float fld_clamp(float x, float a, float b) { return min(max(x, a), b); }\n"
       "vec2  fld_clamp(vec2 x, vec2 a, vec2 b) { return min(max(x, a), b); }\n"
       "vec3  fld_clamp(vec3 x, vec3 a, vec3 b) { return min(max(x, a), b); }\n"
@@ -34,13 +37,29 @@ namespace Field
       "   vec4 u = fld_clamp((x - e0) / mix(e1 - e0, vec4(1.0), equal(e0, e1)), vec4(0.0), vec4(1.0));\n"
       "   vec4 h = u * u * (vec4(3.0) - vec4(2.0) * u);\n"
       "   return mix(h, mix(vec4(1.0), vec4(0.0), lessThan(x, e0)), equal(e0, e1));\n"
-      "}\n"
-      "float fld_pow(float b, float e) {\n"
-      "   if (b >= 0.0) return pow(b, e);\n"
-      "   if (e == trunc(e)) return ((e - 2.0 * trunc(e / 2.0)) == 0.0) ? pow(-b, e) : -pow(-b, e);\n"
-      "   return 0.0 / 0.0;\n"
-      "}\n"
-      "vec2 fld_pow(vec2 b, vec2 e) { return vec2(fld_pow(b.x, e.x), fld_pow(b.y, e.y)); }\n"
-      "vec3 fld_pow(vec3 b, vec3 e) { return vec3(fld_pow(b.x, e.x), fld_pow(b.y, e.y), fld_pow(b.z, e.z)); }\n"
-      "vec4 fld_pow(vec4 b, vec4 e) { return vec4(fld_pow(b.x, e.x), fld_pow(b.y, e.y), fld_pow(b.z, e.z), fld_pow(b.w, e.w)); }\n";
+      "}\n";
+
+   // Rule::kGlsl and the same functions for vec2, vec3 and vec4, one number at a time.
+   inline std::string GlslRules()
+   {
+      std::string out = Rule::kGlsl;
+      const std::pair<const char*, int> fns[] = { { "fld_div", 2 }, { "fld_mod", 2 }, { "fld_sqrt", 1 }, { "fld_log", 1 },
+                                                  { "fld_exp", 1 }, { "fld_pow", 2 }, { "fld_atan2", 2 } };
+      for (int n = 2; n <= 4; n++)
+      {
+         const std::string t = "vec" + std::to_string(n);
+         for (const auto& [name, args] : fns)
+         {
+            out += t + " " + name + "(" + t + " a" + (args == 2 ? ", " + t + " b" : "") + ") { return " + t + "(";
+            for (int c = 0; c < n; c++)
+            {
+               const std::string at = std::string(".") + "xyzw"[c];
+               out += (c ? ", " : "") + std::string(name) + "(a" + at + (args == 2 ? ", b" + at : "") + ")";
+            }
+            out += "); }\n";
+         }
+         out += t + " fld_normalize(" + t + " a) { float l = length(a); return l > 1e-20 ? a / l : " + t + "(0.0); }\n";
+      }
+      return out;
+   }
 }

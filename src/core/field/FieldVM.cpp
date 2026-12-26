@@ -1,4 +1,5 @@
 #include "FieldVM.h"
+#include "FieldRules.h"
 #include "FieldRandom.h"
 #include "FieldNoise.h"
 #include "core/bci/BciTypes.h"
@@ -22,6 +23,8 @@ namespace Field
 
       constexpr int kMaxRegisters = 256;
 
+      constexpr const char* kNoPower = "a negative number needs a whole power, and zero one that is not negative";
+
       double CallBuiltin(const std::string& name,
                          const double* args,
                          size_t numArgs,
@@ -38,11 +41,17 @@ namespace Field
          if (name == "fract") return numArgs >= 1 ? args[0] - floor(args[0]) : 0.0;
          if (name == "round") return numArgs >= 1 ? floor(args[0] + 0.5) : 0.0;
          if (name == "sign") return numArgs >= 1 ? (args[0] > 0.0 ? 1.0 : (args[0] < 0.0 ? -1.0 : 0.0)) : 0.0;
-         if (name == "exp") return numArgs >= 1 ? exp(args[0]) : 0.0;
-         if (name == "pow") return numArgs >= 2 ? pow(args[0], args[1]) : 0.0;
+         if (name == "exp") return numArgs >= 1 ? Rule::Exp(args[0]) : 0.0;
+         if (name == "pow")
+         {
+            if (numArgs < 2) return 0.0;
+            if (Rule::NoPower(args[0], args[1])) outError = kNoPower;
+            return Rule::Pow(args[0], args[1]);
+         }
+         if (name == "atan2") return numArgs >= 2 ? Rule::Atan2(args[0], args[1]) : 0.0;
          if (name == "min") return numArgs >= 2 ? std::min(args[0], args[1]) : 0.0;
          if (name == "max") return numArgs >= 2 ? std::max(args[0], args[1]) : 0.0;
-         if (name == "mod")
+         if (name == "mod" || name == "fmod")
          {
             if (numArgs >= 2)
             {
@@ -75,7 +84,7 @@ namespace Field
                outError = "log() needs a positive argument";
                return 0.0;
             }
-            return log(args[0]);
+            return Rule::Log(args[0]);
          }
          if (name == "step")
          {
@@ -372,7 +381,12 @@ namespace Field
                {
                   double a = regs[inst.src1].v[inst.src1Lanes == 1 ? 0 : l];
                   double b = regs[inst.src2].v[inst.src2Lanes == 1 ? 0 : l];
-                  regs[inst.dst].v[l] = pow(a, b);
+                  if (Rule::NoPower(a, b))
+                  {
+                     outError = kNoPower;
+                     return false;
+                  }
+                  regs[inst.dst].v[l] = Rule::Pow(a, b);
                }
                break;
             }

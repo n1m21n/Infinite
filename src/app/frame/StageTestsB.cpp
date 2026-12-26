@@ -5,6 +5,7 @@
 #include "app/ui/design/TokenColors.h"
 #include "app/ui/design/ColourDropper.h"
 #include "app/ui/design/components/PanelFrame.h"
+#include "app/graph/ApiProof.h"
 #include "app/frame/FrameCtx.h"
 #include "app/ui/design/components/Surface.h"
 #include "nodes/AudioTextureNode.h"
@@ -487,7 +488,8 @@ int DrawTestsB(FrameCtx& fc)
          // A listing wants the controls only. Cooking one of every node ran each simulation, filter and render.
          // A Sketch has none until its code is read, which it does here.
          for (GraphNode& gn : gNodes)
-            if (!gn.node->bypassed && (gHeadlessJob.mode != Headless::Mode::Describe || dynamic_cast<SketchNode*>(gn.node.get()) != nullptr))
+            if (!gn.node->bypassed && (gHeadlessJob.mode != Headless::Mode::Describe || dynamic_cast<SketchNode*>(gn.node.get()) != nullptr) &&
+                (!api::StandsStill() || api::CooksWhileStill(gn.node.get())))
             {
                CookProbe::Scope probe(gn.node.get());
                gn.node->CookIfNeeded(frameId);

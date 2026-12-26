@@ -1,0 +1,543 @@
+{
+ "set": "held_out",
+ "patches": 44,
+ "timed": 44,
+ "slow_with_all": 16,
+ "all_did_not_finish": 1,
+ "steady_and_judged": 2,
+ "same": 2,
+ "not_the_same": [],
+ "not_steady": [],
+ "rates": {
+  "median speed-up where all is slow": {
+   "value": 4.5432,
+   "95": [
+    1.0862,
+    7.5015
+   ]
+  },
+  "within 30 s, seen": {
+   "value": 0.6591,
+   "95": [
+    0.5227,
+    0.7955
+   ]
+  },
+  "within 30 s, all": {
+   "value": 0.6364,
+   "95": [
+    0.5,
+    0.7727
+   ]
+  },
+  "slower by 10 % and half a second": {
+   "value": 0.0455,
+   "95": [
+    0.0,
+    0.1136
+   ]
+  }
+ },
+ "total_s": {
+  "seen": 12276.2,
+  "all": 22049.5
+ },
+ "rows": [
+  {
+   "patch": "website/assets/community/blue-cube.inf",
+   "seen_s": 1092.06,
+   "all_s": 3600,
+   "all_over": true,
+   "seen_over": false,
+   "steady": null,
+   "same": null,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/community/checker-cube.inf",
+   "seen_s": 182.76,
+   "all_s": 2132.94,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/community/displaced-wavetable.inf",
+   "seen_s": 67.42,
+   "all_s": 1166.07,
+   "all_over": false,
+   "seen_over": false,
+   "steady": true,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/community/fairy-type.inf",
+   "seen_s": 241.2,
+   "all_s": 1396.51,
+   "all_over": false,
+   "seen_over": false,
+   "steady": true,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/community/glitch-feedback.inf",
+   "seen_s": 943.64,
+   "all_s": 950.2,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": false,
+   "differs": [
+    "u51"
+   ],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/community/layered-blends.inf",
+   "seen_s": 57.84,
+   "all_s": 600.45,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/community/lens-spectral.inf",
+   "seen_s": 2468.36,
+   "all_s": 2236.28,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/community/limited-stretch.inf",
+   "seen_s": 1.65,
+   "all_s": 1.58,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": false,
+   "differs": [
+    "u1b",
+    "u57"
+   ],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/community/occult-mandala.infinite",
+   "seen_s": 84.44,
+   "all_s": 1284.45,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/community/oscillator-reverb.inf",
+   "seen_s": 0.42,
+   "all_s": 0.34,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/community/pad-wash.inf",
+   "seen_s": 0.99,
+   "all_s": 0.55,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/community/pads-75-bpm.infinite",
+   "seen_s": 136.11,
+   "all_s": 196.35,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": false,
+   "differs": [
+    "u32"
+   ],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/community/shifted-blend.inf",
+   "seen_s": 3294.79,
+   "all_s": 2968.76,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/community/soft-render.inf",
+   "seen_s": 107.84,
+   "all_s": 756.94,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/community/spectrum-slide.inf",
+   "seen_s": 2.39,
+   "all_s": 2.1,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": false,
+   "differs": [
+    "u1b",
+    "u57"
+   ],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/community/stretched-blend.inf",
+   "seen_s": 1100.12,
+   "all_s": 1018.32,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": false,
+   "differs": [
+    "u2c"
+   ],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/community/stretched-sampler.inf",
+   "seen_s": 1.41,
+   "all_s": 1.35,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/community/terrain-mandala.inf",
+   "seen_s": 110.33,
+   "all_s": 121.91,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/community/trail-glitch.inf",
+   "seen_s": 2198.55,
+   "all_s": 2387.98,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/community/welcome-home.infinite",
+   "seen_s": 138.08,
+   "all_s": 1035.81,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/templates/3d.inf",
+   "seen_s": 16.19,
+   "all_s": 111.83,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/templates/acid-bass-303-lead-synth.inf",
+   "seen_s": 1.28,
+   "all_s": 5.39,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/templates/ambient-piano-tape-flutter-delay-fx.inf",
+   "seen_s": 1.34,
+   "all_s": 1.75,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/templates/binson-echorec-drum-fx.inf",
+   "seen_s": 1.31,
+   "all_s": 1.78,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/templates/buchla-easel-lpg-synth.inf",
+   "seen_s": 1.11,
+   "all_s": 1.51,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/templates/cumbia-rebajada-tape-slow-fx.inf",
+   "seen_s": 1.28,
+   "all_s": 1.83,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/templates/ditherpunk-chiptune-lead-synth.inf",
+   "seen_s": 1.31,
+   "all_s": 5.7,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/templates/dub-techno-resonant-space-reverb-fx.inf",
+   "seen_s": 1.59,
+   "all_s": 5.82,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/templates/field.inf",
+   "seen_s": 1.22,
+   "all_s": 6.29,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/templates/formant-vowel-waveguide-synth.inf",
+   "seen_s": 1.15,
+   "all_s": 1.51,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/templates/french-filter-house-creamy-phaser-drive-fx.inf",
+   "seen_s": 1.38,
+   "all_s": 1.81,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/templates/french-touch-disco-filter-fx.inf",
+   "seen_s": 1.48,
+   "all_s": 6.21,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/templates/helmholtz-bowed-cello-synth.inf",
+   "seen_s": 1.03,
+   "all_s": 1.48,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/templates/marimba-rosewood-resonator-synth.inf",
+   "seen_s": 1.35,
+   "all_s": 1.77,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/templates/minimal-techno-sine-core-sub-synth.inf",
+   "seen_s": 1.6,
+   "all_s": 5.38,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/templates/morley-oilcan-delay-fx.inf",
+   "seen_s": 1.23,
+   "all_s": 1.62,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/templates/multiband-tape-saturator-fx.inf",
+   "seen_s": 1.29,
+   "all_s": 5.22,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/templates/pipe-organ-flue-synth.inf",
+   "seen_s": 1.35,
+   "all_s": 1.4,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/templates/reed-pipe-physical-synth.inf",
+   "seen_s": 1.01,
+   "all_s": 1.32,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/templates/spectral-additive-organ-synth.inf",
+   "seen_s": 1.23,
+   "all_s": 5.11,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/templates/spectral-gate-stutter-fx.inf",
+   "seen_s": 1.3,
+   "all_s": 5.66,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/templates/subharmonic-synth.inf",
+   "seen_s": 1.31,
+   "all_s": 5.87,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/templates/tape-phaser-fx.inf",
+   "seen_s": 1.5,
+   "all_s": 2.79,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  },
+  {
+   "patch": "website/assets/templates/trautonium-subharmonic-mixtur-synth.inf",
+   "seen_s": 0.99,
+   "all_s": 1.53,
+   "all_over": false,
+   "seen_over": false,
+   "steady": null,
+   "same": true,
+   "differs": [],
+   "errors": []
+  }
+ ]
+}
