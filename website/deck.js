@@ -39,14 +39,14 @@
       var tx = 0, ty = 0, tz = 0, rz = 0, ry = 0, sc = 1, op = 1, dim = 0;
       if (mode === 'fan') {
         // hand of cards: each card rotates about a point far below the stage
-        var th = d * (m ? 0.21 : 0.155);               // radians per card
+        var th = d * (m ? 0.2 : 0.155);                // radians per card
         var R = m ? 380 : 660;
         tx = Math.sin(th) * R;
         if (m) tx = clamp(tx, -fanReach, fanReach);   // phones: the outer cards stay on screen, none is cut off at the edge
-        ty = (1 - Math.cos(th)) * R * (m ? 0.58 : 0.9) - (ab < 1 ? (1 - ab) * 14 : 0);
+        ty = (1 - Math.cos(th)) * R * (m ? 0.18 : 0.9) - (ab < 1 ? (1 - ab) * (m ? 6 : 14) : 0);
         rz = th * 57.2958;
         tz = -ab * 18;
-        sc = 1 - Math.min(ab, 3) * (m ? 0.08 : 0.035);
+        sc = 1 - Math.min(ab, 3) * (m ? 0.12 : 0.035);
         op = clamp((3.6 - ab) / 0.9, 0, 1);
         dim = Math.min(0.2, ab * 0.07);
       } else { // stack

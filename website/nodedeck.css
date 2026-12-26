@@ -19,9 +19,9 @@ html:not([data-mode="midnight"]) .nd-btn { box-shadow: 0 0 0 1px rgb(21 25 48 / 
 .nd-t { font: 600 var(--size-body)/1.2 'Geist', system-ui, sans-serif; }
 .nd-d { font: 400 var(--size-micro-mono)/1.4 'Geist', system-ui, sans-serif; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 680px) {
-  .nd-grid { height: 392px; overflow-y: visible; }
-  .nd-card { width: 236px; height: 318px; margin: -175px 0 0 -118px; border-radius: var(--web-card-radius); }
-  .nd-hud { margin: 18px auto 0; padding: 5px; gap: 6px; }
+  .nd-grid { height: 332px; overflow-y: visible; }
+  .nd-card { width: 212px; height: 288px; margin: -148px 0 0 -106px; border-radius: var(--web-card-radius); }
+  .nd-hud { margin: 14px auto 0; padding: 5px; gap: 6px; }
   .nd-btn { width: 36px; height: 36px; }
   .nd-info { width: clamp(140px, 48vw, 220px); padding: 0 4px; }
 }
