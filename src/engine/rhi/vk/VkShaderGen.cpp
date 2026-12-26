@@ -86,7 +86,7 @@ void main()
 const char* kFragLib = R"(
 layout(set = 0, binding = 2) uniform sampler2DShadow shadowMap;
 layout(set = 0, binding = 3) uniform sampler2D envTex;
-layout(set = 0, binding = 4) uniform texture2D maps[16];
+layout(set = 0, binding = 4) uniform texture2D maps[64];
 layout(set = 0, binding = 5) uniform sampler sC;
 layout(set = 0, binding = 6) uniform sampler sR;
 layout(set = 0, binding = 7) uniform sampler sM;
@@ -293,6 +293,7 @@ void main()
    if (m.mapOpacity > 0.5) alpha *= MAPR(m.mapOpacity).r;
    float ccW = m.coat * (m.mapCoat > 0.5 ? MAPR(m.mapCoat).r : 1.0);
    float transMap = m.mapTransmission > 0.5 ? MAPR(m.mapTransmission).r : 1.0;
+   float specMap = m.mapSpecular > 0.5 ? MAPR(m.mapSpecular).r : 1.0;
 #undef MAPR
    if (alpha < 1.0)
    {
@@ -322,7 +323,7 @@ void main()
    float shEv = shMax > 0.0 ? sheenE(shNV, m.sheenRoughness) : 0.0;
    float shV = 1.0 - shMax * shEv;
    vec3 shAmb = m.sheenColor * (shW * shEv);
-   vec3 f0 = mix(vec3(0.04 + m.f0Extra), base, metal);
+   vec3 f0 = mix(vec3(clamp((0.04 + m.f0Extra) * specMap, 0.0, 1.0)), base, metal);
    vec3 iridK = iridGain(m.iridescence, m.iridIor, m.iridThickness, nDotV, f0);
    float ccR = clamp(m.coatRoughness, 0.02, 1.0);
    float ccFv = 0.04 + 0.96 * pow(1.0 - nDotV, 5.0);

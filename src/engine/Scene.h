@@ -48,9 +48,17 @@ namespace engine
       float sheen = 0.0f, sheenColor[3] = { 1.0f, 1.0f, 1.0f }, sheenRoughness = 0.5f, sheenDir = 0.0f; // sheenColor as GL uses it (raw)
       // The rest of the Material's maps (red channel multiplies the value; emission is sRGB and multiplies the colour),
       // as GL reads them. Detail: the normal map read again at uv * detailScale (0 = off), blended over the first.
-      int mapAo = -1, mapEmission = -1, mapSheen = -1, mapOpacity = -1, mapClearcoat = -1, mapTransmission = -1;
+      int mapAo = -1, mapEmission = -1, mapSheen = -1, mapOpacity = -1, mapClearcoat = -1, mapTransmission = -1, mapSpecular = -1;
       float clearcoat = 0.0f, clearcoatRoughness = 0.03f;
       float specular = 0.5f;               // dielectric F0 = ((ior - 1) / (ior + 1))^2 * 2 * specular, as GL
+      float transmissionRoughness = 0.0f;  // > 0: frosted glass microfacet roughness independent of surface roughness
+      float dispersion = 0.0f;             // > 0: prismatic chromatic dispersion on glass refraction
+      float anisotropy = 0.0f, anisotropyRotation = 0.0f;
+      float coatIor = 1.5f;
+      float coatTint[3] = { 1.0f, 1.0f, 1.0f };
+      float specTint[3] = { 1.0f, 1.0f, 1.0f };
+      float diffuseRoughness = 0.0f;
+      uint32_t matFlags = 0;               // bit 0: holdout, bit 1: shadowCatcher
       float opacity = 1.0f, alphaCutoff = 0.0f; // cutoff > 0: cut below it; else opacity is a stochastic coverage
       float detailScale = 0.0f, detailStrength = 1.0f;
       // Mapping (the Mapping node): the coordinate space (0 uv, 1 generated, 2 object), its transform, triplanar blend
@@ -94,9 +102,10 @@ namespace engine
    {
       const uint8_t* rgba = nullptr;
       int w = 0, h = 0;
+      int channels = 4; // 4 = RGBA8Unorm (colour/normal/emission), 1 = R8Unorm (scalar PBR map, 4x less GPU RAM)
       unsigned long long key = 0;
    };
-   constexpr int kMaxTextures = 16;
+   constexpr int kMaxTextures = 64;
 
    // Many copies of one mesh drawn with one instanced call (R5). Raster only: batches are not in the ray-traced
    // structure (no RT shadows/reflections/GI on them) and cast no shadow-map shadow. Uniform scale per copy.
@@ -200,6 +209,8 @@ namespace engine
       std::string fieldMsl;
       unsigned long long fieldMslKey = 0;
       float fieldTime = 0.0f;
+      // Optional native out-of-core tile/region rendering (0 = full frame)
+      int tileX = 0, tileY = 0, fullW = 0, fullH = 0;
    };
 
    constexpr int kMaxLights = 64;

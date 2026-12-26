@@ -8909,7 +8909,7 @@ namespace
       WinCard(T("Maps"), nullptr, [&]() {
          static const char* const kMaps[kMapCount] = { "Base colour", "Roughness", "Metallic", "Normal",
                                                        "AO", "Emission", "Clearcoat", "Sheen",
-                                                       "Opacity", "Transmission" };
+                                                       "Opacity", "Transmission", "Specular" };
          const std::vector<GraphNode*> choices = ImageChoices(*gn);
          std::vector<std::string> names = { T("None") };
          for (GraphNode* c : choices)

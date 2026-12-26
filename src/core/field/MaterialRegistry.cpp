@@ -123,7 +123,7 @@ namespace Field
          s += (g ? FindMaterialProgram(id)->glsl : FindMaterialProgram(id)->msl) + "\n";
       s += g ? "void fldMatDispatch(int id, inout FldMat o, vec3 P, vec3 N, vec2 UV, float t, vec3 W, vec3 V, vec4 G, vec4 A)\n{\n"
              : "static void fldMatDispatch(int id, thread FldMat& o, float3 P, float3 N, float2 UV, float t, float3 W, float3 V, float4 G, float4 A, "
-               "array<texture2d<float>, 16> fm, float4 fi, float flod)\n{\n";
+               "array<texture2d<float>, 64> fm, float4 fi, float flod)\n{\n";
       for (int id : ids)
       {
          const std::string n = std::to_string(id);

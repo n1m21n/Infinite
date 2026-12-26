@@ -1052,9 +1052,10 @@ namespace
             if (mMapSlot[i] < 0)
             {
                Img e;
-               if (!MakeImg(*mC, t.w, t.h, VK_FORMAT_R8G8B8A8_UNORM, MipCount(t.w, t.h),
+               const VkFormat fmt = (t.channels == 1) ? VK_FORMAT_R8_UNORM : VK_FORMAT_R8G8B8A8_UNORM;
+               if (!MakeImg(*mC, t.w, t.h, fmt, MipCount(t.w, t.h),
                             VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT, e) ||
-                   !UploadMipped(*mC, e, t.rgba, (size_t)t.w * t.h * 4))
+                   !UploadMipped(*mC, e, t.rgba, (size_t)t.w * t.h * (size_t)std::max(1, t.channels)))
                {
                   FreeImg(*mC, e);
                   continue;

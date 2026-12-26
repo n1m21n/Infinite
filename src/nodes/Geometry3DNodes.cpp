@@ -634,6 +634,7 @@ namespace
       "uniform sampler2D uSheenMap;\n"
       "uniform sampler2D uOpacityMap;\n"
       "uniform sampler2D uTransmissionMap;\n"
+      "uniform sampler2D uSpecularMap;\n"
       "uniform int uHasRoughnessMap;\n"
       "uniform int uHasMetallicMap;\n"
       "uniform int uHasNormalMap;\n"
@@ -649,6 +650,7 @@ namespace
       "uniform int uHasSheenMap;\n"
       "uniform int uHasOpacityMap;\n"
       "uniform int uHasTransmissionMap;\n"
+      "uniform int uHasSpecularMap;\n"
       // Row 2.4 field images: all 16 texture units are taken, so img(slot, uv) borrows the four map units a material
       // wires least; the draw binds the picture there and switches that map off.
       "#if FLD_MAT_ANY\n"
@@ -1258,6 +1260,7 @@ namespace
       "   if (uHasSheenMap == 1) sh *= sampleMap(uSheenMap, n, mapUv).r;\n"
       "   float trans = uTransmission;\n"
       "   if (uHasTransmissionMap == 1) trans *= sampleMap(uTransmissionMap, n, mapUv).r;\n"
+      "   float specMap = (uHasSpecularMap == 1) ? sampleMap(uSpecularMap, n, mapUv).r : 1.0;\n"
       "   vec3 emiss = toLinear(uEmissionColor) * uEmission;\n"
       "   if (uHasEmissionMap == 1) emiss *= toLinear(sampleMap(uEmissionMap, n, mapUv).rgb);\n"
       // Field material program (row 1.3): after the maps; it replaces what it writes. Its tangent-space normal goes
@@ -1298,7 +1301,7 @@ namespace
       "   float shEv = shMax > 0.0 ? sheenE(shNV, uSheenRoughness) : 0.0;\n"
       "   float shBase = 1.0 - shMax * shEv;\n"
       "   float iorF0 = pow((uIor - 1.0) / (uIor + 1.0), 2.0);\n"
-      "   vec3 dielectricF0 = vec3(clamp(iorF0 * 2.0 * uSpecular, 0.0, 1.0));\n"
+      "   vec3 dielectricF0 = vec3(clamp(iorF0 * 2.0 * uSpecular * specMap, 0.0, 1.0));\n"
       "   vec3 f0 = mix(dielectricF0, base, metal);\n"
       "   vec3 col = vec3(0.0);\n"
       "   vec3 glassSpec = vec3(0.0);\n"
@@ -3734,7 +3737,7 @@ void Render3DNode::CookOnce(int frameId)
       static const char* kHasUniform[] = { "", "uHasRoughnessMap", "uHasMetallicMap",
                                            "uHasNormalMap", "uHasAoMap", "uHasEmissionMap",
                                            "uHasClearcoatMap", "uHasSheenMap",
-                                              "uHasOpacityMap", "uHasTransmissionMap" };
+                                              "uHasOpacityMap", "uHasTransmissionMap", "uHasSpecularMap" };
       for (int map = kMapRoughness; map < kMapCount; map++)
          glUniform1i(GLUtil::UniformLoc(mProgram, kHasUniform[map]), 0);
 
@@ -3972,15 +3975,15 @@ void Render3DNode::CookOnce(int frameId)
       // Same wrap mode as albedo - a user tiling roughness/normal/etc. needs
       // the other channels to repeat/mirror in lockstep, not just the swatch.
       {
-         static const int kMapUnit[] = { 0, 2, 3, 4, 5, 8, 9, 10, 13, 14 };
+         static const int kMapUnit[] = { 0, 2, 3, 4, 5, 8, 9, 10, 13, 14, 15 };
          static const char* kMapUniform[] = { "uTexture", "uRoughnessMap", "uMetallicMap",
                                               "uNormalMap", "uAoMap", "uEmissionMap",
                                               "uClearcoatMap", "uSheenMap",
-                                              "uOpacityMap", "uTransmissionMap" };
+                                              "uOpacityMap", "uTransmissionMap", "uSpecularMap" };
          static const char* kHasUniform[] = { "uHasTexture", "uHasRoughnessMap", "uHasMetallicMap",
                                               "uHasNormalMap", "uHasAoMap", "uHasEmissionMap",
                                               "uHasClearcoatMap", "uHasSheenMap",
-                                              "uHasOpacityMap", "uHasTransmissionMap" };
+                                              "uHasOpacityMap", "uHasTransmissionMap", "uHasSpecularMap" };
          for (int map = kMapRoughness; map < kMapCount; map++)
          {
             const unsigned int tex = source->GetMaterialTexture(map);
@@ -4298,7 +4301,7 @@ void Render3DNode::CookOnce(int frameId)
       // created with - same reasoning as RestoreSurfaceTexture below: these
       // textures are owned by other nodes and must not be left mutated.
       {
-         static const int kMapUnit[] = { 0, 2, 3, 4, 5, 8, 9, 10, 13, 14 };
+         static const int kMapUnit[] = { 0, 2, 3, 4, 5, 8, 9, 10, 13, 14, 15 };
          for (int map = kMapRoughness; map < kMapCount; map++)
          {
             const unsigned int tex = source->GetMaterialTexture(map);

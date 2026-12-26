@@ -975,6 +975,7 @@ namespace app
          { "metal", kMapMetallic }, { "occlusion", kMapAmbientOcclusion }, { "_ao", kMapAmbientOcclusion },
          { "emis", kMapEmission }, { "emit", kMapEmission }, { "opacity", kMapOpacity }, { "alpha", kMapOpacity },
          { "transm", kMapTransmission }, { "coat", kMapClearcoat }, { "sheen", kMapSheen },
+         { "specular", kMapSpecular }, { "spec", kMapSpecular },
       };
       int want = kMapAlbedo;
       for (const auto& [key, map] : kHints)

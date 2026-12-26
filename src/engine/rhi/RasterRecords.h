@@ -38,7 +38,7 @@ namespace rr
 
    // The material record (Render3DMaterial.h) as the shader's InstU / RInst carry it.
    struct InstU { float model[16], normalM[16]; R3dMatH mat; };
-   static_assert(sizeof(InstU) == 512, "InstU layout as the shaders'");
+   static_assert(sizeof(InstU) == 560, "InstU layout as the shaders'");
    inline void Lin3x(const float* c, float* o) { for (int i = 0; i < 3; i++) o[i] = ToLin(c[i]); }
    // The surface the GI and reflection rays see: base, metal, roughness, ior, emission (no maps, sheen or hair).
    inline void FillMatRays(const engine::Instance& in, R3dMatH& m)
@@ -63,6 +63,12 @@ namespace rr
       m.mapMetallic = (float)(in.mapMetallic + 1); m.mapNormal = (float)(in.mapNormal + 1);
       m.mapAo = (float)(in.mapAo + 1); m.mapEmission = (float)(in.mapEmission + 1); m.mapSheen = (float)(in.mapSheen + 1);
       m.mapOpacity = (float)(in.mapOpacity + 1); m.mapCoat = (float)(in.mapClearcoat + 1); m.mapTransmission = (float)(in.mapTransmission + 1);
+      m.mapSpecular = (float)(in.mapSpecular + 1);
+      m.transRough = in.transmissionRoughness; m.dispersion = in.dispersion;
+      m.anisotropy = in.anisotropy; m.anisoRot = in.anisotropyRotation;
+      m.coatIor = in.coatIor; m.diffuseRough = in.diffuseRoughness;
+      for (int k = 0; k < 3; k++) { m.coatTint[k] = ToLin(in.coatTint[k]); m.specTint[k] = ToLin(in.specTint[k]); }
+      std::memcpy(&m.matFlags, &in.matFlags, 4);
       m.sheen = in.sheen; m.sheenRoughness = in.sheenRoughness; m.sheenDir = in.sheenDir; std::memcpy(m.sheenColor, in.sheenColor, 12);
       m.normalStrength = in.normalStrength; m.wrapBump = (float)((in.wrap & 3) + (in.normalBump ? 4 : 0));
       m.mapSpace = (float)in.mapSpace; m.triplanar = in.triplanar; m.alphaCutoff = in.alphaCutoff;
@@ -90,7 +96,7 @@ namespace rr
       for (const engine::Instance& in : fr.instances)
       {
          if (in.mapAlbedo >= 0 || in.mapRoughness >= 0 || in.mapMetallic >= 0 || in.mapNormal >= 0 || in.mapAo >= 0 || in.mapEmission >= 0 ||
-             in.mapSheen >= 0 || in.mapOpacity >= 0 || in.mapClearcoat >= 0 || in.mapTransmission >= 0)
+             in.mapSheen >= 0 || in.mapOpacity >= 0 || in.mapClearcoat >= 0 || in.mapTransmission >= 0 || in.mapSpecular >= 0)
             f |= kFeatMaps;
          if (in.sheen > 0.0f) f |= kFeatSheen;
          if (in.hairRadial > 0.0f || in.strandFrom >= 0) f |= kFeatHair;
