@@ -23,7 +23,8 @@
   <link rel="stylesheet" href="brand.css?v=7b069b32">
   <link rel="stylesheet" href="system.css?v=b1c45a5a">
   <link rel="stylesheet" href="glass.css?v=c25dae44">
-  <link rel="stylesheet" href="field-coder.css?v=6">
+  <link rel="stylesheet" href="neumo.css?v=a2e20459">
+  <link rel="stylesheet" href="field-coder.css?v=8">
 </head>
 <body>
   <div class="fc-app" id="fc-app" data-side="closed">
@@ -115,18 +116,7 @@
       <main class="fc-scroll" id="fc-scroll">
         <div class="fc-thread" id="fc-messages" aria-live="polite">
           <section class="fc-empty" id="fc-empty">
-            <div class="fc-orb-wrap" aria-hidden="true">
-              <canvas class="fc-orb-canvas" id="fc-orb-canvas"></canvas>
-              <svg class="fc-orb-mark" viewBox="0 0 48 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="fc-lem" x1="2" y1="12" x2="46" y2="12" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#FF6B35"/>
-                    <stop offset="100%" stop-color="#A7B1FF"/>
-                  </linearGradient>
-                </defs>
-                <path d="M12.5 5C7.8 5 4 8.1 4 12s3.8 7 8.5 7c6.2 0 10.3-14 16.5-14 4.7 0 8.5 3.1 8.5 7s-3.8 7-8.5 7c-6.2 0-10.3-14-16.5-14Z" stroke="url(#fc-lem)" stroke-width="3.2" stroke-linecap="round"/>
-              </svg>
-            </div>
+            <img class="fc-orig-logo" src="assets/icon-96.png" width="76" height="76" alt="Infinite logo">
             <h1 class="fc-empty-title">Field Coder</h1>
             <div class="fc-tiles" id="fc-tiles"></div>
           </section>
@@ -134,50 +124,17 @@
       </main>
 
       <footer class="fc-dock">
-        <div class="fc-composer">
-          <textarea class="fc-textarea" id="fc-input" rows="1" placeholder="Ask docs, shortcuts, or write Field code…"></textarea>
-          <div class="fc-composer-bar">
-            <div class="fc-mode-row" role="group" aria-label="Mode">
-              <button type="button" class="fc-mode-pill" data-mode="unified" aria-pressed="true" title="Auto">
-                <svg viewBox="0 0 20 20" fill="none" stroke="var(--signal)" stroke-width="1.6" stroke-linecap="round"><path d="M10 3v14M3 10h14M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>
-                <span>Auto</span>
-              </button>
-              <button type="button" class="fc-mode-pill" data-mode="ask" aria-pressed="false" title="Docs & Shortcuts">
-                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="3" y="3.5" width="14" height="13" rx="3.5" fill="var(--signal)" fill-opacity="0.2"/><path d="M6.8 8h6.4M6.8 10.8h6.4M6.8 13.6h3.8" stroke="var(--signal)" stroke-width="1.6" stroke-linecap="round"/></svg>
-                <span>Docs</span>
-              </button>
-              <button type="button" class="fc-mode-pill" data-mode="visual" aria-pressed="false" title="Shader">
-                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="var(--cat-source)" fill-opacity="0.2"/><circle cx="10" cy="10" r="3.4" stroke="var(--cat-source)" stroke-width="1.6"/></svg>
-                <span>Shader</span>
-              </button>
-              <button type="button" class="fc-mode-pill" data-mode="sound" aria-pressed="false" title="Audio">
-                <svg viewBox="0 0 20 20" fill="none" stroke="var(--cat-synths)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10h2.5l2-5.5 3 11 2.5-7 2 1.5h3"/></svg>
-                <span>Audio</span>
-              </button>
-              <button type="button" class="fc-mode-pill" data-mode="3d" aria-pressed="false" title="3D">
-                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.8 16.6 6.6v6.8L10 17.2l-6.6-3.8V6.6Z" fill="var(--cat-3d)" fill-opacity="0.2" stroke="var(--cat-3d)" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 10V2.8m0 7.2 6.6 3.4M10 10l-6.6 3.4" stroke="var(--cat-3d)" stroke-width="1.5"/></svg>
-                <span>3D</span>
-              </button>
-              <button type="button" class="fc-mode-pill" data-mode="graph" aria-pressed="false" title="Patch">
-                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2.8" y="4" width="5.2" height="4.8" rx="1.4" fill="var(--cat-compositing)" fill-opacity="0.28" stroke="var(--cat-compositing)" stroke-width="1.4"/><rect x="12" y="11.2" width="5.2" height="4.8" rx="1.4" fill="var(--cat-compositing)" fill-opacity="0.28" stroke="var(--cat-compositing)" stroke-width="1.4"/><path d="M8 6.4c3.2 0 1 7.2 4 7.2" stroke="var(--cat-compositing)" stroke-width="1.5" stroke-linecap="round"/></svg>
-                <span>Patch</span>
-              </button>
-              <button type="button" class="fc-mode-pill" data-mode="fix" aria-pressed="false" title="Fix">
-                <svg viewBox="0 0 20 20" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.8 4.2a3.5 3.5 0 0 0-4.4 4.4l-4.2 4.2a1.4 1.4 0 0 0 2 2l4.2-4.2a3.5 3.5 0 0 0 4.4-4.4l-2 2-2-2 2-2Z"/></svg>
-                <span>Fix</span>
-              </button>
-            </div>
-
-            <button type="button" class="fc-send" id="fc-send" title="Send" aria-label="Send">
-              <svg id="fc-send-ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15.5V4.5M5.5 9 10 4.5 14.5 9"/></svg>
-            </button>
-          </div>
+        <div class="fc-composer fc-composer--single">
+          <textarea class="fc-textarea" id="fc-input" rows="1" placeholder="Ask anything about Infinite…"></textarea>
+          <button type="button" class="fc-send" id="fc-send" title="Send" aria-label="Send">
+            <svg id="fc-send-ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15.5V4.5M5.5 9 10 4.5 14.5 9"/></svg>
+          </button>
         </div>
       </footer>
     </div>
   </div>
 
-  <script src="field-coder.js?v=4"></script>
+  <script src="field-coder.js?v=6"></script>
   <script>
     document.querySelectorAll('[data-mode-toggle]').forEach(function (btn) {
       btn.addEventListener('click', function () {

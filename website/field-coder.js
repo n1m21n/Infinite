@@ -18,51 +18,51 @@
   ).replace(/\/+$/, "");
 
   const MODES = {
-    unified: { ext: ".field", dot: "var(--signal)" },
-    ask:     { ext: "docs", dot: "var(--signal)" },
-    visual:  { ext: ".field", dot: "var(--cat-source)" },
-    sound:   { ext: ".synth.field", dot: "var(--cat-synths)" },
-    "3d":    { ext: ".primitive.field", dot: "var(--cat-3d)" },
-    graph:   { ext: ".inf", dot: "var(--cat-compositing)" },
-    fix:     { ext: ".field", dot: "var(--accent)" },
-    iterate: { ext: ".field", dot: "var(--cat-audioeffects)" },
+    unified: { ext: ".field", dot: "var(--ink-2)" },
+    ask:     { ext: "docs", dot: "var(--ink-2)" },
+    visual:  { ext: ".field", dot: "var(--ink-2)" },
+    sound:   { ext: ".synth.field", dot: "var(--ink-2)" },
+    "3d":    { ext: ".primitive.field", dot: "var(--ink-2)" },
+    graph:   { ext: ".inf", dot: "var(--ink-2)" },
+    fix:     { ext: ".field", dot: "var(--ink-2)" },
+    iterate: { ext: ".field", dot: "var(--ink-2)" },
   };
 
   const TILES = [
     {
       label: "Shortcuts",
       domain: "ask",
-      icon: `<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5.5" width="18" height="13" rx="4" fill="var(--signal)" fill-opacity="0.22"/><rect x="6.5" y="9.2" width="3" height="2.4" rx="0.7" fill="var(--signal)"/><rect x="10.5" y="9.2" width="3" height="2.4" rx="0.7" fill="var(--signal)"/><rect x="14.5" y="9.2" width="3" height="2.4" rx="0.7" fill="var(--signal)"/><rect x="7.5" y="13.4" width="9" height="2" rx="1" fill="var(--signal)"/></svg>`,
+      icon: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="15" height="11" rx="2.5"/><path d="M5.5 8h1.5M9.2 8h1.5M13 8h1.5M6.5 11.8h7"/></svg>`,
       prompt: "List the essential keyboard shortcuts for Infinite (canvas, 2D View, 3D View, Timeline, Mixer, Drums).",
     },
     {
       label: "Explain site",
       domain: "ask",
-      icon: `<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="5" fill="var(--accent)" fill-opacity="0.22"/><path d="M8 9h8M8 12.4h8M8 15.8h5" stroke="var(--accent)" stroke-width="1.9" stroke-linecap="round"/></svg>`,
+      icon: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3" width="13" height="14" rx="2.2"/><path d="M6.8 7h6.4M6.8 10h6.4M6.8 13h4"/></svg>`,
       prompt: "Summarize Infinite and explain what is on every main page of infinitedevices.org.",
     },
     {
       label: "Plasma",
       domain: "visual",
-      icon: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" fill="var(--cat-source)" fill-opacity="0.22"/><circle cx="12" cy="12" r="5.5" stroke="var(--cat-source)" stroke-width="1.8"/><circle cx="12" cy="12" r="2.2" fill="var(--cat-source)"/></svg>`,
-      prompt: "Write a Field Pixel shader with aspect-corrected concentric plasma rings and ember-to-signal iridescence.",
+      icon: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="6.8"/><circle cx="10" cy="10" r="3.4"/><circle cx="10" cy="10" r="1" fill="currentColor" stroke="none"/></svg>`,
+      prompt: "Write a Field Pixel shader with aspect-corrected concentric plasma rings.",
     },
     {
       label: "FM Synth",
       domain: "sound",
-      icon: `<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="5" fill="var(--cat-synths)" fill-opacity="0.2"/><path d="M5 12h2.5l2-5.5 3 11 2.4-7 1.6 1.5H19" stroke="var(--cat-synths)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      icon: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10h2.5l2-5.5 3 11 2.4-7 1.8 1.5h3.3"/></svg>`,
       prompt: "Create a Field Synth bass with a 2:1 FM modulator, one-pole lowpass filter, and tanh() saturation.",
     },
     {
       label: "3D Torus",
       domain: "3d",
-      icon: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4Z" fill="var(--cat-3d)" fill-opacity="0.22" stroke="var(--cat-3d)" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 12V2.8m0 9.2 8 4.6M12 12 4 16.6" stroke="var(--cat-3d)" stroke-width="1.6"/></svg>`,
+      icon: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M10 3.2 16.2 6.7V13.4L10 16.9 3.8 13.4V6.7Z"/><path d="M10 10.05V3.2M10 10.05 16.2 13.4M10 10.05 3.8 13.4"/></svg>`,
       prompt: "Write a 3D Field Primitive generating a breathing twisted torus with normal and vertex color.",
     },
     {
       label: ".inf Patch",
       domain: "graph",
-      icon: `<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4.5" width="6.5" height="5.5" rx="1.8" fill="var(--cat-compositing)" fill-opacity="0.28" stroke="var(--cat-compositing)" stroke-width="1.5"/><rect x="14.5" y="14" width="6.5" height="5.5" rx="1.8" fill="var(--cat-compositing)" fill-opacity="0.28" stroke="var(--cat-compositing)" stroke-width="1.5"/><path d="M9.5 7.2c4.2 0 1 9.5 5 9.5" stroke="var(--cat-compositing)" stroke-width="1.7" stroke-linecap="round"/></svg>`,
+      icon: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="4" width="5.2" height="4.8" rx="1.4"/><rect x="12" y="11.2" width="5.2" height="4.8" rx="1.4"/><path d="M8 6.4c3.2 0 1 7.2 4 7.2"/></svg>`,
       prompt: "Generate a complete .inf patch with a Field Pixel shader routed through Bloom into Output.",
     },
   ];
@@ -500,7 +500,7 @@
     messagesEl.appendChild(row);
     scrollBottom();
 
-    let currentCode = "", currentExt = (MODES[domain] && MODES[domain].ext) || ".field", currentMode = domain === "ask" ? "ask" : "code";
+    let currentCode = "", currentExt = (MODES[domain] && MODES[domain].ext) || ".field", currentMode = state.engine === "local" ? "code" : "ask";
     const proseBox = document.createElement("div");
     proseBox.className = "fc-prose";
     proseBox.hidden = currentMode !== "ask";
@@ -636,7 +636,7 @@
         const rem = res.headers.get("x-ratelimit-remaining");
         if (rem !== null) { state.remaining = Number(rem); updateEngineUI(); }
         const fcMode = res.headers.get("x-fc-mode");
-        if (fcMode) card.setReplyMode(fcMode);
+        card.setReplyMode(fcMode || "ask");
       }
 
       if (!res.ok) {

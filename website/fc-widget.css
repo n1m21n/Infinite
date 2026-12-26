@@ -371,3 +371,49 @@
 @media (prefers-reduced-motion: reduce) {
   .fcw-fab, .fcw-panel, .fcw-chip, .fcw-send { transition: none; animation: none; }
 }
+
+/* Original logo, monochrome 3D neumo chips, crisp white send arrow */
+.fcw-fab {
+  background: var(--nm-up);
+  box-shadow: var(--nm-raise);
+}
+.fcw-fab::before { display: none; }
+.fcw-fab-dot { background: var(--ink-2); }
+.fcw-orb-mini { background: none; box-shadow: none; }
+.fcw-logo-img { display: block; width: 28px; height: 28px; border-radius: var(--r-sm); box-shadow: var(--nm-raise); }
+.fcw-empty-logo { display: block; width: 56px; height: 56px; border-radius: var(--r-md); box-shadow: var(--nm-raise); }
+.fcw-chip {
+  background: var(--nm-up);
+  box-shadow: var(--nm-raise);
+  color: var(--nm-ink);
+}
+.fcw-chip:hover { background: var(--nm-up); transform: translateY(-1px); }
+.fcw-chip:active { background: var(--nm-down); box-shadow: var(--nm-pocket); }
+.fcw-chip svg { color: var(--nm-ink); opacity: 0.9; }
+.fcw-mode[aria-pressed="true"] {
+  background: var(--nm-pearl);
+  color: var(--nm-ink-on-pearl);
+  box-shadow: var(--nm-pearl-raise);
+}
+.fcw-send {
+  background: var(--nm-pearl);
+  color: var(--nm-ink-on-pearl);
+  box-shadow: var(--nm-pearl-raise);
+}
+html:not([data-mode="midnight"]) .fcw-send {
+  background: var(--nm-up);
+  color: var(--nm-ink);
+  box-shadow: var(--nm-raise);
+}
+.fcw-send:active { background: var(--nm-down); box-shadow: var(--nm-pocket); }
+.fcw-compose--single {
+  flex-direction: row;
+  align-items: flex-end;
+  padding: 7px 7px 7px 14px;
+  gap: 8px;
+  border-radius: var(--r-lg);
+}
+.fcw-compose--single .fcw-input {
+  min-height: 22px;
+  padding: 5px 0;
+}

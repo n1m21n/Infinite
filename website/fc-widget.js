@@ -32,11 +32,12 @@
   var COPY_SVG = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="9" height="9" rx="2"/><path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/></svg>';
   var CHECK_SVG = '<svg viewBox="0 0 20 20" fill="none" stroke="var(--cat-source)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10.5 8.2 14.2 15.5 6.5"/></svg>';
 
-  // Minimal 3D-feel isometric icons for the 4 quick chips
-  var IC_SUM = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5" fill="var(--signal)" fill-opacity="0.22"/><path d="M8 9h8M8 12.5h8M8 16h5" stroke="var(--signal)" stroke-width="1.9" stroke-linecap="round"/></svg>';
-  var IC_KEY = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="4" fill="var(--cat-3d)" fill-opacity="0.22"/><rect x="6.5" y="9.5" width="3" height="2.4" rx="0.7" fill="var(--cat-3d)"/><rect x="10.5" y="9.5" width="3" height="2.4" rx="0.7" fill="var(--cat-3d)"/><rect x="14.5" y="9.5" width="3" height="2.4" rx="0.7" fill="var(--cat-3d)"/><rect x="7.5" y="13.5" width="9" height="2" rx="0.9" fill="var(--cat-3d)"/></svg>';
-  var IC_SHAD = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="var(--cat-source)" fill-opacity="0.22"/><circle cx="12" cy="12" r="5" stroke="var(--cat-source)" stroke-width="1.8"/><circle cx="12" cy="12" r="2" fill="var(--cat-source)"/></svg>';
-  var IC_HELP = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="var(--accent)" fill-opacity="0.22"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.7 2.2c-.8.45-1.3 1-1.3 1.9" stroke="var(--accent)" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1.1" fill="var(--accent)"/></svg>';
+  // Original Infinite logo (3D-raised rounded mark) + crisp monochrome 3D-feel icons
+  var LOGO_IMG = '<img class="fcw-logo-img" src="' + prefix + 'assets/icon-96.png" alt="Infinite" width="28" height="28">';
+  var IC_SUM = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3" width="13" height="14" rx="2.2"/><path d="M6.8 7h6.4M6.8 10h6.4M6.8 13h4"/></svg>';
+  var IC_KEY = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="11" rx="2.5"/><path d="M5.5 8h1.5M9.2 8h1.5M13 8h1.5M6.5 11.8h7"/></svg>';
+  var IC_SHAD = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><circle cx="10" cy="10" r="3.4"/><circle cx="10" cy="10" r="1" fill="currentColor" stroke="none"/></svg>';
+  var IC_HELP = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M8.1 7.9a2 2 0 1 1 3 1.7c-.7.4-1.1.8-1.1 1.6"/><circle cx="10" cy="14" r="0.8" fill="currentColor" stroke="none"/></svg>';
 
   var CHIPS = [
     { label: "Summarize page", domain: "ask", icon: IC_SUM, prompt: "Summarize this page in 4 short bullets." },
@@ -131,7 +132,7 @@
   panel.innerHTML =
     '<div class="fcw-grab" aria-hidden="true"></div>' +
     '<header class="fcw-head">' +
-      '<div class="fcw-brand"><span class="fcw-orb-mini">' + makeMarkSvg() + '</span><span class="fcw-title">Field Coder</span></div>' +
+      '<div class="fcw-brand"><span class="fcw-orb-mini">' + LOGO_IMG + '</span><span class="fcw-title">Field Coder</span></div>' +
       '<div class="fcw-head-acts">' +
         '<a class="fcw-ibtn" href="' + prefix + 'field-coder-chat.html" title="Open full chat" aria-label="Open full chat">' + EXPAND_SVG + '</a>' +
         '<button type="button" class="fcw-ibtn" data-fcw-close title="Close" aria-label="Close">' + CLOSE_SVG + '</button>' +
@@ -139,7 +140,7 @@
     '</header>' +
     '<div class="fcw-body" id="fcw-body">' +
       '<div class="fcw-empty" id="fcw-empty">' +
-        '<div class="fcw-empty-orb">' + makeMarkSvg() + '</div>' +
+        '<img class="fcw-empty-logo" src="' + prefix + 'assets/icon-96.png" alt="Infinite logo" width="56" height="56">' +
         '<p>Ask anything about Infinite</p>' +
         '<div class="fcw-chips">' + CHIPS.map(function (c, i) {
           return '<button type="button" class="fcw-chip" data-chip="' + i + '">' + c.icon + '<span>' + c.label + '</span></button>';
@@ -147,16 +148,9 @@
       '</div>' +
     '</div>' +
     '<footer class="fcw-foot">' +
-      '<div class="fcw-compose">' +
-        '<textarea class="fcw-input" id="fcw-input" rows="1" placeholder="Ask docs, shortcuts, or code…"></textarea>' +
-        '<div class="fcw-cbar">' +
-          '<div class="fcw-modes" role="group" aria-label="Mode">' +
-            '<button type="button" class="fcw-mode" data-m="unified" aria-pressed="true">Auto</button>' +
-            '<button type="button" class="fcw-mode" data-m="ask" aria-pressed="false">Docs</button>' +
-            '<button type="button" class="fcw-mode" data-m="visual" aria-pressed="false">Code</button>' +
-          '</div>' +
-          '<button type="button" class="fcw-send" id="fcw-send" aria-label="Send">' + SEND_SVG + '</button>' +
-        '</div>' +
+      '<div class="fcw-compose fcw-compose--single">' +
+        '<textarea class="fcw-input" id="fcw-input" rows="1" placeholder="Ask anything about Infinite…"></textarea>' +
+        '<button type="button" class="fcw-send" id="fcw-send" aria-label="Send">' + SEND_SVG + '</button>' +
       '</div>' +
     '</footer>';
 

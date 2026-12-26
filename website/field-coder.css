@@ -828,3 +828,102 @@ html, body {
   .fc-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   .fc-bar-right a.fc-icon-btn { display: none; }
 }
+
+/* Monochrome 3D neumo iconography, original logo, crisp white send arrow (v7) */
+.fc-orig-logo {
+  display: block;
+  width: 72px;
+  height: 72px;
+  border-radius: 18%;
+  box-shadow: var(--nm-raise);
+}
+.fc-tile {
+  background: var(--nm-up);
+  box-shadow: var(--nm-raise);
+  color: var(--nm-ink);
+  border-radius: var(--r-md);
+}
+.fc-tile:hover {
+  background: var(--nm-up);
+  transform: translateY(-2px);
+  box-shadow: var(--nm-raise);
+}
+.fc-tile:active {
+  background: var(--nm-down);
+  box-shadow: var(--nm-pocket);
+  transform: translateY(1px);
+}
+.fc-tile-ic {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-sm);
+  background: var(--nm-up);
+  box-shadow: var(--nm-raise);
+  color: var(--nm-ink);
+  display: grid;
+  place-items: center;
+}
+.fc-tile-ic svg {
+  width: 20px;
+  height: 20px;
+}
+.fc-tile-label {
+  color: var(--nm-ink);
+}
+.fc-icon-btn,
+.fc-new-btn,
+.fc-model-btn,
+.fc-status-chip {
+  background: var(--nm-up);
+  box-shadow: var(--nm-raise);
+  color: var(--nm-ink);
+}
+.fc-icon-btn:active,
+.fc-new-btn:active,
+.fc-model-btn:active {
+  background: var(--nm-down);
+  box-shadow: var(--nm-pocket);
+}
+.fc-mode-pill {
+  color: var(--ink-2);
+}
+.fc-mode-pill[aria-pressed="true"] {
+  background: var(--nm-pearl);
+  color: var(--nm-ink-on-pearl);
+  box-shadow: var(--nm-pearl-raise);
+}
+.fc-send {
+  background: var(--nm-pearl);
+  color: var(--nm-ink-on-pearl);
+  box-shadow: var(--nm-pearl-raise);
+}
+html:not([data-mode="midnight"]) .fc-send {
+  background: var(--nm-up);
+  color: var(--nm-ink);
+  box-shadow: var(--nm-raise);
+}
+.fc-send:active {
+  background: var(--nm-down);
+  box-shadow: var(--nm-pocket);
+}
+.fc-dot {
+  background: var(--ink-2);
+}
+.fc-v7 {
+  color: var(--ink-2);
+}
+.fc-composer--single {
+  flex-direction: row;
+  align-items: flex-end;
+  padding: 0.55rem 0.55rem 0.55rem 1.15rem;
+  gap: 0.65rem;
+  border-radius: var(--r-lg);
+}
+.fc-composer--single .fc-textarea {
+  min-height: 2.25rem;
+  padding: 0.42rem 0;
+}
+.fc-composer--single .fc-send {
+  width: 2.4rem;
+  height: 2.4rem;
+}
