@@ -40,6 +40,12 @@
 .dv-hero, .dv-grid { position: relative; z-index: 1; }
 .dv-sec .yt-embed { margin-top: 12px; }
 .dv-hero .facts li { font-size: var(--size-micro-mono); }
+@media (max-width: 640px) {
+  .dv-sec .table-wrap { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .dv-sec table { width: 100%; min-width: 300px; text-align: left; }
+  .dv-sec th, .dv-sec td { padding: 8px 10px; text-align: left; font-size: var(--size-caption); line-height: 1.4; }
+  .dv-sec { padding: 14px; }
+}
 
 /* light modes: the docs cards take the page's surfaces; code, the film and the render stay dark screens */
 .dv { --key-top: #232A4A; }

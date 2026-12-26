@@ -91,7 +91,7 @@
     st.idle += dt;
     st.m[0] += (st.tm[0] - st.m[0]) * a; st.m[1] += (st.tm[1] - st.m[1]) * a;
     st.p += (st.tp - st.p) * (1 - Math.exp(-dt * 8)); st.k += (st.tk - st.k) * (1 - Math.exp(-dt * 6));
-    var dpr = Math.min(window.devicePixelRatio || 1, 1.5), w = Math.max(2, Math.round(canvas.clientWidth * dpr)), h = Math.max(2, Math.round(canvas.clientHeight * dpr));
+    var dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth <= 640 ? 1.0 : 1.5), w = Math.max(2, Math.round(canvas.clientWidth * dpr)), h = Math.max(2, Math.round(canvas.clientHeight * dpr));
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; g.viewport(0, 0, w, h); }
     g.uniform2f(U.u_res, w, h); g.uniform1f(U.u_t, still ? 3.2 : now / 1000); g.uniform2f(U.u_m, st.m[0], st.m[1]);
     g.uniform1f(U.u_p, st.p); g.uniform1f(U.u_k, st.k); g.uniform1f(U.u_scroll, st.scroll);
@@ -155,8 +155,13 @@
 /* glass sliders: --p is how far the lit part of the track runs */
 (function () {
   var ranges = [].slice.call(document.querySelectorAll('.ax-lab input[type=range]')); if (!ranges.length) return;
-  var last = ranges.map(function () { return null; });
-  function sync(i) { var r = ranges[i], v = r.value + '|' + r.min + '|' + r.max; if (v === last[i]) return; last[i] = v; var lo = +r.min || 0, hi = +r.max || 100, p = hi > lo ? (r.value - lo) / (hi - lo) : 0; r.parentNode.style.setProperty('--p', (p * 100).toFixed(1) + '%'); }
-  function tick() { for (var i = 0; i < ranges.length; i++) sync(i); requestAnimationFrame(tick); }
-  requestAnimationFrame(tick);
+  function sync(r) { var lo = +r.min || 0, hi = +r.max || 100, p = hi > lo ? (r.value - lo) / (hi - lo) : 0; r.parentNode.style.setProperty('--p', (p * 100).toFixed(1) + '%'); }
+  ranges.forEach(function (r) {
+    sync(r);
+    r.addEventListener('input', function () { sync(r); }, { passive: true });
+    r.addEventListener('change', function () { sync(r); }, { passive: true });
+  });
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('.ax-lab')) setTimeout(function () { ranges.forEach(sync); }, 0);
+  }, { passive: true });
 })();

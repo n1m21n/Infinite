@@ -56,7 +56,12 @@
 .sr-empty { padding: 28px 20px 34px; text-align: center; color: var(--ink2); font-size: 0.9rem; }
 .sr-hint { display: flex; gap: 16px; justify-content: center; padding: 10px 14px 12px; font-size: 0.75rem; color: var(--ink2); border-top: 1px solid var(--line-soft, rgb(255 255 255 / 0.06)); }
 .sr-hint kbd { font: inherit; padding: 1px 6px; border-radius: 5px; background: color-mix(in srgb, var(--shadow, #000) 14%, transparent); }
-@media (max-width: 899px) { .sr { padding: 10px 10px 0; } .sr-hint { display: none; } .sr-box { max-height: calc(100dvh - 20px); border-radius: 22px; } }
+@media (max-width: 899px) {
+  .sr { padding: 10px 10px 0; }
+  .sr-hint { display: none; }
+  .sr-scrim { -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in srgb, var(--ground) 82%, transparent); }
+  .sr-box { max-height: calc(100dvh - 20px); border-radius: 18px; -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--surface-1); }
+}
 @keyframes sr-fade { from { opacity: 0; } }
 @keyframes sr-pop { from { opacity: 0; transform: translateY(-10px) scale(0.98); } }
 @media (prefers-reduced-motion: reduce) { .sr-scrim, .sr-box { animation: none; } .search-btn { transition: none; } }

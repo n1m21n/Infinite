@@ -381,21 +381,27 @@
   .fcw-msg.user { padding: 7px 11px; font-size: var(--size-caption); line-height: 1.38; }
   .fcw-code-wrap pre { max-height: 14rem; overflow: auto; }
   .fcw-fab {
-    width: 38px;
-    height: 38px;
-    right: max(12px, env(safe-area-inset-right));
-    bottom: calc(68px + env(safe-area-inset-bottom));
+    width: 34px;
+    height: 34px;
+    right: max(10px, env(safe-area-inset-right));
+    bottom: calc(64px + env(safe-area-inset-bottom));
+    opacity: 0.92;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
-  .fcw-fab svg { width: 19px; height: 19px; }
-  .fcw-fab-dot { top: 5px; right: 5px; width: 6px; height: 6px; }
+  .fcw-fab svg { width: 17px; height: 17px; }
+  .fcw-fab-dot { top: 4px; right: 4px; width: 5px; height: 5px; }
   .fcw-panel {
     left: 0;
     right: 0;
     bottom: 0;
     width: 100%;
-    height: min(80dvh, 640px);
+    height: min(82dvh, 640px);
     border-radius: var(--r-lg) var(--r-lg) 0 0;
     transform-origin: bottom center;
+    background: var(--surface-1);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   .fcw-grab {
     display: block;

@@ -245,7 +245,7 @@ def build_gallery(items):
   <link rel="stylesheet" href="../style.css?v=f6cab59f">
   <link rel="stylesheet" href="../glass.css?v=0a46f313">
   <link rel="stylesheet" href="../blog.css?v=a7e0aa74">
-  <link rel="stylesheet" href="../reels.css?v=dea16911">
+  <link rel="stylesheet" href="../reels.css?v=acb02e90">
   <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
 <body class="blog-page reels-page">

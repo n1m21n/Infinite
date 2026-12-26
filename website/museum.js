@@ -58,7 +58,7 @@ try {
   document.body.classList.add('nogl');
   throw e;
 }
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth <= 640 ? 1.25 : 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const BG = new THREE.Color('#151930');
@@ -354,7 +354,7 @@ function updatePieces(now) {
 // ---------------------------------------------------------------------------------------------
 const slots = Array.from({ length: POOL }, () => {
   const v = document.createElement('video');
-  v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.crossOrigin = 'anonymous';
+  v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'metadata'; v.crossOrigin = 'anonymous';
   v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
   const tex = new THREE.VideoTexture(v);
   tex.colorSpace = THREE.SRGBColorSpace;

@@ -97,7 +97,7 @@
     if (name === 'pulse') Mode.atlas(g, function () { if (still) draw(); });
     var st = { m: [0.5, 0.5], visible: true, t0: performance.now(), tFix: 3.2 };
     function size() {
-      var dpr = Math.min(window.devicePixelRatio || 1, 1.5), w = Math.max(2, Math.round(canvas.clientWidth * dpr)), h = Math.max(2, Math.round(canvas.clientHeight * dpr));
+      var dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth <= 640 ? 1.0 : 1.5), w = Math.max(2, Math.round(canvas.clientWidth * dpr)), h = Math.max(2, Math.round(canvas.clientHeight * dpr));
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; g.viewport(0, 0, w, h); }
     }
     function draw(now) {

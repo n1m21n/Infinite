@@ -17,8 +17,8 @@
 
 /* Sticky footer: short pages still end with the footer at the bottom of the screen. */
 body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
-body > main, body > .page { flex: 1 0 auto; }
-body > .site-footer { margin-top: auto; }
+body > main, body > .page { flex: 1 0 auto; min-width: 0; max-width: 100%; }
+body > .site-footer { margin-top: auto; min-width: 0; max-width: 100%; }
 
 /* ------------------------------------------------------------------- type */
 .t-display { font: var(--type-display); letter-spacing: var(--track-display); text-wrap: balance; }

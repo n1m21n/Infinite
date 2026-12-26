@@ -47,20 +47,40 @@ html:not([data-mode="midnight"]) {
   --nm-ink: #12152a;
   --nm-ink-on-pearl: #eef1fa;
 }
+@media (max-width: 640px) {
+  :root {
+    --ui-sp-5: 16px; --ui-sp-6: 22px; --ui-sp-7: 30px; --ui-sp-8: 40px;
+    --ui-card-pad: 14px; --ui-card-pad-lg: 18px; --ui-card-radius: 16px; --ui-card-gap: 10px;
+    --ui-ctl-h: 34px; --ui-ctl-h-sm: 30px; --ui-ctl-h-lg: 38px; --ui-ctl-px: 14px; --ui-ctl-icon: 32px;
+    --ui-sl-track: 10px; --ui-sl-thumb: 22px;
+    --nm-raise: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 3px 10px rgb(4 5 14 / 0.36);
+    --nm-pearl-raise: inset 0 1px 0 #fff, 0 3px 10px rgb(4 5 14 / 0.34);
+    --nm-pocket: inset 2px 3px 6px rgb(4 5 14 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.04);
+  }
+  html:not([data-mode="midnight"]) {
+    --nm-raise: inset 0 1px 0 rgb(255 255 255 / 0.65), 0 2px 8px rgb(21 25 48 / 0.12);
+    --nm-pearl-raise: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 3px 10px rgb(21 25 48 / 0.22);
+    --nm-pocket: inset 2px 2px 5px rgb(21 25 48 / 0.22), 0 0 0 1px rgb(21 25 48 / 0.06);
+  }
+}
 
 /* raised: secondary buttons, icon buttons, arrows, tabs that are not selected */
 html .btn-ghost, html .btn.alt, html .btn-dl, html .sys-btn, html .sys-ctl, html .run, html .mx-play, html .play-btn, html .chip-action, html .view-pill, html .icon-btn, html .nd-btn, html .deck-nav-btn, html .deck-icon-btn, html .lib-hud-nav, html .lib-hud-act, html .lib-icon-pill, html .lib-view-btn, html .lib-select, html .blog-select, html .round, html .reel-btn, html button.col, html .pw, html .pn, html .cmd-tabs [role="tab"], html .tabs button, html .seg button, html .ax-key-top, html .copy {
   background: var(--nm-up); color: var(--nm-ink); border: 0; box-shadow: var(--nm-raise); -webkit-backdrop-filter: none; backdrop-filter: none; opacity: 1;
   transition: box-shadow 160ms ease, transform 160ms ease, background 160ms ease;
 }
-html .btn:hover, html .btn-ghost:hover, html .btn-dl:hover, html .sys-btn:hover, html .sys-ctl:hover, html .copy:hover, html .run:hover, html .mx-play:hover, html .icon-btn:hover, html .nd-btn:hover, html .deck-nav-btn:hover, html .deck-icon-btn:hover, html .lib-hud-nav:hover, html .lib-hud-act:hover, html .round:hover, html .reel-btn:hover, html .pw:hover, html .pn:hover, html .cmd-tabs [role="tab"]:hover, html .tabs button:hover, html .seg button:hover { background: var(--nm-up); transform: translateY(-1px); }
+@media (hover: hover) {
+  html .btn:hover, html .btn-ghost:hover, html .btn-dl:hover, html .sys-btn:hover, html .sys-ctl:hover, html .copy:hover, html .run:hover, html .mx-play:hover, html .icon-btn:hover, html .nd-btn:hover, html .deck-nav-btn:hover, html .deck-icon-btn:hover, html .lib-hud-nav:hover, html .lib-hud-act:hover, html .round:hover, html .reel-btn:hover, html .pw:hover, html .pn:hover, html .cmd-tabs [role="tab"]:hover, html .tabs button:hover, html .seg button:hover { background: var(--nm-up); transform: translateY(-1px); }
+}
 
 /* primary: a pearl face */
 html .btn-primary, html .btn-dl.primary, html .sys-btn.primary, html .btn:not(.alt):not(.btn-ghost):not(.btn-dl):not(.btn-primary) {
   background: var(--nm-pearl); color: var(--nm-ink-on-pearl); border: 0; box-shadow: var(--nm-pearl-raise);
   transition: box-shadow 160ms ease, transform 160ms ease, background 160ms ease;
 }
-html .btn-primary:hover, html .btn-dl.primary:hover, html .sys-btn.primary:hover { background: var(--nm-pearl); transform: translateY(-1px); }
+@media (hover: hover) {
+  html .btn-primary:hover, html .btn-dl.primary:hover, html .sys-btn.primary:hover { background: var(--nm-pearl); transform: translateY(-1px); }
+}
 
 /* selected or on: the same pearl face */
 html .cmd-tabs [role="tab"][aria-selected="true"], html .tabs button[aria-selected="true"], html .seg button[aria-selected="true"], html .seg button.on, html .pn.is-on, html button.col.sel, html .view-pill.on, html .chip-action[aria-pressed="true"], html .lib-view-btn.on, html .lib-view-btn[aria-pressed="true"] {
@@ -73,7 +93,7 @@ html .btn:active, html .btn-ghost:active, html .btn-dl:active, html .sys-btn:act
 }
 
 /* pocket: inputs, code blocks and tags sit in a recess */
-html .aud-code, html .ax-code pre, html .dv-cmd, html .term-panel pre, html .signup input[type="email"], html .signup input[type="text"], html html input[type="email"], html html input[type="text"], html html input[type="search"], html html textarea, html .pill, html .chip:not(.chip-action), html .post-chip, html .lib-chip, html .platform-chip, html .sys-chip, html .code-pill, html .ticker-pill {
+html .aud-code, html .ax-code pre, html .dv-cmd, html .term-panel pre, html .signup input[type="email"], html .signup input[type="text"], html input[type="email"], html input[type="text"], html input[type="search"], html textarea, html .pill, html .chip:not(.chip-action), html .post-chip, html .lib-chip, html .platform-chip, html .sys-chip, html .code-pill, html .ticker-pill {
   background: var(--nm-down); box-shadow: var(--nm-pocket); border: 0;
 }
 

@@ -4,16 +4,19 @@
   let cfg;
   try { cfg = await (await fetch("paddle.json", { cache: "no-cache" })).json(); } catch { return; }
   if (cfg.environment === "sandbox") { if ($("buy-test")) $("buy-test").hidden = false; window.Paddle.Environment.set("sandbox"); }
-  if (cfg.launchCode) { $("buy-now").textContent = "$" + cfg.launch; $("buy-was").textContent = "$" + cfg.regular; $("buy-was").hidden = false; $("buy-tag").hidden = false; }
-  else $("buy-now").textContent = "$" + cfg.regular;
+  if ($("buy-now")) {
+    if (cfg.launchCode) { $("buy-now").textContent = "$" + cfg.launch; if ($("buy-was")) { $("buy-was").textContent = "$" + cfg.regular; $("buy-was").hidden = false; } if ($("buy-tag")) $("buy-tag").hidden = false; }
+    else $("buy-now").textContent = "$" + cfg.regular;
+  }
   if (new URLSearchParams(location.search).get("done") && $("buy-done")) $("buy-done").hidden = false;
   const btn = $("buy-btn");
+  if (!btn) return;
   // /buy.html?code=XXXX swaps the discount code (used for private test and partner codes).
   const q = (new URLSearchParams(location.search).get("code") || "").trim();
   const hasQueryCode = /^[A-Za-z0-9_-]{3,24}$/.test(q);
   const code = hasQueryCode ? q : cfg.launchCode;
   btn.textContent = cfg.released ? "Buy now" : "Pre-order";
-  $("buy-ship").hidden = !!cfg.released;
+  if ($("buy-ship")) $("buy-ship").hidden = !!cfg.released;
   window.Paddle.Initialize({
     token: cfg.token,
     eventCallback: (e) => { if (e.name === "checkout.completed" && $("buy-done")) { $("buy-done").hidden = false; $("buy-done").scrollIntoView({ behavior: "smooth", block: "center" }); } else if (e.name === "checkout.completed") location.href = "buy.html?done=1"; },
