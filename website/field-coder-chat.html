@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="system.css?v=b1c45a5a">
   <link rel="stylesheet" href="glass.css?v=c25dae44">
   <link rel="stylesheet" href="neumo.css?v=a2e20459">
-  <link rel="stylesheet" href="field-coder.css?v=8">
+  <link rel="stylesheet" href="field-coder.css?v=9">
 </head>
 <body>
   <div class="fc-app" id="fc-app" data-side="closed">
@@ -134,16 +134,6 @@
     </div>
   </div>
 
-  <script src="field-coder.js?v=6"></script>
-  <script>
-    document.querySelectorAll('[data-mode-toggle]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var cur = document.documentElement.getAttribute('data-mode') || 'midnight';
-        var next = cur === 'midnight' ? 'paper' : 'midnight';
-        document.documentElement.setAttribute('data-mode', next);
-        try { localStorage.setItem('infinite_mode', next); } catch (e) {}
-      });
-    });
-  </script>
+  <script src="field-coder.js?v=7"></script>
 </body>
 </html>

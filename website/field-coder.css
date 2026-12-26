@@ -909,6 +909,7 @@ html:not([data-mode="midnight"]) .fc-send {
 .fc-dot {
   background: var(--ink-2);
 }
+.fc-empty[hidden], .fc-model-menu[hidden], .fc-local-inline[hidden], .fc-code-card[hidden], .fc-prose[hidden], .fc-visual[hidden] { display: none !important; }
 .fc-v7 {
   color: var(--ink-2);
 }

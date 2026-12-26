@@ -390,6 +390,8 @@
         if (m.role === "user") appendUser(m.content);
         else {
           const card = createAssistant(m.domain || chat.domain || "unified");
+          const looksCode = /^\s*(infinite-patch\s+1\b|param\s+(float|vec)|state\s+float|col\s*=|out\s*=|P\s*=|function\s+draw)/m.test(m.content || "") && !/\n- /.test(m.content || "");
+          card.setReplyMode(m.domain === "ask" || !looksCode ? "ask" : "code");
           card.update(m.content, true, m.meta || "");
         }
       });
@@ -403,7 +405,13 @@
     state.activeChatId = null;
     clearStage();
     emptyEl.hidden = false;
+    inputEl.value = "";
+    autoSize();
+    setBusy(false);
     renderHistory();
+    scrollEl.scrollTop = 0;
+    if (window.innerWidth <= 820) root.setAttribute("data-side", "closed");
+    try { inputEl.focus(); } catch {}
   }
 
   function updateEngineUI() {
