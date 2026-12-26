@@ -55,6 +55,11 @@ Intervals: 95 %, bootstrap over lines. Held-out lines are run once on the app be
 - Written lines are also run at `a` and `b` they never meet in their own kernel. `score.py` therefore shows, besides, how many of them differ inside 0..1 only (not a hypothesis).
 - 1,698 practice and 1,666 held-out written lines came out of the draw. Many are variations of one another.
 
+- **"Unknown function" is not a refusal.** Two functions compiled as a number and then failed when run. That counts as not accepted.
+- **Causes on the practice lines (`causes.py`):** 457 of 1,998 do not agree. Ten causes cover all of them: eight special cases (divided by zero, remainder of zero, root of a negative, log at or under zero, a power without an answer, a result too big for single precision, `clamp` with its limits the wrong way round, the angle of nothing) and functions missing in sound (`round`, `sign`, `step`, `atan2`, `smoothstep`, `mod`, `fmod`) and as a number (`fmod`, `atan2`). H2 is judged on this set as registered.
+- **The repair:** one file of rules (`src/core/field/FieldRules.h`) that every place uses, as code or as shader text; the missing functions added. After it 99.0 % of the practice random lines and all 1,698 written ones agree. The 3 left meet numbers so large or so small that single precision loses them.
+- **Method locked** here. Held-out lines are run on the repaired app with the scripts as they are at the commit that adds this line.
+
 ## 4. Results
 
 Not measured yet.

@@ -47,8 +47,8 @@ class SameTwice(unittest.TestCase):
         for name, text in PIECES.items():
             with self.subTest(name):
                 fresh, t = self.opened(text)
-                used, _ = self.opened(PIECES["trails"] if name != "trails" else PIECES["a kernel that reads the time and the frame"])
-                used.call("play")
+                used, other = self.opened(PIECES["trails"] if name != "trails" else PIECES["a kernel that reads the time and the frame"])
+                self.play(used, other)
                 self.assertEqual(self.play(fresh, t)["measured"], self.play(used, t)["measured"])
 
     def test_every_template_plays_the_same_twice(self):

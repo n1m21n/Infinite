@@ -1,0 +1,94 @@
+{
+ "set": "practice",
+ "tag": "after",
+ "random": {
+  "agrees": {
+   "value": 0.99,
+   "95": [
+    0.9767,
+    1.0
+   ],
+   "n": 300
+  },
+  "accepted everywhere": {
+   "value": 1.0,
+   "95": [
+    1.0,
+    1.0
+   ],
+   "n": 300
+  },
+  "same numbers wherever it is accepted": {
+   "value": 0.99,
+   "95": [
+    0.9767,
+    1.0
+   ],
+   "n": 300
+  },
+  "numbers differ inside 0..1": {
+   "value": 0.0,
+   "95": [
+    0.0,
+    0.0
+   ],
+   "n": 300
+  },
+  "not accepted in": {
+   "number": 0,
+   "sound": 0,
+   "point": 0,
+   "pixel": 0
+  },
+  "apart": {
+   "number/pixel": 1,
+   "number/sound": 1,
+   "point/pixel": 3,
+   "sound/pixel": 2,
+   "sound/point": 2
+  },
+  "delicate share of the grid": 0.0214
+ },
+ "written": {
+  "agrees": {
+   "value": 1.0,
+   "95": [
+    1.0,
+    1.0
+   ],
+   "n": 1698
+  },
+  "accepted everywhere": {
+   "value": 1.0,
+   "95": [
+    1.0,
+    1.0
+   ],
+   "n": 1698
+  },
+  "same numbers wherever it is accepted": {
+   "value": 1.0,
+   "95": [
+    1.0,
+    1.0
+   ],
+   "n": 1698
+  },
+  "numbers differ inside 0..1": {
+   "value": 0.0,
+   "95": [
+    0.0,
+    0.0
+   ],
+   "n": 1698
+  },
+  "not accepted in": {
+   "number": 0,
+   "sound": 0,
+   "point": 0,
+   "pixel": 0
+  },
+  "apart": {},
+  "delicate share of the grid": 0.0021
+ }
+}

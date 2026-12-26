@@ -12,7 +12,7 @@ from threading import local
 
 import lines
 
-sys.path.insert(0, str(lines.ROOT / "docs/research/proof-of-done/scripts"))
+sys.path.append(str(lines.ROOT / "docs/research/proof-of-done/scripts"))
 from session import Refused, Session  # noqa: E402
 
 HEAD = "param float c = 0.0 [-8.0, 8.0]"
