@@ -1,5 +1,5 @@
 #!/bin/sh
-# Everything in data/, from the patches: about seven hours on four cores without a GPU. Needs INFINITE_BIN, xvfb and numpy.
+# Everything in data/, from the patches: about 13 hours on four cores without a GPU. Needs INFINITE_BIN, xvfb and numpy.
 set -e
 cd "$(dirname "$0")"
 export LP_NUM_THREADS=1

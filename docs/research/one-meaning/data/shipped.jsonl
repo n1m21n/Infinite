@@ -1,132 +1,30 @@
-{"kind": "pixel", "name": "Default (UV Gradient)", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.14053005000000002, "after": 0.13010470000000002}}
-{"kind": "pixel", "name": "Film Grain (Formula)", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.5528413999999999, "after": 0.86788435}}
-{"kind": "pixel", "name": "Perlin fBm Texture (Formula)", "bad_before": 0, "largest": 0.0009765625, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 4.69846615, "after": 5.5509559500000005}}
-{"kind": "pixel", "name": "Voronoi Caustics (Formula)", "bad_before": 0, "largest": 0.0234375, "became_a_number": 0, "share_moved": 0.3619791666666667, "cost": {"before": 1.98222205, "after": 2.279689}}
-{"kind": "pixel", "name": "Domain Warp (Formula)", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 1.68438245, "after": 1.4276617999999999}}
-{"kind": "pixel", "name": "Halftone Dots (Formula)", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.27910415, "after": 0.20917120000000003}}
-{"kind": "pixel", "name": "Levels", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.4102061, "after": 0.44672165}}
-{"kind": "pixel", "name": "Scanlines / Interlace", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.18296969999999999, "after": 0.17976245}}
-{"kind": "pixel", "name": "Lens Dirt + Flare", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.2848731, "after": 0.2904343}}
-{"kind": "pixel", "name": "Polar Coords", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.3058033, "after": 0.3291266}}
-{"kind": "pixel", "name": "Chromatic Aberration", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.20481555, "after": 0.19896895}}
-{"kind": "pixel", "name": "Zoom Blur", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 1.07397365, "after": 0.73373055}}
-{"kind": "pixel", "name": "Color Gradient", "bad_before": 0, "largest": 0.00048828125, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.24962335000000002, "after": 0.22656195}}
-{"kind": "pixel", "name": "Noise Texture", "bad_before": 0, "largest": 0.0029296875, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.25928019999999996, "after": 0.46714065}}
-{"kind": "pixel", "name": "Organic Blobs / Metaballs", "bad_before": 0, "largest": 0.083251953125, "became_a_number": 0, "share_moved": 0.07769097222222222, "cost": {"before": 0.36198315000000003, "after": 0.3687665}}
-{"kind": "pixel", "name": "Radial Rings / Waves", "bad_before": 0, "largest": 0.00830078125, "became_a_number": 0, "share_moved": 0.1636284722222222, "cost": {"before": 0.21921525000000003, "after": 0.3472535499999999}}
-{"kind": "pixel", "name": "Modulo Grid", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.2451992, "after": 0.25184995}}
-{"kind": "pixel", "name": "Chladni Nodal Pattern", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.513093, "after": 0.2722822}}
-{"kind": "pixel", "name": "Sound-Colored Field", "bad_before": 0, "largest": 0.005859375, "became_a_number": 0, "share_moved": 0.050347222222222224, "cost": {"before": 0.31797725, "after": 0.31486245}}
-{"kind": "pixel", "name": "Kinetic Moire Ripples", "bad_before": 0, "largest": 0.006591796875, "became_a_number": 0, "share_moved": 0.16276041666666666, "cost": {"before": 0.22938714999999998, "after": 0.2367628}}
-{"kind": "pixel", "name": "Reaction Diffusion (Gray-Scott)", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 5.82966735, "after": 9.714637149999998}}
-{"kind": "pixel", "name": "Advected Smoke / Vortex", "bad_before": 0, "largest": 0.0234375, "became_a_number": 0, "share_moved": 0.003472222222222222, "cost": {"before": 4.8867315499999995, "after": 4.7711746}}
-{"kind": "pixel", "name": "Liquid Marble (Domain Warp)", "bad_before": 0, "largest": 0.0224609375, "became_a_number": 0, "share_moved": 0.2113715277777778, "cost": {"before": 0.853758, "after": 0.86525955}}
-{"kind": "pixel", "name": "Quasicrystal Kaleidoscope", "bad_before": 0, "largest": 0.0103759765625, "became_a_number": 0, "share_moved": 0.06901041666666667, "cost": {"before": 0.72624685, "after": 0.7425045000000001}}
-{"kind": "pixel", "name": "Voronoi Cells", "bad_before": 0, "largest": 0.0997314453125, "became_a_number": 0, "share_moved": 0.0013020833333333333, "cost": {"before": 1.13813675, "after": 1.5914839}}
-{"kind": "pixel", "name": "Halftone Dither", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.42779515, "after": 0.29962035}}
-{"kind": "pixel", "name": "Hashed Flow-Field Streaklines", "bad_before": 0, "largest": 0.006591796875, "became_a_number": 0, "share_moved": 0.038628472222222224, "cost": {"before": 0.40171339999999994, "after": 0.4343223}}
-{"kind": "pixel", "name": "Eye", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.6340658, "after": 0.6656475}}
-{"kind": "pixel", "name": "Sunset / Landscape", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.97276445, "after": 0.6578184}}
-{"kind": "pixel", "name": "Cat", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 1.05346315, "after": 1.3094366499999999}}
-{"kind": "pixel", "name": "Robot", "bad_before": 0, "largest": 0.0069580078125, "became_a_number": 0, "share_moved": 0.0008680555555555555, "cost": {"before": 0.746863, "after": 1.04323775}}
-{"kind": "pixel", "name": "Nebula / Galaxy", "bad_before": 0, "largest": 0.002685546875, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 1.6842122500000003, "after": 1.53004485}}
-{"kind": "pixel", "name": "Bioluminescent Jellyfish", "bad_before": 0, "largest": 0.345703125, "became_a_number": 0, "share_moved": 0.028211805555555556, "cost": {"before": 0.60630645, "after": 0.9962304}}
-{"kind": "pixel", "name": "Nautilus Golden Spiral", "bad_before": 0, "largest": 0.00146484375, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.82110995, "after": 0.7346724499999999}}
-{"kind": "pixel", "name": "Physarum Slime Mold", "bad_before": 0, "largest": 0.03369140625, "became_a_number": 0, "share_moved": 0.059895833333333336, "cost": {"before": 0.53054645, "after": 0.78272505}}
-{"kind": "pixel", "name": "Ferrofluid Spikes", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.7451141499999999, "after": 0.56671125}}
-{"kind": "pixel", "name": "Super-Formula Floral Mandala", "bad_before": 0, "largest": 0.096923828125, "became_a_number": 0, "share_moved": 0.026909722222222224, "cost": {"before": 0.73652555, "after": 0.62884225}}
-{"kind": "pixel", "name": "Cybernetic Skull Hologram", "bad_before": 0, "largest": 0.0048828125, "became_a_number": 0, "share_moved": 0.018229166666666668, "cost": {"before": 0.6350022, "after": 0.20834595000000006}}
-{"kind": "pixel", "name": "Retro Synthwave Grid", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.2252179, "after": 0.23373625000000003}}
-{"kind": "pixel", "name": "Japanese Great Wave", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.5235748499999999, "after": 0.26498884999999994}}
-{"kind": "pixel", "name": "Game of Life", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 14.2091004, "after": 12.73865805}}
-{"kind": "pixel", "name": "Smooth Life (Lenia-lite)", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 24.6533603, "after": 20.361326}}
-{"kind": "pixel", "name": "Spiral Feedback Illusion", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 3.3615714499999996, "after": 3.27378825}}
-{"kind": "pixel", "name": "Bouncing Boxes Collision", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 9.65711615, "after": 9.678167550000001}}
-{"kind": "pixel", "name": "Organic Liquid Warp", "bad_before": 0, "largest": 0.013671875, "became_a_number": 0, "share_moved": 0.1154513888888889, "cost": {"before": 1.1412924, "after": 2.2994439499999997}}
-{"kind": "element", "name": "Wave Displace", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 14.737959, "after": 14.997323}}
-{"kind": "element", "name": "Twist Modifier", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 22.27747, "after": 34.024426}}
-{"kind": "element", "name": "Radial Ripple", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 16.938342, "after": 24.519527}}
-{"kind": "element", "name": "Spherical Bulge", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 31.234275, "after": 25.394157}}
-{"kind": "element", "name": "Normal Colorizer", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 24.191459, "after": 22.945507}}
-{"kind": "element", "name": "Noise Ripple", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 9.831206, "after": 9.933951}}
-{"kind": "element", "name": "Attrib Ramp", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 8.940677, "after": 10.405226}}
-{"kind": "element", "name": "Bass Ribbon Mirror", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 10.677504, "after": 25.392377}}
-{"kind": "element", "name": "Boundary Chime Sensor", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 27.275122, "after": 13.034864}}
-{"kind": "element", "name": "Verlet Rope", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 79.292983, "after": 54.049711}}
-{"kind": "element", "name": "Buckling Ribbon", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 79.186464, "after": 98.333895}}
-{"kind": "element", "name": "Vortex Swirl & Strain Glow", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 33.574872, "after": 36.822408}}
-{"kind": "element", "name": "Organic Breathing Harmonic", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 40.345733, "after": 44.070546}}
-{"kind": "element", "name": "Neighbor-Deviation Shatter", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 38.456366, "after": 20.634539}}
-{"kind": "element", "name": "Traveling Wavefront Cloth", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 21.427055, "after": 22.346648}}
-{"kind": "element", "name": "Simple Deform: Bend", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 28.36047, "after": 45.924256}}
-{"kind": "element", "name": "Simple Deform: Taper", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 32.803404, "after": 31.570023}}
-{"kind": "element", "name": "Simple Deform: Squash & Stretch", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 11.666298, "after": 15.094881}}
-{"kind": "element", "name": "Melt & Ground Flatten", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 31.229828, "after": 30.447154}}
-{"kind": "element", "name": "Shrinkwrap Spherical", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 32.823534, "after": 32.944996}}
-{"kind": "element", "name": "Laplacian Mesh Smoother", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 32.172409, "after": 32.902174}}
-{"kind": "element", "name": "Simplex Mountain Displace", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 8.297199, "after": 16.469376}}
-{"kind": "element", "name": "Directional Normal Push/Pull", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 9.649836, "after": 15.713168}}
-{"kind": "element", "name": "Proximity Vertex Heatmap", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 47.697087, "after": 43.328264}}
-{"kind": "element", "name": "Voxel Snap", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 16.634548, "after": 24.541969}}
-{"kind": "element", "name": "Kaleidoscope Fold", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 56.799619, "after": 62.876787}}
-{"kind": "element", "name": "Curl Noise Flow", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 58.512284, "after": 24.462096}}
-{"kind": "element", "name": "Wind Sway", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 44.908593, "after": 49.925551}}
-{"kind": "element", "name": "Spike Extrude", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 48.868079, "after": 63.841296}}
-{"kind": "element", "name": "Radial Explode", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 30.926372, "after": 35.807933}}
-{"kind": "element", "name": "Points: Random Size", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 12.037856, "after": 25.729014}}
-{"kind": "element", "name": "Points: Random Colour", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 51.670364, "after": 55.825296}}
-{"kind": "element", "name": "Points: Stagger over Index", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 53.08095, "after": 50.247536}}
-{"kind": "element", "name": "Points: Age to Colour", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 56.883319, "after": 49.256145}}
-{"kind": "element", "name": "Points: Limit to Box", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 36.006242, "after": 62.628357}}
-{"kind": "element", "name": "Points: Project onto Shape", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 55.257501, "after": 38.786746}}
-{"kind": "synth", "name": "Dual Oscillator Pad", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 31.085717, "after": 39.538931}}
-{"kind": "synth", "name": "Resonant String Pluck", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 24.586319, "after": 14.100772}}
-{"kind": "synth", "name": "Subtractive Saw Lead", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 20.326315, "after": 20.575066}}
-{"kind": "synth", "name": "SuperSaw Stack", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 15.329078, "after": 19.994868}}
-{"kind": "synth", "name": "Analog 808 Bass Drum", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 31.584896, "after": 23.082743}}
-{"kind": "synth", "name": "Punchy 909 Kick", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 23.439016, "after": 19.205189}}
-{"kind": "synth", "name": "Acoustic Trap Snare", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 27.418873, "after": 32.47896}}
-{"kind": "synth", "name": "Trap Metallic Hi-Hat", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 18.090404, "after": 24.434325}}
-{"kind": "synth", "name": "White & Pink Noise Sweeper", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 20.040657, "after": 18.791894}}
-{"kind": "synth", "name": "Acid 303 Resonance Bass", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 20.571807, "after": 18.107388}}
-{"kind": "synth", "name": "Dubstep Growl Bass", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 21.036495, "after": 24.939375}}
-{"kind": "synth", "name": "Reese Wobble Bass", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 22.482014, "after": 8.415134}}
-{"kind": "synth", "name": "Future Bass Glide Sub", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 18.899948, "after": 20.789936}}
-{"kind": "synth", "name": "West Coast Wavefolder", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 19.754705, "after": 13.153474}}
-{"kind": "synth", "name": "Acoustic Grand Piano", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 37.208264, "after": 29.375694}}
-{"kind": "synth", "name": "Rhodes Mark I Electric Piano", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 22.606253, "after": 17.690682}}
-{"kind": "synth", "name": "DX7 FM Electric Piano", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 17.142218, "after": 7.231402}}
-{"kind": "synth", "name": "Crystalline Tubular Bell", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 21.587114, "after": 20.762933}}
-{"kind": "synth", "name": "Music Box Celesta", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 8.8806, "after": 5.720591}}
-{"kind": "synth", "name": "Vibraphone Tremolo", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 7.315855, "after": 6.204366}}
-{"kind": "synth", "name": "Analog Toms Percussion", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 9.847983, "after": 8.438264}}
-{"kind": "synth", "name": "Minimal Glitch Blip", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 11.072585, "after": 10.499811}}
-{"kind": "synth", "name": "Raindrops & Water Drips", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 16.937435, "after": 19.894178}}
-{"kind": "synth", "name": "Campfire Fire Crackle", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 5.523114, "after": 5.340781}}
-{"kind": "synth", "name": "Sci-Fi Laser Zap", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 8.389216, "after": 4.560842}}
-{"kind": "synth", "name": "Modal Percussion", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 12.91286, "after": 18.10638}}
-{"kind": "synth", "name": "Chaotic FM Voice", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 10.277983, "after": 9.866149}}
-{"kind": "effect", "name": "Tube Overdrive", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 3.890874, "after": 3.974792}}
-{"kind": "effect", "name": "Bitcrusher & Decimator", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 3.674785, "after": 3.887834}}
-{"kind": "effect", "name": "Moog 4-Pole Ladder Filter", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 8.769402, "after": 4.881237}}
-{"kind": "effect", "name": "Dynamic Auto-Wah", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 9.042292, "after": 5.447784}}
-{"kind": "effect", "name": "Ring Modulator", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 3.152585, "after": 3.235304}}
-{"kind": "effect", "name": "Soft Saturation", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 2.279232, "after": 2.327474}}
-{"kind": "effect", "name": "Analog Tape Saturator", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 4.161499, "after": 4.327451}}
-{"kind": "effect", "name": "Chamberlin Multi-Tap SVF", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 4.218851, "after": 4.015593}}
-{"kind": "effect", "name": "Bass Ribbon Driver", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 2.089165, "after": 2.046283}}
-{"kind": "effect", "name": "Boundary Chime Resonator", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 3.458092, "after": 3.492622}}
-{"kind": "effect", "name": "Chladni Resonant Tone", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 3.223434, "after": 3.349967}}
-{"kind": "effect", "name": "Warm Tape Echo", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 11.669073, "after": 4.992563}}
-{"kind": "effect", "name": "Optical Tremolo & Drive", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 10.095391, "after": 3.777075}}
-{"kind": "effect", "name": "Stutter Freeze Looper", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 6.197049, "after": 10.114959}}
-{"kind": "effect", "name": "Formant Vocoder Bank", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 10.859976, "after": 11.948482}}
-{"kind": "effect", "name": "Granular Cloud", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 15.845902, "after": 13.007204}}
-{"kind": "effect", "name": "Multi-Tap Rhythmic Delay", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 6.458028, "after": 20.393205}}
-{"kind": "effect", "name": "Sidechain Ducker", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 8.373396, "after": 12.584714}}
-{"kind": "effect", "name": "Analog Chorus", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 12.815829, "after": 14.825106}}
-{"kind": "effect", "name": "Resonant Flanger", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 9.168479, "after": 14.793143}}
-{"kind": "effect", "name": "Analog Phaser", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 18.284339, "after": 19.490483}}
-{"kind": "effect", "name": "Plate Reverb", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 28.384958, "after": 29.884388}}
-{"kind": "effect", "name": "Noise Gate", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 8.641407, "after": 16.682847}}
-{"kind": "effect", "name": "Wavefolder", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 4.604158, "after": 4.981561}}
+{"kind": "pixel", "name": "Default (UV Gradient)", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.13487565, "after": 0.13154235}}
+{"kind": "pixel", "name": "Film Grain (Formula)", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.56713115, "after": 0.5574823999999999}}
+{"kind": "pixel", "name": "Perlin fBm Texture (Formula)", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 3.6266279, "after": 3.7041174499999996}}
+{"kind": "pixel", "name": "Voronoi Caustics (Formula)", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 1.9050193999999998, "after": 1.9027731499999998}}
+{"kind": "pixel", "name": "Domain Warp (Formula)", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 1.29439245, "after": 1.4775300000000002}}
+{"kind": "pixel", "name": "Halftone Dots (Formula)", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.20523865, "after": 0.21489940000000002}}
+{"kind": "pixel", "name": "Levels", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.3986515, "after": 0.44466205}}
+{"kind": "pixel", "name": "Scanlines / Interlace", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.17853945, "after": 0.17625255}}
+{"kind": "pixel", "name": "Lens Dirt + Flare", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.29902455, "after": 0.2918172}}
+{"kind": "pixel", "name": "Polar Coords", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.2971703, "after": 0.30801145}}
+{"kind": "pixel", "name": "Chromatic Aberration", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.2006456, "after": 0.21289319999999998}}
+{"kind": "pixel", "name": "Zoom Blur", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.7576972999999999, "after": 0.7625463}}
+{"kind": "pixel", "name": "Color Gradient", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.22301345, "after": 0.19611545000000002}}
+{"kind": "pixel", "name": "Noise Texture", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.2528447, "after": 0.2633776}}
+{"kind": "pixel", "name": "Organic Blobs / Metaballs", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.35995609999999995, "after": 0.37667054999999994}}
+{"kind": "pixel", "name": "Radial Rings / Waves", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.20820195000000002, "after": 0.2147243}}
+{"kind": "pixel", "name": "Modulo Grid", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.1294247, "after": 0.1200978}}
+{"kind": "pixel", "name": "Chladni Nodal Pattern", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.27977835, "after": 0.280002}}
+{"kind": "pixel", "name": "Sound-Colored Field", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.3374433, "after": 0.25815715}}
+{"kind": "pixel", "name": "Kinetic Moire Ripples", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.2444912, "after": 0.23796765}}
+{"kind": "pixel", "name": "Reaction Diffusion (Gray-Scott)", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 5.87865025, "after": 6.10514525}}
+{"kind": "pixel", "name": "Advected Smoke / Vortex", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 3.7568697, "after": 3.6957560000000003}}
+{"kind": "pixel", "name": "Liquid Marble (Domain Warp)", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.6628085, "after": 0.658047}}
+{"kind": "pixel", "name": "Quasicrystal Kaleidoscope", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.43590215, "after": 0.43619104999999997}}
+{"kind": "pixel", "name": "Voronoi Cells", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 1.0783156, "after": 1.0905472}}
+{"kind": "pixel", "name": "Halftone Dither", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.25683160000000005, "after": 0.24194475}}
+{"kind": "pixel", "name": "Hashed Flow-Field Streaklines", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.39775710000000003, "after": 0.38817315}}
+{"kind": "pixel", "name": "Eye", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.6021321000000001, "after": 0.6326598}}
+{"kind": "pixel", "name": "Sunset / Landscape", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.63709715, "after": 0.64300285}}
+{"kind": "pixel", "name": "Cat", "bad_before": 0, "largest": 0.0, "became_a_number": 0, "share_moved": 0.0, "cost": {"before": 0.7234067, "after": 0.7082243}}

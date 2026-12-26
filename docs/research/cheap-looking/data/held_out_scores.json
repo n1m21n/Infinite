@@ -4,8 +4,8 @@
  "timed": 44,
  "slow_with_all": 16,
  "all_did_not_finish": 1,
- "steady_and_judged": 36,
- "same": 36,
+ "steady_and_judged": 38,
+ "same": 38,
  "not_the_same": [],
  "not_steady": [
   "website/assets/community/glitch-feedback.inf",
@@ -265,7 +265,7 @@
    "all_s": 2387.98,
    "all_over": false,
    "seen_over": false,
-   "steady": null,
+   "steady": true,
    "same": true,
    "differs": [],
    "errors": []
@@ -276,7 +276,7 @@
    "all_s": 1035.81,
    "all_over": false,
    "seen_over": false,
-   "steady": null,
+   "steady": true,
    "same": true,
    "differs": [],
    "errors": []

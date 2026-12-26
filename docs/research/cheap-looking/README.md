@@ -1,9 +1,10 @@
 ---
 title: "Cheap looking: a check that draws only the frames it looks at, with the same result"
 slug: "cheap-looking"
-status: "pre-registered"
+status: "validated"
 owner: "naman"
-date: "2026-12-24"
+date: "2026-12-26"
+commit_sha: "853e99b5ff198b8a6251c3b70317f370db6a068d"
 prior_art: "docs/prior-art/2026-12-24-cheap-senses.md"
 ---
 
@@ -54,15 +55,43 @@ Intervals: 95 %, bootstrap over patches.
 
 ### 3.2 The held-out run was interrupted
 
-The run is stopped by the machine every two hours and carried on with `--resume`. Patches at work at that moment start again; no finished row is dropped or measured twice.
+The run is stopped by the machine every two hours and carried on with `--resume`, the last third of it (`all again`) on a second machine with the app of the same commit. Patches at work at that moment start again; no finished row is dropped or measured twice.
 
 ## 4. Results
 
-Not measured yet.
+**In short:** leaving out the frames nobody looks at changed nothing, on every patch where that can be judged. It makes the typical slow patch 4.5 times cheaper, under the bar of 5. It does **not** open patches that were closed: of 44 held-out patches 29 are checked in 30 seconds, against 28 before. It is worth having, and it is not the answer to slow checks on a machine without a graphics card.
+
+Practice set, 26 patches: 20 of 20 steady patches the same, median speed-up 11.9 on the 9 slow ones, no patch slower. The held-out set gave a much smaller gain. The practice patches were kinder, and the number to quote is the held-out one.
 
 ## 5. Held-out validation
 
-Not measured yet.
+44 patches, three runs each (`data/held_out.jsonl`). One, `blue-cube.inf`, went over the 60 minutes with the old way: it cannot be judged for H1 and counts as at least 3,600 s for the times.
+
+| ID | Measured (95 %) | By the registered bar | What it is worth |
+|---|---|---|---|
+| H1 | 38 of 38 steady patches the same, sound and picture | met | **Supported.** 5 more patches are not steady: the old way does not agree with itself there, so they say nothing |
+| H2 | median speed-up 4.54 (1.09 to 7.50) on the 16 slow patches | bar of 5 missed, not killed | Real but uneven: from 0.9 to 17 times, see 5.1 |
+| H3 | 65.9 % (52 to 80) in 30 s, against 63.6 % (50 to 77) | **killed**, 2.3 points where 10 were asked | One patch opened, `3d.inf`, from 112 s to 16 s |
+| H4 | 2 of 44 patches slower, 4.5 % (0 to 11) | bar of none missed, not killed | Both by 10 to 11 %, each timed once |
+
+All patches together: 12,276 s against 22,050 s, so 44 % less.
+
+### 5.1 Why the gain is uneven
+
+| Slow patches | Count | Speed-up |
+|---|---|---|
+| Nothing remembers in the way | 9 | 5.8 to 17.3 (`blue-cube` 3.3 or more) |
+| Something draws on every frame anyway | 7 | 0.9 to 1.4 |
+
+WHERE
+
+### 5.2 Why H3 failed
+
+The new way still draws the frames it looks at. On a slow patch without a graphics card one frame alone takes seconds, so few frames are still too many: of the nine patches that gained, eight still need between 58 and 1,092 seconds. Leaving out frames has given what it can. What is left is the price of one frame: a smaller picture, or fewer samples. That changes the result, so it needs a study of its own.
+
+### 5.3 Two machines
+
+`seen` and `all` were timed on one machine. `all again` ran on a second one of the same kind, slower that day. The second machine gave the same bits as the first on four light practice patches in all three ways (checked before resuming), and on all 38 steady patches here. No time from the second machine is used.
 
 ## 6. Threats to validity (known in advance)
 
