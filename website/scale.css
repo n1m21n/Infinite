@@ -83,6 +83,38 @@
   .bm-bento .rg { width: 46px; height: 46px; }
   .lib-hud-bar, .deck-hud-bar { gap: 4px; padding: 4px; }
   .lib-stage, .blog-stage, .nd-stage { gap: 10px; }
+  /* Single-line mobile button & tab strips: zero 2-line wrapping, zero orphan rows, screenshot stays the star */
+  .btn, .ax-bub, .ax-ghost, .showcase-tab, .ax-key-top, .ax-key-top b, .cmd-tabs [role=tab], .tabs button, .seg button, .buy-resend .btn { white-space: nowrap; }
+  .ax-keys {
+    display: flex !important; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding: 2px 2px 8px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch; grid-template-columns: none !important;
+    max-width: 100%; box-sizing: border-box;
+  }
+  html, body { overflow-x: clip; }
+  .ax-keys::-webkit-scrollbar { display: none; }
+  .ax-key { flex: none; padding-bottom: 0; }
+  .ax-key-top { height: 34px; min-height: 34px; padding: 0 12px; gap: 6px; font-size: 0.7813rem; }
+  .ax-key-top b { font-size: 0.7813rem; font-weight: 550; }
+  .ax-key-top .ic, .ax-key-top svg { width: 14px; height: 14px; flex: none; }
+  .showcase-tabs {
+    display: flex !important; flex-wrap: nowrap !important; overflow-x: auto; justify-content: flex-start !important;
+    gap: 4px; padding: 6px 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .showcase-tabs::-webkit-scrollbar { display: none; }
+  .showcase-tab { flex: none; min-height: 28px; padding: 5px 10px; font-size: 0.75rem; }
+  .showcase-nav-btn { width: 28px; height: 28px; min-width: 28px; min-height: 28px; padding: 0; }
+  .showcase-nav-btn svg { width: 14px; height: 14px; }
+  .showcase-prev { left: 6px; }
+  .showcase-next { right: 6px; }
+  .cmd-tabs, .tabs, .seg {
+    flex-wrap: nowrap; overflow-x: auto; gap: 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; max-width: 100%;
+  }
+  .cmd-tabs::-webkit-scrollbar, .tabs::-webkit-scrollbar, .seg::-webkit-scrollbar { display: none; }
+  .cmd-tabs [role=tab], .tabs button, .seg button { flex: none; min-height: 30px; height: 30px; padding: 0 11px; font-size: 0.75rem; }
+  .buy-resend .btn { min-height: 36px; height: 36px; padding: 0 14px; }
+  .hero-cta .btn { min-height: 34px; padding: 0 13px; font-size: 0.7813rem; }
+  .aud-section .ax-h { font-size: 1.15rem; margin-bottom: 10px; }
+  .aud-section { margin-top: 24px; }
 }
 @media (min-width: 641px) {
   .run, .play, .copy, .cmd-tabs [role=tab] { min-height: var(--ctl-h); }
