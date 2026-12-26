@@ -375,6 +375,11 @@
 
 /* Mobile: raise FAB above bottom nav dock & open as rounded bottom sheet */
 @media (max-width: 760px) {
+  .fcw-msg.bot { font-size: var(--size-caption); line-height: 1.44; }
+  .fcw-msg.bot p { margin: 0 0 6px; }
+  .fcw-msg.bot ul { padding-left: 15px; gap: 3px; }
+  .fcw-msg.user { padding: 7px 11px; font-size: var(--size-caption); line-height: 1.38; }
+  .fcw-code-wrap pre { max-height: 14rem; overflow: auto; }
   .fcw-fab {
     width: 38px;
     height: 38px;

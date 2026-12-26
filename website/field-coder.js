@@ -437,7 +437,11 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  function scrollBottom() { scrollEl.scrollTop = scrollEl.scrollHeight; }
+  function scrollBottom(force) {
+    if (force) { scrollEl.scrollTop = scrollEl.scrollHeight; return; }
+    const dist = scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight;
+    if (dist < 140) scrollEl.scrollTop = scrollEl.scrollHeight;
+  }
 
   function appendUser(text) {
     emptyEl.hidden = true;
@@ -448,7 +452,7 @@
     bub.textContent = text;
     row.appendChild(bub);
     messagesEl.appendChild(row);
-    scrollBottom();
+    scrollBottom(true);
   }
 
   function createAssistant(domain) {
@@ -494,7 +498,7 @@
     body.append(visual, card, timing);
     row.append(av, body);
     messagesEl.appendChild(row);
-    scrollBottom();
+    scrollBottom(true);
 
     let currentCode = "", currentExt = (MODES[domain] && MODES[domain].ext) || ".field", currentMode = state.engine === "local" ? "code" : "ask";
     const proseBox = document.createElement("div");

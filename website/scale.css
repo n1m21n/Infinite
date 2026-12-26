@@ -47,18 +47,27 @@
     height: 34px; min-height: 34px; padding: 0 30px 0 12px; font-size: 0.8125rem;
     background-position: right 10px center, 0 0; background-size: 12px 12px, auto;
   }
-  /* Balanced mobile type scale (stops 18px giant body & oversized headings on 390px) */
-  .hero h1 { font-size: clamp(1.85rem, 8.8vw, 2.35rem); line-height: 1.04; }
-  .hero-sub, .hero p.lead { font-size: 0.9375rem; line-height: 1.45; }
-  .ax-copy h1 { font-size: clamp(1.6rem, 7.6vw, 2.05rem); line-height: 1.05; }
+  /* Balanced mobile type scale + tighter vertical rhythm across every page */
+  .section { padding-top: 28px; }
+  .hero { padding-top: 24px; padding-bottom: 24px; }
+  .site-footer { margin-top: 40px; padding-top: 32px; }
+  .ah { padding-top: 16px; }
+  .ah-text h1.slab { font-size: clamp(1.55rem, 6.8vw, 1.95rem); line-height: 1.06; margin: 2px 0 12px; padding: 0; }
+  .bench, .lab { padding: 14px; gap: 12px; }
+  .hero h1 { font-size: clamp(1.75rem, 8.2vw, 2.2rem); line-height: 1.04; }
+  .hero-sub, .hero p.lead { font-size: 0.9rem; line-height: 1.44; }
+  .ax-copy h1 { font-size: clamp(1.5rem, 7vw, 1.9rem); line-height: 1.05; }
   .ax-copy p { font-size: 0.875rem; line-height: 1.4; }
-  .legal { padding: 76px 16px 48px; gap: 12px; }
-  .legal h1 { font-size: clamp(1.65rem, 7.4vw, 2.05rem); line-height: 1.06; }
-  .legal h2 { font-size: 1.15rem; margin-top: 16px; }
-  .legal .lead { font-size: 0.9375rem; line-height: 1.48; }
-  .legal p, .legal li { font-size: 0.875rem; line-height: 1.52; }
-  main h1 { font-size: clamp(1.6rem, 7.4vw, 2.05rem); }
-  main h2 { font-size: clamp(1.2rem, 5.2vw, 1.45rem); }
+  .legal { padding: 68px 14px 40px; gap: 10px; }
+  .legal h1 { font-size: clamp(1.55rem, 7vw, 1.95rem); line-height: 1.06; }
+  .legal h2 { font-size: 1.08rem; margin-top: 14px; }
+  .legal .lead { font-size: 0.9rem; line-height: 1.46; }
+  .legal p, .legal li, .post-body p, .post-body li, .aud-card p, .dev-card p, .doc-card p { font-size: 0.875rem; line-height: 1.48; }
+  main h1 { font-size: clamp(1.5rem, 7vw, 1.95rem); }
+  main h2 { font-size: clamp(1.15rem, 4.8vw, 1.38rem); }
+  main h3 { font-size: 1rem; }
+  .container { padding-left: 14px; padding-right: 14px; }
+  .hero-window, .ax-video, .dv-sec .yt-embed, .legal figure img { border-radius: 14px; }
   /* Tighter card padding & spacing on phones */
   html .aud-card, html .dev-card, html .bm-card, html .dl-card, html .rel-card, html .predict-card, html .sys-card, .tile, .buy-card { padding: 16px; }
   .buy-price b { font-size: 2rem; }
