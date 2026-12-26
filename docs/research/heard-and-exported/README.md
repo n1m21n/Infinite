@@ -44,6 +44,12 @@ Written 2026-12-26 before any row of this study. Seen before: one template (`fir
 
 Intervals: 95 %, bootstrap over pieces. Pieces: `data/corpus.json`, 38 to practise on and 111 held out, fixed by seed before any row; no live input, no outside file. A piece that is silent in the export and in `first` is left out and counted. A piece that fails in one condition counts as apart there.
 
+### 3.1 Changed before the first row (2026-12-26)
+
+- **The recorder.** It started the sound device with the take, so the first note of a live play was cut to 2 ms and the export looked too loud beside it. That was the recorder's fault and not the export's. Now the sound device runs before the piece is opened, as in the app.
+- **`first` is the first play.** The app starts to play as soon as a piece is opened. Here the clock is stopped before opening, so that `first` really is the first time. A person who opens a piece and later presses play from the start hears an `again`.
+- A constant shift of 50 samples stays between live and export. It is lined up before comparing and counts as nothing.
+
 ## 4. Results
 
 Not measured yet.

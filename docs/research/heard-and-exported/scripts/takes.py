@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / "docs/research/proof-of-done/scripts"))
 from session import Refused, Session  # noqa: E402
 
 RATE = 48000
+EMPTY = "infinite-patch 1\nnode 1 Utility Audio Out\n  id o\n  pos 0 0\nend\n"
 
 
 def read(path):
@@ -35,6 +36,10 @@ def live(text, seconds, outs, fps=60, block=512):
     try:
         app.call("settings", key="bufferFrames", value=block)
         app.call("settings", action="apply")
+        app.call("load_patch_text", text=EMPTY)              # sound is running before a piece is opened, as in the app
+        app.call("take.start", node="o", path=f"{home}/none.wav", seconds=0.2)
+        time.sleep(0.3)
+        app.call("transport", action="stop")                 # the app plays by itself; here the first play is the one recorded
         app.call("load_patch_text", text=text)
         nodes = app.call("tree.get", path="/nodes", depth=3)["value"]
         to = [k for k, n in nodes.items() if n["type"] in ("Audio Out", "Audio Output")]

@@ -65,7 +65,7 @@ if __name__ == "__main__":
         if not r["reference"]["measured"]:
             dropped.append({"patch": p, "error": "no output to measure"})
             continue
-        patches[p] = {c: verdict(r["reference"], x) for c, x in r.items() if c != "reference"}
+        patches[p] = {c: verdict(r["reference"], x) for c, x in r.items() if c != "reference" and "over" not in x}   # README 3.1: stopped = not measured
         patches[p]["twice in one process"] = ("different" if r["reference"]["unsteady"] else "same", [])
     out["patches"], out["dropped"] = len(patches), dropped
     out["conditions"] = {}
@@ -74,12 +74,14 @@ if __name__ == "__main__":
         out["conditions"][c] = {k: v.count(k) for k in ("same", "close", "different", "error")}
         out["conditions"][c]["same_share"] = round(v.count("same") / max(1, len(v)), 4)
         out["conditions"][c]["same_95"] = interval([x == "same" for x in v], rng)
-    near = [p["other path"][0] in ("same", "close") for p in patches.values()]
+    out["stopped"] = {c: sum("over" in r.get(c, {}) for p, r in runs.items() if p in patches) for c in ("again", "used", "busy", "other path")}
+    near = [p["other path"][0] in ("same", "close") for p in patches.values() if "other path" in p]
     out["other_path_same_or_close"] = [round(sum(near) / max(1, len(near)), 4), interval(near, rng)]
-    passed = [p for p in patches.values() if p["again"][0] == "same"]
+    full = [p for p in patches.values() if all(c in p for c in ("again", "used", "busy"))]
+    passed = [p for p in full if p["again"][0] == "same"]
     missed = [p["used"][0] != "same" or p["busy"][0] != "same" for p in passed]
     out["missed_by_the_usual_test"] = {"passed": len(passed), "missed": sum(missed), "share": round(sum(missed) / max(1, len(missed)), 4), "share_95": interval(missed, rng)}
-    every = [all(p[c][0] == "same" for c in ("again", "used", "busy")) for p in patches.values()]
+    every = [all(p[c][0] == "same" for c in ("again", "used", "busy")) for p in full]
     out["same_in_all_three"] = [round(sum(every) / max(1, len(every)), 4), interval(every, rng)]
     out["not_same"] = {p: {c: [v, w[:8]] for c, (v, w) in r.items() if v != "same"} for p, r in patches.items() if any(v != "same" for v, _ in r.values())}
     (DATA / f"{name}_scores.json").write_text(json.dumps(out, indent=1) + "\n")
