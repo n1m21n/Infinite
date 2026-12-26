@@ -320,7 +320,7 @@ public:
    {
       static const char* kNames[] = { "geo", "albedo", "roughness", "metallic",
                                       "normal", "ao", "emission", "clearcoat", "sheen",
-                                      "opacity", "transmission", "field", "layer", "mask" };
+                                      "opacity", "transmission", "specular", "field", "layer", "mask" };
       return (slot >= 0 && slot < (4 + kMapCount)) ? kNames[slot] : nullptr;
    }
    // OPUS_PLAN row 1.3: the last pin takes a Field Pixel in Material domain; its program runs in the Render 3D
@@ -365,6 +365,12 @@ public:
    // paint / lacquer.
    float clearcoat = 0.0f;
    float clearcoatRoughness = 0.03f;
+   float coatIor = 1.5f;
+   float coatTint[3] = { 1.0f, 1.0f, 1.0f };
+   float specularTint[3] = { 1.0f, 1.0f, 1.0f };
+   float diffuseRoughness = 0.0f;
+   bool holdout = false;
+   bool shadowCatcher = false;
    // Fake subsurface scattering via wrap lighting (N.L extended past the
    // terminator, tinted by subsurfaceColor) - not true multi-scatter.
    float subsurface = 0.0f;
@@ -431,6 +437,9 @@ public:
       v.Float("transmissionRoughness", transmissionRoughness);
       v.Float("specular", specular);
       v.Float("clearcoat", clearcoat); v.Float("clearcoatRoughness", clearcoatRoughness);
+      v.Float("coatIor", coatIor); v.Color("coatTint", coatTint);
+      v.Color("specularTint", specularTint); v.Float("diffuseRoughness", diffuseRoughness);
+      v.Bool("holdout", holdout); v.Bool("shadowCatcher", shadowCatcher);
       v.Float("subsurface", subsurface); v.Color("subsurfaceColor", subsurfaceColor);
       v.Float("subsurfaceRadius", subsurfaceRadius);
       v.Float("translucency", translucency);
@@ -686,6 +695,12 @@ public:
    // paint / lacquer.
    float clearcoat = 0.0f;
    float clearcoatRoughness = 0.03f;
+   float coatIor = 1.5f;
+   float coatTint[3] = { 1.0f, 1.0f, 1.0f };
+   float specularTint[3] = { 1.0f, 1.0f, 1.0f };
+   float diffuseRoughness = 0.0f;
+   bool holdout = false;
+   bool shadowCatcher = false;
    // Fake subsurface scattering via wrap lighting (N.L extended past the
    // terminator, tinted by subsurfaceColor) - not true multi-scatter.
    float subsurface = 0.0f;
@@ -706,6 +721,9 @@ public:
       v.Float("transmissionRoughness", transmissionRoughness);
       v.Float("specular", specular);
       v.Float("clearcoat", clearcoat); v.Float("clearcoatRoughness", clearcoatRoughness);
+      v.Float("coatIor", coatIor); v.Color("coatTint", coatTint);
+      v.Color("specularTint", specularTint); v.Float("diffuseRoughness", diffuseRoughness);
+      v.Bool("holdout", holdout); v.Bool("shadowCatcher", shadowCatcher);
       v.Float("subsurface", subsurface); v.Color("subsurfaceColor", subsurfaceColor);
       v.Float("subsurfaceRadius", subsurfaceRadius);
    }
@@ -818,6 +836,12 @@ public:
    // paint / lacquer.
    float clearcoat = 0.0f;
    float clearcoatRoughness = 0.03f;
+   float coatIor = 1.5f;
+   float coatTint[3] = { 1.0f, 1.0f, 1.0f };
+   float specularTint[3] = { 1.0f, 1.0f, 1.0f };
+   float diffuseRoughness = 0.0f;
+   bool holdout = false;
+   bool shadowCatcher = false;
    // Fake subsurface scattering via wrap lighting (N.L extended past the
    // terminator, tinted by subsurfaceColor) - not true multi-scatter.
    float subsurface = 0.0f;
@@ -840,6 +864,9 @@ public:
       v.Float("transmissionRoughness", transmissionRoughness);
       v.Float("specular", specular);
       v.Float("clearcoat", clearcoat); v.Float("clearcoatRoughness", clearcoatRoughness);
+      v.Float("coatIor", coatIor); v.Color("coatTint", coatTint);
+      v.Color("specularTint", specularTint); v.Float("diffuseRoughness", diffuseRoughness);
+      v.Bool("holdout", holdout); v.Bool("shadowCatcher", shadowCatcher);
       v.Float("subsurface", subsurface); v.Color("subsurfaceColor", subsurfaceColor);
       v.Float("subsurfaceRadius", subsurfaceRadius);
    }
@@ -970,6 +997,12 @@ public:
    // paint / lacquer.
    float clearcoat = 0.0f;
    float clearcoatRoughness = 0.03f;
+   float coatIor = 1.5f;
+   float coatTint[3] = { 1.0f, 1.0f, 1.0f };
+   float specularTint[3] = { 1.0f, 1.0f, 1.0f };
+   float diffuseRoughness = 0.0f;
+   bool holdout = false;
+   bool shadowCatcher = false;
    // Fake subsurface scattering via wrap lighting (N.L extended past the
    // terminator, tinted by subsurfaceColor) - not true multi-scatter.
    float subsurface = 0.0f;
@@ -991,6 +1024,9 @@ public:
       v.Float("transmissionRoughness", transmissionRoughness);
       v.Float("specular", specular);
       v.Float("clearcoat", clearcoat); v.Float("clearcoatRoughness", clearcoatRoughness);
+      v.Float("coatIor", coatIor); v.Color("coatTint", coatTint);
+      v.Color("specularTint", specularTint); v.Float("diffuseRoughness", diffuseRoughness);
+      v.Bool("holdout", holdout); v.Bool("shadowCatcher", shadowCatcher);
       v.Float("subsurface", subsurface); v.Color("subsurfaceColor", subsurfaceColor);
       v.Float("subsurfaceRadius", subsurfaceRadius);
    }
