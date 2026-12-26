@@ -1,0 +1,27 @@
+infinite-patch 1
+rev 3
+# Opened before gate_2_free.inf (PATCHFILETEST goes by name): cables in A and B hide two of the gate's
+# controls, so the rest are numbered differently than in the next file.
+node 1 Modulators Logic Gate
+  id node
+end
+node 2 Modulators LFO
+  id lfo0
+end
+node 3 Modulators LFO
+  id lfo1
+end
+node 4 Modulators LFO
+  id lfo2
+end
+node 5 Source Shape
+  id shape
+end
+node 6 Utility Output
+  id out
+end
+mod node holdMs lfo2 0 0 1 0.5
+geo node 0 lfo0
+geo node 1 lfo1
+mod shape sizeX node 0 0 0.6 0.5
+cable out 0 shape

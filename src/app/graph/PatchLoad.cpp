@@ -6,6 +6,8 @@
 #include "core/MediaCollect.h"
 #include "core/Notices.h"
 #include "plugin/ipc/PluginIpc.h"
+#include <algorithm>
+#include <iterator>
 
 namespace app
 {
@@ -692,6 +694,20 @@ namespace app
          // Keys and option names need a drawn node of each type (a headless run has probed
          // them). The window app has not: mod/expr lines wait until the nodes have drawn
          // (PollPendingKeyed); dropdown option names cannot be resolved and are skipped.
+         // They wait even when this type's controls are known from an earlier patch: that list was read off
+         // another node, and one in another state (a Logic Gate with a cable in A hides that knob) numbers its
+         // controls differently, so the binding landed on the wrong knob or replaced its neighbour's.
+         if (!HeadlessJobActive())
+         {
+            auto hold = [](auto& from, auto& to)
+            {
+               auto keyed = std::stable_partition(from.begin(), from.end(), [](const auto& r) { return r.dstKey.empty(); });
+               to.assign(std::make_move_iterator(keyed), std::make_move_iterator(from.end()));
+               from.erase(keyed, from.end());
+            };
+            hold(data.modulation, pending.mods);
+            hold(data.expressions, pending.exprs);
+         }
          std::vector<Headless::Issue> keyErrors;
          PatchSchema::ResolveKeys(data, MakeSchemaEnv(false), keyErrors);
          if (!keyErrors.empty() || data.hasKeyRefs)
@@ -717,8 +733,9 @@ namespace app
                                                 return p.first[0] == 'i' && !p.second.empty() && (end == p.second.c_str() || *end != '\0');
                                              }),
                               n.params.end());
-            openNote = "Opened; " + std::to_string(pending.mods.size() + pending.exprs.size()) + " binding(s) by control name will attach once the nodes have drawn";
          }
+         if (!pending.mods.empty() || !pending.exprs.empty())
+            openNote = "Opened; " + std::to_string(pending.mods.size() + pending.exprs.size()) + " binding(s) by control name will attach once the nodes have drawn";
       }
 
       MovementLog::NoteMark(MovementLog::Mark::PatchLoaded);

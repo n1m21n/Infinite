@@ -1,0 +1,26 @@
+infinite-patch 1
+rev 3
+# No cables: all the gate's controls show. Every binding must still land on its own knob.
+node 1 Modulators Logic Gate
+  id node
+end
+node 2 Modulators LFO
+  id lfo0
+end
+node 3 Modulators LFO
+  id lfo1
+end
+node 4 Modulators LFO
+  id lfo2
+end
+node 5 Source Shape
+  id shape
+end
+node 6 Utility Output
+  id out
+end
+mod node constantA lfo0 0 0 1 0.5
+mod node constantB lfo1 0 0 1 0.5
+mod node highThresh lfo2 0 0 1 0.5
+mod shape sizeX node 0 0 0.6 0.5
+cable out 0 shape
