@@ -1,9 +1,10 @@
 ---
 title: "One meaning: does the same line of Field give the same number as sound, as a pixel and as a point"
 slug: "one-meaning"
-status: "pre-registered"
+status: "validated"
 owner: "naman"
 date: "2026-12-26"
+commit_sha: "8d71c56ed9c4cff276967d9fa25ab9fa84040732"
 prior_art: "docs/prior-art/2026-12-26-one-meaning.md"
 ---
 
@@ -62,11 +63,36 @@ Intervals: 95 %, bootstrap over lines. Held-out lines are run once on the app be
 
 ## 4. Results
 
-Not measured yet.
+**In short:** the promise was broken. One in eight held-out lines taken from real kernels did not agree in all four places, and most of made-up lines did not. The reasons are few and dull: what to do when arithmetic has no answer was decided four times, and sound lacked seven functions that the manual says work everywhere. With one set of rules used by all four places every real line agrees, and no shipped kernel changed. Lines made up at random still miss the bar (97.0 %, asked 99), and sound kernels cost about 7 % more.
+
+| Practice | Before | After |
+|---|---|---|
+| random lines that agree (300) | 23.3 % | 99.0 % |
+| written lines that agree (1,698) | 86.6 % | 100 % |
 
 ## 5. Held-out validation
 
-Not measured yet.
+| Lines that agree (95 %) | Before | After |
+|---|---|---|
+| random (600) | 22.2 % (18.8 to 25.7) | 97.0 % (95.5 to 98.3) |
+| written (1,666) | 87.2 % (85.6 to 88.7) | 100 % (1,666 of 1,666) |
+
+| ID | Measured | By the registered bar | What it is worth |
+|---|---|---|---|
+| H1 | 12.8 % of written lines do not agree | met | **Supported.** 10.1 % give other numbers and 2.7 % are not accepted by sound. With `a` and `b` kept inside 0..1 it is 9.8 % |
+| H2 | ten causes explain 457 of 457 on the practice lines | met | Supported |
+| H3 | random 97.0 %, written 100 % | **random lines miss the 99 % bar**, above the kill line of 95 | Half. See 5.1 |
+| H4 | pictures and sound together 3.6 % longer (1.2 to 4.7) | **bar of 3 % missed**, not killed | Pictures cost nothing (0.999). Sound kernels by themselves cost 7.1 % more (4.7 to 10.3), the price of the checks on every sample |
+| H5 | 132 of 132 shipped kernels give exactly the same numbers | met | Supported. The same reading does tell the two apps apart on a line that divides by zero |
+
+### 5.1 The 18 random lines left
+
+13 differ only in the picture and 5 between single and double precision: a remainder of a very large number, a power that is almost nothing or almost too big. One of the 18 differs inside 0..1. The bar was set too high for places that hold numbers in different precision, but it was set before, so it counts as missed.
+
+### 5.2 For agents
+
+- A plain line of Field may now be tried where it is cheap (`field.probe` with `kind: number`) and used as sound, picture or shape. Before this repair that was wrong for about one real line in eight.
+- Dividing by zero, the root of a negative and a remainder of zero give 0 everywhere but in the number place, which says so with an error. `docs/field/MANUAL.md`, "Where arithmetic has no answer".
 
 ## 6. Threats to validity (known in advance)
 
@@ -74,3 +100,4 @@ Not measured yet.
 - Points of a shape can also be worked out on the graphics card (`ElementGlslBackend.cpp`) and pictures on a Mac by Metal (`MslBackend.cpp`). Neither can be read here.
 - One software graphics driver. Real cards round differently and treat "not a number" more loosely.
 - The written lines are mostly the owner's.
+- Known and not repaired: `x /= 0` keeps `x` for the points of a shape and gives 0 in a picture. No line here has the form.
