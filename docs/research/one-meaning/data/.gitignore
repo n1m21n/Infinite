@@ -1,3 +1,4 @@
 practice_*.jsonl
 held_out_*.jsonl
+others_*.jsonl
 !*_lines.jsonl
