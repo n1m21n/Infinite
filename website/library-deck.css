@@ -33,9 +33,9 @@
   transform-origin: 50% 50%; transition: box-shadow var(--dur-medium) var(--ease-out);
 }
 @media (max-width: 680px) {
-  .lib-stage:not([data-deck-mode="grid"]) .lib-grid { height: 400px; }
+  .lib-stage:not([data-deck-mode="grid"]) .lib-grid { height: 400px; isolation: isolate; z-index: 1; }
   .lib-stage[data-deck-mode="stack"] .lib-grid { height: 440px; }
-  .lib-stage:not([data-deck-mode="grid"]) .lib-card { width: 264px; height: 336px; margin-left: -132px; margin-top: -168px; border-radius: var(--web-card-radius); }
+  .lib-stage:not([data-deck-mode="grid"]) .lib-card { width: 256px; height: 326px; margin-left: -128px; margin-top: -176px; border-radius: var(--web-card-radius); }
 }
 
 /* a card is a picture */
@@ -144,7 +144,7 @@
 @media (max-width: 680px) { .lib-card *, .post-card * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } }
 
 /* title bar: a compact pill that hugs its content (arrows, a short title, two actions), never the full column */
-.lib-hud-wrap { width: fit-content; max-width: calc(100% - 32px); }
+.lib-hud-wrap { position: relative; z-index: 20; width: fit-content; max-width: calc(100% - 32px); margin-top: 16px; }
 .lib-hud-pill { width: auto; gap: 4px; padding: 5px; }
 .lib-hud-info { flex: 0 0 0; width: 0; padding: 0; overflow: hidden; }   /* the title stays for screen readers; the pill is icons only, the cards carry the titles */
 .lib-hud-text { align-items: center; text-align: center; }

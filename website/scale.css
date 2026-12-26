@@ -62,8 +62,12 @@
   .ax-bub .ic, .ax-ghost .ic { width: 14px; height: 14px; }
   /* Unified compact icon circles across decks, modals, and toolbars */
   .view-pill, .lib-view-btn, .reel-btn, .footer-social a, .menu-btn, .modal-close, .pn,
-  .lib-hud-nav, .lib-hud-act, .deck-nav-btn, .deck-icon-btn, .round, html .copy { width: 32px; height: 32px; min-height: 32px; }
-  .view-pill svg, .lib-view-btn svg, .reel-btn svg, .lib-hud-nav svg, .lib-hud-act svg, .deck-nav-btn svg, .deck-icon-btn svg, .round svg, html .copy .ic { width: 15px; height: 15px; }
+  .round, html .copy { width: 32px; height: 32px; min-height: 32px; }
+  .lib-hud-nav, .lib-hud-act, .deck-nav-btn, .deck-icon-btn { width: 36px; height: 36px; min-height: 36px; }
+  .view-pill svg, .lib-view-btn svg, .reel-btn svg, .round svg, html .copy .ic { width: 15px; height: 15px; }
+  .lib-hud-nav svg, .lib-hud-act svg, .deck-nav-btn svg, .deck-icon-btn svg { width: 16px; height: 16px; }
+  .nd-hud, .lib-hud-wrap, .deck-hud-wrap { position: relative; z-index: 20; }
+  .np-index .ns-more, .ns-foot { padding-bottom: 12px; }
   .lib-ctrl, .blog-ctrl, .deck-controls { gap: 6px; }
   .btn-dl { min-height: 40px; padding: 0 14px; gap: 8px; }
   .btn-dl svg { width: 17px; height: 17px; }
