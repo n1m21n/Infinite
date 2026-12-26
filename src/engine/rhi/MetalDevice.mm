@@ -2987,7 +2987,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
       if ((mf & 2u) != 0u && b == 0) // shadow catcher: outputs shadow ratio matte on primary hit; bounces GI for b > 0
       {
          float3 ldsc = float3(0.0, 1.0, 0.0), Lesc = float3(0.0); float tmsc = 0.0, pLsc = -1.0; float2 ltsc = float2(1.0); int lixsc = -1;
-         ptPickLight(f, LL, ems, nEm, pEm, int(f.fld.y + 0.5), p, qs, ldsc, Lesc, tmsc, pLsc, ltsc, I.mat.unlit, lixsc);
+         ptPickLight(f, LL, ems, nEm, pEm, int(f.fld.y + 0.5), p, n, qs, ldsc, Lesc, tmsc, pLsc, ltsc, I.mat.unlit, lixsc);
          const float nLsc = max(dot(n, ldsc), 0.0);
          float uLum = 0.0, sLum = 0.0;
          if (nLsc > 1e-5 && dot(ns, ldsc) > 0.0 && any(Lesc > 0.0))
