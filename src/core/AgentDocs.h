@@ -2475,6 +2475,22 @@ The type keywords are `float`, `int`, `bool`, `vec2`, `vec3`, `vec4`. There is n
 - `//` starts a line comment.
 - A scalar auto-broadcasts against a vector: `P += 0.1` adds to every component, with no `vec3(0.1, 0.1, 0.1)` needed.
 
+### Where arithmetic has no answer
+
+A line gives the same number as a control, a sound, a point and a pixel. Where there is no answer, all of them give the same stand-in, so that one point or one sample cannot spoil the rest:
+
+| Line | Gives |
+|---|---|
+| `x / 0`, `mod(x, 0)`, `x % 0` | 0 |
+| `sqrt` of a number below zero | 0 |
+| `log` of anything under 1e-9 | `log(1e-9)`, about -20.7 |
+| `pow` of a negative number to a power that is not whole; of zero to a negative one | 0 |
+| `exp` and `pow` that grow too big | held at 5.5e34 |
+| `clamp` with its limits the wrong way round | the last limit |
+| `atan2(0, 0)`, `normalize` of nothing | 0 |
+
+An expression typed on a control shows an error for the first four instead. `mod` and `%` keep the sign of `x`; for a remainder that is always 0 to m write `x - m * floor(x / m)`.
+
 ### Branching with if()
 
 `if(cond, a, b)` is a function: a ternary that always returns a value, not an if/else statement. In pixel kernels it lowers to a GLSL `mix()`, so both branches are evaluated on the GPU every time. In element and sample kernels (CPU, one path per element or voice) it is ordinary, cheap control flow.
@@ -2620,14 +2636,14 @@ Live params on the graph node's own knobs forward into the emitted nodes, and th
 
 ## 9. Field node reference
 
-Field is exposed to the user as seven node types, each hosting one domain's kernel (Chapter 15 covers the seventh, Spectral Field). All of them compile the same source-text grammar covered in Chapters 1 to 8; the only thing that changes is which reserved names are in scope and which backend the kernel is compiled to.
+)AGENTDOC"
+R"AGENTDOC(Field is exposed to the user as seven node types, each hosting one domain's kernel (Chapter 15 covers the seventh, Spectral Field). All of them compile the same source-text grammar covered in Chapters 1 to 8; the only thing that changes is which reserved names are in scope and which backend the kernel is compiled to.
 
 | Node | Domain | What it does |
 |---|---|---|
 | Field Modifier | element | Runs a per-vertex kernel over geometry already on the canvas, modifying `P`, `N`, `uv`, `Cd` and custom attributes. |
 | Field Primitive | element | Generates procedural point geometry from scratch, with no input required, using a per-element kernel (Circle, Spiral, Grid Lattice, Fibonacci Sphere, Helix and Torus Knot presets as starting points). |
-)AGENTDOC"
-R"AGENTDOC(| Field Effect | sample | Runs a kernel once per audio sample, on the audio thread. `in` is the audio input pin, `state` declares per-voice memory, `param` exposes a knob, and `reduce.rms(in, loHz, hiHz)` publishes a band-limited RMS reading once per block. |
+| Field Effect | sample | Runs a kernel once per audio sample, on the audio thread. `in` is the audio input pin, `state` declares per-voice memory, `param` exposes a knob, and `reduce.rms(in, loHz, hiHz)` publishes a band-limited RMS reading once per block. |
 | Field Synth | sample | A polyphonic, note-driven synthesizer using the same sample-domain compiler as Field Effect, but with `freq` and `gate` in place of an `in` pin: a self-contained voice, no upstream audio required. |
 | Field Pixel | pixel | Runs a kernel once per pixel, compiled to GLSL. `uv`, `col` and `res` are the reserved names; a `state` cell declared `[wrap]` plus an offset read like `A(uv + d)` supports feedback and stencils. |
 | Field Graph | graph | Runs a kernel once, at edit time, to build part of the patch itself: `emit`, `connect`, `set` and `place` spawn and wire real Infinite nodes. See Chapter 8. |
@@ -2825,36 +2841,18 @@ if (tick(1/8) > 0.5) {
 
 ### 13.7 Fixes that change what old kernels read
 
-- `reduce.<op>(x)` over a plain element-domain local used to return 0.0 always; it now returns the real reduction of this cook's values.
+)AGENTDOC"
+R"AGENTDOC(- `reduce.<op>(x)` over a plain element-domain local used to return 0.0 always; it now returns the real reduction of this cook's values.
 - `length`, `normalize`, `distance`, `dot` and `cross` now work in element kernels (they read 0.0 before, so `length(P)` was zero for every vertex).
 - `res` and `aspect` are no longer hoisted into the CPU prologue, where they evaluated to 0; a texel size such as `1.0 / res` is now correct.
 - Vector literals are no longer mistaken for scalars by the constant folder.
 
 Presets added since v1 include Gray-Scott reaction-diffusion and a flow and advection pair (Pixel), Verlet Rope and Buckling Ribbon (Element), and the pixel illusion, nature and Field Effect and Synth libraries.
 
-### 13.8 Alias-free DSP intrinsics (sample and synth domains)
-
-Compiled C++ musical DSP intrinsics available in Field Effect (`FieldSample`) and Field Synth (`FieldSynth`). Each stateful intrinsic allocates fixed per-channel (stereo) or per-voice state automatically at compile time (zero allocation on the audio thread; reset cleanly on note-on and hot reload):
-
-| Intrinsic | Description |
-|---|---|
-| `blep_saw(phase, dt)` | PolyBLEP anti-aliased sawtooth in `[-1, 1]` (`phase` wrapped to `[0, 1)`, `dt = freq / sr`) |
-| `blep_pulse(phase, dt, pw)` | PolyBLEP anti-aliased pulse/square in `[-1, 1]` (`pw` clamped to `[0.02, 0.98]`) |
-| `svf_lp(x, cutoff, q)` | Zero-delay-feedback TPT state-variable low-pass filter (`cutoff` in `[20, 0.48*sr]`, `q` in `[0.1, 20]`; stable under audio-rate modulation) |
-| `svf_hp(x, cutoff, q)` | Zero-delay-feedback TPT state-variable high-pass filter |
-| `svf_bp(x, cutoff, q)` | Zero-delay-feedback TPT state-variable band-pass filter |
-| `onepole(x, cutoff)` | 1-pole low-pass filter (`cutoff` clamped to `[1, 0.48*sr]`) |
-| `dcblock(x)` | Sample-rate-scaled 1-pole DC blocker (`8 Hz` corner, matching `DspMath::DcBlocker`) |
-| `adaa_tanh(x)` | 1st-order Anti-Derivative Anti-Aliased `tanh` waveshaper (DAFx-16, ill-conditioning fallback when `|dx| < 1e-4`) |
-| `allpass(x, delaySamples, g)` | Schroeder allpass filter with linear-interpolated fractional delay (`g` clamped to `[-0.95, 0.95]`); literal delays allocate exact capacity, dynamic expressions allocate 4096 samples |
-
-Sample-domain capacity limits: up to `2048` instructions, `128` scalar `state` cells, and `32` stateful DSP intrinsic slots per voice/channel. These intrinsics are unavailable in spectral kernels.
-
 ## 14. Patching Field
 
 The Field Patcher shows a Field program as boxes and wires. The code stays the program: every box you add, wire you
-)AGENTDOC"
-R"AGENTDOC(draw or number you drag is written back into the node's code, compiled, and kept as one undo step. Open the code and
+draw or number you drag is written back into the node's code, compiled, and kept as one undo step. Open the code and
 the boxes side by side and either one can be edited.
 
 ```
@@ -3065,12 +3063,14 @@ A patch can validate and still be the wrong patch, which is why step 4 exists.
 | `--validate patch.inf [--for-render] [--lenient] [--json file]` | Check the file loads; report every problem |
 | `--explain patch.inf [--json] [--all] [--lenient]` | Print the built graph: nodes, non-default controls, wires, modulation ranges, world bounding boxes of geometry. `--all` lists every control |
 | `--frame patch.inf T[,T...] out.png or dir/` | Still images at the given times in seconds. Several times need a folder |
-| `--frame patch.inf T out/ --batch list.txt` | More frame renders in one process: one `patch<TAB>out/` line per job (absolute paths); each job also writes `<out>.json` |
+| `--frame patch.inf frames:A-B out/ --fps N` | The frames A to B of a shot, both ends included, as stills. `preview` in place of the times gives the start, middle and end |
+| `--frame patch.inf T out/ --batch list.txt` | A whole film in one process: one `patch<TAB>out/` line per job (absolute paths), each with its own times and size if you like (see "A job list" below); each job also writes `<out>.json` |
 | `--frame ... --batch queue.txt --serve` | A warm session: keeps reading lines appended to the queue and renders each in the same process; a `quit` line ends it, 10 idle minutes too. `tools/warm.py` drives it |
 | `--frames-dir patch.inf out_dir --duration S` | A numbered PNG sequence. Options: `--start S`, `--fps N`, `--alpha`, `--depth 8 or 16` |
+| `--frames-dir patch.inf out_dir --range A-B` | Frames A to B of the film, both included. The files keep the film's frame numbers, so two machines can each take a range |
+| `--pack patch.inf folder/` | Copy the patch and every file it reads into a folder, with relative paths, to render on another machine |
 | `--render patch.inf out.mp4 or out.mov` | A video with audio |
 | `--audio-summary patch.inf out.json` | The sound as numbers: loudness, peaks, clipping, silence, spectrum, tempo guess |
-| `--audio-daemon` | Persistent headless NDJSON audio daemon on stdin/stdout (`ping`, `render_summary`, `optimize`, `quit`) with zero cold-start overhead and closed-loop MR-STFT / mix-target optimization |
 | `--canonicalize in.inf out.inf [--keep-ids]` | Rewrite a patch in the numeric form the app saves |
 | `--edit patch.inf calls.json out.inf [--lenient]` | Run agent edit calls on the patch with no window and write the result. `calls.json` is a JSON array of `{method, params}`, the same calls as section 4.6 (`add`, `set`, `connect`, `mod`, `place`, `camera`, `light` ...). They run as one batch: if one fails, nothing is written and the exit is 3 with `E_EDIT`. The result adds `results` (one per call) and `check` |
 | `--version` | Print the version |
@@ -3079,6 +3079,7 @@ A patch can validate and still be the wrong patch, which is why step 4 exists.
 
 | Option | Applies to | Meaning |
 |---|---|---|
+| `--finish-script program` | frames-dir | When all pictures are written, runs `program out_dir`. It can change the pictures in place (your own colour grade, for example); the job fails if it fails |
 | `--start S` | render, frames-dir, audio-summary | First second to render (default 0) |
 | `--duration S` | render, frames-dir, audio-summary | Length in seconds. Default: the Output node's own length, else 10 |
 | `--fps N` | render, frames-dir | Frames per second, 1 to 240 |
@@ -3097,7 +3098,8 @@ A patch can validate and still be the wrong patch, which is why step 4 exists.
 | `--timeline` | render, audio-summary | Render or measure the Timeline arrangement instead of the canvas graph alone |
 | `--plugin-params` | render, audio-summary | List every loaded plugin's parameters (address, name, real range, default) in the `plugins` block of the result |
 | `--plugin-state` | render, audio-summary | Include plugin state blobs in the result |
-| `--batch list.txt` | frame, audio-summary | More jobs in one process, one tab-separated `patch<TAB>out[<TAB>out.wav]` line each |
+| `--render-size WxH` | frame, frames-dir | The 3D nodes of that shape render at this size (`--size` only rescales the finished picture) |
+| `--batch list.txt` | frame, audio-summary | More jobs in one process, one tab-separated line each: `patch<TAB>out<TAB>key=value...` for frames, `patch<TAB>out<TAB>out.wav` for audio-summary |
 | `--serve` | frame with --batch | Keep the process up and render lines appended to the list; `--timeout` applies to each job |
 | `--repeat 1-8` | frame | Repeat the frame render N times (determinism / warmup check) |
 | `--contact-sheet sheet.png` | frame | One image holding every requested frame |
@@ -3105,6 +3107,26 @@ A patch can validate and still be the wrong patch, which is why step 4 exists.
 | `--lenient` | all | Treat unknown keys and removed nodes as warnings, not errors |
 | `--json file` | describe, validate, canonicalize, edit | Write the result as JSON to a file |
 | `--timeout S` | all | Stop with exit code 6 after this many seconds |
+
+### A job list
+
+`--frame first.inf preview first/ --batch film.txt` renders the first shot and then every line of `film.txt` on one warm 3D engine. Models, pictures and shaders that did not change are used again, whatever file they came from; what a shot does not use is freed before its frames start. The pictures are the ones a separate run of each shot gives.
+
+A line is `patch<TAB>out folder/` and then any of these, each in its own tab-separated column:
+
+| Column | Meaning |
+|---|---|
+| `times=0.5,1` | Seconds |
+| `frames=24-71` | Frame numbers, both ends included, counted at `fps` |
+| `preview` | The start, middle and end of the shot |
+| `fps=24` `start=S` `duration=S` | The clock for `frames` and the range for `preview` |
+| `render-size=540x960` | What the 3D nodes render at |
+| `size=540x960` | What the finished picture is rescaled to |
+| `set=<node>.<param>=<value>` | As `--set`; may repeat |
+| `clean` | Start without the command line's own `--set` list |
+| `node=` `output=` | As `--node` and `--output` |
+
+What a line leaves out comes from the command line. `--timeout` counts for each job. A line that fails writes its errors to its own `<out>.json` and the list goes on; the final status carries `batch_jobs` and `batch_failed`.
 
 ### 4.3 Reading the result
 
@@ -3116,7 +3138,8 @@ The **last line printed** is always one JSON object with these fields: `ok`, `mo
 |---|---|
 | 0 | Success |
 | 2 | Bad command line |
-| 3 | The patch does not load or validate, or an `--edit` call failed. Read `errors[0]` |
+)AGENTDOC"
+R"AGENTDOC(| 3 | The patch does not load or validate, or an `--edit` call failed. Read `errors[0]` |
 | 4 | Refused: the patch needs a camera, microphone or MIDI device |
 | 5 | Rendering failed |
 | 6 | Timeout. Raise `--timeout` |
@@ -3139,8 +3162,7 @@ prints the open patch, the selection and any code errors in one answer.
 | Performance Matrix | `perf get`, `add <kind> [label]`, `remove`, `assign`, `clear`, `unmidi`, `set`, `edit`, `page add|go|rename|delete|duplicate` |
 | Make | `studio generate <part> [bars=n]`, `studio status|export|node <type>|get|set` |
 | Nodes and files | `node <node> rename|params|viewport|panel|window|timeline|session|preset|drum|mixer`, `library list|add|remove|refresh` (`drum open|close|dock|lanes|fill|grooves|groove|folder`) |
-)AGENTDOC"
-R"AGENTDOC(| See and hear | `shot`, `frame`, `render`, `audio` |
+| See and hear | `shot`, `frame`, `render`, `audio` |
 | Code | `code kinds`, `new`, `check`, `push`, `pull`, `watch`, `errors`, `docs`, `examples` |
 | Generate | `patch recipes`, `new`, `check`, `layout`, `apply` |
 | App | `panel [name|settings/<place>] [open|close] [bottom|right|left|top|fill]`, `settings [key [value]]`, `settings devices\|midi\|apply\|updates\|reset\|logs\|gpu [n]\|global [name [expr]]\|extension <file>`, `show list\|next\|prev\|go <n>\|lock\|panic\|check\|add\|remove <n>\|clear\|open\|save\|fade <ms>\|quantize <n>\|launch <n>`, `view fit\|params on\|off\|clearcards\|metronome [on\|off]`, `quit` |
@@ -3284,7 +3306,8 @@ Three ways, from simplest to most flexible.
 - Primitives (Sphere, Cone, Cylinder, Torus, ...) have position, scale and rotation, but those are fixed, not modulatable. To animate a shape, send it through a **Transform** node and modulate that.
 - A Transform applies scale and rotation about the shape's own centre, then moves it by its offset. Create the primitive at the origin at size 1, and put its size, rotation and position on the Transform. If a primitive is already scaled or moved, the Transform's offset will not land where you expect.
 - Join shapes with **Join Geometry**, give them a **Material**, and send the result to **Render 3D** together with a **Camera** and one or more **Lights**.
-- `Infinite --explain patch.inf --all` prints each piece's world bounding box. Use it to check where things really are before blaming the lights.
+)AGENTDOC"
+R"AGENTDOC(- `Infinite --explain patch.inf --all` prints each piece's world bounding box. Use it to check where things really are before blaming the lights.
 - If the picture is black or faint, check the camera distance, the light intensities, and the Render 3D ambient colour before changing anything else.
 
 ### 7.1 The 3D editing nodes
@@ -3301,8 +3324,7 @@ Three ways, from simplest to most flexible.
 | Render 3D | `i engine` Raster, Path trace, Live or Live + settle (Live: macOS) | `ptSamples`, `ptBounces` for the path tracer; `renderPass` and cavity, AO, depth of field controls for passes |
 | Light, HDRI, Camera | `geo r3 5 light`, `geo r3 4 camera`, `cable r3 8 hdri` | An HDRI is an environment: it uses a `cable` line, not `geo`. Light `useTemperature`, `useCutoff`; Camera `shiftX`, `sensorFit` |
 
-)AGENTDOC"
-R"AGENTDOC(Write each control with its real tag; `--describe "<type>"` shows it, and `--validate` warns `W_TYPE_MISMATCH` when you guess wrong.
+Write each control with its real tag; `--describe "<type>"` shows it, and `--validate` warns `W_TYPE_MISMATCH` when you guess wrong.
 
 Rotations come in two units: primitives (Plane, Cube, ...) take radians (`f rotX -1.5708`), Transform and Camera take degrees (`f rotX -90`). `--validate` says which when a value is out of range, and warns `W_ROTATION_UNITS` for a radian-looking value on a degrees control.
 
@@ -3420,7 +3442,7 @@ by rule 8 before rules 9-12 are reached.
 
 | Rule | Where | Why |
 |---|---|---|
-| no audio cycles | `WouldCreateAudioCycle` | audio cycles must pass through an `Audio Feedback` node (1-block delay back-edge with damping, DC blocker, and soft limiter) |
+| no audio cycles | `WouldCreateAudioCycle` | the audio graph has no delay stage, so a cycle makes the topological sort loop forever |
 | no note cycles | `WouldCreateNoteCycle` | same walk, same reason |
 | a node cannot connect to itself | `ConnectNodes`, and the `differentNodes` check in the drag handler | — |
 
