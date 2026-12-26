@@ -893,6 +893,7 @@
       prevBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         goTo(current - 1);
+        resetAuto();
       });
     }
 
@@ -900,6 +901,7 @@
       nextBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         goTo(current + 1);
+        resetAuto();
       });
     }
 
@@ -907,12 +909,14 @@
       t.addEventListener('click', (e) => {
         e.stopPropagation();
         goTo(i);
+        resetAuto();
       });
     });
 
     stage.addEventListener('click', (e) => {
       if (!e.target.closest('.showcase-nav-btn')) {
         goTo(current + 1);
+        resetAuto();
       }
     });
 
@@ -954,7 +958,32 @@
       }
     });
 
-    /* Showcase controls: users navigate slides via tabs, click, and arrow buttons without jarring autoplay */
+    /* Gentle autoplay: pauses on hover, focus, or open lightbox, and respects reduced-motion */
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let autoTimer = null;
+    let paused = false;
+    function preloadNext() {
+      const nxt = slides[(current + 1) % total];
+      const im = nxt && nxt.querySelector('img');
+      if (im && !im.getAttribute('src') && im.dataset.src) im.src = im.dataset.src;
+    }
+    function stopAuto() { if (autoTimer) { clearInterval(autoTimer); autoTimer = null; } }
+    function startAuto() {
+      if (reduceMotion || total < 2 || autoTimer || paused) return;
+      preloadNext();
+      autoTimer = setInterval(() => {
+        if (document.hidden || (lightbox && lightbox.classList.contains('active'))) return;
+        goTo(current + 1);
+        preloadNext();
+      }, 4500);
+    }
+    function resetAuto() { stopAuto(); startAuto(); }
+    stage.addEventListener('pointerenter', () => { paused = true; stopAuto(); });
+    stage.addEventListener('pointerleave', () => { paused = false; startAuto(); });
+    stage.addEventListener('focusin', () => { paused = true; stopAuto(); });
+    stage.addEventListener('focusout', () => { paused = false; startAuto(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stopAuto(); else startAuto(); });
+    startAuto();
   }
 
   /* ------------------------------------------------------------ reusable app-window carousels (Rendering Engine + audience Screens) */
@@ -993,9 +1022,34 @@
         if (capEl && active.dataset.cap) capEl.textContent = active.dataset.cap;
       }
 
-      if (prevBtn) prevBtn.addEventListener('click', (e) => { e.stopPropagation(); go(cur - 1); });
-      if (nextBtn) nextBtn.addEventListener('click', (e) => { e.stopPropagation(); go(cur + 1); });
-      tabs.forEach((t, i) => t.addEventListener('click', (e) => { e.stopPropagation(); go(i); }));
+      if (prevBtn) prevBtn.addEventListener('click', (e) => { e.stopPropagation(); go(cur - 1); resetEngAuto(); });
+      if (nextBtn) nextBtn.addEventListener('click', (e) => { e.stopPropagation(); go(cur + 1); resetEngAuto(); });
+      tabs.forEach((t, i) => t.addEventListener('click', (e) => { e.stopPropagation(); go(i); resetEngAuto(); }));
+
+      const reduceEng = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let engTimer = null;
+      let engPaused = false;
+      function preloadNextEng() {
+        if (slides.length < 2) return;
+        const nxt = slides[(cur + 1) % slides.length];
+        $$('img[data-src]', nxt).forEach((x) => { x.src = x.dataset.src; x.removeAttribute('data-src'); });
+      }
+      function stopEngAuto() { if (engTimer) { clearInterval(engTimer); engTimer = null; } }
+      function startEngAuto() {
+        if (reduceEng || slides.length < 2 || engTimer || engPaused) return;
+        preloadNextEng();
+        engTimer = setInterval(() => {
+          if (document.hidden) return;
+          go(cur + 1);
+          preloadNextEng();
+        }, 5000);
+      }
+      function resetEngAuto() { stopEngAuto(); startEngAuto(); }
+      win.addEventListener('pointerenter', () => { engPaused = true; stopEngAuto(); });
+      win.addEventListener('pointerleave', () => { engPaused = false; startEngAuto(); });
+      win.addEventListener('focusin', () => { engPaused = true; stopEngAuto(); });
+      win.addEventListener('focusout', () => { engPaused = false; startEngAuto(); });
+      startEngAuto();
 
       /* Swipe support on non-morph area */
       if (stage) {
@@ -1076,6 +1130,42 @@
     });
   }
 
+  /* ------------------------------------------------------------ compact Starters horizontal carousels on audience pages */
+  function initStartersCarousels() {
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    $$('[data-starters-carousel]').forEach((wrap) => {
+      const track = $('.starters-track', wrap);
+      const prev = $('[data-st-prev]', wrap);
+      const next = $('[data-st-next]', wrap);
+      if (!track) return;
+      function step(dir) {
+        const card = $('.starter-card', track);
+        const dx = card ? (card.getBoundingClientRect().width + 14) : 320;
+        if (dir > 0 && track.scrollLeft + track.clientWidth >= track.scrollWidth - 8) {
+          track.scrollTo({ left: 0, behavior: reduce ? 'auto' : 'smooth' });
+        } else if (dir < 0 && track.scrollLeft <= 4) {
+          track.scrollTo({ left: track.scrollWidth, behavior: reduce ? 'auto' : 'smooth' });
+        } else {
+          track.scrollBy({ left: dir * dx, behavior: reduce ? 'auto' : 'smooth' });
+        }
+      }
+      if (prev) prev.addEventListener('click', (e) => { e.stopPropagation(); step(-1); reset(); });
+      if (next) next.addEventListener('click', (e) => { e.stopPropagation(); step(1); reset(); });
+      let timer = null, paused = false;
+      function stop() { if (timer) { clearInterval(timer); timer = null; } }
+      function start() {
+        if (reduce || timer || paused) return;
+        timer = setInterval(() => { if (!document.hidden) step(1); }, 4500);
+      }
+      function reset() { stop(); start(); }
+      wrap.addEventListener('pointerenter', () => { paused = true; stop(); });
+      wrap.addEventListener('pointerleave', () => { paused = false; start(); });
+      wrap.addEventListener('focusin', () => { paused = true; stop(); });
+      wrap.addEventListener('focusout', () => { paused = false; start(); });
+      start();
+    });
+  }
+
   /* ------------------------------------------------------------ boot */
   const boot = () => {
     initArticleCTA();
@@ -1097,6 +1187,7 @@
     initWaveTime();
     initHeroShowcase();
     initEngCarousels();
+    initStartersCarousels();
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

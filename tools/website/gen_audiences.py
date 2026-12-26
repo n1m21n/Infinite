@@ -379,16 +379,66 @@ def lib_thumb(name):
     return None
 
 
-def start_html(start):
-    """Start-with patches as a bento of their preview pictures; the first is the big tile (refs: units. and UNLOCKED bentos)."""
+def _starter_img_for_slug(sl):
     import re as _re
-    tiles = []
-    for i, (sl, t) in enumerate(start[:2]):
-        m = _re.search(r'og:image" content="https://infinitedevices\.org/([^"]+)"', open(os.path.join(W, "library", sl + ".html")).read())
-        src = lib_thumb(sl) or (m.group(1) if m and os.path.exists(os.path.join(W, m.group(1))) else "")
-        img = f'<img src="{src}" alt="" width="720" height="450" loading="lazy" decoding="async">' if src else ""
-        tiles.append(f'<a class="sw-card" href="library/{sl}.html">{img}<span class="sw-t">{icon("play")}{e(t)}</span></a>')
-    return f'<div class="sw-grid">{"".join(tiles)}</div>'
+    p = os.path.join(W, "library", sl + ".html")
+    if not os.path.exists(p):
+        return lib_thumb(sl) or ""
+    m = _re.search(r'og:image" content="https://infinitedevices\.org/([^"]+)"', open(p).read())
+    return lib_thumb(sl) or (m.group(1) if m and os.path.exists(os.path.join(W, m.group(1))) else "")
+
+
+def starters_html(a):
+    """Combined Made in Infinite + Start with: one compact horizontal carousel of 5-7 patches with top-right overlay badges."""
+    items = []
+    seen = set()
+    template_slugs = {"first-image", "first-sound", "first-music-image", "synths", "audio-effects", "field", "layered-blends"}
+    for sl, label in a["start"]:
+        key = re.sub(r"[^a-z0-9]", "", sl.lower())
+        if key in seen:
+            continue
+        seen.add(key)
+        src = _starter_img_for_slug(sl)
+        badge = "Template" if sl in template_slugs else "Patch"
+        items.append((f"library/{sl}.html", src, label, badge))
+    for src, w, h, al in (a.get("reel") or {}).get("items", []):
+        if len(items) >= 7:
+            break
+        base = os.path.splitext(os.path.basename(src.split("?")[0]))[0]
+        title = al.replace(", library", "").strip()
+        key = re.sub(r"[^a-z0-9]", "", base.lower())
+        tkey = re.sub(r"[^a-z0-9]", "", title.lower())
+        if key in seen or tkey in seen:
+            continue
+        seen.add(key); seen.add(tkey)
+        href = reel_href(a, src)
+        if "assets/museum/" in src:
+            disp_src = src.replace("assets/museum/", "assets/museum/thumb/").replace(".jpg", ".webp")
+            badge = "Gallery"
+        elif "assets/v4/" in src:
+            disp_src = src
+            badge = "3D Render"
+        else:
+            disp_src = lib_thumb(src) or src
+            badge = "Community" if a["slug"] == "musicians" else ("Live" if a["slug"] == "vjs" else ("Field" if a["slug"] == "creative-coders" else "Patch"))
+        items.append((href, disp_src, title, badge))
+    prev_svg = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>'
+    next_svg = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>'
+    cards = "".join(
+        f'<a class="starter-card" href="{href}">'
+        f'<img src="{src}" alt="{e(title)}" width="640" height="360" loading="lazy" decoding="async">'
+        f'<span class="starter-badge">{e(badge)}</span>'
+        f'<span class="starter-foot"><span>{e(title)}</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10M11 6l4 4-4 4"/></svg></span>'
+        f'</a>'
+        for href, src, title, badge in items[:7]
+    )
+    return (
+        '<div class="starters-wrap" data-starters-carousel>'
+        f'<div class="starters-track" tabindex="0" aria-label="Starters carousel">{cards}</div>'
+        f'<button type="button" class="showcase-nav-btn starters-prev" data-st-prev aria-label="Previous starters">{prev_svg}</button>'
+        f'<button type="button" class="showcase-nav-btn starters-next" data-st-next aria-label="Next starters">{next_svg}</button>'
+        '</div>'
+    )
 
 
 def dv_number(html):
@@ -530,7 +580,7 @@ def chips(names):
 
 
 def links(pairs):
-    return '<p class="part-links">' + "".join(f'<a class="card-link" href="{h}">{e(t)}</a>' for h, t in pairs) + "</p>"
+    return '<p class="part-links">' + "".join(f'<a href="{h}">{e(t)}</a>' for h, t in pairs) + "</p>"
 
 
 def part(title, lead, pic, extra="", pid=""):
@@ -568,6 +618,8 @@ def eng_carousel(title, aria_label, slides_data, extra="", pid=""):
 
 
 def artist_parts():
+    prev_svg = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>'
+    next_svg = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>'
     views = eng_carousel(
         "2D and 3D View",
         "2D View and 3D View",
@@ -578,18 +630,26 @@ def artist_parts():
         links([("blog/2d-view-non-destructive-layer-compositing-in-infinite.html", "2D View guide"),
                ("blog/3d-view-blender-keymap-scene-composition-in-infinite.html", "3D View guide")]) + "\n",
     )
-    engine = eng_carousel(
-        "Agentic rendering engine",
-        "Agentic rendering engine pipeline",
-        [
-            ("Patch", "assets/v4/post-meet-nodes-1088.webp", 1488, 836, "Node patch of the giant spider scene", False),
-            ("Shapes", "assets/v4/post-meet-mesh-1088.webp", 1488, 836, "Wireframe shapes of the giant spider scene", False),
-            ("Spider", "assets/v4/spider-1488.webp", 1488, 836, "Clean pre-processing render of the giant spider and robot under a full moon", False),
-            ("Colossus", "assets/v4/colossus-1328.webp", 1328, 746, "Clean pre-processing render of the colossal spider among ruined towers", False),
-        ],
-        links([("blog/ai-agents-make-music-art-3d-headless.html", "How agents make 3D"),
-               ("developers.html", "Set up your agent")]) + "\n",
-        pid="engine",
+    engine = (
+        '      <section class="aud-section reveal" id="engine">\n'
+        '        <h2 class="ax-h">Agentic rendering engine</h2>\n'
+        '        <div class="app-window eng-win" data-eng-carousel>'
+        '<div class="app-bar"><div class="app-bar-left"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>'
+        '<span class="app-title" data-eng-title>Spider</span></div></div>'
+        '<div class="eng-stage" tabindex="0" aria-roledescription="carousel" aria-label="Spider and Watcher renders">'
+        f'<div class="eng-slide active" data-title="Spider">{home.spider_morph()}</div>'
+        '<div class="eng-slide is-contain" data-title="Watcher">'
+        '<img data-src="assets/v4/watcher-rising-1080.webp" alt="The Watcher rising over a checkered hill between a cloaked figure and a robot" width="1080" height="1350" loading="lazy" decoding="async">'
+        '</div>'
+        f'<button type="button" class="showcase-nav-btn showcase-prev" data-eng-prev aria-label="Previous render">{prev_svg}</button>'
+        f'<button type="button" class="showcase-nav-btn showcase-next" data-eng-next aria-label="Next render">{next_svg}</button>'
+        '</div>'
+        '<div class="showcase-tabs" role="tablist" aria-label="Spider and Watcher">'
+        '<button type="button" class="showcase-tab is-active" role="tab" aria-selected="true">Spider</button>'
+        '<button type="button" class="showcase-tab" role="tab" aria-selected="false">Watcher</button>'
+        '</div></div>\n'
+        + links([("blog/ai-agents-make-music-art-3d-headless.html", "How agents make 3D"),
+                 ("developers.html", "Set up your agent")]) + "\n      </section>\n"
     )
     watch = ('      <section class="aud-section reveal">\n        <h2 class="ax-h">Watch it made</h2>\n' + home.tutorials(("3d", "picture"), ()) + "\n      </section>\n")
     return views + engine + watch
@@ -611,9 +671,7 @@ def artists_main(a, rel, hero="blob"):
         bub = [("layers", "family-compositing", "Layer", a["cards"][0][0]), ("solid", "cube", "3D", a["cards"][1][0]), ("formula", "edit", "Formula", a["cards"][2][0])]
         tag, caps, ghost = "Images that move.", "Layers|3D with real materials|A picture from a formula", ("Gallery", "viewport")
     bubbles = "".join(f'<button type="button" class="ax-bub{" on" if i == 0 else ""}" role="tab" aria-selected="{"true" if i == 0 else "false"}" data-k="{i}" aria-label="{e(t)}: {e(c)}. {e(a["cards"][i][1])}">{icon(ic)}<span>{e(t)}</span></button>' for i, (_, ic, t, c) in enumerate(bub))
-    piano = ('      <section class="aud-section reveal">\n        <h2 class="ax-h">Play a piano</h2>\n'
-             '        <a class="mi-card pn-card" href="piano/"><img src="assets/og/nocturne.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async">'
-             f'<span class="mi-t">Nocturne{icon("play")}</span></a>\n      </section>\n') if hero == "cables" else ""
+    piano = ""
     watch = ('      <section class="aud-section reveal">\n        <h2 class="ax-h">Sample generator</h2>\n'
              '        <div class="ax-blobframe"><iframe src="samples/?embed=1" title="Sample generator: a glowing blob that plays the loop it makes" loading="lazy"></iframe>'
              '</div><a class="ax-blobgo" href="samples/">Open the generator</a>\n        <script>addEventListener("message",function(e){var d=e.data;if(d&&d.smpEmbedH){var f=document.querySelector(".ax-blobframe");if(f&&e.source===f.querySelector("iframe").contentWindow)f.style.height=Math.max(300,d.smpEmbedH)+"px"}})</script>\n      </section>\n') if hero == "cables" else ""
@@ -662,14 +720,10 @@ def artists_main(a, rel, hero="blob"):
         {lab}
       </section>
 {watch}      <section class="aud-section reveal">
-        <h2 class="ax-h">Made in Infinite</h2>
-        <div class="mi-grid">{figs}</div>
+        <h2 class="ax-h">Starters</h2>
+        {starters_html(a)}
       </section>
-      <section class="aud-section reveal">
-        <h2 class="ax-h">Start with</h2>
-        {start_html(a["start"])}
-      </section>
-{piano}{manual_html(a["slug"])}      <section class="aud-section reveal">
+{manual_html(a["slug"])}      <section class="aud-section reveal">
         <h2 class="ax-h">For everyone else</h2>
         <div class="ax-keys">{others_html(rel)}</div>
       </section>

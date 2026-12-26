@@ -30,21 +30,9 @@ def card(pic, title, text):
           </article>'''
 
 
-def renders():
-    """The Rendering Engine motion carousel: Spider pipeline wipe (Patch/Shapes), clean Shark renders, and Colossus."""
-    prev_svg = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>'
-    next_svg = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>'
+def spider_morph():
     wipe_svg = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 6 3.5 10l4 4M12.5 6l4 4-4 4"/></svg>'
-    return f'''        <div class="app-window eng-win reveal" data-eng-carousel>
-          <div class="app-bar">
-            <div class="app-bar-left">
-              <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
-              <span class="app-title" data-eng-title>Spider pipeline</span>
-            </div>
-          </div>
-          <div class="eng-stage" tabindex="0" aria-roledescription="carousel" aria-label="Rendering engine showcase">
-            <div class="eng-slide active" data-title="Spider pipeline">
-              <div class="eng-morph" role="slider" tabindex="0" aria-label="Compare render with patch or wireframe shapes" aria-valuemin="4" aria-valuemax="96" aria-valuenow="48">
+    return f'''<div class="eng-morph" role="slider" tabindex="0" aria-label="Compare render with patch or wireframe shapes" aria-valuemin="4" aria-valuemax="96" aria-valuenow="48">
                 <div class="eng-morph-under">
                   <img class="active" data-layer="nodes" src="assets/v4/post-meet-nodes-1088.webp" alt="Node patch of the giant spider scene" width="1488" height="836" loading="lazy" decoding="async">
                   <img data-layer="shapes" src="assets/v4/post-meet-mesh-1088.webp" alt="Wireframe shapes of the giant spider scene" width="1488" height="836" loading="lazy" decoding="async">
@@ -57,29 +45,22 @@ def renders():
                   <button type="button" class="is-on" data-step="nodes" aria-pressed="true">Patch</button>
                   <button type="button" data-step="shapes" aria-pressed="false">Shapes</button>
                 </div>
-              </div>
+              </div>'''
+
+
+def renders():
+    """The Rendering Engine showcase: Spider pipeline wipe only (Patch / Shapes)."""
+    return f'''        <div class="app-window eng-win reveal" data-eng-carousel>
+          <div class="app-bar">
+            <div class="app-bar-left">
+              <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+              <span class="app-title" data-eng-title>Spider pipeline</span>
             </div>
-            <div class="eng-slide" data-title="Shark reef">
-              <img data-src="assets/v4/cave-reef-1280.webp" alt="Underwater reef chamber with sharks beneath light shafts" width="1280" height="720" loading="lazy" decoding="async">
-            </div>
-            <div class="eng-slide" data-title="Cave skylight">
-              <img data-src="assets/v4/cave-1280.webp" alt="Sharks silhouetted against a bright cave skylight from underwater" width="1280" height="720" loading="lazy" decoding="async">
-            </div>
-            <div class="eng-slide" data-title="Deep light">
-              <img data-src="assets/v4/shark-1280.webp" alt="Underwater cave scene with sharks gliding through sunlight beams" width="1280" height="720" loading="lazy" decoding="async">
-            </div>
-            <div class="eng-slide" data-title="Colossus">
-              <img data-src="assets/v4/colossus-1328.webp" alt="Wide render of the colossal spider among ruined towers" width="1328" height="746" loading="lazy" decoding="async">
-            </div>
-            <button type="button" class="showcase-nav-btn showcase-prev" data-eng-prev aria-label="Previous render">{prev_svg}</button>
-            <button type="button" class="showcase-nav-btn showcase-next" data-eng-next aria-label="Next render">{next_svg}</button>
           </div>
-          <div class="showcase-tabs" role="tablist" aria-label="Rendering engine slides">
-            <button type="button" class="showcase-tab is-active" role="tab" aria-selected="true">Spider pipeline</button>
-            <button type="button" class="showcase-tab" role="tab" aria-selected="false">Shark reef</button>
-            <button type="button" class="showcase-tab" role="tab" aria-selected="false">Cave skylight</button>
-            <button type="button" class="showcase-tab" role="tab" aria-selected="false">Deep light</button>
-            <button type="button" class="showcase-tab" role="tab" aria-selected="false">Colossus</button>
+          <div class="eng-stage" tabindex="0" aria-label="Spider pipeline showcase">
+            <div class="eng-slide active" data-title="Spider pipeline">
+              {spider_morph()}
+            </div>
           </div>
         </div>'''
 
