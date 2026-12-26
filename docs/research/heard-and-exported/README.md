@@ -25,7 +25,7 @@ prior_art: "docs/prior-art/2026-12-26-heard-and-exported.md"
 | slow | as first, window at most 15 frames a second |
 | small | as first, 128-sample blocks |
 | same | after lining both up, what is left when one is taken from the other is 80 dB under the sound |
-| alike | not the same, but lined up within 10 ms, and in 95 of 100 looks (16 bands from 60 Hz to 16 kHz, 43 ms, bands within 50 dB of the loudest) the level is within 1 dB |
+| alike | not the same, but in 95 of 100 looks (16 bands from 60 Hz to 16 kHz, 43 ms, bands within 50 dB of the loudest) the level is within 1 dB |
 | apart | neither |
 
 1 dB is about the smallest difference in level a listener notices. *Alike* is a number, not a listening test.
@@ -48,7 +48,8 @@ Intervals: 95 %, bootstrap over pieces. Pieces: `data/corpus.json`, 38 to practi
 
 - **The recorder.** It started the sound device with the take, so the first note of a live play was cut to 2 ms and the export looked too loud beside it. That was the recorder's fault and not the export's. Now the sound device runs before the piece is opened, as in the app.
 - **`first` is the first play.** The app starts to play as soon as a piece is opened. Here the clock is stopped before opening, so that `first` really is the first time. A person who opens a piece and later presses play from the start hears an `again`.
-- A constant shift of 50 samples stays between live and export. It is lined up before comparing and counts as nothing.
+- **A shift of the whole take counts as nothing.** The first text asked for less than 10 ms. But a take can begin one sound block early, live plays through the delay a plug-in needs (up to 150 ms for Key-Snap) while an export cuts it off, and nobody hears either. Up to half a second is lined up.
+- **Under 5 frames a second is not judged.** Without a graphics card a few pieces draw so slowly that their controls barely move. They are left out and counted.
 
 ## 4. Results
 

@@ -1,0 +1,568 @@
+{
+ "set": "practice",
+ "tag": "before",
+ "pieces": 14,
+ "silent": [],
+ "under 5 frames a second": [
+  "assets/templates/handheld.inf"
+ ],
+ "errors": {},
+ "verdicts": {
+  "repeat": {
+   "same": 8,
+   "alike": 1,
+   "apart": 5
+  },
+  "again": {
+   "same": 2,
+   "alike": 0,
+   "apart": 12
+  },
+  "slow": {
+   "same": 8,
+   "alike": 1,
+   "apart": 5
+  },
+  "small": {
+   "same": 6,
+   "alike": 1,
+   "apart": 7
+  },
+  "export/first": {
+   "same": 2,
+   "alike": 4,
+   "apart": 8
+  },
+  "export/again": {
+   "same": 0,
+   "alike": 1,
+   "apart": 13
+  }
+ },
+ "H1 export apart from what was last heard": {
+  "value": 0.9286,
+  "of": 14,
+  "95": [
+   0.7857,
+   1.0
+  ]
+ },
+ "H2 of those, export alike the first play": {
+  "value": 0.3846,
+  "of": 13,
+  "95": [
+   0.1538,
+   0.6923
+  ]
+ },
+ "H3 heard differently on another machine": {
+  "value": 0.2222,
+  "of": 9,
+  "95": [
+   0.0,
+   0.5556
+  ]
+ },
+ "H4 export the same as or alike what was last heard": {
+  "value": 0.0714,
+  "of": 14,
+  "95": [
+   0.0,
+   0.2143
+  ]
+ },
+ "not the same": {
+  "assets/examples/authoring/audio.inf": {
+   "again": [
+    "apart",
+    41.554,
+    10.462,
+    -193.521,
+    2.4,
+    5.81
+   ],
+   "export/again": [
+    "apart",
+    41.554,
+    10.462,
+    193.271,
+    2.2,
+    5.81
+   ]
+  },
+  "assets/examples/bci_percussive_semg.inf": {
+   "repeat": [
+    "apart",
+    39.084,
+    3.285,
+    -96.0,
+    -2.2,
+    5.9
+   ],
+   "again": [
+    "apart",
+    40.316,
+    11.602,
+    -256.104,
+    3.5,
+    5.74
+   ],
+   "slow": [
+    "apart",
+    18.312,
+    1.868,
+    -62.021,
+    -2.2,
+    5.94
+   ],
+   "small": [
+    "apart",
+    37.272,
+    1.736,
+    13.333,
+    -2.2,
+    5.99
+   ],
+   "export/first": [
+    "apart",
+    40.517,
+    1.009,
+    40.0,
+    -2.2,
+    5.96
+   ],
+   "export/again": [
+    "apart",
+    42.237,
+    11.707,
+    296.104,
+    2.3,
+    5.7
+   ]
+  },
+  "assets/examples/bci_symphonic_patch.inf": {
+   "repeat": [
+    "apart",
+    1.829,
+    0.061,
+    0.0,
+    -13.6,
+    6.0
+   ],
+   "again": [
+    "apart",
+    42.57,
+    10.34,
+    -312.5,
+    1.9,
+    5.69
+   ],
+   "slow": [
+    "apart",
+    42.542,
+    8.744,
+    -125.0,
+    1.6,
+    5.88
+   ],
+   "small": [
+    "apart",
+    42.364,
+    7.617,
+    250.0,
+    2.1,
+    5.75
+   ],
+   "export/first": [
+    "apart",
+    42.126,
+    6.654,
+    187.5,
+    1.9,
+    5.81
+   ],
+   "export/again": [
+    "apart",
+    42.635,
+    10.109,
+    -312.5,
+    2.3,
+    5.69
+   ]
+  },
+  "assets/examples/sound/keysnap-sync-harmony.inf": {
+   "again": [
+    "apart",
+    29.587,
+    3.175,
+    -6.896,
+    2.0,
+    5.99
+   ],
+   "small": [
+    "apart",
+    7.3,
+    0.878,
+    2.646,
+    -0.2,
+    6.0
+   ],
+   "export/first": [
+    "apart",
+    3.098,
+    0.001,
+    -129.042,
+    -4.6,
+    5.87
+   ],
+   "export/again": [
+    "apart",
+    29.626,
+    3.885,
+    373.708,
+    2.5,
+    5.63
+   ]
+  },
+  "assets/examples/sound/shape-resonator-strike.inf": {
+   "repeat": [
+    "apart",
+    12.942,
+    2.25,
+    0.0,
+    -0.6,
+    6.0
+   ],
+   "again": [
+    "apart",
+    26.618,
+    8.613,
+    87.458,
+    2.4,
+    5.91
+   ],
+   "slow": [
+    "apart",
+    14.278,
+    3.088,
+    0.021,
+    0.7,
+    6.0
+   ],
+   "small": [
+    "apart",
+    13.07,
+    2.226,
+    0.083,
+    -0.7,
+    6.0
+   ],
+   "export/first": [
+    "apart",
+    27.201,
+    10.812,
+    29.771,
+    0.2,
+    5.97
+   ],
+   "export/again": [
+    "apart",
+    26.737,
+    10.566,
+    260.562,
+    0.1,
+    5.74
+   ]
+  },
+  "assets/examples/sound/spectrum-slide-morph.inf": {
+   "repeat": [
+    "apart",
+    4.396,
+    0.284,
+    0.042,
+    -5.0,
+    6.0
+   ],
+   "again": [
+    "apart",
+    37.726,
+    4.086,
+    0.5,
+    2.0,
+    6.0
+   ],
+   "slow": [
+    "apart",
+    4.766,
+    0.306,
+    0.021,
+    -5.5,
+    6.0
+   ],
+   "small": [
+    "apart",
+    5.147,
+    0.626,
+    0.354,
+    -1.0,
+    6.0
+   ],
+   "export/first": [
+    "apart",
+    25.748,
+    5.25,
+    -45.896,
+    0.6,
+    5.95
+   ],
+   "export/again": [
+    "apart",
+    28.115,
+    5.614,
+    3.688,
+    1.0,
+    6.0
+   ]
+  },
+  "assets/templates/audio-effects.inf": {
+   "repeat": [
+    "alike",
+    0.152,
+    0.031,
+    0.0,
+    -38.6,
+    6.0
+   ],
+   "again": [
+    "apart",
+    18.318,
+    2.32,
+    -250.0,
+    2.3,
+    5.75
+   ],
+   "slow": [
+    "alike",
+    0.152,
+    0.031,
+    0.0,
+    -38.6,
+    6.0
+   ],
+   "small": [
+    "alike",
+    0.074,
+    0.015,
+    0.0,
+    -44.6,
+    6.0
+   ],
+   "export/first": [
+    "apart",
+    2.926,
+    0.553,
+    -1.042,
+    -11.6,
+    6.0
+   ],
+   "export/again": [
+    "apart",
+    18.504,
+    2.314,
+    248.979,
+    2.2,
+    5.75
+   ]
+  },
+  "assets/templates/first-music-image.inf": {
+   "again": [
+    "apart",
+    29.562,
+    3.214,
+    109.812,
+    2.1,
+    5.89
+   ],
+   "export/first": [
+    "alike",
+    0.002,
+    0.0,
+    -1.042,
+    -23.7,
+    6.0
+   ],
+   "export/again": [
+    "apart",
+    29.472,
+    3.165,
+    -110.854,
+    2.6,
+    5.89
+   ]
+  },
+  "assets/templates/first-sound.inf": {
+   "again": [
+    "apart",
+    29.562,
+    3.214,
+    109.812,
+    2.1,
+    5.89
+   ],
+   "export/first": [
+    "alike",
+    0.002,
+    0.0,
+    -1.042,
+    -23.7,
+    6.0
+   ],
+   "export/again": [
+    "apart",
+    29.472,
+    3.165,
+    -110.854,
+    2.6,
+    5.89
+   ]
+  },
+  "assets/templates/notes.inf": {
+   "export/first": [
+    "alike",
+    0.001,
+    0.0,
+    -1.042,
+    -30.4,
+    6.0
+   ],
+   "export/again": [
+    "alike",
+    0.003,
+    0.0,
+    -1.042,
+    -30.4,
+    6.0
+   ]
+  },
+  "assets/templates/prediction.inf": {
+   "small": [
+    "apart",
+    18.06,
+    7.763,
+    0.0,
+    -3.9,
+    6.0
+   ],
+   "export/first": [
+    "apart",
+    11.868,
+    0.926,
+    -1.042,
+    -8.7,
+    6.0
+   ],
+   "export/again": [
+    "apart",
+    11.868,
+    0.927,
+    -1.042,
+    -8.7,
+    6.0
+   ]
+  },
+  "assets/templates/synths.inf": {
+   "again": [
+    "apart",
+    41.179,
+    9.219,
+    -219.438,
+    2.2,
+    5.78
+   ],
+   "export/again": [
+    "apart",
+    41.18,
+    9.219,
+    219.188,
+    1.9,
+    5.78
+   ]
+  },
+  "assets/templates/utility.inf": {
+   "again": [
+    "apart",
+    29.562,
+    3.214,
+    109.812,
+    2.1,
+    5.89
+   ],
+   "export/first": [
+    "alike",
+    0.001,
+    0.0,
+    -1.042,
+    -23.7,
+    6.0
+   ],
+   "export/again": [
+    "apart",
+    29.472,
+    3.165,
+    -110.854,
+    2.6,
+    5.89
+   ]
+  },
+  "website/assets/community/limited-stretch.inf": {
+   "repeat": [
+    "apart",
+    7.991,
+    2.478,
+    10.667,
+    -18.6,
+    5.99
+   ],
+   "again": [
+    "apart",
+    18.04,
+    6.182,
+    -500.0,
+    0.0,
+    5.5
+   ],
+   "slow": [
+    "apart",
+    8.509,
+    2.521,
+    0.0,
+    -18.1,
+    6.0
+   ],
+   "small": [
+    "apart",
+    7.896,
+    2.219,
+    0.0,
+    -19.3,
+    6.0
+   ],
+   "export/first": [
+    "apart",
+    11.433,
+    4.271,
+    -2.729,
+    -13.5,
+    6.0
+   ],
+   "export/again": [
+    "apart",
+    20.14,
+    7.734,
+    499.979,
+    5.9,
+    5.5
+   ]
+  }
+ }
+}
