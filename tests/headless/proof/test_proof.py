@@ -117,6 +117,28 @@ class Proof(unittest.TestCase):
             self.assertEqual(f["before"]["found_at_each_look"], f["after"]["found_at_each_look"])
             self.assertEqual(f, found[0])
 
+    def test_more_and_less_are_about_the_piece_before(self):
+        quieter = [{"name": "quieter", "method": "measure.audio", "params": {"node": "synth"}, "path": "/rms_db", "is": "less"}]
+        self.assertEqual(self.codes(goal=quieter)[:2], ("not_done", [("goal_not_met", "", ""), ("nothing_changed", "", "")]))
+        self.app.call("set", node="synth", key="volume", value=0.2)
+        verdict, codes, r = self.codes(goal=quieter)
+        self.assertEqual((verdict, codes), ("done", []))
+        self.assertTrue(self.app.call("proof.check", receipt=r)["agrees"])
+        self.assertEqual(self.codes(goal=[{**quieter[0], "is": "more"}])[1], [("goal_not_met", "", "")])
+        self.assertEqual(self.codes(goal=[{**quieter[0], "by": 60}])[1], [("goal_not_met", "", "")])
+        self.assertIn("piece before an edit", self.app.call("verify", checks=quieter)["checks"][0]["error"])
+
+    def test_a_moving_picture_can_be_brighter_though_it_crosses_the_line_by_itself(self):
+        look = {"method": "measure.picture", "params": {"node": "out"}, "path": "/brightness"}
+        found = self.codes(goal=[{**look, "name": "line", "is": "over", "value": 0}])[2]["goal"][0]["before"]["found_at_each_look"]
+        line = (min(found) + max(found)) / 2
+        self.app.call("set", node="shape", key="feather", value=0.3)
+        ask = lambda goal: self.codes(targets=["shape"], goal=[goal])
+        verdict, codes, _ = ask({**look, "name": "brighter", "is": "more"})
+        self.assertEqual((verdict, codes), ("done", []))
+        verdict, _, r = ask({**look, "name": "bright", "is": "over", "value": line})
+        self.assertIn("crosses this line by itself", str(r["findings"]), r["goal"])
+
     def test_a_change_elsewhere_is_seen(self):
         self.app.call("set", node="synth", key="volume", value=0.2)
         self.app.call("set", node="shape", key="fillOpacity", value=0.5)

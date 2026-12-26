@@ -535,6 +535,53 @@ namespace app::api
       std::unique_ptr<const Case> sLast;
       enum class Turn { Again, Done, Failed };
 
+      // A goal that says "more" or "less" is about the piece before the edit, not about a number somebody read off it.
+      bool Relative(const json& goal)
+      {
+         const std::string is = goal.is_object() ? goal.value("is", std::string()) : std::string();
+         return is == "more" || is == "less";
+      }
+
+      std::vector<double> Found(const json& row)
+      {
+         std::vector<double> out;
+         for (const json& v : row.contains("found_at_each_look") ? row["found_at_each_look"] : json::array({ row.value("found", json()) }))
+            if (v.is_number())
+               out.push_back(v);
+         return out;
+      }
+
+      // How far a number moved up between two readings of the same moments, and how many of the moments moved up more than down.
+      struct Move
+      {
+         double by = 0;
+         int balance = 0;
+         bool read = false;
+      };
+      Move Moved(const json& from, const json& to)
+      {
+         const std::vector<double> a = Found(from), b = Found(to);
+         Move m;
+         m.read = !a.empty() && a.size() == b.size();
+         for (size_t i = 0; m.read && i < a.size(); i++)
+            m.by += (b[i] - a[i]) / a.size(), m.balance += (b[i] > a[i]) - (b[i] < a[i]);
+         return m;
+      }
+
+      // The least a number has to move to count: `by`, or a small step of its own kind, and more than the piece does by itself.
+      double LeastMove(const json& goal, const json& before, const json& again)
+      {
+         constexpr double kLeastDb = 0.5, kLeastPart = 0.02, kLeastPicture = 0.002;
+         const std::vector<double> a = Found(before), a2 = Found(again);
+         double size = 0, noise = 0;
+         for (size_t i = 0; i < a.size(); i++)
+            size += std::fabs(a[i]) / a.size(), noise += i < a2.size() ? std::fabs(a[i] - a2[i]) / a.size() : 0.0;
+         const std::string path = goal.value("path", std::string());
+         const double step = path.size() > 3 && path.compare(path.size() - 3, 3, "_db") == 0 ? kLeastDb
+                           : std::max(kLeastPart * size, goal.value("method", std::string()) == "measure.picture" ? kLeastPicture : 0.0);
+         return std::max(goal.value("by", step), kNoise * noise);
+      }
+
       // Checks on a picture are read at the same five moments as the pictures, on the piece's own clock, and hold when they
       // hold at most of them: a moving picture read whenever the frame happens to come gives another answer every time.
       // Everything else is measured from the start by the command itself.
@@ -544,10 +591,15 @@ namespace app::api
          {
             std::vector<json> still;
             for (size_t i = 0; i < all.size(); i++)
-               if (all[i].value("method", std::string()) == "measure.picture")
-                  mMoving.push_back(all[i]), mAt.push_back(i);
+            {
+               json one = all[i];
+               if (Relative(one))
+                  one["is"] = "empty";   // only read here: what it says is judged once both sides are known
+               if (one.value("method", std::string()) == "measure.picture")
+                  mMoving.push_back(std::move(one)), mAt.push_back(i);
                else
-                  still.push_back(all[i]), mStillAt.push_back(i);
+                  still.push_back(std::move(one)), mStillAt.push_back(i);
+            }
             mRows.assign(all.size(), json::object());
             if (!still.empty())
             {
@@ -576,7 +628,7 @@ namespace app::api
          json Rows()
          {
             for (size_t i = 0; i < mMoving.size(); i++)
-               mRows[mAt[i]]["pass"] = mHeld[i] * 2 > kLooks;
+               mRows[mAt[i]]["pass"] = mHeld[i] * 2 > kLooks, mRows[mAt[i]]["held_at"] = mHeld[i];
             return mRows;
          }
 
@@ -764,13 +816,29 @@ namespace app::api
          json goals = json::array();
          for (size_t i = 0; i < asked.size(); i++)
          {
-            const json &x = goalBefore[i], &y = goalAfter[i], &x2 = c.goalBefore2[i];
-            const std::string name = y.value("name", std::string("goal"));
+            json x = goalBefore[i], y = goalAfter[i];
+            const json& x2 = c.goalBefore2[i];
+            const std::string name = y.value("name", std::string("goal")), is = asked[i].value("is", std::string());
+            const Move move = Moved(x, y);
+            if (Relative(asked[i]))
+            {
+               const double least = LeastMove(asked[i], x, x2), way = is == "more" ? 1.0 : -1.0;
+               x["pass"] = false;   // nothing is more than itself
+               y["pass"] = move.read && move.by * way > least && move.balance * way > 0;
+               y["moved"] = Round(move.by), y["least"] = Round(least);
+               x.erase("held_at"), y.erase("held_at");
+            }
             goals.push_back({ { "name", name }, { "before", x }, { "after", y } });
+            json hint = json::object();
+            const int held = x.value("held_at", 0);
+            if (!Relative(asked[i]) && ((held > 0 && held < kLooks) || x.value("pass", false) != x2.value("pass", false)))
+               hint["hint"] = "the piece crosses this line by itself; ask for more or less than before instead";
+            else if ((is == "over" && move.by > 0) || (is == "under" && move.by < 0))
+               hint["hint"] = "it moved the asked way, but not from one side of the line to the other";
             if (!y.value("pass", false))
-               find("goal_not_met", "", "", name);
-            else if (x.value("pass", false) || x2.value("pass", false))
-               find("goal_was_already_met", "", "", name + " passed before the edit, so it proves nothing");
+               find("goal_not_met", "", "", name, hint);
+            else if (x.value("pass", false) || (x2.value("pass", false) && !Relative(asked[i])))
+               find("goal_was_already_met", "", "", name + " passed before the edit, so it proves nothing", hint);
          }
 
          // 2. Nothing outside the allowed area, and no other kind of output, may change.
@@ -1138,7 +1206,7 @@ namespace app::api
       { Declare({ name, "analysis", about, args, returns, example, false, Cost::Render, std::move(run), {} }); };
       add("proof.make", "Prove an edit: the goal failed before and passes now, nothing outside the request changed in picture, sound or shape, and no output broke. Gives a receipt anyone can re-run",
           "before:text! {the patch before the edit: a name given to moment.keep, a patch file, or patch text} after:text=now {the same, or now} "
-          "targets:list {the nodes the request is about, or /transport, /globals, /timeline, /session; what they feed may change, the rest may not} goal:list {checks as in verify; each has to fail before and pass after} "
+          "targets:list {the nodes the request is about, or /transport, /globals, /timeline, /session; what they feed may change, the rest may not} goal:list {checks as in verify; each has to fail before and pass after. For a request like brighter or louder say \"is\":\"more\" or \"less\" with no value (\"by\" is optional): it is compared with the piece before the edit at the same moments, which also works on a piece that moves} "
           "kinds:list {which outputs may change: picture, sound, shape; what the targets already reach unless said} seconds:number[0.2,30]=2 {how much of the piece to measure} save:text {write the receipt to this new file}",
           "verdict: done or not_done, findings, goal, changed, unsteady, edits, measured, before, after, contract",
           R"j({"before":"start","targets":["blur"],"goal":[{"name":"softer","method":"measure.picture","params":{"node":"out"},"path":"/contrast","is":"under","value":0.1}]})j", Make);

@@ -864,7 +864,8 @@ namespace app::api
          const std::string is = c.value("is", std::string("is"));
          if (std::find(std::begin(kIs), std::end(kIs), is) == std::end(kIs))
          {
-            error = "is must be one of: is, not, under, over, near, has, empty";
+            error = is == "more" || is == "less" ? "\"" + is + "\" compares with the piece before an edit: only a goal of proof.make can say that"
+                                                 : "is must be one of: is, not, under, over, near, has, empty";
             return false;
          }
          if (is != "empty" && !c.contains("value"))
